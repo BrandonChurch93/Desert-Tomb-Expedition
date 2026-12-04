@@ -10,6 +10,7 @@ import { createGalleryTorchFires, type GalleryTorchFiresRig } from './torchFire'
 export { evaluateGalleryTorchFire, hash01, TORCH_CATCH_TICKS, type TorchFireState } from './flicker';
 export { createGalleryLitAir, type GalleryLitAirRig } from './litAir';
 export { createGalleryTorchFires, type GalleryTorchFiresRig } from './torchFire';
+export { createGalleryScatter, GALLERY_SCATTER, type GalleryScatterRig } from './scatter';
 
 export interface GalleryFireAndAirRig {
   readonly group: THREE.Group;
@@ -17,6 +18,8 @@ export interface GalleryFireAndAirRig {
   readonly air: GalleryLitAirRig;
   /** Updates all flames, sparks, smoke, heat haze, soot, lit-air fans, dust motes, rolling dust, and synced torch lights. */
   readonly update: (litFlags: readonly boolean[], timeS: number) => readonly TorchFireState[];
+  /** Passes the tier to the lit air ('rough' is the live tier). */
+  readonly setTier: (tier: string) => void;
   readonly dispose: () => void;
 }
 
@@ -75,6 +78,7 @@ export function createGalleryFireAndAir(
     fires,
     air,
     update,
+    setTier: air.setTier,
     dispose: () => {
       fires.dispose();
       air.dispose();

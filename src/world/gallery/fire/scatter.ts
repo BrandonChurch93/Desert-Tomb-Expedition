@@ -1,0 +1,308 @@
+// The hall's dusty air, lit by the torches that burn (Area 7, The gallery of kings; round 19).
+//
+// One density for the whole hall and no object that carries a glow by itself: along each camera ray the air is
+// sampled on planes across the hall, and at each sample the light of every lit torch that reaches that point is
+// added, with the shadows of the torch's own bowl, the beams, the pillars and their capitals, the plinths and the
+// kings cut into it. The planes are only where the air is sampled: each sample of a frame shifts them along the
+// hall (and each pixel shifts its own sample along its ray), so over the film tier's samples the air is stepped
+// through sixteen times as finely as one sample steps it. The hall's own depth buffer ends each ray at the stone.
+//
+// The density is thin everywhere, thicker low over the floor in the middle of the hall and round the falling sand,
+// and drifts as slow noise. Pure function of (tick, seed, lit torches): no Math.random, no wall clock, and no
+// light at all where no torch burns.
+
+import * as THREE from 'three';
+import { GALLERY_AREA_ID, GALLERY_BOUNDS, GALLERY_SAND_CONE, GALLERY_TORCHES, GALLERY_UNIT } from '../spec';
+import type { TorchFireState } from './flicker';
+
+/** The numbers of the lit air. */
+export const GALLERY_SCATTER = {
+  /** Where the air is sampled along the hall: from (nearest the entrance) and to (towards the dark end), world z. */
+  fromZ: -73.0,
+  toZ: -90.0,
+  /** Planes a sample of a frame at the film and preview tiers, and at the live (rough) tier. */
+  slicesFilm: 12,
+  slicesLive: 14,
+  /** Shadow steps towards a torch through the rows of kings, film and preview, and live (0: only bowl and beam). */
+  rowStepsFilm: 5,
+  rowStepsLive: 0,
+  /** Colour of the firelight in the dust (linear), and the gain on it. */
+  color: [1.0, 0.52, 0.19] as readonly [number, number, number],
+  gain: 2.0,
+  /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
+  base: 0.045,
+  low: 1.1,
+  lowHeightM: 0.24,
+  mound: 1.4,
+  fall: 0.5,
+  /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
+  forward: 0.3,
+  /** How unevenly a flame and its bowl's rim throw their light by direction (0 even). */
+  rim: 0.85,
+  /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
+  reachM: 7.0,
+} as const;
+
+const VERT = /* glsl */ `
+  attribute float aSlice;
+  uniform float uZ0;
+  uniform float uStep;
+  uniform float uJit;
+  uniform vec4 uHall; // half width, floor y, ceiling y, unused
+  varying vec3 vP;
+  void main() {
+    float z = uZ0 - (aSlice + uJit) * uStep;
+    vP = vec3(position.x * uHall.x, mix(uHall.y, uHall.z, position.y * 0.5 + 0.5), z);
+    gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0);
+  }
+`;
+
+const FRAG = /* glsl */ `
+  #define ROW_STEPS __ROW_STEPS__
+  uniform vec3 uTorch[16];
+  uniform float uInt[16];
+  uniform int uCount;
+  uniform float uTimeS;
+  uniform float uSeed;
+  uniform float uStep;
+  uniform float uJit;
+  uniform float uGain;
+  uniform vec3 uColor;
+  uniform vec4 uDens;  // base, low, low height, mound
+  uniform vec4 uShape; // fall, forward, rim, reach
+  uniform vec3 uCone;
+  varying vec3 vP;
+
+  float h31(vec3 p) {
+    p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+    p += dot(p, p.yxz + 33.33);
+    return fract((p.x + p.y) * p.z);
+  }
+  float vnoise(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = mix(mix(h31(i), h31(i + vec3(1, 0, 0)), f.x), mix(h31(i + vec3(0, 1, 0)), h31(i + vec3(1, 1, 0)), f.x), f.y);
+    float b = mix(mix(h31(i + vec3(0, 0, 1)), h31(i + vec3(1, 0, 1)), f.x), mix(h31(i + vec3(0, 1, 1)), h31(i + vec3(1, 1, 1)), f.x), f.y);
+    return mix(a, b, f.z);
+  }
+
+  // 1 inside stone or gold along the rows: plinths, kings, pillars with their capitals, the beams over them
+  float solid(vec3 q) {
+    float ax = abs(q.x);
+    if (ax < 2.6) return 0.0;
+    if (q.y > 2.0 && ax > 2.0) return 1.0;
+    float inRow = step(q.z, -73.0) * step(-101.8, q.z);
+    float zk = mod(q.z + 75.4 + 1.75, 3.5) - 1.75;
+    float zp = mod(q.z + 73.85 + 1.75, 3.5) - 1.75;
+    if (q.y < -2.8) return inRow * step(2.65, ax) * step(abs(zk), 0.6);
+    // a king: a standing figure 0.8 across and 1.0 along the hall, narrower at the head
+    float wide = mix(1.0, 0.55, smoothstep(-0.3, 0.6, q.y));
+    vec2 e = vec2((ax - 3.85) / (0.38 * wide), zk / (0.45 * wide));
+    float king = step(dot(e, e), 1.0) * step(q.y, 0.65);
+    float pr = mix(0.45, 0.95, smoothstep(1.0, 2.0, q.y));
+    vec2 c = vec2(ax - 3.95, zp);
+    float pillar = step(dot(c, c), pr * pr);
+    return inRow * max(king, pillar);
+  }
+
+  float tri(float x) {
+    float f = abs(fract(x) - 0.5) * 2.0;
+    return f * f * (3.0 - 2.0 * f);
+  }
+
+  void main() {
+    vec3 toEye = cameraPosition - vP;
+    float eyeDist = length(toEye);
+    vec3 v = toEye / max(eyeDist, 1e-4);
+    // this pixel's own shift of its sample along its ray, different in every sample of the frame
+    float dth = h31(vec3(gl_FragCoord.xy, uJit * 977.0 + 3.1));
+    float ds = uStep / max(abs(v.z), 0.25);
+    vec3 P = vP + v * ((dth - 0.5) * ds);
+    if (abs(P.x) > 4.38 || P.y < -3.5 || P.y > 3.0) discard;
+
+    // --- the dust: one density for the whole hall ---
+    float t = uTimeS * 0.05;
+    float h = P.y + 3.5;
+    float n = vnoise(P * vec3(0.6, 1.0, 0.45) + vec3(t, -0.4 * t, 0.6 * t) + uSeed);
+    float zm = (P.z + 84.6) / 5.4;
+    float midZ = 1.0 / (1.0 + zm * zm * zm * zm);
+    // thin everywhere, a little thicker towards the floor
+    float thin = uDens.x * (0.4 + 0.6 / (1.0 + 0.6 * h));
+    // the layer low over the floor: even across the aisle, its top rising and falling a little with the slow noise
+    float lowH = uDens.z * (0.65 + 0.9 * n);
+    float ax0 = abs(P.x);
+    float low = uDens.y * exp(-h / lowH) * (0.06 + midZ) * (1.0 - smoothstep(1.2, 4.2, ax0) * 0.8);
+    // round the sand mound, and in the sand's fall
+    vec2 rc = P.xz - uCone.xz;
+    float r2c = dot(rc, rc);
+    float mq = 1.0 + r2c / 2.2;
+    float mound = uDens.w / (mq * mq) * exp(-h / 0.5);
+    float fq = 1.0 + r2c / 0.04;
+    float fall = uShape.x / (fq * fq) * smoothstep(-3.5, -2.0, P.y);
+    float dens = (thin + low + mound + fall) * (0.55 + 0.9 * n);
+
+    // --- the light of each lit torch that reaches this point ---
+    float g = uShape.y;
+    float gg = 1.0 + g * g;
+    float light = 0.0;
+    for (int i = 0; i < 16; i++) {
+      if (i >= uCount) break;
+      vec3 T = uTorch[i];
+      vec3 d = P - T;
+      float r2 = dot(d, d);
+      float rr = uShape.w * uShape.w;
+      if (r2 >= rr) continue;
+      float ir = inversesqrt(max(r2, 1e-4));
+      vec3 l = d * ir;
+      // the dusty air itself takes the light on its way: it is gone at the reach
+      float reach = 1.0 - r2 * ir / uShape.w;
+      // the torch's own bowl: no light straight down from the flame; its pillar: none out towards the wall
+      float inward = -l.x * sign(T.x);
+      float vis = smoothstep(-0.95, -0.78, l.y) * smoothstep(-0.55, -0.1, inward);
+      // the beam over the row: a point up between the beams sees the flame only under the beam's inner edge
+      if (P.y > 1.6) {
+        float sx = sign(T.x) * 2.0;
+        float tb = (sx - P.x) / (T.x - P.x);
+        float yb = P.y + (T.y - P.y) * tb;
+        vis *= (tb > 0.0 && tb < 1.0) ? smoothstep(2.1, 1.85, yb) : 1.0;
+      }
+      #if ROW_STEPS > 0
+      // the rows: step from this point towards the flame through the part of the way that lies among the stone
+      if (ax0 > 2.6 && vis > 0.0) {
+        float tEnd = 0.94;
+        if (P.x * T.x < 0.0) tEnd = min(tEnd, (ax0 - 2.6) / max(abs(T.x - P.x), 1e-3));
+        float open = 1.0;
+        for (int k = 0; k < ROW_STEPS; k++) {
+          float tk = tEnd * (float(k) + fract(dth * 7.31 + float(k) * 0.618)) / float(ROW_STEPS);
+          open *= 1.0 - solid(P - d * tk);
+        }
+        vis *= open;
+      }
+      #endif
+      // a flame is no even lamp: its tongues and its bowl's rim shade some directions more than others. The
+      // shading turns about the hall's long axis, so from the aisle it shows as rays fanning out from the flame
+      float fi = float(i);
+      float u = l.y / (abs(l.x) + abs(l.y) + 0.2);
+      float w = u + 0.22 * l.z;
+      float s1 = tri(w * 2.6 + fi * 0.37 + 0.011 * uTimeS);
+      float s2 = tri(w * 6.1 - fi * 0.61 - 0.007 * uTimeS);
+      float rim = mix(1.0, 2.3 * s1 * s1 * (0.45 + 0.55 * s2), uShape.z);
+      // forward scatter: brightest where the eye looks towards the flame through the dust
+      float x = gg - 2.0 * g * dot(l, v);
+      float phase = (1.0 - g * g) * inversesqrt(x) / x;
+      light += uInt[i] * vis * rim * phase * reach / (r2 + 0.3);
+    }
+    float amount = light * dens * ds * uGain;
+    if (amount < 2e-5) discard;
+    gl_FragColor = vec4(uColor * amount, 1.0);
+  }
+`;
+
+export interface GalleryScatterRig {
+  readonly mesh: THREE.Mesh;
+  /** The lit torches' flames feed the air: none lit, the mesh is not drawn. */
+  readonly update: (states: readonly TorchFireState[], tick: number) => void;
+  /** 'rough' is the live tier (more planes, one sample, no shadows of the rows); the others step finely. */
+  readonly setTier: (tier: string) => void;
+  /** Planes a sample of a frame as now set. */
+  readonly slices: () => number;
+  readonly dispose: () => void;
+}
+
+/** The whole hall's air as one mesh: planes across the hall that sample it, lit by the torches that burn. */
+export function createGalleryScatter(seed: number): GalleryScatterRig {
+  const S = GALLERY_SCATTER;
+  const maxSlices = Math.max(S.slicesFilm, S.slicesLive);
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+  geo.setIndex([0, 1, 2, 0, 2, 3]);
+  const sliceIdx = new Float32Array(maxSlices);
+  for (let i = 0; i < maxSlices; i++) sliceIdx[i] = i;
+  geo.setAttribute('aSlice', new THREE.InstancedBufferAttribute(sliceIdx, 1));
+  geo.instanceCount = S.slicesFilm;
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -0.25, (S.fromZ + S.toZ) / 2), 14);
+
+  const torchPos = GALLERY_TORCHES.map(() => new THREE.Vector3());
+  const torchInt = new Array<number>(16).fill(0);
+  const uniforms = {
+    uTorch: { value: torchPos },
+    uInt: { value: torchInt },
+    uCount: { value: 0 },
+    uTimeS: { value: 0 },
+    uSeed: { value: (seed % 1000) * 0.137 + 2.71 },
+    uZ0: { value: S.fromZ },
+    uStep: { value: (S.fromZ - S.toZ) / S.slicesFilm },
+    uJit: { value: 0.5 },
+    uGain: { value: S.gain },
+    uColor: { value: new THREE.Vector3(S.color[0], S.color[1], S.color[2]) },
+    uDens: { value: new THREE.Vector4(S.base, S.low, S.lowHeightM, S.mound) },
+    uShape: { value: new THREE.Vector4(S.fall, S.forward, S.rim, S.reachM) },
+    uCone: { value: new THREE.Vector3(GALLERY_SAND_CONE.centre[0], GALLERY_SAND_CONE.centre[1], GALLERY_SAND_CONE.centre[2]) },
+    uHall: { value: new THREE.Vector4(4.4, GALLERY_BOUNDS.floorLevel, 3.0, 0) },
+  };
+  const make = (rowSteps: number): THREE.ShaderMaterial =>
+    new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: FRAG.replace('__ROW_STEPS__', String(rowSteps)),
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+  const filmMat = make(S.rowStepsFilm);
+  const liveMat = make(S.rowStepsLive);
+
+  const mesh = new THREE.Mesh(geo, filmMat);
+  mesh.name = 'gallery_lit_air_scatter';
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 6;
+  mesh.visible = false;
+  mesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT, part: 'lit_air', state: 'in work' };
+  // each sample of a frame steps the air at its own shift: the sampler's pixel offset is spread evenly over the
+  // samples of a frame, so it serves as the shift (one sample: the middle)
+  mesh.onBeforeRender = (_r, _s, camera) => {
+    const view = (camera as THREE.PerspectiveCamera).view;
+    const off = view && view.enabled ? view.offsetX + 0.5 : 0.5;
+    uniforms.uJit.value = off - Math.floor(off);
+    (mesh.material as THREE.ShaderMaterial).uniformsNeedUpdate = true;
+  };
+
+  let slices: number = S.slicesFilm;
+  const setTier = (tier: string): void => {
+    const live = tier === 'rough';
+    slices = live ? S.slicesLive : S.slicesFilm;
+    geo.instanceCount = slices;
+    uniforms.uStep.value = (S.fromZ - S.toZ) / slices;
+    mesh.material = live ? liveMat : filmMat;
+  };
+
+  const update = (states: readonly TorchFireState[], tick: number): void => {
+    uniforms.uTimeS.value = tick / 60;
+    let count = 0;
+    for (let i = 0; i < GALLERY_TORCHES.length; i++) {
+      const flk = states[i]?.flicker ?? 0;
+      if (flk <= 0.002) continue;
+      const f = GALLERY_TORCHES[i].firePoint;
+      torchPos[count].set(f[0], f[1] + 0.12, f[2]);
+      torchInt[count] = flk;
+      count++;
+    }
+    for (let i = count; i < 16; i++) torchInt[i] = 0;
+    uniforms.uCount.value = count;
+    mesh.visible = count > 0;
+  };
+
+  return {
+    mesh,
+    update,
+    setTier,
+    slices: () => slices,
+    dispose: () => {
+      geo.dispose();
+      filmMat.dispose();
+      liveMat.dispose();
+    },
+  };
+}

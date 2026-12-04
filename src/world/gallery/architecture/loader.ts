@@ -677,7 +677,7 @@ export async function loadGalleryArchitecture(
   const air = createGalleryAir(GALLERY_CRACK_SEED);
   group.add(air.group);
   triangles += air.triangles;
-  air.update(0, openingShare(startLit));
+  air.update(0, openingShare(startLit), startLit);
   const foreFill = createGalleryForeFill();
   group.add(foreFill.light);
   foreFill.update(openingShare(startLit));
@@ -734,7 +734,7 @@ export async function loadGalleryArchitecture(
     setLitTorches(litFlags, timeS);
     setGalleryPolishLit(polishUniforms, litFlags);
     opening?.update(timeS, openingShare(litFlags));
-    air.update(timeS, openingShare(litFlags));
+    air.update(timeS, openingShare(litFlags), litFlags);
     foreFill.update(openingShare(litFlags));
     setWebLight(litFlags);
   };

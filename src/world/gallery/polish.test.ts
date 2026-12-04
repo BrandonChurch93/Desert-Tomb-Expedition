@@ -88,24 +88,21 @@ describe('gallery light and air polish (in work)', () => {
     b.dispose();
   });
 
-  it('hangs the low mist and the webs on the lit torches: none lit, none shows', () => {
+  it('hangs the webs on the lit torches (none lit, none shows) and carries no mist card, billow or bank', () => {
     const air = createGalleryAir(7);
-    expect(air.mistCards).toBe(GALLERY_POLISH.mistCards);
+    // round 19: the low dust is the hall's own air (fire/scatter.ts); no sheet, billow or bank stands on the floor
+    expect(air.mistCards).toBe(0);
+    expect(air.mistPuffs).toBe(0);
+    for (const name of ['gallery_floor_mist_0', 'gallery_floor_billow_0', 'gallery_floor_bank_0', 'gallery_sand_mound_dust']) {
+      expect(air.group.getObjectByName(name)).toBeUndefined();
+    }
     expect(air.webSheets).toBe(10); // 3 runs of strands + 2 fans a side
-    expect(air.mistPuffs).toBe(GALLERY_POLISH.mistPuffs);
     const webs = air.group.getObjectByName('gallery_cobweb_drapes') as THREE.Mesh;
-    const mist = air.group.getObjectByName('gallery_floor_mist_4') as THREE.Mesh;
     expect(webs.visible).toBe(false);
-    expect((mist.material as THREE.ShaderMaterial).visible).toBe(false);
     air.update(0, 1);
     expect(webs.visible).toBe(true);
-    expect((mist.material as THREE.ShaderMaterial).uniforms.uShare.value).toBeGreaterThan(0.03);
-    // webs and haze add light only: no opaque ribbon or card
+    // webs add light only: no opaque ribbon or card
     expect((webs.material as THREE.ShaderMaterial).blending).toBe(THREE.AdditiveBlending);
-    // the mist lies low: between 0.05 and 1.3 m over the floor at y -3.5
-    const mb = new THREE.Box3().setFromObject(mist);
-    expect(mb.min.y).toBeGreaterThanOrEqual(-3.5 + 0.04);
-    expect(mb.max.y).toBeLessThanOrEqual(-3.5 + 1.31);
     air.dispose();
   });
 

@@ -7,93 +7,9 @@
 import * as THREE from 'three';
 import { GALLERY_AREA_ID, GALLERY_BOUNDS, GALLERY_TORCHES, GALLERY_UNIT } from '../spec';
 import { hash01, type TorchFireState } from './flicker';
+import { createGalleryScatter } from './scatter';
 
 const MOTES_PER_POOL = 48; // Matches config/look.json recipes.hangingDust.moteCountPerPool
-
-// --- 1. Diagonal inward-and-downward volumetric torch light-fans (world-anchored, never slide with view) ---
-
-const FAN_VERT = /* glsl */ `
-  varying vec2 vUv;
-  varying vec3 vWorldPos;
-  varying vec3 vNormalView;
-  varying vec3 vViewDir;
-
-  void main() {
-    vUv = uv;
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWorldPos = wp.xyz;
-    vec4 mvPos = viewMatrix * wp;
-    vNormalView = normalize(normalMatrix * normal);
-    vViewDir = normalize(-mvPos.xyz);
-    gl_Position = projectionMatrix * mvPos;
-  }
-`;
-
-const FAN_FRAG = /* glsl */ `
-  uniform float uTimeS;
-  uniform float uSeed;
-  uniform float uFlicker;
-  uniform float uOpacity;
-  varying vec2 vUv;
-  varying vec3 vWorldPos;
-  varying vec3 vNormalView;
-  varying vec3 vViewDir;
-
-  void main() {
-    if (uFlicker <= 0.001) discard;
-
-    // Fade strictly to 0 at grazing angles AND near-camera proximity so edge-on planes NEVER draw hard streaks
-    // (fixes both the mid-hall hard crossed beam edges and the stray yellow streaks at King 7's lower left!)
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-    float viewFade = smoothstep(0.22, 0.78, ndv);
-    float camDist = length(cameraPosition - vWorldPos);
-    float proxFade = smoothstep(2.4, 5.4, camDist);
-
-    // Torch apex sits at top-center (u = 0.5, v = 1.0); soft broad fan spreads downward & inward into floor dust
-    float down = clamp(1.0 - vUv.y, 0.0, 1.0);
-    // round 15: no two alike. Each torch's scatter has its own width, leans its own way and wanders as it falls
-    float own = fract(uSeed * 0.618);
-    float halfSpread = mix(0.36, 0.88 + 0.22 * own, pow(down, 0.8));
-    float lean = (0.1 * sin(uSeed * 1.9) + 0.07 * sin(down * 4.6 + uSeed * 3.1)) * down;
-    float dx = abs(vUv.x - 0.5 - lean) / max(halfSpread, 0.08);
-    // a feathered body: no edge to the fan, only a soft falling away to each side
-    float beamShape = exp(-dx * dx * 1.15) * smoothstep(2.0, 0.0, dx) * (0.6 + 0.55 * own);
-
-    // faint by the torch and the king behind it, strongest out over the aisle
-    // round 15 take 2: the scatter hangs by the torches and the columns and never reaches the middle of the aisle
-    float apexFade = smoothstep(0.0, 0.3, down) * (1.0 - 0.4 * smoothstep(2.8, 3.5, abs(vWorldPos.x))) * smoothstep(0.8, 2.5, abs(vWorldPos.x));
-    // a long soft tail: the beam thins along its length and dies into the floor's haze, never at an edge
-    // round 16: no glow hung in the air by a torch, only a faint long catch of light that thickens toward the floor
-    // round 18 take 3: the catch of light stays up in the air by the torches and is gone 0.6 m above the floor, so
-    // no soft bright patch stands on the floor beside the sand mound
-    float tailFade = 0.9 * smoothstep(0.08, 0.6, down) * exp(-down * 0.42) * (1.0 - smoothstep(0.3, 0.92, down)) * smoothstep(-2.9, -1.7, vWorldPos.y);
-    float border = smoothstep(0.0, 0.32, vUv.x) * smoothstep(1.0, 0.68, vUv.x);
-
-    // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
-    float rayAngle = (vUv.x - 0.5) / max(0.18 + down * 0.82, 0.18);
-    float t = uTimeS * 0.18;
-    float r1 = 0.5 + 0.5 * sin(rayAngle * 23.0 + uSeed * 2.3 + t * 0.512);
-    float r2 = 0.5 + 0.5 * cos(rayAngle * 39.0 - uSeed * 1.7 - t * 0.818);
-    float r3 = 0.5 + 0.5 * sin(rayAngle * 11.5 + uSeed * 4.1 + t * 0.371);
-    float streakCore = pow(clamp(r1 * 0.58 + r2 * 0.27 + r3 * 0.15, 0.0, 1.0), 1.30);
-    // round 12: the shafts read as shafts, bright rays and dimmer air between them, inside the same soft body
-    // round 13: one wide dusty scatter, the rays inside it only just told apart
-    // round 14: shafts that read as shafts, between round 12's hard stripes and round 13's blur
-    float rays = 0.92 + 0.1 * streakCore;
-
-    vec3 w = vWorldPos * 1.05;
-    float dust = 0.6
-      + 0.3 * sin(w.x * 1.8 + w.y * 1.4 - t * 1.4142 + uSeed)
-      + 0.14 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
-
-    // Warm golden-amber volumetric rays in linear space (renders as LOOK's warm amber-gold V-shafts in sRGB)
-    vec3 col = mix(vec3(0.86, 0.5, 0.22), vec3(0.95, 0.61, 0.29), exp(-down * 1.6));
-    float alpha = beamShape * apexFade * tailFade * border * viewFade * proxFade * rays * dust * uFlicker * uOpacity;
-    if (alpha < 0.002) discard;
-
-    gl_FragColor = vec4(col * alpha, alpha);
-  }
-`;
 
 // --- 2. Drifting dust motes in each lit torch pool (1 draw call for all 16 torches) ---
 
@@ -157,115 +73,6 @@ const MOTE_FRAG = /* glsl */ `
     float soft = exp(-r2 * 3.6);
     vec3 col = vec3(0.98, 0.84, 0.56) * vBright * 1.55;
     gl_FragColor = vec4(col, soft * clamp(vBright * 0.95, 0.0, 0.95));
-  }
-`;
-
-// --- 3. Low rolling flagstone dust (ground layers + staggered floor-hugging cross-aisle billows), side-lit by active torches ONLY ---
-
-const ROLLING_DUST_VERT = /* glsl */ `
-  varying vec2 vUv;
-  varying vec3 vWorldPos;
-  varying vec3 vNormalView;
-  varying vec3 vViewDir;
-
-  void main() {
-    vUv = uv;
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWorldPos = wp.xyz;
-    vec4 mvPos = viewMatrix * wp;
-    vNormalView = normalize(normalMatrix * normal);
-    vViewDir = normalize(-mvPos.xyz);
-    gl_Position = projectionMatrix * mvPos;
-  }
-`;
-
-const ROLLING_DUST_FRAG = /* glsl */ `
-  uniform float uTimeS;
-  uniform float uSeed;
-  uniform float uOpacity;
-  uniform float uLayerPhase;
-  uniform float uMode; // 0 = horizontal ground roll, 1 = vertical floor-hugging billowing bank, 2 = shaped mid-hall veil
-  uniform vec3 uTorchPos[16];
-  uniform float uTorchInt[16];
-  varying vec2 vUv;
-  varying vec3 vWorldPos;
-  varying vec3 vNormalView;
-  varying vec3 vViewDir;
-
-  float dustBillow(vec3 wp, float t) {
-    // Domain-warped curling wisps rolling inward from the pillars into the center aisle (never a flat horizontal band)
-    vec2 p = wp.xz * 0.56 + vec2(t * 0.085, t * 0.16) + vec2(uSeed * 0.31, uLayerPhase * 2.17);
-    float warpX = sin(p.y * 1.7 + wp.y * 1.4 - t * 0.21 + uLayerPhase) * 0.85;
-    float warpZ = cos(p.x * 1.9 - wp.y * 1.6 + t * 0.18) * 0.85;
-    vec2 q = p + vec2(warpX, warpZ);
-    float w1 = sin(q.x * 2.1 + cos(q.y * 1.8 - t * 0.24) + wp.y * 1.35);
-    float w2 = cos(q.y * 2.6 - sin(q.x * 2.3 + t * 0.19) - wp.y * 1.75);
-    float w3 = sin((q.x + q.y * 0.85) * 4.1 - t * 0.31 + wp.y * 2.4);
-    float w4 = cos((q.x * 1.3 - q.y) * 6.2 + t * 0.27);
-    float raw = 0.48 + 0.26 * w1 + 0.17 * w2 + 0.06 * w3 + 0.03 * w4;
-    // One continuous low haze across the floor from mid-hall toward far end, ~1.86x thicker at columns' feet than center
-    float pillarRoll = (uMode > 1.5)
-      ? (1.05 + 0.25 * smoothstep(0.6, 3.2, abs(wp.x)))
-      : (0.88 + 0.72 * pow(smoothstep(0.80, 3.35, abs(wp.x)), 1.15));
-    float billowShape = (uMode > 1.5)
-      ? (0.22 + 0.78 * pow(smoothstep(0.22, 0.84, raw), 1.30))
-      : (0.32 + 0.68 * pow(smoothstep(0.20, 0.84, raw), 1.10));
-    return billowShape * pillarRoll;
-  }
-
-  void main() {
-    // Accumulate warm side-scatter strictly from active lit torches — ZERO constant floor!
-    float lightSum = 0.0;
-    for (int i = 0; i < 16; i++) {
-      float ti = uTorchInt[i];
-      if (ti <= 0.001) continue;
-      vec3 toTorch = uTorchPos[i] - vWorldPos;
-      float d2 = dot(toTorch, toTorch);
-      float maxD2 = (uMode > 1.5) ? 100.0 : 64.0;
-      if (d2 > maxD2) continue; // Strict cutoff -> unlit far end above floor stays pitch black!
-      vec3 L = toTorch * inversesqrt(max(d2, 0.05));
-      float sideBoost = mix(0.60, 1.45, clamp(1.0 - abs(L.y), 0.0, 1.0));
-      float atten = (uMode > 1.5)
-        ? (1.0 / (1.0 + 0.055 * d2 + 0.0008 * d2 * d2))
-        : (1.0 / (1.0 + 0.18 * d2 + 0.012 * d2 * d2));
-      lightSum += ti * atten * sideBoost;
-    }
-
-    if (lightSum <= 0.004) discard;
-
-    float billows = dustBillow(vWorldPos, uTimeS);
-    float edgeX = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-    float camDist = length(cameraPosition - vWorldPos);
-    float proxFade = (uMode < 0.5) ? 1.0 : smoothstep(1.8, 3.8, camDist);
-
-    float shapeMask = 1.0;
-    if (uMode < 0.5) {
-      // Horizontal floor sheet: gentle grazing preservation so it reads from eye height
-      float edgeZ = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
-      shapeMask = edgeX * edgeZ * smoothstep(0.01, 0.10, ndv);
-    } else if (uMode < 1.5) {
-      // Vertical floor-hugging billowing bank: thickest low at column feet with soft tendrils above
-      float wispReach = 0.28 + billows * 0.56;
-      float topFade = 1.0 - smoothstep(0.10, max(0.32, wispReach), vUv.y);
-      float botFade = smoothstep(0.0, 0.06, vUv.y);
-      shapeMask = edgeX * topFade * botFade * pow(clamp(ndv, 0.0, 1.0), 0.78) * proxFade;
-    } else {
-      // Shaped low billowing mid-hall dust cloud: distinct curling cloud-top wisp silhouettes strictly below far doorway
-      float wispTop = 0.34 + billows * 0.66;
-      float botFade = smoothstep(0.0, 0.12, vUv.y);
-      float topFade = 1.0 - smoothstep(0.12, max(0.36, wispTop), vUv.y);
-      float farVoidMask = 1.0 - smoothstep(-84.0, -88.0, vWorldPos.z) * smoothstep(2.0, 0.4, abs(vWorldPos.x)) * smoothstep(0.30, 0.75, vUv.y);
-      shapeMask = edgeX * botFade * topFade * farVoidMask * pow(clamp(ndv, 0.0, 1.0), 1.05) * proxFade;
-    }
-
-    float lightGain = (uMode > 1.5) ? clamp(lightSum * 1.85, 0.0, 0.55) : clamp(lightSum * 1.55, 0.0, 0.92);
-    float alpha = billows * shapeMask * lightGain * uOpacity;
-    if (alpha < 0.002) discard;
-
-    // Warm golden-amber firelit desert dust in linear space (sRGB G/R ~ 0.62 matching LOOK)
-    vec3 col = mix(vec3(0.84, 0.34, 0.07), vec3(0.98, 0.46, 0.11), clamp(lightSum * 1.05, 0.0, 1.0));
-    gl_FragColor = vec4(col * alpha, alpha);
   }
 `;
 
@@ -342,6 +149,8 @@ const EMBER_FRAG = /* glsl */ `
 export interface GalleryLitAirRig {
   readonly group: THREE.Group;
   readonly update: (states: readonly TorchFireState[], tick: number) => void;
+  /** 'rough' is the live tier: the air is stepped more coarsely and the rows cast no shadows in it. */
+  readonly setTier: (tier: string) => void;
   readonly dispose: () => void;
 }
 
@@ -357,59 +166,11 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   group.name = 'gallery_lit_air_and_dust';
 
   const disposables: Array<{ dispose(): void }> = [];
-  const fanMats: THREE.ShaderMaterial[] = [];
-  const fanGroups: THREE.Group[] = [];
-
-  // Fan geometries: subtle near halo on pillar 1; wider golden V-shafts on mid-hall torches (pillars 2/3/4+)
-  // angling downward & inward into the center aisle dust and framing the black far-end void in a V-shape
-  const nearFanGeo = new THREE.PlaneGeometry(3.8, 4.4, 1, 1);
-  nearFanGeo.translate(0, -2.20, 0);
-  const midFanGeo = new THREE.PlaneGeometry(4.4, 5.4, 1, 1);
-  midFanGeo.translate(0, -2.70, 0);
-  disposables.push(nearFanGeo, midFanGeo);
-
-  for (const t of GALLERY_TORCHES) {
-    const inwardSign = t.side === 'left' ? 1 : -1;
-    const isMidHall = t.pillarNumber >= 2;
-    const tSeed = (seed % 1000) * 0.7319 + t.index * 2.399963 + 3.17;
-    const fanGroup = new THREE.Group();
-    fanGroup.name = `gallery_air_fan_${t.side}_${t.pillarNumber}`;
-    // Anchor apex around the burning torch flame so soft rays descend into the low floor haze
-    fanGroup.position.set(t.firePoint[0] + inwardSign * 0.08, t.firePoint[1] + 0.10, t.firePoint[2]);
-    // Mid-hall torches tilt ~46 deg inward & downward to form LOOK's golden V framing the black void
-    fanGroup.rotation.z = inwardSign * (isMidHall ? 0.80 : 0.72);
-
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: FAN_VERT,
-      fragmentShader: FAN_FRAG,
-      uniforms: {
-        uTimeS: { value: 0 },
-        uSeed: { value: tSeed },
-        uFlicker: { value: 0 },
-        uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.8 : 0.86) : 0.38 },
-      },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-    });
-    disposables.push(mat);
-    fanMats.push(mat);
-
-    // 2 gently angled aisle-facing planes (no cross-hall edge-on planes that streak across close-up king cameras)
-    const geo = isMidHall ? midFanGeo : nearFanGeo;
-    for (let k = 0; k < 2; k++) {
-      const sheet = new THREE.Mesh(geo, mat);
-      sheet.rotation.y = (k === 0 ? -0.22 : 0.22) + inwardSign * 0.08;
-      sheet.renderOrder = 6;
-      sheet.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
-      fanGroup.add(sheet);
-    }
-
-    fanGroup.visible = false;
-    group.add(fanGroup);
-    fanGroups.push(fanGroup);
-  }
+  // --- 1. The hall's dusty air itself, lit by the torches that burn (round 19): fire/scatter.ts ---
+  // (the fans, the floor sheets, the banks and the veils of earlier rounds are gone: nothing carries a glow by itself)
+  const scatter = createGalleryScatter(seed);
+  group.add(scatter.mesh);
+  disposables.push(scatter);
 
   // --- 2. Drifting dust motes in each torch pool (single draw call) ---
   const totalMotes = GALLERY_TORCHES.length * MOTES_PER_POOL;
@@ -468,113 +229,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   group.add(motePoints);
   disposables.push(moteGeo, moteMat);
 
-  // --- 3. Low rolling flagstone dust (horizontal sheets + 6 staggered floor-hugging billowing banks) ---
-  const torchPositions = GALLERY_TORCHES.map(
-    (t) => new THREE.Vector3(t.firePoint[0], t.firePoint[1], t.firePoint[2]),
-  );
-  const torchIntensities = new Array<number>(16).fill(0);
-
-  const dustMats: THREE.ShaderMaterial[] = [];
   const floorY = GALLERY_BOUNDS.floorLevel; // -3.5 m
-  const floorLayerGeo = new THREE.PlaneGeometry(7.2, 24.0, 1, 1);
-  floorLayerGeo.rotateX(-Math.PI * 0.5);
-  disposables.push(floorLayerGeo);
-
-  const floorHeights = [0.06, 0.24, 0.46];
-  const floorOpacities = [0.046, 0.032, 0.02]; // polish round: low rolling dust that reads at gallery.look
-
-  for (let li = 0; li < floorHeights.length; li++) {
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: ROLLING_DUST_VERT,
-      fragmentShader: ROLLING_DUST_FRAG,
-      uniforms: {
-        uTimeS: { value: 0 },
-        uSeed: { value: (seed % 1000) * 0.7319 + 11.3 },
-        uOpacity: { value: floorOpacities[li] },
-        uLayerPhase: { value: li * 2.37 + 0.5 },
-        uMode: { value: 0.0 },
-        uTorchPos: { value: torchPositions },
-        uTorchInt: { value: torchIntensities },
-      },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-    });
-    const sheet = new THREE.Mesh(floorLayerGeo, mat);
-    sheet.name = `gallery_rolling_floor_dust_${li}`;
-    sheet.position.set(0, floorY + floorHeights[li], -81.5);
-    sheet.renderOrder = 7;
-    sheet.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
-    group.add(sheet);
-    dustMats.push(mat);
-    disposables.push(mat);
-  }
-
-  // 10 staggered floor-hugging billowing dust banks strictly low on the floor (height 1.55 m so far end above floor stays pitch black!)
-  const bankGeo = new THREE.PlaneGeometry(7.6, 1.55, 1, 1);
-  bankGeo.translate(0, 0.775, 0);
-  disposables.push(bankGeo);
-  const bankZs = [-73.2, -75.0, -76.8, -78.6, -80.4, -82.2, -84.0, -85.8, -87.6, -89.2];
-  for (let bi = 0; bi < bankZs.length; bi++) {
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: ROLLING_DUST_VERT,
-      fragmentShader: ROLLING_DUST_FRAG,
-      uniforms: {
-        uTimeS: { value: 0 },
-        uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
-        uOpacity: { value: 0.042 },
-        uLayerPhase: { value: bi * 1.93 + 0.8 },
-        uMode: { value: 1.0 },
-        uTorchPos: { value: torchPositions },
-        uTorchInt: { value: torchIntensities },
-      },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-    });
-    const bank = new THREE.Mesh(bankGeo, mat);
-    bank.name = `gallery_floor_dust_bank_${bi}`;
-    bank.position.set(0, floorY, bankZs[bi]);
-    bank.renderOrder = 7;
-    bank.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
-    group.add(bank);
-    dustMats.push(mat);
-    disposables.push(mat);
-  }
-
-  // --- 4. Layered billowing floor-hugging mid-hall dust clouds (height 1.46 m resting on floorY -> far doorway stays pitch black!) ---
-  const veilGeo = new THREE.PlaneGeometry(7.4, 1.46, 1, 1);
-  disposables.push(veilGeo);
-  const veilZs = [-78.5, -80.5, -82.5, -84.5, -86.5];
-  for (let vi = 0; vi < veilZs.length; vi++) {
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: ROLLING_DUST_VERT,
-      fragmentShader: ROLLING_DUST_FRAG,
-      uniforms: {
-        uTimeS: { value: 0 },
-        uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
-        uOpacity: { value: 0.078 },
-        uLayerPhase: { value: vi * 3.11 + 1.4 },
-        uMode: { value: 2.0 },
-        uTorchPos: { value: torchPositions },
-        uTorchInt: { value: torchIntensities },
-      },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-    });
-    const veil = new THREE.Mesh(veilGeo, mat);
-    veil.name = `gallery_shaped_haze_veil_${vi}`;
-    veil.position.set(0, floorY + 0.73, veilZs[vi]);
-    veil.renderOrder = 6;
-    veil.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
-    group.add(veil);
-    dustMats.push(mat);
-    disposables.push(mat);
-  }
 
   // --- 5. Deterministic low near-field drifting embers (single draw call, gated by active lit torches) ---
   const ePos = new Float32Array(NEAR_EMBER_COUNT * 3);
@@ -636,27 +291,16 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     for (let i = 0; i < GALLERY_TORCHES.length; i++) {
       const flk = states[i]?.flicker ?? 0;
       flickerUniform[i] = flk;
-      torchIntensities[i] = flk;
       if (flk > maxNearFlicker) maxNearFlicker = flk;
-
-      const fg = fanGroups[i];
-      const fm = fanMats[i];
-      fg.visible = flk > 0.002;
-      if (fg.visible) {
-        fm.uniforms.uTimeS.value = timeS;
-        fm.uniforms.uFlicker.value = flk;
-      }
     }
     emberMat.uniforms.uFireGain.value = maxNearFlicker;
-
-    for (let i = 0; i < dustMats.length; i++) {
-      dustMats[i].uniforms.uTimeS.value = timeS;
-    }
+    scatter.update(states, tick);
   };
 
   return {
     group,
     update,
+    setTier: scatter.setTier,
     dispose: () => {
       for (const d of disposables) d.dispose();
     },

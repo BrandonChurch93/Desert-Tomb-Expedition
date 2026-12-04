@@ -383,7 +383,7 @@ export function createGalleryTorchFires(
   const lickGeo = createSculptedFlameGeometry(0.098, 1.04, 18, 18);
   const lick2Geo = createSculptedFlameGeometry(0.090, 0.92, 18, 16);
   const coreGeo = createSculptedFlameGeometry(0.138, 0.78, 20, 18);
-  const glowGeo = new THREE.SphereGeometry(0.56, 16, 12);
+  const glowGeo = new THREE.SphereGeometry(0.44, 16, 12);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
   const sootGeo = createPillarSootArcGeometry(0.456, 1.38, 1.02);
@@ -396,61 +396,61 @@ export function createGalleryTorchFires(
       geo: outerGeo,
       height: 1.23,
       wobble: 0.115,
-      base: 0xffaa22,
+      base: 0xff9420,
       mid: 0xff6208,
       tip: 0xd41800,
       opacity: 0.62,
       offset: [0, 0, 0] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.0,
+      intensityScale: 0.7,
     },
     {
       geo: midGeo,
       height: 1.08,
       wobble: 0.095,
-      base: 0xffd070,
-      mid: 0xff8616,
+      base: 0xffa040,
+      mid: 0xff7412,
       tip: 0xe22e04,
       opacity: 0.84,
       offset: [0.010, 0.016, -0.008] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.2,
+      intensityScale: 0.74,
     },
     {
       geo: lickGeo,
       height: 1.34,
       wobble: 0.135,
-      base: 0xffb830,
+      base: 0xff9a26,
       mid: 0xf85a08,
       tip: 0xd01600,
       opacity: 0.58,
       offset: [-0.036, 0.032, 0.020] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.05,
+      intensityScale: 0.7,
     },
     {
       geo: lick2Geo,
       height: 1.17,
       wobble: 0.128,
-      base: 0xffae26,
+      base: 0xff9422,
       mid: 0xf25206,
       tip: 0xc81400,
       opacity: 0.56,
       offset: [0.036, 0.026, -0.022] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.0,
+      intensityScale: 0.66,
     },
     {
       geo: coreGeo,
       height: 0.99,
       wobble: 0.052,
-      base: 0xffc45a,
-      mid: 0xff9222,
+      base: 0xffa238,
+      mid: 0xff7a18,
       tip: 0xe8420a,
       opacity: 0.74,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.05,
+      intensityScale: 0.72,
     },
   ];
 
@@ -521,9 +521,10 @@ export function createGalleryTorchFires(
         varying vec3 vViewDir;
         void main() {
           float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-          float halo = pow(clamp(ndv, 0.0, 1.0), 1.9) * uOpacity * 1.75;
+          // round 19: a small amber heart of glow only; the glow round a flame is the lit air's (scatter.ts)
+          float halo = pow(clamp(ndv, 0.0, 1.0), 2.2) * uOpacity * 0.8;
           if (halo < 0.002) discard;
-          vec3 col = vec3(1.0, 0.5, 0.11) * halo;
+          vec3 col = vec3(1.0, 0.42, 0.08) * halo;
           gl_FragColor = vec4(col, halo);
         }
       `,
