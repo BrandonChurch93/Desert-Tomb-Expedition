@@ -1390,7 +1390,7 @@ export class Engine {
     this.carriedTorchActive = false;
     if (this.carriedTorchLight) this.carriedTorchLight.intensity = 0;
 
-    const stillTick = view === 'bridge.test' ? 13 : PHASE3_STILL_TICK;
+    const stillTick = view === 'bridge.test' ? 0 : PHASE3_STILL_TICK;
     const s = this.walkSim.state;
     s.tick = stillTick;
     this.clock.tick = stillTick;

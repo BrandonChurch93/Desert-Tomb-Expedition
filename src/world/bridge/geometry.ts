@@ -252,7 +252,7 @@ function addBox(
   });
 }
 
-/** Builds a thin sculpted half-moon bronze pendulum blade with smooth curved arc, thick spine bar, shackle rings, small half-sun hub, and plain straight radial rays (matching S06). */
+/** Builds a sculpted half-moon bronze pendulum blade with broad ground bevel, heavy proud spine bar, shackle lugs, large half-dome hub, and raised unequal-length flutes (matching S06). */
 function buildSingleBladeGeometry(
   spec: PendulumBladeSpec,
   curveSegments: number,
@@ -260,31 +260,34 @@ function buildSingleBladeGeometry(
   const parts: GeometryPart[] = [];
   const halfW = spec.width * 0.5; // 0.75 m half-width (1.50 m full width per spec.ts)
   const depth = spec.depth; // 0.70 m deep smooth half-moon arc
-  const thick = 0.036; // thin forged bronze blade body
-  const arcSegs = Math.max(36, curveSegments); // silky smooth curved arc with no visible polygon corners
+  const thick = 0.044; // forged bronze blade plate
+  const arcSegs = Math.max(36, curveSegments); // smooth curved arc with no polygon corners
 
-  // Clean half-moon silhouette: straight top edge + smooth semicircular arc below
+  // Clean half-moon silhouette with broad 3D bevel along the curved cutting arc
   const topY = depth * 0.45;
+  const bevelSize = 0.052;
+  const innerHalfW = halfW - bevelSize;
+  const innerDepth = depth - bevelSize;
   const shape = new THREE.Shape();
-  shape.moveTo(-halfW, topY);
-  shape.lineTo(halfW, topY);
+  shape.moveTo(-innerHalfW, topY);
+  shape.lineTo(innerHalfW, topY);
   for (let i = 0; i <= arcSegs; i++) {
     const angle = (i / arcSegs) * Math.PI; // 0 (right) -> PI (left)
-    const x = Math.cos(angle) * halfW;
-    const y = topY - Math.sin(angle) * depth;
+    const x = Math.cos(angle) * innerHalfW;
+    const y = topY - Math.sin(angle) * innerDepth;
     shape.lineTo(x, y);
   }
   shape.closePath();
 
   const extrude = new THREE.ExtrudeGeometry(shape, {
-    depth: thick * 0.55,
+    depth: thick * 0.36,
     bevelEnabled: true,
-    bevelThickness: thick * 0.28,
-    bevelSize: 0.015,
+    bevelThickness: thick * 0.32,
+    bevelSize,
     bevelSegments: 2,
     curveSegments: arcSegs,
   });
-  extrude.translate(0, 0, -thick * 0.275);
+  extrude.translate(0, 0, -thick * 0.18);
   // Normalize planar UVs on the crescent face to [0..1] (top spine v=0, bottom curved edge v=1 with flipY=false)
   const posAttr = extrude.getAttribute('position');
   const uvAttr = extrude.getAttribute('uv');
@@ -301,80 +304,103 @@ function buildSingleBladeGeometry(
     matrix: new THREE.Matrix4(),
   });
 
-  // Thick forged spine bar along the straight top edge
+  // Heavy forged spine bar standing proud of the blade plate along the straight top edge
   parts.push({
-    geometry: new THREE.BoxGeometry(halfW * 1.92, 0.082, 0.092),
-    matrix: makeTransform(0, topY + 0.015, 0),
+    geometry: new THREE.BoxGeometry(halfW * 1.94, 0.105, 0.128),
+    matrix: makeTransform(0, topY + 0.022, 0),
   });
   parts.push({
-    geometry: new THREE.BoxGeometry(halfW * 1.98, 0.036, 0.105),
-    matrix: makeTransform(0, topY + 0.052, 0),
+    geometry: new THREE.BoxGeometry(halfW * 2.02, 0.044, 0.148),
+    matrix: makeTransform(0, topY + 0.072, 0),
   });
-
-  // Small half-sun hub at the top bar & 13 plain straight radial rays spreading to the edge (no wing shapes)
-  for (const face of [-1, 1]) {
+  // Forged iron rivets / clamping collars along the spine bar
+  for (const cx of [-0.62, -0.30, 0.30, 0.62]) {
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.145, 0.165, 0.032, 16),
-      matrix: makeTransform(0, topY - 0.035, face * (thick * 0.55), Math.PI * 0.5, 0, 0),
+      geometry: new THREE.BoxGeometry(0.055, 0.135, 0.156),
+      matrix: makeTransform(cx, topY + 0.028, 0),
+    });
+  }
+
+  // Larger sculpted half-dome hub & 13 raised unequal-length flutes on both faces
+  for (const face of [-1, 1]) {
+    // Larger half-dome hub standing proudly below the spine bar
+    parts.push({
+      geometry: new THREE.SphereGeometry(0.215, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.5),
+      matrix: makeTransform(
+        0,
+        topY - 0.035,
+        face * (thick * 0.42),
+        face > 0 ? Math.PI * 0.5 : -Math.PI * 0.5,
+        0,
+        0,
+        1.0,
+        0.34,
+        1.0,
+      ),
+    });
+    // Raised collar ring framing the half-dome hub
+    parts.push({
+      geometry: new THREE.TorusGeometry(0.215, 0.018, 5, 16, Math.PI),
+      matrix: makeTransform(0, topY - 0.035, face * (thick * 0.52), 0, 0, Math.PI),
     });
 
     const ribCount = 13;
     for (let r = 0; r < ribCount; r++) {
       const frac = (r + 0.5) / ribCount;
       const a = Math.PI * 0.08 + frac * Math.PI * 0.84;
-      const ribStart = 0.16;
-      const ribEnd = depth * 0.84;
+      const ribStart = 0.215;
+      // Alternating unequal lengths (long primary flutes & shorter secondary flutes, matching S06)
+      const isLong = (r & 1) === 0;
+      const ribEnd = depth * (isLong ? 0.84 : 0.70);
       const ribLen = ribEnd - ribStart;
       const midDist = (ribStart + ribEnd) * 0.5;
       const rx = Math.cos(a) * midDist;
       const ry = topY - 0.035 - Math.sin(a) * midDist;
-      // Local +Y aligned radially outward along (+cos(a), -sin(a)): rotation around Z is (PI/2 - a) + PI = -(a + PI/2)
+      // Tapered raised 3D flute (wider near hub, tapering toward bevel, standing proudly off plate)
       parts.push({
-        geometry: new THREE.BoxGeometry(0.018, ribLen, 0.024),
-        matrix: makeTransform(rx, ry, face * (thick * 0.68), 0, 0, -(a + Math.PI * 0.5)),
+        geometry: new THREE.CylinderGeometry(isLong ? 0.011 : 0.009, isLong ? 0.022 : 0.017, ribLen, 4),
+        matrix: makeTransform(rx, ry, face * (thick * 0.62), 0, 0, -(a + Math.PI * 0.5), 1.0, 1.0, 0.72),
       });
     }
   }
 
-  // Compact shackle bosses & round attachment rings at each end of the spine bar
-  for (const sx of [-0.54, 0.54]) {
+  // Heavy forged shackle lugs & stout attachment rings at each end of the spine bar
+  for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.036, 0.044, 0.065, 8),
-      matrix: makeTransform(sx, topY + 0.072, 0),
+      geometry: new THREE.BoxGeometry(0.11, 0.11, 0.11),
+      matrix: makeTransform(sx, topY + 0.105, 0),
     });
     parts.push({
-      geometry: new THREE.TorusGeometry(0.042, 0.013, 6, 12),
-      matrix: makeTransform(sx, topY + 0.115, 0),
+      geometry: new THREE.TorusGeometry(0.052, 0.018, 6, 12),
+      matrix: makeTransform(sx, topY + 0.165, 0),
     });
   }
 
   return mergeGeometryParts(parts);
 }
 
-/** Builds two thin forged iron chains of small interlocking oval links per blade (outer link width ~0.062 m, ~1/24 of blade width, matching S06). */
+/** Builds two heavy forged iron chains of interlocking oval links per blade, each link turned 90 deg against the next (matching S06). */
 function buildBladeChainsGeometry(
   spec: PendulumBladeSpec,
   _linkCountPerChain: number,
 ): THREE.BufferGeometry {
   const parts: GeometryPart[] = [];
   const topAnchorY = -0.05;
-  const bottomLugY = -(spec.chainLength - spec.depth * 0.45 - 0.12);
+  const bottomLugY = -(spec.chainLength - spec.depth * 0.45 - 0.16);
   const totalLen = Math.abs(bottomLugY - topAnchorY);
 
-  // Small oval iron links: outer width 2*(0.023+0.008) = 0.062 m (~1/24 of 1.50 m blade width, matching S06's ~1/25),
-  // 8 tubular segments (smooth oval, not hexagon), each link rotated 90 deg against the next.
-  const linkRadius = 0.023;
-  const linkTube = 0.008;
-  const stretchY = 1.85;
-  const pitch = 0.076; // interlocking vertical pitch
-  // Dense oval links from blade shackle up 3.95 m (above the top of bridge.test frame for all 4 blades),
-  // continued cleanly to the ceiling anchor by a slim forged-iron upper chain run to stay inside 35k tris.
-  const detailedLinks = 42;
+  // Heavier forged iron oval links (outer width 2*(0.028+0.012) = 0.080 m), each rotated 90 deg against the next
+  const linkRadius = 0.028;
+  const linkTube = 0.012;
+  const stretchY = 1.78;
+  const pitch = 0.082; // interlocking vertical pitch
+  // Dense oval links from blade shackle up 2.46 m (well above top of bridge.test frame for all 4 blades)
+  const detailedLinks = 30;
   const detailedLen = detailedLinks * pitch;
 
   for (const side of [-1, 1]) {
-    const topX = side * 0.58;
-    const botX = side * 0.54;
+    const topX = side * 0.60;
+    const botX = side * 0.56;
     const tiltZ = Math.atan2(botX - topX, totalLen);
 
     for (let i = 0; i < detailedLinks; i++) {
@@ -391,14 +417,14 @@ function buildBladeChainsGeometry(
       });
     }
 
-    // Upper chain segment above detailedLinks (above camera frame, y > +1.1 m) to the ceiling anchor
+    // Upper chain segment above detailedLinks (above camera frame) to the ceiling anchor
     const upperRem = totalLen - detailedLen;
     if (upperRem > 0.05) {
       const midY = topAnchorY - upperRem * 0.5;
       const midFrac = (upperRem * 0.5) / totalLen;
       const midX = topX + (botX - topX) * midFrac;
       parts.push({
-        geometry: new THREE.CylinderGeometry(0.011, 0.011, upperRem + 0.08, 6),
+        geometry: new THREE.CylinderGeometry(0.015, 0.015, upperRem + 0.08, 6),
         matrix: makeTransform(midX, midY, 0, 0, 0, tiltZ),
       });
     }
@@ -586,25 +612,25 @@ export function buildBridgeGeometry(
     // Outer stepped gilded pilasters flanking the doorway
     addBox(parts, [-1.04, -2.18, -64.93], [0.16, 2.66, 0.12]);
     addBox(parts, [1.04, -2.18, -64.93], [0.16, 2.66, 0.12]);
-    // Curved concave Egyptian cavetto cornice & torus roll moulding crowning the gilded surround under the sun disc (S06)
+    // Deep curved concave Egyptian cavetto cornice & bold torus roll moulding crowning the gilded surround under the sun disc (S06)
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.055, 0.055, 2.34, 8),
-      matrix: makeTransform(0, -0.94, -64.86, 0, 0, Math.PI * 0.5),
+      geometry: new THREE.CylinderGeometry(0.075, 0.075, 2.40, 10),
+      matrix: makeTransform(0, -0.94, -64.82, 0, 0, Math.PI * 0.5),
     });
     const cavettoShape = new THREE.Shape();
     cavettoShape.moveTo(0, 0);
-    cavettoShape.lineTo(0.24, 0);
-    // Concave sweeping upward flare (Egyptian cavetto curve)
-    cavettoShape.quadraticCurveTo(0.28, 0.24, 0.42, 0.36);
-    cavettoShape.lineTo(0.42, 0.44);
-    cavettoShape.lineTo(0, 0.44);
+    cavettoShape.lineTo(0.28, 0);
+    // Deep concave sweeping upward flare (Egyptian cavetto curve)
+    cavettoShape.quadraticCurveTo(0.32, 0.26, 0.54, 0.40);
+    cavettoShape.lineTo(0.54, 0.50);
+    cavettoShape.lineTo(0, 0.50);
     cavettoShape.closePath();
     const cavettoGeo = new THREE.ExtrudeGeometry(cavettoShape, {
-      depth: 2.46,
+      depth: 2.54,
       bevelEnabled: false,
-      curveSegments: 10,
+      curveSegments: 12,
     });
-    cavettoGeo.translate(0, 0, -1.23);
+    cavettoGeo.translate(0, 0, -1.27);
     // ExtrudeGeometry extrudes along +Z; rotateY(-PI/2) puts width along X and profile depth along +Z (toward bridge)
     parts.push({
       geometry: cavettoGeo,
@@ -616,27 +642,27 @@ export function buildBridgeGeometry(
     addBox(parts, [0, -1.1, -65.96], [1.84, 0.36, 0.08]);
     addBox(parts, [0, -0.86, -65.92], [2.04, 0.18, 0.16]);
 
-    // Large sculpted hammered-gold sun disc on the lintel with 18 bold short wavy rays (matching S06)
+    // Deep-relief sculpted hammered-gold sun disc on the lintel with 18 bold wavy rays (matching S06)
     const [sx, sy, sz] = BRIDGE_SOLIDS.sunDisc.centre;
-    const discY = sy - 0.18; // Seated boldly across the cavetto cornice / lintel as in S06
+    const discY = sy - 0.18;
     parts.push({
-      geometry: new THREE.SphereGeometry(0.42, rSeg, Math.max(8, Math.floor(rSeg * 0.7))),
-      matrix: makeTransform(sx, discY, sz + 0.06, 0, 0, 0, 1, 1, 0.32),
+      geometry: new THREE.SphereGeometry(0.45, rSeg, Math.max(8, Math.floor(rSeg * 0.7))),
+      matrix: makeTransform(sx, discY, sz + 0.12, 0, 0, 0, 1, 1, 0.42),
     });
     parts.push({
-      geometry: new THREE.TorusGeometry(0.43, 0.048, 6, rSeg),
-      matrix: makeTransform(sx, discY, sz + 0.075),
+      geometry: new THREE.TorusGeometry(0.46, 0.068, 7, rSeg),
+      matrix: makeTransform(sx, discY, sz + 0.14),
     });
     const rayCount = 18;
     for (let i = 0; i < rayCount; i++) {
       const ang = (i / rayCount) * Math.PI * 2;
       const waveTilt = ((i & 1) === 0 ? 1 : -1) * 0.14;
-      const rayLen = 0.24;
-      const rx = sx + Math.cos(ang) * (0.46 + rayLen * 0.38);
-      const ry = discY + Math.sin(ang) * (0.46 + rayLen * 0.38);
+      const rayLen = 0.28;
+      const rx = sx + Math.cos(ang) * (0.48 + rayLen * 0.40);
+      const ry = discY + Math.sin(ang) * (0.48 + rayLen * 0.40);
       parts.push({
-        geometry: new THREE.ConeGeometry(0.068, rayLen, 5),
-        matrix: makeTransform(rx, ry, sz + 0.065, 0, 0, ang - Math.PI * 0.5 + waveTilt),
+        geometry: new THREE.ConeGeometry(0.082, rayLen, 5),
+        matrix: makeTransform(rx, ry, sz + 0.12, 0, 0, ang - Math.PI * 0.5 + waveTilt),
       });
     }
 
@@ -672,39 +698,43 @@ export function buildBridgeGeometry(
         geometry: new THREE.CylinderGeometry(radius * 0.98, radius * 1.02, height - 1.5, rSeg),
         matrix: makeTransform(px, baseY + 0.42 + (height - 1.5) * 0.5, pz),
       });
-      // Sculpted curved flared Egyptian lotus bell capital visible at top of bridge.test frame (y = +0.25..+1.15 m)
+      // Sculpted necking ring + deep flared Egyptian lotus bell capital visible at top of bridge.test frame (y = +0.18..+1.12 m)
+      goldParts.push({
+        geometry: new THREE.TorusGeometry(radius * 1.04, 0.042, 6, rSeg),
+        matrix: makeTransform(px, baseY + 3.66, pz, Math.PI * 0.5, 0, 0),
+      });
       const bellPts: THREE.Vector2[] = [
-        new THREE.Vector2(radius * 1.01, 0.0),
-        new THREE.Vector2(radius * 1.07, 0.16),
-        new THREE.Vector2(radius * 1.19, 0.34),
-        new THREE.Vector2(radius * 1.36, 0.56),
-        new THREE.Vector2(radius * 1.56, 0.80),
-        new THREE.Vector2(radius * 1.62, 0.90),
+        new THREE.Vector2(radius * 1.02, 0.0),
+        new THREE.Vector2(radius * 1.10, 0.16),
+        new THREE.Vector2(radius * 1.24, 0.36),
+        new THREE.Vector2(radius * 1.44, 0.58),
+        new THREE.Vector2(radius * 1.66, 0.82),
+        new THREE.Vector2(radius * 1.72, 0.92),
       ];
       goldParts.push({
         geometry: new THREE.LatheGeometry(bellPts, rSeg),
-        matrix: makeTransform(px, baseY + 3.72, pz),
+        matrix: makeTransform(px, baseY + 3.68, pz),
       });
       // Upper abacus block above the bell capital
-      addBox(goldParts, [px, baseY + 4.72, pz], [radius * 2.6, 0.22, radius * 2.6]);
+      addBox(goldParts, [px, baseY + 4.70, pz], [radius * 2.8, 0.22, radius * 2.8]);
 
       // Painted banded collar (upper shaft, framed right beside the sun disc as in S06)
       // & painted dado (lower shaft, flanking the fire bowls)
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.03, radius * 1.03, 0.92, rSeg),
-        matrix: makeTransform(px, baseY + 3.25, pz),
+        geometry: new THREE.CylinderGeometry(radius * 1.03, radius * 1.03, 0.90, rSeg),
+        matrix: makeTransform(px, baseY + 3.20, pz),
       });
       // Painted flared lotus-petal register hugging the lower bell capital
       const paintedBellPts: THREE.Vector2[] = [
-        new THREE.Vector2(radius * 1.03, 0.0),
-        new THREE.Vector2(radius * 1.10, 0.16),
-        new THREE.Vector2(radius * 1.22, 0.36),
-        new THREE.Vector2(radius * 1.39, 0.58),
-        new THREE.Vector2(radius * 1.57, 0.80),
+        new THREE.Vector2(radius * 1.04, 0.0),
+        new THREE.Vector2(radius * 1.13, 0.16),
+        new THREE.Vector2(radius * 1.27, 0.36),
+        new THREE.Vector2(radius * 1.47, 0.58),
+        new THREE.Vector2(radius * 1.67, 0.80),
       ];
       paintedParts.push({
         geometry: new THREE.LatheGeometry(paintedBellPts, rSeg),
-        matrix: makeTransform(px, baseY + 3.73, pz),
+        matrix: makeTransform(px, baseY + 3.69, pz),
       });
       paintedParts.push({
         geometry: new THREE.CylinderGeometry(radius * 1.03, radius * 1.03, 1.06, rSeg),
@@ -728,18 +758,42 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 9b. Big cracked weathered flagstones on the near ledge (matching S06 foreground, catching carried torchlight)
+  // 9b. Big cracked weathered flagstones on the near ledge with worn chipped edges (matching S06 foreground)
   {
     const parts: GeometryPart[] = [];
-    // Four big irregular slabs across the near threshold ledge (z in [-56.0, -54.0], top at y = -3.485 m)
-    const slabs: ReadonlyArray<{ x: number; z: number; w: number; d: number; h: number; ry: number }> = [
-      { x: -1.85, z: -55.02, w: 1.50, d: 1.88, h: 0.044, ry: 0.014 },
-      { x: -0.44, z: -55.04, w: 1.12, d: 1.84, h: 0.052, ry: -0.016 },
-      { x: 0.72, z: -54.98, w: 1.02, d: 1.86, h: 0.042, ry: 0.019 },
-      { x: 1.94, z: -55.03, w: 1.30, d: 1.85, h: 0.048, ry: -0.012 },
+    // Four big irregular rough-chipped slabs across the near threshold ledge (z in [-56.0, -54.0], top at y = -3.485 m)
+    const slabs: ReadonlyArray<{ x: number; z: number; w: number; d: number; h: number; ry: number; seed: number }> = [
+      { x: -1.85, z: -55.02, w: 1.48, d: 1.88, h: 0.050, ry: 0.014, seed: 11 },
+      { x: -0.44, z: -55.04, w: 1.10, d: 1.84, h: 0.056, ry: -0.016, seed: 23 },
+      { x: 0.72, z: -54.98, w: 1.00, d: 1.86, h: 0.048, ry: 0.019, seed: 37 },
+      { x: 1.94, z: -55.03, w: 1.28, d: 1.85, h: 0.054, ry: -0.012, seed: 53 },
     ];
     for (const s of slabs) {
-      addBox(parts, [s.x, -3.505 + s.h * 0.5, s.z], [s.w, s.h, s.d], 0, s.ry, 0);
+      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 6, 1, 6);
+      const p = box.getAttribute('position');
+      for (let i = 0; i < p.count; i++) {
+        let vx = p.getX(i);
+        let vy = p.getY(i);
+        let vz = p.getZ(i);
+        const edgeX = Math.abs(vx) / (s.w * 0.5);
+        const edgeZ = Math.abs(vz) / (s.d * 0.5);
+        const h1 = Math.sin(vx * 7.3 + vz * 5.1 + s.seed) * Math.cos(vz * 4.7 - vx * 3.9 + s.seed * 0.7);
+        const h2 = Math.sin(vx * 13.1 - vz * 11.7 + s.seed * 1.9);
+        // Worn bevelled/chipped outer edges & subtle surface wear
+        if (vy > 0) {
+          const edgeDrop = Math.max(0, Math.max(edgeX, edgeZ) - 0.82) * 0.10;
+          const chip = Math.max(edgeX, edgeZ) > 0.85 && h2 > 0.35 ? 0.018 * (h2 - 0.35) : 0;
+          vy -= edgeDrop + chip - h1 * 0.004;
+        }
+        if (edgeX > 0.92) vx -= Math.sign(vx) * (0.012 + Math.max(0, h2) * 0.022);
+        if (edgeZ > 0.92) vz -= Math.sign(vz) * (0.012 + Math.max(0, h1) * 0.022);
+        p.setXYZ(i, vx, vy, vz);
+      }
+      box.computeVertexNormals();
+      parts.push({
+        geometry: box,
+        matrix: makeTransform(s.x, -3.505 + s.h * 0.5, s.z, 0, s.ry, 0),
+      });
     }
     const flagGeo = mergeGeometryParts(parts);
     disposables.push(flagGeo);
@@ -937,6 +991,7 @@ export function buildBridgeGeometry(
         matrix: makeTransform(b.centre[0], b.centre[1] + 0.24, b.centre[2]),
       });
     }
+    // Small ember bed in near oil basin only (left wall oil gutter is a shadowed stone lip with small low flames, not a glowing bar)
     parts.push({
       geometry: new THREE.CylinderGeometry(0.2, 0.18, 0.08, rSeg),
       matrix: makeTransform(
@@ -945,7 +1000,6 @@ export function buildBridgeGeometry(
         BRIDGE_SOLIDS.oilBasin.centre[2],
       ),
     });
-    addBox(parts, [-2.65, -3.49, -59.5], [0.1, 0.03, 10.6]);
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
@@ -956,14 +1010,18 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 14. Corner cobwebs (tucked into lower near corners and side wall ledges as in S06)
+  // 14. Corner cobwebs (frame corners, lower near corners, side wall ledges, and upper chains as in S06)
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      { pos: [-2.45, -3.15, -55.7], rot: [0.25, 0.65, -0.2], size: [0.9, 0.8] },
-      { pos: [2.45, -3.15, -55.7], rot: [0.25, -0.65, 0.2], size: [0.9, 0.8] },
-      { pos: [-2.4, -3.25, -63.4], rot: [-0.2, 0.55, 0.15], size: [0.75, 0.65] },
-      { pos: [2.4, -3.25, -63.4], rot: [-0.2, -0.55, -0.15], size: [0.75, 0.65] },
+      { pos: [-2.45, -3.15, -55.7], rot: [0.25, 0.65, -0.2], size: [1.05, 0.90] },
+      { pos: [2.45, -3.15, -55.7], rot: [0.25, -0.65, 0.2], size: [1.05, 0.90] },
+      { pos: [-2.25, -0.15, -56.4], rot: [-0.15, 0.55, 0.18], size: [0.95, 0.85] },
+      { pos: [2.25, -0.15, -56.4], rot: [-0.15, -0.55, -0.18], size: [0.95, 0.85] },
+      { pos: [-1.45, -0.25, -58.2], rot: [0.10, 0.28, -0.12], size: [0.85, 0.75] },
+      { pos: [1.45, -0.25, -58.9], rot: [0.10, -0.28, 0.12], size: [0.85, 0.75] },
+      { pos: [-2.4, -3.25, -63.4], rot: [-0.2, 0.55, 0.15], size: [0.80, 0.70] },
+      { pos: [2.4, -3.25, -63.4], rot: [-0.2, -0.55, -0.15], size: [0.80, 0.70] },
     ];
     for (const w of webConfigs) {
       parts.push({
@@ -1007,11 +1065,37 @@ export function buildBridgeGeometry(
   const deckPlanks: BreakablePlankRig[] = [];
   for (const plank of BRIDGE_PLANKS) {
     const parts: GeometryPart[] = [];
-    // Thick, rough-hewn level stone slab with 0.08 m gap over the black pit (within layout bounds, never reads as steps)
+    // Thick, rough-hewn level stone slab with worn chipped edges and real 3D cut-in blade-scar grooves (not drawn lines)
     const slabLen = plank.length - 0.08;
-    addBox(parts, [0, -0.02, 0], [plank.width, plank.thickness - 0.04, slabLen]);
-    // Slightly narrower chamfered top tread flush at exact y = +0.20 (world y = -3.500 m) to soften the front edge
-    addBox(parts, [0, plank.thickness * 0.5 - 0.02, 0], [plank.width - 0.04, 0.04, slabLen - 0.05]);
+    const slabGeo = new THREE.BoxGeometry(plank.width, plank.thickness, slabLen, 6, 1, 6);
+    const sp = slabGeo.getAttribute('position');
+    const pSeed = plank.index * 19 + 7;
+    for (let i = 0; i < sp.count; i++) {
+      let vx = sp.getX(i);
+      let vy = sp.getY(i);
+      let vz = sp.getZ(i);
+      const nx = vx / (plank.width * 0.5); // -1..1
+      const nz = vz / (slabLen * 0.5); // -1..1
+      const h1 = Math.sin(vx * 5.7 + vz * 4.3 + pSeed) * Math.cos(vz * 6.1 - vx * 3.7 + pSeed * 0.5);
+      const h2 = Math.sin(vx * 11.3 - vz * 9.7 + pSeed * 1.3);
+      if (vy > 0) {
+        // Worn bevelled/chipped outer borders on the top tread (lower base stays at exact layout +/-0.80 m)
+        const edgeAmt = Math.max(0, Math.max(Math.abs(nx), Math.abs(nz)) - 0.72);
+        const edgeWear = edgeAmt * 0.11;
+        const chip = Math.max(Math.abs(nx), Math.abs(nz)) > 0.80 && h2 > 0.20 ? 0.026 * (h2 - 0.20) : 0;
+        // Cut-in 3D pendulum blade-scar grooves across the slab top (shallow physical V-grooves, not drawn lines)
+        const g1 = Math.abs(nx * 0.85 - nz * 0.52 + (plank.index % 2 === 0 ? 0.18 : -0.22));
+        const g2 = Math.abs(nx * 0.70 + nz * 0.65 - (plank.index % 2 === 0 ? 0.30 : -0.10));
+        const scar1 = g1 < 0.12 && Math.abs(nx) < 0.74 ? (1 - g1 / 0.12) * 0.026 : 0;
+        const scar2 = g2 < 0.10 && Math.abs(nx) < 0.62 ? (1 - g2 / 0.10) * 0.020 : 0;
+        vy -= edgeWear + chip + Math.max(scar1, scar2) - h1 * 0.005;
+        if (Math.abs(nx) > 0.92) vx -= Math.sign(vx) * (0.015 + Math.max(0, h2) * 0.032);
+        if (Math.abs(nz) > 0.92) vz -= Math.sign(vz) * (0.012 + Math.max(0, h1) * 0.024);
+      }
+      sp.setXYZ(i, vx, vy, vz);
+    }
+    slabGeo.computeVertexNormals();
+    parts.push({ geometry: slabGeo, matrix: new THREE.Matrix4() });
     // Recessed underside stone keel rib for architectural weight
     addBox(parts, [0, -plank.thickness * 0.5 - 0.06, 0], [plank.width * 0.72, 0.12, plank.length - 0.18]);
 
