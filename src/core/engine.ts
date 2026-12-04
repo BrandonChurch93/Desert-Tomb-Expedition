@@ -14,6 +14,7 @@ import { BlockoutScene } from '../scenes/blockout';
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
+import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import { WalkSimulation, buildFullRouteScript, type WalkScriptCommand } from '../walk/simulation';
 import {
   buildCampMotionClip,
@@ -200,10 +201,10 @@ export class Engine {
       this.camera.near = 0.05; this.camera.far = 120;
       this.sampler.exposure = this.place.exposure;
     } else {
-      this.scene.background = new THREE.Color(0xd6a674);
+      this.scene.background = new THREE.Color(0xdca56c);
       this.blockout = new BlockoutScene(this.seed);
       this.scene.add(this.blockout.root);
-      this.camera.near = 0.05; this.camera.far = 220;
+      this.camera.near = 0.05; this.camera.far = 360;
       this.sampler.exposure = 1.0;
     }
 
@@ -233,7 +234,7 @@ export class Engine {
     this.handsMotionPhaseS = 0;
     if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
     this.unmountToolsFromHands();
-    this.scene.fog = null;
+    applyExteriorAtmosphere(this.scene);
     this.sampler.exposure = 1.0;
     this.walkSim = new WalkSimulation(this.seed, this.config.clock.tickHz);
     // Start at Area 1 (camp_arrival) facing the open crate with the three start messages
@@ -1527,6 +1528,38 @@ export class Engine {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');
         this.setCamera([0.0, -1.90, -78.30], [3.85, 0.15, -78.90], 24.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'exterior.camp') {
+        this.activePhase3View = null;
+        this.readingTestView = null;
+        this.readingTestMessages = [];
+        this.readingTestCamera = null;
+        this.carriedTorchActive = false;
+        if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
+        this.unmountToolsFromHands();
+        this.blockout?.setReadingTestLighting('default');
+        applyExteriorAtmosphere(this.scene);
+        this.sampler.exposure = 1.0;
+        // Exact P01 Dig Camp camera from world/layout.json (vfov 50 deg -> hfov ~78.3 deg at 16:9)
+        this.setCamera([24.5, 0.15, 56.118], [18.864, -1.329, 47.99], 78.3);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'exterior.front') {
+        this.activePhase3View = null;
+        this.readingTestView = null;
+        this.readingTestMessages = [];
+        this.readingTestCamera = null;
+        this.carriedTorchActive = false;
+        if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
+        this.unmountToolsFromHands();
+        this.blockout?.setReadingTestLighting('default');
+        applyExteriorAtmosphere(this.scene);
+        this.sampler.exposure = 1.0;
+        // Exact P02 Tomb Front camera from world/layout.json (vfov 32.71 deg -> hfov ~54.9 deg at 16:9)
+        this.setCamera([0.043, 0.45, 16.882], [-0.136, 0.585, 6.885], 54.9);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }

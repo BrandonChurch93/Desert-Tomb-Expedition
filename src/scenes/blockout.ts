@@ -69,6 +69,10 @@ import {
   type BurialUnitResult,
 } from '../world/burial';
 import { buildEscapeUnit, type EscapeUnitResult } from '../world/escape';
+import {
+  mountExteriorHorizonInBrowser,
+  type LoadedExteriorHorizonAsset,
+} from '../world/exterior/horizonLoader';
 import { ScorpionRig } from '../creatures/scorpion';
 
 export type WorldUnitId =
@@ -231,6 +235,7 @@ export class BlockoutScene {
   readonly carriedLight!: THREE.PointLight;
   readonly torchHolderAssets: TorchHolderAsset[] = [];
   readonly heroToolsReady!: Promise<LoadedHeroTool[]>;
+  readonly exteriorHorizonReady!: Promise<LoadedExteriorHorizonAsset | null>;
 
   private disposed = false;
   private handsMaterials: HandsMaterialLibrary;
@@ -663,6 +668,19 @@ export class BlockoutScene {
         isDisposed: () => this.disposed,
       }).then((loaded) => {
         for (const item of loaded) this.disposables.push(item);
+        return loaded;
+      });
+
+    // Mount 360° Blender desert valley horizon & distant stratified mesas in browser environments
+    (this as { exteriorHorizonReady: Promise<LoadedExteriorHorizonAsset | null> }).exteriorHorizonReady =
+      mountExteriorHorizonInBrowser(this.root).then((loaded) => {
+        if (loaded) {
+          if (this.disposed) {
+            loaded.dispose();
+            return null;
+          }
+          this.disposables.push(loaded);
+        }
         return loaded;
       });
   }
