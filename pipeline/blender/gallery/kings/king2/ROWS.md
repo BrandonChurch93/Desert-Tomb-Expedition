@@ -526,3 +526,53 @@ State: in work.
 - Not begun, as ruled: the second state and a lighter copy.
 - Command added: `python3 pipeline/blender/gallery/kings/king2/measure_sheet_16.py out/work/k2/maps_f16.png`
   (the beard's blue, the sheet against the maps still).
+
+## Follow-up 17 (Dec 3, 2026, read 9:40 PM MT)
+
+State: in work.
+
+- `origin/main` `0b2cef9` merged as `953a23e` at the round's start; `786da4f` (the tenth gallery landing: pillars,
+  flames, King 6, records) merged as `2ebb7a1` before the hall stills. Every hall still sent this round stands on
+  `786da4f`. No colour is set for the hall and no lighting code is touched.
+- The beard's albedo back to the sheet's (`bake_king2.py`: `BEARD_SAT` 1.28 to 1.09, `BEARD_VAL` 1.30 to 1.027, hue
+  238.6 degrees as before). The albedo's median (87, 89, 144), saturation 0.391, to (75, 76, 114), 0.338 (the sheet
+  (76, 77, 116), 0.34); its ridges (115, 116, 181) to (98, 99, 143) (the sheet (99, 100, 139)); the moustache
+  (78, 79, 117). On the maps still (`measure_sheet_16.py`, the box (1020, 400, 1105, 455)): (69, 69, 108), saturation
+  0.363, value 0.424, to (62, 62, 87), 0.295, 0.341, hue 240.0 degrees (the sheet (89, 88, 122), 0.287, 0.478).
+- The forehead's lines as form (`build_king2.py`, `FOREHEAD_LINES`): three level grooves at 0.9135, 0.9180 and
+  0.9225 H, cut into the mesh by planes (each groove's foot and two shoulders), 7.5 mm deep, 7.7 mm wide, rising
+  4 mm over each brow, fading out between 0.38 and 0.64 of the eyes' distance from the middle. 269 vertices on the
+  cuts, 91 at the feet. The cuts left slivers without area beside old vertices, whose normals stood as dark
+  notches at the lines' ends in the first clay look: vertices closer than 0.6 mm are welded and what has no area is
+  dissolved. The maps' patina line follows the same heights (`k2_forehead_w` on the object). The sheet's lines:
+  about four between brows and cap, about 0.0043 H apart (STATED, by eye; not measured by code).
+- The moustache (`MOUSTACHE_PATH`): radii 1.3 times, the ends hang down beside the mouth to 0.804 H. Gold run in
+  the face's middle rows on the maps still (`measure_sheet_14.py`; the sheet / before / after, H): at 0.850
+  0.012 / 0.0447 / 0.0189; at 0.845 0.0369 / 0.0619 / 0.0369; at 0.840 0.0704 / 0.061 / 0.0464; at 0.835 0.0412 /
+  0.0567 / 0.055; at 0.830 0.043 / 0.0404 / 0.0387.
+- The chin's join to the beard: the beard's upper edge in the middle 0.003 H higher (`BEARD_UNDER_LIP` 0.020 to
+  0.023), its edge between the moustache's ends fixed apart from the moustache's path (`BEARD_GAP`). The lowest row
+  of bare gold stays 0.830 H in the 0.005 H rows (the sheet 0.830). The blue's width at 0.825 to 0.845 H 0.096 to
+  0.100 H (the sheet 0.108 to 0.111): not changed.
+- The gold at 0.865 H (`NECK_GOLD` 0.104 to 0.098 H): on the mesh's own row 0.1047 to 0.0993 H; on the maps still
+  0.1117 to 0.110 H (the sheet 0.1057). Not reached: 0.0043 H are left. The still's outline at that height did not
+  follow the mesh's row; the cause is not measured (UNKNOWN). At 0.870 H 0.1237 (the sheet 0.1314).
+- The arms' finish (`bake_king2.py`): a patina over the arms' gold, in albedo and roughness only (`ARM_PATINA`
+  0.30 of the grime's mix, between the waist and the shoulders, the body's part only), and the turning sides' ramp
+  wider and heavier (`ARM_TURN` (0.05, 0.30, 0.72) to (0.03, 0.22, 0.88)). The arm on the maps still
+  (`measure_sheet_13.py`): p05 0.235 to 0.173, p50 0.465 to 0.378, p95 0.824 to 0.664, p05 over p50 0.506 to 0.457
+  (the sheet 0.066, 0.273, 0.406, 0.241). Not reached. Metalness mean 0.905 to 0.906, p05 0.906; roughness mean
+  0.526 to 0.527.
+- Unchanged by measure: the eyes' opening 0.160 d front (the sheet 0.164), 0.148 and 0.151 d from the walker's
+  place, the shares 0.222, 0.236 and 0.202; the face's length over width 0.77; the head with the ears 0.1383 H.
+- Triangles 42,708 to 42,650 (the test allows 42,724): the moustache's tube 12 to 9 sides, the beard's rows 14 to 12.
+- The fire sheets, baked again on the new mesh: right 2 peak 13.82, mean 0.0441 (9.23, 0.0444); right 3 peak 6.73,
+  mean 0.0368 (12.23, 0.0371). The beard (`measure_beard_15.py`): 0.238 of the middle's rays arrive (0.226); the
+  sheets' light on the middle 0.335 (0.342), on the sides 1.393 (1.420), on the scales under it 0.187 (0.207).
+- In the hall of `786da4f` (`measure_hall_11.py`), the face view: the beard's box (91, 49, 49), its upper quarter
+  (151, 102, 116), the blade (110, 72, 70), the cap's gold (197, 111, 26); the world view's beard (96, 53, 58). The
+  hall's light changed with the tenth landing (the cap's gold was (168, 85, 18) on `f2e7c96`), so these do not
+  stand against follow-up 16's numbers like for like. No pixel of the beard has a blue hue there.
+- Generator: no new take this round. The gold's wear 3 of 4 (take 3 in use), the beard 2 of 4 (take 2), steel 1,
+  stones 1.
+- Not begun, as ruled: the second state and a lighter copy.
