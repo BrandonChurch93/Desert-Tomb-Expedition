@@ -45,7 +45,18 @@ describe('gallery light and air polish (in work)', () => {
     const box = (stone.geometry as THREE.BufferGeometry).boundingBox!;
     expect(box.max.y).toBeLessThanOrEqual(GALLERY_POLISH.ceilingY);
     expect(box.max.y - box.min.y).toBeLessThan(0.01); // no hanging lips
-    expect(box.max.z - box.min.z).toBeGreaterThan(10);
+    // a diagonal run across the vault, not down its length, and over the sand cone
+    expect(box.max.x - box.min.x).toBeGreaterThan(4.5);
+    expect(box.max.z - box.min.z).toBeGreaterThan(2.5);
+    expect(box.max.z - box.min.z).toBeLessThan(5);
+    const mid = (a.stations[10].z + a.stations[11].z) / 2;
+    expect(mid).toBeCloseTo(-85.0, 5);
+    expect((a.stations[10].x + a.stations[11].x) / 2).toBeCloseTo(0, 5);
+    // the sand has its stream, dark while no torch burns
+    const stream = a.group.getObjectByName('gallery_sand_stream') as THREE.Mesh;
+    expect((stream.material as THREE.ShaderMaterial).uniforms.uShare.value).toBe(0);
+    a.update(1, 1);
+    expect((stream.material as THREE.ShaderMaterial).uniforms.uShare.value).toBeGreaterThan(0.3);
     expect(galleryCrackStations(7, [0, 3, -87.35])).toEqual(b.stations);
     expect(GALLERY_POLISH.crackHairHalfM[0] * 2).toBeGreaterThanOrEqual(0.03);
     expect(GALLERY_POLISH.crackHairHalfM[1] * 2).toBeLessThanOrEqual(0.06);
@@ -63,7 +74,8 @@ describe('gallery light and air polish (in work)', () => {
   it('hangs the low mist and the webs on the lit torches: none lit, none shows', () => {
     const air = createGalleryAir(7);
     expect(air.mistCards).toBe(GALLERY_POLISH.mistCards);
-    expect(air.webSheets).toBe(10); // 3 swags + 2 sheets a side
+    expect(air.webSheets).toBe(10); // 3 runs of strands + 2 fans a side
+    expect(air.mistPuffs).toBe(GALLERY_POLISH.mistPuffs);
     const webs = air.group.getObjectByName('gallery_cobweb_drapes') as THREE.Mesh;
     const mist = air.group.getObjectByName('gallery_floor_mist_4') as THREE.Mesh;
     expect(webs.visible).toBe(false);
@@ -71,6 +83,8 @@ describe('gallery light and air polish (in work)', () => {
     air.update(0, 1);
     expect(webs.visible).toBe(true);
     expect((mist.material as THREE.ShaderMaterial).uniforms.uShare.value).toBeGreaterThan(0.03);
+    // webs and haze add light only: no opaque ribbon or card
+    expect((webs.material as THREE.ShaderMaterial).blending).toBe(THREE.AdditiveBlending);
     // the mist lies low: between 0.05 and 1.3 m over the floor at y -3.5
     const mb = new THREE.Box3().setFromObject(mist);
     expect(mb.min.y).toBeGreaterThanOrEqual(-3.5 + 0.04);

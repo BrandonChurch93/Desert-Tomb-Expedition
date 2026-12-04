@@ -9,7 +9,7 @@
 // gives light.
 
 import * as THREE from 'three';
-import { GALLERY_TORCHES } from './spec';
+import { GALLERY_SAND_CONE, GALLERY_TORCHES } from './spec';
 import { hash01 } from './fire/flicker';
 
 export const GALLERY_POLISH = {
@@ -38,23 +38,45 @@ export const GALLERY_POLISH = {
   foreFromZ: -71.0,
   foreToZ: -77.6,
   /** Upper shade: share of light left on the ceiling, beams, wall tops and capitals, and the heights it fades over. */
-  upperKeep: 0.42,
+  upperKeep: 0.74,
   upperFromY: 0.3,
   upperToY: 2.9,
   /** The crack as a hairline: half width (m) at its thinnest and widest, and how many side branches. */
   crackHairHalfM: [0.015, 0.03] as readonly [number, number],
   crackBranchShare: 0.36,
   /** Low mist over the floor in the midground: cards across the aisle, their height band and peak opacity. */
-  mistCards: 12,
+  mistCards: 5,
   mistFromZ: -76.2,
   mistStepZ: -1.15,
   mistLowM: 0.05,
   mistHighM: 1.3,
-  mistPeak: 0.42,
+  mistPeak: 0.1,
   mistMidZ: -82.2,
   mistSpreadZ: 4.2,
   /** The Bay 2 left torch's light stands this far off its flame (x towards the aisle, z towards the entrance), off King 2's chest. */
   king2TorchLightShiftM: [0.5, 0.0, 0.35] as readonly [number, number, number],
+  /** Mist puffs (billows standing on the floor) and their peak opacity. */
+  mistPuffs: 18,
+  mistPuffPeak: 0.19,
+  /** Warm bounce onto the starry ceiling: gain, the z it is strongest at and its spread (m). */
+  ceilingBounce: 0.62,
+  ceilingBounceZ: -79.5,
+  ceilingBounceSpreadM: 8.0,
+  /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
+  foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
+  foreFillStrength: 5.0,
+  foreFillReachM: 9.0,
+  /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
+  king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
+  king2ClampRadiusM: 1.25,
+  king2ClampKnee: 0.85,
+  /** The sand stream under the crack: share of the grains in it and its radius (m). */
+  sandStreamShare: 0.95,
+  sandStreamRadiusM: 0.06,
+  /** The far void's curtain: where it hangs (z) and the distances over which it closes (m from the eye). */
+  voidCurtainZ: -96.0,
+  voidCurtainFromM: 16.0,
+  voidCurtainToM: 24.0,
   /** Cobwebs: thread colour in full firelight, and the share of it left with one torch lit (none lit: none). */
   cobwebColor: [0.62, 0.5, 0.36] as readonly [number, number, number],
   cobwebFloorShare: 0.25,
@@ -68,7 +90,7 @@ export const GALLERY_POLISH = {
   crackLipReachM: 0.62,
   crackStations: 22,
   crackShaftCards: 0,
-  crackSandGrains: 320,
+  crackSandGrains: 1700,
 } as const;
 
 export interface GalleryPolishUniforms {
@@ -80,6 +102,8 @@ export interface GalleryPolishUniforms {
   uPoolPlinth: { value: THREE.Vector4[] };
   /** plinth keep, plinth reach, king keep, king reach. */
   uPoolContact: { value: THREE.Vector4 };
+  /** Share of the torches lit (0..1): the warm bounce onto the ceiling. */
+  uBounce: { value: number };
   /** king base half x, half z, plinth top y, the king's inset toward the wall. */
   uPoolKing: { value: THREE.Vector4 };
 }
@@ -102,6 +126,7 @@ export function createGalleryPolishUniforms(plinths: readonly GalleryPlinthFootp
     boxes.push(p ? new THREE.Vector4(p.x, p.z, p.halfX, p.halfZ) : new THREE.Vector4(0, 1e6, 0.1, 0.1));
   }
   return {
+    uBounce: { value: 0 },
     uPoolTorch: { value: torch.slice(0, 16) },
     uPoolShape: { value: new THREE.Vector4(P.poolSigmaM, P.poolLow, P.poolHigh, P.floorLiveDiffuseShare) },
     uPoolPlinth: { value: boxes },
@@ -114,6 +139,7 @@ export function createGalleryPolishUniforms(plinths: readonly GalleryPlinthFootp
 
 /** Marks which torches burn; an unlit torch has no pool. */
 export function setGalleryPolishLit(uniforms: GalleryPolishUniforms, litFlags: readonly boolean[]): void {
+  uniforms.uBounce.value = Math.min(1, litFlags.filter(Boolean).length / 6);
   GALLERY_TORCHES.forEach((t, i) => {
     const v = uniforms.uPoolTorch.value[i];
     if (v) v.z = litFlags[t.index] ? 1 : 0;
@@ -234,14 +260,16 @@ export interface GalleryCrackStation {
 export function galleryCrackStations(seed: number, origin: readonly [number, number, number]): GalleryCrackStation[] {
   const n = GALLERY_POLISH.crackStations;
   const out: GalleryCrackStation[] = [];
+  void origin;
+  const cone = GALLERY_SAND_CONE.centre;
   for (let i = 0; i < n; i++) {
     const u = i / (n - 1);
-    const z = origin[2] + 8.75 - u * 11.2;
-    const lean = -0.95 + 2.5 * (0.5 + 0.5 * Math.sin(u * 4.4 + 0.6)) * (0.35 + 0.65 * u);
-    const jag = (hash01(seed, i, 71) - 0.5) * 0.34;
+    const overCone = i === Math.floor((n - 1) / 2) || i === Math.ceil((n - 1) / 2);
+    const jag = overCone ? 0 : (hash01(seed, i, 71) - 0.5) * 0.3;
     const body = Math.sin(Math.PI * Math.min(1, Math.max(0, u))) ** 0.7;
     const half = 0.03 + (0.1 + 0.16 * hash01(seed, i, 72)) * body;
-    out.push({ x: origin[0] + lean * 0.55 + jag, z, half });
+    // a diagonal run across the vault: x from one beam to the other, z falling back 3.2 m, the cone under its middle
+    out.push({ x: cone[0] - 2.45 + 4.9 * u, z: cone[2] + 1.6 - 3.2 * u + jag, half });
   }
   return out;
 }
@@ -291,10 +319,10 @@ const SAND_VERT = /* glsl */ `
     vec3 p = position;
     float t = fract( aFall.x + uTimeS * aFall.y );
     p.y -= t * uDrop;
-    p.x += sin( t * 9.0 + aFall.z * 6.28 ) * 0.035;
+    p.x += sin( t * 9.0 + aFall.z * 6.28 ) * 0.012;
     vFade = smoothstep( 0.0, 0.04, t ) * ( 1.0 - smoothstep( 0.86, 1.0, t ) );
     vec4 mv = modelViewMatrix * vec4( p, 1.0 );
-    gl_PointSize = ( 1.2 + 2.2 * aFall.z ) * ( 7.0 / max( - mv.z, 0.5 ) );
+    gl_PointSize = max( 1.0, ( 1.0 + 1.6 * aFall.z ) * ( 7.0 / max( - mv.z, 0.5 ) ) );
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -343,18 +371,28 @@ export function createGalleryCeilingOpening(
   const hair = (st: GalleryCrackStation): number =>
     P.crackHairHalfM[0] + (P.crackHairHalfM[1] - P.crackHairHalfM[0]) * Math.min(1, Math.max(0, (st.half - 0.03) / 0.26));
   const strip = (ax: number, az: number, ah: number, bx: number, bz: number, bh: number): void => {
-    quad([ax - ah, y0, az], [bx - bh, y0, bz], [bx + bh, y0, bz], [ax + ah, y0, az], black, black, black, black);
+    const dx = bx - ax;
+    const dz = bz - az;
+    const len = Math.hypot(dx, dz) || 1;
+    const nx = -dz / len;
+    const nz = dx / len;
+    quad(
+      [ax - nx * ah, y0, az - nz * ah], [bx - nx * bh, y0, bz - nz * bh],
+      [bx + nx * bh, y0, bz + nz * bh], [ax + nx * ah, y0, az + nz * ah],
+      black, black, black, black,
+    );
   };
+  const midI = Math.floor((stations.length - 1) / 2);
   for (let i = 0; i < stations.length - 1; i++) {
     const s = stations[i];
     const e = stations[i + 1];
     // each run is broken once more, so the line is jagged at a hand's scale
-    const mx = (s.x + e.x) / 2 + (hash01(seed, i, 81) - 0.5) * 0.09;
-    const mz = (s.z + e.z) / 2;
+    const mx = (s.x + e.x) / 2;
+    const mz = (s.z + e.z) / 2 + (i === midI ? 0 : (hash01(seed, i, 81) - 0.5) * 0.09);
     const mh = (hair(s) + hair(e)) / 2;
     strip(s.x, s.z, hair(s), mx, mz, mh);
     strip(mx, mz, mh, e.x, e.z, hair(e));
-    if (hash01(seed, i, 82) < P.crackBranchShare) {
+    if (i !== midI && hash01(seed, i, 82) < P.crackBranchShare) {
       const side = hash01(seed, i, 83) < 0.5 ? -1 : 1;
       let bx = mx;
       let bz = mz;
@@ -362,11 +400,10 @@ export function createGalleryCeilingOpening(
       const steps = 3;
       for (let k = 0; k < steps; k++) {
         const len = 0.12 + 0.2 * hash01(seed, i * 7 + k, 84);
-        const nx = bx + side * len * (0.55 + 0.4 * hash01(seed, i * 7 + k, 85));
-        const nz = bz - len * (0.2 + 0.9 * hash01(seed, i * 7 + k, 86));
+        const nx = bx + len * (hash01(seed, i * 7 + k, 85) - 0.35) * 0.9;
+        const nz = bz + side * len * (0.55 + 0.4 * hash01(seed, i * 7 + k, 86));
         const nh = k === steps - 1 ? 0.002 : bh * 0.6;
-        // a branch runs mostly across: its width is laid along z
-        quad([bx, y0, bz - bh], [nx, y0, nz - nh], [nx, y0, nz + nh], [bx, y0, bz + bh], black, black, black, black);
+        strip(bx, bz, bh, nx, nz, nh);
         bx = nx;
         bz = nz;
         bh = nh;
@@ -417,17 +454,18 @@ export function createGalleryCeilingOpening(
   const gp = new Float32Array(grains * 3);
   const gf = new Float32Array(grains * 3);
   for (let g = 0; g < grains; g++) {
-    const u = hash01(seed, g, 76) * (stations.length - 1);
+    const inStream = g < grains * P.sandStreamShare;
+    const u = inStream ? (stations.length - 1) / 2 : hash01(seed, g, 76) * (stations.length - 1);
     const i = Math.min(stations.length - 2, Math.floor(u));
     const f = u - i;
     const a = stations[i];
     const b = stations[i + 1];
     const half = a.half + (b.half - a.half) * f;
-    gp[g * 3] = a.x + (b.x - a.x) * f + (hash01(seed, g, 77) - 0.5) * 2 * half;
+    gp[g * 3] = a.x + (b.x - a.x) * f + (hash01(seed, g, 77) - 0.5) * 2 * (inStream ? P.sandStreamRadiusM : half);
     gp[g * 3 + 1] = origin[1] - 0.02;
-    gp[g * 3 + 2] = a.z + (b.z - a.z) * f;
+    gp[g * 3 + 2] = a.z + (b.z - a.z) * f + (inStream ? (hash01(seed, g, 87) - 0.5) * 2 * P.sandStreamRadiusM : 0);
     gf[g * 3] = hash01(seed, g, 78);
-    gf[g * 3 + 1] = 0.11 + 0.1 * hash01(seed, g, 79);
+    gf[g * 3 + 1] = (inStream ? 0.42 : 0.11) + 0.1 * hash01(seed, g, 79);
     gf[g * 3 + 2] = hash01(seed, g, 80);
   }
   const sandGeo = new THREE.BufferGeometry();
@@ -448,6 +486,26 @@ export function createGalleryCeilingOpening(
   sand.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'ceiling_opening_sand' };
   group.add(sand);
 
+  // the stream itself: a slim card of streaked light from the crack's middle down onto the cone
+  const cone = GALLERY_SAND_CONE.centre;
+  const streamTall = origin[1] - (cone[1] + GALLERY_SAND_CONE.height);
+  const streamGeo = new THREE.PlaneGeometry(0.5, streamTall);
+  const streamMat = new THREE.ShaderMaterial({
+    vertexShader: SHAFT_VERT,
+    fragmentShader: STREAM_FRAG,
+    uniforms: { uTimeS: { value: 0 }, uShare: { value: 0 } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  const stream = new THREE.Mesh(streamGeo, streamMat);
+  stream.name = 'gallery_sand_stream';
+  stream.position.set(cone[0], origin[1] - streamTall / 2, cone[2]);
+  stream.renderOrder = 8;
+  stream.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_stream', state: 'in work' };
+  group.add(stream);
+
   const update = (timeS: number, share: number): void => {
     const s = Math.min(1, Math.max(0, share));
     group.visible = true;
@@ -458,7 +516,9 @@ export function createGalleryCeilingOpening(
       m.uniforms.uShare.value = s * (group.children[1 + k].userData.strength as number);
     });
     sandMat.uniforms.uTimeS.value = timeS;
-    sandMat.uniforms.uShare.value = s * 0.14;
+    sandMat.uniforms.uShare.value = s * 0.3;
+    streamMat.uniforms.uTimeS.value = timeS;
+    streamMat.uniforms.uShare.value = s * 0.85;
   };
   update(0, 0);
 
@@ -543,44 +603,104 @@ export function seatKingOnPlinth(root: THREE.Object3D, marginM = 0.03, footBandM
 }
 
 
-// --- Upper shade ---------------------------------------------------------------------------------------------------
+// --- Upper shade, ceiling bounce, King 2's clamp ----------------------------------------------------------------
 
-/** Deepens the shade high in the hall (ceiling, beams, wall tops, capitals): the light stays low, round the torches. */
-export function applyGalleryUpperShade(material: THREE.MeshStandardMaterial): void {
-  const P = GALLERY_POLISH;
+function wrapWorldPos(
+  material: THREE.MeshStandardMaterial,
+  key: string,
+  varying: string,
+  fragment: string,
+  uniforms?: Record<string, { value: unknown }>,
+): void {
   const prev = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey() : '';
-  material.customProgramCacheKey = () => `${prevKey}_upper`;
+  material.customProgramCacheKey = () => `${prevKey}_${key}`;
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer);
+    if (uniforms) for (const [k, v] of Object.entries(uniforms)) shader.uniforms[k] = v;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying float vGalleryUpY;')
+      .replace('#include <common>', `#include <common>\nvarying vec3 ${varying};`)
       .replace(
         '#include <project_vertex>',
         `#include <project_vertex>
-        vec4 galleryUpW = vec4( transformed, 1.0 );
+        vec4 ${varying}W = vec4( transformed, 1.0 );
         #ifdef USE_INSTANCING
-          galleryUpW = instanceMatrix * galleryUpW;
+          ${varying}W = instanceMatrix * ${varying}W;
         #endif
-        vGalleryUpY = ( modelMatrix * galleryUpW ).y;`,
+        ${varying} = ( modelMatrix * ${varying}W ).xyz;`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vGalleryUpY;')
-      .replace(
-        '#include <opaque_fragment>',
-        `outgoingLight *= mix( 1.0, ${P.upperKeep.toFixed(3)}, smoothstep( ${P.upperFromY.toFixed(3)}, ${P.upperToY.toFixed(3)}, vGalleryUpY ) );
-        #include <opaque_fragment>`,
-      );
+      .replace('#include <common>', `#include <common>\nvarying vec3 ${varying};\nuniform float uBounce;`)
+      .replace('#include <opaque_fragment>', `${fragment}\n#include <opaque_fragment>`);
   };
   material.needsUpdate = true;
 }
 
-// --- Low mist and cobwebs ------------------------------------------------------------------------------------------
+/** Softens the light high in the hall (beams, wall tops, capitals): the firelight stays low, round the torches. */
+export function applyGalleryUpperShade(material: THREE.MeshStandardMaterial): void {
+  const P = GALLERY_POLISH;
+  wrapWorldPos(
+    material,
+    'upper',
+    'vGalleryUp',
+    `outgoingLight *= mix( 1.0, ${P.upperKeep.toFixed(3)}, smoothstep( ${P.upperFromY.toFixed(3)}, ${P.upperToY.toFixed(3)}, vGalleryUp.y ) );`,
+    { uBounce: { value: 0 } },
+  );
+}
+
+/** The torches' warm light thrown up onto the starry ceiling: strongest over the lit bays, none at the far end. */
+export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, uniforms: GalleryPolishUniforms): void {
+  const P = GALLERY_POLISH;
+  wrapWorldPos(
+    material,
+    'ceilbounce',
+    'vGalleryCeil',
+    `outgoingLight += diffuseColor.rgb * vec3( 0.95, 0.78, 0.6 ) * ( uBounce * ${P.ceilingBounce.toFixed(3)} * exp( - pow( ( vGalleryCeil.z - ( ${P.ceilingBounceZ.toFixed(3)} ) ) / ${P.ceilingBounceSpreadM.toFixed(3)}, 2.0 ) ) );`,
+    { uBounce: uniforms.uBounce },
+  );
+}
+
+/** Presses bright light down on a king's surface near King 2's torso, so its gold keeps its form by the torch. */
+export function applyGalleryKingClamp(material: THREE.MeshStandardMaterial): void {
+  const P = GALLERY_POLISH;
+  const c = P.king2ClampAt;
+  wrapWorldPos(
+    material,
+    'king2clamp',
+    'vGalleryK2',
+    `{
+      vec3 gk = vGalleryK2 - vec3( ${c[0].toFixed(3)}, ${c[1].toFixed(3)}, ${c[2].toFixed(3)} );
+      float gkNear = exp( - dot( gk, gk ) / ( ${P.king2ClampRadiusM.toFixed(3)} * ${P.king2ClampRadiusM.toFixed(3)} ) );
+      float gkTop = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );
+      outgoingLight *= mix( 1.0, 1.0 / ( 1.0 + ${P.king2ClampKnee.toFixed(3)} * gkTop ), gkNear );
+    }`,
+    { uBounce: { value: 0 } },
+  );
+}
+
+/** The soft warm fill between the Bay 1 kings (the light the lit bays throw back toward the entrance). */
+export function createGalleryForeFill(): { light: THREE.PointLight; update: (share: number) => void } {
+  const P = GALLERY_POLISH;
+  const light = new THREE.PointLight(0xffa25c, 0, P.foreFillReachM, 1.7);
+  light.name = 'gallery_foreground_bounce_fill';
+  light.position.set(P.foreFillAt[0], P.foreFillAt[1], P.foreFillAt[2]);
+  light.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'foreground_fill', state: 'in work' };
+  return {
+    light,
+    update: (share) => {
+      light.intensity = P.foreFillStrength * Math.min(1, Math.max(0, share));
+      light.visible = light.intensity > 0;
+    },
+  };
+}
+
+// --- Ground haze and cobwebs ---------------------------------------------------------------------------------------
 
 export interface GalleryAirRig {
   readonly group: THREE.Group;
   readonly triangles: number;
   readonly mistCards: number;
+  readonly mistPuffs: number;
   readonly webSheets: number;
   /** share: 0 with no torch lit, up to 1. */
   readonly update: (timeS: number, share: number) => void;
@@ -592,12 +712,12 @@ const AIR_VERT = /* glsl */ `
   varying vec2 vUv;
   varying float vDepth;
   varying float vKind;
-  varying float vZ;
+  varying vec3 vWorld;
   void main() {
     vUv = uv;
     vKind = aKind;
     vec4 w = modelMatrix * vec4( position, 1.0 );
-    vZ = w.z;
+    vWorld = w.xyz;
     vec4 mv = viewMatrix * w;
     vDepth = - mv.z;
     gl_Position = projectionMatrix * mv;
@@ -613,28 +733,73 @@ const AIR_NOISE = /* glsl */ `
   float gFbm( vec2 p ) { return 0.55 * gNoise( p ) + 0.3 * gNoise( p * 2.1 + 3.7 ) + 0.15 * gNoise( p * 4.3 + 9.1 ); }
 `;
 
+const STREAM_FRAG = /* glsl */ `
+  uniform float uTimeS;
+  uniform float uShare;
+  varying vec2 vUv;
+  ${AIR_NOISE}
+  void main() {
+    float across = ( vUv.x - 0.5 ) * 2.0;
+    float down = 1.0 - vUv.y;
+    float w = mix( 0.1, 0.24, down );
+    float core = exp( - across * across / ( w * w ) );
+    float streak = 0.5 + 0.5 * gNoise( vec2( across * 16.0, down * 34.0 - uTimeS * 3.1 ) );
+    float fine = 0.55 + 0.45 * gNoise( vec2( across * 44.0 + 3.0, down * 110.0 - uTimeS * 6.3 ) );
+    float ends = smoothstep( 0.0, 0.02, down ) * ( 1.0 - 0.3 * down );
+    float a = core * streak * fine * ends * uShare;
+    if ( a < 0.002 ) discard;
+    gl_FragColor = vec4( vec3( 1.0, 0.76, 0.42 ) * a, a );
+  }
+`;
+
+// flat sheets of haze low over the flagstones: wisps drawn in the floor's own plan, so they lie along it
 const MIST_FRAG = /* glsl */ `
   uniform float uTimeS;
   uniform float uShare;
   uniform float uSeed;
-  uniform float uWide;
+  uniform vec2 uMid;
+  varying vec2 vUv;
+  varying float vDepth;
+  varying vec3 vWorld;
+  ${AIR_NOISE}
+  void main() {
+    vec2 p = vWorld.xz;
+    vec2 warp = vec2( gFbm( p * 0.33 + uSeed * 5.0 + vec2( uTimeS * 0.012, 0.0 ) ), gFbm( p * 0.33 + uSeed * 9.0 + 4.0 ) );
+    float n = gFbm( p * vec2( 0.75, 0.5 ) + warp * 2.4 + uSeed * 13.0 + vec2( 0.0, uTimeS * 0.008 ) );
+    float wisp = smoothstep( 0.4, 0.76, n );
+    float side = 1.0 - smoothstep( 1.3, 3.0, abs( p.x ) );
+    float along = exp( - pow( ( p.y - uMid.x ) / uMid.y, 2.0 ) );
+    float edge = smoothstep( 0.0, 0.15, vUv.y ) * smoothstep( 1.0, 0.85, vUv.y ) * smoothstep( 0.0, 0.12, vUv.x ) * smoothstep( 1.0, 0.88, vUv.x );
+    float fade = exp( - pow( 0.05 * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
+    float a = wisp * side * along * edge * fade * uShare;
+    if ( a < 0.0015 ) discard;
+    gl_FragColor = vec4( vec3( 1.0, 0.64, 0.3 ) * a, a );
+  }
+`;
+
+// billows standing on the floor: soft round bodies with torn rims, no straight edge anywhere
+const PUFF_FRAG = /* glsl */ `
+  uniform float uTimeS;
+  uniform float uShare;
+  uniform float uSeed;
   varying vec2 vUv;
   varying float vDepth;
   ${AIR_NOISE}
   void main() {
-    float x = ( vUv.x - 0.5 ) * uWide;
-    float h = vUv.y;
-    float vert = smoothstep( 0.0, 0.14, h ) * ( 1.0 - smoothstep( 0.3, 1.0, h ) );
-    float side = 1.0 - smoothstep( 1.9, 3.3, abs( x ) );
-    float n = gFbm( vec2( x * 0.6 + uSeed * 7.3 + uTimeS * 0.021, h * 2.4 + uSeed * 3.1 - uTimeS * 0.006 ) );
-    float wisp = 0.14 + 0.86 * smoothstep( 0.34, 0.7, n );
-    float fade = exp( - pow( 0.05 * vDepth, 2.0 ) ) * smoothstep( 1.4, 4.0, vDepth );
-    float a = vert * side * wisp * fade * uShare;
+    vec2 c = ( vUv - 0.5 ) * 2.0;
+    float r = length( c * vec2( 1.0, 1.3 ) + vec2( 0.0, 0.15 ) );
+    float torn = gFbm( c * 2.3 + uSeed * 7.0 + vec2( uTimeS * 0.02, - uTimeS * 0.006 ) ) - 0.5;
+    float body = 1.0 - smoothstep( 0.1, 0.92, r + 0.7 * torn );
+    float inner = 0.55 + 0.45 * gFbm( c * 4.1 + uSeed * 3.0 + vec2( - uTimeS * 0.015, 0.0 ) );
+    float rim = ( 1.0 - smoothstep( 0.8, 1.0, abs( c.x ) ) ) * ( 1.0 - smoothstep( 0.8, 1.0, abs( c.y ) ) );
+    float fade = exp( - pow( 0.05 * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
+    float a = body * body * inner * rim * fade * uShare;
     if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 1.0, 0.63, 0.29 ) * a, a );
+    gl_FragColor = vec4( vec3( 1.0, 0.66, 0.32 ) * a, a );
   }
 `;
 
+// gossamer: hair-fine threads one or two pixels wide whatever the distance, broken and torn, nothing between them
 const WEB_FRAG = /* glsl */ `
   uniform float uShare;
   uniform vec3 uColor;
@@ -642,78 +807,116 @@ const WEB_FRAG = /* glsl */ `
   varying vec2 vUv;
   varying float vDepth;
   varying float vKind;
-  varying float vZ;
+  varying vec3 vWorld;
   ${AIR_NOISE}
-  float gLine( float x, float keep ) { return smoothstep( keep, 1.0, abs( fract( x ) - 0.5 ) * 2.0 ); }
+  float gThread( float x, float w ) {
+    float d = abs( fract( x ) - 0.5 ) / max( fwidth( x ), 1e-5 );
+    return 1.0 - smoothstep( w * 0.5, w * 1.5, d );
+  }
   void main() {
     float a = 0.0;
+    float seed = floor( vWorld.z * 0.31 ) + step( 0.0, vWorld.x ) * 17.0;
     if ( vKind < 0.5 ) {
-      // a swag between two columns: thick at the columns, a few strands across the middle
+      // strands hung from capital to capital, each with its own sag, a few short filaments between them
       float u = vUv.x;
       float v = 1.0 - vUv.y;
       float sag = 4.0 * u * ( 1.0 - u );
-      float top = 0.06 + 0.5 * sag + 0.03 * sin( u * 19.0 );
-      float thick = 0.07 + 0.5 * pow( 1.0 - sag, 1.6 );
-      float t = ( v - top ) / thick;
-      float inside = step( 0.0, t ) * ( 1.0 - smoothstep( 0.62, 1.0, t + 0.35 * gNoise( vec2( u * 23.0, 1.7 ) ) ) );
-      float strands = gLine( t * 4.0 + 0.5, 0.88 );
-      float cross = gLine( u * 44.0 + 0.6 * sin( t * 7.0 ), 0.9 );
-      float veil = 0.07 + 0.1 * gNoise( vec2( u * 31.0, t * 9.0 ) );
-      a = inside * ( veil + 0.36 * max( strands, cross ) );
+      float pv = max( fwidth( v ), 1e-5 );
+      for ( int j = 0; j < 9; j ++ ) {
+        float fj = float( j ) / 8.0;
+        float h = gHash( vec2( fj * 13.0, seed ) );
+        float vj = 0.04 + 0.1 * fj + ( 0.1 + 0.5 * fj ) * sag * ( 0.75 + 0.5 * h ) + 0.012 * sin( u * 31.0 + h * 40.0 );
+        float d = abs( v - vj ) / pv;
+        float broken = smoothstep( 0.3, 0.55, gNoise( vec2( u * 9.0 + h * 50.0, fj * 7.0 + seed ) ) );
+        a += ( 1.0 - smoothstep( 0.5, 1.5, d ) ) * broken * ( 0.45 + 0.55 * h );
+      }
+      float cell = floor( u * 90.0 );
+      float gate = step( 0.62, gHash( vec2( cell, seed + 3.0 ) ) );
+      float top = 0.04 + 0.1 * sag;
+      float low = 0.14 + 0.6 * sag * gHash( vec2( cell, seed + 5.0 ) );
+      a += gate * gThread( u * 90.0, 1.0 ) * step( top, v ) * ( 1.0 - smoothstep( low - 0.03, low, v ) ) * 0.5;
+      a *= smoothstep( 0.25, 0.6, gFbm( vec2( u * 6.0 + seed, v * 4.0 ) ) + 0.2 );
     } else {
-      // a sheet from a corner up to a column: threads fan from the corner, sagging rings across them
+      // a torn fan of threads from a corner, a few sagging arcs across it, fading out before any edge
       float r = vUv.x;
       float sp = clamp( ( vUv.y - 0.5 ) / max( r, 0.001 ) + 0.5, 0.0, 1.0 );
-      float radial = gLine( sp * 7.0 + 0.5, 0.9 );
-      float rings = gLine( r * 9.0 * ( 1.0 + 0.07 * abs( sin( sp * 7.0 * 3.14159 ) ) ) + 0.6 * gNoise( vec2( sp * 7.0, 2.3 ) ), 0.9 );
-      float veil = 0.04 + 0.09 * gNoise( vec2( sp * 14.0, r * 11.0 ) );
-      float hold = smoothstep( 0.0, 0.08, r ) * ( 1.0 - 0.5 * smoothstep( 0.9, 1.0, r ) );
-      a = hold * ( veil + 0.34 * max( radial, rings * smoothstep( 0.12, 0.3, r ) ) );
+      float radial = gThread( sp * 15.0 + 0.5, 1.0 ) * step( 0.3, gHash( vec2( floor( sp * 15.0 + 0.5 ), seed ) ) );
+      float q = r * 17.0 * ( 1.0 + 0.09 * abs( sin( sp * 15.0 * 3.14159 ) ) );
+      float arcs = gThread( q, 1.0 ) * step( 0.45, gHash( vec2( floor( q ), floor( sp * 15.0 ) + seed ) ) );
+      float torn = smoothstep( 0.3, 0.62, gFbm( vec2( sp * 5.0 + seed, r * 6.0 ) ) + 0.12 );
+      float hold = smoothstep( 0.06, 0.22, r ) * ( 1.0 - smoothstep( 0.62, 0.96, r + 0.25 * gNoise( vec2( sp * 9.0, seed ) ) ) )
+        * smoothstep( 0.0, 0.14, sp ) * smoothstep( 1.0, 0.86, sp );
+      a = ( 0.8 * radial + 0.55 * arcs ) * torn * hold;
     }
-    float lightHere = uShare * ( 0.4 + 0.6 * exp( - pow( ( vZ - uGlow.x ) / uGlow.y, 2.0 ) ) );
+    float lightHere = uShare * ( 0.45 + 0.55 * exp( - pow( ( vWorld.z - uGlow.x ) / uGlow.y, 2.0 ) ) );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
-    a *= fade;
-    if ( a < 0.01 ) discard;
-    gl_FragColor = vec4( uColor * lightHere, a * 0.9 );
+    a = clamp( a, 0.0, 1.0 ) * fade * lightHere;
+    if ( a < 0.004 ) discard;
+    gl_FragColor = vec4( uColor * a, a );
   }
 `;
 
 /**
- * The air low over the floor and the webs: a wispy golden mist across the aisle where the torches' fans cross
- * (Bays 2-3), webs hung between the capitals of Bays 1-3 on both sides, and sheets from the Bay 1 plinths' front
- * corners up to the columns beside them. All of it follows the lit torches: none lit, none of it shows.
+ * The air low over the floor and the webs: flat wispy sheets and billows of golden haze over the midground
+ * flagstones where the torches' fans cross (Bays 2-3), gossamer strands hung between the capitals of Bays 1-3 on
+ * both sides, and torn fans of thread from the Bay 1 plinths up to the columns beside them. All of it follows the
+ * lit torches: none lit, none of it shows.
  */
 export function createGalleryAir(seed: number): GalleryAirRig {
   const P = GALLERY_POLISH;
   const group = new THREE.Group();
   group.name = 'gallery_air';
   const floorY = -3.5;
+  const mats: THREE.ShaderMaterial[] = [];
+  const gains: number[] = [];
+  const base = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide } as const;
 
-  // mist
-  const wide = 6.6;
-  const tall = P.mistHighM - P.mistLowM;
-  const mistGeo = new THREE.PlaneGeometry(wide, tall);
-  const mistMats: THREE.ShaderMaterial[] = [];
-  const mistGain: number[] = [];
+  // flat sheets
+  const sheetGeo = new THREE.PlaneGeometry(6.8, 15);
+  sheetGeo.rotateX(-Math.PI / 2);
   for (let k = 0; k < P.mistCards; k++) {
-    const z = P.mistFromZ + k * P.mistStepZ;
+    const f = P.mistCards > 1 ? k / (P.mistCards - 1) : 0;
     const mat = new THREE.ShaderMaterial({
+      ...base,
       vertexShader: AIR_VERT,
       fragmentShader: MIST_FRAG,
-      uniforms: { uTimeS: { value: 0 }, uShare: { value: 0 }, uSeed: { value: hash01(seed, k, 91) * 10 }, uWide: { value: wide } },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      uniforms: {
+        uTimeS: { value: 0 },
+        uShare: { value: 0 },
+        uSeed: { value: hash01(seed, k, 91) * 10 },
+        uMid: { value: new THREE.Vector2(P.mistMidZ, P.mistSpreadZ) },
+      },
     });
-    const card = new THREE.Mesh(mistGeo, mat);
-    card.name = `gallery_floor_mist_${k}`;
-    card.position.set((hash01(seed, k, 92) - 0.5) * 0.5, floorY + P.mistLowM + tall / 2, z);
-    card.renderOrder = 7;
-    card.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
-    group.add(card);
-    mistMats.push(mat);
-    mistGain.push(P.mistPeak * Math.exp(-(((z - P.mistMidZ) / P.mistSpreadZ) ** 2)));
+    const sheet = new THREE.Mesh(sheetGeo, mat);
+    sheet.name = `gallery_floor_mist_${k}`;
+    sheet.position.set(0, floorY + P.mistLowM + 0.05 + f * f * (P.mistHighM - P.mistLowM) * 0.6, P.mistMidZ);
+    sheet.renderOrder = 7;
+    sheet.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
+    group.add(sheet);
+    mats.push(mat);
+    gains.push(P.mistPeak * (1 - 0.5 * f));
+  }
+  // billows
+  const puffGeo = new THREE.PlaneGeometry(1, 1);
+  for (let k = 0; k < P.mistPuffs; k++) {
+    const z = P.mistMidZ + (hash01(seed, k, 96) - 0.45) * 2.6 * P.mistSpreadZ;
+    const wide = 1.5 + 1.6 * hash01(seed, k, 97);
+    const tall = 0.55 + 0.6 * hash01(seed, k, 98);
+    const mat = new THREE.ShaderMaterial({
+      ...base,
+      vertexShader: AIR_VERT,
+      fragmentShader: PUFF_FRAG,
+      uniforms: { uTimeS: { value: 0 }, uShare: { value: 0 }, uSeed: { value: hash01(seed, k, 99) * 10 } },
+    });
+    const puff = new THREE.Mesh(puffGeo, mat);
+    puff.name = `gallery_floor_billow_${k}`;
+    puff.scale.set(wide, tall, 1);
+    puff.position.set((hash01(seed, k, 92) - 0.5) * 4.4, floorY + P.mistLowM + tall * 0.42, z);
+    puff.renderOrder = 7;
+    puff.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
+    group.add(puff);
+    mats.push(mat);
+    gains.push(P.mistPuffPeak * Math.exp(-(((z - P.mistMidZ) / (1.4 * P.mistSpreadZ)) ** 2)) * (0.6 + 0.4 * hash01(seed, k, 100)));
   }
 
   // webs
@@ -724,33 +927,29 @@ export function createGalleryAir(seed: number): GalleryAirRig {
   const pillarZ = [-73.85, -77.35, -80.85, -84.35];
   for (const side of [-1, 1] as const) {
     const x = side * 3.38;
-    // swags between the capitals, Bays 1-3
+    // strands between the capitals, Bays 1-3
     for (let b = 0; b < 3; b++) {
       const zA = pillarZ[b] - 0.3;
       const zB = pillarZ[b + 1] + 0.3;
-      const yT = 2.25 - 0.12 * hash01(seed, b + (side > 0 ? 10 : 0), 93);
-      const yB = yT - 1.55 - 0.3 * hash01(seed, b + (side > 0 ? 10 : 0), 94);
-      const xi = x - side * 0.1 * hash01(seed, b, 95);
+      const yT = 2.3 - 0.12 * hash01(seed, b + (side > 0 ? 10 : 0), 93);
+      const yB = yT - 1.5 - 0.3 * hash01(seed, b + (side > 0 ? 10 : 0), 94);
+      const xi = x - side * 0.14 * hash01(seed, b, 95);
       pos.push(x, yT, zA, xi, yB, zA, xi, yB, zB, x, yT, zA, xi, yB, zB, x, yT, zB);
       uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
       kind.push(0, 0, 0, 0, 0, 0);
       sheets++;
     }
-    // sheets from the Bay 1 plinth's front corners up to the column in front of it
+    // fans from the Bay 1 plinth: its front outer corner to the column in front, its back corner to the column behind
     const px = side * GALLERY_PLINTH_GRID.x;
     const pz = GALLERY_PLINTH_GRID.z0 + GALLERY_PLINTH_GRID.halfZ;
     const top = P.plinthTopY;
     const colX = side * (3.95 - 0.4);
     const colZ = pillarZ[0] - 0.28;
-    {
-      const cx = px + side * GALLERY_PLINTH_GRID.halfX * 0.96;
-      pos.push(cx, top - 0.02, pz + 0.01, colX + side * 0.2, -1.7, colZ, colX + side * 0.3, floorY + 0.35, colZ);
-      uv.push(0, 0.5, 1, 0, 1, 1);
-      kind.push(1, 1, 1);
-      sheets++;
-    }
-    // and from the king's side of the plinth top up to the column behind it, under the torch
-    pos.push(px - side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.02, pz - 2 * GALLERY_PLINTH_GRID.halfZ, side * 3.5, -1.95, pillarZ[1] + 0.3, side * 3.5, floorY + 0.3, pillarZ[1] + 0.3);
+    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.02, pz + 0.01, colX + side * 0.2, -1.5, colZ, colX + side * 0.3, floorY + 0.2, colZ);
+    uv.push(0, 0.5, 1, 0, 1, 1);
+    kind.push(1, 1, 1);
+    sheets++;
+    pos.push(px - side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.02, pz - 2 * GALLERY_PLINTH_GRID.halfZ, side * 3.5, -1.85, pillarZ[1] + 0.3, side * 3.5, floorY + 0.2, pillarZ[1] + 0.3);
     uv.push(0, 0.5, 1, 0, 1, 1);
     kind.push(1, 1, 1);
     sheets++;
@@ -762,16 +961,14 @@ export function createGalleryAir(seed: number): GalleryAirRig {
   webGeo.computeBoundingBox();
   webGeo.computeBoundingSphere();
   const webMat = new THREE.ShaderMaterial({
+    ...base,
     vertexShader: AIR_VERT,
     fragmentShader: WEB_FRAG,
     uniforms: {
       uShare: { value: 0 },
-      uColor: { value: new THREE.Color(0.6, 0.47, 0.32) },
+      uColor: { value: new THREE.Color(0.95, 0.7, 0.44) },
       uGlow: { value: new THREE.Vector2(-80.0, 6.5) },
     },
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
   });
   const webs = new THREE.Mesh(webGeo, webMat);
   webs.name = 'gallery_cobweb_drapes';
@@ -779,26 +976,55 @@ export function createGalleryAir(seed: number): GalleryAirRig {
   webs.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'cobweb_drapes', state: 'in work' };
   group.add(webs);
 
+  // the far void: a black curtain that closes only from far off, so nothing unfogged shows as a line in the dark;
+  // the air (fans, motes, sand) is drawn after it and stays
+  const curtainMat = new THREE.ShaderMaterial({
+    vertexShader: AIR_VERT,
+    fragmentShader: /* glsl */ `
+      varying float vDepth;
+      void main() {
+        float a = smoothstep( ${P.voidCurtainFromM.toFixed(2)}, ${P.voidCurtainToM.toFixed(2)}, vDepth );
+        if ( a < 0.002 ) discard;
+        // the scene's own background (0x020203) in linear light, so the curtain cannot be told from the dark
+        gl_FragColor = vec4( 0.000607, 0.000607, 0.000911, a );
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const curtainGeo = new THREE.PlaneGeometry(9.6, 6.6);
+  const curtain = new THREE.Mesh(curtainGeo, curtainMat);
+  curtain.name = 'gallery_void_curtain';
+  curtain.position.set(0, -0.25, P.voidCurtainZ);
+  curtain.renderOrder = -5;
+  curtain.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'void_curtain', state: 'in work' };
+  group.add(curtain);
+
   const update = (timeS: number, share: number): void => {
     const s = Math.min(1, Math.max(0, share));
-    mistMats.forEach((m, k) => {
+    mats.forEach((m, k) => {
       m.uniforms.uTimeS.value = timeS;
-      m.uniforms.uShare.value = s * mistGain[k];
+      m.uniforms.uShare.value = s * gains[k];
       m.visible = s > 0;
     });
-    webMat.uniforms.uShare.value = s;
+    webMat.uniforms.uShare.value = s * 0.46;
     webs.visible = s > 0;
   };
   update(0, 0);
   return {
     group,
-    triangles: P.mistCards * 2 + pos.length / 9,
+    triangles: (P.mistCards + P.mistPuffs + 1) * 2 + pos.length / 9,
     mistCards: P.mistCards,
+    mistPuffs: P.mistPuffs,
     webSheets: sheets,
     update,
     dispose: () => {
-      mistGeo.dispose();
-      mistMats.forEach((m) => m.dispose());
+      sheetGeo.dispose();
+      puffGeo.dispose();
+      curtainGeo.dispose();
+      curtainMat.dispose();
+      mats.forEach((m) => m.dispose());
       webGeo.dispose();
       webMat.dispose();
     },
