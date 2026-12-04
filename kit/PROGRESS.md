@@ -20,7 +20,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The seventy-ninth status: the last message of its turn, with the clock's tick, by 5:14 AM MT (30 minutes after the seventy-eighth's tick) and no sooner than 4:54 AM MT.
+  - (11) The eightieth status: the last message of its turn, with the clock's tick, by 5:42 AM MT (30 minutes after the seventy-ninth's tick) and no sooner than 5:22 AM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -391,6 +391,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 4, 2026, 3:54 AM MT (Status 76): Work in Progress 160 (Gallery Round 4 Surface, Sand, Floor, Murals & Starry Ceiling Look, 2720x1530, `28aa5185`), Work in Progress 161 (Gallery Round 4 Long Light Shafts, Golden Mist & Falling Sand Look, 2720x1530, `36f9df4`), Work in Progress 162 (Gallery Round 4 Burnished Gold & King 3 Dramatic Lean Look, 2720x1530, `3e560fbf`), Work in Progress 163 (Gallery Round 4 Burnished King 1 Close, 2720x1530, `3e560fbf`), and Look Pick (`LOOK`, 2720x1530).
 - Dec 4, 2026, 4:20 AM MT (Status 77): Work in Progress 164 (Unified Round 4 Gallery Look, 2720x1530, `4ccd4734`), Work in Progress 165 (Unified Round 4 Gallery Test, 2720x1530, `4ccd4734`), Work in Progress 166 (Foreground Right Statue Sculpted Bare Feet Close, 2720x1530, `be055ee7`), Work in Progress 167 (Unified First-Person Hands and Torch Pool, 2720x1530, `cfea1c8`), and Look Pick (`LOOK`, 2720x1530).
 - Dec 4, 2026, 4:44 AM MT (Status 78, unified r5 `fbe0f3c`): Work in Progress 168 (Gallery r5 granular sand, navy ceiling, aged murals `eaf4f35b`), Work in Progress 169 (Gallery r5 feathery light shafts & soft sand cone `a3433367`), Work in Progress 170 (Gallery r5 warm sandstone rubble & kings `35110ccb`), Work in Progress 171 (foreground right statue smooth face & clear blades `ba3be6af`), and Look Pick (`LOOK`).
+- Dec 4, 2026, 5:12 AM MT (Status 79, `39835e6`): Work in Progress 172 (Unified r5 Gallery look `40e51a15`, 12-box dE 8.68), Work in Progress 173 (Unified r5 Gallery test `40e51a15`, 12-box dE 8.95), Work in Progress 174 (Gallery r6 softer volumetric haze & billowy mist `74432c40`, 12-box dE 8.40), and Look Pick (`LOOK`).
 
 ## Clock
 
@@ -1781,6 +1782,7 @@ none
   - 4:57 AM MT: merged Task 37 (40e51a15, 531/531 tests, gate 0 FAIL); r5 CIE Lab 15-patch dE 8.96/9.58, 12-box dE 8.68/8.95 (down -2.22/-1.75 from r4); spawning 2 fresh blind reviewers.
   - 4:59 AM MT: r5 blind reviews (40e51a15): both 5.5/10 vs S08, 5.0/10 standalone (up from 4.5); 12-box dE 8.68/8.95; dispatched 3 parallel r6 fixes with CIE Lab targets.
   - 5:11 AM MT: merged Gallery light/air r6 (74432c40, 12-box dE 8.40/8.68, 531/531 tests) onto main; waiting on kings r6 & surface r6.
+  - 5:12 AM MT: prepared Status 79 (WIP 172-174 + LOOK) with unified r5 stills (5.5/10 vs S08, 5.0/10 standalone) and r6 light/air merge (12-box dE 8.40/8.68).
 
 ## From planning (Dec 1, 2026)
 
