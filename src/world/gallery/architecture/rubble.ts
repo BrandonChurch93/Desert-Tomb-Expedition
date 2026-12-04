@@ -29,60 +29,15 @@ function mulberry32(seed: number): () => number {
 }
 
 /**
- * Compute deterministic rubble chunk transforms tucked along the aisle-facing and front/back
- * base edges of every plinth and broken plinth in the hall.
+ * Plinth-base rubble scatter is intentionally disabled (Round 3 gallery-7):
+ * scattered low-poly pebbles on the drifted sand distracted from LOOK's clean
+ * golden sand drifts around the sandstone plinths.
  */
 export function computePlinthRubblePlacements(
-  placements: readonly ArchPlacement[],
-  seed = 7071,
+  _placements: readonly ArchPlacement[],
+  _seed = 7071,
 ): RubbleChunkPlacement[] {
-  const rng = mulberry32(seed);
-  const plinths = placements.filter((p) => p.part === 'plinth' || p.part === 'plinth_broken');
-  const out: RubbleChunkPlacement[] = [];
-
-  for (const p of plinths) {
-    const [px, , pz] = p.position;
-    // Left plinths sit at x < 0 (aisle is +X); right plinths sit at x > 0 (aisle is -X).
-    const aisleDir = px < 0 ? 1 : -1;
-    const isBroken = p.part === 'plinth_broken';
-    const chunkCount = isBroken ? 9 : 6;
-
-    for (let i = 0; i < chunkCount; i++) {
-      // Cluster most rubble along the aisle-facing edge and front/back corners where LOOK shows them.
-      let lx: number;
-      let lz: number;
-      if (i < 3) {
-        // Along aisle-facing edge
-        lx = aisleDir * (PLINTH_HALF_X + 0.04 + rng() * 0.24);
-        lz = (rng() * 2 - 1) * (PLINTH_HALF_Z + 0.14);
-      } else if (i < 5) {
-        // Front (+Z) corner near aisle
-        lx = aisleDir * (PLINTH_HALF_X - 0.35 + rng() * 0.58);
-        lz = PLINTH_HALF_Z + 0.04 + rng() * 0.22;
-      } else {
-        // Back (-Z) corner or outer scatter (extra chunks on broken plinth)
-        lx = aisleDir * (PLINTH_HALF_X - 0.3 + rng() * 0.55);
-        lz = -(PLINTH_HALF_Z + 0.04 + rng() * 0.22);
-      }
-
-      const sx = 0.72 + rng() * 1.15;
-      const sy = 0.48 + rng() * 0.62;
-      const sz = 0.72 + rng() * 1.1;
-      const baseRadius = 0.055;
-      // Sand drifts rise ~0.10-0.12 m around plinth bases; nestle chunks cleanly on top of the sand.
-      const sandLift = 0.105 + rng() * 0.025;
-      const y = GALLERY_FLOOR_Y + sandLift + baseRadius * sy * 0.45;
-
-      out.push({
-        position: [px + lx, y, pz + lz],
-        rotation: [rng() * Math.PI, rng() * Math.PI * 2, rng() * Math.PI],
-        scale: [sx, sy, sz],
-        lightmapRect: p.lightmapRect,
-      });
-    }
-  }
-
-  return out;
+  return [];
 }
 
 /**

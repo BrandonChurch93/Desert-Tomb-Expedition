@@ -188,26 +188,15 @@ describe('gallery architecture: files', () => {
     for (const lit of [0, 1, 2, 8, 9, 10]) expect(seen.has(lit)).toBe(true);
   });
 
-  it('places deterministic limestone rubble chunks grounded around all 16 plinth bases', () => {
-    const a = computePlinthRubblePlacements(placement.placements);
-    const b = computePlinthRubblePlacements(placement.placements);
-    expect(a).toEqual(b);
-    expect(a.length).toBeGreaterThanOrEqual(96);
-    for (const chunk of a) {
-      expect(chunk.position[1]).toBeGreaterThanOrEqual(GALLERY_FLOOR_Y);
-      expect(chunk.position[1]).toBeLessThan(GALLERY_FLOOR_Y + 0.22);
-      expect(Math.abs(chunk.position[0])).toBeGreaterThan(2.0);
-      expect(Math.abs(chunk.position[0])).toBeLessThan(4.4);
-    }
+  it('keeps plinth bases free of scattered low-poly rubble pebbles (gallery-7)', () => {
+    const placements = computePlinthRubblePlacements(placement.placements);
+    expect(placements).toEqual([]);
     const mat = new THREE.MeshStandardMaterial();
     const mesh = buildPlinthRubbleMesh(placement.placements, mat);
-    expect(mesh).not.toBeNull();
-    expect(mesh!.count).toBe(a.length);
-    expect(mesh!.geometry.getAttribute('aLmRect')).toBeDefined();
-    expect(mesh!.geometry.getAttribute('uv1')).toBeDefined();
+    expect(mesh).toBeNull();
+    expect(GALLERY_FLOOR_Y).toBeCloseTo(-3.5, 3);
     expect(PLINTH_HALF_X).toBeCloseTo(0.8, 3);
     expect(PLINTH_HALF_Z).toBeCloseTo(0.6, 3);
-    mesh!.geometry.dispose();
     mat.dispose();
   });
 });

@@ -171,11 +171,11 @@
    "glb": "sand.glb",
    "triangles": 1722,
    "maps": [
-    2048,
+    1024,
     1024
    ],
    "wrap": true,
-   "mapsOf": "floor",
+   "mapsOf": "sand",
    "lightmapChartM": [
     4.4,
     34.3
