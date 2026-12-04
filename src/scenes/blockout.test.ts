@@ -159,4 +159,63 @@ describe('src/scenes/blockout.ts', () => {
 
     blockout.dispose();
   });
+
+  it('holds the walker at the shut tomb door and lets him through when the slab is down: the socket ring\'s solid goes with the slab\'s', () => {
+    // world/layout.json, area 2: "Door slab with the socket ring" and, on its face, "Socket ring on the door slab"
+    // (note: "Travels down with the slab"). Over the layout's solids as the scene holds them: the walker's round body
+    // (0.4 m wide) is pushed from the court toward the ramp, 400 ticks at walking speed.
+    const blockout = new BlockoutScene(1);
+    const slab = blockout.colliders.find((c) => c.areaId === '2' && /^Door slab with the socket ring/i.test(c.name))!;
+    const ring = blockout.colliders.find((c) => c.areaId === '2' && /^Socket ring on the door slab/i.test(c.name))!;
+    expect(slab).toBeDefined();
+    expect(ring).toBeDefined();
+    const push = (): { x: number; z: number; touched: Set<string> } => {
+      let x = 0;
+      let z = 1.3;
+      const touched = new Set<string>();
+      for (let i = 0; i < 400; i++) {
+        z -= 1.3 / 60;
+        const r = resolveHorizontalCollision(x, floorHeightAt(x, z), z, 0.2, 1.65, blockout.colliders);
+        x = r.x;
+        z = r.z;
+        for (const name of r.collidedWith) touched.add(name);
+      }
+      return { x, z, touched };
+    };
+    const mech = createInitialMechanismState(1);
+
+    // Slab shut: held in front of the door, by the ring on the slab's face (its face at z 0.34, the body's radius 0.2).
+    blockout.syncFromMechanisms(mech);
+    expect(slab.active).toBe(true);
+    expect(ring.active).toBe(true);
+    const shut = push();
+    expect(shut.z).toBeCloseTo(0.54, 3);
+    expect([...shut.touched].some((n) => /socket ring/i.test(n))).toBe(true);
+
+    // Slab on its way down, short of 0.85: both solids still stand, the walker is still held.
+    mech.doorSunDiscTurned = true;
+    mech.tombDoorOpenProgress = 0.84;
+    blockout.syncFromMechanisms(mech);
+    expect(slab.active).toBe(true);
+    expect(ring.active).toBe(true);
+    expect(push().z).toBeCloseTo(0.54, 3);
+
+    // Slab 0.85 of its way down: the slab's solid goes and the ring's with it; the walker walks through and down the ramp.
+    mech.tombDoorOpenProgress = 0.85;
+    blockout.syncFromMechanisms(mech);
+    expect(slab.active).toBe(false);
+    expect(ring.active).toBe(false);
+    const open = push();
+    expect(open.x).toBeCloseTo(0, 6);
+    expect(open.z).toBeLessThan(-7);
+    expect(open.touched.size).toBe(0);
+
+    // Slab all the way down: the same.
+    mech.tombDoorOpenProgress = 1;
+    blockout.syncFromMechanisms(mech);
+    expect(ring.active).toBe(false);
+    expect(push().z).toBeLessThan(-7);
+
+    blockout.dispose();
+  });
 });
