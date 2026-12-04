@@ -1042,6 +1042,17 @@ export class Engine {
     return { phaseS: this.handsMotionPhaseS, mounted: this.mountedToolsInHands };
   }
 
+  /** Mount or unmount first-person explorer hands with lit Hero Torch (left) and Forged Pry Bar (right). */
+  setHandsMounted(mounted: boolean, phaseS = 0): { mounted: boolean } {
+    if (mounted) {
+      this.carriedTorchActive = true;
+      this.mountToolsInHands(Number.isFinite(phaseS) ? phaseS : 0);
+    } else {
+      this.unmountToolsFromHands();
+    }
+    return { mounted: this.mountedToolsInHands };
+  }
+
   /**
    * Start a performer-driven clip (`human-motion` or `camp-motion`) backed by the performer's
    * input list (`src/perform/performer.ts`) and stepped through the real walking, grabbing, and
