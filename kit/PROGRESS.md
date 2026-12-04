@@ -902,7 +902,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 41 (`fff22706`, unified r9 531/531 tests, gate 26 PASS/0 FAIL, look 15-patch dE 7.16/12-box 5.95, test 8.15/6.88) merged; idle ready.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine): running King 6 r10 (`left_2`, crisp crown, noble carved Egyptian face, deep chased-gold collar/robe relief) to ~7:39 AM MT.
+- `/root/king7_mpfb_figure_builder` (own machine): King 6 r10 (`3521653`, sharpened face planes & deeper chased-gold/bronze crevice relief, 531/531 tests) merged; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): running King 2 r10 (`right_2`, clean curling ram horns, noble bearded face, 3D embossed polychrome scale relief) to ~7:39 AM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): Gallery kings r8 (`589c1146`, King 5 antique lapis beard, satin gold skin, dusty rubble, look 12-box dE 6.70) merged; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
@@ -1813,6 +1813,7 @@ none
   - 7:24 AM MT: Status 84 delivered (7:24 AM MT): unified r9 stills (WIP 191-192 + LOOK, sub-6/sub-7 dE); redirected king2 (right_2 ram-horns) & king6 (left_2) for r10.
   - 7:31 AM MT: merged Gallery stone/plaster r10 (2baa872: specular beveled flagstones, chipped plinths, cracked mural plaster, look 15-patch dE 7.11); 3 r10 king branches running.
   - 7:38 AM MT: Manager 7:38 AM MT: rule 16 applies after r10 (unless r10 hits 7) -> 1 king at a time to 7 via close still vs sheet; check king7 foot float, 3.5m height & lower ends.
+  - 7:44 AM MT: merged King 6 r10 (3521653: sharpened face planes & chased-gold crevice relief, 531/531 tests); waiting on king1-r10b & king2-r10b.
 
 ## From planning (Dec 1, 2026)
 
