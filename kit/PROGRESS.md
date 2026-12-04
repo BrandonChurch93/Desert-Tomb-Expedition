@@ -887,17 +887,15 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): Gallery surface detail r2 (`01ce1c9f`, weathered fresco murals, soft stone joints, cracked columns, plinth rubble) merged onto `main`; idle ready.
+- `/root/gallery_bay1_blender_builder` (own machine): running Gallery surface r3 (`agent/gallery-surface-detail-r3` on `main`: remove spider column cracks, muted plaster frescoes/chevrons, soft floor grout, golden sand, warm plinths, remove pebbles) to ~3:15 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 34 (`cfea1c8`, 519/519 tests, dist-check PASS, gate 25 PASS/0 FAIL, 4 unified 2720x1530 stills verified) complete; idle ready.
-- `/root/blind_reviewer_1` (own machine): fresh blind visual reviewer inspecting neutral-named copies of unified `gallery.look`/`gallery.test` (`cfea1c8`) vs `LOOK`/`S08`, to ~3:03 AM MT.
-- `/root/blind_reviewer_2` (own machine): second fresh blind visual reviewer inspecting neutral-named copies of unified `gallery.look`/`gallery.test` (`cfea1c8`) vs `LOOK`/`S08`, to ~3:03 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
-- `/root/king6_mpfb_figure_builder` (own machine): Review Stop 1 hands grip + torch pool + obsidian scorpion r2 (`20937312`, 509/509 tests) merged onto `main`; idle ready.
+- `/root/king6_mpfb_figure_builder` (own machine): running Gallery foreground kings r3 (`agent/gallery-hero-kings-r3` on `main`: warm satin antique gold, lift dark bronze look, smooth King 1/8 face & King 8 base) to ~3:15 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
-- `/root/gallery_architecture_builder` (own machine): Gallery light/air/cobwebs/ceiling-fissure r2 (`b78b7ec`, pure `src/`, 509/509 tests) merged onto `main`; idle ready.
+- `/root/gallery_architecture_builder` (own machine): running Gallery light/air r3 (`agent/gallery-light-air-polish-r3` on `main`: gossamer webs, lit starry ceiling, billowing floor mist + sand stream, void seam fix, diagonal crack) to ~3:15 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r3 (`9388fc33`, 51,522 tris, 22 draw calls, 389/389 tests, clean cliffs & guardians) DONE; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1755,6 +1753,7 @@ none
   - 2:35 AM MT: logged Headset f18 addendum 2 (6bb12002, emulator only: walk 20/20, seal 18/18, rooms 56/56, messages 51/51, 0 fail).
   - 2:36 AM MT: prepared Status 73 (WIP 148-151, LOOK) with all 4 Gallery look-polish Round 2 branches merged onto main (187201e); Task 34 unified stills in work.
   - 2:48 AM MT: verified & inspected Task 34 unified cfea1c8 stills (519/519 tests, 4/4 sha256); spawned 2 fresh blind reviewers on neutral-named copies of gallery.look & gallery.test vs LOOK & S08.
+  - 2:50 AM MT: both fresh blind reviewers scored cfea1c8 4/10 film-match, 5/10 standalone; logged gallery-1..8 in kit/FAULTS.md; dispatched 3 surgical r3 polish branches.
 
 ## From planning (Dec 1, 2026)
 

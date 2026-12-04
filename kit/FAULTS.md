@@ -77,7 +77,16 @@ No fault yet.
 
 ### The gallery of kings (`gallery`)
 
-No fault yet.
+| No. | Round found | Time in the clip | Place in the frame | Kind | Severity | Cropped picture | State | Closed or declined: by whom, when, why |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gallery-1 | Phase 3 unified r1 (`cfea1c8`) | still (`gallery.look`, `gallery.test`) | Left and receding gold column shafts | One thing reads as another (pitch-black spider/splatter crack decals on gold columns) | severe | `out/work/task34/crops/gallery-1.png` | open | — |
+| gallery-2 | Phase 3 unified r1 (`cfea1c8`) | still (`gallery.look`, `gallery.test`) | Upper column capitals and Bay 1 plinth corners | Flat or plastic material (opaque grey plastic-ribbon cobwebs and flat corner web cards) | severe | `out/work/task34/crops/gallery-2.png` | open | — |
+| gallery-3 | Phase 3 unified r1 (`cfea1c8`) | still (`gallery.look`, `gallery.test`) | Starry ceiling, upper recesses, Bay 2 left king, Bay 1 kings | Does not match the approved picture (underlit starry ceiling, harsh black recesses, blown-out King 2, dark bronzed Bay 1 gold) | severe | `out/work/task34/crops/gallery-3.png` | open | — |
+| gallery-4 | Phase 3 unified r1 (`cfea1c8`) | still (`gallery.look`, `gallery.test`) | Left and right side walls and column chevron bands | Looks like a game (flat vector/clip-art wall murals and overly saturated column paint) | severe | `out/work/task34/crops/gallery-4.png` | open | — |
+| gallery-5 | Phase 3 unified r1 (`cfea1c8`) | still (`gallery.look`, `gallery.test`) | Center aisle floor, side sand banks, and midground haze | Does not match the approved picture (flat horizontal floor mist, missing falling sand stream, heavy black cel-shaded floor grout, muddy burnt-sienna sand) | severe | `out/work/task34/crops/gallery-5.png` | open | — |
+| gallery-6 | Phase 3 unified r1 (`cfea1c8`) | still (`gallery.look`, `gallery.test`) | Center pitch-black far corridor abyss | Visible seam or edge (faint horizontal grey/white geometry seam lines inside black void) | major | `out/work/task34/crops/gallery-6.png` | open | — |
+| gallery-7 | Phase 3 unified r1 (`cfea1c8`) | still (`gallery.look`, `gallery.test`) | Starry ceiling centerline, plinths, and sand edges | Does not match the approved picture (lengthwise ceiling crack instead of diagonal transverse fracture, cool grey plinths, low-poly dark pebbles) | major | `out/work/task34/crops/gallery-7.png` | open | — |
+| gallery-8 | Phase 3 unified r1 (`cfea1c8`) | still (`gallery.look`, `gallery.test`) | Foreground Bay 1 hero kings (left and right) and Bay 3 left king | Does not match the approved picture (lumpy foreground statue faces, blobby base instead of feet on right king, dark glossy bronze look) | severe | `out/work/task34/crops/gallery-8.png` | open | — |
 
 ### The burial chamber (`burial`)
 
