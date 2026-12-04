@@ -58,6 +58,8 @@ export interface GalleryBuildResult {
   readonly setTier: (tier: string) => void;
   readonly getEnvCaptureStats: () => GalleryEnvCaptureStats | null;
   readonly bay1Ready: Promise<LoadedGalleryBay1 | null>;
+  readonly preloadAllLightLayers: () => Promise<void>;
+  readonly markEnvDirty: () => void;
   readonly dispose: () => void;
 }
 
@@ -344,6 +346,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     },
     getEnvCaptureStats: () => envCapture?.getStats() ?? null,
     bay1Ready,
+    preloadAllLightLayers: async () => {
+      await archReady;
+      await builtArch?.preloadAllLayers();
+    },
+    markEnvDirty: () => envCapture?.markDirty(),
     dispose: () => {
       disposed = true;
       builtBay1?.dispose();

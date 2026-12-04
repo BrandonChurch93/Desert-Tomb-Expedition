@@ -17,6 +17,7 @@
     "still": "node tools/still.mjs",
     "budget": "node tools/budget.mjs",
     "determinism": "node tools/determinism.mjs",
+    "stress": "node tools/stress.mjs",
     "look": "node tools/look.mjs",
     "phase0-report": "node tools/phase0-report.mjs",
     "test": "vitest run",

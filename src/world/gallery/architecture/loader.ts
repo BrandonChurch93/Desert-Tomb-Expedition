@@ -218,6 +218,8 @@ export interface LoadedGalleryArchitecture {
   readonly triangles: number;
   /** Which torches burn (the gallery's sixteen flags); their baked sheets are summed on the next draw. */
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
+  /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
+  readonly preloadAllLayers: () => Promise<void>;
   readonly dispose: () => void;
 }
 
@@ -751,6 +753,9 @@ export async function loadGalleryArchitecture(
     uniforms,
     triangles,
     setLitTorches: setLit,
+    preloadAllLayers: async () => {
+      await Promise.all(layers.map((_, i) => fetchLayer(i)));
+    },
     dispose: () => {
       if (ownsEnvCapture) envCapture.dispose();
       for (const d of disposables) d.dispose();
