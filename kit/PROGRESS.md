@@ -892,7 +892,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): Gallery surface r4 (`28aa5185`, golden-ochre sand, chiseled flagstones, jewel capitals, lapis walls, royal starry ceiling) merged onto `main`; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 34 (`cfea1c8`, 519/519 tests, dist-check PASS, gate 25 PASS/0 FAIL, 4 unified 2720x1530 stills verified) complete; idle ready.
+- `/root/ruling_audit_and_gate_builder` (own machine): running Task 35 (unified Round 4 build, dist-check, and 2720x1530 `gallery.look` + `gallery.test` stills on `main`) to ~4:14 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
@@ -900,7 +900,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
 - `/root/gallery_architecture_builder` (own machine): Gallery light/air r4 (`36f9df4`) & flames r4b (`b60cc5d`, reduced white flame blowout) merged onto `main`; idle ready.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
-- `/root/king8_mpfb_figure_builder` (own machine): running King 8 feet & sculpt r4 (`agent/king8-feet-sculpt-r4`: replace footless cracked block with sculpted bare feet on plinth + refine face/arms) to ~3:55 AM MT.
+- `/root/king8_mpfb_figure_builder` (own machine): Round 4 foreground right statue (`king7`) sculpted MPFB bare feet + 10 toes + scale relief (`be055ee7`) merged onto `main`; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
 
 ## Rounds
@@ -1766,6 +1766,7 @@ none
   - 3:46 AM MT: merged Gallery light/air r4 (36f9df4: long shafts, rolling golden mist, powdery falling sand stream + ochre mound, warm cobwebs) onto main; dispatched fire/torchFire.ts flames r4b.
   - 3:47 AM MT: merged Gallery surface r4 (28aa5185) and hero kings r4 (3e560fbf) onto main with zero conflicts; waiting on torchFire r4b & King 8 feet r4.
   - 3:54 AM MT: merged Gallery flames r4b (b60cc5d) onto main; 4 of 5 Round 4 Gallery branches unified on main; waiting on King 8 sculpted feet; prepared Status 76 (WIP 160-163, LOOK).
+  - 4:03 AM MT: merged king7 sculpted bare feet r4 (be055ee7) onto main; all 5 Round 4 Gallery branches unified; dispatched Task 35 unified stills for fresh blind review.
 
 ## From planning (Dec 1, 2026)
 
