@@ -2724,15 +2724,15 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/floor_albedo.png",
-              "sha256": "76e90abfef4ef5fb6f1e3651c72eca287080d696dabc0160b5ca5aa45e11f635"
+              "sha256": "9e5b1f2eae2b3271050c670faedc13d9d70581c1e9ba59c7f9150caaf37d8c3f"
             },
             {
               "path": "public/assets/gallery/architecture/maps/floor_normal.png",
-              "sha256": "b179fc2b842736c8efc76c5e0bc1a420b77bf90652332f7014dd908ac7f49725"
+              "sha256": "9dec0f69dbc10cd2c61df653578e7ce47eeddd02776379889a8f3e69fcae4b12"
             },
             {
               "path": "public/assets/gallery/architecture/maps/floor_orm.png",
-              "sha256": "f4adea246e5abe72b41cf73b613cdc33f6dbcb640cef5255ebe0f6a29764a81f"
+              "sha256": "6114327310210065bdbe255280027daf143618d75acb5fdc50c855f19801381b"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -2779,7 +2779,7 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/ceiling_albedo.png",
-              "sha256": "7aaba38fece9ac424d820c5d60c260d631a9ee4107b563e619f80565f37e2f1b"
+              "sha256": "54971afd39e505ef561505d9fd3bb45c113d772bb8b6ea22b9f8e7770bfb49b0"
             },
             {
               "path": "public/assets/gallery/architecture/maps/ceiling_normal.png",
@@ -2787,7 +2787,7 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/ceiling_orm.png",
-              "sha256": "441d00756ac8e6ff91872ea1dfdfeee089e37d95b9c2112a01c432ab574f7f49"
+              "sha256": "7b5a7bd5fb028bfd84645accc8165d00ef4792bff91edff9d8e450c159bb7643"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -2951,7 +2951,7 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/wall_side_albedo.png",
-              "sha256": "6b187dc4383b6b82c705f6ebd1a89d9ae890cab2e8b572d94cc71499a63cd334"
+              "sha256": "aad0b0b7d28ca07e05f5f3623530d1c7c3894d1a9c2cb27bb9a9183a1cd4f34f"
             },
             {
               "path": "public/assets/gallery/architecture/maps/wall_side_normal.png",

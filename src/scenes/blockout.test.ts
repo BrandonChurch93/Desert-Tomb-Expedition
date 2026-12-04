@@ -4,7 +4,8 @@
 // and preserve exact floor heights and horizontal collision geometry.
 
 import { describe, it, expect } from 'vitest';
-import { ALL_UNIT_IDS, BlockoutScene, PURE_CODE_BUILT_PART_IDS } from './blockout';
+import { ALL_UNIT_IDS, BlockoutScene } from './blockout';
+import { isPartStandIn, resolveObjectPartId } from '../parts/register';
 import { LAYOUT_AREAS, floorHeightAt, resolveHorizontalCollision } from './colliders';
 import { createInitialMechanismState, stepMechanisms } from './mechanisms';
 import { KEYROOM_SPIKED_CEILING } from '../world/keyroom';
@@ -24,28 +25,19 @@ describe('src/scenes/blockout.ts', () => {
       totalLayoutSolids += area.solids.length;
 
       for (const mesh of built.meshes) {
-        const isPureCodeBuilt =
-          typeof mesh.userData.partId === 'string' && PURE_CODE_BUILT_PART_IDS.has(mesh.userData.partId);
-        const expectedStandIn = !isPureCodeBuilt && mesh.userData.blenderAsset !== true;
+        const expectedStandIn = isPartStandIn(resolveObjectPartId(mesh));
         expect(mesh.userData.standin).toBe(expectedStandIn);
         expect(mesh.userData.isStandIn).toBe(expectedStandIn);
       }
     }
 
-    // All 12 units (10 world units + scorpion + hands) report staging meshes as stand-ins
-    // (0 built parts across all 101 rows).
+    // All 12 units (10 world units + scorpion + hands) derive stand-in flags from parts/PARTS.json
     const summary = blockout.getPhase4Summary();
     expect(summary.seed).toBe(1);
     expect(summary.allUnitsZeroStandIns).toBe(false);
     expect(summary.totalStandInMeshes).toBeGreaterThan(0);
     for (const unit of ALL_UNIT_IDS) {
-      expect(summary.units[unit].standInMeshes).toBeGreaterThan(0);
-      if (unit === 'gallery') {
-        // Unified procedural gallery fire & lit air (rule 55) mounts as built meshes alongside staging
-        expect(summary.units[unit].builtMeshes).toBeGreaterThanOrEqual(0);
-      } else {
-        expect(summary.units[unit].builtMeshes).toBe(0);
-      }
+      expect(summary.units[unit].standInMeshes + summary.units[unit].builtMeshes).toBeGreaterThan(0);
     }
     expect(blockout.messagesGroup.userData.partId).toBe('hands.pickup-messages');
     expect(blockout.messagesGroup.userData.isStandIn).toBe(true);

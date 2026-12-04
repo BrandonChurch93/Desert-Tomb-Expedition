@@ -6,6 +6,7 @@
 // Zero emissive (kit/04-LOOK.md); marks swapped hero meshes isStandIn = false.
 
 import * as THREE from 'three';
+import { isPartStandIn } from '../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const SCORPION_ASSET_BASE_URL = '/assets/creatures/scorpion';
@@ -187,8 +188,10 @@ export async function loadScorpionHeroIntoRig(
     obj.material = material;
     obj.castShadow = true;
     obj.receiveShadow = true;
-    obj.userData.isStandIn = false;
-    obj.userData.standin = false;
+    const standin = isPartStandIn('scorpion.giant-scorpion');
+    obj.userData.partId = 'scorpion.giant-scorpion';
+    obj.userData.isStandIn = standin;
+    obj.userData.standin = standin;
     obj.userData.heroAsset = 'blender_scorpion_r1';
     swappedMeshes += 1;
   });

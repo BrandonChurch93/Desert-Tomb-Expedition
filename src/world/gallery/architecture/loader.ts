@@ -8,6 +8,7 @@
 // - Gold and glazed stone mirror the shared room capture (GalleryEnvCapture), re-made when fires change.
 
 import * as THREE from 'three';
+import { isPartStandIn } from '../../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   applyGalleryGrounding,
@@ -111,8 +112,14 @@ export const ARCH_PART_IDS: Record<string, string> = {
   plinth_broken: 'gallery.plinths-under-the-kings',
   sand: 'ramp.stone-floor-slabs',
   wall_side: 'gallery.painted-side-walls-of-the-gallery',
+  end_wall: 'gallery.painted-side-walls-of-the-gallery',
+  beam: 'gallery.beams-along-the-gallery-with-a-row-of-small-upri',
+  ceiling: 'gallery.star-painted-ceilings',
+  ceiling_crack: 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s',
   floor: 'ramp.stone-floor-slabs',
   torch: 'ramp.wall-torches-in-holders',
+  torch_holder: 'ramp.wall-torches-in-holders',
+  cobweb: 'ramp.cobwebs',
 };
 
 /** Where a point of a placing's second UV set (glTF, v down) lies in the summed sheet (texture space, v down). */
@@ -218,6 +225,8 @@ export interface LoadedGalleryArchitecture {
   readonly triangles: number;
   /** Which torches burn (the gallery's sixteen flags); their baked sheets are summed on the next draw. */
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
+  /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
+  readonly preloadAllLayers: () => Promise<void>;
   readonly dispose: () => void;
 }
 
@@ -652,13 +661,16 @@ export async function loadGalleryArchitecture(
       else if (partName === 'sand') mesh.renderOrder = 2;
       // the flat crack line gives way to the opening with depth (polish.ts)
       if (partName === 'ceiling_crack' && opening) mesh.visible = false;
+      const archPartId = ARCH_PART_IDS[partName] ?? null;
+      const archStandIn = isPartStandIn(archPartId);
       mesh.userData = {
-        standin: false,
+        standin: archStandIn,
+        isStandIn: archStandIn,
         builtBy: 'blender',
         areaId: '7',
         unit: 'gallery',
         part: partName,
-        partId: ARCH_PART_IDS[partName] ?? null,
+        partId: archPartId,
         placings: placings.map((p) => p.id),
       };
       triangles += def.triangles * placings.length;
@@ -751,6 +763,9 @@ export async function loadGalleryArchitecture(
     uniforms,
     triangles,
     setLitTorches: setLit,
+    preloadAllLayers: async () => {
+      await Promise.all(layers.map((_, i) => fetchLayer(i)));
+    },
     dispose: () => {
       if (ownsEnvCapture) envCapture.dispose();
       for (const d of disposables) d.dispose();
