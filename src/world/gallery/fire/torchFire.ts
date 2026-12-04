@@ -135,8 +135,9 @@ const FLAME_FRAG = /* glsl */ `
 
     // Carved flame-tongue tips so individual licking flames separate cleanly into soft luminous wisps
     // a ragged crown: uneven tongues round the flame, each with its own reach, shifting as it burns
-    float jag = abs(sin(vAngle * 2.5 + uSeed * 3.1 + ph * 0.62)) - 0.55 + 0.35 * sin(vAngle * 5.0 - uSeed * 1.9 - ph * 1.13);
-    float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.36 * smoothstep(0.15, 0.7, vH);
+    float jag = abs(sin(vAngle * 2.5 + uSeed * 3.1 + ph * 0.62)) - 0.55 + 0.35 * sin(vAngle * 5.0 - uSeed * 1.9 - ph * 1.13)
+      + 0.26 * sin(vAngle * 9.0 + vH * 6.5 + uSeed * 4.7 - ph * 2.3);
+    float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.5 * smoothstep(0.12, 0.66, vH);
     float baseFade = smoothstep(0.0, 0.10, vH);
     float tipFade = 1.0 - smoothstep(0.32, 0.8, tipCut);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity;
@@ -516,7 +517,7 @@ export function createGalleryTorchFires(
         varying vec3 vViewDir;
         void main() {
           float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-          float halo = pow(clamp(ndv, 0.0, 1.0), 2.8) * uOpacity;
+          float halo = pow(clamp(ndv, 0.0, 1.0), 2.1) * uOpacity * 1.3;
           if (halo < 0.002) discard;
           vec3 col = vec3(1.0, 0.56, 0.14) * halo;
           gl_FragColor = vec4(col, halo);

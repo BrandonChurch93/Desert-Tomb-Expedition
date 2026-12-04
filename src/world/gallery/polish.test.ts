@@ -65,6 +65,22 @@ describe('gallery light and air polish (in work)', () => {
     let maxC = 0;
     for (let i = 0; i < col.count; i++) maxC = Math.max(maxC, col.getX(i), col.getY(i), col.getZ(i));
     expect(maxC).toBeLessThan(0.01);
+    // broken plaster beside the black: pale at the break, soot at its outer edge, lying against the ceiling
+    const lip = a.group.getObjectByName('gallery_ceiling_opening_lip') as THREE.Mesh;
+    const lipCol = (lip.geometry as THREE.BufferGeometry).getAttribute('color');
+    let lipMax = 0;
+    let lipMin = 1;
+    for (let i = 0; i < lipCol.count; i++) {
+      lipMax = Math.max(lipMax, lipCol.getX(i));
+      lipMin = Math.min(lipMin, lipCol.getX(i));
+    }
+    expect(lipMax).toBeGreaterThan(0.1);
+    expect(lipMax).toBeLessThan(0.3);
+    expect(lipMin).toBeLessThan(0.01);
+    (lip.geometry as THREE.BufferGeometry).computeBoundingBox();
+    const lipBox = (lip.geometry as THREE.BufferGeometry).boundingBox as THREE.Box3;
+    expect(lipBox.max.y - lipBox.min.y).toBeLessThan(0.01);
+    expect(lipBox.max.y).toBeLessThan(3.0);
     // no beam under it
     expect(a.group.getObjectByName('gallery_ceiling_opening_shaft_0')).toBeUndefined();
     a.dispose();

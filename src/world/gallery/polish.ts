@@ -64,7 +64,7 @@ export const GALLERY_POLISH = {
   ceilingBounceSpreadM: 4.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 5.0,
+  foreFillStrength: 6.4,
   foreFillReachM: 9.0,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
@@ -368,6 +368,11 @@ export function createGalleryCeilingOpening(
   };
   // a hairline: a thin black strip just under the ceiling, a few short branches leaving it
   const black: [number, number, number] = [0.003, 0.003, 0.004];
+  const lipPale: [number, number, number] = [0.13, 0.092, 0.055];
+  const lipDusk: [number, number, number] = [0.08, 0.056, 0.034];
+  const lipSoot: [number, number, number] = [0.002, 0.002, 0.002];
+  const lipPos: number[] = [];
+  const lipCol: number[] = [];
   const hair = (st: GalleryCrackStation): number =>
     P.crackHairHalfM[0] + (P.crackHairHalfM[1] - P.crackHairHalfM[0]) * Math.min(1, Math.max(0, (st.half - 0.03) / 0.26));
   const strip = (ax: number, az: number, ah: number, bx: number, bz: number, bh: number): void => {
@@ -381,6 +386,23 @@ export function createGalleryCeilingOpening(
       [bx + nx * bh, y0, bz + nz * bh], [ax + nx * ah, y0, az + nz * ah],
       black, black, black, black,
     );
+    // the broken plaster either side of the black: dusty and pale at the break, falling to soot away from it
+    const k = lipPos.length / 18;
+    const ra = ah * 0.8 + 0.07 + 0.11 * hash01(seed, k, 91);
+    const rb = bh * 0.8 + 0.07 + 0.11 * hash01(seed, k, 92);
+    const ya = y0; // in the plane of the black, beside it and never over it
+    for (const sg of [-1, 1]) {
+      const pale = sg < 0 ? lipPale : lipDusk; // the side toward the torches catches more
+      const ia = ah * sg;
+      const ib = bh * sg;
+      const oa = (ah + ra) * sg;
+      const ob = (bh + rb) * sg;
+      lipPos.push(
+        ax + nx * ia, ya, az + nz * ia, bx + nx * ib, ya, bz + nz * ib, bx + nx * ob, ya, bz + nz * ob,
+        ax + nx * ia, ya, az + nz * ia, bx + nx * ob, ya, bz + nz * ob, ax + nx * oa, ya, az + nz * oa,
+      );
+      lipCol.push(...pale, ...pale, ...lipSoot, ...pale, ...lipSoot, ...lipSoot);
+    }
   };
   const midI = Math.floor((stations.length - 1) / 2);
   for (let i = 0; i < stations.length - 1; i++) {
@@ -424,6 +446,14 @@ export function createGalleryCeilingOpening(
   const group = new THREE.Group();
   group.name = 'gallery_ceiling_opening';
   group.add(stone);
+  const lipGeo = new THREE.BufferGeometry();
+  lipGeo.setAttribute('position', new THREE.Float32BufferAttribute(lipPos, 3));
+  lipGeo.setAttribute('color', new THREE.Float32BufferAttribute(lipCol, 3));
+  const lipMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: true });
+  const lip = new THREE.Mesh(lipGeo, lipMat);
+  lip.name = 'gallery_ceiling_opening_lip';
+  lip.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'ceiling_opening', state: 'in work' };
+  group.add(lip);
 
   // dusty light under the gap: cards across the aisle at stations along it (they face the hall's length)
   const shaftMats: THREE.ShaderMaterial[] = [];
@@ -533,6 +563,7 @@ export function createGalleryCeilingOpening(
     group.visible = true;
     // the stone stays; its warm faces follow the light
     stoneMat.color.setScalar(0.12 + 0.88 * s);
+    lipMat.color.setScalar(0.06 + 0.94 * s);
     shaftMats.forEach((m, k) => {
       m.uniforms.uTimeS.value = timeS;
       m.uniforms.uShare.value = s * (group.children[1 + k].userData.strength as number);
@@ -553,6 +584,8 @@ export function createGalleryCeilingOpening(
     update,
     dispose: () => {
       stoneGeo.dispose();
+      lipGeo.dispose();
+      lipMat.dispose();
       stoneMat.dispose();
       cardGeo.dispose();
       for (const m of shaftMats) m.dispose();
@@ -811,7 +844,7 @@ const MIST_FRAG = /* glsl */ `
     float fade = exp( - pow( 0.036 * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
     float a = wisp * side * along * edge * fade * uShare;
     if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 0.9, 0.68, 0.44 ) * a, a );
+    gl_FragColor = vec4( vec3( 0.96, 0.65, 0.34 ) * a, a );
   }
 `;
 
@@ -834,7 +867,7 @@ const BANK_FRAG = /* glsl */ `
     float fade = smoothstep( 1.5, 4.5, vDepth );
     float a = body * inner * side * foot * fade * uShare;
     if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 0.9, 0.68, 0.44 ) * a, a );
+    gl_FragColor = vec4( vec3( 0.96, 0.65, 0.34 ) * a, a );
   }
 `;
 
@@ -856,7 +889,7 @@ const PUFF_FRAG = /* glsl */ `
     float fade = exp( - pow( 0.036 * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
     float a = body * ( 0.35 + 0.65 * body ) * inner * rim * fade * uShare;
     if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 0.9, 0.69, 0.46 ) * a, a );
+    gl_FragColor = vec4( vec3( 0.96, 0.66, 0.35 ) * a, a );
   }
 `;
 
@@ -896,7 +929,9 @@ const WEB_FRAG = /* glsl */ `
       float top = 0.04 + 0.1 * sag;
       float low = 0.14 + 0.6 * sag * gHash( vec2( cell, seed + 5.0 ) );
       a += gate * gThread( u * 90.0, 1.0 ) * step( top, v ) * ( 1.0 - smoothstep( low - 0.03, low, v ) ) * 0.5;
-      a *= smoothstep( 0.25, 0.6, gFbm( vec2( u * 6.0 + seed, v * 4.0 ) ) + 0.2 );
+      a *= smoothstep( 0.34, 0.66, gFbm( vec2( u * 6.0 + seed, v * 4.0 ) ) + 0.14 );
+      // whole lengths gone, and each span hangs to its own side
+      a *= smoothstep( 0.3, 0.5, gNoise( vec2( u * 2.3 + seed * 1.7, seed ) ) ) * ( 0.45 + 0.55 * gHash( vec2( seed, 7.0 ) ) );
     } else {
       // a torn fan of threads from a corner, a few sagging arcs across it, fading out before any edge
       float r = vUv.x;
@@ -904,7 +939,7 @@ const WEB_FRAG = /* glsl */ `
       float radial = gThread( sp * 15.0 + 0.5, 1.0 ) * step( 0.3, gHash( vec2( floor( sp * 15.0 + 0.5 ), seed ) ) );
       float q = r * 17.0 * ( 1.0 + 0.09 * abs( sin( sp * 15.0 * 3.14159 ) ) );
       float arcs = gThread( q, 1.0 ) * step( 0.45, gHash( vec2( floor( q ), floor( sp * 15.0 ) + seed ) ) );
-      float torn = smoothstep( 0.3, 0.62, gFbm( vec2( sp * 5.0 + seed, r * 6.0 ) ) + 0.12 );
+      float torn = smoothstep( 0.36, 0.66, gFbm( vec2( sp * 5.0 + seed, r * 6.0 ) ) + 0.08 ) * ( 0.5 + 0.5 * gHash( vec2( seed, 11.0 ) ) );
       float hold = smoothstep( 0.06, 0.22, r ) * ( 1.0 - smoothstep( 0.62, 0.96, r + 0.25 * gNoise( vec2( sp * 9.0, seed ) ) ) )
         * smoothstep( 0.0, 0.14, sp ) * smoothstep( 1.0, 0.86, sp );
       a = ( 0.8 * radial + 0.55 * arcs ) * torn * hold;
@@ -1083,7 +1118,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     fragmentShader: WEB_FRAG,
     uniforms: {
       uShare: { value: 0 },
-      uColor: { value: new THREE.Color(0xc8b08a) },
+      uColor: { value: new THREE.Color(0xa88a62) },
       uGlow: { value: new THREE.Vector2(-80.0, 6.5) },
     },
   });
@@ -1125,7 +1160,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       m.uniforms.uShare.value = s * gains[k];
       m.visible = s > 0;
     });
-    webMat.uniforms.uShare.value = s * 0.36;
+    webMat.uniforms.uShare.value = s * 0.29;
     webs.visible = s > 0;
   };
   update(0, 0);

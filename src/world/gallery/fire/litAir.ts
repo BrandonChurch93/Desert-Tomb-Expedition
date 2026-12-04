@@ -59,7 +59,7 @@ const FAN_FRAG = /* glsl */ `
     // faint by the torch and the king behind it, strongest out over the aisle
     float apexFade = smoothstep(0.0, 0.12, down) * (1.0 - 0.8 * smoothstep(2.5, 3.35, abs(vWorldPos.x)));
     // a long soft tail: the beam thins along its length and dies into the floor's haze, never at an edge
-    float tailFade = 0.5 * exp(-down * 0.8) * (1.0 - smoothstep(0.55, 0.96, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
+    float tailFade = 0.56 * exp(-down * 0.8) * (1.0 - smoothstep(0.55, 0.96, down)) * smoothstep(-3.5, -2.85, vWorldPos.y);
     float border = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
@@ -69,7 +69,7 @@ const FAN_FRAG = /* glsl */ `
     float r2 = 0.5 + 0.5 * cos(rayAngle * 39.0 - uSeed * 1.7 - t * 0.818);
     float r3 = 0.5 + 0.5 * sin(rayAngle * 11.5 + uSeed * 4.1 + t * 0.371);
     float streakCore = pow(clamp(r1 * 0.58 + r2 * 0.27 + r3 * 0.15, 0.0, 1.0), 1.30);
-    float rays = 0.55 + 0.55 * streakCore;
+    float rays = 0.5 + 0.8 * streakCore;
 
     vec3 w = vWorldPos * 1.05;
     float dust = 0.64
@@ -77,7 +77,7 @@ const FAN_FRAG = /* glsl */ `
       + 0.14 * cos(w.z * 2.0 - w.y * 1.3 + t * 1.7321 + uSeed * 2.1);
 
     // Warm golden-amber volumetric rays in linear space (renders as LOOK's warm amber-gold V-shafts in sRGB)
-    vec3 col = mix(vec3(0.76, 0.5, 0.3), vec3(0.84, 0.6, 0.38), exp(-down * 1.6));
+    vec3 col = mix(vec3(0.86, 0.5, 0.22), vec3(0.95, 0.61, 0.29), exp(-down * 1.6));
     float alpha = beamShape * apexFade * tailFade * border * viewFade * proxFade * rays * dust * uFlicker * uOpacity;
     if (alpha < 0.002) discard;
 
