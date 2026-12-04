@@ -893,16 +893,34 @@ def build():
     # lip, so the upper lip and a dark gap showed under it. It now lies on the upper lip (its middle 0.0032 H over
     # the lips' line, its lower edge on that line, its front 0.0012 H in front of the lip's), a little thicker; its ends droop
     # 0.0100 H into the beard. Depths CHOSEN.
-    MOU_Z, MOU_DROOP, MOU_HW = 0.0032 * H, 0.0100 * H, 0.0205 * H
-    mpts = []
-    for i in range(13):
-        u = -1.0 + 2.0 * i / 12
-        mpts.append((u * MOU_HW, my + 0.0063 + 0.052 * u * u, mz + MOU_Z - MOU_DROOP * abs(u) ** 2.6))
-    # its ends thin out and run into the beard: an end of full thickness stood beside the mouth as a lump
-    # Seen from the aisle, from below, a roll whose ends lay back and nearly level read as a wide grin: the ends now
-    # droop past the mouth's corners into the beard (0.0125 H, 0.0075 before; level over the lip, power 2.6, 1.7 before)
-    # and the roll is thinner (CHOSEN).
-    tube(bm, mpts, lambda t: 0.0030 * (1.0 - 0.72 * abs(2 * t - 1) ** 2.5) * H, segs=8)
+    # Dec 3, 9:38 PM MT (the lead, follow-up 16, item 2: the curl shell's strip on the upper lip is to be a sculpted
+    # moustache that flows cleanly into the beard). The round roll under a shell of curls is replaced by one sculpted
+    # band, bare of the shell: from the lips' line (its lower edge 0.0003 H over it) up to under the nose, 0.0080 H
+    # high beside the middle, parted by a shallow notch under the nose, 0.0028 H deep to the front; each half thins
+    # toward its end and droops 0.0105 H past the mouth's corner, where it dives under the beard's curls. Its strands
+    # are in the normal map (bake_king6.py). Heights and depths CHOSEN from one view.
+    MOU_HW, MOU_DROOP = 0.0215 * H, 0.0105 * H
+
+    def mou_av(u):                            # the band's half height at u (0 the middle, 1 its end)
+        u = min(1.0, abs(u))
+        return 0.0040 * H * (1.0 - 0.18 * math.exp(-(u / 0.10) ** 2)) * (1.0 - 0.72 * u ** 2.4)
+
+    def mou_zc(u):                            # its middle line's height: the lower edge stays on the lips' line
+        u = min(1.0, abs(u))
+        return mz + 0.0003 * H + 0.0040 * H * (1.0 - 0.72 * u ** 2.4) - MOU_DROOP * u ** 2.2
+
+    mrings = []
+    NM = 17
+    for i in range(NM):
+        u = -1.0 + 2.0 * i / (NM - 1)
+        c_ = Vector((u * MOU_HW, my + 0.0063 + 0.052 * u * u, mou_zc(u)))
+        sl_ = (mou_zc(min(1.0, u + 0.01)) - mou_zc(max(-1.0, u - 0.01))) / ((min(1.0, u + 0.01) - max(-1.0, u - 0.01)) * MOU_HW)
+        t_ = Vector((1.0, 0.0, sl_)).normalized()
+        up_ = Vector((-t_.z, 0.0, t_.x))
+        av_, ad_ = mou_av(u), 0.0028 * H * (1.0 - 0.62 * abs(u) ** 2.4)
+        mrings.append([c_ + up_ * (av_ * math.cos(a_)) + Vector((0.0, -1.0, 0.0)) * (ad_ * math.sin(a_))
+                       for a_ in [2.0 * math.pi * k_ / 8 for k_ in range(8)]])
+    loft(bm, mrings, cap_bottom=True, cap_top=True)
     bm.verts.ensure_lookup_table()
     for v in bm.verts[n0:]:
         part_of[v] = "uraeus"
@@ -1205,12 +1223,17 @@ def build():
         # rows (0.00175 H each) higher, so the field's edge is set 0.0018 H lower (0.0026 H lower in a first try: points hung into the line): the band ends on the lips' line.
         # The bare lower lip is a half round under that line (0.0125 H to each side at the line, closing 0.0105 H
         # under it), not a box. CHOSEN from one view.
+        # follow-up 16: the moustache is sculpted form, bare of the shell; the shell begins beside and over it and
+        # takes its thin ends (beyond 0.88 of its half length) under its curls
+        u_m = abs(pt.x) / MOU_HW
+        if u_m < 0.88 and mou_zc(u_m) - mou_av(u_m) - 0.0004 * H < pt.z < mou_zc(u_m) + mou_av(u_m) + 0.0007 * H:
+            return False
         if pt.z >= mz_b:
             hw_lip = 0.0125
         else:
             hw_lip = 0.0125 * math.sqrt(max(0.0, 1.0 - ((mz_b - pt.z) / (0.0105 * H)) ** 2))
         if xa < hw_lip:                       # the lower lip stays bare under the moustache's band, 0.025 H wide (the sheet's about 0.024)
-            return pt.z > mz_b + MOU_Z - MOU_DROOP * (xa / 0.0205) ** 2.6 - 0.0044 * H
+            return pt.z > mou_zc(u_m) + mou_av(u_m)
         return True                           # the lips' corners lie under the curls (bare to 0.0205 H before)
     dphi, dzn = (CW_B / 2.0) / 0.16, ROWH_B / 2.0
     m_max = int(math.radians(96.0) / dphi)
@@ -1252,10 +1275,18 @@ def build():
         # even edge 0.9 mm before the skin, so the moustache's band ends in one smooth line on the lips' line.
         lip_edge = (abs(hit.x) < 0.016 * H and abs(hit.z - mz_b) < 0.006 * H
                     and ((m, n - 1) not in nodes or (m, n - 2) not in nodes or (m, n - 3) not in nodes))
+        # follow-up 16, item 2 (bright specks on the face: seen in the hall's face still, unmarked, as single bright
+        # bits of curls along the beard's upper edge, up the strip before the ear and in the lips' line). Along the
+        # shell's whole border the row next to the edge carries no curl (0.6 mm before the skin, even), and the row
+        # after it curls of 45 % of their height: the beard ends in an even low step, not in single points.
+        near1 = any((m + a_, n + b_) not in nodes for a_ in range(-2, 3) for b_ in range(-2, 3))
+        near2 = near1 or any((m + a_, n + b_) not in nodes for a_ in range(-3, 4) for b_ in range(-3, 4))
         if rim:
             h_ = -0.0008
         elif lip_edge:
             h_ = 0.0009
+        elif near1:
+            h_ = 0.0006
         elif n % 2 == 0 or (m + n // 2) % 2 == 0:
             h_ = GROOVE_D
         else:
@@ -1265,7 +1296,7 @@ def build():
             # the sheet none; measure_beard_edge.py): the first curls under the edge stood at 35 % of their height
             # and threw their shade on the skin. They now begin at 10 % and reach full height 0.009 H under the
             # edge (0.006 before). CHOSEN.
-            h_ = GROOVE_D + CURL_D * min(1.0, 0.10 + 0.90 * under / (0.009 * H))
+            h_ = GROOVE_D + CURL_D * min(1.0, 0.10 + 0.90 * under / (0.009 * H)) * (0.45 if near2 else 1.0)
             curls_up.add((cu, cv))
             peaks.add((m, n))
         spos[(m, n)] = hit + out_ * h_
@@ -1302,7 +1333,7 @@ def build():
     print(f"[king6] beard's curls as form: {len(curls_up)} curls stand, {len(curls_left_out)} left out toward the upper edge; "
           f"{len(nodes)} nodes ({skin_nodes} on the face's skin and the moustache), {shell_quads} quads; a knob {CURL_D * 1000.0:.1f} mm high, {CW_B / H:.4f} H by {ROWH_B / H:.4f} H")
     with open(os.path.join(HERE, "beard_axis.json"), "w") as fh:
-        json.dump({"fr_ax": round(-y_ax, 5), "curl_w_m": round(CW_B, 5), "row_h_m": round(ROWH_B, 5), "knob_height_m": CURL_D,
+        json.dump({"fr_ax": round(-y_ax, 5), "fr_ear_front": round(-ear_front_y, 5), "mou_z0_m": round(mz + 0.0003 * H, 5), "mou_half_w_m": round(MOU_HW, 5), "mou_droop_m": round(MOU_DROOP, 5), "curl_w_m": round(CW_B, 5), "row_h_m": round(ROWH_B, 5), "knob_height_m": CURL_D,
                    "curls_standing": len(curls_up), "curls_left_out_toward_the_edge": len(curls_left_out),
                    "shell_quads": shell_quads, "nodes_to_a_curl": 2, "rows_half_a_curl_apart": True, "wave_length_m": round(WAVE_L, 5), "wave_height_H": [0.0008, 0.0022], "basis": "CHOSEN height; lattice as the generated beard sheet's"}, fh, indent=1)
 
@@ -1457,6 +1488,34 @@ def build():
             q = on_face(bx, bz, 0.0009 * H)
             if q is not None:
                 brow.append(q)
+        # Dec 3, 9:38 PM MT (the lead, follow-up 16, item 2: crisp raised upper and lower eyelid rims on the base's
+        # eyelids). The opening's edge is the one found by the rays above, column by column (the mean of three
+        # columns); along it lie two thin ridges, one on the upper lid's edge and one on the lower's, of a four
+        # sided section with one edge to the front (a crisp line), 0.0011 H at the eye's middle and thinning to the
+        # corners, where they meet. They lie on the lids' own skin, 0.0005 H before it. Size CHOSEN.
+        if len(inside) >= 12:
+            cols_ = {}
+            for (px_, pz_) in inside:
+                kc_ = int(round((px_ - ec.x) / ST))
+                lo_, hi_ = cols_.get(kc_, (pz_, pz_))
+                cols_[kc_] = (min(lo_, pz_), max(hi_, pz_))
+            NL = 9
+            for sg_ in (1.0, -1.0):                         # the upper lid's rim, then the lower's
+                rim_pts = []
+                for i in range(NL):
+                    t_ = i / (NL - 1)
+                    xk = ox0 + (ox1 - ox0) * t_
+                    kf = (xk - ec.x) / ST
+                    near_ = [cols_[k_] for k_ in cols_ if abs(k_ - kf) <= 1.5] or [cols_[min(cols_, key=lambda k_: abs(k_ - kf))]]
+                    ze_ = sum(q[1] if sg_ > 0 else q[0] for q in near_) / len(near_) + sg_ * 0.5 * ST
+                    e_ = math.sin(math.pi * t_)
+                    zc_ = ze_ * e_ + ocz * (1.0 - e_) + sg_ * 0.0006 * H * e_
+                    xo_ = xk + (2.0 * t_ - 1.0) * 0.0010 * H
+                    q = on_face(xo_, zc_ + sg_ * 0.0009 * H * e_, 0.0005 * H)
+                    if q is not None:
+                        rim_pts.append((q[0], q[1], zc_))
+                if len(rim_pts) == NL:
+                    tube(bm, rim_pts, lambda t: 0.0011 * H * (0.35 + 0.65 * math.sin(math.pi * t) ** 0.6), segs=4)
         if len(brow) >= 6:
             # Dec 3, 11:07 AM MT: the sheet's brow is heavy; the roll is 0.0030 H at the nose (0.0019 before), CHOSEN
             # (its end at the nose thins to a half, so that it does not stand there as a block)

@@ -467,6 +467,9 @@ def main():
     depth_px = np.where(dent_px, g3_depth, depth_px).astype(np.float32)
     marks = np.where(dent_px, tri_3(g3_relief), marks)
     gold_specks = np.where(dent_px, tri_3(g3_specks), gold_specks)
+    # Dec 3, 9:38 PM MT (the lead, follow-up 16, item 2: bright specks on the face). The take's fine specks stood in
+    # the head's roughness as single rougher dots; on the head they are left out (the cap keeps them as pits).
+    gold_specks = np.where(part == PID["head"], 0.0, gold_specks).astype(np.float32)
     gold_hollows = np.where(dent_px, tri_3(g3_hollows), gold_hollows)
     marks = np.where(tower_px, tri_t(t_relief), marks)
     gold_specks = np.where(tower_px, tri_t(t_specks), gold_specks)
@@ -494,7 +497,7 @@ def main():
     cap_px = part == PID["cap"]
 
     def g3f_ix(t_):
-        t_ = np.mod(t_ / (0.5 * GOLD3_TILE), 2.0)
+        t_ = np.mod(t_ / (0.4 * GOLD3_TILE), 2.0)      # follow-up 16: 0.4 of the tile (a dent about 4 mm; 0.5 in follow-up 15)
         t_ = np.where(t_ > 1.0, 2.0 - t_, t_)
         return np.minimum(g3_w - 1, (t_ * g3_w).astype(np.int32))
 
@@ -510,8 +513,13 @@ def main():
     # its roughness follows that layer's relief by 0.15 to each side of its mean; the forehead over the brows (from
     # 0.828 H up, eased in from 0.820) no smoother than 0.76, the rest of the head 0.62 again for the cheeks. CHOSEN.
     fine_c = fine - float(fine[cap_px].mean()) if cap_px.any() else fine
-    height = np.where(cap_px, height + (0.0030 / 1.5) * fine - 0.0004 * gold_specks / 1.5, height).astype(np.float32)
-    rough = np.where(cap_px, np.maximum(rough - 0.08, 0.42) + 0.20 * gold_specks + np.clip(-0.60 * fine_c, -0.15, 0.15), rough).astype(np.float32)
+    # Dec 3, 9:38 PM MT (the lead, follow-up 16, item 2: the crown's grain 0.0693 against the sheet's 0.1287, to come
+    # to 0.11 to 0.128). The cap's second layer: a dent about 4 mm (one and a half pixels of the sheet's scale),
+    # CAP_FINE_D deep (3.0 mm in follow-up 15), its roughness following the relief by up to CAP_FINE_R to each side
+    # (0.15). CHOSEN, set by measure_hall_hammer.py on the maps' front still.
+    CAP_FINE_D, CAP_FINE_R = 0.0048, 0.26
+    height = np.where(cap_px, height + (CAP_FINE_D / 1.5) * fine - 0.0004 * gold_specks / 1.5, height).astype(np.float32)
+    rough = np.where(cap_px, np.maximum(rough - 0.08, 0.42) + 0.20 * gold_specks + np.clip(-1.10 * fine_c, -CAP_FINE_R, CAP_FINE_R), rough).astype(np.float32)
     brow_w = np.clip((zf - 0.820) / 0.008, 0.0, 1.0)
     rough = np.where(part == PID["head"], np.maximum(rough, 0.62 + 0.14 * brow_w), rough).astype(np.float32)
     skin = (part == PID["head"]) | (part == PID["fist"])
@@ -640,6 +648,14 @@ def main():
                 fr_ax = float(json.load(fh_)["fr_ax"])
             print(f"[king6] beard's axis from the build: fr {fr_ax:.4f} m")
         s_arc = np.arctan2(x, np.maximum(fr - fr_ax, 1e-3)) * 0.16      # metres round the beard, about
+        # follow-up 16: behind the axis the arc runs on straight back along the head's side (it stood still there,
+        # so the curls of the sheet were drawn out into level stripes)
+        s_arc = np.where(fr < fr_ax, np.sign(x) * (0.16 * math.pi / 2.0 + (fr_ax - fr)), s_arc)
+        fr_ear, mou_z0, mou_hw, mou_droop = None, None, None, None
+        if os.path.exists(ax_path):
+            with open(ax_path) as fh_:
+                ax_ = json.load(fh_)
+            fr_ear, mou_z0, mou_hw, mou_droop = ax_.get("fr_ear_front"), ax_.get("mou_z0_m"), ax_.get("mou_half_w_m"), ax_.get("mou_droop_m")
         # measure_curls.py (curls_table.json): on the sheet's cheeks one curl stands 0.005 H from the next, across and
         # down; lower the rows stand 0.007 H apart. Small curls in level rows all over the beard (the lead, Dec 3,
         # 9:52 AM MT), in the place of the wavy strands that hung under the mouth.
@@ -716,6 +732,19 @@ def main():
             # now, the cheeks and the moustache included (build_king6.py): no curl is drawn on the cheek's skin by the
             # normal map any more; the strip of drawn curls over the beard's edge was the line across the cheeks.
             cheek = cheek & False
+        # Dec 3, 9:38 PM MT (the lead, follow-up 16, item 2: the bare jaw behind the beard, seen from the side). The
+        # head's skin on the jaw's side, behind the shell's last column and before the ear's front (the build's
+        # fr_ear_front), from 0.765 to 0.803 H, and the temple's strip before the ear up to 0.846 H, take the
+        # beard's curls of the same sheet in the normal and roughness maps, every curl (no triangle: the cap is
+        # near). They fade out over 0.006 H toward the ear. STATED: lower relief than the shell's knobs.
+        if fr_ear is not None:
+            to_ear = (fr - float(fr_ear)) / H
+            jaw_side = ((part == PID["head"]) & (to_ear > 0.0) & (np.abs(xf) > 0.040)
+                        & (((zf > 0.765) & (zf < 0.803)) | ((zf >= 0.803) & (zf < 0.846) & (np.abs(xf) > 0.047) & (to_ear < 0.030))))
+            fade_ = np.clip(to_ear / 0.006, 0.0, 1.0) * np.clip((zf - 0.765) / 0.004, 0.0, 1.0)
+            keep = np.where(jaw_side, fade_, keep).astype(np.float32)
+            cheek = cheek | jaw_side
+            print(f"[king6] jaw's side: {int((jaw_side & cover).sum())} texels of the head's skin take the beard's curls in the maps")
         print(f"[king6] beard from its sheet: beard texels {int(bsel.sum())}, curls kept on them {float(keep[bsel].mean()):.3f}; "
               f"cheek texels with curls {int((cheek & cover & (keep > 0)).sum())} of {int((cheek & cover).sum())}; "
               f"upper edge {float(top_z.min() / H):.4f} to {float(top_z.max() / H):.4f} H")
@@ -723,6 +752,16 @@ def main():
         height = np.where(cheek, height + keep * b_depth * b_marks, height)
         rough = np.where(beard | cheek, rough + keep * (0.08 * b_sp + 0.04 * b_ho), rough)
         gold_hollows = np.where(beard, 0.5 * keep * b_ho, gold_hollows)
+    # Dec 3, 9:38 PM MT (the lead, follow-up 16, item 2: a sculpted moustache that flows into the beard). The band is
+    # form (build_king6.py); its strands are low ridges 0.0020 H apart that run along it, parallel to its lower
+    # edge, out and down into the beard, in the normal map only (0.9 mm, CHOSEN). No dome of a curl on it.
+    if np.any(beard & cover) and mou_z0 is not None:
+        mou = (part == PID["uraeus"]) & (zf < 0.80)
+        u_m = np.clip(np.abs(x) / float(mou_hw), 0.0, 1.0)
+        d_m = z - (float(mou_z0) - float(mou_droop) * u_m ** 2.2)
+        strand_m = np.cos(2.0 * math.pi * d_m / (0.0020 * H))
+        height = np.where(mou, 0.00045 * strand_m, height)
+        print(f"[king6] moustache: {int((mou & cover).sum())} texels carry strands along the band")
     # the cobra: ribs across its hood
     cobra = (part == PID["uraeus"]) & (zf > 0.84)
     height = np.where(cobra, 0.0016 * np.abs(np.sin(math.pi * zf / 0.0042)), height)
