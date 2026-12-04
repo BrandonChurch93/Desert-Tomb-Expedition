@@ -32,9 +32,9 @@ export const KEYROOM_FORMS = {
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.03,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.018, 0.05] as readonly [number, number],
+    bevelM: [0.012, 0.036] as readonly [number, number],
     /** How far a block's face wanders (m). */
-    wanderM: 0.026,
+    wanderM: 0.02,
     /** Radius of a knocked-off corner, most (m). */
     chipM: 0.19,
     /** Size of one facet of a block's face (m). */
@@ -290,7 +290,7 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
       const tiltU = (rnd() - 0.5) * 2 * f.tiltM;
       const tiltV = (rnd() - 0.5) * 2 * f.tiltM;
       // which corners are knocked off, and how far
-      const chips = [0, 1, 2, 3].map(() => (rnd() < 0.45 ? f.chipM * (0.4 + 0.6 * rnd()) : 0));
+      const chips = [0, 1, 2, 3].map(() => (rnd() < 0.5 ? f.chipM * (0.4 + 0.6 * rnd()) : 0));
       const corners: Array<[number, number]> = [
         [a0, b0],
         [a1, b0],
@@ -339,7 +339,7 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
             const tilt = tiltU * ((u - a0) / lw - 0.5) + tiltV * ((y - b0) / lh - 0.5);
             const wander = f.wanderM * (0.5 + 0.5 * keyroomNoise3(u * 3.4, y * 3.4, 3.3, seed + 5));
             const fine = ring >= 2 ? f.wanderM * 0.35 * keyroomNoise3(u * 9, y * 9, 5.1, seed + 9) : 0;
-            depth = (proud + tilt - wander - fine) * (ring === 1 ? 0.8 : 1);
+            depth = (proud + tilt - wander - fine) * (ring === 1 ? 0.9 : 1);
             for (let c = 0; c < 4; c++) {
               if (chips[c] <= 0) continue;
               const cd = Math.hypot(u - corners[c][0], y - corners[c][1]);

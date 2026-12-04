@@ -241,6 +241,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     group.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh) || obj.material === clayMaterial) return;
       if (isEffect(obj.material)) {
+        // a mesh that only carries others (the key's stand-in under the model) stays: hiding it hides them
+        if (obj.children.length > 0) return;
         if (!clayKept.has(obj)) clayKept.set(obj, { material: obj.material, visible: obj.visible });
         obj.visible = false;
         return;
