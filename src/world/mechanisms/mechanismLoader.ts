@@ -181,9 +181,34 @@ function mountGildedDoors(
   // 2. Key Room entry & exit vertical-sliding stone/gold tomb doors
   if (targets.keyroomRoot) {
     const [canonW, canonH, canonD] = PILLARS_FAR_DOOR.leafSize;
+    // Measure actual GLB bounds so asymmetric hardware (hinge knuckles, ring pulls, crossbars)
+    // is centered and fitted cleanly inside the Key Room doorframe jambs with zero protrusion.
+    doorTemplate.updateMatrixWorld(true);
+    const rawBox = new THREE.Box3().setFromObject(doorTemplate);
+    const rawSize = rawBox.isEmpty()
+      ? new THREE.Vector3(canonW, canonH, canonD)
+      : rawBox.getSize(new THREE.Vector3());
+    const rawCenter = rawBox.isEmpty()
+      ? new THREE.Vector3(0, 0, 0)
+      : rawBox.getCenter(new THREE.Vector3());
+    const safeH = rawSize.y > 1e-4 ? rawSize.y : canonH;
+    const safeD = rawSize.z > 1e-4 ? rawSize.z : canonD;
+
+    const KEYROOM_PANEL_SEAL_FACTOR = 1.02;
+    const KEYROOM_DEPTH_CLEARANCE = 0.88;
     const keyDoorConfigs = [
-      { meshName: 'keyroom_door_entry', spec: KEYROOM_DOORS.entry, tag: 'hero_door_keyroom_entry' },
-      { meshName: 'keyroom_door_exit', spec: KEYROOM_DOORS.exit, tag: 'hero_door_keyroom_exit' },
+      {
+        meshName: 'keyroom_door_entry',
+        spec: KEYROOM_DOORS.entry,
+        tag: 'hero_door_keyroom_entry',
+        zRecess: 0.08, // recess into north wall (+Z) behind entry doorframe at z = -66.00
+      },
+      {
+        meshName: 'keyroom_door_exit',
+        spec: KEYROOM_DOORS.exit,
+        tag: 'hero_door_keyroom_exit',
+        zRecess: -0.08, // recess into south wall (-Z) behind exit doorframe at z = -70.00
+      },
     ] as const;
 
     for (const cfg of keyDoorConfigs) {
@@ -192,8 +217,18 @@ function mountGildedDoors(
         makeMeshNonDrawingProxy(standIn, disposables.materials);
         const leaf = doorTemplate.clone(true);
         leaf.name = cfg.tag;
-        leaf.position.set(0, 0, 0);
-        leaf.scale.set(cfg.spec.width / canonW, cfg.spec.height / canonH, cfg.spec.depth / canonD);
+        // Scale to canonical panel width (canonW = 1.4 m) with a slight seal margin so the
+        // stone panel fills the full doorway opening with zero side gap, while centering on
+        // rawCenter.x and recessing in Z behind the doorframe jambs prevents crossbar overlap.
+        const sx = (cfg.spec.width / canonW) * KEYROOM_PANEL_SEAL_FACTOR;
+        const sy = cfg.spec.height / safeH;
+        const sz = (cfg.spec.depth * KEYROOM_DEPTH_CLEARANCE) / safeD;
+        leaf.scale.set(sx, sy, sz);
+        leaf.position.set(
+          -rawCenter.x * sx,
+          -rawCenter.y * sy,
+          -rawCenter.z * sz + cfg.zRecess,
+        );
         sanitizeHeroObject(leaf, cfg.tag);
         standIn.add(leaf);
         disposables.objects.push(leaf);

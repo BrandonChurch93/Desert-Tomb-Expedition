@@ -153,6 +153,60 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
     keyroom.dispose();
   });
 
+  it('centers asymmetric gilded_tomb_door.glb and recesses Key Room exit door inside doorframe jambs', async () => {
+    const keyroom = buildKeyroomUnit({ tier: 'preview', seed: 1 });
+    keyroom.setDoorsShut(true, true);
+
+    const result = await loadAndAttachHeroMechanisms(
+      { keyroomRoot: keyroom.group },
+      {
+        loadGlb: async (url) => {
+          if (url.endsWith(MECHANISM_ASSETS.gilded_tomb_door.filename)) {
+            // Match measured raw gilded_tomb_door.glb bounds: X [-0.742, +0.872], Y [-2.45, +2.45], Z [-0.193, +0.193]
+            const root = new THREE.Group();
+            const geom = new THREE.BoxGeometry(1.614, 4.9, 0.386);
+            geom.translate(0.065, 0, 0);
+            const mesh = new THREE.Mesh(geom, new THREE.MeshStandardMaterial());
+            mesh.name = 'gilded_tomb_door_mesh';
+            root.add(mesh);
+            return root;
+          }
+          const match = (Object.keys(MECHANISM_ASSETS) as MechanismAssetId[]).find((id) =>
+            url.endsWith(MECHANISM_ASSETS[id].filename),
+          );
+          if (!match) throw new Error(`Unknown mock URL: ${url}`);
+          return makeMockGlb(match);
+        },
+      },
+    );
+
+    keyroom.group.updateMatrixWorld(true);
+    const exitDoor = keyroom.group.getObjectByName('hero_door_keyroom_exit')!;
+    expect(exitDoor).toBeTruthy();
+
+    const exitBox = new THREE.Box3().setFromObject(exitDoor);
+    const exitCenter = exitBox.getCenter(new THREE.Vector3());
+    // Centered cleanly on X=0, seals the 1.0 m [-0.50, +0.50] opening with no side gap,
+    // and stays recessed behind the inner Key Room doorframe plane at z = -70.00
+    expect(exitCenter.x).toBeCloseTo(0, 3);
+    expect(exitBox.min.x).toBeLessThanOrEqual(-0.5);
+    expect(exitBox.max.x).toBeGreaterThanOrEqual(0.5);
+    expect(exitBox.max.z).toBeLessThan(-70.05);
+
+    const entryDoor = keyroom.group.getObjectByName('hero_door_keyroom_entry')!;
+    expect(entryDoor).toBeTruthy();
+    const entryBox = new THREE.Box3().setFromObject(entryDoor);
+    const entryCenter = entryBox.getCenter(new THREE.Vector3());
+    expect(entryCenter.x).toBeCloseTo(0, 3);
+    expect(entryBox.min.x).toBeLessThanOrEqual(-0.6);
+    expect(entryBox.max.x).toBeGreaterThanOrEqual(0.6);
+    // Recessed behind the inner Key Room entry doorframe plane at z = -66.00
+    expect(entryBox.min.z).toBeGreaterThan(-65.95);
+
+    result.dispose();
+    keyroom.dispose();
+  });
+
   it('keeps primitive stand-in meshes visible when a GLB fails to load', async () => {
     const pillars = buildPillarsUnit({ tier: 'preview', seed: 1 });
     const keyroom = buildKeyroomUnit({ tier: 'preview', seed: 1 });
