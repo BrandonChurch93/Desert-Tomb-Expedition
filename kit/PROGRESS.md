@@ -911,7 +911,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): r15B stone (`16bfab6`, dead-flat chiseled flagstones, stratified sandstone plinths, crisp capitals/murals, test dE 7.91/6.87, 531/531 tests) merged; idle.
+- `/root/gallery_bay1_blender_builder` (own machine): running r16B stone (wider weathered limestone slabs, darker weathered sandstone plinths, wind-rippled side sand, gilded capital relief) to ~11:40 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 47 (`d28f04d7`, unified r15: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.42/6.59 best, test 7.64/7.04 best) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -919,7 +919,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king2_mpfb_figure_builder` (own machine): King 2 r10b (`46df5e3d`, tight inward-curling ram horns, 531/531 tests, stills unrendered at limit) held unmerged pending visual check; idle.
 - `/root/king6_mpfb_figure_builder` (own machine): running King 6 (`left_2`) rule-16 Take 5 final (diffuse-lit face, bright ivory tower, clean antique gold, wider inlays; T4 6.4/6.4) to ~11:37 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
-- `/root/gallery_architecture_builder` (own machine): r15A atmosphere (`033afda`, cones gone, banded flames, wispy cobwebs, look dE 7.27/6.36 best, test 8.10/7.45, 531/531 tests) merged; idle.
+- `/root/gallery_architecture_builder` (own machine): running r16A atmosphere (remove mid-hall fog puffs, calm r2c2/r1c2 brightness, visible ceiling crack, richer torch bloom/cobwebs) to ~11:40 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): King 1 r10b (`d15ac65`, natural human pharaoh head, turquoise brow band, 10-petal lotus crown, 3D cloisonne robe, 531/531 tests) merged; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1870,6 +1870,7 @@ none
   - 11:14 AM MT: manager (11:13 AM MT): Addendum 010 delayed to ~12:15 PM MT; no fire-light/surroundings bake for Kings 6/2/3/8 at current slots until on main; sculpting/surfaces continue.
   - 11:17 AM MT: King 6 Take 4 (dc3b538) blind reviews vs T-E: 5.2 & 5.3/10 standalone, both 6.4/10 closeness (new high); dispatched Take 5 final; Status 96 (11:17 AM MT).
   - 11:19 AM MT: merged Task 47 unified r15 (d28f04d7: 531/531 tests, gate 26 PASS/0 FAIL, look dE 7.42/6.59 best, test dE 7.64/7.04 best); spawning 2 blind reviewers.
+  - 11:22 AM MT: r15 blind reviews (d28f04d7): 5.4-6.0 standalone, 6.1-6.8 vs S08 (all-time highs; look dE 7.42/6.59, test 7.64/7.04); dispatched r16A atmosphere & r16B stone.
 
 ## From planning (Dec 1, 2026)
 
