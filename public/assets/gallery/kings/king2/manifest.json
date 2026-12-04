@@ -11,7 +11,7 @@
     "gold_texels": 1739091,
     "gold_metal_mean": 0.8512573838298058,
     "gold_metal_p05": 0.8509803921568627,
-    "gold_roughness_mean": 0.3291008292240477,
+    "gold_roughness_mean": 0.3723337911000857,
     "not_gold_texels": 756733,
     "not_gold_metal_mean": 1.0416293383764777e-05
   },
@@ -26,31 +26,31 @@
         "UVLightmap"
       ],
       "bytes": 2496960,
-      "sha256": "9550c5c6884821367b730cb789403b19f194167df65f82aa6112ccad4a3a086e"
+      "sha256": "ab4a7bf235f99c36b68d117b70b2163a49ee5f1acc89797d2de14275e3aeb07a"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_albedo.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_albedo",
       "size": 2048,
-      "bytes": 3680516,
-      "sha256": "19cdd25fab3d1a6ec9c37b4d98b1068ecd5a8e3dd4401a457afc8986610700b8"
+      "bytes": 4361073,
+      "sha256": "89187616deceb4d680e583bc754b8522ff3d9d1859c311722495bb404a45d125"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_normal.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_normal",
       "size": 2048,
-      "bytes": 5405634,
-      "sha256": "f6bb310f180ca33bdc6b6b025937036c475be40ee6ba40edef8f35d7405c73b3"
+      "bytes": 5440335,
+      "sha256": "47dc5e9d278ece0f6f4d66c4064cdd2653cfd0137df624ddc7b629657469155b"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_orm.png",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_orm",
       "size": 2048,
-      "bytes": 3953034,
-      "sha256": "522c98bac0e093d5a8b4b94e024eb3624a93b2e95586c19105f8c30e8b440e6b"
+      "bytes": 4267517,
+      "sha256": "6444744327ad3e37170f6854a26ae70830f397623e87c8c13ad45797f7b0eb55"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_fire_right2.png",
