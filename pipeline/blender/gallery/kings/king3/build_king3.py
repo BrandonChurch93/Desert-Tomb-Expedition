@@ -159,7 +159,7 @@ HELMET_RIM_STEP = _envf("KING3_RIM_STEP", 0.007)      # H (round 20; was 0.014)
 # round 20 (point 3): the viewer's left shoulder's outer side moved out by row (H above the soles; the clay's outer edge
 # stood 0.1556 against the sheet's 0.1608 at row 0.64), in full from 0.150 H from the centre line outward, none nearer than 0.120 H
 SHOULDER_OUT_ROWS = (0.595, 0.615, 0.640, 0.660, 0.685)
-SHOULDER_OUT = {-1.0: tuple(_envf("KING3_SHOULDER_OUT", 1.35) * v for v in (0.0, 0.0050, 0.0064, 0.0062, 0.0012)), 1.0: (0.0, 0.0, 0.0, 0.0, 0.0)}
+SHOULDER_OUT = {-1.0: tuple(_envf("KING3_SHOULDER_OUT", 1.35) * v for v in (0.0, 0.0050, 0.0080, 0.0080, 0.0020)), 1.0: (0.0, 0.0, 0.0, 0.0, 0.0)}
 SHOULDER_TOP = os.environ.get("KING3_SHOULDER_TOP", "1") != "0"   # round 18: the outline's height across each shoulder fitted to the sheet's (measure_shoulder_top.py, shoulder_top.json)
 # round 18: the upper arm's inner edge, moved out from the robe, in H, by row (H above the soles): the viewer's left and right.
 # MEASURED on the sheet and on the round-17 still with maps, the same way on both (the gold run next to the outer edge): at
@@ -1339,6 +1339,8 @@ def build():
 
     for ri in range(len(rings)):
         off = offs if kinds[ri] == ROBE else offs + 0.003 * H
+        if COLLAR_FLAT and kinds[ri] == COLLAR:
+            off = offs + 0.0008 * H      # round 21: the band lies flush with the robe's surface, not proud of it
         last = ri >= len(rings) - 2
         if last:
             off = 0.0008 * H if ri == len(rings) - 2 else -0.004 * H

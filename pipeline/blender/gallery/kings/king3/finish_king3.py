@@ -34,6 +34,10 @@ S = json.load(open(os.path.join(HERE, "sheet_table.json")))
 H = 3.5
 RES = 2048
 BODY, ROBE, COLLAR, HEM, HELMET, CROWN, MACE, SPEAR, EYES = range(9)
+GOLD_ROUGH = float(os.environ.get("KING3_GOLD_ROUGH", "0.375"))                    # round 21: satin (was 0.34)
+GOLD_ROUGH_CONTRAST = float(os.environ.get("KING3_GOLD_ROUGH_CONTRAST", "0.78"))  # round 21
+GOLD_CREASE_DULL = float(os.environ.get("KING3_GOLD_CREASE_DULL", "0.045"))       # round 21: the creases stay dull
+CROWN_HAMMER = float(os.environ.get("KING3_CROWN_HAMMER", "0.35"))                # round 21
 
 # Colours named from the sheet (measure_sheet.py reads them lit; these are the surfaces' own colours).
 # Gold to King 1's measured values (the lead, Dec 3): albedo sRGB luminance about 0.80, metal about 0.88, roughness about 0.34.
@@ -543,6 +547,7 @@ if USE_GEN:
 blade_m = (PART == SPEAR) & (Z > 0.675 * H)
 if USE_GEN:
     hammer = np.where(blade_m, 0.0, hammer)
+    hammer = np.where(PART == CROWN, CROWN_HAMMER * hammer, hammer)     # round 21: the rays' flat blades read whole
     print("[king3] spear's blade: generated relief and roughness taken out on %d texels" % int(blade_m.sum()))
 dent_d, dent_v = worley(P, 0.16, seed=71)               # small dents: few, a centimetre or two across
 dent = (1.0 - sstep(0.05, 0.16, dent_d)) * sstep(0.55, 0.80, dent_v)
@@ -682,6 +687,14 @@ for _ in range(4):
     alb = np.where(isg[..., None], np.clip(alb * (0.80 / float((lin_to_srgb(alb[gm_]) @ LUM).mean())) ** 2.2, 0.0, 1.0), alb)
     rough = np.where(isg, rough + (0.34 - float(rough[gm_].mean())), rough)
     metal = np.where(isg, np.clip(metal * (0.88 / float(metal[gm_].mean())), 0.0, 1.0), metal)
+# Round 21 (the lead's order of 21:36 MST: "soften the slightly chrome-bright specular toward T-D's warmer satin-hammered
+# gold with patinated crevices"). MEASURED on the arms' patches (measure_gold_relief.py; the sheet 0.519 / 0.277): the
+# reading follows the roughness, not the normal map (normal map off: 0.570 / 0.336 against 0.565 / 0.340; roughness times
+# 0.78 plus 0.11: 0.516 / 0.279). So the gold's roughness is laid to satin: its contrast to GOLD_ROUGH_CONTRAST about a
+# mean of GOLD_ROUGH (the 0.34 of the mail of 06:08 MST is left by this order), and the creases keep their full dullness.
+isg = metal > 0.5
+rough = np.where(isg, np.clip(GOLD_ROUGH + GOLD_ROUGH_CONTRAST * (rough - 0.34) + GOLD_CREASE_DULL * crease, 0.0, 1.0), rough)
+print("[king3] gold roughness: mean %.4f over the gold's texels (contrast %.2f, creases +%.3f)" % (float(rough[covered & (metal > 0.8)].mean()), GOLD_ROUGH_CONTRAST, GOLD_CREASE_DULL))
 # the eyes' dark rims and the iris' line (the sheet draws them as dark lines on the gold: they are no dust and no shadow)
 EYE_RIM_LIN = np.array([0.034, 0.017, 0.008])
 alb = alb * (1 - eye_dark[..., None]) + EYE_RIM_LIN[None, None, :] * eye_dark[..., None]
