@@ -43,13 +43,13 @@ export const KING3_RUBBLE = {
   floorY: -3.5,
   floorCount: 20,
   /** Largest and smallest block half-size on the floor, metres. */
-  floorSize: [0.08, 0.24] as readonly [number, number],
+  floorSize: [0.094, 0.283] as readonly [number, number],
   /** Large chunks broken from the plinth's inner corner (plinth x -4.25..-2.65, z -83.0..-81.8): [x, z, half-size]. */
   chunks: [
-    [-2.42, -81.62, 0.34],
-    [-2.3, -82.4, 0.3],
-    [-2.8, -81.3, 0.27],
-    [-1.95, -81.95, 0.22],
+    [-2.42, -81.62, 0.4],
+    [-2.3, -82.4, 0.355],
+    [-2.8, -81.3, 0.32],
+    [-1.95, -81.95, 0.26],
   ] as readonly (readonly [number, number, number])[],
   plinthTopY: -2.8,
   /** Wedges on the plinth top beside the base: [x, z, half-size]. */

@@ -74,8 +74,9 @@ describe('gallery light and air polish (in work)', () => {
       lipMax = Math.max(lipMax, lipCol.getX(i));
       lipMin = Math.min(lipMin, lipCol.getX(i));
     }
-    expect(lipMax).toBeGreaterThan(0.1);
-    expect(lipMax).toBeLessThan(0.3);
+    // round 12: the lip is no pale outline, only a chipped edge a little lighter than the soot
+    expect(lipMax).toBeGreaterThan(0.012);
+    expect(lipMax).toBeLessThan(0.05);
     expect(lipMin).toBeLessThan(0.01);
     (lip.geometry as THREE.BufferGeometry).computeBoundingBox();
     const lipBox = (lip.geometry as THREE.BufferGeometry).boundingBox as THREE.Box3;

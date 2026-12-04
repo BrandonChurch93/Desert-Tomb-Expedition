@@ -50,21 +50,21 @@ export const GALLERY_POLISH = {
   mistStepZ: -1.15,
   mistLowM: 0.05,
   mistHighM: 1.3,
-  mistPeak: 0.17,
+  mistPeak: 0.2,
   mistMidZ: -85.2,
   mistSpreadZ: 6.0,
   /** The Bay 2 left torch's light stands this far off its flame (x towards the aisle, z towards the entrance), off King 2's chest. */
   king2TorchLightShiftM: [0.5, 0.0, 0.35] as readonly [number, number, number],
   /** Mist puffs (billows standing on the floor) and their peak opacity. */
   mistPuffs: 34,
-  mistPuffPeak: 0.43,
+  mistPuffPeak: 0.5,
   /** Warm bounce onto the starry ceiling: gain, the z it is strongest at and its spread (m). */
   ceilingBounce: 0.37,
   ceilingBounceZ: -77.0,
   ceilingBounceSpreadM: 4.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 7.0,
+  foreFillStrength: 7.8,
   foreFillReachM: 9.0,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
@@ -368,8 +368,9 @@ export function createGalleryCeilingOpening(
   };
   // a hairline: a thin black strip just under the ceiling, a few short branches leaving it
   const black: [number, number, number] = [0.003, 0.003, 0.004];
-  const lipPale: [number, number, number] = [0.13, 0.092, 0.055];
-  const lipDusk: [number, number, number] = [0.08, 0.056, 0.034];
+  // round 12: no pale outline; a chipped edge only a little lighter than the soot of the ceiling
+  const lipPale: [number, number, number] = [0.02, 0.0145, 0.01];
+  const lipDusk: [number, number, number] = [0.012, 0.009, 0.006];
   const lipSoot: [number, number, number] = [0.002, 0.002, 0.002];
   const lipPos: number[] = [];
   const lipCol: number[] = [];
@@ -541,10 +542,12 @@ export function createGalleryCeilingOpening(
   // the mound the sand has built: a wide soft heap of warm ochre sand over the small cone
   const moundPts: THREE.Vector2[] = [];
   const moundR = 2.3;
+  // round 12: a heap that stands up, 0.63 m at the crown, a soft cone with a rounded tip and long bell slopes
+  const moundH = (r: number): number => 0.62 * Math.exp(-((r / 0.85) ** 1.6)) + 0.014 * (1 - r / moundR);
   for (let k = 0; k <= 40; k++) {
     const r = moundR * (1 - k / 40);
     // a low bell: a rounded crown, long slopes, and a foot that thins to nothing on the flagstones
-    moundPts.push(new THREE.Vector2(r, 0.235 * Math.exp(-((r / 0.86) ** 2)) + 0.014 * (1 - r / moundR)));
+    moundPts.push(new THREE.Vector2(r, moundH(r)));
   }
   const moundGeo = new THREE.LatheGeometry(moundPts, 96);
   {
@@ -561,11 +564,13 @@ export function createGalleryCeilingOpening(
       const out = 1 + rn * (0.2 * Math.sin(th + 0.7) + 0.11 * Math.sin(3 * th + 2.1) + 0.05 * Math.sin(7 * th + 0.4));
       const ripple = 0.007 * Math.sin(r * 30 + 2.4 * Math.sin(2 * th + 1.0) + 1.3 * Math.sin(5 * th)) * rn * (1.2 - rn);
       mp.setXYZ(i, x * out, mp.getY(i) + ripple, z * out);
-      const edge = Math.min(1, Math.max(0, (rn - (0.26 + 0.06 * Math.sin(5 * th + 0.8))) / 0.62));
+      const edge = Math.min(1, Math.max(0, (rn - (0.57 + 0.04 * Math.sin(5 * th + 0.8))) / 0.39));
       const fade = 1 - edge * edge * (3 - 2 * edge);
-      rgba[i * 4] = 1;
-      rgba[i * 4 + 1] = 1;
-      rgba[i * 4 + 2] = 1;
+      // the crown, where the stream lands in the light from the crack, is the brightest sand
+      const lift = 0.8 + 0.34 * Math.min(1, mp.getY(i) / 0.62);
+      rgba[i * 4] = lift;
+      rgba[i * 4 + 1] = lift;
+      rgba[i * 4 + 2] = lift;
       rgba[i * 4 + 3] = fade;
     }
     mp.needsUpdate = true;
@@ -594,10 +599,10 @@ export function createGalleryCeilingOpening(
   // writes no depth, so the small sand cone in that mesh showed through the heap as a pale sharp triangle. This
   // lies just under the heap's surface out to 0.9 m and drops to the floor there; it writes depth and no colour,
   // last of the solid things, so whatever of that cone is inside the heap fails against it.
-  const corePts: THREE.Vector2[] = [new THREE.Vector2(0.9, -0.02)];
-  for (let k = 0; k <= 18; k++) {
-    const r = 0.9 * (1 - k / 18);
-    corePts.push(new THREE.Vector2(r, 0.235 * Math.exp(-((r / 0.86) ** 2)) + 0.014 * (1 - r / moundR) - 0.016));
+  const corePts: THREE.Vector2[] = [new THREE.Vector2(1.3, -0.02)];
+  for (let k = 0; k <= 26; k++) {
+    const r = 1.3 * (1 - k / 26);
+    corePts.push(new THREE.Vector2(r, moundH(r) - 0.016));
   }
   const coreGeo = new THREE.LatheGeometry(corePts, 96);
   {
@@ -639,7 +644,7 @@ export function createGalleryCeilingOpening(
     streamMat.uniforms.uTimeS.value = timeS;
     streamMat.uniforms.uShare.value = s * 1.0;
     // the heap glows a little from the lit dust falling behind it
-    moundMat.emissiveIntensity = 0.16 * s;
+    moundMat.emissiveIntensity = 0.22 * s;
   };
   update(0, 0);
 
@@ -990,7 +995,7 @@ const WEB_FRAG = /* glsl */ `
         float vj = 0.04 + 0.1 * fj + ( 0.1 + 0.5 * fj ) * sag * ( 0.75 + 0.5 * h ) + 0.012 * sin( u * 31.0 + h * 40.0 );
         float d = abs( v - vj ) / pv;
         float broken = smoothstep( 0.3, 0.55, gNoise( vec2( u * 9.0 + h * 50.0, fj * 7.0 + seed ) ) );
-        a += ( 0.7 * exp( - d * d * 0.22 ) + 0.16 * exp( - d * d * 0.012 ) ) * broken * ( 0.45 + 0.55 * h );
+        a += ( 0.7 * exp( - d * d * 0.22 ) + 0.26 * exp( - d * d * 0.008 ) ) * broken * ( 0.45 + 0.55 * h );
       }
       float cell = floor( u * 90.0 );
       float gate = step( 0.62, gHash( vec2( cell, seed + 3.0 ) ) );
@@ -998,7 +1003,7 @@ const WEB_FRAG = /* glsl */ `
       float low = 0.14 + 0.6 * sag * gHash( vec2( cell, seed + 5.0 ) );
       a += gate * gThread( u * 90.0, 2.0 ) * step( top, v ) * ( 1.0 - smoothstep( low - 0.03, low, v ) ) * 0.34;
       // the dusty film hung between the strands
-      a += 0.2 * smoothstep( top, top + 0.05, v ) * ( 1.0 - smoothstep( 0.08 + 0.3 * sag, 0.14 + 0.58 * sag, v ) ) * gFbm( vec2( u * 11.0 + seed, v * 7.0 ) );
+      a += 0.36 * smoothstep( top, top + 0.05, v ) * ( 1.0 - smoothstep( 0.08 + 0.3 * sag, 0.14 + 0.58 * sag, v ) ) * gFbm( vec2( u * 11.0 + seed, v * 7.0 ) );
       a *= smoothstep( 0.28, 0.6, gFbm( vec2( u * 6.0 + seed, v * 4.0 ) ) + 0.2 );
       // whole lengths gone, and each span hangs to its own side
       a *= smoothstep( 0.2, 0.42, gNoise( vec2( u * 2.3 + seed * 1.7, seed ) ) ) * ( 0.6 + 0.4 * gHash( vec2( seed, 7.0 ) ) );
@@ -1012,13 +1017,14 @@ const WEB_FRAG = /* glsl */ `
       float torn = smoothstep( 0.36, 0.66, gFbm( vec2( sp * 5.0 + seed, r * 6.0 ) ) + 0.14 ) * ( 0.65 + 0.35 * gHash( vec2( seed, 11.0 ) ) );
       float hold = smoothstep( 0.06, 0.22, r ) * ( 1.0 - smoothstep( 0.62, 0.96, r + 0.25 * gNoise( vec2( sp * 9.0, seed ) ) ) )
         * smoothstep( 0.0, 0.14, sp ) * smoothstep( 1.0, 0.86, sp );
-      a = ( 0.6 * radial + 0.42 * arcs + 0.16 * gFbm( vec2( sp * 7.0 + seed, r * 9.0 ) ) ) * torn * hold;
+      a = ( 0.6 * radial + 0.42 * arcs + 0.32 * gFbm( vec2( sp * 7.0 + seed, r * 9.0 ) ) ) * torn * hold;
     }
     float lightHere = uShare * ( 0.45 + 0.55 * exp( - pow( ( vWorld.z - uGlow.x ) / uGlow.y, 2.0 ) ) );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
     a = clamp( a, 0.0, 1.0 ) * fade * lightHere;
     if ( a < 0.004 ) discard;
-    gl_FragColor = vec4( uColor * a, a );
+    // the threads themselves catch the fire; the film between them stays dim
+    gl_FragColor = vec4( uColor * a * ( 0.8 + 0.7 * a ), a );
   }
 `;
 
@@ -1102,7 +1108,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     bank.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
     group.add(bank);
     mats.push(mat);
-    gains.push(0.24 * (1 - 0.62 * (k / (bankZ.length - 1))));
+    gains.push(0.29 * (1 - 0.62 * (k / (bankZ.length - 1))));
   });
   // the dust the falling sand throws up round the mound
   {
@@ -1188,7 +1194,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     fragmentShader: WEB_FRAG,
     uniforms: {
       uShare: { value: 0 },
-      uColor: { value: new THREE.Color(0x9c7f5f) },
+      uColor: { value: new THREE.Color(0xb39672) },
       uGlow: { value: new THREE.Vector2(-80.0, 6.5) },
     },
   });
@@ -1230,7 +1236,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       m.uniforms.uShare.value = s * gains[k];
       m.visible = s > 0;
     });
-    webMat.uniforms.uShare.value = s * 0.72;
+    webMat.uniforms.uShare.value = s * 0.92;
     webs.visible = s > 0;
   };
   update(0, 0);
