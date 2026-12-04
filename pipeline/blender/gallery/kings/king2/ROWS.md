@@ -512,6 +512,15 @@ State: in work.
   lower halves, where the sheet's light does not reach; the gold's own tone was not changed (the lead's 0.80).
 - The fire sheets, baked again on the new mesh: right 2 peak 9.23, mean 0.0444 (19.99, 0.0460); right 3 peak
   12.23, mean 0.0371 (13.48, 0.0381).
+- The beard's middle and the fires (`measure_beard_15.py`): 0.206 to 0.226 of the rays arrive, 0.178 stopped by the
+  beard (0.178); the fire sheets' light on the middle 0.310 to 0.342, the sides 1.484 to 1.420, the scales under
+  it 0.208 to 0.207. The deeper grooves took no light from the middle.
+- In the hall of `f2e7c96` (`measure_hall_11.py`), the face view: the beard's box (59, 33, 43), hue 337 degrees, to
+  (61, 34, 57), hue 309 degrees; its upper quarter (123, 82, 103) to (133, 92, 136); the blade (60, 41, 40) to
+  (61, 42, 42); the cap's gold (169, 86, 18) to (168, 85, 18). The world view's beard (70, 41, 54) to (75, 44, 73).
+  Under the warm light the beard still reads violet there, and no pixel of it has a blue hue (200 to 260 degrees).
+- Checks: `npx tsc --noEmit -p .` clean; `npx vitest run src/world/gallery/kings/king2.test.ts` 7 pass;
+  `npm run build` fresh, the files in `dist/` equal to `public/` for King 2.
 - Generator: no new take this round. The gold's wear 3 of 4 (take 3 in use), the beard 2 of 4 (take 2), steel 1,
   stones 1.
 - Not begun, as ruled: the second state and a lighter copy.
