@@ -93,14 +93,17 @@ export const KEYROOM_SPIKED_CEILING = {
   minUndersideY: -3.5,
   /** Maximum travel distance from rest to floor (3.0 m). */
   maxTravelM: 3.0,
-  spikeGridCols: 9,
-  spikeGridRows: 5, // 9 * 5 = 45 bronze spikes
+  // world/layout.json: "about 45" (ESTIMATED), no spacing settled. S07 shows about ten across and six deep,
+  // close as a comb; the picture is followed (look round 2): 10 x 6 = 60, 0.30 m apart across, 0.44 m deep.
+  spikeGridCols: 10,
+  spikeGridRows: 6,
   spikeFieldSize: [2.72, 2.22] as const,
   spikeBaseRadius: 0.042,
   spikeCollarRadius: 0.062,
   spikeCollarHeight: 0.032,
-  spikeMinLength: 0.54,
-  spikeMaxLength: 0.64,
+  // world/layout.json: "0.5 to 0.7 long"; S07's are long
+  spikeMinLength: 0.62,
+  spikeMaxLength: 0.7,
 } as const;
 
 /** Central sandstone pedestal & bronze key mechanism (world/layout.json Area 6). */

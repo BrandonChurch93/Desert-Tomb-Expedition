@@ -6,7 +6,8 @@ import { createSoftMoteGeometry } from '../shared/softMotes';
 import { createTorchPlumeGeometry } from '../shared/softFlames';
 import type { SeededRandom } from '../../core/random';
 import type { KeyroomMaterials } from './materials';
-import { KEYROOM_LOOK, createDoorWallGeometry, createRoughHewnBoxGeometry, createSandHeapGeometry, createSlimSpikeParts, strutMatrix } from './look';
+import { KEYROOM_LOOK, createDoorWallGeometry, createRoughHewnBoxGeometry, strutMatrix } from './look';
+import { KEYROOM_FORMS, createBlockWallGeometry, createHewnBlockGeometry, createThinSpikeParts, threadMatrices, type BlockWallSpec } from './forms';
 import {
   KEYROOM_AREA_ID,
   KEYROOM_BOUNDS,
@@ -400,6 +401,93 @@ export function buildKeyroomGeometry(
     { solidName: 'Key room carved sandstone walls', kind: 'wall' },
   );
 
+  // 3b. The walls' facing (look round 2): large rough-hewn blocks with chipped edges and deep uneven joints,
+  // laid before the four walls, with a dark sheet behind as the bottom of the joints. Openings: the gear recess
+  // and the two doorways.
+  const wallTop = KEYROOM_BOUNDS.fixedCeilingUnderside;
+  const wallFoot = KEYROOM_BOUNDS.floorLevel;
+  // the doorways as world/layout.json gives them: the way in 1.2 x 2.2, the far door 1.0 x 2.0
+  const nearHalf = KEYROOM_DOORS.entry.width / 2;
+  const nearTop = wallFoot + KEYROOM_DOORS.entry.height;
+  const farHalf = KEYROOM_DOORS.exit.width / 2;
+  const farTop = wallFoot + KEYROOM_DOORS.exit.height;
+  const blockWalls: BlockWallSpec[] = [
+    {
+      origin: [KEYROOM_BOUNDS.min[0], 0, KEYROOM_BOUNDS.min[2]],
+      along: [0, 0, 1],
+      out: [1, 0, 0],
+      lengthM: KEYROOM_BOUNDS.length,
+      y0: wallFoot,
+      y1: wallTop,
+      holes: [
+        {
+          u0: KEYROOM_GEAR_RECESS.openingZMin - KEYROOM_BOUNDS.min[2],
+          u1: KEYROOM_GEAR_RECESS.openingZMax - KEYROOM_BOUNDS.min[2],
+          y0: KEYROOM_GEAR_RECESS.sillY,
+          y1: KEYROOM_GEAR_RECESS.topY,
+        },
+      ],
+      seed: 61,
+    },
+    {
+      origin: [KEYROOM_BOUNDS.max[0], 0, KEYROOM_BOUNDS.max[2]],
+      along: [0, 0, -1],
+      out: [-1, 0, 0],
+      lengthM: KEYROOM_BOUNDS.length,
+      y0: wallFoot,
+      y1: wallTop,
+      holes: [],
+      seed: 62,
+    },
+    {
+      origin: [KEYROOM_BOUNDS.min[0], 0, KEYROOM_BOUNDS.min[2]],
+      along: [1, 0, 0],
+      out: [0, 0, 1],
+      lengthM: KEYROOM_BOUNDS.width,
+      y0: wallFoot,
+      y1: wallTop,
+      holes: [{ u0: -farHalf - KEYROOM_BOUNDS.min[0], u1: farHalf - KEYROOM_BOUNDS.min[0], y0: wallFoot, y1: farTop, revealM: 0.3 }],
+      seed: 63,
+    },
+    {
+      origin: [KEYROOM_BOUNDS.max[0], 0, KEYROOM_BOUNDS.max[2]],
+      along: [-1, 0, 0],
+      out: [0, 0, -1],
+      lengthM: KEYROOM_BOUNDS.width,
+      y0: wallFoot,
+      y1: wallTop,
+      holes: [{ u0: KEYROOM_BOUNDS.max[0] - nearHalf, u1: KEYROOM_BOUNDS.max[0] + nearHalf, y0: wallFoot, y1: nearTop, revealM: 0.3 }],
+      seed: 64,
+    },
+  ];
+  const blockWall = createBlockWallGeometry(blockWalls);
+  registerMesh('keyroom_wall_joints', blockWall.joints, materials.wallJoint, {
+    solidName: 'Key room wall joints',
+    kind: 'wall',
+  });
+  registerMesh('keyroom_wall_blocks', blockWall.geometry, materials.sandstoneWall, {
+    solidName: 'Key room wall blocks',
+    kind: 'wall',
+    blockCount: blockWall.blocks,
+  });
+
+  // 3c. The stone shelf under the gear recess (S07): one long hewn block standing out of the wall, sooty
+  const shelf = KEYROOM_FORMS.shelf;
+  const shelfGeo = createHewnBlockGeometry(shelf.size[0], shelf.size[1], shelf.size[2], {
+    seed: 6211,
+    segments: [8, 4, 22],
+    wanderM: 0.012,
+    chipM: 0.06,
+    chipBandM: 0.07,
+    freq: 3.8,
+    flatTop: true,
+  });
+  shelfGeo.translate(shelf.center[0], shelf.center[1], shelf.center[2]);
+  registerMesh('keyroom_recess_shelf', shelfGeo, materials.sandstonePedestal, {
+    solidName: 'Stone shelf under the gear recess',
+    kind: 'prop',
+  });
+
   // ---------------------------------------------------------------------------
   // 4. Central Pedestal & Stone/Bronze Key Mechanism (keyPedestal group)
   // ---------------------------------------------------------------------------
@@ -412,16 +500,17 @@ export function buildKeyroomGeometry(
   );
   tagObject(keyPedestal, { solidName: 'Pedestal and key mechanism', kind: 'plinth' });
 
-  // S07 shows one rough-hewn block with knocked-off corners and no mouldings: 0.8 x 1.0 x 0.8 (world/layout.json)
+  // S07 shows one rough-hewn block with broken edges and a flat top, no mouldings: 0.8 x 1.0 x 0.8 (world/layout.json)
   const pedStoneParts: GeometryPart[] = [
     {
-      geometry: createRoughHewnBoxGeometry(0.8, 1.0, 0.8, {
+      geometry: createHewnBlockGeometry(0.8, 1.0, 0.8, {
         seed: 6071,
-        segments: [14, 16, 14],
-        amp: 0.024,
-        chip: 0.1,
-        chipBand: 0.17,
-        freq: 7.5,
+        segments: [14, 17, 14],
+        wanderM: 0.02,
+        chipM: 0.13,
+        chipBandM: 0.11,
+        freq: 4.2,
+        flatTop: true,
         flatBottom: true,
       }),
       matrix: makeTransform(0, 0.5, 0),
@@ -436,15 +525,15 @@ export function buildKeyroomGeometry(
   keyPedestal.add(pedStoneMesh);
 
   // Recessed bronze pressure-plate mechanism on pedestal top (local y = 1.0)
-  // S07 shows the key lying on the bare stone: no plate, only two low bronze rests under the shank
+  // S07 shows the key lying flat on the bare stone: no plate; two bronze studs let into the top mark its place
   const mechParts: GeometryPart[] = [
     {
-      geometry: new THREE.BoxGeometry(0.022, 0.12, 0.026),
-      matrix: makeTransform(-0.03, 1.058, -0.088, -0.18, 0, 0),
+      geometry: new THREE.CylinderGeometry(0.012, 0.012, 0.006, 8),
+      matrix: makeTransform(-0.03, 1.003, 0.0),
     },
     {
-      geometry: new THREE.BoxGeometry(0.022, 0.12, 0.026),
-      matrix: makeTransform(0.09, 1.058, -0.088, -0.18, 0, 0),
+      geometry: new THREE.CylinderGeometry(0.012, 0.012, 0.006, 8),
+      matrix: makeTransform(0.09, 1.003, 0.0),
     },
   ];
   const pedMechMesh = registerMesh(
@@ -502,13 +591,13 @@ export function buildKeyroomGeometry(
     materials.keyBronze,
     { solidName: 'Key on the pedestal', kind: 'prop', moves: true },
   );
-  // S07: the key leans on its rests, its face turned to the way in (+z), not flat on the stone
+  // The key lies flat on the pedestal's top (look round 2, on the lead's word)
   keyMesh.rotation.x = KEYROOM_LOOK.keyLeanRad;
-  keyMesh.position.set(0, 1.03 + 0.078 * Math.sin(KEYROOM_LOOK.keyLeanRad), -0.03);
+  keyMesh.position.set(0, 1.006 + 0.078 * Math.sin(KEYROOM_LOOK.keyLeanRad), 0);
   keyPedestal.add(keyMesh);
 
   // ---------------------------------------------------------------------------
-  // 5. Heavy Spiked Ceiling Slab + 45 Bronze Spikes (spikedCeiling group)
+  // 5. Heavy Spiked Ceiling Slab + Bronze Spikes in rows (spikedCeiling group)
   // ---------------------------------------------------------------------------
   const spikedCeiling = new THREE.Group();
   spikedCeiling.name = 'keyroom_spiked_ceiling';
@@ -528,7 +617,16 @@ export function buildKeyroomGeometry(
   const slabParts: GeometryPart[] = [
     // Primary stone slab: local y in [0, 0.45] so local y=0 is underside
     {
-      geometry: new THREE.BoxGeometry(slabW, slabH, slabD),
+      // one massive hewn block: its lower edges broken, its faces chisel-rough (S07)
+      geometry: createHewnBlockGeometry(slabW, slabH, slabD, {
+        seed: 6113,
+        segments: [20, 4, 16],
+        wanderM: 0.022,
+        chipM: 0.14,
+        chipBandM: 0.14,
+        freq: 2.6,
+        plainTop: true,
+      }),
       matrix: makeTransform(0, slabH * 0.5, 0),
     },
     // Stepped upper counterweight collar cap
@@ -545,10 +643,10 @@ export function buildKeyroomGeometry(
   );
   spikedCeiling.add(slabMesh);
 
-  // 45 verdigris-patinated bronze spikes (InstancedMesh = 1 draw call)
+  // Verdigris-patinated bronze spikes, 10 x 6 (InstancedMesh = 1 draw call)
   const spikeStream = rng.stream('keyroom.spikes');
-  // Slender spikes as S07 shows them: a seating collar, a band, a long shank and a drawn point
-  const spikeUnitParts: GeometryPart[] = createSlimSpikeParts(tierCfg.spikeRadialSegments);
+  // Long thin spikes in rows as S07 shows them: a short plain socket, a long shank and a drawn point
+  const spikeUnitParts: GeometryPart[] = createThinSpikeParts(Math.min(8, tierCfg.spikeRadialSegments));
   const spikeGeo = mergeGeometryParts(spikeUnitParts);
   const totalSpikes = KEYROOM_SPIKED_CEILING.spikeGridCols * KEYROOM_SPIKED_CEILING.spikeGridRows;
   const spikesInstanced = new THREE.InstancedMesh(
@@ -558,7 +656,7 @@ export function buildKeyroomGeometry(
   );
   spikesInstanced.name = 'keyroom_bronze_spikes';
   tagObject(spikesInstanced, {
-    solidName: 'Bronze spikes under the slab (about 45)',
+    solidName: 'Bronze spikes under the slab (about 45)', // the solid's name in world/layout.json; 60 are drawn
     kind: 'prop',
     moves: true,
     spikeCount: totalSpikes,
@@ -572,8 +670,8 @@ export function buildKeyroomGeometry(
     const vz = rows > 1 ? r / (rows - 1) - 0.5 : 0;
     for (let c = 0; c < cols; c++) {
       const vx = cols > 1 ? c / (cols - 1) - 0.5 : 0;
-      const jx = spikeStream.range(-0.025, 0.025);
-      const jz = spikeStream.range(-0.025, 0.025);
+      const jx = spikeStream.range(-KEYROOM_FORMS.spikeJitterM, KEYROOM_FORMS.spikeJitterM);
+      const jz = spikeStream.range(-KEYROOM_FORMS.spikeJitterM, KEYROOM_FORMS.spikeJitterM);
       const len = spikeStream.range(
         KEYROOM_SPIKED_CEILING.spikeMinLength,
         KEYROOM_SPIKED_CEILING.spikeMaxLength,
@@ -674,13 +772,7 @@ export function buildKeyroomGeometry(
       tierCfg.chainLinkSegments,
     );
   }
-  // Vertical iron guide rods for the two side counterweights
-  for (const wz of [-66.55, -69.68]) {
-    chainParts.push({
-      geometry: new THREE.CylinderGeometry(0.018, 0.018, 3.35, 6),
-      matrix: makeTransform(-2.44, -1.8, wz),
-    });
-  }
+  // (No guide rods: S07 shows none. The counterweights hang on the mechanism layer's chain.)
   registerMesh(
     'keyroom_chains_iron',
     mergeGeometryParts(chainParts),
@@ -711,23 +803,16 @@ export function buildKeyroomGeometry(
   // ---------------------------------------------------------------------------
   // 8. Black Grease Spill on Gear Recess Sill
   // ---------------------------------------------------------------------------
+  // Soot and old grease lying on the shelf's top (S07): two thin dark patches, no drips
+  const shelfTopY = KEYROOM_FORMS.shelf.center[1] + KEYROOM_FORMS.shelf.size[1] / 2;
   const greaseParts: GeometryPart[] = [
     {
-      geometry: new THREE.BoxGeometry(0.46, 0.012, 0.88),
-      matrix: makeTransform(-2.82, KEYROOM_GEAR_RECESS.sillY + 0.006, -69.0),
+      geometry: new THREE.CylinderGeometry(0.2, 0.22, 0.006, 12),
+      matrix: makeTransform(-2.62, shelfTopY + 0.004, -68.98, 0, 0, 0, 1, 1, 1.9),
     },
     {
-      geometry: new THREE.CylinderGeometry(0.14, 0.16, 0.01, 10),
-      matrix: makeTransform(-2.6, KEYROOM_GEAR_RECESS.sillY + 0.008, -68.85),
-    },
-    // Grease drips running down front face of sill
-    {
-      geometry: new THREE.BoxGeometry(0.015, 0.14, 0.06),
-      matrix: makeTransform(-2.48, KEYROOM_GEAR_RECESS.sillY - 0.07, -68.92),
-    },
-    {
-      geometry: new THREE.BoxGeometry(0.015, 0.09, 0.04),
-      matrix: makeTransform(-2.48, KEYROOM_GEAR_RECESS.sillY - 0.045, -69.18),
+      geometry: new THREE.CylinderGeometry(0.1, 0.12, 0.006, 10),
+      matrix: makeTransform(-2.5, shelfTopY + 0.005, -68.62, 0, 0.4, 0, 1, 1, 1.5),
     },
   ];
   registerMesh(
@@ -873,25 +958,7 @@ export function buildKeyroomGeometry(
   // Drifted sand as S07 shows it: low uneven heaps against the wall feet and in the corners, thin round the
   // pedestal; the two doorways (x -0.6..0.6 at z -66 and -70) are left clear.
   const fl = KEYROOM_BOUNDS.floorLevel;
-  const heaps: Array<[number, number, number, number, number]> = [
-    // x, z, rx, rz, height
-    [-2.42, -66.5, 0.36, 0.7, 0.07],
-    [-2.44, -67.6, 0.3, 0.8, 0.055],
-    [-2.34, -69.78, 0.46, 0.3, 0.07],
-    [1.22, -66.45, 0.34, 0.62, 0.065],
-    [1.26, -67.9, 0.26, 0.9, 0.05],
-    [1.12, -69.62, 0.56, 0.46, 0.1],
-    [0.86, -69.88, 0.34, 0.18, 0.05],
-    [-1.2, -69.84, 0.8, 0.22, 0.04],
-    [-0.95, -68.55, 0.5, 0.32, 0.02],
-    [-0.2, -67.7, 0.36, 0.44, 0.018],
-  ];
-  heaps.forEach(([hx, hz, rx, rz, hh], i) => {
-    rubbleParts.push({
-      geometry: createSandHeapGeometry(rx, hh, rz, 3 + i * 1.37),
-      matrix: makeTransform(hx, fl, hz),
-    });
-  });
+  // (Look round 2: no smooth heaps of sand. S07's floor is flagstones under dust; the dust is the floor's surface.)
   // a few broken pieces of facing stone, fallen at the wall feet
   const fallen: Array<[number, number, number, number]> = [
     [1.12, -68.7, 0.2, 0.4],
@@ -949,31 +1016,31 @@ export function buildKeyroomGeometry(
   // ---------------------------------------------------------------------------
   // 12. Cobwebs (upper-right corner, gear recess, lower-right wall)
   // ---------------------------------------------------------------------------
-  const webParts: GeometryPart[] = [
-    // Upper-right corner cobweb
-    {
-      geometry: new THREE.PlaneGeometry(0.85, 0.72),
-      matrix: makeTransform(1.06, -0.78, -66.38, 0.25, -Math.PI * 0.25, 0.1),
-    },
-    // Lower-right wall cobweb
-    {
-      geometry: new THREE.PlaneGeometry(0.75, 0.65),
-      matrix: makeTransform(1.12, -3.18, -66.48, -0.18, -Math.PI * 0.28, 0),
-    },
-    // Gear recess upper-left & lower-right cobwebs
-    {
-      geometry: new THREE.PlaneGeometry(0.45, 0.42),
-      matrix: makeTransform(-2.68, -1.48, -69.32, 0.1, Math.PI * 0.35, 0),
-    },
-    {
-      geometry: new THREE.PlaneGeometry(0.42, 0.36),
-      matrix: makeTransform(-2.68, -2.54, -68.68, -0.15, Math.PI * 0.42, 0),
-    },
-  ];
+  // S07's webs are a few thin grey threads in the corners, no flat discs (look round 2)
+  const webParts: GeometryPart[] = [];
+  const thread = (from: readonly [number, number, number], to: readonly [number, number, number], sag: number): void => {
+    for (const m of threadMatrices(from, to, sag)) {
+      webParts.push({ geometry: new THREE.CylinderGeometry(KEYROOM_FORMS.threadRadiusM, KEYROOM_FORMS.threadRadiusM, 1, 4, 1, true), matrix: m });
+    }
+  };
+  // far right corner, under the fixed ceiling and down the corner
+  thread([1.34, -0.6, -69.3], [0.75, -0.62, -69.94], 0.05);
+  thread([1.34, -0.95, -69.45], [0.95, -0.7, -69.94], 0.04);
+  thread([1.34, -1.35, -69.6], [1.1, -0.75, -69.94], 0.03);
+  thread([1.34, -0.8, -69.38], [0.85, -1.2, -69.94], 0.06);
+  // near right corner, low on the wall
+  thread([1.34, -2.75, -66.5], [0.9, -3.05, -66.06], 0.04);
+  thread([1.34, -3.1, -66.62], [1.05, -2.8, -66.06], 0.03);
+  // gear recess: upper corners and across the opening's top
+  thread([-2.62, -1.34, -69.48], [-3.05, -1.62, -69.3], 0.03);
+  thread([-2.62, -1.34, -68.52], [-3.05, -1.7, -68.7], 0.03);
+  thread([-2.64, -1.36, -69.44], [-2.66, -1.75, -69.49], 0.02);
+  thread([-2.64, -1.36, -68.56], [-2.68, -1.9, -68.51], 0.02);
+  thread([-2.7, -1.34, -69.2], [-2.9, -1.34, -68.75], 0.07);
   registerMesh(
     'keyroom_cobwebs',
     mergeGeometryParts(webParts),
-    materials.cobweb,
+    materials.webThread,
     { solidName: 'Cobwebs', kind: 'effect' },
   );
 

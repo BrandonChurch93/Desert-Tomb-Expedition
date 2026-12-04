@@ -22,6 +22,8 @@ export interface KeyroomMaterials {
   readonly torchWood: THREE.MeshStandardMaterial;
   readonly rubbleAndSand: THREE.MeshStandardMaterial;
   readonly cobweb: THREE.MeshStandardMaterial;
+  readonly webThread: THREE.MeshStandardMaterial;
+  readonly wallJoint: THREE.MeshStandardMaterial;
   readonly dustSheet: THREE.MeshBasicMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly doorHaze: THREE.MeshBasicMaterial;
@@ -210,7 +212,15 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   // Soft fire plumes (no cone): a hot pale core inside a wider amber body (shared/softFlames.ts)
   const { flameCore, flameOuter } = createTorchPlumeMaterials('keyroom');
 
+  // Thin grey web threads (look round 2): plain matte grey, no sheet
+  const webThread = new THREE.MeshStandardMaterial({ name: 'keyroom_web_thread', color: 0x9a9890, roughness: 1, metalness: 0 });
+
+  // The bottom of the walls' joints: dark matte stone in shadow
+  const wallJoint = new THREE.MeshStandardMaterial({ name: 'keyroom_wall_joint', color: KEYROOM_LOOK.jointTint, roughness: 1, metalness: 0 });
+
   const all: THREE.Material[] = [
+    webThread,
+    wallJoint,
     sandstoneFloor,
     sandstoneWall,
     sandstoneSlab,
@@ -245,6 +255,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     torchWood,
     rubbleAndSand,
     cobweb,
+    webThread,
+    wallJoint,
     dustSheet,
     dustMote,
     doorHaze,

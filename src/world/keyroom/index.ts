@@ -84,6 +84,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const built = buildKeyroomGeometry(materials, rng, tier);
 
   const codeSpikeGeometry = (built.meshes.find((m) => m.name === 'keyroom_bronze_spikes') as THREE.Mesh).geometry;
+  const codeSlabGeometry = (built.meshes.find((m) => m.name === 'keyroom_spiked_slab') as THREE.Mesh).geometry;
 
   const group = new THREE.Group();
   group.name = `area_${KEYROOM_AREA_ID}_${KEYROOM_UNIT}`;
@@ -210,6 +211,47 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     built.doorHazeMesh.visible = areTorchesLit;
   };
 
+  // --- Grey clay (look round 2: large form first) ----------------------------------------------------------
+  // A way to see the room's form alone: every solid in the unit in one matte grey, the flames, dust and haze
+  // out of sight, the two fires' light white. Switched by `globalThis.__DTE_KEYROOM_CLAY__ = true` (a still
+  // helper sets it; nothing in the film does). Off, every material and colour is as it was.
+  const clayMaterial = new THREE.MeshStandardMaterial({ name: 'keyroom_clay', color: 0x808080, roughness: 0.95, metalness: 0 });
+  const clayKept = new Map<THREE.Mesh, { material: THREE.Material | THREE.Material[]; visible: boolean }>();
+  let clayOn = false;
+  const isEffect = (m: THREE.Material | THREE.Material[]): boolean => {
+    const one = Array.isArray(m) ? m[0] : m;
+    if (!one || one.blending !== THREE.NormalBlending || one instanceof THREE.ShaderMaterial) return true;
+    return one.transparent && (!one.depthWrite || one.opacity < 1);
+  };
+  const keepClay = (): void => {
+    const want = (globalThis as { __DTE_KEYROOM_CLAY__?: boolean }).__DTE_KEYROOM_CLAY__ === true;
+    if (!want && !clayOn) return;
+    if (!want) {
+      for (const [mesh, kept] of clayKept) {
+        mesh.material = kept.material;
+        mesh.visible = kept.visible;
+      }
+      clayKept.clear();
+      clayOn = false;
+      for (const l of lights) l.color.setRGB(KEYROOM_LOOK_FIRE_LINEAR[0], KEYROOM_LOOK_FIRE_LINEAR[1], KEYROOM_LOOK_FIRE_LINEAR[2]);
+      return;
+    }
+    clayOn = true;
+    for (const l of lights) l.color.setRGB(KEYROOM_LOOK.clayLight, KEYROOM_LOOK.clayLight, KEYROOM_LOOK.clayLight);
+    group.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh) || obj.material === clayMaterial) return;
+      if (isEffect(obj.material)) {
+        if (!clayKept.has(obj)) clayKept.set(obj, { material: obj.material, visible: obj.visible });
+        obj.visible = false;
+        return;
+      }
+      const kept = clayKept.get(obj);
+      // a material set since the last frame (the door stone, the Blender parts) is the one to give back
+      clayKept.set(obj, { material: obj.material, visible: kept ? kept.visible : obj.visible });
+      obj.material = clayMaterial;
+    });
+  };
+
   // --- Look round 1 -------------------------------------------------------------------------------------
   // S07 shows the two doors as plain stone slabs. The mechanisms layer hangs the gilded leaf of the hall of
   // pillars on them; here the leaf is put out of sight and the slab draws again. The green bronze parts that
@@ -234,6 +276,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const gears = group.getObjectByName('hero_keyroom_gears_assembly');
       if (gears) {
         applyPatinaLookUnder(gears, KEYROOM_LOOK.heroPatinaLift);
+        // S07 shows no pale block before the gears: the model's banded counterweight is drawn in to nothing
+        // (its bone only; the two gears and their turning are untouched). The room's own chain hangs there.
+        gears.getObjectByName('counterweight_chain')?.scale.setScalar(1e-4);
         gearsTuned = true;
       }
     }
@@ -244,6 +289,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
         keyTuned = true;
       }
     }
+    keepClay();
   };
 
   const update = (t: number): void => {
@@ -251,6 +297,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     applyTorchState(t);
     keepLook();
     syncSlabShade();
+    keepClay();
 
     if (areTorchesLit) {
       const topY = Math.max(KEYROOM_BOUNDS.floorLevel + 0.4, currentCeilingY + 0.15);
@@ -382,12 +429,29 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     }
 
     // slab and spikes
+    // the slab: the hewn block made in code (look round 2), in the model's slab stone
     const slabMesh = built.meshes.find((m) => m.name === 'keyroom_spiked_slab');
     if (slabMesh && !Array.isArray(slabMesh.material)) {
       const before = slabMesh.material;
+      const beforeGeo = slabMesh.geometry;
+      slabMesh.geometry = codeSlabGeometry;
       slabMesh.material = tint(before, KEYROOM_LOOK.slabTint);
       undoList.push(() => {
         slabMesh.material = before;
+        slabMesh.geometry = beforeGeo;
+      });
+    }
+    // the walls' facing blocks and the shelf under the recess: plain stone without painted joints
+    for (const [name, hex] of [
+      ['keyroom_wall_blocks', KEYROOM_LOOK.stoneTint],
+      ['keyroom_recess_shelf', KEYROOM_LOOK.shelfTint],
+    ] as const) {
+      const mesh = built.meshes.find((m) => m.name === name);
+      if (!mesh || Array.isArray(mesh.material)) continue;
+      const before = mesh.material;
+      mesh.material = tint(source('bk_sandstone_slab', false), hex, true);
+      undoList.push(() => {
+        mesh.material = before;
       });
     }
     const spikes = built.meshes.find((m) => m.name === 'keyroom_bronze_spikes');
@@ -399,6 +463,17 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       undoList.push(() => {
         spikes.geometry = g;
         spikes.material = m;
+      });
+    }
+
+    // the doorways: S07 shows plain openings in the block walls, no dressed frame. The model's frames (smooth
+    // slabs standing 2 m wide before the wall) go out of sight; the facing blocks line the openings.
+    const bkFrames = group.getObjectByName(BK_KEYROOM_NODES.doorframes);
+    if (bkFrames) {
+      const was = bkFrames.visible;
+      bkFrames.visible = false;
+      undoList.push(() => {
+        bkFrames.visible = was;
       });
     }
 
@@ -453,6 +528,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     blender?.undo();
     blender = null;
     for (const d of built.disposables) d.dispose();
+    clayMaterial.dispose();
     materials.dispose();
     atlas.dispose();
   };

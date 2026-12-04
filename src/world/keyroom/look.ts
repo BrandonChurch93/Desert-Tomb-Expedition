@@ -24,6 +24,12 @@ export const KEYROOM_LOOK = {
   patinaRoughness: 0.62,
   /** Cool grey-tan over the Blender-made ochre stone, so firelit stone reads pale gold as in S07, not orange. */
   stoneTint: 0xbad0dc,
+  /** The bottom of the joints between the walls' facing blocks: dark. */
+  jointTint: 0x16171a,
+  /** Grey clay stills: the two fires' light, white, at this share of full (so the form reads and nothing burns out). */
+  clayLight: 0.4,
+  /** The shelf under the gear recess: sooty stone. */
+  shelfTint: 0x74787c,
   slabTint: 0xbcd6ee,
   pedestalTint: 0xb6d4f2,
   /** Dark sea-green over the bronze sheet for the spikes, the key and the gears made in code. */
@@ -56,8 +62,8 @@ export const KEYROOM_LOOK = {
   fireBodyRadiusM: 0.7,
   fireLightOutM: 0.12,
   fireLightUpM: 0.02,
-  /** The key leans on its two rests with its face toward the way in, as S07 shows it (radians from flat). */
-  keyLeanRad: 0.95,
+  /** The key lies flat on the pedestal's top (look round 2, the lead's word; round 1 leaned it at 0.95). Radians from flat. */
+  keyLeanRad: 0,
   /**
    * The far wall's face toward the gallery (the gallery unit has no wall at this end: from its aisle the eye saw
    * past the room to the sky, and the raised far door hung in the open). Set false to leave it out.
