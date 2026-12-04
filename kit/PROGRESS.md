@@ -901,9 +901,9 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
-- `/root/king6_mpfb_figure_builder` (own machine): running Gallery kings r8 (King 5 aged lapis beard, toned gold skin micro-grain, dusty warm-tan rubble contact) to ~6:10 AM MT.
-- `/root/king3_mpfb_figure_builder` (own machine): running King 3 sculpt r8 (crisp radiating sunburst crown, regal facial planes/posture, deeper robe patina) to ~6:10 AM MT.
-- `/root/gallery_architecture_builder` (own machine): running Gallery light/air r8 (visible draped cobwebs, organic sand mound, narrower jagged fissure, crisp torch flames/embers, foreground bounce) to ~6:10 AM MT.
+- `/root/king6_mpfb_figure_builder` (own machine): Gallery kings r8 (`589c1146`, King 5 antique lapis beard, satin gold skin, dusty rubble, look 12-box dE 6.70) merged; idle ready.
+- `/root/king3_mpfb_figure_builder` (own machine): King 3 sunburst crown & robe patina maps r8 (`7f5a820f`, 531/531 tests) merged; idle ready.
+- `/root/gallery_architecture_builder` (own machine): Gallery light/air/cobwebs/flames r8 (`61b30914`, visible webs, crisp flames/embers, jagged fissure, test 12-box dE 7.53) merged; idle ready.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): `king7` sculpt r7 (`1fdc05b0`, sharper Egyptian facial planes, deeply embossed 3D scale-robe + patina, mid-far-right L 18.75 vs ref 18.54) merged; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1796,6 +1796,7 @@ none
   - 5:45 AM MT: compaction, the seventy-fourth; the picture check passed. Cut ~5:43 AM MT, Dec 4, after unifying all 4 r7 branches and dispatching Task 39; card read whole first.
   - 5:56 AM MT: merged Task 39 (93ff8048, 531/531 tests, gate 0 FAIL); r7 CIE Lab 15-patch dE 7.17/8.68, 12-box 6.78/7.78; spawning 2 blind reviewers.
   - 5:59 AM MT: r7 blind reviews (93ff8048): 5.5-6.0/10 vs S08, 5.5-6.5/10 standalone (up from 5.0-5.5); 15-patch dE 7.17/8.68, 12-box 6.78/7.78; dispatched 4 parallel r8 branches.
+  - 6:09 AM MT: merged 3 of 4 r8 branches (light/air 61b30914, king3 maps 7f5a820f, kings 589c1146) onto main; waiting on gallery-surface-r8.
 
 ## From planning (Dec 1, 2026)
 
