@@ -49,4 +49,4 @@
 | rod top | 0.719 | 0.719 |
 | rod bottom | 0.541 | 0.541 |
 
-Triangles: 42650. Whole width 1.29 m, depth 1.06 m.
+Triangles: 42464. Whole width 1.29 m, depth 1.06 m.
