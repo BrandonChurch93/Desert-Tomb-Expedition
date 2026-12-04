@@ -41,8 +41,8 @@
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "map_normal",
       "size": 2048,
-      "bytes": 5590365,
-      "sha256": "c16d8451cdf8f6a6e0aa6744ed9ddcbca8198cf970a45f0bda524b5a46ddda42"
+      "bytes": 5096162,
+      "sha256": "441caec72051161960baafb297f2bf15735177d65d9b19ed252775d846b04443"
     },
     {
       "path": "public/assets/gallery/kings/king2/king2_orm.png",

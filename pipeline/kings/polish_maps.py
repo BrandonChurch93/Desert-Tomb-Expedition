@@ -38,12 +38,13 @@ KINGS = {
 }
 
 # Calibration (one place).
-GOLD_NORMAL_AMOUNT = 0.9   # form-scale unsharp on the smooth gold (sigma 4 texels)
+GOLD_NORMAL_AMOUNT = 0.6   # form-scale lift on the smooth gold (4 to 12 texel band)
+GOLD_FINE_KEEP = 0.25      # share of the bake's fine gold relief (under 4 texels) that is kept
 INLAY_NORMAL_AMOUNT = 1.8  # fine unsharp on inlay and paint (sigma 2 texels)
 EDGE_GAIN = 5.0            # albedo gradient (linear, per texel) to colour-transition mask
 GROOVE_DEPTH = 0.45        # groove along colour transitions (normal slope)
 INLAY_RECESS = 0.35        # inlay sits below the gold
-SCRATCH_DEPTH = 0.25       # faint hairline scratches
+SCRATCH_DEPTH = 0.12       # faint hairline scratches
 AO_GAMMA = 1.5             # deepen occlusion
 CREVICE_AO = 0.6           # occlusion in the grooves
 CREVICE_ALBEDO = 0.6       # dark line in the grooves
@@ -124,10 +125,14 @@ def polish(name, base, rev):
     def unsharp(ch, sigma, amount):
         return amount * (ch - ndi.gaussian_filter(ch, sigma * s))
 
-    # smooth gold: form-scale sharpening only (brow, lips, beard), no per-texel grain;
-    # inlay and painted parts: fine sharpening.
-    nx = nx + gold * unsharp(nx, 4.0, GOLD_NORMAL_AMOUNT) + (1 - gold) * unsharp(nx, 2.0, INLAY_NORMAL_AMOUNT)
-    ny = ny + gold * unsharp(ny, 4.0, GOLD_NORMAL_AMOUNT) + (1 - gold) * unsharp(ny, 2.0, INLAY_NORMAL_AMOUNT)
+    # smooth gold: keep the forms (brow, lips, beard), take the baked fine pitting down to a
+    # quarter so the skin reads as burnished satin; inlay and painted parts: fine sharpening.
+    def satin_gold(ch):
+        low = ndi.gaussian_filter(ch, 4.0 * s)
+        return low + GOLD_FINE_KEEP * (ch - low) + GOLD_NORMAL_AMOUNT * (low - ndi.gaussian_filter(ch, 12.0 * s))
+
+    nx = gold * satin_gold(nx) + (1 - gold) * (nx + unsharp(nx, 2.0, INLAY_NORMAL_AMOUNT))
+    ny = gold * satin_gold(ny) + (1 - gold) * (ny + unsharp(ny, 2.0, INLAY_NORMAL_AMOUNT))
     # recessed groove along every colour transition, inlay set a little below the gold,
     # and a few faint hairline scratches on the gold. No hammering.
     scr = scratch_field(rng, w, 900)
