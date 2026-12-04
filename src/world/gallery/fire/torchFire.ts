@@ -113,8 +113,6 @@ const FLAME_FRAG = /* glsl */ `
 
   void main() {
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-    // Crisp organic volumetric Fresnel falloff — reads as 3D licking tongues, never a flat card or soft round drop
-    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 0.92);
 
     // Rising turbulent wisps & distinctly separated licking flame fingers
     float ph = uPhase * 1.45 + uSeed * 2.11;
@@ -124,19 +122,23 @@ const FLAME_FRAG = /* glsl */ `
     float wisp = 0.5 + 0.28 * w1 + 0.15 * w2 + 0.07 * w3;
     float finger = 0.5 + 0.5 * sin(vAngle * 4.0 + vH * 5.2 - ph * 1.85);
 
-    // Rich thermal gradient: incandescent core -> vivid amber -> deep crimson-orange licking tips
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.10, 0.50, vH));
-    col = mix(col, uColorTip, smoothstep(0.46, 0.90, vH));
-    col *= (0.90 + 0.28 * uHeat) * (0.78 + 0.44 * wisp) * uIntensityScale;
+    // Soft feathered organic Fresnel contour with AdditiveBlending -> zero hard petal silhouettes
+    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 2.15) * (0.74 + 0.42 * wisp);
 
-    // Carved flame-tongue tips so individual licking flames separate cleanly into sharp tips
+    // Yellow-white heart -> luminous orange mid-body -> red ONLY at the tips (thermalH > 0.64)
+    float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
+    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.18, 0.60, thermalH));
+    col = mix(col, uColorTip, smoothstep(0.66, 0.96, thermalH));
+    col *= (0.88 + 0.24 * uHeat) * (0.76 + 0.44 * wisp) * uIntensityScale;
+
+    // Carved flame-tongue tips so individual licking flames separate cleanly into soft luminous wisps
     float tipCut = vH + (wisp - 0.5) * 0.48 - (finger - 0.5) * 0.28;
-    float baseFade = smoothstep(0.0, 0.08, vH);
-    float tipFade = 1.0 - smoothstep(0.46, 0.94, tipCut);
+    float baseFade = smoothstep(0.0, 0.10, vH);
+    float tipFade = 1.0 - smoothstep(0.42, 0.96, tipCut);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity;
-    if (alpha < 0.015) discard;
+    if (alpha < 0.008) discard;
 
-    gl_FragColor = vec4(col, alpha);
+    gl_FragColor = vec4(col * alpha, alpha);
   }
 `;
 
@@ -366,79 +368,80 @@ export function createGalleryTorchFires(
     evaluateGalleryTorchFire(0, seed, t.index, false),
   );
 
-  // Shared geometries across all 16 torches — tall slender tongues matching LOOK's H/W (~2.6-3.1) and bright core
-  const outerGeo = createSculptedFlameGeometry(0.132, 1.18, 22, 22);
-  const midGeo = createSculptedFlameGeometry(0.102, 1.04, 20, 20);
-  const lickGeo = createSculptedFlameGeometry(0.068, 1.16, 18, 18);
-  const lick2Geo = createSculptedFlameGeometry(0.060, 0.98, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.092, 0.90, 18, 16);
+  // Shared geometries across all 16 torches — compact LOOK-proportioned leaping tongues + widened luminous core + soft glow halo
+  const outerGeo = createSculptedFlameGeometry(0.148, 0.96, 22, 22);
+  const midGeo = createSculptedFlameGeometry(0.132, 0.84, 20, 20);
+  const lickGeo = createSculptedFlameGeometry(0.098, 1.04, 18, 18);
+  const lick2Geo = createSculptedFlameGeometry(0.090, 0.92, 18, 16);
+  const coreGeo = createSculptedFlameGeometry(0.138, 0.78, 20, 18);
+  const glowGeo = new THREE.SphereGeometry(0.48, 16, 12);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
   const sootGeo = createPillarSootArcGeometry(0.456, 1.38, 1.02);
-  disposables.push(outerGeo, midGeo, lickGeo, lick2Geo, coreGeo, smokeGeo, hazeGeo, sootGeo);
+  disposables.push(outerGeo, midGeo, lickGeo, lick2Geo, coreGeo, glowGeo, smokeGeo, hazeGeo, sootGeo);
 
-  // Vivid cinematic golden-amber fire matching LOOK: bright tall incandescent core, distinct dancing licking
-  // tongues, warm crimson-amber tips — never flat card, never round drop.
+  // Follow-Up 28 Item 2: additive luminous flames (brightest thing in the hall) with soft edges, yellow-white heart (~28%,
+  // fullWhite <= 2.5%), luminous orange body, red ONLY at the tips, and a soft amber glow spilling onto air & column.
   const layerSpecs = [
     {
       geo: outerGeo,
-      height: 1.18,
-      wobble: 0.135,
-      base: 0xffb830,
-      mid: 0xff6a0c,
-      tip: 0xc02400,
-      opacity: 0.90,
+      height: 0.96,
+      wobble: 0.115,
+      base: 0xffaa22,
+      mid: 0xff6208,
+      tip: 0xd41800,
+      opacity: 0.62,
       offset: [0, 0, 0] as const,
-      blending: THREE.NormalBlending,
-      intensityScale: 1.85,
+      blending: THREE.AdditiveBlending,
+      intensityScale: 0.82,
     },
     {
       geo: midGeo,
-      height: 1.04,
-      wobble: 0.110,
-      base: 0xfffce0,
-      mid: 0xffdc70,
-      tip: 0xe8500a,
-      opacity: 0.94,
-      offset: [0.012, 0.018, -0.010] as const,
-      blending: THREE.NormalBlending,
-      intensityScale: 2.75,
+      height: 0.84,
+      wobble: 0.095,
+      base: 0xfff2a0,
+      mid: 0xffb228,
+      tip: 0xe83804,
+      opacity: 0.84,
+      offset: [0.010, 0.016, -0.008] as const,
+      blending: THREE.AdditiveBlending,
+      intensityScale: 2.65,
     },
     {
       geo: lickGeo,
-      height: 1.16,
-      wobble: 0.165,
-      base: 0xffe268,
-      mid: 0xff8012,
-      tip: 0xc42802,
-      opacity: 0.78,
-      offset: [-0.036, 0.035, 0.022] as const,
+      height: 1.04,
+      wobble: 0.135,
+      base: 0xffb830,
+      mid: 0xf85a08,
+      tip: 0xd01600,
+      opacity: 0.58,
+      offset: [-0.036, 0.032, 0.020] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.65,
+      intensityScale: 0.88,
     },
     {
       geo: lick2Geo,
-      height: 0.98,
-      wobble: 0.155,
-      base: 0xffd858,
-      mid: 0xff700e,
-      tip: 0xb82202,
-      opacity: 0.72,
-      offset: [0.038, 0.028, -0.024] as const,
+      height: 0.92,
+      wobble: 0.128,
+      base: 0xffae26,
+      mid: 0xf25206,
+      tip: 0xc81400,
+      opacity: 0.56,
+      offset: [0.036, 0.026, -0.022] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.55,
+      intensityScale: 0.84,
     },
     {
       geo: coreGeo,
-      height: 0.90,
-      wobble: 0.055,
-      base: 0xffffff,
-      mid: 0xfffce0,
-      tip: 0xffd868,
-      opacity: 0.98,
-      offset: [0.002, 0.018, 0.003] as const,
+      height: 0.78,
+      wobble: 0.052,
+      base: 0xfff0aa,
+      mid: 0xffe478,
+      tip: 0xff9a1c,
+      opacity: 0.94,
+      offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 4.20,
+      intensityScale: 3.85,
     },
   ];
 
@@ -490,6 +493,44 @@ export function createGalleryTorchFires(
       flameMeshes.push(mesh);
       disposables.push(mat);
     }
+
+    // Soft additive amber-gold glow halo spilling warm light around the flame onto air & column (zero hard edge)
+    const glowMat = new THREE.ShaderMaterial({
+      vertexShader: /* glsl */ `
+        varying vec3 vNormalView;
+        varying vec3 vViewDir;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vNormalView = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mvPos.xyz);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uOpacity;
+        varying vec3 vNormalView;
+        varying vec3 vViewDir;
+        void main() {
+          float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
+          float halo = pow(clamp(ndv, 0.0, 1.0), 2.8) * uOpacity;
+          if (halo < 0.002) discard;
+          vec3 col = vec3(1.0, 0.56, 0.14) * halo;
+          gl_FragColor = vec4(col, halo);
+        }
+      `,
+      uniforms: { uOpacity: { value: 0.36 } },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.FrontSide,
+    });
+    const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+    glowMesh.position.set(0, 0.34, 0);
+    glowMesh.scale.set(1.0, 1.32, 1.0);
+    glowMesh.renderOrder = 9;
+    glowMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT, partId: 'ramp.wall-torches-in-holders' };
+    root.add(glowMesh);
+    disposables.push(glowMat);
 
     // Thin curling smoke thread rising above the flame
     const smokeMat = new THREE.ShaderMaterial({
