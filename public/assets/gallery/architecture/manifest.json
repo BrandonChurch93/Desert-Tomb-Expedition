@@ -166,8 +166,8 @@
   {
    "path": "public/assets/gallery/architecture/maps/ceiling_albedo.png",
    "kind": "map albedo",
-   "bytes": 540998,
-   "sha256": "731ece5459440edfb6f9250ae705075fea13f4db92818d96c889cb7d6afcf9c9"
+   "bytes": 374812,
+   "sha256": "f9ea57082648ed9cb76827f4dae2c7902e1176a9ee40188502bf77e1c5c70c40"
   },
   {
    "path": "public/assets/gallery/architecture/maps/ceiling_crack_albedo.png",
@@ -190,14 +190,14 @@
   {
    "path": "public/assets/gallery/architecture/maps/ceiling_normal.png",
    "kind": "map normal",
-   "bytes": 979575,
-   "sha256": "d3ce926b9fb6a6d8dfcaa2b78d82c42351610a492e8b7a7b2e48fa3fc062a6d2"
+   "bytes": 813022,
+   "sha256": "d948a0fc10c8941974661a40dfd951fe5117ae3bcf2a7d53b1c96432e7289918"
   },
   {
    "path": "public/assets/gallery/architecture/maps/ceiling_orm.png",
    "kind": "map orm",
-   "bytes": 515388,
-   "sha256": "98126f992344d5b7fa467dd774fec633a74b49bde9faf276e46d49485bc7ab7c"
+   "bytes": 445515,
+   "sha256": "f1d35952d2bacc8e62ee00881d75101c4507281999b97b2f85ec40ef68c653bd"
   },
   {
    "path": "public/assets/gallery/architecture/maps/cobweb_albedo.png",
@@ -256,20 +256,20 @@
   {
    "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",
    "kind": "map albedo",
-   "bytes": 1421870,
-   "sha256": "9b6c1bd3c267c17fdb94ab843a536d862a8ea190f51cb3458f025dc439257c41"
+   "bytes": 1670695,
+   "sha256": "6e8eea3ca48b98b782016f462439d575e56b3d257b925855a012abf353d030db"
   },
   {
    "path": "public/assets/gallery/architecture/maps/pillar_normal.png",
    "kind": "map normal",
-   "bytes": 897164,
-   "sha256": "69fe69473c694720724c97d4cc8a5baa1c617960045a2a5411c9ca2fd54b23a7"
+   "bytes": 1314863,
+   "sha256": "3fce377f7f9ae94b878a331c35a0e0db1ae91377ac42d733366eb0ec92f8b019"
   },
   {
    "path": "public/assets/gallery/architecture/maps/pillar_orm.png",
    "kind": "map orm",
-   "bytes": 731110,
-   "sha256": "877655d1e9cd8a651ee37366b26fc9cffb53793cbd4faede0e2ea322a1adaf50"
+   "bytes": 962651,
+   "sha256": "94f7fee78b091110c546b3506f5ae44c2c6c971a46e681685de40a654f897cf2"
   },
   {
    "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
@@ -328,20 +328,20 @@
   {
    "path": "public/assets/gallery/architecture/maps/wall_side_albedo.png",
    "kind": "map albedo",
-   "bytes": 2140298,
-   "sha256": "27c8a56a517a64f963292fc4da1ac4d618a775f7c545da07c0daeadef8d18598"
+   "bytes": 1469732,
+   "sha256": "4a1a58a537b3036ecc7db6aa546d012a40c8c2f03c1397e783b5968d8d0dda18"
   },
   {
    "path": "public/assets/gallery/architecture/maps/wall_side_normal.png",
    "kind": "map normal",
-   "bytes": 1219105,
-   "sha256": "7df475584caeef3cdeb10cca63c11c2257e2c4e272e1d9d435a7e871f6489090"
+   "bytes": 1576597,
+   "sha256": "b20c423f2926e2f2f61b20a6fca3bb6da5e8e79c1f7829dd5406921f85739e25"
   },
   {
    "path": "public/assets/gallery/architecture/maps/wall_side_orm.png",
    "kind": "map orm",
-   "bytes": 797117,
-   "sha256": "5d891047dd3d3c769b5eb85f5b2d974f8bdb87310ddfa2b28ce10b14b145282c"
+   "bytes": 853824,
+   "sha256": "dfc3c965a2343f58edabfa8a2bbce077addb7d8768e51eb1fe1bfa3e4c9fa3ff"
   },
   {
    "path": "public/assets/gallery/architecture/pillar.glb",
@@ -393,18 +393,18 @@
   },
   {
    "path": "public/assets/gallery/architecture/maps/sand_albedo.png",
-   "bytes": 556125,
-   "sha256": "a9570eb67ab6d570710040745961a3cf993bc0bbbb87a24b01961d667ed7c70c"
+   "bytes": 2351050,
+   "sha256": "3dbecbad185e81e4935a84a4ac032a47407af09d6bc3df849d301351e93e37ae"
   },
   {
    "path": "public/assets/gallery/architecture/maps/sand_normal.png",
-   "bytes": 708978,
-   "sha256": "88e447046f7afd825c18d14a54cad14cd5258754b9f4664fe379d33565670f1c"
+   "bytes": 2575567,
+   "sha256": "7babe33ca3e59ebbec1f068b1a7a889250cdad488317af81ab95cea8c0a87c77"
   },
   {
    "path": "public/assets/gallery/architecture/maps/sand_orm.png",
-   "bytes": 473445,
-   "sha256": "9b4e9578a47181faa95a9b311f09e33b68dcc13d3653fadff94c13985ec4eead"
+   "bytes": 1673935,
+   "sha256": "060bf55abe8acac7dc1664fb5c9e05cfe936295156954b7c48af6890b8578c21"
   }
  ]
 }
