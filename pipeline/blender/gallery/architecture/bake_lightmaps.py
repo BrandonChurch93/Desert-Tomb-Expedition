@@ -77,9 +77,9 @@ GLOW = json.loads(os.environ['ARCH_GLOW']) if os.environ.get('ARCH_GLOW') else [
         (2.00, 0.20, 32.0, 2.2, 0.90, 1.75, NOT4), (2.00, 0.20, 32.0, 2.2, 0.90, -1.75, NOT4),
         (-0.50, 0.12, 70.0, 1.8, 0.30, 0.80), (0.50, 0.12, 70.0, 1.8, 0.30, 0.80), (-0.50, 0.12, 70.0, 1.8, 0.30, -0.80), (0.50, 0.12, 70.0, 1.8, 0.30, -0.80),
         (2.00, 0.20, 115.0, 2.2, 0.90, 0.70, [2]), (2.00, 0.20, 70.0, 2.2, 0.90, 1.75, [2]),
-        (-0.50, 0.25, 20.0, 5.0, 3.40, -3.00, [4]), (-0.50, 0.25, 45.0, 5.0, 3.40, -6.15, [4]), (-0.50, 0.25, 32.0, 5.0, 3.40, -9.65, [4]),
+        (-0.50, 0.25, 32.0, 5.0, 3.40, -3.00, [4]), (-0.50, 0.25, 82.0, 5.0, 3.40, -6.15, [4]), (-0.50, 0.25, 100.0, 5.0, 3.40, -9.65, [4]),      # follow-up 16: 20 / 45 / 32 W left the aisle's floor at 0.76 / 0.54 / 0.33 of LOOK's luminance (z -86.1 to -89, to -93, to -97)
         (0.60, 0.15, 8.0, 1.5, -0.50, 1.09, ['right_2']), (0.60, 0.15, 8.0, 1.5, -0.50, 2.61, ['right_2'])]      # (height over the fire point's y, radius, watts[, reach, toward the aisle, along the hall, torches])
-OVER_A = float(os.environ.get('ARCH_OVER_A', 0.92)); OVER_B_BEAM = float(os.environ.get('ARCH_OVER_B_BEAM', 0.72)); OVER_B_CEILING = float(os.environ.get('ARCH_OVER_B_CEILING', 0.80)); ZONE_A = float(os.environ.get('ARCH_ZONE_A', 0.45)); SHADE_SIGN = float(os.environ.get('ARCH_SHADE_SIGN', 1.0)); FILL_NO_BOUNCE = os.environ.get('ARCH_FILL_BOUNCE', '0') == '0'
+OVER_A = float(os.environ.get('ARCH_OVER_A', 0.92)); OVER_B_BEAM = float(os.environ.get('ARCH_OVER_B_BEAM', 0.72)); OVER_B_CEILING = float(os.environ.get('ARCH_OVER_B_CEILING', 0.80)); ZONE_A = float(os.environ.get('ARCH_ZONE_A', 0.50)); ZONE_R = float(os.environ.get('ARCH_ZONE_R', 0.16)); SHADE_SIGN = float(os.environ.get('ARCH_SHADE_SIGN', 1.0)); FILL_NO_BOUNCE = os.environ.get('ARCH_FILL_BOUNCE', '0') == '0'
 GLOW_REACH = float(os.environ.get('ARCH_GLOW_REACH', 1.5)); GLOW_OUT = float(os.environ.get('ARCH_GLOW_OUT', 0.40))
 PROBE_OUT = os.path.join(D.REPO, 'out', 'work', 'arch', 'probe_uv.json')
 # follow-up 6: King 1's sheets are baked on his mesh at 9dd1e3a of agent/blender-gallery-bay1 (the audit's helper found
@@ -445,7 +445,13 @@ def main():
     s_zone = math('MULTIPLY', smooth(math('MULTIPLY', sep.outputs['X'], -1.0), 4.0, 4.3),
                   math('MULTIPLY', smooth(sep.outputs['Y'], 72.8, 73.3), math('SUBTRACT', 1.0, smooth(sep.outputs['Y'], 76.9, 77.4))))
     f_zone = math('SUBTRACT', 1.0, math('MULTIPLY', s_zone, azn.outputs[0]))
-    nt.links.new(math('MULTIPLY', wdw, math('MULTIPLY', f_over, f_zone)), em.inputs['Strength'])
+    # follow-up 16: the same place on the right wall (x over 4.0), behind the first right king, takes 1 + ZONE_R of the
+    # two torches 2: LOOK's wall is lighter there (L* 8.06) than this hall's was (6.54)
+    azr = nt.nodes.new('ShaderNodeValue'); azr.name = 'a_zone_r'; azr.outputs[0].default_value = 0.0
+    s_zone_r = math('MULTIPLY', smooth(sep.outputs['X'], 4.0, 4.3),
+                    math('MULTIPLY', smooth(sep.outputs['Y'], 72.8, 73.3), math('SUBTRACT', 1.0, smooth(sep.outputs['Y'], 76.9, 77.4))))
+    f_zone_r = math('ADD', 1.0, math('MULTIPLY', s_zone_r, azr.outputs[0]))
+    nt.links.new(math('MULTIPLY', wdw, math('MULTIPLY', f_over, math('MULTIPLY', f_zone, f_zone_r))), em.inputs['Strength'])
     lo = bpy.data.objects.new('fire', ld); sc.collection.objects.link(lo)
     extra = []                                              # (object, height over the fire point, metres toward the aisle)
     if EMITTER == 'flame':
@@ -500,6 +506,7 @@ def main():
         for fl in [ld] + [o2.data for o2, *_ in extra if o2.name.startswith('fire') and not o2.name.startswith('fire_glow')]:
             fl.node_tree.nodes['w_start'].outputs[0].default_value = max(81.85, -p[2] - 2.0)      # follow-up 15: the overhead shade's start, metres toward the far end
             fl.node_tree.nodes['a_zone'].outputs[0].default_value = ZONE_A if num == '2' else 0.0
+            fl.node_tree.nodes['a_zone_r'].outputs[0].default_value = ZONE_R if num == '2' else 0.0
         for o2, dy, out_, dz_, w_, nums_ in extra:
             o2.data.energy = w_ if (nums_ is None or int(num) in nums_ or f'{side}_{num}' in nums_) else 0.0      # follow-up 13: a glow of some torches only
             o2.location = (p[0] - out_ * (1.0 if p[0] > 0 else -1.0), -(p[2] + dz_), p[1] + dy)      # out_: metres toward the aisle

@@ -586,12 +586,14 @@ def wall_bands(h, w, ppm_v, wall_h, U_m, Y_m, seed, tile_l):
     dado, bt, fz = D.WALL_DADO, D.WALL_BAND_TOP, D.WALL_FRIEZE
     # follow-up 6, by measure_regions.py: the lower band stood at 4.2 times LOOK's median on the left and at 9 to 13 times its p95
     # (the two gold bands were mirrors beside the fires). The dado is deeper; the bands are worn ochre paint, no metal.
-    band(0, dado, np.array([55, 36, 32], np.float32) / 255)      # follow-up 15: [62, 40, 36] stood at L* 5.13 under the tenth landing against LOOK's 4.01
-    #band(0, dado, np.array([62, 40, 36], np.float32) / 255)      # follow-up 14: [78, 44, 38] read L* 5.94, [38, 10, 5], against LOOK's 4.01, [24, 10, 8]: darker and less red
+    band(0, dado, np.array([62, 40, 36], np.float32) / 255)      # follow-up 16: back to follow-up 14's; under the eleventh landing [55, 36, 32] read L* 3.21 against LOOK's 4.01
+    #band(0, dado, np.array([55, 36, 32], np.float32) / 255)      # follow-up 15: [62, 40, 36] stood at L* 5.13 under the tenth landing against LOOK's 4.01
+    # follow-up 14, [62, 40, 36]: [78, 44, 38] read L* 5.94, [38, 10, 5], against LOOK's 4.01, [24, 10, 8]: darker and less red
     #band(0, dado, np.array([78, 44, 38], np.float32) / 255)      # second pass: [84, 32, 26] read [27, 5, 2], saturation 0.93;      # follow-up 12: LOOK's lower walls read L* 4.01, [24, 10, 8], saturation 0.67; ours 1.76, [16, 3, 1], 0.94 (RED * 0.40 = [63, 14, 11] before)
     band(dado, dado + 0.035, GOLD * 0.38); band(dado + 0.035, dado + 0.15, GREEN * 0.6); band(dado + 0.15, bt - 0.02, GOLD * 0.38); band(bt - 0.02, bt, RED * 0.6)
-    band(bt, fz, np.array([26, 40, 65], np.float32) / 255)      # follow-up 15: [28, 43, 70] stood at L* 7.06 under the tenth landing against LOOK's upper walls 6.09
-    #band(bt, fz, np.array([28, 43, 70], np.float32) / 255)      # follow-up 14: [30, 46, 82] read L* 6.65, [28, 18, 20], on both sides against LOOK's upper walls 6.09, [26, 17, 14]: a shade darker, less blue
+    band(bt, fz, np.array([28, 43, 70], np.float32) / 255)      # follow-up 16: back to follow-up 14's; under the eleventh landing [26, 40, 65] read L* 4.69 against LOOK's upper walls 6.09
+    #band(bt, fz, np.array([26, 40, 65], np.float32) / 255)      # follow-up 15: [28, 43, 70] stood at L* 7.06 under the tenth landing against LOOK's upper walls 6.09
+    # follow-up 14, [28, 43, 70]: [30, 46, 82] read L* 6.65, [28, 18, 20], on both sides against LOOK's upper walls 6.09, [26, 17, 14]: a shade darker, less blue
     #band(bt, fz, np.array([30, 46, 82], np.float32) / 255)      # follow-up 12: behind the first kings the field read [16, 9, 20] (C* 6.2) where LOOK reads [20, 12, 10] (C* 3.2): a dark slate, muted (BLUE * 0.92 = [24, 37, 121] before)
     # frieze: gold line, a row of coloured blocks, gold line, red and green bands, gold top
     FG = GOLD * 0.62      # follow-up 9: half was too deep (0.46 of LOOK's at the right wall's point; the frieze 0.80 of its median, 0.60 of its p95, measure_regions.py)
