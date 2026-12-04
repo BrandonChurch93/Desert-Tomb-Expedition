@@ -36,6 +36,7 @@ def srgb(r, g, b):
 # Follow-up 10: the blade shall read grey beside the gold in the hall. As a full metal (metalness 1.00, albedo
 # (158, 163, 172), roughness 0.36 to 0.50) it had no colour of its own to show: it mirrored the warm hall and read
 # bronze. Now a cool grey, a third metal, a little rougher: the lit grey shows beside the mirrored gold.
+FOREHEAD_LINE_W, FOREHEAD_LINE_GAIN = 0.016, 2.2   # follow-up 17: the grooves' half width (parts of the eyes' distance) and their weight over the face's other lines
 FACE_LINE_DARK = 0.25   # follow-up 13: 0.70 cut the face by sharp dark creases (the lead: "reads as a mask"); the lines are now faint and soft, the forms are in the mesh
 # Tried in the hall on the landed build (face view, the blade's box): metalness 1.00 median sRGB (60, 29, 14),
 # saturation 0.79; (150, 162, 182) at 0.55: (73, 43, 29), 0.59; (128, 152, 198) at 0.30: (59, 42, 34), 0.41; the gold
@@ -53,8 +54,9 @@ SHEET_BEARD = (76, 77, 115)
 # Follow-up 11: the beard's colour is the sheet's lit ridges (measure_sheet_8.py: the upper quarter by lightness of
 # the beard's blue-hued pixels, median sRGB (99, 100, 139); the grooves, the lower quarter, (56, 56, 91)), not the
 # mean over ridges and grooves. The stone is matt (roughness 0.80; 0.62 until then mirrored the warm hall).
-ARM_TURN = (0.05, 0.30, 0.72)   # follow-up 16: the arms' turning sides, ramp of the wide occlusion and its weight
-BEARD_HUE, BEARD_SAT, BEARD_VAL = 238.6, 1.28, 1.30   # follow-up 16: see the albedo's blue step
+ARM_PATINA = 0.30   # follow-up 17: a patina over the arms and hands as a whole (the arm's p50 on the maps still 0.465, the sheet's 0.273)
+ARM_TURN = (0.03, 0.22, 0.88)   # follow-up 17: (0.05, 0.30, 0.72) until then #  # follow-up 16: the arms' turning sides, ramp of the wide occlusion and its weight
+BEARD_HUE, BEARD_SAT, BEARD_VAL = 238.6, 1.09, 1.027   # follow-up 17: back to the sheet's (76, 77, 116), saturation 0.34 (1.28 and 1.30 in follow-up 16 gave (87, 89, 144), above the sheet)
 BEARD_RIDGE, BEARD_GROOVE, BEARD_ROUGH = srgb(99, 100, 139), srgb(56, 56, 91), 0.80
 # Follow-up 11: surface sheets made with the workspace's picture generator, the sheet T-D and LOOK passed as
 # references (generated/RECIPE.md). They stay untouched; this script reads them and bakes what it makes of them.
@@ -244,6 +246,16 @@ def build_material(mat):
         sfh = M("SUBTRACT", w, M("MULTIPLY", gauss(M("SUBTRACT", au, 0.55), 0.35), 0.10))
         forehead = M("MULTIPLY", g.ramp(M("SINE", M("MULTIPLY", sfh, 2 * math.pi / 0.115)), 0.0, 0.95),
                      M("MULTIPLY", band(w, 0.54, w_cap - 0.03, 0.04), below(au, 1.0, 1.3)))
+        if "k2_forehead_w" in kob.keys() and len(kob["k2_forehead_w"]) > 1:
+            # follow-up 17: the forehead's lines are form in the mesh now (build_king2.py, FOREHEAD_LINES); the maps
+            # follow them: the patina, the roughness and the normal map's cut lie in the mesh's own grooves
+            fw = list(kob["k2_forehead_w"])
+            wl = M("SUBTRACT", w, M("MULTIPLY", gauss(M("SUBTRACT", au, 0.55), 0.35), fw[-1]))
+            forehead = None
+            for wi in fw[:-1]:
+                gi = gauss(M("SUBTRACT", wl, wi), FOREHEAD_LINE_W)
+                forehead = gi if forehead is None else M("MAXIMUM", forehead, gi)
+            forehead = M("MULTIPLY", M("MULTIPLY", forehead, below(au, 0.38, 0.64)), FOREHEAD_LINE_GAIN)
         frown = M("MULTIPLY", gauss(M("SUBTRACT", au, 0.085), 0.03), band(w, 0.22, 0.62, 0.06))
         rr = M("SQRT", M("ADD", M("POWER", M("SUBTRACT", au, 0.5), 2.0), M("POWER", M("MULTIPLY", w, 1.25), 2.0)))
         under = M("MULTIPLY", g.ramp(M("COSINE", M("MULTIPLY", M("SUBTRACT", rr, 0.40), 2 * math.pi / 0.13)), 0.0, 0.95),
@@ -432,6 +444,10 @@ def build_material(mat):
         # chest, the other arm and the cape. So between the waist and the shoulders (z -1.0 to -0.05) the patina
         # begins lower, where a tenth of the half-sphere is closed: it lies on the arms' turning sides and under them.
         on_arms = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, on_head), g.ramp(wpos.outputs["Z"], -1.05, -0.95))
+        # follow-up 17: the body alone (part 1): not the roll and the sickle's grip in the fists
+        pa = g.node("ShaderNodeAttribute", attribute_name="k2_part")
+        on_arms = g.math("MULTIPLY", on_arms, g.math("SUBTRACT", 1.0, g.ramp(pa.outputs["Fac"], 1.5, 2.5)))
+        col = g.mix(g.math("MULTIPLY", on_arms, ARM_PATINA), col, GRIME)
         turn = g.ramp(g.math("SUBTRACT", 1.0, ao3.outputs["AO"]), ARM_TURN[0], ARM_TURN[1])
         col = g.mix(g.math("MULTIPLY", g.math("MULTIPLY", turn, on_arms), ARM_TURN[2]), col, GRIME)
         rough = g.lerp(g.math("MULTIPLY", deep, 0.4), rough, 0.72)

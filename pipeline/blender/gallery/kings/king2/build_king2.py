@@ -106,9 +106,23 @@ DETAIL_HAND, DETAIL = 0.26, 0.8   # follow-up 12: 0.26 (0.22 read as smooth roll
 # radius half the height of the sheet's band (0.0104 H high at the lip, read on the sheet's rows), flat on the face (MOUSTACHE_DEEP of
 # its height), its ends flat on the beard.
 # follow-up 14: thinner, as the sheet's (measure_sheet_14.py: 25 blue pixels on its row at 0.850 H, the mesh's had 72)
-MOUSTACHE_PATH = [(0.0015, 0.8495, 0.0034), (0.010, 0.8490, 0.0038), (0.020, 0.8470, 0.0040), (0.029, 0.8435, 0.0038),
-                  (0.0345, 0.8380, 0.0034), (0.0340, 0.8300, 0.0030), (0.0315, 0.8210, 0.0026), (0.0300, 0.8120, 0.0020),
-                  (0.0295, 0.8050, 0.0010)]
+# follow-up 17: fuller (radii 1.3 times) and drooping: from the nose it falls at once over the upper lip and the
+# mouth's corners to the hanging ends, so the gold between it and the mouth is the sheet's (the gold run through the
+# face's middle line, sheet against the maps still of follow-up 16: at 0.842 H 0.048 against 0.064 H, at 0.839 H
+# 0.034 against 0.016, at 0.836 H 0.040 against 0.033); its top stays under 0.850 H from 0.011 H out (the sheet's row).
+# Until then: (0.0015, 0.8495, 0.0034), (0.010, 0.8490, 0.0038), (0.020, 0.8470, 0.0040), (0.029, 0.8435, 0.0038),
+# (0.0345, 0.8380, 0.0034), (0.0340, 0.8300, 0.0030), (0.0315, 0.8210, 0.0026), (0.0300, 0.8120, 0.0020), (0.0295, 0.8050, 0.0010)
+MOUSTACHE_PATH = [(0.0015, 0.8480, 0.0044), (0.010, 0.8455, 0.0048), (0.020, 0.8410, 0.0052), (0.029, 0.8355, 0.0050),
+                  (0.0338, 0.8290, 0.0044), (0.0332, 0.8220, 0.0039), (0.0312, 0.8150, 0.0034), (0.0300, 0.8090, 0.0027),
+                  (0.0295, 0.8040, 0.0014)]
+BEARD_GAP = (0.0275, 0.0355, 0.8420)   # follow-up 17: the beard's upper edge between the moustache's ends, as it stood: flat to 0.0275 H out, up to 0.842 H at 0.0355 H out (until then read from the moustache's path)
+BEARD_UNDER_LIP = 0.023   # follow-up 17: the beard's upper edge in the middle, over F_CHIN (H): 0.020 until then; the gold under the mouth ended at 0.825 H on the maps still, the sheet's at 0.828 H
+# Follow-up 17: the forehead's lines as form. Three level grooves cut into the mesh (bisect planes: each groove's
+# foot and its two shoulders), FOREHEAD_LINE_DEEP m deep, 2 * FOREHEAD_LINE_HALF H wide, rising FOREHEAD_WAVE H over
+# each brow. The sheet's lines: about four between the brows and the cap's edge, about 0.0043 H apart (STATED, by eye).
+FOREHEAD_LINES = (0.9135, 0.9180, 0.9225)
+FOREHEAD_LINE_HALF, FOREHEAD_LINE_DEEP, FOREHEAD_WAVE = 0.0011, 0.0075, 0.0012
+FOREHEAD_W = []   # the lines' heights over the eyes, parts of the eyes' distance: for the bake's patina in them
 MOUSTACHE_DEEP = 0.55
 MOUSTACHE_NOSE_BASE = 0.852
 FINGER_SHEET = 0.0146                   # the fingers' pitch down the fist on the rod, part of H (measure_sheet_7.py)
@@ -142,7 +156,7 @@ JAW_STRAND, JAW_STRAND_PITCH = 0.0015, 0.020   # follow-up 15: the jaw's beard i
 EAR_END, EAR_WIDE = 0.869, 0.16   # follow-up 16: 0.866 to 0.869 #   # follow-up 15: the ears' lower end (H; the sheet's outline 0.865 to 0.870 H; the mesh's lobes hung to 0.845 H) and
 #   how much wider the ears stand (the head with its ears 0.134 H; the sheet 0.138 H)
 #                               # m the jaw's beard stands out of the gold
-NECK_GOLD = 0.104   # follow-up 16: the gold's width under the ears at 0.865 H (H; the sheet 0.1057)
+NECK_GOLD = 0.098   # follow-up 17: 0.104 to 0.098 (the maps still read 0.1117 H with 0.104; the sheet 0.1057) #   # follow-up 16: the gold's width under the ears at 0.865 H (H; the sheet 0.1057)
 LID_PLATE = 0.094   # follow-up 13: the upper lid's plate from its edge to the crease (measure_sheet_13.py: the sheet's opening 0.094 d, its plate 0.094 d), part of the eyes' distance
 CHEEK_WIDE, CHEEK_FULL = 0.03, 0.05   # follow-up 13: the cheeks broader and fuller, parts of the eyes' distance (the gold face at 0.870 H: sheet 0.1177 H, mesh before 0.1152 H; 0.13 gave 0.1258 H)
 NAILS = []
@@ -904,6 +918,41 @@ def sculpt_face(bm, lmk, H):
         wz = max(0.0, min(1.0, wz)); wz = wz * wz * (3 - 2 * wz)
         p.x = math.copysign(x_neck + (abs(p.x) - x_neck) * (1.0 - 0.92 * wz), p.x)
     print("K2 the gold at 0.865 H: %.4f H (the sheet 0.1057 H)" % (2.0 * max(abs(v.co.x) for v in bm.verts if abs(v.co.z - 0.865 * H) < 0.002 * H) / H))
+    # Follow-up 17: the forehead's lines as form (see FOREHEAD_LINES).
+    in_reg = lambda q: abs(q.x) < 1.15 * d and q.y < el.y + 0.5 * d
+    for zf in FOREHEAD_LINES:
+        for off in (-FOREHEAD_LINE_HALF, 0.0, FOREHEAD_LINE_HALF):
+            reg = [f for f in bm.faces if all(in_reg(v.co) and ze + 0.15 * d < v.co.z < 0.96 * H for v in f.verts)]
+            geom = list({v for f in reg for v in f.verts}) + list({e for f in reg for e in f.edges}) + reg
+            bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=Vector((0.0, 0.0, (zf + off) * H)), plane_no=Vector((0.0, 0.0, 1.0)), clear_inner=False, clear_outer=False)
+    cutv = []
+    for v in bm.verts:
+        if not in_reg(v.co):
+            continue
+        for zf in FOREHEAD_LINES:
+            for off in (-FOREHEAD_LINE_HALF, 0.0, FOREHEAD_LINE_HALF):
+                if abs(v.co.z - (zf + off) * H) < 2e-5:
+                    cutv.append((v, off == 0.0))
+    for v, foot in cutv:
+        q = abs(v.co.x) / d
+        k = max(0.0, min(1.0, (q - 0.38) / 0.26)); fade = 1.0 - k * k * (3 - 2 * k)
+        # a vertex on the cut's own border (a face beside it was not cut) stays, so no notch stands at the lines' ends
+        if not all(in_reg(u.co) and ze + 0.15 * d < u.co.z < 0.96 * H for f in v.link_faces for u in f.verts):
+            fade = 0.0
+        v.co.z += FOREHEAD_WAVE * H * math.exp(-((q - 0.45) / 0.30) ** 2) * fade
+        if foot:
+            v.co.y += FOREHEAD_LINE_DEEP * fade
+    # a cut that passed beside a vertex left slivers without area, whose normals stood as dark notches at the lines'
+    # ends: the vertices closer than 0.6 mm are welded and what has no area is dissolved
+    n_cut, n_foot = len(cutv), sum(1 for _, f in cutv if f)
+    near = [v for v in bm.verts if in_reg(v.co) and ze + 0.15 * d < v.co.z < 0.96 * H]
+    del cutv
+    bmesh.ops.remove_doubles(bm, verts=near, dist=0.0006)
+    bmesh.ops.dissolve_degenerate(bm, dist=0.0002, edges=[e for e in bm.edges if all(in_reg(v.co) and ze + 0.15 * d < v.co.z < 0.96 * H for v in e.verts)])
+    bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); bm.normal_update()
+    del FOREHEAD_W[:]
+    FOREHEAD_W.extend([(zf * H - ze) / d for zf in FOREHEAD_LINES] + [FOREHEAD_WAVE * H / d])
+    print("K2 forehead lines: %d vertices on the cuts, %d at the grooves' feet" % (n_cut, n_foot))
     for k in ("eye_l", "eye_r"):
         # the eyeball goes back with its socket, a little less than the lids, so it stands full between them
         lmk[k] = lmk[k] + Vector((0.0, EYE_IN * d * 0.93 - EYE_FULL * d, 0.0))
@@ -1069,10 +1118,11 @@ def make_beard(bm, H, body_bvh, lmk):
     # Follow-up 10: the beard joins the moustache at both sides. Its upper edge lies low under the mouth, between
     # the moustache's hanging ends (the gold chin shows there), rises to the moustache's corner beside the mouth, and
     # runs on up to the ears, as on the sheet.
-    xc0, xc1 = MOUSTACHE_PATH[-1][0] - 0.002, MOUSTACHE_PATH[4][0] + 0.001
-    zt_mid = (F_CHIN + 0.020 + 0.5 * dz) * H
-    z_corner = (MOUSTACHE_PATH[4][1] + 0.004 + dz) * H
-    NU, NV = 73, 14     # follow-up 16: four columns a strand (two until then: a zigzag) #  # 18 strands across, each a ridge between two grooves (follow-up 7: 12 straight ones read as a board)
+    xc0, xc1 = BEARD_GAP[0], BEARD_GAP[1]
+    zt_mid = (F_CHIN + BEARD_UNDER_LIP + 0.5 * dz) * H
+    z_corner = (BEARD_GAP[2] + dz) * H
+    NU, NV = 73, 12     # follow-up 17: 14 rows to 12 (triangles for the forehead's lines)
+    #    # follow-up 16: four columns a strand (two until then: a zigzag) #  # 18 strands across, each a ridge between two grooves (follow-up 7: 12 straight ones read as a board)
     grid = []
     for iv in range(NV + 1):
         v = iv / NV
@@ -1155,7 +1205,7 @@ def make_beard(bm, H, body_bvh, lmk):
             if bh[0] is not None:
                 y = min(y, bh[0].y - 0.10 * r)                               # the hanging end lies flat on the beard
             pts.append(Vector((x, y, z))); rad.append(r)
-        for f in tube(bm, pts, rad, segs=12, mat=M_MOUSTACHE, deep=MOUSTACHE_DEEP) or []:
+        for f in tube(bm, pts, rad, segs=9, mat=M_MOUSTACHE, deep=MOUSTACHE_DEEP) or []:   # follow-up 17: 12 to 9 round (triangles)
             f.smooth = True
     print("K2 moustache: nose's base on the mesh %.4f H, moved by %.4f H" % (f_sub, dz))
     return {"y_chin": y_chin}
@@ -1511,6 +1561,7 @@ def build():
     ob["k2_H"] = H
     # for the bake's fine lines of the face (follow-up 9): the eyes and the cap's edge, in the king's own space
     ob["k2_eye_l"] = list(lmk["eye_l"]); ob["k2_eye_r"] = list(lmk["eye_r"]); ob["k2_cap_edge_z"] = F_CAP_EDGE * H
+    ob["k2_forehead_w"] = list(FOREHEAD_W)   # follow-up 17: the forehead's grooves, for the bake's patina in them
     # follow-up 12: the fingers' joints for the bake's fold marks: place, the fold's plane (the bisector of the two
     # parts that meet there) and the finger's reach, in the king's own space
     folds = []
