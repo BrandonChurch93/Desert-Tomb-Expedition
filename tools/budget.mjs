@@ -18,7 +18,8 @@ const FINAL = { width: 3840, height: 2160 }; // film.finalResolution reads "4K o
 const sizes = [{ name: 'formats.preview', ...config.formats.preview }, { name: 'formats.sceneStill', ...config.formats.sceneStill }, { name: 'final 3840x2160', ...FINAL }];
 const tiers = ['rough', 'preview', 'film'];
 const LIMIT_S = 600; // a frame worked out to take longer than about 10 minutes is not drawn: it stays worked out
-const key = sha256(JSON.stringify({ code: codeHash(), view, sizes, seed: config.seed }));
+const code = codeHash();
+const key = sha256(JSON.stringify({ code, view, sizes, seed: config.seed }));
 const job = openJob({ file: join(dir, 'progress.json'), log: join(dir, 'budget.log'), key, stepMinutes: config.work.stepMinutes, fresh: !!a.fresh });
 const px = (s) => s.width * s.height;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -36,7 +37,7 @@ for (const tier of tiers) {
     if (guess > LIMIT_S) { measures[tier][size.name] = { tier, size: `${size.width}x${size.height}`, pixels: px(size), measured: false, how: 'WORKED OUT', secondsPerFrame: r2(guess), from: `a straight line through the two measured sizes of the ${tier} tier below it; not drawn, because it is worked out to take longer than ${LIMIT_S} s` }; continue; }
     const once = guess > 60; // a long frame is drawn once; a short one twice, and the second draw is the measure
     const u = await job.unit(name, guess * (once ? 1.1 : 2.2) + 8, async () => {
-      const s = await openSession({ tier, scene, width: size.width, height: size.height, quiet: true });
+      const s = await openSession({ tier, scene, width: size.width, height: size.height, quiet: true, code });
       try {
         const t0 = nowS(); const first = await s.call('still', view); const t1 = nowS(); const second = once ? first : await s.call('still', view); const t2 = nowS();
         const info = await s.call('info');
@@ -62,7 +63,7 @@ const u = job.all();
 const loads = Object.entries(u).map(([k, v]) => ({ unit: k, loadSeconds: v.loadSeconds }));
 const any = Object.values(u)[0];
 const report = baseRecord({
-  what: 'npm run budget', commandLine: 'npm run budget' + (process.argv.length > 2 ? ' -- ' + process.argv.slice(2).join(' ') : ''),
+  what: 'npm run budget', codeHash: code, commandLine: 'npm run budget' + (process.argv.length > 2 ? ' -- ' + process.argv.slice(2).join(' ') : ''),
   view, seed: config.seed, preset: 'heavy-test', finished: !job.stopped,
   drawing: any ? { glRenderer: any.glRenderer, browser: any.browser, extensionsUsed: any.extensionsUsed, offOriginRequests: any.offOriginRequests } : null,
   disk: checkDisk(config, 0),
@@ -80,5 +81,6 @@ for (const t of tiers) for (const s of sizes) { const m = measures[t][s.name]; i
 if (report.estimates.wholeFilmPreview) console.log(`whole-film preview: ${report.estimates.wholeFilmPreview.hoursOneProcess} h in one process (WORKED OUT)`);
 if (report.estimates.finalRender) console.log(`final render: ${report.estimates.finalRender.hoursOneProcess} h in one process (WORKED OUT)`);
 job.say(job.stopped ? 'NOT FINISHED: run the same command again to go on from where it stopped' : 'budget finished');
+console.log(`code ${code}`);
 console.log(join(dir, 'budget.json'));
 if (job.stopped) process.exitCode = 3;
