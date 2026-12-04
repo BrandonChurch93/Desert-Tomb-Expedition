@@ -80,6 +80,15 @@ Two faults of the rooms as they stand on `main` showed in those views and are de
   six-sided cones, coloured by height; fire is still the only thing that glows.
 - `origin/main` (`1246ca89`) merged in; one conflict in `src/main.ts` (both sides' waits kept).
 
+Seen in the round 2 in-world stills (`bridge_world_r2.png`, `keyroom_world_r2.png`, unmarked):
+
+- The two grey wedges are gone; the fires are tongues; the joints read as thin warm lines.
+- The stone still reads orange in the world: the units' fire lights are deep orange, the albedo is not.
+- The bevel reads as a pale rim on the near blade, faintly on the middle one, and not on the far right one,
+  whose near face is in shadow (the fires stand behind it and the room has no reflection capture).
+- The pedestal's cornice and sunk band are in the P07 frame; its stepped plinth is below the frame's lower edge.
+- The yoke's lower 2 cm still takes the blade's sun and bevel colours (a small flaw of the metal sheet).
+
 ## Where this differs from the order's words
 
 - The order names `area5_bridge` and `area6_keyroom`; the layout's ids are `"5"` and `"6"`, the units `bridge`
