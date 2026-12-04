@@ -1,6 +1,7 @@
 # Stills of the burial chamber from the working .blend that build_burial.py leaves under out/work/burial/.
-# Run: blender --background --python pipeline/blender/burial/render_burial.py -- <clay|beauty> <room|sarcophagus> <out.png>
-# The room view is the camera of S10 in world/layout.json; the sarcophagus view is CHOSEN, inside the chamber.
+# Run: blender --background --python pipeline/blender/burial/render_burial.py -- <clay|beauty> <room|raised|sarcophagus> <out.png>
+# room: the walker's still of S10's camera (same place in plan and heading, at eye height, since the layout's raised
+# camera looks over the 2.6 m doorway's lintel); raised: S10's camera as solved; sarcophagus: CHOSEN, inside the chamber.
 # Unmarked: nothing is drawn on the picture. Stills are never committed.
 import bpy, sys, os, json, math
 from mathutils import Vector
@@ -12,7 +13,10 @@ A = next(a for a in L['areas'] if a.get('unit') == 'burial'); C = A['cameras'][0
 def P(x, y, z): return Vector((x, -z, y))
 sc = bpy.context.scene
 bpy.data.objects['burial_all'].hide_render = False
-if view == 'room': eye, at, vfov = C['p'], C['look_at'], C['vfov_deg']
+EYE_M = 1.65   # walk.eyeHeightM above the floor
+if view == 'raised': eye, at, vfov = C['p'], C['look_at'], C['vfov_deg']            # the camera of S10 as the layout solves it
+elif view == 'room':                                                               # the walker's still: same place in plan, same heading
+    eye = [C['p'][0], A['floor_level'] + EYE_M, C['p'][2]]; at = [C['look_at'][0], A['floor_level'] + 1.2, C['look_at'][2]]; vfov = C['vfov_deg']
 else: eye, at, vfov = [-1.9, -1.55, -106.9], [0.1, -2.55, -110.1], 42.0
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 cam.location = P(*eye); cam.rotation_euler = (P(*at) - P(*eye)).to_track_quat('-Z', 'Y').to_euler()
@@ -33,7 +37,7 @@ if mode == 'clay':
     area((-1.5, 0.3, -107.0), (0.5, -3.0, -110.5), 2.5, 900); area((2.2, -0.6, -106.0), (0, -2.6, -110.2), 2.0, 350); area(eye, at, 1.0, 250)
     sc.cycles.samples = 40; sc.view_settings.view_transform = 'Standard'
 else:
-    sc.cycles.samples = 72; sc.view_settings.exposure = float(os.environ.get('BURIAL_EXPOSURE', '0.0'))
+    sc.cycles.samples = int(os.environ.get('BURIAL_SAMPLES', '32')); sc.view_settings.exposure = float(os.environ.get('BURIAL_EXPOSURE', '0.0'))
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGB'; sc.render.filepath = out
 bpy.ops.render.render(write_still=True)
 open(out + '.done', 'w').write('ok\n')

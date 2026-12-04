@@ -20,6 +20,7 @@ export const BURIAL_CHAMBER_METAL_SHARE = 1.0;
 /** The staging meshes in code that the loaded hall and sarcophagus stand in for (src/world/burial/geometry.ts). */
 export const BURIAL_CHAMBER_STAGING_MESH_NAMES: readonly string[] = [
   'burial_floor_sandstone',
+  'burial_floor_grit',
   'burial_walls_gold',
   'burial_sun_discs',
   'burial_star_ceiling_and_band',

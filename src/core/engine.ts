@@ -81,6 +81,17 @@ export const BURIAL_TEST_CAMERA = {
   vfovDeg: 43.94,
 } as const;
 
+/**
+ * The walker's still of the same unit (kit/04-LOOK.md: the same place in plan, the same heading, at walk eye height):
+ * S10's camera is a raised view, 3.1 m above the floor, and looks over the lintel of the 2.6 m doorway.
+ */
+export const BURIAL_WALKER_VIEW = 'burial.walker' as const;
+export const BURIAL_WALKER_CAMERA = {
+  p: [-0.01, -1.85, -102.839] as readonly [number, number, number],
+  lookAt: [0.035, -2.3, -112.593] as readonly [number, number, number],
+  vfovDeg: 43.94,
+} as const;
+
 export const PHASE3_CARRIED_TORCH_OFFSET: readonly [number, number, number] = [-0.35, 0.15, -0.55];
 export const PHASE3_STILL_TICK = 120;
 
@@ -1331,8 +1342,8 @@ export class Engine {
   }
 
   /** Configure `burial.test`: the burial chamber through its doorway from the camera of S10, its fires lit. */
-  setBurialTestView(): {
-    view: typeof BURIAL_TEST_VIEW;
+  setBurialTestView(walker = false): {
+    view: typeof BURIAL_TEST_VIEW | typeof BURIAL_WALKER_VIEW;
     tick: number;
     camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };
   } {
@@ -1359,8 +1370,9 @@ export class Engine {
     this.unmountToolsFromHands();
     this.syncBlockoutVisuals();
     this.carriedTorchActive = false;
-    const cam = this.setCamera(BURIAL_TEST_CAMERA.p, BURIAL_TEST_CAMERA.lookAt, BURIAL_TEST_CAMERA.vfovDeg);
-    return { view: BURIAL_TEST_VIEW, tick: PHASE3_STILL_TICK, camera: cam };
+    const spec = walker ? BURIAL_WALKER_CAMERA : BURIAL_TEST_CAMERA;
+    const cam = this.setCamera(spec.p, spec.lookAt, spec.vfovDeg);
+    return { view: walker ? BURIAL_WALKER_VIEW : BURIAL_TEST_VIEW, tick: PHASE3_STILL_TICK, camera: cam };
   }
 
   // ---- rendering ---------------------------------------------------------------------------------------------
@@ -1570,13 +1582,13 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
-      if (view === BURIAL_TEST_VIEW) {
-        this.setBurialTestView();
+      if (view === BURIAL_TEST_VIEW || view === BURIAL_WALKER_VIEW) {
+        this.setBurialTestView(view === BURIAL_WALKER_VIEW);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
       throw new Error(
-        `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${PHASE3_VIEWS.join(', ')}, ${BURIAL_TEST_VIEW}`,
+        `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${PHASE3_VIEWS.join(', ')}, ${BURIAL_TEST_VIEW}, ${BURIAL_WALKER_VIEW}`,
       );
     }
     if (view !== HEAVY_VIEW) throw new Error(`no view named "${view}" is built yet; Phase 0 builds one: ${HEAVY_VIEW}. The views of config views are built with their units.`);
