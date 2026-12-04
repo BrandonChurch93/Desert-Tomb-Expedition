@@ -1616,6 +1616,19 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === 'burial.mummy.close') {
+        // In-work check view of the wrapped body and the left offering mound (not a judged view): lid slid open (+x);
+        // the camera stands high on the -x side toward the door and looks down into the open half of the sarcophagus.
+        this.setPhase3View('gallery.look');
+        if (this.walkSim) {
+          this.walkSim.state.mechanisms.sarcophagusLidOpenProgress = 1;
+          this.walkSim.state.mechanisms.maskLifted = false;
+        }
+        this.blockout?.burialUnit?.setLidSlide(1);
+        this.setCamera([-1.3, -0.8, -107.7], [-1.1, -2.8, -110.3], 46.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (view === 'gallery.king1.close') {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');
