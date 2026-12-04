@@ -616,3 +616,13 @@ In work; nothing here is called built. Take baked from 14:57 (bake13: sixteen to
 - STATED, for the next bake: the floor's fills past torch 4 back up (20 / 45 / 32 W were too low; the floor at z -93 to
   -97 has a third of `LOOK`'s luminance), the right 2 wall fills up from 8 W, the glows that also light the walls
   (torch 2's at +0.70 and +1.75) not lower than before, the walls' field not darker.
+
+## Follow-up 16 (in work)
+
+- Main `bf8c2b4` and `04f8fb4` merged (logs only since `56d45b1`; the scene is the eleventh landing's). "Before" in
+  this round's tables is `aa8488a` as drawn for report 22.
+- Map, painted before the bake began, nothing after: the walls' field and dado back to follow-up 14's
+  ([28, 43, 70], [62, 40, 36]); the file is byte for byte `aac8e06`'s. Beams, ceiling, plinths as in `aa8488a`.
+- Bake: the far floor's fills 32 / 82 / 100 W; the right wall behind the first king 1.16 of the torches 2, the left
+  0.50; overhead as it stood (notes in `EMITTER.md`).
+- Not begun: a full bake with other kings' models (`ARCH_KINGS`); KTX2 and levels of detail (they wait, by the lead).

@@ -258,3 +258,23 @@ What is new in `bake_lightmaps.py`, all of it the picture's dark put into the sh
 STATED: the factor and the shades are set by eye and by `LOOK`'s medians at one view. From torch 5 on the pool on the
 soffit over each flame is about half of that over torches 2 and 3; whether that reads right when the camera walks the
 hall is not judged here.
+
+## Follow-up 16: the walls and the far floor back up, overhead as it stood (in work)
+
+The eleventh landing (main `fb53b45`, seven kings' models, new shafts) left `look.json` alone and darkened the picture
+all the same; follow-up 15's watts and paint had been set under the tenth. MEASURED at `gallery.look` with `aa8488a`
+(median luminance ours / `LOOK`): the aisle's floor 0.76 at z -86.1 to -89, 0.54 to -93, 0.33 to -97; the wall behind
+the first kings 0.91 left and 0.81 right in the blue field, 0.83 and 0.73 in the dado.
+
+- The floor's fills past torch 4: 32 / 82 / 100 W (20 / 45 / 32 before), still without bounce. Each fill lights
+  little but the floor under it (2 m over the sand, reach 5 m), so each was set by its own stretch of floor.
+- The walls' paint is follow-up 14's again (field [28, 43, 70], dado [62, 40, 36]): about 1.17 and 1.28 times the
+  luminance of follow-up 15's.
+- The wall behind the first right king (x over 4.0, z -72.8 to -77.4) takes 1.16 of the light of the two torches 2
+  (`ARCH_ZONE_R` 0.16), by the same nodes as the left wall's shade; MEASURED in a trial at 256 texels with torch
+  right 2 and 0.6 in its place: 1.23 to 1.30 times that torch's light on that stretch, nothing else moved. The left
+  wall there takes 0.50 (0.55 before; `ARCH_ZONE_A` 0.50), against the lighter paint.
+- Overhead nothing is changed: the shade (`ARCH_OVER_A` 0.92), the factor (beams 0.72, ceiling 0.80), the glows.
+
+STATED: the lift on the right wall is the picture's light put into the sheet, as the left wall's shade is; no flame
+lights one wall more than the other.
