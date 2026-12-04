@@ -890,9 +890,11 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
+- `/root/blind_reviewer_5` (fresh blind reviewer, read-only): scoring unified Round 4 stills (`4ccd4734`) against `LOOK` & `S08` to ~4:26 AM MT.
+- `/root/blind_reviewer_6` (fresh blind reviewer, read-only): second independent blind review of unified Round 4 stills (`4ccd4734`) against `LOOK` & `S08` to ~4:26 AM MT.
 - `/root/gallery_bay1_blender_builder` (own machine): Gallery surface r4 (`28aa5185`, golden-ochre sand, chiseled flagstones, jewel capitals, lapis walls, royal starry ceiling) merged onto `main`; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): running Task 35 (unified Round 4 build, dist-check, and 2720x1530 `gallery.look` + `gallery.test` stills on `main`) to ~4:14 AM MT.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 35 unified r4 stills (`4ccd4734`) verified; running Task 36 (`agent/task36-gate-alignment`: fix `phase3-gate.test.mjs` & rule 56 manifest check) to ~4:28 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
@@ -1767,6 +1769,7 @@ none
   - 3:47 AM MT: merged Gallery surface r4 (28aa5185) and hero kings r4 (3e560fbf) onto main with zero conflicts; waiting on torchFire r4b & King 8 feet r4.
   - 3:54 AM MT: merged Gallery flames r4b (b60cc5d) onto main; 4 of 5 Round 4 Gallery branches unified on main; waiting on King 8 sculpted feet; prepared Status 76 (WIP 160-163, LOOK).
   - 4:03 AM MT: merged king7 sculpted bare feet r4 (be055ee7) onto main; all 5 Round 4 Gallery branches unified; dispatched Task 35 unified stills for fresh blind review.
+  - 4:16 AM MT: verified Task 35 unified r4 stills (4ccd4734); spawned 2 fresh blind reviewers (blind_reviewer_5 & blind_reviewer_6) and dispatched Task 36 gate alignment.
 
 ## From planning (Dec 1, 2026)
 
