@@ -21,9 +21,10 @@ HAND_FILL_MM, HAND_STEPS = 11.0, 6                   # how far the ribbons are f
 HANDLE_GROW = 1.7                                    # the fans' handles, thicker about their own line
 TRIM_STANDOFF = 0.3                                  # how far the rim and the hem band stand off the cloth, of what they did
 ROBE_DEPTH = 0.86                                    # the robe's depth front to back, of what it was
-LEAVES_PER_ROW = 5                                   # T-D: one broad leaf in front, two flared at the sides, two behind them in the gaps
+LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front (at 0, 0.05 and 0.08 of the height from the middle): one leaf in front, two behind it in the gaps, two at the sides
+TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.00, 1.33   # T-D: the crown's width over the head's, at its foot and across its tips
 FEET_GROW = (1.28, 1.16, 1.42)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
-BEAD_GROW = 1.6
+BEAD_GROW = 1.35
 
 
 def ss(a, b, x):
@@ -250,31 +251,39 @@ G[:] = G + wgt[:, None] * (grown - G)
 log['feet'] = {'grow_x_y_z': list(FEET_GROW), 'about_x': fx, 'size_before_m': before, 'size_after_m': [float(np.ptp(G[low, k])) for k in range(3)], 'toe_x': float(G[low, 0].max()), 'heel_x': float(G[low, 0].min())}
 band_top = float(SOLE_Y + s * (beads_top - SOLE_Y))
 ccx = CENTRE[0] + s * (ccx - CENTRE[0])
-ax, az = ax0 * s, az0 * s
 
-# ---- 4. the leaves: two rows of thin, cupped, ribbed leaves that flare and part halfway up ----
+# ---- 4. the leaves: slim, pointed leaves standing close as one bundle on the head's dome, the tips curling outward ----
+# T-D (measure_td.py): the crown at its foot is as wide as the head (1.00), and across its tips 1.33 of the head.
 NU, NT = 12, 26
 y0 = band_top - 0.035 * s
-rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=0.84, h=0.93, off=0.5)]     # the front row (one leaf faces forward), then the row behind it in the gaps
+headm = main & (G[:, 1] < band_top - 0.02) & (G[:, 1] > band_top - 0.24) & (np.abs(G[:, 2] - cz) < 0.30)
+head_half = float(np.abs(G[headm, 2] - cz).max())
+CUP = 0.014 * s
+ring_z = TD_CROWN_FOOT_OVER_HEAD * head_half - CUP                 # the ring the leaves stand on: across
+ring_x = 1.10 * ring_z                                             # and front to back, a little longer, as the head is
+tip_out = 1.12 * (TD_CROWN_TOP_OVER_HEAD * head_half - ring_z)     # how far the tips stand out from the ring (the tips are points: a little is lost to their sides)
+ax, az = ring_x, ring_z
+rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=0.88, h=0.95, off=0.5)]     # the front row (one leaf faces forward), then the row behind it in the gaps
 leaf_P, leaf_N, leaf_uvw, leaf_I, leaf_id = [], [], [], [], []
 nv = 0
 for ri, row in enumerate(rows):
     Hl = (TOP_Y - y0) * row['h']
     for k in range(LEAVES_PER_ROW):
         phi0 = 2 * np.pi * (k + row['off']) / LEAVES_PER_ROW
-        w0 = 2 * np.pi / LEAVES_PER_ROW * 0.57                     # half width at the foot, a little over half a step: the feet lap
+        w0 = 2 * np.pi / LEAVES_PER_ROW * 0.43                     # half width at the foot, 31 degrees (T-D's front leaf: 29); with the row behind, the bundle closes
         u = np.linspace(-1, 1, NU + 1)[None, :].repeat(NT + 1, 0)
         t = np.linspace(0, 1, NT + 1)[:, None].repeat(NU + 1, 1)
-        prof = (1 + 0.22 * t) * (1 - t ** 4.5)                     # a broad leaf: full to four fifths of its height, then round shoulders to a small point (T-D)
+        prof = (1 + 0.20 * t) * (1 - t ** 2.6)                     # a slim leaf that narrows from two thirds of its height to a point (T-D)
         phi = phi0 + u * w0 * prof / (1 + 0.30 * t ** 1.5)         # (the ring grows as it rises, so the angle shrinks)
-        flare = (0.27 * t ** 1.5 + 0.05 * t ** 5) * az          # the leaves lean out and the tips curl (metres)
-        cup = 0.026 * s * (1 - u ** 2) * prof + 0.0045 * np.exp(-(u / 0.10) ** 2) * (1 - t ** 6)   # cupped, with a raised rib
+        flare = (0.68 * t ** 1.5 + 0.32 * t ** 6) * tip_out        # the leaves lean out and the tips curl outward (metres)
+        cup = CUP * (1 - u ** 2) * prof + 0.004 * np.exp(-(u / 0.16) ** 2) * (1 - t ** 6)   # cupped, with a raised rib
+        droop = 0.030 * s * t ** 7                                 # the curled tip turns over a little
         for side in (0, 1):
             thick = 0.005 * (1 - u ** 4) * (1 - t ** 8)
             dirx, dirz = np.cos(phi), np.sin(phi)
             el = 1.0 / np.sqrt((dirx / ax) ** 2 + (dirz / az) ** 2)        # the ring's radius that way
             rad = el * row['rad'] + flare + cup - (thick if side else 0.0)
-            X = np.stack([ccx + rad * dirx, y0 + Hl * t + 0 * u, cz + rad * dirz], -1)
+            X = np.stack([ccx + rad * dirx, y0 + Hl * t - droop + 0 * u, cz + rad * dirz], -1)
             idx = nv + np.arange((NT + 1) * (NU + 1)).reshape(NT + 1, NU + 1)
             a, b, c, d_ = idx[:-1, :-1].ravel(), idx[:-1, 1:].ravel(), idx[1:, 1:].ravel(), idx[1:, :-1].ravel()
             tri = np.concatenate([np.stack([a, c, b], 1), np.stack([a, d_, c], 1)]) if side == 0 else np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d_], 1)])
@@ -301,8 +310,13 @@ for k in range(3):
 LN /= np.maximum(np.linalg.norm(LN, axis=1, keepdims=True), 1e-12)
 LT = np.cross(up, LN)
 LT /= np.maximum(np.linalg.norm(LT, axis=1, keepdims=True), 1e-9)
+LP[:, 1] += TOP_Y - LP[:, 1].max()                            # the tips' turn-over is taken back, so the highest point stands at the top
 log['leaves'] = {'count': 2 * LEAVES_PER_ROW, 'triangles': int(len(LI)), 'thickness_mm': 5.0, 'height_m': float(TOP_Y - y0), 'top_y': float(LP[:, 1].max())}
 log['crown_over_height'] = float((LP[:, 1].max() - band_top) / HEIGHT)
+lowm, topm = LP[:, 1] < y0 + 0.12 * (TOP_Y - y0) + 0.06, LP[:, 1] > TOP_Y - 0.06
+log['crown_width'] = {'head_half_m': head_half, 'foot_half_m': float(np.abs(LP[lowm, 2] - cz).max()), 'tips_half_m': float(np.abs(LP[topm, 2] - cz).max()),
+                      'foot_over_head': float(np.abs(LP[lowm, 2] - cz).max() / head_half), 'tips_over_head': float(np.abs(LP[topm, 2] - cz).max() / head_half),
+                      'ring_half_x_m': float(ax), 'ring_half_z_m': float(az), 'TD_foot_over_head': TD_CROWN_FOOT_OVER_HEAD, 'TD_tips_over_head': TD_CROWN_TOP_OVER_HEAD}
 
 # ---- 5. normals and tangents of the gold figure stay (a uniform scale leaves them true) ----
 np.savez(OUT + '/geom.npz', LP=LP, LN=LN, LT=LT, LI=LI, Luvw=Luvw, Lid=Lid, n_gold=len(G), crown_v=crown_v,

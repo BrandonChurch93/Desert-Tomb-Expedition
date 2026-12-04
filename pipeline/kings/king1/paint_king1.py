@@ -78,12 +78,24 @@ Luvw, Lid = g['Luvw'], g['Lid']
 lu, lt, lprof = Luvw[:, 0], Luvw[:, 1], Luvw[:, 2]
 side = Lid % 2
 across = 0.5 + 0.5 * lu * lprof / 1.2                       # 0..1 across the leaf's own width
-# On the albedo sheet every leaf shares one small tile (a front and a back), folded at its rib, with texels as long as they are
-# broad (about 4.6 mm). The island is a long, low strip; a leaf stretched over its whole length had texels 0.3 mm by 5 mm and
-# drew in fine streaks across itself, and a leaf laid across the strip drew in streaks along itself.
-LEAF_LEN_PX, LEAF_GAP_PX = 117, 140
+# On the albedo sheet a leaf takes a tile four texels by four that lies inside ONE cell of the kings' grain (the shared gold
+# shader, src/world/gallery/kings/surface.ts, changes the gold's tone and roughness cell by cell, 900 and 240 cells across the
+# sheet's UV: 4.55 and 17.07 texels). A leaf laid over many of those cells drew them as square patches, about 21 mm each, on its
+# smooth metal; laid inside one cell it holds one tone. The four texels each way still carry the foot's soot, the rib and the rim.
+GRAIN_FINE, GRAIN_COARSE = RES / 900.0, RES / 240.0
+tiles = []
+ty = next(r for r in range(int(v0 * RES) + 4, int((v0 + dv) * RES) - 8) if (r % GRAIN_FINE) < 0.35 and (r % GRAIN_COARSE) < GRAIN_COARSE - 4.2)
+tx = int(u0 * RES) + 6
+while len(tiles) < 2 * len(np.unique(Lid // 2)) + 0:
+    if (tx % GRAIN_FINE) < 0.35 and (tx % GRAIN_COARSE) < GRAIN_COARSE - 4.2:
+        tiles.append(tx)
+        tx += 12
+    tx += 1
+assert tx < (u0 + du) * RES - 8, 'no room on the strip for the leaves\' tiles'
+tile_x = np.array(tiles)[Lid]                                  # one tile for each leaf's front and one for its back
 fold = np.abs(lu) * lprof / 1.2                             # 0 at the rib .. about 0.85 at the leaf's edge
-L_uv0 = np.stack([u0 + (side * LEAF_GAP_PX + 4 + LEAF_LEN_PX * lt) / RES, v0 + (0.04 + 0.92 * fold) * dv], 1)
+L_uv0 = np.stack([(tile_x + 0.5 + 3.0 * lt) / RES, (ty + 0.5 + 3.0 * np.clip(fold / 0.85, 0, 1)) / RES], 1)
+log['leaf_tiles'] = {'row': int(ty), 'first_columns': [int(v) for v in tiles[:4]], 'count': len(tiles), 'grain_cell_texels': [GRAIN_FINE, GRAIN_COARSE]}
 cell = np.array(cells)[Lid]
 L_uv1 = np.stack([(cell[:, 0] + 3 + across * (CW - 6)) / LRES, (cell[:, 1] + 3 + (1 - lt) * (CH - 6)) / LRES], 1)
 
@@ -206,23 +218,19 @@ log['gold'] = {'texels_aged': int(metal.sum()), 'median_srgb8_before': gold_srgb
                'crease_share(cav>0.5)': float((cp[metal] > 0.5).mean()), 'median_srgb8_after': np.median(alb[rows[metal], cols[metal]], 0).tolist()}
 
 # ---- the leaves' own island ----
-LA = np.stack([lu, lt, lprof, side.astype(float), (Lid // 2).astype(float)], 1)
+LA = np.stack([lu * lprof / 1.2, lt, lprof, side.astype(float), (Lid // 2).astype(float)], 1)
 rows, cols, val, exact = raster(L_uv0, g['LI'], LA, RES, expand=3.0)
-u_, t_, sd = np.abs(val[:, 0].astype(np.float64)), val[:, 1].astype(np.float64), val[:, 3] > 0.5      # folded at the rib: one half serves both
-Q = np.stack([u_ * 0.12, t_ * 0.5, 0 * u_], 1)
-tone = waves(Q, 31, n=12, lo=0.05, hi=0.4)
-grain = waves(Q, 32, n=14, lo=0.012, hi=0.05)
-crease = np.exp(-((np.abs(u_) - 0.17) / 0.07) ** 2) * (1 - t_ ** 4)          # the valley each side of the rib
-foot = np.clip(1 - t_ / 0.14, 0, 1)                                           # dust and soot where the leaves meet the band
-vein = 0.5 + 0.5 * np.cos(u_ * np.pi * 11 + 3.0 * (1 - t_) * np.sign(u_))
-rim = np.clip((np.abs(u_) - 0.90) / 0.10, 0, 1)
-dark = np.clip(0.50 * crease + 0.65 * foot + 0.0 * vein * (1 - rim) + 0.25 * np.clip(tone * 1.5 - 0.2, 0, 1), 0, 1) * np.where(sd, 1.0, 0.9) + np.where(sd, 0.25, 0.0)
+u_, t_, sd = np.clip(np.abs(val[:, 0].astype(np.float64)) / 0.85, 0, 1), np.clip(val[:, 1].astype(np.float64), 0, 1), val[:, 3] > 0.5      # folded at the rib: one half serves both
+crease = np.where(np.abs(u_ - 0.33) < 0.2, 1.0, 0.0) * (1 - t_ ** 4)         # the valley each side of the rib (the tile's second texel across)
+foot = np.clip(1 - t_ / 0.30, 0, 1)                                           # dust and soot where the leaves meet the band (the tile's first texel along)
+rim = np.clip((u_ - 0.80) / 0.20, 0, 1)
+dark = np.clip(0.30 * crease + 0.75 * foot, 0, 1) * np.where(sd, 1.0, 0.9) + np.where(sd, 0.25, 0.0)
 a_new = gold_srgb[None] * (1 - 0.5 * dark[:, None]) + brown[None] * 0.5 * dark[:, None] * 0.8
-a_new *= (1 + 0.06 * tone + 0.08 * rim)[:, None]                       # no fine grain here: the island has few texels across a leaf, and grain drew as brushed streaks
+a_new *= (1 + 0.08 * rim)[:, None]
 a_new *= np.array(GOLD_TINT)[None]
 o_new = np.tile(gold_orm_med[None], (len(rows), 1))
 o_new[:, 0] = 205 * (1 - 0.45 * np.clip(0.8 * crease + foot, 0, 1))
-o_new[:, 1] = gold_orm_med[1] + GOLD_ROUGH_ADD8 + 255 * (0.16 * dark - 0.05 * rim + 0.03 * tone)
+o_new[:, 1] = gold_orm_med[1] + GOLD_ROUGH_ADD8 + 255 * (0.16 * dark - 0.05 * rim)
 lx, ly, lw, lh = log['leaf_island_albedo_px']                                # the island's ground is gold too, so that no black bleeds in at a leaf's edge
 alb[ly:ly + lh, lx:lx + lw, :3] = np.clip(gold_srgb * np.array(GOLD_TINT) * 0.85, 0, 255).astype(np.uint8)
 orm[ly:ly + lh, lx:lx + lw, :3] = np.clip(gold_orm_med + np.array([0, GOLD_ROUGH_ADD8, 0]), 0, 255).astype(np.uint8)
