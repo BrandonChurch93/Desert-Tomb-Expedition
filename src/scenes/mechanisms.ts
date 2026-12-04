@@ -115,8 +115,216 @@ export const CEILING_SPIKE_REST_HEIGHT_M = 2.4;
 
 /** Planning rate for escape rising sand: ~20 s to reach standing eye height (1.65 m) if walker stops. */
 export const ESCAPE_SAND_RISE_RATE_MPS = 1.65 / 20.0;
+
+/**
+ * Logged per-room sand rise rates (m/s) for a walker who stops or turns back in the escape
+ * (kit/08-BUILD-ORDER.md, Phase 4, step 2; kit/02-SUBJECT.md, How danger works).
+ * Each rate gives ~20 s to reach standing eye height (1.65 m) from 0 m.
+ */
+export const ESCAPE_ROOM_SAND_RISE_MPS: Record<Exclude<EscapeRoomId, 'outside'>, number> = {
+  burial: 0.086,   // 19.19 s to 1.65 m
+  gallery: 0.0825, // 20.00 s to 1.65 m
+  keyroom: 0.088,  // 18.75 s to 1.65 m
+  bridge: 0.0825,  // 20.00 s to 1.65 m (ledges only; never rises on span)
+  pillars: 0.08,   // 20.63 s to 1.65 m
+  ramp: 0.085,     // 19.41 s to 1.65 m
+};
+
 /** Time stalled / turning back on escape bridge span before stone breaks beneath walker. */
 export const ESCAPE_BRIDGE_STALL_FALL_S = 2.5;
+
+export interface EscapeBladeDropSpec {
+  readonly index: 0 | 1 | 2 | 3;
+  readonly name: string;
+  readonly bladeZ: number;
+  readonly triggerWalkerZ: number;
+  readonly landingPos: Vec3;
+}
+
+/**
+ * Logged drop schedule for the four pendulum blades in Area 5 during the escape.
+ * Going out (+z), the walker encounters blades 4 -> 3 -> 2 -> 1; each drops into the
+ * 12 m shaft when the walker is 2.2 m ahead of it, landing on the shaft floor (y = -15.15).
+ */
+export const ESCAPE_BLADE_DROPS: readonly EscapeBladeDropSpec[] = [
+  { index: 3, name: 'Bronze blade 4', bladeZ: -61.9, triggerWalkerZ: -64.1, landingPos: [0, -15.15, -61.9] },
+  { index: 2, name: 'Bronze blade 3', bladeZ: -60.4, triggerWalkerZ: -62.6, landingPos: [0, -15.15, -60.4] },
+  { index: 1, name: 'Bronze blade 2', bladeZ: -58.9, triggerWalkerZ: -61.1, landingPos: [0, -15.15, -58.9] },
+  { index: 0, name: 'Bronze blade 1', bladeZ: -57.4, triggerWalkerZ: -59.6, landingPos: [0, -15.15, -57.4] },
+] as const;
+
+export interface EscapeFallingPieceSpec {
+  readonly id: string;
+  readonly kind: 'king' | 'column' | 'ceiling_chunk';
+  readonly room: Exclude<EscapeRoomId, 'outside'>;
+  readonly name: string;
+  readonly triggerWalkerZ: number;
+  readonly landingPos: Vec3;
+  /** Axis-aligned horizontal half-extents [halfX, halfZ] at rest for walker-cylinder clearance check. */
+  readonly halfExtentsXZ: readonly [number, number];
+  readonly note: string;
+}
+
+/** Logged pre-broken gallery kings that topple in Area 7 while keeping the aisle passable. */
+export const ESCAPE_FALLEN_KINGS: readonly EscapeFallingPieceSpec[] = [
+  {
+    id: 'king_fallen_aisle',
+    kind: 'king',
+    room: 'gallery',
+    name: 'Fallen king across the aisle (King 2 in S12)',
+    triggerWalkerZ: -104.5,
+    landingPos: [0.677, -3.15, -101.137],
+    halfExtentsXZ: [1.55, 0.72],
+    note: 'Lands across right-center aisle; leaves left bypass x in [-2.6, -1.0] open.',
+  },
+  {
+    id: 'king_toppling_left',
+    kind: 'king',
+    room: 'gallery',
+    name: 'Toppling king on left flank (S12)',
+    triggerWalkerZ: -102.0,
+    landingPos: [-2.35, -3.15, -97.222],
+    halfExtentsXZ: [1.05, 0.55],
+    note: 'Pivots from [-1.158, -3.5, -97.222] toward left wall; leaves x in [-0.9, +2.0] open.',
+  },
+] as const;
+
+/** Logged Hall of Pillars (Area 4) columns that come down in the escape, keeping the central aisle clear. */
+export const ESCAPE_FALLEN_COLUMNS: readonly EscapeFallingPieceSpec[] = [
+  {
+    id: 'column_left_3',
+    kind: 'column',
+    room: 'pillars',
+    name: 'Column, left 3 (base [-3.9, -3.5, -42.5])',
+    triggerWalkerZ: -49.5,
+    landingPos: [-2.35, -2.6, -40.2],
+    halfExtentsXZ: [0.9, 2.8],
+    note: 'Falls along left aisle flank; leaves central aisle x in [-1.45, +3.0] passable.',
+  },
+  {
+    id: 'column_right_2',
+    kind: 'column',
+    room: 'pillars',
+    name: 'Column, right 2 (base [3.9, -3.5, -37.0])',
+    triggerWalkerZ: -43.5,
+    landingPos: [2.35, -2.6, -34.7],
+    halfExtentsXZ: [0.9, 2.8],
+    note: 'Falls along right aisle flank; leaves central aisle x in [-3.0, +1.45] passable.',
+  },
+  {
+    id: 'column_left_1',
+    kind: 'column',
+    room: 'pillars',
+    name: 'Column, left 1 (base [-3.9, -3.5, -31.5])',
+    triggerWalkerZ: -36.5,
+    landingPos: [-2.45, -2.6, -29.8],
+    halfExtentsXZ: [0.9, 1.8],
+    note: 'Falls along left flank near ramp foot; leaves central aisle x in [-1.55, +3.0] passable.',
+  },
+] as const;
+
+/** Logged ceiling chunks that drop beside the escape path (never on the walker). */
+export const ESCAPE_CEILING_CHUNKS: readonly EscapeFallingPieceSpec[] = [
+  {
+    id: 'chunk_burial_east',
+    kind: 'ceiling_chunk',
+    room: 'burial',
+    name: 'Burial chamber ceiling block',
+    triggerWalkerZ: -111.0,
+    landingPos: [1.85, -3.2, -108.5],
+    halfExtentsXZ: [0.45, 0.45],
+    note: 'Drops on east flank of burial chamber, clear of central sprint path.',
+  },
+  {
+    id: 'chunk_gallery_right',
+    kind: 'ceiling_chunk',
+    room: 'gallery',
+    name: 'Gallery painted ceiling chunk 1',
+    triggerWalkerZ: -95.0,
+    landingPos: [1.95, -3.2, -91.0],
+    halfExtentsXZ: [0.48, 0.48],
+    note: 'Drops beside right pillars, clear of central aisle.',
+  },
+  {
+    id: 'chunk_gallery_left',
+    kind: 'ceiling_chunk',
+    room: 'gallery',
+    name: 'Gallery painted ceiling chunk 2',
+    triggerWalkerZ: -85.0,
+    landingPos: [-1.95, -3.2, -80.5],
+    halfExtentsXZ: [0.48, 0.48],
+    note: 'Drops beside left pillars, clear of central aisle.',
+  },
+  {
+    id: 'chunk_pillars_right',
+    kind: 'ceiling_chunk',
+    room: 'pillars',
+    name: 'Hall of pillars ceiling block',
+    triggerWalkerZ: -51.0,
+    landingPos: [2.1, -3.2, -46.5],
+    halfExtentsXZ: [0.5, 0.5],
+    note: 'Drops near right column row, clear of central aisle.',
+  },
+  {
+    id: 'chunk_ramp_left',
+    kind: 'ceiling_chunk',
+    room: 'ramp',
+    name: 'Entry ramp lintel chunk 1',
+    triggerWalkerZ: -25.0,
+    landingPos: [-1.55, -2.1, -18.0],
+    halfExtentsXZ: [0.4, 0.4],
+    note: 'Drops against left ramp wall, clear of center climb.',
+  },
+  {
+    id: 'chunk_ramp_right',
+    kind: 'ceiling_chunk',
+    room: 'ramp',
+    name: 'Entry ramp lintel chunk 2',
+    triggerWalkerZ: -12.0,
+    landingPos: [1.55, -0.75, -7.0],
+    halfExtentsXZ: [0.4, 0.4],
+    note: 'Drops against right ramp wall, clear of center climb.',
+  },
+] as const;
+
+export const ALL_ESCAPE_FALLING_PIECES: readonly EscapeFallingPieceSpec[] = [
+  ...ESCAPE_FALLEN_KINGS,
+  ...ESCAPE_FALLEN_COLUMNS,
+  ...ESCAPE_CEILING_CHUNKS,
+];
+
+/**
+ * Checks whether any active falling piece in the escape intersects the walker's upright cylinder
+ * (radius = walk.bodyWidthM / 2 = 0.2 m). Returns the IDs of any intersecting pieces (must be empty).
+ */
+export function findFallingPieceWalkerHits(
+  walkerPos: Vec3,
+  walkerRadiusM: number,
+  m: MechanismState,
+): string[] {
+  if (!m.escapeActive) return [];
+  const hits: string[] = [];
+  const [wx, , wz] = walkerPos;
+  const checkPiece = (p: EscapeFallingPieceSpec): void => {
+    const cx = Math.max(p.landingPos[0] - p.halfExtentsXZ[0], Math.min(wx, p.landingPos[0] + p.halfExtentsXZ[0]));
+    const cz = Math.max(p.landingPos[2] - p.halfExtentsXZ[1], Math.min(wz, p.landingPos[2] + p.halfExtentsXZ[1]));
+    if (Math.hypot(wx - cx, wz - cz) < walkerRadiusM) {
+      hits.push(p.id);
+    }
+  };
+  for (let i = 0; i < m.escapeKingsToppled && i < ESCAPE_FALLEN_KINGS.length; i++) {
+    checkPiece(ESCAPE_FALLEN_KINGS[i]);
+  }
+  for (let i = 0; i < m.escapePillarsFallen && i < ESCAPE_FALLEN_COLUMNS.length; i++) {
+    checkPiece(ESCAPE_FALLEN_COLUMNS[i]);
+  }
+  for (const chunk of ESCAPE_CEILING_CHUNKS) {
+    if (wz >= chunk.triggerWalkerZ) {
+      checkPiece(chunk);
+    }
+  }
+  return hits;
+}
 
 /** Gallery z threshold where scorpion emerges (right pillar 7, world/layout.json & kit/02-SUBJECT.md). */
 export const SCORPION_TRIGGER_Z = -94.85;
@@ -135,12 +343,12 @@ export const ESCAPE_ROOM_THRESHOLDS: Record<Exclude<EscapeRoomId, 'burial'>, num
 
 /** The escape's room at a depth z into the tomb, by the thresholds above (a thing's room, as the walker's is found). */
 export function escapeRoomAtZ(z: number): EscapeRoomId {
-  if (z > ESCAPE_ROOM_THRESHOLDS.outside) return 'outside';
-  if (z > ESCAPE_ROOM_THRESHOLDS.ramp) return 'ramp';
-  if (z > ESCAPE_ROOM_THRESHOLDS.pillars) return 'pillars';
-  if (z > ESCAPE_ROOM_THRESHOLDS.bridge) return 'bridge';
-  if (z > ESCAPE_ROOM_THRESHOLDS.keyroom) return 'keyroom';
-  if (z > ESCAPE_ROOM_THRESHOLDS.gallery) return 'gallery';
+  if (z >= ESCAPE_ROOM_THRESHOLDS.outside) return 'outside';
+  if (z >= ESCAPE_ROOM_THRESHOLDS.ramp) return 'ramp';
+  if (z >= ESCAPE_ROOM_THRESHOLDS.pillars) return 'pillars';
+  if (z >= ESCAPE_ROOM_THRESHOLDS.bridge) return 'bridge';
+  if (z >= ESCAPE_ROOM_THRESHOLDS.keyroom) return 'keyroom';
+  if (z >= ESCAPE_ROOM_THRESHOLDS.gallery) return 'gallery';
   return 'burial';
 }
 
@@ -356,9 +564,9 @@ export function stepMechanisms(
 
     // Blades drop into shaft before walker reaches each on the way out (+z)
     if (walkerPos[2] >= -65.0 && walkerPos[2] <= -54.0) {
-      for (let i = 3; i >= 0; i--) {
-        if (walkerPos[2] >= BLADE_Z_POSITIONS[i] - 2.2) {
-          m.bladeFallen[i] = true;
+      for (const drop of ESCAPE_BLADE_DROPS) {
+        if (walkerPos[2] >= drop.triggerWalkerZ) {
+          m.bladeFallen[drop.index] = true;
         }
       }
     }
@@ -376,35 +584,50 @@ export function stepMechanisms(
         m.escapeBridgeStallS += dtSeconds;
       }
     } else {
+      // Once the walker clears onto the near ledge (z >= -56.0), the final span segment breaks away behind them
+      if (walkerPos[2] >= -56.0 && m.escapeFurthestRoom !== 'burial' && m.escapeFurthestRoom !== 'gallery' && m.escapeFurthestRoom !== 'keyroom') {
+        m.escapeBridgeSegmentsBroken = 5;
+      }
       m.escapeBridgeStallS = 0;
     }
 
-    // Visual collapse milestones (never land on walker; aisle stays passable)
+    // Visual collapse milestones (triggered by walker position; never land on walker; aisle stays passable)
     if (walkerPos[2] >= -104.5 && walkerPos[2] < -70.0) {
-      m.escapeKingsToppled = 2;
+      let kings = 0;
+      for (const k of ESCAPE_FALLEN_KINGS) {
+        if (walkerPos[2] >= k.triggerWalkerZ) kings += 1;
+      }
+      m.escapeKingsToppled = Math.max(m.escapeKingsToppled, kings);
     }
     if (walkerPos[2] >= -53.0 && walkerPos[2] < -28.0) {
-      m.escapePillarsFallen = 2;
+      let cols = 0;
+      for (const c of ESCAPE_FALLEN_COLUMNS) {
+        if (walkerPos[2] >= c.triggerWalkerZ) cols += 1;
+      }
+      m.escapePillarsFallen = Math.max(m.escapePillarsFallen, cols);
     }
 
-    // Tomb front follows the walker: collapses & chokes doorway as walker gets out (z > 0.5)
-    if (walkerPos[2] >= 0.5) {
-      m.escapeTombFrontCollapseProgress = Math.min(
-        1,
-        m.escapeTombFrontCollapseProgress + dtSeconds / 2.5,
+    // Tomb front follows the walker, not a clock:
+    // Doorway stays open while walker exits (z <= 3.2, clear of boulder heap z in [0.3, 3.0]),
+    // then collapses behind them monotonically as they move into the canyon court (z = 3.2 -> 8.2).
+    if (walkerPos[2] > 3.2) {
+      const targetCollapse = Math.min(1, (walkerPos[2] - 3.2) / 5.0);
+      m.escapeTombFrontCollapseProgress = Math.max(
+        m.escapeTombFrontCollapseProgress,
+        targetCollapse,
       );
     }
 
-    // Rising sand in current escape room:
-    // Gains on a walker who stops or turns back (~20 s to eye height);
+    // Rising sand in the room where the walker stands (never on bridge span, never outside doorway):
+    // Gains on a walker who stops or turns back at that room's logged rate (~20 s to 1.65 m eye height);
     // Never catches a walker who keeps moving toward the way out, however slowly.
-    if (m.escapeFurthestRoom !== 'outside' && !walkerOnBridgeSpan) {
-      const room = m.escapeFurthestRoom;
+    const walkerRoom = escapeRoomAtZ(walkerPos[2]);
+    if (walkerRoom !== 'outside' && !walkerOnBridgeSpan) {
       if (walkerMovingTowardExit) {
         // Gentle atmospheric rise capped well below eye height (0.45 m) while moving toward exit
-        m.escapeSandLevelM[room] = Math.min(0.45, m.escapeSandLevelM[room] + dtSeconds * 0.02);
+        m.escapeSandLevelM[walkerRoom] = Math.min(0.45, m.escapeSandLevelM[walkerRoom] + dtSeconds * 0.02);
       } else {
-        m.escapeSandLevelM[room] += ESCAPE_SAND_RISE_RATE_MPS * dtSeconds;
+        m.escapeSandLevelM[walkerRoom] += ESCAPE_ROOM_SAND_RISE_MPS[walkerRoom] * dtSeconds;
       }
     }
   }
