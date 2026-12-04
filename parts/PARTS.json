@@ -2641,15 +2641,15 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
-              "sha256": "1b94e6446689c62d7c3ad4941c557d350028daf1afb2621ef04a96d5bf8c6c20"
+              "sha256": "5bf46ae8832e880a994bb3194d6836731d7c2fa520ec51399c2157cf90f0f543"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_normal.png",
-              "sha256": "987076fdd7ee873656d723cc53059b223d12f9705ceca67a04b5b7844108c179"
+              "sha256": "c97c5818839556b446b73666692d9eb499f166994cda8e81d7945690b2f153e0"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_orm.png",
-              "sha256": "b2deecdd595d63728ef31f44942d19a029182bcf9a78a0bbbcac5ad611cd67ad"
+              "sha256": "e3f481fbf0c0f99abf37795a5608eb3078c0024efc58d45c305d0eb12ce45a6a"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -2711,16 +2711,28 @@
               "sha256": "47dec37d08fdd8a28f85bdd20185a5990f69c559ce82f87f65e9e022236eb401"
             },
             {
+              "path": "public/assets/gallery/architecture/maps/sand_albedo.png",
+              "sha256": "a9570eb67ab6d570710040745961a3cf993bc0bbbb87a24b01961d667ed7c70c"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/sand_normal.png",
+              "sha256": "88e447046f7afd825c18d14a54cad14cd5258754b9f4664fe379d33565670f1c"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/sand_orm.png",
+              "sha256": "9b4e9578a47181faa95a9b311f09e33b68dcc13d3653fadff94c13985ec4eead"
+            },
+            {
               "path": "public/assets/gallery/architecture/maps/floor_albedo.png",
-              "sha256": "cfd8b301bc1145eeb3e1fa367f25807ecbfb74bdc8572279f135d3c0415051cc"
+              "sha256": "fd6bd5b181dfe437071906d3507184fa998a27126f35d961482ae3fbd3feb209"
             },
             {
               "path": "public/assets/gallery/architecture/maps/floor_normal.png",
-              "sha256": "9b60b66b271fa298367335511b73cbe2ca43b46e37ceb3bb4c17723a5fe61f51"
+              "sha256": "6c59af9c39477038f00f267a018f5a5bd3dd9ad8bbdb0d1a48b1a00c6f0b70b7"
             },
             {
               "path": "public/assets/gallery/architecture/maps/floor_orm.png",
-              "sha256": "68361ca18266f98a7d1681bcb060b06e33e9d85bf330e659aa6ac6e093ffe9ac"
+              "sha256": "a8eef3e04884e5aeb0466e81e272e1e4d6e55deafee7f46d5f8af27073731f72"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -2767,15 +2779,15 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/ceiling_albedo.png",
-              "sha256": "7c22f2ee357cb7354f278f283da93835be83bd3368d315d98f520a09e78a639d"
+              "sha256": "731ece5459440edfb6f9250ae705075fea13f4db92818d96c889cb7d6afcf9c9"
             },
             {
               "path": "public/assets/gallery/architecture/maps/ceiling_normal.png",
-              "sha256": "c9c21359924bcf6637bb45e4f65727e6015b943e25184000426c0ccaf4e39ecb"
+              "sha256": "d3ce926b9fb6a6d8dfcaa2b78d82c42351610a492e8b7a7b2e48fa3fc062a6d2"
             },
             {
               "path": "public/assets/gallery/architecture/maps/ceiling_orm.png",
-              "sha256": "b133ddfb437d28bfabd3868d6d4bc51f49d73f549cb3007250831673f2b4d9fe"
+              "sha256": "98126f992344d5b7fa467dd774fec633a74b49bde9faf276e46d49485bc7ab7c"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -2881,15 +2893,15 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
-              "sha256": "1b94e6446689c62d7c3ad4941c557d350028daf1afb2621ef04a96d5bf8c6c20"
+              "sha256": "5bf46ae8832e880a994bb3194d6836731d7c2fa520ec51399c2157cf90f0f543"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_normal.png",
-              "sha256": "987076fdd7ee873656d723cc53059b223d12f9705ceca67a04b5b7844108c179"
+              "sha256": "c97c5818839556b446b73666692d9eb499f166994cda8e81d7945690b2f153e0"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_orm.png",
-              "sha256": "b2deecdd595d63728ef31f44942d19a029182bcf9a78a0bbbcac5ad611cd67ad"
+              "sha256": "e3f481fbf0c0f99abf37795a5608eb3078c0024efc58d45c305d0eb12ce45a6a"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -2939,15 +2951,15 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/wall_side_albedo.png",
-              "sha256": "6545ff9e179cf4585df016e466f033127f355133640eeeba9945152c2667ffe3"
+              "sha256": "27c8a56a517a64f963292fc4da1ac4d618a775f7c545da07c0daeadef8d18598"
             },
             {
               "path": "public/assets/gallery/architecture/maps/wall_side_normal.png",
-              "sha256": "71ad5e17a75eb0e7c22c244224e280d57074304101bdd5652ebce3818ecf1740"
+              "sha256": "7df475584caeef3cdeb10cca63c11c2257e2c4e272e1d9d435a7e871f6489090"
             },
             {
               "path": "public/assets/gallery/architecture/maps/wall_side_orm.png",
-              "sha256": "1d86914c71be1ad23dcf15cdf9f14955b4385a91f3b05b3aa4bff295597b55dc"
+              "sha256": "5d891047dd3d3c769b5eb85f5b2d974f8bdb87310ddfa2b28ce10b14b145282c"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -4151,7 +4163,7 @@
             "src/hands/textures.ts": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088",
             "src/hands/tools.ts": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
           },
-          "note": "Staging in code, a stand-in: code is the planned method (kit/03-METHOD.md, Words in the world), but two requirements do not hold yet \u2014 letters are drawn 64 px high on a 146 px canvas covering ~256 px at film height 2160 (~1.75 frame px per letter px, not sharp at film tier), and the face uses the machine's own Georgia/Times New Roman instead of a bundled SIL OFL font loaded before capture."
+          "note": "Staging in code, a stand-in: code is the planned method (kit/03-METHOD.md, Words in the world), but two requirements do not hold yet — letters are drawn 64 px high on a 146 px canvas covering ~256 px at film height 2160 (~1.75 frame px per letter px, not sharp at film tier), and the face uses the machine's own Georgia/Times New Roman instead of a bundled SIL OFL font loaded before capture."
         }
       ]
     }
