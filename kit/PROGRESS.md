@@ -389,7 +389,7 @@ Quality clock of Desert Tomb Expedition, Dec 3, 2026, 8:54 PM MT
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
 - Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 16.71 h.
-- Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
+- Last status: Status 57, Dec 3, 2026, 9:39 PM MT (next due 10:09 PM MT, not before 9:49 PM MT).
 - This tick added 0.0 minutes to the quality clock and 0.0 minutes to the build time (no tick for 341 minutes, more than 60: no task is taken to have been running, nothing counted).
 ```
 
@@ -878,18 +878,18 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): follow-up 30 running to ~10:20 PM MT on `agent/gallery-fire` (`a154f00`; King 1 `a57f55e`): diagonal torch light shafts and low floor dust.
+- `/root/gallery_bay1_blender_builder` (own machine): bay 1 flames & lit air; `agent/gallery-fire` at `59dc1ab` (never merged); follow-up 31 to ~10:38 PM MT (low dust, doorway, right shaft).
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 24 running to ~10:20 PM MT on `agent/gallery-landing` (`c525462e` landed at `c7fe5b1`): pulling `a154f00`/`a57f55e`, tuning pillars, dust, walls.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
-- `/root/king7_mpfb_figure_builder` (own machine): King 7 of `T-E`, MPFB route; `agent/king7-mpfb` at `924fb11` (never merged to `main`); round 17 running to ~9:55 PM MT (eye lighting, gold finish).
-- `/root/king2_mpfb_figure_builder` (own machine): King 2 of `T-D`, MPFB route; `agent/king2-mpfb` at `ef43af1` (never merged to `main`); follow-up 16 running to ~9:55 PM MT (eyes/mouth, lapis beard, gold hollows).
-- `/root/king6_mpfb_figure_builder` (own machine): King 6 of `T-E`, MPFB route; `agent/king6-mpfb` at `8a7542f` (never merged to `main`); follow-up 15 running to ~9:55 PM MT (seamless eyelids, calm mouth/moustache, specks).
-- `/root/king3_mpfb_figure_builder` (own machine): King 3 of `T-D`, MPFB route; `agent/king3-mpfb` at `be9a936` (never merged to `main`); round 20 running to ~9:55 PM MT (smooth brow/rim, thicker rays, collar, shoulder).
-- `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `f69e8aa` (never merged); follow-up 13 report received 9:24 PM MT, waits for review.
+- `/root/king7_mpfb_figure_builder` (own machine): King 7 of `T-E`, MPFB route; `agent/king7-mpfb` at `bdec232` (never merged); round 18 running to ~10:30 PM MT (far-eye hidden skin, gold mark width).
+- `/root/king2_mpfb_figure_builder` (own machine): King 2 of `T-D`, MPFB route; `agent/king2-mpfb` at `3c2d5c3` (never merged); follow-up 17 to ~10:42 PM MT (sheet lapis beard, forehead, arms).
+- `/root/king6_mpfb_figure_builder` (own machine): King 6 of `T-E`, MPFB route; `agent/king6-mpfb` at `f816d82` (never merged); follow-up 16 to ~10:38 PM MT (moustache, lids, crown, bay1 prune).
+- `/root/king3_mpfb_figure_builder` (own machine): King 3 of `T-D`, MPFB route; `agent/king3-mpfb` at `e523cc5` (never merged); round 21 to ~10:37 PM MT (flat collar, gold, blade bands).
+- `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `f69e8aa` (never merged); follow-up 14 running to ~10:30 PM MT (right wall, soffits, floor, bake).
 - `/root/headset_session_builder` (own machine): session inputs, emulator `iwer` 2.9.2 only; `agent/headset-session` at `0df0ca2` (`9fc9382` joined in audit); follow-up 13 running to ~9:55 PM MT (hands, messages part 3 on `a3ca19a`).
-- `/root/king8_mpfb_figure_builder` (own machine): King 8 of `T-E` (right 3, blue star robe, tall crown), MPFB route; `agent/king8-mpfb` (never merged); round 1 to ~10:02 PM MT.
-- `/root/king4_mpfb_figure_builder` (own machine): King 4 of `T-D` (left 4), MPFB route; `agent/king4-mpfb` at `7d7ee55` (never merged); round 1 received 9:24 PM MT, waits for review.
+- `/root/king8_mpfb_figure_builder` (own machine): King 8 of `T-E` (right 3), MPFB route; `agent/king8-mpfb` at `3a31d11` (never merged); round 2 to ~10:35 PM MT (lapis, band, face, mirror).
+- `/root/king4_mpfb_figure_builder` (own machine): King 4 of `T-D` (left 4), MPFB route; `agent/king4-mpfb` at `7d7ee55` (never merged); round 2 running to ~10:30 PM MT (plumes, stalks, face, feet).
 
 ## Rounds
 
@@ -1662,6 +1662,12 @@ none
   - 9:26 PM MT: follow-up 29 received (a154f00 soft flames, a57f55e King 1 robe, 4 stills sha256 match); supplied Task 24 (audit) and follow-up 30 (fire light shafts/dust) to ~10:20 PM MT.
   - 9:26 PM MT: arch f13 (f69e8aa) and King 4 r1 (7d7ee55) arrived at 9:24 PM MT after tick; stills archived, review and next orders in next turn.
   - 9:26 PM MT: the fifty-sixth status made with Task 23 hall look, Look Pick, Kings 6/3 close, follow-up 29 flame close, and blockout walk; ledger total 2,085/3,000; clock ticked; manager mail follows.
+  - 9:29 PM MT: verified & inspected arch f13 (f69e8aa), King 4 r1 (7d7ee55), King 7 r17 (bdec232) (10/10 sha256 match); supplied f14, r2, r18 to ~10:30 PM MT; all 10 builders running.
+  - 9:34 PM MT: verified & inspected King 8 r1 (3a31d11, 56,312 tris, 2/2 sha256 match); supplied r2 to ~10:35 PM MT (deeper lapis, flatter band, face, mirror); 10/10 active.
+  - 9:36 PM MT: verified & inspected King 3 r20 (e523cc5, 4/4 sha256 match); supplied r21 to ~10:37 PM MT (flat collar, gold/left arm, blade bands); 10/10 active.
+  - 9:38 PM MT: verified & inspected bay1 f30 (59dc1ab, diagonal shafts + billowing dust) & King 6 f15 (f816d82); dispatched f31 & f16; prepared Status 57 (WIP 95-97).
+  - 9:41 PM MT: compaction, the sixty-fourth; the picture check passed. Cut ~9:29 PM MT; card read whole at 9:40 PM MT after opening stills and Status 57 (fault logged; no paid call or publish).
+  - 9:41 PM MT: verified & inspected King 2 f16 (3c2d5c3, 4/4 sha256 match); dispatched f17 to ~10:42 PM MT (sheet lapis beard, forehead/moustache, arm contrast); 10/10 active.
 
 ## From planning (Dec 1, 2026)
 
