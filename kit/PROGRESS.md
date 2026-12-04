@@ -845,7 +845,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB, 544 MB free at 10:39 PM MT, Dec 3 after clearing 540 MB caches/old status copies (manager told); heavy work on helpers; planning folders untouched.
+- The lead's disk: 20 GB, 975 MB free at 10:47 PM MT, Dec 3 after pruning 424 superseded PNGs (1.6 GB) and git prune-packed (428 MB); manager told; planning untouched.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -880,7 +880,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): fire `66b8ef9` done (joining Task 25); pivoting to MPFB player hands on `agent/hands-mpfb` to ~10:55 PM MT.
+- `/root/gallery_bay1_blender_builder` (own machine): MPFB player hands on `agent/hands-mpfb` at `95696c9` (never merged, 9,860 tris, 7 grips); round 2 to ~11:47 PM MT (darker skin, smooth knuckles).
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 25 landed (`d33a87a`); Task 26 to ~11:12 PM MT (join King 5 `e33b814` for 8/8 kings, King 2 `e1e570f`, arch f14, haze/King 1 tune).
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
@@ -1684,6 +1684,8 @@ none
   - 10:33 PM MT: prepared Status 60 (WIP 104-106: hall + King 5 final king + Kings 7/6/3, LOOK, Preview 02); all 8 kings built, 10/10 builders running on 8-king join, scorpion, hands, mask, tools, burial.
   - 10:39 PM MT: read step.py remove whole; cleared 540 MB duplicate status copies and npm/pip/browser caches (544 MB free; planning untouched); verified Scorpion r2 (3671c2b) & arch f15 (aa8488a), supplied r3/f16.
   - 10:41 PM MT: verified headset f14 (0a811e8, emulator iwer 2.9.2 only: walk & seal 18/18 pass, open-crate take-message check caught); authorized mend & dispatched f15 on 11th landing.
+  - 10:46 PM MT: pruned 424 superseded received PNGs (1,683,252,978 B / 1,605.3 MB freed; 975 MB free; list out/work/prune-lists/prune_dec3_2246.txt); git prune-packed 1.05 GiB->647.81 MiB (0 garbage); gc.auto=0 set.
+  - 10:46 PM MT: 10:38 PM disk-0 check: kit/PROGRESS.md intact, 6 r2237_* stills re-copied 6/6 sha256 match, git status clean save CLOCK.json; verified MPFB hands r1 (95696c9), supplied r2.
 
 ## From planning (Dec 1, 2026)
 
