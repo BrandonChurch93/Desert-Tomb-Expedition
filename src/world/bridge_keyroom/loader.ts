@@ -94,6 +94,12 @@ export const BK_KEYROOM_NODES = {
   spike: 'bk_keyroom_spike',
 } as const;
 
+/**
+ * Hidden too where the unit has them: flat sheets drawn without light, which read as a glow on dark walls
+ * ("nothing glows but fire"). The falling grains and motes stay.
+ */
+export const BK_KEYROOM_HIDDEN_IF_PRESENT: readonly string[] = ['keyroom_dust_sheets'];
+
 /** The part of the bridge unit the loader touches. */
 export interface BkBridgeTarget {
   readonly group: THREE.Object3D;
@@ -224,7 +230,10 @@ export function applyKeyroomBlender(
   const pedestal = nodeOf(model, BK_KEYROOM_NODES.pedestal);
   const slab = firstMesh(model, BK_KEYROOM_NODES.slab);
   const spike = firstMesh(model, BK_KEYROOM_NODES.spike);
-  const hide = BK_KEYROOM_HIDDEN.map((n) => byName(unit.meshes, n));
+  const hide = [
+    ...BK_KEYROOM_HIDDEN.map((n) => byName(unit.meshes, n)),
+    ...unit.meshes.filter((m) => BK_KEYROOM_HIDDEN_IF_PRESENT.includes(m.name)),
+  ];
   const slabMesh = byName(unit.meshes, 'keyroom_spiked_slab') as THREE.Mesh;
   const spikesMesh = byName(unit.meshes, 'keyroom_bronze_spikes') as THREE.Mesh;
 

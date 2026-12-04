@@ -1267,6 +1267,8 @@ export class Engine {
     m.keyRoomWallTorchesLit = [true, true];
     m.keyRoomCeilingDropM = view === 'keyroom.test' ? KEYROOM_TEST_CEILING_DROP_M : 0;
     m.keyRoomDoorDropProgress = 0;
+    // S06 is seen from the hall of pillars through its far door: the leaves stand open
+    m.pillarsFarDoorOpenProgress = 1;
 
     // underground: no daylight; the rooms' own fires light them
     this.blockout.setReadingTestLighting('dark');

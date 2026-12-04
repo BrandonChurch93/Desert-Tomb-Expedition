@@ -45,6 +45,21 @@ as built in code. `blenderReady` on each unit settles when that is decided; stil
 The engine gained two views, `bridge.test` and `keyroom.test` (named in `config/showcase.json`, not built on
 `main` before), with the layout's cameras.
 
+Two faults of the rooms as they stand on `main` showed in those views and are dealt with there:
+- `bridge.test`: the camera of S06 stands in the hall of pillars, and the hall's far door was shut in front of
+  it (a black picture). The view opens the leaves.
+- `keyroom.test`: `keyroom_dust_sheets` are flat sheets drawn without light; on dim walls they read as pale
+  glowing panels. They are hidden while the Blender-made parts are on (grains and motes stay).
+
+## Known gaps of round 1 (seen in the stills, beside the approved pictures, unmarked)
+
+- Block joints are too dark and too wide; the pictures' joints are fine and the faces more worn and chipped.
+- The blade reads brown with a bright brass sun; the picture's blade is darker, larger in the frame, with a
+  finer engraved sun and a heavier yoke.
+- The pedestal is a plain rounded block; the picture's is rough-hewn with chipped corners.
+- The spiked slab sits above the frame in P07 at the layout's 0.7 m drop; the picture shows its broken edge.
+- Sandstone goes orange under the rooms' fire lights; the pictures are paler and more golden.
+
 ## Where this differs from the order's words
 
 - The order names `area5_bridge` and `area6_keyroom`; the layout's ids are `"5"` and `"6"`, the units `bridge`

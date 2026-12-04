@@ -142,9 +142,9 @@ if WHICH == "bridge":
         c.hide_render = False
         c.location = W(L_CHAIN * math.sin(th), PIVOT_Y - L_CHAIN * math.cos(th), s["centre"][2])
         c.rotation_euler = (0.0, -th, 0.0)
-    fire((-2.1, -2.8, -64.2), 520.0, 0.30, 0.42)
-    fire((2.1, -2.8, -64.2), 520.0, 0.30, 0.42)
-    fire((-2.3, -3.05, -55.2), 420.0, 0.34, 0.40)
+    fire((-2.1, -2.8, -64.2), 300.0, 0.30, 0.42)
+    fire((2.1, -2.8, -64.2), 300.0, 0.30, 0.42)
+    fire((-2.3, -3.05, -55.2), 240.0, 0.34, 0.40)
 else:
     cam_p, cam_at, vfov = (-0.081, -1.973, -65.749), (-2.651, -2.565, -75.395), 48.59   # P07, world/layout.json
     hide(["bk_bridge"])

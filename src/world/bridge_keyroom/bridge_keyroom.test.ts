@@ -16,6 +16,7 @@ import {
   BK_BRIDGE_HIDDEN,
   BK_BRIDGE_NODES,
   BK_KEYROOM_HIDDEN,
+  BK_KEYROOM_HIDDEN_IF_PRESENT,
   BK_KEYROOM_NODES,
   makeBkMaterial,
   type BkManifest,
@@ -293,8 +294,10 @@ describe('bridge_keyroom: putting the parts on the key room', () => {
     const m = model();
     const applied = applyKeyroomBlender({ group: unit.group, meshes: unit.meshes }, m, testSource().source);
 
-    expect([...applied.hidden].sort()).toEqual([...BK_KEYROOM_HIDDEN].sort());
-    for (const name of BK_KEYROOM_HIDDEN) expect(unit.meshes.find((x) => x.name === name)!.visible, name).toBe(false);
+    expect([...applied.hidden].sort()).toEqual([...BK_KEYROOM_HIDDEN, ...BK_KEYROOM_HIDDEN_IF_PRESENT].sort());
+    for (const name of [...BK_KEYROOM_HIDDEN, ...BK_KEYROOM_HIDDEN_IF_PRESENT]) {
+      expect(unit.meshes.find((x) => x.name === name)!.visible, name).toBe(false);
+    }
     expect([...applied.swapped].sort()).toEqual(['keyroom_bronze_spikes', 'keyroom_spiked_slab']);
     expect([...applied.added].sort()).toEqual(
       [BK_KEYROOM_NODES.shell, BK_KEYROOM_NODES.doorframes, BK_KEYROOM_NODES.pedestal].sort(),
@@ -307,7 +310,9 @@ describe('bridge_keyroom: putting the parts on the key room', () => {
     expect(unit.spikedCeiling.position.y).toBeCloseTo(-1.2, 6);
 
     applied.undo();
-    for (const name of BK_KEYROOM_HIDDEN) expect(unit.meshes.find((x) => x.name === name)!.visible, name).toBe(true);
+    for (const name of [...BK_KEYROOM_HIDDEN, ...BK_KEYROOM_HIDDEN_IF_PRESENT]) {
+      expect(unit.meshes.find((x) => x.name === name)!.visible, name).toBe(true);
+    }
     expect(slab.geometry).toBe(before.slab);
     expect(spikes.geometry).toBe(before.spikes);
     expect(unit.group.children.length).toBe(before.children);
