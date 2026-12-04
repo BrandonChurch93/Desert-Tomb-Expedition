@@ -14,13 +14,13 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: land Task 48 unified r16 (~11:51 AM -> 2 blind reviewers) & King 2 Take 1 (~11:58 AM -> 2 blind reviewers vs T-D); watch manager partial-clone mail & Addendum 010 (~12:15 PM).
+  - (1) Next turn: land r17A Take 2 (~12:16 PM), r17B weathering (~12:15 PM) -> Task 49 unified r17, and King 2 Take 2 (~12:15 PM -> 2 blind reviewers vs T-D); watch Addendum 010 (~1:00 PM).
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Whether the steps before the cards of 12:48, 1:00, 1:17, 1:29, 6:41 and 9:37 AM MT ran before or after their cuts: looked up in the chat's record.
-  - (11) The ninety-eighth status: the last message of its turn, with the clock's tick, by 12:12 PM MT (30 minutes after the ninety-seventh's tick) and no sooner than 11:52 AM MT.
+  - (11) The ninety-ninth status: the last message of its turn, with the clock's tick, by 12:40 PM MT (30 minutes after the ninety-eighth's tick) and no sooner than 12:20 PM MT.
   - (17) Kept, not yet shown to Brandon: the bay's flame close and King 1 close of follow-up 27, King 2's face and world still, King 6's world still, closes of Kings 3 and 7, the architecture's broken plinth, older ones.
   - (19) Stills kept, unopened: clays and maps of Kings 2, 3, 6 and 7, King 3's feet, the audit's close of King 1 of task 20, the architecture's close of King 3, older closes and renders.
   - (22) The still tool rebuilds `dist/` only when `src/` changes (MEASURED by two builders): mended in task 10; until then every builder builds fresh before each still; whether earlier stills of the hall were stale: UNKNOWN.
@@ -411,6 +411,7 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 
   - 11:17 AM MT: Work in Progress 222 (Round 15A Cone-Free Atmosphere and Banded Flames Look), Work in Progress 223 (Round 15B Dead-Flat Chiseled Flagstones and Plinths Test), Work in Progress 224 (Rule 16 King 6 Take 4 Close Study), and Look Pick (Status 96).
   - 11:42 AM MT: Work in Progress 225 (Round 16A Blob-Free Atmosphere and Ceiling Crack Test), Work in Progress 226 (Round 16B Wider Limestone Slabs and Weathered Plinths Look), Work in Progress 227 (Rule 16 King 6 Take 5 Close Study), and Look Pick (Status 97).
+  - 12:10 PM MT: Work in Progress 228 (Unified Round 16 Gallery Look), Work in Progress 229 (Unified Round 16 Gallery Test), Work in Progress 230 (Round 17A Firelight Lift and Lower Cobwebs Test), Work in Progress 231 (Rule 16 King 2 Take 1 Close Study), and Look Pick (Status 98).
 
 ## Clock
 
@@ -912,15 +913,15 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder` (own machine): r16B stone (`6c4cd54`, wider weathered limestone slabs, darker sandstone plinths, gilded capitals, look dE 7.35/6.31, 531/531 tests) merged; idle.
+- `/root/gallery_bay1_blender_builder` (own machine): r17B weathering (`1afa6987`, torch soot/plaster cracks, chipped dusty plinths, granular rippled sand, 531/531 tests) merged; idle.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
 - `/root/ruling_audit_and_gate_builder` (own machine): Task 48 (`ddda3279`, unified r16: 531/531 tests, gate 26 PASS/0 FAIL, look dE 8.45/7.52, test 9.42/9.01, dark mean L 21.7/22.7) merged; idle.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): King 7 (`right_1`) rule-16 Take 4 (`167c9863`, best of 5, blind 6.0/6.0 vs T-E; Take 5 scored 6.0/5.5) merged; idle ready.
-- `/root/king2_mpfb_figure_builder` (own machine): running King 2 (`right_2`) rule-16 Take 2 (clean gold face/fluted lapis beard/wide horns, crossed arms+scroll/sickle, cohesive gold+jewel scales, compact feet) to ~12:14 PM MT.
+- `/root/king2_mpfb_figure_builder` (own machine): running King 2 (`right_2`) rule-16 Take 3 (sculpted face/squared fluted lapis beard, muted antique scales+tucked mantle, parallel feet+scroll clearance) to ~12:34 PM MT.
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 (`left_2`) rule-16 Take 4 (`dc3b538c`, best of 5, blind 5.2-5.3/6.4-6.4 vs T-E; Take 5 5.2/5.8-6.4) merged; idle ready.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 geometry r9 (`eb87d5af`, 22 3D radiating sunburst crown spikes, un-hunched 8-deg posture, sharpened face, 531/531 tests) merged; idle ready.
-- `/root/gallery_architecture_builder` (own machine): r16A atmosphere (`cd626a14`, fog puffs removed, ceiling crack visible, taller flames, r1c2 L 15.3, 531/531 tests) merged; idle.
+- `/root/gallery_architecture_builder` (own machine): running r17A lighting/atmosphere (lift real torch point-lights & column bounce for r1c1/r1c3/r2c0, soft diagonal rays, orange flame bloom, low cobwebs) to ~12:14 PM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): King 1 r10b (`d15ac65`, natural human pharaoh head, turquoise brow band, 10-petal lotus crown, 3D cloisonne robe, 531/531 tests) merged; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1878,6 +1879,11 @@ none
   - 11:54 AM MT: completed manager partial-clone .git swap: 4.7G free of 20G, git count-objects 0 loose / 2 packs / 1021.64 MiB; manager noted Addendum 010 now ~1:00 PM MT.
   - 11:54 AM MT: merged Task 48 unified r16 (ddda3279: 531/531 tests, gate 26 PASS/0 FAIL, look dE 8.45/7.52, test 9.42/9.01 due to low mean L 21.7/22.7); spawning 2 blind reviewers.
   - 11:54 AM MT: King 2 Take 1 (f2ad68e) blind reviews vs T-D: 3.8 & 4.2/10 standalone, 4.8 & 5.0/10 closeness; dispatched Take 2 (face/beard/horns, pose/props, cohesive gold & jewel scales).
+  - 11:56 AM MT: r16 blind reviews (ddda3279): 5.4-6.3 standalone (new high 6.3!), 5.8-6.1 vs S08 (look dE 8.45/7.52, test 9.42/9.01, dark mean L); dispatched r17A lighting & r17B weathering.
+  - 12:09 PM MT: inspected r17A Take 1 (87934619: look mean L 26.38 vs 26.43, test dE 8.00/7.19 -1.42, low cobwebs visible; Take 2 rendering ~12:16); Status 98 (12:10 PM MT).
+  - 12:12 PM MT: merged Gallery r17B weathering (1afa6987: torch soot & plaster fissures, chipped dusty sandstone plinths, granular rippled sand, 531/531 tests); waiting on r17A Take 2 (~12:16) & King 2 Take 2 blind reviews.
+  - 12:13 PM MT: King 2 Take 2 (1e9b7f6) blind reviews vs T-D: both 4.8/10 standalone & 5.6/10 closeness (+0.7/+0.8); dispatched Take 3 (face/beard sculpt, antique scales/mantle, feet/scroll).
+  - 12:13 PM MT: compaction, the seventy-ninth; the picture check passed. Cut ~12:13 PM MT, Dec 4, after King 2 T2 blind reviews (4.8/5.6) & Take 3 dispatch; card read whole first.
 
 ## From planning (Dec 1, 2026)
 
