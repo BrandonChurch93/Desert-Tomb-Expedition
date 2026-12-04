@@ -175,15 +175,15 @@ def make_leather_mat(name="mat_leather"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (0.068, 0.028, 0.011, 1.0)
+    ramp.color_ramp.elements[0].color = (0.020, 0.010, 0.005, 1.0)
     ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (0.185, 0.082, 0.032, 1.0)
+    ramp.color_ramp.elements[1].color = (0.056, 0.026, 0.011, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
     bsdf.inputs["Metallic"].default_value = 0.0
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.44
+    r_map.inputs["To Min"].default_value = 0.42
     r_map.inputs["To Max"].default_value = 0.68
     nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
@@ -209,16 +209,16 @@ def make_aged_brass_mat(name="mat_aged_brass"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (0.22, 0.15, 0.048, 1.0)
+    ramp.color_ramp.elements[0].color = (0.11, 0.088, 0.036, 1.0)
     ramp.color_ramp.elements[1].position = 0.76
-    ramp.color_ramp.elements[1].color = (0.50, 0.36, 0.125, 1.0)
+    ramp.color_ramp.elements[1].color = (0.24, 0.19, 0.082, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.88
+    bsdf.inputs["Metallic"].default_value = 0.90
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.30
-    r_map.inputs["To Max"].default_value = 0.48
+    r_map.inputs["To Min"].default_value = 0.34
+    r_map.inputs["To Max"].default_value = 0.52
     nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
@@ -273,21 +273,21 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     mat, nt, bsdf = _new_mat(name)
     pos = _obj_coords(nt)
 
-    # Coarse, broken, uneven dirty olive-brown burlap weave (no clean even grid!)
+    # Coarse, broken, uneven dirty olive-brown cloth (zero clean basket/lampshade grid!)
     wave1 = nt.nodes.new("ShaderNodeTexWave")
     wave1.wave_type = "BANDS"
     wave1.bands_direction = "Z"
-    wave1.inputs["Scale"].default_value = 78.0
-    wave1.inputs["Distortion"].default_value = 5.2
-    wave1.inputs["Detail"].default_value = 8.0
+    wave1.inputs["Scale"].default_value = 44.0
+    wave1.inputs["Distortion"].default_value = 14.5
+    wave1.inputs["Detail"].default_value = 10.0
     nt.links.new(pos, wave1.inputs["Vector"])
 
     wave2 = nt.nodes.new("ShaderNodeTexWave")
     wave2.wave_type = "BANDS"
     wave2.bands_direction = "X"
-    wave2.inputs["Scale"].default_value = 72.0
-    wave2.inputs["Distortion"].default_value = 5.6
-    wave2.inputs["Detail"].default_value = 8.0
+    wave2.inputs["Scale"].default_value = 40.0
+    wave2.inputs["Distortion"].default_value = 15.0
+    wave2.inputs["Detail"].default_value = 10.0
     nt.links.new(pos, wave2.inputs["Vector"])
 
     mix_w = nt.nodes.new("ShaderNodeMix")
@@ -298,49 +298,49 @@ def make_resin_linen_mat(name="mat_resin_linen"):
 
     # Heavy dirty oil-stain, soot & resin mottling across the cloth
     mottle = nt.nodes.new("ShaderNodeTexNoise")
-    mottle.inputs["Scale"].default_value = 22.0
+    mottle.inputs["Scale"].default_value = 28.0
     mottle.inputs["Detail"].default_value = 12.0
-    mottle.inputs["Roughness"].default_value = 0.78
+    mottle.inputs["Roughness"].default_value = 0.82
     nt.links.new(pos, mottle.inputs["Vector"])
 
     mix_tex = nt.nodes.new("ShaderNodeMix")
     mix_tex.data_type = "FLOAT"
-    mix_tex.inputs["Factor"].default_value = 0.65
+    mix_tex.inputs["Factor"].default_value = 0.78
     nt.links.new(mix_w.outputs["Result"], mix_tex.inputs["A"])
     nt.links.new(mottle.outputs["Fac"], mix_tex.inputs["B"])
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.24
-    ramp.color_ramp.elements[0].color = (0.016, 0.014, 0.008, 1.0)
+    ramp.color_ramp.elements[0].color = (0.006, 0.006, 0.003, 1.0)
     ramp.color_ramp.elements[1].position = 0.82
-    ramp.color_ramp.elements[1].color = (0.056, 0.047, 0.025, 1.0)
+    ramp.color_ramp.elements[1].color = (0.024, 0.021, 0.010, 1.0)
     nt.links.new(mix_tex.outputs["Result"], ramp.inputs["Fac"])
 
     # Heavy soot charring across upper half of cloth bundle where fire licks it (Z in 0.205..0.275)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.205
-    mr.inputs["From Max"].default_value = 0.275
-    mr.inputs["To Min"].default_value = 0.18
-    mr.inputs["To Max"].default_value = 0.97
+    mr.inputs["From Min"].default_value = 0.200
+    mr.inputs["From Max"].default_value = 0.270
+    mr.inputs["To Min"].default_value = 0.25
+    mr.inputs["To Max"].default_value = 0.98
     mr.clamp = True
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
 
     mix_char = nt.nodes.new("ShaderNodeMix")
     mix_char.data_type = "RGBA"
-    mix_char.inputs["B"].default_value = (0.003, 0.0025, 0.002, 1.0)
+    mix_char.inputs["B"].default_value = (0.002, 0.002, 0.0015, 1.0)
     nt.links.new(mr.outputs["Result"], mix_char.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_char.inputs["A"])
     nt.links.new(mix_char.outputs["Result"], bsdf.inputs["Base Color"])
 
     bsdf.inputs["Metallic"].default_value = 0.0
-    bsdf.inputs["Roughness"].default_value = 0.94
+    bsdf.inputs["Roughness"].default_value = 0.96
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.56
-    bump.inputs["Distance"].default_value = 0.0020
-    nt.links.new(mix_w.outputs["Result"], bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 0.65
+    bump.inputs["Distance"].default_value = 0.0028
+    nt.links.new(mix_tex.outputs["Result"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 

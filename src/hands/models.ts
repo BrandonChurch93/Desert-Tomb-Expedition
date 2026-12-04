@@ -303,19 +303,19 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return g;
   };
 
-  // Animated deterministic multi-layer 3D flame (curled tongues + bright core + curling smoke + sparks, visible at t = 0)
+  // Soft leaning translucent 3D flame emerging directly from inside the open charred cloth mouth (Y = 0.258, DS T1)
   const flameGroup = new THREE.Group();
   flameGroup.name = 'torch_flame_group';
-  flameGroup.position.set(0, 0.292, 0);
+  flameGroup.position.set(0, 0.258, 0);
 
   const outerPlanes: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 6; i++) {
-    const a = (i * Math.PI) / 3 + (i % 2 === 0 ? 0.08 : -0.06);
-    const h = 0.132 + (i % 3) * 0.011;
-    const w = 0.106 + (i % 2) * 0.010;
-    const curlX = (i % 2 === 0 ? 1 : -0.65) * 0.018;
-    const curlZ = (i % 3 === 0 ? 0.014 : -0.010);
-    outerPlanes.push(makeCurvedRibbon(w, h, 3, 6, curlX, curlZ, 0.014, -0.008, a));
+  for (let i = 0; i < 3; i++) {
+    const a = (i * Math.PI) / 3 + 0.14;
+    const h = 0.122 + (i % 2) * 0.012;
+    const w = 0.088 + (i % 2) * 0.008;
+    const curlX = 0.018 + (i === 1 ? 0.006 : -0.004);
+    const curlZ = i === 0 ? 0.008 : -0.006;
+    outerPlanes.push(makeCurvedRibbon(w, h, 3, 6, curlX, curlZ, 0.010, -0.010, a));
   }
   const outerFlameMesh = new THREE.Mesh(mergeGeometries(outerPlanes), materials.flameOuter);
   outerFlameMesh.name = 'torch_flame_outer';
@@ -324,9 +324,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   flameGroup.add(outerFlameMesh);
 
   const corePlanes: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 4; i++) {
-    const a = (i * Math.PI) / 4 + 0.35;
-    corePlanes.push(makeCurvedRibbon(0.072, 0.098, 2, 5, 0.011 * (i % 2 === 0 ? 1 : -1), 0.007, 0.010, -0.004, a));
+  for (let i = 0; i < 2; i++) {
+    const a = (i * Math.PI) / 2 + 0.35;
+    corePlanes.push(makeCurvedRibbon(0.056, 0.084, 2, 5, 0.012, 0.005, 0.008, -0.006, a));
   }
   const coreFlameMesh = new THREE.Mesh(mergeGeometries(corePlanes), materials.flameCore);
   coreFlameMesh.name = 'torch_flame_core';
@@ -334,11 +334,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Thin curling smoke wisps rising from the flame head (visible at t = 0 too)
+  // Thin curling grey smoke wisps rising cleanly above the leaning flame (visible at t = 0, DS T1)
   const smokePlanes: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 4; i++) {
-    const a = (i * Math.PI) / 4 + 0.22;
-    smokePlanes.push(makeCurvedRibbon(0.112, 0.145, 2, 5, 0.020 * (i % 2 === 0 ? 1 : -0.6), 0.010, 0.012, 0.042, a));
+  for (let i = 0; i < 3; i++) {
+    const a = (i * Math.PI) / 3 + 0.25;
+    smokePlanes.push(makeCurvedRibbon(0.095, 0.175, 2, 6, 0.022 + (i % 2) * 0.008, 0.008, 0.010, 0.072, a));
   }
   const smokePlumeMesh = new THREE.Mesh(mergeGeometries(smokePlanes), materials.smokePlume);
   smokePlumeMesh.name = 'torch_smoke_plume';
@@ -346,38 +346,48 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   smokePlumeMesh.receiveShadow = false;
   flameGroup.add(smokePlumeMesh);
 
-  // Glowing rising ember sparks around flame & smoke (18 seeded diamond motes, visible at t = 0 too)
-  const sparkParts: THREE.BufferGeometry[] = [];
-  const sparkSalt = hashInts(seed >>> 0, hashString('torch.sparks'));
-  for (let i = 0; i < 18; i++) {
+  // Few (8) small, soft glowing orange sparks STRICTLY ABOVE the flame head, fading in size & brightness as they rise (no white, no black, no diamonds, none below head)
+  const sparksMesh = new THREE.Group();
+  sparksMesh.name = 'torch_sparks';
+  const sparkSalt = hashInts(seed >>> 0, hashString('torch.sparks.r3'));
+  for (let i = 0; i < 8; i++) {
     const u1 = ((hashInts(sparkSalt, i * 3 + 1) & 0xffff) / 0xffff);
     const u2 = ((hashInts(sparkSalt, i * 3 + 2) & 0xffff) / 0xffff);
-    const u3 = ((hashInts(sparkSalt, i * 3 + 3) & 0xffff) / 0xffff);
+    const u3 = (i + 0.35) / 8; // evenly distributed rising height above flame
     const ang = u1 * Math.PI * 2;
-    const rad = 0.020 + u2 * 0.056;
-    const sy = 0.028 + u3 * 0.165;
-    const sz = 0.0022 + (i % 3) * 0.0009;
-    const sp = new THREE.OctahedronGeometry(sz, 0);
-    transformGeometry(sp, [Math.cos(ang) * rad, sy, Math.sin(ang) * rad], [u1 * 2, u2 * 2, 0], [0.85, 1.45, 0.85]);
-    sparkParts.push(sp);
+    const rad = 0.008 + u2 * 0.026;
+    const sy = 0.118 + u3 * 0.135; // strictly above the flame head (0.118..0.253 m above mouth)
+    const fade = Math.max(0.22, 1 - u3 * 0.78); // fades smoothly as spark rises
+    const sz = (0.0014 + (i % 2) * 0.0005) * (0.55 + 0.45 * fade);
+    const spGeo = new THREE.SphereGeometry(sz, 6, 5);
+    // Warm orange fading to deep ember red-orange (NEVER white, NEVER black)
+    const spMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(0.95 * fade, 0.36 * fade * fade, 0.02),
+      transparent: true,
+      opacity: 0.88 * fade,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const spDot = new THREE.Mesh(spGeo, spMat);
+    spDot.position.set(0.014 * u3 + Math.cos(ang) * rad, sy, Math.sin(ang) * rad);
+    spDot.scale.set(1, 1.25, 1);
+    spDot.castShadow = false;
+    spDot.receiveShadow = false;
+    sparksMesh.add(spDot);
   }
-  const sparksMesh = new THREE.Mesh(mergeGeometries(sparkParts), materials.sparkEmber);
-  sparksMesh.name = 'torch_sparks';
-  sparksMesh.castShadow = false;
-  sparksMesh.receiveShadow = false;
   flameGroup.add(sparksMesh);
 
   root.add(flameGroup);
 
   const flameTipAnchor = new THREE.Object3D();
   flameTipAnchor.name = 'torch_flame_tip';
-  flameTipAnchor.position.set(0, 0.375, 0);
+  flameTipAnchor.position.set(0, 0.330, 0);
   root.add(flameTipAnchor);
 
-  // Carried PointLight helper (light group `torch`, lights a few metres per kit/04-LOOK.md)
-  const light = new THREE.PointLight('#ff9a3c', 3.4, 9.5, 2.0);
+  // Carried PointLight helper (balanced warm intensity so hands keep real skin tones with lit & shadow sides)
+  const light = new THREE.PointLight('#ffaa58', 1.65, 8.5, 2.0);
   light.name = 'torch_carried_light';
-  light.position.set(0, 0.365, 0);
+  light.position.set(0, 0.330, 0);
   light.castShadow = false;
   root.add(light);
 
@@ -410,9 +420,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     sparksMesh.position.y = ((timeSeconds * 0.14) % 0.065);
     sparksMesh.rotation.y = timeSeconds * 0.85;
 
-    light.intensity = 3.25 + n1 * 0.55 + n2 * 0.25;
-    light.position.set(n3 * 0.012, 0.365 + n1 * 0.014, n2 * 0.012);
-    materials.emberGlow.emissiveIntensity = 2.8 + n1 * 0.6;
+    light.intensity = 1.55 + n1 * 0.28 + n2 * 0.12;
+    light.position.set(n3 * 0.010, 0.330 + n1 * 0.012, n2 * 0.010);
+    materials.emberGlow.emissiveIntensity = 0.0;
   };
 
   // Initialize deterministic pose at t = 0

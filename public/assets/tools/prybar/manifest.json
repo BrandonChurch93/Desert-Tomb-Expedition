@@ -18,7 +18,7 @@
     "emissive": false,
     "aoMean": 0.566,
     "roughnessMean": 0.611,
-    "metallicMean": 0.205
+    "metallicMean": 0.206
   },
   "bboxMeters": {
     "min": [

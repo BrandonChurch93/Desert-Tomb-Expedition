@@ -111,9 +111,9 @@ describe('src/hands/heroLoader.ts — Hero Interactive Tools manifests & browser
         loaded.dispose();
       }
 
-      // Dynamic torch flame, ember bed, and carried light remain intact and visible
+      // Dynamic torch flame and carried light remain intact; flat ember lid stays hidden (DS T1 open charred cloth hollow)
       expect(torch.flameGroup.visible).toBe(true);
-      expect(torch.emberMesh.visible).toBe(true);
+      expect(torch.emberMesh.visible).toBe(false);
       expect(torch.light.parent).toBe(torch.root);
       expect(prybar.gripAnchor.parent).toBe(prybar.root);
     } finally {

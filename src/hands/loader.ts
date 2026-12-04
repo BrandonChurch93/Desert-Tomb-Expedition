@@ -131,20 +131,19 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
+        // Cool-neutral tint balances warm firelight so skin stays natural human skin (lit side & shadow side, never orange-red plastic)
+        color: new THREE.Color('#c8d4de'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.35, 1.35),
+        normalScale: new THREE.Vector2(1.85, 1.85),
         aoMap: orm,
-        aoMapIntensity: 0.90,
+        aoMapIntensity: 1.0,
         roughnessMap: orm,
-        roughness: 1.0,
+        roughness: 0.92,
         metalnessMap: orm,
         metalness: 1.0,
-        envMapIntensity: 0.65,
-        // Subtle warm grazing edge where torchlight passes the fingers (kept natural, never sunburned red)
-        sheen: 0.16,
-        sheenColor: new THREE.Color('#ff9a4e'),
-        sheenRoughness: 0.68,
+        envMapIntensity: 0.45,
+        sheen: 0.0,
       });
       // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form
       applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);

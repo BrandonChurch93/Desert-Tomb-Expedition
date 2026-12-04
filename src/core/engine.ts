@@ -1993,6 +1993,15 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
+      if (view === 'hands.test.nohands') {
+        // Exact hands.test camera & lighting with hands and held tools hidden, for A/B frame-time measurement
+        this.setPhase3View('hands.test');
+        if (this.blockout) {
+          this.blockout.handsPair.root.visible = false;
+        }
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (view === 'hands.clay') {
         // Plain matte grey clay pass of hands + torch + prybar at exact hands.test camera for judging size, silhouette, and finger wrap
         this.setPhase3View('hands.test');

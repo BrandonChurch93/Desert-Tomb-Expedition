@@ -516,79 +516,85 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
   };
 }
 
-/** Deterministic organic curling multi-tongue flame texture (256x256, bright core, cooling crimson edges, T-A DS T1). */
+/** Soft luminous leaning torch flame texture (256x256, white-yellow root, warm orange tips, ZERO hard edge, ZERO red rim, T-A DS T1). */
 export function createFlameTexture(size = 256, seed = 20261202): THREE.DataTexture {
-  const salt = hashInts(seed >>> 0, hashString('hands.flame.r2'));
-  const gA = coarseGrid(seed >>> 0, salt, 6);
-  const gB = coarseGrid(seed >>> 0, salt ^ 0x3c91, 14);
-  const gC = coarseGrid(seed >>> 0, salt ^ 0x9e17, 26);
+  const salt = hashInts(seed >>> 0, hashString('hands.flame.r3'));
+  const gA = coarseGrid(seed >>> 0, salt, 5);
+  const gB = coarseGrid(seed >>> 0, salt ^ 0x3c91, 11);
+  const gC = coarseGrid(seed >>> 0, salt ^ 0x9e17, 21);
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
-    // v = 0 at bottom (base), v = 1 at top (tip)
+    // v = 0 at bottom (inside charred cloth mouth), v = 1 at top (soft fading tip)
     const v = 1 - (y + 0.5) / size;
     for (let x = 0; x < size; x++) {
       const uRaw = ((x + 0.5) / size) * 2 - 1;
-      const nA = sampleGrid(gA, 6, uRaw * 0.5 + 0.5, v * 0.85) * 2 - 1;
-      const nB = sampleGrid(gB, 14, uRaw * 0.5 + 0.5, v * 1.25) * 2 - 1;
-      const nC = sampleGrid(gC, 26, uRaw * 0.5 + 0.5, v * 1.6) * 2 - 1;
-      // Asymmetric curling wind-lick (curves organically like T-A rather than standing straight)
-      const sway = (0.18 * Math.sin(v * 3.8 + 0.4) + 0.14 * v * v + nA * 0.24 + nB * 0.12) * Math.pow(v, 0.65);
+      const nA = sampleGrid(gA, 5, uRaw * 0.5 + 0.5, v * 0.85) * 2 - 1;
+      const nB = sampleGrid(gB, 11, uRaw * 0.5 + 0.5, v * 1.2) * 2 - 1;
+      const nC = sampleGrid(gC, 21, uRaw * 0.5 + 0.5, v * 1.55) * 2 - 1;
+      // Gentle natural lean toward one side (matching T-A's leaning tongue)
+      const sway = (0.24 * Math.pow(v, 1.15) + 0.10 * Math.sin(v * 3.4) + nA * 0.16 + nB * 0.08) * Math.pow(v, 0.55);
       const u = uRaw - sway;
-      // Wide, full body hugging the burlap crown, splitting into licking tongues near v = 0.55..1.0
-      const baseEnv = Math.sin(Math.pow(Math.max(0.001, v), 0.50) * Math.PI);
-      const tongueMod = 1 + (nA * 0.34 + nB * 0.24 + nC * 0.10) * Math.pow(v, 0.72);
-      const width = Math.max(0.05, 0.78 * baseEnv * (1 - v * 0.28) * tongueMod);
-      // Secondary side-lick tongue for richer silhouette
-      const sideU = uRaw - (0.28 * Math.pow(v, 0.6) - 0.12 + nA * 0.18);
-      const dMain = Math.hypot(u / width, (v - 0.36) / 0.64);
-      const dSide = Math.hypot(sideU / Math.max(0.05, width * 0.52), (v - 0.50) / 0.42);
-      const d = Math.min(dMain, dSide * 1.08);
-      const lickCut = Math.max(0, 1 - d + (nB * 0.16 + nC * 0.08) * v);
-      const smooth = Math.min(1, lickCut * lickCut * (3 - 2 * Math.min(1, lickCut)));
-      // Incandescent yellow-white core concentrated in lower-center of flame
-      const coreD = Math.hypot(u / Math.max(0.04, width * 0.52), (v - 0.24) / 0.40);
-      const core = Math.max(0, 1 - coreD);
-      const coreS = core * core * (3 - 2 * core);
+      // Soft teardrop envelope that tapers smoothly to 0 well before all 4 UV edges
+      const baseEnv = Math.sin(Math.pow(Math.max(0.001, Math.min(0.999, v)), 0.52) * Math.PI);
+      const width = Math.max(0.06, 0.56 * baseEnv * (1 - v * 0.42) * (1 + (nA * 0.22 + nB * 0.14) * Math.pow(v, 0.6)));
+      const dMain = Math.hypot(u / width, (v - 0.34) / 0.56);
+      // Secondary softer licking tip
+      const sideU = uRaw - (0.14 * Math.pow(v, 0.9) - 0.14 + nA * 0.14);
+      const dSide = Math.hypot(sideU / Math.max(0.05, width * 0.48), (v - 0.52) / 0.38);
+      const d = Math.min(dMain, dSide * 1.15);
+      // Smooth feathered density — zero hard cutoff!
+      const raw = Math.max(0, 1 - d + (nB * 0.12 + nC * 0.06) * v);
+      const density = Math.min(1, raw * raw * (3 - 2 * Math.min(1, raw)));
+      // Quadratic feather on alpha so outer edge dissolves seamlessly into dark air (never a cut-out or red rim)
+      const edgeFade = Math.max(0, 1 - Math.pow(Math.abs(uRaw), 3.0)) * Math.max(0, 1 - Math.pow(Math.max(0, (v - 0.72) / 0.28), 2.0));
+      const alpha = Math.pow(density, 1.85) * edgeFade;
+      // Incandescent white-yellow root concentrated near base (v = 0.08..0.44)
+      const coreD = Math.hypot(u / Math.max(0.05, width * 0.58), (v - 0.22) / 0.34);
+      const coreRaw = Math.max(0, 1 - coreD);
+      const core = coreRaw * coreRaw * (3 - 2 * coreRaw);
+      // Premultiplied-style soft flame ramp: white-yellow root -> warm golden-orange body -> soft amber tip (NO dark red outline!)
+      const tipWarm = Math.max(0, 1 - v * 0.65);
+      const r = Math.min(1, density * 1.0 + core * 0.35);
+      const g = Math.min(1, density * (0.44 + 0.34 * tipWarm) + core * 0.62);
+      const b = Math.min(1, Math.pow(core, 1.35) * 0.88 + density * density * tipWarm * 0.12);
       const o = (y * size + x) * 4;
-      // Temperature-based color ramp: cooling dark crimson-red outer edges -> rich orange -> bright golden -> white core
-      const edgeCool = Math.pow(smooth, 0.75);
-      const r = Math.min(1, edgeCool * 1.25 + coreS * 0.4);
-      const g = Math.min(1, Math.pow(smooth, 1.85) * (0.76 - v * 0.42) + coreS * 0.85);
-      const b = Math.min(1, Math.pow(coreS, 1.2) * 0.88 + Math.max(0, smooth - 0.82) * 0.16);
       data[o] = clampByte(255 * r);
       data[o + 1] = clampByte(255 * g);
       data[o + 2] = clampByte(255 * b);
-      data[o + 3] = clampByte(255 * Math.min(1, smooth * 1.08));
+      data[o + 3] = clampByte(255 * Math.min(1, alpha));
     }
   }
   return makeDataTexture(data, size, size, true, false);
 }
 
-/** Deterministic soft rising curling smoke wisp texture above the torch flame (T-A DS T1). */
+/** Soft translucent curling thin grey smoke wisp texture rising above the torch flame (T-A DS T1). */
 export function createSmokeTexture(size = 128, seed = 20261202): THREE.DataTexture {
-  const salt = hashInts(seed >>> 0, hashString('hands.smoke.r2'));
+  const salt = hashInts(seed >>> 0, hashString('hands.smoke.r3'));
   const gA = coarseGrid(seed >>> 0, salt, 5);
   const gB = coarseGrid(seed >>> 0, salt ^ 0x71b3, 12);
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
-    const v = 1 - (y + 0.5) / size; // 0 at bottom (above flame tip), 1 at top (dissipated)
+    const v = 1 - (y + 0.5) / size; // 0 at bottom (above flame tips), 1 at top (dissipated)
     for (let x = 0; x < size; x++) {
       const uRaw = ((x + 0.5) / size) * 2 - 1;
       const nA = sampleGrid(gA, 5, uRaw * 0.5 + 0.5, v) * 2 - 1;
       const nB = sampleGrid(gB, 12, uRaw * 0.5 + 0.5, v) * 2 - 1;
-      const drift = 0.20 * Math.sin(v * 4.5) + 0.14 * v + nA * 0.28;
+      // Follows the flame's lean and curls into delicate thin ribbons (dissolves to 0 well before ribbon edges!)
+      const drift = 0.14 * v + 0.12 * Math.sin(v * 5.0) + nA * 0.16;
       const u = uRaw - drift;
-      const radius = 0.24 + v * 0.48;
+      const radius = 0.22 + v * 0.30;
       const radial = Math.max(0, 1 - Math.abs(u) / radius);
-      const vertEnv = Math.sin(Math.pow(v, 0.65) * Math.PI);
-      const curl = 0.55 + 0.45 * (nA * 0.55 + nB * 0.45);
-      const wisp = Math.max(0, radial * vertEnv * curl);
-      const a = Math.min(1, wisp * wisp * 1.65);
-      // Warm fire-underlit smoke near base cooling to soft silver-gray wisps above (visible against dark tomb)
+      const edgeFade = Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(uRaw) / 0.82), 3.0));
+      const vertEnv = Math.sin(Math.pow(v, 0.58) * Math.PI);
+      const curl = 0.48 + 0.52 * (nA * 0.52 + nB * 0.48);
+      const wisp = Math.max(0, radial * radial * edgeFade * vertEnv * curl);
+      const a = Math.min(1, wisp * 1.65);
+      // Clean thin neutral cool-mid grey smoke (reads clearly against dark tomb hall, matching T-A)
       const o = (y * size + x) * 4;
-      data[o] = clampByte(92 + (1 - v) * 95);
-      data[o + 1] = clampByte(86 + (1 - v) * 62);
-      data[o + 2] = clampByte(82 + (1 - v) * 32);
+      const gVal = clampByte(142 + (1 - v) * 32 + nB * 14);
+      data[o] = gVal;
+      data[o + 1] = clampByte(gVal + 2);
+      data[o + 2] = clampByte(gVal + 5);
       data[o + 3] = clampByte(255 * a);
     }
   }
@@ -822,9 +828,9 @@ export class HandsMaterialLibrary {
     this.flameOuter = regMat(new THREE.MeshBasicMaterial({
       name: 'hands_flame_outer',
       map: flameTex,
-      color: new THREE.Color('#ffcca0'),
+      color: new THREE.Color('#ffbe78'),
       transparent: true,
-      opacity: 0.90,
+      opacity: 0.62,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
@@ -833,9 +839,9 @@ export class HandsMaterialLibrary {
     this.flameCore = regMat(new THREE.MeshBasicMaterial({
       name: 'hands_flame_core',
       map: flameTex,
-      color: new THREE.Color('#fff9dc'),
+      color: new THREE.Color('#fff5d0'),
       transparent: true,
-      opacity: 0.96,
+      opacity: 0.72,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
@@ -844,18 +850,18 @@ export class HandsMaterialLibrary {
     this.smokePlume = regMat(new THREE.MeshBasicMaterial({
       name: 'hands_smoke_plume',
       map: smokeTex,
-      color: new THREE.Color('#e8dfd0'),
+      color: new THREE.Color('#aeb4b8'),
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.24,
       depthWrite: false,
       side: THREE.DoubleSide,
     }));
 
     this.sparkEmber = regMat(new THREE.MeshBasicMaterial({
       name: 'hands_spark_ember',
-      color: new THREE.Color('#ffd058'),
+      color: new THREE.Color('#ff6e14'),
       transparent: true,
-      opacity: 0.95,
+      opacity: 0.92,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     }));
