@@ -900,7 +900,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
 - `/root/king6_mpfb_figure_builder` (own machine): running Gallery kings r6 (`agent/gallery-kings-r6`: fix blown-out King 3/6, fix clipped King 2 gold+blue zigzag, add gold cavity patina) to ~5:15 AM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): Gallery kings smooth satin-gold + sharp cloisonne inlay r2b (`8f65614e`, 506/506 tests) merged onto `main`; idle ready.
-- `/root/gallery_architecture_builder` (own machine): running Gallery light/air r6 (`agent/gallery-light-air-r6`: visible jagged dark ceiling crack, softer wider volumetric haze, cut warm air cast, organic flames/embers) to ~5:15 AM MT.
+- `/root/gallery_architecture_builder` (own machine): Gallery light/air r6 (`74432c40`, 12-box dE 8.68->8.40 / 8.95->8.68, softer wider haze, billowy mist, 531/531 tests) merged; idle ready.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f18 addendum 2 (`6bb12002`) all green on room-culled `4ad6006`: walk 20/20, seal 18/18, rooms 56/56, messages 51/51 (4x faster); idle ready.
 - `/root/king8_mpfb_figure_builder` (own machine): `king7` face & blade clearance r5 (`ba3be6af`, smooth symmetrical MPFB face, blades clear of chin/jaw) merged onto `main`; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Preview 03 (`b33e9ce2`, 33s 1280x720 30fps silent unified 9-area walk clip, sha256 verified) landed; idle ready.
@@ -1780,6 +1780,7 @@ none
   - 4:43 AM MT: prepared Status 78 (WIP 168-171 + LOOK) after unifying all 4 Round 5 Gallery branches on main (fbe0f3c); Task 37 running unified stills & 15-patch CIE Lab check.
   - 4:57 AM MT: merged Task 37 (40e51a15, 531/531 tests, gate 0 FAIL); r5 CIE Lab 15-patch dE 8.96/9.58, 12-box dE 8.68/8.95 (down -2.22/-1.75 from r4); spawning 2 fresh blind reviewers.
   - 4:59 AM MT: r5 blind reviews (40e51a15): both 5.5/10 vs S08, 5.0/10 standalone (up from 4.5); 12-box dE 8.68/8.95; dispatched 3 parallel r6 fixes with CIE Lab targets.
+  - 5:11 AM MT: merged Gallery light/air r6 (74432c40, 12-box dE 8.40/8.68, 531/531 tests) onto main; waiting on kings r6 & surface r6.
 
 ## From planning (Dec 1, 2026)
 
