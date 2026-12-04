@@ -626,3 +626,14 @@ In work; nothing here is called built. Take baked from 14:57 (bake13: sixteen to
 - Bake: the far floor's fills 32 / 82 / 100 W; the right wall behind the first king 1.16 of the torches 2, the left
   0.50; overhead as it stood (notes in `EMITTER.md`).
 - Not begun: a full bake with other kings' models (`ARCH_KINGS`); KTX2 and levels of detail (they wait, by the lead).
+- While the bake ran main moved again (twelfth landing `b348fb5`, merged here: all eight kings' models, a lower haze,
+  `look.json`'s `stoneEnvScale` 4.8 to 6.8). MEASURED with `aa8488a`'s sheets under it: the far floor 31.54 (33.12
+  under the eleventh), plinth fronts 30.58 (30.70), every other row of the table as it stood. `lstar_table.md` has
+  `aa8488a` under `b348fb5` as "before"; the other tables of this round have it under the eleventh landing.
+- MEASURED at `gallery.look` (median L*, `LOOK` / before / now): right wall 8.06 / 6.54 / 8.06; left wall 3.91 / 3.56 /
+  3.72; upper walls 6.09 / 4.69 / 5.38; lower walls 4.01 / 3.21 / 3.88; far floor 41.35 / 31.54 / 38.99. Overhead as
+  it stood: soffits past the fires 1.37 / 1.35 / 1.35; ceiling 9.96 / 10.56 / 10.60; soffits among the fires 21.80 /
+  22.64 / 22.66; plinth fronts 31.79 / 30.58 / 30.70.
+- Still under `LOOK`: the far floor, most at z -86.1 to -89 (0.84 of `LOOK`'s luminance; 0.93 and 0.92 beyond); upper
+  walls, though each side alone is near (the row is the median of both walls behind the first kings together, and
+  `LOOK`'s two sides are spread otherwise than ours). Still over: soffits over the flames 27.22 against 21.56.

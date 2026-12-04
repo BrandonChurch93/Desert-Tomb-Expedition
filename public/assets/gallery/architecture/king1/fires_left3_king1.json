@@ -31,8 +31,8 @@
   "bakeSeconds": 10.5,
   "stats": {
     "peak": 0.8419850468635559,
-    "mean": 0.001497419667430222,
-    "nonzero_fraction": 0.06684684753417969,
-    "max_abs_err_over_peak": 0.0015440866927529198
+    "mean": 0.0015028318157419562,
+    "nonzero_fraction": 0.06701469421386719,
+    "max_abs_err_over_peak": 0.0015356436019231328
   }
 }
