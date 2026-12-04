@@ -103,3 +103,20 @@ No fault yet.
 ### In your hands (`hands`)
 
 No fault yet.
+
+## Round 3b Unified Blind Review (`94ff270` · Dec 4, 2026, 3:27 AM MT)
+
+Two fresh independent blind reviewers (`blind_reviewer_3` and `blind_reviewer_4`) scored unified Round 3b stills (`gallery.look`, `gallery.test`) side by side against `LOOK` and `S08`:
+- `blind_reviewer_3`: **4/10 target-match, 4/10 standalone** (ESTIMATED).
+- `blind_reviewer_4`: **4/10 target-match (4.5 raw), 4/10 standalone (4.5 raw)** (ESTIMATED).
+
+Resolved in Round 3 / 3b:
+- `gallery-1` (black spider splatter cracks on gold columns): **resolved** (`e6512647`).
+- `gallery-6` (faint horizontal seam lines in black center abyss): **resolved** (`4d92d0c`).
+
+Remaining active faults dispatched to Round 4:
+- `gallery-5-r4` (severe): side sand turned pale cream/snow-white with sharp S-curve borders instead of warm golden-ochre sand softly feathering over wide chiseled flagstones; floor slabs read flat/pastel; falling sand stream went too faint (nearly invisible) onto a tiny white triangle; rolling golden-amber midground floor mist still missing.
+- `gallery-8-r4` (severe): King 8 (foreground right) still ends in a footless cracked trapezoidal block instead of sculpted bare feet on the plinth; King 2 (second left) washed out to pale chalky cream; King 1 & King 8 turned dull matte orange-tan instead of burnished specular antique gold; King 3 (third left) barely leans and stays hidden behind the torch.
+- `gallery-3-r4` (major): volumetric torch rays read as stubby disconnected yellow wedges cutting off in midair; ceiling vault turned grey-blue with dim stars instead of deep royal blue with crisp bright gold stars; torch flames read as symmetrical white teardrops.
+- `gallery-4-r4` (major): column capitals/chevrons and side wall murals were over-desaturated in Round 3 into chalky grey-beige / murky grey-black instead of rich weathered jewel tones and deep lapis-blue frescoes.
+- `gallery-2-r4` (minor): upper cobwebs read as overly bright white wireframe netting; foreground plinth cobwebs missing.
