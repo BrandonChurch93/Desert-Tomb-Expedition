@@ -14,7 +14,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Quality check: not reached
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); manager told; builders' reports wake turns.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Next turn: review Preview 03 (unified 9-area walk clip) and Headset f17 addendum 2 (hands p2, emulator iwer 2.9.2 only).
+  - (1) Next turn: land Task 32 (`parts/PARTS.json` Gallery 7 rows -> mail manager), review Gallery polish rounds (light/air, kings, hands/scorpion), Preview 03, and retract Status 68 wording in Status 71.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (4) Reports read against their commits, newest: the bay's (`b4fecd8`, `e89c9d5`), the audit's (`c853208`), the walk helper's (`bbfeb1b`), the kings' (`3c90bb8`, `012e15c`, `daf60e6`, `29cd7e0`), the architecture's (`6d23832`), the headset's (`9fc9382`).
   - (5) The walk helper's ten open points: ruled on by the lead, or mailed to the manager where a rule of addendum 006 is the manager's to read; then its branch taken onto `main`, or its end.
@@ -886,13 +886,13 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 
 - `/root/gallery_bay1_blender_builder` (own machine): Key Room exit door seam fix (`8495dbaf`, pure `src/`, 476/476 tests) merged onto `main`; idle ready.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`; its outputs and its files that do not import `bpy` go onto `main` in a lead commit naming branch and commit.
-- `/root/ruling_audit_and_gate_builder` (own machine): Task 31 (`6443e01f`, Full-World QA on `bc06f88`: 475/475 tests, gate 25 PASS/0 FAIL, determinism SAME, 1 minor Key Room door seam) DONE; idle ready.
+- `/root/ruling_audit_and_gate_builder` (own machine): Task 31 DONE; running Task 32 (Gallery 7 rows in `parts/PARTS.json` vs Rule 54-56, `agent/gallery-parts-register`) to ~1:50 AM MT.
 - `/root/walk_cue_rows_builder` (own machine; branch `agent/walk-cues-006` at `bbfeb1b`, waiting to be merged): the walk table's rows of addendum 006 (`bef5f74`) and the cue list's checks (`bbfeb1b`); STATED: 400 tests pass; it waits for the lead's ruling on ten points.
 - `/root/king7_mpfb_figure_builder` (own machine): Pillars & Treasury r2 (`7262362`) & World VFX Polish r1 (`4009d76`, pure `src/`, soft motes/webs/flames, 394/394 tests, dist-check PASS) DONE; idle ready.
 - `/root/king2_mpfb_figure_builder` (own machine): room-adjacency visibility culling (`bbfa6359`, pure `src/`, 3.01M->89.7k tris from camp, 80/80 pixels identical, 504/504 tests) merged; idle ready.
-- `/root/king6_mpfb_figure_builder` (own machine): Burial Chamber r2 (`4448d1b`) & Tomb Corridors + Thresholds r1 (`91ccc7ac`, 6 portals + sconces, 4,639 tris, 2 draw calls, 392/392 tests) DONE; idle ready.
-- `/root/king3_mpfb_figure_builder` (own machine): Full-World Integration Batch 15 (`3b170b5c`, final 5 done units -> 100% unified 9-area world, 475/475 tests, dist-check PASS) landed at `bc06f88`; idle ready.
-- `/root/gallery_architecture_builder` (own machine): Gallery Arch f17 (`16164ee`) & Entry Ramp r2 (`017c43d`, organic flames, floor near 38.84 L*, 402/402 tests) DONE; idle ready.
+- `/root/king6_mpfb_figure_builder` (own machine): running Review Stop 1 hands/torch-pool/scorpion polish (`agent/rstop1-hands-scorpion-polish` on `9eca730`) per manager 1:27 AM MT ruling, to ~2:05 AM MT.
+- `/root/king3_mpfb_figure_builder` (own machine): running Gallery kings inlay/face/anti-clip gold polish (`agent/gallery-kings-detail` on `9eca730`) per manager 1:27 AM MT ruling, to ~2:05 AM MT.
+- `/root/gallery_architecture_builder` (own machine): running Gallery light/air/shadows/architecture polish (`agent/gallery-light-air-polish` on `9eca730`) per manager 1:27 AM MT ruling, to ~2:05 AM MT.
 - `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; f17 addendum 1 (`0708109`) rooms p1 14/14 PASS (19m03s), hands p1 62/62 PASS; hands p2 running to <= 1:53 AM MT.
 - `/root/king8_mpfb_figure_builder` (own machine): Dig Camp & Tomb Front r3 (`9388fc33`, 51,522 tris, 22 draw calls, 389/389 tests, clean cliffs & guardians) DONE; idle ready.
 - `/root/king4_mpfb_figure_builder` (own machine): Desert Horizon & 13-shot camera audit DONE; recording Preview 03 unified 9-area walk-through clip (`agent/preview03-unified-walk` on `bc06f88`) to ~1:40 AM MT.
@@ -1736,6 +1736,7 @@ none
   - 1:09 AM MT: logged Headset f17 addendum 1 (0708109, emulator iwer 2.9.2 only: rooms p1 14/14 PASS in 19m03s; hands p2 started alone at 1:08 AM MT).
   - 1:17 AM MT: verified & merged Key Room exit door seam fix (8495dbaf, pure src/, 476/476 tests, visual check clean, sha256 match) onto main.
   - 1:26 AM MT: merged room-adjacency culling (bbfa6359, 3.01M->89.7k tris camp, 80/80 pixels identical, 504/504 tests, dist-check PASS); redeployed private copy (unauth refused); prepared Status 70 (WIP 137-140, LOOK).
+  - 1:29 AM MT: logged manager 1:27 AM MT ruling (blind readers: Gallery 5/6 vs LOOK/S08; light/air/surfaces/hands/scorpion priority; Status 68 wording retraction in Status 71); dispatched Task 32 (PARTS.json Gallery 7 rows) & 3 Gallery look-polish rounds.
 
 ## From planning (Dec 1, 2026)
 
