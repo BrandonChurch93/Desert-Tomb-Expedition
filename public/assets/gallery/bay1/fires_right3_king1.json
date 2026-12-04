@@ -8,7 +8,7 @@
     -1.0,
     -80.85
   ],
-  "distanceToKingM": 8.99,
+  "distanceToKingM": 8.97,
   "emitter": "flame",
   "watts": 500.0,
   "lightColor": [
@@ -20,18 +20,18 @@
   "indirectClamp": 6.0,
   "encoding": "rgbm_pow4",
   "power": 4,
-  "range": 0.06281330436468124,
+  "range": 0.09800803661346436,
   "premultiplyAlpha": false,
   "width": 1024,
   "height": 1024,
   "cyclesSamples": 64,
   "diffuseBounces": 4,
-  "bakeSeconds": 5.09,
+  "bakeSeconds": 5.5,
   "stats": {
-    "peak": 0.06281330436468124,
-    "mean": 0.00112659961450845,
-    "nonzero_fraction": 0.30081939697265625,
+    "peak": 0.09800803661346436,
+    "mean": 0.0010530689032748342,
+    "nonzero_fraction": 0.28464508056640625,
     "bytes_exact": true,
-    "max_abs_err_over_peak": 0.0018901447889744399
+    "max_abs_err_over_peak": 0.0012522375323520834
   }
 }
