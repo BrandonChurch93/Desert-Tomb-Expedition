@@ -102,6 +102,8 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   let heroDoorSlab: THREE.Mesh | null = null;
   const REPLACED_STANDIN_NAMES = new Set([
     'front_sand_drifts',
+    'front_entry_steps',
+    'front_cliff_tie_ins',
     'front_pylon_facade',
     'front_star_frieze_and_solar_lintel',
     'front_seated_guardians',
@@ -124,7 +126,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               heroDoorSlab.position.y = built.entrySlab.position.y;
             }
             group.traverse((obj) => {
-              if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
+              if (
+                obj instanceof THREE.Mesh &&
+                (REPLACED_STANDIN_NAMES.has(obj.name) || obj.name.startsWith('front_sand_wisp_'))
+              ) {
                 obj.visible = false;
               }
             });

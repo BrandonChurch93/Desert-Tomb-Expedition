@@ -724,31 +724,93 @@ def build_camp_assets(col, mats):
             bm_sand.faces.new((s_grid[iy][ix], s_grid[iy][ix + 1], s_grid[iy + 1][ix + 1], s_grid[iy + 1][ix]))
     objs.append(finalize_bmesh(bm_sand, "camp_sand_terrain_hero", col, mats["sand"], smooth=True))
 
-    # 6. Stratified Red-Ochre Sandstone Canyon Cliffs (matching CAMP_CLIFFS layout solids)
+    # 6. Sculpted Rugged Red-Ochre Sandstone Canyon Cliffs + Layered Strata & Boulder Talus
+    # Matches CAMP_CLIFFS layout solids while replacing flat rectangular slabs with organic eroded canyon walls
     bm_cliff = bmesh.new()
-    cliff_specs = [
-        ((-16.25, 13.8, 16.0), (30.0, 30.0, 12.0), 0.0),
-        ((7.575, 13.8, 16.0), (12.65, 30.0, 12.0), 0.0),
-        ((-12.051, 13.7, 34.864), (32.0, 29.8, 8.75), 35.0),
-        ((16.539, 13.7, 15.546), (32.0, 29.8, 7.6), 35.0),
-    ]
-    for (cx, cy, cz), (sx, sy, sz), deg in cliff_specs:
+    rng_cliff = random.Random(7701)
+
+    def _add_sculpted_cliff_massif(cx, cy, cz, sx, sy, sz, deg, nx=18, ny=8, nz=16):
         c_mat = Matrix.Translation(t2b(cx, cy, cz)) @ Euler((0.0, 0.0, deg * DEG2RAD), "XYZ").to_matrix().to_4x4()
         bm_tmp = bmesh.new()
         bmesh.ops.create_cube(bm_tmp, size=1.0)
-        bmesh.ops.subdivide_edges(bm_tmp, edges=list(bm_tmp.edges), cuts=4, use_grid_fill=True)
+        bmesh.ops.subdivide_edges(bm_tmp, edges=list(bm_tmp.edges), cuts=12, use_grid_fill=True)
         for v in bm_tmp.verts:
-            p = Vector((v.co.x * sx, v.co.y * sz, v.co.z * sy))
-            # Horizontal sedimentary strata ledges & natural cliff roughness
-            strata = 0.45 * math.sin(p.z * 0.95) + 0.25 * math.cos(p.x * 0.45 + p.z * 0.35)
-            p.x += strata * (1.0 if p.x >= 0 else -1.0) * 0.35
-            p.y += strata * (1.0 if p.y >= 0 else -1.0) * 0.45
-            v.co = c_mat @ p
+            ux, uy, uz = v.co.x * 2.0, v.co.y * 2.0, v.co.z * 2.0  # [-1..1]
+            # Base dimensions in Blender local space (X=sx, Y=sz depth, Z=sy height)
+            px = v.co.x * sx
+            py = v.co.y * sz
+            pz = v.co.z * sy
+            # Battered canyon profile: wider rocky skirt at bottom, stepped terraces mid-height, eroded irregular mesa top
+            h_norm = (uz + 1.0) * 0.5  # 0 at bottom, 1 at top
+            batter = 1.18 - 0.34 * h_norm
+            # Multi-octave horizontal sedimentary strata ledges
+            strata_step = (
+                0.78 * math.sin(pz * 0.72 + px * 0.06)
+                + 0.42 * math.sin(pz * 1.85 - px * 0.12)
+                + 0.22 * math.cos(pz * 3.4 + py * 0.25)
+            )
+            # Deep vertical columnar sandstone fissures & fluted buttresses
+            col_flute = (
+                1.35 * math.sin(px * 0.38 + pz * 0.04)
+                + 0.85 * math.cos(px * 0.82 - pz * 0.09)
+                + 0.48 * math.sin(px * 1.65 + py * 0.45)
+            )
+            # Sculpted irregular mesa skyline on top faces (never flat rectangular tops!)
+            if uz > 0.75:
+                skyline = (
+                    1.85 * math.sin(px * 0.19 + cx * 0.1)
+                    + 1.10 * math.cos(px * 0.47 - cz * 0.1)
+                    + 0.55 * math.sin(py * 0.55)
+                )
+                pz += skyline * ((uz - 0.75) / 0.25)
+            # Apply displacement primarily to vertical cliff faces
+            wall_w = max(0.2, 1.0 - max(0.0, abs(uz) - 0.85) * 4.0)
+            px = px * batter + (0.65 * strata_step + 0.55 * col_flute) * (1.0 if ux >= 0 else -1.0) * wall_w * 0.45
+            py = py * batter + (0.85 * strata_step + 0.95 * col_flute) * (1.0 if uy >= 0 else -1.0) * wall_w * 0.65
+            v.co = c_mat @ Vector((px, py, pz))
         tmp_mesh = bpy.data.meshes.new("_tmp_cliff")
         bm_tmp.to_mesh(tmp_mesh)
         bm_tmp.free()
         bm_cliff.from_mesh(tmp_mesh)
         bpy.data.meshes.remove(tmp_mesh)
+
+    cliff_specs = [
+        ((-16.25, 13.8, 16.0), (30.0, 29.0, 12.0), 0.0),
+        ((7.575, 13.8, 16.0), (12.65, 29.0, 12.0), 0.0),
+        ((-12.051, 13.7, 34.864), (32.0, 28.5, 8.75), 35.0),
+        ((16.539, 13.7, 15.546), (32.0, 28.5, 7.6), 35.0),
+    ]
+    for (cx, cy, cz), (sx, sy, sz), deg in cliff_specs:
+        _add_sculpted_cliff_massif(cx, cy, cz, sx, sy, sz, deg)
+
+    # Eroded foreground canyon buttress pillars & boulder talus flanking the tomb gorge entrance
+    talus_boulders = [
+        # Left gorge cheek talus
+        (-0.8, -0.4, 30.8, 3.6, 2.6, 3.2),
+        (1.6, -0.6, 33.4, 2.8, 1.9, 2.5),
+        (-3.2, 0.2, 34.8, 4.4, 3.4, 3.8),
+        (-6.8, 0.0, 38.2, 4.0, 2.8, 3.4),
+        # Right gorge cheek talus
+        (8.6, -0.3, 25.8, 3.8, 2.8, 3.4),
+        (11.4, -0.5, 23.6, 4.2, 3.1, 3.6),
+        (14.8, -0.6, 21.8, 3.5, 2.3, 3.0),
+        (18.2, -0.7, 20.4, 4.0, 2.5, 3.2),
+        (6.4, -0.8, 28.2, 2.2, 1.4, 1.9),
+        (10.2, -0.9, 26.8, 2.5, 1.5, 2.1),
+    ]
+    for bx, by, bz, sx, sy, sz in talus_boulders:
+        res = bmesh.ops.create_icosphere(bm_cliff, subdivisions=2, radius=0.5)
+        rot_z = rng_cliff.uniform(0.0, math.tau)
+        rm = Euler((rng_cliff.uniform(-0.2, 0.2), rng_cliff.uniform(-0.2, 0.2), rot_z), "XYZ").to_matrix()
+        for v in res["verts"]:
+            p = Vector((v.co.x * sx, v.co.y * sz, v.co.z * sy))
+            # Angular fractured sandstone boulder facets
+            n = 1.0 + 0.22 * math.sin(p.x * 2.4 + bx) * math.cos(p.z * 2.8 + bz)
+            p *= n
+            if p.z < -0.25 * sy:
+                p.z = -0.25 * sy
+            v.co = t2b(bx, by, bz) + (rm @ p)
+
     objs.append(finalize_bmesh(bm_cliff, "camp_canyon_cliffs_hero", col, mats["cliff"], smooth=True))
 
     return objs
@@ -779,66 +841,296 @@ def build_tomb_front_assets(col, mats):
         star_x = -1.85 + i * (3.70 / 10.0)
         add_star_relief(bm_fac, t2b(star_x, 3.46, 0.41), outer_r=0.135, inner_r=0.056, depth=0.055)
 
-    # Recessed cliff framing cheek walls & overhanging cliff brow
-    add_box(bm_fac, t2b(-2.85, 6.0, 0.55), Vector((1.3, 1.1, 14.5)), bevel=0.06)
-    add_box(bm_fac, t2b(2.85, 6.0, 0.55), Vector((1.3, 1.1, 14.5)), bevel=0.06)
-    add_box(bm_fac, t2b(0.0, 8.6, 0.55), Vector((4.5, 1.1, 9.6)), bevel=0.06)
+    # Sculpted sandstone cliff framing cheek walls & overhanging stratified cliff brow (matching SR2 02!)
+    for cheek_pos, cheek_sz in (
+        (t2b(-2.95, 5.8, 0.58), Vector((1.45, 1.25, 14.2))),
+        (t2b(2.95, 5.8, 0.58), Vector((1.45, 1.25, 14.2))),
+        (t2b(0.0, 8.6, 0.52), Vector((4.85, 1.25, 9.6))),
+    ):
+        bm_c = bmesh.new()
+        bmesh.ops.create_cube(bm_c, size=1.0)
+        bmesh.ops.subdivide_edges(bm_c, edges=list(bm_c.edges), cuts=6, use_grid_fill=True)
+        for v in bm_c.verts:
+            p = Vector((v.co.x * cheek_sz.x, v.co.y * cheek_sz.y, v.co.z * cheek_sz.z))
+            strata = 0.14 * math.sin(p.z * 2.1 + p.x * 0.5) + 0.08 * math.cos(p.x * 1.4 - p.z * 0.9)
+            p.y += strata * (-1.0 if p.y < 0 else 1.0)
+            p.x += 0.06 * math.sin(p.z * 1.6) * (1.0 if p.x >= 0 else -1.0)
+            v.co = cheek_pos + p
+        tmp_m = bpy.data.meshes.new("_tmp_fac_cliff")
+        bm_c.to_mesh(tmp_m)
+        bm_c.free()
+        bm_fac.from_mesh(tmp_m)
+        bpy.data.meshes.remove(tmp_m)
 
     objs.append(finalize_bmesh(bm_fac, "front_facade_hero", col, mats["tomb_stone"], smooth=True))
 
-    # 2. Monumental Seated Sandstone Guardian Colossi (left [-1.4, 0.6, 1.05], right [1.4, 0.6, 1.05])
+    # 2. Monumental Seated Sandstone Guardian Statues — built from MPFB v2.0.18 CC0 base (Addendum 007 Part B)
+    # Posed seated on carved sandstone thrones with hands flat on knees, sculpted nemes/helmet cap,
+    # 15-ray solar crown, and folded stone lap robe (left [-1.4, 0.6, 1.05], right [1.4, 0.6, 1.05]).
+    def _rotate_pose_bone_world(rig, bone_name, world_quat):
+        bpy.context.view_layer.update()
+        pb = rig.pose.bones[bone_name]
+        pb.rotation_mode = "QUATERNION"
+        bone_world_mat = (rig.matrix_world @ pb.matrix).to_3x3().normalized()
+        bone_world_q = bone_world_mat.to_quaternion()
+        local_delta = bone_world_q.inverted() @ world_quat @ bone_world_q
+        pb.rotation_quaternion = (pb.rotation_quaternion @ local_delta).normalized()
+        bpy.context.view_layer.update()
+
+    def _aim_pose_bone_to_point(rig, bone_name, target_world_pt):
+        bpy.context.view_layer.update()
+        pb = rig.pose.bones[bone_name]
+        head_w = rig.matrix_world @ pb.head
+        tail_w = rig.matrix_world @ pb.tail
+        cur_dir = (tail_w - head_w).normalized()
+        want_dir = (Vector(target_world_pt) - head_w).normalized()
+        q_world = cur_dir.rotation_difference(want_dir)
+        _rotate_pose_bone_world(rig, bone_name, q_world)
+
+    def _create_posed_mpfb_seated_guardian_bmesh():
+        from bl_ext.user_default.mpfb.entities.objectproperties import HumanObjectProperties
+        from bl_ext.user_default.mpfb.services.humanservice import HumanService
+        from bl_ext.user_default.mpfb.services.locationservice import LocationService
+        from bl_ext.user_default.mpfb.services.rigservice import RigService
+        from bl_ext.user_default.mpfb.services.targetservice import TargetService
+
+        existing_objs = set(bpy.data.objects)
+        basemesh = HumanService.create_human(
+            mask_helpers=True,
+            detailed_helpers=False,
+            extra_vertex_groups=True,
+            feet_on_ground=False,
+            scale=0.1,
+        )
+        # Monumental strong masculine sandstone guardian proportions
+        HumanObjectProperties.set_value("gender", 1.0, entity_reference=basemesh)
+        HumanObjectProperties.set_value("age", 0.62, entity_reference=basemesh)
+        HumanObjectProperties.set_value("muscle", 0.72, entity_reference=basemesh)
+        HumanObjectProperties.set_value("weight", 0.52, entity_reference=basemesh)
+        HumanObjectProperties.set_value("proportions", 0.56, entity_reference=basemesh)
+        HumanObjectProperties.set_value("height", 0.58, entity_reference=basemesh)
+        HumanObjectProperties.set_value("african", 0.55, entity_reference=basemesh)
+        HumanObjectProperties.set_value("caucasian", 0.35, entity_reference=basemesh)
+        HumanObjectProperties.set_value("asian", 0.10, entity_reference=basemesh)
+        TargetService.reapply_macro_details(basemesh)
+
+        targets_dir = LocationService.get_mpfb_data("targets")
+        guardian_targets = [
+            ("head/head-rectangular.target.gz", 0.45),
+            ("cheek/l-cheek-bones-incr.target.gz", 0.38),
+            ("cheek/r-cheek-bones-incr.target.gz", 0.38),
+            ("chin/chin-width-incr.target.gz", 0.42),
+            ("chin/chin-prominent-incr.target.gz", 0.35),
+            ("eyebrows/eyebrows-trans-forward.target.gz", 0.55),
+            ("nose/nose-bridge-height-incr.target.gz", 0.32),
+            ("mouth/mouth-scale-horiz-incr.target.gz", 0.18),
+        ]
+        for rel_p, w in guardian_targets:
+            full_p = os.path.join(targets_dir, rel_p)
+            if os.path.exists(full_p):
+                TargetService.load_target(basemesh, full_p, weight=w)
+
+        rig = HumanService.add_builtin_rig(basemesh, "game_engine", import_weights=True)
+        RigService.refit_existing_armature(rig, basemesh)
+
+        # Pose SEATED (MPFB local: -Y forward = Three.js +Z, +Z up, +X left, -X right)
+        bpy.context.view_layer.update()
+        for side, sgn in (("l", 1.0), ("r", -1.0)):
+            pb_th = rig.pose.bones[f"thigh_{side}"]
+            th_h = rig.matrix_world @ pb_th.head
+            # Thighs extend straight forward (-Y) and very slightly outward for monumental seated stance
+            knee_pt = th_h + Vector((sgn * 0.04, -0.44, -0.02))
+            _aim_pose_bone_to_point(rig, f"thigh_{side}", knee_pt)
+            bpy.context.view_layer.update()
+
+            pb_cf = rig.pose.bones[f"calf_{side}"]
+            cf_h = rig.matrix_world @ pb_cf.head
+            # Shins drop vertically straight down (-Z)
+            _aim_pose_bone_to_point(rig, f"calf_{side}", cf_h + Vector((0.0, -0.02, -0.46)))
+            bpy.context.view_layer.update()
+
+            if f"foot_{side}" in rig.pose.bones:
+                pb_ft = rig.pose.bones[f"foot_{side}"]
+                ft_h = rig.matrix_world @ pb_ft.head
+                _aim_pose_bone_to_point(rig, f"foot_{side}", ft_h + Vector((0.0, -0.18, -0.02)))
+
+            # Upper arms down close along the torso, slightly forward toward the thighs
+            pb_ua = rig.pose.bones[f"upperarm_{side}"]
+            ua_h = rig.matrix_world @ pb_ua.head
+            elbow_pt = Vector((ua_h.x + sgn * 0.01, th_h.y - 0.08, th_h.z + 0.16))
+            _aim_pose_bone_to_point(rig, f"upperarm_{side}", elbow_pt)
+            bpy.context.view_layer.update()
+
+            # Forearms forward to rest palms squarely atop the knees
+            pb_la = rig.pose.bones[f"lowerarm_{side}"]
+            la_h = rig.matrix_world @ pb_la.head
+            wrist_pt = Vector((cf_h.x - sgn * 0.015, cf_h.y + 0.03, cf_h.z + 0.075))
+            _aim_pose_bone_to_point(rig, f"lowerarm_{side}", wrist_pt)
+            bpy.context.view_layer.update()
+
+            # Hands flat forward on the knees
+            pb_hd = rig.pose.bones[f"hand_{side}"]
+            hd_h = rig.matrix_world @ pb_hd.head
+            _aim_pose_bone_to_point(rig, f"hand_{side}", hd_h + Vector((0.0, -0.12, -0.025)))
+            bpy.context.view_layer.update()
+
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        eval_obj = basemesh.evaluated_get(depsgraph)
+        eval_mesh = eval_obj.to_mesh()
+        bm_mpfb = bmesh.new()
+        bm_mpfb.from_mesh(eval_mesh)
+        eval_obj.to_mesh_clear()
+
+        # Extract head center & top landmarks before cleanup
+        bpy.context.view_layer.update()
+        head_h = (rig.matrix_world @ rig.pose.bones["head"].head).copy()
+        head_t = (rig.matrix_world @ rig.pose.bones["head"].tail).copy()
+        pelvis_h = (rig.matrix_world @ rig.pose.bones["pelvis"].head).copy()
+        knee_l = (rig.matrix_world @ rig.pose.bones["calf_l"].head).copy()
+
+        # Decimate slightly via dissolve-limit or keep clean medium density (~5k tris per statue -> ~10k total)
+        # Clean up temporary MPFB objects
+        for o in list(bpy.data.objects):
+            if o not in existing_objs:
+                bpy.data.objects.remove(o, do_unlink=True)
+
+        return bm_mpfb, {"head_h": head_h, "head_t": head_t, "pelvis_h": pelvis_h, "knee_l": knee_l}
+
+    bm_mpfb_base, lm_g = _create_posed_mpfb_seated_guardian_bmesh()
+    # Decimate MPFB base cleanly to ~2,400 tris per statue so total tomb_front stays super light & fast
+    tmp_dec_mesh = bpy.data.meshes.new("_tmp_mpfb_guardian")
+    bm_mpfb_base.to_mesh(tmp_dec_mesh)
+    bm_mpfb_base.free()
+    tmp_dec_obj = bpy.data.objects.new("_tmp_mpfb_guardian", tmp_dec_mesh)
+    bpy.context.scene.collection.objects.link(tmp_dec_obj)
+    mod_dec = tmp_dec_obj.modifiers.new("Decimate", type="DECIMATE")
+    mod_dec.ratio = 0.18
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    eval_dec = tmp_dec_obj.evaluated_get(depsgraph)
+    dec_mesh = eval_dec.to_mesh()
+    bm_guardian_src = bmesh.new()
+    bm_guardian_src.from_mesh(dec_mesh)
+    eval_dec.to_mesh_clear()
+    bpy.data.objects.remove(tmp_dec_obj, do_unlink=True)
+    bpy.data.meshes.remove(tmp_dec_mesh)
+
+    g_z_min = min(v.co.z for v in bm_guardian_src.verts)
+    g_z_max = max(v.co.z for v in bm_guardian_src.verts)
+    g_raw_h = max(1e-4, g_z_max - g_z_min)
+    # Monumental seated height from soles (-1.18) to top of skull (+1.92) = 3.10 m (plus solar crown to ~2.45 m)
+    g_scale = 3.10 / g_raw_h
+    print(f"[camp-bake] MPFB CC0 seated guardian extracted: {len(bm_guardian_src.faces)} faces, scale={g_scale:.3f}")
+
     bm_col = bmesh.new()
 
-    def _add_seated_colossus(cx: float, buried_to_lap: bool):
-        base_y = -1.15
-        # Throne block
-        add_box(bm_col, t2b(cx, base_y + 0.62, 0.68), Vector((1.12, 0.86, 1.24)), bevel=0.04)
-        # Torso & broad shoulders
-        add_cylinder(bm_col, t2b(cx, base_y + 1.80, 0.80), 0.44, 0.54, 1.12, 16)
-        add_box(bm_col, t2b(cx, base_y + 2.18, 0.82), Vector((1.16, 0.52, 0.36)), bevel=0.08)
-        # Stern sculpted head & nemes/helmet cap
-        add_cylinder(bm_col, t2b(cx, base_y + 2.66, 0.88), 0.25, 0.23, 0.46, 16)
-        # Brow ridge, nose bridge, chin
-        add_box(bm_col, t2b(cx, base_y + 2.74, 1.08), Vector((0.30, 0.10, 0.08)), bevel=0.02)
-        add_box(bm_col, t2b(cx, base_y + 2.64, 1.12), Vector((0.08, 0.12, 0.16)), bevel=0.02)
-        add_box(bm_col, t2b(cx, base_y + 2.48, 1.06), Vector((0.20, 0.10, 0.10)), bevel=0.02)
-        # Iconic 15-ray radiating sunburst crown behind the head (exact match to SR2 02!)
+    def _add_mpfb_seated_guardian(cx: float, buried_to_lap: bool):
+        base_y = -1.18
+        # Compute world offset so MPFB pelvis sits cleanly at tz = 0.88 (Blender y = -0.88) and soles at base_y
+        # MPFB local: X = Three X, Y = -Three Z, Z = Three Y
+        y_shift = -0.88 - lm_g["pelvis_h"].y * g_scale
+        z_shift = base_y - g_z_min * g_scale
+        x_shift = cx - lm_g["pelvis_h"].x * g_scale
+
+        # Copy MPFB seated figure into bm_col
+        vmap = {}
+        for v in bm_guardian_src.verts:
+            wp = Vector((v.co.x * g_scale + x_shift, v.co.y * g_scale + y_shift, v.co.z * g_scale + z_shift))
+            # Subtle weathered sandstone organic surface micro-variation
+            wp.x += 0.004 * math.sin(wp.z * 14.0 + cx)
+            vmap[v.index] = bm_col.verts.new(wp)
+        for f in bm_guardian_src.faces:
+            try:
+                bm_col.faces.new([vmap[v.index] for v in f.verts])
+            except ValueError:
+                pass
+
+        # Compute world-space head & knee positions from MPFB landmarks
+        head_c = Vector((
+            (lm_g["head_h"].x + lm_g["head_t"].x) * 0.5 * g_scale + x_shift,
+            (lm_g["head_h"].y + lm_g["head_t"].y) * 0.5 * g_scale + y_shift,
+            (lm_g["head_h"].z * 0.45 + lm_g["head_t"].z * 0.55) * g_scale + z_shift,
+        ))
+        pelv_w = Vector((
+            lm_g["pelvis_h"].x * g_scale + x_shift,
+            lm_g["pelvis_h"].y * g_scale + y_shift,
+            lm_g["pelvis_h"].z * g_scale + z_shift,
+        ))
+        knee_w = Vector((
+            lm_g["knee_l"].x * g_scale + x_shift,
+            lm_g["knee_l"].y * g_scale + y_shift,
+            lm_g["knee_l"].z * g_scale + z_shift,
+        ))
+
+        # 1. Carved monolithic stone throne seat & back-pillar
+        add_box(bm_col, Vector((cx, pelv_w.y + 0.14, base_y + 0.62)), Vector((1.06, 0.92, 1.24)), bevel=0.04)
+        add_box(bm_col, Vector((cx, pelv_w.y + 0.44, base_y + 1.55)), Vector((0.88, 0.34, 2.35)), bevel=0.04)
+
+        # 2. Folded stone lap kilt / shendyt robe bridging across waist and thighs
+        add_box(
+            bm_col,
+            Vector((cx, (pelv_w.y + knee_w.y) * 0.5, pelv_w.z - 0.02)),
+            Vector((0.82, abs(pelv_w.y - knee_w.y) * 0.92, 0.34)),
+            bevel=0.06,
+        )
+        # Carved central apron tab hanging between knees
+        if not buried_to_lap:
+            add_box(
+                bm_col,
+                Vector((cx, knee_w.y + 0.02, knee_w.z - 0.42)),
+                Vector((0.24, 0.16, 0.78)),
+                bevel=0.03,
+            )
+
+        # 3. Sculpted rounded sandstone nemes / helmet cap framing the MPFB head & ears
+        # Shift helmet origin up onto skull crown/brow so MPFB face (eyes, nose, lips, chin) is fully revealed below
+        helm_c = head_c + Vector((0.0, 0.02, 0.20))
+        res_cap = bmesh.ops.create_uvsphere(bm_col, u_segments=20, v_segments=12, radius=0.255)
+        for v in res_cap["verts"]:
+            p = v.co.copy()
+            # Cut away front-lower face opening so MPFB brow, eyes, nose, lips & jaw are cleanly exposed!
+            if p.y < -0.04 and p.z < 0.04:
+                p.y = -0.04
+            # Tall domed helmet crown + nemes side flaps descending beside cheeks
+            if p.z > 0.0:
+                p.z *= 1.22
+            else:
+                p.z *= 1.32
+                p.x *= 1.14
+            v.co = helm_c + Vector((0.0, 0.02, 0.0)) + p
+
+        # Raised brow headband rim on helmet
+        add_cylinder(
+            bm_col,
+            helm_c + Vector((0.0, 0.0, 0.04)),
+            0.262,
+            0.256,
+            0.055,
+            20,
+        )
+
+        # 4. Iconic 15-ray radiating sandstone sunburst crown behind helmet (matching SR2 02!)
         n_rays = 15
+        crown_origin = helm_c + Vector((0.0, 0.11, 0.06))
         for i in range(n_rays):
             ang = -math.pi * 0.46 + (i / (n_rays - 1)) * (math.pi * 0.92)
-            r_mid = 0.46
-            rx = cx + math.sin(ang) * r_mid
-            ry = base_y + 2.80 + math.cos(ang) * r_mid
+            r_mid = 0.48
+            rx = crown_origin.x + math.sin(ang) * r_mid
+            rz = crown_origin.z + math.cos(ang) * r_mid
             ray_rot = Euler((0.0, ang, 0.0), "XYZ")
-            add_cylinder(bm_col, t2b(rx, ry, 0.78), 0.036, 0.011, 0.52, 8, ray_rot)
-        # Seated thighs, knees, forearms & hands resting on knees
-        for sgn in (-1.0, 1.0):
-            # Upper arm
-            add_cylinder(bm_col, t2b(cx + sgn * 0.52, base_y + 1.82, 0.84), 0.14, 0.16, 0.72, 12)
-            # Forearm resting forward onto knee
-            add_cylinder(bm_col, t2b(cx + sgn * 0.42, base_y + 1.40, 1.18), 0.12, 0.13, 0.68, 12,
-                         Euler((math.pi / 2.0, 0.0, 0.0), "XYZ"))
-            # Hand resting on knee
-            add_box(bm_col, t2b(cx + sgn * 0.34, base_y + 1.38, 1.52), Vector((0.18, 0.22, 0.11)), bevel=0.03)
-            # Thigh
-            add_cylinder(bm_col, t2b(cx + sgn * 0.30, base_y + 1.16, 1.16), 0.22, 0.24, 0.84, 14,
-                         Euler((math.pi / 2.0, 0.0, 0.0), "XYZ"))
-            # Lower leg / shin (shorter on right because sand drift buries it to the lap!)
-            shin_h = 0.52 if buried_to_lap else 1.08
-            shin_cy = base_y + (0.86 if buried_to_lap else 0.58)
-            add_cylinder(bm_col, t2b(cx + sgn * 0.28, shin_cy, 1.48), 0.19, 0.21, shin_h, 14)
+            add_cylinder(bm_col, Vector((rx, crown_origin.y, rz)), 0.044, 0.014, 0.56, 10, ray_rot)
 
-    _add_seated_colossus(-1.4, buried_to_lap=False)
-    _add_seated_colossus(1.4, buried_to_lap=True)
+    _add_mpfb_seated_guardian(-1.4, buried_to_lap=False)
+    _add_mpfb_seated_guardian(1.4, buried_to_lap=True)
+    bm_guardian_src.free()
     objs.append(finalize_bmesh(bm_col, "front_colossi_hero", col, mats["tomb_stone"], smooth=True))
 
     # 3. Movable Stone Entry Door Slab (local pivot at [0, 1.6, 0.15] so vertical lowering works!)
     bm_door = bmesh.new()
-    # Built in local space centered at (0,0,0), placed at t2b(0, 1.6, 0.15)
-    add_box(bm_door, Vector((0.0, 0.0, 0.0)), Vector((1.20, 0.30, 3.20)), bevel=0.025)
+    # Extend bottom 0.45 m below y=0 so the door sits firmly embedded in the sloped sand drift (no bottom gap)
+    add_box(bm_door, Vector((0.0, 0.0, -0.225)), Vector((1.20, 0.30, 3.65)), bevel=0.025)
     # Carved recessed panel framing
     for sx in (-0.48, 0.48):
-        add_box(bm_door, Vector((sx, -0.16, 0.0)), Vector((0.14, 0.05, 3.04)), bevel=0.012)
+        add_box(bm_door, Vector((sx, -0.16, -0.18)), Vector((0.14, 0.05, 3.40)), bevel=0.012)
     add_box(bm_door, Vector((0.0, -0.16, 1.46)), Vector((1.06, 0.05, 0.16)), bevel=0.012)
     # Carved 16-ray circular sun-disc socket ring at localOffset (0, -0.7, 0.17) -> Blender (0, -0.17, -0.7)
     ring_c = Vector((0.0, -0.17, -0.70))
@@ -987,33 +1279,68 @@ def build_entry_ramp_assets(col, mats):
 # UV Pack, Cycles PBR Bake, GLB Export, Beauty Render
 # ---------------------------------------------------------------------------
 
-def smart_uv_pack(objs):
+def smart_uv_pack(objs, giant_names=()):
+    """Smart-project each object cleanly, boost foreground prop UV texel density relative to giant
+    distant terrain/cliffs, and pack all islands non-overlapping with generous gutter padding."""
+    giant_set = set(giant_names)
+    for o in objs:
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(
+            angle_limit=66.0 * DEG2RAD,
+            island_margin=0.02,
+            scale_to_bounds=False,
+        )
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+        # Scale down UVs on giant background terrain/cliffs so foreground hero props
+        # (crates, cans, table, lantern, tent, guardian statues) get generous texel density!
+        if o.name in giant_set and o.data.uv_layers.active is not None:
+            uv_data = o.data.uv_layers.active.data
+            for loop in uv_data:
+                loop.uv.x *= 0.22
+                loop.uv.y *= 0.22
+
+    # Pack all objects' UV islands together cleanly into [0,1]^2 with zero overlap & generous margin
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=66.0 * DEG2RAD, island_margin=0.015)
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(margin=0.014, rotate=True)
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def bake_pbr_atlas(objs, prefix: str):
-    """Bake shared 1024px albedo, tangent-space normal, and packed ORM (R=AO, G=Roughness, B=Metallic)."""
+def bake_pbr_atlas(objs, prefix: str, tex_size: int = 2048):
+    """Bake shared albedo, tangent-space normal, and packed ORM (R=AO, G=Roughness, B=Metallic).
+    Uses neutral warm sand/wood fill (never black!), >= 24px EXTEND margin, and temporarily zeroes
+    BSDF Metallic during DIFFUSE color bake so metal cans/lantern/spade bake true metal albedo."""
     scene = bpy.context.scene
     scene.cycles.samples = 16
-    scene.render.bake.margin = 4
-    scene.render.bake.use_clear = True
+    scene.render.bake.margin = 28
+    try:
+        scene.render.bake.margin_type = "EXTEND"
+    except Exception:
+        pass
+    # Keep our pre-filled neutral warm background instead of clearing to black!
+    scene.render.bake.use_clear = False
 
-    def _create_img(name: str, non_color: bool = False):
-        img = bpy.data.images.new(name, width=TEX_SIZE, height=TEX_SIZE, alpha=False)
+    def _create_filled_img(name: str, rgba, non_color: bool = False):
+        img = bpy.data.images.new(name, width=tex_size, height=tex_size, alpha=False)
         img.colorspace_settings.name = "Non-Color" if non_color else "sRGB"
+        img.pixels.foreach_set(rgba * (tex_size * tex_size))
         return img
 
-    img_albedo = _create_img(f"{prefix}_albedo_tmp", non_color=False)
-    img_normal = _create_img(f"{prefix}_normal_tmp", non_color=True)
-    img_rough = _create_img(f"{prefix}_rough_tmp", non_color=True)
-    img_ao = _create_img(f"{prefix}_ao_tmp", non_color=True)
+    # Neutral warm desert sand/wood linear fill (~#A48763 sRGB), flat tangent normal (0.5, 0.5, 1.0), matte rough/AO
+    img_albedo = _create_filled_img(f"{prefix}_albedo_tmp", (0.37, 0.24, 0.125, 1.0), non_color=False)
+    img_normal = _create_filled_img(f"{prefix}_normal_tmp", (0.5, 0.5, 1.0, 1.0), non_color=True)
+    img_rough = _create_filled_img(f"{prefix}_rough_tmp", (0.84, 0.84, 0.84, 1.0), non_color=True)
+    img_ao = _create_filled_img(f"{prefix}_ao_tmp", (0.94, 0.94, 0.94, 1.0), non_color=True)
 
     # Collect unique materials on objs
     mats = list({slot.material for o in objs for slot in o.material_slots if slot.material is not None})
@@ -1037,6 +1364,17 @@ def bake_pbr_atlas(objs, prefix: str):
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
 
+    # Temporarily zero Metallic on Principled BSDFs so Cycles DIFFUSE color bake outputs true
+    # brushed metal albedo for water cans, lantern, spade, and brazier instead of pure black!
+    saved_metallic = []
+    for m in mats:
+        bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is not None:
+            m_in = bsdf.inputs["Metallic"]
+            if not m_in.is_linked:
+                saved_metallic.append((m_in, m_in.default_value))
+                m_in.default_value = 0.0
+
     # 1. Albedo (Diffuse Color only)
     _set_bake_target(img_albedo)
     scene.render.bake.use_pass_direct = False
@@ -1047,6 +1385,10 @@ def bake_pbr_atlas(objs, prefix: str):
     img_albedo.filepath_raw = str(albedo_path)
     img_albedo.file_format = "PNG"
     img_albedo.save()
+
+    # Restore Metallic values immediately
+    for m_in, val in saved_metallic:
+        m_in.default_value = val
 
     # 2. Normal
     _set_bake_target(img_normal)
@@ -1064,17 +1406,18 @@ def bake_pbr_atlas(objs, prefix: str):
     _set_bake_target(img_ao)
     bpy.ops.object.bake(type="AO")
 
-    # Pack ORM: R=AO, G=Roughness, B=0.05 (metallic subtle, overridden by metal parts)
+    # Pack ORM: R=AO (clamped >= 0.42 so crevices stay warm, never pitch black), G=Roughness, B=0.04
     ao_px = list(img_ao.pixels)
     rg_px = list(img_rough.pixels)
-    orm_img = _create_img(f"{prefix}_orm_tmp", non_color=True)
+    orm_img = bpy.data.images.new(f"{prefix}_orm_tmp", width=tex_size, height=tex_size, alpha=False)
+    orm_img.colorspace_settings.name = "Non-Color"
     orm_px = [0.0] * len(ao_px)
     for i in range(0, len(ao_px), 4):
-        orm_px[i] = max(0.25, min(1.0, ao_px[i]))
-        orm_px[i + 1] = max(0.18, min(0.96, rg_px[i]))
+        orm_px[i] = max(0.42, min(1.0, ao_px[i]))
+        orm_px[i + 1] = max(0.24, min(0.96, rg_px[i]))
         orm_px[i + 2] = 0.04
         orm_px[i + 3] = 1.0
-    orm_img.pixels = orm_px
+    orm_img.pixels.foreach_set(orm_px)
     orm_path = OUT_ASSETS / f"{prefix}_orm.png"
     orm_img.filepath_raw = str(orm_path)
     orm_img.file_format = "PNG"
@@ -1086,7 +1429,7 @@ def bake_pbr_atlas(objs, prefix: str):
         if node is not None:
             m.node_tree.nodes.remove(node)
 
-    print(f"[camp-bake] Baked {prefix}_{{albedo,normal,orm}}.png ({TEX_SIZE}px)")
+    print(f"[camp-bake] Baked {prefix}_{{albedo,normal,orm}}.png ({tex_size}px, margin=28, warm neutral fill)")
     return albedo_path, normal_path, orm_path
 
 
@@ -1208,30 +1551,116 @@ def render_beauty_still():
     return beauty_path
 
 
+def render_front_guardians_beauty_still():
+    """Render unmarked 2720x1530 Cycles beauty still of Tomb Front & MPFB Seated Guardians (SR2 02 framing)."""
+    scene = bpy.context.scene
+    scene.cycles.samples = 32
+    scene.render.resolution_x = 2720
+    scene.render.resolution_y = 1530
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+
+    # Warm desert sky world
+    world = bpy.data.worlds.new("FrontDesertWorld")
+    scene.world = world
+    world.use_nodes = True
+    nt = world.node_tree
+    nt.nodes.clear()
+    bg = nt.nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = 0.45
+    bg.inputs["Color"].default_value = (0.78, 0.56, 0.36, 1.0)
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+
+    # Warm raking canyon sun from upper-left to sculpt MPFB seated guardians & 11-star lintel relief
+    sun_data = bpy.data.lights.new("FrontGuardiansSun", type="SUN")
+    sun_data.energy = 5.4
+    sun_data.color = (1.0, 0.80, 0.56)
+    sun_data.angle = 2.2 * DEG2RAD
+    sun_obj = bpy.data.objects.new("FrontGuardiansSun", sun_data)
+    scene.collection.objects.link(sun_obj)
+    sun_obj.rotation_euler = Euler((52.0 * DEG2RAD, 0.0, 38.0 * DEG2RAD), "XYZ")
+
+    # Subtle warm sand bounce fill from canyon floor
+    bounce_data = bpy.data.lights.new("FrontSandBounce", type="AREA")
+    bounce_data.energy = 160.0
+    bounce_data.color = (1.0, 0.78, 0.52)
+    bounce_data.size = 4.5
+    bounce_obj = bpy.data.objects.new("FrontSandBounce", bounce_data)
+    scene.collection.objects.link(bounce_obj)
+    bounce_obj.location = t2b(0.0, -0.4, 4.8)
+    bounce_obj.rotation_euler = (t2b(0.0, 1.5, 0.5) - bounce_obj.location).to_track_quat("-Z", "Y").to_euler()
+
+    cam_data = bpy.data.cameras.new("FrontGuardiansCam")
+    cam_data.lens_unit = "FOV"
+    vfov = 46.0 * DEG2RAD
+    hfov = 2.0 * math.atan(math.tan(vfov / 2.0) * (2720.0 / 1530.0))
+    cam_data.angle = hfov
+    cam_data.clip_start = 0.1
+    cam_data.clip_end = 120.0
+    cam_obj = bpy.data.objects.new("FrontGuardiansCam", cam_data)
+    scene.collection.objects.link(cam_obj)
+    cam_pos = t2b(0.0, 1.05, 8.6)
+    cam_tgt = t2b(0.0, 1.20, 0.55)
+    cam_obj.location = cam_pos
+    cam_obj.rotation_euler = (cam_tgt - cam_pos).to_track_quat("-Z", "Y").to_euler()
+    scene.camera = cam_obj
+
+    beauty_path = OUT_WORK / "front_guardians_beauty_r2_2720x1530.png"
+    scene.render.filepath = str(beauty_path)
+    bpy.ops.render.render(write_still=True)
+    print(f"[camp-bake] Rendered Tomb Front MPFB guardians beauty still: {beauty_path}")
+    return beauty_path
+
+
 def main():
+    import sys
+
+    front_only = "--front-only" in sys.argv
     clear_scene()
     mats = build_materials()
 
-    col_camp = make_collection("DigCamp")
     col_front = make_collection("TombFront")
+    front_objs = build_tomb_front_assets(col_front, mats)
+    smart_uv_pack(front_objs, giant_names=("front_sand_drifts_hero",))
+
+    if front_only:
+        render_front_guardians_beauty_still()
+        front_tex = bake_pbr_atlas(front_objs, "front", tex_size=2048)
+        front_glb, front_tris = export_glb_with_baked_mat(front_objs, "tomb_front_hero.glb", "front")
+        manifest_path = OUT_ASSETS / "manifest.json"
+        if manifest_path.exists():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["units"]["front"]["triangles"] = front_tris
+            manifest["units"]["front"]["drawCalls"] = len(front_objs)
+            manifest["units"]["front"]["parts"] = [o.name for o in front_objs]
+            manifest["totalTriangles"] = sum(u["triangles"] for u in manifest["units"].values())
+            manifest["totalDrawCalls"] = sum(u["drawCalls"] for u in manifest["units"].values())
+            tex_files = [OUT_ASSETS / f for u in manifest["units"].values() for f in u["textures"].values()]
+            glb_files = [OUT_ASSETS / u["glb"] for u in manifest["units"].values()]
+            manifest["textureDiskMB"] = round(sum(p.stat().st_size for p in tex_files if p.exists()) / (1024 * 1024), 3)
+            manifest["glbDiskMB"] = round(sum(p.stat().st_size for p in glb_files if p.exists()) / (1024 * 1024), 3)
+            manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+            print(f"[camp-bake] Updated {manifest_path}: tris={manifest['totalTriangles']}, texMB={manifest['textureDiskMB']}, glbMB={manifest['glbDiskMB']}")
+        return
+
+    col_camp = make_collection("DigCamp")
     col_ramp = make_collection("EntryRamp")
 
     camp_objs = build_camp_assets(col_camp, mats)
-    front_objs = build_tomb_front_assets(col_front, mats)
     ramp_objs = build_entry_ramp_assets(col_ramp, mats)
 
-    # Smart UV pack each unit's meshes into its own shared atlas
-    smart_uv_pack(camp_objs)
-    smart_uv_pack(front_objs)
+    # Smart UV pack each unit's meshes into its own shared atlas (de-weight giant background terrain/cliffs)
+    smart_uv_pack(camp_objs, giant_names=("camp_sand_terrain_hero", "camp_canyon_cliffs_hero"))
     smart_uv_pack(ramp_objs)
 
-    # Render Blender beauty still FIRST while rich procedural Cycles materials are active
-    render_beauty_still()
+    # Render Blender beauty still of MPFB Seated Guardians & Tomb Front while rich procedural Cycles materials are active
+    render_front_guardians_beauty_still()
 
-    # Bake Cycles PBR maps & export GLBs
-    camp_tex = bake_pbr_atlas(camp_objs, "camp")
-    front_tex = bake_pbr_atlas(front_objs, "front")
-    ramp_tex = bake_pbr_atlas(ramp_objs, "ramp")
+    # Bake Cycles PBR maps (2048px for camp & front, 1024px for ramp) & export GLBs
+    camp_tex = bake_pbr_atlas(camp_objs, "camp", tex_size=2048)
+    front_tex = bake_pbr_atlas(front_objs, "front", tex_size=2048)
+    ramp_tex = bake_pbr_atlas(ramp_objs, "ramp", tex_size=1024)
 
     camp_glb, camp_tris = export_glb_with_baked_mat(camp_objs, "camp_hero.glb", "camp")
     front_glb, front_tris = export_glb_with_baked_mat(front_objs, "tomb_front_hero.glb", "front")
@@ -1244,7 +1673,7 @@ def main():
         "asset": "dig_camp_tomb_front_entry_ramp",
         "version": 1,
         "emissive": False,
-        "textureResolution": TEX_SIZE,
+        "textureResolution": 2048,
         "textureDiskMB": round(tex_bytes / (1024 * 1024), 3),
         "glbDiskMB": round(glb_bytes / (1024 * 1024), 3),
         "totalTriangles": camp_tris + front_tris + ramp_tris,

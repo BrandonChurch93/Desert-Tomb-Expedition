@@ -127,8 +127,8 @@ export async function loadCampAreaHero(
           aoMap: ormTex,
           aoMapIntensity: 0.65,
           roughnessMap: ormTex,
-          roughness: 0.45,
-          metalness: 0.82,
+          roughness: 0.52,
+          metalness: 0.52,
           emissive: new THREE.Color(0x000000),
           emissiveIntensity: 0,
         })
