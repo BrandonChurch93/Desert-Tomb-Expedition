@@ -9,8 +9,8 @@
   "trapStone": "ramp_trap_stone"
  },
  "triangles": 1958,
- "bytes": 4134714,
- "textureBytes": 4027310,
+ "bytes": 3969727,
+ "textureBytes": 3862323,
  "budget": {
   "name": "rough",
   "triangles": 25000,
@@ -32,84 +32,84 @@
     "name": "Brazier",
     "pack": 0,
     "channel": 0,
-    "scale": 10.732699,
+    "scale": 10.550886,
     "tint": [
-     1.72,
-     0.8559,
-     0.3057
+     1.7141,
+     0.8568,
+     0.3142
     ],
-    "gain": 2.6,
-    "clipped": 0.001864
+    "gain": 3.0,
+    "clipped": 0.001884
    },
    {
     "id": "fire_1",
     "name": "Wall torch, left, first",
     "pack": 0,
     "channel": 1,
-    "scale": 3.058918,
+    "scale": 3.002821,
     "tint": [
-     1.7874,
-     0.8374,
-     0.2865
+     1.7654,
+     0.8429,
+     0.2956
     ],
-    "gain": 4.4,
-    "clipped": 0.001386
+    "gain": 6.2,
+    "clipped": 0.001388
    },
    {
     "id": "fire_2",
     "name": "Wall torch, right",
     "pack": 0,
     "channel": 2,
-    "scale": 3.105471,
+    "scale": 3.048907,
     "tint": [
-     1.781,
-     0.8376,
-     0.287
+     1.7605,
+     0.8426,
+     0.2958
     ],
-    "gain": 4.4,
-    "clipped": 0.001652
+    "gain": 6.2,
+    "clipped": 0.001658
    },
    {
     "id": "fire_3",
     "name": "Wall torch, left, second",
     "pack": 1,
     "channel": 0,
-    "scale": 2.853354,
+    "scale": 2.797788,
     "tint": [
-     1.7636,
-     0.8402,
-     0.2907
+     1.746,
+     0.8442,
+     0.299
     ],
-    "gain": 4.4,
-    "clipped": 0.001359
+    "gain": 6.2,
+    "clipped": 0.001387
    },
    {
     "id": "daylight",
     "name": "Doorway at the top of the ramp: the shaft",
     "pack": 1,
     "channel": 1,
-    "scale": 1.554082,
+    "scale": 1.555047,
     "tint": [
-     1.264,
-     0.9537,
-     0.6811
+     1.2534,
+     0.956,
+     0.6892
     ],
-    "gain": 3.5,
-    "clipped": 0.000525
+    "gain": 8.0,
+    "clipped": 0.000508
    },
    {
     "id": "spill",
     "name": "Doorway at the top of the ramp: the soft spill",
     "pack": 1,
     "channel": 2,
-    "scale": 1.127952,
+    "scale": 1.118022,
     "tint": [
-     1.2089,
-     0.9629,
-     0.7527
+     1.1945,
+     0.9655,
+     0.7687
     ],
-    "gain": 4.0,
-    "clipped": 0.000489
+    "gain": 0.5,
+    "clipped": 0.000501
    }
   ],
   "cyclesSamples": 64,
@@ -126,7 +126,11 @@
   "ramp_floor": {
    "albedo": "maps/floor_albedo.jpg",
    "normal": "maps/floor_normal.jpg",
-   "color": null,
+   "color": [
+    0.52,
+    0.46,
+    0.42
+   ],
    "roughness": 0.92,
    "metalness": 0.0,
    "emissive": false
@@ -175,9 +179,9 @@
    "albedo": null,
    "normal": null,
    "color": [
-    0.2,
-    0.12,
-    0.05
+    0.09,
+    0.05,
+    0.02
    ],
    "roughness": 0.55,
    "metalness": 0.0,
@@ -216,13 +220,13 @@
   },
   {
    "path": "lightmaps/pack_0.png",
-   "bytes": 928658,
-   "sha256": "a4de130670716599aefd62d077e231e96c12dd81edb64b5a43867d2d765b98da"
+   "bytes": 881471,
+   "sha256": "feb74f588eae327580b4583fe27803ca2cdc7cdce781a5e73f11d68b527003d2"
   },
   {
    "path": "lightmaps/pack_1.png",
-   "bytes": 997897,
-   "sha256": "6a823b3e9b6218fd486c77bf998556c774a2d08ce480a2a2d8b749e575efd242"
+   "bytes": 980396,
+   "sha256": "2a3fcb2bccb69b76590c6ff5ac50e0baee1a96604e46e1fe34e27d8d1d856004"
   },
   {
    "path": "maps/ceiling_albedo.jpg",
@@ -261,13 +265,13 @@
   },
   {
    "path": "maps/wall_albedo.jpg",
-   "bytes": 409091,
-   "sha256": "a66b27d49e58104dc44cd42c8d5a88116078a2326fd578725e0c6039a2c1bf57"
+   "bytes": 369761,
+   "sha256": "8891560f7ebf41ee9b00277a8a2001fca203090ad65a8b053c29e80a08651fbe"
   },
   {
    "path": "maps/wall_normal.jpg",
-   "bytes": 756668,
-   "sha256": "9f69eb82255606627618e3b7e47a7b9ba4e2b24adfcaf7e2677402d7bf35856f"
+   "bytes": 695699,
+   "sha256": "cb16ba39bf2cf6a1808475d4ecb69895f4be90f56766c411765e2eb2964d5971"
   }
  ]
 }

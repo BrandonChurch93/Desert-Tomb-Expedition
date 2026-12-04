@@ -1,5 +1,6 @@
 {
-  "note": "Runtime gains of the baked light (no bake behind them). all: every layer; layers: one light each.",
+  "note": "Runtime numbers of the loader (no bake behind them). all: every layer; layers: one light each; tints: a material's colour over its map (the bake's bounce was made with the map as painted).",
   "all": 0.5,
-  "layers": { "fire_0": 2.6, "fire_1": 4.4, "fire_2": 4.4, "fire_3": 4.4, "daylight": 3.5, "spill": 4.0 }
+  "layers": { "fire_0": 3.0, "fire_1": 6.2, "fire_2": 6.2, "fire_3": 6.2, "daylight": 8.0, "spill": 0.5 },
+  "tints": { "ramp_floor": [0.52, 0.46, 0.42], "ramp_bronze": [0.09, 0.05, 0.02] }
 }

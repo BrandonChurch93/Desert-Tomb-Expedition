@@ -47,7 +47,7 @@ def wall():
     ppm = W * S / 8.4
     def Y(hm): return (4.2 - hm) * ppm            # metres above the floor -> row
     r = np.random.default_rng(SEED)
-    im = Image.new('RGB', (W * S, H * S), (203, 148, 60)); d = ImageDraw.Draw(im)
+    im = Image.new('RGB', (W * S, H * S), (190, 134, 58)); d = ImageDraw.Draw(im)
     hgt = Image.new('L', (W * S, H * S), 128); hd = ImageDraw.Draw(hgt)
     LAPIS = (30, 48, 112); GOLD = (212, 166, 66); RED = (146, 46, 32)
     d.rectangle([0, Y(4.2), W * S, Y(3.94)], fill=(214, 176, 104))
@@ -121,7 +121,7 @@ def wall():
     big = fbm(H, W, 1.8, SEED + 1); mid = fbm(H, W, 1.2, SEED + 2); fine = fbm(H, W, 0.4, SEED + 3)
     # plaster lost in patches: more of it low on the field and along the dado's top
     lose = big * 0.6 + mid * 0.4
-    want = 0.69 - 0.10 * np.exp(-((rows - 1.3) / 0.5) ** 2) - 0.05 * np.exp(-((rows - 0.2) / 0.3) ** 2) + 0.05 * (rows > 2.2)
+    want = 0.76 - 0.06 * np.exp(-((rows - 1.3) / 0.4) ** 2) - 0.04 * np.exp(-((rows - 0.2) / 0.3) ** 2) + 0.04 * (rows > 2.2)
     lost = np.clip((lose - want) / 0.02, 0, 1)[..., None]
     plaster = np.array([0.86, 0.80, 0.68], np.float32) * (0.9 + 0.2 * fine[..., None])
     a = a * (1 - lost) + plaster * lost
@@ -134,7 +134,7 @@ def wall():
         cd.line(pts, fill=255, width=2)
     crack = np.asarray(cr.filter(ImageFilter.GaussianBlur(0.7))).astype(np.float32)[..., None] / 255.0
     a *= 1 - 0.6 * crack
-    grime = 0.80 + 0.26 * (0.6 * big + 0.4 * fine)
+    grime = 0.76 + 0.28 * (0.6 * big + 0.4 * fine)
     a *= grime[..., None]
     dust = np.clip((0.45 - rows) / 0.45, 0, 1)[..., None] * (0.35 + 0.4 * mid[..., None])
     a = a * (1 - dust) + np.array([0.74, 0.62, 0.44], np.float32) * dust
