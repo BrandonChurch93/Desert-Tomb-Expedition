@@ -889,7 +889,7 @@ Ended since the last status: the detached test job of 6:42 PM MT (its result: "W
 - `/root/king6_mpfb_figure_builder` (own machine): King 6 f16 (`d1a8664`) done; pivoting to Burial Chamber & Sarcophagus (`SR2 10`) on `agent/burial-blender` to ~11:36 PM MT.
 - `/root/king3_mpfb_figure_builder` (own machine): King 3 r21 (`8e6a154`) done; pivoting to Hero Golden Pharaoh Mask (`SR1 Anchor Mask`, MPFB base) on `agent/mask-blender` to ~11:28 PM MT.
 - `/root/gallery_architecture_builder` (own machine): gallery architecture; `agent/gallery-architecture` at `aa8488a` (never merged, ceiling/soffits on LOOK); follow-up 16 to ~11:42 PM MT (right wall/far floor).
-- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `662971f`; follow-up 14 to ~10:50 PM MT (merge 10th landing, seal/rooms/walk records).
+- `/root/headset_session_builder` (own machine): emulator `iwer` 2.9.2 only; `agent/headset-session` at `0a811e8` (walk/seal pass, open-crate check caught); follow-up 15 to ~11:45 PM MT (mend & rooms 1-3).
 - `/root/king8_mpfb_figure_builder` (own machine): hero giant scorpion on `agent/scorpion-blender` at `3671c2b` (never merged, 15,996 instanced tris); round 3 to ~11:42 PM MT (world chitin sheen).
 - `/root/king4_mpfb_figure_builder` (own machine): King 5 r2 (`91bca6b`) done; pivoting to hero interactive tools (torch, pry bar, solar disc) on `agent/tools-blender` to ~11:32 PM MT.
 
@@ -1683,6 +1683,7 @@ none
   - 10:32 PM MT: verified & inspected King 6 f16 (d1a8664, sculpted moustache, lid rims, crown grain, 4/4 sha256 match, DONE); pivoted builder to Burial Chamber (agent/burial-blender); updated Task 26.
   - 10:33 PM MT: prepared Status 60 (WIP 104-106: hall + King 5 final king + Kings 7/6/3, LOOK, Preview 02); all 8 kings built, 10/10 builders running on 8-king join, scorpion, hands, mask, tools, burial.
   - 10:39 PM MT: read step.py remove whole; cleared 540 MB duplicate status copies and npm/pip/browser caches (544 MB free; planning untouched); verified Scorpion r2 (3671c2b) & arch f15 (aa8488a), supplied r3/f16.
+  - 10:41 PM MT: verified headset f14 (0a811e8, emulator iwer 2.9.2 only: walk & seal 18/18 pass, open-crate take-message check caught); authorized mend & dispatched f15 on 11th landing.
 
 ## From planning (Dec 1, 2026)
 
