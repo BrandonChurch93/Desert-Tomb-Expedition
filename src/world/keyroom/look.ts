@@ -99,6 +99,8 @@ export const KEYROOM_LOOK = {
   /** The spikes' bronze (linear RGB over the bronze sheet): bare brown metal, verdigris crust, pale streaks. */
   /** Round 4: dark aged bronze, almost black-green, matt; dull pale verdigris in streaks only (S07). */
   spikeBronzeLinear: [0.1, 0.075, 0.04] as readonly [number, number, number],
+  /** Look round 5 (S07): a spike darkens toward its tip by this share. */
+  spikeTipDark: 0.6,
   spikeVerdigrisLinear: [0.035, 0.085, 0.068] as readonly [number, number, number],
   spikeStreakLinear: [0.13, 0.22, 0.19] as readonly [number, number, number],
   spikeRoughness: 0.95,

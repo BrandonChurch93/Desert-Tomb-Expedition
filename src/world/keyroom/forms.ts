@@ -20,26 +20,29 @@ export const KEYROOM_FORMS = {
   /** world/layout.json: "Spikes 0.5 to 0.7 long". S07's are long: the upper end of that range. */
   spikeLengthM: [0.5, 0.7] as readonly [number, number],
   /** How far a spike may stand off its place in the row (m): rows stay rows. */
-  spikeJitterM: 0.02,
+  spikeJitterM: 0.006,
   /** How far a spike may lean from plumb (radians): 2 degrees at most. */
   spikeTiltRad: 0,
   /** A spike's root across (m): about one eighth of its mean length of 0.60 m (S07). */
-  spikeRootM: 0.075,
+  spikeRootM: 0.07,
+  /** Look round 5: the ring collar at a spike's root: its radius as a share of the root's, and its height (m, of a unit spike). */
+  spikeCollarShare: 1.42,
+  spikeCollarM: 0.05,
   /** The walls' facing blocks. */
   wall: {
     /** Look round 3: S07's blocks are smaller than round 2's (courses about 0.45 m, blocks 0.5 to 1 m long). */
     courseM: 0.47,
     blockM: [0.5, 1.25] as readonly [number, number],
     /** How far a block's face stands before the bottom of its joints (m). */
-    proudM: 0.022,
+    proudM: 0.03,
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0.004,
     /** Half the width of a joint, least and most (m): joints are uneven. */
-    jointHalfM: [0.002, 0.005] as readonly [number, number],
+    jointHalfM: [0.003, 0.007] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.006,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.003, 0.008] as readonly [number, number],
+    bevelM: [0.008, 0.02] as readonly [number, number],
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
     biteM: 0.07,
     /** How far a block's face wanders (m). */
@@ -47,7 +50,7 @@ export const KEYROOM_FORMS = {
     /** Courses are of unequal height: shares of the mean, taken in turn. */
     courseShares: [1, 0.62, 1.3, 0.8, 1.18, 0.7] as readonly number[],
     /** Radius of a knocked-off corner, most (m). */
-    chipM: 0.14,
+    chipM: 0.06,
     /** Size of one facet of a block's face (m). */
     cellM: 0.5,
     /** Where the dark bottom of the joints lies before the wall (m); a block's rim dips behind it. */
@@ -574,22 +577,45 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
 }
 
 /**
- * One long thin spike, unit length along -y from y = 0 (scaled in y per instance): a short plain socket at
- * the slab, a long shank and a drawn point. No collar, no band.
+ * One slender round spike, unit length along -y from y = 0 (scaled in y per instance), as S07 shows them
+ * (look round 5): a ring collar at the root, then one straight cone to the tip. Built with its own smooth
+ * normals so it reads round, not as blades; 40 triangles at 8 sides (two bands and a fan, no wasted triangle).
  */
 export function createThinSpikeParts(radialSegments: number): Array<{ geometry: THREE.BufferGeometry; matrix: THREE.Matrix4 }> {
   const seg = Math.max(5, radialSegments);
-  const at = (y: number): THREE.Matrix4 => new THREE.Matrix4().makeTranslation(0, y, 0);
-  // a stout cast spike (the lead's ruling, look round 2): a short flanged collar at the root, then one straight
-  // taper from the root (spikeRootM across, an eighth of the mean length) to a sharp tip
   const root = KEYROOM_FORMS.spikeRootM / 2;
-  return [
-    // look round 4: a small dark collar (a short flare at the slab) and one straight taper; 4 triangles a side
-    // S07's spikes: a straight shank that narrows a little, then a drawn point over the lower two fifths
-    { geometry: new THREE.CylinderGeometry(root * 1.14, root * 1.1, 0.04, seg, 1, true), matrix: at(-0.02) },
-    { geometry: new THREE.CylinderGeometry(root, root * 0.8, 0.52, seg, 1, true), matrix: at(-0.3) },
-    { geometry: new THREE.CylinderGeometry(root * 0.8, 0.0006, 0.44, seg, 1, true), matrix: at(-0.78) },
+  const collar = root * KEYROOM_FORMS.spikeCollarShare;
+  // rings from the slab down: [radius, y, slope of the normal in y]
+  const rings: Array<[number, number, number]> = [
+    [collar, 0, 0],
+    [collar, -KEYROOM_FORMS.spikeCollarM, -0.5],
+    [root, -KEYROOM_FORMS.spikeCollarM - 0.012, 0.08],
   ];
+  const tipY = -1;
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const put = (r: number, y: number, a: number, ny: number): void => {
+    pos.push(Math.cos(a) * r, y, Math.sin(a) * r);
+    const l = Math.hypot(1, ny);
+    nor.push(Math.cos(a) / l, ny / l, Math.sin(a) / l);
+  };
+  for (let i = 0; i < seg; i++) {
+    const a0 = (i / seg) * Math.PI * 2;
+    const a1 = ((i + 1) / seg) * Math.PI * 2;
+    for (let b = 0; b < rings.length - 1; b++) {
+      const [r0, y0, n0] = rings[b];
+      const [r1, y1, n1] = rings[b + 1];
+      put(r0, y0, a0, n0); put(r0, y0, a1, n0); put(r1, y1, a0, n1);
+      put(r0, y0, a1, n0); put(r1, y1, a1, n1); put(r1, y1, a0, n1);
+    }
+    const [r2, y2, n2] = rings[rings.length - 1];
+    put(r2, y2, a0, n2); put(r2, y2, a1, n2); put(0.0006, tipY, (a0 + a1) / 2, n2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+  return [{ geometry: g, matrix: new THREE.Matrix4() }];
 }
 
 /**
