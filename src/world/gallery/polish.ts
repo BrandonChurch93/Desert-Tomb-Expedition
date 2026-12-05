@@ -97,11 +97,11 @@ export const GALLERY_POLISH = {
   farBounceReachM: 10.0,
   farBounceAngle: 0.5,
   /** The hot streak down a lit torch's own pillar: strength, how tight across the shaft, the height it is hottest at. */
-  pillarStreakStrength: 1.3,
-  pillarStreakTight: 30.0,
+  pillarStreakStrength: 0.42,
+  pillarStreakTight: 9.0,
   pillarStreakY: -0.9,
   /** Round 24A: the warm pool a fire lays on its own shaft beside it: how much it lifts the shaft's own light at its heart. */
-  pillarPoolGain: 2.6,
+  pillarPoolGain: 1.6,
   /** Round 26A: a shaft's side turned from its own fire keeps this share of its light (the fire lights the side beside it). */
   pillarShadedShare: 0.12,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
@@ -117,7 +117,7 @@ export const GALLERY_POLISH = {
   voidCurtainToM: 24.0,
   /** Cobwebs: thread colour in full firelight, and the share of it left with one torch lit (none lit: none). */
   // round 22A: the strips of thread by the capitals stay a faint ground under the hung webs (they drew as pale straight streaks)
-  cobwebColor: [0.16, 0.13, 0.095] as readonly [number, number, number],
+  cobwebColor: [0.36, 0.33, 0.29] as readonly [number, number, number],
   cobwebFloorShare: 0.25,
   /** Normal-map strength on the side walls, the end wall and the floor (1 is as baked). */
   reliefNormalScale: 1.9,
@@ -935,8 +935,10 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
       // (and it fades to black down the hall sooner than the stone beside it)
-      vec3 gcNavy = mix( vec3( gcL ), outgoingLight, 0.25 ) * vec3( 0.96, 0.9, 1.0 ) * 2.1 * ( 0.22 + 0.78 * smoothstep( -86.0, -74.0, vGalleryCeil.z ) );
-      gcNavy *= mix( 1.0, 0.12, smoothstep( 0.07, 0.3, gcL ) );
+      // round 26A (the lead's note of 04:32): the ground between the stars a dim navy near grey, as LOOK's; the stars
+      // keep their own gold (their colour is not taken out, only held under the fires); one gentle fall down the hall
+      float gcStar = smoothstep( 0.07, 0.3, gcL );
+      vec3 gcNavy = mix( mix( vec3( gcL ), outgoingLight, 0.2 ) * vec3( 1.0, 0.92, 0.94 ) * 2.0, outgoingLight * vec3( 0.7, 0.44, 0.24 ), gcStar ) * ( 0.5 + 0.5 * smoothstep( -90.0, -76.0, vGalleryCeil.z ) );
       outgoingLight = mix( gcNavy, outgoingLight, gcSide );
     }`,
     { uBounce: uniforms.uBounce, uUpTorch: uniforms.uPoolTorch },
@@ -983,7 +985,13 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       }
       outgoingLight *= 1.0 - ${(1 - P.pillarShadedShare).toFixed(3)} * min( gpsTurned, 1.0 ) * gpsShaft;
       outgoingLight *= 1.0 + ${P.pillarPoolGain.toFixed(3)} * min( gpsPool, 1.0 ) * gpsShaft;
-      outgoingLight += vec3( 1.0, 0.68, 0.24 ) * ( ${P.pillarStreakStrength.toFixed(3)} * gpsSum * gpsShaft * metalnessFactor );
+      outgoingLight += vec3( 1.0, 0.5, 0.12 ) * ( ${P.pillarStreakStrength.toFixed(3)} * gpsSum * gpsShaft * metalnessFactor );
+      // (the lead's note of 04:32: no white core. The shaft's brightest gold is held warm: each channel bends over
+      // softly below where it would clip, the blue soonest, so the highlight stays gold and never white)
+      vec3 gpsCap = vec3( 1.1, 0.76, 0.31 );
+      vec3 gpsOver = max( outgoingLight - 0.6 * gpsCap, 0.0 );
+      vec3 gpsSoft = min( outgoingLight, 0.6 * gpsCap ) + 0.4 * gpsCap * ( 1.0 - exp( - gpsOver / ( 0.4 * gpsCap ) ) );
+      outgoingLight = mix( outgoingLight, gpsSoft, gpsShaft );
     }
     #include <opaque_fragment>`,
     );

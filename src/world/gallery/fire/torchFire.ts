@@ -746,7 +746,7 @@ export function createGalleryTorchFires(
       const widthScale = 1.42 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
       // round 20: the keys' flames stand tall and licking over their bowls
       // round 25A: LOOK's flame is about one and a half times as tall as it is wide
-      const heightScale = st.stretchY * 1.08;
+      const heightScale = st.stretchY * 1.22;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];
