@@ -201,7 +201,7 @@ function createFootDustTexture(): THREE.DataTexture {
           }
         }
 
-        a = Math.min(0.56, rawCloud + clodAlpha);
+        a = Math.min(0.78, rawCloud + clodAlpha);
         const lit = d > 0.001 ? topWeight / d : 0.50;
         const shade = Math.max(0, Math.min(1, 0.36 + 0.48 * lit + (nVal - 0.5) * 0.18));
         if (clodAlpha > 0.18) {
@@ -209,10 +209,10 @@ function createFootDustTexture(): THREE.DataTexture {
           g = Math.round(255 * (0.20 + 0.09 * shade));
           b = Math.round(255 * (0.12 + 0.06 * shade));
         } else {
-          // Thin warm desert tan/ochre sand haze low at the feet (Round 19 S09 — NOT white cotton!)
-          r = Math.round(255 * Math.min(1, 0.66 + 0.16 * shade));
-          g = Math.round(255 * Math.min(1, 0.47 + 0.13 * shade));
-          b = Math.round(255 * Math.min(1, 0.28 + 0.09 * shade));
+          // Thin warm desert tan/sand haze low at the feet (Round 19 S09 — NOT white cotton!)
+          r = Math.round(255 * Math.min(1, 0.72 + 0.18 * shade));
+          g = Math.round(255 * Math.min(1, 0.56 + 0.16 * shade));
+          b = Math.round(255 * Math.min(1, 0.38 + 0.13 * shade));
         }
       }
       const idx = (y * width + x) * 4;
@@ -314,10 +314,10 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     const sideSign = fx < 0 ? -1 : 1;
     const specs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
       // (dx, dz, halfW, height, yawRad, alpha) — thin, low, translucent tan desert dust & sand at planted feet (Round 19 S09)
-      [ sideSign * 0.04,  0.14, 1.10, 0.68,  sideSign * 0.14, 0.42],
-      [ sideSign * 0.26, -0.06, 0.98, 0.56, -sideSign * 0.42, 0.36],
-      [-sideSign * 0.40,  0.08, 1.02, 0.52,  sideSign * 0.32, 0.34],
-      [-sideSign * 0.10,  0.22, 0.92, 0.62,  sideSign * 0.68, 0.30],
+      [ sideSign * 0.04,  0.14, 1.24, 0.82,  sideSign * 0.14, 0.62],
+      [ sideSign * 0.28, -0.06, 1.12, 0.68, -sideSign * 0.42, 0.54],
+      [-sideSign * 0.42,  0.08, 1.16, 0.62,  sideSign * 0.32, 0.50],
+      [-sideSign * 0.10,  0.24, 1.04, 0.74,  sideSign * 0.68, 0.46],
     ];
     for (let k = 0; k < specs.length; k++) {
       const [dx, dz, halfW, h, yaw, alpha] = specs[k];
@@ -483,32 +483,33 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive Round 19 glossy jet-black chitin with crisp granulation, clearcoat sheen, and warm firelight ribbons (S09):
+  // Zero-emissive Round 19 glossy jet-black chitin with fine granulation, clearcoat sheen, and sharp firelight ribbons (S09):
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.15, 1.15),
+    normalScale: new THREE.Vector2(0.76, 0.76),
     aoMap: orm,
-    aoMapIntensity: 0.62,
+    aoMapIntensity: 0.68,
     roughnessMap: orm,
-    roughness: 0.92,
+    roughness: 0.86,
     metalnessMap: orm,
     metalness: 0.0,
     ior: 1.56,
-    clearcoat: 0.72,
-    clearcoatRoughness: 0.18,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.16,
     sheen: 0.0,
     specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xffe8d0),
-    envMapIntensity: 0.95,
+    specularColor: new THREE.Color(0xf6f0e8),
+    envMapIntensity: 0.86,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
   // Dedicated glossy jet-black firelit equirectangular envMap (Round 19 S09):
-  // Deep dark cavern ambient so chitin reads BLACK (not matte grey), with crisp warm-amber firelight ribbons on every curved plate & keel.
+  // Deep near-black cavern ambient so chitin reads BLACK (not bronze or matte grey),
+  // cool silver-slate starry vault top sheen, and tight sharp amber-orange torch rims on flanks & keels.
   const buildWarmFirelitEnvTexture = (): THREE.DataTexture => {
     const w = 128;
     const h = 64;
@@ -522,18 +523,18 @@ export async function loadScorpionHeroIntoRig(
       power: number;
       rgb: readonly [number, number, number];
     }> = [
-      // Broad warm-neutral overhead-front vault highlight (glossy crown sheen on carapace plates & claws)
-      { dx:  0.00, dy:  0.84, dz:  0.54, power: 12.0, rgb: [2.85, 2.05, 1.40] },
-      // Warm-orange torchlight flank reflections (broad fire ribbons on claw shoulders, curved plates & legs)
-      { dx: -0.94, dy:  0.22, dz:  0.26, power: 18.0, rgb: [5.20, 2.30, 0.72] },
-      { dx: -0.92, dy:  0.26, dz: -0.28, power: 20.0, rgb: [4.60, 2.00, 0.62] },
-      { dx:  0.94, dy:  0.22, dz:  0.26, power: 18.0, rgb: [5.20, 2.30, 0.72] },
-      { dx:  0.92, dy:  0.26, dz: -0.28, power: 20.0, rgb: [4.60, 2.00, 0.62] },
+      // Cool-neutral overhead-front starry vault highlight (glossy obsidian crown sheen on carapace plates & tail arch)
+      { dx:  0.00, dy:  0.84, dz:  0.54, power: 10.0, rgb: [1.85, 1.98, 2.22] },
+      // Sharp warm-orange torchlight flank ribbons (catches claw shoulders, curved plates, legs & keels)
+      { dx: -0.94, dy:  0.22, dz:  0.26, power: 34.0, rgb: [4.60, 2.05, 0.52] },
+      { dx: -0.92, dy:  0.26, dz: -0.28, power: 38.0, rgb: [3.90, 1.72, 0.45] },
+      { dx:  0.94, dy:  0.22, dz:  0.26, power: 34.0, rgb: [4.60, 2.05, 0.52] },
+      { dx:  0.92, dy:  0.26, dz: -0.28, power: 38.0, rgb: [3.90, 1.72, 0.45] },
       // Upper-rear fire rims (catches keeled tail arch, overlapping carapace plates & knees)
-      { dx: -0.50, dy:  0.56, dz: -0.66, power: 16.0, rgb: [4.20, 1.90, 0.62] },
-      { dx:  0.50, dy:  0.56, dz: -0.66, power: 16.0, rgb: [4.20, 1.90, 0.62] },
+      { dx: -0.50, dy:  0.56, dz: -0.66, power: 30.0, rgb: [3.60, 1.60, 0.44] },
+      { dx:  0.50, dy:  0.56, dz: -0.66, power: 30.0, rgb: [3.60, 1.60, 0.44] },
       // Subtle front-low sandstone bounce so underside stays dark yet legible
-      { dx:  0.00, dy: -0.60, dz:  0.80, power: 10.0, rgb: [0.75, 0.46, 0.25] },
+      { dx:  0.00, dy: -0.60, dz:  0.80, power: 12.0, rgb: [0.55, 0.36, 0.22] },
     ];
 
     for (let y = 0; y < h; y++) {
@@ -549,9 +550,9 @@ export async function loadScorpionHeroIntoRig(
         const dz = sinPhi * Math.cos(theta);
 
         const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
-        let r = 0.068 * (1 - floorT) + 0.088 * floorT;
-        let g = 0.064 * (1 - floorT) + 0.068 * floorT;
-        let b = 0.070 * (1 - floorT) + 0.052 * floorT;
+        let r = 0.042 * (1 - floorT) + 0.062 * floorT;
+        let g = 0.044 * (1 - floorT) + 0.050 * floorT;
+        let b = 0.052 * (1 - floorT) + 0.038 * floorT;
 
         for (let i = 0; i < lobes.length; i++) {
           const lb = lobes[i];
