@@ -106,33 +106,50 @@ def _add_cuffs(hand_mesh, arm_obj, side: str):
     suf = "l" if side == "left" else "r"
     bone_name = f"lowerarm_{suf}"
 
-    # 1. Wrapped dark-brown leather wrist cuff (Y = -0.104 .. -0.020, top edge tucked cleanly inside forearm so zero dark gap shows at the wrist!)
+    # 1. Wrapped dark-brown leather wrist cuff (high-res smooth tube, soft bevelled strap overlap)
     bm_l = bmesh.new()
-    y_slices_l = [
-        (-0.104, -0.0020, 0.00), # tucked cleanly inside forearm
-        (-0.100, 0.0068, 0.08),  # thick bottom leather lip
+    ctrl_l = [
+        (-0.104, -0.0020, 0.00),
+        (-0.100, 0.0068, 0.08),
         (-0.084, 0.0074, 0.30),
-        (-0.064, 0.0076, 0.54),  # mid cuff
+        (-0.064, 0.0076, 0.54),
         (-0.044, 0.0070, 0.76),
-        (-0.030, 0.0056, 0.90),  # soft rolled upper leather edge
-        (-0.023, 0.0022, 0.96),  # bevel into forearm
-        (-0.020, -0.0025, 1.00), # tucked cleanly inside forearm skin (eliminates dark wrist seam line!)
+        (-0.030, 0.0056, 0.90),
+        (-0.023, 0.0022, 0.96),
+        (-0.020, -0.0025, 1.00),
     ]
-    # Overlapping leather strap edge sits along outer-dorsal angle
+    # Subdivide Y slices linearly with smoothstep for silky longitudinal curvature
+    y_slices_l = []
+    for i in range(len(ctrl_l) - 1):
+        y0, t0, v0 = ctrl_l[i]
+        y1, t1, v1 = ctrl_l[i + 1]
+        steps = 2 if i in (0, len(ctrl_l) - 2) else 3
+        for s in range(steps):
+            u = s / float(steps)
+            su = u * u * (3.0 - 2.0 * u)
+            y_slices_l.append((y0 + (y1 - y0) * u, t0 + (t1 - t0) * su, v0 + (v1 - v0) * u))
+    y_slices_l.append(ctrl_l[-1])
+
     overlap_ang = math.radians(120.0 if side == "left" else 60.0)
+    def _smoothstep(a, b, x):
+        t = max(0.0, min(1.0, (x - a) / max(b - a, 1e-6)))
+        return t * t * (3.0 - 2.0 * t)
+
     rings_l = []
     for y_val, thick, v_c in y_slices_l:
         cx, cz, rx0, rz0 = _sample_forearm_cross_section(hand_mesh, y_val)
         def make_r_fn(rx_base=rx0, rz_base=rz0, t=thick, yv=y_val):
             def r_fn(ang):
                 da = math.atan2(math.sin(ang - overlap_ang), math.cos(ang - overlap_ang))
-                flap = 0.0020 if (0.0 < da < 0.75 and t > 0.002) else 0.0
-                rim_rib = 0.0012 if (abs(yv - (-0.047)) < 0.006 or abs(yv - (-0.090)) < 0.006) else 0.0
-                wiggle = 0.00045 * math.sin(4.0 * ang + yv * 32.0)
+                # Smoothly bevelled overlap strap instead of hard faceted step
+                flap_w = _smoothstep(0.0, 0.16, da) * (1.0 - _smoothstep(0.58, 0.76, da)) * _smoothstep(0.001, 0.004, t)
+                flap = 0.0018 * flap_w
+                rim_rib = 0.0010 * (_gauss(yv - (-0.047), 0.0045) + _gauss(yv - (-0.090), 0.0045))
+                wiggle = 0.00032 * math.sin(4.0 * ang + yv * 28.0)
                 return rx_base + t + flap + rim_rib + wiggle, rz_base + t + flap + rim_rib + wiggle
             return r_fn
         rings_l.append((y_val, cx, cz, make_r_fn(), v_c))
-    _add_tube_with_uvs(bm_l, rings_l, sides=28)
+    _add_tube_with_uvs(bm_l, rings_l, sides=56)
 
     # Add 2 small domed brass fastening studs on the outer-dorsal leather overlap
     uv_l = bm_l.loops.layers.uv.verify()
@@ -142,7 +159,7 @@ def _add_cuffs(hand_mesh, arm_obj, side: str):
         sx = cx + math.cos(sa) * (rx0 + 0.0094)
         sz = cz + math.sin(sa) * (rz0 + 0.0094)
         ret = bmesh.ops.create_uvsphere(
-            bm_l, u_segments=8, v_segments=5, radius=0.0032, matrix=Matrix.Translation((sx, stud_y, sz))
+            bm_l, u_segments=12, v_segments=8, radius=0.0032, matrix=Matrix.Translation((sx, stud_y, sz))
         )
         for v in ret["verts"]:
             for f in v.link_faces:
@@ -151,33 +168,44 @@ def _add_cuffs(hand_mesh, arm_obj, side: str):
 
     leather_obj = _build_skinned_cuff_obj(f"explorer_cuff_leather_{side}", bm_l, arm_obj, bone_name)
 
-    # 2. Rolled weathered canvas explorer sleeve cuff (Y = -0.220 .. -0.080, deeper cloth folds & thicker rolled hem!)
+    # 2. Rolled weathered canvas explorer sleeve cuff (high-res 28 rings x 64 sides: zero flat facets!)
     bm_c = bmesh.new()
-    y_slices_c = [
+    ctrl_c = [
         (-0.220, 0.0110, 0.00),  # back sleeve toward elbow (off-frame)
-        (-0.185, 0.0122, 0.24),
-        (-0.148, 0.0128, 0.48),
-        (-0.122, 0.0108, 0.66),  # deep pinch behind rolled cuff hem
-        (-0.112, 0.0168, 0.75),  # thick rolled canvas cuff outer roll
-        (-0.098, 0.0182, 0.86),  # rolled cuff crest with real cloth thickness
-        (-0.086, 0.0145, 0.94),  # rolled cuff front lip
+        (-0.185, 0.0120, 0.24),
+        (-0.148, 0.0126, 0.48),
+        (-0.122, 0.0112, 0.66),  # soft gather behind rolled cuff hem
+        (-0.110, 0.0162, 0.76),  # rolled canvas cuff outer roll
+        (-0.098, 0.0176, 0.86),  # rolled cuff crest with cloth thickness
+        (-0.087, 0.0142, 0.94),  # rolled cuff front lip
         (-0.080, 0.0072, 1.00),  # tucked over leather cuff base
     ]
+    y_slices_c = []
+    for i in range(len(ctrl_c) - 1):
+        y0, t0, v0 = ctrl_c[i]
+        y1, t1, v1 = ctrl_c[i + 1]
+        steps = 4
+        for s in range(steps):
+            u = s / float(steps)
+            su = u * u * (3.0 - 2.0 * u)
+            y_slices_c.append((y0 + (y1 - y0) * u, t0 + (t1 - t0) * su, v0 + (v1 - v0) * u))
+    y_slices_c.append(ctrl_c[-1])
+
     rings_c = []
     for y_val, thick, v_c in y_slices_c:
         cx, cz, rx0, rz0 = _sample_forearm_cross_section(hand_mesh, max(-0.180, y_val))
         def make_rc_fn(rx_base=rx0, rz_base=rz0, t=thick, yv=y_val):
             def r_fn(ang):
-                # Deep organic coarse canvas folds & rolled cloth gathers
+                # Smooth natural draped cloth folds (low-harmonic so shading flows smoothly with zero facets)
                 folds = (
-                    0.0034 * math.sin(5.0 * ang + yv * 26.0)
-                    + 0.0021 * math.cos(8.0 * ang - yv * 38.0)
-                    + 0.0015 * math.sin(3.0 * ang + 0.7)
+                    0.0022 * math.sin(3.0 * ang + yv * 18.0)
+                    + 0.0014 * math.cos(5.0 * ang - yv * 22.0)
+                    + 0.0008 * math.sin(2.0 * ang + 0.7)
                 )
                 return rx_base + t + folds, rz_base + t + folds
             return r_fn
         rings_c.append((y_val, cx, cz, make_rc_fn(), v_c))
-    _add_tube_with_uvs(bm_c, rings_c, sides=28)
+    _add_tube_with_uvs(bm_c, rings_c, sides=64)
 
     canvas_obj = _build_skinned_cuff_obj(f"explorer_cuff_canvas_{side}", bm_c, arm_obj, bone_name)
     return leather_obj, canvas_obj
@@ -270,23 +298,25 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                 w = _gauss(dist, 0.0030) * dorsal_w * env
                 disp += Vector((0.0, 0.0, -0.0016)) * w
 
-        # 3. Natural slender fingers (smooth taper, NO sausage pinching!) + refined PIP/DIP condyles & creases
+        # 3. Natural rounded slender fingers (soften boxy phalanx corners, natural taper) + crisp PIP/DIP condyles & creases
         for fi, f in enumerate(fingers):
-            for seg_i, slim_rad, slim_lat in ((1, 0.0013, 0.0010), (2, 0.0012, 0.0009), (3, 0.0009, 0.0007)):
+            for seg_i, slim_rad, slim_lat in ((1, 0.0014, 0.0011), (2, 0.0013, 0.0010), (3, 0.0011, 0.0009)):
                 ba, bb = bones[f"{f}_0{seg_i}_{suf}"]
                 bdir = (bb - ba).normalized()
                 blen = (bb - ba).length
                 rel = p - ba
                 t_seg = rel.dot(bdir) / max(blen, 1e-5)
-                if 0.06 < t_seg < 0.94:
+                if 0.04 < t_seg < 0.96:
                     perp = rel - bdir * (t_seg * blen)
-                    if perp.length < 0.0145 and perp.length > 1e-5:
-                        slim = math.sin((t_seg - 0.06) / 0.88 * math.pi) ** 0.70
+                    if perp.length < 0.015 and perp.length > 1e-5:
+                        slim = math.sin((t_seg - 0.04) / 0.92 * math.pi) ** 0.65
                         p_dir = perp.normalized()
-                        lat_boost = 1.0 + (slim_lat / slim_rad) * (abs(p_dir.x) ** 1.4)
+                        # Pull 45-degree boxy corners inward so finger cross-sections read round, not rectangular blocks
+                        corner_w = 4.0 * (p_dir.x * p_dir.x) * (p_dir.z * p_dir.z)
+                        lat_boost = 1.0 + (slim_lat / slim_rad) * (abs(p_dir.x) ** 1.4) + 0.55 * corner_w
                         disp -= p_dir * (slim_rad * slim * lat_boost)
 
-            for ji, (j_pos, amp) in enumerate([(pip_heads[fi], 0.0015), (dip_heads[fi], 0.0011)]):
+            for ji, (j_pos, amp) in enumerate([(pip_heads[fi], 0.0018), (dip_heads[fi], 0.0013)]):
                 bone_a, bone_b = bones[f"{f}_0{ji + 2}_{suf}"]
                 bdir = (bone_b - bone_a).normalized()
                 lat = Vector((1.0, 0.0, 0.0))
@@ -298,17 +328,17 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                 perp_v = rel - bdir * along
                 d_rad = perp_v.length
                 if abs(along) < 0.014 and d_rad < 0.015:
-                    w_joint = _gauss(along, 0.0036) * _gauss(d_rad, 0.011)
+                    w_joint = _gauss(along, 0.0038) * _gauss(d_rad, 0.011)
                     dors_align = max(0.0, n.dot(dors))
                     lat_align = abs(n.x)
                     disp += dors * (amp * w_joint * dors_align)
-                    disp += Vector((math.copysign(1.0, rel.x), 0.0, 0.0)) * (amp * 0.30 * w_joint * lat_align)
-                    # Clean double transverse dorsal skin-crease grooves over each PIP/DIP joint
-                    crease = math.cos(along / 0.0018 * math.pi) * _gauss(along, 0.0032) * dors_align
-                    disp -= dors * (0.0010 * crease)
+                    disp += Vector((math.copysign(1.0, rel.x), 0.0, 0.0)) * (amp * 0.28 * w_joint * lat_align)
+                    # Crisp double transverse dorsal skin-crease grooves over each PIP/DIP joint
+                    crease = math.cos(along / 0.0018 * math.pi) * _gauss(along, 0.0034) * dors_align
+                    disp -= dors * (0.0014 * crease)
                     # Crisp palmar flexion crease groove
                     palm_align = max(0.0, -n.dot(dors))
-                    disp += dors * (0.0011 * _gauss(along, 0.0016) * palm_align)
+                    disp += dors * (0.0013 * _gauss(along, 0.0016) * palm_align)
 
         # Gentle thumb shaft taper + natural thumb MCP & IP knuckles/creases
         for th_ba, th_bb, th_slim in [(thumb_02[0], thumb_02[1], 0.0008), (thumb_03[0], thumb_03[1], 0.0006)]:

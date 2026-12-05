@@ -88,6 +88,103 @@ def paint_nail_mask_vcol(skin_obj, arm_obj):
         col_attr.data[vi].color = (min(1.0, plate_max), min(1.0, groove_max), min(1.0, grit_max), 1.0)
 
 
+def paint_knuckle_crease_vcol(skin_obj, arm_obj):
+    """Paint bone-space knuckle domes (R), joint crease lines (G), and inter-finger gaps (B) so they read in film."""
+    arm_mat = arm_obj.matrix_world
+    mesh_inv = skin_obj.matrix_world.inverted()
+    bmap = {}
+    for b in arm_obj.data.bones:
+        h = mesh_inv @ (arm_mat @ b.head_local)
+        t = mesh_inv @ (arm_mat @ b.tail_local)
+        bmap[b.name] = (h, t)
+
+    fingers = ("index", "middle", "ring", "pinky")
+    mcp_heads = [bmap[f"{f}_01_l"][0] for f in fingers if f"{f}_01_l" in bmap]
+    pip_heads = [bmap[f"{f}_02_l"][0] for f in fingers if f"{f}_02_l" in bmap]
+    dip_heads = [bmap[f"{f}_03_l"][0] for f in fingers if f"{f}_03_l" in bmap]
+    thumb_02 = bmap.get("thumb_02_l")
+    thumb_03 = bmap.get("thumb_03_l")
+
+    me = skin_obj.data
+    if "KnuckleCreaseMask" in me.color_attributes:
+        me.color_attributes.remove(me.color_attributes["KnuckleCreaseMask"])
+    kc_attr = me.color_attributes.new(name="KnuckleCreaseMask", type="FLOAT_COLOR", domain="POINT")
+
+    for vi, v in enumerate(me.vertices):
+        p = v.co
+        n = v.normal
+        dors_z = max(0.0, n.z)
+        knuckle_r = 0.0
+        crease_g = 0.0
+        gap_b = 0.0
+
+        # MCP dorsal knuckles
+        for h in mcp_heads:
+            kc = h + Vector((0.0, 0.002, 0.009))
+            w = _gauss((p - kc).length, 0.0075) * (0.25 + 0.75 * dors_z)
+            knuckle_r = max(knuckle_r, w)
+
+        # PIP & DIP dorsal knuckles + transverse dorsal creases + palmar flexion creases
+        for fi, f in enumerate(fingers):
+            if f"{f}_02_l" not in bmap or f"{f}_03_l" not in bmap:
+                continue
+            for ji, j_pos in enumerate((pip_heads[fi], dip_heads[fi])):
+                ba, bb = bmap[f"{f}_0{ji + 2}_l"]
+                bdir = (bb - ba).normalized()
+                dors = bdir.cross(Vector((1.0, 0.0, 0.0))).normalized()
+                if dors.z < 0:
+                    dors = -dors
+                rel = p - j_pos
+                along = rel.dot(bdir)
+                d_rad = (rel - bdir * along).length
+                if abs(along) < 0.015 and d_rad < 0.015:
+                    d_al = max(0.0, n.dot(dors))
+                    p_al = max(0.0, -n.dot(dors))
+                    # Knuckle dome highlight around joint
+                    kw = _gauss(along, 0.0050) * _gauss(d_rad, 0.011) * d_al
+                    knuckle_r = max(knuckle_r, kw * 0.90)
+                    # Double transverse dorsal skin crease lines
+                    cw = (0.5 + 0.5 * math.cos(along / 0.0020 * math.pi)) * _gauss(along, 0.0038) * d_al
+                    crease_g = max(crease_g, cw)
+                    # Palmar joint flexion crease
+                    pw = _gauss(along, 0.0022) * p_al
+                    crease_g = max(crease_g, pw * 0.95)
+
+        # Thumb MCP & IP knuckles + creases
+        for th_b in (thumb_02, thumb_03):
+            if not th_b:
+                continue
+            th_dir = (th_b[1] - th_b[0]).normalized()
+            rel = p - th_b[0]
+            along = rel.dot(th_dir)
+            d_rad = (rel - th_dir * along).length
+            if abs(along) < 0.015 and d_rad < 0.018:
+                th_dors = Vector((0.55, 0.25, 0.80)).normalized()
+                d_al = max(0.0, n.dot(th_dors))
+                knuckle_r = max(knuckle_r, _gauss(along, 0.0055) * _gauss(d_rad, 0.014) * d_al * 0.85)
+                crease_g = max(crease_g, (0.5 + 0.5 * math.cos(along / 0.0022 * math.pi)) * _gauss(along, 0.0038) * d_al)
+
+        # Inter-finger gaps (between adjacent fingers along lateral sides & web)
+        for fi in range(len(mcp_heads) - 1):
+            a0 = mcp_heads[fi]
+            a1 = mcp_heads[fi + 1]
+            b0 = pip_heads[fi]
+            b1 = pip_heads[fi + 1]
+            mid_mcp = 0.5 * (a0 + a1)
+            mid_pip = 0.5 * (b0 + b1)
+            # Distance to segment between mid_mcp and mid_pip
+            ab = mid_pip - mid_mcp
+            l2 = max(ab.length_squared, 1e-8)
+            t_seg = max(-0.25, min(1.35, (p - mid_mcp).dot(ab) / l2))
+            closest = mid_mcp + ab * t_seg
+            d_gap = (p - closest).length
+            # Stronger on lateral faces between fingers (high |n.x|) and web
+            lat_w = 0.35 + 0.65 * abs(n.x)
+            gap_b = max(gap_b, _gauss(d_gap, 0.0075) * lat_w)
+
+        kc_attr.data[vi].color = (min(1.0, knuckle_r), min(1.0, crease_g), min(1.0, gap_b), 1.0)
+
+
 def bake_ao_cavity_nails(size: int = 2048):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(HANDS_DIR, "hand_left.glb"))
@@ -106,6 +203,7 @@ def bake_ao_cavity_nails(size: int = 2048):
     assert arm_obj is not None, "Could not find hand armature"
 
     paint_nail_mask_vcol(skin_obj, arm_obj)
+    paint_knuckle_crease_vcol(skin_obj, arm_obj)
 
     skin_obj.modifiers.clear()
     skin_obj.parent = None
@@ -179,10 +277,18 @@ def bake_ao_cavity_nails(size: int = 2048):
     bpy.ops.object.bake(type="EMIT")
     nail_arr = np.flipud(np.array(img_nail.pixels[:], dtype=np.float32).reshape((size, size, 4))[:, :, :3])
 
-    return ao_arr, cav_arr, nail_arr
+    # 4. Bake Knuckle / Crease / Inter-finger Gap Mask
+    attr_node.attribute_name = "KnuckleCreaseMask"
+    img_kc = bpy.data.images.new("_bake_kc", width=size, height=size, alpha=False)
+    img_kc.colorspace_settings.name = "Non-Color"
+    tex_node.image = img_kc
+    bpy.ops.object.bake(type="EMIT")
+    kc_arr = np.flipud(np.array(img_kc.pixels[:], dtype=np.float32).reshape((size, size, 4))[:, :, :3])
+
+    return ao_arr, cav_arr, nail_arr, kc_arr
 
 
-def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray):
+def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray, kc_arr: np.ndarray):
     os.makedirs(BACKUP_DIR, exist_ok=True)
     for fname in ("hands_albedo.png", "hands_normal.png", "hands_orm.png"):
         src = os.path.join(HANDS_DIR, fname)
@@ -259,59 +365,66 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
     mottle = (coarse_n * 0.35 + med_n * 0.35 + fine_n * 0.30) - 0.5
     skin *= (1.0 + 0.08 * mottle)[:, :, None]
 
-    # 2. Clean knuckle creases & dark inter-finger gaps from baked cavity & AO
+    # 2. Clean knuckle creases, bony knuckle tonal shift, & dark inter-finger gaps (reads in FILM, not only clay!)
     crease = np.clip((0.49 - cav_arr) / 0.18, 0.0, 1.0)
     ridge = np.clip((cav_arr - 0.52) / 0.20, 0.0, 1.0)
-    deep_fold = np.clip((0.82 - ao_arr) / 0.38, 0.0, 1.0)
+    deep_fold = np.clip((0.84 - ao_arr) / 0.40, 0.0, 1.0)
+    kc_knuckle = np.clip(kc_arr[:, :, 0], 0.0, 1.0) * valid
+    kc_crease = np.clip(kc_arr[:, :, 1], 0.0, 1.0) * valid
+    kc_gap = np.clip(kc_arr[:, :, 2], 0.0, 1.0) * valid
 
-    # Dark shadows strictly in inter-finger gaps & knuckle creases (cleaner, less blotchy)
-    grime_w = np.clip(crease * 0.42 + deep_fold * 0.58, 0.0, 0.76)
-    skin *= (1.0 - 0.48 * grime_w)[:, :, None]
+    # Rich warm-brown shadow in inter-finger gaps & joint creases so fingers separate cleanly in film
+    grime_w = np.clip(crease * 0.40 + deep_fold * 0.55 + kc_gap * 0.58 + kc_crease * 0.52, 0.0, 0.85)
+    # Shift crease/gap darkening slightly warmer-brown (less blue/green) like real skin-fold subsurface shadow
+    skin[:, :, 0] *= (1.0 - 0.44 * grime_w)
+    skin[:, :, 1] *= (1.0 - 0.56 * grime_w)
+    skin[:, :, 2] *= (1.0 - 0.62 * grime_w)
 
     # Fine dry limestone dust settled strictly inside recessed knuckle creases
-    dust_mask = np.clip(crease * 0.52 * (0.65 + 0.35 * med_n) * np.clip((ao_arr - 0.35) / 0.35, 0.0, 1.0), 0.0, 0.34) * valid
+    dust_mask = np.clip((crease * 0.45 + kc_crease * 0.28) * (0.65 + 0.35 * med_n) * np.clip((ao_arr - 0.35) / 0.35, 0.0, 1.0), 0.0, 0.30) * valid
     dust_col = np.array([0.48, 0.43, 0.36], dtype=np.float32)
     skin = skin * (1.0 - dust_mask[:, :, None]) + dust_col[None, None, :] * dust_mask[:, :, None]
 
-    # Natural neutral-tan bony knuckles (less red!)
-    knuckle_col = np.array([0.46, 0.38, 0.32], dtype=np.float32)
-    knuckle_w = np.clip(ridge * 0.24, 0.0, 0.22) * valid
+    # Distinct stretched-skin bony knuckle tone (slightly paler & subtly rosier over MCP/PIP domes, modulated away from creases)
+    knuckle_col = np.array([0.58, 0.44, 0.38], dtype=np.float32)
+    knuckle_w = np.clip((ridge * 0.26 + kc_knuckle * 0.46) * (1.0 - 0.85 * kc_crease), 0.0, 0.44) * valid
     skin = skin * (1.0 - knuckle_w[:, :, None]) + knuckle_col[None, None, :] * knuckle_w[:, :, None]
 
-    # 3. Clearly readable warm-ivory keratin nail plates, dark cuticle grooves & subtle free-edge dirt
+    # 3. Clearly readable warm-ivory/pinkish keratin nail plates, dark cuticle grooves & subtle free-edge dirt
     nail_plate = np.clip(nail_arr[:, :, 0], 0.0, 1.0) * valid
     nail_groove = np.clip(nail_arr[:, :, 1], 0.0, 1.0) * valid
     nail_grit = np.clip(nail_arr[:, :, 2], 0.0, 1.0) * valid
 
-    skin *= (1.0 - 0.62 * nail_groove)[:, :, None]
-    nail_col = np.array([0.76, 0.64, 0.55], dtype=np.float32)
-    skin = skin * (1.0 - 0.88 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.88 * nail_plate[:, :, None])
-    grit_col = np.array([0.16, 0.12, 0.09], dtype=np.float32)
-    skin = skin * (1.0 - 0.64 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.64 * nail_grit[:, :, None])
+    skin *= (1.0 - 0.72 * nail_groove)[:, :, None]
+    nail_col = np.array([0.84, 0.72, 0.64], dtype=np.float32)
+    skin = skin * (1.0 - 0.92 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.92 * nail_plate[:, :, None])
+    grit_col = np.array([0.14, 0.10, 0.07], dtype=np.float32)
+    skin = skin * (1.0 - 0.68 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.68 * nail_grit[:, :, None])
 
     out_albedo = albedo * (1.0 - valid[:, :, None]) + np.clip(skin, 0.0, 1.0) * valid[:, :, None]
 
-    # 4. Update ORM: strong sculpted AO in R; fine matte skin roughness (0.68..0.92, no coarse pebble breakup!) & satin nails (0.34) in G
+    # 4. Update ORM: strong sculpted AO + inter-finger gap AO in R; matte skin (0.72..0.92) & glossy keratin nails (0.24) in G
     out_orm = orm.copy()
-    out_orm[:, :, 0] = np.clip(orm[:, :, 0] * 0.18 + ao_arr * 0.82, 0.08, 1.0)
+    out_orm[:, :, 0] = np.clip((orm[:, :, 0] * 0.16 + ao_arr * 0.84) * (1.0 - 0.32 * kc_gap - 0.22 * kc_crease), 0.06, 1.0)
     rough_breakup = (fine_n - 0.5) * 0.10 + (coarse_n - 0.5) * 0.06
-    base_rough = np.clip(0.78 + dust_mask * 0.14 - ridge * 0.06 + rough_breakup, 0.66, 0.94)
-    out_orm[:, :, 1] = np.clip(base_rough * (1.0 - nail_plate) + 0.34 * nail_plate, 0.34, 0.94)
+    base_rough = np.clip(0.76 + dust_mask * 0.14 - kc_knuckle * 0.10 + rough_breakup, 0.60, 0.94)
+    out_orm[:, :, 1] = np.clip(base_rough * (1.0 - nail_plate) + 0.24 * nail_plate, 0.24, 0.94)
 
     # 5. Clean anatomical skin normal (creases, tendons, nails ONLY — ZERO orange-peel pore pebble!)
-    # Smooth baked cavity & AO before taking derivatives so Cycles sampling / low-poly pointiness never reads as orange peel
     cav_smooth = box_blur_2d(cav_arr[:, :, None], 4)[:, :, 0]
     ao_smooth = box_blur_2d(ao_arr[:, :, None], 5)[:, :, 0]
+    kc_crease_s = box_blur_2d(kc_crease[:, :, None], 2)[:, :, 0]
     height_field = (
-        (cav_smooth - 0.5) * 0.45
-        + (ao_smooth - 0.85) * 0.18
-        + nail_plate * 0.22
-        - nail_groove * 0.30
+        (cav_smooth - 0.5) * 0.50
+        + (ao_smooth - 0.85) * 0.22
+        - kc_crease_s * 0.28
+        + nail_plate * 0.28
+        - nail_groove * 0.38
     ).astype(np.float32)
     gx = np.zeros_like(height_field)
     gy = np.zeros_like(height_field)
-    gx[:, 1:-1] = (height_field[:, 2:] - height_field[:, :-2]) * 1.25
-    gy[1:-1, :] = (height_field[2:, :] - height_field[:-2, :]) * 1.25
+    gx[:, 1:-1] = (height_field[:, 2:] - height_field[:, :-2]) * 1.55
+    gy[1:-1, :] = (height_field[2:, :] - height_field[:-2, :]) * 1.55
     nz = np.ones_like(height_field)
     nlen = np.sqrt(gx * gx + gy * gy + nz * nz) + 1e-6
     out_norm = np.stack([
@@ -334,5 +447,5 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
 
 
 if __name__ == "__main__":
-    ao, cav, nail = bake_ao_cavity_nails(2048)
-    composite_maps(ao, cav, nail)
+    ao, cav, nail, kc = bake_ao_cavity_nails(2048)
+    composite_maps(ao, cav, nail, kc)

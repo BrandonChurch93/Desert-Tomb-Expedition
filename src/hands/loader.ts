@@ -153,14 +153,14 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       // Ruling B: shader-only sleeve/floor bounce on camera side of hands (0 when torch is out or not carried)
       applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
 
-      // Weathered coarse dusty olive-khaki canvas sleeve cuff (`kit/sheets/hands.md`, Materials)
-      // Coarse weave repeat (3x2) + mipmaps + anisotropy 8 prevents sub-pixel shimmering on the left sleeve
+      // Weathered fine woven dusty olive-khaki canvas sleeve cuff (`kit/sheets/hands.md`, Materials)
+      // High-frequency weave repeat (14x10) + subtle normalScale reads as woven cloth, never a blocky quilt
       const canvasTex = createCanvasCuffTextures(20261205, 256);
       for (const t of [canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap]) {
         if (t) {
           t.wrapS = THREE.RepeatWrapping;
           t.wrapT = THREE.RepeatWrapping;
-          t.repeat.set(3, 2);
+          t.repeat.set(14, 10);
           t.generateMipmaps = true;
           t.minFilter = THREE.LinearMipmapLinearFilter;
           t.magFilter = THREE.LinearFilter;
@@ -173,7 +173,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         color: new THREE.Color('#5a5e50'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(0.65, 0.65),
+        normalScale: new THREE.Vector2(0.24, 0.24),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.98,
         metalness: 0.0,
