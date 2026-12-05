@@ -129,7 +129,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   group.add(geom.pullChainGroup);
   group.add(geom.deckGroup);
   for (const rig of geom.bladeRigs) {
-    group.add(rig.pivotGroup);
+    group.add(rig.pivotGroup, rig.chainsMesh);
   }
   group.add(geom.flameCores, geom.flameOuters, geom.dustMotes, litAir.mesh);
   if (envCapture) {
@@ -251,6 +251,15 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     },
   };
 
+  // Extra roll about the hanging bar in step with the swing so an outer blade reaches 33.0 deg total tilt at full swing (S06: 30-35 deg).
+  // Verified clearance at 33.0 deg: walls +0.0735 m (vs +0.0219 m unrolled), deck +0.0050 m (unchanged), walker +0.310 m (vs +0.226 m).
+  const BLADE_TARGET_MAX_TILT_RAD = (33.0 * Math.PI) / 180;
+  const chainTmpPos = new THREE.Vector3();
+  const chainTmpQuat = new THREE.Quaternion();
+  const chainTmpScale = new THREE.Vector3();
+  const chainTmpEuler = new THREE.Euler();
+  const chainTmpMat = new THREE.Matrix4();
+
   const applyBladeTransform = (index: number, t: number): void => {
     const rig = geom.bladeRigs[index];
     const spec = rig.spec;
@@ -259,8 +268,45 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       spec.maxAngleRad * Math.sin(t * spec.angularFreqRadPerSec + spec.phaseOffsetRad);
     bladeAngles[index] = angle;
 
-    rig.pivotGroup.rotation.z = angle * (1 - drop * 0.85);
-    rig.pivotGroup.position.y = spec.pivotY - 12.2 * drop * drop;
+    const effAngle = angle * (1 - drop * 0.85);
+    const swingFrac = spec.maxAngleRad > 1e-5 ? effAngle / spec.maxAngleRad : 0;
+    const extraRoll = (BLADE_TARGET_MAX_TILT_RAD - spec.maxAngleRad) * swingFrac;
+    const totalTilt = effAngle + extraRoll;
+    const dropY = spec.pivotY - 12.2 * drop * drop;
+
+    rig.pivotGroup.rotation.z = effAngle;
+    rig.pivotGroup.position.y = dropY;
+    rig.rollGroup.rotation.z = extraRoll;
+    rig.chainsMesh.position.y = dropY;
+
+    // Position the two independent forged-iron chains from their ceiling anchors (+/-0.14, -0.05) to the rolled shackle rings (+/-0.56, +0.130)
+    const barDist = spec.chainLength - rig.topY;
+    const barX = barDist * Math.sin(effAngle);
+    const barY = -barDist * Math.cos(effAngle);
+    const ct = Math.cos(totalTilt);
+    const st = Math.sin(totalTilt);
+
+    for (let ci = 0; ci < 2; ci++) {
+      const side = ci === 0 ? -1 : 1;
+      const topX = side * 0.14;
+      const topAnchorY = -0.05;
+      const localSx = side * 0.56;
+      const localSy = 0.130;
+      const sx = barX + localSx * ct - localSy * st;
+      const sy = barY + localSx * st + localSy * ct;
+      const dx = sx - topX;
+      const dy = sy - topAnchorY;
+      const dist = Math.hypot(dx, dy);
+      const chainAngle = Math.atan2(dx, -dy);
+
+      chainTmpPos.set(topX, topAnchorY, 0);
+      chainTmpEuler.set(0, 0, chainAngle);
+      chainTmpQuat.setFromEuler(chainTmpEuler);
+      chainTmpScale.set(1, dist / rig.baseChainLen, 1);
+      chainTmpMat.compose(chainTmpPos, chainTmpQuat, chainTmpScale);
+      rig.chainsMesh.setMatrixAt(ci, chainTmpMat);
+    }
+    rig.chainsMesh.instanceMatrix.needsUpdate = true;
   };
 
   const blades: PendulumBladeHandle[] = geom.bladeRigs.map((rig) => ({
