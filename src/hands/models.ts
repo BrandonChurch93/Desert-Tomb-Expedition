@@ -513,15 +513,15 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Clearly readable curling grey smoke tendrils rising from the tall flame tip (T-A)
+  // Subtle curling translucent grey smoke wisps strictly ABOVE the tall flame tip (T-A; never an opaque white cloud in dark halls!)
   const smokeSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.028, 0.210, -0.014, 0.003, -0.036, 0.008, 0.5, 2.4],
-    [0.022, 0.195, -0.006, -0.003, -0.022, -0.006, 2.4, -2.6],
-    [0.019, 0.175, -0.018, 0.005, -0.046, 0.005, 4.1, 2.8],
+    [0.022, 0.205, -0.014, 0.003, -0.036, 0.008, 0.5, 2.4],
+    [0.017, 0.190, -0.006, -0.003, -0.022, -0.006, 2.4, -2.6],
+    [0.015, 0.170, -0.018, 0.005, -0.046, 0.005, 4.1, 2.8],
   ];
   const smokeTongues = smokeSpecs.map((s) => {
     const g = createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 10, 16);
-    g.translate(0, 0.088, 0);
+    g.translate(0, 0.132, 0);
     return g;
   });
   const smokeGeo = mergeGeometries(smokeTongues);
@@ -537,16 +537,16 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       varying vec3 vLocalPos;
       void main() {
         float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
-        float edge = pow(smoothstep(0.10, 0.85, ndotv), 1.25);
-        vec3 p = vLocalPos * 4.4 - vec3(0.0, uTimeS * 0.22, 0.0) + vec3(vPhase * 0.45);
+        float edge = pow(smoothstep(0.18, 0.90, ndotv), 1.85);
+        vec3 p = vLocalPos * 4.8 - vec3(0.0, uTimeS * 0.22, 0.0) + vec3(vPhase * 0.45);
         float wisp = 0.5 + 0.5 * sin(p.x * 20.0 + p.y * 16.0 + sin(p.z * 22.0 + p.y * 14.0));
         float wisp2 = 0.5 + 0.5 * cos(p.x * 32.0 - p.y * 24.0 + p.z * 26.0);
-        float curl = smoothstep(0.22, 0.80, wisp * 0.58 + wisp2 * 0.42);
-        float fade = smoothstep(0.04, 0.20, vH) * (1.0 - smoothstep(0.55, 0.98, vH));
-        float a = edge * curl * fade * 0.72;
+        float curl = smoothstep(0.38, 0.86, wisp * 0.58 + wisp2 * 0.42);
+        float fade = smoothstep(0.06, 0.24, vH) * (1.0 - smoothstep(0.48, 0.96, vH));
+        float a = edge * curl * fade * 0.34;
         if (a < 0.004) discard;
-        // Soft curling grey smoke visible against the dark warm-grey backdrop (T-A)
-        vec3 col = mix(vec3(0.58, 0.56, 0.54), vec3(0.38, 0.37, 0.36), smoothstep(0.0, 0.75, vH));
+        // Thin translucent ash-grey smoke wisps (readable on sheet backdrop without turning white in the dark hall)
+        vec3 col = mix(vec3(0.24, 0.23, 0.22), vec3(0.14, 0.14, 0.13), smoothstep(0.0, 0.72, vH));
         gl_FragColor = vec4(col, a);
       }
     `,
