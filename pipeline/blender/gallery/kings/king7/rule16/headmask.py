@@ -64,5 +64,16 @@ for t in np.nonzero((np.abs(_c[:, 2] + 75.4) < _bh) & (_c[:, 0] < 3.75) & (_c[:,
         continue
     dband.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
 print("band mask: texels", int((np.asarray(iband) > 0).sum()))
-np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband))
+# pass N (after try N3's front film): a dark, speckled blot with a saw-tooth edge stood on the foot block's front, left of the mid
+# line: the bake's rays caught the robe's enamel lying just behind the block's drawn-in front. A mask of the block's front on that
+# side (the gash lies on the other side and is not touched), so the finish can make those texels the block's plain gold.
+ibf = Image.new("L", (S, S), 0)
+dbf = ImageDraw.Draw(ibf)
+for t in np.nonzero((hb < float(os.environ.get("K7_BFRONT_HI", "0.29"))) & (hb > 0.03) & (_c[:, 2] < -75.4 + float(os.environ.get("K7_BFRONT_Z", "0.0"))) & (_c[:, 0] < 3.72))[0]:
+    uv = UV[I[t]] * S
+    if np.ptp(uv[:, 0]) > 300 or np.ptp(uv[:, 1]) > 300:
+        continue
+    dbf.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
+print("block front mask: texels", int((np.asarray(ibf) > 0).sum()))
+np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband), bfront=np.asarray(ibf))
 print("head mask: triangles", n, "texels", int((np.asarray(im) > 0).sum()))

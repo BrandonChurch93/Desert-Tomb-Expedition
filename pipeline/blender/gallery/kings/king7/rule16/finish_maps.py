@@ -22,6 +22,22 @@ if float(os.environ.get("K7_BLOCKTOP", "0")) > 0 and os.path.exists(_HMP) and "b
         r[_bad] = np.median(r[_good]); m[_bad] = 1.0; ao[_bad] = np.maximum(ao[_bad], np.median(ao[_good]))
     print("block top: half-enamel texels made plain gold", int(_bad.sum()), "of", int(_btm.sum()))
 from PIL import ImageFilter
+# pass N: the blot on the foot block's front (headmask.py, "bfront"): texels there that the bake left half enamel (metal under 0.9)
+# or darker than K7_N_BLOCKMEND_L of the block's own gold are made its plain gold; round them the occlusion is lifted to the
+# block's median, so the patina does not paint the blot back.
+if float(os.environ.get("K7_N_BLOCKMEND", "0")) > 0 and os.path.exists(_HMP) and "bfront" in np.load(_HMP):
+    _bf = np.load(_HMP)["bfront"] > 127
+    _cov = A.sum(-1) > 0
+    _L = A.sum(-1)
+    _good = _bf & _cov & (m > 0.9)
+    _medL = np.median(_L[_good])
+    _bad = _bf & _cov & ((m <= 0.9) | (_L < float(os.environ.get("K7_N_BLOCKMEND_L", "0.85")) * _medL))
+    _good = _good & ~_bad
+    _reg = (np.asarray(Image.fromarray((_bad * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * int(os.environ.get("K7_N_BLOCKMEND_R", "10")) + 1))) > 0) & _bf & _cov
+    A[_bad] = np.median(A[_good], axis=0)
+    r[_bad] = np.median(r[_good]); m[_bad] = 1.0
+    ao[_reg] = np.maximum(ao[_reg], np.median(ao[_good]))
+    print("pass N: block front mended: bad texels", int(_bad.sum()), "region", int(_reg.sum()), "of", int((_bf & _cov).sum()), "median L", _medL, "median ao", float(np.median(ao[_good])))
 # work goes on (Dec 4, afternoon): the gold rims round the enamel cells wider (the gold grown by GROW px into the enamel), the
 # red dots larger; so the rims carry in the hall's views, where a cell is a few pixels wide
 GROW = int(os.environ.get("K7_RIM_GROW", "0"))

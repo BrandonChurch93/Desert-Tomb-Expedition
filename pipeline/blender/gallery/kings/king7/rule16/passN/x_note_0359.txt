@@ -20,3 +20,4 @@ and rims die away under the collar, K7_N_BAND_TOP0/1); collar plate dull; gold m
 K7_VEIL 0.25, K7_BASE_DARK 0.12); jaw a V (-> 0.015 / 0.085, a U as T-E's).
 Maps N2 (goldmaps.py): albedo median 189,135,64 (pass M 178,125,59); roughness 0.235 (0.29); occlusion 0.50 (0.41).
 04:47 N3: gates (2nd run of npm test, the 1st ended 1 on a vitest worker time-out with 544/544 tests green), assets 995fafd7; front film N3 beside T-E and N2: band's tab over the collar gone, gold smoother; neck still thick, collar plate dark.
+04:54 N4: finish only. The dark speckled blot on the block's front (left of the mid line) was the bake's: rays caught the robe's enamel behind the drawn-in front (seen in the albedo and ORM, island found from the glb's uvs by blockuv.py). headmask.py: mask bfront; finish_maps.py: K7_N_BLOCKMEND makes those texels plain gold (5457 texels; occlusion lifted in 8612 of 20122). finchain.sh runs the finish alone.
