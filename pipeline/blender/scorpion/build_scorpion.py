@@ -245,18 +245,20 @@ def add_claw_tip(bm, base_three, tip_three, base_r=0.028, segs=8):
             pass
 
 
-def add_overlapping_plate(bm, z_front, z_back, hw_front, hw_back, y_front, y_back, rim_lift, thickness=0.105, arc_segs=26):
-    """Hard overlapping tergite plate with bold raised bevelled hind rim, transverse ridge, median keel & lateral carinae (Round 12 S09)."""
-    z_mid = z_front * 0.45 + z_back * 0.55
-    z_lip = z_front * 0.12 + z_back * 0.88
-    hw_mid = hw_front * 0.45 + hw_back * 0.55
-    hw_lip = hw_front * 0.12 + hw_back * 0.88
+def add_overlapping_plate(bm, z_front, z_back, hw_front, hw_back, y_front, y_back, rim_lift, thickness=0.115, arc_segs=26):
+    """Hard overlapping tergite plate with crisp stepped leading rim, transverse ridge & bold raised hind rim (Round 12 S09)."""
+    z_step = z_front * 0.84 + z_back * 0.16
+    z_mid = z_front * 0.48 + z_back * 0.52
+    z_lip = z_front * 0.14 + z_back * 0.86
+    hw_step = hw_front * 0.84 + hw_back * 0.16
+    hw_mid = hw_front * 0.48 + hw_back * 0.52
+    hw_lip = hw_front * 0.14 + hw_back * 0.86
     stations = [
-        (z_front,        hw_front * 0.94, y_front - 0.075, 0.000, 0.00),
-        (z_front - 0.03, hw_front * 1.00, y_front + 0.010, 0.030, 0.70),
-        (z_mid,          hw_mid * 1.01,   y_back + rim_lift * 0.72, 0.048, 1.05),
-        (z_lip,          hw_lip * 1.04,   y_back + rim_lift * 1.48, 0.078, 1.35),
-        (z_back,         hw_back * 1.02,  y_back + rim_lift * 0.92, 0.056, 0.90),
+        (z_front,        hw_front * 0.94, y_front - 0.095, 0.000, 0.00),
+        (z_step,         hw_step * 1.03,  y_front + rim_lift * 1.05, 0.062, 1.15),
+        (z_mid,          hw_mid * 1.00,   y_back + rim_lift * 0.58, 0.044, 0.95),
+        (z_lip,          hw_lip * 1.05,   y_back + rim_lift * 1.68, 0.088, 1.45),
+        (z_back,         hw_back * 1.01,  y_back + rim_lift * 0.85, 0.052, 0.85),
     ]
     top_rows = []
     bot_rows = []
