@@ -742,7 +742,7 @@ export function buildKeyroomGeometry(
         const base = brown[c] + (green[c] - brown[c]) * crust;
         // look round 5 (S07): darker toward the tip; the ring collar a shade under the shank
         const fall = 1 - KEYROOM_LOOK.spikeTipDark * Math.min(1, Math.max(0, -y));
-        col[i * 3 + c] = (base + (pale[c] - base) * Math.min(1, streak) * crust) * fall * (y > -KEYROOM_FORMS.spikeCollarM - 0.001 ? 0.7 : 1);
+        col[i * 3 + c] = (base + (pale[c] - base) * Math.min(1, streak) * crust) * fall * (y > -KEYROOM_FORMS.spikeCollarM - 0.001 ? 0.55 : 1);
       }
     }
     spikeGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -811,7 +811,7 @@ export function buildKeyroomGeometry(
     ),
     141,
     7,
-    0.15,
+    KEYROOM_LOOK.gearBare,
     KEYROOM_LOOK.gearCrustLift,
   );
   const largeGearMesh = registerMesh(
@@ -828,7 +828,7 @@ export function buildKeyroomGeometry(
     ),
     151,
     7,
-    0.15,
+    KEYROOM_LOOK.gearBare,
     KEYROOM_LOOK.gearCrustLift,
   );
   const smallGearMesh = registerMesh(
@@ -1450,7 +1450,8 @@ export function buildKeyroomGeometry(
   for (let i = 0; i < hazeCount; i++) {
     const low = hazeStream.range(0, 1);
     const hx = hazeStream.range(-0.45, 1.2);
-    const hy = KEYROOM_BOUNDS.floorLevel + 0.55 + low * 1.6;
+    // look round 7 (S07: low haze in the doorway): from the floor to knee height, thinning upward
+    const hy = KEYROOM_BOUNDS.floorLevel + 0.2 + low * low * 1.1;
     const hz = hazeStream.range(-69.85, -69.2);
     const hr = hazeStream.range(0.24, 0.5) * (1.15 - 0.4 * low);
     doorHazeMesh.setMatrixAt(i, makeTransform(hx, hy, hz, 0, 0, 0, hr, hr, hr));

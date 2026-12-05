@@ -6,6 +6,7 @@ import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import { buildKeyroomGeometry, countGeometryTriangles, makeTransform } from './geometry';
 import { createKeyroomMaterials } from './materials';
+import { KEYROOM_FORMS } from './forms';
 import {
   KEYROOM_AREA_ID,
   KEYROOM_BOUNDS,
@@ -145,6 +146,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const slabShade = createSlabShade();
   // the bronze stands in the bank's shadow and by the fires' bodies as the stone does (look round 4)
   addBronzeShade(materials.spikeBronze, slabShade);
+  // look round 7: the torches' own bronze and wood stand by the fires' bodies as well (no white shaft under the flame)
+  addBronzeShade(materials.bracketBronze, slabShade);
+  addBronzeShade(materials.torchWood, slabShade);
   const syncSlabShade = (): void => {
     const [sw, sh, sd] = KEYROOM_SPIKED_CEILING.slabSize;
     slabShade.krSlabMin.value.set(KEYROOM_SPIKED_CEILING.centerX - sw / 2, currentCeilingY, KEYROOM_SPIKED_CEILING.centerZ - sd / 2);
@@ -197,7 +201,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const n1 = smoothNoise(seed, FLICKER_STREAM, i * 2, t * KEYROOM_TORCH_LIGHT.primaryFlickerHz);
       const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * KEYROOM_TORCH_LIGHT.secondaryFlickerHz);
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * KEYROOM_TORCH_LIGHT.flickerAmplitude;
-      light.intensity = KEYROOM_TORCH_LIGHT.baseIntensity * KEYROOM_LOOK.torchLift * Math.max(0.65, flicker);
+      light.intensity = KEYROOM_TORCH_LIGHT.baseIntensity * KEYROOM_LOOK.torchLift * (KEYROOM_FORMS.torch.lightShare[i] ?? 1) * Math.max(0.65, flicker);
 
       const swayX = n2 * 0.012;
       const swayZ = n1 * 0.012;

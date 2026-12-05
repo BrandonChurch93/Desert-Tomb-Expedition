@@ -155,7 +155,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const bracketBronze = forgedIron.clone();
   bracketBronze.name = 'keyroom_bracket_bronze';
   bracketBronze.color.setRGB(KEYROOM_LOOK.bracketBronzeLinear[0], KEYROOM_LOOK.bracketBronzeLinear[1], KEYROOM_LOOK.bracketBronzeLinear[2]);
-  bracketBronze.roughness = 0.7;
+  bracketBronze.roughness = 0.86;
+  bracketBronze.metalness = 0.3;
 
   const blackGrease = new THREE.MeshStandardMaterial({
     name: 'keyroom_black_grease',
@@ -258,9 +259,6 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     KEYROOM_LOOK_FIRE_LINEAR[2] * KEYROOM_LOOK.doorHazeShare,
   );
 
-  // the gallery's cobweb thread colour in firelight
-  cobweb.color.setRGB(KEYROOM_LOOK_COBWEB_LINEAR[0], KEYROOM_LOOK_COBWEB_LINEAR[1], KEYROOM_LOOK_COBWEB_LINEAR[2]);
-  cobweb.opacity = KEYROOM_LOOK.cobwebOpacity;
 
   // Soft fire plumes (no cone): a hot pale core inside a wider amber body (shared/softFlames.ts)
   const { flameCore, flameOuter } = createTorchPlumeMaterials('keyroom');
@@ -291,7 +289,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   );
 
   // Thin grey web threads (look round 2): plain matte grey, no sheet
-  const webThread = new THREE.MeshStandardMaterial({ name: 'keyroom_web_thread', color: 0xa39e92, roughness: 1, metalness: 0 });
+  // look round 7 (the lead: the webs read as straight white scratches): the threads are faint, in the gallery's thread colour
+  const webThread = new THREE.MeshStandardMaterial({ name: 'keyroom_web_thread', color: 0xa39e92, roughness: 1, metalness: 0, transparent: true, opacity: KEYROOM_LOOK.cobwebOpacity, depthWrite: false });
+  webThread.color.setRGB(KEYROOM_LOOK_COBWEB_LINEAR[0], KEYROOM_LOOK_COBWEB_LINEAR[1], KEYROOM_LOOK_COBWEB_LINEAR[2]);
   // The webs are threads of their own (thin cylinders), not a film with threads drawn on it: there is no sheet to
   // show. The shared check for "no plain web film" (shared/softVfx.test.ts) reads this mark; it is set by hand here.
   webThread.userData.softWeb = true;
