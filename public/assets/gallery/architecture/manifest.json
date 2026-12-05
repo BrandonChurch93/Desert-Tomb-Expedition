@@ -346,8 +346,8 @@
     {
       "path": "public/assets/gallery/architecture/pillar.glb",
       "kind": "model",
-      "bytes": 134700,
-      "sha256": "2e89682069341b2dc27ccf0a884e2a51d6ea229109c7f258e5420c3300154f09"
+      "bytes": 121412,
+      "sha256": "8e2eb19b0f78d1854ee3cf8933faa04fcd2c62ef652702bdd5092f316060654a"
     },
     {
       "path": "public/assets/gallery/architecture/placement.json",
@@ -358,8 +358,8 @@
     {
       "path": "public/assets/gallery/architecture/plinth.glb",
       "kind": "model",
-      "bytes": 27248,
-      "sha256": "8a15f8136f4d5a32d6a80cd192ce6e7a81a9ad4201f32b2655389b404e50ba3d"
+      "bytes": 93348,
+      "sha256": "d69f6d0ce03898b7cc7e034d76bd2ff61fef65456335350a466c0d484ca7263d"
     },
     {
       "path": "public/assets/gallery/architecture/plinth_broken.glb",
