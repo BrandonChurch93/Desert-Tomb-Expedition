@@ -15,3 +15,11 @@ Gold (point 2), goldlabR.py, T-E | pass Q front film:
  chest (collar) L* 54.7 71.9 85.8 | 43.1 69.8 87.7 ; C* 24.7 33.5 37.1 | 28.5 44.0 51.7 ; hue 69.0 74.0 79.0 | 52.7 70.9 86.9 ; 8.6 % | 22.3 %
  dark third's hue: face 59.9 | 55.2 ; arms 70.8 | 53.1 ; chest 70.5 | 55.6. light third's hue: 77.9 | 82.8 ; 82.8 | 86.0 ; 77.7 | 84.1.
  -> what differs most: the hue in the shade (ours orange 53 to 56, T-E's yellow-brown 60 to 71) and the hue's run from shade to light (ours about 30 degrees, T-E's 12 to 18).
+
+pass R, after the first clay (times by the clock, Mountain):
+- R3 (collar base 0.003, collar off 0.005): the collar's plate sank into the scales; taken back.
+- R4 (eyes): lid's edge 0.0020 -> 0.0006 H, ball to the opening's outline (K7_Q_EYE_BALL_R 1.0), crest 0.0050: closed lids as one smooth dome, no ledge over the eye.
+- robe: MEASURED (robehist.py) the net is heavy by colour more than by breadth; the field's roughness in the map was 0.22 and the slot's cap 0.3 (a gloss that
+  takes the fire as brown on every scale); T-E's field is matt. Field roughness 0.75, the slot's cap 0.9; wires 1.4 / gap 2.6 / 1.2 mm; rims dimmed 0.45, solid.
+- band: hammer marks 1.6 -> 0.5 (T-E: brushed), dim 0.45 -> 0.62, its occlusion value 0.25 -> 0.18.
+- look view (lookwhere.py): of 12,682 pixels changed outside his box, 11,560 lie on gold-coloured pixels; 12,545 are lighter, 137 darker.
