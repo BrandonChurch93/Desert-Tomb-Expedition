@@ -297,7 +297,7 @@ export function applyGalleryGrounding(
         }
         float galleryForeBaked = mix( ${GALLERY_POLISH.foreKeep.toFixed(3)}, 1.0, smoothstep( ${(-GALLERY_POLISH.foreFromZ).toFixed(3)}, ${(-GALLERY_POLISH.foreToZ).toFixed(3)}, - vGalleryPoolPos.z ) );
         // round 19: the front corners of the floor fall to shadow, out of the fires' and the carried torch's reach
-        float galleryCorner = mix( 1.0, vGalleryPoolPos.x < 0.0 ? 0.8 : 1.28, smoothstep( 2.0, 4.0, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 72.6, 76.4, - vGalleryPoolPos.z ) ) );
+        float galleryCorner = mix( 1.0, vGalleryPoolPos.x < 0.0 ? 1.05 : 1.28, smoothstep( 2.0, 4.0, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 72.6, 76.4, - vGalleryPoolPos.z ) ) );
         float galleryFore = galleryForeBaked * galleryCorner;
         // round 30A (the lead: the frame's chroma over LOOK's, the front corners over): the side sand by the entrance
         // keeps less of its orange (LOOK's front corners 61,39,22 and 49,31,17; ours 80,35,9 and 77,34,9)
@@ -338,7 +338,8 @@ export function applyGalleryGrounding(
         galleryGround *= 0.46 * galleryRightK * mix( 1.0, 3.6, galleryFirstLeft );
         // round 30A (the front corners over LOOK's): the tops of the two plinths by the entrance, and their faces towards it, keep less
         float galleryFaceZ = smoothstep( 0.3, 0.8, inverseTransformDirection( normal, viewMatrix ).z );
-        float galleryFirstTop = mix( 1.0, 0.8, max( galleryTop, galleryFaceZ ) * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) );
+        // round 32A (the dark: LOOK's front left plinth stands black towards the eye, L* 3 to 6; ours 18 to 24)
+        float galleryFirstTop = mix( 1.0, 0.8, galleryTop * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) ) * mix( 1.0, vGalleryPoolPos.x < 0.0 ? 0.12 : 0.45, galleryFaceZ * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) );
         galleryLive *= galleryFirstTop;
         galleryGround *= galleryFirstTop;
         float gallerySide = 0.0;`;
@@ -977,7 +978,7 @@ export function applyGalleryUpperShade(
       outgoingLight *= mix( 1.0, 0.75, smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * guEntr * smoothstep( -0.6, 0.9, vGalleryUp.y ) );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '( 1.9 + 0.1 * guEntr + 0.8 ) * ( vGalleryUp.x < 0.0 ? 1.68 : 2.12 )' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '( 1.9 + 0.1 * guEntr + 0.8 ) * ( vGalleryUp.x < 0.0 ? 3.4 : 4.15 )' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
       // round 28A (the lead: LOOK has cool navy in the shadows and on the walls): a side wall out of its own fires'
       // light keeps what the hall throws back, a cool grey-blue; abreast of a fire it keeps the fire's colour
       ${soffit ? '' : `{
@@ -1117,11 +1118,14 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       float gpsDnM = max( -1.0 - vGalleryUp.y, 0.0 );
       float gpsRed = max( 1.9 * exp( - gpsUpM * gpsUpM / 0.26 ), 0.5 ) * ( 0.7 + 0.3 * ( 1.0 - smoothstep( 0.0, 0.4, gpsDnM ) ) ) * mix( 0.6, 1.0, smoothstep( -2.5, -2.0, vGalleryUp.y ) );
       // round 31A: the streak's own measure round the shaft: a hot narrow heart on a low wide skirt
-      float gpsStreakD = 1.0 - dot( gpsN, normalize( vec2( - gpsSide * 0.98, 0.19 ) ) );
+      // round 32A (LOOK across its first left shaft at the fire's height, in twelve steps from the wall side to the
+      // aisle side, L*: 26 32 20 13 14 25 41 72 67 81 98 90): the streak stands on the side that faces the fire, straight
+      // across the aisle, and falls off as one soft skirt to a dark middle
+      float gpsStreakD = 1.0 - dot( gpsN, normalize( vec2( - gpsSide, 0.02 ) ) );
       float gpsCore = exp( - gpsStreakD / 0.03 );
-      float gpsStreak = 0.6 * gpsCore + 0.4 * exp( - gpsStreakD / 0.22 );
+      float gpsStreak = 0.3 * gpsCore + 0.7 * exp( - gpsStreakD / 0.17 );
       // (round 31A: the pale patch lies in the streak only, from the flame's tip to a little under the bowl)
-      float gpsPatch = gpsStreak * ( 1.0 - smoothstep( 0.0, 0.6, max( vGalleryUp.y + 0.3, 0.0 ) ) ) * ( 1.0 - smoothstep( 0.0, 0.5, max( -1.0 - vGalleryUp.y, 0.0 ) ) );
+      float gpsPatch = ( 0.5 * gpsCore + 0.5 * exp( - gpsStreakD / 0.09 ) ) * ( 1.0 - smoothstep( 0.0, 0.6, max( vGalleryUp.y + 0.3, 0.0 ) ) ) * ( 1.0 - smoothstep( 0.0, 0.5, max( -1.0 - vGalleryUp.y, 0.0 ) ) );
       float gpsOwnK = min( gpsOwn, 1.0 ) * gpsShaft;
       float gpsHighM = smoothstep( -0.9, -0.3, vGalleryUp.y );
       outgoingLight.r *= mix( 1.0, gpsRed, gpsOwnK );
@@ -1134,12 +1138,16 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       // round 31A (the lead: a wide flat band, like lit paper): a narrow hot streak, half as bright ten degrees off its
       // middle, on a low wide skirt that falls off softly into the dark gold
       // (one deep gold round the shaft at every height; the side turned from the fire keeps half of it, as LOOK's does)
-      outgoingLight *= mix( 1.0, mix( 0.27, 1.0, gpsStreak ) * mix( 1.0, 3.0, min( gpsTurned, 1.0 ) ), gpsOwnK );
+      // round 32A (the lead: darken the far side; LOOK's dark middle L* 13, ours 23)
+      outgoingLight *= mix( 1.0, mix( 0.11, 1.0, gpsStreak ) * mix( 1.0, 2.0, min( gpsTurned, 1.0 ) ), gpsOwnK );
       // the side turned from the fire is polished gold too and gives back the lit hall dimly (LOOK's left third of
       // the shaft L* 36, ours 17)
-      outgoingLight += diffuseColor.rgb * vec3( 1.0, 0.52, 0.14 ) * ( 0.3 * ( 1.0 - smoothstep( -0.3, 0.6, - gpsN.x * gpsSide ) ) * ( 0.65 + 0.35 * smoothstep( -0.95, -0.2, - gpsN.x * gpsSide ) ) * gpsOwnK * smoothstep( 0.9, 0.5, vGalleryUp.y ) * smoothstep( -2.1, -1.9, vGalleryUp.y ) );
+      // round 32A: the fire's own light does not reach round the shaft as LOOK's bright side does (its aisle-side 40 percent
+      // stands at L* 72 to 98 at the fire's height, ours 28 to 56 beside a narrow peak): a deep gold skirt beside the
+      // streak, strongest at the fire's height, and a dim rim on the wall side (LOOK's 26 to 32 there)
+      outgoingLight += diffuseColor.rgb * ( ( vec3( 1.0, 0.52, 0.14 ) * 0.42 * exp( - pow( - gpsN.x * gpsSide + 0.3, 2.0 ) / 0.12 ) + vec3( 1.0, 0.3, 0.035 ) * 3.6 * exp( - gpsStreakD / 0.18 ) * exp( - pow( vGalleryUp.y + 0.33, 2.0 ) / 1.4 ) ) * gpsOwnK * smoothstep( 0.9, 0.5, vGalleryUp.y ) * smoothstep( -2.1, -1.9, vGalleryUp.y ) );
       // the heart of the streak is hot by the flame and cools up and down the shaft
-      outgoingLight *= 1.0 + 1.1 * gpsCore * exp( - pow( vGalleryUp.y + 0.75, 2.0 ) / ( vGalleryUp.y > -0.75 ? 0.9 : 0.2 ) ) * gpsOwnK;
+      outgoingLight *= 1.0 + 0.5 * gpsCore * exp( - pow( vGalleryUp.y + 0.75, 2.0 ) / ( vGalleryUp.y > -0.75 ? 0.9 : 0.2 ) ) * gpsOwnK;
       // (the dark of the round is LOOK's olive gold, not a deeper orange)
       outgoingLight = mix( outgoingLight, dot( outgoingLight, vec3( 0.3, 0.6, 0.1 ) ) * vec3( 1.4, 0.88, 0.34 ), 0.4 * ( 1.0 - gpsStreak ) * gpsOwnK );
     }

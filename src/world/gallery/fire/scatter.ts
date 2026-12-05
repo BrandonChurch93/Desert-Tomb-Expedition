@@ -44,7 +44,7 @@ export const GALLERY_SCATTER = {
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
   // round 28A: 34 -> 17 (the rays across the dark aisle: LOOK's mean L* 9.9, ours 18.0)
-  rayGain: 48.0,
+  rayGain: 34.0,
   rayLengthM: 5.2,
   /** The rays' slant below level, as a tangent. LOOK's left rays 51.2 degrees, right rays 42.7 (measured); the
    *  tangents of those. Ours, drawn at 49.0 and 41.3, measured 43.8 (weak) and 40.0 by the same rule. */
@@ -235,14 +235,16 @@ const FRAG = /* glsl */ `
       // its edge wanders with the drifting dust, and inside it the light stands in thin streaks of uneven strength
       float da = ang - atan(slant) + 0.16 * (n - 0.5);
       float rr = r2 * ir;
-      float s1 = (0.3 + 0.7 * pow(0.55 * tri(ang * 12.0 + fi * 0.37 + 0.004 * uTimeS) + 0.45 * tri(ang * 19.0 - fi * 0.61 - 0.003 * uTimeS), 1.7)) * (0.55 + 0.9 * n2);
-      float sheaf = exp(-da * da / 0.05) * step(0.0, inwardM) * exp(-d.z * d.z / 0.85);
+      // round 32A (the lead: strong hard fans; LOOK's are few soft slanted shafts): broad soft bands in the sheaf, not
+      // thin streaks, and every fire's sheaf its own strength, so a few stand out and the rest are faint
+      float s1 = (0.45 + 0.55 * (0.6 * tri(ang * 5.0 + fi * 0.37 + 0.004 * uTimeS) + 0.4 * tri(ang * 8.0 - fi * 0.61 - 0.003 * uTimeS))) * (0.55 + 0.9 * n2) * (0.3 + 0.7 * fract(fi * 0.618 + 0.35));
+      float sheaf = exp(-da * da / 0.08) * step(0.0, inwardM) * exp(-d.z * d.z / 0.85);
       float spent = smoothstep(uRay.y, 0.45 * uRay.y, rr);
       float hang = mix(0.85, 1.0, smoothstep(-78.5, -82.5, P.z)) * smoothstep(0.25, 0.95, P.x * sgn);
       // (a shaft does not fall off as the even light does: it keeps its strength and is spent along its length)
       // (the left sheaf falls steeper and passes behind the leaning king: lifted to show as the right one does)
       // (the bowl's shade is not laid on a shaft: the left shafts fall steeper than the bowl's rim lets the even light)
-      float shaft = (sgn < 0.0 ? 1.5 : 1.0) * sheaf / max(bowl, 0.3) * s1 * smoothstep(-0.3, 0.2, dropM) * smoothstep(0.3, 0.9, rr) * spent * hang * mix(1.0, 0.5, smoothstep(1.0, 3.0, dropM)) * 0.6 * (r2 + 0.8) / ((1.0 + 0.35 * r2) * max(reach, 0.3));
+      float shaft = (sgn < 0.0 ? 1.5 : 1.0) * sheaf / max(bowl, 0.3) * s1 * smoothstep(-0.3, 0.2, dropM) * smoothstep(0.3, 0.9, rr) * spent * hang * mix(1.0, 0.3, smoothstep(0.8, 2.6, dropM)) * 0.6 * (r2 + 0.8) / ((1.0 + 0.35 * r2) * max(reach, 0.3));
       // round 20: close round a flame the air is lit all round (the glow round a fire is dust, not bloom)
       // round 22A: no round flat disc about a flame: the lit dust by a fire is uneven, drawn up over the flame with
       // its heat and gone within a hand's reach to the sides

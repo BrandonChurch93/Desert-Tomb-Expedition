@@ -148,7 +148,7 @@ const FLAME_FRAG = /* glsl */ `
 
     // Yellow-white heart -> luminous orange mid-body -> red ONLY at the tips (thermalH > 0.64)
     float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.32, 0.78, thermalH));
+    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.3, 0.7, thermalH));
     col = mix(col, uColorTip, smoothstep(0.72, 0.98, thermalH));
     // the heat falls off up the tongue, so the tips keep their orange-red and never add up to white
     col *= mix(1.0, 0.97, smoothstep(0.34, 0.9, vH));
@@ -168,7 +168,7 @@ const FLAME_FRAG = /* glsl */ `
     float tipFade = 1.0 - smoothstep(0.74, 0.92, tipCut);
     // the rim is torn too: ragged bits, not a smooth outline
     float rimRag = smoothstep(0.1, 0.3, ndv + (ragN - 0.5) * 1.0 * smoothstep(0.1, 0.5, vH));
-    float torn = smoothstep(0.42, 0.52, ragN + 0.3 * (1.0 - vH));
+    float torn = smoothstep(0.34, 0.46, ragN + 0.4 * (1.0 - vH));
     float alpha = min(1.0, edgeSoft * rimRag * baseFade * tipFade * torn * uOpacity * (0.85 + 0.3 * tongue));
     if (alpha < 0.008) discard;
 
@@ -411,7 +411,8 @@ export function createGalleryTorchFires(
   const midGeo = createSculptedFlameGeometry(0.1, 0.84, 20, 20);
   const lickGeo = createSculptedFlameGeometry(0.086, 1.04, 18, 18);
   const lick2Geo = createSculptedFlameGeometry(0.082, 0.92, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.094, 0.5, 20, 18);
+  // round 32A: a bright heart that fills the flame's lower two thirds
+  const coreGeo = createSculptedFlameGeometry(0.1, 1.0, 20, 18);
   const glowGeo = new THREE.SphereGeometry(0.54, 16, 12);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
@@ -425,9 +426,9 @@ export function createGalleryTorchFires(
       geo: outerGeo,
       height: 1.02,
       wobble: 0.115,
-      base: 0xffa632,
-      mid: 0xff9026,
-      tip: 0xea5e10,
+      base: 0xffb23a,
+      mid: 0xff7a1c,
+      tip: 0xe04a08,
       opacity: 3.0,
       offset: [-0.035, 0, 0.012] as const,
       blending: THREE.CustomBlending,
@@ -437,9 +438,9 @@ export function createGalleryTorchFires(
       geo: midGeo,
       height: 0.94,
       wobble: 0.095,
-      base: 0xffa834,
-      mid: 0xff9228,
-      tip: 0xea6012,
+      base: 0xffb43c,
+      mid: 0xff7c1e,
+      tip: 0xe04c0a,
       opacity: 3.0,
       offset: [0.048, 0.016, -0.02] as const,
       blending: THREE.CustomBlending,
@@ -449,9 +450,9 @@ export function createGalleryTorchFires(
       geo: lickGeo,
       height: 1.08,
       wobble: 0.135,
-      base: 0xff9e2c,
-      mid: 0xff8c22,
-      tip: 0xe65a0e,
+      base: 0xffaa34,
+      mid: 0xff761a,
+      tip: 0xdc4808,
       opacity: 2.8,
       offset: [-0.06, 0.02, -0.03] as const,
       blending: THREE.CustomBlending,
@@ -461,9 +462,9 @@ export function createGalleryTorchFires(
       geo: lick2Geo,
       height: 0.98,
       wobble: 0.128,
-      base: 0xff9c2a,
-      mid: 0xff8a20,
-      tip: 0xe4580e,
+      base: 0xffa832,
+      mid: 0xff7418,
+      tip: 0xda4608,
       opacity: 2.8,
       offset: [0.06, 0.01, 0.03] as const,
       blending: THREE.CustomBlending,
@@ -472,16 +473,16 @@ export function createGalleryTorchFires(
     {
       geo: coreGeo,
       // round 31A: the heart is measured over its own height, so its tip is torn and cut as the tongues' are
-      height: 0.5,
+      height: 1.0,
       wobble: 0.052,
       // round 31A: a white heart low in the bowl
-      base: 0xfff0c0,
-      mid: 0xffd27a,
-      tip: 0xff9a30,
-      opacity: 1.0,
+      base: 0xffeeb4,
+      mid: 0xffd878,
+      tip: 0xffa030,
+      opacity: 2.2,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.45,
+      intensityScale: 1.1,
     },
   ];
 
@@ -771,14 +772,15 @@ export function createGalleryTorchFires(
       // round 27A (the lead's note of 05:48, the flames are small): LOOK's near flame stands 0.85 of its shaft's width
       // high and about 0.71 of its holder's height; ours stood 0.57 of the shaft's width: taller and a little wider
       // round 28A (the lead: large and white-yellow beside LOOK's): narrower, the height kept
-      const widthScale = 1.15 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
+      const widthScale = 1.3 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
       // round 20: the keys' flames stand tall and licking over their bowls
       // round 25A: LOOK's flame is about one and a half times as tall as it is wide
       // round 28A: 1.52 -> 1.66 (the flame's height over its holder: LOOK's 0.84, ours 0.76 and 0.60)
       // round 29A: 1.72 -> 1.8 (the tongues are slim now: the flame's height over its holder held at LOOK's 0.84)
       // round 30A: 1.8 -> 1.72, wider (1.35 -> 1.5) and pale further up each tongue (by the stricter rule, foot at the
       // bowl's rim: LOOK 0.92 of the holder, ours 0.58; body first, then height)
-      const heightScale = st.stretchY * 0.98;
+      // round 32A (the lead: small, pale and yellow; LOOK's are larger and orange round a bright heart)
+      const heightScale = st.stretchY * 1.02;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];
