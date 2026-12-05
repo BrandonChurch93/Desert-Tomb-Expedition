@@ -262,18 +262,18 @@ export const ESCAPE_DUST_SHEETS: readonly EscapeDustSheetSpec[] = [
   { id: 'dust_a2_canyon_floor', areaId: '2', centre: [0.2, -0.65, 11.5], width: 4.8, height: 1.3, turnYDeg: -4, tiltXDeg: 0, baseOpacity: 0.26, driftSpeed: 0.14 },
 ];
 
-/** Blinding warm canyon-mouth daylight rescue shaft (Area 2/1 exit) + overhead moonlight (config/look.json). */
+/** Cool pale moonlight threshold (config/look.json night.insideOpenings) + overhead moonlight (night.outside). */
 export const ESCAPE_LIGHTING = {
   rescueDaylight: {
-    color: 0xffdfa8,
-    coreColor: 0xfff6dc,
-    maxIntensity: 6.8,
+    color: 0x9eb8de,
+    coreColor: 0xb8cceb,
+    maxIntensity: 0.25,
     distance: 34.0,
     decay: 1.65,
     /** Canyon mouth opening [4.589, 6.3, 28.553] in world/layout.json Area 2. */
     canyonMouthSource: [4.2, 8.2, 27.6] as const,
     canyonMouthTarget: [0.6, -0.9, 19.2] as const,
-    /** Tomb doorway threshold rescue shaft shining into the top of Area 3 ramp. */
+    /** Tomb doorway threshold moonlight shining into the top of Area 3 ramp. */
     exitThresholdSource: [0.0, 2.9, 2.2] as const,
     exitThresholdTarget: [0.0, -0.4, -6.5] as const,
   },

@@ -31,7 +31,7 @@ import { BRIDGE_FIT_CAMERA } from '../world/bridge/spec';
 import { KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
 import { isWalkFitView, WALK_FIT_CAMERAS } from './walkFitViews';
 import { FILM_SHOTS } from '../capture/filmShots';
-import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
+import { applyExteriorAtmosphere, applyNightExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import {
   WalkSimulation,
   buildFullRouteScript,
@@ -482,12 +482,19 @@ export class Engine {
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
-    this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
+    const activeMechanisms = mechanisms ?? s.mechanisms;
+    this.blockout.syncFromMechanisms(activeMechanisms, msgs);
     this.blockout.syncTools(s.tools);
     if (!this.readingTestView) {
       const outside = s.walker.z > 0;
-      const bg = this.scene.background;
-      if (bg instanceof THREE.Color) bg.setHex(outside ? 0xd6a674 : 0x0a0908);
+      if (outside && activeMechanisms.escapeActive) {
+        this.blockout.setReadingTestLighting('night');
+        applyNightExteriorAtmosphere(this.scene);
+        this.sampler.exposure = 1.08;
+      } else {
+        const bg = this.scene.background;
+        if (bg instanceof THREE.Color) bg.setHex(outside ? 0xd6a674 : 0x0a0908);
+      }
     }
   }
 
@@ -2200,6 +2207,11 @@ export class Engine {
           this.blockout?.escapeUnit?.setEscapeProgress(0.92);
           this.blockout?.escapeUnit?.update(4.2);
         } else if (view === 'escape.s13b.fit') {
+          this.walkSim!.state.areaId = '9';
+          this.walkSim!.state.walker.x = spec.p[0];
+          this.walkSim!.state.walker.z = spec.p[2];
+          this.walkSim!.state.mechanisms.escapeActive = true;
+          this.syncBlockoutVisuals();
           this.blockout?.escapeUnit?.setActive(true);
           this.blockout?.escapeUnit?.setEscapeProgress(1.0);
           this.blockout?.escapeUnit?.update(5.0);

@@ -252,6 +252,10 @@ export class BlockoutScene {
   private sunLight: THREE.DirectionalLight | null = null;
   private hemiBaseIntensity = 0.65;
   private sunBaseIntensity = 1.15;
+  private hemiBaseColor = new THREE.Color(0xffe4be);
+  private hemiBaseGroundColor = new THREE.Color(0x9e6e42);
+  private sunBaseColor = new THREE.Color(0xffd299);
+  private sunBasePosition = new THREE.Vector3(38, 28, 32);
   private simTimeS = 0;
   private lastTorchLit = false;
 
@@ -340,9 +344,13 @@ export class BlockoutScene {
         if (l instanceof THREE.HemisphereLight) {
           this.hemiLight = l;
           this.hemiBaseIntensity = l.intensity;
+          this.hemiBaseColor.copy(l.color);
+          this.hemiBaseGroundColor.copy(l.groundColor);
         } else if (l instanceof THREE.DirectionalLight) {
           this.sunLight = l;
           this.sunBaseIntensity = l.intensity;
+          this.sunBaseColor.copy(l.color);
+          this.sunBasePosition.copy(l.position);
         }
       }
 
@@ -1171,8 +1179,31 @@ export class BlockoutScene {
     return { totalVisibleMeshes, parts };
   }
 
-  /** Switch lighting for the message reading test (bright sunlit camp vs dark unlit tomb entry). */
-  setReadingTestLighting(mode: 'default' | 'bright' | 'dark'): void {
+  /** Switch exterior sun/sky lighting across daytime, dark interior, night escape, and sunset front. */
+  setReadingTestLighting(mode: 'default' | 'bright' | 'dark' | 'night'): void {
+    if (mode === 'night') {
+      // config/look.json lightGroups.night.outside: zero sun, cool starlight fill (0.08, #182848)
+      if (this.hemiLight) {
+        this.hemiLight.intensity = 0.08;
+        this.hemiLight.color.setHex(0x182848);
+        this.hemiLight.groundColor.setHex(0x090d16);
+      }
+      if (this.sunLight) {
+        this.sunLight.intensity = 0.0;
+        this.sunLight.color.copy(this.sunBaseColor);
+        this.sunLight.position.copy(this.sunBasePosition);
+      }
+      this.rampUnit.setDaylightStrength(0.0);
+      return;
+    }
+    if (this.hemiLight) {
+      this.hemiLight.color.copy(this.hemiBaseColor);
+      this.hemiLight.groundColor.copy(this.hemiBaseGroundColor);
+    }
+    if (this.sunLight) {
+      this.sunLight.color.copy(this.sunBaseColor);
+      this.sunLight.position.copy(this.sunBasePosition);
+    }
     if (mode === 'bright') {
       if (this.hemiLight) this.hemiLight.intensity = this.hemiBaseIntensity * 1.4;
       if (this.sunLight) this.sunLight.intensity = this.sunBaseIntensity * 1.35;
