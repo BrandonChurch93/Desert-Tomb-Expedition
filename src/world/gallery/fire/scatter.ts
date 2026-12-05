@@ -31,7 +31,7 @@ export const GALLERY_SCATTER = {
   gain: 1.15,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.019,
-  low: 2.8,
+  low: 2.6,
   // round 28A: 0.42 -> 0.24: LOOK's haze is a low dust at the far floor, not a bank across the hall
   lowHeightM: 0.24,
   mound: 0.004,
@@ -149,7 +149,7 @@ const FRAG = /* glsl */ `
     // round 26A: the low gold haze lies from the third pair of fires on, towards the dark end
     // round 31A (the lead: LOOK has a warm dusty glow in the middle of the aisle): the bank stands a pace and a half
     // nearer and reaches further towards the entrance, no further towards the dark end
-    float zm = (P.z + 83.1) / (P.z > -83.1 ? 4.6 : 4.0);
+    float zm = (P.z + 82.0) / (P.z > -82.0 ? 3.0 : 2.0);
     float midZ = 1.0 / (1.0 + zm * zm * zm * zm);
     // round 24A: the dust billows up from the floor in clumps a pace or two across, each to its own height
     float b1 = vnoise(vec3(P.x * 0.85, 1.7, P.z * 0.62) + vec3(0.3 * t, 0.0, 0.2 * t) + uSeed * 0.7);
@@ -263,7 +263,7 @@ const FRAG = /* glsl */ `
     float haze = (lightEven + 0.04 * light) * densLow * ds * uGain;
     if (air + haze < 2e-5) discard;
     // the low haze is sand in the air: a little paler than the amber of the rays (round 25A: warmer than it was)
-    gl_FragColor = vec4(uColor * air + mix(uColor, vec3(1.0, 0.7, 0.36), 0.6) * haze, 1.0);
+    gl_FragColor = vec4(uColor * air + mix(uColor, vec3(1.0, 0.56, 0.22), 0.9) * haze, 1.0);
   }
 `;
 
