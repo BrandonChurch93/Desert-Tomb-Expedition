@@ -20,8 +20,9 @@ WORK_DIR = os.path.join(REPO_ROOT, "out", "work", "scorpion_r6")
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 CLAY_ONLY = "--clay-only" in argv
+MEASURE_ONLY = "--measure-only" in argv
 CLAY_HI_RES = "--hi-res" in argv
-TAKE_TAG = "r6_c4"
+TAKE_TAG = "r6_c6"
 if "--take" in argv:
     idx = argv.index("--take")
     if idx + 1 < len(argv):
@@ -30,12 +31,12 @@ if "--take" in argv:
 # Synchronized rig dimensions (MUST match src/creatures/scorpion.ts — Round 6 S09/T-G proportions)
 HIP_HEIGHT_M = 0.64
 BODY_PITCH_RAD = 0.08
-FEMUR_LENGTH_M = 1.54
-TIBIA_LENGTH_M = 1.78
+FEMUR_LENGTH_M = 1.82
+TIBIA_LENGTH_M = 2.10
 TAIL_LENGTHS = [0.66, 0.76, 0.86, 0.94, 1.02, 0.64]
 TAIL_RADII = [0.33, 0.31, 0.29, 0.27, 0.25, 0.33]
-CLAW_UPPER_LEN = 0.72
-CLAW_FOREARM_LEN = 0.78
+CLAW_UPPER_LEN = 0.62
+CLAW_FOREARM_LEN = 0.66
 
 # Exact world/layout.json Area 7 flanking plinths relative to SCORPION_FIGHT_POS [0, -3.5, -98.8]:
 PLINTHS_LOCAL = [
@@ -983,23 +984,23 @@ def build_posed_preview(col_preview, parts_by_name):
         attach_mesh(mesh_name, f"p_tail_m_{i}", tg)
         parent_tail = tg
 
-    # Claws (S09): thick arms leaving the body's front corners FORWARD & OUTWARD at mid height (in front of ALL 8 legs!),
-    # huge rounded bulbous hands held WIDE inside the frame (~0.86 of frame width), open pincers pointing OUTWARD & FORWARD!
+    # Claws (S09): thick arms leaving the body's front corners OUTWARD & FORWARD at body mid height (clearing Plinth 7 AND revealing ALL 8 legs >= 60% in sight!),
+    # huge rounded bulbous hands held WIDE inside the frame (~0.87 of frame width), open pincers pointing OUTWARD & FORWARD!
     for side, s in (("L", -1.0), ("R", 1.0)):
-        sh = make_empty(f"p_sh_{side}", body, (s * 0.60, 0.18, 1.08), (-BODY_PITCH_RAD * 0.6, -s * 0.34, s * 0.26))
+        sh = make_empty(f"p_sh_{side}", body, (s * 0.56, 0.46, 1.08), (-BODY_PITCH_RAD * 0.6, -s * 0.28, s * 0.68))
         attach_mesh(f"scorpion_claw_upper_mesh_{side}", f"p_up_{side}", sh)
-        fo = make_empty(f"p_fo_{side}", sh, (s * CLAW_UPPER_LEN, 0.0, 0.0), (0.0, -s * 0.10, s * 0.08))
+        fo = make_empty(f"p_fo_{side}", sh, (s * CLAW_UPPER_LEN, 0.0, 0.0), (0.0, -s * 0.12, s * 0.22))
         attach_mesh(f"scorpion_claw_forearm_mesh_{side}", f"p_fo_m_{side}", fo)
-        pa = make_empty(f"p_pa_{side}", fo, (s * CLAW_FOREARM_LEN, 0.0, 0.0), (0.0, s * 0.36, -s * 0.24))
+        pa = make_empty(f"p_pa_{side}", fo, (s * CLAW_FOREARM_LEN, 0.0, 0.0), (0.0, s * 0.42, -s * 0.72))
         attach_mesh(f"scorpion_claw_palm_mesh_{side}", f"p_pa_m_{side}", pa)
         mv = make_empty(f"p_mv_{side}", pa, (s * 0.76, -0.14, 0.04), (0.0, 0.0, -s * 0.42))
         attach_mesh(f"scorpion_claw_movable_mesh_{side}", f"p_mv_m_{side}", mv)
 
-    # Legs (S09): 4 thick armoured legs per side, knees standing ABOVE the back, fanned wide & forward
+    # Legs (S09): 4 thick armoured legs per side, knees standing HIGH ABOVE the back, fanned wide & forward
     # so EVERY SINGLE LEG is >= 50% in sight at scorpion.test and 100% clear of Plinths 7 & 8!
     hip_z =       [0.46,  0.04, -0.38, -0.82]
-    rest_foot_z = [1.18,  0.66,  0.14, -0.34]
-    rest_foot_x = [1.46,  2.14,  2.82,  3.48]
+    rest_foot_z = [1.62,  1.04,  0.38, -0.34]
+    rest_foot_x = [1.32,  1.98,  2.66,  3.62]
     L1, L2 = FEMUR_LENGTH_M, TIBIA_LENGTH_M
     body_rot_inv = Euler((-BODY_PITCH_RAD, 0.0, 0.0), "XYZ").to_matrix()
     for side, s in (("L", -1.0), ("R", 1.0)):
@@ -1304,6 +1305,8 @@ def render_clay_views(col_parts, col_preview):
         cam_obj.rotation_euler = (tgt_bl - loc_bl).to_track_quat("-Z", "Y").to_euler()
         if tag == "scorpion_test":
             measure_posed_clearance(col_preview, cam_obj=cam_obj)
+            if MEASURE_ONLY:
+                return
         out_path = os.path.join(WORK_DIR, f"clay_{TAKE_TAG}_{tag}.png")
         scene.render.filepath = out_path
         print(
@@ -1357,7 +1360,7 @@ def main():
     print(f"[build_scorpion] unique_tris={unique_tris}, instanced_tris={instanced_tris} (cap 25000)")
 
     build_posed_preview(col_preview, parts_by_name)
-    if CLAY_ONLY:
+    if CLAY_ONLY or MEASURE_ONLY:
         render_clay_views(col_parts, col_preview)
         return
 
