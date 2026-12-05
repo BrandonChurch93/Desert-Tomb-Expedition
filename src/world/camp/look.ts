@@ -434,6 +434,9 @@ export function createCampRedRockMaterial(
           // grain and weather stains
           rock *= 0.84 + 0.32 * campF(vec2(along * 1.9, y * 2.7));
           rock *= 0.9 + 0.2 * campN(vec2(along * 0.9, p.y * 0.07));
+          // (round 5) the masses' weathered skin: thin broken strata of unequal tone, and upright streaks where water ran
+          rock *= 1.0 + uRockOpen * 0.6 * (campF(vec2(along * 1.1 + 0.7 * campN(vec2(p.y * 0.6, along * 0.3)), p.y * 6.5)) - 0.5);
+          rock *= 1.0 + uRockOpen * 0.55 * (campF(vec2(along * 5.5, p.y * 0.55 + 4.0)) - 0.5);
           float ledge = smoothstep(0.35, 0.8, vCampWorldN.y) * (0.5 + 0.5 * campN(p.xz * 0.9));
           rock = mix(rock, uRockPale, (0.55 - 0.33 * uRockOpen) * ledge);
           float foot = 1.0 - smoothstep(-1.2, 2.6, p.y);
@@ -467,7 +470,7 @@ export function createCampRedRockMaterial(
           float campSlot = campFlank * (1.0 - smoothstep(2.6, 4.2, abs(dot(campG, vec2(0.8192, -0.5736))))) * (1.0 - smoothstep(8.0, 12.0, dot(campG, vec2(0.5736, 0.8192))));
           rock = mix(rock, uRockCleft * 0.3, 0.85 * campSlot * max(uRockOpen, uRockDeep));
           // the camp's look: dusty sandstone, greyer than the paint
-          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * mix(vec3(1.08, 0.94, 0.86), vec3(1.04, 0.95, 0.93), uRockOpen), mix(0.46 * uRockDeep, 0.44, uRockOpen));
+          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * mix(vec3(1.08, 0.94, 0.86), vec3(1.04, 0.95, 0.93), uRockOpen), mix(0.46 * uRockDeep, 0.33, uRockOpen));
           // loose stones on the sand and scree at the walls' feet: sand-brown, dusted (third colour channel = 1 - loose)
           float campLoose = (1.0 - diffuseColor.b) * uRockOpen;
           rock = mix(rock, mix(vec3(0.36, 0.2, 0.11), vec3(0.6, 0.38, 0.2), campTone) * (0.8 + 0.4 * campF(p.xz * 9.0)), campLoose);
@@ -487,7 +490,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v33' : 'camp_look_red_rock_v33');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v34' : 'camp_look_red_rock_v34');
   return m;
 }
 
