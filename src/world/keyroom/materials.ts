@@ -155,6 +155,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const bracketBronze = forgedIron.clone();
   bracketBronze.name = 'keyroom_bracket_bronze';
   bracketBronze.color.setRGB(KEYROOM_LOOK.bracketBronzeLinear[0], KEYROOM_LOOK.bracketBronzeLinear[1], KEYROOM_LOOK.bracketBronzeLinear[2]);
+  // look round 8: the iron's dark sheet left the cone black beside its own flame; plain bronze colour
+  bracketBronze.map = null;
   bracketBronze.roughness = 0.86;
   bracketBronze.metalness = 0.3;
 
@@ -306,12 +308,12 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const spikeBronze = verdigrisBronze.clone();
   spikeBronze.name = 'keyroom_spike_bronze';
   // look round 8 (S07: lit sides pale, L 56.5 against 15.5 in shadow): the sheet's map darkens the painted colour; lifted
-  spikeBronze.color.setRGB(1.7, 1.7, 1.7);
+  spikeBronze.color.setRGB(2.5, 2.5, 2.5);
   spikeBronze.vertexColors = true;
   spikeBronze.roughness = KEYROOM_LOOK.spikeRoughness;
   // look round 7 (the lead: glossy cones with white glints; S07: matte): no gloss map, little of the metal's mirror
   spikeBronze.roughnessMap = null;
-  spikeBronze.metalness = 0.6;
+  spikeBronze.metalness = 0.25;
 
   // Torchlight in hanging dust: added light only where the sheets lie, soft by its vertex colours
   const lightShaft = new THREE.MeshBasicMaterial({

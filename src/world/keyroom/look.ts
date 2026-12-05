@@ -46,7 +46,7 @@ export const KEYROOM_LOOK = {
     shelf: [0.262, 0.205, 0.132],
     slab: [0.165, 0.128, 0.092],
     // look round 7 (S07: a pale block with a light top; a dark doorway recess)
-    pedestal: [0.56, 0.44, 0.28],
+    pedestal: [0.48, 0.38, 0.24],
     door: [0.11, 0.085, 0.057],
   } as Readonly<Record<'wall' | 'floor' | 'shelf' | 'slab' | 'pedestal' | 'door', readonly [number, number, number]>>,
   /** The bottom of the joints between the walls' facing blocks: dark. */
@@ -125,7 +125,7 @@ export const KEYROOM_LOOK = {
    * (three side by side, two high, of its 4 m by 3 m); each gives back this share of what the two fires throw on it.
    * No lamp: it is worked out from the two fires alone, carries their colour and goes out with them.
    */
-  wallBounceReflectance: 0.1,
+  wallBounceReflectance: 0.06,
   /** Shafts of the right torch's light in the hanging dust: where each ends and how wide it is there (m). */
   shaftTargets: [
     [-2.2, -2.1, -69.2, 0.78],
@@ -161,9 +161,9 @@ export const KEYROOM_LOOK = {
   spikeTipDark: 0.2,
   /** Look round 6 (S07: dull verdigris with one line of sheen; round 5's film had 10.3% green against S07's 2.9%): greyer, darker crust, a smoother skin. */
   // look round 7 (the lead: matte bronze with verdigris, lighter, no white glints)
-  spikeVerdigrisLinear: [0.26, 0.66, 0.76] as readonly [number, number, number],
-  spikeStreakLinear: [0.55, 0.9, 0.92] as readonly [number, number, number],
-  spikeRoughness: 0.4,
+  spikeVerdigrisLinear: [0.23, 0.5, 1.0] as readonly [number, number, number],
+  spikeStreakLinear: [0.48, 0.8, 1.0] as readonly [number, number, number],
+  spikeRoughness: 0.45,
   /**
    * Look round 4. The bank of spikes stops the fires' light as a thing in the room does (the scene draws no shadow
    * maps): the dense part of the bank is taken as a box under the slab (this deep, set in this far from the
@@ -175,7 +175,7 @@ export const KEYROOM_LOOK = {
   // look round 7: 45 slender spikes stop far less than round 4's 153 (0.8 a metre; inset to the closer field)
   bankDensityPerM: 0.85,
   /** The same on the spikes themselves (a spike deep in the bank stands in its neighbours' shadow). */
-  bankSelfDensityPerM: 0.16,
+  bankSelfDensityPerM: 0.45,
   /** Bronze behind the left wall's face (the gears in their recess) keeps this share of the fires' light. */
   bronzeRecessShare: 1.0,
   /**
@@ -673,7 +673,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn36';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn39';
   material.needsUpdate = true;
 }
 
@@ -789,6 +789,6 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_21';
+  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_24';
   material.needsUpdate = true;
 }
