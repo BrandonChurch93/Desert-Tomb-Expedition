@@ -290,7 +290,7 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     const cam = (area6 as unknown as { cameras: Array<{ picture: string; p: number[] }> }).cameras.find((c) => c.picture === 'P07')!;
     const eye = new THREE.Vector3(cam.p[0], cam.p[1], cam.p[2]);
     const spikes = unit.meshes.find((m) => m.name === 'keyroom_bronze_spikes')!;
-    expect((spikes as THREE.InstancedMesh).count).toBe(90);
+    expect((spikes as THREE.InstancedMesh).count).toBe(80);
     const core = unit.meshes.find((m) => m.name === 'keyroom_torch_flame_core_0')!;
     const foot = core.getWorldPosition(new THREE.Vector3());
     const ray = new THREE.Raycaster();

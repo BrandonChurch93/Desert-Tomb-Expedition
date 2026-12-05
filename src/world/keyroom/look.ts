@@ -74,7 +74,8 @@ export const KEYROOM_LOOK = {
   /** Grey clay stills: the two fires' light, white, at this share of full (so the form reads and nothing burns out). */
   clayLight: 0.22,
   /** The lead's ruling of 7:07 PM, Dec 4: S07's key spans nearly half the pedestal's top (the layout's 0.36 m is two fifths). */
-  keyScale: 1.2,
+  // look round 15 (the lead's ruling: the key's scale 1.61; 6.4 % of the frame's width against S07's 11.8): 1.2 before
+  keyScale: 1.61,
   /** Dark sea-green over the bronze sheet for the spikes, the key and the gears made in code. */
   patinaTint: 0x4f9a8e,
   /** Drifted sand and fallen stone: a shade under the floor's, so heaps do not read as plaster. */
@@ -304,7 +305,7 @@ export const KEYROOM_LOOK = {
    * its middle and half sizes on the ledge's top (m; the ledge is KEYROOM_FORMS.shelf, top at y -2.68), and the
    * share of the stone's colour it takes at its darkest.
    */
-  ledgeSoot: { centerXZ: [-2.6, -68.95] as readonly [number, number], halfXZ: [0.42, 0.95] as readonly [number, number], topY: -2.68, share: 0.93 },
+  ledgeSoot: { centerXZ: [-2.6, -68.825] as readonly [number, number], halfXZ: [0.42, 1.08] as readonly [number, number], topY: -2.68, share: 0.93 },
   /** Round 4: soot and grime inside the gear recess (share of the stone's colour left). */
   recessSoot: 0.11,
   /** Look round 6 (S07, the kit): soot on the stone above each fire: the share of the stone's colour it takes at its darkest, how high it reaches and how wide it is (m). */

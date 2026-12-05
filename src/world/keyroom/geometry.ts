@@ -829,6 +829,7 @@ export function buildKeyroomGeometry(
   });
 
   const [fieldW, fieldD] = KEYROOM_SPIKED_CEILING.spikeFieldSize;
+  const [fieldOffX, fieldOffZ] = KEYROOM_SPIKED_CEILING.spikeFieldOffset;
   const cols = KEYROOM_SPIKED_CEILING.spikeGridCols;
   const rows = KEYROOM_SPIKED_CEILING.spikeGridRows;
   let spikeIdx = 0;
@@ -866,14 +867,14 @@ export function buildKeyroomGeometry(
       const pz = vz * fieldD + jz;
       {
         const lane = KEYROOM_FORMS.spikeLane;
-        const wz = KEYROOM_SPIKED_CEILING.centerZ + pz;
+        const wz = KEYROOM_SPIKED_CEILING.centerZ + fieldOffZ + pz;
         const t = (wz - lane.from[1]) / (lane.to[1] - lane.from[1]);
-        const lineX = lane.from[0] + (lane.to[0] - lane.from[0]) * t - KEYROOM_SPIKED_CEILING.centerX;
+        const lineX = lane.from[0] + (lane.to[0] - lane.from[0]) * t - KEYROOM_SPIKED_CEILING.centerX - fieldOffX;
         const d = px - lineX;
         px += (d >= 0 ? 1 : -1) * lane.halfM * Math.exp(-Math.abs(d) / lane.fadeM);
         px = Math.min(fieldW / 2 + 0.06, Math.max(-fieldW / 2 - 0.06, px));
       }
-      const m = makeTransform(px, 0, pz, tiltX, yaw, tiltZ, 1, len, 1);
+      const m = makeTransform(px + fieldOffX, 0, pz + fieldOffZ, tiltX, yaw, tiltZ, 1, len, 1);
       spikesInstanced.setMatrixAt(spikeIdx++, m);
     }
   }

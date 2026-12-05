@@ -100,10 +100,15 @@ export const KEYROOM_SPIKED_CEILING = {
   // look round 14 (the lead: many, close-set, round, set as S07's rows; fewer and flat like blades before): 18 by 5,
   // rounder (nine sides) and stouter at the root, every other row half a spacing aside. What in the walk rests on the
   // layout's "about 45": nothing by count (the layout's solid is one block 0.6 m deep; the hit test is the slab's)
-  spikeGridCols: 18,
+  // look round 15 (the lead: spread over most of the width, 62.4 % of the frame against S07's 49.1; found by code:
+  // the front row hung 1.39 m before the eye, 0.52 m nearer than the block's front, and S07 shows a bare band of
+  // the underside before its first row): 16 by 5 in a field 2.2 by 1.4 m, set 0.24 m toward the right wall and
+  // 0.15 m toward the far wall of the slab's middle (spikeFieldOffset); the slab and its hit test are as they were
+  spikeGridCols: 16,
   spikeGridRows: 5,
   // look round 7 (S07: one tight block of rows): the field drawn closer, inside world/layout.json's block of 2.8 by 2.3
-  spikeFieldSize: [2.5, 1.7] as const,
+  spikeFieldSize: [2.2, 1.4] as const,
+  spikeFieldOffset: [0.24, -0.15] as const,
   spikeBaseRadius: 0.042,
   spikeCollarRadius: 0.062,
   spikeCollarHeight: 0.032,
@@ -111,7 +116,8 @@ export const KEYROOM_SPIKED_CEILING = {
   // look round 10 (the lead: lengthen them): the short end raised; the longest, and so the lowest point, stays 0.7
   // look round 11 (S07: of uneven lengths): the short end lower again; the longest stays 0.7
   // look round 13 (the lead: long): the short end raised; the longest stays 0.7
-  spikeMinLength: 0.58,
+  // look round 15 (the lead: even in length; S07: uneven): the short end 0.48 (0.58 before); the longest stays 0.7
+  spikeMinLength: 0.48,
   spikeMaxLength: 0.7,
 } as const;
 
@@ -127,7 +133,9 @@ export const KEYROOM_PEDESTAL = {
 /** Left-wall gear recess, interlocking bronze gears, and iron chain (world/layout.json Area 6). */
 export const KEYROOM_GEAR_RECESS = {
   openingZMin: -69.5,
-  openingZMax: -68.5,
+  // look round 15 (the lead's ruling: the recess widened to 1.25 m in its own wall): world/layout.json's opening is
+  // z -69.5 to -68.5; here it reaches 0.25 m further toward the way in. No wall moves; the layout is not changed here.
+  openingZMax: -68.25,
   sillY: -2.7, // 0.8 m above floor -3.5
   topY: -1.3, // 1.4 m high
   innerWallX: -2.6,
@@ -176,8 +184,10 @@ export const KEYROOM_TORCHES: readonly TorchSpec[] = [
   },
   {
     id: 'torch_right_wall',
-    bracketPos: [1.3, -1.6, -67.4],
-    flamePos: [1.3, -1.3, -67.4],
+    // look round 15 (the lead's ruling: the right torch 0.4 m lower; its flame was cut by the frame's top): world/layout.json's
+    // place is [1.3, -1.6, -67.4], flame [1.3, -1.3, -67.4]; here 0.4 m lower on the same wall. The layout is not changed here.
+    bracketPos: [1.3, -2.0, -67.4],
+    flamePos: [1.3, -1.7, -67.4],
     wallNormal: [-1, 0, 0],
     label: 'Wall torch, right wall',
   },
