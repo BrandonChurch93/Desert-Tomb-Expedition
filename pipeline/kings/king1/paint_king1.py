@@ -77,6 +77,7 @@ HEAD_CHART_BEHIND = 0.35               # round 16: metres behind the head's midd
 HEAD_CHART_DOWN19 = 0.50                # round 19: metres under the band's top the head's one chart of baked light reaches (0.40: the jaw's underside and the neck stayed on small old islands, the jaw's streak)
 HEAD_CHART_REACH = 2.0                 # round 16: radians from straight ahead: islands whose middle lies within it join the head's one chart of baked light
 UB_LIGHT_GAIN20, PARTS_LIGHT_GAIN20, HEAD_LIGHT_GAIN20 = 1.85, 2.6, 0.78
+HEAD_AO_FLOOR_PCT20 = 70
 PART_LIGHT_FLOOR20 = 0.75                              # round 20 (the fists and one disc stayed dark from the front): each added part's baked light is no less than this share of the brightest part's   # round 20 (from the front the chest, the fists and the discs were a dark knot, the face pale): the baked light of the upper body, of the discs and the fists, and of the head, of what it was
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
@@ -353,6 +354,11 @@ alb[rows[paint_t], cols[paint_t]] = np.median(alb[rows[metal], cols[metal]], 0).
 orm[rows[paint_t], cols[paint_t]] = np.median(orm[rows[metal], cols[metal]], 0).astype(np.uint8)
 nrm[rows[paint_t], cols[paint_t]] = (128, 128, 255)
 metal = metal | paint_t
+# round 20: the head's occlusion in the old map holds the old face's furrows (between the brows, from the nose to the mouth's corners): they drew as
+# dark lines on the new face whatever its form. The head's occlusion is held up to its own upper middle; the form itself gives the shade.
+_ao20 = orm[rows[head_t], cols[head_t], 0].astype(np.float64)
+log['head_occlusion_r20'] = {'p5': float(np.percentile(_ao20, 5)), 'p25': float(np.percentile(_ao20, 25)), 'p50': float(np.percentile(_ao20, 50)), 'p70': float(np.percentile(_ao20, 70)), 'p95': float(np.percentile(_ao20, 95))}
+orm[rows[head_t], cols[head_t], 0] = np.maximum(_ao20, np.percentile(_ao20, HEAD_AO_FLOOR_PCT20)).astype(np.uint8)
 # round 16 (T-D: a smooth neck; his: thick and knotted with lumps, dark): the neck's texels kept the old map's paint (not metal, in patches), its
 # occlusion (0.4 of the cheek's) and its relief. The neck is the head's gold: metal, even, with the head's own occlusion.
 neck_t = (Pg[:, 1] > float(g['band_top']) - 0.53) & (Pg[:, 1] <= float(g['band_top']) - 0.38) & (np.abs(Pg[:, 2] - float(g['cz'])) < 0.22)

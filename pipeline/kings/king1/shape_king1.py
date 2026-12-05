@@ -98,11 +98,12 @@ LID_DROP18, LID_LOWER_UP18 = 0.0, 0.0
 MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0045
 JAW_RISE18 = 0.030
 FACE_BASE20, FACE_BASE20_NECK = True, (-0.23, -0.17)   # round 20: the base's own face is taken back; over these heights (base frame, metres) the neck keeps my rounds' form
-BAND20_TALLER = 1.16                                  # round 20 (T-D: the band is narrow, about 0.28 of the face's height; his stood 0.39): 1.55 before
+BAND20_TALLER = 1.02                                  # round 20 (T-D: the band is narrow, about 0.28 of the face's height; his stood 0.39): 1.55 before
+STONE_NORMAL_FLAT20 = 0.25                             # round 20: the stones' normals are those of a cushion this flat (of the bead's depth)
 BAND20_STAND, STONE_FLAT20, STONE_IN20 = 0.85, 0.05, 0.0005   # round 20 (T-D: flat ovals set flush between two thin rails; his: large beads standing proud on a band that juts): the band's stand-off before the forehead, of what it was; the stones' depth, of the beads'; metres the stones are set in
 EYE20_BIG, BROW20_EASE = 1.28, 44                       # round 20: the eyes with their lids, larger about their middles (T-D: large almonds); passes of easing on the knot between the brows
 CHIN20_DOWN = 0.0     # round 20: tried 0.010 (the chin lower): the chin came under the collar's starting level and the collar lay on it; left at none
-FACE20_WIDER, NECK20_WIDER = 1.07, 1.22
+FACE20_WIDER, NECK20_WIDER = 1.07, 1.10
 LIPS20_CORNER_UP = 0.004
 NOSE_ROOT20_EASE = 36
 LIPS20_WIDE = 1.04
@@ -898,6 +899,10 @@ for d in prims[2:5]:
             keep_ = int(np.round((ang_b + np.pi) / (2 * np.pi) * 44)) % STONE_EVERY == 0
             if keep_:
                 Q[mb_] = (m2_ - rad_b * STONE_IN + np.array([0.0, band_stone_y - m2_[1], 0.0])) + (STONE_FLAT * lr_)[:, None] * rad_b + (STONE_WIDE * lt_)[:, None] * tan_b + (STONE_TALL * ly_)[:, None] * np.array([0.0, 1.0, 0.0])
+                # round 20: the stones kept the beads' own normals and still shone as round beads though laid flat: the normals follow the flat oval
+                _n20 = d['NORMAL'][mb_].astype(np.float64)
+                _n20 = ((_n20 @ rad_b) / max(STONE_FLAT, STONE_NORMAL_FLAT20))[:, None] * rad_b + ((_n20 @ tan_b) / STONE_WIDE)[:, None] * tan_b + (_n20[:, 1] / STONE_TALL)[:, None] * np.array([0.0, 1.0, 0.0])
+                d['NORMAL'][mb_] = (_n20 / np.maximum(np.linalg.norm(_n20, axis=1, keepdims=True), 1e-9)).astype(d['NORMAL'].dtype)
             else:
                 Q[mb_] = (m2_ - rad_b * 0.07 + np.array([0.0, -0.03, 0.0])) + 0.05 * loc_
             log.setdefault('band_stones', []).append(bool(keep_))
