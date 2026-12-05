@@ -42,8 +42,9 @@ AO_SAMPLES = int(os.environ.get("K7_AO_SAMPLES", "16"))
 H = 3.5
 
 # --- the pattern's measures, from the sheet (SHEET_TABLE.md), in metres at H = 3.5 m ---
-CELL_W = 0.0265 * H      # one scale's width
-ROW_P = 0.0237 * H       # one row's pitch
+# pass N, point f (the lead: "scales about one and a half times T-E's size; T-E has more and smaller scales in a row"): by env
+CELL_W = float(os.environ.get("K7_CELL_W", "0.0265")) * H      # one scale's width
+ROW_P = float(os.environ.get("K7_ROW_P", "0.0237")) * H       # one row's pitch
 BAND_HALF = 0.5 * float(os.environ.get("K7_BAND_B", "0.0368")) * H   # the plain gold band down the front (pass K: by env; T-E 0.0405 H at the chest, measured by gold runs)
 K7_BAND_RAISE, K7_BAND_CROWN, K7_BAND_HAM = (float(os.environ.get(n_, d_)) for n_, d_ in (("K7_BAND_RAISE", "0.008"), ("K7_BAND_CROWN", "0"), ("K7_BAND_HAM", "1.0")))  # pass K: how far the band stands over the cells (m), its crown at the middle (m), its hammer marks (times the gold's own)
 HEM_Z = SHEET["heights_frac_H"]["hem"] * H
@@ -631,6 +632,12 @@ def k7_displace_robe(obj, me):
         h = k7_scale_h(u, v + K7_ROW_SAG * au * au) * k + (1.0 - sm(BAND_HALF, BAND_HALF + 0.012, au)) * K7_BAND_RAISE * b_hem
         if K7_BAND_CROWN > 0.0 and au < BAND_HALF:
             h += K7_BAND_CROWN * (1.0 - (au / BAND_HALF) ** 2) * sm(HEM_Z + HEM_BAND, HEM_Z + HEM_BAND + 0.05, v)
+        # pass N, point 5 (the lead: "a wide flat strip ... T-E: a narrower band with raised edges"): a low rim along each edge of the
+        # band (K7_N_BAND_RIM metres high, K7_N_BAND_RIM_W metres broad, its crest that far inside the edge), the field between flat.
+        N_RIM = float(os.environ.get("K7_N_BAND_RIM", "0"))
+        if N_RIM > 0.0 and au < BAND_HALF + 0.03:
+            rw_ = float(os.environ.get("K7_N_BAND_RIM_W", "0.010"))
+            h += N_RIM * math.exp(-((au - (BAND_HALF - rw_)) / (0.6 * rw_)) ** 2) * sm(HEM_Z + HEM_BAND, HEM_Z + HEM_BAND + 0.05, v)
         h += float(os.environ.get("K7_HEM_PROUD", "0.007")) * (1.0 - sm(HEM_Z + HEM_BAND - 0.004, HEM_Z + HEM_BAND + 0.006, v))  # take 4: the hem border stands proud
         moves.append((vt, n * h))
     for vt, d in moves:
@@ -776,6 +783,53 @@ def k7_displace_robe(obj, me):
     # row (T-E's outer breadth by code, silh2.runs; the rows over 0.755 H are T-E's blade tips, so the shoulder's top is carried on
     # to the strap by eye): under 0.70 H the arm is moved sideways as it is (its fullness stays, it lies against the trunk), over
     # 0.74 H the shoulder is drawn in about the strap, so its corner follows T-E's round. Off unless K7_M_SHOULDER is set.
+    # pass N, the lead's note of 3:59, point a ("yours end in hard, boxy caps, like square pads; T-E's are bare, rounded shoulders
+    # that run smoothly into the upper arms"). The cap's level section stood as a box (a flat front, a flat side, corners between).
+    # K7_N_SH_ROUND (0..1): in each level section over 0.675 H the part outside the strap is drawn onto a half ellipse (its corners
+    # before and behind come in), then the cap and the upper arm are eased together (K7_N_SH_EASE rounds), so no pad's edge stays.
+    # The outer edge is laid on T-E's rows after this, as before.
+    N_SHR = float(os.environ.get("K7_N_SH_ROUND", "0"))
+    if N_SHR > 0.0:
+        L0R = 0.092 * H
+        selr = [v for v in bm.verts if 0.60 < (v.co.z + 2.8) / H < 0.795 and abs(v.co.y - cy) > L0R and (v.co.x - axx) * FDIR < ARM_D0]
+        nr_ = 0
+        for sg_ in (-1.0, 1.0):
+            bins = {}
+            for v in selr:
+                if (v.co.y - cy) * sg_ > 0.0:
+                    bins.setdefault(int(((v.co.z + 2.8) / H - 0.60) / 0.006), []).append(v)
+            st_ = {}
+            for b_, vs in bins.items():
+                dx = [v.co.x for v in vs]
+                st_[b_] = (max(abs(v.co.y - cy) for v in vs) - L0R, 0.5 * (max(dx) + min(dx)), 0.5 * (max(dx) - min(dx)))
+            for b_, vs in bins.items():
+                nbh = [st_[k_] for k_ in (b_ - 1, b_, b_ + 1) if k_ in st_]
+                a_, dc_, hb_ = (sum(t_[i_] for t_ in nbh) / len(nbh) for i_ in range(3))
+                if a_ < 0.004 * H or hb_ < 0.004 * H:
+                    continue
+                for v in vs:
+                    zl = (v.co.z + 2.8) / H
+                    w_ = N_SHR * sm(0.675, 0.70, zl) * (1.0 - sm(0.775, 0.79, zl))
+                    pp, qq = (abs(v.co.y - cy) - L0R) / a_, (v.co.x - dc_) / hb_
+                    r_ = math.hypot(pp, qq)
+                    if w_ > 0.0 and r_ > 1.0:
+                        k_ = 1.0 + (1.0 / r_ - 1.0) * w_
+                        v.co.y = cy + sg_ * (L0R + pp * a_ * k_)
+                        v.co.x = dc_ + qq * hb_ * k_
+                        nr_ += 1
+        NE_ = int(float(os.environ.get("K7_N_SH_EASE", "0")))
+        we_ = {v.index: sm(0.088, 0.100, abs(v.co.y - cy) / H) * sm(0.63, 0.67, (v.co.z + 2.8) / H) * (1.0 - sm(0.775, 0.79, (v.co.z + 2.8) / H)) for v in selr}
+        act_ = [v for v in selr if we_[v.index] > 0.01]
+        for _ in range(NE_):
+            new = {}
+            for v in act_:
+                nb = [e.other_vert(v).co for e in v.link_edges]
+                if nb:
+                    new[v.index] = v.co.lerp(sum(nb, Vector()) / len(nb), 0.5 * we_[v.index])
+            for v in act_:
+                if v.index in new:
+                    v.co = new[v.index]
+        print("[king7] pass N: shoulders' sections rounded, vertices", nr_, "eased rounds", NE_, "on", len(act_))
     if float(os.environ.get("K7_M_SHOULDER", "0")) > 0.0:
         TE_Z = [0.54, 0.55, 0.56, 0.58, 0.60, 0.62, 0.64, 0.66, 0.68, 0.70, 0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78]
         TE_O = [0.281, 0.285, 0.287, 0.289, 0.288, 0.284, 0.280, 0.278, 0.279, 0.278, 0.273, 0.267, 0.256, 0.242, 0.231, float(os.environ.get("K7_M_SH76", "0.212")), float(os.environ.get("K7_M_SH77", "0.190")), 0.176]
@@ -1301,6 +1355,27 @@ def k7_displace_robe(obj, me):
                 k = 1.0 + L_FLARE * (1.0 - sm(0.0, HEM_NEW - 0.004, zl)) ** float(os.environ.get("K7_L_FLARE_P", "1.0")) + float(os.environ.get("K7_L_BLOCK_OUT", "0"))
             v.co.x = ax_ + (v.co.x - ax_) * k; v.co.y = ay_ + (v.co.y - ay_) * k
         print("[king7] pass L: ankles drawn in", L_ANKLE, "block flared", L_FLARE)
+    # pass N, point 6 (the lead: "a separate narrower box under a dark hem. T-E: the robe runs into a gold block shaped over the
+    # feet"). MEASURED on the mesh: across, the robe already met the block (0.177 H at the seam), but the block's front stood
+    # 0.012 H before the robe's at once under the seam (0.058 against 0.046 H) and 0.027 H at 0.08 H: a shelf that the light
+    # caught. K7_N_INSTEP 1: the block's front begins flush with the robe's at the seam and runs out to the toes as an instep
+    # (its depth before the axis is drawn in by the seam's ratio at the top, not at all under K7_N_INSTEP_Z0 of H).
+    if float(os.environ.get("K7_N_INSTEP", "0")) > 0.0:
+        zs_ = HEM_NEW - 0.004
+        rb_ = [v for v in bm.verts if zs_ + 0.006 < v.co.z + 2.8 < zs_ + 0.10 and abs(v.co.y - cy) < 0.05 * H]
+        bl_ = [v for v in bm.verts if zs_ - 0.045 < v.co.z + 2.8 < zs_ - 0.004 and abs(v.co.y - cy) < 0.05 * H]
+        axn = 0.5 * (min(v.co.x for v in rb_) + max(v.co.x for v in rb_))
+        f_r = max((v.co.x - axn) * FDIR for v in rb_ if v.co.z + 2.8 < zs_ + 0.03)
+        f_b = max((v.co.x - axn) * FDIR for v in bl_)
+        r_ = min(1.0, (f_r + 0.002) / f_b)
+        z0_ = float(os.environ.get("K7_N_INSTEP_Z0", "0.030")) * H
+        for v in bm.verts:
+            zl = v.co.z + 2.8
+            fw = (v.co.x - axn) * FDIR
+            if zl < zs_ and fw > 0.0:
+                k = 1.0 - (1.0 - r_) * sm(z0_, zs_ - 0.008, zl)
+                v.co.x = axn + FDIR * fw * k
+        print("[king7] pass N: instep, robe's front at the seam %.4f H, block's front under it %.4f H, ratio %.3f" % (f_r / H, f_b / H, r_))
     # take 4: the scorpion's claws stand less tall over the dome; the whole figure above the robe's lower part rises to keep 3.500 m
     ZS, SQ = 0.966 * H, float(os.environ.get("K7_SC_SQ", "1.0"))
     for v in bm.verts:

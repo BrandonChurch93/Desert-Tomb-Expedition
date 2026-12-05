@@ -535,10 +535,14 @@ def build():
     y_front_arm = y_back_arm - 1.6 * arm_r           # the figure's right arm, in front
     wz = TH["wrists (crossing, mid)"] * H + float(os.environ.get("K7_WRIST_DZ", "0")) * H  # pass L: T-E's fists sit 0.014 H lower than ours stood: the collar shows over the crossing
     ELB_X, ELB_Z = float(os.environ.get("K7_ELBOW_X", "1.0")), float(os.environ.get("K7_ELBOW_Z", "0.550"))
+    # pass N, the lead's note of 3:59, point b ("yours cross at the wrists in one knot at the centre; T-E's forearms lie flatter and
+    # cross higher on the forearm, so that each fist sits before the opposite side of the chest"): K7_N_WRIST_PAST, share of H, how
+    # far each wrist lies past the mid line on the far side (it stood 0.006 H short of the mid line: -0.006).
+    N_WP = float(os.environ.get("K7_N_WRIST_PAST", "-0.006"))
     P = {
         "elbow_r": to_native(-0.114 * H * ELB_X, -0.17, ELB_Z * H), "elbow_l": to_native(0.120 * H * ELB_X, -0.12, ELB_Z * H),  # pass I: by env
         # each wrist lies just past the mid line, on the far side
-        "wrist_r": to_native(-0.006 * H, y_front_arm, wz - 0.002 * H), "wrist_l": to_native(+0.006 * H, y_back_arm, wz - 0.002 * H),  # the wrists cross at the mid chest; the fists lie near it
+        "wrist_r": to_native(N_WP * H, y_front_arm, wz - 0.002 * H), "wrist_l": to_native(-N_WP * H, y_back_arm, wz - 0.002 * H),  # the wrists cross at the mid chest; the fists lie near it
     }
     info = pose(rig, P)
     print(f"[king7] pose: {info}")

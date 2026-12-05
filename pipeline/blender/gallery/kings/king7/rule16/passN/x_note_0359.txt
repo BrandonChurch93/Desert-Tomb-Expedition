@@ -1,0 +1,4 @@
+pass N, after the lead's note of 3:59 (order: a shoulders rounded, b arms, c band, d foot block, e face and neck, f scales).
+New by env: K7_N_SH_ROUND / K7_N_SH_EASE (bake: the cap's level sections drawn onto a half ellipse, cap and upper arm eased),
+K7_N_WRIST_PAST (build: each wrist past the mid line), K7_CELL_W / K7_ROW_P (bake: the scales' size), K7_N_BAND_RIM, K7_N_INSTEP.
+Try N5: a + b + c + d together (separate places on the figure, each judged in its own pair).
