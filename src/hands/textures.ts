@@ -477,32 +477,46 @@ export function createExplorerSkinTextures(seed: number, size = 128): PbrTexture
   };
 }
 
-/** Weathered khaki/sand canvas cuff wrap for explorer forearms. */
+/** Weathered coarse woven khaki/sand duck-canvas cuff wrap for explorer forearms (scale holds without moiré shimmer). */
 export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSet {
   const salt = hashInts(seed, hashString('hands.cuff'));
-  const gDust = coarseGrid(seed, salt, 10);
+  const gDust = coarseGrid(seed, salt, 8);
+  const gSlub = coarseGrid(seed, salt ^ 0x41c3, 16);
   const albedo = new Uint8Array(size * size * 4);
   const rough = new Uint8Array(size * size * 4);
   const height = new Float32Array(size * size);
+  const threads = 10; // low-frequency plain-weave threads per tile so repeat(3,2) holds cleanly at hands.test
 
   for (let y = 0; y < size; y++) {
     const v = y / size;
+    const fy = v * threads;
+    const iy = Math.floor(fy);
+    const ty = fy - iy;
     for (let x = 0; x < size; x++) {
       const u = x / size;
-      const weave = (Math.sin(u * 36 * Math.PI * 2) * 0.5 + 0.5) * 0.5 +
-        (Math.sin(v * 36 * Math.PI * 2) * 0.5 + 0.5) * 0.5;
-      const dust = sampleGrid(gDust, 10, u, v);
-      const h = weave * 0.7 + dust * 0.2 + pixelHash(x, y, salt) * 0.1;
+      const fx = u * threads;
+      const ix = Math.floor(fx);
+      const tx = fx - ix;
+      // Plain over-under basket weave profile with soft rounded thread crowns
+      const warpOver = ((ix + iy) & 1) === 0;
+      const warpProf = Math.sin(tx * Math.PI);
+      const weftProf = Math.sin(ty * Math.PI);
+      const weave = warpOver
+        ? warpProf * 0.72 + weftProf * 0.28
+        : weftProf * 0.72 + warpProf * 0.28;
+      const dust = sampleGrid(gDust, 8, u, v);
+      const slub = sampleGrid(gSlub, 16, u, v);
+      const h = weave * 0.62 + dust * 0.24 + slub * 0.14;
       height[y * size + x] = h;
 
-      const k = 0.74 + 0.26 * dust;
+      const k = 0.70 + 0.18 * dust + 0.12 * weave;
       const o = (y * size + x) * 4;
-      albedo[o] = clampByte(168 * k);
-      albedo[o + 1] = clampByte(146 * k);
-      albedo[o + 2] = clampByte(110 * k);
+      albedo[o] = clampByte(172 * k);
+      albedo[o + 1] = clampByte(150 * k);
+      albedo[o + 2] = clampByte(114 * k);
       albedo[o + 3] = 255;
 
-      const rVal = clampByte((0.84 + (1 - weave) * 0.12) * 255);
+      const rVal = clampByte((0.86 + (1 - weave) * 0.10) * 255);
       rough[o] = rVal;
       rough[o + 1] = rVal;
       rough[o + 2] = rVal;
@@ -511,7 +525,7 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
   }
   return {
     map: makeDataTexture(albedo, size, size, true, true),
-    normalMap: heightToNormalMap(height, size, 2.5),
+    normalMap: heightToNormalMap(height, size, 1.15),
     roughnessMap: makeDataTexture(rough, size, size, false, true),
   };
 }

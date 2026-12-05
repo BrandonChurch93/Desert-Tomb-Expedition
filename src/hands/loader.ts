@@ -138,14 +138,14 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         color: new THREE.Color('#a6b4cb'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.18, 1.18),
+        normalScale: new THREE.Vector2(0.55, 0.55),
         aoMap: orm,
-        aoMapIntensity: 1.38,
+        aoMapIntensity: 1.25,
         roughnessMap: orm,
         roughness: 0.90,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.32,
+        specularIntensity: 0.28,
         envMapIntensity: 0.32,
         sheen: 0.0,
       });
@@ -154,12 +154,17 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
 
       // Weathered coarse dusty olive-khaki canvas sleeve cuff (`kit/sheets/hands.md`, Materials)
+      // Coarse weave repeat (3x2) + mipmaps + anisotropy 8 prevents sub-pixel shimmering on the left sleeve
       const canvasTex = createCanvasCuffTextures(20261205, 256);
       for (const t of [canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap]) {
         if (t) {
           t.wrapS = THREE.RepeatWrapping;
           t.wrapT = THREE.RepeatWrapping;
-          t.repeat.set(8, 5);
+          t.repeat.set(3, 2);
+          t.generateMipmaps = true;
+          t.minFilter = THREE.LinearMipmapLinearFilter;
+          t.magFilter = THREE.LinearFilter;
+          t.anisotropy = 8;
           t.needsUpdate = true;
         }
       }
@@ -168,7 +173,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         color: new THREE.Color('#5a5e50'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(1.45, 1.45),
+        normalScale: new THREE.Vector2(0.65, 0.65),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.98,
         metalness: 0.0,

@@ -1,9 +1,16 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { HERO_TOOL_SPECS, loadHeroTool } from './heroLoader';
+import { loadMpfbHandModel } from './loader';
 import { buildPitchTorch } from './models';
 
-export type SheetTool = 'torch' | 'prybar';
+export type SheetTool =
+  | 'torch'
+  | 'prybar'
+  | 'hand_left_back'
+  | 'hand_left_palm'
+  | 'hand_right_back'
+  | 'hand_right_palm';
 
 export interface SheetSceneOptions {
   tool: SheetTool;
@@ -21,25 +28,26 @@ export interface SheetSceneStats {
   drawCalls: number;
 }
 
-function makeFlagstoneFloor(clay: boolean, mask: boolean): THREE.Group {
+function makeFlagstoneFloor(clay: boolean, mask: boolean, isTorch: boolean): THREE.Group {
   const group = new THREE.Group();
   group.name = 'sheet_flagstone_floor';
 
+  // Calibrated to T-A / T-B flagstones (warm dusty grey-tan limestone, L* p50 ~ 53..57 under studio key)
   const stoneMat = mask
-    ? new THREE.MeshBasicMaterial({ color: 0x000000 })
+    ? new THREE.MeshBasicMaterial({ color: 0x000080 })
     : clay
       ? new THREE.MeshStandardMaterial({ color: 0x7a7a7a, roughness: 0.85, metalness: 0.0 })
       : new THREE.MeshStandardMaterial({
-          color: 0x3a3732,
-          roughness: 0.92,
+          color: isTorch ? 0x524c44 : 0x5e534a,
+          roughness: 0.90,
           metalness: 0.0,
         });
 
   const groutMat = mask
-    ? new THREE.MeshBasicMaterial({ color: 0x000000 })
+    ? new THREE.MeshBasicMaterial({ color: 0x000080 })
     : clay
       ? new THREE.MeshStandardMaterial({ color: 0x5c5c5c, roughness: 0.95, metalness: 0.0 })
-      : new THREE.MeshStandardMaterial({ color: 0x1b1917, roughness: 0.98, metalness: 0.0 });
+      : new THREE.MeshStandardMaterial({ color: 0x26221e, roughness: 0.96, metalness: 0.0 });
 
   // Base mortar bed
   const bed = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.02, 1.4), groutMat);
@@ -106,10 +114,10 @@ function makeLeaningStone(clay: boolean, mask: boolean): THREE.Mesh {
   }
   geo.computeVertexNormals();
   const mat = mask
-    ? new THREE.MeshBasicMaterial({ color: 0x000000 })
+    ? new THREE.MeshBasicMaterial({ color: 0x008080 })
     : clay
       ? new THREE.MeshStandardMaterial({ color: 0x868686, roughness: 0.84, metalness: 0.0 })
-      : new THREE.MeshStandardMaterial({ color: 0x5c5750, roughness: 0.94, metalness: 0.0 });
+      : new THREE.MeshStandardMaterial({ color: 0x45413b, roughness: 0.92, metalness: 0.0 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'sheet_leaning_stone';
   mesh.castShadow = !mask;
@@ -185,21 +193,26 @@ export async function mountSheetScene(
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(mask ? 0x000000 : clay ? 0x1e1f22 : 0x141416);
 
-  // Neutral soft studio PMREM environment (gives realistic metalness & brass reflections without washing out dark iron)
+  const isHandView = options.tool.startsWith('hand_');
+
+  // Neutral soft studio PMREM environment (kept low so shadow sides drop naturally to L* 4..10 like T-A / T-B)
   let envRT: THREE.WebGLRenderTarget | null = null;
   if (!mask) {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     envRT = pmrem.fromScene(roomEnv, 0.04);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = clay ? 0.35 : 0.42;
+    scene.environmentIntensity = clay ? 0.36 : 0.24;
     roomEnv.dispose();
     pmrem.dispose();
   }
 
-  // One soft key light + subtle neutral ambient fill
-  const keyLight = new THREE.DirectionalLight(clay ? 0xffffff : 0xfff5e6, clay ? 2.4 : 2.8);
-  keyLight.position.set(0.85, 1.45, 0.95);
+  // One soft key light calibrated so flagstones (T-B) & stone block (T-A) match the sheet's ground patch
+  const keyLight = new THREE.DirectionalLight(
+    clay ? 0xffffff : options.tool === 'prybar' ? 0xffe4cc : 0xfff0dc,
+    clay ? 2.4 : options.tool === 'prybar' ? 2.55 : 2.15,
+  );
+  keyLight.position.set(options.tool === 'prybar' ? -0.95 : 0.45, 1.35, 0.55);
   keyLight.castShadow = !mask;
   keyLight.shadow.mapSize.set(2048, 2048);
   keyLight.shadow.camera.near = 0.2;
@@ -212,16 +225,39 @@ export async function mountSheetScene(
   keyLight.shadow.normalBias = 0.015;
   if (!mask) scene.add(keyLight);
 
-  const rimFill = new THREE.HemisphereLight(0xd8e0ee, 0x262422, clay ? 0.48 : 0.36);
+  const rimFill = new THREE.HemisphereLight(
+    options.tool === 'prybar' ? 0xead8c8 : 0xe4dfd8,
+    0x1a1714,
+    clay ? 0.44 : 0.12,
+  );
   if (!mask) scene.add(rimFill);
 
-  const floor = makeFlagstoneFloor(clay, mask);
-  scene.add(floor);
+  if (!isHandView) {
+    const floor = makeFlagstoneFloor(clay, mask, options.tool === 'torch');
+    scene.add(floor);
+  }
 
   const camera = new THREE.PerspectiveCamera(32, width / height, 0.02, 10);
 
   let toolRoot: THREE.Object3D;
-  if (options.tool === 'torch') {
+  if (isHandView) {
+    const side = options.tool.includes('left') ? 'left' : 'right';
+    const isPalm = options.tool.includes('palm');
+    const loadedHand = await loadMpfbHandModel(side);
+    loadedHand.applyPose('relaxed');
+    const pivot = new THREE.Group();
+    pivot.name = `sheet_${options.tool}_pose`;
+    pivot.add(loadedHand.group);
+    // Orient hand horizontally/upright facing camera cleanly: back (dorsal +Z) or palm (palmar -Z)
+    pivot.rotation.set(0, isPalm ? Math.PI : 0, 0);
+    pivot.position.set(0, -0.045, 0);
+    scene.add(pivot);
+    toolRoot = pivot;
+
+    // Close-up framing showing forearm/wrist cuff, knuckles/tendons/nails (back) or palm/creases (palm)
+    camera.position.set(0.0, 0.01, 0.42);
+    camera.lookAt(0.0, 0.005, 0.0);
+  } else if (options.tool === 'torch') {
     const stone = makeLeaningStone(clay, mask);
     scene.add(stone);
 

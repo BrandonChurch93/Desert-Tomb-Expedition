@@ -183,23 +183,20 @@ export async function loadHeroTool(
     spec.id === 'torch' || spec.id === 'prybar'
       ? new THREE.MeshPhysicalMaterial({
           name: `hero_tool_${spec.id}_pbr`,
-          // Torch and prybar use low dielectric specularIntensity (0.08 / 0.10) so matte oil-soaked burlap,
-          // charred wood, dark brown leather loop, and matte black cord do NOT pick up Three.js's default F0=0.04
-          // orange dielectric glare beside the carried flame, while metallic brass, iron, and worn steel keep full reflections.
-          color: spec.id === 'torch' ? new THREE.Color('#969696') : new THREE.Color('#c8c2bc'),
+          // Neutral #ffffff tint so calibrated >=0.03 linear baked albedos are never secretly crushed;
+          // forge scale & char are baked as rough non-metals while brass & worn steel edges carry metallic reflections.
+          color: new THREE.Color('#ffffff'),
           map: albedo,
           normalMap: normal,
-          normalScale: new THREE.Vector2(1.35, 1.35),
+          normalScale: new THREE.Vector2(1.25, 1.25),
           aoMap: orm,
-          aoMapIntensity: spec.id === 'torch' ? 0.95 : 1.05,
+          aoMapIntensity: spec.id === 'torch' ? 0.90 : 0.95,
           roughnessMap: orm,
           roughness: 1.0,
           metalnessMap: orm,
           metalness: 1.0,
-          specularIntensity: spec.id === 'torch' ? 0.10 : 0.12,
-          // Keep prybar envMapIntensity low (0.16) so dark forged iron doesn't wash out pale against the room capture,
-          // while torch keeps 0.76 so its brass collar mirrors cleanly against dark charred wood & wrap.
-          envMapIntensity: spec.id === 'prybar' ? 0.16 : 0.76,
+          specularIntensity: 0.42,
+          envMapIntensity: spec.id === 'prybar' ? 0.70 : 0.82,
           emissive: new THREE.Color(0x000000),
           emissiveIntensity: 0.0,
         })

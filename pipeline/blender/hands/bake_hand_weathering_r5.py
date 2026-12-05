@@ -298,18 +298,20 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
     base_rough = np.clip(0.78 + dust_mask * 0.14 - ridge * 0.06 + rough_breakup, 0.66, 0.94)
     out_orm[:, :, 1] = np.clip(base_rough * (1.0 - nail_plate) + 0.34 * nail_plate, 0.34, 0.94)
 
-    # 5. Replace coarse pebbled MPFB hands_normal.png with fine anatomical skin normal (creases, tendons, nails + ultra-fine micro-grain, ZERO even pebble!)
+    # 5. Clean anatomical skin normal (creases, tendons, nails ONLY — ZERO orange-peel pore pebble!)
+    # Smooth baked cavity & AO before taking derivatives so Cycles sampling / low-poly pointiness never reads as orange peel
+    cav_smooth = box_blur_2d(cav_arr[:, :, None], 4)[:, :, 0]
+    ao_smooth = box_blur_2d(ao_arr[:, :, None], 5)[:, :, 0]
     height_field = (
-        (cav_arr - 0.5) * 0.85
-        + (ao_arr - 0.85) * 0.35
-        + nail_plate * 0.25
-        - nail_groove * 0.35
-        + (fine_n - 0.5) * 0.035
+        (cav_smooth - 0.5) * 0.45
+        + (ao_smooth - 0.85) * 0.18
+        + nail_plate * 0.22
+        - nail_groove * 0.30
     ).astype(np.float32)
     gx = np.zeros_like(height_field)
     gy = np.zeros_like(height_field)
-    gx[:, 1:-1] = (height_field[:, 2:] - height_field[:, :-2]) * 2.4
-    gy[1:-1, :] = (height_field[2:, :] - height_field[:-2, :]) * 2.4
+    gx[:, 1:-1] = (height_field[:, 2:] - height_field[:, :-2]) * 1.25
+    gy[1:-1, :] = (height_field[2:, :] - height_field[:-2, :]) * 1.25
     nz = np.ones_like(height_field)
     nlen = np.sqrt(gx * gx + gy * gy + nz * nz) + 1e-6
     out_norm = np.stack([
