@@ -135,7 +135,7 @@ const FLAME_FRAG = /* glsl */ `
     col *= mix(1.0, 0.5, smoothstep(0.34, 0.9, vH));
     col *= (0.88 + 0.24 * uHeat) * (0.58 + 0.62 * tongue) * uIntensityScale;
     // the rim of every tongue burns orange and amber; only the heart of the flame is pale
-    col = mix(vec3(1.0, 0.36, 0.06) * (0.7 + 0.5 * wisp), col, smoothstep(0.18, 0.8, ndv));
+    col = mix(vec3(1.0, 0.5, 0.12) * (0.7 + 0.5 * wisp), col, smoothstep(0.18, 0.8, ndv));
 
     // Carved flame-tongue tips so individual licking flames separate cleanly into soft luminous wisps
     // a ragged crown: uneven tongues round the flame, each with its own reach, shifting as it burns
@@ -143,7 +143,7 @@ const FLAME_FRAG = /* glsl */ `
       + 0.26 * sin(vAngle * 9.0 + vH * 6.5 + uSeed * 4.7 - ph * 2.3);
     float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.62 * smoothstep(0.1, 0.6, vH);
     float baseFade = smoothstep(0.0, 0.10, vH);
-    float tipFade = 1.0 - smoothstep(0.42, 0.66, tipCut);
+    float tipFade = 1.0 - smoothstep(0.5, 0.78, tipCut);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity * (0.34 + 0.86 * tongue);
     if (alpha < 0.008) discard;
 
@@ -397,7 +397,7 @@ export function createGalleryTorchFires(
       height: 1.23,
       wobble: 0.115,
       base: 0xffa030,
-      mid: 0xff6208,
+      mid: 0xff8418,
       tip: 0xd41800,
       opacity: 0.62,
       offset: [0, 0, 0] as const,
@@ -408,8 +408,8 @@ export function createGalleryTorchFires(
       geo: midGeo,
       height: 1.08,
       wobble: 0.095,
-      base: 0xffc868,
-      mid: 0xff8a1c,
+      base: 0xffd888,
+      mid: 0xffa838,
       tip: 0xe22e04,
       opacity: 0.84,
       offset: [0.010, 0.016, -0.008] as const,
@@ -421,7 +421,7 @@ export function createGalleryTorchFires(
       height: 1.34,
       wobble: 0.135,
       base: 0xff9a26,
-      mid: 0xf85a08,
+      mid: 0xfc7814,
       tip: 0xd01600,
       opacity: 0.58,
       offset: [-0.036, 0.032, 0.020] as const,
@@ -433,7 +433,7 @@ export function createGalleryTorchFires(
       height: 1.17,
       wobble: 0.128,
       base: 0xff9422,
-      mid: 0xf25206,
+      mid: 0xf87012,
       tip: 0xc81400,
       opacity: 0.56,
       offset: [0.036, 0.026, -0.022] as const,
@@ -444,13 +444,13 @@ export function createGalleryTorchFires(
       geo: coreGeo,
       height: 0.99,
       wobble: 0.052,
-      base: 0xffe8b8,
-      mid: 0xffb040,
-      tip: 0xe8420a,
-      opacity: 0.74,
+      base: 0xfff2d4,
+      mid: 0xffd070,
+      tip: 0xf07018,
+      opacity: 0.88,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 2.0,
+      intensityScale: 2.6,
     },
   ];
 
@@ -729,7 +729,7 @@ export function createGalleryTorchFires(
       // round 19: the keys' flame is near half its column's width across at the heart (measured on S08)
       const widthScale = 1.6 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
       // round 20: the keys' flames stand tall and licking over their bowls
-      const heightScale = st.stretchY * 1.4;
+      const heightScale = st.stretchY * 1.85;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];

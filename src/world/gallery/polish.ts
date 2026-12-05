@@ -17,7 +17,7 @@ export const GALLERY_POLISH = {
   poolSigmaM: 1.35,
   poolInsetShare: 0.7,
   /** Gain on the baked firelight between pools and at a pool's middle. */
-  poolLow: 0.12,
+  poolLow: 0.8,
   poolHigh: 1.85,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
   floorLiveDiffuseShare: 1.8,
@@ -38,7 +38,7 @@ export const GALLERY_POLISH = {
   /** How far a king stands from its plinth's middle toward the wall (m). */
   kingInsetM: 0.3,
   /** Foreground: share of the floor's light left nearest the entrance, and the z span over which it comes back. */
-  foreKeep: 0.5,
+  foreKeep: 1.0,
   foreFromZ: -71.0,
   foreToZ: -77.6,
   /** Upper shade: share of light left on the ceiling, beams, wall tops and capitals, and the heights it fades over. */
@@ -72,17 +72,17 @@ export const GALLERY_POLISH = {
   ceilingBounceSpreadM: 5.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 1.3,
+  foreFillStrength: 0,
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
   sideFillAt: [3.3, -2.5, -72.6] as readonly [number, number, number],
-  sideFillStrength: 1.6,
+  sideFillStrength: 0,
   sideFillReachM: 7.5,
   /** The right side fill's share of the left's (the right mid cell measured too bright and too warm in both views). */
   sideFillRightShare: 0.8,
   /** Low amber glow on the nearest flagstones, just short of the frame's foot: place, strength, reach (m). */
   footGlowAt: [0, -2.6, -74.7] as readonly [number, number, number],
-  footGlowStrength: 1.75,
+  footGlowStrength: 0,
   footGlowReachM: 5.4,
   /**
    * Round 22A: what the lit floor of the far bays throws back up onto the kings' shaded sides. One cone per side from
@@ -90,7 +90,7 @@ export const GALLERY_POLISH = {
    */
   farBounceAt: [0.9, -2.75, -83.8] as readonly [number, number, number],
   farBounceAim: [3.75, -0.7, -84.1] as readonly [number, number, number],
-  farBounceStrength: 5.5,
+  farBounceStrength: 0,
   farBounceReachM: 10.0,
   farBounceAngle: 0.5,
   /** The hot streak down a lit torch's own pillar: strength, how tight across the shaft, the height it is hottest at. */
@@ -875,7 +875,7 @@ export function applyGalleryUpperShade(
       float guEntr = smoothstep( -77.0, -74.0, vGalleryUp.z );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '0.3 + 0.35 * guEntr + 1.7' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), ${soffit ? '0.5 + 0.4' : '0.7'} * guPool ), guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '1.7 + 0.35 * guEntr + 1.8' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), ${soffit ? '0.5 + 0.4' : '0.7'} * guPool ), guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -901,7 +901,7 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
         gcPool += uUpTorch[ i ].z * exp( - dot( gcd, gcd ) / 2.6 );
       }
       gcPool = min( gcPool, 1.0 );
-      outgoingLight *= mix( vec3( 1.0 ), ( 0.2 + 1.5 * gcPool ) * vec3( 1.1, 0.9, 0.58 ), gcSide );
+      outgoingLight *= mix( vec3( 1.0 ), ( 1.3 + 1.9 * gcPool ) * vec3( 1.1, 0.9, 0.58 ), gcSide );
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
       // (and it fades to black down the hall sooner than the stone beside it)
