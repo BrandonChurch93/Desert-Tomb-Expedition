@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { softenMoteMaterial } from '../shared/softMotes';
+import { softenDustSheetMaterial } from '../shared/softWebs';
 import type { BridgeTextureAtlas } from './textures';
 
 export interface BridgeMaterials {
@@ -23,6 +24,7 @@ export interface BridgeMaterials {
   readonly flameCore: THREE.ShaderMaterial;
   readonly flameOuter: THREE.ShaderMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
+  readonly dustShaft: THREE.MeshBasicMaterial;
   readonly cobweb: THREE.MeshBasicMaterial;
   readonly envMap: THREE.Texture | null;
   readonly setFireEnvScale: (fireFactor01: number) => void;
@@ -87,8 +89,8 @@ export function createBridgeMaterials(
     map: atlas.bridgeDeck.map,
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
-    normalScale: new THREE.Vector2(0.48, 0.48),
-    color: 0xd0ccc6,
+    normalScale: new THREE.Vector2(0.56, 0.56),
+    color: 0xd6c4a8,
     roughness: 0.92,
     metalness: 0.0,
     vertexColors: true,
@@ -101,8 +103,8 @@ export function createBridgeMaterials(
     map: atlas.bridgeDeck.map,
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
-    normalScale: new THREE.Vector2(0.48, 0.48),
-    color: 0xd6d2cc,
+    normalScale: new THREE.Vector2(0.56, 0.56),
+    color: 0xdcccb2,
     roughness: 0.92,
     metalness: 0.0,
     vertexColors: true,
@@ -187,9 +189,9 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bladeBronze.roughnessMap,
     normalMap: atlas.bladeBronze.normalMap,
     normalScale: new THREE.Vector2(0.55, 0.55),
-    color: 0xcc9f66,
-    roughness: 0.96,
-    metalness: 0.24,
+    color: 0xa68454,
+    roughness: 0.44,
+    metalness: 0.58,
     envMap,
     envMapIntensity: 0,
   });
@@ -300,13 +302,27 @@ export function createBridgeMaterials(
     }),
   );
 
-  // Fine translucent cobweb wisps one mostly sees through (Item E, S06)
+  // Pale volumetric light-shaft sheets falling from ceiling slot above golden door (R26 Item 5, S06)
+  const dustShaft = softenDustSheetMaterial(
+    new THREE.MeshBasicMaterial({
+      name: 'bridge_dust_shaft',
+      color: 0xfff0d4,
+      transparent: true,
+      opacity: 0.16,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+    { streak: 0.44 },
+  );
+
+  // Fine translucent cobweb wisps one mostly sees through (R26 Item 6, S06)
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'bridge_cobweb',
     map: atlas.cobwebWisp,
-    color: 0xa89880,
+    color: 0xc6baa6,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.52,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -326,8 +342,9 @@ export function createBridgeMaterials(
     bladeBronze.envMapIntensity = 0.86 * f;
     fireBowlBronze.envMapIntensity = 0.85 * f;
     forgedIron.envMapIntensity = 0.46 * f;
-    dustMote.opacity = 0.84 * Math.min(1, f);
-    cobweb.opacity = 0.40 * Math.min(1, f);
+    dustMote.opacity = 0.88 * Math.min(1, f);
+    dustShaft.opacity = 0.16 * Math.min(1, Math.max(0.45, f));
+    cobweb.opacity = 0.54 * Math.min(1, Math.max(0.45, f));
   };
 
   const allMaterials: THREE.Material[] = [
@@ -348,6 +365,7 @@ export function createBridgeMaterials(
     flameCore,
     flameOuter,
     dustMote,
+    dustShaft,
     cobweb,
   ];
 
@@ -369,6 +387,7 @@ export function createBridgeMaterials(
     flameCore,
     flameOuter,
     dustMote,
+    dustShaft,
     cobweb,
     envMap,
     setFireEnvScale,

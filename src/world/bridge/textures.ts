@@ -263,18 +263,18 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       }
     }
 
-    // Weathered ashlar mortar joints with natural stone edge wobble, chipped corners & hairline fractures (R25, S06)
-    const wobble = (grain - 0.5) * 0.008 + (fine - 0.5) * 0.003;
+    // Weathered ashlar mortar joints with broken/uneven stone edges, heavy chipped corners & fractures (R26 Item 3, S06)
+    const wobble = (grain - 0.5) * 0.018 + (fine - 0.5) * 0.007;
     const distH = Math.min(rowV, 1 - rowV) * (rowH / 0.20) + wobble;
     const distVAdj = distV + wobble;
     const jointDist = Math.min(distH, distVAdj);
-    const jointVis = jointDist < 0.014 ? 1.0 - jointDist / 0.014 : 0;
-    const edgeWear = jointDist < 0.036 ? (1.0 - jointDist / 0.036) * 0.24 * (0.35 + grain * 0.65) : 0;
+    const jointVis = jointDist < 0.017 ? 1.0 - jointDist / 0.017 : 0;
+    const edgeWear = jointDist < 0.052 ? (1.0 - jointDist / 0.052) * 0.36 * (0.35 + grain * 0.65) : 0;
     const cornerChip =
-      distH < 0.068 && distVAdj < 0.075 && grain < 0.58
-        ? (1 - distH / 0.068) * (1 - distVAdj / 0.075) * 0.52
+      distH < 0.088 && distVAdj < 0.092 && grain < 0.64
+        ? (1 - distH / 0.088) * (1 - distVAdj / 0.092) * 0.68
         : 0;
-    const blockCrack = crackNoise < 0.011 && grain < 0.56 ? (1 - crackNoise / 0.011) * 0.42 : 0;
+    const blockCrack = crackNoise < 0.016 && grain < 0.62 ? (1 - crackNoise / 0.016) * 0.54 : 0;
 
     // Dark weathered stains running downward from the horizontal mortar joints (R25, S06)
     const distBelowTopJoint = 1.0 - rowV;

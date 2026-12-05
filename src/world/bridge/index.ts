@@ -178,8 +178,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   };
   group.add(shaftOverheadLight, shaftOverheadLight.target);
 
-  // Gentle neutral-cool hemisphere bounce so shadowed stone at frame sides & front ledge reads as dark grey-brown, NOT orange (R25 Item 1)
-  const coolStoneBounce = new THREE.HemisphereLight(0xe4e8ee, 0x3c3834, 0.85);
+  // Gentle neutral-cool hemisphere bounce: keep low (0.36) so firelights fall off naturally toward the camera & pits (R26 Item 3)
+  const coolStoneBounce = new THREE.HemisphereLight(0xdce2ea, 0x26221e, 0.36);
   coolStoneBounce.name = 'bridge_stone_ambient_bounce';
   coolStoneBounce.userData = {
     isStandIn: true,

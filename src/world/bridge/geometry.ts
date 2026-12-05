@@ -754,16 +754,16 @@ export function buildBridgeGeometry(
             : vy >= 2.50
               ? 0.05
               : 0.05 + 0.95 * Math.pow((2.50 - vy) / 3.00, 1.65);
-        // Stronger shade toward the near frame sides so walls are warm ONLY near the two far fires (R25 Item 1, S06)
-        const nearT = Math.max(0, Math.min(1, (vz + 61.5) / 7.5));
-        const nearFactor = 1.28 * Math.pow(1.0 - nearT * 0.44, 1.15);
+        // Steep firelight falloff toward the camera & dark dirty lower courses toward the pits (R26 Item 3, S06)
+        const nearT = Math.max(0, Math.min(1, (vz + 61.8) / 7.2));
+        const nearFactor = 1.32 * Math.pow(1.0 - nearT * 0.68, 1.48);
         const farLeftYMask = vy <= -0.46 ? 1.0 : vy >= -0.16 ? 0.0 : (-0.16 - vy) / 0.30;
         const farLeftDamp =
           vx < -2.40 && vz < -58.0 ? 1.0 - 0.45 * farLeftYMask * Math.min(1, (-58.0 - vz) / 2.2) : 1.0;
-        // Shadow in the lower near walls dropping smoothly into the pit
+        // Heavy dirt/soot darkening on the lower courses dropping into the black pits (R26 Item 3, S06)
         const nearLowDark =
-          vz > -61.5 && vy < -0.40 && vy >= -6.20
-            ? 1.0 - 0.65 * Math.min(1, (vz + 61.5) / 5.5) * Math.pow(Math.min(1, (-0.40 - vy) / 3.40), 1.15)
+          vy < -1.10 && vy >= -6.20
+            ? 1.0 - 0.78 * Math.min(1, (vz + 63.0) / 7.5) * Math.pow(Math.min(1, (-1.10 - vy) / 2.60), 1.10)
             : 1.0;
         // Fire-pool wrap around the two far fire bowls (+/-2.10, -2.42, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
@@ -1047,11 +1047,11 @@ export function buildBridgeGeometry(
             ? 1.0 - 0.64 * Math.min(1, Math.abs(vx) / 2.5)
             : 1.0 - 0.20 * Math.min(1, Math.abs(vx) / 2.5)
           : 1.0;
-        const f = inGap ? 0.14 : isNear ? 1.12 * cornerDark : 0.98;
-        // Neutral grey worn cracked sandstone front ledge matching S06 (R25 Item 4)
-        lCol[i * 3] = f * (isNear ? 0.94 : 0.96);
+        const f = inGap ? 0.14 : isNear ? 1.10 * cornerDark : 0.98;
+        // Warm broken sand-coloured stone front ledge matching S06 (R26 Item 4)
+        lCol[i * 3] = f * (isNear ? 1.06 : 1.02);
         lCol[i * 3 + 1] = f * (isNear ? 0.94 : 0.96);
-        lCol[i * 3 + 2] = f * (isNear ? 0.96 : 0.96);
+        lCol[i * 3 + 2] = f * (isNear ? 0.76 : 0.84);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
     }
@@ -1261,10 +1261,20 @@ export function buildBridgeGeometry(
       // Upper abacus block above the bell capital
       addBox(goldParts, [px, baseY + 4.24, pz], [radius * 2.2, 0.20, radius * 2.2]);
 
-      // Full visible column shaft painted in horizontal Egyptian bands of lapis blue, terracotta red & antique gold (Item B, S06)
+      // Tall gleaming beaten-gold middle column shaft between painted bands above & below (R26 Item 5, S06)
+      goldParts.push({
+        geometry: new THREE.CylinderGeometry(radius * 0.98, radius * 1.01, 1.44, rSeg, 1, true),
+        matrix: makeTransform(px, baseY + 1.30 + 1.44 * 0.5, pz),
+      });
+      // Painted Egyptian lower foot band below the gold shaft
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 0.98, radius * 1.02, 2.98, rSeg),
-        matrix: makeTransform(px, baseY + 0.28 + 2.98 * 0.5, pz),
+        geometry: new THREE.CylinderGeometry(radius * 1.01, radius * 1.03, 1.02, rSeg, 1, true),
+        matrix: makeTransform(px, baseY + 0.28 + 1.02 * 0.5, pz),
+      });
+      // Painted Egyptian upper collar band above the gold shaft, right beneath the lotus capital
+      paintedParts.push({
+        geometry: new THREE.CylinderGeometry(radius * 0.98, radius * 0.99, 0.52, rSeg, 1, true),
+        matrix: makeTransform(px, baseY + 2.74 + 0.52 * 0.5, pz),
       });
       // Painted flared lotus-petal capital
       const paintedBellPts: THREE.Vector2[] = [
@@ -1385,33 +1395,34 @@ export function buildBridgeGeometry(
         new THREE.Vector2(0.30, 0.13),
         new THREE.Vector2(0.0, 0.08),
       ];
-      const dishSeg = Math.min(rSeg, 18);
+      const dishSeg = Math.min(rSeg, 14);
+      // Raised bronze fire bowl on a tall sculpted tripod stand so both bowl & legs read clearly beneath the flames (R26 Item 5, S06)
       parts.push({
         geometry: new THREE.LatheGeometry(dishPts, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.60, fz),
+        matrix: makeTransform(fx, baseY + 0.84, fz),
       });
-      // Heavy rolled bronze rim lip at y = -2.36 m (outer diameter 1.28 m)
+      // Heavy rolled bronze rim lip at y = -2.12 m (outer diameter 1.28 m)
       parts.push({
         geometry: new THREE.TorusGeometry(0.62, 0.052, 5, dishSeg),
-        matrix: makeTransform(fx, baseY + 1.14, fz, Math.PI * 0.5, 0, 0),
+        matrix: makeTransform(fx, baseY + 1.38, fz, Math.PI * 0.5, 0, 0),
       });
       // Forged collar ring under bowl belly + sturdy mid tripod stretcher ring
       parts.push({
         geometry: new THREE.TorusGeometry(0.42, 0.040, 4, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.72, fz, Math.PI * 0.5, 0, 0),
+        matrix: makeTransform(fx, baseY + 0.96, fz, Math.PI * 0.5, 0, 0),
       });
       parts.push({
         geometry: new THREE.TorusGeometry(0.48, 0.038, 4, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.34, fz, Math.PI * 0.5, 0, 0),
+        matrix: makeTransform(fx, baseY + 0.46, fz, Math.PI * 0.5, 0, 0),
       });
-      // Three bold splayed bronze tripod legs with sculpted paw feet (0.82 m tall tripod stand, matching S06)
+      // Three bold splayed bronze tripod legs with sculpted paw feet (1.06 m tall tripod stand, matching S06)
       for (let leg = 0; leg < 3; leg++) {
         const ang = (leg / 3) * Math.PI * 2 + Math.PI * 0.16;
         const lx = fx + Math.cos(ang) * 0.44;
         const lz = fz + Math.sin(ang) * 0.44;
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.068, 0.088, 0.82, 6),
-          matrix: makeTransform(lx, baseY + 0.41, lz, Math.sin(ang) * 0.20, 0, -Math.cos(ang) * 0.20),
+          geometry: new THREE.CylinderGeometry(0.068, 0.088, 1.06, 6),
+          matrix: makeTransform(lx, baseY + 0.53, lz, Math.sin(ang) * 0.18, 0, -Math.cos(ang) * 0.18),
         });
         parts.push({
           geometry: new THREE.CylinderGeometry(0.096, 0.122, 0.10, 6),
@@ -1533,19 +1544,17 @@ export function buildBridgeGeometry(
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      // Torn cobweb veils draped in BOTH bottom corners (wall-to-near-ledge) matching S06 (R24 Item 7, strictly |x| >= 0.96)
-      { pos: [-1.42, -3.14, -54.05], rot: [0.08, 0.58, -0.10], size: [0.92, 0.76] },
-      { pos: [1.42, -3.14, -54.05], rot: [0.08, -0.58, 0.10], size: [0.92, 0.76] },
-      { pos: [-1.76, -3.00, -54.62], rot: [0.10, 0.70, -0.18], size: [0.88, 0.74] },
-      { pos: [1.76, -3.00, -54.62], rot: [0.10, -0.70, 0.18], size: [0.88, 0.74] },
-      // Prominent foreground bottom-left and bottom-right corner cobwebs visible in both old & new fit cameras (S06)
-      { pos: [-1.72, -3.06, -55.35], rot: [0.10, 0.60, -0.16], size: [1.05, 0.84] },
-      { pos: [1.72, -3.06, -55.35], rot: [0.10, -0.60, 0.16], size: [1.05, 0.84] },
-      { pos: [-2.12, -2.92, -55.85], rot: [0.12, 0.72, -0.22], size: [0.94, 0.78] },
-      { pos: [2.12, -2.92, -55.85], rot: [0.12, -0.72, 0.22], size: [0.94, 0.78] },
+      // Lower-left and lower-right wall-to-near-ledge corner cobwebs visible in BRIDGE_FIT_R25_CAMERA (R26 Item 6, S06)
+      { pos: [-1.42, -3.14, -55.45], rot: [0.08, 0.52, -0.14], size: [0.98, 0.82] },
+      { pos: [1.42, -3.14, -55.45], rot: [0.08, -0.52, 0.14], size: [0.98, 0.82] },
+      { pos: [-1.85, -3.02, -56.10], rot: [0.10, 0.64, -0.20], size: [1.06, 0.86] },
+      { pos: [1.85, -3.02, -56.10], rot: [0.10, -0.64, 0.20], size: [1.06, 0.86] },
+      // Fine cobweb wisps anchored on the near blade chains & side wall corners (R26 Item 6, S06)
+      { pos: [-1.92, -1.62, -57.35], rot: [0.04, 0.42, -0.22], size: [0.76, 0.68] },
+      { pos: [1.92, -1.68, -57.35], rot: [0.04, -0.42, 0.22], size: [0.76, 0.68] },
       // Sparse upper far-corner veils near the painted columns
-      { pos: [-2.22, 0.42, -62.2], rot: [-0.14, 0.62, 0.16], size: [0.82, 0.72] },
-      { pos: [2.22, 0.42, -62.2], rot: [-0.14, -0.62, -0.16], size: [0.82, 0.72] },
+      { pos: [-2.18, 0.36, -62.4], rot: [-0.12, 0.58, 0.14], size: [0.88, 0.78] },
+      { pos: [2.18, 0.36, -62.4], rot: [-0.12, -0.58, -0.14], size: [0.88, 0.78] },
     ];
     for (const w of webConfigs) {
       parts.push({
@@ -1565,6 +1574,30 @@ export function buildBridgeGeometry(
     staticMeshes.push(
       tagMesh(new THREE.Mesh(geo, materials.cobweb), 'bridge_cobwebs', {
         kind: 'prop',
+      }),
+    );
+  }
+
+  // 14b. Pale streaming overhead dust rays falling from ceiling slot above golden door (R26 Item 5, S06)
+  {
+    const parts: GeometryPart[] = [];
+    const shaftConfigs = [
+      { pos: [0.0, 0.70, -64.15], rot: [0.08, 0.0, 0.02], size: [2.20, 4.60] },
+      { pos: [-0.42, 0.65, -63.85], rot: [0.08, 0.18, 0.08], size: [1.55, 4.50] },
+      { pos: [0.42, 0.65, -63.85], rot: [0.08, -0.18, -0.08], size: [1.55, 4.50] },
+      { pos: [0.0, 0.55, -63.45], rot: [0.10, 0.34, 0.0], size: [1.90, 4.30] },
+    ];
+    for (const sc of shaftConfigs) {
+      parts.push({
+        geometry: new THREE.PlaneGeometry(sc.size[0], sc.size[1]),
+        matrix: makeTransform(sc.pos[0], sc.pos[1], sc.pos[2], sc.rot[0], sc.rot[1], sc.rot[2]),
+      });
+    }
+    const geo = mergeGeometryParts(parts);
+    disposables.push(geo);
+    staticMeshes.push(
+      tagMesh(new THREE.Mesh(geo, materials.dustShaft), 'bridge_dust_shafts', {
+        kind: 'fx',
       }),
     );
   }
@@ -1628,10 +1661,11 @@ export function buildBridgeGeometry(
     if (dPos) {
       const dCol = new Float32Array(dPos.count * 3);
       const tFar = plank.index / Math.max(1, BRIDGE_PLANKS.length - 1); // 0 = near, 1 = far
-      const slabGrad = 1.02 + tFar * 1.15;
-      const rTint = 0.73 + tFar * 0.22;
-      const gTint = 0.88 + tFar * 0.05;
-      const bTint = 1.38 - tFar * 0.36;
+      const slabGrad = 1.02 + tFar * 1.08;
+      // Warm sand-coloured dusty worn stone slabs (R26 Item 4, S06 — NO pale blue-grey!)
+      const rTint = 1.08 + tFar * 0.08;
+      const gTint = 0.94 + tFar * 0.03;
+      const bTint = 0.72 - tFar * 0.04;
       for (let i = 0; i < dPos.count; i++) {
         const vx = dPos.getX(i);
         const vy = dPos.getY(i);
