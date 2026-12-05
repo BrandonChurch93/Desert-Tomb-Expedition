@@ -253,6 +253,7 @@ export class BlockoutScene {
   private hemiBaseIntensity = 0.65;
   private sunBaseIntensity = 1.15;
   private simTimeS = 0;
+  private lastWalkerZ = 0;
   private lastTorchLit = false;
 
   constructor(seed = 1) {
@@ -1234,6 +1235,7 @@ export class BlockoutScene {
     messages?: readonly WorldMessagePlacement[],
   ): void {
     this.simTimeS = state.elapsedSeconds;
+    this.lastWalkerZ = state.walker.z;
     const msgs = messages ?? [...state.tools.activeMessages, ...state.tools.doorSealMessages];
     this.syncFromMechanisms(state.mechanisms, msgs);
     this.syncTools(state.tools);
@@ -1295,7 +1297,10 @@ export class BlockoutScene {
       KEYROOM_SPIKED_CEILING.restUndersideY - m.keyRoomCeilingDropM,
     );
     const keyDoorsShut = m.keyRoomDoorDropProgress > 0.35;
-    this.keyroomUnit.setDoorsShut(keyDoorsShut, keyDoorsShut);
+    // Trial 2 (R26): keep Area 6 entry slab shut while walker crosses bridge (z > -62.5), rising as walker approaches far ledge so walk passes through
+    const bridgeFarDoorShut =
+      !m.keyTaken && !m.escapeActive && this.lastWalkerZ > -62.5;
+    this.keyroomUnit.setDoorsShut(keyDoorsShut || bridgeFarDoorShut, keyDoorsShut);
     this.keyroomUnit.setKeyTaken(m.keyTaken);
     this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
     this.mechanismsSync();
