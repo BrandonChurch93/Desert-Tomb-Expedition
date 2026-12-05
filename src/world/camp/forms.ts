@@ -254,7 +254,8 @@ export const CAMP_CLIFF_FORM = {
   /** a mass's own weathering (m): two broad noises, a swell, and creases (all value noise in along-the-wall and up) */
   bodyNoiseM: [0.4, 0.1] as const,
   bodySwellM: 1.1,
-  bodyCreaseM: 0.25,
+  bodyCreaseM: 0.3,
+  creaseMinM: 2.2,
 } as const;
 
 /**
@@ -568,7 +569,11 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
           // nearly unchanged; crossed by the level strata they drew a plaid)
           body += C.bodyNoiseM[0] * (vnoise(sAbs * 0.55 + side * 13, hy * 0.3, seed + 31) - 0.5) + C.bodyNoiseM[1] * (vnoise(sAbs * 1.1 + 7.1, hy * 0.45 + 3.3, seed + 36) - 0.5);
           body += C.bodySwellM * (fbm(sAbs * 0.24 + t.id * 0.7, hy * 0.12, seed + 49) - 0.5);
-          body -= C.bodyCreaseM * Math.abs(fbm(sAbs / t.cw, hy / (t.ch * 2.5), seed + 53) - 0.5) * 2;
+          // round 8: one broad noise, no finer than `creaseMinM` along the wall, its fold rounded. (Before: three octaves down to
+          // 0.22 m along the wall, as fine as the surface's own columns of 0.2 m and metres long upward: each column took
+          // its own depth, and the columns drew as upright stripes of the lattice's width.)
+          const crs = vnoise(sAbs / Math.max(C.creaseMinM, 2 * t.cw), hy / (t.ch * 2.5), seed + 53) - 0.5;
+          body -= C.bodyCreaseM * Math.sqrt(crs * crs + 0.004) * 2;
           // round 5, upright weathering: narrow flutes that wander a little as they fall, broad ribs between them
           const fl = vnoise(sAbs / C.fluteEveryM + 1.3 * (vnoise(hy * 0.11, t.id * 3.1, seed + 81) - 0.5), hy * 0.2 + t.id, seed + 83);
           body -= C.fluteDepthM * Math.pow(1 - Math.abs(2 * fl - 1), 1.6) * (0.35 + 0.65 * vnoise(sAbs * 0.3, hy * 0.09 + t.id, seed + 84));
