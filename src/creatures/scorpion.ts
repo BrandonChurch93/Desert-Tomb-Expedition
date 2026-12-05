@@ -1111,10 +1111,10 @@ export class ScorpionRig {
 
   private applyTailAndClawsPose(t: number): void {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.06;
-    // 5 rounded glossy tail segments rising over the body's middle and arching straight forward so the sting hangs above the head (Round 13 S09):
-    const perSegWeights = [-0.07, 0.10, 0.30, 0.56, 0.78, 0.83];
-    const organicYaws = [0.02, 0.00, -0.02, -0.04, -0.04, -0.03];
-    const organicRolls = [-0.03, -0.01, 0.01, 0.03, 0.02, 0.01];
+    // 5 thick bulbous tail segments arching up and forward in a lush S09 C-curve over the body (Round 14 S09):
+    const perSegWeights = [-0.22, 0.14, 0.36, 0.54, 0.68, 0.74];
+    const organicYaws = [0.06, 0.04, 0.02, -0.04, -0.08, -0.06];
+    const organicRolls = [-0.12, -0.08, -0.03, 0.08, 0.12, 0.06];
     const alive = this.action === 'fall' ? 0 : 1;
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];
