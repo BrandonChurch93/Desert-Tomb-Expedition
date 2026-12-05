@@ -96,6 +96,9 @@ const FLAME_VERT = /* glsl */ `
   }
 `;
 
+/** Round 26A: the soft bloom round a flame's pale core (the halo's strength at a whole fire). */
+const GLOW_OPACITY = 0.6;
+
 const FLAME_FRAG = /* glsl */ `
   uniform float uPhase;
   uniform float uSeed;
@@ -385,8 +388,8 @@ export function createGalleryTorchFires(
   const midGeo = createSculptedFlameGeometry(0.132, 0.84, 20, 20);
   const lickGeo = createSculptedFlameGeometry(0.098, 1.04, 18, 18);
   const lick2Geo = createSculptedFlameGeometry(0.090, 0.92, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.13, 0.74, 20, 18);
-  const glowGeo = new THREE.SphereGeometry(0.44, 16, 12);
+  const coreGeo = createSculptedFlameGeometry(0.142, 0.82, 20, 18);
+  const glowGeo = new THREE.SphereGeometry(0.54, 16, 12);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
   const sootGeo = createPillarSootArcGeometry(0.456, 1.38, 1.02);
@@ -445,15 +448,15 @@ export function createGalleryTorchFires(
     },
     {
       geo: coreGeo,
-      height: 0.99,
+      height: 1.02,
       wobble: 0.052,
-      base: 0xffe8a0,
-      mid: 0xffa838,
+      base: 0xffeeb0,
+      mid: 0xffb850,
       tip: 0xf07018,
       opacity: 2.0,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 4.2,
+      intensityScale: 4.6,
     },
   ];
 
@@ -532,11 +535,11 @@ export function createGalleryTorchFires(
           // round 19: a small amber heart of glow only; the glow round a flame is the lit air's (scatter.ts)
           float halo = pow(clamp(ndv, 0.0, 1.0), 2.2) * uOpacity * 0.8;
           if (halo < 0.002) discard;
-          vec3 col = vec3(1.0, 0.42, 0.08) * halo;
+          vec3 col = vec3(1.0, 0.5, 0.14) * halo;
           gl_FragColor = vec4(col, halo);
         }
       `,
-      uniforms: { uOpacity: { value: 0.36 } },
+      uniforms: { uOpacity: { value: GLOW_OPACITY } },
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -548,6 +551,7 @@ export function createGalleryTorchFires(
     glowMesh.renderOrder = 9;
     glowMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT, partId: 'ramp.wall-torches-in-holders' };
     root.add(glowMesh);
+    root.userData.glowMat = glowMat;
     disposables.push(glowMat);
 
     // Thin curling smoke thread rising above the flame
@@ -756,8 +760,13 @@ export function createGalleryTorchFires(
         (m.uniforms.uSway.value as THREE.Vector2).set(st.swayX - 0.12 - 0.03 * ((i * 7) % 5) / 4 + lickX, st.swayZ + 0.03 + lickZ);
         const mesh = node.flameMeshes[li];
         const lFactor = 1.0 - li * 0.05;
-        mesh.scale.set(widthScale, heightScale * lFactor, widthScale);
+        // round 26A: the pale core of a right-hand fire stands a little wider (seen from the aisle its side tongues cover more of it)
+        const coreK = li === 4 && GALLERY_TORCHES[i].side === 'right' ? 1.12 : 1;
+        mesh.scale.set(widthScale * coreK, heightScale * lFactor * coreK, widthScale * coreK);
       }
+
+      // round 26A: the bloom round a flame's core goes with the fire's share
+      (node.root.userData.glowMat as THREE.ShaderMaterial).uniforms.uOpacity.value = GLOW_OPACITY * share;
 
       node.smokeMat.uniforms.uPhase.value = st.phase;
       node.smokeMat.uniforms.uOpacity.value = 0.34 * cf * share;

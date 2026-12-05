@@ -18,10 +18,10 @@ export const GALLERY_POLISH = {
   poolInsetShare: 0.7,
   /** Gain on the baked firelight between pools and at a pool's middle. */
   // round 25A: the floor's sheets of d069bfee are about twice as bright on the floor as the ones before them
-  poolLow: 0.55,
+  poolLow: 0.46,
   poolHigh: 1.0,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
-  floorLiveDiffuseShare: 1.8,
+  floorLiveDiffuseShare: 0.95,
   /** The sand heap's own share of a live light (round 19: measured in the dark state, hands.test). */
   moundLiveShare: 0.35,
   /** Colour over the floor's and the sand's maps: warmer and deeper than the pale stone as painted. */
@@ -39,7 +39,7 @@ export const GALLERY_POLISH = {
   /** How far a king stands from its plinth's middle toward the wall (m). */
   kingInsetM: 0.3,
   /** Foreground: share of the floor's light left nearest the entrance, and the z span over which it comes back. */
-  foreKeep: 0.72,
+  foreKeep: 0.42,
   /** Round 23A: the glow of a burning torch on the rim of its own bowl (linear, added). */
   bowlGlow: 0.1,
   foreFromZ: -71.0,
@@ -97,11 +97,13 @@ export const GALLERY_POLISH = {
   farBounceReachM: 10.0,
   farBounceAngle: 0.5,
   /** The hot streak down a lit torch's own pillar: strength, how tight across the shaft, the height it is hottest at. */
-  pillarStreakStrength: 1.5,
-  pillarStreakTight: 36.0,
+  pillarStreakStrength: 1.3,
+  pillarStreakTight: 30.0,
   pillarStreakY: -0.9,
   /** Round 24A: the warm pool a fire lays on its own shaft beside it: how much it lifts the shaft's own light at its heart. */
-  pillarPoolGain: 3.5,
+  pillarPoolGain: 2.6,
+  /** Round 26A: a shaft's side turned from its own fire keeps this share of its light (the fire lights the side beside it). */
+  pillarShadedShare: 0.24,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
   king2ClampRadiusM: 1.25,
@@ -301,8 +303,8 @@ export function applyGalleryGrounding(
         galleryGround = mix( 1.0, mix( uPoolContact.z, 1.0, 1.0 - exp( - galleryNear / uPoolContact.w ) ), galleryTop );
         float galleryFore = 1.0;
         // round 25A: a plinth keeps a third of a live light (the carried torch at 16 candela) and half of the new sheets' light
-        float galleryLive = galleryGround * 0.55;
-        galleryGround *= 0.5;`;
+        float galleryLive = galleryGround * 0.16;
+        galleryGround *= 0.135;`;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -733,11 +735,11 @@ export function createGalleryCeilingOpening(
       m.uniforms.uShare.value = s * (group.children[1 + k].userData.strength as number);
     });
     sandMat.uniforms.uTimeS.value = timeS;
-    sandMat.uniforms.uShare.value = s * 0.16;
+    sandMat.uniforms.uShare.value = s * 0.11;
     streamMat.uniforms.uTimeS.value = timeS;
-    streamMat.uniforms.uShare.value = s * 0.95;
+    streamMat.uniforms.uShare.value = s * 0.6;
     // the heap glows a little from the lit dust falling behind it
-    moundMat.emissiveIntensity = 0.12 * s;
+    moundMat.emissiveIntensity = 0.06 * s;
   };
   update(0, 0);
 
@@ -903,7 +905,7 @@ export function applyGalleryUpperShade(
       float guEntr = smoothstep( -77.0, -74.0, vGalleryUp.z );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '0.72 + 0.06 * guEntr + 0.32' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '2.2 + 0.19 * guEntr + 0.98' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -929,7 +931,7 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
         gcPool += uUpTorch[ i ].z * exp( - dot( gcd, gcd ) / 2.6 );
       }
       gcPool = min( gcPool, 1.0 );
-      outgoingLight *= mix( vec3( 1.0 ), ( 0.5 + 0.3 * gcPool ) * vec3( 1.1, 0.84, 0.48 ), gcSide );
+      outgoingLight *= mix( vec3( 1.0 ), ( 1.75 + 1.05 * gcPool ) * vec3( 1.1, 0.84, 0.48 ), gcSide );
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
       // (and it fades to black down the hall sooner than the stone beside it)
@@ -965,6 +967,7 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       float gpsShaft = smoothstep( 1.25, 0.7, vGalleryUp.y ) * smoothstep( -2.75, -2.3, vGalleryUp.y );
       float gpsSum = 0.0;
       float gpsPool = 0.0;
+      float gpsTurned = 0.0;
       for ( int i = 0; i < 16; i ++ ) {
         vec2 gpsF = vec2( uUpTorch[ i ].x / ${P.poolInsetShare.toFixed(3)}, uUpTorch[ i ].y );
         if ( uUpTorch[ i ].z <= 0.0 || gpsF.x * gpsSide < 0.0 || abs( gpsF.y - ( vGalleryUp.z - gpsZp ) ) > 0.5 ) continue;
@@ -975,10 +978,12 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
         // round 24A: the fire's warm pool on its own shaft, widest at the flame's height on the side that faces it
         vec3 gpsD = vec3( gpsF.x - vGalleryUp.x, ( -0.75 - vGalleryUp.y ) * 0.55, gpsF.y - vGalleryUp.z );
         gpsPool += uUpTorch[ i ].z * max( dot( gpsN, gpsL ), 0.0 ) / ( 1.0 + dot( gpsD, gpsD ) / 0.22 );
+        gpsTurned += uUpTorch[ i ].z * ( 1.0 - smoothstep( -0.1, 0.8, dot( gpsN, normalize( gpsF - vec2( gpsSide * 3.95, vGalleryUp.z - gpsZp ) ) ) ) );
         gpsSum += uUpTorch[ i ].z * pow( max( dot( gpsN, gpsH ), 0.0 ), ${P.pillarStreakTight.toFixed(1)} ) * step( 0.0, dot( gpsN, gpsL ) ) * gpsFall;
       }
+      outgoingLight *= 1.0 - ${(1 - P.pillarShadedShare).toFixed(3)} * min( gpsTurned, 1.0 ) * gpsShaft;
       outgoingLight *= 1.0 + ${P.pillarPoolGain.toFixed(3)} * min( gpsPool, 1.0 ) * gpsShaft;
-      outgoingLight += vec3( 1.0, 0.66, 0.26 ) * ( ${P.pillarStreakStrength.toFixed(3)} * gpsSum * gpsShaft * metalnessFactor );
+      outgoingLight += vec3( 1.0, 0.68, 0.24 ) * ( ${P.pillarStreakStrength.toFixed(3)} * gpsSum * gpsShaft * metalnessFactor );
     }
     #include <opaque_fragment>`,
     );

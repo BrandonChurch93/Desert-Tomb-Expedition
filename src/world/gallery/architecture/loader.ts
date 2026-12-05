@@ -529,8 +529,7 @@ export async function loadGalleryArchitecture(
   const openingShare = (flags: readonly boolean[]): number =>
     Math.min(1, flags.filter(Boolean).length / 6);
   const webMaterials: THREE.MeshBasicMaterial[] = [];
-  const setWebLight = (flags: readonly boolean[]): void => {
-    const share = openingShare(flags);
+  const setWebLight = (flags: readonly boolean[], share = openingShare(flags)): void => {
     const k = share > 0 ? GALLERY_POLISH.cobwebFloorShare + (1 - GALLERY_POLISH.cobwebFloorShare) * share : 0;
     const c = GALLERY_POLISH.cobwebColor;
     for (const m of webMaterials) m.color.setRGB(c[0] * k, c[1] * k, c[2] * k);
@@ -764,10 +763,14 @@ export async function loadGalleryArchitecture(
     lastFade = fade;
     setLitTorches(litFlags, timeS, fade);
     setGalleryPolishLit(polishUniforms, litFlags, fade);
-    opening?.update(timeS, openingShare(litFlags));
-    air.update(timeS, openingShare(litFlags), litFlags);
-    foreFill.update(openingShare(litFlags));
-    setWebLight(litFlags);
+    // round 26A: the dust under the opening, the fore fill and the webs' light go by the fires' shares at their
+    // distances from the eye (six whole fires or more: full), and a web is lit only by a fire that still burns for the eye
+    const burning = Math.min(1, litFlags.reduce((n, lit, i) => n + (lit ? (fade?.[i] ?? 1) : 0), 0) / 6);
+    const reach = fade ? litFlags.map((lit, i) => Boolean(lit) && (fade[i] ?? 1) > 0) : litFlags;
+    opening?.update(timeS, burning);
+    air.update(timeS, burning, reach);
+    foreFill.update(burning);
+    setWebLight(litFlags, burning);
   };
   onLayerHere = () => {
     envCapture.markDirty();

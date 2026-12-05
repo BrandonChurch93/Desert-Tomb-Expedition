@@ -31,10 +31,10 @@ export const GALLERY_SCATTER = {
   gain: 1.15,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.014,
-  low: 0.7,
+  low: 0.95,
   lowHeightM: 0.42,
   mound: 0.004,
-  fall: 0.05,
+  fall: 0.03,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
   forward: 0.3,
   /** The share of a flame's light that leaves as rays slanting down and in towards the aisle (0 even). */
@@ -42,7 +42,7 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 48.0,
+  rayGain: 60.0,
   rayLengthM: 5.2,
   /** The rays' slant below level, as a tangent. LOOK's left rays 51.2 degrees, right rays 42.7 (measured); the
    *  tangents of those. Ours, drawn at 49.0 and 41.3, measured 43.8 (weak) and 40.0 by the same rule. */
@@ -144,7 +144,8 @@ const FRAG = /* glsl */ `
     float n = vnoise(P * vec3(0.6, 1.0, 0.45) + vec3(t, -0.4 * t, 0.6 * t) + uSeed);
     // round 21: the low dust lies as a bank over the far half of the lit floor and thins towards the entrance
     // round 24A: it thins sooner towards the entrance than towards the dark end
-    float zm = (P.z + 82.5) / (P.z > -82.5 ? 4.4 : 4.2);
+    // round 26A: the low gold haze lies from the third pair of fires on, towards the dark end
+    float zm = (P.z + 84.6) / (P.z > -84.6 ? 3.4 : 4.6);
     float midZ = 1.0 / (1.0 + zm * zm * zm * zm);
     // round 24A: the dust billows up from the floor in clumps a pace or two across, each to its own height
     float b1 = vnoise(vec3(P.x * 0.85, 1.7, P.z * 0.62) + vec3(0.3 * t, 0.0, 0.2 * t) + uSeed * 0.7);
@@ -222,16 +223,20 @@ const FRAG = /* glsl */ `
       float slant = sgn < 0.0 ? uRay.z : uRay.w;
       float inwardM = (T.x - P.x) * sgn;
       float dropM = T.y - P.y;
-      float u = inwardM - dropM / slant; // which shaft of the sheaf: metres across, taken at the flame's height
+      // round 26A: a broad soft fan from each fire, down and in to the floor on its own side: set by the angle below
+      // level about LOOK's slant, wide along the hall, its rays soft bands in the fan (not thin lines), and it ends
+      // at the floor short of the middle of the aisle, so the two sides never cross
+      float ang = atan(dropM, max(inwardM, 1e-3));
+      float da = ang - atan(slant);
       float rr = r2 * ir;
-      float s1 = 0.55 * tri(u * 2.3 + fi * 0.37 + 0.004 * uTimeS) + 0.45 * tri(u * 3.9 - fi * 0.61 - 0.003 * uTimeS);
-      float sheaf = smoothstep(-0.5, -0.05, u) * smoothstep(1.0, 0.45, u) * exp(-d.z * d.z / 0.1);
-      float spent = clamp(1.0 - dropM * 1.3 / uRay.y, 0.0, 1.0);
-      float hang = smoothstep(-80.0, -83.5, P.z) * smoothstep(0.35, 1.15, P.x * sgn);
+      float s1 = 0.62 + 0.38 * (0.6 * tri(ang * 5.5 + fi * 0.37 + 0.004 * uTimeS) + 0.4 * tri(ang * 9.5 - fi * 0.61 - 0.003 * uTimeS));
+      float sheaf = exp(-da * da / 0.075) * step(0.0, inwardM) * exp(-d.z * d.z / 0.85);
+      float spent = smoothstep(uRay.y, 0.45 * uRay.y, rr);
+      float hang = mix(0.6, 1.0, smoothstep(-78.5, -82.5, P.z)) * smoothstep(0.25, 0.95, P.x * sgn);
       // (a shaft does not fall off as the even light does: it keeps its strength and is spent along its length)
       // (the left sheaf falls steeper and passes behind the leaning king: lifted to show as the right one does)
       // (the bowl's shade is not laid on a shaft: the left shafts fall steeper than the bowl's rim lets the even light)
-      float shaft = (sgn < 0.0 ? 2.3 : 1.0) * sheaf / max(bowl, 0.3) * (0.08 + 0.92 * s1 * s1) * smoothstep(-0.3, 0.2, dropM) * smoothstep(0.3, 0.9, rr) * spent * hang * 0.6 * (r2 + 0.8) / ((1.0 + 0.35 * r2) * max(reach, 0.3));
+      float shaft = (sgn < 0.0 ? 1.5 : 1.0) * sheaf / max(bowl, 0.3) * s1 * smoothstep(-0.3, 0.2, dropM) * smoothstep(0.3, 0.9, rr) * spent * hang * 0.6 * (r2 + 0.8) / ((1.0 + 0.35 * r2) * max(reach, 0.3));
       // round 20: close round a flame the air is lit all round (the glow round a fire is dust, not bloom)
       // round 22A: no round flat disc about a flame: the lit dust by a fire is uneven, drawn up over the flame with
       // its heat and gone within a hand's reach to the sides
