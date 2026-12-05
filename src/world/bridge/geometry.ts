@@ -684,40 +684,35 @@ export function buildBridgeGeometry(
             : vy <= -7.40
               ? 0.006
               : 0.006 + 0.994 * Math.pow((vy - -7.40) / 3.90, 1.65);
-        // Smooth upper fade above the fire pools into dark upper corners (y > 0.20, S06)
+        // Smooth upper fade above the fire pools into upper masonry (y > 0.60, S06)
         const topFactor =
-          vy <= 0.20
+          vy <= 0.60
             ? 1.0
-            : vy >= 2.80
-              ? 0.10
-              : 0.10 + 0.90 * Math.pow((2.80 - vy) / 2.60, 1.85);
-        // Near-camera falloff toward threshold (keeps W3 <= 10 near camera while keeping W1/W2 broad and bright)
+            : vy >= 3.80
+              ? 0.46
+              : 0.46 + 0.54 * Math.pow((3.80 - vy) / 3.20, 1.4);
+        // Gentle near-threshold darkening so real firelight inverse-square decay drives the natural falloff toward the viewer
         const nearFactor =
-          vz <= -60.8
+          vz <= -59.5
             ? 1.0
-            : vz >= -54.0
-              ? 0.015
-              : 0.015 + 0.985 * Math.pow((-54.0 - vz) / 6.8, 3.0);
-        // Extra lower-near shadow vignette toward the near ledge corners (S06 W3 = 9.58, strictly below W1/W2)
-        const nearLowDark =
-          vz > -62.2 && vy < -1.6
-            ? 1.0 - 0.80 * Math.min(1, (vz + 62.2) / 3.8) * Math.min(1, (-1.6 - vy) / 1.5)
-            : 1.0;
+            : vz >= -53.2
+              ? 0.46
+              : 0.46 + 0.54 * Math.pow((-53.2 - vz) / 6.3, 1.35);
         // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
         const dFire = Math.hypot(vx - fireX, (vy - -2.76) * 0.95, vz - -64.20);
         // Gentle near-fire peak clamp so stone right behind bowls never clips to flat white, while letting real fire lights drive falloff (no fake fill)
         const hotspotClamp =
           Math.abs(vx) > 2.40 && dFire < 2.10
-            ? 0.42 + 0.58 * Math.pow(Math.max(0, dFire / 2.10), 0.85)
+            ? 0.44 + 0.56 * Math.pow(Math.max(0, dFire / 2.10), 0.85)
             : 1.0;
         // Subtle soot plume directly above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
         const sootPlume =
           Math.abs(vx) > 2.40 && vy > -1.4 && vy < 2.4 && dzFire < 1.50
-            ? 1.0 - 0.18 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 3.8) * Math.PI)
+            ? 1.0 - 0.16 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 3.8) * Math.PI)
             : 1.0;
-        const f = pitFactor * topFactor * nearFactor * nearLowDark * hotspotClamp * sootPlume;
+        const f = pitFactor * topFactor * nearFactor * hotspotClamp * sootPlume;
         colors[i * 3] = Math.min(1.65, f * 1.00);
         colors[i * 3 + 1] = Math.min(1.65, f * 1.00);
         colors[i * 3 + 2] = Math.min(1.65, f * 1.00);
