@@ -954,9 +954,10 @@ function rubbleHash(a: number, b: number, c: number, seed: number): number {
 
 /**
  * The broken stone around King 3's leaning base: one merged mesh of weathered sandstone blocks and a gravel apron.
- * The hall has no scene lights (its firelight is baked sheets), so every vertex carries a fixed colour worked out
- * here: shade toward the pillar-3 torch's fire point and upward, a dark dusty contact at the bottom, sand dust on
- * what looks up, and pits. Unlit vertex colours, no emissive, no light of its own; it does not flicker.
+ * Every vertex carries a colour worked out here: shade toward the pillar-3 torch's fire point and upward, a dark
+ * dusty contact at the bottom, sand dust on what looks up, and pits. The material is a lit, rough stone (no metal,
+ * no gloss, no emissive, no light of its own): it takes the hall's fires and the walker's torch, and is dark where
+ * they do not reach (as an unlit material it stood pale in the dark hall).
  */
 export function buildKing3Rubble(): THREE.Mesh {
   const R = KING3_RUBBLE;
@@ -1112,8 +1113,18 @@ export function buildKing3Rubble(): THREE.Mesh {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+  // each triangle's own normal (the corners are not shared): the stone is lit, face by face
+  geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
-  const material = new THREE.MeshBasicMaterial({ name: 'king3_rubble_mat', vertexColors: true });
+  // a lit stone: it takes the hall's fires and the walker's torch and falls dark where they do not reach (unlit, it
+  // stood pale in the dark hall); rough, no metal, no mirror of the room; the painted vertex colours are kept
+  const material = new THREE.MeshStandardMaterial({
+    name: 'king3_rubble_mat',
+    vertexColors: true,
+    roughness: 1.0,
+    metalness: 0.0,
+    envMapIntensity: 0.0,
+  });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'gallery_king3_rubble';
   const rubblePartId = 'gallery.broken-plinth-and-rubble-under-the-toppled-king';
