@@ -28,7 +28,8 @@ GOLD_ROUGH_ADD8 = 0                  # the planes that face the fire take a brig
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
 LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0030   # metres under the eye's middle where the lids meet, and the line's half width
-LEAF_MOTTLE = 0.24                                   # the share the leaves', the discs' and the fists' gold changes in tone, slowly, as the body's does
+LEAF_ROUGHER8 = 16                                   # the leaves, discs and fists a little less mirror-bright (they stood smoother than the body's rubbed gold)
+LEAF_MOTTLE = 0.07                                   # the share the leaves', the discs' and the fists' gold changes in tone, slowly, as the body's does
 COLLAR_LAPIS, COLLAR_RED, COLLAR_TURQ = (40, 48, 142), (150, 46, 50), (46, 150, 148)   # sRGB8, after T-D's collar
 BROW_LINE, EYE_EDGE = 0.62, 0.60    # round 11: how brown the cut under the brow and the eye's edge under its lids go
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
@@ -221,7 +222,7 @@ grain = waves(Pg, 22, n=16, lo=0.02, hi=0.10)
 a = alb[rows, cols].astype(float)
 brown = np.array([112.0, 74.0, 34.0])
 patch = np.clip(waves(Pg, 23, n=12, lo=0.07, hi=0.30) * 1.6 - 0.25, 0, 1)                 # tarnish in slow patches
-k_dark = np.clip(RECESS_DARK * cp ** 0.8 + 0.20 * patch, 0, 0.88)
+k_dark = np.clip(RECESS_DARK * cp ** 0.8 + 0.14 * patch, 0, 0.88)
 k_dark = np.where(head_t, np.minimum(k_dark, FACE_CREASE_CAP), k_dark)
 a_new = a * (1 - k_dark[:, None]) + brown[None] * k_dark[:, None] * 0.75
 a_new *= (1 + 0.11 * tone + 0.03 * grain + WEAR_BRIGHT * cn)[:, None]
@@ -349,12 +350,13 @@ gold_leaf = 0.92 * 0.30 * gold_srgb * np.array(GOLD_TINT) + 0.92 * 0.70 * np.med
 a_new = gold_leaf[None] * (1 - 0.5 * dark[:, None]) + brown[None] * 0.5 * dark[:, None] * 0.8
 a_new *= (1 + 0.16 * rim)[:, None]
 # round 11: the leaves, the discs and the fists stood as one plain tone beside the body's patched gold: the same slow change of tone and of polish on them
-mot = waves(np.stack([u_ * 0.16, t_ * 0.55, np.where(sd, 0.05, 0.0)], 1), 73, n=14, lo=0.03, hi=0.16)
-a_new *= (1 + LEAF_MOTTLE * mot - 0.5 * LEAF_MOTTLE * np.clip(mot, -1, 0) ** 2)[:, None]
+# (a leaf's tile is four texels each way, inside one cell of the shared grain, so the change is from part to part: each leaf, disc and fist its own tone)
+mot = np.random.default_rng(73).uniform(-1, 1, 64)[np.clip(np.round(val[:, 4]).astype(int), 0, 63)]
+a_new *= (1 + LEAF_MOTTLE * mot)[:, None]
 o_new = np.tile(gold_orm_med[None], (len(rows), 1))
 o_new[:, 0] = 205 * (1 - 0.45 * np.clip(0.0 * crease + foot, 0, 1))        # no rib and no valley now: T-D's leaves are plain, with a bright rolled edge
 o_new[:, 1] = gold_orm_med[1] + GOLD_ROUGH_ADD8 + 255 * (0.16 * dark - 0.05 * rim)
-o_new[:, 1] += 255 * 0.05 * mot
+o_new[:, 1] += LEAF_ROUGHER8 + 255 * 0.03 * mot
 lx, ly, lw, lh = log['leaf_island_albedo_px']                                # the island's ground is gold too, so that no black bleeds in at a leaf's edge
 alb[ly:ly + lh, lx:lx + lw, :3] = np.clip(gold_leaf * 0.85, 0, 255).astype(np.uint8)
 orm[ly:ly + lh, lx:lx + lw, :3] = np.clip(gold_orm_med + np.array([0, GOLD_ROUGH_ADD8, 0]), 0, 255).astype(np.uint8)
@@ -460,23 +462,29 @@ col_parts = [(0, col_t)] + [(k_, prims[k_]['POSITION'][prims[k_]['I']][:, :, 1].
 # by gold of the body's own tone (its gold bands stood pale as a plate)
 gold_aged = np.median(alb[rows_gold[metal_gold], cols_gold[metal_gold]], 0).astype(float)
 n_coll_tex = 0
-for k_, tm_ in col_parts[1:]:
+coll_jobs = []                                                    # (rows, cols, exact, albedo, orm): a band's texels that only lie near it are written first, then every band's own
+for k_, tm_ in col_parts[1:]:                                     # texels (written in one go, a band's margin ate into its neighbour's edge and the bands' edges stood as saw teeth)
     d_ = prims[k_]
     f_, w_ = weld(d_['POSITION'])
     tl_ = components(w_[d_['I']], len(f_))[w_[d_['I'][:, 0]]]
     for c_ in np.unique(tl_[tm_]):
-        r_, c2_, v_, _ = raster(d_['TEXCOORD_0'], d_['I'][tm_ & (tl_ == c_)], d_['POSITION'].astype(np.float32), RES, expand=1.5)
+        r_, c2_, v_, ex_ = raster(d_['TEXCOORD_0'], d_['I'][tm_ & (tl_ == c_)], d_['POSITION'].astype(np.float32), RES, expand=1.5)
         if len(r_) == 0:
             continue
         md = np.median(alb[r_, c2_, :3], 0).astype(float)
         stone = COLLAR_LAPIS if (md[2] > md[0] and md[2] > 1.2 * md[1]) else (COLLAR_RED if md[0] > md[2] else COLLAR_TURQ)
         sp = waves(v_[:, :3].astype(np.float64), 71, n=16, lo=0.004, hi=0.014)
-        alb[r_, c2_, :3] = np.clip(np.array(stone)[None] * (1 + 0.22 * sp)[:, None], 0, 255).astype(np.uint8)
-        orm[r_, c2_, :3] = (235, 105, 0)
-        nrm[r_, c2_, :3] = (128, 128, 255)
+        coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(np.array(stone)[None] * (1 + 0.22 * sp)[:, None], 0, 255).astype(np.uint8), (235, 105, 0)))
         n_coll_tex += len(r_)
-r_, c2_, v_, _ = raster(gold['TEXCOORD_0'], gold['I'][col_t], G.astype(np.float32), RES, expand=1.0)
-alb[r_, c2_, :3] = np.clip(gold_aged[None] * 0.92 * (1 + 0.10 * waves(v_[:, :3].astype(np.float64), 72, n=12, lo=0.01, hi=0.05))[:, None], 0, 255).astype(np.uint8)
+r_, c2_, v_, ex_ = raster(gold['TEXCOORD_0'], gold['I'][col_t], G.astype(np.float32), RES, expand=1.0)
+coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(gold_aged[None] * 0.92 * (1 + 0.10 * waves(v_[:, :3].astype(np.float64), 72, n=12, lo=0.01, hi=0.05))[:, None], 0, 255).astype(np.uint8), None))
+for own in (False, True):
+    for r2_, c3_, ex2_, a2_, o2_ in coll_jobs:
+        m2_ = ex2_ == own
+        alb[r2_[m2_], c3_[m2_], :3] = a2_[m2_]
+        if o2_ is not None:
+            orm[r2_[m2_], c3_[m2_], :3] = o2_
+            nrm[r2_[m2_], c3_[m2_], :3] = (128, 128, 255)
 log['collar_paint'] = {'stone_texels': int(n_coll_tex), 'gold_texels': int(len(r_)), 'gold_srgb8': gold_aged.tolist()}
 cr_, cc_, cP_ = [], [], []
 for k_, m_ in col_parts:
