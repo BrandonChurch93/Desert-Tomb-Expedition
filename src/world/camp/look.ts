@@ -64,7 +64,7 @@ export const CAMP_LOOK = {
     // round 8: deep warm shadows (S01): the sand answers the sky's light far less
     // round 9: less red in the shade (S01's shadowed sand: hue 62..64)
     // round 10: warm brown shade (S01's shadowed sand: 47 to 54 light, chroma 28, hue 64 to 65), the same over the whole floor
-    shadeTint: [0.34, 0.35, 0.39] as const,
+    shadeTint: [0.3, 0.34, 0.4] as const,
     /**
      * round 10: how the sun's shadows lie on the sand. S01's shadows are short, soft-ended and warm brown, with a low
      * sun; a true shadow of that sun is six times its thing's height long. So on the sand a thing's shadow is drawn
@@ -72,7 +72,7 @@ export const CAMP_LOOK = {
      * gone by the second), a share of the sun's light stays in it (`sunKept`: dust-lit air), and far from any thing a
      * shadow keeps `openKept` of its strength (the dunes' own shade). In the walk and in the stills alike.
      */
-    shadow: { sunKept: 0.12, openKept: 0.3, tentReachM: [0.5, 2.6], crateReachM: [0.2, 0.9], tableReachM: [0.4, 1.8], smallReachM: [0.2, 1.1] },
+    shadow: { sunKept: 0.09, openKept: 0.3, tentReachM: [0.25, 1.3], crateReachM: [0.12, 0.65], tableReachM: [0.4, 1.8], smallReachM: [0.2, 1.1] },
   },
   /** Layered red sandstone: colours of the beds, bed height, fissure spacing. */
   redRock: {
