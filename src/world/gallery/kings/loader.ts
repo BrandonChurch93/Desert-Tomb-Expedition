@@ -965,7 +965,10 @@ export const KING3_RUBBLE_LIGHT = {
    * flame colour times this strength). The floor's own sheets belong to the floor's builder and are not reached
    * from here; the strength is set so that the heap's mean L* at the look view comes within 10 of the floor beside it.
    */
-  strength: 3.0,
+  strength: 4.2,
+  /** The plinths' grey-tan limestone, toward which the heap's own tan is drawn, and by how much (under the warm fire the tan alone read orange). */
+  stoneSrgb: [0.8, 0.75, 0.68] as readonly [number, number, number],
+  stoneShare: 0.6,
   /** The hall torches whose light falls on the heap (King 3's own four), and each one's share. */
   torches: [
     [1, 0.5],
@@ -976,7 +979,7 @@ export const KING3_RUBBLE_LIGHT = {
   /** Share of that light a face turned from the fire and looking down still takes. */
   least: 0.3,
   /** Contact shadow on the floor: its darkest opacity under a block, and how far it reaches past the block (of its size). */
-  contactOpacity: 0.42,
+  contactOpacity: 0.55,
   contactReach: 1.7,
 } as const;
 
@@ -1007,6 +1010,7 @@ export function buildKing3Rubble(): THREE.Mesh {
   const shadeCol = new THREE.Color().setRGB(...R.shadeSrgb, THREE.SRGBColorSpace);
   const contact = new THREE.Color().setRGB(...R.contactSrgb, THREE.SRGBColorSpace);
   const dust = new THREE.Color().setRGB(...R.dustSrgb, THREE.SRGBColorSpace);
+  const stone = new THREE.Color().setRGB(...KING3_RUBBLE_LIGHT.stoneSrgb, THREE.SRGBColorSpace);
   const fire = new THREE.Vector3(...R.fireM);
 
   // one id for each distinct corner of the block shape, so its doubled corners move and shade alike
@@ -1043,7 +1047,7 @@ export function buildKing3Rubble(): THREE.Mesh {
     // round 17: the colour is the stone's own (near the plinths' and the floor's), not painted light: the light comes
     // from the floor's baked firelight at the heap's place (bakes, below) and from the live lights. A fracture turned
     // from the fire keeps a little of the old shade as dirt in the break.
-    col.copy(shadeCol).lerp(lit, 0.72 + 0.28 * shade);
+    col.copy(shadeCol).lerp(lit, 0.72 + 0.28 * shade).lerp(stone, KING3_RUBBLE_LIGHT.stoneShare * (0.6 + 0.4 * shade));
     // sand dust lies on what looks up
     const up = Math.min(1, Math.max(0, (n.y - 0.3) / 0.55));
     dustLit.copy(dust);
@@ -1052,7 +1056,7 @@ export function buildKing3Rubble(): THREE.Mesh {
     col.multiplyScalar(0.8 + 0.24 * noise);
     // darker dusty contact where the stone meets the sand
     const k = Math.min(1, Math.max(0, (p.y - baseY) / fade));
-    col.lerpColors(contact, col.clone(), 0.3 + 0.7 * k * k);
+    col.lerpColors(contact, col.clone(), 0.5 + 0.5 * k * k);
     // how much of the floor's firelight this corner takes: all of it looking up and toward the fire, the least turned
     // away, and less down in the contact where the stones shade one another
     bakes[out / 3] = (KING3_RUBBLE_LIGHT.least + (1 - KING3_RUBBLE_LIGHT.least) * shade) * (0.45 + 0.55 * k);
