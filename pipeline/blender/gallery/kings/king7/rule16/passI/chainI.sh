@@ -9,7 +9,7 @@ env K7_OUT=$PWD/$W $(cat $G/bake_envI.txt) $XS $B -b ${BLEND:-$W/king7.blend} --
 echo BAKE-END $(TZ=America/Boise date +%H:%M:%S)
 grep -q "exported" $W/bake.log || { echo BAKE-FAILED; exit 1; }
 mkdir -p out/work/king7_r16_t3/raw; cp $K/king7_albedo.png $K/king7_orm.png $K/king7_normal.png out/work/king7_r16_t3/raw/
-python3 out/work/king7_r16_t5/headmask.py > $W/headmask.log 2>&1; echo HEADMASK $? $(TZ=America/Boise date +%H:%M:%S)
+env $(cat $G/finish_envI.txt) $XF python3 out/work/king7_r16_t5/headmask.py > $W/headmask.log 2>&1; echo HEADMASK $? $(TZ=America/Boise date +%H:%M:%S)
 env $(cat $G/finish_envI.txt) $XF python3 out/work/king7_r16_t3/finish_maps.py out/work/king7_r16_t3/raw $K > $W/finish.log 2>&1; echo FINISH $? $(TZ=America/Boise date +%H:%M:%S)
 $B -b $W/king7_baked.blend --python $P/bake_king7_light.py > $W/light.log 2>&1; echo LIGHT $? $(TZ=America/Boise date +%H:%M:%S)
 echo ASSETS-READY $(TZ=America/Boise date +%H:%M:%S)

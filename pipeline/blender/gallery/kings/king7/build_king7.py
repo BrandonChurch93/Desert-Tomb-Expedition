@@ -1528,7 +1528,8 @@ def build():
     n_rx = max(abs(p.x) for p in neck_v) + 0.010  # the band's inner rim lies close round the neck
     n_ry = 0.5 * (max(p.y for p in neck_v) - min(p.y for p in neck_v)) + 0.012
     n_cy = 0.5 * (max(p.y for p in neck_v) + min(p.y for p in neck_v))
-    reach = 0.5 * TW["collar reach"] * H
+    reach0 = 0.5 * TW["collar reach"] * H
+    reach = reach0 * float(os.environ.get("K7_COLLAR_REACH", "1.0"))  # pass I (lead's note): a broad plate over the chest and the shoulders' tops, not a ring at the neck
     NC, NR = 56, 7
     bmesh.ops.recalc_face_normals(bm_tmp, faces=bm_tmp.faces)
     bvh_all = BVHTree.FromBMesh(bm_tmp)
@@ -1587,7 +1588,7 @@ def build():
             if COLLAR_U > 0.0:
                 # pass H: the outer rim as T-E has it, seen from the front: lowest at the mid line (the sheet's collar bottom), rising in
                 # a half ellipse to the shoulders at the reach (T-E: 0.722 H at the mid line, 0.763 H at 0.078 H to each side)
-                z_u = (cb_f - COLLAR_DN + COLLAR_U * (1.0 - math.sqrt(max(0.0, 1.0 - min(1.0, abs(hit.x) / reach) ** 2)))) * H
+                z_u = (cb_f - COLLAR_DN + COLLAR_U * (1.0 - math.sqrt(max(0.0, 1.0 - min(1.0, abs(hit.x) / reach0) ** 2)))) * H
                 if u > width or (sa < 0.0 and u > 0.010 * H and hit.z < z_u):
                     break
             elif u > width or (front > 0.05 and hit.z < z_lim):  # the reach is counted level, as the sheet's width is (not along the slope)

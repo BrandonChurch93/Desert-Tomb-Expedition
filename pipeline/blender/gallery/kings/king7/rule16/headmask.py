@@ -12,7 +12,9 @@ UV = a[pr["attributes"]["TEXCOORD_0"]].astype(np.float64)
 I = a[pr["indices"]].reshape(-1, 3)
 S = Image.open(PUB + "/king7_albedo.png").size[0]
 cy = P[I][:, :, 1].mean(1)
-sel = np.nonzero((cy > 0.05) & (cy < 0.47))[0]
+import os
+# pass I: K7_HM_LOW lowers the mask's lower edge (world y; 0.05 = 0.814 H) so the collar and the neck's root take the face's soft treatment
+sel = np.nonzero((cy > float(os.environ.get("K7_HM_LOW", "0.05"))) & (cy < 0.47))[0]
 mask = np.zeros((S, S), np.uint8)
 from PIL import ImageDraw
 im = Image.new("L", (S, S), 0)

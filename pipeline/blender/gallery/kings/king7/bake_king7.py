@@ -739,11 +739,17 @@ def k7_displace_robe(obj, me):
         L0 = 0.098
         capv = [v for v in bm.verts if 0.70 < (v.co.z + 2.8) / H < 0.765 and (v.co.x - axx) * FDIR < ARM_D0]
         lmax = max(abs(v.co.y - cy) for v in capv) / H
+        DELT_RD = float(os.environ.get("K7_DELT_RD", "0.0"))
+        capo = [v.co.x for v in capv if abs(v.co.y - cy) / H > L0]
+        xs_, hd_ = 0.5 * (max(capo) + min(capo)), 0.5 * (max(capo) - min(capo))
         for v in bm.verts:
             zl = (v.co.z + 2.8) / H
             lat = abs(v.co.y - cy) / H
             if 0.60 < zl < 0.80 and lat > L0 and (v.co.x - axx) * FDIR < ARM_D0:
                 u = min(1.0, (lat - L0) / (lmax - L0))
+                if DELT_RD > 0.0:  # round in depth as well (the look view sees him from the side: the cap stood as a slab)
+                    ud = DELT_RD * sm(L0, L0 + 0.025, lat) * abs(v.co.x - xs_) / hd_
+                    u = min(1.0, math.sqrt(u * u + ud * ud))
                 v.co.z -= DELT_R * (1.0 - math.sqrt(max(0.0, 1.0 - u * u))) * sm(0.62, 0.745, zl)
         print("[king7] pass I: round shoulders", DELT_R, "outer edge at", lmax)
     if HIP_K != 1.0:
@@ -753,6 +759,23 @@ def k7_displace_robe(obj, me):
                 k = 1.0 + (HIP_K - 1.0) * math.exp(-((zl - 0.40) / 0.10) ** 2) * (1.0 - sm(0.49, 0.53, zl)) * sm(0.105, 0.16, zl)
                 v.co.x, v.co.y = axx + (v.co.x - axx) * k, cy + (v.co.y - cy) * k
     HEAD_K, SH_K, CHIN_DN = float(os.environ.get("K7_HEAD_K", "1.0")), float(os.environ.get("K7_SH_K", "1.0")), float(os.environ.get("K7_CHIN_DN", "0.0")) * H
+    # pass I (lead's note, 8:17 PM): T-E's foot block is rounded with the feet suggested in it; ours stood as a plain drum. On the
+    # block's front two low swells (the feet, K7_FEET share of H forward, each 0.042 H off the mid line) with a shallow cleft
+    # between them, fading out at the sole and toward the hem; the block's top front edge is eased back (the insteps).
+    FEET = float(os.environ.get("K7_FEET", "0.0")) * H
+    if FEET > 0.0:
+        fb = [v for v in bm.verts if (v.co.z + 2.8) / H < 0.09]
+        xf = max((v.co.x - axx) * FDIR for v in fb)
+        for v in fb:
+            zl = (v.co.z + 2.8) / H
+            lat = abs(v.co.y - cy) / H
+            d = (v.co.x - axx) * FDIR
+            fr = sm(0.25 * xf, 0.85 * xf, d)  # the front only
+            pz = sm(0.0, 0.018, zl) * (1.0 - sm(0.045, 0.088, zl))
+            swell = math.exp(-((lat - 0.042) / 0.026) ** 2) - 0.55 * math.exp(-(lat / 0.011) ** 2) - 0.25
+            v.co.x += FDIR * FEET * swell * pz * fr
+            v.co.x -= FDIR * 1.6 * FEET * sm(0.050, 0.088, zl) * fr  # the insteps fall back toward the hem
+        print("[king7] pass I: feet suggested in the block", FEET)
     if HEAD_K != 1.0 or SH_K != 1.0 or CHIN_DN != 0.0:
         hd = [v for v in bm.verts if 0.80 < (v.co.z + 2.8) / H < 0.83 and abs(v.co.y - cy) < 0.05 * H]
         hx, zp = 0.5 * (max(v.co.x for v in hd) + min(v.co.x for v in hd)), -2.8 + 0.800 * H

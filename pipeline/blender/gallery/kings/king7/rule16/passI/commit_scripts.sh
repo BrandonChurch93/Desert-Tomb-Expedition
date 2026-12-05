@@ -8,6 +8,7 @@ add() { h=$(git hash-object -w "$1"); git update-index --add --cacheinfo 100644,
 add $P/build_king7.py $D/build_king7.py
 add $P/bake_king7.py $D/bake_king7.py
 add out/work/king7_r16_t3/finish_maps.py $D/rule16/finish_maps.py
+add out/work/king7_r16_t5/headmask.py $D/rule16/headmask.py
 for f in build_envG.txt bake_envG.txt finish_envG.txt facecmp.py iter.sh chainG.sh fin.sh shares.py clay.py; do add $G/$f $D/rule16/$f; done
 for f in $(ls $Hh/*.py $Hh/*.sh $Hh/build_envH*.txt $Hh/bake_envH*.txt $Hh/finish_envH.txt 2>/dev/null); do add $f $D/rule16/passH/$(basename $f); done
 for f in $(ls out/work/king7_I/*.py out/work/king7_I/*.sh out/work/king7_I/*env*.txt 2>/dev/null); do add $f $D/rule16/passI/$(basename $f); done
