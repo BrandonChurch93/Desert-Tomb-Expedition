@@ -256,8 +256,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",
       "kind": "map albedo",
-      "bytes": 1923539,
-      "sha256": "1e546d49cd5426bf769d966c6b458ee868d4173eb276fc40d8908d59fd5be639"
+      "bytes": 1903904,
+      "sha256": "5f8942c4aa7be4c7d95d388d398e8f2baa5034fd0bf968a848c0e117afd53c66"
     },
     {
       "path": "public/assets/gallery/architecture/maps/pillar_normal.png",
