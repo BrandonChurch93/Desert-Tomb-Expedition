@@ -252,8 +252,9 @@ export const KEYROOM_LOOK = {
   // look round 15 (the lead: bright green cones with flat shading; S07: dark teal metal with a narrow sheen): [0.1, 0.45, 0.86] and [0.3, 0.8, 1.1] before
   // second pass ([0.06, 0.27, 0.45], [0.22, 0.52, 0.66]: the bank's green share fell to 4.6 % against S07's 14.0)
   // third pass (the back rows drew black, lit half L 30.7 against S07's 59.1): greyer and fuller, less blue; the metal's share back down
-  spikeVerdigrisLinear: [0.15, 0.48, 0.66] as readonly [number, number, number],
-  spikeStreakLinear: [0.4, 0.82, 0.95] as readonly [number, number, number],
+  // look round 16 (the lead: bright green toys; S07: dark teal under the warm light, pale streaks): bluer and darker
+  spikeVerdigrisLinear: [0.045, 0.25, 0.5] as readonly [number, number, number],
+  spikeStreakLinear: [0.2, 0.55, 0.78] as readonly [number, number, number],
   /** Look round 15: the gears' and the other made bronze's crust and streaks, apart from the spikes' (they shared them, and the niche's near-black share rose from 45.4 to 69.2 % when the spikes went dark; S07's gears: L 32.2, green 3.0 % of the niche's box): greyer, paler. */
   gearVerdigrisLinear: [0.38, 0.64, 0.76] as readonly [number, number, number],
   gearStreakLinear: [0.72, 1.05, 1.12] as readonly [number, number, number],
@@ -278,7 +279,7 @@ export const KEYROOM_LOOK = {
   // look round 10: 78 spikes, closely set
   bankDensityPerM: 0.6, // look round 15 (80 spikes in a narrower bank; the back rows drew black): 1.6 before
   /** The same on the spikes themselves (a spike deep in the bank stands in its neighbours' shadow). */
-  bankSelfDensityPerM: 9.0, // (look round 15: 5.0 tried, no change by the measure; kept)
+  bankSelfDensityPerM: 1.3, // look round 16 (the back rows drew black; S07's stand dark teal): 9.0 before // (look round 15: 5.0 tried, no change by the measure; kept)
   /** Bronze behind the left wall's face (the gears in their recess) keeps this share of the fires' light. */
   // look round 11 (the lead: bright gears in a lit recess; S07: dark gears deep in a dark niche): 0.8 before
   // look round 12 (S07: two big bronze gears seen in the recess; ours' green L 16.4 against 32.2)
@@ -1044,6 +1045,6 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_63';
+  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_64';
   material.needsUpdate = true;
 }

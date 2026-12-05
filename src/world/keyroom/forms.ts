@@ -23,16 +23,16 @@ export const KEYROOM_FORMS = {
   /** world/layout.json: "Spikes 0.5 to 0.7 long". S07's are long: the upper end of that range. */
   spikeLengthM: [0.5, 0.7] as readonly [number, number],
   /** How far a spike may stand off its place in the row (m): rows stay rows. */
-  spikeJitterM: 0.006,
+  spikeJitterM: 0.014,
   /** Look round 6: how far alternate rows stand to either side of the field's middle (m): a quarter of the 0.325 m spacing. */
   spikeRowAsideM: 0.052,
   /** Look round 10: how far each row stands aside (m), from the back row to the front: the rows step so that one lane runs down the kit's line of sight from the way in to the far wall's torch (keyroom.test.ts holds it). */
   // look round 14 (set as S07's rows): every other row half a spacing aside (a quarter to either side of 0.147 m)
-  spikeRowsAsideM: [-0.035, 0.035, -0.035, 0.035, -0.035] as readonly number[],
+  spikeRowsAsideM: [-0.029, 0.029, -0.029, 0.029, -0.029] as readonly number[],
   /** Look round 10 (the lead: six to eight sides serve): the sides of one spike; 9 triangles a side. */
   // look round 13 (a round lip): 7 (an eighth side stood 639 triangles over the limit of 35,000)
   // look round 14 (the lead: flat like blades; S07: round tapering spikes): 9, with one ring fewer down the shank (7 triangles a side)
-  spikeSides: 9,
+  spikeSides: 8, // look round 16: nine before (slimmer spikes, more of them)
   /** How far a spike may lean from plumb (radians): 2 degrees at most. */
   spikeTiltRad: 0,
   /** A spike's root across (m): an eighth of its mean length of 0.60 m, its socket collar a sixth (S07's spikes measure near a ninth; 0.13 stood beside S07 in clay as too stout). */
@@ -45,7 +45,8 @@ export const KEYROOM_FORMS = {
   // (the lead's note of 9:01 AM, Dec 5: a fat root and a square block at it; S07: slim cones, 8 to 9 times as long as the root is wide, a thin round lip): 0.64 / 8.5
   // look round 14 (close-set: the gap between two roots no wider than a root): 0.075 before
   // look round 15 (the lead: cones; S07: slim shanks under a flared rim): 0.088 before
-  spikeRootM: 0.08,
+  // look round 16 (the lead: short thick cones; S07 at full size: the shank about a tenth of its length wide): 0.08 before
+  spikeRootM: 0.06,
   /**
    * Look round 13: the lane through the spikes, in plan (x, z): from the kit's keyroom.test camera (world/layout.json,
    * picture P07, p -0.081, -65.749) to the far wall's flame (-1.34, -69.9). Spikes are drawn apart by halfM at the
@@ -55,8 +56,9 @@ export const KEYROOM_FORMS = {
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
   // look round 13 (the lead: a square block at the root; S07: a thin round lip): 1.4 and 0.05 before
   // look round 15 (S07 at full size: a flared round rim at the root, a third wider than the shank): 1.22 and 0.02 before
-  spikeCollarShare: 1.36,
-  spikeCollarM: 0.032,
+  // look round 16 (S07 at full size: a thin lip a quarter wider than the shank): 1.36 and 0.032 before
+  spikeCollarShare: 1.3,
+  spikeCollarM: 0.022,
   /** Look round 6: the shank's radius at a little over half its length, as a share of the root's (0.5 would be a straight cone). */
   // look round 13: 0.56 before
   spikeBellyShare: 0.6,

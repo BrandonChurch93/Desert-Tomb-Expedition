@@ -104,11 +104,14 @@ export const KEYROOM_SPIKED_CEILING = {
   // the front row hung 1.39 m before the eye, 0.52 m nearer than the block's front, and S07 shows a bare band of
   // the underside before its first row): 16 by 5 in a field 2.2 by 1.4 m, set 0.24 m toward the right wall and
   // 0.15 m toward the far wall of the slab's middle (spikeFieldOffset); the slab and its hit test are as they were
-  spikeGridCols: 16,
+  // look round 16 (the lead: short thick cones in two rows; S07 at full size: slim shanks about ten times as long
+  // as the root is wide, about 22 in the front row, close behind one another): 20 by 5, slimmer (forms.ts), the
+  // field 0.12 m nearer the way in again (the spikes drew 45.0 % of the width against S07's 49.1)
+  spikeGridCols: 20,
   spikeGridRows: 5,
   // look round 7 (S07: one tight block of rows): the field drawn closer, inside world/layout.json's block of 2.8 by 2.3
   spikeFieldSize: [2.2, 1.4] as const,
-  spikeFieldOffset: [0.24, -0.15] as const,
+  spikeFieldOffset: [0.24, -0.03] as const,
   spikeBaseRadius: 0.042,
   spikeCollarRadius: 0.062,
   spikeCollarHeight: 0.032,
@@ -117,7 +120,8 @@ export const KEYROOM_SPIKED_CEILING = {
   // look round 11 (S07: of uneven lengths): the short end lower again; the longest stays 0.7
   // look round 13 (the lead: long): the short end raised; the longest stays 0.7
   // look round 15 (the lead: even in length; S07: uneven): the short end 0.48 (0.58 before); the longest stays 0.7
-  spikeMinLength: 0.48,
+  // look round 16 (the lead: short): 0.54 (0.48 before); the longest stays 0.7
+  spikeMinLength: 0.54,
   spikeMaxLength: 0.7,
 } as const;
 

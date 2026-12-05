@@ -749,9 +749,10 @@ export function buildKeyroomGeometry(
         // (the lead's note of 9:01 AM: the front stood as flat triangles; chips and wear finer than a facet): the face
         // wanders gently and takes one soft slope; its fine wear is worked in the stone's shader
         segments: [22, 8, 10],
-        wanderM: 0.03,
-        chipM: 0.13,
-        chipBandM: 0.15,
+        // look round 16 (the lead: smooth and flat; S07: a massive rough block, its lower edge broken): 0.03, 0.13, 0.15 before
+        wanderM: 0.042,
+        chipM: 0.18,
+        chipBandM: 0.2,
         freq: 2.4,
         soft: true,
         flatTop: true,
