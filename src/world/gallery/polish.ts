@@ -41,7 +41,7 @@ export const GALLERY_POLISH = {
   /** Foreground: share of the floor's light left nearest the entrance, and the z span over which it comes back. */
   foreKeep: 0.42,
   /** Round 23A: the glow of a burning torch on the rim of its own bowl (linear, added). */
-  bowlGlow: 0.1,
+  bowlGlow: 0.5,
   foreFromZ: -71.0,
   foreToZ: -77.6,
   /** Upper shade: share of light left on the ceiling, beams, wall tops and capitals, and the heights it fades over. */
@@ -103,10 +103,10 @@ export const GALLERY_POLISH = {
   /** Round 24A: the warm pool a fire lays on its own shaft beside it: how much it lifts the shaft's own light at its heart. */
   pillarPoolGain: 1.6,
   /** Round 26A: a shaft's side turned from its own fire keeps this share of its light (the fire lights the side beside it). */
-  pillarShadedShare: 0.2,
+  pillarShadedShare: 0.26,
   /** Round 27A: the broad warm wash a fire lays on its own shaft all round (most on the side that faces it), as a
    *  share of the shaft's own colour: it keeps firelight on the far shafts, where the lamps' own reach thins. */
-  pillarWashGain: 2.0,
+  pillarWashGain: 3.2,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
   king2ClampRadiusM: 1.25,
@@ -900,7 +900,7 @@ export function applyGalleryUpperShade(
       // LOOK's left wall stands in the fires' light (mural 29.5, dado 26.1, lower wall 21.9) and its right wall in
       // shade (8.8, 25.3, 6.4): the amounts are fitted to those six boxes, the mural above the dado taking more
       float guWallHigh = smoothstep( - 1.9, - 1.75, vGalleryUp.y );
-      float guWallAmt = vGalleryUp.x < 0.0 ? mix( 3.8, 2.5 * ( 1.0 - 0.7 * smoothstep( -77.5, -74.5, vGalleryUp.z ) ), guWallHigh ) : mix( 1.4, 0.0, guWallHigh );
+      float guWallAmt = vGalleryUp.x < 0.0 ? mix( 3.8, 2.5 * ( 1.0 - 0.9 * smoothstep( -77.5, -74.5, vGalleryUp.z ) ), guWallHigh ) : mix( 1.4, 0.0, guWallHigh );
       outgoingLight *= 1.0 + guWallAmt * smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * min( guWallPool, 1.0 );
       // the beams' undersides (the side ceilings) take the whole of it: ochre over a fire, dark between fires
       ${soffit ? 'guUp = max( guUp, smoothstep( 1.7, 1.95, vGalleryUp.y ) );' : ''}
@@ -941,7 +941,7 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
       // round 26A (the lead's note of 04:32): the ground between the stars a dim navy near grey, as LOOK's; the stars
       // keep their own gold (their colour is not taken out, only held under the fires); one gentle fall down the hall
       float gcStar = smoothstep( 0.07, 0.3, gcL );
-      vec3 gcNavy = mix( mix( vec3( gcL ), outgoingLight, 0.2 ) * vec3( 1.0, 0.92, 0.94 ) * 2.0, outgoingLight * vec3( 0.7, 0.44, 0.24 ), gcStar ) * ( 0.5 + 0.5 * smoothstep( -90.0, -76.0, vGalleryCeil.z ) );
+      vec3 gcNavy = mix( mix( vec3( gcL ), outgoingLight, 0.2 ) * vec3( 1.0, 0.92, 0.94 ) * 2.0, outgoingLight * vec3( 0.57, 0.34, 0.16 ), gcStar ) * ( 0.3 + 0.7 * smoothstep( -89.0, -76.0, vGalleryCeil.z ) );
       outgoingLight = mix( gcNavy, outgoingLight, gcSide );
     }`,
     { uBounce: uniforms.uBounce, uUpTorch: uniforms.uPoolTorch },
@@ -974,10 +974,17 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       float gpsPool = 0.0;
       float gpsTurned = 0.0;
       float gpsWash = 0.0;
+      float gpsOther = 0.0;
       for ( int i = 0; i < 16; i ++ ) {
         vec2 gpsF = vec2( uUpTorch[ i ].x / ${P.poolInsetShare.toFixed(3)}, uUpTorch[ i ].y );
-        if ( uUpTorch[ i ].z <= 0.0 || gpsF.x * gpsSide < 0.0 || abs( gpsF.y - ( vGalleryUp.z - gpsZp ) ) > 0.5 ) continue;
+        if ( uUpTorch[ i ].z <= 0.0 ) continue;
         vec2 gpsL = normalize( gpsF - vGalleryUp.xz );
+        vec3 gpsW = vec3( gpsF.x - vGalleryUp.x, -1.0 - vGalleryUp.y, gpsF.y - vGalleryUp.z );
+        if ( gpsF.x * gpsSide < 0.0 || abs( gpsF.y - ( vGalleryUp.z - gpsZp ) ) > 0.5 ) {
+          // round 27A: another pillar's fire: it lights the face of this shaft that is turned to it
+          gpsOther += uUpTorch[ i ].z * max( dot( gpsN, gpsL ), 0.0 ) / ( 1.0 + dot( gpsW, gpsW ) / 3.0 );
+          continue;
+        }
         vec2 gpsH = normalize( gpsL + gpsV );
         float gpsDy = vGalleryUp.y - ( ${P.pillarStreakY.toFixed(3)} );
         float gpsFall = exp( - gpsDy * gpsDy / ( gpsDy > 0.0 ? 1.4 : 3.2 ) );
@@ -985,22 +992,25 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
         vec3 gpsD = vec3( gpsF.x - vGalleryUp.x, ( -0.75 - vGalleryUp.y ) * 0.55, gpsF.y - vGalleryUp.z );
         gpsPool += uUpTorch[ i ].z * max( dot( gpsN, gpsL ), 0.0 ) / ( 1.0 + dot( gpsD, gpsD ) / 0.22 );
         gpsTurned += uUpTorch[ i ].z * ( 1.0 - smoothstep( -0.1, 0.8, dot( gpsN, normalize( gpsF - vec2( gpsSide * 3.95, vGalleryUp.z - gpsZp ) ) ) ) );
-        vec3 gpsW = vec3( gpsF.x - vGalleryUp.x, -1.0 - vGalleryUp.y, gpsF.y - vGalleryUp.z );
-        gpsWash += uUpTorch[ i ].z * ( 0.05 + 0.95 * max( dot( gpsN, gpsL ), 0.0 ) ) / ( 1.0 + dot( gpsW, gpsW ) / 2.5 );
+        gpsWash += uUpTorch[ i ].z * pow( 0.5 + 0.5 * dot( gpsN, gpsL ), 1.5 ) / ( 1.0 + dot( gpsW, gpsW ) / 2.5 );
         gpsSum += uUpTorch[ i ].z * pow( max( dot( gpsN, gpsH ), 0.0 ), ${P.pillarStreakTight.toFixed(1)} ) * step( 0.0, dot( gpsN, gpsL ) ) * gpsFall;
       }
-      outgoingLight *= 1.0 - ${(1 - P.pillarShadedShare).toFixed(3)} * min( gpsTurned, 1.0 ) * gpsShaft;
-      outgoingLight *= 1.0 + ${P.pillarPoolGain.toFixed(3)} * min( gpsPool, 1.0 ) * gpsShaft;
-      outgoingLight += vec3( 1.0, 0.5, 0.12 ) * ( ${P.pillarStreakStrength.toFixed(3)} * gpsSum * gpsShaft * metalnessFactor );
       // round 27A: the fire's own broad wash on its shaft, in the shaft's own colour (no light but the fire's)
       // It is a floor, not a sum: where the lamps already light the shaft as much, nothing is added.
-      vec3 gpsWashCol = diffuseColor.rgb * vec3( 1.0, 0.55, 0.2 ) * ( ${P.pillarWashGain.toFixed(3)} * min( gpsWash, 1.5 ) );
+      // (a shaft far from every fire, as the first by the entrance, takes none of it)
+      gpsOther = max( gpsOther - 0.04, 0.0 );
+      gpsWash += 3.0 * gpsOther;
+      gpsTurned *= 1.0 - min( 2.5 * gpsOther, 1.0 );
+      vec3 gpsWashCol = diffuseColor.rgb * vec3( 1.0, 0.34, 0.08 ) * ( ${P.pillarWashGain.toFixed(3)} * min( gpsWash, 1.5 ) );
       float gpsHave = dot( outgoingLight, vec3( 0.3, 0.6, 0.1 ) );
       float gpsNeed = max( dot( gpsWashCol, vec3( 0.3, 0.6, 0.1 ) ), 0.0001 );
       outgoingLight += gpsWashCol * gpsShaft * clamp( 1.0 - gpsHave / gpsNeed, 0.0, 1.0 );
+      outgoingLight *= 1.0 - ${(1 - P.pillarShadedShare).toFixed(3)} * min( gpsTurned, 1.0 ) * gpsShaft;
+      outgoingLight *= 1.0 + ${P.pillarPoolGain.toFixed(3)} * min( gpsPool, 1.0 ) * gpsShaft;
+      outgoingLight += vec3( 1.0, 0.5, 0.12 ) * ( ${P.pillarStreakStrength.toFixed(3)} * gpsSum * gpsShaft * metalnessFactor );
       // gold under its own fire is deep gold: green and blue are held under the red there (LOOK's lit shaft 209,118,35)
-      float gpsDeep = 0.75 * gpsShaft * min( 2.5 * gpsWash, 1.0 );
-      outgoingLight.gb = mix( outgoingLight.gb, min( outgoingLight.gb, outgoingLight.r * vec2( 0.42, 0.08 ) ), gpsDeep );
+      float gpsDeep = 0.85 * gpsShaft * min( 2.5 * gpsWash, 1.0 );
+      outgoingLight.gb = mix( outgoingLight.gb, min( outgoingLight.gb, outgoingLight.r * vec2( 0.27, 0.035 ) ), gpsDeep );
       // (the lead's note of 04:32: no white core. The shaft's brightest gold is held warm: each channel bends over
       // softly below where it would clip, the blue soonest, so the highlight stays gold and never white)
       vec3 gpsCap = vec3( 1.1, 0.76, 0.31 );
@@ -1030,7 +1040,7 @@ export function applyGalleryBowlGlow(material: THREE.MeshStandardMaterial, unifo
         vec2 gbd = vGalleryBowl.xz - vec2( uBowlTorch[ i ].x / ${P.poolInsetShare.toFixed(3)}, uBowlTorch[ i ].y );
         gbLit += uBowlTorch[ i ].z * step( dot( gbd, gbd ), 0.2 );
       }
-      float gbRim = smoothstep( -1.4, -1.08, vGalleryBowl.y ) * ( 1.0 - smoothstep( -0.95, -0.8, vGalleryBowl.y ) );
+      float gbRim = smoothstep( -1.9, -1.08, vGalleryBowl.y ) * ( 1.0 - smoothstep( -0.95, -0.8, vGalleryBowl.y ) );
       outgoingLight += vec3( 1.0, 0.42, 0.1 ) * ( ${P.bowlGlow.toFixed(3)} * min( gbLit, 1.0 ) * gbRim * gbRim );
     }`,
     { uBowlTorch: uniforms.uPoolTorch },
@@ -1229,21 +1239,24 @@ const WEB_FRAG = /* glsl */ `
   // round 24A: a festoon of old web from one capital to the next: a narrow lace band along a sagging line, eaten
   // into holes, with torn strings of uneven length hanging from it; whole lengths gone
   float gFestoon( float u, float v, float seed ) {
+    // round 27A: a veil, not a rope: a thin torn sheet of old web hangs from the sagging line, deepest by the
+    // capitals, eaten into holes that grow downwards, its fibres running down to a frayed hem; whole lengths gone
     float sag = 4.0 * u * ( 1.0 - u );
-    float line = 0.06 + 0.56 * sag * ( 0.75 + 0.25 * gHash( vec2( seed, 3.0 ) ) ) + 0.05 * ( gNoise( vec2( u * 8.0 + seed, 2.0 ) ) - 0.5 )
-      + 0.1 * ( u - 0.5 ) * ( gHash( vec2( seed, 6.0 ) ) - 0.3 );
-    float w = 0.07 + 0.1 * gNoise( vec2( u * 5.0 + seed, 5.0 ) );
+    float line = 0.05 + 0.5 * sag * ( 0.75 + 0.25 * gHash( vec2( seed, 3.0 ) ) ) + 0.04 * ( gNoise( vec2( u * 8.0 + seed, 2.0 ) ) - 0.5 )
+      + 0.08 * ( u - 0.5 ) * ( gHash( vec2( seed, 6.0 ) ) - 0.3 );
     float d = v - line;
-    float band = smoothstep( - 0.4 * w, 0.0, d ) * ( 1.0 - smoothstep( 0.5 * w, 1.5 * w, d ) );
-    float lace = smoothstep( 0.34, 0.52, gFbm( vec2( u * 34.0 + seed, v * 26.0 + seed ) ) + 0.1 ) * ( 0.55 + 0.45 * gNoise( vec2( u * 150.0, v * 40.0 + seed ) ) );
-    float edge = exp( - pow( d / ( 0.22 * w ), 2.0 ) );
-    float cell = floor( u * 22.0 );
-    float tl = 1.2 * w + 0.05 + 0.26 * pow( gHash( vec2( cell, seed + 1.0 ) ), 1.6 );
-    float tx = abs( fract( u * 22.0 + 0.3 * sin( v * 23.0 + cell ) ) - 0.5 );
-    float tat = step( 0.42, gHash( vec2( cell, seed + 2.0 ) ) ) * smoothstep( 0.0, 0.02, d ) * ( 1.0 - smoothstep( 0.55 * tl, tl, d ) )
-      * ( 1.0 - smoothstep( 0.1, 0.36 * ( 1.0 - d / max( tl, 0.01 ) ) + 0.12, tx ) ) * ( 0.45 + 0.55 * gNoise( vec2( u * 80.0 + seed, v * 17.0 ) ) );
-    float gap = smoothstep( 0.14, 0.3, gNoise( vec2( u * 2.6 + seed * 1.7, seed ) ) );
-    return ( 0.9 * band * lace + 0.16 * edge + 0.6 * tat ) * gap * smoothstep( 0.0, 0.03, u ) * smoothstep( 1.0, 0.97, u );
+    float depth = 0.13 + 0.2 * gNoise( vec2( u * 3.1 + seed, 7.0 ) ) + 0.2 * ( 1.0 - sag );
+    float fringe = 0.1 * gNoise( vec2( u * 41.0 + seed, 1.0 ) ) + 0.04 * gNoise( vec2( u * 120.0, seed ) );
+    float body = smoothstep( - 0.012, 0.02, d ) * ( 1.0 - smoothstep( depth - 0.12, depth, d + fringe ) );
+    float t = clamp( d / max( depth, 0.05 ), 0.0, 1.0 );
+    float holes = smoothstep( 0.3 + 0.24 * t, 0.5 + 0.24 * t, gFbm( vec2( u * 15.0 + seed * 3.0, v * 9.0 + seed ) ) + 0.1 );
+    float fibre = 0.4 + 0.6 * gNoise( vec2( u * 150.0 + seed, v * 9.0 ) );
+    float weave = 0.75 + 0.25 * gNoise( vec2( u * 30.0, v * 60.0 + seed ) );
+    float fold = 0.65 + 0.35 * gNoise( vec2( u * 13.0 + seed * 5.0, v * 2.0 ) );
+    float hem = exp( - pow( d / 0.016, 2.0 ) ) * smoothstep( 0.3, 0.5, gNoise( vec2( u * 7.0 + seed, 9.0 ) ) + 0.15 );
+    float gap = smoothstep( 0.1, 0.3, gNoise( vec2( u * 2.6 + seed * 1.7, seed ) ) );
+    return ( 0.62 * body * holes * fibre * weave * fold * ( 1.0 - 0.45 * t ) + 0.1 * hem ) * gap * smoothstep( 0.0, 0.03, u ) * smoothstep( 1.0, 0.97, u )
+      * ( 1.0 - smoothstep( 0.9, 0.99, v ) );
   }
   void main() {
     float a = 0.0;
@@ -1251,7 +1264,7 @@ const WEB_FRAG = /* glsl */ `
     if ( vKind > 3.5 ) {
       a = 0.8 * gFestoon( vUv.x, 1.0 - vUv.y, seed );
     } else if ( vKind > 1.5 ) {
-      a = mix( 0.74, 0.86, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
+      a = mix( 0.74, 0.5, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
     } else if ( vKind < 0.5 ) {
       // strands hung from capital to capital, each with its own sag, a few short filaments between them
       float u = vUv.x;
@@ -1324,7 +1337,7 @@ const WEB_FRAG = /* glsl */ `
     // the threads themselves catch the fire; the film between them stays dim
     // old cloth thick with dust is paler and greyer than a thread that catches the flame
     // round 23A note: fine grey threads, hardly lit (no white strips)
-    gl_FragColor = vec4( mix( uColor, mix( vec3( 0.3, 0.28, 0.25 ), vec3( 0.5, 0.39, 0.26 ), smoothstep( 0.35, 0.8, a ) ), gwCloth ) * a * ( 0.9 + 0.2 * a ) * mix( 1.0, 1.05, gwCloth ), a );
+    gl_FragColor = vec4( mix( uColor, mix( mix( vec3( 0.3, 0.28, 0.25 ), vec3( 0.5, 0.39, 0.26 ), smoothstep( 0.35, 0.8, a ) ), vec3( 0.62, 0.55, 0.45 ), step( 3.5, vKind ) ), gwCloth ) * a * ( 0.9 + 0.2 * a ) * mix( 1.0, 1.05, gwCloth ), a );
   }
 `;
 
