@@ -43,13 +43,13 @@ export const GALLERY_POLISH = {
   /** How far a king stands from its plinth's middle toward the wall (m). */
   kingInsetM: 0.3,
   /** Foreground: share of the floor's light left nearest the entrance, and the z span over which it comes back. */
-  // round 28A: 0.42 -> 0.39
-  foreKeep: 0.39,
+  // round 28A: 0.42 -> 0.39; round 32A: 0.41, over a shorter span (LOOK fades softly toward the eye)
+  foreKeep: 0.41,
   /** Round 23A: the glow of a burning torch on the rim of its own bowl (linear, added). */
   // round 28A: 0.5 -> 0.3, on the rim only: LOOK's holder reads dark against its lit shaft
   bowlGlow: 0.3,
-  foreFromZ: -71.0,
-  foreToZ: -77.6,
+  foreFromZ: -72.4,
+  foreToZ: -76.8,
   /** Upper shade: share of light left on the ceiling, beams, wall tops and capitals, and the heights it fades over. */
   upperKeep: 0.82,
   upperFromY: 0.3,
@@ -314,9 +314,12 @@ export function applyGalleryGrounding(
         // live light at 1.5 of its measure (0.9 before): in hands.test the floor at 3 m read 32 and reads 42 (LOOK's
         // paving near its camera 43.3); the look frame's mid strip rose 0.5. The carried light itself stays 16 cd
         float galleryLiveSide = 0.8 * smoothstep( 1.5, 2.9, abs( vGalleryPoolPos.x ) );
-        float galleryLive = mix( mix( uPoolShape.w, 0.26, galleryLiveSide ), 1.5, smoothstep( 73.4, 81.4, - vGalleryPoolPos.z ) ) * galleryContact * galleryCorner;
+        float galleryLive = mix( mix( uPoolShape.w, 0.26, galleryLiveSide ), 1.5, smoothstep( 73.6, 79.6, - vGalleryPoolPos.z ) ) * galleryContact * galleryCorner;
         // round 20: past the lit bays the floor falls away towards the dark end
-        galleryGround *= galleryContact * galleryFore * mix( 1.0, 0.5, smoothstep( 77.5, 83.0, - vGalleryPoolPos.z ) );`;
+        galleryGround *= galleryContact * galleryFore * mix( 1.0, 0.5, smoothstep( 77.5, 83.0, - vGalleryPoolPos.z ) );
+        // round 32A (the lead: one hard-edged bright pool on the floor's middle, the front dark): the baked light is
+        // held a little lower from the first fires to the second (LOOK's rows there read 53 to 48, ours 59 to 57)
+        galleryGround *= 1.0 - 0.1 * smoothstep( 76.2, 77.2, - vGalleryPoolPos.z ) * ( 1.0 - smoothstep( 78.6, 80.4, - vGalleryPoolPos.z ) );`;
     const plinthBlock = `
         float galleryGround = 1.0;
         float galleryTop = smoothstep( uPoolKing.z - 0.03, uPoolKing.z - 0.005, vGalleryPoolPos.y );
@@ -339,7 +342,7 @@ export function applyGalleryGrounding(
         // round 30A (the front corners over LOOK's): the tops of the two plinths by the entrance, and their faces towards it, keep less
         float galleryFaceZ = smoothstep( 0.3, 0.8, inverseTransformDirection( normal, viewMatrix ).z );
         // round 32A (the dark: LOOK's front left plinth stands black towards the eye, L* 3 to 6; ours 18 to 24)
-        float galleryFirstTop = mix( 1.0, 1.0, galleryTop * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) ) * mix( 1.0, vGalleryPoolPos.x < 0.0 ? 0.3 : 0.62, galleryFaceZ * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) );
+        float galleryFirstTop = mix( 1.0, 0.72, galleryTop * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) ) * mix( 1.0, vGalleryPoolPos.x < 0.0 ? 0.12 : 0.42, galleryFaceZ * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) );
         // round 32A (the lead: the plinths' tops take no light, where LOOK's are lit from above; LOOK's plinths past
         // the first pair stand a light grey in the fires' light): the tops keep more, and the plinths past the first pair too
         galleryFirstTop *= mix( 1.0, 1.7, galleryTop ) * mix( 1.0, 2.3, smoothstep( 76.4, 77.4, - vGalleryPoolPos.z ) );
@@ -1428,7 +1431,7 @@ const WEB_FRAG = /* glsl */ `
     float lace = smoothstep( 0.26, 0.44, gFbm( vec2( u * 34.0 + seed, v * 26.0 + seed ) ) + 0.1 );
     float hem = exp( - pow( d / 0.016, 2.0 ) ) * smoothstep( 0.3, 0.5, gNoise( vec2( u * 7.0 + seed, 9.0 ) ) + 0.15 );
     float gap = smoothstep( 0.02, 0.2, gNoise( vec2( u * 2.6 + seed * 1.7, seed ) ) );
-    return ( 0.5 * body * holes * lace * fibre * weave * fold * ( 1.0 - 0.6 * t ) + 0.3 * hem ) * gap * smoothstep( 0.0, 0.03, u ) * smoothstep( 1.0, 0.97, u )
+    return ( 0.65 * body * holes * lace * fibre * weave * fold * ( 1.0 - 0.6 * t ) + 0.3 * hem ) * gap * smoothstep( 0.0, 0.03, u ) * smoothstep( 1.0, 0.97, u )
       * ( 1.0 - smoothstep( 0.9, 0.99, v ) );
   }
   void main() {
