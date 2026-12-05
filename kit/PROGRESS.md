@@ -2598,6 +2598,7 @@ none
   - 11:38 AM MT: King 7 pass S first clay head (MT) opened beside T-E: stand-in: a face with lids, nose, mouth; eyes empty hollows, jaw wide and sagging, ears lumps at jaw height; note owed.
   - 11:38 AM MT: the hundred-and-thirty-eighth status: within its 30 minutes; a memory cut, its card read late; six reports since 11:17 AM MT, one a final in parts; five stills opened beside their keys; clock ticked.
   - 11:43 AM MT: compaction, the hundred-and-sixty-ninth; the picture check passed. Cut ~11:42 AM MT, by a kept step's clock, in Status 138's turn, after its tick; card read whole first.
+  - 11:56 AM MT: compaction, the hundred-and-seventieth; the picture check passed. Cut ~11:51 AM MT, by a kept step's clock, in Status 138's turn, after its tick; fault: card read late, after three pushed commits, NB kept, nine files attached.
 
 ## From planning (Dec 1, 2026)
 
