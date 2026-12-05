@@ -44,13 +44,13 @@ export const KEYROOM_LOOK = {
     // look round 9 (the lead: flat brown; S07: pale warm sandstone)
     wall: [0.2, 0.16, 0.11],
     // look round 7 (S07: the floor dark brown under the pale block)
-    floor: [0.085, 0.061, 0.037],
-    shelf: [0.22, 0.175, 0.12],
+    floor: [0.053, 0.038, 0.023],
+    shelf: [0.15, 0.12, 0.082],
     slab: [0.2, 0.16, 0.11],
     // look round 7 (S07: a pale block with a light top; a dark doorway recess)
     // look round 9 (the lead: pale yellow, no texture; S07: the walls' own sandstone, rough)
     // look round 10 (S07: the pedestal's top the palest stone, L 73.5 by code; ours 43)
-    pedestal: [0.27, 0.218, 0.15],
+    pedestal: [0.19, 0.153, 0.106],
     door: [0.11, 0.085, 0.057],
   } as Readonly<Record<'wall' | 'floor' | 'shelf' | 'slab' | 'pedestal' | 'door', readonly [number, number, number]>>,
   /** The bottom of the joints between the walls' facing blocks: dark. */
@@ -85,17 +85,17 @@ export const KEYROOM_LOOK = {
   /** The flame's colours on this unit's own copies of the shared plume materials: yellow-white at the heart (S07). */
   flameCoreHex: [0xffe9a8, 0xffb648, 0xff7a14] as readonly [number, number, number],
   /** A flame is brighter than the stone it lights: the core's and the outer body's colours times these (before the picture's tone curve). */
-  flameGain: [4.6, 3.4] as readonly [number, number],
+  flameGain: [3.6, 3.4] as readonly [number, number],
   /** Look round 5: the plume's crest across its card (a floor and a span; the shared plume has 0.30 and 0.62). */
   flameCrest: [0.68, 0.32] as readonly [number, number],
   /** Look round 5: where across its card the plume's sides fall away (the shared plume has 0.45 to 1.0): a narrower flame. */
-  flameSide: [0.3, 0.95] as readonly [number, number],
+  flameSide: [0.2, 0.62] as readonly [number, number],
   /** Look round 5: the share of the card's height at which the flame begins (the torch's head stands at about 0.23 of it). */
   flameRoot: [0.17, 0.26] as readonly [number, number],
   /** Look round 5: how much higher on its card the pale core begins than the outer body (the blue root shows under it). */
   flameCoreRootLift: 0.18,
   /** Look round 5 (S07): the blue of the flame's root, linear. It is fire: it goes out with the flame. */
-  flameRootBlueLinear: [0.1, 0.28, 1.1] as readonly [number, number, number],
+  flameRootBlueLinear: [0.06, 0.2, 0.9] as readonly [number, number, number],
   /** Hanging dust before the far door: number of soft puffs, the opacity of one, and the share of the fire colour. */
   doorHazePuffs: 34,
   doorHazeOpacity: 0.02,
@@ -180,13 +180,13 @@ export const KEYROOM_LOOK = {
    * place on the spike (no picture, no file): cells a metre across and along, and the share of the crust's colour
    * left where it is worn through. Only on the spikes (metal at the bank's height under the slab); it is colour, not light.
    */
-  spikeWear: { acrossPerM: 58, alongPerM: 3.2, bareShare: 0.16, edge: [0.38, 0.56] as readonly [number, number] },
+  spikeWear: { acrossPerM: 58, alongPerM: 3.2, bareShare: 0.1, edge: [0.41, 0.59] as readonly [number, number] },
   /** Look round 5 (S07): a spike darkens toward its tip by this share. */
   spikeTipDark: 0.45,
   /** Look round 6 (S07: dull verdigris with one line of sheen; round 5's film had 10.3% green against S07's 2.9%): greyer, darker crust, a smoother skin. */
   // look round 7 (the lead: matte bronze with verdigris, lighter, no white glints)
   // look round 10 (S07's lit side measures L 56.5; ours 34.7): a paler crust; the shade comes from the bank
-  spikeVerdigrisLinear: [0.86, 1.98, 4.3] as readonly [number, number, number],
+  spikeVerdigrisLinear: [0.98, 2.25, 4.9] as readonly [number, number, number],
   spikeStreakLinear: [0.9, 1.6, 2.1] as readonly [number, number, number],
   // look round 10 (S07: a small bright highlight down each lit side)
   spikeRoughness: 0.33,
@@ -237,7 +237,7 @@ export const KEYROOM_LOOK = {
   hewnStain: 0.5,
   /** Look round 4: dust on what faces up (the pedestal's top, the shelf, ledges, the flags): its most, and its lift. */
   hewnDust: 0.7,
-  hewnDustLift: 5.0,
+  hewnDustLift: 8.6,
   /**
    * Look round 5: the soot stain on the ledge under the gears (S07), made in the stone's shader so it has no edge:
    * its middle and half sizes on the ledge's top (m; the ledge is KEYROOM_FORMS.shelf, top at y -2.68), and the
@@ -739,7 +739,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn52';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn53';
   material.needsUpdate = true;
 }
 
@@ -878,6 +878,6 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_34';
+  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_36';
   material.needsUpdate = true;
 }
