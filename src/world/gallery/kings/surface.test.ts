@@ -52,13 +52,13 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     const k1 = kingTuneForSlot('left_1');
     expect(k1.finish).toBeDefined();
     expect(k1.contrast).toBeGreaterThan(KING_TUNE_DEFAULT.contrast);
-    expect(k1.enamelSaturation).toBe(KING_TUNE_DEFAULT.enamelSaturation);
+    expect(k1.enamelSaturation).toBeLessThan(KING_TUNE_DEFAULT.enamelSaturation); // round 19: the collar's paint calmer than the default's
     // round 19: the contrast is held to the gold alone, and the paint's own gain brings the robe's blue up
     expect(k1.finish?.paintContrast).toBe(0);
     expect(k1.enamelGain).toBeGreaterThan(KING_TUNE_DEFAULT.enamelGain);
     expect(k1.blueLift).toBe(KING_TUNE_DEFAULT.blueLift);
     expect(k1.saturation).toBe(KING_TUNE_DEFAULT.saturation);
-    expect(k1.finish?.roughnessFloor).toBeLessThan(KING_SATIN.roughnessFloor);
+    expect(k1.finish?.roughnessFloor).toBeCloseTo(0.32, 5); // round 19: raised to steady the reflections that wandered
     expect(k1.finish?.grainRoughness).toBe(0);
     for (const slot of ['left_2', 'left_3', 'left_4', 'right_1', 'right_2', 'right_3', 'right_4']) {
       expect(kingTuneForSlot(slot).finish).toBeUndefined();
