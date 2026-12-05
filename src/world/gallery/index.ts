@@ -430,13 +430,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     }
   });
 
-  // each gold's own capture: the frame in hand with every fire whole, whatever eye was drawn last (round 29A)
-  envCapture?.setWholeFiresHook((on) => {
-    if (on) applyLit(lastLit, lastTimeS, WHOLE);
-    else applyLit(lastLit, lastTimeS);
-    group.updateMatrixWorld(true);
-  });
-
   if (typeof window !== 'undefined') {
     (window as unknown as Record<string, unknown>).__DTE_GALLERY_TORCHES__ = setLitTorches;
     // what the capture last did (counts of captures), for the determinism measure

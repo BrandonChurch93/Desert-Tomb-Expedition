@@ -403,12 +403,6 @@ export interface GalleryEnvCapture {
    * torches at tick 0 and nothing of the frame in hand) and with false after it (back to the frame in hand).
    */
   readonly setCanonicalHook: (hook: ((on: boolean) => void) | null) => void;
-  /**
-   * Each gold's own capture is taken of the frame in hand, but with every fire whole: called with true before those
-   * captures and with false after them. Without it they held the fires' shares of whatever eye was drawn last, so
-   * one view came out two ways by what was drawn before it (round 29A, `tools/still-fresh.test.mjs`).
-   */
-  readonly setWholeFiresHook: (hook: ((on: boolean) => void) | null) => void;
   /** A loader's sum of its light sheets, made again before and after a capture so it follows the hook. */
   readonly registerFlush: (flush: (renderer: THREE.WebGLRenderer) => void) => void;
   readonly setTier: (tier: string) => void;
@@ -521,7 +515,6 @@ export function createGalleryEnvCapture(
   let perGoldCaptureCount = 0;
 
   let canonicalHook: ((on: boolean) => void) | null = null;
-  let wholeFiresHook: ((on: boolean) => void) | null = null;
   let fireSeed = 0;
   let fireTick = 0;
   let firePositions: readonly (readonly [number, number, number])[] = [];
@@ -607,8 +600,12 @@ export function createGalleryEnvCapture(
    * (not the walker's place, not the carried torch, not the time within a flicker, not an earlier capture).
    * Everything in the scene outside the hall is hidden, the hall is put at tick 0, and what the hall's surfaces
    * mirror is switched off, so a capture never holds an earlier capture. Returns what puts the frame back.
+   *
+   * `mirrorOff` false (each gold's own capture, round 30A): the hall's surfaces keep what they mirror, which the
+   * caller has put on the hall's own capture for every one of them; that capture was itself taken here, so
+   * nothing of an earlier draw comes in with it.
    */
-  const enterCanonical = (renderer: THREE.WebGLRenderer, scene: THREE.Scene): (() => void) => {
+  const enterCanonical = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, mirrorOff = true): (() => void) => {
     const hidden: THREE.Object3D[] = [];
     let node: THREE.Object3D | null = firePointsGroup.parent;
     while (node && node.parent) {
@@ -621,9 +618,11 @@ export function createGalleryEnvCapture(
       node = node.parent;
     }
     const kept: [THREE.MeshStandardMaterial, number][] = [];
-    for (const mat of materials) {
-      kept.push([mat, mat.envMapIntensity]);
-      mat.envMapIntensity = 0;
+    if (mirrorOff) {
+      for (const mat of materials) {
+        kept.push([mat, mat.envMapIntensity]);
+        mat.envMapIntensity = 0;
+      }
     }
     canonicalHook?.(true);
     placeFirePoints(0);
@@ -713,39 +712,40 @@ export function createGalleryEnvCapture(
           for (const mat of target.materials) applyEnv(mat, zoneEnvTarget.texture, mirror);
         }
 
-        wholeFiresHook?.(true);
-        for (const flush of flushes) flush(renderer);
+        // round 30A (the audit's builder): each gold's own capture is taken inside the hall's canonical state, as the
+        // hall's capture is: the hall alone at tick 0 with every fire whole, nothing of the frame in hand. While the
+        // captures are taken every gold mirrors the hall's capture; a gold's own capture is put on it only after
+        // the last one is taken, so no capture holds another gold's capture, whatever the order or the draw before.
+        const taken: Array<[GoldCaptureTarget, THREE.WebGLRenderTarget]> = [];
+        const leave = enterCanonical(renderer, scene, false);
+        try {
+          for (const target of goldTargets.values()) {
+            const dx = target.position[0] - camPos.x;
+            const dy = target.position[1] - camPos.y;
+            const dz = target.position[2] - camPos.z;
+            if (dx * dx + dy * dy + dz * dz > nearSq) continue;
 
-        for (const target of goldTargets.values()) {
-          const dx = target.position[0] - camPos.x;
-          const dy = target.position[1] - camPos.y;
-          const dz = target.position[2] - camPos.z;
-          if (dx * dx + dy * dy + dz * dz > nearSq) {
-            if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
-            for (const mat of target.materials) applyEnv(mat, zoneEnvTarget.texture, mirror);
-            continue;
+            const wasVisible = target.object.visible;
+            target.object.visible = false;
+            try {
+              goldCubeCamera.position.set(target.position[0], target.position[1], target.position[2]);
+              goldCubeCamera.update(renderer, scene);
+              taken.push([target, pmrem.fromCubemap(goldCubeTarget.texture)]);
+            } finally {
+              target.object.visible = wasVisible;
+            }
           }
-
-          const wasVisible = target.object.visible;
-          target.object.visible = false;
-          try {
-            goldCubeCamera.position.set(target.position[0], target.position[1], target.position[2]);
-            goldCubeCamera.update(renderer, scene);
-            const nextGold = pmrem.fromCubemap(goldCubeTarget.texture);
-            if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 1.0;
-            for (const mat of target.materials) applyEnv(mat, nextGold.texture, goldMirror);
-            perGoldEnvTargets.get(target.id)?.dispose();
-            perGoldEnvTargets.set(target.id, nextGold);
-            capturedGold += 1;
-            perGoldCaptureCount += 1;
-          } finally {
-            target.object.visible = wasVisible;
-          }
+        } finally {
+          leave();
         }
-
-        wholeFiresHook?.(false);
-        for (const flush of flushes) flush(renderer);
-        scene.updateMatrixWorld(true);
+        for (const [target, nextGold] of taken) {
+          if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 1.0;
+          for (const mat of target.materials) applyEnv(mat, nextGold.texture, goldMirror);
+          perGoldEnvTargets.get(target.id)?.dispose();
+          perGoldEnvTargets.set(target.id, nextGold);
+          capturedGold += 1;
+          perGoldCaptureCount += 1;
+        }
       } else if (zoneEnvTarget) {
         for (const target of goldTargets.values()) {
           if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
@@ -776,6 +776,8 @@ export function createGalleryEnvCapture(
 
   firstDrawn.onBeforeRender = (renderer, scene, camera) => {
     if (capturing) return;
+    // round 30A (the audit's builder): a draw that asks for no capture sums no sheets here either
+    if ((scene as THREE.Scene).userData?.skipEnvCapture === true) return;
     for (const flush of flushes) flush(renderer as THREE.WebGLRenderer);
     update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
   };
@@ -804,9 +806,6 @@ export function createGalleryEnvCapture(
     },
     setCanonicalHook: (hook) => {
       canonicalHook = hook;
-    },
-    setWholeFiresHook: (hook) => {
-      wholeFiresHook = hook;
     },
     registerFlush: (flush) => {
       flushes.push(flush);
