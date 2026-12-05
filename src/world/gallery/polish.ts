@@ -42,7 +42,8 @@ export const GALLERY_POLISH = {
   /** How far a king stands from its plinth's middle toward the wall (m). */
   kingInsetM: 0.3,
   /** Foreground: share of the floor's light left nearest the entrance, and the z span over which it comes back. */
-  foreKeep: 0.36,
+  // round 28A: 0.42 -> 0.39
+  foreKeep: 0.39,
   /** Round 23A: the glow of a burning torch on the rim of its own bowl (linear, added). */
   // round 28A: 0.5 -> 0.3, on the rim only: LOOK's holder reads dark against its lit shaft
   bowlGlow: 0.3,
@@ -284,7 +285,7 @@ export function applyGalleryGrounding(
         // round 28A (the lead: LOOK's foreground is dark and nearly neutral, warm only where a fire's light falls):
         // out of the fires' pools the floor's light is what the hall throws back, cool and low; it keeps its fire
         // colour inside a pool. No light is added: the sheets' own light, its colour held towards a cool grey.
-        float galleryWarm = mix( 0.28, 1.0, smoothstep( 0.02, 0.5, galleryPool ) );
+        float galleryWarm = mix( 0.36, 1.0, smoothstep( 0.02, 0.5, galleryPool ) );
         galleryLight = mix( dot( galleryLight, vec3( 0.3, 0.5, 0.2 ) ) * vec3( 0.8, 0.93, 1.12 ), galleryLight, galleryWarm );
         float galleryContact = 1.0;
         for ( int i = 0; i < 16; i ++ ) {
@@ -301,7 +302,7 @@ export function applyGalleryGrounding(
         // (past the first bay the floor takes the fires' live light at the old, lower share: the pools there are baked)
         // and towards the walls (the side sand and the corners keep near the old share)
         float galleryLiveFar = max( smoothstep( 75.6, 78.6, - vGalleryPoolPos.z ), 0.8 * smoothstep( 1.5, 2.9, abs( vGalleryPoolPos.x ) ) );
-        float galleryLive = mix( uPoolShape.w, 0.45, galleryLiveFar ) * galleryContact * galleryCorner;
+        float galleryLive = mix( uPoolShape.w, 0.32, galleryLiveFar ) * galleryContact * galleryCorner;
         // round 20: past the lit bays the floor falls away towards the dark end
         galleryGround *= galleryContact * galleryFore * mix( 1.0, 0.5, smoothstep( 77.5, 83.0, - vGalleryPoolPos.z ) );`;
     const plinthBlock = `
