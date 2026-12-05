@@ -22,10 +22,10 @@ LAPIS_SRGB8 = (9, 42, 120)          # the stone's own colour (the old map held T
 LAPIS_ROUGH8 = 112                   # the stone polished but not wet (it stood at 87 and took a pale sheen from the fire)
 GOLD_TINT = (0.93, 0.975, 0.80)        # nearer yellow: at gallery.look the gold's green over red stood at 0.44-0.54 where the LOOK key has 0.52-0.58 and T-D 0.65 (round 8 had it at 1.0, 0.87, 0.68: orange copper)
 ROBE_GOLD_DEEPER = (0.97, 0.93, 0.77)   # the robe's gold bands, a little deeper than the body's gold (they stood cream under the fire in gallery.test)
-BODY_EVEN, PATCH_DARK = 0.55, 0.05          # round 12: how much of the old map's own change of tone is kept; how brown the slow tarnish patches go (0.14 before)
+BODY_EVEN, PATCH_DARK = 0.30, 0.0          # round 12: how much of the old map's own change of tone is kept; how brown the slow tarnish patches go (0.14 before)
 WEAR_BRIGHT, RECESS_DARK = 0.13, 0.68      # round 11: the high points rubbed brighter; how brown the recesses go
-SCRATCH_SETS, SCRATCH_PITCH, SCRATCH_TONE, SCRATCH_ROUGH = 7, 0.0045, 0.05, 0.05   # fine scratches: directions, metres between lines, their tone and their roughness
-GOLD_ROUGH_ADD8 = 12                  # the planes that face the fire take a brighter light
+SCRATCH_SETS, SCRATCH_PITCH, SCRATCH_TONE, SCRATCH_ROUGH = 7, 0.0045, 0.008, 0.008   # fine scratches: directions, metres between lines, their tone and their roughness
+GOLD_ROUGH_ADD8 = -14                  # the planes that face the fire take a brighter light
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
 LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0030   # metres under the eye's middle where the lids meet, and the line's half width
@@ -42,11 +42,16 @@ BROW_LINE, EYE_EDGE = 0.22, 0.72    # round 11: how brown the cut under the brow
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 COLLAR_GRAIN = 0.13
+# round 15 (T-D: a deep polished gold: clear soft reflections, a darker bronze shade in the hollows, fine pits; no brush streaks or smudges)
+HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.55, 0.06   # metres off the skin where other skin is looked for, within what radius; how bronze a hollow goes; how much rougher
+BRONZE_SRGB8 = (96.0, 56.0, 22.0)
+PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.030, 0.0055, 0.00055, 0.22, 0.14, 0.5   # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
+COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (48, 71, 189), (127, 69, 74), (46, 127, 127)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
 HEAD_EVEN, HEAD_FLAT = 0.25, 0.92          # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
-HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.040, 0.85   # round 14: metres, share
+HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.050, 1.0   # round 14: metres, share
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
-HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00062   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
+HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00040   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
 HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.30, 0.035, 0.07    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
 LEAVES_ROW, LEAF_SHADE = 5, 0.5      # leaves in a row of the crown; how much of its light a leaf loses right beside the edge of the leaf that lies over it
 EYE_ROUGHER8 = 6                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
@@ -239,6 +244,22 @@ for _ in range(4):
     cav = 0.5 * cav + 0.5 * avg(cav[:, None])[:, 0]
 cav /= np.percentile(np.abs(cav), 93)
 cav = np.clip(cav, -1, 1)[wid]
+# round 15: the wide hollows (under the collar, between the arms, by the neck): how much other skin stands near a point held off the skin
+_tp, _ta = [], []
+for d_ in prims[:5]:
+    T_ = d_['POSITION'][d_['I']].astype(np.float64)
+    _tp.append(T_); _ta.append(0.5 * np.linalg.norm(np.cross(T_[:, 1] - T_[:, 0], T_[:, 2] - T_[:, 0]), axis=1))
+_tp, _ta = np.concatenate(_tp), np.concatenate(_ta)
+_rng = np.random.default_rng(15)
+_n_s = 400000
+_pick = _rng.choice(len(_ta), _n_s, p=_ta / _ta.sum())
+_bc = _rng.dirichlet((1, 1, 1), _n_s)
+_cloud = (_tp[_pick] * _bc[:, :, None]).sum(1)
+_cnt = cKDTree(_cloud).query_ball_point(Pw + HOLLOW_PROBE * Nw, HOLLOW_R, return_length=True)
+hollow_w = np.clip(_cnt / (_n_s / _ta.sum() * np.pi * HOLLOW_R ** 2 * 1.2), 0, 1)
+for _ in range(3):
+    hollow_w = 0.5 * hollow_w + 0.5 * avg(hollow_w[:, None])[:, 0]
+log['hollows'] = {'probe_m': HOLLOW_PROBE, 'radius_m': HOLLOW_R, 'share_of_vertices_over_half': float((hollow_w > 0.5).mean()), 'mean': float(hollow_w.mean())}
 rows, cols, val, exact = raster(gold['TEXCOORD_0'], gold['I'], np.concatenate([G, cav[:, None], gold['NORMAL'], gold['TANGENT']], 1), RES, expand=0.0)
 Pg, c = val[:, :3].astype(np.float64), val[:, 3].astype(np.float64)
 metal = orm[rows, cols, 2] > 150
@@ -266,7 +287,7 @@ patch = np.clip(waves(Pg, 23, n=12, lo=0.07, hi=0.30) * 1.6 - 0.25, 0, 1)       
 k_dark = np.clip(RECESS_DARK * cp ** 0.8 + PATCH_DARK * patch, 0, 0.88)
 k_dark = np.where(head_t, np.minimum(k_dark, FACE_CREASE_CAP), k_dark)
 a_new = a * (1 - k_dark[:, None]) + brown[None] * k_dark[:, None] * 0.75
-a_new *= (1 + 0.08 * tone + 0.03 * grain + WEAR_BRIGHT * cn)[:, None]
+a_new *= (1 + 0.04 * tone + 0.012 * grain + WEAR_BRIGHT * cn)[:, None]
 # round 11 (T-D: polished, darker in the recesses, fine scratches, wear on the high points): fine scratches laid by each texel's place, in a few
 # directions, each a thin bright or dull hair; the high points are rubbed brighter and smoother
 def scratch_field(P_):
@@ -286,6 +307,8 @@ def scratch_field(P_):
     return np.clip(scr_, -1, 1)
 
 
+hollow = hollow_w[cKDTree(Pw).query(Pg)[1]]
+a_new = a_new * (1 - HOLLOW_DARK * hollow[:, None]) + np.array(BRONZE_SRGB8)[None] * HOLLOW_DARK * hollow[:, None]
 scr = scratch_field(Pg)
 a_new *= (1 + SCRATCH_TONE * scr)[:, None]
 a_new *= np.array(GOLD_TINT)[None]
@@ -295,7 +318,7 @@ o_new[:, 1] = np.where(metal, np.median(o[metal, 1]) + (1 - (1 - ARM_EVEN) * arm
 o_new[:, 0] *= 1 - np.where(head_t, 0.15, 0.40) * cp
 o_new[head_t, 0] = 238 - 70 * cp[head_t]
 o_new[:, 1] = np.where(metal & head_t, np.median(o[metal, 1]) + HEAD_EVEN * (o_new[:, 1] - np.median(o[metal, 1])), o_new[:, 1])
-o_new[:, 1] += GOLD_ROUGH_ADD8 + 255 * (0.22 * cp - 0.09 * cn + 0.04 * tone + 0.015 * grain + 0.09 * patch + SCRATCH_ROUGH * np.abs(scr))
+o_new[:, 1] += GOLD_ROUGH_ADD8 + 255 * (0.22 * cp - 0.09 * cn + 0.02 * tone + 0.008 * grain + 0.02 * patch + SCRATCH_ROUGH * np.abs(scr))
 # hammered and worn (T-D, round 10: the gold was one smooth gloss): shallow dishes side by side, each a hammer's blow, laid by each texel's place on the
 # figure; the ridges between them are rubbed bright and the dishes' floors are a little duller and darker
 rng_h = np.random.default_rng(31)
@@ -330,6 +353,26 @@ nrm[rows[metal], cols[metal]] = np.clip(nb[metal] * 127.5 + 127.5, 0, 255).astyp
 worn = np.clip(1 - h0, 0, 1) ** 2                                             # 1 on the ridges between the blows
 a_new *= (1 + HAMMER_TONE * (worn - 0.35))[:, None]
 o_new[:, 1] += 255 * HAMMER_ROUGH * (0.35 - worn)
+# round 15: fine pits, far apart (T-D), each a small dark hollow with a rough floor
+cell_p = np.floor(Pg / PIT_CELL).astype(np.int64)
+key_p = cell_p[:, 0] * 73856093 ^ cell_p[:, 1] * 19349663 ^ cell_p[:, 2] * 83492791
+ord_p = np.random.default_rng(37).permutation(len(Pg))
+pits_at = Pg[ord_p[np.unique(key_p[ord_p], return_index=True)[1]]]
+pits_at = pits_at[np.random.default_rng(38).random(len(pits_at)) < 0.55]
+tree_p = cKDTree(pits_at)
+def pit(Q):
+    return np.clip(1 - (tree_p.query(Q)[0] / PIT_R) ** 2, 0, 1)
+p0 = pit(Pg)
+k_p = PIT_DEPTH / eps_h * np.where(head_t, PIT_ON_FACE, 1.0)
+nb2 = nrm[rows, cols].astype(np.float64) / 127.5 - 1
+nb2[:, 0] += k_p * (pit(Pg + eps_h * Tg) - p0)
+nb2[:, 1] += k_p * (pit(Pg + eps_h * Bg) - p0)
+nb2 /= np.maximum(np.linalg.norm(nb2, axis=1, keepdims=True), 1e-9)
+nrm[rows[metal], cols[metal]] = np.clip(nb2[metal] * 127.5 + 127.5, 0, 255).astype(np.uint8)
+a_new *= (1 - PIT_DARK * p0 * np.where(head_t, PIT_ON_FACE, 1.0))[:, None]
+o_new[:, 1] += 255 * (PIT_ROUGH * p0 + HOLLOW_ROUGH * hollow)
+o_new[:, 0] *= 1 - 0.45 * hollow
+log['pits'] = {'pits': int(len(pits_at)), 'cell_m': PIT_CELL, 'radius_m': PIT_R, 'depth_m': PIT_DEPTH}
 log['hammer'] = {'blows': int(len(blows)), 'pitch_m': HAMMER_PITCH, 'dish_radius_m': HAMMER_R, 'depth_m': HAMMER_DEPTH, 'on_face': HAMMER_ON_FACE, 'steepest_deg': float(np.degrees(np.arctan(2 * HAMMER_DEPTH / HAMMER_R)))}
 # round 11: the brow's cut line reads dark from far off (T-D: a cut brow line)
 bz_, bdy_, eh_ = g['brow_z'] * s, g['brow_dy'] * s, g['eye_half'] * s
@@ -619,8 +662,11 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
             continue
         md = np.median(alb[r_, c2_, :3], 0).astype(float)
         stone = COLLAR_LAPIS if (md[2] > md[0] and md[2] > 1.2 * md[1]) else (COLLAR_RED if md[0] > md[2] else COLLAR_TURQ)
+        own_band = d_['POSITION'][d_['I'][tm_ & (tl_ == c_)]][:, :, 1].min() > bt_ - 0.80
+        if own_band:
+            stone = COLLAR15_LAPIS if stone == COLLAR_LAPIS else (COLLAR15_RED if stone == COLLAR_RED else COLLAR15_TURQ)
         sp = 1.6 * waves(v_[:, :3].astype(np.float64), 71, n=16, lo=0.004, hi=0.014) + COLLAR_GRAIN / 0.12 * 1.3 * waves(v_[:, :3].astype(np.float64), 73, n=24, lo=0.0060, hi=0.0110)   # round 14 (T-D: a fine grained inlay): grains 3 to 6 mm across, by each texel's place (texel by texel, and finer than the sheet's texels, it drew as streaks where the sheet is stretched)
-        coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(np.array(stone)[None] * (1 + 0.12 * sp)[:, None], 0, 255).astype(np.uint8), (235, COLLAR_STONE_ROUGH8, 0)))
+        coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(np.array(stone)[None] * (1 + (0.035 * waves(v_[:, :3].astype(np.float64), 75, n=12, lo=0.012, hi=0.030) if own_band else 0.12 * sp))[:, None], 0, 255).astype(np.uint8), (235, COLLAR_STONE_ROUGH8, 0)))
         if d_['POSITION'][d_['I'][tm_ & (tl_ == c_)]][:, :, 1].min() > bt_ - 0.80:        # the collar's own bands (not the robe's)
             tmp_ = np.zeros((RES, RES, 3), np.float32)
             tmp_[r_, c2_] = coll_jobs[-1][3]
@@ -705,7 +751,7 @@ for sh in sheets['sheets']:
     # the collar lies on the chest and the shoulders now; it was baked as a cone standing off them, and its triangles held that cone's light in patches
     cown = lin[colr, colc]
     cref = (cown[col_nb] * col_w[..., None]).sum(1)
-    img[colr, colc] = rgbm_encode(np.maximum(0.35 * cown + 0.65 * cref, 0.9 * cref), meta['range'])
+    img[colr, colc] = rgbm_encode(cref, meta['range'])      # round 15: the mean only (what was kept of each triangle's own light stood as saw teeth)
     own = lin[br, bc]
     cloth = (lin[rr, rc][bnb] * bwt[..., None]).sum(1)
     bare_log.append({'sheet': sh['file'], 'was': own[bmix[:, 0] > 0.9].mean(0).round(4).tolist(), 'cloth': cloth[bmix[:, 0] > 0.9].mean(0).round(4).tolist()})

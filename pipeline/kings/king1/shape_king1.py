@@ -72,6 +72,9 @@ HAND_TURN_SHARE = 0.85                                # how much of the handle's
 # delivered (its lids, nose, lips, cheeks and jaw); only its breadth by row, its rows down the head and the neck are set to T-D's measures. Rounds 11 to
 # 14's modelling of the face by script is not applied.
 BASE_FACE = True
+WRIST_SLIM, WRIST_SLIM_REACH = 0.16, 0.24           # round 15: how much slimmer the forearm is at the wrist, and over what length up the forearm that fades
+SHOULDER_ROUND_STEPS = 14                            # round 15: pairs of easing and filling steps on the shoulders and upper arms (rounder, no hard edges; the breadth is kept)
+BASE_HANDS = False                                   # round 15 trial: the MPFB base's own hands (filled out in 3c), no built fists
 BASE_HEAD_W, BASE_JAW_W, BASE_JAW_Y = 0.97, 1.075, -0.10   # the head across, of the base's; the jaw across at the mouth's level over that; where (the base's own y)
 EYE_SQUASH, EYE_WIDER, EYE_SQ_REACH, EYE_DOME_FROM, EYE_DOME_KEEP, EYE_BACK = 0.83, 1.40, (0.040, 0.075), 0.020, 0.45, 0.003
 MOUTH_NARROW, NOSE_NARROW, LIPS_FULLER, LIPS_FORWARD = 0.80, 0.89, 0.22, 0.004
@@ -81,7 +84,7 @@ COLLAR_TOP_DOWN = 0.47                               # metres under the bead ban
 # high): it is 0.052 of the height from its top edge to its foot at the front (his was 0.066), its top edge lies 0.309 of the height under the tips at the
 # front's middle (his 0.278) and it rises to the neck's foot at the sides; its bands, from the neck: lapis 0.0058 of the height, red 0.0077, turquoise
 # 0.0077, lapis 0.0093, the gold between them 0.0035 to 0.006. The bands' edges as shares of its length:
-COLLAR_BANDS_TD = (0.03, 0.20, 0.24, 0.43, 0.47, 0.67, 0.71, 0.94)   # round 14 (T-D: narrow, even bands between thin gold rims; his gold lines were 0.06 to 0.135 of the collar's length): the gold rims 0.03 to 0.06
+COLLAR_BANDS_TD = (0.03, 0.185, 0.249, 0.385, 0.462, 0.635, 0.712, 0.94)   # round 14 (T-D: narrow, even bands between thin gold rims; his gold lines were 0.06 to 0.135 of the collar's length): the gold rims 0.03 to 0.06
 COLLAR_FRONT_DOWN, COLLAR_FRONT_HALF_ANGLE, COLLAR_FRONT_FLAT = 0.11, 1.75, 0.45   # metres down its own slope the collar begins at the front's middle; and the angle to each side over which that fades to none
 COLLAR_START_SINK = 0.05                              # metres the collar's inner edge may lie under that level where the shoulder's own skin is lower
 COLLAR_STEEPER_BEHIND = 18.0                          # degrees more it may fall over the shoulders' edge and the back (it stood off the shoulder's fall as a lip)
@@ -397,7 +400,7 @@ for k in range(len(grips)):
     cen = np.array(cen)
     c_ = np.stack([np.interp(dgeo[m], mids, cen[:, i]) for i in range(3)], 1)
     wa = ss(WRIST_AT, WRIST_AT + 0.08, dgeo[m]) * (0.35 + 0.65 * ss(WRIST_AT + 0.06, ELBOW_AT, dgeo[m])) * (1 - 0.75 * ss(ELBOW_AT + 0.04, ARM_REACH - 0.06, dgeo[m])) * (1 - ss(ARM_REACH - 0.20, ARM_REACH, dgeo[m]))   # (and the fullness fades toward the shoulder, which stood as a ball) round 11: the forearm swelled toward the wrist; it is slim at the wrist and fills toward the elbow
-    Pw[m] = c_ + (1 + (ARMS_FULLER - 1) * wa[:, None]) * (Pw[m] - c_)
+    Pw[m] = c_ + ((1 + (ARMS_FULLER - 1) * wa) * (1 - WRIST_SLIM * (1 - ss(WRIST_AT, WRIST_AT + WRIST_SLIM_REACH, dgeo[m]))))[:, None] * (Pw[m] - c_)      # round 15 (T-D: slender wrists): slimmer toward the wrist
     ua_ = (dgeo[m] > ELBOW_AT + 0.06) & (dgeo[m] < ELBOW_AT + 0.16)          # round 12: the upper arm's thickness about its own line, for the report
     log.setdefault('upper_arm_across_m', []).append(float(2 * np.percentile(np.linalg.norm((Pw[m] - c_)[ua_], axis=1), 90)) if ua_.sum() > 5 else None)
     fa_ = (dgeo[m] > WRIST_AT + 0.10) & (dgeo[m] < ELBOW_AT - 0.10)
@@ -664,7 +667,7 @@ Pw = G[first0].copy()
 hand_cut = np.zeros(len(gold['I']), bool)
 tw_ = wid0[gold['I']]
 log['fists'] = []
-for k, F2, dirn, S, stump_r, f_arm, tb_arm, rb_arm in new_hands:
+for k, F2, dirn, S, stump_r, f_arm, tb_arm, rb_arm in ([] if BASE_HANDS else new_hands):
     hand_cut |= (mainw[tw_] & (arm_of[tw_] == k) & (dgeo[tw_] < HAND_CUT)).all(1)
     Xf, tri, Mf = build_fist(F2, dirn, S, stump_r, f_arm, tb_arm, rb_arm)
     nf_ = Xf - Mf
@@ -1197,6 +1200,17 @@ for _ in range(JAW_EASE_STEPS):
 mvj_ = w_jw > 1e-3
 log['jaw_eased'] = {'steps': JAW_EASE_STEPS, 'vertices': int(mvj_.sum()), 'largest_move_m': float(np.linalg.norm(Pj_[wid0[mvj_]] - G[mvj_], axis=1).max())}
 G[mvj_] = Pj_[wid0[mvj_]]
+# ---- round 15 (T-D: shoulders and upper arms rounded and smooth; his: flat planes with hard edges): the skin there is eased toward its neighbours and
+# filled out again, step by step (the form keeps its breadth; only the edges between neighbouring faces go) ----
+_Ps = G[first0].copy()
+_wr = mainw * ss(0.33, 0.40, np.abs(_Ps[:, 2] - cz)) * ss(-0.99, -0.92, _Ps[:, 1]) * (1 - ss(-0.46, -0.40, _Ps[:, 1]))
+_before = _Ps.copy()
+for _ in range(SHOULDER_ROUND_STEPS):
+    _Ps = _Ps + 0.50 * _wr[:, None] * (wavg(_Ps) - _Ps)
+    _Ps = _Ps - 0.52 * _wr[:, None] * (wavg(_Ps) - _Ps)
+_mv = (_wr[wid0] > 0) & main
+G[_mv] = _Ps[wid0][_mv]
+log['shoulders_round'] = {'steps': SHOULDER_ROUND_STEPS, 'vertices': int((_wr > 0).sum()), 'largest_move_m': float(np.linalg.norm(_Ps - _before, axis=1).max())}
 # ---- round 15: the head's ratios, by code, as they are taken from T-D's sheet (td_face in the round's notes): the outline row by row as seen from
 # T-D's turn (his first figure stands turned about 14 degrees), the skull's edge carried straight across the ears' rows from the row above the
 # ears to the row under the lobes; the features from the skin itself ----
