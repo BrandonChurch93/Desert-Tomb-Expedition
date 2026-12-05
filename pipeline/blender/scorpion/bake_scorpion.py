@@ -40,13 +40,15 @@ def build_chitin_material(
     bump_strength=0.14,
     joint_axis=None,
     joint_range=(0.0, 0.08),
-    base_rough_min=0.24,
-    base_rough_max=0.33,
-    rim_rough=0.21,
+    base_rough_min=0.23,
+    base_rough_max=0.31,
+    rim_rough=0.19,
     plate_vary_axis=None,
     granule_rows=False,
+    dust_upward=0.0,
+    pale_inner_teeth=False,
 ):
-    """Round 15 Phase B S09 shell: clean jet-black chitin with satin gloss, no blotches, fine close-up pitting."""
+    """Round 16 Phase B S09 shell: black satin chitin, fine pitting, pale grey mottled dust on upward faces, crisp rims."""
     mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -168,7 +170,7 @@ def build_chitin_material(
     nt.links.new(edge_scale.outputs["Value"], ridge_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], ridge_mix.inputs[6])
 
-    # Tight crevice AO for slightly rougher seams (no dusty colour patches!)
+    # Tight crevice AO for slightly rougher seams
     ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
     ao.samples = 12
     ao.inputs["Distance"].default_value = 0.18
@@ -181,9 +183,74 @@ def build_chitin_material(
     crevice_mask.inputs["To Max"].default_value = 0.0
     nt.links.new(ao.outputs["AO"], crevice_mask.inputs["Value"])
 
-    nt.links.new(ridge_mix.outputs[2], bsdf.inputs["Base Color"])
+    # Upward-facing pale grey mottled dusty patches (S09: forearm's flat top, carapace dome's top)
+    final_color_out = ridge_mix.outputs[2]
+    dust_fac_out = None
+    if dust_upward > 0.0:
+        sep_n = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(geom.outputs["Normal"], sep_n.inputs["Vector"])
 
-    # SATIN GLOSS roughness (0.24..0.33 on plates, 0.21 on raised rims, 0.46 in tight crevices — NEVER mirror, NEVER matt)
+        up_mask = nt.nodes.new("ShaderNodeMapRange")
+        up_mask.clamp = True
+        up_mask.inputs["From Min"].default_value = 0.56
+        up_mask.inputs["From Max"].default_value = 0.90
+        up_mask.inputs["To Min"].default_value = 0.0
+        up_mask.inputs["To Max"].default_value = 1.0
+        nt.links.new(sep_n.outputs["Z"], up_mask.inputs["Value"])
+
+        dust_noise = nt.nodes.new("ShaderNodeTexNoise")
+        dust_noise.inputs["Scale"].default_value = 4.6
+        dust_noise.inputs["Detail"].default_value = 6.0
+        dust_noise.inputs["Roughness"].default_value = 0.62
+        nt.links.new(texcoord.outputs["Object"], dust_noise.inputs["Vector"])
+
+        dust_ramp = nt.nodes.new("ShaderNodeValToRGB")
+        dust_ramp.color_ramp.elements[0].position = 0.36
+        dust_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+        dust_ramp.color_ramp.elements[1].position = 0.64
+        dust_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+        nt.links.new(dust_noise.outputs["Fac"], dust_ramp.inputs["Fac"])
+
+        dust_mul = nt.nodes.new("ShaderNodeMath")
+        dust_mul.operation = "MULTIPLY"
+        dust_mul.use_clamp = True
+        nt.links.new(up_mask.outputs["Result"], dust_mul.inputs[0])
+        nt.links.new(dust_ramp.outputs["Color"], dust_mul.inputs[1])
+
+        dust_gain = nt.nodes.new("ShaderNodeMath")
+        dust_gain.operation = "MULTIPLY"
+        dust_gain.use_clamp = True
+        nt.links.new(dust_mul.outputs["Value"], dust_gain.inputs[0])
+        dust_gain.inputs[1].default_value = dust_upward
+        dust_fac_out = dust_gain.outputs["Value"]
+
+        dust_mix = nt.nodes.new("ShaderNodeMix")
+        dust_mix.data_type = "RGBA"
+        # Pale dusty warm-grey matching S09's upward-facing dust patches
+        dust_mix.inputs[7].default_value = (0.145, 0.132, 0.118, 1.0)
+        nt.links.new(dust_fac_out, dust_mix.inputs[0])
+        nt.links.new(final_color_out, dust_mix.inputs[6])
+        final_color_out = dust_mix.outputs[2]
+
+    if pale_inner_teeth:
+        # Pale dusty highlight along the inner toothed gap between the two mouthparts
+        tooth_ramp = nt.nodes.new("ShaderNodeValToRGB")
+        tooth_ramp.color_ramp.elements[0].position = 0.54
+        tooth_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+        tooth_ramp.color_ramp.elements[1].position = 0.63
+        tooth_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+        nt.links.new(geom.outputs["Pointiness"], tooth_ramp.inputs["Fac"])
+
+        tooth_mix = nt.nodes.new("ShaderNodeMix")
+        tooth_mix.data_type = "RGBA"
+        tooth_mix.inputs[7].default_value = (0.20, 0.18, 0.15, 1.0)
+        nt.links.new(tooth_ramp.outputs["Color"], tooth_mix.inputs[0])
+        nt.links.new(final_color_out, tooth_mix.inputs[6])
+        final_color_out = tooth_mix.outputs[2]
+
+    nt.links.new(final_color_out, bsdf.inputs["Base Color"])
+
+    # SATIN GLOSS roughness (0.22..0.31 on plates, 0.19 on raised rims, 0.46 in crevices, 0.66 on pale dusty patches)
     rough_base = nt.nodes.new("ShaderNodeMapRange")
     rough_base.clamp = True
     rough_base.inputs["From Min"].default_value = 0.15
@@ -204,7 +271,16 @@ def build_chitin_material(
     nt.links.new(crevice_mask.outputs["Result"], rough_crev.inputs[0])
     nt.links.new(rough_keel.outputs[0], rough_crev.inputs[2])
 
-    nt.links.new(rough_crev.outputs[0], bsdf.inputs["Roughness"])
+    final_rough_out = rough_crev.outputs[0]
+    if dust_fac_out is not None:
+        rough_dust = nt.nodes.new("ShaderNodeMix")
+        rough_dust.data_type = "FLOAT"
+        rough_dust.inputs[3].default_value = 0.66
+        nt.links.new(dust_fac_out, rough_dust.inputs[0])
+        nt.links.new(final_rough_out, rough_dust.inputs[2])
+        final_rough_out = rough_dust.outputs[0]
+
+    nt.links.new(final_rough_out, bsdf.inputs["Roughness"])
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
@@ -402,12 +478,12 @@ def bake_pbr_maps(part_objs, mats):
         o.location = saved_locs[o.name]
     bpy.context.view_layer.update()
 
-    # Pack ORM: R = AO (floor 0.28), G = Roughness (satin gloss 0.20..0.54), B = 0.0
+    # Pack ORM: R = AO (floor 0.28), G = Roughness (satin gloss 0.19..0.68 for matte dusty patches), B = 0.0
     ao_arr = np.array(img_ao.pixels[:], dtype=np.float32).reshape((TEX_SIZE, TEX_SIZE, 4))
     rg_arr = np.array(img_rough.pixels[:], dtype=np.float32).reshape((TEX_SIZE, TEX_SIZE, 4))
     orm_arr = np.ones((TEX_SIZE, TEX_SIZE, 4), dtype=np.float32)
     orm_arr[:, :, 0] = np.clip(ao_arr[:, :, 0], 0.28, 1.0)
-    orm_arr[:, :, 1] = np.clip(rg_arr[:, :, 0], 0.20, 0.54)
+    orm_arr[:, :, 1] = np.clip(rg_arr[:, :, 0], 0.19, 0.68)
     orm_arr[:, :, 2] = 0.0
 
     img_orm = new_img("scorpion_orm", "Non-Color")
@@ -516,70 +592,85 @@ def main():
 
     part_objs = [o for o in col_parts.objects if o.type == "MESH"]
 
-    # Clean jet-black satin-gloss chitin across all plates (Round 15 Phase B)
+    # Clean jet-black satin-gloss chitin with pale mottled dust on upward dome faces (Round 16 Phase B)
     mat_body = build_chitin_material(
         name="sc_chitin_body",
         pit_scale=92.0,
-        bump_strength=0.14,
-        base_rough_min=0.24,
-        base_rough_max=0.33,
-        rim_rough=0.21,
+        bump_strength=0.16,
+        base_rough_min=0.22,
+        base_rough_max=0.31,
+        rim_rough=0.19,
         granule_rows=False,
+        dust_upward=0.72,
     )
-    # Fine longitudinal granule rows + subtle pitting on claws' arms and palms, as S09
+    mat_chelicera = build_chitin_material(
+        name="sc_chitin_chelicera",
+        pit_scale=92.0,
+        bump_strength=0.14,
+        base_rough_min=0.21,
+        base_rough_max=0.29,
+        rim_rough=0.19,
+        granule_rows=False,
+        dust_upward=0.15,
+        pale_inner_teeth=True,
+    )
+    # Pale dusty flat upper arm face + longitudinal granule rows + fine pitting, as S09
     mat_claw_arm = build_chitin_material(
         name="sc_chitin_claw_arm",
         granule_scale=36.0,
         pit_scale=92.0,
         bump_strength=0.20,
-        base_rough_min=0.25,
-        base_rough_max=0.34,
-        rim_rough=0.22,
+        base_rough_min=0.23,
+        base_rough_max=0.32,
+        rim_rough=0.20,
         granule_rows=True,
+        dust_upward=0.88,
     )
     mat_claw_palm = build_chitin_material(
         name="sc_chitin_claw_palm",
         granule_scale=38.0,
         pit_scale=96.0,
         bump_strength=0.22,
-        base_rough_min=0.24,
-        base_rough_max=0.33,
-        rim_rough=0.21,
+        base_rough_min=0.22,
+        base_rough_max=0.31,
+        rim_rough=0.19,
         granule_rows=True,
+        dust_upward=0.22,
     )
     mat_claw_mov = build_chitin_material(
         name="sc_chitin_claw_mov",
         pit_scale=92.0,
         bump_strength=0.14,
-        base_rough_min=0.23,
-        base_rough_max=0.31,
-        rim_rough=0.20,
+        base_rough_min=0.22,
+        base_rough_max=0.30,
+        rim_rough=0.19,
         granule_rows=False,
     )
     mat_tail = build_chitin_material(
         name="sc_chitin_tail",
         pit_scale=90.0,
-        bump_strength=0.14,
-        base_rough_min=0.23,
-        base_rough_max=0.32,
-        rim_rough=0.20,
+        bump_strength=0.15,
+        base_rough_min=0.22,
+        base_rough_max=0.30,
+        rim_rough=0.19,
         granule_rows=False,
+        dust_upward=0.20,
     )
     mat_leg_femur = build_chitin_material(
         name="sc_chitin_leg_femur",
         pit_scale=94.0,
-        bump_strength=0.13,
-        base_rough_min=0.23,
-        base_rough_max=0.31,
-        rim_rough=0.20,
+        bump_strength=0.14,
+        base_rough_min=0.22,
+        base_rough_max=0.30,
+        rim_rough=0.19,
         granule_rows=False,
     )
     mat_leg_tibia = build_chitin_material(
         name="sc_chitin_leg_tibia",
         pit_scale=96.0,
-        bump_strength=0.13,
-        base_rough_min=0.22,
-        base_rough_max=0.30,
+        bump_strength=0.14,
+        base_rough_min=0.21,
+        base_rough_max=0.29,
         rim_rough=0.19,
         granule_rows=False,
     )
@@ -587,6 +678,7 @@ def main():
     mat_eye = build_eye_material()
     mats = [
         mat_body,
+        mat_chelicera,
         mat_claw_arm,
         mat_claw_palm,
         mat_claw_mov,
@@ -603,6 +695,8 @@ def main():
             o.data.materials.append(mat_telson)
         elif o.name == "scorpion_eyes":
             o.data.materials.append(mat_eye)
+        elif "chelicera" in o.name:
+            o.data.materials.append(mat_chelicera)
         elif "claw_palm" in o.name:
             o.data.materials.append(mat_claw_palm)
         elif "claw_movable" in o.name:
