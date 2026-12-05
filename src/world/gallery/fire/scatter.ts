@@ -31,7 +31,7 @@ export const GALLERY_SCATTER = {
   gain: 1.15,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.04,
-  low: 0.4,
+  low: 0.6,
   lowHeightM: 0.4,
   mound: 0.03,
   fall: 0.15,
@@ -42,8 +42,11 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 28.0,
-  rayLengthM: 6.0,
+  rayGain: 14.0,
+  rayLengthM: 5.2,
+  /** The rays' slant below level, as a tangent: LOOK's left rays 51.2 degrees, right rays 42.7 (measured). */
+  raySlantLeft: 1.244,
+  raySlantRight: 0.923,
 } as const;
 
 const VERT = /* glsl */ `
@@ -74,7 +77,7 @@ const FRAG = /* glsl */ `
   uniform vec4 uDens;  // base, low, low height, mound
   uniform vec4 uShape; // fall, forward, rim, reach
   uniform vec3 uCone;
-  uniform vec2 uRay; // gain of the rays, their length (m)
+  uniform vec4 uRay; // gain of the rays, their length (m), their slant (tangent below level) left and right
   varying vec3 vP;
 
   float h31(vec3 p) {
@@ -149,7 +152,7 @@ const FRAG = /* glsl */ `
     // thin everywhere, a little thicker towards the floor
     float thin = uDens.x * (0.4 + 0.6 / (1.0 + 0.6 * h));
     // the layer low over the floor: even across the aisle, its top rising and falling a little with the slow noise
-    float lowH = uDens.z * (0.4 + 2.5 * billow * billow);
+    float lowH = uDens.z * (0.35 + 3.4 * billow * billow);
     float ax0 = abs(P.x);
     float low = uDens.y * exp(-h / lowH) * (0.04 + midZ) * (0.22 + 1.5 * billow) * (0.75 + 0.25 * smoothstep(0.5, 2.4, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
     // round the sand mound, and in the sand's fall
@@ -207,17 +210,24 @@ const FRAG = /* glsl */ `
       // a flame is no even lamp: between its tongues and over the rim of its bowl the light leaves in rays.
       // They are set by direction alone (no stone makes them): a few rays down and in towards the aisle, thin
       // along the hall, so from any place in the aisle each shows as a shaft slanting down from the flame
+      // round 25A: broad soft shafts, all of one slant (LOOK's, measured: 51 degrees below level on the left, 43 on
+      // the right), that fall from the fires' height on both sides down and in towards the aisle. They are set
+      // side by side across their slant (not spread from a point as a fan), strongest high by their fire, and are
+      // spent in the low dust before the middle of the hall, so the two sides never meet. They show where the dust
+      // hangs: deeper in the hall than the first fires
       float fi = float(i);
-      float down = atan(-l.y, max(inward, 1e-3)); // 0 level towards the aisle, 1.57 straight down
-      // round 22A: soft fans, not beams: more and fainter rays, a wide soft-edged spread from near level down to the floor
-      // round 24A: shafts in the air, not a star round the flame: a narrow sheaf slanting down and in towards the
-      // middle of the hall, that begins a pace off its flame and is long and soft
+      float sgn = sign(T.x);
+      float slant = sgn < 0.0 ? uRay.z : uRay.w;
+      float inwardM = (T.x - P.x) * sgn;
+      float dropM = T.y - P.y;
+      float u = inwardM - dropM / slant; // which shaft of the sheaf: metres across, taken at the flame's height
       float rr = r2 * ir;
-      float s1 = tri(down * 11.0 + fi * 0.37 + 0.006 * uTimeS);
-      float fan = smoothstep(0.5, 0.66, down) * smoothstep(1.0, 0.84, down) * smoothstep(-0.9, 0.4, P.x * sign(T.x)) * step(0.0, inward) * exp(-l.z * l.z / 0.5);
-      float spent = max(0.0, 1.0 - rr / uRay.y);
-      // (a shaft keeps its strength along its length: it does not fall off as the even light does)
-      float shaft = fan * (0.06 + 0.94 * s1 * s1 * s1) * smoothstep(0.45, 1.3, rr) * spent * 0.6 * (r2 + 0.8) / (1.0 + 0.35 * r2);
+      float s1 = tri(u * 2.2 + fi * 0.37 + 0.004 * uTimeS);
+      float sheaf = smoothstep(-0.5, -0.05, u) * smoothstep(1.0, 0.45, u) * exp(-d.z * d.z / 0.7);
+      float spent = clamp(1.0 - dropM * 1.3 / uRay.y, 0.0, 1.0);
+      float hang = smoothstep(-79.2, -83.2, P.z) * smoothstep(0.35, 1.15, P.x * sgn);
+      // (a shaft does not fall off as the even light does: it keeps its strength and is spent along its length)
+      float shaft = sheaf * (0.3 + 0.7 * s1 * s1) * smoothstep(-0.3, 0.2, dropM) * smoothstep(0.3, 0.9, rr) * spent * hang * 0.6 * (r2 + 0.8) / ((1.0 + 0.35 * r2) * max(reach, 0.3));
       // round 20: close round a flame the air is lit all round (the glow round a fire is dust, not bloom)
       // round 22A: no round flat disc about a flame: the lit dust by a fire is uneven, drawn up over the flame with
       // its heat and gone within a hand's reach to the sides
@@ -237,8 +247,8 @@ const FRAG = /* glsl */ `
     // (the rays feed it only a little: where one meets the floor the haze brightens, it does not stand as a wedge)
     float haze = (lightEven + 0.12 * light) * densLow * ds * uGain;
     if (air + haze < 2e-5) discard;
-    // the low haze is sand in the air: paler than the amber of the rays
-    gl_FragColor = vec4(uColor * air + mix(uColor, vec3(1.0, 0.64, 0.34), 0.6) * haze, 1.0);
+    // the low haze is sand in the air: a little paler than the amber of the rays (round 25A: warmer than it was)
+    gl_FragColor = vec4(uColor * air + mix(uColor, vec3(1.0, 0.64, 0.34), 0.35) * haze, 1.0);
   }
 `;
 
@@ -281,7 +291,7 @@ export function createGalleryScatter(seed: number): GalleryScatterRig {
     uColor: { value: new THREE.Vector3(S.color[0], S.color[1], S.color[2]) },
     uDens: { value: new THREE.Vector4(S.base, S.low, S.lowHeightM, S.mound) },
     uShape: { value: new THREE.Vector4(S.fall, S.forward, S.rim, S.reachM) },
-    uRay: { value: new THREE.Vector2(S.rayGain, S.rayLengthM) },
+    uRay: { value: new THREE.Vector4(S.rayGain, S.rayLengthM, S.raySlantLeft, S.raySlantRight) },
     uCone: { value: new THREE.Vector3(GALLERY_SAND_CONE.centre[0], GALLERY_SAND_CONE.centre[1], GALLERY_SAND_CONE.centre[2]) },
     uHall: { value: new THREE.Vector4(4.4, GALLERY_BOUNDS.floorLevel, 3.0, 0) },
   };

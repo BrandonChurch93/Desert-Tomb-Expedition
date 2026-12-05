@@ -382,7 +382,7 @@ export function createGalleryTorchFires(
   const midGeo = createSculptedFlameGeometry(0.132, 0.84, 20, 20);
   const lickGeo = createSculptedFlameGeometry(0.098, 1.04, 18, 18);
   const lick2Geo = createSculptedFlameGeometry(0.090, 0.92, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.14, 1.0, 20, 18);
+  const coreGeo = createSculptedFlameGeometry(0.115, 0.6, 20, 18);
   const glowGeo = new THREE.SphereGeometry(0.44, 16, 12);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
@@ -402,19 +402,19 @@ export function createGalleryTorchFires(
       opacity: 0.62,
       offset: [0, 0, 0] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.45,
+      intensityScale: 1.0,
     },
     {
       geo: midGeo,
       height: 1.08,
       wobble: 0.095,
-      base: 0xffd888,
-      mid: 0xffa838,
+      base: 0xffc060,
+      mid: 0xff9a2c,
       tip: 0xe22e04,
       opacity: 0.84,
       offset: [0.010, 0.016, -0.008] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.75,
+      intensityScale: 1.1,
     },
     {
       geo: lickGeo,
@@ -424,9 +424,9 @@ export function createGalleryTorchFires(
       mid: 0xfc7814,
       tip: 0xd01600,
       opacity: 0.58,
-      offset: [-0.036, 0.032, 0.020] as const,
+      offset: [-0.085, 0.02, 0.05] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.35,
+      intensityScale: 1.2,
     },
     {
       geo: lick2Geo,
@@ -436,9 +436,9 @@ export function createGalleryTorchFires(
       mid: 0xf87012,
       tip: 0xc81400,
       opacity: 0.56,
-      offset: [0.036, 0.026, -0.022] as const,
+      offset: [0.09, 0.01, -0.05] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.3,
+      intensityScale: 1.15,
     },
     {
       geo: coreGeo,
@@ -450,7 +450,7 @@ export function createGalleryTorchFires(
       opacity: 0.74,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 2.6,
+      intensityScale: 2.4,
     },
   ];
 
@@ -729,14 +729,18 @@ export function createGalleryTorchFires(
       // round 19: the keys' flame is near half its column's width across at the heart (measured on S08)
       const widthScale = 1.42 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
       // round 20: the keys' flames stand tall and licking over their bowls
-      const heightScale = st.stretchY * 1.58;
+      // round 25A: LOOK's flame is about one and a half times as tall as it is wide
+      const heightScale = st.stretchY * 1.08;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];
         m.uniforms.uPhase.value = st.phase;
         m.uniforms.uHeat.value = st.heat;
         // round 24A: a tongue that leans (the hall's slow draught), each torch by its own measure
-        (m.uniforms.uSway.value as THREE.Vector2).set(st.swayX - 0.2 - 0.03 * ((i * 7) % 5) / 4, st.swayZ + 0.03);
+        // round 25A: several tongues to a torch: the two side tongues lick away from each other, each its own way
+        const lickX = li === 2 ? -0.2 : li === 3 ? 0.24 : 0;
+        const lickZ = li === 2 ? 0.1 : li === 3 ? -0.12 : 0;
+        (m.uniforms.uSway.value as THREE.Vector2).set(st.swayX - 0.12 - 0.03 * ((i * 7) % 5) / 4 + lickX, st.swayZ + 0.03 + lickZ);
         const mesh = node.flameMeshes[li];
         const lFactor = 1.0 - li * 0.05;
         mesh.scale.set(widthScale, heightScale * lFactor, widthScale);

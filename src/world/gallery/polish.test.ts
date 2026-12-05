@@ -23,7 +23,7 @@ describe('gallery light and air polish (in work)', () => {
     const farZ = Math.min(...unlit.map((t) => t.firePoint[2]));
     const atTorch = galleryPoolGainAt(litTorch.firePoint[0] * GALLERY_POLISH.poolInsetShare, litTorch.firePoint[2], lit);
     const farEnd = galleryPoolGainAt(0, farZ, lit);
-    expect(atTorch).toBeGreaterThan(1.5);
+    expect(atTorch).toBeGreaterThan(1.5 * GALLERY_POLISH.poolLow);
     expect(farEnd).toBeLessThan(GALLERY_POLISH.poolLow + 0.05);
     // no torch lit: no pool anywhere
     expect(galleryPoolGainAt(0, litTorch.firePoint[2], lit.map(() => false))).toBe(GALLERY_POLISH.poolLow);

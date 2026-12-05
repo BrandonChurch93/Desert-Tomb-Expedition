@@ -17,8 +17,9 @@ export const GALLERY_POLISH = {
   poolSigmaM: 1.35,
   poolInsetShare: 0.7,
   /** Gain on the baked firelight between pools and at a pool's middle. */
-  poolLow: 1.0,
-  poolHigh: 1.85,
+  // round 25A: the floor's sheets of d069bfee are about twice as bright on the floor as the ones before them
+  poolLow: 0.55,
+  poolHigh: 1.0,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
   floorLiveDiffuseShare: 1.8,
   /** The sand heap's own share of a live light (round 19: measured in the dark state, hands.test). */
@@ -38,7 +39,7 @@ export const GALLERY_POLISH = {
   /** How far a king stands from its plinth's middle toward the wall (m). */
   kingInsetM: 0.3,
   /** Foreground: share of the floor's light left nearest the entrance, and the z span over which it comes back. */
-  foreKeep: 1.0,
+  foreKeep: 0.85,
   /** Round 23A: the glow of a burning torch on the rim of its own bowl (linear, added). */
   bowlGlow: 0.1,
   foreFromZ: -71.0,
@@ -291,7 +292,9 @@ export function applyGalleryGrounding(
         }
         galleryGround = mix( 1.0, mix( uPoolContact.z, 1.0, 1.0 - exp( - galleryNear / uPoolContact.w ) ), galleryTop );
         float galleryFore = 1.0;
-        float galleryLive = galleryGround;`;
+        // round 25A: a plinth keeps a third of a live light (the carried torch at 16 candela) and half of the new sheets' light
+        float galleryLive = galleryGround * 0.3;
+        galleryGround *= 0.5;`;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
