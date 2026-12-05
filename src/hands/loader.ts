@@ -153,13 +153,13 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       // Ruling B: shader-only sleeve/floor bounce on camera side of hands (0 when torch is out or not carried)
       applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
 
-      // Coarse woven dusty khaki-olive canvas sleeve cuff with readable folds & stitched hem at hands.test
+      // Dusty, worn uneven-weave canvas sleeve cuff with dirt at cuffs/folds & frayed hem threads (Round 16 item 6)
       const canvasTex = createCanvasCuffTextures(20261205, 256);
       for (const t of [canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap]) {
         if (t) {
           t.wrapS = THREE.RepeatWrapping;
-          t.wrapT = THREE.RepeatWrapping;
-          t.repeat.set(4, 3);
+          t.wrapT = THREE.ClampToEdgeWrapping;
+          t.repeat.set(2, 1);
           t.generateMipmaps = true;
           t.minFilter = THREE.LinearMipmapLinearFilter;
           t.magFilter = THREE.LinearFilter;
@@ -169,15 +169,15 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       }
       const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
-        color: new THREE.Color('#7a7664'),
+        color: new THREE.Color('#86847c'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(0.55, 0.55),
+        normalScale: new THREE.Vector2(0.50, 0.50),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.96,
         metalness: 0.0,
-        specularIntensity: 0.08,
-        envMapIntensity: 0.26,
+        specularIntensity: 0.06,
+        envMapIntensity: 0.22,
       });
       applyNearLightKnee(canvasCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
 

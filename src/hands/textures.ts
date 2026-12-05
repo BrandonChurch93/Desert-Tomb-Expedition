@@ -477,60 +477,92 @@ export function createExplorerSkinTextures(seed: number, size = 128): PbrTexture
   };
 }
 
-/** Weathered coarse woven khaki/sand duck-canvas cuff wrap for explorer forearms (scale holds without moiré shimmer). */
+/** Dusty, worn, uneven-weave weathered canvas sleeves with dirt at cuffs/folds and frayed hem threads (Round 16 item 6). */
 export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSet {
-  const salt = hashInts(seed, hashString('hands.cuff'));
-  const gDust = coarseGrid(seed, salt, 8);
-  const gSlub = coarseGrid(seed, salt ^ 0x41c3, 16);
+  const salt = hashInts(seed, hashString('hands.cuff.r16'));
+  const gDust = coarseGrid(seed, salt, 6);
+  const gGrime = coarseGrid(seed, salt ^ 0x2b71, 10);
+  const gSlub = coarseGrid(seed, salt ^ 0x41c3, 18);
+  const gWarp = coarseGrid(seed, salt ^ 0x73e9, 5);
   const albedo = new Uint8Array(size * size * 4);
   const rough = new Uint8Array(size * size * 4);
   const height = new Float32Array(size * size);
-  const threads = 14; // coarse slubbed linen/canvas weave that reads cleanly at hands.test with repeat(4, 3)
+  const threadsU = 22;
+  const threadsV = 19;
 
   for (let y = 0; y < size; y++) {
     const v = y / size;
-    const fy = v * threads;
-    const iy = Math.floor(fy);
-    const ty = fy - iy;
-    // Soft transverse cloth fold shading + distinct double-stitched cuff hem near v = 0..0.14
-    const foldWave = 0.5 + 0.5 * Math.sin(v * Math.PI * 6.0 + 0.4);
+    // Soft irregular transverse cloth folds (darker grime settled inside troughs)
+    const foldWave =
+      0.5 +
+      0.32 * Math.sin(v * Math.PI * 5.0 + 0.6) +
+      0.18 * Math.cos(v * Math.PI * 11.0 - 0.9);
     const hemBand = v < 0.14 ? 1.0 : 0.0;
-    const hemSeam = Math.abs(v - 0.14) < 0.018 ? 1.0 : 0.0;
-    const hemEdgeShadow = Math.abs(v - 0.012) < 0.012 ? 1.0 : 0.0;
+    const hemSeam = Math.abs(v - 0.14) < 0.015 ? 1.0 : 0.0;
+    // Darker wear & dirt band near the cuff rim (v = 0..0.24)
+    const cuffWear = Math.max(0, 1.0 - v / 0.26);
     for (let x = 0; x < size; x++) {
       const u = x / size;
-      const fx = u * threads;
+      // Organic cloth warp/weft drift so the weave NEVER reads as a rigid machine grid
+      const driftU = (sampleGrid(gWarp, 5, u, v) - 0.5) * 0.055;
+      const driftV = (sampleGrid(gWarp, 5, u + 0.37, v + 0.21) - 0.5) * 0.055;
+      const fx = ((u + driftU + 1) % 1) * threadsU;
+      const fy = ((v + driftV + 1) % 1) * threadsV;
       const ix = Math.floor(fx);
+      const iy = Math.floor(fy);
       const tx = fx - ix;
-      // Coarse plain over-under basket weave profile with slubbed thread crowns
+      const ty = fy - iy;
+
+      // Per-thread slub irregularity (uneven hand-loomed yarns)
+      const warpSlub = 0.72 + 0.56 * pixelHash(ix, 3, salt);
+      const weftSlub = 0.72 + 0.56 * pixelHash(7, iy, salt ^ 0x19d);
       const warpOver = ((ix + iy) & 1) === 0;
-      const warpProf = Math.sin(tx * Math.PI);
-      const weftProf = Math.sin(ty * Math.PI);
+      const warpProf = Math.sin(tx * Math.PI) * warpSlub;
+      const weftProf = Math.sin(ty * Math.PI) * weftSlub;
       const weave = warpOver
-        ? warpProf * 0.78 + weftProf * 0.22
-        : weftProf * 0.78 + warpProf * 0.22;
-      const dust = sampleGrid(gDust, 8, u, v);
-      const slub = sampleGrid(gSlub, 16, u, v);
-      // Stitched hem dashes running along the hem seam line
-      const stitchDash = Math.abs(v - 0.115) < 0.008 && ((Math.floor(u * 28) & 1) === 0) ? 1.0 : 0.0;
-      let h = weave * 0.58 + foldWave * 0.24 + dust * 0.10 + slub * 0.08;
-      if (hemBand > 0.5) h += 0.14;
-      if (hemSeam > 0.5) h -= 0.32;
-      if (hemEdgeShadow > 0.5) h -= 0.24;
-      if (stitchDash > 0.5) h += 0.22;
+        ? warpProf * 0.70 + weftProf * 0.30
+        : weftProf * 0.70 + warpProf * 0.30;
+
+      const dust = sampleGrid(gDust, 6, u, v);
+      const grime = sampleGrid(gGrime, 10, u, v);
+      const slub = sampleGrid(gSlub, 18, u, v);
+      const grit = pixelHash(x, y, salt ^ 0x55a1);
+
+      // Frayed stray threads along the cuff hem edge (v < 0.048)
+      const frayMask =
+        v < 0.048 &&
+        ((Math.abs(((u * 9.0 + 0.13) % 1) - 0.5) < 0.045 && v < 0.042) ||
+          (Math.abs(((u * 13.0 + 0.61) % 1) - 0.5) < 0.032 && v < 0.032))
+          ? 1.0
+          : 0.0;
+      const hemEdgeShadow = v < 0.022 && frayMask < 0.5 ? 1.0 : 0.0;
+      const stitchDash = Math.abs(v - 0.115) < 0.007 && ((Math.floor(u * 26) & 1) === 0) ? 1.0 : 0.0;
+
+      let h = weave * 0.42 + foldWave * 0.28 + slub * 0.16 + dust * 0.08 + grit * 0.06;
+      if (hemBand > 0.5) h += 0.10;
+      if (hemSeam > 0.5) h -= 0.30;
+      if (hemEdgeShadow > 0.5) h -= 0.28;
+      if (stitchDash > 0.5) h += 0.18;
+      if (frayMask > 0.5) h += 0.24;
       height[y * size + x] = Math.max(0, Math.min(1, h));
 
-      let k = 0.62 + 0.16 * dust + 0.16 * weave + 0.10 * foldWave;
-      if (hemBand > 0.5) k *= 0.92;
-      if (hemSeam > 0.5 || hemEdgeShadow > 0.5) k *= 0.64;
-      if (stitchDash > 0.5) k *= 0.72;
+      // Darker dirt & sweat wear at cuffs and inside fold troughs, chalky limestone dust on high ridges
+      const foldDark = 0.72 + 0.28 * foldWave;
+      const cuffDark = 1.0 - cuffWear * (0.28 + 0.16 * grime);
+      let k = (0.58 + 0.14 * weave + 0.12 * slub + 0.10 * dust - 0.10 * grime) * foldDark * cuffDark;
+      if (hemSeam > 0.5 || hemEdgeShadow > 0.5) k *= 0.58;
+      if (stitchDash > 0.5) k *= 0.74;
+      if (frayMask > 0.5) k = Math.min(1.0, k * 1.24);
+
+      // Desaturated dusty weathered stone-khaki base (avoids turning saturated orange under warm firelight!)
+      const dustLift = Math.max(0, dust - 0.52) * 32.0 * foldWave;
       const o = (y * size + x) * 4;
-      albedo[o] = clampByte(174 * k);
-      albedo[o + 1] = clampByte(154 * k);
-      albedo[o + 2] = clampByte(120 * k);
+      albedo[o] = clampByte(124 * k + dustLift);
+      albedo[o + 1] = clampByte(119 * k + dustLift * 0.98);
+      albedo[o + 2] = clampByte(107 * k + dustLift * 0.92);
       albedo[o + 3] = 255;
 
-      const rVal = clampByte((0.86 + (1 - weave) * 0.12) * 255);
+      const rVal = clampByte((0.88 + (1 - weave) * 0.09 + grime * 0.03) * 255);
       rough[o] = rVal;
       rough[o + 1] = rVal;
       rough[o + 2] = rVal;
@@ -539,7 +571,7 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
   }
   return {
     map: makeDataTexture(albedo, size, size, true, true),
-    normalMap: heightToNormalMap(height, size, 1.15),
+    normalMap: heightToNormalMap(height, size, 1.05),
     roughnessMap: makeDataTexture(rough, size, size, false, true),
   };
 }

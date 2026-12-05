@@ -118,30 +118,48 @@ def paint_knuckle_crease_vcol(skin_obj, arm_obj):
         crease_g = 0.0
         gap_b = 0.0
 
-        # MCP dorsal knuckles + extensor tendons running toward wrist so dorsal form reads at hands.test
+        # MCP dorsal knuckles + extensor tendons running toward wrist (2D XY distance so they hit actual dorsal skin!)
+        p_xy = Vector((p.x, p.y, 0.0))
         for h in mcp_heads:
-            kc = h + Vector((0.0, 0.002, 0.009))
-            w = _gauss((p - kc).length, 0.0098) * (0.25 + 0.75 * dors_z)
-            knuckle_r = max(knuckle_r, w)
+            kc = h + Vector((0.0, 0.002, 0.014))
+            d_xy = math.hypot(p.x - kc.x, p.y - kc.y)
+            d_z = abs(p.z - kc.z)
+            if d_xy < 0.022 and d_z < 0.022:
+                w = _gauss(d_xy, 0.0085) * _gauss(d_z, 0.014) * (0.25 + 0.75 * dors_z)
+                knuckle_r = max(knuckle_r, w)
             # Dorsal tendon ridge running back (-Y) from MCP toward wrist
-            td_end = h + Vector((0.0, -0.062, 0.006))
-            ab_t = td_end - kc
-            l2_t = max(ab_t.length_squared, 1e-8)
-            u_t = max(0.0, min(1.0, (p - kc).dot(ab_t) / l2_t))
-            d_t = (p - (kc + ab_t * u_t)).length
-            t_fade = math.sin(u_t * math.pi)
-            knuckle_r = max(knuckle_r, _gauss(d_t, 0.0046) * t_fade * dors_z * 0.86)
+            if dors_z > 0.20 and p.z > -0.002:
+                td_a = Vector((h.x, h.y - 0.002, 0.0))
+                td_b = Vector((h.x * 0.45, h.y - 0.075, 0.0))
+                ab_t = td_b - td_a
+                l2_t = max(ab_t.length_squared, 1e-8)
+                u_t = max(0.0, min(1.0, (p_xy - td_a).dot(ab_t) / l2_t))
+                d_t = (p_xy - (td_a + ab_t * u_t)).length
+                t_fade = math.sin(u_t * math.pi) ** 0.7
+                knuckle_r = max(knuckle_r, _gauss(d_t, 0.0044) * t_fade * dors_z * 0.55)
 
-        # Inter-tendon dorsal troughs between adjacent MCP extensor tendons so tendons & knuckles carve light/shade!
-        for fi in range(len(mcp_heads) - 1):
-            m0 = 0.5 * (mcp_heads[fi] + mcp_heads[fi + 1]) + Vector((0.0, 0.0, 0.007))
-            m1 = m0 + Vector((0.0, -0.056, -0.001))
-            ab_v = m1 - m0
-            l2_v = max(ab_v.length_squared, 1e-8)
-            u_v = max(0.0, min(1.0, (p - m0).dot(ab_v) / l2_v))
-            d_v = (p - (m0 + ab_v * u_v)).length
-            v_fade = math.sin(u_v * math.pi)
-            gap_b = max(gap_b, _gauss(d_v, 0.0052) * v_fade * dors_z * 0.68)
+        # Inter-tendon dorsal troughs between adjacent MCP extensor tendons
+        if dors_z > 0.20 and p.z > -0.002:
+            for fi in range(len(mcp_heads) - 1):
+                m0 = Vector((0.5 * (mcp_heads[fi].x + mcp_heads[fi + 1].x), 0.5 * (mcp_heads[fi].y + mcp_heads[fi + 1].y), 0.0))
+                m1 = Vector((m0.x * 0.45, m0.y - 0.070, 0.0))
+                ab_v = m1 - m0
+                l2_v = max(ab_v.length_squared, 1e-8)
+                u_v = max(0.0, min(1.0, (p_xy - m0).dot(ab_v) / l2_v))
+                d_v = (p_xy - (m0 + ab_v * u_v)).length
+                v_fade = math.sin(u_v * math.pi) ** 0.7
+                gap_b = max(gap_b, _gauss(d_v, 0.0052) * v_fade * dors_z * 0.52)
+
+        # Distal fingertips vascular blush (encoded into knuckle_r at 0.75 so fingertips also warm/redden naturally)
+        for tip_b in [bmap[f"{f}_03_l"] for f in fingers if f"{f}_03_l" in bmap] + ([thumb_03] if thumb_03 else []):
+            bdir = (tip_b[1] - tip_b[0]).normalized()
+            blen = (tip_b[1] - tip_b[0]).length
+            rel_t = p - tip_b[0]
+            ut = rel_t.dot(bdir) / max(blen, 1e-5)
+            d_perp = (rel_t - bdir * (ut * blen)).length
+            if 0.45 < ut < 1.15 and d_perp < 0.016:
+                tip_w = _gauss(ut - 0.88, 0.24) * _gauss(d_perp, 0.011)
+                knuckle_r = max(knuckle_r, tip_w * 0.82)
 
         # PIP & DIP dorsal knuckles + transverse dorsal creases + palmar flexion creases
         for fi, f in enumerate(fingers):
@@ -304,10 +322,41 @@ def bake_ao_cavity_nails(size: int = 2048):
     bpy.ops.object.bake(type="EMIT")
     kc_arr = np.flipud(np.array(img_kc.pixels[:], dtype=np.float32).reshape((size, size, 4))[:, :, :3])
 
-    return ao_arr, cav_arr, nail_arr, kc_arr
+    # 5. Bake UV coverage mask (1.0 on all hand/arm islands in the new re-packed UV0)
+    emit_node.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+    for l in list(nt.links):
+        if l.to_socket == emit_node.inputs["Color"]:
+            nt.links.remove(l)
+    img_cov = bpy.data.images.new("_bake_cov", width=size, height=size, alpha=False)
+    img_cov.colorspace_settings.name = "Non-Color"
+    tex_node.image = img_cov
+    bpy.ops.object.bake(type="EMIT")
+    cov_arr = np.flipud(np.array(img_cov.pixels[:], dtype=np.float32).reshape((size, size, 4))[:, :, 0])
+
+    return ao_arr, cav_arr, nail_arr, kc_arr, cov_arr
 
 
-def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray, kc_arr: np.ndarray):
+def _warp_old_uv_to_new(img_old: np.ndarray) -> np.ndarray:
+    """Remap an image from the old MPFB UV0 atlas to the Round 16 re-packed UV0 atlas."""
+    h, w = img_old.shape[:2]
+    # Note: image row 0 is v=1.0 (top), row h-1 is v=0.0 (bottom)
+    u_grid = (np.arange(w, dtype=np.float32) + 0.5) / w
+    v_grid = 1.0 - (np.arange(h, dtype=np.float32) + 0.5) / h
+    uu, vv = np.meshgrid(u_grid, v_grid)
+
+    # Inverse of sculpt_hands_r5.py UV0 re-pack:
+    # HAND: u_new = 0.030 + (u_old - 0.3561) * 4.45, v_new = 0.030 + (v_old - 0.0200) * 4.45
+    # ARM:  u_new = 0.870 + (u_old - 0.0200),        v_new = 0.030 + (v_old - 0.8619)
+    is_arm = (uu >= 0.860) & (vv <= 0.165)
+    u_old = np.where(is_arm, 0.0200 + (uu - 0.870), 0.3561 + (uu - 0.030) / 4.45)
+    v_old = np.where(is_arm, 0.8619 + (vv - 0.030), 0.0200 + (vv - 0.030) / 4.45)
+
+    x_old = np.clip((u_old * w - 0.5).astype(np.int32), 0, w - 1)
+    y_old = np.clip(((1.0 - v_old) * h - 0.5).astype(np.int32), 0, h - 1)
+    return img_old[y_old, x_old]
+
+
+def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray, kc_arr: np.ndarray, cov_arr: np.ndarray):
     os.makedirs(BACKUP_DIR, exist_ok=True)
     for fname in ("hands_albedo.png", "hands_normal.png", "hands_orm.png"):
         src = os.path.join(HANDS_DIR, fname)
@@ -339,16 +388,14 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
         im.save()
         bpy.data.images.remove(im)
 
-    albedo = load_png(os.path.join(BACKUP_DIR, "hands_albedo.png"))[:, :, :3]
-    orm = load_png(os.path.join(BACKUP_DIR, "hands_orm.png"))[:, :, :3]
+    albedo_old = load_png(os.path.join(BACKUP_DIR, "hands_albedo.png"))[:, :, :3]
+    orm_old = load_png(os.path.join(BACKUP_DIR, "hands_orm.png"))[:, :, :3]
+    albedo = _warp_old_uv_to_new(albedo_old)
+    orm = _warp_old_uv_to_new(orm_old)
 
-    # Mask valid UV texels (non-black background)
-    lum = albedo[:, :, 0] * 0.299 + albedo[:, :, 1] * 0.587 + albedo[:, :, 2] * 0.114
-    valid = np.clip((lum - 0.02) / 0.04, 0.0, 1.0)
+    # Valid UV island mask from baked UV0 coverage
+    valid = np.clip(cov_arr, 0.0, 1.0)
 
-    # 0. Lift out any dark drawn vein lines baked into the base MPFB albedo (flat-skin dark streaks),
-    # while keeping genuine sculpted creases from baked Cycles AO & cavity below!
-    # Fast separable box blur (radius 14 px) using cumulative sums
     def box_blur_2d(img: np.ndarray, r: int) -> np.ndarray:
         pad = np.pad(img, ((r, r), (r, r), (0, 0)), mode="edge")
         cs = np.cumsum(pad, axis=0)
@@ -357,34 +404,35 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
         out = (cs2[:, 2 * r :, :] - np.hstack([np.zeros((h_blur.shape[0], 1, h_blur.shape[2]), dtype=img.dtype), cs2[:, : -2 * r - 1, :]])) / (2 * r + 1)
         return out[: img.shape[0], : img.shape[1], :]
 
-    local_avg = box_blur_2d(albedo, 14)
-    local_lum = local_avg[:, :, 0] * 0.299 + local_avg[:, :, 1] * 0.587 + local_avg[:, :, 2] * 0.114
-    # Pixels darker than local skin average on non-deep-AO skin are painted vein streaks -> blend them out
-    vein_streak = np.clip((local_lum - lum - 0.015) / 0.08, 0.0, 1.0) * np.clip((ao_arr - 0.55) / 0.25, 0.0, 1.0)
-    clean_albedo = albedo * (1.0 - 0.85 * vein_streak[:, :, None]) + local_avg * (0.85 * vein_streak[:, :, None])
-
-    # 1. Desaturated cool-neutral weathered explorer skin so under #ff9838 firelight it reads natural human skin (not flat saturated orange)
-    c_lum = clean_albedo[:, :, 0] * 0.299 + clean_albedo[:, :, 1] * 0.587 + clean_albedo[:, :, 2] * 0.114
-    desat = np.stack([c_lum, c_lum, c_lum], axis=-1)
-    skin = clean_albedo * 0.44 + desat * 0.56
-    skin[:, :, 0] *= 0.62
-    skin[:, :, 1] *= 0.64
-    skin[:, :, 2] *= 0.66
-
-    # Subtle fine pore/skin breakup (reduced coarse mottling so skin reads smooth & organic, not lumpy clay)
-    rng = np.random.default_rng(20261207)
+    # 1. Living human skin base under firelight (neither R14 saturated orange nor R15 pale flat tan):
+    # Warm natural explorer flesh tone with subtle blood warmth, soft multi-scale organic mottling, and fine pores.
     h_sz, w_sz = ao_arr.shape
+    rng = np.random.default_rng(20261216)
+    # Multi-scale organic mottling (macro sun/vein variation + medium capillary mottling + fine skin grain)
+    macro_n = rng.uniform(0.0, 1.0, size=(h_sz // 32, w_sz // 32, 1)).astype(np.float32)
+    macro_n = box_blur_2d(np.repeat(np.repeat(macro_n, 32, axis=0), 32, axis=1), 18)[:, :, 0]
     coarse_n = rng.uniform(0.0, 1.0, size=(h_sz // 16, w_sz // 16, 1)).astype(np.float32)
-    coarse_n = np.repeat(np.repeat(coarse_n, 16, axis=0), 16, axis=1)
-    coarse_n = box_blur_2d(coarse_n, 10)[:, :, 0]
+    coarse_n = box_blur_2d(np.repeat(np.repeat(coarse_n, 16, axis=0), 16, axis=1), 8)[:h_sz, :w_sz, 0]
     med_n = rng.uniform(0.0, 1.0, size=(h_sz // 4, w_sz // 4, 1)).astype(np.float32)
-    med_n = np.repeat(np.repeat(med_n, 4, axis=0), 4, axis=1)
-    med_n = box_blur_2d(med_n, 3)[:, :, 0]
+    med_n = box_blur_2d(np.repeat(np.repeat(med_n, 4, axis=0), 4, axis=1), 3)[:h_sz, :w_sz, 0]
     fine_n = rng.uniform(0.0, 1.0, size=(h_sz, w_sz)).astype(np.float32)
-    mottle = (coarse_n * 0.35 + med_n * 0.35 + fine_n * 0.30) - 0.5
-    skin *= (1.0 + 0.08 * mottle)[:, :, None]
+    cool_n = rng.uniform(0.0, 1.0, size=(h_sz // 32, w_sz // 32, 1)).astype(np.float32)
+    cool_n = box_blur_2d(np.repeat(np.repeat(cool_n, 32, axis=0), 32, axis=1), 12)[:h_sz, :w_sz, 0]
 
-    # 2. Clean knuckle creases, bony knuckle tonal shift, & dark inter-finger gaps (reads in FILM, not only clay!)
+    # Natural living weathered skin base (anchored around sRGB [0.54, 0.39, 0.31], subtle blend with warped MPFB texture)
+    base_tone = np.array([0.55, 0.40, 0.32], dtype=np.float32)[None, None, :]
+    albedo_lum = albedo[:, :, 0] * 0.299 + albedo[:, :, 1] * 0.587 + albedo[:, :, 2] * 0.114
+    albedo_detail = np.clip(albedo_lum / np.maximum(box_blur_2d(albedo_lum[:, :, None], 16)[:, :, 0], 0.08), 0.88, 1.12)
+    skin = base_tone * albedo_detail[:, :, None]
+
+    # Soft organic mottling: warm freckle/capillary patches + subtle cool subcutaneous undertone (no flat glove!)
+    mottle_warm = (coarse_n * 0.55 + med_n * 0.30 + fine_n * 0.15) - 0.5
+    mottle_cool = (macro_n * 0.60 + cool_n * 0.40) - 0.5
+    skin[:, :, 0] *= (1.0 + 0.14 * mottle_warm - 0.06 * mottle_cool)
+    skin[:, :, 1] *= (1.0 + 0.09 * mottle_warm + 0.02 * mottle_cool)
+    skin[:, :, 2] *= (1.0 + 0.04 * mottle_warm + 0.09 * mottle_cool)
+
+    # 2. Redder knuckles & fingertips (living vascular blood tint so knuckle a* > adjacent skin!), darker creases & gaps
     crease = np.clip((0.49 - cav_arr) / 0.18, 0.0, 1.0)
     ridge = np.clip((cav_arr - 0.52) / 0.20, 0.0, 1.0)
     deep_fold = np.clip((0.84 - ao_arr) / 0.40, 0.0, 1.0)
@@ -392,66 +440,73 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
     kc_crease = np.clip(kc_arr[:, :, 1], 0.0, 1.0) * valid
     kc_gap = np.clip(kc_arr[:, :, 2], 0.0, 1.0) * valid
 
-    # Rich anatomical shadow in inter-finger gaps & joint creases so fingers separate cleanly in film (no mitten!)
-    # Base mid-skin hue stays untouched (no tuning against #ff9838); only local tonal contrast at gaps, creases, knuckles & nails is deepened.
-    gap_w = np.clip(deep_fold * 0.72 + kc_gap * 0.96, 0.0, 0.98)
-    crease_w = np.clip(crease * 0.58 + kc_crease * 0.92, 0.0, 0.96)
-    shadow_r = np.clip(gap_w * 0.84 + crease_w * 0.64, 0.0, 0.88)
-    shadow_g = np.clip(gap_w * 0.88 + crease_w * 0.70, 0.0, 0.91)
-    shadow_b = np.clip(gap_w * 0.90 + crease_w * 0.74, 0.0, 0.92)
+    # Living vascular blush on MCP/PIP/DIP knuckles & fingertips (redder, slightly deeper warm rose-terracotta)
+    blush_w = np.clip((kc_knuckle * 0.88 + ridge * 0.32) * (1.0 - 0.65 * kc_crease), 0.0, 0.85) * valid
+    blush_col = np.array([0.62, 0.32, 0.24], dtype=np.float32)
+    skin = skin * (1.0 - blush_w[:, :, None] * 0.62) + blush_col[None, None, :] * (blush_w[:, :, None] * 0.62)
+
+    # Deep warm-umber crease & inter-finger gap darkening (knuckle wrinkles, finger webs, tendon troughs)
+    gap_w = np.clip(deep_fold * 0.66 + kc_gap * 0.88, 0.0, 0.94)
+    crease_w = np.clip(crease * 0.56 + kc_crease * 0.88, 0.0, 0.94)
+    shadow_r = np.clip(gap_w * 0.72 + crease_w * 0.52, 0.0, 0.82)
+    shadow_g = np.clip(gap_w * 0.78 + crease_w * 0.60, 0.0, 0.86)
+    shadow_b = np.clip(gap_w * 0.82 + crease_w * 0.66, 0.0, 0.88)
     skin[:, :, 0] *= (1.0 - shadow_r)
     skin[:, :, 1] *= (1.0 - shadow_g)
     skin[:, :, 2] *= (1.0 - shadow_b)
 
-    # Fine dry limestone dust settled strictly inside recessed knuckle creases (subtle, never chalky)
-    dust_mask = np.clip((crease * 0.30 + kc_crease * 0.18) * (0.65 + 0.35 * med_n) * np.clip((ao_arr - 0.40) / 0.35, 0.0, 1.0), 0.0, 0.18) * valid
-    dust_col = np.array([0.46, 0.41, 0.35], dtype=np.float32)
+    # Subtle dry desert limestone dust settled strictly inside recessed creases (never chalky)
+    dust_mask = np.clip((crease * 0.34 + kc_crease * 0.26) * (0.60 + 0.40 * med_n) * np.clip((ao_arr - 0.38) / 0.35, 0.0, 1.0), 0.0, 0.24) * valid
+    dust_col = np.array([0.52, 0.46, 0.38], dtype=np.float32)
     skin = skin * (1.0 - dust_mask[:, :, None]) + dust_col[None, None, :] * dust_mask[:, :, None]
 
-    # Distinct stretched-skin bony knuckle & tendon highlight tone (reads clearly at hands.test distance!)
-    knuckle_col = np.array([0.82, 0.76, 0.73], dtype=np.float32)
-    knuckle_w = np.clip((ridge * 0.44 + kc_knuckle * 0.84) * (1.0 - 0.90 * kc_crease), 0.0, 0.78) * valid
-    skin = skin * (1.0 - knuckle_w[:, :, None]) + knuckle_col[None, None, :] * knuckle_w[:, :, None]
-
-    # 3. Clearly readable pale keratin nail plates, deep cuticle grooves & subtle free-edge dirt
+    # 3. Living keratin fingernails: darker recessed nail folds, rosy-pale nail bed, ivory tip, subtle grit under edge
     nail_plate = np.clip(nail_arr[:, :, 0], 0.0, 1.0) * valid
     nail_groove = np.clip(nail_arr[:, :, 1], 0.0, 1.0) * valid
     nail_grit = np.clip(nail_arr[:, :, 2], 0.0, 1.0) * valid
 
-    skin *= (1.0 - 0.92 * nail_groove)[:, :, None]
-    nail_col = np.array([0.96, 0.93, 0.91], dtype=np.float32)
-    skin = skin * (1.0 - 0.98 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.98 * nail_plate[:, :, None])
-    grit_col = np.array([0.08, 0.06, 0.04], dtype=np.float32)
-    skin = skin * (1.0 - 0.78 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.78 * nail_grit[:, :, None])
+    # Darker recessed nail fold / cuticle border
+    skin[:, :, 0] *= (1.0 - 0.68 * nail_groove)
+    skin[:, :, 1] *= (1.0 - 0.76 * nail_groove)
+    skin[:, :, 2] *= (1.0 - 0.80 * nail_groove)
+    # Translucent rosy-pale keratin nail bed (distinct from surrounding skin without glowing white)
+    nail_col = np.array([0.72, 0.56, 0.49], dtype=np.float32)
+    skin = skin * (1.0 - 0.92 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.92 * nail_plate[:, :, None])
+    # Subtle dark tomb grit & dust tucked under the nail free edge
+    grit_col = np.array([0.14, 0.11, 0.08], dtype=np.float32)
+    skin = skin * (1.0 - 0.80 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.80 * nail_grit[:, :, None])
 
-    out_albedo = albedo * (1.0 - valid[:, :, None]) + np.clip(skin, 0.0, 1.0) * valid[:, :, None]
+    out_albedo = np.array([0.36, 0.26, 0.21], dtype=np.float32)[None, None, :] * (1.0 - valid[:, :, None]) + np.clip(skin, 0.0, 1.0) * valid[:, :, None]
 
-    # 4. Update ORM: strong sculpted AO + inter-finger gap AO in R; matte skin (0.76..0.94), smoother knuckles (0.44) & glossy keratin nails (0.16) in G
-    out_orm = orm.copy()
-    out_orm[:, :, 0] = np.clip((orm[:, :, 0] * 0.12 + ao_arr * 0.88) * (1.0 - 0.56 * kc_gap - 0.40 * kc_crease), 0.03, 1.0)
-    rough_breakup = (fine_n - 0.5) * 0.10 + (coarse_n - 0.5) * 0.06
-    base_rough = np.clip(0.80 + dust_mask * 0.12 - kc_knuckle * 0.34 + rough_breakup, 0.44, 0.94)
-    out_orm[:, :, 1] = np.clip(base_rough * (1.0 - nail_plate) + 0.16 * nail_plate, 0.16, 0.94)
+    # 4. Update ORM: strong sculpted AO + crease/gap AO in R; natural skin roughness (0.58..0.78), smoother knuckles (0.46) & keratin nails (0.20) in G
+    out_orm = np.zeros_like(orm)
+    out_orm[:, :, 0] = np.clip(ao_arr * (1.0 - 0.48 * kc_gap - 0.36 * kc_crease), 0.04, 1.0)
+    rough_breakup = (fine_n - 0.5) * 0.09 + (coarse_n - 0.5) * 0.07
+    base_rough = np.clip(0.68 + dust_mask * 0.16 - kc_knuckle * 0.18 + rough_breakup, 0.44, 0.88)
+    out_orm[:, :, 1] = np.clip(base_rough * (1.0 - nail_plate) + 0.20 * nail_plate, 0.20, 0.88)
+    out_orm[:, :, 2] = 0.0
 
-    # 5. Clean anatomical skin normal (sharper knuckles, tendons, creases, nails so form reads at hands.test!)
-    cav_smooth = box_blur_2d(cav_arr[:, :, None], 4)[:, :, 0]
-    ao_smooth = box_blur_2d(ao_arr[:, :, None], 5)[:, :, 0]
+    # 5. High-resolution anatomical normal map at 50.34 tx/cm (knuckles, tendons, creases, pores, nail edges)
+    cav_smooth = box_blur_2d(cav_arr[:, :, None], 3)[:, :, 0]
+    ao_smooth = box_blur_2d(ao_arr[:, :, None], 4)[:, :, 0]
     kc_crease_s = box_blur_2d(kc_crease[:, :, None], 2)[:, :, 0]
     kc_knuckle_s = box_blur_2d(kc_knuckle[:, :, None], 3)[:, :, 0]
     kc_gap_s = box_blur_2d(kc_gap[:, :, None], 3)[:, :, 0]
+    pore_field = (med_n - 0.5) * 0.06 + (fine_n - 0.5) * 0.03
     height_field = (
-        (cav_smooth - 0.5) * 0.82
-        + (ao_smooth - 0.85) * 0.36
-        + kc_knuckle_s * 0.62
-        - kc_gap_s * 0.48
-        - kc_crease_s * 0.68
-        + nail_plate * 0.54
-        - nail_groove * 0.68
+        (cav_smooth - 0.5) * 0.72
+        + (ao_smooth - 0.85) * 0.32
+        + kc_knuckle_s * 0.54
+        - kc_gap_s * 0.44
+        - kc_crease_s * 0.64
+        + nail_plate * 0.58
+        - nail_groove * 0.72
+        + pore_field
     ).astype(np.float32)
     gx = np.zeros_like(height_field)
     gy = np.zeros_like(height_field)
-    gx[:, 1:-1] = (height_field[:, 2:] - height_field[:, :-2]) * 3.60
-    gy[1:-1, :] = (height_field[2:, :] - height_field[:-2, :]) * 3.60
+    gx[:, 1:-1] = (height_field[:, 2:] - height_field[:, :-2]) * 3.20
+    gy[1:-1, :] = (height_field[2:, :] - height_field[:-2, :]) * 3.20
     nz = np.ones_like(height_field)
     nlen = np.sqrt(gx * gx + gy * gy + nz * nz) + 1e-6
     out_norm = np.stack([
@@ -459,7 +514,6 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
         (gy / nlen) * 0.5 + 0.5,
         (nz / nlen) * 0.5 + 0.5,
     ], axis=-1)
-    # Keep flat neutral (0.5, 0.5, 1.0) outside valid UV islands
     flat_n = np.array([0.5, 0.5, 1.0], dtype=np.float32)[None, None, :]
     out_norm = flat_n * (1.0 - valid[:, :, None]) + out_norm * valid[:, :, None]
 
@@ -467,12 +521,12 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
     save_png(os.path.join(HANDS_DIR, "hands_normal.png"), out_norm, is_srgb=False)
     save_png(os.path.join(HANDS_DIR, "hands_orm.png"), out_orm, is_srgb=False)
     print(
-        f"[bake_hand_weathering_r10] updated hands_albedo.png (mean={out_albedo.mean(axis=(0,1)).round(3)}), "
-        f"hands_normal.png (fine non-pebbled skin), & hands_orm.png (ao_mean={out_orm[:,:,0].mean():.3f}, "
-        f"rough_mean={out_orm[:,:,1].mean():.3f}, nail_px={(nail_plate > 0.25).sum()})"
+        f"[bake_hand_weathering_r16] updated hands_albedo.png (mean={out_albedo.mean(axis=(0,1)).round(3)}), "
+        f"hands_normal.png & hands_orm.png (ao_mean={out_orm[:,:,0].mean():.3f}, "
+        f"rough_mean={out_orm[:,:,1].mean():.3f}, nail_px={(nail_plate > 0.25).sum()}, valid_frac={valid.mean():.3f})"
     )
 
 
 if __name__ == "__main__":
-    ao, cav, nail, kc = bake_ao_cavity_nails(2048)
-    composite_maps(ao, cav, nail, kc)
+    ao, cav, nail, kc, cov = bake_ao_cavity_nails(2048)
+    composite_maps(ao, cav, nail, kc, cov)
