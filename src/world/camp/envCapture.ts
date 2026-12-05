@@ -19,7 +19,7 @@ export const CAMP_MIRROR = {
   farM: 400,
   /** how strongly a registered metal mirrors the capture */
   intensity: 1.0,
-  /** the tools' own things: registered while they are inside the camp's bounds (plus the margin), let go when they leave */
+  /** the tools' own things: their meshes are lent the capture, each for its own draw only, while they are inside the camp's bounds (plus the margin) */
   toolNames: ['tool_torch', 'tool_prybar', 'tool_disc'] as const,
   toolMinMetalness: 0.5,
   /** the camp's own metals (cans, lamp brass) */
@@ -98,6 +98,52 @@ export function createCampEnvCapture(lightKey: () => string): CampEnvCapture {
     mat.envMapIntensity = kept.envMapIntensity;
     mat.needsUpdate = true;
   };
+  // The tools' materials are shared with things outside the camp (the iron of the torch holders at the tomb's front):
+  // they are not changed. Each tool's mesh is lent the capture for its own draw only, and gives it back after it.
+  interface Worn {
+    before: THREE.Mesh['onBeforeRender'];
+    after: THREE.Mesh['onAfterRender'];
+  }
+  const worn = new Map<THREE.Mesh, Worn>();
+  const lent = new Map<THREE.Material, Kept>();
+  const wear = (mesh: THREE.Mesh): void => {
+    if (worn.has(mesh)) return;
+    const before = mesh.onBeforeRender;
+    const after = mesh.onAfterRender;
+    mesh.onBeforeRender = function (renderer, scene, camera, geometry, material, group): void {
+      before.call(this, renderer, scene, camera, geometry, material, group);
+      if (!envTarget || capturing || disposed || scene.overrideMaterial) return;
+      if (!(material instanceof THREE.MeshStandardMaterial) || material.metalness < M.toolMinMetalness) return;
+      if (material.envMap || lent.has(material)) return;
+      lent.set(material, { envMap: material.envMap, envMapIntensity: material.envMapIntensity });
+      material.envMap = envTarget.texture;
+      material.envMapIntensity = M.intensity;
+    };
+    mesh.onAfterRender = function (renderer, scene, camera, geometry, material, group): void {
+      const kept = lent.get(material);
+      if (kept && material instanceof THREE.MeshStandardMaterial) {
+        material.envMap = kept.envMap;
+        material.envMapIntensity = kept.envMapIntensity;
+        lent.delete(material);
+      }
+      after.call(this, renderer, scene, camera, geometry, material, group);
+    };
+    worn.set(mesh, { before, after });
+  };
+  const doff = (mesh: THREE.Mesh): void => {
+    const w = worn.get(mesh);
+    if (!w) return;
+    mesh.onBeforeRender = w.before;
+    mesh.onAfterRender = w.after;
+    worn.delete(mesh);
+  };
+  const metalMeshesOf = (root: THREE.Object3D, minMetalness: number, into: Set<THREE.Mesh>): void => {
+    root.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const list = Array.isArray(obj.material) ? obj.material : [obj.material];
+      if (list.some((m) => m instanceof THREE.MeshStandardMaterial && m.metalness >= minMetalness)) into.add(obj);
+    });
+  };
   const metalsOf = (root: THREE.Object3D, minMetalness: number, into: Set<THREE.MeshStandardMaterial>): void => {
     root.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
@@ -129,9 +175,14 @@ export function createCampEnvCapture(lightKey: () => string): CampEnvCapture {
   const sync = (scene: THREE.Scene): void => {
     const now = new Set<THREE.MeshStandardMaterial>();
     if (hook.parent) metalsOf(hook.parent, M.campMinMetalness, now);
+    const meshesNow = new Set<THREE.Mesh>();
     for (const tool of tools(scene)) {
-      if (inCamp(tool)) metalsOf(tool, M.toolMinMetalness, now);
+      if (inCamp(tool)) metalMeshesOf(tool, M.toolMinMetalness, meshesNow);
     }
+    for (const mesh of [...worn.keys()]) {
+      if (!meshesNow.has(mesh)) doff(mesh);
+    }
+    for (const mesh of meshesNow) wear(mesh);
     for (const mat of [...registered.keys()]) {
       if (!now.has(mat)) letGo(mat);
     }
@@ -197,10 +248,11 @@ export function createCampEnvCapture(lightKey: () => string): CampEnvCapture {
     markDirty: () => {
       dirty = true;
     },
-    getStats: () => ({ captures, registered: registered.size }),
+    getStats: () => ({ captures, registered: registered.size + worn.size }),
     dispose: () => {
       disposed = true;
       for (const mat of [...registered.keys()]) letGo(mat);
+      for (const mesh of [...worn.keys()]) doff(mesh);
       envTarget?.dispose();
       envTarget = null;
       pmrem?.dispose();

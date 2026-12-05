@@ -287,9 +287,10 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     const blade = Math.max(s1, Math.max(s2, s3));
     const shade = 0.58 + blade * 0.52;
 
+    // (camp round 6) pale dry straw (it was 216, 176, 86: a strong yellow)
     out[0] = 216 * shade;
-    out[1] = 176 * shade;
-    out[2] = 86 * shade;
+    out[1] = 194 * shade;
+    out[2] = 160 * shade;
 
     return {
       roughness: 0.9 + (1 - blade) * 0.08,

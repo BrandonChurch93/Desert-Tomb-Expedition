@@ -127,7 +127,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.metalCan.roughness = 0.58;
 
   // Straw: dry and pale in the crate's own shade (round 6: paler; it was 0.27, 0.27, 0.3).
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.36, 0.39, 0.52));
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.4, 0.4, 0.42));
+  // (round 6) the map and the rolls: tan paper, as in S01 (they drew near white in the sun)
+  materials.parchmentMap.color.setRGB(0.8, 0.66, 0.5);
 
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);
