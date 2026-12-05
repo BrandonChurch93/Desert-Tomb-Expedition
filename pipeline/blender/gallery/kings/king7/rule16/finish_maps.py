@@ -124,9 +124,16 @@ _eao = float(os.environ.get("K7_ENAMEL_AO", "1.0"))
 ao_gold = ao
 _rao = float(os.environ.get("K7_RED_AO", "1.0"))
 ao = ao * (1 - (1 - g) * ((1 - redw) * (1 - _eao) + redw * (1 - _rao)))
+# pass M, point 4 (the lead: the bare gold reads pale, flat and greyish beside the neighbour's). MEASURED (goldmaps.py): the
+# neighbour's occlusion value on its bare gold has the median 0.00, ours 0.75; the hall multiplies the room's mirror by that value,
+# so ours mirrors the pale room in its hollows and the neighbour does not. The gold's own values stay; the shade in the hollows is
+# deepened (the occlusion to the power K7_GOLD_AO_POW) and the whole scaled by K7_GOLD_AO. Both 1: as before.
+_gao, _gpow = float(os.environ.get("K7_GOLD_AO", "1.0")), float(os.environ.get("K7_GOLD_AO_POW", "1.0"))
+if _gao != 1.0 or _gpow != 1.0:
+    ao = ao * (1 - g) + g * np.clip(ao, 0, 1) ** _gpow * _gao
 ao = ao + (1 - ao) * bt * g
 if os.path.exists(HM):  # pass G: the face's creases mirror the room nearly as its planes do (no black blots in the folds)
-    ao = ao + (1 - ao) * float(os.environ.get("K7_FACE_AO", "0.0")) * hm * g
+    ao = ao + (_gao - ao) * float(os.environ.get("K7_FACE_AO", "0.0")) * hm * g  # pass M: the face is lifted to the gold's own scale (K7_GOLD_AO), not past it
 O2 = np.stack([ao, R2, M2], -1)
 IM = "/home/user/workspace/dte/out/work/king7_r16_t3/iris_mask.npz"
 if os.path.exists(IM) and os.environ.get("K7_IRIS", "1") == "1":

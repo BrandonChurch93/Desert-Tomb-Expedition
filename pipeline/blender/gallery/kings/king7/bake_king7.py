@@ -777,9 +777,9 @@ def k7_displace_robe(obj, me):
     # to the strap by eye): under 0.70 H the arm is moved sideways as it is (its fullness stays, it lies against the trunk), over
     # 0.74 H the shoulder is drawn in about the strap, so its corner follows T-E's round. Off unless K7_M_SHOULDER is set.
     if float(os.environ.get("K7_M_SHOULDER", "0")) > 0.0:
-        TE_Z = [0.58, 0.60, 0.62, 0.64, 0.66, 0.68, 0.70, 0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78]
-        TE_O = [0.289, 0.288, 0.284, 0.280, 0.278, 0.279, 0.278, 0.273, 0.267, 0.256, 0.242, 0.231, float(os.environ.get("K7_M_SH76", "0.212")), float(os.environ.get("K7_M_SH77", "0.190")), 0.176]
-        L0S, ZA, ZB = float(os.environ.get("K7_M_SH_L0", "0.088")), float(os.environ.get("K7_M_SH_Z0", "0.585")), 0.785
+        TE_Z = [0.54, 0.55, 0.56, 0.58, 0.60, 0.62, 0.64, 0.66, 0.68, 0.70, 0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78]
+        TE_O = [0.281, 0.285, 0.287, 0.289, 0.288, 0.284, 0.280, 0.278, 0.279, 0.278, 0.273, 0.267, 0.256, 0.242, 0.231, float(os.environ.get("K7_M_SH76", "0.212")), float(os.environ.get("K7_M_SH77", "0.190")), 0.176]
+        L0S, ZA, ZB = float(os.environ.get("K7_M_SH_L0", "0.088")), float(os.environ.get("K7_M_SH_Z0", "0.530")), 0.785
         sel = [v for v in bm.verts if ZA < (v.co.z + 2.8) / H < ZB and abs(v.co.y - cy) / H > L0S and (v.co.x - axx) * FDIR < ARM_D0]
         nb = int(round((ZB - ZA) / 0.005)) + 1
         om = [0.0] * nb
@@ -883,6 +883,61 @@ def k7_displace_robe(obj, me):
                 v.co.x += dx; v.co.y += dy
                 far = max(far, math.hypot(dx, dy))
             print("[king7] pass K: foot block seated: its lowest", SEAT, "m drawn out to its own outline;", len(low), "vertices, farthest", round(far, 4), "m")
+    # pass M, point 6 (the lead: "a narrow stump with a lumpy lower edge"; T-E's is "a smooth block ... wider at the toes"). The
+    # block's outline (its greatest radius about its own middle, by direction and by height) is smoothed along the height and round
+    # the block, so the seat's crease at 0.017 H and the lumps go; its lowest 0.006 H rolls under a little. K7_M_BLOCK 1: on.
+    if float(os.environ.get("K7_M_BLOCK", "0")) > 0.0:
+        ZT = float(os.environ.get("K7_M_BLOCK_TOP", "0.094"))
+        blk = [v for v in bm.verts if (v.co.z + 2.8) / H < ZT]
+        shank = [v for v in blk if 0.045 < (v.co.z + 2.8) / H < 0.085]
+        if blk and shank:
+            bx = 0.5 * (min(v.co.x for v in shank) + max(v.co.x for v in shank))
+            by = 0.5 * (min(v.co.y for v in shank) + max(v.co.y for v in shank))
+            NBB, DZ = 72, 0.004
+            NK = int(ZT / DZ) + 2
+
+            def bb_(v):
+                return int((math.atan2(v.co.y - by, v.co.x - bx) + math.pi) / (2.0 * math.pi) * NBB) % NBB
+
+            def kk_(v):
+                return min(NK - 1, max(0, int(round((v.co.z + 2.8) / H / DZ))))
+            ro = [[0.0] * NK for _ in range(NBB)]
+            for v in blk:
+                b_, k_ = bb_(v), kk_(v)
+                ro[b_][k_] = max(ro[b_][k_], math.hypot(v.co.x - bx, v.co.y - by))
+            for b_ in range(NBB):  # empty cells take their neighbours'
+                for k_ in range(NK):
+                    if ro[b_][k_] == 0.0:
+                        c_ = [ro[(b_ + d_) % NBB][k2] for d_ in (-1, 0, 1) for k2 in (k_ - 1, k_, k_ + 1) if 0 <= k2 < NK and ro[(b_ + d_) % NBB][k2] > 0.0]
+                        ro[b_][k_] = max(c_) if c_ else 0.0
+            SG = float(os.environ.get("K7_M_BLOCK_SIG", "3.0"))
+            wz = [math.exp(-0.5 * (d_ / SG) ** 2) for d_ in range(-8, 9)]
+            wa = [0.25, 0.5, 0.25]
+            rs = [[0.0] * NK for _ in range(NBB)]
+            for b_ in range(NBB):
+                for k_ in range(NK):
+                    acc = wsum = 0.0
+                    for i_, d_ in enumerate(range(-8, 9)):
+                        k2 = min(NK - 1, max(0, k_ + d_))
+                        for j_, e_ in enumerate((-1, 0, 1)):
+                            r_ = ro[(b_ + e_) % NBB][k2]
+                            if r_ > 0.0:
+                                acc += wz[i_] * wa[j_] * r_
+                                wsum += wz[i_] * wa[j_]
+                    rs[b_][k_] = acc / wsum if wsum > 0.0 else ro[b_][k_]
+            far = 0.0
+            for v in blk:
+                zl = (v.co.z + 2.8) / H
+                b_, k_ = bb_(v), kk_(v)
+                if ro[b_][k_] <= 1e-6:
+                    continue
+                rv = math.hypot(v.co.x - bx, v.co.y - by)
+                tgt = rs[b_][k_] * (1.0 - float(os.environ.get("K7_M_BLOCK_ROLL", "0.035")) * (1.0 - min(1.0, zl / 0.006)) ** 2)
+                sc = 1.0 + (tgt / ro[b_][k_] - 1.0) * sm(0.5, 0.9, rv / ro[b_][k_]) * (1.0 - sm(ZT - 0.012, ZT, zl))
+                dx, dy = (v.co.x - bx) * (sc - 1.0), (v.co.y - by) * (sc - 1.0)
+                v.co.x += dx; v.co.y += dy
+                far = max(far, math.hypot(dx, dy))
+            print("[king7] pass M: foot block's outline smoothed:", len(blk), "vertices, farthest", round(far, 4), "m")
     # pass J, point 1 (the lead: "a smooth young mannequin"; T-E is gaunt and old). Large planes first, then the lines, as form:
     # the lower face is eased first (the lumps beside the mouth and on his left cheek, the crooked slit of the mouth), then on it
     # a brow ridge, cheekbones, the hollow under them, a square chin; then the lines from the nose's wings past the mouth's
