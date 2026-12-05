@@ -132,7 +132,7 @@
         "primaryHz": 7.4,
         "secondaryHz": 13.1
       },
-      "note": "Walker's carried light, lit at the camp oil lamp; lights within a few steps and never illuminates an entire room."
+      "note": "Walker's carried light, lit at the camp oil lamp; 16 candela within 11.5 m (decay 2.0)."
     },
     "night": {
       "strength": 0.85,
