@@ -1024,25 +1024,32 @@ export function buildKeyroomGeometry(
       matrix: makeTransform((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2),
     });
     const lining: GeometryPart[] = [];
+    // (the corridors kit lines this doorway in stone a little inside the opening: the gilding stands inside that)
+    const hwIn = hw - g.kitSideM;
+    const yTopIn = yTop - g.kitTopM;
+    const zLip = zFront + g.lipProudM;
     for (const side of [-1, 1]) {
-      const xa = side * hw;
-      const xb = side * (hw - g.plateM);
-      const xc = side * (hw - g.plateM - g.proudM);
-      // the plate over the whole depth; stiles and rails stand proud of it before the slab's slot
-      lining.push(box(xa, xb, yFloor, yTop, zBack, zFront - 0.01));
+      const xa = side * hwIn;
+      const xb = side * (hwIn - g.plateM);
+      const xc = side * (hwIn - g.plateM - g.proudM);
+      // the plate from the slab's slot to the wall's face toward the bridge; stiles and rails stand proud of it
       const z0 = zSlab + 0.012;
       const z1 = zFront - 0.012;
-      lining.push(box(xb, xc, yFloor, yTop, z0, z0 + g.railM));
-      lining.push(box(xb, xc, yFloor, yTop, z1 - g.railM, z1));
+      lining.push(box(xa, xb, yFloor, yTopIn, z0, zLip));
+      lining.push(box(xb, xc, yFloor, yTopIn, z0, z0 + g.railM));
+      lining.push(box(xb, xc, yFloor, yTopIn, z1 - g.railM, z1));
       for (let i = 0; i <= g.panels; i++) {
-        const y = yFloor + ((yTop - yFloor - g.railM) * i) / g.panels;
+        const y = yFloor + ((yTopIn - yFloor - g.railM) * i) / g.panels;
         lining.push(box(xb, xc, y, y + g.railM, z0 + g.railM, z1 - g.railM));
       }
+      // the lip at the wall's face toward the bridge: a gilded band round the opening, over the kit's stone lip
+      lining.push(box(side * hw, xb, yFloor, yTop, zFront - 0.004, zLip));
     }
+    lining.push(box(-hw, hw, yTopIn - g.plateM, yTop, zFront - 0.004, zLip));
     // the soffit before the slab's slot
-    lining.push(box(-hw, hw, yTop - g.plateM, yTop, zSlab + 0.012, zFront - 0.01));
+    lining.push(box(-hwIn, hwIn, yTopIn - g.plateM, yTopIn, zSlab + 0.012, zLip));
     for (const z of [zSlab + 0.012, zFront - 0.012 - g.railM]) {
-      lining.push(box(-hw + g.plateM, hw - g.plateM, yTop - g.plateM - g.proudM, yTop - g.plateM, z, z + g.railM));
+      lining.push(box(-hwIn + g.plateM, hwIn - g.plateM, yTopIn - g.plateM - g.proudM, yTopIn - g.plateM, z, z + g.railM));
     }
     registerMesh('keyroom_entry_gilt_lining', mergeGeometryParts(lining), materials.entryGilt, {
       solidName: 'Gilded bronze lining of the way in, toward the bridge',
@@ -1055,7 +1062,7 @@ export function buildKeyroomGeometry(
     const hh = en.height / 2 - 0.03;
     for (const side of [-1, 1]) {
       const xa = side * (g.seamM / 2);
-      const xb = side * (hw - g.plateM - g.proudM - 0.004);
+      const xb = side * (hw - g.kitSideM - g.plateM - g.proudM - 0.004);
       leaves.push(box(xa, xb, -hh, hh, zf, zf + g.plateM));
       const z0 = zf + g.plateM;
       const z1 = z0 + g.proudM;
@@ -1121,7 +1128,8 @@ export function buildKeyroomGeometry(
     // look round 10 (the lead: a thick bracket; S07: a slim torch on a thin iron bracket)
     // look round 11 (the lead: a pale cross-shaped peg; S07: an iron bracket holding a tall wrapped torch): a stouter wooden
     // shaft, a cloth-bound head, a bracket of flat iron heavy enough to read as a bracket
-    const shaftR = (k: number): number => (0.013 + 0.024 * k) * s;
+    // (the lead's note of 6:12: larger than S07's: thinner)
+    const shaftR = (k: number): number => (0.011 + 0.017 * k) * s;
     const barY = (along(0.2)[1] + along(0.62)[1]) / 2;
     const bar = new THREE.BoxGeometry(tx * 0.036 * s + (1 - tx) * 0.012, (along(0.62)[1] - along(0.2)[1]) + 0.12 * s, tz * 0.036 * s + (1 - tz) * 0.012);
     bracketParts.push({ geometry: bar, matrix: makeTransform(wallX + nx * 0.006, barY, wallZ + nz * 0.006) });
@@ -1142,7 +1150,7 @@ export function buildKeyroomGeometry(
     const cone = strutMatrix(foot, along(1.0));
     shaftParts.push({ geometry: new THREE.CylinderGeometry(shaftR(1.0), shaftR(0), cone.length, 12), matrix: cone.matrix });
     const brand = strutMatrix(along(0.9), [head[0], head[1] + 0.09 * s, head[2]]);
-    clothParts.push({ geometry: new THREE.CylinderGeometry(0.036 * s, 0.046 * s, brand.length, 9), matrix: brand.matrix });
+    clothParts.push({ geometry: new THREE.CylinderGeometry(0.029 * s, 0.036 * s, brand.length, 9), matrix: brand.matrix });
 
     // Dual-layer animated flame cones
     const coreGeo = createTorchPlumeGeometry(KEYROOM_LOOK.flameCore[0] * KEYROOM_LOOK.flameScale * fs, KEYROOM_LOOK.flameCore[1] * KEYROOM_LOOK.flameScale * fs);

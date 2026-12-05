@@ -50,8 +50,9 @@ export const KEYROOM_LOOK = {
     // look round 7 (S07: a pale block with a light top; a dark doorway recess)
     // look round 9 (the lead: pale yellow, no texture; S07: the walls' own sandstone, rough)
     // look round 10 (S07: the pedestal's top the palest stone, L 73.5 by code; ours 43)
-    pedestal: [0.19, 0.153, 0.106],
-    door: [0.11, 0.085, 0.057],
+    // look round 11 (top L 52.6 against 73.5): paler by a quarter
+    pedestal: [0.2375, 0.191, 0.1325],
+    door: [0.14, 0.108, 0.073],
   } as Readonly<Record<'wall' | 'floor' | 'shelf' | 'slab' | 'pedestal' | 'door', readonly [number, number, number]>>,
   /** The bottom of the joints between the walls' facing blocks: dark. */
   /** Look round 6 (joints as form, not as drawn lines): the stone's own colour in shade, not ink (round 5: 0x130f0b; 0x5c452c drew as orange lines by the fires: the joints take no shade). */
@@ -231,7 +232,7 @@ export const KEYROOM_LOOK = {
   gearBare: 0.66,
   // look round 9 (the lead: mint-bright; S07: dark bronze with verdigris)
   // look round 10 (the lead: pale; S07: dark patinated bronze)
-  gearCrustLift: [0.72, 0.84, 0.72] as readonly [number, number, number],
+  gearCrustLift: [0.9, 1.05, 0.9] as readonly [number, number, number],
   /**
    * The hewn face of the room's stone, worked out in the surface's shader in world space (no picture, no file):
    * cells a metre of the three sizes of mark, how deep the marks stand (m), and the shares of colour that the
@@ -239,7 +240,7 @@ export const KEYROOM_LOOK = {
    */
   hewnFreq: [1.3, 3.1, 7.0] as readonly [number, number, number],
   // look round 11 (the lead: smooth tan card; S07: rough, pitted blocks): deeper working and pocks in the height (no speckle in the colour)
-  hewnDepthM: 0.019,
+  hewnDepthM: 0.014,
   hewnBlotch: 0.5,
   // look round 10 (the lead: the same leopard speckle on every block; S07: no repeated speckle, large soft stains): no pits, no pocks, a faint grain
   hewnGrain: 0.16,
@@ -258,7 +259,7 @@ export const KEYROOM_LOOK = {
    */
   ledgeSoot: { centerXZ: [-2.6, -68.95] as readonly [number, number], halfXZ: [0.42, 0.95] as readonly [number, number], topY: -2.68, share: 0.93 },
   /** Round 4: soot and grime inside the gear recess (share of the stone's colour left). */
-  recessSoot: 0.06,
+  recessSoot: 0.11,
   /** Look round 6 (S07, the kit): soot on the stone above each fire: the share of the stone's colour it takes at its darkest, how high it reaches and how wide it is (m). */
   fireSoot: { share: 0.85, reachM: 1.3, halfM: 0.55 },
   /** Look round 6 (S07: dark corners): grime where two faces of the room meet (its corners, the foot of its walls, under its ceiling): the share of the stone's colour it takes at its darkest and how far it reaches (m). It only darkens. */
@@ -268,7 +269,7 @@ export const KEYROOM_LOOK = {
   // look round 10 (the lead: near black under the slab)
   ceilingSoot: 0.72,
   /** Look round 3: pocks a thumb wide (S07's stone is pitted): how deep they stand in the hewn height (share). */
-  hewnPock: 0.13,
+  hewnPock: 0.08,
   fireLightOutM: 0.3,
   fireLightUpM: 0.02,
   /** Round 3: the key stands on its ray tips and bit, leaning back (S07). Round 2 laid it flat (0) on the lead's word. Radians from flat. */
@@ -754,7 +755,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn55';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn57';
   material.needsUpdate = true;
 }
 

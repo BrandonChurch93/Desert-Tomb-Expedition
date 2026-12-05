@@ -170,7 +170,11 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_entry_gilt',
     color: KEYROOM_LOOK.entryGiltColor,
     roughness: 0.46,
-    metalness: 0.55,
+    metalness: 0.4,
+    // it lies on the corridors kit's stone lining and lip: drawn before them where the two meet
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
   });
 
   const blackGrease = new THREE.MeshStandardMaterial({

@@ -99,7 +99,7 @@ export const KEYROOM_FORMS = {
    * Look round 7 (S07: a large torch on a bronze bracket on the right wall, a small one on the far wall): each
    * torch's size, its flame's size and the light it throws as shares, in the order of KEYROOM_TORCHES (far wall, right wall).
    */
-  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [1.9, 0.8] as readonly number[] },
+  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 0.45] as readonly number[], lightShare: [2.2, 0.7] as readonly number[] },
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its
@@ -119,7 +119,10 @@ export const KEYROOM_FORMS = {
    * slab carries two gilded leaves with a seam). The passage through the wall before the room is `passageM` deep from
    * the slab's face (the bridge's wall is 1 m thick, z -65.0 to -66.0); plate and rails' sizes (m), panels per height.
    */
-  entryGilt: { passageM: 0.7, plateM: 0.014, proudM: 0.014, railM: 0.075, seamM: 0.016, panels: 3 },
+  // (the corridors kit, public/assets/corridors/corridors_hero.glb, lines this doorway in stone 0.05 m inside the
+  // opening at the sides and 0.115 m below its top, and shows a 0.05 m lip at the wall's face: read from the file by
+  // code. The gilding stands just inside that lining and over that lip: `kitSideM`, `kitTopM`, `lipProudM`.)
+  entryGilt: { passageM: 0.7, plateM: 0.014, proudM: 0.014, railM: 0.075, seamM: 0.016, panels: 3, kitSideM: 0.052, kitTopM: 0.125, lipProudM: 0.004 },
   /** Web threads: radius (m). */
   threadRadiusM: 0.0016,
   /**
