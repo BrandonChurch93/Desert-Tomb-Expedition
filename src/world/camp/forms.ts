@@ -199,15 +199,15 @@ export const CAMP_CLIFF_FORM = {
   thickBedOutM: [0.03, 0.2] as const,
   thinBedOutM: [-0.2, 0.0] as const,
   /** round 5, upright weathering: narrow flutes run down the faces, broad ribs stand between them */
-  fluteEveryM: 1.15,
-  fluteDepthM: 0.34,
-  ribM: 1.0,
+  fluteEveryM: 1.9,
+  fluteDepthM: 0.1,
+  ribM: 0.8,
   /** round 5, broken faces: the wall is broken into flat faces of about this size (along, up), each tilted and set back by its own measure */
   facetM: [2.3, 5.2] as const,
   // round 8: the flat faces barely step (rounded massifs)
-  facetStepM: 0.14,
-  facetTiltAlong: 0.1,
-  facetTiltUp: 0.06,
+  facetStepM: 0.0,
+  facetTiltAlong: 0.0,
+  facetTiltUp: 0.0,
   /** round 5: loose rock heaped at the walls' feet */
   screeStones: 520,
   screeOutM: [-1.6, 3.4] as const,
@@ -218,7 +218,7 @@ export const CAMP_CLIFF_FORM = {
    */
   // round 7: fewer, wider-set joints (the wall read as cut masonry); the blocks between them barely step
   jointEveryM: 3.4,
-  jointCutM: 0.2,
+  jointCutM: 0.14,
   jointHalfWidthM: 0.5,
   bedThickM: [3.5, 9.0] as const,
   partingCutM: 0.0,
@@ -226,8 +226,8 @@ export const CAMP_CLIFF_FORM = {
   /** a whole column between two joints stands out or back by up to half of this; a block in it by half of blockOutM */
   // round 7 (after the first clay): columns and blocks step far less (flat-fronted piers and a door-like recess read as building)
   columnOutM: 0.16,
-  blockOutM: 0.03,
-  blockTilt: 0.03,
+  blockOutM: 0.0,
+  blockTilt: 0.0,
   fallenShare: 0.0,
   fallenBackM: 0.8,
   /** the rough skin of the broken rock (m, at two sizes) */
@@ -245,15 +245,16 @@ export const CAMP_CLIFF_FORM = {
    * Round 7: fine level strata as shallow form. Level layers of unequal thickness run along the whole wall; each stands
    * out or back by its own small measure, with a soft notch at each parting; now and then a ledge layer stands farther.
    */
-  strataM: [0.22, 0.95] as const,
-  strataOutM: 0.05,
-  strataNotchM: 0.03,
+  strataM: [0.4, 1.2] as const,
+  strataOutM: 0.035,
+  strataNotchM: 0.025,
+  strataBlendM: 0.32,
   ledgeEvery: 8,
-  ledgeOutM: 0.16,
+  ledgeOutM: 0.12,
   /** a mass's own weathering (m): two broad noises, a swell, and creases (all value noise in along-the-wall and up) */
-  bodyNoiseM: [0.4, 0.2] as const,
+  bodyNoiseM: [0.4, 0.1] as const,
   bodySwellM: 1.1,
-  bodyCreaseM: 0.4,
+  bodyCreaseM: 0.25,
 } as const;
 
 /**
@@ -409,7 +410,14 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     const fyf = (fy - lo) / (hi - lo);
     const thick = (hi - lo) * bt;
     const hb = (k: number): number => h2(ci * 131 + bi * 17, k, seed + 116 + salt);
-    let out = C.columnOutM * (h2(ci, 9, seed + 113 + salt) - 0.5) + C.blockOutM * (hb(1) - 0.5) + C.blockTilt * ((hb(2) - 0.5) * (fx - 0.5) * C.jointEveryM + 0.5 * (hb(3) - 0.5) * (fyf - 0.5) * thick);
+    // round 8: a column runs into its neighbour over the joint's width (before, it began with a step between two
+    // columns of the surface: every joint drew as one hard upright line)
+    const colOut = (k: number): number => C.columnOutM * (h2(k, 9, seed + 113 + salt) - 0.5);
+    const je = Math.min(0.5, (1.4 * C.jointHalfWidthM) / C.jointEveryM);
+    let cv = colOut(ci);
+    if (fx < je) cv += (0.5 * (colOut(ci - 1) + cv) - cv) * (1 - sstep(0, je, fx));
+    else if (fx > 1 - je) cv += (0.5 * (colOut(ci + 1) + cv) - cv) * (1 - sstep(0, je, 1 - fx));
+    let out = cv + C.blockOutM * (hb(1) - 0.5) + C.blockTilt * ((hb(2) - 0.5) * (fx - 0.5) * C.jointEveryM + 0.5 * (hb(3) - 0.5) * (fyf - 0.5) * thick);
     const fallen = hb(4) < C.fallenShare;
     if (fallen) out -= C.fallenBackM * (0.5 + hb(5));
     const dj = Math.min(fx, 1 - fx) * C.jointEveryM;
@@ -425,7 +433,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     // round 7: the level strata (the same layers on both massifs: salt is not used)
     {
       const mean = 0.5 * (C.strataM[0] + C.strataM[1]);
-      const yy = (hy + 0.35 * (vnoise(sAbs * 0.045, 2.2, seed + 131) - 0.5) + 60) / mean;
+      const yy = (hy + 0.7 * (vnoise(sAbs * 0.07, 2.2, seed + 131) - 0.5) + 60) / mean;
       let li = Math.floor(yy);
       const le = (k: number): number => k + 0.7 * (h2(k, 21, seed + 132) - 0.5);
       if (yy < le(li)) li--;
@@ -434,10 +442,17 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       const l1 = le(li + 1);
       const f = (yy - l0) / (l1 - l0);
       const dEdge = Math.min(f, 1 - f) * (l1 - l0) * mean;
-      const ledge = h2(li, 22, seed + 133) < 1 / C.ledgeEvery;
-      // a layer's face leans back a little toward its top; hard layers stand out as ledges
-      out += C.strataOutM * (h2(li, 23, seed + 134) - 0.5) * 2 * (0.6 + 0.8 * vnoise(sAbs * 0.13, li * 0.7, seed + 135)) + (ledge ? C.ledgeOutM * (0.4 + 0.6 * vnoise(sAbs * 0.2, li * 1.3, seed + 136)) * (1 - 0.5 * f) : 0);
-      out -= C.strataNotchM * (1 - sstep(0, 0.09, dEdge));
+      // round 8: a layer stands out or back by its own measure and runs into its neighbours over `strataBlendM`
+      // (before, each layer began with a step between two rows of the surface: every parting drew as one hard level line)
+      const layer = (k: number): number =>
+        C.strataOutM * (h2(k, 23, seed + 134) - 0.5) * 2 * Math.max(0, 2.3 * vnoise(sAbs * 0.3, k * 0.7, seed + 135) - 0.45) +
+        (h2(k, 22, seed + 133) < 1 / C.ledgeEvery ? C.ledgeOutM * Math.max(0, 2.2 * vnoise(sAbs * 0.2, k * 1.3, seed + 136) - 0.6) : 0);
+      const e = Math.min(0.5, C.strataBlendM / ((l1 - l0) * mean));
+      let lv = layer(li);
+      if (f < e) lv += (0.5 * (layer(li - 1) + lv) - lv) * (1 - sstep(0, e, f));
+      else if (f > 1 - e) lv += (0.5 * (layer(li + 1) + lv) - lv) * (1 - sstep(0, e, 1 - f));
+      out += lv;
+      out -= C.strataNotchM * (1 - sstep(0, C.strataBlendM, dEdge));
     }
     out += C.skinM[0] * (vnoise(sAbs * 0.55 + 3.1, hy * 0.4, seed + 118 + salt) - 0.5) * 2 + C.skinM[1] * (vnoise(sAbs * 5.3, hy * 4.7, seed + 119 + salt) - 0.5) * 2;
     // joints, partings and the pockets of fallen blocks lie in shade
@@ -502,7 +517,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         }
         const alcove: [number, number, number, number, number] | null = rnd() < C.alcoveShare ? [range(0.2, 0.9), range(1.9, 3.6), range(0.6, 1.5), range(0, 0.4), range(0.6, 1)] : null;
         if (rnd() < share) {
-          list.push({ a: s, w, p, top, id, round: range(0.1, 0.42), lean: range(-0.03, 0.03), slant: range(-0.3, 0.3), tone: rnd(), benches, fissures, alcove, cw: range(0.9, 2.1), ch: range(1.4, 3.8) });
+          list.push({ a: s, w, p, top, id, round: range(0.26, 0.5), lean: range(-0.03, 0.03), slant: range(-0.3, 0.3), tone: rnd(), benches, fissures, alcove, cw: range(0.9, 2.1), ch: range(1.4, 3.8) });
         }
         id++;
         k++;
@@ -549,13 +564,15 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
           }
           body -= fis;
           // weathering: upright flutes, broken blocks of the mass's own size, small roughness
-          body += C.bodyNoiseM[0] * (vnoise(sAbs * 0.55 + side * 13, hy * 0.11, seed + 31) - 0.5) + C.bodyNoiseM[1] * (vnoise(sAbs * 1.1 + 7.1, hy * 0.2 + 3.3, seed + 36) - 0.5);
+          // round 8: every upright form changes as it rises (before, flutes, ribs and these noises ran the wall's whole height
+          // nearly unchanged; crossed by the level strata they drew a plaid)
+          body += C.bodyNoiseM[0] * (vnoise(sAbs * 0.55 + side * 13, hy * 0.3, seed + 31) - 0.5) + C.bodyNoiseM[1] * (vnoise(sAbs * 1.1 + 7.1, hy * 0.45 + 3.3, seed + 36) - 0.5);
           body += C.bodySwellM * (fbm(sAbs * 0.24 + t.id * 0.7, hy * 0.12, seed + 49) - 0.5);
           body -= C.bodyCreaseM * Math.abs(fbm(sAbs / t.cw, hy / (t.ch * 2.5), seed + 53) - 0.5) * 2;
           // round 5, upright weathering: narrow flutes that wander a little as they fall, broad ribs between them
-          const fl = vnoise(sAbs / C.fluteEveryM + 0.5 * (vnoise(hy * 0.11, t.id * 3.1, seed + 81) - 0.5), hy * 0.03 + t.id, seed + 83);
-          body -= C.fluteDepthM * Math.pow(1 - Math.abs(2 * fl - 1), 3) * (0.35 + 0.65 * vnoise(sAbs * 0.3, hy * 0.09 + t.id, seed + 84));
-          body += C.ribM * (vnoise(sAbs * 0.42 + 3.3, hy * 0.028 + t.id * 0.7, seed + 85) - 0.5);
+          const fl = vnoise(sAbs / C.fluteEveryM + 1.3 * (vnoise(hy * 0.11, t.id * 3.1, seed + 81) - 0.5), hy * 0.2 + t.id, seed + 83);
+          body -= C.fluteDepthM * Math.pow(1 - Math.abs(2 * fl - 1), 1.6) * (0.35 + 0.65 * vnoise(sAbs * 0.3, hy * 0.09 + t.id, seed + 84));
+          body += C.ribM * (vnoise(sAbs * 0.42 + 3.3, hy * 0.15 + t.id * 0.7, seed + 85) - 0.5);
           // the lower buttresses end in broken, sloping tops
           const tp = t.top + 1.6 * (fbm(sAbs * 0.5, t.id, seed + 39) - 0.5) - 1.2 * Math.abs(u - 0.5);
           const topped = 1 - sstep(tp - 1.3, tp, hy);
