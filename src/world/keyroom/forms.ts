@@ -69,20 +69,22 @@ export const KEYROOM_FORMS = {
     /** How far a block's face stands before the bottom of its joints (m). */
     // look round 11 (the lead: edges as shape, not as lines): the worn band is a chamfer wide enough to take its own light
     // look round 13 (less stylised: the joints drew as dark ruled lines with a lit edge): shallower (0.028 before)
-    proudM: 0.013,
+    // look round 14 (the lead: smooth with thin dark joints, like tiles; S07: deep soft joints): deeper (0.013 before)
+    proudM: 0.021,
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0,
     /** Half the width of a joint, least and most (m): joints are uneven. */
     // look round 12 (the lead: crisp pale joints; S07: deep dark joints, worn edges)
     // look round 13 (a joint with its two worn bands drew 5 cm across; S07's joints are thin): 0.004 to 0.009 before
-    jointHalfM: [0.003, 0.006] as readonly [number, number],
+    // look round 14: wider (0.003 to 0.006 before), with a broad worn band so the joint is soft, not a line
+    jointHalfM: [0.004, 0.009] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.003,
     /** Width of the worn band along a block's edges, least and most (m). */
     // look round 13 (the lead: less stylised; S07: large blocks, thin joints, worn edges): the worn band narrower
-    bevelM: [0.003, 0.008] as readonly [number, number],
+    bevelM: [0.01, 0.024] as readonly [number, number],
     /** Look round 13: how far the worn band's slope is taken toward the face's own (0 none, 1 all). */
-    bandSoften: 0.85,
+    bandSoften: 0.72,
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
     biteM: 0.032,
     /** How far a block's face wanders (m). */
@@ -103,7 +105,7 @@ export const KEYROOM_FORMS = {
     blockToneSpan: 0.42,
     blockHueSpan: 0.12,
     // look round 12: the rim that lies in the joint is in its own shadow (deep dark joints, no pale line)
-    rimShade: 0.34,
+    rimShade: 0.42,
     revealTone: 0.9,
   },
   /** The floor's flagstones: share of the walls' relief, depth of a row and size of a facet (m). */
@@ -134,7 +136,8 @@ export const KEYROOM_FORMS = {
   // look round 12 (the lead: bright and even; S07: the niche wall in shade, warm light on what faces a flame): the far
   // wall's small torch throws less on the niche wall, the right wall's large torch more
   // look round 13 (the far torch lowered behind the key: the wall about it burned white at 3.3; S07: a torch that shows, a flame over the key's bow)
-  torch: { sizeShare: [0.95, 1.0] as readonly number[], flameShare: [1.25, 1.0] as readonly number[], lightShare: [0.85, 1.05] as readonly number[] },
+  // look round 14 (the lead: a thin torch; S07: the right torch burns large; flame 10.8 % of the frame against 17.0): the right torch and its flame larger
+  torch: { sizeShare: [0.95, 1.15] as readonly number[], flameShare: [1.25, 1.3] as readonly number[], lightShare: [1.05, 0.96] as readonly number[] }, // look round 14 (the frame's middle L 37.5 against 46.2, its top far right 42.8 against 35.0): [0.85, 1.05] before
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its
@@ -184,9 +187,12 @@ export const KEYROOM_FORMS = {
     // one's middle (the sight runs 48.8 degrees off the wall's normal, so 0.19 m of depth shifts a gear 0.22 m along
     // the wall), and what shows of the opening is 0.85 m high (under the spike tips) by 0.8 m: both smaller, apart
     acrossM: [0.95, 0.58] as readonly [number, number],
-    toothShare: 0.2,
-    rimShare: 0.2,
-    hubShare: 0.3,
+    // look round 14 (the lead: the spokes must not read as a spiral): the windows were short arcs between a broad
+    // rim and a broad hub (0.19 of the radius deep), so the face read as rings; now long windows between plain
+    // spokes (0.45 of the radius deep): a narrower rim and hub (0.2, 0.2, 0.3 before)
+    toothShare: 0.16,
+    rimShare: 0.13,
+    hubShare: 0.2,
     bossShare: 0.19,
     axleShare: 0.09,
     webThick: 0.5,
@@ -196,7 +202,7 @@ export const KEYROOM_FORMS = {
     /** Thickness of the rim (m): large, small. */
     thickM: [0.18, 0.14] as readonly [number, number],
     /** Windows between the spokes: large, small. */
-    windows: [6, 6] as readonly [number, number],
+    windows: [6, 5] as readonly [number, number],
     /**
      * Where the two stand (m). S07 shows the large gear nearer the way in, its near part behind the recess's
      * jamb, and the small one before it, farther in: the unit's earlier places (spec.ts, which the mechanism
@@ -841,13 +847,13 @@ export function createCastGearParts(
     else web.lineTo(v.x, v.y);
   }
   const step = (Math.PI * 2) / windows;
-  const inR = hubR * 1.22;
-  const outR = rimInnerR * 0.93;
+  const inR = hubR * 1.15;
+  const outR = rimInnerR * 0.96;
   for (let w = 0; w < windows; w++) {
     const mid = (w + 0.5) * step;
     const hole = new THREE.Path();
-    const outer = [-0.33, -0.17, 0, 0.17, 0.33].map((t) => at(outR, mid + t * step));
-    const inner = [0.2, 0, -0.2].map((t) => at(inR, mid + t * step));
+    const outer = [-0.38, -0.19, 0, 0.19, 0.38].map((t) => at(outR, mid + t * step));
+    const inner = [0.27, 0, -0.27].map((t) => at(inR, mid + t * step));
     const ring = [...outer, ...inner];
     // clockwise, as a hole wants
     for (let k = ring.length - 1; k >= 0; k--) {
