@@ -30,9 +30,9 @@ export const GALLERY_SCATTER = {
   color: [1.0, 0.47, 0.14] as readonly [number, number, number],
   gain: 1.15,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
-  base: 0.018,
-  low: 0.5,
-  lowHeightM: 0.5,
+  base: 0.014,
+  low: 0.7,
+  lowHeightM: 0.42,
   mound: 0.008,
   fall: 0.05,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
@@ -42,7 +42,7 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 44.0,
+  rayGain: 48.0,
   rayLengthM: 5.2,
   /** The rays' slant below level, as a tangent. LOOK's left rays 51.2 degrees, right rays 42.7 (measured); drawn at
    *  these tangents ours measured steeper by the same rule (the sand's fall and the shafts' edges stand in its boxes), so
@@ -156,7 +156,7 @@ const FRAG = /* glsl */ `
     // the layer low over the floor: even across the aisle, its top rising and falling a little with the slow noise
     float lowH = uDens.z * (0.3 + 2.2 * billow * billow);
     float ax0 = abs(P.x);
-    float low = uDens.y * exp(-h / lowH) * (0.04 + midZ) * (0.1 + 1.8 * billow) * (0.3 + 0.7 * smoothstep(0.3, 2.0, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
+    float low = uDens.y * exp(-h / lowH) * (0.04 + midZ) * (0.1 + 1.8 * billow) * (0.65 + 0.35 * smoothstep(0.3, 2.0, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
     // round the sand mound, and in the sand's fall
     vec2 rc = P.xz - uCone.xz;
     float r2c = dot(rc, rc);
@@ -230,8 +230,9 @@ const FRAG = /* glsl */ `
       float spent = clamp(1.0 - dropM * 1.3 / uRay.y, 0.0, 1.0);
       float hang = smoothstep(-80.0, -83.5, P.z) * smoothstep(0.35, 1.15, P.x * sgn);
       // (a shaft does not fall off as the even light does: it keeps its strength and is spent along its length)
+      // (the left sheaf falls steeper and passes behind the leaning king: lifted to show as the right one does)
       // (the bowl's shade is not laid on a shaft: the left shafts fall steeper than the bowl's rim lets the even light)
-      float shaft = sheaf / max(bowl, 0.3) * (0.08 + 0.92 * s1 * s1) * smoothstep(-0.3, 0.2, dropM) * smoothstep(0.3, 0.9, rr) * spent * hang * 0.6 * (r2 + 0.8) / ((1.0 + 0.35 * r2) * max(reach, 0.3));
+      float shaft = (sgn < 0.0 ? 1.6 : 1.0) * sheaf / max(bowl, 0.3) * (0.08 + 0.92 * s1 * s1) * smoothstep(-0.3, 0.2, dropM) * smoothstep(0.3, 0.9, rr) * spent * hang * 0.6 * (r2 + 0.8) / ((1.0 + 0.35 * r2) * max(reach, 0.3));
       // round 20: close round a flame the air is lit all round (the glow round a fire is dust, not bloom)
       // round 22A: no round flat disc about a flame: the lit dust by a fire is uneven, drawn up over the flame with
       // its heat and gone within a hand's reach to the sides
