@@ -1506,6 +1506,8 @@ def build():
     # --- collar: a plain gold band lying on the shoulders and chest, kept outside by a measured offset ---
     COLLAR_OFF = float(os.environ.get("K7_COLLAR_OFF", "0.007"))
     COLLAR_U = float(os.environ.get("K7_COLLAR_U", "0"))
+    COLLAR_IN = os.environ.get("K7_COLLAR_IN", "0")
+    COLLAR_DN = float(os.environ.get("K7_COLLAR_DN", "0"))  # pass H: the shape step lifts the upper figure; in the clay the rim stood 0.008 H over T-E's at the mid line
     ct_f, cb_f = TH["collar top"], TH["collar bottom (beside the band)"]
     neck_c = Vector((0.0, lm["neck_01_head"].y))
     neck_v = [v.co for v in bm_h.verts if abs(v.co.z - ct_f * H) < 0.02 and w(v, ["neck_01", "head"]) > 0.5]
@@ -1518,6 +1520,14 @@ def build():
     bvh_all = BVHTree.FromBMesh(bm_tmp)
 
     z_cast = ct_f * H + 0.03
+    if COLLAR_IN == "auto":
+        # pass H: where the neck's skin stands at the yoke's lowered front, by a level ray on the mid line from before the neck
+        z_lo = (robe_top_f - YOKE) * H + 0.004
+        h_lo = bvh_all.ray_cast(Vector((0.0, n_cy - n_ry - 0.06, z_lo)), Vector((0, 1, 0)), 0.2)
+        COLLAR_IN = max(0.0, n_ry - (n_cy - h_lo[0].y + 0.004)) if h_lo[0] is not None else 0.0
+        print("[king7] pass H: collar's inner rim at the front starts %.4f m nearer the axis (neck's skin at y %.4f at %.4f H; at the band's height its rim stood at y %.4f)" % (COLLAR_IN, h_lo[0].y if h_lo[0] is not None else float("nan"), z_lo / H, n_cy - n_ry))
+    else:
+        COLLAR_IN = float(COLLAR_IN)
 
     def lift_of(p):
         """How far p must rise to lie COLLAR_OFF over the shoulders and the chest (never sideways: the reach is the sheet's)."""
@@ -1552,8 +1562,8 @@ def build():
                 k_start = int(math.ceil((0.03 - h_n[3] + 0.003) / 0.002))
         for k in range(k_start, 180):
             u = k * 0.002
-            rx, ry = n_rx + u, n_ry + u
-            hit, nor, _, _ = bvh_all.ray_cast(Vector((rx * ca, n_cy + ry * sa, z_cast)), Vector((0, 0, -1)))
+            rx, ry = n_rx + u, n_ry + u - COLLAR_IN * front ** 2  # pass H: at the yoke's lowered front the neck's root lies further back: the inner rim starts nearer
+            hit, nor, _, _ = bvh_all.ray_cast(Vector((rx * ca, n_cy + ry * sa, z_cast if COLLAR_U <= 0.0 else z_top_dir + 0.012)), Vector((0, 0, -1)))  # pass H: read from just over the robe's top, under the neck's overhang
             if hit is None or (prev is not None and prev.z - hit.z > 0.05):  # past the shoulder, or a fall onto the arms below
                 break
             if prev is not None:
@@ -1563,7 +1573,7 @@ def build():
             if COLLAR_U > 0.0:
                 # pass H: the outer rim as T-E has it, seen from the front: lowest at the mid line (the sheet's collar bottom), rising in
                 # a half ellipse to the shoulders at the reach (T-E: 0.722 H at the mid line, 0.763 H at 0.078 H to each side)
-                z_u = (cb_f + COLLAR_U * (1.0 - math.sqrt(max(0.0, 1.0 - min(1.0, abs(hit.x) / reach) ** 2)))) * H
+                z_u = (cb_f - COLLAR_DN + COLLAR_U * (1.0 - math.sqrt(max(0.0, 1.0 - min(1.0, abs(hit.x) / reach) ** 2)))) * H
                 if u > width or (sa < 0.0 and u > 0.010 * H and hit.z < z_u):
                     break
             elif u > width or (front > 0.05 and hit.z < z_lim):  # the reach is counted level, as the sheet's width is (not along the slope)

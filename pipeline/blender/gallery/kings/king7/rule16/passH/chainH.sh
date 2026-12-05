@@ -3,7 +3,7 @@
 cd /home/user/workspace/dte
 T=$1; G=out/work/king7_H
 P=out/work/king7_r16/pipe/pipeline/blender/gallery/kings/king7; W=out/work/king7_r16_t3/blend; B=.tools/blender-4.5.17-linux-x64/blender; K=public/assets/gallery/kings/king7
-env K7_OUT=$PWD/$W $(cat $G/bake_envH.txt) $B -b $W/king7.blend --python $P/bake_king7.py > $W/bake.log 2>&1
+env K7_OUT=$PWD/$W $(cat ${BAKE_ENV:-$G/bake_envH.txt}) $B -b $W/king7.blend --python $P/bake_king7.py > $W/bake.log 2>&1
 echo BAKE-END $(TZ=America/Boise date +%H:%M:%S)
 grep -q "exported" $W/bake.log || { echo BAKE-FAILED; exit 1; }
 mkdir -p out/work/king7_r16_t3/raw; cp $K/king7_albedo.png $K/king7_orm.png $K/king7_normal.png out/work/king7_r16_t3/raw/
