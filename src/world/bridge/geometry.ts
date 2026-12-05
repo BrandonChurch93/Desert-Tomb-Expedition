@@ -289,10 +289,10 @@ function buildSingleBladeGeometry(
   // 1. Thick forged crescent bronze blade plate with broad keen 3D cutting bevel & sharp horn tips (S06)
   // Outer cutting arc spans from right horn tip (+bladeHalfW, topY + 0.13) through bottom belly (0, topY - 0.78) to left horn tip (-bladeHalfW, topY + 0.13)
   const tipFlareRad = 0.18; // tips sweep upward ~10 deg past horizontal, forming sharp pointed horns beyond the round bar
-  const innerHalfThick = 0.024; // thick cast bronze plate near spine (48 mm total — reads with real weight at camera distance)
-  const bevelShoulderHalfThick = 0.019; // bold bevel shoulder (38 mm)
-  const keenEdgeHalfThick = 0.0016; // honed 3.2 mm cutting edge
-  const bevelStartFrac = 0.885; // clean polished pale band (~11.5% of radius along cutting arc, matching S06)
+  const innerHalfThick = 0.036; // heavy cast bronze plate near spine (72 mm total — thick weight reads in fit & clay views)
+  const bevelShoulderHalfThick = 0.028; // bold 3D bevel shoulder (56 mm)
+  const keenEdgeHalfThick = 0.0018; // crisp honed cutting edge
+  const bevelStartFrac = 0.945; // thin honed cutting bevel (~5.5% of radius, a crisp line not a broad band — S06)
 
   // Outer silhouette point at angle `a` (0 = right chord, PI/2 = bottom, PI = left chord; negative / >PI = flaring horns)
   const outerPoint = (a: number): readonly [number, number] => {
@@ -448,7 +448,7 @@ function buildSingleBladeGeometry(
   parts.push({ geometry: buildCrescentSide(-1), matrix: new THREE.Matrix4() });
 
   // 2. Heavy dark round cylindrical spine bar along the straight edge with turned end ferrules & round chain rings (S06)
-  const spineR = 0.068;
+  const spineR = 0.074;
   parts.push({
     geometry: pinUvs(new THREE.CylinderGeometry(spineR, spineR, barHalfLen * 2, 12), 0.14, 0.22),
     matrix: makeTransform(0, topY + 0.016, 0, 0, 0, Math.PI * 0.5),
@@ -622,7 +622,7 @@ export function buildBridgeGeometry(
           const wy = pos.getY(i) + centre[1];
           const wz = pos.getZ(i) + centre[2];
           // 1 UV tile = 1.45 m in Z x 1.45 m in Y (5 courses per tile -> 0.29 m course height, matching S06's smaller ashlar!)
-          uv.setXY(i, (wz + 65.0) / 2.30, (wy + 15.5) / 2.30);
+          uv.setXY(i, (wz + 65.0) / 1.96, (wy + 15.5) / 1.96);
         }
         uv.needsUpdate = true;
       }
@@ -631,22 +631,8 @@ export function buildBridgeGeometry(
     buildMappedWall(BRIDGE_SOLIDS.leftWall.centre, BRIDGE_SOLIDS.leftWall.size);
     buildMappedWall(BRIDGE_SOLIDS.rightWall.centre, BRIDGE_SOLIDS.rightWall.size);
 
-    // Transverse pit walls under far ledge (z = -63.48) and near ledge (z = -56.02): ashlar sandstone courses
-    // merged into bridge_chasm_walls so they show warm courses at the top fading smoothly into black below (S06)
-    for (const cz of [-63.48, -56.02]) {
-      const box = new THREE.BoxGeometry(5.50, 4.40, 0.04, 10, 12, 1);
-      const pos = box.getAttribute('position');
-      const uv = box.getAttribute('uv');
-      if (pos && uv) {
-        for (let i = 0; i < pos.count; i++) {
-          const wx = pos.getX(i);
-          const wy = pos.getY(i) - 5.70;
-          uv.setXY(i, (wx + 2.75) / 2.30, (wy + 15.5) / 2.30);
-        }
-        uv.needsUpdate = true;
-      }
-      parts.push({ geometry: box, matrix: makeTransform(0, -5.70, cz) });
-    }
+    // Transverse pit walls removed from ashlar wall mesh (no repeating black square tiles in the pit — S06).
+    // Rough displaced dark rock pit faces are built in section 4 (bridge_shaft_void) going smoothly into black.
 
     // Rough dark stone near-jamb skin + return blocks (R17 note ruling):
     // 1. Inner jamb skin: 0.02 m thick, outer/inner-facing surface strictly on x = +/-1.400 m (x = +/-1.400..+/-1.420),
@@ -667,7 +653,7 @@ export function buildBridgeGeometry(
         for (let i = 0; i < sPos.count; i++) {
           const wy = sPos.getY(i) - 0.95;
           const wz = sPos.getZ(i) - 52.88;
-          sUv.setXY(i, (wz + 65.0) / 2.30, (wy + 15.5) / 2.30);
+          sUv.setXY(i, (wz + 65.0) / 1.96, (wy + 15.5) / 1.96);
         }
         sUv.needsUpdate = true;
       }
@@ -696,7 +682,7 @@ export function buildBridgeGeometry(
             }
             const wx = lx + side * 2.075;
             const wy = ly + cy;
-            uv.setXY(i, (wx + 2.75) / 2.30, (wy + 15.5) / 2.30);
+            uv.setXY(i, (wx + 2.75) / 1.96, (wy + 15.5) / 1.96);
           }
           box.computeVertexNormals();
           uv.needsUpdate = true;
@@ -851,15 +837,54 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 4. Deep chasm shaft floor & deep abyss shadow wall liner (below y = -6.70 drops into black abyss, leaving ~3.2 m of lit stone pit courses above)
+  // 4. Deep chasm shaft floor + rough displaced dark rock pit walls plunging into black (NO repeating square tiles — S06)
   {
     const parts: GeometryPart[] = [];
     addBox(parts, BRIDGE_SOLIDS.shaftFloor.centre, BRIDGE_SOLIDS.shaftFloor.size);
-    // Dark lower-shaft liners starting at y = -6.70 m so the upper ~3.2 m of stepped stone courses descend naturally into shadow
-    addBox(parts, [-2.72, -11.10, -59.75], [0.06, 8.8, 7.5]);
-    addBox(parts, [2.72, -11.10, -59.75], [0.06, 8.8, 7.5]);
-    addBox(parts, [0, -11.10, -56.03], [5.46, 8.8, 0.06]);
-    addBox(parts, [0, -11.10, -63.47], [5.46, 8.8, 0.06]);
+    // Rough displaced dark chasm rock faces under the far & near ledges and along lower chasm sides (y = -3.55 down to -15.5)
+    const buildRoughPitFace = (
+      w: number,
+      h: number,
+      d: number,
+      sx: number,
+      sy: number,
+      sz: number,
+      cx: number,
+      cy: number,
+      cz: number,
+      dispAxis: 'x' | 'z',
+      dispSign: 1 | -1,
+    ): void => {
+      const box = new THREE.BoxGeometry(w, h, d, sx, sy, sz);
+      const p = box.getAttribute('position');
+      for (let i = 0; i < p.count; i++) {
+        let vx = p.getX(i);
+        let vy = p.getY(i);
+        let vz = p.getZ(i);
+        const wx = vx + cx;
+        const wy = vy + cy;
+        const wz = vz + cz;
+        // Multi-frequency irregular craggy rock relief (non-periodic, zero tile grid)
+        const rock =
+          Math.sin(wx * 2.13 + wy * 1.71 + wz * 1.37) * 0.055 +
+          Math.cos(wx * 4.73 - wy * 3.29 + wz * 2.83) * 0.032 +
+          Math.sin(wx * 8.11 + wy * 6.47 - wz * 5.19) * 0.015;
+        if (dispAxis === 'z') {
+          vz += dispSign * Math.abs(rock);
+        } else {
+          vx += dispSign * Math.abs(rock);
+        }
+        p.setXYZ(i, vx, vy, vz);
+      }
+      box.computeVertexNormals();
+      parts.push({ geometry: box, matrix: makeTransform(cx, cy, cz) });
+    };
+    // Transverse rough dark rock cliff walls under far ledge (z = -63.48) and near ledge (z = -56.02)
+    buildRoughPitFace(5.48, 12.0, 0.08, 18, 16, 1, 0, -9.55, -63.48, 'z', 1);
+    buildRoughPitFace(5.48, 12.0, 0.08, 18, 16, 1, 0, -9.55, -56.02, 'z', -1);
+    // Lower side abyss rock liners below y = -5.20 plunging into black
+    buildRoughPitFace(0.08, 10.3, 7.5, 1, 14, 16, -2.72, -10.35, -59.75, 'x', 1);
+    buildRoughPitFace(0.08, 10.3, 7.5, 1, 14, 16, 2.72, -10.35, -59.75, 'x', -1);
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
@@ -885,18 +910,15 @@ export function buildBridgeGeometry(
       addBox(parts, [cx, -3.54 + jitterFar, -63.58], [copingW - 0.03, 0.14, 0.24]);
     }
 
-    // Large cracked threshold slabs across the near ledge with clear recessed dark joints, grit & fallen stone bits (S06)
+    // Large thick cracked threshold slabs across the near ledge with bold 3D beveled joints, sandy crack bed & chipped chasm brink (S06)
     const nearSlabs: ReadonlyArray<{ x: number; z: number; w: number; d: number; h: number; ry: number; rx: number; seed: number }> = [
-      { x: -2.04, z: -55.44, w: 1.32, d: 0.96, h: 0.14, ry: 0.005, rx: 0.002, seed: 11 },
-      { x: -2.04, z: -54.52, w: 1.32, d: 0.80, h: 0.14, ry: -0.004, rx: 0.001, seed: 17 },
-      { x: -0.78, z: -55.34, w: 1.12, d: 1.14, h: 0.14, ry: -0.003, rx: -0.002, seed: 23 },
-      { x: -0.76, z: -54.44, w: 1.14, d: 0.62, h: 0.14, ry: 0.004, rx: 0.002, seed: 29 },
-      { x: 0.44, z: -55.44, w: 1.24, d: 0.94, h: 0.14, ry: 0.004, rx: -0.002, seed: 37 },
-      { x: 0.46, z: -54.52, w: 1.22, d: 0.82, h: 0.14, ry: -0.003, rx: 0.002, seed: 43 },
-      { x: 1.88, z: -55.02, w: 1.56, d: 1.84, h: 0.14, ry: -0.004, rx: 0.002, seed: 53 },
+      { x: -1.96, z: -55.02, w: 1.48, d: 1.88, h: 0.18, ry: 0.008, rx: 0.003, seed: 11 },
+      { x: -0.58, z: -55.02, w: 1.14, d: 1.88, h: 0.18, ry: -0.006, rx: -0.002, seed: 23 },
+      { x: 0.64, z: -55.02, w: 1.18, d: 1.88, h: 0.18, ry: 0.006, rx: -0.003, seed: 37 },
+      { x: 1.98, z: -55.02, w: 1.38, d: 1.88, h: 0.18, ry: -0.008, rx: 0.002, seed: 53 },
     ];
     for (const s of nearSlabs) {
-      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 4, 1, 4);
+      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 6, 2, 6);
       const p = box.getAttribute('position');
       const uv = box.getAttribute('uv');
       for (let i = 0; i < p.count; i++) {
@@ -905,24 +927,23 @@ export function buildBridgeGeometry(
         let vz = p.getZ(i);
         const edgeX = Math.abs(vx) / (s.w * 0.5);
         const edgeZ = Math.abs(vz) / (s.d * 0.5);
-        // Worn weathered flagstones with chipped edges, shallow surface dips & cracked bevels (S06)
+        // Sculpted large cracked flagstones with bold chipped bevel edges & irregular chasm brink (S06)
         if (vy > 0) {
           const wearWave =
-            Math.sin((vx + s.x) * 4.2 + s.seed) * Math.cos((vz + s.z) * 3.8 - s.seed * 0.7) * 0.009;
+            Math.sin((vx + s.x) * 3.4 + s.seed) * Math.cos((vz + s.z) * 3.1 - s.seed * 0.7) * 0.014;
           vy += wearWave;
-          if (Math.max(edgeX, edgeZ) > 0.92) {
+          if (Math.max(edgeX, edgeZ) > 0.86) {
+            const bevelT = Math.min(1, (Math.max(edgeX, edgeZ) - 0.86) / 0.14);
             const chip =
-              0.014 + 0.014 * Math.max(0, Math.sin(vx * 7.5 + vz * 6.3 + s.seed * 1.9));
+              bevelT * (0.026 + 0.018 * Math.max(0, Math.sin(vx * 6.8 + vz * 5.9 + s.seed * 1.9)));
             vy -= chip;
-            if (edgeZ > 0.94 && vz < 0) {
-              // Chipped brink along the chasm drop edge
-              vz += 0.018 * Math.max(0, Math.cos(vx * 6.4 + s.seed));
+            if (edgeZ > 0.90 && vz < 0) {
+              vz += 0.032 * Math.max(0, Math.cos(vx * 5.2 + s.seed));
             }
           }
         }
         p.setXYZ(i, vx, vy, vz);
         if (uv) {
-          // Per-flagstone [0..1, 0..1] UV so every near flagstone gets its own crisp cracked border & chipped edge (NO smeared brown band — S06)
           uv.setXY(i, vx / s.w + 0.5, vz / s.d + 0.5);
         }
       }
@@ -930,7 +951,7 @@ export function buildBridgeGeometry(
       if (uv) uv.needsUpdate = true;
       parts.push({
         geometry: box,
-        matrix: makeTransform(s.x, -3.625 + s.h * 0.5, s.z, s.rx, s.ry, 0),
+        matrix: makeTransform(s.x, -3.65 + s.h * 0.5, s.z, s.rx, s.ry, 0),
       });
     }
     // Irregular chipped weathered stone flakes & grit scattered on the near threshold slabs (NO sugar cubes! S06)
@@ -1004,9 +1025,10 @@ export function buildBridgeGeometry(
       for (let i = 0; i < fPos.count; i++) {
         const fx = Math.abs(fPos.getX(i));
         const fy = fPos.getY(i);
-        // Darken ENTIRE inner doorway passage reveals (including front face) so open doorway has NO white frame (S06)
+        // Darken ENTIRE inner doorway passage reveals AND upper far wall above the sun disc so dusty rays stand against dark upper stone (S06)
         const inPassage = fx < 0.65 && fy < -1.22;
-        const v = inPassage ? 0.14 : 0.92;
+        const upperFade = fy > -0.30 ? Math.max(0.18, 0.72 - (fy + 0.30) * 0.22) : 0.78;
+        const v = inPassage ? 0.14 : upperFade;
         fCol[i * 3] = v;
         fCol[i * 3 + 1] = v;
         fCol[i * 3 + 2] = v;
