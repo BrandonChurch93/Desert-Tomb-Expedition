@@ -293,9 +293,10 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
 
     // (camp round 6) pale dry straw (it was 216, 176, 86: a strong yellow)
     // (camp round 7) golden straw, as S01 has it (round 6's pale straw read as white hairs)
-    out[0] = 222 * shade;
-    out[1] = 172 * shade;
-    out[2] = 84 * shade;
+    // (camp round 8) pale dry tan
+    out[0] = 214 * shade;
+    out[1] = 186 * shade;
+    out[2] = 136 * shade;
 
     return {
       roughness: 0.9 + (1 - blade) * 0.08,

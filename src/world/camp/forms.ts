@@ -997,7 +997,7 @@ export const CAMP_TENT_CLOTH = {
   roofBellyM: 0.115,
   foldDepthM: 0.006,
   wallFoldM: 0.05,
-  wallHeightM: 0.62,
+  wallHeightM: 1.1,
   /** the roof is sewn from this many panels; a seam's width and how far the doubled cloth stands proud */
   roofPanels: 4,
   seamWidthM: 0.035,
@@ -1194,7 +1194,10 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     const tide = sstep(0.55, 0.62, blotch) * (1 - sstep(0.62, 0.74, blotch));
     // round 5: the stains show (broad dark patches, streaks from ridge and eaves, the foot dark with dust)
     // round 6: plain cloth: the broad patches are faint, the streaks and the dusty foot stay
-    const dirt = Math.min(1, 0.7 * foot + 0.4 * streak + 0.34 * sstep(0.38, 0.66, blotch) + 0.4 * tide);
+    // round 8: no broad patches and no tide marks (they drew as dark blotches like leaf shadow): the dusty foot and a few faint streaks stay
+    void blotch;
+    void tide;
+    const dirt = Math.min(1, 0.6 * foot + 0.22 * streak);
     col[i * 3] = 1 - 0.5 * dirt;
     col[i * 3 + 1] = 1 - 0.58 * dirt;
     col[i * 3 + 2] = 1 - 0.68 * dirt;

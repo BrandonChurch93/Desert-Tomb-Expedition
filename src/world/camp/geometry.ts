@@ -335,7 +335,7 @@ export function buildExpeditionTentGeometry(
   const halfW = w * 0.5; // 1.75
   const halfH = h * 0.5; // 1.2 (floor at -1.2, ridge at +1.2)
   const halfD = d * 0.5; // 1.5
-  const wallH = 0.62; // short side walls under a steep roof (camp look round 3, as S01)
+  const wallH = 1.1; // round 8: a wall tent: upright side walls to 1.1 m under the roof (S01); they were 0.62
   const eaveY = -halfH + wallH; // -0.28
   const ridgeY = halfH; // +1.2
   const roofRise = ridgeY - eaveY; // 1.48
@@ -491,14 +491,14 @@ export function buildExpeditionTentGeometry(
       );
       const ropeLocal = new THREE.Matrix4().compose(mid, quat, new THREE.Vector3(1, 1, 1));
       ropeParts.push({
-        geometry: new THREE.CylinderGeometry(0.011, 0.011, len, 5),
+        geometry: new THREE.CylinderGeometry(0.015, 0.015, len, 5),
         matrix: toWorld(ropeLocal),
       });
 
       // Wooden stake driven at slight angle into sand
       woodParts.push({
-        geometry: new THREE.CylinderGeometry(0.024, 0.014, 0.4, 6),
-        matrix: toWorld(makeTransform(end.x, -halfH + 0.12, end.z, 0, 0, -xSign * 0.4)),
+        geometry: new THREE.CylinderGeometry(0.03, 0.016, 0.46, 6),
+        matrix: toWorld(makeTransform(end.x, -halfH + 0.14, end.z, 0, 0, -xSign * 0.4)),
       });
     }
   }
@@ -585,9 +585,19 @@ function plankGeometry(sx: number, sy: number, sz: number, along: 'x' | 'y' | 'z
   const uv = g.getAttribute('uv');
   // the wood texture: 2 x 2 tiles over 0..1, 3 boards to a tile (0.8 m of grain to a tile)
   const board = Math.floor(rand() * 6);
-  const v0 = board / 6 + 0.016;
-  const v1 = (board + 1) / 6 - 0.016;
-  const u0 = rand();
+  // round 8: every board its own grain. A board shows a part of one drawn board (a little over half its width, from
+  // a place of its own), and may lie turned end for end or over: no two boards carry the same lines.
+  const rowLo = board / 6 + 0.016;
+  const rowHi = (board + 1) / 6 - 0.016;
+  const share = 0.5 + 0.3 * rand();
+  const from = rand() * (1 - share);
+  const overTurn = rand() < 0.5;
+  const va = rowLo + (rowHi - rowLo) * from;
+  const vb = va + (rowHi - rowLo) * share;
+  const v0 = overTurn ? vb : va;
+  const v1 = overTurn ? va : vb;
+  const u0 = rand() * 7.3;
+  const endTurn = rand() < 0.5 ? -1 : 1;
   const len = along === 'x' ? sx : along === 'y' ? sy : sz;
   // faces in order +x, -x, +y, -y, +z, -z; a box face's u runs along (z, z, x, x, x, x) and its v along (y, y, z, z, y, y)
   const uAxis = ['z', 'z', 'x', 'x', 'x', 'x'];
@@ -599,7 +609,7 @@ function plankGeometry(sx: number, sy: number, sz: number, along: 'x' | 'y' | 'z
       const v = uv.getY(i);
       const l = uIsLength ? u : v;
       const c = uIsLength ? v : u;
-      uv.setXY(i, u0 + (l * len) / 0.8, v0 + c * (v1 - v0));
+      uv.setXY(i, u0 + (endTurn * l * len) / 0.8, v0 + c * (v1 - v0));
     }
   }
   return g;
@@ -823,14 +833,16 @@ export function buildCratesAndCansGeometry(
       const edge = Math.pow(Math.max(Math.abs(cxs), Math.abs(czs)), 2.6);
       for (let i = 0; i < n; i++) {
         const len = stream.range(0.11, 0.27);
-        const yaw = yaw0 + stream.range(-0.28, 0.28);
+        // round 8: tangled (the stalks of a clump lay nearly one way and read as straight needles)
+        const yaw = yaw0 + stream.range(-1.3, 1.3);
         const off = stream.range(-0.035, 0.035);
         const alongOff = stream.range(-0.05, 0.05);
         const sx = Math.max(-1, Math.min(1, cxs + (Math.cos(yaw0) * alongOff - Math.sin(yaw0) * off) / (inW * 0.5)));
         const sz = Math.max(-1, Math.min(1, czs + (-Math.sin(yaw0) * alongOff - Math.cos(yaw0) * off) / (inD * 0.5)));
-        const lift = stream.next() < 0.1 ? stream.range(0.15, 0.4) : stream.range(-0.1, 0.1);
+        // round 8: it lies low in the crate: no stalk stands
+        const lift = stream.next() < 0.1 ? stream.range(-0.14, 0.14) : stream.range(-0.08, 0.08);
         strawParts.push({
-          geometry: strand(len, stream.range(0.003, 0.0052)),
+          geometry: strand(len, stream.range(0.0016, 0.003)),
           matrix: toWorld(makeTransform(sx * (inW * 0.5 - 0.04), bedTop(sx, sz) + 0.003 + stream.range(0, 0.02) + Math.abs(lift) * len * 0.3, sz * (inD * 0.5 - 0.04), stream.range(-0.2, 0.2), yaw, lift * (1 + 0.4 * edge))),
         });
       }
@@ -844,13 +856,15 @@ export function buildCratesAndCansGeometry(
       const px = onLong ? t * inW : sign * (inW * 0.5 - inFromWall);
       const pz = onLong ? sign * (inD * 0.5 - inFromWall) : t * inD;
       const len = stream.range(0.08, 0.2);
-      const lift = stream.range(-0.5, 0.5);
+      // round 8: below the rim, lying nearly flat (they stood above the rim in tufts)
+      const lift = stream.range(-0.5, 0.5) * 0.3;
       strawParts.push({
-        geometry: strand(len, stream.range(0.0018, 0.003)),
-        matrix: toWorld(makeTransform(px, h * 0.5 - 0.03 + stream.range(0, 0.03) * (1 - inFromWall / 0.07), pz, stream.range(-0.2, 0.2), stream.range(0, Math.PI), lift)),
+        geometry: strand(len, stream.range(0.0018, 0.003) * 0.8),
+        matrix: toWorld(makeTransform(px, h * 0.5 - 0.085 + stream.range(0, 0.03) * (1 - inFromWall / 0.07), pz, stream.range(-0.2, 0.2), stream.range(0, Math.PI), lift)),
       });
     }
-    for (let i = 0; i < 16; i++) {
+    // round 8: none hangs over the rim (S01's straw lies inside the crate)
+    for (let i = 0; i < 0; i++) {
       // round 6: many strands over the rim (were 14): laid across the rim board, their outer ends drooping down the boards
       const onLong = stream.next() < 0.65;
       const sign = stream.next() < 0.5 ? -1 : 1;
@@ -1013,13 +1027,14 @@ export function buildMapTableAndPropsGeometry(
   const glassParts: GeometryPart[] = [];
 
   // Tabletop: 5 weathered planks across depth (top surface at local y = +th/2 = +0.375)
-  const plankCount = 5;
+  // round 8: seven slats with open gaps between them (five boards nearly edge to edge read as one sheet)
+  const plankCount = 7;
   const plankD = (td - 0.04) / plankCount;
   const topY = th * 0.5 - 0.018;
   for (let p = 0; p < plankCount; p++) {
     const pz = -td * 0.5 + 0.02 + plankD * (p + 0.5);
     woodParts.push({
-      geometry: new THREE.BoxGeometry(tw, 0.036, plankD * 0.93),
+      geometry: new THREE.BoxGeometry(tw, 0.03, plankD * 0.8),
       matrix: toTableWorld(makeTransform(0, topY, pz)),
     });
   }
@@ -1040,20 +1055,26 @@ export function buildMapTableAndPropsGeometry(
   const legTilt = Math.atan2(feetAcrossM, th - 0.04);
   for (const xSign of [-1, 1]) {
     const lx = xSign * (feetAlongM * 0.5);
+    // round 8: flat boards, 75 mm wide, lying side by side where they cross (square 48 mm sticks read as straight legs)
     woodParts.push({
-      geometry: new THREE.BoxGeometry(0.048, legLen, 0.048),
-      matrix: toTableWorld(makeTransform(lx, -0.018, 0, legTilt, 0, 0)),
+      geometry: new THREE.BoxGeometry(0.026, legLen, 0.075),
+      matrix: toTableWorld(makeTransform(lx - xSign * 0.014, -0.018, 0, legTilt, 0, 0)),
     });
     woodParts.push({
-      geometry: new THREE.BoxGeometry(0.048, legLen, 0.048),
-      matrix: toTableWorld(makeTransform(lx, -0.018, 0, -legTilt, 0, 0)),
+      geometry: new THREE.BoxGeometry(0.026, legLen, 0.075),
+      matrix: toTableWorld(makeTransform(lx + xSign * 0.014, -0.018, 0, -legTilt, 0, 0)),
+    });
+    // the bolt the two boards turn on
+    woodParts.push({
+      geometry: new THREE.CylinderGeometry(0.012, 0.012, 0.07, 6).rotateZ(Math.PI / 2),
+      matrix: toTableWorld(makeTransform(lx, -0.018, 0)),
     });
   }
   // Longitudinal bottom stretcher bars
   for (const zSign of [-1, 1]) {
     woodParts.push({
-      geometry: new THREE.BoxGeometry(feetAlongM + 0.1, 0.03, 0.03),
-      matrix: toTableWorld(makeTransform(0, -th * 0.34, zSign * (feetAcrossM * 0.41))),
+      geometry: new THREE.BoxGeometry(feetAlongM + 0.06, 0.05, 0.022),
+      matrix: toTableWorld(makeTransform(0, -th * 0.4, zSign * (feetAcrossM * 0.43))),
     });
   }
 
@@ -1086,8 +1107,9 @@ export function buildMapTableAndPropsGeometry(
     parchmentParts.push({ geometry: roll, matrix: toTableWorld(makeTransform(x, th * 0.5 + radius * 1.02, z, 0, yaw, 0)) });
   };
   // (the walker's eye is low: a roll at the table's front would hide the map behind it)
-  rollAlong(0.56, 0.038, -0.42, -0.22, 0.1);
-  rollAlong(0.44, 0.038, 0.55, 0.04, -0.5);
+  // round 8: thicker and longer rolls (S01's are about a hand thick)
+  rollAlong(0.6, 0.052, -0.4, -0.2, 0.12);
+  rollAlong(0.56, 0.05, 0.56, 0.05, -0.55);
 
   // 2 Smooth grey stones holding the map down (camp.stones-holding-the-map-down)
   stoneParts.push({
@@ -1155,8 +1177,9 @@ export function buildMapTableAndPropsGeometry(
   // Separate inner & outer flame meshes centred at local origin (placed at CAMP_OIL_LAMP.firePoint in index.ts)
   // round 6: a flame that is seen from the walker's stop (it was 0.042 and 0.064 high)
   // round 7: larger again, inside the bulbed glass
-  const flameCore = new THREE.ConeGeometry(0.015, 0.07, 8);
-  const flameOuter = new THREE.ConeGeometry(0.026, 0.1, 8);
+  // round 8: a small flame inside the glass (the large one drew as a cone of yellow light)
+  const flameCore = new THREE.ConeGeometry(0.009, 0.04, 8);
+  const flameOuter = new THREE.ConeGeometry(0.015, 0.058, 8);
   // the flame's tip stands at the lamp's top (the layout's fire point); its body burns inside the glass
   flameCore.translate(0, -0.052, 0);
   flameOuter.translate(0, -0.046, 0);

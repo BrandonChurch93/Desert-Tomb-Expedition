@@ -126,13 +126,15 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 5) dull grey metal: the cans stand in their own shade and drew as dark blocks
   // (round 7) grey steel fuel cans (with the sky capture they mirrored the bright sky and drew white): below the
   // capture's threshold for metals (0.2), so they take the scene's own light only
-  materials.metalCan.color.setHex(0x595b5c);
+  // (round 8) pale galvanised steel, as S01's cans (they drew near black)
+  materials.metalCan.color.setHex(0xb4b8b6);
   materials.metalCan.metalness = 0.18;
-  materials.metalCan.roughness = 0.62;
+  materials.metalCan.roughness = 0.5;
 
   // Straw: dry and pale in the crate's own shade (round 6: paler; it was 0.27, 0.27, 0.3).
   // (round 7) golden: S01's straw in the low light measures about (200, 150, 70)
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.52, 0.47, 0.38));
+  // (round 8) pale dry tan (the golden straw drew bright orange in the low sun)
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.4, 0.4, 0.4));
   // (round 6) the map and the rolls: tan paper, as in S01 (they drew near white in the sun)
   materials.parchmentMap.color.setRGB(0.8, 0.66, 0.5);
 
