@@ -59,27 +59,30 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
     float borderY = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
 
     if (vKind < 0.5) {
-      // Kind 0: Soft warm golden-dusty rays streaming from above against DARK upper stone (NO flat pale panel — Item E, S06)
+      // Kind 0: Soft fanning dusty rays streaming from above against DARK upper stone (NO straight vertical rectangle edge — Item B, S06)
       float cx = (vUv.x - 0.5) * 2.0;
-      float widthAtY = 0.36 + (1.0 - vUv.y) * 0.42;
-      float softShaft = exp(-(cx * cx) / (widthAtY * widthAtY * 0.62));
+      float down = 1.0 - vUv.y; // 0 at top, 1 at bottom
+      // Fan rays outward from an origin above the top centre so rays slant gently & never form a vertical rectangle
+      float fanCoord = cx / (0.48 + down * 0.72);
+      float fanEnv = exp(-(fanCoord * fanCoord) * 1.15);
       // Distinct soft diagonal dusty sunbeam streaks reading against dark
-      float rayAngle = cx * 1.15 - (1.0 - vUv.y) * 0.22;
-      float dustRays = 0.42
-        + 0.34 * pow(0.5 + 0.5 * sin(rayAngle * 11.0 + uSeed), 1.8)
-        + 0.24 * pow(0.5 + 0.5 * cos((cx + (1.0 - vUv.y) * 0.14) * 17.0 - uSeed * 1.3), 2.0);
-      float rayEnvelope = smoothstep(0.10, 0.94, vUv.y) * softShaft * dustRays;
+      float ray1 = pow(0.5 + 0.5 * sin(fanCoord * 7.5 + 0.4 + uSeed), 2.2);
+      float ray2 = pow(0.5 + 0.5 * cos(fanCoord * 13.0 - 0.9 - uSeed * 1.3), 2.4);
+      float dustRays = 0.34 + 0.44 * ray1 + 0.26 * ray2;
+      float rayEnvelope = smoothstep(0.06, 0.88, vUv.y) * fanEnv * dustRays;
       // Gentle cutout right over the sun disc centre so the gold sun disc & rays stay sharp
       float dSun = length(vec2((vUv.x - 0.5) * 2.4, (vUv.y - 0.54) * 2.4));
-      float sunClear = smoothstep(0.18, 0.64, dSun);
-      float hazeShape = clamp(rayEnvelope * (0.45 + 0.55 * sunClear), 0.0, 1.0);
-      vec3 lowCol = vec3(0.92, 0.64, 0.30);
-      vec3 highCol = vec3(1.00, 0.82, 0.46);
-      vec3 col = mix(lowCol, highCol, smoothstep(0.16, 0.86, vUv.y));
-      float alpha = hazeShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity * 1.08;
+      float sunClear = smoothstep(0.16, 0.58, dSun);
+      float hazeShape = clamp(rayEnvelope * (0.50 + 0.50 * sunClear), 0.0, 1.0);
+      vec3 lowCol = vec3(0.92, 0.62, 0.30);
+      vec3 highCol = vec3(0.98, 0.76, 0.40);
+      vec3 col = mix(lowCol, highCol, smoothstep(0.14, 0.88, vUv.y));
+      // Soft feather well inside the card bounds so no straight edge ever appears
+      float softX = smoothstep(0.04, 0.38, vUv.x) * smoothstep(0.96, 0.62, vUv.x);
+      float alpha = hazeShape * softX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity * 1.24;
       if (alpha < 0.002) discard;
-      vec3 outRgb = min(col * alpha, vec3(0.72));
-      gl_FragColor = vec4(outRgb, min(alpha, 0.84));
+      vec3 outRgb = min(col * alpha, vec3(0.56));
+      gl_FragColor = vec4(outRgb, min(alpha, 0.72));
     } else if (vKind < 1.5) {
       // Kind 1: Soft warm radial glow around each far fire bowl (S06)
       vec2 d = (vUv - 0.5) * 2.0;

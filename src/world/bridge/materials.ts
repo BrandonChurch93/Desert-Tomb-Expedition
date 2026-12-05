@@ -78,9 +78,9 @@ export function createBridgeMaterials(
     name: 'bridge_shaft_void',
     map: atlas.chasmWall.map,
     normalMap: atlas.chasmWall.normalMap,
-    normalScale: new THREE.Vector2(0.75, 0.75),
-    color: 0x5c5854,
-    roughness: 0.96,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    color: 0x243448,
+    roughness: 0.98,
     metalness: 0.0,
     vertexColors: true,
   });
@@ -134,9 +134,9 @@ export function createBridgeMaterials(
     roughnessMap: atlas.hammeredGold.roughnessMap,
     normalMap: atlas.hammeredGold.normalMap,
     normalScale: new THREE.Vector2(0.30, 0.30),
-    color: 0xf2d482,
-    roughness: 0.52,
-    metalness: 0.48,
+    color: 0xdcc68c,
+    roughness: 0.56,
+    metalness: 0.44,
     vertexColors: true,
     envMap,
     envMapIntensity: 0,
@@ -149,22 +149,22 @@ export function createBridgeMaterials(
     roughnessMap: atlas.paintedPillar.roughnessMap,
     normalMap: atlas.paintedPillar.normalMap,
     normalScale: new THREE.Vector2(0.45, 0.45),
-    color: 0xe6dcc8,
-    roughness: 0.82,
+    color: 0xd2c8b6,
+    roughness: 0.84,
     metalness: 0.04,
     envMap,
     envMapIntensity: 0,
   });
 
-  // Carved weathered sandstone oil gutter flush with the chamber wall
+  // Carved weathered dark stone oil gutter tucked into the shadowed left wall (Item E: low reflectance so it never glows orange)
   const oilGutterStone = new THREE.MeshStandardMaterial({
     name: 'bridge_oil_gutter_stone',
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
     normalScale: new THREE.Vector2(0.35, 0.35),
-    color: 0xd0c6b8,
-    roughness: 0.93,
+    color: 0x2a2826,
+    roughness: 0.96,
     metalness: 0.02,
     envMap,
     envMapIntensity: 0,
@@ -176,10 +176,10 @@ export function createBridgeMaterials(
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     normalMap: atlas.bladeBronze.normalMap,
-    normalScale: new THREE.Vector2(0.65, 0.65),
-    color: 0xd8d2c6,
+    normalScale: new THREE.Vector2(0.72, 0.72),
+    color: 0xd4ccc2,
     roughness: 0.78,
-    metalness: 0.62,
+    metalness: 0.56,
     envMap,
     envMapIntensity: 0,
   });
@@ -252,15 +252,15 @@ export function createBridgeMaterials(
             float turb = 0.09 * sin(y * 10.5 + vWorldPos.x * 6.0 - uTime * 7.5) * y
                        + 0.04 * cos(y * 18.0 - vWorldPos.z * 8.0 - uTime * 11.0) * y;
             float x = (vUv.x - 0.5 + turb) * 2.0;
-            // Compact blazing white-yellow incandescent heart sitting inside the bronze bowl (S06: L ~90-95, C ~25-30, h ~90-93 deg)
-            float halfW = mix(0.84, 0.08, pow(y, 1.05)) * (0.88 + 0.12 * sin(y * 14.0 + vWorldPos.z * 9.0 - uTime * 9.2));
+            // Compact small white-yellow heart at the base of the bowl inside orange tongues (Item B, S06)
+            float halfW = mix(0.46, 0.04, pow(y, 1.25)) * (0.88 + 0.12 * sin(y * 14.0 + vWorldPos.z * 9.0 - uTime * 9.2));
             float dist = abs(x) / max(0.04, halfW);
-            float core = exp(-dist * dist * 2.5) * smoothstep(0.0, 0.08, y) * smoothstep(0.84, 0.18, y);
+            float core = exp(-dist * dist * 3.0) * smoothstep(0.0, 0.08, y) * smoothstep(0.56, 0.14, y);
             if (core < 0.015) discard;
-            vec3 hotWhiteYellow = vec3(4.80, 4.55, 3.45);
-            vec3 brightGold = vec3(3.60, 2.55, 0.85);
-            vec3 col = mix(brightGold, hotWhiteYellow, smoothstep(0.14, 0.62, core) * smoothstep(0.76, 0.05, y));
-            gl_FragColor = vec4(col * core * 0.98, core * 0.98);
+            vec3 hotWhiteYellow = vec3(3.00, 2.25, 0.80);
+            vec3 brightGold = vec3(2.25, 0.95, 0.12);
+            vec3 col = mix(brightGold, hotWhiteYellow, smoothstep(0.26, 0.76, core) * smoothstep(0.48, 0.05, y));
+            gl_FragColor = vec4(col * core * 0.86, core * 0.86);
           }
         `
         : /* glsl */ `
@@ -269,23 +269,23 @@ export function createBridgeMaterials(
           varying vec3 vWorldPos;
           void main() {
             float y = vUv.y;
-            float sway = 0.16 * sin(y * 8.2 + vWorldPos.x * 4.5 - uTime * 6.4) * y
-                       + 0.08 * cos(y * 17.5 - vWorldPos.z * 7.2 - uTime * 10.4) * y;
+            float sway = 0.18 * sin(y * 8.2 + vWorldPos.x * 4.5 - uTime * 6.4) * y
+                       + 0.09 * cos(y * 17.5 - vWorldPos.z * 7.2 - uTime * 10.4) * y;
             float x = (vUv.x - 0.5 + sway) * 2.0;
-            // Compact multi-tongue flame with bright white-yellow core & golden-amber licking tips (S06)
-            float lick = 0.78 + 0.24 * sin(y * 14.0 + vWorldPos.x * 8.0 - uTime * 8.4)
-                              + 0.14 * cos(y * 24.0 + vWorldPos.z * 11.0 - uTime * 12.1);
-            float halfW = mix(0.90, 0.07, pow(y, 0.88)) * lick;
+            // Warm orange multi-tongue flames with soft feathery edges (Item B, S06)
+            float lick = 0.74 + 0.28 * sin(y * 14.0 + vWorldPos.x * 8.0 - uTime * 8.4)
+                              + 0.18 * cos(y * 24.0 + vWorldPos.z * 11.0 - uTime * 12.1);
+            float halfW = mix(0.86, 0.06, pow(y, 0.92)) * lick;
             float dist = abs(x) / max(0.05, halfW);
-            float body = exp(-dist * dist * 2.25) * smoothstep(0.0, 0.04, y) * smoothstep(1.0, 0.14, y);
-            float tongues = 0.62 + 0.38 * sin(x * 11.0 + y * 21.0 - uTime * 9.0 + vWorldPos.x * 3.0);
-            float alpha = clamp(body * tongues * 1.48, 0.0, 0.98);
+            float body = exp(-dist * dist * 2.85) * smoothstep(0.0, 0.06, y) * smoothstep(1.0, 0.18, y);
+            float tongues = 0.52 + 0.48 * sin(x * 13.0 + y * 22.0 - uTime * 9.0 + vWorldPos.x * 3.0);
+            float alpha = clamp(body * tongues * 1.10, 0.0, 0.88);
             if (alpha < 0.02) discard;
-            vec3 coreWhiteYellow = vec3(4.20, 3.85, 2.55);
-            vec3 midGold = vec3(3.35, 2.05, 0.42);
-            vec3 tipOrange = vec3(2.45, 0.85, 0.08);
-            vec3 col = mix(coreWhiteYellow, midGold, smoothstep(0.18, 0.56, y));
-            col = mix(col, tipOrange, smoothstep(0.56, 0.96, y));
+            vec3 coreGold = vec3(2.35, 1.05, 0.08);
+            vec3 midOrange = vec3(2.00, 0.56, 0.03);
+            vec3 tipOrange = vec3(1.45, 0.22, 0.01);
+            vec3 col = mix(coreGold, midOrange, smoothstep(0.14, 0.50, y));
+            col = mix(col, tipOrange, smoothstep(0.48, 0.94, y));
             gl_FragColor = vec4(col, alpha);
           }
         `,
