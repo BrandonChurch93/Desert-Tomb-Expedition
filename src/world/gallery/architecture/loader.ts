@@ -293,9 +293,9 @@ float sandEdgeFbm(vec2 p) {
         `#include <alphamap_fragment>
 {
   float sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.0);
-  float edgePerturb = (sandDriftN - 0.5) * 0.010;
-  float edgeAlpha = smoothstep(0.002, 0.022, vSandLocalPos.y + edgePerturb);
-  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.020, 0.032, vSandLocalPos.y));
+  float edgePerturb = (sandDriftN - 0.5) * 0.028;
+  float edgeAlpha = smoothstep(0.004, 0.115, vSandLocalPos.y + edgePerturb);
+  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.105, 0.160, vSandLocalPos.y));
   diffuseColor.a *= edgeAlpha;
 }`,
       );
