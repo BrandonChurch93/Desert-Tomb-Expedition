@@ -62,7 +62,7 @@ TD_FIST_OUT, FIST_DROP = 0.038, -0.06                # T-D: a fist's middle, of 
 FISTS_BACK = 0.05                                    # metres: the fists and the forearms lie this much closer on the chest (in profile they stood a third of a metre before it)
 DISC_FORWARD = 0.21                                  # metres: both discs stand this far before the figure's middle, the shafts leaning back to the shoulders (they stood 0.11 m further forward, before the face, and one hid the mouth from the look view)
 TD_DISC_OUT, TD_DISC_DOWN = 0.110, 0.266             # T-D: a disc's middle from the middle line, and down from the crown's tips, of the height
-HAND_LENGTH, HAND_BEND, WAND_FOOT = 0.150, (0.10, 0.45, 0.0), 0.15   # metres from the wrist's end to the fist's middle; how the hand is bent from the forearm's line (forward, up); how far the wand's foot runs on under the fist's middle
+HAND_LENGTH, HAND_BEND, WAND_FOOT = 0.150, (0.10, 0.45, 0.0), 0.095   # metres from the wrist's end to the fist's middle; how the hand is bent from the forearm's line (forward, up); how far the wand's foot runs on under the fist's middle
 HAND_CUT = 0.225                                     # metres along the skin from the grip: the old hand's triangles nearer than this go (the wrist is at 0.225)
 BAND_LENGTH, BAND_OFF, BAND_NS = 0.056, 0.0010, 28      # round 12: the wrist band: its length along the forearm, how far it stands off the skin's farthest reach, its points round
 FIST_TURN_MAX = np.radians(44)        # round 13: how far the fingers' row turns at the wrist toward the wand's line
@@ -1196,7 +1196,7 @@ steep_ = np.tan(np.radians(COLLAR_STEEPEST))
 flat_ = np.tan(np.radians(COLLAR_FLATTEST))
 RHOs, Ys, yA = np.zeros((NTH, NS)), np.zeros((NTH, NS)), np.zeros(NTH)
 # round 14 (T-D: the collar lies wide out over the shoulders, about three quarters of their breadth; his reached 0.68): longer toward each side
-COLLAR_SIDE_LONGER = 0.050
+COLLAR_SIDE_LONGER = 0.070
 lenN = lenN + COLLAR_SIDE_LONGER * np.sin(2 * np.pi * np.arange(NTH) / NTH) ** 2
 len_fit = lenN.copy()
 for i in range(NTH):
@@ -1414,6 +1414,12 @@ log['robe_top']['bared_vertices'] = int((bare_w > 0.5).sum())
 # normals of the body that moved
 moved = main | head_sel
 gold['NORMAL'][moved] = wnormals(G[first0])[wid0][moved]
+# round 14: along the closed lips' line the skin of both lips is drawn onto one line (slivers: their normals turned every way and the line drew as a row
+# of bright teeth); there the normal looks straight out of the face
+_ml = moved & (np.abs(G[:, 1] - LIP_LINE_Y) < 0.0030) & (np.abs(G[:, 2] - cz) < 0.075) & (G[:, 0] > front_x - 0.08)
+_nl = np.stack([np.full(_ml.sum(), 0.93), np.full(_ml.sum(), -0.12), 0.35 * (G[_ml, 2] - cz) / 0.075], 1)
+gold['NORMAL'][_ml] = _nl / np.linalg.norm(_nl, axis=1, keepdims=True)
+log['lip_line_normals'] = int(_ml.sum())
 tg = np.cross(up, gold['NORMAL'][moved])
 tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-9)
 gold['TANGENT'][moved, :3] = tg
