@@ -47,9 +47,9 @@ export const TORCH_BOUNCE_MAX_SHARE = 0.25;
  * - bounceGain: warm reflected torchlight from the walker's lit sleeves and the floor onto camera-side faces.
  *   Calibrated so post-knee bounce stays ~0.08-0.18 of the lit-side single-light contribution (strictly <= 0.25).
  */
-export const TORCH_HEAD_BURN_GAIN = 1.15;
-export const HANDS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.44;
-export const TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.48;
+export const TORCH_HEAD_BURN_GAIN = 0.65;
+export const HANDS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.18;
+export const TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.22;
 
 export type TorchSelfLightRole = 'none' | 'hand' | 'tool' | 'torch';
 
