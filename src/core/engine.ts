@@ -2203,6 +2203,11 @@ export class Engine {
           this.blockout?.escapeUnit?.setEscapeProgress(0.55);
           this.blockout?.escapeUnit?.update(2.4);
         } else if (view === 'escape.s13a.fit') {
+          this.walkSim!.state.areaId = '9';
+          this.walkSim!.state.walker.x = spec.p[0];
+          this.walkSim!.state.walker.z = spec.p[2];
+          this.walkSim!.state.mechanisms.escapeActive = true;
+          this.syncBlockoutVisuals();
           this.blockout?.escapeUnit?.setActive(true);
           this.blockout?.escapeUnit?.setEscapeProgress(0.92);
           this.blockout?.escapeUnit?.update(4.2);
