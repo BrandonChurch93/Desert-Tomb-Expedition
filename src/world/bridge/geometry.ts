@@ -292,7 +292,7 @@ function buildSingleBladeGeometry(
   const innerHalfThick = 0.024; // thick cast bronze plate near spine (48 mm total — reads with real weight at camera distance)
   const bevelShoulderHalfThick = 0.019; // bold bevel shoulder (38 mm)
   const keenEdgeHalfThick = 0.0016; // honed 3.2 mm cutting edge
-  const bevelStartFrac = 0.935; // thin honed cutting bevel (~6.5% of radius, matching S06)
+  const bevelStartFrac = 0.885; // clean polished pale band (~11.5% of radius along cutting arc, matching S06)
 
   // Outer silhouette point at angle `a` (0 = right chord, PI/2 = bottom, PI = left chord; negative / >PI = flaring horns)
   const outerPoint = (a: number): readonly [number, number] => {
@@ -447,62 +447,80 @@ function buildSingleBladeGeometry(
   parts.push({ geometry: buildCrescentSide(1), matrix: new THREE.Matrix4() });
   parts.push({ geometry: buildCrescentSide(-1), matrix: new THREE.Matrix4() });
 
-  // 2. Heavy dark squared forged bronze haft block along the top chord with squared clamps & ring shackles (S06)
-  const haftH = 0.118;
-  const haftD = 0.132;
+  // 2. Clean round cylindrical brass/bronze spine along the straight edge with turned end ferrules & round chain rings (NO stray boxes — S06)
+  const spineR = 0.056;
   parts.push({
-    geometry: pinUvs(new THREE.BoxGeometry(barHalfLen * 2, haftH, haftD), 0.14, 0.22),
-    matrix: makeTransform(0, topY + 0.018, 0),
+    geometry: pinUvs(new THREE.CylinderGeometry(spineR, spineR, barHalfLen * 2, 12), 0.14, 0.22),
+    matrix: makeTransform(0, topY + 0.012, 0, 0, 0, Math.PI * 0.5),
   });
-  // Stepped squared forged bronze end-blocks & centre reinforcement block
+  // Clean turned cylindrical end ferrules capping both ends of the round spine
   for (const ex of [-barHalfLen, barHalfLen]) {
     parts.push({
-      geometry: pinUvs(new THREE.BoxGeometry(0.076, haftH * 1.16, haftD * 1.16), 0.14, 0.22),
-      matrix: makeTransform(ex, topY + 0.018, 0),
+      geometry: pinUvs(new THREE.CylinderGeometry(spineR * 1.12, spineR * 1.12, 0.045, 12), 0.14, 0.22),
+      matrix: makeTransform(ex, topY + 0.012, 0, 0, 0, Math.PI * 0.5),
     });
   }
-  parts.push({
-    geometry: pinUvs(new THREE.BoxGeometry(0.18, haftH * 1.18, haftD * 1.18), 0.14, 0.22),
-    matrix: makeTransform(0, topY + 0.018, 0),
-  });
-  // Squared shackle clamp collars & forged chain-attachment ring shackles at sx = +/-0.56 (S06)
+  // Clean round shackle rings atop the round spine where each iron chain meets the blade (sx = +/-0.56)
   for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: pinUvs(new THREE.BoxGeometry(0.125, haftH * 1.24, haftD * 1.24), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.018, 0),
-    });
-    // Forged shackle eye-ring atop the squared clamp where each iron chain meets the haft
-    parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(0.064, 0.020, 7, 14), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.130, 0),
+      geometry: pinUvs(new THREE.TorusGeometry(0.060, 0.018, 6, 12), 0.14, 0.22),
+      matrix: makeTransform(sx, topY + 0.108, 0),
     });
   }
 
-  // 3. Low-relief dull gold half-sun hub under the thick spine (rays are fine engraved lines in the bronze texture, not raised 3D beads — S06)
+  // 3. Raised golden half-sun boss + 13 continuous tapered triangular-ridge 3D rays that catch firelight (NO beads — S06)
+  const buildTaperedRayGeo = (rStart: number, rEnd: number, baseW: number, tipW: number, ridgeH: number): THREE.BufferGeometry => {
+    const pos = new Float32Array([
+      // Left-base, right-base, ridge-base (at y = -rStart)
+      -baseW * 0.5, -rStart, 0,
+       baseW * 0.5, -rStart, 0,
+       0,           -rStart, ridgeH,
+      // Left-tip, right-tip, ridge-tip (at y = -rEnd)
+      -tipW * 0.5,  -rEnd,   0,
+       tipW * 0.5,  -rEnd,   0,
+       0,           -rEnd,   ridgeH * 0.28,
+    ]);
+    const uv = new Float32Array([
+      0.50, 0.08,  0.52, 0.08,  0.51, 0.10,
+      0.50, 0.12,  0.52, 0.12,  0.51, 0.14,
+    ]);
+    const idx = [
+      0, 3, 2,  2, 3, 5, // left sloped facet
+      2, 5, 1,  1, 5, 4, // right sloped facet
+      3, 4, 5,           // tip cap
+    ];
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  };
+
   for (const face of [-1, 1]) {
-    const hubRadius = 0.195;
+    const hubRadius = 0.21;
     const hubShape = new THREE.Shape();
     hubShape.moveTo(-hubRadius, 0);
     hubShape.lineTo(hubRadius, 0);
-    for (let i = 0; i <= 14; i++) {
-      const a = (i / 14) * Math.PI;
+    for (let i = 0; i <= 16; i++) {
+      const a = (i / 16) * Math.PI;
       hubShape.lineTo(Math.cos(a) * hubRadius, -Math.sin(a) * hubRadius);
     }
     hubShape.closePath();
     const hubGeo = new THREE.ExtrudeGeometry(hubShape, {
-      depth: 0.008,
+      depth: 0.014,
       bevelEnabled: true,
-      bevelThickness: 0.004,
-      bevelSize: 0.006,
+      bevelThickness: 0.006,
+      bevelSize: 0.008,
       bevelSegments: 2,
-      curveSegments: 14,
+      curveSegments: 16,
     });
     const hubPos = hubGeo.getAttribute('position');
     const hubUv = hubGeo.getAttribute('uv');
     if (hubPos && hubUv) {
       for (let i = 0; i < hubPos.count; i++) {
         const rFrac = Math.min(1, Math.hypot(hubPos.getX(i), hubPos.getY(i)) / hubRadius);
-        hubUv.setXY(i, 0.5 + (hubPos.getX(i) / hubRadius) * 0.12, 0.04 + rFrac * 0.14);
+        hubUv.setXY(i, 0.5 + (hubPos.getX(i) / hubRadius) * 0.10, 0.04 + rFrac * 0.12);
       }
       hubUv.needsUpdate = true;
     }
@@ -510,10 +528,30 @@ function buildSingleBladeGeometry(
       geometry: hubGeo,
       matrix: makeTransform(
         0,
-        topY - 0.022,
-        face > 0 ? innerHalfThick : -(innerHalfThick + 0.008),
+        topY - 0.020,
+        face > 0 ? innerHalfThick : -(innerHalfThick + 0.014),
       ),
     });
+
+    // 13 continuous raised tapered golden rays radiating cleanly from the half-sun boss toward the cutting bevel (S06)
+    const rayCount = 13;
+    for (let rIdx = 0; rIdx < rayCount; rIdx++) {
+      const frac = (rIdx + 0.5) / rayCount;
+      const theta = -Math.PI * 0.44 + frac * Math.PI * 0.88; // fan from -79 deg to +79 deg around straight down
+      const rLen = 0.72 + 0.09 * Math.abs(Math.sin(theta)); // follows crescent radius smoothly
+      const rayGeo = buildTaperedRayGeo(0.20, rLen, 0.026, 0.007, 0.010);
+      parts.push({
+        geometry: rayGeo,
+        matrix: makeTransform(
+          0,
+          topY - 0.020,
+          face * (innerHalfThick - 0.001),
+          0,
+          face > 0 ? 0 : Math.PI,
+          face > 0 ? theta : -theta,
+        ),
+      });
+    }
   }
 
   return mergeGeometryParts(parts);
@@ -582,8 +620,8 @@ export function buildBridgeGeometry(
         for (let i = 0; i < pos.count; i++) {
           const wy = pos.getY(i) + centre[1];
           const wz = pos.getZ(i) + centre[2];
-          // 1 UV tile = 2.60 m in Z x 2.60 m in Y (5 courses per tile -> 0.52 m course height, ~2x as many across view!)
-          uv.setXY(i, (wz + 65.0) / 2.60, (wy + 15.5) / 2.60);
+          // 1 UV tile = 1.45 m in Z x 1.45 m in Y (5 courses per tile -> 0.29 m course height, matching S06's smaller ashlar!)
+          uv.setXY(i, (wz + 65.0) / 1.45, (wy + 15.5) / 1.45);
         }
         uv.needsUpdate = true;
       }
@@ -602,11 +640,49 @@ export function buildBridgeGeometry(
         for (let i = 0; i < pos.count; i++) {
           const wx = pos.getX(i);
           const wy = pos.getY(i) - 5.70;
-          uv.setXY(i, (wx + 2.75) / 2.60, (wy + 15.5) / 2.60);
+          uv.setXY(i, (wx + 2.75) / 1.45, (wy + 15.5) / 1.45);
         }
         uv.needsUpdate = true;
       }
       parts.push({ geometry: box, matrix: makeTransform(0, -5.70, cz) });
+    }
+
+    // Rough dark stone near-jamb facings covering Area 4's pale doorway jamb faces seen from bridge (R17 ruling):
+    // 9 chiseled stone courses per side at x = +/-1.195..+/-1.255 (0.06 m thick), z = -54.16..-52.48, y = -3.50..+1.60.
+    // No collider added: walk opening stays 2.80 m; visual clear width 2.39 m -> walker (r = 0.20 m) smallest clearance 0.995 m per side.
+    const jambCourses = 9;
+    const jambMinY = -3.50;
+    const jambH = 5.10;
+    const jambCourseH = jambH / jambCourses;
+    for (const side of [-1, 1]) {
+      for (let row = 0; row < jambCourses; row++) {
+        const cy = jambMinY + (row + 0.5) * jambCourseH;
+        const relief = ((row * 7 + (side > 0 ? 3 : 0)) % 3) * 0.008;
+        const bw = 0.06 + relief;
+        const box = new THREE.BoxGeometry(bw, jambCourseH - 0.016, 1.68, 1, 1, 3);
+        const pos = box.getAttribute('position');
+        const uv = box.getAttribute('uv');
+        if (pos && uv) {
+          for (let i = 0; i < pos.count; i++) {
+            let lx = pos.getX(i);
+            let ly = pos.getY(i);
+            const lz = pos.getZ(i);
+            // Subtle chiseled stone irregularity along the inner jamb face
+            const chip = Math.sin(lz * 9.5 + row * 2.3 + side * 1.7) * 0.006 + Math.cos(ly * 14.0 + lz * 6.1) * 0.004;
+            if (Math.sign(lx) === -side) lx += side * Math.abs(chip);
+            pos.setXYZ(i, lx, ly, lz);
+            const wy = ly + cy;
+            const wz = lz - 53.32;
+            uv.setXY(i, (wz + 65.0) / 1.45, (wy + 15.5) / 1.45);
+          }
+          box.computeVertexNormals();
+          uv.needsUpdate = true;
+        }
+        parts.push({
+          geometry: box,
+          matrix: makeTransform(side * (1.225 - relief * 0.5), cy, -53.32),
+        });
+      }
     }
 
     // Subtle stone stringcourse along both walls at upper gallery cornice
@@ -670,7 +746,9 @@ export function buildBridgeGeometry(
           Math.abs(vx) > 2.40 && vy > -1.4 && vy < 2.4 && dzFire < 1.50
             ? 1.0 - 0.16 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 3.8) * Math.PI)
             : 1.0;
-        const f = pitFactor * topFactor * nearFactor * midDip * nearLowDark * hotspotClamp * sootPlume;
+        // Dark rough stone facing on the near doorway jambs (R17 ruling: replaces pale smooth Area 4 jamb faces in bridge view)
+        const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.50 ? 0.28 : 1.0;
+        const f = pitFactor * topFactor * nearFactor * midDip * nearLowDark * hotspotClamp * sootPlume * nearJambDark;
         colors[i * 3] = Math.min(1.65, f * 1.00);
         colors[i * 3 + 1] = Math.min(1.65, f * 1.00);
         colors[i * 3 + 2] = Math.min(1.65, f * 1.00);
