@@ -500,6 +500,7 @@ export function createGalleryEnvCapture(
   const materials = new Set<THREE.MeshStandardMaterial>();
   const goldTargets = new Map<string, GoldCaptureTarget>();
   const perGoldEnvTargets = new Map<string, THREE.WebGLRenderTarget>();
+  const flushes: Array<(renderer: THREE.WebGLRenderer) => void> = [];
 
   let pmrem: THREE.PMREMGenerator | null = null;
   let zoneEnvTarget: THREE.WebGLRenderTarget | null = null;
@@ -514,7 +515,6 @@ export function createGalleryEnvCapture(
   let perGoldCaptureCount = 0;
 
   let canonicalHook: ((on: boolean) => void) | null = null;
-  const flushes: ((renderer: THREE.WebGLRenderer) => void)[] = [];
   let fireSeed = 0;
   let fireTick = 0;
   let firePositions: readonly (readonly [number, number, number])[] = [];
@@ -638,6 +638,7 @@ export function createGalleryEnvCapture(
   };
 
   const update = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void => {
+    if (scene.userData?.skipEnvCapture === true) return;
     const needZone = zoneDirty;
     const wantPerGold = tier === 'film' && perGoldAllowed && goldTargets.size > 0;
     const needPerGold = wantPerGold && (perGoldDirty || needZone);
@@ -657,14 +658,34 @@ export function createGalleryEnvCapture(
     let capturedGold = 0;
 
     try {
+      for (const flush of flushes) flush(renderer);
       pmrem = pmrem ?? new THREE.PMREMGenerator(renderer);
 
       if (needZone || !zoneEnvTarget) {
+        // Clear any previously captured envMap on gallery materials before re-capturing the room
+        // so a second capture starts from the same zero-reflection baseline as a fresh Engine.
+        const savedEnv: Array<{ mat: THREE.MeshStandardMaterial; envMap: THREE.Texture | null; envMapIntensity: number }> = [];
+        for (const mat of materials) {
+          savedEnv.push({ mat, envMap: mat.envMap, envMapIntensity: mat.envMapIntensity });
+          if (mat.envMap !== null || mat.envMapIntensity !== 0) {
+            mat.envMap = null;
+            mat.envMapIntensity = 0;
+            mat.needsUpdate = true;
+          }
+        }
+        for (const target of goldTargets.values()) {
+          if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
+        }
         const leave = enterCanonical(renderer, scene);
         try {
           zoneCubeCamera.update(renderer, scene);
         } finally {
           leave();
+          for (const entry of savedEnv) {
+            entry.mat.envMap = entry.envMap;
+            entry.mat.envMapIntensity = entry.envMapIntensity;
+            entry.mat.needsUpdate = true;
+          }
         }
         const nextZone = pmrem.fromCubemap(zoneCubeTarget.texture);
         for (const mat of materials) {
@@ -679,6 +700,11 @@ export function createGalleryEnvCapture(
         const camPos = new THREE.Vector3();
         camera.getWorldPosition(camPos);
         const nearSq = look.filmPerGoldCaptureNearM * look.filmPerGoldCaptureNearM;
+
+        for (const target of goldTargets.values()) {
+          if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
+          for (const mat of target.materials) applyEnv(mat, zoneEnvTarget.texture, mirror);
+        }
 
         for (const target of goldTargets.values()) {
           const dx = target.position[0] - camPos.x;
