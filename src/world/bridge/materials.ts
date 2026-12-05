@@ -39,8 +39,8 @@ export function createBridgeMaterials(
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
-    normalScale: new THREE.Vector2(0.32, 0.32),
-    color: 0xcabca8,
+    normalScale: new THREE.Vector2(0.42, 0.42),
+    color: 0xc8c4be,
     roughness: 0.94,
     metalness: 0.0,
     vertexColors: true,
@@ -78,7 +78,7 @@ export function createBridgeMaterials(
   const shaftVoid = new THREE.MeshBasicMaterial({
     name: 'bridge_shaft_void',
     map: atlas.chasmWall.map,
-    color: 0x5c4c3a,
+    color: 0x7c766e,
     vertexColors: true,
   });
 
@@ -87,9 +87,9 @@ export function createBridgeMaterials(
     map: atlas.bridgeDeck.map,
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
-    normalScale: new THREE.Vector2(0.46, 0.46),
-    color: 0xcab69a,
-    roughness: 0.90,
+    normalScale: new THREE.Vector2(0.48, 0.48),
+    color: 0xc4c0ba,
+    roughness: 0.92,
     metalness: 0.0,
     vertexColors: true,
     envMap,
@@ -101,9 +101,9 @@ export function createBridgeMaterials(
     map: atlas.bridgeDeck.map,
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
-    normalScale: new THREE.Vector2(0.46, 0.46),
-    color: 0xb4a48e,
-    roughness: 0.90,
+    normalScale: new THREE.Vector2(0.48, 0.48),
+    color: 0xc2beb8,
+    roughness: 0.92,
     metalness: 0.0,
     vertexColors: true,
     envMap,
@@ -115,8 +115,8 @@ export function createBridgeMaterials(
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
-    normalScale: new THREE.Vector2(0.36, 0.36),
-    color: 0xb8a894,
+    normalScale: new THREE.Vector2(0.38, 0.38),
+    color: 0xbcb8b2,
     roughness: 0.94,
     metalness: 0.0,
     vertexColors: true,
@@ -254,10 +254,10 @@ export function createBridgeMaterials(
             float dist = abs(x) / max(0.04, halfW);
             float core = exp(-dist * dist * 3.0) * smoothstep(0.0, 0.08, y) * smoothstep(0.56, 0.14, y);
             if (core < 0.015) discard;
-            vec3 hotWhiteYellow = vec3(1.95, 1.48, 0.54);
-            vec3 brightGold = vec3(1.75, 0.78, 0.10);
-            vec3 col = mix(brightGold, hotWhiteYellow, smoothstep(0.26, 0.76, core) * smoothstep(0.48, 0.05, y));
-            gl_FragColor = vec4(col * core * 0.66, core * 0.66);
+            vec3 hotWhiteYellow = vec3(2.25, 1.82, 0.78);
+            vec3 brightGold = vec3(2.05, 0.92, 0.14);
+            vec3 col = mix(brightGold, hotWhiteYellow, smoothstep(0.22, 0.72, core) * smoothstep(0.52, 0.05, y));
+            gl_FragColor = vec4(col * core * 0.84, core * 0.84);
           }
         `
         : /* glsl */ `

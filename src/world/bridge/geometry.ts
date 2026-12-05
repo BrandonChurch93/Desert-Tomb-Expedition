@@ -747,49 +747,49 @@ export function buildBridgeGeometry(
             : vy <= -6.20
               ? 0.0
               : Math.pow((vy - -6.20) / 3.60, 2.35);
-        // Walls fall smoothly to dark toward the ceiling (R24 Item 2, S06)
+        // Walls fall cleanly to deep shade toward the ceiling (R25 Item 1 & 2, S06)
         const topFactor =
-          vy <= -0.30
+          vy <= -0.50
             ? 1.0
-            : vy >= 2.80
-              ? 0.08
-              : 0.08 + 0.92 * Math.pow((2.80 - vy) / 3.10, 1.55);
-        // Natural distance falloff from the two far fire bowls toward the near threshold (keeps walls dusty sand, L* ~33-36, C* ~24-25)
+            : vy >= 2.50
+              ? 0.05
+              : 0.05 + 0.95 * Math.pow((2.50 - vy) / 3.00, 1.65);
+        // Stronger shade toward the near frame sides so walls are warm ONLY near the two far fires (R25 Item 1, S06)
         const nearT = Math.max(0, Math.min(1, (vz + 61.5) / 7.5));
-        const nearFactor = 1.15 * Math.pow(1.0 - nearT * 0.52, 1.25);
+        const nearFactor = 1.18 * Math.pow(1.0 - nearT * 0.62, 1.35);
         const farLeftYMask = vy <= -0.46 ? 1.0 : vy >= -0.16 ? 0.0 : (-0.16 - vy) / 0.30;
         const farLeftDamp =
-          vx < -2.40 && vz < -58.0 ? 1.0 - 0.55 * farLeftYMask * Math.min(1, (-58.0 - vz) / 2.2) : 1.0;
+          vx < -2.40 && vz < -58.0 ? 1.0 - 0.45 * farLeftYMask * Math.min(1, (-58.0 - vz) / 2.2) : 1.0;
         // Shadow in the lower near walls dropping smoothly into the pit
         const nearLowDark =
           vz > -61.5 && vy < -0.40 && vy >= -6.20
             ? 1.0 - 0.65 * Math.min(1, (vz + 61.5) / 5.5) * Math.pow(Math.min(1, (-0.40 - vy) / 3.40), 1.15)
             : 1.0;
-        // Fire-pool wrap around the two far fire bowls (+/-2.10, -2.56, -64.20)
+        // Fire-pool wrap around the two far fire bowls (+/-2.10, -2.42, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
-        const dFire = Math.hypot(vx - fireX, (vy - -2.56) * 0.95, vz - -64.20);
+        const dFire = Math.hypot(vx - fireX, (vy - -2.42) * 0.95, vz - -64.20);
         const firePool =
           Math.abs(vx) > 2.40 && dFire < 3.60
-            ? 0.36 + 0.64 * Math.pow(Math.max(0, dFire / 3.60), 0.75)
+            ? 0.42 + 0.58 * Math.pow(Math.max(0, dFire / 3.60), 0.75)
             : 1.0;
-        // Soot plume rising above each fire bowl
+        // Dark soot plume rising directly above each fire bowl (R25 Item 2, S06)
         const dzFire = Math.abs(vz - -64.1);
         const sootPlume =
-          Math.abs(vx) > 2.40 && vy > -1.4 && vy < 2.6 && dzFire < 1.60
-            ? 1.0 - 0.16 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 4.0) * Math.PI)
+          Math.abs(vx) > 2.40 && vy > -1.6 && vy < 2.6 && dzFire < 1.80
+            ? 1.0 - 0.32 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.6) / 4.2) * Math.PI)
             : 1.0;
         // Dark rough stone facing on the near doorway jambs (R18: strictly at |x| >= 1.400 m)
         const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.22 : 1.0;
-        // Balanced left/right warm wall illumination
-        const upperLeftLift = vx < -2.40 && vy > -0.45 && vz > -60.2 ? 1.12 : 1.0;
+        // Balanced left/right stone illumination
+        const upperLeftLift = vx < -2.40 && vy > -0.45 && vz > -60.2 ? 1.08 : 1.0;
         const rightWallLift = vx > 2.40 && vy > -1.20 ? 0.96 : 1.0;
         const f = pitFactor * topFactor * nearFactor * farLeftDamp * nearLowDark * firePool * sootPlume * nearJambDark * upperLeftLift * rightWallLift;
-        // Neutral-warm sandstone shading so the firelights themselves drive the orange glow (R24 Item 2, S06)
-        const rMul = 0.96;
-        const gMul = 0.94;
-        const bMul = 0.90;
-        colors[i * 3] = Math.min(2.00, f * rMul);
-        colors[i * 3 + 1] = Math.min(1.95, f * gMul);
+        // Cool-neutral dark grey-brown stone shading so walls stay low-chroma away from the fires (R25 Item 1, S06)
+        const rMul = 0.92;
+        const gMul = 0.95;
+        const bMul = 1.02;
+        colors[i * 3] = Math.min(1.85, f * rMul);
+        colors[i * 3 + 1] = Math.min(1.85, f * gMul);
         colors[i * 3 + 2] = Math.min(1.90, f * bMul);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -919,12 +919,12 @@ export function buildBridgeGeometry(
       const pCol = new Float32Array(pPos.count * 3);
       for (let i = 0; i < pPos.count; i++) {
         const py = pPos.getY(i);
-        // Ashlar courses under the far ledge descend smoothly into pit darkness (R24 Item 5, S06)
-        const depthT = Math.max(0, Math.min(1, (-3.50 - py) / 2.70));
-        const f = 0.56 * Math.pow(1.0 - depthT, 2.1);
-        pCol[i * 3] = f * 0.96;
-        pCol[i * 3 + 1] = f * 0.92;
-        pCol[i * 3 + 2] = f * 0.86;
+        // Ashlar courses under the far ledge read clearly at the brink and descend smoothly into pit darkness (R25 Item 6, S06)
+        const depthT = Math.max(0, Math.min(1, (-3.48 - py) / 2.40));
+        const f = 0.92 * Math.pow(1.0 - depthT, 2.15);
+        pCol[i * 3] = f * 0.94;
+        pCol[i * 3 + 1] = f * 0.93;
+        pCol[i * 3 + 2] = f * 0.92;
       }
       geo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
     }
@@ -1047,11 +1047,11 @@ export function buildBridgeGeometry(
             ? 1.0 - 0.64 * Math.min(1, Math.abs(vx) / 2.5)
             : 1.0 - 0.20 * Math.min(1, Math.abs(vx) / 2.5)
           : 1.0;
-        const f = inGap ? 0.14 : isNear ? 1.18 * cornerDark : 0.98;
-        // Warm cracked sandstone front ledge matching S06 (ZERO blue-grey tint — R24 Item 7)
-        lCol[i * 3] = f * (isNear ? 1.06 : 0.98);
-        lCol[i * 3 + 1] = f * (isNear ? 0.88 : 0.96);
-        lCol[i * 3 + 2] = f * (isNear ? 0.66 : 0.88);
+        const f = inGap ? 0.14 : isNear ? 1.12 * cornerDark : 0.98;
+        // Neutral grey worn cracked sandstone front ledge matching S06 (R25 Item 4)
+        lCol[i * 3] = f * (isNear ? 0.94 : 0.96);
+        lCol[i * 3 + 1] = f * (isNear ? 0.94 : 0.96);
+        lCol[i * 3 + 2] = f * (isNear ? 0.96 : 0.96);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
     }
