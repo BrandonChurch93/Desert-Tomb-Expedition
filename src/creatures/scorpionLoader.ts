@@ -493,23 +493,23 @@ export async function loadScorpionHeroIntoRig(
     aoMap: orm,
     aoMapIntensity: 0.68,
     roughnessMap: orm,
-    roughness: 0.82,
+    roughness: 0.84,
     metalnessMap: orm,
     metalness: 0.0,
     ior: 1.56,
-    clearcoat: 0.78,
-    clearcoatRoughness: 0.18,
+    clearcoat: 0.72,
+    clearcoatRoughness: 0.16,
     sheen: 0.0,
     specularIntensity: 1.0,
     specularColor: new THREE.Color(0xf8f0e6),
-    envMapIntensity: 1.28,
+    envMapIntensity: 1.06,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
   // Dedicated glossy jet-black firelit equirectangular envMap (Round 19 S09):
-  // Rich obsidian cavern ambient so shadows stay deep black without crushing,
-  // crisp overhead-front vault sheen on carapace plates & tail arch, and warm sharp firelight ribbons on flanks & brow.
+  // Deep obsidian cavern ambient so chitin reads BLACK (not pewter or matte grey),
+  // tight overhead-front vault sheen on carapace plates & tail arch, and warm sharp firelight ribbons on flanks & brow.
   const buildWarmFirelitEnvTexture = (): THREE.DataTexture => {
     const w = 128;
     const h = 64;
@@ -523,19 +523,19 @@ export async function loadScorpionHeroIntoRig(
       power: number;
       rgb: readonly [number, number, number];
     }> = [
-      // Overhead-front starry vault highlight (glossy obsidian crown sheen on carapace plates, brow & tail arch)
-      { dx:  0.00, dy:  0.78, dz:  0.62, power: 6.5,  rgb: [2.55, 2.58, 2.68] },
+      // Overhead-front starry vault highlight (tight glossy obsidian crown sheen on carapace plates, brow & tail arch)
+      { dx:  0.00, dy:  0.78, dz:  0.62, power: 9.0,  rgb: [2.05, 2.08, 2.18] },
       // Warm sharp torchlight front-flank ribbons (catches carapace shoulders, brow, claw palms & legs)
-      { dx: -0.78, dy:  0.28, dz:  0.56, power: 16.0, rgb: [5.20, 2.65, 0.82] },
-      { dx:  0.78, dy:  0.28, dz:  0.56, power: 16.0, rgb: [5.20, 2.65, 0.82] },
+      { dx: -0.82, dy:  0.26, dz:  0.50, power: 22.0, rgb: [4.90, 2.38, 0.68] },
+      { dx:  0.82, dy:  0.26, dz:  0.50, power: 22.0, rgb: [4.90, 2.38, 0.68] },
       // Side torch rims (catches outer claw palms, toothed fingers & keels)
-      { dx: -0.94, dy:  0.22, dz: -0.24, power: 26.0, rgb: [4.20, 1.95, 0.55] },
-      { dx:  0.94, dy:  0.22, dz: -0.24, power: 26.0, rgb: [4.20, 1.95, 0.55] },
+      { dx: -0.94, dy:  0.22, dz: -0.24, power: 30.0, rgb: [4.10, 1.88, 0.50] },
+      { dx:  0.94, dy:  0.22, dz: -0.24, power: 30.0, rgb: [4.10, 1.88, 0.50] },
       // Upper-rear fire rims (catches keeled tail arch, overlapping carapace plates & knees)
-      { dx: -0.50, dy:  0.56, dz: -0.66, power: 24.0, rgb: [3.80, 1.80, 0.52] },
-      { dx:  0.50, dy:  0.56, dz: -0.66, power: 24.0, rgb: [3.80, 1.80, 0.52] },
-      // Warm front-low sandstone bounce so underside & front mouthparts stay legible obsidian
-      { dx:  0.00, dy: -0.42, dz:  0.90, power: 5.0,  rgb: [1.35, 0.95, 0.62] },
+      { dx: -0.50, dy:  0.56, dz: -0.66, power: 26.0, rgb: [3.70, 1.72, 0.48] },
+      { dx:  0.50, dy:  0.56, dz: -0.66, power: 26.0, rgb: [3.70, 1.72, 0.48] },
+      // Subtle front-low sandstone bounce so underside & mouthparts stay dark yet legible obsidian
+      { dx:  0.00, dy: -0.45, dz:  0.89, power: 7.5,  rgb: [0.92, 0.64, 0.40] },
     ];
 
     for (let y = 0; y < h; y++) {
@@ -551,9 +551,9 @@ export async function loadScorpionHeroIntoRig(
         const dz = sinPhi * Math.cos(theta);
 
         const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
-        let r = 0.110 * (1 - floorT) + 0.155 * floorT;
-        let g = 0.106 * (1 - floorT) + 0.128 * floorT;
-        let b = 0.112 * (1 - floorT) + 0.095 * floorT;
+        let r = 0.068 * (1 - floorT) + 0.098 * floorT;
+        let g = 0.066 * (1 - floorT) + 0.080 * floorT;
+        let b = 0.072 * (1 - floorT) + 0.060 * floorT;
 
         for (let i = 0; i < lobes.length; i++) {
           const lb = lobes[i];
