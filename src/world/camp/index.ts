@@ -114,15 +114,15 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.tableWood.color.multiply(new THREE.Color().setRGB(1.3, 1.08, 0.84));
   // Crate and pole wood: sun-bleached grey-brown as in `S01` (the seeded plank texture alone reads orange in this light).
   // (round 5) warm worn wood: the boards' own grain shows in the crates' shaded sides (round 4's cool grey read as dark stripes)
-  materials.crateWood.color.setRGB(1.25, 0.98, 0.74);
+  materials.crateWood.color.setRGB(1.2, 1.13, 1.06);
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.76, 0.69, 0.56));
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.72, 0.71, 0.68));
   // (round 5) dull grey metal: the cans stand in their own shade and drew as dark blocks
-  materials.metalCan.color.setHex(0xc4c6c4);
-  materials.metalCan.metalness = 0.12;
-  materials.metalCan.roughness = 0.62;
+  materials.metalCan.color.setHex(0x77726a);
+  materials.metalCan.metalness = 0.25;
+  materials.metalCan.roughness = 0.58;
 
   // Straw: dry and brown in the crate's own shade, as in `S01` (it read as bright yellow).
   materials.strawBed.color.multiply(new THREE.Color().setRGB(0.27, 0.27, 0.3));
@@ -729,11 +729,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const REPLACED_STANDIN_NAMES = new Set([
     'camp_sand_ground',
     'camp_red_rock_cliffs',
-    'camp_metal_cans',
     'camp_oil_lamp_brass',
   ]);
   // Blender meshes left undrawn: the code-built crates, straw and table stand in the same place (A/B of round 1).
-  const HIDDEN_HERO_NAMES = new Set(['camp_tent_canvas_hero', 'camp_tent_poles_hero', 'camp_spade_blade_hero', 'camp_crates_hero', 'camp_crate_straw_hero', 'camp_map_table_hero', 'camp_parchment_map_hero']);
+  const HIDDEN_HERO_NAMES = new Set(['camp_metal_cans_hero', 'camp_tent_canvas_hero', 'camp_tent_poles_hero', 'camp_spade_blade_hero', 'camp_crates_hero', 'camp_crate_straw_hero', 'camp_map_table_hero', 'camp_parchment_map_hero']);
   const lookDisposables: { dispose: () => void }[] = [];
   /** Camp look round 1 laid over the loaded camp: rippled sand, layered red rock, no cliff shadow over the camp. */
   const applyCampLook = (hero: LoadedCampHeroUnit): void => {
@@ -748,14 +747,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       const m = hero.meshesByName.get(name);
       if (m) m.visible = false;
     }
-    // The cans: dull warm steel, not blue-grey.
-    const cansHero = hero.meshesByName.get('camp_metal_cans_hero');
-    if (cansHero) {
-      const cansMat = (cansHero.material as THREE.MeshStandardMaterial).clone();
-      cansMat.color.multiply(new THREE.Color().setRGB(0.92, 0.8, 0.66));
-      cansHero.material = cansMat;
-      lookDisposables.push(cansMat);
-    }
+    // (round 5) the cans: the code-built ones are drawn (dull grey metal with a bail handle and a side grip); the
+    // loaded ones drew as dark blocks in their own shade and are left undrawn
     const cliffMeshHero = hero.meshesByName.get('camp_canyon_cliffs_hero');
     if (cliffMeshHero) {
       const baked = cliffMeshHero.material as THREE.MeshStandardMaterial;

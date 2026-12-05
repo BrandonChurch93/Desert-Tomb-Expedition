@@ -243,6 +243,7 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
     };
     const idx = geom.getIndex()!;
     let lowestTop = Infinity;
+    let stepFaces = 0;
     for (let t = 0; t < idx.count; t += 3) {
       const ids = [idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)];
       const ys = ids.map((i) => pos.getY(i));
@@ -265,8 +266,15 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
         }
       }
       if (mid > g.bearingFromDeg && mid < g.bearingToDeg) lowestTop = Math.min(lowestTop, Math.max(...ys));
+      // a step's upright face (all three corners at one bearing) shows at each height the rock the wall has at that
+      // height (here v = height / 36), so its drawn layers lie level
+      if (Math.max(...bs) - Math.min(...bs) < 1e-6 && Math.max(...ys) - Math.min(...ys) > 1e-3) {
+        stepFaces++;
+        for (const i of ids) expect(Math.abs(uv.getY(i) - pos.getY(i) / 36)).toBeLessThan(1e-3);
+      }
     }
     expect(lowestTop).toBeLessThanOrEqual(g.terraces[0].topY + 1e-3);
+    expect(stepFaces).toBeGreaterThan(0);
     // outside the gap the wall keeps its full height
     let full = 0;
     for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 35.9) full++;
