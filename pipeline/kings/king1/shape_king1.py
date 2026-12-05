@@ -64,9 +64,9 @@ DISC_FORWARD = 0.21                                  # metres: both discs stand 
 TD_DISC_OUT, TD_DISC_DOWN = 0.110, 0.266             # T-D: a disc's middle from the middle line, and down from the crown's tips, of the height
 HAND_LENGTH, HAND_BEND, WAND_FOOT = 0.150, (0.10, 0.45, 0.0), 0.15   # metres from the wrist's end to the fist's middle; how the hand is bent from the forearm's line (forward, up); how far the wand's foot runs on under the fist's middle
 HAND_CUT = 0.225                                     # metres along the skin from the grip: the old hand's triangles nearer than this go (the wrist is at 0.225)
-BAND_LENGTH, BAND_OFF, BAND_NS = 0.056, 0.0015, 28      # round 12: the wrist band: its length along the forearm, how far it stands off the skin's farthest reach, its points round
+BAND_LENGTH, BAND_OFF, BAND_NS = 0.024, 0.0012, 28      # round 12: the wrist band: its length along the forearm, how far it stands off the skin's farthest reach, its points round
 FIST_TURN_MAX = np.radians(44)        # round 13: how far the fingers' row turns at the wrist toward the wand's line
-FINGER_R, FINGER_PITCH, FIST_THICK, WAND_R_IN_FIST = 0.0200, 0.0415, 0.112, 0.013   # metres (he is twice life size): a finger's radius, the fingers' spacing along the wand, the hand's thickness, the wand's radius in the fist
+FINGER_R, FINGER_PITCH, FIST_THICK, WAND_R_IN_FIST = 0.0215, 0.0400, 0.112, 0.013   # metres (he is twice life size): a finger's radius, the fingers' spacing along the wand, the hand's thickness, the wand's radius in the fist
 HAND_TURN_SHARE = 0.85                                # how much of the handle's turn the hand makes at the wrist (the rest the closed fist takes up)
 COLLAR_TOP_DOWN = 0.47                               # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
 # round 13, T-D measured by code down three strips through the first figure's collar (rows 485 to 552 of the sheet at the middle, the figure 1294 rows
@@ -613,23 +613,33 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
     for i_, (sz, ln) in enumerate(((0.97, 0.96), (1.0, 1.0), (0.96, 0.97), (0.84, 0.84))):
         rf = FINGER_R * sz
         along = (1.5 - i_) * FINGER_PITCH
-        pts = np.array([(-0.040, 0.037), (0.000, 0.037), (0.026 * ln, 0.033), (0.041 * ln, 0.014), (0.040 * ln, -0.014), (0.027 * ln, -0.029), (0.006, -0.026)])   # (away from the wrist, toward the hand's back), metres from the wand
+        # round 14 (T-D: fingers with knuckles that wrap the wand; his: four stacked rolls): a larger hand, each finger in three flat joints with a
+        # raised knuckle, the fingers lying against one another with a shallow groove between
+        pts = np.array([(-0.050, 0.036), (-0.012, 0.044), (0.004, 0.049), (0.030 * ln, 0.041), (0.055 * ln, 0.030), (0.058 * ln, 0.004), (0.052 * ln, -0.026), (0.034 * ln, -0.038), (0.012, -0.034)])   # (away from the wrist, toward the hand's back), metres from the wand
         cl = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
         tt = np.linspace(0, cl[-1], 30)
         path = np.stack([np.interp(tt, cl, pts[:, 0]), np.interp(tt, cl, pts[:, 1])], 1)
-        for _ in range(2):                                                    # round 13: the joints keep their turn (four passes rounded each finger to a roll)
+        for _ in range(1):                                                    # round 13: the joints keep their turn (four passes rounded each finger to a roll)
             path[1:-1] = 0.25 * path[:-2] + 0.5 * path[1:-1] + 0.25 * path[2:]
         cen = F + a * along + path[:, :1] * e2 + path[:, 1:] * n
         f_ = tt / cl[-1]
-        kn_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])[[1, 3, 5]] / cl[-1]      # the knuckle and the two joints, as shares of the finger's length
-        rad = rf * (0.97 + 0.11 * np.exp(-((f_ - kn_[0]) / 0.05) ** 2) + 0.07 * np.exp(-((f_ - kn_[1]) / 0.045) ** 2) + 0.05 * np.exp(-((f_ - kn_[2]) / 0.04) ** 2) - 0.10 * ss(0.62, 1.0, f_))   # round 13 (T-D: clear knuckles and planes): a swell at each joint, flat between
-        parts.append(_tube(cen, rad, a, ns=12, square=3.4))
+        kn_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])[[2, 4, 6]] / cl[-1]      # the knuckle and the two joints, as shares of the finger's length
+        rad = rf * (0.95 + 0.16 * np.exp(-((f_ - kn_[0]) / 0.045) ** 2) + 0.09 * np.exp(-((f_ - kn_[1]) / 0.04) ** 2) + 0.05 * np.exp(-((f_ - kn_[2]) / 0.04) ** 2) - 0.12 * ss(0.66, 1.0, f_))   # round 13 (T-D: clear knuckles and planes): a swell at each joint, flat between
+        parts.append(_tube(cen, rad, a, ns=14, square=4.2))
     # the palm inside the closed fingers (the wand passes through it): no light shows through the fist
-    parts.append(_block(F + e2 * 0.010 - n * 0.002, [e2, a, n], [0.031, 2.0 * FINGER_PITCH - 0.002, 0.036], 0.7, 0.7))
+    parts.append(_block(F + e2 * 0.014 - n * 0.002, [e2, a, n], [0.040, 2.0 * FINGER_PITCH - 0.002, 0.040], 0.7, 0.7))
     # the thumb: over the first finger, before the wand, pointing away from the wrist
     top = (2.0 * FINGER_PITCH + 0.006)
-    tc = np.array([Fc + a * (top - 0.022) + w * 0.052 + n * 0.008, Fc + a * (top - 0.008) + w * 0.028 + n * 0.030, Fc + a * (top - 0.006) + n * 0.040, Fc + a * (top - 0.012) + e2 * 0.016 + n * 0.036, Fc + a * (top - 0.026) + e2 * 0.031 + n * 0.022])   # round 12: shorter (it lay along the wand as a long pointing finger); round 13 (T-D: the thumb over the wand): it crosses before the wand and its tip turns down onto the first finger
-    parts.append(_tube(tc, FINGER_R * np.array([1.35, 1.26, 1.16, 1.00, 0.84]), a, square=2.8))
+    # round 14 (T-D: the thumb closes over the fingers beside the wand; his: a lump): from the hand's back by the wrist it lies along the first finger's
+    # side, before the wand, and its end joint turns down over the first finger's joint
+    tp_ = np.array([(-0.078, 0.014, -0.034), (-0.046, 0.034, -0.010), (-0.010, 0.045, 0.002), (0.026, 0.044, 0.002), (0.052, 0.032, -0.006), (0.066, 0.012, -0.016)])   # (away from the wrist, toward the hand's back, along the knuckles from the first finger's outer side)
+    ct_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(tp_, axis=0), axis=1))])
+    tt_ = np.linspace(0, ct_[-1], 22)
+    tq_ = np.stack([np.interp(tt_, ct_, tp_[:, j_]) for j_ in range(3)], 1)
+    tq_[1:-1] = 0.25 * tq_[:-2] + 0.5 * tq_[1:-1] + 0.25 * tq_[2:]
+    ft_ = tt_ / ct_[-1]
+    tc = F + tq_[:, :1] * e2 + tq_[:, 1:2] * n + (top + tq_[:, 2:]) * a
+    parts.append(_tube(tc, FINGER_R * (1.42 - 0.34 * ft_ + 0.10 * np.exp(-((ft_ - 0.42) / 0.07) ** 2) + 0.08 * np.exp(-((ft_ - 0.74) / 0.06) ** 2) - 0.22 * ss(0.86, 1.0, ft_)), a, ns=14, square=3.2))
     Xs, Ts, Ms, at_ = [], [], [], 0
     for X_, T_, M_ in parts:
         fn_ = np.cross(X_[T_[:, 1]] - X_[T_[:, 0]], X_[T_[:, 2]] - X_[T_[:, 0]])
@@ -942,16 +952,16 @@ for _mb, e_ in zip(EYE_BALLS, log['eyes']):
     G[_mb, 0] += np.where(back_, 0, 0.0045 * np.clip(-v_[_mb] / 0.012, 0, 1) * np.clip(1 - r_, 0, 1) ** 0.5)      # the dome's lower half comes up to the lower lid
     e_['sheet_fit'] = [float(c) for c in cf_]; e_['ring_vertices'] = int(ring.sum())
 # The nose: a straight bridge from between the brows to the tip (his began only under the eyes), a little broader at the wings
-NOSE_BRIDGE, NOSE_WINGS_WIDER, NOSE_TIP_Y = 0.024, 1.22, float(np.interp(-0.020, FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1]))
+NOSE_BRIDGE, NOSE_WINGS_WIDER, NOSE_TIP_Y = 0.024, 1.04, float(np.interp(-0.020, FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1]))
 eye_y = log['eyes'][0]['middle'][1]
 dzn = G[:, 2] - cz
 tn_ = np.clip((eye_y + 0.045 - G[:, 1]) / (eye_y + 0.045 - NOSE_TIP_Y), 0, 1)             # 0 between the brows, 1 at the tip
-G[:, 0] += face_v * (G[:, 1] > NOSE_TIP_Y - 0.004) * NOSE_BRIDGE * (0.35 + 0.65 * np.sin(np.pi * np.clip(tn_, 0, 1) * 0.5 + 0.0) * (1 - 0.6 * ss(0.75, 1.0, tn_))) * ss(0.0, 0.12, tn_) * np.exp(-0.5 * (dzn / (0.017 + 0.008 * tn_)) ** 2)
+G[:, 0] += face_v * (G[:, 1] > NOSE_TIP_Y - 0.004) * NOSE_BRIDGE * (0.35 + 0.65 * np.sin(np.pi * np.clip(tn_, 0, 1) * 0.5 + 0.0) * (1 - 0.6 * ss(0.75, 1.0, tn_))) * ss(0.0, 0.12, tn_) * np.exp(-0.5 * (dzn / (0.014 + 0.007 * tn_)) ** 2)
 nose_foot_y = FACE_ROWS_TD[3]
 wn_ = face_v * (1 - ss(0.045, 0.075, np.abs(dzn))) * ss(nose_foot_y - 0.012, nose_foot_y - 0.002, G[:, 1]) * (1 - ss(nose_foot_y + 0.030, nose_foot_y + 0.060, G[:, 1]))
 G[:, 2] = cz + dzn * (1 + (NOSE_WINGS_WIDER - 1) * wn_)
 # the tip fuller, and the cheeks round under the eyes (T-D: round cheeks; his lay flat with a fold from the eye's outer corner)
-NOSE_TIP_FULL, CHEEK_ROUND_R14 = 0.007, 0.012
+NOSE_TIP_FULL, CHEEK_ROUND_R14 = 0.007, 0.019
 G[:, 0] += face_v * NOSE_TIP_FULL * np.exp(-0.5 * (((G[:, 1] - NOSE_TIP_Y) / 0.016) ** 2 + (dzn / 0.030) ** 2))
 for sg in (-1, 1):
     ck_ = np.exp(-0.5 * (((G[:, 1] - (eye_y - 0.070)) / 0.048) ** 2 + ((sg * dzn - 0.090) / 0.045) ** 2)) * face_v
@@ -960,7 +970,7 @@ for sg in (-1, 1):
 # The mouth: closed. The lips had been made taller about their own line, which drew them apart into an open slit; the skin either side of the line
 # is brought back to it, then each lip is rounded forward and the corners are tucked in.
 LIP_LINE_Y = float(np.interp(-0.083, FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1]))
-LIPS_CLOSE, LIP_UP_FULL, LIP_LOW_FULL, MOUTH_NARROWER, MOUTH_CORNER_IN, LIP_CREASE_IN = 0.0055, 0.0085, 0.0115, 0.88, 0.0070, 0.0100
+LIPS_CLOSE, LIP_UP_FULL, LIP_LOW_FULL, MOUTH_NARROWER, MOUTH_CORNER_IN, LIP_CREASE_IN = 0.0055, 0.0130, 0.0115, 0.78, 0.0070, 0.0100
 dzm = G[:, 2] - cz
 m_w = face_v * (1 - ss(0.070, 0.115, np.abs(dzm))) * (G[:, 0] > front_x - 0.08)
 d_ = G[:, 1] - LIP_LINE_Y
@@ -969,14 +979,47 @@ G[:, 1] += m_w * (d_new - d_)
 G[:, 2] = cz + dzm * (1 + (MOUTH_NARROWER - 1) * m_w * np.exp(-0.5 * (d_ / 0.030) ** 2))
 dzm = G[:, 2] - cz; d_ = G[:, 1] - LIP_LINE_Y
 lens_ = np.clip(1 - (dzm / 0.062) ** 2, 0, 1) ** 0.7 * face_v
-G[:, 0] += lens_ * (LIP_UP_FULL * np.exp(-0.5 * ((d_ - 0.012) / 0.0095) ** 2) * (d_ > -0.001) + LIP_LOW_FULL * np.exp(-0.5 * ((d_ + 0.014) / 0.0105) ** 2) * (d_ < 0.001))
+G[:, 0] += lens_ * (LIP_UP_FULL * np.exp(-0.5 * ((d_ - 0.008) / 0.0070) ** 2) * (d_ > -0.001) + LIP_LOW_FULL * np.exp(-0.5 * ((d_ + 0.014) / 0.0105) ** 2) * (d_ < 0.001))
 G[:, 0] -= lens_ * LIP_CREASE_IN * np.exp(-0.5 * ((d_ + 0.035) / 0.007) ** 2)                # the crease under the lower lip
 G[:, 0] -= MOUTH_CORNER_IN * face_v * np.exp(-0.5 * (((np.abs(dzm) - 0.062) / 0.012) ** 2 + (d_ / 0.012) ** 2))
+# the profile (measured down the middle line: his lips stood 35 mm before the forehead and the chin 38 mm behind the upper lip, a muzzle over a
+# falling chin): the mouth comes back under the nose and the chin comes forward under the lips
+PROFILE_Y = (-0.075, -0.090, -0.108, -0.120, -0.134, -0.151, -0.165, -0.180, -0.200, -0.240)
+PROFILE_DX = (0.0, -0.008, -0.013, -0.008, -0.002, 0.014, 0.018, 0.016, 0.010, 0.0)
+wp_ = (main & head_sel) * ss(front_x - 0.14, front_x - 0.07, G[:, 0]) * np.exp(-0.5 * ((G[:, 2] - cz) / 0.085) ** 2)
+G[:, 0] += wp_ * np.interp(G[:, 1], PROFILE_Y[::-1], PROFILE_DX[::-1])
 # the lower face closes toward a round chin (T-D: an oval; his jaw stayed as wide as the cheeks down to a broad chin)
-JAW_TAPER = 0.16
+JAW_TAPER = 0.27
 tj_ = np.clip((FACE_ROWS_TD[3] + 0.010 - G[:, 1]) / (FACE_ROWS_TD[3] + 0.010 - FACE_ROWS_TD[-1]), 0, 1)
-wj_ = (main & head_sel) * tj_ ** 1.4 * (1 - ss(-FACE_ROWS_TD[-1] + 0.005, -FACE_ROWS_TD[-1] + 0.060, -G[:, 1])) * ss(front_x - 0.20, front_x - 0.10, G[:, 0])
+wj_ = (main & head_sel) * tj_ ** 1.4 * (1 - ss(-FACE_ROWS_TD[-1] + 0.005, -FACE_ROWS_TD[-1] + 0.060, -G[:, 1])) * ss(front_x - 0.30, front_x - 0.16, G[:, 0])
 G[:, 2] = cz + (G[:, 2] - cz) * (1 - JAW_TAPER * wj_)
+# and the cheeks, the temples and the jaw are eased last (the eyes, the nose and the lips keep their modelling)
+FACE_SOFT_STEPS = 14
+dzs_ = np.abs(G[:, 2] - cz)
+w_s = (main & head_sel) * ss(front_x - 0.22, front_x - 0.16, G[:, 0]) * (1 - ss(eye_y + 0.075, eye_y + 0.10, G[:, 1])) * ss(FACE_ROWS_TD[-1] - 0.03, FACE_ROWS_TD[-1] + 0.0, G[:, 1])
+for e_ in log['eyes']:
+    em = np.array(e_['middle'])
+    w_s = w_s * ss(1.7, 2.6, np.hypot((G[:, 1] - em[1] - 0.012) / (e_['half_height_m'] * 2.2), (G[:, 2] - em[2]) / e_['half_width_m']))
+w_s = w_s * (1 - (1 - ss(0.040, 0.065, dzs_)) * ss(FACE_ROWS_TD[3] - 0.016, FACE_ROWS_TD[3] - 0.004, G[:, 1]))                       # the nose
+w_s = w_s * (1 - (1 - ss(0.070, 0.095, dzs_)) * ss(LIP_LINE_Y - 0.050, LIP_LINE_Y - 0.040, G[:, 1]) * (1 - ss(LIP_LINE_Y + 0.030, LIP_LINE_Y + 0.040, G[:, 1])))   # the lips
+Ps_ = G[first0].copy()
+ws_ = np.zeros(len(Ps_))
+np.maximum.at(ws_, wid0, w_s)
+for _ in range(FACE_SOFT_STEPS):
+    Ps_ = Ps_ + 0.5 * ws_[:, None] * (wavg(Ps_) - Ps_)
+mvs_ = w_s > 1e-3
+log['face_soft'] = {'steps': FACE_SOFT_STEPS, 'vertices': int(mvs_.sum()), 'largest_move_m': float(np.linalg.norm(Ps_[wid0[mvs_]] - G[mvs_], axis=1).max())}
+G[mvs_] = Ps_[wid0[mvs_]]
+# the nose's tip and its underside are rounded (the tip stood as a sharp beak with a jagged underside)
+NOSE_SOFT_STEPS = 5
+w_n = (main & head_sel) * (G[:, 0] > front_x - 0.10) * (1 - ss(0.040, 0.060, np.abs(G[:, 2] - cz))) * ss(FACE_ROWS_TD[3] - 0.030, FACE_ROWS_TD[3] - 0.018, G[:, 1]) * (1 - ss(FACE_ROWS_TD[3] + 0.030, FACE_ROWS_TD[3] + 0.050, G[:, 1]))
+Ps_ = G[first0].copy()
+ws_ = np.zeros(len(Ps_))
+np.maximum.at(ws_, wid0, w_n)
+for _ in range(NOSE_SOFT_STEPS):
+    Ps_ = Ps_ + 0.5 * ws_[:, None] * (wavg(Ps_) - Ps_)
+mvs_ = w_n > 1e-3
+G[mvs_] = Ps_[wid0[mvs_]]
 log['face_r14'] = {'jaw_taper': JAW_TAPER, 'eye_dome_m': EYE_DOME, 'lid_band_m': LID_BAND, 'lid_crease_m': LID_CREASE, 'lips_line_y': LIP_LINE_Y, 'lips_closed_m': LIPS_CLOSE, 'mouth_narrower': MOUTH_NARROWER}
 log['face_rows'] = {'chin_round_m': CHIN_ROUND, 'his': list(FACE_ROWS_HIS), 'td': list(FACE_ROWS_TD), 'vertices': int(rows_m.sum()), 'eye_longer': EYE_LONGER, 'eye_less_open': EYE_LESS_OPEN}
 log['face_form'].update({'brow_proud_m': BROW_PROUD, 'brow_cut_m': BROW_CUT, 'lid_rim_m': LID_RIM, 'mouth_wider': MOUTH_WIDER, 'lips_fuller_m': list(LIP_FULLER), 'cheek_rounder_m': CHEEK_ROUNDER})
