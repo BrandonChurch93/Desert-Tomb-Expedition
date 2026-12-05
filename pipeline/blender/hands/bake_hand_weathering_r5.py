@@ -1,38 +1,112 @@
 """
-Round 5 weathered skin + dust-in-folds + sculpted AO/cavity map enhancement for `public/assets/hands/hands_{albedo,orm}.png`.
-Backs up original maps to `out/work/hands_r5/maps_backup/`, bakes true 2048x2048 AO & Pointiness/Cavity from the sculpted
-Round 5 `hand_left.glb` mesh in Blender Cycles, and composites:
-  - Natural sun-weathered explorer skin tone (de-oranged so under #ffae54 firelight it reads as natural human skin)
-  - Dry pale desert limestone dust & crease grime settled into knuckle creases, inter-finger folds, and tendon valleys
-  - Readable knuckle/tendon/nail contrast & updated ORM (true sculpted AO + dusty-fold roughness)
+Round 6 weathered skin + clean anatomical dust-in-folds + keratin nails + sculpted AO/cavity map enhancement
+for `public/assets/hands/hands_{albedo,orm}.png`.
+
+Backs up original maps to `out/work/hands_r5/maps_backup/`, bakes true 2048x2048 AO, Pointiness/Cavity,
+and bone-space Nail Plate/Cuticle/Tip-Grit masks from the sculpted `hand_left.glb` mesh in Blender Cycles,
+and composites:
+  - Natural sun-weathered explorer skin tone (balanced so under #ffae54 firelight it reads as natural human skin,
+    neither orange nor jaundiced yellow-green)
+  - Fine dry desert limestone dust & crease grime settled strictly in knuckle creases, inter-finger folds,
+    and tendon valleys (zero blotchy flat-surface smudges)
+  - Distinct keratin nail plates (pale rosy-ivory plate, recessed darker cuticle rim, subtle grit under free edge,
+    and lower keratin roughness ~0.30 in ORM.g)
 
 Run:
   .tools/blender-4.5.17-linux-x64/blender -b --factory-startup --python pipeline/blender/hands/bake_hand_weathering_r5.py
 """
+import math
 import os
 import shutil
 import bpy
 import numpy as np
+from mathutils import Vector
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 HANDS_DIR = os.path.join(REPO_ROOT, "public", "assets", "hands")
 BACKUP_DIR = os.path.join(REPO_ROOT, "out", "work", "hands_r5", "maps_backup")
-WORK_DIR = os.path.join(REPO_ROOT, "out", "work", "hands_r5")
 
 
-def bake_ao_and_pointiness(size: int = 2048):
+def _gauss(d: float, sigma: float) -> float:
+    x = d / max(sigma, 1e-6)
+    return math.exp(-0.5 * x * x)
+
+
+def paint_nail_mask_vcol(skin_obj, arm_obj):
+    """Paint bone-space nail plate (R), cuticle groove (G), and free-edge grit (B) into a color attribute."""
+    arm_mat = arm_obj.matrix_world
+    mesh_inv = skin_obj.matrix_world.inverted()
+    bmap = {}
+    for b in arm_obj.data.bones:
+        h = mesh_inv @ (arm_mat @ b.head_local)
+        t = mesh_inv @ (arm_mat @ b.tail_local)
+        bmap[b.name] = (h, t)
+
+    finger_tips = [bmap[f"{f}_03_l"] for f in ("index", "middle", "ring", "pinky") if f"{f}_03_l" in bmap]
+    thumb_03 = bmap.get("thumb_03_l")
+    all_distal = list(finger_tips) + ([thumb_03] if thumb_03 else [])
+    thumb_sgn = 1.0  # left hand
+
+    me = skin_obj.data
+    if "NailMask" in me.color_attributes:
+        me.color_attributes.remove(me.color_attributes["NailMask"])
+    col_attr = me.color_attributes.new(name="NailMask", type="FLOAT_COLOR", domain="POINT")
+
+    for vi, v in enumerate(me.vertices):
+        p = v.co
+        n = v.normal
+        plate_max = 0.0
+        groove_max = 0.0
+        grit_max = 0.0
+        for di, (a, b) in enumerate(all_distal):
+            bdir = (b - a).normalized()
+            blen = (b - a).length
+            rel = p - a
+            t = rel.dot(bdir) / max(blen, 1e-5)
+            if 0.20 <= t <= 1.08:
+                perp = rel - bdir * (t * blen)
+                if di < 4:
+                    nail_n = Vector((0.0, 0.35, 0.94)).normalized()
+                else:
+                    nail_n = Vector((thumb_sgn * 0.62, 0.28, 0.73)).normalized()
+                align = n.dot(nail_n)
+                if align > 0.20 and perp.length < 0.017:
+                    lat_axis = nail_n.cross(bdir).normalized()
+                    u_lat = abs(perp.dot(lat_axis))
+                    half_w = 0.0068 if di == 4 else (0.0045 if di == 3 else 0.0053)
+                    t_c = (t - 0.65) / 0.29
+                    u_c = u_lat / half_w
+                    r_nail = math.hypot(u_c, max(0.0, -t_c) * 1.15)
+                    if 0.76 <= r_nail <= 1.32 and t < 0.95:
+                        gw = _gauss(r_nail - 1.0, 0.16) * align
+                        groove_max = max(groove_max, gw)
+                    elif r_nail < 0.86 and t >= 0.34:
+                        pw = (1.0 - (r_nail / 0.86) ** 4) * align
+                        plate_max = max(plate_max, pw)
+                        if t > 0.86:
+                            grit_max = max(grit_max, min(1.0, (t - 0.86) / 0.14) * pw)
+        col_attr.data[vi].color = (min(1.0, plate_max), min(1.0, groove_max), min(1.0, grit_max), 1.0)
+
+
+def bake_ao_cavity_nails(size: int = 2048):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(HANDS_DIR, "hand_left.glb"))
 
-    # Keep only the skin mesh (remove cuff meshes so they don't occlude forearm UV islands)
     skin_obj = None
+    arm_obj = None
     for obj in list(bpy.context.scene.objects):
-        if obj.type == "MESH":
+        if obj.type == "ARMATURE":
+            arm_obj = obj
+        elif obj.type == "MESH":
             if "cuff" in obj.name.lower() or len(obj.data.vertices) < 1000:
                 bpy.data.objects.remove(obj, do_unlink=True)
             else:
                 skin_obj = obj
     assert skin_obj is not None, "Could not find sculpted hand skin mesh"
+    assert arm_obj is not None, "Could not find hand armature"
+
+    paint_nail_mask_vcol(skin_obj, arm_obj)
+
     skin_obj.modifiers.clear()
     skin_obj.parent = None
     skin_obj.hide_viewport = False
@@ -72,36 +146,43 @@ def bake_ao_and_pointiness(size: int = 2048):
     skin_obj.select_set(True)
     bpy.context.view_layer.objects.active = skin_obj
 
+    tex_node = nt.nodes.new("ShaderNodeTexImage")
+    nt.nodes.active = tex_node
+
     # 1. Bake Pointiness / Cavity
     img_cav = bpy.data.images.new("_bake_cavity", width=size, height=size, alpha=False)
     img_cav.colorspace_settings.name = "Non-Color"
-    tex_node = nt.nodes.new("ShaderNodeTexImage")
     tex_node.image = img_cav
-    nt.nodes.active = tex_node
-
     bpy.ops.object.bake(type="EMIT")
-    cav_arr = np.array(img_cav.pixels[:], dtype=np.float32).reshape((size, size, 4))[:, :, 0]
-    cav_arr = np.flipud(cav_arr)  # Blender pixels are bottom-to-top, PNG is top-to-bottom
+    cav_arr = np.flipud(np.array(img_cav.pixels[:], dtype=np.float32).reshape((size, size, 4))[:, :, 0])
 
-    # 2. Bake Local Crevice Ambient Occlusion via ShaderNodeAmbientOcclusion -> EMIT (independent of World!)
+    # 2. Bake Local Crevice Ambient Occlusion
     ao_node = nt.nodes.new("ShaderNodeAmbientOcclusion")
     ao_node.samples = 16
-    ao_node.inputs["Distance"].default_value = 0.035
+    ao_node.inputs["Distance"].default_value = 0.032
     nt.links.new(ao_node.outputs["AO"], emit_node.inputs["Color"])
 
     img_ao = bpy.data.images.new("_bake_ao", width=size, height=size, alpha=False)
     img_ao.colorspace_settings.name = "Non-Color"
     tex_node.image = img_ao
-    nt.nodes.active = tex_node
-
     bpy.ops.object.bake(type="EMIT")
-    ao_arr = np.array(img_ao.pixels[:], dtype=np.float32).reshape((size, size, 4))[:, :, 0]
-    ao_arr = np.flipud(ao_arr)
+    ao_arr = np.flipud(np.array(img_ao.pixels[:], dtype=np.float32).reshape((size, size, 4))[:, :, 0])
 
-    return ao_arr, cav_arr
+    # 3. Bake Nail Mask (R=plate, G=cuticle groove, B=free-edge grit)
+    attr_node = nt.nodes.new("ShaderNodeAttribute")
+    attr_node.attribute_name = "NailMask"
+    nt.links.new(attr_node.outputs["Color"], emit_node.inputs["Color"])
+
+    img_nail = bpy.data.images.new("_bake_nail", width=size, height=size, alpha=False)
+    img_nail.colorspace_settings.name = "Non-Color"
+    tex_node.image = img_nail
+    bpy.ops.object.bake(type="EMIT")
+    nail_arr = np.flipud(np.array(img_nail.pixels[:], dtype=np.float32).reshape((size, size, 4))[:, :, :3])
+
+    return ao_arr, cav_arr, nail_arr
 
 
-def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray):
+def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray):
     os.makedirs(BACKUP_DIR, exist_ok=True)
     for fname in ("hands_albedo.png", "hands_normal.png", "hands_orm.png"):
         src = os.path.join(HANDS_DIR, fname)
@@ -109,7 +190,6 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray):
         if not os.path.exists(bak):
             shutil.copy2(src, bak)
 
-    # Load backed-up maps via Blender image loader (no external PIL dependency required inside Blender Python)
     def load_png(path: str) -> np.ndarray:
         im = bpy.data.images.load(path, check_existing=False)
         w, h = im.size
@@ -141,57 +221,66 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray):
     lum = albedo[:, :, 0] * 0.299 + albedo[:, :, 1] * 0.587 + albedo[:, :, 2] * 0.114
     valid = np.clip((lum - 0.02) / 0.04, 0.0, 1.0)
 
-    # 1. De-orange & weather the base skin tone:
-    # Pull back warm orange chroma ~28% and shift slightly olive-neutral so under #ffae54 firelight it reads as natural weathered skin
+    # 1. Natural weathered explorer skin tone:
+    # Keep slight rose-neutral balance (R slightly > G, B lifted) so under #ffae54 firelight
+    # skin reads as warm natural human skin (never orange and never jaundiced yellow-green!)
     desat = np.stack([lum, lum, lum], axis=-1)
-    skin = albedo * 0.72 + desat * 0.28
-    # Subtle cool-olive balance (reduces red excess, lifts green/blue slightly)
-    skin[:, :, 0] *= 0.94
-    skin[:, :, 1] *= 1.01
-    skin[:, :, 2] *= 1.12
+    skin = albedo * 0.80 + desat * 0.20
+    skin[:, :, 0] *= 0.99
+    skin[:, :, 1] *= 0.92
+    skin[:, :, 2] *= 1.06
 
     # 2. Sculpted knuckle/tendon peaks vs deep crease troughs from baked cavity & AO
-    # cavity ~0.5 is flat; <0.45 is deep crease/fold; >0.55 is knuckle dome/tendon crest
-    crease = np.clip((0.48 - cav_arr) / 0.22, 0.0, 1.0)
-    ridge = np.clip((cav_arr - 0.52) / 0.22, 0.0, 1.0)
-    deep_fold = np.clip((0.78 - ao_arr) / 0.38, 0.0, 1.0)
+    crease = np.clip((0.47 - cav_arr) / 0.20, 0.0, 1.0)
+    ridge = np.clip((cav_arr - 0.53) / 0.22, 0.0, 1.0)
+    deep_fold = np.clip((0.76 - ao_arr) / 0.36, 0.0, 1.0)
 
-    # Darken very bottom of creases & folds (natural weathered skin grime + crease definition)
-    grime_w = np.clip(crease * 0.55 + deep_fold * 0.40, 0.0, 0.65)
-    skin *= (1.0 - 0.34 * grime_w)[:, :, None]
+    # Clean anatomical crease definition (knuckle folds, inter-finger valleys, tendon troughs)
+    grime_w = np.clip(crease * 0.50 + deep_fold * 0.36, 0.0, 0.58)
+    skin *= (1.0 - 0.30 * grime_w)[:, :, None]
 
-    # Deposit fine pale dry desert limestone dust along recessed fold rims & knuckle wrinkles
-    # (peaks in medium-deep creases & inter-finger folds so dust in folds reads clearly at hands.test!)
-    h, w = ao_arr.shape
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    dust_noise = (
-        0.50
-        + 0.25 * np.sin(xx * 0.055 + yy * 0.031)
-        + 0.15 * np.cos(xx * 0.14 - yy * 0.11)
-        + 0.10 * np.sin((xx + yy) * 0.27)
-    )
-    dust_mask = np.clip((crease * 0.75 + deep_fold * 0.55) * (0.55 + 0.65 * dust_noise), 0.0, 0.52) * valid
-    dust_col = np.array([0.52, 0.47, 0.39], dtype=np.float32)  # pale dry desert limestone dust
+    # Fine high-frequency dry desert limestone dust settled strictly in recessed folds & creases
+    rng = np.random.default_rng(20261206)
+    fine_grain = rng.uniform(0.65, 1.0, size=ao_arr.shape).astype(np.float32)
+    dust_mask = np.clip((crease * 0.65 + deep_fold * 0.45) * fine_grain, 0.0, 0.42) * valid
+    dust_col = np.array([0.55, 0.50, 0.44], dtype=np.float32)
     skin = skin * (1.0 - dust_mask[:, :, None]) + dust_col[None, None, :] * dust_mask[:, :, None]
 
-    # Gently lighten weathered knuckle domes & extensor tendon crests so hand anatomy pops in firelight
+    # Gently highlight knuckle domes & extensor tendon crests
     skin *= (1.0 + 0.14 * ridge)[:, :, None]
+
+    # 3. Keratin nail plates, recessed cuticle grooves & subtle free-edge dust
+    nail_plate = np.clip(nail_arr[:, :, 0], 0.0, 1.0) * valid
+    nail_groove = np.clip(nail_arr[:, :, 1], 0.0, 1.0) * valid
+    nail_grit = np.clip(nail_arr[:, :, 2], 0.0, 1.0) * valid
+
+    # Recessed darker cuticle rim around nail bed
+    skin *= (1.0 - 0.36 * nail_groove)[:, :, None]
+    # Pale rosy-ivory keratin nail plate
+    nail_col = np.array([0.74, 0.64, 0.60], dtype=np.float32)
+    skin = skin * (1.0 - 0.68 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.68 * nail_plate[:, :, None])
+    # Subtle dark tomb-dust line at the very tip under the free edge
+    grit_col = np.array([0.22, 0.18, 0.14], dtype=np.float32)
+    skin = skin * (1.0 - 0.55 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.55 * nail_grit[:, :, None])
 
     out_albedo = albedo * (1.0 - valid[:, :, None]) + np.clip(skin, 0.0, 1.0) * valid[:, :, None]
 
-    # 3. Update ORM: blend true sculpted AO into R, increase roughness slightly in dusty creases in G
+    # 4. Update ORM: true sculpted AO in R; dusty-fold roughness + glossy keratin nails (~0.30) in G
     out_orm = orm.copy()
     out_orm[:, :, 0] = np.clip(orm[:, :, 0] * 0.35 + ao_arr * 0.65, 0.15, 1.0)
-    out_orm[:, :, 1] = np.clip(orm[:, :, 1] + dust_mask * 0.14 - ridge * 0.04, 0.38, 0.96)
+    base_rough = np.clip(orm[:, :, 1] + dust_mask * 0.12 - ridge * 0.05, 0.42, 0.94)
+    # Nails have crisp low-roughness keratin sheen (~0.30)
+    out_orm[:, :, 1] = np.clip(base_rough * (1.0 - nail_plate) + 0.30 * nail_plate, 0.28, 0.94)
 
     save_png(os.path.join(HANDS_DIR, "hands_albedo.png"), out_albedo, is_srgb=True)
     save_png(os.path.join(HANDS_DIR, "hands_orm.png"), out_orm, is_srgb=False)
     print(
-        f"[bake_hand_weathering_r5] updated hands_albedo.png (mean={out_albedo.mean(axis=(0,1)).round(3)}) "
-        f"& hands_orm.png (ao_mean={out_orm[:,:,0].mean():.3f}, rough_mean={out_orm[:,:,1].mean():.3f})"
+        f"[bake_hand_weathering_r6] updated hands_albedo.png (mean={out_albedo.mean(axis=(0,1)).round(3)}) "
+        f"& hands_orm.png (ao_mean={out_orm[:,:,0].mean():.3f}, rough_mean={out_orm[:,:,1].mean():.3f}, "
+        f"nail_px={(nail_plate > 0.25).sum()})"
     )
 
 
 if __name__ == "__main__":
-    ao, cav = bake_ao_and_pointiness(2048)
-    composite_maps(ao, cav)
+    ao, cav, nail = bake_ao_cavity_nails(2048)
+    composite_maps(ao, cav, nail)

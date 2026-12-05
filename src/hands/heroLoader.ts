@@ -181,6 +181,9 @@ export async function loadHeroTool(
 
   const material = new THREE.MeshStandardMaterial({
     name: `hero_tool_${spec.id}_pbr`,
+    // Torch uses a 0.185 linear (#787878) multiplier so its 8-bit sRGB albedo map keeps 5.4x precision
+    // in dark oil-soaked burlap and near-black charcoal under the close carried flame (T-A).
+    color: spec.id === 'torch' ? new THREE.Color('#787878') : new THREE.Color('#ffffff'),
     map: albedo,
     normalMap: normal,
     normalScale: new THREE.Vector2(1.0, 1.0),

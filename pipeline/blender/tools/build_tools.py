@@ -100,35 +100,36 @@ def make_charred_wood_mat(name="mat_charred_wood"):
     crack_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(cracks.outputs["Distance"], crack_ramp.inputs["Fac"])
 
-    # Dark charred hardwood: near-black charcoal with visible wood grain (T-A)
+    # Dark charred hardwood: near-black charcoal with dark cool-weathered wood grain (T-A)
+    # Scaled by 5.4x for torch's #787878 (0.185 linear) shader tint -> effective linear ~0.00022..0.0011
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.30
-    ramp.color_ramp.elements[0].color = (0.0006, 0.0006, 0.0006, 1.0)
-    ramp.color_ramp.elements[1].position = 0.82
-    ramp.color_ramp.elements[1].color = (0.0038, 0.0028, 0.0018, 1.0)
+    ramp.color_ramp.elements[0].position = 0.34
+    ramp.color_ramp.elements[0].color = (0.0012, 0.0012, 0.0013, 1.0)
+    ramp.color_ramp.elements[1].position = 0.84
+    ramp.color_ramp.elements[1].color = (0.0068, 0.0058, 0.0046, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     # Darken cracks into deep charcoal fissures
     mix_crack = nt.nodes.new("ShaderNodeMix")
     mix_crack.data_type = "RGBA"
-    mix_crack.inputs["A"].default_value = (0.0005, 0.0005, 0.0005, 1.0)
+    mix_crack.inputs["A"].default_value = (0.0008, 0.0008, 0.0009, 1.0)
     nt.links.new(crack_ramp.outputs["Color"], mix_crack.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_crack.inputs["B"])
 
-    # Heavy soot charring across upper shaft approaching brass ferrule (Z in 0.04..0.155)
+    # Heavy soot charring across upper shaft approaching brass ferrule (Z in 0.01..0.155 -> near-black charcoal, T-A)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.04
-    mr.inputs["From Max"].default_value = 0.155
-    mr.inputs["To Min"].default_value = 0.12
-    mr.inputs["To Max"].default_value = 0.82
+    mr.inputs["From Min"].default_value = 0.01
+    mr.inputs["From Max"].default_value = 0.145
+    mr.inputs["To Min"].default_value = 0.35
+    mr.inputs["To Max"].default_value = 0.94
     mr.clamp = True
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
 
     mix_soot = nt.nodes.new("ShaderNodeMix")
     mix_soot.data_type = "RGBA"
-    mix_soot.inputs["B"].default_value = (0.0010, 0.0009, 0.0008, 1.0)
+    mix_soot.inputs["B"].default_value = (0.0011, 0.0011, 0.0012, 1.0)
     nt.links.new(mr.outputs["Result"], mix_soot.inputs["Factor"])
     nt.links.new(mix_crack.outputs["Result"], mix_soot.inputs["A"])
     nt.links.new(mix_soot.outputs["Result"], bsdf.inputs["Base Color"])
@@ -158,8 +159,8 @@ def make_charred_wood_mat(name="mat_charred_wood"):
     return mat
 
 
-def make_leather_mat(name="mat_leather"):
-    """Matte dark espresso-brown oiled leather strap & grip (zero copper sheen, matches T-B)."""
+def make_leather_mat(name="mat_leather", gain=1.0):
+    """Matte dark espresso-brown oiled leather strap & grip (zero copper sheen, matches T-A & T-B)."""
     mat, nt, bsdf = _new_mat(name)
     pos = _obj_coords(nt)
 
@@ -175,9 +176,9 @@ def make_leather_mat(name="mat_leather"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (0.0045, 0.0022, 0.0010, 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.0045 * gain), min(1.0, 0.0022 * gain), min(1.0, 0.0010 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (0.012, 0.0058, 0.0025, 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.012 * gain), min(1.0, 0.0058 * gain), min(1.0, 0.0025 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
@@ -196,8 +197,8 @@ def make_leather_mat(name="mat_leather"):
     return mat
 
 
-def make_aged_brass_mat(name="mat_aged_brass"):
-    """Warm burnished antique brass ferrule collar matching DS T1 & gallery torches."""
+def make_aged_brass_mat(name="mat_aged_brass", gain=1.0):
+    """Tarnished antique brass ferrule collar & rivets matching DS T1 & T-B."""
     mat, nt, bsdf = _new_mat(name)
     pos = _obj_coords(nt)
 
@@ -209,28 +210,28 @@ def make_aged_brass_mat(name="mat_aged_brass"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (0.11, 0.088, 0.036, 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.085 * gain), min(1.0, 0.074 * gain), min(1.0, 0.032 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.76
-    ramp.color_ramp.elements[1].color = (0.24, 0.19, 0.082, 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.175 * gain), min(1.0, 0.148 * gain), min(1.0, 0.068 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.90
+    bsdf.inputs["Metallic"].default_value = 0.88
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.34
-    r_map.inputs["To Max"].default_value = 0.52
+    r_map.inputs["To Min"].default_value = 0.36
+    r_map.inputs["To Max"].default_value = 0.56
     nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.18
+    bump.inputs["Strength"].default_value = 0.20
     bump.inputs["Distance"].default_value = 0.0010
     nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
 
-def make_forged_iron_mat(name="mat_forged_iron"):
+def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     """Dark blackened hammered forged iron for the torch cage basket (DS T1)."""
     mat, nt, bsdf = _new_mat(name)
     pos = _obj_coords(nt)
@@ -247,9 +248,9 @@ def make_forged_iron_mat(name="mat_forged_iron"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (0.0028, 0.0028, 0.0032, 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.0028 * gain), min(1.0, 0.0028 * gain), min(1.0, 0.0032 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (0.013, 0.0125, 0.0135, 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.013 * gain), min(1.0, 0.0125 * gain), min(1.0, 0.0135 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
@@ -269,24 +270,25 @@ def make_forged_iron_mat(name="mat_forged_iron"):
 
 
 def make_resin_linen_mat(name="mat_resin_linen"):
-    """Fine coarse-woven oil-soaked burlap/linen torch head with charred top rim (DS T1)."""
+    """Dark oil-soaked olive-brown burlap torch head with charred soot top rim (DS T1).
+    Scaled by 5.4x for torch's #787878 (0.185 linear) shader tint -> effective linear ~0.0018..0.0048."""
     mat, nt, bsdf = _new_mat(name)
     pos = _obj_coords(nt)
 
-    # Coarse, broken, uneven dirty olive-brown cloth (zero clean basket/lampshade grid!)
+    # Coarse burlap cross-weave (broken, uneven oil-soaked linen, zero clean grid)
     wave1 = nt.nodes.new("ShaderNodeTexWave")
     wave1.wave_type = "BANDS"
     wave1.bands_direction = "Z"
-    wave1.inputs["Scale"].default_value = 44.0
-    wave1.inputs["Distortion"].default_value = 14.5
+    wave1.inputs["Scale"].default_value = 48.0
+    wave1.inputs["Distortion"].default_value = 12.0
     wave1.inputs["Detail"].default_value = 10.0
     nt.links.new(pos, wave1.inputs["Vector"])
 
     wave2 = nt.nodes.new("ShaderNodeTexWave")
     wave2.wave_type = "BANDS"
     wave2.bands_direction = "X"
-    wave2.inputs["Scale"].default_value = 40.0
-    wave2.inputs["Distortion"].default_value = 15.0
+    wave2.inputs["Scale"].default_value = 44.0
+    wave2.inputs["Distortion"].default_value = 13.0
     wave2.inputs["Detail"].default_value = 10.0
     nt.links.new(pos, wave2.inputs["Vector"])
 
@@ -296,40 +298,41 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     nt.links.new(wave1.outputs["Fac"], mix_w.inputs["A"])
     nt.links.new(wave2.outputs["Fac"], mix_w.inputs["B"])
 
-    # Heavy dirty oil-stain, soot & resin mottling across the cloth
+    # Heavy oil-soaked pitch & soot mottling across the burlap
     mottle = nt.nodes.new("ShaderNodeTexNoise")
-    mottle.inputs["Scale"].default_value = 28.0
+    mottle.inputs["Scale"].default_value = 26.0
     mottle.inputs["Detail"].default_value = 12.0
-    mottle.inputs["Roughness"].default_value = 0.82
+    mottle.inputs["Roughness"].default_value = 0.84
     nt.links.new(pos, mottle.inputs["Vector"])
 
     mix_tex = nt.nodes.new("ShaderNodeMix")
     mix_tex.data_type = "FLOAT"
-    mix_tex.inputs["Factor"].default_value = 0.78
+    mix_tex.inputs["Factor"].default_value = 0.72
     nt.links.new(mix_w.outputs["Result"], mix_tex.inputs["A"])
     nt.links.new(mottle.outputs["Fac"], mix_tex.inputs["B"])
 
+    # Effective linear after 0.185x tint: (0.0017, 0.0019, 0.0010) to (0.0046, 0.0045, 0.0022)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[0].color = (0.0065, 0.0075, 0.0038, 1.0)
-    ramp.color_ramp.elements[1].position = 0.82
-    ramp.color_ramp.elements[1].color = (0.022, 0.023, 0.011, 1.0)
+    ramp.color_ramp.elements[0].position = 0.24
+    ramp.color_ramp.elements[0].color = (0.0092, 0.0102, 0.0054, 1.0)
+    ramp.color_ramp.elements[1].position = 0.84
+    ramp.color_ramp.elements[1].color = (0.025, 0.0245, 0.012, 1.0)
     nt.links.new(mix_tex.outputs["Result"], ramp.inputs["Fac"])
 
-    # Soot charring concentrated near the burning upper rim of the taller cloth bundle (Z in 0.220..0.268)
+    # Soot charring concentrated near the burning upper rim (Z in 0.210..0.268)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.220
-    mr.inputs["From Max"].default_value = 0.268
-    mr.inputs["To Min"].default_value = 0.12
-    mr.inputs["To Max"].default_value = 0.94
+    mr.inputs["From Min"].default_value = 0.210
+    mr.inputs["From Max"].default_value = 0.266
+    mr.inputs["To Min"].default_value = 0.18
+    mr.inputs["To Max"].default_value = 0.96
     mr.clamp = True
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
 
     mix_char = nt.nodes.new("ShaderNodeMix")
     mix_char.data_type = "RGBA"
-    mix_char.inputs["B"].default_value = (0.0010, 0.0010, 0.0008, 1.0)
+    mix_char.inputs["B"].default_value = (0.0014, 0.0014, 0.0013, 1.0)
     nt.links.new(mr.outputs["Result"], mix_char.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_char.inputs["A"])
     nt.links.new(mix_char.outputs["Result"], bsdf.inputs["Base Color"])
@@ -338,8 +341,8 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     bsdf.inputs["Roughness"].default_value = 0.96
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.65
-    bump.inputs["Distance"].default_value = 0.0028
+    bump.inputs["Strength"].default_value = 0.78
+    bump.inputs["Distance"].default_value = 0.0030
     nt.links.new(mix_tex.outputs["Result"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
@@ -422,14 +425,14 @@ def make_worn_metal_edge_mat(name="mat_worn_steel_edge"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.28
-    ramp.color_ramp.elements[0].color = (0.52, 0.53, 0.55, 1.0)
+    ramp.color_ramp.elements[0].color = (0.30, 0.31, 0.33, 1.0)
     ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (0.84, 0.85, 0.87, 1.0)
+    ramp.color_ramp.elements[1].color = (0.62, 0.63, 0.66, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.95
-    bsdf.inputs["Roughness"].default_value = 0.20
+    bsdf.inputs["Metallic"].default_value = 0.92
+    bsdf.inputs["Roughness"].default_value = 0.28
 
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.14
@@ -839,10 +842,10 @@ def build_torch_mesh():
     bpy.context.scene.collection.objects.link(obj)
     for m in (
         make_charred_wood_mat(),
-        make_leather_mat(),
-        make_aged_brass_mat(),
+        make_leather_mat(gain=5.4),
+        make_aged_brass_mat(gain=5.4),
         make_resin_linen_mat(),
-        make_forged_iron_mat(),
+        make_forged_iron_mat(gain=5.4),
         make_dark_cord_mat(),
     ):
         obj.data.materials.append(m)
@@ -901,8 +904,8 @@ def build_prybar_mesh():
         # Taper thickness smoothly toward the flattened split claw base
         sx.append(0.0076 + 0.0022 * (t ** 1.4))
         sy.append(0.0076 - 0.0038 * (t ** 1.3))
-        # Bright scraped steel highlights along outer gooseneck crest & shoulder
-        mat_map.append(1 if (0.28 <= t <= 0.62) else 0)
+        # Subtle narrow scraped steel highlight only along outer gooseneck shoulder (mat_idx=99 -> outer facet only)
+        mat_map.append(99 if (0.20 <= t <= 0.44) else 0)
 
     def add_octagonal_spine(pts, sx_list, sy_list, m_list):
         rings = []
@@ -929,7 +932,11 @@ def build_prybar_mesh():
             for s in range(8):
                 sn = (s + 1) % 8
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
-                f.material_index = m_idx
+                if m_idx == 99:
+                    # Only outer top shoulder facet gets worn bright steel scrape (T-B)
+                    f.material_index = 1 if s in (5, 6) else 0
+                else:
+                    f.material_index = m_idx
         f0 = bm.faces.new(list(reversed(rings[0])))
         f0.material_index = m_list[0]
         f1 = bm.faces.new(rings[-1])

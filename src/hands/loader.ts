@@ -134,47 +134,47 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Cool-neutral tint balances warm #ffae54 firelight so weathered skin stays natural human tone (never orange)
-        color: new THREE.Color('#b6cad8'),
+        // Soft rose-cool tint balances warm #ffae54 firelight so weathered skin stays natural human tone (neither orange nor jaundiced yellow)
+        color: new THREE.Color('#c8b6c4'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.05, 1.05),
+        normalScale: new THREE.Vector2(1.15, 1.15),
         aoMap: orm,
         aoMapIntensity: 1.15,
         roughnessMap: orm,
-        roughness: 0.94,
+        roughness: 0.88,
         metalnessMap: orm,
         metalness: 1.0,
-        envMapIntensity: 0.42,
+        envMapIntensity: 0.36,
         sheen: 0.0,
       });
       // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form
       applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
 
-      // Weathered coarse tan canvas sleeve cuff (`kit/sheets/hands.md`, Materials)
+      // Weathered coarse dusty olive-khaki canvas sleeve cuff (`kit/sheets/hands.md`, Materials)
       const canvasTex = createCanvasCuffTextures(20261205, 256);
       for (const t of [canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap]) {
         if (t) {
           t.wrapS = THREE.RepeatWrapping;
           t.wrapT = THREE.RepeatWrapping;
-          t.repeat.set(5, 3);
+          t.repeat.set(7, 4);
           t.needsUpdate = true;
         }
       }
       const canvasCuffMaterial = new THREE.MeshStandardMaterial({
         name: 'explorer_cuff_canvas_pbr',
-        color: new THREE.Color('#5a5e50'),
+        color: new THREE.Color('#323630'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(0.95, 0.95),
+        normalScale: new THREE.Vector2(0.55, 0.55),
         roughnessMap: canvasTex.roughnessMap,
-        roughness: 0.96,
+        roughness: 0.98,
         metalness: 0.0,
-        envMapIntensity: 0.35,
+        envMapIntensity: 0.22,
       });
       applyNearLightKnee(canvasCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
 
-      // Worn dark oiled leather wrist cuff (`kit/sheets/hands.md`, Materials)
+      // Matte worn dark oiled leather wrist cuff (`kit/sheets/hands.md`, Materials)
       const leatherTex = createLeatherTextures(20261205, 256, false);
       for (const t of [leatherTex.map, leatherTex.normalMap, leatherTex.roughnessMap]) {
         if (t) {
@@ -186,14 +186,14 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       }
       const leatherCuffMaterial = new THREE.MeshStandardMaterial({
         name: 'explorer_cuff_leather_pbr',
-        color: new THREE.Color('#32261e'),
+        color: new THREE.Color('#2c221b'),
         map: leatherTex.map,
         normalMap: leatherTex.normalMap,
-        normalScale: new THREE.Vector2(0.85, 0.85),
+        normalScale: new THREE.Vector2(0.65, 0.65),
         roughnessMap: leatherTex.roughnessMap,
-        roughness: 0.88,
-        metalness: 0.04,
-        envMapIntensity: 0.38,
+        roughness: 1.0,
+        metalness: 0.0,
+        envMapIntensity: 0.22,
       });
       applyNearLightKnee(leatherCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
 
