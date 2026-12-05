@@ -100,10 +100,12 @@ JAW_RISE18 = 0.030
 FACE_BASE20, FACE_BASE20_NECK = True, (-0.23, -0.17)   # round 20: the base's own face is taken back; over these heights (base frame, metres) the neck keeps my rounds' form
 BAND20_TALLER = 1.16                                  # round 20 (T-D: the band is narrow, about 0.28 of the face's height; his stood 0.39): 1.55 before
 BAND20_STAND, STONE_FLAT20, STONE_IN20 = 0.85, 0.12, 0.004   # round 20 (T-D: flat ovals set flush between two thin rails; his: large beads standing proud on a band that juts): the band's stand-off before the forehead, of what it was; the stones' depth, of the beads'; metres the stones are set in
-EYE20_BIG, BROW20_EASE = 1.28, 10                       # round 20: the eyes with their lids, larger about their middles (T-D: large almonds); passes of easing on the knot between the brows
+EYE20_BIG, BROW20_EASE = 1.28, 26                       # round 20: the eyes with their lids, larger about their middles (T-D: large almonds); passes of easing on the knot between the brows
 CHIN20_DOWN = 0.0     # round 20: tried 0.010 (the chin lower): the chin came under the collar's starting level and the collar lay on it; left at none
 FACE20_WIDER, NECK20_WIDER = 1.07, 1.13
 LIPS20_CORNER_UP = 0.004
+NOSE_ROOT20_EASE = 12
+LIPS20_WIDE = 1.22
 LIPS20_TALL, LIPS20_FORWARD, DIP20_EASE, DIP20_FILL = 1.45, 0.003, 10, 0.004   # round 20: the lips' height about their line, metres forward; the fold under the lower lip: passes of easing, metres filled
 CHEEK20_EASE, CHEEK20_FULL, CHIN20_NARROW = 30, 0.008, 0.80   # round 20: passes of easing on the cheeks' hard planes; metres the cheeks come forward; the chin's width, of what it was
 FACE20_DOWN, FACE20_DOWN_FADE = 0.028, (0.125, 0.175)   # round 20: metres the restored face comes down under the band; the heights (base frame) over which the forehead's skin takes that up
@@ -1517,10 +1519,15 @@ if FACE_BASE20:
         log['eyes_r20'].append({'rim_x': _rx, 'ball_front_was': _front, 'ball_front_now': float(G[_mb, 0].max()), 'half_height_m': float(_hy), 'half_width_m': float(_hz), 'rim_vertices': int(_rim.sum())})
     # the knot between the brows is eased (T-D: calm, the brows soft arcs)
     _ey20 = float(np.mean([G[_mb, 1].mean() for _mb in EYE_BALLS]))
-    _wb20 = (main & head_sel) * (1 - ss(0.022, 0.050, np.abs(G[:, 2] - cz))) * ss(_ey20 - 0.005, _ey20 + 0.012, G[:, 1]) * (1 - ss(_ey20 + 0.05, _ey20 + 0.075, G[:, 1])) * (G[:, 0] > front_x - 0.06)
+    _wb20 = (main & head_sel) * (1 - ss(0.045, 0.080, np.abs(G[:, 2] - cz))) * ss(_ey20 + 0.004, _ey20 + 0.020, G[:, 1]) * (1 - ss(_ey20 + 0.05, _ey20 + 0.075, G[:, 1])) * (G[:, 0] > front_x - 0.06)
     _Pb20 = G[first0].copy(); _wbw = np.zeros(len(_Pb20)); np.maximum.at(_wbw, wid0, _wb20)
     for _ in range(BROW20_EASE):
         _Pb20 = _Pb20 + 0.5 * _wbw[:, None] * (wavg(_Pb20) - _Pb20)
+    _wr20 = (main & head_sel) * (1 - ss(0.018, 0.034, np.abs(G[:, 2] - cz))) * ss(_ey20 - 0.045, _ey20 - 0.025, G[:, 1]) * (1 - ss(_ey20 + 0.004, _ey20 + 0.020, G[:, 1])) * (G[:, 0] > front_x - 0.06)
+    _wrw = np.zeros(len(_Pb20)); np.maximum.at(_wrw, wid0, _wr20)        # and the creases at the nose's root, between the eyes' inner corners
+    for _ in range(NOSE_ROOT20_EASE):
+        _Pb20 = _Pb20 + 0.5 * _wrw[:, None] * (wavg(_Pb20) - _Pb20)
+    _wb20 = np.maximum(_wb20, _wr20)
     _mv20 = _wb20 > 1e-3
     G[_mv20] = _Pb20[wid0[_mv20]]
     # cheeks, jaw and chin (T-D: an oval, full cheeks, a rounded jaw and chin; his: hard planes from the nose's wings to square jaw corners, a broad flat chin)
@@ -1537,6 +1544,8 @@ if FACE_BASE20:
     # the lips fuller (T-D: full modelled lips, level): taller about their line and a little forward; the fold under the lower lip filled to a soft dip
     _lw = _fr * np.exp(-0.5 * (((G[:, 1] - _lip20) / 0.020) ** 2 + (_az / 0.050) ** 2))
     G[:, 1] += np.sign(G[:, 1] - _lip20) * (LIPS20_TALL - 1) * np.maximum(np.abs(G[:, 1] - _lip20) - 0.006, 0) * _lw      # the edges at the parting stay where they meet
+    _lww = _fr * np.exp(-0.5 * (((G[:, 1] - _lip20) / 0.024) ** 2 + (_az / 0.075) ** 2))
+    G[:, 2] = cz + (G[:, 2] - cz) * (1 + (LIPS20_WIDE - 1) * _lww)          # the mouth wider (T-D: 0.32 of the face across)
     G[:, 0] += LIPS20_FORWARD * _lw
     G[:, 1] += LIPS20_CORNER_UP * _fr * np.exp(-0.5 * (((G[:, 1] - _lip20) / 0.016) ** 2 + ((_az - 0.058) / 0.016) ** 2))     # level corners (they turned down: stern)
     _wd20 = _fr * np.exp(-0.5 * (((G[:, 1] - (_lip20 - 0.038)) / 0.016) ** 2 + (_az / 0.055) ** 2)) * (1 - ss(_lip20 - 0.024, _lip20 - 0.014, G[:, 1]))
@@ -2091,7 +2100,7 @@ LEAF_HAMMER = 0.0                                                  # metres: eac
 y0 = band_top - 0.035 * s
 headm = main & (G[:, 1] < band_top - 0.02) & (G[:, 1] > band_top - 0.24) & (np.abs(G[:, 2] - cz) < 0.30)
 head_half = float(np.abs(G[headm, 2] - cz).max())
-CUP = 0.011 * s                                                    # each leaf swells out along its middle (T-D: every petal takes its own line of light)
+CUP = 0.022 * s                                                    # each leaf swells out along its middle (T-D: every petal takes its own line of light)
 ring_z = TD_CROWN_FOOT_OVER_HEAD * head_half - CUP                 # the ring the leaves stand on: across
 ring_x = 1.10 * ring_z                                             # and front to back, a little longer, as the head is
 tip_out = 1.21 * (TD_CROWN_TOP_OVER_HEAD * head_half - ring_z)     # how far the tips stand out from the ring (the tips are points: a little is lost to their sides)

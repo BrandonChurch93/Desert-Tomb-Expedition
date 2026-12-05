@@ -31,7 +31,7 @@ GOLD_ROUGH_ADD8 = -30                  # the planes that face the fire take a br
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.0                # the face's creases: brown, never black
 LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0030   # metres under the eye's middle where the lids meet, and the line's half width
-COLLAR_STONE_ROUGH8 = 44                             # round 12: the collar's stones are glassy (105 before: they read as cloth)
+COLLAR_STONE_ROUGH8 = 80                             # round 12: the collar's stones are glassy (105 before: they read as cloth)
 LEAF_ROUGHER8 = 12                                    # the leaves, discs and fists a little less mirror-bright (they stood smoother than the body's rubbed gold)
 DISC_HAMMER, LEAF_HAMMER_SHARE = 0.20, 1.0           # round 12: the hammer's blows on the discs' polished faces, and on the leaves and the fists, of the body's depth
 LEAF_MOTTLE = 0.03                                   # the share the leaves', the discs' and the fists' gold changes in tone, slowly, as the body's does
@@ -57,7 +57,7 @@ HEAD_EDGE_FILL19 = 4                    # round 19: texels of bare ground round 
 DISC_METAL19, DISC_ROUGHER19 = 40, 50    # round 19: the discs' metal in the map, of 255, and the roughness added
 COLLAR_RIM_METAL19 = 120                # round 19: the collar's gold rims' metal in the map, of 255
 COLLAR_RELIEF18, COLLAR_STONE_DOME18, COLLAR_RELIEF_SOFT18 = 0.0012, 0.40, 0.8   # round 18: the collar's relief: metres the gold rims stand over the stones' beds, how high a stone's cushion stands of that, how soft (texels)
-INLAY20_SPECK, INLAY20_TONE = 0.005, 0.26               # round 20 (T-D: tiny speckled inlay; his: joints that ran across the bands like fur): a speck's size in metres, and how far its tone stands from the band's
+INLAY20_SPECK, INLAY20_TONE = 0.007, 0.26               # round 20 (T-D: tiny speckled inlay; his: joints that ran across the bands like fur): a speck's size in metres, and how far its tone stands from the band's
 DISC_PALE20, FIST_METAL20, LEAF_RIM20, LEAF_FOOT_DARK20 = 1.22, 150, 0.60, 0.15    # round 20: the discs' gold paler (T-D: pale and bright, lighter than the face); the fists' metal in the map, of 255 (as full mirrors they showed the dark hall from the front); a leaf's bright rim; how dark a leaf's foot
 INLAY_ROW = 0.011                                     # round 16: metres from one row of stones to the next
 INLAY_ROUND, INLAY_JOINT, INLAY_TONE, INLAY_GRAIN, INLAY_JOINT_DARK = 132, 0.14, 0.16, 0.10, 0.34   # round 16: the collar's small stones: how many round the neck, a joint's half width (of a stone), each stone's own tone, its grain, how dark a joint
@@ -66,7 +66,7 @@ HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.40, 0.05   #
 BRONZE_SRGB8 = (96.0, 56.0, 22.0)
 PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.017, 0.0026, 0.0, 0.0, 0.0, 0.4   # round 18 (the lead: the chest pitted; T-D smooth): the pits' depth, tone and roughness are nought (0.00042, 0.20, 0.14 before)  #  # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
 HOLLOW_AO, COLLAR_GOLD_ROUGH_ADD8 = 0.30, 40       # how much less of the hall's even light a hollow takes; the collar's thin gold lines a little rougher than the body's gold (polished, they mirrored the dark hall and stood as brown lines; T-D's are bright)
-COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (70, 90, 142), (146, 64, 62), (86, 150, 158)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
+COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (62, 78, 124), (126, 56, 54), (70, 122, 128)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
 HEAD_EVEN, HEAD_FLAT = 0.25, 1.0           # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
 HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.050, 1.0   # round 14: metres, share
 HEAD_LIGHT_PASSES18, UPPER_BODY_LIGHT_PASSES18, HEAD_LIGHT_FLAT18 = 4, 4, 0.5   # round 18: the stepped patches of light on the neck, the jaw and the arm: the evening is run in passes; the head's light is drawn half way toward the trunk's one value
@@ -76,11 +76,12 @@ IRIS_RING = 0.0                        # round 16: how dark the iris's cut outli
 HEAD_CHART_BEHIND = 0.35               # round 16: metres behind the head's middle from where the chart is seen
 HEAD_CHART_DOWN19 = 0.50                # round 19: metres under the band's top the head's one chart of baked light reaches (0.40: the jaw's underside and the neck stayed on small old islands, the jaw's streak)
 HEAD_CHART_REACH = 2.0                 # round 16: radians from straight ahead: islands whose middle lies within it join the head's one chart of baked light
+UB_LIGHT_GAIN20, PARTS_LIGHT_GAIN20, HEAD_LIGHT_GAIN20 = 1.6, 2.6, 0.85   # round 20 (from the front the chest, the fists and the discs were a dark knot, the face pale): the baked light of the upper body, of the discs and the fists, and of the head, of what it was
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
 HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00032   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
 HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.50, 0.060, 0.09    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
-LEAVES_ROW, LEAF_SHADE = 7, 0.5      # leaves in a row of the crown; how much of its light a leaf loses right beside the edge of the leaf that lies over it
+LEAVES_ROW, LEAF_SHADE = 7, 0.2      # leaves in a row of the crown; how much of its light a leaf loses right beside the edge of the leaf that lies over it
 EYE_ROUGHER8 = 6                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
 BAND_PROUD_MM, BEVEL_MM = 4.5, 12.0   # the gold bands' step above the stone and the bevel's width
 TD_LAPIS_SHARE = 0.48               # T-D: the lapis band's share of that pitch
@@ -1037,13 +1038,13 @@ for sh in sheets['sheets']:
         sp = np.clip((src[:, 1:3] * LRES).astype(int), 0, LRES - 1)
         s_lin = lin[sp[:, 1], sp[:, 0]]
         cx_, cy_ = cells[int(eid)]
-        own = rgbm_encode(s_lin.mean(0)[None], meta['range'])[0]
+        own = rgbm_encode(PARTS_LIGHT_GAIN20 * s_lin.mean(0)[None], meta['range'])[0]
         img[cy_:cy_ + CH, cx_:cx_ + CW] = own                     # the part's whole cell first, so that no texel of it is left bare
         m_ = l_part == int(eid)
         nt_e = lval[m_, 6:9].astype(np.float64)
         nt_e /= np.maximum(np.linalg.norm(nt_e, axis=1, keepdims=True), 1e-9)
         w_e = np.clip(nt_e @ src[:, 3:6].T, 0, 1) ** 3 + 1e-3
-        leaf[m_] = (w_e @ s_lin) / w_e.sum(1, keepdims=True)
+        leaf[m_] = PARTS_LIGHT_GAIN20 * (w_e @ s_lin) / w_e.sum(1, keepdims=True)
     rob = (lin[rr, rc][rnb] * rw[..., None]).sum(1)
     hown = (lin[head_chart_old_px[:, 1], head_chart_old_px[:, 0]][hv_nb] * hv_w[..., None]).sum(1)
     href = (hown[hnb] * hw[..., None]).sum(1)
@@ -1101,15 +1102,15 @@ for sh in sheets['sheets']:
     # round 18: the head's chart is drawn toward the same value, more toward the neck's foot, so that no step of light stands where the neck meets the trunk
     _hy18 = hP[:, 1].astype(np.float64)
     _hw18 = HEAD_LIGHT_FLAT18 + (UPPER_BODY_LIGHT_FLAT - HEAD_LIGHT_FLAT18) * np.clip((np.percentile(_hy18, 30) - _hy18) / max(np.percentile(_hy18, 30) - _hy18.min(), 1e-6), 0, 1)
-    img[hr, hc] = rgbm_encode((1 - _hw18[:, None]) * hown + _hw18[:, None] * up_flat, meta['range'])
+    img[hr, hc] = rgbm_encode(HEAD_LIGHT_GAIN20 * ((1 - _hw18[:, None]) * hown + _hw18[:, None] * up_flat), meta['range'])
     _sub = img[HCY:HCY + HCH, HCX:HCX + HCW]
     img[HCY:HCY + HCH, HCX:HCX + HCW] = _sub[_hfill[0], _hfill[1]]
     img[eyr, eyc] = rgbm_encode(eown, meta['range'])
     img[lidr, lidc] = rgbm_encode((1 - HEAD_LIGHT_FLAT18) * lid_l + HEAD_LIGHT_FLAT18 * up_flat, meta['range'])
     img[br, bc] = rgbm_encode(own * (1 - bmix) + cloth * bmix, meta['range'])
-    img[ur, uc] = rgbm_encode((1 - UPPER_BODY_LIGHT_FLAT) * up_ev + UPPER_BODY_LIGHT_FLAT * up_flat, meta['range'])
+    img[ur, uc] = rgbm_encode(UB_LIGHT_GAIN20 * ((1 - UPPER_BODY_LIGHT_FLAT) * up_ev + UPPER_BODY_LIGHT_FLAT * up_flat), meta['range'])
     if UB_CHART_ON:
-        img[UBY:UBY + UBH, UBX:UBX + UBW] = rgbm_encode(((1 - UPPER_BODY_LIGHT_FLAT) * ub_grid + UPPER_BODY_LIGHT_FLAT * up_flat[None]).reshape(-1, 3), meta['range']).reshape(UBH, UBW, 4)          # the chart's whole place holds light
+        img[UBY:UBY + UBH, UBX:UBX + UBW] = rgbm_encode((UB_LIGHT_GAIN20 * ((1 - UPPER_BODY_LIGHT_FLAT) * ub_grid + UPPER_BODY_LIGHT_FLAT * up_flat[None])).reshape(-1, 3), meta['range']).reshape(UBH, UBW, 4)          # the chart's whole place holds light
     img[colr, colc] = rgbm_encode((1 - UPPER_BODY_LIGHT_FLAT) * cref + UPPER_BODY_LIGHT_FLAT * up_flat, meta['range'])
     _sub = img[CCY:CCY + CCH, CCX:CCX + CCW]
     img[CCY:CCY + CCH, CCX:CCX + CCW] = _sub[_cfill[0], _cfill[1]]              # the chart's whole place holds light

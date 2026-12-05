@@ -59,7 +59,8 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     expect(k1.blueLift).toBe(KING_TUNE_DEFAULT.blueLift);
     expect(k1.saturation).toBe(KING_TUNE_DEFAULT.saturation);
     expect(k1.finish?.roughnessFloor).toBeCloseTo(0.32, 5); // round 19: raised to steady the reflections that wandered
-    expect(k1.finish?.grainRoughness).toBe(0);
+    expect(k1.finish?.grainRoughness).toBeCloseTo(0.04, 5); // round 20: a little grain back (T-D: fine hammered and brushed marks)
+    expect(k1.finish?.grainColour).toBeCloseTo(0.05, 5);
     for (const slot of ['left_2', 'left_3', 'left_4', 'right_1', 'right_2', 'right_3', 'right_4']) {
       expect(kingTuneForSlot(slot).finish).toBeUndefined();
     }
