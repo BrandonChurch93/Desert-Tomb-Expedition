@@ -862,19 +862,24 @@ export function buildBridgeGeometry(
         matrix: makeTransform(s.x, -3.625 + s.h * 0.5, s.z, s.rx, s.ry, 0),
       });
     }
-    // Fallen stone fragments & grit scattered on the near threshold slabs near the brink and side piers (S06)
+    // Irregular chipped weathered stone flakes & grit scattered on the near threshold slabs (NO sugar cubes! S06)
     const debrisBits: ReadonlyArray<readonly [number, number, number, number, number, number, number]> = [
-      [-1.38, -3.49, -55.68, 0.12, 0.045, 0.09, 0.4],
-      [-1.22, -3.495, -55.52, 0.07, 0.032, 0.06, 1.1],
-      [-0.24, -3.495, -55.76, 0.08, 0.035, 0.07, -0.5],
-      [0.94, -3.49, -55.62, 0.13, 0.048, 0.09, 0.8],
-      [1.12, -3.495, -55.44, 0.08, 0.032, 0.06, -0.9],
-      [1.62, -3.49, -55.28, 0.11, 0.042, 0.08, 0.3],
-      [-1.78, -3.49, -55.18, 0.10, 0.040, 0.08, -0.4],
-      [0.18, -3.495, -55.12, 0.06, 0.028, 0.05, 0.7],
+      [-1.38, -3.495, -55.68, 0.095, 0.022, 0.070, 0.4],
+      [-1.22, -3.498, -55.52, 0.058, 0.016, 0.044, 1.1],
+      [-0.24, -3.498, -55.76, 0.068, 0.018, 0.052, -0.5],
+      [0.94, -3.495, -55.62, 0.105, 0.024, 0.068, 0.8],
+      [1.12, -3.498, -55.44, 0.062, 0.016, 0.048, -0.9],
+      [1.62, -3.495, -55.28, 0.088, 0.020, 0.062, 0.3],
+      [-1.78, -3.495, -55.18, 0.082, 0.019, 0.058, -0.4],
+      [0.18, -3.498, -55.12, 0.050, 0.014, 0.038, 0.7],
     ];
-    for (const [dx, dy, dz, sx, sy, sz, ry] of debrisBits) {
-      addBox(parts, [dx, dy, dz], [sx, sy, sz], 0.08, ry, -0.05);
+    for (let di = 0; di < debrisBits.length; di++) {
+      const [dx, dy, dz, sx, sy, sz, ry] = debrisBits[di]!;
+      const chip = new THREE.IcosahedronGeometry(0.5, 0);
+      parts.push({
+        geometry: chip,
+        matrix: makeTransform(dx, dy, dz, 0.06 * (di % 3 - 1), ry, -0.05, sx, sy, sz),
+      });
     }
     // Subtle corner wind-blown sand drifts tucked against the near side walls (keep inside x in [-2.74, +2.74], z <= -54.05, max.y <= -3.48)
     for (const sx of [-1, 1]) {
@@ -986,31 +991,35 @@ export function buildBridgeGeometry(
     addBox(parts, [0, -1.1, -65.96], [1.84, 0.36, 0.08]);
     addBox(parts, [0, -0.86, -65.92], [2.04, 0.18, 0.16]);
 
-    // Deep-relief sculpted beaten-gold sun disc proud on the lintel with 16 rays — seated cleanly inside bridge.test frame top (+0.56 m)
+    // Solid hammered-gold surround backing panel framing the doorway & proud solid domed gold sun disc with thick rays (S06)
+    addBox(parts, [-0.94, -2.20, -64.94], [0.68, 2.66, 0.08]);
+    addBox(parts, [0.94, -2.20, -64.94], [0.68, 2.66, 0.08]);
+    addBox(parts, [0, -0.62, -64.94], [2.56, 0.92, 0.08]);
+
     const [sx, sy, sz] = BRIDGE_SOLIDS.sunDisc.centre;
-    const discY = sy - 0.16; // -0.26 m -> top ray tip at +0.26 m (30 cm below frame top!)
+    const discY = sy - 0.16; // -0.26 m -> top ray tip cleanly inside frame
     const discZ = sz + 0.30;
+    // Solid thick cylindrical plinth + bold convex gold dome (never a thin wire ring!)
     parts.push({
-      geometry: new THREE.SphereGeometry(0.34, rSeg, Math.max(8, Math.floor(rSeg * 0.7))),
-      matrix: makeTransform(sx, discY, discZ, 0, 0, 0, 1, 1, 0.36),
+      geometry: new THREE.CylinderGeometry(0.35, 0.39, 0.14, rSeg),
+      matrix: makeTransform(sx, discY, discZ - 0.02, Math.PI * 0.5, 0, 0),
     });
     parts.push({
-      geometry: new THREE.TorusGeometry(0.35, 0.048, 6, rSeg),
-      matrix: makeTransform(sx, discY, discZ + 0.02),
+      geometry: new THREE.SphereGeometry(0.35, rSeg, Math.max(8, Math.floor(rSeg * 0.7))),
+      matrix: makeTransform(sx, discY, discZ + 0.03, 0, 0, 0, 1, 1, 0.48),
     });
     const rayCount = 16;
     for (let i = 0; i < rayCount; i++) {
       const ang = (i / rayCount) * Math.PI * 2;
-      const waveTilt = ((i & 1) === 0 ? 1 : -1) * 0.12;
-      const rayLen = 0.18;
+      const waveTilt = ((i & 1) === 0 ? 1 : -1) * 0.08;
+      const rayLen = 0.24;
       const tipY = discY + Math.sin(ang) * (0.37 + rayLen);
-      // Keep lower rays cleanly above the cavetto cornice soffit (-0.66 m)
-      const clippedLen = tipY < -0.68 ? Math.max(0.08, rayLen - (-0.68 - tipY)) : rayLen;
+      const clippedLen = tipY < -0.68 ? Math.max(0.10, rayLen - (-0.68 - tipY)) : rayLen;
       const rx = sx + Math.cos(ang) * (0.36 + clippedLen * 0.44);
       const ry = discY + Math.sin(ang) * (0.36 + clippedLen * 0.44);
       parts.push({
-        geometry: new THREE.ConeGeometry(0.058, clippedLen, 5),
-        matrix: makeTransform(rx, ry, discZ, 0, 0, ang - Math.PI * 0.5 + waveTilt),
+        geometry: new THREE.ConeGeometry(0.084, clippedLen, 4),
+        matrix: makeTransform(rx, ry, discZ + 0.01, 0, 0, ang - Math.PI * 0.5 + waveTilt, 1.0, 1.0, 0.48),
       });
     }
 
@@ -1067,10 +1076,10 @@ export function buildBridgeGeometry(
       // Upper abacus block above the bell capital
       addBox(goldParts, [px, baseY + 4.08, pz], [radius * 2.8, 0.22, radius * 2.8]);
 
-      // Compact aged painted collar under the bell capital + compact lower foot band, leaving a tall bold gold shaft (S06)
+      // S06 painted zones: neck collar under bell capital, flared lotus bell capital, and painted foot third (hammered gold shaft between)
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.025, radius * 1.025, 0.48, rSeg),
-        matrix: makeTransform(px, baseY + 2.86, pz),
+        geometry: new THREE.CylinderGeometry(radius * 1.025, radius * 1.025, 0.72, rSeg),
+        matrix: makeTransform(px, baseY + 2.74, pz),
       });
       // Painted flared lotus-petal register hugging the bell capital
       const paintedBellPts: THREE.Vector2[] = [
@@ -1084,9 +1093,10 @@ export function buildBridgeGeometry(
         geometry: new THREE.LatheGeometry(paintedBellPts, rSeg),
         matrix: makeTransform(px, baseY + 3.11, pz),
       });
+      // Painted foot third (lattice, chevrons & star collar from plinth up to ~1/3 shaft height, matching S06)
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.025, radius * 1.025, 0.58, rSeg),
-        matrix: makeTransform(px, baseY + 0.72, pz),
+        geometry: new THREE.CylinderGeometry(radius * 1.025, radius * 1.025, 1.24, rSeg),
+        matrix: makeTransform(px, baseY + 1.04, pz),
       });
     }
 
@@ -1336,22 +1346,16 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 14. Large gossamer cobwebs in lower corners, on near piers, and upper corners (matching S06)
+  // 14. Soft corner gossamer cobwebs only (lower-left, lower-right, upper corners — no scratches across frame, S06)
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      // Large lower-left & lower-right corner cobwebs draped from the near piers down onto the threshold slabs (S06)
-      { pos: [-1.42, -3.02, -54.78], rot: [0.14, 0.56, -0.10], size: [1.15, 1.05] },
-      { pos: [1.42, -3.02, -54.78], rot: [0.14, -0.56, 0.10], size: [1.15, 1.05] },
-      // Mid-height webs clinging to the inner faces of the near jamb piers & chasm walls (S06)
-      { pos: [-1.52, -1.68, -54.72], rot: [0.06, 0.62, -0.08], size: [0.98, 0.92] },
-      { pos: [1.52, -1.68, -54.72], rot: [0.06, -0.62, 0.08], size: [0.98, 0.92] },
-      // Mid-chasm side-wall webs
-      { pos: [-2.42, -2.30, -57.10], rot: [0.10, 0.85, -0.10], size: [0.95, 0.86] },
-      { pos: [2.42, -2.30, -57.10], rot: [0.10, -0.85, 0.10], size: [0.95, 0.86] },
-      // Upper-left and upper-right wall/pillar corners flanking the capitals
-      { pos: [-2.10, 0.38, -61.8], rot: [-0.14, 0.62, 0.16], size: [1.05, 0.92] },
-      { pos: [2.10, 0.38, -61.8], rot: [-0.14, -0.62, -0.16], size: [1.05, 0.92] },
+      // Soft lower-left & lower-right corner wisps tucked into the threshold-to-jamb corners (S06)
+      { pos: [-1.62, -3.18, -54.68], rot: [0.14, 0.58, -0.10], size: [0.85, 0.75] },
+      { pos: [1.62, -3.18, -54.68], rot: [0.14, -0.58, 0.10], size: [0.85, 0.75] },
+      // Soft upper-left and upper-right wall/pillar corners flanking the capitals
+      { pos: [-2.12, 0.42, -61.8], rot: [-0.14, 0.62, 0.16], size: [0.88, 0.76] },
+      { pos: [2.12, 0.42, -61.8], rot: [-0.14, -0.62, -0.16], size: [0.88, 0.76] },
     ];
     for (const w of webConfigs) {
       parts.push({

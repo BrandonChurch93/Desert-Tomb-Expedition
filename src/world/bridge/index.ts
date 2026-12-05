@@ -427,17 +427,25 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     clayKeyLight.visible = true;
     clayKeyLight.intensity = 9.5;
     for (const l of lights) l.color.setRGB(0.88, 0.88, 0.88);
-    group.traverse((obj) => {
-      if (!(obj instanceof THREE.Mesh) || obj.material === clayMaterial) return;
-      if (isClayEffect(obj.material)) {
-        if (!clayKept.has(obj)) clayKept.set(obj, { material: obj.material, visible: obj.visible });
-        obj.visible = false;
-        return;
-      }
-      const kept = clayKept.get(obj);
-      clayKept.set(obj, { material: obj.material, visible: kept ? kept.visible : obj.visible });
-      obj.material = clayMaterial;
-    });
+    const applyClayTo = (root: THREE.Object3D): void => {
+      root.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh) || obj.material === clayMaterial) return;
+        if (isClayEffect(obj.material)) {
+          if (!clayKept.has(obj)) clayKept.set(obj, { material: obj.material, visible: obj.visible });
+          obj.visible = false;
+          return;
+        }
+        const kept = clayKept.get(obj);
+        clayKept.set(obj, { material: obj.material, visible: kept ? kept.visible : obj.visible });
+        obj.material = clayMaterial;
+      });
+    };
+    applyClayTo(group);
+    // Also grey-clay the adjacent near door posts (pillars_stonework) during clay form inspection
+    if (group.parent) {
+      const jambMesh = group.parent.getObjectByName('pillars_stonework');
+      if (jambMesh) applyClayTo(jambMesh);
+    }
   };
 
   let lastTimeS = 0;

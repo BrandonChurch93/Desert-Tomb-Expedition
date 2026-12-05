@@ -515,42 +515,96 @@ export function buildPillarsGeometry(
 
   const stoneworkGeom = mergeGeometryParts(stoneParts);
 
-  // Dark weathered 3D stacked stone ashlar jamb blocks lining the Area 4 -> Area 5 far door frame & reveal
-  // 6 tall solid shadowed courses with tight dry-laid seams (no black slots) and full-depth dark casing (no orange-red wall strip)
+  // Rough-hewn 3D stacked sandstone ashlar jamb blocks lining the Area 4 -> Area 5 far door frame & reveal (S06)
+  // 5 big monumental courses (~0.98 m tall), chiseled rough faces, chipped beveled arrises, and deep 36 mm open joints.
   const jambParts: GeometryPart[] = [];
-  const jambCourses = 6;
+  const jambCourses = 5;
   const jambMinY = -3.5;
-  const jambCourseH = 4.9 / jambCourses; // ~0.817 m tall weathered stone blocks (matching S06 foreground jambs)
+  const jambCourseH = 4.9 / jambCourses; // ~0.98 m tall monumental weathered sandstone blocks (S06)
+  const makeChiseledBlock = (
+    bw: number,
+    bh: number,
+    bz: number,
+    side: number,
+    seedIdx: number,
+    chipInnerCorner: boolean,
+  ): THREE.BufferGeometry => {
+    const g = new THREE.BoxGeometry(bw, bh, bz, 3, 3, 5);
+    const pos = g.attributes.position;
+    const halfX = bw * 0.5;
+    const halfY = bh * 0.5;
+    const halfZ = bz * 0.5;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i);
+      let y = pos.getY(i);
+      let z = pos.getZ(i);
+      const h1 = Math.sin(seedIdx * 17.3 + x * 23.1 + y * 13.7 + z * 19.3) * 43758.5453;
+      const n1 = (h1 - Math.floor(h1)) - 0.5;
+      const h2 = Math.sin(seedIdx * 31.7 + x * 11.9 - y * 29.1 + z * 17.1) * 24634.6345;
+      const n2 = (h2 - Math.floor(h2)) - 0.5;
+      const h3 = Math.sin(seedIdx * 47.1 - x * 19.7 + y * 21.3 + z * 13.9) * 19381.2719;
+      const n3 = (h3 - Math.floor(h3)) - 0.5;
+
+      const nearYEdge = Math.abs(y) > halfY * 0.85;
+      const isInnerFace = side * x < -halfX * 0.85;
+      const nearZEdge = Math.abs(z) > halfZ * 0.85;
+      if (nearYEdge) {
+        // Chamfer horizontal joint arrises inward so every open joint catches light and casts deep shadow
+        const bevel = 0.022 + Math.abs(n1) * 0.016;
+        x -= Math.sign(x) * bevel * 0.75;
+        z -= Math.sign(z) * bevel * 0.65;
+      }
+      if (chipInnerCorner && isInnerFace && nearZEdge) {
+        // Rough chipped vertical arris along the doorway opening facing the fires
+        const chip = 0.026 + Math.abs(n2) * 0.028;
+        x += side * chip;
+        z -= Math.sign(z) * chip * 0.85;
+      }
+      // Chiseled undulation on exposed stone faces
+      if (isInnerFace) {
+        x += side * (n1 * 0.022);
+      }
+      if (z > halfZ * 0.85) {
+        z += n3 * 0.022;
+      }
+      y += n2 * 0.012;
+      pos.setXYZ(i, x, y, z);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
+
   for (const side of [-1, 1]) {
-    // Full-depth solid dark stone casing proud of both pillars_stonework and corridors hall_to_bridge throat (inner face at x = +/-1.255)
+    // Deep recessed shadow backing (sits 8-10 cm behind the chiseled block faces so 36 mm open joints have true physical depth!)
     jambParts.push({
-      geometry: new THREE.BoxGeometry(0.98, 6.0, 1.58),
-      matrix: makeTransform(side * 1.745, -0.5, -53.34),
+      geometry: new THREE.BoxGeometry(0.86, 6.0, 1.44),
+      matrix: makeTransform(side * 1.77, -0.5, -53.38),
     });
     for (let row = 0; row < jambCourses; row++) {
       const cy = jambMinY + (row + 0.5) * jambCourseH;
       const stagger = (row & 1) === 0 ? -0.10 : 0.14;
       const splitZ = -53.40 + stagger;
       const segs: ReadonlyArray<[number, number]> = [
-        [-54.12, splitZ],
-        [splitZ, -52.56],
+        [-54.12, splitZ - 0.018],
+        [splitZ + 0.018, -52.54],
       ];
       for (let s = 0; s < segs.length; s++) {
         const [z0, z1] = segs[s];
         const depthZ = z1 - z0;
         const cz = (z0 + z1) * 0.5;
-        const relief = 0.012 + ((row * 7 + s * 13 + (side > 0 ? 5 : 0)) % 4) * 0.005;
-        const bw = 0.18 + relief;
+        const relief = 0.016 + ((row * 7 + s * 13 + (side > 0 ? 5 : 0)) % 4) * 0.010;
+        const bw = 0.22 + relief;
         jambParts.push({
-          geometry: new THREE.BoxGeometry(bw, jambCourseH - 0.014, depthZ),
+          geometry: makeChiseledBlock(bw, jambCourseH - 0.036, depthZ, side, row * 11 + s * 3 + (side > 0 ? 50 : 0), true),
           matrix: makeTransform(side * (1.335 - relief * 0.5), cy, cz),
         });
       }
-      // Front quoin block wrapping the Area-4-facing jamb pilaster
-      const quoinW = (row & 1) === 0 ? 0.66 : 0.60;
+      // Front quoin block wrapping the Area-4-facing jamb pilaster (proud of backing so horizontal joints read deeply!)
+      const quoinW = (row & 1) === 0 ? 0.68 : 0.60;
+      const quoinRelief = ((row * 5 + (side > 0 ? 3 : 0)) % 3) * 0.012;
       jambParts.push({
-        geometry: new THREE.BoxGeometry(quoinW, jambCourseH - 0.014, 0.28),
-        matrix: makeTransform(side * (1.265 + quoinW * 0.5), cy, -52.70),
+        geometry: makeChiseledBlock(quoinW, jambCourseH - 0.036, 0.34, side, row * 17 + (side > 0 ? 90 : 20), true),
+        matrix: makeTransform(side * (1.260 + quoinW * 0.5), cy, -52.68 + quoinRelief),
       });
     }
   }
