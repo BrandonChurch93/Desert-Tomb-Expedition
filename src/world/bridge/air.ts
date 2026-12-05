@@ -72,10 +72,10 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       float dSun = length(vec2((vUv.x - 0.5) * 2.4, (vUv.y - 0.54) * 2.4));
       float sunClear = smoothstep(0.18, 0.64, dSun);
       float hazeShape = clamp(rayEnvelope * (0.50 + 0.50 * sunClear), 0.0, 1.0);
-      vec3 lowCol = vec3(0.74, 0.54, 0.34);
-      vec3 highCol = vec3(0.82, 0.66, 0.46);
+      vec3 lowCol = vec3(0.78, 0.66, 0.52);
+      vec3 highCol = vec3(0.90, 0.80, 0.66);
       vec3 col = mix(lowCol, highCol, smoothstep(0.16, 0.86, vUv.y));
-      float alpha = hazeShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity * 0.68;
+      float alpha = hazeShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity * 0.94;
       if (alpha < 0.002) discard;
       gl_FragColor = vec4(col * alpha, alpha);
     } else if (vKind < 1.5) {
@@ -171,7 +171,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.137 },
       uIntensity: { value: 0 },
-      uOpacity: { value: 0.88 },
+      uOpacity: { value: 1.0 },
     },
     transparent: true,
     depthWrite: false,

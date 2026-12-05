@@ -387,9 +387,9 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       edgeShadow * 0.70 +
       paleScuff;
     // Worn grey-tan limestone slabs (NOT pale cream — S06: D1 L~48.7 C~19, D2 L~60.6 C~21)
-    out[0] = 172 * base + (fine - 0.5) * 5;
-    out[1] = 166 * base + (fine - 0.5) * 5;
-    out[2] = 158 * base + (fine - 0.5) * 4;
+    out[0] = 186 * base + (fine - 0.5) * 5;
+    out[1] = 182 * base + (fine - 0.5) * 5;
+    out[2] = 178 * base + (fine - 0.5) * 4;
     return {
       roughness: Math.min(0.98, 0.84 + fine * 0.06 + stain * 0.08),
       height: Math.max(0.32, 0.78 + (mottling - 0.5) * 0.08 + (grain - 0.5) * 0.06 - gougeDepth - edgeShadow * 0.4),
@@ -573,40 +573,40 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     if (isCuttingEdge) {
       const edgeT = Math.min(1, (rad - 0.945) / 0.055);
       const isHonedLine = rad > 0.968 ? Math.min(1, (rad - 0.968) / 0.032) : 0.0;
-      const polish = 0.52 + edgeT * 0.18 + isHonedLine * 0.38 + (micro - 0.5) * 0.04;
-      out[0] = 152 * polish;
-      out[1] = 154 * polish;
-      out[2] = 150 * polish;
-      return { roughness: 0.34 - isHonedLine * 0.14 + micro * 0.04, height: 0.72 - edgeT * 0.16 };
+      const polish = 0.54 + edgeT * 0.16 + isHonedLine * 0.34 + (micro - 0.5) * 0.04;
+      out[0] = 148 * polish;
+      out[1] = 150 * polish;
+      out[2] = 146 * polish;
+      return { roughness: 0.56 - isHonedLine * 0.08 + micro * 0.04, height: 0.72 - edgeT * 0.16 };
     }
 
     // Heavy dark forged bronze plate, nearly black where shadowed, with engraved rays that catch firelight (S06)
     const rayCount = 13;
     const rayPhase = ((ang / Math.PI) * rayCount) % 1.0;
     const inRayBand = rad >= 0.22 && rad <= 0.945 && dy > 0.03;
-    const grooveW = Math.max(0.022, 0.036 * (1.0 - (rad - 0.22) * 0.30));
+    const grooveW = Math.max(0.024, 0.040 * (1.0 - (rad - 0.22) * 0.28));
     const darkGroove = inRayBand && rayPhase < grooveW ? 1.0 - rayPhase / grooveW : 0.0;
-    const catchBevel = inRayBand && rayPhase > 1.0 - grooveW * 1.1 ? (rayPhase - (1.0 - grooveW * 1.1)) / (grooveW * 1.1) : 0.0;
+    const catchBevel = inRayBand && rayPhase > 1.0 - grooveW * 1.65 ? (rayPhase - (1.0 - grooveW * 1.65)) / (grooveW * 1.65) : 0.0;
 
-    // Heavy dark aged bronze body (B0 med L ~24, B1 med L ~18)
+    // Heavy dark aged bronze body (B0 med L ~24, B1 med L ~18) with fire-catching engraved sunburst rays
     const dent = micro < 0.14 && grain < 0.44 ? (0.14 - micro) * 0.9 : 0.0;
-    const patinaVar = 0.84 + grain * 0.22 - dent * 0.12;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.48) * 0.28;
-    const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.26);
+    const patinaVar = 0.86 + grain * 0.20 - dent * 0.10;
+    const edgeDark = 1.0 - Math.max(0, rad - 0.46) * 0.24;
+    const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.30);
 
-    const baseR = 54 * k;
-    const baseG = 46 * k;
-    const baseB = 26 * k;
-    const bevelR = 128 * (0.94 + grain * 0.06);
-    const bevelG = 104 * (0.94 + grain * 0.06);
-    const bevelB = 50 * (0.94 + micro * 0.06);
-    const bevelMix = catchBevel * 0.58;
+    const baseR = 114 * k;
+    const baseG = 96 * k;
+    const baseB = 56 * k;
+    const bevelR = 198 * (0.94 + grain * 0.06);
+    const bevelG = 160 * (0.94 + grain * 0.06);
+    const bevelB = 84 * (0.94 + micro * 0.06);
+    const bevelMix = catchBevel * 0.78;
     out[0] = baseR * (1 - bevelMix) + bevelR * bevelMix;
     out[1] = baseG * (1 - bevelMix) + bevelG * bevelMix;
     out[2] = baseB * (1 - bevelMix) + bevelB * bevelMix;
     return {
-      roughness: (0.46 + micro * 0.08 + dent * 0.06) * (1 - bevelMix) + 0.32 * bevelMix,
-      height: 0.50 + grain * 0.08 + catchBevel * 0.14 - darkGroove * 0.12 - dent * 0.08,
+      roughness: (0.44 + micro * 0.08 + dent * 0.06) * (1 - bevelMix) + 0.30 * bevelMix,
+      height: 0.50 + grain * 0.08 + catchBevel * 0.16 - darkGroove * 0.14 - dent * 0.08,
     };
   });
   bladeBronze.map.flipY = false;
@@ -645,31 +645,40 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
         Math.min(1, (1 - u) / 0.16) *
         Math.min(1, v / 0.14) *
         Math.min(1, (1 - v) / 0.16);
-      // Soft torn irregular gossamer veil draped across a corner (NO straight-line wire nets! S06)
-      const cornerMass = Math.max(0, 1.0 - (u * 0.92 + v * 0.98));
-      const tear = fbmTiled(seed, hWeb, u * 1.8, v * 1.8, 5);
-      const fine = fbmTiled(seed, hWeb ^ 0x4b13, u * 3.4, v * 2.6, 9);
-      const veil = Math.max(0, cornerMass * 1.18 - (tear - 0.34) * 1.05) * (0.35 + 0.65 * fine);
+      // Torn corner cobweb veil with fine silk anchor strands & sagging catenary threads (S06)
+      const cornerMass = Math.max(0, 1.0 - (u * 0.96 + v * 1.02));
+      const tear = fbmTiled(seed, hWeb, u * 2.2, v * 2.2, 6);
+      const fine = fbmTiled(seed, hWeb ^ 0x4b13, u * 4.2, v * 3.4, 10);
+      const veil = Math.max(0, cornerMass * 0.82 - (tear - 0.36) * 0.95) * (0.28 + 0.72 * fine);
 
-      // Only 3 soft sagging catenary silk strands (zero straight diagonal lines!)
+      // Fine sagging catenary silk threads + frayed diagonal anchor strands
       let strands = 0;
-      for (let sIdx = 0; sIdx < 3; sIdx++) {
-        const y0 = 0.14 + sIdx * 0.18;
-        const sag = 0.12 + sIdx * 0.05;
-        const warp = (fbmTiled(seed, hWeb ^ (sIdx * 0x1937 + 17), u * 1.3, v * 1.3, 3) - 0.5) * 0.025;
-        const curveV = y0 + sag * Math.sin(u * Math.PI) + u * (0.14 - sIdx * 0.04) + warp;
+      for (let sIdx = 0; sIdx < 6; sIdx++) {
+        const y0 = 0.10 + sIdx * 0.12;
+        const sag = 0.09 + sIdx * 0.035;
+        const warp = (fbmTiled(seed, hWeb ^ (sIdx * 0x1937 + 17), u * 1.6, v * 1.6, 3) - 0.5) * 0.022;
+        const curveV = y0 + sag * Math.sin(u * Math.PI) + u * (0.16 - sIdx * 0.03) + warp;
         const dist = Math.abs(v - curveV);
-        const broken = fbmTiled(seed, hWeb ^ (sIdx * 0x2b11 + 5), u * 2.4, 0.3, 5);
-        if (broken > 0.42 && u < 0.85) {
-          strands = Math.max(strands, Math.exp(-(dist * dist) / 0.000018) * 0.30);
+        const broken = fbmTiled(seed, hWeb ^ (sIdx * 0x2b11 + 5), u * 2.6, 0.35, 5);
+        if (broken > 0.34 && u < 0.88) {
+          strands = Math.max(strands, Math.exp(-(dist * dist) / 0.000012) * 0.62);
+        }
+      }
+      for (let rIdx = 0; rIdx < 4; rIdx++) {
+        const slope = 0.28 + rIdx * 0.36;
+        const warp = (fbmTiled(seed, hWeb ^ (rIdx * 0x3119 + 41), u * 1.8, v * 1.8, 3) - 0.5) * 0.018;
+        const dist = Math.abs(v - (u * slope + 0.06 + warp));
+        const rLen = Math.hypot(u, v);
+        if (rLen < 0.84) {
+          strands = Math.max(strands, Math.exp(-(dist * dist) / 0.000010) * 0.52 * (1 - rLen * 0.6));
         }
       }
 
-      const alpha = clamp01((veil * 0.46 + strands * 0.34) * edgeFade);
+      const alpha = clamp01((veil * 0.34 + strands * 0.78) * edgeFade);
       const idx = (y * webSize + x) * 4;
-      webRgba[idx] = 196;
-      webRgba[idx + 1] = 186;
-      webRgba[idx + 2] = 172;
+      webRgba[idx] = 214;
+      webRgba[idx + 1] = 208;
+      webRgba[idx + 2] = 198;
       webRgba[idx + 3] = clampByte(alpha * 255);
     }
   }

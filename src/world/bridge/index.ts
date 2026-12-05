@@ -104,7 +104,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   const materials = createBridgeMaterials(atlas, envMap);
   const envCapture = typeof window !== 'undefined' ? createBridgeEnvCapture() : null;
   if (envCapture) {
-    envCapture.registerMaterial(materials.bladeBronze, 1.85);
+    envCapture.registerMaterial(materials.bladeBronze, 1.02);
     envCapture.registerMaterial(materials.hammeredGold, 0.90);
     envCapture.registerMaterial(materials.fireBowlBronze, 1.95);
     envCapture.registerMaterial(materials.forgedIron, 0.90);
@@ -158,11 +158,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     (l): l is THREE.PointLight => l !== null,
   );
 
-  // Soft overhead shaft spotlight from S06's ceiling slot: illuminates the far doorway, sun disc & far deck without clipping upper wall (>L* 97)
-  const shaftOverheadLight = new THREE.SpotLight(0xf2e8da, 24.0, 13.5, 0.44, 0.90, 1.45);
+  // Soft overhead shaft spotlight from S06's ceiling slot: neutral-cool dusty daylight illuminating far deck & doorway with natural distance falloff
+  const shaftOverheadLight = new THREE.SpotLight(0xe8edf2, 34.0, 16.8, 0.54, 0.90, 1.38);
   shaftOverheadLight.name = 'bridge_shaft_overhead_light';
   shaftOverheadLight.position.set(0.0, 4.35, -64.1);
-  shaftOverheadLight.target.position.set(0.0, -3.45, -62.2);
+  shaftOverheadLight.target.position.set(0.0, -3.45, -61.2);
   shaftOverheadLight.userData = {
     isStandIn: true,
     standin: true,
