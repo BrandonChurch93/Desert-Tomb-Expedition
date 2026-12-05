@@ -36,8 +36,8 @@ export const KEYROOM_FORMS = {
   // look round 7 (the lead: slender, lighter, no ring collars): a tenth of the mean length
   // look round 9 (the lead: thin cones with no roots; S07: thick spikes with a collar at the root)
   // look round 11 (the lead: short wide thorns; S07: long thin spikes): a thirteenth of the mean length
-  // look round 12 (the lead: thin, sparse; S07: long thick dark spikes in a dense block): a ninth of the mean length
-  spikeRootM: 0.066,
+  // look round 12 (the lead: thin, sparse; S07: long thick dark spikes in a dense block): an eighth of the mean length
+  spikeRootM: 0.075,
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
   spikeCollarShare: 1.4,
   spikeCollarM: 0.05,
@@ -104,7 +104,7 @@ export const KEYROOM_FORMS = {
    */
   // look round 12 (the lead: bright and even; S07: the niche wall in shade, warm light on what faces a flame): the far
   // wall's small torch throws less on the niche wall, the right wall's large torch more
-  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 0.6] as readonly number[], lightShare: [1.9, 0.95] as readonly number[] },
+  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 0.6] as readonly number[], lightShare: [2.3, 0.95] as readonly number[] },
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its

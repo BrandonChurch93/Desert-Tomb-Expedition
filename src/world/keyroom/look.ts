@@ -165,7 +165,7 @@ export const KEYROOM_LOOK = {
   /** Sheets the one shaft is made of, turned about its line. */
   shaftSheets: 4,
   /** Look round 12: how much fuller a shaft is than the haze over the floor (the two lie in one mesh, one material). */
-  shaftGain: 1.5,
+  shaftGain: 2.0,
   /** Look round 12: a sheet of lit dust seen on edge fades out between these (the cosine of its slope to the eye). */
   shaftEdgeFade: [0.1, 0.62] as readonly [number, number],
   shaftColorLinear: [0.8, 0.55, 0.3] as readonly [number, number, number],
@@ -264,7 +264,8 @@ export const KEYROOM_LOOK = {
   // look round 10 (the lead: the same leopard speckle on every block; S07: no repeated speckle, large soft stains): no pits, no pocks, a faint grain
   hewnGrain: 0.16,
   // look round 9 (the lead: smooth, like plastic; S07: pitted and stained faces)
-  hewnPit: 0,
+  // look round 12 (the lead: clean beige blocks; S07: weathered, stained): fine pits again, in broad soft patches, a quarter of round 9's share
+  hewnPit: 0.25,
   /** Round 4: beds of the stone lying level (strata) and stains running down: shares of colour. */
   hewnStrata: 0.1,
   hewnStain: 0.66,
@@ -284,7 +285,9 @@ export const KEYROOM_LOOK = {
   /** Look round 6 (S07: dark corners): grime where two faces of the room meet (its corners, the foot of its walls, under its ceiling): the share of the stone's colour it takes at its darkest and how far it reaches (m). It only darkens. */
   cornerGrime: { share: 0.8, reachM: 0.9 },
   /** Look round 12 (S07: sooty stone, dark overhead): soot on the walls' upper courses, ragged, from this height up to that (m), as a share taken off. It is a stain: it stays when the fires are out. */
-  wallSoot: { share: 0.5, fromY: -2.35, toY: -0.75 },
+  wallSoot: { share: 0.86, fromY: -2.3, toY: -1.3 },
+  /** Look round 12: the stain on the slab's end by the recess (see the shader): from this x full to that x none (m), and its share. */
+  slabEndShade: { fromX: -2.1, toX: -0.6, share: 0.82 },
   /** Look round 12 (S07: a rough-hewn pitted block): pits in the pedestal's own stone only (round 10: none on the walls), as a share of colour taken. */
   pedestalPit: 0.6,
   /** Look round 7 (S07: dark overhead): soot on what faces down (the ceiling, the slab's underside), as a share taken off. */
@@ -739,11 +742,17 @@ ${KEYROOM_TORCHES.map(
 		float krGrime = 1.0 - smoothstep(0.04, ${KEYROOM_LOOK.cornerGrime.reachM.toFixed(3)}, krCorner + 0.25 * (krNoise(vKrWorld * 3.3 + 80.0) - 0.5));
 		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.cornerGrime.share.toFixed(2)} * krGrime * mix(1.0, 0.4, smoothstep(0.75, 0.95, krUp)); // less on what is trodden
 		// look round 12: soot on the walls' upper courses (not on what faces up), ragged at its foot
+		vec3 krSlabOut = max(krSlabMin - vKrWorld, vKrWorld - krSlabMax);
 		float krHighSoot = smoothstep(${KEYROOM_LOOK.wallSoot.fromY.toFixed(2)}, ${KEYROOM_LOOK.wallSoot.toY.toFixed(2)}, vKrWorld.y + 0.6 * (krNoise(vKrWorld * 1.7 + 60.0) - 0.5));
-		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.wallSoot.share.toFixed(2)} * krHighSoot * (1.0 - smoothstep(0.75, 0.95, krUp));
+		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.wallSoot.share.toFixed(2)} * krHighSoot * (1.0 - smoothstep(0.75, 0.95, krUp)) * step(0.05, max(krSlabOut.x, max(krSlabOut.y, krSlabOut.z))); // not the slab: it came down out of the dark
+		// look round 12 (S07: the slab's end by the recess stands in the dark): the scene draws no shadow maps, so that
+		// end is darkened as a stain on the slab's own stone, ragged, fading toward the middle. An approximation: it is
+		// colour, not light, and stays when the fires are out.
+		float krSlabEnd = (1.0 - smoothstep(${KEYROOM_LOOK.slabEndShade.fromX.toFixed(2)}, ${KEYROOM_LOOK.slabEndShade.toX.toFixed(2)}, vKrWorld.x + 0.5 * (krNoise(vKrWorld * 2.1 + 33.0) - 0.5))) * (1.0 - step(0.05, max(krSlabOut.x, max(krSlabOut.y, krSlabOut.z))));
+		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.slabEndShade.share.toFixed(2)} * krSlabEnd;
 		// look round 12: pits in the pedestal's stone alone
 		vec3 krPedD = abs(vKrWorld - vec3(-0.465, ${(KEYROOM_PEDESTAL.topY - 0.5).toFixed(3)}, -68.150)) - vec3(0.595, 0.53, 0.61); // the block as drawn (forms.ts pedestalDrawnM, pedestalDrawnOffsetM): x -1.00 to 0.07, z -68.70 to -67.60
-		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.pedestalPit.toFixed(2)} * max(krPit, 0.6 * smoothstep(0.5, 0.75, krNoise(krP * 24.0 + 21.0))) * step(max(krPedD.x, max(krPedD.y, krPedD.z)), 0.0);
+		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.pedestalPit.toFixed(2)} * max(krPit, 0.35 * smoothstep(0.5, 0.75, krNoise(krP * 24.0 + 21.0))) * step(max(krPedD.x, max(krPedD.y, krPedD.z)), 0.0);
 		// look round 9 (S07): sand lying at the walls' feet, on the flags: pale, ragged, thick in places
 		float krFootD = min(krCd.x, krCd.z) + ${KEYROOM_LOOK.footSandReachM.toFixed(3)} * (krNoise(vec3(vKrWorld.x * 1.9, 4.0, vKrWorld.z * 1.9) + 90.0) - 0.55);
 		float krFootSand = (1.0 - smoothstep(0.0, ${KEYROOM_LOOK.footSandReachM.toFixed(3)}, krFootD)) * smoothstep(0.6, 0.9, krUp) * step(vKrWorld.y, ${(KEYROOM_BOUNDS.floorLevel + 0.15).toFixed(3)});
@@ -785,7 +794,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn60';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn64';
   material.needsUpdate = true;
 }
 

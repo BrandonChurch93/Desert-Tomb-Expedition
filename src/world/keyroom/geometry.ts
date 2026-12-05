@@ -673,7 +673,8 @@ export function buildKeyroomGeometry(
   // The key's ring of rays with depth (look round 3): a round ring and pointed rays over the model's flat plate
   const keyRaysMesh = registerMesh(
     'keyroom_key_rays',
-    paintBronze(mergeGeometryParts(createKeyRayParts()), 131, 38, 0.3),
+    // look round 12 (the lead: the key small and green; S07: a bronze key): bare bronze, the crust in patches (0.3 bare before)
+    paintBronze(mergeGeometryParts(createKeyRayParts()), 131, 38, 0.86, KEYROOM_LOOK.gearCrustLift),
     materials.spikeBronze,
     { solidName: 'Key on the pedestal', kind: 'prop', moves: true },
   );
