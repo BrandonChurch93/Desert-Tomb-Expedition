@@ -10,3 +10,9 @@ K7_Q_FIELD=92,84,78 (the field fell to L* 2.8 under the lower exposure), band di
 part set back); build_king7.py K7_S_EAR_UP, K7_S_CLAW_LEAN; band lowered and narrowed (K7_RING_B/T 0.910/0.922, was 0.913/0.932).
 rowwidth.py: head's outline by row, T-E against clay view G. Finish for the films: rims grown 1 texel, pale 0.9, dim 0.3; field 78,71,67
 (front film: field median L* 6.0, T-E 6.5); band dims 0.12..0.30, tint 0.92,1.0,1.1; block dim 0.42.
+11:57 chain S12 (stopped in its bake; public untouched) and chain S13 (in force): bake_king7.py K7_S_LIDCREASE=0.0012 (the lid's crease),
+K7_S_CONCHA 0.009 to 0.005 (the ears read dark in film S11), mouth's groove K7_FJ_MOUTH 0.0022 to 0.0013, lips K7_FJ_ULIP=1.0 K7_FJ_LLIP=0.8,
+cheeks' fold K7_FJ_NL=0.008 and hollow K7_FJ_HOLLOW=0.020, neck cords off (K7_SCM=0, K7_S_SINEW=0), K7_NECK_W=0.78.
+Finish S13: band knots K7_R_BAND_DIM_KNOTS=0.112:0.20,0.26:0.20,0.36:0.42,0.46:0.42,0.52:0.36 (film S11's band read brighter than the face).
+Tools added: measS.sh (all readings of the report), mksend.py (the unmarked 2720x1530 pairs), mkclay.py, mkdetailsS.sh.
+12:02 films S13 started (front, close, look; fresh build and dist-check before each).

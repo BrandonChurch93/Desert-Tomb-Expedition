@@ -1373,6 +1373,9 @@ def k7_displace_robe(obj, me):
                             fw2 -= ev("K7_S_LIDLINE", "0") * H * math.exp(-_dl * _dl) * (1.0 - sm(0.75, 1.0, r_))
                     else:
                         fw2 = fw + E_LID * H * (1.0 - sm(1.0, 1.6, r_)) * (1.0 if zl > EZ_ else 0.35)
+                        # pass S: T-E's lid has a crease above it: one shallow groove round the upper outline, K7_S_LIDCREASE of H deep
+                        if ev("K7_S_LIDCREASE", "0") > 0.0 and zl > EZ_:
+                            fw2 -= ev("K7_S_LIDCREASE", "0") * H * math.exp(-((r_ - 1.28) / 0.11) ** 2)
                     # pass Q: the whole eye, lids and ball, set forward by K7_Q_EYE_FWD of H (the brow's overhang past it lower)
                     fw2 += Q_FWD * H * (1.0 - sm(1.10, 1.6, r_))
                     v.co.x = axx + FDIR * fw2
