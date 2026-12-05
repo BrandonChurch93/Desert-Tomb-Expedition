@@ -30,12 +30,12 @@ export const KEYROOM_FORMS = {
   spikeTiltRad: 0,
   /** A spike's root across (m): an eighth of its mean length of 0.60 m, its socket collar a sixth (S07's spikes measure near a ninth; 0.13 stood beside S07 in clay as too stout). */
   // look round 7 (the lead: slender, lighter, no ring collars): a tenth of the mean length
-  spikeRootM: 0.044,
+  spikeRootM: 0.066,
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
-  spikeCollarShare: 1.22,
-  spikeCollarM: 0.055,
+  spikeCollarShare: 1.13,
+  spikeCollarM: 0.03,
   /** Look round 6: the shank's radius at a little over half its length, as a share of the root's (0.5 would be a straight cone). */
-  spikeBellyShare: 0.58,
+  spikeBellyShare: 0.46,
   /** The walls' facing blocks. */
   wall: {
     /** Look round 3: S07's blocks are smaller than round 2's (courses about 0.45 m, blocks 0.5 to 1 m long). */
@@ -43,15 +43,15 @@ export const KEYROOM_FORMS = {
     courseM: 0.47,
     blockM: [0.36, 1.45] as readonly [number, number],
     /** How far a block's face stands before the bottom of its joints (m). */
-    proudM: 0.02,
+    proudM: 0.03,
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0.004,
     /** Half the width of a joint, least and most (m): joints are uneven. */
-    jointHalfM: [0.0012, 0.0035] as readonly [number, number],
+    jointHalfM: [0.003, 0.0065] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.006,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.003, 0.008] as readonly [number, number],
+    bevelM: [0.005, 0.011] as readonly [number, number],
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
     biteM: 0.075,
     /** How far a block's face wanders (m). */
@@ -89,7 +89,7 @@ export const KEYROOM_FORMS = {
    * Look round 7 (S07: a large torch on a bronze bracket on the right wall, a small one on the far wall): each
    * torch's size, its flame's size and the light it throws as shares, in the order of KEYROOM_TORCHES (far wall, right wall).
    */
-  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [0.6, 1.6] as readonly number[] },
+  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [1.2, 0.85] as readonly number[] },
   /** Web threads: radius (m). */
   threadRadiusM: 0.0016,
   /**
@@ -670,6 +670,8 @@ export function createWornSlabGeometry(w: number, h: number, d: number, o: { rea
   pos.needsUpdate = true;
   nor.needsUpdate = true;
   g.computeBoundingBox();
+  // no picture is laid over the slab: the stone's look is worked out in its shader, in world space
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.count * 2), 2));
   return g;
 }
 

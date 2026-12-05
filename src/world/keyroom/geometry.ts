@@ -549,8 +549,10 @@ export function buildKeyroomGeometry(
     const [rx0, , rz0] = KEYROOM_BOUNDS.min;
     const [rx1, , rz1] = KEYROOM_BOUNDS.max;
     const beam = (ax0: number, ax1: number, az0: number, az1: number): void => {
+      const beamGeo = new THREE.BoxGeometry(ax1 - ax0, yTop - yBot, az1 - az0);
+      beamGeo.deleteAttribute('uv');
       seatParts.push({
-        geometry: new THREE.BoxGeometry(ax1 - ax0, yTop - yBot, az1 - az0),
+        geometry: beamGeo,
         matrix: makeTransform((ax0 + ax1) / 2, (yTop + yBot) / 2, (az0 + az1) / 2),
       });
     };
