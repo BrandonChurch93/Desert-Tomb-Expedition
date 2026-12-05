@@ -186,7 +186,8 @@ export const CAMP_CLIFF_FORM = {
   /** above the right cliff's top line the masses' surface folds back this far behind the face */
   endFoldBackM: 3.0,
   fallenBlocks: 90,
-  colStepM: 0.2,
+  // round 16: 0.2 -> 0.24 (the beds need the rows; the unit's rough bound is 200,000 triangles)
+  colStepM: 0.24,
   /** rows inside a bed stand no farther apart than this */
   rowStepM: 0.8,
   /** round 4, the strata: share of thick beds, thicknesses, the step from block to block, the joints */
@@ -217,7 +218,7 @@ export const CAMP_CLIFF_FORM = {
   facetTiltUp: 0.05,
   /** round 5: loose rock heaped at the walls' feet */
   // round 16: more rubble at the walls' feet (300)
-  screeStones: 520,
+  screeStones: 330,
   screeOutM: [-1.6, 3.4] as const,
   /**
    * Round 6: the rock's break-up as form. Upright joints split the wall into columns of unequal width; each column
@@ -253,7 +254,7 @@ export const CAMP_CLIFF_FORM = {
   skinM: [0.07, 0.0] as const,
   /** rows of the surface: fine up to a height, coarser above it */
   rowFineM: 0.15,
-  rowFineToM: 13,
+  rowFineToM: 15.6,
   rowCoarseM: 0.55,
   /** right of the slot the wall comes forward over this length (was 5.5: the slot read as a wide smooth hollow) */
   rightWallRampM: 0.8,
@@ -324,6 +325,18 @@ export const CAMP_CLIFF_FORM = {
   wallLedgeEveryM: [1.5, 3.8] as const,
   wallLedgeBackM: [0.1, 0.34] as const,
   wallLedgeRiseM: 0.35,
+  // round 16 (the lead on the clay: "smooth with upright folds, like hanging cloth, and carry no beds"): the rock lies in
+  // level beds of unequal thickness (packs of thin beds between thick ones). Each bed's face stands out or back by its
+  // own measure, which changes along the wall; along its bedding plane the rock is weathered back into a recess that
+  // comes and goes; here and there a block has broken out of a bed (a step with upright sides)
+  wallBedThinM: [0.3, 0.6] as const,
+  wallBedThickM: [0.9, 2.3] as const,
+  wallBedOutM: 0.16,
+  wallBedRecessM: 0.2,
+  wallBedRecessHighM: 0.13,
+  wallBedBreakM: [0.25, 0.6] as const,
+  wallBedWarpM: 0.3,
+  wallCleftKeep: 0.55,
   wallLedgeLiftM: 1.6,
   wallSwellM: 0.5,
   wallSkinM: 0.1,
@@ -682,6 +695,14 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     const edgeAt = (k: number, hy: number): number => bounds[k] + edgeLean[k] * hy + (k === 0 ? 0.3 : 1) * C.wallEdgeWanderM * 2 * (fbm(hy * 0.13 + k * 3.1, side * 2.3, seed + 302) - 0.5);
     const ledges: number[] = [];
     for (let y = range(2.6, 4.4); y < F.heightM; y += range(C.wallLedgeEveryM[0], C.wallLedgeEveryM[1])) ledges.push(y);
+    // the beds' planes, from the sand up: packs of two to five thin beds between thick ones
+    const beds: number[] = [0.3];
+    while (beds[beds.length - 1] < F.heightM + 3) {
+      const thick = range(C.wallBedThickM[0], C.wallBedThickM[1]);
+      beds.push(beds[beds.length - 1] + thick);
+      const thin = 1 + Math.floor(rnd() * 4);
+      for (let n = 0; n < thin; n++) beds.push(beds[beds.length - 1] + range(C.wallBedThinM[0], C.wallBedThinM[1]));
+    }
     const shape = (sAbs: number, hy: number): { p: number; open: number; tone: number } => {
       let k = 0;
       while (k + 2 < bounds.length && sAbs >= edgeAt(k + 1, hy)) k++;
@@ -704,6 +725,28 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         // a ledge's own rise: short and crisp here, long and worn there
         body -= back * mask * sstep(H, H + C.wallLedgeRiseM * (0.6 + 2.4 * vnoise(sAbs * 0.3 + j * 2.3, side * 4.1, seed + 312)), hy);
       }
+      // beds (see wallBed*): the planes dip with their mass and warp a little along the wall
+      let bedShade = 0;
+      const bodyPlain = body;
+      {
+        const yw = hy - 1.6 * t.dip * (dl - 0.5 * w) + C.wallBedWarpM * 2 * (vnoise(sAbs * 0.09, side * 3.3 + k, seed + 320) - 0.5);
+        if (yw > beds[0]) {
+          let j = 0;
+          while (j + 2 < beds.length && yw >= beds[j + 1]) j++;
+          const along = vnoise(sAbs * 0.23 + j * 7.7, side * 2.1, seed + 321);
+          body += C.wallBedOutM * 2 * (h2(j, side + 9, seed + 322) - 0.5) * (0.35 + 0.65 * along);
+          // a block broken out of the bed: a step back with upright sides
+          const brk = sstep(0.7, 0.72, vnoise(sAbs * 0.42 + j * 9.1, side * 5.3, seed + 323));
+          body -= brk * (C.wallBedBreakM[0] + (C.wallBedBreakM[1] - C.wallBedBreakM[0]) * h2(j, Math.floor(sAbs * 0.42), seed + 324));
+          // the recess along the bedding plane under the bed and the worn round at its top
+          const dn = yw - beds[j];
+          const up = beds[j + 1] - yw;
+          const rec = (1 - sstep(0.02, hy < C.rowFineToM ? 0.2 : 0.5, Math.min(dn, up))) * sstep(0.3, 0.55, vnoise(sAbs * 0.31 + (dn < up ? j : j + 1) * 3.3, side * 1.9, seed + 325));
+          body -= (hy < C.rowFineToM ? C.wallBedRecessM : C.wallBedRecessHighM) * rec;
+          bedShade = rec;
+        }
+      }
+      const bedOff = body - bodyPlain;
       // buttresses that lean against the face
       for (const b of t.buts) {
         if (hy >= b.topM) continue;
@@ -728,7 +771,10 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       body -= C.wallHollowM * Math.pow(Math.max(0, (vnoise(sAbs * 0.31 + 9.7, hy * 0.42, seed + 310) - 0.64) / 0.36), 1.5);
       // broken flat faces of unequal size, each turned a little and set out or back by its own measure
       body += facet(sAbs, hy, side > 0 ? 7 : 0);
-      const rock = Math.max(C.wallMinM, body) * q;
+      // (round 16, the lead: "towers ... S01's is one broad wall") between two masses the wall keeps a share of its depth:
+      // the clefts are folds in one wall, not gaps between towers (the slot's own edge and the wall's ends fall to nothing)
+      const keep = (k === 0 && dl < dr) || (k === bounds.length - 2 && dr < dl) ? 0 : C.wallCleftKeep;
+      const rock = Math.max(C.wallMinM, body) * (keep + (1 - keep) * q);
       // the wall left of the gap comes forward at once; the wall right of it draws back into the slot behind it
       // (round 6: the two massifs stand close at the slot; their edges are broken, block by block)
       // round 16: the slot's edge wanders smoothly as it rises (each 1.9 m of height took its own step back: a stack of
@@ -743,13 +789,13 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       const front = Math.max(rock, talus);
       let p = C.slotEdgeM + (C.standOutM - C.slotEdgeM) * clear + front * broken;
       // how open a point is: a cleft's floor and a fissure lie in shade
-      const open = 0.22 + 0.78 * Math.min(1, talus > rock ? 0.9 : Math.min(1, q * 1.25) * (1 - 0.8 * sstep(0.1, 0.7, fis)));
+      const open = 0.22 + 0.78 * Math.min(1, talus > rock ? 0.9 : Math.min(1, q * 1.25) * (1 - 0.8 * sstep(0.1, 0.7, fis)) * (1 - 0.3 * bedShade));
       const tone = Math.min(1, Math.max(0, 0.25 + 0.5 * t.tone));
       // toward the right cliff's drawn end
       if (side > 0 && sAbs > CAMP_CLIFF_END.shallowFromM[0]) {
         // toward its end the rock stands less deep, so that its edge lies where the picture has it
         const sh = sstep(CAMP_CLIFF_END.shallowFromM[0], CAMP_CLIFF_END.shallowFromM[1], sAbs);
-        const frontEnd = front + (Math.min(front, CAMP_CLIFF_END.shallowDepthM + 0.35 * (front - rock)) - front) * sh;
+        const frontEnd = front + (Math.min(front, CAMP_CLIFF_END.shallowDepthM + 0.35 * (front - rock) + (talus > rock ? 0 : bedOff)) - front) * sh;
         p = C.slotEdgeM + (C.standOutM - C.slotEdgeM) * clear + frontEnd * broken;
       }
       return { p, open, tone };
@@ -1152,11 +1198,12 @@ export const CAMP_TENT_CLOTH = {
   // round 13: the ridge hangs less (the ridge pole lies under it, hidden, see geometry.ts), the roof and the eaves hang
   // deeper between the poles (0.34, 0.14, 0.185)
   ridgeSagM: 0.15,
-  eaveSagM: 0.21,
-  roofBellyM: 0.25,
+  // round 16 (the lead on the clay: "no sag and no folds"): the eaves and the roof hang deeper (0.21, 0.25)
+  eaveSagM: 0.3,
+  roofBellyM: 0.33,
   foldDepthM: 0.006,
   // round 16: deeper folds down the walls (0.05)
-  wallFoldM: 0.085,
+  wallFoldM: 0.14,
   wallHeightM: 1.1,
   /** the roof is sewn from this many panels; a seam's width and how far the doubled cloth stands proud */
   // round 16 (the lead: "a ribbed roof"): the roof is one cloth with a seam along each eave (the three seams from

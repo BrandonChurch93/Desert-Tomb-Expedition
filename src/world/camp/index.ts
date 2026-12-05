@@ -177,8 +177,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             // every 0.4 m along a board and drew as a patchwork of oblongs once the stripes were off. Darker grey-brown.
             // (round 16, the lead: "pale, new, clean") greyer and darker in itself, with stronger weathering patches
             float campLum = mix(dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)), 0.07, 0.8);
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(campLum) * vec3(1.1, 0.95, 0.82), 0.94);
-            diffuseColor.rgb *= 0.62 + 0.66 * campWb;
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(campLum) * vec3(1.16, 0.9, 0.68), 0.94);
+            // (round 16) darker, browner, with stronger weather patches (the wood drew pale cream)
+            diffuseColor.rgb *= 0.5 + 0.72 * campWb;
             // (round 14) the grain: fine dark lines along the boards (S01's boards step 3 to 5 L* finely, ours 1.2 to 1.5)
             float campGr = campWN(vec2(campWq.x * 2.3, vCampWoodW.y * 95.0)) * 0.6 + campWN(vec2(campWq.x * 5.0 + 3.0, vCampWoodW.y * 210.0)) * 0.4;
             // (round 15) faint grain only: the dark lines of round 14 (a centimetre apart, 0.6 deep) were the bar code
@@ -194,7 +195,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               // the lines are seen from near only (from six metres they ran together into level stripes, a bar code again)
               float campGnear = 1.0 - smoothstep(2.6, 5.0, length(vViewPosition));
               diffuseColor.rgb *= 1.0 - 0.28 * campGnear * smoothstep(0.42, 0.8, campStk);
-              diffuseColor.rgb *= 1.0 + 0.1 * campGnear * smoothstep(0.45, 0.15, campStk);
+              diffuseColor.rgb *= 1.0 + 0.0 * campGnear * smoothstep(0.45, 0.15, campStk);
               float campGw2 = vCampWoodW.y * 47.0 + 0.3 * campWN(vec2(campWq.x * 0.9, vCampWoodW.y * 2.0));
               diffuseColor.rgb *= 1.0 - 0.12 * campGnear * smoothstep(0.55, 0.85, campWN(vec2(campWq.x * 4.3 + 5.1 * floor(campGw2), campGw2)));
               float campKn = campWN(campWq * vec2(7.0, 10.0) + 57.0);
@@ -225,7 +226,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
         );
     };
   }
-  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v22';
+  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v23';
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
