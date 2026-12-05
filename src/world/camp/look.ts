@@ -391,6 +391,11 @@ export function createCampRedRockMaterial(
           rock *= 1.0 - 0.5 * joint * (1.0 - uRockOpen);
           rock *= 0.74 + 0.5 * side;
           rock *= 1.0 - uRockBeds.w * jointDark;
+          // the masses: thin cracks that wander down the face (no beds), and pitted grain
+          float crackN = campN(vec2(along * 0.75 + 0.6 * campN(vec2(p.y * 0.35, along * 0.2)), p.y * 0.1 + 3.0));
+          float crack = (1.0 - smoothstep(0.0, 0.035, abs(crackN - 0.5))) * (0.35 + 0.65 * campN(vec2(along * 0.3, p.y * 0.5 + 9.0)));
+          rock *= 1.0 - 0.42 * crack * uRockOpen;
+          rock *= 1.0 - 0.16 * uRockOpen * (campF(vec2(along * 5.3, p.y * 6.1)) - 0.5) * 2.0;
           // grain and weather stains
           rock *= 0.84 + 0.32 * campF(vec2(along * 1.9, y * 2.7));
           rock *= 0.9 + 0.2 * campN(vec2(along * 0.9, p.y * 0.07));
@@ -414,7 +419,8 @@ export function createCampRedRockMaterial(
           rock *= 0.46 + 0.54 * smoothstep(0.15, 0.9, campOpen);
           // behind the mouth face, inside the canyon: deep shade, brown-violet (metres behind the face, along its normal)
           float campBehind = -dot(p.xz - uRockGap.xy, vec2(0.5736, 0.8192));
-          rock = mix(rock, uRockCleft * 0.42, 0.86 * smoothstep(0.2, 4.5, campBehind) * uRockDeep);
+          // (the loaded cliff closes the gap about a metre behind the face: that wall lies in the slot's dark)
+          rock = mix(rock, uRockCleft * 0.2, 0.93 * smoothstep(0.1, 0.85, campBehind) * uRockDeep);
           // the camp's look: dusty sandstone, greyer than the paint
           rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.94, 0.86), mix(0.46 * uRockDeep, 0.3, uRockOpen));
           diffuseColor.rgb = rock;
@@ -422,7 +428,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v13' : 'camp_look_red_rock_v13');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v14' : 'camp_look_red_rock_v14');
   return m;
 }
 
