@@ -768,17 +768,17 @@ export function buildBridgeGeometry(
         // Height-weighted cool shadow: lower near walls & upper ceiling zone stay cooler (Top quarter C* <= 27.4, Item E),
         // while far-right fire-adjacent wall stays warmly fire-lit (Item C & F: W_far_R C* toward 45.35)
         const upperWarmMask = vy > -0.40 ? Math.max(0.70, 1.0 - Math.min(1, (vy + 0.40) / 1.4) * 0.30) : 1.0;
-        const topQuarterCool = vy > 0.0 ? Math.min(2.35, vy * 1.15) : 0;
+        const topQuarterCool = vy > 0.25 ? Math.min(3.10, (vy - 0.25) * 2.10) : 0;
         const farRightWarm = vx > 2.40 && vz < -59.0 && vy > -2.50 && vy < 0.20 ? 0.62 * Math.min(1, (-59.0 - vz) / 2.2) : 0;
-        const shadeCap = vy > 0.05 ? 2.55 : 1.68;
+        const shadeCap = vy > 0.25 ? 3.40 : 1.68;
         const shadeCool = Math.max(
           0,
           Math.min(shadeCap, Math.pow(nearT, 0.52) * 1.42 * upperWarmMask + (vy < -1.80 ? 0.42 : 0) + topQuarterCool - farRightWarm),
         );
         const inPitZone = vy < -2.65;
-        const rMul = inPitZone ? 0.02 : Math.max(0.16, 1.03 - shadeCool * 0.63);
-        const gMul = inPitZone ? 0.18 : Math.max(0.42, 0.90 - shadeCool * 0.24);
-        const bMul = inPitZone ? 1.15 : 0.84 + shadeCool * 1.72;
+        const rMul = inPitZone ? 0.02 : Math.max(0.10, 1.03 - shadeCool * 0.63);
+        const gMul = inPitZone ? 0.18 : Math.max(0.36, 0.90 - shadeCool * 0.24);
+        const bMul = inPitZone ? 1.15 : 0.84 + shadeCool * 1.85;
         colors[i * 3] = Math.min(2.95, f * rMul);
         colors[i * 3 + 1] = Math.min(2.95, f * gMul);
         colors[i * 3 + 2] = Math.min(3.15, f * bMul);
