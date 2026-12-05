@@ -64,11 +64,11 @@ export const KING3_RUBBLE = {
     [-2.76, -81.98, 0.074],
   ] as readonly (readonly [number, number, number])[],
   /** Share of a floor block's half-height that sits below the floor line (settled into the sand): least, most. */
-  settle: [0.24, 0.72] as readonly [number, number],
+  settle: [0.45, 0.85] as readonly [number, number],
   /** How square a block is: 0 a ball, 1 a cube. */
-  boxiness: 0.98,
+  boxiness: 0.62,
   /** Depth of the pits, as a share of the block's radius. */
-  pit: 0.065,
+  pit: 0.14,
   /** The apron of chips and gravel. */
   gravel: {
     count: 920,
@@ -83,11 +83,11 @@ export const KING3_RUBBLE = {
     dust: [0.4, 0.82] as readonly [number, number],
   },
   /** Stone that faces the fire squarely, stone turned away from it, the dusty contact at the bottom, and sand dust (sRGB 0..1). */
-  // round 21B: weathered grey limestone matched to the front plinths' stone, with pale dusty sand on upward faces
-  litSrgb: [0.68, 0.66, 0.62] as readonly [number, number, number],
-  shadeSrgb: [0.54, 0.52, 0.48] as readonly [number, number, number],
-  contactSrgb: [0.34, 0.32, 0.29] as readonly [number, number, number],
-  dustSrgb: [0.66, 0.61, 0.52] as readonly [number, number, number],
+  // round 28B: darker warm weathered sandstone half-sunk in sand matching S08
+  litSrgb: [0.42, 0.34, 0.25] as readonly [number, number, number],
+  shadeSrgb: [0.24, 0.19, 0.14] as readonly [number, number, number],
+  contactSrgb: [0.12, 0.09, 0.06] as readonly [number, number, number],
+  dustSrgb: [0.46, 0.36, 0.24] as readonly [number, number, number],
   /** Height above its base line over which a block's dark contact fades out, metres. */
   contactFadeM: 0.22,
   /** Pillar-3 torch fire point the faces are shaded toward, metres (x -3.4, y -1.0, z -80.85). */
