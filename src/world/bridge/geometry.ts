@@ -765,28 +765,30 @@ export function buildBridgeGeometry(
             : vy <= -3.85
               ? Math.max(0.001, leftPitCourse)
               : Math.max(leftPitCourse, 0.001 + 0.999 * Math.pow((vy - -3.85) / 0.95, 2.25));
-        // Smooth upper fade into dark sooty upper masonry (y > 0.60, S06)
+        // Smooth upper fade into dark sooty upper masonry (y > 0.25, S06)
         const topFactor =
-          vy <= 0.60
+          vy <= 0.25
             ? 1.0
-            : vy >= 3.80
-              ? 0.68
-              : 0.68 + 0.32 * Math.pow((3.80 - vy) / 3.20, 1.25);
+            : vy >= 3.40
+              ? 0.52
+              : 0.52 + 0.48 * Math.pow((3.40 - vy) / 3.15, 1.25);
         // Natural distance falloff: tame far-left wall overshoot (W_far_L ~41.6, W2 ~39.2) while keeping near wall darks (<L*20 ~50-55%, C* ~14.5-15.3, S06)
         const nearT = Math.max(0, Math.min(1, (vz + 61.5) / 7.5)); // 0 at far wall (-61.5), 1 at near threshold (-54.0)
-        const nearFactor = 3.40 * Math.pow(1.0 - nearT * 0.42, 1.12);
-        const farLeftDamp = vx < -2.40 && vz < -59.5 ? 0.46 : 1.0;
+        const nearFactor = 3.05 * Math.pow(1.0 - nearT * 0.43, 1.13);
+        // Smooth ramp on the far-left wall (z < -57.6) pulls W_far_L & W2 cleanly into S06's 39-42 L* range
+        const farLeftDamp =
+          vx < -2.40 && vz < -57.6 ? 1.0 - 0.78 * Math.min(1, (-57.6 - vz) / 3.0) : 1.0;
         // Strong shadow in the lower half of the near walls dropping into the pit (produces S06's ~50-55% < L* 20 and p10 ~5.5)
         const nearLowDark =
           vz > -61.5 && vy < -0.45 && vy >= -3.6
-            ? 1.0 - 0.84 * Math.min(1, (vz + 61.5) / 6.2) * Math.pow(Math.min(1, (-0.45 - vy) / 2.8), 1.12)
+            ? 1.0 - 0.85 * Math.min(1, (vz + 61.5) / 6.2) * Math.pow(Math.min(1, (-0.45 - vy) / 2.8), 1.10)
             : 1.0;
-        // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20)
+        // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20); prevents fire-adjacent wall clip (> L* 97) and softens W_far_L / W2
         const fireX = vx >= 0 ? 2.10 : -2.10;
         const dFire = Math.hypot(vx - fireX, (vy - -2.76) * 0.95, vz - -64.20);
         const firePool =
-          Math.abs(vx) > 2.40 && dFire < 3.40
-            ? 0.82 + 0.18 * Math.pow(Math.max(0, dFire / 3.40), 0.75)
+          Math.abs(vx) > 2.40 && dFire < 3.60
+            ? 0.38 + 0.62 * Math.pow(Math.max(0, dFire / 3.60), 0.72)
             : 1.0;
         // Soot plume rising above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
@@ -799,12 +801,16 @@ export function buildBridgeGeometry(
         // Match S06 right-wall warmth/brightness (right fifth median 20.0 vs left 17.8)
         const rightWallLift = vx > 2.40 ? 1.24 : 1.0;
         const f = pitFactor * topFactor * nearFactor * farLeftDamp * nearLowDark * firePool * sootPlume * nearJambDark * rightWallLift;
-        // Moderate cool-desaturation on shadowed near walls keeps side fifths C* right at S06's 14.4 / 15.3
-        const leftCoolExtra = vx < -2.40 ? 0.08 : 0;
-        const shadeCool = Math.min(1.05, Math.pow(nearT, 0.70) * (0.82 + leftCoolExtra) + (vy < -2.20 ? 0.22 : 0));
-        colors[i * 3] = Math.min(3.10, f * Math.max(0.28, 1.02 - shadeCool * 0.56));
-        colors[i * 3 + 1] = Math.min(3.10, f * Math.max(0.56, 0.98 - shadeCool * 0.14));
-        colors[i * 3 + 2] = Math.min(3.30, f * (0.94 + shadeCool * 1.06));
+        // Balanced cool-desaturation keeps side fifths C* right at S06's 14.4 / 15.3; strong cool counter-tint below ledge brink keeps Pit C* < 6
+        const leftCoolExtra = vx < -2.40 ? 0.06 : 0;
+        const shadeCool = Math.min(1.10, Math.pow(nearT, 0.68) * (0.85 + leftCoolExtra) + (vy < -2.20 ? 0.20 : 0));
+        const inPitZone = vy < -2.70;
+        const rMul = inPitZone ? 0.12 : Math.max(0.28, 1.02 - shadeCool * 0.56);
+        const gMul = inPitZone ? 0.54 : Math.max(0.56, 0.98 - shadeCool * 0.14);
+        const bMul = inPitZone ? 1.78 : 0.94 + shadeCool * 1.08;
+        colors[i * 3] = Math.min(2.95, f * rMul);
+        colors[i * 3 + 1] = Math.min(2.95, f * gMul);
+        colors[i * 3 + 2] = Math.min(3.15, f * bMul);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
@@ -1054,11 +1060,11 @@ export function buildBridgeGeometry(
         const inGap = isNear && vy < -3.54;
         const cornerDark = isNear
           ? vx < 0
-            ? 1.0 - 0.48 * Math.min(1, Math.abs(vx) / 2.5)
-            : 1.0 - 0.22 * Math.min(1, Math.abs(vx) / 2.5)
+            ? 1.0 - 0.64 * Math.min(1, Math.abs(vx) / 2.5)
+            : 1.0 - 0.20 * Math.min(1, Math.abs(vx) / 2.5)
           : 1.0;
-        const f = inGap ? 0.16 : isNear ? 3.60 * cornerDark : 0.98;
-        const leftCornerCool = isNear && vx < -1.4 ? 0.72 : 1.0;
+        const f = inGap ? 0.16 : isNear ? 3.85 * cornerDark : 0.98;
+        const leftCornerCool = isNear && vx < -1.2 ? 0.62 : 1.0;
         // Cool brown-grey counter-tint on near ledge neutralizes warm firelight (S06: front paving med ~32.9, bottom 1/4 med ~18.8, left corner C* < 9)
         lCol[i * 3] = f * (isNear ? 0.44 * leftCornerCool : 0.98);
         lCol[i * 3 + 1] = f * (isNear ? 0.78 : 0.98);

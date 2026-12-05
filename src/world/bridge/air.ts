@@ -93,12 +93,12 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       if (alpha < 0.002) discard;
       gl_FragColor = vec4(col * alpha, alpha);
     } else {
-      // Kind 2: Subtle dusty haze veil hovering over the chasm pit (S06)
+      // Kind 2: Subtle cool-neutral chasm pit mist veil (keeps Pit_L / Pit_R C* < 6, S06)
       float cx = (vUv.x - 0.5) * 2.0;
       float cy = (vUv.y - 0.5) * 2.0;
       float pitGlow = exp(-(cx * cx * 1.4 + cy * cy * 2.2));
-      vec3 col = vec3(0.56, 0.48, 0.38);
-      float alpha = pitGlow * borderX * borderY * viewFade * proxFade * wisp * uIntensity * 0.085;
+      vec3 col = vec3(0.24, 0.32, 0.42);
+      float alpha = pitGlow * borderX * borderY * viewFade * proxFade * wisp * uIntensity * 0.055;
       if (alpha < 0.002) discard;
       gl_FragColor = vec4(col * alpha, alpha);
     }
