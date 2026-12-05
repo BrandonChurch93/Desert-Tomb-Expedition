@@ -3,8 +3,8 @@
  "encoding": "packed4_pow4",
  "power": 4,
  "premultiplyAlpha": false,
- "width": 1024,
- "height": 1024,
+ "width": 2048,
+ "height": 2048,
  "sheets": [
   "pack_0.png",
   "pack_1.png",

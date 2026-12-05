@@ -34,7 +34,14 @@ import {
   type GalleryLightUniforms,
 } from '../lighting';
 import { KING_NORMAL_SCALE, applyKingSatinGold, kingTuneForSlot } from './surface';
-import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3RubbleBlocks } from './spec';
+import {
+  KING3_DRAMATIC_LEAN,
+  KING3_RUBBLE,
+  KING3_RUBBLE_TORCHES,
+  king3GravelChips,
+  king3RubbleBlocks,
+  king3RubbleVertexTorchChannels,
+} from './spec';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
 import { torchFlicker } from '../architecture/loader';
 
@@ -1126,8 +1133,35 @@ export function buildKing3Rubble(): THREE.Mesh {
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+
+  // round 20B: per-torch ray-cast baked irradiance at every vertex (same calibration as plinth lightmaps;
+  // zero emissive, zero fill light — strictly 0.0 when all wall torches are unlit).
+  const nTorches = KING3_RUBBLE_TORCHES.length;
+  const torchChannels = new Float32Array(total * nTorches);
+  for (let v = 0; v < total; v++) {
+    const o = v * 3;
+    king3RubbleVertexTorchChannels(
+      positions[o]!,
+      positions[o + 1]!,
+      positions[o + 2]!,
+      normals[o]!,
+      normals[o + 1]!,
+      normals[o + 2]!,
+      torchChannels,
+      v * nTorches,
+    );
+  }
+  const bakedAttr = new THREE.BufferAttribute(new Float32Array(total), 1);
+  geometry.setAttribute('aRubbleBaked', bakedAttr);
   geometry.computeBoundingSphere();
-  // round 19B: lit PBR stone so rubble takes real scene light in both dark state (hands.test) and 6-torch lit state
+
+  const rubbleFlameTint = new THREE.Vector3(
+    GALLERY_LIGHTING_CONFIG.flameColorLinear[0],
+    GALLERY_LIGHTING_CONFIG.flameColorLinear[1],
+    GALLERY_LIGHTING_CONFIG.flameColorLinear[2],
+  );
+  const rubbleGain = GALLERY_LIGHTING_CONFIG.gain;
+
   const material = new THREE.MeshStandardMaterial({
     name: 'king3_rubble_mat',
     vertexColors: true,
@@ -1135,8 +1169,41 @@ export function buildKing3Rubble(): THREE.Mesh {
     metalness: 0.0,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
-    envMapIntensity: 0.25,
+    envMapIntensity: 0.2,
   });
+  material.customProgramCacheKey = () => 'king3_rubble_baked_v1';
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uRubbleFlameTint = { value: rubbleFlameTint };
+    shader.uniforms.uRubbleGain = { value: rubbleGain };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aRubbleBaked;\nvarying float vRubbleBaked;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRubbleBaked = aRubbleBaked;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uRubbleFlameTint;\nuniform float uRubbleGain;\nvarying float vRubbleBaked;')
+      .replace(
+        '#include <lights_fragment_end>',
+        '#include <lights_fragment_end>\nreflectedLight.directDiffuse += diffuseColor.rgb * uRubbleFlameTint * (vRubbleBaked * uRubbleGain);',
+      );
+  };
+
+  const updateLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    const arr = bakedAttr.array as Float32Array;
+    const weights = new Float32Array(nTorches);
+    for (let ti = 0; ti < nTorches; ti++) {
+      const torchIdx = KING3_RUBBLE_TORCHES[ti]![0];
+      weights[ti] = litFlags[torchIdx] ? torchFlicker(torchIdx, timeS) : 0;
+    }
+    for (let v = 0; v < total; v++) {
+      const base = v * nTorches;
+      let sum = 0;
+      for (let ti = 0; ti < nTorches; ti++) {
+        sum += torchChannels[base + ti]! * weights[ti]!;
+      }
+      arr[v] = sum;
+    }
+    bakedAttr.needsUpdate = true;
+  };
+
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'gallery_king3_rubble';
   const rubblePartId = 'gallery.broken-plinth-and-rubble-under-the-toppled-king';
@@ -1151,6 +1218,7 @@ export function buildKing3Rubble(): THREE.Mesh {
     state: 'in work',
     blocks: blocks.length,
     chips: chips.length,
+    updateLitTorches,
   };
   return mesh;
 }
@@ -1194,12 +1262,19 @@ export async function loadGalleryKings(
   }
 
   const king3Rubble = byId.has('king3') ? buildKing3Rubble() : null;
-  if (king3Rubble) group.add(king3Rubble);
+  const updateRubbleTorches = king3Rubble?.userData.updateLitTorches as
+    | ((litFlags: readonly boolean[], timeS?: number) => void)
+    | undefined;
+  if (king3Rubble) {
+    updateRubbleTorches?.(startLit, 0);
+    group.add(king3Rubble);
+  }
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
     for (const k of kings) {
       k.setLitTorches(litFlags, timeS);
     }
+    updateRubbleTorches?.(litFlags, timeS);
   };
 
   return {
