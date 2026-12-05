@@ -42,6 +42,7 @@ LID_AT, LID_EDGE_LINE = 1.60, 0.72                    # the upper lid's edge ove
 IRIS_DARK, ARM_EVEN, ARM_FLAT = 0.0, 0.25, 0.85   # round 13 (T-D: the eyes are the face's gold, large and lidded, with no dark iris): how much of the dark iris is laid; the near upper arm's streaks: how much of the old map's change of tone is kept on the upper arms, and how much of the old normal map's relief is laid flat there
 BROW_LINE, EYE_EDGE = 0.22, 0.72    # round 11: how brown the cut under the brow and the eye's edge under its lids go
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
+UB_CHART_USE = False                   # round 17: tried and left off: on that chart the stepped patches went, but the neck stood as a pale patch with a ragged edge against the jaw (the head's own chart) and the trunk's shading washed out in clay; the collar's chart stays
 UB_CHART_SOFT = 3.0                    # texels: how far each point's light is spread on that chart
 UB_CHART = (96, 48)                    # round 17: texels round the body and up it, the upper body's one chart of baked light (at most)
 COLLAR_CHART = (96, 20)                # round 17: texels round the neck and across, the collar's one chart of baked light (at most)
@@ -693,7 +694,7 @@ for _ in range(12):
     if min(UBW, UBH) >= 20:
         break
     _occ[UBY:UBY + UBH, UBX:UBX + UBW] = True
-UB_CHART_ON = bool(max(UBW, UBH) >= 44 and min(UBW, UBH) >= 20 and ub_chart_t.sum() > 0)
+UB_CHART_ON = bool(UB_CHART_USE and max(UBW, UBH) >= 44 and min(UBW, UBH) >= 20 and ub_chart_t.sum() > 0)
 ub_seam_t = np.zeros(len(gi_), bool)
 if UB_CHART_ON:
     _tallu = UBH > UBW
