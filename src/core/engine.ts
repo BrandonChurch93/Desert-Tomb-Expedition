@@ -70,6 +70,28 @@ declare const __DTE_VERSIONS__: Record<string, string>;
 
 export type SceneKind = 'blockout' | 'heavy-test';
 export type ReadingTestView = 'msg-bright' | 'msg-dark';
+
+/** Task 95: still views show no floating world-space prompts (only msg-bright / msg-dark test reading them). */
+export function shouldHidePromptsForStill(view: string): boolean {
+  const base = view.endsWith('.clay') ? view.slice(0, -'.clay'.length) : view;
+  return base !== 'msg-bright' && base !== 'msg-dark';
+}
+
+/** Task 95: temporarily hide a prompt group for a still draw and restore its visibility in finally. */
+export function withStillPromptsHidden<T>(
+  group: { visible: boolean } | null | undefined,
+  hide: boolean,
+  fn: () => T,
+): T {
+  if (!hide || !group) return fn();
+  const prev = group.visible;
+  group.visible = false;
+  try {
+    return fn();
+  } finally {
+    group.visible = prev;
+  }
+}
 export type Phase3ViewName = 'gallery.look' | 'gallery.test' | 'hands.test' | 'scorpion.test';
 export type Phase4ViewName = 'camp.test' | 'front.test' | 'ramp.test';
 
@@ -321,6 +343,7 @@ export class Engine {
   private mountedToolsInHands = false;
   private clayMaterials: ClayMaterials | null = null;
   private clayDrawActive = false;
+  private suppressPromptsForStill = false;
   private sessionRig: THREE.Group | null = null;
   private sessionState: SessionRigState | null = null;
   private sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };
@@ -1880,7 +1903,11 @@ export class Engine {
 
     this.placeBlockoutCamera();
     const isStandIns = this.blockout?.isStandInsDiagnosticActive() === true;
-    let pixels: Uint8Array;
+    const pixels: Uint8Array = withStillPromptsHidden(
+      this.blockout?.messagesGroup,
+      this.suppressPromptsForStill,
+      () => {
+        let drawn: Uint8Array;
     if (isStandIns) {
       const prevBg = this.scene.background;
       const prevFog = this.scene.fog;
@@ -1899,7 +1926,7 @@ export class Engine {
         this.scene.userData.skipEnvCapture = true;
         this.scene.background = blackBg;
         this.scene.fog = null;
-        pixels = this.sampler.draw(
+        drawn = this.sampler.draw(
           singleJitter,
           (_j, target) => {
             this.placeBlockoutCamera();
@@ -1965,7 +1992,7 @@ export class Engine {
         this.scene.add(clayHemi);
         this.scene.add(clayKey);
         this.scene.add(clayKey.target);
-        pixels = this.sampler.draw(
+        drawn = this.sampler.draw(
           this.jitters,
           (j, target) => {
             cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
@@ -2001,7 +2028,7 @@ export class Engine {
         this.sampler.exposure = prevExposure;
       }
     } else {
-      pixels = this.sampler.draw(this.jitters, (j, target) => {
+      drawn = this.sampler.draw(this.jitters, (j, target) => {
         this.placeBlockoutCamera();
         cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
         this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);
@@ -2015,6 +2042,9 @@ export class Engine {
         }
       }, true, read);
     }
+        return drawn;
+      },
+    );
 
     const time = this.walkSim ? this.walkSim.state.tick : 0;
     this.lastPixels = pixels;
@@ -2155,6 +2185,9 @@ export class Engine {
   }
   still(view: string): FrameResult & { view: string } {
     if (this.sceneKind === 'blockout') {
+      const prevSuppressPrompts = this.suppressPromptsForStill;
+      this.suppressPromptsForStill = shouldHidePromptsForStill(view);
+      try {
       if (!this.clayDrawActive) {
         this.reset();
       }
@@ -2557,6 +2590,9 @@ export class Engine {
       throw new Error(
         `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${RAMP_S03_VIEW}, ${[...PHASE3_VIEWS, ...UNIT_TEST_VIEWS].join(', ')}, ${PHASE4_VIEWS.join(', ')}, ${Object.keys(CORRIDORS_VIEWS).join(', ')}, ${BURIAL_TEST_VIEW}, ${BURIAL_WALKER_VIEW}`,
       );
+      } finally {
+        this.suppressPromptsForStill = prevSuppressPrompts;
+      }
     }
     if (view !== HEAVY_VIEW) throw new Error(`no view named "${view}" is built yet; Phase 0 builds one: ${HEAVY_VIEW}. The views of config views are built with their units.`);
     const m = heavyViewMoment(this.config, this.place.hall);
