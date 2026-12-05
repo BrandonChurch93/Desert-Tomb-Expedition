@@ -295,10 +295,11 @@ export function createBridgeMaterials(
     map: atlas.cobwebWisp,
     color: 0xd8d0c4,
     transparent: true,
-    opacity: 0.36,
+    opacity: 0.22,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
+  cobweb.userData.softWeb = true;
 
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;

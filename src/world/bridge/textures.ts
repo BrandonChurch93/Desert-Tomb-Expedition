@@ -243,14 +243,14 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const streak = tiledNoise2D(seed, hWall ^ 0x991b, u * 2, v * 0.5, 6);
     const grime = streak > 0.58 ? (streak - 0.58) * 0.34 : 0;
 
-    // Tan-grey sandstone blocks with fine soft mortar seams (desaturated from orange toward S06's C ~ 20)
+    // Cool tan-grey sandstone blocks with fine soft mortar seams (matching S06's low-chroma sandstone C ~ 18-20)
     const shade =
       (0.95 + blockTint * 0.65 + (macro - 0.5) * 0.18 + (grain - 0.5) * 0.14 - grime - pit * 0.22) *
       (0.76 + 0.24 * Math.pow(bevelRamp, 0.70)) *
       (1.0 - jointMask * 0.30);
-    out[0] = (146 + warmShift * 12) * shade;
-    out[1] = (140 + warmShift * 8) * shade;
-    out[2] = (130 - warmShift * 6) * shade;
+    out[0] = (138 + warmShift * 10) * shade;
+    out[1] = (136 + warmShift * 8) * shade;
+    out[2] = (132 - warmShift * 4) * shade;
     return {
       roughness: 0.88 + (1 - grain) * 0.08 + jointMask * 0.06,
       height: Math.max(0.12, (blockRelief * (0.55 + 0.45 * bevelRamp) + (grain - 0.5) * 0.14 + (micro - 0.5) * 0.07 - pit * 0.22) * (1.0 - jointMask * 0.52)),
@@ -456,21 +456,13 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const isCuttingEdge = rad > 0.79 && dy > 0.04;
     if (isCuttingEdge) {
       const edgeT = Math.min(1, (rad - 0.79) / 0.21);
-      const nickNoise = tiledNoise2D(seed, hBronze ^ 0x5c37, ang / Math.PI, 0.5, 64);
-      const isNick = rad > 0.965 && nickNoise > 0.85;
-      if (isNick) {
-        out[0] = 44;
-        out[1] = 36;
-        out[2] = 26;
-        return { roughness: 0.68, height: 0.18 };
-      }
-      // Crisp bevel shoulder crease right at rad ~ 0.79..0.815
+      // Crisp bevel shoulder crease right at rad ~ 0.79..0.815, transitioning into sleek pale-bronze honed steel edge
       const bevelLine = rad < 0.815 ? 0.68 : 1.0;
-      const polish = (0.86 + edgeT * 0.24 + (micro - 0.5) * 0.08) * bevelLine;
-      out[0] = 178 * polish;
-      out[1] = 160 * polish;
-      out[2] = 122 * polish;
-      return { roughness: 0.24 - edgeT * 0.06 + micro * 0.06, height: 0.58 - edgeT * 0.12 };
+      const polish = (0.86 + edgeT * 0.24 + (micro - 0.5) * 0.06) * bevelLine;
+      out[0] = 166 * polish;
+      out[1] = 156 * polish;
+      out[2] = 138 * polish;
+      return { roughness: 0.22 - edgeT * 0.06 + micro * 0.05, height: 0.58 - edgeT * 0.12 };
     }
 
     // Dark worn patinated bronze body with 15 fine gleaming gold inlaid rays radiating from the half-disc (matching S06)
@@ -544,26 +536,26 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       const fine = fbmTiled(seed, hWeb ^ 0x4b13, u * 3.2, v * 2.4, 9);
       const veil = Math.max(0, cornerMass * 1.15 - (tear - 0.35) * 0.95) * (0.45 + 0.55 * fine);
 
-      // 5 asymmetric sagging catenary silk strands draped across the corner (irregularly broken by noise)
+      // Delicate asymmetric sagging catenary silk strands (hairline gossamer, NOT thick squiggly lines)
       let strands = 0;
-      for (let sIdx = 0; sIdx < 5; sIdx++) {
-        const y0 = 0.12 + sIdx * 0.15;
-        const sag = 0.08 + (sIdx % 3) * 0.05;
-        const warp = (fbmTiled(seed, hWeb ^ (sIdx * 0x1937 + 17), u * 1.4, v * 1.4, 4) - 0.5) * 0.06;
-        const curveV = y0 + sag * Math.sin(u * Math.PI) + u * (0.28 - sIdx * 0.04) + warp;
+      for (let sIdx = 0; sIdx < 6; sIdx++) {
+        const y0 = 0.10 + sIdx * 0.13;
+        const sag = 0.06 + (sIdx % 3) * 0.04;
+        const warp = (fbmTiled(seed, hWeb ^ (sIdx * 0x1937 + 17), u * 1.1, v * 1.1, 3) - 0.5) * 0.025;
+        const curveV = y0 + sag * Math.sin(u * Math.PI) + u * (0.22 - sIdx * 0.03) + warp;
         const dist = Math.abs(v - curveV);
-        const broken = fbmTiled(seed, hWeb ^ (sIdx * 0x2b11 + 5), u * 2.5, 0.3, 6);
-        if (broken > 0.34) {
-          strands = Math.max(strands, Math.exp(-(dist * dist) / (0.00018 + sIdx * 0.00004)) * 0.85);
+        const broken = fbmTiled(seed, hWeb ^ (sIdx * 0x2b11 + 5), u * 2.2, 0.3, 5);
+        if (broken > 0.36) {
+          strands = Math.max(strands, Math.exp(-(dist * dist) / 0.000032) * 0.75);
         }
       }
-      // 3 fine diagonal frayed hanging filaments
-      for (let fIdx = 0; fIdx < 3; fIdx++) {
-        const diag = Math.abs((u - 0.12 - fIdx * 0.14) * 0.72 - (v - 0.10) * 0.68 + (tear - 0.5) * 0.09);
-        strands = Math.max(strands, Math.exp(-(diag * diag) / 0.00014) * 0.65);
+      // Fine diagonal frayed hanging filaments
+      for (let fIdx = 0; fIdx < 4; fIdx++) {
+        const diag = Math.abs((u - 0.10 - fIdx * 0.12) * 0.72 - (v - 0.10) * 0.68 + (tear - 0.5) * 0.04);
+        strands = Math.max(strands, Math.exp(-(diag * diag) / 0.000028) * 0.55);
       }
 
-      const alpha = clamp01((veil * 0.55 + strands * 0.68) * edgeFade);
+      const alpha = clamp01((veil * 0.38 + strands * 0.52) * edgeFade);
       const idx = (y * webSize + x) * 4;
       webRgba[idx] = 224;
       webRgba[idx + 1] = 216;
