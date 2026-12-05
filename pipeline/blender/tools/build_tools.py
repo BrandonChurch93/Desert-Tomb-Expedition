@@ -217,16 +217,16 @@ def make_tan_leather_mat(name="mat_tan_leather"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.24
-    ramp.color_ramp.elements[0].color = (0.036, 0.017, 0.007, 1.0)
+    ramp.color_ramp.elements[0].color = (0.012, 0.006, 0.0025, 1.0)
     ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (0.088, 0.044, 0.018, 1.0)
+    ramp.color_ramp.elements[1].color = (0.032, 0.015, 0.006, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
     bsdf.inputs["Metallic"].default_value = 0.0
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.78
-    r_map.inputs["To Max"].default_value = 0.92
+    r_map.inputs["To Min"].default_value = 0.82
+    r_map.inputs["To Max"].default_value = 0.94
     nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
@@ -432,12 +432,12 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     noise.inputs["Roughness"].default_value = 0.65
     nt.links.new(pos, noise.inputs["Vector"])
 
-    # Matte forged dark iron (NOT glossy black!)
+    # Matte forged dark iron (calibrated for hands.test torchlight — dark charcoal-iron, NEVER pale tan-orange, T-B!)
     iron_ramp = nt.nodes.new("ShaderNodeValToRGB")
     iron_ramp.color_ramp.elements[0].position = 0.22
-    iron_ramp.color_ramp.elements[0].color = (0.024, 0.024, 0.025, 1.0)
+    iron_ramp.color_ramp.elements[0].color = (0.006, 0.006, 0.007, 1.0)
     iron_ramp.color_ramp.elements[1].position = 0.80
-    iron_ramp.color_ramp.elements[1].color = (0.072, 0.070, 0.068, 1.0)
+    iron_ramp.color_ramp.elements[1].color = (0.018, 0.017, 0.017, 1.0)
     nt.links.new(noise.outputs["Fac"], iron_ramp.inputs["Fac"])
 
     # Rust-brown forged iron patina mottled across faces & hammer pits (T-B)
@@ -456,7 +456,7 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
 
     mix_rust = nt.nodes.new("ShaderNodeMix")
     mix_rust.data_type = "RGBA"
-    mix_rust.inputs["B"].default_value = (0.19, 0.082, 0.034, 1.0)
+    mix_rust.inputs["B"].default_value = (0.044, 0.017, 0.006, 1.0)
     nt.links.new(rust_ramp.outputs["Color"], mix_rust.inputs["Factor"])
     nt.links.new(iron_ramp.outputs["Color"], mix_rust.inputs["A"])
     nt.links.new(mix_rust.outputs["Result"], bsdf.inputs["Base Color"])

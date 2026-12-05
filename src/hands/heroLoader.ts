@@ -215,8 +215,14 @@ export async function loadHeroTool(
           emissive: new THREE.Color(0x000000),
           emissiveIntensity: 0.0,
         });
-  // carried beside the flame: brass and gold roll off under the top of the grade instead of clipping to flat yellow
-  applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE);
+  // carried beside the flame: brass and gold roll off under the top of the grade instead of clipping to flat yellow;
+  // Ruling B: shader-only torch head burn glow (torch only) and sleeve/floor bounce (all carried tools, 0 when unlit)
+  applyNearLightKnee(
+    material,
+    NEAR_LIGHT_KNEE_CEILING,
+    TOOLS_BESIDE_FLAME_SHARE,
+    spec.id === 'torch' ? 'torch' : 'tool',
+  );
   disposables.push(material);
 
   const root = gltf.scene;

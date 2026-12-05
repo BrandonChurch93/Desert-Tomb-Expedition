@@ -149,8 +149,9 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         envMapIntensity: 0.36,
         sheen: 0.0,
       });
-      // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form
-      applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
+      // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form;
+      // Ruling B: shader-only sleeve/floor bounce on camera side of hands (0 when torch is out or not carried)
+      applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
 
       // Weathered coarse dusty olive-khaki canvas sleeve cuff (`kit/sheets/hands.md`, Materials)
       const canvasTex = createCanvasCuffTextures(20261205, 256);
@@ -174,7 +175,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         specularIntensity: 0.08,
         envMapIntensity: 0.22,
       });
-      applyNearLightKnee(canvasCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
+      applyNearLightKnee(canvasCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
 
       // Matte worn dark oiled leather wrist cuff (`kit/sheets/hands.md`, Materials)
       const leatherTex = createLeatherTextures(20261205, 256, false);
@@ -198,7 +199,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         specularIntensity: 0.14,
         envMapIntensity: 0.22,
       });
-      applyNearLightKnee(leatherCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
+      applyNearLightKnee(leatherCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
 
       const extraTextures: THREE.Texture[] = [
         canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap,

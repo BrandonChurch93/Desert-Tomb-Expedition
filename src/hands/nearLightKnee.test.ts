@@ -3,7 +3,14 @@ import * as THREE from 'three';
 import {
   HANDS_UNDER_BASKET_SHARE,
   NEAR_LIGHT_KNEE_CEILING,
+  TOOLS_BESIDE_FLAME_SHARE,
+  TORCH_BOUNCE_MAX_SHARE,
+  TORCH_HEAD_BURN_GAIN,
+  HANDS_SLEEVE_FLOOR_BOUNCE_GAIN,
+  TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN,
   applyNearLightKnee,
+  evaluateTorchSelfLight,
+  isCarriedFlameBurning,
   nearLightKneeScale,
   setCarriedFlameBurning,
 } from './nearLightKnee';
@@ -32,31 +39,137 @@ describe('near-light knee for hands and held tools', () => {
   });
 
   it('patches the fragment shader once, before the opaque output, and adds no emissive', () => {
+    setCarriedFlameBurning(false);
     const material = new THREE.MeshStandardMaterial();
     applyNearLightKnee(material);
     const shader = {
       uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: 'void main() {\n#include <begin_vertex>\n}',
       fragmentShader: 'void main() {\n#include <opaque_fragment>\n}',
     };
     (material.onBeforeCompile as unknown as (s: typeof shader) => void)(shader);
     expect(shader.uniforms.uNearLightKnee.value).toBe(NEAR_LIGHT_KNEE_CEILING);
     expect(shader.uniforms.uNearLightShare.value).toBe(1);
+    expect(shader.uniforms.uTorchBurning.value).toBe(0);
     expect(shader.fragmentShader.indexOf('uNearLightShare;')).toBeGreaterThan(-1);
     expect(shader.fragmentShader.match(/uNearLightKnee;/g)?.length).toBe(1);
     expect(shader.fragmentShader.indexOf('kneeMax')).toBeLessThan(shader.fragmentShader.indexOf('#include <opaque_fragment>'));
     expect(material.emissive.getHex()).toBe(0);
-    expect(material.customProgramCacheKey()).toBe('near_light_knee_v1');
+    expect(material.customProgramCacheKey()).toBe('near_light_knee_v2_none');
   });
 
   it('takes the share only while the carried flame burns', () => {
+    setCarriedFlameBurning(false);
     const material = new THREE.MeshStandardMaterial();
-    applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
-    const shader = { uniforms: {} as Record<string, { value: unknown }>, fragmentShader: 'void main() {\n#include <opaque_fragment>\n}' };
+    applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
+    const shader = {
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: 'void main() {\n#include <begin_vertex>\n}',
+      fragmentShader: 'void main() {\n#include <opaque_fragment>\n}',
+    };
     (material.onBeforeCompile as unknown as (s: typeof shader) => void)(shader);
     expect(shader.uniforms.uNearLightShare.value).toBe(1);
+    expect(shader.uniforms.uTorchBurning.value).toBe(0);
     setCarriedFlameBurning(true);
+    expect(isCarriedFlameBurning()).toBe(true);
     expect(shader.uniforms.uNearLightShare.value).toBe(HANDS_UNDER_BASKET_SHARE);
+    expect(shader.uniforms.uTorchBurning.value).toBe(1);
     setCarriedFlameBurning(false);
+    expect(isCarriedFlameBurning()).toBe(false);
     expect(shader.uniforms.uNearLightShare.value).toBe(1);
+    expect(shader.uniforms.uTorchBurning.value).toBe(0);
+  });
+
+  it('Ruling B: both shader-only torch self-light terms are identically 0 when torch is out or not carried', () => {
+    setCarriedFlameBurning(false);
+    // Pure evaluator: zero across every role, normal, and height when burning=false
+    for (const role of ['torch', 'tool', 'hand', 'none'] as const) {
+      const res = evaluateTorchSelfLight({
+        burning: false,
+        role,
+        localY: 0.25,
+        viewNormalZ: 1.0,
+        worldNormalY: -1.0,
+        albedo: 0.8,
+      });
+      expect(res.headBurnLinear).toBe(0);
+      expect(res.sleeveFloorBounceLinear).toBe(0);
+    }
+
+    // Live shader uniforms: torch, tool, and hand all drop uTorchBurning to 0 when unlit/stowed
+    const torchMat = new THREE.MeshStandardMaterial();
+    const prybarMat = new THREE.MeshStandardMaterial();
+    const handMat = new THREE.MeshStandardMaterial();
+    applyNearLightKnee(torchMat, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, 'torch');
+    applyNearLightKnee(prybarMat, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, 'tool');
+    applyNearLightKnee(handMat, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
+
+    const compile = (m: THREE.MeshStandardMaterial) => {
+      const s = {
+        uniforms: {} as Record<string, { value: unknown }>,
+        vertexShader: 'void main() {\n#include <begin_vertex>\n}',
+        fragmentShader: 'void main() {\n#include <opaque_fragment>\n}',
+      };
+      (m.onBeforeCompile as unknown as (sh: typeof s) => void)(s);
+      return s;
+    };
+    const sTorch = compile(torchMat);
+    const sPrybar = compile(prybarMat);
+    const sHand = compile(handMat);
+
+    // Head burn gain applies ONLY to the torch mesh, never hands or pry bar
+    expect(sTorch.uniforms.uTorchHeadBurnGain.value).toBe(TORCH_HEAD_BURN_GAIN);
+    expect(sPrybar.uniforms.uTorchHeadBurnGain.value).toBe(0);
+    expect(sHand.uniforms.uTorchHeadBurnGain.value).toBe(0);
+    expect(sHand.uniforms.uTorchBounceGain.value).toBe(HANDS_SLEEVE_FLOOR_BOUNCE_GAIN);
+    expect(sPrybar.uniforms.uTorchBounceGain.value).toBe(TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN);
+
+    // Off when unlit or not carried
+    expect(sTorch.uniforms.uTorchBurning.value).toBe(0);
+    expect(sPrybar.uniforms.uTorchBurning.value).toBe(0);
+    expect(sHand.uniforms.uTorchBurning.value).toBe(0);
+
+    // Active when carried and lit
+    setCarriedFlameBurning(true);
+    expect(sTorch.uniforms.uTorchBurning.value).toBe(1);
+    expect(sPrybar.uniforms.uTorchBurning.value).toBe(1);
+    expect(sHand.uniforms.uTorchBurning.value).toBe(1);
+
+    // Zero again immediately when extinguished or set in holder
+    setCarriedFlameBurning(false);
+    expect(sTorch.uniforms.uTorchBurning.value).toBe(0);
+    expect(sPrybar.uniforms.uTorchBurning.value).toBe(0);
+    expect(sHand.uniforms.uTorchBurning.value).toBe(0);
+  });
+
+  it('Ruling B: sleeve & floor bounce stays at or under 0.25 of the single light on the lit side across 18/28/40', () => {
+    // Representative flame-to-part distances (m) in hands.test:
+    // torch collar/shaft ~0.22 m, left hand ~0.34 m, prybar gooseneck ~0.58 m, right hand ~0.62 m.
+    const parts: Array<{ name: string; role: 'torch' | 'tool' | 'hand'; share: number; distM: number }> = [
+      { name: 'torch_shaft', role: 'torch', share: TOOLS_BESIDE_FLAME_SHARE, distM: 0.22 },
+      { name: 'left_hand', role: 'hand', share: HANDS_UNDER_BASKET_SHARE, distM: 0.34 },
+      { name: 'prybar_gooseneck', role: 'tool', share: TOOLS_BESIDE_FLAME_SHARE, distM: 0.58 },
+      { name: 'right_hand', role: 'hand', share: HANDS_UNDER_BASKET_SHARE, distM: 0.62 },
+    ];
+    const distance = 22;
+    const decay = 1.45;
+    for (const intensity of [18, 28, 40]) {
+      for (const part of parts) {
+        // Three.js physically-correct point light attenuation: (1 / d^decay) * clamp(1 - (d/distance)^4, 0, 1)^2
+        const rangeWindow = Math.pow(Math.max(0, 1 - Math.pow(part.distM / distance, 4)), 2);
+        const rawIrradiance = (intensity * rangeWindow) / Math.pow(part.distM, decay);
+        // Lambertian diffuse (1/PI) on the lit side scaled by the near-light share
+        const litSideDiffuse = (rawIrradiance / Math.PI) * part.share;
+        const { sleeveFloorBounceLinear } = evaluateTorchSelfLight({
+          burning: true,
+          role: part.role,
+          viewNormalZ: 1.0,
+          worldNormalY: -0.5,
+          albedo: 1.0,
+        });
+        const shareOfLitSide = sleeveFloorBounceLinear / litSideDiffuse;
+        expect(shareOfLitSide).toBeLessThanOrEqual(TORCH_BOUNCE_MAX_SHARE);
+      }
+    }
   });
 });
