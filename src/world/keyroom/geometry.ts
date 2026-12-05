@@ -768,7 +768,8 @@ export function buildKeyroomGeometry(
     for (let i = 0; i < sp.count; i++) {
       const y = sp.getY(i);
       const a = Math.atan2(sp.getZ(i), sp.getX(i));
-      const crust = Math.min(1, Math.max(0, 0.66 + 0.46 * keyroomNoise3(Math.cos(a) * 1.3, y * 3.1, Math.sin(a) * 1.3, 77)));
+      // look round 9 (S07: dark bronze with verdigris): more of the bare metal shows
+      const crust = Math.min(1, Math.max(0, 0.62 + 0.5 * keyroomNoise3(Math.cos(a) * 1.3, y * 3.1, Math.sin(a) * 1.3, 77)));
       const streak = Math.max(0, keyroomNoise3(Math.cos(a) * 2.6 + 3.1, y * 1.2, Math.sin(a) * 2.6, 91) - 0.25) * 1.6;
       for (let c = 0; c < 3; c++) {
         const base = brown[c] + (green[c] - brown[c]) * crust;
@@ -1263,8 +1264,8 @@ export function buildKeyroomGeometry(
   // the right wall at the floor by the way in
   webSheet([1.37, -3.47, -66.9], [0, 1, 0.2], [-1, 0.06, 0.25], 0.6, 0.05);
   // the recess: its upper near corner, and from the large gear's rim down to the sill
-  webSheet([-2.63, -1.32, -68.52], [0, -1, 0], [-0.15, 0, -1], 0.5, 0.0);
-  webSheet([-2.72, -2.68, -68.53], [0, 1, -0.2], [-0.1, 0.04, -1], 0.5, 0.03);
+  webSheet([-2.63, -1.32, -68.52], [0, -1, 0], [-0.15, 0, -1], 0.32, 0.0);
+  webSheet([-2.72, -2.68, -68.53], [0, 1, -0.2], [-0.1, 0.04, -1], 0.3, 0.03);
   // the far left corner under the slab's opening
   webSheet([-2.57, -1.25, -69.97], [1, -0.3, 0], [0, -0.3, 1], 0.55, 0.06);
   {
@@ -1304,7 +1305,7 @@ export function buildKeyroomGeometry(
         for (let a = 0; a < alongProfile.length; a++) {
           const tt = a / (alongProfile.length - 1);
           const centre = start.clone().lerp(end, tt);
-          const half = (0.1 + (w - 0.1) * tt) / 2;
+          const half = (KEYROOM_LOOK.shaftStartM + (w - KEYROOM_LOOK.shaftStartM) * tt) / 2;
           grid.push(acrossProfile.map((_, b) => centre.clone().addScaledVector(wAxis, half * ((b / (acrossProfile.length - 1)) * 2 - 1))));
         }
         for (let a = 0; a + 1 < alongProfile.length; a++) {
@@ -1318,6 +1319,31 @@ export function buildKeyroomGeometry(
           }
         }
       }
+    }
+    // look round 9 (S07: haze over the floor): level sheets of the same lit dust low over the flags, uneven, fading
+    // to nothing at the walls (in this mesh: out with the fires)
+    {
+      const n = 6;
+      const [x0, x1, z0, z1] = [KEYROOM_BOUNDS.min[0] + 0.05, KEYROOM_BOUNDS.max[0] - 0.05, KEYROOM_BOUNDS.min[2] + 0.05, KEYROOM_BOUNDS.max[2] - 0.05];
+      KEYROOM_LOOK.floorHazeM.forEach((hy, hi) => {
+        const at = (i: number, j: number): { v: [number, number, number]; c: number } => {
+          const edge = Math.min(1, Math.min(i, n - i) / 1.5) * Math.min(1, Math.min(j, n - j) / 1.5);
+          const puff = 0.35 + 0.65 * (0.5 + 0.5 * keyroomNoise3(i * 0.9 + hi * 3.3, hi * 1.7, j * 0.9, 5521));
+          return {
+            v: [x0 + ((x1 - x0) * i) / n, KEYROOM_BOUNDS.floorLevel + hy + 0.03 * keyroomNoise3(i * 1.3, hi * 2.1, j * 1.3, 5533), z0 + ((z1 - z0) * j) / n],
+            c: KEYROOM_LOOK.floorHazeGain * edge * puff,
+          };
+        };
+        for (let i = 0; i < n; i++) {
+          for (let j = 0; j < n; j++) {
+            for (const [qi, qj] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j], [i + 1, j + 1], [i, j + 1]]) {
+              const p = at(qi, qj);
+              pos.push(p.v[0], p.v[1], p.v[2]);
+              col.push(p.c, p.c, p.c);
+            }
+          }
+        }
+      });
     }
     // look round 5 (S07): sand trickling from both ends of the slab, in the fires' light: thin streams from the
     // slab's underside to the floor, wider and fuller toward the floor, broken along their fall. They lie in this
@@ -1336,7 +1362,7 @@ export function buildKeyroomGeometry(
             const broken = 0.2 + 0.8 * keyroomNoise3(si * 3.7 + 1.1, tt * 9.0, ax * 2.3, 4421);
             return {
               y: top + (KEYROOM_BOUNDS.floorLevel - top) * tt,
-              half: (sw * (0.4 + 1.2 * tt * tt)) / 2,
+              half: (sw * (0.7 + 2.0 * tt * tt)) / 2,
               c: KEYROOM_LOOK.sandStreamGain * Math.min(1, tt * 6) * broken * (0.75 + 0.6 * tt),
             };
           };

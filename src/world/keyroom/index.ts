@@ -392,6 +392,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const setKeyTaken = (taken: boolean): void => {
     built.keyMesh.visible = !taken;
+    // its contact shadow on the pedestal's top goes with it
+    slabShade.krKeyOn.value = taken ? 0 : 1;
   };
 
   // In the browser the Blender-made shell, doorway frames, pedestal, slab and spikes are put on; any failure
