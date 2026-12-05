@@ -106,7 +106,7 @@ BAND20_STAND, STONE_FLAT20, STONE_IN20 = 0.85, 0.05, 0.0005   # round 20 (T-D: f
 EYE20_BIG, BROW20_EASE = 1.28, 44                       # round 20: the eyes with their lids, larger about their middles (T-D: large almonds); passes of easing on the knot between the brows
 CHIN20_DOWN = 0.0     # round 20: tried 0.010 (the chin lower): the chin came under the collar's starting level and the collar lay on it; left at none
 FACE20_WIDER, NECK20_WIDER = 1.07, 1.10
-LIPS20_CORNER_UP = 0.007
+LIPS20_CORNER_UP = 0.012
 NOSE_ROOT20_EASE = 36
 LIPS20_WIDE = 0.90
 LIPS20_TALL, LIPS20_FORWARD, DIP20_EASE, DIP20_FILL = 1.45, 0.003, 10, 0.004   # round 20: the lips' height about their line, metres forward; the fold under the lower lip: passes of easing, metres filled
@@ -114,16 +114,17 @@ CHEEK20_EASE, CHEEK20_FULL, CHIN20_NARROW = 30, 0.008, 0.80   # round 20: passes
 FACE20_DOWN, FACE20_DOWN_FADE = 0.028, (0.125, 0.175)   # round 20: metres the restored face comes down under the band; the heights (base frame) over which the forehead's skin takes that up
 EYE20_BACK, EYE20_DOME, EYE20_GROW = 0.0015, 0.9, (1.35, 1.12)   # round 20: metres the ball's front lies behind the lids' rims; its depth, of what it was; its height and width, of what they were
 EYE20_HOOK_UP = 0.55
-EYE20_UPPER_DOWN, EYE20_LOWER_UP, EYE20_LID_PROUD = 0.85, 0.20, 0.004   # round 20: the upper lid's edge down and the lower lid's up, in shares of the ball's half height; metres the upper lid stands forward
+EYE20_UPPER_DOWN, EYE20_LOWER_UP, EYE20_LID_PROUD = 0.62, 0.20, 0.004   # round 20: the upper lid's edge down and the lower lid's up, in shares of the ball's half height; metres the upper lid stands forward
 FACE_NORMALS20_ABOVE = -9.0                            # round 20: metres (final frame): above this the restored face keeps its own normals
 LIP_LINE_NORMALS19 = False                           # round 19: the lips' line takes one normal, straight out of the face
-MOUTH21_POCKET = (0.064, 0.078)      # round 21: metres from the middle line over which the mouth's pocket is let fall back (0.036 to 0.050 before: nicks at the corners)
+MOUTH21_BOX = 0.066                  # round 21: metres each side of the middle line over which the mouth's pocket is shut (0.054 before: the corners stayed open as nicks)
+MOUTH21_POCKET = (0.060, 0.070)      # round 21: metres from the middle line over which the mouth's pocket is let fall back (0.036 to 0.050 before: nicks at the corners)
 EYE21_ALMOND, MOUTH21_SHUT_TO = 1.65, (0.058, 0.074)      # round 21: the lids' closing reaches this share of the ball's half width; metres from the middle line over which the lips' shutting fades (0.050 to 0.058 before: a nick stood at each corner)
 MOUTH_SHUT_KEEP19 = 0.04                             # round 19: share of its height the opening between the lips keeps
 MOUTH_SHUT_DEPTH19 = 0.0022                          # round 19: metres
 LIP_PART_FILL19 = 0.0                                # round 19: metres the lips' parting is brought forward
 LIP_EASE19 = 5                                       # round 19: passes of easing on the nose's foot and the lips
-SOCKET_FILL19, FACE_EASE19, FOLD_EASE19 = 0.009, 3, 14   # round 19: metres the eyes' hollows come forward (ball and lids together); passes of easing on the face's front under the brow; passes more on the folds from the nose's wings to the mouth's corners
+SOCKET_FILL19, FACE_EASE19, FOLD_EASE19 = 0.014, 3, 14   # round 19: metres the eyes' hollows come forward (ball and lids together); passes of easing on the face's front under the brow; passes more on the folds from the nose's wings to the mouth's corners
 SLEEVE_REACH_PCT18 = 55                              # round 18 (T-D: wrists bare): the sleeve at the wrist lies at the skin's middling reach in each direction, not its farthest (it stood off the forearm as a cuff)
 MOUTH_PIT_FILL18 = 0.010
 LID_OUTER18 = 0.3                                    # round 18: the upper lid's fall grows by this share toward the temple (T-D: level almond eyes)
@@ -1470,11 +1471,12 @@ else:
     _dz = G[:, 2] - cz
     # round 19: seen from below (the straight-ahead camera stands low) the upper lip's inner face showed between the lips: a dark open slot with a row
     # of facets like teeth. No point of the mouth lies more than MOUTH_SHUT_DEPTH19 behind the lips' own front at its place across the face.
-    _mb19 = (np.abs(_dz) < 0.054) & (np.abs(G[:, 1] - LIP_LINE_Y) < 0.017) & (_fz > 0.5)
-    _zb19 = np.clip(((_dz[_mb19] + 0.054) / 0.006).astype(int), 0, 17)
-    _xr19 = np.full(18, -1e9); np.maximum.at(_xr19, _zb19, G[_mb19, 0])
+    _mb19 = (np.abs(_dz) < MOUTH21_BOX) & (np.abs(G[:, 1] - LIP_LINE_Y) < 0.017) & (_fz > 0.5)
+    _nb21 = int(round(2 * MOUTH21_BOX / 0.006))
+    _zb19 = np.clip(((_dz[_mb19] + MOUTH21_BOX) / 0.006).astype(int), 0, _nb21 - 1)
+    _xr19 = np.full(_nb21, -1e9); np.maximum.at(_xr19, _zb19, G[_mb19, 0])
     _xr19 = np.minimum(_xr19, np.convolve(np.pad(_xr19, 1, mode='edge'), np.ones(3) / 3, mode='valid') + 0.002)
-    _x19 = np.interp(_dz[_mb19], -0.054 + 0.006 * (np.arange(18) + 0.5), _xr19)
+    _x19 = np.interp(_dz[_mb19], -MOUTH21_BOX + 0.006 * (np.arange(_nb21) + 0.5), _xr19)
     log['mouth_shut_r19'] = {'vertices': int(_mb19.sum()), 'brought_forward': int((G[_mb19, 0] < _x19 - MOUTH_SHUT_DEPTH19).sum()), 'most_m': float((_x19 - MOUTH_SHUT_DEPTH19 - G[_mb19, 0]).max())}
     print('mouth_shut_r19', log['mouth_shut_r19'])
     G[_mb19, 0] = np.maximum(G[_mb19, 0], _x19 - MOUTH_SHUT_DEPTH19 - 0.03 * ss(0.006, 0.013, np.abs(G[_mb19, 1] - LIP_LINE_Y)) - 0.03 * ss(MOUTH21_POCKET[0], MOUTH21_POCKET[1], np.abs(_dz[_mb19])))   # only the pocket between the lips, not the lips' own fall nor the corners
