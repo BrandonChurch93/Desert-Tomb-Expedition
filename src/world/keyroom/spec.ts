@@ -163,8 +163,11 @@ export const KEYROOM_DOORS = {
 export const KEYROOM_TORCHES: readonly TorchSpec[] = [
   {
     id: 'torch_far_wall',
-    bracketPos: [-1.49, -1.6, -69.9],
-    flamePos: [-1.49, -1.3, -69.9],
+    // look round 13 (the lead's ruling of 9:01 AM, Dec 5: S07 holds over the layout's estimated height; S07 lights the key
+    // from behind): the holder 0.65 m lower and 0.15 m to the right of world/layout.json's place ([-1.49, -1.3, -69.9]
+    // its flame, 2.2 m over the floor; here 1.55 m), still fixed to the far wall. The layout is not changed here.
+    bracketPos: [-1.34, -2.25, -69.9],
+    flamePos: [-1.34, -1.95, -69.9],
     wallNormal: [0, 0, 1],
     label: 'Wall torch, far wall',
   },

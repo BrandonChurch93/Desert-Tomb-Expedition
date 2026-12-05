@@ -29,7 +29,8 @@ export const KEYROOM_FORMS = {
   /** Look round 10: how far each row stands aside (m), from the back row to the front: the rows step so that one lane runs down the kit's line of sight from the way in to the far wall's torch (keyroom.test.ts holds it). */
   spikeRowsAsideM: [-0.016, 0.1, 0.008, -0.085, 0.03, -0.062] as readonly number[],
   /** Look round 10 (the lead: six to eight sides serve): the sides of one spike; 9 triangles a side. */
-  spikeSides: 6,
+  // look round 13 (a round lip): 7 (an eighth side stood 639 triangles over the limit of 35,000)
+  spikeSides: 7,
   /** How far a spike may lean from plumb (radians): 2 degrees at most. */
   spikeTiltRad: 0,
   /** A spike's root across (m): an eighth of its mean length of 0.60 m, its socket collar a sixth (S07's spikes measure near a ninth; 0.13 stood beside S07 in clay as too stout). */
@@ -37,19 +38,23 @@ export const KEYROOM_FORMS = {
   // look round 9 (the lead: thin cones with no roots; S07: thick spikes with a collar at the root)
   // look round 11 (the lead: short wide thorns; S07: long thin spikes): a thirteenth of the mean length
   // look round 12 (the lead: thin, sparse; S07: long thick dark spikes in a dense block): an eighth of the mean length
-  // look round 13 (the lead: long, thick and dark, a dense block): a sixth of the mean length
-  spikeRootM: 0.1,
+  // look round 13 (the lead: long, thick and dark, a dense block): 0.1 stood beside S07 as stout cones (S07's shanks
+  // keep their width down two thirds of their length): the root a little over round 12's, the shank fuller (spikeBellyShare)
+  // (the lead's note of 9:01 AM, Dec 5: a fat root and a square block at it; S07: slim cones, 8 to 9 times as long as the root is wide, a thin round lip): 0.64 / 8.5
+  spikeRootM: 0.075,
   /**
    * Look round 13: the lane through the spikes, in plan (x, z): from the kit's keyroom.test camera (world/layout.json,
-   * picture P07, p -0.081, -65.749) to the far wall's flame (-1.49, -69.9). Spikes are drawn apart by halfM at the
+   * picture P07, p -0.081, -65.749) to the far wall's flame (-1.34, -69.9). Spikes are drawn apart by halfM at the
    * line, fading over fadeM (the line crosses the bank at the spikes' middles, where they are slender).
    */
-  spikeLane: { from: [-0.081, -65.749] as readonly [number, number], to: [-1.49, -69.9] as readonly [number, number], halfM: 0.06, fadeM: 0.2 },
+  spikeLane: { from: [-0.081, -65.749] as readonly [number, number], to: [-1.34, -69.9] as readonly [number, number], halfM: 0.06, fadeM: 0.2 },
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
-  spikeCollarShare: 1.4,
-  spikeCollarM: 0.05,
+  // look round 13 (the lead: a square block at the root; S07: a thin round lip): 1.4 and 0.05 before
+  spikeCollarShare: 1.22,
+  spikeCollarM: 0.02,
   /** Look round 6: the shank's radius at a little over half its length, as a share of the root's (0.5 would be a straight cone). */
-  spikeBellyShare: 0.56,
+  // look round 13: 0.56 before
+  spikeBellyShare: 0.6,
   /** The walls' facing blocks. */
   wall: {
     /** Look round 3: S07's blocks are smaller than round 2's (courses about 0.45 m, blocks 0.5 to 1 m long). */
@@ -60,17 +65,21 @@ export const KEYROOM_FORMS = {
     blockM: [0.46, 1.18] as readonly [number, number],
     /** How far a block's face stands before the bottom of its joints (m). */
     // look round 11 (the lead: edges as shape, not as lines): the worn band is a chamfer wide enough to take its own light
-    proudM: 0.028,
+    // look round 13 (less stylised: the joints drew as dark ruled lines with a lit edge): shallower (0.028 before)
+    proudM: 0.013,
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0,
     /** Half the width of a joint, least and most (m): joints are uneven. */
     // look round 12 (the lead: crisp pale joints; S07: deep dark joints, worn edges)
-    jointHalfM: [0.004, 0.009] as readonly [number, number],
+    // look round 13 (a joint with its two worn bands drew 5 cm across; S07's joints are thin): 0.004 to 0.009 before
+    jointHalfM: [0.003, 0.006] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.003,
     /** Width of the worn band along a block's edges, least and most (m). */
     // look round 13 (the lead: less stylised; S07: large blocks, thin joints, worn edges): the worn band narrower
-    bevelM: [0.008, 0.02] as readonly [number, number],
+    bevelM: [0.003, 0.008] as readonly [number, number],
+    /** Look round 13: how far the worn band's slope is taken toward the face's own (0 none, 1 all). */
+    bandSoften: 0.55,
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
     biteM: 0.032,
     /** How far a block's face wanders (m). */
@@ -112,7 +121,8 @@ export const KEYROOM_FORMS = {
    */
   // look round 12 (the lead: bright and even; S07: the niche wall in shade, warm light on what faces a flame): the far
   // wall's small torch throws less on the niche wall, the right wall's large torch more
-  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [2.5, 0.95] as readonly number[] },
+  // look round 13 (the far torch lowered behind the key: the wall about it burned white at 3.3; S07: a torch that shows, a flame over the key's bow)
+  torch: { sizeShare: [0.75, 1.0] as readonly number[], flameShare: [1.0, 1.0] as readonly number[], lightShare: [1.5, 1.05] as readonly number[] },
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its
@@ -625,6 +635,8 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
             if (fn.lengthSq() < 1e-16) fn.copy(N);
             else fn.normalize();
             if (fn.dot(N) < 0) fn.negate();
+            // look round 13 (S07: worn edges that turn away softly, no lit line along a joint): the band's slope taken part way toward the face's
+            fn.lerp(N, KEYROOM_FORMS.wall.bandSoften).normalize();
             for (let q = 0; q < 3; q++) {
               const [qi, qk] = tri[t + q];
               const v = P[qi][qk];

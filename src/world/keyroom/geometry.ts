@@ -675,7 +675,7 @@ export function buildKeyroomGeometry(
   const keyRaysMesh = registerMesh(
     'keyroom_key_rays',
     // look round 12 (the lead: the key small and green; S07: a bronze key): bare bronze, the crust in patches (0.3 bare before)
-    paintBronze(mergeGeometryParts(createKeyRayParts()), 131, 38, 0.86, KEYROOM_LOOK.gearCrustLift),
+    paintBronze(mergeGeometryParts(createKeyRayParts()), 131, 38, 0.45, KEYROOM_LOOK.gearCrustLift), // look round 13 (the lead: pale gold; S07: verdigris green): more of the crust (0.86 bare before)
     materials.spikeBronze,
     { solidName: 'Key on the pedestal', kind: 'prop', moves: true },
   );
@@ -721,12 +721,14 @@ export function buildKeyroomGeometry(
         seed: 6113,
         // look round 13 (the lead: the slab's front, its relief and wear as S07 shows): finer facets, the face
         // wanders further
-        segments: [26, 9, 12],
-        wanderM: 0.075,
-        chipM: 0.2,
-        chipBandM: 0.22,
-        freq: 3.3,
-        soft: false,
+        // (the lead's note of 9:01 AM: the front stood as flat triangles; chips and wear finer than a facet): the face
+        // wanders gently and takes one soft slope; its fine wear is worked in the stone's shader
+        segments: [22, 8, 10],
+        wanderM: 0.03,
+        chipM: 0.13,
+        chipBandM: 0.15,
+        freq: 2.4,
+        soft: true,
         flatTop: true,
         flatBottom: true,
       }),
@@ -779,7 +781,10 @@ export function buildKeyroomGeometry(
         const base = brown[c] + (green[c] - brown[c]) * crust;
         // look round 5 (S07): darker toward the tip; the ring collar a shade under the shank
         const fall = 1 - KEYROOM_LOOK.spikeTipDark * Math.min(1, Math.max(0, -y));
-        col[i * 3 + c] = (base + (pale[c] - base) * Math.min(1, streak) * crust) * fall * (y > -KEYROOM_FORMS.spikeCollarM - 0.001 ? 0.55 : 1);
+        // look round 13 (S07: rusty streaks, pale sharp tips): rust where the second streak runs, the point itself pale
+        const rust = Math.min(0.7, Math.max(0, keyroomNoise3(Math.cos(a) * 2.1 - 5.2, y * 1.6, Math.sin(a) * 2.1, 133) - 0.35) * 1.6);
+        const body = (base + (pale[c] - base) * Math.min(1, streak) * crust) * (1 - rust) + KEYROOM_LOOK.spikeRustLinear[c] * rust;
+        col[i * 3 + c] = y < -0.99 ? KEYROOM_LOOK.spikeTipLinear[c] : body * fall * (y > -KEYROOM_FORMS.spikeCollarM - 0.001 ? 0.55 : 1);
       }
     }
     spikeGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
