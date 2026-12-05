@@ -158,11 +158,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     (l): l is THREE.PointLight => l !== null,
   );
 
-  // Overhead shaft light falling from the ceiling opening above the far ledge & bridge deck (S06: no fill light — fires + what falls from above)
-  const shaftOverheadLight = new THREE.SpotLight(0xf5f0e6, 46.0, 17.5, 0.60, 0.88, 1.48);
+  // Narrow overhead shaft spotlight from S06's ceiling opening: lights ONLY the far doorway wall, sun disc & upper dust (lifts near walls & deck <= 1.0 L; zero fill light)
+  const shaftOverheadLight = new THREE.SpotLight(0xffebd0, 32.0, 9.5, 0.28, 0.72, 1.50);
   shaftOverheadLight.name = 'bridge_shaft_overhead_light';
-  shaftOverheadLight.position.set(0.0, 4.35, -60.8);
-  shaftOverheadLight.target.position.set(0.0, -3.5, -59.8);
+  shaftOverheadLight.position.set(0.0, 4.35, -64.4);
+  shaftOverheadLight.target.position.set(0.0, 0.2, -65.0);
   shaftOverheadLight.userData = {
     isStandIn: true,
     standin: true,
