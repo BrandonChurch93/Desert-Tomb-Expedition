@@ -79,7 +79,7 @@ export const KEYROOM_FORMS = {
     // look round 13 (the lead: less stylised; S07: large blocks, thin joints, worn edges): the worn band narrower
     bevelM: [0.003, 0.008] as readonly [number, number],
     /** Look round 13: how far the worn band's slope is taken toward the face's own (0 none, 1 all). */
-    bandSoften: 0.55,
+    bandSoften: 0.85,
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
     biteM: 0.032,
     /** How far a block's face wanders (m). */
@@ -122,7 +122,7 @@ export const KEYROOM_FORMS = {
   // look round 12 (the lead: bright and even; S07: the niche wall in shade, warm light on what faces a flame): the far
   // wall's small torch throws less on the niche wall, the right wall's large torch more
   // look round 13 (the far torch lowered behind the key: the wall about it burned white at 3.3; S07: a torch that shows, a flame over the key's bow)
-  torch: { sizeShare: [0.75, 1.0] as readonly number[], flameShare: [1.0, 1.0] as readonly number[], lightShare: [1.5, 1.05] as readonly number[] },
+  torch: { sizeShare: [0.75, 1.0] as readonly number[], flameShare: [1.5, 1.0] as readonly number[], lightShare: [1.0, 1.05] as readonly number[] },
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its

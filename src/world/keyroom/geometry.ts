@@ -1480,7 +1480,8 @@ export function buildKeyroomGeometry(
             return {
               y: top + (KEYROOM_BOUNDS.floorLevel - top) * tt,
               half: (sw * (0.7 + 2.0 * tt * tt)) / 2,
-              c: KEYROOM_LOOK.sandStreamGain * Math.min(1, tt * 6) * broken * (0.75 + 0.6 * tt),
+              // look round 13: the stream thins out to dust before it reaches the floor (no ruled line from slab to floor)
+              c: KEYROOM_LOOK.sandStreamGain * Math.min(1, tt * 6) * broken * (0.75 + 0.6 * tt) * Math.max(0, 1 - Math.max(0, tt - 0.3) / 0.5),
             };
           };
           for (let a = 0; a < steps; a++) {
