@@ -105,7 +105,8 @@ export const KEYROOM_SPIKED_CEILING = {
   spikeCollarHeight: 0.032,
   // world/layout.json: "0.5 to 0.7 long", mean 0.60
   // look round 10 (the lead: lengthen them): the short end raised; the longest, and so the lowest point, stays 0.7
-  spikeMinLength: 0.57,
+  // look round 11 (S07: of uneven lengths): the short end lower again; the longest stays 0.7
+  spikeMinLength: 0.48,
   spikeMaxLength: 0.7,
 } as const;
 
@@ -186,11 +187,14 @@ export const KEYROOM_TORCH_LIGHT = {
 } as const;
 
 /**
- * Fitted S07 study camera (`keyroom.fit`, level) from `agent/keyroom-look:kit/sheets/keyroom.md`
- * (Look round 6): solved on eleven S07 landmarks, pitch -4.7 deg, 1.04 m above the pedestal top.
+ * Fitted S07 camera (`keyroom.fit`). Look round 11 (the lead's ruling: the camera fitted by code on the unit's
+ * branch stands, and replaces the round 6 camera): level (no pitch, no roll, so the walls' verticals stand
+ * upright as S07's do), inside the room 0.05 m before the wall of the way in, solved on twelve S07 landmarks
+ * with the field held at or under 75 degrees. Round 6's camera, which this replaces: p [0.932, -1.458, -66.05],
+ * lookAt [-1.677, -1.867, -70.296], vfov 70.69 (pitch -4.7 degrees).
  */
 export const KEYROOM_FIT_CAMERA = {
-  p: [0.932, -1.458, -66.05] as readonly [number, number, number],
-  lookAt: [-1.677, -1.867, -70.296] as readonly [number, number, number],
-  vfovDeg: 70.69,
+  p: [0.529, -1.704, -66.05] as readonly [number, number, number],
+  lookAt: [-0.837, -1.704, -69.81] as readonly [number, number, number],
+  vfovDeg: 74.91,
 } as const;

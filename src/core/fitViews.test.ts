@@ -11,9 +11,9 @@ describe('Task 64 fit views in engine.still', () => {
     expect(BRIDGE_FIT_CAMERA.lookAt).toEqual([0.0, -2.92, -62.5]);
     expect(BRIDGE_FIT_CAMERA.vfovDeg).toBe(47.0);
 
-    expect(KEYROOM_FIT_CAMERA.p).toEqual([0.932, -1.458, -66.05]);
-    expect(KEYROOM_FIT_CAMERA.lookAt).toEqual([-1.677, -1.867, -70.296]);
-    expect(KEYROOM_FIT_CAMERA.vfovDeg).toBe(70.69);
+    expect(KEYROOM_FIT_CAMERA.p).toEqual([0.529, -1.704, -66.05]);
+    expect(KEYROOM_FIT_CAMERA.lookAt).toEqual([-0.837, -1.704, -69.81]);
+    expect(KEYROOM_FIT_CAMERA.vfovDeg).toBe(74.91);
 
     const s09 = FILM_SHOTS.find((s) => s.id === 'S09');
     expect(s09).toBeDefined();
