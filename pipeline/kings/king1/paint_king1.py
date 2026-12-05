@@ -44,16 +44,18 @@ BROW_LINE, EYE_EDGE = 0.22, 0.72    # round 11: how brown the cut under the brow
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 COLLAR_GRAIN = 0.13
+INLAY_ROW = 0.011                                     # round 16: metres from one row of stones to the next
 INLAY_ROUND, INLAY_JOINT, INLAY_TONE, INLAY_GRAIN, INLAY_JOINT_DARK = 132, 0.14, 0.16, 0.10, 0.34   # round 16: the collar's small stones: how many round the neck, a joint's half width (of a stone), each stone's own tone, its grain, how dark a joint
 # round 15 (T-D: a deep polished gold: clear soft reflections, a darker bronze shade in the hollows, fine pits; no brush streaks or smudges)
 HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.40, 0.05   # metres off the skin where other skin is looked for, within what radius; how bronze a hollow goes; how much rougher
 BRONZE_SRGB8 = (96.0, 56.0, 22.0)
-PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.026, 0.0042, 0.00065, 0.20, 0.14, 0.3   # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
+PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.017, 0.0026, 0.00042, 0.20, 0.14, 0.4   # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
 HOLLOW_AO, COLLAR_GOLD_ROUGH_ADD8 = 0.30, 40       # how much less of the hall's even light a hollow takes; the collar's thin gold lines a little rougher than the body's gold (polished, they mirrored the dark hall and stood as brown lines; T-D's are bright)
 COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (78, 106, 212), (146, 112, 118), (106, 188, 236)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
 HEAD_EVEN, HEAD_FLAT = 0.25, 0.92          # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
 HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.050, 1.0   # round 14: metres, share
-PUPIL_DARK = 0.62                      # round 16: how dark the pupil's drilled dot is laid
+IRIS_OUT = 0.007                       # round 16: metres the iris sits outward of the ball's middle (the lids' opening lies outward of it: the eyes looked crossed)
+PUPIL_DARK = 0.50                      # round 16: how dark the pupil's drilled dot is laid
 IRIS_RING = 0.70                       # round 16: how dark the iris's cut outline is laid
 HEAD_CHART_BEHIND = 0.35               # round 16: metres behind the head's middle from where the chart is seen
 HEAD_CHART_REACH = 2.0                 # round 16: radians from straight ahead: islands whose middle lies within it join the head's one chart of baked light
@@ -519,7 +521,7 @@ for sgn in (-1, 1):
         zc_, hw_ = (blv[mb_, 2].min() + blv[mb_, 2].max()) / 2, np.ptp(blv[mb_, 2]) / 2
         vy_ = (ev[me, 1] - yc_) / hh_
         el_ = np.hypot(vy_, (ev[me, 2] - zc_) / hw_)
-        r_ir = np.hypot(ev[me, 1] - (yc_ + IRIS_DOWN * hh_), ev[me, 2] - zc_) / (IRIS_R * hh_)
+        r_ir = np.hypot(ev[me, 1] - (yc_ + IRIS_DOWN * hh_), ev[me, 2] - (zc_ + sgn * IRIS_OUT)) / (IRIS_R * hh_)
         under = 1 - np.clip((vy_ - (LID_AT - 0.06)) / 0.06, 0, 1)
         w_ir = np.clip((1.0 - r_ir) / 0.08, 0, 1) * under * IRIS_DARK
         w_pu = np.clip((0.36 - r_ir) / 0.06, 0, 1) * under * PUPIL_DARK
@@ -765,10 +767,12 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
             # round 16 (T-D: fine rows of inlay; his: flat bands of paint): each band is set with small stones side by side round the neck, each
             # of its own tone, with a thin dark joint between and a fine grain in the stone
             Pc_ = v_[:, :3].astype(np.float64)
-            t_in = np.arctan2(Pc_[:, 2] - float(g['cz']), Pc_[:, 0] - (_C[0] - 0.03)) / (2 * np.pi) * INLAY_ROUND + 0.37 * (len(coll_jobs) + 1)
+            rho_in = np.linalg.norm(Pc_ - np.array([_C[0] - 0.03, float(g['band_top']) - 0.35, float(g['cz'])])[None], axis=1) / INLAY_ROW      # rows of stones, ring after ring out from the neck
+            row_in, fr_in = np.floor(rho_in), rho_in - np.floor(rho_in)
+            t_in = np.arctan2(Pc_[:, 2] - float(g['cz']), Pc_[:, 0] - (_C[0] - 0.03)) / (2 * np.pi) * INLAY_ROUND + 0.37 * (len(coll_jobs) + 1) + 0.5 * (row_in % 2)
             cell_in, f_in = np.floor(t_in), t_in - np.floor(t_in)
-            h_in = 2 * np.modf(np.abs(np.sin(cell_in * 12.9898 + 78.233 * (len(coll_jobs) + 1)) * 43758.5453))[0] - 1
-            j_in = np.clip(1 - np.minimum(f_in, 1 - f_in) / INLAY_JOINT, 0, 1)
+            h_in = 2 * np.modf(np.abs(np.sin(cell_in * 12.9898 + row_in * 4.1414 + 78.233 * (len(coll_jobs) + 1)) * 43758.5453))[0] - 1
+            j_in = np.maximum(np.clip(1 - np.minimum(f_in, 1 - f_in) / INLAY_JOINT, 0, 1), np.clip(1 - np.minimum(fr_in, 1 - fr_in) / INLAY_JOINT, 0, 1))
             tone_in = 1 + INLAY_TONE * h_in + INLAY_GRAIN * sp - INLAY_JOINT_DARK * j_in
         coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(np.array(stone)[None] * (tone_in if own_band else 1 + 0.12 * sp)[:, None], 0, 255).astype(np.uint8), (235, COLLAR_STONE_ROUGH8, 0)))
         if d_['POSITION'][d_['I'][tm_ & (tl_ == c_)]][:, :, 1].min() > bt_ - 0.80:        # the collar's own bands (not the robe's)
