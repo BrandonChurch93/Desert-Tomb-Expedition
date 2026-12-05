@@ -110,6 +110,15 @@ if _bt > 0.0 and os.path.exists(HM) and "btop" in np.load(HM):  # pass J, point 
     bt = _bt * np.asarray(Image.fromarray(np.load(HM)["btop"]).filter(ImageFilter.GaussianBlur(3))).astype(np.float64) / 255.0
     cg = cg * (1 - bt)
     veil = veil * (1 - bt)
+# pass O, steps 4 and 6: the collar's rim and the centre band are polished gold in T-E; here they lay in the shade's veil and its
+# crevice tone and read as a dark plate and a pale strip. K7_O_LIFT (0 = as before) frees both of veil and crevice by that share.
+_ol = float(os.environ.get("K7_O_LIFT", "0"))
+lift = np.zeros_like(ao)
+if _ol > 0.0 and os.path.exists(HM) and "collar" in np.load(HM):
+    _z = np.load(HM)
+    lift = _ol * np.clip(np.asarray(Image.fromarray(np.maximum(_z["collar"], _z["band"])).filter(ImageFilter.GaussianBlur(2))).astype(np.float64) / 255.0, 0, 1)
+    veil = veil * (1 - lift)
+    cg = cg * (1 - float(os.environ.get("K7_O_LIFT_CREV", "0.7")) * lift)
 gold = gold * (1 - veil[..., None]) + AMBER[None, None, :] * rel[..., None] * veil[..., None]
 gold = gold * (1 + 0.05 * wear[..., None])
 gold = gold * (1 - CREV * cg[..., None]) + PAT[None, None, :] * (CREV * cg[..., None])
@@ -157,6 +166,7 @@ _gao, _gpow = float(os.environ.get("K7_GOLD_AO", "1.0")), float(os.environ.get("
 if _gao != 1.0 or _gpow != 1.0:
     ao = ao * (1 - g) + g * np.clip(ao, 0, 1) ** _gpow * _gao
 ao = ao + (1 - ao) * bt * g
+ao = ao + np.clip(float(os.environ.get("K7_O_LIFT_AO", "0.85")) - ao, 0, 1) * lift * g  # pass O: the collar's and the band's mirror lifted toward the open gold's
 if os.path.exists(HM):  # pass G: the face's creases mirror the room nearly as its planes do (no black blots in the folds)
     ao = ao + (_gao - ao) * float(os.environ.get("K7_FACE_AO", "0.0")) * hm * g  # pass M: the face is lifted to the gold's own scale (K7_GOLD_AO), not past it
 O2 = np.stack([ao, R2, M2], -1)

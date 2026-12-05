@@ -135,4 +135,13 @@ if "B" in which:
     sc.render.use_border, sc.render.use_crop_to_border = False, False
     cam("B", (-0.90, 74.50, -1.75), (3.65, 75.40, -0.95), fov_v=50.0, res=(2720, 1530))
     sc.render.filepath = out + "_B.png"; bpy.ops.render.render(write_still=True)
+if "C" in which:
+    # pass O: head and fists close, as clay, full frame 2720 x 1530: level camera 14 m before the axis, aimed at 0.775 H,
+    # the picture's height 0.50 H (from 0.525 H to 1.025 H)
+    sc.render.use_border, sc.render.use_crop_to_border = False, False
+    D = 14.0
+    fov = 2 * math.degrees(math.atan((H * 0.50) / 2 / D))
+    zc = z0 + H * 0.775
+    cam("C", (cx - D, cy, zc), (cx, cy, zc), fov_v=fov, res=(2720, 1530))
+    sc.render.filepath = out + "_C.png"; bpy.ops.render.render(write_still=True)
 print("CLAY-END")

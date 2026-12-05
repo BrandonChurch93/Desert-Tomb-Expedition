@@ -82,5 +82,18 @@ for t in np.nonzero((hb < float(os.environ.get("K7_BFRONT_HI", "0.29"))) & (hb >
         continue
     dbf.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
 print("block front mask: texels", int((np.asarray(ibf) > 0).sum()), "whole front", int((np.asarray(iba) > 0).sum()))
-np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband), bfront=np.asarray(ibf), bfall=np.asarray(iba))
+# pass O, step 6: the collar's rim round the neck (0.715 to 0.785 H, 0.09 to 0.30 m from the head's axis): a mask, so the finish
+# can free it of the shade's veil and lift its mirror (it read as a dark plate under the chin)
+icol = Image.new("L", (S, S), 0)
+dcol = ImageDraw.Draw(icol)
+_hv = (P[:, 1] + 2.8) / 3.5
+_ax, _az = float(np.median(P[_hv > 0.90, 0])), float(np.median(P[_hv > 0.90, 2]))
+_rr = np.hypot(_c[:, 0] - _ax, _c[:, 2] - _az)
+for t in np.nonzero((_hh > float(os.environ.get("K7_O_COL_H0", "0.715"))) & (_hh < float(os.environ.get("K7_O_COL_H1", "0.785"))) & (_rr > 0.09) & (_rr < float(os.environ.get("K7_O_COL_R", "0.30"))))[0]:
+    uv = UV[I[t]] * S
+    if np.ptp(uv[:, 0]) > 300 or np.ptp(uv[:, 1]) > 300:
+        continue
+    dcol.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
+print("collar mask: texels", int((np.asarray(icol) > 0).sum()), "axis x %.3f z %.3f" % (_ax, _az))
+np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband), bfront=np.asarray(ibf), bfall=np.asarray(iba), collar=np.asarray(icol))
 print("head mask: triangles", n, "texels", int((np.asarray(im) > 0).sum()))
