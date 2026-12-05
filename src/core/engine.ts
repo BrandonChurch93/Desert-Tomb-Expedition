@@ -8,6 +8,7 @@ import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blender
 import { FixedClock } from './clock';
 import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
+import { applyClayOverrides, createClayMaterials, type ClayMaterials } from './clayMode';
 import { sha256Bytes } from './sha256';
 import { Simulation, type Input, type WorldState } from '../walk/state';
 import { makeTake, momentAt, parseTake, serializeTake, takeHash, type Moment, type Take } from '../capture/take';
@@ -16,9 +17,19 @@ import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyVi
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
 import { createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
+import {
+  CARRIED_TORCH_COLOR,
+  CARRIED_TORCH_DECAY,
+  CARRIED_TORCH_DISTANCE,
+  computeStandInTorchPosition,
+  evaluateCarriedTorchIntensity,
+} from '../scene/carriedTorchByPlace';
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
+import { BRIDGE_FIT_CAMERA } from '../world/bridge/spec';
+import { KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
+import { FILM_SHOTS } from '../capture/filmShots';
 import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import {
   WalkSimulation,
@@ -307,6 +318,8 @@ export class Engine {
   private carriedTorchLight: THREE.PointLight | null = null;
   private carriedTorchActive = false;
   private mountedToolsInHands = false;
+  private clayMaterials: ClayMaterials | null = null;
+  private clayDrawActive = false;
   private sessionRig: THREE.Group | null = null;
   private sessionState: SessionRigState | null = null;
   private sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };
@@ -1082,8 +1095,13 @@ export class Engine {
 
   private ensureCarriedTorchLight(): THREE.PointLight {
     if (!this.carriedTorchLight) {
-      // Warm torchlight matching config/look.json lightGroups.torch (#ff9838)
-      const light = new THREE.PointLight(0xff9838, 3.0, 11.5, 1.8);
+      // Warm torchlight matching config/look.json lightGroups.torch (#ff9838, 16 cd, 11.5 m, decay 2.0)
+      const light = new THREE.PointLight(
+        CARRIED_TORCH_COLOR,
+        0,
+        CARRIED_TORCH_DISTANCE,
+        CARRIED_TORCH_DECAY,
+      );
       light.name = 'phase3_carried_torch_light';
       light.visible = false;
       this.scene.add(light);
@@ -1101,18 +1119,16 @@ export class Engine {
     const torchRoot = torchAsset.root;
     handsPair.left.toolMount.add(torchRoot);
     torchRoot.visible = true;
-    // Leather grip on slim T-A torch.glb is Y = -0.068..+0.048; seat hand on lower-mid grip so stitched leather shows above & cord/butt below, and flame stays inside frame
-    torchRoot.position.set(-0.004, -0.014, -0.002);
-    torchRoot.rotation.set(-0.18, 0.16, 0.05);
+    torchRoot.position.set(0, -0.08, 0);
+    torchRoot.rotation.set(-0.20, 0.0, 0.08);
     torchAsset.update(timeS, true);
 
     const prybarRoot = toolMeshes.get('prybar');
     if (prybarRoot) {
       handsPair.right.toolMount.add(prybarRoot);
       prybarRoot.visible = true;
-      // Slim 2.24 cm black cord wrap center is Y = -0.010; angle gooseneck, split claw & riveted leather strap cleanly in view
-      prybarRoot.position.set(0.002, -0.006, -0.004);
-      prybarRoot.rotation.set(-0.16, 0.48, -0.10);
+      prybarRoot.position.set(0, -0.06, 0);
+      prybarRoot.rotation.set(-0.24, -0.35, -0.10);
     }
 
     handsPair.root.visible = true;
@@ -1154,48 +1170,67 @@ export class Engine {
     const wristPitchR = Math.sin(w * 0.5 + Math.PI + 0.2) * 0.055;
     const wristRollR = Math.cos(w * 0.5 + Math.PI) * 0.038;
 
-    // Bring both hands, wrists, and forearms prominently into the lower third of 16:9 so fingers, knuckles, and nails can be judged
-    // Left raised to light the way with full curling flame + sparks + smoke headroom; right holding the forged T-B pry bar ready
-    handsPair.left.root.position.set(-0.22 + swayX, -0.175 + bob * 0.85, -0.60);
-    handsPair.left.root.rotation.set(0.24 + wristPitchL, 0.28, -0.14 + wristRollL);
+    // Frame both hands, full lit torch (grip through flame), and forged pry bar cleanly inside 16:9
+    handsPair.left.root.position.set(-0.22 + swayX, -0.11 + bob * 0.85, -0.54);
+    handsPair.left.root.rotation.set(0.14 + wristPitchL, 0.24, -0.12 + wristRollL);
 
-    handsPair.right.root.position.set(0.20 + swayX, -0.135 + bob, -0.52);
-    handsPair.right.root.rotation.set(0.24 + wristPitchR, -0.32, 0.14 + wristRollR);
+    handsPair.right.root.position.set(0.22 + swayX, -0.11 + bob, -0.52);
+    handsPair.right.root.rotation.set(0.14 + wristPitchR, -0.24, 0.12 + wristRollR);
 
     torchAsset.update(PHASE3_STILL_TICK / this.config.clock.tickHz + phaseS, true);
   }
 
   private syncCarriedTorchAndHands(): void {
+    const simTimeS =
+      (this.walkSim ? this.walkSim.state.tick : PHASE3_STILL_TICK) / this.config.clock.tickHz +
+      this.handsMotionPhaseS;
+    const torchIntensity = evaluateCarriedTorchIntensity(simTimeS);
+    const handsLight = this.blockout?.torchAsset.light ?? null;
+    const torchInWorldHolder =
+      this.walkSim?.state.tools.inventory.torch.location === 'door_seal_holder';
+
+    if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
+      // Single-source mutual exclusion: hands flame light burns at config/look.json strength; stand-in is OFF.
+      handsLight.color.setHex(CARRIED_TORCH_COLOR);
+      handsLight.intensity = torchIntensity;
+      handsLight.distance = CARRIED_TORCH_DISTANCE;
+      handsLight.decay = CARRIED_TORCH_DECAY;
+      handsLight.visible = true;
+      if (this.carriedTorchLight) {
+        this.carriedTorchLight.intensity = 0;
+        this.carriedTorchLight.visible = false;
+      }
+      setCarriedFlameBurning(torchIntensity > 0);
+    } else if (this.carriedTorchActive && this.carriedTorchLight) {
+      computeStandInTorchPosition(this.camera, this.carriedTorchLight.position);
+      this.carriedTorchLight.color.setHex(CARRIED_TORCH_COLOR);
+      this.carriedTorchLight.intensity = torchIntensity;
+      this.carriedTorchLight.distance = CARRIED_TORCH_DISTANCE;
+      this.carriedTorchLight.decay = CARRIED_TORCH_DECAY;
+      this.carriedTorchLight.visible = true;
+      if (handsLight && !torchInWorldHolder) {
+        handsLight.intensity = 0;
+        handsLight.visible = false;
+      }
+      setCarriedFlameBurning(torchIntensity > 0);
+    } else {
+      if (this.carriedTorchLight) {
+        this.carriedTorchLight.intensity = 0;
+        this.carriedTorchLight.visible = false;
+      }
+      if (handsLight && !torchInWorldHolder) {
+        handsLight.intensity = 0;
+        handsLight.visible = false;
+      }
+      setCarriedFlameBurning(false);
+    }
+
     if (this.blockout && this.mountedToolsInHands) {
       const handsRoot = this.blockout.handsPair.root;
       handsRoot.visible = true;
       handsRoot.position.copy(this.camera.position);
       handsRoot.quaternion.copy(this.camera.quaternion);
       handsRoot.updateMatrixWorld(true);
-    }
-
-    if (this.carriedTorchActive && this.carriedTorchLight) {
-      if (this.blockout && this.mountedToolsInHands) {
-        // Place the carried firelight at the flame tip nudged slightly inward/toward-camera so firelight wraps cleanly
-        // across the camera-facing burlap basket, brass ferrule, both hands, and forged steel pry bar
-        this.blockout.torchAsset.flameTipAnchor.getWorldPosition(this.carriedTorchLight.position);
-        const camOffset = new THREE.Vector3(0.14, 0.02, 0.18).applyQuaternion(this.camera.quaternion);
-        this.carriedTorchLight.position.add(camOffset);
-      } else {
-        const p = this.camera.position;
-        this.carriedTorchLight.position.set(
-          p.x + PHASE3_CARRIED_TORCH_OFFSET[0],
-          p.y + PHASE3_CARRIED_TORCH_OFFSET[1],
-          p.z + PHASE3_CARRIED_TORCH_OFFSET[2],
-        );
-      }
-      this.carriedTorchLight.visible = true;
-      setCarriedFlameBurning(this.carriedTorchLight.intensity > 0);
-    } else if (this.carriedTorchLight) {
-      this.carriedTorchLight.visible = false;
-      setCarriedFlameBurning(false);
-    } else {
-      setCarriedFlameBurning(false);
     }
   }
 
@@ -1380,8 +1415,8 @@ export class Engine {
     if (torchHeld && torchAsset.root.parent !== handsPair.left.toolMount) {
       handsPair.left.setGrip('torch');
       handsPair.left.toolMount.add(torchAsset.root);
-      torchAsset.root.position.set(-0.010, 0.032, -0.006);
-      torchAsset.root.rotation.set(-0.18, 0.0, 0.08);
+      torchAsset.root.position.set(0, -0.02, 0);
+      torchAsset.root.rotation.set(-0.2, 0.0, 0.08);
     } else if (!torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {
       handsPair.left.setGrip('relaxed');
       toolsGroup.add(torchAsset.root);
@@ -1392,8 +1427,8 @@ export class Engine {
       if (prybarHeld && prybarRoot.parent !== handsPair.right.toolMount) {
         handsPair.right.setGrip('prybar');
         handsPair.right.toolMount.add(prybarRoot);
-        prybarRoot.position.set(0.005, 0.014, -0.008);
-        prybarRoot.rotation.set(-0.22, -0.35, -0.1);
+        prybarRoot.position.set(0, 0, 0);
+        prybarRoot.rotation.set(-0.24, -0.35, -0.1);
       } else if (!prybarHeld && prybarRoot.parent === handsPair.right.toolMount) {
         handsPair.right.setGrip('relaxed');
         toolsGroup.add(prybarRoot);
@@ -1545,8 +1580,6 @@ export class Engine {
       this.blockout.scorpionRig.resetToRest();
 
       const camSpec = PHASE3_GALLERY_CAMERAS[view];
-      torchLight.intensity = 3.2;
-      torchLight.distance = 11.5;
       this.carriedTorchActive = true;
       const cam = this.setCamera(camSpec.p, camSpec.lookAt, camSpec.vfovDeg);
       return {
@@ -1569,9 +1602,7 @@ export class Engine {
       this.syncBlockoutVisuals();
       this.blockout.scorpionRig.resetToRest();
 
-      // strong enough that the floor, plinths and kings beside the walker stand in a warm pool that fades down the aisle
-      torchLight.intensity = 13.0;
-      torchLight.distance = 13.0;
+      // Carried torch parameters come exclusively from config/look.json via syncCarriedTorchAndHands().
       this.carriedTorchActive = true;
       this.mountToolsInHands(timeS);
       const cam = this.setCamera([0.0, -1.85, -78.2], [0.0, -2.02, -88.2], defaultVfov);
@@ -1604,8 +1635,6 @@ export class Engine {
     // Frame at walk.eyeHeightM (-1.85) on aisle centerline, 7.5 m in front of the scorpion looking down-aisle
     const camPos: [number, number, number] = [0.0, -1.85, scPos.z + 7.5];
     const camTarget: [number, number, number] = [scPos.x, -2.3, scPos.z];
-    torchLight.intensity = 6.5;
-    torchLight.distance = 16.0;
     this.carriedTorchActive = true;
     const cam = this.setCamera(camPos, camTarget, defaultVfov);
     return {
@@ -1725,9 +1754,7 @@ export class Engine {
       for (let i = 0; i < 240; i++) rig.step();
     }
     // the walker's own torch, as in the gallery views: without it the carving over the doors stands in the dark
-    const torchLight = this.ensureCarriedTorchLight();
-    torchLight.intensity = 3.2;
-    torchLight.distance = 11.5;
+    this.ensureCarriedTorchLight();
     this.carriedTorchActive = true;
     const cam = this.setCamera(spec.p, spec.lookAt, spec.vfovDeg);
     return { view, tick: PHASE3_STILL_TICK, camera: cam };
@@ -1862,6 +1889,79 @@ export class Engine {
       } finally {
         this.scene.background = prevBg;
         this.scene.fog = prevFog;
+      }
+    } else if (this.clayDrawActive) {
+      if (!this.clayMaterials) {
+        this.clayMaterials = createClayMaterials();
+      }
+      this.placeBlockoutCamera();
+      const prevBg = this.scene.background;
+      const prevFog = this.scene.fog;
+      const prevEnv = this.scene.environment;
+      const prevExposure = this.sampler.exposure;
+      const savedLights: Array<{ light: THREE.Light; intensity: number }> = [];
+      this.scene.traverse((obj) => {
+        if ((obj as THREE.Light).isLight) {
+          const light = obj as THREE.Light;
+          savedLights.push({ light, intensity: light.intensity });
+          light.intensity = 0;
+        }
+      });
+
+      const outdoors = cam.position.z > 0;
+      const clayBg = new THREE.Color(outdoors ? 0xdcdcdc : 0x383838);
+      const clayHemi = new THREE.HemisphereLight(0xffffff, 0x707070, 0.95);
+      const clayKey = new THREE.DirectionalLight(0xffffff, 2.2);
+      clayKey.castShadow = false;
+      const camFwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+      const camRight = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+      const camUp = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+      clayKey.target.position.copy(cam.position).addScaledVector(camFwd, 12);
+      clayKey.position
+        .copy(clayKey.target.position)
+        .addScaledVector(camRight, -24)
+        .addScaledVector(camUp, 26)
+        .addScaledVector(camFwd, -18);
+
+      const clayOverride = applyClayOverrides(this.scene, this.clayMaterials);
+      try {
+        this.scene.background = clayBg;
+        this.scene.fog = null;
+        this.scene.environment = null;
+        this.sampler.exposure = 1.0;
+        this.scene.add(clayHemi);
+        this.scene.add(clayKey);
+        this.scene.add(clayKey.target);
+        pixels = this.sampler.draw(
+          this.jitters,
+          (j, target) => {
+            cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
+            this.renderer.setRenderTarget(target);
+            const callsBefore = counts.render.calls;
+            const trisBefore = counts.render.triangles;
+            this.renderer.render(this.scene, cam);
+            if (j.index === 0) {
+              callsASample = counts.render.calls - callsBefore;
+              trisASample = counts.render.triangles - trisBefore;
+            }
+          },
+          true,
+          read,
+        );
+      } finally {
+        this.scene.remove(clayHemi);
+        this.scene.remove(clayKey);
+        this.scene.remove(clayKey.target);
+        clayHemi.dispose();
+        clayKey.dispose();
+        clayOverride.restore();
+        for (const entry of savedLights) {
+          entry.light.intensity = entry.intensity;
+        }
+        this.scene.background = prevBg;
+        this.scene.fog = prevFog;
+        this.scene.environment = prevEnv;
+        this.sampler.exposure = prevExposure;
       }
     } else {
       pixels = this.sampler.draw(this.jitters, (j, target) => {
@@ -2017,6 +2117,42 @@ export class Engine {
   }
   still(view: string): FrameResult & { view: string } {
     if (this.sceneKind === 'blockout') {
+      if (view.endsWith('.clay')) {
+        const baseView = view.slice(0, -'.clay'.length);
+        this.clayDrawActive = true;
+        try {
+          const r = this.still(baseView);
+          return { ...r, view };
+        } finally {
+          this.clayDrawActive = false;
+        }
+      }
+      if (view === 'camp.fit') {
+        this.setPhase4View('camp.test');
+        this.setCamera([23.671, -0.098, 55.922], [19.28, -1.504, 47.048], 51.23);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'bridge.fit') {
+        this.setUnitTestView('bridge.test');
+        this.setCamera(BRIDGE_FIT_CAMERA.p, BRIDGE_FIT_CAMERA.lookAt, BRIDGE_FIT_CAMERA.vfovDeg);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'keyroom.fit') {
+        this.setUnitTestView('keyroom.test');
+        this.setCamera(KEYROOM_FIT_CAMERA.p, KEYROOM_FIT_CAMERA.lookAt, KEYROOM_FIT_CAMERA.vfovDeg);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'scorpion.fit') {
+        this.setPhase3View('scorpion.test');
+        const s09 = FILM_SHOTS.find((shot) => shot.id === 'S09');
+        if (!s09) throw new Error('scorpion.fit requires S09 in FILM_SHOTS');
+        this.setCamera(s09.endPos, s09.endLookAt, s09.vfovDeg);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (view === 'msg-bright' || view === 'msg-dark') {
         this.setReadingTestView(view);
         const r = this.drawBlockoutFrame(true);
@@ -2058,105 +2194,6 @@ export class Engine {
         m.treasuryChestOpened = true;
         this.syncBlockoutVisuals();
         this.setCamera([...spec.p], [...spec.lookAt], spec.vfovDeg);
-        const r = this.drawBlockoutFrame(true);
-        return { ...r, view };
-      }
-      if (view === 'hands.test.nohands') {
-        // Exact hands.test camera & lighting with hands and held tools hidden, for true A/B frame-time measurement
-        this.setPhase3View('hands.test');
-        if (this.blockout) {
-          this.blockout.handsPair.left.root.visible = false;
-          this.blockout.handsPair.right.root.visible = false;
-        }
-        const r = this.drawBlockoutFrame(true);
-        return { ...r, view };
-      }
-      if (view === 'hands.clay') {
-        // Plain matte grey clay pass of hands + torch + prybar at exact hands.test camera for judging size, silhouette, and finger wrap
-        this.setPhase3View('hands.test');
-        if (this.blockout) {
-          const clayMat = new THREE.MeshStandardMaterial({
-            color: new THREE.Color('#7a7a7a'),
-            roughness: 0.82,
-            metalness: 0.0,
-          });
-          const { handsPair, torchAsset, toolMeshes } = this.blockout;
-          torchAsset.update(0, false); // hide flame/sparks/smoke for pure geometry clay check
-          const applyClay = (obj: THREE.Object3D | undefined): void => {
-            if (!obj) return;
-            obj.traverse((child) => {
-              if ((child as THREE.Mesh).isMesh) {
-                const m = child as THREE.Mesh;
-                if (
-                  m.name === 'torch_flame_outer' ||
-                  m.name === 'torch_flame_core' ||
-                  m.name === 'torch_smoke_plume' ||
-                  m.name === 'torch_sparks' ||
-                  m.name === 'torch_ember_bed'
-                ) {
-                  m.visible = false;
-                  return;
-                }
-                m.material = clayMat;
-              }
-            });
-          };
-          applyClay(handsPair.root);
-          applyClay(torchAsset.root);
-          applyClay(toolMeshes.get('prybar'));
-          // Balanced neutral studio lighting (no blown-out point light) so clay contours, knuckles, straps & rivets read crisply
-          const torchLight = this.ensureCarriedTorchLight();
-          torchLight.intensity = 0.0;
-          const clayKey = new THREE.DirectionalLight('#f4f6fa', 1.55);
-          clayKey.position.set(-1.1, 1.8, 1.4);
-          this.scene.add(clayKey);
-          const clayRim = new THREE.DirectionalLight('#cfd8e6', 0.55);
-          clayRim.position.set(1.4, 0.8, -0.8);
-          this.scene.add(clayRim);
-          const clayAmb = new THREE.AmbientLight('#9aa0aa', 0.36);
-          this.scene.add(clayAmb);
-        }
-        const r = this.drawBlockoutFrame(true);
-        return { ...r, view };
-      }
-      if (view === 'hands.test.lit') {
-        // Same hands.test walker view, with the gallery's six wall torches lit as in the Review Stop 1 clip
-        this.setPhase3View('hands.test');
-        if (this.walkSim) {
-          this.walkSim.state.mechanisms.galleryTorchesLit = [...LOOK_SAMPLE_TORCHES_LIT];
-          this.syncBlockoutVisuals();
-          this.mountToolsInHands(PHASE3_STILL_TICK / this.config.clock.tickHz);
-          this.syncCarriedTorchAndHands();
-        }
-        const r = this.drawBlockoutFrame(true);
-        return { ...r, view };
-      }
-      if (view === 'hands.holder') {
-        // One frame of the torch being taken from its forged iron wall holder (`holder_gallery` on near-left pillar)
-        this.setPhase3View('hands.test');
-        if (this.walkSim) {
-          this.walkSim.state.mechanisms.galleryTorchesLit = [...LOOK_SAMPLE_TORCHES_LIT];
-          this.syncBlockoutVisuals();
-          this.mountToolsInHands(PHASE3_STILL_TICK / this.config.clock.tickHz);
-        }
-        // Camera at walk.eyeHeightM (-1.85) facing holder_gallery ([-3.3, -2.0, -73.0], ring projects +X to ~[-3.14, -1.94, -73.0])
-        this.setCamera([-2.48, -1.85, -72.52], [-3.16, -1.95, -73.00], this.camera.fov);
-        if (this.blockout) {
-          const { handsPair, torchAsset } = this.blockout;
-          // Seat the left hand reaching forward onto the torch leather grip as the torch lifts slightly out of the iron ring
-          handsPair.root.visible = true;
-          handsPair.root.position.copy(this.camera.position);
-          handsPair.root.quaternion.copy(this.camera.quaternion);
-          handsPair.left.root.position.set(0.032, -0.21, -0.74);
-          handsPair.left.root.rotation.set(0.18, 0.22, -0.10);
-          handsPair.right.root.position.set(0.24, -0.22, -0.52);
-          handsPair.right.root.rotation.set(0.26, -0.34, 0.16);
-          torchAsset.root.position.set(-0.010, 0.032, -0.006);
-          torchAsset.root.rotation.set(-0.14, 0.0, 0.04);
-          handsPair.root.updateMatrixWorld(true);
-          torchAsset.update(PHASE3_STILL_TICK / this.config.clock.tickHz, true);
-          this.syncCarriedTorchAndHands();
-        }
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
@@ -2325,7 +2362,7 @@ export class Engine {
           const torchRoot = torchAsset.root;
           handsPair.left.toolMount.add(torchRoot);
           torchRoot.visible = true;
-          torchRoot.position.set(0, 0.052, 0);
+          torchRoot.position.set(0, -0.02, 0);
           torchRoot.rotation.set(-0.20, 0.0, 0.08);
           torchAsset.update(0, true);
           const brushRoot = toolMeshes.get('brush');
