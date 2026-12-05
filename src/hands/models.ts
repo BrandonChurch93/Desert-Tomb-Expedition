@@ -325,12 +325,12 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   const outerPlanes: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 3; i++) {
     const a = (i * Math.PI) / 3 + 0.14;
-    const h = 0.114 + (i % 2) * 0.012;
-    const w = 0.088 + (i % 2) * 0.008;
-    const curlX = -0.006 + (i === 1 ? -0.004 : 0.003);
-    const curlZ = i === 0 ? 0.005 : -0.004;
-    const rib = makeCurvedRibbon(w, h, 3, 6, curlX, curlZ, 0.008, -0.010, a);
-    outerPlanes.push(applyCoherentLean(rib, -0.028, 0.006, -0.010, h));
+    const h = 0.148 + (i % 2) * 0.016;
+    const w = 0.124 + (i % 2) * 0.012;
+    const curlX = -0.007 + (i === 1 ? -0.005 : 0.004);
+    const curlZ = i === 0 ? 0.006 : -0.005;
+    const rib = makeCurvedRibbon(w, h, 3, 6, curlX, curlZ, 0.010, -0.014, a);
+    outerPlanes.push(applyCoherentLean(rib, -0.032, 0.007, -0.014, h));
   }
   const outerFlameMesh = new THREE.Mesh(mergeGeometries(outerPlanes), materials.flameOuter);
   outerFlameMesh.name = 'torch_flame_outer';
@@ -341,9 +341,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   const corePlanes: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 3; i++) {
     const a = (i * Math.PI) / 3 + 0.45;
-    const hCore = 0.076;
-    const rib = makeCurvedRibbon(0.060, hCore, 2, 5, -0.004, 0.003, 0.006, -0.006, a);
-    corePlanes.push(applyCoherentLean(rib, -0.015, 0.003, -0.006, hCore));
+    const hCore = 0.104;
+    const rib = makeCurvedRibbon(0.088, hCore, 2, 5, -0.005, 0.004, 0.008, -0.010, a);
+    corePlanes.push(applyCoherentLean(rib, -0.018, 0.004, -0.010, hCore));
   }
   const coreFlameMesh = new THREE.Mesh(mergeGeometries(corePlanes), materials.flameCore);
   coreFlameMesh.name = 'torch_flame_core';
@@ -351,13 +351,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Thin curling grey smoke wisps rising & leaning cleanly above the flame tip (visible at t = 0, T-A)
+  // Full curling warm-grey smoke wisps rising & leaning cleanly above the flame tip (visible at t = 0, T-A)
   const smokePlanes: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 3; i++) {
     const a = (i * Math.PI) / 3 + 0.25;
-    const hSmoke = 0.165;
-    const rib = makeCurvedRibbon(0.092, hSmoke, 2, 6, -0.008 + (i % 2) * 0.006, 0.006, 0.009, 0.072, a);
-    smokePlanes.push(applyCoherentLean(rib, -0.042, 0.010, 0.040, hSmoke));
+    const hSmoke = 0.195;
+    const rib = makeCurvedRibbon(0.118, hSmoke, 2, 6, -0.010 + (i % 2) * 0.007, 0.007, 0.011, 0.088, a);
+    smokePlanes.push(applyCoherentLean(rib, -0.048, 0.012, 0.048, hSmoke));
   }
   const smokePlumeMesh = new THREE.Mesh(mergeGeometries(smokePlanes), materials.smokePlume);
   smokePlumeMesh.name = 'torch_smoke_plume';

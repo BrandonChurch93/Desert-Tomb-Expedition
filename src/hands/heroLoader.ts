@@ -179,23 +179,42 @@ export async function loadHeroTool(
   ]);
   disposables.push(albedo, normal, orm);
 
-  const material = new THREE.MeshStandardMaterial({
-    name: `hero_tool_${spec.id}_pbr`,
-    // Torch uses a 0.185 linear (#787878) multiplier so its 8-bit sRGB albedo map keeps 5.4x precision
-    // in dark oil-soaked burlap and near-black charcoal under the close carried flame (T-A).
-    color: spec.id === 'torch' ? new THREE.Color('#787878') : new THREE.Color('#ffffff'),
-    map: albedo,
-    normalMap: normal,
-    normalScale: new THREE.Vector2(1.0, 1.0),
-    aoMap: orm,
-    aoMapIntensity: 0.85,
-    roughnessMap: orm,
-    roughness: 1.0,
-    metalnessMap: orm,
-    metalness: 1.0,
-    emissive: new THREE.Color(0x000000),
-    emissiveIntensity: 0.0,
-  });
+  const material =
+    spec.id === 'torch'
+      ? new THREE.MeshPhysicalMaterial({
+          name: `hero_tool_${spec.id}_pbr`,
+          // Torch uses low dielectric specularIntensity (0.08) so matte oil-soaked burlap & near-black charcoal
+          // do NOT pick up Three.js's default F0=0.04 orange dielectric glare 8 cm from the carried flame,
+          // while metallic brass collar & forged iron cage (metalness ~0.9) keep full metallic reflections (T-A).
+          color: new THREE.Color('#888888'),
+          map: albedo,
+          normalMap: normal,
+          normalScale: new THREE.Vector2(1.0, 1.0),
+          aoMap: orm,
+          aoMapIntensity: 0.90,
+          roughnessMap: orm,
+          roughness: 1.0,
+          metalnessMap: orm,
+          metalness: 1.0,
+          specularIntensity: 0.08,
+          emissive: new THREE.Color(0x000000),
+          emissiveIntensity: 0.0,
+        })
+      : new THREE.MeshStandardMaterial({
+          name: `hero_tool_${spec.id}_pbr`,
+          color: new THREE.Color('#ffffff'),
+          map: albedo,
+          normalMap: normal,
+          normalScale: new THREE.Vector2(1.0, 1.0),
+          aoMap: orm,
+          aoMapIntensity: 0.85,
+          roughnessMap: orm,
+          roughness: 1.0,
+          metalnessMap: orm,
+          metalness: 1.0,
+          emissive: new THREE.Color(0x000000),
+          emissiveIntensity: 0.0,
+        });
   // carried beside the flame: brass and gold roll off under the top of the grade instead of clipping to flat yellow
   applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE);
   disposables.push(material);
