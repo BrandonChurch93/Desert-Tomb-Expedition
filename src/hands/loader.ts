@@ -7,7 +7,7 @@ import { isPartStandIn } from '../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { HandGripPose, HandSide } from './models';
 import { HANDS_UNDER_BASKET_SHARE, NEAR_LIGHT_KNEE_CEILING, applyNearLightKnee } from './nearLightKnee';
-import { createCanvasCuffTextures, createLeatherTextures } from './textures';
+import { createCanvasCuffTextures } from './textures';
 
 export const HANDS_ASSETS_BASE_URL = '/assets/hands';
 
@@ -135,27 +135,26 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Warm terracotta-flesh tint under #ff9838 firelight: shifts Lab hue >=10 deg redder than R17's yellow 58.7 deg,
-        // keeps median L* in 30..50, >L*70 under 5%, natural chroma, and deep knuckle/crease contrast (R18 item 1)
-        color: new THREE.Color('#a87066'),
+        // Warm sun-weathered working-man's skin (effective own sRGB #987f70 with hands_albedo.png #a69a90):
+        // Under #ff9838 (16 cd): median L* 35..50, C* 22..38, hue 45..60 deg, <=5% >C*50, <5% >L*70
+        color: new THREE.Color('#e8c6b2'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(2.65, 2.65),
+        normalScale: new THREE.Vector2(2.85, 2.85),
         aoMap: orm,
-        aoMapIntensity: 2.65,
+        aoMapIntensity: 2.85,
         roughnessMap: orm,
-        roughness: 0.90,
+        roughness: 0.88,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.28,
+        specularIntensity: 0.24,
         envMapIntensity: 0.28,
         sheen: 0.0,
       });
-      // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form;
-      // Ruling B: shader-only sleeve/floor bounce on camera side of hands (0 when torch is out or not carried)
-      applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
+      // held beside the flame: soft luminance ceiling (0.28) + perceptual near-flame chroma roll-off (0.56)
+      applyNearLightKnee(material, 0.28, HANDS_UNDER_BASKET_SHARE, 'hand', 0.56);
 
-      // Dusty, worn uneven-weave canvas sleeve cuff with dirt at cuffs/folds & frayed hem threads (Round 16 item 6)
+      // Dusty, worn uneven-weave canvas sleeve cuff with dirt at cuffs/folds & stitched hem (R19 item 2)
       const canvasTex = createCanvasCuffTextures(20261205, 256);
       for (const t of [canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap]) {
         if (t) {
@@ -171,46 +170,36 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       }
       const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
-        // Worn expedition khaki / dull olive canvas: neutral cool-olive tint keeps C* < 20 and L* < skin under firelight (R18 item 2)
-        color: new THREE.Color('#686c68'),
+        // Worn khaki / dull olive canvas under #ff9838: lit-side median L* 18..32 (< skin), C* 8..20, bold >=8 L* wrist folds
+        color: new THREE.Color('#9a9474'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(0.75, 0.75),
+        normalScale: new THREE.Vector2(1.85, 1.85),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.96,
         metalness: 0.0,
         specularIntensity: 0.05,
-        envMapIntensity: 0.20,
+        envMapIntensity: 0.22,
       });
-      applyNearLightKnee(canvasCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
+      applyNearLightKnee(canvasCuffMaterial, 0.26, 0.34, 'hand', 0.42);
 
-      // Matte worn dark oiled leather wrist cuff (`kit/sheets/hands.md`, Materials)
-      const leatherTex = createLeatherTextures(20261205, 256, false);
-      for (const t of [leatherTex.map, leatherTex.normalMap, leatherTex.roughnessMap]) {
-        if (t) {
-          t.wrapS = THREE.RepeatWrapping;
-          t.wrapT = THREE.RepeatWrapping;
-          t.repeat.set(3, 2);
-          t.needsUpdate = true;
-        }
-      }
+      // Same-cloth stitched cuff hem band at the wrist (matches sleeve canvas with crisp stitch seam)
       const leatherCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_leather_pbr',
-        color: new THREE.Color('#443224'),
-        map: leatherTex.map,
-        normalMap: leatherTex.normalMap,
-        normalScale: new THREE.Vector2(0.22, 0.22),
-        roughnessMap: leatherTex.roughnessMap,
-        roughness: 0.90,
+        color: new THREE.Color('#888266'),
+        map: canvasTex.map,
+        normalMap: canvasTex.normalMap,
+        normalScale: new THREE.Vector2(1.45, 1.45),
+        roughnessMap: canvasTex.roughnessMap,
+        roughness: 0.96,
         metalness: 0.0,
-        specularIntensity: 0.14,
-        envMapIntensity: 0.24,
+        specularIntensity: 0.05,
+        envMapIntensity: 0.22,
       });
-      applyNearLightKnee(leatherCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
+      applyNearLightKnee(leatherCuffMaterial, 0.26, 0.34, 'hand', 0.42);
 
       const extraTextures: THREE.Texture[] = [
         canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap,
-        leatherTex.map, leatherTex.normalMap, leatherTex.roughnessMap,
       ].filter((t): t is THREE.DataTexture => Boolean(t));
 
       return { material, canvasCuffMaterial, leatherCuffMaterial, textures: [albedo, normal, orm, ...extraTextures] };

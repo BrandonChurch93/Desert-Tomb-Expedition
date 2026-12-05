@@ -535,17 +535,17 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       if (stitchDash > 0.5) k *= 0.76;
       if (frayMask > 0.5) k = Math.min(1.0, k * 1.20);
 
-      // Worn expedition khaki / dull olive canvas with stitched hem bands near cuff edges (R18 item 2, C* < 20, zero grid)
-      const hemLineA = Math.exp(-Math.pow((v - 0.10) / 0.014, 2));
-      const hemLineB = Math.exp(-Math.pow((v - 0.90) / 0.014, 2));
-      const cuffStitch = Math.sin(u * Math.PI * 44.0) > 0.1 ? 1.0 : 0.0;
-      const stitchDark = (hemLineA + hemLineB) * (0.28 + 0.42 * cuffStitch);
-      const dustLift = Math.max(0, dust - 0.52) * 22.0 * foldWave;
+      // Worn expedition khaki / dull olive canvas with crisp stitched hem bands near cuff edges (R19 item 2)
+      const hemLineA = Math.exp(-Math.pow((v - 0.10) / 0.012, 2));
+      const hemLineB = Math.exp(-Math.pow((v - 0.90) / 0.012, 2));
+      const cuffStitch = Math.sin(u * Math.PI * 48.0) > 0.05 ? 1.0 : 0.0;
+      const stitchDark = (hemLineA + hemLineB) * (0.38 + 0.50 * cuffStitch);
+      const dustLift = Math.max(0, dust - 0.50) * 28.0 * foldWave;
       const o = (y * size + x) * 4;
-      const sMul = 1.0 - 0.36 * stitchDark;
-      albedo[o] = clampByte((112 * k + dustLift * 0.92) * sMul);
-      albedo[o + 1] = clampByte((118 * k + dustLift * 0.96) * sMul);
-      albedo[o + 2] = clampByte((122 * k + dustLift * 1.00) * sMul);
+      const sMul = 1.0 - 0.48 * stitchDark;
+      albedo[o] = clampByte((158 * k + dustLift * 0.92) * sMul);
+      albedo[o + 1] = clampByte((168 * k + dustLift * 0.96) * sMul);
+      albedo[o + 2] = clampByte((174 * k + dustLift * 1.00) * sMul);
       albedo[o + 3] = 255;
 
       const rVal = clampByte((0.90 + (1 - clothGrain) * 0.07 + grime * 0.03) * 255);

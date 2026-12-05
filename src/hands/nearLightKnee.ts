@@ -33,7 +33,7 @@ const FRAG_MARK = '#include <opaque_fragment>';
  * and the basket shades the fist under it; the point light that stands in for the flame knows no basket, so the
  * hands take this share of it instead. Re-tuned in Round 13 for the ruled 16 cd / 11.5 m / decay 2.0 torch.
  */
-export const HANDS_UNDER_BASKET_SHARE = 0.23;
+export const HANDS_UNDER_BASKET_SHARE = 0.17;
 
 /** The same for the tools carried beside the flame (basket, shaft, blade), re-tuned at 16 cd / 11.5 m / decay 2.0. */
 export const TOOLS_BESIDE_FLAME_SHARE = 0.19;
@@ -43,13 +43,12 @@ export const TORCH_BOUNCE_MAX_SHARE = 0.25;
 
 /**
  * Shader-only approximation gains (Ruling B), tuned for the fuller head-height flame at 16 cd / 11.5 m / decay 2.0:
- * - headBurnGain: warm flame glow catching the torch head's rim, upper straps, and woven canvas folds near the mouth.
- * - bounceGain: restrained sleeve & floor bounce (lower on hands so dark inter-finger creases hold at hands.test),
- *   strictly <= 0.25 of the lit-side single-light contribution.
+ * - headBurnGain: warm flame glow lighting the tan charred cloth between the dark forged-iron straps (L* 25..45 vs straps < 15).
+ * - bounceGain: restrained sleeve & floor bounce (strictly <= 0.25 of the lit-side single-light contribution).
  */
-export const TORCH_HEAD_BURN_GAIN = 0.58;
-export const HANDS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.045;
-export const TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.065;
+export const TORCH_HEAD_BURN_GAIN = 0.72;
+export const HANDS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.070;
+export const TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.055;
 
 export type TorchSelfLightRole = 'none' | 'hand' | 'tool' | 'torch';
 
@@ -141,10 +140,12 @@ export function applyNearLightKnee(
   ceiling: number = NEAR_LIGHT_KNEE_CEILING,
   share = 1,
   role: TorchSelfLightRole = 'none',
+  chromaKeep = 1,
 ): void {
   const uniform = { value: ceiling };
   const shareUniform = { value: flameBurning ? share : 1 };
   const burningUniform = { value: flameBurning ? 1 : 0 };
+  const chromaKeepUniform = { value: chromaKeep };
   const headBurnGain = role === 'torch' ? TORCH_HEAD_BURN_GAIN : 0;
   const bounceGain =
     role === 'hand'
@@ -161,13 +162,14 @@ export function applyNearLightKnee(
   material.userData.nearLightKneeCeiling = ceiling;
   material.userData.nearLightShare = share;
   material.userData.torchSelfLightRole = role;
-  material.customProgramCacheKey = () => `near_light_knee_v2_${role}`;
+  material.customProgramCacheKey = () => `near_light_knee_v3_${role}_${chromaKeep.toFixed(2)}`;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNearLightKnee = uniform;
     shader.uniforms.uNearLightShare = shareUniform;
     shader.uniforms.uTorchBurning = burningUniform;
     shader.uniforms.uTorchHeadBurnGain = headBurnUniform;
     shader.uniforms.uTorchBounceGain = bounceUniform;
+    shader.uniforms.uChromaKeep = chromaKeepUniform;
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -189,6 +191,7 @@ uniform float uNearLightShare;
 uniform float uTorchBurning;
 uniform float uTorchHeadBurnGain;
 uniform float uTorchBounceGain;
+uniform float uChromaKeep;
 varying vec3 vTorchSelfLocalPos;
 varying vec3 vTorchSelfWorldNormal;
 void main() {`,
@@ -200,21 +203,32 @@ void main() {`,
   if (uTorchBurning > 0.5) {
     vec3 baseAlb = diffuseColor.rgb;
     if (uTorchHeadBurnGain > 0.0) {
-      float topThirdEmber = smoothstep(0.205, 0.278, vTorchSelfLocalPos.y);
-      float rimUp = 0.42 + 0.58 * max(0.0, normalize(vTorchSelfWorldNormal).y);
-      float burnW = topThirdEmber * rimUp;
-      // Warm flame-lit glow illuminating strictly the torch head's upper third while lower two-thirds stay dark iron/linen (R17 item 2)
-      vec3 rimAlb = max(baseAlb * 1.45, vec3(0.24, 0.14, 0.07));
-      outgoingLight += rimAlb * uTorchHeadBurnGain * burnW * vec3(1.0, 0.56, 0.20);
-      // Subtle downward-grazing bounce on wood shaft & brass collar so shaft reads as dark weathered wood, never a black silhouette (R18 item 3)
-      float shaftMask = 1.0 - smoothstep(0.155, 0.175, vTorchSelfLocalPos.y);
-      outgoingLight += max(baseAlb, vec3(0.05, 0.035, 0.022)) * 0.34 * shaftMask * vec3(1.0, 0.68, 0.38);
+      // Torch head (local Y 0.166..0.275): flame lights the tan charred cloth between the straps to L* 25..45
+      // while the dark forged-iron straps & rivets stay strictly under L* 15 (R19 item 3).
+      float headBand = smoothstep(0.166, 0.180, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.268, 0.285, vTorchSelfLocalPos.y));
+      float albLuma = dot(baseAlb, vec3(0.299, 0.587, 0.114));
+      float clothMask = smoothstep(0.055, 0.125, albLuma);
+      float ironMask = headBand * (1.0 - clothMask);
+      // Keep forged iron straps dark (< L* 15) so >= 3 straps read cleanly against flame-lit tan cloth
+      outgoingLight *= mix(1.0, 0.32, ironMask);
+      float heightGrad = 0.72 + 0.28 * smoothstep(0.175, 0.260, vTorchSelfLocalPos.y);
+      outgoingLight += baseAlb * clothMask * headBand * heightGrad * uTorchHeadBurnGain * vec3(1.0, 0.64, 0.26);
+      // Dull antique brass collar (local Y 0.125..0.176): warm antique brass hue 70..90 deg, C* > 25, L* < 60 (never pale yellow-cream)
+      float collarMask = smoothstep(0.125, 0.135, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.164, 0.176, vTorchSelfLocalPos.y));
+      outgoingLight = mix(outgoingLight, min(outgoingLight, vec3(0.16, 0.11, 0.03)) + baseAlb * 0.38 * vec3(1.0, 0.68, 0.14), collarMask);
+      // Subtle downward-grazing bounce on dark weathered shaft below collar
+      float shaftMask = 1.0 - smoothstep(0.124, 0.135, vTorchSelfLocalPos.y);
+      outgoingLight += max(baseAlb, vec3(0.04, 0.028, 0.018)) * 0.24 * shaftMask * vec3(1.0, 0.68, 0.36);
     }
     if (uTorchBounceGain > 0.0) {
       float sleeveBounce = max(0.0, normalize(vNormal).z) * 0.72;
       float floorBounce = max(0.0, -normalize(vTorchSelfWorldNormal).y) * 0.45;
       float bounceW = min(1.0, sleeveBounce + floorBounce);
-      outgoingLight += baseAlb * uTorchBounceGain * bounceW * vec3(1.0, 0.78, 0.58);
+      outgoingLight += baseAlb * uTorchBounceGain * bounceW * vec3(1.0, 0.86, 0.72);
+    }
+    if (uChromaKeep < 0.999) {
+      float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+      outgoingLight = mix(vec3(lum), outgoingLight, uChromaKeep);
     }
   }
   float kneeMax = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);
