@@ -33,7 +33,7 @@ export const GALLERY_SCATTER = {
   base: 0.014,
   low: 0.7,
   lowHeightM: 0.42,
-  mound: 0.008,
+  mound: 0.004,
   fall: 0.05,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
   forward: 0.3,
