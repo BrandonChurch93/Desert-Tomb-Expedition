@@ -281,31 +281,31 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const warmShift = (bHash2 - 0.5) * 0.02;
 
     if (isMortar) {
-      out[0] = 96 + grain * 10;
-      out[1] = 92 + grain * 9;
-      out[2] = 86 + grain * 8;
+      out[0] = 58 + grain * 8;
+      out[1] = 55 + grain * 8;
+      out[2] = 52 + grain * 7;
       return {
-        roughness: 0.95,
-        height: 0.56 + micro * 0.04,
+        roughness: 0.96,
+        height: 0.44 + micro * 0.04,
       };
     }
 
     const shade =
       bTone *
-      (0.96 +
-        (macro - 0.5) * 0.04 +
-        (strata - 0.5) * 0.06 +
-        (grain - 0.5) * 0.06 +
-        tooling * 0.6 -
-        grime * 0.65 -
-        hairlineCrack * 0.70 -
-        cornerChip * 0.65 -
-        edgeWear * 0.55 -
-        pit * 0.18);
-    // Grey-brown sooty sandstone so near walls read cool grey-brown and firelight carries the warmth near bowls (S06)
-    out[0] = (138 + warmShift * 8) * shade + (micro - 0.5) * 5;
-    out[1] = (135 + warmShift * 4) * shade + (micro - 0.5) * 5;
-    out[2] = (130 - warmShift * 4) * shade + (micro - 0.5) * 4;
+      (0.95 +
+        (macro - 0.5) * 0.08 +
+        (strata - 0.5) * 0.08 +
+        (grain - 0.5) * 0.08 +
+        tooling * 0.7 -
+        grime * 0.85 -
+        hairlineCrack * 0.85 -
+        cornerChip * 0.80 -
+        edgeWear * 0.65 -
+        pit * 0.24);
+    // Cool neutral grey-brown sooty sandstone so shadowed near walls read nearly grey (C* ~14-15) and far fires bring the warmth (S06)
+    out[0] = (128 + warmShift * 6) * shade + (micro - 0.5) * 6;
+    out[1] = (128 + warmShift * 3) * shade + (micro - 0.5) * 6;
+    out[2] = (128 - warmShift * 3) * shade + (micro - 0.5) * 5;
     return {
       roughness: Math.min(0.98, 0.86 + (1 - grain) * 0.09 + cornerChip * 0.12 + pit * 0.10),
       height: Math.max(
@@ -379,17 +379,17 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     }
 
     const base =
-      1.00 +
-      (mottling - 0.5) * 0.16 +
-      (grain - 0.5) * 0.10 -
-      stain * 0.52 -
-      darkPatch * 0.46 -
-      edgeShadow * 0.70 +
-      paleScuff;
-    // Worn grey-tan limestone slabs (NOT pale cream — S06: D1 L~48.7 C~19, D2 L~60.6 C~21)
-    out[0] = 186 * base + (fine - 0.5) * 5;
-    out[1] = 182 * base + (fine - 0.5) * 5;
-    out[2] = 178 * base + (fine - 0.5) * 4;
+      0.98 +
+      (mottling - 0.5) * 0.22 +
+      (grain - 0.5) * 0.14 -
+      stain * 0.68 -
+      darkPatch * 0.58 -
+      edgeShadow * 0.82 +
+      paleScuff * 0.5;
+    // Worn dusty grey-brown limestone slabs (NOT pale cream — S06: D1 L~48.5 C~19, D2 L~61.3 C~21.8)
+    out[0] = 152 * base + (fine - 0.5) * 7;
+    out[1] = 146 * base + (fine - 0.5) * 7;
+    out[2] = 138 * base + (fine - 0.5) * 6;
     return {
       roughness: Math.min(0.98, 0.84 + fine * 0.06 + stain * 0.08),
       height: Math.max(0.32, 0.78 + (mottling - 0.5) * 0.08 + (grain - 0.5) * 0.06 - gougeDepth - edgeShadow * 0.4),
@@ -556,51 +556,51 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       return { roughness: 0.56 + micro * 0.14, height: 0.46 + grain * 0.14 };
     }
 
-    // Half-sun boss in the same aged olive-brass metal (subtle warm lift, NOT bright yellow gold — S06)
-    const isSunHub = rad < 0.22 && dy >= 0;
+    // Prominent round burnished antique gold hub boss (Item C, S06)
+    const isSunHub = rad < 0.24 && dy >= 0;
     if (isSunHub) {
-      const bevel = Math.min(1, rad / 0.22);
-      const collarRing = rad > 0.204 ? 1.0 : 0.0;
-      const dome = (1.02 - bevel * 0.14 - collarRing * 0.24) * (0.94 + grain * 0.10);
-      out[0] = 138 * dome;
-      out[1] = 116 * dome;
-      out[2] = 62 * dome;
-      return { roughness: 0.36 + grain * 0.08 + collarRing * 0.14, height: collarRing > 0 ? 0.40 : 0.82 - bevel * 0.10 };
+      const bevel = Math.min(1, rad / 0.24);
+      const collarRing = rad > 0.222 ? 1.0 : 0.0;
+      const dome = (1.06 - bevel * 0.16 - collarRing * 0.34) * (0.94 + grain * 0.10);
+      out[0] = 228 * dome;
+      out[1] = 184 * dome;
+      out[2] = 74 * dome;
+      return { roughness: 0.26 + grain * 0.08 + collarRing * 0.18, height: collarRing > 0 ? 0.38 : 0.88 - bevel * 0.10 };
     }
 
-    // Thin bright honed cutting edge LINE along outer crescent (rad > 0.945 bevel, bright honed line at rad > 0.968 — NOT a broad cream band! S06)
-    const isCuttingEdge = rad > 0.945 && dy > 0.03;
+    // Thin bright honed cutting edge LINE along outer crescent (rad > 0.948 bevel, bright honed line at rad > 0.968 — NO thick black rim! S06)
+    const isCuttingEdge = rad > 0.948 && dy > 0.03;
     if (isCuttingEdge) {
-      const edgeT = Math.min(1, (rad - 0.945) / 0.055);
+      const edgeT = Math.min(1, (rad - 0.948) / 0.052);
       const isHonedLine = rad > 0.968 ? Math.min(1, (rad - 0.968) / 0.032) : 0.0;
-      const polish = 0.54 + edgeT * 0.16 + isHonedLine * 0.34 + (micro - 0.5) * 0.04;
-      out[0] = 148 * polish;
-      out[1] = 150 * polish;
-      out[2] = 146 * polish;
-      return { roughness: 0.56 - isHonedLine * 0.08 + micro * 0.04, height: 0.72 - edgeT * 0.16 };
+      const polish = 0.62 + edgeT * 0.18 + isHonedLine * 0.36 + (micro - 0.5) * 0.04;
+      out[0] = 186 * polish;
+      out[1] = 178 * polish;
+      out[2] = 160 * polish;
+      return { roughness: 0.38 - isHonedLine * 0.10 + micro * 0.04, height: 0.76 - edgeT * 0.14 };
     }
 
-    // Heavy dark forged bronze plate, nearly black where shadowed, with engraved rays that catch firelight (S06)
-    const rayCount = 13;
+    // Heavy dark bronze plate, nearly black where shadowed, with 15 deep-engraved sunburst rays catching warm firelight (S06)
+    const rayCount = 15;
     const rayPhase = ((ang / Math.PI) * rayCount) % 1.0;
-    const inRayBand = rad >= 0.22 && rad <= 0.945 && dy > 0.03;
-    const grooveW = Math.max(0.024, 0.040 * (1.0 - (rad - 0.22) * 0.28));
+    const inRayBand = rad >= 0.24 && rad <= 0.948 && dy > 0.03;
+    const grooveW = Math.max(0.026, 0.046 * (1.0 - (rad - 0.24) * 0.26));
     const darkGroove = inRayBand && rayPhase < grooveW ? 1.0 - rayPhase / grooveW : 0.0;
-    const catchBevel = inRayBand && rayPhase > 1.0 - grooveW * 1.65 ? (rayPhase - (1.0 - grooveW * 1.65)) / (grooveW * 1.65) : 0.0;
+    const catchBevel = inRayBand && rayPhase > 1.0 - grooveW * 1.75 ? (rayPhase - (1.0 - grooveW * 1.75)) / (grooveW * 1.75) : 0.0;
 
-    // Heavy dark aged bronze body (B0 med L ~24, B1 med L ~18) with fire-catching engraved sunburst rays
+    // Deep dark aged bronze body (B0 med L ~22, B1 med L ~20) with bright golden fire-catching sunburst ridges
     const dent = micro < 0.14 && grain < 0.44 ? (0.14 - micro) * 0.9 : 0.0;
-    const patinaVar = 0.86 + grain * 0.20 - dent * 0.10;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.46) * 0.24;
-    const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.30);
+    const patinaVar = 0.84 + grain * 0.22 - dent * 0.10;
+    const edgeDark = 1.0 - Math.max(0, rad - 0.44) * 0.32;
+    const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.42);
 
-    const baseR = 128 * k;
+    const baseR = 132 * k;
     const baseG = 108 * k;
-    const baseB = 64 * k;
-    const bevelR = 206 * (0.94 + grain * 0.06);
-    const bevelG = 166 * (0.94 + grain * 0.06);
-    const bevelB = 88 * (0.94 + micro * 0.06);
-    const bevelMix = catchBevel * 0.78;
+    const baseB = 60 * k;
+    const bevelR = 224 * (0.94 + grain * 0.06);
+    const bevelG = 178 * (0.94 + grain * 0.06);
+    const bevelB = 78 * (0.94 + micro * 0.06);
+    const bevelMix = catchBevel * 0.84;
     out[0] = baseR * (1 - bevelMix) + bevelR * bevelMix;
     out[1] = baseG * (1 - bevelMix) + bevelG * bevelMix;
     out[2] = baseB * (1 - bevelMix) + bevelB * bevelMix;

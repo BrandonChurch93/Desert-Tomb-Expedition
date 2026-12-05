@@ -76,9 +76,13 @@ export function createBridgeMaterials(
 
   const shaftVoid = new THREE.MeshStandardMaterial({
     name: 'bridge_shaft_void',
-    color: 0x040404,
-    roughness: 0.99,
+    map: atlas.chasmWall.map,
+    normalMap: atlas.chasmWall.normalMap,
+    normalScale: new THREE.Vector2(0.75, 0.75),
+    color: 0x5c5854,
+    roughness: 0.96,
     metalness: 0.0,
+    vertexColors: true,
   });
 
   const ledgeStone = new THREE.MeshStandardMaterial({
