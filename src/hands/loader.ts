@@ -137,7 +137,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         name: 'explorer_hands_mpfb_pbr',
         // Neutral warm-stone tint so the painted anatomical tone map (redder knuckles/fingertips, paler nails,
         // cooler subcutaneous mottling, darker joint creases) reads under #ff9838 firelight instead of one flat orange
-        color: new THREE.Color('#c2b6ac'),
+        color: new THREE.Color('#aa9b90'),
         map: albedo,
         normalMap: normal,
         normalScale: new THREE.Vector2(1.85, 1.85),

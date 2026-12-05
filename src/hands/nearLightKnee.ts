@@ -220,13 +220,16 @@ void main() {`,
       vec3 nWorld = normalize(vTorchSelfWorldNormal);
       float topWrap = clamp(0.38 + 0.62 * nWorld.y, 0.10, 1.0);
       float camShade = clamp(0.30 + 0.70 * max(0.0, nView.z), 0.14, 1.0);
-      float headMask = smoothstep(0.164, 0.178, vTorchSelfLocalPos.y);
-      float collarMask = smoothstep(0.110, 0.122, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.158, 0.168, vTorchSelfLocalPos.y));
-      float shaftMask = 1.0 - smoothstep(0.112, 0.124, vTorchSelfLocalPos.y);
+      float headMask = smoothstep(0.166, 0.178, vTorchSelfLocalPos.y);
+      float rimMask = smoothstep(0.156, 0.161, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.167, 0.173, vTorchSelfLocalPos.y));
+      float collarMask = smoothstep(0.110, 0.120, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.154, 0.160, vTorchSelfLocalPos.y));
+      float shaftMask = 1.0 - smoothstep(0.112, 0.122, vTorchSelfLocalPos.y);
+      // Keep the rolled rim darker than the wide dull brass collar band (no pale-cream rim blowout under direct flame)
+      outgoingLight *= mix(1.0, 0.22, rimMask);
       // Flame-from-above directional falloff: upper turns catch stronger flame light, lower turns & folds fall off
       float headFalloff = 0.42 + 0.92 * smoothstep(0.172, 0.256, vTorchSelfLocalPos.y);
       outgoingLight += baseAlb * headMask * topWrap * camShade * headFalloff * 0.92 * vec3(1.0, 0.64, 0.28);
-      outgoingLight += baseAlb * collarMask * clamp(0.45 + 0.45 * nWorld.y, 0.15, 0.90) * camShade * 0.64 * vec3(1.0, 0.72, 0.36);
+      outgoingLight += baseAlb * collarMask * clamp(0.48 + 0.42 * nWorld.y, 0.18, 0.90) * camShade * 0.88 * vec3(1.0, 0.72, 0.36);
       outgoingLight += baseAlb * shaftMask * camShade * 0.58 * vec3(1.0, 0.64, 0.30);
     }
     if (uIsHandRole > 0.5) {
