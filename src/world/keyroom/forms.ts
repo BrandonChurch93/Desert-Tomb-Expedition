@@ -60,7 +60,7 @@ export const KEYROOM_FORMS = {
      * with it (share taken from blue, 0.4 of it from green), the rim that lies in the joint (share of the block's
      * colour left), and the lining of the doorways. All at or under 1: a tone only ever darkens the stone.
      */
-    blockToneSpan: 0.3,
+    blockToneSpan: 0.42,
     blockHueSpan: 0.12,
     rimShade: 0.42,
     revealTone: 0.9,

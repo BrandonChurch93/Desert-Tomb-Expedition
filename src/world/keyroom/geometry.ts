@@ -1142,10 +1142,19 @@ export function buildKeyroomGeometry(
   thread([-2.64, -1.36, -68.56], [-2.68, -1.9, -68.51], 0.02);
   thread([-2.7, -1.34, -69.2], [-2.9, -1.34, -68.75], 0.07);
   // look round 3: webs in the corners as S07 shows them (threads spanning a corner, a few across them)
+  let webCount = 0;
+  const webJig = (): number => {
+    webCount++;
+    const v = Math.sin(webCount * 127.1 + 311.7) * 43758.5453;
+    return v - Math.floor(v);
+  };
   const fan = (c: [number, number, number], a: [number, number, number], b: [number, number, number], n: number, r0: number, r1: number): void => {
     for (let i = 0; i < n; i++) {
       const r = r0 + ((r1 - r0) * i) / Math.max(1, n - 1);
-      thread([c[0] + a[0] * r, c[1] + a[1] * r, c[2] + a[2] * r], [c[0] + b[0] * r, c[1] + b[1] * r, c[2] + b[2] * r], 0.04 + 0.02 * (i % 3));
+      // look round 5 (S07: ragged webs): each thread ends where it will, none evenly spaced, some slack
+      const ra = r * (0.72 + 0.6 * webJig());
+      const rb = r * (0.72 + 0.6 * webJig());
+      thread([c[0] + a[0] * ra, c[1] + a[1] * ra, c[2] + a[2] * ra], [c[0] + b[0] * rb, c[1] + b[1] * rb, c[2] + b[2] * rb], 0.02 + 0.1 * webJig() * webJig());
     }
     const m: [number, number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
     thread([c[0] + m[0] * r0 * 0.3, c[1] + m[1] * r0 * 0.3, c[2] + m[2] * r0 * 0.3], [c[0] + m[0] * r1, c[1] + m[1] * r1, c[2] + m[2] * r1], 0.02);
@@ -1227,10 +1236,10 @@ export function buildKeyroomGeometry(
         ] as const) {
           const row = (a: number): { y: number; half: number; c: number } => {
             const tt = a / steps;
-            const broken = 0.55 + 0.45 * keyroomNoise3(si * 3.7 + 1.1, tt * 5.0, ax * 2.3, 4421);
+            const broken = 0.2 + 0.8 * keyroomNoise3(si * 3.7 + 1.1, tt * 9.0, ax * 2.3, 4421);
             return {
               y: top + (KEYROOM_BOUNDS.floorLevel - top) * tt,
-              half: (sw * (0.7 + 1.6 * tt * tt)) / 2,
+              half: (sw * (0.4 + 1.2 * tt * tt)) / 2,
               c: KEYROOM_LOOK.sandStreamGain * Math.min(1, tt * 6) * broken * (0.75 + 0.6 * tt),
             };
           };

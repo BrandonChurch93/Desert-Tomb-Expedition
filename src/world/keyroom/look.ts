@@ -40,11 +40,11 @@ export const KEYROOM_LOOK = {
     floor: [0.235, 0.19, 0.125],
     shelf: [0.262, 0.235, 0.199],
     slab: [0.3, 0.269, 0.226],
-    pedestal: [0.28, 0.252, 0.212],
-    door: [0.25, 0.225, 0.19],
+    pedestal: [0.2, 0.178, 0.148],
+    door: [0.21, 0.189, 0.16],
   } as Readonly<Record<'wall' | 'floor' | 'shelf' | 'slab' | 'pedestal' | 'door', readonly [number, number, number]>>,
   /** The bottom of the joints between the walls' facing blocks: dark. */
-  jointTint: 0x241c14,
+  jointTint: 0x130f0b,
   /** Dust lying in the floor's joints (S07): paler than the flags. */
   floorDustTint: 0x33291c,
   /** Grey clay stills: the two fires' light, white, at this share of full (so the form reads and nothing burns out). */
@@ -67,9 +67,17 @@ export const KEYROOM_LOOK = {
   flameCoreHex: [0xfff8dc, 0xffd878, 0xff9426] as readonly [number, number, number],
   /** A flame is brighter than the stone it lights: the core's and the outer body's colours times these (before the picture's tone curve). */
   flameGain: [3.0, 1.8] as readonly [number, number],
+  /** Look round 5: the plume's crest across its card (a floor and a span; the shared plume has 0.30 and 0.62). */
+  flameCrest: [0.62, 0.38] as readonly [number, number],
+  /** Look round 5: where across its card the plume's sides fall away (the shared plume has 0.45 to 1.0): a narrower flame. */
+  flameSide: [0.16, 0.78] as readonly [number, number],
+  /** Look round 5: the share of the card's height at which the flame begins (the torch's head stands at about 0.23 of it). */
+  flameRoot: [0.17, 0.26] as readonly [number, number],
+  /** Look round 5 (S07): the blue of the flame's root, linear. It is fire: it goes out with the flame. */
+  flameRootBlueLinear: [0.18, 0.42, 1.6] as readonly [number, number, number],
   /** Hanging dust before the far door: number of soft puffs, the opacity of one, and the share of the fire colour. */
   doorHazePuffs: 34,
-  doorHazeOpacity: 0.034,
+  doorHazeOpacity: 0.018,
   doorHazeShare: 0.6,
   /** Lift (linear RGB) on the baked dark bronze of the key and the gear pair, toward S07's lit green crust. */
   heroPatinaLift: [1.3, 1.5, 1.2] as readonly [number, number, number],
@@ -96,7 +104,7 @@ export const KEYROOM_LOOK = {
    * (three side by side, two high, of its 4 m by 3 m); each gives back this share of what the two fires throw on it.
    * No lamp: it is worked out from the two fires alone, carries their colour and goes out with them.
    */
-  wallBounceReflectance: 0.28,
+  wallBounceReflectance: 0.32,
   /** Shafts of the right torch's light in the hanging dust: where each ends and how wide it is there (m). */
   shaftTargets: [
     [-2.2, -2.1, -69.2, 0.34],
@@ -121,7 +129,7 @@ export const KEYROOM_LOOK = {
     [0.87, -68.9, 0.12],
   ] as ReadonlyArray<readonly [number, number, number]>,
   /** How much fuller a stream of sand is than a ray through dust (the two lie in one mesh, one material). */
-  sandStreamGain: 7.0,
+  sandStreamGain: 3.2,
   /** The spikes' bronze (linear RGB over the bronze sheet): bare brown metal, verdigris crust, pale streaks. */
   /** Round 4: dark aged bronze, almost black-green, matt; dull pale verdigris in streaks only (S07). */
   spikeBronzeLinear: [0.14, 0.11, 0.06] as readonly [number, number, number],
@@ -140,7 +148,7 @@ export const KEYROOM_LOOK = {
   bankInsetM: 0.2,
   bankDensityPerM: 3.0,
   /** The same on the spikes themselves (a spike deep in the bank stands in its neighbours' shadow). */
-  bankSelfDensityPerM: 0.5,
+  bankSelfDensityPerM: 0.25,
   /** Bronze behind the left wall's face (the gears in their recess) keeps this share of the fires' light. */
   bronzeRecessShare: 0.9,
   /**
@@ -175,7 +183,7 @@ export const KEYROOM_LOOK = {
   /** Round 4: soot and grime inside the gear recess (share of the stone's colour left). */
   recessSoot: 0.85,
   /** Look round 3: pocks a thumb wide (S07's stone is pitted): how deep they stand in the hewn height (share). */
-  hewnPock: 0.14,
+  hewnPock: 0.09,
   fireLightOutM: 0.12,
   fireLightUpM: 0.02,
   /** Round 3: the key stands on its ray tips and bit, leaning back (S07). Round 2 laid it flat (0) on the lead's word. Radians from flat. */

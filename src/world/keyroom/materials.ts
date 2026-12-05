@@ -239,6 +239,19 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     flameCore.uniforms[k].value.multiplyScalar(KEYROOM_LOOK.flameGain[0]);
     flameOuter.uniforms[k].value.multiplyScalar(KEYROOM_LOOK.flameGain[1]);
   }
+  // look round 5 (S07: a tall flame with a blue root on the torch's head): this unit's own copies of the plume's
+  // program stand taller and narrower and begin at the torch's head, not under it; the outer body is blue at its
+  // root. Only the text of these two materials is changed; the shared file is untouched.
+  for (const m of [flameCore, flameOuter]) {
+    m.fragmentShader = m.fragmentShader
+      .replace('float crest = 0.30 + 0.62 *', `float crest = ${KEYROOM_LOOK.flameCrest[0].toFixed(3)} + ${KEYROOM_LOOK.flameCrest[1].toFixed(3)} *`)
+      .replace('smoothstep(0.45, 1.0, abs(x))', `smoothstep(${KEYROOM_LOOK.flameSide[0].toFixed(3)}, ${KEYROOM_LOOK.flameSide[1].toFixed(3)}, abs(x))`)
+      .replace('alpha *= uOpacity;', `alpha *= uOpacity * smoothstep(${KEYROOM_LOOK.flameRoot[0].toFixed(3)}, ${KEYROOM_LOOK.flameRoot[1].toFixed(3)}, y);`);
+  }
+  flameOuter.fragmentShader = flameOuter.fragmentShader.replace(
+    'alpha *= uOpacity',
+    `col = mix(col, vec3(${KEYROOM_LOOK.flameRootBlueLinear.map((v) => v.toFixed(3)).join(', ')}), (1.0 - smoothstep(${KEYROOM_LOOK.flameRoot[1].toFixed(3)}, ${(KEYROOM_LOOK.flameRoot[1] + 0.14).toFixed(3)}, y)) * (1.0 - smoothstep(0.08, 0.42, abs(x))));\n    alpha *= uOpacity`,
+  );
 
   // Thin grey web threads (look round 2): plain matte grey, no sheet
   const webThread = new THREE.MeshStandardMaterial({ name: 'keyroom_web_thread', color: 0xa39e92, roughness: 1, metalness: 0 });
