@@ -531,8 +531,8 @@ function buildSingleBladeGeometry(
       const ry = topY - 0.022 - Math.sin(a) * midR;
       const rayGeo = pinUvs(
         new THREE.CylinderGeometry(0.004, isPrimary ? 0.022 : 0.015, rLen, 3),
-        0.5,
-        0.10,
+        0.36,
+        0.50,
       );
       parts.push({
         geometry: rayGeo,
@@ -677,13 +677,13 @@ export function buildBridgeGeometry(
         const vx = posAttr.getX(i);
         const vy = posAttr.getY(i);
         const vz = posAttr.getZ(i);
-        // Chasm walls sink rapidly into pure black below y = -3.50 (black by y = -5.60, S06)
+        // Chasm walls fade smoothly down into the dark (y = -3.50 down to -7.40, no hard black cut, S06)
         const pitFactor =
           vy >= -3.50
             ? 1.0
-            : vy <= -5.60
-              ? 0.004
-              : 0.004 + 0.996 * Math.pow((vy - -5.60) / 2.10, 2.25);
+            : vy <= -7.40
+              ? 0.006
+              : 0.006 + 0.994 * Math.pow((vy - -7.40) / 3.90, 1.65);
         // Smooth upper fade above the fire pools into dark upper corners (y > 0.20, S06)
         const topFactor =
           vy <= 0.20
@@ -856,7 +856,7 @@ export function buildBridgeGeometry(
       { x: 1.88, z: -55.02, w: 1.56, d: 1.84, h: 0.14, ry: -0.004, rx: 0.002, seed: 53 },
     ];
     for (const s of nearSlabs) {
-      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 2, 1, 2);
+      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 4, 1, 4);
       const p = box.getAttribute('position');
       const uv = box.getAttribute('uv');
       for (let i = 0; i < p.count; i++) {
@@ -865,15 +865,27 @@ export function buildBridgeGeometry(
         let vz = p.getZ(i);
         const edgeX = Math.abs(vx) / (s.w * 0.5);
         const edgeZ = Math.abs(vz) / (s.d * 0.5);
-        // Clean flat-topped slabs with crisp bevelled joints (NO wavy edges!)
-        if (vy > 0 && Math.max(edgeX, edgeZ) > 0.96) {
-          vy -= 0.014;
+        // Worn weathered flagstones with chipped edges, shallow surface dips & cracked bevels (S06)
+        if (vy > 0) {
+          const wearWave =
+            Math.sin((vx + s.x) * 4.2 + s.seed) * Math.cos((vz + s.z) * 3.8 - s.seed * 0.7) * 0.009;
+          vy += wearWave;
+          if (Math.max(edgeX, edgeZ) > 0.92) {
+            const chip =
+              0.014 + 0.014 * Math.max(0, Math.sin(vx * 7.5 + vz * 6.3 + s.seed * 1.9));
+            vy -= chip;
+            if (edgeZ > 0.94 && vz < 0) {
+              // Chipped brink along the chasm drop edge
+              vz += 0.018 * Math.max(0, Math.cos(vx * 6.4 + s.seed));
+            }
+          }
         }
         p.setXYZ(i, vx, vy, vz);
         if (uv) {
           uv.setXY(i, (vx + s.x + 2.75) / 2.2, (vz + s.z + 56.0) / 2.2);
         }
       }
+      box.computeVertexNormals();
       if (uv) uv.needsUpdate = true;
       parts.push({
         geometry: box,
@@ -976,32 +988,25 @@ export function buildBridgeGeometry(
     addBox(parts, [1.06, -2.18, -64.90], [0.20, 2.68, 0.18]);
     addBox(parts, [-1.06, -3.40, -64.86], [0.26, 0.24, 0.24]);
     addBox(parts, [1.06, -3.40, -64.86], [0.26, 0.24, 0.24]);
-    // Raised gilded lintel frieze panel with stepped upper/lower relief rails beneath the cavetto cornice
-    addBox(parts, [0, -0.96, -64.90], [2.32, 0.24, 0.16]);
-    addBox(parts, [0, -0.82, -64.84], [2.42, 0.08, 0.22]);
-    // Deep curved concave Egyptian cavetto cornice & bold torus roll moulding crowning the gilded surround under the sun disc (S06)
-    parts.push({
-      geometry: new THREE.CylinderGeometry(0.068, 0.068, 2.38, 10),
-      matrix: makeTransform(0, -1.04, -64.82, 0, 0, Math.PI * 0.5),
-    });
+    // Flat monumental gilded lintel frieze panel beneath a subtle cornice (no glowing yellow shelf band, S06)
+    addBox(parts, [0, -0.96, -64.92], [2.28, 0.24, 0.12]);
+    // Compact stepped Egyptian cornice crowning the gilded surround under the sun disc (S06)
     const cavettoShape = new THREE.Shape();
     cavettoShape.moveTo(0, 0);
-    cavettoShape.lineTo(0.26, 0);
-    // Deep concave sweeping upward flare (Egyptian cavetto curve, compact so sun disc sits cleanly inside frame)
-    cavettoShape.quadraticCurveTo(0.30, 0.20, 0.48, 0.30);
-    cavettoShape.lineTo(0.48, 0.38);
-    cavettoShape.lineTo(0, 0.38);
+    cavettoShape.lineTo(0.14, 0);
+    cavettoShape.quadraticCurveTo(0.18, 0.14, 0.24, 0.24);
+    cavettoShape.lineTo(0.24, 0.30);
+    cavettoShape.lineTo(0, 0.30);
     cavettoShape.closePath();
     const cavettoGeo = new THREE.ExtrudeGeometry(cavettoShape, {
-      depth: 2.52,
+      depth: 2.38,
       bevelEnabled: false,
-      curveSegments: 10,
+      curveSegments: 8,
     });
-    cavettoGeo.translate(0, 0, -1.26);
-    // ExtrudeGeometry extrudes along +Z; rotateY(-PI/2) puts width along X and profile depth along +Z (toward bridge)
+    cavettoGeo.translate(0, 0, -1.19);
     parts.push({
       geometry: cavettoGeo,
-      matrix: makeTransform(0, -1.04, -65.06, 0, -Math.PI * 0.5, 0),
+      matrix: makeTransform(0, -1.00, -64.96, 0, -Math.PI * 0.5, 0),
     });
     // Rear gilded surround trim (keyroom/gallery-looking-back side, z = -65.96)
     addBox(parts, [-0.76, -2.2, -65.96], [0.32, 2.6, 0.08]);
@@ -1194,7 +1199,7 @@ export function buildBridgeGeometry(
       }),
     );
 
-    // Sculpted S06 wide shallow bronze dishes on short sturdy curved tripod legs (rim at y = -2.84 m, wide 1.12 m diameter)
+    // Sculpted S06 wide shallow bronze dishes on sturdy curved tripod legs (rim at y = -2.68 m, wide 1.16 m diameter)
     const parts: GeometryPart[] = [];
     for (const b of bowls) {
       const [fx, fy, fz] = b.centre;
@@ -1202,46 +1207,46 @@ export function buildBridgeGeometry(
       // Wide shallow bronze saucer profile via LatheGeometry (clean curved belly, wide flared rolled rim)
       const dishPts: THREE.Vector2[] = [
         new THREE.Vector2(0.0, 0.0),
-        new THREE.Vector2(0.24, 0.02),
-        new THREE.Vector2(0.42, 0.09),
-        new THREE.Vector2(0.53, 0.19),
-        new THREE.Vector2(0.57, 0.24),
-        new THREE.Vector2(0.54, 0.25),
-        new THREE.Vector2(0.46, 0.16),
-        new THREE.Vector2(0.26, 0.06),
+        new THREE.Vector2(0.25, 0.02),
+        new THREE.Vector2(0.44, 0.10),
+        new THREE.Vector2(0.55, 0.21),
+        new THREE.Vector2(0.59, 0.26),
+        new THREE.Vector2(0.56, 0.27),
+        new THREE.Vector2(0.47, 0.17),
+        new THREE.Vector2(0.27, 0.06),
         new THREE.Vector2(0.0, 0.04),
       ];
       const dishSeg = Math.min(rSeg, 18);
       parts.push({
         geometry: new THREE.LatheGeometry(dishPts, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.42, fz),
+        matrix: makeTransform(fx, baseY + 0.56, fz),
       });
-      // Heavy rolled bronze rim lip at y = -2.83 m
+      // Heavy rolled bronze rim lip at y = -2.68 m
       parts.push({
-        geometry: new THREE.TorusGeometry(0.56, 0.036, 5, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.66, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.58, 0.040, 5, dishSeg),
+        matrix: makeTransform(fx, baseY + 0.82, fz, Math.PI * 0.5, 0, 0),
       });
-      // Forged collar ring under saucer belly + short stretcher ring
+      // Forged collar ring under saucer belly + mid stretcher ring
       parts.push({
-        geometry: new THREE.TorusGeometry(0.32, 0.024, 4, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.42, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.34, 0.026, 4, dishSeg),
+        matrix: makeTransform(fx, baseY + 0.56, fz, Math.PI * 0.5, 0, 0),
       });
       parts.push({
-        geometry: new THREE.TorusGeometry(0.36, 0.020, 4, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.18, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.38, 0.022, 4, dishSeg),
+        matrix: makeTransform(fx, baseY + 0.24, fz, Math.PI * 0.5, 0, 0),
       });
-      // Three short sturdy splayed bronze legs with lion-paw feet (0.44 m tall, matching S06)
+      // Three sturdy splayed bronze legs with lion-paw feet (0.58 m tall, matching S06)
       for (let leg = 0; leg < 3; leg++) {
         const ang = (leg / 3) * Math.PI * 2 + Math.PI * 0.16;
-        const lx = fx + Math.cos(ang) * 0.35;
-        const lz = fz + Math.sin(ang) * 0.35;
+        const lx = fx + Math.cos(ang) * 0.36;
+        const lz = fz + Math.sin(ang) * 0.36;
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.042, 0.056, 0.44, 6),
-          matrix: makeTransform(lx, baseY + 0.22, lz, Math.sin(ang) * 0.20, 0, -Math.cos(ang) * 0.20),
+          geometry: new THREE.CylinderGeometry(0.044, 0.060, 0.58, 6),
+          matrix: makeTransform(lx, baseY + 0.29, lz, Math.sin(ang) * 0.20, 0, -Math.cos(ang) * 0.20),
         });
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.062, 0.080, 0.06, 6),
-          matrix: makeTransform(fx + Math.cos(ang) * 0.41, baseY + 0.03, fz + Math.sin(ang) * 0.41),
+          geometry: new THREE.CylinderGeometry(0.066, 0.084, 0.07, 6),
+          matrix: makeTransform(fx + Math.cos(ang) * 0.43, baseY + 0.035, fz + Math.sin(ang) * 0.43),
         });
       }
     }
@@ -1339,8 +1344,8 @@ export function buildBridgeGeometry(
     const parts: GeometryPart[] = [];
     for (const b of [BRIDGE_SOLIDS.leftFireBowl, BRIDGE_SOLIDS.rightFireBowl]) {
       parts.push({
-        geometry: new THREE.CylinderGeometry(0.49, 0.40, 0.09, rSeg),
-        matrix: makeTransform(b.centre[0], b.centre[1] + 0.16, b.centre[2]),
+        geometry: new THREE.CylinderGeometry(0.51, 0.42, 0.10, rSeg),
+        matrix: makeTransform(b.centre[0], b.centre[1] + 0.36, b.centre[2]),
       });
     }
     // Small ember bed in near oil basin + thin burning oil strip recessed inside the left stone gutter trough
@@ -1364,16 +1369,16 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 14. Soft corner gossamer cobwebs only (lower-left, lower-right, upper corners — no scratches across frame, S06)
+  // 14. Soft corner gossamer cobwebs only (near bottom-left & bottom-right corners + sparse upper-left corner, S06)
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      // Soft lower-left & lower-right corner wisps tucked into the threshold-to-jamb corners (S06)
-      { pos: [-1.62, -3.18, -54.68], rot: [0.14, 0.58, -0.10], size: [0.85, 0.75] },
-      { pos: [1.62, -3.18, -54.68], rot: [0.14, -0.58, 0.10], size: [0.85, 0.75] },
-      // Soft upper-left and upper-right wall/pillar corners flanking the capitals
-      { pos: [-2.12, 0.42, -61.8], rot: [-0.14, 0.62, 0.16], size: [0.88, 0.76] },
-      { pos: [2.12, 0.42, -61.8], rot: [-0.14, -0.62, -0.16], size: [0.88, 0.76] },
+      // Delicate lower-left & lower-right threshold-to-wall corner wisps matching S06
+      { pos: [-2.18, -3.14, -55.05], rot: [0.16, 0.56, -0.14], size: [1.05, 0.88] },
+      { pos: [2.18, -3.14, -55.05], rot: [0.16, -0.56, 0.14], size: [1.05, 0.88] },
+      // Sparse upper-left & upper-right wall/pillar corner wisps
+      { pos: [-2.15, 0.36, -62.2], rot: [-0.14, 0.62, 0.16], size: [0.92, 0.78] },
+      { pos: [2.15, 0.36, -62.2], rot: [-0.14, -0.62, -0.16], size: [0.92, 0.78] },
     ];
     for (const w of webConfigs) {
       parts.push({
@@ -1417,9 +1422,9 @@ export function buildBridgeGeometry(
   const deckPlanks: BreakablePlankRig[] = [];
   for (const plank of BRIDGE_PLANKS) {
     const parts: GeometryPart[] = [];
-    // Flat-topped thick worn sandstone bridge slab (0.40 m thick) with crisp straight broken edges & 75 mm dark gaps (S06)
+    // Thick worn sandstone bridge slab (0.40 m thick) with chipped irregular edges, scars, cracks & 75 mm dark joints (S06)
     const slabLen = plank.length - 0.075;
-    const slabGeo = new THREE.BoxGeometry(plank.width, plank.thickness, slabLen, 3, 1, 3);
+    const slabGeo = new THREE.BoxGeometry(plank.width, plank.thickness, slabLen, 6, 2, 5);
     const sp = slabGeo.getAttribute('position');
     const pSeed = plank.index * 19 + 7;
     for (let i = 0; i < sp.count; i++) {
@@ -1428,20 +1433,31 @@ export function buildBridgeGeometry(
       let vz = sp.getZ(i);
       const nx = vx / (plank.width * 0.5);
       const nz = vz / (slabLen * 0.5);
-      // Crisp broken corner notches & straight bevelled arris (NO wavy outline!)
-      if (vy > 0 && Math.max(Math.abs(nx), Math.abs(nz)) > 0.96) {
-        vy -= 0.016;
-        if (Math.abs(nx) > 0.96 && Math.abs(nz) > 0.96) {
-          const cornerChip = ((pSeed + (nx > 0 ? 3 : 0) + (nz > 0 ? 5 : 0)) % 3) === 0;
-          if (cornerChip) {
-            vy -= 0.024;
-            vx -= Math.sign(vx) * 0.026;
+      if (vy > 0) {
+        // Subtle worn center tread + weathered surface undulations + diagonal blade-scar gouge
+        const wear = -0.012 * Math.exp(-nx * nx * 2.4) + Math.sin(vx * 5.2 + vz * 4.1 + pSeed) * 0.008;
+        const scarDist = Math.abs((nx + 0.15) * 0.8 + nz * 0.55 - ((pSeed % 5) - 2) * 0.16);
+        const scarDip = scarDist < 0.14 ? -0.014 * (1 - scarDist / 0.14) : 0;
+        vy += wear + scarDip;
+        // Chipped bevelled edges & broken corner notches visible even in grey clay
+        if (Math.max(Math.abs(nx), Math.abs(nz)) > 0.88) {
+          const edgeChip = 0.016 + 0.016 * Math.max(0, Math.sin(vx * 8.4 + vz * 7.1 + pSeed));
+          vy -= edgeChip;
+          if (Math.abs(nx) > 0.90) {
+            vx -= Math.sign(vx) * (0.010 + 0.020 * Math.max(0, Math.cos(vz * 6.5 + pSeed * 1.7)));
+          }
+          if (Math.abs(nx) > 0.92 && Math.abs(nz) > 0.92) {
+            const cornerChip = ((pSeed + (nx > 0 ? 3 : 0) + (nz > 0 ? 5 : 0)) % 2) === 0;
+            if (cornerChip) {
+              vy -= 0.026;
+              vx -= Math.sign(vx) * 0.032;
+            }
           }
         }
       }
       sp.setXYZ(i, vx, vy, vz);
     }
-    // Keep BoxGeometry's crisp flat-plane normals (flat-topped worn slabs!)
+    slabGeo.computeVertexNormals();
     parts.push({ geometry: slabGeo, matrix: new THREE.Matrix4() });
     // Recessed underside stone keel rib for architectural weight
     addBox(parts, [0, -plank.thickness * 0.5 - 0.06, 0], [plank.width * 0.72, 0.12, plank.length - 0.22]);

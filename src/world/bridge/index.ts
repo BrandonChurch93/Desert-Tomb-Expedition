@@ -325,11 +325,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
       const s = spec.flameScale;
       const isBowl = spec.kind === 'fireBowl';
-      // Wide shallow dish rim sits at y = -2.84 m (firePoint.y = -2.76 m -> start flames cleanly at y = -2.82 m so rim reads clearly)
-      const yLift = isBowl ? -0.02 : spec.kind === 'oilGutter' ? 0.08 : -0.02;
-      const widthMul = isBowl ? 0.66 : 0.72;
-      const heightMul = isBowl ? 0.96 : 0.72;
-      const coreBoost = isBowl ? 0.50 : 0.72;
+      // Wide shallow dish rim sits at y = -2.68 m (firePoint.y = -2.76 m -> start flames at y = -2.70 m, flame_h / bowl_w ~ 0.78 matching S06)
+      const yLift = isBowl ? 0.06 : spec.kind === 'oilGutter' ? 0.08 : -0.02;
+      const widthMul = isBowl ? 0.58 : 0.72;
+      const heightMul = isBowl ? 0.72 : 0.72;
+      const coreBoost = isBowl ? 0.54 : 0.72;
       tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift, spec.firePoint[2]);
       tmpScale.set(
         (1.0 + n2 * 0.08) * s * widthMul * coreBoost,
