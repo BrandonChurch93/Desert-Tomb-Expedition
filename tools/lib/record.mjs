@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpus, totalmem, hostname, platform, arch, release } from 'node:os';
 import { mkdirSync, writeFileSync, readFileSync, statfsSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -20,19 +20,56 @@ function walk(dir, out) {
     if (statSync(p).isDirectory()) walk(p, out); else out.push(p);
   }
 }
-/** One hash over every file that decides a pixel: src/, public/, index.html, the configs and the world data. */
+/** Directories whose every file is an input to `npm run build` (`dist/`). */
+export const BUILD_INPUT_DIRS = ['src', 'public', 'config', 'world', 'parts'];
+
+/** Individual root and build-pipeline files read by `npm run build` (`dist/`). */
+export const BUILD_INPUT_FILES = [
+  'index.html',
+  'package.json',
+  'package-lock.json',
+  'tsconfig.json',
+  'vite.config.ts',
+  'tools/build.mjs',
+  'tools/lib/config.mjs',
+  'tools/lib/notices.mjs',
+  'tools/lib/record.mjs',
+];
+
+/** One hash over every file the build reads: src/, public/, config/, world/, parts/, index.html, configs, and build pipeline. */
 export function codeHash(root = ROOT) {
+  const seen = new Set();
   const files = [];
-  for (const dir of ['src', 'public']) {
+  const add = (abs) => {
+    if (!seen.has(abs)) {
+      seen.add(abs);
+      files.push(abs);
+    }
+  };
+  for (const dir of BUILD_INPUT_DIRS) {
     const abs = join(root, dir);
-    if (existsSync(abs)) walk(abs, files);
+    if (existsSync(abs)) {
+      const found = [];
+      walk(abs, found);
+      for (const f of found) add(f);
+    }
   }
-  for (const f of ['index.html', 'config/showcase.json', 'config/look.json', 'world/layout.json', 'package-lock.json', 'vite.config.ts']) {
+  for (const f of BUILD_INPUT_FILES) {
     const abs = join(root, f);
-    if (existsSync(abs)) files.push(abs);
+    if (existsSync(abs)) add(abs);
   }
+  files.sort((a, b) => relative(root, a).localeCompare(relative(root, b)));
   const h = createHash('sha256');
-  for (const f of files) { h.update(f.slice(root.length)); h.update('\0'); h.update(readFileSync(f)); }
+  for (const f of files) {
+    const rel = relative(root, f).split('\\').join('/');
+    const buf = readFileSync(f);
+    h.update(rel);
+    h.update('\0');
+    h.update(String(buf.length));
+    h.update('\0');
+    h.update(buf);
+    h.update('\0');
+  }
   return h.digest('hex');
 }
 export function machine() {
@@ -47,14 +84,14 @@ export function mountainTime() {
   return new Intl.DateTimeFormat('en-US', { timeZone: 'America/Boise', dateStyle: 'medium', timeStyle: 'long' }).format(new Date());
 }
 export function baseRecord(extra = {}) {
-  const dirty = git(['status', '--porcelain', '--', 'src', 'public', 'index.html', 'config', 'world', 'tools', 'package-lock.json']);
+  const dirty = git(['status', '--porcelain', '--', 'src', 'public', 'index.html', 'config', 'world', 'parts', 'tools', 'package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts']);
   return {
     project: 'Desert Tomb Expedition',
     madeAtMountainTime: mountainTime(),
     commit: git(['rev-parse', 'HEAD']),
     branch: git(['rev-parse', '--abbrev-ref', 'HEAD']),
     workingTreeClean: dirty === '',
-    codeHash: codeHash(),
+    codeHash: extra.codeHash ?? codeHash(),
     machine: machine(),
     ...extra,
   };

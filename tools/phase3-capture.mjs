@@ -8,7 +8,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, sta
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openSession, writePng, args, nowS } from './lib/session.mjs';
-import { OUT, ROOT } from './lib/record.mjs';
+import { OUT, ROOT, baseRecord, writeJson } from './lib/record.mjs';
 
 const CLIP_WIDTH = 1280;
 const CLIP_HEIGHT = 720;
@@ -263,15 +263,15 @@ export async function main() {
       const t0 = nowS();
       await session.call('still', 'gallery.look');
       const enc = openVideoEncoder(galleryClipPath, CLIP_WIDTH, CLIP_HEIGHT, fps);
-      const p0 = [0.047, -1.911, -70.048];
+      const p0 = [0.0, -2.014, -71.277];
       const p1 = [0.0, -1.85, -83.5];
-      const l0 = [-0.011, -1.001, -80.006];
+      const l0 = [0.0, -0.918, -81.217];
       const l1 = [0.0, -1.65, -96.0];
       for (let i = 0; i < clipFrames; i++) {
         const t = smoothstep(i / Math.max(1, clipFrames - 1));
         const pos = lerp3(p0, p1, t);
         const lookAt = lerp3(l0, l1, t);
-        await session.call('setCamera', pos, lookAt, 56.35);
+        await session.call('setCamera', pos, lookAt, 61.84);
         await session.call('draw');
         const px = await session.pixels();
         await enc.writeFrame(px.data);
@@ -312,7 +312,16 @@ export async function main() {
       const sz = statSync(p).size;
       if (sz <= 0) throw new Error(`Output file is empty: ${p}`);
     }
-    console.log(`Phase 3 capture complete: ${outputs.length} files in ${(nowS() - tStart).toFixed(2)} s`);
+    const captureRecord = baseRecord({
+      what: 'tools/phase3-capture.mjs',
+      codeHash: session.code,
+      tier,
+      seed,
+      outputs: outputs.map((p) => p.slice(OUT.length - 8)),
+      elapsedSeconds: Math.round((nowS() - tStart) * 100) / 100,
+    });
+    writeJson(join(PHASE3_OUT, 'capture-record.json'), captureRecord);
+    console.log(`Phase 3 capture complete: ${outputs.length} files in ${(nowS() - tStart).toFixed(2)} s (code ${session.code})`);
   } finally {
     await session.close();
   }
