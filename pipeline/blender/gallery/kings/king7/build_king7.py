@@ -105,7 +105,7 @@ EYE_RIM = float(os.environ.get("K7_EYE_RIM", "0.0003" if EYE_GROOVE <= 0.0 else 
 JAW_DROP = float(os.environ.get("K7_JDROP", "0.0045"))  # round 10: the jaw's lower edge beside the chin comes down by this (fraction of H)
 JAW_IN = -0.19        # the jaw's width against the base's (below zero widens): the sheet's jaw is strong, 0.082 H just above the chin; the base's was 0.065 H
 DOME_TOP = 0.963     # the cap\'s dome top, fraction of H
-ARM_DIAM = (0.067, 0.052)  # upper arm and forearm, thickness as fractions of H (the sheet's heavy arms)
+ARM_DIAM = (float(os.environ.get("K7_ARM_U", "0.067")), float(os.environ.get("K7_ARM_F", "0.052")))  # pass I: by env;  # upper arm and forearm, thickness as fractions of H (the sheet's heavy arms)
 SHRUG = 12.0            # degrees: the collar bones raised, so the shoulders stand square
 SKULL_IN = 0.26        # the skull above the brows drawn in, so the ring is the sheet's width
 BLADE_LEAF = float(os.environ.get("K7_BLADE_LEAF", "0.80"))  # round 16: the leaf's fullness (the power of the curve from the greatest breadth to the point; 0: round 14's eight sections)
@@ -120,9 +120,9 @@ BLADE_GUARD = float(os.environ.get("K7_BLADE_GUARD", "1.02"))  # round 14: the g
 BLADE_ROLL_L = math.radians(float(os.environ.get("K7_BLADE_ROLL_L", "8.0")))  # round 15: the blade at the sheet's left is rolled about its own axis, its ridge outward, so its outer facet falls darker as the sheet's does (0.84 against the sheet's 0.64); at 8 degrees it read 0.73, at 14 degrees 0.75 (the take that is laid); the take is laid at 8
 BLADE_TILT = math.radians(19.0)  # each blade leans outward across its shoulder (fist near the mid chest to the sheet's tip)
 SHOULDER_TOP_OVER_JOINT = 0.058
-CAP_FULL = 0.85        # the share of the upper arm's added weight kept at the shoulder joint (a square, full cap)
+CAP_FULL = float(os.environ.get("K7_CAP_FULL", "0.85"))        # the share of the upper arm's added weight kept at the shoulder joint (a square, full cap)
 CHEST_HALF = 0.084     # half of the robe's width between the upper arms, fraction of H (the sheet shows 0.155 to 0.177 H of pattern there)
-ARM_TUCK = 0.0075      # fraction of H: the upper arm's middle drawn toward the body, so its added weight does not widen the outline (the sheet's outer edge stands straight at 0.137 H)
+ARM_TUCK = float(os.environ.get("K7_ARM_TUCK", "0.0075"))      # fraction of H: the upper arm's middle drawn toward the body, so its added weight does not widen the outline (the sheet's outer edge stands straight at 0.137 H)
 SHOULDER_DROP = 0.015   # fraction of H: with SHRUG, makes the shoulder line square and nearly level
 
 
@@ -530,8 +530,9 @@ def build():
     y_back_arm = chest_front - arm_r - 0.02           # the figure's left arm, behind
     y_front_arm = y_back_arm - 1.6 * arm_r           # the figure's right arm, in front
     wz = TH["wrists (crossing, mid)"] * H
+    ELB_X, ELB_Z = float(os.environ.get("K7_ELBOW_X", "1.0")), float(os.environ.get("K7_ELBOW_Z", "0.550"))
     P = {
-        "elbow_r": to_native(-0.114 * H, -0.17, 0.550 * H), "elbow_l": to_native(0.120 * H, -0.12, 0.550 * H),
+        "elbow_r": to_native(-0.114 * H * ELB_X, -0.17, ELB_Z * H), "elbow_l": to_native(0.120 * H * ELB_X, -0.12, ELB_Z * H),  # pass I: by env
         # each wrist lies just past the mid line, on the far side
         "wrist_r": to_native(-0.006 * H, y_front_arm, wz - 0.002 * H), "wrist_l": to_native(+0.006 * H, y_back_arm, wz - 0.002 * H),  # the wrists cross at the mid chest; the fists lie near it
     }
@@ -599,6 +600,19 @@ def build():
         v.co = to_local(v.co)
     for side in ("l", "r"):
         thicken(side)
+    # pass I: T-E's ears are large; each ear grows about its root (the weighted middle of its lower-weight ring), by env
+    EAR_K = float(os.environ.get("K7_EAR_K", "1.0"))
+    if EAR_K != 1.0:
+        for sgn in (-1.0, 1.0):
+            ev = [v for v in bm_h.verts if ear_w[v.index] > 0.05 and v.co.x * sgn > 0.0]
+            if not ev:
+                continue
+            cen = sum((v.co * ear_w[v.index] for v in ev), Vector()) / sum(ear_w[v.index] for v in ev)
+            xin = min(abs(v.co.x) for v in ev if ear_w[v.index] > 0.5)
+            root = Vector((sgn * xin, cen.y, cen.z))
+            for v in ev:
+                v.co = root + (v.co - root) * (1.0 + (EAR_K - 1.0) * min(1.0, ear_w[v.index]))
+        print("[king7] pass I: ears grown by", EAR_K)
 
     # pass G (Dec 4): mass front to back. The sheet's front view fixes the widths, not the depths; from the hall's side he read
     # as a flat post with pipe arms. Each arm's flesh is scaled in depth only (y, about its bone's axis): a full cap at the
@@ -1757,6 +1771,11 @@ def build():
         bot_fist = g + d * (lo + 0.006)
         hr = float(os.environ.get("K7_GRIP_R", "0.024"))  # pass G: grips that fill the fists
         tube(bm, [bot_fist, top_fist], [hr, hr], segs=10, mat=MAT_GOLD)  # a plain grip, hidden in the fist
+        POM_R, POM_L = float(os.environ.get("K7_POMMEL", "0.0")), float(os.environ.get("K7_HILT", "0.030"))
+        if POM_R > 0.0:  # pass I: T-E's hilts run on below the fists and end in pommels
+            pc_ = bot_fist - d * POM_L
+            tube(bm, [pc_, bot_fist + d * 0.004], [hr * 0.80, hr * 0.92], segs=10, mat=MAT_GOLD)
+            ellipsoid(bm, pc_ - d * (0.55 * POM_R), (POM_R, POM_R, POM_R), u=12, v=8, mat=MAT_GOLD)
         # round 8: does the thumb clear the grip? The nearest that the thumb's bone lines come to the grip's axis, sampled along each bone
         near = []
         for kb in (1, 2, 3):

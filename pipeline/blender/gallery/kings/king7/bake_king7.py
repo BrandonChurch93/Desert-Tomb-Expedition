@@ -727,6 +727,47 @@ def k7_displace_robe(obj, me):
                 w_ = sm(0.785, 0.835, zl) * (1.0 if zl > 0.822 else 1.0 - sm(0.050, 0.075, lat))
                 v.co.x -= FDIR * HEAD_BACK * w_
     print("[king7] depth drawn in: back", K_BACK, "front", K_FRONT, "axis x", axx, "front dir", FDIR)
+    # pass I: for the hall's low eye (1.05 m over the soles, 4.9 m off), which shows the head 0.120 of the height where T-E's level
+    # frame shows 0.140, the neck 0.049 for 0.042 and the shoulders 0.220 for 0.233 (apparent.py). Off unless the env asks:
+    # the head with its cap grows about the neck's top, the arms and shoulders stand out sideways, the chin comes down.
+    # pass I: T-E's shoulders are round (by eye and by its outline: the deltoid's top at 0.75 H near the strap, the full breadth
+    # reached by 0.71 H); ours stood as a box with a sharp corner at 0.757 H and a ledge under it (K7_SH_ROUND folded 0.685-0.725 H).
+    # K7_DELT_R (share of H): the cap's top comes down along a quarter round from the strap to the outer edge, eased out over
+    # the upper arm so that no ledge forms. K7_HIP_K: the robe's swell at the hips (across and in depth), about 0.40 H.
+    DELT_R, HIP_K = float(os.environ.get("K7_DELT_R", "0.0")) * H, float(os.environ.get("K7_HIP_K", "1.0"))
+    if DELT_R > 0.0:
+        L0 = 0.098
+        capv = [v for v in bm.verts if 0.70 < (v.co.z + 2.8) / H < 0.765 and (v.co.x - axx) * FDIR < ARM_D0]
+        lmax = max(abs(v.co.y - cy) for v in capv) / H
+        for v in bm.verts:
+            zl = (v.co.z + 2.8) / H
+            lat = abs(v.co.y - cy) / H
+            if 0.60 < zl < 0.80 and lat > L0 and (v.co.x - axx) * FDIR < ARM_D0:
+                u = min(1.0, (lat - L0) / (lmax - L0))
+                v.co.z -= DELT_R * (1.0 - math.sqrt(max(0.0, 1.0 - u * u))) * sm(0.62, 0.745, zl)
+        print("[king7] pass I: round shoulders", DELT_R, "outer edge at", lmax)
+    if HIP_K != 1.0:
+        for v in bm.verts:
+            zl = (v.co.z + 2.8) / H
+            if 0.105 < zl < 0.53:
+                k = 1.0 + (HIP_K - 1.0) * math.exp(-((zl - 0.40) / 0.10) ** 2) * (1.0 - sm(0.49, 0.53, zl)) * sm(0.105, 0.16, zl)
+                v.co.x, v.co.y = axx + (v.co.x - axx) * k, cy + (v.co.y - cy) * k
+    HEAD_K, SH_K, CHIN_DN = float(os.environ.get("K7_HEAD_K", "1.0")), float(os.environ.get("K7_SH_K", "1.0")), float(os.environ.get("K7_CHIN_DN", "0.0")) * H
+    if HEAD_K != 1.0 or SH_K != 1.0 or CHIN_DN != 0.0:
+        hd = [v for v in bm.verts if 0.80 < (v.co.z + 2.8) / H < 0.83 and abs(v.co.y - cy) < 0.05 * H]
+        hx, zp = 0.5 * (max(v.co.x for v in hd) + min(v.co.x for v in hd)), -2.8 + 0.800 * H
+        for v in bm.verts:
+            zl = (v.co.z + 2.8) / H
+            lat = abs(v.co.y - cy) / H
+            if zl > 0.775 and not (lat > 0.078 and zl < 0.845):  # not the blades' tips
+                w_ = sm(0.790, 0.812, zl) * (1.0 if zl > 0.845 else 1.0 - sm(0.070, 0.078, lat))
+                k = 1.0 + (HEAD_K - 1.0) * w_
+                v.co.x, v.co.y = hx + (v.co.x - hx) * k, cy + (v.co.y - cy) * k
+                v.co.z = zp + (v.co.z - zp) * k - CHIN_DN * sm(0.785, 0.805, zl) * (1.0 if zl > 0.845 else 1.0 - sm(0.070, 0.078, lat))
+            if SH_K != 1.0 and 0.50 < zl < 0.80:
+                w_ = sm(0.50, 0.56, zl) * (1.0 - sm(0.775, 0.80, zl)) * sm(0.045, 0.110, lat)
+                v.co.y = cy + (v.co.y - cy) * (1.0 + (SH_K - 1.0) * w_)
+        print("[king7] pass I: head", HEAD_K, "shoulders", SH_K, "chin down", CHIN_DN)
     # take 4: the hem lies lower and the foot block is shorter (the robe's lower part drawn down, the block pressed)
     HEM_OLD, HEM_NEW, Z1 = HEM_Z + 0.014, float(os.environ.get("K7_HEM_NEW", str(HEM_Z + 0.014))), 0.42 * H  # work goes on: the hem at the sheet's height again
     for v in bm.verts:

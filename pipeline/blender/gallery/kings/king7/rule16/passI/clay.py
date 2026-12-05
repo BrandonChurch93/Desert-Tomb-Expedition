@@ -74,4 +74,11 @@ if "c" in which:
     sc.render.use_border, sc.render.use_crop_to_border = True, True
     sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = 2040 / 2720, 1.0, 1.0 - 1300 / 1530, 1.0 - 150 / 1530
     sc.render.filepath = out + "_c.png"; bpy.ops.render.render(write_still=True)
+if "f" in which:
+    # the head as the close view's eye sees it (same place, a narrow lens on the head), and level from the front as T-E shows it
+    sc.render.use_border, sc.render.use_crop_to_border = False, False
+    cam("f", (-0.90, 74.50, -1.75), (cx, cy, z0 + 0.865 * H), fov_v=9.5, res=(900, 1000))
+    sc.render.filepath = out + "_f.png"; bpy.ops.render.render(write_still=True)
+    cam("g", (cx - 14.0, cy, z0 + 0.865 * H), (cx, cy, z0 + 0.865 * H), fov_v=3.3, res=(900, 1000))
+    sc.render.filepath = out + "_g.png"; bpy.ops.render.render(write_still=True)
 print("CLAY-END")
