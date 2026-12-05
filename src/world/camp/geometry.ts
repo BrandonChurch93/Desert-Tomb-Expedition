@@ -428,12 +428,19 @@ export function buildExpeditionTentGeometry(
   });
 
   // Shadowed tent interior backdrop & groundsheet (kept strictly inside lower walls so it never pokes through roof)
+  // round 6: the inside is seen through the door: a groundsheet, the far end and the walls in their own shade, set
+  // well back (it was a box and a panel 0.3 m inside the door, which read as a hard black doorway)
   const innerH = wallH * 0.92;
-  const innerBack = new THREE.BoxGeometry(w * 0.84, innerH, d * 0.84);
-  interiorParts.push({
-    geometry: innerBack,
-    matrix: toWorld(makeTransform(0, -halfH + innerH * 0.5, -0.15)),
-  });
+  {
+    const sheet = new THREE.PlaneGeometry(w * 0.84, d * 0.9);
+    sheet.rotateX(-Math.PI / 2);
+    interiorParts.push({ geometry: sheet, matrix: toWorld(makeTransform(0, -halfH + 0.012, -0.02)) });
+    for (const sx of [-1, 1]) {
+      const wall = new THREE.PlaneGeometry(d * 0.9, innerH);
+      wall.rotateY(Math.PI / 2);
+      interiorParts.push({ geometry: wall, matrix: toWorld(makeTransform(sx * (halfW - 0.12), -halfH + innerH * 0.5, -0.02)) });
+    }
+  }
 
   // The dark of the tent seen through the door, up to the ridge (a panel just inside the gable, under the roof lines)
   const innerGable = new THREE.Shape();
@@ -445,7 +452,7 @@ export function buildExpeditionTentGeometry(
   innerGable.closePath();
   interiorParts.push({
     geometry: new THREE.ShapeGeometry(innerGable),
-    matrix: toWorld(makeTransform(0, 0, halfD - 0.3)),
+    matrix: toWorld(makeTransform(0, 0, -halfD + 0.14)),
   });
 
   // Wooden ridge pole, front/rear upright poles, and 4 corner eave poles
@@ -755,7 +762,7 @@ export function buildCratesAndCansGeometry(
       });
     }
     // round 6: fuller. Loose straw heaped along the boards, standing above the rim in tufts
-    for (let i = 0; i < 520; i++) {
+    for (let i = 0; i < 300; i++) {
       const onLong = stream.next() < 0.65;
       const sign = stream.next() < 0.5 ? -1 : 1;
       const t = stream.range(-0.47, 0.47);
@@ -766,10 +773,10 @@ export function buildCratesAndCansGeometry(
       const lift = stream.range(-0.5, 0.5);
       strawParts.push({
         geometry: strand(len, stream.range(0.0012, 0.002)),
-        matrix: toWorld(makeTransform(px, h * 0.5 - 0.012 + stream.range(0, 0.03) * (1 - inFromWall / 0.07), pz, stream.range(-0.2, 0.2), stream.range(0, Math.PI), lift)),
+        matrix: toWorld(makeTransform(px, h * 0.5 - 0.03 + stream.range(0, 0.03) * (1 - inFromWall / 0.07), pz, stream.range(-0.2, 0.2), stream.range(0, Math.PI), lift)),
       });
     }
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 90; i++) {
       // round 6: many strands over the rim (were 14): laid across the rim board, their outer ends drooping down the boards
       const onLong = stream.next() < 0.65;
       const sign = stream.next() < 0.5 ? -1 : 1;
@@ -973,45 +980,50 @@ export function buildMapTableAndPropsGeometry(
     });
   }
 
-  // Flat parchment map (0.9 × 0.5 m) resting on tabletop (local y = +0.378)
-  const mapPlane = new THREE.PlaneGeometry(0.9, 0.5, 8, 4);
+  // The spread map (0.86 × 0.5 m) on the tabletop (round 6: it lies in waves, its edges lifting, so that it is seen)
+  const mapPlane = new THREE.PlaneGeometry(0.86, 0.5, 16, 8);
   mapPlane.rotateX(-Math.PI / 2);
   const mp = mapPlane.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < mp.count; i++) {
     const mx = mp.getX(i);
     const mz = mp.getZ(i);
     // Gentle paper curl at corners
-    const curl = Math.pow(Math.abs(mx) / 0.45, 3) * 0.012 + Math.sin(mx * 8 + mz * 5) * 0.003;
+    const curl = Math.pow(Math.abs(mx) / 0.43, 4) * 0.02 + Math.pow(Math.abs(mz) / 0.25, 4) * 0.008 + (Math.sin(mx * 11 + mz * 6) * 0.5 + 0.5) * 0.007;
     mp.setY(i, curl);
   }
   mapPlane.computeVertexNormals();
   parchmentParts.push({
     geometry: mapPlane,
-    matrix: toTableWorld(makeTransform(-0.04, th * 0.5 + 0.004, 0.02, 0, 0.04, 0)),
+    matrix: toTableWorld(makeTransform(0.1, th * 0.5 + 0.004, 0.03, 0, 0.05, 0)),
   });
 
   // 2 Rolled parchment maps (camp.rolled-maps, 0.6 m long)
-  parchmentParts.push({
-    geometry: new THREE.CylinderGeometry(0.032, 0.034, 0.58, segs, 1, true),
-    matrix: toTableWorld(makeTransform(-0.56, th * 0.5 + 0.032, -0.02, Math.PI / 2, 0.14, 0)),
-  });
-  parchmentParts.push({
-    geometry: new THREE.CylinderGeometry(0.03, 0.033, 0.6, segs, 1, true),
-    matrix: toTableWorld(makeTransform(0.54, th * 0.5 + 0.031, 0.04, Math.PI / 2, -0.1, 0)),
-  });
+  // round 6: they lie along the table as in S01 (they lay end-on to the walker and drew as stubs): one at the back
+  // on the left, one at the right end across the map's corner
+  const rollAlong = (len: number, radius: number, x: number, z: number, yaw: number): void => {
+    const roll = new THREE.CylinderGeometry(radius, radius * 1.06, len, Math.max(segs, 16), 1, false);
+    roll.rotateZ(Math.PI / 2);
+    // the roll shows the sheet's plain back, not the drawn map with its border
+    const ruv = roll.getAttribute('uv');
+    for (let i = 0; i < ruv.count; i++) ruv.setXY(i, 0.42 + 0.16 * ruv.getX(i), 0.42 + 0.16 * ruv.getY(i));
+    parchmentParts.push({ geometry: roll, matrix: toTableWorld(makeTransform(x, th * 0.5 + radius * 1.02, z, 0, yaw, 0)) });
+  };
+  // (the walker's eye is low: a roll at the table's front would hide the map behind it)
+  rollAlong(0.56, 0.038, -0.42, -0.22, 0.1);
+  rollAlong(0.44, 0.038, 0.55, 0.04, -0.5);
 
   // 2 Smooth grey stones holding the map down (camp.stones-holding-the-map-down)
   stoneParts.push({
-    geometry: new THREE.DodecahedronGeometry(0.058, 1),
-    matrix: toTableWorld(makeTransform(-0.38, th * 0.5 + 0.028, -0.16, 0, 0.4, 0, 1.1, 0.55, 0.9)),
+    geometry: new THREE.DodecahedronGeometry(0.07, 1),
+    matrix: toTableWorld(makeTransform(-0.3, th * 0.5 + 0.036, -0.02, 0, 0.4, 0, 1.15, 0.58, 0.9)),
   });
   stoneParts.push({
-    geometry: new THREE.DodecahedronGeometry(0.052, 1),
-    matrix: toTableWorld(makeTransform(-0.14, th * 0.5 + 0.026, -0.2, 0, 1.2, 0, 1.0, 0.58, 1.15)),
+    geometry: new THREE.DodecahedronGeometry(0.058, 1),
+    matrix: toTableWorld(makeTransform(-0.22, th * 0.5 + 0.03, 0.17, 0, 1.2, 0, 1.0, 0.58, 1.15)),
   });
 
   // Open leather-bound field journal resting near front-left of tabletop
-  const journalMat = toTableWorld(makeTransform(-0.46, th * 0.5 + 0.014, 0.21, 0, 0.28, 0));
+  const journalMat = toTableWorld(makeTransform(-0.55, th * 0.5 + 0.014, 0.2, 0, 0.28, 0));
   leatherParts.push({
     geometry: new THREE.BoxGeometry(0.28, 0.012, 0.2),
     matrix: journalMat,
@@ -1054,8 +1066,12 @@ export function buildMapTableAndPropsGeometry(
   });
 
   // Separate inner & outer flame meshes centred at local origin (placed at CAMP_OIL_LAMP.firePoint in index.ts)
-  const flameCore = new THREE.ConeGeometry(0.012, 0.042, 8);
-  const flameOuter = new THREE.ConeGeometry(0.02, 0.064, 8);
+  // round 6: a flame that is seen from the walker's stop (it was 0.042 and 0.064 high)
+  const flameCore = new THREE.ConeGeometry(0.013, 0.06, 8);
+  const flameOuter = new THREE.ConeGeometry(0.02, 0.085, 8);
+  // the flame's tip stands at the lamp's top (the layout's fire point); its body burns inside the glass
+  flameCore.translate(0, -0.036, 0);
+  flameOuter.translate(0, -0.036, 0);
 
   return {
     tableWood: mergeGeometryParts(woodParts),

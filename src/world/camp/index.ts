@@ -119,14 +119,15 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.72, 0.71, 0.68));
+  // (round 6) a little deeper and warmer: the door's gable in the sky's light drew as bright cream
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.64, 0.62, 0.575));
   // (round 5) dull grey metal: the cans stand in their own shade and drew as dark blocks
   materials.metalCan.color.setHex(0x77726a);
   materials.metalCan.metalness = 0.25;
   materials.metalCan.roughness = 0.58;
 
   // Straw: dry and pale in the crate's own shade (round 6: paler; it was 0.27, 0.27, 0.3).
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.5, 0.47, 0.4));
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.36, 0.39, 0.52));
 
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);
@@ -137,7 +138,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   tent.canvas = buildCampTentCloth(seed);
   materials.tentCanvas.vertexColors = true;
   // seen through the door: the cloth's own inside in its shade, not a dark panel (the liner box stays, lifted from black)
-  materials.tentInterior.color.setHex(0x2b2118);
+  // (round 6) dim brown, not black: some of the inside is seen
+  materials.tentInterior.color.setHex(0x54402e);
   const crates = buildCratesAndCansGeometry(tier, rng);
   const tableProps = buildMapTableAndPropsGeometry(tier);
   const haze = buildDesertHazeGeometry(tier, rng);
@@ -528,6 +530,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   /** The camp's look on: the low sun and its sky from `CAMP_LIGHT_SPEC.look`, glare and blowing sand shown. Off: the walk's lights. */
   let formsKept = false;
   const lampGlassOpacity = materials.lampGlass.opacity;
+  const flameCoreBase = materials.flameCore.color.clone();
+  const flameOuterBase = materials.flameOuter.color.clone();
   const walkSunColor = new THREE.Color(CAMP_LIGHT_SPEC.sun.color);
   const lookSunColor = new THREE.Color(CAMP_LIGHT_SPEC.look.sun.color);
   const walkSkyColor = new THREE.Color(CAMP_LIGHT_SPEC.sky.color);
@@ -579,8 +583,17 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     hazeMesh.visible = !on && !clayOn;
     // (round 4) the lamp burns: with the look on its glass shows the flame's warm glow (S01); the walk's glass is as it was
     materials.lampGlass.emissive.setHex(on ? 0xff8a30 : 0x000000);
-    materials.lampGlass.emissiveIntensity = on ? 2.2 : 1;
-    materials.lampGlass.opacity = on ? 0.62 : lampGlassOpacity;
+    // (round 6) the glass is clear enough for the flame itself to be seen through it
+    materials.lampGlass.emissiveIntensity = on ? 0.35 : 1;
+    materials.lampGlass.opacity = on ? 0.22 : lampGlassOpacity;
+    // the flame is brighter than the sunlit sand behind it
+    if (on) {
+      materials.flameCore.color.setRGB(3.2, 2.6, 1.5);
+      materials.flameOuter.color.setRGB(2.4, 1.15, 0.3);
+    } else {
+      materials.flameCore.color.copy(flameCoreBase);
+      materials.flameOuter.color.copy(flameOuterBase);
+    }
     for (const rm of rockMaterials) (rm.userData.campRockUniforms as { uRockDeep: { value: number } }).uRockDeep.value = on ? 1 : 0;
     refreshLookLevels();
   };

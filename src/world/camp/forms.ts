@@ -802,14 +802,15 @@ export function campDuneCrests(seed: number): [number, number, number][] {
 }
 
 export const CAMP_TENT_CLOTH = {
-  ridgeSagM: 0.13,
-  eaveSagM: 0.07,
-  roofBellyM: 0.085,
-  foldDepthM: 0.03,
+  // round 6: plain weathered canvas that sags (the creases toward the guy ropes drew as broad bands: 0.03 -> 0.011)
+  ridgeSagM: 0.17,
+  eaveSagM: 0.09,
+  roofBellyM: 0.115,
+  foldDepthM: 0.011,
   wallFoldM: 0.035,
   wallHeightM: 0.62,
   /** the roof is sewn from this many panels; a seam's width and how far the doubled cloth stands proud */
-  roofPanels: 5,
+  roofPanels: 3,
   seamWidthM: 0.035,
   seamProudM: 0.006,
   weaveTilePerM: 0.42,
@@ -1000,7 +1001,8 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     // round 4: the cloth is old: broad stains, rust-brown tide marks, dust worked in toward the sand
     const tide = sstep(0.55, 0.62, blotch) * (1 - sstep(0.62, 0.74, blotch));
     // round 5: the stains show (broad dark patches, streaks from ridge and eaves, the foot dark with dust)
-    const dirt = Math.min(1, 0.75 * foot + 0.7 * streak + 0.75 * sstep(0.38, 0.66, blotch) + 0.6 * tide);
+    // round 6: plain cloth: the broad patches are faint, the streaks and the dusty foot stay
+    const dirt = Math.min(1, 0.7 * foot + 0.45 * streak + 0.3 * sstep(0.38, 0.66, blotch) + 0.4 * tide);
     col[i * 3] = 1 - 0.5 * dirt;
     col[i * 3 + 1] = 1 - 0.58 * dirt;
     col[i * 3 + 2] = 1 - 0.68 * dirt;
