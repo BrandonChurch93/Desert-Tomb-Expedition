@@ -313,11 +313,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
       const s = spec.flameScale;
       const isBowl = spec.kind === 'fireBowl';
-      const yLift = isBowl ? 0.34 : spec.kind === 'oilGutter' ? 0.14 : 0;
-      const widthMul = isBowl ? 0.84 : 1.0;
-      const heightMul = isBowl ? 1.16 : 1.0;
-      const coreBoost = isBowl ? 1.24 : 1.0;
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift + 0.02 * s, spec.firePoint[2]);
+      // Wide shallow dish rim sits at y = -2.84 m (firePoint.y = -2.76 m -> start flame cluster at y = -2.90 m inside dish)
+      const yLift = isBowl ? -0.14 : spec.kind === 'oilGutter' ? 0.08 : -0.02;
+      const widthMul = isBowl ? 1.05 : 0.72;
+      const heightMul = isBowl ? 1.18 : 0.76;
+      const coreBoost = isBowl ? 1.06 : 0.90;
+      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift, spec.firePoint[2]);
       tmpScale.set(
         (1.0 + n2 * 0.08) * s * widthMul * coreBoost,
         flicker * s * heightMul * coreBoost,
@@ -326,14 +327,16 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       geom.flameCores.setMatrixAt(i, dummyMat);
 
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift + 0.06 * s, spec.firePoint[2]);
-      tmpScale.set((1.0 + n1 * 0.12) * s * widthMul, (1.0 + n1 * 0.2) * s * heightMul, (1.0 + n2 * 0.1) * s * widthMul);
+      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift - 0.02, spec.firePoint[2]);
+      tmpScale.set((1.0 + n1 * 0.10) * s * widthMul, (1.0 + n1 * 0.16) * s * heightMul, (1.0 + n2 * 0.08) * s * widthMul);
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       geom.flameOuters.setMatrixAt(i, dummyMat);
     }
 
     geom.flameCores.instanceMatrix.needsUpdate = true;
     geom.flameOuters.instanceMatrix.needsUpdate = true;
+    if (materials.flameCore.uniforms.uTime) materials.flameCore.uniforms.uTime.value = t;
+    if (materials.flameOuter.uniforms.uTime) materials.flameOuter.uniforms.uTime.value = t;
 
     // Keep our sculpted three-legged bronze fire bowls unobstructed by overlapping hero brazier dishes
     const heroLeft = group.getObjectByName('hero_brazier_bridge_left');

@@ -45,25 +45,29 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
     float camDist = length(cameraPosition - vWorldPos);
     float proxFade = smoothstep(1.8, 4.8, camDist);
 
-    // Soft dome/plume shape: widest and brightest above the far gilded doorway, tapering softly to edges
-    vec2 centered = vec2((vUv.x - 0.5) * 2.0, (vUv.y - 0.48) * 2.0);
-    float radial = exp(-dot(centered * vec2(1.18, 1.05), centered * vec2(1.18, 1.05)) * 1.45);
-    float borderX = smoothstep(0.0, 0.24, vUv.x) * smoothstep(1.0, 0.76, vUv.x);
-    float borderY = smoothstep(0.0, 0.20, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
+    // Soft downward-fanning shaft of pale light from ceiling above the sun disc (matching S06)
+    float spreadX = mix(0.88, 1.55, vUv.y); // narrower at top, fanning gently downward
+    float cx = (vUv.x - 0.5) * 2.0 * spreadX;
+    float shaftHoriz = exp(-cx * cx * 2.2);
+    float topBoost = mix(0.28, 1.0, smoothstep(0.08, 0.92, vUv.y));
+    float borderX = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
+    float borderY = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.90, vUv.y);
 
-    // Subtle rising firelit dust turbulence (irrational ratios, never loops)
-    float t = uTimeS * 0.22;
-    vec3 w = vWorldPos * 0.72;
-    float wisp = 0.76
-      + 0.16 * sin(w.x * 1.9 + w.y * 1.1 - t * 1.4142 + uSeed)
-      + 0.10 * cos(w.z * 1.7 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
+    // Delicate diagonal sunbeam striations + slow rising dust drift (irrational ratios)
+    float t = uTimeS * 0.18;
+    float rayAngle = (vUv.x - 0.5) * 14.0 + (1.0 - vUv.y) * 2.4;
+    float rays = 0.78 + 0.22 * (0.5 + 0.5 * sin(rayAngle + uSeed) * cos(rayAngle * 0.61 - t));
+    vec3 w = vWorldPos * 0.68;
+    float wisp = 0.82
+      + 0.12 * sin(w.x * 1.9 + w.y * 1.1 - t * 1.4142 + uSeed)
+      + 0.08 * cos(w.z * 1.7 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
 
-    // Pale dusty shaft of warm-ivory air standing over the sun disc (matching S06, driven by fire intensity)
-    vec3 lowCol = vec3(0.95, 0.88, 0.76);
-    vec3 highCol = vec3(1.0, 0.97, 0.91);
-    vec3 col = mix(lowCol, highCol, smoothstep(0.18, 0.85, vUv.y));
+    // Pale dusty ivory-gold shaft from above (desaturated so it lifts the upper-centre without turning walls orange)
+    vec3 lowCol = vec3(0.92, 0.87, 0.78);
+    vec3 highCol = vec3(0.98, 0.95, 0.90);
+    vec3 col = mix(lowCol, highCol, smoothstep(0.15, 0.90, vUv.y));
 
-    float alpha = radial * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
+    float alpha = shaftHoriz * topBoost * rays * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
     if (alpha < 0.002) discard;
 
     gl_FragColor = vec4(col * alpha, alpha);

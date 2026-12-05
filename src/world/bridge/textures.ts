@@ -21,6 +21,7 @@ export interface BridgeTextureAtlas {
   readonly paintedPillar: BridgePbrTextureSet;
   readonly bladeBronze: BridgePbrTextureSet;
   readonly forgedIron: BridgePbrTextureSet;
+  readonly cobwebWisp: THREE.Texture;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -225,277 +226,280 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const macro = fbmTiled(seed, hWall ^ 0x1b37, u, v, 3);
     const micro = tiledNoise2D(seed, hWall ^ 0x3a19, u, v, 32);
 
-    // Deep bevelled mortar joints with chipped stone shoulders (real 3D bump depth, not flat drawn lines)
-    const jointW = 0.032 + (grain - 0.5) * 0.016;
-    const bevelW = 0.095 + (grain - 0.5) * 0.020;
+    // Fine subtle mortar joints with natural sandstone grain (NO thick dark drawn lines! Matching S06 tan-grey sandstone)
+    const jointW = 0.010 + (grain - 0.5) * 0.004;
+    const bevelW = 0.026 + (grain - 0.5) * 0.008;
     const distH = Math.min(fy, 1 - fy) * (rowH * 5.0);
     const distV = (Math.min(fx, 1 - fx) / cols) * 2.3;
     const edgeDist = Math.min(distH, distV);
     const jointMask = edgeDist < jointW ? 1.0 - edgeDist / jointW : 0.0;
     const bevelRamp = edgeDist < jointW ? 0.0 : edgeDist < bevelW ? (edgeDist - jointW) / (bevelW - jointW) : 1.0;
 
-    // Subtle per-block face relief so adjacent blocks sit slightly proud/recessed relative to each other
-    const blockRelief = 0.72 + toUnit(hashInts(seed, hWall ^ 0x71e3, col, row)) * 0.22;
+    // Subtle per-block face relief so adjacent blocks sit gently proud/recessed relative to each other
+    const blockRelief = 0.78 + toUnit(hashInts(seed, hWall ^ 0x71e3, col, row)) * 0.16;
 
-    // Natural stone pitting & vertical soot weathering streaks
-    const pit = micro < 0.20 && grain < 0.50 ? (0.20 - micro) * 2.4 : 0.0;
+    // Soft natural sandstone pitting & dusty weathering
+    const pit = micro < 0.18 && grain < 0.48 ? (0.18 - micro) * 1.8 : 0.0;
     const streak = tiledNoise2D(seed, hWall ^ 0x991b, u * 2, v * 0.5, 6);
-    const grime = streak > 0.56 ? (streak - 0.56) * 0.50 : 0;
+    const grime = streak > 0.58 ? (streak - 0.58) * 0.34 : 0;
 
-    // Rich individual sandstone block tones (ochre, warm buff, dusty umber, pale limestone) with deep dark recessed joints
+    // Tan-grey sandstone blocks with fine soft mortar seams (desaturated from orange toward S06's C ~ 20)
     const shade =
-      (0.96 + blockTint + (macro - 0.5) * 0.24 + (grain - 0.5) * 0.20 - grime - pit * 0.28) *
-      (0.32 + 0.68 * Math.pow(bevelRamp, 0.55)) *
-      (1.0 - jointMask * 0.62);
-    out[0] = (164 + warmShift * 28) * shade;
-    out[1] = (146 + warmShift * 14) * shade;
-    out[2] = (122 - warmShift * 14) * shade;
+      (0.95 + blockTint * 0.65 + (macro - 0.5) * 0.18 + (grain - 0.5) * 0.14 - grime - pit * 0.22) *
+      (0.76 + 0.24 * Math.pow(bevelRamp, 0.70)) *
+      (1.0 - jointMask * 0.30);
+    out[0] = (146 + warmShift * 12) * shade;
+    out[1] = (140 + warmShift * 8) * shade;
+    out[2] = (130 - warmShift * 6) * shade;
     return {
-      roughness: 0.86 + (1 - grain) * 0.10 + jointMask * 0.10,
-      height: Math.max(0.04, (blockRelief * (0.22 + 0.78 * bevelRamp) + (grain - 0.5) * 0.16 + (micro - 0.5) * 0.08 - pit * 0.26) * (1.0 - jointMask * 0.88)),
+      roughness: 0.88 + (1 - grain) * 0.08 + jointMask * 0.06,
+      height: Math.max(0.12, (blockRelief * (0.55 + 0.45 * bevelRamp) + (grain - 0.5) * 0.14 + (micro - 0.5) * 0.07 - pit * 0.22) * (1.0 - jointMask * 0.52)),
     };
   });
 
-  // 2. Flat worn sandstone bridge slabs & flagstones with crisp chipped edges and diagonal blade scratch marks (S06)
+  // 2. Worn sandstone bridge slabs with chipped edges, clustered pits, mineral stains, and broad organic gouges (NO drawn X-scratches!)
   const bridgeDeck = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const grain = fbmTiled(seed, hDeck, u, v, 8);
     const mottling = fbmTiled(seed, hDeck ^ 0x2c91, u, v, 3);
+    const stainNoise = fbmTiled(seed, hDeck ^ 0x6f19, u, v, 4);
     const grit = tiledNoise2D(seed, hDeck ^ 0x4b21, u, v, 36);
+    const micro = tiledNoise2D(seed, hDeck ^ 0x91e7, u, v, 48);
 
-    // Crisp worn outer edge border with small stone chips (matching S06 slab joints)
-    const chipNoise = (grain - 0.5) * 0.022 + (mottling - 0.5) * 0.014;
+    // Chipped worn outer slab edges (matching S06 worn stone joints)
+    const chipNoise = (grain - 0.5) * 0.028 + (mottling - 0.5) * 0.018;
     const edgeDist = Math.min(Math.min(u, 1 - u), Math.min(v, 1 - v)) + chipNoise;
-    const isEdge = edgeDist < 0.020;
+    const isEdge = edgeDist < 0.024;
 
-    // Fine straight-ish blade scratch marks & chisel scuffs across the flat sandstone surface (no loopy contour rings!)
-    const s1 = Math.abs((u - 0.52) * 0.82 - (v - 0.45) * 0.57 + (grain - 0.5) * 0.022);
-    const s2 = Math.abs((u - 0.42) * 0.65 + (v - 0.58) * 0.76 + (grain - 0.5) * 0.018);
-    const s3 = Math.abs((u - 0.62) * 0.90 - (v - 0.32) * 0.44 + (grain - 0.5) * 0.015);
-    const inMid1 = u > 0.16 && u < 0.84 && v > 0.18 && v < 0.82;
-    const inMid2 = u > 0.22 && u < 0.78 && v > 0.24 && v < 0.86;
-    const scratch1 = inMid1 && s1 < 0.008 ? (1.0 - s1 / 0.008) * 0.72 : 0.0;
-    const scratch2 = inMid2 && s2 < 0.006 ? (1.0 - s2 / 0.006) * 0.58 : 0.0;
-    const scratch3 = inMid1 && s3 < 0.005 ? (1.0 - s3 / 0.005) * 0.48 : 0.0;
-    const scratch = Math.max(scratch1, scratch2, scratch3);
-
-    // Small scattered sand pits & dark mineral flecks (matching S06's dusty pitted slabs)
-    const pit = grit < 0.14 && mottling < 0.52 ? (0.14 - grit) * 3.2 : 0.0;
+    // Broad organic stone gouges/spalls & clustered sand pits (NO straight geometric X-lines!)
+    const spallField = fbmTiled(seed, hDeck ^ 0x3b71, u * 1.4, v * 1.1, 6);
+    const gouge = spallField < 0.27 && grain < 0.46 ? (0.27 - spallField) * 2.8 : 0.0;
+    const pit = grit < 0.16 && mottling < 0.56 ? (0.16 - grit) * 3.4 : 0.0;
+    const finePit = micro < 0.12 ? (0.12 - micro) * 2.5 : 0.0;
+    // Irregular dusty mineral/soot stains across the worn sandstone
+    const stain = stainNoise > 0.62 ? (stainNoise - 0.62) * 0.65 : 0.0;
 
     if (isEdge) {
-      out[0] = 104 + grain * 24;
-      out[1] = 92 + grain * 20;
-      out[2] = 76 + grain * 16;
-      return { roughness: 0.95, height: 0.16 + grit * 0.08 };
+      out[0] = 98 + grain * 20;
+      out[1] = 92 + grain * 18;
+      out[2] = 84 + grain * 16;
+      return { roughness: 0.96, height: 0.14 + grit * 0.08 };
     }
 
-    const base = 0.92 + (mottling - 0.5) * 0.22 + (grain - 0.5) * 0.16 - scratch * 0.44 - pit * 0.32;
-    out[0] = 206 * base + grit * 10;
-    out[1] = 192 * base + grit * 9;
-    out[2] = 172 * base + grit * 8;
+    const base =
+      0.92 +
+      (mottling - 0.5) * 0.20 +
+      (grain - 0.5) * 0.16 -
+      gouge * 0.34 -
+      pit * 0.36 -
+      finePit * 0.20 -
+      stain * 0.26;
+    // Cooler tan-grey dusty sandstone so deck chroma sits near S06 (C ~ 16, not orange!)
+    out[0] = 178 * base + grit * 8;
+    out[1] = 170 * base + grit * 8;
+    out[2] = 158 * base + grit * 7;
     return {
-      roughness: 0.86 + grit * 0.10 + scratch * 0.10,
-      height: 0.72 + grain * 0.16 - scratch * 0.52 - pit * 0.34,
+      roughness: 0.87 + grit * 0.09 + gouge * 0.08 + stain * 0.06,
+      height: 0.72 + grain * 0.16 - gouge * 0.42 - pit * 0.36 - finePit * 0.18,
     };
   });
 
-  // 3. Aged beaten gold leaf: hand-hammered dimples, leaf-square seams, soft antique champagne-gold sheen (NO saturated yellow gloss)
+  // 3. Aged antique hammered gold leaf: beaten dimples, tarnished bronze hollows, subtle leaf seams (NOT flat bright yellow)
   const hammeredGold = buildPbrSet(size, size, 2, 2, (u, v, out) => {
     const dimple = fbmTiled(seed, hGold, u, v, 10);
     const beat = tiledNoise2D(seed, hGold ^ 0x4e21, u, v, 18);
     const macro = fbmTiled(seed, hGold ^ 0x3b15, u, v, 3);
     const fine = tiledNoise2D(seed, hGold ^ 0x71c3, u, v, 36);
-    const hollow = dimple < 0.40 ? (0.40 - dimple) / 0.40 : 0;
-    const tarnish = macro < 0.44 ? (0.44 - macro) / 0.44 : 0;
-    const glint = dimple > 0.64 ? (dimple - 0.64) / 0.36 : 0;
-    // Subtle beaten gold-leaf square overlap seams (authentic hammered sheet metal)
+    const hollow = dimple < 0.42 ? (0.42 - dimple) / 0.42 : 0;
+    const tarnish = macro < 0.48 ? (0.48 - macro) / 0.48 : 0;
+    const glint = dimple > 0.66 ? (dimple - 0.66) / 0.34 : 0;
     const leafU = (u * 4) % 1;
     const leafV = (v * 4) % 1;
     const seam = Math.min(Math.min(leafU, 1 - leafU), Math.min(leafV, 1 - leafV)) < 0.024 ? 1.0 : 0.0;
 
-    // Aged antique gold leaf (warm pale gold, desaturated from neon yellow, oxidized bronze patina in hollows)
-    out[0] = 204 - hollow * 56 - tarnish * 34 - seam * 28 + glint * 24 + (beat - 0.5) * 18;
-    out[1] = 176 - hollow * 52 - tarnish * 34 - seam * 26 + glint * 22 + (beat - 0.5) * 16;
-    out[2] = 104 - hollow * 32 - tarnish * 20 - seam * 18 + glint * 18 + (fine - 0.5) * 12;
+    // Aged antique gold leaf (muted warm ochre-gold with dark bronze patina in dimples & tarnish patches)
+    out[0] = 186 - hollow * 58 - tarnish * 42 - seam * 30 + glint * 24 + (beat - 0.5) * 18;
+    out[1] = 156 - hollow * 52 - tarnish * 38 - seam * 26 + glint * 20 + (beat - 0.5) * 16;
+    out[2] = 94 - hollow * 32 - tarnish * 22 - seam * 18 + glint * 16 + (fine - 0.5) * 12;
     return {
-      roughness: 0.34 + hollow * 0.24 + tarnish * 0.16 + seam * 0.14 + (1 - glint) * 0.08,
+      roughness: 0.36 + hollow * 0.26 + tarnish * 0.18 + seam * 0.14 + (1 - glint) * 0.08,
       height: 0.46 + dimple * 0.36 + (beat - 0.5) * 0.24 - hollow * 0.22 - seam * 0.16,
     };
   });
 
-  // 4. Worn painted Egyptian pillar collars: clear carnelian red, lapis blue, and turquoise-malachite green bands with antique gold fillets (S06)
+  // 4. Worn faded Egyptian painted pillar collars: muted ochre-red, dusty lapis blue, aged verdigris green with flaky wear (S06)
   const paintedPillar = buildPbrSet(size, size, 3, 1, (u, v, out) => {
-    const flake = fbmTiled(seed, hPillar, u, v, 12);
+    const flake = fbmTiled(seed, hPillar, u, v, 10);
+    const dust = fbmTiled(seed, hPillar ^ 0x31ab, u, v, 4);
     const micro = tiledNoise2D(seed, hPillar ^ 0x5529, u, v, 36);
 
-    let r = 52;
-    let g = 112;
-    let b = 196;
-    let rough = 0.78;
+    let r = 64;
+    let g = 92;
+    let b = 138;
+    let rough = 0.84;
     let height = 0.55;
 
     if (v < 0.08 || v > 0.92 || (v > 0.24 && v < 0.28) || (v > 0.72 && v < 0.76)) {
-      // Aged gold beading fillets separating the painted registers
+      // Aged dull gold beading fillets
       const bead = 0.5 + 0.5 * Math.cos(u * Math.PI * 28);
-      r = 204 + bead * 22;
-      g = 174 + bead * 18;
-      b = 94 + bead * 14;
-      rough = 0.38;
-      height = 0.76 + bead * 0.08;
+      r = 176 + bead * 18;
+      g = 148 + bead * 14;
+      b = 88 + bead * 10;
+      rough = 0.44;
+      height = 0.74 + bead * 0.08;
     } else if ((v >= 0.08 && v <= 0.24) || (v >= 0.76 && v <= 0.92)) {
-      // Luminous lapis-cobalt blue band with antique gold stars (reads clearly blue under firelight, NOT black)
+      // Dusty muted lapis-slate blue band with faded antique gold stars
       const su = (u * 10) % 1;
       const sv = ((v < 0.5 ? v - 0.08 : v - 0.76) / 0.16) % 1;
       const dx = Math.abs(su - 0.5);
       const dy = Math.abs(sv - 0.5);
       const star = Math.min(dx + dy * 1.7, dy + dx * 1.7);
       if (star < 0.17) {
-        r = 224;
-        g = 190;
-        b = 102;
-        rough = 0.38;
-        height = 0.74;
+        r = 188;
+        g = 158;
+        b = 92;
+        rough = 0.44;
+        height = 0.72;
       } else {
-        r = 54;
-        g = 114;
-        b = 204;
-        rough = 0.76;
+        r = 66;
+        g = 94;
+        b = 142;
+        rough = 0.84;
         height = 0.52;
       }
     } else if ((v >= 0.28 && v < 0.36) || (v > 0.64 && v <= 0.72)) {
-      // Distinct worn carnelian-red horizontal border register (matching S06's clear red bands)
-      r = 206;
+      // Weathered muted terracotta-ochre red border
+      r = 158;
       g = 72;
-      b = 48;
-      rough = 0.78;
+      b = 56;
+      rough = 0.84;
       height = 0.58;
     } else {
-      // Bold central Egyptian lotus-petal register in alternating carnelian red, turquoise-green, and lapis blue
+      // Worn Egyptian lotus-petal register in muted terracotta, aged verdigris, and dusty slate-blue
       const cu = (u * 12) % 1;
       const cv = (v - 0.36) / 0.28;
       const arch = Math.abs(cu - 0.5) * 1.10 + Math.abs(cv - 0.5) * 0.80;
       if (Math.abs(arch - 0.44) < 0.048 || Math.abs(cu - 0.5) < 0.036) {
-        // Aged gold dividing rib
-        r = 208;
-        g = 178;
-        b = 98;
-        rough = 0.40;
-        height = 0.72;
+        r = 176;
+        g = 150;
+        b = 92;
+        rough = 0.46;
+        height = 0.70;
       } else if (arch < 0.28) {
-        // Worn carnelian red petal core
-        r = 204;
-        g = 70;
-        b = 46;
-        rough = 0.78;
+        r = 156;
+        g = 72;
+        b = 54;
+        rough = 0.84;
         height = 0.58;
       } else if (cu < 0.5) {
-        // Worn turquoise-malachite green field
-        r = 56;
-        g = 162;
-        b = 136;
-        rough = 0.78;
+        r = 68;
+        g = 126;
+        b = 108;
+        rough = 0.84;
         height = 0.54;
       } else {
-        // Worn lapis blue field
-        r = 52;
-        g = 116;
-        b = 202;
-        rough = 0.78;
+        r = 64;
+        g = 96;
+        b = 144;
+        rough = 0.84;
         height = 0.54;
       }
     }
 
-    // Subtle aged pigment wear/dust revealing warm buff limestone underneath
-    if (flake < 0.16) {
-      r = 168 + micro * 18;
-      g = 148 + micro * 16;
-      b = 116 + micro * 12;
+    // Generous 3000-year paint flaking & sandstone dust wash (matches S06's worn matte pillars)
+    if (flake < 0.26) {
+      const wearBlend = (0.26 - flake) / 0.26;
+      r = r * (1 - wearBlend) + (152 + micro * 16) * wearBlend;
+      g = g * (1 - wearBlend) + (142 + micro * 14) * wearBlend;
+      b = b * (1 - wearBlend) + (122 + micro * 12) * wearBlend;
       rough = 0.90;
-      height = 0.36;
+      height = 0.38;
     }
-
-    out[0] = r + (micro - 0.5) * 14;
-    out[1] = g + (micro - 0.5) * 12;
-    out[2] = b + (micro - 0.5) * 12;
+    const dustWash = dust > 0.54 ? (dust - 0.54) * 0.38 : 0;
+    out[0] = r * (1 - dustWash) + 146 * dustWash + (micro - 0.5) * 14;
+    out[1] = g * (1 - dustWash) + 138 * dustWash + (micro - 0.5) * 12;
+    out[2] = b * (1 - dustWash) + 124 * dustWash + (micro - 0.5) * 12;
     return { roughness: rough, height };
   });
 
-  // 5. Aged bronze-gold crescent blades with gold half-sun boss, engraved rays with dark patina in hollows, broad bevel & nicks (S06)
+  // 5. Dark worn bronze pendulum blades: dark patinated bronze body, gleaming bevelled cutting edge, burnished gold half-disc & fine gold rays (S06)
   const bladeBronze = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const grain = fbmTiled(seed, hBronze, u, v, 8);
     const micro = tiledNoise2D(seed, hBronze ^ 0x8a41, u, v, 32);
 
-    // Flip-disabled (flipY=false below) so top spine is v=0, bottom curved cutting arc is v=1 in both browser & Node
     const dx = (u - 0.5) * 2.0;
     const dy = v;
     const rad = Math.hypot(dx, dy);
-    const ang = Math.atan2(dy, dx); // 0 (right) .. PI (left)
+    const ang = Math.atan2(dy, dx);
 
-    // Spine bar / collar / lug UV region (mapped to top-left corner u < 0.14, v < 0.12)
+    // Heavy round bar / collars / shackle rings UV region (u < 0.14, v < 0.12): dark oiled forged bronze-iron
     if (u < 0.14 && v < 0.12) {
-      const wear = 0.82 + grain * 0.24;
-      out[0] = 92 * wear;
-      out[1] = 74 * wear;
-      out[2] = 44 * wear;
-      return { roughness: 0.48 + micro * 0.12, height: 0.50 + grain * 0.10 };
+      const wear = 0.80 + grain * 0.24;
+      out[0] = 64 * wear;
+      out[1] = 52 * wear;
+      out[2] = 36 * wear;
+      return { roughness: 0.44 + micro * 0.12, height: 0.50 + grain * 0.10 };
     }
 
-    // Half-sun gold boss at top centre (rad < 0.24, dy >= 0) — warm antique hammered gold dome, NO white, NO black
-    const isSunHub = rad < 0.24 && dy >= 0;
+    // Burnished antique-gold half-disc hub at top centre (rad < 0.23, dy >= 0)
+    const isSunHub = rad < 0.23 && dy >= 0;
     if (isSunHub) {
-      const bevel = Math.min(1, rad / 0.24);
-      const collarRing = rad > 0.215 ? 1.0 : 0.0;
-      const dome = 1.0 - bevel * 0.20 - collarRing * 0.24;
+      const bevel = Math.min(1, rad / 0.23);
+      const collarRing = rad > 0.208 ? 1.0 : 0.0;
+      const dome = 1.0 - bevel * 0.18 - collarRing * 0.28;
       out[0] = (212 + (grain - 0.5) * 20) * dome;
-      out[1] = (168 + (grain - 0.5) * 16) * dome;
-      out[2] = (72 + (micro - 0.5) * 10) * dome;
-      return { roughness: 0.36 + grain * 0.10 + collarRing * 0.12, height: collarRing > 0 ? 0.35 : 0.78 - bevel * 0.12 };
+      out[1] = (170 + (grain - 0.5) * 16) * dome;
+      out[2] = (74 + (micro - 0.5) * 10) * dome;
+      return { roughness: 0.30 + grain * 0.10 + collarRing * 0.14, height: collarRing > 0 ? 0.35 : 0.78 - bevel * 0.12 };
     }
 
-    // Broad bevelled cutting edge along the outer curved arc (rad > 0.83) with dark battle nicks on the edge
-    const isCuttingEdge = rad > 0.83 && dy > 0.06;
+    // Broad gleaming honed bevelled cutting edge along the outer curved arc (rad > 0.79)
+    const isCuttingEdge = rad > 0.79 && dy > 0.04;
     if (isCuttingEdge) {
-      const edgeT = Math.min(1, (rad - 0.83) / 0.17);
-      // Fine battle nicks along the very outer cutting rim (sharp small chips, not wide black squares)
+      const edgeT = Math.min(1, (rad - 0.79) / 0.21);
       const nickNoise = tiledNoise2D(seed, hBronze ^ 0x5c37, ang / Math.PI, 0.5, 64);
-      const isNick = rad > 0.965 && nickNoise > 0.84;
+      const isNick = rad > 0.965 && nickNoise > 0.85;
       if (isNick) {
-        out[0] = 68;
-        out[1] = 56;
-        out[2] = 38;
+        out[0] = 44;
+        out[1] = 36;
+        out[2] = 26;
         return { roughness: 0.68, height: 0.18 };
       }
-      // Subtle bevel transition groove right at rad ~ 0.83..0.85
-      const bevelLine = rad < 0.852 ? 0.78 : 1.0;
-      const polish = (0.88 + edgeT * 0.16 + (micro - 0.5) * 0.08) * bevelLine;
-      out[0] = 172 * polish;
-      out[1] = 148 * polish;
-      out[2] = 104 * polish;
-      return { roughness: 0.34 - edgeT * 0.06 + micro * 0.08, height: 0.56 - edgeT * 0.10 };
+      // Crisp bevel shoulder crease right at rad ~ 0.79..0.815
+      const bevelLine = rad < 0.815 ? 0.68 : 1.0;
+      const polish = (0.86 + edgeT * 0.24 + (micro - 0.5) * 0.08) * bevelLine;
+      out[0] = 178 * polish;
+      out[1] = 160 * polish;
+      out[2] = 122 * polish;
+      return { roughness: 0.24 - edgeT * 0.06 + micro * 0.06, height: 0.58 - edgeT * 0.12 };
     }
 
-    // Aged bronze-gold body with 15 engraved rays cut INTO the bronze (dark patina in the recessed V-grooves, warm aged bronze-gold on the ribs)
+    // Dark worn patinated bronze body with 15 fine gleaming gold inlaid rays radiating from the half-disc (matching S06)
     const rayCount = 15;
     const rayPhase = ((ang / Math.PI) * rayCount) % 1.0;
-    const distToGroove = Math.min(rayPhase, 1.0 - rayPhase); // 0 at groove center, 0.5 at mid-rib
-    // Rays taper cleanly toward the bevel and end before the cutting edge
-    const inRayBand = rad >= 0.24 && rad <= 0.81 && dy > 0.05;
-    const grooveHalfW = 0.11 + (rad - 0.24) * 0.04;
-    const grooveDepth = inRayBand && distToGroove < grooveHalfW ? 1.0 - distToGroove / grooveHalfW : 0.0;
-    // Slight warm highlight right beside each cut groove (hand-chased bronze bevel)
-    const grooveRim = inRayBand && distToGroove >= grooveHalfW && distToGroove < grooveHalfW + 0.07 ? 1.0 : 0.0;
+    const distToRay = Math.min(rayPhase, 1.0 - rayPhase);
+    const inRayBand = rad >= 0.23 && rad <= 0.77 && dy > 0.04;
+    // Fine tapered golden ray inlaid into dark bronze
+    const rayHalfW = Math.max(0.025, 0.075 * (1.0 - (rad - 0.23) * 0.65));
+    const rayMask = inRayBand && distToRay < rayHalfW ? 1.0 - distToRay / rayHalfW : 0.0;
 
-    // Dark patina gathers in the recessed grooves and near the outer hollow
-    const patinaVar = 0.86 + grain * 0.22;
-    const hollowDark = 1.0 - grooveDepth * 0.56 - Math.max(0, rad - 0.58) * 0.18;
-    const rimBoost = 1.0 + grooveRim * 0.14;
-    const k = patinaVar * hollowDark * rimBoost;
+    const patinaVar = 0.80 + grain * 0.26;
+    const edgeDark = 1.0 - Math.max(0, rad - 0.45) * 0.28;
+    const k = patinaVar * edgeDark;
 
-    out[0] = 158 * k;
-    out[1] = 124 * k;
-    out[2] = 66 * k;
+    // Dark weathered bronze base blended cleanly with fine antique gold rays
+    const baseR = 76 * k;
+    const baseG = 62 * k;
+    const baseB = 42 * k;
+    const goldR = 198 * (0.88 + grain * 0.18);
+    const goldG = 160 * (0.88 + grain * 0.16);
+    const goldB = 76 * (0.88 + grain * 0.12);
+
+    out[0] = baseR * (1 - rayMask) + goldR * rayMask;
+    out[1] = baseG * (1 - rayMask) + goldG * rayMask;
+    out[2] = baseB * (1 - rayMask) + goldB * rayMask;
     return {
-      roughness: 0.42 + grooveDepth * 0.30 - grooveRim * 0.06 + micro * 0.08,
-      height: 0.58 - grooveDepth * 0.44 + grooveRim * 0.08 + grain * 0.06,
+      roughness: (0.48 + micro * 0.10) * (1 - rayMask) + 0.28 * rayMask,
+      height: 0.52 + grain * 0.08 + rayMask * 0.22,
     };
   });
   bladeBronze.map.flipY = false;
@@ -520,6 +524,57 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     };
   });
 
+  // 7. Torn irregular cobweb wisps (asymmetric frayed gossamer drapes & hanging threads — NO wagon wheels!)
+  const webSize = Math.min(256, size);
+  const webRgba = new Uint8Array(webSize * webSize * 4);
+  const hWeb = hashString('bridge.tex.cobwebWisp');
+  for (let y = 0; y < webSize; y++) {
+    const v = (y + 0.5) / webSize;
+    for (let x = 0; x < webSize; x++) {
+      const u = (x + 0.5) / webSize;
+      // Soft falloff strictly to 0 before all 4 card borders so plane edges NEVER show
+      const edgeFade =
+        Math.min(1, u / 0.16) *
+        Math.min(1, (1 - u) / 0.16) *
+        Math.min(1, v / 0.14) *
+        Math.min(1, (1 - v) / 0.16);
+      // Irregular torn gossamer veil draped across a corner (diagonal corner mass + ragged holes)
+      const cornerMass = Math.max(0, 1.0 - (u * 0.85 + v * 0.92));
+      const tear = fbmTiled(seed, hWeb, u * 1.6, v * 1.6, 5);
+      const fine = fbmTiled(seed, hWeb ^ 0x4b13, u * 3.2, v * 2.4, 9);
+      const veil = Math.max(0, cornerMass * 1.15 - (tear - 0.35) * 0.95) * (0.45 + 0.55 * fine);
+
+      // 5 asymmetric sagging catenary silk strands draped across the corner (irregularly broken by noise)
+      let strands = 0;
+      for (let sIdx = 0; sIdx < 5; sIdx++) {
+        const y0 = 0.12 + sIdx * 0.15;
+        const sag = 0.08 + (sIdx % 3) * 0.05;
+        const warp = (fbmTiled(seed, hWeb ^ (sIdx * 0x1937 + 17), u * 1.4, v * 1.4, 4) - 0.5) * 0.06;
+        const curveV = y0 + sag * Math.sin(u * Math.PI) + u * (0.28 - sIdx * 0.04) + warp;
+        const dist = Math.abs(v - curveV);
+        const broken = fbmTiled(seed, hWeb ^ (sIdx * 0x2b11 + 5), u * 2.5, 0.3, 6);
+        if (broken > 0.34) {
+          strands = Math.max(strands, Math.exp(-(dist * dist) / (0.00018 + sIdx * 0.00004)) * 0.85);
+        }
+      }
+      // 3 fine diagonal frayed hanging filaments
+      for (let fIdx = 0; fIdx < 3; fIdx++) {
+        const diag = Math.abs((u - 0.12 - fIdx * 0.14) * 0.72 - (v - 0.10) * 0.68 + (tear - 0.5) * 0.09);
+        strands = Math.max(strands, Math.exp(-(diag * diag) / 0.00014) * 0.65);
+      }
+
+      const alpha = clamp01((veil * 0.55 + strands * 0.68) * edgeFade);
+      const idx = (y * webSize + x) * 4;
+      webRgba[idx] = 224;
+      webRgba[idx + 1] = 216;
+      webRgba[idx + 2] = 204;
+      webRgba[idx + 3] = clampByte(alpha * 255);
+    }
+  }
+  const cobwebWisp = createTextureFromRgba(webRgba, webSize, webSize, THREE.SRGBColorSpace, 1, 1);
+  cobwebWisp.wrapS = THREE.ClampToEdgeWrapping;
+  cobwebWisp.wrapT = THREE.ClampToEdgeWrapping;
+
   const allSets: BridgePbrTextureSet[] = [
     chasmWall,
     bridgeDeck,
@@ -528,7 +583,7 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     bladeBronze,
     forgedIron,
   ];
-  const totalBytes = allSets.reduce((sum, s) => sum + s.byteSize, 0);
+  const totalBytes = allSets.reduce((sum, s) => sum + s.byteSize, 0) + webSize * webSize * 4;
 
   return {
     chasmWall,
@@ -537,6 +592,7 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     paintedPillar,
     bladeBronze,
     forgedIron,
+    cobwebWisp,
     totalBytes,
     dispose: () => {
       for (const s of allSets) {
@@ -544,6 +600,7 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
         s.roughnessMap.dispose();
         s.bumpMap.dispose();
       }
+      cobwebWisp.dispose();
     },
   };
 }

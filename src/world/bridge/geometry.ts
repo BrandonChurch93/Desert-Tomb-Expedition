@@ -3,7 +3,6 @@
 
 import * as THREE from 'three';
 import { createSoftMoteGeometry } from '../shared/softMotes';
-import { createTorchPlumeGeometry } from '../shared/softFlames';
 import { SeededRandom } from '../../core/random';
 import type { BridgeMaterials } from './materials';
 import {
@@ -819,27 +818,30 @@ export function buildBridgeGeometry(
     addBox(parts, [0, -1.1, -65.96], [1.84, 0.36, 0.08]);
     addBox(parts, [0, -0.86, -65.92], [2.04, 0.18, 0.16]);
 
-    // Deep-relief sculpted beaten-gold sun disc proud on the lintel with 16 bold rays (cleanly above cavetto cornice, matching S06)
+    // Deep-relief sculpted beaten-gold sun disc proud on the lintel with 16 bold rays (cleanly above cavetto cornice, zero bottom peek)
     const [sx, sy, sz] = BRIDGE_SOLIDS.sunDisc.centre;
-    const discY = sy + 0.04;
+    const discY = sy + 0.14;
     const discZ = sz + 0.30;
     parts.push({
-      geometry: new THREE.SphereGeometry(0.42, rSeg, Math.max(8, Math.floor(rSeg * 0.7))),
+      geometry: new THREE.SphereGeometry(0.41, rSeg, Math.max(8, Math.floor(rSeg * 0.7))),
       matrix: makeTransform(sx, discY, discZ, 0, 0, 0, 1, 1, 0.36),
     });
     parts.push({
-      geometry: new THREE.TorusGeometry(0.43, 0.058, 7, rSeg),
+      geometry: new THREE.TorusGeometry(0.42, 0.056, 7, rSeg),
       matrix: makeTransform(sx, discY, discZ + 0.02),
     });
     const rayCount = 16;
     for (let i = 0; i < rayCount; i++) {
       const ang = (i / rayCount) * Math.PI * 2;
       const waveTilt = ((i & 1) === 0 ? 1 : -1) * 0.12;
-      const rayLen = 0.27;
-      const rx = sx + Math.cos(ang) * (0.46 + rayLen * 0.42);
-      const ry = discY + Math.sin(ang) * (0.46 + rayLen * 0.42);
+      const rayLen = 0.25;
+      const tipY = discY + Math.sin(ang) * (0.45 + rayLen);
+      // Keep lower rays cleanly above the cavetto cornice soffit so none poke underneath
+      const clippedLen = tipY < -0.52 ? Math.max(0.08, rayLen - (-0.52 - tipY)) : rayLen;
+      const rx = sx + Math.cos(ang) * (0.44 + clippedLen * 0.44);
+      const ry = discY + Math.sin(ang) * (0.44 + clippedLen * 0.44);
       parts.push({
-        geometry: new THREE.ConeGeometry(0.074, rayLen, 5),
+        geometry: new THREE.ConeGeometry(0.070, clippedLen, 5),
         matrix: makeTransform(rx, ry, discZ, 0, 0, ang - Math.PI * 0.5 + waveTilt),
       });
     }
@@ -1037,49 +1039,54 @@ export function buildBridgeGeometry(
       }),
     );
 
-    // Sculpted S06 deeper bronze fire bowls on tall three-legged splayed tripod stands (rim at y = -2.56 m so BOTH bowls read above Blade 1 at tick 0)
+    // Sculpted S06 wide shallow bronze dishes on short sturdy curved tripod legs (rim at y = -2.84 m, wide 1.12 m diameter)
     const parts: GeometryPart[] = [];
     for (const b of bowls) {
       const [fx, fy, fz] = b.centre;
       const baseY = fy - b.size[1] * 0.5; // -3.50 m
-      const lift = 0.34;
-      // Deeper rounded bronze kettle bowl (not a shallow dish)
+      // Wide shallow bronze saucer profile via LatheGeometry (clean curved belly, wide flared rolled rim)
+      const dishPts: THREE.Vector2[] = [
+        new THREE.Vector2(0.0, 0.0),
+        new THREE.Vector2(0.24, 0.02),
+        new THREE.Vector2(0.42, 0.09),
+        new THREE.Vector2(0.53, 0.19),
+        new THREE.Vector2(0.57, 0.24),
+        new THREE.Vector2(0.54, 0.25),
+        new THREE.Vector2(0.46, 0.16),
+        new THREE.Vector2(0.26, 0.06),
+        new THREE.Vector2(0.0, 0.04),
+      ];
+      const dishSeg = Math.min(rSeg, 18);
       parts.push({
-        geometry: new THREE.CylinderGeometry(0.46, 0.28, 0.24, rSeg),
-        matrix: makeTransform(fx, baseY + 0.50 + lift, fz),
+        geometry: new THREE.LatheGeometry(dishPts, dishSeg),
+        matrix: makeTransform(fx, baseY + 0.42, fz),
       });
-      // Lower rounded belly of the bowl
+      // Heavy rolled bronze rim lip at y = -2.83 m
       parts.push({
-        geometry: new THREE.CylinderGeometry(0.28, 0.14, 0.12, rSeg),
-        matrix: makeTransform(fx, baseY + 0.32 + lift, fz),
+        geometry: new THREE.TorusGeometry(0.56, 0.036, 5, dishSeg),
+        matrix: makeTransform(fx, baseY + 0.66, fz, Math.PI * 0.5, 0, 0),
       });
-      // Heavy rolled bronze rim lip (y = -2.54 m)
+      // Forged collar ring under saucer belly + short stretcher ring
       parts.push({
-        geometry: new THREE.TorusGeometry(0.46, 0.044, 6, rSeg),
-        matrix: makeTransform(fx, baseY + 0.62 + lift, fz, Math.PI * 0.5, 0, 0),
-      });
-      // Upper forged bronze collar ring under bowl belly + lower tripod stretcher ring
-      parts.push({
-        geometry: new THREE.TorusGeometry(0.29, 0.024, 5, rSeg),
-        matrix: makeTransform(fx, baseY + 0.60, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.32, 0.024, 4, dishSeg),
+        matrix: makeTransform(fx, baseY + 0.42, fz, Math.PI * 0.5, 0, 0),
       });
       parts.push({
-        geometry: new THREE.TorusGeometry(0.35, 0.024, 5, rSeg),
-        matrix: makeTransform(fx, baseY + 0.26, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.36, 0.020, 4, dishSeg),
+        matrix: makeTransform(fx, baseY + 0.18, fz, Math.PI * 0.5, 0, 0),
       });
-      // Three tall splayed forged tripod legs with lion-paw feet
+      // Three short sturdy splayed bronze legs with lion-paw feet (0.44 m tall, matching S06)
       for (let leg = 0; leg < 3; leg++) {
         const ang = (leg / 3) * Math.PI * 2 + Math.PI * 0.16;
-        const lx = fx + Math.cos(ang) * 0.34;
-        const lz = fz + Math.sin(ang) * 0.34;
+        const lx = fx + Math.cos(ang) * 0.35;
+        const lz = fz + Math.sin(ang) * 0.35;
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.038, 0.052, 0.70, 6),
-          matrix: makeTransform(lx, baseY + 0.35, lz, Math.sin(ang) * 0.18, 0, -Math.cos(ang) * 0.18),
+          geometry: new THREE.CylinderGeometry(0.042, 0.056, 0.44, 6),
+          matrix: makeTransform(lx, baseY + 0.22, lz, Math.sin(ang) * 0.20, 0, -Math.cos(ang) * 0.20),
         });
-        // Claw/paw foot pad
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.060, 0.076, 0.06, 6),
-          matrix: makeTransform(fx + Math.cos(ang) * 0.40, baseY + 0.03, fz + Math.sin(ang) * 0.40),
+          geometry: new THREE.CylinderGeometry(0.062, 0.080, 0.06, 6),
+          matrix: makeTransform(fx + Math.cos(ang) * 0.41, baseY + 0.03, fz + Math.sin(ang) * 0.41),
         });
       }
     }
@@ -1170,8 +1177,8 @@ export function buildBridgeGeometry(
     const parts: GeometryPart[] = [];
     for (const b of [BRIDGE_SOLIDS.leftFireBowl, BRIDGE_SOLIDS.rightFireBowl]) {
       parts.push({
-        geometry: new THREE.CylinderGeometry(0.42, 0.36, 0.1, rSeg),
-        matrix: makeTransform(b.centre[0], b.centre[1] + 0.58, b.centre[2]),
+        geometry: new THREE.CylinderGeometry(0.49, 0.40, 0.09, rSeg),
+        matrix: makeTransform(b.centre[0], b.centre[1] + 0.16, b.centre[2]),
       });
     }
     // Small ember bed in near oil basin only (left wall oil gutter is a shadowed stone lip with small low flames, not a glowing bar)
@@ -1342,9 +1349,32 @@ export function buildBridgeGeometry(
     });
   }
 
-  // 17. Instanced tall live multi-tongue flame cores & outer tongues for the bridge fires (prominent in S06)
-  const flameCoreGeo = createTorchPlumeGeometry(0.24, 0.56);
-  const flameOuterGeo = createTorchPlumeGeometry(0.38, 0.80);
+  // 17. Instanced tall roaring multi-tongue live flames (staggered crossed flame cards per bowl, matching S06)
+  const buildFlameCluster = (baseW: number, baseH: number): THREE.BufferGeometry => {
+    const parts: GeometryPart[] = [];
+    // 7 staggered overlapping curved-top flame tongues (front-facing & angled crossed planes for full 3D volume)
+    const tongues: ReadonlyArray<{ x: number; z: number; w: number; h: number; ry: number; rz: number }> = [
+      { x: 0.0, z: 0.0, w: baseW * 0.62, h: baseH * 1.04, ry: 0.0, rz: 0.04 },
+      { x: -baseW * 0.24, z: 0.04, w: baseW * 0.46, h: baseH * 0.84, ry: 0.32, rz: 0.14 },
+      { x: baseW * 0.24, z: 0.04, w: baseW * 0.46, h: baseH * 0.88, ry: -0.30, rz: -0.12 },
+      { x: -baseW * 0.12, z: -0.05, w: baseW * 0.42, h: baseH * 0.94, ry: 0.85, rz: -0.06 },
+      { x: baseW * 0.14, z: -0.05, w: baseW * 0.40, h: baseH * 0.78, ry: -0.82, rz: 0.08 },
+      { x: -baseW * 0.34, z: 0.02, w: baseW * 0.32, h: baseH * 0.62, ry: 0.18, rz: 0.20 },
+      { x: baseW * 0.34, z: 0.02, w: baseW * 0.32, h: baseH * 0.66, ry: -0.18, rz: -0.18 },
+    ];
+    for (const tg of tongues) {
+      const plane = new THREE.PlaneGeometry(tg.w, tg.h, 1, 1);
+      // Pivot at bottom of each tongue (y in [0..h]) so scaling grows cleanly upward out of the bronze dish
+      plane.translate(0, tg.h * 0.5, 0);
+      parts.push({
+        geometry: plane,
+        matrix: makeTransform(tg.x, 0, tg.z, 0, tg.ry, tg.rz),
+      });
+    }
+    return mergeGeometryParts(parts);
+  };
+  const flameCoreGeo = buildFlameCluster(0.56, 0.56);
+  const flameOuterGeo = buildFlameCluster(0.76, 0.88);
   disposables.push(flameCoreGeo, flameOuterGeo);
 
   const flameCount = BRIDGE_FIRES.length;
@@ -1359,22 +1389,22 @@ export function buildBridgeGeometry(
     { kind: 'fx', moves: true },
   );
 
-  // 18. Instanced firelit hanging dust motes (concentrated in the pale dusty light shaft over the far doorway & sun disc)
-  const dustGeo = createSoftMoteGeometry(0.016);
+  // 18. Instanced fine suspended dust motes (small specks in the pale top light shaft, NOT white discs)
+  const dustGeo = createSoftMoteGeometry(0.0055);
   disposables.push(dustGeo);
 
   const dustStream = rng.stream('bridge.dust');
   const dustMoteSeeds: DustMoteSeed[] = [];
   for (let i = 0; i < tierCfg.dustMoteCount; i++) {
-    // 75% concentrated right inside the pale dusty shaft over the far door & sun disc, 25% drifting across the chasm
-    const inShaft = i < Math.floor(tierCfg.dustMoteCount * 0.75);
+    // 80% concentrated right inside the pale dusty light shaft over the far door & sun disc, 20% drifting across the chasm
+    const inShaft = i < Math.floor(tierCfg.dustMoteCount * 0.80);
     dustMoteSeeds.push({
-      baseX: inShaft ? (dustStream.next() - 0.5) * 2.8 : (dustStream.next() - 0.5) * 4.4,
-      baseY: inShaft ? -1.4 + dustStream.next() * 3.4 : -3.0 + dustStream.next() * 4.6,
-      baseZ: inShaft ? -64.4 + dustStream.next() * 2.8 : -63.5 + dustStream.next() * 7.2,
+      baseX: inShaft ? (dustStream.next() - 0.5) * 2.4 : (dustStream.next() - 0.5) * 4.2,
+      baseY: inShaft ? -1.0 + dustStream.next() * 3.6 : -2.8 + dustStream.next() * 4.4,
+      baseZ: inShaft ? -64.4 + dustStream.next() * 2.6 : -63.5 + dustStream.next() * 7.0,
       phase: dustStream.next() * Math.PI * 2,
       speed: 0.35 + dustStream.next() * 0.55,
-      scale: inShaft ? 0.75 + dustStream.next() * 1.05 : 0.65 + dustStream.next() * 0.85,
+      scale: inShaft ? 0.55 + dustStream.next() * 0.75 : 0.45 + dustStream.next() * 0.60,
     });
   }
 

@@ -69,11 +69,11 @@ export function createBridgeEnvMap(): THREE.DataTexture {
       // Warm firelit sandstone side wall bounce (+/-X)
       const sideWalls = Math.pow(Math.abs(dx), 1.8) * horizon * lowerChasm * 0.36;
 
-      // Warm amber-gold firelight colour (soft antique sheen, no blown white peaks)
+      // Warm-neutral sandstone & candle-gold bounce (so bronze, gold, and stone stay rich without orange oversaturation)
       const fireEnergy = bowlGlow + farGlow + nearGlow + sideWalls;
-      r += fireEnergy * 0.96;
-      g += fireEnergy * 0.76;
-      b += fireEnergy * 0.42;
+      r += fireEnergy * 0.90;
+      g += fireEnergy * 0.78;
+      b += fireEnergy * 0.56;
 
       const idx = (y * width + x) * 4;
       data[idx] = clampByte(r);
