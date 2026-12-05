@@ -1042,6 +1042,25 @@ def k7_displace_robe(obj, me):
             if mv != 0.0:
                 v.co.x += FDIR * FACE_J * mv * H * f_ * eye_out(lat, zl)
                 n3 += 1
+        # pass L, point 1 (the lead: "nose and chin jut, the mouth lies back"): the face's large planes along the mid line, as broad
+        # soft fields of depth (measured by profile.py on the mesh): the lips' plane comes forward, the chin goes back under them, the
+        # nose's tip goes back; each a wide bell over height and over the distance from the mid line, so no line or lump is made
+        P_LIP, P_CHIN, P_NOSE, P_BROW = ev("K7_FJ_PROF_LIP", "0"), ev("K7_FJ_PROF_CHIN", "0"), ev("K7_FJ_PROF_NOSE", "0"), ev("K7_FJ_PROF_BROW", "0")
+        if P_LIP != 0.0 or P_CHIN != 0.0 or P_NOSE != 0.0 or P_BROW != 0.0:
+            npf = 0
+            for v in hv:
+                f_ = front[v.index]
+                if f_ <= 0.0:
+                    continue
+                zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
+                mv = P_LIP * g(zl, ev("K7_FJ_PROF_LIP_Z", "0.829"), 0.0095) * g(lat, 0.0, 0.030)
+                mv -= P_CHIN * g(zl, 0.805, 0.0075) * g(lat, 0.0, 0.026)
+                mv -= P_NOSE * g(zl, 0.845, 0.0075) * g(lat, 0.0, 0.0125)
+                mv -= P_BROW * g(zl, 0.889, 0.0060) * g(lat, 0.0, 0.050)
+                if mv != 0.0:
+                    v.co.x += FDIR * mv * H * f_
+                    npf += 1
+            print("[king7] pass L: face's large planes along the mid line moved on", npf, "vertices")
         if ev("K7_FJ_EASE_POST", "0") > 0.0:  # pass J: in gold the cheeks' fine creases read as streaks: the cheeks are eased once more after the lines
             PT_ = ev("K7_FJ_EASE_POST_TOP", "0.860")  # pass K: the eased field's upper edge, by env (the fold from the nose's root down the cheek)
             def w_post(v):

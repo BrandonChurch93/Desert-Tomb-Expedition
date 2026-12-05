@@ -1,3 +1,4 @@
+import os
 """Clay stills of King 7 (pass I): no marks, no grid. a = T-E's frame, b = the close view's place, c = the look view's place.
 Usage: blender -b <blend> --python clay.py -- <outprefix> [a|b|c|abc|n]  (n: the mesh only, no picture)"""
 import bpy, sys, math
@@ -32,8 +33,12 @@ def light(name, loc, energy, size, col=(1, 1, 1)):
     d = Vector((cx, cy, z0 + 0.6 * H)) - Vector(loc); o.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     return o
 # the figure faces -x. key from the upper left of the viewer in front (as T-E is lit), a low fill, a rim from behind
-light("key", (cx - 6.0, cy + 3.5, z0 + 5.5), 420, 2.0)
-light("fill", (cx - 6.0, cy - 5.0, z0 + 1.5), 60, 5.0)
+if os.environ.get("K7_CLAY_SOFT", "1") == "1":  # pass L: a broader key nearer the front and a fuller fill, as T-E is lit (the hard side key cast the nose's shadow across the mouth)
+    light("key", (cx - 6.5, cy + 2.4, z0 + 5.0), 420, 4.5)
+    light("fill", (cx - 6.0, cy - 4.0, z0 + 1.8), 130, 5.0)
+else:
+    light("key", (cx - 6.0, cy + 3.5, z0 + 5.5), 420, 2.0)
+    light("fill", (cx - 6.0, cy - 5.0, z0 + 1.5), 60, 5.0)
 light("rim", (cx + 3.0, cy - 5.0, z0 + 4.5), 260, 3.0)
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 48; sc.cycles.use_denoising = True
 sc.render.threads_mode = "FIXED"; sc.render.threads = 4
