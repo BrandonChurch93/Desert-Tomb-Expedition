@@ -959,6 +959,37 @@ function rubbleHash(a: number, b: number, c: number, seed: number): number {
  * no gloss, no emissive, no light of its own): it takes the hall's fires and the walker's torch, and is dark where
  * they do not reach (as an unlit material it stood pale in the dark hall).
  */
+export const KING3_RUBBLE_LIGHT = {
+  /**
+   * Round 17: the floor's baked firelight at the heap's place, as irradiance on a face that looks up (the look.file
+   * flame colour times this strength). The floor's own sheets belong to the floor's builder and are not reached
+   * from here; the strength is set so that the heap's mean L* at the look view comes within 10 of the floor beside it.
+   */
+  strength: 3.0,
+  /** The hall torches whose light falls on the heap (King 3's own four), and each one's share. */
+  torches: [
+    [1, 0.5],
+    [2, 0.2],
+    [9, 0.2],
+    [10, 0.1],
+  ] as readonly (readonly [number, number])[],
+  /** Share of that light a face turned from the fire and looking down still takes. */
+  least: 0.3,
+  /** Contact shadow on the floor: its darkest opacity under a block, and how far it reaches past the block (of its size). */
+  contactOpacity: 0.42,
+  contactReach: 1.7,
+} as const;
+
+/** Sets how much of the floor's baked firelight the heap takes, from the hall's lit torches (0: all out). */
+export function setKing3RubbleLit(mesh: THREE.Mesh, litFlags: readonly boolean[]): void {
+  const u = mesh.userData.floorLight as { value: THREE.Vector3 } | undefined;
+  if (!u) return;
+  let share = 0;
+  for (const [index, w] of KING3_RUBBLE_LIGHT.torches) if (litFlags[index]) share += w;
+  const f = GALLERY_LIGHTING_CONFIG.flameColorLinear;
+  u.value.set(f[0], f[1], f[2]).multiplyScalar(KING3_RUBBLE_LIGHT.strength * share);
+}
+
 export function buildKing3Rubble(): THREE.Mesh {
   const R = KING3_RUBBLE;
   const blocks = king3RubbleBlocks();
@@ -970,6 +1001,7 @@ export function buildKing3Rubble(): THREE.Mesh {
   const total = blocks.length * bigPos.count + chips.length * smallPos.count;
   const positions = new Float32Array(total * 3);
   const colours = new Float32Array(total * 3);
+  const bakes = new Float32Array(total);
 
   const lit = new THREE.Color().setRGB(...R.litSrgb, THREE.SRGBColorSpace);
   const shadeCol = new THREE.Color().setRGB(...R.shadeSrgb, THREE.SRGBColorSpace);
@@ -1008,17 +1040,22 @@ export function buildKing3Rubble(): THREE.Mesh {
     toFire.copy(fire).sub(p).normalize();
     // round 7: deeper fracture shadows (no floor to speak of), so a face turned from the fire goes dark
     const shade = Math.min(1, 0.02 + 0.72 * Math.max(0, n.dot(toFire)) + 0.28 * Math.max(0, n.y));
-    col.copy(shadeCol).lerp(lit, shade);
+    // round 17: the colour is the stone's own (near the plinths' and the floor's), not painted light: the light comes
+    // from the floor's baked firelight at the heap's place (bakes, below) and from the live lights. A fracture turned
+    // from the fire keeps a little of the old shade as dirt in the break.
+    col.copy(shadeCol).lerp(lit, 0.72 + 0.28 * shade);
     // sand dust lies on what looks up
     const up = Math.min(1, Math.max(0, (n.y - 0.3) / 0.55));
-    dustLit.copy(dust).multiplyScalar(0.5 + 0.5 * shade);
+    dustLit.copy(dust);
     col.lerp(dustLit, Math.min(1, dustShare * (0.35 + 0.65 * up) * (0.7 + 0.6 * noise2)));
     // pits
-    col.multiplyScalar(0.74 + 0.34 * noise);
+    col.multiplyScalar(0.8 + 0.24 * noise);
     // darker dusty contact where the stone meets the sand
     const k = Math.min(1, Math.max(0, (p.y - baseY) / fade));
-    // round 8: deeper occlusion at the base, where the stone sits in the sand
-    col.lerpColors(contact, col.clone(), 0.06 + 0.94 * k * k);
+    col.lerpColors(contact, col.clone(), 0.3 + 0.7 * k * k);
+    // how much of the floor's firelight this corner takes: all of it looking up and toward the fire, the least turned
+    // away, and less down in the contact where the stones shade one another
+    bakes[out / 3] = (KING3_RUBBLE_LIGHT.least + (1 - KING3_RUBBLE_LIGHT.least) * shade) * (0.45 + 0.55 * k);
     positions[out] = p.x;
     positions[out + 1] = p.y;
     positions[out + 2] = p.z;
@@ -1113,6 +1150,7 @@ export function buildKing3Rubble(): THREE.Mesh {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+  geometry.setAttribute('aRubbleBake', new THREE.BufferAttribute(bakes, 1));
   // each triangle's own normal (the corners are not shared): the stone is lit, face by face
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
@@ -1125,8 +1163,69 @@ export function buildKing3Rubble(): THREE.Mesh {
     metalness: 0.0,
     envMapIntensity: 0.0,
   });
+  // round 17: the heap stands in the floor's light. The floor's baked firelight at the heap's place is added as
+  // irradiance, the way the hall's law adds it on the floor (no light of its own: with the torches out it is nought)
+  const floorLight = { value: new THREE.Vector3() };
+  material.onBeforeCompile = (shader): void => {
+    shader.uniforms.uRubbleFloorLight = floorLight;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aRubbleBake;\nvarying float vRubbleBake;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRubbleBake = aRubbleBake;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uRubbleFloorLight;\nvarying float vRubbleBake;')
+      .replace(
+        '#include <lights_fragment_maps>',
+        '#include <lights_fragment_maps>\nirradiance += uRubbleFloorLight * vRubbleBake;',
+      );
+  };
+  material.customProgramCacheKey = (): string => 'king3_rubble_floor_light';
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'gallery_king3_rubble';
+
+  // a soft contact shadow on the floor: one faded dark disc under every block and one wide one under the apron
+  const SEG = 20;
+  const discs: Array<[number, number, number, number]> = blocks
+    .filter((blk) => blk.baseY === R.floorY)
+    .map((blk) => [
+      blk.position[0],
+      blk.position[2],
+      Math.max(blk.halfSize[0], blk.halfSize[2]) * KING3_RUBBLE_LIGHT.contactReach,
+      KING3_RUBBLE_LIGHT.contactOpacity,
+    ]);
+  discs.push([R.gravel.centre[0], R.gravel.centre[1], Math.max(R.gravel.sigma[0], R.gravel.sigma[1]) * 1.6, KING3_RUBBLE_LIGHT.contactOpacity * 0.6]);
+  const sp = new Float32Array(discs.length * SEG * 9);
+  const sc = new Float32Array(discs.length * SEG * 12);
+  discs.forEach(([cx, cz2, rad, op], di) => {
+    for (let s = 0; s < SEG; s++) {
+      const a0 = (s / SEG) * Math.PI * 2;
+      const a1 = ((s + 1) / SEG) * Math.PI * 2;
+      const y = R.floorY + 0.004 + di * 0.00005;
+      const o = (di * SEG + s) * 9;
+      sp.set([cx, y, cz2, cx + Math.sin(a0) * rad, y, cz2 + Math.cos(a0) * rad, cx + Math.sin(a1) * rad, y, cz2 + Math.cos(a1) * rad], o);
+      const c4 = (di * SEG + s) * 12;
+      sc.set([0, 0, 0, op, 0, 0, 0, 0, 0, 0, 0, 0], c4);
+    }
+  });
+  const shadowGeom = new THREE.BufferGeometry();
+  shadowGeom.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  shadowGeom.setAttribute('color', new THREE.BufferAttribute(sc, 4));
+  const shadow = new THREE.Mesh(
+    shadowGeom,
+    new THREE.MeshBasicMaterial({
+      name: 'king3_rubble_contact_mat',
+      color: 0x000000,
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    }),
+  );
+  shadow.name = 'gallery_king3_rubble_contact';
+  shadow.renderOrder = 1;
+  shadow.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'king3_rubble_contact', state: 'in work' };
+  mesh.add(shadow);
   const rubblePartId = 'gallery.broken-plinth-and-rubble-under-the-toppled-king';
   const rubbleStandIn = isPartStandIn(rubblePartId);
   mesh.userData = {
@@ -1139,6 +1238,7 @@ export function buildKing3Rubble(): THREE.Mesh {
     state: 'in work',
     blocks: blocks.length,
     chips: chips.length,
+    floorLight,
   };
   return mesh;
 }
@@ -1182,12 +1282,16 @@ export async function loadGalleryKings(
   }
 
   const king3Rubble = byId.has('king3') ? buildKing3Rubble() : null;
-  if (king3Rubble) group.add(king3Rubble);
+  if (king3Rubble) {
+    setKing3RubbleLit(king3Rubble, startLit);
+    group.add(king3Rubble);
+  }
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
     for (const k of kings) {
       k.setLitTorches(litFlags, timeS);
     }
+    if (king3Rubble) setKing3RubbleLit(king3Rubble, litFlags);
   };
 
   return {
@@ -1199,6 +1303,12 @@ export async function loadGalleryKings(
       if (king3Rubble) {
         king3Rubble.geometry.dispose();
         (king3Rubble.material as THREE.Material).dispose();
+        for (const child of king3Rubble.children) {
+          if (child instanceof THREE.Mesh) {
+            child.geometry.dispose();
+            (child.material as THREE.Material).dispose();
+          }
+        }
       }
     },
   };

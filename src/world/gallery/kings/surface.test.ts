@@ -11,7 +11,7 @@ import {
   kingTuneForSlot,
 } from './surface';
 import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3LeanOffVerticalDeg, king3RubbleBlocks } from './spec';
-import { IN_WORK_KINGS, buildKing3Rubble } from './loader';
+import { IN_WORK_KINGS, KING3_RUBBLE_LIGHT, buildKing3Rubble, setKing3RubbleLit } from './loader';
 
 describe('src/world/gallery/kings/surface (kings-only relief scale)', () => {
   it('multiplies the shared gold relief scale and leaves the shared number alone', () => {
@@ -188,6 +188,61 @@ describe('src/world/gallery/kings/spec (King 3, round 4 lean)', () => {
     expect(nLow).toBeGreaterThan(0);
     expect(nHigh).toBeGreaterThan(0);
     expect(low[0] / nLow).toBeLessThan(high[0] / nHigh);
+    mesh.geometry.dispose();
+  });
+
+  it('stands the rubble in the floor\'s firelight: a share for every corner, nought with the torches out, and a soft contact shadow', () => {
+    const mesh = buildKing3Rubble();
+    const pos = mesh.geometry.getAttribute('position');
+    const bake = mesh.geometry.getAttribute('aRubbleBake');
+    expect(bake.count).toBe(pos.count);
+    let least = 1;
+    let most = 0;
+    for (let i = 0; i < bake.count; i++) {
+      least = Math.min(least, bake.getX(i));
+      most = Math.max(most, bake.getX(i));
+    }
+    expect(least).toBeGreaterThan(0);
+    expect(most).toBeLessThanOrEqual(1);
+    expect(most).toBeGreaterThan(0.8);
+    // no light of its own: the floor's light is nought until a torch of the hall is lit
+    const light = mesh.userData.floorLight as { value: THREE.Vector3 };
+    expect(light.value.length()).toBe(0);
+    const flags = new Array<boolean>(16).fill(false);
+    setKing3RubbleLit(mesh, flags);
+    expect(light.value.length()).toBe(0);
+    flags[KING3_RUBBLE_LIGHT.torches[0][0]] = true;
+    setKing3RubbleLit(mesh, flags);
+    const one = light.value.length();
+    expect(one).toBeGreaterThan(0);
+    for (const [index] of KING3_RUBBLE_LIGHT.torches) flags[index] = true;
+    setKing3RubbleLit(mesh, flags);
+    expect(light.value.length()).toBeGreaterThan(one);
+    // warm, as the flame: red over green over blue
+    expect(light.value.x).toBeGreaterThan(light.value.y);
+    expect(light.value.y).toBeGreaterThan(light.value.z);
+    expect((mesh.material as THREE.MeshStandardMaterial).emissive.getHex()).toBe(0);
+    // the contact shadow: a dark, faded, flat sheet just over the floor, drawn without writing depth
+    const shadow = mesh.children.find((c) => c.name === 'gallery_king3_rubble_contact') as THREE.Mesh;
+    expect(shadow).toBeInstanceOf(THREE.Mesh);
+    const sm = shadow.material as THREE.MeshBasicMaterial;
+    expect(sm).toBeInstanceOf(THREE.MeshBasicMaterial);
+    expect(sm.color.getHex()).toBe(0);
+    expect(sm.transparent).toBe(true);
+    expect(sm.depthWrite).toBe(false);
+    const sp = shadow.geometry.getAttribute('position');
+    const sc = shadow.geometry.getAttribute('color');
+    expect(sc.itemSize).toBe(4);
+    let darkest = 0;
+    for (let i = 0; i < sp.count; i++) {
+      expect(sp.getY(i)).toBeGreaterThan(KING3_RUBBLE.floorY);
+      expect(sp.getY(i)).toBeLessThan(KING3_RUBBLE.floorY + 0.01);
+      darkest = Math.max(darkest, sc.getW(i));
+    }
+    expect(darkest).toBeCloseTo(KING3_RUBBLE_LIGHT.contactOpacity, 5);
+    expect(darkest).toBeLessThan(0.6);
+    shadow.geometry.dispose();
+    sm.dispose();
     mesh.geometry.dispose();
   });
 });
