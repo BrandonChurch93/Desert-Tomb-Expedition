@@ -785,14 +785,76 @@ def k7_displace_robe(obj, me):
     if FACE_J > 0.0:
         def ev(n_, d_):
             return float(os.environ.get(n_, d_))
+        # the teeth and the tongue (loose pieces behind the lips; they showed through the slit as a crooked line) are taken out
+        if ev("K7_FJ_TEETH_OUT", "1") > 0.0:
+            def inbox(v):
+                return 0.808 < (v.co.z + 2.8) / H < 0.850 and abs(v.co.y - cy) / H < 0.034
+            seen, kill = set(), []
+            for v0 in bm.verts:
+                if v0 in seen or not inbox(v0):
+                    continue
+                comp, stack, inside = [], [v0], True
+                seen.add(v0)
+                while stack:
+                    a_ = stack.pop()
+                    comp.append(a_)
+                    if not inbox(a_):
+                        inside = False
+                    for e in a_.link_edges:
+                        b_ = e.other_vert(a_)
+                        if b_ not in seen:
+                            seen.add(b_)
+                            stack.append(b_)
+                if inside:
+                    kill.extend(comp)
+            nf0 = len(bm.faces)
+            if kill:
+                bmesh.ops.delete(bm, geom=kill, context="VERTS")
+                bm.verts.ensure_lookup_table(); bm.verts.index_update(); bm.faces.ensure_lookup_table()
+            print("[king7] pass J: loose pieces in the mouth taken out:", len(kill), "verts,", nf0 - len(bm.faces), "faces")
         hv = [v for v in bm.verts if 0.790 < (v.co.z + 2.8) / H < 0.915 and abs(v.co.y - cy) / H < 0.080]
         dd = [(v.co.x - axx) * FDIR for v in hv]
         dmin, dmax = min(dd), max(dd)
-        F0, F1 = ev("K7_FJ_F0", "0.50"), ev("K7_FJ_F1", "0.66")
+        F0, F1 = ev("K7_FJ_F0", "0.38"), ev("K7_FJ_F1", "0.52")
         front = {v.index: sm(F0, F1, ((v.co.x - axx) * FDIR - dmin) / (dmax - dmin)) for v in hv}
         for (la_, z_) in ((0.043, 0.862), (0.040, 0.838), (0.026, 0.815), (0.0, 0.894)):
             near = [((v.co.x - axx) * FDIR - dmin) / (dmax - dmin) for v in hv if abs(abs(v.co.y - cy) / H - la_) < 0.004 and abs((v.co.z + 2.8) / H - z_) < 0.004]
             print("[king7] pass J: face's depth share at", la_, z_, round(max(near), 3) if near else None)
+
+        def eye_out(lat, zl):  # 0 inside the eye's opening, 1 away from it: the eyes stay as they were
+            r_ = math.hypot((lat - ev("K7_FJ_EYE_L", "0.0215")) / 0.0150, (zl - ev("K7_FJ_EYE_Z", "0.8755")) / 0.0066)
+            return sm(0.90, 1.20, r_)
+
+        # his left half of the lower face (it was lumpy and streaked, the mouth's corner crooked) takes the right half's shape
+        MIR = ev("K7_FJ_MIRROR", "0")  # tried and taken back: the mesh is already alike on both sides to 1 mm (measured); it tore the mouth
+        if MIR != 0.0:
+            from mathutils import kdtree
+            sgn = -1.0 if MIR > 0 else 1.0  # the side that is made over
+            bm.normal_update()
+            good = [v for v in hv if (v.co.y - cy) * sgn < 0.0 and front[v.index] > 0.0 and v.normal.x * FDIR > 0.3]
+            kd = kdtree.KDTree(len(good))
+            for i_, v in enumerate(good):
+                kd.insert(Vector((0.0, 2.0 * cy - v.co.y, v.co.z)), i_)
+            kd.balance()
+            nm, far = 0, 0.0
+            newp = {}
+            for v in hv:
+                if (v.co.y - cy) * sgn <= 0.0 or front[v.index] <= 0.0 or v.normal.x * FDIR <= 0.3:
+                    continue
+                zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
+                w_ = sm(0.797, 0.806, zl) * (1.0 - sm(0.860, 0.868, zl)) * (1.0 - sm(0.058, 0.066, lat)) * front[v.index] * abs(MIR)
+                if w_ <= 0.0:
+                    continue
+                hits = kd.find_n(Vector((0.0, v.co.y, v.co.z)), 4)  # depth only, from the four nearest of the other side
+                ws_ = [1.0 / (d_ + 1e-4) ** 2 for (_c, _i, d_) in hits]
+                xg = sum(w2_ * good[i2_].co.x for w2_, (_c, i2_, _d) in zip(ws_, hits)) / sum(ws_)
+                far = max(far, abs(xg - v.co.x))
+                newp[v.index] = v.co.x + (xg - v.co.x) * w_
+                nm += 1
+            for v in hv:
+                if v.index in newp:
+                    v.co.x = newp[v.index]
+            print("[king7] pass J: face: his left half made over from the right:", nm, "verts, farthest", round(far, 4), "m")
 
         def ease(its, wfn):
             ws = {v.index: wfn(v) * front[v.index] for v in hv}
@@ -812,14 +874,47 @@ def k7_displace_robe(obj, me):
         def w_low(v):
             zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
             nose = (1.0 - sm(0.015, 0.020, lat)) * sm(0.836, 0.842, zl)
-            return sm(0.797, 0.805, zl) * (1.0 - sm(0.846, 0.856, zl)) * (1.0 - sm(0.056, 0.066, lat)) * (1.0 - nose)
+            lips = (1.0 - sm(0.024, 0.030, lat)) * sm(0.819, 0.823, zl) * (1.0 - sm(0.838, 0.842, zl))
+            return sm(0.797, 0.805, zl) * (1.0 - sm(0.846, 0.856, zl)) * (1.0 - sm(0.056, 0.066, lat)) * (1.0 - nose) * (1.0 - lips)
 
         def w_mouth(v):
             zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
             return sm(0.820, 0.824, zl) * (1.0 - sm(0.836, 0.840, zl)) * (1.0 - sm(0.024, 0.029, lat))
 
-        n1 = ease(int(ev("K7_FJ_EASE", "6")), w_low)
-        n2 = ease(int(ev("K7_FJ_EASE_M", "14")), w_mouth)
+        n1 = ease(int(ev("K7_FJ_EASE", "10")), w_low)
+        n2 = ease(int(ev("K7_FJ_EASE_M", "0")), w_mouth)
+        # finer skin where the lines go (the face's front only): each edge there is cut once
+        if ev("K7_FJ_CUT", "1") > 0.0:
+            bm.normal_update()
+            hs = set(v for v in hv if front[v.index] > 0.0 and 0.797 < (v.co.z + 2.8) / H < 0.909 and abs(v.co.y - cy) / H < 0.066
+                     and v.normal.x * FDIR > 0.05 and eye_out(abs(v.co.y - cy) / H, (v.co.z + 2.8) / H) > 0.5)
+            ed = [e for e in bm.edges if e.verts[0] in hs and e.verts[1] in hs]
+            ed = [e for e in ed if e.calc_length() > ev("K7_FJ_CUT_MIN", "0.0045")]
+            nv0, nf0 = len(bm.verts), len(bm.faces)
+            bmesh.ops.subdivide_edges(bm, edges=ed, cuts=1, use_grid_fill=True, smooth=0.0)
+            bm.verts.ensure_lookup_table(); bm.verts.index_update(); bm.faces.ensure_lookup_table()
+            hv = [v for v in bm.verts if 0.790 < (v.co.z + 2.8) / H < 0.915 and abs(v.co.y - cy) / H < 0.080]
+            front = {v.index: sm(F0, F1, ((v.co.x - axx) * FDIR - dmin) / (dmax - dmin)) for v in hv}
+            print("[king7] pass J: face cut finer: verts", nv0, "->", len(bm.verts), "faces", nf0, "->", len(bm.faces))
+        # the mouth is closed to one line (it stood open as a crooked slit): the lips' edges are drawn in height to the line
+        MZ = ev("K7_FJ_MOUTH_Z", "0")
+        if MZ <= 0.0:  # the lips' own seam: the mid line's deepest point between the lips
+            mid = [(((v.co.x - axx) * FDIR), (v.co.z + 2.8) / H) for v in hv if abs(v.co.y - cy) / H < 0.003 and front[v.index] > 0.5 and 0.8285 < (v.co.z + 2.8) / H < 0.838]
+            MZ = min(mid)[1] if mid else 0.8333
+        print("[king7] pass J: the mouth's line at", round(MZ, 4))
+        MDN = ev("K7_FJ_MOUTH_DN", "0.0042")
+        MCL = ev("K7_FJ_MOUTH_CLOSE", "0.85")
+        zz = [((v.co.z + 2.8) / H) for v in hv if abs(v.co.y - cy) / H < 0.004 and front[v.index] > 0.5 and 0.822 < (v.co.z + 2.8) / H < 0.840]
+        print("[king7] pass J: mid-line heights near the mouth", [round(z, 4) for z in sorted(zz)][:40])
+        if MCL > 0.0:
+            for v in hv:
+                zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
+                if lat > 0.030:
+                    continue
+                zm = MZ - MDN * (lat / 0.023) ** 2
+                k = MCL * (1.0 - sm(0.0015, 0.0075, abs(zl - zm))) * (1.0 - sm(0.024, 0.030, lat))
+                if k > 0.0:
+                    v.co.z = (zm + (zl - zm) * (1.0 - k)) * H - 2.8
 
         def seg_d(lat, zl, pts):
             best = 1e9
@@ -832,11 +927,12 @@ def k7_displace_robe(obj, me):
         def g(x, c, s_):
             return math.exp(-((x - c) / s_) ** 2)
 
-        BROW, CHB, HOL, CHIN = ev("K7_FJ_BROW", "0.0055"), ev("K7_FJ_CHEEKBONE", "0.0035"), ev("K7_FJ_HOLLOW", "0.0045"), ev("K7_FJ_CHIN", "0.0035")
-        NL, CL, ML = ev("K7_FJ_NL", "0.0032"), ev("K7_FJ_CL", "0.0022"), ev("K7_FJ_MOUTH", "0.0020")
-        MZ = ev("K7_FJ_MOUTH_Z", "0.8306")
-        NL_P = ((0.0135, 0.8515), (0.0205, 0.838), (0.0255, 0.824), (0.0275, 0.811), (0.0265, 0.802))
-        CL_P = ((0.0350, 0.853), (0.0400, 0.838), (0.0395, 0.822), (0.0350, 0.808))
+        BROW, CHB, HOL, CHIN = ev("K7_FJ_BROW", "0.0075"), ev("K7_FJ_CHEEKBONE", "0.0050"), ev("K7_FJ_HOLLOW", "0.0070"), ev("K7_FJ_CHIN", "0.0040")
+        NL, CL, ML = ev("K7_FJ_NL", "0.0062"), ev("K7_FJ_CL", "0.0035"), ev("K7_FJ_MOUTH", "0.0022")
+        LID, FROWN, BAGJ = ev("K7_FJ_LID", "0.0020"), ev("K7_FJ_FROWN", "0.0018"), ev("K7_FJ_BAG", "0.0016")
+        NL_P = ((0.0135, 0.8520), (0.0215, 0.840), (0.0285, 0.826), (0.0305, 0.812), (0.0290, 0.802))
+        CL_P = ((0.0380, 0.864), (0.0445, 0.848), (0.0460, 0.830), (0.0420, 0.812))
+        BG_P = ((0.0120, 0.8715), (0.0260, 0.8690), (0.0400, 0.8725))
         n3 = 0
         for v in hv:
             f_ = front[v.index]
@@ -845,22 +941,34 @@ def k7_displace_robe(obj, me):
             zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
             mv = 0.0
             # planes
-            mv += BROW * g(zl, ev("K7_FJ_BROW_Z", "0.8935"), 0.0050) * (1.0 - sm(0.046, 0.062, lat)) * (0.75 + 0.25 * sm(0.006, 0.020, lat))
-            mv += CHB * g(zl, 0.862, 0.0075) * g(lat, 0.044, 0.012)
-            mv -= HOL * g(zl, 0.838, 0.0110) * g(lat, 0.041, 0.0105)
+            bz = ev("K7_FJ_BROW_Z", "0.8885") - 0.0030 * sm(0.026, 0.050, lat)  # the brow falls to its outer end
+            mv += BROW * g(zl, bz, 0.0036) * (1.0 - sm(0.046, 0.060, lat)) * (0.70 + 0.30 * sm(0.006, 0.020, lat))
+            mv -= FROWN * g(lat, 0.0050, 0.0016) * sm(0.884, 0.888, zl) * (1.0 - sm(0.896, 0.902, zl))  # two lines between the brows
+            mv += LID * g(zl, ev("K7_FJ_LID_Z", "0.8825"), 0.0016) * sm(0.010, 0.016, lat) * (1.0 - sm(0.038, 0.044, lat))  # heavy upper lids
+            mv -= BAGJ * math.exp(-(seg_d(lat, zl, BG_P) / 0.0020) ** 2)  # the line under each eye
+            mv += CHB * g(zl, 0.862, 0.0070) * g(lat, 0.045, 0.012)
+            mv -= HOL * g(zl, 0.836, 0.0120) * g(lat, 0.038, 0.0100)
             mv += CHIN * g(zl, 0.8065, 0.0060) * g(lat, 0.019, 0.0085)  # the chin's two front corners: a square chin
             mv -= 0.5 * CHIN * g(zl, 0.8195, 0.0040) * (1.0 - sm(0.016, 0.026, lat))  # the dent between the lower lip and the chin
             # lines
-            mv -= NL * math.exp(-(seg_d(lat, zl, NL_P) / ev("K7_FJ_NL_W", "0.0030")) ** 2)
+            mv -= NL * math.exp(-(seg_d(lat, zl, NL_P) / ev("K7_FJ_NL_W", "0.0027")) ** 2)
             mv -= CL * math.exp(-(seg_d(lat, zl, CL_P) / 0.0032) ** 2)
-            zm = MZ - ev("K7_FJ_MOUTH_DN", "0.0042") * (lat / 0.023) ** 2  # the mouth's line, its corners down
+            zm = MZ - MDN * (lat / 0.023) ** 2  # the mouth's line, its corners down
             mw = 1.0 - sm(0.021, 0.026, lat)
             mv -= ML * g(zl, zm, 0.0017) * mw
-            mv += 0.45 * ML * g(zl, zm + 0.0040, 0.0022) * mw * (1.0 - sm(0.012, 0.022, lat))  # a thin upper lip
-            mv += 0.75 * ML * g(zl, zm - 0.0048, 0.0030) * mw * (1.0 - sm(0.010, 0.021, lat))  # a firm lower lip
+            mv += ev("K7_FJ_ULIP", "1.1") * ML * g(zl, zm + 0.0036, 0.0026) * mw * (1.0 - sm(0.013, 0.023, lat))  # the upper lip stands over the lower
+            mv += ev("K7_FJ_LLIP", "0.45") * ML * g(zl, zm - 0.0048, 0.0030) * mw * (1.0 - sm(0.010, 0.021, lat))  # a firm lower lip
             if mv != 0.0:
-                v.co.x += FDIR * FACE_J * mv * H * f_
+                v.co.x += FDIR * FACE_J * mv * H * f_ * eye_out(lat, zl)
                 n3 += 1
+        if ev("K7_FJ_BEAUTY", "0") > 0.0:  # the triangles' diagonals are laid anew on the face's front (they streaked one cheek)
+            fs = [f_ for f_ in bm.faces if all(v.index in front and front[v.index] > 0.0 for v in f_.verts)]
+            es = list(set(e for f_ in fs for e in f_.edges if len(e.link_faces) == 2 and all(lf in set(fs) for lf in e.link_faces))) if len(fs) < 1 else None
+            fset = set(fs)
+            es = [e for e in set(e for f_ in fs for e in f_.edges) if len(e.link_faces) == 2 and e.link_faces[0] in fset and e.link_faces[1] in fset]
+            bmesh.ops.beautify_fill(bm, faces=fs, edges=es, method="ANGLE")
+            bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+            print("[king7] pass J: face: diagonals laid anew on", len(fs), "faces")
         print("[king7] pass J: face: eased", n1, "mouth", n2, "moved", n3, "depth", dmin, dmax)
     if HEAD_K != 1.0 or SH_K != 1.0 or CHIN_DN != 0.0:
         hd = [v for v in bm.verts if 0.80 < (v.co.z + 2.8) / H < 0.83 and abs(v.co.y - cy) < 0.05 * H]
