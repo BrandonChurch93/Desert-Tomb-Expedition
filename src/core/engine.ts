@@ -1809,8 +1809,8 @@ export class Engine {
     s.mechanisms.burialOilLit = true;
 
     this.blockout.setReadingTestLighting('dark');
-    this.scene.background = new THREE.Color(0x050507);
-    this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
+    this.scene.background = new THREE.Color(0x140d09);
+    this.scene.fog = new THREE.FogExp2(0x140d09, 0.012);
     this.sampler.exposure = 1.12;
     this.unmountToolsFromHands();
     this.syncBlockoutVisuals();

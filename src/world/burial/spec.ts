@@ -134,42 +134,42 @@ export interface BurialLightSpec {
   readonly phaseOffset: number;
 }
 
-/** Four flickering fire PointLights matching config/look.json fires.flicker. */
+/** Four flickering fire PointLights matching config/look.json fires.flicker and gold-wall bounce. */
 export const BURIAL_FIRE_LIGHTS: readonly BurialLightSpec[] = [
   {
     id: 'burial_fire_back_left',
-    pos: [-1.55, -2.78, -112.0],
-    color: 0xff9635,
-    baseIntensity: 5.4,
-    distance: 16.0,
-    decay: 2.0,
+    pos: [-1.55, -1.65, -111.5],
+    color: 0xffc078,
+    baseIntensity: 10.5,
+    distance: 18.0,
+    decay: 1.5,
     phaseOffset: 0.0,
   },
   {
     id: 'burial_fire_back_right',
-    pos: [1.55, -2.78, -112.0],
-    color: 0xff9635,
-    baseIntensity: 5.4,
-    distance: 16.0,
-    decay: 2.0,
+    pos: [1.55, -1.65, -111.5],
+    color: 0xffc078,
+    baseIntensity: 10.5,
+    distance: 18.0,
+    decay: 1.5,
     phaseOffset: 1.7,
   },
   {
     id: 'burial_fire_trough_left',
-    pos: [-0.812, -2.86, -106.5],
-    color: 0xff9130,
-    baseIntensity: 3.5,
-    distance: 10.5,
-    decay: 2.0,
+    pos: [-1.05, -1.95, -107.8],
+    color: 0xffb464,
+    baseIntensity: 8.5,
+    distance: 14.0,
+    decay: 1.5,
     phaseOffset: 3.1,
   },
   {
     id: 'burial_fire_trough_right',
-    pos: [0.812, -2.86, -106.5],
-    color: 0xff9130,
-    baseIntensity: 3.5,
-    distance: 10.5,
-    decay: 2.0,
+    pos: [1.05, -1.95, -107.8],
+    color: 0xffb464,
+    baseIntensity: 8.5,
+    distance: 14.0,
+    decay: 1.5,
     phaseOffset: 4.8,
   },
 ];
