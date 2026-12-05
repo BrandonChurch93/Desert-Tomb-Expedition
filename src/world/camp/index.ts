@@ -222,11 +222,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
           // shade on the sand is short and which has lit sand before its front
           float campWnear = 1.0 - smoothstep(0.9, 1.5, length(vCampWoodW.xz - vec2(${oc[0].toFixed(3)}, ${oc[2].toFixed(3)})));
           // (round 16) stronger everywhere (the closed crates stood 16 to 23 L* under S01's, the open crate's front 4 to 8)
-          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.6, 0.32) * mix(2.6, 2.9, campWnear);`,
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.6, 0.32) * mix(3.0, 3.4, campWnear);`,
         );
     };
   }
-  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v23';
+  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v24';
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
@@ -241,7 +241,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // share in forms.ts is raised by as much, so that it stays at S01's lightness)
   // (round 14) greyer and a little redder of hue (the roof stood 2.4 C* over and 3.0 of hue toward yellow of S01's)
   // (round 15) lighter and warmer under the stronger stains (the wall stood 47.4 light against S01's 65.7)
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(1.04, 0.95, 0.8));
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(1.16, 1.03, 0.8));
   // (round 12) stains and seams by map (the cloth read as clean smooth cream): blotches and rain runs down the cloth,
   // a dusty hem, and the upright seams of the wall's widths, all from the cloth's own place in the world
   {
