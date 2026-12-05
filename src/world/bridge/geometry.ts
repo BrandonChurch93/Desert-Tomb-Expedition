@@ -494,8 +494,10 @@ function buildSingleBladeGeometry(
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     g.setIndex(idx);
-    g.computeVertexNormals();
-    return g;
+    const flat = g.toNonIndexed();
+    g.dispose();
+    flat.computeVertexNormals();
+    return flat;
   };
 
   for (const face of [-1, 1]) {
@@ -540,7 +542,7 @@ function buildSingleBladeGeometry(
       const frac = (rIdx + 0.5) / rayCount;
       const theta = -Math.PI * 0.45 + frac * Math.PI * 0.90; // fan from -81 deg to +81 deg
       const rLen = 0.72 + 0.09 * Math.abs(Math.sin(theta));
-      const rayGeo = buildTaperedRayGeo(0.22, rLen, 0.034, 0.008, 0.016);
+      const rayGeo = buildTaperedRayGeo(0.22, rLen, 0.046, 0.012, 0.024);
       parts.push({
         geometry: rayGeo,
         matrix: makeTransform(
@@ -614,11 +616,21 @@ export function buildBridgeGeometry(
     // Subdivided side walls at exact bounds x = +/-3.0 (inner faces at +/-2.75) so vertex colors smoothly carry
     // pit fade, top-corner darkening, and fire-soot plumes while small 0.52m sandstone courses come from the texture atlas!
     const buildMappedWall = (centre: readonly [number, number, number], size: readonly [number, number, number]) => {
-      const box = new THREE.BoxGeometry(size[0], size[1], size[2], 1, 24, 18);
+      const box = new THREE.BoxGeometry(size[0], size[1], size[2], 1, 26, 20);
       const pos = box.getAttribute('position');
       const uv = box.getAttribute('uv');
       const inwardSign = centre[0] < 0 ? 1 : -1;
-      const courseH = 1.88 / 5; // matches 5 courses per 1.88 m UV tile
+      // 4 courses per 2.40 m vertical UV tile -> 0.60 m course height (~6 courses on near left wall from ledge to frame top, matching S06)
+      // 3.60 m horizontal UV tile with unequal block joints (0.8 m to 1.8 m long blocks, matching S06)
+      const tileH = 2.40;
+      const tileW = 3.60;
+      const courseH = tileH / 4;
+      const rowJoints: readonly (readonly number[])[] = [
+        [0.0, 0.31, 0.78, 1.0],
+        [0.0, 0.54, 0.85, 1.0],
+        [0.0, 0.22, 0.63, 1.0],
+        [0.0, 0.44, 0.88, 1.0],
+      ];
       if (pos && uv) {
         for (let i = 0; i < pos.count; i++) {
           let lx = pos.getX(i);
@@ -626,22 +638,36 @@ export function buildBridgeGeometry(
           const lz = pos.getZ(i);
           const wy = ly + centre[1];
           const wz = lz + centre[2];
-          // Displace inner wall face into rough-hewn ashlar blocks with uneven faces & recessed joints (Item B, S06)
-          if (lx * inwardSign > size[0] * 0.45 && wy > -4.8 && wy < 3.6) {
+          // Displace inner wall face into large unequal rough-hewn ashlar blocks with recessed joints (Item A, S06)
+          if (lx * inwardSign > size[0] * 0.45 && wy > -5.2 && wy < 3.8) {
             const row = Math.floor((wy + 15.5) / courseH);
-            const col = Math.floor((wz + 65.0 + (row % 2) * 0.44) / 0.88);
+            const rowMod = ((row % 4) + 4) % 4;
+            const uWrap = (((wz + 65.0) / tileW) % 1 + 1) % 1;
+            const joints = rowJoints[rowMod]!;
+            let col = 0;
+            let distV = 1.0;
+            for (let j = 0; j < joints.length - 1; j++) {
+              const a = joints[j]!;
+              const b = joints[j + 1]!;
+              if (uWrap >= a && uWrap < b) {
+                col = j + Math.floor((wz + 65.0) / tileW) * 3;
+                distV = Math.min(uWrap - a, b - uWrap);
+                break;
+              }
+            }
             const h = Math.sin(row * 12.9898 + col * 78.233 + inwardSign * 4.1) * 43758.5453;
             const blockRand = (h - Math.floor(h)) * 2 - 1; // [-1, 1]
             const rowFrac = (((wy + 15.5) / courseH) % 1 + 1) % 1;
-            const seamDip = rowFrac < 0.14 || rowFrac > 0.86 ? -0.016 : 0;
+            const seamDipH = rowFrac < 0.11 || rowFrac > 0.89 ? -0.018 : 0;
+            const seamDipV = distV < 0.035 ? -0.014 : 0;
             const crag =
-              Math.sin(wz * 3.9 + wy * 2.7 + inwardSign) * 0.011 +
-              Math.cos(wz * 7.3 - wy * 5.1) * 0.006;
-            const relief = blockRand * 0.022 + seamDip + crag;
+              Math.sin(wz * 2.9 + wy * 2.3 + inwardSign) * 0.010 +
+              Math.cos(wz * 6.1 - wy * 4.7) * 0.006;
+            const relief = blockRand * 0.026 + Math.min(seamDipH, seamDipV) + crag;
             lx += inwardSign * relief;
             pos.setXYZ(i, lx, ly, lz);
           }
-          uv.setXY(i, (wz + 65.0) / 1.88, (wy + 15.5) / 1.88);
+          uv.setXY(i, (wz + 65.0) / tileW, (wy + 15.5) / tileH);
         }
         box.computeVertexNormals();
         uv.needsUpdate = true;
@@ -942,15 +968,15 @@ export function buildBridgeGeometry(
       addBox(parts, [cx, -3.54 + jitterFar, -63.58], [copingW - 0.03, 0.14, 0.24]);
     }
 
-    // Large thick cracked flagstones across the near ledge with wide open gaps, fracture troughs & broken chasm brink (Item B, S06)
+    // Large tightly fitted flat-topped flagstones across the near ledge with narrow hairline gaps & crisp broken brink arrises (Item D, S06)
     const nearSlabs: ReadonlyArray<{ x: number; z: number; w: number; d: number; h: number; ry: number; rx: number; seed: number }> = [
-      { x: -2.02, z: -55.02, w: 1.32, d: 1.86, h: 0.20, ry: 0.014, rx: 0.006, seed: 11 },
-      { x: -0.68, z: -55.00, w: 1.18, d: 1.88, h: 0.20, ry: -0.011, rx: -0.005, seed: 23 },
-      { x: 0.62, z: -55.04, w: 1.20, d: 1.86, h: 0.20, ry: 0.010, rx: -0.004, seed: 37 },
-      { x: 1.98, z: -55.00, w: 1.32, d: 1.88, h: 0.20, ry: -0.013, rx: 0.005, seed: 53 },
+      { x: -2.06, z: -55.01, w: 1.36, d: 1.94, h: 0.20, ry: 0.004, rx: 0.002, seed: 11 },
+      { x: -0.69, z: -55.00, w: 1.35, d: 1.95, h: 0.20, ry: -0.003, rx: -0.002, seed: 23 },
+      { x: 0.68, z: -55.01, w: 1.35, d: 1.94, h: 0.20, ry: 0.003, rx: -0.001, seed: 37 },
+      { x: 2.05, z: -55.00, w: 1.36, d: 1.95, h: 0.20, ry: -0.004, rx: 0.002, seed: 53 },
     ];
     for (const s of nearSlabs) {
-      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 6, 2, 6);
+      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 6, 1, 6);
       const p = box.getAttribute('position');
       const uv = box.getAttribute('uv');
       for (let i = 0; i < p.count; i++) {
@@ -959,26 +985,20 @@ export function buildBridgeGeometry(
         let vz = p.getZ(i);
         const edgeX = Math.abs(vx) / (s.w * 0.5);
         const edgeZ = Math.abs(vz) / (s.d * 0.5);
-        // Sculpted rough cracked flagstones with open gaps, diagonal crack trough & broken chasm brink (S06)
+        // Flat top face (NO soft cushion droop!), crisp narrow fracture crack & angular chipped brink arrises (Item D, S06)
         if (vy > 0) {
-          const wearWave =
-            Math.sin((vx + s.x) * 3.8 + s.seed) * Math.cos((vz + s.z) * 3.4 - s.seed * 0.7) * 0.018;
-          // Sculpted diagonal fracture crack across each flagstone
-          const crackDist = Math.abs(vx * 0.72 + vz * 0.45 + Math.sin(s.seed) * 0.18);
-          const crackGroove = crackDist < 0.09 ? -0.022 * (1 - crackDist / 0.09) : 0;
-          vy += wearWave + crackGroove;
-          if (Math.max(edgeX, edgeZ) > 0.80) {
-            const bevelT = Math.min(1, (Math.max(edgeX, edgeZ) - 0.80) / 0.20);
-            const chip =
-              bevelT * (0.036 + 0.026 * Math.max(0, Math.sin(vx * 7.2 + vz * 6.3 + s.seed * 1.9)));
-            vy -= chip;
-            if (edgeX > 0.88) {
-              vx -= Math.sign(vx) * (0.014 + 0.022 * Math.max(0, Math.cos(vz * 5.4 + s.seed)));
-            }
-            if (edgeZ > 0.86 && vz < 0) {
-              vz += 0.048 * Math.max(0, Math.cos(vx * 5.8 + s.seed));
-            }
-          }
+          const crackDist = Math.abs(vx * 0.68 + vz * 0.42 + Math.sin(s.seed) * 0.20);
+          const crackGroove = crackDist < 0.032 ? -0.010 * (1 - crackDist / 0.032) : 0;
+          vy += crackGroove;
+        }
+        // Angular chipped notches pushed inward in X/Z on outer brink & side edges (keeping flat top normal!)
+        if (edgeX > 0.92) {
+          const notch = Math.max(0, Math.sin(vz * 5.8 + s.seed * 1.3) - 0.35) * 0.018;
+          vx -= Math.sign(vx) * notch;
+        }
+        if (edgeZ > 0.92 && vz < 0) {
+          const brinkChip = Math.max(0, Math.cos(vx * 6.2 + s.seed * 1.7) - 0.15) * 0.042;
+          vz += brinkChip;
         }
         p.setXYZ(i, vx, vy, vz);
         if (uv) {
@@ -989,7 +1009,7 @@ export function buildBridgeGeometry(
       if (uv) uv.needsUpdate = true;
       parts.push({
         geometry: box,
-        matrix: makeTransform(s.x, -3.68 + s.h * 0.5, s.z, s.rx, s.ry, 0),
+        matrix: makeTransform(s.x, -3.695 + s.h * 0.5, s.z, s.rx, s.ry, 0),
       });
     }
     // Irregular chipped weathered stone flakes & grit scattered on the near threshold slabs (NO sugar cubes! S06)
@@ -1538,6 +1558,8 @@ export function buildBridgeGeometry(
       { pos: [1.42, -3.14, -54.05], rot: [0.08, -0.58, 0.10], size: [0.88, 0.72] },
       { pos: [-1.72, -3.02, -54.48], rot: [0.10, 0.72, -0.18], size: [0.76, 0.66] },
       { pos: [1.72, -3.02, -54.48], rot: [0.10, -0.72, 0.18], size: [0.76, 0.66] },
+      // Visible lower-left cobweb tucked in the left wall/ledge corner (matches S06 lower-left web, 0 extra draw calls)
+      { pos: [-1.62, -3.10, -55.12], rot: [0.08, 0.62, -0.14], size: [0.86, 0.68] },
       // Sparse upper far-corner veils near the painted columns
       { pos: [-2.22, 0.42, -62.2], rot: [-0.14, 0.62, 0.16], size: [0.82, 0.72] },
       { pos: [2.22, 0.42, -62.2], rot: [-0.14, -0.62, -0.16], size: [0.82, 0.72] },
@@ -1584,9 +1606,9 @@ export function buildBridgeGeometry(
   const deckPlanks: BreakablePlankRig[] = [];
   for (const plank of BRIDGE_PLANKS) {
     const parts: GeometryPart[] = [];
-    // Worn cracked sandstone bridge slab (0.40 m thick) with broken edges, crack grooves & rough stone sides (Item B & 7, S06)
-    const slabLen = plank.length - 0.048;
-    const slabGeo = new THREE.BoxGeometry(plank.width, plank.thickness, slabLen, 6, 2, 5);
+    // Flat-topped worn cracked sandstone bridge slab (0.40 m thick) with sharp broken arrises & crisp crack incision (NO cushion rounding — Item D, S06)
+    const slabLen = plank.length - 0.026;
+    const slabGeo = new THREE.BoxGeometry(plank.width, plank.thickness, slabLen, 6, 1, 5);
     const sp = slabGeo.getAttribute('position');
     const pSeed = plank.index * 19 + 7;
     for (let i = 0; i < sp.count; i++) {
@@ -1596,23 +1618,19 @@ export function buildBridgeGeometry(
       const nx = vx / (plank.width * 0.5);
       const nz = vz / (slabLen * 0.5);
       if (vy > 0) {
-        // Subtle worn stone unevenness (carved downward only so deck max.y stays exact -3.50 m) + sculpted diagonal fracture groove
-        const wear = -Math.abs(Math.sin(vx * 3.2 + pSeed) * Math.cos(vz * 2.9 - pSeed)) * 0.010;
+        // Keep top face dead flat (max.y exact -3.50 m, sharp 90 deg arris) with only a narrow crisp fracture line
         const crackD = Math.abs(vx * 0.65 - vz * 0.52 + Math.sin(pSeed) * 0.22);
-        const crackDip = crackD < 0.08 ? -0.015 * (1 - crackD / 0.08) : 0;
-        vy += wear + crackDip;
-        // Bold chipped/broken arrises along outer edges & transverse joints (S06)
-        if (Math.max(Math.abs(nx), Math.abs(nz)) > 0.84) {
-          const bt = Math.min(1, (Math.max(Math.abs(nx), Math.abs(nz)) - 0.84) / 0.16);
-          const edgeChip = bt * (0.016 + 0.018 * Math.max(0, Math.sin(vx * 8.4 + vz * 7.1 + pSeed)));
-          vy -= edgeChip;
-          if (Math.abs(nx) > 0.90) {
-            vx -= Math.sign(vx) * (0.012 + 0.022 * Math.max(0, Math.cos(vz * 6.5 + pSeed * 1.7)));
-          }
-        }
-      } else if (Math.abs(nx) > 0.94) {
-        // Rough-hewn rock relief chipped inward on the thick vertical slab sides facing the pit (stays strictly within |x| <= 0.80, Item 7)
-        vx -= Math.sign(vx) * (Math.abs(Math.sin(vz * 5.8 + vy * 7.2 + pSeed)) * 0.028);
+        const crackDip = crackD < 0.036 ? -0.008 * (1 - crackD / 0.036) : 0;
+        vy += crackDip;
+      }
+      // Crisp angular broken arris notches pushed inward in X/Z (stays strictly within |x| <= 0.80, no rounded edge droop!)
+      if (Math.abs(nx) > 0.94) {
+        const sideChip = Math.max(0, Math.cos(vz * 6.5 + pSeed * 1.7) - 0.25) * 0.032;
+        vx -= Math.sign(vx) * sideChip;
+      }
+      if (Math.abs(nz) > 0.94) {
+        const jointChip = Math.max(0, Math.sin(vx * 7.2 + pSeed * 1.3) - 0.45) * 0.018;
+        vz -= Math.sign(vz) * jointChip;
       }
       sp.setXYZ(i, vx, vy, vz);
     }

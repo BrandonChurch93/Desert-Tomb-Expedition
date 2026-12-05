@@ -228,17 +228,17 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const macro = fbmTiled(seed, hWall ^ 0x1b37, u, v, 4);
     const micro = tiledNoise2D(seed, hWall ^ 0x3a19, u, v, 40);
 
-    // 4 courses per 2.60 m UV tile -> 0.65 m block height (~12.3 courses over 8.0 m chamber wall, matching S06)
+    // 4 courses per 2.40 m vertical UV tile -> 0.60 m course height (~6 courses on near left wall from ledge to frame top, S06)
     const rows = 4;
     const rowF = v * rows;
     const rowIdx = Math.floor(rowF) % rows;
     const rowV = rowF - Math.floor(rowF);
-    // Unequal horizontal sandstone ashlar blocks (2:1 average width:height, 2 staggered blocks per 2.60 m tile, S06)
+    // Large unequal horizontal sandstone ashlar blocks (0.8 m to 1.8 m long across 3.60 m tile, S06)
     const rowJoints: readonly (readonly number[])[] = [
-      [0.0, 0.43, 1.0],
-      [0.0, 0.64, 1.0],
-      [0.0, 0.34, 1.0],
-      [0.0, 0.56, 1.0],
+      [0.0, 0.31, 0.78, 1.0],
+      [0.0, 0.54, 0.85, 1.0],
+      [0.0, 0.22, 0.63, 1.0],
+      [0.0, 0.44, 0.88, 1.0],
     ];
     const joints = rowJoints[rowIdx]!;
     let colIdx = 0;
@@ -248,64 +248,67 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       const b = joints[j + 1]!;
       if (u >= a && u < b) {
         colIdx = j;
-        distV = Math.min(u - a, b - u) / Math.max(0.28, b - a);
+        distV = Math.min(u - a, b - u) * 3.6;
         break;
       }
     }
 
-    // Fine hairline weathered ashlar joints (S06: crisp fine joints, NOT wide black borders)
-    const wobble = (grain - 0.5) * 0.007 + (micro - 0.5) * 0.003;
+    // Fine DARK weathered ashlar joints (NOT pale mortar! S06)
+    const wobble = (grain - 0.5) * 0.008 + (micro - 0.5) * 0.003;
     const distH = Math.min(rowV, 1 - rowV) + wobble;
     const distVAdj = distV + wobble;
-    const jointDist = Math.min(distH, distVAdj * 0.85);
-    const isMortar = jointDist < 0.0062;
-    // Subtle chipped corners where horizontal and vertical joints meet
+    const jointDist = Math.min(distH, distVAdj);
+    const isMortar = jointDist < 0.011;
+    // Chipped corners where horizontal and vertical joints meet
     const cornerChip =
-      distH < 0.042 && distVAdj < 0.050 && grain < 0.52
-        ? (1 - distH / 0.042) * (1 - distVAdj / 0.050) * 0.28
+      distH < 0.055 && distVAdj < 0.065 && grain < 0.56
+        ? (1 - distH / 0.055) * (1 - distVAdj / 0.065) * 0.42
         : 0;
-    const edgeWear = jointDist < 0.016 ? (1 - jointDist / 0.016) * 0.14 : 0;
+    const edgeWear = jointDist < 0.032 ? (1 - jointDist / 0.032) * 0.28 : 0;
 
-    // Rough weathered stone faces, hairline cracks & vertical soot streaks (NO pale cloudy smears — S06)
-    const tooling = (tiledNoise2D(seed, hWall ^ 0x55a1, u * 6.0, v * 2.0, 24) - 0.5) * 0.06;
-    const streak = tiledNoise2D(seed, hWall ^ 0x991b, u * 4.0, v * 0.5, 8);
-    const grime = streak > 0.48 ? (streak - 0.48) * 0.38 : 0;
+    // Weathered warm-brown stains, soot patches & fine jagged cracks across unequal blocks (S06)
+    const tooling = (tiledNoise2D(seed, hWall ^ 0x55a1, u * 5.0, v * 2.0, 24) - 0.5) * 0.07;
+    const streak = tiledNoise2D(seed, hWall ^ 0x991b, u * 3.0, v * 0.5, 8);
+    const grime = streak > 0.42 ? (streak - 0.42) * 0.52 : 0;
+    const stainPatch = macro < 0.48 ? (0.48 - macro) * 0.55 : 0;
     const crackNoise = Math.abs(fbmTiled(seed, hWall ^ 0x62d5, u * 2.0, v * 2.0, 12) - 0.5);
-    const hairlineCrack = crackNoise < 0.018 ? (1 - crackNoise / 0.018) * 0.34 : 0;
-    const pit = micro < 0.16 && grain < 0.46 ? (0.16 - micro) * 1.35 : 0;
+    const hairlineCrack = crackNoise < 0.022 ? (1 - crackNoise / 0.022) * 0.48 : 0;
+    const pit = micro < 0.18 && grain < 0.50 ? (0.18 - micro) * 1.45 : 0;
 
-    // Subtle, uniform grey-brown sandstone block tone (spread <= 3 L, no checkerboard, no pale smears — S06)
+    // Real per-block weathered sandstone tone variation (warm brown to dusty grey-brown, S06)
     const bHash = toUnit(hashInts(seed, hWall ^ 0x71e3, rowIdx, colIdx));
     const bHash2 = toUnit(hashInts(seed, hWall ^ 0x3c97, rowIdx, colIdx));
-    const bTone = 0.96 + bHash * 0.07;
-    const warmShift = (bHash2 - 0.5) * 0.02;
+    const bTone = 0.84 + bHash * 0.26;
+    const warmShift = (bHash2 - 0.5) * 0.14;
 
     if (isMortar) {
-      out[0] = 58 + grain * 8;
-      out[1] = 55 + grain * 8;
-      out[2] = 52 + grain * 7;
+      // Fine dark recessed joint (never pale!)
+      out[0] = 22 + grain * 6;
+      out[1] = 20 + grain * 5;
+      out[2] = 18 + grain * 5;
       return {
-        roughness: 0.96,
-        height: 0.44 + micro * 0.04,
+        roughness: 0.98,
+        height: 0.56 + micro * 0.03,
       };
     }
 
     const shade =
       bTone *
-      (0.95 +
-        (macro - 0.5) * 0.08 +
-        (strata - 0.5) * 0.08 +
-        (grain - 0.5) * 0.08 +
-        tooling * 0.7 -
-        grime * 0.85 -
-        hairlineCrack * 0.85 -
-        cornerChip * 0.80 -
-        edgeWear * 0.65 -
-        pit * 0.24);
-    // Cool neutral grey-brown sooty sandstone so shadowed near walls read nearly grey (C* ~14-15) and far fires bring the warmth (S06)
-    out[0] = (128 + warmShift * 6) * shade + (micro - 0.5) * 6;
-    out[1] = (128 + warmShift * 3) * shade + (micro - 0.5) * 6;
-    out[2] = (128 - warmShift * 3) * shade + (micro - 0.5) * 5;
+      (0.96 +
+        (macro - 0.5) * 0.14 +
+        (strata - 0.5) * 0.12 +
+        (grain - 0.5) * 0.12 +
+        tooling * 0.8 -
+        grime * 0.90 -
+        stainPatch * 0.65 -
+        hairlineCrack * 0.95 -
+        cornerChip * 0.85 -
+        edgeWear * 0.78 -
+        pit * 0.28);
+    // Weathered grey-brown sandstone with warm-brown block stains & soot (S06)
+    out[0] = (128 + warmShift * 26) * shade + (micro - 0.5) * 8;
+    out[1] = (124 + warmShift * 14) * shade + (micro - 0.5) * 8;
+    out[2] = (118 - warmShift * 10) * shade + (micro - 0.5) * 7;
     return {
       roughness: Math.min(0.98, 0.86 + (1 - grain) * 0.09 + cornerChip * 0.12 + pit * 0.10),
       height: Math.max(
