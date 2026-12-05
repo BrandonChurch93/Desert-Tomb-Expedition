@@ -1139,16 +1139,16 @@ export class ScorpionRig {
       const s = c.sideSign;
       const work = alive * Math.sin(t * 4.2 + i * 1.9) * 0.05;
 
-      // Long heavy pincers angled slightly forward (span ~0.06..0.94 of frame) with menacing pincer gape (Round 19 Clay 2 S09)
+      // Long heavy pincers angled slightly forward (span ~0.06..0.94 of frame) clearing side pillars (Round 19 S09)
       const fold = 1 - c.springSpread;
-      const shoulderYaw = -s * (0.44 + fold * 0.20);
+      const shoulderYaw = -s * (0.52 + fold * 0.20);
       const shoulderLift = s * (0.52 - fold * 0.12 + (c.springLift - 0.24) * 0.14) - this.bodyRoll;
       c.shoulderGroup.rotation.set(-this.bodyPitch * 0.60, shoulderYaw, shoulderLift);
 
-      const elbowYaw = s * (0.34 - fold * 0.10);
+      const elbowYaw = s * (0.26 - fold * 0.10);
       c.forearmGroup.rotation.set(0, elbowYaw, -s * (0.30 - (c.springLift - 0.24) * 0.06));
 
-      const palmYaw = s * (0.28 - fold * 0.08);
+      const palmYaw = s * (0.18 - fold * 0.08);
       c.palmGroup.rotation.set(0.06, palmYaw, -s * (0.18 + fold * 0.04));
 
       // Long curved lower finger with bold nodular teeth closing toward a point (Round 19 Clay 2 S09)
