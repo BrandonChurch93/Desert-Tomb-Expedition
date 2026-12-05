@@ -88,6 +88,13 @@ HAND_TURN_SHARE = 0.85                                # how much of the handle's
 # delivered (its lids, nose, lips, cheeks and jaw); only its breadth by row, its rows down the head and the neck are set to T-D's measures. Rounds 11 to
 # 14's modelling of the face by script is not applied.
 BASE_FACE = True
+FOREARM_STRAIGHT18, WRIST_RING18, FINGER_SLIM18, KNUCKLE18 = 0.85, 0.0004, 0.86, (0.34, 0.20, 0.14)   # round 18 (T-D: straight forearms, bare wrists, fingers apart with knuckles): the share of each forearm's bow taken out; metres the wrist's ring stands up (none); the fingers' radius, of round 17's; the swell at the knuckle and the two joints
+# round 18 (the lead beside T-D: the face a broad heavy mask, a brow ledge, blank flat eyes, a short nose with broad wings, a down-turned mouth)
+FACE_ROUND18, BROW_EASE18, NOSE_RIDGE18, NOSE_WINGS18, NOSE_TIP_DOWN18 = 0.030, 10, 0.012, 0.72, 0.016
+MOUTH_SMALL18, MOUTH_CORNER_UP18, MOUTH_CORNER_EASE18, BALL_FORWARD18, BALL_DOME18, LID_EASE18 = 0.80, 0.0, 24, 0.0010, 0.0030, 0
+LID_DROP18, LID_LOWER_UP18 = 0.0075, 0.0030
+MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0070
+JAW_RISE18 = 0.030
 WRIST_SLIM, WRIST_SLIM_REACH = 0.25, 0.30           # round 15: how much slimmer the forearm is at the wrist, and over what length up the forearm that fades
 SHOULDER_ROUND_STEPS = 14                            # round 15: pairs of easing and filling steps on the shoulders and upper arms (rounder, no hard edges; the breadth is kept)
 BASE_HANDS = False                                   # round 15 trial: the MPFB base's own hands (filled out in 3c), no built fists
@@ -489,6 +496,15 @@ for k, (stick_c, disc_c, a_old) in enumerate(fan_parts):
     _we = ss(WRIST_AT + 0.10, ELBOW_AT - 0.02, dgeo[m]) * (1 - ss(ELBOW_AT + 0.02, ARM_REACH - 0.05, dgeo[m]))
     _em = m & (dgeo > ELBOW_AT - 0.05) & (dgeo < ELBOW_AT + 0.05)
     Pw[m, 2] -= np.sign(Pw[_em, 2].mean() - cz) * ELBOW_IN * _we          # round 17: the elbows come in under the shoulders
+    # round 18 (T-D: straight forearms; his bowed): the forearm's middles, taken in steps along the skin from the wrist to the elbow, are laid on the straight
+    # line between the two ends, and each step's skin moves with its middle
+    _de = np.linspace(WRIST_AT + 0.02, ELBOW_AT, 13)
+    _cm = np.array([Pw[m & (dgeo > d0_ - 0.03) & (dgeo < d0_ + 0.03)].mean(0) for d0_ in _de])
+    _al = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(_cm, axis=0), axis=1))]); _al /= _al[-1]
+    _ln = _cm[0] + _al[:, None] * (_cm[-1] - _cm[0])
+    _dl = (_ln - _cm) * FOREARM_STRAIGHT18
+    log.setdefault('forearm_straight', []).append({'arm': int(k), 'largest_bow_m': float(np.linalg.norm(_ln - _cm, axis=1).max()), 'share_taken': FOREARM_STRAIGHT18})
+    Pw[m] += np.stack([np.interp(dgeo[m], _de, _dl[:, j_], left=0.0, right=0.0) for j_ in range(3)], 1)
     ms = lab == stick_c
     q = G[ms] - grips[k]
     al = q @ a_old
@@ -642,7 +658,7 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
     # with a raised edge at each end (as a cuff on the hand's line it cut through the forearm's skin in ragged patches)
     b1_, b2_ = tb_arm
     bx_ = np.array([-0.050, -0.042, -0.026, -0.010, 0.006, 0.014, 0.016, 0.023, 0.025, 0.030, 0.032])                      # metres up the forearm from the wrist's end
-    rise_ = BAND_OFF + np.array([-0.026, -0.011, -0.003, 0.0, 0.0004, 0.0004, 0.0045, 0.0045, 0.0004, 0.0004, -0.012])   # round 17: one thin ring; toward the hand the sleeve runs in under the hand's own shape   # round 14 (T-D: a thin band at the wrist): the sleeve lies on the skin and closes the forearm's cut end; only a ring 9 mm long stands up   # the edges stand up; the ends turn in under the skin
+    rise_ = BAND_OFF + np.array([-0.026, -0.011, -0.003, 0.0, 0.0004, 0.0004, WRIST_RING18, WRIST_RING18, 0.0004, 0.0004, -0.012])   # round 17: one thin ring; toward the hand the sleeve runs in under the hand's own shape   # round 14 (T-D: a thin band at the wrist): the sleeve lies on the skin and closes the forearm's cut end; only a ring 9 mm long stands up   # the edges stand up; the ends turn in under the skin
     th_b = np.arange(BAND_NS) / BAND_NS * 2 * np.pi
     rb_at = lambda x_: np.array([np.interp(x_ + 0.016, [0.0, 0.5 * BAND_LENGTH, BAND_LENGTH], rb_arm[:, j_]) for j_ in range(BAND_NS + 2)])
     mid_b = np.array([(S - f_arm * x_) + rb_at(x_)[BAND_NS] * b1_ + rb_at(x_)[BAND_NS + 1] * b2_ for x_ in bx_])      # each ring's middle: the forearm's own section there
@@ -653,7 +669,7 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
     # round 12 (T-D: fists with separate fingers round the wands): each finger leaves its knuckle at the hand's back, runs out past the wand, turns down
     # before it and comes back under it to the palm: three straight joints with rounded turns (each stood as a ring round the wand: a roll with a bead)
     for i_, (sz, ln) in enumerate(((0.95, 0.93), (1.0, 1.0), (0.95, 0.96), (0.82, 0.84))):
-        rf = FINGER_R * sz * FINGER_SLIM17
+        rf = FINGER_R * sz * FINGER_SLIM17 * FINGER_SLIM18
         arc_ = KNUCKLE_ARC * (1 - ((i_ - 1.4) / 1.9) ** 2)            # round 17: the knuckles lie in a soft arc, the middle finger's the highest
         along = (1.5 - i_) * FINGER_PITCH
         # round 14 (T-D: fingers with knuckles that wrap the wand; his: four stacked rolls): a larger hand, each finger in three flat joints with a
@@ -667,7 +683,7 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
         cen = F + a * along + path[:, :1] * e2 + (path[:, 1:] + arc_ * np.clip(path[:, 1:] / 0.036, 0, 1)) * n
         f_ = tt / cl[-1]
         kn_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])[[2, 4, 6]] / cl[-1]      # the knuckle and the two joints, as shares of the finger's length
-        rad = rf * (1.00 - 0.30 * ss(0.12, 1.0, f_) + 0.20 * np.exp(-((f_ - kn_[0]) / 0.05) ** 2) + 0.13 * np.exp(-((f_ - kn_[1]) / 0.04) ** 2) + 0.10 * np.exp(-((f_ - kn_[2]) / 0.04) ** 2))   # round 16 (T-D: knuckles and tapering fingers; his: four bars): a higher knuckle, the finger slimmer toward its tip, rounder in section   # round 13 (T-D: clear knuckles and planes): a swell at each joint, flat between
+        rad = rf * (1.00 - 0.30 * ss(0.12, 1.0, f_) + KNUCKLE18[0] * np.exp(-((f_ - kn_[0]) / 0.05) ** 2) + KNUCKLE18[1] * np.exp(-((f_ - kn_[1]) / 0.04) ** 2) + KNUCKLE18[2] * np.exp(-((f_ - kn_[2]) / 0.04) ** 2))   # round 16 (T-D: knuckles and tapering fingers; his: four bars): a higher knuckle, the finger slimmer toward its tip, rounder in section   # round 13 (T-D: clear knuckles and planes): a swell at each joint, flat between
         parts.append(_tube(cen, rad, a, ns=14, square=2.05))
     # the palm inside the closed fingers (the wand passes through it): no light shows through the fist
     parts.append(_block(F + e2 * 0.012 - n * 0.004, [e2, a, n], [0.046, 2.0 * FINGER_PITCH + 0.004, 0.046], 0.45, 0.45))
@@ -1299,6 +1315,83 @@ else:
     _wl = _fz * np.clip(1 - (_dz / 0.075) ** 2, 0, 1) * (1 - ss(0.016, 0.040, np.abs(G[:, 1] - LIP_LINE_Y)))
     G[:, 1] += _wl * (LIPS_TALL17 - 1) * (G[:, 1] - LIP_LINE_Y)
     log['features_r17'] = {'eye_big': list(EYE_BIG17), 'eye_hold': EYE_HOLD17, 'lips_tall': LIPS_TALL17}
+    # ---- round 18 (the lead, beside T-D: the face broad and heavy, a mask; the measure holds from the front, so the breadth lies in depth) ----
+    _dz = G[:, 2] - cz
+    _face18 = (main & head_sel & ~ear_v) * ss(front_x - 0.20, front_x - 0.10, G[:, 0])
+    for _yy in (0.06, -0.03, -0.12):
+        _rw = (_face18 > 0.5) & (np.abs(G[:, 1] - _yy) < 0.012)
+        print('plan18 before y', _yy, [round(float(G[_rw & (np.abs(np.abs(_dz) - a_) < 0.012), 0].max()), 4) if (_rw & (np.abs(np.abs(_dz) - a_) < 0.012)).any() else None for a_ in (0.0, 0.05, 0.10, 0.14, 0.17)])
+    # 1. the face's front falls back toward its sides (in plan it stood as a flat front with a hard turn at the cheeks)
+    _wy = ss(FACE_ROWS_TD[-1] - 0.05, FACE_ROWS_TD[-1] + 0.01, G[:, 1]) * (1 - ss(0.20, 0.30, G[:, 1]))
+    _fb18 = _face18.copy()
+    for _mb in EYE_BALLS: _fb18 = np.maximum(_fb18, _mb)
+    G[:, 0] -= FACE_ROUND18 * _fb18 * _wy * np.clip(np.abs(_dz) / 0.18, 0, 1.2) ** 2.4
+    # 1b. the jaw's line rises from the chin toward the ear (it ran level back to the neck: a heavy jaw in the three-quarter view)
+    _jw = (main & head_sel & ~ear_v) * np.clip((front_x - 0.03 - G[:, 0]) / 0.22, 0, 1) * np.exp(-0.5 * ((G[:, 1] - (FACE_ROWS_TD[-1] + 0.01)) / 0.045) ** 2)
+    G[:, 1] += JAW_RISE18 * _jw
+    # 2. the brow: the ledge over the eyes and the knot between the brows are eased to a soft arc
+    _wb = (main & head_sel & ~ear_v) * ss(front_x - 0.12, front_x - 0.07, G[:, 0]) * ss(_eye_y + 0.040, _eye_y + 0.055, G[:, 1]) * (1 - ss(_eye_y + 0.11, _eye_y + 0.15, G[:, 1]))
+    _wn = (main & head_sel & ~ear_v) * ss(front_x - 0.12, front_x - 0.07, G[:, 0]) * (1 - ss(0.016, 0.034, np.abs(_dz))) * ss(_eye_y - 0.03, _eye_y - 0.01, G[:, 1]) * (1 - ss(_eye_y + 0.11, _eye_y + 0.15, G[:, 1]))
+    _wb = np.maximum(_wb, _wn)
+    for _mb in EYE_BALLS: _wb = _wb * ~_mb
+    _Pf = G[first0].copy(); _wf = np.zeros(len(_Pf)); np.maximum.at(_wf, wid0, _wb)
+    for _ in range(BROW_EASE18):
+        _Pf = _Pf + 0.5 * _wf[:, None] * (wavg(_Pf) - _Pf)
+    _mv = (_wb > 1e-3)
+    G[_mv] = _Pf[wid0[_mv]]
+    # 3. the nose: a straight ridge from between the brows to the tip, the tip lower and its wings narrower (it stood short, turned up, with broad wings)
+    _dz = G[:, 2] - cz
+    _nf = (main & head_sel & ~ear_v) * ss(front_x - 0.03, front_x + 0.0, G[:, 0])
+    _t = np.clip((_eye_y + 0.045 - G[:, 1]) / (_eye_y + 0.045 - (FACE_ROWS_TD[3] + 0.018)), 0, 1.25)
+    _below = ss(FACE_ROWS_TD[3] - 0.006, FACE_ROWS_TD[3] + 0.016, G[:, 1])
+    G[:, 0] += NOSE_RIDGE18 * _nf * _t * _below * np.exp(-0.5 * (_dz / (0.012 + 0.010 * _t)) ** 2)
+    def narrower18(y0, sy, s_, a_, b_, w0):
+        dz_ = G[:, 2] - cz
+        ad = np.abs(dz_)
+        f_ = np.where(ad <= a_, s_ * ad, np.where(ad < b_, s_ * a_ + (ad - a_) * (b_ - s_ * a_) / (b_ - a_), ad))
+        w_ = w0 * np.exp(-0.5 * ((G[:, 1] - y0) / sy) ** 2)
+        G[:, 2] = cz + np.sign(dz_) * (ad + w_ * (f_ - ad))
+    narrower18(FACE_ROWS_TD[3] + 0.014, 0.022, NOSE_WINGS18, 0.045, 0.095, _fz)
+    _tipw = _nf * (1 - ss(0.030, 0.048, np.abs(G[:, 2] - cz))) * ss(FACE_ROWS_TD[3] - 0.012, FACE_ROWS_TD[3] + 0.004, G[:, 1]) * (1 - ss(FACE_ROWS_TD[3] + 0.030, FACE_ROWS_TD[3] + 0.060, G[:, 1]))
+    _xt = float(G[(_tipw > 0.5), 0].max())
+    G[:, 1] -= NOSE_TIP_DOWN18 * _tipw * ss(_xt - 0.030, _xt - 0.004, G[:, 0])
+    # 4. the mouth: smaller across, level, its corners' pits eased
+    narrower18(LIP_LINE_Y, 0.022, MOUTH_SMALL18, 0.070, 0.130, _fz)
+    _dz = G[:, 2] - cz
+    G[:, 1] += MOUTH_CORNER_UP18 * _fz * np.exp(-0.5 * ((G[:, 1] - LIP_LINE_Y) / 0.016) ** 2) * ss(0.020, 0.055, np.abs(_dz)) * (1 - ss(0.070, 0.105, np.abs(_dz)))
+    _lens18 = _fz * np.clip(1 - (_dz / 0.060) ** 2, 0, 1)
+    G[:, 1] += MOUTH_MID_UP18 * _fz * np.exp(-0.5 * ((G[:, 1] - LIP_LINE_Y) / 0.016) ** 2) * np.exp(-0.5 * (_dz / 0.028) ** 2)
+    G[:, 0] += LOWER_LIP_FORWARD18 * _lens18 * np.exp(-0.5 * ((G[:, 1] - (LIP_LINE_Y - 0.013)) / 0.0085) ** 2) * (G[:, 1] < LIP_LINE_Y + 0.002)
+    _wc = _fz * ss(0.036, 0.052, np.abs(_dz)) * (1 - ss(0.085, 0.110, np.abs(_dz))) * (1 - ss(0.022, 0.040, np.abs(G[:, 1] - LIP_LINE_Y)))
+    _Pf = G[first0].copy(); _wf = np.zeros(len(_Pf)); np.maximum.at(_wf, wid0, _wc)
+    for _ in range(MOUTH_CORNER_EASE18):
+        _Pf = _Pf + 0.5 * _wf[:, None] * (wavg(_Pf) - _Pf)
+    _mv = (_wc > 1e-3)
+    G[_mv] = _Pf[wid0[_mv]]
+    # 5. the eyes: the ball comes forward as a low dome close under the lids (it lay 8.5 mm behind their edges: a hollow), and the lids' hard rims are eased
+    for _mb, e_ in zip(EYE_BALLS, log['eyes']):
+        _mid = (G[_mb].min(0) + G[_mb].max(0)) / 2
+        _hw, _hh = float(np.ptp(G[_mb, 2]) / 2), float(np.ptp(G[_mb, 1]) / 2)
+        _sk = _fz * ~_mb
+        _v, _u = G[:, 1] - _mid[1], (G[:, 2] - _mid[2]) / _hw
+        _wz = np.clip(1 - (_u / 1.15) ** 2, 0, 1) ** 0.5
+        _upl = _sk * _wz * ss(-0.002, 0.008, _v) * (1 - ss(0.026, 0.060, _v))
+        _lol = _sk * _wz * (1 - ss(-0.008, 0.002, _v)) * (1 - ss(0.018, 0.040, -_v))
+        G[:, 1] += LID_LOWER_UP18 * _lol - LID_DROP18 * _upl
+        _rb = np.hypot((G[_mb, 1] - _mid[1]) / _hh, (G[_mb, 2] - _mid[2]) / _hw)
+        G[_mb, 0] += BALL_FORWARD18 + BALL_DOME18 * np.clip(1 - _rb ** 2, 0, 1)
+        _r = np.hypot((G[:, 1] - _mid[1]) / 0.022, (G[:, 2] - _mid[2]) / _hw)
+        _wr = (main & head_sel) * ~_mb * ss(front_x - 0.07, front_x - 0.04, G[:, 0]) * (1 - ss(1.3, 2.0, _r))
+        _Pf = G[first0].copy(); _wf = np.zeros(len(_Pf)); np.maximum.at(_wf, wid0, _wr)
+        for _ in range(LID_EASE18):
+            _Pf = _Pf + 0.5 * _wf[:, None] * (wavg(_Pf) - _Pf)
+        _mv = (_wr > 1e-3)
+        G[_mv] = _Pf[wid0[_mv]]
+        e_['middle'] = G[_mb].mean(0).tolist()
+    for _yy in (0.06, -0.03, -0.12):
+        _rw = (_face18 > 0.5) & (np.abs(G[:, 1] - _yy) < 0.012)
+        print('plan18 after y', _yy, [round(float(G[_rw & (np.abs(np.abs(G[:, 2] - cz) - a_) < 0.012), 0].max()), 4) if (_rw & (np.abs(np.abs(G[:, 2] - cz) - a_) < 0.012)).any() else None for a_ in (0.0, 0.05, 0.10, 0.14, 0.17)])
+    log['face_r18'] = {'face_round_m': FACE_ROUND18, 'brow_ease_steps': BROW_EASE18, 'nose_ridge_m': NOSE_RIDGE18, 'nose_wings': NOSE_WINGS18, 'nose_tip_down_m': NOSE_TIP_DOWN18, 'mouth_small': MOUTH_SMALL18, 'ball_forward_m': BALL_FORWARD18, 'ball_dome_m': BALL_DOME18, 'lid_ease_steps': LID_EASE18}
 # the robe's top comes down to the elbows (T-D: the chest and the crossed arms are bare gold; the robe begins under them)
 R_ = robe['POSITION']
 robe_P_old = R_.copy()
