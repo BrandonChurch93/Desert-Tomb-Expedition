@@ -1,0 +1,4 @@
+King 7, pass S (Dec 5 2026, 11:07 to 13:07 MST). In work; rows stay stand-in.
+Step 1, the gold in the hall's views: surface.ts right_1 only (no new field). Keys read with goldS.py on S09's king and LOOK's statues.
+Step 2, the head in grey clay: build_king7.py K7_S_* (J0, J5, WEDGE, BROW, GLAB, SINEW, EARKEEP, LOBE, HEAD_X, TEMPLE), bake_king7.py K7_S_LID_ARCH, K7_S_LIPDENT.
+Tools: goldS.py (boxes' L*, chroma, hue), headwidth.py and armwidth.py (outline by rows, T-E against a film), pairs.py (unmarked pairs for a clay tag), waitfor.sh.

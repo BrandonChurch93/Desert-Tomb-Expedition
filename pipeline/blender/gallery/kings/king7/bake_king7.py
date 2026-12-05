@@ -1278,7 +1278,12 @@ def k7_displace_robe(obj, me):
             bz = ev("K7_FJ_BROW_Z", "0.8885") - 0.0030 * sm(0.026, 0.050, lat)  # the brow falls to its outer end
             mv += BROW * g(zl, bz, ev("K7_O_BROW_S", "0.0036")) * (1.0 - sm(0.046, 0.060, lat)) * (0.70 + 0.30 * sm(0.006, 0.020, lat))
             mv -= FROWN * g(lat, 0.0050, 0.0016) * sm(0.884, 0.888, zl) * (1.0 - sm(0.896, 0.902, zl))  # two lines between the brows
-            mv += LID * g(zl, ev("K7_FJ_LID_Z", "0.8825"), 0.0016) * sm(0.010, 0.016, lat) * (1.0 - sm(0.038, 0.044, lat))  # heavy upper lids
+            # pass S: the upper lid's fold was one level bar over each eye (the lead: "one straight heavy brow"); T-E's follows the
+            # eye as an arch. K7_S_LID_ARCH (share of H): how far the fold's two ends lie under its middle (0: the level bar).
+            _la = ev("K7_S_LID_ARCH", "0") * min(1.6, ((lat - ev("K7_FJ_EYE_L", "0.0215")) / 0.0135) ** 2)
+            mv += LID * g(zl, ev("K7_FJ_LID_Z", "0.8825") - _la, 0.0016) * sm(0.010 - 0.004 * (ev("K7_S_LID_ARCH", "0") > 0.0), 0.016 - 0.004 * (ev("K7_S_LID_ARCH", "0") > 0.0), lat) * (1.0 - sm(0.038, 0.044, lat))  # heavy upper lids
+            # pass S, K7_S_LIPDENT (share of H): the hollow under the lower lip (T-E's lower lip is full over a deep dent)
+            mv -= ev("K7_S_LIPDENT", "0") * g(zl, MZ - 0.0105, 0.0032) * (1.0 - sm(0.010, 0.020, lat))
             mv -= BAGJ * math.exp(-(seg_d(lat, zl, BG_P) / 0.0020) ** 2)  # the line under each eye
             mv += CHB * g(zl, 0.862, 0.0070) * g(lat, 0.045, 0.012)
             mv -= HOL * g(zl, 0.836, 0.0120) * g(lat, 0.038, 0.0100)

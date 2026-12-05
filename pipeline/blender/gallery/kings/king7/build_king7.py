@@ -56,13 +56,13 @@ MAT_NAMES = ("king7_gold", "king7_robe", "king7_red", "king7_black")
 # ---- numbers set by hand against the table (each is printed back, sheet against built) ----
 SB = 2.02            # body scale: MPFB units to metres (shoulder width)
 SH_TOP = 0.940       # skull top as a fraction of H (the cap's dome lies over it)
-HEAD_X = 1.27       # extra width of the head (temples)
+HEAD_X = float(os.environ.get("K7_S_HEAD_X", 1.27))       # extra width of the head (temples)
 SHOULDER_IN = 0.02   # shoulders drawn in, as a share of their width
 NECK_THIN = 0.10     # the neck drawn thin between shoulders and jaw
-TEMPLE_OUT = 0.07     # the temples widened, so the head fills the band
+TEMPLE_OUT = float(os.environ.get("K7_S_TEMPLE", 0.07))     # the temples widened, so the head fills the band
 BROW_FWD, BROW_UP = float(os.environ.get("K7_BROW_FWD", 0.30)), float(os.environ.get("K7_BROW_UP", 0.55))  # round 9: the brow was a shelf (0.80, 0.70)
 CHEEK_HOLLOW = float(os.environ.get("K7_HOLLOW", 0.0065))  # round 9: how far the cheek under the cheekbone is drawn back (fraction of H), at the sheet's hollow (0.840 H, 0.036 H off the mid line)
-JAW_FIT = ((-0.006, 1.0), (0.000, 1.04), (0.006, float(os.environ.get("K7_J1", 1.08))), (0.012, float(os.environ.get("K7_J2", 1.005))), (0.020, float(os.environ.get("K7_J3", 0.945))), (0.028, float(os.environ.get("K7_J4", 0.915))), (0.040, 0.97), (0.054, 1.0))  # round 9: sheet over mesh, outline width by row above the chin
+JAW_FIT = ((-0.006, float(os.environ.get("K7_S_JM", 1.0))), (0.000, float(os.environ.get("K7_S_J0", 1.04))), (0.006, float(os.environ.get("K7_J1", 1.08))), (0.012, float(os.environ.get("K7_J2", 1.005))), (0.020, float(os.environ.get("K7_J3", 0.945))), (0.028, float(os.environ.get("K7_J4", 0.915))), (0.040, float(os.environ.get("K7_S_J5", 0.97))), (0.054, float(os.environ.get("K7_S_J6", 1.0))), (0.066, 1.0))  # round 9: sheet over mesh, outline width by row above the chin
 SOCKET = float(os.environ.get("K7_SOCKET", "0.0040"))  # round 11: how far the skin round each eye is drawn back (fraction of H); round 15: was 0.0040; both tries stood as dark hollows in the world's close view (ROUND15.md, 2), so the round's take keeps round 14's value
 CREASE = float(os.environ.get("K7_CREASE", "0.0022"))  # round 11: the crease over the lid (fraction of H); round 15: was 0.0022 (the wall under the brow stood dark over 0.878 to 0.888 H); both tries stood as dark hollows in the world's close view (ROUND15.md, 2), so the round's take keeps round 14's value
 BROW_EDGE = float(os.environ.get("K7_BROW_EDGE", "0.0010"))  # round 11: the brow's edge over the crease, forward (fraction of H)
@@ -102,6 +102,8 @@ EYE_HID, EYE_HID_R, EYE_HID_D = float(os.environ.get("K7_EYE_HID", "1")), float(
 EYE_FLUSH, EYE_FLUSH_K, EYE_FLUSH_CUT = float(os.environ.get("K7_EYE_FLUSH", "1")), float(os.environ.get("K7_EYE_FLUSH_K", "0.0010")), float(os.environ.get("K7_EYE_FLUSH_CUT", "3.0"))
 EYE_BACK = float(os.environ.get("K7_EYE_BACK", "0"))  # 1: keep the almond's hidden back half (round 16)
 EYE_RIM = float(os.environ.get("K7_EYE_RIM", "0.0003" if EYE_GROOVE <= 0.0 else "0.0007"))  # and the raised rim along the edge, over the lid (fraction of H)
+S_WEDGE, S_BROW, S_GLAB, S_SINEW, S_BROW_Z = (float(os.environ.get(k_, d_)) for k_, d_ in (("K7_S_WEDGE", "0"), ("K7_S_BROW", "0"), ("K7_S_GLAB", "0"), ("K7_S_SINEW", "0"), ("K7_S_BROW_Z", "0.8925")))  # pass S: see to_local
+S_EAR, S_EARKEEP = [0.0], float(os.environ.get("K7_S_EARKEEP", "0"))
 JAW_DROP = float(os.environ.get("K7_JDROP", "0.0045"))  # round 10: the jaw's lower edge beside the chin comes down by this (fraction of H)
 JAW_IN = -0.19        # the jaw's width against the base's (below zero widens): the sheet's jaw is strong, 0.082 H just above the chin; the base's was 0.065 H
 DOME_TOP = 0.963     # the cap\'s dome top, fraction of H
@@ -455,7 +457,15 @@ def build():
             ts = t * t * (3 - 2 * t)
             thin = 1.0
             sxy = (SB * (1 - ts) + SH * ts) * thin
-            return Vector((p.x * (SB * (1 - SHOULDER_IN) * (1 - ts) + SH * HEAD_X * ts) * thin, head_piv.y * SB + (p.y - head_piv.y) * sxy, Z_NB + t * (Z_PIV - Z_NB)))
+            xn_, yn_, zn_ = p.x * (SB * (1 - SHOULDER_IN) * (1 - ts) + SH * HEAD_X * ts) * thin, head_piv.y * SB + (p.y - head_piv.y) * sxy, Z_NB + t * (Z_PIV - Z_NB)
+            # pass S, K7_S_SINEW: the neck's two sinews, from under the jaw's corners down to the pit between the collar bones, each
+            # a soft ridge, and the throat between them a little back (T-E's neck is two cords and a hollow, not a column).
+            if S_SINEW > 0.0 and (p.y - head_piv.y) < 0.0:
+                xs_ = (0.008 + 0.016 * t) * H
+                e_ = min(1.0, t / 0.2) * min(1.0, (1.0 - t) / 0.15)
+                yn_ -= S_SINEW * H * e_ * math.exp(-((abs(xn_) - xs_) / (0.0050 * H)) ** 2)
+                yn_ += 0.6 * S_SINEW * H * e_ * math.exp(-(xn_ / (0.0080 * H)) ** 2)
+            return Vector((xn_, yn_, zn_))
         zl = Z_PIV + (p.z - z_piv) * SH
         u = min(1.0, max(0.0, (zl - 0.912 * H) / (0.018 * H)))  # the skull draws in under the cap only: the forehead's sides run straight up to the band
         # the jaw's width set to the sheet's, from the cheekbones down: most at the mouth's row, none at the head's pivot
@@ -487,7 +497,7 @@ def build():
             k_ = next(i for i in range(1, len(JAW_FIT)) if JAW_FIT[i][0] >= dz_)
             (d0, c0), (d1, c1) = JAW_FIT[k_ - 1], JAW_FIT[k_]
             c_ = c0 + (c1 - c0) * (dz_ - d0) / (d1 - d0)
-            xl *= 1.0 + (c_ - 1.0) * fr * min(1.0, abs(xl) / (0.025 * H))
+            xl *= 1.0 + (c_ - 1.0) * fr * min(1.0, abs(xl) / (0.025 * H)) * (1.0 - S_EARKEEP * min(1.0, 2.0 * S_EAR[0]))
         # round 10: the row 0.006 H over the chin. Widening could not reach it (a factor of 1.34 there gave 0.0686 against the
         # sheet's 0.0744: the chin's underside is round, so that row cuts it where it turns under). The jaw's lower edge is
         # brought down beside the chin instead, so the chin is square: nothing at the mid line, most from 0.032 H outward.
@@ -500,6 +510,25 @@ def build():
             # round 9: the cheek's hollow under the cheekbone, at the sheet's row; the skin is drawn back, most at its middle
             hx, hz = (abs(xl) - 0.041 * H) / (0.010 * H), (zl - 0.838 * H) / (0.012 * H)
             yl += CHEEK_HOLLOW * H * math.exp(-(hx * hx + hz * hz))
+        # pass S (Dec 5): T-E's head beside the clay in T-E's own frame, unmarked (out/work/king7_S/pairG_TE_R4.png). The outline's
+        # widths by row lay within a few thousandths of T-E's from round 9 on, but inside the outline the lower face was one flat
+        # front plane with square corners (a block), and the brow one straight shelf. Three things by env, each nothing at 0:
+        # K7_S_WEDGE: the cheeks and the jaw's sides turn away from the front plane: from 0.016 H off the mid line outward the skin
+        # is drawn back, most from the mouth's row down to the chin, nothing at the cheekbone's row (which so stands as a bone).
+        if S_WEDGE > 0.0 and (p.y - head_piv.y) < 0.0:
+            wx_ = min(1.0, max(0.0, (abs(xl) - 0.016 * H) / (0.030 * H)))
+            wz_ = min(1.0, max(0.0, (0.866 * H - zl) / (0.022 * H))) * min(1.0, max(0.0, (zl - (Z_CHIN - 0.012 * H)) / (0.012 * H)))
+            yl += S_WEDGE * H * wx_ * wx_ * wz_ * wz_ * (3 - 2 * wz_) * fr * (1.0 - S_EARKEEP * min(1.0, 2.0 * S_EAR[0]))
+        # K7_S_BROW: two brows, each an arch that stands forward over its eye (crest over the eye's middle, both ends lower), and
+        # K7_S_GLAB: the skin between them drawn back, so the two arches do not join into one bar.
+        if (S_BROW > 0.0 or S_GLAB > 0.0) and (p.y - head_piv.y) < 0.0:
+            ax_ = abs(xl) / H
+            if 0.004 < ax_ < 0.050:
+                za_ = S_BROW_Z - 0.0050 * ((ax_ - 0.026) / 0.018) ** 2
+                e_ = min(1.0, max(0.0, (ax_ - 0.006) / 0.008)) * min(1.0, max(0.0, (0.048 - ax_) / 0.010))
+                yl -= S_BROW * H * e_ * math.exp(-((zl / H - za_) / 0.0036) ** 2)
+            if S_GLAB > 0.0:
+                yl += S_GLAB * H * math.exp(-(ax_ / 0.0065) ** 2) * math.exp(-((zl / H - (S_BROW_Z - 0.003)) / 0.0060) ** 2)
         return Vector((xl, yl, zl))
 
     def to_native(x_m, y_m, z_m):  # below the neck only
@@ -615,7 +644,9 @@ def build():
         print(f"[king7] arm {side}: made heavier by {ku:.2f} (upper) and {kl:.2f} (fore); now {arm_diam(side, 'upperarm', ua, ub) / H:.3f} and {arm_diam(side, 'lowerarm', la, lb) / H:.3f} H")
 
     for v in bm_h.verts:
+        S_EAR[0] = ear_w.get(v.index, 0.0)  # pass S: the ears keep their place when the jaw under them is drawn in (K7_S_EARKEEP)
         v.co = to_local(v.co)
+    S_EAR[0] = 0.0
     for side in ("l", "r"):
         thicken(side)
     # pass I: T-E's ears are large; each ear grows about its root (the weighted middle of its lower-weight ring), by env
@@ -631,6 +662,19 @@ def build():
             for v in ev:
                 v.co = root + (v.co - root) * (1.0 + (EAR_K - 1.0) * min(1.0, ear_w[v.index]))
         print("[king7] pass I: ears grown by", EAR_K)
+    # pass S: T-E's ear ends in a round lobe at about 0.837 H; the grown ear hung to 0.824 H in a point (the wide jaw had hidden
+    # it). K7_S_LOBE (below 1): what lies under the ear's middle is drawn up toward it by this factor.
+    S_LOBE = float(os.environ.get("K7_S_LOBE", "1.0"))
+    if S_LOBE != 1.0:
+        for sgn in (-1.0, 1.0):
+            ev = [v for v in bm_h.verts if ear_w[v.index] > 0.05 and v.co.x * sgn > 0.0]
+            if not ev:
+                continue
+            zc_ = sum(v.co.z * ear_w[v.index] for v in ev) / sum(ear_w[v.index] for v in ev)
+            for v in ev:
+                if v.co.z < zc_:
+                    v.co.z = zc_ + (v.co.z - zc_) * (1.0 - (1.0 - S_LOBE) * min(1.0, 2.0 * ear_w[v.index]))
+            print("[king7] pass S: lobe drawn up by", S_LOBE, "about", zc_ / H)
 
     # pass G (Dec 4): mass front to back. The sheet's front view fixes the widths, not the depths; from the hall's side he read
     # as a flat post with pipe arms. Each arm's flesh is scaled in depth only (y, about its bone's axis): a full cap at the
