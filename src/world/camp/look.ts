@@ -164,7 +164,7 @@ export const CAMP_LOOK = {
     // round 12: deeper prints and scuffs that read under the low sun (1.2, 0.22). At 2.2 the map's own 2 cm cells drew
     // as black square blots near the eye: 1.4.
     slopeScale: 1.2,
-    darkening: 0.24,
+    darkening: 0.2,
     /** round 6: a path is walked many times: passes of prints side by side, a churned band under them, the wind's ripples trodden out */
     passes: 1,
     pathHalfWidthM: 0.5,
@@ -688,7 +688,8 @@ export function createCampRedRockMaterial(
             rock *= 1.0 - 0.14 * campBedLine2 * lamFace * smoothstep(0.3, 0.55, campN(vec2(along * 0.23, campBedY * 1.1 + 9.0)));
             float campFisN = campN(vec2(along * 0.8 + 0.06 * campN(vec2(p.y * 0.35, 3.0)), 7.0 + floor(p.y * 0.11 + campN(vec2(along * 0.3, 1.0))) * 3.1));
             float campFissure = (1.0 - smoothstep(0.0, 0.022, abs(campFisN - 0.5))) * smoothstep(0.35, 0.65, campF(vec2(along * 0.13, p.y * 0.05 + 41.0)));
-            rock *= 1.0 - 0.6 * campFissure * lamFace;
+            // (round 16) off: the fissures are built now; these drew as dark closed loops on the masses' broad faces
+            rock *= 1.0 - 0.0 * campFissure * lamFace;
             rock *= 1.0 - 0.32 * campBedLine * lamFace * (0.4 + 0.6 * campN(vec2(along * 0.4, campBedY * 0.7)));
             {
               // (round 13, the lead: "like a layer cake ... no upright cracks") upright cracks as colour over the built
@@ -697,7 +698,7 @@ export function createCampRedRockMaterial(
               float campUcX = along * 1.6 + 0.22 * campN(vec2(p.y * 0.45, floor(along * 1.6) * 3.1));
               float campUcOn = smoothstep(0.42, 0.56, campN(vec2(floor(campUcX) * 5.7, p.y * 0.21 + 2.0)));
               float campUc = (1.0 - smoothstep(0.02, 0.07, abs(fract(campUcX) - 0.5))) * campUcOn;
-              rock *= 1.0 - 0.7 * campUc * lamFace;
+              rock *= 1.0 - 0.3 * campUc * lamFace;
               float campUsX = along * 3.4 + 0.3 * campN(vec2(p.y * 0.25, along * 0.9));
               float campUs = smoothstep(0.38, 0.62, campN(vec2(campUsX, p.y * 0.035 + 51.0)));
               rock *= 1.0 + 0.3 * lamFace * (campUs - 0.5);
@@ -757,7 +758,10 @@ export function createCampRedRockMaterial(
           rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * mix(vec3(1.08, 0.94, 0.86), vec3(1.04, 0.95, 0.93), uRockOpen), mix(0.18 * uRockDeep, 0.08, uRockOpen));
           // (round 13) faces the sun does not strike are duller than the lit ones (S01's rock in shade: chroma 24 to 26; ours 36)
           // (round 14) duller still (the left massif's chroma stood 9.3 over S01's, the right one's 8.1): 0.3 -> 0.74
-          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.95, 0.9), 0.74 * uRockOpen * (1.0 - campLit));
+          // (round 16) the masses' faces are broad and plain now: in shade they are deep red-brown (they drew pale mauve-grey:
+          // the middle cliff's dark tenth stood 13 L* over S01's), less dulled (0.74 -> 0.5) and darker by a quarter
+          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.12, 0.94, 0.86), 0.5 * uRockOpen * (1.0 - campLit));
+          rock *= 1.0 - 0.26 * uRockOpen * (1.0 - campLit);
           {
             // (round 6, staged in the material) the left massif stands in the shade of the right one, darker and duller
             // (S01); faces that hang over are not lit from the sand below
@@ -801,7 +805,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v64' : 'camp_look_red_rock_v64');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v65' : 'camp_look_red_rock_v65');
   return m;
 }
 

@@ -318,11 +318,11 @@ export const CAMP_CLIFF_FORM = {
   wallButtressOutM: [1.0, 2.2] as const,
   wallButtressTopM: [7, 20] as const,
   wallFissureEveryM: 7,
-  wallFissureHalfM: [0.28, 0.6] as const,
-  wallFissureDeepM: [0.5, 1.5] as const,
+  wallFissureHalfM: [0.4, 0.85] as const,
+  wallFissureDeepM: [0.7, 1.9] as const,
   /** ledges: metres from one to the next, how far the rock steps back above one, over what rise, and how far its height differs from mass to mass */
-  wallLedgeEveryM: [2.6, 6.5] as const,
-  wallLedgeBackM: [0.12, 0.4] as const,
+  wallLedgeEveryM: [1.5, 3.8] as const,
+  wallLedgeBackM: [0.1, 0.34] as const,
   wallLedgeRiseM: 0.35,
   wallLedgeLiftM: 1.6,
   wallSwellM: 0.5,
@@ -697,7 +697,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       let body = depths[k] * (1 + t.slant * (u - 0.5)) + t.batter * Math.max(0, C.wallBatterToM - hy);
       // ledges: broken along the wall, at their own height and dip in each mass
       for (let j = 0; j < ledges.length; j++) {
-        const mask = sstep(0.58, 0.66, vnoise(sAbs * 0.24 + j * 5.1, side * 1.7 + j * 0.9, seed + 305));
+        const mask = sstep(0.5, 0.57, vnoise(sAbs * 0.33 + j * 5.1, side * 1.7 + j * 0.9, seed + 305));
         if (mask <= 0) continue;
         const H = ledges[j] + C.wallLedgeLiftM * 2 * (h2(k * 17 + j, side + 5, seed + 303) - 0.5) + t.dip * (dl - 0.5 * w) + 1.2 * (vnoise(sAbs * 0.11, j * 3.3 + side, seed + 304) - 0.5) + 0.7 * (vnoise(sAbs * 0.45, j * 1.9 + side, seed + 311) - 0.5);
         const back = C.wallLedgeBackM[0] + (C.wallLedgeBackM[1] - C.wallLedgeBackM[0]) * h2(k * 23 + j, side + 6, seed + 306);
