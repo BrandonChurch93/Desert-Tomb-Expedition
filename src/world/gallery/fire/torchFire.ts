@@ -134,8 +134,8 @@ const FLAME_FRAG = /* glsl */ `
 
     // Yellow-white heart -> luminous orange mid-body -> red ONLY at the tips (thermalH > 0.64)
     float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.3, 0.75, thermalH));
-    col = mix(col, uColorTip, smoothstep(0.75, 1.0, thermalH));
+    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.22, 0.62, thermalH));
+    col = mix(col, uColorTip, smoothstep(0.62, 0.95, thermalH));
     // the heat falls off up the tongue, so the tips keep their orange-red and never add up to white
     col *= mix(1.0, 0.78, smoothstep(0.34, 0.9, vH));
     col *= (0.88 + 0.24 * uHeat) * (0.58 + 0.62 * tongue) * uIntensityScale;
@@ -405,49 +405,49 @@ export function createGalleryTorchFires(
       geo: outerGeo,
       height: 1.02,
       wobble: 0.115,
-      base: 0xffc058,
-      mid: 0xff9a2e,
+      base: 0xffa632,
+      mid: 0xff8c22,
       tip: 0xe85808,
       opacity: 2.2,
       offset: [-0.035, 0, 0.012] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.3,
+      intensityScale: 1.48,
     },
     {
       geo: midGeo,
       height: 0.94,
       wobble: 0.095,
-      base: 0xffc25c,
-      mid: 0xff9c30,
+      base: 0xffa834,
+      mid: 0xff8e24,
       tip: 0xe85c0a,
       opacity: 2.2,
       offset: [0.048, 0.016, -0.02] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.35,
+      intensityScale: 1.5,
     },
     {
       geo: lickGeo,
       height: 1.08,
       wobble: 0.135,
-      base: 0xffb850,
-      mid: 0xff922a,
+      base: 0xff9e2c,
+      mid: 0xff841e,
       tip: 0xe05006,
       opacity: 2.0,
       offset: [-0.112, 0.02, -0.03] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.3,
+      intensityScale: 1.48,
     },
     {
       geo: lick2Geo,
       height: 0.98,
       wobble: 0.128,
-      base: 0xffb64c,
-      mid: 0xfc8e28,
+      base: 0xff9c2a,
+      mid: 0xfc801c,
       tip: 0xdc4c06,
       opacity: 2.0,
       offset: [0.112, 0.01, 0.03] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.25,
+      intensityScale: 1.4,
     },
     {
       geo: coreGeo,
@@ -456,7 +456,7 @@ export function createGalleryTorchFires(
       base: 0xffd070,
       mid: 0xffa038,
       tip: 0xff7418,
-      opacity: 0.78,
+      opacity: 0.8,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
       intensityScale: 1.5,
@@ -754,9 +754,9 @@ export function createGalleryTorchFires(
       // round 25A: LOOK's flame is about one and a half times as tall as it is wide
       // round 28A: 1.52 -> 1.66 (the flame's height over its holder: LOOK's 0.84, ours 0.76 and 0.60)
       // round 29A: 1.72 -> 1.8 (the tongues are slim now: the flame's height over its holder held at LOOK's 0.84)
-      // round 30A: 1.8 -> 1.7, wider (1.35 -> 1.5) and pale further up each tongue (by the stricter rule, foot at the
+      // round 30A: 1.8 -> 1.72, wider (1.35 -> 1.5) and pale further up each tongue (by the stricter rule, foot at the
       // bowl's rim: LOOK 0.92 of the holder, ours 0.58; body first, then height)
-      const heightScale = st.stretchY * 1.7;
+      const heightScale = st.stretchY * 1.72;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];

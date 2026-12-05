@@ -21,8 +21,8 @@ export const GALLERY_POLISH = {
   // round 28A: LOOK's front floor is dark (bottom quarter L* 31.5, ours 39.4 on the floor's 7433fd53): less of the
   // sheets' light between the pools and at their middles
   poolLow: 0.265,
-  // round 30A: 0.5 -> 0.6 (the lead: 3.8 L* missing on the paving near the fires is the fires' light on the floor)
-  poolHigh: 0.6,
+  // round 30A: 0.5 -> 0.57 (the lead: 3.8 L* missing on the paving near the fires is the fires' light on the floor)
+  poolHigh: 0.57,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
   // round 28A: 0.58 -> 0.4 (the carried torch alone lifted the bottom quarter 2.9 L* and 4.4 C*: part A's table)
   floorLiveDiffuseShare: 0.4,
@@ -169,6 +169,7 @@ export function createGalleryPolishUniforms(plinths: readonly GalleryPlinthFootp
   const P = GALLERY_POLISH;
   const torch = GALLERY_TORCHES.map((t) => new THREE.Vector3(t.firePoint[0] * P.poolInsetShare, t.firePoint[2], 0));
   while (torch.length < 16) torch.push(new THREE.Vector3(0, 0, 0));
+  KING_FIRES.value = torch.slice(0, 16);
   const boxes: THREE.Vector4[] = [];
   for (let i = 0; i < 16; i++) {
     const p = plinths[i];
@@ -177,7 +178,7 @@ export function createGalleryPolishUniforms(plinths: readonly GalleryPlinthFootp
   }
   return {
     uBounce: { value: 0 },
-    uPoolTorch: { value: torch.slice(0, 16) },
+    uPoolTorch: { value: KING_FIRES.value },
     uPoolShape: { value: new THREE.Vector4(P.poolSigmaM, P.poolLow, P.poolHigh, P.floorLiveDiffuseShare) },
     uPoolPlinth: { value: boxes },
     uPoolContact: {
@@ -296,7 +297,7 @@ export function applyGalleryGrounding(
         }
         float galleryForeBaked = mix( ${GALLERY_POLISH.foreKeep.toFixed(3)}, 1.0, smoothstep( ${(-GALLERY_POLISH.foreFromZ).toFixed(3)}, ${(-GALLERY_POLISH.foreToZ).toFixed(3)}, - vGalleryPoolPos.z ) );
         // round 19: the front corners of the floor fall to shadow, out of the fires' and the carried torch's reach
-        float galleryCorner = mix( 1.0, 0.4, smoothstep( 2.0, 4.0, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 72.6, 76.4, - vGalleryPoolPos.z ) ) );
+        float galleryCorner = mix( 1.0, 0.4, smoothstep( 2.0, 4.0, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 73.4, 77.2, - vGalleryPoolPos.z ) ) );
         float galleryFore = galleryForeBaked * galleryCorner;
         // round 30A (the lead: the frame's chroma over LOOK's, the front corners over): the side sand by the entrance
         // keeps less of its orange (LOOK's front corners 61,39,22 and 49,31,17; ours 80,35,9 and 77,34,9)
@@ -307,9 +308,10 @@ export function applyGalleryGrounding(
         // and towards the walls (the side sand and the corners keep near the old share)
         // round 30A (the lead's ruling: the trial of the lower share ends; in hands.test the floor from 4 m on read
         // 10.5 where it had read 17.3): past the first bay the floor keeps a live light at the share it had before
-        // the trial; only the look frame's first bay and its side sand keep the lower shares
+        // the trial and more (on the floor's 94e122e1 the paving takes less of it at 3 and 4 m than the paving before
+        // it: 0.62 gave 13.8 at 4 m); only the look frame's first bay and its side sand keep the lower shares
         float galleryLiveSide = 0.8 * smoothstep( 1.5, 2.9, abs( vGalleryPoolPos.x ) );
-        float galleryLive = mix( mix( uPoolShape.w, 0.26, galleryLiveSide ), 0.62, smoothstep( 75.6, 78.6, - vGalleryPoolPos.z ) ) * galleryContact * galleryCorner;
+        float galleryLive = mix( mix( uPoolShape.w, 0.26, galleryLiveSide ), 0.9, smoothstep( 75.6, 78.6, - vGalleryPoolPos.z ) ) * galleryContact * galleryCorner;
         // round 20: past the lit bays the floor falls away towards the dark end
         galleryGround *= galleryContact * galleryFore * mix( 1.0, 0.5, smoothstep( 77.5, 83.0, - vGalleryPoolPos.z ) );`;
     const plinthBlock = `
@@ -327,8 +329,9 @@ export function applyGalleryGrounding(
         float galleryFirstLeft = step( vGalleryPoolPos.x, 0.0 ) * smoothstep( -76.6, -76.2, vGalleryPoolPos.z );
         float galleryLive = galleryGround * 0.11 * mix( 1.0, 1.8, galleryFirstLeft );
         galleryGround *= 0.105 * mix( 1.0, 1.8, galleryFirstLeft );
-        // round 30A (the front corners over LOOK's): the tops of the two plinths by the entrance keep less
-        float galleryFirstTop = mix( 1.0, 0.55, galleryTop * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) );
+        // round 30A (the front corners over LOOK's): the tops of the two plinths by the entrance, and their faces towards it, keep less
+        float galleryFaceZ = smoothstep( 0.3, 0.8, inverseTransformDirection( normal, viewMatrix ).z );
+        float galleryFirstTop = mix( 1.0, 0.5, max( galleryTop, galleryFaceZ ) * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) );
         galleryLive *= galleryFirstTop;
         galleryGround *= galleryFirstTop;
         float gallerySide = 0.0;`;
@@ -1072,13 +1075,13 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       // and holds down to the foot's paint.
       float gpsUpM = max( vGalleryUp.y + 0.2, 0.0 );
       float gpsDnM = max( -1.0 - vGalleryUp.y, 0.0 );
-      float gpsRed = max( 2.3 * exp( - gpsUpM * gpsUpM / 0.245 ), 0.3 ) * ( 0.63 + 0.37 * ( 1.0 - smoothstep( 0.0, 0.4, gpsDnM ) ) ) * mix( 0.6, 1.0, smoothstep( -2.5, -2.0, vGalleryUp.y ) );
+      float gpsRed = max( 2.1 * exp( - gpsUpM * gpsUpM / 0.26 ), 0.3 ) * ( 0.66 + 0.34 * ( 1.0 - smoothstep( 0.0, 0.4, gpsDnM ) ) ) * mix( 0.6, 1.0, smoothstep( -2.5, -2.0, vGalleryUp.y ) );
       float gpsFace = smoothstep( -0.1, 0.6, - gpsN.x * gpsSide );
       float gpsPatch = gpsFace * ( 1.0 - smoothstep( 0.0, 0.5, max( vGalleryUp.y + 0.61, 0.0 ) ) ) * ( 1.0 - smoothstep( 0.0, 0.33, max( -0.95 - vGalleryUp.y, 0.0 ) ) );
       float gpsOwnK = min( gpsOwn, 1.0 ) * gpsShaft;
       float gpsHighM = smoothstep( -0.9, -0.3, vGalleryUp.y );
       outgoingLight.r *= mix( 1.0, gpsRed, gpsOwnK );
-      outgoingLight.gb = mix( outgoingLight.gb, outgoingLight.r * vec2( mix( mix( 0.21, 0.29, gpsHighM ), 0.74, gpsPatch ), mix( mix( 0.006, 0.035, gpsHighM ), 0.13, gpsPatch * gpsPatch ) ), 0.9 * gpsOwnK );
+      outgoingLight.gb = mix( outgoingLight.gb, outgoingLight.r * vec2( mix( mix( 0.24, 0.31, gpsHighM ), 0.74, gpsPatch ), mix( mix( 0.008, 0.045, gpsHighM ), 0.13, gpsPatch * gpsPatch ) ), 0.88 * gpsOwnK );
     }
     #include <opaque_fragment>`,
     );
@@ -1118,6 +1121,10 @@ export function applyGalleryBowlGlow(material: THREE.MeshStandardMaterial, unifo
 }
 
 /** Presses bright light down on a king's surface near King 2's torso, so its gold keeps its form by the torch. */
+/** The fires as the kings' own shader term reads them (x times the pool's inset, z, the share burning): the polish
+ *  uniforms' own vectors once those are made; far off and unlit until then. */
+const KING_FIRES: { value: THREE.Vector3[] } = { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) };
+
 export function applyGalleryKingClamp(material: THREE.MeshStandardMaterial): void {
   const P = GALLERY_POLISH;
   const c = P.king2ClampAt;
@@ -1138,8 +1145,26 @@ export function applyGalleryKingClamp(material: THREE.MeshStandardMaterial): voi
       // keeps its light at the fires' height and loses it down its body, green and blue sooner than red
       float gkDown = smoothstep( -0.9, -1.9, vGalleryK2.y );
       outgoingLight *= mix( vec3( 1.0 ), mix( vec3( 0.9, 0.66, 0.38 ), vec3( 0.4, 0.2, 0.08 ), gkDown ), smoothstep( 0.05, 0.4, gkNear ) );
+      // round 30A (the lead: the first king reads evenly orange; wanted a pool on face and shoulder from the nearest
+      // fire, the far side falling to shade). No light is added and no king's file is touched: what a king already
+      // shows is kept where its surface faces a fire that burns and held down, towards a dull brown, where it faces
+      // away. The fire by the entrance counts for less (LOOK's first kings stand lit from the hall, dark towards
+      // the entrance). With no fire burning nothing changes.
+      vec3 gkNw = inverseTransformDirection( normal, viewMatrix );
+      float gkFacing = 0.0;
+      float gkReach = 0.0;
+      for ( int i = 0; i < 16; i ++ ) {
+        vec3 gkF = vec3( uKingFire[ i ].x / ${P.poolInsetShare.toFixed(3)}, -0.75, uKingFire[ i ].y );
+        vec3 gkL = gkF - vGalleryK2;
+        float gkW = uKingFire[ i ].z * mix( 1.0, 0.25, smoothstep( -75.5, -74.0, gkF.z ) ) / ( 1.0 + dot( gkL, gkL ) / 3.0 );
+        gkFacing += gkW * smoothstep( -0.25, 0.7, dot( gkNw, normalize( gkL ) ) );
+        gkReach += gkW;
+      }
+      gkFacing /= max( gkReach, 0.0001 );
+      outgoingLight *= mix( vec3( 1.0 ), mix( vec3( 0.4, 0.32, 0.28 ), vec3( 1.45, 1.32, 1.12 ), gkFacing ), smoothstep( 0.04, 0.3, gkReach ) );
     }`,
-    { uBounce: { value: 0 } },
+    { uBounce: { value: 0 }, uKingFire: KING_FIRES },
+    'uniform vec3 uKingFire[ 16 ];',
   );
 }
 
