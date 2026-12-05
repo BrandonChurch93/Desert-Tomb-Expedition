@@ -187,17 +187,20 @@ function createFootDustTexture(): THREE.DataTexture {
         const grit = 0.78 + 0.44 * fineGrain;
         const rawCloud = Math.min(0.76, d * 1.32 * (0.64 + 0.56 * nVal) * grit) * edgeFade * botFade * topFade;
 
-        // Scattered dark sand clods kicked up inside and around the lower-mid cloud (S09)
+        // Scattered dark sand clods kicked up inside and around the lower-mid cloud (S09, jittered organically)
         let clodAlpha = 0;
         const cxCell = Math.floor((x - height) * 0.22);
         const cyCell = Math.floor(y * 0.22);
         const clodRand = hash2(cxCell * 19 + 5, cyCell * 37 + 11);
         if (clodRand > 0.935 && edgeR2 < 0.84 && ny > -0.74 && ny < 0.68) {
-          const subX = ((x - height) * 0.22) - cxCell - 0.5;
-          const subY = (y * 0.22) - cyCell - 0.5;
+          const jx = (hash2(cxCell * 41 + 3, cyCell * 17 + 9) - 0.5) * 0.48;
+          const jy = (hash2(cxCell * 23 + 7, cyCell * 53 + 2) - 0.5) * 0.48;
+          const rMax = 0.11 + 0.13 * hash2(cxCell * 11 + 13, cyCell * 29 + 4);
+          const subX = ((x - height) * 0.22) - cxCell - 0.5 - jx;
+          const subY = (y * 0.22) - cyCell - 0.5 - jy;
           const cr2 = subX * subX * 1.15 + subY * subY * 0.85;
-          if (cr2 < 0.20) {
-            clodAlpha = (1 - cr2 / 0.20) * 0.88 * Math.min(1, Math.max(0, (0.76 - ny) / 0.55));
+          if (cr2 < rMax) {
+            clodAlpha = (1 - cr2 / rMax) * 0.88 * Math.min(1, Math.max(0, (0.76 - ny) / 0.55));
           }
         }
 
@@ -509,16 +512,16 @@ export async function loadScorpionHeroIntoRig(
     aoMap: orm,
     aoMapIntensity: 0.78,
     roughnessMap: orm,
-    roughness: 1.18,
+    roughness: 1.24,
     metalnessMap: orm,
     metalness: 0.0,
     ior: 1.54,
     clearcoat: 0.0,
     clearcoatRoughness: 0.45,
     sheen: 0.0,
-    specularIntensity: 1.0,
+    specularIntensity: 0.96,
     specularColor: new THREE.Color(0xffffff),
-    envMapIntensity: 1.12,
+    envMapIntensity: 0.86,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
@@ -544,15 +547,15 @@ export async function loadScorpionHeroIntoRig(
       rgb: readonly [number, number, number];
     }> = [
       // Soft cool-neutral overhead-front vault bounce (satin highlight across dome & palms without washing to grey)
-      { dx:  0.00, dy:  0.92, dz:  0.39, power: 6.5, rgb: [4.30, 4.22, 4.15] },
+      { dx:  0.00, dy:  0.92, dz:  0.39, power: 7.0, rgb: [3.65, 3.60, 3.55] },
       // Crisp warm-orange flank fire washes (thin orange rim along ridges of claws, arms, legs & carapace flanks)
-      { dx: -0.95, dy:  0.22, dz:  0.22, power: 13.0, rgb: [4.20, 1.80, 0.56] },
-      { dx: -0.92, dy:  0.26, dz: -0.29, power: 13.0, rgb: [3.80, 1.62, 0.52] },
-      { dx:  0.95, dy:  0.22, dz:  0.22, power: 13.0, rgb: [4.20, 1.80, 0.56] },
-      { dx:  0.92, dy:  0.26, dz: -0.29, power: 13.0, rgb: [3.80, 1.62, 0.52] },
+      { dx: -0.95, dy:  0.22, dz:  0.22, power: 13.5, rgb: [3.45, 1.52, 0.56] },
+      { dx: -0.92, dy:  0.26, dz: -0.29, power: 13.5, rgb: [3.15, 1.38, 0.52] },
+      { dx:  0.95, dy:  0.22, dz:  0.22, power: 13.5, rgb: [3.45, 1.52, 0.56] },
+      { dx:  0.92, dy:  0.26, dz: -0.29, power: 13.5, rgb: [3.15, 1.38, 0.52] },
       // Warm upper-rear rim washes (catches tail ridges, dome plate edges & high knees)
-      { dx: -0.52, dy:  0.54, dz: -0.66, power: 11.5, rgb: [3.90, 1.82, 0.66] },
-      { dx:  0.52, dy:  0.54, dz: -0.66, power: 11.5, rgb: [3.90, 1.82, 0.66] },
+      { dx: -0.52, dy:  0.54, dz: -0.66, power: 12.0, rgb: [3.20, 1.54, 0.62] },
+      { dx:  0.52, dy:  0.54, dz: -0.66, power: 12.0, rgb: [3.20, 1.54, 0.62] },
     ];
 
     for (let y = 0; y < h; y++) {
