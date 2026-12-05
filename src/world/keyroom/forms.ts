@@ -116,13 +116,21 @@ export const KEYROOM_FORMS = {
    */
   shelf: { center: [-2.71, -2.8, -68.9] as readonly [number, number, number], size: [0.74, 0.24, 2.1] as readonly [number, number, number] },
   /**
+   * Look round 13 (the lead: S07 shows a deep recess framed by stone posts and a heavy sill; ours showed no recess):
+   * two hewn posts beside the opening and a lintel over it, standing on the shelf and before the wall by `proudM`.
+   * They stand over the shelf (which reaches 0.26 m into the room), so the walker's path is as it was; the opening
+   * itself is the layout's, and no wall moves.
+   */
+  // the near post stands out less (`nearProudM`): from the doorway a post of 0.11 m hid the gears behind it
+  recessFrame: { proudM: 0.08, nearProudM: 0.03, postWidthM: 0.3, lintelHeightM: 0.28 },
+  /**
    * Look round 7 (S07: a large torch on a bronze bracket on the right wall, a small one on the far wall): each
    * torch's size, its flame's size and the light it throws as shares, in the order of KEYROOM_TORCHES (far wall, right wall).
    */
   // look round 12 (the lead: bright and even; S07: the niche wall in shade, warm light on what faces a flame): the far
   // wall's small torch throws less on the niche wall, the right wall's large torch more
   // look round 13 (the far torch lowered behind the key: the wall about it burned white at 3.3; S07: a torch that shows, a flame over the key's bow)
-  torch: { sizeShare: [0.75, 1.0] as readonly number[], flameShare: [1.5, 1.0] as readonly number[], lightShare: [1.0, 1.05] as readonly number[] },
+  torch: { sizeShare: [0.95, 1.0] as readonly number[], flameShare: [1.25, 1.0] as readonly number[], lightShare: [0.85, 1.05] as readonly number[] },
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its

@@ -537,6 +537,30 @@ export function buildKeyroomGeometry(
   // fixed ceiling down to the slab's rest underside, so the slab hangs out of a pocket of its own size. In this
   // mesh (the same stone as the shelf): no draw call is added.
   const seatParts: GeometryPart[] = [{ geometry: shelfGeo }, ...openingBeamParts];
+  // look round 13 (S07: the recess is framed by stone posts and a lintel): three hewn blocks in this mesh, no draw added
+  {
+    const fr = KEYROOM_FORMS.recessFrame;
+    const rc = KEYROOM_GEAR_RECESS;
+    const xBack = rc.innerWallX - 0.02;
+    const xFar = rc.innerWallX + fr.proudM;
+    const xNear = rc.innerWallX + fr.nearProudM;
+    const yFoot = shelf.center[1] + shelf.size[1] / 2 - 0.01;
+    const block = (xFront: number, y0: number, y1: number, z0: number, z1: number, segments: [number, number, number], seed: number): void => {
+      const g = createHewnBlockGeometry(xFront - xBack, y1 - y0, z1 - z0, {
+        seed,
+        segments,
+        wanderM: 0.012,
+        chipM: 0.05,
+        chipBandM: 0.06,
+        freq: 3.4,
+      });
+      g.translate((xBack + xFront) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+      seatParts.push({ geometry: g });
+    };
+    block(xNear, yFoot, rc.topY, rc.openingZMax, rc.openingZMax + fr.postWidthM, [1, 5, 2], 6301);
+    block(xFar, yFoot, rc.topY, rc.openingZMin - fr.postWidthM, rc.openingZMin, [1, 5, 2], 6311);
+    block(xFar, rc.topY, rc.topY + fr.lintelHeightM, rc.openingZMin - fr.postWidthM - 0.05, rc.openingZMax + fr.postWidthM + 0.05, [1, 2, 6], 6317);
+  }
   {
     const [sw, , sd] = KEYROOM_SPIKED_CEILING.slabSize;
     const gap = 0.035;
@@ -1481,7 +1505,7 @@ export function buildKeyroomGeometry(
               y: top + (KEYROOM_BOUNDS.floorLevel - top) * tt,
               half: (sw * (0.7 + 2.0 * tt * tt)) / 2,
               // look round 13: the stream thins out to dust before it reaches the floor (no ruled line from slab to floor)
-              c: KEYROOM_LOOK.sandStreamGain * Math.min(1, tt * 6) * broken * (0.75 + 0.6 * tt) * Math.max(0, 1 - Math.max(0, tt - 0.3) / 0.5),
+              c: KEYROOM_LOOK.sandStreamGain * Math.min(1, tt * 6) * broken * (0.75 + 0.6 * tt) * Math.max(0, 1 - Math.max(0, tt - 0.5) / 0.5),
             };
           };
           for (let a = 0; a < steps; a++) {
