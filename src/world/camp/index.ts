@@ -25,7 +25,7 @@ import {
   type CampTier,
 } from './spec';
 import { createCampTextureAtlas } from './textures';
-import { buildCampCliffMasses, buildCampDunes, buildCampTentCloth, campDuneCrests, cutCampCliffEnd } from './forms';
+import { buildCampCliffMasses, buildCampDunes, buildCampSandBanks, buildCampTentCloth, campDuneCrests, cutCampCliffEnd } from './forms';
 import { loadCampAreaHero, type LoadedCampHeroUnit } from './loader';
 import {
   CAMP_LOOK,
@@ -490,7 +490,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   setWorldTileUv(dunesGeom, CAMP_LOOK.sand.tileM, CAMP_LOOK.sand.crestTurnDeg);
   const dunes = tagCampMesh(dunesGeom, sandMat, 'camp_look_dunes', 'camp.dunes-and-sand-ground', true, true);
   const sheetMeshes: THREE.Mesh[] = [sunGlare, sunRays, blowingSand.streamers, blowingSand.cliffFoot];
-  const lookMeshes: THREE.Mesh[] = [...sheetMeshes, cliffMasses, dunes];
+  // round 4: sand banked against the tent's foot and the open crate
+  const banksGeom = buildCampSandBanks(seed);
+  setWorldTileUv(banksGeom, CAMP_LOOK.sand.tileM, CAMP_LOOK.sand.crestTurnDeg);
+  const banks = tagCampMesh(banksGeom, sandMat, 'camp_look_sand_banks', 'camp.dunes-and-sand-ground', false, true);
+  const lookMeshes: THREE.Mesh[] = [...sheetMeshes, cliffMasses, dunes, banks];
   for (const m of lookMeshes) {
     m.visible = false;
     group.add(m);
@@ -798,6 +802,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     massRockMat.dispose();
     cliffMassGeom.dispose();
     dunesGeom.dispose();
+    banksGeom.dispose();
     sunGlare.geometry.dispose();
     (sunGlare.material as THREE.Material).dispose();
     sunRays.geometry.dispose();

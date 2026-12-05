@@ -11,13 +11,17 @@ import * as THREE from 'three';
  * The walk keeps the flat places of `src/hands/tools.ts`.
  */
 export const CAMP_LOOK_TOOL_POSE = {
-  // head on the left end's rim and out over it, shaft down in the straw
-  torch: { at: [-0.124, 0.136, 0.0], turn: [0, 0.26, 1.385] },
-  // beside the torch, nearer the walker, its hooked end over the rim by the corner
-  prybar: { at: [-0.306, 0.137, 0.2], turn: [0, 0.257, 1.38] },
-  // on its edge in the straw, leaning back against the far boards
-  disc: { at: [0.3, 0.215, -0.12], turn: [-0.6, 0, 0] },
+  // round 4: all three lie on top of the straw bed, inside the rim, so that each is seen whole from the walker's stop
+  // the torch along the crate, its caged head toward the left end and lifted on the straw
+  torch: { at: [0.05, 0.168, 0.09], turn: [0, 0.12, 1.39] },
+  // beside the torch, nearer the walker, its hooked end toward the left end
+  prybar: { at: [-0.09, 0.166, 0.2], turn: [0, 0.1, 1.44] },
+  // lying tilted in the straw, its face up and toward the walker, its far edge against the far boards
+  disc: { at: [0.33, 0.162, -0.09], turn: [-1.08, 0.2, 0] },
 } as const;
+
+/** In the camp's stills only: how metallic the three tools' metals are drawn (the scene has nothing for a metal to mirror). */
+export const CAMP_LOOK_TOOL_METALNESS = 0.35;
 
 export const CAMP_LOOK = {
   /** Camp sun shadow box (metres, in the light's own frame) and map size. */
@@ -59,7 +63,7 @@ export const CAMP_LOOK = {
     roughness: 0.94,
   },
   /** Sun glare and ray fan in the dusty air, drawn round the sun's own direction only. */
-  glare: { distanceM: 150, radiusM: 120, color: '#ffb46a', strength: 1.0, rayCount: 26, rayStrength: 1.9, veil: 0.26 },
+  glare: { distanceM: 150, radiusM: 120, color: '#ffb46a', strength: 1.0, rayCount: 26, rayStrength: 1.4, veil: 0.2 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   sunSoftDeg: 1.4,
   /** Blowing sand low over the ground and dust at the foot of the cliffs. */
@@ -89,10 +93,10 @@ export const CAMP_LOOK = {
     centre: [21.2, 51.3] as const,
     sizeM: 21,
     textureSize: 1024,
-    printDepthM: 0.016,
+    printDepthM: 0.017,
     churnM: 0.005,
-    slopeScale: 0.9,
-    darkening: 0.1,
+    slopeScale: 1.2,
+    darkening: 0.05,
   },
 } as const;
 
@@ -156,18 +160,21 @@ export function campSandHeightM(u: number, v: number, seed: number): number {
   const saw = 0.5 + 0.5 * Math.sin(phase + 0.55 * Math.sin(phase));
   // ripples only in places: strong fields, faint fields and smooth sand between them
   const field = tileFbm(u, v, 3, seed + 11);
-  const patch = 0.06 + 0.94 * Math.min(1, Math.max(0, (field - 0.4) / 0.22));
+  // (round 4: fewer and smaller fields, smooth drifted sand between them)
+  const patch = 0.015 + 0.985 * Math.min(1, Math.max(0, (field - 0.54) / 0.14));
   const ripple = Math.pow(saw, 1.3) * patch;
   // a second, finer set of ripples in other places, turned a little
   const cycles2 = Math.round(s.tileM / (s.rippleScaleM * 0.45));
   const warp2 = tileFbm(u, v, 5, seed + 13) * 3.4;
   const phase2 = ((v + 0.21 * u) * cycles2 + warp2) * Math.PI * 2;
   const field2 = tileFbm(u, v, 4, seed + 17);
-  const patch2 = Math.min(1, Math.max(0, (field2 - 0.52) / 0.2)) * (1 - patch);
+  const patch2 = Math.min(1, Math.max(0, (field2 - 0.58) / 0.14)) * (1 - patch);
   const fine = (0.5 + 0.5 * Math.sin(phase2 + 0.5 * Math.sin(phase2))) * patch2 * 0.42;
   const grain = tileNoise(u * 256, v * 256, 256, seed + 23) - 0.5;
   const lump = tileFbm(u, v, 6, seed + 31) - 0.5;
-  return s.rippleHeightM * (ripple + fine) + 0.0012 * grain + 0.016 * lump;
+  // soft swells of drifted sand under the ripples
+  const swell = tileFbm(u, v, 2, seed + 37) - 0.5;
+  return s.rippleHeightM * (ripple + fine) + 0.0012 * grain + 0.016 * lump + 0.05 * swell;
 }
 
 export interface CampSandTextures {
@@ -744,7 +751,9 @@ export function createCampTroddenMap(seed: number): CampTroddenMap {
         // a dent with soft walls, the sand pushed up unevenly behind it; no ruled rim
         const dent = -Math.exp(-Math.pow(d, 2.6) * 1.4);
         const push = 0.42 * Math.exp(-((a + 1.25) * (a + 1.25)) * 3.0 - b * b * 1.2);
-        h[zi * size + xi] += depth * (dent + push);
+        // (round 4) the sand pressed out stands as a low soft rim all round the dent: it catches the low sun
+        const rim = 0.22 * Math.exp(-(d - 1.2) * (d - 1.2) * 7.0);
+        h[zi * size + xi] += depth * (dent + push + rim);
         dark[zi * size + xi] = Math.max(dark[zi * size + xi], 0.75 * Math.exp(-d * d * 1.3));
       }
     }
@@ -789,7 +798,7 @@ export function createCampTroddenMap(seed: number): CampTroddenMap {
     const [sx, sz, sr] = stands[i % stands.length];
     const a = rnd() * Math.PI * 2;
     const r = sr * Math.sqrt(rnd());
-    print(sx + Math.cos(a) * r, sz + Math.sin(a) * r, rnd() * Math.PI * 2, t.printLengthM * (0.8 + 0.7 * rnd()), t.printWidthM * (0.9 + 0.8 * rnd()), T.printDepthM * (0.4 + 0.8 * rnd()));
+    print(sx + Math.cos(a) * r, sz + Math.sin(a) * r, rnd() * Math.PI * 2, t.printLengthM * (0.8 + 0.7 * rnd()), t.printWidthM * (0.9 + 0.8 * rnd()), T.printDepthM * (0.25 + 0.45 * rnd()));
   }
   // churned sand under the stands: lumps of many sizes, fading out
   for (let j = 2; j < size - 2; j++) {

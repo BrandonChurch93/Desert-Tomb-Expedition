@@ -2,7 +2,7 @@
 // front of the mouth face of the layout's cliffs; dunes with soft crests and slip faces; the tent's hanging cloth.
 // Every place comes from world/layout.json (through ./spec); everything is seeded and the same on every machine.
 import * as THREE from 'three';
-import { CAMP_BOUNDS, CAMP_CANYON_OPENING, CAMP_TENT } from './spec';
+import { CAMP_BOUNDS, CAMP_CANYON_OPENING, CAMP_OPEN_CRATE, CAMP_TENT } from './spec';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -667,6 +667,10 @@ export const CAMP_TENT_CLOTH = {
   foldDepthM: 0.03,
   wallFoldM: 0.035,
   wallHeightM: 0.62,
+  /** the roof is sewn from this many panels; a seam's width and how far the doubled cloth stands proud */
+  roofPanels: 5,
+  seamWidthM: 0.035,
+  seamProudM: 0.006,
   weaveTilePerM: 0.42,
   /** where the pulled-aside door flap is tied in a bunch (tent's own frame: x across the gable, y up, z out of the door) */
   tieAt: [1.02, -0.38, 0.12] as const,
@@ -717,8 +721,42 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     }
   };
   const over = 0.09;
+  /** vertex ranges of the seams (cloth doubled and stitched: darker, standing a little proud) */
+  const seamRanges: [number, number][] = [];
   for (const side of [-1, 1] as const) {
     // roof: u along the ridge, v from ridge down to the eave
+    const roofAt = (z: number, v: number, proud: number): [number, number, number] => {
+      const zc = Math.max(-halfD, Math.min(halfD, z));
+      const e = eave(zc);
+      const ry = ridgeY(zc);
+      let x = side * (halfW + e.out) * v;
+      let y = ry + (e.y - ry) * v;
+      const len = Math.hypot(halfW, ry - e.y);
+      const nx = (side * (ry - e.y)) / len;
+      const ny = halfW / len;
+      let off = -T.roofBellyM * Math.sin(Math.PI * v) * (0.75 + 0.25 * Math.cos((Math.PI * zc) / halfD));
+      for (const g of guyZ) {
+        const spread = 0.22 + 0.95 * (1 - v);
+        const q = (zc - g) / spread;
+        off += T.foldDepthM * Math.exp(-q * q) * Math.cos(q * 7.5) * Math.pow(v, 0.7);
+      }
+      off += 0.022 * (fbm(z * 2.3 + side * 9, v * 4.0, seed + 83) - 0.5) + proud;
+      x += nx * off;
+      y += ny * off;
+      return [x, y, z];
+    };
+    // the roof's panels are sewn edge over edge: a seam from ridge to eave between each pair, and one along the eave
+    for (let k = 1; k < T.roofPanels; k++) {
+      const zs = -halfD + (k / T.roofPanels) * d + 0.05 * (vnoise(k * 3.1, side, seed + 131) - 0.5);
+      const from = pos.length / 3;
+      grid(1, 22, (u, v) => roofAt(zs + (u - 0.5) * T.seamWidthM, v, T.seamProudM));
+      seamRanges.push([from, pos.length / 3]);
+    }
+    {
+      const from = pos.length / 3;
+      grid(40, 1, (u, v) => roofAt(-halfD - over + u * (d + 2 * over), 1 - T.seamWidthM * 0.9 * (1 - v), T.seamProudM));
+      seamRanges.push([from, pos.length / 3]);
+    }
     grid(40, 22, (u, v) => {
       const z = -halfD - over + u * (d + 2 * over);
       const zc = Math.max(-halfD, Math.min(halfD, z));
@@ -817,15 +855,126 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     const run = vnoise((x + z) * 2.6, 3.3, seed + 71);
     const streak = sstep(0.5, 0.85, run) * (0.35 + 0.65 * vnoise((x + z) * 2.6, up * 0.9, seed + 73));
     const blotch = fbm(x * 0.9 + 4, (z + up) * 0.9, seed + 79);
-    const dirt = Math.min(1, 0.55 * foot + 0.3 * streak + 0.42 * sstep(0.45, 0.8, blotch));
-    col[i * 3] = 1 - 0.36 * dirt;
-    col[i * 3 + 1] = 1 - 0.43 * dirt;
-    col[i * 3 + 2] = 1 - 0.52 * dirt;
+    // round 4: the cloth is old: broad stains, rust-brown tide marks, dust worked in toward the sand
+    const tide = sstep(0.55, 0.62, blotch) * (1 - sstep(0.62, 0.74, blotch));
+    const dirt = Math.min(1, 0.62 * foot + 0.42 * streak + 0.5 * sstep(0.4, 0.75, blotch) + 0.35 * tide);
+    col[i * 3] = 1 - 0.4 * dirt;
+    col[i * 3 + 1] = 1 - 0.5 * dirt;
+    col[i * 3 + 2] = 1 - 0.62 * dirt;
+  }
+  for (const [from, to] of seamRanges) {
+    for (let i = from; i < to; i++) {
+      col[i * 3] *= 0.7;
+      col[i * 3 + 1] *= 0.66;
+      col[i * 3 + 2] *= 0.6;
+    }
   }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
+  g.computeBoundingBox();
+  g.computeBoundingSphere();
+  return g;
+}
+
+/** Sand banked by the wind against what stands on it (camp round 4, S01): the tent's foot and the open crate. */
+export const CAMP_SAND_BANKS = {
+  tent: { heightM: 0.2, reachM: 0.7 },
+  crate: { heightM: 0.1, reachM: 0.42 },
+  /** the tent's door: no bank across the opening (tent's own frame, x across the gable) */
+  doorHalfWidthM: 0.95,
+} as const;
+
+/**
+ * Low banks of sand lying against the tent's walls and against the open crate: highest at the thing, running out
+ * concave to nothing on the ground, uneven along their length. Laid on the sand floor; no solid.
+ */
+export function buildCampSandBanks(seed: number): THREE.BufferGeometry {
+  const B = CAMP_SAND_BANKS;
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const ring = (
+    cx: number,
+    cz: number,
+    floorY: number,
+    halfX: number,
+    halfZ: number,
+    yaw: number,
+    heightM: number,
+    reachM: number,
+    keep: (x: number, z: number) => number,
+    sd: number,
+  ): void => {
+    const c = Math.cos(yaw);
+    const s = Math.sin(yaw);
+    const n = Math.max(48, Math.ceil((4 * (halfX + halfZ)) / 0.1));
+    const rows = 6;
+    const base = pos.length / 3;
+    for (let i = 0; i <= n; i++) {
+      const a = ((i % n) / n) * Math.PI * 2;
+      const dx = Math.cos(a);
+      const dz = Math.sin(a);
+      const k = 1 / Math.max(Math.abs(dx) / halfX, Math.abs(dz) / halfZ);
+      const px = dx * k;
+      const pz = dz * k;
+      // outward: square to the wall along a side, turning smoothly round a corner
+      let nx = Math.sign(dx) * Math.pow(Math.abs(dx) / halfX, 5);
+      let nz = Math.sign(dz) * Math.pow(Math.abs(dz) / halfZ, 5);
+      const nl = Math.hypot(nx, nz) || 1;
+      nx /= nl;
+      nz /= nl;
+      const t = (i % n) / n;
+      const hN = heightM * (0.3 + 0.7 * vnoise(Math.cos(a) * 2.3 + sd, Math.sin(a) * 2.3, seed + 141)) * keep(px, pz);
+      const rN = reachM * (0.65 + 0.7 * vnoise(Math.cos(a) * 1.7 + sd + 9, Math.sin(a) * 1.7, seed + 143));
+      void t;
+      for (let j = 0; j <= rows; j++) {
+        const v = j / rows;
+        const out = -0.05 + v * (rN + 0.05);
+        const y = floorY - 0.015 + (hN + 0.015) * Math.pow(1 - v, 1.8);
+        const lx = px + nx * out;
+        const lz = pz + nz * out;
+        pos.push(cx + lx * c + lz * s, y, cz - lx * s + lz * c);
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < rows; j++) {
+        const p0 = base + i * (rows + 1) + j;
+        const p1 = p0 + rows + 1;
+        idx.push(p0, p0 + 1, p1, p1, p0 + 1, p1 + 1);
+      }
+    }
+  };
+  {
+    const [cx, cy, cz] = CAMP_TENT.centre;
+    const [d, h, w] = CAMP_TENT.size;
+    const yaw = (CAMP_TENT.turnYDeg + 90) * DEG2RAD;
+    // no bank across the door (the gable at +z of the tent's own frame)
+    const keep = (x: number, z: number): number => (z > d * 0.5 - 0.05 ? sstep(B.doorHalfWidthM - 0.25, B.doorHalfWidthM + 0.1, Math.abs(x)) : 1);
+    ring(cx, cz, cy - h * 0.5, w * 0.5, d * 0.5, yaw, B.tent.heightM, B.tent.reachM, keep, 0);
+  }
+  {
+    const [cx, cy, cz] = CAMP_OPEN_CRATE.centre;
+    const [w, h, d] = CAMP_OPEN_CRATE.size;
+    ring(cx, cz, cy - h * 0.5, w * 0.5, d * 0.5, CAMP_OPEN_CRATE.turnYDeg * DEG2RAD, B.crate.heightM, B.crate.reachM, () => 1, 31);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  // the banks face up: turn the triangles over if they were wound the other way
+  const nrm = g.getAttribute('normal');
+  let up = 0;
+  for (let i = 0; i < nrm.count; i++) up += nrm.getY(i);
+  if (up < 0) {
+    for (let i = 0; i < idx.length; i += 3) {
+      const tmp = idx[i + 1];
+      idx[i + 1] = idx[i + 2];
+      idx[i + 2] = tmp;
+    }
+    g.setIndex(idx);
+    g.computeVertexNormals();
+  }
   g.computeBoundingBox();
   g.computeBoundingSphere();
   return g;

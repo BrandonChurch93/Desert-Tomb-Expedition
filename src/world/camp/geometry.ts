@@ -217,7 +217,8 @@ export function buildDesertSandGeometry(
     const radius = pebbleStream.range(2.2, 10.5);
     const px = 21.2 + Math.cos(angle) * radius;
     const pz = 52.8 + Math.sin(angle) * radius;
-    const rx = pebbleStream.range(0.03, 0.11);
+    // (camp round 4: small stones, a finger to a hand across; at S01's camera larger ones read as a row of dark dots)
+    const rx = pebbleStream.range(0.012, 0.05);
     const ry = rx * pebbleStream.range(0.35, 0.62);
     const rz = rx * pebbleStream.range(0.7, 1.25);
     const yaw = pebbleStream.range(0, Math.PI * 2);
@@ -527,6 +528,20 @@ export function buildExpeditionTentGeometry(
     });
   }
 
+  // Camp round 4, shapes in the dark inside the tent (S01): a packing case and a rolled bed on the ground by the door
+  woodParts.push({
+    geometry: new THREE.BoxGeometry(0.62, 0.44, 0.46),
+    matrix: toWorld(makeTransform(-0.5, -halfH + 0.22, halfD - 0.85, 0, 0.3, 0)),
+  });
+  woodParts.push({
+    geometry: new THREE.BoxGeometry(0.4, 0.3, 0.36),
+    matrix: toWorld(makeTransform(-0.42, -halfH + 0.59, halfD - 0.9, 0, -0.2, 0)),
+  });
+  woodParts.push({
+    geometry: new THREE.CylinderGeometry(0.13, 0.13, 0.7, 10),
+    matrix: toWorld(makeTransform(0.1, -halfH + 0.13, halfD - 1.25, 0, 0.5, Math.PI / 2)),
+  });
+
   return {
     canvas: mergeGeometryParts(canvasParts),
     interior: mergeGeometryParts(interiorParts),
@@ -693,7 +708,7 @@ export function buildCratesAndCansGeometry(
     // the bed: low under the tools, heaped toward the boards up to the rim
     const bedTop = (ux: number, uz: number): number => {
       const edge = Math.pow(Math.max(Math.abs(ux), Math.abs(uz)), 2.6);
-      return 0.062 + 0.078 * edge + 0.012 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1);
+      return 0.088 + 0.05 * edge + 0.011 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1);
     };
     {
       const nx = 22;
@@ -705,23 +720,31 @@ export function buildCratesAndCansGeometry(
       bed.computeVertexNormals();
       strawParts.push({ geometry: bed, matrix: toWorld(makeTransform(0, 0, 0)) });
     }
-    for (let i = 0; i < 240; i++) {
+    // round 4: fine strands, many and thin, lying every way in a tangle over the bed (three-sided, 2 to 3 mm thick)
+    const strand = (len: number, thick: number): THREE.BufferGeometry => {
+      const g = new THREE.CylinderGeometry(thick, thick, len, 3, 1, true);
+      g.rotateZ(Math.PI / 2);
+      return g;
+    };
+    for (let i = 0; i < 1500; i++) {
       const sx = stream.range(-1, 1);
       const sz = stream.range(-1, 1);
       const edge = Math.pow(Math.max(Math.abs(sx), Math.abs(sz)), 2.6);
-      const len = stream.range(0.06, 0.2);
+      const len = stream.range(0.07, 0.24);
+      // most lie flat in the bed; some stand up out of it at a slant
+      const lift = stream.next() < 0.07 ? stream.range(0.15, 0.45) : stream.range(-0.13, 0.13);
       strawParts.push({
-        geometry: new THREE.BoxGeometry(len, 0.004, stream.range(0.004, 0.008)),
-        matrix: toWorld(makeTransform(sx * (inW * 0.5 - 0.03), bedTop(sx, sz) + 0.004 + stream.range(0, 0.012), sz * (inD * 0.5 - 0.03), stream.range(-0.15, 0.15), stream.range(0, Math.PI), stream.range(-0.12, 0.12) * (1 + edge))),
+        geometry: strand(len, stream.range(0.001, 0.0017)),
+        matrix: toWorld(makeTransform(sx * (inW * 0.5 - 0.035), bedTop(sx, sz) + 0.002 + stream.range(0, 0.016) + Math.abs(lift) * len * 0.3, sz * (inD * 0.5 - 0.035), stream.range(-0.2, 0.2), stream.range(0, Math.PI), lift * (1 + 0.4 * edge))),
       });
     }
-    for (let i = 0; i < 44; i++) {
-      // over the rim: laid across the rim board, their outer ends drooping
+    for (let i = 0; i < 14; i++) {
+      // a few wisps over the rim: laid across the rim board, their outer ends drooping
       const onLong = stream.next() < 0.65;
       const sign = stream.next() < 0.5 ? -1 : 1;
       const t = stream.range(-0.46, 0.46);
-      const len = stream.range(0.07, 0.15);
-      const droop = stream.range(0.1, 0.5);
+      const len = stream.range(0.08, 0.17);
+      const droop = stream.range(0.15, 0.6);
       const px = onLong ? t * w : sign * (w * 0.5 - 0.035 + stream.range(0, 0.03));
       const pz = onLong ? sign * (d * 0.5 - 0.035 + stream.range(0, 0.03)) : t * d;
       // the stalk's length lies along local x: turned to point outward, then tipped down
@@ -731,17 +754,17 @@ export function buildCratesAndCansGeometry(
         new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, -droop, 'YXZ')),
         new THREE.Vector3(1, 1, 1),
       );
-      strawParts.push({ geometry: new THREE.BoxGeometry(len, 0.004, stream.range(0.004, 0.008)), matrix: toWorld(local) });
+      strawParts.push({ geometry: strand(len, 0.0015), matrix: toWorld(local) });
     }
-    for (let i = 0; i < 16; i++) {
-      // fallen on the sand round the crate
+    for (let i = 0; i < 4; i++) {
+      // one or two fallen on the sand by the crate
       const ang = stream.range(0, Math.PI * 2);
-      const r = stream.range(0.03, 0.22);
+      const r = stream.range(0.03, 0.16);
       const px = Math.cos(ang) * (w * 0.5 + r);
       const pz = Math.sin(ang) * (d * 0.5 + r);
       strawParts.push({
-        geometry: new THREE.BoxGeometry(stream.range(0.06, 0.14), 0.004, 0.006),
-        matrix: toWorld(makeTransform(px, -h * 0.5 + 0.004, pz, 0, stream.range(0, Math.PI), stream.range(-0.05, 0.05))),
+        geometry: strand(stream.range(0.06, 0.12), 0.0015),
+        matrix: toWorld(makeTransform(px, -h * 0.5 + 0.003, pz, 0, stream.range(0, Math.PI), stream.range(-0.05, 0.05))),
       });
     }
     // The three tools (torch, pry bar, sun disc) are placed as single interactive pickup meshes
