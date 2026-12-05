@@ -489,22 +489,22 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
     # Subtle paler taut skin along the raised cuticle ridge
     ridge_col = np.array([0.50, 0.42, 0.35], dtype=np.float32)
     skin = skin * (1.0 - 0.40 * cuticle_ridge[:, :, None]) + ridge_col[None, None, :] * (0.40 * cuticle_ridge[:, :, None])
-    # Darker recessed nail fold / cuticle border so nail silhouette reads cleanly
-    skin[:, :, 0] *= (1.0 - 0.86 * nail_groove)
-    skin[:, :, 1] *= (1.0 - 0.88 * nail_groove)
-    skin[:, :, 2] *= (1.0 - 0.90 * nail_groove)
-    # Weathered ivory keratin nail bed (reads cleanly against weathered skin without looking artificial)
-    nail_col = np.array([0.74, 0.66, 0.58], dtype=np.float32)
-    skin = skin * (1.0 - 0.95 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.95 * nail_plate[:, :, None])
-    # Dark tomb grit & dirt tucked under the nail free edge
-    grit_col = np.array([0.09, 0.07, 0.05], dtype=np.float32)
-    skin = skin * (1.0 - 0.86 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.86 * nail_grit[:, :, None])
+    # Subtle natural cuticle border shadow (R29 Item 7: never 88% black cap on fingertips!)
+    skin[:, :, 0] *= (1.0 - 0.28 * nail_groove)
+    skin[:, :, 1] *= (1.0 - 0.30 * nail_groove)
+    skin[:, :, 2] *= (1.0 - 0.32 * nail_groove)
+    # Natural weathered keratin nail plate (warm rosy-ivory, distinct from skin without black rim)
+    nail_col = np.array([0.66, 0.58, 0.52], dtype=np.float32)
+    skin = skin * (1.0 - 0.88 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.88 * nail_plate[:, :, None])
+    # Very subtle warm-brown dust under free edge (R29 Item 7: kills black fingertip caps)
+    grit_col = np.array([0.34, 0.27, 0.21], dtype=np.float32)
+    skin = skin * (1.0 - 0.24 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.24 * nail_grit[:, :, None])
 
     out_albedo = np.array([0.36, 0.29, 0.23], dtype=np.float32)[None, None, :] * (1.0 - valid[:, :, None]) + np.clip(skin, 0.0, 1.0) * valid[:, :, None]
 
-    # 4. Update ORM: clean sculpted AO + joint-crease AO in R; dry weathered matte skin (0.72..0.92) vs keratin nails (0.20) in G
+    # 4. Update ORM: clean sculpted AO with realistic floor (0.38, never 0.04 black!) + keratin nails (0.24 rough)
     out_orm = np.zeros_like(orm)
-    out_orm[:, :, 0] = np.clip(ao_arr * (1.0 - 0.56 * kc_gap - 0.52 * kc_crease - 0.42 * nail_groove), 0.04, 1.0)
+    out_orm[:, :, 0] = np.clip(ao_arr * (1.0 - 0.34 * kc_gap - 0.28 * kc_crease - 0.16 * nail_groove), 0.38, 1.0)
     rough_breakup = (fine_n - 0.5) * 0.07 + (fine2_n - 0.5) * 0.06 + (coarse_n - 0.5) * 0.06
     base_rough = np.clip(0.76 + dirt_mask * 0.14 + kc_crease * 0.12 - kc_knuckle * 0.08 + rough_breakup, 0.58, 0.94)
     # Keratin nail sheen (0.20 roughness) clearly separated from dry weathered skin

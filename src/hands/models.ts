@@ -317,24 +317,22 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return g;
   };
 
-  // Sculpted 3D licking flame with a bright core and wide base wrapping the torch head's burning end + thin smoke (T-A, R22 Step D)
+  // Cohesive volumetric turbulent flame seated on the longer drum head + curling grey smoke (R29 Item 1 matching T-A: NO ribbons, NO blob)
   const flameGroup = new THREE.Group();
   flameGroup.name = 'torch_flame_group';
-  flameGroup.position.set(0, 0.240, 0);
+  flameGroup.position.set(0, 0.272, 0);
 
-  /** Builds one sculpted 3D asymmetric licking flame tongue with phase & normalized height in uv. */
-  const createLickingTongue = (
+  /** Builds one smooth organic leaning flame envelope with phase & normalized height in uv. */
+  const createFlameEnvelope = (
     radius: number,
     height: number,
-    offsetX: number,
-    offsetZ: number,
     leanX: number,
     leanZ: number,
     phase: number,
     twist: number,
-    radialSegs = 22,
-    heightSegs = 22,
-    baseWrap = 0.75,
+    radialSegs = 28,
+    heightSegs = 28,
+    baseWrap = 0.72,
   ): THREE.BufferGeometry => {
     const geo = new THREE.CylinderGeometry(0.0005, 0.0005, height, radialSegs, heightSegs, true);
     const pos = geo.attributes.position as THREE.BufferAttribute;
@@ -342,25 +340,23 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     for (let i = 0; i < pos.count; i++) {
       const h = Math.max(0, Math.min(1, (pos.getY(i) + height * 0.5) / height));
       const ang = Math.atan2(pos.getZ(i), pos.getX(i));
-      // Wide wrapping base hugging the charred cloth rim, full rounded lower belly, and sinuous tapering licking tongues
-      const footWrap = baseWrap + (1.0 - baseWrap) * Math.pow(Math.min(1, h / 0.20), 0.65);
-      const belly = Math.pow(Math.sin(Math.pow(Math.max(0.03, h), 0.68) * Math.PI), 0.78);
-      const tipTaper = Math.pow(1.0 - h, 1.15);
-      const lobe =
+      // Full rounded foot hugging the burning cloth lip, tapering organically into one tall leaning turbulent tongue
+      const footWrap = baseWrap + (1.0 - baseWrap) * Math.pow(Math.min(1, h / 0.18), 0.65);
+      const belly = Math.pow(Math.sin(Math.pow(Math.max(0.02, h), 0.64) * Math.PI), 0.72);
+      const tipTaper = Math.pow(1.0 - h, 1.05);
+      const organicFlute =
         1.0 +
-        0.34 * Math.cos(ang * 3.0 + h * 5.2 + phase) * Math.sin(h * Math.PI) +
-        0.22 * Math.sin(ang * 5.0 - h * 6.4 + phase * 1.7) * Math.pow(h, 0.55);
-      const r = Math.max(0.0004, radius * footWrap * (0.28 + 0.85 * belly) * (0.18 + 0.90 * tipTaper) * lobe);
+        0.16 * Math.cos(ang * 2.0 + h * 3.8 + phase) * Math.sin(h * Math.PI) +
+        0.11 * Math.sin(ang * 3.0 - h * 5.2 + phase * 1.4) * Math.pow(h, 0.45);
+      const r = Math.max(0.0004, radius * footWrap * (0.24 + 0.88 * belly) * (0.14 + 0.92 * tipTaper) * organicFlute);
       const aTwist = ang + twist * h * h;
-      // Keep base offsets wide around the burning cloth rim (not pinched to a pencil center!)
-      const partScale = 0.62 + 0.38 * Math.pow(Math.min(1, h / 0.32), 1.15);
-      const swayX = leanX * Math.pow(h, 1.38) + 0.017 * Math.sin(h * 6.4 + phase) * Math.pow(h, 0.85);
-      const swayZ = leanZ * Math.pow(h, 1.38) + 0.011 * Math.cos(h * 5.6 + phase * 0.9) * Math.pow(h, 0.85);
+      const swayX = leanX * Math.pow(h, 1.32) + 0.011 * Math.sin(h * 5.4 + phase) * Math.pow(h, 0.85);
+      const swayZ = leanZ * Math.pow(h, 1.32) + 0.007 * Math.cos(h * 4.8 + phase * 0.9) * Math.pow(h, 0.85);
       pos.setXYZ(
         i,
-        offsetX * partScale + r * Math.cos(aTwist) + swayX,
-        h * height - 0.012,
-        offsetZ * partScale + r * Math.sin(aTwist) + swayZ,
+        r * Math.cos(aTwist) + swayX,
+        h * height - 0.010,
+        r * Math.sin(aTwist) + swayZ,
       );
       uv.setXY(i, phase, h);
     }
@@ -369,20 +365,8 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // Slender tall volumetric leaning rising flame body matching T-A (~1.25x head height, deep orange round bright yellow heart)
-  const outerSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    // [radius, height, ox, oz, leanX, leanZ, phase, twist]
-    // Keep CPU geometry within R25 camp-crate AABB (max h=0.238); GPU uHeightScale=1.68 sculpts tall ~1.25x-head leaning tongue
-    [0.0255, 0.238, -0.002, 0.002, -0.052, 0.008, 0.0, 1.55],    // tall slender dominant leaning tongue
-    [0.0155, 0.194, -0.009, 0.005, -0.072, 0.012, 1.7, -1.85],   // tall slender secondary wisp peeling left
-    [0.0140, 0.156, 0.008, 0.004, -0.026, 0.004, 3.1, 1.45],     // slender mid-right shoulder lick
-    [0.0120, 0.114, -0.010, 0.010, -0.032, 0.012, 4.4, 1.35],    // front-left rim lick
-    [0.0110, 0.098, 0.007, -0.008, -0.022, -0.007, 5.8, -1.40],  // rear-right rim lick
-  ];
-  const outerTongues = outerSpecs.map((s) =>
-    createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 20, 20, 0.84),
-  );
-  const outerFlameGeo = mergeGeometries(outerTongues);
+  // ONE unified outer turbulent flame body (tall, leaning, torn feathery edges — zero separate straight ribbons!)
+  const outerFlameGeo = createFlameEnvelope(0.044, 0.240, -0.056, 0.008, 0.0, 0.85, 28, 28, 0.78);
 
   const FLAME_VERT = /* glsl */ `
     uniform float uTimeS;
@@ -399,14 +383,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       vPhase = aPhase;
       vec3 p = position;
       p.y *= uHeightScale;
-      float lick = pow(max(aHeight, 0.0), 1.35);
-      // Distinct per-tongue flicker speeds so tongues dance out of step
-      float spd = 6.2 + fract(aPhase * 0.43) * 4.8;
-      float w1 = sin(aHeight * 7.8 - uTimeS * spd + aPhase * 1.7);
-      float w2 = cos(aHeight * 12.4 - uTimeS * (spd * 1.42) + aPhase * 2.3);
-      p.x += (w1 * 0.009 + w2 * 0.0040) * lick;
-      p.z += (w2 * 0.007 - w1 * 0.0035) * lick;
-      p.y += sin(uTimeS * (spd * 1.15) + aPhase * 2.1) * 0.005 * lick;
+      float lick = pow(max(aHeight, 0.0), 1.30);
+      float spd = 5.4 + fract(aPhase * 0.43) * 3.2;
+      float w1 = sin(aHeight * 6.8 - uTimeS * spd + aPhase * 1.7);
+      float w2 = cos(aHeight * 11.2 - uTimeS * (spd * 1.38) + aPhase * 2.3);
+      p.x += (w1 * 0.0085 + w2 * 0.0038) * lick;
+      p.z += (w2 * 0.0065 - w1 * 0.0032) * lick;
+      p.y += sin(uTimeS * (spd * 1.10) + aPhase * 2.1) * 0.004 * lick;
       vLocalPos = p;
       vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
       vViewPos = -mvPos.xyz;
@@ -428,44 +411,81 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     varying vec3 vViewPos;
     varying vec3 vLocalPos;
 
-    float turb(vec3 p) {
-      float n = 0.0;
-      n += 0.48 * sin(p.x * 21.0 + p.y * 15.0 + p.z * 19.0);
-      n += 0.28 * sin(p.x * 41.0 - p.y * 31.0 + p.z * 35.0 + 1.3);
-      n += 0.16 * cos(p.x * 67.0 + p.y * 51.0 - p.z * 59.0 + 2.7);
-      n += 0.08 * sin(p.x * 103.0 - p.y * 89.0 + p.z * 97.0);
-      return 0.5 + 0.5 * n;
+    float hash31(vec3 p) {
+      p = fract(p * 0.1031);
+      p += dot(p, p.yzx + 33.33);
+      return fract((p.x + p.y) * p.z);
+    }
+
+    float vnoise(vec3 x) {
+      vec3 i = floor(x);
+      vec3 f = fract(x);
+      f = f * f * (3.0 - 2.0 * f);
+      float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
+      float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
+      float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
+      float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
+      float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
+      float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
+      float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
+      float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
+      float nx00 = mix(n000, n100, f.x);
+      float nx10 = mix(n010, n110, f.x);
+      float nx01 = mix(n001, n101, f.x);
+      float nx11 = mix(n011, n111, f.x);
+      float nxy0 = mix(nx00, nx10, f.y);
+      float nxy1 = mix(nx01, nx11, f.y);
+      return mix(nxy0, nxy1, f.z);
+    }
+
+    float fbm(vec3 p) {
+      float v = 0.0;
+      float a = 0.52;
+      for (int i = 0; i < 4; i++) {
+        v += a * vnoise(p);
+        p = p * 2.08 + vec3(1.7, -2.3, 1.1);
+        a *= 0.5;
+      }
+      return v;
     }
 
     void main() {
       vec3 N = normalize(vNormalV);
       vec3 V = normalize(vViewPos);
-      // Soft feathery Fresnel edge dissolution -> ZERO hard cut-out outline, tall deep-orange tongue round yellow heart (R28 Item 3 matching T-A)
       float ndotv = abs(dot(N, V));
-      float fresnelSoft = smoothstep(mix(0.30, 0.26, uCoreMode), 0.99, ndotv);
-      fresnelSoft = pow(fresnelSoft, mix(2.35, 1.85, uCoreMode));
 
-      // Upward-scrolling turbulent wisps that break upper tongues into soft licking tips
-      float tSpd = 0.36 + fract(vPhase * 0.37) * 0.22;
-      vec3 tp = vLocalPos * vec3(3.2, 1.8, 3.2) - vec3(0.0, uTimeS * tSpd, 0.0) + vec3(vPhase * 0.53);
-      float t1 = turb(tp);
-      float t2 = turb(tp * 2.15 + vec3(1.7, -uTimeS * 0.29, 0.9));
-      float noise = t1 * 0.56 + t2 * 0.44;
+      // Domain-warped 3D FBM turbulence scrolling upward along the flame for torn, billowy edges
+      float tSpd = 2.6 + fract(vPhase * 0.37) * 0.8;
+      vec3 q = vLocalPos * vec3(32.0, 16.0, 32.0) - vec3(0.0, uTimeS * tSpd, 0.0) + vec3(vPhase * 3.1);
+      vec3 warp = vec3(
+        fbm(q + vec3(0.0, 0.0, 0.0)) - 0.5,
+        fbm(q + vec3(5.2, 1.3, 2.8)) - 0.5,
+        fbm(q + vec3(2.1, 4.7, 6.3)) - 0.5
+      );
+      float n = fbm(q + warp * 1.85);
+      float nFine = fbm(q * 2.3 - warp * 1.15);
+      float turbVal = n * 0.64 + nFine * 0.36;
 
-      float tornH = vH + (noise - 0.48) * (0.40 + 0.34 * vH);
-      // Soft root fade right at the burning cloth rim
-      float baseFade = smoothstep(0.01, 0.18, vH + (noise - 0.45) * 0.14);
-      // Core sits hot & bright at the foot; outer tongue rises tall (~1.25x head) and feathers to zero at the tip
-      float tipFade = pow(1.0 - smoothstep(mix(0.42, 0.20, uCoreMode), mix(0.98, 0.78, uCoreMode), tornH), mix(1.40, 2.05, uCoreMode));
-      float wispCarve = smoothstep(0.22 + 0.34 * vH, 0.92 + 0.06 * vH, noise + (1.0 - vH) * 0.26);
+      // Soft torn silhouette: Fresnel edge eroded organically by upward FBM turbulence (no hard blob, no straight ribbons)
+      float edgeErode = smoothstep(
+        mix(0.18, 0.24, uCoreMode) + (1.0 - turbVal) * mix(0.56, 0.34, uCoreMode) * (0.28 + 0.72 * vH),
+        0.95,
+        ndotv
+      );
+      float fresnelSoft = pow(edgeErode, mix(1.55, 1.80, uCoreMode));
 
-      float alpha = pow(fresnelSoft, 1.65) * baseFade * tipFade * mix(0.06 + 0.94 * wispCarve, 0.88 * (0.28 + 0.72 * wispCarve), uCoreMode * 0.65);
+      float tornH = vH + (turbVal - 0.48) * (0.38 + 0.38 * vH);
+      float baseFade = smoothstep(0.0, 0.14, vH + (turbVal - 0.45) * 0.08);
+      float tipFade = pow(1.0 - smoothstep(mix(0.32, 0.14, uCoreMode), mix(0.96, 0.70, uCoreMode), tornH), mix(1.35, 1.90, uCoreMode));
+      float wispBreak = smoothstep(0.22 + 0.32 * vH, 0.86, turbVal + (1.0 - vH) * 0.30);
+
+      float alpha = fresnelSoft * baseFade * tipFade * mix(0.14 + 0.86 * wispBreak, 0.40 + 0.60 * wispBreak, uCoreMode);
       if (alpha < 0.003) discard;
 
-      // Soft luminous thermal gradient: bright yellow-white foot -> warm amber-orange mid -> feathery deep orange-red tip
-      float thermal = clamp(vH * 1.18 - (noise - 0.5) * 0.26 + (1.0 - fresnelSoft) * 0.36, 0.0, 1.0);
-      vec3 col = mix(uColBase, uColMid, smoothstep(0.06, 0.44, thermal));
-      col = mix(col, uColTip, smoothstep(0.42, 0.88, thermal));
+      // Continuous thermal gradient: yellow-white foot -> rich fire-orange mid -> deep orange-amber torn tips
+      float thermal = clamp(vH * 1.16 - (turbVal - 0.50) * 0.38 + (1.0 - fresnelSoft) * 0.42, 0.0, 1.0);
+      vec3 col = mix(uColBase, uColMid, smoothstep(0.05, 0.42, thermal));
+      col = mix(col, uColTip, smoothstep(0.40, 0.86, thermal));
       gl_FragColor = vec4(col * alpha * uStrength, alpha);
     }
   `;
@@ -476,11 +496,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 1.56 },
-      uColBase: { value: new THREE.Color('#ffbd38') },
-      uColMid: { value: new THREE.Color('#eb4c06') },
-      uColTip: { value: new THREE.Color('#8c1802') },
-      uStrength: { value: 2.20 },
+      uHeightScale: { value: 1.24 },
+      uColBase: { value: new THREE.Color('#ffe070') },
+      uColMid: { value: new THREE.Color('#ff6e0c') },
+      uColTip: { value: new THREE.Color('#b82a04') },
+      uStrength: { value: 3.35 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -495,14 +515,8 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   outerFlameMesh.receiveShadow = false;
   flameGroup.add(outerFlameMesh);
 
-  // Soft bright yellow-white core seated at the foot of the leaning flame (R27 Item 4 matching T-A)
-  const coreSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.0300, 0.138, -0.004, 0.002, -0.028, 0.004, 0.3, 0.65],
-    [0.0215, 0.104, -0.012, 0.005, -0.034, 0.005, 2.2, -0.80],
-    [0.0185, 0.088, 0.008, -0.003, -0.016, 0.002, 4.0, 0.55],
-  ];
-  const coreTongues = coreSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 18, 18, 0.76));
-  const coreFlameGeo = mergeGeometries(coreTongues);
+  // Soft yellow-white hot foot nested smoothly inside the same leaning flame spine (calibrated strength — NO white blob!)
+  const coreFlameGeo = createFlameEnvelope(0.024, 0.140, -0.032, 0.005, 0.4, 0.60, 24, 22, 0.72);
 
   const coreFlameShaderMat = new THREE.ShaderMaterial({
     name: 'torch_flame_core_shader',
@@ -510,11 +524,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 1.36 },
-      uColBase: { value: new THREE.Color('#fffff4') },
-      uColMid: { value: new THREE.Color('#ffe268') },
-      uColTip: { value: new THREE.Color('#e85008') },
-      uStrength: { value: 92.0 },
+      uHeightScale: { value: 1.08 },
+      uColBase: { value: new THREE.Color('#fffbe4') },
+      uColMid: { value: new THREE.Color('#ffd04e') },
+      uColTip: { value: new THREE.Color('#f0640c') },
+      uStrength: { value: 7.2 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
@@ -525,23 +539,17 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   const coreFlameMesh = new THREE.Mesh(coreFlameGeo, coreFlameShaderMat);
   coreFlameMesh.name = 'torch_flame_core';
-  coreFlameMesh.position.y = 0.018;
+  coreFlameMesh.position.y = 0.012;
   coreFlameMesh.castShadow = false;
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Thin wispy curling grey smoke trail above the leaning flame (R27 Item 4 matching T-A — NEVER a white smear!)
-  // Keep CPU bounds within R25 camp-crate AABB; GPU uHeightScale=1.88 lifts curling plume cleanly above flame
-  const smokeSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.026, 0.195, -0.016, 0.004, -0.042, 0.008, 0.5, 2.4],
-    [0.021, 0.180, -0.008, -0.004, -0.026, -0.006, 2.4, -2.6],
-    [0.018, 0.165, -0.020, 0.006, -0.052, 0.006, 4.1, 2.8],
+  // Soft billowing grey curling smoke rising over the leaning flame (R29 Item 1 matching T-A)
+  const smokeTongues = [
+    createFlameEnvelope(0.040, 0.198, -0.056, 0.008, 0.7, 1.45, 22, 24, 0.58),
+    createFlameEnvelope(0.032, 0.175, -0.042, -0.006, 2.9, -1.60, 20, 22, 0.54),
   ];
-  const smokeTongues = smokeSpecs.map((s) => {
-    const g = createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 20, 24);
-    g.translate(0, 0.095, 0);
-    return g;
-  });
+  for (const sg of smokeTongues) sg.translate(0, 0.108, 0);
   const smokeGeo = mergeGeometries(smokeTongues);
   const smokeShaderMat = new THREE.ShaderMaterial({
     name: 'torch_smoke_plume_shader',
@@ -553,21 +561,45 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       varying vec3 vNormalV;
       varying vec3 vViewPos;
       varying vec3 vLocalPos;
+      float hash31(vec3 p) {
+        p = fract(p * 0.1031);
+        p += dot(p, p.yzx + 33.33);
+        return fract((p.x + p.y) * p.z);
+      }
+      float vnoise(vec3 x) {
+        vec3 i = floor(x);
+        vec3 f = fract(x);
+        f = f * f * (3.0 - 2.0 * f);
+        float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
+        float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
+        float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
+        float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
+        float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
+        float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
+        float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
+        float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
+        return mix(
+          mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
+          mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
+          f.z
+        );
+      }
       void main() {
         float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
-        float edge = pow(smoothstep(0.36, 0.99, ndotv), 3.0);
-        vec3 p = vLocalPos * 4.6 - vec3(0.0, uTimeS * 0.22, 0.0) + vec3(vPhase * 0.45);
-        float wisp = 0.5 + 0.5 * sin(p.x * 20.0 + p.y * 16.0 + sin(p.z * 22.0 + p.y * 14.0));
-        float wisp2 = 0.5 + 0.5 * cos(p.x * 32.0 - p.y * 24.0 + p.z * 26.0);
-        float curl = pow(smoothstep(0.42, 0.90, wisp * 0.58 + wisp2 * 0.42), 1.55);
-        float fade = smoothstep(0.08, 0.28, vH) * pow(1.0 - smoothstep(0.38, 0.94, vH), 1.45);
-        float a = edge * curl * fade * 0.34;
+        float edge = pow(smoothstep(0.24, 0.96, ndotv), 2.1);
+        vec3 p = vLocalPos * vec3(20.0, 11.0, 20.0) - vec3(0.0, uTimeS * 1.1, 0.0) + vec3(vPhase * 2.3);
+        float w1 = vnoise(p);
+        float w2 = vnoise(p * 2.1 + vec3(2.4, -1.7, 3.1));
+        float curl = smoothstep(0.32, 0.84, w1 * 0.62 + w2 * 0.38);
+        float fade = smoothstep(0.06, 0.24, vH) * pow(1.0 - smoothstep(0.36, 0.96, vH), 1.35);
+        float a = edge * curl * fade * 0.44;
         if (a < 0.003) discard;
-        vec3 col = mix(vec3(0.009, 0.008, 0.008), vec3(0.004, 0.004, 0.005), smoothstep(0.0, 0.72, vH));
+        // Soft translucent mid-grey smoke clearly readable over dark background (T-A!)
+        vec3 col = mix(vec3(0.095, 0.092, 0.090), vec3(0.048, 0.048, 0.050), smoothstep(0.0, 0.78, vH));
         gl_FragColor = vec4(col, a);
       }
     `,
-    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 2.05 } },
+    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 1.72 } },
     transparent: true,
     depthWrite: false,
     blending: THREE.NormalBlending,

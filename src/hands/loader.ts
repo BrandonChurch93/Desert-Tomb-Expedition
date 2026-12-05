@@ -134,25 +134,26 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Weathered sun-baked desert-explorer olive-tan tint (R26 Item 3: kills pale pink rubber-glove read)
-        color: new THREE.Color('#9c8468'),
+        // Natural weathered skin albedo (R29 Item 7: neutral-tan base keeps real skin tone under #ff9838 instead of orange-red rubber glove)
+        color: new THREE.Color('#b6a596'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.85, 1.85),
+        normalScale: new THREE.Vector2(1.35, 1.35),
         aoMap: orm,
-        aoMapIntensity: 1.85,
+        // R29 Item 7: lower aoMapIntensity (1.85 -> 0.42) so low-AO nail/tip pixels in hands_orm.png never crush fingertips to black caps
+        aoMapIntensity: 0.42,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.48,
+        specularIntensity: 0.30,
         envMapIntensity: 0.24,
-        sheen: 0.04,
-        sheenRoughness: 0.78,
-        sheenColor: new THREE.Color('#b89672'),
+        sheen: 0.03,
+        sheenRoughness: 0.82,
+        sheenColor: new THREE.Color('#c2b2a4'),
       });
-      // held beside the flame: keep ruled knee ceiling (0.58) & share (0.16); warmer skin chroma (0.78) kills rubber-pink
-      applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.78);
+      // held beside the flame: keep ruled HANDS_UNDER_BASKET_SHARE (0.46) & knee (0.58); moderate chromaKeep (0.64) preserves natural skin tone under #ff9838
+      applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.64);
 
       // Tailored woven khaki-linen expedition shirt sleeve with crisp sculpted folds & rolled cuff (fine weave, never woolly!)
       const canvasTex = createCanvasCuffTextures(20261205, 256);

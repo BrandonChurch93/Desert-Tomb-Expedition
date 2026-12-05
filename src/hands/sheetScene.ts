@@ -347,9 +347,9 @@ export async function mountSheetScene(
     pivot.position.set(0.045, 0.088, 0.012);
     pivot.rotation.set(0.03, 0.14, 1.24);
     pivot.add(loadedTorch.root);
-    // Keep thin tall flame & curling grey smoke leaving the head's mouth vertically (T-A)
+    // Keep cohesive tall turbulent flame & grey smoke leaving the longer drum head's mouth vertically (T-A)
     pivot.add(procTorch.flameGroup);
-    procTorch.flameGroup.position.set(0.008, 0.268, 0.0);
+    procTorch.flameGroup.position.set(0.008, 0.282, 0.0);
     procTorch.flameGroup.rotation.z = -1.24;
     procTorch.flameGroup.rotation.x = -0.03;
     scene.add(pivot);

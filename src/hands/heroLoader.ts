@@ -195,8 +195,8 @@ export async function loadHeroTool(
           roughness: 1.0,
           metalnessMap: orm,
           metalness: 1.0,
-          specularIntensity: 0.42,
-          envMapIntensity: spec.id === 'prybar' ? 0.70 : 0.82,
+          specularIntensity: spec.id === 'prybar' ? 0.32 : 0.42,
+          envMapIntensity: spec.id === 'prybar' ? 0.34 : 0.82,
           emissive: new THREE.Color(0x000000),
           emissiveIntensity: 0.0,
         })
