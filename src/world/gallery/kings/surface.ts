@@ -147,7 +147,7 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // Read at the close view (brightest / darkest tenth, L*): face 86.6 / 25.6 against T-D's 87.2 / 28.0.
   left_1: {
     exposure: 0.86,
-    enamelSaturation: 1.2,
+    enamelSaturation: 1.0,
     enamelGain: 1.84,
     enamelRoughnessCap: 0.5,
     contrast: 1.5,

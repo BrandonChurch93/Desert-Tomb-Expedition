@@ -97,6 +97,7 @@ MOUTH_SMALL18, MOUTH_CORNER_UP18, MOUTH_CORNER_EASE18, BALL_FORWARD18, BALL_DOME
 LID_DROP18, LID_LOWER_UP18 = 0.0, 0.0
 MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0030
 JAW_RISE18 = 0.030
+LIP_PART_FILL19 = 0.0045                             # round 19: metres the lips' parting is brought forward
 LIP_EASE19 = 5                                       # round 19: passes of easing on the nose's foot and the lips
 SOCKET_FILL19, FACE_EASE19, FOLD_EASE19 = 0.009, 3, 14   # round 19: metres the eyes' hollows come forward (ball and lids together); passes of easing on the face's front under the brow; passes more on the folds from the nose's wings to the mouth's corners
 SLEEVE_REACH_PCT18 = 55                              # round 18 (T-D: wrists bare): the sleeve at the wrist lies at the skin's middling reach in each direction, not its farthest (it stood off the forearm as a cuff)
@@ -1422,6 +1423,7 @@ else:
         _Pf = _Pf + 0.5 * _wf[:, None] * (wavg(_Pf) - _Pf)
     _mv = (_wm19 > 1e-3)
     G[_mv] = _Pf[wid0[_mv]]
+    G[:, 0] += LIP_PART_FILL19 * _fz * np.exp(-0.5 * ((G[:, 1] - LIP_LINE_Y) / 0.0045) ** 2) * (1 - ss(0.024, 0.036, np.abs(_dz)))   # the lips' parting is a fine line, not a slot (in film the slot showed the dark hall: an open mouth)
     _wl19 = _fz * (1 - ss(0.045, 0.070, np.abs(_dz))) * ss(LIP_LINE_Y - 0.050, LIP_LINE_Y - 0.032, G[:, 1]) * (1 - ss(FACE_ROWS_TD[3] + 0.006, FACE_ROWS_TD[3] + 0.022, G[:, 1]))   # the nose's foot and the lips: shallow (as a mirror each hollow showed the dark hall: an open mouth, dark nostrils)
     _Pf = G[first0].copy(); _wf = np.zeros(len(_Pf)); np.maximum.at(_wf, wid0, _wl19)
     for _ in range(LIP_EASE19):
@@ -1679,7 +1681,7 @@ steep_ = np.tan(np.radians(COLLAR_STEEPEST))
 flat_ = np.tan(np.radians(COLLAR_FLATTEST))
 RHOs, Ys, yA = np.zeros((NTH, NS)), np.zeros((NTH, NS)), np.zeros(NTH)
 # round 14 (T-D: the collar lies wide out over the shoulders, about three quarters of their breadth; his reached 0.68): longer toward each side
-COLLAR_SIDE_LONGER = 0.070
+COLLAR_SIDE_LONGER = 0.025
 lenN = lenN + COLLAR_SIDE_LONGER * np.sin(2 * np.pi * np.arange(NTH) / NTH) ** 2
 len_fit = lenN.copy()
 for i in range(NTH):
