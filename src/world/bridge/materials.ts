@@ -217,9 +217,9 @@ export function createBridgeMaterials(
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'bridge_dust_mote',
-      color: 0xffd592,
+      color: 0xffe8b8,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.72,
       depthWrite: false,
     }),
   );
@@ -228,9 +228,9 @@ export function createBridgeMaterials(
   const cobweb = threadCobwebMaterial(
     new THREE.MeshBasicMaterial({
       name: 'bridge_cobweb',
-      color: 0xcbbba2,
+      color: 0xe2d8c8,
       transparent: true,
-      opacity: 0.18,
+      opacity: 0.58,
       side: THREE.DoubleSide,
       depthWrite: false,
     }),
@@ -250,8 +250,8 @@ export function createBridgeMaterials(
     bladeBronze.envMapIntensity = 1.40 * f;
     fireBowlBronze.envMapIntensity = 1.60 * f;
     forgedIron.envMapIntensity = 1.10 * f;
-    dustMote.opacity = 0.44 * Math.min(1, f);
-    cobweb.opacity = 0.25 * Math.min(1, f);
+    dustMote.opacity = 0.72 * Math.min(1, f);
+    cobweb.opacity = 0.58 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [

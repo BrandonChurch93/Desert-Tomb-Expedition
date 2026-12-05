@@ -85,9 +85,9 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
   // Three gently offset vertical planes merged into one BufferGeometry (1 draw call, 6 triangles)
   // Concentrated above the far gilded doorway and sun disc (matching S06's central dusty glow)
   const planes: Array<{ z: number; y: number; w: number; h: number }> = [
-    { z: -64.45, y: 1.35, w: 2.9, h: 4.2 },
-    { z: -63.75, y: 1.25, w: 2.6, h: 3.9 },
-    { z: -63.05, y: 1.10, w: 2.3, h: 3.5 },
+    { z: -64.45, y: 0.95, w: 3.1, h: 4.8 },
+    { z: -63.75, y: 0.85, w: 2.8, h: 4.4 },
+    { z: -63.05, y: 0.72, w: 2.5, h: 4.0 },
   ];
 
   const positions: number[] = [];
@@ -131,7 +131,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.137 },
       uIntensity: { value: 0 },
-      uOpacity: { value: 0.78 },
+      uOpacity: { value: 0.90 },
     },
     transparent: true,
     depthWrite: false,

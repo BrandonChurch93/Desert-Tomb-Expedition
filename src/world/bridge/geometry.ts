@@ -645,10 +645,10 @@ export function buildBridgeGeometry(
     addBox(parts, [0, -1.1, -65.96], [1.84, 0.36, 0.08]);
     addBox(parts, [0, -0.86, -65.92], [2.04, 0.18, 0.16]);
 
-    // Deep-relief sculpted beaten-gold sun disc proud on the lintel with 16 bold rays (matching S06)
+    // Deep-relief sculpted beaten-gold sun disc proud on the lintel with 16 bold rays (cleanly above cavetto cornice, matching S06)
     const [sx, sy, sz] = BRIDGE_SOLIDS.sunDisc.centre;
-    const discY = sy - 0.08;
-    const discZ = sz + 0.22;
+    const discY = sy + 0.04;
+    const discZ = sz + 0.30;
     parts.push({
       geometry: new THREE.SphereGeometry(0.42, rSeg, Math.max(8, Math.floor(rSeg * 0.7))),
       matrix: makeTransform(sx, discY, discZ, 0, 0, 0, 1, 1, 0.36),
@@ -1019,18 +1019,24 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 14. Corner cobwebs (frame corners, lower near corners, side wall ledges, and upper chains as in S06)
+  // 14. Corner cobwebs (visible bottom foreground corners, upper wall/pillar corners, and draped on upper chains as in S06)
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      { pos: [-2.45, -3.15, -55.7], rot: [0.25, 0.65, -0.2], size: [1.05, 0.90] },
-      { pos: [2.45, -3.15, -55.7], rot: [0.25, -0.65, 0.2], size: [1.05, 0.90] },
-      { pos: [-2.25, -0.15, -56.4], rot: [-0.15, 0.55, 0.18], size: [0.95, 0.85] },
-      { pos: [2.25, -0.15, -56.4], rot: [-0.15, -0.55, -0.18], size: [0.95, 0.85] },
-      { pos: [-1.45, -0.25, -58.2], rot: [0.10, 0.28, -0.12], size: [0.85, 0.75] },
-      { pos: [1.45, -0.25, -58.9], rot: [0.10, -0.28, 0.12], size: [0.85, 0.75] },
-      { pos: [-2.4, -3.25, -63.4], rot: [-0.2, 0.55, 0.15], size: [0.80, 0.70] },
-      { pos: [2.4, -3.25, -63.4], rot: [-0.2, -0.55, -0.15], size: [0.80, 0.70] },
+      // Bottom-left and bottom-right foreground corners (inside camera frustum, spanning wall to near flagstones as in S06)
+      { pos: [-1.72, -3.12, -56.45], rot: [0.18, 0.58, -0.15], size: [1.15, 0.98] },
+      { pos: [1.72, -3.12, -56.45], rot: [0.18, -0.58, 0.15], size: [1.15, 0.98] },
+      // Mid-chasm side wall corner webs near the drop
+      { pos: [-2.18, -2.95, -58.8], rot: [0.12, 0.72, -0.10], size: [1.05, 0.90] },
+      { pos: [2.18, -2.95, -58.8], rot: [0.12, -0.72, 0.10], size: [1.05, 0.90] },
+      // Upper-left and upper-right wall/pillar corners flanking the capitals
+      { pos: [-1.92, 0.22, -61.8], rot: [-0.14, 0.48, 0.16], size: [1.20, 1.05] },
+      { pos: [1.92, 0.22, -61.8], rot: [-0.14, -0.48, -0.16], size: [1.20, 1.05] },
+      // Wispy cobwebs stretched across the upper pendulum chains (matching S06)
+      { pos: [-1.18, -0.48, -58.4], rot: [0.08, 0.22, -0.14], size: [0.95, 0.82] },
+      { pos: [1.18, -0.55, -59.1], rot: [0.08, -0.22, 0.14], size: [0.95, 0.82] },
+      { pos: [-1.52, -0.05, -60.6], rot: [-0.08, 0.30, 0.10], size: [0.88, 0.78] },
+      { pos: [1.52, -0.05, -60.6], rot: [-0.08, -0.30, -0.10], size: [0.88, 0.78] },
     ];
     for (const w of webConfigs) {
       parts.push({
@@ -1184,22 +1190,22 @@ export function buildBridgeGeometry(
     { kind: 'fx', moves: true },
   );
 
-  // 18. Instanced firelit hanging dust motes (concentrated above far gilded surround & chasm)
-  const dustGeo = createSoftMoteGeometry(0.010);
+  // 18. Instanced firelit hanging dust motes (concentrated in the pale dusty light shaft over the far doorway & sun disc)
+  const dustGeo = createSoftMoteGeometry(0.016);
   disposables.push(dustGeo);
 
   const dustStream = rng.stream('bridge.dust');
   const dustMoteSeeds: DustMoteSeed[] = [];
   for (let i = 0; i < tierCfg.dustMoteCount; i++) {
-    // 60% near far gilded doorway/fire-bowl glow, 40% drifting over the chasm
-    const nearFarDoor = i < Math.floor(tierCfg.dustMoteCount * 0.6);
+    // 75% concentrated right inside the pale dusty shaft over the far door & sun disc, 25% drifting across the chasm
+    const inShaft = i < Math.floor(tierCfg.dustMoteCount * 0.75);
     dustMoteSeeds.push({
-      baseX: nearFarDoor ? (dustStream.next() - 0.5) * 3.8 : (dustStream.next() - 0.5) * 4.6,
-      baseY: nearFarDoor ? -2.6 + dustStream.next() * 4.8 : -3.2 + dustStream.next() * 5.2,
-      baseZ: nearFarDoor ? -64.8 + dustStream.next() * 2.2 : -63.5 + dustStream.next() * 7.5,
+      baseX: inShaft ? (dustStream.next() - 0.5) * 2.8 : (dustStream.next() - 0.5) * 4.4,
+      baseY: inShaft ? -1.4 + dustStream.next() * 3.4 : -3.0 + dustStream.next() * 4.6,
+      baseZ: inShaft ? -64.4 + dustStream.next() * 2.8 : -63.5 + dustStream.next() * 7.2,
       phase: dustStream.next() * Math.PI * 2,
       speed: 0.35 + dustStream.next() * 0.55,
-      scale: 0.65 + dustStream.next() * 0.9,
+      scale: inShaft ? 0.75 + dustStream.next() * 1.05 : 0.65 + dustStream.next() * 0.85,
     });
   }
 
