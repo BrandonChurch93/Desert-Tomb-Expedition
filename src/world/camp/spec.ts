@@ -181,6 +181,13 @@ export const CAMP_OPEN_CRATE: BoxSolidSpec = {
   turnYDeg: 62.2,
 };
 
+/**
+ * Camp look round 10 (the lead's ruling): the open crate is DRAWN larger than the layout's box, at the layout's place
+ * and turn (its centre kept): 1.54 x 0.36 x 0.84 m against the layout's 1.1 x 0.3 x 0.6 (1.4 x in plan, 1.2 x in
+ * height). The layout's box stays what the walk collides with and what the tools' places are measured in.
+ */
+export const CAMP_OPEN_CRATE_DRAWN_SIZE: readonly [number, number, number] = [1.54, 0.36, 0.84];
+
 /** Folding trestle map table from world/layout.json Area 1 solids[8]. */
 export const CAMP_MAP_TABLE: BoxSolidSpec = {
   id: 'map_table',

@@ -3,6 +3,7 @@
 // The recipes are the numbers in CAMP_LOOK below; `applyCampLook` lays them over the loaded Blender camp meshes.
 
 import * as THREE from 'three';
+import { CAMP_CLOSED_CRATES, CAMP_MAP_TABLE, CAMP_METAL_CANS, CAMP_OPEN_CRATE, CAMP_OPEN_CRATE_DRAWN_SIZE, CAMP_TENT } from './spec';
 
 /**
  * Camp look round 3 (study pose, stills only): how the three tools lie in the open crate in S01. Places are in the
@@ -13,11 +14,15 @@ import * as THREE from 'three';
 export const CAMP_LOOK_TOOL_POSE = {
   // round 4: all three lie on top of the straw bed, inside the rim, so that each is seen whole from the walker's stop
   // the torch along the crate, its caged head toward the left end and lifted on the straw
-  torch: { at: [0.14, 0.168, 0.09], turn: [0, 0.12, 1.39] },
+  // round 10, as S01 has them in the larger drawn crate (1.54 x 0.36 x 0.84): the torch lies aslant, its caged head
+  // resting on the left end's rim and standing out over it
+  torch: { at: [-0.485, 0.179, -0.057], turn: [-1.331, 1.354, 0] },
   // beside the torch, nearer the walker, its hooked end toward the left end
-  prybar: { at: [-0.01, 0.166, 0.2], turn: [0, 0.1, 1.44] },
+  // round 10: the bar rests on the left end's rim, its hook hanging down outside it
+  prybar: { at: [-0.663, 0.184, 0.189], turn: [1.374, -1.471, 0] },
   // lying tilted in the straw, its face up and toward the walker, its far edge against the far boards
-  disc: { at: [0.33, 0.162, -0.09], turn: [-1.08, 0.2, 0] },
+  // round 10: the disc lies in the straw, face up, tipped 15 degrees toward the walker
+  disc: { at: [0.27, 0.168, -0.05], turn: [-1.31, 0.15, 0] },
 } as const;
 
 /**
@@ -29,9 +34,11 @@ export const CAMP_LOOK_TOOL_POSE = {
  * (1.10 m over the sand, 8.1 degrees down), 2.1 m before the crate.
  */
 export const CAMP_FIT_CAMERA = {
-  p: [23.671, -0.098, 55.922] as readonly [number, number, number],
-  lookAt: [19.28, -1.504, 47.048] as readonly [number, number, number],
-  vfovDeg: 51.23,
+  // round 10: fitted again after the crate's change (the drawn crate's rim, the tent's ridge, the table's top, the
+  // slot, the sun, the horizon; the table's right corner weighted so that the table stands whole in the frame)
+  p: [24.444, 0.176, 56.051] as readonly [number, number, number],
+  lookAt: [19.068, -1.399, 47.767] as readonly [number, number, number],
+  vfovDeg: 51.14,
 } as const;
 
 export const CAMP_LOOK = {
@@ -55,7 +62,16 @@ export const CAMP_LOOK = {
     /** round 6: the sand's answer to the sky's and the ground's light (its shade): less red, a little darker. The light row is not changed. */
     // round 8: deep warm shadows (S01): the sand answers the sky's light far less
     // round 9: less red in the shade (S01's shadowed sand: hue 62..64)
-    shadeTint: [0.26, 0.41, 0.64] as const,
+    // round 10: warm brown shade (S01's shadowed sand: 47 to 54 light, chroma 28, hue 64 to 65), the same over the whole floor
+    shadeTint: [0.4, 0.36, 0.33] as const,
+    /**
+     * round 10: how the sun's shadows lie on the sand. S01's shadows are short, soft-ended and warm brown, with a low
+     * sun; a true shadow of that sun is six times its thing's height long. So on the sand a thing's shadow is drawn
+     * near the thing and dies out with the distance from its footprint (`reachM`: full to the first number of metres,
+     * gone by the second), a share of the sun's light stays in it (`sunKept`: dust-lit air), and far from any thing a
+     * shadow keeps `openKept` of its strength (the dunes' own shade). In the walk and in the stills alike.
+     */
+    shadow: { sunKept: 0.2, openKept: 0.3, tentReachM: [0.5, 2.6], crateReachM: [0.3, 1.3], tableReachM: [0.5, 2.4], smallReachM: [0.3, 1.5] },
   },
   /** Layered red sandstone: colours of the beds, bed height, fissure spacing. */
   redRock: {
@@ -92,7 +108,7 @@ export const CAMP_LOOK = {
   glare: { distanceM: 150, radiusM: 120, color: '#ffa95c', strength: 1.0, rayCount: 21, rayStrength: 1.8, veil: 0.07 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   // round 9: wider (softer shadow edges; S01's are soft)
-  sunSoftDeg: 2.4,
+  sunSoftDeg: 4.0,
   /** Blowing sand low over the ground and dust at the foot of the cliffs. */
   blowingSand: {
     color: '#ecbe8c',
@@ -269,6 +285,44 @@ export function createCampSandTextures(seed: number, size: number = CAMP_LOOK.sa
  * and over the camp's own ground the trodden map: where people walk and stand the sand is darker and broken, by
  * its colour and its normal, so the tracks are part of the lit sand.
  */
+/** round 10: the things whose shadows the sand keeps (footprints from the layout; the open crate as it is drawn). */
+function campShadowCasterUniforms(): Record<string, { value: unknown }> {
+  const k = CAMP_LOOK.sand.shadow;
+  const a: THREE.Vector4[] = [];
+  const b: THREE.Vector4[] = [];
+  const add = (centre: readonly number[], w: number, d: number, turnDeg: number, reach: readonly number[]): void => {
+    const t = (turnDeg * Math.PI) / 180;
+    a.push(new THREE.Vector4(centre[0], centre[2], w / 2, d / 2));
+    b.push(new THREE.Vector4(Math.cos(t), Math.sin(t), reach[0], reach[1]));
+  };
+  add(CAMP_TENT.centre, CAMP_TENT.size[0], CAMP_TENT.size[2], CAMP_TENT.turnYDeg, k.tentReachM);
+  add(CAMP_OPEN_CRATE.centre, CAMP_OPEN_CRATE_DRAWN_SIZE[0], CAMP_OPEN_CRATE_DRAWN_SIZE[2], CAMP_OPEN_CRATE.turnYDeg, k.crateReachM);
+  add(CAMP_MAP_TABLE.centre, CAMP_MAP_TABLE.size[0], CAMP_MAP_TABLE.size[2], CAMP_MAP_TABLE.turnYDeg, k.tableReachM);
+  for (const c of CAMP_CLOSED_CRATES) add(c.centre, c.size[0], c.size[2], c.turnYDeg, k.smallReachM);
+  add(CAMP_METAL_CANS.centre, CAMP_METAL_CANS.size[0], CAMP_METAL_CANS.size[2], CAMP_METAL_CANS.turnYDeg, k.smallReachM);
+  while (a.length < CAMP_SHADOW_CASTERS) {
+    a.push(new THREE.Vector4(0, 0, 0, 0));
+    b.push(new THREE.Vector4(1, 0, -2, -1));
+  }
+  return {
+    uCampCastA: { value: a.slice(0, CAMP_SHADOW_CASTERS) },
+    uCampCastB: { value: b.slice(0, CAMP_SHADOW_CASTERS) },
+    uCampShadowLook: { value: new THREE.Vector2(k.sunKept, k.openKept) },
+  };
+}
+const CAMP_SHADOW_CASTERS = 8;
+const CAMP_SAND_SHADOW_GLSL = `uniform vec4 uCampCastA[${CAMP_SHADOW_CASTERS}]; uniform vec4 uCampCastB[${CAMP_SHADOW_CASTERS}]; uniform vec2 uCampShadowLook;\nfloat campShadow(float s) { float keep = uCampShadowLook.y; for (int i = 0; i < ${CAMP_SHADOW_CASTERS}; i++) { vec2 q = vCampSandXZ - uCampCastA[i].xy; vec2 l = vec2(uCampCastB[i].x * q.x - uCampCastB[i].y * q.y, uCampCastB[i].y * q.x + uCampCastB[i].x * q.y); vec2 dd = max(abs(l) - uCampCastA[i].zw, 0.0); keep = max(keep, 1.0 - smoothstep(uCampCastB[i].z, uCampCastB[i].w, length(dd))); } return 1.0 - keep * (1.0 - uCampShadowLook.x) * (1.0 - s); }\n`;
+/** The engine's own light loop, with the sun's shadow on the sand passed through `campShadow`. */
+function campSandLightsBegin(): string {
+  const chunk = THREE.ShaderChunk.lights_fragment_begin;
+  const from = 'directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;';
+  const head = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ]';
+  if (!chunk.includes(from) || !chunk.includes(head)) return chunk;
+  return chunk
+    .replace(head, 'directLight.color *= ( directLight.visible && receiveShadow ) ? campShadow( getShadow( directionalShadowMap[ i ]')
+    .replace(from, 'directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) ) : 1.0;');
+}
+
 export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTroddenMap | null = null): THREE.MeshStandardMaterial {
   const s = CAMP_LOOK.sand;
   const m = new THREE.MeshStandardMaterial({
@@ -286,6 +340,7 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
       uCampTrodDark: { value: CAMP_LOOK.trodden.darkening },
       uCampTrodWipe: { value: CAMP_LOOK.trodden.rippleWipe },
       uCampShade: { value: new THREE.Vector3(s.shadeTint[0], s.shadeTint[1], s.shadeTint[2]) },
+      ...campShadowCasterUniforms(),
     };
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
@@ -293,7 +348,7 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
         .replace('#include <common>', '#include <common>\nvarying vec2 vCampSandXZ;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCampSandXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec2 vCampSandXZ;\nuniform sampler2D uCampTrod; uniform vec4 uCampTrodRect; uniform float uCampTrodDark; uniform float uCampTrodWipe; uniform vec3 uCampShade;\nfloat campSH(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\nfloat campSN(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(campSH(i), campSH(i + vec2(1.0, 0.0)), f.x), mix(campSH(i + vec2(0.0, 1.0)), campSH(i + vec2(1.0, 1.0)), f.x), f.y); }')
+        .replace('#include <common>', '#include <common>\nvarying vec2 vCampSandXZ;\nuniform sampler2D uCampTrod; uniform vec4 uCampTrodRect; uniform float uCampTrodDark; uniform float uCampTrodWipe; uniform vec3 uCampShade;\n' + CAMP_SAND_SHADOW_GLSL + '\nfloat campSH(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\nfloat campSN(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(campSH(i), campSH(i + vec2(1.0, 0.0)), f.x), mix(campSH(i + vec2(0.0, 1.0)), campSH(i + vec2(1.0, 1.0)), f.x), f.y); }')
         .replace(
           '#include <map_fragment>',
           /* glsl */ `#include <map_fragment>
@@ -334,10 +389,11 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
           /* glsl */ `#include <lights_fragment_end>
           // (round 9) the shade is deep by the tent and the cliff, which close off the sky, and lighter out on the open sand
           // toward the sun, where lit dust and the dunes throw light back (S01: 23.9 beside the crate, 47.2 under the table)
-          reflectedLight.indirectDiffuse *= uCampShade * mix(0.78, 1.45, smoothstep(22.4, 24.6, vCampSandXZ.x));`,
-        );
+          reflectedLight.indirectDiffuse *= uCampShade;`,
+        )
+        .replace('#include <lights_fragment_begin>', campSandLightsBegin());
     };
-    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v8';
+    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v9';
   }
   return m;
 }

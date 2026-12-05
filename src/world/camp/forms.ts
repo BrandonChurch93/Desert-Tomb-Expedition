@@ -2,7 +2,7 @@
 // front of the mouth face of the layout's cliffs; dunes with soft crests and slip faces; the tent's hanging cloth.
 // Every place comes from world/layout.json (through ./spec); everything is seeded and the same on every machine.
 import * as THREE from 'three';
-import { CAMP_BOUNDS, CAMP_CANYON_OPENING, CAMP_OPEN_CRATE, CAMP_TENT } from './spec';
+import { CAMP_BOUNDS, CAMP_CANYON_OPENING, CAMP_OPEN_CRATE, CAMP_OPEN_CRATE_DRAWN_SIZE, CAMP_TENT } from './spec';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -1374,7 +1374,8 @@ export function buildCampSandBanks(seed: number): THREE.BufferGeometry {
   }
   {
     const [cx, cy, cz] = CAMP_OPEN_CRATE.centre;
-    const [w, h, d] = CAMP_OPEN_CRATE.size;
+    const h = CAMP_OPEN_CRATE.size[1];
+    const [w, , d] = CAMP_OPEN_CRATE_DRAWN_SIZE;
     ring(cx, cz, cy - h * 0.5, w * 0.5, d * 0.5, CAMP_OPEN_CRATE.turnYDeg * DEG2RAD, B.crate.heightM, B.crate.reachM, () => 1, 31, B.crate.underM, B.crate.even);
   }
   const g = new THREE.BufferGeometry();

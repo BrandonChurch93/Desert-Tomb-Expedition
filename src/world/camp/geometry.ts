@@ -12,6 +12,7 @@ import {
   CAMP_METAL_CANS,
   CAMP_OIL_LAMP,
   CAMP_OPEN_CRATE,
+  CAMP_OPEN_CRATE_DRAWN_SIZE,
   CAMP_SAND_GROUND,
   CAMP_TENT,
   CAMP_TIER_CONFIG,
@@ -720,7 +721,8 @@ export function buildCratesAndCansGeometry(
   // 1. Open straw-lined wooden crate (1.1 × 0.3 × 0.6)
   {
     const [cx, cy, cz] = CAMP_OPEN_CRATE.centre;
-    const [w, h, d] = CAMP_OPEN_CRATE.size;
+    // round 10: drawn 1.4 x the layout's box in plan, 1.2 x in height, about the layout's centre
+    const [w, h, d] = CAMP_OPEN_CRATE_DRAWN_SIZE;
     const m = makeTransform(cx, cy, cz, 0, CAMP_OPEN_CRATE.turnYDeg * DEG2RAD, 0);
     const toWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(m, local);
 
