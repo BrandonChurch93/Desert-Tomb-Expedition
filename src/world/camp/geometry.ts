@@ -542,6 +542,22 @@ export function buildExpeditionTentGeometry(
     matrix: toWorld(makeTransform(0.32, -halfH + 0.11, halfD - 0.15, 0, 0.1, Math.PI / 2)),
   });
 
+  // Camp round 4, the cord that ties the door's flap back (S01): a loop round the gathered cloth and its two hanging ends.
+  // The place is the cloth's own (`CAMP_TENT_CLOTH.tieAt` in forms.ts: [1.02, -0.38, 0.12] in the tent's frame).
+  const tieAt = [1.02, -0.38, 0.12] as const;
+  ropeParts.push({
+    geometry: new THREE.TorusGeometry(0.105, 0.013, 6, 18),
+    matrix: toWorld(makeTransform(tieAt[0] + 0.005, tieAt[1] - 0.03, halfD + tieAt[2] - 0.04, Math.PI / 2, 0, 0)),
+  });
+  ropeParts.push({
+    geometry: new THREE.CylinderGeometry(0.009, 0.009, 0.24, 5),
+    matrix: toWorld(makeTransform(tieAt[0] - 0.05, tieAt[1] - 0.15, halfD + tieAt[2] + 0.05, 0.1, 0, 0.14)),
+  });
+  ropeParts.push({
+    geometry: new THREE.CylinderGeometry(0.009, 0.009, 0.17, 5),
+    matrix: toWorld(makeTransform(tieAt[0] - 0.005, tieAt[1] - 0.115, halfD + tieAt[2] + 0.055, -0.08, 0, -0.1)),
+  });
+
   return {
     canvas: mergeGeometryParts(canvasParts),
     interior: mergeGeometryParts(interiorParts),

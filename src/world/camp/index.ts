@@ -115,7 +115,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.crateWood.color.setRGB(1.0, 1.1, 1.3);
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.3, 1.5, 1.8));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.54, 0.46, 0.38));
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.64, 0.56, 0.47));
 
   // Straw: dry and brown in the crate's own shade, as in `S01` (it read as bright yellow).
   materials.strawBed.color.multiply(new THREE.Color().setRGB(0.37, 0.33, 0.28));
@@ -513,6 +513,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   let heroCliff: { mesh: THREE.Mesh; whole: THREE.BufferGeometry; cut: THREE.BufferGeometry } | null = null;
   /** The camp's look on: the low sun and its sky from `CAMP_LIGHT_SPEC.look`, glare and blowing sand shown. Off: the walk's lights. */
   let formsKept = false;
+  const lampGlassOpacity = materials.lampGlass.opacity;
   const walkSunColor = new THREE.Color(CAMP_LIGHT_SPEC.sun.color);
   const lookSunColor = new THREE.Color(CAMP_LIGHT_SPEC.look.sun.color);
   const walkSkyColor = new THREE.Color(CAMP_LIGHT_SPEC.sky.color);
@@ -562,6 +563,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     if (heroCliff) heroCliff.mesh.geometry = forms ? heroCliff.cut : heroCliff.whole;
     // the unit's flat haze ribbons give way to the look's own dust (their edges show as lines over the cliffs)
     hazeMesh.visible = !on && !clayOn;
+    // (round 4) the lamp burns: with the look on its glass shows the flame's warm glow (S01); the walk's glass is as it was
+    materials.lampGlass.emissive.setHex(on ? 0xff8a30 : 0x000000);
+    materials.lampGlass.emissiveIntensity = on ? 2.2 : 1;
+    materials.lampGlass.opacity = on ? 0.62 : lampGlassOpacity;
     for (const rm of rockMaterials) (rm.userData.campRockUniforms as { uRockDeep: { value: number } }).uRockDeep.value = on ? 1 : 0;
     refreshLookLevels();
   };

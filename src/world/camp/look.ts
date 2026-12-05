@@ -33,8 +33,8 @@ export const CAMP_LOOK = {
     rippleScaleM: 0.14,
     rippleHeightM: 0.006,
     crestTurnDeg: 62,
-    colorLight: '#c2a07e',
-    colorDark: '#a6876c',
+    colorLight: '#b89878',
+    colorDark: '#9c7f66',
     roughness: 0.92,
     normalScale: 1.0,
   },
@@ -74,7 +74,7 @@ export const CAMP_LOOK = {
     streamerHeightM: [0.2, 0.6] as const,
     streamerLengthM: [3.0, 8.0] as const,
     cliffFootCount: 16,
-    cliffFootOpacity: 0.11,
+    cliffFootOpacity: 0.17,
     cliffFootHeightM: [1.6, 4.2] as const,
     windDir: [-0.822, 0.57] as const,
     driftMps: 0.55,
@@ -439,7 +439,7 @@ export function createCampRedRockMaterial(
           float foot = 1.0 - smoothstep(-1.2, 2.6, p.y);
           rock = mix(rock, uRockPale, 0.4 * foot);
           // haze and dust lie before the masses' feet
-          rock = mix(rock, vec3(0.46, 0.31, 0.2), 0.5 * uRockOpen * (1.0 - smoothstep(-1.2, 6.5, p.y)));
+          rock = mix(rock, vec3(0.52, 0.36, 0.24), 0.6 * uRockOpen * (1.0 - smoothstep(-1.2, 6.5, p.y)));
           // the rock round the canyon gap lies deepest in shade (the dark middle of S01)
           rock *= 1.0 - uRockGap.w * (1.0 - smoothstep(0.2 * uRockGap.z, uRockGap.z, distance(p.xz, uRockGap.xy)));
           // the cliff mass stands in its own shade (its sun shadow is not drawn): faces turned to the sun are held down
@@ -467,7 +467,7 @@ export function createCampRedRockMaterial(
           float campSlot = campFlank * (1.0 - smoothstep(2.6, 4.2, abs(dot(campG, vec2(0.8192, -0.5736))))) * (1.0 - smoothstep(8.0, 12.0, dot(campG, vec2(0.5736, 0.8192))));
           rock = mix(rock, uRockCleft * 0.3, 0.85 * campSlot * max(uRockOpen, uRockDeep));
           // the camp's look: dusty sandstone, greyer than the paint
-          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.94, 0.86), mix(0.46 * uRockDeep, 0.26, uRockOpen));
+          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.94, 0.86), mix(0.46 * uRockDeep, 0.33, uRockOpen));
           diffuseColor.rgb = rock;
         }`,
       )
@@ -484,7 +484,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v26' : 'camp_look_red_rock_v26');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v27' : 'camp_look_red_rock_v27');
   return m;
 }
 

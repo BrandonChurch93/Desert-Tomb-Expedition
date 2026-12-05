@@ -856,10 +856,10 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     const foot = 1 - sstep(0.0, 0.75, up);
     const run = vnoise((x + z) * 2.6, 3.3, seed + 71);
     const streak = sstep(0.5, 0.85, run) * (0.35 + 0.65 * vnoise((x + z) * 2.6, up * 0.9, seed + 73));
-    const blotch = fbm(x * 0.9 + 4, (z + up) * 0.9, seed + 79);
+    const blotch = fbm(x * 1.4 + 4, (z + up) * 1.4, seed + 79);
     // round 4: the cloth is old: broad stains, rust-brown tide marks, dust worked in toward the sand
     const tide = sstep(0.55, 0.62, blotch) * (1 - sstep(0.62, 0.74, blotch));
-    const dirt = Math.min(1, 0.62 * foot + 0.42 * streak + 0.5 * sstep(0.4, 0.75, blotch) + 0.35 * tide);
+    const dirt = Math.min(1, 0.66 * foot + 0.5 * streak + 0.5 * sstep(0.42, 0.7, blotch) + 0.5 * tide);
     col[i * 3] = 1 - 0.4 * dirt;
     col[i * 3 + 1] = 1 - 0.5 * dirt;
     col[i * 3 + 2] = 1 - 0.62 * dirt;
