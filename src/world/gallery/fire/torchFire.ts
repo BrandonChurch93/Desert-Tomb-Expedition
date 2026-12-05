@@ -134,8 +134,8 @@ const FLAME_FRAG = /* glsl */ `
 
     // Yellow-white heart -> luminous orange mid-body -> red ONLY at the tips (thermalH > 0.64)
     float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.18, 0.58, thermalH));
-    col = mix(col, uColorTip, smoothstep(0.58, 0.95, thermalH));
+    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.3, 0.75, thermalH));
+    col = mix(col, uColorTip, smoothstep(0.75, 1.0, thermalH));
     // the heat falls off up the tongue, so the tips keep their orange-red and never add up to white
     col *= mix(1.0, 0.78, smoothstep(0.34, 0.9, vH));
     col *= (0.88 + 0.24 * uHeat) * (0.58 + 0.62 * tongue) * uIntensityScale;
@@ -146,7 +146,7 @@ const FLAME_FRAG = /* glsl */ `
     // a ragged crown: uneven tongues round the flame, each with its own reach, shifting as it burns
     float jag = abs(sin(vAngle * 2.5 + uSeed * 3.1 + ph * 0.62)) - 0.55 + 0.35 * sin(vAngle * 5.0 - uSeed * 1.9 - ph * 1.13)
       + 0.26 * sin(vAngle * 9.0 + vH * 6.5 + uSeed * 4.7 - ph * 2.3);
-    float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.36 * smoothstep(0.1, 0.6, vH);
+    float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.5 * smoothstep(0.1, 0.6, vH);
     float baseFade = smoothstep(0.0, 0.10, vH);
     float tipFade = 1.0 - smoothstep(0.56, 0.88, tipCut);
     float alpha = min(1.0, edgeSoft * baseFade * tipFade * uOpacity * (0.72 + 0.5 * tongue));
@@ -407,7 +407,7 @@ export function createGalleryTorchFires(
       wobble: 0.115,
       base: 0xffc058,
       mid: 0xff9a2e,
-      tip: 0xf87410,
+      tip: 0xe85808,
       opacity: 2.2,
       offset: [-0.035, 0, 0.012] as const,
       blending: THREE.CustomBlending,
@@ -419,7 +419,7 @@ export function createGalleryTorchFires(
       wobble: 0.095,
       base: 0xffc25c,
       mid: 0xff9c30,
-      tip: 0xf87812,
+      tip: 0xe85c0a,
       opacity: 2.2,
       offset: [0.048, 0.016, -0.02] as const,
       blending: THREE.CustomBlending,
@@ -431,7 +431,7 @@ export function createGalleryTorchFires(
       wobble: 0.135,
       base: 0xffb850,
       mid: 0xff922a,
-      tip: 0xf46c0c,
+      tip: 0xe05006,
       opacity: 2.0,
       offset: [-0.112, 0.02, -0.03] as const,
       blending: THREE.CustomBlending,
@@ -443,7 +443,7 @@ export function createGalleryTorchFires(
       wobble: 0.128,
       base: 0xffb64c,
       mid: 0xfc8e28,
-      tip: 0xf0680a,
+      tip: 0xdc4c06,
       opacity: 2.0,
       offset: [0.112, 0.01, 0.03] as const,
       blending: THREE.CustomBlending,
@@ -749,13 +749,14 @@ export function createGalleryTorchFires(
       // round 27A (the lead's note of 05:48, the flames are small): LOOK's near flame stands 0.85 of its shaft's width
       // high and about 0.71 of its holder's height; ours stood 0.57 of the shaft's width: taller and a little wider
       // round 28A (the lead: large and white-yellow beside LOOK's): narrower, the height kept
-      const widthScale = 1.35 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
+      const widthScale = 1.5 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
       // round 20: the keys' flames stand tall and licking over their bowls
       // round 25A: LOOK's flame is about one and a half times as tall as it is wide
       // round 28A: 1.52 -> 1.66 (the flame's height over its holder: LOOK's 0.84, ours 0.76 and 0.60)
       // round 29A: 1.72 -> 1.8 (the tongues are slim now: the flame's height over its holder held at LOOK's 0.84)
-      // round 30A: 1.8 -> 2.1 (by the stricter rule, foot at the bowl's rim: LOOK 0.92 of the holder, ours 0.58)
-      const heightScale = st.stretchY * 2.1;
+      // round 30A: 1.8 -> 1.7, wider (1.35 -> 1.5) and pale further up each tongue (by the stricter rule, foot at the
+      // bowl's rim: LOOK 0.92 of the holder, ours 0.58; body first, then height)
+      const heightScale = st.stretchY * 1.7;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];
@@ -776,7 +777,7 @@ export function createGalleryTorchFires(
         // round 29A: the tongues' own heights (the tallest keeps the flame's height; the others stand at about three
         // quarters, two thirds and seven tenths of it); the heart is short
         const tongueK =
-          (li === 0 ? 1.0 : li === 1 ? 0.88 : li === 2 ? 0.7 : li === 3 ? 0.8 : 1) * (GALLERY_TORCHES[i].side === 'right' ? 1.0 : 1);
+          (li === 0 ? 1.0 : li === 1 ? 0.88 : li === 2 ? 0.7 : li === 3 ? 0.8 : 1);
         mesh.scale.set(widthScale * coreK, heightScale * lFactor * coreK * tongueK, widthScale * coreK);
       }
 
