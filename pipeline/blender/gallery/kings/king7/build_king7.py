@@ -112,6 +112,7 @@ BLADE_LEAF = float(os.environ.get("K7_BLADE_LEAF", "0.80"))  # round 16: the lea
 BLADE_RIDGE = float(os.environ.get("K7_BLADE_RIDGE", "0.042"))  # the mid ridge's height over the blade's plane, metres; round 16: 0.042 (0.032 before), so the ridge reads in the close view
 BLADE_G = os.environ.get("K7_BLADE_G", "0") == "1"  # pass G: flat leaf with a midrib and bevelled edges
 BLADE_PEAK, BLADE_FOOT = float(os.environ.get("K7_BLADE_PEAK", "0.45")), float(os.environ.get("K7_BLADE_FOOT", "0.58"))  # where the leaf is broadest (share of its length), and its foot's share of that breadth
+BLADE_STRAIGHT = float(os.environ.get("K7_BLADE_STRAIGHT", "0"))  # pass I: the power of a straight taper from the greatest breadth to the point (0: the leaf)
 BLADE_T, BLADE_RIB, BLADE_RIB_W, BLADE_BEV = (float(os.environ.get(n_, d_)) for n_, d_ in (("K7_BLADE_T", "0.010"), ("K7_BLADE_RIB", "0.014"), ("K7_BLADE_RIB_W", "0.20"), ("K7_BLADE_BEV", "0.30")))  # half thickness of the flat (m), the rib's rise over it (m), the rib's half breadth and the bevel's breadth (shares of the half breadth)
 BLADE_GUARD_T = float(os.environ.get("K7_BLADE_GUARD_T", "0.030"))  # the guard's half thickness (m)
 BLADE_W = float(os.environ.get("K7_BLADE_W", "0.031"))  # round 14: the sheet's blades are 0.030 to 0.031 H broad (measure_blades.py; 0.035 before) # a blade\'s greatest width, fraction of H (about a forearm\'s)
@@ -1822,6 +1823,8 @@ def build():
             def leafg(s_):
                 if s_ <= BLADE_PEAK:
                     return BLADE_FOOT + (1.0 - BLADE_FOOT) * math.sin(0.5 * math.pi * s_ / BLADE_PEAK)
+                if BLADE_STRAIGHT > 0.0:  # pass I (lead's note): T-E's blades taper straight from the root to the point, not as a leaf does
+                    return max(0.0, 1.0 - (s_ - BLADE_PEAK) / (1.0 - BLADE_PEAK)) ** BLADE_STRAIGHT
                 return max(0.0, math.cos(0.5 * math.pi * (s_ - BLADE_PEAK) / (1.0 - BLADE_PEAK))) ** BLADE_LEAF
             for i_ in range(30):
                 s = i_ / 30.0

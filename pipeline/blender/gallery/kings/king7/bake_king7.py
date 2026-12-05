@@ -772,9 +772,9 @@ def k7_displace_robe(obj, me):
             d = (v.co.x - axx) * FDIR
             fr = sm(0.25 * xf, 0.85 * xf, d)  # the front only
             pz = sm(0.0, 0.018, zl) * (1.0 - sm(0.045, 0.088, zl))
-            swell = math.exp(-((lat - 0.042) / 0.026) ** 2) - 0.55 * math.exp(-(lat / 0.011) ** 2) - 0.25
+            swell = math.exp(-((lat - 0.042) / 0.026) ** 2) - float(os.environ.get("K7_FEET_CLEFT", "0.55")) * math.exp(-(lat / 0.011) ** 2) - 0.25
             v.co.x += FDIR * FEET * swell * pz * fr
-            v.co.x -= FDIR * 1.6 * FEET * sm(0.050, 0.088, zl) * fr  # the insteps fall back toward the hem
+            v.co.x -= FDIR * 0.6 * FEET * sm(0.045, 0.064, zl) * (1.0 - sm(0.072, 0.089, zl)) * fr  # the insteps: a shallow hollow under the hem (it ends before the block's top, so no step is left there; the first take left one, a dark band in the film close I3)
         print("[king7] pass I: feet suggested in the block", FEET)
     if HEAD_K != 1.0 or SH_K != 1.0 or CHIN_DN != 0.0:
         hd = [v for v in bm.verts if 0.80 < (v.co.z + 2.8) / H < 0.83 and abs(v.co.y - cy) < 0.05 * H]
