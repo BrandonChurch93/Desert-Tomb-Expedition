@@ -111,6 +111,11 @@ if "q" in which:
     sc.render.use_border, sc.render.use_crop_to_border = False, False
     cam("q", (cx - 9.9, cy - 9.9, z0 + 0.865 * H), (cx, cy, z0 + 0.865 * H), fov_v=3.5, res=(900, 1000))
     sc.render.filepath = out + "_q.png"; bpy.ops.render.render(write_still=True)
+if "p" in which:
+    # pass T: the head in profile, level, from the side the hall's look view stands on (90 degrees off the front)
+    sc.render.use_border, sc.render.use_crop_to_border = False, False
+    cam("p", (cx, cy - 14.0, z0 + 0.865 * H), (cx, cy, z0 + 0.865 * H), fov_v=3.5, res=(900, 1000))
+    sc.render.filepath = out + "_p.png"; bpy.ops.render.render(write_still=True)
 if "F" in which:
     # pass O: the crossed arms and fists in T-E's own frame (camera a), four times the size: T-E's crop 173..561 x 382..721
     D = 14.0

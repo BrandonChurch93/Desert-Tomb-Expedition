@@ -1507,6 +1507,73 @@ def k7_displace_robe(obj, me):
                     v.co.x -= FDIR * ev("K7_S_CONCHA", "0") * H * _wz * math.exp(-((lat - ev("K7_S_CONCHA_L", "0.056")) / ev("K7_S_CONCHA_S", "0.0045")) ** 2)
                     _nc += 1
             print("[king7] pass S: ears' inner part set back on", _nc, "vertices")
+        # pass T (the lead: "a wide flat mask ... the outline by row may equal T-E's; the planes inside it do not. Measure depth as well
+        # as width"). headdepth.py on pass S: at the cheekbone's row the face fell back only 0.010 H between 0.016 and 0.046 H beside
+        # the mid line (a box's front), and the eye lay 0.003 H behind the brow.
+        # (a) K7_T_ROUND of H: the face's front is turned back toward its sides: nothing at K7_T_ROUND_L0 beside the mid line, the
+        #     whole at K7_T_ROUND_L1, between K7_T_ROUND_Z0 and K7_T_ROUND_Z1 of the height; the skull's back does not move.
+        # (b) K7_T_SOCKET of H: the eye with its lids is set back under the brow and beside the nose's bridge.
+        # (c) K7_T_TEMPLE of H: the temple, beside the eye's outer corner, is set back and in (the cheekbone then stands out below it).
+        T_ROUND, T_SOCK, T_TEMP = ev("K7_T_ROUND", "0"), ev("K7_T_SOCKET", "0"), ev("K7_T_TEMPLE", "0")
+        if T_ROUND > 0.0 or T_SOCK > 0.0 or T_TEMP > 0.0 or max(ev("K7_T_ORBIT", "0"), ev("K7_T_LIDMOUND", "0"), ev("K7_T_BAG", "0"), ev("K7_T_BROWARCH", "0"), ev("K7_T_BRIDGE", "0"), ev("K7_T_CHEEKLINE", "0")) > 0.0:
+            tipf = max((v.co.x - axx) * FDIR for v in bm.verts if abs(v.co.y - cy) / H < 0.004 and 0.840 < (v.co.z + 2.8) / H < 0.866)
+            RL0_, RL1_, RP_ = ev("K7_T_ROUND_L0", "0.014"), ev("K7_T_ROUND_L1", "0.050"), ev("K7_T_ROUND_P", "1.6")
+            RZ0_, RZ1_ = ev("K7_T_ROUND_Z0", "0.812"), ev("K7_T_ROUND_Z1", "0.900")
+            TEL_, TEZ_ = ev("K7_FJ_EYE_L", "0.0215"), ev("K7_FJ_EYE_Z", "0.8755")
+            T_ORB, T_LID, T_BAG, T_ARCH = ev("K7_T_ORBIT", "0"), ev("K7_T_LIDMOUND", "0"), ev("K7_T_BAG", "0"), ev("K7_T_BROWARCH", "0")
+            T_OA, T_OB, T_ODZ = ev("K7_T_ORBIT_A", "0.0150"), ev("K7_T_ORBIT_B", "0.0085"), ev("K7_T_ORBIT_DZ", "0")
+            T_LA, T_LB = ev("K7_T_LID_A", "0.0125"), ev("K7_T_LID_B", "0.0062")
+            T_BRIDGE, T_BRW = ev("K7_T_BRIDGE", "0"), ev("K7_T_BRIDGE_W", "0.0045")
+            T_CLINE, T_CL0, T_CL1, T_CLW = ev("K7_T_CHEEKLINE", "0"), ev("K7_T_CHEEKLINE_L0", "0.040"), ev("K7_T_CHEEKLINE_L1", "0.021"), ev("K7_T_CHEEKLINE_W", "0.0045")
+            nt_ = 0
+            for v in bm.verts:
+                zl = (v.co.z + 2.8) / H
+                if not (0.795 < zl < 0.915):
+                    continue
+                lat = abs(v.co.y - cy) / H
+                if lat > 0.082:
+                    continue
+                dep = (tipf - (v.co.x - axx) * FDIR) / H
+                if dep > 0.075:
+                    continue
+                wd_ = 1.0 - sm(0.045, 0.075, dep)
+                back = 0.0
+                if T_ROUND > 0.0:
+                    t_ = min(1.0, max(0.0, (lat - RL0_) / (RL1_ - RL0_)))
+                    back += T_ROUND * (t_ ** RP_) * sm(RZ0_, RZ0_ + 0.018, zl) * (1.0 - sm(RZ1_ - 0.012, RZ1_, zl))
+                if T_SOCK > 0.0:
+                    back += T_SOCK * math.exp(-((lat - TEL_ - ev("K7_T_SOCKET_DL", "0")) / ev("K7_T_SOCKET_SL", "0.013")) ** 2 - ((zl - TEZ_ - ev("K7_T_SOCKET_DZ", "0.001")) / ev("K7_T_SOCKET_SZ", "0.008")) ** 2)
+                if T_TEMP > 0.0:
+                    back += T_TEMP * math.exp(-((lat - ev("K7_T_TEMPLE_L", "0.040")) / 0.010) ** 2 - ((zl - ev("K7_T_TEMPLE_Z", "0.884")) / 0.009) ** 2)
+                # pass T, after clay T1 to T3 (the eyes stayed flat bars under a soft shelf): T-E's eye lies in an orbit: a hollow arch
+                # between the brow and the lid and beside the nose's bridge, in it the lid as a rounded almond mound, under it a
+                # crescent fold (the bag); the nose's bridge is a narrow ridge; a fold runs from under the cheekbone down toward
+                # the chin's side. All as smooth fields of (distance beside the mid line, height), off at default.
+                if T_ORB > 0.0 or T_LID > 0.0 or T_BAG > 0.0 or T_ARCH > 0.0:
+                    eu_, ez_ = (lat - TEL_) / T_OA, (zl - TEZ_ - T_ODZ) / T_OB
+                    er_ = math.sqrt(eu_ * eu_ + ez_ * ez_)
+                    if er_ < 2.6:
+                        up_ = sm(-0.5, 0.3, ez_)  # the upper half of the ring (and round the inner corner)
+                        inn_ = sm(0.2, -0.9, eu_)
+                        back += T_ORB * math.exp(-((er_ - 1.0) / 0.30) ** 2) * max(up_, inn_ * 0.8)
+                        back -= T_ARCH * math.exp(-((er_ - 1.75) / 0.30) ** 2) * up_ * (1.0 - 0.6 * inn_)
+                        lu_, lz_ = (lat - TEL_) / T_LA, (zl - TEZ_ - T_ODZ) / T_LB
+                        lr_ = lu_ * lu_ + lz_ * lz_
+                        if lr_ < 1.0:
+                            back -= T_LID * (1.0 - lr_) ** 0.75
+                        back += T_BAG * math.exp(-((er_ - 1.30) / 0.16) ** 2) * sm(0.1, -0.5, ez_) * (1.0 - sm(0.9, 1.5, abs(eu_)))
+                if T_BRIDGE > 0.0:
+                    back -= T_BRIDGE * math.exp(-(lat / T_BRW) ** 2) * sm(0.858, 0.866, zl) * (1.0 - sm(0.888, 0.898, zl))
+                    back += 0.6 * T_BRIDGE * math.exp(-((lat - 2.2 * T_BRW) / T_BRW) ** 2) * sm(0.858, 0.866, zl) * (1.0 - sm(0.884, 0.892, zl))
+                if T_CLINE > 0.0:
+                    ct_ = (0.866 - zl) / (0.866 - 0.820)  # 0 at the cheekbone's underside, 1 beside the chin
+                    if 0.0 < ct_ < 1.15:
+                        cl_ = T_CL0 + (T_CL1 - T_CL0) * ct_
+                        back += T_CLINE * math.exp(-((lat - cl_) / T_CLW) ** 2) * sm(0.0, 0.2, ct_) * (1.0 - sm(0.9, 1.15, ct_))
+                if back != 0.0:
+                    v.co.x -= FDIR * back * wd_ * H
+                    nt_ += 1
+            print("[king7] pass T: face's planes: turned back toward the sides", T_ROUND, "eye sockets", T_SOCK, "temples", T_TEMP, "on", nt_, "vertices")
         if ev("K7_FJ_EASE_N", "0") > 0.0:  # the nose's base (its nostrils stood ragged)
             def w_nose(v):
                 zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H

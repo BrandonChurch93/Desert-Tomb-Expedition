@@ -1,0 +1,3 @@
+pass T (Dec 5 2026, 12:57 to 14:57 MST). Scripts as they stand during the pass; values tried are in xb_*.txt / xs_*.txt here.
+New: bake_king7.py K7_T_ROUND, K7_T_SOCKET, K7_T_TEMPLE, K7_T_ORBIT, K7_T_LIDMOUND, K7_T_BAG, K7_T_BROWARCH, K7_T_BRIDGE,
+K7_T_CHEEKLINE (all off at default); clay.py view p (profile); headdepth.py, caprows.py, mkclayT.py.
