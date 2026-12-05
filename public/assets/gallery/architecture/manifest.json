@@ -41,7 +41,7 @@
       "path": "public/assets/gallery/architecture/floor.glb",
       "kind": "model",
       "bytes": 1478944,
-      "sha256": "fdd85e9d517c47205d5610e3492a9dce28b545b1394740c4bfe399c85b86fd45"
+      "sha256": "9939691abb086865321cf507f5df57073ec71bf3e6b3091f7be8f36462d2fe4e"
     },
     {
       "path": "public/assets/gallery/architecture/king1/fires_left2_king1.json",
@@ -256,8 +256,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",
       "kind": "map albedo",
-      "bytes": 1824373,
-      "sha256": "beeb00440ab86e87179ccd6e777d179395fbe1aa6a728f1a3e3177d663136d7e"
+      "bytes": 1920980,
+      "sha256": "6a0fd9c85f95251f48c30f0b66a839cb5825fc31467b17f721c651efae48fdfa"
     },
     {
       "path": "public/assets/gallery/architecture/maps/pillar_normal.png",
@@ -274,8 +274,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
       "kind": "map albedo",
-      "bytes": 742066,
-      "sha256": "09cd98475843329e2c592977694d6719872b988ed8d0754a46ec2c5ed504a260"
+      "bytes": 723847,
+      "sha256": "e497ca911088316c8f3e6502428219d54b4ea8c00ccc5bb4b69d6681bbb52a75"
     },
     {
       "path": "public/assets/gallery/architecture/maps/plinth_normal.png",
@@ -328,8 +328,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_albedo.png",
       "kind": "map albedo",
-      "bytes": 371920,
-      "sha256": "40e31360dec689b02edf2e78c439e1422083b239a71091b7ae5a33f118155181"
+      "bytes": 375806,
+      "sha256": "0bed4a7ec5d3cfddf4ac00c1cdeecb62db58df772109452cd7e567eae234d103"
     },
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_normal.png",
@@ -371,7 +371,7 @@
       "path": "public/assets/gallery/architecture/sand.glb",
       "kind": "model",
       "bytes": 481492,
-      "sha256": "075153ada0d0be618c5546e7adf786bf800fb7d69c3c608e419ed5d8626c07db"
+      "sha256": "e4e228b959ed024e8621385d441c5078a7b4869baadeacf7d6b14d843bdf94fb"
     },
     {
       "path": "public/assets/gallery/architecture/torch.glb",
