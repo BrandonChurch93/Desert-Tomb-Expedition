@@ -22,16 +22,16 @@ HEIGHT = 3.5
 TD_PITCH_OVER_HEIGHT = 0.0545       # T-D: one lapis band and one gold band, at the robe's middle line, over the whole height
 LAPIS_SRGB8 = (26, 53, 118)         # the stone's own colour (the old map held T-D's lit pixel, 26/25/64, which the hall's warm light takes to black; S08 shows a full blue)
 LAPIS_ROUGH8 = 112                   # the stone polished but not wet (it stood at 87 and took a pale sheen from the fire)
-GOLD_TINT = (0.93, 0.975, 0.80)        # nearer yellow: at gallery.look the gold's green over red stood at 0.44-0.54 where the LOOK key has 0.52-0.58 and T-D 0.65 (round 8 had it at 1.0, 0.87, 0.68: orange copper)
+GOLD_TINT = (0.90, 1.03, 0.96)        # nearer yellow: at gallery.look the gold's green over red stood at 0.44-0.54 where the LOOK key has 0.52-0.58 and T-D 0.65 (round 8 had it at 1.0, 0.87, 0.68: orange copper)
 ROBE_GOLD_DEEPER = (0.76, 0.80, 0.82)   # the robe's gold bands, a little deeper than the body's gold (they stood cream under the fire in gallery.test)
 BODY_EVEN, PATCH_DARK = 0.30, 0.0          # round 12: how much of the old map's own change of tone is kept; how brown the slow tarnish patches go (0.14 before)
 WEAR_BRIGHT, RECESS_DARK = 0.16, 0.80      # round 11: the high points rubbed brighter; how brown the recesses go
-SCRATCH_SETS, SCRATCH_PITCH, SCRATCH_TONE, SCRATCH_ROUGH = 7, 0.0045, 0.030, 0.025   # fine scratches: directions, metres between lines, their tone and their roughness
-GOLD_ROUGH_ADD8 = 12                   # the planes that face the fire take a brighter light
+SCRATCH_SETS, SCRATCH_PITCH, SCRATCH_TONE, SCRATCH_ROUGH = 7, 0.0045, 0.012, 0.012   # fine scratches: directions, metres between lines, their tone and their roughness
+GOLD_ROUGH_ADD8 = 22                   # the planes that face the fire take a brighter light
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.0                # the face's creases: brown, never black
 LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0030   # metres under the eye's middle where the lids meet, and the line's half width
-COLLAR_STONE_ROUGH8 = 80                             # round 12: the collar's stones are glassy (105 before: they read as cloth)
+COLLAR_STONE_ROUGH8 = 150                            # round 12: the collar's stones are glassy (105 before: they read as cloth)
 LEAF_ROUGHER8 = 12                                    # the leaves, discs and fists a little less mirror-bright (they stood smoother than the body's rubbed gold)
 DISC_HAMMER, LEAF_HAMMER_SHARE = 0.20, 1.0           # round 12: the hammer's blows on the discs' polished faces, and on the leaves and the fists, of the body's depth
 LEAF_MOTTLE = 0.03                                   # the share the leaves', the discs' and the fists' gold changes in tone, slowly, as the body's does
@@ -54,11 +54,11 @@ UPPER_BODY_LIGHT_FLAT = 0.8            # round 17: how far the upper body's bake
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 COLLAR_GRAIN = 0.13
 HEAD_EDGE_FILL19 = 4                    # round 19: texels of bare ground round the head's gold islands that take the gold beside them
-DISC_METAL19, DISC_ROUGHER19 = 40, 50    # round 19: the discs' metal in the map, of 255, and the roughness added
+DISC_METAL19, DISC_ROUGHER19 = 170, 22   # round 19: the discs' metal in the map, of 255, and the roughness added
 COLLAR_RIM_METAL19 = 120                # round 19: the collar's gold rims' metal in the map, of 255
 COLLAR_RELIEF18, COLLAR_STONE_DOME18, COLLAR_RELIEF_SOFT18 = 0.0012, 0.40, 0.8   # round 18: the collar's relief: metres the gold rims stand over the stones' beds, how high a stone's cushion stands of that, how soft (texels)
 INLAY20_SPECK, INLAY20_TONE = 0.007, 0.26               # round 20 (T-D: tiny speckled inlay; his: joints that ran across the bands like fur): a speck's size in metres, and how far its tone stands from the band's
-DISC_PALE20, FIST_METAL20, LEAF_RIM20, LEAF_FOOT_DARK20 = 1.22, 150, 0.60, 0.15    # round 20: the discs' gold paler (T-D: pale and bright, lighter than the face); the fists' metal in the map, of 255 (as full mirrors they showed the dark hall from the front); a leaf's bright rim; how dark a leaf's foot
+DISC_PALE20, FIST_METAL20, LEAF_RIM20, LEAF_FOOT_DARK20 = 1.06, 150, 0.30, 0.15    # round 20: the discs' gold paler (T-D: pale and bright, lighter than the face); the fists' metal in the map, of 255 (as full mirrors they showed the dark hall from the front); a leaf's bright rim; how dark a leaf's foot
 INLAY_ROW = 0.011                                     # round 16: metres from one row of stones to the next
 INLAY_ROUND, INLAY_JOINT, INLAY_TONE, INLAY_GRAIN, INLAY_JOINT_DARK = 132, 0.14, 0.16, 0.10, 0.34   # round 16: the collar's small stones: how many round the neck, a joint's half width (of a stone), each stone's own tone, its grain, how dark a joint
 # round 15 (T-D: a deep polished gold: clear soft reflections, a darker bronze shade in the hollows, fine pits; no brush streaks or smudges)
@@ -66,8 +66,8 @@ HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.40, 0.05   #
 BRONZE_SRGB8 = (96.0, 56.0, 22.0)
 PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.017, 0.0026, 0.0, 0.0, 0.0, 0.4   # round 18 (the lead: the chest pitted; T-D smooth): the pits' depth, tone and roughness are nought (0.00042, 0.20, 0.14 before)  #  # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
 HOLLOW_AO, COLLAR_GOLD_ROUGH_ADD8 = 0.30, 40       # how much less of the hall's even light a hollow takes; the collar's thin gold lines a little rougher than the body's gold (polished, they mirrored the dark hall and stood as brown lines; T-D's are bright)
-COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (66, 82, 130), (98, 46, 46), (64, 114, 120)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
-HEAD_EVEN, HEAD_FLAT = 0.25, 1.0           # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
+COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (40, 62, 150), (150, 44, 40), (36, 150, 150)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
+HEAD_EVEN, HEAD_FLAT = 0.0, 1.0           # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
 HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.050, 1.0   # round 14: metres, share
 HEAD_LIGHT_PASSES18, UPPER_BODY_LIGHT_PASSES18, HEAD_LIGHT_FLAT18 = 4, 4, 0.5   # round 18: the stepped patches of light on the neck, the jaw and the arm: the evening is run in passes; the head's light is drawn half way toward the trunk's one value
 IRIS_OUT = 0.007                       # round 16: metres the iris sits outward of the ball's middle (the lids' opening lies outward of it: the eyes looked crossed)
@@ -80,13 +80,14 @@ UB_LIGHT_GAIN20, PARTS_LIGHT_GAIN20, HEAD_LIGHT_GAIN20 = 1.85, 2.6, 0.78
 PART_LIGHT_FLOOR20 = 0.75                              # round 20 (the fists and one disc stayed dark from the front): each added part's baked light is no less than this share of the brightest part's   # round 20 (from the front the chest, the fists and the discs were a dark knot, the face pale): the baked light of the upper body, of the discs and the fists, and of the head, of what it was
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
-HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00032   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
+HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.013, 0.0095, 0.00040   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
 HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.50, 0.060, 0.05    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
 LEAVES_ROW, LEAF_SHADE = 7, 0.2      # leaves in a row of the crown; how much of its light a leaf loses right beside the edge of the leaf that lies over it
 EYE_AO8 = 235                       # round 21: the balls' occlusion in the map (they held the old map's median, 92 of 255: the shader read a crease and the hall's light was cut to a third: dark eyes)
 EYE_ROUGHER8 = 30                   # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
 BAND_PROUD_MM, BEVEL_MM = 8.0, 12.0   # the gold bands' step above the stone and the bevel's width
 LAPIS_FLECK21 = 0.008                # round 21 (T-D: the lapis dark, with gold flecks): the share of the stone's texels that are a gold fleck (0.006 before)
+BAND_STONE22, BAND_STONE_ROUGH22, BAND_SPECK22, BAND_SPECK_SHARE22 = (70, 158, 150), 215, 0.0035, 0.12   # round 22: the crown band's stones: T-D's turquoise, matt, a speck's size in metres, the share of dark specks
 TD_LAPIS_SHARE = 0.455              # T-D: the lapis band's share of that pitch
 TD_RISE_1, TD_RISE_2 = 0.42, 0.20    # T-D: the V's rise = R1 * d + R2 * d^2 / a  (d sideways from the middle, a the robe's half width)
 log = {}
@@ -656,7 +657,7 @@ k_l = HAMMER_DEPTH / 0.0015 * np.where(disc_t, DISC_HAMMER, LEAF_HAMMER_SHARE)
 nl_ = np.stack([k_l * (dish_l(Pl + 0.0015 * Tl) - hl0), k_l * (dish_l(Pl + 0.0015 * Bl) - hl0), np.ones(len(Pl))], 1)
 nl_ /= np.linalg.norm(nl_, axis=1, keepdims=True)
 worn_l = np.clip(1 - hl0, 0, 1) ** 2
-dark = np.clip(LEAF_FOOT_DARK20 * foot + 0.55 * groove, 0, 1)
+dark = np.clip(LEAF_FOOT_DARK20 * foot + 0.85 * groove, 0, 1)
 gold_leaf = 0.92 * 0.30 * gold_srgb * np.array(GOLD_TINT) + 0.92 * 0.70 * np.median(alb[rows_gold[metal_gold], cols_gold[metal_gold]], 0)    # round 11: the leaves, the discs and the fists take the body's own aged gold (they stood a cleaner, yellower gold than the body)
 k_dl = np.clip(0.5 * dark + PATCH_DARK * patch_l, 0, 0.88)
 a_new = gold_leaf[None] * (1 - k_dl[:, None]) + brown[None] * k_dl[:, None] * 0.8
@@ -938,6 +939,27 @@ ws_ = np.clip(stone_w[er_, ec_], 0, 1)[:, None]
 alb[er_, ec_, :3] = np.clip(stone_a[er_, ec_] + (1 - ws_) * gold_img[er_, ec_], 0, 255).astype(np.uint8)
 orm[er_, ec_, :3] = np.clip(ws_ * np.array((235, COLLAR_STONE_ROUGH8, 0))[None] + (1 - ws_) * np.array(coll_gold_orm)[None], 0, 255).astype(np.uint8)
 log['collar_edges'] = {'texels_shared_by_cover': int(len(er_))}
+# round 22 (the lead: the band's stones are pale glassy beads; T-D's are matte turquoise cabochons with dark speckles): the band's stones take
+# T-D's turquoise (its sheet: median 95/162/153), matt, with small dark specks laid by each texel's place
+_n22 = 0
+for k_ in (2, 3, 4):
+    d_ = prims[k_]
+    tm22 = d_['POSITION'][d_['I']][:, :, 1].max(1) >= bt_ - 0.25
+    if not tm22.any():
+        continue
+    r22, c22, v22, _e22 = raster(d_['TEXCOORD_0'], d_['I'][tm22], d_['POSITION'].astype(np.float32), RES, expand=2.0)
+    if len(r22) == 0:
+        continue
+    P22 = v22[:, :3].astype(np.float64)
+    _c22 = np.floor(P22 / BAND_SPECK22).astype(np.int64)
+    _h22 = np.modf(np.abs(np.sin(_c22[:, 0] * 12.9898 + _c22[:, 1] * 78.233 + _c22[:, 2] * 37.719) * 43758.5453))[0]
+    a22 = np.array(BAND_STONE22, float)[None] * (1 + 0.10 * waves(P22, 81, n=12, lo=0.004, hi=0.02))[:, None]
+    a22[_h22 > 1 - BAND_SPECK_SHARE22] *= 0.30
+    alb[r22, c22, :3] = np.clip(a22, 0, 255).astype(np.uint8)
+    orm[r22, c22, :3] = (235, BAND_STONE_ROUGH22, 0)
+    nrm[r22, c22, :3] = (128, 128, 255)
+    _n22 += len(r22)
+log['band_stones_r22'] = {'texels': int(_n22), 'srgb8': list(BAND_STONE22), 'rough8': BAND_STONE_ROUGH22}
 log['collar_paint'] = {'stone_texels': int(n_coll_tex), 'gold_texels': int(len(r_)), 'gold_srgb8': gold_aged.tolist()}
 # round 18 (the lead: inlaid cells with raised gold rims; his: smooth level bands): relief on the collar, written into its own map: the gold lines
 # between the bands stand up, and each stone lies in its cell as a low cushion with its joints sunk
