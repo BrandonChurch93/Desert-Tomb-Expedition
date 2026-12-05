@@ -152,8 +152,8 @@ export const LEG_JOINT_LIMITS: LegJointLimits = {
   coxaYawMin: -Math.PI,
   coxaYawMax: Math.PI,
   femurPitchMin: -1.15,
-  femurPitchMax: 2.25,
-  kneePitchMin: -3.08,
+  femurPitchMax: 2.45,
+  kneePitchMin: -3.12,
   kneePitchMax: -0.05,
 };
 
@@ -1044,7 +1044,7 @@ export class ScorpionRig {
   private solveAllLegsIK(): void {
     const L1 = SCORPION_FEMUR_LENGTH_M;
     const L2 = SCORPION_TIBIA_LENGTH_M;
-    const minDist = Math.abs(L1 - L2) + 0.04;
+    const minDist = Math.abs(L1 - L2) + 0.01;
     const maxDist = L1 + L2 - 0.02;
 
     for (const leg of this.legs) {
