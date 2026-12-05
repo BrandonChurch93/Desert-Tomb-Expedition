@@ -68,13 +68,15 @@ export const KEYROOM_LOOK = {
   /** A flame is brighter than the stone it lights: the core's and the outer body's colours times these (before the picture's tone curve). */
   flameGain: [3.0, 1.8] as readonly [number, number],
   /** Look round 5: the plume's crest across its card (a floor and a span; the shared plume has 0.30 and 0.62). */
-  flameCrest: [0.62, 0.38] as readonly [number, number],
+  flameCrest: [0.68, 0.32] as readonly [number, number],
   /** Look round 5: where across its card the plume's sides fall away (the shared plume has 0.45 to 1.0): a narrower flame. */
-  flameSide: [0.16, 0.78] as readonly [number, number],
+  flameSide: [0.22, 0.88] as readonly [number, number],
   /** Look round 5: the share of the card's height at which the flame begins (the torch's head stands at about 0.23 of it). */
   flameRoot: [0.17, 0.26] as readonly [number, number],
+  /** Look round 5: how much higher on its card the pale core begins than the outer body (the blue root shows under it). */
+  flameCoreRootLift: 0.18,
   /** Look round 5 (S07): the blue of the flame's root, linear. It is fire: it goes out with the flame. */
-  flameRootBlueLinear: [0.18, 0.42, 1.6] as readonly [number, number, number],
+  flameRootBlueLinear: [0.2, 0.5, 1.8] as readonly [number, number, number],
   /** Hanging dust before the far door: number of soft puffs, the opacity of one, and the share of the fire colour. */
   doorHazePuffs: 34,
   doorHazeOpacity: 0.018,

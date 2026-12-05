@@ -558,7 +558,7 @@ export function buildKeyroomGeometry(
         // look round 3: a weathered block, its edges worn round and its faces uneven (S07); no sharp chips
         // look round 5: rough-hewn, in flat chisel facets, its corners broken away (S07)
         segments: [10, 12, 10],
-        wanderM: 0.045,
+        wanderM: 0.065,
         chipM: 0.34,
         chipBandM: 0.26,
         freq: 3.0,

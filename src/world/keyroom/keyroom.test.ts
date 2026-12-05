@@ -258,4 +258,28 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     expect(meshCount).toBe(unit.meshes.length);
     unit.dispose();
   });
+
+  it('the flames stand taller and begin at the torch head, the outer body blue at its root, on this unit\'s own copies (look round 5)', () => {
+    const unit = buildKeyroomUnit({ seed: 1, tier: 'rough' });
+    const text = (name: string): string => {
+      const mesh = unit.meshes.find((m) => m.name === name)!;
+      return (mesh.material as THREE.ShaderMaterial).fragmentShader;
+    };
+    const core = text('keyroom_torch_flame_core_0');
+    const outer = text('keyroom_torch_flame_outer_0');
+    const blue = KEYROOM_LOOK.flameRootBlueLinear.map((v) => v.toFixed(3)).join(', ');
+    for (const t of [core, outer]) {
+      // the shared plume's own numbers are replaced: if the shared text changes, this says so
+      expect(t).not.toContain('float crest = 0.30 + 0.62 *');
+      expect(t).not.toContain('smoothstep(0.45, 1.0, abs(x))');
+      expect(t).toContain(`float crest = ${KEYROOM_LOOK.flameCrest[0].toFixed(3)}`);
+    }
+    expect(outer).toContain(`smoothstep(${KEYROOM_LOOK.flameRoot[0].toFixed(3)}, ${KEYROOM_LOOK.flameRoot[1].toFixed(3)}, y)`);
+    expect(core).toContain(`smoothstep(${(KEYROOM_LOOK.flameRoot[0] + KEYROOM_LOOK.flameCoreRootLift).toFixed(3)}, ${(KEYROOM_LOOK.flameRoot[1] + KEYROOM_LOOK.flameCoreRootLift).toFixed(3)}, y)`);
+    expect(outer).toContain(blue);
+    expect(core).not.toContain(blue);
+    // the blue root is fire: blue is its strongest part
+    expect(KEYROOM_LOOK.flameRootBlueLinear[2]).toBeGreaterThan(KEYROOM_LOOK.flameRootBlueLinear[0]);
+    unit.dispose();
+  });
 });

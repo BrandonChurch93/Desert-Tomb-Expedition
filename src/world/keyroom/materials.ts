@@ -246,7 +246,11 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     m.fragmentShader = m.fragmentShader
       .replace('float crest = 0.30 + 0.62 *', `float crest = ${KEYROOM_LOOK.flameCrest[0].toFixed(3)} + ${KEYROOM_LOOK.flameCrest[1].toFixed(3)} *`)
       .replace('smoothstep(0.45, 1.0, abs(x))', `smoothstep(${KEYROOM_LOOK.flameSide[0].toFixed(3)}, ${KEYROOM_LOOK.flameSide[1].toFixed(3)}, abs(x))`)
-      .replace('alpha *= uOpacity;', `alpha *= uOpacity * smoothstep(${KEYROOM_LOOK.flameRoot[0].toFixed(3)}, ${KEYROOM_LOOK.flameRoot[1].toFixed(3)}, y);`);
+      .replace(
+        'alpha *= uOpacity;',
+        // the pale core begins a little above the outer body's root, so the root's blue is seen under it
+        `alpha *= uOpacity * smoothstep(${(KEYROOM_LOOK.flameRoot[0] + (m === flameCore ? KEYROOM_LOOK.flameCoreRootLift : 0)).toFixed(3)}, ${(KEYROOM_LOOK.flameRoot[1] + (m === flameCore ? KEYROOM_LOOK.flameCoreRootLift : 0)).toFixed(3)}, y);`,
+      );
   }
   flameOuter.fragmentShader = flameOuter.fragmentShader.replace(
     'alpha *= uOpacity',
