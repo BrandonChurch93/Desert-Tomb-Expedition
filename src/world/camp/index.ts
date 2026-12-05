@@ -118,7 +118,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.64, 0.56, 0.47));
 
   // Straw: dry and brown in the crate's own shade, as in `S01` (it read as bright yellow).
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.37, 0.33, 0.28));
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.31, 0.29, 0.27));
 
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);

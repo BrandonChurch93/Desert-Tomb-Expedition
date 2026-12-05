@@ -409,7 +409,7 @@ export function createCampRedRockMaterial(
           float lamFace = uRockOpen * (1.0 - smoothstep(0.5, 0.85, abs(vCampWorldN.y)));
           rock *= 1.0 + lamFace * (0.42 * lam - 0.22);
           float lamLine = 1.0 - smoothstep(0.0, 0.08, abs(fract(lamY * 1.35 + lam * 0.8) - 0.5));
-          rock *= 1.0 - 0.36 * lamLine * lamFace * (0.35 + 0.65 * campN(vec2(along * 0.5, lamY * 0.9)));
+          rock *= 1.0 - 0.46 * lamLine * lamFace * (0.35 + 0.65 * campN(vec2(along * 0.5, lamY * 0.9)));
           // upright joints: thin dark lines down the masses' faces, unevenly spaced, broken along their height
           float vjN = along * 0.42 + 0.5 * campN(vec2(p.y * 0.09, along * 0.06));
           float vj = (1.0 - smoothstep(0.0, 0.045, abs(fract(vjN) - 0.5))) * smoothstep(0.3, 0.6, campN(vec2(floor(vjN) * 7.3, p.y * 0.16)));
@@ -420,7 +420,7 @@ export function createCampRedRockMaterial(
           float bkFy = fract(bkRowY);
           float bkKeep = smoothstep(0.42, 0.6, campN(vec2(along * 0.37 + 3.0, floor(bkRowY) * 3.7)));
           float bkCrack = (1.0 - smoothstep(0.015, 0.06, min(bkFy, 1.0 - bkFy))) * bkKeep;
-          rock *= 1.0 - 0.5 * bkCrack * lamFace;
+          rock *= 1.0 - 0.62 * bkCrack * lamFace;
           float flute = campF(vec2(along * 1.45 + 0.6 * campN(vec2(p.y * 0.21, 5.0)), p.y * 0.09 + 21.0));
           rock *= 1.0 + lamFace * 0.5 * (flute - 0.5);
           rock *= 1.0 - 0.3 * lamFace * (1.0 - smoothstep(0.0, 0.05, abs(flute - 0.5)));
@@ -484,7 +484,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v29' : 'camp_look_red_rock_v29');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v30' : 'camp_look_red_rock_v30');
   return m;
 }
 

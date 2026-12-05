@@ -224,8 +224,9 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
     expect(lowerExteriorHorizonAtSunGap(geom)).toBe(1);
     const pos = geom.getAttribute('position');
     expect(pos.getY(0)).toBeCloseTo(g.baseY + 36 * g.keepShare, 4);
-    expect(pos.getY(1)).toBeCloseTo(g.baseY + 36, 6);
-    expect(pos.getY(2)).toBeCloseTo(g.baseY - 2, 6);
+    // (positions are stored as 32-bit floats: compared to four places)
+    expect(pos.getY(1)).toBeCloseTo(g.baseY + 36, 4);
+    expect(pos.getY(2)).toBeCloseTo(g.baseY - 2, 4);
     geom.dispose();
   });
 });
