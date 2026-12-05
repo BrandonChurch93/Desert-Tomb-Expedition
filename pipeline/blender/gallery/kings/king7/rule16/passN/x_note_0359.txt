@@ -14,3 +14,8 @@ Try N5: a + b + c + d together (separate places on the figure, each judged in it
   stand at T-E's size already (the sheet's 0.0265 x 0.0237 H). The clay's relief only looked coarser. Not changed.
 - hem pair N7: T-E's hem line at 0.089 H (picture), ours' seam 0.110; T-E's block 0.165 H broad at its top, 0.179 at 0.03 H,
   0.190 at the floor -> K7_HEM_NEW 0.315 m, K7_L_ANKLE 0.10, K7_L_BLOCK_OUT -0.05, K7_L_FLARE 0.055 (power 1.6).
+04:31 chain N2 (assets 79fd9e2f): front film beside T-E. Seen: fists each on its own side, blades tilted, shoulders sloped, band
+narrower, hem and block in one run. Not reached: the band's raised top stood over the collar's lower rim as a tab (-> its raise
+and rims die away under the collar, K7_N_BAND_TOP0/1); collar plate dull; gold mottled (-> K7_MOTTLE 0.04, K7_FACE_ROUGH 0.10,
+K7_VEIL 0.25, K7_BASE_DARK 0.12); jaw a V (-> 0.015 / 0.085, a U as T-E's).
+Maps N2 (goldmaps.py): albedo median 189,135,64 (pass M 178,125,59); roughness 0.235 (0.29); occlusion 0.50 (0.41).

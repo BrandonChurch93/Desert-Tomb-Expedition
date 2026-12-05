@@ -629,6 +629,11 @@ def k7_displace_robe(obj, me):
         if v > VEST_Z:
             k *= 1.0 - sm(VEST_HALF - 0.03, VEST_HALF, au)
         b_hem = 1.0 if K7_BAND_RAISE <= 0.008 else 0.008 / K7_BAND_RAISE + (1.0 - 0.008 / K7_BAND_RAISE) * sm(HEM_Z + HEM_BAND, HEM_Z + HEM_BAND + 0.05, v)  # pass K: the higher band runs down into the hem's border, no tab over it
+        # pass N (front film N2 beside T-E): the raised band ran up over the collar's lower rim and stood there as a tab (the "T"
+        # of the lead's point 4). Under the collar the band's raise and its rims die away (K7_N_BAND_TOP0..TOP1, shares of H in
+        # the build's frame); the plain gold strip itself runs on flat, so the collar plate lies over the band as in T-E.
+        b_top = 1.0 - sm(float(os.environ.get("K7_N_BAND_TOP0", "9")) * H, float(os.environ.get("K7_N_BAND_TOP1", "9.1")) * H, v)
+        b_hem = b_hem * b_top
         h = k7_scale_h(u, v + K7_ROW_SAG * au * au) * k + (1.0 - sm(BAND_HALF, BAND_HALF + 0.012, au)) * K7_BAND_RAISE * b_hem
         if K7_BAND_CROWN > 0.0 and au < BAND_HALF:
             h += K7_BAND_CROWN * (1.0 - (au / BAND_HALF) ** 2) * sm(HEM_Z + HEM_BAND, HEM_Z + HEM_BAND + 0.05, v)
@@ -637,7 +642,7 @@ def k7_displace_robe(obj, me):
         N_RIM = float(os.environ.get("K7_N_BAND_RIM", "0"))
         if N_RIM > 0.0 and au < BAND_HALF + 0.03:
             rw_ = float(os.environ.get("K7_N_BAND_RIM_W", "0.010"))
-            h += N_RIM * math.exp(-((au - (BAND_HALF - rw_)) / (0.6 * rw_)) ** 2) * sm(HEM_Z + HEM_BAND, HEM_Z + HEM_BAND + 0.05, v)
+            h += N_RIM * math.exp(-((au - (BAND_HALF - rw_)) / (0.6 * rw_)) ** 2) * sm(HEM_Z + HEM_BAND, HEM_Z + HEM_BAND + 0.05, v) * b_top
         h += float(os.environ.get("K7_HEM_PROUD", "0.007")) * (1.0 - sm(HEM_Z + HEM_BAND - 0.004, HEM_Z + HEM_BAND + 0.006, v))  # take 4: the hem border stands proud
         moves.append((vt, n * h))
     for vt, d in moves:
