@@ -98,11 +98,18 @@ LID_DROP18, LID_LOWER_UP18 = 0.0, 0.0
 MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0045
 JAW_RISE18 = 0.030
 FACE_BASE20, FACE_BASE20_NECK = True, (-0.23, -0.17)   # round 20: the base's own face is taken back; over these heights (base frame, metres) the neck keeps my rounds' form
-BAND20_STAND, STONE_FLAT20, STONE_IN20 = 1.0, 0.15, 0.0055   # round 20 (T-D: flat ovals set flush between two thin rails; his: large beads standing proud on a band that juts): the band's stand-off before the forehead, of what it was; the stones' depth, of the beads'; metres the stones are set in
-EYE20_BIG, BROW20_EASE = 1.20, 5                       # round 20: the eyes with their lids, larger about their middles (T-D: large almonds); passes of easing on the knot between the brows
+BAND20_TALLER = 1.16                                  # round 20 (T-D: the band is narrow, about 0.28 of the face's height; his stood 0.39): 1.55 before
+BAND20_STAND, STONE_FLAT20, STONE_IN20 = 0.85, 0.12, 0.004   # round 20 (T-D: flat ovals set flush between two thin rails; his: large beads standing proud on a band that juts): the band's stand-off before the forehead, of what it was; the stones' depth, of the beads'; metres the stones are set in
+EYE20_BIG, BROW20_EASE = 1.28, 10                       # round 20: the eyes with their lids, larger about their middles (T-D: large almonds); passes of easing on the knot between the brows
+CHIN20_DOWN = 0.0     # round 20: tried 0.010 (the chin lower): the chin came under the collar's starting level and the collar lay on it; left at none
+FACE20_WIDER, NECK20_WIDER = 1.07, 1.13
+LIPS20_CORNER_UP = 0.004
+LIPS20_TALL, LIPS20_FORWARD, DIP20_EASE, DIP20_FILL = 1.45, 0.003, 10, 0.004   # round 20: the lips' height about their line, metres forward; the fold under the lower lip: passes of easing, metres filled
+CHEEK20_EASE, CHEEK20_FULL, CHIN20_NARROW = 30, 0.008, 0.80   # round 20: passes of easing on the cheeks' hard planes; metres the cheeks come forward; the chin's width, of what it was
 FACE20_DOWN, FACE20_DOWN_FADE = 0.028, (0.125, 0.175)   # round 20: metres the restored face comes down under the band; the heights (base frame) over which the forehead's skin takes that up
 EYE20_BACK, EYE20_DOME, EYE20_GROW = 0.0015, 0.9, (1.35, 1.12)   # round 20: metres the ball's front lies behind the lids' rims; its depth, of what it was; its height and width, of what they were
-EYE20_UPPER_DOWN, EYE20_LOWER_UP, EYE20_LID_PROUD = 0.45, 0.10, 0.003   # round 20: the upper lid's edge down and the lower lid's up, in shares of the ball's half height; metres the upper lid stands forward
+EYE20_HOOK_UP = 0.55
+EYE20_UPPER_DOWN, EYE20_LOWER_UP, EYE20_LID_PROUD = 0.72, 0.10, 0.004   # round 20: the upper lid's edge down and the lower lid's up, in shares of the ball's half height; metres the upper lid stands forward
 FACE_NORMALS20_ABOVE = -9.0                            # round 20: metres (final frame): above this the restored face keeps its own normals
 LIP_LINE_NORMALS19 = False                           # round 19: the lips' line takes one normal, straight out of the face
 MOUTH_SHUT_KEEP19 = 0.10                             # round 19: share of its height the opening between the lips keeps
@@ -116,7 +123,7 @@ LID_OUTER18 = 0.3                                    # round 18: the upper lid's
 WRIST_SLIM, WRIST_SLIM_REACH = 0.08, 0.30           # round 15: how much slimmer the forearm is at the wrist, and over what length up the forearm that fades
 SHOULDER_ROUND_STEPS = 14                            # round 15: pairs of easing and filling steps on the shoulders and upper arms (rounder, no hard edges; the breadth is kept)
 BASE_HANDS = False                                   # round 15 trial: the MPFB base's own hands (filled out in 3c), no built fists
-BASE_HEAD_W, BASE_JAW_W, BASE_JAW_Y = 0.920, 0.86, -0.10   # the head across, of the base's; the jaw across at the mouth's level over that; where (the base's own y)
+BASE_HEAD_W, BASE_JAW_W, BASE_JAW_Y = 0.920, 0.93, -0.10   # the head across, of the base's; the jaw across at the mouth's level over that; where (the base's own y)
 EYE_SQUASH, EYE_WIDER, EYE_SQ_REACH, EYE_DOME_FROM, EYE_DOME_KEEP, EYE_BACK = 0.80, 1.50, (0.040, 0.075), 0.020, 0.55, -0.002
 MOUTH_NARROW, NOSE_NARROW, LIPS_FULLER, LIPS_FORWARD = 0.86, 0.78, 0.45, 0.002
 CHIN_ROUND, CHIN_FORWARD, MOUTH_CORNER_UP, JAW_CORNER_ROUND = 0.36, 0.017, 0.0045, 0.42   # the face's lower third: narrower toward a small round chin, the chin forward under the lips, the mouth's corners a little up, the jaw's lower corners eased (T-D: a small round chin, a mouth at rest with lifted corners)
@@ -863,7 +870,7 @@ def band_place(Q):
 G[band_g] = band_place(G[band_g])
 # round 14 (T-D: a wide gold band set with large oval turquoise stones; his: a string of small beads between two close rims): the rims stand further
 # apart, downward from the band's top, every second bead goes inside the head, and each one that stays is laid flat as an oval stone on the band
-BAND_TALLER, STONE_EVERY, STONE_WIDE, STONE_TALL, STONE_FLAT, STONE_IN = 1.55, 2, 1.30, 1.05, STONE_FLAT20, STONE_IN20
+BAND_TALLER, STONE_EVERY, STONE_WIDE, STONE_TALL, STONE_FLAT, STONE_IN = BAND20_TALLER, 2, 1.30, 0.80, STONE_FLAT20, STONE_IN20
 _bt, _bb = float(G[band_g, 1].max()), float(G[band_g, 1].min())
 G[band_g, 1] = _bt - BAND_TALLER * (_bt - G[band_g, 1])
 band_stone_y = _bt - BAND_TALLER * (_bt - _bb) / 2
@@ -1490,27 +1497,73 @@ if FACE_BASE20:
         G[_mb] = _mid + _loc * np.array([1.0, EYE20_GROW[0], EYE20_GROW[1]]) + np.array([_rx - EYE20_BACK - _mid[0], 0.0, 0.0])
         # the upper lid: the skin's rows over the ball's middle come down and a little forward (a heavy lid, half lowered); the lower lid rises a little
         _dy = G[:, 1] - _mid[1]
-        _in = (main & head_sel) * (1 - ss(0.95, 1.45, np.abs(G[:, 2] - _mid[2]) / _hz)) * ss(_mid[0] - 0.03, _mid[0] - 0.01, G[:, 0])
+        _in = (main & head_sel) * (1 - ss(1.25, 1.9, np.abs(G[:, 2] - _mid[2]) / _hz)) * ss(_mid[0] - 0.03, _mid[0] - 0.01, G[:, 0])
         _up = _in * ss(-0.1 * _hy, 0.3 * _hy, _dy) * (1 - ss(1.6 * _hy, 3.2 * _hy, _dy))
         _lo = _in * ss(-0.1 * _hy, 0.3 * _hy, -_dy) * (1 - ss(1.4 * _hy, 2.6 * _hy, -_dy))
         G[:, 1] -= EYE20_UPPER_DOWN * _hy * _up
         G[:, 0] += EYE20_LID_PROUD * _up
         G[:, 1] += EYE20_LOWER_UP * _hy * _lo
+        # the inner corner's notch (the base's tear duct hung down as a hook once the eye was enlarged): raised to the corner's level
+        _sn = np.sign(cz - _mid[2])
+        _dzn = (G[:, 2] - _mid[2]) * _sn / _hz
+        _hook = (main & head_sel) * ss(0.75, 1.05, _dzn) * (1 - ss(1.7, 2.2, _dzn)) * ss(-1.6 * _hy, -0.9 * _hy, _dy) * (1 - ss(-0.25 * _hy, 0.1 * _hy, _dy)) * ss(_mid[0] - 0.03, _mid[0] - 0.01, G[:, 0])
+        G[:, 1] += EYE20_HOOK_UP * _hy * _hook
         # the whole eye, lids and ball, larger about its middle
         _mid2 = (G[_mb].min(0) + G[_mb].max(0)) / 2
         _sel = (main & head_sel) | _mb
-        _f = (1 - ss(1.1, 2.7, np.hypot((G[:, 1] - _mid2[1]) / _hy, (G[:, 2] - _mid2[2]) / _hz))) * _sel * (G[:, 0] > _mid2[0] - 0.04)
+        _f = (1 - ss(1.1, 3.4, np.hypot((G[:, 1] - _mid2[1]) / _hy, (G[:, 2] - _mid2[2]) / _hz))) * _sel * (G[:, 0] > _mid2[0] - 0.04)
         G[:, 1] = _mid2[1] + (G[:, 1] - _mid2[1]) * (1 + (EYE20_BIG - 1) * _f)
         G[:, 2] = _mid2[2] + (G[:, 2] - _mid2[2]) * (1 + (EYE20_BIG - 1) * _f)
         log['eyes_r20'].append({'rim_x': _rx, 'ball_front_was': _front, 'ball_front_now': float(G[_mb, 0].max()), 'half_height_m': float(_hy), 'half_width_m': float(_hz), 'rim_vertices': int(_rim.sum())})
     # the knot between the brows is eased (T-D: calm, the brows soft arcs)
     _ey20 = float(np.mean([G[_mb, 1].mean() for _mb in EYE_BALLS]))
-    _wb20 = (main & head_sel) * (1 - ss(0.030, 0.060, np.abs(G[:, 2] - cz))) * ss(_ey20 - 0.005, _ey20 + 0.012, G[:, 1]) * (1 - ss(_ey20 + 0.05, _ey20 + 0.075, G[:, 1])) * (G[:, 0] > front_x - 0.06)
+    _wb20 = (main & head_sel) * (1 - ss(0.022, 0.050, np.abs(G[:, 2] - cz))) * ss(_ey20 - 0.005, _ey20 + 0.012, G[:, 1]) * (1 - ss(_ey20 + 0.05, _ey20 + 0.075, G[:, 1])) * (G[:, 0] > front_x - 0.06)
     _Pb20 = G[first0].copy(); _wbw = np.zeros(len(_Pb20)); np.maximum.at(_wbw, wid0, _wb20)
     for _ in range(BROW20_EASE):
         _Pb20 = _Pb20 + 0.5 * _wbw[:, None] * (wavg(_Pb20) - _Pb20)
     _mv20 = _wb20 > 1e-3
     G[_mv20] = _Pb20[wid0[_mv20]]
+    # cheeks, jaw and chin (T-D: an oval, full cheeks, a rounded jaw and chin; his: hard planes from the nose's wings to square jaw corners, a broad flat chin)
+    _lip20 = float(log['face_rows']['lips_line_y']) if False else -0.083 - FACE20_DOWN
+    _az = np.abs(G[:, 2] - cz)
+    _fr = (main & head_sel) * ss(front_x - 0.13, front_x - 0.09, G[:, 0])
+    _mouth = np.exp(-0.5 * (((G[:, 1] - _lip20) / 0.020) ** 2 + (_az / 0.046) ** 2))
+    _wc20 = _fr * ss(0.022, 0.050, _az) * ss(_lip20 - 0.085, _lip20 - 0.05, G[:, 1]) * (1 - ss(_ey20 - 0.050, _ey20 - 0.030, G[:, 1])) * np.clip(1 - 1.25 * _mouth, 0, 1)
+    _Pc20 = G[first0].copy(); _wcw = np.zeros(len(_Pc20)); np.maximum.at(_wcw, wid0, _wc20)
+    for _ in range(CHEEK20_EASE):
+        _Pc20 = _Pc20 + 0.5 * _wcw[:, None] * (wavg(_Pc20) - _Pc20)
+    _mc20 = _wc20 > 1e-3
+    G[_mc20] = _Pc20[wid0[_mc20]]
+    # the lips fuller (T-D: full modelled lips, level): taller about their line and a little forward; the fold under the lower lip filled to a soft dip
+    _lw = _fr * np.exp(-0.5 * (((G[:, 1] - _lip20) / 0.020) ** 2 + (_az / 0.050) ** 2))
+    G[:, 1] += np.sign(G[:, 1] - _lip20) * (LIPS20_TALL - 1) * np.maximum(np.abs(G[:, 1] - _lip20) - 0.006, 0) * _lw      # the edges at the parting stay where they meet
+    G[:, 0] += LIPS20_FORWARD * _lw
+    G[:, 1] += LIPS20_CORNER_UP * _fr * np.exp(-0.5 * (((G[:, 1] - _lip20) / 0.016) ** 2 + ((_az - 0.058) / 0.016) ** 2))     # level corners (they turned down: stern)
+    _wd20 = _fr * np.exp(-0.5 * (((G[:, 1] - (_lip20 - 0.038)) / 0.016) ** 2 + (_az / 0.055) ** 2)) * (1 - ss(_lip20 - 0.024, _lip20 - 0.014, G[:, 1]))
+    _Pd20 = G[first0].copy(); _wdw = np.zeros(len(_Pd20)); np.maximum.at(_wdw, wid0, np.clip(1.3 * _wd20, 0, 1))
+    for _ in range(DIP20_EASE):
+        _Pd20 = _Pd20 + 0.5 * _wdw[:, None] * (wavg(_Pd20) - _Pd20)
+    _md20 = _wd20 > 1e-3
+    G[_md20] = _Pd20[wid0[_md20]]
+    G[:, 0] += DIP20_FILL * _wd20
+    # fuller cheeks: the skin beside the nose and the mouth comes forward and out a little
+    _ck = _fr * np.exp(-0.5 * (((G[:, 1] - (_lip20 + 0.045)) / 0.045) ** 2 + ((_az - 0.085) / 0.04) ** 2))
+    G[:, 0] += CHEEK20_FULL * _ck
+    G[:, 2] += np.sign(G[:, 2] - cz) * 0.6 * CHEEK20_FULL * _ck
+    # the chin and the jaw's front: narrower toward the bottom, so that the face ends in a round chin
+    _wch = (main & head_sel) * ss(front_x - 0.24, front_x - 0.17, G[:, 0]) * np.clip((_lip20 - 0.012 - G[:, 1]) / 0.08, 0, 1) * ss(_lip20 - 0.135, _lip20 - 0.10, G[:, 1])
+    # and the chin itself a little lower and forward, as a round boss under the lip's dip
+    _cb = (main & head_sel) * np.exp(-0.5 * (((G[:, 1] - (_lip20 - 0.075)) / 0.03) ** 2 + (_az / 0.05) ** 2)) * ss(front_x - 0.10, front_x - 0.05, G[:, 0])
+    G[:, 1] -= CHIN20_DOWN * _cb
+    G[:, 0] += 0.4 * CHIN20_DOWN * _cb
+    G[:, 2] = cz + (G[:, 2] - cz) * (1 - (1 - CHIN20_NARROW) * _wch)
+    # the face and the neck across (MEASURED beside T-D by face_box.py: his face 0.100 of the height across against 0.112, his neck 0.67 of the face against 0.73):
+    # wider under the band's rim, the neck more than the face; the band and the crown keep their size
+    _rim20 = float(G[band_g, 1].min())
+    _kw = 1 + (FACE20_WIDER - 1) * (1 - ss(_rim20 - 0.03, _rim20 + 0.01, G[:, 1])) + (NECK20_WIDER - FACE20_WIDER) * (1 - ss(_lip20 - 0.16, _lip20 - 0.10, G[:, 1]))
+    _kw = 1 + (_kw - 1) * ss(y_n - 0.075, y_n - 0.035, G[:, 1]) * main * (np.abs(G[:, 2] - cz) < 0.30)
+    G[:, 2] = cz + (G[:, 2] - cz) * _kw
+    log['face_r20'] = {'face_wider': FACE20_WIDER, 'neck_wider': NECK20_WIDER, 'cheek_ease_passes': CHEEK20_EASE, 'cheek_full_m': CHEEK20_FULL, 'chin_narrow': CHIN20_NARROW, 'cheek_vertices': int(_mc20.sum()), 'lips_line_y': _lip20}
     print('eyes r20', log['eyes_r20'])
     for _mb, e_ in zip(EYE_BALLS, log['eyes']):
             e_['middle'] = G[_mb].mean(0).tolist(); e_['half_height_m'] = float(np.ptp(G[_mb, 1]) / 2); e_['half_width_m'] = float(np.ptp(G[_mb, 2]) / 2)
