@@ -487,23 +487,23 @@ export async function loadScorpionHeroIntoRig(
   // Zero-emissive Round 17 obsidian-black chitin with cool satin gloss, pale dusty upward faces, and tight orange fire rims:
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
-    color: new THREE.Color(0xc4cad4),
+    color: new THREE.Color(0xe6ebf2),
     map: albedo,
     normalMap: normal,
     normalScale: new THREE.Vector2(0.84, 0.84),
     aoMap: orm,
-    aoMapIntensity: 0.56,
+    aoMapIntensity: 0.45,
     roughnessMap: orm,
-    roughness: 0.86,
+    roughness: 0.85,
     metalnessMap: orm,
     metalness: 0.0,
-    ior: 1.52,
-    clearcoat: 0.12,
-    clearcoatRoughness: 0.30,
+    ior: 1.54,
+    clearcoat: 0.16,
+    clearcoatRoughness: 0.28,
     sheen: 0.0,
-    specularIntensity: 0.92,
-    specularColor: new THREE.Color(0xeef2f8),
-    envMapIntensity: 0.76,
+    specularIntensity: 0.96,
+    specularColor: new THREE.Color(0xf2f5fa),
+    envMapIntensity: 1.05,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
@@ -524,15 +524,15 @@ export async function loadScorpionHeroIntoRig(
       rgb: readonly [number, number, number];
     }> = [
       // Cool-neutral satin overhead-front vault highlight (gives black chitin satin sheen without bronze wash)
-      { dx:  0.00, dy:  0.90, dz:  0.44, power: 12.0, rgb: [1.42, 1.46, 1.58] },
+      { dx:  0.00, dy:  0.86, dz:  0.51, power: 8.5, rgb: [2.25, 2.28, 2.40] },
       // Tight grazing warm-orange flank fire rims (catches edges & ridges of claws, arms, legs & flanks only)
-      { dx: -0.97, dy:  0.14, dz:  0.20, power: 28.0, rgb: [2.85, 1.05, 0.25] },
-      { dx: -0.95, dy:  0.18, dz: -0.25, power: 28.0, rgb: [2.55, 0.92, 0.22] },
-      { dx:  0.97, dy:  0.14, dz:  0.20, power: 28.0, rgb: [2.85, 1.05, 0.25] },
-      { dx:  0.95, dy:  0.18, dz: -0.25, power: 28.0, rgb: [2.55, 0.92, 0.22] },
+      { dx: -0.96, dy:  0.18, dz:  0.22, power: 18.0, rgb: [3.80, 1.50, 0.42] },
+      { dx: -0.94, dy:  0.22, dz: -0.26, power: 18.0, rgb: [3.40, 1.35, 0.38] },
+      { dx:  0.96, dy:  0.18, dz:  0.22, power: 18.0, rgb: [3.80, 1.50, 0.42] },
+      { dx:  0.94, dy:  0.22, dz: -0.26, power: 18.0, rgb: [3.40, 1.35, 0.38] },
       // Tight upper-rear warm rim (catches tail ridges, dome plate edges & knees)
-      { dx: -0.52, dy:  0.54, dz: -0.66, power: 24.0, rgb: [1.95, 0.85, 0.32] },
-      { dx:  0.52, dy:  0.54, dz: -0.66, power: 24.0, rgb: [1.95, 0.85, 0.32] },
+      { dx: -0.52, dy:  0.54, dz: -0.66, power: 16.0, rgb: [2.95, 1.35, 0.52] },
+      { dx:  0.52, dy:  0.54, dz: -0.66, power: 16.0, rgb: [2.95, 1.35, 0.52] },
     ];
 
     for (let y = 0; y < h; y++) {
@@ -548,9 +548,9 @@ export async function loadScorpionHeroIntoRig(
         const dz = sinPhi * Math.cos(theta);
 
         const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
-        let r = 0.082 * (1 - floorT) + 0.095 * floorT;
-        let g = 0.084 * (1 - floorT) + 0.082 * floorT;
-        let b = 0.092 * (1 - floorT) + 0.072 * floorT;
+        let r = 0.185 * (1 - floorT) + 0.210 * floorT;
+        let g = 0.192 * (1 - floorT) + 0.185 * floorT;
+        let b = 0.208 * (1 - floorT) + 0.165 * floorT;
 
         for (let i = 0; i < lobes.length; i++) {
           const lb = lobes[i];

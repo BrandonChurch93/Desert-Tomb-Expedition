@@ -1111,10 +1111,10 @@ export class ScorpionRig {
 
   private applyTailAndClawsPose(t: number): void {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.06;
-    // 5 smoothly rounded metasoma segments flowing in a sweeping 3/4 lateral C-arch (Round 17 Clay 5 S09):
-    const perSegWeights = [-0.16, 0.08, 0.36, 0.72, 1.04, 1.06];
-    const organicYaws = [-0.10, -0.06, -0.10, -0.20, -0.18, -0.06];
-    const organicRolls = [-0.44, -0.24, 0.14, 0.38, 0.34, 0.14];
+    // 5 slim ridged metasoma segments rising behind body and arching forward over the head (Round 17 S09):
+    const perSegWeights = [-0.08, 0.16, 0.44, 0.78, 1.08, 1.04];
+    const organicYaws = [-0.04, -0.03, -0.05, -0.08, -0.08, -0.03];
+    const organicRolls = [-0.18, -0.10, 0.06, 0.16, 0.14, 0.06];
     const alive = this.action === 'fall' ? 0 : 1;
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];
@@ -1146,8 +1146,8 @@ export class ScorpionRig {
       const elbowYaw = s * (0.24 - fold * 0.14);
       c.forearmGroup.rotation.set(0, elbowYaw, -s * (0.46 - (c.springLift - 0.24) * 0.06));
 
-      const palmYaw = s * (0.12 - fold * 0.12);
-      c.palmGroup.rotation.set(0.04, palmYaw, s * (0.04 - fold * 0.04));
+      const palmYaw = s * (0.24 - fold * 0.12);
+      c.palmGroup.rotation.set(0.06, palmYaw, -s * (0.04 + fold * 0.04));
 
       // Thick armored lower pincer finger closing toward upper finger (Round 17 Clay 4 S09)
       c.movableFingerGroup.rotation.set(0, 0, -s * (0.20 - fold * 0.08 + work));
