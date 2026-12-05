@@ -1923,6 +1923,7 @@ def build():
         proj = [(j - g).dot(d) for j in joints]
         lo, hi = min(proj), max(proj)
         tip_x, tip_f = SHEET["blade_tips_frac_H"]["sheet_right" if fx > 0 else "sheet_left"][:2]
+        tip_f += float(os.environ.get("K7_S_TIP_DZ", "0"))  # pass S: the blades stand before the body, so an eye near him sees their tips higher than the sheet's level view; by env, the tips come down (share of H)
         tip = Vector((tip_x * H, g.y, tip_f * H))  # the sheet's own tip
         d = (tip - g).normalized()
         top_fist = g + d * (hi - 0.006)  # the grip ends inside the fist

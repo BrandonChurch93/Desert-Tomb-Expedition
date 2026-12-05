@@ -1787,7 +1787,8 @@ def main():
     bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", use_selection=True, export_yup=True, export_apply=True,
                               export_texcoords=True, export_normals=True, export_tangents=True, export_materials="PLACEHOLDER",
                               export_cameras=False, export_lights=False, export_animations=False)
-    tris = len(me.polygons)
+    me.calc_loop_triangles()
+    tris = len(me.loop_triangles)  # pass S: the manifest's field counted the mesh's polygons (205,019), the glb holds their triangles (210,084); now the triangles
     zs = [v.co.z for v in me.vertices]
     base = list(obj["king7_base_blender"])
     files = [{"path": f"{ASSET_REL}/king7.glb", "partId": "gallery.gold-kings-eight-designs", "kind": "model", "triangles": tris,

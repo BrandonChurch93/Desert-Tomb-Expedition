@@ -2,3 +2,7 @@ King 7, pass S (Dec 5 2026, 11:07 to 13:07 MST). In work; rows stay stand-in.
 Step 1, the gold in the hall's views: surface.ts right_1 only (no new field). Keys read with goldS.py on S09's king and LOOK's statues.
 Step 2, the head in grey clay: build_king7.py K7_S_* (J0, J5, WEDGE, BROW, GLAB, SINEW, EARKEEP, LOBE, HEAD_X, TEMPLE), bake_king7.py K7_S_LID_ARCH, K7_S_LIPDENT.
 Tools: goldS.py (boxes' L*, chroma, hue), headwidth.py and armwidth.py (outline by rows, T-E against a film), pairs.py (unmarked pairs for a clay tag), waitfor.sh.
+11:38 chain S7: head S5/S6 (jaw rows, lobes, arched brows, smaller eyes), upper arm 0.080 H and depth factor 1.08, blades 0.028 H wide
+and tips 0.010 H lower, hammer marks' roughness swing 0.18 and depth 0.0004 (the blotched highlights). bake_king7.py: the manifest's
+triangle field now counts loop triangles; mend_tris.py sets it from the glb after a finish. Finish S8: K7_RIM_GROW=1, K7_R_RIM_PALE=0.9,
+K7_Q_FIELD=92,84,78 (the field fell to L* 2.8 under the lower exposure), band dims halved, K7_R_BLOCK_DIM=0.42.
