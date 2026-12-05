@@ -92,6 +92,12 @@ export interface KingSurfaceTune {
   readonly blueTint?: readonly [number, number, number];
   /** Per-king multiplier on `KING_SATIN.outSaturation` (a king the bright torch washes toward beige). */
   readonly saturation: number;
+  /** This king's own lowest roughness on its gold in place of `KING_SATIN.roughnessFloor` (left out: the shared one). */
+  readonly roughnessFloor?: number;
+  /** This king's own knee start in place of `KING_SATIN.kneeStart` (left out: the shared one). */
+  readonly kneeStart?: number;
+  /** This king's own knee ceiling in place of `KING_SATIN.kneeCeiling` (left out: the shared one). */
+  readonly kneeCeiling?: number;
 }
 
 export const KING_TUNE_DEFAULT: KingSurfaceTune = {
@@ -116,8 +122,9 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // round 5: deeper, glossier indigo-cobalt robe
   // round 6: balance down so the head and collar hold as gold instead of pale cream
   right_3: { exposure: 0.48, enamelSaturation: 2.4, enamelGain: 0.4, enamelRoughnessCap: 0.2, contrast: 1.25, blueLift: 0.7, saturation: 1.2 },
-  // King 7, pass P (ruled by the lead): its gold stood dark, matte and orange beside its sheet; lifted, with more contrast and less saturation
-  right_1: { exposure: 1.5, enamelSaturation: 1.2, enamelGain: 0.9, enamelRoughnessCap: 0.3, contrast: 2.0, blueLift: 0.5, saturation: 0.95 },
+  // King 7, pass P and Q (ruled by the lead, this entry only): its gold stood dark, matte and orange beside its sheet; lifted, with
+  // its own floor (the maps' polish shows) and its own knee (highlights run to the film curve's shoulder, where orange gold turns yellow)
+  right_1: { exposure: 2.45, enamelSaturation: 1.2, enamelGain: 0.9, enamelRoughnessCap: 0.3, contrast: 1.3, blueLift: 0.5, saturation: 0.9, roughnessFloor: 0.15, kneeStart: 0.5, kneeCeiling: 3.0 },
 };
 
 /**
@@ -150,7 +157,12 @@ export function applyKingSatinGold(
 ): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.() ?? material.type;
-  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? [])].join('_');
+  // one slot's own floor and knee (ruled by the lead, King 7 pass Q): left out, the shared constants hold and the key is as before
+  const ownKnee = tune.roughnessFloor !== undefined || tune.kneeStart !== undefined || tune.kneeCeiling !== undefined;
+  const roughnessFloor = tune.roughnessFloor ?? KING_SATIN.roughnessFloor;
+  const kneeStart = tune.kneeStart ?? KING_SATIN.kneeStart;
+  const kneeCeiling = tune.kneeCeiling ?? KING_SATIN.kneeCeiling;
+  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(ownKnee ? ['own', roughnessFloor, kneeStart, kneeCeiling] : [])].join('_');
   material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r8`;
   material.userData.kingSatin = KING_SATIN;
   material.userData.kingTune = tune;
@@ -185,7 +197,7 @@ export function applyKingSatinGold(
           kingGold *= mix( ${KING_SATIN.ridgeGain.toFixed(3)}, ${KING_SATIN.cavityFloor.toFixed(3)}, kingCavity ) * ( 1.0 + ${(KING_SATIN.grainColour * 2).toFixed(3)} * kingGrain );
           roughnessFactor = clamp( roughnessFactor + ${KING_SATIN.cavityRoughness.toFixed(3)} * kingCavity + ${(KING_SATIN.grainRoughness * 2).toFixed(3)} * kingGrain * ( 1.0 - kingPaint ), 0.0, 1.0 );
           diffuseColor.rgb = mix( kingGold, kingEnamel, kingPaint );
-          roughnessFactor = max( roughnessFactor, ${KING_SATIN.roughnessFloor.toFixed(3)} );
+          roughnessFactor = max( roughnessFactor, ${roughnessFloor.toFixed(3)} );
           roughnessFactor = mix( roughnessFactor, min( roughnessFactor, ${tune.enamelRoughnessCap.toFixed(3)} ), kingPaint );
         }
         metalnessFactor *= ${KING_SATIN.metalness.toFixed(3)};`,
@@ -199,10 +211,10 @@ export function applyKingSatinGold(
           outgoingLight = max( outgoingLight, vec3( 0.0 ) );
           outgoingLight *= ${tune.exposure.toFixed(3)};
           float kingMax = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );
-          outgoingLight *= pow( max( kingMax, 1e-4 ) / ${KING_SATIN.kneeStart.toFixed(3)}, ${(tune.contrast - 1).toFixed(3)} );
+          outgoingLight *= pow( max( kingMax, 1e-4 ) / ${kneeStart.toFixed(3)}, ${(tune.contrast - 1).toFixed(3)} );
           kingMax = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );
-          float kingSpan = ${(KING_SATIN.kneeCeiling - KING_SATIN.kneeStart).toFixed(3)};
-          float kingOver = max( kingMax - ${KING_SATIN.kneeStart.toFixed(3)}, 0.0 );
+          float kingSpan = ${(kneeCeiling - kneeStart).toFixed(3)};
+          float kingOver = max( kingMax - ${kneeStart.toFixed(3)}, 0.0 );
           float kingNew = kingMax - kingOver + kingSpan * ( 1.0 - exp( -kingOver / kingSpan ) );
           outgoingLight *= kingNew / max( kingMax, 1e-4 );
         }
