@@ -69,11 +69,18 @@ print("band mask: texels", int((np.asarray(iband) > 0).sum()))
 # side (the gash lies on the other side and is not touched), so the finish can make those texels the block's plain gold.
 ibf = Image.new("L", (S, S), 0)
 dbf = ImageDraw.Draw(ibf)
+iba = Image.new("L", (S, S), 0)
+dba = ImageDraw.Draw(iba)
 for t in np.nonzero((hb < float(os.environ.get("K7_BFRONT_HI", "0.29"))) & (hb > 0.03) & (_c[:, 2] < -75.4 + float(os.environ.get("K7_BFRONT_Z", "0.0"))) & (_c[:, 0] < 3.72))[0]:
     uv = UV[I[t]] * S
     if np.ptp(uv[:, 0]) > 300 or np.ptp(uv[:, 1]) > 300:
         continue
+    # try N5: the gash's own dark line is paint of the same kind, so a box round the gash (right of the mid line, low) is left out
+    # of the mask "bfront"; "bfall" is the block's whole front, so the finish can fade the mend out towards the gash without an edge
+    dba.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
+    if _c[t, 2] > -75.4 + float(os.environ.get("K7_BFRONT_GZ", "9")) and hb[t] < float(os.environ.get("K7_BFRONT_GH", "0.26")):
+        continue
     dbf.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
-print("block front mask: texels", int((np.asarray(ibf) > 0).sum()))
-np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband), bfront=np.asarray(ibf))
+print("block front mask: texels", int((np.asarray(ibf) > 0).sum()), "whole front", int((np.asarray(iba) > 0).sum()))
+np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband), bfront=np.asarray(ibf), bfall=np.asarray(iba))
 print("head mask: triangles", n, "texels", int((np.asarray(im) > 0).sum()))

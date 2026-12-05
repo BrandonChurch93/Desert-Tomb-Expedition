@@ -32,6 +32,14 @@ if float(os.environ.get("K7_N_BLOCKMEND", "0")) > 0 and os.path.exists(_HMP) and
     _good = _bf & _cov & (m > 0.9)
     _medL = np.median(_L[_good])
     _bad = _bf & _cov & ((m <= 0.9) | (_L < float(os.environ.get("K7_N_BLOCKMEND_L", "0.85")) * _medL))
+    _sg = float(os.environ.get("K7_N_BLOCKMEND_FADE", "0"))
+    if _sg > 0 and "bfall" in np.load(_HMP):  # try N5: the mend fades out over some _sg texels towards the gash's box (a thinning speckle, no edge)
+        _all = np.load(_HMP)["bfall"] > 127
+        _soft = np.asarray(Image.fromarray(np.load(_HMP)["bfront"]).filter(ImageFilter.GaussianBlur(_sg))).astype(np.float64) / 255.0
+        _soft = np.clip((_soft - 0.08) / 0.84, 0.0, 1.0)
+        _bad = _all & _cov & ((m <= 0.9) | (_L < float(os.environ.get("K7_N_BLOCKMEND_L", "0.85")) * _medL)) & (np.random.default_rng(7).random(_soft.shape) < _soft)
+        _good = _all & _cov & (m > 0.9)
+        _bf = _all
     _good = _good & ~_bad
     _reg = (np.asarray(Image.fromarray((_bad * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * int(os.environ.get("K7_N_BLOCKMEND_R", "10")) + 1))) > 0) & _bf & _cov
     A[_bad] = np.median(A[_good], axis=0)
