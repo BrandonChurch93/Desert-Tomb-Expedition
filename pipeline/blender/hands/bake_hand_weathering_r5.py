@@ -278,32 +278,56 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
     knuckle_w = np.clip(ridge * 0.24, 0.0, 0.22) * valid
     skin = skin * (1.0 - knuckle_w[:, :, None]) + knuckle_col[None, None, :] * knuckle_w[:, :, None]
 
-    # 3. Natural warm-ivory keratin nail plates, dark cuticle grooves & subtle free-edge dust
+    # 3. Clearly readable warm-ivory keratin nail plates, dark cuticle grooves & subtle free-edge dirt
     nail_plate = np.clip(nail_arr[:, :, 0], 0.0, 1.0) * valid
     nail_groove = np.clip(nail_arr[:, :, 1], 0.0, 1.0) * valid
     nail_grit = np.clip(nail_arr[:, :, 2], 0.0, 1.0) * valid
 
-    skin *= (1.0 - 0.50 * nail_groove)[:, :, None]
-    nail_col = np.array([0.66, 0.52, 0.44], dtype=np.float32)
-    skin = skin * (1.0 - 0.82 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.82 * nail_plate[:, :, None])
-    grit_col = np.array([0.20, 0.15, 0.11], dtype=np.float32)
-    skin = skin * (1.0 - 0.58 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.58 * nail_grit[:, :, None])
+    skin *= (1.0 - 0.62 * nail_groove)[:, :, None]
+    nail_col = np.array([0.76, 0.64, 0.55], dtype=np.float32)
+    skin = skin * (1.0 - 0.88 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.88 * nail_plate[:, :, None])
+    grit_col = np.array([0.16, 0.12, 0.09], dtype=np.float32)
+    skin = skin * (1.0 - 0.64 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.64 * nail_grit[:, :, None])
 
     out_albedo = albedo * (1.0 - valid[:, :, None]) + np.clip(skin, 0.0, 1.0) * valid[:, :, None]
 
-    # 4. Update ORM: strong sculpted AO in R; matte weathered dry-skin roughness (0.64..0.96, zero waxy shine!) & satin nails (0.38) in G
+    # 4. Update ORM: strong sculpted AO in R; fine matte skin roughness (0.68..0.92, no coarse pebble breakup!) & satin nails (0.34) in G
     out_orm = orm.copy()
-    out_orm[:, :, 0] = np.clip(orm[:, :, 0] * 0.22 + ao_arr * 0.78, 0.08, 1.0)
-    rough_breakup = (med_n - 0.5) * 0.18 + (fine_n - 0.5) * 0.14 + (coarse_n - 0.5) * 0.10
-    base_rough = np.clip(0.76 + dust_mask * 0.16 - ridge * 0.06 + rough_breakup, 0.64, 0.96)
-    out_orm[:, :, 1] = np.clip(base_rough * (1.0 - nail_plate) + 0.38 * nail_plate, 0.36, 0.96)
+    out_orm[:, :, 0] = np.clip(orm[:, :, 0] * 0.18 + ao_arr * 0.82, 0.08, 1.0)
+    rough_breakup = (fine_n - 0.5) * 0.10 + (coarse_n - 0.5) * 0.06
+    base_rough = np.clip(0.78 + dust_mask * 0.14 - ridge * 0.06 + rough_breakup, 0.66, 0.94)
+    out_orm[:, :, 1] = np.clip(base_rough * (1.0 - nail_plate) + 0.34 * nail_plate, 0.34, 0.94)
+
+    # 5. Replace coarse pebbled MPFB hands_normal.png with fine anatomical skin normal (creases, tendons, nails + ultra-fine micro-grain, ZERO even pebble!)
+    height_field = (
+        (cav_arr - 0.5) * 0.85
+        + (ao_arr - 0.85) * 0.35
+        + nail_plate * 0.25
+        - nail_groove * 0.35
+        + (fine_n - 0.5) * 0.035
+    ).astype(np.float32)
+    gx = np.zeros_like(height_field)
+    gy = np.zeros_like(height_field)
+    gx[:, 1:-1] = (height_field[:, 2:] - height_field[:, :-2]) * 2.4
+    gy[1:-1, :] = (height_field[2:, :] - height_field[:-2, :]) * 2.4
+    nz = np.ones_like(height_field)
+    nlen = np.sqrt(gx * gx + gy * gy + nz * nz) + 1e-6
+    out_norm = np.stack([
+        (-gx / nlen) * 0.5 + 0.5,
+        (gy / nlen) * 0.5 + 0.5,
+        (nz / nlen) * 0.5 + 0.5,
+    ], axis=-1)
+    # Keep flat neutral (0.5, 0.5, 1.0) outside valid UV islands
+    flat_n = np.array([0.5, 0.5, 1.0], dtype=np.float32)[None, None, :]
+    out_norm = flat_n * (1.0 - valid[:, :, None]) + out_norm * valid[:, :, None]
 
     save_png(os.path.join(HANDS_DIR, "hands_albedo.png"), out_albedo, is_srgb=True)
+    save_png(os.path.join(HANDS_DIR, "hands_normal.png"), out_norm, is_srgb=False)
     save_png(os.path.join(HANDS_DIR, "hands_orm.png"), out_orm, is_srgb=False)
     print(
-        f"[bake_hand_weathering_r6] updated hands_albedo.png (mean={out_albedo.mean(axis=(0,1)).round(3)}) "
-        f"& hands_orm.png (ao_mean={out_orm[:,:,0].mean():.3f}, rough_mean={out_orm[:,:,1].mean():.3f}, "
-        f"nail_px={(nail_plate > 0.25).sum()})"
+        f"[bake_hand_weathering_r10] updated hands_albedo.png (mean={out_albedo.mean(axis=(0,1)).round(3)}), "
+        f"hands_normal.png (fine non-pebbled skin), & hands_orm.png (ao_mean={out_orm[:,:,0].mean():.3f}, "
+        f"rough_mean={out_orm[:,:,1].mean():.3f}, nail_px={(nail_plate > 0.25).sum()})"
     )
 
 

@@ -237,7 +237,7 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
             w = _gauss(d, 0.0054) * (0.35 + 0.65 * dorsal_w)
             disp += Vector((0.0, -0.0022, -0.0058)) * w
 
-        # 2. Taut extensor tendons on the back of the hand + deep inter-tendon hollows
+        # 2. Taut extensor tendons on the back of the hand + crisp inter-tendon hollows
         tendon_starts = [
             wrist_pos + Vector((thumb_sgn * (0.011 - fi * 0.0082), 0.006, 0.011))
             for fi in range(4)
@@ -246,21 +246,21 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
         for fi in range(4):
             dist, t, _ = _dist_point_to_seg(p, tendon_starts[fi], tendon_ends[fi])
             if 0.04 < t < 0.97:
-                env = math.sin(t * math.pi) ** 0.65
-                w = _gauss(dist, 0.0026) * dorsal_w * env
-                disp += Vector((0.0, 0.0, 0.0076)) * w
+                env = math.sin(t * math.pi) ** 0.60
+                w = _gauss(dist, 0.0024) * dorsal_w * env
+                disp += Vector((0.0, 0.0, 0.0086)) * w
         for fi in range(3):
             a_mid = 0.5 * (tendon_starts[fi] + tendon_starts[fi + 1])
             b_mid = 0.5 * (tendon_ends[fi] + tendon_ends[fi + 1])
             dist, t, _ = _dist_point_to_seg(p, a_mid, b_mid)
             if 0.06 < t < 0.94:
-                env = math.sin(t * math.pi) ** 0.65
-                w = _gauss(dist, 0.0035) * dorsal_w * env
-                disp += Vector((0.0, 0.0, -0.0044)) * w
+                env = math.sin(t * math.pi) ** 0.60
+                w = _gauss(dist, 0.0032) * dorsal_w * env
+                disp += Vector((0.0, 0.0, -0.0052)) * w
 
-        # 3. Slimmed, clearly separated fingers (real dark gaps between neighbouring fingers, never mittens!) + crisp PIP/DIP knuckles & creases
+        # 3. Slim, lean, clearly separated fingers (no swollen joints!) + crisp PIP/DIP knuckle creases
         for fi, f in enumerate(fingers):
-            for seg_i, slim_rad, slim_lat in ((1, 0.0026, 0.0022), (2, 0.0024, 0.0020), (3, 0.0018, 0.0016)):
+            for seg_i, slim_rad, slim_lat in ((1, 0.0033, 0.0026), (2, 0.0031, 0.0024), (3, 0.0024, 0.0019)):
                 ba, bb = bones[f"{f}_0{seg_i}_{suf}"]
                 bdir = (bb - ba).normalized()
                 blen = (bb - ba).length
@@ -269,13 +269,12 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                 if 0.04 < t_seg < 0.96:
                     perp = rel - bdir * (t_seg * blen)
                     if perp.length < 0.0145 and perp.length > 1e-5:
-                        slim = math.sin((t_seg - 0.04) / 0.92 * math.pi) ** 0.60
+                        slim = math.sin((t_seg - 0.04) / 0.92 * math.pi) ** 0.55
                         p_dir = perp.normalized()
-                        # Extra lateral slimming in X carves a real 2.5-3.5 mm dark gap between adjacent fingers!
                         lat_boost = 1.0 + (slim_lat / slim_rad) * (abs(p_dir.x) ** 1.4)
                         disp -= p_dir * (slim_rad * slim * lat_boost)
 
-            for ji, (j_pos, amp) in enumerate([(pip_heads[fi], 0.0058), (dip_heads[fi], 0.0044)]):
+            for ji, (j_pos, amp) in enumerate([(pip_heads[fi], 0.0034), (dip_heads[fi], 0.0026)]):
                 bone_a, bone_b = bones[f"{f}_0{ji + 2}_{suf}"]
                 bdir = (bone_b - bone_a).normalized()
                 lat = Vector((1.0, 0.0, 0.0))
@@ -287,17 +286,17 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                 perp_v = rel - bdir * along
                 d_rad = perp_v.length
                 if abs(along) < 0.015 and d_rad < 0.016:
-                    w_joint = _gauss(along, 0.0035) * _gauss(d_rad, 0.012)
+                    w_joint = _gauss(along, 0.0032) * _gauss(d_rad, 0.011)
                     dors_align = max(0.0, n.dot(dors))
                     lat_align = abs(n.x)
                     disp += dors * (amp * w_joint * dors_align)
-                    disp += Vector((math.copysign(1.0, rel.x), 0.0, 0.0)) * (amp * 0.78 * w_joint * lat_align)
+                    disp += Vector((math.copysign(1.0, rel.x), 0.0, 0.0)) * (amp * 0.36 * w_joint * lat_align)
                     # Crisp double transverse dorsal skin-crease grooves over each PIP/DIP joint
-                    crease = math.cos(along / 0.0018 * math.pi) * _gauss(along, 0.0035) * dors_align
-                    disp -= dors * (0.0029 * crease)
+                    crease = math.cos(along / 0.0017 * math.pi) * _gauss(along, 0.0034) * dors_align
+                    disp -= dors * (0.0034 * crease)
                     # Palmar flexion crease groove
                     palm_align = max(0.0, -n.dot(dors))
-                    disp += dors * (0.0026 * _gauss(along, 0.0018) * palm_align)
+                    disp += dors * (0.0028 * _gauss(along, 0.0017) * palm_align)
 
         # Slim thumb shafts slightly + boost thumb MCP & IP knuckles/creases
         for th_ba, th_bb, th_slim in [(thumb_02[0], thumb_02[1], 0.0019), (thumb_03[0], thumb_03[1], 0.0014)]:
@@ -386,11 +385,10 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
 
         v.co = p + disp * 0.62
 
-    # Gentle Laplacian smoothing pass to eliminate lumpy clay look while keeping clean knuckles, creases & finger gaps
+    # Single light Laplacian smoothing pass to keep skin smooth while preserving crisp knuckle creases, dorsal tendons & nails
     bm_s = bmesh.new()
     bm_s.from_mesh(mesh)
-    bmesh.ops.smooth_vert(bm_s, verts=bm_s.verts, factor=0.45, use_axis_x=True, use_axis_y=True, use_axis_z=True)
-    bmesh.ops.smooth_vert(bm_s, verts=bm_s.verts, factor=0.35, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bmesh.ops.smooth_vert(bm_s, verts=bm_s.verts, factor=0.22, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm_s.to_mesh(mesh)
     bm_s.free()
     mesh.update()
