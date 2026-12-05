@@ -55,27 +55,27 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       + 0.09 * sin(w.x * 1.8 + w.y * 1.2 - t * 1.4142 + uSeed)
       + 0.07 * cos(w.z * 1.6 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
 
-    float borderX = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
-    float borderY = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
+    float borderX = smoothstep(0.0, 0.34, vUv.x) * smoothstep(1.0, 0.66, vUv.x);
+    float borderY = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
 
     if (vKind < 0.5) {
-      // Kind 0: Warm, soft, dusty shaft from above at the far end (S06: T1 ~53 L, C ~22, hue ~62 deg, NO hard fan rays!)
+      // Kind 0: Soft dusty rays from an overhead slot against dark upper stone (NO clipped white rectangle, max L* <= 92 — S06)
       float cx = (vUv.x - 0.5) * 2.0;
-      float widthAtY = 0.62 + (1.0 - vUv.y) * 0.42;
-      float softShaft = exp(-(cx * cx) / (widthAtY * widthAtY * 0.95));
-      // Gentle atmospheric dust variation only — zero hard ray edges
-      float dustDrift = 0.88
-        + 0.07 * sin(cx * 3.2 + vUv.y * 2.4 + uSeed)
-        + 0.05 * cos(cx * 5.1 - vUv.y * 3.1 - uSeed * 1.3);
-      float rayEnvelope = smoothstep(0.08, 0.94, vUv.y) * softShaft * dustDrift;
+      float widthAtY = 0.52 + (1.0 - vUv.y) * 0.44;
+      float softShaft = exp(-(cx * cx) / (widthAtY * widthAtY * 0.78));
+      // Soft diagonal dusty sunbeams — no hard rectangular boundary
+      float dustDrift = 0.78
+        + 0.14 * sin((cx - (1.0 - vUv.y) * 0.18) * 9.0 + uSeed)
+        + 0.08 * cos((cx + (1.0 - vUv.y) * 0.12) * 15.0 - uSeed * 1.3);
+      float rayEnvelope = smoothstep(0.08, 0.92, vUv.y) * softShaft * dustDrift;
       // Gentle cutout right over the sun disc centre so the gold sun disc & rays stay sharp
       float dSun = length(vec2((vUv.x - 0.5) * 2.4, (vUv.y - 0.54) * 2.4));
       float sunClear = smoothstep(0.18, 0.64, dSun);
-      float hazeShape = clamp(rayEnvelope * (0.52 + 0.48 * sunClear), 0.0, 1.0);
-      vec3 lowCol = vec3(0.95, 0.68, 0.40);
-      vec3 highCol = vec3(1.00, 0.78, 0.52);
+      float hazeShape = clamp(rayEnvelope * (0.50 + 0.50 * sunClear), 0.0, 1.0);
+      vec3 lowCol = vec3(0.74, 0.54, 0.34);
+      vec3 highCol = vec3(0.82, 0.66, 0.46);
       vec3 col = mix(lowCol, highCol, smoothstep(0.16, 0.86, vUv.y));
-      float alpha = hazeShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
+      float alpha = hazeShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity * 0.68;
       if (alpha < 0.002) discard;
       gl_FragColor = vec4(col * alpha, alpha);
     } else if (vKind < 1.5) {

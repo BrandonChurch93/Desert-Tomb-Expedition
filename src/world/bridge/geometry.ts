@@ -711,60 +711,54 @@ export function buildBridgeGeometry(
         const vx = posAttr.getX(i);
         const vy = posAttr.getY(i);
         const vz = posAttr.getZ(i);
-        // Chasm & pit walls show warm stone courses at the top (y = -3.50) fading smoothly down to black below (y = -7.80, S06)
+        // Chasm walls plunge steeply into pure black below the ledge brink (y = -3.45 -> black by y = -5.40, S06 Pit L* ~6)
         const pitFactor =
-          vy >= -3.50
+          vy >= -3.45
             ? 1.0
-            : vy <= -7.80
-              ? 0.008
-              : 0.008 + 1.35 * Math.pow((vy - -7.80) / 4.30, 1.45);
-        // Smooth upper fade above the fire pools into upper masonry (y > 0.60, S06)
+            : vy <= -5.40
+              ? 0.004
+              : 0.004 + 0.996 * Math.pow((vy - -5.40) / 1.95, 2.20);
+        // Smooth upper fade into dark sooty upper masonry (y > 0.40, S06)
         const topFactor =
-          vy <= 0.60
+          vy <= 0.40
             ? 1.0
             : vy >= 3.80
-              ? 0.68
-              : 0.68 + 0.32 * Math.pow((3.80 - vy) / 3.20, 1.35);
-        // Pale bright pool near the fires (W2/W4), falling to desaturated brown shade toward the camera (W1/W3) and down into the pit (S06)
+              ? 0.58
+              : 0.58 + 0.42 * Math.pow((3.80 - vy) / 3.40, 1.35);
+        // Natural distance falloff from far fires toward shadowed near walls (W_near L ~28-30, W_far L ~40-46, S06)
         const nearFactor =
-          vz <= -61.0
-            ? 1.10
+          vz <= -61.5
+            ? 1.12
             : vz >= -53.5
-              ? 0.66
-              : 0.66 + 0.44 * Math.pow((-53.5 - vz) / 7.5, 1.35);
-        const midDip =
-          vz > -63.0 && vz < -57.5 && vy > -2.5
-            ? 1.0 - 0.16 * Math.sin(((vz - -63.0) / 5.5) * Math.PI)
-            : 1.0;
-        // Darker lower-near corners & rough near jambs (matching S06 r2c0/r2c4 shadow, while upper pit courses stay readable)
+              ? 0.96
+              : 0.96 + 0.16 * Math.pow((-53.5 - vz) / 8.0, 1.25);
+        const midDip = 1.0;
+        // Soft shadow in lower-near corners where cobwebs hang
         const nearLowDark =
-          vz > -58.5 && vy < -1.8 && vy >= -3.6
-            ? 1.0 - 0.44 * Math.min(1, (vz + 58.5) / 5.0) * Math.min(1, (-1.8 - vy) / 1.8)
+          vz > -58.0 && vy < -1.8 && vy >= -3.5
+            ? 1.0 - 0.24 * Math.min(1, (vz + 58.0) / 4.5) * Math.min(1, (-1.8 - vy) / 1.7)
             : 1.0;
         // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
         const dFire = Math.hypot(vx - fireX, (vy - -2.76) * 0.95, vz - -64.20);
-        // Fire pool on wall around each fire bowl (S06: W2 L~40.7, W4 L~48.7 — trim left-wall oil-gutter extra lift!)
-        const leftWallTrim = vx < -2.40 && vz < -59.0 ? 0.78 : 1.0;
         const firePool =
           Math.abs(vx) > 2.40 && dFire < 3.40
-            ? (0.36 + 0.64 * Math.pow(Math.max(0, dFire / 3.40), 0.80)) * leftWallTrim
-            : leftWallTrim;
-        // Subtle soot plume directly above each fire bowl
+            ? 0.56 + 0.44 * Math.pow(Math.max(0, dFire / 3.40), 0.75)
+            : 1.0;
+        // Soot plume rising above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
         const sootPlume =
-          Math.abs(vx) > 2.40 && vy > -1.4 && vy < 2.4 && dzFire < 1.50
-            ? 1.0 - 0.14 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 3.8) * Math.PI)
+          Math.abs(vx) > 2.40 && vy > -1.4 && vy < 2.6 && dzFire < 1.60
+            ? 1.0 - 0.18 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 4.0) * Math.PI)
             : 1.0;
         // Dark rough stone facing on the near doorway jambs (R18: strictly at |x| >= 1.400 m)
         const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.24 : 1.0;
         const f = pitFactor * topFactor * nearFactor * midDip * nearLowDark * firePool * sootPlume * nearJambDark;
-        // Warm orange fire pool near bowls (h~59 deg) falling to desaturated brown shade toward camera & pit (S06)
-        const shadeCool = Math.max(0, Math.min(1, (vz + 61.5) / 7.5)) * 0.24 + (vy < -3.5 ? 0.14 : 0);
-        const warmFireTint = Math.max(0, 1.0 - shadeCool * 3.5);
-        colors[i * 3] = Math.min(1.65, f * (1.00 + warmFireTint * 0.10 - shadeCool * 0.62));
-        colors[i * 3 + 1] = Math.min(1.65, f * (1.00 - warmFireTint * 0.08 - shadeCool * 0.12));
-        colors[i * 3 + 2] = Math.min(1.65, f * (1.00 - warmFireTint * 0.10 + shadeCool * 1.05));
+        // Grey-brown shadowed near walls (C ~19-23), warm only near the two far fire bowls (W2 C ~38, W4 C ~44 — S06)
+        const shadeCool = Math.max(0, Math.min(1, (vz + 62.5) / 7.5)) * 0.42 + (vy < -3.45 ? 0.24 : 0);
+        colors[i * 3] = Math.min(1.55, f * (0.98 - shadeCool * 0.52));
+        colors[i * 3 + 1] = Math.min(1.55, f * (0.98 - shadeCool * 0.14));
+        colors[i * 3 + 2] = Math.min(1.55, f * (1.02 + shadeCool * 0.95));
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
@@ -990,11 +984,11 @@ export function buildBridgeGeometry(
         const vx = lPos.getX(i);
         const vz = lPos.getZ(i);
         const isNear = vz > -58.0;
-        const cornerDark = isNear ? 1.0 - 0.30 * Math.min(1, Math.abs(vx) / 2.6) : 1.0;
-        const f = isNear ? 0.54 * cornerDark : 0.96;
-        lCol[i * 3] = f * (isNear ? 0.94 : 1.0);
-        lCol[i * 3 + 1] = f * (isNear ? 0.96 : 1.0);
-        lCol[i * 3 + 2] = f * (isNear ? 1.04 : 1.0);
+        const cornerDark = isNear ? 1.0 - 0.26 * Math.min(1, Math.abs(vx) / 2.6) : 1.0;
+        const f = isNear ? 0.96 * cornerDark : 0.92;
+        lCol[i * 3] = f * (isNear ? 0.88 : 1.0);
+        lCol[i * 3 + 1] = f * (isNear ? 0.94 : 1.0);
+        lCol[i * 3 + 2] = f * (isNear ? 1.12 : 1.0);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
     }
@@ -1577,16 +1571,16 @@ export function buildBridgeGeometry(
     if (dPos) {
       const dCol = new Float32Array(dPos.count * 3);
       const tFar = plank.index / Math.max(1, BRIDGE_PLANKS.length - 1); // 0 = near, 1 = far
-      const slabGrad = 1.08 + tFar * 0.86;
+      const slabGrad = 0.94 + tFar * 0.54;
       for (let i = 0; i < dPos.count; i++) {
         const vx = dPos.getX(i);
         const vy = dPos.getY(i);
-        const sideShade = vy < 0 ? 0.58 : 1.0 - Math.max(0, Math.abs(vx) - 0.55) * 0.22;
+        const sideShade = vy < 0 ? 0.42 : 1.0 - Math.max(0, Math.abs(vx) - 0.55) * 0.26;
         const f = slabGrad * sideShade;
-        // Warm tan-brown worn slabs (S06: D1 h~58 deg L~48, D2 h~62.7 deg L~62.4, C~19-21)
-        dCol[i * 3] = Math.min(2.10, f * (1.06 + tFar * 0.04));
-        dCol[i * 3 + 1] = Math.min(2.10, f * 0.94);
-        dCol[i * 3 + 2] = Math.min(2.10, f * (0.98 - tFar * 0.02));
+        // Worn grey-tan stone slabs (S06: D1 L~48.7 C~19, D2 L~60.6 C~21 — NOT pale cream!)
+        dCol[i * 3] = Math.min(1.65, f * 0.92);
+        dCol[i * 3 + 1] = Math.min(1.65, f * 0.95);
+        dCol[i * 3 + 2] = Math.min(1.65, f * 1.12);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(dCol, 3));
     }

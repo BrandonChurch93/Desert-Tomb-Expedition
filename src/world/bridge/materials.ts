@@ -87,7 +87,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
     normalScale: new THREE.Vector2(0.46, 0.46),
-    color: 0xf4e8dc,
+    color: 0xd8dce0,
     roughness: 0.88,
     metalness: 0.02,
     vertexColors: true,
@@ -101,7 +101,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
     normalScale: new THREE.Vector2(0.46, 0.46),
-    color: 0xf0e4ee,
+    color: 0xdce2ea,
     roughness: 0.84,
     metalness: 0.02,
     vertexColors: true,
@@ -166,16 +166,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // One aged olive-brass metal pendulum blades with low-contrast engraved rays, pale grey honed cutting edge & heavy dark spine (S06)
+  // Heavy dark forged bronze pendulum blades with thin bright honed cutting line & fire-catching engraved rays (S06)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     normalMap: atlas.bladeBronze.normalMap,
-    normalScale: new THREE.Vector2(0.55, 0.55),
-    color: 0xe6dfd2,
-    roughness: 0.48,
-    metalness: 0.64,
+    normalScale: new THREE.Vector2(0.65, 0.65),
+    color: 0xd8d2c6,
+    roughness: 0.44,
+    metalness: 0.72,
     envMap,
     envMapIntensity: 0,
   });

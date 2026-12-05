@@ -158,8 +158,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     (l): l is THREE.PointLight => l !== null,
   );
 
-  // Soft overhead shaft spotlight from S06's ceiling opening: illuminates the far doorway, sun disc, upper dust, and spills softly onto the far bridge deck (S06)
-  const shaftOverheadLight = new THREE.SpotLight(0xf6f0e6, 44.0, 13.5, 0.42, 0.85, 1.45);
+  // Soft overhead shaft spotlight from S06's ceiling slot: illuminates the far doorway, sun disc & far deck without clipping upper wall (>L* 97)
+  const shaftOverheadLight = new THREE.SpotLight(0xf2e8da, 24.0, 13.5, 0.44, 0.90, 1.45);
   shaftOverheadLight.name = 'bridge_shaft_overhead_light';
   shaftOverheadLight.position.set(0.0, 4.35, -64.1);
   shaftOverheadLight.target.position.set(0.0, -3.45, -62.2);
