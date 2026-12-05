@@ -1533,7 +1533,7 @@ def k7_displace_robe(obj, me):
         # (b) K7_T_SOCKET of H: the eye with its lids is set back under the brow and beside the nose's bridge.
         # (c) K7_T_TEMPLE of H: the temple, beside the eye's outer corner, is set back and in (the cheekbone then stands out below it).
         T_ROUND, T_SOCK, T_TEMP = ev("K7_T_ROUND", "0"), ev("K7_T_SOCKET", "0"), ev("K7_T_TEMPLE", "0")
-        if T_ROUND > 0.0 or T_SOCK > 0.0 or T_TEMP > 0.0 or max(ev("K7_T_ORBIT", "0"), ev("K7_T_LIDMOUND", "0"), ev("K7_T_BAG", "0"), ev("K7_T_BROWARCH", "0"), ev("K7_T_BRIDGE", "0"), ev("K7_T_CHEEKLINE", "0")) > 0.0:
+        if T_ROUND > 0.0 or T_SOCK > 0.0 or T_TEMP > 0.0 or max(ev("K7_T_ORBIT", "0"), ev("K7_T_LIDMOUND", "0"), ev("K7_T_BAG", "0"), ev("K7_T_BROWARCH", "0"), ev("K7_T_BRIDGE", "0"), ev("K7_T_CHEEKLINE", "0"), ev("K7_T_CHIN_TAPER", "0"), ev("K7_T_SLIT", "0"), ev("K7_T_NOSE_NARROW", "0"), ev("K7_T_JAW_RISE", "0")) > 0.0:
             tipf = max((v.co.x - axx) * FDIR for v in bm.verts if abs(v.co.y - cy) / H < 0.004 and 0.840 < (v.co.z + 2.8) / H < 0.866)
             RL0_, RL1_, RP_ = ev("K7_T_ROUND_L0", "0.014"), ev("K7_T_ROUND_L1", "0.050"), ev("K7_T_ROUND_P", "1.6")
             RZ0_, RZ1_ = ev("K7_T_ROUND_Z0", "0.812"), ev("K7_T_ROUND_Z1", "0.900")
@@ -1543,6 +1543,10 @@ def k7_displace_robe(obj, me):
             T_LA, T_LB = ev("K7_T_LID_A", "0.0125"), ev("K7_T_LID_B", "0.0062")
             T_BRIDGE, T_BRW = ev("K7_T_BRIDGE", "0"), ev("K7_T_BRIDGE_W", "0.0045")
             T_CLINE, T_CL0, T_CL1, T_CLW = ev("K7_T_CHEEKLINE", "0"), ev("K7_T_CHEEKLINE_L0", "0.040"), ev("K7_T_CHEEKLINE_L1", "0.021"), ev("K7_T_CHEEKLINE_W", "0.0045")
+            T_CHT, T_CHL0, T_CHL1 = ev("K7_T_CHIN_TAPER", "0"), ev("K7_T_CHIN_L0", "0.011"), ev("K7_T_CHIN_L1", "0.032")
+            T_SLIT, T_LOWLID, T_SLS = ev("K7_T_SLIT", "0"), ev("K7_T_LOWLID", "0"), ev("K7_T_SLIT_S", "0.0011")
+            T_JR, T_JL0, T_JL1, T_JZ0 = ev("K7_T_JAW_RISE", "0"), ev("K7_T_JAW_L0", "0.014"), ev("K7_T_JAW_L1", "0.046"), ev("K7_T_JAW_Z0", "0.808")
+            T_SLZ, T_SLHANG, T_NN = ev("K7_T_SLIT_Z", "-0.0004"), ev("K7_T_SLIT_HANG", "0.0014"), ev("K7_T_NOSE_NARROW", "0")
             nt_ = 0
             for v in bm.verts:
                 zl = (v.co.z + 2.8) / H
@@ -1588,9 +1592,38 @@ def k7_displace_robe(obj, me):
                     if 0.0 < ct_ < 1.15:
                         cl_ = T_CL0 + (T_CL1 - T_CL0) * ct_
                         back += T_CLINE * math.exp(-((lat - cl_) / T_CLW) ** 2) * sm(0.0, 0.2, ct_) * (1.0 - sm(0.9, 1.15, ct_))
+                # pass T, the lead's note of 13:36 on clay T10 ("broad and square with a heavy wide jaw; T-E's tapers to a small firm
+                # chin"; "swollen closed lumps; T-E's have a clear upper lid, a slit and a lower lid"): all off at default.
+                # K7_T_CHIN_TAPER of H: under the mouth's corners the face beside the chin is turned back, so the chin stands as a
+                # small ball (K7_T_CHIN_L0 to K7_T_CHIN_L1 beside the mid line) and the jaw's planes fall away from it.
+                if T_CHT > 0.0:
+                    back += T_CHT * sm(T_CHL0, T_CHL1, lat) * (1.0 - sm(0.832, 0.848, zl)) * sm(0.795, 0.803, zl)
+                # K7_T_SLIT of H: the line where the lids meet, a narrow groove hanging a little in its middle, and under it the
+                # lower lid's rim as a low ridge (K7_T_LOWLID)
+                if T_SLIT > 0.0 or T_LOWLID > 0.0:
+                    su_ = (lat - TEL_) / T_LA
+                    if abs(su_) < 1.0:
+                        sw_ = (1.0 - su_ * su_) ** 0.5
+                        sz_ = TEZ_ + T_ODZ + T_SLZ - T_SLHANG * (1.0 - su_ * su_)
+                        back += T_SLIT * math.exp(-((zl - sz_) / T_SLS) ** 2) * sw_
+                        back -= T_LOWLID * math.exp(-((zl - (sz_ - 2.0 * T_SLS)) / T_SLS) ** 2) * sw_
                 if back != 0.0:
                     v.co.x -= FDIR * back * wd_ * H
                     nt_ += 1
+                # K7_T_JAW_RISE of H (after clay T22: the jaw's lower edge ran level from side to side, a box over the neck; T-E's
+                # jaw line rises from the chin toward the ear's lobe): the lower face is drawn upward beside the chin, nothing at
+                # K7_T_JAW_L0 beside the mid line, the whole at K7_T_JAW_L1; the rows from the jaw's edge up to 0.850 H close up.
+                if T_JR > 0.0 and T_JZ0 - 0.004 < zl < 0.850 and dep < 0.070:
+                    rz_ = T_JR * sm(T_JL0, T_JL1, lat) * (1.0 - sm(0.050, 0.070, dep))
+                    k_ = 1.0 - sm(T_JZ0, 0.850, zl)  # the whole lift at the jaw's edge, none at 0.850 H
+                    if zl < T_JZ0:
+                        k_ = sm(T_JZ0 - 0.004, T_JZ0, zl)
+                    v.co.z += rz_ * k_ * H
+                # K7_T_NOSE_NARROW (share): the nose's foot drawn toward the mid line (T-E's is narrow at the nostrils)
+                if T_NN > 0.0 and lat < 0.017 and dep < 0.024:
+                    wn_ = (1.0 - sm(0.0105, 0.0165, lat)) * sm(0.842, 0.849, zl) * (1.0 - sm(0.862, 0.872, zl)) * (1.0 - sm(0.014, 0.024, dep))
+                    v.co.y = cy + (v.co.y - cy) * (1.0 - T_NN * wn_)
+            print("[king7] pass T (13:36 note): chin's taper", T_CHT, "lid slit", T_SLIT, "lower lid", T_LOWLID, "nose's foot narrowed", T_NN)
             print("[king7] pass T: face's planes: turned back toward the sides", T_ROUND, "eye sockets", T_SOCK, "temples", T_TEMP, "on", nt_, "vertices")
         if ev("K7_FJ_EASE_N", "0") > 0.0:  # the nose's base (its nostrils stood ragged)
             def w_nose(v):

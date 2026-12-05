@@ -7,3 +7,6 @@ Kept after the clay takes (T12; appended to build_envI.txt / bake_envI.txt): bla
 dome K 0.88, ring B 0.907, ring add 0.016, dome clear 0.002, hand scale 0.80, collar BIB 1; the head's values of xs_T12.txt,
 arm ease 24, block flat 1. Taken back: ring B 0.899 (helmet brim), lobe 1.0 (fangs), ear out 1.7 / concha 0.008 (ragged ears),
 arm ease 60 with the thin collar plate (T13: shoulders shrank, plate broke up among the scales). chainT.sh = the pass's chain.
+Final of the pass (chain T31, clay T32): xs_T31.txt over bake_envI.txt (chin taper 0.006, round 0.024, orbit 0.0075, arm ease 8, slit
+0.0030, lower lid 0.0012, sinews 0.007, nose's foot narrowed 0.18, lips 1.4 / 1.2); xf_T31.txt (block desat 0.35, upper arm 0.50).
+Taken back after T30's front film: round 0.040 with chin taper 0.022 (a muzzle with black sides). K7_T_JAW_RISE: tried, no gain, off.
