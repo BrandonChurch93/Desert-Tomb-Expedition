@@ -1173,6 +1173,21 @@ def build():
         NOSE_WIDE, TEAR = float(os.environ.get("K7_NOSE_WIDE", "0")), float(os.environ.get("K7_TEAR", "0"))
         NOSE_FWD = float(os.environ.get("K7_NOSE_FWD", "0"))
         BRIDGE = float(os.environ.get("K7_BRIDGE", "0"))
+        MOUTH_TE = float(os.environ.get("K7_MOUTH_TE", "0"))
+        LOWFACE = float(os.environ.get("K7_LOWFACE", "0"))
+        if LOWFACE > 0.0:  # pass H: T-E's lower face is longer (its chin's light ends about 0.802 H, the mesh's chin stood at 0.806): from the nose's
+            # base down the skin is drawn down, most at the chin's lower edge, and eased out into the neck under it
+            n_lf = 0
+            for v in bm.verts:
+                a_, z_ = abs(v.co.x) / H, v.co.z / H
+                if a_ < 0.075 and zC - 0.018 < z_ < zN:
+                    # the whole of it by the mouth's row (T-E's mouth lies 0.005 H under the clay's, its chin 0.006 H: faceprof2.py)
+                    w_ = sm_(zN - 0.0085, zN - 0.0005, z_)
+                    w_ = (1.0 - w_) if z_ >= zC else sm_(zC - 0.018, zC, z_)
+                    v.co.z -= LOWFACE * H * w_ * (1.0 - 0.6 * sm_(0.026, 0.045, a_))
+                    n_lf += 1
+            print("[king7] pass H: lower face drawn down by", LOWFACE, "H at the chin on", n_lf, "vertices")
+            zM -= LOWFACE; zC -= LOWFACE  # the mouth's row and the chin's, as they stand now: the folds below are laid from them
         NOSE_DROP = float(os.environ.get("K7_NOSE_DROP", "0"))
         if NOSE_DROP > 0.0:  # pass G: the nose's tip and wings drawn down toward the lip (T-E's nose is long), the ridge above stretched with them
             ys_ = [v.co.y for v in bm.verts if abs(v.co.x) < 0.02 * H and zN * H < v.co.z < (zN + 0.012) * H]
@@ -1183,6 +1198,11 @@ def build():
                     v.co.z -= NOSE_DROP * H * (1.0 - sm_(0.013, 0.024, a_)) * math.exp(-((z_ - (zN + 0.003)) / 0.010) ** 2)
             zN -= NOSE_DROP * 0.9
         nl = [(0.0125 * (1.0 + NOSE_WIDE), zN + 0.0065), (0.0200, zN - 0.0030), (0.0240, zM + 0.0060), (0.0252, zM + 0.0015)]
+        NL_W = 0.0027
+        if os.environ.get("K7_NL_TE", "0") == "1":  # pass H: the fold as T-E has it: from the wing out and down past the mouth's corner (0.0245 H off
+            # the mid line at the mouth's row) to beside the chin, one soft line (wider, no kink at the corner)
+            nl = [(0.0125 * (1.0 + NOSE_WIDE), zN + 0.0050), (0.0195, zN - 0.0050), (0.0235, 0.5 * (zN + zM) - 0.002), (0.0250, zM), (0.0245, zM - 0.0060), (0.0225, zM - 0.0120)]
+            NL_W = float(os.environ.get("K7_NL_W", "0.0034"))
         tear = [(0.0115, zL - 0.0100), (0.0210, zL - 0.0190), (0.0320, zL - 0.0330)]
         mar = [(0.0175, zM - 0.0030), (0.0200, zM - 0.0110), (0.0212, zC + 0.0050)]
         bm.normal_update()
@@ -1206,7 +1226,7 @@ def build():
                 d_, off = line_d(a_, z_, tear)
                 dy += TEAR * FOLD * math.exp(-(d_ / 0.0024) ** 2)
             d_, off = line_d(a_, z_, nl)
-            dy += FOLD * math.exp(-(d_ / 0.0027) ** 2)
+            dy += FOLD * math.exp(-(d_ / NL_W) ** 2)
             if off > 0.0:
                 dy -= 0.40 * FOLD * math.exp(-((d_ - 0.0062) / 0.0042) ** 2)
             d_, off = line_d(a_, z_, mar)
@@ -1219,6 +1239,12 @@ def build():
             dy -= CHEEKB * math.exp(-((a_ - 0.041) / 0.011) ** 2 - ((z_ - (zL - 0.0150)) / 0.0058) ** 2)
             zb_ = zL - 0.0085 - 0.0035 * math.sin(math.pi * sm_(0.011, 0.040, a_))
             dy += BAG * math.exp(-((z_ - zb_) / 0.0016) ** 2) * sm_(0.010, 0.015, a_) * (1.0 - sm_(0.034, 0.042, a_))
+            if MOUTH_TE > 0.0:  # pass H: the mouth as T-E has it: a clear line between thin lips, a groove under the lower lip, a round chin under it
+                dy += MOUTH_TE * 0.0022 * math.exp(-((z_ - zM) / 0.0018) ** 2) * (1.0 - sm_(0.012, 0.0175, a_))
+                dy -= MOUTH_TE * 0.0010 * math.exp(-((z_ - (zM + 0.0032)) / 0.0018) ** 2) * (1.0 - sm_(0.010, 0.017, a_))
+                dy -= MOUTH_TE * 0.0016 * math.exp(-((z_ - (zM - 0.0036)) / 0.0022) ** 2) * (1.0 - sm_(0.008, 0.0145, a_))
+                dy += MOUTH_TE * 0.0022 * math.exp(-((z_ - (zM - 0.0088)) / 0.0026) ** 2) * (1.0 - sm_(0.010, 0.019, a_))
+                dy -= MOUTH_TE * 0.0020 * math.exp(-(a_ / 0.014) ** 2 - ((z_ - (zM - 0.0165)) / 0.0062) ** 2)
             wm = math.exp(-((a_ - 0.0165) / 0.0055) ** 2 - ((z_ - zM) / 0.0045) ** 2)
             v.co.z -= MOUTH_DN * H * wm
             dy += 0.5 * MOUTH_DN * wm

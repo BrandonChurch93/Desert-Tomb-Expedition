@@ -9,7 +9,7 @@ add $P/build_king7.py $D/build_king7.py
 add $P/bake_king7.py $D/bake_king7.py
 add out/work/king7_r16_t3/finish_maps.py $D/rule16/finish_maps.py
 for f in build_envG.txt bake_envG.txt finish_envG.txt facecmp.py iter.sh chainG.sh fin.sh shares.py clay.py; do add $G/$f $D/rule16/$f; done
-for f in $(ls $Hh/*.py $Hh/*.sh 2>/dev/null); do add $f $D/rule16/passH/$(basename $f); done
+for f in $(ls $Hh/*.py $Hh/*.sh $Hh/build_envH*.txt $Hh/bake_envH.txt $Hh/finish_envH.txt 2>/dev/null); do add $f $D/rule16/passH/$(basename $f); done
 t=$(git write-tree)
 if [ "$t" = "$(git rev-parse agent/king7-mpfb^{tree})" ]; then echo NO-CHANGE; exit 0; fi
 c=$(git commit-tree $t -p agent/king7-mpfb -m "$1" -m "Co-authored-by: Perplexity <noreply@perplexity.ai>")
