@@ -27,6 +27,9 @@ import {
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
+import { BRIDGE_FIT_CAMERA } from '../world/bridge/spec';
+import { KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
+import { FILM_SHOTS } from '../capture/filmShots';
 import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import {
   WalkSimulation,
@@ -2127,6 +2130,26 @@ export class Engine {
       if (view === 'camp.fit') {
         this.setPhase4View('camp.test');
         this.setCamera([23.671, -0.098, 55.922], [19.28, -1.504, 47.048], 51.23);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'bridge.fit') {
+        this.setUnitTestView('bridge.test');
+        this.setCamera(BRIDGE_FIT_CAMERA.p, BRIDGE_FIT_CAMERA.lookAt, BRIDGE_FIT_CAMERA.vfovDeg);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'keyroom.fit') {
+        this.setUnitTestView('keyroom.test');
+        this.setCamera(KEYROOM_FIT_CAMERA.p, KEYROOM_FIT_CAMERA.lookAt, KEYROOM_FIT_CAMERA.vfovDeg);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'scorpion.fit') {
+        this.setPhase3View('scorpion.test');
+        const s09 = FILM_SHOTS.find((shot) => shot.id === 'S09');
+        if (!s09) throw new Error('scorpion.fit requires S09 in FILM_SHOTS');
+        this.setCamera(s09.endPos, s09.endLookAt, s09.vfovDeg);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
