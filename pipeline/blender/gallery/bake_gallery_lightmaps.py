@@ -320,11 +320,15 @@ def main():
     for ob in templates.values():
         bpy.data.objects.remove(ob, do_unlink=True)
 
-    # Exclude torch & torch_holder bowls from HallBake so they never self-occlude their own flame!
-    shadow_bake_objs = [ob for ob in bake_objs if not (ob.name.endswith("_torch") or ob.name.endswith("_torch_holder"))]
+    # Exclude torch & torch_holder bowls from self-occluding their own flame;
+    # keep sand separate (SandBake, visible_shadow=False) so sand never casts a hard
+    # interpenetration shadow wedge into floor's UV1 lightmap while still receiving full hall/king shadows!
+    sand_objs = [ob for ob in bake_objs if ob.name.endswith("_sand")]
+    shadow_bake_objs = [ob for ob in bake_objs if not (ob.name.endswith("_torch") or ob.name.endswith("_torch_holder") or ob.name.endswith("_sand"))]
     for ob in bake_objs:
-        if ob not in shadow_bake_objs:
+        if ob not in shadow_bake_objs and ob not in sand_objs:
             bpy.data.objects.remove(ob, do_unlink=True)
+
     bpy.ops.object.select_all(action="DESELECT")
     for ob in shadow_bake_objs:
         ob.select_set(True)
@@ -335,28 +339,110 @@ def main():
     hall.data.uv_layers.active = hall.data.uv_layers["Lightmap"]
     hall.data.uv_layers["Lightmap"].active_render = True
 
+    sand_bake = None
+    if sand_objs:
+        bpy.ops.object.select_all(action="DESELECT")
+        for ob in sand_objs:
+            ob.select_set(True)
+        bpy.context.view_layer.objects.active = sand_objs[0]
+        if len(sand_objs) > 1:
+            bpy.ops.object.join()
+        sand_bake = bpy.context.view_layer.objects.active
+        sand_bake.name = "SandBake"
+        sand_bake.data.uv_layers.active = sand_bake.data.uv_layers["Lightmap"]
+        sand_bake.data.uv_layers["Lightmap"].active_render = True
+        sand_bake.visible_shadow = False
+
+    # Place ALL 16 kings (left 1..8 and right 1..8) by reading world/layout.json Area 7 solids by code!
     occ_gold = make_occluder_material("occ_king_gold", (0.58, 0.42, 0.14, 1.0))
     occ_stone = make_occluder_material("occ_rubble_stone", (0.32, 0.25, 0.17, 1.0))
-    king_files = [
-        os.path.join(repo, "public/assets/gallery/bay1/king_left1.glb"),
-        os.path.join(repo, "public/assets/gallery/kings/king2/king2.glb"),
-        os.path.join(repo, "public/assets/gallery/kings/king3/king3.glb"),
-        os.path.join(repo, "public/assets/gallery/kings/king4/king4.glb"),
-        os.path.join(repo, "public/assets/gallery/kings/king5/king5.glb"),
-        os.path.join(repo, "public/assets/gallery/kings/king6/king6.glb"),
-        os.path.join(repo, "public/assets/gallery/kings/king7/king7.glb"),
-        os.path.join(repo, "public/assets/gallery/kings/king8/king8.glb"),
-    ]
-    plinth_positions.sort(key=lambda x: (0 if x[1][0] < 0 else 1, -x[1][2]))
-    for ki, (pid, ppos) in enumerate(plinth_positions[:8]):
-        kpath = king_files[ki] if ki < len(king_files) else None
-        if kpath and os.path.exists(kpath):
-            kob = load_glb_mesh(kpath)
-            kob.name = f"occ_king_{ki+1}"
-            kob.location = gltf_to_blender_pos([ppos[0], -2.8, ppos[2]])
-            kob.rotation_euler = Euler((0.0, 0.0, math.radians(90.0 if ppos[0] < 0 else -90.0)), "XYZ")
-            kob.data.materials.clear()
-            kob.data.materials.append(occ_gold)
+    layout = json.load(open(os.path.join(repo, "world/layout.json")))
+    area7 = [a for a in layout["areas"] if "gallery" in str(a.get("name", "")).lower()][0]
+    layout_plinths = {}
+    layout_statues = []
+    for s in area7["solids"]:
+        nm = str(s.get("name", ""))
+        if s.get("kind") == "plinth":
+            # Key by (side, index) e.g. "Plinth, left 1" -> ("left", 1)
+            parts = nm.replace(",", "").split()
+            layout_plinths[(parts[-2].lower(), int(parts[-1]))] = s
+        elif s.get("kind") == "statue":
+            layout_statues.append(s)
+
+    king_glb_by_num = {
+        1: os.path.join(repo, "public/assets/gallery/bay1/king_left1.glb"),
+        2: os.path.join(repo, "public/assets/gallery/kings/king2/king2.glb"),
+        3: os.path.join(repo, "public/assets/gallery/kings/king3/king3.glb"),
+        4: os.path.join(repo, "public/assets/gallery/kings/king4/king4.glb"),
+        5: os.path.join(repo, "public/assets/gallery/kings/king5/king5.glb"),
+        6: os.path.join(repo, "public/assets/gallery/kings/king6/king6.glb"),
+        7: os.path.join(repo, "public/assets/gallery/kings/king7/king7.glb"),
+        8: os.path.join(repo, "public/assets/gallery/kings/king8/king8.glb"),
+    }
+    # Match loader.ts far-bay clone assignment for slots 5..8 where layout says "design not determined"
+    far_slot_king = {
+        ("left", 5): 6, ("left", 6): 5, ("left", 7): 3, ("left", 8): 4,
+        ("right", 5): 7, ("right", 6): 2, ("right", 7): 8, ("right", 8): 3,
+    }
+    king_templates = {}
+    for knum, kpath in king_glb_by_num.items():
+        if os.path.exists(kpath):
+            tob = load_glb_mesh(kpath)
+            # Normalize template so its local origin is at bottom-center of its soles!
+            xs = [v.co.x for v in tob.data.vertices]
+            ys = [v.co.y for v in tob.data.vertices]
+            zs = [v.co.z for v in tob.data.vertices]
+            cx, cy, minz = 0.5 * (min(xs) + max(xs)), 0.5 * (min(ys) + max(ys)), min(zs)
+            for v in tob.data.vertices:
+                v.co.x -= cx
+                v.co.y -= cy
+                v.co.z -= minz
+            tob.data.update()
+            king_templates[knum] = tob
+
+    placed_kings = 0
+    for st in layout_statues:
+        nm = str(st.get("name", ""))
+        # Parse slot from e.g. "Gold king, left 1: King 1" or "Gold king, right 1: King 7"
+        head = nm.split(":")[0].replace(",", "").split()
+        side = head[-2].lower()
+        slot_num = int(head[-1])
+        tail = nm.split(":")[1] if ":" in nm else ""
+        # Determine king model number from layout name (or far_slot_king for slots 5..8)
+        knum = far_slot_king.get((side, slot_num))
+        if knum is None:
+            import re
+            m_k = re.search(r"King\s+(\d+)", tail, re.IGNORECASE)
+            knum = int(m_k.group(1)) if m_k else slot_num
+        pl_s = layout_plinths.get((side, slot_num))
+        if not pl_s or knum not in king_templates:
+            continue
+        pc = pl_s["centre"]
+        ps = pl_s["size"]
+        plinth_top_y = pc[1] + 0.5 * ps[1]
+        # Statue x/z from layout statue centre (clamped onto plinth footprint)
+        sc_pos = st["centre"]
+        lean_off = st.get("lean_offset_m", [0.0, 0.0, 0.0])
+        tilt_z = float(st.get("tilt_z_deg", 0.0))
+
+        mc = king_templates[knum].data.copy()
+        kob = bpy.data.objects.new(f"occ_king_{side}_{slot_num}_k{knum}", mc)
+        scene.collection.objects.link(kob)
+        # Place soles squarely on plinth top (gap = 0.000 m), centered on plinth x/z + any layout lean offset
+        kob.location = gltf_to_blender_pos([
+            pc[0] + lean_off[0],
+            plinth_top_y + lean_off[1],
+            pc[2] + lean_off[2],
+        ])
+        yaw = 90.0 if side == "left" else -90.0
+        kob.rotation_euler = Euler((math.radians(tilt_z), 0.0, math.radians(yaw)), "XYZ")
+        kob.data.materials.clear()
+        kob.data.materials.append(occ_gold)
+        placed_kings += 1
+
+    for tob in king_templates.values():
+        bpy.data.objects.remove(tob, do_unlink=True)
+    print(f"Placed {placed_kings} king occluders across both rows from world/layout.json.", flush=True)
 
     for ri, (rx, ry, rz, sx, sy, sz) in enumerate([
         (-2.60, -3.36, -82.25, 0.42, 0.28, 0.34),
@@ -393,6 +479,8 @@ def main():
 
     bpy.ops.object.select_all(action="DESELECT")
     hall.select_set(True)
+    if sand_bake is not None:
+        sand_bake.select_set(True)
     bpy.context.view_layer.objects.active = hall
 
     margin = max(2, N // 512)
@@ -443,7 +531,7 @@ def main():
 
     lm_meta["cyclesSamples"] = args.samples
     lm_meta["denoiser"] = "OpenImageDenoise (Blender 4.5.17 LTS compositor HDR)"
-    lm_meta["kingsInBake"] = "All 8 king GLBs (bay1/king_left1.glb + kings/king2..8.glb) + King 3 rubble + sculpted pillar.glb break-out"
+    lm_meta["kingsInBake"] = "All 16 kings placed by code from world/layout.json across both rows (left 1..8, right 1..8) + King 3 rubble + sculpted pillar.glb; SandBake visible_shadow=False"
     with open(os.path.join(lm_dir, "lightmaps.json"), "w") as f:
         json.dump(lm_meta, f, indent=2)
         f.write("\n")
