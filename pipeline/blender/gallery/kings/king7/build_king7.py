@@ -1715,7 +1715,7 @@ def build():
     ring_add = max(0.010, ring_out - max(base_r[0], base_r[NCAP // 2]))  # the ring's width is the sheet's
     ring_add = 0.011
     CAP_IN = 0.005
-    DOME_K = 0.80  # the dome's foot against the band's width (the sheet's)
+    DOME_K = float(os.environ.get("K7_DOME_K", "0.80"))  # the dome's foot against the band's width (the sheet's); pass O: by env
     levels = [(ring_b, 0.004, "in"), (ring_b - 0.004, ring_add * 0.85, "ring"), (ring_b + 0.008, ring_add, "ring"), (ring_t - 0.008, ring_add, "ring"), (ring_t, ring_add * 0.92, "ring"), (ring_t + 0.001, ring_add * 0.5, "ring"), (ring_t + 0.002, 0.0, "cap")]
     nlev = 9
     for i in range(1, nlev):
@@ -1854,6 +1854,37 @@ def build():
         top_fist = g + d * (hi - 0.006)  # the grip ends inside the fist
         bot_fist = g + d * (lo + 0.006)
         hr = float(os.environ.get("K7_GRIP_R", "0.024"))  # pass G: grips that fill the fists
+        # pass O, step 3: MEASURED, the grip (a bar of radius hr through the mean of the fingers' joints) ran through the fingers:
+        # the ring and little fingers' pads lay up to 22 mm inside it. K7_O_GRIP_FIT 1: the bar's axis is moved, square to
+        # itself, to the middle of the hollow that the closed fingers, the thumb and the palm leave (the place enclosed by skin
+        # on all eight sides whose nearest skin is farthest), and inside the fist the bar is no thicker than that hollow; the
+        # hilt under the fist and the guard over it keep their own breadth.
+        hr_g = hr
+        if os.environ.get("K7_O_GRIP_FIT", "0") == "1":
+            import numpy as np
+            gh_ = [g_ for g_ in vg if g_.endswith(f"_{side}") and any(g_.startswith(p_) for p_ in ("hand", "index", "middle", "ring", "pinky", "thumb"))]
+            pts_ = np.array([tuple(v.co) for v in bm_h.verts if w(v, gh_) > 0.5 and lo + 0.006 <= (v.co - g).dot(d) <= hi - 0.006])
+            e1_ = (Vector((0.0, 1.0, 0.0)) - d * d.y).normalized()
+            e2_ = d.cross(e1_).normalized()
+            rel_ = pts_ - np.array(tuple(g))
+            a_, b_ = rel_ @ np.array(tuple(e1_)), rel_ @ np.array(tuple(e2_))
+            best_ = (-1.0, 0.0, 0.0)
+            for i_ in range(-30, 31):
+                for j_ in range(-30, 31):
+                    o1, o2 = i_ * 0.0015, j_ * 0.0015
+                    da, db = a_ - o1, b_ - o2
+                    r_ = np.hypot(da, db)
+                    near_ = r_ < 0.07
+                    if len(set((np.floor((np.arctan2(db[near_], da[near_]) + math.pi) / (2.0 * math.pi) * 8.0).astype(int) % 8).tolist())) < 8:
+                        continue
+                    m_ = float(r_.min())
+                    if m_ > best_[0]:
+                        best_ = (m_, o1, o2)
+            if best_[0] > 0.0:
+                sh_ = e1_ * best_[1] + e2_ * best_[2]
+                g, tip, top_fist, bot_fist = g + sh_, tip + sh_, top_fist + sh_, bot_fist + sh_
+                hr_g = min(hr, max(0.004, best_[0] - 0.0008))
+            print(f"[king7] pass O: grip {side} fitted to the fist's hollow: axis moved {best_[1] * 1000:+.1f} mm toward the chest's side and {best_[2] * 1000:+.1f} mm across; the hollow's radius {best_[0] * 1000:.1f} mm; the bar inside the fist {hr_g * 1000:.1f} mm (the hilt outside {hr * 1000:.1f} mm)")
         # pass J, point 2: T-E wears a band at each wrist. A plain raised cuff round the forearm just above the wrist, its
         # section taken from the arm's own skin there (so it sits on an arm that is deeper than broad), with bevelled edges.
         WB = float(os.environ.get("K7_WRIST_BAND", "0"))
@@ -1886,7 +1917,7 @@ def build():
                 rings_.append([c_ + ax_ * s_ + (e1 * math.cos(2.0 * math.pi * k_ / nb_) + e2 * math.sin(2.0 * math.pi * k_ / nb_)) * (rad[k_] + WB * H * lift) for k_ in range(nb_)])
             loft(bm, rings_, mat=MAT_GOLD, cap_bottom=True, cap_top=True)
             print(f"[king7] pass J: wrist band {side}: at {tc_} of the forearm, {bw_ / H:.4f} H broad, raised {WB} H; the arm there {min(rad) / H:.4f} to {max(rad) / H:.4f} H from its axis")
-        tube(bm, [bot_fist, top_fist], [hr, hr], segs=10, mat=MAT_GOLD)  # a plain grip, hidden in the fist
+        tube(bm, [bot_fist, top_fist], [hr_g, hr_g], segs=10, mat=MAT_GOLD)  # a plain grip, hidden in the fist
         POM_R, POM_L = float(os.environ.get("K7_POMMEL", "0.0")), float(os.environ.get("K7_HILT", "0.030"))
         if POM_R > 0.0:  # pass I: T-E's hilts run on below the fists and end in pommels
             pc_ = bot_fist - d * POM_L
@@ -1902,6 +1933,20 @@ def build():
                 near.append(((pt - (g + d * t_)).length, kb, u))
         print(f"[king7] thumb {side} and its grip: nearest {min(near)[0]:.4f} m from the thumb's bone line (bone {min(near)[1]}, at {min(near)[2]:.2f}) to the grip's axis; "
               f"the grip's radius is {hr} m; by bone: " + ", ".join(f"{kb}: {min(n[0] for n in near if n[1] == kb):.4f}" for kb in (1, 2, 3)))
+        # pass O, step 3 (the lead: "MEASURE by code: finger pads' distance to each grip, none inside it"): for each finger the skin
+        # of its end joint (the pad lies on the grip's side) and of its middle joint against the grip's surface (a round bar of
+        # radius hr about its axis): the nearest distance, and how many of the skin's vertices lie inside the bar.
+        fp_ = []
+        for fn in ("index", "middle", "ring", "pinky"):
+            for seg in (3, 2):
+                ds_ = []
+                for v in bm_h.verts:
+                    if w(v, [f"{fn}_0{seg}_{side}"]) > 0.5:
+                        t_ = min(max((v.co - g).dot(d), lo + 0.006), hi - 0.006)
+                        ds_.append((v.co - (g + d * t_)).length - hr_g)
+                if ds_:
+                    fp_.append(f"{fn} joint {seg}: nearest {min(ds_) * 1000:+.1f} mm, inside {sum(1 for x_ in ds_ if x_ < 0.0)} of {len(ds_)}")
+        print(f"[king7] pass O: MEASURE fingers {side} against the grip's surface (the bar inside the fist: radius {hr_g:.4f} m): " + "; ".join(fp_))
         side_v = Vector((d.z, 0.0, -d.x))  # across the blade, in the front plane
         nrm = Vector((0.0, -1.0, 0.0))
         from mathutils import Matrix

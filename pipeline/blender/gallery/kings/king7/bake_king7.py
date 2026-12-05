@@ -1239,7 +1239,7 @@ def k7_displace_robe(obj, me):
             mv = 0.0
             # planes
             bz = ev("K7_FJ_BROW_Z", "0.8885") - 0.0030 * sm(0.026, 0.050, lat)  # the brow falls to its outer end
-            mv += BROW * g(zl, bz, 0.0036) * (1.0 - sm(0.046, 0.060, lat)) * (0.70 + 0.30 * sm(0.006, 0.020, lat))
+            mv += BROW * g(zl, bz, ev("K7_O_BROW_S", "0.0036")) * (1.0 - sm(0.046, 0.060, lat)) * (0.70 + 0.30 * sm(0.006, 0.020, lat))
             mv -= FROWN * g(lat, 0.0050, 0.0016) * sm(0.884, 0.888, zl) * (1.0 - sm(0.896, 0.902, zl))  # two lines between the brows
             mv += LID * g(zl, ev("K7_FJ_LID_Z", "0.8825"), 0.0016) * sm(0.010, 0.016, lat) * (1.0 - sm(0.038, 0.044, lat))  # heavy upper lids
             mv -= BAGJ * math.exp(-(seg_d(lat, zl, BG_P) / 0.0020) ** 2)  # the line under each eye
@@ -1322,6 +1322,20 @@ def k7_displace_robe(obj, me):
                     v.co.x = axx + FDIR * fw2
                     neye += 1
             print("[king7] pass O: eyes carved hollow", E_HOLE, "on", neye, "vertices")
+            EYE_EASE = int(ev("K7_O_EYE_EASE", "0"))  # the carved opening's edge eased (it stood ragged on the base's lid loops)
+            if EYE_EASE > 0:
+                ev_ = [v for v in hv if front[v.index] > 0.0 and e_r(abs(v.co.y - cy) / H, (v.co.z + 2.8) / H) < 2.2]
+                we_ = {v.index: 1.0 - sm(1.5, 2.2, e_r(abs(v.co.y - cy) / H, (v.co.z + 2.8) / H)) for v in ev_}
+                for _ in range(EYE_EASE):
+                    new_ = {}
+                    for v in ev_:
+                        nb = [e.other_vert(v).co for e in v.link_edges]
+                        if nb:
+                            new_[v.index] = v.co.lerp(sum(nb, Vector()) / len(nb), 0.5 * we_[v.index])
+                    for v in ev_:
+                        if v.index in new_:
+                            v.co = new_[v.index]
+                print("[king7] pass O: eyes eased", len(ev_), EYE_EASE)
         if ev("K7_FJ_EASE_POST", "0") > 0.0:  # pass J: in gold the cheeks' fine creases read as streaks: the cheeks are eased once more after the lines
             PT_ = ev("K7_FJ_EASE_POST_TOP", "0.860")  # pass K: the eased field's upper edge, by env (the fold from the nose's root down the cheek)
             def w_post(v):
@@ -1389,6 +1403,38 @@ def k7_displace_robe(obj, me):
                         if v.index in new:
                             v.co = new[v.index]
                 print("[king7] pass K: face: ears eased", len(ears), EE)
+        # Pass O: the head's outline with its ears is laid on T-E's rows by code. T-E's widths (terows.py, T-E's level frame) at
+        # 0.830 to 0.895 H are the target; at each height the part of the head that stands further out than K7_O_ROWFIT_L0 (the
+        # ear and the skull's side behind it) is scaled about that line so the outline's half width is T-E's.
+        if ev("K7_O_ROWFIT", "0") > 0.0:
+            TR = [(0.830, 0.092), (0.835, 0.106), (0.840, 0.115), (0.845, 0.119), (0.850, 0.125), (0.855, 0.130), (0.860, 0.133), (0.870, 0.136), (0.880, 0.131), (0.890, 0.112), (0.900, 0.112)]
+            RL0 = ev("K7_O_ROWFIT_L0", "0.046")
+            def tgt_(z):
+                for (z0, w0), (z1, w1) in zip(TR, TR[1:]):
+                    if z0 <= z <= z1:
+                        return 0.5 * (w0 + (w1 - w0) * (z - z0) / (z1 - z0))
+                return 0.5 * (TR[0][1] if z < TR[0][0] else TR[-1][1])
+            rv = [(v, (v.co.z + 2.8) / H, abs(v.co.y - cy) / H) for v in bm.verts if 0.822 < (v.co.z + 2.8) / H < 0.904 and abs(v.co.y - cy) / H < 0.082 and (v.co.z + 2.8) / H < ev("K7_O_ROWFIT_TOP", "0.900")]
+            NB_ = 34
+            zb = [0.822 + 0.0025 * i for i in range(NB_)]
+            cur = [max([l for _, z, l in rv if abs(z - zz) < 0.0030] or [0.0]) for zz in zb]
+            def cur_(z):
+                t = min(max((z - zb[0]) / 0.0025, 0.0), NB_ - 1.001)
+                i = int(t)
+                return cur[i] + (cur[i + 1] - cur[i]) * (t - i)
+            nf = 0
+            for v, z, l in rv:
+                if l <= RL0:
+                    continue
+                c_ = cur_(z)
+                if c_ <= RL0 + 0.002:
+                    continue
+                s_ = min(1.5, max(0.12, (tgt_(z) - RL0) / (c_ - RL0)))
+                w_ = sm(ev("K7_O_ROWFIT_B0", "0.830"), ev("K7_O_ROWFIT_B1", "0.837"), z) * (1.0 - sm(0.892, 0.899, z))
+                l2 = RL0 + (l - RL0) * (1.0 + (s_ - 1.0) * w_)
+                v.co.y = cy + math.copysign(l2 * H, v.co.y - cy)
+                nf += 1
+            print("[king7] pass O: head's outline laid on T-E's rows,", nf, "vertices; half widths before:", " ".join("%.4f" % c for c in cur[4:32:2]))
         if ev("K7_FJ_EASE_N", "0") > 0.0:  # the nose's base (its nostrils stood ragged)
             def w_nose(v):
                 zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
