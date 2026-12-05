@@ -664,6 +664,11 @@ def build():
         print("[king7] pass I: ears grown by", EAR_K)
     # pass S: T-E's ear ends in a round lobe at about 0.837 H; the grown ear hung to 0.824 H in a point (the wide jaw had hidden
     # it). K7_S_LOBE (below 1): what lies under the ear's middle is drawn up toward it by this factor.
+    # pass S (the lead, 11:40: "T-E's stand out from the head at the height of eyes and nose"): the whole ear lifted by K7_S_EAR_UP of H
+    if float(os.environ.get("K7_S_EAR_UP", "0")) != 0.0:
+        for v in bm_h.verts:
+            if ear_w[v.index] > 0.05:
+                v.co.z += float(os.environ.get("K7_S_EAR_UP", "0")) * H * min(1.0, 2.0 * ear_w[v.index])
     S_LOBE = float(os.environ.get("K7_S_LOBE", "1.0"))
     if S_LOBE != 1.0:
         for sgn in (-1.0, 1.0):
@@ -1901,10 +1906,15 @@ def build():
             tube(bm, pts, [0.0045 * SC_FULL, 0.004 * SC_FULL, 0.0022 * SC_FULL], segs=5, mat=MAT_GOLD)
     y_p = y_body(z_b1)
     x_c = span - 0.017  # the claw's middle: its outer edge is the sheet's span
+    # pass S (the lead, 11:40: "its scorpion lies on the cap"): the arms and claws above the body's top lean back over the dome by
+    # K7_S_CLAW_LEAN (run back per rise; 0: upright before the dome as it was). Their height stays T-E's (tips 0.999 H by code).
+    S_CLAW_LEAN = float(os.environ.get("K7_S_CLAW_LEAN", "0"))
+    def _lean(pts):
+        return [(x_, y_ + S_CLAW_LEAN * max(0.0, z_ - z_b1), z_) for x_, y_, z_ in pts]
     for sx in (-1, 1):
-        tube(bm, [(0.0, y_p, z_b1 - 0.006), (sx * 0.010 * H, y_p, 0.9665 * H), (sx * (x_c - 0.004), y_p, 0.9685 * H), (sx * x_c, y_p, 0.9775 * H)], [0.006 * SC_ARM, 0.0055 * SC_ARM, 0.0055 * SC_ARM, 0.007 * SC_ARM], segs=6, mat=MAT_GOLD)
-        tube(bm, [(sx * x_c, y_p, 0.9775 * H), (sx * (x_c + 0.001), y_p, 0.9845 * H), (sx * (x_c - 0.010), y_p, 0.9925 * H), (sx * (x_c - 0.026), y_p, ztip)], [0.008 * SC_CLAW, 0.017 * SC_CLAW, 0.011 * SC_CLAW, 0.002], segs=8, mat=MAT_GOLD)
-        tube(bm, [(sx * (x_c - 0.004), y_p, 0.9855 * H), (sx * (x_c - 0.020), y_p, 0.9905 * H), (sx * (x_c - 0.034), y_p, 0.9950 * H)], [0.008 * SC_CLAW, 0.0055 * SC_CLAW, 0.002], segs=6, mat=MAT_GOLD)
+        tube(bm, _lean([(0.0, y_p, z_b1 - 0.006), (sx * 0.010 * H, y_p, 0.9665 * H), (sx * (x_c - 0.004), y_p, 0.9685 * H), (sx * x_c, y_p, 0.9775 * H)]), [0.006 * SC_ARM, 0.0055 * SC_ARM, 0.0055 * SC_ARM, 0.007 * SC_ARM], segs=6, mat=MAT_GOLD)
+        tube(bm, _lean([(sx * x_c, y_p, 0.9775 * H), (sx * (x_c + 0.001), y_p, 0.9845 * H), (sx * (x_c - 0.010), y_p, 0.9925 * H), (sx * (x_c - 0.026), y_p, ztip)]), [0.008 * SC_CLAW, 0.017 * SC_CLAW, 0.011 * SC_CLAW, 0.002], segs=8, mat=MAT_GOLD)
+        tube(bm, _lean([(sx * (x_c - 0.004), y_p, 0.9855 * H), (sx * (x_c - 0.020), y_p, 0.9905 * H), (sx * (x_c - 0.034), y_p, 0.9950 * H)]), [0.008 * SC_CLAW, 0.0055 * SC_CLAW, 0.002], segs=6, mat=MAT_GOLD)
     NB = 15  # the tail: a loop of beads over the band's front
     for k in range(NB):
         a_ = math.pi * k / (NB - 1)

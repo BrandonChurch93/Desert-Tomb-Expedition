@@ -1365,6 +1365,12 @@ def k7_displace_robe(obj, me):
                         # to nothing at K7_Q_EYE_BALL_R of the opening's outline, so a groove is left between ball and lids.
                         if Q_BALL > 0.0:
                             fw2 += Q_BALL * H * max(0.0, 1.0 - (r_ / Q_BALL_R) ** 2) ** 0.5
+                        # pass S (the lead, 11:40: "T-E's are closed lids, smooth and full, with one lid line"): one groove across the
+                        # full lid, K7_S_LIDLINE of H deep, hanging K7_S_LIDLINE_Z of the opening's half height under its corners
+                        if ev("K7_S_LIDLINE", "0") > 0.0:
+                            _u2 = min(1.0, ((lat - EL_) / EA) ** 2)
+                            _dl = (zl - (EZ_ - ev("K7_S_LIDLINE_Z", "0.5") * EB * (1.0 - _u2))) / ev("K7_S_LIDLINE_S", "0.0008")
+                            fw2 -= ev("K7_S_LIDLINE", "0") * H * math.exp(-_dl * _dl) * (1.0 - sm(0.75, 1.0, r_))
                     else:
                         fw2 = fw + E_LID * H * (1.0 - sm(1.0, 1.6, r_)) * (1.0 if zl > EZ_ else 0.35)
                     # pass Q: the whole eye, lids and ball, set forward by K7_Q_EYE_FWD of H (the brow's overhang past it lower)
@@ -1485,6 +1491,19 @@ def k7_displace_robe(obj, me):
                 v.co.y = cy + math.copysign(l2 * H, v.co.y - cy)
                 nf += 1
             print("[king7] pass O: head's outline laid on T-E's rows,", nf, "vertices; half widths before:", " ".join("%.4f" % c for c in cur[4:32:2]))
+        # pass S (the lead, 11:40: "the ears are thick lumps fused to the cheeks ... T-E's stand out from the head"): the ear's inner
+        # part, where it faces the front, is set back by K7_S_CONCHA of H (most at K7_S_CONCHA_L of H off the mid line), so the cheek's
+        # edge stands before it and the ear's own rim stands round a hollow.
+        if ev("K7_S_CONCHA", "0") > 0.0:
+            bm.normal_update()
+            _nc = 0
+            for v in bm.verts:
+                zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
+                if 0.838 < zl < 0.890 and 0.046 < lat < 0.072 and v.normal.x * FDIR > 0.15:
+                    _wz = sm(0.840, 0.848, zl) * (1.0 - sm(0.878, 0.888, zl))
+                    v.co.x -= FDIR * ev("K7_S_CONCHA", "0") * H * _wz * math.exp(-((lat - ev("K7_S_CONCHA_L", "0.056")) / ev("K7_S_CONCHA_S", "0.0045")) ** 2)
+                    _nc += 1
+            print("[king7] pass S: ears' inner part set back on", _nc, "vertices")
         if ev("K7_FJ_EASE_N", "0") > 0.0:  # the nose's base (its nostrils stood ragged)
             def w_nose(v):
                 zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
