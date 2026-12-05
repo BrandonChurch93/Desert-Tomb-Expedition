@@ -2,3 +2,15 @@ pass N, after the lead's note of 3:59 (order: a shoulders rounded, b arms, c ban
 New by env: K7_N_SH_ROUND / K7_N_SH_EASE (bake: the cap's level sections drawn onto a half ellipse, cap and upper arm eased),
 K7_N_WRIST_PAST (build: each wrist past the mid line), K7_CELL_W / K7_ROW_P (bake: the scales' size), K7_N_BAND_RIM, K7_N_INSTEP.
 Try N5: a + b + c + d together (separate places on the figure, each judged in its own pair).
+04:18 tries N5-N7 (grey clay, pairs beside T-E, unmarked):
+- N5: wrists 0.024 H past the mid line: the fists stood at the body's sides (0.097 H off); MEASURED hand 0.099 H from wrist to
+  fingers' front against T-E's fist about 0.055 H -> K7_N_HAND_LEN (the hand shortened along its own axis).
+- READ in the shoulder pair: T-E's bare shoulder is a ball, 0.762 H at 0.072 off the mid line, 0.749 at 0.100, 0.7435 at 0.115,
+  0.733 at 0.128, 0.720 at 0.134, 0.707 at 0.1385. The rows used above 0.745 H had taken T-E's blade tips for shoulders.
+  -> K7_N_SH_TOP (columns scaled from 0.66 H onto that line; N6 by 0.002 H bins threw spikes, N7 by 0.006 H bins, 3 rounds: clean).
+- N6 face (jaw drawn in 0.14, chin 0.30, by depth): too far, chin a box, crease on the neck. N7 (0.045 / 0.20): nearer; the
+  chin's middle kept its breadth (box) -> the chin drawn in whole; the front weight fades over 0.799-0.806 H.
+- scales (point f): pass M's front film beside T-E, robe crop: row pitch 67 px against 67, across 70 against 68: the film's scales
+  stand at T-E's size already (the sheet's 0.0265 x 0.0237 H). The clay's relief only looked coarser. Not changed.
+- hem pair N7: T-E's hem line at 0.089 H (picture), ours' seam 0.110; T-E's block 0.165 H broad at its top, 0.179 at 0.03 H,
+  0.190 at the floor -> K7_HEM_NEW 0.315 m, K7_L_ANKLE 0.10, K7_L_BLOCK_OUT -0.05, K7_L_FLARE 0.055 (power 1.6).

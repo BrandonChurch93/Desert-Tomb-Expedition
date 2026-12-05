@@ -890,6 +890,49 @@ def k7_displace_robe(obj, me):
             w_ = 1.0 if (lat > 0.078 and zl < 0.845) else 1.0 - sm(0.790, 0.806, zl)
             v.co.y = cy + (v.co.y - cy) * (1.0 + (N_BROAD - 1.0) * w_)
         print("[king7] pass N: broader under the neck", N_BROAD)
+    # pass N, the lead's note of 3:59, point a. READ in T-E's crop beside the clay (unmarked pair, by the pictures' own heights): the
+    # bare shoulder's upper outline is a ball: 0.762 H at 0.072 H off the mid line (the collar plate's edge), 0.749 at 0.100,
+    # 0.7435 at 0.115, 0.733 at 0.128, 0.720 at 0.134, 0.707 at 0.1385. Ours ran level at 0.765 out to 0.100 and fell from there in
+    # one straight chamfer (0.720 at 0.128): the square pad. The rows used so far above 0.745 H had taken T-E's blade tips for his
+    # shoulders. K7_N_SH_TOP (0..1): each upright column outside the strap is scaled from 0.66 H so that its top lies on T-E's line.
+    N_SHT = float(os.environ.get("K7_N_SH_TOP", "0"))
+    if N_SHT > 0.0:
+        TL = [(0.072, 0.762), (0.100, 0.749), (0.115, 0.7435), (0.128, 0.733), (0.134, 0.720), (0.1385, 0.707), (0.143, 0.672)]
+        TDZ = float(os.environ.get("K7_N_SH_TOP_DZ", "0"))
+
+        def t_top(l_):
+            if l_ <= TL[0][0]:
+                return TL[0][1] + TDZ
+            for (l0_, z0_), (l1_, z1_) in zip(TL, TL[1:]):
+                if l_ <= l1_:
+                    return z0_ + (z1_ - z0_) * (l_ - l0_) / (l1_ - l0_) + TDZ
+            return TL[-1][1] + TDZ
+        ZB_ = 0.66
+        selt = [v for v in bm.verts if ZB_ < (v.co.z + 2.8) / H < 0.80 and abs(v.co.y - cy) / H > 0.070 and (v.co.x - axx) * FDIR < ARM_D0]
+        BW_ = 0.006
+        nbt = 14
+        for sg_ in (-1.0, 1.0):
+            side_ = [v for v in selt if (v.co.y - cy) * sg_ > 0.0]
+            for _ in range(int(float(os.environ.get("K7_N_SH_TOP_IT", "3")))):  # measured again and laid again: the columns' tops are read in 0.006 H bins
+                tops = [0.0] * nbt
+                for v in side_:
+                    i_ = min(nbt - 1, int((abs(v.co.y - cy) / H - 0.070) / BW_))
+                    tops[i_] = max(tops[i_], (v.co.z + 2.8) / H)
+                for i_ in range(nbt):  # an empty column takes its neighbour's top
+                    if tops[i_] == 0.0:
+                        tops[i_] = tops[i_ - 1] if i_ > 0 else 0.0
+                for v in side_:
+                    lat = abs(v.co.y - cy) / H
+                    zl = (v.co.z + 2.8) / H
+                    f_ = min(nbt - 1.0, max(0.0, (lat - 0.070) / BW_ - 0.5))
+                    i_ = min(nbt - 2, int(f_))
+                    tp = tops[i_] + (tops[i_ + 1] - tops[i_]) * min(1.0, f_ - i_)
+                    if tp <= ZB_ + 0.01 or zl <= ZB_:
+                        continue
+                    k_ = (max(ZB_ + 0.004, t_top(lat)) - ZB_) / (tp - ZB_)
+                    k_ = 1.0 + (min(1.12, max(0.3, k_)) - 1.0) * N_SHT * sm(0.074, 0.090, lat)
+                    v.co.z = (ZB_ + (zl - ZB_) * k_) * H - 2.8
+        print("[king7] pass N: shoulders' tops laid on T-E's line", len(selt))
     HEAD_K, SH_K, CHIN_DN = float(os.environ.get("K7_HEAD_K", "1.0")), float(os.environ.get("K7_SH_K", "1.0")), float(os.environ.get("K7_CHIN_DN", "0.0")) * H
     # pass I (lead's note, 8:17 PM): T-E's foot block is rounded with the feet suggested in it; ours stood as a plain drum. On the
     # block's front two low swells (the feet, K7_FEET share of H forward, each 0.042 H off the mid line) with a shallow cleft
@@ -1266,6 +1309,7 @@ def k7_displace_robe(obj, me):
         if NA_E > 0.0 or NA_J > 0.0:
             EAR_L0, EAR_OUT, EAR_K, EAR_TOP = ev("K7_FJ_EAR_L0", "0.056"), ev("K7_FJ_EAR_OUT", "1.3"), ev("K7_FJ_EAR_K", "0.85"), ev("K7_FJ_EAR_TOP", "0.884")
             NA_C = ev("K7_FJ_NARROW_C", str(NA_J))
+            NA_FR, NA_F0, NA_F1 = ev("K7_FJ_NARROW_FRONT", "0"), ev("K7_FJ_NARROW_F0", "0.55"), ev("K7_FJ_NARROW_F1", "0.75")
             EAR_TUCK = ev("K7_FJ_EAR_TUCK", "0")
             nn = 0
             for v in bm.verts:
@@ -1277,8 +1321,10 @@ def k7_displace_robe(obj, me):
                 if lat > 0.082:
                     continue
                 na_j = NA_J + (NA_C - NA_J) * (1.0 - sm(0.808, 0.835, zl))  # the jaw tapers on to a narrow chin
-                a_ = NA_E * (1.0 - sm(0.884, 0.906, zl)) * sm(0.845, 0.875, zl) + na_j * (1.0 - sm(0.845, 0.875, zl)) * sm(ev("K7_FJ_NARROW_Z0", "0.797"), ev("K7_FJ_NARROW_Z1", "0.806"), zl)  # pass K: the neck keeps its breadth (Z0, Z1 by env)
+                a_ = NA_E * (1.0 - sm(0.884, 0.906, zl)) * sm(0.845, 0.875, zl) + na_j * (1.0 - sm(0.845, 0.875, zl)) * max(sm(ev("K7_FJ_NARROW_Z0", "0.797"), ev("K7_FJ_NARROW_Z1", "0.806"), zl), NA_FR * sm(0.799, 0.806, zl) * sm(NA_F0, NA_F1, ((v.co.x - axx) * FDIR - dmin) / (dmax - dmin)))  # pass K: the neck keeps its breadth (Z0, Z1 by env); pass N: the chin's front is drawn in with the jaw all the same (K7_FJ_NARROW_FRONT, by depth), the neck behind it is not
                 keep = (1.0 - sm(0.862, 0.870, zl)) * (1.0 - sm(0.010, 0.024, lat))  # the nose and the mouth keep their breadth
+                if NA_FR > 0.0:
+                    keep *= sm(0.812, 0.822, zl)  # pass N: the chin is drawn in whole (kept broad at its middle it stood as a box)
                 a_ *= 1.0 - keep
                 ear = sm(0.818, 0.826, zl) * (1.0 - sm(0.888, 0.894, zl))
                 if lat > 0.044:  # the ear and its lobe, shortened toward the ear's middle (the lobe's inner part with it)

@@ -283,7 +283,9 @@ def pose(rig, P):
             ang = math.atan2(ac.cross(dd).dot(ax), ac.dot(dd))
             rot_bone_world(rig, f"hand_{side}", Quaternion(ax, ang))
         # the sheet's fists are broad and blocky, taller than the forearm is thick (by eye; no measure): the hand and its fingers are made larger
-        rig.pose.bones[f"hand_{side}"].scale = (HAND_SCALE, HAND_SCALE, HAND_SCALE)
+        # pass N, point b: the hand stood 0.099 H from the wrist to the fingers' front (T-E's fist about 0.055 H): K7_N_HAND_LEN
+        # shortens the hand and its fingers along the hand's own axis (the bone's Y), the breadth across the knuckles stays.
+        rig.pose.bones[f"hand_{side}"].scale = (HAND_SCALE, HAND_SCALE * float(os.environ.get("K7_N_HAND_LEN", "1.0")), HAND_SCALE)
         bpy.context.view_layer.update()
         # close the fingers round the handle: turn each joint about the knuckle line, toward the palm
         i0, _ = bone_pts(rig, f"index_01_{side}")
