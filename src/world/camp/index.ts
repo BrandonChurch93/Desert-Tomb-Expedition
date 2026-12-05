@@ -295,7 +295,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 12) paler and less yellow (S01's straw: 46.8 light at chroma 29.4; ours 39.3 and 39.3)
   // (round 13) duller (S01's straw: chroma 29.4; ours 40.5)
   // (round 14) duller and darker (the straw stood 13.0 L* and 11.4 C* over S01's once it lay in piles in the sun)
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.31, 0.335, 0.45));
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.3, 0.335, 0.5));
   // (round 6) the map and the rolls: tan paper, as in S01 (they drew near white in the sun)
   // (round 8) a little deeper and less yellow
   // (round 11) paler than the table's top, so that the spread map is seen on it

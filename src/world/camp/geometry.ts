@@ -778,14 +778,15 @@ export function buildCratesAndCansGeometry(
       for (const zSign of [-1, 1]) {
         woodParts.push({
           // round 13: split, worn ends, each board warped a little more out of true
-          geometry: splitBoardEnds(plankGeometry(w - 2 * inset, bh, wallT, 'x', rand), 'x', 'y', rand, 0.07, 0.05),
-          matrix: toWorld(makeTransform(jit(0.006), sy + jit(0.004), zSign * (d * 0.5 - inset - wallT * 0.5 + jit(0.005)), jit(0.02), 0, jit(0.016))),
+          // round 14: the worn ends take 1.2 cm off a board's breadth at most (5 cm opened wide tapering gaps between the boards)
+          geometry: splitBoardEnds(plankGeometry(w - 2 * inset, bh, wallT, 'x', rand), 'x', 'y', rand, 0.07, 0.012),
+          matrix: toWorld(makeTransform(jit(0.006), sy + jit(0.003), zSign * (d * 0.5 - inset - wallT * 0.5 + jit(0.005)), jit(0.02), 0, jit(0.006))),
         });
       }
       for (const xSign of [-1, 1]) {
         const x = xSign * (w * 0.5 - inset - wallT * 0.5);
         if (k < NB - 1) {
-          woodParts.push({ geometry: splitBoardEnds(plankGeometry(wallT, bh, endLen, 'z', rand), 'z', 'y', rand, 0.02, 0.04), matrix: toWorld(makeTransform(x, sy + jit(0.003), 0, jit(0.012), 0, 0)) });
+          woodParts.push({ geometry: splitBoardEnds(plankGeometry(wallT, bh, endLen, 'z', rand), 'z', 'y', rand, 0.02, 0.012), matrix: toWorld(makeTransform(x, sy + jit(0.003), 0, jit(0.012), 0, 0)) });
         } else {
           // the upper board with its hand-hole: two lengths beside the hole, a strip over it and one under it
           const holeW = 0.13;
