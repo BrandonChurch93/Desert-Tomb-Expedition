@@ -42,7 +42,7 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 46.0,
+  rayGain: 34.0,
   rayLengthM: 5.2,
   /** The rays' slant below level, as a tangent. LOOK's left rays 51.2 degrees, right rays 42.7 (measured); the
    *  tangents of those. Ours, drawn at 49.0 and 41.3, measured 43.8 (weak) and 40.0 by the same rule. */
@@ -231,7 +231,7 @@ const FRAG = /* glsl */ `
       // its edge wanders with the drifting dust, and inside it the light stands in thin streaks of uneven strength
       float da = ang - atan(slant) + 0.16 * (n - 0.5);
       float rr = r2 * ir;
-      float s1 = (0.2 + 0.8 * pow(0.55 * tri(ang * 12.0 + fi * 0.37 + 0.004 * uTimeS) + 0.45 * tri(ang * 19.0 - fi * 0.61 - 0.003 * uTimeS), 2.4)) * (0.4 + 1.2 * n2);
+      float s1 = (0.3 + 0.7 * pow(0.55 * tri(ang * 12.0 + fi * 0.37 + 0.004 * uTimeS) + 0.45 * tri(ang * 19.0 - fi * 0.61 - 0.003 * uTimeS), 1.7)) * (0.55 + 0.9 * n2);
       float sheaf = exp(-da * da / 0.05) * step(0.0, inwardM) * exp(-d.z * d.z / 0.85);
       float spent = smoothstep(uRay.y, 0.45 * uRay.y, rr);
       float hang = mix(0.6, 1.0, smoothstep(-78.5, -82.5, P.z)) * smoothstep(0.25, 0.95, P.x * sgn);
