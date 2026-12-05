@@ -40,7 +40,7 @@ export const GALLERY_POLISH = {
   /** Foreground: share of the floor's light left nearest the entrance, and the z span over which it comes back. */
   foreKeep: 1.0,
   /** Round 23A: the glow of a burning torch on the rim of its own bowl (linear, added). */
-  bowlGlow: 0.55,
+  bowlGlow: 0.1,
   foreFromZ: -71.0,
   foreToZ: -77.6,
   /** Upper shade: share of light left on the ceiling, beams, wall tops and capitals, and the heights it fades over. */
@@ -96,7 +96,7 @@ export const GALLERY_POLISH = {
   farBounceReachM: 10.0,
   farBounceAngle: 0.5,
   /** The hot streak down a lit torch's own pillar: strength, how tight across the shaft, the height it is hottest at. */
-  pillarStreakStrength: 1.8,
+  pillarStreakStrength: 1.5,
   pillarStreakTight: 36.0,
   pillarStreakY: -0.9,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
@@ -877,7 +877,7 @@ export function applyGalleryUpperShade(
       float guEntr = smoothstep( -77.0, -74.0, vGalleryUp.z );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '2.6 + 0.35 * guEntr + 2.4' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), ${soffit ? '0.5 + 0.4' : '0.7'} * guPool ), guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '4.0 + 0.35 * guEntr + 3.6' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), ${soffit ? '0.5 + 0.4' : '0.7'} * guPool ), guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -903,7 +903,7 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
         gcPool += uUpTorch[ i ].z * exp( - dot( gcd, gcd ) / 2.6 );
       }
       gcPool = min( gcPool, 1.0 );
-      outgoingLight *= mix( vec3( 1.0 ), ( 2.0 + 2.6 * gcPool ) * vec3( 1.1, 0.9, 0.58 ), gcSide );
+      outgoingLight *= mix( vec3( 1.0 ), ( 3.2 + 3.8 * gcPool ) * vec3( 1.1, 0.9, 0.58 ), gcSide );
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
       // (and it fades to black down the hall sooner than the stone beside it)
@@ -971,8 +971,8 @@ export function applyGalleryBowlGlow(material: THREE.MeshStandardMaterial, unifo
         vec2 gbd = vGalleryBowl.xz - vec2( uBowlTorch[ i ].x / ${P.poolInsetShare.toFixed(3)}, uBowlTorch[ i ].y );
         gbLit += uBowlTorch[ i ].z * step( dot( gbd, gbd ), 0.2 );
       }
-      float gbRim = smoothstep( -1.7, -1.08, vGalleryBowl.y ) * ( 1.0 - smoothstep( -0.95, -0.8, vGalleryBowl.y ) );
-      outgoingLight += vec3( 1.0, 0.5, 0.15 ) * ( ${P.bowlGlow.toFixed(3)} * min( gbLit, 1.0 ) * gbRim * gbRim );
+      float gbRim = smoothstep( -1.4, -1.08, vGalleryBowl.y ) * ( 1.0 - smoothstep( -0.95, -0.8, vGalleryBowl.y ) );
+      outgoingLight += vec3( 1.0, 0.42, 0.1 ) * ( ${P.bowlGlow.toFixed(3)} * min( gbLit, 1.0 ) * gbRim * gbRim );
     }`,
     { uBowlTorch: uniforms.uPoolTorch },
     'uniform vec3 uBowlTorch[ 16 ];',
@@ -1171,7 +1171,7 @@ const WEB_FRAG = /* glsl */ `
     float a = 0.0;
     float seed = floor( vWorld.z * 0.31 ) + step( 0.0, vWorld.x ) * 17.0;
     if ( vKind > 1.5 ) {
-      a = mix( 0.9, 1.0, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
+      a = mix( 0.74, 0.86, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
     } else if ( vKind < 0.5 ) {
       // strands hung from capital to capital, each with its own sag, a few short filaments between them
       float u = vUv.x;
@@ -1243,7 +1243,7 @@ const WEB_FRAG = /* glsl */ `
     if ( a < 0.004 ) discard;
     // the threads themselves catch the fire; the film between them stays dim
     // old cloth thick with dust is paler and greyer than a thread that catches the flame
-    gl_FragColor = vec4( mix( uColor, vec3( 0.86, 0.74, 0.58 ), gwCloth ) * a * ( 0.9 + 0.2 * a ), a );
+    gl_FragColor = vec4( mix( uColor, vec3( 0.72, 0.57, 0.38 ), gwCloth ) * a * ( 0.9 + 0.2 * a ), a );
   }
 `;
 
