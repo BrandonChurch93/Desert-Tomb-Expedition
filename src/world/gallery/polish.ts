@@ -20,8 +20,8 @@ export const GALLERY_POLISH = {
   // round 25A: the floor's sheets of d069bfee are about twice as bright on the floor as the ones before them
   // round 28A: LOOK's front floor is dark (bottom quarter L* 31.5, ours 39.4 on the floor's 7433fd53): less of the
   // sheets' light between the pools and at their middles
-  poolLow: 0.3,
-  poolHigh: 0.72,
+  poolLow: 0.31,
+  poolHigh: 0.61,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
   // round 28A: 0.58 -> 0.4 (the carried torch alone lifted the bottom quarter 2.9 L* and 4.4 C*: part A's table)
   floorLiveDiffuseShare: 0.4,
@@ -281,6 +281,11 @@ export function applyGalleryGrounding(
           galleryPool += uPoolTorch[ i ].z * exp( - dot( gpd, gpd ) / ( 2.0 * uPoolShape.x * uPoolShape.x ) );
         }
         float galleryGround = mix( uPoolShape.y, uPoolShape.z, clamp( galleryPool, 0.0, 1.0 ) );
+        // round 28A (the lead: LOOK's foreground is dark and nearly neutral, warm only where a fire's light falls):
+        // out of the fires' pools the floor's light is what the hall throws back, cool and low; it keeps its fire
+        // colour inside a pool. No light is added: the sheets' own light, its colour held towards a cool grey.
+        float galleryWarm = mix( 0.28, 1.0, smoothstep( 0.02, 0.5, galleryPool ) );
+        galleryLight = mix( dot( galleryLight, vec3( 0.3, 0.5, 0.2 ) ) * vec3( 0.8, 0.93, 1.12 ), galleryLight, galleryWarm );
         float galleryContact = 1.0;
         for ( int i = 0; i < 16; i ++ ) {
           vec2 gq = abs( vGalleryPoolPos.xz - uPoolPlinth[ i ].xy ) - uPoolPlinth[ i ].zw;
@@ -911,10 +916,10 @@ export function applyGalleryUpperShade(
       // round 20: the walls and shafts nearest the entrance stand out of the fires' reach: darker towards it
       float guEntr = smoothstep( -77.0, -74.0, vGalleryUp.z );
       // round 28A: the upper side walls by the entrance stand dark (LOOK's upper left wall L* 7.8, ours 15.4)
-      outgoingLight *= mix( 1.0, 0.5, smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * guEntr * smoothstep( -0.6, 0.9, vGalleryUp.y ) );
+      outgoingLight *= mix( 1.0, 0.36, smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * guEntr * smoothstep( -0.6, 0.9, vGalleryUp.y ) );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '0.95 + 0.1 * guEntr + 0.75' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '1.3 + 0.1 * guEntr + 0.8' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -941,14 +946,14 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
       }
       gcPool = min( gcPool, 1.0 );
       // round 28A: LOOK's soffit bands are dark; a dim ochre over a fire only
-      outgoingLight *= mix( vec3( 1.0 ), ( 0.7 + 0.8 * gcPool ) * vec3( 1.0, 0.8, 0.5 ), gcSide );
+      outgoingLight *= mix( vec3( 1.0 ), ( 0.85 + 0.85 * gcPool ) * vec3( 1.0, 0.8, 0.5 ), gcSide );
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
       // (and it fades to black down the hall sooner than the stone beside it)
       // round 26A (the lead's note of 04:32): the ground between the stars a dim navy near grey, as LOOK's; the stars
       // keep their own gold (their colour is not taken out, only held under the fires); one gentle fall down the hall
       float gcStar = smoothstep( 0.07, 0.3, gcL );
-      vec3 gcNavy = mix( mix( vec3( gcL ), outgoingLight, 0.2 ) * vec3( 1.0, 0.92, 0.94 ) * 1.6, outgoingLight * vec3( 0.45, 0.26, 0.12 ), gcStar ) * ( 0.3 + 0.7 * smoothstep( -89.0, -76.0, vGalleryCeil.z ) );
+      vec3 gcNavy = mix( mix( vec3( gcL ), outgoingLight, 0.2 ) * vec3( 1.0, 0.92, 0.94 ) * 2.1, outgoingLight * vec3( 0.45, 0.26, 0.12 ), gcStar ) * ( 0.3 + 0.7 * smoothstep( -89.0, -76.0, vGalleryCeil.z ) );
       outgoingLight = mix( gcNavy, outgoingLight, gcSide );
     }`,
     { uBounce: uniforms.uBounce, uUpTorch: uniforms.uPoolTorch },

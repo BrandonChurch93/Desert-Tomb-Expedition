@@ -400,7 +400,7 @@ export function createGalleryTorchFires(
   const layerSpecs = [
     {
       geo: outerGeo,
-      height: 1.23,
+      height: 1.02,
       wobble: 0.115,
       base: 0xff743f,
       mid: 0xff6227,
@@ -412,7 +412,7 @@ export function createGalleryTorchFires(
     },
     {
       geo: midGeo,
-      height: 1.08,
+      height: 0.94,
       wobble: 0.095,
       base: 0xff7f4a,
       mid: 0xff682a,
@@ -424,7 +424,7 @@ export function createGalleryTorchFires(
     },
     {
       geo: lickGeo,
-      height: 1.34,
+      height: 1.08,
       wobble: 0.135,
       base: 0xff6f36,
       mid: 0xfc5c20,
@@ -436,7 +436,7 @@ export function createGalleryTorchFires(
     },
     {
       geo: lick2Geo,
-      height: 1.17,
+      height: 0.98,
       wobble: 0.128,
       base: 0xff6d32,
       mid: 0xf8581c,
@@ -450,13 +450,13 @@ export function createGalleryTorchFires(
       geo: coreGeo,
       height: 1.02,
       wobble: 0.052,
-      base: 0xffd98a,
-      mid: 0xff9a3a,
-      tip: 0xf07018,
-      opacity: 1.5,
+      base: 0xffc868,
+      mid: 0xff8c2e,
+      tip: 0xe86410,
+      opacity: 1.2,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 2.7,
+      intensityScale: 1.8,
     },
   ];
 
@@ -746,10 +746,11 @@ export function createGalleryTorchFires(
       // round 27A (the lead's note of 05:48, the flames are small): LOOK's near flame stands 0.85 of its shaft's width
       // high and about 0.71 of its holder's height; ours stood 0.57 of the shaft's width: taller and a little wider
       // round 28A (the lead: large and white-yellow beside LOOK's): narrower, the height kept
-      const widthScale = 1.12 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
+      const widthScale = 0.98 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
       // round 20: the keys' flames stand tall and licking over their bowls
       // round 25A: LOOK's flame is about one and a half times as tall as it is wide
-      const heightScale = st.stretchY * 1.52;
+      // round 28A: 1.52 -> 1.66 (the flame's height over its holder: LOOK's 0.84, ours 0.76 and 0.60)
+      const heightScale = st.stretchY * 1.66;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];
