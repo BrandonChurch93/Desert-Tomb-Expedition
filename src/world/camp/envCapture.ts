@@ -211,6 +211,11 @@ export function createCampEnvCapture(lightKey: () => string): CampEnvCapture {
     hook.visible = false;
     // the low-detail set: whatever draws and is not on the list is left out of the capture
     const keep = new Set<string>(M.captureNames);
+    // round 9: the cliff masses are drawn into the capture without their scree and small stones (a capture needs none)
+    const massGeom = (scene.getObjectByName('camp_look_cliff_masses') as THREE.Mesh | undefined)?.geometry;
+    const massCut = massGeom?.userData.campCaptureVertexCount as number | undefined;
+    const massRange = massGeom ? { start: massGeom.drawRange.start, count: massGeom.drawRange.count } : null;
+    if (massGeom && massCut) massGeom.setDrawRange(0, massCut);
     const left: THREE.Object3D[] = [];
     scene.traverse((obj) => {
       const o = obj as THREE.Object3D & { isMesh?: boolean; isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
@@ -231,6 +236,7 @@ export function createCampEnvCapture(lightKey: () => string): CampEnvCapture {
     } catch (err) {
       console.warn('[camp.look] sky capture failed:', err);
     }
+    if (massGeom && massRange) massGeom.setDrawRange(massRange.start, massRange.count);
     for (const o of left) o.visible = true;
     hook.visible = true;
     for (const t of hidden) t.visible = true;

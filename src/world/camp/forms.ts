@@ -158,7 +158,7 @@ export const CAMP_CLIFF_FACE = {
 export const CAMP_CLIFF_FORM = {
   /** the tall masses of the wall itself */
   massWidthM: [4.5, 10.0] as const,
-  massDepthM: [0.5, 5.6] as const,
+  massDepthM: [1.5, 5.6] as const,
   /** the lower buttresses and pillars before them */
   towerWidthM: [2.6, 6.0] as const,
   towerDepthM: [4.8, 8.6] as const,
@@ -218,8 +218,8 @@ export const CAMP_CLIFF_FORM = {
    */
   // round 7: fewer, wider-set joints (the wall read as cut masonry); the blocks between them barely step
   jointEveryM: 3.4,
-  jointCutM: 0.14,
-  jointHalfWidthM: 0.5,
+  jointCutM: 0.3,
+  jointHalfWidthM: 0.4,
   bedThickM: [3.5, 9.0] as const,
   partingCutM: 0.0,
   partingHalfM: 0.2,
@@ -246,16 +246,33 @@ export const CAMP_CLIFF_FORM = {
    * out or back by its own small measure, with a soft notch at each parting; now and then a ledge layer stands farther.
    */
   strataM: [0.4, 1.2] as const,
-  strataOutM: 0.035,
-  strataNotchM: 0.025,
-  strataBlendM: 0.32,
-  ledgeEvery: 8,
-  ledgeOutM: 0.12,
+  // round 9: crisper and deeper (stacked ledges; round 8's read as smeared)
+  strataOutM: 0.08,
+  strataNotchM: 0.05,
+  strataBlendM: 0.18,
+  ledgeEvery: 5,
+  ledgeOutM: 0.22,
   /** a mass's own weathering (m): two broad noises, a swell, and creases (all value noise in along-the-wall and up) */
   bodyNoiseM: [0.4, 0.1] as const,
   bodySwellM: 1.1,
   bodyCreaseM: 0.3,
   creaseMinM: 2.2,
+  /**
+   * Round 9: the main upright fissures and the large ledges as form, counted in S01 (by eye, from unmarked crops): the
+   * left massif has 5 main fissures and 2 large ledges, the right massif 6 fissures and 6 ledges. Fissures: metres from
+   * the gap's middle along the face, spaced as S01's are from its slot (cast through `camp.fit` onto the masses' front).
+   * Ledges: metres over the sand (S01's level breaks cast the same way). Beds stand back and proud by turns: above one
+   * ledge the rock steps back (a lit shelf), above the next it steps out (an overhang with its shade).
+   */
+  mainFissuresLeftM: [2.4, 5.4, 10.4, 13.4, 15.8] as const,
+  mainFissuresRightM: [5.2, 7.6, 11.1, 13.6, 16.5, 19.7] as const,
+  mainFissureHalfM: [0.45, 0.8] as const,
+  mainFissureDepthM: [1.4, 2.6] as const,
+  mainLedgesLeftM: [3.8, 8.3] as const,
+  mainLedgesRightM: [4.1, 5.5, 6.6, 7.8, 8.7, 10.1] as const,
+  mainLedgeStepM: 0.4,
+  /** round 9: lower buttresses than this are not built (one stood before the middle rock as a rounded loaf) */
+  towerMinTopM: 9,
 } as const;
 
 /**
@@ -307,17 +324,18 @@ export const CAMP_FAR_ROCK = {
   profile: [
     // (its left shoulder shows in `camp.test` as a sliver at the frame's right edge, where S01 has its far mesa;
     // through `camp.fit` it fills the frame's right to the top, and the sun stands in the notch left of it)
+    // round 9 (ruling): the corner right of the cliff's end is open sky with the sun in it; this rock stays low
+    // (before, it rose to 16.2 m and filled `camp.fit`'s corner to the frame's top)
     [29.0, 0.0],
-    [29.5, 6.2],
-    [30.4, 10.5],
-    [31.6, 15.0],
-    [34.0, 16.2],
-    // (its right flank falls outside `camp.fit`'s frame: inside the frame it drew as steps against the sky)
-    [38.6, 16.0],
-    [41.2, 10.0],
+    [29.6, 2.6],
+    [30.8, 4.2],
+    [32.5, 5.0],
+    [35.0, 4.6],
+    [38.6, 5.2],
+    [41.2, 3.2],
     [42.5, 0.0],
   ] as readonly (readonly [number, number])[],
-  maxTopM: 16.6,
+  maxTopM: 5.6,
   /** its face lies behind the layout's face line */
   outM: -1.6,
   swellM: 1.1,
@@ -488,6 +506,9 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     return out;
   };
 
+  // round 9: the scree's triangles are held back and written after the standing rock and the fallen blocks, so that the
+  // sky capture can leave the small stones out (see `campCaptureVertexCount`)
+  const late: { t: number[][]; tone: number }[] = [];
   // the faces look out of the cliff, toward the camp
   soup.flip = true;
   for (const side of [-1, 1] as const) {
@@ -517,7 +538,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
           fissures.push({ u: range(0.15, 0.85), w: range(C.fissureWidthM[0], C.fissureWidthM[1]), d: range(C.fissureDepthM[0], C.fissureDepthM[1]), h0, h1: h0 + range(5, 26), ph: range(0, 6.28) });
         }
         const alcove: [number, number, number, number, number] | null = rnd() < C.alcoveShare ? [range(0.2, 0.9), range(1.9, 3.6), range(0.6, 1.5), range(0, 0.4), range(0.6, 1)] : null;
-        if (rnd() < share) {
+        if (rnd() < share && (idBase === 0 || top >= C.towerMinTopM)) {
           list.push({ a: s, w, p, top, id, round: range(0.26, 0.5), lean: range(-0.03, 0.03), slant: range(-0.3, 0.3), tone: rnd(), benches, fissures, alcove, cw: range(0.9, 2.1), ch: range(1.4, 3.8) });
         }
         id++;
@@ -601,10 +622,33 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       const talus = (apron - hy) * 1.25 + (hy < apron ? lumps : 0);
       // round 6: the whole wall is broken rock (joints, uneven beds, blocks, broken faces); the masses stand out of it.
       // (Before, a mass's own depth was held at 0 or more and the wall between masses was level: both read as smooth slabs.)
-      const rock = best + 0.9 * brkOut + facet(sAbs, hy, side > 0 ? 7 : 0);
+      // round 9: the large ledges (beds stand back and proud by turns) and the main upright fissures (see CAMP_CLIFF_FORM)
+      let led = 0;
+      const ML = side < 0 ? C.mainLedgesLeftM : C.mainLedgesRightM;
+      for (let k = 0; k < ML.length; k++) {
+        const H = ML[k] + 0.55 * (vnoise(sAbs * 0.16, k * 3.3 + side, seed + 205) - 0.5);
+        led += (k % 2 === 0 ? -1 : 1) * C.mainLedgeStepM * (0.6 + 0.8 * h2(k, side + 7, seed + 206)) * sstep(H, H + 0.1, hy);
+      }
+      let cut = 0;
+      const MF = side < 0 ? C.mainFissuresLeftM : C.mainFissuresRightM;
+      for (let k = 0; k < MF.length; k++) {
+        const ph = k * 2.39 + (side > 0 ? 1.1 : 0);
+        const sf = MF[k] + 0.45 * Math.sin(hy * 0.19 + ph) + 0.5 * (vnoise(hy * 0.3, ph, seed + 201) - 0.5);
+        const hw = C.mainFissureHalfM[0] + (C.mainFissureHalfM[1] - C.mainFissureHalfM[0]) * h2(k, side + 3, seed + 202);
+        const dd = Math.abs(sAbs - sf);
+        if (dd >= hw) continue;
+        const dep = (C.mainFissureDepthM[0] + (C.mainFissureDepthM[1] - C.mainFissureDepthM[0]) * h2(k, side + 4, seed + 203)) * (0.6 + 0.4 * vnoise(hy * 0.12, ph * 1.7, seed + 204));
+        cut = Math.max(cut, dep * (1 - sstep(0.12 * hw, hw, dd)));
+      }
+      const rockWhole = best + 0.9 * brkOut + facet(sAbs, hy, side > 0 ? 7 : 0) + led;
+      // a fissure cuts no deeper than the rock that stands before the loaded cliff
+      cut = Math.min(cut, Math.max(0, rockWhole));
+      const rock = rockWhole - cut;
       const front = Math.max(rock, talus);
       let p = C.slotEdgeM + (C.standOutM - C.slotEdgeM) * clear + front * broken;
       let open = 0.22 + 0.78 * Math.min(1, talus > rock ? 0.9 : best > 0 ? bestOpen : 0.55 * (1 - 0.7 * inJoint));
+      // a main fissure lies in shade
+      if (talus <= rock) open *= 1 - 0.75 * sstep(0.1, 0.9, cut);
       // toward the right cliff's drawn end
       if (side > 0 && sAbs > CAMP_CLIFF_END.shallowFromM[0]) {
         // toward its end the rock stands less deep, so that its edge lies where the picture has it
@@ -697,7 +741,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
           w.multiplyScalar(0.86 + 0.24 * h2(key, i, seed + 97)).applyMatrix4(m4);
           tri.push([w.x, w.y, w.z]);
           if (tri.length === 3) {
-            soup.tri(tri[0], tri[1], tri[2], 0.85, 0.85, 0.85);
+            late.push({ t: [tri[0], tri[1], tri[2]], tone: soup.tone });
             tri.length = 0;
           }
         }
@@ -793,6 +837,16 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
   }
   box.dispose();
 
+  // round 9: what stands before here is all the sky capture draws of this geometry (rock, far rock, fallen blocks);
+  // the scree and the small stones follow
+  const captureVertexCount = soup.pos.length / 3;
+  soup.flip = false;
+  soup.loose = 0.55;
+  for (const s of late) {
+    soup.tone = s.tone;
+    soup.tri(s.t[0], s.t[1], s.t[2], 0.85, 0.85, 0.85);
+  }
+  soup.loose = 0;
   // Round 5: small stones lying on the camp's sand
   {
     const G = CAMP_GROUND_STONES;
@@ -832,7 +886,9 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     soup.loose = 0;
     ico.dispose();
   }
-  return soup.build();
+  const built = soup.build();
+  built.userData.campCaptureVertexCount = captureVertexCount;
+  return built;
 }
 
 /**
@@ -897,10 +953,11 @@ export const CAMP_DUNES: readonly (readonly [number, number, number, number, num
 
 /** Round 5: small stones lying on the camp's sand: how many, the ground they lie on (x, z from, to), their size. */
 export const CAMP_GROUND_STONES = {
-  count: 150,
+  // round 9: fewer and smaller (they read as brown dots; S01 shows a few dark specks only)
+  count: 40,
   x: [15.5, 27.5] as const,
   z: [43.5, 56.6] as const,
-  sizeM: [0.012, 0.055] as const,
+  sizeM: [0.008, 0.03] as const,
 } as const;
 
 /**
