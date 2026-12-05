@@ -1288,13 +1288,13 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
   // stretch of the cloth and did not show), and its two ends hanging down the bunch
   grid(16, 2, (u, v) => {
     const a = (u - 0.5) * Math.PI * 1.6;
-    const rc = 0.17;
+    const rc = 0.15;
     curtainShade.push(0.2);
-    return [tie[0] + Math.sin(a) * rc, tie[1] - 0.015 - 0.07 * v, halfD + tie[2] - 0.04 + Math.cos(a) * rc * 0.78];
+    return [tie[0] + Math.sin(a) * rc, tie[1] - 0.015 - 0.05 * v, halfD + tie[2] - 0.04 + Math.cos(a) * rc * 0.78];
   });
   grid(2, 4, (u, v) => {
     curtainShade.push(0.2);
-    return [tie[0] - 0.02 + 0.035 * u + 0.03 * v, tie[1] - 0.08 - 0.3 * v, halfD + tie[2] - 0.04 + 0.17 * 0.78 + 0.012 - 0.05 * v];
+    return [tie[0] - 0.02 + 0.035 * u + 0.03 * v, tie[1] - 0.08 - 0.3 * v, halfD + tie[2] - 0.04 + 0.15 * 0.78 + 0.012 - 0.05 * v];
   });
   // the rest of the right flap that stays hanging from the eave corner outside the tie
   grid(6, 10, (u, v) => {

@@ -116,7 +116,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // Camp look round 1: the table's top is weathered grey-brown in `S01`, not pale plank.
   // (round 5) warmer and lighter: under the low sun behind them the legs read as dark beams
   // (round 11) weathered grey-brown slats (the top glowed yellow: 1.3, 1.08, 0.84)
-  materials.tableWood.color.multiply(new THREE.Color().setRGB(0.82, 0.74, 0.64));
+  // (round 14) greyer (the bottom quarter's C* stood 2.2 over S01's)
+  materials.tableWood.color.multiply(new THREE.Color().setRGB(0.8, 0.74, 0.67));
   // Crate and pole wood: sun-bleached grey-brown as in `S01` (the seeded plank texture alone reads orange in this light).
   // (round 5) warm worn wood: the boards' own grain shows in the crates' shaded sides (round 4's cool grey read as dark stripes)
   // (round 7) grey-brown weathered boards, as S01 has them (round 5's warm tint read orange in the shade)
@@ -128,7 +129,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // sand's warm light on the open crate's sides is stronger (its front stood 6.8 under S01's)
   // (round 14) measured in one box on both pictures the front board stood 3.6 L* under, 4.4 C* under and 4.6 of hue
   // toward yellow of S01's: hue is the one most off. Red-brown in the boards' own colour and in the weathering's grey.
-  materials.crateWood.color.setRGB(0.66, 0.54, 0.44);
+  materials.crateWood.color.setRGB(0.8, 0.655, 0.535);
   {
     const oc = CAMP_OPEN_CRATE.centre;
     const floorY = CAMP_BOUNDS.floorLevel.toFixed(3);
@@ -149,17 +150,19 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             vec2 campWq = vec2(vCampWoodW.x + vCampWoodW.z * 0.7, vCampWoodW.y);
             float campWb = 0.6 * campWN(campWq * vec2(3.1, 9.0)) + 0.4 * campWN(campWq * vec2(11.0, 23.0) + 5.0);
             // (round 13) the plank map's own orange is held to a warm grey: weathered boards, not honey
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))) * vec3(1.1, 0.96, 0.84), 0.7);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))) * vec3(1.1, 0.96, 0.84), 0.78);
             diffuseColor.rgb *= 0.5 + 0.95 * campWb;
             // (round 14) the grain: fine dark lines along the boards (S01's boards step 3 to 5 L* finely, ours 1.2 to 1.5)
             float campGr = campWN(vec2(campWq.x * 2.3, vCampWoodW.y * 95.0)) * 0.6 + campWN(vec2(campWq.x * 5.0 + 3.0, vCampWoodW.y * 210.0)) * 0.4;
-            diffuseColor.rgb *= 0.62 + 0.76 * campGr;
+            diffuseColor.rgb *= (0.86 + 0.3 * campGr) * (1.0 - 0.45 * smoothstep(0.44, 0.62, campGr));
+            // the upper boards are the more weathered: darker toward the rim
+            diffuseColor.rgb *= 1.0 - 0.1 * smoothstep(0.2, 0.45, vCampWoodW.y - (${floorY}));
             // (round 13) splits along the grain: thin dark cracks that run along the boards and break off
             float campSpY = vCampWoodW.y * 21.0 + 0.5 * campWN(vec2(campWq.x * 1.3, floor(vCampWoodW.y * 21.0)));
             float campSplit = (1.0 - smoothstep(0.04, 0.13, abs(fract(campSpY) - 0.5))) * smoothstep(0.5, 0.62, campWN(vec2(campWq.x * 2.3 + 7.0, floor(campSpY) * 5.3)));
             diffuseColor.rgb *= 1.0 - 0.6 * campSplit;
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))) * vec3(1.02, 1.0, 0.97), 0.45 * smoothstep(0.45, 0.75, campWN(campWq * vec2(1.7, 5.0) + 13.0)));
-            diffuseColor.rgb *= 1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.14, vCampWoodW.y - (${floorY}))) * (0.5 + 0.5 * campWN(campWq * 6.0 + 29.0));
+            diffuseColor.rgb *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.14, vCampWoodW.y - (${floorY}))) * (0.5 + 0.5 * campWN(campWq * 6.0 + 29.0));
           }`,
         )
         .replace(
@@ -175,7 +178,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
         );
     };
   }
-  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v10';
+  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v13';
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
@@ -189,7 +192,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 13, the lead: "clean pale cream, taut and new") weathered grey-tan: darker and greyer walls (the roof's own
   // share in forms.ts is raised by as much, so that it stays at S01's lightness)
   // (round 14) greyer and a little redder of hue (the roof stood 2.4 C* over and 3.0 of hue toward yellow of S01's)
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.74, 0.705, 0.7));
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.73, 0.703, 0.685));
   // (round 12) stains and seams by map (the cloth read as clean smooth cream): blotches and rain runs down the cloth,
   // a dusty hem, and the upright seams of the wall's widths, all from the cloth's own place in the world
   {
@@ -215,7 +218,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             float campStain = clamp(0.75 * campBlot + 0.65 * campRun + 0.7 * campHem * (0.5 + 0.5 * campTN(campTq * 3.1)) + 0.5 * campSeam, 0.0, 0.88);
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.5, 0.46, 0.43), campStain);
             // (round 14) sun-bleached, dusty cloth: the weave's colour is held toward grey
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))) * vec3(1.03, 1.0, 0.96), 0.3);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))) * vec3(1.03, 1.0, 0.96), 0.22);
             {
               // (round 13) sewn patches: here and there a square of other cloth, a little darker or paler, with a dark
               // stitched edge
@@ -231,7 +234,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
           }`,
         );
     };
-    materials.tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_stains_v6';
+    materials.tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_stains_v7';
   }
   // (round 12) old dark brass (the lamp read as a pale yellow bottle: 0xd9ac56)
   // (round 13) browner brass (the lamp's hue stood 12.8 toward yellow of S01's)

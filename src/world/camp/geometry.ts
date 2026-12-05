@@ -863,14 +863,15 @@ export function buildCratesAndCansGeometry(
         return t * t * (3 - 2 * t);
       };
       // the bank against the far board: its face rises at the disc's own tilt to the disc's back, steeper before it
-      const faceY = hz < -0.05 ? 0.25 + (-0.17 - hz) * 0.7 : 0.166 - (hz + 0.05) * 1.25;
-      const capY = 0.2 + 0.22 * Math.max(0, 1 - Math.abs(hx - 0.3) / 0.14);
+      const faceY = (hz < -0.05 ? 0.25 + (-0.17 - hz) * 0.7 : 0.166 - (hz + 0.05) * 1.25) - 0.03;
+      const capY = 0.17 + 0.22 * Math.max(0, 1 - Math.abs(hx - 0.3) / 0.14);
       // (only under the disc: between it and the left end the bed lies low and the far board's inner face shows)
       const alongFar = sstep(0.06, 0.2, hx) * (1 - sstep(0.44, 0.58, hx));
       const bankFar = hz > farWall - 0.01 ? (Math.min(capY, faceY) - sUp - base) * alongFar : 0;
       // the bank against the left end
-      const faceL = hx < -0.46 ? 0.19 : 0.19 - (hx + 0.46) * 1.25;
-      const alongLeft = sstep(-0.1, 0.02, hz) * (1 - sstep(0.24, 0.34, hz));
+      // (a narrow wedge of stalks against the end board, not a broad bank)
+      const faceL = hx < -0.56 ? 0.185 : 0.185 - (hx + 0.56) * 2.1;
+      const alongLeft = sstep(0.0, 0.08, hz) * (1 - sstep(0.2, 0.3, hz));
       const bankLeft = (faceL - sUp - base) * alongLeft;
       const up = Math.max(0, bankFar, bankLeft);
       // a bank is tufted, not smooth
@@ -879,8 +880,9 @@ export function buildCratesAndCansGeometry(
     };
     {
       // round 14: 44 x 24 -> 60 x 32 (the banks' tufts)
-      const nx = 60;
-      const nz = 32;
+      // (48 x 26: triangles taken from the bed for the stalks on the piles)
+      const nx = 48;
+      const nz = 26;
       const bed = new THREE.PlaneGeometry(inW, inD, nx, nz);
       bed.rotateX(-Math.PI / 2);
       const bp = bed.getAttribute('position');
@@ -907,16 +909,19 @@ export function buildCratesAndCansGeometry(
     // round 6's hairs; the clumps lie every way over the bed, under and between the tools.
     for (let c = 0; c < 70; c++) {
       // round 14: half of the clumps lie on the two banks (they read as piled stalks)
-      const onHeap = c % 2 === 0;
+      // (seven in ten lie on the pile under the disc and on the wedge at the left end: piled stalks, the bed 3 cm under them)
+      const onHeap = c % 10 < 7;
       const hc = [
         [0.3, -0.12],
         [0.22, -0.18],
         [0.45, -0.1],
         [-0.52, 0.12],
         [0.36, -0.03],
-      ][c % 5];
-      const cxs = onHeap ? Math.max(-1, Math.min(1, (hc[0] + stream.range(-0.14, 0.14)) / (inW * 0.5))) : stream.range(-1, 1);
-      const czs = onHeap ? Math.max(-1, Math.min(1, (hc[1] + stream.range(-0.12, 0.12)) / (inD * 0.5))) : stream.range(-1, 1);
+        [-0.6, 0.1],
+        [-0.57, 0.2],
+      ][c % 7];
+      const cxs = onHeap ? Math.max(-1, Math.min(1, (hc[0] + stream.range(-0.1, 0.1)) / (inW * 0.5))) : stream.range(-1, 1);
+      const czs = onHeap ? Math.max(-1, Math.min(1, (hc[1] + stream.range(-0.09, 0.09)) / (inD * 0.5))) : stream.range(-1, 1);
       const yaw0 = stream.range(0, Math.PI);
       const n = 7 + Math.floor(stream.range(0, 8));
       const edge = Math.pow(Math.max(Math.abs(cxs), Math.abs(czs)), 2.6);
