@@ -738,7 +738,7 @@ export function buildKeyroomGeometry(
     for (let i = 0; i < sp.count; i++) {
       const y = sp.getY(i);
       const a = Math.atan2(sp.getZ(i), sp.getX(i));
-      const crust = Math.min(1, Math.max(0, 0.55 + 0.5 * keyroomNoise3(Math.cos(a) * 1.3, y * 3.1, Math.sin(a) * 1.3, 77)));
+      const crust = Math.min(1, Math.max(0, 0.66 + 0.46 * keyroomNoise3(Math.cos(a) * 1.3, y * 3.1, Math.sin(a) * 1.3, 77)));
       const streak = Math.max(0, keyroomNoise3(Math.cos(a) * 2.6 + 3.1, y * 1.2, Math.sin(a) * 2.6, 91) - 0.25) * 1.6;
       for (let c = 0; c < 3; c++) {
         const base = brown[c] + (green[c] - brown[c]) * crust;

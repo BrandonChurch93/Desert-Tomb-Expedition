@@ -25,7 +25,7 @@ export const KEYROOM_LOOK = {
    * white. The pool round a flame is broad in S07; the shade comes from what stands in the light's way.
    */
   /** Look round 6 (the lead: flat; spread 13.7 against S07's 20.0): 4.6 with `fireDecay` 2.7 and a bounce of 0.2: bright by the flames, dark a few steps off. */
-  torchLift: 4.6,
+  torchLift: 5.8,
   patinaMetalness: 0.22,
   patinaRoughness: 0.62,
   /** Cool grey-tan over the Blender-made ochre stone (the far wall's face toward the gallery only, since round 5). */
@@ -41,12 +41,13 @@ export const KEYROOM_LOOK = {
     wall: [0.291, 0.226, 0.14],
     floor: [0.21, 0.143, 0.075],
     shelf: [0.262, 0.205, 0.132],
-    slab: [0.27, 0.212, 0.138],
+    slab: [0.23, 0.18, 0.117],
     pedestal: [0.215, 0.168, 0.112],
     door: [0.2, 0.156, 0.102],
   } as Readonly<Record<'wall' | 'floor' | 'shelf' | 'slab' | 'pedestal' | 'door', readonly [number, number, number]>>,
   /** The bottom of the joints between the walls' facing blocks: dark. */
-  jointTint: 0x221810,
+  /** Look round 6 (joints as form, not as drawn lines): the stone's own colour in shade, not ink (round 5: 0x130f0b). */
+  jointTint: 0x5c452c,
   /** Dust lying in the floor's joints (S07): paler than the flags. */
   floorDustTint: 0x33291c,
   /** Grey clay stills: the two fires' light, white, at this share of full (so the form reads and nothing burns out). */
@@ -93,9 +94,10 @@ export const KEYROOM_LOOK = {
    */
   /**
    * A fire is a body, not a point: stone nearer than this to a torch's fire takes d²/(d²+r²) of the point light's
-   * strength (m), so the wall behind a torch glows and does not burn out to white.
+   * strength (m), so the wall behind a torch glows and does not burn out to white. Look round 6: the share is
+   * d^p/(d^p+r^p) with p the fires' own `fireDecay`, so the light is level within the fire's body at any decay.
    */
-  fireBodyRadiusM: 1.0,
+  fireBodyRadiusM: 0.8,
   /**
    * How fast the torches' light falls with distance (the power of the distance; 2 is a bare point) and where it
    * ends (m). S07's room is bright by its two flames and dark a few steps off. No light is added.
@@ -108,7 +110,7 @@ export const KEYROOM_LOOK = {
    * (three side by side, two high, of its 4 m by 3 m); each gives back this share of what the two fires throw on it.
    * No lamp: it is worked out from the two fires alone, carries their colour and goes out with them.
    */
-  wallBounceReflectance: 0.2,
+  wallBounceReflectance: 0.12,
   /** Shafts of the right torch's light in the hanging dust: where each ends and how wide it is there (m). */
   shaftTargets: [
     [-2.2, -2.1, -69.2, 0.34],
@@ -141,11 +143,11 @@ export const KEYROOM_LOOK = {
   /** Round 4: dark aged bronze, almost black-green, matt; dull pale verdigris in streaks only (S07). */
   spikeBronzeLinear: [0.17, 0.12, 0.06] as readonly [number, number, number],
   /** Look round 5 (S07): a spike darkens toward its tip by this share. */
-  spikeTipDark: 0.6,
+  spikeTipDark: 0.45,
   /** Look round 6 (S07: dull verdigris with one line of sheen; round 5's film had 10.3% green against S07's 2.9%): greyer, darker crust, a smoother skin. */
-  spikeVerdigrisLinear: [0.13, 0.25, 0.2] as readonly [number, number, number],
-  spikeStreakLinear: [0.2, 0.36, 0.3] as readonly [number, number, number],
-  spikeRoughness: 0.6,
+  spikeVerdigrisLinear: [0.15, 0.35, 0.28] as readonly [number, number, number],
+  spikeStreakLinear: [0.24, 0.45, 0.38] as readonly [number, number, number],
+  spikeRoughness: 0.52,
   /**
    * Look round 4. The bank of spikes stops the fires' light as a thing in the room does (the scene draws no shadow
    * maps): the dense part of the bank is taken as a box under the slab (this deep, set in this far from the
@@ -192,6 +194,8 @@ export const KEYROOM_LOOK = {
   recessSoot: 0.85,
   /** Look round 6 (S07, the kit): soot on the stone above each fire: the share of the stone's colour it takes at its darkest, how high it reaches and how wide it is (m). */
   fireSoot: { share: 0.72, reachM: 1.3, halfM: 0.42 },
+  /** Look round 6 (S07: dark corners): grime where two faces of the room meet (its corners, the foot of its walls, under its ceiling): the share of the stone's colour it takes at its darkest and how far it reaches (m). It only darkens. */
+  cornerGrime: { share: 0.5, reachM: 0.55 },
   /** Look round 3: pocks a thumb wide (S07's stone is pitted): how deep they stand in the hewn height (share). */
   hewnPock: 0.09,
   fireLightOutM: 0.12,
@@ -555,7 +559,7 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
     vec3 v = q - vKrWorld;
     float vv = max(dot(v, v), 1e-6);
     vec3 l = v * inversesqrt(vv);
-    sum += e * clamp(l.z, 0.0, 1.0) * clamp(dot(nW, l), 0.0, 1.0) / max(vv, 0.36);
+    sum += e * clamp(l.z, 0.0, 1.0) * clamp(dot(nW, l), 0.0, 1.0) / (vv + ${((KEYROOM_BOUNDS.width / 3) * (KEYROOM_BOUNDS.height / 2) / Math.PI).toFixed(4)}); // a patch is a face, not a point: its area over pi stands with the square of the distance
   }
   return sum * KR_BOUNCE_SHARE;
 }
@@ -567,7 +571,7 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
   float d = sqrt(d2);
   float fall = 1.0 / max(pow(d, KR_FIRE_DECAY), 0.01);
   float edge = clamp(1.0 - pow(d / KR_FIRE_REACH, 4.0), 0.0, 1.0);
-  keep = (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, fire.xyz))) * (d2 / (d2 + KR_FIRE_BODY2)) * krRecess(vKrWorld, fire.xyz) * krBank(vKrWorld, fire.xyz);
+  keep = (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, fire.xyz))) * (pow(d2, 0.5 * KR_FIRE_DECAY) / (pow(d2, 0.5 * KR_FIRE_DECAY) + pow(KR_FIRE_BODY2, 0.5 * KR_FIRE_DECAY))) * krRecess(vKrWorld, fire.xyz) * krBank(vKrWorld, fire.xyz);
   return fire.w * clamp(dot(nW, l) / d, 0.0, 1.0) * fall * edge * edge;
 }`,
       )
@@ -608,6 +612,11 @@ ${KEYROOM_TORCHES.map(
 \t\t}`,
 ).join('\n')}
 		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.fireSoot.share.toFixed(2)} * krFireSoot;
+		// look round 6: grime where two faces of the room meet (the middle one of the three distances to the room's faces)
+		vec3 krCd = min(abs(vKrWorld - vec3(${KEYROOM_BOUNDS.min[0].toFixed(3)}, ${KEYROOM_BOUNDS.floorLevel.toFixed(3)}, ${KEYROOM_BOUNDS.min[2].toFixed(3)})), abs(vec3(${KEYROOM_BOUNDS.max[0].toFixed(3)}, ${KEYROOM_BOUNDS.fixedCeilingUnderside.toFixed(3)}, ${KEYROOM_BOUNDS.max[2].toFixed(3)}) - vKrWorld));
+		float krCorner = krCd.x + krCd.y + krCd.z - min(krCd.x, min(krCd.y, krCd.z)) - max(krCd.x, max(krCd.y, krCd.z));
+		float krGrime = 1.0 - smoothstep(0.04, ${KEYROOM_LOOK.cornerGrime.reachM.toFixed(3)}, krCorner + 0.25 * (krNoise(vKrWorld * 3.3 + 80.0) - 0.5));
+		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.cornerGrime.share.toFixed(2)} * krGrime;
 	}`,
       )
       .replace(
@@ -640,7 +649,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn15';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn17';
   material.needsUpdate = true;
 }
 
@@ -712,7 +721,7 @@ float krBronzeLight(vec4 fire, vec3 nW, out float keep) {
   float d = sqrt(d2);
   float fall = 1.0 / max(pow(d, ${KEYROOM_LOOK.fireDecay.toFixed(3)}), 0.01);
   float edge = clamp(1.0 - pow(d / ${KEYROOM_LOOK.fireReachM.toFixed(3)}, 4.0), 0.0, 1.0);
-  keep = krBankWay(fire.xyz) * (d2 / (d2 + ${(KEYROOM_LOOK.fireBodyRadiusM * KEYROOM_LOOK.fireBodyRadiusM).toFixed(4)}));
+  keep = krBankWay(fire.xyz) * (pow(d2, ${(0.5 * KEYROOM_LOOK.fireDecay).toFixed(3)}) / (pow(d2, ${(0.5 * KEYROOM_LOOK.fireDecay).toFixed(3)}) + ${Math.pow(KEYROOM_LOOK.fireBodyRadiusM, KEYROOM_LOOK.fireDecay).toFixed(4)}));
   return fire.w * clamp(dot(nW, l) / d, 0.0, 1.0) * fall * edge * edge;
 }
 // the two fires' light thrown back by the wall of the way in, on the metal: the stone's own working
@@ -730,7 +739,7 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
     vec3 v = q - vKrBronzeW;
     float vv = max(dot(v, v), 1e-6);
     vec3 l = v * inversesqrt(vv);
-    sum += e * clamp(l.z, 0.0, 1.0) * clamp(dot(nW, l), 0.0, 1.0) / max(vv, 0.36);
+    sum += e * clamp(l.z, 0.0, 1.0) * clamp(dot(nW, l), 0.0, 1.0) / (vv + ${((KEYROOM_BOUNDS.width / 3) * (KEYROOM_BOUNDS.height / 2) / Math.PI).toFixed(4)}); // a patch is a face, not a point: its area over pi stands with the square of the distance
   }
   return sum * KR_BOUNCE_SHARE;
 }`,
@@ -754,6 +763,6 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_5';
+  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_7';
   material.needsUpdate = true;
 }

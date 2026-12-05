@@ -42,11 +42,11 @@ export const KEYROOM_FORMS = {
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0.004,
     /** Half the width of a joint, least and most (m): joints are uneven. */
-    jointHalfM: [0.005, 0.011] as readonly [number, number],
+    jointHalfM: [0.003, 0.008] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.006,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.014, 0.034] as readonly [number, number],
+    bevelM: [0.01, 0.026] as readonly [number, number],
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
     biteM: 0.07,
     /** How far a block's face wanders (m). */
@@ -66,7 +66,7 @@ export const KEYROOM_FORMS = {
      */
     blockToneSpan: 0.42,
     blockHueSpan: 0.12,
-    rimShade: 0.42,
+    rimShade: 0.8,
     revealTone: 0.9,
   },
   /** The floor's flagstones: share of the walls' relief, depth of a row and size of a facet (m). */
