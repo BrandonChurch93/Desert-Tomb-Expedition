@@ -445,54 +445,54 @@ function buildSingleBladeGeometry(
   parts.push({ geometry: buildCrescentSide(-1), matrix: new THREE.Matrix4() });
 
   // 2. Heavy dark squared forged bronze haft block along the top chord with squared clamps & ring shackles (S06)
-  const haftH = 0.088;
-  const haftD = 0.096;
+  const haftH = 0.098;
+  const haftD = 0.110;
   parts.push({
     geometry: pinUvs(new THREE.BoxGeometry(barHalfLen * 2, haftH, haftD), 0.14, 0.22),
-    matrix: makeTransform(0, topY + 0.012, 0),
+    matrix: makeTransform(0, topY + 0.014, 0),
   });
   // Stepped squared forged bronze end-blocks & centre reinforcement block
   for (const ex of [-barHalfLen, barHalfLen]) {
     parts.push({
-      geometry: pinUvs(new THREE.BoxGeometry(0.064, haftH * 1.14, haftD * 1.14), 0.14, 0.22),
-      matrix: makeTransform(ex, topY + 0.012, 0),
+      geometry: pinUvs(new THREE.BoxGeometry(0.068, haftH * 1.14, haftD * 1.14), 0.14, 0.22),
+      matrix: makeTransform(ex, topY + 0.014, 0),
     });
   }
   parts.push({
-    geometry: pinUvs(new THREE.BoxGeometry(0.15, haftH * 1.16, haftD * 1.16), 0.14, 0.22),
-    matrix: makeTransform(0, topY + 0.012, 0),
+    geometry: pinUvs(new THREE.BoxGeometry(0.16, haftH * 1.16, haftD * 1.16), 0.14, 0.22),
+    matrix: makeTransform(0, topY + 0.014, 0),
   });
   // Squared shackle clamp collars & forged chain-attachment ring shackles at sx = +/-0.56 (S06)
   for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: pinUvs(new THREE.BoxGeometry(0.11, haftH * 1.24, haftD * 1.24), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.012, 0),
+      geometry: pinUvs(new THREE.BoxGeometry(0.115, haftH * 1.24, haftD * 1.24), 0.14, 0.22),
+      matrix: makeTransform(sx, topY + 0.014, 0),
     });
     // Forged shackle eye-ring atop the squared clamp where each iron chain meets the haft
     parts.push({
       geometry: pinUvs(new THREE.TorusGeometry(0.060, 0.019, 7, 14), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.116, 0),
+      matrix: makeTransform(sx, topY + 0.120, 0),
     });
   }
 
-  // 3. Low-profile weathered bronze half-disc hub tucked under the squared haft + inlaid low radial rays (S06)
+  // 3. Sculpted 3D gold half-sun hub in relief under the thick spine + 11 raised 3D radial sun-ray ribs (S06)
   for (const face of [-1, 1]) {
-    const hubRadius = 0.20;
+    const hubRadius = 0.205;
     const hubShape = new THREE.Shape();
     hubShape.moveTo(-hubRadius, 0);
     hubShape.lineTo(hubRadius, 0);
-    for (let i = 0; i <= 16; i++) {
-      const a = (i / 16) * Math.PI;
+    for (let i = 0; i <= 14; i++) {
+      const a = (i / 14) * Math.PI;
       hubShape.lineTo(Math.cos(a) * hubRadius, -Math.sin(a) * hubRadius);
     }
     hubShape.closePath();
     const hubGeo = new THREE.ExtrudeGeometry(hubShape, {
-      depth: 0.008,
+      depth: 0.018,
       bevelEnabled: true,
-      bevelThickness: 0.005,
-      bevelSize: 0.012,
+      bevelThickness: 0.012,
+      bevelSize: 0.016,
       bevelSegments: 2,
-      curveSegments: 16,
+      curveSegments: 14,
     });
     const hubPos = hubGeo.getAttribute('position');
     const hubUv = hubGeo.getAttribute('uv');
@@ -508,34 +508,29 @@ function buildSingleBladeGeometry(
       matrix: makeTransform(
         0,
         topY - 0.022,
-        face > 0 ? innerHalfThick : -(innerHalfThick + 0.008),
+        face > 0 ? innerHalfThick : -(innerHalfThick + 0.018),
       ),
     });
-    // Forged stepped half-ring collar framing the weathered bronze hub
+    // Forged stepped half-ring collar framing the gold half-sun hub
     parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(hubRadius + 0.010, 0.012, 5, 16, Math.PI), 0.18, 0.24),
-      matrix: makeTransform(0, topY - 0.022, face * (innerHalfThick + 0.010), 0, 0, Math.PI),
-    });
-    // Inner boss ring so hub has real sculptural relief, never a flat yellow disc
-    parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(hubRadius * 0.52, 0.009, 5, 12, Math.PI), 0.18, 0.24),
-      matrix: makeTransform(0, topY - 0.022, face * (innerHalfThick + 0.013), 0, 0, Math.PI),
+      geometry: pinUvs(new THREE.TorusGeometry(hubRadius + 0.012, 0.014, 5, 14, Math.PI), 0.50, 0.10),
+      matrix: makeTransform(0, topY - 0.022, face * (innerHalfThick + 0.014), 0, 0, Math.PI),
     });
 
-    // 15 inlaid low-profile radial sun rays (shallow hammered relief, scratched & dull in film, S06)
+    // 15 raised sculpted 3D radial sun-ray prisms alternating long & short, catching warm firelight (S06)
     const rayCount = 15;
     for (let r = 0; r < rayCount; r++) {
       const frac = (r + 0.5) / rayCount;
       const a = Math.PI * 0.07 + frac * Math.PI * 0.86;
       const isPrimary = (r & 1) === 0;
       const rStart = hubRadius + 0.012;
-      const rEnd = bladeDepth * (isPrimary ? 0.84 : 0.72);
+      const rEnd = bladeDepth * (isPrimary ? 0.86 : 0.74);
       const rLen = rEnd - rStart;
       const midR = (rStart + rEnd) * 0.5;
       const rx = Math.cos(a) * midR;
       const ry = topY - 0.022 - Math.sin(a) * midR;
       const rayGeo = pinUvs(
-        new THREE.CylinderGeometry(0.004, isPrimary ? 0.016 : 0.011, rLen, 3),
+        new THREE.CylinderGeometry(0.004, isPrimary ? 0.022 : 0.015, rLen, 3),
         0.5,
         0.10,
       );
@@ -544,13 +539,13 @@ function buildSingleBladeGeometry(
         matrix: makeTransform(
           rx,
           ry,
-          face * (innerHalfThick + 0.004),
+          face * (innerHalfThick + 0.008),
           0,
           0,
           -(a + Math.PI * 0.5),
           1.0,
           1.0,
-          0.38,
+          0.95,
         ),
       });
     }
@@ -647,24 +642,23 @@ export function buildBridgeGeometry(
     buildMappedWall(BRIDGE_SOLIDS.leftWall.centre, BRIDGE_SOLIDS.leftWall.size);
     buildMappedWall(BRIDGE_SOLIDS.rightWall.centre, BRIDGE_SOLIDS.rightWall.size);
 
-    // 6 staggered rough-hewn stone courses descending continuously into the chasm pit on far pit wall (z = -63.48) & near pit wall (z = -56.02)
-    const pitHeights = [0.54, 0.56, 0.60, 0.62, 0.66, 0.68];
-    let pitY = -3.54;
-    for (let r = 0; r < pitHeights.length; r++) {
-      const ph = pitHeights[r];
-      const cy = pitY - ph * 0.5;
-      pitY -= ph;
-      const cols = r % 2 === 0 ? 6 : 5;
-      const bw = 5.44 / cols;
-      for (let c = 0; c < cols; c++) {
-        const cx = -2.72 + (c + 0.5) * bw;
-        const rel = 0.014;
-        addBox(parts, [cx, cy, -63.495 + rel * 0.5], [bw - 0.014, ph - 0.008, rel]);
-        if (r < 4) {
-          addBox(parts, [cx, cy, -56.005 - rel * 0.5], [bw - 0.014, ph - 0.008, rel]);
+    // Continuous world-mapped sandstone pit walls descending smoothly into black chasm (NO grey mini-bricks!)
+    const buildMappedPitWall = (cz: number) => {
+      const box = new THREE.BoxGeometry(5.50, 4.0, 0.04, 6, 8, 1);
+      const pos = box.getAttribute('position');
+      const uv = box.getAttribute('uv');
+      if (pos && uv) {
+        for (let i = 0; i < pos.count; i++) {
+          const wx = pos.getX(i);
+          const wy = pos.getY(i) - 5.50;
+          uv.setXY(i, (wx + 2.75) / 2.60, (wy + 15.5) / 2.60);
         }
+        uv.needsUpdate = true;
       }
-    }
+      parts.push({ geometry: box, matrix: makeTransform(0, -5.50, cz) });
+    };
+    buildMappedPitWall(-63.48);
+    buildMappedPitWall(-56.02);
 
     // Subtle stone stringcourse along both walls at upper gallery cornice
     for (const sx of [-1, 1]) {
@@ -672,8 +666,8 @@ export function buildBridgeGeometry(
     }
 
     const geo = mergeGeometryParts(parts);
-    // Architectural fire-driven shade vertex colors: warm firelit mid-wall, soot above the fires & streaks below,
-    // darker into top corners, and stone courses running smoothly down into the dark pit (matching S06).
+    // Dramatic S06 fire-pool light shape: two bright fire pools at z=-64, walls fading steeply upward,
+    // toward the camera, and into pure black in the chasm below y=-3.5!
     const posAttr = geo.getAttribute('position');
     if (posAttr) {
       const colors = new Float32Array(posAttr.count * 3);
@@ -681,42 +675,42 @@ export function buildBridgeGeometry(
         const vx = posAttr.getX(i);
         const vy = posAttr.getY(i);
         const vz = posAttr.getZ(i);
-        // Pit masonry courses run down continuously and fade smoothly into deep dark by y = -7.2
+        // Chasm walls sink rapidly into pure black below y = -3.50 (black by y = -5.80, S06)
         const pitFactor =
           vy >= -3.50
             ? 1.0
-            : vy <= -7.20
-              ? 0.012
-              : 0.012 + 0.988 * Math.pow((vy - -7.20) / 3.70, 1.55);
-        // Stronger darkening into the upper walls and top corners (y > -1.0, S06)
+            : vy <= -5.80
+              ? 0.004
+              : 0.004 + 0.996 * Math.pow((vy - -5.80) / 2.30, 2.20);
+        // Walls fade upward above the fires into dark upper corners (y > -1.30, S06)
         const topFactor =
-          vy <= -1.00
+          vy <= -1.30
             ? 1.0
-            : vy >= 2.10
-              ? 0.09
-              : 0.09 + 0.91 * Math.pow((2.10 - vy) / 3.10, 1.95);
-        // Near-threshold framing falloff toward the camera (z > -60.2, S06)
+            : vy >= 1.80
+              ? 0.06
+              : 0.06 + 0.94 * Math.pow((1.80 - vy) / 3.10, 2.15);
+        // Strong near-camera falloff toward the threshold (z > -61.5, S06 — keeps W2 beside fire brighter than W3 near camera!)
         const nearFactor =
-          vz <= -60.2
+          vz <= -61.5
             ? 1.0
             : vz >= -54.0
-              ? 0.16
-              : 0.16 + 0.84 * Math.pow((-54.0 - vz) / 6.2, 1.45);
-        // Soot darkening plume on the side walls above the two fire bowls (z around -64.0, y in [-1.6, +2.0])
+              ? 0.14
+              : 0.14 + 0.86 * Math.pow((-54.0 - vz) / 7.5, 1.85);
+        // Soot darkening plume on the side walls above the two fire bowls (z around -64.0, y in [-1.5, +2.0])
         const dzFire = Math.abs(vz - -64.0);
         const sootPlume =
-          Math.abs(vx) > 2.50 && vy > -1.6 && vy < 2.2 && dzFire < 1.80
-            ? 1.0 - 0.42 * Math.exp(-dzFire * dzFire * 0.95) * Math.sin(((vy + 1.6) / 3.8) * Math.PI)
+          Math.abs(vx) > 2.50 && vy > -1.5 && vy < 2.2 && dzFire < 1.80
+            ? 1.0 - 0.36 * Math.exp(-dzFire * dzFire * 0.95) * Math.sin(((vy + 1.5) / 3.7) * Math.PI)
             : 1.0;
-        // Darker top-corner vignette near z in [-65..-61] & [-57..-54] above y = -0.4
+        // Darker top-corner vignette
         const cornerDark =
-          vy > -0.4
-            ? 1.0 - 0.28 * Math.min(1, (vy + 0.4) / 2.2) * (0.5 + 0.5 * Math.min(1, Math.abs(vz + 59.5) / 4.5))
+          vy > -0.5
+            ? 1.0 - 0.32 * Math.min(1, (vy + 0.5) / 2.0) * (0.5 + 0.5 * Math.min(1, Math.abs(vz + 59.5) / 4.5))
             : 1.0;
         const f = pitFactor * topFactor * nearFactor * sootPlume * cornerDark;
-        colors[i * 3] = Math.min(1.08, f * 1.02);
-        colors[i * 3 + 1] = Math.min(1.05, f * 0.97);
-        colors[i * 3 + 2] = Math.min(1.00, f * 0.90);
+        colors[i * 3] = Math.min(1.06, f * 1.02);
+        colors[i * 3 + 1] = Math.min(1.02, f * 0.97);
+        colors[i * 3 + 2] = Math.min(0.96, f * 0.90);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
@@ -1073,13 +1067,12 @@ export function buildBridgeGeometry(
       // Upper abacus block above the bell capital
       addBox(goldParts, [px, baseY + 4.08, pz], [radius * 2.8, 0.22, radius * 2.8]);
 
-      // Painted banded collar (upper shaft, framed right beside the sun disc as in S06)
-      // & painted dado (lower shaft, flanking the fire bowls)
+      // Compact aged painted collar under the bell capital + compact lower foot band, leaving a tall bold gold shaft (S06)
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.03, radius * 1.03, 0.82, rSeg),
-        matrix: makeTransform(px, baseY + 2.66, pz),
+        geometry: new THREE.CylinderGeometry(radius * 1.025, radius * 1.025, 0.48, rSeg),
+        matrix: makeTransform(px, baseY + 2.86, pz),
       });
-      // Painted flared lotus-petal register hugging the lower bell capital
+      // Painted flared lotus-petal register hugging the bell capital
       const paintedBellPts: THREE.Vector2[] = [
         new THREE.Vector2(radius * 1.04, 0.0),
         new THREE.Vector2(radius * 1.15, 0.16),
@@ -1092,8 +1085,8 @@ export function buildBridgeGeometry(
         matrix: makeTransform(px, baseY + 3.11, pz),
       });
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.03, radius * 1.03, 1.06, rSeg),
-        matrix: makeTransform(px, baseY + 0.96, pz),
+        geometry: new THREE.CylinderGeometry(radius * 1.025, radius * 1.025, 0.58, rSeg),
+        matrix: makeTransform(px, baseY + 0.72, pz),
       });
     }
 

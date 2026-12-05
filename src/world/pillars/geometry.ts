@@ -555,6 +555,18 @@ export function buildPillarsGeometry(
     }
   }
   const jambGeom = mergeGeometryParts(jambParts);
+  // Assign world-scale UVs to jamb blocks so rough sandstone grain maps cleanly across each 3D stone course (NO mini-brick tiling!)
+  const jPos = jambGeom.attributes.position;
+  const jUv = jambGeom.attributes.uv;
+  if (jPos && jUv) {
+    for (let i = 0; i < jPos.count; i++) {
+      const wx = jPos.getX(i);
+      const wy = jPos.getY(i);
+      const wz = jPos.getZ(i);
+      jUv.setXY(i, (wx + wz) * 0.14, wy * 0.14);
+    }
+    jUv.needsUpdate = true;
+  }
   // Combine stoneworkGeom (group 0: carvedSandstone) + jambGeom (group 1: farDoorJambStone) into one BufferGeometry
   const baseCount = stoneworkGeom.attributes.position.count;
   const jambCount = jambGeom.attributes.position.count;

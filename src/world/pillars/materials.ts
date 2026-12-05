@@ -60,14 +60,15 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.03,
   });
 
-  // Sooted weathered sandstone blocks lining the far door reveal jambs (framed at the edges of bridge.test, matching S06)
+  // Big rough weathered sandstone blocks lining the far door reveal jambs (framed at the edges of bridge.test, matching S06)
+  // Uses sandstoneFloor (1x1 grain) with world-scaled UVs instead of sandstoneWallRelief (5x2 x 6x8 mini-blocks) so real 3D block courses read cleanly!
   const farDoorJambStone = new THREE.MeshStandardMaterial({
     name: 'pillars_far_door_jamb_stone',
-    map: atlas.sandstoneWallRelief.map,
-    roughnessMap: atlas.sandstoneWallRelief.roughnessMap,
-    bumpMap: atlas.sandstoneWallRelief.bumpMap,
-    bumpScale: 0.11,
-    color: 0xbca890,
+    map: atlas.sandstoneFloor.map,
+    roughnessMap: atlas.sandstoneFloor.roughnessMap,
+    bumpMap: atlas.sandstoneFloor.bumpMap,
+    bumpScale: 0.08,
+    color: 0xd8c8b0,
     roughness: 0.90,
     metalness: 0.02,
   });
