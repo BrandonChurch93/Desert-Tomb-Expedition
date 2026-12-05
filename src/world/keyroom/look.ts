@@ -333,7 +333,14 @@ export const KEYROOM_LOOK = {
    * it. The front's own stone is taken paler (a cleaner face than the walls', which are sooted); it is worn: a dark ragged lower edge, stains running down from its top, broad soft patches.
    * All of it is colour on the slab's own stone, not light: an approximation, and it stays when the fires are out.
    */
-  slabFront: { lift: 2.1, edgeM: 0.11, edgeShare: 0.65, runShare: 0.5, patchShare: 0.42, pitShare: 0, reliefGain: 2.2, underShare: 0.5, underRelief: 0.15 }, // look round 14: no pits (0.28 before); the underside in its own shade (new)
+  /**
+   * Look round 14 (the top quarter L 27.2 against S07's 24.8; found by projection: the pale sheet in the frame's upper
+   * right is the slab's underside beside the right torch, which stands 0.4 m off its end and 0.1 m under it). Soot on
+   * the underside toward that torch, as a share taken off between these x: colour, not light: an approximation, it
+   * stays when the fires are out.
+   */
+  slabUnderRight: { fromX: -0.5, toX: 0.6, share: 0.5 },
+  slabFront: { lift: 2.2, edgeM: 0.11, edgeShare: 0.65, runShare: 0.5, patchShare: 0.42, pitShare: 0, reliefGain: 2.2, underShare: 0.5, underRelief: 0.15 }, // look round 14: no pits (0.28 before); the underside in its own shade (new)
   /** Look round 12 (S07: a rough-hewn pitted block): pits in the pedestal's own stone only (round 10: none on the walls), as a share of colour taken. */
   // look round 13 (the lead: black sponge-like speckles): 0.6 before
   pedestalPit: 0, // look round 14 (the lead: the speckles gone): 0.28 before
@@ -818,6 +825,7 @@ ${KEYROOM_TORCHES.map(
 			// look round 14 (the top quarter L 31.1 against S07's 24.8; S07: the underside dark between the spikes): the
 			// underside darker, as colour (no shadow maps): an approximation, it stays when the fires are out
 			diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.slabFront.underShare.toFixed(2)} * krOnSlab * smoothstep(0.35, 0.8, -krFace.y);
+			diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.slabUnderRight.share.toFixed(2)} * krOnSlab * smoothstep(0.35, 0.8, -krFace.y) * smoothstep(${KEYROOM_LOOK.slabUnderRight.fromX.toFixed(2)}, ${KEYROOM_LOOK.slabUnderRight.toX.toFixed(2)}, vKrWorld.x + 0.4 * (krNoise(vKrWorld * 2.3 + 71.0) - 0.5));
 			diffuseColor.rgb *= mix(1.0, ${KEYROOM_LOOK.slabFront.lift.toFixed(2)} * (1.0 - ${KEYROOM_LOOK.slabFront.edgeShare.toFixed(2)} * krEdge) * (1.0 - ${KEYROOM_LOOK.slabFront.runShare.toFixed(2)} * krRun) * (1.0 - ${KEYROOM_LOOK.slabFront.patchShare.toFixed(2)} * krPatch) * (1.0 - ${KEYROOM_LOOK.slabFront.pitShare.toFixed(2)} * max(krPit, 0.6 * smoothstep(0.55, 0.8, krNoise(krP * 19.0 + 3.0)))), krFront);
 		}
 		// look round 12: pits in the pedestal's stone alone
@@ -869,7 +877,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn93';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn95';
   material.needsUpdate = true;
 }
 
