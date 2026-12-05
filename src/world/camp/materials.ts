@@ -205,14 +205,14 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
 
   const flameCore = new THREE.MeshBasicMaterial({
     name: 'camp_flame_core',
-    color: 0xfff4d6,
+    color: 0xfff0c0,
   });
 
   const flameOuter = new THREE.MeshBasicMaterial({
     name: 'camp_flame_outer',
-    color: 0xff9f45,
+    color: 0xff8a2a,
     transparent: true,
-    opacity: 0.86,
+    opacity: 0.92,
   });
 
   // Soft radial feathered alpha texture so distant haze wisps never show hard rectangular edges

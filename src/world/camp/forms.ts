@@ -252,21 +252,23 @@ export const CAMP_CLIFF_END = {
  */
 export const CAMP_FAR_ROCK = {
   profile: [
+    // (its left shoulder shows in `camp.test` as a sliver at the frame's right edge, where S01 has its far mesa;
+    // through `camp.fit` it fills the frame's right to the top, and the sun stands in the notch left of it)
     [29.0, 0.0],
-    [29.8, 4.6],
-    [31.0, 7.4],
-    [33.0, 6.6],
-    [35.0, 8.2],
-    [37.5, 7.0],
-    [40.0, 4.4],
-    [42.0, 0.0],
+    [29.5, 6.2],
+    [30.4, 10.5],
+    [31.6, 15.0],
+    [34.0, 16.2],
+    [37.0, 15.0],
+    [40.5, 9.0],
+    [42.5, 0.0],
   ] as readonly (readonly [number, number])[],
-  maxTopM: 8.4,
+  maxTopM: 16.6,
   /** its face lies behind the layout's face line */
   outM: -1.6,
   swellM: 1.1,
-  colStepM: 0.3,
-  rowStepM: 0.22,
+  colStepM: 0.4,
+  rowStepM: 0.3,
 } as const;
 
 /** Height of the drawn rock's top over the sand, at a place along the mouth face (side -1 left of the gap, 1 right). */
@@ -641,7 +643,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       for (let i = 0; i + 1 < P.length; i++) {
         if (sv <= P[i + 1][0]) {
           const t = (sv - P[i][0]) / (P[i + 1][0] - P[i][0]);
-          return P[i][1] + (P[i + 1][1] - P[i][1]) * (0.7 * sstep(0, 0.5, t) + 0.3 * t);
+          return P[i][1] + (P[i + 1][1] - P[i][1]) * sstep(0, 1, t);
         }
       }
       return 0;
@@ -666,7 +668,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         let pp = E.outM + E.swellM * (fbm(sv * 0.21, hy * 0.07, seed + 142) - 0.5) * 2 + 0.6 * (vnoise(sv * 0.7, hy * 0.2, seed + 143) - 0.5) - 0.12 * hy + 0.9 * brkOut;
         // a foot of fallen rock
         pp = Math.max(pp, pp + (1.6 * (0.4 + fbm(sv * 0.3, 2.2, seed + 144)) - hy) * 1.2);
-        if (rows[j] > top) pp = pp - 0.25 - (rows[j] - top) * 1.6;
+        if (rows[j] > top) pp = pp - 0.25 - (rows[j] - top) * 3.2;
         pts[i].push([F.gap[0] + F.along[0] * sv + F.out[0] * pp, floorY + hy, F.gap[1] + F.along[1] * sv + F.out[1] * pp]);
         opn[i].push(0.3 + 0.7 * (1 - 0.7 * inJoint));
         tns[i].push(Math.min(1, Math.max(0, 0.45 + 0.45 * (brkTone - 0.5))));
@@ -914,14 +916,14 @@ export function campDuneCrests(seed: number): [number, number, number][] {
 
 export const CAMP_TENT_CLOTH = {
   // round 6: plain weathered canvas that sags (the creases toward the guy ropes drew as broad bands: 0.03 -> 0.011)
-  ridgeSagM: 0.17,
+  ridgeSagM: 0.24,
   eaveSagM: 0.09,
   roofBellyM: 0.115,
   foldDepthM: 0.006,
-  wallFoldM: 0.035,
+  wallFoldM: 0.05,
   wallHeightM: 0.62,
   /** the roof is sewn from this many panels; a seam's width and how far the doubled cloth stands proud */
-  roofPanels: 2,
+  roofPanels: 4,
   seamWidthM: 0.035,
   seamProudM: 0.003,
   weaveTilePerM: 0.42,
@@ -1106,7 +1108,7 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     uv[i * 2] = (x * cyw - z * syw) * T.weaveTilePerM + z * 0.07;
     uv[i * 2 + 1] = y * T.weaveTilePerM + (x * syw + z * cyw) * T.weaveTilePerM;
     const up = y - floorY;
-    const foot = 1 - sstep(0.0, 0.75, up);
+    const foot = 1 - sstep(0.0, 0.95, up);
     const run = vnoise((x + z) * 2.6, 3.3, seed + 71);
     // (round 6) few and narrow: evenly spaced broad streaks drew as banded panels
     const streak = sstep(0.74, 0.92, run) * (0.35 + 0.65 * vnoise((x + z) * 2.6, up * 0.9, seed + 73));

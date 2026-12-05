@@ -599,7 +599,7 @@ function plankGeometry(sx: number, sy: number, sz: number, along: 'x' | 'y' | 'z
       const v = uv.getY(i);
       const l = uIsLength ? u : v;
       const c = uIsLength ? v : u;
-      uv.setXY(i, u0 + (l * len) / 1.6, v0 + c * (v1 - v0));
+      uv.setXY(i, u0 + (l * len) / 0.8, v0 + c * (v1 - v0));
     }
   }
   return g;
@@ -1137,18 +1137,29 @@ export function buildMapTableAndPropsGeometry(
   });
 
   // Clear flared glass chimney around the flame
-  glassParts.push({
-    geometry: new THREE.CylinderGeometry(0.024, 0.036, 0.145, segs, 1, true),
-    matrix: makeTransform(lx, lampBaseY + 0.19, lz),
-  });
+  // round 7: a bulbed glass over the burner (inside the layout's 0.12 x 0.25 x 0.12), a brass cap ring at its top
+  {
+    const prof = [
+      [0.03, 0.118],
+      [0.047, 0.142],
+      [0.052, 0.168],
+      [0.044, 0.198],
+      [0.029, 0.224],
+      [0.025, 0.248],
+    ].map(([r, y]) => new THREE.Vector2(r, y));
+    glassParts.push({ geometry: new THREE.LatheGeometry(prof, segs), matrix: makeTransform(lx, lampBaseY, lz) });
+    brassParts.push({ geometry: new THREE.TorusGeometry(0.025, 0.0035, 5, segs), matrix: makeTransform(lx, lampBaseY + 0.247, lz, Math.PI / 2, 0, 0) });
+    brassParts.push({ geometry: new THREE.CylinderGeometry(0.007, 0.012, 0.03, 8), matrix: makeTransform(lx, lampBaseY + 0.132, lz) });
+  }
 
   // Separate inner & outer flame meshes centred at local origin (placed at CAMP_OIL_LAMP.firePoint in index.ts)
   // round 6: a flame that is seen from the walker's stop (it was 0.042 and 0.064 high)
-  const flameCore = new THREE.ConeGeometry(0.013, 0.06, 8);
-  const flameOuter = new THREE.ConeGeometry(0.02, 0.085, 8);
+  // round 7: larger again, inside the bulbed glass
+  const flameCore = new THREE.ConeGeometry(0.015, 0.07, 8);
+  const flameOuter = new THREE.ConeGeometry(0.026, 0.1, 8);
   // the flame's tip stands at the lamp's top (the layout's fire point); its body burns inside the glass
-  flameCore.translate(0, -0.036, 0);
-  flameOuter.translate(0, -0.036, 0);
+  flameCore.translate(0, -0.052, 0);
+  flameOuter.translate(0, -0.046, 0);
 
   return {
     tableWood: mergeGeometryParts(woodParts),

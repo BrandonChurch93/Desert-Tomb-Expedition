@@ -115,19 +115,24 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.tableWood.color.multiply(new THREE.Color().setRGB(1.3, 1.08, 0.84));
   // Crate and pole wood: sun-bleached grey-brown as in `S01` (the seeded plank texture alone reads orange in this light).
   // (round 5) warm worn wood: the boards' own grain shows in the crates' shaded sides (round 4's cool grey read as dark stripes)
-  materials.crateWood.color.setRGB(1.2, 1.13, 1.06);
+  // (round 7) grey-brown weathered boards, as S01 has them (round 5's warm tint read orange in the shade)
+  materials.crateWood.color.setRGB(0.98, 1.0, 1.04);
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
   // (round 6) a little deeper and greyer (S01's cloth in shade measures chroma 15): the door's gable drew as bright cream
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.62, 0.64, 0.7));
+  // (round 7) heavy khaki canvas (round 6's cloth read as a pale sheet)
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.5, 0.47, 0.4));
   // (round 5) dull grey metal: the cans stand in their own shade and drew as dark blocks
-  materials.metalCan.color.setHex(0x77726a);
-  materials.metalCan.metalness = 0.25;
-  materials.metalCan.roughness = 0.58;
+  // (round 7) grey steel fuel cans (with the sky capture they mirrored the bright sky and drew white): below the
+  // capture's threshold for metals (0.2), so they take the scene's own light only
+  materials.metalCan.color.setHex(0x595b5c);
+  materials.metalCan.metalness = 0.18;
+  materials.metalCan.roughness = 0.62;
 
   // Straw: dry and pale in the crate's own shade (round 6: paler; it was 0.27, 0.27, 0.3).
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.4, 0.4, 0.42));
+  // (round 7) golden: S01's straw in the low light measures about (200, 150, 70)
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.52, 0.47, 0.38));
   // (round 6) the map and the rolls: tan paper, as in S01 (they drew near white in the sun)
   materials.parchmentMap.color.setRGB(0.8, 0.66, 0.5);
 

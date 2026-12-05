@@ -263,12 +263,14 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     const nv1 = (plankPos - 0.27) / plankCount;
     const nv2 = (plankPos - 0.73) / plankCount;
     const nailD = Math.sqrt(nu * nu + Math.min(nv1 * nv1, nv2 * nv2)) / 0.011;
-    const nail = nailD < 1 ? 1 : 0;
-    const rust = Math.exp(-Math.max(0, nailD - 1) * 0.9) * (1 - nail);
+    // round 7: the nails' heads are built (small studs on the boards); none is drawn here any more
+    void nailD;
+    const nail = 0;
+    const rust = 0;
 
     const shade =
-      (0.86 + plankShift * 0.6 + (grain - 0.5) * 0.4 + (grain2 - 0.5) * 0.22) * (1 - seam * 0.45) * (1 - knot * 0.5) * (1 - crack * 0.45) * (1 - rust * 0.28);
-    const grey = 0.55 * Math.max(0, Math.min(1, (silver - 0.35) * 2.2));
+      (0.86 + plankShift * 0.6 + (grain - 0.5) * 0.44 + (grain2 - 0.5) * 0.24) * (1 - seam * 0.45) * (1 - knot * 0.5) * (1 - crack * 0.22) * (1 - rust * 0.28);
+    const grey = 0.8 * Math.max(0, Math.min(1, (silver - 0.28) * 2.2));
     out[0] = (118 + (126 - 118) * grey) * shade * (1 - nail * 0.7);
     out[1] = (94 + (116 - 94) * grey) * shade * (1 - nail * 0.72) * (1 - rust * 0.12);
     out[2] = (68 + (102 - 68) * grey) * shade * (1 - nail * 0.72) * (1 - rust * 0.2);
@@ -288,9 +290,10 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     const shade = 0.58 + blade * 0.52;
 
     // (camp round 6) pale dry straw (it was 216, 176, 86: a strong yellow)
-    out[0] = 216 * shade;
-    out[1] = 194 * shade;
-    out[2] = 160 * shade;
+    // (camp round 7) golden straw, as S01 has it (round 6's pale straw read as white hairs)
+    out[0] = 222 * shade;
+    out[1] = 172 * shade;
+    out[2] = 84 * shade;
 
     return {
       roughness: 0.9 + (1 - blade) * 0.08,

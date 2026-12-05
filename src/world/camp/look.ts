@@ -83,7 +83,7 @@ export const CAMP_LOOK = {
   /** Sun glare and ray fan in the dusty air, drawn round the sun's own direction only. */
   // round 5: a softer glow that does not burn out, fewer and wider uneven rays that fall toward the sand, less veil before the rock
   // round 6: many fine rays that fan far across cliff and dunes, the haze glowing where they cross; a more golden light (was '#ffb866', 13 rays)
-  glare: { distanceM: 150, radiusM: 120, color: '#ffb05c', strength: 1.0, rayCount: 43, rayStrength: 2.1, veil: 0.24 },
+  glare: { distanceM: 150, radiusM: 120, color: '#ffb05c', strength: 1.0, rayCount: 7, rayStrength: 1.5, veil: 0.3 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   sunSoftDeg: 1.4,
   /** Blowing sand low over the ground and dust at the foot of the cliffs. */
@@ -488,8 +488,14 @@ export function createCampRedRockMaterial(
             // Round 6: the masses' break-up is form (joints, beds and blocks are built). Nothing of it is drawn: no beds,
             // no bedding lines, no drawn joints, cracks or flutes. Colour only: each block's own shade, broad stains that
             // hang down the faces, grain.
-            float campBlockT = clamp(0.5 + 1.0 * (campTone - 0.5) + 0.3 * (blotch - 0.5), 0.0, 1.0);
+            // (round 7) the blocks' own shades are faint (they drew as courses of masonry); fine level strata as tone
+            // only where the form carries them; dark upright streaks hang down the faces, narrow and long, in patches
+            float campBlockT = clamp(0.5 + 0.4 * (campTone - 0.5) + 0.55 * (blotch - 0.5), 0.0, 1.0);
             rock = mix(uRockMassDark, uRockMassLight, campBlockT);
+            rock *= 1.0 + lamFace * (0.12 * lam - 0.06);
+            float campStN = along * 2.6 + 0.5 * campN(vec2(p.y * 0.11, along * 0.3));
+            float campStreak = smoothstep(0.56, 0.82, campN(vec2(campStN, p.y * 0.018 + 3.0))) * smoothstep(0.3, 0.62, campF(vec2(along * 0.19, p.y * 0.06 + 17.0)));
+            rock *= 1.0 - 0.46 * lamFace * campStreak;
             rock *= 1.0 - 0.3 * lamFace * smoothstep(0.5, 0.78, campF(vec2(along * 1.7, p.y * 0.035 + 29.0)));
             rock *= 1.0 - 0.24 * lamFace * smoothstep(0.52, 0.8, campF(vec2(along * 0.8, p.y * 0.06 + 13.0)));
             rock *= 0.9 + 0.2 * campF(vec2(along * 1.9, p.y * 2.7));
@@ -524,10 +530,12 @@ export function createCampRedRockMaterial(
           float campBehind = -dot(p.xz - uRockGap.xy, vec2(0.5736, 0.8192));
           // (the loaded cliff closes the gap about a metre behind the face: that wall lies in the slot's dark)
           rock = mix(rock, uRockCleft * 0.2, 0.93 * smoothstep(0.1, 0.85, campBehind) * uRockDeep);
+          // (round 7, staged in the material) high in the slot the sky's light comes down between the walls: pale, hazy
+          rock = mix(rock, vec3(0.6, 0.47, 0.4), 0.6 * smoothstep(0.1, 0.85, campBehind) * uRockDeep * smoothstep(3.0, 9.5, p.y));
           // the slot's flanks: walls that overlap before the gap and look along the face lie in shade (the dark narrow slot of S01)
           vec2 campG = p.xz - uRockGap.xy;
           float campFlank = smoothstep(0.45, 0.8, abs(dot(normalize(vCampWorldN).xz, vec2(0.8192, -0.5736))));
-          float campSlot = campFlank * (1.0 - smoothstep(2.6, 4.2, abs(dot(campG, vec2(0.8192, -0.5736))))) * (1.0 - smoothstep(8.0, 12.0, dot(campG, vec2(0.5736, 0.8192))));
+          float campSlot = campFlank * (1.0 - smoothstep(1.5, 2.6, abs(dot(campG, vec2(0.8192, -0.5736))))) * (1.0 - smoothstep(8.0, 12.0, dot(campG, vec2(0.5736, 0.8192))));
           rock = mix(rock, uRockCleft * 0.3, 0.85 * campSlot * max(uRockOpen, uRockDeep));
           // the camp's look: dusty sandstone, greyer than the paint
           rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * mix(vec3(1.08, 0.94, 0.86), vec3(1.04, 0.95, 0.93), uRockOpen), mix(0.46 * uRockDeep, 0.44, uRockOpen));
@@ -561,7 +569,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v40' : 'camp_look_red_rock_v40');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v41' : 'camp_look_red_rock_v41');
   return m;
 }
 
@@ -606,12 +614,14 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         // (round 5) wide soft shafts of unequal strength, each uneven along its length; they fall toward the sand and
         // fade toward the level, where the rock stands beside the sun
         // (round 6) many fine rays: two fans of narrow shafts of unequal strength, with clear air between them
-        float ray = pow(n1(turn * uRays, uRays), 4.0) * 0.9 + pow(n1(turn * fine + 0.37, fine), 5.0) * 0.7;
-        ray *= 0.55 + 0.45 * n1(r * 9.0 + 5.0 * n1(turn * uRays * 0.5, uRays), 64.0);
+        // (round 7) a few broad soft shafts (S01): no fine fan, no hard stripes; they fade in the dusty air near the sun
+        float ray = pow(n1(turn * uRays, uRays), 1.6) * 0.8 + pow(n1(turn * fine * 0.5 + 0.37, fine), 2.0) * 0.2;
         float down = clamp(-d.y / max(r, 1e-4), 0.0, 1.0);
         ray *= mix(0.5, 1.0, smoothstep(0.1, 0.6, down));
         // the fan of shafts through the dust, and the lit dust between them (a veil that thins away from the sun)
-        float rays = ray * (0.42 * pow(1.0 - r, 1.2) + 1.2 * exp(-r * 3.8)) * smoothstep(0.02, 0.2, r) * uRayStrength + uVeil * exp(-r * 3.3) * (1.0 - r);
+        float rays = ray * (0.05 * pow(1.0 - r, 2.0) + 1.2 * exp(-r * 4.0)) * smoothstep(0.02, 0.2, r) * uRayStrength + uVeil * exp(-r * 3.3) * (1.0 - r)
+          // (round 7) the sun's glow lies over the cliff's edge beside it (S01): a soft bloom in the near air
+          + 1.1 * exp(-r * 11.0);
         float v = mix(core + halo, rays, uPart) * uStrength;
         // the middle is pale; the glow and shafts keep the warm colour of the dust
         vec3 c = mix(uColor, vec3(1.0, 0.93, 0.8), clamp(core * 0.3, 0.0, 1.0) * (1.0 - uPart));
@@ -718,7 +728,14 @@ export function createCampBlowingSand(
     return 0.62 + 0.38 * Math.min(1, Math.max(0, 0.5 + 0.5 * d));
   };
 
-  const streamGeom = build(b.streamerCount + crests.length, (i) => {
+  // round 7: low sand blowing round the open crate (S01), under knee height
+  const nearCrate = 10;
+  const streamGeom = build(b.streamerCount + crests.length + nearCrate, (i) => {
+    if (i >= b.streamerCount + crests.length) {
+      const x = 22.225 + range(-1.9, 1.7);
+      const z = 54.381 + range(-1.5, 1.1);
+      return { x, z, len: range(1.1, 2.4), h: range(0.1, 0.26), yaw: windYaw + range(-0.16, 0.16), bright: 0.8 * towardSun(x, z) };
+    }
     if (i >= b.streamerCount) {
       // sand smoking off a dune's crest: a sheet standing on the crest, trailing down the wind
       const c = crests[i - b.streamerCount];
@@ -730,7 +747,7 @@ export function createCampBlowingSand(
         len,
         h: range(0.7, 1.4),
         yaw: windYaw + range(-0.12, 0.12),
-        bright: 0.4 * towardSun(c[0], c[2]),
+        bright: 0.6 * towardSun(c[0], c[2]),
       };
     }
     const x = range(6, 34);

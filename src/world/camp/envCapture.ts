@@ -26,6 +26,11 @@ export const CAMP_MIRROR = {
   campMinMetalness: 0.2,
   marginM: 1.5,
   /** frames between two looks for metals; frames at least between two captures */
+  /**
+   * Round 7: a low-detail set. Only these large things are drawn into the capture (sky behind them); every other mesh
+   * of the scene is left out of it. What the metals mirror is the sky, the cliffs, the sand and the tent.
+   */
+  captureNames: ['camp_sand_ground', 'camp_look_dunes', 'camp_look_cliff_masses', 'camp_red_rock_cliffs', 'camp_tent_canvas'] as const,
   syncEveryFrames: 20,
   captureEveryFrames: 20,
 } as const;
@@ -200,6 +205,16 @@ export function createCampEnvCapture(lightKey: () => string): CampEnvCapture {
     const hidden = tools(scene).filter((t) => t.visible);
     for (const t of hidden) t.visible = false;
     hook.visible = false;
+    // the low-detail set: whatever draws and is not on the list is left out of the capture
+    const keep = new Set<string>(M.captureNames);
+    const left: THREE.Object3D[] = [];
+    scene.traverse((obj) => {
+      const o = obj as THREE.Object3D & { isMesh?: boolean; isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
+      if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.visible && !keep.has(o.name)) {
+        o.visible = false;
+        left.push(o);
+      }
+    });
     try {
       pmrem = pmrem ?? new THREE.PMREMGenerator(renderer);
       cubeCamera.update(renderer, scene);
@@ -212,6 +227,7 @@ export function createCampEnvCapture(lightKey: () => string): CampEnvCapture {
     } catch (err) {
       console.warn('[camp.look] sky capture failed:', err);
     }
+    for (const o of left) o.visible = true;
     hook.visible = true;
     for (const t of hidden) t.visible = true;
     renderer.xr.enabled = prevXr;
