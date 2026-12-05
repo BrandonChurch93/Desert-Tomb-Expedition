@@ -152,8 +152,8 @@ export const LEG_JOINT_LIMITS: LegJointLimits = {
   coxaYawMin: -Math.PI,
   coxaYawMax: Math.PI,
   femurPitchMin: -1.15,
-  femurPitchMax: 1.85,
-  kneePitchMin: -2.95,
+  femurPitchMax: 2.25,
+  kneePitchMin: -3.08,
   kneePitchMax: -0.05,
 };
 

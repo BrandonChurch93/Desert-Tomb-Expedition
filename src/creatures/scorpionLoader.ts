@@ -188,32 +188,33 @@ function createFootDustTexture(): THREE.DataTexture {
           }
         }
         const edgeR2 = nx * nx + ny * ny;
-        const edgeFade = edgeR2 >= 0.94 ? 0 : Math.pow(1 - edgeR2 / 0.94, 1.25);
-        const cloudA = Math.min(1, d * 1.65 * (0.76 + 0.48 * nVal)) * edgeFade;
+        const edgeFade = edgeR2 >= 0.84 ? 0 : Math.pow(1 - edgeR2 / 0.84, 2.2);
+        const cloudA = Math.min(0.92, d * 1.18 * (0.72 + 0.52 * nVal)) * edgeFade;
 
         // Check flying sand specks around the plume crest (S09)
         let speckA = 0;
         for (const [sx, sy, sr] of specks) {
           const d2 = (nx - sx) * (nx - sx) + (ny - sy) * (ny - sy);
           if (d2 < sr * sr) {
-            speckA = Math.max(speckA, (1 - Math.sqrt(d2) / sr) * 0.98);
+            speckA = Math.max(speckA, (1 - Math.sqrt(d2) / sr) * 0.94);
           }
         }
 
         if (speckA > cloudA) {
           a = speckA;
           // Crisp dark desert grit/clump specks that read cleanly against bright flagstones (S09)
-          r = 56;
-          g = 42;
-          b = 28;
+          r = 52;
+          g = 46;
+          b = 38;
         } else {
           a = cloudA;
           const lit = d > 0.001 ? topWeight / d : 0.5;
-          // Strong volumetric cloud contrast: shadowed dusty-umber base against bright flagstones, warm lit crests
-          const shade = Math.max(0, Math.min(1, 0.24 + 0.76 * lit + (nVal - 0.5) * 0.34));
-          r = Math.round(255 * (0.30 + 0.68 * shade));
-          g = Math.round(255 * (0.24 + 0.64 * shade));
-          b = Math.round(255 * (0.17 + 0.54 * shade));
+          // Neutral-stone dust shading so the hall's warm torchlight tints it into authentic desert sand
+          // (no double-multiplied burnt orange): shadowed taupe underside, pale sand-cream billowing crests
+          const shade = Math.max(0, Math.min(1, 0.28 + 0.72 * lit + (nVal - 0.5) * 0.32));
+          r = Math.round(255 * (0.42 + 0.56 * shade));
+          g = Math.round(255 * (0.40 + 0.54 * shade));
+          b = Math.round(255 * (0.37 + 0.52 * shade));
         }
       }
       const idx = (y * width + x) * 4;
@@ -308,24 +309,26 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     return (s - 1) / 2147483646;
   };
 
-  for (const [fx, fz] of footZones) {
+  for (let fi = 0; fi < footZones.length; fi++) {
+    const [fx, fz] = footZones[fi];
     const outSign = fx < 0 ? -1 : 1;
+    const isFrontFoot = fi < 4; // front & mid feet sit directly on the brightly lit foreground flagstones
     for (let i = 0; i < perFoot; i++) {
       const angle = next() * Math.PI * 2;
-      const rad = 0.08 + Math.pow(next(), 0.78) * 0.72;
-      const w = 0.88 + next() * 0.74;
-      const h = 0.56 + next() * 0.52;
-      // Billow outward & slightly forward from each planted foot, clearing the floor sand drifts (S09)
-      const cx = fx + outSign * (0.18 + next() * 0.28) + Math.cos(angle) * rad;
-      const cz = fz + 0.14 + Math.sin(angle) * rad;
+      const rad = 0.06 + Math.pow(next(), 0.82) * (isFrontFoot ? 0.56 : 0.64);
+      // Organic 3-tier billowing dome heights (low ground huggers, mid billows, airy wispy crests) — no flat shelf
+      const tier = i % 3;
+      const w = tier === 0 ? 0.72 + next() * 0.44 : tier === 1 ? 0.62 + next() * 0.48 : 0.50 + next() * 0.42;
+      const h = tier === 0 ? 0.34 + next() * 0.22 : tier === 1 ? 0.48 + next() * 0.30 : 0.58 + next() * 0.34;
+      const cx = fx + outSign * (0.06 + next() * 0.18) + Math.cos(angle) * rad;
+      const cz = fz + (isFrontFoot ? 0.16 : 0.06) + Math.sin(angle) * rad;
       const hw = w * 0.5;
       const hh = h * 0.5;
-      const cy = 0.20 + hh * 0.62 + next() * 0.14;
-      const yaw = (next() * 2 - 1) * 0.44;
+      const cy = tier === 0 ? 0.10 + hh * 0.55 : tier === 1 ? 0.18 + hh * 0.60 : 0.26 + hh * 0.65;
+      const yaw = (next() * 2 - 1) * 0.48;
       const cosY = Math.cos(yaw);
       const sinY = Math.sin(yaw);
-      const isCorePuff = i % 3 === 0;
-      const puffAlpha = isCorePuff ? 0.86 + next() * 0.12 : 0.68 + next() * 0.18;
+      const puffAlpha = tier === 0 ? 0.78 + next() * 0.14 : tier === 1 ? 0.58 + next() * 0.16 : 0.38 + next() * 0.16;
 
       const vBase = q * 4;
       const corners: ReadonlyArray<readonly [number, number, number, number]> = [
@@ -341,20 +344,21 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
         positions[vi * 3 + 1] = cy + ly;
         positions[vi * 3 + 2] = cz + lx * sinY;
         normals[vi * 3] = 0;
-        normals[vi * 3 + 1] = 0.64;
-        normals[vi * 3 + 2] = 0.77;
+        normals[vi * 3 + 1] = 0.84;
+        normals[vi * 3 + 2] = 0.54;
         uvs[vi * 2] = u;
         uvs[vi * 2 + 1] = v;
-        // Shadowed umber-ochre cloud bases contrast cleanly against lit flagstones; warm cream-sand crests pop against dark legs (S09)
+        // Neutral stone-sand vertex colors so warm hall torches light them as pale desert dust
+        // with cool-taupe shadowed undersides that read crisply against the bright flagstones (S09)
         const isTop = v > 0.5;
-        if (isCorePuff) {
+        if (tier === 0) {
           colors[vi * 4] = isTop ? 0.88 : 0.44;
-          colors[vi * 4 + 1] = isTop ? 0.74 : 0.34;
-          colors[vi * 4 + 2] = isTop ? 0.52 : 0.22;
+          colors[vi * 4 + 1] = isTop ? 0.85 : 0.42;
+          colors[vi * 4 + 2] = isTop ? 0.80 : 0.40;
         } else {
-          colors[vi * 4] = isTop ? 0.96 : 0.56;
-          colors[vi * 4 + 1] = isTop ? 0.82 : 0.44;
-          colors[vi * 4 + 2] = isTop ? 0.60 : 0.30;
+          colors[vi * 4] = isTop ? 0.96 : 0.54;
+          colors[vi * 4 + 1] = isTop ? 0.93 : 0.52;
+          colors[vi * 4 + 2] = isTop ? 0.88 : 0.49;
         }
         colors[vi * 4 + 3] = puffAlpha;
       }
