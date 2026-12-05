@@ -282,4 +282,33 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     expect(KEYROOM_LOOK.flameRootBlueLinear[2]).toBeGreaterThan(KEYROOM_LOOK.flameRootBlueLinear[0]);
     unit.dispose();
   });
+
+  it('at the kit\'s keyroom.test camera the far torch\'s flame stands clear of the spikes (look round 6)', () => {
+    const unit = buildKeyroomUnit({ seed: 1, tier: 'film' });
+    unit.setCeilingHeight(KEYROOM_SPIKED_CEILING.s07UndersideY);
+    unit.group.updateMatrixWorld(true);
+    const cam = (area6 as unknown as { cameras: Array<{ picture: string; p: number[] }> }).cameras.find((c) => c.picture === 'P07')!;
+    const eye = new THREE.Vector3(cam.p[0], cam.p[1], cam.p[2]);
+    const spikes = unit.meshes.find((m) => m.name === 'keyroom_bronze_spikes')!;
+    expect((spikes as THREE.InstancedMesh).count).toBe(45);
+    const core = unit.meshes.find((m) => m.name === 'keyroom_torch_flame_core_0')!;
+    const foot = core.getWorldPosition(new THREE.Vector3());
+    const ray = new THREE.Raycaster();
+    let hidden = 0;
+    let all = 0;
+    // the flame's body: from the torch's head 0.35 m up, 0.05 m to either side
+    for (const dy of [0, 0.07, 0.14, 0.21, 0.28, 0.35]) {
+      for (const dx of [-0.05, 0, 0.05]) {
+        const to = new THREE.Vector3(foot.x + dx, foot.y - 0.04 + dy, foot.z);
+        const dir = to.clone().sub(eye);
+        ray.set(eye, dir.clone().normalize());
+        ray.far = dir.length();
+        all += 1;
+        if (ray.intersectObject(spikes, false).length > 0) hidden += 1;
+      }
+    }
+    // the middle of the flame is free, and no more than a sixth of its body stands behind a spike
+    expect(hidden / all).toBeLessThanOrEqual(1 / 6);
+    unit.dispose();
+  });
 });

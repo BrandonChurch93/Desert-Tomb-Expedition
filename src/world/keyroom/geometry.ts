@@ -7,7 +7,7 @@ import { createTorchPlumeGeometry } from '../shared/softFlames';
 import type { SeededRandom } from '../../core/random';
 import type { KeyroomMaterials } from './materials';
 import { KEYROOM_LOOK, createDoorWallGeometry, createRoughHewnBoxGeometry, keyroomNoise3, strutMatrix } from './look';
-import { KEYROOM_FORMS, createBlockWallGeometry, createCastGearParts, createHewnBlockGeometry, createKeyRayParts, createThinSpikeParts, threadMatrices, type BlockWallSpec } from './forms';
+import { KEYROOM_FORMS, createBlockWallGeometry, createCastGearParts, createHewnBlockGeometry, createKeyRayParts, createSocketSpikeParts, threadMatrices, type BlockWallSpec } from './forms';
 import {
   KEYROOM_AREA_ID,
   KEYROOM_BOUNDS,
@@ -715,7 +715,7 @@ export function buildKeyroomGeometry(
   // Verdigris-patinated bronze spikes, 9 x 5 (InstancedMesh = 1 draw call)
   const spikeStream = rng.stream('keyroom.spikes');
   // Long thin spikes in rows as S07 shows them: a short plain socket, a long shank and a drawn point
-  const spikeUnitParts: GeometryPart[] = createThinSpikeParts(8);
+  const spikeUnitParts: GeometryPart[] = createSocketSpikeParts(14);
   const spikeGeo = mergeGeometryParts(spikeUnitParts);
   // cast, not turned: the round wanders a little (the same casting, turned differently on each spike)
   {
@@ -790,7 +790,11 @@ export function buildKeyroomGeometry(
         KEYROOM_SPIKED_CEILING.spikeMaxLength,
       );
       const yaw = spikeStream.range(0, Math.PI * 2);
-      const m = makeTransform(vx * fieldW + jx, 0, vz * fieldD + jz, tiltX, yaw, tiltZ, 1, len, 1);
+      // look round 6: alternate rows stand a quarter of a spacing to either side (rows half a spacing apart, as
+      // spikes are set), so lanes run through the field on the slant: the kit's line of sight from the way in
+      // to the far wall's torch runs down one of them (keyroom.test.ts holds it)
+      const aside = (r % 2 === 0 ? -1 : 1) * KEYROOM_FORMS.spikeRowAsideM;
+      const m = makeTransform(vx * fieldW + aside + jx, 0, vz * fieldD + jz, tiltX, yaw, tiltZ, 1, len, 1);
       spikesInstanced.setMatrixAt(spikeIdx++, m);
     }
   }

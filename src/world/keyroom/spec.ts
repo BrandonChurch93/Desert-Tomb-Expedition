@@ -95,8 +95,8 @@ export const KEYROOM_SPIKED_CEILING = {
   maxTravelM: 3.0,
   // world/layout.json, world/inventory.json and the sheet: about 45, 9 by 5 across 2.8 by 2.3 m (the lead's
   // ruling, look round 2: 45, not 60; S07's dense read comes from stout spikes seen nearly edge-on).
-  spikeGridCols: 17,
-  spikeGridRows: 9,
+  spikeGridCols: 9,
+  spikeGridRows: 5,
   spikeFieldSize: [2.6, 2.1] as const,
   spikeBaseRadius: 0.042,
   spikeCollarRadius: 0.062,

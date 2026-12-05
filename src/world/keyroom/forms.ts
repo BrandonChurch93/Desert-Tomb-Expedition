@@ -14,20 +14,24 @@ export const KEYROOM_FORMS = {
    * Spikes under the slab. world/layout.json names them "about 45" (ESTIMATED) and settles no spacing; S07
    * shows about ten across and six deep, close as a comb. The picture is followed: 10 x 6.
    */
-  /** Look round 4 (the lead's word, 7:29 PM Dec 4): a tight bank, about 17 across in the front row, rows close behind. */
-  spikesAcross: 17,
-  spikesDeep: 9,
+  /** Look round 6 (the lead's word, 10:38 PM Dec 4; S07 and the kit): about 45 thick spikes in rows, the wall showing between them: 9 by 5 (round 4 had 17 by 9). */
+  spikesAcross: 9,
+  spikesDeep: 5,
   /** world/layout.json: "Spikes 0.5 to 0.7 long". S07's are long: the upper end of that range. */
   spikeLengthM: [0.5, 0.7] as readonly [number, number],
   /** How far a spike may stand off its place in the row (m): rows stay rows. */
   spikeJitterM: 0.006,
+  /** Look round 6: how far alternate rows stand to either side of the field's middle (m): a quarter of the 0.325 m spacing. */
+  spikeRowAsideM: 0.081,
   /** How far a spike may lean from plumb (radians): 2 degrees at most. */
   spikeTiltRad: 0,
-  /** A spike's root across (m): about one eighth of its mean length of 0.60 m (S07). */
-  spikeRootM: 0.07,
-  /** Look round 5: the ring collar at a spike's root: its radius as a share of the root's, and its height (m, of a unit spike). */
-  spikeCollarShare: 1.42,
-  spikeCollarM: 0.05,
+  /** A spike's root across (m): thick, between a fifth and a quarter of its mean length of 0.60 m (S07; round 5 had 0.07). */
+  spikeRootM: 0.13,
+  /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
+  spikeCollarShare: 1.38,
+  spikeCollarM: 0.12,
+  /** Look round 6: the shank's radius at a little over half its length, as a share of the root's (0.5 would be a straight cone). */
+  spikeBellyShare: 0.56,
   /** The walls' facing blocks. */
   wall: {
     /** Look round 3: S07's blocks are smaller than round 2's (courses about 0.45 m, blocks 0.5 to 1 m long). */
@@ -601,19 +605,22 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
 }
 
 /**
- * One slender round spike, unit length along -y from y = 0 (scaled in y per instance), as S07 shows them
- * (look round 5): a ring collar at the root, then one straight cone to the tip. Built with its own smooth
- * normals so it reads round, not as blades; 40 triangles at 8 sides (two bands and a fan, no wasted triangle).
+ * One thick round tapering spike, unit length along -y from y = 0 (scaled in y per instance), as S07 and the kit
+ * show them (look round 6): a socket collar at the root, a shoulder, then a shank that tapers to the point with a
+ * slight belly. Built with its own smooth normals so it reads round; 9 triangles a side (four bands and a fan).
  */
-export function createThinSpikeParts(radialSegments: number): Array<{ geometry: THREE.BufferGeometry; matrix: THREE.Matrix4 }> {
+export function createSocketSpikeParts(radialSegments: number): Array<{ geometry: THREE.BufferGeometry; matrix: THREE.Matrix4 }> {
   const seg = Math.max(5, radialSegments);
   const root = KEYROOM_FORMS.spikeRootM / 2;
   const collar = root * KEYROOM_FORMS.spikeCollarShare;
+  const cy = KEYROOM_FORMS.spikeCollarM;
   // rings from the slab down: [radius, y, slope of the normal in y]
   const rings: Array<[number, number, number]> = [
-    [collar, 0, 0],
-    [collar, -KEYROOM_FORMS.spikeCollarM, -0.5],
-    [root, -KEYROOM_FORMS.spikeCollarM - 0.012, 0.08],
+    [collar * 0.94, 0, 0.15],
+    [collar, -cy * 0.55, 0],
+    [collar * 0.96, -cy, -0.6],
+    [root, -cy - 0.03, 0.1],
+    [root * KEYROOM_FORMS.spikeBellyShare, -0.56, 0.12],
   ];
   const tipY = -1;
   const pos: number[] = [];
