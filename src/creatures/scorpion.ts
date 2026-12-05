@@ -37,9 +37,9 @@ export const GALLERY_FLOOR_Y = -3.5;
 export const WALKER_FIGHT_POS: readonly [number, number, number] = [0, GALLERY_FLOOR_Y, -96.0];
 export const WALKER_BODY_RADIUS_M = showcaseConfig.walk.bodyWidthM * 0.5; // 0.2 m
 export const SCORPION_BODY_LENGTH_M = 3.0;
-export const SCORPION_HIP_HEIGHT_M = 0.34;
-export const SCORPION_FEMUR_LENGTH_M = 1.28;
-export const SCORPION_TIBIA_LENGTH_M = 2.48;
+export const SCORPION_HIP_HEIGHT_M = 0.68;
+export const SCORPION_FEMUR_LENGTH_M = 1.48;
+export const SCORPION_TIBIA_LENGTH_M = 2.18;
 export const SCORPION_FIGHT_FLOOR_POS: readonly [number, number, number] = [
   SCORPION_FIGHT_POS[0],
   GALLERY_FLOOR_Y,
@@ -347,11 +347,11 @@ export class ScorpionRig {
     this.bodyGroup.add(eyesMesh);
     this.disposables.push(eyesGeo);
 
-    // 3. Small dark articulated chelicerae mouth pincers tucked under carapace rim (2 draw calls, Round 11 S09)
+    // 3. Rounded glossy articulated chelicerae mouthparts tucked under frontal brow (2 draw calls, Round 15 S09)
     const makeChelicera = (sideSign: -1 | 1, label: string): THREE.Group => {
       const g = new THREE.Group();
       markHeroPart(g, `scorpion_chelicera_${label}`);
-      g.position.set(sideSign * 0.15, -0.04, 1.14);
+      g.position.set(sideSign * 0.16, 0.04, 1.24);
       const jawGeo = buildCheliceraGeometry(sideSign);
       const jaw = makeHeroMesh(jawGeo, this.materials.carapace, `scorpion_chelicera_jaw_${label}`);
       g.add(jaw);
@@ -361,16 +361,16 @@ export class ScorpionRig {
     };
     this.chelicerae = [makeChelicera(-1, 'L'), makeChelicera(1, 'R')];
 
-    // 4. Segmented metasoma tail (5 heavy keeled segments) + drop-shaped bulb & long curved sting (Round 11 S09)
-    const segLengths = [0.68, 0.72, 0.76, 0.80, 0.78, 0.62];
-    const segRadii = [0.33, 0.31, 0.29, 0.27, 0.25, 0.30];
+    // 4. High arching metasoma tail (5 rounded bulbous segments pinched at joints) + teardrop venom bulb & hooked sting (Round 15 S09)
+    const segLengths = [0.64, 0.68, 0.72, 0.76, 0.72, 0.58];
+    const segRadii = [0.34, 0.32, 0.30, 0.28, 0.26, 0.34];
     let parentTail: THREE.Object3D = this.bodyGroup;
     for (let i = 0; i < segLengths.length; i++) {
       const segGroup = new THREE.Group();
       segGroup.rotation.order = 'YXZ';
       markHeroPart(segGroup, i < 5 ? `scorpion_tail_seg_${i}` : 'scorpion_telson');
       if (i === 0) {
-        segGroup.position.set(0, 0.54, -1.36);
+        segGroup.position.set(0, 0.48, -1.32);
       } else {
         segGroup.position.set(0, segLengths[i - 1], 0);
       }
@@ -387,7 +387,7 @@ export class ScorpionRig {
         this.disposables.push(telsonGeo);
 
         markHeroPart(this.stingerTip, 'scorpion_stinger_tip');
-        this.stingerTip.position.set(0, len * 1.56, 1.42);
+        this.stingerTip.position.set(0, len * 2.14, 1.38);
         segGroup.add(this.stingerTip);
       }
 
@@ -396,11 +396,11 @@ export class ScorpionRig {
       parentTail = segGroup;
     }
 
-    // 5. Two slender clearly segmented pedipalps & long sharp-pointed pincers (8 draw calls; Round 10 S09)
+    // 5. Two smooth rounded pedipalps & large bulbous palms with two long tapering curved fingers (8 draw calls; Round 15 S09)
     const buildClaw = (side: 'L' | 'R', sideSign: -1 | 1): ClawRuntime => {
       const shoulderGroup = new THREE.Group();
       markHeroPart(shoulderGroup, `scorpion_claw_shoulder_${side}`);
-      shoulderGroup.position.set(sideSign * 0.64, 0.44, 0.96);
+      shoulderGroup.position.set(sideSign * 0.66, 0.42, 0.96);
       this.bodyGroup.add(shoulderGroup);
 
       const upperArmGroup = new THREE.Group();
@@ -429,10 +429,10 @@ export class ScorpionRig {
       palmGroup.add(palmMesh);
       this.disposables.push(palmGeo);
 
-      // Articulated movable pincer finger (thick-rooted toothed finger held open, Round 13 S09)
+      // Articulated movable pincer finger (root ~0.537 of palm thickness, long curved tapering tip, Round 15 S09)
       const movableFingerGroup = new THREE.Group();
       markHeroPart(movableFingerGroup, `scorpion_claw_movable_${side}`);
-      movableFingerGroup.position.set(sideSign * 0.86, -0.15, 0.04);
+      movableFingerGroup.position.set(sideSign * 0.84, -0.16, 0.04);
       palmGroup.add(movableFingerGroup);
       const movGeo = buildClawMovableFingerGeometry(sideSign);
       const movMesh = makeHeroMesh(movGeo, this.materials.carapace, `scorpion_claw_movable_mesh_${side}`);
@@ -441,7 +441,7 @@ export class ScorpionRig {
 
       const tipMarker = new THREE.Object3D();
       markHeroPart(tipMarker, `scorpion_claw_tip_${side}`);
-      tipMarker.position.set(sideSign * 1.98, 0.04, 0.23);
+      tipMarker.position.set(sideSign * 2.28, -0.10, 0.38);
       palmGroup.add(tipMarker);
 
       return {
@@ -462,14 +462,14 @@ export class ScorpionRig {
 
     this.claws = [buildClaw('L', -1), buildClaw('R', 1)];
 
-    // 6. Eight 4-segment heavy muscular articulated legs (4 per side, 16 draw calls total) with analytic 2-bone IK
+    // 6. Eight long slender rounded articulated legs (4 per side, 16 draw calls total) with analytic 2-bone IK (Round 15 S09)
     const sharedFemurGeo = buildLegFemurGeometry(SCORPION_FEMUR_LENGTH_M);
     const sharedTibiaGeo = buildLegTibiaGeometry(SCORPION_TIBIA_LENGTH_M);
     this.disposables.push(sharedFemurGeo, sharedTibiaGeo);
 
-    const hipZ = [0.64, 0.16, -0.32, -0.78];
-    const restFootZ = [1.44, 0.86, 0.16, -0.56];
-    const restFootXMag = [2.60, 3.38, 3.68, 3.44];
+    const hipZ = [0.68, 0.20, -0.28, -0.76];
+    const restFootZ = [1.28, 0.56, -0.18, -0.92];
+    const restFootXMag = [1.72, 2.22, 2.56, 2.42];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
@@ -1111,10 +1111,10 @@ export class ScorpionRig {
 
   private applyTailAndClawsPose(t: number): void {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.06;
-    // 5 thick bulbous tail segments arching up and forward in a lush S09 C-curve over the body (Round 14 S09):
-    const perSegWeights = [-0.22, 0.14, 0.36, 0.54, 0.68, 0.74];
-    const organicYaws = [0.06, 0.04, 0.02, -0.04, -0.08, -0.06];
-    const organicRolls = [-0.12, -0.08, -0.03, 0.08, 0.12, 0.06];
+    // 5 rounded bulbous tail segments arching HIGH up and curving strongly FORWARD over the back (Round 15 S09):
+    const perSegWeights = [-0.14, 0.14, 0.34, 0.52, 0.64, 0.44];
+    const organicYaws = [0.05, 0.03, 0.01, -0.03, -0.06, -0.04];
+    const organicRolls = [-0.10, -0.06, -0.02, 0.06, 0.10, 0.05];
     const alive = this.action === 'fall' ? 0 : 1;
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];
@@ -1137,20 +1137,20 @@ export class ScorpionRig {
       const s = c.sideSign;
       const work = alive * Math.sin(t * 4.2 + i * 1.9) * 0.05;
 
-      // Long, flat, heavy wedge pincers held OPEN, low and wide to both sides (Round 13 S09)
+      // Smooth rounded pedipalps & large bulbous palms held open and wide so both long curved fingers read cleanly (Round 15 S09)
       const fold = 1 - c.springSpread;
-      const shoulderYaw = -s * (0.26 + fold * 0.30);
-      const shoulderLift = s * (0.08 - fold * 0.06 + (c.springLift - 0.24) * 0.14) - this.bodyRoll;
+      const shoulderYaw = -s * (0.14 + fold * 0.24);
+      const shoulderLift = s * (0.10 - fold * 0.06 + (c.springLift - 0.24) * 0.14) - this.bodyRoll;
       c.shoulderGroup.rotation.set(-this.bodyPitch * 0.40, shoulderYaw, shoulderLift);
 
-      const elbowYaw = -s * (0.10 + fold * 0.16);
+      const elbowYaw = -s * (0.04 + fold * 0.14);
       c.forearmGroup.rotation.set(0, elbowYaw, s * (0.04 + (c.springLift - 0.24) * 0.06));
 
-      const palmYaw = s * (0.40 - fold * 0.20);
-      c.palmGroup.rotation.set(0.04, palmYaw, -s * (0.05 - fold * 0.04));
+      const palmYaw = s * (0.14 - fold * 0.12);
+      c.palmGroup.rotation.set(0.04, palmYaw, -s * (0.04 - fold * 0.04));
 
-      // Thick-rooted toothed movable pincer finger held open (Round 13 S09)
-      c.movableFingerGroup.rotation.set(0, 0, -s * (0.42 - fold * 0.14 + work));
+      // Long tapering curved lower movable finger held open (Round 15 S09)
+      c.movableFingerGroup.rotation.set(0, 0, -s * (0.36 - fold * 0.12 + work));
     }
   }
 
