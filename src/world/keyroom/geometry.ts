@@ -1030,7 +1030,7 @@ export function buildKeyroomGeometry(
     const tx = Math.abs(nz) > 0.5 ? 1 : 0;
     const tz = Math.abs(nx) > 0.5 ? 1 : 0;
     const head: [number, number, number] = [t.flamePos[0], t.flamePos[1] - 0.03, t.flamePos[2]];
-    const foot: [number, number, number] = [wallX + nx * 0.035, t.flamePos[1] - 0.03 - 0.78 * s, wallZ + nz * 0.035];
+    const foot: [number, number, number] = [wallX + nx * 0.035, t.flamePos[1] - 0.03 - 0.46 * s, wallZ + nz * 0.035];
     const along = (k: number): [number, number, number] => [
       foot[0] + (head[0] - foot[0]) * k,
       foot[1] + (head[1] - foot[1]) * k,
@@ -1038,7 +1038,7 @@ export function buildKeyroomGeometry(
     ];
     // look round 8 (S07: a cone in a bracket; the lead: the far one read as a black stick with a crossbar): a plain
     // bronze cone, wide at the head and drawn to a point, in two rings on arms from a narrow wall bar
-    const shaftR = (k: number): number => (0.008 + 0.04 * k) * s;
+    const shaftR = (k: number): number => (0.012 + 0.062 * k) * s;
     const barY = (along(0.2)[1] + along(0.62)[1]) / 2;
     const bar = new THREE.BoxGeometry(tx * 0.034 * s + (1 - tx) * 0.012, (along(0.62)[1] - along(0.2)[1]) + 0.1 * s, tz * 0.034 * s + (1 - tz) * 0.012);
     bracketParts.push({ geometry: bar, matrix: makeTransform(wallX + nx * 0.006, barY, wallZ + nz * 0.006) });

@@ -305,12 +305,13 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   // The spikes: the bronze sheet under painted metal and crust (vertex colours), smooth enough to catch the fire
   const spikeBronze = verdigrisBronze.clone();
   spikeBronze.name = 'keyroom_spike_bronze';
-  spikeBronze.color.setRGB(1, 1, 1);
+  // look round 8 (S07: lit sides pale, L 56.5 against 15.5 in shadow): the sheet's map darkens the painted colour; lifted
+  spikeBronze.color.setRGB(1.7, 1.7, 1.7);
   spikeBronze.vertexColors = true;
   spikeBronze.roughness = KEYROOM_LOOK.spikeRoughness;
   // look round 7 (the lead: glossy cones with white glints; S07: matte): no gloss map, little of the metal's mirror
   spikeBronze.roughnessMap = null;
-  spikeBronze.metalness = 0.2;
+  spikeBronze.metalness = 0.6;
 
   // Torchlight in hanging dust: added light only where the sheets lie, soft by its vertex colours
   const lightShaft = new THREE.MeshBasicMaterial({
