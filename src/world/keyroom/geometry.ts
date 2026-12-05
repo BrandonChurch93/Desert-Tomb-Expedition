@@ -567,6 +567,24 @@ export function buildKeyroomGeometry(
       }
     }
     block(xFar, yFoot, rc.topY, rc.openingZMin - fr.postWidthM, rc.openingZMin, [1, 5, 2], 6311);
+    // look round 16, the lead's note of 1:36 PM (S07: a stone sill with rubble): five broken stones lying on the sill
+    {
+      const top = shelf.center[1] + shelf.size[1] / 2;
+      const xEdge = shelf.center[0] + shelf.size[0] / 2;
+      const stones: ReadonlyArray<readonly [number, number, number, number, number]> = [
+        [0.1, -69.28, 0.2, 0.1, 0.16],
+        [0.17, -69.02, 0.13, 0.07, 0.11],
+        [0.08, -68.84, 0.17, 0.12, 0.2],
+        [0.2, -68.62, 0.11, 0.06, 0.13],
+        [0.09, -68.42, 0.15, 0.09, 0.14],
+      ];
+      stones.forEach(([inM, z, w, h, d], i) => {
+        const g = createHewnBlockGeometry(w, h, d, { seed: 6331 + i * 7, segments: [1, 1, 1], wanderM: 0.01, chipM: 0.05, chipBandM: 0.06, freq: 7.0 });
+        g.rotateY(0.5 + i * 1.1);
+        g.translate(xEdge - inM - w / 2, top + h / 2 - 0.006, z);
+        seatParts.push({ geometry: g });
+      });
+    }
     block(xFar, rc.topY, rc.topY + fr.lintelHeightM, rc.openingZMin - fr.postWidthM - 0.05, rc.openingZMax + fr.postWidthM + 0.05, [1, 2, 6], 6317);
   }
   {
@@ -622,11 +640,13 @@ export function buildKeyroomGeometry(
         segments: [14, 12, 14],
         // look round 16 (the lead: a smooth box; S07: a rough block with chipped corners): 0.06, 0.14, 0.2, 4.4 before
         // (0.07, 0.2, 0.24, 5.6 tried: the top's edge broke into black teeth)
-        wanderM: 0.06,
-        chipM: 0.15,
-        chipBandM: 0.2,
-        freq: 4.4,
-        soft: true,
+        // the lead's note of 1:36 PM (a soft rounded pillow; S07: hard chipped edges, flat broken faces): flat faces in
+        // facets, the chips in a narrower band (wander 0.06, chips 0.15 in 0.2, freq 4.4, soft, before)
+        wanderM: 0.018,
+        chipM: 0.16,
+        chipBandM: 0.12,
+        freq: 3.4,
+        soft: false,
         flatTop: true,
         flatBottom: true,
       }),
@@ -748,28 +768,36 @@ export function buildKeyroomGeometry(
   const [slabW, slabH, slabD] = KEYROOM_SPIKED_CEILING.slabSize;
   const slabParts: GeometryPart[] = [
     // Primary stone slab: local y in [0, 0.45] so local y=0 is underside
-    {
-      // look round 8 (S07: one massive level rectangular slab with worn rounded edges): plain and heavy
-      // look round 9 (the lead: a thin board; S07: a massive rough block): drawn thicker upward, the underside where it was
-      // rough-hewn: broken lower edges and uneven faces; the underside stays flat where the spikes are set
-      geometry: createHewnBlockGeometry(slabW, slabH + KEYROOM_FORMS.slabGrowUpM, slabD, {
-        seed: 6113,
-        // look round 13 (the lead: the slab's front, its relief and wear as S07 shows): finer facets, the face
-        // wanders further
-        // (the lead's note of 9:01 AM: the front stood as flat triangles; chips and wear finer than a facet): the face
-        // wanders gently and takes one soft slope; its fine wear is worked in the stone's shader
-        segments: [22, 8, 10],
-        // look round 16 (the lead: smooth and flat; S07: a massive rough block, its lower edge broken): 0.03, 0.13, 0.15 before
-        wanderM: 0.042,
-        chipM: 0.18,
-        chipBandM: 0.2,
-        freq: 2.4,
-        soft: true,
-        flatTop: true,
-        flatBottom: true,
-      }),
-      matrix: makeTransform(0, (slabH + KEYROOM_FORMS.slabGrowUpM) * 0.5, 0),
-    },
+    // look round 8 (S07: one massive level rectangular slab with worn rounded edges): plain and heavy
+    // look round 9 (the lead: a thin board; S07: a massive rough block): drawn thicker upward, the underside where it was
+    // look round 16, the lead's note of 1:36 PM (a soft rounded pillow; S07: rough hewn blocks with hard chipped edges
+    // and flat broken faces, the slab built of big blocks with joints): three blocks side by side in this mesh, each
+    // with flat faces in facets, its corners and the front's lower edge broken; the underside stays in its plane
+    // (one block of 22 x 8 x 10 with wander 0.042, chips 0.18 in a band of 0.2, soft, before)
+    ...([
+      [0, 1.12, 6113],
+      [1.12, 2.0, 6127],
+      [2.0, 3.0, 6139],
+    ] as const).map(([a, b, seed]): GeometryPart => {
+      const x0 = (a / 3.0) * slabW - slabW / 2;
+      const x1 = (b / 3.0) * slabW - slabW / 2;
+      return {
+        geometry: createHewnBlockGeometry(x1 - x0, slabH + KEYROOM_FORMS.slabGrowUpM, slabD, {
+          seed,
+          // (8 x 6 x 10 with chips 0.17 in a band of 0.12 tried: the slab broke into three boulders)
+          segments: [9, 5, 10],
+          wanderM: 0.009,
+          chipM: 0.075,
+          chipBandM: 0.15,
+          freq: 2.9,
+          soft: false,
+          flatTop: true,
+          flatBottom: true,
+          brokenFront: true,
+        }),
+        matrix: makeTransform((x0 + x1) / 2, (slabH + KEYROOM_FORMS.slabGrowUpM) * 0.5, 0),
+      };
+    }),
     // Stepped upper counterweight collar cap
     {
       geometry: new THREE.BoxGeometry(slabW - 0.14, 0.06, slabD - 0.14),

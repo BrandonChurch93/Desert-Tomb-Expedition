@@ -121,7 +121,7 @@ export const KEYROOM_SPIKED_CEILING = {
   // look round 13 (the lead: long): the short end raised; the longest stays 0.7
   // look round 15 (the lead: even in length; S07: uneven): the short end 0.48 (0.58 before); the longest stays 0.7
   // look round 16 (the lead: short): 0.54 (0.48 before); the longest stays 0.7
-  spikeMinLength: 0.54,
+  spikeMinLength: 0.44,
   spikeMaxLength: 0.7,
 } as const;
 

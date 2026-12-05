@@ -57,8 +57,9 @@ export const KEYROOM_FORMS = {
   // look round 13 (the lead: a square block at the root; S07: a thin round lip): 1.4 and 0.05 before
   // look round 15 (S07 at full size: a flared round rim at the root, a third wider than the shank): 1.22 and 0.02 before
   // look round 16 (S07 at full size: a thin lip a quarter wider than the shank): 1.36 and 0.032 before
-  spikeCollarShare: 1.3,
-  spikeCollarM: 0.022,
+  // look round 16, the lead's note of 1:36 PM (round pegs with thick heads; S07 at full size: a thin lip at the root): 1.3 and 0.022 before
+  spikeCollarShare: 1.18,
+  spikeCollarM: 0.013,
   /** Look round 6: the shank's radius at a little over half its length, as a share of the root's (0.5 would be a straight cone). */
   // look round 13: 0.56 before
   spikeBellyShare: 0.6,
@@ -143,7 +144,7 @@ export const KEYROOM_FORMS = {
   // wall's small torch throws less on the niche wall, the right wall's large torch more
   // look round 13 (the far torch lowered behind the key: the wall about it burned white at 3.3; S07: a torch that shows, a flame over the key's bow)
   // look round 14 (the lead: a thin torch; S07: the right torch burns large; flame 10.8 % of the frame against 17.0): the right torch and its flame larger
-  torch: { sizeShare: [0.95, 0.72] as readonly number[], flameShare: [0.8, 1.0] as readonly number[], lightShare: [2.0, 0.72] as readonly number[] }, // look round 14 (the frame's middle L 37.5 against 46.2, its top far right 42.8 against 35.0): [0.85, 1.05] before
+  torch: { sizeShare: [0.95, 0.72] as readonly number[], flameShare: [0.8, 1.0] as readonly number[], lightShare: [2.0, 0.62] as readonly number[] }, // look round 14 (the frame's middle L 37.5 against 46.2, its top far right 42.8 against 35.0): [0.85, 1.05] before
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its
@@ -302,6 +303,8 @@ export interface HewnBlockOptions {
   readonly plainTop?: boolean;
   /** Worn round: one normal a point, so edges and chips turn softly (a weathered block), not in flat facets. */
   readonly soft?: boolean;
+  /** Look round 16: with `flatBottom`, the lower edge of the front face (+z) is broken too; the underside stays in its plane. */
+  readonly brokenFront?: boolean;
 }
 
 /** Like facet(), but with one normal a point: the form reads worn round. UVs by each triangle's own facing. */
@@ -359,7 +362,11 @@ export function createHewnBlockGeometry(w: number, h: number, d: number, o: Hewn
     const tx = near(hw, x);
     const tz = near(hd, z);
     let ty = near(hh, y);
-    if (y < 0 && o.flatBottom) ty = 0;
+    let tyZ = ty;
+    if (y < 0 && o.flatBottom) {
+      tyZ = o.brokenFront && z > 0 ? ty : 0;
+      ty = 0;
+    }
     if (y > 0 && o.plainTop) ty = 0;
     // where along its edges the block is broken: slow noise, cut off below a threshold
     const slow = keyroomNoise3(x * o.freq * 0.55 + 9.1, y * o.freq * 0.55 - 3.7, z * o.freq * 0.55 + 5.3, o.seed + 11);
@@ -369,7 +376,7 @@ export function createHewnBlockGeometry(w: number, h: number, d: number, o: Hewn
     const cut = o.chipM * (0.06 + 0.94 * broken) * (0.5 + 0.5 * fine);
     const eXZ = tx * tz;
     const eXY = tx * ty;
-    const eZY = tz * ty;
+    const eZY = tz * tyZ;
     let nx = x - Math.sign(x) * cut * Math.max(eXZ, eXY);
     let ny = y - Math.sign(y) * cut * 0.85 * Math.max(eXY, eZY);
     let nz = z - Math.sign(z) * cut * Math.max(eXZ, eZY);

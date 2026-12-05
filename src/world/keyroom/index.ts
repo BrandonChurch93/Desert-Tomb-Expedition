@@ -280,6 +280,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let slabDoorMaterial: THREE.Material = materials.dropDoor;
   let gearsTuned = false;
   let keyTuned = false;
+  let keyCarrier: THREE.Group | null = null;
   const keepLook = (): void => {
     for (const door of [built.entryDoorMesh, built.exitDoorMesh]) {
       let leafFound = false;
@@ -310,6 +311,21 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const heroKey = built.keyMesh.getObjectByName('hero_tomb_key');
       if (heroKey) {
         applyPatinaLookUnder(heroKey, KEYROOM_LOOK.keyPatinaLift);
+        // Look round 16, the lead's note of 1:36 PM (no key lies on the pedestal in the clay): the engine's clay draw
+        // puts every see-through mesh out of sight, and the key's stand-in is one (it only carries the model), so the
+        // model and the ring of rays went with it. They hang under a plain carrier now, at the stand-in's own place,
+        // turn and size, shown and hidden with it (setKeyTaken). No mesh is added, renamed or redrawn.
+        const keyParent = built.keyMesh.parent;
+        if (keyParent && !keyCarrier) {
+          keyCarrier = new THREE.Group();
+          keyCarrier.name = 'keyroom_key_carrier';
+          keyCarrier.position.copy(built.keyMesh.position);
+          keyCarrier.quaternion.copy(built.keyMesh.quaternion);
+          keyCarrier.scale.copy(built.keyMesh.scale);
+          keyCarrier.visible = built.keyMesh.visible;
+          keyParent.add(keyCarrier);
+          for (const child of [...built.keyMesh.children]) keyCarrier.add(child);
+        }
         keyTuned = true;
       }
     }
@@ -395,6 +411,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const setKeyTaken = (taken: boolean): void => {
     built.keyMesh.visible = !taken;
+    if (keyCarrier) keyCarrier.visible = !taken;
     // its contact shadow on the pedestal's top goes with it
     slabShade.krKeyOn.value = taken ? 0 : 1;
   };
