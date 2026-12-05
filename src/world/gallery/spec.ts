@@ -225,9 +225,7 @@ export const GALLERY_TORCHES: readonly GalleryTorchSpec[] = [
 ];
 
 /**
- * Judged look-sample state (LOOK & S08): 6 torches lit on pillars 2, 3, and 4 of both sides;
- * remaining 10 torches dark so the far end falls cleanly into shadow.
+ * Judged look-sample state. Round 26A (the lead's ruling): no list of lit fires for a view; every fire burns, and
+ * the far end falls to black because a fire fades with its distance from the eye (fire/fade.ts).
  */
-export const LOOK_SAMPLE_TORCHES_LIT: readonly boolean[] = GALLERY_TORCHES.map(
-  (t) => t.pillarNumber >= 2 && t.pillarNumber <= 4,
-);
+export const LOOK_SAMPLE_TORCHES_LIT: readonly boolean[] = GALLERY_TORCHES.map(() => true);

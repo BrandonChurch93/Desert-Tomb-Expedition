@@ -13,6 +13,7 @@ import {
   GALLERY_BUDGET,
   GALLERY_DEFAULT_SEED,
   GALLERY_SCORPION_REST,
+  GALLERY_TORCHES,
   GALLERY_UNIT,
   LOOK_SAMPLE_TORCHES_LIT,
 } from './spec';
@@ -21,6 +22,7 @@ import { buildGalleryTorches } from './torches';
 import { createGalleryEnvCapture, setGalleryStoneEnvForMeasure, type GalleryEnvCaptureStats } from './lighting';
 import type { GallerySeatResult } from './polish';
 import { createGalleryFireAndAir } from './fire';
+import { galleryFireFade } from './fire/fade';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
 import { hideArchitectureStaging, hideBay1Architecture } from './architecture/hideStaging';
@@ -323,22 +325,73 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   });
 
   // everything of the hall that follows the lit torches and the time, but for the capture's own fire points
-  const applyLit = (litFlags: readonly boolean[], timeS: number): void => {
+  // round 26A (the lead's ruling): a fire's light, flame and sheets fade with its distance from the eye. `fade` is
+  // each fire's share for the frame in hand; what takes a yes or no only (the kings' sheets, the first bay) takes
+  // the fire as burning from half its share up.
+  const WHOLE: readonly number[] = GALLERY_TORCHES.map(() => 1);
+  let fade: readonly number[] = WHOLE;
+  const applyLit = (litFlags: readonly boolean[], timeS: number, shares: readonly number[] = fade): void => {
     const tick = Math.round(timeS * 60);
-    builtArch?.setLitTorches(litFlags, timeS);
-    builtKings?.setLitTorches(litFlags, timeS);
-    torches.setLitTorches(litFlags, timeS);
-    lastBay1Lit = litFlags[0] ?? false;
+    const near = litFlags.map((lit, i) => Boolean(lit) && (shares[i] ?? 1) >= 0.5);
+    builtArch?.setLitTorches(litFlags, timeS, shares);
+    builtKings?.setLitTorches(near, timeS);
+    torches.setLitTorches(near, timeS);
+    lastBay1Lit = near[0] ?? false;
     if (builtBay1) {
       builtBay1.setTorchLit(lastBay1Lit, tick);
-      builtBay1.setLitTorches(litFlags, timeS);
+      builtBay1.setLitTorches(near, timeS);
       builtBay1.flame.group.visible = false;
       builtBay1.flame.light.visible = false;
       builtBay1.flame.light.intensity = 0;
     }
+    fireAndAir?.fires.setFade(shares);
     fireAndAir?.update(litFlags, timeS);
   };
+  // The eye is read as a frame begins to be drawn, before the frame's lights are gathered: the scene's own hook,
+  // kept (the engine's room culling) and followed. A draw inside a draw (a capture, a mirror) has its own eye; when
+  // it ends the frame in hand takes its own shares back. A capture of the hall's surroundings keeps every fire whole.
+  const eyes: THREE.Camera[] = [];
+  const eyeAt = new THREE.Vector3();
+  const sharesFor = (camera: THREE.Camera): void => {
+    eyeAt.setFromMatrixPosition(camera.matrixWorld);
+    let changed = false;
+    const next = GALLERY_TORCHES.map((t, i) => {
+      const share = galleryFireFade(Math.hypot(t.firePoint[0] - eyeAt.x, t.firePoint[2] - eyeAt.z));
+      if (Math.abs(share - (fade[i] ?? 1)) > 1e-9) changed = true;
+      return share;
+    });
+    if (!changed) return;
+    fade = next;
+    applyLit(lastLit, lastTimeS);
+  };
+  let hookedScene: THREE.Scene | null = null;
+  let hookBefore: THREE.Scene['onBeforeRender'] | null = null;
+  const hookEye = (): void => {
+    let root: THREE.Object3D = group;
+    while (root.parent) root = root.parent;
+    const scene = root as THREE.Scene;
+    if (!scene.isScene || (hookedScene === scene && scene.onBeforeRender === hookBefore)) return;
+    const before = scene.onBeforeRender;
+    const after = scene.onAfterRender;
+    hookBefore = function (this: unknown, ...args) {
+      (before as (...a: unknown[]) => void).apply(scene, args);
+      const camera = args[2];
+      if (disposed) return;
+      eyes.push(camera);
+      if (!envCapture?.isCapturing()) sharesFor(camera);
+    };
+    scene.onBeforeRender = hookBefore;
+    scene.onAfterRender = function (this: unknown, ...args) {
+      (after as (...a: unknown[]) => void).apply(scene, args);
+      if (disposed) return;
+      eyes.pop();
+      const outer = eyes[eyes.length - 1];
+      if (outer && !envCapture?.isCapturing()) sharesFor(outer);
+    };
+    hookedScene = scene;
+  };
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    hookEye();
     lastLit = litFlags;
     lastTimeS = timeS;
     applyLit(litFlags, timeS);
@@ -364,7 +417,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
         rubbleShown = rubble.visible;
         rubble.visible = false;
       }
-      applyLit(lastLit, 0);
+      applyLit(lastLit, 0, WHOLE);
     } else {
       scorpion.mesh.visible = scorpionShown;
       if (rubble) rubble.visible = rubbleShown;

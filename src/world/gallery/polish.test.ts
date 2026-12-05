@@ -16,7 +16,8 @@ import { GALLERY_TORCHES, LOOK_SAMPLE_TORCHES_LIT } from './spec';
 
 describe('gallery light and air polish (in work)', () => {
   it('gathers the floor light into pools: high beside a lit torch, low between pools and at the dark far end', () => {
-    const lit = [...LOOK_SAMPLE_TORCHES_LIT];
+    // six fires near, ten out of reach (as from the look view's standpoint under the rule by distance)
+    const lit = GALLERY_TORCHES.map((t) => t.pillarNumber >= 2 && t.pillarNumber <= 4);
     const litTorch = GALLERY_TORCHES.find((t) => lit[t.index])!;
     const unlit = GALLERY_TORCHES.filter((t) => !lit[t.index]);
     expect(unlit.length).toBeGreaterThan(0);

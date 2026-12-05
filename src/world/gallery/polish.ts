@@ -202,12 +202,20 @@ export function setGalleryKingFootprint(
 }
 
 /** Marks which torches burn; an unlit torch has no pool. */
-export function setGalleryPolishLit(uniforms: GalleryPolishUniforms, litFlags: readonly boolean[]): void {
-  uniforms.uBounce.value = Math.min(1, litFlags.filter(Boolean).length / 6);
+export function setGalleryPolishLit(
+  uniforms: GalleryPolishUniforms,
+  litFlags: readonly boolean[],
+  fade?: readonly number[],
+): void {
+  // round 26A: a fire's pool stands by its share at its distance from the eye (fire/fade.ts)
+  let burning = 0;
   GALLERY_TORCHES.forEach((t, i) => {
+    const share = litFlags[t.index] ? (fade?.[t.index] ?? 1) : 0;
+    burning += share;
     const v = uniforms.uPoolTorch.value[i];
-    if (v) v.z = litFlags[t.index] ? 1 : 0;
+    if (v) v.z = share;
   });
+  uniforms.uBounce.value = Math.min(1, burning / 6);
 }
 
 /** Gain on the baked firelight at a point of the floor, as the shader works it out (for tests and measures). */

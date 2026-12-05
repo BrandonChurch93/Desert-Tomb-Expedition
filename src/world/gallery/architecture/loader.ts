@@ -229,7 +229,7 @@ export interface LoadedGalleryArchitecture {
   readonly uniforms: ArchLightUniforms;
   readonly triangles: number;
   /** Which torches burn (the gallery's sixteen flags); their baked sheets are summed on the next draw. */
-  readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
+  readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number, fade?: readonly number[]) => void;
   /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
   readonly preloadAllLayers: () => Promise<void>;
   /** Fits the contact shade on a plinth's top to a king's measured base (x0, x1, z0, z1); the plinth's index or -1. */
@@ -735,7 +735,7 @@ export async function loadGalleryArchitecture(
 
   const scales = layers.map(() => -1);
   let litKey = '';
-  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+  const setLitTorches = (litFlags: readonly boolean[], timeS = 0, fade?: readonly number[]): void => {
     const key = layers.map((layer) => (litFlags[layer.torchIndex] ? '1' : '0')).join('');
     if (key !== litKey) {
       litKey = key;
@@ -744,7 +744,8 @@ export async function loadGalleryArchitecture(
     layers.forEach((layer, i) => {
       const lit = litFlags[layer.torchIndex] ?? false;
       if (lit && !layerHere[i]) void fetchLayer(i);
-      const scale = lit && layerHere[i] ? layer.range * torchFlicker(layer.torchIndex, timeS) : 0;
+      // round 26A: a fire's sheet stands by its share at its distance from the eye (fire/fade.ts)
+      const scale = lit && layerHere[i] ? layer.range * torchFlicker(layer.torchIndex, timeS) * (fade?.[layer.torchIndex] ?? 1) : 0;
       if (scale !== scales[i]) {
         scales[i] = scale;
         const mat = layerMaterials[i]!;
@@ -756,11 +757,13 @@ export async function loadGalleryArchitecture(
   };
   let lastFlags: readonly boolean[] = startLit;
   let lastTime = 0;
-  const setLit = (litFlags: readonly boolean[], timeS = 0): void => {
+  let lastFade: readonly number[] | undefined;
+  const setLit = (litFlags: readonly boolean[], timeS = 0, fade?: readonly number[]): void => {
     lastFlags = litFlags;
     lastTime = timeS;
-    setLitTorches(litFlags, timeS);
-    setGalleryPolishLit(polishUniforms, litFlags);
+    lastFade = fade;
+    setLitTorches(litFlags, timeS, fade);
+    setGalleryPolishLit(polishUniforms, litFlags, fade);
     opening?.update(timeS, openingShare(litFlags));
     air.update(timeS, openingShare(litFlags), litFlags);
     foreFill.update(openingShare(litFlags));
@@ -768,7 +771,7 @@ export async function loadGalleryArchitecture(
   };
   onLayerHere = () => {
     envCapture.markDirty();
-    setLitTorches(lastFlags, lastTime);
+    setLitTorches(lastFlags, lastTime, lastFade);
   };
 
   return {

@@ -105,6 +105,7 @@ const FLAME_FRAG = /* glsl */ `
   uniform float uOpacity;
   uniform float uHeat;
   uniform float uIntensityScale;
+  uniform float uFade;
   varying float vH;
   varying float vAngle;
   varying vec3 vNormalView;
@@ -147,7 +148,7 @@ const FLAME_FRAG = /* glsl */ `
     float alpha = min(1.0, edgeSoft * baseFade * tipFade * uOpacity * (0.34 + 0.86 * tongue));
     if (alpha < 0.008) discard;
 
-    gl_FragColor = vec4(col * alpha, alpha);
+    gl_FragColor = vec4(col * alpha, alpha) * uFade;
   }
 `;
 
@@ -356,6 +357,8 @@ export interface GalleryTorchFiresRig {
     tick: number,
     litSinceTicks?: readonly number[],
   ) => readonly TorchFireState[];
+  /** Round 26A: each fire's share at its distance from the eye (fire/fade.ts); kept until set anew. */
+  readonly setFade: (fade: readonly number[] | null) => void;
   readonly dispose: () => void;
 }
 
@@ -487,6 +490,7 @@ export function createGalleryTorchFires(
           uOpacity: { value: sp.opacity },
           uHeat: { value: 0.5 },
           uIntensityScale: { value: sp.intensityScale },
+          uFade: { value: 1 },
         },
         transparent: true,
         depthWrite: false,
@@ -691,6 +695,7 @@ export function createGalleryTorchFires(
   disposables.push(sparkGeo, sparkMat);
 
   const baseStrength = GALLERY_LIGHTING_CONFIG.torchLiveStrength;
+  let fadeShares: readonly number[] | null = null;
 
   const update = (
     litFlags: readonly boolean[],
@@ -702,15 +707,18 @@ export function createGalleryTorchFires(
 
     for (let i = 0; i < torchNodes.length; i++) {
       const node = torchNodes[i];
-      const lit = Boolean(litFlags[i]);
+      const share = fadeShares ? (fadeShares[i] ?? 1) : 1;
+      const lit = Boolean(litFlags[i]) && share > 0.001;
       const elapsed =
         litSinceTicks && litSinceTicks[i] !== undefined
           ? tick - litSinceTicks[i]
           : TORCH_CATCH_TICKS;
-      const st = evaluateGalleryTorchFire(tick, seed, i, lit, elapsed);
+      const whole = evaluateGalleryTorchFire(tick, seed, i, lit, elapsed);
+      // round 26A: the fire's light (and with it the lit air's) by its share at its distance from the eye
+      const st = share < 1 ? { ...whole, flicker: whole.flicker * share } : whole;
       states[i] = st;
 
-      litArray[i] = st.catchFactor;
+      litArray[i] = st.catchFactor * share;
       flickerArray[i] = st.flicker;
 
       node.root.visible = lit && st.flicker > 0.001;
@@ -740,6 +748,7 @@ export function createGalleryTorchFires(
         const m = node.flameMats[li];
         m.uniforms.uPhase.value = st.phase;
         m.uniforms.uHeat.value = st.heat;
+        m.uniforms.uFade.value = share;
         // round 24A: a tongue that leans (the hall's slow draught), each torch by its own measure
         // round 25A: several tongues to a torch: the two side tongues lick away from each other, each its own way
         const lickX = li === 2 ? -0.2 : li === 3 ? 0.24 : 0;
@@ -751,11 +760,11 @@ export function createGalleryTorchFires(
       }
 
       node.smokeMat.uniforms.uPhase.value = st.phase;
-      node.smokeMat.uniforms.uOpacity.value = 0.34 * cf;
+      node.smokeMat.uniforms.uOpacity.value = 0.34 * cf * share;
       (node.smokeMat.uniforms.uSway.value as THREE.Vector2).set(st.swayX, st.swayZ);
 
       node.hazeMat.uniforms.uPhase.value = st.phase;
-      node.hazeMat.uniforms.uOpacity.value = 0.16 * cf;
+      node.hazeMat.uniforms.uOpacity.value = 0.16 * cf * share;
     }
 
     return states;
@@ -765,6 +774,9 @@ export function createGalleryTorchFires(
     group,
     states,
     update,
+    setFade: (fade) => {
+      fadeShares = fade;
+    },
     dispose: () => {
       for (const d of disposables) d.dispose();
     },

@@ -156,11 +156,11 @@ describe('src/world/gallery (Phase 3 look sample)', () => {
     blockout.dispose();
   });
 
-  it('defaults to the 6-torch LOOK/S08 state and never places identical kings adjacent or opposite', () => {
+  it('defaults to every fire burning (the far end falls to black by distance from the eye) and never places identical kings adjacent or opposite', () => {
     const gallery = buildGalleryLookSample({ seed: 1 });
     const litCount = gallery.lights.filter((l) => l.visible && l.intensity > 0).length;
-    expect(litCount).toBe(6);
-    expect(LOOK_SAMPLE_TORCHES_LIT.filter(Boolean).length).toBe(6);
+    expect(litCount).toBe(16);
+    expect(LOOK_SAMPLE_TORCHES_LIT.filter(Boolean).length).toBe(16);
 
     // Switching all torches off leaves zero active lights (SP5/SP14/SP18 dark start)
     gallery.setLitTorches(new Array(16).fill(false), 0);
@@ -179,6 +179,28 @@ describe('src/world/gallery (Phase 3 look sample)', () => {
       }
     }
 
+    gallery.dispose();
+  });
+
+  it('fades the fires by their distance from the eye of the frame in hand: six whole from the look standpoint, all sixteen from mid hall, the same rule (round 26A)', () => {
+    const gallery = buildGalleryLookSample({ seed: 1 });
+    const scene = new THREE.Scene();
+    scene.add(gallery.group);
+    gallery.setLitTorches(new Array(16).fill(true), 0);
+    const burning = (): number => gallery.lights.filter((l) => l.visible && l.intensity > 0).length;
+    const frame = (x: number, y: number, z: number): number => {
+      const eye = new THREE.PerspectiveCamera();
+      eye.position.set(x, y, z);
+      eye.updateMatrixWorld(true);
+      const hook = scene.onBeforeRender as unknown as (...a: unknown[]) => void;
+      hook(null, scene, eye, null);
+      const n = burning();
+      (scene.onAfterRender as unknown as (...a: unknown[]) => void)(null, scene, eye, null);
+      return n;
+    };
+    expect(frame(0.047, -1.911, -70.048)).toBe(6);
+    expect(frame(0, -1.85, -89.6)).toBe(16);
+    expect(frame(0, -1.85, -40)).toBe(0);
     gallery.dispose();
   });
 
