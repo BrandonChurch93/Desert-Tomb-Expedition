@@ -919,17 +919,33 @@ def k7_displace_robe(obj, me):
         print("[king7] pass J: the mouth's line at", round(MZ, 4))
         MDN = ev("K7_FJ_MOUTH_DN", "0.0042")
         MCL = ev("K7_FJ_MOUTH_CLOSE", "0.85")
+        MW_ = ev("K7_FJ_MOUTH_W", "0.0235")  # the mouth's half breadth (share of H)
         zz = [((v.co.z + 2.8) / H) for v in hv if abs(v.co.y - cy) / H < 0.004 and front[v.index] > 0.5 and 0.822 < (v.co.z + 2.8) / H < 0.840]
         print("[king7] pass J: mid-line heights near the mouth", [round(z, 4) for z in sorted(zz)][:40])
         if MCL > 0.0:
             for v in hv:
                 zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
-                if lat > 0.030:
+                if lat > MW_ + 0.0065:
                     continue
-                zm = MZ - MDN * (lat / 0.023) ** 2
-                k = MCL * (1.0 - sm(0.0015, 0.0075, abs(zl - zm))) * (1.0 - sm(0.024, 0.030, lat))
+                zm = MZ - MDN * (lat / MW_) ** 2
+                k = MCL * (1.0 - sm(0.0015, 0.0075, abs(zl - zm))) * (1.0 - sm(MW_ + 0.0005, MW_ + 0.0065, lat))
                 if k > 0.0:
                     v.co.z = (zm + (zl - zm) * (1.0 - k)) * H - 2.8
+        # pass K, point 1: the mouth's corners stood as tabs (the lips' own corners, half closed): they are eased flat into the
+        # cheek, and the mouth's line then runs wider over them (K7_FJ_MOUTH_W, its half breadth)
+        if ev("K7_FJ_EASE_C", "0") > 0.0:
+            def w_corner(v):
+                zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
+                return sm(0.015, 0.020, lat) * (1.0 - sm(0.034, 0.040, lat)) * sm(0.816, 0.821, zl) * (1.0 - sm(0.840, 0.845, zl))
+            print("[king7] pass K: face: mouth's corners eased", ease(int(ev("K7_FJ_EASE_C", "0")), w_corner))
+        # pass K, point 1: a longer nose (T-E): its tip and base come down, the bridge stretches
+        NDN = ev("K7_FJ_NOSE_DN", "0")
+        if NDN > 0.0:
+            for v in hv:
+                zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
+                w_ = (1.0 - sm(0.014, 0.023, lat)) * sm(0.8325, 0.8385, zl) * (1.0 - sm(0.850, 0.868, zl)) * front[v.index]
+                if w_ > 0.0:
+                    v.co.z -= NDN * H * w_
 
         def seg_d(lat, zl, pts):
             best = 1e9
@@ -968,11 +984,11 @@ def k7_displace_robe(obj, me):
             # lines
             mv -= NL * math.exp(-(seg_d(lat, zl, NL_P) / ev("K7_FJ_NL_W", "0.0027")) ** 2)
             mv -= CL * math.exp(-(seg_d(lat, zl, CL_P) / 0.0032) ** 2)
-            zm = MZ - MDN * (lat / 0.023) ** 2  # the mouth's line, its corners down
-            mw = 1.0 - sm(0.021, 0.026, lat)
+            zm = MZ - MDN * (lat / MW_) ** 2  # the mouth's line, its corners down
+            mw = 1.0 - sm(MW_ - 0.0025, MW_ + 0.0025, lat)
             mv -= ML * g(zl, zm, 0.0017) * mw
-            mv += ev("K7_FJ_ULIP", "0.8") * ML * g(zl, zm + 0.0036, 0.0026) * mw * (1.0 - sm(0.013, 0.023, lat))  # the upper lip stands over the lower
-            mv += ev("K7_FJ_LLIP", "0.5") * ML * g(zl, zm - 0.0048, 0.0030) * mw * (1.0 - sm(0.010, 0.021, lat))  # a firm lower lip
+            mv += ev("K7_FJ_ULIP", "0.8") * ML * g(zl, zm + 0.0036, 0.0026) * mw * (1.0 - sm(0.013 * MW_ / 0.0235, 0.023 * MW_ / 0.0235, lat))  # the upper lip stands over the lower
+            mv += ev("K7_FJ_LLIP", "0.5") * ML * g(zl, zm - 0.0048, 0.0030) * mw * (1.0 - sm(0.010 * MW_ / 0.0235, 0.021 * MW_ / 0.0235, lat))  # a firm lower lip
             if mv != 0.0:
                 v.co.x += FDIR * FACE_J * mv * H * f_ * eye_out(lat, zl)
                 n3 += 1
