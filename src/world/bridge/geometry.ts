@@ -645,27 +645,28 @@ export function buildBridgeGeometry(
     addBox(parts, [0, -1.1, -65.96], [1.84, 0.36, 0.08]);
     addBox(parts, [0, -0.86, -65.92], [2.04, 0.18, 0.16]);
 
-    // Deep-relief sculpted hammered-gold sun disc on the lintel with 18 bold wavy rays (matching S06)
+    // Deep-relief sculpted beaten-gold sun disc proud on the lintel with 16 bold rays (matching S06)
     const [sx, sy, sz] = BRIDGE_SOLIDS.sunDisc.centre;
-    const discY = sy - 0.18;
+    const discY = sy - 0.08;
+    const discZ = sz + 0.22;
     parts.push({
-      geometry: new THREE.SphereGeometry(0.45, rSeg, Math.max(8, Math.floor(rSeg * 0.7))),
-      matrix: makeTransform(sx, discY, sz + 0.12, 0, 0, 0, 1, 1, 0.42),
+      geometry: new THREE.SphereGeometry(0.42, rSeg, Math.max(8, Math.floor(rSeg * 0.7))),
+      matrix: makeTransform(sx, discY, discZ, 0, 0, 0, 1, 1, 0.36),
     });
     parts.push({
-      geometry: new THREE.TorusGeometry(0.46, 0.068, 7, rSeg),
-      matrix: makeTransform(sx, discY, sz + 0.14),
+      geometry: new THREE.TorusGeometry(0.43, 0.058, 7, rSeg),
+      matrix: makeTransform(sx, discY, discZ + 0.02),
     });
-    const rayCount = 18;
+    const rayCount = 16;
     for (let i = 0; i < rayCount; i++) {
       const ang = (i / rayCount) * Math.PI * 2;
-      const waveTilt = ((i & 1) === 0 ? 1 : -1) * 0.14;
-      const rayLen = 0.28;
-      const rx = sx + Math.cos(ang) * (0.48 + rayLen * 0.40);
-      const ry = discY + Math.sin(ang) * (0.48 + rayLen * 0.40);
+      const waveTilt = ((i & 1) === 0 ? 1 : -1) * 0.12;
+      const rayLen = 0.27;
+      const rx = sx + Math.cos(ang) * (0.46 + rayLen * 0.42);
+      const ry = discY + Math.sin(ang) * (0.46 + rayLen * 0.42);
       parts.push({
-        geometry: new THREE.ConeGeometry(0.082, rayLen, 5),
-        matrix: makeTransform(rx, ry, sz + 0.12, 0, 0, ang - Math.PI * 0.5 + waveTilt),
+        geometry: new THREE.ConeGeometry(0.074, rayLen, 5),
+        matrix: makeTransform(rx, ry, discZ, 0, 0, ang - Math.PI * 0.5 + waveTilt),
       });
     }
 

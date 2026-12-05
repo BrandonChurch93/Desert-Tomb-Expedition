@@ -298,107 +298,124 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     };
   });
 
-  // 3. Hammered antique gold leaf: beaten dimples, dark oxidized hollows, gleaming fire-mirroring facets (not flat yellow)
+  // 3. Aged beaten gold leaf: hand-hammered dimples, leaf-square seams, soft antique champagne-gold sheen (NO saturated yellow gloss)
   const hammeredGold = buildPbrSet(size, size, 2, 2, (u, v, out) => {
-    const dimple = fbmTiled(seed, hGold, u, v, 12);
-    const macro = fbmTiled(seed, hGold ^ 0x3b15, u, v, 4);
+    const dimple = fbmTiled(seed, hGold, u, v, 10);
+    const beat = tiledNoise2D(seed, hGold ^ 0x4e21, u, v, 18);
+    const macro = fbmTiled(seed, hGold ^ 0x3b15, u, v, 3);
     const fine = tiledNoise2D(seed, hGold ^ 0x71c3, u, v, 36);
-    const hollow = dimple < 0.36 ? (0.36 - dimple) / 0.36 : 0;
-    const tarnish = macro < 0.38 ? (0.38 - macro) / 0.38 : 0;
-    const glint = dimple > 0.62 ? (dimple - 0.62) / 0.38 : 0;
+    const hollow = dimple < 0.40 ? (0.40 - dimple) / 0.40 : 0;
+    const tarnish = macro < 0.44 ? (0.44 - macro) / 0.44 : 0;
+    const glint = dimple > 0.64 ? (dimple - 0.64) / 0.36 : 0;
+    // Subtle beaten gold-leaf square overlap seams (authentic hammered sheet metal)
+    const leafU = (u * 4) % 1;
+    const leafV = (v * 4) % 1;
+    const seam = Math.min(Math.min(leafU, 1 - leafU), Math.min(leafV, 1 - leafV)) < 0.024 ? 1.0 : 0.0;
 
-    out[0] = 224 - hollow * 96 - tarnish * 44 + glint * 30 + (fine - 0.5) * 14;
-    out[1] = 176 - hollow * 84 - tarnish * 42 + glint * 26 + (fine - 0.5) * 12;
-    out[2] = 68 - hollow * 32 - tarnish * 18 + glint * 22 + (fine - 0.5) * 10;
+    // Aged antique gold leaf (warm pale gold, desaturated from neon yellow, oxidized bronze patina in hollows)
+    out[0] = 204 - hollow * 56 - tarnish * 34 - seam * 28 + glint * 24 + (beat - 0.5) * 18;
+    out[1] = 176 - hollow * 52 - tarnish * 34 - seam * 26 + glint * 22 + (beat - 0.5) * 16;
+    out[2] = 104 - hollow * 32 - tarnish * 20 - seam * 18 + glint * 18 + (fine - 0.5) * 12;
     return {
-      roughness: 0.16 + hollow * 0.38 + tarnish * 0.18 + (1 - glint) * 0.08,
-      height: 0.48 + dimple * 0.44 - hollow * 0.22 + fine * 0.08,
+      roughness: 0.34 + hollow * 0.24 + tarnish * 0.16 + seam * 0.14 + (1 - glint) * 0.08,
+      height: 0.46 + dimple * 0.36 + (beat - 0.5) * 0.24 - hollow * 0.22 - seam * 0.16,
     };
   });
 
-  // 4. Finer painted Egyptian pillar collars: narrow gold fillets, delicate star bands & fine lotus-chevron registers
+  // 4. Worn painted Egyptian pillar collars: clear carnelian red, lapis blue, and turquoise-malachite green bands with antique gold fillets (S06)
   const paintedPillar = buildPbrSet(size, size, 3, 1, (u, v, out) => {
-    const flake = fbmTiled(seed, hPillar, u, v, 14);
+    const flake = fbmTiled(seed, hPillar, u, v, 12);
     const micro = tiledNoise2D(seed, hPillar ^ 0x5529, u, v, 36);
 
-    let r = 18;
-    let g = 38;
-    let b = 74;
-    let rough = 0.76;
+    let r = 52;
+    let g = 112;
+    let b = 196;
+    let rough = 0.78;
     let height = 0.55;
 
-    if (v < 0.09 || v > 0.91 || (v > 0.25 && v < 0.29) || (v > 0.71 && v < 0.75)) {
-      // Fine hammered gold beading fillets
-      const bead = 0.5 + 0.5 * Math.cos(u * Math.PI * 32);
-      r = 212 + bead * 30;
-      g = 166 + bead * 24;
-      b = 62 + bead * 16;
-      rough = 0.24;
+    if (v < 0.08 || v > 0.92 || (v > 0.24 && v < 0.28) || (v > 0.72 && v < 0.76)) {
+      // Aged gold beading fillets separating the painted registers
+      const bead = 0.5 + 0.5 * Math.cos(u * Math.PI * 28);
+      r = 204 + bead * 22;
+      g = 174 + bead * 18;
+      b = 94 + bead * 14;
+      rough = 0.38;
       height = 0.76 + bead * 0.08;
-    } else if ((v >= 0.09 && v <= 0.25) || (v >= 0.75 && v <= 0.91)) {
-      // Deep lapis-indigo register with fine glinting gold stars
-      const su = (u * 12) % 1;
-      const sv = ((v < 0.5 ? v - 0.09 : v - 0.75) / 0.16) % 1;
+    } else if ((v >= 0.08 && v <= 0.24) || (v >= 0.76 && v <= 0.92)) {
+      // Luminous lapis-cobalt blue band with antique gold stars (reads clearly blue under firelight, NOT black)
+      const su = (u * 10) % 1;
+      const sv = ((v < 0.5 ? v - 0.08 : v - 0.76) / 0.16) % 1;
       const dx = Math.abs(su - 0.5);
       const dy = Math.abs(sv - 0.5);
-      const star = Math.min(dx + dy * 1.8, dy + dx * 1.8);
-      if (star < 0.16) {
-        r = 236;
+      const star = Math.min(dx + dy * 1.7, dy + dx * 1.7);
+      if (star < 0.17) {
+        r = 224;
         g = 190;
-        b = 76;
-        rough = 0.26;
+        b = 102;
+        rough = 0.38;
         height = 0.74;
       } else {
-        r = 18;
-        g = 38;
-        b = 74;
-        rough = 0.78;
-        height = 0.5;
+        r = 54;
+        g = 114;
+        b = 204;
+        rough = 0.76;
+        height = 0.52;
       }
+    } else if ((v >= 0.28 && v < 0.36) || (v > 0.64 && v <= 0.72)) {
+      // Distinct worn carnelian-red horizontal border register (matching S06's clear red bands)
+      r = 206;
+      g = 72;
+      b = 48;
+      rough = 0.78;
+      height = 0.58;
     } else {
-      // Finer central Egyptian lotus-petal & carnelian/turquoise/lapis band (16 narrow flutes per repeat)
-      const cu = (u * 16) % 1;
-      const cv = (v - 0.29) / 0.42;
-      const arch = Math.abs(cu - 0.5) * 1.15 + Math.abs(cv - 0.5) * 0.85;
-      if (Math.abs(arch - 0.44) < 0.042 || Math.abs(cu - 0.5) < 0.035) {
-        r = 224;
-        g = 176;
-        b = 66;
-        rough = 0.28;
+      // Bold central Egyptian lotus-petal register in alternating carnelian red, turquoise-green, and lapis blue
+      const cu = (u * 12) % 1;
+      const cv = (v - 0.36) / 0.28;
+      const arch = Math.abs(cu - 0.5) * 1.10 + Math.abs(cv - 0.5) * 0.80;
+      if (Math.abs(arch - 0.44) < 0.048 || Math.abs(cu - 0.5) < 0.036) {
+        // Aged gold dividing rib
+        r = 208;
+        g = 178;
+        b = 98;
+        rough = 0.40;
         height = 0.72;
       } else if (arch < 0.28) {
-        r = 132;
-        g = 34;
-        b = 26;
+        // Worn carnelian red petal core
+        r = 204;
+        g = 70;
+        b = 46;
         rough = 0.78;
         height = 0.58;
       } else if (cu < 0.5) {
-        r = 24;
-        g = 82;
-        b = 68;
+        // Worn turquoise-malachite green field
+        r = 56;
+        g = 162;
+        b = 136;
         rough = 0.78;
         height = 0.54;
       } else {
-        r = 20;
-        g = 44;
-        b = 86;
+        // Worn lapis blue field
+        r = 52;
+        g = 116;
+        b = 202;
         rough = 0.78;
         height = 0.54;
       }
     }
 
-    // Aged pigment flaking revealing buff stone underneath
-    if (flake < 0.18) {
-      r = 136 + micro * 20;
-      g = 114 + micro * 16;
-      b = 86 + micro * 12;
-      rough = 0.92;
-      height = 0.34;
+    // Subtle aged pigment wear/dust revealing warm buff limestone underneath
+    if (flake < 0.16) {
+      r = 168 + micro * 18;
+      g = 148 + micro * 16;
+      b = 116 + micro * 12;
+      rough = 0.90;
+      height = 0.36;
     }
 
-    out[0] = r + (micro - 0.5) * 12;
-    out[1] = g + (micro - 0.5) * 10;
-    out[2] = b + (micro - 0.5) * 10;
+    out[0] = r + (micro - 0.5) * 14;
+    out[1] = g + (micro - 0.5) * 12;
+    out[2] = b + (micro - 0.5) * 12;
     return { roughness: rough, height };
   });
 

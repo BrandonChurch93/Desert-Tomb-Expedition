@@ -121,30 +121,30 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Hammered gold leaf: dark oxidized hollows, high metallic fire reflections (not flat yellow)
+  // Aged beaten gold leaf: soft antique champagne-gold reflections, hammered relief (NOT saturated yellow gloss)
   const hammeredGold = new THREE.MeshStandardMaterial({
     name: 'bridge_hammered_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.055,
-    color: 0xeeb844,
-    roughness: 0.23,
-    metalness: 0.95,
+    bumpScale: 0.13,
+    color: 0xdcc898,
+    roughness: 0.46,
+    metalness: 0.84,
     envMap,
     envMapIntensity: 0,
   });
 
-  // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
+  // Worn painted Egyptian bands (clear carnelian red, lapis blue, turquoise-green mineral pigments under firelight):
   const paintedPillar = new THREE.MeshStandardMaterial({
     name: 'bridge_painted_pillar',
     map: atlas.paintedPillar.map,
     roughnessMap: atlas.paintedPillar.roughnessMap,
     bumpMap: atlas.paintedPillar.bumpMap,
-    bumpScale: 0.038,
-    color: 0xc8c0b4,
+    bumpScale: 0.045,
+    color: 0xffffff,
     roughness: 0.78,
-    metalness: 0.14,
+    metalness: 0.04,
     envMap,
     envMapIntensity: 0,
   });
