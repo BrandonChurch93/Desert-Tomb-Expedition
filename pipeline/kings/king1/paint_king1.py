@@ -1070,7 +1070,7 @@ for sh in sheets['sheets']:
     for _p18 in range(UPPER_BODY_LIGHT_PASSES18 - 1):
         up_ev = (up_ev[unb] * uw[..., None]).sum(1)
     up_flat = np.median(up_ev[up_ev.sum(1) >= np.median(up_ev.sum(1))], 0)[None]     # round 17: the chest's patchy noise was texels shared by small islands of far places; the upper body's light is drawn toward one value (its lit half's median), so a shared texel holds near the same light for both
-    img[ur, uc] = rgbm_encode((1 - UPPER_BODY_LIGHT_FLAT) * up_ev + UPPER_BODY_LIGHT_FLAT * up_flat, meta['range'])
+    # (laid before the upper body's own texels are written, as the head's first filling is: the neck's texels inside the chart's place keep their own light)
     # round 18: the head's chart is drawn toward the same value, more toward the neck's foot, so that no step of light stands where the neck meets the trunk
     _hy18 = hP[:, 1].astype(np.float64)
     _hw18 = HEAD_LIGHT_FLAT18 + (UPPER_BODY_LIGHT_FLAT - HEAD_LIGHT_FLAT18) * np.clip((np.percentile(_hy18, 30) - _hy18) / max(np.percentile(_hy18, 30) - _hy18.min(), 1e-6), 0, 1)
@@ -1079,6 +1079,8 @@ for sh in sheets['sheets']:
     img[HCY:HCY + HCH, HCX:HCX + HCW] = _sub[_hfill[0], _hfill[1]]
     img[eyr, eyc] = rgbm_encode(eown, meta['range'])
     img[lidr, lidc] = rgbm_encode((1 - HEAD_LIGHT_FLAT18) * lid_l + HEAD_LIGHT_FLAT18 * up_flat, meta['range'])
+    img[br, bc] = rgbm_encode(own * (1 - bmix) + cloth * bmix, meta['range'])
+    img[ur, uc] = rgbm_encode((1 - UPPER_BODY_LIGHT_FLAT) * up_ev + UPPER_BODY_LIGHT_FLAT * up_flat, meta['range'])
     if UB_CHART_ON:
         img[UBY:UBY + UBH, UBX:UBX + UBW] = rgbm_encode(((1 - UPPER_BODY_LIGHT_FLAT) * ub_grid + UPPER_BODY_LIGHT_FLAT * up_flat[None]).reshape(-1, 3), meta['range']).reshape(UBH, UBW, 4)          # the chart's whole place holds light
     img[colr, colc] = rgbm_encode((1 - UPPER_BODY_LIGHT_FLAT) * cref + UPPER_BODY_LIGHT_FLAT * up_flat, meta['range'])
