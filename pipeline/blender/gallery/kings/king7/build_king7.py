@@ -1174,6 +1174,7 @@ def build():
         NOSE_FWD = float(os.environ.get("K7_NOSE_FWD", "0"))
         BRIDGE = float(os.environ.get("K7_BRIDGE", "0"))
         MOUTH_TE = float(os.environ.get("K7_MOUTH_TE", "0"))
+        CHEEK_LOW = float(os.environ.get("K7_CHEEK_LOW", "0"))
         LOWFACE = float(os.environ.get("K7_LOWFACE", "0"))
         if LOWFACE > 0.0:  # pass H: T-E's lower face is longer (its chin's light ends about 0.802 H, the mesh's chin stood at 0.806): from the nose's
             # base down the skin is drawn down, most at the chin's lower edge, and eased out into the neck under it
@@ -1239,6 +1240,8 @@ def build():
             dy -= CHEEKB * math.exp(-((a_ - 0.041) / 0.011) ** 2 - ((z_ - (zL - 0.0150)) / 0.0058) ** 2)
             zb_ = zL - 0.0085 - 0.0035 * math.sin(math.pi * sm_(0.011, 0.040, a_))
             dy += BAG * math.exp(-((z_ - zb_) / 0.0016) ** 2) * sm_(0.010, 0.015, a_) * (1.0 - sm_(0.034, 0.042, a_))
+            if CHEEK_LOW > 0.0:  # pass H: the cheek's hollow goes on down beside the mouth to the jaw (T-E's cheek is one sunk plane under the cheekbone)
+                dy += CHEEK_LOW * math.exp(-((a_ - 0.0335) / 0.0075) ** 2 - ((z_ - (zM + 0.0030)) / 0.0115) ** 2)
             if MOUTH_TE > 0.0:  # pass H: the mouth as T-E has it: a clear line between thin lips, a groove under the lower lip, a round chin under it
                 dy += MOUTH_TE * 0.0022 * math.exp(-((z_ - zM) / 0.0018) ** 2) * (1.0 - sm_(0.012, 0.0175, a_))
                 dy -= MOUTH_TE * 0.0010 * math.exp(-((z_ - (zM + 0.0032)) / 0.0018) ** 2) * (1.0 - sm_(0.010, 0.017, a_))
@@ -1257,6 +1260,10 @@ def build():
     robe_fs = [hem_f + (ROBE_SHOULDER_F - hem_f) * i / 50 for i in range(51)] + [ROBE_SHOULDER_F + (robe_top_f - ROBE_SHOULDER_F) * (1 - (1 - i / 10) ** 1.8) for i in range(1, 11)]
     NS = 72
     rings = []
+    YOKE = float(os.environ.get("K7_YOKE", "0"))
+    YOKE_P = float(os.environ.get("K7_YOKE_P", "1.1"))
+    YOKE_ROUND = float(os.environ.get("K7_YOKE_ROUND", "0.5"))
+    yoke_b0 = robe_ab(ROBE_SHOULDER_F)[1]
     ab = [list(robe_ab(f)) for f in robe_fs]
     for _ in range(2):  # one smooth sheath: no ring where the sheet's outline was read row by row (round 8: a shorter window, so the taper to the ankles holds)
         ab = [ab[i] if (i == 0 or robe_fs[i] > robe_full_f + 0.03) else [sum(ab[j][c] for j in range(max(0, i - 2), min(len(ab), i + 3))) / len(range(max(0, i - 2), min(len(ab), i + 3))) for c in (0, 1)] for i in range(len(ab))]
@@ -1266,7 +1273,18 @@ def build():
             th = 2 * math.pi * i / NS + math.pi / 2  # i = 0 at the back (+Y), so the UV seam lies at the back
             ct, st = math.cos(th), math.sin(th)
             n_exp = 2.6
-            ring.append(Vector((a * math.copysign(abs(ct) ** (2 / n_exp), ct), CY + b * math.copysign(abs(st) ** (2 / n_exp), st), f * H)))
+            z_r, b_r = f * H, b
+            if YOKE > 0.0 and f > ROBE_SHOULDER_F:
+                # pass H: the robe's top as a yoke, not a box: in front it falls from the neck's root forward and down in one
+                # slope to the chest (T-E's collar lies on such a slope: its inner rim 0.021 H lower at the mid line than at the
+                # sides, its outer rim 0.041 H); the sides and the back keep their rounded shoulder
+                q_y = (f - ROBE_SHOULDER_F) / (robe_top_f - ROBE_SHOULDER_F)
+                fr_y = max(0.0, -st) ** 1.5
+                b_cone = 0.030 * H + (yoke_b0 - 0.030 * H) * (1.0 - q_y ** YOKE_P)
+                b_r = b + (b_cone - b) * fr_y
+                z_r = f * H - YOKE * H * fr_y * q_y ** 1.3
+                n_exp = 2.6 - YOKE_ROUND * q_y
+            ring.append(Vector((a * math.copysign(abs(ct) ** (2 / n_exp), ct), CY + b_r * math.copysign(abs(st) ** (2 / n_exp), st), z_r)))
         rings.append(ring)
     vr, _ = loft(bm, rings, mat=MAT_ROBE, cap_top=True)
     uvp = bm.loops.layers.uv.new("UVPattern")
@@ -1486,7 +1504,8 @@ def build():
     bm_tmp = bm.copy()
 
     # --- collar: a plain gold band lying on the shoulders and chest, kept outside by a measured offset ---
-    COLLAR_OFF = 0.007
+    COLLAR_OFF = float(os.environ.get("K7_COLLAR_OFF", "0.007"))
+    COLLAR_U = float(os.environ.get("K7_COLLAR_U", "0"))
     ct_f, cb_f = TH["collar top"], TH["collar bottom (beside the band)"]
     neck_c = Vector((0.0, lm["neck_01_head"].y))
     neck_v = [v.co for v in bm_h.verts if abs(v.co.z - ct_f * H) < 0.02 and w(v, ["neck_01", "head"]) > 0.5]
@@ -1520,7 +1539,18 @@ def build():
         z_lim = (cb_f + 0.014 * (1.0 - front ** 2)) * H  # the lower rim is lowest at the front (the sheet's collar bottom) and rises to the sides
         prof = []  # the surface along this direction: (length along it, point, normal)
         arc, prev = 0.0, None
-        for k in range(0, 180):
+        z_top_dir = (robe_top_f - YOKE * front ** 1.5) * H  # pass H: the robe's top in this direction (the yoke falls toward the front)
+        k_start = 0
+        if COLLAR_U > 0.0 and os.environ.get("K7_COLLAR_NECK", "0") == "1":  # tried in pass H (h11): the band tore at the front; off
+            # pass H: the inner rim starts where the neck stands in the robe's top in this direction (the neck's root lies further
+            # back at the yoke's lowered front than at the height where its breadth was read), not at one fixed ellipse: the neck's
+            # skin is found by a level ray from 0.03 m outside that ellipse toward the axis, just over the robe's top
+            o_n = Vector(((n_rx + 0.03) * ca, n_cy + (n_ry + 0.03) * sa, z_top_dir + 0.008))
+            d_n = Vector((-o_n.x, n_cy - o_n.y, 0.0)).normalized()
+            h_n = bvh_all.ray_cast(o_n, d_n, 0.09)
+            if h_n[0] is not None:
+                k_start = int(math.ceil((0.03 - h_n[3] + 0.003) / 0.002))
+        for k in range(k_start, 180):
             u = k * 0.002
             rx, ry = n_rx + u, n_ry + u
             hit, nor, _, _ = bvh_all.ray_cast(Vector((rx * ca, n_cy + ry * sa, z_cast)), Vector((0, 0, -1)))
@@ -1530,7 +1560,13 @@ def build():
                 arc += (hit - prev).length
             prof.append((arc, hit.copy(), nor.copy()))
             prev = hit
-            if u > width or (front > 0.05 and hit.z < z_lim):  # the reach is counted level, as the sheet's width is (not along the slope)
+            if COLLAR_U > 0.0:
+                # pass H: the outer rim as T-E has it, seen from the front: lowest at the mid line (the sheet's collar bottom), rising in
+                # a half ellipse to the shoulders at the reach (T-E: 0.722 H at the mid line, 0.763 H at 0.078 H to each side)
+                z_u = (cb_f + COLLAR_U * (1.0 - math.sqrt(max(0.0, 1.0 - min(1.0, abs(hit.x) / reach) ** 2)))) * H
+                if u > width or (sa < 0.0 and u > 0.010 * H and hit.z < z_u):
+                    break
+            elif u > width or (front > 0.05 and hit.z < z_lim):  # the reach is counted level, as the sheet's width is (not along the slope)
                 break
         for ir, t in enumerate(T_ROWS):
             want = t * prof[-1][0]

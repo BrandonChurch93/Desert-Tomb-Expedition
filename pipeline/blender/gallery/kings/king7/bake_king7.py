@@ -538,6 +538,9 @@ def unshare_uv(obj, me, rounds=6):
     return log
 
 
+K7_SCALE_LEAN, K7_SCALE_DISH = float(os.environ.get("K7_SCALE_LEAN", "0.013")), float(os.environ.get("K7_SCALE_DISH", "0.0028"))
+
+
 def k7_scale_h(u, v):
     """Take 2: the height (m) of the overlapping scales at pattern place (u, v): each scale leans out toward its tip, over the row below."""
     R = CELL_W * 0.5
@@ -557,7 +560,7 @@ def k7_scale_h(u, v):
         if inside:
             s = (ROW_P * 1.2 - dy) / (ROW_P * 1.2 + R)
             dish = min(1.0, max(0.0, (d - 0.004) / 0.014))
-            return 0.013 * s - 0.0028 * dish
+            return K7_SCALE_LEAN * s - K7_SCALE_DISH * dish  # pass H: both by env, to measure what the step at each scale's edge does to the rims
     return 0.0
 
 
