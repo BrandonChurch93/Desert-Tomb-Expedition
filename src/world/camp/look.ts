@@ -108,7 +108,7 @@ export const CAMP_LOOK = {
   // white block), broad rays that fan out over cliff, dunes and table (sheet 120 -> 170 m: the fan reaches 48.6 degrees)
   // round 13 (the lead: "no slanting rays cross the frame"): the shafts' own sheet is wider (it reaches 60 degrees from the
   // sun: over the cliffs and the tent), the shafts fewer, broader and stronger; the glow's and the haze's sheets stay
-  glare: { distanceM: 150, radiusM: 170, rayRadiusM: 260, color: '#ff8c40', strength: 1.0, rayCount: 44, rayStrength: 1.1, veil: 0.07, hazeColor: '#f2cf9c', hazeDistanceM: 80 },
+  glare: { distanceM: 150, radiusM: 170, rayRadiusM: 260, color: '#ff8c40', strength: 1.0, rayCount: 44, rayStrength: 1.1, veil: 0.07, hazeColor: '#ecc794', hazeDistanceM: 80 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   // round 9: wider (softer shadow edges; S01's are soft)
   // round 11: clearer shadow edges (4.0 -> 2.2)
@@ -449,7 +449,7 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
           #else
           float campLee = 0.0;
           #endif
-          reflectedLight.indirectDiffuse *= mix(uCampShade, vec3(1.3, 1.1, 0.9), campLee * smoothstep(6.0, 12.0, length(vViewPosition)));
+          reflectedLight.indirectDiffuse *= mix(uCampShade, vec3(1.12, 0.96, 0.8), campLee * smoothstep(6.0, 12.0, length(vViewPosition)));
           // (round 11) under the table its top closes off most of the sky: the sand there takes 0.2 of the sky's light
           // (the low sun still reaches under the top; its own shadow falls 4 m toward the viewer)
           {
@@ -461,7 +461,7 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
         )
         .replace('#include <lights_fragment_begin>', campSandLightsBegin());
     };
-    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v23';
+    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v25';
   }
   return m;
 }
@@ -851,7 +851,7 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
           // (round 13) the near cliff's edge by the sun is veiled: the bloom is stronger close by the sun, and the lit dust
           // below the sun is half as strong (the dunes at right middle stood 13.9 over S01's)
           + (1.6 * exp(-rb * rb * 170.0) + 0.25 * exp(-rb * 10.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
-          + 0.55 * exp(-rb * 9.5) * smoothstep(0.3, 0.9, down) * smoothstep(0.03, 0.1, rb);
+          + 0.3 * exp(-rb * 9.5) * smoothstep(0.3, 0.9, down) * smoothstep(0.03, 0.1, rb);
         // (round 8) where rock hides the sun no bright disc lies over the rock: the near air's glow is ring-shaped there
         // (the sun's own core and halo are drawn behind the rock and show only in open sky)
         rays *= mix(0.8, 1.0, smoothstep(0.01, 0.11, rb));

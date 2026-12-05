@@ -148,7 +148,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             float campWb = 0.6 * campWN(campWq * vec2(3.1, 9.0)) + 0.4 * campWN(campWq * vec2(11.0, 23.0) + 5.0);
             // (round 13) the plank map's own orange is held to a warm grey: weathered boards, not honey
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))) * vec3(1.02, 0.98, 0.93), 0.7);
-            diffuseColor.rgb *= 0.66 + 0.62 * campWb;
+            diffuseColor.rgb *= 0.52 + 0.9 * campWb;
             // (round 13) splits along the grain: thin dark cracks that run along the boards and break off
             float campSpY = vCampWoodW.y * 21.0 + 0.5 * campWN(vec2(campWq.x * 1.3, floor(vCampWoodW.y * 21.0)));
             float campSplit = (1.0 - smoothstep(0.04, 0.13, abs(fract(campSpY) - 0.5))) * smoothstep(0.5, 0.62, campWN(vec2(campWq.x * 2.3 + 7.0, floor(campSpY) * 5.3)));
@@ -166,11 +166,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
           // the lit sand's light on the boards' shaded sides: a little everywhere, most at the open crate, whose own
           // shade on the sand is short and which has lit sand before its front
           float campWnear = 1.0 - smoothstep(0.9, 1.5, length(vCampWoodW.xz - vec2(${oc[0].toFixed(3)}, ${oc[2].toFixed(3)})));
-          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.6, 0.3) * mix(0.12, 2.15, campWnear);`,
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.6, 0.3) * mix(0.12, 2.4, campWnear);`,
         );
     };
   }
-  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v7';
+  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v9';
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
