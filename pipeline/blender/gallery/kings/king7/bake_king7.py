@@ -1213,6 +1213,20 @@ def k7_displace_robe(obj, me):
                 if w_ > 0.0:
                     v.co.z -= NDN * H * w_
 
+        # pass P, point 2 (the lead: "thin the nose's bridge and wings"): the nose's own vertices are drawn toward the mid line
+        # (K7_P_NOSE_THIN = the share taken off its half breadth at the mid; nothing moves at 0.026 H aside or outside the heights
+        # K7_P_NOSE_Z0..Z1, so the eyes' inner corners and the cheeks keep their place)
+        NTH = ev("K7_P_NOSE_THIN", "0")
+        if NTH > 0.0:
+            nnt = 0
+            for v in hv:
+                zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
+                w_ = (1.0 - sm(0.010, 0.026, lat)) * sm(ev("K7_P_NOSE_Z0", "0.834"), ev("K7_P_NOSE_Z0", "0.834") + 0.006, zl) * (1.0 - sm(ev("K7_P_NOSE_Z1", "0.866"), ev("K7_P_NOSE_Z1", "0.866") + 0.010, zl)) * front[v.index]
+                if w_ > 0.0:
+                    v.co.y = cy + (v.co.y - cy) * (1.0 - NTH * w_)
+                    nnt += 1
+            print("[king7] pass P: nose thinned on", nnt, "vertices")
+
         def seg_d(lat, zl, pts):
             best = 1e9
             for (a0, z0_), (a1, z1_) in zip(pts, pts[1:]):

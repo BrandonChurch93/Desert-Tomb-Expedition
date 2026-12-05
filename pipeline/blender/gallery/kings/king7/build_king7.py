@@ -328,7 +328,10 @@ def pose(rig, P):
                             rot_bone_world(rig, f"{finger}_0{seg}_{side}", q_)
                 fh, ft = bone_pts(rig, f"{finger}_01_{side}")
             sg = 1.0 if across.cross((ft - fh).normalized()).dot(n_palm) > 0 else -1.0
-            for seg, deg in ((1, 78.0), (2, 96.0), (3, 58.0)):
+            # pass P, point 3 (the lead: "open the fingers round a grip of T-E's thickness; do not thin the bar inside the fist"):
+            # the three joints' turns by env (K7_P_CURL, degrees; they stood 78, 96, 58: a fist closed on itself, whose hollow took
+            # a bar of 4 to 5 mm only)
+            for seg, deg in zip((1, 2, 3), [float(x_) for x_ in os.environ.get("K7_P_CURL", "78,96,58").split(",")]):
                 rot_bone_world(rig, f"{finger}_0{seg}_{side}", Quaternion(across, math.radians(sg * deg)))
         # Round 8: the thumb lies over the fingers (it stood up over the fist as a peak). In a fist round a handle the thumb goes
         # round the handle's far side and lies on the second joints of the fore and middle fingers, on the side of the chest. So
@@ -1881,6 +1884,8 @@ def build():
                 sh_ = e1_ * best_[1] + e2_ * best_[2]
                 g, tip, top_fist, bot_fist = g + sh_, tip + sh_, top_fist + sh_, bot_fist + sh_
                 hr_g = min(hr, max(0.004, best_[0] - 0.0008))
+                if os.environ.get("K7_P_GRIP_R_IN", "") != "":  # pass P: the bar inside the fist is not thinned: its radius is given, and the fingers are opened round it
+                    hr_g = float(os.environ["K7_P_GRIP_R_IN"])
             print(f"[king7] pass O: grip {side} fitted to the fist's hollow: axis moved {best_[1] * 1000:+.1f} mm toward the chest's side and {best_[2] * 1000:+.1f} mm across; the hollow's radius {best_[0] * 1000:.1f} mm; the bar inside the fist {hr_g * 1000:.1f} mm (the hilt outside {hr * 1000:.1f} mm)")
         # pass J, point 2: T-E wears a band at each wrist. A plain raised cuff round the forearm just above the wrist, its
         # section taken from the arm's own skin there (so it sits on an arm that is deeper than broad), with bevelled edges.

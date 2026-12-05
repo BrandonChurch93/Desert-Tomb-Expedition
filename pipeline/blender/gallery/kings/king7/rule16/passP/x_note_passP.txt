@@ -1,0 +1,9 @@
+pass P notes (build agent, King 7)
+06:37 tune T1 in surface.ts (right_1 only): exposure 2.0, contrast 1.35, saturation 0.85 (others as the default). MEASURED front film
+  face 48.8/40.5/58.2 (pass O 34.9/44.1/54.1; T-E 60.8/35.5/69.1), arms 60.0/41.3/64.1 (47.4/48.9/60.6; 72.5/31.5/75.4);
+  brightest 1% minus median, cheeks' box: 19.7 (pass O 30.3, T-E 33.6): the shared knee (kneeCeiling 0.58) holds every light under about L* 71.
+06:39 faceprof.py (the face's depth by code). Pass O: brow overhang 0.129 of the head, lips level with the chin (+0.003).
+06:42 clay P2: brow 0.0035/0.0075, eye hole 0.0055, lips back -0.008, nose thinned 0.30 (new knob K7_P_NOSE_THIN), hollow 0.013:
+  brow overhang 0.093, lips -0.012 (behind the chin: the chin juts at three quarters) -> P3 takes the chin back too.
+06:45 MEASURED on T-E: the mouth is about 0.034 H broad (ours 0.048): K7_FJ_MOUTH_W 0.024 -> 0.018.
+06:46 build: K7_P_CURL (the fingers' three turns, were 78,96,58) and K7_P_GRIP_R_IN (the bar inside the fist, not thinned).
