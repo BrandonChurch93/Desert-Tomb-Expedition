@@ -631,7 +631,7 @@ def k7_displace_robe(obj, me):
         h = k7_scale_h(u, v + K7_ROW_SAG * au * au) * k + (1.0 - sm(BAND_HALF, BAND_HALF + 0.012, au)) * K7_BAND_RAISE * b_hem
         if K7_BAND_CROWN > 0.0 and au < BAND_HALF:
             h += K7_BAND_CROWN * (1.0 - (au / BAND_HALF) ** 2) * sm(HEM_Z + HEM_BAND, HEM_Z + HEM_BAND + 0.05, v)
-        h += 0.007 * (1.0 - sm(HEM_Z + HEM_BAND - 0.004, HEM_Z + HEM_BAND + 0.006, v))  # take 4: the hem border stands proud
+        h += float(os.environ.get("K7_HEM_PROUD", "0.007")) * (1.0 - sm(HEM_Z + HEM_BAND - 0.004, HEM_Z + HEM_BAND + 0.006, v))  # take 4: the hem border stands proud
         moves.append((vt, n * h))
     for vt, d in moves:
         vt.co += d
@@ -1154,6 +1154,26 @@ def k7_displace_robe(obj, me):
         elif zl < Z1:
             v.co.z = -2.8 + HEM_NEW + (zl - HEM_OLD) * (Z1 - HEM_NEW) / (Z1 - HEM_OLD)
     print("[king7] take 4: hem", HEM_OLD, "->", HEM_NEW, "HEM_BAND", HEM_BAND)
+    # pass L, point 3 (the lead: "T-E narrows smoothly to the ankles and flares into the block. Ours runs straight, and the block is
+    # narrower than the robe and seems hung under it"). By code in T-E's level frame the robe stood 0.182 H broad at its hem over a
+    # block 0.175 H broad (T-E 0.177 over 0.174): a ledge all round. K7_L_ANKLE: the robe's lowest stretch (hem to 0.14 H) is drawn
+    # in by this share at the hem, across and in depth, so it meets the block's top; K7_L_FLARE: the block widens by this share
+    # from its top to the sole (T-E 0.174 at the ankles, 0.184 near the sole).
+    L_ANKLE, L_FLARE = float(os.environ.get("K7_L_ANKLE", "0")), float(os.environ.get("K7_L_FLARE", "0"))
+    if L_ANKLE > 0.0 or L_FLARE > 0.0:
+        robe_ = [v for v in bm.verts if HEM_NEW + 0.005 < v.co.z + 2.8 < HEM_NEW + 0.06]
+        ax_ = 0.5 * (min(v.co.x for v in robe_) + max(v.co.x for v in robe_)); ay_ = 0.5 * (min(v.co.y for v in robe_) + max(v.co.y for v in robe_))
+        TOPA = float(os.environ.get("K7_L_ANKLE_TOP", "0.14")) * H
+        for v in bm.verts:
+            zl = v.co.z + 2.8
+            if zl >= TOPA:
+                continue
+            if zl >= HEM_NEW - 0.004:
+                k = 1.0 - L_ANKLE * (1.0 - sm(HEM_NEW - 0.004, TOPA, zl))
+            else:
+                k = 1.0 + L_FLARE * (1.0 - sm(0.0, HEM_NEW - 0.004, zl)) ** float(os.environ.get("K7_L_FLARE_P", "1.0")) + float(os.environ.get("K7_L_BLOCK_OUT", "0"))
+            v.co.x = ax_ + (v.co.x - ax_) * k; v.co.y = ay_ + (v.co.y - ay_) * k
+        print("[king7] pass L: ankles drawn in", L_ANKLE, "block flared", L_FLARE)
     # take 4: the scorpion's claws stand less tall over the dome; the whole figure above the robe's lower part rises to keep 3.500 m
     ZS, SQ = 0.966 * H, float(os.environ.get("K7_SC_SQ", "1.0"))
     for v in bm.verts:

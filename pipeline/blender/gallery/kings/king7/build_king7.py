@@ -226,12 +226,15 @@ def shape_human(basemesh):
         ("forehead/forehead-temple-decr", 0.30), ("eyebrows/eyebrows-trans-forward", BROW_FWD), ("eyebrows/eyebrows-trans-up", BROW_UP),
         ("nose/nose-scale-horiz-decr", 0.50), ("nose/nose-width2-decr", 0.60), ("nose/nose-width3-decr", 0.60), ("nose/nose-point-down", 0.30),
         ("nose/nose-trans-up", float(os.environ.get("K7_NOSE_UP", "1.0"))), ("nose/nose-scale-vert-decr", float(os.environ.get("K7_NOSE_SHORT", "0.0"))), ("nose/nose-greek-incr", 0.40),
-        ("mouth/mouth-scale-horiz-decr", 0.25), ("mouth/mouth-trans-down", 0.80), ("mouth/mouth-angles-down", float(os.environ.get("K7_MOUTH_ANG", "0.40"))),
+        ("mouth/mouth-scale-horiz-decr", float(os.environ.get("K7_MOUTH_NARROW", "0.25"))), ("mouth/mouth-trans-down", 0.80), ("mouth/mouth-angles-down", float(os.environ.get("K7_MOUTH_ANG", "0.40"))),
         ("mouth/mouth-philtrum-volume-incr", 0.3), ("mouth/mouth-upperlip-volume-incr", 0.30 * float(os.environ.get("K7_LIP", "1"))), ("mouth/mouth-lowerlip-volume-incr", 0.25 * float(os.environ.get("K7_LIP", "1"))), ("mouth/mouth-upperlip-height-incr", 0.20), ("mouth/mouth-lowerlip-height-incr", 0.20), ("mouth/mouth-cupidsbow-incr", 0.4), ("mouth/mouth-laugh-lines-in", LAUGH),  # round 8: the lines beside the nose ("mouth/mouth-scale-depth-decr", 0.60),
         ("chin/chin-bones-incr", 0.50), ("chin/chin-prominent-incr", 0.45),
         ("neck/neck-scale-vert-incr", 0.50), ("neck/neck-double-decr", 0.50),
         ("torso/torso-scale-horiz-incr", 0.25), ("torso/torso-vshape-incr", 0.3),
     ]
+    for it_ in [x for x in os.environ.get("K7_EXTRA_T", "").split(",") if x]:  # pass L: further MPFB targets by env, "group/name:weight" ("%s" in a name: both sides)
+        nm_, w_ = it_.rsplit(":", 1)
+        (sym if "%s" in nm_ else one).append((nm_, float(w_)))
     todo = [(p % s, w) for p, w in sym for s in ("l", "r")] + one
     n = 0
     for rel, w in todo:
@@ -530,7 +533,7 @@ def build():
     arm_r = 0.070  # forearm radius near the wrist, metres
     y_back_arm = chest_front - arm_r - 0.02           # the figure's left arm, behind
     y_front_arm = y_back_arm - 1.6 * arm_r           # the figure's right arm, in front
-    wz = TH["wrists (crossing, mid)"] * H
+    wz = TH["wrists (crossing, mid)"] * H + float(os.environ.get("K7_WRIST_DZ", "0")) * H  # pass L: T-E's fists sit 0.014 H lower than ours stood: the collar shows over the crossing
     ELB_X, ELB_Z = float(os.environ.get("K7_ELBOW_X", "1.0")), float(os.environ.get("K7_ELBOW_Z", "0.550"))
     P = {
         "elbow_r": to_native(-0.114 * H * ELB_X, -0.17, ELB_Z * H), "elbow_l": to_native(0.120 * H * ELB_X, -0.12, ELB_Z * H),  # pass I: by env
@@ -577,7 +580,7 @@ def build():
     def thicken(side):
         ua, ub, la, lb = lm[f"upperarm_{side}_head"], lm[f"lowerarm_{side}_head"], lm[f"lowerarm_{side}_head"], lm[f"hand_{side}_head"]
         ku = min(1.8, max(1.0, ARM_DIAM[0] * H / max(1e-6, arm_diam(side, "upperarm", ua, ub))))
-        kl = min(1.8, max(1.0, ARM_DIAM[1] * H / max(1e-6, arm_diam(side, "lowerarm", la, lb))))
+        kl = min(1.8, max(float(os.environ.get("K7_ARM_F_MIN", "1.0")), ARM_DIAM[1] * H / max(1e-6, arm_diam(side, "lowerarm", la, lb))))  # pass L: the forearm may be drawn slimmer than the base's own (T-E 0.031 near the wrist, 0.039 at the middle)
         segs = [(ua, ub, "upperarm", ku, 0.30), (la, lb, "lowerarm", kl, 0.0)]
         groups = {n: [g for g in vg if g.startswith(n) and g.endswith(f"_{side}")] for n in ("upperarm", "lowerarm")}
         for v in bm_h.verts:
