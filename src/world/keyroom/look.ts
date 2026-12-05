@@ -163,14 +163,13 @@ export const KEYROOM_LOOK = {
   // look round 12 (the lead: dusty shafts of light across the back; they are the room's, drawn in every view):
   // three broad soft shafts from the right torch's fire down across the back door; a sheet seen on edge fades out
   // (materials.ts), so no shaft shows as a line from anywhere in the room
-  // look round 13 (the lead: one flat pale wedge; S07: slanting rays through dust): five narrow rays, not three broad
+  // look round 13 (the lead: one flat pale wedge; S07: slanting rays through dust): four narrow rays, not three broad (a fifth stood 83 triangles over the limit of 35,000)
   // ones ([-0.35, -3.3, -69.85, 1.1], [0.45, -2.7, -69.95, 0.9], [-1.1, -3.0, -69.6, 1.0] before)
   shaftTargets: [
     [-0.2, -3.4, -69.9, 0.42],
     [0.55, -2.9, -69.95, 0.3],
     [-0.9, -3.2, -69.7, 0.36],
     [-1.6, -3.45, -69.2, 0.3],
-    [0.1, -2.5, -69.95, 0.24],
   ] as ReadonlyArray<readonly [number, number, number, number]>,
   /** Sheets the one shaft is made of, turned about its line. */
   shaftSheets: 4,

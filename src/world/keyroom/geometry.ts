@@ -524,7 +524,8 @@ export function buildKeyroomGeometry(
   const shelf = KEYROOM_FORMS.shelf;
   const shelfGeo = createHewnBlockGeometry(shelf.size[0], shelf.size[1], shelf.size[2], {
     seed: 6211,
-    segments: [8, 4, 22],
+    // look round 13: coarser (8, 4, 22 before; most of it stands in the wall): the triangles go to the spikes' lips
+    segments: [4, 3, 18],
     wanderM: 0.012,
     chipM: 0.06,
     chipBandM: 0.07,
