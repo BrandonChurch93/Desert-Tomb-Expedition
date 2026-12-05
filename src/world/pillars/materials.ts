@@ -60,15 +60,16 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.03,
   });
 
-  // Big rough weathered sandstone blocks lining the far door reveal jambs (framed at the edges of bridge.test, matching S06)
-  // Pure organic rough stone grain (no brick-grid map, no red-brown tint) so the real 3D ashlar courses read as rough shaded sandstone.
+  // Big rough weathered stone blocks lining the far door reveal jambs (framed at the edges of bridge.test, matching S06)
+  // Cool ash-grey rough stone albedo so orange bridge firelight produces S06's muted grey-brown shadow (low chroma ~10-14)
+  // with a warm firelit inner reveal edge instead of red-brown boards.
   const farDoorJambStone = new THREE.MeshStandardMaterial({
     name: 'pillars_far_door_jamb_stone',
     roughnessMap: atlas.patinatedBronze.roughnessMap,
     bumpMap: atlas.patinatedBronze.bumpMap,
-    bumpScale: 0.24,
-    color: 0xb2a99c,
-    roughness: 0.94,
+    bumpScale: 0.28,
+    color: 0x747e8a,
+    roughness: 0.96,
     metalness: 0.01,
   });
 

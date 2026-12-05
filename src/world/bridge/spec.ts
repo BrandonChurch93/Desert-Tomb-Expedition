@@ -268,10 +268,10 @@ export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
     kind: 'fireBowl',
     firePoint: [-2.1, -2.76, -64.2],
     color: 0xffa84c,
-    intensity: 31.0,
-    distance: 10.8,
-    decay: 2.35,
-    flameScale: 2.15,
+    intensity: 16.5,
+    distance: 13.5,
+    decay: 1.38,
+    flameScale: 1.85,
     createsPointLight: true,
   },
   {
@@ -280,13 +280,25 @@ export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
     kind: 'fireBowl',
     firePoint: [2.1, -2.76, -64.2],
     color: 0xffa84c,
-    intensity: 31.0,
-    distance: 10.8,
-    decay: 2.35,
-    flameScale: 2.15,
+    intensity: 16.5,
+    distance: 13.5,
+    decay: 1.38,
+    flameScale: 1.85,
     createsPointLight: true,
   },
 ];
+
+/**
+ * Fitted S06 camera (`bridge.fit`), computed from Area 5 layout bounds (`world/layout.json`):
+ * stands inside the near doorway reveal (z = -52.52) with 50 deg vfov so the near door posts
+ * stay thin (~5.5% each side), the near ledge is visible at the bottom, and both far pillars,
+ * fire bowls, and the sun-crowned doorway match S06's framing.
+ */
+export const BRIDGE_FIT_CAMERA = {
+  p: [0.0, -1.70, -52.52] as readonly [number, number, number],
+  lookAt: [0.0, -2.88, -62.5] as readonly [number, number, number],
+  vfovDeg: 50.0,
+} as const;
 
 export const BRIDGE_S06_FIRES_LIT: readonly boolean[] = [
   true, // near oil basin

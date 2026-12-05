@@ -625,7 +625,7 @@ export function buildBridgeGeometry(
     // Subdivided side walls at exact bounds x = +/-3.0 (inner faces at +/-2.75) so vertex colors smoothly carry
     // pit fade, top-corner darkening, and fire-soot plumes while small 0.52m sandstone courses come from the texture atlas!
     const buildMappedWall = (centre: readonly [number, number, number], size: readonly [number, number, number]) => {
-      const box = new THREE.BoxGeometry(size[0], size[1], size[2], 1, 18, 12);
+      const box = new THREE.BoxGeometry(size[0], size[1], size[2], 1, 24, 18);
       const pos = box.getAttribute('position');
       const uv = box.getAttribute('uv');
       if (pos && uv) {
@@ -666,8 +666,10 @@ export function buildBridgeGeometry(
     }
 
     const geo = mergeGeometryParts(parts);
-    // Dramatic S06 fire-pool light shape: two bright fire pools at z=-64, walls fading steeply upward,
-    // toward the camera, and into pure black in the chasm below y=-3.5!
+    // Analytic first-bounce fire-pool shading encoded in chasmWall vertex colors (zero fill light / zero ambient lift):
+    // 1. Suppresses the point-light 1/r^p singularity right beside the fire bowls so no wall patch blows out to yellow/white.
+    // 2. Models the broad soft first-bounce fire pool across both side walls (targeting S06 W1 ~37, W2 ~46).
+    // 3. Falls off cleanly toward the near threshold (W3 <= 12), upward into dark upper corners, and to pure black in the pit.
     const posAttr = geo.getAttribute('position');
     if (posAttr) {
       const colors = new Float32Array(posAttr.count * 3);
@@ -675,42 +677,53 @@ export function buildBridgeGeometry(
         const vx = posAttr.getX(i);
         const vy = posAttr.getY(i);
         const vz = posAttr.getZ(i);
-        // Chasm walls sink rapidly into pure black below y = -3.50 (black by y = -5.80, S06)
+        // Chasm walls sink rapidly into pure black below y = -3.50 (black by y = -5.60, S06)
         const pitFactor =
           vy >= -3.50
             ? 1.0
-            : vy <= -5.80
+            : vy <= -5.60
               ? 0.004
-              : 0.004 + 0.996 * Math.pow((vy - -5.80) / 2.30, 2.20);
-        // Walls fade upward above the fires into dark upper corners (y > -1.30, S06)
+              : 0.004 + 0.996 * Math.pow((vy - -5.60) / 2.10, 2.25);
+        // Smooth upper fade above the fire pools into dark upper corners (y > 0.20, S06)
         const topFactor =
-          vy <= -1.30
+          vy <= 0.20
             ? 1.0
-            : vy >= 1.80
-              ? 0.06
-              : 0.06 + 0.94 * Math.pow((1.80 - vy) / 3.10, 2.15);
-        // Strong near-camera falloff toward the threshold (z > -61.5, S06 — keeps W2 beside fire brighter than W3 near camera!)
+            : vy >= 2.80
+              ? 0.10
+              : 0.10 + 0.90 * Math.pow((2.80 - vy) / 2.60, 1.85);
+        // Near-camera falloff toward threshold (keeps W3 <= 12 near camera while keeping W1/W2 broad and bright)
         const nearFactor =
-          vz <= -61.5
+          vz <= -59.2
             ? 1.0
             : vz >= -54.0
-              ? 0.14
-              : 0.14 + 0.86 * Math.pow((-54.0 - vz) / 7.5, 1.85);
-        // Soot darkening plume on the side walls above the two fire bowls (z around -64.0, y in [-1.5, +2.0])
-        const dzFire = Math.abs(vz - -64.0);
+              ? 0.09
+              : 0.09 + 0.91 * Math.pow((-54.0 - vz) / 5.2, 2.10);
+        // Analytic distance to the same-side fire bowl column centre (+/-1.93, -2.24, -63.90)
+        const fireX = vx >= 0 ? 1.93 : -1.93;
+        const dFire = Math.hypot(vx - fireX, (vy - -2.24) * 0.95, vz - -63.90);
+        // Near-fire hotspot clamp: compensates point-light peak within 2.4 m so stone beside pillars never clips yellow/white
+        const hotspotClamp =
+          Math.abs(vx) > 2.40 && dFire < 2.45
+            ? 0.34 + 0.66 * Math.pow(Math.max(0, dFire / 2.45), 0.85)
+            : 1.0;
+        // Broad analytic first-bounce lobe from the two roaring fire bowls bouncing across the opposite wall & pillars
+        // Peaks across the mid-far firelit wall zone (z ~ -61.0..-62.8, y ~ -2.0..+0.4 -> W1/W2)
+        const dzPool = (vz - -61.2) / 3.1;
+        const dyPool = (vy - -1.1) / 2.2;
+        const firstBounce =
+          Math.abs(vx) > 2.40
+            ? 1.0 + 1.05 * Math.exp(-(dzPool * dzPool + dyPool * dyPool))
+            : 1.0;
+        // Subtle soot plume directly above each fire bowl
+        const dzFire = Math.abs(vz - -64.1);
         const sootPlume =
-          Math.abs(vx) > 2.50 && vy > -1.5 && vy < 2.2 && dzFire < 1.80
-            ? 1.0 - 0.36 * Math.exp(-dzFire * dzFire * 0.95) * Math.sin(((vy + 1.5) / 3.7) * Math.PI)
+          Math.abs(vx) > 2.40 && vy > -1.4 && vy < 2.4 && dzFire < 1.50
+            ? 1.0 - 0.24 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 3.8) * Math.PI)
             : 1.0;
-        // Darker top-corner vignette
-        const cornerDark =
-          vy > -0.5
-            ? 1.0 - 0.32 * Math.min(1, (vy + 0.5) / 2.0) * (0.5 + 0.5 * Math.min(1, Math.abs(vz + 59.5) / 4.5))
-            : 1.0;
-        const f = pitFactor * topFactor * nearFactor * sootPlume * cornerDark;
-        colors[i * 3] = Math.min(1.06, f * 1.02);
-        colors[i * 3 + 1] = Math.min(1.02, f * 0.97);
-        colors[i * 3 + 2] = Math.min(0.96, f * 0.90);
+        const f = pitFactor * topFactor * nearFactor * hotspotClamp * firstBounce * sootPlume;
+        colors[i * 3] = Math.min(2.20, f * 1.02);
+        colors[i * 3 + 1] = Math.min(2.10, f * 0.96);
+        colors[i * 3 + 2] = Math.min(1.95, f * 0.89);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }

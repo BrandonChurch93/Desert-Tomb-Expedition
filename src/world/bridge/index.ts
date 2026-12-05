@@ -19,6 +19,7 @@ import {
   BRIDGE_DECK_SPEC,
   BRIDGE_DEFAULT_SEED,
   BRIDGE_FIRES,
+  BRIDGE_FIT_CAMERA,
   BRIDGE_LIGHTING,
   BRIDGE_PLANKS,
   BRIDGE_S06_FIRES_LIT,
@@ -29,6 +30,7 @@ import {
 } from './spec';
 import { createBridgeTextureAtlas } from './textures';
 import { createBridgeEnvMap } from './envMap';
+import { createBridgeEnvCapture } from './envCapture';
 import { createBridgeLitAir } from './air';
 import { applyBridgeBlender, loadBridgeKeyroom, type BkApplied } from '../bridge_keyroom/loader';
 
@@ -100,6 +102,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   const atlas = createBridgeTextureAtlas(seed, tier);
   const envMap = createBridgeEnvMap();
   const materials = createBridgeMaterials(atlas, envMap);
+  const envCapture = typeof window !== 'undefined' ? createBridgeEnvCapture() : null;
+  if (envCapture) {
+    envCapture.registerMaterial(materials.bladeBronze, 1.55);
+    envCapture.registerMaterial(materials.hammeredGold, 1.35);
+    envCapture.registerMaterial(materials.fireBowlBronze, 2.15);
+    envCapture.registerMaterial(materials.forgedIron, 1.0);
+  }
   const geom = buildBridgeGeometry(materials, rng, tier);
   const litAir = createBridgeLitAir(seed);
 
@@ -123,13 +132,26 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     group.add(rig.pivotGroup);
   }
   group.add(geom.flameCores, geom.flameOuters, geom.dustMotes, litAir.mesh);
+  if (envCapture) {
+    group.add(envCapture.firePointsGroup);
+  }
 
   // Point lights for fixed fires (group `fires` only — no daylight opening, no fill group)
   const fireLightMap: Array<THREE.PointLight | null> = BRIDGE_FIRES.map((spec) => {
     if (!spec.createsPointLight) return null;
     const light = new THREE.PointLight(spec.color, 0, spec.distance, spec.decay);
     light.name = `bridge_light_${spec.id}`;
-    light.position.set(spec.firePoint[0], spec.firePoint[1], spec.firePoint[2]);
+    // Lift fire-bowl emitters into the upper flame column (+0.52m Y, 0.17m inward from wall)
+    // to model an extended fire source and prevent the near-wall inverse-square blowout.
+    if (spec.kind === 'fireBowl') {
+      light.position.set(
+        spec.firePoint[0] * 0.92,
+        spec.firePoint[1] + 0.52,
+        spec.firePoint[2] + 0.30,
+      );
+    } else {
+      light.position.set(spec.firePoint[0], spec.firePoint[1], spec.firePoint[2]);
+    }
     light.visible = false;
     light.userData = {
       isStandIn: true,
@@ -313,11 +335,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
       const s = spec.flameScale;
       const isBowl = spec.kind === 'fireBowl';
-      // Wide shallow dish rim sits at y = -2.84 m (firePoint.y = -2.76 m -> start flame cluster at y = -2.90 m inside dish)
-      const yLift = isBowl ? -0.14 : spec.kind === 'oilGutter' ? 0.08 : -0.02;
-      const widthMul = isBowl ? 0.82 : 0.72;
+      // Wide shallow dish rim sits at y = -2.84 m (firePoint.y = -2.76 m -> start flames cleanly at y = -2.82 m so rim reads clearly)
+      const yLift = isBowl ? -0.06 : spec.kind === 'oilGutter' ? 0.08 : -0.02;
+      const widthMul = isBowl ? 0.62 : 0.72;
       const heightMul = isBowl ? 0.74 : 0.72;
-      const coreBoost = isBowl ? 0.74 : 0.82;
+      const coreBoost = isBowl ? 0.48 : 0.72;
       tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift, spec.firePoint[2]);
       tmpScale.set(
         (1.0 + n2 * 0.08) * s * widthMul * coreBoost,
@@ -346,6 +368,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
     lastFireFactor = anyLit ? Math.min(1.25, totalFireWeight) : 0;
     materials.setFireEnvScale(lastFireFactor);
+    if (envCapture) {
+      envCapture.setLitFires(
+        BRIDGE_FIRES.map((f) => f.firePoint),
+        firesLit,
+      );
+      envCapture.setFireScale(lastFireFactor);
+    }
     for (const entry of bkEnvEntries) {
       entry.mat.envMapIntensity = entry.baseIntensity * lastFireFactor;
     }
@@ -472,7 +501,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   applyDeckDeployment();
   update(0);
   if (geom.bladeRigs[0]) {
-    geom.bladeRigs[0].bladeMesh.onBeforeRender = () => {
+    geom.bladeRigs[0].bladeMesh.onBeforeRender = (renderer, scene, camera) => {
+      if (envCapture?.isCapturing()) return;
       const tOverride = (globalThis as { __DTE_BRIDGE_TIME_OVERRIDE__?: number })
         .__DTE_BRIDGE_TIME_OVERRIDE__;
       if (typeof tOverride === 'number' && Math.abs(tOverride - lastTimeS) > 1e-6) {
@@ -483,6 +513,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
         }
       }
       keepClay();
+      if (envCapture && !clayOn) {
+        envCapture.update(renderer, scene, camera);
+      }
     };
   }
 
@@ -576,6 +609,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     for (const entry of bkEnvEntries) entry.mat.dispose();
     bkEnvEntries.length = 0;
     litAir.dispose();
+    envCapture?.dispose();
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
     clayMaterial.dispose();
@@ -605,6 +639,7 @@ export {
   BRIDGE_DECK_SPEC,
   BRIDGE_DEFAULT_SEED,
   BRIDGE_FIRES,
+  BRIDGE_FIT_CAMERA,
   BRIDGE_PLANKS,
   BRIDGE_S06_FIRES_LIT,
   BRIDGE_UNIT,
