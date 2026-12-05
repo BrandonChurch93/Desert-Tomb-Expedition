@@ -317,49 +317,248 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return g;
   };
 
-  // Fiery orange flame with compact pale core, leaning to one side, about as tall as the ~10.6 cm torch head (T-A)
+  // Sculpted 3D multi-tongue licking flame with bright core, torn tongues, soft feathered edges & curling smoke wisps (T-A)
   const flameGroup = new THREE.Group();
   flameGroup.name = 'torch_flame_group';
-  flameGroup.position.set(0, 0.252, 0);
+  flameGroup.position.set(0, 0.250, 0);
 
-  const outerPlanes: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 3; i++) {
-    const a = (i * Math.PI) / 3 + 0.14;
-    const h = 0.148 + (i % 2) * 0.016;
-    const w = 0.124 + (i % 2) * 0.012;
-    const curlX = -0.007 + (i === 1 ? -0.005 : 0.004);
-    const curlZ = i === 0 ? 0.006 : -0.005;
-    const rib = makeCurvedRibbon(w, h, 3, 6, curlX, curlZ, 0.010, -0.014, a);
-    outerPlanes.push(applyCoherentLean(rib, -0.032, 0.007, -0.014, h));
-  }
-  const outerFlameMesh = new THREE.Mesh(mergeGeometries(outerPlanes), materials.flameOuter);
+  /** Builds one sculpted 3D asymmetric licking flame tongue (never a flat leaf card), with aHeight & aPhase attributes. */
+  const createLickingTongue = (
+    radius: number,
+    height: number,
+    offsetX: number,
+    offsetZ: number,
+    leanX: number,
+    leanZ: number,
+    phase: number,
+    twist: number,
+    radialSegs = 12,
+    heightSegs = 14,
+  ): THREE.BufferGeometry => {
+    const geo = new THREE.CylinderGeometry(0.0005, 0.0005, height, radialSegs, heightSegs, true);
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const heights = new Float32Array(pos.count);
+    const phases = new Float32Array(pos.count);
+    for (let i = 0; i < pos.count; i++) {
+      const h = Math.max(0, Math.min(1, (pos.getY(i) + height * 0.5) / height));
+      const ang = Math.atan2(pos.getZ(i), pos.getX(i));
+      // Swell organically just above the charred rim, then draw upward into a torn, pinched licking tip
+      const baseSwell = Math.pow(Math.sin(Math.pow(h, 0.52) * Math.PI), 0.72);
+      const taper = Math.pow(1.0 - h, 0.58) * (1.0 - 0.18 * h);
+      const lobe =
+        1.0 +
+        0.24 * Math.cos(ang * 3.0 + h * 3.8 + phase) * Math.sin(h * Math.PI) +
+        0.14 * Math.sin(ang * 5.0 - h * 5.2 + phase * 1.7) * Math.pow(h, 0.65);
+      const r = Math.max(0.0006, radius * baseSwell * (0.45 + 0.75 * taper) * lobe);
+      const aTwist = ang + twist * h * h;
+      // S-curve coherent wind lean + curling tip lick
+      const swayX = leanX * Math.pow(h, 1.45) + 0.008 * Math.sin(h * 5.2 + phase) * h;
+      const swayZ = leanZ * Math.pow(h, 1.45) + 0.006 * Math.cos(h * 4.6 + phase * 0.9) * h;
+      pos.setXYZ(i, offsetX + r * Math.cos(aTwist) + swayX, h * height - 0.012, offsetZ + r * Math.sin(aTwist) + swayZ);
+      heights[i] = h;
+      phases[i] = phase;
+    }
+    geo.setAttribute('aHeight', new THREE.BufferAttribute(heights, 1));
+    geo.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
+    geo.computeVertexNormals();
+    return geo;
+  };
+
+  // 7 sculpted 3D licking outer flame tongues (tall main lick + asymmetric torn side tongues, T-A)
+  const outerSpecs: Array<[number, number, number, number, number, number, number, number]> = [
+    // [radius, height, ox, oz, leanX, leanZ, phase, twist]
+    [0.032, 0.215, 0.000, 0.000, -0.046, 0.008, 0.0, 0.85],   // tall main licking crown
+    [0.025, 0.168, -0.015, 0.006, -0.058, 0.016, 1.4, -1.1],  // tall left torn tongue
+    [0.023, 0.154, 0.014, -0.005, -0.024, -0.014, 2.7, 1.25], // right-leaning counter tongue
+    [0.020, 0.132, -0.008, -0.014, -0.038, -0.020, 4.1, -0.9],// rear-left torn wisp
+    [0.019, 0.124, 0.011, 0.013, -0.028, 0.022, 5.2, 0.95],   // front-right licking tongue
+    [0.015, 0.105, -0.019, -0.004, -0.062, -0.006, 0.8, -1.4],// low torn flame lick peeling off left rim
+    [0.016, 0.098, 0.017, 0.004, -0.014, 0.010, 3.5, 1.1],    // low right rim tongue
+  ];
+  const outerTongues = outerSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]));
+  const outerFlameGeo = mergeGeometries(outerTongues);
+
+  const FLAME_VERT = /* glsl */ `
+    attribute float aHeight;
+    attribute float aPhase;
+    uniform float uTimeS;
+    varying float vH;
+    varying float vPhase;
+    varying vec3 vNormalV;
+    varying vec3 vViewPos;
+    varying vec3 vLocalPos;
+    void main() {
+      vH = aHeight;
+      vPhase = aPhase;
+      vec3 p = position;
+      float lick = pow(max(aHeight, 0.0), 1.35);
+      // Organic upward-traveling licking motion in the walk (still stays graceful at t=0)
+      float w1 = sin(aHeight * 7.8 - uTimeS * 8.5 + aPhase);
+      float w2 = cos(aHeight * 12.4 - uTimeS * 12.2 + aPhase * 1.9);
+      p.x += (w1 * 0.011 + w2 * 0.0045) * lick;
+      p.z += (w2 * 0.009 - w1 * 0.0040) * lick;
+      p.y += sin(uTimeS * 9.5 + aPhase * 2.1) * 0.006 * lick;
+      vLocalPos = p;
+      vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+      vViewPos = -mvPos.xyz;
+      vNormalV = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * mvPos;
+    }
+  `;
+
+  const FLAME_FRAG = /* glsl */ `
+    uniform float uTimeS;
+    uniform vec3 uColBase;
+    uniform vec3 uColMid;
+    uniform vec3 uColTip;
+    uniform float uStrength;
+    uniform float uCoreMode;
+    varying float vH;
+    varying float vPhase;
+    varying vec3 vNormalV;
+    varying vec3 vViewPos;
+    varying vec3 vLocalPos;
+
+    float turb(vec3 p) {
+      float n = 0.0;
+      n += 0.50 * sin(p.x * 19.0 + p.y * 14.0 + p.z * 17.0);
+      n += 0.28 * sin(p.x * 37.0 - p.y * 29.0 + p.z * 31.0 + 1.3);
+      n += 0.15 * cos(p.x * 61.0 + p.y * 47.0 - p.z * 53.0 + 2.7);
+      n += 0.07 * sin(p.x * 97.0 - p.y * 83.0 + p.z * 89.0);
+      return 0.5 + 0.5 * n;
+    }
+
+    void main() {
+      vec3 N = normalize(vNormalV);
+      vec3 V = normalize(vViewPos);
+      // Soft feathered edge: strength melts smoothly to 0 at grazing angles (ZERO hard outline!)
+      float ndotv = abs(dot(N, V));
+      float fresnelSoft = smoothstep(0.08, 0.78, ndotv);
+      fresnelSoft = pow(fresnelSoft, mix(1.35, 1.15, uCoreMode));
+
+      // Upward-scrolling turbulent fire tongues that tear the upper silhouette
+      vec3 tp = vLocalPos * vec3(1.8, 1.25, 1.8) - vec3(0.0, uTimeS * 0.42, 0.0) + vec3(vPhase * 0.37);
+      float t1 = turb(tp);
+      float t2 = turb(tp * 1.9 + vec3(1.7, -uTimeS * 0.31, 0.9));
+      float noise = t1 * 0.65 + t2 * 0.35;
+
+      // Torn tongues at the upper third
+      float tornH = vH + (noise - 0.46) * (0.34 + 0.24 * vH);
+      float baseFade = smoothstep(0.0, 0.14, vH);
+      float tipFade = 1.0 - smoothstep(0.46, 0.98, tornH);
+      float wispCarve = smoothstep(0.18 + 0.38 * vH, 0.72 + 0.18 * vH, noise + (1.0 - vH) * 0.55);
+
+      float alpha = fresnelSoft * baseFade * tipFade * mix(0.45 + 0.55 * wispCarve, 1.0, uCoreMode * 0.5);
+      if (alpha < 0.005) discard;
+
+      float thermal = clamp(vH * 1.15 - (noise - 0.5) * 0.26, 0.0, 1.0);
+      vec3 col = mix(uColBase, uColMid, smoothstep(0.10, 0.52, thermal));
+      col = mix(col, uColTip, smoothstep(0.50, 0.92, thermal));
+      gl_FragColor = vec4(col * alpha * uStrength, alpha);
+    }
+  `;
+
+  const outerFlameShaderMat = new THREE.ShaderMaterial({
+    name: 'torch_flame_outer_shader',
+    vertexShader: FLAME_VERT,
+    fragmentShader: FLAME_FRAG,
+    uniforms: {
+      uTimeS: { value: 0 },
+      uColBase: { value: new THREE.Color('#ffda78') },
+      uColMid: { value: new THREE.Color('#ff7e12') },
+      uColTip: { value: new THREE.Color('#c82a04') },
+      uStrength: { value: 1.35 },
+      uCoreMode: { value: 0.0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+
+  const outerFlameMesh = new THREE.Mesh(outerFlameGeo, outerFlameShaderMat);
   outerFlameMesh.name = 'torch_flame_outer';
   outerFlameMesh.castShadow = false;
   outerFlameMesh.receiveShadow = false;
   flameGroup.add(outerFlameMesh);
 
-  const corePlanes: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 3; i++) {
-    const a = (i * Math.PI) / 3 + 0.45;
-    const hCore = 0.104;
-    const rib = makeCurvedRibbon(0.088, hCore, 2, 5, -0.005, 0.004, 0.008, -0.010, a);
-    corePlanes.push(applyCoherentLean(rib, -0.018, 0.004, -0.010, hCore));
-  }
-  const coreFlameMesh = new THREE.Mesh(mergeGeometries(corePlanes), materials.flameCore);
+  // 3 nested sculpted 3D incandescent core tongues (T-A bright hot heart inside the torn orange tongues)
+  const coreSpecs: Array<[number, number, number, number, number, number, number, number]> = [
+    [0.020, 0.125, 0.000, 0.000, -0.024, 0.005, 0.3, 0.55],
+    [0.014, 0.098, -0.009, 0.004, -0.030, 0.010, 2.1, -0.7],
+    [0.013, 0.092, 0.008, -0.004, -0.014, -0.006, 4.4, 0.65],
+  ];
+  const coreTongues = coreSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 10, 10));
+  const coreFlameGeo = mergeGeometries(coreTongues);
+
+  const coreFlameShaderMat = new THREE.ShaderMaterial({
+    name: 'torch_flame_core_shader',
+    vertexShader: FLAME_VERT,
+    fragmentShader: FLAME_FRAG,
+    uniforms: {
+      uTimeS: { value: 0 },
+      uColBase: { value: new THREE.Color('#fffdf0') },
+      uColMid: { value: new THREE.Color('#ffe178') },
+      uColTip: { value: new THREE.Color('#ff8e1a') },
+      uStrength: { value: 1.55 },
+      uCoreMode: { value: 1.0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+
+  const coreFlameMesh = new THREE.Mesh(coreFlameGeo, coreFlameShaderMat);
   coreFlameMesh.name = 'torch_flame_core';
   coreFlameMesh.castShadow = false;
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Full curling warm-grey smoke wisps rising & leaning cleanly above the flame tip (visible at t = 0, T-A)
-  const smokePlanes: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 3; i++) {
-    const a = (i * Math.PI) / 3 + 0.25;
-    const hSmoke = 0.195;
-    const rib = makeCurvedRibbon(0.118, hSmoke, 2, 6, -0.010 + (i % 2) * 0.007, 0.007, 0.011, 0.088, a);
-    smokePlanes.push(applyCoherentLean(rib, -0.048, 0.012, 0.048, hSmoke));
-  }
-  const smokePlumeMesh = new THREE.Mesh(mergeGeometries(smokePlanes), materials.smokePlume);
+  // Soft curling warm-grey smoke wisps rising & twisting above the flame tip (T-A)
+  const smokeSpecs: Array<[number, number, number, number, number, number, number, number]> = [
+    [0.030, 0.24, -0.024, 0.004, -0.056, 0.018, 0.5, 1.4],
+    [0.026, 0.22, -0.008, -0.008, -0.042, -0.014, 2.4, -1.6],
+    [0.022, 0.19, -0.034, 0.010, -0.068, 0.024, 4.2, 1.8],
+  ];
+  const smokeTongues = smokeSpecs.map((s) => {
+    const g = createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 10, 12);
+    g.translate(0, 0.115, 0);
+    return g;
+  });
+  const smokeGeo = mergeGeometries(smokeTongues);
+  const smokeShaderMat = new THREE.ShaderMaterial({
+    name: 'torch_smoke_plume_shader',
+    vertexShader: FLAME_VERT,
+    fragmentShader: /* glsl */ `
+      uniform float uTimeS;
+      varying float vH;
+      varying float vPhase;
+      varying vec3 vNormalV;
+      varying vec3 vViewPos;
+      varying vec3 vLocalPos;
+      void main() {
+        float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
+        float edge = pow(smoothstep(0.10, 0.85, ndotv), 1.4);
+        vec3 p = vLocalPos * 2.2 - vec3(0.0, uTimeS * 0.28, 0.0) + vec3(vPhase * 0.4);
+        float wisp = 0.5 + 0.5 * sin(p.x * 16.0 + p.y * 13.0 + sin(p.z * 19.0 + p.y * 9.0));
+        float wisp2 = 0.5 + 0.5 * cos(p.x * 29.0 - p.y * 21.0 + p.z * 23.0);
+        float curl = smoothstep(0.28, 0.86, wisp * 0.6 + wisp2 * 0.4);
+        float fade = smoothstep(0.0, 0.24, vH) * (1.0 - smoothstep(0.55, 1.0, vH));
+        float a = edge * curl * fade * 0.26;
+        if (a < 0.004) discard;
+        // Faint warm under-lit tint near flame fading to cool neutral smoke grey above (T-A)
+        vec3 col = mix(vec3(0.55, 0.46, 0.36), vec3(0.46, 0.46, 0.48), smoothstep(0.0, 0.45, vH));
+        gl_FragColor = vec4(col, a);
+      }
+    `,
+    uniforms: { uTimeS: { value: 0 } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.NormalBlending,
+    side: THREE.DoubleSide,
+  });
+  const smokePlumeMesh = new THREE.Mesh(smokeGeo, smokeShaderMat);
   smokePlumeMesh.name = 'torch_smoke_plume';
   smokePlumeMesh.castShadow = false;
   smokePlumeMesh.receiveShadow = false;
@@ -433,8 +632,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     const n3 = smoothNoise(seed, flickerStream, 2, timeSeconds * 5.2);
     const scaleY = 1.0 + n1 * 0.14 + n2 * 0.07;
     const scaleXZ = 1.0 - n1 * 0.06 + n3 * 0.05;
+    outerFlameShaderMat.uniforms.uTimeS.value = timeSeconds;
+    coreFlameShaderMat.uniforms.uTimeS.value = timeSeconds;
+    smokeShaderMat.uniforms.uTimeS.value = timeSeconds;
     flameGroup.scale.set(scaleXZ, scaleY, scaleXZ);
-    flameGroup.rotation.set(n2 * 0.09, timeSeconds * 0.45, n3 * 0.09);
+    flameGroup.rotation.set(n2 * 0.06, n3 * 0.14, n3 * 0.06);
     sparksMesh.position.y = ((timeSeconds * 0.14) % 0.065);
     sparksMesh.rotation.y = timeSeconds * 0.85;
 

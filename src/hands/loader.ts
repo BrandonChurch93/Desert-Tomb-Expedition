@@ -287,6 +287,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       // Measured contact offset so palm & fingers close onto shaft/bar with zero gap and zero interpenetration
       if (pose === 'torch') {
         group.position.x += sgn * 0.020;
+        group.position.y += 0.026; // Raise left hand higher on the torch shaft (T-A, Round 7 #4); toolMount & carried light stay untouched
         group.position.z += -0.016;
       } else {
         group.position.x += sgn * 0.016;
