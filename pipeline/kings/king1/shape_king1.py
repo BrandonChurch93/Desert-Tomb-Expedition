@@ -97,6 +97,11 @@ MOUTH_SMALL18, MOUTH_CORNER_UP18, MOUTH_CORNER_EASE18, BALL_FORWARD18, BALL_DOME
 LID_DROP18, LID_LOWER_UP18 = 0.0, 0.0
 MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0045
 JAW_RISE18 = 0.030
+FACE_BASE20, FACE_BASE20_NECK = True, (-0.23, -0.17)   # round 20: the base's own face is taken back; over these heights (base frame, metres) the neck keeps my rounds' form
+FACE20_DOWN, FACE20_DOWN_FADE = 0.028, (0.125, 0.175)   # round 20: metres the restored face comes down under the band; the heights (base frame) over which the forehead's skin takes that up
+EYE20_BACK, EYE20_DOME, EYE20_GROW = 0.0015, 0.9, (1.35, 1.12)   # round 20: metres the ball's front lies behind the lids' rims; its depth, of what it was; its height and width, of what they were
+EYE20_UPPER_DOWN, EYE20_LOWER_UP, EYE20_LID_PROUD = 0.45, 0.10, 0.003   # round 20: the upper lid's edge down and the lower lid's up, in shares of the ball's half height; metres the upper lid stands forward
+FACE_NORMALS20_ABOVE = -9.0                            # round 20: metres (final frame): above this the restored face keeps its own normals
 LIP_LINE_NORMALS19 = False                           # round 19: the lips' line takes one normal, straight out of the face
 MOUTH_SHUT_KEEP19 = 0.10                             # round 19: share of its height the opening between the lips keeps
 MOUTH_SHUT_DEPTH19 = 0.0022                          # round 19: metres
@@ -833,6 +838,7 @@ head_sel = used_v & (G[:, 1] > y_n - 0.09) & ~np.isin(lab, fan_labs0) & ~(main &
 sk_band = hb & (G[:, 1] > 0.14) & (G[:, 1] < 0.20)
 sx0 = (float(G[sk_band, 0].min()), float(G[sk_band, 0].max()))
 G[head_sel] = head_map(G[head_sel])
+G_SNAP20 = G.copy()                                  # round 20: the base's own head in its place, before any of my rounds' modelling of the face
 sx1 = (float(G[sk_band, 0].min()), float(G[sk_band, 0].max()))
 # the bead band goes with the skull: its rims are drawn in round it, and each bead is carried whole to its new place and made a little smaller (the ring is shorter round)
 hm_ = main & (G[:, 1] < HEAD_Y[0] - 0.02) & (G[:, 1] > HEAD_Y[0] - 0.24) & (np.abs(G[:, 2] - cz) < 0.30)
@@ -1454,6 +1460,52 @@ else:
         _rw = (_face18 > 0.5) & (np.abs(G[:, 1] - _yy) < 0.012)
         print('plan18 after y', _yy, [round(float(G[_rw & (np.abs(np.abs(G[:, 2] - cz) - a_) < 0.012), 0].max()), 4) if (_rw & (np.abs(np.abs(G[:, 2] - cz) - a_) < 0.012)).any() else None for a_ in (0.0, 0.05, 0.10, 0.14, 0.17)])
     log['face_r18'] = {'face_round_m': FACE_ROUND18, 'brow_ease_steps': BROW_EASE18, 'nose_ridge_m': NOSE_RIDGE18, 'nose_wings': NOSE_WINGS18, 'nose_tip_down_m': NOSE_TIP_DOWN18, 'mouth_small': MOUTH_SMALL18, 'ball_forward_m': BALL_FORWARD18, 'ball_dome_m': BALL_DOME18, 'lid_ease_steps': LID_EASE18}
+# ---- round 20 (the lead beside T-D at native size: empty shallow slots for eyes, no lid, no brow; a small ragged mouth without lips; a thin short nose; a head
+# widest at the brow). Cause, read from the mesh beside the base (MEASURED): the base has eyeballs between modelled lids, a nose with wings and full closed lips;
+# rounds 11 to 19 eased and filled the face's skin pass after pass until the lids, the brow, the nose's wings and the lips were gone, and the balls stood as bare
+# almonds in a smooth skin; the lips' parting had opened into a pocket that round 19 pressed to a ragged line. The base's own face is taken back whole, in the
+# place the head has under the band; what follows models on it. ----
+if FACE_BASE20:
+    assert G.shape == G_SNAP20.shape
+    _w20 = head_sel * ss(FACE_BASE20_NECK[0], FACE_BASE20_NECK[1], G_SNAP20[:, 1])
+    log['face_base_r20'] = {'vertices': int((_w20 > 0.5).sum()), 'largest_move_back_m': float(np.linalg.norm((G - G_SNAP20)[_w20 > 0.5], axis=1).max())}
+    G += _w20[:, None] * (G_SNAP20 - G)
+    # the base's brows lay under the band's lower rim (the band was made taller downward in round 14): the face comes down under it, the skin of the
+    # forehead behind the band stretching (T-D: the band sits just over the brows)
+    G[:, 1] -= FACE20_DOWN * _w20 * (1 - ss(FACE20_DOWN_FADE[0], FACE20_DOWN_FADE[1], G_SNAP20[:, 1]))
+    # the eyes (T-D: the sockets filled, a gold ball under a heavy upper lid half lowered, both lids raised rims): the base's ball stood forward of its lids
+    # as a bare knob; it is set back under the lids' rims as a low dome that fills the opening, and the upper lid's edge comes down over it
+    log['eyes_r20'] = []
+    for _mb, e_ in zip(EYE_BALLS, log['eyes']):
+        _mid = (G[_mb].min(0) + G[_mb].max(0)) / 2
+        _hy, _hz = np.ptp(G[_mb, 1]) / 2, np.ptp(G[_mb, 2]) / 2
+        _el = np.hypot((G[:, 1] - _mid[1]) / _hy, (G[:, 2] - _mid[2]) / _hz)
+        _rim = main & head_sel & (_el > 0.9) & (_el < 1.5) & (G[:, 0] > _mid[0] - 0.02)
+        _rx = float(np.percentile(G[_rim, 0], 75))
+        _front = float(G[_mb, 0].max())
+        _loc = G[_mb] - _mid
+        _loc[:, 0] = (_loc[:, 0] - (_front - _mid[0])) * EYE20_DOME            # flatter: a low dome
+        G[_mb] = _mid + _loc * np.array([1.0, EYE20_GROW[0], EYE20_GROW[1]]) + np.array([_rx - EYE20_BACK - _mid[0], 0.0, 0.0])
+        # the upper lid: the skin's rows over the ball's middle come down and a little forward (a heavy lid, half lowered); the lower lid rises a little
+        _dy = G[:, 1] - _mid[1]
+        _in = (main & head_sel) * (1 - ss(0.95, 1.45, np.abs(G[:, 2] - _mid[2]) / _hz)) * ss(_mid[0] - 0.03, _mid[0] - 0.01, G[:, 0])
+        _up = _in * ss(-0.1 * _hy, 0.3 * _hy, _dy) * (1 - ss(1.6 * _hy, 3.2 * _hy, _dy))
+        _lo = _in * ss(-0.1 * _hy, 0.3 * _hy, -_dy) * (1 - ss(1.4 * _hy, 2.6 * _hy, -_dy))
+        G[:, 1] -= EYE20_UPPER_DOWN * _hy * _up
+        G[:, 0] += EYE20_LID_PROUD * _up
+        G[:, 1] += EYE20_LOWER_UP * _hy * _lo
+        log['eyes_r20'].append({'rim_x': _rx, 'ball_front_was': _front, 'ball_front_now': float(G[_mb, 0].max()), 'half_height_m': float(_hy), 'half_width_m': float(_hz), 'rim_vertices': int(_rim.sum())})
+    print('eyes r20', log['eyes_r20'])
+    for _mb, e_ in zip(EYE_BALLS, log['eyes']):
+            e_['middle'] = G[_mb].mean(0).tolist(); e_['half_height_m'] = float(np.ptp(G[_mb, 1]) / 2); e_['half_width_m'] = float(np.ptp(G[_mb, 2]) / 2)
+if os.environ.get('K1_DBG20'):
+    assert G.shape == G_SNAP20.shape
+    _d20 = G - G_SNAP20
+    for _y in np.arange(-0.40, 0.20, 0.03):
+        _r = head_sel & main & (np.abs(G_SNAP20[:, 1] - _y) < 0.015)
+        _f = _r & (G_SNAP20[:, 0] > front_x - 0.07)
+        print('dbg20 y %.2f n %d all dx %.4f dy %.4f | front n %d dx %.4f dy %.4f | half %.3f -> %.3f' % (_y, _r.sum(), np.median(_d20[_r, 0]) if _r.any() else 0, np.median(_d20[_r, 1]) if _r.any() else 0, _f.sum(), np.median(_d20[_f, 0]) if _f.any() else 0, np.median(_d20[_f, 1]) if _f.any() else 0, np.abs(G_SNAP20[_r, 2] - cz).max() if _r.any() else 0, np.abs(G[_r, 2] - cz).max() if _r.any() else 0))
+    print('dbg20 y_n', y_n, 'front_x', front_x, 'HEAD_Y', HEAD_Y, 'eyes', [e_['middle'] for e_ in log['eyes']], 'band rims y', float(G[band_g, 1].min()), float(G[band_g, 1].max()))
 # the robe's top comes down to the elbows (T-D: the chest and the crossed arms are bare gold; the robe begins under them)
 R_ = robe['POSITION']
 robe_P_old = R_.copy()
@@ -1927,6 +1979,10 @@ _Nw18 = wnormals(G[first0])
 _Ns18 = _Nw18.copy()
 for _it18 in range(NORMAL_EVEN_PASSES18):
     _Ns18 = 0.5 * _Ns18 + 0.5 * wavg(_Ns18)
+    _Ns18 /= np.maximum(np.linalg.norm(_Ns18, axis=1, keepdims=True), 1e-12)
+if FACE_BASE20:                                        # round 20: the face keeps its own normals (evened, the lids, the nose's wings and the lips read as one soft swell)
+    _wf20 = np.zeros(len(_Ns18)); np.maximum.at(_wf20, wid0, _w20 * (G[:, 1] > FACE_NORMALS20_ABOVE))
+    _Ns18 = _Ns18 + _wf20[:, None] * (_Nw18 - _Ns18)
     _Ns18 /= np.maximum(np.linalg.norm(_Ns18, axis=1, keepdims=True), 1e-12)
 gold['NORMAL'][moved] = _Ns18[wid0][moved]
 log['normals_evened_r18'] = {'passes': NORMAL_EVEN_PASSES18, 'mean_turn_deg': float(np.degrees(np.arccos(np.clip((_Ns18 * _Nw18).sum(1), -1, 1)))[np.unique(wid0[moved])].mean())}

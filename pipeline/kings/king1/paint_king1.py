@@ -36,13 +36,15 @@ LEAF_ROUGHER8 = 12                                    # the leaves, discs and fi
 DISC_HAMMER, LEAF_HAMMER_SHARE = 0.10, 0.75          # round 12: the hammer's blows on the discs' polished faces, and on the leaves and the fists, of the body's depth
 LEAF_MOTTLE = 0.03                                   # the share the leaves', the discs' and the fists' gold changes in tone, slowly, as the body's does
 COLLAR_LAPIS, COLLAR_RED, COLLAR_TURQ = (32, 40, 126), (128, 36, 44), (36, 122, 142)   # sRGB8, after T-D's collar
-EYE_PALE_SRGB8, EYE_PALE, EYE_METAL8, EYE_ROUGH8 = (236, 204, 132), 0.45, 130, 150   # round 12: the ball under the lids is a paler, matt gold (as a mirror in its socket it showed the dark hall and read as a hole)
+EYE_PALE_SRGB8, EYE_PALE, EYE_METAL8, EYE_ROUGH8 = (236, 204, 132), 0.0, 130, 150   # round 12: the ball under the lids is a paler, matt gold (as a mirror in its socket it showed the dark hall and read as a hole)
 IRIS_R, IRIS_DOWN, IRIS_SRGB8, IRIS_ROUGH8 = 0.92, 0.0, (58, 34, 16), 70     # round 12: the iris: its radius and how far under the eye's middle it sits, of the eye's half height; its dark bronze; its polish
-EYE_LINE18, EYE_LINE_HALF18, EYE_LINE_LONG18 = 0.75, 0.0016, 1.05   # round 18: the eye's painted outline on the skin: its strength, its half width in metres, its length over the ball's
+EYE_LINE18, EYE_LINE_HALF18, EYE_LINE_LONG18 = 0.0, 0.0016, 1.05   # round 18: the eye's painted outline on the skin: its strength, its half width in metres, its length over the ball's
 LID_PAINT_TONE18, LID_PAINT_ROUGH8, LID_PAINT_METAL8 = 0.22, 190, 40   # round 18: the eye's outline as dark paint: its tone (of the crease brown), its roughness and metal
-LID_AT, LID_EDGE_LINE = 1.60, 0.92                    # the upper lid's edge over the ball, of its half height above the middle (shape_king1.py: LID_LINE_AT); how dark the line along it
+LID_AT, LID_EDGE_LINE = 1.60, 0.0                    # the upper lid's edge over the ball, of its half height above the middle (shape_king1.py: LID_LINE_AT); how dark the line along it
+# round 20 (the lead, T-D at native size: the eyes are gold all through; what reads as an outline is the shade of the modelled lids): no paint on the eyes,
+# the lids or the brows: EYE_LINE18, LID_EDGE_LINE, BROW_LINE, EYE_EDGE and EYE_PALE are 0
 IRIS_DARK, ARM_EVEN, ARM_FLAT = 0.0, 0.25, 0.85   # round 13 (T-D: the eyes are the face's gold, large and lidded, with no dark iris): how much of the dark iris is laid; the near upper arm's streaks: how much of the old map's change of tone is kept on the upper arms, and how much of the old normal map's relief is laid flat there
-BROW_LINE, EYE_EDGE = 0.22, 0.92    # round 11: how brown the cut under the brow and the eye's edge under its lids go
+BROW_LINE, EYE_EDGE = 0.0, 0.0    # round 11: how brown the cut under the brow and the eye's edge under its lids go
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
 UB_CHART_USE = False                   # round 17: tried and left off: on that chart the stepped patches went, but the neck stood as a pale patch with a ragged edge against the jaw (the head's own chart) and the trunk's shading washed out in clay; the collar's chart stays
 UB_CHART_SOFT = 3.0                    # texels: how far each point's light is spread on that chart
