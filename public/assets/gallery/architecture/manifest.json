@@ -148,8 +148,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/beam_albedo.png",
       "kind": "map albedo",
-      "bytes": 812493,
-      "sha256": "f1c4fc123248d49bfc2b64dc767427b4d3bc8e0b2aaef9d015d3683611d08b65"
+      "bytes": 891497,
+      "sha256": "efbddba734285674f80ad687083ef075fe9c06f71b7a8c10b0d2e081982c89ec"
     },
     {
       "path": "public/assets/gallery/architecture/maps/beam_normal.png",
@@ -166,8 +166,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/ceiling_albedo.png",
       "kind": "map albedo",
-      "bytes": 50240,
-      "sha256": "a3b1e9f07ff18bfb16b8ce86e00e6732b444df1fdc803bb211e31e65b32913c1"
+      "bytes": 212592,
+      "sha256": "bf1ece0f1f952010785daab4bf5937606013b1827f832808434819d0a0ab62b6"
     },
     {
       "path": "public/assets/gallery/architecture/maps/ceiling_crack_albedo.png",
@@ -238,8 +238,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/floor_albedo.png",
       "kind": "map albedo",
-      "bytes": 1211705,
-      "sha256": "a2f07c228f6635d6937ea9f543f68f47838c9dcf91d1d1518c11220603c7ccf6"
+      "bytes": 1153035,
+      "sha256": "8d03731641dab5e942cba1e815956803476db10f35aeecf506520171b6df2b5e"
     },
     {
       "path": "public/assets/gallery/architecture/maps/floor_normal.png",
@@ -274,8 +274,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
       "kind": "map albedo",
-      "bytes": 1502163,
-      "sha256": "eadfa7adbf8e075b820eec5c166caef45723bb9dcaeca55e052fef22c9d11cb1"
+      "bytes": 1531580,
+      "sha256": "2cffc843803a452234de1650f3ada86e59198701eed7bf3bccbdec1268a8b153"
     },
     {
       "path": "public/assets/gallery/architecture/maps/plinth_normal.png",
@@ -393,8 +393,8 @@
     },
     {
       "path": "public/assets/gallery/architecture/maps/sand_albedo.png",
-      "bytes": 1594054,
-      "sha256": "6b0c0d71baf6330657f57d0c3a73b767844e0b6cb2bc445417b125a4f6427b3e"
+      "bytes": 1563020,
+      "sha256": "451238f6599150881c6f3be6ce3eceda8d0a397fd3a9e37ce0a39e614284cb3d"
     },
     {
       "path": "public/assets/gallery/architecture/maps/sand_normal.png",
