@@ -16,3 +16,6 @@ cheeks' fold K7_FJ_NL=0.008 and hollow K7_FJ_HOLLOW=0.020, neck cords off (K7_SC
 Finish S13: band knots K7_R_BAND_DIM_KNOTS=0.112:0.20,0.26:0.20,0.36:0.42,0.46:0.42,0.52:0.36 (film S11's band read brighter than the face).
 Tools added: measS.sh (all readings of the report), mksend.py (the unmarked 2720x1530 pairs), mkclay.py, mkdetailsS.sh.
 12:02 films S13 started (front, close, look; fresh build and dist-check before each).
+12:06 front film S13 seen beside T-E: dark pits beside the nose (cheek fold), eyes as two bars, neck thin under the jaw. Chain S14 (chain14.sh;
+in force, appended to bake_envI.txt): K7_FJ_NL=0.005 K7_FJ_HOLLOW=0.016 K7_FJ_EASE_POST=14 K7_S_LIDCREASE=0 K7_NECK_W=0.86 K7_S_CONCHA=0.003.
+12:13 films S14 (front, close, look); assets S14 pushed 12:17.
