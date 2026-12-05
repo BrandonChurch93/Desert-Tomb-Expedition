@@ -47,7 +47,7 @@ export const TORCH_BOUNCE_MAX_SHARE = 0.25;
  * - bounceGain: restrained sleeve & floor bounce (lower on hands so dark inter-finger creases hold at hands.test),
  *   strictly <= 0.25 of the lit-side single-light contribution.
  */
-export const TORCH_HEAD_BURN_GAIN = 1.25;
+export const TORCH_HEAD_BURN_GAIN = 0.58;
 export const HANDS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.045;
 export const TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.065;
 
@@ -200,13 +200,12 @@ void main() {`,
   if (uTorchBurning > 0.5) {
     vec3 baseAlb = diffuseColor.rgb;
     if (uTorchHeadBurnGain > 0.0) {
-      float collarToTop = smoothstep(0.115, 0.235, vTorchSelfLocalPos.y);
-      float topThirdEmber = smoothstep(0.190, 0.275, vTorchSelfLocalPos.y);
-      float rimUp = 0.45 + 0.55 * max(0.0, normalize(vTorchSelfWorldNormal).y);
-      float burnW = (0.22 * collarToTop + 0.78 * topThirdEmber) * rimUp;
-      // Warm flame-lit glow illuminating the torch head's upper third (iron rim, upper bands & resin cloth) (R17 item 2)
-      vec3 rimAlb = max(baseAlb * 1.85, vec3(0.28, 0.17, 0.08));
-      outgoingLight += rimAlb * uTorchHeadBurnGain * burnW * vec3(1.0, 0.58, 0.22);
+      float topThirdEmber = smoothstep(0.205, 0.278, vTorchSelfLocalPos.y);
+      float rimUp = 0.42 + 0.58 * max(0.0, normalize(vTorchSelfWorldNormal).y);
+      float burnW = topThirdEmber * rimUp;
+      // Warm flame-lit glow illuminating strictly the torch head's upper third while lower two-thirds stay dark iron/linen (R17 item 2)
+      vec3 rimAlb = max(baseAlb * 1.45, vec3(0.24, 0.14, 0.07));
+      outgoingLight += rimAlb * uTorchHeadBurnGain * burnW * vec3(1.0, 0.56, 0.20);
     }
     if (uTorchBounceGain > 0.0) {
       float sleeveBounce = max(0.0, normalize(vNormal).z) * 0.72;

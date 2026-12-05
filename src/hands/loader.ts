@@ -135,8 +135,8 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Cool slate-teal tint offsets #ff9838 firelight so skin a* lands in +20..+24 with crisp knuckles, tendons & paler nails (R17 item 3)
-        color: new THREE.Color('#5a98b8'),
+        // Precision cool slate tint offsets #ff9838 firelight so skin a* lands squarely in +20..+24 (R17 item 3)
+        color: new THREE.Color('#7492b4'),
         map: albedo,
         normalMap: normal,
         normalScale: new THREE.Vector2(2.25, 2.25),
@@ -171,7 +171,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
         // Cool dusty slate-sage tint so under #ff9838 firelight sleeves stay >= 15 deg from skin hue & lower saturation (R17 item 5)
-        color: new THREE.Color('#5c7e9e'),
+        color: new THREE.Color('#4284aa'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
         normalScale: new THREE.Vector2(0.45, 0.45),

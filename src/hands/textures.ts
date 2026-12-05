@@ -538,9 +538,9 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       // Cool weathered slate-sage / stone-grey canvas so under warm #ff9838 firelight sleeve hue stays >= 15 deg from skin & lower saturation (R17 item 5)
       const dustLift = Math.max(0, dust - 0.52) * 26.0 * foldWave;
       const o = (y * size + x) * 4;
-      albedo[o] = clampByte(92 * k + dustLift * 0.85);
-      albedo[o + 1] = clampByte(116 * k + dustLift * 0.96);
-      albedo[o + 2] = clampByte(138 * k + dustLift * 1.06);
+      albedo[o] = clampByte(72 * k + dustLift * 0.78);
+      albedo[o + 1] = clampByte(124 * k + dustLift * 0.98);
+      albedo[o + 2] = clampByte(156 * k + dustLift * 1.12);
       albedo[o + 3] = 255;
 
       const rVal = clampByte((0.90 + (1 - clothGrain) * 0.07 + grime * 0.03) * 255);
