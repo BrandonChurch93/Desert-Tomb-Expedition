@@ -101,20 +101,20 @@ def make_charred_wood_mat(name="mat_charred_wood"):
     wear_mask.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(wear_noise.outputs["Fac"], wear_mask.inputs["Fac"])
 
-    # Base dark charred wood with subtle warm-umber grain (T-A: dark charred wooden shaft!)
+    # Rich charred wood grain with warm exposed amber-umber grain streaks showing through char (T-A, R23 Step D)
     char_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    char_ramp.color_ramp.elements[0].position = 0.24
-    char_ramp.color_ramp.elements[0].color = (0.014, 0.010, 0.007, 1.0)
-    char_ramp.color_ramp.elements[1].position = 0.82
-    char_ramp.color_ramp.elements[1].color = (0.068, 0.048, 0.030, 1.0)
+    char_ramp.color_ramp.elements[0].position = 0.22
+    char_ramp.color_ramp.elements[0].color = (0.020, 0.013, 0.008, 1.0)
+    char_ramp.color_ramp.elements[1].position = 0.76
+    char_ramp.color_ramp.elements[1].color = (0.145, 0.098, 0.056, 1.0)
     nt.links.new(grain.outputs["Fac"], char_ramp.inputs["Fac"])
 
     # Worn rub patches modulated by grain
     pale_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    pale_ramp.color_ramp.elements[0].position = 0.25
-    pale_ramp.color_ramp.elements[0].color = (0.062, 0.044, 0.028, 1.0)
-    pale_ramp.color_ramp.elements[1].position = 0.80
-    pale_ramp.color_ramp.elements[1].color = (0.125, 0.090, 0.056, 1.0)
+    pale_ramp.color_ramp.elements[0].position = 0.24
+    pale_ramp.color_ramp.elements[0].color = (0.085, 0.058, 0.034, 1.0)
+    pale_ramp.color_ramp.elements[1].position = 0.78
+    pale_ramp.color_ramp.elements[1].color = (0.205, 0.145, 0.088, 1.0)
     nt.links.new(grain.outputs["Fac"], pale_ramp.inputs["Fac"])
 
     mix_wear = nt.nodes.new("ShaderNodeMix")
@@ -123,20 +123,20 @@ def make_charred_wood_mat(name="mat_charred_wood"):
     nt.links.new(char_ramp.outputs["Color"], mix_wear.inputs["A"])
     nt.links.new(pale_ramp.outputs["Color"], mix_wear.inputs["B"])
 
-    # Extra charring toward brass collar (Z > 0.095) and at pommel end (Z < -0.125)
+    # Gradual heat-charring right under the brass collar (Z = 0.105..0.140, capped at 0.56 so wood grain stays legible!)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.088
-    mr.inputs["From Max"].default_value = 0.135
+    mr.inputs["From Min"].default_value = 0.105
+    mr.inputs["From Max"].default_value = 0.140
     mr.inputs["To Min"].default_value = 0.0
-    mr.inputs["To Max"].default_value = 0.85
+    mr.inputs["To Max"].default_value = 0.56
     mr.clamp = True
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
 
     mix_soot = nt.nodes.new("ShaderNodeMix")
     mix_soot.data_type = "RGBA"
-    mix_soot.inputs["B"].default_value = (0.014, 0.012, 0.011, 1.0)
+    mix_soot.inputs["B"].default_value = (0.018, 0.014, 0.011, 1.0)
     nt.links.new(mr.outputs["Result"], mix_soot.inputs["Factor"])
     nt.links.new(mix_wear.outputs["Result"], mix_soot.inputs["A"])
     nt.links.new(mix_soot.outputs["Result"], bsdf.inputs["Base Color"])
@@ -145,16 +145,16 @@ def make_charred_wood_mat(name="mat_charred_wood"):
     r_map = nt.nodes.new("ShaderNodeMapRange")
     r_map.inputs["From Min"].default_value = 0.2
     r_map.inputs["From Max"].default_value = 0.8
-    r_map.inputs["To Min"].default_value = 0.72
-    r_map.inputs["To Max"].default_value = 0.92
+    r_map.inputs["To Min"].default_value = 0.66
+    r_map.inputs["To Max"].default_value = 0.90
     r_map.clamp = True
     nt.links.new(grain.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
-    # Fine wood grain & subtle scuff bump
+    # Crisp longitudinal wood grain & char relief so firelight rakes across the shaft above the hand
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.38
-    bump.inputs["Distance"].default_value = 0.0009
+    bump.inputs["Strength"].default_value = 0.62
+    bump.inputs["Distance"].default_value = 0.0014
     nt.links.new(grain.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
@@ -224,11 +224,11 @@ def make_leather_mat(name="mat_leather", gain=1.0):
 
 
 def make_dark_stitch_mat(name="mat_dark_stitch"):
-    """Weathered waxed-linen thread stitches on torch leather grip (T-A, readable stitching)."""
+    """Weathered waxed-linen thread stitches on torch leather grip (T-A, readable stitching where camera sees it)."""
     mat, nt, bsdf = _new_mat(name)
-    bsdf.inputs["Base Color"].default_value = (0.145, 0.105, 0.068, 1.0)
+    bsdf.inputs["Base Color"].default_value = (0.265, 0.195, 0.122, 1.0)
     bsdf.inputs["Metallic"].default_value = 0.0
-    bsdf.inputs["Roughness"].default_value = 0.86
+    bsdf.inputs["Roughness"].default_value = 0.84
     return mat
 
 
@@ -278,12 +278,12 @@ def make_tan_leather_mat(name="mat_tan_leather"):
     fine.inputs["Detail"].default_value = 5.0
     nt.links.new(pos, fine.inputs["Vector"])
 
-    # Deep dark oiled saddle-brown leather matching T-B (target film L* ~18.7)
+    # Warm oiled saddle-brown leather matching T-B (R23 Step E — fixes pitch-black keeper collar in hands.test)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[0].color = (0.004, 0.0018, 0.0008, 1.0)
+    ramp.color_ramp.elements[0].color = (0.055, 0.024, 0.009, 1.0)
     ramp.color_ramp.elements[1].position = 0.82
-    ramp.color_ramp.elements[1].color = (0.015, 0.0058, 0.0022, 1.0)
+    ramp.color_ramp.elements[1].color = (0.165, 0.072, 0.028, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
@@ -1019,8 +1019,8 @@ def build_torch_mesh():
     ]
     add_lathe(bm, shaft_profile, sides=22, axis="Z", cap_start=True, cap_end=True, mat_idx=0)
 
-    # 2. Dark red-brown leather grip wrapped in a tight SPIRAL with subtle creases (T-A, NO bulbous corset bands!)
-    z_g0, z_g1 = -0.072, 0.056
+    # 2. Dark red-brown leather grip wrapped in a tight SPIRAL with subtle creases (T-A, extends cleanly above index finger to Z=0.066)
+    z_g0, z_g1 = -0.072, 0.066
     n_g_rings = 24
     n_g_sides = 16
     g_rings = []
@@ -1050,21 +1050,21 @@ def build_torch_mesh():
     bm.faces.new(list(reversed(g_rings[0]))).material_index = 1
     bm.faces.new(g_rings[-1]).material_index = 1
 
-    # TWO short seams of small DARK stitches (one near upper end, one near lower end — T-A, ZERO large white crosses!)
+    # Camera-facing stitched leather seams (above index finger Z=0.026..0.064 AND below pinky Z=-0.068..-0.048, R23 Step D)
     short_seams = [
         # (angle_deg, z_start, n_stitches, step_z)
-        (-78.0, 0.032, 5, 0.0046),   # short seam near upper end
-        (-102.0, -0.064, 6, 0.0044), # short seam near lower end
+        (-84.0, 0.026, 8, 0.0048),   # camera-facing upper seam cleanly visible above left index finger
+        (-96.0, -0.068, 4, 0.0048),  # lower seam visible below pinky
     ]
     for seam_deg, sz0, n_st, dz_st in short_seams:
         seam_rot = Matrix.Rotation(math.radians(seam_deg), 4, "Z")
         for si in range(n_st):
             sz = sz0 + si * dz_st
-            rot_a = Matrix.Rotation(math.radians(26), 4, "X")
-            rot_b = Matrix.Rotation(math.radians(-26), 4, "X")
-            # Small dark waxed-thread whip-stitches (mat_idx=6), subtle & neat
-            add_box(bm, (0.0010, 0.0046, 0.0010), seam_rot @ Matrix.Translation((0.0199, 0.0, sz)) @ rot_a, mat_idx=6)
-            add_box(bm, (0.0010, 0.0046, 0.0010), seam_rot @ Matrix.Translation((0.0199, 0.0, sz + dz_st * 0.45)) @ rot_b, mat_idx=6)
+            rot_a = Matrix.Rotation(math.radians(28), 4, "X")
+            rot_b = Matrix.Rotation(math.radians(-28), 4, "X")
+            # Readable waxed-linen cross/whip stitches (mat_idx=6) seated proud of the leather wrap
+            add_box(bm, (0.0014, 0.0056, 0.0014), seam_rot @ Matrix.Translation((0.0203, 0.0, sz)) @ rot_a, mat_idx=6)
+            add_box(bm, (0.0014, 0.0056, 0.0014), seam_rot @ Matrix.Translation((0.0203, 0.0, sz + dz_st * 0.48)) @ rot_b, mat_idx=6)
 
     # A few uneven turns of warm tan hemp twine right before the lower brass ring (Z = -0.088..-0.072, T-A, mat_idx=5)
     for ti, cz in enumerate((-0.0865, -0.0830, -0.0794, -0.0758, -0.0724)):

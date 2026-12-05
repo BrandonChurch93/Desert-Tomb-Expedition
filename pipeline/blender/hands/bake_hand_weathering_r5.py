@@ -404,34 +404,42 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
         out = (cs2[:, 2 * r :, :] - np.hstack([np.zeros((h_blur.shape[0], 1, h_blur.shape[2]), dtype=img.dtype), cs2[:, : -2 * r - 1, :]])) / (2 * r + 1)
         return out[: img.shape[0], : img.shape[1], :]
 
-    # 1. Living human skin base under firelight (neither R14 saturated orange nor R15 pale flat tan):
-    # Warm natural explorer flesh tone with subtle blood warmth, soft multi-scale organic mottling, and fine pores.
+    # 1. Living human skin base under firelight (seamless across wrist — no MPFB UV-seam halo from albedo_old!)
     h_sz, w_sz = ao_arr.shape
     rng = np.random.default_rng(20261216)
-    # Multi-scale organic mottling (macro sun/vein variation + medium capillary mottling + fine skin grain)
+    # Multi-scale organic mottling + true fine 1px/2px human skin pores (no coarse 4px pebble blocks)
     macro_n = rng.uniform(0.0, 1.0, size=(h_sz // 32, w_sz // 32, 1)).astype(np.float32)
     macro_n = box_blur_2d(np.repeat(np.repeat(macro_n, 32, axis=0), 32, axis=1), 18)[:, :, 0]
     coarse_n = rng.uniform(0.0, 1.0, size=(h_sz // 16, w_sz // 16, 1)).astype(np.float32)
     coarse_n = box_blur_2d(np.repeat(np.repeat(coarse_n, 16, axis=0), 16, axis=1), 8)[:h_sz, :w_sz, 0]
     med_n = rng.uniform(0.0, 1.0, size=(h_sz // 4, w_sz // 4, 1)).astype(np.float32)
     med_n = box_blur_2d(np.repeat(np.repeat(med_n, 4, axis=0), 4, axis=1), 3)[:h_sz, :w_sz, 0]
+    fine2_n = rng.uniform(0.0, 1.0, size=(h_sz // 2, w_sz // 2, 1)).astype(np.float32)
+    fine2_n = box_blur_2d(np.repeat(np.repeat(fine2_n, 2, axis=0), 2, axis=1), 1)[:h_sz, :w_sz, 0]
     fine_n = rng.uniform(0.0, 1.0, size=(h_sz, w_sz)).astype(np.float32)
     cool_n = rng.uniform(0.0, 1.0, size=(h_sz // 32, w_sz // 32, 1)).astype(np.float32)
     cool_n = box_blur_2d(np.repeat(np.repeat(cool_n, 32, axis=0), 32, axis=1), 12)[:h_sz, :w_sz, 0]
 
-    # Natural weathered explorer skin base (cooler neutral-peach base so under #ff9838 firelight the lit side
-    # shows genuine anatomical hue & chroma variation rather than one flat orange band)
+    # Seamless wrist-to-hand base tone (eliminates the old MPFB UV-island tonal seam at the wrist!)
+    u_g = (np.arange(w_sz, dtype=np.float32) + 0.5) / w_sz
+    v_g = 1.0 - (np.arange(h_sz, dtype=np.float32) + 0.5) / h_sz
+    uu_g, vv_g = np.meshgrid(u_g, v_g)
+    is_arm_uv = ((uu_g >= 0.855) & (vv_g <= 0.175)).astype(np.float32)
+    # Gently neutralize AO/cavity discontinuity on the arm UV island so wrist meets forearm seamlessly
+    ao_arr = ao_arr * (1.0 - 0.70 * is_arm_uv) + np.maximum(ao_arr, 0.88) * (0.70 * is_arm_uv)
+    cav_arr = cav_arr * (1.0 - 0.75 * is_arm_uv) + 0.50 * (0.75 * is_arm_uv)
+
     base_tone = np.array([0.52, 0.46, 0.42], dtype=np.float32)[None, None, :]
-    albedo_lum = albedo[:, :, 0] * 0.299 + albedo[:, :, 1] * 0.587 + albedo[:, :, 2] * 0.114
-    albedo_detail = np.clip(albedo_lum / np.maximum(box_blur_2d(albedo_lum[:, :, None], 16)[:, :, 0], 0.08), 0.88, 1.12)
-    skin = base_tone * albedo_detail[:, :, None]
+    skin = np.broadcast_to(base_tone, (h_sz, w_sz, 3)).copy()
 
     # Rich multi-scale organic mottling: cool subcutaneous vein/olive undertones + warm sun-freckle & fine pore grain
-    mottle_warm = (coarse_n * 0.50 + med_n * 0.30 + fine_n * 0.20) - 0.5
+    mottle_warm = (coarse_n * 0.46 + med_n * 0.24 + fine2_n * 0.18 + fine_n * 0.12) - 0.5
     mottle_cool = (macro_n * 0.62 + cool_n * 0.38) - 0.5
-    skin[:, :, 0] *= (1.0 + 0.18 * mottle_warm - 0.18 * mottle_cool)
-    skin[:, :, 1] *= (1.0 + 0.10 * mottle_warm + 0.04 * mottle_cool)
-    skin[:, :, 2] *= (1.0 + 0.04 * mottle_warm + 0.22 * mottle_cool)
+    # Attenuate mottling softly on the arm UV island so no UV-seam step appears at the wrist
+    m_att = 1.0 - 0.65 * is_arm_uv
+    skin[:, :, 0] *= (1.0 + (0.16 * mottle_warm - 0.16 * mottle_cool) * m_att)
+    skin[:, :, 1] *= (1.0 + (0.09 * mottle_warm + 0.04 * mottle_cool) * m_att)
+    skin[:, :, 2] *= (1.0 + (0.04 * mottle_warm + 0.20 * mottle_cool) * m_att)
 
     # 2. Anatomical skin tone map (R21 Step B):
     #    - Redder capillary blood flush at knuckles & fingertips
@@ -469,54 +477,62 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
     dust_col = np.array([0.46, 0.43, 0.39], dtype=np.float32)
     skin = skin * (1.0 - dust_mask[:, :, None]) + dust_col[None, None, :] * dust_mask[:, :, None]
 
-    # 3. Pale keratin fingernails: dark recessed cuticle fold, distinctly pale rosy-ivory nail plate
+    # 3. Pale keratin fingernails: raised cuticle ridge, dark recessed cuticle fold, distinctly pale rosy-ivory nail plate + glossy sheen
     nail_plate = np.clip(nail_arr[:, :, 0], 0.0, 1.0) * valid
     nail_groove = np.clip(nail_arr[:, :, 1], 0.0, 1.0) * valid
     nail_grit = np.clip(nail_arr[:, :, 2], 0.0, 1.0) * valid
+    # Synthesize crisp raised cuticle ridge halo immediately outside the nail groove
+    groove_dil = box_blur_2d(nail_groove[:, :, None], 5)[:, :, 0]
+    cuticle_ridge = np.clip(groove_dil * 1.65 - nail_groove * 1.10 - nail_plate * 1.80, 0.0, 1.0) * valid
 
+    # Subtle paler taut skin along the raised cuticle ridge
+    ridge_col = np.array([0.62, 0.52, 0.47], dtype=np.float32)
+    skin = skin * (1.0 - 0.38 * cuticle_ridge[:, :, None]) + ridge_col[None, None, :] * (0.38 * cuticle_ridge[:, :, None])
     # Darker recessed nail fold / cuticle border so nail silhouette reads cleanly
-    skin[:, :, 0] *= (1.0 - 0.76 * nail_groove)
-    skin[:, :, 1] *= (1.0 - 0.80 * nail_groove)
-    skin[:, :, 2] *= (1.0 - 0.82 * nail_groove)
-    # Pale cooler keratin nail bed (visibly paler & less saturated than surrounding finger skin in film)
-    nail_col = np.array([0.86, 0.82, 0.79], dtype=np.float32)
-    skin = skin * (1.0 - 0.96 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.96 * nail_plate[:, :, None])
+    skin[:, :, 0] *= (1.0 - 0.80 * nail_groove)
+    skin[:, :, 1] *= (1.0 - 0.84 * nail_groove)
+    skin[:, :, 2] *= (1.0 - 0.86 * nail_groove)
+    # Distinct rosy-ivory keratin nail bed with paler lunula/tip contrast (reads clearly against skin under warm firelight)
+    nail_col = np.array([0.84, 0.77, 0.73], dtype=np.float32)
+    skin = skin * (1.0 - 0.95 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.95 * nail_plate[:, :, None])
     # Subtle dark tomb grit & dust tucked under the nail free edge
-    grit_col = np.array([0.14, 0.11, 0.09], dtype=np.float32)
-    skin = skin * (1.0 - 0.82 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.82 * nail_grit[:, :, None])
+    grit_col = np.array([0.16, 0.13, 0.10], dtype=np.float32)
+    skin = skin * (1.0 - 0.78 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.78 * nail_grit[:, :, None])
 
-    out_albedo = np.array([0.34, 0.29, 0.26], dtype=np.float32)[None, None, :] * (1.0 - valid[:, :, None]) + np.clip(skin, 0.0, 1.0) * valid[:, :, None]
+    out_albedo = np.array([0.44, 0.38, 0.34], dtype=np.float32)[None, None, :] * (1.0 - valid[:, :, None]) + np.clip(skin, 0.0, 1.0) * valid[:, :, None]
 
-    # 4. Update ORM: clean sculpted AO + joint-crease AO in R; skin oil sheen variation & glossy keratin nails in G
+    # 4. Update ORM: clean sculpted AO + joint-crease AO in R; skin matte-satin roughness (0.58..0.82) vs glossy keratin nails (0.14!) in G
     out_orm = np.zeros_like(orm)
-    out_orm[:, :, 0] = np.clip(ao_arr * (1.0 - 0.50 * kc_gap - 0.44 * kc_crease), 0.04, 1.0)
-    rough_breakup = (fine_n - 0.5) * 0.11 + (med_n - 0.5) * 0.08 + (coarse_n - 0.5) * 0.06
-    # Subtle lower roughness (~0.46) on taut knuckles/dorsal skin for faint natural skin oil sheen; rougher in creases
-    base_rough = np.clip(0.62 + dust_mask * 0.16 + kc_crease * 0.12 - kc_knuckle * 0.14 + rough_breakup, 0.40, 0.86)
-    out_orm[:, :, 1] = np.clip(base_rough * (1.0 - nail_plate) + 0.20 * nail_plate, 0.20, 0.86)
+    out_orm[:, :, 0] = np.clip(ao_arr * (1.0 - 0.50 * kc_gap - 0.44 * kc_crease - 0.35 * nail_groove), 0.04, 1.0)
+    rough_breakup = (fine_n - 0.5) * 0.06 + (fine2_n - 0.5) * 0.05 + (coarse_n - 0.5) * 0.05
+    base_rough = np.clip(0.64 + dust_mask * 0.14 + kc_crease * 0.12 - kc_knuckle * 0.10 + rough_breakup, 0.46, 0.86)
+    # Glossy keratin nail sheen (0.14 roughness) clearly separated from surrounding skin!
+    out_orm[:, :, 1] = np.clip(base_rough * (1.0 - nail_plate) + 0.14 * nail_plate, 0.14, 0.86)
     out_orm[:, :, 2] = 0.0
 
-    # 5. Clean anatomical normal map (fine pores, joint-only creases, crisp nail borders — ZERO longitudinal finger crumple!)
+    # 5. Clean anatomical normal map (TRUE fine 1px/2px skin pores, joint-only creases, crisp raised cuticle ridge & nail fold!)
     cav_smooth = box_blur_2d(cav_arr[:, :, None], 3)[:, :, 0]
     ao_smooth = box_blur_2d(ao_arr[:, :, None], 4)[:, :, 0]
     kc_crease_s = box_blur_2d(kc_crease[:, :, None], 2)[:, :, 0]
     kc_knuckle_s = box_blur_2d(kc_knuckle[:, :, None], 3)[:, :, 0]
     kc_gap_s = box_blur_2d(kc_gap[:, :, None], 3)[:, :, 0]
-    pore_field = (med_n - 0.5) * 0.09 + (fine_n - 0.5) * 0.06
+    # Fine human skin micro-pores (no coarse 4px pebble bump!), suppressed cleanly on smooth keratin nail plates
+    pore_field = ((fine2_n - 0.5) * 0.024 + (fine_n - 0.5) * 0.020) * (1.0 - 0.92 * nail_plate)
     height_field = (
-        (cav_smooth - 0.5) * 0.35
-        + (ao_smooth - 0.85) * 0.22
-        + kc_knuckle_s * 0.36
-        - kc_gap_s * 0.36
-        - kc_crease_s * 0.56
-        + nail_plate * 0.58
-        - nail_groove * 0.72
+        (cav_smooth - 0.5) * 0.30
+        + (ao_smooth - 0.85) * 0.18
+        + kc_knuckle_s * 0.32
+        - kc_gap_s * 0.32
+        - kc_crease_s * 0.52
+        + cuticle_ridge * 0.55
+        - nail_groove * 0.90
+        + nail_plate * 0.70
         + pore_field
     ).astype(np.float32)
     gx = np.zeros_like(height_field)
     gy = np.zeros_like(height_field)
-    gx[:, 1:-1] = (height_field[:, 2:] - height_field[:, :-2]) * 3.20
-    gy[1:-1, :] = (height_field[2:, :] - height_field[:-2, :]) * 3.20
+    gx[:, 1:-1] = (height_field[:, 2:] - height_field[:, :-2]) * 2.30
+    gy[1:-1, :] = (height_field[2:, :] - height_field[:-2, :]) * 2.30
     nz = np.ones_like(height_field)
     nlen = np.sqrt(gx * gx + gy * gy + nz * nz) + 1e-6
     out_norm = np.stack([
