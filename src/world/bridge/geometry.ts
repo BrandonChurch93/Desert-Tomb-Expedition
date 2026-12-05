@@ -445,38 +445,33 @@ function buildSingleBladeGeometry(
   parts.push({ geometry: buildCrescentSide(-1), matrix: new THREE.Matrix4() });
 
   // 2. Heavy dark squared forged bronze haft block along the top chord with squared clamps & ring shackles (S06)
-  const haftH = 0.112;
-  const haftD = 0.104;
+  const haftH = 0.088;
+  const haftD = 0.096;
   parts.push({
     geometry: pinUvs(new THREE.BoxGeometry(barHalfLen * 2, haftH, haftD), 0.14, 0.22),
-    matrix: makeTransform(0, topY + 0.022, 0),
-  });
-  // Chamfered upper spine cap along the squared haft block
-  parts.push({
-    geometry: pinUvs(new THREE.BoxGeometry(barHalfLen * 1.94, 0.022, haftD * 0.78), 0.14, 0.22),
-    matrix: makeTransform(0, topY + 0.022 + haftH * 0.5 + 0.010, 0),
+    matrix: makeTransform(0, topY + 0.012, 0),
   });
   // Stepped squared forged bronze end-blocks & centre reinforcement block
   for (const ex of [-barHalfLen, barHalfLen]) {
     parts.push({
-      geometry: pinUvs(new THREE.BoxGeometry(0.068, haftH * 1.16, haftD * 1.16), 0.14, 0.22),
-      matrix: makeTransform(ex, topY + 0.022, 0),
+      geometry: pinUvs(new THREE.BoxGeometry(0.064, haftH * 1.14, haftD * 1.14), 0.14, 0.22),
+      matrix: makeTransform(ex, topY + 0.012, 0),
     });
   }
   parts.push({
-    geometry: pinUvs(new THREE.BoxGeometry(0.16, haftH * 1.18, haftD * 1.18), 0.14, 0.22),
-    matrix: makeTransform(0, topY + 0.022, 0),
+    geometry: pinUvs(new THREE.BoxGeometry(0.15, haftH * 1.16, haftD * 1.16), 0.14, 0.22),
+    matrix: makeTransform(0, topY + 0.012, 0),
   });
   // Squared shackle clamp collars & forged chain-attachment ring shackles at sx = +/-0.56 (S06)
   for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: pinUvs(new THREE.BoxGeometry(0.115, haftH * 1.28, haftD * 1.28), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.022, 0),
+      geometry: pinUvs(new THREE.BoxGeometry(0.11, haftH * 1.24, haftD * 1.24), 0.14, 0.22),
+      matrix: makeTransform(sx, topY + 0.012, 0),
     });
     // Forged shackle eye-ring atop the squared clamp where each iron chain meets the haft
     parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(0.064, 0.020, 7, 14), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.136, 0),
+      geometry: pinUvs(new THREE.TorusGeometry(0.060, 0.019, 7, 14), 0.14, 0.22),
+      matrix: makeTransform(sx, topY + 0.116, 0),
     });
   }
 

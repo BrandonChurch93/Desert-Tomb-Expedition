@@ -33,14 +33,14 @@ export function createBridgeMaterials(
   atlas: BridgeTextureAtlas,
   envMap: THREE.Texture | null = null,
 ): BridgeMaterials {
-  // Warm sandy buff-tan desert sandstone in small 3D courses, firelit with shade between and above (vertexColors)
+  // Warm sandy buff-tan desert sandstone in small mapped courses (~0.52m), firelit with shade between and above (vertexColors)
   const chasmWall = new THREE.MeshStandardMaterial({
     name: 'bridge_chasm_wall',
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     bumpMap: atlas.chasmWall.bumpMap,
-    bumpScale: 0.095,
-    color: 0xd4cab8,
+    bumpScale: 0.145,
+    color: 0xe6d8c4,
     roughness: 0.90,
     metalness: 0.02,
     vertexColors: true,
@@ -100,7 +100,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     bumpMap: atlas.bridgeDeck.bumpMap,
     bumpScale: 0.145,
-    color: 0xd8cab6,
+    color: 0xe8dcc8,
     roughness: 0.88,
     metalness: 0.02,
     envMap,
@@ -120,30 +120,30 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // True aged beaten hammered gold leaf (antique tarnished gold, high metalness + hammered relief, NOT flat pale gold)
+  // True aged beaten hammered gold leaf (rich antique gold, high metalness + bold hammered relief, NOT washed pale yellow)
   const hammeredGold = new THREE.MeshStandardMaterial({
     name: 'bridge_hammered_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.26,
-    color: 0xd4a448,
-    roughness: 0.36,
-    metalness: 0.86,
+    bumpScale: 0.30,
+    color: 0xc89236,
+    roughness: 0.34,
+    metalness: 0.88,
     envMap,
     envMapIntensity: 0,
   });
 
-  // Worn faded painted Egyptian bands (muted terracotta, slate-lapis, aged verdigris with flaky wear):
+  // Saturated antique Egyptian painted bands (lapis blue, carnelian red, malachite green & gold, readable under firelight):
   const paintedPillar = new THREE.MeshStandardMaterial({
     name: 'bridge_painted_pillar',
     map: atlas.paintedPillar.map,
     roughnessMap: atlas.paintedPillar.roughnessMap,
     bumpMap: atlas.paintedPillar.bumpMap,
-    bumpScale: 0.055,
-    color: 0xd8ccb8,
-    roughness: 0.88,
-    metalness: 0.03,
+    bumpScale: 0.06,
+    color: 0xffffff,
+    roughness: 0.72,
+    metalness: 0.06,
     envMap,
     envMapIntensity: 0,
   });
@@ -153,24 +153,24 @@ export function createBridgeMaterials(
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     bumpMap: atlas.chasmWall.bumpMap,
-    bumpScale: 0.042,
-    color: 0x6f6a64,
-    roughness: 0.90,
-    metalness: 0.03,
+    bumpScale: 0.075,
+    color: 0x9c8e7c,
+    roughness: 0.92,
+    metalness: 0.02,
     envMap,
     envMapIntensity: 0,
   });
 
-  // Heavy aged bronze pendulum blades: deep patinated bronze body, brighter engraved rays, thin honed edge, bronze haft (S06)
+  // Heavy forged dark aged bronze pendulum blades: dark aged plate & squared haft, dull scratched inlaid rays, thin bright bevel (S06)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
-    bumpScale: 0.088,
-    color: 0xb2a084,
-    roughness: 0.40,
-    metalness: 0.86,
+    bumpScale: 0.095,
+    color: 0xa49074,
+    roughness: 0.44,
+    metalness: 0.84,
     envMap,
     envMapIntensity: 0,
   });
@@ -242,15 +242,15 @@ export function createBridgeMaterials(
             float turb = 0.09 * sin(y * 9.0 + vWorldPos.x * 6.0 - uTime * 7.5) * y
                        + 0.04 * cos(y * 17.0 - vWorldPos.z * 8.0 - uTime * 11.0) * y;
             float x = (vUv.x - 0.5 + turb) * 2.0;
-            // Dense glowing heart of the fire low in the bronze bowl, feathering smoothly upward
-            float halfW = mix(0.88, 0.08, pow(y, 1.25)) * (0.86 + 0.14 * sin(y * 13.0 + vWorldPos.z * 9.0 - uTime * 9.2));
+            // Dense golden-yellow heart of the fire low in the bronze bowl, feathering smoothly into orange (NEVER burnt flat white!)
+            float halfW = mix(0.84, 0.08, pow(y, 1.15)) * (0.86 + 0.14 * sin(y * 13.0 + vWorldPos.z * 9.0 - uTime * 9.2));
             float dist = abs(x) / max(0.04, halfW);
-            float core = exp(-dist * dist * 2.2) * smoothstep(0.0, 0.16, y) * smoothstep(0.92, 0.28, y);
+            float core = exp(-dist * dist * 2.4) * smoothstep(0.0, 0.14, y) * smoothstep(0.95, 0.25, y);
             if (core < 0.015) discard;
-            vec3 hotWhite = vec3(3.4, 2.75, 1.45);
-            vec3 warmGold = vec3(2.45, 1.25, 0.20);
-            vec3 col = mix(warmGold, hotWhite, smoothstep(0.14, 0.72, core) * (1.0 - y * 0.42));
-            gl_FragColor = vec4(col * core * 0.95, core * 0.95);
+            vec3 brightYellow = vec3(1.55, 0.96, 0.22);
+            vec3 richOrange = vec3(1.25, 0.44, 0.04);
+            vec3 col = mix(richOrange, brightYellow, smoothstep(0.18, 0.78, core) * (1.0 - y * 0.48));
+            gl_FragColor = vec4(col * core * 0.62, core * 0.62);
           }
         `
         : /* glsl */ `
@@ -259,24 +259,23 @@ export function createBridgeMaterials(
           varying vec3 vWorldPos;
           void main() {
             float y = vUv.y;
-            float sway = 0.14 * sin(y * 6.8 + vWorldPos.x * 4.5 - uTime * 6.4) * y
-                       + 0.06 * cos(y * 14.0 - vWorldPos.z * 7.2 - uTime * 10.4) * y;
+            float sway = 0.16 * sin(y * 6.8 + vWorldPos.x * 4.5 - uTime * 6.4) * y
+                       + 0.07 * cos(y * 14.0 - vWorldPos.z * 7.2 - uTime * 10.4) * y;
             float x = (vUv.x - 0.5 + sway) * 2.0;
-            // Billowing volumetric flame body with turbulent licking wisps (NOT flat yellow cut-out leaves!)
-            float lick = 0.76 + 0.24 * sin(y * 12.0 + vWorldPos.x * 8.0 - uTime * 8.4)
-                              + 0.12 * cos(y * 21.0 + vWorldPos.z * 11.0 - uTime * 12.1);
-            float halfW = mix(0.88, 0.08, pow(y, 1.15)) * lick;
+            // Tall roaring orange-yellow flames with distinct licking tongues (S06)
+            float lick = 0.74 + 0.26 * sin(y * 13.0 + vWorldPos.x * 8.0 - uTime * 8.4)
+                              + 0.14 * cos(y * 23.0 + vWorldPos.z * 11.0 - uTime * 12.1);
+            float halfW = mix(0.86, 0.06, pow(y, 1.05)) * lick;
             float dist = abs(x) / max(0.05, halfW);
-            float body = exp(-dist * dist * 2.30) * smoothstep(0.0, 0.08, y) * smoothstep(1.0, 0.25, y);
-            // Soft turbulent internal density breaks so stacked crossed planes read as roaring 3D fire
-            float wisps = 0.70 + 0.30 * sin(x * 6.2 + y * 16.0 - uTime * 9.0 + vWorldPos.x * 3.0);
-            float alpha = body * wisps * 0.85;
+            float body = exp(-dist * dist * 2.15) * smoothstep(0.0, 0.06, y) * smoothstep(1.0, 0.22, y);
+            float wisps = 0.68 + 0.32 * sin(x * 6.5 + y * 17.0 - uTime * 9.0 + vWorldPos.x * 3.0);
+            float alpha = body * wisps * 0.62;
             if (alpha < 0.015) discard;
-            vec3 baseGold = vec3(2.85, 1.42, 0.18);
-            vec3 midOrange = vec3(2.25, 0.58, 0.04);
-            vec3 tipAmber = vec3(1.40, 0.24, 0.01);
-            vec3 col = mix(baseGold, midOrange, smoothstep(0.06, 0.52, y));
-            col = mix(col, tipAmber, smoothstep(0.50, 0.94, y));
+            vec3 baseGold = vec3(1.55, 0.76, 0.10);
+            vec3 midOrange = vec3(1.30, 0.34, 0.02);
+            vec3 tipAmber = vec3(0.82, 0.12, 0.005);
+            vec3 col = mix(baseGold, midOrange, smoothstep(0.08, 0.50, y));
+            col = mix(col, tipAmber, smoothstep(0.48, 0.94, y));
             gl_FragColor = vec4(col * alpha, alpha);
           }
         `,
@@ -287,20 +286,20 @@ export function createBridgeMaterials(
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'bridge_dust_mote',
-      color: 0xffd699,
+      color: 0xffe2b0,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.84,
       depthWrite: false,
     }),
   );
 
-  // Delicate gossamer cobweb wisps in the lower corners and along both side walls (S06)
+  // Gossamer cobwebs in the lower corners, on the near piers, and along both side walls (S06)
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'bridge_cobweb',
     map: atlas.cobwebWisp,
-    color: 0xdcc8ae,
+    color: 0xd8ceb8,
     transparent: true,
-    opacity: 0.56,
+    opacity: 0.42,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -308,20 +307,20 @@ export function createBridgeMaterials(
 
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;
-    chasmWall.envMapIntensity = 0.22 * f;
-    chasmArch.envMapIntensity = 0.05 * f;
-    ceilingStone.envMapIntensity = 0.02 * f;
-    ledgeStone.envMapIntensity = 0.16 * f;
-    bridgeDeck.envMapIntensity = 0.24 * f;
-    farWallStone.envMapIntensity = 0.10 * f;
-    oilGutterStone.envMapIntensity = 0.05 * f;
-    paintedPillar.envMapIntensity = 0.18 * f;
-    hammeredGold.envMapIntensity = 1.25 * f;
-    bladeBronze.envMapIntensity = 1.85 * f;
-    fireBowlBronze.envMapIntensity = 1.65 * f;
-    forgedIron.envMapIntensity = 1.05 * f;
-    dustMote.opacity = 0.72 * Math.min(1, f);
-    cobweb.opacity = 0.58 * Math.min(1, f);
+    chasmWall.envMapIntensity = 0.24 * f;
+    chasmArch.envMapIntensity = 0.06 * f;
+    ceilingStone.envMapIntensity = 0.03 * f;
+    ledgeStone.envMapIntensity = 0.20 * f;
+    bridgeDeck.envMapIntensity = 0.28 * f;
+    farWallStone.envMapIntensity = 0.14 * f;
+    oilGutterStone.envMapIntensity = 0.10 * f;
+    paintedPillar.envMapIntensity = 0.42 * f;
+    hammeredGold.envMapIntensity = 1.35 * f;
+    bladeBronze.envMapIntensity = 1.65 * f;
+    fireBowlBronze.envMapIntensity = 1.45 * f;
+    forgedIron.envMapIntensity = 1.00 * f;
+    dustMote.opacity = 0.84 * Math.min(1, f);
+    cobweb.opacity = 0.42 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [
