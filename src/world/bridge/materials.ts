@@ -247,10 +247,10 @@ export function createBridgeMaterials(
             float dist = abs(x) / max(0.04, halfW);
             float core = exp(-dist * dist * 2.2) * smoothstep(0.0, 0.16, y) * smoothstep(0.92, 0.28, y);
             if (core < 0.015) discard;
-            vec3 hotWhite = vec3(3.0, 2.65, 1.85);
-            vec3 warmGold = vec3(2.05, 1.25, 0.34);
-            vec3 col = mix(warmGold, hotWhite, smoothstep(0.08, 0.68, core) * (1.0 - y * 0.40));
-            gl_FragColor = vec4(col * core, core);
+            vec3 hotWhite = vec3(2.35, 1.95, 1.15);
+            vec3 warmGold = vec3(1.75, 0.95, 0.18);
+            vec3 col = mix(warmGold, hotWhite, smoothstep(0.18, 0.78, core) * (1.0 - y * 0.45));
+            gl_FragColor = vec4(col * core * 0.78, core * 0.78);
           }
         `
         : /* glsl */ `
@@ -265,18 +265,18 @@ export function createBridgeMaterials(
             // Billowing volumetric flame body with turbulent licking wisps (NOT flat yellow cut-out leaves!)
             float lick = 0.76 + 0.24 * sin(y * 12.0 + vWorldPos.x * 8.0 - uTime * 8.4)
                               + 0.12 * cos(y * 21.0 + vWorldPos.z * 11.0 - uTime * 12.1);
-            float halfW = mix(0.92, 0.08, pow(y, 1.12)) * lick;
+            float halfW = mix(0.86, 0.06, pow(y, 1.18)) * lick;
             float dist = abs(x) / max(0.05, halfW);
-            float body = exp(-dist * dist * 2.15) * smoothstep(0.0, 0.10, y) * smoothstep(1.0, 0.30, y);
+            float body = exp(-dist * dist * 2.45) * smoothstep(0.0, 0.10, y) * smoothstep(1.0, 0.28, y);
             // Soft turbulent internal density breaks so stacked crossed planes read as roaring 3D fire
-            float wisps = 0.72 + 0.28 * sin(x * 5.8 + y * 16.0 - uTime * 9.0 + vWorldPos.x * 3.0);
-            float alpha = body * wisps * 0.95;
+            float wisps = 0.68 + 0.32 * sin(x * 6.2 + y * 16.0 - uTime * 9.0 + vWorldPos.x * 3.0);
+            float alpha = body * wisps * 0.58;
             if (alpha < 0.015) discard;
-            vec3 baseGold = vec3(2.45, 1.38, 0.28);
-            vec3 midOrange = vec3(1.95, 0.62, 0.06);
-            vec3 tipAmber = vec3(1.25, 0.26, 0.02);
-            vec3 col = mix(baseGold, midOrange, smoothstep(0.08, 0.54, y));
-            col = mix(col, tipAmber, smoothstep(0.52, 0.96, y));
+            vec3 baseGold = vec3(2.05, 1.02, 0.14);
+            vec3 midOrange = vec3(1.65, 0.44, 0.03);
+            vec3 tipAmber = vec3(1.05, 0.18, 0.01);
+            vec3 col = mix(baseGold, midOrange, smoothstep(0.06, 0.50, y));
+            col = mix(col, tipAmber, smoothstep(0.48, 0.94, y));
             gl_FragColor = vec4(col * alpha, alpha);
           }
         `,
@@ -298,9 +298,9 @@ export function createBridgeMaterials(
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'bridge_cobweb',
     map: atlas.cobwebWisp,
-    color: 0xc8baa6,
+    color: 0xd4c6b2,
     transparent: true,
-    opacity: 0.26,
+    opacity: 0.38,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -321,7 +321,7 @@ export function createBridgeMaterials(
     fireBowlBronze.envMapIntensity = 1.75 * f;
     forgedIron.envMapIntensity = 1.15 * f;
     dustMote.opacity = 0.52 * Math.min(1, f);
-    cobweb.opacity = 0.28 * Math.min(1, f);
+    cobweb.opacity = 0.40 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [

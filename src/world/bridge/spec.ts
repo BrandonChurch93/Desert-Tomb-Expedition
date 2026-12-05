@@ -271,7 +271,7 @@ export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
     intensity: 18.0,
     distance: 20.0,
     decay: 1.42,
-    flameScale: 2.20,
+    flameScale: 1.48,
     createsPointLight: true,
   },
   {
@@ -283,7 +283,7 @@ export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
     intensity: 18.0,
     distance: 20.0,
     decay: 1.42,
-    flameScale: 2.20,
+    flameScale: 1.48,
     createsPointLight: true,
   },
 ];
