@@ -122,4 +122,17 @@ if "F" in which:
     sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = 173 / 730, 561 / 730, 1.0 - 721 / 1530, 1.0 - 382 / 1530
     sc.render.filepath = out + "_F.png"; bpy.ops.render.render(write_still=True)
     sc.render.resolution_percentage = 100
+if "A" in which:
+    # pass O: the front view as clay, full frame 2720 x 1530: T-E's level frame (camera a), the same height in the picture
+    sc.render.use_border, sc.render.use_crop_to_border = False, False
+    D = 14.0
+    fov = 2 * math.degrees(math.atan((H * 1530 / 1210) / 2 / D))
+    zc = z0 + H * (1350 - 765) / 1210.0
+    cam("A", (cx - D, cy, zc), (cx, cy, zc), fov_v=fov, res=(2720, 1530))
+    sc.render.filepath = out + "_A.png"; bpy.ops.render.render(write_still=True)
+if "B" in which:
+    # pass O: the close view as clay, full frame 2720 x 1530 (the close view's own eye, target and field)
+    sc.render.use_border, sc.render.use_crop_to_border = False, False
+    cam("B", (-0.90, 74.50, -1.75), (3.65, 75.40, -0.95), fov_v=50.0, res=(2720, 1530))
+    sc.render.filepath = out + "_B.png"; bpy.ops.render.render(write_still=True)
 print("CLAY-END")

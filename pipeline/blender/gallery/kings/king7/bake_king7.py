@@ -146,7 +146,7 @@ def scale_tile(px_per_m=4000.0):
     col[drop] = RED_LIN
     col[gold] = GOLD_LIN
     metal = gold.astype(np.float64)
-    rough = np.where(gold, 0.34, np.where(drop, 0.22, 0.16))
+    rough = np.where(gold, float(os.environ.get("K7_O_RIM_ROUGH", "0.34")), np.where(drop, 0.22, 0.16))  # pass O: the rims' roughness by env
     height = np.where(gold, 1.0, 0.0) + np.where(drop, 0.75 * np.sqrt(np.clip(1 - (d_drop / _dr) ** 2, 0, 1)), 0.0)
     data = np.stack([metal, rough, np.clip(height, 0, 1)], axis=-1)
     return col, data

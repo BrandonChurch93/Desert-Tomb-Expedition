@@ -131,10 +131,11 @@ _ro = float(os.environ.get("K7_ROUGH_OFF", "0.0"))  # pass F: sharper highlights
 rg = np.clip(0.26 - _ro + (r - rmed) * 0.6, 0.22 - _ro, 0.30 - _ro)  # work goes on: satin, not mirror: soft broad highlights under the fire
 rg = np.minimum(rg, 0.24) * near + rg * (1 - near)
 rg = rg + cg * (0.64 - rg)
-rg = np.clip(rg + 0.16 * veil + 0.05 * MOT / 0.10 * mott * (1 - near) - 0.04 * wear, 0.12, 0.70)
-rg = np.clip(rg + 0.35 * bs, 0.12, 0.75)
+_rmin = float(os.environ.get("K7_O_ROUGH_MIN", "0.12"))  # pass O, step 7: the polished gold's lowest roughness, by env (0.12 before)
+rg = np.clip(rg + float(os.environ.get("K7_O_VEIL_ROUGH", "0.16")) * veil + 0.05 * MOT / 0.10 * mott * (1 - near) - 0.04 * wear, _rmin, 0.70)
+rg = np.clip(rg + 0.35 * bs, _rmin, 0.75)
 if os.path.exists(HM):  # pass K, point 1: the face's gold a little more satin, so a crease does not mirror the fire as a streak
-    rg = np.clip(rg + float(os.environ.get("K7_FACE_ROUGH", "0.0")) * hm, 0.12, 0.75)
+    rg = np.clip(rg + float(os.environ.get("K7_FACE_ROUGH", "0.0")) * hm, _rmin, 0.75)
 rs = np.random.default_rng(7).random(r.shape)
 _er = float(os.environ.get("K7_ENAMEL_ROUGH", "0.58"))  # pass F: the enamel glossy, as the sheet has it
 re = np.clip(_er + (rs - 0.5) * 0.04, _er - 0.03, _er + 0.04) * (1 - redw) + 0.30 * redw

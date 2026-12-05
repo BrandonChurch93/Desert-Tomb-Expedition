@@ -1856,12 +1856,11 @@ def build():
         hr = float(os.environ.get("K7_GRIP_R", "0.024"))  # pass G: grips that fill the fists
         # pass O, step 3: MEASURED, the grip (a bar of radius hr through the mean of the fingers' joints) ran through the fingers:
         # the ring and little fingers' pads lay up to 22 mm inside it. K7_O_GRIP_FIT 1: the bar's axis is moved, square to
-        # itself, to the middle of the hollow that the closed fingers, the thumb and the palm leave (the place enclosed by skin
-        # on all eight sides whose nearest skin is farthest), and inside the fist the bar is no thicker than that hollow; the
+        # itself, to the middle of the hollow that the closed fingers, the thumb and the palm leave (the place within 13.5 mm of the
+        # fingers' own middle whose nearest skin is farthest), and inside the fist the bar is no thicker than that hollow; the
         # hilt under the fist and the guard over it keep their own breadth.
         hr_g = hr
         if os.environ.get("K7_O_GRIP_FIT", "0") == "1":
-            import numpy as np
             gh_ = [g_ for g_ in vg if g_.endswith(f"_{side}") and any(g_.startswith(p_) for p_ in ("hand", "index", "middle", "ring", "pinky", "thumb"))]
             pts_ = np.array([tuple(v.co) for v in bm_h.verts if w(v, gh_) > 0.5 and lo + 0.006 <= (v.co - g).dot(d) <= hi - 0.006])
             e1_ = (Vector((0.0, 1.0, 0.0)) - d * d.y).normalized()
@@ -1869,14 +1868,12 @@ def build():
             rel_ = pts_ - np.array(tuple(g))
             a_, b_ = rel_ @ np.array(tuple(e1_)), rel_ @ np.array(tuple(e2_))
             best_ = (-1.0, 0.0, 0.0)
-            for i_ in range(-30, 31):
-                for j_ in range(-30, 31):
+            NG_ = int(os.environ.get("K7_O_GRIP_FIT_N", "9"))  # the axis stays within NG_ * 1.5 mm of the fingers' own middle (a first try let it go 45 mm: it left the fist for the gap behind it)
+            for i_ in range(-NG_, NG_ + 1):
+                for j_ in range(-NG_, NG_ + 1):
                     o1, o2 = i_ * 0.0015, j_ * 0.0015
                     da, db = a_ - o1, b_ - o2
                     r_ = np.hypot(da, db)
-                    near_ = r_ < 0.07
-                    if len(set((np.floor((np.arctan2(db[near_], da[near_]) + math.pi) / (2.0 * math.pi) * 8.0).astype(int) % 8).tolist())) < 8:
-                        continue
                     m_ = float(r_.min())
                     if m_ > best_[0]:
                         best_ = (m_, o1, o2)
