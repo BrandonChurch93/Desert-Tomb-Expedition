@@ -542,14 +542,14 @@ export function buildPillarsGeometry(
         const relief = 0.012 + ((row * 7 + s * 13 + (side > 0 ? 5 : 0)) % 4) * 0.005;
         const bw = 0.18 + relief;
         jambParts.push({
-          geometry: new THREE.BoxGeometry(bw, jambCourseH - 0.006, depthZ),
+          geometry: new THREE.BoxGeometry(bw, jambCourseH - 0.014, depthZ),
           matrix: makeTransform(side * (1.335 - relief * 0.5), cy, cz),
         });
       }
       // Front quoin block wrapping the Area-4-facing jamb pilaster
       const quoinW = (row & 1) === 0 ? 0.66 : 0.60;
       jambParts.push({
-        geometry: new THREE.BoxGeometry(quoinW, jambCourseH - 0.006, 0.28),
+        geometry: new THREE.BoxGeometry(quoinW, jambCourseH - 0.014, 0.28),
         matrix: makeTransform(side * (1.265 + quoinW * 0.5), cy, -52.70),
       });
     }
@@ -563,7 +563,7 @@ export function buildPillarsGeometry(
       const wx = jPos.getX(i);
       const wy = jPos.getY(i);
       const wz = jPos.getZ(i);
-      jUv.setXY(i, (wx + wz) * 0.14, wy * 0.14);
+      jUv.setXY(i, (wx + wz) * 0.35, wy * 0.35);
     }
     jUv.needsUpdate = true;
   }

@@ -39,9 +39,9 @@ export function createBridgeMaterials(
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     bumpMap: atlas.chasmWall.bumpMap,
-    bumpScale: 0.145,
-    color: 0xe6d8c4,
-    roughness: 0.90,
+    bumpScale: 0.21,
+    color: 0xdfd0ba,
+    roughness: 0.93,
     metalness: 0.02,
     vertexColors: true,
     envMap,
@@ -83,12 +83,12 @@ export function createBridgeMaterials(
 
   const ledgeStone = new THREE.MeshStandardMaterial({
     name: 'bridge_ledge_stone',
-    map: atlas.chasmWall.map,
-    roughnessMap: atlas.chasmWall.roughnessMap,
-    bumpMap: atlas.chasmWall.bumpMap,
-    bumpScale: 0.090,
-    color: 0xc8baa6,
-    roughness: 0.90,
+    map: atlas.bridgeDeck.map,
+    roughnessMap: atlas.bridgeDeck.roughnessMap,
+    bumpMap: atlas.bridgeDeck.bumpMap,
+    bumpScale: 0.20,
+    color: 0xf0e4ce,
+    roughness: 0.86,
     metalness: 0.02,
     envMap,
     envMapIntensity: 0,
@@ -99,8 +99,8 @@ export function createBridgeMaterials(
     map: atlas.bridgeDeck.map,
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     bumpMap: atlas.bridgeDeck.bumpMap,
-    bumpScale: 0.145,
-    color: 0xe8dcc8,
+    bumpScale: 0.22,
+    color: 0xece0cc,
     roughness: 0.88,
     metalness: 0.02,
     envMap,
@@ -134,16 +134,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Saturated antique Egyptian painted bands (lapis blue, carnelian red, malachite green & gold, readable under firelight):
+  // Aged muted Egyptian painted bands at capital and foot (dusty lapis, terracotta, sage-teal & antique gold, S06):
   const paintedPillar = new THREE.MeshStandardMaterial({
     name: 'bridge_painted_pillar',
     map: atlas.paintedPillar.map,
     roughnessMap: atlas.paintedPillar.roughnessMap,
     bumpMap: atlas.paintedPillar.bumpMap,
-    bumpScale: 0.06,
-    color: 0xffffff,
-    roughness: 0.72,
-    metalness: 0.06,
+    bumpScale: 0.08,
+    color: 0xdcccb4,
+    roughness: 0.84,
+    metalness: 0.04,
     envMap,
     envMapIntensity: 0,
   });
@@ -161,16 +161,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Heavy forged dark aged bronze pendulum blades: dark aged plate & squared haft, dull scratched inlaid rays, thin bright bevel (S06)
+  // Heavy forged aged bronze-gold pendulum blades: warm fire-catching bronze plate, gold relief hub & rays, bright honed edge (S06)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
-    bumpScale: 0.095,
-    color: 0xa49074,
-    roughness: 0.44,
-    metalness: 0.84,
+    bumpScale: 0.11,
+    color: 0xf2dba8,
+    roughness: 0.34,
+    metalness: 0.56,
     envMap,
     envMapIntensity: 0,
   });
@@ -180,10 +180,10 @@ export function createBridgeMaterials(
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
-    bumpScale: 0.035,
-    color: 0xc8ae84,
-    roughness: 0.38,
-    metalness: 0.68,
+    bumpScale: 0.04,
+    color: 0xe2c494,
+    roughness: 0.36,
+    metalness: 0.62,
     envMap,
     envMapIntensity: 0,
   });
@@ -247,10 +247,10 @@ export function createBridgeMaterials(
             float dist = abs(x) / max(0.04, halfW);
             float core = exp(-dist * dist * 2.4) * smoothstep(0.0, 0.14, y) * smoothstep(0.95, 0.25, y);
             if (core < 0.015) discard;
-            vec3 brightYellow = vec3(1.55, 0.96, 0.22);
-            vec3 richOrange = vec3(1.25, 0.44, 0.04);
-            vec3 col = mix(richOrange, brightYellow, smoothstep(0.18, 0.78, core) * (1.0 - y * 0.48));
-            gl_FragColor = vec4(col * core * 0.62, core * 0.62);
+            vec3 brightYellow = vec3(3.4, 2.75, 1.45);
+            vec3 richOrange = vec3(2.4, 1.35, 0.22);
+            vec3 col = mix(richOrange, brightYellow, smoothstep(0.14, 0.72, core) * (1.0 - y * 0.42));
+            gl_FragColor = vec4(col * core * 0.95, core * 0.95);
           }
         `
         : /* glsl */ `
@@ -263,17 +263,17 @@ export function createBridgeMaterials(
                        + 0.07 * cos(y * 14.0 - vWorldPos.z * 7.2 - uTime * 10.4) * y;
             float x = (vUv.x - 0.5 + sway) * 2.0;
             // Tall roaring orange-yellow flames with distinct licking tongues (S06)
-            float lick = 0.74 + 0.26 * sin(y * 13.0 + vWorldPos.x * 8.0 - uTime * 8.4)
+            float lick = 0.76 + 0.24 * sin(y * 13.0 + vWorldPos.x * 8.0 - uTime * 8.4)
                               + 0.14 * cos(y * 23.0 + vWorldPos.z * 11.0 - uTime * 12.1);
-            float halfW = mix(0.86, 0.06, pow(y, 1.05)) * lick;
+            float halfW = mix(0.88, 0.08, pow(y, 1.05)) * lick;
             float dist = abs(x) / max(0.05, halfW);
-            float body = exp(-dist * dist * 2.15) * smoothstep(0.0, 0.06, y) * smoothstep(1.0, 0.22, y);
-            float wisps = 0.68 + 0.32 * sin(x * 6.5 + y * 17.0 - uTime * 9.0 + vWorldPos.x * 3.0);
-            float alpha = body * wisps * 0.62;
+            float body = exp(-dist * dist * 2.0) * smoothstep(0.0, 0.05, y) * smoothstep(1.0, 0.20, y);
+            float wisps = 0.72 + 0.28 * sin(x * 6.5 + y * 17.0 - uTime * 9.0 + vWorldPos.x * 3.0);
+            float alpha = body * wisps * 0.85;
             if (alpha < 0.015) discard;
-            vec3 baseGold = vec3(1.55, 0.76, 0.10);
-            vec3 midOrange = vec3(1.30, 0.34, 0.02);
-            vec3 tipAmber = vec3(0.82, 0.12, 0.005);
+            vec3 baseGold = vec3(2.5, 1.55, 0.30);
+            vec3 midOrange = vec3(1.95, 0.68, 0.06);
+            vec3 tipAmber = vec3(1.15, 0.22, 0.01);
             vec3 col = mix(baseGold, midOrange, smoothstep(0.08, 0.50, y));
             col = mix(col, tipAmber, smoothstep(0.48, 0.94, y));
             gl_FragColor = vec4(col * alpha, alpha);
@@ -307,17 +307,17 @@ export function createBridgeMaterials(
 
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;
-    chasmWall.envMapIntensity = 0.24 * f;
-    chasmArch.envMapIntensity = 0.06 * f;
-    ceilingStone.envMapIntensity = 0.03 * f;
-    ledgeStone.envMapIntensity = 0.20 * f;
-    bridgeDeck.envMapIntensity = 0.28 * f;
-    farWallStone.envMapIntensity = 0.14 * f;
-    oilGutterStone.envMapIntensity = 0.10 * f;
-    paintedPillar.envMapIntensity = 0.42 * f;
-    hammeredGold.envMapIntensity = 1.35 * f;
-    bladeBronze.envMapIntensity = 1.65 * f;
-    fireBowlBronze.envMapIntensity = 1.45 * f;
+    chasmWall.envMapIntensity = 0.03 * f;
+    chasmArch.envMapIntensity = 0.03 * f;
+    ceilingStone.envMapIntensity = 0.02 * f;
+    ledgeStone.envMapIntensity = 0.34 * f;
+    bridgeDeck.envMapIntensity = 0.26 * f;
+    farWallStone.envMapIntensity = 0.10 * f;
+    oilGutterStone.envMapIntensity = 0.06 * f;
+    paintedPillar.envMapIntensity = 0.20 * f;
+    hammeredGold.envMapIntensity = 1.40 * f;
+    bladeBronze.envMapIntensity = 2.80 * f;
+    fireBowlBronze.envMapIntensity = 2.00 * f;
     forgedIron.envMapIntensity = 1.00 * f;
     dustMote.opacity = 0.84 * Math.min(1, f);
     cobweb.opacity = 0.42 * Math.min(1, f);

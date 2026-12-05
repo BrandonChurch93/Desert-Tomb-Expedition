@@ -61,16 +61,15 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   });
 
   // Big rough weathered sandstone blocks lining the far door reveal jambs (framed at the edges of bridge.test, matching S06)
-  // Uses sandstoneFloor (1x1 grain) with world-scaled UVs instead of sandstoneWallRelief (5x2 x 6x8 mini-blocks) so real 3D block courses read cleanly!
+  // Pure organic rough stone grain (no brick-grid map, no red-brown tint) so the real 3D ashlar courses read as rough shaded sandstone.
   const farDoorJambStone = new THREE.MeshStandardMaterial({
     name: 'pillars_far_door_jamb_stone',
-    map: atlas.sandstoneFloor.map,
-    roughnessMap: atlas.sandstoneFloor.roughnessMap,
-    bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.08,
-    color: 0xd8c8b0,
-    roughness: 0.90,
-    metalness: 0.02,
+    roughnessMap: atlas.patinatedBronze.roughnessMap,
+    bumpMap: atlas.patinatedBronze.bumpMap,
+    bumpScale: 0.14,
+    color: 0xb2a99c,
+    roughness: 0.94,
+    metalness: 0.01,
   });
 
   const ceilingStone = new THREE.MeshStandardMaterial({
