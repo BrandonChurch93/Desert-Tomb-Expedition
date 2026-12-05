@@ -451,7 +451,7 @@ export function createGalleryTorchFires(
       height: 1.02,
       wobble: 0.052,
       base: 0xffeeb0,
-      mid: 0xffb850,
+      mid: 0xffa846,
       tip: 0xf07018,
       opacity: 2.0,
       offset: [0.002, 0.020, 0.002] as const,

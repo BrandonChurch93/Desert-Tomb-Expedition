@@ -31,7 +31,7 @@ export const GALLERY_SCATTER = {
   gain: 1.15,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.014,
-  low: 0.95,
+  low: 0.6,
   lowHeightM: 0.42,
   mound: 0.004,
   fall: 0.03,
@@ -42,7 +42,7 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 60.0,
+  rayGain: 66.0,
   rayLengthM: 5.2,
   /** The rays' slant below level, as a tangent. LOOK's left rays 51.2 degrees, right rays 42.7 (measured); the
    *  tangents of those. Ours, drawn at 49.0 and 41.3, measured 43.8 (weak) and 40.0 by the same rule. */
@@ -156,7 +156,7 @@ const FRAG = /* glsl */ `
     // the layer low over the floor: even across the aisle, its top rising and falling a little with the slow noise
     float lowH = uDens.z * (0.3 + 2.2 * billow * billow);
     float ax0 = abs(P.x);
-    float low = uDens.y * exp(-h / lowH) * (0.04 + midZ) * (0.1 + 1.8 * billow) * (0.65 + 0.35 * smoothstep(0.3, 2.0, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
+    float low = uDens.y * exp(-h / lowH) * (0.04 + midZ) * (0.4 + 1.1 * billow) * (0.65 + 0.35 * smoothstep(0.3, 2.0, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
     // round the sand mound, and in the sand's fall
     vec2 rc = P.xz - uCone.xz;
     float r2c = dot(rc, rc);
@@ -236,7 +236,7 @@ const FRAG = /* glsl */ `
       // (a shaft does not fall off as the even light does: it keeps its strength and is spent along its length)
       // (the left sheaf falls steeper and passes behind the leaning king: lifted to show as the right one does)
       // (the bowl's shade is not laid on a shaft: the left shafts fall steeper than the bowl's rim lets the even light)
-      float shaft = (sgn < 0.0 ? 1.5 : 1.0) * sheaf / max(bowl, 0.3) * s1 * smoothstep(-0.3, 0.2, dropM) * smoothstep(0.3, 0.9, rr) * spent * hang * 0.6 * (r2 + 0.8) / ((1.0 + 0.35 * r2) * max(reach, 0.3));
+      float shaft = (sgn < 0.0 ? 1.5 : 1.0) * sheaf / max(bowl, 0.3) * s1 * smoothstep(-0.3, 0.2, dropM) * smoothstep(0.3, 0.9, rr) * spent * hang * mix(1.0, 0.5, smoothstep(1.0, 3.0, dropM)) * 0.6 * (r2 + 0.8) / ((1.0 + 0.35 * r2) * max(reach, 0.3));
       // round 20: close round a flame the air is lit all round (the glow round a fire is dust, not bloom)
       // round 22A: no round flat disc about a flame: the lit dust by a fire is uneven, drawn up over the flame with
       // its heat and gone within a hand's reach to the sides
@@ -254,7 +254,7 @@ const FRAG = /* glsl */ `
     }
     float air = light * densAir * ds * uGain;
     // (the rays feed it only a little: where one meets the floor the haze brightens, it does not stand as a wedge)
-    float haze = (lightEven + 0.12 * light) * densLow * ds * uGain;
+    float haze = (lightEven + 0.04 * light) * densLow * ds * uGain;
     if (air + haze < 2e-5) discard;
     // the low haze is sand in the air: a little paler than the amber of the rays (round 25A: warmer than it was)
     gl_FragColor = vec4(uColor * air + mix(uColor, vec3(1.0, 0.64, 0.34), 0.35) * haze, 1.0);

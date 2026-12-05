@@ -18,10 +18,10 @@ export const GALLERY_POLISH = {
   poolInsetShare: 0.7,
   /** Gain on the baked firelight between pools and at a pool's middle. */
   // round 25A: the floor's sheets of d069bfee are about twice as bright on the floor as the ones before them
-  poolLow: 0.46,
+  poolLow: 0.42,
   poolHigh: 1.0,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
-  floorLiveDiffuseShare: 0.95,
+  floorLiveDiffuseShare: 0.58,
   /** The sand heap's own share of a live light (round 19: measured in the dark state, hands.test). */
   moundLiveShare: 0.35,
   /** Colour over the floor's and the sand's maps: warmer and deeper than the pale stone as painted. */
@@ -103,7 +103,7 @@ export const GALLERY_POLISH = {
   /** Round 24A: the warm pool a fire lays on its own shaft beside it: how much it lifts the shaft's own light at its heart. */
   pillarPoolGain: 2.6,
   /** Round 26A: a shaft's side turned from its own fire keeps this share of its light (the fire lights the side beside it). */
-  pillarShadedShare: 0.24,
+  pillarShadedShare: 0.12,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
   king2ClampRadiusM: 1.25,
@@ -303,8 +303,8 @@ export function applyGalleryGrounding(
         galleryGround = mix( 1.0, mix( uPoolContact.z, 1.0, 1.0 - exp( - galleryNear / uPoolContact.w ) ), galleryTop );
         float galleryFore = 1.0;
         // round 25A: a plinth keeps a third of a live light (the carried torch at 16 candela) and half of the new sheets' light
-        float galleryLive = galleryGround * 0.16;
-        galleryGround *= 0.135;`;
+        float galleryLive = galleryGround * 0.11;
+        galleryGround *= 0.105;`;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -897,7 +897,7 @@ export function applyGalleryUpperShade(
       // LOOK's left wall stands in the fires' light (mural 29.5, dado 26.1, lower wall 21.9) and its right wall in
       // shade (8.8, 25.3, 6.4): the amounts are fitted to those six boxes, the mural above the dado taking more
       float guWallHigh = smoothstep( - 1.9, - 1.75, vGalleryUp.y );
-      float guWallAmt = vGalleryUp.x < 0.0 ? mix( 3.8, 4.3, guWallHigh ) : mix( 1.4, 0.0, guWallHigh );
+      float guWallAmt = vGalleryUp.x < 0.0 ? mix( 3.8, 2.5 * ( 1.0 - 0.7 * smoothstep( -77.5, -74.5, vGalleryUp.z ) ), guWallHigh ) : mix( 1.4, 0.0, guWallHigh );
       outgoingLight *= 1.0 + guWallAmt * smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * min( guWallPool, 1.0 );
       // the beams' undersides (the side ceilings) take the whole of it: ochre over a fire, dark between fires
       ${soffit ? 'guUp = max( guUp, smoothstep( 1.7, 1.95, vGalleryUp.y ) );' : ''}
@@ -935,8 +935,8 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
       // (and it fades to black down the hall sooner than the stone beside it)
-      vec3 gcNavy = mix( vec3( gcL ), outgoingLight, 0.5 ) * vec3( 0.86, 0.9, 1.0 ) * 1.7 * ( 0.22 + 0.78 * smoothstep( -86.0, -74.0, vGalleryCeil.z ) );
-      gcNavy *= mix( 1.0, 0.26, smoothstep( 0.07, 0.3, gcL ) );
+      vec3 gcNavy = mix( vec3( gcL ), outgoingLight, 0.25 ) * vec3( 0.96, 0.9, 1.0 ) * 2.1 * ( 0.22 + 0.78 * smoothstep( -86.0, -74.0, vGalleryCeil.z ) );
+      gcNavy *= mix( 1.0, 0.12, smoothstep( 0.07, 0.3, gcL ) );
       outgoingLight = mix( gcNavy, outgoingLight, gcSide );
     }`,
     { uBounce: uniforms.uBounce, uUpTorch: uniforms.uPoolTorch },
