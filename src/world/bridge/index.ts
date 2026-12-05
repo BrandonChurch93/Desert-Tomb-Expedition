@@ -159,10 +159,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   );
 
   // Overhead shaft light falling from the ceiling opening above the far ledge & bridge deck (S06: no fill light — fires + what falls from above)
-  const shaftOverheadLight = new THREE.SpotLight(0xfff0d8, 56.0, 19.0, 0.78, 0.85, 1.35);
+  const shaftOverheadLight = new THREE.SpotLight(0xf2ece2, 30.0, 16.5, 0.56, 0.90, 1.55);
   shaftOverheadLight.name = 'bridge_shaft_overhead_light';
-  shaftOverheadLight.position.set(0.0, 4.35, -60.2);
-  shaftOverheadLight.target.position.set(0.0, -3.5, -60.2);
+  shaftOverheadLight.position.set(0.0, 4.35, -61.8);
+  shaftOverheadLight.target.position.set(0.0, -3.5, -61.0);
   shaftOverheadLight.userData = {
     isStandIn: true,
     standin: true,
@@ -345,10 +345,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
       const s = spec.flameScale;
       const isBowl = spec.kind === 'fireBowl';
-      // Wide shallow dish rim sits at y = -2.46 m -> tall roaring flames reaching ~20% of frame height in bridge.fit (S06)
-      const yLift = isBowl ? 0.24 : spec.kind === 'oilGutter' ? 0.08 : -0.02;
-      const widthMul = isBowl ? 0.78 : 0.72;
-      const heightMul = isBowl ? 1.18 : 0.72;
+      // Wide shallow dish rim sits at y = -2.46 m -> tall roaring flames matching S06's rendered height share (~12-15% of frame height in bridge.fit)
+      const yLift = isBowl ? 0.16 : spec.kind === 'oilGutter' ? 0.08 : -0.02;
+      const widthMul = isBowl ? 0.80 : 0.72;
+      const heightMul = isBowl ? 0.82 : 0.72;
       const coreBoost = isBowl ? 0.86 : 0.72;
       tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift, spec.firePoint[2]);
       tmpScale.set(
@@ -456,7 +456,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       clayOn = false;
       clayKeyLight.visible = false;
       clayKeyLight.intensity = 0;
-      shaftOverheadLight.color.setHex(0xfff0d8);
+      shaftOverheadLight.color.setHex(0xf2ece2);
       for (let i = 0; i < BRIDGE_FIRES.length; i++) {
         const l = fireLightMap[i];
         if (l) l.color.setHex(BRIDGE_FIRES[i].color);

@@ -293,10 +293,10 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
         spall * 0.12 -
         arrisBevel * 0.14 -
         extraChip * 0.16);
-    // Neutral weathered sandstone (darks stay dark & near-neutral; fire bowls supply warmth, S06)
-    out[0] = 186 * shade + (micro - 0.5) * 12;
-    out[1] = 174 * shade + (micro - 0.5) * 11;
-    out[2] = 154 * shade + (micro - 0.5) * 10;
+    // Neutral desaturated weathered sandstone (darks stay dark & near-neutral; fire bowls supply warmth, S06)
+    out[0] = 144 * shade + (micro - 0.5) * 12;
+    out[1] = 140 * shade + (micro - 0.5) * 11;
+    out[2] = 134 * shade + (micro - 0.5) * 10;
     return {
       roughness: 0.86 + (1 - grain) * 0.10 + pit * 0.05 + arrisBevel * 0.05,
       height: Math.max(
@@ -368,10 +368,10 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       stain * 0.26 -
       edgeBevel * 0.14 +
       paleGouge * 0.18;
-    // Neutral-warm weathered sandstone slabs (S06: pale dusty stone, shallow pale gouges with normal-mapped shadowed side)
-    out[0] = 196 * base + grit * 12;
-    out[1] = 186 * base + grit * 11;
-    out[2] = 168 * base + grit * 10;
+    // Neutral pale weathered sandstone slabs (S06: pale dusty stone, shallow pale gouges with normal-mapped shadowed side)
+    out[0] = 166 * base + grit * 12;
+    out[1] = 162 * base + grit * 11;
+    out[2] = 154 * base + grit * 10;
     return {
       roughness: 0.86 + grit * 0.08 + gouge * 0.05 + stain * 0.04,
       height: Math.max(

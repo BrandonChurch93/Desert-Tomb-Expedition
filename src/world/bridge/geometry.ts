@@ -684,20 +684,25 @@ export function buildBridgeGeometry(
             : vy <= -7.40
               ? 0.006
               : 0.006 + 0.994 * Math.pow((vy - -7.40) / 3.90, 1.65);
-        // Smooth upper fade above the fire pools into upper masonry (y > 0.60, S06)
+        // Smooth upper fade above the fire pools into upper masonry (y > 0.40, S06)
         const topFactor =
-          vy <= 0.60
+          vy <= 0.40
             ? 1.0
-            : vy >= 3.80
-              ? 0.46
-              : 0.46 + 0.54 * Math.pow((3.80 - vy) / 3.20, 1.4);
-        // Gentle near-threshold darkening so real firelight inverse-square decay drives the natural falloff toward the viewer
+            : vy >= 3.40
+              ? 0.28
+              : 0.28 + 0.72 * Math.pow((3.40 - vy) / 3.00, 1.55);
+        // Natural falloff toward near threshold so near walls sit at S06 L~21-22 in bridge.fit and W3~9.6 in bridge.test
         const nearFactor =
-          vz <= -59.5
+          vz <= -60.5
             ? 1.0
-            : vz >= -53.2
-              ? 0.46
-              : 0.46 + 0.54 * Math.pow((-53.2 - vz) / 6.3, 1.35);
+            : vz >= -53.5
+              ? 0.20
+              : 0.20 + 0.80 * Math.pow((-53.5 - vz) / 7.0, 1.65);
+        // Lower-near chasm corner shadow so bottom-left & bottom-right chasm corners stay deep & near-neutral (S06 r2c0/c1/c3/c4 L~11-17)
+        const nearLowDark =
+          vz > -61.8 && vy < -1.8
+            ? 1.0 - 0.62 * Math.min(1, (vz + 61.8) / 4.2) * Math.min(1, (-1.8 - vy) / 1.6)
+            : 1.0;
         // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
         const dFire = Math.hypot(vx - fireX, (vy - -2.76) * 0.95, vz - -64.20);
@@ -712,7 +717,7 @@ export function buildBridgeGeometry(
           Math.abs(vx) > 2.40 && vy > -1.4 && vy < 2.4 && dzFire < 1.50
             ? 1.0 - 0.16 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 3.8) * Math.PI)
             : 1.0;
-        const f = pitFactor * topFactor * nearFactor * hotspotClamp * sootPlume;
+        const f = pitFactor * topFactor * nearFactor * nearLowDark * hotspotClamp * sootPlume;
         colors[i * 3] = Math.min(1.65, f * 1.00);
         colors[i * 3 + 1] = Math.min(1.65, f * 1.00);
         colors[i * 3 + 2] = Math.min(1.65, f * 1.00);
