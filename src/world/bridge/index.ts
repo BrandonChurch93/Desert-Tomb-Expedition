@@ -375,6 +375,68 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     geom.dustMotes.instanceMatrix.needsUpdate = true;
   };
 
+  // --- Grey clay switch (Round 6: form inspection in neutral matte grey) ---------------------------------
+  // Switched only by `globalThis.__DTE_BRIDGE_CLAY__ = true` during clay still capture; film never sets it.
+  const clayMaterial = new THREE.MeshStandardMaterial({
+    name: 'bridge_clay',
+    color: 0x808080,
+    roughness: 0.88,
+    metalness: 0.0,
+  });
+  // Neutral front key light used ONLY during grey-clay inspection so blade fronts & bevels read clearly
+  const clayKeyLight = new THREE.PointLight(0xffffff, 0, 14, 1.4);
+  clayKeyLight.name = 'bridge_clay_key_light';
+  clayKeyLight.position.set(0.0, -1.8, -55.2);
+  clayKeyLight.visible = false;
+  group.add(clayKeyLight);
+  const clayKept = new Map<
+    THREE.Mesh,
+    { material: THREE.Material | THREE.Material[]; visible: boolean }
+  >();
+  let clayOn = false;
+  const isClayEffect = (m: THREE.Material | THREE.Material[]): boolean => {
+    const one = Array.isArray(m) ? m[0] : m;
+    if (!one || one.blending !== THREE.NormalBlending || one instanceof THREE.ShaderMaterial) {
+      return true;
+    }
+    return one.transparent && (!one.depthWrite || one.opacity < 1);
+  };
+  const keepClay = (): void => {
+    const want =
+      (globalThis as { __DTE_BRIDGE_CLAY__?: boolean }).__DTE_BRIDGE_CLAY__ === true;
+    if (!want && !clayOn) return;
+    if (!want) {
+      for (const [mesh, kept] of clayKept) {
+        mesh.material = kept.material;
+        mesh.visible = kept.visible;
+      }
+      clayKept.clear();
+      clayOn = false;
+      clayKeyLight.visible = false;
+      clayKeyLight.intensity = 0;
+      for (let i = 0; i < BRIDGE_FIRES.length; i++) {
+        const l = fireLightMap[i];
+        if (l) l.color.setHex(BRIDGE_FIRES[i].color);
+      }
+      return;
+    }
+    clayOn = true;
+    clayKeyLight.visible = true;
+    clayKeyLight.intensity = 9.5;
+    for (const l of lights) l.color.setRGB(0.88, 0.88, 0.88);
+    group.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh) || obj.material === clayMaterial) return;
+      if (isClayEffect(obj.material)) {
+        if (!clayKept.has(obj)) clayKept.set(obj, { material: obj.material, visible: obj.visible });
+        obj.visible = false;
+        return;
+      }
+      const kept = clayKept.get(obj);
+      clayKept.set(obj, { material: obj.material, visible: kept ? kept.visible : obj.visible });
+      obj.material = clayMaterial;
+    });
+  };
+
   let lastTimeS = 0;
 
   const update = (t: number): void => {
@@ -384,6 +446,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     }
     applyFires(t);
     applyDustMotes(t);
+    keepClay();
   };
 
   const setFiresLit = (litFlags: readonly boolean[], timeS = lastTimeS): void => {
@@ -394,6 +457,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   // Initialize deterministic state at t = 0
   applyDeckDeployment();
   update(0);
+  if (geom.bladeRigs[0]) {
+    geom.bladeRigs[0].bladeMesh.onBeforeRender = () => {
+      keepClay();
+    };
+  }
 
   // Compute exact budget stats (including litAir.mesh)
   const allMeshes: THREE.Mesh[] = [...geom.allMeshes, litAir.mesh];
@@ -540,6 +608,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             // Restore subtle lower-corner thread cobwebs (visible in S06)
             const cobwebMesh = geom.allMeshes.find((m) => m.name === 'bridge_cobwebs');
             if (cobwebMesh) cobwebMesh.visible = true;
+            keepClay();
             return true;
           })
           .catch((err) => {
@@ -559,6 +628,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     litAir.dispose();
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
+    clayMaterial.dispose();
     envMap.dispose();
     atlas.dispose();
   };

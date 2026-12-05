@@ -252,59 +252,28 @@ function addBox(
   });
 }
 
-/** Builds a sculpted half-moon bronze pendulum blade with broad ground bevel, heavy proud spine bar, shackle lugs, large half-dome hub, and raised unequal-length flutes (matching S06). */
+/**
+ * Builds a broad, thin, sweeping half-moon bronze pendulum blade matching S06:
+ * - Thin forged crescent plate tapering across a broad keen 3D cutting bevel to a razor edge
+ * - Sharp flaring tips sweeping past the ends of the heavy round chord bar
+ * - Heavy round cylindrical spine bar along the chord with turned end-caps, collars & round shackle rings
+ * - Crisp low-profile half-disc sun boss tucked under the round bar with fine low-relief radial rays
+ */
 function buildSingleBladeGeometry(
   spec: PendulumBladeSpec,
   curveSegments: number,
 ): THREE.BufferGeometry {
   const parts: GeometryPart[] = [];
-  const halfW = spec.width * 0.5; // 0.75 m half-width (1.50 m full width per spec.ts)
-  const depth = spec.depth; // 0.70 m deep smooth half-moon arc
-  const thick = 0.044; // forged bronze blade plate
-  const arcSegs = Math.max(36, curveSegments); // smooth curved arc with no polygon corners
+  const topY = spec.depth * 0.45; // +0.315 m (keeps chain attachment & deck clearance exact)
+  // Broad sweeping silhouette: 1.92 m tip-to-tip (halfW = 0.96 m -> clears +/-2.75 m walls at +/-1.75 m swing by 7 cm)
+  const bladeHalfW = 0.96;
+  // Sweeping arc depth: 0.78 m below topY (bottom at -0.465 m -> clears -3.50 m deck at restCentreY = -2.95 m by 8.5 cm)
+  const bladeDepth = 0.78;
+  const barHalfLen = 0.64; // heavy round bar ends inside the flaring blade tips (as in S06)
+  const barRadius = 0.044;
+  const arcSegs = Math.max(40, curveSegments);
 
-  // Clean half-moon silhouette with broad 3D bevel along the curved cutting arc
-  const topY = depth * 0.45;
-  const bevelSize = 0.052;
-  const innerHalfW = halfW - bevelSize;
-  const innerDepth = depth - bevelSize;
-  const shape = new THREE.Shape();
-  shape.moveTo(-innerHalfW, topY);
-  shape.lineTo(innerHalfW, topY);
-  for (let i = 0; i <= arcSegs; i++) {
-    const angle = (i / arcSegs) * Math.PI; // 0 (right) -> PI (left)
-    const x = Math.cos(angle) * innerHalfW;
-    const y = topY - Math.sin(angle) * innerDepth;
-    shape.lineTo(x, y);
-  }
-  shape.closePath();
-
-  const extrude = new THREE.ExtrudeGeometry(shape, {
-    depth: thick * 0.36,
-    bevelEnabled: true,
-    bevelThickness: thick * 0.32,
-    bevelSize,
-    bevelSegments: 2,
-    curveSegments: arcSegs,
-  });
-  extrude.translate(0, 0, -thick * 0.18);
-  // Normalize planar UVs on the crescent face to [0..1] (top spine v=0, bottom curved edge v=1 with flipY=false)
-  const posAttr = extrude.getAttribute('position');
-  const uvAttr = extrude.getAttribute('uv');
-  if (posAttr && uvAttr) {
-    for (let i = 0; i < posAttr.count; i++) {
-      const u = posAttr.getX(i) / (halfW * 2) + 0.5;
-      const v = (topY - posAttr.getY(i)) / depth;
-      uvAttr.setXY(i, Math.max(0, Math.min(1, u)), Math.max(0, Math.min(1, v)));
-    }
-    uvAttr.needsUpdate = true;
-  }
-  parts.push({
-    geometry: extrude,
-    matrix: new THREE.Matrix4(),
-  });
-
-  // Helper to pin UV coordinates of sub-parts into specific bladeBronze texture zones (spine bronze vs gold half-dome boss)
+  // Helper to pin UV coordinates of sub-parts into specific bladeBronze texture zones (spine bronze vs gold half-disc boss)
   const pinUvs = (geo: THREE.BufferGeometry, uVal: number, vVal: number): THREE.BufferGeometry => {
     const uv = geo.getAttribute('uv');
     if (uv) {
@@ -316,33 +285,222 @@ function buildSingleBladeGeometry(
     return geo;
   };
 
-  // Heavy forged spine bar standing proud of the blade plate along the straight top edge
+  // 1. Custom thin crescent blade plate with broad keen 3D cutting bevel & razor-pointed concave-backed horn tips
+  // Outer cutting arc spans from right horn tip (+bladeHalfW, topY + 0.13) through bottom belly (0, topY - 0.78) to left horn tip (-bladeHalfW, topY + 0.13)
+  const tipFlareRad = 0.18; // tips sweep upward ~10 deg past horizontal, forming sharp pointed horns beyond the round bar
+  const innerHalfThick = 0.013; // thin forged plate near spine (26 mm total)
+  const bevelShoulderHalfThick = 0.0095; // crisp bevel shoulder (19 mm)
+  const keenEdgeHalfThick = 0.0012; // razor-keen 2.4 mm cutting edge
+  const bevelStartFrac = 0.80; // broad 20% cutting bevel catching light along the whole curved arc
+
+  // Outer silhouette point at angle `a` (0 = right chord, PI/2 = bottom, PI = left chord; negative / >PI = flaring horns)
+  const outerPoint = (a: number): readonly [number, number] => {
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    // Slight outward flare near the horns (|cos a| close to 1) so the tips sweep sharply outward like S06
+    const hornBoost = 1.0 + 0.04 * Math.pow(Math.abs(ca), 4);
+    const x = ca * bladeHalfW * hornBoost;
+    const y = topY - 0.02 - sa * bladeDepth;
+    return [x, y];
+  };
+
+  // Builds front (+1) or back (-1) half of the crescent blade with concave-swept upper horn backs meeting the cutting arc at sharp points
+  const buildCrescentSide = (faceSign: 1 | -1): THREE.BufferGeometry => {
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+
+    const pushVert = (x: number, y: number, z: number): number => {
+      const idx = positions.length / 3;
+      positions.push(x, y, z);
+      const u = Math.max(0, Math.min(1, x / (bladeHalfW * 2) + 0.5));
+      const v = Math.max(0, Math.min(1, (topY + 0.04 - y) / (bladeDepth + 0.06)));
+      uvs.push(u, v);
+      return idx;
+    };
+
+    const hubX = 0;
+    const hubY = topY - 0.02;
+
+    // Build inner spine boundary points along the chord & concave horn backs so the blade ends in SHARP points past the bar!
+    // Sample arc angles from right horn tip (-tipFlareRad) to left horn tip (PI + tipFlareRad)
+    const shoulderPts: Array<[number, number]> = [];
+    const outerPts: Array<[number, number]> = [];
+    const backPts: Array<[number, number]> = [];
+    const [rTipX, rTipY] = outerPoint(-tipFlareRad);
+    const [lTipX, lTipY] = outerPoint(Math.PI + tipFlareRad);
+
+    for (let i = 0; i <= arcSegs; i++) {
+      const frac = i / arcSegs;
+      const a = -tipFlareRad + frac * (Math.PI + 2 * tipFlareRad);
+      const [ox, oy] = outerPoint(a);
+      outerPts.push([ox, oy]);
+
+      // Upper/inner back point for this radial slice:
+      // - In the middle (under the round bar), rays originate from the hub (0, hubY).
+      // - In the outer flaring wings (frac < 0.14 or frac > 0.86), the back edge sweeps CONCAVELY
+      //   from the bar end (+/-barHalfLen, topY - 0.02) out to the sharp horn tip!
+      let bx = hubX;
+      let by = hubY;
+      if (frac < 0.14) {
+        const t = 1 - frac / 0.14; // 0 at bar-end slice -> 1 at right tip
+        // Quadratic Bezier from (barHalfLen, hubY) through a low concave control point to (rTipX, rTipY)
+        const cX = barHalfLen + (rTipX - barHalfLen) * 0.55;
+        const cY = hubY - 0.055;
+        const omt = 1 - t;
+        bx = omt * omt * barHalfLen + 2 * omt * t * cX + t * t * rTipX;
+        by = omt * omt * hubY + 2 * omt * t * cY + t * t * rTipY;
+      } else if (frac > 0.86) {
+        const t = (frac - 0.86) / 0.14; // 0 at bar-end slice -> 1 at left tip
+        const cX = -barHalfLen + (lTipX + barHalfLen) * 0.55;
+        const cY = hubY - 0.055;
+        const omt = 1 - t;
+        bx = omt * omt * -barHalfLen + 2 * omt * t * cX + t * t * lTipX;
+        by = omt * omt * hubY + 2 * omt * t * cY + t * t * lTipY;
+      }
+      backPts.push([bx, by]);
+
+      // Pinch bevel shoulder cleanly into the sharp horn points at both ends
+      const tipPinch = Math.sin(Math.max(0, Math.min(1, frac)) * Math.PI);
+      const bFrac = bevelStartFrac + (1 - tipPinch) * (1 - bevelStartFrac);
+      const sx = bx + (ox - bx) * bFrac;
+      const sy = by + (oy - by) * bFrac;
+      shoulderPts.push([sx, sy]);
+    }
+
+    // Main crescent body quad-strip (backPts[i] -> shoulderPts[i]) so concave horn wings are crisp & non-overlapping!
+    const bodyBaseIdx = positions.length / 3;
+    for (let i = 0; i <= arcSegs; i++) {
+      const frac = i / arcSegs;
+      const tipPinch = Math.sin(Math.max(0, Math.min(1, frac)) * Math.PI);
+      const [bx, by] = backPts[i];
+      const [sx, sy] = shoulderPts[i];
+      const bz = tipPinch < 0.01 ? keenEdgeHalfThick : innerHalfThick * (0.25 + 0.75 * Math.min(1, tipPinch * 2.5));
+      const sz = tipPinch < 0.01 ? keenEdgeHalfThick : bevelShoulderHalfThick * (0.30 + 0.70 * tipPinch);
+      pushVert(bx, by, faceSign * bz);
+      pushVert(sx, sy, faceSign * sz);
+    }
+    for (let i = 0; i < arcSegs; i++) {
+      const b0 = bodyBaseIdx + i * 2;
+      const s0 = b0 + 1;
+      const b1 = b0 + 2;
+      const s1 = b0 + 3;
+      if (faceSign > 0) {
+        indices.push(b0, b1, s0, s0, b1, s1);
+      } else {
+        indices.push(b0, s0, b1, s0, s1, b1);
+      }
+    }
+
+    // Separate bevel strip (distinct vertices so the bevel shoulder has a crisp light-catching crease!)
+    const bevelBaseIdx = positions.length / 3;
+    for (let i = 0; i <= arcSegs; i++) {
+      const frac = i / arcSegs;
+      const tipPinch = Math.sin(Math.max(0, Math.min(1, frac)) * Math.PI);
+      const [sx, sy] = shoulderPts[i];
+      const [ox, oy] = outerPts[i];
+      const sz = tipPinch < 0.01 ? keenEdgeHalfThick : bevelShoulderHalfThick * (0.30 + 0.70 * tipPinch);
+      pushVert(sx, sy, faceSign * sz);
+      pushVert(ox, oy, faceSign * keenEdgeHalfThick);
+    }
+    for (let i = 0; i < arcSegs; i++) {
+      const s0 = bevelBaseIdx + i * 2;
+      const o0 = s0 + 1;
+      const s1 = s0 + 2;
+      const o1 = s0 + 3;
+      if (faceSign > 0) {
+        indices.push(s0, s1, o0, o0, s1, o1);
+      } else {
+        indices.push(s0, o0, s1, o0, o1, s1);
+      }
+    }
+
+    // Close the concave upper horn back rim between front & back faces (faceSign > 0 only)
+    if (faceSign > 0) {
+      const rimStart = positions.length / 3;
+      for (let i = 0; i <= arcSegs; i++) {
+        const frac = i / arcSegs;
+        const tipPinch = Math.sin(Math.max(0, Math.min(1, frac)) * Math.PI);
+        const [bx, by] = backPts[i];
+        const bz = tipPinch < 0.01 ? keenEdgeHalfThick : innerHalfThick * (0.25 + 0.75 * Math.min(1, tipPinch * 2.5));
+        pushVert(bx, by, bz);
+        pushVert(bx, by, -bz);
+      }
+      for (let i = 0; i < arcSegs; i++) {
+        const f0 = rimStart + i * 2;
+        const k0 = f0 + 1;
+        const f1 = f0 + 2;
+        const k1 = f0 + 3;
+        indices.push(f0, k0, f1, k0, k1, f1);
+      }
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    return geo;
+  };
+
+  parts.push({ geometry: buildCrescentSide(1), matrix: new THREE.Matrix4() });
+  parts.push({ geometry: buildCrescentSide(-1), matrix: new THREE.Matrix4() });
+
+  // 2. Heavy round cylindrical chord bar along the top edge (NOT a square plank with brackets!)
   parts.push({
-    geometry: pinUvs(new THREE.BoxGeometry(halfW * 1.94, 0.105, 0.128), 0.06, 0.05),
-    matrix: makeTransform(0, topY + 0.022, 0),
+    geometry: pinUvs(new THREE.CylinderGeometry(barRadius, barRadius, barHalfLen * 2, 14), 0.06, 0.05),
+    matrix: makeTransform(0, topY + 0.015, 0, 0, 0, Math.PI * 0.5),
   });
-  parts.push({
-    geometry: pinUvs(new THREE.BoxGeometry(halfW * 2.02, 0.044, 0.148), 0.06, 0.05),
-    matrix: makeTransform(0, topY + 0.072, 0),
-  });
-  // Forged iron rivets / clamping collars along the spine bar
-  for (const cx of [-0.62, -0.30, 0.30, 0.62]) {
+  // Turned stepped end-caps & forged collars at the bar ends and chain attachment stations
+  for (const ex of [-barHalfLen, barHalfLen]) {
     parts.push({
-      geometry: pinUvs(new THREE.BoxGeometry(0.055, 0.135, 0.156), 0.06, 0.05),
-      matrix: makeTransform(cx, topY + 0.028, 0),
+      geometry: pinUvs(new THREE.CylinderGeometry(barRadius * 1.18, barRadius * 1.18, 0.045, 14), 0.06, 0.05),
+      matrix: makeTransform(ex, topY + 0.015, 0, 0, 0, Math.PI * 0.5),
+    });
+    parts.push({
+      geometry: pinUvs(new THREE.SphereGeometry(barRadius * 1.05, 10, 8), 0.06, 0.05),
+      matrix: makeTransform(ex + Math.sign(ex) * 0.022, topY + 0.015, 0),
+    });
+  }
+  // Heavy forged round shackle collars & round attachment rings at sx = +/-0.56 (exact chain station)
+  for (const sx of [-0.56, 0.56]) {
+    parts.push({
+      geometry: pinUvs(new THREE.CylinderGeometry(barRadius * 1.28, barRadius * 1.28, 0.075, 14), 0.06, 0.05),
+      matrix: makeTransform(sx, topY + 0.015, 0, 0, 0, Math.PI * 0.5),
+    });
+    // Forged eye-lug atop the collar
+    parts.push({
+      geometry: pinUvs(new THREE.TorusGeometry(0.054, 0.017, 7, 14), 0.06, 0.05),
+      matrix: makeTransform(sx, topY + 0.115, 0),
     });
   }
 
-  // Sculpted antique-gold half-sun boss at the spine on both faces (tucked cleanly below spine bar, rays engraved into bronze plate)
+  // 3. Crisp sculpted half-disc sun boss lying FLAT on the blade face, tucked cleanly under the round bar
   for (const face of [-1, 1]) {
-    // True half-sun boss (lower hemisphere below spine bar — never pokes above the straight top edge)
-    const hubGeo = new THREE.SphereGeometry(0.195, 18, 10, 0, Math.PI, 0, Math.PI * 0.5);
+    const hubRadius = 0.21;
+    // Build a true flat half-disc in the XY plane (pointing downward, angle PI..2*PI) extruded by 0.014 m in Z
+    const hubShape = new THREE.Shape();
+    hubShape.moveTo(-hubRadius, 0);
+    hubShape.lineTo(hubRadius, 0);
+    for (let i = 0; i <= 18; i++) {
+      const a = (i / 18) * Math.PI; // 0 (right) -> PI (left), y <= 0 (strictly below the round bar!)
+      hubShape.lineTo(Math.cos(a) * hubRadius, -Math.sin(a) * hubRadius);
+    }
+    hubShape.closePath();
+    const hubGeo = new THREE.ExtrudeGeometry(hubShape, {
+      depth: 0.010,
+      bevelEnabled: true,
+      bevelThickness: 0.006,
+      bevelSize: 0.010,
+      bevelSegments: 2,
+      curveSegments: 18,
+    });
     const hubPos = hubGeo.getAttribute('position');
     const hubUv = hubGeo.getAttribute('uv');
     if (hubPos && hubUv) {
       for (let i = 0; i < hubPos.count; i++) {
-        const rFrac = Math.min(1, Math.hypot(hubPos.getX(i), hubPos.getZ(i)) / 0.195);
-        hubUv.setXY(i, 0.5 + (hubPos.getX(i) / 0.195) * 0.08, 0.04 + rFrac * 0.14);
+        const rFrac = Math.min(1, Math.hypot(hubPos.getX(i), hubPos.getY(i)) / hubRadius);
+        hubUv.setXY(i, 0.5 + (hubPos.getX(i) / hubRadius) * 0.08, 0.04 + rFrac * 0.14);
       }
       hubUv.needsUpdate = true;
     }
@@ -350,33 +508,49 @@ function buildSingleBladeGeometry(
       geometry: hubGeo,
       matrix: makeTransform(
         0,
-        topY - 0.025,
-        face * (thick * 0.40),
-        face > 0 ? Math.PI * 0.5 : -Math.PI * 0.5,
-        0,
-        face > 0 ? Math.PI : 0,
-        1.0,
-        0.26,
-        1.0,
+        topY - 0.022,
+        face > 0 ? innerHalfThick : -(innerHalfThick + 0.010),
       ),
     });
-    // Raised collar ring framing the gold half-sun boss
+    // Crisp bevelled half-ring framing the gold half-disc boss
     parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(0.195, 0.014, 5, 16, Math.PI), 0.5, 0.22),
-      matrix: makeTransform(0, topY - 0.025, face * (thick * 0.46), 0, 0, Math.PI),
+      geometry: pinUvs(new THREE.TorusGeometry(hubRadius + 0.008, 0.011, 5, 18, Math.PI), 0.5, 0.22),
+      matrix: makeTransform(0, topY - 0.022, face * (innerHalfThick + 0.012), 0, 0, Math.PI),
     });
-  }
 
-  // Heavy forged shackle lugs & stout attachment rings at each end of the spine bar
-  for (const sx of [-0.56, 0.56]) {
-    parts.push({
-      geometry: pinUvs(new THREE.BoxGeometry(0.11, 0.11, 0.11), 0.06, 0.05),
-      matrix: makeTransform(sx, topY + 0.105, 0),
-    });
-    parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(0.052, 0.018, 6, 12), 0.06, 0.05),
-      matrix: makeTransform(sx, topY + 0.165, 0),
-    });
+    // 15 delicate low-relief bevelled radial sun rays (subtle 4 mm relief so clay & film both catch crisp golden glint)
+    const rayCount = 15;
+    for (let r = 0; r < rayCount; r++) {
+      const frac = (r + 0.5) / rayCount;
+      const a = Math.PI * 0.07 + frac * Math.PI * 0.86;
+      const isPrimary = (r & 1) === 0;
+      const rStart = hubRadius + 0.01;
+      const rEnd = bladeDepth * (isPrimary ? 0.77 : 0.65);
+      const rLen = rEnd - rStart;
+      const midR = (rStart + rEnd) * 0.5;
+      const rx = Math.cos(a) * midR;
+      const ry = topY - 0.022 - Math.sin(a) * midR;
+      // Thin tapered triangular-section ridge lying almost flush on the blade face (NOT protruding white rods!)
+      const rayGeo = pinUvs(
+        new THREE.CylinderGeometry(0.003, isPrimary ? 0.010 : 0.007, rLen, 3),
+        0.5,
+        0.10,
+      );
+      parts.push({
+        geometry: rayGeo,
+        matrix: makeTransform(
+          rx,
+          ry,
+          face * (innerHalfThick + 0.003),
+          0,
+          0,
+          -(a + Math.PI * 0.5),
+          1.0,
+          1.0,
+          0.35,
+        ),
+      });
+    }
   }
 
   return mergeGeometryParts(parts);
