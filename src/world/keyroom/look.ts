@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GALLERY_LIGHTING_CONFIG } from '../gallery/lighting';
 import { GALLERY_POLISH } from '../gallery/polish';
+import { KEYROOM_BOUNDS } from './spec';
 
 /** The gallery's fire colour (linear RGB), taken as it stands for the two wall torches of the key room. */
 export const KEYROOM_LOOK_FIRE_LINEAR: readonly [number, number, number] = GALLERY_LIGHTING_CONFIG.flameColorLinear;
@@ -26,6 +27,8 @@ export const KEYROOM_LOOK = {
   stoneTint: 0x9fb4c8,
   /** The bottom of the joints between the walls' facing blocks: dark. */
   jointTint: 0x2a2620,
+  /** Dust lying in the floor's joints (S07): paler than the flags. */
+  floorDustTint: 0xb8a078,
   /** Grey clay stills: the two fires' light, white, at this share of full (so the form reads and nothing burns out). */
   clayLight: 0.4,
   /** The shelf under the gear recess: sooty stone. */
@@ -68,6 +71,13 @@ export const KEYROOM_LOOK = {
    */
   fireDecay: 2.7,
   fireReachM: 7.5,
+  /**
+   * Look round 3. The two fires' light thrown back by the wall of the way in (its stone stands 0.75 m before the
+   * slab's front face, and the right torch 1.4 m from it): the share of what falls on that wall that it gives
+   * back toward the room, as one soft patch per fire where the fire stands nearest the wall. No lamp: it is
+   * worked out from the two fires alone, carries their colour and goes out with them.
+   */
+  wallBounceShare: 0.6,
   /** Shafts of the right torch's light in the hanging dust: where each ends and how wide it is there (m). */
   shaftTargets: [
     [-1.3, -2.55, -69.7, 0.26],
@@ -369,6 +379,8 @@ uniform vec4 krFireB;
 uniform vec3 krFireColor;
 const float KR_FIRE_DECAY = ${KEYROOM_LOOK.fireDecay.toFixed(3)};
 const float KR_FIRE_REACH = ${KEYROOM_LOOK.fireReachM.toFixed(3)};
+const float KR_BOUNCE_Z = ${KEYROOM_BOUNDS.max[2].toFixed(3)};
+const float KR_BOUNCE_SHARE = ${KEYROOM_LOOK.wallBounceShare.toFixed(3)};
 const float KR_FIRE_BODY2 = ${(KEYROOM_LOOK.fireBodyRadiusM * KEYROOM_LOOK.fireBodyRadiusM).toFixed(4)};
 float krInSlab(vec3 p, vec3 q) {
   vec3 d = q - p;
@@ -403,6 +415,16 @@ float krHewn(vec3 q) {
 }
 // one fire's light on this point as the renderer works it out (a point light: strength, slope, distance), and
 // in keep the share of it that arrives: what the slab does not stop, less near the fire's own body
+// one fire's light thrown back by the wall of the way in, on this point: what falls on the wall where the fire
+// stands nearest it, given back as a soft patch (slope at the wall, slope here, the square of the distance)
+float krWallBounce(vec4 fire, vec3 nW) {
+  float dw = max(KR_BOUNCE_Z - fire.z, 0.2);
+  float e = fire.w / max(pow(dw, KR_FIRE_DECAY), 0.01) * clamp(1.0 - pow(dw / KR_FIRE_REACH, 4.0), 0.0, 1.0);
+  vec3 v = vec3(fire.x, fire.y, KR_BOUNCE_Z) - vKrWorld;
+  float d2 = max(dot(v, v), 0.36);
+  vec3 l = v / sqrt(max(dot(v, v), 1e-6));
+  return e * KR_BOUNCE_SHARE * clamp(l.z, 0.0, 1.0) * clamp(dot(nW, l), 0.0, 1.0) / d2;
+}
 float krFireLight(vec4 fire, vec3 nW, out float keep) {
   vec3 l = fire.xyz - vKrWorld;
   float d2 = max(dot(l, l), 1e-6);
@@ -411,7 +433,6 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
   float edge = clamp(1.0 - pow(d / KR_FIRE_REACH, 4.0), 0.0, 1.0);
   keep = (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, fire.xyz))) * (d2 / (d2 + KR_FIRE_BODY2));
   return fire.w * clamp(dot(nW, l) / d, 0.0, 1.0) * fall * edge * edge;
-}
 }`,
       )
       .replace(
@@ -454,9 +475,10 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 		float krAll = dot(reflectedLight.directDiffuse, vec3(0.3333));
 		reflectedLight.directSpecular *= 1.0 - clamp(dot(krGone, vec3(0.3333)) / max(krAll, 1e-5), 0.0, 1.0);
 		reflectedLight.directDiffuse = max(reflectedLight.directDiffuse - krGone, vec3(0.0));
+		reflectedLight.indirectDiffuse += krFireColor * (krWallBounce(krFireA, krNw) + krWallBounce(krFireB, krNw)) * BRDF_Lambert(material.diffuseColor);
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn4';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn5';
   material.needsUpdate = true;
 }

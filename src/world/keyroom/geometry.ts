@@ -496,6 +496,21 @@ export function buildKeyroomGeometry(
     { geometry: blockWall.joints, matrix: new THREE.Matrix4() },
     { geometry: floorFlags.joints, matrix: new THREE.Matrix4() },
   ]);
+  // the walls' joints are dark and open; the floor's are full of pale dust (S07): one mesh, two colours
+  {
+    const wallCount = blockWall.joints.getAttribute('position').count;
+    const total = allJoints.getAttribute('position').count;
+    const dark = new THREE.Color(KEYROOM_LOOK.jointTint);
+    const dust = new THREE.Color(KEYROOM_LOOK.floorDustTint);
+    const col = new Float32Array(total * 3);
+    for (let i = 0; i < total; i++) {
+      const c = i < wallCount ? dark : dust;
+      col[i * 3] = c.r;
+      col[i * 3 + 1] = c.g;
+      col[i * 3 + 2] = c.b;
+    }
+    allJoints.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  }
   registerMesh('keyroom_wall_joints', allJoints, materials.wallJoint, {
     solidName: 'Key room wall joints',
     kind: 'wall',
@@ -540,11 +555,13 @@ export function buildKeyroomGeometry(
     {
       geometry: createHewnBlockGeometry(0.8, 1.0, 0.8, {
         seed: 6071,
+        // look round 3: a weathered block, its edges worn round and its faces uneven (S07); no sharp chips
         segments: [14, 17, 14],
-        wanderM: 0.005,
-        chipM: 0.2,
-        chipBandM: 0.115,
-        freq: 6.5,
+        wanderM: 0.016,
+        chipM: 0.085,
+        chipBandM: 0.17,
+        freq: 3.1,
+        soft: true,
         flatTop: true,
         flatBottom: true,
       }),
@@ -1045,26 +1062,7 @@ export function buildKeyroomGeometry(
   // pedestal; the two doorways (x -0.6..0.6 at z -66 and -70) are left clear.
   const fl = KEYROOM_BOUNDS.floorLevel;
   // (Look round 2: no smooth heaps of sand. S07's floor is flagstones under dust; the dust is the floor's surface.)
-  // a few broken pieces of facing stone, fallen at the wall feet
-  const fallen: Array<[number, number, number, number]> = [
-    [1.12, -68.7, 0.2, 0.4],
-    [-2.3, -67.05, 0.17, 1.1],
-    [0.95, -66.6, 0.14, 2.2],
-    [-1.75, -69.72, 0.15, 0.7],
-  ];
-  fallen.forEach(([fx, fz, size, turn], i) => {
-    rubbleParts.push({
-      geometry: createRoughHewnBoxGeometry(size * 1.5, size * 0.7, size, {
-        seed: 6200 + i,
-        segments: [3, 2, 3],
-        amp: size * 0.08,
-        chip: size * 0.3,
-        chipBand: size * 0.45,
-        freq: 9,
-      }),
-      matrix: makeTransform(fx, fl + size * 0.3, fz, 0.12 * (i - 1), turn, 0.1 * (i % 2 ? 1 : -1)),
-    });
-  });
+  // (Look round 3: the four fallen pieces of facing stone are taken out; beside S07 they read as stray pale cubes.)
 
   // 28 deterministic sandstone rubble chunks & chips scattered around floor perimeter
   for (let i = 0; i < 28; i++) {
@@ -1074,9 +1072,12 @@ export function buildKeyroomGeometry(
     if (Math.abs(rx - KEYROOM_PEDESTAL.center[0]) < 0.5 && Math.abs(rz - KEYROOM_PEDESTAL.center[2]) < 0.5) {
       continue;
     }
-    const sx = rubbleStream.range(0.05, 0.16);
-    const sy = rubbleStream.range(0.03, 0.09);
-    const sz = rubbleStream.range(0.05, 0.15);
+    // look round 3: chips lie at the wall feet only, and small; none out on the open floor
+    const toWall = Math.min(rx - KEYROOM_BOUNDS.min[0], KEYROOM_BOUNDS.max[0] - rx, rz - KEYROOM_BOUNDS.min[2], KEYROOM_BOUNDS.max[2] - rz);
+    if (toWall > 0.42 || Math.abs(rx) < 0.75) continue;
+    const sx = rubbleStream.range(0.03, 0.08);
+    const sy = rubbleStream.range(0.02, 0.045);
+    const sz = rubbleStream.range(0.03, 0.08);
     rubbleParts.push({
       geometry: new THREE.DodecahedronGeometry(0.5, 0),
       matrix: makeTransform(

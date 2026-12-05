@@ -6,6 +6,7 @@
 // The numbers stand here; the room's place and sizes stay those of world/layout.json (spec.ts).
 
 import * as THREE from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { keyroomNoise3 } from './look';
 
 export const KEYROOM_FORMS = {
@@ -28,7 +29,7 @@ export const KEYROOM_FORMS = {
     courseM: 0.6,
     blockM: [0.8, 1.45] as readonly [number, number],
     /** How far a block's face stands before the bottom of its joints (m). */
-    proudM: 0.055,
+    proudM: 0.034,
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0.004,
     /** Half the width of a joint, least and most (m): joints are uneven. */
@@ -36,7 +37,9 @@ export const KEYROOM_FORMS = {
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.006,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.006, 0.018] as readonly [number, number],
+    bevelM: [0.004, 0.011] as readonly [number, number],
+    /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
+    biteM: 0.06,
     /** How far a block's face wanders (m). */
     wanderM: 0.003,
     /** Courses are of unequal height: shares of the mean, taken in turn. */
@@ -167,6 +170,44 @@ export interface HewnBlockOptions {
   readonly flatBottom?: boolean;
   /** The top is left uncut altogether (it lies against something). */
   readonly plainTop?: boolean;
+  /** Worn round: one normal a point, so edges and chips turn softly (a weathered block), not in flat facets. */
+  readonly soft?: boolean;
+}
+
+/** Like facet(), but with one normal a point: the form reads worn round. UVs by each triangle's own facing. */
+function soften(g: THREE.BufferGeometry, tileM: number, offset: readonly [number, number] = [0, 0]): THREE.BufferGeometry {
+  g.deleteAttribute('normal');
+  g.deleteAttribute('uv');
+  const merged = mergeVertices(g, 1e-5);
+  g.dispose();
+  merged.computeVertexNormals();
+  const flat = merged.toNonIndexed();
+  merged.dispose();
+  const pos = flat.getAttribute('position') as THREE.BufferAttribute;
+  const uv = new Float32Array(pos.count * 2);
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  for (let t = 0; t < pos.count; t += 3) {
+    a.fromBufferAttribute(pos, t);
+    b.fromBufferAttribute(pos, t + 1);
+    c.fromBufferAttribute(pos, t + 2);
+    const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
+    const ax = Math.abs(n.x);
+    const ay = Math.abs(n.y);
+    const az = Math.abs(n.z);
+    for (let k = 0; k < 3; k++) {
+      const x = pos.getX(t + k);
+      const y = pos.getY(t + k);
+      const z = pos.getZ(t + k);
+      const u = ay >= ax && ay >= az ? x : ax >= az ? z : x;
+      const v = ay >= ax && ay >= az ? z : y;
+      uv[(t + k) * 2] = u / tileM + offset[0];
+      uv[(t + k) * 2 + 1] = v / tileM + offset[1];
+    }
+  }
+  flat.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return flat;
 }
 
 /**
@@ -228,7 +269,8 @@ export function createHewnBlockGeometry(w: number, h: number, d: number, o: Hewn
     pos.setXYZ(i, v[0], v[1], v[2]);
   }
   pos.needsUpdate = true;
-  return facet(g, KEYROOM_FORMS.uvTileM, [(o.seed % 17) * 0.137, (o.seed % 23) * 0.091]);
+  const off: [number, number] = [(o.seed % 17) * 0.137, (o.seed % 23) * 0.091];
+  return o.soft ? soften(g, KEYROOM_FORMS.uvTileM, off) : facet(g, KEYROOM_FORMS.uvTileM, off);
 }
 
 /** An opening in a wall, in the wall's own measure: along it (u, m from its start) and in height (world y). */
@@ -366,7 +408,7 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
       const offU = rnd() * 7;
       const offV = rnd() * 7;
       // rows of points: the rim (in the joint), the arris (the face's edge), then the face
-      const margin = f.edgeWanderM + f.bevelM[1] + 0.02;
+      const margin = f.edgeWanderM + f.bevelM[1] + f.biteM + 0.02;
       const line = (lo: number, hi: number): number[] => {
         const span = hi - lo;
         if (span < 2 * margin + 0.04) return [lo, lo, (lo + hi) / 2, hi, hi];
@@ -382,7 +424,11 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
       const nv = vs.length - 1;
       const wob = (u: number, y: number): number => f.edgeWanderM * (0.5 + 0.5 * keyroomNoise3(u * 3.1 + 4.2, y * 3.1 - 1.9, 8.8, seed + 3));
       const bev = (u: number, y: number): number =>
-        (wall.bevel ?? 1) * (f.bevelM[0] + (f.bevelM[1] - f.bevelM[0]) * (0.5 + 0.5 * keyroomNoise3(u * 2.3, y * 2.3, 1.7, seed)));
+        (wall.bevel ?? 1) *
+        (f.bevelM[0] +
+          (f.bevelM[1] - f.bevelM[0]) * (0.5 + 0.5 * keyroomNoise3(u * 2.3, y * 2.3, 1.7, seed)) +
+          // an edge is whole in stretches and broken away in others (S07): a break is a wide ragged flake
+          f.biteM * smooth(0.12, 0.5, keyroomNoise3(u * 3.7 + 2.9, y * 3.7 - 6.4, 6.1, seed + 21)) * (0.45 + 0.55 * (0.5 + 0.5 * keyroomNoise3(u * 13, y * 13, 2.2, seed + 29))));
       const P: THREE.Vector3[][] = [];
       const UV: Array<Array<[number, number]>> = [];
       for (let i = 0; i <= nu; i++) {
@@ -424,8 +470,12 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
       for (let i = 0; i <= nu; i++) {
         NR.push([]);
         for (let k = 0; k <= nv; k++) {
-          du.subVectors(P[Math.min(i + 1, nu)][k], P[Math.max(i - 1, 0)][k]);
-          dv.subVectors(P[i][Math.min(k + 1, nv)], P[i][Math.max(k - 1, 0)]);
+          // look round 3: a face point takes its slope from the face alone (never from the rim in the joint), so
+          // the face stays flat to its arris and the arris is a crisp line, not a cushion's roll
+          const ii = Math.min(Math.max(i, 1), nu - 1);
+          const kk = Math.min(Math.max(k, 1), nv - 1);
+          du.subVectors(P[Math.min(ii + 1, nu - 1)][kk], P[Math.max(ii - 1, 1)][kk]);
+          dv.subVectors(P[ii][Math.min(kk + 1, nv - 1)], P[ii][Math.max(kk - 1, 1)]);
           const nr = new THREE.Vector3().crossVectors(du, dv);
           if (flip) nr.negate();
           if (nr.lengthSq() < 1e-14 || nr.normalize().dot(N) <= 0.02) nr.copy(N);
@@ -462,7 +512,28 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
           if (flip) {
             for (let t = 0; t < 6; t += 3) [tri[t + 1], tri[t + 2]] = [tri[t + 2], tri[t + 1]];
           }
-          for (const [qi, qk] of tri) push(qi, qk);
+          const edgeCell = i === 0 || i === nu - 1 || k === 0 || k === nv - 1;
+          if (!edgeCell) {
+            for (const [qi, qk] of tri) push(qi, qk);
+            continue;
+          }
+          // the worn band and the breaks along an edge: flat, each triangle by its own slope
+          for (let t = 0; t < 6; t += 3) {
+            const pa = P[tri[t][0]][tri[t][1]];
+            const pb = P[tri[t + 1][0]][tri[t + 1][1]];
+            const pc = P[tri[t + 2][0]][tri[t + 2][1]];
+            const fn = new THREE.Vector3().subVectors(pb, pa).cross(new THREE.Vector3().subVectors(pc, pa));
+            if (fn.lengthSq() < 1e-16) fn.copy(N);
+            else fn.normalize();
+            if (fn.dot(N) < 0) fn.negate();
+            for (let q = 0; q < 3; q++) {
+              const [qi, qk] = tri[t + q];
+              const v = P[qi][qk];
+              positions.push(v.x, v.y, v.z);
+              normals.push(fn.x, fn.y, fn.z);
+              uvs.push(UV[qi][qk][0], UV[qi][qk][1]);
+            }
+          }
         }
       }
     }

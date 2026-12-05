@@ -221,7 +221,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   webThread.userData.softWeb = true;
 
   // The bottom of the walls' joints: dark matte stone in shadow
-  const wallJoint = new THREE.MeshStandardMaterial({ name: 'keyroom_wall_joint', color: KEYROOM_LOOK.jointTint, roughness: 1, metalness: 0 });
+  // the joints' colour is in the vertices (dark between the walls' blocks, pale dust between the floor's flags)
+  const wallJoint = new THREE.MeshStandardMaterial({ name: 'keyroom_wall_joint', color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0 });
 
   // The spikes: the bronze sheet under painted metal and crust (vertex colours), smooth enough to catch the fire
   const spikeBronze = verdigrisBronze.clone();
