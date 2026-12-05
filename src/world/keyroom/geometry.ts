@@ -581,14 +581,14 @@ export function buildKeyroomGeometry(
   // S07 shows one rough-hewn block with broken edges and a flat top, no mouldings: 0.8 x 1.0 x 0.8 (world/layout.json)
   const pedStoneParts: GeometryPart[] = [
     {
-      geometry: createHewnBlockGeometry(0.8, 1.0, 0.8, {
+      geometry: createHewnBlockGeometry(KEYROOM_FORMS.pedestalDrawnM[0], 1.0, KEYROOM_FORMS.pedestalDrawnM[1], {
         seed: 6071,
         // look round 3: a weathered block, its edges worn round and its faces uneven (S07); no sharp chips
         // look round 5: rough-hewn, in flat chisel facets, its corners broken away (S07)
-        segments: [10, 12, 10],
-        wanderM: 0.065,
-        chipM: 0.34,
-        chipBandM: 0.26,
+        segments: [12, 10, 12],
+        wanderM: 0.06,
+        chipM: 0.3,
+        chipBandM: 0.24,
         freq: 3.0,
         soft: false,
         flatTop: true,
@@ -713,13 +713,25 @@ export function buildKeyroomGeometry(
     // Primary stone slab: local y in [0, 0.45] so local y=0 is underside
     {
       // look round 8 (S07: one massive level rectangular slab with worn rounded edges): plain and heavy
-      geometry: createWornSlabGeometry(slabW, slabH, slabD, { radiusM: 0.07, wanderM: 0.012, seed: 6113 }),
-      matrix: makeTransform(0, slabH * 0.5, 0),
+      // look round 9 (the lead: a thin board; S07: a massive rough block): drawn thicker upward, the underside where it was
+      // rough-hewn: broken lower edges and uneven faces; the underside stays flat where the spikes are set
+      geometry: createHewnBlockGeometry(slabW, slabH + KEYROOM_FORMS.slabGrowUpM, slabD, {
+        seed: 6113,
+        segments: [14, 6, 12],
+        wanderM: 0.05,
+        chipM: 0.2,
+        chipBandM: 0.22,
+        freq: 2.6,
+        soft: false,
+        flatTop: true,
+        flatBottom: true,
+      }),
+      matrix: makeTransform(0, (slabH + KEYROOM_FORMS.slabGrowUpM) * 0.5, 0),
     },
     // Stepped upper counterweight collar cap
     {
       geometry: new THREE.BoxGeometry(slabW - 0.14, 0.06, slabD - 0.14),
-      matrix: makeTransform(0, slabH + 0.03, 0),
+      matrix: makeTransform(0, slabH + KEYROOM_FORMS.slabGrowUpM + 0.03, 0),
     },
   ];
   const slabMesh = registerMesh(
@@ -1050,6 +1062,11 @@ export function buildKeyroomGeometry(
       const arm = strutMatrix([wallX + nx * 0.008, c[1], wallZ + nz * 0.008], [c[0] - nx * r, c[1], c[2] - nz * r]);
       bracketParts.push({ geometry: new THREE.BoxGeometry(0.022 * s, arm.length, 0.012 * s), matrix: arm.matrix });
     }
+    // look round 9 (S07: a bracket with a cup): a cup round the cone's mouth
+    {
+      const cup = strutMatrix(along(0.9), along(1.03));
+      bracketParts.push({ geometry: new THREE.CylinderGeometry(shaftR(1.0) * 1.75, shaftR(1.0) * 1.05, cup.length, 12, 1, true), matrix: cup.matrix });
+    }
     // the cone itself, bronze; the cloth-bound brand stands out of its mouth
     const cone = strutMatrix(foot, along(1.0));
     bracketParts.push({ geometry: new THREE.CylinderGeometry(shaftR(1.0), shaftR(0), cone.length, 12), matrix: cone.matrix });
@@ -1108,7 +1125,7 @@ export function buildKeyroomGeometry(
     const rx = rubbleStream.range(KEYROOM_BOUNDS.min[0] + 0.18, KEYROOM_BOUNDS.max[0] - 0.18);
     const rz = rubbleStream.range(KEYROOM_BOUNDS.min[2] + 0.18, KEYROOM_BOUNDS.max[2] - 0.18);
     // Keep clear of pedestal core
-    if (Math.abs(rx - KEYROOM_PEDESTAL.center[0]) < 0.5 && Math.abs(rz - KEYROOM_PEDESTAL.center[2]) < 0.5) {
+    if (Math.abs(rx - KEYROOM_PEDESTAL.center[0]) < KEYROOM_FORMS.pedestalDrawnM[0] / 2 + 0.1 && Math.abs(rz - KEYROOM_PEDESTAL.center[2]) < KEYROOM_FORMS.pedestalDrawnM[1] / 2 + 0.1) {
       continue;
     }
     // look round 3: chips lie at the wall feet only, and small; none out on the open floor

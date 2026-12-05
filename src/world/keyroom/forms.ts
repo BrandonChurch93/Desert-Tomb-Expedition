@@ -30,36 +30,38 @@ export const KEYROOM_FORMS = {
   spikeTiltRad: 0,
   /** A spike's root across (m): an eighth of its mean length of 0.60 m, its socket collar a sixth (S07's spikes measure near a ninth; 0.13 stood beside S07 in clay as too stout). */
   // look round 7 (the lead: slender, lighter, no ring collars): a tenth of the mean length
-  spikeRootM: 0.066,
+  // look round 9 (the lead: thin cones with no roots; S07: thick spikes with a collar at the root)
+  spikeRootM: 0.092,
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
-  spikeCollarShare: 1.13,
-  spikeCollarM: 0.03,
+  spikeCollarShare: 1.42,
+  spikeCollarM: 0.075,
   /** Look round 6: the shank's radius at a little over half its length, as a share of the root's (0.5 would be a straight cone). */
-  spikeBellyShare: 0.46,
+  spikeBellyShare: 0.5,
   /** The walls' facing blocks. */
   wall: {
     /** Look round 3: S07's blocks are smaller than round 2's (courses about 0.45 m, blocks 0.5 to 1 m long). */
     // look round 7 (the lead: blocks of differing sizes, fine joints, chipped edges, no pillows)
     courseM: 0.47,
-    blockM: [0.36, 1.45] as readonly [number, number],
+    // look round 9 (the lead: oversize blocks, thick bevels, plates tilted out; S07: regular coursed ashlar, tight joints)
+    blockM: [0.62, 1.02] as readonly [number, number],
     /** How far a block's face stands before the bottom of its joints (m). */
-    proudM: 0.03,
+    proudM: 0.014,
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
-    tiltM: 0.004,
+    tiltM: 0,
     /** Half the width of a joint, least and most (m): joints are uneven. */
-    jointHalfM: [0.003, 0.0065] as readonly [number, number],
+    jointHalfM: [0.002, 0.0035] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
-    edgeWanderM: 0.006,
+    edgeWanderM: 0.003,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.005, 0.011] as readonly [number, number],
+    bevelM: [0.003, 0.006] as readonly [number, number],
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
-    biteM: 0.075,
+    biteM: 0.028,
     /** How far a block's face wanders (m). */
-    wanderM: 0.003,
+    wanderM: 0.0012,
     /** Courses are of unequal height: shares of the mean, taken in turn. */
-    courseShares: [1.1, 0.58, 1.42, 0.74, 1.24, 0.5, 0.96] as readonly number[],
+    courseShares: [1.0, 0.94, 1.05, 0.98, 1.03, 0.96, 1.04] as readonly number[],
     /** Radius of a knocked-off corner, most (m). */
-    chipM: 0.08,
+    chipM: 0.045,
     /** Size of one facet of a block's face (m). */
     cellM: 0.5,
     /** Where the dark bottom of the joints lies before the wall (m); a block's rim dips behind it. */
@@ -90,6 +92,13 @@ export const KEYROOM_FORMS = {
    * torch's size, its flame's size and the light it throws as shares, in the order of KEYROOM_TORCHES (far wall, right wall).
    */
   torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [1.2, 0.85] as readonly number[] },
+  /**
+   * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
+   * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its
+   * underside, travel and hit test stay).
+   */
+  pedestalDrawnM: [1.28, 1.28] as readonly [number, number],
+  slabGrowUpM: 0.62,
   /** Web threads: radius (m). */
   threadRadiusM: 0.0016,
   /**

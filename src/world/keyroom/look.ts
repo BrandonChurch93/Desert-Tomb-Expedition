@@ -222,7 +222,8 @@ export const KEYROOM_LOOK = {
   fireLightOutM: 0.3,
   fireLightUpM: 0.02,
   /** Round 3: the key stands on its ray tips and bit, leaning back (S07). Round 2 laid it flat (0) on the lead's word. Radians from flat. */
-  keyLeanRad: 1.3,
+  // look round 9 (the lead's ruling): the key lies on the pedestal's top
+  keyLeanRad: 0,
   /**
    * The far wall's face toward the gallery (the gallery unit has no wall at this end: from its aisle the eye saw
    * past the room to the sky, and the raised far door hung in the open). Set false to leave it out.
