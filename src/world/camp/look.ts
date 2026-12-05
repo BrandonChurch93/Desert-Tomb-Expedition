@@ -393,8 +393,8 @@ export function createCampRedRockMaterial(
           rock *= 1.0 - uRockBeds.w * jointDark;
           // the masses: thin cracks that wander down the face (no beds), and pitted grain
           float crackN = campN(vec2(along * 0.75 + 0.6 * campN(vec2(p.y * 0.35, along * 0.2)), p.y * 0.1 + 3.0));
-          float crack = (1.0 - smoothstep(0.0, 0.035, abs(crackN - 0.5))) * (0.35 + 0.65 * campN(vec2(along * 0.3, p.y * 0.5 + 9.0)));
-          rock *= 1.0 - 0.42 * crack * uRockOpen;
+          float crack = (1.0 - smoothstep(0.0, 0.07, abs(crackN - 0.5))) * (0.35 + 0.65 * campN(vec2(along * 0.3, p.y * 0.5 + 9.0)));
+          rock *= 1.0 - 0.22 * crack * uRockOpen;
           rock *= 1.0 - 0.16 * uRockOpen * (campF(vec2(along * 5.3, p.y * 6.1)) - 0.5) * 2.0;
           // grain and weather stains
           rock *= 0.84 + 0.32 * campF(vec2(along * 1.9, y * 2.7));
@@ -421,14 +421,30 @@ export function createCampRedRockMaterial(
           float campBehind = -dot(p.xz - uRockGap.xy, vec2(0.5736, 0.8192));
           // (the loaded cliff closes the gap about a metre behind the face: that wall lies in the slot's dark)
           rock = mix(rock, uRockCleft * 0.2, 0.93 * smoothstep(0.1, 0.85, campBehind) * uRockDeep);
+          // the slot's flanks: walls that overlap before the gap and look along the face lie in shade (the dark narrow slot of S01)
+          vec2 campG = p.xz - uRockGap.xy;
+          float campFlank = smoothstep(0.45, 0.8, abs(dot(normalize(vCampWorldN).xz, vec2(0.8192, -0.5736))));
+          float campSlot = campFlank * (1.0 - smoothstep(2.6, 4.2, abs(dot(campG, vec2(0.8192, -0.5736))))) * (1.0 - smoothstep(8.0, 12.0, dot(campG, vec2(0.5736, 0.8192))));
+          rock = mix(rock, uRockCleft * 0.3, 0.85 * campSlot * max(uRockOpen, uRockDeep));
           // the camp's look: dusty sandstone, greyer than the paint
           rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.94, 0.86), mix(0.46 * uRockDeep, 0.3, uRockOpen));
           diffuseColor.rgb = rock;
         }`,
+      )
+      // dry sandstone has no sheen: under the look's low strong sun a wall seen along its length turned pale
+      .replace(
+        '#include <lights_physical_fragment>',
+        `#include <lights_physical_fragment>
+        {
+          float campSheen = 1.0 - max(uRockOpen, uRockDeep);
+          material.specularColor *= campSheen;
+          material.specularColorBlended *= campSheen;
+          material.specularF90 *= campSheen;
+        }`,
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v14' : 'camp_look_red_rock_v14');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v17' : 'camp_look_red_rock_v17');
   return m;
 }
 
