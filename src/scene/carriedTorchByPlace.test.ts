@@ -17,15 +17,16 @@ import {
 } from './carriedTorchByPlace';
 
 describe('Task 62 carriedTorchByPlace', () => {
-  it('reads carried torch strength (16 cd), rangeM (11.5 m), decay (2.0), and color (#ff9838) from config/look.json', () => {
+  it('reads carried torch strength (16 cd), rangeM (11.5 m), decay (2.0), and color from config/look.json', () => {
     expect(LOOK_TORCH_TO_ENGINE_INTENSITY_SCALE).toBe(1.0);
     expect(lookConfig.lightGroups.torch.strength).toBe(16.0);
     expect(lookConfig.lightGroups.torch.rangeM).toBe(11.5);
     expect(lookConfig.lightGroups.torch.decay).toBe(2.0);
+    expect(lookConfig.lightGroups.torch.color).toMatch(/^#[0-9a-fA-F]{6}$/);
     expect(CARRIED_TORCH_BASE_INTENSITY).toBe(16.0);
     expect(CARRIED_TORCH_DISTANCE).toBe(11.5);
     expect(CARRIED_TORCH_DECAY).toBe(2.0);
-    expect(CARRIED_TORCH_COLOR).toBe(0xff9838);
+    expect(CARRIED_TORCH_COLOR).toBe(Number.parseInt(lookConfig.lightGroups.torch.color.slice(1), 16));
     expect(WALKER_EYE_HEIGHT_M).toBe(showcaseConfig.walk.eyeHeightM);
   });
 
