@@ -66,8 +66,8 @@ export const CAMP_LOOK = {
     // 0.3..0.9) and keep less of the sun (0.09 -> 0.07). First trial (tent to 3.2 m, crate to 2.8 m): the whole lower
     // left lay in shade, where S01's sand is lit.
     // round 12: the open crate's shade dies out half a metre from its foot (S01's sand before the crate is lit: 60.6)
-    shadow: { sunKept: 0.07, openKept: 0.22, tentReachM: [0.3, 1.2], crateReachM: [0.04, 0.3], tableReachM: [1.5, 4.2], smallReachM: [0.3, 0.9],
-      crateEndShade: { offsetM: [-0.85, 0.95], sizeM: [1.0, 0.9], reachM: [0.15, 0.6] } },
+    shadow: { sunKept: 0.07, openKept: 0.22, tentReachM: [0.3, 1.2], crateReachM: [0.03, 0.22], tableReachM: [1.5, 4.2], smallReachM: [0.3, 0.9],
+      crateEndShade: { offsetM: [-0.95, 0.95], sizeM: [1.0, 0.9], reachM: [0.12, 0.45] } },
   },
   /** Layered red sandstone: colours of the beds, bed height, fissure spacing. */
   redRock: {
@@ -408,7 +408,10 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
               // (round 12) near the eye the sand's surface is broken (S01): grit, scuffs a hand to a foot across, and
               // small stones, each a low dome. Under the low sun every one of them has a lit and a shaded side.
               float campNr = 1.0 - smoothstep(3.0, 11.0, length(vViewPosition));
-              vec2 campGrit = (vec2(campSN(vCampSandXZ * 70.0), campSN(vCampSandXZ * 70.0 + 31.0)) - 0.5) * 0.4
+              // close to the eye the grit is held lower: under the low sun its shaded sides drew as black blots a
+              // finger across; a few steps off it reads as grain
+              float campGn = mix(0.5, 1.0, smoothstep(2.2, 4.0, length(vViewPosition)));
+              vec2 campGrit = (vec2(campSN(vCampSandXZ * 70.0), campSN(vCampSandXZ * 70.0 + 31.0)) - 0.5) * (0.4 * campGn)
                 + (vec2(campSN(vCampSandXZ * 24.0 + 5.0), campSN(vCampSandXZ * 24.0 + 57.0)) - 0.5) * 0.11
                 + (vec2(campSN(vCampSandXZ * 7.5 + 3.0), campSN(vCampSandXZ * 7.5 + 47.0)) - 0.5) * 0.04;
               vec2 campSt = campStone(vCampSandXZ).xy;
@@ -432,7 +435,7 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
           #else
           float campLee = 0.0;
           #endif
-          reflectedLight.indirectDiffuse *= mix(uCampShade, vec3(0.62, 0.62, 0.66), campLee * smoothstep(7.0, 18.0, length(vViewPosition)));
+          reflectedLight.indirectDiffuse *= mix(uCampShade, vec3(1.15, 1.05, 0.92), campLee * smoothstep(6.0, 12.0, length(vViewPosition)));
           // (round 11) under the table its top closes off most of the sky: the sand there takes 0.2 of the sky's light
           // (the low sun still reaches under the top; its own shadow falls 4 m toward the viewer)
           {
@@ -444,7 +447,7 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
         )
         .replace('#include <lights_fragment_begin>', campSandLightsBegin());
     };
-    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v16';
+    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v18';
   }
   return m;
 }
