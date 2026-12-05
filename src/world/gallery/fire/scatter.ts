@@ -19,9 +19,9 @@ import type { TorchFireState } from './flicker';
 export const GALLERY_SCATTER = {
   /** Where the air is sampled along the hall: from (nearest the entrance) and to (towards the dark end), world z. */
   fromZ: -73.0,
-  toZ: -90.0,
+  toZ: -91.0,
   /** Planes a sample of a frame at the film and preview tiers, and at the live (rough) tier. */
-  slicesFilm: 12,
+  slicesFilm: 13,
   slicesLive: 14,
   /** Shadow steps towards a torch through the rows of kings, film and preview, and live (0: only bowl and beam). */
   rowStepsFilm: 5,
@@ -31,8 +31,8 @@ export const GALLERY_SCATTER = {
   gain: 2.0,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.04,
-  low: 0.34,
-  lowHeightM: 0.5,
+  low: 0.3,
+  lowHeightM: 0.42,
   mound: 0.03,
   fall: 0.3,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
@@ -135,14 +135,15 @@ const FRAG = /* glsl */ `
     float t = uTimeS * 0.05;
     float h = P.y + 3.5;
     float n = vnoise(P * vec3(0.6, 1.0, 0.45) + vec3(t, -0.4 * t, 0.6 * t) + uSeed);
-    float zm = (P.z + 83.0) / 5.0;
+    // round 21: the low dust lies as a bank over the far half of the lit floor and thins towards the entrance
+    float zm = (P.z + 84.5) / 4.6;
     float midZ = 1.0 / (1.0 + zm * zm * zm * zm);
     // thin everywhere, a little thicker towards the floor
     float thin = uDens.x * (0.4 + 0.6 / (1.0 + 0.6 * h));
     // the layer low over the floor: even across the aisle, its top rising and falling a little with the slow noise
     float lowH = uDens.z * (0.65 + 0.9 * n);
     float ax0 = abs(P.x);
-    float low = uDens.y * exp(-h / lowH) * (0.06 + midZ) * (0.45 + 0.55 * smoothstep(0.5, 2.4, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
+    float low = uDens.y * exp(-h / lowH) * (0.06 + midZ) * (0.75 + 0.25 * smoothstep(0.5, 2.4, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
     // round the sand mound, and in the sand's fall
     vec2 rc = P.xz - uCone.xz;
     float r2c = dot(rc, rc);
@@ -165,12 +166,13 @@ const FRAG = /* glsl */ `
       vec3 T = uTorch[i];
       vec3 d = P - T;
       float r2 = dot(d, d);
-      float rr = uShape.w * uShape.w;
-      if (r2 >= rr) continue;
+      // (the low bank takes a fire's light further than a ray carries: to 7.5 m)
+      if (r2 >= 81.0) continue;
       float ir = inversesqrt(max(r2, 1e-4));
       vec3 l = d * ir;
       // the dusty air itself takes the light on its way: it is gone at the reach
-      float reach = 1.0 - r2 * ir / uShape.w;
+      float reach = max(0.0, 1.0 - r2 * ir / uShape.w);
+      float reachLow = 1.0 - r2 * ir / 7.5;
       // the torch's own bowl: no light straight down from the flame; its pillar: none out towards the wall
       float inward = -l.x * sign(T.x);
       float vis = smoothstep(-0.95, -0.78, l.y) * smoothstep(-0.55, -0.1, inward);
@@ -211,7 +213,7 @@ const FRAG = /* glsl */ `
       float reached = uInt[i] * vis * phase * reach / (r2 + 0.8);
       light += reached * rim;
       // the haze low over the floor takes a fire's light from every side, not as rays
-      lightEven += reached * 1.3;
+      lightEven += uInt[i] * vis * phase * reachLow / (r2 + 0.8) * 1.3;
     }
     float air = light * densAir * ds * uGain;
     // (the rays feed it only a little: where one meets the floor the haze brightens, it does not stand as a wedge)

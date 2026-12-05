@@ -70,7 +70,7 @@ export const GALLERY_POLISH = {
   ceilingBounceSpreadM: 5.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 1.25,
+  foreFillStrength: 1.4,
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
   sideFillAt: [3.3, -2.5, -72.6] as readonly [number, number, number],
@@ -80,8 +80,8 @@ export const GALLERY_POLISH = {
   sideFillRightShare: 0.8,
   /** Low amber glow on the nearest flagstones, just short of the frame's foot: place, strength, reach (m). */
   footGlowAt: [0, -2.6, -74.7] as readonly [number, number, number],
-  footGlowStrength: 2.4,
-  footGlowReachM: 4.6,
+  footGlowStrength: 4.4,
+  footGlowReachM: 5.4,
   /** The hot streak down a lit torch's own pillar: strength, how tight across the shaft, the height it is hottest at. */
   pillarStreakStrength: 1.8,
   pillarStreakTight: 36.0,
@@ -864,7 +864,7 @@ export function applyGalleryUpperShade(
       float guEntr = smoothstep( -77.0, -74.0, vGalleryUp.z );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '0.3 + 0.35 * guEntr + 1.7' : '0.14 + 0.55 * guEntr + 1.3'} * guPool ) * mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), ${soffit ? '0.5 + 0.4' : '0.7'} * guPool ), guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '0.3 + 0.35 * guEntr + 1.7' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), ${soffit ? '0.5 + 0.4' : '0.7'} * guPool ), guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -961,7 +961,7 @@ export function applyGalleryKingClamp(material: THREE.MeshStandardMaterial): voi
 /** The soft warm fill between the Bay 1 kings (the light the lit bays throw back toward the entrance). */
 export function createGalleryForeFill(): { light: THREE.PointLight; update: (share: number) => void } {
   const P = GALLERY_POLISH;
-  const light = new THREE.PointLight(0xffc294, 0, P.foreFillReachM, 1.7);
+  const light = new THREE.PointLight(0xffcfae, 0, P.foreFillReachM, 1.7);
   light.name = 'gallery_foreground_bounce_fill';
   light.position.set(P.foreFillAt[0], P.foreFillAt[1], P.foreFillAt[2]);
   light.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'foreground_fill', state: 'in work' };
@@ -975,7 +975,7 @@ export function createGalleryForeFill(): { light: THREE.PointLight; update: (sha
     light.add(s);
     sides.push(s);
   }
-  const foot = new THREE.PointLight(0xffd6b0, 0, P.footGlowReachM, 1.7);
+  const foot = new THREE.PointLight(0xffe2cc, 0, P.footGlowReachM, 1.7);
   foot.name = 'gallery_foot_amber_glow';
   foot.position.set(P.footGlowAt[0] - P.foreFillAt[0], P.footGlowAt[1] - P.foreFillAt[1], P.footGlowAt[2] - P.foreFillAt[2]);
   foot.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'foot_glow', state: 'in work' };
@@ -1096,7 +1096,8 @@ const WEB_FRAG = /* glsl */ `
         float d = abs( v - vj ) / pv;
         float broken = smoothstep( 0.3, 0.55, gNoise( vec2( u * 9.0 + h * 50.0, fj * 7.0 + seed ) ) );
         // round 19: one fine thread, no soft glow round it
-        a += 0.62 * exp( - d * d * 0.9 ) * broken * ( 0.45 + 0.55 * h );
+        // round 21: a strand is a rope of old web thick with dust, wide enough to show from the entrance
+        a += 0.8 * exp( - d * d * 0.3 ) * broken * ( 0.5 + 0.5 * h );
       }
       float cell = floor( u * 90.0 );
       float gate = step( 0.62, gHash( vec2( cell, seed + 3.0 ) ) );
@@ -1104,7 +1105,12 @@ const WEB_FRAG = /* glsl */ `
       float low = 0.14 + 0.6 * sag * gHash( vec2( cell, seed + 5.0 ) );
       // the short filaments hang crooked, never ruled
       a += gate * gThread( ( u + 0.005 * sin( v * 31.0 + cell * 1.7 ) + 0.004 * sin( v * 67.0 + cell ) ) * 90.0, 1.0 ) * step( top, v ) * ( 1.0 - smoothstep( low - 0.08, low, v ) ) * 0.22;
-      // (round 19: the dusty film between the strands is gone: it read as a blurred bright streak)
+      // round 21: ragged gauze hangs between the strands, torn into holes and tatters, its lower edge uneven
+      float gzLow = 0.2 + 0.62 * sag * ( 0.55 + 0.45 * gNoise( vec2( u * 5.0 + seed * 2.1, seed ) ) );
+      float gauze = smoothstep( 0.03, 0.09, v ) * ( 1.0 - smoothstep( gzLow - 0.16, gzLow, v + 0.1 * gNoise( vec2( u * 23.0, seed ) ) ) );
+      float holes = smoothstep( 0.42, 0.62, gFbm( vec2( u * 11.0 + seed * 3.0, v * 7.0 + seed ) ) );
+      float fibre = 0.55 + 0.45 * gNoise( vec2( u * 160.0 + seed, v * 26.0 ) );
+      a += 0.26 * gauze * holes * fibre;
       a *= smoothstep( 0.28, 0.6, gFbm( vec2( u * 6.0 + seed, v * 4.0 ) ) + 0.2 );
       // whole lengths gone, and each span hangs to its own side
       a *= smoothstep( 0.2, 0.42, gNoise( vec2( u * 2.3 + seed * 1.7, seed ) ) ) * ( 0.6 + 0.4 * gHash( vec2( seed, 7.0 ) ) );
@@ -1135,9 +1141,9 @@ const WEB_FRAG = /* glsl */ `
       float miss = dot( off, off );
       back += step( 0.0, along ) * exp( - miss / 1.1 ) / ( 1.0 + 0.04 * along * along );
       // round 20: and a thread that hangs close by a flame takes its light from any side
-      gwNear += exp( - dot( toFlame, toFlame ) / 2.6 );
+      gwNear += 1.0 / ( 1.0 + dot( toFlame, toFlame ) / 4.0 );
     }
-    float lightHere = uShare * min( back + 0.55 * min( gwNear, 1.0 ), 1.0 );
+    float lightHere = uShare * min( back + 0.5 * min( gwNear, 1.2 ), 1.0 );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
     // close to the eye a thread is hair-fine and near unseen: no bright scratch across a close view of a king
     fade *= smoothstep( 1.0, 4.5, vDepth );
@@ -1294,7 +1300,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       if (on && s > 0) webTorch[n++].set(t.firePoint[0], t.firePoint[1] + 0.15, t.firePoint[2]);
     });
     webMat.uniforms.uWebCount.value = n;
-    webMat.uniforms.uShare.value = s * 2.2;
+    webMat.uniforms.uShare.value = s * 1.3;
     webs.visible = s > 0 && n > 0;
   };
   update(0, 0);

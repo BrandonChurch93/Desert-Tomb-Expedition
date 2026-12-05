@@ -18,7 +18,7 @@ import {
 } from './spec';
 import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
-import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
+import { createGalleryEnvCapture, setGalleryStoneEnvForMeasure, type GalleryEnvCaptureStats } from './lighting';
 import type { GallerySeatResult } from './polish';
 import { createGalleryFireAndAir } from './fire';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
@@ -347,13 +347,27 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   // the capture of the hall's surroundings is taken of the hall as its lit torches make it, at tick 0, with the
   // scorpion out of it: it then depends on which torches burn and on nothing of the frame that is being drawn
   let scorpionShown = true;
+  // Round 21 (the join of round 20): King 3's rubble carries its torchlight in its points, set anew with the time
+  // and sent to the card when the rubble is next laid out for a draw. A capture is taken inside a frame, after
+  // that frame has laid out what it draws: were the rubble in the capture, it would be sent at tick 0 and the
+  // frame in hand would then draw it so, while a frame with no capture draws it at its own tick (measured: frames
+  // 177 and 360 of escape.walk differed between a first draw and a later one). So the rubble is left out of the
+  // capture, like the scorpion; the frame in hand keeps what it sent.
+  let rubble: THREE.Object3D | null = null;
+  let rubbleShown = true;
   envCapture?.setCanonicalHook((on) => {
+    rubble = rubble ?? group.getObjectByName('gallery_king3_rubble') ?? null;
     if (on) {
       scorpionShown = scorpion.mesh.visible;
       scorpion.mesh.visible = false;
+      if (rubble) {
+        rubbleShown = rubble.visible;
+        rubble.visible = false;
+      }
       applyLit(lastLit, 0);
     } else {
       scorpion.mesh.visible = scorpionShown;
+      if (rubble) rubble.visible = rubbleShown;
       applyLit(lastLit, lastTimeS);
     }
   });
@@ -362,6 +376,14 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     (window as unknown as Record<string, unknown>).__DTE_GALLERY_TORCHES__ = setLitTorches;
     // what the capture last did (counts of captures), for the determinism measure
     (window as unknown as Record<string, unknown>).__DTE_GALLERY_ENV_STATS__ = () => envCapture?.getStats() ?? null;
+    // for a measure only: the scale of the room's mirror on the kings' non-metal, and which kings it reaches
+    (window as unknown as Record<string, unknown>).__DTE_GALLERY_STONE_ENV__ = (v: number | null) => {
+      const n = setGalleryStoneEnvForMeasure(v);
+      envCapture?.markDirty();
+      return n;
+    };
+    (window as unknown as Record<string, unknown>).__DTE_GALLERY_STONE_ENV_INFO__ = () =>
+      envCapture?.getGoldTargetStates() ?? null;
   }
 
   return {

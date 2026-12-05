@@ -135,12 +135,26 @@ export interface CreateGalleryLightUniformsOptions {
   readonly localCapture?: boolean;
 }
 
+/** Every scale of the room's mirror on non-metal that was handed out, so a measure can set them all at once. */
+const stoneEnvUniforms = new Set<{ value: number }>();
+
+/**
+ * For a measure only (round 21: how much of a pale king is `stoneEnvScale`): sets the scale of the room's mirror on
+ * the kings' non-metal, on every material that has it; `null` puts the configured value back. Returns how many.
+ */
+export function setGalleryStoneEnvForMeasure(value: number | null): number {
+  for (const u of stoneEnvUniforms) u.value = value ?? GALLERY_LIGHTING_CONFIG.stoneEnvScale;
+  return stoneEnvUniforms.size;
+}
+
 /** Creates a standard GalleryLightUniforms bundle initialized from config/look.json. */
 export function createGalleryLightUniforms(
   options: CreateGalleryLightUniformsOptions = {},
 ): GalleryLightUniforms {
   const cfg = options.lighting ?? GALLERY_LIGHTING_CONFIG;
   const fixedDist = options.fixedLightDistances ?? [cfg.torchLiveDistanceM, cfg.torchLiveDistanceM];
+  const stoneEnv = { value: cfg.stoneEnvScale };
+  stoneEnvUniforms.add(stoneEnv);
   return {
     uGalleryLight: { value: options.lightTex ?? null },
     uGalleryRange: { value: options.range ?? 1.0 },
@@ -159,7 +173,7 @@ export function createGalleryLightUniforms(
       ),
     },
     uGalleryStoneSpec: { value: cfg.stoneLiveSpecularScale },
-    uGalleryStoneEnv: { value: cfg.stoneEnvScale },
+    uGalleryStoneEnv: stoneEnv,
   };
 }
 
@@ -215,8 +229,9 @@ export function applyGalleryFireLight(
     shader.uniforms.uGalleryFixed = uniforms.uGalleryFixed;
     shader.uniforms.uGalleryStoneSpec =
       uniforms.uGalleryStoneSpec ?? { value: GALLERY_LIGHTING_CONFIG.stoneLiveSpecularScale };
-    shader.uniforms.uGalleryStoneEnv =
-      uniforms.uGalleryStoneEnv ?? { value: GALLERY_LIGHTING_CONFIG.stoneEnvScale };
+    const stoneEnv = uniforms.uGalleryStoneEnv ?? { value: GALLERY_LIGHTING_CONFIG.stoneEnvScale };
+    stoneEnvUniforms.add(stoneEnv);
+    shader.uniforms.uGalleryStoneEnv = stoneEnv;
 
     if (instanced) {
       shader.vertexShader = shader.vertexShader
@@ -387,6 +402,13 @@ export interface GalleryEnvCapture {
   readonly setTier: (tier: string) => void;
   readonly setPerGoldAllowed: (allowed: boolean) => void;
   readonly isCapturing: () => boolean;
+  /** For a measure: each king with a capture of his own, whether it is on (1) and his scale of the mirror on non-metal. */
+  readonly getGoldTargetStates: () => {
+    readonly id: string;
+    readonly ownCapture: number | null;
+    readonly stoneEnv: number | null;
+    readonly materials: number;
+  }[];
   readonly update: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
   readonly getStats: () => GalleryEnvCaptureStats;
   readonly dispose: () => void;
@@ -754,6 +776,13 @@ export function createGalleryEnvCapture(
       }
     },
     isCapturing: () => capturing,
+    getGoldTargetStates: () =>
+      [...goldTargets.values()].map((t) => ({
+        id: t.id,
+        ownCapture: t.uniforms ? t.uniforms.uGalleryLocalCapture.value : null,
+        stoneEnv: t.uniforms?.uGalleryStoneEnv ? t.uniforms.uGalleryStoneEnv.value : null,
+        materials: t.materials.length,
+      })),
     update,
     getStats: () => lastStats,
     dispose: () => {
