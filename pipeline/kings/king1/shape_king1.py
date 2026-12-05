@@ -47,6 +47,7 @@ BROW_PROUD, BROW_CUT, LID_RIM = 0.0060, 0.0030, 0.0030   # metres: the brow stan
 MOUTH_WIDER, LIP_FULLER, LIP_LINE_IN, CHEEK_ROUNDER = 1.14, (0.0045, 0.0055), 0.0035, 0.009   # the mouth across; metres the upper and the lower lip come forward; the line between them pressed in; the cheeks
 NECK_HALF = 0.113
 FACE_SHORTER = 0.95                                  # the face from the band to the chin, of what it was (T-D: 0.083 of the height; his was 0.094)
+HEAD_ROUNDER = 0.30                                  # the share of its depth the face's front falls back at the head's side (none on the middle line): an oval in plan, as T-D's, not a block
 HEAD_BACK_IN = 0.80                                  # the back of the skull, of its depth behind the ears
 HEAD_STANDS_BACK = 0.10                              # metres the head is set back over the shoulders: its middle stood 0.09 m before the body's (he read as leaning toward the aisle)
 BAND_OVER_CROWN_FOOT = 0.008                         # metres the bead band stands outside the crown's foot each side (T-D: the leaves rise from inside the band)
@@ -602,6 +603,8 @@ def head_map(Q):
     Q[:, 2] = cz + np.sign(dz) * new_a
     behind = np.minimum(Q[:, 0] - x_piv, 0)
     Q[:, 0] -= (1 - HEAD_BACK_IN) * behind * ss(-0.20, -0.08, y) * lat    # the back of the skull comes in
+    ahead = np.maximum(Q[:, 0] - x_piv, 0)                                 # round 11: the face wraps round toward the ears (it stood as a flat front meeting flat sides at an edge from the temple to the jaw)
+    Q[:, 0] -= HEAD_ROUNDER * ahead * np.minimum(new_a / np.maximum(T, 1e-6), 1) ** 2 * ss(y_n, -0.12, y) * (1 - ss(0.09, 0.15, y)) * lat
     y_chin = HEAD_Y[-1]
     dy = np.where(y > y_chin, (1 - FACE_SHORTER) * (HEAD_Y[0] - y), (1 - FACE_SHORTER) * (HEAD_Y[0] - y_chin) * ss(y_n - 0.06, y_chin, y))
     Q[:, 1] = y + np.where(y < HEAD_Y[0], dy, 0) * lat

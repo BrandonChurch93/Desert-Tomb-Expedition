@@ -28,7 +28,7 @@ GOLD_ROUGH_ADD8 = 0                  # the planes that face the fire take a brig
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
 LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0030   # metres under the eye's middle where the lids meet, and the line's half width
-LEAF_MOTTLE = 0.13                                   # the share the leaves', the discs' and the fists' gold changes in tone, slowly, as the body's does
+LEAF_MOTTLE = 0.24                                   # the share the leaves', the discs' and the fists' gold changes in tone, slowly, as the body's does
 COLLAR_LAPIS, COLLAR_RED, COLLAR_TURQ = (40, 48, 142), (150, 46, 50), (46, 150, 148)   # sRGB8, after T-D's collar
 BROW_LINE, EYE_EDGE = 0.62, 0.60    # round 11: how brown the cut under the brow and the eye's edge under its lids go
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
@@ -345,7 +345,7 @@ crease = np.where(np.abs(u_ - 0.33) < 0.2, 1.0, 0.0) * (1 - t_ ** 4)         # t
 foot = np.clip(1 - t_ / 0.30, 0, 1)                                           # dust and soot where the leaves meet the band (the tile's first texel along)
 rim = np.clip((u_ - 0.80) / 0.20, 0, 1)
 dark = np.clip(0.0 * crease + 0.75 * foot, 0, 1) * np.where(sd, 1.0, 0.9) + np.where(sd, 0.25, 0.0)
-gold_leaf = 0.45 * gold_srgb * np.array(GOLD_TINT) + 0.55 * np.median(alb[rows_gold[metal_gold], cols_gold[metal_gold]], 0)    # round 11: the leaves, the discs and the fists take the body's own aged gold (they stood a cleaner, yellower gold than the body)
+gold_leaf = 0.92 * 0.30 * gold_srgb * np.array(GOLD_TINT) + 0.92 * 0.70 * np.median(alb[rows_gold[metal_gold], cols_gold[metal_gold]], 0)    # round 11: the leaves, the discs and the fists take the body's own aged gold (they stood a cleaner, yellower gold than the body)
 a_new = gold_leaf[None] * (1 - 0.5 * dark[:, None]) + brown[None] * 0.5 * dark[:, None] * 0.8
 a_new *= (1 + 0.16 * rim)[:, None]
 # round 11: the leaves, the discs and the fists stood as one plain tone beside the body's patched gold: the same slow change of tone and of polish on them
