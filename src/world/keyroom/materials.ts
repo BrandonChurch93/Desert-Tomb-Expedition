@@ -308,7 +308,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const spikeBronze = verdigrisBronze.clone();
   spikeBronze.name = 'keyroom_spike_bronze';
   // look round 8 (S07: lit sides pale, L 56.5 against 15.5 in shadow): the sheet's map darkens the painted colour; lifted
-  spikeBronze.color.setRGB(2.5, 2.5, 2.5);
+  spikeBronze.color.setRGB(3.0, 3.0, 3.0);
   spikeBronze.vertexColors = true;
   spikeBronze.roughness = KEYROOM_LOOK.spikeRoughness;
   // look round 7 (the lead: glossy cones with white glints; S07: matte): no gloss map, little of the metal's mirror

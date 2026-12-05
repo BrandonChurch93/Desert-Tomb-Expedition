@@ -44,7 +44,7 @@ export const KEYROOM_LOOK = {
     wall: [0.2, 0.16, 0.11],
     // look round 7 (S07: the floor dark brown under the pale block)
     floor: [0.125, 0.09, 0.054],
-    shelf: [0.262, 0.205, 0.132],
+    shelf: [0.22, 0.175, 0.12],
     slab: [0.2, 0.16, 0.11],
     // look round 7 (S07: a pale block with a light top; a dark doorway recess)
     // look round 9 (the lead: pale yellow, no texture; S07: the walls' own sandstone, rough)
@@ -171,7 +171,7 @@ export const KEYROOM_LOOK = {
   /** Round 4: dark aged bronze, almost black-green, matt; dull pale verdigris in streaks only (S07). */
   spikeBronzeLinear: [0.075, 0.055, 0.032] as readonly [number, number, number],
   /** Look round 5 (S07): a spike darkens toward its tip by this share. */
-  spikeTipDark: 0.2,
+  spikeTipDark: 0.35,
   /** Look round 6 (S07: dull verdigris with one line of sheen; round 5's film had 10.3% green against S07's 2.9%): greyer, darker crust, a smoother skin. */
   // look round 7 (the lead: matte bronze with verdigris, lighter, no white glints)
   spikeVerdigrisLinear: [0.2, 0.5, 1.15] as readonly [number, number, number],
@@ -188,7 +188,7 @@ export const KEYROOM_LOOK = {
   // look round 7: 45 slender spikes stop far less than round 4's 153 (0.8 a metre; inset to the closer field)
   bankDensityPerM: 0.85,
   /** The same on the spikes themselves (a spike deep in the bank stands in its neighbours' shadow). */
-  bankSelfDensityPerM: 0.75,
+  bankSelfDensityPerM: 1.0,
   /** Bronze behind the left wall's face (the gears in their recess) keeps this share of the fires' light. */
   bronzeRecessShare: 1.0,
   /**
@@ -200,7 +200,7 @@ export const KEYROOM_LOOK = {
   /** Look round 7 (S07: two dark bronze cogs): the share of a cog left bare of crust, and its colour's lift. */
   gearBare: 0.66,
   // look round 9 (the lead: mint-bright; S07: dark bronze with verdigris)
-  gearCrustLift: [0.9, 1.05, 1.0] as readonly [number, number, number],
+  gearCrustLift: [0.75, 0.88, 0.83] as readonly [number, number, number],
   /**
    * The hewn face of the room's stone, worked out in the surface's shader in world space (no picture, no file):
    * cells a metre of the three sizes of mark, how deep the marks stand (m), and the shares of colour that the
@@ -211,7 +211,7 @@ export const KEYROOM_LOOK = {
   hewnBlotch: 0.5,
   hewnGrain: 0.3,
   // look round 9 (the lead: smooth, like plastic; S07: pitted and stained faces)
-  hewnPit: 0.22,
+  hewnPit: 0.38,
   /** Round 4: beds of the stone lying level (strata) and stains running down: shares of colour. */
   hewnStrata: 0.1,
   hewnStain: 0.42,
@@ -644,8 +644,8 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 		krP += 0.12 * vec3(krNoise(krP * 2.0), krNoise(krP * 2.0 + 17.0), krNoise(krP * 2.0 + 31.0));
 		float krBlotch = 0.65 * krNoise(krP * 1.1 + 11.0) + 0.35 * krNoise(krP * 2.6 + 4.0);
 		float krGrain = 0.6 * krNoise(krP * 4.2 + 3.0) + 0.4 * krNoise(krP * 9.5 + 8.0);
-		float krPit = smoothstep(0.62, 0.82, krNoise(krP * 70.0 + 5.0)) * smoothstep(0.42, 0.7, krNoise(krP * 11.0 + 2.0));
-		krPit = max(krPit, krPock(mat3(0.36, 0.48, -0.8, -0.8, 0.6, 0.0, 0.48, 0.64, 0.6) * vKrWorld));
+		float krPit = smoothstep(0.62, 0.82, krNoise(krP * 70.0 + 5.0)) * smoothstep(0.3, 0.8, krNoise(krP * 4.6 + 2.0)); // look round 9: pits small, in broad soft patches (they stood as blots a hand wide)
+		krPit = max(krPit, 0.4 * krPock(mat3(0.36, 0.48, -0.8, -0.8, 0.6, 0.0, 0.48, 0.64, 0.6) * vKrWorld)); // look round 9: the pocks' colour fainter (blots)
 		// beds lying level, stains running down, soot in the gear recess
 		float krStrata = krNoise(vec3(vKrWorld.x * 0.9, vKrWorld.y * 19.0, vKrWorld.z * 0.9) + 3.0) * 0.65 + krNoise(vec3(vKrWorld.x * 2.3, vKrWorld.y * 47.0, vKrWorld.z * 2.3)) * 0.35;
 		float krStain = smoothstep(0.55, 0.85, krNoise(vec3(vKrWorld.x * 3.1, vKrWorld.y * 0.55, vKrWorld.z * 3.1) + 21.0));
@@ -718,7 +718,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn42';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn44';
   material.needsUpdate = true;
 }
 
@@ -834,6 +834,6 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_25';
+  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_26';
   material.needsUpdate = true;
 }
