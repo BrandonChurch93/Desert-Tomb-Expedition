@@ -31,8 +31,8 @@ export const GALLERY_SCATTER = {
   gain: 1.15,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.04,
-  low: 0.24,
-  lowHeightM: 0.75,
+  low: 0.42,
+  lowHeightM: 0.4,
   mound: 0.03,
   fall: 0.15,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
@@ -42,8 +42,8 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 5.0,
-  rayLengthM: 5.5,
+  rayGain: 13.0,
+  rayLengthM: 3.2,
 } as const;
 
 const VERT = /* glsl */ `
@@ -205,10 +205,10 @@ const FRAG = /* glsl */ `
       float fi = float(i);
       float down = atan(-l.y, max(inward, 1e-3)); // 0 level towards the aisle, 1.57 straight down
       // round 22A: soft fans, not beams: more and fainter rays, a wide soft-edged spread from near level down to the floor
-      float s1 = tri(down * 3.3 + fi * 0.37 + 0.006 * uTimeS);
-      float fan = smoothstep(0.08, 0.75, down) * smoothstep(1.5, 0.9, down) * step(0.0, inward) * exp(-l.z * l.z / 1.4);
+      float s1 = tri(down * 5.5 + fi * 0.37 + 0.006 * uTimeS);
+      float fan = smoothstep(0.3, 0.7, down) * smoothstep(1.4, 1.0, down) * step(0.0, inward) * exp(-l.z * l.z / 0.4);
       // a few soft, wide rays, slanting down to the floor of the aisle and spent before its middle
-      float shaft = fan * (0.78 + 0.22 * s1) * max(0.0, 1.0 - r2 * ir / uRay.y);
+      float shaft = fan * (0.05 + 0.95 * s1 * s1) * max(0.0, 1.0 - r2 * ir / uRay.y);
       // round 20: close round a flame the air is lit all round (the glow round a fire is dust, not bloom)
       // round 22A: no round flat disc about a flame: the lit dust by a fire is uneven, drawn up over the flame with
       // its heat and gone within a hand's reach to the sides
