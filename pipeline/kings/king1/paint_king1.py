@@ -27,7 +27,7 @@ ROBE_GOLD_DEEPER = (0.76, 0.80, 0.82)   # the robe's gold bands, a little deeper
 BODY_EVEN, PATCH_DARK = 0.30, 0.0          # round 12: how much of the old map's own change of tone is kept; how brown the slow tarnish patches go (0.14 before)
 WEAR_BRIGHT, RECESS_DARK = 0.16, 0.80      # round 11: the high points rubbed brighter; how brown the recesses go
 SCRATCH_SETS, SCRATCH_PITCH, SCRATCH_TONE, SCRATCH_ROUGH = 7, 0.0045, 0.012, 0.012   # fine scratches: directions, metres between lines, their tone and their roughness
-GOLD_ROUGH_ADD8 = 22                   # the planes that face the fire take a brighter light
+GOLD_ROUGH_ADD8 = 10                   # the planes that face the fire take a brighter light
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.0                # the face's creases: brown, never black
 LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0030   # metres under the eye's middle where the lids meet, and the line's half width
@@ -83,13 +83,13 @@ EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its 
 HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.013, 0.0095, 0.00060   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
 HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.70, 0.060, 0.05    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
 LEAVES_ROW, LEAF_SHADE = 7, 0.2      # leaves in a row of the crown; how much of its light a leaf loses right beside the edge of the leaf that lies over it
-EYE_AO8 = 235                       # round 21: the balls' occlusion in the map (they held the old map's median, 92 of 255: the shader read a crease and the hall's light was cut to a third: dark eyes)
-EYE_ROUGHER8 = 30                   # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
+EYE_AO8 = 205                       # round 21: the balls' occlusion in the map (they held the old map's median, 92 of 255: the shader read a crease and the hall's light was cut to a third: dark eyes)
+EYE_ROUGHER8 = 12                   # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
 BAND_PROUD_MM, BEVEL_MM = 8.0, 12.0   # the gold bands' step above the stone and the bevel's width
 LAPIS_FLECK21 = 0.008                # round 21 (T-D: the lapis dark, with gold flecks): the share of the stone's texels that are a gold fleck (0.006 before)
 BAND_STONE22, BAND_STONE_ROUGH22, BAND_SPECK22, BAND_SPECK_SHARE22 = (70, 158, 150), 215, 0.0035, 0.12   # round 22: the crown band's stones: T-D's turquoise, matt, a speck's size in metres, the share of dark specks
 WRAP22_PHASE = 0.455                # round 22 (T-D, measured down its middle line: gold at the hem for 0.59 of a pitch, then the first lapis band; the eighth lies right under the wrists): the bands begin with gold at the hem (they began with lapis, and under the forearms stood gold)
-TD_LAPIS_SHARE = 0.43               # T-D: the lapis band's share of that pitch
+TD_LAPIS_SHARE = 0.455              # T-D: the lapis band's share of that pitch
 TD_RISE_1, TD_RISE_2 = 0.42, 0.20    # T-D: the V's rise = R1 * d + R2 * d^2 / a  (d sideways from the middle, a the robe's half width)
 log = {}
 

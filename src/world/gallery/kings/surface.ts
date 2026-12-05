@@ -149,11 +149,11 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // the gold alone (`paintContrast: 0`), the floor of roughness and the baked light's share in the mirror are raised,
   // and the enamel's gain brings the robe's blue to T-D's median from the front.
   left_1: {
-    exposure: 0.84,
+    exposure: 0.94,
     enamelSaturation: 0.8,
     enamelGain: 1.98,
     enamelRoughnessCap: 0.5,
-    contrast: 2.2,
+    contrast: 1.75,
     blueLift: 0.5,
     saturation: 1,
     finish: { roughnessFloor: 0.32, mirrorFill: 0.68, kneeStart: 0.33, kneeCeiling: 2.6, cavityFloor: 0.6, grainRoughness: 0.02, grainColour: 0.02, paintContrast: 0 },
