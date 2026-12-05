@@ -186,7 +186,7 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
     angularFreqRadPerSec: 1.35,
-    phaseOffsetRad: 3.7445, // walk-safe (|dx|=1.72m at tick 15111); -29.1 deg at still tick 54 (t=0.900s)
+    phaseOffsetRad: 4.1409, // walk-safe (|dx|=1.74m at tick 15111); -24.0 deg at still tick 54 (t=0.900s)
   },
   {
     id: 'bridge_pendulum_1',
@@ -201,7 +201,7 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
     angularFreqRadPerSec: 1.48,
-    phaseOffsetRad: 0.4859, // walk-safe (|dx|=1.58m at tick 15180); +29.1 deg at still tick 54 (t=0.900s)
+    phaseOffsetRad: 0.6060, // walk-safe (|dx|=1.64m at tick 15180); +28.0 deg at still tick 54 (t=0.900s)
   },
   {
     id: 'bridge_pendulum_2',
@@ -271,7 +271,7 @@ export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
     intensity: 21.5,
     distance: 18.0,
     decay: 1.68,
-    flameScale: 1.68,
+    flameScale: 1.92,
     createsPointLight: true,
   },
   {
@@ -283,7 +283,7 @@ export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
     intensity: 21.5,
     distance: 18.0,
     decay: 1.68,
-    flameScale: 1.68,
+    flameScale: 1.92,
     createsPointLight: true,
   },
 ];
