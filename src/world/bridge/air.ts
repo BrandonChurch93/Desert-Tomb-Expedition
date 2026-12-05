@@ -78,8 +78,8 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       vec3 col = mix(lowCol, highCol, smoothstep(0.16, 0.86, vUv.y));
       float alpha = hazeShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity * 1.08;
       if (alpha < 0.002) discard;
-      vec3 outRgb = min(col * alpha, vec3(0.84));
-      gl_FragColor = vec4(outRgb, min(alpha, 0.86));
+      vec3 outRgb = min(col * alpha, vec3(0.72));
+      gl_FragColor = vec4(outRgb, min(alpha, 0.84));
     } else if (vKind < 1.5) {
       // Kind 1: Soft warm radial glow around each far fire bowl (S06)
       vec2 d = (vUv - 0.5) * 2.0;
