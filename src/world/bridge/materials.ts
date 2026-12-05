@@ -39,10 +39,10 @@ export function createBridgeMaterials(
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
-    normalScale: new THREE.Vector2(0.46, 0.46),
-    color: 0xeae4dc,
-    roughness: 0.92,
-    metalness: 0.02,
+    normalScale: new THREE.Vector2(0.32, 0.32),
+    color: 0xe6d6c0,
+    roughness: 0.94,
+    metalness: 0.0,
     vertexColors: true,
     envMap,
     envMapIntensity: 0,
@@ -66,18 +66,18 @@ export function createBridgeMaterials(
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
-    normalScale: new THREE.Vector2(0.30, 0.30),
-    color: 0x363b46,
+    normalScale: new THREE.Vector2(0.28, 0.28),
+    color: 0x342c24,
     roughness: 0.95,
-    metalness: 0.02,
+    metalness: 0.0,
     envMap,
     envMapIntensity: 0,
   });
 
-  // Unlit neutral near-black pit walls (ZERO grazing firelight specular — Item D, S06: Pit_L/R_clear L* ~5.3, C* ~3.8)
+  // Deep abyss pit void floor/lower rock well below the descending ashlar wall courses (R24, S06)
   const shaftVoid = new THREE.MeshBasicMaterial({
     name: 'bridge_shaft_void',
-    color: 0x36322e,
+    color: 0x1a1510,
     vertexColors: true,
   });
 
@@ -87,9 +87,9 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
     normalScale: new THREE.Vector2(0.46, 0.46),
-    color: 0xd8dce0,
-    roughness: 0.88,
-    metalness: 0.02,
+    color: 0xcab69a,
+    roughness: 0.90,
+    metalness: 0.0,
     vertexColors: true,
     envMap,
     envMapIntensity: 0,
@@ -101,9 +101,9 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
     normalScale: new THREE.Vector2(0.46, 0.46),
-    color: 0xdce2ea,
-    roughness: 0.84,
-    metalness: 0.02,
+    color: 0xc8b498,
+    roughness: 0.88,
+    metalness: 0.0,
     vertexColors: true,
     envMap,
     envMapIntensity: 0,
@@ -166,16 +166,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Heavy dark forged bronze pendulum blades with bright raised gold rays & fire-catching honed rim (Item A & F, S06)
+  // Heavy dark forged bronze pendulum blades: metallic dark bronze catching warm firelight on carved relief & cutting bevel (R24, S06)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     normalMap: atlas.bladeBronze.normalMap,
-    normalScale: new THREE.Vector2(0.95, 0.95),
-    color: 0xd8cfc4,
-    roughness: 0.99,
-    metalness: 0.18,
+    normalScale: new THREE.Vector2(0.70, 0.70),
+    color: 0xc8b8a0,
+    roughness: 0.56,
+    metalness: 0.46,
     envMap,
     envMapIntensity: 0,
   });
@@ -326,7 +326,7 @@ export function createBridgeMaterials(
     fireBowlBronze.envMapIntensity = 0.85 * f;
     forgedIron.envMapIntensity = 0.46 * f;
     dustMote.opacity = 0.84 * Math.min(1, f);
-    cobweb.opacity = 0.22 * Math.min(1, f);
+    cobweb.opacity = 0.40 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [

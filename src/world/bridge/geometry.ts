@@ -752,68 +752,57 @@ export function buildBridgeGeometry(
         const vx = posAttr.getX(i);
         const vy = posAttr.getY(i);
         const vz = posAttr.getZ(i);
-        // Chasm walls plunge steeply into pure black at the deck lip so pit walls stay near-black (Item D, S06)
+        // Ashlar wall courses visibly descend into the dark pit, fading smoothly from -2.8 m to black at -6.2 m (R24 Item 5, S06)
         const pitFactor =
-          vy >= -2.75
+          vy >= -2.80
             ? 1.0
-            : vy <= -3.45
+            : vy <= -6.20
               ? 0.0
-              : Math.pow((vy - -3.45) / 0.70, 2.8);
-        // Smooth gentle upper fade (never crushes Wall_L_above; lets fires' own distance falloff shape the upper sandstone — Item A, S06)
+              : Math.pow((vy - -6.20) / 3.40, 2.25);
+        // Walls fall smoothly to dark toward the ceiling (R24 Item 2, S06)
         const topFactor =
-          vy <= 0.25
+          vy <= 0.10
             ? 1.0
-            : vy >= 3.60
-              ? 0.96
-              : 0.96 + 0.04 * Math.pow((3.60 - vy) / 3.35, 1.15);
-        // Natural distance falloff: lets warm far firelight fall off cleanly toward camera while keeping near wall darks (<L*20 ~50-55%, C* ~14.5-15.3, S06)
-        const nearT = Math.max(0, Math.min(1, (vz + 61.5) / 7.5)); // 0 at far wall (-61.5), 1 at near threshold (-54.0)
-        const nearFactor = 3.16 * Math.pow(1.0 - nearT * 0.44, 1.14);
-        // Smooth ramp on the far-left fire-adjacent wall (z < -58.0, y < -0.16) keeps W_far_L & W2 within +-8 of S06 while Wall_L_above (vy up to +0.38) stays bright
+            : vy >= 3.20
+              ? 0.14
+              : 0.14 + 0.86 * Math.pow((3.20 - vy) / 3.10, 1.45);
+        // Natural distance falloff from the two far fire bowls toward the near threshold
+        const nearT = Math.max(0, Math.min(1, (vz + 61.5) / 7.5));
+        const nearFactor = 2.65 * Math.pow(1.0 - nearT * 0.46, 1.15);
         const farLeftYMask = vy <= -0.46 ? 1.0 : vy >= -0.16 ? 0.0 : (-0.16 - vy) / 0.30;
         const farLeftDamp =
-          vx < -2.40 && vz < -58.0 ? 1.0 - 0.94 * farLeftYMask * Math.min(1, (-58.0 - vz) / 2.2) : 1.0;
-        // Strong shadow in the lower half of the near walls dropping into the pit (keeps side fifths <L*20 within R21 bounds of 55%/50% +-8pp)
+          vx < -2.40 && vz < -58.0 ? 1.0 - 0.82 * farLeftYMask * Math.min(1, (-58.0 - vz) / 2.2) : 1.0;
+        // Shadow in the lower near walls dropping smoothly into the pit
         const nearLowDark =
-          vz > -61.5 && vy < -0.25 && vy >= -3.6
-            ? 1.0 - 0.96 * Math.min(1, (vz + 61.5) / 5.0) * Math.pow(Math.min(1, (-0.25 - vy) / 2.45), 1.02)
+          vz > -61.5 && vy < -0.40 && vy >= -6.20
+            ? 1.0 - 0.72 * Math.min(1, (vz + 61.5) / 5.5) * Math.pow(Math.min(1, (-0.40 - vy) / 3.40), 1.15)
             : 1.0;
-        // Analytic distance to the same-side fire bowl point (+/-2.10, -2.44, -64.20); prevents fire-adjacent wall clip and keeps W2 within R22 bounds
+        // Fire-pool wrap around the two far fire bowls (+/-2.10, -2.56, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
-        const dFire = Math.hypot(vx - fireX, (vy - -2.44) * 0.95, vz - -64.20);
+        const dFire = Math.hypot(vx - fireX, (vy - -2.56) * 0.95, vz - -64.20);
         const firePool =
-          Math.abs(vx) > 2.40 && dFire < 3.80
-            ? 0.20 + 0.80 * Math.pow(Math.max(0, dFire / 3.80), 0.78)
+          Math.abs(vx) > 2.40 && dFire < 3.60
+            ? 0.28 + 0.72 * Math.pow(Math.max(0, dFire / 3.60), 0.75)
             : 1.0;
         // Soot plume rising above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
         const sootPlume =
           Math.abs(vx) > 2.40 && vy > -1.4 && vy < 2.6 && dzFire < 1.60
-            ? 1.0 - 0.14 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 4.0) * Math.PI)
+            ? 1.0 - 0.16 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 4.0) * Math.PI)
             : 1.0;
         // Dark rough stone facing on the near doorway jambs (R18: strictly at |x| >= 1.400 m)
-        const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.18 : 1.0;
-        // Natural fire-bounce balance across upper-left and right sandstone walls
-        const upperLeftLift = vx < -2.40 && vy > -0.45 && vz > -60.2 ? 1.24 : 1.0;
-        const rightWallLift = vx > 2.40 && vy > -1.20 ? 1.20 : vx > 2.40 ? 1.04 : 1.0;
+        const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.22 : 1.0;
+        // Balanced left/right warm wall illumination
+        const upperLeftLift = vx < -2.40 && vy > -0.45 && vz > -60.2 ? 1.16 : 1.0;
+        const rightWallLift = vx > 2.40 && vy > -1.20 ? 1.12 : vx > 2.40 ? 1.02 : 1.0;
         const f = pitFactor * topFactor * nearFactor * farLeftDamp * nearLowDark * firePool * sootPlume * nearJambDark * upperLeftLift * rightWallLift;
-        // Height-weighted cool shadow: lower near walls & upper ceiling zone stay cooler (Top quarter C* <= 27.4, Item E),
-        // while far-right fire-adjacent wall stays warmly fire-lit (Item C & F: W_far_R C* toward 45.35)
-        const upperWarmMask = vy > -0.40 ? Math.max(0.70, 1.0 - Math.min(1, (vy + 0.40) / 1.4) * 0.30) : 1.0;
-        const topQuarterCool = vy > 0.25 ? Math.min(3.10, (vy - 0.25) * 2.10) : 0;
-        const farRightWarm = vx > 2.40 && vz < -59.0 && vy > -2.50 && vy < 0.20 ? 0.62 * Math.min(1, (-59.0 - vz) / 2.2) : 0;
-        const shadeCap = vy > 0.25 ? 3.40 : 1.68;
-        const shadeCool = Math.max(
-          0,
-          Math.min(shadeCap, Math.pow(nearT, 0.52) * 1.42 * upperWarmMask + (vy < -1.80 ? 0.42 : 0) + topQuarterCool - farRightWarm),
-        );
-        const inPitZone = vy < -2.65;
-        const rMul = inPitZone ? 0.02 : Math.max(0.10, 1.03 - shadeCool * 0.63);
-        const gMul = inPitZone ? 0.18 : Math.max(0.36, 0.90 - shadeCool * 0.24);
-        const bMul = inPitZone ? 1.15 : 0.84 + shadeCool * 1.85;
-        colors[i * 3] = Math.min(2.95, f * rMul);
-        colors[i * 3 + 1] = Math.min(2.95, f * gMul);
-        colors[i * 3 + 2] = Math.min(3.15, f * bMul);
+        // Pure warm sand-brown sandstone shading (ZERO purple-grey blue shift — R24 Item 2, S06)
+        const rMul = 1.02;
+        const gMul = 0.88;
+        const bMul = 0.68;
+        colors[i * 3] = Math.min(2.60, f * rMul);
+        colors[i * 3 + 1] = Math.min(2.30, f * gMul);
+        colors[i * 3 + 2] = Math.min(1.85, f * bMul);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
@@ -931,9 +920,9 @@ export function buildBridgeGeometry(
     // Transverse rough dark rock cliff walls under far ledge (z = -63.48) and near ledge (z = -56.02)
     buildRoughPitFace(5.48, 12.0, 0.08, 12, 10, 1, 0, -9.55, -63.48, 'z', 1);
     buildRoughPitFace(5.48, 12.0, 0.08, 12, 10, 1, 0, -9.55, -56.02, 'z', -1);
-    // Lower side abyss rock liners below y = -5.20 plunging into black
-    buildRoughPitFace(0.08, 10.3, 7.5, 1, 10, 12, -2.72, -10.35, -59.75, 'x', 1);
-    buildRoughPitFace(0.08, 10.3, 7.5, 1, 10, 12, 2.72, -10.35, -59.75, 'x', -1);
+    // Lower side abyss rock liners below y = -6.00 plunging into black so ashlar wall courses descend visibly into the pit (R24 Item 5)
+    buildRoughPitFace(0.08, 10.3, 7.5, 1, 10, 12, -2.72, -11.15, -59.75, 'x', 1);
+    buildRoughPitFace(0.08, 10.3, 7.5, 1, 10, 12, 2.72, -11.15, -59.75, 'x', -1);
 
     const geo = mergeGeometryParts(parts);
     // Rough dark stone faces under the ledges & along pit sides fading smoothly into black with depth (Item 7, S06)
@@ -1070,12 +1059,11 @@ export function buildBridgeGeometry(
             ? 1.0 - 0.64 * Math.min(1, Math.abs(vx) / 2.5)
             : 1.0 - 0.20 * Math.min(1, Math.abs(vx) / 2.5)
           : 1.0;
-        const f = inGap ? 0.14 : isNear ? 1.56 * cornerDark : 0.98;
-        const leftCornerCool = isNear && vx < -1.2 ? 0.62 : 1.0;
-        // Neutral-warm shadowed grey-brown near ledge (Item E, S06: Ledge_near L* 34.2 +-3, C* 14.4 +-4, hue 55 +-6)
-        lCol[i * 3] = f * (isNear ? 0.45 * leftCornerCool : 0.98);
-        lCol[i * 3 + 1] = f * (isNear ? 0.72 : 0.98);
-        lCol[i * 3 + 2] = f * (isNear ? 1.50 / leftCornerCool : 1.02);
+        const f = inGap ? 0.14 : isNear ? 1.18 * cornerDark : 0.98;
+        // Warm cracked sandstone front ledge matching S06 (ZERO blue-grey tint — R24 Item 7)
+        lCol[i * 3] = f * (isNear ? 1.06 : 0.98);
+        lCol[i * 3 + 1] = f * (isNear ? 0.88 : 0.96);
+        lCol[i * 3 + 2] = f * (isNear ? 0.66 : 0.88);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
     }
@@ -1106,13 +1094,13 @@ export function buildBridgeGeometry(
       for (let i = 0; i < fPos.count; i++) {
         const fx = Math.abs(fPos.getX(i));
         const fy = fPos.getY(i);
-        // Darken inner doorway passage reveals; soft golden-neutral upper far wall lifting Top_middle L* while lowering C* (Item B)
+        // Darken inner doorway passage reveals; warm far wall falls smoothly into shadow above the lintel so NOTHING clips to white (R24 Item 3, S06)
         const inPassage = fx < 0.65 && fy < -1.22;
-        const upperWarm = fy > -0.60 ? Math.max(1.06, 1.56 - Math.max(0, fy + 0.60) * 0.08) : 1.18;
-        const v = inPassage ? 0.12 : upperWarm;
-        fCol[i * 3] = v * (inPassage ? 1.0 : 1.04);
-        fCol[i * 3 + 1] = v * (inPassage ? 1.0 : 0.98);
-        fCol[i * 3 + 2] = v * (inPassage ? 1.0 : 0.88);
+        const upperFall = fy <= 0.20 ? 0.92 : Math.max(0.18, 0.92 - (fy - 0.20) * 0.24);
+        const v = inPassage ? 0.12 : upperFall;
+        fCol[i * 3] = v * (inPassage ? 1.0 : 1.02);
+        fCol[i * 3 + 1] = v * (inPassage ? 1.0 : 0.90);
+        fCol[i * 3 + 2] = v * (inPassage ? 1.0 : 0.72);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(fCol, 3));
     }
@@ -1557,13 +1545,16 @@ export function buildBridgeGeometry(
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      // Torn cobweb veils tucked into BOTH lower corners against the near jambs & near ledge (strictly |x| >= 0.96, NONE across walkable opening — S06)
-      { pos: [-1.42, -3.14, -54.05], rot: [0.08, 0.58, -0.10], size: [0.88, 0.72] },
-      { pos: [1.42, -3.14, -54.05], rot: [0.08, -0.58, 0.10], size: [0.88, 0.72] },
-      { pos: [-1.72, -3.02, -54.48], rot: [0.10, 0.72, -0.18], size: [0.76, 0.66] },
-      { pos: [1.72, -3.02, -54.48], rot: [0.10, -0.72, 0.18], size: [0.76, 0.66] },
-      // Visible lower-left cobweb tucked in the left wall/ledge corner (matches S06 lower-left web, 0 extra draw calls)
-      { pos: [-1.62, -3.10, -55.12], rot: [0.08, 0.62, -0.14], size: [0.86, 0.68] },
+      // Torn cobweb veils draped in BOTH bottom corners (wall-to-near-ledge) matching S06 (R24 Item 7, strictly |x| >= 0.96)
+      { pos: [-1.42, -3.14, -54.05], rot: [0.08, 0.58, -0.10], size: [0.92, 0.76] },
+      { pos: [1.42, -3.14, -54.05], rot: [0.08, -0.58, 0.10], size: [0.92, 0.76] },
+      { pos: [-1.76, -3.00, -54.62], rot: [0.10, 0.70, -0.18], size: [0.88, 0.74] },
+      { pos: [1.76, -3.00, -54.62], rot: [0.10, -0.70, 0.18], size: [0.88, 0.74] },
+      // Prominent foreground bottom-left and bottom-right corner cobwebs visible in both old & new fit cameras (S06)
+      { pos: [-1.72, -3.06, -55.35], rot: [0.10, 0.60, -0.16], size: [1.05, 0.84] },
+      { pos: [1.72, -3.06, -55.35], rot: [0.10, -0.60, 0.16], size: [1.05, 0.84] },
+      { pos: [-2.12, -2.92, -55.85], rot: [0.12, 0.72, -0.22], size: [0.94, 0.78] },
+      { pos: [2.12, -2.92, -55.85], rot: [0.12, -0.72, 0.22], size: [0.94, 0.78] },
       // Sparse upper far-corner veils near the painted columns
       { pos: [-2.22, 0.42, -62.2], rot: [-0.14, 0.62, 0.16], size: [0.82, 0.72] },
       { pos: [2.22, 0.42, -62.2], rot: [-0.14, -0.62, -0.16], size: [0.82, 0.72] },

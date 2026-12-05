@@ -158,8 +158,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     (l): l is THREE.PointLight => l !== null,
   );
 
-  // Soft broad warm overhead shaft spotlight from S06's ceiling slot: illuminates golden far wall & deck without bleaching T1_slot (Item B)
-  const shaftOverheadLight = new THREE.SpotLight(0xfff0dc, 34.0, 18.0, 0.66, 0.92, 1.34);
+  // Soft broad warm overhead shaft spotlight from S06's ceiling slot: illuminates golden far wall & deck without clipping white (R24)
+  const shaftOverheadLight = new THREE.SpotLight(0xffe2b4, 24.0, 18.0, 0.68, 0.94, 1.38);
   shaftOverheadLight.name = 'bridge_shaft_overhead_light';
   shaftOverheadLight.position.set(0.0, 4.35, -64.1);
   shaftOverheadLight.target.position.set(0.0, -3.45, -61.2);
