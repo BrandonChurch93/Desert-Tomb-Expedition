@@ -25,9 +25,9 @@ LAPIS_ROUGH8 = 112                   # the stone polished but not wet (it stood 
 GOLD_TINT = (0.93, 0.975, 0.80)        # nearer yellow: at gallery.look the gold's green over red stood at 0.44-0.54 where the LOOK key has 0.52-0.58 and T-D 0.65 (round 8 had it at 1.0, 0.87, 0.68: orange copper)
 ROBE_GOLD_DEEPER = (0.97, 0.93, 0.77)   # the robe's gold bands, a little deeper than the body's gold (they stood cream under the fire in gallery.test)
 BODY_EVEN, PATCH_DARK = 0.30, 0.0          # round 12: how much of the old map's own change of tone is kept; how brown the slow tarnish patches go (0.14 before)
-WEAR_BRIGHT, RECESS_DARK = 0.13, 0.68      # round 11: the high points rubbed brighter; how brown the recesses go
+WEAR_BRIGHT, RECESS_DARK = 0.16, 0.80      # round 11: the high points rubbed brighter; how brown the recesses go
 SCRATCH_SETS, SCRATCH_PITCH, SCRATCH_TONE, SCRATCH_ROUGH = 7, 0.0045, 0.022, 0.030   # fine scratches: directions, metres between lines, their tone and their roughness
-GOLD_ROUGH_ADD8 = -14                  # the planes that face the fire take a brighter light
+GOLD_ROUGH_ADD8 = -30                  # the planes that face the fire take a brighter light
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
 LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0030   # metres under the eye's middle where the lids meet, and the line's half width
@@ -42,6 +42,7 @@ LID_AT, LID_EDGE_LINE = 1.60, 0.72                    # the upper lid's edge ove
 IRIS_DARK, ARM_EVEN, ARM_FLAT = 0.0, 0.25, 0.85   # round 13 (T-D: the eyes are the face's gold, large and lidded, with no dark iris): how much of the dark iris is laid; the near upper arm's streaks: how much of the old map's change of tone is kept on the upper arms, and how much of the old normal map's relief is laid flat there
 BROW_LINE, EYE_EDGE = 0.22, 0.72    # round 11: how brown the cut under the brow and the eye's edge under its lids go
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
+UPPER_BODY_LIGHT_FLAT = 0.8            # round 17: how far the upper body's baked light is drawn toward one value
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 COLLAR_GRAIN = 0.13
 INLAY_ROW = 0.011                                     # round 16: metres from one row of stones to the next
@@ -867,7 +868,10 @@ for sh in sheets['sheets']:
     bare_log.append({'sheet': sh['file'], 'was': own[bmix[:, 0] > 0.9].mean(0).round(4).tolist(), 'cloth': cloth[bmix[:, 0] > 0.9].mean(0).round(4).tolist()})
     img[br, bc] = rgbm_encode(own * (1 - bmix) + cloth * bmix, meta['range'])
     lin_u = rgbm_decode(img, meta['range'])[ur, uc]
-    img[ur, uc] = rgbm_encode((lin_u[unb] * uw[..., None]).sum(1), meta['range'])
+    up_ev = (lin_u[unb] * uw[..., None]).sum(1)
+    up_flat = np.median(up_ev[up_ev.sum(1) >= np.median(up_ev.sum(1))], 0)[None]     # round 17: the chest's patchy noise was texels shared by small islands of far places; the upper body's light is drawn toward one value (its lit half's median), so a shared texel holds near the same light for both
+    img[ur, uc] = rgbm_encode((1 - UPPER_BODY_LIGHT_FLAT) * up_ev + UPPER_BODY_LIGHT_FLAT * up_flat, meta['range'])
+    img[colr, colc] = rgbm_encode((1 - UPPER_BODY_LIGHT_FLAT) * cref + UPPER_BODY_LIGHT_FLAT * up_flat, meta['range'])
     img[lr, lc] = rgbm_encode(leaf, meta['range'])
     img[rr, rc] = rgbm_encode(rob, meta['range'])
     Image.fromarray(img, 'RGBA').save(OUT + '/' + sh['file'], compress_level=9)

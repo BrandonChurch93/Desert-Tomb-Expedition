@@ -35,9 +35,9 @@ TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.04, 1.47   # T-D: the crown'
 FEET_GROW = (1.10, 1.72, 1.58)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
 BEAD_GROW = 1.35
 WRIST_AT, ELBOW_AT, ARM_REACH = 0.225, 0.575, 0.85   # metres along the skin from a fist: the wrist, the elbow, and where the arm ends at the shoulder
-EAR_ROOT, EAR_KEEP = 0.200, 0.55                     # metres from the middle line where an ear begins; how much of its standing-out is kept
+EAR_ROOT, EAR_KEEP = 0.200, 0.66                     # metres from the middle line where an ear begins; how much of its standing-out is kept
 JAW_ROUNDER = 1.00                                   # the lower face, across
-NECK_SHORTER, NECK_SLIMMER = -0.012, 1.04             # round 10: the head sat low on the shoulders (the chin 0.25 of the height down, the shoulders at 0.28); T-D: chin 0.236, the collar's top 0.268
+NECK_SHORTER, NECK_SLIMMER = 0.025, 1.04             # round 10: the head sat low on the shoulders (the chin 0.25 of the height down, the shoulders at 0.28); T-D: chin 0.236, the collar's top 0.268
 SHOULDERS_SQUARER = 0.08                             # metres the shoulders' points rise: T-D's shoulder line is level (0.133 of the height each side at 0.295 down); his fell 0.045 of the height from the neck to the arm
 # T-D's head by its outline (round 10): half widths of the skull without the ears, in metres, at heights of his own face (y); the jaw closes to the chin and the neck is 0.113 m each side
 HEAD_Y = (0.154, 0.07, -0.0175, -0.0875, -0.1435, -0.175)
@@ -46,11 +46,13 @@ BROW_Z, BROW_DY = (-0.052, -0.030, 0.0, 0.030, 0.060, 0.092), (0.027, 0.033, 0.0
 BROW_PROUD, BROW_CUT, LID_RIM = 0.0016, 0.0008, 0.0030   # metres: the brow stands proud as a band; the line cut under it; the lids' rim round the eye
 LIPS_TALLER, MOUTH_CORNERS_UP = 0.42, 0.004                             # the lips' height about their own line, as a share; metres the mouth's corners are lifted
 MOUTH_WIDER, LIP_FULLER, LIP_LINE_IN, CHEEK_ROUNDER = 0.78, (0.0095, 0.0105), 0.0035, 0.009   # the mouth across; metres the upper and the lower lip come forward; the line between them pressed in; the cheeks
-NECK_HALF = 0.130                                    # round 17 (T-D: a longer, thinner neck): 0.147 before
+NECK_HALF = 0.139                                    # round 17 (T-D: a longer, thinner neck): 0.147 before; 0.130 tried and measured thinner than T-D's (0.072 of the height against 0.082)
 EAR_TALLER, EAR_FORWARD = 0.98, 0.030                # round 17 (T-D: larger ears, further forward, lying flat): the ears' height about their middle (0.75 before), metres they come forward
 # round 17 (T-D: narrow, heavy-lidded, carved, calm eyes; his: wide open, with a drawn ring): the upper lid comes down over the ball, a crease is cut over it, the lower lid rises a little
-UNDER_LIP_IN17, CHIN_FORWARD17 = 0.0035, 0.0080
+UNDER_LIP_IN17, CHIN_FORWARD17 = 0.0050, 0.0080
 MOUTH_TO_ROW17, LIP_CUT_FILL17 = 1.0, 0.0085    # round 17: how much of the way to T-D's row the mouth is raised; metres the cut between the lips is filled
+EYE_BIG17, EYE_HOLD17, LIPS_TALL17 = (1.30, 1.20), 0.55, 1.45   # round 17: the eyes taller and longer about their middles; how far toward the nose the point held lies (of the half width); the lips taller about their parting
+EYE_RING_EASE17 = 14                   # round 17: steps by which the ring under and beside each eye is eased away
 LIP_EDGE_BEHIND17 = 0.019              # round 17: metres behind the lips' front within which the parting's edges are looked for
 LID_DROP, LID_LOWER_UP, LID_HEAVY, LID_CREASE, LID_CREASE_OVER, BALL_FORWARD17 = 0.0060, 0.0015, 0.0045, 0.0040, 0.0190, 0.0010
 FACE_NECK_ROW = -0.300                               # round 17: the face is longer (the chin lower); the neck under it takes that up, down to this row
@@ -66,7 +68,7 @@ LID_LINE_AT, LID_UPPER_PROUD, LID_LOWER_BACK = 0.28, 0.0040, 0.0   # the closed 
 SHOULDER_SOFT_FROM, SHOULDER_SOFT_STEPS = 0.36, 24    # metres from his middle line where the shoulders' easing begins; its steps
 SHOULDERS_BROADER, ARMS_FULLER = 1.19, 1.16          # round 12 (T-D: slim, the arms slender): 1.14 and 1.24 before. T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
 ARM_OVER, ARM_UNDER = 0.075, -0.022                  # round 17: metres the arm that lies over stands forward, and the one under it back, where they cross (0.035 and -0.01: the wrists stood inside each other)
-ELBOW_IN = 0.120                                     # round 17 (T-D: wide round shoulders, the upper arms hanging near upright): metres the elbows come in toward the middle line
+ELBOW_IN = 0.065                                     # round 17 (T-D: wide round shoulders, the upper arms hanging near upright): metres the elbows come in toward the middle line
 ELBOW_DOWN = 0.18                                    # round 13: metres the elbows come down (T-D: the forearms rise about 35 degrees from the elbows and cross in an X at mid-chest; his lay near level at the belly)
 TD_FIST_OUT, FIST_DROP = 0.038, -0.06                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
 FISTS_BACK = 0.05                                    # metres: the fists and the forearms lie this much closer on the chest (in profile they stood a third of a metre before it)
@@ -89,28 +91,29 @@ BASE_FACE = True
 WRIST_SLIM, WRIST_SLIM_REACH = 0.25, 0.30           # round 15: how much slimmer the forearm is at the wrist, and over what length up the forearm that fades
 SHOULDER_ROUND_STEPS = 14                            # round 15: pairs of easing and filling steps on the shoulders and upper arms (rounder, no hard edges; the breadth is kept)
 BASE_HANDS = False                                   # round 15 trial: the MPFB base's own hands (filled out in 3c), no built fists
-BASE_HEAD_W, BASE_JAW_W, BASE_JAW_Y = 0.955, 1.035, -0.10   # the head across, of the base's; the jaw across at the mouth's level over that; where (the base's own y)
+BASE_HEAD_W, BASE_JAW_W, BASE_JAW_Y = 0.985, 0.995, -0.10   # the head across, of the base's; the jaw across at the mouth's level over that; where (the base's own y)
 EYE_SQUASH, EYE_WIDER, EYE_SQ_REACH, EYE_DOME_FROM, EYE_DOME_KEEP, EYE_BACK = 0.80, 1.50, (0.040, 0.075), 0.020, 0.55, -0.002
 MOUTH_NARROW, NOSE_NARROW, LIPS_FULLER, LIPS_FORWARD = 0.86, 0.78, 0.45, 0.002
 CHIN_ROUND, CHIN_FORWARD, MOUTH_CORNER_UP, JAW_CORNER_ROUND = 0.36, 0.017, 0.0045, 0.42   # the face's lower third: narrower toward a small round chin, the chin forward under the lips, the mouth's corners a little up, the jaw's lower corners eased (T-D: a small round chin, a mouth at rest with lifted corners)
 # round 16 (T-D: a young smooth oval face, almond eyes with lids, a narrow nose, a small full mouth, a smooth neck; his: the eyes lay 38 mm behind the brow, the nose's root in a notch)
 EYE_REGION_FORWARD, BROW_BACK, NOSE_ROOT_FORWARD, FACE_SMOOTH_STEPS, NECK_SMOOTH_STEPS = 0.012, 0.005, 0.011, 10, 40
-BALL_FILL, LIPS_SHUT_REACH, LIP_UPPER_FULL, LIP_LOWER_FULL, LIP_LINE_IN16 = 1.17, 0.034, 0.0075, 0.0085, 0.0010
+BALL_FILL, LIPS_SHUT_REACH, LIP_UPPER_FULL, LIP_LOWER_FULL, LIP_LINE_IN16 = 1.17, 0.034, 0.0100, 0.0110, 0.0010
 MUZZLE_BACK16 = 0.011                                # metres the mouth's region is set back
 LIP_CORNER_UP16, LIP_BOW_DOWN16, CHIN_ARC16 = 0.0055, 0.0018, 0.026   # metres: the lips' corners up, the middle of their line down, the chin's sides up into an arc   # the eye's ball grown across and up so that it fills the lids' opening; metres over which the parted lips are brought together; the upper and the lower lip forward; the line between them pressed in   # metres the eyes with their lids come forward; the brow over them goes back; the nose's bridge comes forward at its root; pairs of easing and filling steps on the cheeks, the brow and the temples; on the neck
 BASE_ROWS_TD = (0.300, 0.079, -0.002, -0.069, -0.125, -0.158, -0.214)        # T-D's rows (round 13, by code): under the crown, the brow's top, the lower lid's foot, the nose's foot, the lips' line, the crease, the chin's edge
-COLLAR_TOP_DOWN = 0.505                              # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
+COLLAR_TOP_DOWN = 0.470                              # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
 # round 13, T-D measured by code down three strips through the first figure's collar (rows 485 to 552 of the sheet at the middle, the figure 1294 rows
 # high): it is 0.052 of the height from its top edge to its foot at the front (his was 0.066), its top edge lies 0.309 of the height under the tips at the
 # front's middle (his 0.278) and it rises to the neck's foot at the sides; its bands, from the neck: lapis 0.0058 of the height, red 0.0077, turquoise
 # 0.0077, lapis 0.0093, the gold between them 0.0035 to 0.006. The bands' edges as shares of its length:
 COLLAR_BANDS_TD = (0.03, 0.177, 0.259, 0.373, 0.483, 0.621, 0.745, 0.94)   # round 14 (T-D: narrow, even bands between thin gold rims; his gold lines were 0.06 to 0.135 of the collar's length): the gold rims 0.03 to 0.06
-COLLAR_FRONT_DOWN, COLLAR_FRONT_HALF_ANGLE, COLLAR_FRONT_FLAT = 0.085, 1.75, 0.0   # metres down its own slope the collar begins at the front's middle; and the angle to each side over which that fades to none
+COLLAR_FRONT_DOWN, COLLAR_FRONT_HALF_ANGLE, COLLAR_FRONT_FLAT = 0.050, 1.75, 0.0   # metres down its own slope the collar begins at the front's middle; and the angle to each side over which that fades to none
 COLLAR_START_SINK = 0.05                              # metres the collar's inner edge may lie under that level where the shoulder's own skin is lower
 COLLAR_STEEPER_BEHIND = 18.0                          # degrees more it may fall over the shoulders' edge and the back (it stood off the shoulder's fall as a lip)
 COLLAR_EVEN_STEPS = 24                                 # steps the collar's lines are evened round the neck
 COLLAR_TUCK = 0.007                                    # metres the skin lies under the collar's stones at the least
-COLLAR_GOLD_PROUD, COLLAR_STONE_RELIEF = 0.0018, 0.10    # round 12: metres the gold between the bands stands over the stones; how much of the stones' own relief is kept
+COLLAR_SHOULDER_FLAT17 = 0.92
+COLLAR_GOLD_PROUD, COLLAR_STONE_RELIEF = 0.0045, 0.10    # round 12: metres the gold between the bands stands over the stones; how much of the stones' own relief is kept
 COLLAR_RELIEF = 0.22                                  # round 11: how much of the bands' own relief is kept (it stood off the chest as a plate with a thick edge and tubes in the outer band)
 COLLAR_LIFT, COLLAR_FLATTEST, COLLAR_STEEPEST = 0.010, 2.0, 68.0   # metres it clears the skin by; its slope's limits in degrees under the level
 COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.195, 0.0, 0.75   # T-D (round 10): a round collar, the same breadth all round: to 0.11 of the height at the shoulders and 0.335 of the height down at the front; no V
@@ -1267,6 +1270,35 @@ else:
     _mv = (_ws > 1e-3)
     G[_mv] = _Pf[wid0[_mv]]
     log['face_r16'] = {'eye_region_forward_m': EYE_REGION_FORWARD, 'brow_back_m': BROW_BACK, 'nose_root_forward_m': NOSE_ROOT_FORWARD, 'smooth_steps': FACE_SMOOTH_STEPS, 'smooth_vertices': int(_mv.sum()), 'smooth_largest_move_m': float(np.linalg.norm(_Pf - _bf, axis=1).max())}
+    # round 17, measured beside T-D's head: his eyes are 0.26 of the face across and a fifth as open under the lid; mine stood 0.19 across and a ninth open; his lips take 0.19 of the face's height, mine 0.09.
+    # Each eye and its lids grow about the eye's own middle (the inner corner near held), and the lips grow taller about their parting.
+    for _mb, e_ in zip(EYE_BALLS, log['eyes']):
+        _mid = (G[_mb].min(0) + G[_mb].max(0)) / 2
+        _hw, _sg = float(np.ptp(G[_mb, 2]) / 2), float(np.sign(_mid[2] - cz))
+        _r = np.hypot((G[:, 1] - _mid[1]) / 0.020, (G[:, 2] - _mid[2]) / max(_hw, 0.03))
+        _w = head_sel * ss(front_x - 0.12, front_x - 0.08, G[:, 0]) * (1 - ss(1.10, 2.2, _r))
+        _zc = _mid[2] - _sg * EYE_HOLD17 * _hw
+        G[:, 1] += _w * (EYE_BIG17[0] - 1) * (G[:, 1] - _mid[1])
+        G[:, 2] += _w * (EYE_BIG17[1] - 1) * (G[:, 2] - _zc)
+        e_['middle'] = G[_mb].mean(0).tolist()
+    # the ring the lower lid's roll and the rim left round each eye (it read as goggles): eased away under and beside the eye; the crease over the lid stays
+    _wr = np.zeros(len(G))
+    for _mb, e_ in zip(EYE_BALLS, log['eyes']):
+        _mid = (G[_mb].min(0) + G[_mb].max(0)) / 2
+        _hw = float(np.ptp(G[_mb, 2]) / 2)
+        _r = np.hypot((G[:, 1] - _mid[1]) / 0.024, (G[:, 2] - _mid[2]) / max(_hw, 0.03))
+        _wr = np.maximum(_wr, head_sel * ~_mb * ss(front_x - 0.12, front_x - 0.08, G[:, 0]) * ss(0.95, 1.25, _r) * (1 - ss(2.3, 3.0, _r)) * (1 - ss(0.002, 0.014, G[:, 1] - _mid[1])))
+    for _mb in EYE_BALLS:
+        _wr = _wr * ~_mb
+    _Pf = G[first0].copy(); _wf = np.zeros(len(_Pf)); np.maximum.at(_wf, wid0, _wr)
+    for _ in range(EYE_RING_EASE17):
+        _Pf = _Pf + 0.5 * _wf[:, None] * (wavg(_Pf) - _Pf)
+    _mv = (_wr > 1e-3)
+    G[_mv] = _Pf[wid0[_mv]]
+    _dz = G[:, 2] - cz
+    _wl = _fz * np.clip(1 - (_dz / 0.075) ** 2, 0, 1) * (1 - ss(0.016, 0.040, np.abs(G[:, 1] - LIP_LINE_Y)))
+    G[:, 1] += _wl * (LIPS_TALL17 - 1) * (G[:, 1] - LIP_LINE_Y)
+    log['features_r17'] = {'eye_big': list(EYE_BIG17), 'eye_hold': EYE_HOLD17, 'lips_tall': LIPS_TALL17}
 # the robe's top comes down to the elbows (T-D: the chest and the crossed arms are bare gold; the robe begins under them)
 R_ = robe['POSITION']
 robe_P_old = R_.copy()
@@ -1630,6 +1662,7 @@ is_g_[len(CQ) - n_cg_:] = 1.0
 # round 14 (ripples by the neck): the gold kept 22% of its old relief and the stones 10%; by the neck, where the old collar stood 30 mm off its own
 # line, the gold rims then stood 5 mm clear of the stones as flaps with a dark slit under each. The gold stands 2 to 3 mm over the stones everywhere.
 rel_ = (COLLAR_STONE_RELIEF * off + np.minimum((COLLAR_RELIEF - COLLAR_STONE_RELIEF) * off, 0.0010)) * is_g_ + COLLAR_GOLD_PROUD * is_g_ + (COLLAR_STONE_RELIEF * off) * (1 - is_g_)
+rel_ = rel_ * (1 - COLLAR_SHOULDER_FLAT17 * ss(0.85, 1.30, np.abs(np.arctan2(np.sin(c_th), np.cos(c_th)))))   # round 17: over the shoulders' tops the raised rims stood off as torn flaps; there the collar lies flat
 new_ro = along(RHOs) + rel_ * -t_y / t_n
 new_y = along(Ys) + rel_ * t_r / t_n
 log['collar_gold_proud'] = {'gold_vertices': n_cg_, 'proud_m': COLLAR_GOLD_PROUD, 'stone_relief': COLLAR_STONE_RELIEF}
