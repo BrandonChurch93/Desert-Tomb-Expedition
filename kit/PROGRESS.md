@@ -16,7 +16,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); builders' reports wake turns.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) To open: stills listed as unopened in `kept-stills.txt` (reports S to AY in `mail-waiting.txt`); Task 55's tables; King 6's sheet's mend; blind reviews; pass F's run; hands onto `main`.
+  - (1) To open: stills listed as unopened in `kept-stills.txt` (reports S to AZ in `mail-waiting.txt`); Task 55's tables; King 6's sheet's mend; blind reviews; pass F's run; hands onto `main`.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
@@ -948,7 +948,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/king2_mpfb_figure_builder`: unit `keyroom`: round 2 (`0df59e26`, `agent/keyroom-look`) kept, test opened: a stand-in still, not merged; round 3 (sent ~5:48 PM MT, 120 min): clay test (`dd76aa5c`) opened; ruling sent ~7:09 PM MT: the key stands.
 - `/root/king6_mpfb_figure_builder`: unit `camp`: round 3 (`04702780`, `agent/camp-look`, no `bpy`) kept, test opened: a stand-in still, not merged; round 4 with three rulings (sent ~6:30 PM MT, 120 min): first clay (`bb87adaf`) kept, unopened.
 - `/root/king3_mpfb_figure_builder`: King 1: round 9 (`dc84dedc`, `agent/king1-robe-crown`, no `bpy`) kept, close and look opened: a stand-in still, not merged; round 10 (sent ~6:00 PM MT, 120 min): clays (`19e7eb13`) kept, unopened.
-- `/root/gallery_architecture_builder`: the second join (`6c6e9a48`, `agent/gallery-lighting-r20`) kept, look opened; round 21A's two mails (`824acdf8`) kept, look opened: a stand-in still, not merged; its test unopened; round 22A (join with `43a9528c`) sent ~7:11 PM MT, 120 min.
+- `/root/gallery_architecture_builder`: round 21A's two mails (`824acdf8`, `agent/gallery-lighting-r20`) kept, look opened: a stand-in still, not merged; its test unopened; round 22A (join with `43a9528c`) sent ~7:11 PM MT, 120 min: join stills (`1853ff61`) kept, unopened.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: unit `scorpion`: round 4 pass 4 (`9af536d4`, `agent/scorpion-look`, holds `bpy`, never merged) kept, film and clay opened: a stand-in still; round 5 sent ~7:03 PM MT, 120 min: clay 1 (`97e7c412`) kept, unopened.
 - `/root/king4_mpfb_figure_builder`: unit `hands`: round 6 (`b527d486`, `agent/hands-look`, holds `bpy`, never merged) kept, test opened: a stand-in still; round 7 (sent ~6:36 PM MT, 120 min): clays (`e3c68165`) kept, unopened; outputs onto `main` owed.
@@ -2156,6 +2156,7 @@ none
   - 7:18 PM MT: compaction, the hundredth; the picture check passed. Cut ~7:14 PM MT by the chat's last kept step (the summary says 7:13), after the hundred-and-eleventh status's tick and push; card read whole first.
   - 7:19 PM MT: after the hundred-and-eleventh status's tick three grey clays came, kept, sha256 matched, unopened, for the next turn: scorpion round 5 (97e7c412; AW), round 23B's look (a516f93f; AX), bridge round 8 (ccfb29d1; AY).
   - 7:19 PM MT: the hundred-and-eleventh status goes out after the second cut, its text made again to name two cuts and the three clays that came after the tick; no new tick.
+  - 7:21 PM MT: after the tick a fourth report came: light round 22A's first join stills, look and test (1853ff61; AZ, mail 7:20 PM MT), kept, sha256 matched, unopened; the status's text made a third time to name it.
 
 ## From planning (Dec 1, 2026)
 
