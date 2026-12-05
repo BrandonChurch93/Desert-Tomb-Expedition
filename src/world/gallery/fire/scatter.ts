@@ -146,7 +146,7 @@ const FRAG = /* glsl */ `
     // the layer low over the floor: even across the aisle, its top rising and falling a little with the slow noise
     float lowH = uDens.z * (0.65 + 0.9 * n);
     float ax0 = abs(P.x);
-    float low = uDens.y * exp(-h / lowH) * (0.06 + midZ) * (0.75 + 0.25 * smoothstep(0.5, 2.4, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
+    float low = uDens.y * exp(-h / lowH) * (0.12 + midZ) * (0.75 + 0.25 * smoothstep(0.5, 2.4, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
     // round the sand mound, and in the sand's fall
     vec2 rc = P.xz - uCone.xz;
     float r2c = dot(rc, rc);

@@ -12,6 +12,7 @@ import { isPartStandIn } from '../../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   applyGalleryGrounding,
+  applyGalleryBowlGlow,
   applyGalleryCeilingBounce,
   applyGalleryUpperShade,
   setGalleryKingFootprint,
@@ -634,6 +635,8 @@ export async function loadGalleryArchitecture(
       } else if (partName === 'beam' || partName === 'wall_side' || partName === 'end_wall' || partName === 'pillar') {
         applyGalleryUpperShade(material, polishUniforms, partName === 'beam');
         if (partName === 'pillar') applyGalleryPillarStreak(material);
+      } else if (partName === 'torch' || partName === 'torch_holder') {
+        applyGalleryBowlGlow(material, polishUniforms);
       }
       if (def.alpha) {
         const web = new THREE.MeshBasicMaterial({

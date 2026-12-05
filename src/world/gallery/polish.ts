@@ -17,7 +17,7 @@ export const GALLERY_POLISH = {
   poolSigmaM: 1.35,
   poolInsetShare: 0.7,
   /** Gain on the baked firelight between pools and at a pool's middle. */
-  poolLow: 0.8,
+  poolLow: 1.0,
   poolHigh: 1.85,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
   floorLiveDiffuseShare: 1.8,
@@ -39,6 +39,8 @@ export const GALLERY_POLISH = {
   kingInsetM: 0.3,
   /** Foreground: share of the floor's light left nearest the entrance, and the z span over which it comes back. */
   foreKeep: 1.0,
+  /** Round 23A: the glow of a burning torch on the rim of its own bowl (linear, added). */
+  bowlGlow: 0.55,
   foreFromZ: -71.0,
   foreToZ: -77.6,
   /** Upper shade: share of light left on the ceiling, beams, wall tops and capitals, and the heights it fades over. */
@@ -875,7 +877,7 @@ export function applyGalleryUpperShade(
       float guEntr = smoothstep( -77.0, -74.0, vGalleryUp.z );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '1.7 + 0.35 * guEntr + 1.8' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), ${soffit ? '0.5 + 0.4' : '0.7'} * guPool ), guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '2.6 + 0.35 * guEntr + 2.4' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), ${soffit ? '0.5 + 0.4' : '0.7'} * guPool ), guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -901,7 +903,7 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
         gcPool += uUpTorch[ i ].z * exp( - dot( gcd, gcd ) / 2.6 );
       }
       gcPool = min( gcPool, 1.0 );
-      outgoingLight *= mix( vec3( 1.0 ), ( 1.3 + 1.9 * gcPool ) * vec3( 1.1, 0.9, 0.58 ), gcSide );
+      outgoingLight *= mix( vec3( 1.0 ), ( 2.0 + 2.6 * gcPool ) * vec3( 1.1, 0.9, 0.58 ), gcSide );
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
       // (and it fades to black down the hall sooner than the stone beside it)
@@ -951,6 +953,30 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
     );
   };
   material.needsUpdate = true;
+}
+
+/**
+ * The glow a burning torch lays on its own bowl and holder (round 23A): warm at the rim under the flame, gone a
+ * forearm down the cone. Only where that torch burns; no light of its own, nothing on the floor or the stone.
+ */
+export function applyGalleryBowlGlow(material: THREE.MeshStandardMaterial, uniforms: GalleryPolishUniforms): void {
+  const P = GALLERY_POLISH;
+  wrapWorldPos(
+    material,
+    'bowlglow',
+    'vGalleryBowl',
+    `{
+      float gbLit = 0.0;
+      for ( int i = 0; i < 16; i ++ ) {
+        vec2 gbd = vGalleryBowl.xz - vec2( uBowlTorch[ i ].x / ${P.poolInsetShare.toFixed(3)}, uBowlTorch[ i ].y );
+        gbLit += uBowlTorch[ i ].z * step( dot( gbd, gbd ), 0.2 );
+      }
+      float gbRim = smoothstep( -1.7, -1.08, vGalleryBowl.y ) * ( 1.0 - smoothstep( -0.95, -0.8, vGalleryBowl.y ) );
+      outgoingLight += vec3( 1.0, 0.5, 0.15 ) * ( ${P.bowlGlow.toFixed(3)} * min( gbLit, 1.0 ) * gbRim * gbRim );
+    }`,
+    { uBowlTorch: uniforms.uPoolTorch },
+    'uniform vec3 uBowlTorch[ 16 ];',
+  );
 }
 
 /** Presses bright light down on a king's surface near King 2's torso, so its gold keeps its form by the torch. */
@@ -1145,7 +1171,7 @@ const WEB_FRAG = /* glsl */ `
     float a = 0.0;
     float seed = floor( vWorld.z * 0.31 ) + step( 0.0, vWorld.x ) * 17.0;
     if ( vKind > 1.5 ) {
-      a = mix( 0.62, 0.8, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
+      a = mix( 0.9, 1.0, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
     } else if ( vKind < 0.5 ) {
       // strands hung from capital to capital, each with its own sag, a few short filaments between them
       float u = vUv.x;
@@ -1217,7 +1243,7 @@ const WEB_FRAG = /* glsl */ `
     if ( a < 0.004 ) discard;
     // the threads themselves catch the fire; the film between them stays dim
     // old cloth thick with dust is paler and greyer than a thread that catches the flame
-    gl_FragColor = vec4( mix( uColor, vec3( 0.52, 0.39, 0.24 ), gwCloth ) * a * ( 0.9 + 0.2 * a ), a );
+    gl_FragColor = vec4( mix( uColor, vec3( 0.86, 0.74, 0.58 ), gwCloth ) * a * ( 0.9 + 0.2 * a ), a );
   }
 `;
 
@@ -1262,6 +1288,22 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
       // round 22A: torn cloth, not ruled strands
       kind.push(2, 2, 2, 2, 2, 2);
+      sheets++;
+    }
+    // round 23A: a ragged sheet in the corner between each of the first four capitals and its shaft, on the side
+    // that faces the entrance and the aisle: it hangs from the capital's flare, longest down the shaft, over the
+    // torch of a lit pillar, where it catches the fire. It ends above the heads of the kings beyond it.
+    for (let b = 0; b < 4; b++) {
+      const pz = pillarZ[b];
+      const h = hash01(seed, b + (side > 0 ? 20 : 0), 96);
+      const xs = side * 3.62; // by the shaft
+      const xr = side * 3.14; // under the capital's rim
+      const zs = pz + 0.44;
+      const zr = pz + 0.36;
+      // u runs from the shaft to the rim; v 1 at the hanging line, 0 at the foot
+      pos.push(xs, 1.18, zs, xs, (b < 2 ? 0.35 : 0.8) + 0.25 * h, zs, xr, 1.25 + 0.2 * h, zr, xs, 1.18, zs, xr, 1.25 + 0.2 * h, zr, xr, 1.9, zr);
+      uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
+      kind.push(3, 3, 3, 3, 3, 3);
       sheets++;
     }
     // round 22A: a torn sheet from the Bay 1 king's side (the side away from the entrance) down to its plinth and
