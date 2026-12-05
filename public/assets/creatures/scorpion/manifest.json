@@ -8,8 +8,8 @@
     "orm": "scorpion_orm.png"
   },
   "textureResolution": 1280,
-  "textureDiskMB": 0.0,
-  "glbDiskMB": 0.384,
+  "textureDiskMB": 1.756,
+  "glbDiskMB": 0.385,
   "uniqueTriangles": 9752,
   "instancedTriangles": 13728,
   "drawCalls": 34,

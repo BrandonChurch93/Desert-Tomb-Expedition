@@ -206,11 +206,11 @@ function createFootDustTexture(): THREE.DataTexture {
 
         a = Math.max(rawCloud, grainA);
         const lit = d > 0.001 ? topWeight / d : 0.5;
-        const shade = Math.max(0, Math.min(1, 0.42 + 0.46 * lit + (nVal - 0.5) * 0.28 + (fineGrain - 0.5) * 0.16)) * (1.0 - grainDark);
-        // Earthy desert-brown dust shading (S09 CIELAB Hue ~48-52 deg, strictly darker than lit floor beside it)
-        r = Math.round(255 * (0.46 + 0.34 * shade));
-        g = Math.round(255 * (0.33 + 0.25 * shade));
-        b = Math.round(255 * (0.20 + 0.16 * shade));
+        const shade = Math.max(0, Math.min(1, 0.48 + 0.44 * lit + (nVal - 0.5) * 0.24 + (fineGrain - 0.5) * 0.14)) * (1.0 - grainDark);
+        // Sunlit warm desert-sand billowing cloud (S09: clouds billow at feet and drift low across the floor)
+        r = Math.round(255 * (0.68 + 0.28 * shade));
+        g = Math.round(255 * (0.50 + 0.26 * shade));
+        b = Math.round(255 * (0.31 + 0.20 * shade));
       }
       const idx = (y * width + x) * 4;
       data[idx] = r;
@@ -253,18 +253,20 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     ...footZones.map(([fx, fz]) => [fx, fz, 0.44, 0.44, 0.042, 0.94] as const),
   ];
 
-  // 4 layered low grainy brown dust clouds per planted foot + 8 wide low brown floor-haze ribbons (Round 13 Point 6)
+  // 4 layered billowing warm-sand dust clouds per planted foot + 10 wide low drifting floor-dust clouds (Round 14 Phase C)
   const dustQuadsPerFoot = 4;
   const rearHazeSpecs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-    // (cx, cz, halfW, height, yawRad, alpha) — low brown haze drifting over the floor around & behind the scorpion
-    [ 0.00, -1.60, 5.20, 1.18,  0.00, 0.52],
-    [-2.85, -0.85, 3.80, 1.15,  0.16, 0.54],
-    [ 2.85, -0.85, 3.80, 1.15, -0.16, 0.54],
-    [-3.35,  0.65, 3.40, 1.05,  0.22, 0.52],
-    [ 3.35,  0.65, 3.40, 1.05, -0.22, 0.52],
-    [-2.55,  1.65, 2.60, 0.92,  0.14, 0.48],
-    [ 2.55,  1.65, 2.60, 0.92, -0.14, 0.48],
-    [ 0.00, -3.00, 6.00, 1.35,  0.00, 0.42],
+    // (cx, cz, halfW, height, yawRad, alpha) — low warm-sand dust clouds drifting across the floor in EVERY view
+    [ 0.00, -1.60, 5.40, 1.38,  0.00, 0.56],
+    [-2.85, -0.85, 4.00, 1.32,  0.16, 0.62],
+    [ 2.85, -0.85, 4.00, 1.32, -0.16, 0.62],
+    [-3.45,  0.75, 3.60, 1.24,  0.22, 0.64],
+    [ 3.45,  0.75, 3.60, 1.24, -0.22, 0.64],
+    [-2.65,  1.85, 2.95, 1.05,  0.14, 0.58],
+    [ 2.65,  1.85, 2.95, 1.05, -0.14, 0.58],
+    [-1.45,  2.55, 2.40, 0.78,  0.08, 0.44],
+    [ 1.45,  2.55, 2.40, 0.78, -0.08, 0.44],
+    [ 0.00, -3.00, 6.20, 1.48,  0.00, 0.48],
   ];
   const totalDustQuads = footZones.length * dustQuadsPerFoot;
   const totalQuads = shadowOvals.length + totalDustQuads + rearHazeSpecs.length;
@@ -322,11 +324,11 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   ) => {
     const sideSign = fx < 0 ? -1 : 1;
     const specs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-      // (dx, dz, halfW, height, yawRad, alpha) — unmistakable grainy brown dust clouds + flying grains at every planted foot (Round 13 Point 6)
-      [sideSign * 0.32,  0.32, 1.62, 1.18,  sideSign * 0.08, 0.96],
-      [sideSign * 0.78, -0.05, 1.50, 1.06, -sideSign * 0.32, 0.92],
-      [-sideSign * 0.16,  0.08, 1.38, 0.96,  sideSign * 0.20, 0.88],
-      [sideSign * 0.54,  0.56, 1.28, 1.24,  sideSign * 0.56, 0.86],
+      // (dx, dz, halfW, height, yawRad, alpha) — billowing warm-sand dust clouds + flying grains at every planted foot (Round 14 Phase C)
+      [sideSign * 0.34,  0.34, 1.78, 1.42,  sideSign * 0.08, 0.88],
+      [sideSign * 0.86, -0.05, 1.68, 1.28, -sideSign * 0.32, 0.84],
+      [-sideSign * 0.16,  0.10, 1.54, 1.16,  sideSign * 0.20, 0.80],
+      [sideSign * 0.58,  0.62, 1.46, 1.48,  sideSign * 0.56, 0.80],
     ];
     for (let k = 0; k < specs.length; k++) {
       const [dx, dz, halfW, h, yaw, alpha] = specs[k];
@@ -354,10 +356,10 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
           normals[vi * 3 + 2] = 0.39;
           uvs[vi * 2] = u;
           uvs[vi * 2 + 1] = v;
-          // Earthy brown dust tint (Round 13 Point 6): L* ~36..42, strictly BELOW lit floor beside it
-          colors[vi * 4] = 0.24;
-          colors[vi * 4 + 1] = 0.16;
-          colors[vi * 4 + 2] = 0.092;
+          // Warm golden-sand billowing foot dust (Round 14 Phase C: clearly readable at fit view against dark legs & floor shadows)
+          colors[vi * 4] = 0.62;
+          colors[vi * 4 + 1] = 0.45;
+          colors[vi * 4 + 2] = 0.26;
           colors[vi * 4 + 3] = alpha;
         }
       }
@@ -401,9 +403,9 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
       normals[vi * 3 + 2] = 0.34;
       uvs[vi * 2] = u;
       uvs[vi * 2 + 1] = v;
-      colors[vi * 4] = 0.20;
-      colors[vi * 4 + 1] = 0.132;
-      colors[vi * 4 + 2] = 0.072;
+      colors[vi * 4] = 0.52;
+      colors[vi * 4 + 1] = 0.37;
+      colors[vi * 4 + 2] = 0.21;
       colors[vi * 4 + 3] = alpha;
     }
     const iBase = qIdx * 6;
@@ -532,61 +534,59 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive Round 13 jet-black glossy chitin (Point 1):
-  // Nearly black in the mass (linear 0.0045..0.0085 baked albedo), low roughness on smooth plates (0.14..0.25),
-  // subtle biological epicuticle sheen (clearcoat 0.35 @ 0.14), smooth plates with zero pebbles and granules
-  // only in rows on claws' palms & arms. Pitch-black PMREM enclosure with compact sharp warm-orange fire strips
-  // so reflections read as sharp warm orange fire rims along plate rims & claw edges on a jet-black animal.
+  // Zero-emissive Round 14 Phase B satin-to-matt finely pitted black chitin:
+  // Roughness driven by baked ORM (0.34..0.80, satin to matt, zero mirror clearcoat), crisp fine pitting & granule normal map,
+  // warm dusty-charcoal bounce so the body's box lifts toward S09's L* p50 27.2 without losing black-chitin read,
+  // and narrow grazing warm-orange fire-rim strips so form reads by narrow warm rims (never broad metal reflections).
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.85, 0.85),
+    normalScale: new THREE.Vector2(1.28, 1.28),
     aoMap: orm,
-    aoMapIntensity: 0.78,
+    aoMapIntensity: 0.62,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,
     metalness: 0.0,
-    ior: 1.56,
-    clearcoat: 0.35,
-    clearcoatRoughness: 0.14,
+    ior: 1.52,
+    clearcoat: 0.0,
+    clearcoatRoughness: 0.60,
     sheen: 0.0,
-    specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xffb56b),
-    envMapIntensity: 1.18,
+    specularIntensity: 0.68,
+    specularColor: new THREE.Color(0xffb870),
+    envMapIntensity: 0.96,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
-  // Dedicated PITCH-BLACK + SHARP WARM-ORANGE FIRE-STRIP PMREM environment capture (Round 13 Point 1).
-  // Dark tomb enclosure keeps the chitin mass near-black (p50 L* ~11..16, matching S09's 13.7),
-  // while compact intense warm-orange torch-fire strips along left/right flanks and rear-upper rims cast sharp warm orange
-  // reflections along the smooth plates' rims and the claws' edges — NO bright overhead vault or pale fill walls!
+  // Dedicated warm dusty-tomb + narrow warm-orange fire-rim PMREM capture (Round 14 Phase B).
+  // Warm dusty-charcoal enclosure + sand-floor bounce gives natural diffuse wrap across the satin-to-matt
+  // chitin plates (preventing crushed L* < 10 blackouts), while narrow grazing rim strips trace crisp warm
+  // edges along overlapping plates, palm knobs, teeth, and bulbous tail segments.
   let localEnvRT: THREE.WebGLRenderTarget | null = null;
   let roomCaptured = false;
 
   const buildWarmFirelitEnvScene = (): { scene: THREE.Scene; dispose: () => void } => {
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0x040201);
+    envScene.background = new THREE.Color(0x0a0604);
     const disposables: Array<{ dispose: () => void }> = [];
 
-    // Dark warm-amber tomb enclosure (lifts dark-chitin mass from crushed L* 2 to S09's dark charcoal L* ~8-11
-    // so stepped back plates & tail segments stay legible while reading jet-black with warm orange fire rims)
+    // Warm dusty-charcoal tomb enclosure (natural diffuse light wrap across matte/satin chitin plates)
     const roomGeo = new THREE.BoxGeometry(20, 12, 20);
     const roomMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.16, 0.095, 0.048),
+      color: new THREE.Color().setRGB(0.42, 0.28, 0.16),
       side: THREE.BackSide,
     });
     const roomMesh = new THREE.Mesh(roomGeo, roomMat);
     envScene.add(roomMesh);
     disposables.push(roomGeo, roomMat);
 
-    // Warm sandy floor bounce (keeps underbellies & lower claw rims warm without lifting the black mass)
+    // Warm sandy floor bounce (lifts underside plates, lower jaws & leg joints cleanly)
     const floorGeo = new THREE.PlaneGeometry(20, 20);
     const floorMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.22, 0.125, 0.056),
+      color: new THREE.Color().setRGB(0.46, 0.29, 0.15),
     });
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
     floorMesh.rotation.x = -Math.PI * 0.5;
@@ -594,23 +594,23 @@ export async function loadScorpionHeroIntoRig(
     envScene.add(floorMesh);
     disposables.push(floorGeo, floorMat);
 
-    // Compact, sharp, warm-orange torch-fire strips (colonnade braziers left & right + rear-upper rim strips)
+    // Narrow grazing warm-orange fire-rim strips (form read by narrow warm rims, NOT broad mirror blobs)
     const panels: ReadonlyArray<{
       pos: readonly [number, number, number];
       rot: readonly [number, number, number];
       size: readonly [number, number];
       rgb: readonly [number, number, number];
     }> = [
-      // Left colonnade torch fires (sharp warm orange reflections on left claw edges, flank legs & left back plate rims)
-      { pos: [-8.8,  2.4,  2.8], rot: [0,  Math.PI * 0.50, 0], size: [2.0, 2.8], rgb: [5.60, 2.25, 0.48] },
-      { pos: [-8.8,  2.6, -2.6], rot: [0,  Math.PI * 0.50, 0], size: [2.0, 2.8], rgb: [5.00, 1.95, 0.40] },
-      // Right colonnade torch fires (sharp warm orange reflections on right claw edges, flank legs & right back plate rims)
-      { pos: [ 8.8,  2.4,  2.8], rot: [0, -Math.PI * 0.50, 0], size: [2.0, 2.8], rgb: [5.60, 2.25, 0.48] },
-      { pos: [ 8.8,  2.6, -2.6], rot: [0, -Math.PI * 0.50, 0], size: [2.0, 2.8], rgb: [5.00, 1.95, 0.40] },
-      // Rear-upper fire-rim strips (crisp warm orange highlights along stepped back-plate rear rims & tail arch)
-      { pos: [-4.4,  5.0, -5.8], rot: [ Math.PI * 0.32,  0.28, 0], size: [2.8, 1.6], rgb: [4.80, 1.95, 0.40] },
-      { pos: [ 4.4,  5.0, -5.8], rot: [ Math.PI * 0.32, -0.28, 0], size: [2.8, 1.6], rgb: [4.80, 1.95, 0.40] },
-      { pos: [ 0.0,  5.4, -4.6], rot: [ Math.PI * 0.38,  0.00, 0], size: [7.2, 2.0], rgb: [1.55, 0.72, 0.20] },
+      // Left/right narrow flank torch strips
+      { pos: [-9.2,  2.8,  2.2], rot: [0,  Math.PI * 0.50, 0], size: [1.1, 2.2], rgb: [4.20, 1.75, 0.42] },
+      { pos: [-9.2,  3.2, -3.0], rot: [0,  Math.PI * 0.50, 0], size: [1.1, 2.2], rgb: [3.80, 1.55, 0.36] },
+      { pos: [ 9.2,  2.8,  2.2], rot: [0, -Math.PI * 0.50, 0], size: [1.1, 2.2], rgb: [4.20, 1.75, 0.42] },
+      { pos: [ 9.2,  3.2, -3.0], rot: [0, -Math.PI * 0.50, 0], size: [1.1, 2.2], rgb: [3.80, 1.55, 0.36] },
+      // Narrow rear-upper rim strips (crisp warm rims along stepped back plates & arched tail segments)
+      { pos: [-4.6,  5.2, -6.2], rot: [ Math.PI * 0.30,  0.26, 0], size: [1.8, 1.0], rgb: [4.00, 1.65, 0.38] },
+      { pos: [ 4.6,  5.2, -6.2], rot: [ Math.PI * 0.30, -0.26, 0], size: [1.8, 1.0], rgb: [4.00, 1.65, 0.38] },
+      // Soft warm ceiling haze bounce (subtle, wide, low-intensity fill for upper carapace readability)
+      { pos: [ 0.0,  5.6, -2.0], rot: [ Math.PI * 0.50,  0.00, 0], size: [8.0, 6.0], rgb: [0.85, 0.54, 0.28] },
     ];
     for (const p of panels) {
       const geo = new THREE.PlaneGeometry(p.size[0], p.size[1]);

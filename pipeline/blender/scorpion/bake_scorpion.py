@@ -36,16 +36,17 @@ def _set_zero_emissive(bsdf):
 def build_chitin_material(
     name="sc_chitin",
     granule_scale=28.0,
-    bump_strength=0.05,
+    pit_scale=58.0,
+    bump_strength=0.42,
     joint_axis=None,
     joint_range=(0.0, 0.08),
-    base_rough_min=0.16,
-    base_rough_max=0.24,
-    rim_rough=0.13,
+    base_rough_min=0.44,
+    base_rough_max=0.66,
+    rim_rough=0.34,
     plate_vary_axis=None,
     granule_rows=False,
 ):
-    """Round 13 S09 shell: jet-black glossy chitin, smooth plates (no pebbles), granules ONLY in rows on claws' palms & arms."""
+    """Round 14 S09 shell: satin-to-matt finely pitted black chitin with varied roughness, dusty plate crevices, and granules in rows on claws."""
     mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -56,7 +57,7 @@ def build_chitin_material(
     _set_zero_emissive(bsdf)
     bsdf.inputs["Metallic"].default_value = 0.0
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.60
+        bsdf.inputs["Specular IOR Level"].default_value = 0.48
     if "Specular Tint" in bsdf.inputs:
         bsdf.inputs["Specular Tint"].default_value = (1.0, 0.90, 0.78, 1.0)
     if "Coat Weight" in bsdf.inputs:
@@ -65,36 +66,66 @@ def build_chitin_material(
     texcoord = nt.nodes.new("ShaderNodeTexCoord")
     geom = nt.nodes.new("ShaderNodeNewGeometry")
 
-    # 1. Subtle macro plate tonal variation
+    # 1. Macro organic plate tonal & roughness variation
     noise_macro = nt.nodes.new("ShaderNodeTexNoise")
-    noise_macro.inputs["Scale"].default_value = 3.2
-    noise_macro.inputs["Detail"].default_value = 3.0
-    noise_macro.inputs["Roughness"].default_value = 0.45
+    noise_macro.inputs["Scale"].default_value = 3.8
+    noise_macro.inputs["Detail"].default_value = 4.0
+    noise_macro.inputs["Roughness"].default_value = 0.55
     nt.links.new(texcoord.outputs["Object"], noise_macro.inputs["Vector"])
 
     # 2. Raised plate rims, tergite rear edges & keels via Pointiness
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.525
+    edge_ramp.color_ramp.elements[0].position = 0.515
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.605
+    edge_ramp.color_ramp.elements[1].position = 0.595
     edge_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(geom.outputs["Pointiness"], edge_ramp.inputs["Fac"])
 
-    # 3. Normal map: SMOOTH glossy plates everywhere; granules ONLY in rows on claws' palms and arms!
+    # 3. Fine pitting & micro-granulation across ALL chitin plates (S09: finely pitted satin-to-matt black chitin)
+    vor_pit = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor_pit.feature = "F1"
+    vor_pit.inputs["Scale"].default_value = pit_scale
+    nt.links.new(texcoord.outputs["Object"], vor_pit.inputs["Vector"])
+
+    pit_dimple = nt.nodes.new("ShaderNodeMapRange")
+    pit_dimple.clamp = True
+    pit_dimple.inputs["From Min"].default_value = 0.0
+    pit_dimple.inputs["From Max"].default_value = 0.34
+    pit_dimple.inputs["To Min"].default_value = -0.65
+    pit_dimple.inputs["To Max"].default_value = 0.0
+    nt.links.new(vor_pit.outputs["Distance"], pit_dimple.inputs["Value"])
+
+    # Medium organic chitin micro-undulation so surfaces never look like smooth blown plastic
+    noise_micro = nt.nodes.new("ShaderNodeTexNoise")
+    noise_micro.inputs["Scale"].default_value = 19.0
+    noise_micro.inputs["Detail"].default_value = 5.0
+    noise_micro.inputs["Roughness"].default_value = 0.62
+    nt.links.new(texcoord.outputs["Object"], noise_micro.inputs["Vector"])
+
+    micro_scale = nt.nodes.new("ShaderNodeMath")
+    micro_scale.operation = "MULTIPLY"
+    nt.links.new(noise_micro.outputs["Fac"], micro_scale.inputs[0])
+    micro_scale.inputs[1].default_value = 0.35
+
+    pit_plus_micro = nt.nodes.new("ShaderNodeMath")
+    pit_plus_micro.operation = "ADD"
+    nt.links.new(pit_dimple.outputs["Result"], pit_plus_micro.inputs[0])
+    nt.links.new(micro_scale.outputs["Value"], pit_plus_micro.inputs[1])
+
     if granule_rows:
         row_wave = nt.nodes.new("ShaderNodeTexWave")
         row_wave.wave_type = "BANDS"
         row_wave.bands_direction = "Z"
         row_wave.wave_profile = "SIN"
         row_wave.inputs["Scale"].default_value = 5.5
-        row_wave.inputs["Distortion"].default_value = 0.5
-        row_wave.inputs["Detail"].default_value = 1.0
+        row_wave.inputs["Distortion"].default_value = 0.55
+        row_wave.inputs["Detail"].default_value = 1.5
         nt.links.new(texcoord.outputs["Object"], row_wave.inputs["Vector"])
 
         row_mask = nt.nodes.new("ShaderNodeMapRange")
         row_mask.clamp = True
-        row_mask.inputs["From Min"].default_value = 0.62
-        row_mask.inputs["From Max"].default_value = 0.92
+        row_mask.inputs["From Min"].default_value = 0.52
+        row_mask.inputs["From Max"].default_value = 0.88
         row_mask.inputs["To Min"].default_value = 0.0
         row_mask.inputs["To Max"].default_value = 1.0
         nt.links.new(row_wave.outputs["Fac"], row_mask.inputs["Value"])
@@ -107,7 +138,7 @@ def build_chitin_material(
         bead = nt.nodes.new("ShaderNodeMapRange")
         bead.clamp = True
         bead.inputs["From Min"].default_value = 0.0
-        bead.inputs["From Max"].default_value = 0.36
+        bead.inputs["From Max"].default_value = 0.40
         bead.inputs["To Min"].default_value = 1.0
         bead.inputs["To Max"].default_value = 0.0
         nt.links.new(vor_gran.outputs["Distance"], bead.inputs["Value"])
@@ -117,22 +148,31 @@ def build_chitin_material(
         nt.links.new(row_mask.outputs["Result"], row_beads.inputs[0])
         nt.links.new(bead.outputs["Result"], row_beads.inputs[1])
 
+        add_pits = nt.nodes.new("ShaderNodeMath")
+        add_pits.operation = "ADD"
+        nt.links.new(row_beads.outputs["Value"], add_pits.inputs[0])
+        nt.links.new(pit_plus_micro.outputs["Value"], add_pits.inputs[1])
+
         add_keel = nt.nodes.new("ShaderNodeMath")
         add_keel.operation = "ADD"
-        nt.links.new(row_beads.outputs["Value"], add_keel.inputs[0])
+        nt.links.new(add_pits.outputs["Value"], add_keel.inputs[0])
         nt.links.new(edge_ramp.outputs["Color"], add_keel.inputs[1])
 
         bump = nt.nodes.new("ShaderNodeBump")
         bump.inputs["Strength"].default_value = bump_strength
-        bump.inputs["Distance"].default_value = 0.008
+        bump.inputs["Distance"].default_value = 0.012
         nt.links.new(add_keel.outputs["Value"], bump.inputs["Height"])
         nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     else:
-        # Smooth glossy plates — ZERO pebbles, ZERO noise grain, ZERO pits!
+        add_keel = nt.nodes.new("ShaderNodeMath")
+        add_keel.operation = "ADD"
+        nt.links.new(pit_plus_micro.outputs["Value"], add_keel.inputs[0])
+        nt.links.new(edge_ramp.outputs["Color"], add_keel.inputs[1])
+
         bump = nt.nodes.new("ShaderNodeBump")
         bump.inputs["Strength"].default_value = bump_strength
-        bump.inputs["Distance"].default_value = 0.003
-        nt.links.new(edge_ramp.outputs["Color"], bump.inputs["Height"])
+        bump.inputs["Distance"].default_value = 0.009
+        nt.links.new(add_keel.outputs["Value"], bump.inputs["Height"])
         nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
     # Plate-by-plate stepped variation factor (0..1)
@@ -157,42 +197,42 @@ def build_chitin_material(
         nt.links.new(plate_hash.outputs["Value"], pv_mix.inputs[3])
         plate_var_out = pv_mix.outputs[0]
 
-    # True jet-black glossy chitin (linear 0.0045..0.0085 -> sRGB ~15..22, near-black in the mass)
+    # Satin-to-matt dark charcoal-black chitin (linear 0.022..0.044 -> reads black in tomb light without crushing to L* 4)
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.0045, 0.0045, 0.0048, 1.0)
-    base_mix.inputs[7].default_value = (0.0085, 0.0075, 0.0068, 1.0)
+    base_mix.inputs[6].default_value = (0.022, 0.019, 0.017, 1.0)
+    base_mix.inputs[7].default_value = (0.044, 0.036, 0.029, 1.0)
     nt.links.new(plate_var_out, base_mix.inputs[0])
 
-    # Subtle dark charcoal-bronze edge wear on sharp plate rims (NOT pale tan!)
+    # Warm dusty-charcoal edge wear on sharp plate rims & ridges so overlapping plates read clearly
     edge_scale = nt.nodes.new("ShaderNodeMath")
     edge_scale.operation = "MULTIPLY"
     edge_scale.use_clamp = True
     nt.links.new(edge_ramp.outputs["Color"], edge_scale.inputs[0])
-    edge_scale.inputs[1].default_value = 0.40
+    edge_scale.inputs[1].default_value = 0.55
 
     ridge_mix = nt.nodes.new("ShaderNodeMix")
     ridge_mix.data_type = "RGBA"
-    ridge_mix.inputs[7].default_value = (0.016, 0.012, 0.008, 1.0)
+    ridge_mix.inputs[7].default_value = (0.090, 0.064, 0.042, 1.0)
     nt.links.new(edge_scale.outputs["Value"], ridge_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], ridge_mix.inputs[6])
 
-    # Cavity AO: deep black crevices with faintest dark umber dust in folds
+    # Cavity AO: dark crevices with subtle settled desert sand dust in deep plate folds
     ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
     ao.samples = 16
-    ao.inputs["Distance"].default_value = 0.22
+    ao.inputs["Distance"].default_value = 0.24
 
     fold_dust = nt.nodes.new("ShaderNodeMapRange")
     fold_dust.clamp = True
-    fold_dust.inputs["From Min"].default_value = 0.14
-    fold_dust.inputs["From Max"].default_value = 0.36
-    fold_dust.inputs["To Min"].default_value = 0.20
+    fold_dust.inputs["From Min"].default_value = 0.16
+    fold_dust.inputs["From Max"].default_value = 0.42
+    fold_dust.inputs["To Min"].default_value = 0.32
     fold_dust.inputs["To Max"].default_value = 0.0
     nt.links.new(ao.outputs["AO"], fold_dust.inputs["Value"])
 
     dust_col_mix = nt.nodes.new("ShaderNodeMix")
     dust_col_mix.data_type = "RGBA"
-    dust_col_mix.inputs[7].default_value = (0.014, 0.011, 0.009, 1.0)
+    dust_col_mix.inputs[7].default_value = (0.068, 0.049, 0.032, 1.0)
     nt.links.new(fold_dust.outputs["Result"], dust_col_mix.inputs[0])
     nt.links.new(ridge_mix.outputs[2], dust_col_mix.inputs[6])
 
@@ -201,12 +241,12 @@ def build_chitin_material(
     crevice_mask = nt.nodes.new("ShaderNodeMapRange")
     crevice_mask.clamp = True
     crevice_mask.inputs["From Min"].default_value = 0.14
-    crevice_mask.inputs["From Max"].default_value = 0.38
-    crevice_mask.inputs["To Min"].default_value = 0.50
+    crevice_mask.inputs["From Max"].default_value = 0.42
+    crevice_mask.inputs["To Min"].default_value = 0.65
     crevice_mask.inputs["To Max"].default_value = 0.0
     nt.links.new(ao.outputs["AO"], crevice_mask.inputs["Value"])
 
-    # Subtle dark slate arthrodial membrane at articulation ends
+    # Subtle dark dusty arthrodial membrane at articulation ends
     joint_mask_out = None
     if joint_axis is not None:
         sep_obj = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -220,25 +260,25 @@ def build_chitin_material(
         j0.clamp = True
         j0.inputs["From Min"].default_value = joint_range[0]
         j0.inputs["From Max"].default_value = joint_range[1]
-        j0.inputs["To Min"].default_value = 0.50
+        j0.inputs["To Min"].default_value = 0.55
         j0.inputs["To Max"].default_value = 0.0
         nt.links.new(abs_axis.outputs["Value"], j0.inputs["Value"])
         joint_mask_out = j0.outputs["Result"]
 
         final_col = nt.nodes.new("ShaderNodeMix")
         final_col.data_type = "RGBA"
-        final_col.inputs[7].default_value = (0.013, 0.010, 0.008, 1.0)
+        final_col.inputs[7].default_value = (0.055, 0.042, 0.030, 1.0)
         nt.links.new(joint_mask_out, final_col.inputs[0])
         nt.links.new(col_out, final_col.inputs[6])
         col_out = final_col.outputs[2]
 
     nt.links.new(col_out, bsdf.inputs["Base Color"])
 
-    # LOW roughness on smooth plates (0.16..0.24) + glossy rims (0.13) for crisp highlights
+    # SATIN-TO-MATT varied roughness (0.42..0.68 across plates, 0.34 on worn rims, 0.80 in dusty crevices)
     rough_base = nt.nodes.new("ShaderNodeMapRange")
     rough_base.clamp = True
-    rough_base.inputs["From Min"].default_value = 0.10
-    rough_base.inputs["From Max"].default_value = 0.90
+    rough_base.inputs["From Min"].default_value = 0.12
+    rough_base.inputs["From Max"].default_value = 0.88
     rough_base.inputs["To Min"].default_value = base_rough_min
     rough_base.inputs["To Max"].default_value = base_rough_max
     nt.links.new(plate_var_out, rough_base.inputs["Value"])
@@ -251,7 +291,7 @@ def build_chitin_material(
 
     rough_dust = nt.nodes.new("ShaderNodeMix")
     rough_dust.data_type = "FLOAT"
-    rough_dust.inputs[3].default_value = 0.52
+    rough_dust.inputs[3].default_value = 0.80
     nt.links.new(crevice_mask.outputs["Result"], rough_dust.inputs[0])
     nt.links.new(rough_keel.outputs[0], rough_dust.inputs[2])
 
@@ -259,7 +299,7 @@ def build_chitin_material(
     if joint_mask_out is not None:
         rough_final = nt.nodes.new("ShaderNodeMix")
         rough_final.data_type = "FLOAT"
-        rough_final.inputs[3].default_value = 0.45
+        rough_final.inputs[3].default_value = 0.74
         nt.links.new(joint_mask_out, rough_final.inputs[0])
         nt.links.new(r_out, rough_final.inputs[2])
         r_out = rough_final.outputs[0]
@@ -270,7 +310,7 @@ def build_chitin_material(
 
 
 def build_telson_material():
-    """Smooth glossy jet-black venom bulb tapering into a dark curved sting (zero pebbles)."""
+    """Satin finely pitted dark venom bulb tapering into a harder satin dark hooked sting."""
     mat = bpy.data.materials.get("sc_telson") or bpy.data.materials.new("sc_telson")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -279,11 +319,30 @@ def build_telson_material():
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     _set_zero_emissive(bsdf)
     bsdf.inputs["Metallic"].default_value = 0.0
-    bsdf.inputs["Roughness"].default_value = 0.16
 
     tc = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
+
+    # Fine pits on the bulbous vesicle
+    vor_pit = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor_pit.feature = "F1"
+    vor_pit.inputs["Scale"].default_value = 46.0
+    nt.links.new(tc.outputs["Object"], vor_pit.inputs["Vector"])
+
+    pit_dimple = nt.nodes.new("ShaderNodeMapRange")
+    pit_dimple.clamp = True
+    pit_dimple.inputs["From Min"].default_value = 0.0
+    pit_dimple.inputs["From Max"].default_value = 0.34
+    pit_dimple.inputs["To Min"].default_value = -0.60
+    pit_dimple.inputs["To Max"].default_value = 0.0
+    nt.links.new(vor_pit.outputs["Distance"], pit_dimple.inputs["Value"])
+
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.36
+    bump.inputs["Distance"].default_value = 0.008
+    nt.links.new(pit_dimple.outputs["Result"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
     neg_y = nt.nodes.new("ShaderNodeMath")
     neg_y.operation = "MULTIPLY"
@@ -292,18 +351,25 @@ def build_telson_material():
 
     grad = nt.nodes.new("ShaderNodeMapRange")
     grad.clamp = True
-    grad.inputs["From Min"].default_value = 0.26
-    grad.inputs["From Max"].default_value = 0.46
+    grad.inputs["From Min"].default_value = 0.24
+    grad.inputs["From Max"].default_value = 0.56
     grad.inputs["To Min"].default_value = 0.0
     grad.inputs["To Max"].default_value = 1.0
     nt.links.new(neg_y.outputs["Value"], grad.inputs["Value"])
 
     cmix = nt.nodes.new("ShaderNodeMix")
     cmix.data_type = "RGBA"
-    cmix.inputs[6].default_value = (0.005, 0.005, 0.005, 1.0)
-    cmix.inputs[7].default_value = (0.022, 0.009, 0.006, 1.0)
+    cmix.inputs[6].default_value = (0.026, 0.022, 0.019, 1.0)
+    cmix.inputs[7].default_value = (0.048, 0.024, 0.014, 1.0)
     nt.links.new(grad.outputs["Result"], cmix.inputs[0])
     nt.links.new(cmix.outputs[2], bsdf.inputs["Base Color"])
+
+    rmix = nt.nodes.new("ShaderNodeMix")
+    rmix.data_type = "FLOAT"
+    rmix.inputs[2].default_value = 0.46
+    rmix.inputs[3].default_value = 0.32
+    nt.links.new(grad.outputs["Result"], rmix.inputs[0])
+    nt.links.new(rmix.outputs[0], bsdf.inputs["Roughness"])
 
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
@@ -436,12 +502,12 @@ def bake_pbr_maps(part_objs, mats):
         o.location = saved_locs[o.name]
     bpy.context.view_layer.update()
 
-    # Pack ORM: R = AO, G = Roughness (0.13 glossy rims -> 0.16..0.28 smooth/claw plates -> 0.52 crevices), B = 0.0
+    # Pack ORM: R = AO (floor 0.34), G = Roughness (satin-to-matt 0.30..0.88), B = 0.0
     ao_arr = np.array(img_ao.pixels[:], dtype=np.float32).reshape((TEX_SIZE, TEX_SIZE, 4))
     rg_arr = np.array(img_rough.pixels[:], dtype=np.float32).reshape((TEX_SIZE, TEX_SIZE, 4))
     orm_arr = np.ones((TEX_SIZE, TEX_SIZE, 4), dtype=np.float32)
-    orm_arr[:, :, 0] = np.clip(ao_arr[:, :, 0], 0.22, 1.0)
-    orm_arr[:, :, 1] = np.clip(rg_arr[:, :, 0], 0.13, 0.85)
+    orm_arr[:, :, 0] = np.clip(ao_arr[:, :, 0], 0.34, 1.0)
+    orm_arr[:, :, 1] = np.clip(rg_arr[:, :, 0], 0.30, 0.88)
     orm_arr[:, :, 2] = 0.0
 
     img_orm = new_img("scorpion_orm", "Non-Color")
@@ -550,76 +616,83 @@ def main():
 
     part_objs = [o for o in col_parts.objects if o.type == "MESH"]
 
-    # Smooth glossy black chitin plates (ZERO pebbles on carapace, back plates, tail, legs, movable finger!)
+    # Satin-to-matt finely pitted black chitin across all plates (Round 14 Phase B)
     mat_body = build_chitin_material(
         name="sc_chitin_body",
-        bump_strength=0.05,
-        base_rough_min=0.16,
-        base_rough_max=0.23,
-        rim_rough=0.13,
+        pit_scale=54.0,
+        bump_strength=0.46,
+        base_rough_min=0.44,
+        base_rough_max=0.66,
+        rim_rough=0.34,
         plate_vary_axis="Y",
         granule_rows=False,
     )
-    # Granules ONLY in longitudinal rows on claws' arms and palms, as S09!
+    # Granules in longitudinal rows + fine pitting on claws' arms and palms, as S09!
     mat_claw_arm = build_chitin_material(
         name="sc_chitin_claw_arm",
-        granule_scale=28.0,
-        bump_strength=0.34,
+        granule_scale=26.0,
+        pit_scale=58.0,
+        bump_strength=0.56,
         joint_axis="X",
         joint_range=(0.0, 0.05),
-        base_rough_min=0.19,
-        base_rough_max=0.27,
-        rim_rough=0.15,
+        base_rough_min=0.46,
+        base_rough_max=0.68,
+        rim_rough=0.35,
         plate_vary_axis="X",
         granule_rows=True,
     )
     mat_claw_palm = build_chitin_material(
         name="sc_chitin_claw_palm",
-        granule_scale=30.0,
-        bump_strength=0.38,
+        granule_scale=28.0,
+        pit_scale=62.0,
+        bump_strength=0.62,
         joint_axis="X",
         joint_range=(0.0, 0.05),
-        base_rough_min=0.20,
-        base_rough_max=0.28,
-        rim_rough=0.15,
+        base_rough_min=0.46,
+        base_rough_max=0.68,
+        rim_rough=0.35,
         plate_vary_axis="X",
         granule_rows=True,
     )
     mat_claw_mov = build_chitin_material(
         name="sc_chitin_claw_mov",
-        bump_strength=0.06,
+        pit_scale=56.0,
+        bump_strength=0.44,
         joint_axis="X",
         joint_range=(0.0, 0.04),
-        base_rough_min=0.17,
-        base_rough_max=0.24,
-        rim_rough=0.14,
+        base_rough_min=0.42,
+        base_rough_max=0.62,
+        rim_rough=0.32,
         granule_rows=False,
     )
     mat_tail = build_chitin_material(
         name="sc_chitin_tail",
-        bump_strength=0.05,
+        pit_scale=52.0,
+        bump_strength=0.46,
         joint_axis="Z",
         joint_range=(0.0, 0.05),
-        base_rough_min=0.15,
-        base_rough_max=0.22,
-        rim_rough=0.13,
+        base_rough_min=0.42,
+        base_rough_max=0.64,
+        rim_rough=0.32,
         plate_vary_axis="Z",
         granule_rows=False,
     )
     mat_leg_femur = build_chitin_material(
         name="sc_chitin_leg_femur",
-        bump_strength=0.05,
-        base_rough_min=0.17,
-        base_rough_max=0.24,
-        rim_rough=0.14,
+        pit_scale=56.0,
+        bump_strength=0.42,
+        base_rough_min=0.45,
+        base_rough_max=0.66,
+        rim_rough=0.34,
         granule_rows=False,
     )
     mat_leg_tibia = build_chitin_material(
         name="sc_chitin_leg_tibia",
-        bump_strength=0.05,
-        base_rough_min=0.18,
-        base_rough_max=0.25,
-        rim_rough=0.14,
+        pit_scale=58.0,
+        bump_strength=0.42,
+        base_rough_min=0.45,
+        base_rough_max=0.66,
+        rim_rough=0.34,
         granule_rows=False,
     )
     mat_telson = build_telson_material()
