@@ -95,7 +95,7 @@ BASE_FACE = True
 FOREARM_STRAIGHT18, WRIST_RING18, FINGER_SLIM18, KNUCKLE18 = 0.85, 0.0004, 0.86, (0.34, 0.20, 0.14)   # round 18 (T-D: straight forearms, bare wrists, fingers apart with knuckles): the share of each forearm's bow taken out; metres the wrist's ring stands up (none); the fingers' radius, of round 17's; the swell at the knuckle and the two joints
 # round 18 (the lead beside T-D: the face a broad heavy mask, a brow ledge, blank flat eyes, a short nose with broad wings, a down-turned mouth)
 FACE_ROUND18, BROW_EASE18, NOSE_RIDGE18, NOSE_WINGS18, NOSE_TIP_DOWN18 = 0.030, 20, 0.016, 0.72, 0.022
-MOUTH_SMALL18, MOUTH_CORNER_UP18, MOUTH_CORNER_EASE18, BALL_FORWARD18, BALL_DOME18, LID_EASE18 = 1.00, 0.0, 24, 0.0045, 0.0030, 0
+MOUTH_SMALL18, MOUTH_CORNER_UP18, MOUTH_CORNER_EASE18, BALL_FORWARD18, BALL_DOME18, LID_EASE18 = 1.00, 0.0, 24, 0.0010, 0.0030, 0
 LID_DROP18, LID_LOWER_UP18 = 0.0, 0.0
 MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0045
 JAW_RISE18 = 0.030
