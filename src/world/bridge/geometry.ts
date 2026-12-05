@@ -698,10 +698,10 @@ export function buildBridgeGeometry(
             : vz >= -54.0
               ? 0.015
               : 0.015 + 0.985 * Math.pow((-54.0 - vz) / 6.8, 3.0);
-        // Extra lower-near shadow vignette toward the near ledge corners (S06 W3 = 9.58)
+        // Extra lower-near shadow vignette toward the near ledge corners (S06 W3 = 9.58, strictly below W1/W2)
         const nearLowDark =
-          vz > -60.8 && vy < -1.3
-            ? 1.0 - 0.78 * Math.min(1, (vz + 60.8) / 4.2) * Math.min(1, (-1.3 - vy) / 1.9)
+          vz > -62.2 && vy < -1.6
+            ? 1.0 - 0.80 * Math.min(1, (vz + 62.2) / 3.8) * Math.min(1, (-1.6 - vy) / 1.5)
             : 1.0;
         // Analytic distance to the same-side fire bowl column centre (+/-1.93, -2.24, -63.90)
         const fireX = vx >= 0 ? 1.93 : -1.93;
@@ -712,12 +712,12 @@ export function buildBridgeGeometry(
             ? 0.34 + 0.66 * Math.pow(Math.max(0, dFire / 2.45), 0.85)
             : 1.0;
         // Broad analytic first-bounce lobe from the two roaring fire bowls bouncing across the opposite wall & pillars
-        // Peaks across the mid-far firelit wall zone (z ~ -61.5..-63.2, y ~ -2.0..+0.4 -> W1/W2)
-        const dzPool = (vz - -61.8) / 3.2;
-        const dyPool = (vy - -1.1) / 2.3;
+        // Peaks across the mid-far firelit wall zone (z ~ -61.5..-63.2, y ~ -1.8..+0.6 -> W1/W2)
+        const dzPool = (vz - -61.6) / 3.3;
+        const dyPool = (vy - -0.65) / 2.1;
         const firstBounce =
           Math.abs(vx) > 2.40
-            ? 1.0 + 1.85 * Math.exp(-(dzPool * dzPool + dyPool * dyPool))
+            ? 1.0 + 2.35 * Math.exp(-(dzPool * dzPool + dyPool * dyPool))
             : 1.0;
         // Subtle soot plume directly above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
@@ -726,9 +726,9 @@ export function buildBridgeGeometry(
             ? 1.0 - 0.24 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 3.8) * Math.PI)
             : 1.0;
         const f = pitFactor * topFactor * nearFactor * nearLowDark * hotspotClamp * firstBounce * sootPlume;
-        colors[i * 3] = Math.min(2.75, f * 1.00);
-        colors[i * 3 + 1] = Math.min(2.65, f * 0.97);
-        colors[i * 3 + 2] = Math.min(2.55, f * 0.94);
+        colors[i * 3] = Math.min(3.25, f * 1.00);
+        colors[i * 3 + 1] = Math.min(3.15, f * 0.97);
+        colors[i * 3 + 2] = Math.min(3.00, f * 0.94);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
