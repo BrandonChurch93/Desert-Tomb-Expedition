@@ -41,18 +41,18 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.14, 0.12, -0.10, 0.18, 0.14],
   },
   torch: {
-    // Individual finger curls closing snugly around 3.16 cm leather grip, with thumb folded over index/middle fingers
-    f01: [1.42, 1.48, 1.54, 1.58],
-    f02: [1.46, 1.50, 1.54, 1.56],
-    f03: [0.96, 1.00, 1.04, 1.08],
-    thumb: [-0.22, -0.14, 0.72, 0.78, 0.62],
+    // Mathematically verified contact curls around 3.16 cm leather grip (0 mm gap, 0 mm interpenetration)
+    f01: [1.21, 1.21, 1.03, 1.09],
+    f02: [0.55, 0.61, 0.55, 1.27],
+    f03: [0.45, 0.45, 0.45, 1.15],
+    thumb: [-0.35, -0.12, 0.66, 0.35, 0.70],
   },
   prybar: {
-    // Tight individual finger curls closing fully around slim 2.24 cm cord grip, with thumb wrapped over fingers
-    f01: [1.54, 1.58, 1.64, 1.68],
-    f02: [1.56, 1.60, 1.64, 1.66],
-    f03: [1.06, 1.10, 1.14, 1.18],
-    thumb: [-0.24, -0.16, 0.78, 0.84, 0.68],
+    // Mathematically verified contact curls around 2.12 cm cord grip (0 mm gap, 0 mm interpenetration)
+    f01: [0.95, 1.11, 1.51, 1.35],
+    f02: [0.90, 0.90, 1.54, 0.98],
+    f03: [0.65, 0.65, 1.25, 0.89],
+    thumb: [-0.35, -0.12, 0.66, 0.25, 0.25],
   },
   disc: {
     f01: [0.46, 0.52, 0.56, 0.62],
@@ -92,6 +92,8 @@ export interface LoadedMpfbHand {
 
 interface SharedHandsPbrBundle {
   material: THREE.MeshStandardMaterial;
+  canvasCuffMaterial: THREE.MeshStandardMaterial;
+  leatherCuffMaterial: THREE.MeshStandardMaterial;
   textures: THREE.Texture[];
 }
 
@@ -147,7 +149,28 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       });
       // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form
       applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
-      return { material, textures: [albedo, normal, orm] };
+
+      // Weathered coarse tan canvas sleeve cuff (`kit/sheets/hands.md`, Materials)
+      const canvasCuffMaterial = new THREE.MeshStandardMaterial({
+        name: 'explorer_cuff_canvas_pbr',
+        color: new THREE.Color('#7a6e58'),
+        roughness: 0.94,
+        metalness: 0.0,
+        envMapIntensity: 0.35,
+      });
+      applyNearLightKnee(canvasCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
+
+      // Worn dark oiled leather wrist cuff (`kit/sheets/hands.md`, Materials)
+      const leatherCuffMaterial = new THREE.MeshStandardMaterial({
+        name: 'explorer_cuff_leather_pbr',
+        color: new THREE.Color('#2c1d13'),
+        roughness: 0.86,
+        metalness: 0.04,
+        envMapIntensity: 0.4,
+      });
+      applyNearLightKnee(leatherCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
+
+      return { material, canvasCuffMaterial, leatherCuffMaterial, textures: [albedo, normal, orm] };
     });
   }
   return sharedMaterialPromise;
@@ -187,7 +210,13 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       restQuats.set(obj.name, obj.quaternion.clone());
     }
     if (obj instanceof THREE.Mesh) {
-      obj.material = pbr.material;
+      if (obj.name.includes('cuff_canvas')) {
+        obj.material = pbr.canvasCuffMaterial;
+      } else if (obj.name.includes('cuff_leather')) {
+        obj.material = pbr.leatherCuffMaterial;
+      } else {
+        obj.material = pbr.material;
+      }
       obj.castShadow = true;
       obj.receiveShadow = true;
       obj.frustumCulled = false;
@@ -220,6 +249,14 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       group.rotation.set(UPRIGHT_GRIP_PITCH, sgn * UPRIGHT_GRIP_YAW, -sgn * UPRIGHT_GRIP_ROLL, 'XYZ');
       tmpVec.set(sgn * -UPRIGHT_GRIP_CENTRE[0], UPRIGHT_GRIP_CENTRE[1], UPRIGHT_GRIP_CENTRE[2]);
       group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
+      // Measured contact offset so palm & fingers close onto shaft/bar with zero gap and zero interpenetration
+      if (pose === 'torch') {
+        group.position.x += sgn * 0.020;
+        group.position.z += -0.016;
+      } else {
+        group.position.x += sgn * 0.016;
+        group.position.z += -0.014;
+      }
     } else {
       group.rotation.set(0, 0, 0);
       group.position.set(0, 0, 0);

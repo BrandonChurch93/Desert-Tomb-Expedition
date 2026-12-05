@@ -1,0 +1,416 @@
+"""
+Round 5 anatomical sculpting + Canvas & Leather Forearm Cuffs on MPFB base hands (`hand_left.glb`, `hand_right.glb`).
+Starts from the clean MPFB base backup (`out/work/hands_r4/mpfb_base_backup/`), preserves the exact 17-bone rig,
+skin weights, and UV0 layout, clears imported glTF custom split normals so true sculpted normals export, and adds
+two skinned forearm cuff meshes per hand (`kit/sheets/hands.md`, Materials):
+  - `explorer_cuff_leather_{side}`: wrapped leather wrist cuff with overlapping strap edge & 2 brass studs (covers UV seam)
+  - `explorer_cuff_canvas_{side}`: rolled weathered canvas sleeve cuff with folded hem & organic cloth creases
+
+Run:
+  .tools/blender-4.5.17-linux-x64/blender -b --factory-startup --python pipeline/blender/hands/sculpt_hands_r5.py
+"""
+import math
+import os
+import shutil
+import bpy
+import bmesh
+from mathutils import Matrix, Vector
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+HANDS_DIR = os.path.join(REPO_ROOT, "public", "assets", "hands")
+BACKUP_DIR = os.path.join(REPO_ROOT, "out", "work", "hands_r4", "mpfb_base_backup")
+
+
+def _gauss(d: float, sigma: float) -> float:
+    return math.exp(-0.5 * (d / sigma) ** 2)
+
+
+def _dist_point_to_seg(p: Vector, a: Vector, b: Vector):
+    ab = b - a
+    l2 = ab.length_squared
+    if l2 < 1e-10:
+        return (p - a).length, 0.0, a
+    t = max(0.0, min(1.0, (p - a).dot(ab) / l2))
+    proj = a + ab * t
+    return (p - proj).length, t, proj
+
+
+def _sample_forearm_cross_section(mesh, y_val: float):
+    """Measure exact forearm center & elliptical radii at slice y_val so cuffs fit with zero clipping."""
+    pts = [v.co for v in mesh.vertices if abs(v.co.y - y_val) < 0.008]
+    if len(pts) < 6:
+        pts = [v.co for v in mesh.vertices if abs(v.co.y - y_val) < 0.018]
+    if not pts:
+        return 0.0, 0.0, 0.028, 0.026
+    cx = sum(p.x for p in pts) / len(pts)
+    cz = sum(p.z for p in pts) / len(pts)
+    rx = max(abs(p.x - cx) for p in pts)
+    rz = max(abs(p.z - cz) for p in pts)
+    return cx, cz, rx, rz
+
+
+def _build_skinned_cuff_obj(name: str, bm: bmesh.types.BMesh, arm_obj, bone_name: str):
+    """Convert bmesh to a Blender mesh object parented & 100%-skinned to `bone_name`."""
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(f"{name}_mesh")
+    bm.to_mesh(mesh)
+    bm.free()
+
+    # Smooth shading
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    mesh.update()
+
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.parent = arm_obj
+
+    vg = obj.vertex_groups.new(name=bone_name)
+    vg.add([v.index for v in mesh.vertices], 1.0, "REPLACE")
+
+    mod = obj.modifiers.new(name="Armature", type="ARMATURE")
+    mod.object = arm_obj
+    return obj
+
+
+def _add_tube_with_uvs(bm: bmesh.types.BMesh, rings_data, sides: int = 28):
+    """Build a closed tubular cuff with outward-facing normals and clean cylindrical UVs."""
+    uv_layer = bm.loops.layers.uv.verify()
+    v_rings = []
+    for y, cx, cz, r_fn, v_coord in rings_data:
+        ring = []
+        for s in range(sides):
+            ang = (2.0 * math.pi * s) / float(sides)
+            rx, rz = r_fn(ang)
+            x = cx + math.cos(ang) * rx
+            z = cz + math.sin(ang) * rz
+            ring.append(bm.verts.new(Vector((x, y, z))))
+        v_rings.append((ring, v_coord))
+
+    for ri in range(len(v_rings) - 1):
+        r0, v0 = v_rings[ri]
+        r1, v1 = v_rings[ri + 1]
+        for s in range(sides):
+            sn = (s + 1) % sides
+            u0 = s / float(sides)
+            u1 = (s + 1) / float(sides)
+            # Outward winding: (r0[s] -> r1[s] -> r1[sn] -> r0[sn]) has normal +(+cos, 0, +sin)
+            f = bm.faces.new((r0[s], r1[s], r1[sn], r0[sn]))
+            uvs = [(u0, v0), (u0, v1), (u1, v1), (u1, v0)]
+            for loop, uv in zip(f.loops, uvs):
+                loop[uv_layer].uv = uv
+
+
+def _add_cuffs(hand_mesh, arm_obj, side: str):
+    """Create wrapped leather wrist cuff + rolled weathered canvas sleeve cuff (`kit/sheets/hands.md`)."""
+    suf = "l" if side == "left" else "r"
+    bone_name = f"lowerarm_{suf}"
+
+    # 1. Wrapped dark-brown leather wrist cuff (Y = -0.104 .. -0.036, covers forearm UV seam cleanly!)
+    bm_l = bmesh.new()
+    y_slices_l = [
+        (-0.104, 0.0010, 0.00),  # tucked inner bottom edge
+        (-0.101, 0.0062, 0.06),  # crisp bottom leather lip
+        (-0.088, 0.0068, 0.28),
+        (-0.070, 0.0072, 0.52),  # mid cuff
+        (-0.052, 0.0068, 0.78),
+        (-0.039, 0.0062, 0.94),  # crisp top leather lip just below wrist bones
+        (-0.036, 0.0010, 1.00),  # tucked inner top edge
+    ]
+    # Overlapping leather strap edge sits along outer-dorsal angle
+    overlap_ang = math.radians(120.0 if side == "left" else 60.0)
+    rings_l = []
+    for y_val, thick, v_c in y_slices_l:
+        cx, cz, rx0, rz0 = _sample_forearm_cross_section(hand_mesh, y_val)
+        def make_r_fn(rx_base=rx0, rz_base=rz0, t=thick, yv=y_val):
+            def r_fn(ang):
+                da = math.atan2(math.sin(ang - overlap_ang), math.cos(ang - overlap_ang))
+                flap = 0.0020 if (0.0 < da < 0.75 and t > 0.002) else 0.0
+                rim_rib = 0.0012 if (abs(yv - (-0.047)) < 0.006 or abs(yv - (-0.090)) < 0.006) else 0.0
+                wiggle = 0.00045 * math.sin(4.0 * ang + yv * 32.0)
+                return rx_base + t + flap + rim_rib + wiggle, rz_base + t + flap + rim_rib + wiggle
+            return r_fn
+        rings_l.append((y_val, cx, cz, make_r_fn(), v_c))
+    _add_tube_with_uvs(bm_l, rings_l, sides=28)
+
+    # Add 2 small domed brass fastening studs on the outer-dorsal leather overlap
+    uv_l = bm_l.loops.layers.uv.verify()
+    for stud_y in (-0.050, -0.082):
+        cx, cz, rx0, rz0 = _sample_forearm_cross_section(hand_mesh, stud_y)
+        sa = overlap_ang + 0.30
+        sx = cx + math.cos(sa) * (rx0 + 0.0094)
+        sz = cz + math.sin(sa) * (rz0 + 0.0094)
+        ret = bmesh.ops.create_uvsphere(
+            bm_l, u_segments=8, v_segments=5, radius=0.0032, matrix=Matrix.Translation((sx, stud_y, sz))
+        )
+        for v in ret["verts"]:
+            for f in v.link_faces:
+                for loop in f.loops:
+                    loop[uv_l].uv = (0.5, 0.5)
+
+    leather_obj = _build_skinned_cuff_obj(f"explorer_cuff_leather_{side}", bm_l, arm_obj, bone_name)
+
+    # 2. Rolled weathered canvas explorer sleeve cuff (Y = -0.220 .. -0.088, overlapping lower edge of leather cuff!)
+    bm_c = bmesh.new()
+    y_slices_c = [
+        (-0.220, 0.0095, 0.00),  # back sleeve toward elbow (off-frame)
+        (-0.185, 0.0102, 0.24),
+        (-0.150, 0.0105, 0.48),
+        (-0.124, 0.0096, 0.68),  # slight pinch behind rolled cuff hem
+        (-0.115, 0.0132, 0.75),  # thick rolled canvas cuff outer roll
+        (-0.102, 0.0144, 0.86),  # rolled cuff crest
+        (-0.092, 0.0118, 0.94),  # rolled cuff front lip
+        (-0.088, 0.0055, 1.00),  # tucked neatly over leather cuff base
+    ]
+    rings_c = []
+    for y_val, thick, v_c in y_slices_c:
+        cx, cz, rx0, rz0 = _sample_forearm_cross_section(hand_mesh, max(-0.180, y_val))
+        def make_rc_fn(rx_base=rx0, rz_base=rz0, t=thick, yv=y_val):
+            def r_fn(ang):
+                # Organic coarse canvas folds & rolled cloth gathers
+                folds = (
+                    0.0018 * math.sin(5.0 * ang + yv * 24.0)
+                    + 0.0011 * math.cos(8.0 * ang - yv * 35.0)
+                    + 0.0008 * math.sin(3.0 * ang + 0.7)
+                )
+                return rx_base + t + folds, rz_base + t + folds
+            return r_fn
+        rings_c.append((y_val, cx, cz, make_rc_fn(), v_c))
+    _add_tube_with_uvs(bm_c, rings_c, sides=28)
+
+    canvas_obj = _build_skinned_cuff_obj(f"explorer_cuff_canvas_{side}", bm_c, arm_obj, bone_name)
+    return leather_obj, canvas_obj
+
+
+def sculpt_hand_glb(filename: str, side: str) -> None:
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    src_path = os.path.join(HANDS_DIR, filename)
+    bak_path = os.path.join(BACKUP_DIR, filename)
+    if not os.path.exists(bak_path):
+        shutil.copy2(src_path, bak_path)
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=bak_path)
+
+    arm = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"][0]
+    mesh_objs = [o for o in bpy.context.scene.objects if o.type == "MESH" and len(o.data.vertices) > 500]
+    assert len(mesh_objs) == 1
+    obj = mesh_objs[0]
+    obj.name = f"explorer_hand_skin_{side}"
+    mesh = obj.data
+
+    bones = {b.name: (b.head_local.copy(), b.tail_local.copy()) for b in arm.data.bones}
+    suf = "l" if side == "left" else "r"
+    thumb_sgn = 1.0 if side == "left" else -1.0
+
+    wrist_pos = bones[f"hand_{suf}"][0]
+    fingers = ["index", "middle", "ring", "pinky"]
+
+    mcp_heads = [bones[f"{f}_01_{suf}"][0] for f in fingers]
+    pip_heads = [bones[f"{f}_02_{suf}"][0] for f in fingers]
+    dip_heads = [bones[f"{f}_03_{suf}"][0] for f in fingers]
+    finger_tips = [(bones[f"{f}_03_{suf}"][0], bones[f"{f}_03_{suf}"][1]) for f in fingers]
+    thumb_01 = bones[f"thumb_01_{suf}"]
+    thumb_02 = bones[f"thumb_02_{suf}"]
+    thumb_03 = bones[f"thumb_03_{suf}"]
+
+    mesh.update()
+    verts = mesh.vertices
+
+    for v in verts:
+        p = v.co.copy()
+        n = v.normal.copy()
+        dorsal_w = max(0.0, n.z)
+        palmar_w = max(0.0, -n.z)
+        disp = Vector((0.0, 0.0, 0.0))
+
+        # 1. Prominent MCP knuckle row domes + deep inter-knuckle valleys (back of hand)
+        for fi, h in enumerate(mcp_heads):
+            knuckle_c = h + Vector((0.0, 0.002, 0.010))
+            d = (p - knuckle_c).length
+            w = _gauss(d, 0.0068) * (0.25 + 0.75 * dorsal_w)
+            disp += Vector((0.0, 0.0016, 0.0066)) * w
+
+        for fi in range(len(mcp_heads) - 1):
+            mid = 0.5 * (mcp_heads[fi] + mcp_heads[fi + 1]) + Vector((0.0, 0.002, 0.009))
+            d = (p - mid).length
+            w = _gauss(d, 0.0050) * dorsal_w
+            disp += Vector((0.0, 0.0, -0.0033)) * w
+
+        # 2. Taut extensor tendons on the back of the hand + inter-tendon hollows
+        tendon_starts = [
+            wrist_pos + Vector((thumb_sgn * (0.011 - fi * 0.0082), 0.006, 0.011))
+            for fi in range(4)
+        ]
+        tendon_ends = [h + Vector((0.0, -0.003, 0.010)) for h in mcp_heads]
+        for fi in range(4):
+            dist, t, _ = _dist_point_to_seg(p, tendon_starts[fi], tendon_ends[fi])
+            if 0.04 < t < 0.97:
+                env = math.sin(t * math.pi) ** 0.70
+                w = _gauss(dist, 0.0028) * dorsal_w * env
+                disp += Vector((0.0, 0.0, 0.0049)) * w
+        for fi in range(3):
+            a_mid = 0.5 * (tendon_starts[fi] + tendon_starts[fi + 1])
+            b_mid = 0.5 * (tendon_ends[fi] + tendon_ends[fi + 1])
+            dist, t, _ = _dist_point_to_seg(p, a_mid, b_mid)
+            if 0.06 < t < 0.94:
+                env = math.sin(t * math.pi) ** 0.70
+                w = _gauss(dist, 0.0033) * dorsal_w * env
+                disp += Vector((0.0, 0.0, -0.0026)) * w
+
+        # 3. Articulated PIP & DIP finger joint knuckles, lateral condyles, and crisp transverse creases
+        for fi, f in enumerate(fingers):
+            for seg_i in (1, 2):
+                ba, bb = bones[f"{f}_0{seg_i}_{suf}"]
+                bdir = (bb - ba).normalized()
+                blen = (bb - ba).length
+                rel = p - ba
+                t_seg = rel.dot(bdir) / max(blen, 1e-5)
+                if 0.14 < t_seg < 0.86:
+                    perp = rel - bdir * (t_seg * blen)
+                    if perp.length < 0.013:
+                        slim = math.sin((t_seg - 0.14) / 0.72 * math.pi)
+                        disp -= perp.normalized() * (0.00115 * slim) if perp.length > 1e-5 else Vector((0, 0, 0))
+
+            for ji, (j_pos, amp) in enumerate([(pip_heads[fi], 0.0044), (dip_heads[fi], 0.0034)]):
+                bone_a, bone_b = bones[f"{f}_0{ji + 2}_{suf}"]
+                bdir = (bone_b - bone_a).normalized()
+                lat = Vector((1.0, 0.0, 0.0))
+                dors = bdir.cross(lat).normalized()
+                if dors.z < 0:
+                    dors = -dors
+                rel = p - j_pos
+                along = rel.dot(bdir)
+                perp_v = rel - bdir * along
+                d_rad = perp_v.length
+                if abs(along) < 0.015 and d_rad < 0.016:
+                    w_joint = _gauss(along, 0.0037) * _gauss(d_rad, 0.012)
+                    dors_align = max(0.0, n.dot(dors))
+                    lat_align = abs(n.x)
+                    disp += dors * (amp * w_joint * dors_align)
+                    disp += Vector((math.copysign(1.0, rel.x), 0.0, 0.0)) * (amp * 0.72 * w_joint * lat_align)
+                    # Crisp double transverse dorsal skin-crease grooves over each PIP/DIP joint
+                    crease = math.cos(along / 0.0018 * math.pi) * _gauss(along, 0.0035) * dors_align
+                    disp -= dors * (0.0023 * crease)
+                    # Palmar flexion crease groove
+                    palm_align = max(0.0, -n.dot(dors))
+                    disp += dors * (0.0022 * _gauss(along, 0.0018) * palm_align)
+
+        # Thumb MCP & IP knuckles + creases (prominent on both hands in first-person grip)
+        for th_joint, th_bone, th_amp in [
+            (thumb_02[0], thumb_02, 0.0035),
+            (thumb_03[0], thumb_03, 0.0030),
+        ]:
+            th_dir = (th_bone[1] - th_bone[0]).normalized()
+            rel_th = p - th_joint
+            along_th = rel_th.dot(th_dir)
+            perp_th = rel_th - th_dir * along_th
+            if abs(along_th) < 0.015 and perp_th.length < 0.019:
+                th_dors = Vector((thumb_sgn * 0.55, 0.25, 0.80)).normalized()
+                d_al = max(0.0, n.dot(th_dors))
+                w_th = _gauss(along_th, 0.0044) * _gauss(perp_th.length, 0.015)
+                disp += th_dors * (th_amp * w_th * d_al)
+                crease_th = math.cos(along_th / 0.0019 * math.pi) * _gauss(along_th, 0.0034) * d_al
+                disp -= th_dors * (0.0018 * crease_th)
+
+        # 4. Bolder recessed U-shaped nail beds & raised nail plates on ALL 5 digits (clearly readable at hands.test!)
+        all_distal = list(finger_tips) + [(thumb_03[0], thumb_03[1])]
+        for di, (a, b) in enumerate(all_distal):
+            bdir = (b - a).normalized()
+            blen = (b - a).length
+            rel = p - a
+            t = rel.dot(bdir) / max(blen, 1e-5)
+            if 0.20 <= t <= 1.06:
+                perp = rel - bdir * (t * blen)
+                if di < 4:
+                    nail_n = Vector((0.0, 0.35, 0.94)).normalized()
+                else:
+                    nail_n = Vector((thumb_sgn * 0.62, 0.28, 0.73)).normalized()
+                align = n.dot(nail_n)
+                if align > 0.22 and perp.length < 0.017:
+                    lat_axis = nail_n.cross(bdir).normalized()
+                    u_lat = abs(perp.dot(lat_axis))
+                    half_w = 0.0068 if di == 4 else (0.0045 if di == 3 else 0.0053)
+                    t_c = (t - 0.65) / 0.29
+                    u_c = u_lat / half_w
+                    r_nail = math.hypot(u_c, max(0.0, -t_c) * 1.15)
+                    if 0.75 <= r_nail <= 1.36 and t < 0.95:
+                        groove_w = _gauss(r_nail - 1.0, 0.16) * align
+                        disp -= nail_n * (0.0025 * groove_w)
+                    elif r_nail < 0.85 and t >= 0.34:
+                        plate_w = (1.0 - (r_nail / 0.85) ** 4) * align
+                        disp += nail_n * (0.0022 * plate_w)
+
+        # 5. Ball of the thumb (thenar eminence) + first dorsal interosseous web muscle + hypothenar heel
+        thenar_c = Vector((thumb_sgn * 0.024, 0.008, -0.016))
+        w_thenar = _gauss((p - thenar_c).length, 0.020) * (0.25 + 0.75 * palmar_w)
+        disp += Vector((thumb_sgn * 0.0022, 0.0, -0.0050)) * w_thenar
+
+        web_c = Vector((thumb_sgn * 0.028, 0.044, 0.002))
+        w_web = _gauss((p - web_c).length, 0.014) * (0.35 + 0.65 * dorsal_w)
+        disp += Vector((thumb_sgn * 0.0028, 0.0006, 0.0038)) * w_web
+
+        snuff_c = wrist_pos + Vector((thumb_sgn * 0.024, 0.010, 0.012))
+        w_snuff = _gauss((p - snuff_c).length, 0.009) * dorsal_w
+        disp += Vector((0.0, 0.0, -0.0026)) * w_snuff
+
+        hypo_c = Vector((-thumb_sgn * 0.026, 0.008, -0.014))
+        w_hypo = _gauss((p - hypo_c).length, 0.018) * (0.25 + 0.75 * palmar_w)
+        disp += Vector((-thumb_sgn * 0.0014, 0.0, -0.0032)) * w_hypo
+
+        # 6. Prominent wrist bones: ulnar styloid & radial styloid + medial wrist hollow
+        ulnar_c = wrist_pos + Vector((-thumb_sgn * 0.025, -0.006, 0.013))
+        w_ulnar = _gauss((p - ulnar_c).length, 0.0105) * (0.35 + 0.65 * dorsal_w)
+        disp += Vector((-thumb_sgn * 0.0030, 0.0, 0.0052)) * w_ulnar
+
+        radial_c = wrist_pos + Vector((thumb_sgn * 0.026, -0.004, 0.006))
+        w_radial = _gauss((p - radial_c).length, 0.0105)
+        disp += Vector((thumb_sgn * 0.0036, 0.0, 0.0024)) * w_radial
+
+        ulnar_hollow = wrist_pos + Vector((-thumb_sgn * 0.010, -0.010, 0.013))
+        w_uh = _gauss((p - ulnar_hollow).length, 0.0095) * dorsal_w
+        disp += Vector((0.0, 0.0, -0.0024)) * w_uh
+
+        v.co = p + disp
+
+    mesh.update()
+
+    # Clear imported glTF custom split normals so true sculpted normals export
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    if mesh.has_custom_normals:
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    mesh.update()
+
+    # Remove any stray helper meshes before adding cuffs
+    for o in list(bpy.context.scene.objects):
+        if o.type == "MESH" and o != obj:
+            bpy.data.objects.remove(o, do_unlink=True)
+
+    # Add Canvas & Leather Forearm Cuffs (`kit/sheets/hands.md`, Materials)
+    leather_cuff, canvas_cuff = _add_cuffs(mesh, arm, side)
+
+    bpy.ops.export_scene.gltf(
+        filepath=src_path,
+        export_format="GLB",
+        export_skins=True,
+        export_animations=False,
+        export_materials="NONE",
+        export_normals=True,
+        export_texcoords=True,
+        export_yup=True,
+    )
+    hand_tris = sum(len(poly.vertices) - 2 for poly in mesh.polygons)
+    l_tris = sum(len(poly.vertices) - 2 for poly in leather_cuff.data.polygons)
+    c_tris = sum(len(poly.vertices) - 2 for poly in canvas_cuff.data.polygons)
+    print(
+        f"[sculpt_hands_r5] {filename}: hand={hand_tris} tris, "
+        f"leather_cuff={l_tris} tris, canvas_cuff={c_tris} tris (total={hand_tris + l_tris + c_tris})"
+    )
+
+
+if __name__ == "__main__":
+    sculpt_hand_glb("hand_left.glb", "left")
+    sculpt_hand_glb("hand_right.glb", "right")

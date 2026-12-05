@@ -4,7 +4,7 @@
   "builtBy": "blender",
   "blenderVersion": "4.5.17 LTS",
   "glb": "torch.glb",
-  "glbBytes": 397848,
+  "glbBytes": 365472,
   "maps": {
     "albedo": "maps/torch_albedo.png",
     "normal": "maps/torch_normal.png",
@@ -12,29 +12,29 @@
     "resolution": 1024
   },
   "metrics": {
-    "triangles": 5974,
-    "vertices": 3175,
+    "triangles": 5818,
+    "vertices": 3101,
     "drawCalls": 1,
     "emissive": false,
-    "aoMean": 0.559,
-    "roughnessMean": 0.519,
-    "metallicMean": 0.469
+    "aoMean": 0.613,
+    "roughnessMean": 0.586,
+    "metallicMean": 0.49
   },
   "bboxMeters": {
     "min": [
-      -0.046,
-      -0.1858,
-      -0.0454
+      -0.0406,
+      -0.2198,
+      -0.0418
     ],
     "max": [
-      0.046,
-      0.2497,
-      0.0424
+      0.0406,
+      0.2723,
+      0.0393
     ],
     "size": [
-      0.092,
-      0.4355,
-      0.0878
+      0.0812,
+      0.4921,
+      0.0811
     ]
   }
 }
