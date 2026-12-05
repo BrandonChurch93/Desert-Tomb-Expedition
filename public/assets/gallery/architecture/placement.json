@@ -4,7 +4,7 @@
   "parts": {
     "pillar": {
       "glb": "pillar.glb",
-      "triangles": 3040,
+      "triangles": 4980,
       "maps": [
         1024,
         2048
