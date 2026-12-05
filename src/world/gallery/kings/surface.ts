@@ -150,13 +150,13 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // and the enamel's gain brings the robe's blue to T-D's median from the front.
   left_1: {
     exposure: 0.86,
-    enamelSaturation: 1.0,
+    enamelSaturation: 0.8,
     enamelGain: 1.98,
     enamelRoughnessCap: 0.5,
-    contrast: 1.5,
+    contrast: 1.7,
     blueLift: 0.5,
     saturation: 1,
-    finish: { roughnessFloor: 0.32, mirrorFill: 0.68, kneeStart: 0.38, kneeCeiling: 1.9, cavityFloor: 0.8, grainRoughness: 0.04, grainColour: 0.05, paintContrast: 0 },
+    finish: { roughnessFloor: 0.32, mirrorFill: 0.68, kneeStart: 0.38, kneeCeiling: 2.4, cavityFloor: 0.6, grainRoughness: 0.02, grainColour: 0.02, paintContrast: 0 },
   },
 };
 

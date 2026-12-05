@@ -20,13 +20,13 @@ BASE, WORK, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 RES, LRES = 4096, 1024
 HEIGHT = 3.5
 TD_PITCH_OVER_HEIGHT = 0.0545       # T-D: one lapis band and one gold band, at the robe's middle line, over the whole height
-LAPIS_SRGB8 = (9, 42, 120)          # the stone's own colour (the old map held T-D's lit pixel, 26/25/64, which the hall's warm light takes to black; S08 shows a full blue)
+LAPIS_SRGB8 = (18, 40, 104)         # the stone's own colour (the old map held T-D's lit pixel, 26/25/64, which the hall's warm light takes to black; S08 shows a full blue)
 LAPIS_ROUGH8 = 112                   # the stone polished but not wet (it stood at 87 and took a pale sheen from the fire)
 GOLD_TINT = (0.93, 0.975, 0.80)        # nearer yellow: at gallery.look the gold's green over red stood at 0.44-0.54 where the LOOK key has 0.52-0.58 and T-D 0.65 (round 8 had it at 1.0, 0.87, 0.68: orange copper)
-ROBE_GOLD_DEEPER = (0.97, 0.93, 0.77)   # the robe's gold bands, a little deeper than the body's gold (they stood cream under the fire in gallery.test)
+ROBE_GOLD_DEEPER = (0.82, 0.77, 0.68)   # the robe's gold bands, a little deeper than the body's gold (they stood cream under the fire in gallery.test)
 BODY_EVEN, PATCH_DARK = 0.30, 0.0          # round 12: how much of the old map's own change of tone is kept; how brown the slow tarnish patches go (0.14 before)
 WEAR_BRIGHT, RECESS_DARK = 0.16, 0.80      # round 11: the high points rubbed brighter; how brown the recesses go
-SCRATCH_SETS, SCRATCH_PITCH, SCRATCH_TONE, SCRATCH_ROUGH = 7, 0.0045, 0.045, 0.045   # fine scratches: directions, metres between lines, their tone and their roughness
+SCRATCH_SETS, SCRATCH_PITCH, SCRATCH_TONE, SCRATCH_ROUGH = 7, 0.0045, 0.030, 0.025   # fine scratches: directions, metres between lines, their tone and their roughness
 GOLD_ROUGH_ADD8 = -30                  # the planes that face the fire take a brighter light
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.0                # the face's creases: brown, never black
@@ -81,11 +81,12 @@ PART_LIGHT_FLOOR20 = 0.75                              # round 20 (the fists and
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
 HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00032   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
-HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.50, 0.060, 0.09    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
+HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.50, 0.060, 0.05    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
 LEAVES_ROW, LEAF_SHADE = 7, 0.2      # leaves in a row of the crown; how much of its light a leaf loses right beside the edge of the leaf that lies over it
 EYE_ROUGHER8 = 6                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
-BAND_PROUD_MM, BEVEL_MM = 4.5, 12.0   # the gold bands' step above the stone and the bevel's width
-TD_LAPIS_SHARE = 0.48               # T-D: the lapis band's share of that pitch
+BAND_PROUD_MM, BEVEL_MM = 8.0, 12.0   # the gold bands' step above the stone and the bevel's width
+LAPIS_FLECK21 = 0.016                # round 21 (T-D: the lapis dark, with gold flecks): the share of the stone's texels that are a gold fleck (0.006 before)
+TD_LAPIS_SHARE = 0.455              # T-D: the lapis band's share of that pitch
 TD_RISE_1, TD_RISE_2 = 0.257, 0.343  # T-D: the V's rise = R1 * d + R2 * d^2 / a  (d sideways from the middle, a the robe's half width)
 log = {}
 
@@ -268,7 +269,7 @@ log['robe'].update({'pitch_m': pitch, 'lapis_share': TD_LAPIS_SHARE, 'half_width
 n1 = waves(P, 11, n=18, lo=0.015, hi=0.09)
 n2 = waves(P, 12, n=12, lo=0.10, hi=0.5)
 rng = np.random.default_rng(5)
-fleck = rng.random(len(P)) < 0.006
+fleck = rng.random(len(P)) < LAPIS_FLECK21
 wire = edge_m < 0.0035
 a_new = np.where(blue[:, None], lapis[None] * (1 + 0.20 * n1 + 0.10 * n2)[:, None], band_gold[None] * (1 + 0.05 * n1 + 0.07 * n2)[:, None])
 a_new[~blue] *= (np.array(GOLD_TINT) * np.array(ROBE_GOLD_DEEPER))[None]
