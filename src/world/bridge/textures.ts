@@ -219,68 +219,82 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const fx = (wu * cols + stagger) % 1;
     const col = Math.floor(wu * cols + stagger) % cols;
 
-    const blockTint = toUnit(hashInts(seed, hWall, col, row)) * 0.36 - 0.18;
-    const warmShift = toUnit(hashInts(seed, hWall ^ 0x22d1, col, row)) * 0.14 - 0.07;
+    const blockTint = toUnit(hashInts(seed, hWall, col, row)) * 0.56 - 0.28;
+    const warmShift = toUnit(hashInts(seed, hWall ^ 0x22d1, col, row)) * 0.34 - 0.17;
     const grain = fbmTiled(seed, hWall, u, v, 8);
     const macro = fbmTiled(seed, hWall ^ 0x1b37, u, v, 3);
     const micro = tiledNoise2D(seed, hWall ^ 0x3a19, u, v, 32);
 
-    // Uneven weathered mortar joints (chipped, soft, irregular — never straight ruled black lines)
-    const jointW = 0.026 + (grain - 0.5) * 0.018;
+    // Deep bevelled mortar joints with chipped stone shoulders (real 3D bump depth, not flat drawn lines)
+    const jointW = 0.032 + (grain - 0.5) * 0.016;
+    const bevelW = 0.095 + (grain - 0.5) * 0.020;
     const distH = Math.min(fy, 1 - fy) * (rowH * 5.0);
     const distV = (Math.min(fx, 1 - fx) / cols) * 2.3;
     const edgeDist = Math.min(distH, distV);
     const jointMask = edgeDist < jointW ? 1.0 - edgeDist / jointW : 0.0;
+    const bevelRamp = edgeDist < jointW ? 0.0 : edgeDist < bevelW ? (edgeDist - jointW) / (bevelW - jointW) : 1.0;
+
+    // Subtle per-block face relief so adjacent blocks sit slightly proud/recessed relative to each other
+    const blockRelief = 0.72 + toUnit(hashInts(seed, hWall ^ 0x71e3, col, row)) * 0.22;
 
     // Natural stone pitting & vertical soot weathering streaks
-    const pit = micro < 0.18 && grain < 0.48 ? (0.18 - micro) * 2.2 : 0.0;
+    const pit = micro < 0.20 && grain < 0.50 ? (0.20 - micro) * 2.4 : 0.0;
     const streak = tiledNoise2D(seed, hWall ^ 0x991b, u * 2, v * 0.5, 6);
-    const grime = streak > 0.58 ? (streak - 0.58) * 0.46 : 0;
+    const grime = streak > 0.56 ? (streak - 0.56) * 0.50 : 0;
 
+    // Rich individual sandstone block tones (ochre, warm buff, dusty umber, pale limestone) with deep dark recessed joints
     const shade =
-      (1.0 + blockTint + (macro - 0.5) * 0.24 + (grain - 0.5) * 0.18 - grime - pit * 0.26) *
-      (1.0 - jointMask * 0.50);
-    out[0] = (172 + warmShift * 10) * shade;
-    out[1] = (165 + warmShift * 5) * shade;
-    out[2] = (154 - warmShift * 5) * shade;
+      (0.96 + blockTint + (macro - 0.5) * 0.24 + (grain - 0.5) * 0.20 - grime - pit * 0.28) *
+      (0.32 + 0.68 * Math.pow(bevelRamp, 0.55)) *
+      (1.0 - jointMask * 0.62);
+    out[0] = (164 + warmShift * 28) * shade;
+    out[1] = (146 + warmShift * 14) * shade;
+    out[2] = (122 - warmShift * 14) * shade;
     return {
-      roughness: 0.86 + (1 - grain) * 0.10 + jointMask * 0.08,
-      height: (0.58 + grain * 0.26 + micro * 0.10 - pit * 0.24) * (1.0 - jointMask * 0.68),
+      roughness: 0.86 + (1 - grain) * 0.10 + jointMask * 0.10,
+      height: Math.max(0.04, (blockRelief * (0.22 + 0.78 * bevelRamp) + (grain - 0.5) * 0.16 + (micro - 0.5) * 0.08 - pit * 0.26) * (1.0 - jointMask * 0.88)),
     };
   });
 
-  // 2. Worn pale limestone/sandstone bridge slabs & cracked flagstones (organic pitting & chipped edges, no drawn lines)
+  // 2. Flat worn sandstone bridge slabs & flagstones with crisp chipped edges and diagonal blade scratch marks (S06)
   const bridgeDeck = buildPbrSet(size, size, 1, 1, (u, v, out) => {
-    const grain = fbmTiled(seed, hDeck, u, v, 6);
+    const grain = fbmTiled(seed, hDeck, u, v, 8);
     const mottling = fbmTiled(seed, hDeck ^ 0x2c91, u, v, 3);
-    const grit = tiledNoise2D(seed, hDeck ^ 0x4b21, u, v, 32);
-    const crackNoise = fbmTiled(seed, hDeck ^ 0x6f19, u, v, 5);
+    const grit = tiledNoise2D(seed, hDeck ^ 0x4b21, u, v, 36);
 
-    // Chipped rough irregular outer border of each slab (broken stone edges, matching S06)
-    const chipNoise = (grain - 0.5) * 0.048 + (mottling - 0.5) * 0.032;
-    const edgeV = v < 0.028 + chipNoise || v > 0.972 + chipNoise;
-    const edgeU = u < 0.032 + chipNoise || u > 0.968 + chipNoise;
+    // Crisp worn outer edge border with small stone chips (matching S06 slab joints)
+    const chipNoise = (grain - 0.5) * 0.022 + (mottling - 0.5) * 0.014;
+    const edgeDist = Math.min(Math.min(u, 1 - u), Math.min(v, 1 - v)) + chipNoise;
+    const isEdge = edgeDist < 0.020;
 
-    // Organic jagged hairline cracks & weathered pitting (never straight periodic drawn lines)
-    const ridge = Math.abs(crackNoise - 0.5);
-    const crack = ridge < 0.016 && grain < 0.52 ? (1.0 - ridge / 0.016) * 0.65 : 0.0;
-    const pit = grit < 0.16 && mottling < 0.45 ? (0.16 - grit) * 2.8 : 0.0;
+    // Fine straight-ish blade scratch marks & chisel scuffs across the flat sandstone surface (no loopy contour rings!)
+    const s1 = Math.abs((u - 0.52) * 0.82 - (v - 0.45) * 0.57 + (grain - 0.5) * 0.022);
+    const s2 = Math.abs((u - 0.42) * 0.65 + (v - 0.58) * 0.76 + (grain - 0.5) * 0.018);
+    const s3 = Math.abs((u - 0.62) * 0.90 - (v - 0.32) * 0.44 + (grain - 0.5) * 0.015);
+    const inMid1 = u > 0.16 && u < 0.84 && v > 0.18 && v < 0.82;
+    const inMid2 = u > 0.22 && u < 0.78 && v > 0.24 && v < 0.86;
+    const scratch1 = inMid1 && s1 < 0.008 ? (1.0 - s1 / 0.008) * 0.72 : 0.0;
+    const scratch2 = inMid2 && s2 < 0.006 ? (1.0 - s2 / 0.006) * 0.58 : 0.0;
+    const scratch3 = inMid1 && s3 < 0.005 ? (1.0 - s3 / 0.005) * 0.48 : 0.0;
+    const scratch = Math.max(scratch1, scratch2, scratch3);
 
-    if (edgeV || edgeU) {
-      out[0] = 96 + grain * 26;
-      out[1] = 88 + grain * 22;
-      out[2] = 76 + grain * 18;
-      return { roughness: 0.95, height: 0.14 + grit * 0.08 };
+    // Small scattered sand pits & dark mineral flecks (matching S06's dusty pitted slabs)
+    const pit = grit < 0.14 && mottling < 0.52 ? (0.14 - grit) * 3.2 : 0.0;
+
+    if (isEdge) {
+      out[0] = 104 + grain * 24;
+      out[1] = 92 + grain * 20;
+      out[2] = 76 + grain * 16;
+      return { roughness: 0.95, height: 0.16 + grit * 0.08 };
     }
 
-    // Pale weathered desert limestone slab (neutral grey-buff, catching warm firelight naturally without orange oversaturation)
-    const base = 0.88 + (mottling - 0.5) * 0.26 + (grain - 0.5) * 0.18 - crack * 0.36 - pit * 0.28;
-    out[0] = 202 * base + grit * 12;
-    out[1] = 197 * base + grit * 10;
-    out[2] = 188 * base + grit * 8;
+    const base = 0.92 + (mottling - 0.5) * 0.22 + (grain - 0.5) * 0.16 - scratch * 0.44 - pit * 0.32;
+    out[0] = 206 * base + grit * 10;
+    out[1] = 192 * base + grit * 9;
+    out[2] = 172 * base + grit * 8;
     return {
-      roughness: 0.85 + grit * 0.11 + crack * 0.10,
-      height: 0.68 + grain * 0.22 - crack * 0.42 - pit * 0.34,
+      roughness: 0.86 + grit * 0.10 + scratch * 0.10,
+      height: 0.72 + grain * 0.16 - scratch * 0.52 - pit * 0.34,
     };
   });
 
@@ -424,14 +438,14 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const isCuttingEdge = rad > 0.83 && dy > 0.06;
     if (isCuttingEdge) {
       const edgeT = Math.min(1, (rad - 0.83) / 0.17);
-      // Deterministic edge nicks along the outer cutting rim
-      const nickNoise = tiledNoise2D(seed, hBronze ^ 0x5c37, ang / Math.PI, 0.5, 42);
-      const isNick = rad > 0.935 && nickNoise > 0.79;
+      // Fine battle nicks along the very outer cutting rim (sharp small chips, not wide black squares)
+      const nickNoise = tiledNoise2D(seed, hBronze ^ 0x5c37, ang / Math.PI, 0.5, 64);
+      const isNick = rad > 0.965 && nickNoise > 0.84;
       if (isNick) {
-        out[0] = 56;
-        out[1] = 46;
-        out[2] = 32;
-        return { roughness: 0.72, height: 0.12 };
+        out[0] = 68;
+        out[1] = 56;
+        out[2] = 38;
+        return { roughness: 0.68, height: 0.18 };
       }
       // Subtle bevel transition groove right at rad ~ 0.83..0.85
       const bevelLine = rad < 0.852 ? 0.78 : 1.0;

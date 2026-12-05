@@ -333,17 +333,16 @@ function buildSingleBladeGeometry(
     });
   }
 
-  // Sculpted antique-gold half-dome boss at the spine on both faces (rays are engraved into the bronze plate, no protruding white rods)
+  // Sculpted antique-gold half-sun boss at the spine on both faces (tucked cleanly below spine bar, rays engraved into bronze plate)
   for (const face of [-1, 1]) {
-    // Low-profile sculpted gold half-dome boss standing cleanly below the spine bar
-    const hubGeo = new THREE.SphereGeometry(0.205, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5);
+    // True half-sun boss (lower hemisphere below spine bar — never pokes above the straight top edge)
+    const hubGeo = new THREE.SphereGeometry(0.195, 18, 10, 0, Math.PI, 0, Math.PI * 0.5);
     const hubPos = hubGeo.getAttribute('position');
     const hubUv = hubGeo.getAttribute('uv');
     if (hubPos && hubUv) {
       for (let i = 0; i < hubPos.count; i++) {
-        // Map dome UVs cleanly inside the warm gold sun-hub zone (u ~ 0.5, v ~ 0.02..0.18)
-        const rFrac = Math.min(1, Math.hypot(hubPos.getX(i), hubPos.getZ(i)) / 0.205);
-        hubUv.setXY(i, 0.5 + (hubPos.getX(i) / 0.205) * 0.08, 0.04 + rFrac * 0.14);
+        const rFrac = Math.min(1, Math.hypot(hubPos.getX(i), hubPos.getZ(i)) / 0.195);
+        hubUv.setXY(i, 0.5 + (hubPos.getX(i) / 0.195) * 0.08, 0.04 + rFrac * 0.14);
       }
       hubUv.needsUpdate = true;
     }
@@ -351,20 +350,20 @@ function buildSingleBladeGeometry(
       geometry: hubGeo,
       matrix: makeTransform(
         0,
-        topY - 0.030,
+        topY - 0.025,
         face * (thick * 0.40),
         face > 0 ? Math.PI * 0.5 : -Math.PI * 0.5,
         0,
-        0,
+        face > 0 ? Math.PI : 0,
         1.0,
-        0.28,
+        0.26,
         1.0,
       ),
     });
-    // Raised collar ring framing the gold half-dome boss
+    // Raised collar ring framing the gold half-sun boss
     parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(0.205, 0.015, 5, 16, Math.PI), 0.5, 0.22),
-      matrix: makeTransform(0, topY - 0.030, face * (thick * 0.46), 0, 0, Math.PI),
+      geometry: pinUvs(new THREE.TorusGeometry(0.195, 0.014, 5, 16, Math.PI), 0.5, 0.22),
+      matrix: makeTransform(0, topY - 0.025, face * (thick * 0.46), 0, 0, Math.PI),
     });
   }
 
@@ -773,27 +772,27 @@ export function buildBridgeGeometry(
       { x: 1.94, z: -55.03, w: 1.28, d: 1.85, h: 0.054, ry: -0.012, seed: 53 },
     ];
     for (const s of slabs) {
-      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 6, 1, 6);
+      // Flat crisp sandstone flagstone with sharp worn outer edges (NO cushion swelling!)
+      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 4, 1, 4);
       const p = box.getAttribute('position');
+      const n = box.getAttribute('normal');
       for (let i = 0; i < p.count; i++) {
         let vx = p.getX(i);
         let vy = p.getY(i);
         let vz = p.getZ(i);
         const edgeX = Math.abs(vx) / (s.w * 0.5);
         const edgeZ = Math.abs(vz) / (s.d * 0.5);
-        const h1 = Math.sin(vx * 7.3 + vz * 5.1 + s.seed) * Math.cos(vz * 4.7 - vx * 3.9 + s.seed * 0.7);
         const h2 = Math.sin(vx * 13.1 - vz * 11.7 + s.seed * 1.9);
-        // Worn bevelled/chipped outer edges & subtle surface wear
-        if (vy > 0) {
-          const edgeDrop = Math.max(0, Math.max(edgeX, edgeZ) - 0.82) * 0.10;
-          const chip = Math.max(edgeX, edgeZ) > 0.85 && h2 > 0.35 ? 0.018 * (h2 - 0.35) : 0;
-          vy -= edgeDrop + chip - h1 * 0.004;
+        // Keep the top face dead-flat; only micro-chip the very outer perimeter edges
+        if (edgeX > 0.96) vx -= Math.sign(vx) * (0.006 + Math.max(0, h2) * 0.014);
+        if (edgeZ > 0.96) vz -= Math.sign(vz) * (0.006 + Math.max(0, -h2) * 0.014);
+        if (vy > 0 && Math.max(edgeX, edgeZ) > 0.96 && h2 > 0.45) {
+          vy -= 0.007 * (h2 - 0.45);
         }
-        if (edgeX > 0.92) vx -= Math.sign(vx) * (0.012 + Math.max(0, h2) * 0.022);
-        if (edgeZ > 0.92) vz -= Math.sign(vz) * (0.012 + Math.max(0, h1) * 0.022);
         p.setXYZ(i, vx, vy, vz);
       }
-      box.computeVertexNormals();
+      // Preserve crisp flat face normals (do not smooth-average across the whole slab top)
+      if (n) n.needsUpdate = true;
       parts.push({
         geometry: box,
         matrix: makeTransform(s.x, -3.505 + s.h * 0.5, s.z, 0, s.ry, 0),
@@ -1074,36 +1073,29 @@ export function buildBridgeGeometry(
   const deckPlanks: BreakablePlankRig[] = [];
   for (const plank of BRIDGE_PLANKS) {
     const parts: GeometryPart[] = [];
-    // Thick, rough-hewn level stone slab with worn chipped edges and real 3D cut-in blade-scar grooves (not drawn lines)
-    const slabLen = plank.length - 0.08;
-    const slabGeo = new THREE.BoxGeometry(plank.width, plank.thickness, slabLen, 6, 1, 6);
+    // Flat thick sandstone bridge slab with crisp worn chipped edges (NO pillow/cushion swelling; exact layout +/-0.80 m bounds)
+    const slabLen = plank.length - 0.05;
+    const slabGeo = new THREE.BoxGeometry(plank.width, plank.thickness, slabLen, 4, 1, 4);
     const sp = slabGeo.getAttribute('position');
     const pSeed = plank.index * 19 + 7;
     for (let i = 0; i < sp.count; i++) {
       let vx = sp.getX(i);
       let vy = sp.getY(i);
       let vz = sp.getZ(i);
-      const nx = vx / (plank.width * 0.5); // -1..1
-      const nz = vz / (slabLen * 0.5); // -1..1
-      const h1 = Math.sin(vx * 5.7 + vz * 4.3 + pSeed) * Math.cos(vz * 6.1 - vx * 3.7 + pSeed * 0.5);
+      const nx = vx / (plank.width * 0.5);
+      const nz = vz / (slabLen * 0.5);
       const h2 = Math.sin(vx * 11.3 - vz * 9.7 + pSeed * 1.3);
+      // Keep top tread dead-flat (normal = +Y); only subtle crisp chips at the very outer rim
       if (vy > 0) {
-        // Worn bevelled/chipped outer borders on the top tread (lower base stays at exact layout +/-0.80 m)
-        const edgeAmt = Math.max(0, Math.max(Math.abs(nx), Math.abs(nz)) - 0.72);
-        const edgeWear = edgeAmt * 0.11;
-        const chip = Math.max(Math.abs(nx), Math.abs(nz)) > 0.80 && h2 > 0.20 ? 0.026 * (h2 - 0.20) : 0;
-        // Cut-in 3D pendulum blade-scar grooves across the slab top (shallow physical V-grooves, not drawn lines)
-        const g1 = Math.abs(nx * 0.85 - nz * 0.52 + (plank.index % 2 === 0 ? 0.18 : -0.22));
-        const g2 = Math.abs(nx * 0.70 + nz * 0.65 - (plank.index % 2 === 0 ? 0.30 : -0.10));
-        const scar1 = g1 < 0.12 && Math.abs(nx) < 0.74 ? (1 - g1 / 0.12) * 0.026 : 0;
-        const scar2 = g2 < 0.10 && Math.abs(nx) < 0.62 ? (1 - g2 / 0.10) * 0.020 : 0;
-        vy -= edgeWear + chip + Math.max(scar1, scar2) - h1 * 0.005;
-        if (Math.abs(nx) > 0.92) vx -= Math.sign(vx) * (0.015 + Math.max(0, h2) * 0.032);
-        if (Math.abs(nz) > 0.92) vz -= Math.sign(vz) * (0.012 + Math.max(0, h1) * 0.024);
+        if (Math.abs(nx) > 0.96) vx -= Math.sign(vx) * (0.006 + Math.max(0, h2) * 0.016);
+        if (Math.abs(nz) > 0.96) vz -= Math.sign(vz) * (0.005 + Math.max(0, -h2) * 0.012);
+        if (Math.max(Math.abs(nx), Math.abs(nz)) > 0.96 && h2 > 0.35) {
+          vy -= 0.008 * (h2 - 0.35);
+        }
       }
       sp.setXYZ(i, vx, vy, vz);
     }
-    slabGeo.computeVertexNormals();
+    // Keep BoxGeometry's crisp flat-plane normals (do NOT call computeVertexNormals which rounds the slab into a cushion)
     parts.push({ geometry: slabGeo, matrix: new THREE.Matrix4() });
     // Recessed underside stone keel rib for architectural weight
     addBox(parts, [0, -plank.thickness * 0.5 - 0.06, 0], [plank.width * 0.72, 0.12, plank.length - 0.18]);

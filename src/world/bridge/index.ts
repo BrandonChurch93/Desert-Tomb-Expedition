@@ -521,7 +521,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   mat.map = materials.chasmWall.map;
                   mat.normalMap = null;
                   mat.bumpMap = materials.chasmWall.bumpMap;
-                  mat.bumpScale = 0.068;
+                  mat.bumpScale = 0.18;
                   mat.roughnessMap = materials.chasmWall.roughnessMap;
                   mat.color.setHex(0xbab8b4);
                   mat.roughness = 0.91;
