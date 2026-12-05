@@ -38,7 +38,7 @@ export const KEYROOM_LOOK = {
   /** The shelf under the gear recess: sooty stone. */
   shelfTint: 0x8a90b8,
   /** Round 3: the slab's stone is drawn now (see index.ts); S07's slab is darker than the walls. */
-  slabTint: 0x485466,
+  slabTint: 0x566478,
   /** The two slab doors: a shade under the walls, so a shut door reads as a door. */
   doorTint: 0x6c6866,
   pedestalTint: 0x8c90b0,
@@ -62,7 +62,7 @@ export const KEYROOM_LOOK = {
   /** The same for the key alone: S07 shows it the brightest green thing in the room. */
   keyPatinaLift: [0.8, 1.0, 0.9] as readonly [number, number, number],
   /** The floor and the fixed ceiling of the shell (its slab stone): S07's floor is dark brown flagstone. */
-  floorTint: 0xa4a8b6,
+  floorTint: 0x9aa4bc,
   /**
    * Where a torch's light sits in its own fire: out from the wall and up from the head (m). It stays below the
    * slab's underside at rest (-1.2): 0.16 m up it stood above that plane and the underside and the spikes went black.
@@ -98,9 +98,9 @@ export const KEYROOM_LOOK = {
   shaftOpacity: 0.014,
   /** The spikes' bronze (linear RGB over the bronze sheet): bare brown metal, verdigris crust, pale streaks. */
   /** Round 4: dark aged bronze, almost black-green, matt; dull pale verdigris in streaks only (S07). */
-  spikeBronzeLinear: [0.07, 0.052, 0.03] as readonly [number, number, number],
-  spikeVerdigrisLinear: [0.026, 0.06, 0.048] as readonly [number, number, number],
-  spikeStreakLinear: [0.09, 0.15, 0.13] as readonly [number, number, number],
+  spikeBronzeLinear: [0.1, 0.075, 0.04] as readonly [number, number, number],
+  spikeVerdigrisLinear: [0.035, 0.085, 0.068] as readonly [number, number, number],
+  spikeStreakLinear: [0.13, 0.22, 0.19] as readonly [number, number, number],
   spikeRoughness: 0.95,
   /**
    * Look round 4. The bank of spikes stops the fires' light as a thing in the room does (the scene draws no shadow
@@ -110,7 +110,7 @@ export const KEYROOM_LOOK = {
    */
   bankDepthM: 0.4,
   bankInsetM: 0.2,
-  bankDensityPerM: 2.4,
+  bankDensityPerM: 3.0,
   /** The same on the spikes themselves (a spike deep in the bank stands in its neighbours' shadow). */
   bankSelfDensityPerM: 2.0,
   /** Bronze behind the left wall's face (the gears in their recess) keeps this share of the fires' light. */
@@ -135,8 +135,11 @@ export const KEYROOM_LOOK = {
   /** Round 4: beds of the stone lying level (strata) and stains running down: shares of colour. */
   hewnStrata: 0.11,
   hewnStain: 0.2,
+  /** Look round 4: dust on what faces up (the pedestal's top, the shelf, ledges, the flags): its most, and its lift. */
+  hewnDust: 0.55,
+  hewnDustLift: 1.45,
   /** Round 4: soot and grime inside the gear recess (share of the stone's colour left). */
-  recessSoot: 0.5,
+  recessSoot: 0.75,
   /** Look round 3: pocks a thumb wide (S07's stone is pitted): how deep they stand in the hewn height (share). */
   hewnPock: 0.22,
   fireLightOutM: 0.12,
@@ -533,6 +536,10 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 		float krStain = smoothstep(0.55, 0.85, krNoise(vec3(vKrWorld.x * 3.1, vKrWorld.y * 0.55, vKrWorld.z * 3.1) + 21.0));
 		diffuseColor.rgb *= (1.0 + ${KEYROOM_LOOK.hewnStrata.toFixed(2)} * (krStrata - 0.5) * 2.0) * (1.0 - ${KEYROOM_LOOK.hewnStain.toFixed(2)} * krStain) * mix(1.0, ${KEYROOM_LOOK.recessSoot.toFixed(2)}, step(vKrWorld.x, KR_RECESS_X - 0.03));
 		diffuseColor.rgb *= (1.0 + ${KEYROOM_LOOK.hewnBlotch.toFixed(2)} * (krBlotch - 0.5) * 2.0) * (1.0 + ${KEYROOM_LOOK.hewnGrain.toFixed(2)} * (krGrain - 0.5) * 2.0) * (1.0 - ${KEYROOM_LOOK.hewnPit.toFixed(2)} * krPit);
+		// dust lies on what faces up (the slope is taken from the surface itself): paler and greyer, thick in places
+		float krUp = normalize(cross(dFdx(vKrWorld), dFdy(vKrWorld))).y;
+		float krDust = smoothstep(0.75, 0.95, krUp) * (0.45 + 0.55 * krNoise(vKrWorld * 2.7 + 40.0)) * ${KEYROOM_LOOK.hewnDust.toFixed(2)};
+		diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3333))) * vec3(1.18, 1.04, 0.84) * ${KEYROOM_LOOK.hewnDustLift.toFixed(2)}, krDust);
 	}`,
       )
       .replace(
@@ -565,7 +572,7 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn10';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn12';
   material.needsUpdate = true;
 }
 
@@ -629,12 +636,16 @@ float krBankWay(vec3 q) {
   float inBank = smoothstep(krSlabMin.y - 0.85, krSlabMin.y - 0.7, vKrBronzeW.y);
   return exp(-${KEYROOM_LOOK.bankSelfDensityPerM.toFixed(3)} * chord * inBank);
 }
-// what arrives of one fire's light at this point of the metal (0..1), and in w how strong that fire is here
-float krBronzeKeep(vec4 fire, out float w) {
+// one fire's light on this point of the metal as the renderer works it out (a point light: strength, slope,
+// distance), and in keep the share of it that arrives: what the bank does not stop, less near the fire's own body
+float krBronzeLight(vec4 fire, vec3 nW, out float keep) {
   vec3 l = fire.xyz - vKrBronzeW;
-  float d2 = max(dot(l, l), 1e-4);
-  w = fire.w / pow(d2, ${(KEYROOM_LOOK.fireDecay / 2).toFixed(3)});
-  return krBankWay(fire.xyz) * (d2 / (d2 + ${(KEYROOM_LOOK.fireBodyRadiusM * KEYROOM_LOOK.fireBodyRadiusM).toFixed(4)}));
+  float d2 = max(dot(l, l), 1e-6);
+  float d = sqrt(d2);
+  float fall = 1.0 / max(pow(d, ${KEYROOM_LOOK.fireDecay.toFixed(3)}), 0.01);
+  float edge = clamp(1.0 - pow(d / ${KEYROOM_LOOK.fireReachM.toFixed(3)}, 4.0), 0.0, 1.0);
+  keep = krBankWay(fire.xyz) * (d2 / (d2 + ${(KEYROOM_LOOK.fireBodyRadiusM * KEYROOM_LOOK.fireBodyRadiusM).toFixed(4)}));
+  return fire.w * clamp(dot(nW, l) / d, 0.0, 1.0) * fall * edge * edge;
 }
 // the two fires' light thrown back by the wall of the way in, on the metal: the stone's own working
 // (krWallBounce in addSlabShade: the same six patches, the same share), less what the bank stops
@@ -660,20 +671,21 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
 	{
-		float krWa;
-		float krWb;
-		float krKa = krBronzeKeep(krFireA, krWa);
-		float krKb = krBronzeKeep(krFireB, krWb);
-		float krK = (krKa * krWa + krKb * krWb) / max(krWa + krWb, 1e-6);
-		float krIn = mix(${KEYROOM_LOOK.bronzeRecessShare.toFixed(3)}, 1.0, smoothstep(${(KEYROOM_GEAR_RECESS.innerWallX - 0.14).toFixed(3)}, ${(KEYROOM_GEAR_RECESS.innerWallX + 0.02).toFixed(3)}, vKrBronzeW.x));
-		krK *= krIn;
-		reflectedLight.directDiffuse *= krK;
-		reflectedLight.directSpecular *= krK;
 		vec3 krNw = inverseTransformDirection(normal, viewMatrix);
+		float krKa;
+		float krKb;
+		float krA = krBronzeLight(krFireA, krNw, krKa);
+		float krB = krBronzeLight(krFireB, krNw, krKb);
+		float krIn = mix(${KEYROOM_LOOK.bronzeRecessShare.toFixed(3)}, 1.0, smoothstep(${(KEYROOM_GEAR_RECESS.innerWallX - 0.14).toFixed(3)}, ${(KEYROOM_GEAR_RECESS.innerWallX + 0.02).toFixed(3)}, vKrBronzeW.x));
+		// only the two fires' own share is taken away (the walker's light and any other stay as they are)
+		vec3 krGone = krFireColor * (krA * (1.0 - krKa * krIn) + krB * (1.0 - krKb * krIn)) * BRDF_Lambert(material.diffuseColor);
+		float krAll = dot(reflectedLight.directDiffuse, vec3(0.3333));
+		reflectedLight.directSpecular *= 1.0 - clamp(dot(krGone, vec3(0.3333)) / max(krAll, 1e-5), 0.0, 1.0);
+		reflectedLight.directDiffuse = max(reflectedLight.directDiffuse - krGone, vec3(0.0));
 		reflectedLight.indirectDiffuse += krFireColor * krWallBounce(krFireA, krFireB, krNw) * krIn * BRDF_Lambert(material.diffuseColor);
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_2';
+  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_3';
   material.needsUpdate = true;
 }

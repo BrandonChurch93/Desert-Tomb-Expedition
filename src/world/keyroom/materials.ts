@@ -233,7 +233,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const { flameCore, flameOuter } = createTorchPlumeMaterials('keyroom');
 
   // Thin grey web threads (look round 2): plain matte grey, no sheet
-  const webThread = new THREE.MeshStandardMaterial({ name: 'keyroom_web_thread', color: 0x9a9890, roughness: 1, metalness: 0 });
+  const webThread = new THREE.MeshStandardMaterial({ name: 'keyroom_web_thread', color: 0x5c5a54, roughness: 1, metalness: 0 });
   // The webs are threads of their own (thin cylinders), not a film with threads drawn on it: there is no sheet to
   // show. The shared check for "no plain web film" (shared/softVfx.test.ts) reads this mark; it is set by hand here.
   webThread.userData.softWeb = true;
