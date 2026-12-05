@@ -204,10 +204,10 @@ function createFootDustTexture(): THREE.DataTexture {
         a = Math.min(0.85, rawCloud + grainAlpha);
         const lit = d > 0.001 ? topWeight / d : 0.55;
         const shade = Math.max(0, Math.min(1, 0.42 + 0.44 * lit + (nVal - 0.5) * 0.20 + (grainAlpha > 0 ? 0.16 : 0)));
-        // Pale warm desert-sand colour calibrated to S09 foot dust (h ~ 55-62 deg, C* ~ 30-34, NOT orange/yellow)
-        r = Math.round(255 * (0.56 + 0.24 * shade));
-        g = Math.round(255 * (0.43 + 0.20 * shade));
-        b = Math.round(255 * (0.31 + 0.16 * shade));
+        // Warm pale desert-sand colour calibrated to S09 foot dust (h ~ 53-58 deg, C* ~ 33)
+        r = Math.round(255 * (0.58 + 0.24 * shade));
+        g = Math.round(255 * (0.40 + 0.19 * shade));
+        b = Math.round(255 * (0.28 + 0.15 * shade));
       }
       const idx = (y * width + x) * 4;
       data[idx] = r;
@@ -486,50 +486,50 @@ export async function loadScorpionHeroIntoRig(
     color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.55, 0.55),
+    normalScale: new THREE.Vector2(0.58, 0.58),
     aoMap: orm,
     aoMapIntensity: 0.85,
     roughnessMap: orm,
-    roughness: 1.18,
+    roughness: 1.55,
     metalnessMap: orm,
     metalness: 0.0,
-    ior: 1.56,
+    ior: 1.52,
     clearcoat: 0.0,
     clearcoatRoughness: 0.45,
     sheen: 0.0,
-    specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xfff0dc),
-    envMapIntensity: 2.15,
+    specularIntensity: 0.95,
+    specularColor: new THREE.Color(0xffe8d2),
+    envMapIntensity: 1.55,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
-  // Dedicated soft satin firelit PMREM (Round 15 Phase B):
-  // Broad prefiltered warm-stone & firelit bounce (sigma 0.055) produces S09's broad satin highlights,
-  // warm orange rims, and deep crevice shadows (L* p50 ~ 27, >L*50 10..25%, <L*10 10..25%, C* ~ 19)
-  // without any sharp mirror reflection of a column or flame.
+  // Dedicated black-chitin satin firelit PMREM (Round 15 Phase B):
+  // Deep near-black tomb enclosure keeps the chitin reading unmistakably BLACK across its body,
+  // while a broad cool-ivory overhead vault wash and warm orange flank/rear fire washes (sigma 0.045)
+  // create S09's broad satin gloss highlights and warm fire rims without any mirror-like reflection.
   let localEnvRT: THREE.WebGLRenderTarget | null = null;
   let roomCaptured = false;
 
   const buildWarmFirelitEnvScene = (): { scene: THREE.Scene; dispose: () => void } => {
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0x050404);
+    envScene.background = new THREE.Color(0x020203);
     const disposables: Array<{ dispose: () => void }> = [];
 
-    // Warm shadowed sandstone tomb enclosure for smooth satin midtones without crushing to pitch black
+    // Deep near-black enclosure so the scorpion reads as true black chitin, never bronze or pewter
     const roomGeo = new THREE.BoxGeometry(20, 12, 20);
     const roomMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.32, 0.25, 0.20),
+      color: new THREE.Color().setRGB(0.038, 0.036, 0.038),
       side: THREE.BackSide,
     });
     const roomMesh = new THREE.Mesh(roomGeo, roomMat);
     envScene.add(roomMesh);
     disposables.push(roomGeo, roomMat);
 
-    // Subtle dark-warm floor bounce under the legs and belly (keeps undersides & crevices < L*10)
+    // Subtle dark floor bounce under the legs and belly (keeps undersides & crevices < L*10)
     const floorGeo = new THREE.PlaneGeometry(20, 20);
     const floorMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.14, 0.09, 0.05),
+      color: new THREE.Color().setRGB(0.09, 0.06, 0.035),
     });
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
     floorMesh.rotation.x = -Math.PI * 0.5;
@@ -537,23 +537,23 @@ export async function loadScorpionHeroIntoRig(
     envScene.add(floorMesh);
     disposables.push(floorGeo, floorMat);
 
-    // Broad soft warm-orange fire-rim washes + wide overhead vault bounce (NO sharp flame/column reflections!)
+    // Broad soft warm-orange fire-rim washes + cool-ivory overhead vault wash (NO sharp reflections)
     const panels: ReadonlyArray<{
       pos: readonly [number, number, number];
       rot: readonly [number, number, number];
       size: readonly [number, number];
       rgb: readonly [number, number, number];
     }> = [
-      // Broad flank warm-fire washes (warm orange rims & fire glow along claws, legs & carapace flanks)
-      { pos: [-9.2,  2.2,  2.6], rot: [0,  Math.PI * 0.48, 0], size: [8.5, 6.2], rgb: [4.40, 1.95, 0.56] },
-      { pos: [-9.2,  3.0, -3.6], rot: [0,  Math.PI * 0.52, 0], size: [8.5, 6.2], rgb: [3.80, 1.65, 0.48] },
-      { pos: [ 9.2,  2.2,  2.6], rot: [0, -Math.PI * 0.48, 0], size: [8.5, 6.2], rgb: [4.40, 1.95, 0.56] },
-      { pos: [ 9.2,  3.0, -3.6], rot: [0, -Math.PI * 0.52, 0], size: [8.5, 6.2], rgb: [3.80, 1.65, 0.48] },
+      // Focused warm-orange flank washes (fire rims along outer claws, legs & carapace flanks)
+      { pos: [-9.2,  2.2,  2.6], rot: [0,  Math.PI * 0.48, 0], size: [5.8, 4.6], rgb: [4.20, 1.72, 0.44] },
+      { pos: [-9.2,  3.0, -3.6], rot: [0,  Math.PI * 0.52, 0], size: [5.8, 4.6], rgb: [3.60, 1.48, 0.38] },
+      { pos: [ 9.2,  2.2,  2.6], rot: [0, -Math.PI * 0.48, 0], size: [5.8, 4.6], rgb: [4.20, 1.72, 0.44] },
+      { pos: [ 9.2,  3.0, -3.6], rot: [0, -Math.PI * 0.52, 0], size: [5.8, 4.6], rgb: [3.60, 1.48, 0.38] },
       // Broad upper-rear warm rim washes (catches tail arch, domed carapace crown & knee tops)
-      { pos: [-4.6,  5.0, -5.8], rot: [ Math.PI * 0.30,  0.26, 0], size: [7.8, 5.0], rgb: [4.10, 1.85, 0.55] },
-      { pos: [ 4.6,  5.0, -5.8], rot: [ Math.PI * 0.30, -0.26, 0], size: [7.8, 5.0], rgb: [4.10, 1.85, 0.55] },
-      // Wide warm-neutral overhead-front vault bounce (broad satin highlight across domed carapace & palms)
-      { pos: [ 0.0,  5.6,  2.8], rot: [ Math.PI * 0.40,  0.00, 0], size: [14.0, 11.0], rgb: [3.90, 3.05, 2.15] },
+      { pos: [-4.6,  5.0, -5.8], rot: [ Math.PI * 0.30,  0.26, 0], size: [6.2, 4.2], rgb: [3.60, 1.60, 0.48] },
+      { pos: [ 4.6,  5.0, -5.8], rot: [ Math.PI * 0.30, -0.26, 0], size: [6.2, 4.2], rgb: [3.60, 1.60, 0.48] },
+      // Broad cool-ivory overhead vault bounce (gives S09's satin sheen across domed carapace & palms)
+      { pos: [ 0.0,  5.8,  1.8], rot: [ Math.PI * 0.42,  0.00, 0], size: [10.5, 8.0], rgb: [3.10, 2.75, 2.38] },
     ];
     for (const p of panels) {
       const geo = new THREE.PlaneGeometry(p.size[0], p.size[1]);
@@ -605,7 +605,7 @@ export async function loadScorpionHeroIntoRig(
           const warmEnv = buildWarmFirelitEnvScene();
           const pmrem = new THREE.PMREMGenerator(renderer);
           pmrem.compileEquirectangularShader();
-          localEnvRT = pmrem.fromScene(warmEnv.scene, 0.055);
+          localEnvRT = pmrem.fromScene(warmEnv.scene, 0.045);
 
           renderer.setRenderTarget(prevTarget);
           renderer.xr.enabled = prevXr;
