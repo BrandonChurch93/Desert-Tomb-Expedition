@@ -29,23 +29,23 @@
   "lightReachM": 10.0,
   "bounceGain": 1.6,
   "blockers": 43,
-  "bakeSeconds": 32.2,
+  "bakeSeconds": 31.95,
   "state": "in work: plain blockers; the hall's emitter (round 12)",
   "stats": {
     "peak": 60.1879768371582,
-    "mean": 0.3490259647369385,
-    "nonzero_fraction": 0.6552391052246094,
+    "mean": 0.3488255739212036,
+    "nonzero_fraction": 0.6552305221557617,
     "lit_texels_mean_rgb": [
-      0.9502390027046204,
-      0.46884629130363464,
-      0.1788497269153595
+      0.9494823217391968,
+      0.46870625019073486,
+      0.1788378804922104
     ],
     "lit_texels_median_rgb": [
-      0.5116883516311646,
-      0.20129504799842834,
-      0.05548702925443649
+      0.5110290050506592,
+      0.20124073326587677,
+      0.05547449737787247
     ],
     "bytes_exact": true,
-    "max_abs_err_over_peak": 0.0018786329173572458
+    "max_abs_err_over_peak": 0.0018787596768021079
   }
 }
