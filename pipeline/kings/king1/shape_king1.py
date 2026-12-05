@@ -1290,7 +1290,8 @@ _stone_v = np.arange(len(tau)) < len(tau) - int(coll[3][1].sum())
 _in_st = _stone_v & (seg_ % 2 == 1)
 _fst = (tau_td - td_e[seg_]) / np.maximum(td_e[seg_ + 1] - td_e[seg_], 1e-6)
 _glo, _ghi = td_e[seg_] - td_e[np.maximum(seg_ - 1, 0)], td_e[np.minimum(seg_ + 2, 9)] - td_e[seg_ + 1]
-tau_td = np.where(_in_st, td_e[seg_] - 0.45 * _glo + _fst * (td_e[seg_ + 1] - td_e[seg_] + 0.45 * (_glo + _ghi)), tau_td)
+STONE_UNDER_RIM = 0.0          # (0.45 was tried: the stones' coarse triangles then stood through the rims as ragged teeth over the shoulders)
+tau_td = np.where(_in_st, td_e[seg_] - STONE_UNDER_RIM * _glo + _fst * (td_e[seg_ + 1] - td_e[seg_] + STONE_UNDER_RIM * (_glo + _ghi)), tau_td)
 log['collar_bands'] = {'his_edges_front': [float(x_) for x_ in edges_[NB // 2]], 'his_edges_side': [float(x_) for x_ in edges_[NB * 3 // 4]], 'td_edges': [float(x_) for x_ in td_e], 'directions_found': int(okb_.sum())}
 s0v = COLLAR_FRONT_DOWN * np.cos(0.5 * np.pi * np.clip((np.abs(c_th) - COLLAR_FRONT_FLAT) / (COLLAR_FRONT_HALF_ANGLE - COLLAR_FRONT_FLAT), 0, 1)) ** 2
 sq = np.clip((s0v + tau_td * length) / DS, 0, NS - 1.001)
@@ -1309,7 +1310,9 @@ t_n = np.maximum(np.hypot(t_r, t_y), 1e-9)
 n_cg_ = int(coll[3][1].sum())
 is_g_ = np.zeros(len(CQ))
 is_g_[len(CQ) - n_cg_:] = 1.0
-rel_ = (COLLAR_RELIEF * off) * is_g_ + COLLAR_GOLD_PROUD * is_g_ + (COLLAR_STONE_RELIEF * off) * (1 - is_g_)
+# round 14 (ripples by the neck): the gold kept 22% of its old relief and the stones 10%; by the neck, where the old collar stood 30 mm off its own
+# line, the gold rims then stood 5 mm clear of the stones as flaps with a dark slit under each. The gold stands 2 to 3 mm over the stones everywhere.
+rel_ = (COLLAR_STONE_RELIEF * off + np.minimum((COLLAR_RELIEF - COLLAR_STONE_RELIEF) * off, 0.0010)) * is_g_ + COLLAR_GOLD_PROUD * is_g_ + (COLLAR_STONE_RELIEF * off) * (1 - is_g_)
 new_ro = along(RHOs) + rel_ * -t_y / t_n
 new_y = along(Ys) + rel_ * t_r / t_n
 log['collar_gold_proud'] = {'gold_vertices': n_cg_, 'proud_m': COLLAR_GOLD_PROUD, 'stone_relief': COLLAR_STONE_RELIEF}

@@ -42,6 +42,7 @@ BROW_LINE, EYE_EDGE = 0.22, 0.72    # round 11: how brown the cut under the brow
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 COLLAR_GRAIN = 0.13
+HEAD_EVEN, HEAD_FLAT = 0.25, 0.92          # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
 HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.040, 0.85   # round 14: metres, share
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
@@ -257,6 +258,9 @@ grain = waves(Pg, 22, n=16, lo=0.02, hi=0.10)
 a = alb[rows, cols].astype(float)
 a = np.where(metal[:, None], np.median(a[metal], 0)[None] + BODY_EVEN * (a - np.median(a[metal], 0)[None]), a)     # round 12: the old map's own light and dark patches are drawn in toward the gold's middle tone (brown patches, streaks on the near upper arm)
 a = np.where(metal[:, None], np.median(a[metal], 0)[None] + (1 - (1 - ARM_EVEN) * arm_w[:, None]) * (a - np.median(a[metal], 0)[None]), a)
+# round 14: the face is modelled anew, and the old map still held the old face (its light and dark, its relief, its shade: the fold by the nose, the old
+# lips, a pale plate on the cheek); on the head the old map's tone, roughness, shade and relief are drawn in toward plain gold
+a = np.where((metal & head_t)[:, None], np.median(a[metal], 0)[None] + HEAD_EVEN * (a - np.median(a[metal], 0)[None]), a)
 brown = np.array([112.0, 74.0, 34.0])
 patch = np.clip(waves(Pg, 23, n=12, lo=0.07, hi=0.30) * 1.6 - 0.25, 0, 1)                 # tarnish in slow patches
 k_dark = np.clip(RECESS_DARK * cp ** 0.8 + PATCH_DARK * patch, 0, 0.88)
@@ -289,7 +293,8 @@ o = orm[rows, cols].astype(float)
 o_new = o.copy()
 o_new[:, 1] = np.where(metal, np.median(o[metal, 1]) + (1 - (1 - ARM_EVEN) * arm_w) * (o_new[:, 1] - np.median(o[metal, 1])), o_new[:, 1])
 o_new[:, 0] *= 1 - np.where(head_t, 0.15, 0.40) * cp
-o_new[head_t, 0] = np.maximum(o_new[head_t, 0], 150)
+o_new[head_t, 0] = 238 - 70 * cp[head_t]
+o_new[:, 1] = np.where(metal & head_t, np.median(o[metal, 1]) + HEAD_EVEN * (o_new[:, 1] - np.median(o[metal, 1])), o_new[:, 1])
 o_new[:, 1] += GOLD_ROUGH_ADD8 + 255 * (0.22 * cp - 0.09 * cn + 0.04 * tone + 0.015 * grain + 0.09 * patch + SCRATCH_ROUGH * np.abs(scr))
 # hammered and worn (T-D, round 10: the gold was one smooth gloss): shallow dishes side by side, each a hammer's blow, laid by each texel's place on the
 # figure; the ridges between them are rubbed bright and the dishes' floors are a little duller and darker
@@ -317,6 +322,7 @@ k_h = HAMMER_DEPTH / eps_h * np.where(head_t, HAMMER_ON_FACE, 1.0)
 sT, sB = k_h * (dish(Pg + eps_h * Tg) - h0), k_h * (dish(Pg + eps_h * Bg) - h0)      # a dish is a hollow: its floor lies lower, so the normal leans toward the blow's middle
 nb = nrm[rows, cols].astype(np.float64) / 127.5 - 1
 nb[:, :2] *= (1 - ARM_FLAT * arm_w)[:, None]
+nb[:, :2] *= (1 - HEAD_FLAT * head_t)[:, None]
 nb[:, 0] += sT
 nb[:, 1] += sB
 nb /= np.maximum(np.linalg.norm(nb, axis=1, keepdims=True), 1e-9)
@@ -613,7 +619,7 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
             continue
         md = np.median(alb[r_, c2_, :3], 0).astype(float)
         stone = COLLAR_LAPIS if (md[2] > md[0] and md[2] > 1.2 * md[1]) else (COLLAR_RED if md[0] > md[2] else COLLAR_TURQ)
-        sp = 1.6 * waves(v_[:, :3].astype(np.float64), 71, n=16, lo=0.004, hi=0.014) + COLLAR_GRAIN / 0.12 * 1.5 * waves(v_[:, :3].astype(np.float64), 73, n=24, lo=0.0016, hi=0.0042)   # round 14 (T-D: a fine grained inlay): grains 2 to 4 mm across, by each texel's place (texel by texel it drew as streaks where the sheet is stretched)
+        sp = 1.6 * waves(v_[:, :3].astype(np.float64), 71, n=16, lo=0.004, hi=0.014) + COLLAR_GRAIN / 0.12 * 1.3 * waves(v_[:, :3].astype(np.float64), 73, n=24, lo=0.0060, hi=0.0110)   # round 14 (T-D: a fine grained inlay): grains 3 to 6 mm across, by each texel's place (texel by texel, and finer than the sheet's texels, it drew as streaks where the sheet is stretched)
         coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(np.array(stone)[None] * (1 + 0.12 * sp)[:, None], 0, 255).astype(np.uint8), (235, COLLAR_STONE_ROUGH8, 0)))
         if d_['POSITION'][d_['I'][tm_ & (tl_ == c_)]][:, :, 1].min() > bt_ - 0.80:        # the collar's own bands (not the robe's)
             tmp_ = np.zeros((RES, RES, 3), np.float32)
