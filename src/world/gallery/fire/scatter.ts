@@ -44,7 +44,7 @@ export const GALLERY_SCATTER = {
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
   // round 28A: 34 -> 17 (the rays across the dark aisle: LOOK's mean L* 9.9, ours 18.0)
-  rayGain: 58.0,
+  rayGain: 48.0,
   rayLengthM: 5.2,
   /** The rays' slant below level, as a tangent. LOOK's left rays 51.2 degrees, right rays 42.7 (measured); the
    *  tangents of those. Ours, drawn at 49.0 and 41.3, measured 43.8 (weak) and 40.0 by the same rule. */

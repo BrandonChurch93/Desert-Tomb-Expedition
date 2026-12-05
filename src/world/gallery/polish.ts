@@ -310,8 +310,11 @@ export function applyGalleryGrounding(
         // 10.5 where it had read 17.3): past the first bay the floor keeps a live light at the share it had before
         // the trial and more (on the floor's 94e122e1 the paving takes less of it at 3 and 4 m than the paving before
         // it: 0.62 gave 13.8 at 4 m); only the look frame's first bay and its side sand keep the lower shares
+        // round 31A (the lead's note of 12:20: the floor near the player's feet): past the first bay the floor shows a
+        // live light at 1.5 of its measure (0.9 before): in hands.test the floor at 3 m read 32 and reads 42 (LOOK's
+        // paving near its camera 43.3); the look frame's mid strip rose 0.5. The carried light itself stays 16 cd
         float galleryLiveSide = 0.8 * smoothstep( 1.5, 2.9, abs( vGalleryPoolPos.x ) );
-        float galleryLive = mix( mix( uPoolShape.w, 0.26, galleryLiveSide ), 0.9, smoothstep( 75.6, 78.6, - vGalleryPoolPos.z ) ) * galleryContact * galleryCorner;
+        float galleryLive = mix( mix( uPoolShape.w, 0.26, galleryLiveSide ), 1.5, smoothstep( 75.6, 78.6, - vGalleryPoolPos.z ) ) * galleryContact * galleryCorner;
         // round 20: past the lit bays the floor falls away towards the dark end
         galleryGround *= galleryContact * galleryFore * mix( 1.0, 0.5, smoothstep( 77.5, 83.0, - vGalleryPoolPos.z ) );`;
     const plinthBlock = `

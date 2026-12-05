@@ -134,8 +134,8 @@ const FLAME_FRAG = /* glsl */ `
     float w1 = sin(vH * 14.5 - ph * 1.4142 + vAngle * 3.0 + vLocalPos.x * 24.0);
     float w2 = cos(vH * 23.0 - ph * 2.2361 - vAngle * 4.0 + vLocalPos.z * 26.0);
     float w3 = sin(vH * 33.0 - ph * 3.1416 + (vLocalPos.x - vLocalPos.z) * 30.0);
-    float ragN = 0.65 * fn(vec3(vLocalPos.x * 22.0, vLocalPos.y * 9.0 - ph * 1.6, vLocalPos.z * 22.0) + uSeed)
-      + 0.35 * fn(vec3(vLocalPos.x * 55.0, vLocalPos.y * 22.0 - ph * 3.0, vLocalPos.z * 55.0) - uSeed);
+    float ragN = 0.5 * fn(vec3(vLocalPos.x * 22.0, vLocalPos.y * 9.0 - ph * 1.6, vLocalPos.z * 22.0) + uSeed)
+      + 0.5 * fn(vec3(vLocalPos.x * 55.0, vLocalPos.y * 22.0 - ph * 3.0, vLocalPos.z * 55.0) - uSeed);
     // (round 31A: the wisps follow the rising noise more than the even waves, so the flame is ragged, not striped)
     float wisp = clamp(0.5 + 0.18 * w1 + 0.1 * w2 + 0.05 * w3 + 0.7 * (ragN - 0.5), 0.0, 1.0);
     float finger = 0.5 + 0.5 * sin(vAngle * 4.0 + vH * 5.2 - ph * 1.85);
@@ -148,8 +148,8 @@ const FLAME_FRAG = /* glsl */ `
 
     // Yellow-white heart -> luminous orange mid-body -> red ONLY at the tips (thermalH > 0.64)
     float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.4, 0.85, thermalH));
-    col = mix(col, uColorTip, smoothstep(0.85, 1.0, thermalH));
+    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.32, 0.78, thermalH));
+    col = mix(col, uColorTip, smoothstep(0.72, 0.98, thermalH));
     // the heat falls off up the tongue, so the tips keep their orange-red and never add up to white
     col *= mix(1.0, 0.97, smoothstep(0.34, 0.9, vH));
     col *= (0.88 + 0.24 * uHeat) * (0.8 + 0.3 * tongue) * uIntensityScale;
@@ -168,7 +168,7 @@ const FLAME_FRAG = /* glsl */ `
     float tipFade = 1.0 - smoothstep(0.74, 0.92, tipCut);
     // the rim is torn too: ragged bits, not a smooth outline
     float rimRag = smoothstep(0.1, 0.3, ndv + (ragN - 0.5) * 1.0 * smoothstep(0.1, 0.5, vH));
-    float torn = smoothstep(0.3, 0.55, ragN + 0.62 * (1.0 - vH));
+    float torn = smoothstep(0.42, 0.52, ragN + 0.3 * (1.0 - vH));
     float alpha = min(1.0, edgeSoft * rimRag * baseFade * tipFade * torn * uOpacity * (0.85 + 0.3 * tongue));
     if (alpha < 0.008) discard;
 
@@ -426,8 +426,8 @@ export function createGalleryTorchFires(
       height: 1.02,
       wobble: 0.115,
       base: 0xffa632,
-      mid: 0xffa030,
-      tip: 0xf07818,
+      mid: 0xff9026,
+      tip: 0xea5e10,
       opacity: 3.0,
       offset: [-0.035, 0, 0.012] as const,
       blending: THREE.CustomBlending,
@@ -438,8 +438,8 @@ export function createGalleryTorchFires(
       height: 0.94,
       wobble: 0.095,
       base: 0xffa834,
-      mid: 0xffa232,
-      tip: 0xf07a1a,
+      mid: 0xff9228,
+      tip: 0xea6012,
       opacity: 3.0,
       offset: [0.048, 0.016, -0.02] as const,
       blending: THREE.CustomBlending,
@@ -450,8 +450,8 @@ export function createGalleryTorchFires(
       height: 1.08,
       wobble: 0.135,
       base: 0xff9e2c,
-      mid: 0xff9c2c,
-      tip: 0xec7416,
+      mid: 0xff8c22,
+      tip: 0xe65a0e,
       opacity: 2.8,
       offset: [-0.06, 0.02, -0.03] as const,
       blending: THREE.CustomBlending,
@@ -462,8 +462,8 @@ export function createGalleryTorchFires(
       height: 0.98,
       wobble: 0.128,
       base: 0xff9c2a,
-      mid: 0xff9a2a,
-      tip: 0xea7014,
+      mid: 0xff8a20,
+      tip: 0xe4580e,
       opacity: 2.8,
       offset: [0.06, 0.01, 0.03] as const,
       blending: THREE.CustomBlending,
@@ -478,7 +478,7 @@ export function createGalleryTorchFires(
       base: 0xfff0c0,
       mid: 0xffd27a,
       tip: 0xff9a30,
-      opacity: 0.85,
+      opacity: 1.0,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
       intensityScale: 1.45,
@@ -778,7 +778,7 @@ export function createGalleryTorchFires(
       // round 29A: 1.72 -> 1.8 (the tongues are slim now: the flame's height over its holder held at LOOK's 0.84)
       // round 30A: 1.8 -> 1.72, wider (1.35 -> 1.5) and pale further up each tongue (by the stricter rule, foot at the
       // bowl's rim: LOOK 0.92 of the holder, ours 0.58; body first, then height)
-      const heightScale = st.stretchY * 1.2;
+      const heightScale = st.stretchY * 0.98;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];
@@ -788,7 +788,7 @@ export function createGalleryTorchFires(
         // round 24A: a tongue that leans (the hall's slow draught), each torch by its own measure
         // round 25A: several tongues to a torch: the two side tongues lick away from each other, each its own way
         // round 29A: each of the four tongues leans its own way, the outer two most
-        const lickX = li === 2 ? -0.07 : li === 3 ? 0.1 : li === 0 ? -0.05 : li === 1 ? 0.08 : 0;
+        const lickX = li === 2 ? -0.035 : li === 3 ? 0.05 : li === 0 ? -0.05 : li === 1 ? 0.08 : 0;
         const lickZ = li === 2 ? 0.1 : li === 3 ? -0.12 : 0;
         (m.uniforms.uSway.value as THREE.Vector2).set(st.swayX - 0.02 - 0.02 * ((i * 7) % 5) / 4 + lickX, st.swayZ + 0.03 + lickZ);
         const mesh = node.flameMeshes[li];
