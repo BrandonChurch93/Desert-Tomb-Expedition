@@ -256,8 +256,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",
       "kind": "map albedo",
-      "bytes": 1301658,
-      "sha256": "5df7cdea9c412c517a913ea13b98e5a1fac81db78ac4051b20450c518cdab39b"
+      "bytes": 1317603,
+      "sha256": "b7a6bc84e249a577d88916bfe6959b449d3e1da2ed6ce245461a4d556499d357"
     },
     {
       "path": "public/assets/gallery/architecture/maps/pillar_normal.png",
@@ -268,8 +268,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/pillar_orm.png",
       "kind": "map orm",
-      "bytes": 1921702,
-      "sha256": "34c4a3944126f5f237485360c422ce3be160c77833df308a51be4635487e6a51"
+      "bytes": 1921722,
+      "sha256": "f409f8e8dc968c298b2e94f823f566c573c8890978bddd40037a37bebd45e7a7"
     },
     {
       "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
