@@ -370,8 +370,8 @@
     {
       "path": "public/assets/gallery/architecture/sand.glb",
       "kind": "model",
-      "bytes": 1998864,
-      "sha256": "ec50720db7fe41da4b940e653d1291e369451f0101d68b9e49acfb76fa30e5ca"
+      "bytes": 2124304,
+      "sha256": "403f2d3dd8f19865ec3554873853417f50410dc5fd0bbeb2946e9c4c7c96dd3f"
     },
     {
       "path": "public/assets/gallery/architecture/torch.glb",
