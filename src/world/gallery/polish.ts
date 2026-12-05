@@ -22,11 +22,13 @@ export const GALLERY_POLISH = {
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
   floorLiveDiffuseShare: 0.5,
   /** Colour over the floor's and the sand's maps: warmer and deeper than the pale stone as painted. */
-  floorTint: [0.8, 0.6, 0.42] as readonly [number, number, number],
-  sandTint: [0.86, 0.66, 0.46] as readonly [number, number, number],
+  // round 22B: keep floor & sand tints neutral-warm so weathered grey-brown limestone and pale sand do not shift dark red-brown
+  floorTint: [0.96, 0.89, 0.79] as readonly [number, number, number],
+  sandTint: [0.98, 0.91, 0.8] as readonly [number, number, number],
   /** Contact shade round a plinth: darkest share of light kept at the foot, and its reach (m). */
-  plinthContactKeep: 0.22,
-  plinthContactReachM: 0.34,
+  // round 22B: soft grounded contact shadow (0.60 instead of 0.22 dark gap)
+  plinthContactKeep: 0.6,
+  plinthContactReachM: 0.26,
   /** Contact shade on a plinth's top round the king's base: half-size of the base (m), keep, reach. */
   kingBaseHalfM: [0.47, 0.4] as readonly [number, number],
   kingContactKeep: 0.25,
@@ -550,16 +552,15 @@ export function createGalleryCeilingOpening(
   stream.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_stream', state: 'in work' };
   group.add(stream);
 
-  // round 19B: narrower, steeper, lighter golden-buff cone under the falling sand stream (light/dust remain 19A's)
+  // round 22B: low, softly rounded sand cone with a wide feathered skirt melting into the flagstones
   const moundPts: THREE.Vector2[] = [];
-  const moundR = 1.54;
+  const moundR = 1.95;
   const moundH = (r: number): number => {
-    const rEff = Math.hypot(r, 0.14) - 0.14;
-    return 0.76 * Math.exp(-((rEff / 0.62) ** 1.28)) + 0.014 * (1 - r / moundR);
+    const rEff = Math.hypot(r, 0.18) - 0.18;
+    return 0.36 * Math.exp(-((rEff / 0.88) ** 1.55)) + 0.008 * (1 - r / moundR);
   };
   for (let k = 0; k <= 40; k++) {
     const r = moundR * (1 - k / 40);
-    // a steeper angle-of-repose cone with a softly rounded tip and gentle flared skirt
     moundPts.push(new THREE.Vector2(r, moundH(r)));
   }
   const moundGeo = new THREE.LatheGeometry(moundPts, 96);
@@ -573,9 +574,9 @@ export function createGalleryCeilingOpening(
       const th = Math.atan2(x, z);
       const rn = Math.min(1, r / moundR);
       const out = 1 + rn * (0.14 * Math.sin(th + 0.7) + 0.08 * Math.sin(3 * th + 2.1) + 0.04 * Math.sin(7 * th + 0.4));
-      const ripple = 0.006 * Math.sin(r * 36 + 2.2 * Math.sin(2 * th + 1.0) + 1.2 * Math.sin(5 * th)) * rn * (1.2 - rn);
+      const ripple = 0.003 * Math.sin(r * 24 + 2.2 * Math.sin(2 * th + 1.0) + 1.2 * Math.sin(5 * th)) * rn * (1.2 - rn);
       mp.setXYZ(i, x * out, mp.getY(i) + ripple, z * out);
-      const edge = Math.min(1, Math.max(0, (rn - (0.64 + 0.04 * Math.sin(5 * th + 0.8))) / 0.34));
+      const edge = Math.min(1, Math.max(0, (rn - (0.42 + 0.05 * Math.sin(5 * th + 0.8))) / 0.56));
       const fade = 1 - edge * edge * (3 - 2 * edge);
       // lighter sand tone rising toward the cone's apex under the stream
       const lift = 0.88 + 0.28 * Math.min(1, mp.getY(i) / 0.72);
@@ -902,19 +903,20 @@ const STREAM_FRAG = /* glsl */ `
     // metres off the stream's line (the card is 1.8 m wide); a powdery trickle, never a line
     float off = ( vUv.x - 0.5 ) * 1.8;
     float down = 1.0 - vUv.y;
-    float sway = 0.06 * ( gNoise( vec2( down * 5.0 - uTimeS * 0.4, 2.0 ) ) - 0.5 );
+    float sway = 0.07 * ( gNoise( vec2( down * 4.5 - uTimeS * 0.4, 2.0 ) ) - 0.5 );
     float d = off - sway;
-    float w = mix( 0.07, 0.2, down );
+    // round 22B: soft powdery curtain that widens gently toward the foot (no hard thin line)
+    float w = mix( 0.11, 0.42, down * down * 0.65 + down * 0.35 );
     float body = exp( - d * d / ( w * w ) );
-    // broken into strands with gaps, falling
-    float strands = smoothstep( 0.42, 0.8, gNoise( vec2( d * 26.0 + 5.0, down * 9.0 - uTimeS * 1.6 ) ) );
-    float gaps = smoothstep( 0.3, 0.7, gFbm( vec2( d * 7.0, down * 15.0 - uTimeS * 2.3 ) ) );
-    float powder = 0.55 + 0.45 * gFbm( vec2( d * 11.0 + 9.0, down * 30.0 - uTimeS * 3.4 ) );
-    float trickle = body * ( 0.6 + 0.4 * strands * gaps ) * powder * 0.27 + exp( - d * d / ( 7.0 * w * w ) ) * 0.085 * powder;
-    // dust fanning out low down where it lands on the cone
-    float low = smoothstep( 0.72, 1.0, down );
-    float fw = 0.2 + 0.75 * low * low;
-    float fan = exp( - off * off / ( fw * fw ) ) * low * ( 0.3 + 0.7 * gFbm( vec2( off * 3.2 + uTimeS * 0.03, down * 26.0 - uTimeS * 0.2 ) ) ) * 0.3;
+    // broken into soft drifting strands with gaps, falling
+    float strands = smoothstep( 0.35, 0.78, gNoise( vec2( d * 20.0 + 5.0, down * 8.0 - uTimeS * 1.6 ) ) );
+    float gaps = smoothstep( 0.28, 0.68, gFbm( vec2( d * 6.0, down * 13.0 - uTimeS * 2.3 ) ) );
+    float powder = 0.50 + 0.50 * gFbm( vec2( d * 9.0 + 9.0, down * 24.0 - uTimeS * 3.4 ) );
+    float trickle = body * ( 0.45 + 0.55 * strands * gaps ) * powder * 0.17 + exp( - d * d / ( 9.0 * w * w ) ) * 0.095 * powder;
+    // wide dusty bloom fanning out low down where it meets the low cone
+    float low = smoothstep( 0.55, 1.0, down );
+    float fw = 0.28 + 1.05 * low * low;
+    float fan = exp( - off * off / ( fw * fw ) ) * low * ( 0.35 + 0.65 * gFbm( vec2( off * 2.8 + uTimeS * 0.03, down * 22.0 - uTimeS * 0.2 ) ) ) * 0.26;
     float ends = smoothstep( 0.0, 0.05, down ) * smoothstep( 1.0, 0.985, down ) * ( 1.0 - smoothstep( 0.82, 0.9, abs( vUv.x - 0.5 ) * 2.0 ) );
     float a = ( trickle + fan ) * ends * uShare;
     if ( a < 0.0015 ) discard;

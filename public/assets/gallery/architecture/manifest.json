@@ -359,7 +359,7 @@
       "path": "public/assets/gallery/architecture/plinth.glb",
       "kind": "model",
       "bytes": 37516,
-      "sha256": "5244bdf9df40cbfe54a07d65acf6adfd9ec3660cdbd1064f0e326471f64df258"
+      "sha256": "63f3067a95cfa82a56f06ff62d8171f6a903aa9480058be90938b26bd699c0fd"
     },
     {
       "path": "public/assets/gallery/architecture/plinth_broken.glb",
@@ -371,7 +371,7 @@
       "path": "public/assets/gallery/architecture/sand.glb",
       "kind": "model",
       "bytes": 582052,
-      "sha256": "3bdd0b15073fa0f8a21f45cddfa58932bf7405bae06856485d5f08a8ae1b62b4"
+      "sha256": "0338065504bd6d80304d3c08b1d9497a0f4a8b7f89121f1e5f0d5eafa53c9ecb"
     },
     {
       "path": "public/assets/gallery/architecture/torch.glb",
