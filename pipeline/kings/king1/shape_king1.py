@@ -97,6 +97,7 @@ MOUTH_SMALL18, MOUTH_CORNER_UP18, MOUTH_CORNER_EASE18, BALL_FORWARD18, BALL_DOME
 LID_DROP18, LID_LOWER_UP18 = 0.0, 0.0
 MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0045
 JAW_RISE18 = 0.030
+LIP_LINE_NORMALS19 = True                            # round 19: the lips' line takes one normal, straight out of the face
 LIP_PART_FILL19 = 0.0045                             # round 19: metres the lips' parting is brought forward
 LIP_EASE19 = 5                                       # round 19: passes of easing on the nose's foot and the lips
 SOCKET_FILL19, FACE_EASE19, FOLD_EASE19 = 0.009, 3, 14   # round 19: metres the eyes' hollows come forward (ball and lids together); passes of easing on the face's front under the brow; passes more on the folds from the nose's wings to the mouth's corners
@@ -1913,8 +1914,8 @@ gold['NORMAL'][moved] = _Ns18[wid0][moved]
 log['normals_evened_r18'] = {'passes': NORMAL_EVEN_PASSES18, 'mean_turn_deg': float(np.degrees(np.arccos(np.clip((_Ns18 * _Nw18).sum(1), -1, 1)))[np.unique(wid0[moved])].mean())}
 # round 14: along the closed lips' line the skin of both lips is drawn onto one line (slivers: their normals turned every way and the line drew as a row
 # of bright teeth); there the normal looks straight out of the face
-_ml = moved & (np.abs(G[:, 1] - LIP_LINE_Y) < 0.0030) & (np.abs(G[:, 2] - cz) < 0.075) & (G[:, 0] > front_x - 0.08)
-if BASE_FACE: _ml = _ml & False
+_ml = moved & (np.abs(G[:, 1] - LIP_LINE_Y) < 0.0040) & (np.abs(G[:, 2] - cz) < 0.075) & (G[:, 0] > front_x - 0.08)
+if BASE_FACE and not LIP_LINE_NORMALS19: _ml = _ml & False      # round 19: on for the base face too (from the low camera straight ahead the lips' line drew as a dark slot with a row of bright teeth)
 _nl = np.stack([np.full(_ml.sum(), 0.93), np.full(_ml.sum(), -0.12), 0.35 * (G[_ml, 2] - cz) / 0.075], 1)
 gold['NORMAL'][_ml] = _nl / np.linalg.norm(_nl, axis=1, keepdims=True)
 log['lip_line_normals'] = int(_ml.sum())
