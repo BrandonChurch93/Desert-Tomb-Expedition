@@ -26,6 +26,7 @@ CHEST_DEEPER = 1.18                                  # round 10: the chest and a
 ROBE_HEM_WIDER = 0.03                               # and how much wider across
 ROBE_HEM_FULLER = 0.24                              # how much fuller front to back the robe is made at its hem than at its top
 ROBE_DEPTH = 1.0                                    # the robe's depth front to back, of what it was
+NORMAL_EVEN_PASSES18 = 4                              # round 18: passes of evening on the moved skin's normals (half own, half the neighbours' mean each pass)
 LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front, about 36 degrees apart (round 10, by code): ten round, five broad ones in front and five behind them in the gaps
 LEAF_HALF_WIDTH = 0.50                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
 LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.52, 1.95           # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
@@ -1864,7 +1865,15 @@ bare_w = np.where(main & (arm_of[wid0] < 0) & (G[:, 1] > bare_lo), 1 - ss(yt_ - 
 log['robe_top']['bared_vertices'] = int((bare_w > 0.5).sum())
 # normals of the body that moved
 moved = main | head_sel
-gold['NORMAL'][moved] = wnormals(G[first0])[wid0][moved]
+_Nw18 = wnormals(G[first0])
+# round 18 (the polished gold mirrors every small wave of the skin: the face and the chest stood rippled): the moved skin's normals are evened with
+# their neighbours' (the form itself stays)
+_Ns18 = _Nw18.copy()
+for _it18 in range(NORMAL_EVEN_PASSES18):
+    _Ns18 = 0.5 * _Ns18 + 0.5 * wavg(_Ns18)
+    _Ns18 /= np.maximum(np.linalg.norm(_Ns18, axis=1, keepdims=True), 1e-12)
+gold['NORMAL'][moved] = _Ns18[wid0][moved]
+log['normals_evened_r18'] = {'passes': NORMAL_EVEN_PASSES18, 'mean_turn_deg': float(np.degrees(np.arccos(np.clip((_Ns18 * _Nw18).sum(1), -1, 1)))[np.unique(wid0[moved])].mean())}
 # round 14: along the closed lips' line the skin of both lips is drawn onto one line (slivers: their normals turned every way and the line drew as a row
 # of bright teeth); there the normal looks straight out of the face
 _ml = moved & (np.abs(G[:, 1] - LIP_LINE_Y) < 0.0030) & (np.abs(G[:, 2] - cz) < 0.075) & (G[:, 0] > front_x - 0.08)

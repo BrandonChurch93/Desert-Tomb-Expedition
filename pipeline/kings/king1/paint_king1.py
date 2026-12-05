@@ -38,6 +38,7 @@ LEAF_MOTTLE = 0.03                                   # the share the leaves', th
 COLLAR_LAPIS, COLLAR_RED, COLLAR_TURQ = (32, 40, 126), (128, 36, 44), (36, 122, 142)   # sRGB8, after T-D's collar
 EYE_PALE_SRGB8, EYE_PALE, EYE_METAL8, EYE_ROUGH8 = (236, 204, 132), 0.18, 215, 120   # round 12: the ball under the lids is a paler, matt gold (as a mirror in its socket it showed the dark hall and read as a hole)
 IRIS_R, IRIS_DOWN, IRIS_SRGB8, IRIS_ROUGH8 = 0.92, 0.0, (58, 34, 16), 70     # round 12: the iris: its radius and how far under the eye's middle it sits, of the eye's half height; its dark bronze; its polish
+EYE_LINE18, EYE_LINE_HALF18, EYE_LINE_LONG18 = 0.9, 0.0016, 1.05   # round 18: the eye's painted outline on the skin: its strength, its half width in metres, its length over the ball's
 LID_PAINT_TONE18, LID_PAINT_ROUGH8, LID_PAINT_METAL8 = 0.14, 190, 40   # round 18: the eye's outline as dark paint: its tone (of the crease brown), its roughness and metal
 LID_AT, LID_EDGE_LINE = 1.60, 0.92                    # the upper lid's edge over the ball, of its half height above the middle (shape_king1.py: LID_LINE_AT); how dark the line along it
 IRIS_DARK, ARM_EVEN, ARM_FLAT = 0.0, 0.25, 0.85   # round 13 (T-D: the eyes are the face's gold, large and lidded, with no dark iris): how much of the dark iris is laid; the near upper arm's streaks: how much of the old map's change of tone is kept on the upper arms, and how much of the old normal map's relief is laid flat there
@@ -59,7 +60,7 @@ BRONZE_SRGB8 = (96.0, 56.0, 22.0)
 PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.017, 0.0026, 0.0, 0.0, 0.0, 0.4   # round 18 (the lead: the chest pitted; T-D smooth): the pits' depth, tone and roughness are nought (0.00042, 0.20, 0.14 before)  #  # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
 HOLLOW_AO, COLLAR_GOLD_ROUGH_ADD8 = 0.30, 40       # how much less of the hall's even light a hollow takes; the collar's thin gold lines a little rougher than the body's gold (polished, they mirrored the dark hall and stood as brown lines; T-D's are bright)
 COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (78, 106, 212), (146, 112, 118), (106, 188, 236)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
-HEAD_EVEN, HEAD_FLAT = 0.25, 0.92          # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
+HEAD_EVEN, HEAD_FLAT = 0.25, 1.0           # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
 HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.050, 1.0   # round 14: metres, share
 HEAD_LIGHT_PASSES18, UPPER_BODY_LIGHT_PASSES18, HEAD_LIGHT_FLAT18 = 4, 4, 0.5   # round 18: the stepped patches of light on the neck, the jaw and the arm: the evening is run in passes; the head's light is drawn half way toward the trunk's one value
 IRIS_OUT = 0.007                       # round 16: metres the iris sits outward of the ball's middle (the lids' opening lies outward of it: the eyes looked crossed)
@@ -482,6 +483,22 @@ for sgn in (-1, 1):
     brow_w = np.maximum(brow_w, np.exp(-0.5 * ((dyb + 0.0060 * s) / (0.0042 * s)) ** 2) * ends * head_t * (Pg[:, 0] > ecm[0] - 0.02 * s))
 a_new = a_new * (1 - BROW_LINE * brow_w[:, None]) + brown[None] * 0.55 * BROW_LINE * brow_w[:, None]
 o_new[:, 1] += 40 * brow_w
+# round 18 (T-D: almond eyes under lids with a dark painted outline): the lids cover the ball's rim now, so the outline is laid on the skin itself, round
+# the opening the lids leave (shape_king1.py: the upper lid dropped, the lower raised), as dark paint
+eye_ln18 = np.zeros(len(Pg))
+_e18 = json.load(open(WORK + '/geom_log.json'))
+for e_ in _e18['eyes']:
+    ecm = np.array(e_['middle'])
+    _top18, _bot18 = e_['half_height_m'] - _e18['eyes_r17']['lid_drop_m'], -e_['half_height_m'] + _e18['eyes_r17']['lower_up_m']
+    _zr18 = np.abs(Pg[:, 2] - ecm[2]) / (e_['half_width_m'] * EYE_LINE_LONG18)
+    _b18 = 0.5 * (_top18 - _bot18) * np.clip(1 - _zr18 ** 2, 0, 1) ** 0.7
+    _d18 = np.abs(Pg[:, 1] - ecm[1] - 0.5 * (_top18 + _bot18)) - _b18
+    eye_ln18 = np.maximum(eye_ln18, np.exp(-0.5 * (_d18 / EYE_LINE_HALF18) ** 2) * np.clip((1.12 - _zr18) / 0.12, 0, 1) * head_t * (Pg[:, 0] > ecm[0] - 0.02 * s))
+eye_ln18 *= EYE_LINE18
+a_new = a_new * (1 - eye_ln18[:, None]) + brown[None] * LID_PAINT_TONE18 * eye_ln18[:, None]
+o_new[:, 1] = o_new[:, 1] * (1 - eye_ln18) + LID_PAINT_ROUGH8 * eye_ln18
+o_new[:, 2] = o_new[:, 2] * (1 - eye_ln18) + LID_PAINT_METAL8 * eye_ln18
+log['eye_outline_texels'] = int((eye_ln18 > 0.4).sum())
 log['brow_line_texels'] = int((brow_w > 0.5).sum())
 alb[rows[metal], cols[metal]] = np.clip(a_new[metal], 0, 255).astype(np.uint8)
 orm[rows[metal], cols[metal]] = np.clip(o_new[metal], 0, 255).astype(np.uint8)

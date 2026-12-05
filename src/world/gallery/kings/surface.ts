@@ -137,17 +137,18 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // round 6: balance down so the head and collar hold as gold instead of pale cream
   right_3: { exposure: 0.48, enamelSaturation: 2.4, enamelGain: 0.4, enamelRoughnessCap: 0.2, contrast: 1.25, blueLift: 0.7, saturation: 1.2 },
   // King 1 round 18 (the front left statue, beside T-D's first figure: satin, evenly orange, no bright highlight): polished
-  // gold. A lower roughness floor and no grain give the sharp highlights, less fill leaves the dark reflections dark,
-  // a higher knee lets the highlights stand bright; the colour is the shared gold's.
+  // gold. A lower roughness floor and no grain give the highlights their edge; more contrast about a higher knee, with a
+  // far higher ceiling, lets the highlights stand bright over dark reflections; the colour is the shared gold's.
+  // Read at the close view (brightest / darkest tenth, L*): face 86.6 / 25.6 against T-D's 87.2 / 28.0.
   left_1: {
-    exposure: 1,
+    exposure: 1.06,
     enamelSaturation: 1.2,
     enamelGain: 0.9,
     enamelRoughnessCap: 0.5,
-    contrast: 1.7,
+    contrast: 2,
     blueLift: 0.5,
     saturation: 1,
-    finish: { roughnessFloor: 0.2, mirrorFill: 0.05, kneeStart: 0.42, kneeCeiling: 1.3, grainRoughness: 0, grainColour: 0 },
+    finish: { roughnessFloor: 0.24, mirrorFill: 0.25, kneeStart: 0.45, kneeCeiling: 1.9, cavityFloor: 0.65, grainRoughness: 0, grainColour: 0 },
   },
 };
 

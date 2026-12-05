@@ -48,9 +48,14 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     expect(kingTuneForSlot('right_3').enamelGain).toBeLessThan(KING_TUNE_DEFAULT.enamelGain);
     expect(kingTuneForSlot('right_3').enamelSaturation).toBeGreaterThan(KING_TUNE_DEFAULT.enamelSaturation);
     expect(kingTuneForSlot('right_3').enamelRoughnessCap).toBeLessThan(KING_TUNE_DEFAULT.enamelRoughnessCap);
-    // King 1 round 18: the front left statue holds its own finish (polished gold); its balance is the default's
+    // King 1 round 18: the front left statue holds its own finish (polished gold) and its own exposure and contrast; its enamel is the default's
     const k1 = kingTuneForSlot('left_1');
-    expect({ ...k1, finish: undefined }).toEqual({ ...KING_TUNE_DEFAULT, finish: undefined });
+    expect(k1.finish).toBeDefined();
+    expect(k1.contrast).toBeGreaterThan(KING_TUNE_DEFAULT.contrast);
+    expect(k1.enamelSaturation).toBe(KING_TUNE_DEFAULT.enamelSaturation);
+    expect(k1.enamelGain).toBe(KING_TUNE_DEFAULT.enamelGain);
+    expect(k1.blueLift).toBe(KING_TUNE_DEFAULT.blueLift);
+    expect(k1.saturation).toBe(KING_TUNE_DEFAULT.saturation);
     expect(k1.finish?.roughnessFloor).toBeLessThan(KING_SATIN.roughnessFloor);
     expect(k1.finish?.grainRoughness).toBe(0);
     for (const slot of ['left_2', 'left_3', 'left_4', 'right_1', 'right_2', 'right_3', 'right_4']) {
