@@ -113,11 +113,13 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   // Camp look round 1: the table's top is weathered grey-brown in `S01`, not pale plank.
   // (round 5) warmer and lighter: under the low sun behind them the legs read as dark beams
-  materials.tableWood.color.multiply(new THREE.Color().setRGB(1.3, 1.08, 0.84));
+  // (round 11) weathered grey-brown slats (the top glowed yellow: 1.3, 1.08, 0.84)
+  materials.tableWood.color.multiply(new THREE.Color().setRGB(0.82, 0.74, 0.64));
   // Crate and pole wood: sun-bleached grey-brown as in `S01` (the seeded plank texture alone reads orange in this light).
   // (round 5) warm worn wood: the boards' own grain shows in the crates' shaded sides (round 4's cool grey read as dark stripes)
   // (round 7) grey-brown weathered boards, as S01 has them (round 5's warm tint read orange in the shade)
-  materials.crateWood.color.setRGB(0.98, 1.0, 1.04);
+  // (round 11) old grey-brown boards (they read as new pale planks: 0.98, 1.0, 1.04)
+  materials.crateWood.color.setRGB(0.58, 0.56, 0.54);
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
@@ -126,7 +128,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 8) a little lighter: S01's sunlit tent wall measures lighter than ours did
   // (round 9) weathered grey-tan canvas (round 8's drew as clean bright cream)
   // (round 10) khaki (round 9's drew as clean cream)
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.66, 0.575, 0.455));
+  // (round 11) lighter and greyer khaki (S01's roof measures 54 light at chroma 20; ours stood at 47 and 29)
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.72, 0.66, 0.58));
   // (round 5) dull grey metal: the cans stand in their own shade and drew as dark blocks
   // (round 7) grey steel fuel cans (with the sky capture they mirrored the bright sky and drew white): below the
   // capture's threshold for metals (0.2), so they take the scene's own light only
@@ -136,19 +139,22 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.ironTool.color.setHex(0x34302c);
   materials.ironTool.roughness = 0.78;
   materials.ironTool.metalness = 0.22;
-  materials.metalCan.color.setHex(0x7d8280);
+  // (round 11) darker steel (they read pale grey: 0x7d8280)
+  materials.metalCan.color.setHex(0x7d8386);
   materials.metalCan.metalness = 0.18;
-  materials.metalCan.roughness = 0.74;
+  materials.metalCan.roughness = 0.62;
 
   // Straw: dry and pale in the crate's own shade (round 6: paler; it was 0.27, 0.27, 0.3).
   // (round 7) golden: S01's straw in the low light measures about (200, 150, 70)
   // (round 8) pale dry tan (the golden straw drew bright orange in the low sun)
   // (round 9) matted straw: a little deeper and warmer, so that the bed and the stalks read as one soft mass
   // (round 10) duller and darker (S01's straw measures about (100, 72, 48); ours stood at (137, 84, 38))
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.3, 0.3, 0.35));
+  // (round 11) golden straw (it read as a flat brown mat: 0.3, 0.3, 0.35)
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.4, 0.36, 0.29));
   // (round 6) the map and the rolls: tan paper, as in S01 (they drew near white in the sun)
   // (round 8) a little deeper and less yellow
-  materials.parchmentMap.color.setRGB(0.62, 0.52, 0.4);
+  // (round 11) paler than the table's top, so that the spread map is seen on it
+  materials.parchmentMap.color.setRGB(0.55, 0.5, 0.44);
 
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);
@@ -522,6 +528,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   sunGlare.userData = { isStandIn: true, standin: true, unit: CAMP_UNIT, areaId: CAMP_AREA_ID, partId: 'camp.dunes-and-sand-ground' };
   const sunRays = createCampSunGlare(sunDir, campCenter, 'rays');
   sunRays.userData = { ...sunGlare.userData };
+  const sunHaze = createCampSunGlare(sunDir, campCenter, 'haze');
+  sunHaze.userData = { ...sunGlare.userData };
   const blowingSand = createCampBlowingSand(seed, CAMP_BOUNDS.floorLevel, [Math.sin(lookAzimRad), Math.cos(lookAzimRad)], campDuneCrests(seed));
   for (const m of [blowingSand.streamers, blowingSand.cliffFoot]) {
     m.userData = { isStandIn: true, standin: true, unit: CAMP_UNIT, areaId: CAMP_AREA_ID, partId: 'camp.dunes-and-sand-ground' };
@@ -537,7 +545,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const dunesGeom = buildCampDunes(seed);
   setWorldTileUv(dunesGeom, CAMP_LOOK.sand.tileM, CAMP_LOOK.sand.crestTurnDeg);
   const dunes = tagCampMesh(dunesGeom, sandMat, 'camp_look_dunes', 'camp.dunes-and-sand-ground', true, true);
-  const sheetMeshes: THREE.Mesh[] = [sunGlare, sunRays, blowingSand.streamers, blowingSand.cliffFoot];
+  const sheetMeshes: THREE.Mesh[] = [sunHaze, sunGlare, sunRays, blowingSand.streamers, blowingSand.cliffFoot];
   // round 4: sand banked against the tent's foot and the open crate
   const banksGeom = buildCampSandBanks(seed);
   setWorldTileUv(banksGeom, CAMP_LOOK.sand.tileM, CAMP_LOOK.sand.crestTurnDeg);
@@ -644,6 +652,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     const dustLevel = 0.7 * sunLevel + 0.3 * skyLevel;
     glareMat.uniforms.uStrength.value = CAMP_LOOK.glare.strength * sunLevel;
     raysMat.uniforms.uStrength.value = CAMP_LOOK.glare.strength * sunLevel;
+    (sunHaze.material as THREE.ShaderMaterial).uniforms.uStrength.value = dustLevel;
     streamMat.color.setScalar(dustLevel);
     footMat.color.setScalar(dustLevel);
     materials.desertHaze.color.copy(hazeBase).multiplyScalar(dustLevel);

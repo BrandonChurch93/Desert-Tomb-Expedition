@@ -674,14 +674,7 @@ function appendClosedCrate(
         nailParts.push({ geometry: nailHead(), matrix: toWorld(makeTransform(xSign * (w / 2 - bw / 2 + jit(0.012)), y, zSign * (d / 2 + 0.0005), 0, zSign > 0 ? 0 : Math.PI, 0)) });
       }
     }
-    // round 9: iron angle fittings over the corners, top and bottom (S01)
-    for (const zSign of [-1, 1]) {
-      for (const ySign of [-1, 1]) {
-        const fy = ySign * (h / 2 - 0.034);
-        nailParts.push({ geometry: new THREE.BoxGeometry(0.082, 0.058, 0.003), matrix: toWorld(makeTransform(xSign * (w / 2 - 0.04), fy, zSign * (d / 2 + 0.0018))) });
-        nailParts.push({ geometry: new THREE.BoxGeometry(0.003, 0.058, 0.07), matrix: toWorld(makeTransform(xSign * (w / 2 + 0.0018), fy, zSign * (d / 2 - 0.034))) });
-      }
-    }
+    // round 11: no iron fittings over the corners (S01's crates have none)
     // Rope carry handles on left & right ends (round 9: a thick loop that hangs from two holes)
     ropeParts.push({
       geometry: new THREE.TorusGeometry(0.075, 0.013, 6, 12, Math.PI),
@@ -795,16 +788,7 @@ export function buildCratesAndCansGeometry(
         }
       }
     }
-    // round 9: iron angle fittings over the open crate's corners, at the foot and under the rim (S01)
-    for (const xSign of [-1, 1]) {
-      for (const zSign of [-1, 1]) {
-        for (const ySign of [-1, 1]) {
-          const fy = ySign * (h / 2 - 0.036);
-          ironParts.push({ geometry: new THREE.BoxGeometry(0.08, 0.056, 0.003), matrix: toWorld(makeTransform(xSign * (w * 0.5 - 0.039), fy, zSign * (d * 0.5 + 0.0018))) });
-          ironParts.push({ geometry: new THREE.BoxGeometry(0.003, 0.056, 0.07), matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.0018), fy, zSign * (d * 0.5 - 0.034))) });
-        }
-      }
-    }
+    // round 11: no iron fittings over the open crate's corners (S01's crate has none)
     // nails along the long boards (into the floor's bearers)
     for (const zSign of [-1, 1]) {
       for (const fx of [-0.17, 0.17]) {
@@ -977,8 +961,37 @@ export function buildCratesAndCansGeometry(
     for (const [ox, oy, oz, yaw] of offsets) {
       const cm = new THREE.Matrix4().multiplyMatrices(baseMat, makeTransform(ox, oy, oz, 0, yaw, 0));
       // Can body (0.35 m total height: base cylinder 0.27 + shoulder/cap)
+      // round 11: dented steel (S01): a few shallow dents pressed into each can's wall
+      const canWall = new THREE.CylinderGeometry(0.105, 0.11, 0.26, Math.max(segs, 20), 6);
+      {
+        const wp = canWall.attributes.position as THREE.BufferAttribute;
+        const dents = [0, 1, 2, 3, 4].map((i) => ({
+          a: (yaw * 9.1 + 7.3 + i * 1.37) % 6.2832,
+          y: -0.1 + ((Math.abs(yaw) * 3.7 + i * 0.31) % 1) * 0.2,
+          depth: 0.012 + 0.012 * ((Math.abs(yaw) * 5.3 + i * 0.61) % 1),
+        }));
+        for (let i = 0; i < wp.count; i++) {
+          const x = wp.getX(i);
+          const y = wp.getY(i);
+          const z = wp.getZ(i);
+          const rr = Math.hypot(x, z);
+          if (rr < 0.05) continue;
+          const a = Math.atan2(z, x);
+          let push = 0;
+          for (const d of dents) {
+            let da = Math.abs(a - d.a) % 6.2832;
+            if (da > 3.1416) da = 6.2832 - da;
+            const q = (da / 0.6) ** 2 + ((y - d.y) / 0.075) ** 2;
+            if (q < 1) push += d.depth * (1 - q) * (1 - q);
+          }
+          const k = (rr - push) / rr;
+          wp.setX(i, x * k);
+          wp.setZ(i, z * k);
+        }
+        canWall.computeVertexNormals();
+      }
       canParts.push({
-        geometry: new THREE.CylinderGeometry(0.105, 0.11, 0.26, segs),
+        geometry: canWall,
         matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, -0.045, 0)),
       });
       // Tapered shoulder
@@ -1131,7 +1144,12 @@ export function buildMapTableAndPropsGeometry(
     const mx = mp.getX(i);
     const mz = mp.getZ(i);
     // Gentle paper curl at corners
-    const curl = Math.pow(Math.abs(mx) / 0.43, 4) * 0.02 + Math.pow(Math.abs(mz) / 0.25, 4) * 0.008 + (Math.sin(mx * 11 + mz * 6) * 0.5 + 0.5) * 0.007;
+    // round 11: the sheet's ends and corners curl up clear of the table (0.02 -> 0.05 m at the ends, 0.03 more at the corners)
+    const curl =
+      Math.pow(Math.abs(mx) / 0.43, 5) * 0.05 +
+      Math.pow(Math.abs(mz) / 0.25, 4) * 0.012 +
+      Math.pow(Math.abs(mx) / 0.43, 4) * Math.pow(Math.abs(mz) / 0.25, 3) * 0.03 +
+      (Math.sin(mx * 11 + mz * 6) * 0.5 + 0.5) * 0.008;
     mp.setY(i, curl);
   }
   mapPlane.computeVertexNormals();
@@ -1159,8 +1177,9 @@ export function buildMapTableAndPropsGeometry(
   };
   // (the walker's eye is low: a roll at the table's front would hide the map behind it)
   // round 8: thicker and longer rolls (S01's are about a hand thick)
-  rollAlong(0.6, 0.06, -0.4, -0.2, 0.12);
-  rollAlong(0.56, 0.058, 0.56, 0.05, -0.55);
+  // round 11: S01's rolls measure about 0.34 m by 0.1 m against the table's 1.5 m (ours stood 0.6 m long and read as slabs)
+  rollAlong(0.42, 0.048, -0.42, -0.2, 0.12);
+  rollAlong(0.38, 0.046, 0.56, 0.05, -0.55);
 
   // 2 Smooth grey stones holding the map down (camp.stones-holding-the-map-down)
   stoneParts.push({

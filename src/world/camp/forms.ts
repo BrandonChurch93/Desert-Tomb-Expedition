@@ -1279,7 +1279,8 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     // (the roof lies under old dust, greyer than the walls)
     const roofDust = sstep(1.2, 1.6, up);
     // round 10: stained and dusty (round 9's read clean): stronger streaks and patches; the roof greyer under its dust
-    const dirt = Math.min(1, 0.62 * foot + 0.65 * streak + 0.52 * patch + 0.3 * tide + 0.2 * roofDust);
+    // round 11: stains and streaks that read (the cloth drew as a smooth sheet)
+    const dirt = Math.min(1, 0.66 * foot + 0.9 * streak + 0.42 * patch + 0.4 * tide + 0.2 * roofDust);
     col[i * 3] = 1 - 0.5 * dirt;
     col[i * 3 + 1] = 1 - 0.58 * dirt;
     col[i * 3 + 2] = 1 - 0.68 * dirt;
@@ -1301,9 +1302,10 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
   for (const [from, to] of seamRanges) {
     for (let i = from; i < to; i++) {
       // round 8: the seams read (worn canvas with seams, S01)
-      col[i * 3] *= 0.78;
-      col[i * 3 + 1] *= 0.75;
-      col[i * 3 + 2] *= 0.7;
+      // round 11: darker seams (0.78, 0.75, 0.7)
+      col[i * 3] *= 0.62;
+      col[i * 3 + 1] *= 0.59;
+      col[i * 3 + 2] *= 0.54;
     }
   }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
