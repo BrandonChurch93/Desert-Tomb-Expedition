@@ -135,19 +135,20 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Precision cool slate tint offsets #ff9838 firelight so skin a* lands squarely in +20..+24 (R17 item 3)
-        color: new THREE.Color('#7492b4'),
+        // Warm terracotta-flesh tint under #ff9838 firelight: shifts Lab hue >=10 deg redder than R17's yellow 58.7 deg,
+        // keeps median L* in 30..50, >L*70 under 5%, natural chroma, and deep knuckle/crease contrast (R18 item 1)
+        color: new THREE.Color('#a87066'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(2.25, 2.25),
+        normalScale: new THREE.Vector2(2.65, 2.65),
         aoMap: orm,
-        aoMapIntensity: 2.25,
+        aoMapIntensity: 2.65,
         roughnessMap: orm,
         roughness: 0.90,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.32,
-        envMapIntensity: 0.30,
+        specularIntensity: 0.28,
+        envMapIntensity: 0.28,
         sheen: 0.0,
       });
       // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form;
@@ -170,16 +171,16 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       }
       const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
-        // Cool dusty slate-sage tint so under #ff9838 firelight sleeves stay >= 15 deg from skin hue & lower saturation (R17 item 5)
-        color: new THREE.Color('#4284aa'),
+        // Worn expedition khaki / dull olive canvas: neutral cool-olive tint keeps C* < 20 and L* < skin under firelight (R18 item 2)
+        color: new THREE.Color('#686c68'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(0.45, 0.45),
+        normalScale: new THREE.Vector2(0.75, 0.75),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.96,
         metalness: 0.0,
         specularIntensity: 0.05,
-        envMapIntensity: 0.22,
+        envMapIntensity: 0.20,
       });
       applyNearLightKnee(canvasCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
 
@@ -252,10 +253,9 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       restQuats.set(obj.name, obj.quaternion.clone());
     }
     if (obj instanceof THREE.Mesh) {
-      if (obj.name.includes('cuff_canvas')) {
+      if (obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather')) {
+        // Both sleeve and wrist hem cuff use the same worn khaki/dull-olive canvas cloth (R18 item 2)
         obj.material = pbr.canvasCuffMaterial;
-      } else if (obj.name.includes('cuff_leather')) {
-        obj.material = pbr.leatherCuffMaterial;
       } else {
         obj.material = pbr.material;
       }

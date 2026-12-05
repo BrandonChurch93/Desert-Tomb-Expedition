@@ -369,13 +369,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // Narrow-footed teardrop belly with distinct parting upper tongues (R17 item 2, no straight sides)
+  // Narrow-footed teardrop belly with tall parting upper tongues matching T-A flame/head height ratio (R18 item 4)
   const outerSpecs: Array<[number, number, number, number, number, number, number, number]> = [
     // [radius, height, ox, oz, leanX, leanZ, phase, twist]
-    [0.0295, 0.255, 0.000, 0.000, -0.016, 0.005, 0.0, 0.85],   // central rounded belly & main tapering tongue
-    [0.0165, 0.215, -0.011, 0.004, -0.044, 0.008, 1.7, -1.15], // parting left tongue curving outward
-    [0.0155, 0.205, 0.011, 0.003, 0.024, -0.005, 3.2, 1.15],   // parting right tongue curving outward
-    [0.0150, 0.232, 0.001, -0.008, -0.024, -0.014, 4.7, -0.95],// tall rear wisp parting back-left
+    [0.0335, 0.530, 0.000, 0.000, -0.028, 0.006, 0.0, 0.85],   // central rounded belly & tall main tapering tongue
+    [0.0195, 0.450, -0.012, 0.004, -0.068, 0.010, 1.7, -1.15], // parting left tongue curving outward
+    [0.0185, 0.425, 0.012, 0.003, 0.038, -0.006, 3.2, 1.15],   // parting right tongue curving outward
+    [0.0180, 0.485, 0.001, -0.009, -0.036, -0.016, 4.7, -0.95],// tall rear wisp parting back-left
   ];
   const outerTongues = outerSpecs.map((s) =>
     createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]),
@@ -493,9 +493,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   // Hotter pale cream-gold inner core rising inside the flame root
   const coreSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.0155, 0.175, 0.000, 0.000, -0.018, 0.004, 0.3, 0.65],
-    [0.0112, 0.148, -0.007, 0.004, -0.025, 0.006, 2.2, -0.80],
-    [0.0108, 0.138, 0.007, -0.003, -0.010, -0.003, 3.8, 0.85],
+    [0.0180, 0.350, 0.000, 0.000, -0.026, 0.005, 0.3, 0.65],
+    [0.0130, 0.295, -0.008, 0.004, -0.038, 0.008, 2.2, -0.80],
+    [0.0126, 0.275, 0.008, -0.003, -0.018, -0.004, 3.8, 0.85],
   ];
   const coreTongues = coreSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 20, 20));
   const coreFlameGeo = mergeGeometries(coreTongues);
@@ -524,15 +524,15 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Whisper-thin soft curling smoke wisps fading completely to zero above the flame tip (ZERO hard-edged grey scrap!)
+  // Thin rising curling smoke trail above the flame tip (1 draw call, T-A, R18 item 4)
   const smokeSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.022, 0.210, -0.014, 0.003, -0.036, 0.008, 0.5, 2.4],
-    [0.017, 0.195, -0.006, -0.003, -0.022, -0.006, 2.4, -2.6],
-    [0.015, 0.175, -0.018, 0.005, -0.046, 0.005, 4.1, 2.8],
+    [0.024, 0.265, -0.016, 0.003, -0.044, 0.008, 0.5, 2.4],
+    [0.019, 0.240, -0.006, -0.003, -0.028, -0.006, 2.4, -2.6],
+    [0.017, 0.220, -0.020, 0.005, -0.054, 0.005, 4.1, 2.8],
   ];
   const smokeTongues = smokeSpecs.map((s) => {
     const g = createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 20, 24);
-    g.translate(0, 0.132, 0);
+    g.translate(0, 0.310, 0);
     return g;
   });
   const smokeGeo = mergeGeometries(smokeTongues);
@@ -548,15 +548,15 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       varying vec3 vLocalPos;
       void main() {
         float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
-        float edge = pow(smoothstep(0.38, 0.98, ndotv), 3.4);
+        float edge = pow(smoothstep(0.32, 0.98, ndotv), 2.8);
         vec3 p = vLocalPos * 4.8 - vec3(0.0, uTimeS * 0.22, 0.0) + vec3(vPhase * 0.45);
         float wisp = 0.5 + 0.5 * sin(p.x * 20.0 + p.y * 16.0 + sin(p.z * 22.0 + p.y * 14.0));
         float wisp2 = 0.5 + 0.5 * cos(p.x * 32.0 - p.y * 24.0 + p.z * 26.0);
-        float curl = smoothstep(0.44, 0.92, wisp * 0.58 + wisp2 * 0.42);
-        float fade = smoothstep(0.08, 0.30, vH) * pow(1.0 - smoothstep(0.42, 0.96, vH), 1.6);
-        float a = edge * curl * fade * 0.11;
+        float curl = smoothstep(0.40, 0.90, wisp * 0.58 + wisp2 * 0.42);
+        float fade = smoothstep(0.06, 0.26, vH) * pow(1.0 - smoothstep(0.45, 0.96, vH), 1.5);
+        float a = edge * curl * fade * 0.15;
         if (a < 0.003) discard;
-        vec3 col = mix(vec3(0.18, 0.17, 0.16), vec3(0.10, 0.10, 0.10), smoothstep(0.0, 0.72, vH));
+        vec3 col = mix(vec3(0.28, 0.24, 0.20), vec3(0.15, 0.15, 0.16), smoothstep(0.0, 0.72, vH));
         gl_FragColor = vec4(col, a);
       }
     `,

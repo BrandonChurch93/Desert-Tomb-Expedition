@@ -206,6 +206,9 @@ void main() {`,
       // Warm flame-lit glow illuminating strictly the torch head's upper third while lower two-thirds stay dark iron/linen (R17 item 2)
       vec3 rimAlb = max(baseAlb * 1.45, vec3(0.24, 0.14, 0.07));
       outgoingLight += rimAlb * uTorchHeadBurnGain * burnW * vec3(1.0, 0.56, 0.20);
+      // Subtle downward-grazing bounce on wood shaft & brass collar so shaft reads as dark weathered wood, never a black silhouette (R18 item 3)
+      float shaftMask = 1.0 - smoothstep(0.155, 0.175, vTorchSelfLocalPos.y);
+      outgoingLight += max(baseAlb, vec3(0.05, 0.035, 0.022)) * 0.34 * shaftMask * vec3(1.0, 0.68, 0.38);
     }
     if (uTorchBounceGain > 0.0) {
       float sleeveBounce = max(0.0, normalize(vNormal).z) * 0.72;
