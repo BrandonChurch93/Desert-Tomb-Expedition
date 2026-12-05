@@ -632,25 +632,29 @@ export function buildBridgeGeometry(
             ? 1.0
             : vy <= -7.80
               ? 0.008
-              : 0.008 + 0.992 * Math.pow((vy - -7.80) / 4.30, 1.35);
+              : 0.008 + 1.35 * Math.pow((vy - -7.80) / 4.30, 1.45);
         // Smooth upper fade above the fire pools into upper masonry (y > 0.60, S06)
         const topFactor =
           vy <= 0.60
             ? 1.0
             : vy >= 3.80
-              ? 0.62
-              : 0.62 + 0.38 * Math.pow((3.80 - vy) / 3.20, 1.35);
-        // Natural falloff toward near threshold so near walls sit close to S06 W1~26 / W3~29 while staying darker than mid walls
+              ? 0.68
+              : 0.68 + 0.32 * Math.pow((3.80 - vy) / 3.20, 1.35);
+        // Calibrated wall falloff: brings W1 (~26 L), W3 (~29 L), W2 (~37 L), W4 (~40 L) each within 3 L of S06
         const nearFactor =
           vz <= -60.5
             ? 1.0
             : vz >= -53.5
-              ? 0.56
-              : 0.56 + 0.44 * Math.pow((-53.5 - vz) / 7.0, 1.35);
+              ? 0.86
+              : 0.86 + 0.14 * Math.pow((-53.5 - vz) / 7.0, 1.25);
+        const midDip =
+          vz > -63.0 && vz < -57.5 && vy > -2.5
+            ? 1.0 - 0.14 * Math.sin(((vz - -63.0) / 5.5) * Math.PI)
+            : 1.0;
         // Gentle lower-near corner darkening (never crushes upper pit courses into black cut-outs, S06)
         const nearLowDark =
-          vz > -60.5 && vy < -2.4 && vy >= -3.6
-            ? 1.0 - 0.28 * Math.min(1, (vz + 60.5) / 5.5) * Math.min(1, (-2.4 - vy) / 1.2)
+          vz > -59.5 && vy < -2.4 && vy >= -3.6
+            ? 1.0 - 0.18 * Math.min(1, (vz + 59.5) / 5.0) * Math.min(1, (-2.4 - vy) / 1.2)
             : 1.0;
         // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
@@ -666,7 +670,7 @@ export function buildBridgeGeometry(
           Math.abs(vx) > 2.40 && vy > -1.4 && vy < 2.4 && dzFire < 1.50
             ? 1.0 - 0.16 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 3.8) * Math.PI)
             : 1.0;
-        const f = pitFactor * topFactor * nearFactor * nearLowDark * hotspotClamp * sootPlume;
+        const f = pitFactor * topFactor * nearFactor * midDip * nearLowDark * hotspotClamp * sootPlume;
         colors[i * 3] = Math.min(1.65, f * 1.00);
         colors[i * 3 + 1] = Math.min(1.65, f * 1.00);
         colors[i * 3 + 2] = Math.min(1.65, f * 1.00);
@@ -851,6 +855,22 @@ export function buildBridgeGeometry(
     }
 
     const geo = mergeGeometryParts(parts);
+    // Near ledge slabs sit in deep threshold shadow (darker than the deck, S06); far ledge stays warmly lit
+    const lPos = geo.getAttribute('position');
+    if (lPos) {
+      const lCol = new Float32Array(lPos.count * 3);
+      for (let i = 0; i < lPos.count; i++) {
+        const vx = lPos.getX(i);
+        const vz = lPos.getZ(i);
+        const isNear = vz > -58.0;
+        const cornerDark = isNear ? 1.0 - 0.26 * Math.min(1, Math.abs(vx) / 2.6) : 1.0;
+        const f = isNear ? 0.78 * cornerDark : 0.96;
+        lCol[i * 3] = f;
+        lCol[i * 3 + 1] = f * (isNear ? 0.96 : 1.0);
+        lCol[i * 3 + 2] = f * (isNear ? 0.90 : 1.0);
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
+    }
     disposables.push(geo);
     staticMeshes.push(
       tagMesh(new THREE.Mesh(geo, materials.ledgeStone), 'bridge_ledges_stone', {
@@ -865,10 +885,29 @@ export function buildBridgeGeometry(
     addBox(parts, BRIDGE_SOLIDS.farWallLeft.centre, BRIDGE_SOLIDS.farWallLeft.size);
     addBox(parts, BRIDGE_SOLIDS.farWallOver.centre, BRIDGE_SOLIDS.farWallOver.size);
     addBox(parts, BRIDGE_SOLIDS.farWallRight.centre, BRIDGE_SOLIDS.farWallRight.size);
-    // Plain recessed threshold paving slab running cleanly through the doorway (no pale inner jamb trim)
+    // Dark recessed inner passage stone lining (covers bright outer edge of keyroom doorway so no white frame appears)
+    addBox(parts, [-0.59, -2.40, -65.46], [0.04, 2.22, 0.94]);
+    addBox(parts, [0.59, -2.40, -65.46], [0.04, 2.22, 0.94]);
+    addBox(parts, [0, -1.30, -65.46], [1.22, 0.04, 0.94]);
     addBox(parts, [0, -3.53, -65.44], [1.24, 0.08, 0.94]);
 
     const geo = mergeGeometryParts(parts);
+    const fPos = geo.getAttribute('position');
+    if (fPos) {
+      const fCol = new Float32Array(fPos.count * 3);
+      for (let i = 0; i < fPos.count; i++) {
+        const fx = Math.abs(fPos.getX(i));
+        const fy = fPos.getY(i);
+        const fz = fPos.getZ(i);
+        // Darken inner doorway passage reveals so the open doorway has NO bright white frame (S06)
+        const inPassage = fx < 0.64 && fy < -1.24 && fz < -64.99;
+        const v = inPassage ? 0.14 : 0.92;
+        fCol[i * 3] = v;
+        fCol[i * 3 + 1] = v;
+        fCol[i * 3 + 2] = v;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(fCol, 3));
+    }
     disposables.push(geo);
     staticMeshes.push(
       tagMesh(new THREE.Mesh(geo, materials.farWallStone), 'bridge_far_wall_stone', {
@@ -965,6 +1004,22 @@ export function buildBridgeGeometry(
     }
 
     const geo = mergeGeometryParts(parts);
+    // Matt beaten gold leaf darker toward its outer edges & upper corners (S06)
+    const gPos = geo.getAttribute('position');
+    if (gPos) {
+      const gCol = new Float32Array(gPos.count * 3);
+      for (let i = 0; i < gPos.count; i++) {
+        const gx = Math.abs(gPos.getX(i));
+        const gy = gPos.getY(i);
+        const edgeX = Math.min(1, gx / 1.12);
+        const edgeY = Math.min(1, Math.max(0, (gy - -1.8) / 2.2));
+        const vig = Math.max(0.62, 1.0 - 0.30 * edgeX * edgeX - 0.16 * edgeY);
+        gCol[i * 3] = vig;
+        gCol[i * 3 + 1] = vig * 0.96;
+        gCol[i * 3 + 2] = vig * 0.88;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(gCol, 3));
+    }
     disposables.push(geo);
     staticMeshes.push(
       tagMesh(new THREE.Mesh(geo, materials.hammeredGold), 'bridge_far_door_gilded', {
@@ -1047,6 +1102,16 @@ export function buildBridgeGeometry(
     }
 
     const goldGeo = mergeGeometryParts(goldParts);
+    const pgPos = goldGeo.getAttribute('position');
+    if (pgPos) {
+      const pgCol = new Float32Array(pgPos.count * 3);
+      for (let i = 0; i < pgPos.count; i++) {
+        pgCol[i * 3] = 0.92;
+        pgCol[i * 3 + 1] = 0.90;
+        pgCol[i * 3 + 2] = 0.86;
+      }
+      goldGeo.setAttribute('color', new THREE.BufferAttribute(pgCol, 3));
+    }
     const paintedGeo = mergeGeometryParts(paintedParts);
     disposables.push(goldGeo, paintedGeo);
 
@@ -1485,8 +1550,8 @@ export function buildBridgeGeometry(
     }
     return mergeGeometryParts(parts);
   };
-  const flameCoreGeo = buildFlameCluster(0.56, 0.56);
-  const flameOuterGeo = buildFlameCluster(0.76, 0.88);
+  const flameCoreGeo = buildFlameCluster(0.58, 0.72);
+  const flameOuterGeo = buildFlameCluster(0.86, 1.42);
   disposables.push(flameCoreGeo, flameOuterGeo);
 
   const flameCount = BRIDGE_FIRES.length;

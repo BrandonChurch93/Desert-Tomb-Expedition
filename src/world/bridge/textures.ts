@@ -253,129 +253,172 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       }
     }
 
-    // Hairline ashlar joints (<= 2 px at 2720x1530 bridge.fit) with minimal natural stone wobble — ZERO cushion bevel, ZERO pitting!
-    const wobble = (grain - 0.5) * 0.004 + (micro - 0.5) * 0.002;
+    // Weathered ashlar joints with natural stone wobble & chipped block corners (S06)
+    const wobble = (grain - 0.5) * 0.010 + (micro - 0.5) * 0.004;
     const distH = Math.min(rowV, 1 - rowV) + wobble;
     const distVAdj = distV + wobble;
     const jointDist = Math.min(distH, distVAdj * 0.85);
-    const isMortar = jointDist < 0.0042;
+    const isMortar = jointDist < 0.0105;
+    // Chipped corners where horizontal and vertical joints meet
+    const cornerChip =
+      distH < 0.065 && distVAdj < 0.075 && grain < 0.55
+        ? (1 - distH / 0.065) * (1 - distVAdj / 0.075) * 0.42
+        : 0;
+    const edgeWear = jointDist < 0.032 ? (1 - jointDist / 0.032) * 0.20 : 0;
 
-    // Faint planar tooling & subtle vertical patina
-    const tooling = (tiledNoise2D(seed, hWall ^ 0x55a1, u * 6.0, v * 2.0, 24) - 0.5) * 0.04;
+    // Worn pitted stone faces & subtle vertical patina/soot streaks
+    const tooling = (tiledNoise2D(seed, hWall ^ 0x55a1, u * 6.0, v * 2.0, 24) - 0.5) * 0.06;
     const streak = tiledNoise2D(seed, hWall ^ 0x991b, u * 3.0, v * 0.5, 6);
-    const grime = streak > 0.60 ? (streak - 0.60) * 0.14 : 0;
+    const grime = streak > 0.55 ? (streak - 0.55) * 0.28 : 0;
+    const pit = micro < 0.18 && grain < 0.48 ? (0.18 - micro) * 1.45 : 0;
 
-    // Slight tone variation between neighbouring blocks (S06)
+    // Rich block-to-block tonal spread (S06: adjacent blocks clearly differ in lightness & warm amber hue)
     const bHash = toUnit(hashInts(seed, hWall ^ 0x71e3, rowIdx, colIdx));
-    const bTone = 0.90 + bHash * 0.20;
+    const bHash2 = toUnit(hashInts(seed, hWall ^ 0x3c97, rowIdx, colIdx));
+    const bTone = 0.72 + bHash * 0.48;
+    const warmShift = (bHash2 - 0.5) * 0.12;
 
     if (isMortar) {
-      out[0] = 92 + grain * 14;
-      out[1] = 82 + grain * 12;
-      out[2] = 70 + grain * 10;
+      out[0] = 68 + grain * 14;
+      out[1] = 52 + grain * 10;
+      out[2] = 38 + grain * 8;
       return {
-        roughness: 0.96,
-        height: 0.42 + micro * 0.03,
+        roughness: 0.97,
+        height: 0.26 + micro * 0.04,
       };
     }
 
     const shade =
       bTone *
-      (0.97 +
-        (macro - 0.5) * 0.10 +
-        (strata - 0.5) * 0.06 +
-        (grain - 0.5) * 0.06 +
+      (0.98 +
+        (macro - 0.5) * 0.18 +
+        (strata - 0.5) * 0.10 +
+        (grain - 0.5) * 0.10 +
         tooling -
-        grime);
-    // Warm-neutral sandstone (reads warm tan under incandescent firelight without over-saturating orange, S06)
-    out[0] = 148 * shade + (micro - 0.5) * 7;
-    out[1] = 142 * shade + (micro - 0.5) * 6;
-    out[2] = 134 * shade + (micro - 0.5) * 5;
+        grime -
+        cornerChip -
+        edgeWear -
+        pit * 0.30);
+    // Warm amber sandstone calibrated under firelight (S06 hue ~58 deg, natural chroma — neither yellow-khaki nor over-saturated orange)
+    out[0] = (168 + warmShift * 22) * shade + (micro - 0.5) * 9;
+    out[1] = (154 + warmShift * 12) * shade + (micro - 0.5) * 7;
+    out[2] = (136 - warmShift * 10) * shade + (micro - 0.5) * 5;
     return {
-      roughness: 0.88 + (1 - grain) * 0.08,
+      roughness: Math.min(0.98, 0.86 + (1 - grain) * 0.09 + cornerChip * 0.12 + pit * 0.10),
       height: Math.max(
-        0.55,
+        0.32,
         0.78 +
-          (bHash - 0.5) * 0.04 +
-          (strata - 0.5) * 0.03 +
-          (grain - 0.5) * 0.03 +
-          (micro - 0.5) * 0.02 +
-          tooling * 0.5,
+          (bHash - 0.5) * 0.08 +
+          (strata - 0.5) * 0.05 +
+          (grain - 0.5) * 0.05 +
+          (micro - 0.5) * 0.03 +
+          tooling * 0.6 -
+          cornerChip * 0.45 -
+          edgeWear * 0.25 -
+          pit * 0.35,
       ),
     };
   });
 
-  // 2. Flat-topped warm sandstone bridge slabs with chipped outer edges & shallow pale gouges (S06 — ZERO cushion bevel!)
+  // 2. Worn uneven warm sandstone bridge slabs: dark stains & pits, broken shadowed edges, short crooked clustered gouges (NO ruled white lines! S06)
   const bridgeDeck = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const grain = fbmTiled(seed, hDeck, u, v, 10);
     const mottling = fbmTiled(seed, hDeck ^ 0x2c91, u, v, 3);
-    const stainNoise = fbmTiled(seed, hDeck ^ 0x6f19, u, v, 4);
+    const stainNoise = fbmTiled(seed, hDeck ^ 0x6f19, u, v, 5);
     const grit = tiledNoise2D(seed, hDeck ^ 0x4b21, u, v, 40);
+    const fine = tiledNoise2D(seed, hDeck ^ 0x91d3, u, v, 24);
 
-    // Crisp chipped outer slab edges (no wide dark cushion bevel)
-    const chipNoise = (grain - 0.5) * 0.014 + (mottling - 0.5) * 0.010;
+    // Broken, chipped, shadowed outer slab edges (S06)
+    const chipNoise = (grain - 0.5) * 0.032 + (mottling - 0.5) * 0.022;
     const edgeDist = Math.min(Math.min(u, 1 - u), Math.min(v, 1 - v)) + chipNoise;
-    const isEdge = edgeDist < 0.012;
+    const isEdge = edgeDist < 0.024;
+    const edgeShadow = edgeDist < 0.085 ? (1 - Math.max(0, edgeDist) / 0.085) * 0.34 : 0;
 
-    const stain = stainNoise > 0.66 ? (stainNoise - 0.66) * 0.22 : 0.0;
+    // Dark weathered stains & surface pits (gives S06's worn slab dark-area share)
+    const stain = stainNoise > 0.52 ? Math.pow((stainNoise - 0.52) / 0.48, 1.15) * 0.44 : 0.0;
+    const darkPatch = mottling < 0.44 ? ((0.44 - mottling) / 0.44) * 0.28 : 0.0;
+    const pit = grit < 0.24 && grain < 0.52 ? (0.24 - grit) * 1.85 : 0.0;
 
-    // Shallow pale sandstone gouges (S06: pale scratches/gouges on flat warm sandstone slabs)
+    // Short, crooked, clustered gouges (some dark, some pale — NO long straight ruled lines! S06)
+    let darkGouge = 0.0;
     let paleGouge = 0.0;
     let gougeDepth = 0.0;
-    const wShift = (grain - 0.5) * 0.024;
-    const arc1 = (v - 0.30) + Math.pow(u - 0.48, 2) * 0.36 + wShift;
-    if (Math.abs(arc1) < 0.015 && u > 0.14 && u < 0.80) {
-      const f = 1 - Math.abs(arc1) / 0.015;
-      paleGouge = Math.max(paleGouge, f * 0.60);
-      gougeDepth = Math.max(gougeDepth, f * 0.18);
-    }
-    const arc2 = (v - 0.66) + Math.pow(u - 0.56, 2) * 0.30 - wShift;
-    if (Math.abs(arc2) < 0.012 && u > 0.22 && u < 0.86) {
-      const f = 1 - Math.abs(arc2) / 0.012;
-      paleGouge = Math.max(paleGouge, f * 0.52);
-      gougeDepth = Math.max(gougeDepth, f * 0.15);
+    const gouges: ReadonlyArray<readonly [number, number, number, number, number, boolean]> = [
+      // [cx, cy, len, angleRad, halfW, isPale]
+      [0.34, 0.28, 0.14, 0.22, 0.009, false],
+      [0.42, 0.33, 0.11, -0.35, 0.008, true],
+      [0.38, 0.36, 0.09, 0.48, 0.007, false],
+      [0.64, 0.58, 0.13, -0.28, 0.009, false],
+      [0.58, 0.63, 0.10, 0.32, 0.008, true],
+      [0.68, 0.65, 0.08, -0.55, 0.007, false],
+      [0.26, 0.72, 0.11, 0.18, 0.008, true],
+      [0.74, 0.24, 0.10, -0.42, 0.008, false],
+    ];
+    for (const [cx, cy, len, ang, hw, isPale] of gouges) {
+      const dx = u - cx;
+      const dy = v - cy;
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      const along = dx * ca + dy * sa;
+      // Crooked wobble along the short gouge
+      const crook = Math.sin(along * 46.0 + cx * 19.0) * 0.006 + (fine - 0.5) * 0.005;
+      const perp = -dx * sa + dy * ca + crook;
+      if (Math.abs(along) < len * 0.5 && Math.abs(perp) < hw) {
+        const taper = 1 - Math.abs(along) / (len * 0.5);
+        const f = (1 - Math.abs(perp) / hw) * Math.min(1, taper * 2.2);
+        gougeDepth = Math.max(gougeDepth, f * 0.26);
+        if (isPale) {
+          paleGouge = Math.max(paleGouge, f * 0.22);
+        } else {
+          darkGouge = Math.max(darkGouge, f * 0.36);
+        }
+      }
     }
 
     if (isEdge) {
-      out[0] = 104 + grain * 14;
-      out[1] = 88 + grain * 12;
-      out[2] = 68 + grain * 10;
-      return { roughness: 0.95, height: 0.42 + grit * 0.04 };
+      out[0] = 74 + grain * 14;
+      out[1] = 58 + grain * 10;
+      out[2] = 42 + grain * 8;
+      return { roughness: 0.96, height: 0.30 + grit * 0.05 };
     }
 
     const base =
-      0.96 +
-      (mottling - 0.5) * 0.14 +
-      (grain - 0.5) * 0.10 -
-      stain * 0.16 +
-      paleGouge * 0.22;
-    // Pale limestone-sandstone slabs calibrated so warm firelight (0xffd296) lands at S06 sandstone (D1 L~43 C~17.3, D2 L~56 C~19.8)
-    out[0] = 206 * base + grit * 8;
-    out[1] = 212 * base + grit * 7;
-    out[2] = 224 * base + grit * 6;
+      1.04 +
+      (mottling - 0.5) * 0.22 +
+      (grain - 0.5) * 0.14 -
+      stain * 0.85 -
+      darkPatch * 0.80 -
+      edgeShadow * 0.85 -
+      pit * 0.30 -
+      darkGouge +
+      paleGouge;
+    // Warm worn sandstone slabs calibrated under firelight (S06: D1 L~43 C~17, D2 L~57 C~20 — warm tan sandstone, never pale cream paper)
+    out[0] = 208 * base + (grit - 0.5) * 10;
+    out[1] = 198 * base + (grit - 0.5) * 8;
+    out[2] = 184 * base + (grit - 0.5) * 6;
     return {
-      roughness: 0.78 + grit * 0.06 + stain * 0.04,
-      height: Math.max(0.45, 0.78 + (grain - 0.5) * 0.04 - gougeDepth),
+      roughness: Math.min(0.98, 0.84 + grit * 0.07 + stain * 0.08 + pit * 0.06),
+      height: Math.max(0.32, 0.78 + (mottling - 0.5) * 0.08 + (grain - 0.5) * 0.06 - pit * 0.28 - gougeDepth - edgeShadow * 0.4),
     };
   });
 
-  // 3. Burnished antique gold leaf for slender far columns (clean metallic gold sheen, NOT orange plastic)
+  // 3. Matt beaten antique gold leaf for far columns & doorway surround (NO bright yellow mirror reflections — S06)
   const hammeredGold = buildPbrSet(size, size, 2, 2, (u, v, out) => {
-    const dimple = fbmTiled(seed, hGold, u, v, 8);
-    const beat = tiledNoise2D(seed, hGold ^ 0x4e21, u, v, 16);
+    const dimple = fbmTiled(seed, hGold, u, v, 10);
+    const beat = tiledNoise2D(seed, hGold ^ 0x4e21, u, v, 20);
     const macro = fbmTiled(seed, hGold ^ 0x3b15, u, v, 3);
-    const fine = tiledNoise2D(seed, hGold ^ 0x71c3, u, v, 32);
-    const hollow = dimple < 0.38 ? (0.38 - dimple) / 0.38 : 0;
-    const tarnish = macro < 0.42 ? (0.42 - macro) / 0.42 : 0;
-    const glint = dimple > 0.64 ? (dimple - 0.64) / 0.36 : 0;
+    const fine = tiledNoise2D(seed, hGold ^ 0x71c3, u, v, 36);
+    const hollow = dimple < 0.42 ? (0.42 - dimple) / 0.42 : 0;
+    const tarnish = macro < 0.48 ? (0.48 - macro) / 0.48 : 0;
+    const glint = dimple > 0.68 ? (dimple - 0.68) / 0.32 : 0;
 
-    // Clean antique burnished gold (paler yellow-gold metallic, zero orange plastic cast)
-    out[0] = 234 - hollow * 28 - tarnish * 20 + glint * 20 + (beat - 0.5) * 14;
-    out[1] = 206 - hollow * 24 - tarnish * 18 + glint * 18 + (beat - 0.5) * 12;
-    out[2] = 126 - hollow * 16 - tarnish * 12 + glint * 14 + (fine - 0.5) * 8;
+    // Matt beaten antique gold leaf with warm aged patina
+    out[0] = 202 - hollow * 28 - tarnish * 30 + glint * 14 + (beat - 0.5) * 10;
+    out[1] = 166 - hollow * 24 - tarnish * 26 + glint * 12 + (beat - 0.5) * 9;
+    out[2] = 88 - hollow * 16 - tarnish * 16 + glint * 8 + (fine - 0.5) * 6;
     return {
-      roughness: 0.24 + hollow * 0.16 + tarnish * 0.12 + (1 - glint) * 0.06,
-      height: 0.58 + (dimple - 0.5) * 0.16 + (beat - 0.5) * 0.10 - hollow * 0.10,
+      roughness: 0.56 + hollow * 0.14 + tarnish * 0.14 + (1 - glint) * 0.06,
+      height: 0.56 + (dimple - 0.5) * 0.08 + (beat - 0.5) * 0.06 - hollow * 0.05,
     };
   });
 
@@ -519,63 +562,62 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       return { roughness: 0.48 + micro * 0.14, height: 0.46 + grain * 0.16 };
     }
 
-    // Domed polished gold half-disc at top centre (rad < 0.23, dy >= 0, S06)
-    const isSunHub = rad < 0.23 && dy >= 0;
+    // Half-disc of dull antique gold at top centre (rad < 0.22, dy >= 0, S06)
+    const isSunHub = rad < 0.22 && dy >= 0;
     if (isSunHub) {
-      const bevel = Math.min(1, rad / 0.23);
-      const collarRing = rad > 0.205 ? 1.0 : 0.0;
-      const innerRing = Math.abs(rad - 0.115) < 0.014 ? 0.24 : 0.0;
-      const scratch = micro < 0.18 ? (0.18 - micro) * 0.8 : 0.0;
-      const dome = (1.04 - bevel * 0.22 - collarRing * 0.44 - innerRing - scratch * 0.16) * (0.92 + grain * 0.14);
-      out[0] = 242 * dome;
-      out[1] = 202 * dome;
-      out[2] = 104 * dome;
-      return { roughness: 0.16 + grain * 0.08 + collarRing * 0.22, height: collarRing > 0 ? 0.24 : 0.88 - bevel * 0.18 - innerRing * 0.2 };
+      const bevel = Math.min(1, rad / 0.22);
+      const collarRing = rad > 0.198 ? 1.0 : 0.0;
+      const scratch = micro < 0.18 ? (0.18 - micro) * 0.7 : 0.0;
+      const dome = (0.98 - bevel * 0.20 - collarRing * 0.36 - scratch * 0.14) * (0.90 + grain * 0.14);
+      out[0] = 168 * dome;
+      out[1] = 136 * dome;
+      out[2] = 74 * dome;
+      return { roughness: 0.38 + grain * 0.10 + collarRing * 0.20, height: collarRing > 0 ? 0.32 : 0.76 - bevel * 0.14 };
     }
 
-    // Narrow bright honed bronze cutting edge along outer crescent (rad > 0.945 -> 5.5% <= 6% of blade radius, bright bronze NOT cream, S06)
-    const isCuttingEdge = rad > 0.945 && dy > 0.03;
+    // Thin honed bronze cutting edge along outer crescent (rad > 0.958 -> ~4.2% of blade radius, S06)
+    const isCuttingEdge = rad > 0.958 && dy > 0.03;
     if (isCuttingEdge) {
-      const edgeT = Math.min(1, (rad - 0.945) / 0.055);
-      const bevelLine = rad < 0.951 ? 0.52 : 1.0;
-      const polish = (0.86 + edgeT * 0.14 + (micro - 0.5) * 0.06) * bevelLine;
-      out[0] = 216 * polish;
-      out[1] = 176 * polish;
-      out[2] = 104 * polish;
-      return { roughness: 0.16 - edgeT * 0.04 + micro * 0.03, height: 0.76 - edgeT * 0.18 };
+      const edgeT = Math.min(1, (rad - 0.958) / 0.042);
+      const bevelLine = rad < 0.963 ? 0.62 : 1.0;
+      const polish = (0.86 + edgeT * 0.12 + (micro - 0.5) * 0.05) * bevelLine;
+      out[0] = 178 * polish;
+      out[1] = 146 * polish;
+      out[2] = 94 * polish;
+      return { roughness: 0.24 - edgeT * 0.05 + micro * 0.04, height: 0.72 - edgeT * 0.16 };
     }
 
-    // Thick dark aged bronze plate with raised antique gold sun rays, dark patina in hollows & warm bronze wear on high parts (S06)
+    // Aged dark bronze plate with fine engraved radial lines that catch the light dimly (NOT bright gold beads — S06)
     const rayCount = 15;
     const rayPhase = ((ang / Math.PI) * rayCount) % 1.0;
-    const inRayBand = rad >= 0.22 && rad <= 0.915 && dy > 0.03;
-    const grooveW = Math.max(0.055, 0.11 * (1.0 - (rad - 0.22) * 0.35));
+    const inRayBand = rad >= 0.22 && rad <= 0.935 && dy > 0.03;
+    const grooveW = Math.max(0.022, 0.038 * (1.0 - (rad - 0.22) * 0.35));
     const darkGroove = inRayBand && rayPhase < grooveW ? 1.0 - rayPhase / grooveW : 0.0;
-    const catchBevel = inRayBand && rayPhase > 1.0 - grooveW * 0.95 ? (rayPhase - (1.0 - grooveW * 0.95)) / (grooveW * 0.95) : 0.0;
+    const catchBevel = inRayBand && rayPhase > 1.0 - grooveW * 1.1 ? (rayPhase - (1.0 - grooveW * 1.1)) / (grooveW * 1.1) : 0.0;
 
-    // Hammer dents, dark patina in hollows & metallic wear on high parts
-    const dent = micro < 0.16 && grain < 0.46 ? (0.16 - micro) * 1.6 : 0.0;
+    // Hammer dents, dark patina in hollows & subtle aged bronze wear
+    const dent = micro < 0.16 && grain < 0.46 ? (0.16 - micro) * 1.4 : 0.0;
     const scuff = tiledNoise2D(seed, hBronze ^ 0x51a7, u * 4.0, v * 1.4, 12);
-    const scratchCut = scuff < 0.14 ? (0.14 - scuff) * 1.6 : 0.0;
-    const patinaVar = 0.82 + grain * 0.24 - dent * 0.20 - scratchCut * 0.14;
-    const verdigris = grain < 0.28 ? (0.28 - grain) * 0.26 : 0.0;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.40) * 0.26;
-    const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.68);
+    const scratchCut = scuff < 0.14 ? (0.14 - scuff) * 1.4 : 0.0;
+    const patinaVar = 0.84 + grain * 0.24 - dent * 0.18 - scratchCut * 0.12;
+    const verdigris = grain < 0.28 ? (0.28 - grain) * 0.22 : 0.0;
+    const edgeDark = 1.0 - Math.max(0, rad - 0.45) * 0.18;
+    const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.48);
 
-    // Dark oxidized bronze body + antique gold rays (S06)
-    const baseR = (74 - verdigris * 14) * k;
-    const baseG = (60 + verdigris * 5) * k;
-    const baseB = (40 + verdigris * 8) * k;
-    const bevelR = 208 * (0.90 + grain * 0.10 - scratchCut * 0.12);
-    const bevelG = 168 * (0.90 + grain * 0.10 - scratchCut * 0.12);
-    const bevelB = 84 * (0.90 + micro * 0.08 - scratchCut * 0.10);
-    const bevelMix = catchBevel * 0.78;
+    // Aged dark bronze body + dim fine engraved ray highlights (S06)
+    const baseR = (84 - verdigris * 12) * k;
+    const baseG = (66 + verdigris * 4) * k;
+    const baseB = (44 + verdigris * 6) * k;
+    const bevelR = 122 * (0.90 + grain * 0.10 - scratchCut * 0.10);
+    const bevelG = 98 * (0.90 + grain * 0.10 - scratchCut * 0.10);
+    const bevelB = 62 * (0.90 + micro * 0.08 - scratchCut * 0.08);
+    const bevelMix = catchBevel * 0.34;
     out[0] = baseR * (1 - bevelMix) + bevelR * bevelMix;
     out[1] = baseG * (1 - bevelMix) + bevelG * bevelMix;
     out[2] = baseB * (1 - bevelMix) + bevelB * bevelMix;
     return {
-      roughness: (0.40 + micro * 0.16 + verdigris * 0.18 + dent * 0.14) * (1 - bevelMix) + 0.22 * bevelMix,
-      height: 0.50 + grain * 0.14 + catchBevel * 0.28 - darkGroove * 0.42 - dent * 0.22 - scratchCut * 0.16,
+      roughness: (0.46 + micro * 0.14 + verdigris * 0.14 + dent * 0.12) * (1 - bevelMix) + 0.36 * bevelMix,
+      height: 0.50 + grain * 0.12 + catchBevel * 0.12 - darkGroove * 0.28 - dent * 0.18 - scratchCut * 0.14,
     };
   });
   bladeBronze.map.flipY = false;
