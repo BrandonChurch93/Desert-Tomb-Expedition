@@ -59,7 +59,7 @@ export const CAMP_LOOK = {
     // round 6: crisper ripples (was 1.5)
     // round 8: softer (crisp ripples drew as machine-even lines in bands)
     // round 10: softer still (S01's sand is soft rounded dunes; ours drew even ripples everywhere)
-    normalScale: 0.85,
+    normalScale: 0.65,
     /** round 6: the sand's answer to the sky's and the ground's light (its shade): less red, a little darker. The light row is not changed. */
     // round 8: deep warm shadows (S01): the sand answers the sky's light far less
     // round 9: less red in the shade (S01's shadowed sand: hue 62..64)
@@ -72,7 +72,7 @@ export const CAMP_LOOK = {
      * gone by the second), a share of the sun's light stays in it (`sunKept`: dust-lit air), and far from any thing a
      * shadow keeps `openKept` of its strength (the dunes' own shade). In the walk and in the stills alike.
      */
-    shadow: { sunKept: 0.12, openKept: 0.3, tentReachM: [0.5, 2.6], crateReachM: [0.05, 0.4], tableReachM: [0.4, 1.8], smallReachM: [0.3, 1.5] },
+    shadow: { sunKept: 0.12, openKept: 0.3, tentReachM: [0.5, 2.6], crateReachM: [0.2, 0.9], tableReachM: [0.4, 1.8], smallReachM: [0.2, 1.1] },
   },
   /** Layered red sandstone: colours of the beds, bed height, fissure spacing. */
   redRock: {
@@ -574,6 +574,13 @@ export function createCampRedRockMaterial(
             float campBedB = campN(vec2(campBedY * 2.7, 67.0));
             rock *= 1.0 + lamFace * (0.5 * (campBedA - 0.5) + 0.3 * (campBedB - 0.5));
             float campBedLine = 1.0 - smoothstep(0.0, 0.055, abs(fract(campBedY * 0.8 + campBedA * 1.5) - 0.5));
+            // (round 10) crisp edges (S01's rock is crisp, with level strata and deep fissures): a second, finer set of thin
+            // bedding lines, and thin dark fissures that run down the faces and wander a little
+            float campBedLine2 = 1.0 - smoothstep(0.0, 0.035, abs(fract(campBedY * 2.3 + campBedB * 0.8) - 0.5));
+            rock *= 1.0 - 0.3 * campBedLine2 * lamFace * smoothstep(0.35, 0.6, campN(vec2(along * 0.23, campBedY * 1.1 + 9.0)));
+            float campFisN = campN(vec2(along * 0.42 + 0.06 * campN(vec2(p.y * 0.35, 3.0)), 7.0 + floor(p.y * 0.11 + campN(vec2(along * 0.3, 1.0))) * 3.1));
+            float campFissure = (1.0 - smoothstep(0.0, 0.022, abs(campFisN - 0.5))) * smoothstep(0.35, 0.65, campF(vec2(along * 0.13, p.y * 0.05 + 41.0)));
+            rock *= 1.0 - 0.6 * campFissure * lamFace;
             rock *= 1.0 - 0.5 * campBedLine * lamFace * (0.3 + 0.7 * campN(vec2(along * 0.4, campBedY * 0.7)));
             rock *= 1.0 - 0.3 * lamFace * smoothstep(0.5, 0.78, campF(vec2(along * 1.7, p.y * 0.035 + 29.0)));
             rock *= 1.0 - 0.24 * lamFace * smoothstep(0.52, 0.8, campF(vec2(along * 0.8, p.y * 0.06 + 13.0)));
