@@ -243,14 +243,14 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const streak = tiledNoise2D(seed, hWall ^ 0x991b, u * 2, v * 0.5, 6);
     const grime = streak > 0.58 ? (streak - 0.58) * 0.34 : 0;
 
-    // Cool tan-grey sandstone blocks with fine soft mortar seams (matching S06's low-chroma sandstone C ~ 18-20)
+    // Sandy desert buff-tan sandstone blocks with subtle ochre/taupe variation (warms under fire, stays sandy in shade, matching S06)
     const shade =
-      (0.95 + blockTint * 0.65 + (macro - 0.5) * 0.18 + (grain - 0.5) * 0.14 - grime - pit * 0.22) *
-      (0.76 + 0.24 * Math.pow(bevelRamp, 0.70)) *
-      (1.0 - jointMask * 0.30);
-    out[0] = (138 + warmShift * 10) * shade;
-    out[1] = (136 + warmShift * 8) * shade;
-    out[2] = (132 - warmShift * 4) * shade;
+      (0.95 + blockTint * 0.50 + (macro - 0.5) * 0.18 + (grain - 0.5) * 0.14 - grime - pit * 0.22) *
+      (0.78 + 0.22 * Math.pow(bevelRamp, 0.70)) *
+      (1.0 - jointMask * 0.28);
+    out[0] = (162 + warmShift * 12) * shade;
+    out[1] = (148 + warmShift * 9) * shade;
+    out[2] = (128 - warmShift * 5) * shade;
     return {
       roughness: 0.88 + (1 - grain) * 0.08 + jointMask * 0.06,
       height: Math.max(0.12, (blockRelief * (0.55 + 0.45 * bevelRamp) + (grain - 0.5) * 0.14 + (micro - 0.5) * 0.07 - pit * 0.22) * (1.0 - jointMask * 0.52)),
@@ -270,36 +270,46 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const edgeDist = Math.min(Math.min(u, 1 - u), Math.min(v, 1 - v)) + chipNoise;
     const isEdge = edgeDist < 0.024;
 
-    // Broad organic stone gouges/spalls & clustered sand pits (NO straight geometric X-lines!)
+    // Worn diagonal pendulum-blade gouge scratches + clustered sand pits & spalls (matching S06 worn scratched slabs)
     const spallField = fbmTiled(seed, hDeck ^ 0x3b71, u * 1.4, v * 1.1, 6);
     const gouge = spallField < 0.27 && grain < 0.46 ? (0.27 - spallField) * 2.8 : 0.0;
-    const pit = grit < 0.16 && mottling < 0.56 ? (0.16 - grit) * 3.4 : 0.0;
-    const finePit = micro < 0.12 ? (0.12 - micro) * 2.5 : 0.0;
+    const pit = grit < 0.18 && mottling < 0.58 ? (0.18 - grit) * 3.4 : 0.0;
+    const finePit = micro < 0.14 ? (0.14 - micro) * 2.5 : 0.0;
     // Irregular dusty mineral/soot stains across the worn sandstone
-    const stain = stainNoise > 0.62 ? (stainNoise - 0.62) * 0.65 : 0.0;
+    const stain = stainNoise > 0.60 ? (stainNoise - 0.60) * 0.68 : 0.0;
+    // Organic curved/angled blade-scrape grooves across the deck surface
+    let scratch = 0.0;
+    const wShift = (grain - 0.5) * 0.04;
+    const s1 = Math.abs((u - 0.34) * 0.84 + (v - 0.48) * 0.54 + wShift);
+    if (s1 < 0.012 && u > 0.14 && u < 0.72) scratch = Math.max(scratch, (1 - s1 / 0.012) * 0.75);
+    const s2 = Math.abs((u - 0.58) * 0.76 - (v - 0.56) * 0.65 - wShift);
+    if (s2 < 0.010 && u > 0.28 && u < 0.84) scratch = Math.max(scratch, (1 - s2 / 0.010) * 0.65);
+    const s3 = Math.abs((u - 0.46) * 0.90 + (v - 0.26) * 0.43 + wShift * 0.7);
+    if (s3 < 0.008 && u > 0.18 && u < 0.68) scratch = Math.max(scratch, (1 - s3 / 0.008) * 0.55);
 
     if (isEdge) {
-      out[0] = 98 + grain * 20;
-      out[1] = 92 + grain * 18;
-      out[2] = 84 + grain * 16;
+      out[0] = 104 + grain * 20;
+      out[1] = 88 + grain * 18;
+      out[2] = 70 + grain * 14;
       return { roughness: 0.96, height: 0.14 + grit * 0.08 };
     }
 
     const base =
       0.92 +
-      (mottling - 0.5) * 0.20 +
-      (grain - 0.5) * 0.16 -
+      (mottling - 0.5) * 0.22 +
+      (grain - 0.5) * 0.18 -
       gouge * 0.34 -
-      pit * 0.36 -
-      finePit * 0.20 -
-      stain * 0.26;
-    // Cooler tan-grey dusty sandstone so deck chroma sits near S06 (C ~ 16, not orange!)
-    out[0] = 178 * base + grit * 8;
-    out[1] = 170 * base + grit * 8;
-    out[2] = 158 * base + grit * 7;
+      pit * 0.38 -
+      finePit * 0.22 -
+      stain * 0.28 -
+      scratch * 0.34;
+    // Warm dusty desert sandstone slabs with dark worn gouges & scratches
+    out[0] = 180 * base + grit * 8;
+    out[1] = 154 * base + grit * 7;
+    out[2] = 122 * base + grit * 6;
     return {
-      roughness: 0.87 + grit * 0.09 + gouge * 0.08 + stain * 0.06,
-      height: 0.72 + grain * 0.16 - gouge * 0.42 - pit * 0.36 - finePit * 0.18,
+      roughness: 0.86 + grit * 0.09 + gouge * 0.08 + stain * 0.06 + scratch * 0.08,
+      height: 0.72 + grain * 0.16 - gouge * 0.42 - pit * 0.36 - finePit * 0.18 - scratch * 0.36,
     };
   });
 
@@ -316,13 +326,13 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const leafV = (v * 4) % 1;
     const seam = Math.min(Math.min(leafU, 1 - leafU), Math.min(leafV, 1 - leafV)) < 0.024 ? 1.0 : 0.0;
 
-    // Aged antique gold leaf (muted warm ochre-gold with dark bronze patina in dimples & tarnish patches)
-    out[0] = 186 - hollow * 58 - tarnish * 42 - seam * 30 + glint * 24 + (beat - 0.5) * 18;
-    out[1] = 156 - hollow * 52 - tarnish * 38 - seam * 26 + glint * 20 + (beat - 0.5) * 16;
-    out[2] = 94 - hollow * 32 - tarnish * 22 - seam * 18 + glint * 16 + (fine - 0.5) * 12;
+    // True hammered gold leaf: rich luminous beaten gold facets, dark bronze-tarnish dimples & leaf-square seams (NOT flat orange wood)
+    out[0] = 216 - hollow * 68 - tarnish * 48 - seam * 38 + glint * 34 + (beat - 0.5) * 26;
+    out[1] = 178 - hollow * 60 - tarnish * 42 - seam * 32 + glint * 28 + (beat - 0.5) * 22;
+    out[2] = 92 - hollow * 34 - tarnish * 24 - seam * 20 + glint * 22 + (fine - 0.5) * 14;
     return {
-      roughness: 0.36 + hollow * 0.26 + tarnish * 0.18 + seam * 0.14 + (1 - glint) * 0.08,
-      height: 0.46 + dimple * 0.36 + (beat - 0.5) * 0.24 - hollow * 0.22 - seam * 0.16,
+      roughness: 0.24 + hollow * 0.30 + tarnish * 0.20 + seam * 0.18 + (1 - glint) * 0.08,
+      height: 0.44 + dimple * 0.42 + (beat - 0.5) * 0.30 - hollow * 0.26 - seam * 0.20,
     };
   });
 
@@ -405,19 +415,21 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       }
     }
 
-    // Generous 3000-year paint flaking & sandstone dust wash (matches S06's worn matte pillars)
-    if (flake < 0.26) {
-      const wearBlend = (0.26 - flake) / 0.26;
-      r = r * (1 - wearBlend) + (152 + micro * 16) * wearBlend;
-      g = g * (1 - wearBlend) + (142 + micro * 14) * wearBlend;
-      b = b * (1 - wearBlend) + (122 + micro * 12) * wearBlend;
-      rough = 0.90;
-      height = 0.38;
+    // Heavy 3000-year paint flaking exposing worn gold/sandstone underneath + soot streaks (NOT crisp fresh print!)
+    if (flake < 0.40) {
+      const wearBlend = Math.min(1, (0.40 - flake) / 0.28);
+      r = r * (1 - wearBlend) + (158 + micro * 22) * wearBlend;
+      g = g * (1 - wearBlend) + (132 + micro * 18) * wearBlend;
+      b = b * (1 - wearBlend) + (94 + micro * 14) * wearBlend;
+      rough = 0.88;
+      height = 0.34;
     }
-    const dustWash = dust > 0.54 ? (dust - 0.54) * 0.38 : 0;
-    out[0] = r * (1 - dustWash) + 146 * dustWash + (micro - 0.5) * 14;
-    out[1] = g * (1 - dustWash) + 138 * dustWash + (micro - 0.5) * 12;
-    out[2] = b * (1 - dustWash) + 124 * dustWash + (micro - 0.5) * 12;
+    const sootStreak = tiledNoise2D(seed, hPillar ^ 0x89f3, u * 3.0, v * 0.6, 5);
+    const grimeMul = sootStreak > 0.55 ? 1.0 - (sootStreak - 0.55) * 0.42 : 1.0;
+    const dustWash = dust > 0.46 ? (dust - 0.46) * 0.48 : 0;
+    out[0] = (r * (1 - dustWash) + 148 * dustWash + (micro - 0.5) * 18) * grimeMul;
+    out[1] = (g * (1 - dustWash) + 128 * dustWash + (micro - 0.5) * 16) * grimeMul;
+    out[2] = (b * (1 - dustWash) + 102 * dustWash + (micro - 0.5) * 14) * grimeMul;
     return { roughness: rough, height };
   });
 
@@ -452,46 +464,48 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       return { roughness: 0.30 + grain * 0.10 + collarRing * 0.14, height: collarRing > 0 ? 0.35 : 0.78 - bevel * 0.12 };
     }
 
-    // Broad gleaming honed bevelled cutting edge along the outer curved arc (rad > 0.79)
-    const isCuttingEdge = rad > 0.79 && dy > 0.04;
+    // Narrow bright honed bronze-steel cutting edge ONLY along outer rim (rad > 0.895, matching S06)
+    const isCuttingEdge = rad > 0.895 && dy > 0.04;
     if (isCuttingEdge) {
-      const edgeT = Math.min(1, (rad - 0.79) / 0.21);
-      // Crisp bevel shoulder crease right at rad ~ 0.79..0.815, transitioning into sleek pale-bronze honed steel edge
-      const bevelLine = rad < 0.815 ? 0.68 : 1.0;
-      const polish = (0.86 + edgeT * 0.24 + (micro - 0.5) * 0.06) * bevelLine;
-      out[0] = 166 * polish;
-      out[1] = 156 * polish;
-      out[2] = 138 * polish;
-      return { roughness: 0.22 - edgeT * 0.06 + micro * 0.05, height: 0.58 - edgeT * 0.12 };
+      const edgeT = Math.min(1, (rad - 0.895) / 0.105);
+      const bevelLine = rad < 0.910 ? 0.62 : 1.0;
+      const polish = (0.86 + edgeT * 0.22 + (micro - 0.5) * 0.06) * bevelLine;
+      out[0] = 182 * polish;
+      out[1] = 176 * polish;
+      out[2] = 162 * polish;
+      return { roughness: 0.18 - edgeT * 0.05 + micro * 0.04, height: 0.62 - edgeT * 0.14 };
     }
 
-    // Dark worn patinated bronze body with 15 fine gleaming gold inlaid rays radiating from the half-disc (matching S06)
+    // Dark aged patinated bronze body with 15 continuous crisp engraved rays radiating ALL THE WAY across the face (rad 0.22..0.89)
     const rayCount = 15;
     const rayPhase = ((ang / Math.PI) * rayCount) % 1.0;
     const distToRay = Math.min(rayPhase, 1.0 - rayPhase);
-    const inRayBand = rad >= 0.23 && rad <= 0.77 && dy > 0.04;
-    // Fine tapered golden ray inlaid into dark bronze
-    const rayHalfW = Math.max(0.025, 0.075 * (1.0 - (rad - 0.23) * 0.65));
+    const inRayBand = rad >= 0.22 && rad <= 0.89 && dy > 0.03;
+    // Continuous clean engraved ray (wide enough to stay unbroken at all distances, flanked by dark engraved groove)
+    const rayHalfW = Math.max(0.024, 0.062 * (1.0 - (rad - 0.22) * 0.52));
+    const grooveW = rayHalfW * 1.85;
     const rayMask = inRayBand && distToRay < rayHalfW ? 1.0 - distToRay / rayHalfW : 0.0;
+    const grooveMask = inRayBand && distToRay >= rayHalfW && distToRay < grooveW ? 1.0 - (distToRay - rayHalfW) / (grooveW - rayHalfW) : 0.0;
 
-    const patinaVar = 0.80 + grain * 0.26;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.45) * 0.28;
-    const k = patinaVar * edgeDark;
+    const patinaVar = 0.78 + grain * 0.28;
+    const verdigris = grain < 0.34 ? (0.34 - grain) * 0.45 : 0.0;
+    const edgeDark = 1.0 - Math.max(0, rad - 0.42) * 0.26;
+    const k = patinaVar * edgeDark * (1.0 - grooveMask * 0.38);
 
-    // Dark weathered bronze base blended cleanly with fine antique gold rays
-    const baseR = 76 * k;
-    const baseG = 62 * k;
-    const baseB = 42 * k;
-    const goldR = 198 * (0.88 + grain * 0.18);
-    const goldG = 160 * (0.88 + grain * 0.16);
-    const goldB = 76 * (0.88 + grain * 0.12);
+    // Rich dark aged patinated bronze face with fine bright-edged engraved rays
+    const baseR = (72 - verdigris * 16) * k;
+    const baseG = (56 + verdigris * 8) * k;
+    const baseB = (36 + verdigris * 6) * k;
+    const goldR = 208 * (0.86 + grain * 0.18);
+    const goldG = 166 * (0.86 + grain * 0.16);
+    const goldB = 82 * (0.86 + grain * 0.12);
 
     out[0] = baseR * (1 - rayMask) + goldR * rayMask;
     out[1] = baseG * (1 - rayMask) + goldG * rayMask;
     out[2] = baseB * (1 - rayMask) + goldB * rayMask;
     return {
-      roughness: (0.48 + micro * 0.10) * (1 - rayMask) + 0.28 * rayMask,
-      height: 0.52 + grain * 0.08 + rayMask * 0.22,
+      roughness: (0.48 + micro * 0.12 + verdigris * 0.16) * (1 - rayMask) + 0.24 * rayMask,
+      height: 0.50 + grain * 0.08 + rayMask * 0.26 - grooveMask * 0.18,
     };
   });
   bladeBronze.map.flipY = false;
@@ -536,30 +550,30 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       const fine = fbmTiled(seed, hWeb ^ 0x4b13, u * 3.2, v * 2.4, 9);
       const veil = Math.max(0, cornerMass * 1.15 - (tear - 0.35) * 0.95) * (0.45 + 0.55 * fine);
 
-      // Delicate asymmetric sagging catenary silk strands (hairline gossamer, NOT thick squiggly lines)
+      // Ultra-fine gossamer catenary silk strands (hairline gossamer, zero thick white strokes)
       let strands = 0;
       for (let sIdx = 0; sIdx < 6; sIdx++) {
         const y0 = 0.10 + sIdx * 0.13;
         const sag = 0.06 + (sIdx % 3) * 0.04;
-        const warp = (fbmTiled(seed, hWeb ^ (sIdx * 0x1937 + 17), u * 1.1, v * 1.1, 3) - 0.5) * 0.025;
+        const warp = (fbmTiled(seed, hWeb ^ (sIdx * 0x1937 + 17), u * 1.1, v * 1.1, 3) - 0.5) * 0.018;
         const curveV = y0 + sag * Math.sin(u * Math.PI) + u * (0.22 - sIdx * 0.03) + warp;
         const dist = Math.abs(v - curveV);
         const broken = fbmTiled(seed, hWeb ^ (sIdx * 0x2b11 + 5), u * 2.2, 0.3, 5);
-        if (broken > 0.36) {
-          strands = Math.max(strands, Math.exp(-(dist * dist) / 0.000032) * 0.75);
+        if (broken > 0.42) {
+          strands = Math.max(strands, Math.exp(-(dist * dist) / 0.000009) * 0.48);
         }
       }
-      // Fine diagonal frayed hanging filaments
+      // Ultra-fine diagonal frayed hanging filaments
       for (let fIdx = 0; fIdx < 4; fIdx++) {
-        const diag = Math.abs((u - 0.10 - fIdx * 0.12) * 0.72 - (v - 0.10) * 0.68 + (tear - 0.5) * 0.04);
-        strands = Math.max(strands, Math.exp(-(diag * diag) / 0.000028) * 0.55);
+        const diag = Math.abs((u - 0.10 - fIdx * 0.12) * 0.72 - (v - 0.10) * 0.68 + (tear - 0.5) * 0.03);
+        strands = Math.max(strands, Math.exp(-(diag * diag) / 0.000008) * 0.36);
       }
 
-      const alpha = clamp01((veil * 0.38 + strands * 0.52) * edgeFade);
+      const alpha = clamp01((veil * 0.24 + strands * 0.36) * edgeFade);
       const idx = (y * webSize + x) * 4;
-      webRgba[idx] = 224;
-      webRgba[idx + 1] = 216;
-      webRgba[idx + 2] = 204;
+      webRgba[idx] = 204;
+      webRgba[idx + 1] = 194;
+      webRgba[idx + 2] = 178;
       webRgba[idx + 3] = clampByte(alpha * 255);
     }
   }

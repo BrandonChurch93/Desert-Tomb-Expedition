@@ -45,26 +45,26 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
     float camDist = length(cameraPosition - vWorldPos);
     float proxFade = smoothstep(1.8, 4.8, camDist);
 
-    // Soft downward-fanning shaft of pale light from ceiling above the sun disc (matching S06)
-    float spreadX = mix(0.88, 1.55, vUv.y); // narrower at top, fanning gently downward
+    // Soft downward-fanning shaft of dusty golden-ivory light from ceiling above the sun disc (matching S06)
+    float spreadX = mix(0.76, 1.38, vUv.y); // narrower at top, fanning generously downward
     float cx = (vUv.x - 0.5) * 2.0 * spreadX;
-    float shaftHoriz = exp(-cx * cx * 2.2);
-    float topBoost = mix(0.28, 1.0, smoothstep(0.08, 0.92, vUv.y));
-    float borderX = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
-    float borderY = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.90, vUv.y);
+    float shaftHoriz = exp(-cx * cx * 1.65);
+    float topBoost = mix(0.34, 1.0, smoothstep(0.05, 0.88, vUv.y));
+    float borderX = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
+    float borderY = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.92, vUv.y);
 
     // Delicate diagonal sunbeam striations + slow rising dust drift (irrational ratios)
     float t = uTimeS * 0.18;
     float rayAngle = (vUv.x - 0.5) * 14.0 + (1.0 - vUv.y) * 2.4;
-    float rays = 0.78 + 0.22 * (0.5 + 0.5 * sin(rayAngle + uSeed) * cos(rayAngle * 0.61 - t));
+    float rays = 0.74 + 0.26 * (0.5 + 0.5 * sin(rayAngle + uSeed) * cos(rayAngle * 0.61 - t));
     vec3 w = vWorldPos * 0.68;
-    float wisp = 0.82
+    float wisp = 0.84
       + 0.12 * sin(w.x * 1.9 + w.y * 1.1 - t * 1.4142 + uSeed)
       + 0.08 * cos(w.z * 1.7 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
 
-    // Pale dusty ivory-gold shaft from above (desaturated so it lifts the upper-centre without turning walls orange)
-    vec3 lowCol = vec3(0.92, 0.87, 0.78);
-    vec3 highCol = vec3(0.98, 0.95, 0.90);
+    // Warm dusty sunlit ivory-gold shaft pouring down from above (matching S06)
+    vec3 lowCol = vec3(0.95, 0.84, 0.66);
+    vec3 highCol = vec3(1.00, 0.94, 0.82);
     vec3 col = mix(lowCol, highCol, smoothstep(0.15, 0.90, vUv.y));
 
     float alpha = shaftHoriz * topBoost * rays * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
@@ -89,9 +89,9 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
   // Three gently offset vertical planes merged into one BufferGeometry (1 draw call, 6 triangles)
   // Positioned right across the upper-centre frame above the sun disc and gilded doorway (matching S06's pale dusty sunbeam shaft)
   const planes: Array<{ z: number; y: number; w: number; h: number }> = [
-    { z: -64.35, y: 0.25, w: 2.8, h: 3.5 },
-    { z: -63.65, y: 0.15, w: 2.5, h: 3.3 },
-    { z: -62.95, y: 0.05, w: 2.2, h: 3.0 },
+    { z: -64.45, y: 0.15, w: 3.6, h: 4.0 },
+    { z: -63.70, y: 0.05, w: 3.2, h: 3.8 },
+    { z: -62.95, y: -0.05, w: 2.8, h: 3.5 },
   ];
 
   const positions: number[] = [];
@@ -135,7 +135,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.137 },
       uIntensity: { value: 0 },
-      uOpacity: { value: 0.62 },
+      uOpacity: { value: 0.86 },
     },
     transparent: true,
     depthWrite: false,

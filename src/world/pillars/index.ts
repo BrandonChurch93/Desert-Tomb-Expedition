@@ -230,9 +230,19 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     built.dustMotesMesh.instanceMatrix.needsUpdate = true;
   };
 
+  let farDoorProgress = 0;
+  const syncRetractedDoorPocket = (): void => {
+    const retracted = farDoorProgress >= 0.99;
+    const heroL = built.farDoorLeftPivot.getObjectByName('hero_gilded_tomb_door_pillars_left');
+    if (heroL) heroL.visible = !retracted;
+    const heroR = built.farDoorRightPivot.getObjectByName('hero_gilded_tomb_door_pillars_right');
+    if (heroR) heroR.visible = !retracted;
+  };
+
   const update = (t: number): void => {
     lastTime = t;
     applyLightingAndEffects(t);
+    syncRetractedDoorPocket();
   };
 
   // Initialize deterministic t = 0 state
@@ -265,9 +275,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
 
   const setFarDoorOpen = (progress: number): void => {
     const clamped = Math.max(0, Math.min(1, progress));
+    farDoorProgress = clamped;
     const offset = clamped * PILLARS_FAR_DOOR.slideDistanceM;
     built.farDoorLeftPivot.position.x = PILLARS_FAR_DOOR.leafLeftCentre[0] - offset;
     built.farDoorRightPivot.position.x = PILLARS_FAR_DOOR.leafRightCentre[0] + offset;
+    syncRetractedDoorPocket();
   };
 
   const setMirrorAngle = (index: number, yawRad: number): void => {

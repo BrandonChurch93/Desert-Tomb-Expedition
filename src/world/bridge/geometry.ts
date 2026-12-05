@@ -685,6 +685,47 @@ export function buildBridgeGeometry(
     }
 
     const geo = mergeGeometryParts(parts);
+    // Architectural fire-driven shade vertex colors: warm firelit mid-wall, deep shade above & near threshold,
+    // and smoothly fading faintly-lit stone courses descending into the chasm pit (matching S06).
+    const posAttr = geo.getAttribute('position');
+    if (posAttr) {
+      const colors = new Float32Array(posAttr.count * 3);
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vy = posAttr.getY(i);
+        const vz = posAttr.getZ(i);
+        // Pit masonry descends smoothly into shadow (top 3-4 courses faintly lit, fading dark by y = -6.6)
+        const pitFactor =
+          vy >= -3.50
+            ? 1.0
+            : vy <= -6.80
+              ? 0.05
+              : 0.05 + 0.95 * Math.pow((vy - -6.80) / 3.30, 1.55);
+        // Upper chamber walls drop into warm shade above the fire bowls (y > -0.45)
+        const topFactor =
+          vy <= -0.45
+            ? 1.0
+            : vy >= 2.80
+              ? 0.24
+              : 0.24 + 0.76 * Math.pow((2.80 - vy) / 3.25, 1.45);
+        // Near-threshold framing shadow (z > -57.8) so foreground side walls frame the warm firelit centre
+        const nearFactor =
+          vz <= -58.2
+            ? 1.0
+            : vz >= -54.0
+              ? 0.42
+              : 0.42 + 0.58 * ((-54.0 - vz) / 4.2);
+        // Subtle recessed mortar backing darkening (dry-laid weathered sandstone joints, NOT heavy black lines)
+        const mortarDark = Math.abs(vx) > 2.756 ? 0.78 : 1.0;
+        // Subtle deterministic per-course/block warm tonal modulation
+        const blockHash = 0.90 + (((Math.abs(Math.floor(vy * 3.0)) * 37 + Math.abs(Math.floor(vz * 1.4)) * 17) % 9) / 8) * 0.18;
+        const f = pitFactor * topFactor * nearFactor * mortarDark * blockHash;
+        colors[i * 3] = f;
+        colors[i * 3 + 1] = f * 0.99;
+        colors[i * 3 + 2] = f * 0.97;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    }
     disposables.push(geo);
     staticMeshes.push(
       tagMesh(new THREE.Mesh(geo, materials.chasmWall), 'bridge_chasm_walls', {

@@ -319,8 +319,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       const isBowl = spec.kind === 'fireBowl';
       // Wide shallow dish rim sits at y = -2.84 m (firePoint.y = -2.76 m -> start flame cluster at y = -2.90 m inside dish)
       const yLift = isBowl ? -0.14 : spec.kind === 'oilGutter' ? 0.08 : -0.02;
-      const widthMul = isBowl ? 0.94 : 0.72;
-      const heightMul = isBowl ? 0.88 : 0.76;
+      const widthMul = isBowl ? 0.82 : 0.72;
+      const heightMul = isBowl ? 0.74 : 0.72;
       const coreBoost = isBowl ? 0.74 : 0.82;
       tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift, spec.firePoint[2]);
       tmpScale.set(
@@ -463,12 +463,15 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   };
 
   const update = (t: number): void => {
-    lastTimeS = t;
+    const tOverride = (globalThis as { __DTE_BRIDGE_TIME_OVERRIDE__?: number })
+      .__DTE_BRIDGE_TIME_OVERRIDE__;
+    const evalT = typeof tOverride === 'number' ? tOverride : t;
+    lastTimeS = evalT;
     for (let i = 0; i < geom.bladeRigs.length; i++) {
-      applyBladeTransform(i, t);
+      applyBladeTransform(i, evalT);
     }
-    applyFires(t);
-    applyDustMotes(t);
+    applyFires(evalT);
+    applyDustMotes(evalT);
     applyFarDoor();
     keepClay();
   };
@@ -483,6 +486,18 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   update(0);
   if (geom.bladeRigs[0]) {
     geom.bladeRigs[0].bladeMesh.onBeforeRender = () => {
+      const tOverride = (globalThis as { __DTE_BRIDGE_TIME_OVERRIDE__?: number })
+        .__DTE_BRIDGE_TIME_OVERRIDE__;
+      if (typeof tOverride === 'number' && Math.abs(tOverride - lastTimeS) > 1e-6) {
+        lastTimeS = tOverride;
+        for (let i = 0; i < geom.bladeRigs.length; i++) {
+          applyBladeTransform(i, tOverride);
+          geom.bladeRigs[i].pivotGroup.updateMatrixWorld(true);
+        }
+      }
+      applyFarDoor();
+      geom.farDoorLeftPivot.updateMatrixWorld(true);
+      geom.farDoorRightPivot.updateMatrixWorld(true);
       keepClay();
     };
   }
@@ -559,6 +574,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               const m = geom.allMeshes.find((x) => x.name === keepName);
               if (m) m.visible = true;
             }
+            // Keep our Round 7 hinged gilded far-door leaves visible (applyBridgeBlender hides 'bridge_far_door_gilded')
+            geom.farDoorLeftPivot.traverse((o) => {
+              o.visible = true;
+            });
+            geom.farDoorRightPivot.traverse((o) => {
+              o.visible = true;
+            });
             applyFarDoor();
             keepClay();
             return true;
