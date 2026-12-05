@@ -41,7 +41,7 @@
       "path": "public/assets/gallery/architecture/floor.glb",
       "kind": "model",
       "bytes": 396344,
-      "sha256": "d16865a5fd02f557b6c39101c8ec9f6a2235a9bd590c2b3e6883c8a5129ff252"
+      "sha256": "d49cb09ded774137e8dc5029704c6236742e0c2158e4ad3b41212defc1862420"
     },
     {
       "path": "public/assets/gallery/architecture/king1/fires_left2_king1.json",
@@ -347,7 +347,7 @@
       "path": "public/assets/gallery/architecture/pillar.glb",
       "kind": "model",
       "bytes": 134732,
-      "sha256": "f0ac417d5076355611ec7fd939f84f5fdb097302fc20dddd928bde8f1ddd3c3e"
+      "sha256": "c2e69650f0c0a832a4b3d73f177ee65684c9bda8764a6f0006e48bef5a858c3f"
     },
     {
       "path": "public/assets/gallery/architecture/placement.json",
@@ -359,7 +359,7 @@
       "path": "public/assets/gallery/architecture/plinth.glb",
       "kind": "model",
       "bytes": 30984,
-      "sha256": "3108ca08fff9c87d7c8da32fddf75a3f57a521c4e688300ede6debbdbc2247a1"
+      "sha256": "ed5919317146554197c477404e8083f20ea7201c7d0dded5434115c37407ad06"
     },
     {
       "path": "public/assets/gallery/architecture/plinth_broken.glb",
@@ -371,7 +371,7 @@
       "path": "public/assets/gallery/architecture/sand.glb",
       "kind": "model",
       "bytes": 832732,
-      "sha256": "5ffa3801326647482acd3918f8379a17372cf6465361271682f68fbea72ef84f"
+      "sha256": "b520c0ac55933bb2ca7d4e82a66cf1ccee62983aec5bd208f6d47bf157e8be4e"
     },
     {
       "path": "public/assets/gallery/architecture/torch.glb",
