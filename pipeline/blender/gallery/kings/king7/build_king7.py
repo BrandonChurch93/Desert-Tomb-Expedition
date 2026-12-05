@@ -1716,6 +1716,16 @@ def build():
     ring_add = 0.014
     base_r = [max(skull_r(2 * math.pi * i / NCAP, ring_b - 0.03, ring_t + 0.02), 0.05) for i in range(NCAP)]
     base_r = [(base_r[i - 1] + 2 * base_r[i] + base_r[(i + 1) % NCAP]) / 4 for i in range(NCAP)]
+    # pass P, point 5 (the lead: "mend the seam in the cap's band"). The band's radius follows the skull's by 48 turns; where the
+    # skull's radius jumps from one turn to the next (beside the ears) the band stepped. K7_P_BAND_SMOOTH: so many more passes of
+    # smoothing round the ring, never more than 2 mm under the skull's own radius.
+    _raw_r = list(base_r)
+    print("[king7] pass P: band radius, largest step between turns before %.4f m" % max(abs(base_r[i] - base_r[i - 1]) for i in range(NCAP)), ["%.3f" % r_ for r_ in base_r])
+    for _k in range(int(os.environ.get("K7_P_BAND_SMOOTH", "0"))):
+        base_r = [(base_r[i - 1] + 2 * base_r[i] + base_r[(i + 1) % NCAP]) / 4 for i in range(NCAP)]
+        base_r = [max(base_r[i], _raw_r[i] - 0.002) for i in range(NCAP)]
+        base_r = [(base_r[i - 1] + 2 * base_r[i] + base_r[(i + 1) % NCAP]) / 4 for i in range(NCAP)]
+    print("[king7] pass P: band radius, largest step between turns after %.4f m" % max(abs(base_r[i] - base_r[i - 1]) for i in range(NCAP)))
     ring_add = max(0.010, ring_out - max(base_r[0], base_r[NCAP // 2]))  # the ring's width is the sheet's
     ring_add = 0.011
     CAP_IN = 0.005
@@ -1736,6 +1746,13 @@ def build():
             else:
                 r = base_r[i] + add
             ring.append(Vector((hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), z)))
+        if kind == "cap" and int(os.environ.get("K7_P_BAND_SMOOTH", "0")) > 0:
+            rr_ = [math.hypot(q_.x - hc.x, q_.y - hc.y) for q_ in ring]; raw_ = list(rr_)
+            for _k in range(int(os.environ.get("K7_P_BAND_SMOOTH", "0"))):
+                rr_ = [(rr_[i - 1] + 2 * rr_[i] + rr_[(i + 1) % NCAP]) / 4 for i in range(NCAP)]
+                rr_ = [max(rr_[i], raw_[i] - 0.002) for i in range(NCAP)]
+                rr_ = [(rr_[i - 1] + 2 * rr_[i] + rr_[(i + 1) % NCAP]) / 4 for i in range(NCAP)]
+            ring = [Vector((hc.x + rr_[i] * math.cos(2 * math.pi * i / NCAP), hc.y + rr_[i] * math.sin(2 * math.pi * i / NCAP), z)) for i in range(NCAP)]
         cap_rings.append(ring)
     crv, cap_faces = loft(bm, cap_rings, mat=MAT_GOLD)
     # round 12: the ring's band is numbered (k7_part 4) and its vertices carry their height across the band (k7_gp: 0 at its

@@ -21,3 +21,8 @@ pass P notes (build agent, King 7)
   against the shared ceiling. T3: exposure 1.9, contrast 1.7, saturation 0.72.
 06:56 fists: K7_P_GRIP_ROOM (the hand's skin moved out round a bar of the hilt's own 23 mm): r all outside (least +0.7 mm).
 06:58 bake: K7_P_PEAKS (the spike at the shoulder's back, vertex 6292 of pass O's mesh, found by lookpick.py).
+07:10 pass P: clays P5 sent 07:06. Tune tries: T2 (exp 2.5/contrast 1.2/sat 0.72) and T3 (1.9/1.7/0.72) read pale peach beside T-E, not gold -> not kept.
+  T4 = exposure 1.5, contrast 2.0, saturation 0.95, enamel cap 0.3 (still running).
+  Cap band's seam: the band's radius follows the skull's by 48 turns, stepping beside the ears -> K7_P_BAND_SMOOTH (build).
+  P6 clay: XB K7_P_GRIP_R_IN=0.023 K7_P_GRIP_ROOM=1 K7_P_BAND_SMOOTH=4; XS as P5 with K7_FJ_BROW=0.002 K7_O_EYE_HOLE=0.0045 K7_FJ_PROF_LIP=-0.008
+  K7_FJ_NL=0.004 K7_FJ_BAG=0.0006 K7_FJ_FROWN=0.0005 K7_L_ANKLE=0.025 K7_L_BLOCK_OUT=-0.015 (hem: robe 0.1812 H over block 0.1744 H across in pass O).
