@@ -8,7 +8,7 @@ D=$A/king7_P_details.md; rm -f $D
 {
 echo "# KING 7, pass P: details (in work; rows stay stand-in)"
 echo
-echo "Written $(TZ=America/Boise date +%H:%M:%S) Mountain Time. Assets: $(git rev-parse HEAD | cut -c1-8) on agent/king7-rule16-to-bar. Scripts: $(git ls-remote origin refs/heads/agent/king7-mpfb | cut -c1-8) on agent/king7-mpfb (one more scripts push follows this file)."
+echo "Written $(TZ=America/Boise date +%H:%M:%S) Mountain Time. Asset branch agent/king7-rule16-to-bar: the nine asset files 422754fb, then the tune alone 6a601aac (the head). Scripts: $(git ls-remote origin refs/heads/agent/king7-mpfb | cut -c1-8) on agent/king7-mpfb (one more scripts push follows this file)."
 echo
 echo "## sha256 of every attached file (the copies under out/work/king7_P/attach/final/)"
 echo
