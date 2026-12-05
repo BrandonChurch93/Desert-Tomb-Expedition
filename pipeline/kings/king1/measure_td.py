@@ -127,9 +127,18 @@ for name, side in (('left', -1), ('right', 1)):
     print('disc %s: %d px across at row %d (%.3f of the height down), its middle %.0f px from his middle line (%.3f of the height)' % (name, best[0], best[1], (best[1] - crown_top) / H, abs(best[2] - XC), abs(best[2] - XC) / H))
 dw = np.mean([disc['left'][0], disc['right'][0]])
 print('disc over height %.3f; head with the ears %.3f of the height; disc over head with the ears %.2f' % (dw / H, head_w / H, dw / head_w))
-sh = [width_at(y) for y in range(crown_top + int(0.32 * H), crown_top + int(0.40 * H))]
-print('shoulders and upper arms, the outline through the middle, 0.32 to 0.40 of the height down: %d to %d px, over height %.3f to %.3f (half: %.3f to %.3f)'
-      % (min(sh), max(sh), min(sh) / H, max(sh) / H, min(sh) / H / 2, max(sh) / H / 2))
+# the shoulders and upper arms: on the picture's left the warm glow on the wall joins the figure's colours, so the outline is read on the right
+# side only (his left arm), from his middle line outward
+def half_right(row):
+    hi = XC
+    while hi < fig.shape[1] - 1 and fig[row, hi + 1]:
+        hi += 1
+    return hi - XC
+
+
+sh = [half_right(y) for y in range(crown_top + int(0.32 * H), crown_top + int(0.40 * H))]
+print('shoulders and upper arms, 0.32 to 0.40 of the height down, from the middle line to the outline on the right (the left joins the wall\'s glow): %d to %d px, over height %.3f to %.3f each side (across, twice that: %.3f to %.3f)'
+      % (min(sh), max(sh), min(sh) / H, max(sh) / H, 2 * min(sh) / H, 2 * max(sh) / H))
 last_blue = max(s + n for c, s, n in col if c == 'B' and s > crown_top + 0.5 * H)
 hem_band = next((s, n) for c, s, n in col if c == 'G' and s >= last_blue - 2)      # the hem's own gold band; under it a line of shadow, then the feet
 hem = hem_band[0] + hem_band[1]

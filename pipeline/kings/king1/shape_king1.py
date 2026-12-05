@@ -41,7 +41,7 @@ NECK_SHORTER, NECK_SLIMMER = 0.02, 0.88              # round 10: the head sat lo
 SHOULDERS_SQUARER = 0.08                             # metres the shoulders' points rise: T-D's shoulder line is level (0.133 of the height each side at 0.295 down); his fell 0.045 of the height from the neck to the arm
 # T-D's head by its outline (round 10): half widths of the skull without the ears, in metres, at heights of his own face (y); the jaw closes to the chin and the neck is 0.113 m each side
 HEAD_Y = (0.154, 0.07, -0.0175, -0.0875, -0.1435, -0.175)
-HEAD_HALF = (0.182, 0.178, 0.171, 0.151, 0.124, 0.113)   # round 11: T-D's head is 0.104 of the height across without the ears (his stood at 0.1006), the cheeks rounder
+HEAD_HALF = (0.182, 0.178, 0.168, 0.143, 0.116, 0.106)   # round 11: T-D's head is 0.104 of the height across without the ears (his stood at 0.1006), the cheeks rounder
 BROW_Z, BROW_DY = (-0.052, -0.030, 0.0, 0.030, 0.060, 0.092), (0.027, 0.033, 0.0375, 0.0375, 0.031, 0.019)   # the brow's lower edge over an eye: metres across from the eye's middle (toward the temple), metres over it
 BROW_PROUD, BROW_CUT, LID_RIM = 0.0060, 0.0030, 0.0030   # metres: the brow stands proud as a band; the line cut under it; the lids' rim round the eye
 MOUTH_WIDER, LIP_FULLER, LIP_LINE_IN, CHEEK_ROUNDER = 1.14, (0.0045, 0.0055), 0.0035, 0.009   # the mouth across; metres the upper and the lower lip come forward; the line between them pressed in; the cheeks
@@ -523,7 +523,7 @@ def build_fist(F, a, S, stump_r):
     half_n = FIST_THICK / 2
     # the back of the hand and the palm: from just past the wand to over the wrist's end, as thick there as the wrist
     mid = F + w * (0.5 * (Lw + 0.035 - 0.045)) + n * 0.004
-    parts.append(_block(mid, [w, a, n], [0.5 * (Lw + 0.080), 2.0 * FINGER_PITCH + 0.002, half_n], 0.50, 0.46, taper=(0.14, -max((stump_r + 0.005) / half_n - 1, 0.0))))
+    parts.append(_block(mid, [w, a, n], [0.5 * (Lw + 0.080), 2.0 * FINGER_PITCH + 0.002, half_n * 1.06], 0.80, 0.62, taper=(0.08, -max((stump_r + 0.005) / half_n - 1, 0.0))))
     # the wrist: a short cuff over the forearm's cut end (T-D has a cuff line at the wrist)
     parts.append(_tube(np.array([S - w * 0.035, S, S + w * 0.03, S + w * 0.055]), (stump_r * 1.10 + 0.005) * np.array([0.96, 1.0, 1.0, 0.99]), a, ns=16))
     # four fingers round the wand, the first toward the disc; each a little different in size, the knuckles a shallow arc

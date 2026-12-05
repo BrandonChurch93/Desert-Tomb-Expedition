@@ -28,6 +28,7 @@ GOLD_ROUGH_ADD8 = 0                  # the planes that face the fire take a brig
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
 LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0030   # metres under the eye's middle where the lids meet, and the line's half width
+LEAF_MOTTLE = 0.13                                   # the share the leaves', the discs' and the fists' gold changes in tone, slowly, as the body's does
 COLLAR_LAPIS, COLLAR_RED, COLLAR_TURQ = (40, 48, 142), (150, 46, 50), (46, 150, 148)   # sRGB8, after T-D's collar
 BROW_LINE, EYE_EDGE = 0.62, 0.60    # round 11: how brown the cut under the brow and the eye's edge under its lids go
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
@@ -347,9 +348,13 @@ dark = np.clip(0.0 * crease + 0.75 * foot, 0, 1) * np.where(sd, 1.0, 0.9) + np.w
 gold_leaf = 0.45 * gold_srgb * np.array(GOLD_TINT) + 0.55 * np.median(alb[rows_gold[metal_gold], cols_gold[metal_gold]], 0)    # round 11: the leaves, the discs and the fists take the body's own aged gold (they stood a cleaner, yellower gold than the body)
 a_new = gold_leaf[None] * (1 - 0.5 * dark[:, None]) + brown[None] * 0.5 * dark[:, None] * 0.8
 a_new *= (1 + 0.16 * rim)[:, None]
+# round 11: the leaves, the discs and the fists stood as one plain tone beside the body's patched gold: the same slow change of tone and of polish on them
+mot = waves(np.stack([u_ * 0.16, t_ * 0.55, np.where(sd, 0.05, 0.0)], 1), 73, n=14, lo=0.03, hi=0.16)
+a_new *= (1 + LEAF_MOTTLE * mot - 0.5 * LEAF_MOTTLE * np.clip(mot, -1, 0) ** 2)[:, None]
 o_new = np.tile(gold_orm_med[None], (len(rows), 1))
 o_new[:, 0] = 205 * (1 - 0.45 * np.clip(0.0 * crease + foot, 0, 1))        # no rib and no valley now: T-D's leaves are plain, with a bright rolled edge
 o_new[:, 1] = gold_orm_med[1] + GOLD_ROUGH_ADD8 + 255 * (0.16 * dark - 0.05 * rim)
+o_new[:, 1] += 255 * 0.05 * mot
 lx, ly, lw, lh = log['leaf_island_albedo_px']                                # the island's ground is gold too, so that no black bleeds in at a leaf's edge
 alb[ly:ly + lh, lx:lx + lw, :3] = np.clip(gold_leaf * 0.85, 0, 255).astype(np.uint8)
 orm[ly:ly + lh, lx:lx + lw, :3] = np.clip(gold_orm_med + np.array([0, GOLD_ROUGH_ADD8, 0]), 0, 255).astype(np.uint8)
