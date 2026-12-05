@@ -4,6 +4,21 @@
 
 import * as THREE from 'three';
 
+/**
+ * Camp look round 3 (study pose, stills only): how the three tools lie in the open crate in S01. Places are in the
+ * crate's own frame (x along its 1.1 m, y up from its middle, z across its 0.6 m toward the walker's stop), turns are
+ * Euler 'YXZ' [x, y added to the crate's turn, z]. Sizes are the tools' own (torch 0.77 m, pry bar 0.53 m, disc 0.30 m).
+ * The walk keeps the flat places of `src/hands/tools.ts`.
+ */
+export const CAMP_LOOK_TOOL_POSE = {
+  // head on the left end's rim and out over it, shaft down in the straw
+  torch: { at: [-0.123, 0.155, -0.007], turn: [0, 0.271, 1.424] },
+  // beside the torch, nearer the walker, its hooked end over the rim by the corner
+  prybar: { at: [-0.306, 0.167, 0.192], turn: [0, 0.29, 1.45] },
+  // on its edge in the straw, leaning back against the far boards
+  disc: { at: [0.3, 0.235, -0.12], turn: [-0.6, 0, 0] },
+} as const;
+
 export const CAMP_LOOK = {
   /** Camp sun shadow box (metres, in the light's own frame) and map size. */
   shadow: { halfWidthM: 17, bottomM: -6, topM: 9, nearM: 20, farM: 120, mapSize: 4096, bias: -0.0006, normalBias: 0.03 },
@@ -312,7 +327,7 @@ export function createCampRedRockMaterial(
     normalMap: normalMap ?? null,
     normalScale: new THREE.Vector2(1.2, 1.2),
     vertexColors: masses,
-    flatShading: masses,
+    flatShading: false,
   });
   const uniforms = {
     uRockLight: { value: new THREE.Color(r.colorLight) },
@@ -403,7 +418,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v11' : 'camp_look_red_rock_v11');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v12' : 'camp_look_red_rock_v12');
   return m;
 }
 

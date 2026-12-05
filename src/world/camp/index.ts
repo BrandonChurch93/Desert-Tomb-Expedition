@@ -25,7 +25,7 @@ import {
   type CampTier,
 } from './spec';
 import { createCampTextureAtlas } from './textures';
-import { buildCampCliffMasses, buildCampDunes, buildCampTentCloth, campDuneCrests } from './forms';
+import { buildCampCliffMasses, buildCampDunes, buildCampTentCloth, campDuneCrests, cutCampCliffEnd } from './forms';
 import { loadCampAreaHero, type LoadedCampHeroUnit } from './loader';
 import {
   CAMP_LOOK,
@@ -127,7 +127,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   tent.canvas = buildCampTentCloth(seed);
   materials.tentCanvas.vertexColors = true;
   // seen through the door: the cloth's own inside in its shade, not a dark panel (the liner box stays, lifted from black)
-  materials.tentInterior.color.setHex(0x5a4634);
+  materials.tentInterior.color.setHex(0x2b2118);
   const crates = buildCratesAndCansGeometry(tier, rng);
   const tableProps = buildMapTableAndPropsGeometry(tier);
   const haze = buildDesertHazeGeometry(tier, rng);
@@ -500,6 +500,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   let clayOn = false;
   const rockMaterials: THREE.MeshStandardMaterial[] = [massRockMat];
   let lookOn = false;
+  // Round 3: with the look on, the loaded cliff is drawn without the far end of the right cliff (the rock ends as in S01).
+  let heroCliff: { mesh: THREE.Mesh; whole: THREE.BufferGeometry; cut: THREE.BufferGeometry } | null = null;
   /** The camp's look on: the low sun and its sky from `CAMP_LIGHT_SPEC.look`, glare and blowing sand shown. Off: the walk's lights. */
   const setLook = (on: boolean): void => {
     if (on === lookOn) return;
@@ -514,6 +516,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     skyLight.groundColor.setHex(skySpec.groundColor);
     skyLight.intensity = skySpec.strength;
     for (const m of lookMeshes) m.visible = on && !(clayOn && sheetMeshes.includes(m));
+    if (heroCliff) heroCliff.mesh.geometry = on ? heroCliff.cut : heroCliff.whole;
     // the unit's flat haze ribbons give way to the look's own dust (their edges show as lines over the cliffs)
     hazeMesh.visible = !on && !clayOn;
     for (const rm of rockMaterials) (rm.userData.campRockUniforms as { uRockDeep: { value: number } }).uRockDeep.value = on ? 1 : 0;
@@ -727,6 +730,14 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               }
             });
             group.add(hero.group);
+            const cliffHero = hero.meshesByName.get('camp_canyon_cliffs_hero');
+            if (cliffHero) {
+              cliffHero.updateWorldMatrix(true, false);
+              const cut = cutCampCliffEnd(cliffHero.geometry, cliffHero.matrixWorld);
+              heroCliff = { mesh: cliffHero, whole: cliffHero.geometry, cut };
+              lookDisposables.push(cut);
+              if (lookOn) cliffHero.geometry = cut;
+            }
             return hero;
           })
           .catch((err) => {

@@ -19,7 +19,8 @@ import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
-import { CAMP_BOUNDS, CAMP_LIGHT_SPEC } from '../world/camp/spec';
+import { CAMP_BOUNDS, CAMP_LIGHT_SPEC, CAMP_OPEN_CRATE } from '../world/camp/spec';
+import { CAMP_LOOK_TOOL_POSE } from '../world/camp/look';
 import {
   WalkSimulation,
   buildFullRouteScript,
@@ -1612,7 +1613,36 @@ export class Engine {
   private campZeroLights: { light: THREE.Light; intensity: number }[] = [];
   private campZeroOn = false;
 
+  private campToolPoseKeep: { obj: THREE.Object3D; p: THREE.Vector3; r: THREE.Euler }[] = [];
+  private campClayFill: THREE.DirectionalLight | null = null;
+
+  /** Round 3 study pose for the stills: the three tools lie in the open crate as in S01 (`CAMP_LOOK_TOOL_POSE`). */
+  private poseCampToolsForLook(): void {
+    if (this.campToolPoseKeep.length > 0) return;
+    const yaw = (CAMP_OPEN_CRATE.turnYDeg * Math.PI) / 180;
+    const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(CAMP_OPEN_CRATE.centre[0], CAMP_OPEN_CRATE.centre[1], CAMP_OPEN_CRATE.centre[2]);
+    for (const id of ['torch', 'prybar', 'disc'] as const) {
+      const obj = this.scene.getObjectByName(`tool_${id}`);
+      if (!obj) continue;
+      this.campToolPoseKeep.push({ obj, p: obj.position.clone(), r: obj.rotation.clone() });
+      const pose = CAMP_LOOK_TOOL_POSE[id];
+      obj.position.set(pose.at[0], pose.at[1], pose.at[2]).applyMatrix4(m);
+      obj.rotation.set(pose.turn[0], yaw + pose.turn[1], pose.turn[2], 'YXZ');
+    }
+  }
+
   private clearCampLookExtras(): void {
+    for (const k of this.campToolPoseKeep) {
+      k.obj.position.copy(k.p);
+      k.obj.rotation.copy(k.r);
+    }
+    this.campToolPoseKeep = [];
+    if (this.campClayFill) {
+      this.scene.remove(this.campClayFill.target);
+      this.scene.remove(this.campClayFill);
+      this.campClayFill.dispose();
+      this.campClayFill = null;
+    }
     this.scene.overrideMaterial = null;
     this.blockout?.campUnit?.setClay(false);
     for (const z of this.campZeroLights) z.light.intensity = z.intensity;
@@ -1681,6 +1711,7 @@ export class Engine {
       return { view, camera: { pos: [wk.x, wk.eyeY, wk.z], yaw: wk.yaw, pitch: wk.pitch, vfovDeg: this.camera.fov, lookOn: this.campLookOn } };
     }
     this.setPhase4View('camp.test');
+    this.poseCampToolsForLook();
     let cam: unknown = PHASE4_CAMERAS['camp.test'];
     if (view === 'camp.fit' || view === 'camp.fit.clay') {
       cam = this.setCamera(CAMP_FIT_CAMERA.p, CAMP_FIT_CAMERA.lookAt, CAMP_FIT_CAMERA.vfovDeg);
@@ -1691,13 +1722,23 @@ export class Engine {
       }
       this.scene.overrideMaterial = this.campClayMaterial;
       unit?.setClay(true);
-      // clay under a plain white low sun and a grey sky: the forms alone
+      // clay under a plain white low sun and a grey sky: the forms alone. The cliffs' faces look away from that sun,
+      // so a weaker white light from the viewer's upper left (no shadows) shows their form.
       if (unit) {
         unit.sunLight.color.setHex(0xffffff);
+        unit.sunLight.intensity = 3.4;
         unit.skyLight.color.setHex(0xffffff);
         unit.skyLight.groundColor.setHex(0x8c8c8c);
+        unit.skyLight.intensity = 0.75;
       }
-      this.scene.background = new THREE.Color(0xb4b4b4);
+      const fill = new THREE.DirectionalLight(0xffffff, 1.9);
+      fill.castShadow = false;
+      fill.target.position.set(18, 4, 44);
+      fill.position.copy(fill.target.position).add(new THREE.Vector3(-0.55, 0.5, 0.67).multiplyScalar(100));
+      this.scene.add(fill);
+      this.scene.add(fill.target);
+      this.campClayFill = fill;
+      this.scene.background = new THREE.Color(0xdcdcdc);
       this.scene.fog = null;
     }
     if (view === 'camp.zero' && unit) {

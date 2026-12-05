@@ -334,7 +334,7 @@ export function buildExpeditionTentGeometry(
   const halfW = w * 0.5; // 1.75
   const halfH = h * 0.5; // 1.2 (floor at -1.2, ridge at +1.2)
   const halfD = d * 0.5; // 1.5
-  const wallH = 0.92;
+  const wallH = 0.62; // short side walls under a steep roof (camp look round 3, as S01)
   const eaveY = -halfH + wallH; // -0.28
   const ridgeY = halfH; // +1.2
   const roofRise = ridgeY - eaveY; // 1.48
@@ -473,7 +473,7 @@ export function buildExpeditionTentGeometry(
   for (const xSign of [-1, 1]) {
     for (const gz of guyZ) {
       const start = new THREE.Vector3(xSign * halfW, eaveY, gz);
-      const end = new THREE.Vector3(xSign * (halfW + 0.85), -halfH + 0.04, gz);
+      const end = new THREE.Vector3(xSign * (halfW + 1.15), -halfH + 0.04, gz + (gz === 0 ? 0 : Math.sign(gz) * 0.35));
       const dir = new THREE.Vector3().subVectors(end, start);
       const len = dir.length();
       const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
@@ -483,14 +483,14 @@ export function buildExpeditionTentGeometry(
       );
       const ropeLocal = new THREE.Matrix4().compose(mid, quat, new THREE.Vector3(1, 1, 1));
       ropeParts.push({
-        geometry: new THREE.CylinderGeometry(0.008, 0.008, len, 5),
+        geometry: new THREE.CylinderGeometry(0.011, 0.011, len, 5),
         matrix: toWorld(ropeLocal),
       });
 
       // Wooden stake driven at slight angle into sand
       woodParts.push({
-        geometry: new THREE.CylinderGeometry(0.018, 0.012, 0.28, 6),
-        matrix: toWorld(makeTransform(end.x, -halfH + 0.09, end.z, 0, 0, -xSign * 0.25)),
+        geometry: new THREE.CylinderGeometry(0.024, 0.014, 0.4, 6),
+        matrix: toWorld(makeTransform(end.x, -halfH + 0.12, end.z, 0, 0, -xSign * 0.4)),
       });
     }
   }
@@ -625,56 +625,109 @@ export function buildCratesAndCansGeometry(
     const m = makeTransform(cx, cy, cz, 0, CAMP_OPEN_CRATE.turnYDeg * DEG2RAD, 0);
     const toWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(m, local);
 
-    const wallT = 0.032;
+    // Camp look round 3: thick boards with open gaps between them, cleats nailed upright at the corners, a rim that
+    // stands proud of the walls, straw heaped to the rim and hanging over it. Outer size stays the layout's.
+    const wallT = 0.045;
+    const rimH = 0.03;
+    const inset = 0.02;
     // Bottom floor planks
     woodParts.push({
-      geometry: new THREE.BoxGeometry(w - 0.02, 0.03, d - 0.02),
+      geometry: new THREE.BoxGeometry(w - 0.05, 0.03, d - 0.05),
       matrix: toWorld(makeTransform(0, -h * 0.5 + 0.015, 0)),
     });
 
-    // 3 horizontal slats along front & back walls, and left & right walls
-    const slatH = (h - 0.04) / 3;
+    // 3 boards on each wall, a finger's gap between them, none quite true
+    const boardsBot = -h * 0.5 + 0.018;
+    const pitch = (h * 0.5 - rimH - boardsBot) / 3;
     for (let s = 0; s < 3; s++) {
-      const sy = -h * 0.5 + 0.035 + slatH * (s + 0.5);
+      const sy = boardsBot + pitch * (s + 0.5);
       for (const zSign of [-1, 1]) {
         woodParts.push({
-          geometry: new THREE.BoxGeometry(w, slatH * 0.84, wallT),
-          matrix: toWorld(makeTransform(0, sy, zSign * (d * 0.5 - wallT * 0.5))),
+          geometry: new THREE.BoxGeometry(w - 2 * inset, pitch - 0.02, wallT),
+          matrix: toWorld(makeTransform(0, sy + stream.range(-0.003, 0.003), zSign * (d * 0.5 - inset - wallT * 0.5), 0, 0, stream.range(-0.004, 0.004))),
         });
       }
       for (const xSign of [-1, 1]) {
         woodParts.push({
-          geometry: new THREE.BoxGeometry(wallT, slatH * 0.84, d - wallT * 2),
-          matrix: toWorld(makeTransform(xSign * (w * 0.5 - wallT * 0.5), sy, 0)),
+          geometry: new THREE.BoxGeometry(wallT, pitch - 0.02, d - 2 * inset - wallT * 2),
+          matrix: toWorld(makeTransform(xSign * (w * 0.5 - inset - wallT * 0.5), sy + stream.range(-0.003, 0.003), 0, stream.range(-0.006, 0.006), 0, 0)),
         });
       }
     }
 
-    // 4 inner corner cleats
+    // corner cleats: an upright batten on each face at each corner
     for (const xSign of [-1, 1]) {
       for (const zSign of [-1, 1]) {
         woodParts.push({
-          geometry: new THREE.BoxGeometry(0.045, h, 0.045),
-          matrix: toWorld(
-            makeTransform(xSign * (w * 0.5 - 0.045), 0, zSign * (d * 0.5 - 0.045)),
-          ),
+          geometry: new THREE.BoxGeometry(0.08, h - rimH, inset),
+          matrix: toWorld(makeTransform(xSign * (w * 0.5 - 0.04), -rimH * 0.5, zSign * (d * 0.5 - inset * 0.5))),
+        });
+        woodParts.push({
+          geometry: new THREE.BoxGeometry(inset, h - rimH, 0.07),
+          matrix: toWorld(makeTransform(xSign * (w * 0.5 - inset * 0.5), -rimH * 0.5, zSign * (d * 0.5 - inset - 0.035))),
         });
       }
     }
+    // the rim: four boards laid flat on the walls, standing out over them
+    for (const zSign of [-1, 1]) {
+      woodParts.push({
+        geometry: new THREE.BoxGeometry(w, rimH, 0.066),
+        matrix: toWorld(makeTransform(0, h * 0.5 - rimH * 0.5, zSign * (d * 0.5 - 0.033))),
+      });
+    }
+    for (const xSign of [-1, 1]) {
+      woodParts.push({
+        geometry: new THREE.BoxGeometry(0.066, rimH, d - 0.132),
+        matrix: toWorld(makeTransform(xSign * (w * 0.5 - 0.033), h * 0.5 - rimH * 0.5, 0)),
+      });
+    }
 
-    // Golden straw bed filling interior + scattered straw tufts
+    // Straw: a packed bed under the tools, loose straw heaped on it up to the rim (highest along the boards), and
+    // stalks hanging out over the rim and lying on the sand beside the crate
+    const inW = w - 2 * (inset + wallT) - 0.01;
+    const inD = d - 2 * (inset + wallT) - 0.01;
     strawParts.push({
-      geometry: new THREE.BoxGeometry(w - 0.09, h * 0.56, d - 0.09),
+      geometry: new THREE.BoxGeometry(inW, h * 0.56, inD),
       matrix: toWorld(makeTransform(0, -0.02, 0)),
     });
-    for (let i = 0; i < 18; i++) {
-      const sx = stream.range(-w * 0.4, w * 0.4);
-      const sz = stream.range(-d * 0.36, d * 0.36);
-      const ry = stream.range(0, Math.PI);
-      const tilt = stream.range(-0.18, 0.18);
+    for (let i = 0; i < 300; i++) {
+      const sx = stream.range(-0.5, 0.5);
+      const sz = stream.range(-0.5, 0.5);
+      // how near the boards (0 in the middle, 1 at a wall)
+      const edge = Math.pow(Math.max(Math.abs(sx), Math.abs(sz)) * 2, 2.2);
+      const len = stream.range(0.1, 0.3);
       strawParts.push({
-        geometry: new THREE.BoxGeometry(0.18, 0.012, 0.016),
-        matrix: toWorld(makeTransform(sx, 0.07 + stream.range(0, 0.03), sz, tilt, ry, 0)),
+        geometry: new THREE.BoxGeometry(len, 0.006, stream.range(0.006, 0.012)),
+        matrix: toWorld(makeTransform(sx * (inW - 0.04), 0.066 + 0.075 * edge + stream.range(0, 0.02 + 0.03 * edge), sz * (inD - 0.04), stream.range(-0.3, 0.3) * (0.3 + edge), stream.range(0, Math.PI), stream.range(-0.35, 0.35) * (0.3 + edge))),
+      });
+    }
+    for (let i = 0; i < 70; i++) {
+      // over the rim: laid across the rim board, their outer ends drooping
+      const onLong = stream.next() < 0.65;
+      const sign = stream.next() < 0.5 ? -1 : 1;
+      const t = stream.range(-0.46, 0.46);
+      const len = stream.range(0.12, 0.26);
+      const droop = stream.range(0.15, 0.75);
+      const px = onLong ? t * w : sign * (w * 0.5 - 0.02 + stream.range(0, 0.04));
+      const pz = onLong ? sign * (d * 0.5 - 0.02 + stream.range(0, 0.04)) : t * d;
+      // the stalk's length lies along local x: turned to point outward, then tipped down
+      const yaw = (onLong ? (sign > 0 ? -Math.PI / 2 : Math.PI / 2) : sign > 0 ? 0 : Math.PI) + stream.range(-0.6, 0.6);
+      const local = new THREE.Matrix4().compose(
+        new THREE.Vector3(px, h * 0.5 + 0.004 + stream.range(0, 0.02) - 0.02 * droop, pz),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, -droop, 'YXZ')),
+        new THREE.Vector3(1, 1, 1),
+      );
+      strawParts.push({ geometry: new THREE.BoxGeometry(len, 0.006, stream.range(0.006, 0.011)), matrix: toWorld(local) });
+    }
+    for (let i = 0; i < 26; i++) {
+      // fallen on the sand round the crate
+      const ang = stream.range(0, Math.PI * 2);
+      const r = stream.range(0.05, 0.4);
+      const px = Math.cos(ang) * (w * 0.5 + r);
+      const pz = Math.sin(ang) * (d * 0.5 + r);
+      strawParts.push({
+        geometry: new THREE.BoxGeometry(stream.range(0.1, 0.24), 0.006, 0.008),
+        matrix: toWorld(makeTransform(px, -h * 0.5 + 0.006, pz, 0, stream.range(0, Math.PI), stream.range(-0.08, 0.08))),
       });
     }
     // The three tools (torch, pry bar, sun disc) are placed as single interactive pickup meshes

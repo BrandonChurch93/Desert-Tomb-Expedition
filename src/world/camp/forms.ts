@@ -63,6 +63,23 @@ class TriSoup {
     this.col.push(c0, this.tone, 1, c1, this.tone, 1, c2, this.tone, 1);
     this.uv.push(0, 0, 0, 0, 0, 0);
   }
+  /** a triangle with its corners' own normals (a smooth surface); `flip` turns its winding only */
+  triN(q0: readonly number[], q1: readonly number[], q2: readonly number[], n0: readonly number[], n1: readonly number[], n2: readonly number[], d0 = 1, d1 = 1, d2 = 1): void {
+    const f = this.flip;
+    const ps = f ? [q0, q2, q1] : [q0, q1, q2];
+    const ns = f ? [n0, n2, n1] : [n0, n1, n2];
+    const ds = f ? [d0, d2, d1] : [d0, d1, d2];
+    for (let k = 0; k < 3; k++) {
+      this.pos.push(ps[k][0], ps[k][1], ps[k][2]);
+      this.nor.push(ns[k][0], ns[k][1], ns[k][2]);
+      this.col.push(ds[k], this.tone, 1);
+      this.uv.push(0, 0);
+    }
+  }
+  quadN(p: readonly (readonly number[])[], nn: readonly (readonly number[])[], c: readonly number[]): void {
+    this.triN(p[0], p[1], p[2], nn[0], nn[1], nn[2], c[0], c[1], c[2]);
+    this.triN(p[0], p[2], p[3], nn[0], nn[2], nn[3], c[0], c[2], c[3]);
+  }
   quad(p0: readonly number[], p1: readonly number[], p2: readonly number[], p3: readonly number[], c0 = 1, c1 = 1, c2 = 1, c3 = 1): void {
     this.tri(p0, p1, p2, c0, c1, c2);
     this.tri(p0, p2, p3, c0, c2, c3);
@@ -92,47 +109,121 @@ export const CAMP_CLIFF_FACE = {
 } as const;
 
 export const CAMP_CLIFF_FORM = {
-  /** the tall masses standing back */
-  massWidthM: [5.5, 12.0] as const,
-  massDepthM: [1.0, 3.6] as const,
-  massTopM: [13.0, 29.0] as const,
-  /** the lower buttresses and towers before them */
-  towerWidthM: [3.0, 7.5] as const,
-  towerDepthM: [4.2, 8.5] as const,
-  towerTopM: [4.5, 11.5] as const,
-  buttressShare: 0.62,
-  cleftWidthM: [0.6, 1.5] as const,
-  ledgeStepsEach: [2, 4] as const,
+  /** the tall masses of the wall itself */
+  massWidthM: [4.5, 10.0] as const,
+  massDepthM: [0.5, 5.6] as const,
+  /** the lower buttresses and pillars before them */
+  towerWidthM: [2.6, 6.0] as const,
+  towerDepthM: [4.8, 8.6] as const,
+  towerTopM: [3.5, 13.0] as const,
+  buttressShare: 0.55,
+  /** the open fissures between the masses */
+  cleftWidthM: [0.5, 1.5] as const,
+  /** fissures inside a mass */
+  fissureWidthM: [0.35, 0.8] as const,
+  fissureDepthM: [0.8, 2.6] as const,
+  benchesEach: [1, 3] as const,
+  benchBackM: [0.5, 1.8] as const,
+  overhangM: [0.2, 0.7] as const,
+  alcoveShare: 0.5,
   talusHeightM: 2.6,
-  shoulderAtM: [3.2, 9.5] as const,
-  /** beds: level courses that stand out and draw back by turns up the face */
-  bedHeightM: 1.25,
-  bedReliefM: 0.42,
-  /** within this distance of the gap the masses flatten into the face, so the way to the mouth stays clear */
-  clearOfGapM: 4.6,
+  /** from here outward of the gap's middle the walls stand (the gap is 2.5 m wide: 1.25 each side stays clear) */
+  gapWallLeftM: 1.55,
+  gapWallRightM: 1.6,
   /** the loaded cliff mesh stands up to 3.6 m out of the layout's face (measured from camp_hero.glb): the masses stand before it */
   standOutM: 3.7,
-  fallenBlocks: 70,
-  colStepM: 0.32,
+  /** above the right cliff's top line the masses' surface folds back this far behind the face */
+  endFoldBackM: 3.0,
+  fallenBlocks: 90,
+  colStepM: 0.22,
+  rowStepM: 0.34,
 } as const;
 
-interface Tower {
+/**
+ * Camp look round 3: where the drawn rock of the right cliff ends. Through `camp.test` the picture S01 shows the rock's
+ * edge leaving the frame's top at 0.911 of the width, coming down a steep stepped shoulder (0.926 at 0.08 of the
+ * height, 0.932 at 0.16, 0.951 at 0.20) to low rock that runs out of the frame (measured from the picture by code).
+ * Cast through the layout's camera onto the masses' front, 5 m out of the face, that is this top line:
+ * [metres right of the gap's middle along the face, metres over the sand]. The layout's box runs on to 33.25 m.
+ */
+export const CAMP_CLIFF_END = {
+  profile: [
+    [19.3, 30.0],
+    [19.55, 10.4],
+    [20.3, 8.1],
+    [20.8, 6.1],
+    [21.8, 5.0],
+    [22.7, 3.5],
+    [23.6, 3.1],
+    [24.7, 3.5],
+    [25.7, 2.4],
+    [26.6, 1.1],
+    [27.4, 0.0],
+  ] as readonly (readonly [number, number])[],
+  boxEndM: 33.25,
+  drawnEndM: 27.4,
+  /** the loaded cliff's own triangles are left undrawn from here on (the masses stand before all of it) */
+  loadedCutFromM: 18.4,
+} as const;
+
+/** Height of the drawn rock's top over the sand, at a place along the mouth face (side -1 left of the gap, 1 right). */
+export function campCliffTopAt(side: number, sAbs: number): number {
+  if (side < 0) return CAMP_CLIFF_FACE.heightM;
+  const P = CAMP_CLIFF_END.profile;
+  if (sAbs <= P[0][0]) return P[0][1];
+  for (let i = 0; i + 1 < P.length; i++) {
+    if (sAbs <= P[i + 1][0]) {
+      // each step falls steeply and then runs out as a ledge
+      const t = (sAbs - P[i][0]) / (P[i + 1][0] - P[i][0]);
+      return P[i][1] + (P[i + 1][1] - P[i][1]) * (0.75 * sstep(0, 0.4, t) + 0.25 * t);
+    }
+  }
+  return 0;
+}
+
+interface Bench {
+  readonly h: number;
+  readonly back: number;
+  readonly lip: number;
+  readonly u0: number;
+  readonly u1: number;
+  /** the bench's line rises or falls along the mass (m per m) */
+  readonly tilt: number;
+}
+interface Fissure {
+  readonly u: number;
+  readonly w: number;
+  readonly d: number;
+  readonly h0: number;
+  readonly h1: number;
+  readonly ph: number;
+}
+interface Buttress {
   readonly a: number;
   readonly w: number;
   readonly p: number;
   readonly top: number;
-  readonly ledges: readonly (readonly [number, number])[];
   readonly id: number;
-  /** how far the flat front looks to one side */
+  /** how round its shoulders are (share of its width) */
+  readonly round: number;
+  readonly lean: number;
   readonly slant: number;
-  /** the mass's own shade of red (0 dark, 1 light) */
   readonly tone: number;
+  readonly benches: readonly Bench[];
+  readonly fissures: readonly Fissure[];
+  /** a hollow worn into the foot, under an overhang: [from, to (m over the sand), depth, u0, u1] */
+  readonly alcove: readonly [number, number, number, number, number] | null;
+  readonly cw: number;
+  readonly ch: number;
 }
 
 /**
- * Towers and buttresses standing out of the cliffs' mouth face, with deep upright clefts between them, ledges that
- * step the towers back as they rise, a skirt of fallen rock at the foot and loose blocks on the sand. The colour
- * attribute holds how open a point is (1 on a tower's front, low in a cleft); the rock material darkens by it.
+ * Eroded masses standing out of the cliffs' mouth face: buttresses of unequal width and depth with wandering edges,
+ * split by deep upright fissures; benches at unequal heights, each broken along its length, with the rock above
+ * hanging over the rock below; hollows worn into the feet; aprons of fallen rock and loose blocks on the sand. The
+ * wall left of the gap comes forward at once and overlaps the wall right of it, which draws back into the slot. The
+ * right cliff's rock ends at `CAMP_CLIFF_END`. The colour attribute holds how open a point is (1 on a front, low in a
+ * fissure) and the mass's own shade; the rock material reads both.
  */
 export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
   const F = CAMP_CLIFF_FACE;
@@ -142,73 +233,125 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
   let n = 0;
   const rnd = () => h2(n++, 3, seed + 907);
   const range = (a: number, b: number) => a + (b - a) * rnd();
+  const sEnd = F.lengthEachSideM + F.halfGapM;
 
   // the faces look out of the cliff, toward the camp
   soup.flip = true;
   for (const side of [-1, 1] as const) {
-    // two ranks: tall masses standing back, and lower, deeper buttresses before them (their tops show against the masses)
-    const rank = (widthM: readonly [number, number], depthM: readonly [number, number], topM: readonly [number, number], share: number, idBase: number): Tower[] => {
-      const list: Tower[] = [];
-      let s = F.halfGapM + 0.35 + (idBase > 0 ? range(0.5, 3) : 0);
+    const rank = (widthM: readonly [number, number], depthM: readonly [number, number], topM: readonly [number, number], share: number, idBase: number): Buttress[] => {
+      const list: Buttress[] = [];
+      let s = idBase > 0 ? F.halfGapM + range(3.5, 6.5) : side < 0 ? C.gapWallLeftM : C.gapWallRightM;
       let id = idBase + (side > 0 ? 100 : 0);
-      while (s < F.lengthEachSideM + F.halfGapM) {
-        const w = Math.min(range(widthM[0], widthM[1]), F.lengthEachSideM + F.halfGapM - s + 0.5);
-        const steps = Math.round(range(C.ledgeStepsEach[0], C.ledgeStepsEach[1]));
+      let k = 0;
+      while (s < sEnd) {
+        const w = Math.min(range(widthM[0], widthM[1]), sEnd - s + 0.5);
         const top = range(topM[0], topM[1]);
-        const ledges: [number, number][] = [];
-        // a wide shoulder low on the mass, then narrower ledges higher up
-        ledges.push([range(C.shoulderAtM[0], Math.min(C.shoulderAtM[1], top * 0.7)), range(0.3, 0.5)]);
-        for (let k = 0; k < steps; k++) ledges.push([range(1.8, Math.max(3, top - 1.5)), range(0.07, 0.16)]);
-        if (rnd() < share) list.push({ a: s, w, p: range(depthM[0], depthM[1]), top, ledges, id: id, slant: range(-0.55, 0.55), tone: rnd() });
+        // deep and shallow by turns, so that the face goes in and out
+        const deep = idBase > 0 ? rnd() : k % 2 === (side < 0 ? 0 : 1) ? 0.62 + 0.38 * rnd() : 0.35 * rnd();
+        const p = depthM[0] + (depthM[1] - depthM[0]) * deep;
+        const benches: Bench[] = [];
+        let bh = range(2.2, 6.5);
+        const nb = Math.round(range(C.benchesEach[0], C.benchesEach[1]));
+        for (let b = 0; b < nb && bh < top - 1.2; b++) {
+          const u0 = rnd() < 0.5 ? 0 : range(0.1, 0.5);
+          benches.push({ h: bh, back: range(C.benchBackM[0], C.benchBackM[1]), lip: rnd() < 0.5 ? range(C.overhangM[0], C.overhangM[1]) : 0, u0, u1: Math.min(1, u0 + range(0.45, 0.95)), tilt: range(-0.22, 0.22) });
+          bh += range(3.0, 9.5);
+        }
+        const fissures: Fissure[] = [];
+        const nf = Math.round(range(0.6, 2.4));
+        for (let f = 0; f < nf; f++) {
+          const h0 = rnd() < 0.5 ? -1 : range(1, 7);
+          fissures.push({ u: range(0.15, 0.85), w: range(C.fissureWidthM[0], C.fissureWidthM[1]), d: range(C.fissureDepthM[0], C.fissureDepthM[1]), h0, h1: h0 + range(5, 26), ph: range(0, 6.28) });
+        }
+        const alcove: [number, number, number, number, number] | null = rnd() < C.alcoveShare ? [range(0.2, 0.9), range(1.9, 3.6), range(0.6, 1.5), range(0, 0.4), range(0.6, 1)] : null;
+        if (rnd() < share) {
+          list.push({ a: s, w, p, top, id, round: range(0.1, 0.42), lean: range(-0.03, 0.03), slant: range(-0.5, 0.5), tone: rnd(), benches, fissures, alcove, cw: range(0.9, 2.1), ch: range(1.4, 3.8) });
+        }
         id++;
+        k++;
         s += w + range(C.cleftWidthM[0], C.cleftWidthM[1]) * (share < 1 ? 2.5 : 1);
       }
       return list;
     };
-    const ranks = [rank(C.massWidthM, C.massDepthM, C.massTopM, 1, 0), rank(C.towerWidthM, C.towerDepthM, C.towerTopM, C.buttressShare, 40)];
+    const ranks = [rank(C.massWidthM, C.massDepthM, [40, 40], 1, 0), rank(C.towerWidthM, C.towerDepthM, C.towerTopM, C.buttressShare, 40)];
     const shape = (sAbs: number, hy: number): { p: number; open: number; tone: number } => {
       let best = 0;
       let bestOpen = 0;
       let tone = 0.35;
-      for (const towers of ranks) {
-        let tw: Tower | null = null;
-        for (const t of towers) {
-          if (sAbs >= t.a && sAbs <= t.a + t.w) {
-            tw = t;
-            break;
+      for (const list of ranks) {
+        for (const t of list) {
+          // the edges wander and lean as they rise
+          const sw = sAbs + t.lean * hy + 0.7 * (fbm(hy * 0.22 + t.id * 1.7, t.id * 0.31, seed + 33) - 0.5);
+          if (sw < t.a || sw > t.a + t.w) continue;
+          const u = (sw - t.a) / t.w;
+          const e = Math.max(0.25 / t.w, t.round);
+          const q = Math.sqrt(sstep(0, e, u) * sstep(0, e, 1 - u));
+          let body = t.p * (1 + t.slant * (u - 0.5));
+          // benches: the rock steps back above each; just under it the rock hangs out over what lies below
+          for (const b of t.benches) {
+            const along = sstep(b.u0 - 0.06, b.u0 + 0.02, u) * (1 - sstep(b.u1 - 0.02, b.u1 + 0.06, u));
+            if (along <= 0) continue;
+            const hb = b.h + b.tilt * (u - 0.5) * t.w + 1.3 * (vnoise(sAbs * 0.4, t.id + b.h, seed + 35) - 0.5);
+            body -= b.back * along * sstep(hb, hb + 0.5, hy);
+            body += b.lip * along * sstep(hb - 1.5, hb - 0.2, hy) * (1 - sstep(hb - 0.05, hb + 0.25, hy));
+          }
+          if (t.alcove) {
+            const [h0, h1, dep, u0, u1] = t.alcove;
+            const along = sstep(u0 - 0.08, u0 + 0.08, u) * (1 - sstep(u1 - 0.08, u1 + 0.08, u));
+            body -= dep * along * sstep(h0 - 0.3, h0 + 0.5, hy) * (1 - sstep(h1 - 0.9, h1, hy + 0.5 * (vnoise(sAbs * 0.8, t.id, seed + 45) - 0.5)));
+          }
+          // upright fissures that wander, each over a part of the height
+          let fis = 0;
+          for (const f of t.fissures) {
+            const sf = t.a + f.u * t.w + 0.3 * Math.sin(hy * 0.33 + f.ph) + 0.35 * (vnoise(hy * 0.7, t.id + f.ph, seed + 47) - 0.5);
+            const dd = Math.abs(sAbs - sf);
+            if (dd > f.w) continue;
+            fis = Math.max(fis, f.d * (1 - sstep(0.25 * f.w, f.w, dd)) * sstep(f.h0, f.h0 + 1.2, hy) * (1 - sstep(f.h1 - 2.5, f.h1, hy)));
+          }
+          body -= fis;
+          // weathering: upright flutes, broken blocks of the mass's own size, small roughness
+          body += 0.8 * (fbm(sAbs * 0.55 + side * 13, hy * 0.11, seed + 31) - 0.5);
+          body += 0.5 * (fbm(sAbs * 1.5 + t.id, hy * 0.07, seed + 55) - 0.5);
+          body -= 0.5 * Math.abs(fbm(sAbs / t.cw, hy / t.ch, seed + 53) - 0.5) * 2;
+          body += 0.1 * (vnoise(sAbs * 2.3, hy * 2.1, seed + 37) - 0.5);
+          // the lower buttresses end in broken, sloping tops
+          const tp = t.top + 1.6 * (fbm(sAbs * 0.5, t.id, seed + 39) - 0.5) - 1.2 * Math.abs(u - 0.5);
+          const topped = 1 - sstep(tp - 1.3, tp, hy);
+          body = Math.max(0, body) * q * topped;
+          if (body > best) {
+            best = body;
+            bestOpen = Math.min(1, q * 1.2) * (0.3 + 0.7 * sstep(0.15, 1.5, body)) * (1 - 0.8 * sstep(0.1, 0.7, fis));
+            tone = Math.min(1, Math.max(0, 0.15 + 0.7 * t.tone + 0.12 * (vnoise(sAbs * 0.2, hy * 0.2, seed + 57) - 0.5)));
           }
         }
-        if (!tw) continue;
-        const u = (sAbs - tw.a) / tw.w;
-        // square shoulders (blocks of rock, not folds of a curtain) and a flat front that looks a little to one side
-        const e = Math.min(0.2, 0.3 / tw.w);
-        const q = sstep(0, e, u) * sstep(0, e, 1 - u);
-        let l = 1;
-        for (const [hk, dk] of tw.ledges) l -= dk * sstep(hk, hk + 0.3, hy);
-        const topped = 1 - sstep(tw.top - 0.4, tw.top, hy + 0.5 * (vnoise(sAbs * 0.9, tw.id, seed + 39) - 0.5));
-        let body = tw.p * Math.max(0.2, l) * topped * (1 + tw.slant * (u - 0.5));
-        body += 0.5 * (fbm(sAbs * 0.33 + side * 13, hy * 0.45, seed + 31) - 0.5) + 0.16 * (vnoise(sAbs * 1.7, hy * 1.9, seed + 37) - 0.5);
-        body -= 0.2 * sstep(0.55, 0.75, vnoise(hy / 0.9 + tw.id * 3.1, tw.id * 1.3, seed + 41)) * topped;
-        // beds: each course of the mass stands out or draws back as a whole (undercut ledges, level shadows)
-        const course = Math.floor(hy / C.bedHeightM + 0.35 * vnoise(sAbs * 0.12, tw.id * 2.3, seed + 43));
-        const courseRnd = h2(course, tw.id, seed + 47);
-        body += C.bedReliefM * (courseRnd - 0.5) * 2 * topped;
-        body = Math.max(0, body) * q;
-        if (body > best) {
-          best = body;
-          bestOpen = q * (0.35 + 0.65 * sstep(0.2, 1.6, body));
-          tone = Math.min(1, Math.max(0, 0.2 + 0.6 * tw.tone + 0.45 * (courseRnd - 0.5)));
-        }
       }
-      const clear = sstep(F.halfGapM + 0.35, C.clearOfGapM, sAbs);
-      const talus = Math.max(0, C.talusHeightM - hy) * 0.8 * (0.45 + 1.1 * fbm(sAbs * 0.21 + side * 5, 1.7, seed + 51));
-      return { p: 0.14 + (C.standOutM + best + talus) * clear, open: 0.22 + 0.78 * Math.min(1, bestOpen) + 0.25 * sstep(0, 1.2, talus * clear), tone };
+      // the wall left of the gap comes forward at once; the wall right of it draws back into the slot behind it
+      const clear = side < 0 ? sstep(C.gapWallLeftM, C.gapWallLeftM + 0.7, sAbs) : sstep(C.gapWallRightM, C.gapWallRightM + 5.5, sAbs);
+      // aprons of fallen rock, heaped highest under the fissures between the masses
+      const apron = C.talusHeightM * (0.12 + 1.5 * Math.pow(fbm(sAbs * 0.19 + side * 5, 1.7, seed + 51), 1.6)) * (0.5 + 0.5 * clear);
+      const lumps = 0.55 * (vnoise(sAbs * 0.9, hy * 1.3, seed + 59) - 0.5) + 0.3 * (vnoise(sAbs * 2.1, hy * 2.6, seed + 61) - 0.5);
+      const talus = Math.max(0, (apron - hy) * 1.25 + (hy < apron ? lumps : 0));
+      const front = Math.max(best, talus);
+      let p = 0.14 + (C.standOutM + front) * clear;
+      let open = 0.22 + 0.78 * Math.min(1, talus > best ? 0.9 : bestOpen);
+      // the right cliff's drawn rock ends: above its top line the surface folds back into the cliff
+      const top = campCliffTopAt(side, sAbs);
+      if (top < F.heightM) {
+        const over = sstep(top - 0.55, top + 0.05, hy + 0.5 * (vnoise(sAbs * 1.3, 7, seed + 65) - 0.5));
+        // near its end the rock is a low, rounded shoulder: less deep, so its edge stands where the picture has it
+        const low = sstep(CAMP_CLIFF_END.profile[1][0], CAMP_CLIFF_END.drawnEndM, sAbs);
+        p = 0.14 + (C.standOutM + front * (1 - 0.55 * low)) * clear;
+        p = p + (-C.endFoldBackM - p) * over;
+        open = Math.max(open, 0.8 * over);
+      }
+      return { p, open, tone };
     };
     const cols: number[] = [];
-    for (let v = F.halfGapM + 0.35; v <= F.lengthEachSideM + F.halfGapM + 0.001; v += C.colStepM) cols.push(v);
+    for (let v = side < 0 ? C.gapWallLeftM : C.gapWallRightM; v <= sEnd + 0.001; v += C.colStepM) cols.push(v);
     const rows: number[] = [];
-    for (let hy = -0.4; hy < 15.9; hy += 0.4) rows.push(hy);
-    for (let hy = 16; hy <= F.heightM + 0.001; hy += 0.8) rows.push(hy);
+    for (let hy = -0.4; hy < 13.9; hy += C.rowStepM) rows.push(hy);
+    for (let hy = 14; hy <= F.heightM + 0.001; hy += 1.0) rows.push(hy);
+    const tops = cols.map((v) => campCliffTopAt(side, v));
     const pts: number[][][] = [];
     const opn: number[][] = [];
     const tns: number[][] = [];
@@ -224,25 +367,55 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         tns[i].push(r.tone);
       }
     }
+    // the surface's own normals (smooth over the weathered rock; the fissures' edges stay sharp by their shape)
+    const nrm: number[][][] = [];
+    for (let i = 0; i < cols.length; i++) {
+      nrm.push([]);
+      const i0 = Math.max(0, i - 1);
+      const i1 = Math.min(cols.length - 1, i + 1);
+      for (let j = 0; j < rows.length; j++) {
+        const j0 = Math.max(0, j - 1);
+        const j1 = Math.min(rows.length - 1, j + 1);
+        const ux = pts[i1][j][0] - pts[i0][j][0];
+        const uy = pts[i1][j][1] - pts[i0][j][1];
+        const uz = pts[i1][j][2] - pts[i0][j][2];
+        const vx = pts[i][j1][0] - pts[i][j0][0];
+        const vy = pts[i][j1][1] - pts[i][j0][1];
+        const vz = pts[i][j1][2] - pts[i][j0][2];
+        let nx = (uy * vz - uz * vy) * side;
+        let ny = (uz * vx - ux * vz) * side;
+        let nz = (ux * vy - uy * vx) * side;
+        const l = Math.hypot(nx, ny, nz) || 1;
+        nx /= l;
+        ny /= l;
+        nz /= l;
+        nrm[i].push([nx, ny, nz]);
+      }
+    }
     for (let i = 0; i + 1 < cols.length; i++) {
+      const topHere = Math.max(tops[i], tops[i + 1]);
+      if (topHere <= 0.01) continue;
       for (let j = 0; j + 1 < rows.length; j++) {
-        const a = pts[i][j];
-        const b = pts[i + 1][j];
-        const c = pts[i + 1][j + 1];
-        const d = pts[i][j + 1];
-        // the split of each quad turns by a seeded coin, so the facets make no ruled pattern
+        // nothing is drawn above the rock's top line
+        if (rows[j] > topHere + 0.9) break;
+        const A = [i, j] as const;
+        const B = [i + 1, j] as const;
+        const Cc = [i + 1, j + 1] as const;
+        const D = [i, j + 1] as const;
+        // the split of each quad turns by a seeded coin, so the triangles make no ruled pattern
         const turnSplit = h2(i, j, seed + 61) < 0.5;
         soup.tone = tns[i][j];
-        if (side > 0) {
-          if (turnSplit) soup.quad(a, d, c, b, opn[i][j], opn[i][j + 1], opn[i + 1][j + 1], opn[i + 1][j]);
-          else soup.quad(b, a, d, c, opn[i + 1][j], opn[i][j], opn[i][j + 1], opn[i + 1][j + 1]);
-        } else if (turnSplit) soup.quad(b, c, d, a, opn[i + 1][j], opn[i + 1][j + 1], opn[i][j + 1], opn[i][j]);
-        else soup.quad(a, b, c, d, opn[i][j], opn[i + 1][j], opn[i + 1][j + 1], opn[i][j + 1]);
+        const order = side > 0 ? (turnSplit ? [A, D, Cc, B] : [B, A, D, Cc]) : turnSplit ? [B, Cc, D, A] : [A, B, Cc, D];
+        soup.quadN(
+          order.map(([x, y]) => pts[x][y]),
+          order.map(([x, y]) => nrm[x][y]),
+          order.map(([x, y]) => opn[x][y]),
+        );
       }
     }
   }
 
-  // fallen blocks on the sand at the foot
+  // fallen blocks on the sand before the aprons: a few large, many small, lying as they fell
   soup.flip = false;
   const box = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
   const bp = box.getAttribute('position');
@@ -250,16 +423,17 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
   const v = new THREE.Vector3();
   for (let i = 0; i < C.fallenBlocks; i++) {
     const side = rnd() < 0.5 ? -1 : 1;
-    const sAbs = range(5.5, F.lengthEachSideM);
-    const out = C.standOutM + range(1.2, 7.5) * (0.5 + 0.5 * rnd());
-    const size = 0.3 + 1.3 * Math.pow(rnd(), 2.2);
+    const sAbs = side > 0 ? range(6.5, CAMP_CLIFF_END.drawnEndM - 1.5) : range(4.0, F.lengthEachSideM);
+    const big = rnd() < 0.14;
+    const out = C.standOutM + (big ? range(4.5, 9) : range(2.5, 11) * (0.4 + 0.6 * rnd()));
+    const size = big ? range(1.4, 2.6) : 0.25 + 1.0 * Math.pow(rnd(), 2.2);
     soup.tone = rnd();
     const x = F.gap[0] + F.along[0] * side * sAbs + F.out[0] * out;
     const z = F.gap[1] + F.along[1] * side * sAbs + F.out[1] * out;
     m.compose(
-      new THREE.Vector3(x, floorY + size * range(0.05, 0.32), z),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(range(-0.5, 0.5), range(0, Math.PI), range(-0.5, 0.5))),
-      new THREE.Vector3(size * range(0.8, 1.5), size * range(0.5, 1.0), size * range(0.7, 1.2)),
+      new THREE.Vector3(x, floorY + size * range(0.05, 0.3), z),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(range(-0.6, 0.6), range(0, Math.PI), range(-0.6, 0.6))),
+      new THREE.Vector3(size * range(0.8, 1.6), size * range(0.5, 1.1), size * range(0.7, 1.3)),
     );
     const tri: number[][] = [];
     for (let k = 0; k < bp.count; k++) {
@@ -275,13 +449,52 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
   return soup.build();
 }
 
+/**
+ * The loaded cliff's triangles with the far end of the right cliff left out (every triangle that has a corner beyond
+ * `CAMP_CLIFF_END.loadedCutFromM` on the right cliff's mouth side): the masses stand before all that is left.
+ */
+export function cutCampCliffEnd(geometry: THREE.BufferGeometry, matrixWorld: THREE.Matrix4): THREE.BufferGeometry {
+  const F = CAMP_CLIFF_FACE;
+  const g = geometry.clone();
+  const pos = g.getAttribute('position');
+  const beyond = new Uint8Array(pos.count);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(matrixWorld);
+    const dx = v.x - F.gap[0];
+    const dz = v.z - F.gap[1];
+    const s = dx * F.along[0] + dz * F.along[1];
+    const o = dx * F.out[0] + dz * F.out[1];
+    beyond[i] = s > CAMP_CLIFF_END.loadedCutFromM && o > -9.5 && o < 6 ? 1 : 0;
+  }
+  const src = g.getIndex();
+  const kept: number[] = [];
+  const count = src ? src.count : pos.count;
+  for (let i = 0; i + 2 < count; i += 3) {
+    const a = src ? src.getX(i) : i;
+    const b = src ? src.getX(i + 1) : i + 1;
+    const c = src ? src.getX(i + 2) : i + 2;
+    if (beyond[a] || beyond[b] || beyond[c]) continue;
+    kept.push(a, b, c);
+  }
+  g.setIndex(kept);
+  return g;
+}
+
 /** Dunes: [centre x, centre z, length along the crest, width along the wind, height, the way the slip face looks (degrees in x/z)]. */
 export const CAMP_DUNES: readonly (readonly [number, number, number, number, number, number])[] = [
-  [23.5, 39.5, 15, 7.5, 1.6, 100],
-  [31.0, 31.0, 18, 9.0, 2.2, 95],
+  // behind the table and to the right: long crests one behind the other, out to the right cliff's foot and past its end
+  [24.1, 32.0, 24, 9.0, 2.4, 75],
+  [26.6, 21.7, 22, 8.0, 3.0, 65],
+  [38.2, 29.5, 20, 8.0, 2.2, 80],
+  [31.1, 12.4, 26, 10.0, 3.4, 60],
+  [24.6, 41.4, 13, 5.5, 1.1, 95],
+  [34.8, 40.3, 12, 5.0, 0.9, 100],
+  [15.9, 31.6, 9, 5.0, 1.0, 85],
+  // left of the way to the mouth
   [7.5, 41.0, 13, 6.5, 1.2, 110],
-  [27.5, 44.6, 9, 5.0, 0.75, 92],
   [0.5, 46.1, 14, 7.0, 1.5, 115],
+  // by the camp
   [14.5, 47.6, 7, 3.6, 0.42, 105],
   [33.5, 51.5, 10, 5.0, 0.9, 98],
 ];
@@ -305,14 +518,14 @@ export function buildCampDunes(seed: number): THREE.BufferGeometry {
         const u = (i / nu) * 2 - 1;
         const vv = (j / nv) * 2 - 1;
         const wob = 0.22 * (fbm(u * 1.6 + di * 7, 0.5, seed + 61) - 0.5);
-        const vc = 0.28 + 0.42 * u * u + wob;
+        const vc = 0.2 + 0.3 * u * u + 0.2 * Math.sin(u * 2.7 + di * 1.3) + wob;
         const env = Math.pow(Math.max(0, 1 - u * u), 1.25) * (0.8 + 0.4 * fbm(u * 2.2 + 3, di * 1.7, seed + 67));
         let h: number;
         if (vv < vc) {
           const k = Math.max(0, (vv + 1) / (vc + 1));
           h = Math.pow(k, 1.7) * (1 - 0.12 * (1 - k));
         } else {
-          h = 1 - sstep(0, 0.42, vv - vc);
+          h = 1 - sstep(0, 0.36, vv - vc);
         }
         const edge = sstep(0, 0.12, 1 - Math.abs(vv)) * sstep(0, 0.1, 1 - Math.abs(u));
         const y = hgt * env * h * edge + 0.03 * (fbm(u * 6 + di, vv * 6, seed + 71) - 0.5) * env;
@@ -362,7 +575,7 @@ export function campDuneCrests(seed: number): [number, number, number][] {
     const lee = [Math.cos(leeDeg * DEG2RAD), Math.sin(leeDeg * DEG2RAD)];
     const crest = [-lee[1], lee[0]];
     for (let u = -0.6; u <= 0.601; u += 0.3) {
-      const vc = 0.28 + 0.42 * u * u + 0.22 * (fbm(u * 1.6 + di * 7, 0.5, seed + 61) - 0.5);
+      const vc = 0.2 + 0.3 * u * u + 0.2 * Math.sin(u * 2.7 + di * 1.3) + 0.22 * (fbm(u * 1.6 + di * 7, 0.5, seed + 61) - 0.5);
       const env = Math.pow(Math.max(0, 1 - u * u), 1.25) * (0.8 + 0.4 * fbm(u * 2.2 + 3, di * 1.7, seed + 67));
       out.push([cx + crest[0] * u * len * 0.5 + lee[0] * vc * wid * 0.5, floorY + hgt * env, cz + crest[1] * u * len * 0.5 + lee[1] * vc * wid * 0.5]);
     }
@@ -376,7 +589,7 @@ export const CAMP_TENT_CLOTH = {
   roofBellyM: 0.085,
   foldDepthM: 0.03,
   wallFoldM: 0.035,
-  wallHeightM: 0.92,
+  wallHeightM: 0.62,
   weaveTilePerM: 0.42,
   /** where the pulled-aside door flap is tied in a bunch (tent's own frame: x across the gable, y up, z out of the door) */
   tieAt: [1.02, -0.38, 0.12] as const,
@@ -469,15 +682,16 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     const belly = 0.05 * Math.sin(Math.PI * v) * Math.sin(Math.PI * u) + 0.02 * (fbm(u * 5, v * 4, seed + 101) - 0.5);
     return [x, y, -halfD - belly];
   });
-  // door gable, left flap: hangs from the roof line, its inner edge near the middle, in long folds
+  // door gable, left flap: drawn back from the middle toward its eave corner, hanging in long folds
   grid(14, 18, (u, v) => {
     const xTop = -halfW + u * (halfW - 0.02);
     const top = halfH - (Math.abs(xTop) / halfW) * (halfH - eaveY0);
-    const xBot = -halfW + u * (halfW - 0.2);
-    const x = xTop + (xBot - xTop) * v;
+    const xBot = -halfW + u * (halfW - 0.98);
+    const k = Math.pow(v, 0.75);
+    const x = xTop + (xBot - xTop) * k;
     const y = top + (-halfH - 0.02 - top) * v;
-    const fold = (0.03 + 0.05 * u) * v * Math.sin(u * 15 + 1.3 * v) + 0.02 * (fbm(u * 4, v * 5, seed + 103) - 0.5);
-    return [x, y, halfD + 0.02 + fold];
+    const fold = (0.03 + 0.07 * u) * v * Math.sin(u * 17 + 1.3 * v) + 0.02 * (fbm(u * 4, v * 5, seed + 103) - 0.5);
+    return [x, y, halfD + 0.02 + fold + 0.16 * u * k];
   });
   // door gable, right flap: from the roof line it is gathered to the tie, below it the bunch hangs to the sand
   const tie = T.tieAt;
