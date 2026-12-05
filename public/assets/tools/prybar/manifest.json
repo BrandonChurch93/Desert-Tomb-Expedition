@@ -16,9 +16,9 @@
     "vertices": 2384,
     "drawCalls": 1,
     "emissive": false,
-    "aoMean": 0.583,
-    "roughnessMean": 0.374,
-    "metallicMean": 0.221
+    "aoMean": 0.582,
+    "roughnessMean": 0.417,
+    "metallicMean": 0.187
   },
   "bboxMeters": {
     "min": [

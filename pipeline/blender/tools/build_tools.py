@@ -635,26 +635,26 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     nt.links.new(rust_ramp.outputs["Color"], mix_rust.inputs["Factor"])
     nt.links.new(mix_pits.outputs["Result"], mix_rust.inputs["A"])
 
-    # Sharp scraped bare-steel highlights along forged arrises + patchy bare-metal scuffs (R25 Item C matching T-B)
+    # Sharp scraped bare-steel highlights strictly along forged arrises + localized bare-metal scuffs (R25 Item C matching T-B)
     geom = nt.nodes.new("ShaderNodeNewGeometry")
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.53
+    edge_ramp.color_ramp.elements[0].position = 0.595
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.61
-    edge_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+    edge_ramp.color_ramp.elements[1].position = 0.650
+    edge_ramp.color_ramp.elements[1].color = (0.85, 0.85, 0.85, 1.0)
     nt.links.new(geom.outputs["Pointiness"], edge_ramp.inputs["Fac"])
 
     scuff_n = nt.nodes.new("ShaderNodeTexNoise")
-    scuff_n.inputs["Scale"].default_value = 18.0
-    scuff_n.inputs["Detail"].default_value = 8.0
-    scuff_n.inputs["Roughness"].default_value = 0.65
+    scuff_n.inputs["Scale"].default_value = 22.0
+    scuff_n.inputs["Detail"].default_value = 9.0
+    scuff_n.inputs["Roughness"].default_value = 0.68
     nt.links.new(pos, scuff_n.inputs["Vector"])
 
     scuff_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    scuff_ramp.color_ramp.elements[0].position = 0.65
+    scuff_ramp.color_ramp.elements[0].position = 0.72
     scuff_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    scuff_ramp.color_ramp.elements[1].position = 0.72
-    scuff_ramp.color_ramp.elements[1].color = (0.85, 0.85, 0.85, 1.0)
+    scuff_ramp.color_ramp.elements[1].position = 0.78
+    scuff_ramp.color_ramp.elements[1].color = (0.78, 0.78, 0.78, 1.0)
     nt.links.new(scuff_n.outputs["Fac"], scuff_ramp.inputs["Fac"])
 
     scrape_max = nt.nodes.new("ShaderNodeMath")
@@ -664,7 +664,7 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
 
     mix_edge = nt.nodes.new("ShaderNodeMix")
     mix_edge.data_type = "RGBA"
-    mix_edge.inputs["B"].default_value = (0.58, 0.60, 0.64, 1.0)
+    mix_edge.inputs["B"].default_value = (0.50, 0.52, 0.56, 1.0)
     nt.links.new(scrape_max.outputs["Value"], mix_edge.inputs["Factor"])
     nt.links.new(mix_rust.outputs["Result"], mix_edge.inputs["A"])
     nt.links.new(mix_edge.outputs["Result"], bsdf.inputs["Base Color"])

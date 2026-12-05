@@ -517,23 +517,23 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
     kc_crease_s = box_blur_2d(kc_crease[:, :, None], 2)[:, :, 0]
     kc_knuckle_s = box_blur_2d(kc_knuckle[:, :, None], 3)[:, :, 0]
     kc_gap_s = box_blur_2d(kc_gap[:, :, None], 3)[:, :, 0]
-    # Fine human skin micro-pores & dry grain, suppressed cleanly on smooth keratin nail plates
-    pore_field = ((fine2_n - 0.5) * 0.036 + (fine_n - 0.5) * 0.028) * (1.0 - 0.92 * nail_plate)
+    # Fine human skin micro-pores & dry grain + pronounced dorsal tendons/knuckles for wide-view readability (R25 Item D)
+    pore_field = ((fine2_n - 0.5) * 0.052 + (fine_n - 0.5) * 0.040) * (1.0 - 0.92 * nail_plate)
     height_field = (
-        (cav_smooth - 0.5) * 0.36
-        + (ao_smooth - 0.85) * 0.22
-        + kc_knuckle_s * 0.42
-        - kc_gap_s * 0.44
-        - kc_crease_s * 0.68
-        + cuticle_ridge * 0.62
+        (cav_smooth - 0.5) * 0.42
+        + (ao_smooth - 0.85) * 0.24
+        + kc_knuckle_s * 0.58
+        - kc_gap_s * 0.62
+        - kc_crease_s * 0.76
+        + cuticle_ridge * 0.65
         - nail_groove * 1.00
-        + nail_plate * 0.78
+        + nail_plate * 0.80
         + pore_field
     ).astype(np.float32)
     gx = np.zeros_like(height_field)
     gy = np.zeros_like(height_field)
-    gx[:, 1:-1] = (height_field[:, 2:] - height_field[:, :-2]) * 3.10
-    gy[1:-1, :] = (height_field[2:, :] - height_field[:-2, :]) * 3.10
+    gx[:, 1:-1] = (height_field[:, 2:] - height_field[:, :-2]) * 3.65
+    gy[1:-1, :] = (height_field[2:, :] - height_field[:-2, :]) * 3.65
     nz = np.ones_like(height_field)
     nlen = np.sqrt(gx * gx + gy * gy + nz * nz) + 1e-6
     out_norm = np.stack([

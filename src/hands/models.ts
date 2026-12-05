@@ -498,9 +498,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   // Pale-yellow core at the root of the leaning main tongue (R25 Item B: 5..25% of flame over L* 90, tips stay orange)
   const coreSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.0215, 0.105, -0.002, 0.002, -0.024, 0.004, 0.3, 0.65],
-    [0.0155, 0.078, -0.010, 0.005, -0.028, 0.005, 2.2, -0.80],
-    [0.0135, 0.068, 0.008, -0.003, -0.014, 0.002, 4.0, 0.55],
+    [0.0235, 0.108, -0.004, 0.002, -0.024, 0.004, 0.3, 0.65],
+    [0.0170, 0.082, -0.012, 0.005, -0.028, 0.005, 2.2, -0.80],
+    [0.0145, 0.072, 0.008, -0.003, -0.014, 0.002, 4.0, 0.55],
   ];
   const coreTongues = coreSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 18, 18, 0.72));
   const coreFlameGeo = mergeGeometries(coreTongues);
@@ -512,10 +512,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     uniforms: {
       uTimeS: { value: 0 },
       uHeightScale: { value: 1.24 },
-      uColBase: { value: new THREE.Color('#fffbe0') },
-      uColMid: { value: new THREE.Color('#ffd866') },
+      uColBase: { value: new THREE.Color('#fffff4') },
+      uColMid: { value: new THREE.Color('#fff2a6') },
       uColTip: { value: new THREE.Color('#e05608') },
-      uStrength: { value: 13.5 },
+      uStrength: { value: 18.0 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
@@ -526,7 +526,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   const coreFlameMesh = new THREE.Mesh(coreFlameGeo, coreFlameShaderMat);
   coreFlameMesh.name = 'torch_flame_core';
-  coreFlameMesh.position.y = 0.012;
+  coreFlameMesh.position.y = 0.026;
   coreFlameMesh.castShadow = false;
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
