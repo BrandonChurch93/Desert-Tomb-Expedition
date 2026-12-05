@@ -61,6 +61,47 @@ export const KEYROOM_FORMS = {
   shelf: { center: [-2.71, -2.8, -68.9] as readonly [number, number, number], size: [0.74, 0.24, 2.1] as readonly [number, number, number] },
   /** Web threads: radius (m). */
   threadRadiusM: 0.0016,
+  /**
+   * The opening the slab hangs in (look round 3). world/layout.json: the room's ceiling is at y -0.5 (the
+   * bounds' top, the slab's underside at rest), the fixed ceiling's underside at y -0.05, the slab 3.0 x 0.45 x 2.5
+   * about [-0.6, -68]. Between the two heights the room is closed by four stone beams around an opening that
+   * the slab fills at rest; `clearM` is the slit left around the slab on each side.
+   */
+  opening: { y0: -0.5, y1: -0.05, clearM: 0.03 },
+  /**
+   * The two gears as heavy castings (look round 3; sizes and places stay those of world/layout.json): shares
+   * of the gear's radius for the tooth's height, the rim's radial width, the hub, its boss and the axle;
+   * shares of the rim's thickness for the web between the windows, the hub and the boss.
+   */
+  gear: {
+    toothShare: 0.16,
+    rimShare: 0.17,
+    hubShare: 0.3,
+    bossShare: 0.19,
+    axleShare: 0.09,
+    webThick: 0.5,
+    hubThick: 1.3,
+    bossThick: 1.9,
+    axleThick: 2.4,
+    /** Thickness of the rim (m): large, small. */
+    thickM: [0.085, 0.07] as readonly [number, number],
+    /** Windows between the spokes: large, small. */
+    windows: [6, 6] as readonly [number, number],
+    /**
+     * Where the two stand (m). S07 shows the large gear nearer the way in, its near part behind the recess's
+     * jamb, and the small one before it, farther in: the unit's earlier places (spec.ts, which the mechanism
+     * layer's model follows) mirrored about z -68.96. Heights and depths into the wall are unchanged.
+     */
+    largeCenter: [-2.9, -2.02, -68.74] as readonly [number, number, number],
+    smallCenter: [-2.82, -2.14, -69.18] as readonly [number, number, number],
+    /** The chain hangs before the gears (x, m): before the small gear's face. */
+    chainX: -2.735,
+  },
+  /**
+   * The key's ring of rays, given depth (look round 3): a round ring and twelve pointed rays standing higher
+   * than the model's flat plate, about the model's ring (its centre in the key's own measure, m).
+   */
+  keyRays: { center: [-0.121, 0.017, 0] as readonly [number, number, number], ringM: 0.047, tubeM: 0.017, count: 12, rootM: 0.058, tipM: 0.1, widthM: 0.026, heightM: 0.036 },
 } as const;
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
@@ -474,6 +515,113 @@ export function createThinSpikeParts(radialSegments: number): Array<{ geometry: 
     { geometry: new THREE.CylinderGeometry(root * 1.26, root * 1.17, 0.07, seg, 1), matrix: at(-0.057) },
     { geometry: new THREE.CylinderGeometry(root, 0.0006, 0.908, seg, 3, true), matrix: at(-0.546) },
   ];
+}
+
+/**
+ * A gear as a heavy casting, its axis along +x, centred on the origin: a thick rim with deep square teeth, a
+ * thinner web with windows between broad spokes, a thick hub with a boss and the axle's end.
+ */
+export function createCastGearParts(
+  diameterM: number,
+  thicknessM: number,
+  teeth: number,
+  windows: number,
+): Array<{ geometry: THREE.BufferGeometry; matrix: THREE.Matrix4 }> {
+  const f = KEYROOM_FORMS.gear;
+  const R = diameterM / 2;
+  const rootR = R * (1 - f.toothShare);
+  const rimInnerR = rootR - R * f.rimShare;
+  const hubR = R * f.hubShare;
+  const pitch = (Math.PI * 2) / teeth;
+  const at = (r: number, a: number): THREE.Vector2 => new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r);
+  // the rim and its teeth: square teeth as deep as they are wide, a little narrower at the tip (a casting's draft)
+  const rim = new THREE.Shape();
+  for (let i = 0; i < teeth; i++) {
+    const a = i * pitch;
+    const pts = [at(rootR, a - pitch * 0.27), at(R, a - pitch * 0.215), at(R, a + pitch * 0.215), at(rootR, a + pitch * 0.27)];
+    for (let k = 0; k < pts.length; k++) {
+      if (i === 0 && k === 0) rim.moveTo(pts[k].x, pts[k].y);
+      else rim.lineTo(pts[k].x, pts[k].y);
+    }
+  }
+  rim.closePath();
+  const bore = new THREE.Path();
+  const boreSeg = Math.max(18, teeth);
+  for (let i = 0; i <= boreSeg; i++) {
+    const v = at(rimInnerR, -(i / boreSeg) * Math.PI * 2);
+    if (i === 0) bore.moveTo(v.x, v.y);
+    else bore.lineTo(v.x, v.y);
+  }
+  rim.holes.push(bore);
+  // the web: a disc with windows, broad spokes left between them
+  const web = new THREE.Shape();
+  const webSeg = 20;
+  for (let i = 0; i <= webSeg; i++) {
+    const v = at(rimInnerR + R * 0.02, (i / webSeg) * Math.PI * 2);
+    if (i === 0) web.moveTo(v.x, v.y);
+    else web.lineTo(v.x, v.y);
+  }
+  const step = (Math.PI * 2) / windows;
+  const inR = hubR * 1.22;
+  const outR = rimInnerR * 0.93;
+  for (let w = 0; w < windows; w++) {
+    const mid = (w + 0.5) * step;
+    const hole = new THREE.Path();
+    const outer = [-0.33, -0.17, 0, 0.17, 0.33].map((t) => at(outR, mid + t * step));
+    const inner = [0.2, 0, -0.2].map((t) => at(inR, mid + t * step));
+    const ring = [...outer, ...inner];
+    // clockwise, as a hole wants
+    for (let k = ring.length - 1; k >= 0; k--) {
+      if (k === ring.length - 1) hole.moveTo(ring[k].x, ring[k].y);
+      else hole.lineTo(ring[k].x, ring[k].y);
+    }
+    hole.closePath();
+    web.holes.push(hole);
+  }
+  // extruded along +z about the origin, then the axis turned to +x
+  const flat = (shape: THREE.Shape, depth: number): THREE.BufferGeometry => {
+    const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 1, steps: 1 });
+    g.translate(0, 0, -depth / 2);
+    return g;
+  };
+  const toX = new THREE.Matrix4().makeRotationY(Math.PI / 2);
+  const alongX = new THREE.Matrix4().makeRotationZ(Math.PI / 2);
+  return [
+    { geometry: flat(rim, thicknessM), matrix: toX },
+    { geometry: flat(web, thicknessM * f.webThick), matrix: toX },
+    { geometry: new THREE.CylinderGeometry(hubR, hubR * 1.05, thicknessM * f.hubThick, 14, 1), matrix: alongX },
+    { geometry: new THREE.CylinderGeometry(R * f.bossShare * 0.88, R * f.bossShare, thicknessM * f.bossThick, 12, 1), matrix: alongX },
+    { geometry: new THREE.CylinderGeometry(R * f.axleShare, R * f.axleShare, thicknessM * f.axleThick, 6, 1), matrix: alongX },
+  ];
+}
+
+/**
+ * The key's ring of rays with depth, in the key's own measure (the key lies along x, its ring at -x): a round
+ * ring and pointed rays, each a low pyramid with a ridge, standing higher than the model's flat plate.
+ */
+export function createKeyRayParts(): Array<{ geometry: THREE.BufferGeometry; matrix: THREE.Matrix4 }> {
+  const k = KEYROOM_FORMS.keyRays;
+  const [cx, cy, cz] = k.center;
+  const parts: Array<{ geometry: THREE.BufferGeometry; matrix: THREE.Matrix4 }> = [
+    {
+      geometry: new THREE.TorusGeometry(k.ringM, k.tubeM, 6, 18),
+      matrix: new THREE.Matrix4().makeTranslation(cx, cy, cz).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)),
+    },
+  ];
+  const len = k.tipM - k.rootM;
+  for (let i = 0; i < k.count; i++) {
+    const a = (i / k.count) * Math.PI * 2;
+    // a four-sided pyramid, its tip outward: the cone's axis (+y) laid along the ray, flattened to the ray's height
+    const ray = new THREE.ConeGeometry(k.widthM / 2, len, 4, 1);
+    ray.rotateY(Math.PI / 4);
+    ray.scale(1, 1, k.heightM / k.widthM);
+    // the cone's own x lies along the ring, its y outward, its z up
+    const m = new THREE.Matrix4()
+      .makeBasis(new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), new THREE.Vector3(0, 1, 0))
+      .setPosition(cx + Math.cos(a) * (k.rootM + len / 2), cy, cz + Math.sin(a) * (k.rootM + len / 2));
+    parts.push({ geometry: ray, matrix: m });
+  }
+  return parts;
 }
 
 /**

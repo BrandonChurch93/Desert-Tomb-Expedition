@@ -324,6 +324,8 @@ export interface KeyroomSlabShade {
   readonly krSlabMax: { value: THREE.Vector3 };
   readonly krFireA: { value: THREE.Vector4 };
   readonly krFireB: { value: THREE.Vector4 };
+  /** The fires' colour (linear), as their lights carry it. */
+  readonly krFireColor: { value: THREE.Color };
 }
 
 export function createSlabShade(): KeyroomSlabShade {
@@ -332,13 +334,17 @@ export function createSlabShade(): KeyroomSlabShade {
     krSlabMax: { value: new THREE.Vector3() },
     krFireA: { value: new THREE.Vector4() },
     krFireB: { value: new THREE.Vector4() },
+    krFireColor: { value: new THREE.Color(1, 1, 1) },
   };
 }
 
 /**
  * The shadow the hanging slab casts in the two wall torches' light, worked out in the surface's own shader
  * (the scene draws no shadow maps): the way from a point to each fire is tested against the slab's box, and the
- * direct light falls by the share of it that the slab stops. No light is added; with both fires out nothing changes.
+ * two fires' own light falls by the share of it that the slab stops. No light is added; with both fires out
+ * nothing changes. Look round 3: only the two fires' share is taken away (each fire's light is worked out here
+ * as the renderer works it out, and what the slab stops of it is subtracted); until then every light's share was
+ * cut by the fires' shadow, which left the slab's front face black wherever a fire stood behind it.
  */
 export function addSlabShade(material: THREE.Material, u: KeyroomSlabShade): void {
   if (!(material instanceof THREE.MeshStandardMaterial)) return;
@@ -347,6 +353,7 @@ export function addSlabShade(material: THREE.Material, u: KeyroomSlabShade): voi
     shader.uniforms.krSlabMax = u.krSlabMax;
     shader.uniforms.krFireA = u.krFireA;
     shader.uniforms.krFireB = u.krFireB;
+    shader.uniforms.krFireColor = u.krFireColor;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vKrWorld;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n\tvKrWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -359,6 +366,9 @@ uniform vec3 krSlabMin;
 uniform vec3 krSlabMax;
 uniform vec4 krFireA;
 uniform vec4 krFireB;
+uniform vec3 krFireColor;
+const float KR_FIRE_DECAY = ${KEYROOM_LOOK.fireDecay.toFixed(3)};
+const float KR_FIRE_REACH = ${KEYROOM_LOOK.fireReachM.toFixed(3)};
 const float KR_FIRE_BODY2 = ${(KEYROOM_LOOK.fireBodyRadiusM * KEYROOM_LOOK.fireBodyRadiusM).toFixed(4)};
 float krInSlab(vec3 p, vec3 q) {
   vec3 d = q - p;
@@ -391,20 +401,17 @@ float krHewn(vec3 q) {
   vec3 p = mat3(0.36, 0.48, -0.8, -0.8, 0.6, 0.0, 0.48, 0.64, 0.6) * q;
   return 0.55 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[0].toFixed(1)}) + 0.3 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[1].toFixed(1)} + 7.3) + 0.15 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[2].toFixed(1)} - 3.1);
 }
-float krShade(vec3 nW) {
-  float w = 0.0;
-  float lit = 0.0;
-  vec3 la = krFireA.xyz - vKrWorld;
-  float da = max(dot(la, la), 0.04);
-  float wa = krFireA.w * max(dot(nW, la) * inversesqrt(da), 0.0) / da;
-  w += wa;
-  lit += wa * (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, krFireA.xyz))) * (da / (da + KR_FIRE_BODY2));
-  vec3 lb = krFireB.xyz - vKrWorld;
-  float db = max(dot(lb, lb), 0.04);
-  float wb = krFireB.w * max(dot(nW, lb) * inversesqrt(db), 0.0) / db;
-  w += wb;
-  lit += wb * (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, krFireB.xyz))) * (db / (db + KR_FIRE_BODY2));
-  return w > 1e-6 ? lit / w : 1.0;
+// one fire's light on this point as the renderer works it out (a point light: strength, slope, distance), and
+// in keep the share of it that arrives: what the slab does not stop, less near the fire's own body
+float krFireLight(vec4 fire, vec3 nW, out float keep) {
+  vec3 l = fire.xyz - vKrWorld;
+  float d2 = max(dot(l, l), 1e-6);
+  float d = sqrt(d2);
+  float fall = 1.0 / max(pow(d, KR_FIRE_DECAY), 0.01);
+  float edge = clamp(1.0 - pow(d / KR_FIRE_REACH, 4.0), 0.0, 1.0);
+  keep = (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, fire.xyz))) * (d2 / (d2 + KR_FIRE_BODY2));
+  return fire.w * clamp(dot(nW, l) / d, 0.0, 1.0) * fall * edge * edge;
+}
 }`,
       )
       .replace(
@@ -438,12 +445,18 @@ float krShade(vec3 nW) {
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
 	{
-		float krS = krShade(inverseTransformDirection(normal, viewMatrix));
-		reflectedLight.directDiffuse *= krS;
-		reflectedLight.directSpecular *= krS;
+		vec3 krNw = inverseTransformDirection(normal, viewMatrix);
+		float krKeepA;
+		float krKeepB;
+		float krA = krFireLight(krFireA, krNw, krKeepA);
+		float krB = krFireLight(krFireB, krNw, krKeepB);
+		vec3 krGone = krFireColor * (krA * (1.0 - krKeepA) + krB * (1.0 - krKeepB)) * BRDF_Lambert(material.diffuseColor);
+		float krAll = dot(reflectedLight.directDiffuse, vec3(0.3333));
+		reflectedLight.directSpecular *= 1.0 - clamp(dot(krGone, vec3(0.3333)) / max(krAll, 1e-5), 0.0, 1.0);
+		reflectedLight.directDiffuse = max(reflectedLight.directDiffuse - krGone, vec3(0.0));
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn3';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn4';
   material.needsUpdate = true;
 }

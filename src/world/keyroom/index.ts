@@ -145,8 +145,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     slabShade.krSlabMax.value.set(KEYROOM_SPIKED_CEILING.centerX + sw / 2, currentCeilingY + sh, KEYROOM_SPIKED_CEILING.centerZ + sd / 2);
     const a = lights[0];
     const b = lights[1];
-    if (a) slabShade.krFireA.value.set(a.position.x, a.position.y, a.position.z, a.intensity);
-    if (b) slabShade.krFireB.value.set(b.position.x, b.position.y, b.position.z, b.intensity);
+    // a fire that is not drawn gives no light: nothing of it is taken away
+    if (a) slabShade.krFireA.value.set(a.position.x, a.position.y, a.position.z, a.visible ? a.intensity : 0);
+    if (b) slabShade.krFireB.value.set(b.position.x, b.position.y, b.position.z, b.visible ? b.intensity : 0);
+    if (a) slabShade.krFireColor.value.copy(a.color);
   };
   let lastTime = 0;
   const tmpMatrix = new THREE.Matrix4();
@@ -281,10 +283,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     if (!gearsTuned) {
       const gears = group.getObjectByName('hero_keyroom_gears_assembly');
       if (gears) {
-        applyPatinaLookUnder(gears, KEYROOM_LOOK.heroPatinaLift);
-        // S07 shows no pale block before the gears: the model's banded counterweight is drawn in to nothing
-        // (its bone only; the two gears and their turning are untouched). The room's own chain hangs there.
-        gears.getObjectByName('counterweight_chain')?.scale.setScalar(1e-4);
+        // Look round 3: S07's gears are heavy castings (thick rims, deep square teeth, a hub with a boss). The
+        // mechanism layer's model (thin plates, thin spokes, a pale banded counterweight) is put out of sight and
+        // the unit's own two castings draw in its place; they turn as before (update()), the room's chain hangs
+        // before them. The model itself and its loader are untouched.
+        gears.visible = false;
+        built.largeGearMesh.visible = true;
+        built.smallGearMesh.visible = true;
         gearsTuned = true;
       }
     }

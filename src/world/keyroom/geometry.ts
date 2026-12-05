@@ -7,7 +7,7 @@ import { createTorchPlumeGeometry } from '../shared/softFlames';
 import type { SeededRandom } from '../../core/random';
 import type { KeyroomMaterials } from './materials';
 import { KEYROOM_LOOK, createDoorWallGeometry, createRoughHewnBoxGeometry, keyroomNoise3, strutMatrix } from './look';
-import { KEYROOM_FORMS, createBlockWallGeometry, createHewnBlockGeometry, createThinSpikeParts, threadMatrices, type BlockWallSpec } from './forms';
+import { KEYROOM_FORMS, createBlockWallGeometry, createCastGearParts, createHewnBlockGeometry, createKeyRayParts, createThinSpikeParts, threadMatrices, type BlockWallSpec } from './forms';
 import {
   KEYROOM_AREA_ID,
   KEYROOM_BOUNDS,
@@ -153,65 +153,27 @@ function tagObject(obj: THREE.Object3D, extra: Record<string, unknown> = {}): vo
   };
 }
 
-/** Builds a toothed cast-bronze gear wheel lying in the YZ plane (rotation axis = X). */
-function buildToothedGearGeometry(
-  diameter: number,
-  thickness: number,
-  teethCount: number,
-  spokeCount: number,
-): THREE.BufferGeometry {
-  const parts: GeometryPart[] = [];
-  const outerR = diameter * 0.5;
-  const rimInnerR = outerR * 0.72;
-  const hubR = outerR * 0.24;
-
-  // Outer rim built from radial box segments so it has crisp chamfered cast faces
-  const rimSegs = teethCount;
-  const rimMidR = (outerR * 0.92 + rimInnerR) * 0.5;
-  const rimRadialW = outerR * 0.92 - rimInnerR;
-  const segArcLen = (2 * Math.PI * rimMidR) / rimSegs + 0.008;
-
-  for (let i = 0; i < rimSegs; i++) {
-    const a = (i / rimSegs) * Math.PI * 2;
-    const cy = Math.cos(a) * rimMidR;
-    const cz = Math.sin(a) * rimMidR;
-    parts.push({
-      geometry: new THREE.BoxGeometry(thickness, rimRadialW, segArcLen),
-      matrix: makeTransform(0, cy, cz, a, 0, 0),
-    });
-
-    // Gear tooth projecting radially outward
-    const toothR = outerR * 0.955;
-    const toothH = outerR * 0.13;
-    const toothW = (2 * Math.PI * outerR) / (teethCount * 2.15);
-    parts.push({
-      geometry: new THREE.BoxGeometry(thickness * 0.86, toothH, toothW),
-      matrix: makeTransform(0, Math.cos(a) * toothR, Math.sin(a) * toothR, a, 0, 0),
-    });
+/**
+ * Bronze gone green, as vertex colours (the spikes' three colours: brown metal, verdigris crust, pale streaks
+ * that run down): `freq` is noise cells per metre, `bare` the share of brown metal showing (0 to 1).
+ */
+function paintBronze(g: THREE.BufferGeometry, seed: number, freq: number, bare: number): THREE.BufferGeometry {
+  const pos = g.getAttribute('position');
+  const col = new Float32Array(pos.count * 3);
+  const [brown, green, pale] = [KEYROOM_LOOK.spikeBronzeLinear, KEYROOM_LOOK.spikeVerdigrisLinear, KEYROOM_LOOK.spikeStreakLinear];
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const crust = Math.min(1, Math.max(0, 0.9 - bare + 0.6 * keyroomNoise3(x * freq, y * freq, z * freq, seed)));
+    const streak = Math.max(0, keyroomNoise3(x * freq * 2.2 + 3.1, y * freq * 0.45, z * freq * 2.2, seed + 14) - 0.25) * 1.6;
+    for (let c = 0; c < 3; c++) {
+      const base = brown[c] + (green[c] - brown[c]) * crust;
+      col[i * 3 + c] = base + (pale[c] - base) * Math.min(1, streak) * crust;
+    }
   }
-
-  // Central hub & axle boss (aligned along X axis)
-  parts.push({
-    geometry: new THREE.CylinderGeometry(hubR, hubR, thickness * 1.45, 14),
-    matrix: makeTransform(0, 0, 0, 0, 0, Math.PI / 2),
-  });
-  parts.push({
-    geometry: new THREE.CylinderGeometry(hubR * 0.45, hubR * 0.45, thickness * 2.1, 10),
-    matrix: makeTransform(0, 0, 0, 0, 0, Math.PI / 2),
-  });
-
-  // Spokes connecting hub to inner rim
-  const spokeLen = rimInnerR - hubR * 0.8;
-  const spokeMidR = hubR * 0.8 + spokeLen * 0.5;
-  for (let s = 0; s < spokeCount; s++) {
-    const a = (s / spokeCount) * Math.PI * 2;
-    parts.push({
-      geometry: new THREE.BoxGeometry(thickness * 0.65, spokeLen, outerR * 0.11),
-      matrix: makeTransform(0, Math.cos(a) * spokeMidR, Math.sin(a) * spokeMidR, a, 0, 0),
-    });
-  }
-
-  return mergeGeometryParts(parts);
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return g;
 }
 
 /** Builds a vertical chain of alternating oval iron links from yTop down to yBottom. */
@@ -298,6 +260,52 @@ export function buildKeyroomGeometry(
     materials.fixedCeiling,
     { solidName: 'Key room fixed ceiling', kind: 'ceiling' },
   );
+
+  // 2b. The opening the slab hangs in (look round 3; S07): between the room's ceiling height (y -0.5, the slab's
+  // underside at rest) and the fixed ceiling, four stone beams close the room around the slab. Two long beams lie
+  // along the side walls from the near wall to the far one; two shorter ones lie between them, near and far.
+  {
+    const o = KEYROOM_FORMS.opening;
+    const [sw, , sd] = KEYROOM_SPIKED_CEILING.slabSize;
+    const cx = KEYROOM_SPIKED_CEILING.centerX;
+    const cz = KEYROOM_SPIKED_CEILING.centerZ;
+    const x0 = KEYROOM_BOUNDS.min[0];
+    const x1 = KEYROOM_BOUNDS.max[0];
+    const z0 = KEYROOM_BOUNDS.min[2];
+    const z1 = KEYROOM_BOUNDS.max[2];
+    const ox0 = cx - sw / 2 - o.clearM;
+    const ox1 = cx + sw / 2 + o.clearM;
+    const oz0 = cz - sd / 2 - o.clearM;
+    const oz1 = cz + sd / 2 + o.clearM;
+    const h = o.y1 - o.y0;
+    const beam = (bx0: number, bx1: number, bz0: number, bz1: number, seed: number): GeometryPart => {
+      const w = bx1 - bx0;
+      const d = bz1 - bz0;
+      return {
+        geometry: createHewnBlockGeometry(w, h, d, {
+          seed,
+          segments: [Math.max(2, Math.round(w / 0.3)), 2, Math.max(2, Math.round(d / 0.3))],
+          wanderM: 0.012,
+          chipM: 0.11,
+          chipBandM: 0.16,
+          freq: 2.9,
+          plainTop: true,
+        }),
+        matrix: makeTransform((bx0 + bx1) / 2, o.y0 + h / 2, (bz0 + bz1) / 2),
+      };
+    };
+    registerMesh(
+      'keyroom_slab_opening',
+      mergeGeometryParts([
+        beam(x0, ox0, z0, z1, 6211),
+        beam(ox1, x1, z0, z1, 6223),
+        beam(ox0, ox1, oz1, z1, 6229),
+        beam(ox0, ox1, z0, oz0, 6247),
+      ]),
+      materials.fixedCeiling,
+      { solidName: 'Stone beams around the opening the slab hangs in', kind: 'ceiling' },
+    );
+  }
 
   // ---------------------------------------------------------------------------
   // 3. Carved sandstone chamber walls + gear recess frame + carved exit doorway
@@ -618,6 +626,14 @@ export function buildKeyroomGeometry(
     materials.keyBronze,
     { solidName: 'Key on the pedestal', kind: 'prop', moves: true },
   );
+  // The key's ring of rays with depth (look round 3): a round ring and pointed rays over the model's flat plate
+  const keyRaysMesh = registerMesh(
+    'keyroom_key_rays',
+    paintBronze(mergeGeometryParts(createKeyRayParts()), 131, 38, 0.3),
+    materials.spikeBronze,
+    { solidName: 'Key on the pedestal', kind: 'prop', moves: true },
+  );
+  keyMesh.add(keyRaysMesh);
   // The key lies flat on the pedestal's top (look round 2, on the lead's word)
   keyMesh.rotation.x = KEYROOM_LOOK.keyLeanRad;
   keyMesh.position.set(0, 1.006 + 0.078 * Math.sin(KEYROOM_LOOK.keyLeanRad), 0);
@@ -756,41 +772,38 @@ export function buildKeyroomGeometry(
   // ---------------------------------------------------------------------------
   // 6. Interlocking Bronze Gears in Left-Wall Recess
   // ---------------------------------------------------------------------------
-  const largeGearGeo = buildToothedGearGeometry(
-    KEYROOM_GEAR_RECESS.largeGearDiameter,
-    0.075,
-    tierCfg.gearTeethLarge,
-    6,
+  // heavy castings (look round 3): thick rims, deep square teeth, a hub with a boss
+  const largeGearGeo = paintBronze(
+    mergeGeometryParts(
+      createCastGearParts(KEYROOM_GEAR_RECESS.largeGearDiameter, KEYROOM_FORMS.gear.thickM[0], tierCfg.gearTeethLarge, KEYROOM_FORMS.gear.windows[0]),
+    ),
+    141,
+    7,
+    0.42,
   );
   const largeGearMesh = registerMesh(
     'keyroom_gear_large',
     largeGearGeo,
-    materials.verdigrisBronze,
+    materials.spikeBronze,
     { solidName: 'Large gear in the recess', kind: 'prop', moves: true },
   );
-  largeGearMesh.position.set(
-    KEYROOM_GEAR_RECESS.largeGearCenter[0],
-    KEYROOM_GEAR_RECESS.largeGearCenter[1],
-    KEYROOM_GEAR_RECESS.largeGearCenter[2],
-  );
+  largeGearMesh.position.set(KEYROOM_FORMS.gear.largeCenter[0], KEYROOM_FORMS.gear.largeCenter[1], KEYROOM_FORMS.gear.largeCenter[2]);
 
-  const smallGearGeo = buildToothedGearGeometry(
-    KEYROOM_GEAR_RECESS.smallGearDiameter,
-    0.065,
-    tierCfg.gearTeethSmall,
-    5,
+  const smallGearGeo = paintBronze(
+    mergeGeometryParts(
+      createCastGearParts(KEYROOM_GEAR_RECESS.smallGearDiameter, KEYROOM_FORMS.gear.thickM[1], tierCfg.gearTeethSmall, KEYROOM_FORMS.gear.windows[1]),
+    ),
+    151,
+    7,
+    0.42,
   );
   const smallGearMesh = registerMesh(
     'keyroom_gear_small',
     smallGearGeo,
-    materials.verdigrisBronze,
+    materials.spikeBronze,
     { solidName: 'Small gear in the recess', kind: 'prop', moves: true },
   );
-  smallGearMesh.position.set(
-    KEYROOM_GEAR_RECESS.smallGearCenter[0],
-    KEYROOM_GEAR_RECESS.smallGearCenter[1],
-    KEYROOM_GEAR_RECESS.smallGearCenter[2],
-  );
+  smallGearMesh.position.set(KEYROOM_FORMS.gear.smallCenter[0], KEYROOM_FORMS.gear.smallCenter[1], KEYROOM_FORMS.gear.smallCenter[2]);
 
   // ---------------------------------------------------------------------------
   // 7. Iron Chains, Pulleys, and Movable Counterweights
@@ -799,7 +812,7 @@ export function buildKeyroomGeometry(
   // Hanging chain inside the gear recess (0.75 m visible from recess top down to gear teeth)
   appendChainParts(
     chainParts,
-    KEYROOM_GEAR_RECESS.chainX,
+    KEYROOM_FORMS.gear.chainX,
     KEYROOM_GEAR_RECESS.chainZ,
     KEYROOM_GEAR_RECESS.topY - 0.02,
     KEYROOM_GEAR_RECESS.topY - 0.78,
@@ -836,7 +849,8 @@ export function buildKeyroomGeometry(
       0.075,
       0.032,
       0.009,
-      tierCfg.chainLinkSegments,
+      // these four hang inside the opening over the slab, out of every view: few sides
+      Math.min(6, tierCfg.chainLinkSegments),
     );
   }
   // (No guide rods: S07 shows none. The counterweights hang on the mechanism layer's chain.)
