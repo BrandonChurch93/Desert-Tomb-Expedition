@@ -669,9 +669,9 @@ export function buildBridgeGeometry(
       for (let c = 0; c < cols; c++) {
         const cx = -2.71 + (c + 0.5) * bw;
         const rel = 0.038 + ((r * 17 + c * 29) % 7) * 0.005;
-        addBox(parts, [cx, cy, -63.49 + rel * 0.5], [bw - 0.010, ph - 0.009, rel]);
+        addBox(parts, [cx, cy, -63.49 + rel * 0.5], [bw - 0.002, ph - 0.001, rel]);
         if (r < 4) {
-          addBox(parts, [cx, cy, -56.01 - rel * 0.5], [bw - 0.010, ph - 0.009, rel]);
+          addBox(parts, [cx, cy, -56.01 - rel * 0.5], [bw - 0.002, ph - 0.001, rel]);
         }
       }
     }
@@ -691,31 +691,31 @@ export function buildBridgeGeometry(
         const vx = posAttr.getX(i);
         const vy = posAttr.getY(i);
         const vz = posAttr.getZ(i);
-        // Pit masonry descends smoothly into shadow (top 3-4 courses faintly lit, fading dark by y = -6.6)
+        // Pit masonry descends smoothly into deep dark void (faintly lit right under deck, falling cleanly dark by y = -4.8)
         const pitFactor =
           vy >= -3.50
             ? 1.0
-            : vy <= -6.80
-              ? 0.05
-              : 0.05 + 0.95 * Math.pow((vy - -6.80) / 3.30, 1.55);
-        // Upper chamber walls drop into warm shade above the fire bowls (y > -0.45)
+            : vy <= -4.80
+              ? 0.015
+              : 0.015 + 0.985 * Math.pow((vy - -4.80) / 1.30, 2.2);
+        // Upper chamber walls drop into warm shade above the fire bowls (y > -0.35)
         const topFactor =
-          vy <= -0.45
+          vy <= -0.35
             ? 1.0
             : vy >= 2.80
-              ? 0.24
-              : 0.24 + 0.76 * Math.pow((2.80 - vy) / 3.25, 1.45);
-        // Near-threshold framing shadow (z > -57.8) so foreground side walls frame the warm firelit centre
+              ? 0.26
+              : 0.26 + 0.74 * Math.pow((2.80 - vy) / 3.15, 1.40);
+        // Near-threshold framing shadow (z > -58.2) so foreground side walls fall off naturally toward the camera (S06)
         const nearFactor =
-          vz <= -58.2
+          vz <= -58.4
             ? 1.0
             : vz >= -54.0
-              ? 0.42
-              : 0.42 + 0.58 * ((-54.0 - vz) / 4.2);
-        // Subtle recessed mortar backing darkening (dry-laid weathered sandstone joints, NOT heavy black lines)
-        const mortarDark = Math.abs(vx) > 2.756 ? 0.78 : 1.0;
-        // Subtle deterministic per-course/block warm tonal modulation
-        const blockHash = 0.90 + (((Math.abs(Math.floor(vy * 3.0)) * 37 + Math.abs(Math.floor(vz * 1.4)) * 17) % 9) / 8) * 0.18;
+              ? 0.34
+              : 0.34 + 0.66 * ((-54.0 - vz) / 4.4);
+        // Subtle recessed mortar backing darkening above deck only (pit falls smoothly to dark with NO horizontal line pattern)
+        const mortarDark = vy < -3.55 ? 1.0 : Math.abs(vx) > 2.756 ? 0.84 : 1.0;
+        // Organic deterministic per-block warm sandstone tonal variation (for large ~0.82 m courses)
+        const blockHash = 0.88 + (((Math.abs(Math.floor(vy * 1.2)) * 37 + Math.abs(Math.floor(vz * 0.7)) * 17) % 9) / 8) * 0.22;
         const f = pitFactor * topFactor * nearFactor * mortarDark * blockHash;
         colors[i * 3] = f;
         colors[i * 3 + 1] = f * 0.99;
@@ -1322,15 +1322,15 @@ export function buildBridgeGeometry(
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      // Lower-left and lower-right wall-to-floor corners tucked tight against the jambs & stone walls
-      { pos: [-2.08, -3.22, -56.15], rot: [0.22, 0.78, -0.18], size: [0.95, 0.80] },
-      { pos: [2.08, -3.22, -56.15], rot: [0.22, -0.78, 0.18], size: [0.95, 0.80] },
+      // Lower-left and lower-right near-ledge corners framed right at the bottom corners of bridge.test (S06)
+      { pos: [-1.76, -3.18, -54.92], rot: [0.18, 0.72, -0.14], size: [0.92, 0.78] },
+      { pos: [1.76, -3.18, -54.92], rot: [0.18, -0.72, 0.14], size: [0.92, 0.78] },
+      // Mid-side-wall gossamer cobwebs tucked into stone ledges on both side walls
+      { pos: [-2.42, -2.35, -56.95], rot: [0.12, 0.85, -0.10], size: [0.82, 0.72] },
+      { pos: [2.42, -2.35, -56.95], rot: [0.12, -0.85, 0.10], size: [0.82, 0.72] },
       // Upper-left and upper-right wall/pillar corners flanking the capitals
       { pos: [-2.12, 0.42, -61.8], rot: [-0.14, 0.62, 0.16], size: [0.95, 0.82] },
       { pos: [2.12, 0.42, -61.8], rot: [-0.14, -0.62, -0.16], size: [0.95, 0.82] },
-      // Delicate gossamer webs tucked against the upper chains (never floating in front of the blades)
-      { pos: [-1.42, 0.18, -59.2], rot: [0.08, 0.26, -0.12], size: [0.72, 0.64] },
-      { pos: [1.42, 0.18, -59.5], rot: [0.08, -0.26, 0.12], size: [0.72, 0.64] },
     ];
     for (const w of webConfigs) {
       parts.push({

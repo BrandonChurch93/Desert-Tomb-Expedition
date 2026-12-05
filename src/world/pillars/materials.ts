@@ -63,12 +63,11 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   // Dark weathered stone blocks lining the far door reveal jambs (framed at the edges of bridge.test, matching S06)
   const farDoorJambStone = new THREE.MeshStandardMaterial({
     name: 'pillars_far_door_jamb_stone',
-    map: atlas.sandstoneFloor.map,
-    roughnessMap: atlas.sandstoneFloor.roughnessMap,
-    bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.055,
-    color: 0x26211c,
-    roughness: 0.94,
+    roughnessMap: atlas.ceilingStone.roughnessMap,
+    bumpMap: atlas.ceilingStone.bumpMap,
+    bumpScale: 0.065,
+    color: 0x221f1b,
+    roughness: 0.96,
     metalness: 0.02,
   });
 

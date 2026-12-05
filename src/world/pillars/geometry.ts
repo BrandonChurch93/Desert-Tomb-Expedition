@@ -522,9 +522,9 @@ export function buildPillarsGeometry(
   const jambMinY = -3.5;
   const jambCourseH = 4.9 / jambCourses; // ~0.817 m tall weathered stone blocks (matching S06 foreground jambs)
   for (const side of [-1, 1]) {
-    // Full-depth solid dark stone casing behind & around the reveal (x = +/-1.36..2.22, z = -54.04..-52.72)
+    // Full-depth solid dark stone casing proud of pillars_stonework (inner face at x = +/-1.340 < 1.350 so ZERO orange-red wall peeks through)
     jambParts.push({
-      geometry: new THREE.BoxGeometry(0.86, 6.0, 1.32),
+      geometry: new THREE.BoxGeometry(0.90, 6.0, 1.36),
       matrix: makeTransform(side * 1.79, -0.5, -53.38),
     });
     for (let row = 0; row < jambCourses; row++) {

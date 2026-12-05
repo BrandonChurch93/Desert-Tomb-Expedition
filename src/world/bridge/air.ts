@@ -45,29 +45,30 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
     float camDist = length(cameraPosition - vWorldPos);
     float proxFade = smoothstep(1.8, 4.8, camDist);
 
-    // Soft downward-fanning shaft of dusty golden-ivory light from ceiling above the sun disc (matching S06)
-    float spreadX = mix(0.76, 1.38, vUv.y); // narrower at top, fanning generously downward
-    float cx = (vUv.x - 0.5) * 2.0 * spreadX;
-    float shaftHoriz = exp(-cx * cx * 1.65);
-    float topBoost = mix(0.34, 1.0, smoothstep(0.05, 0.88, vUv.y));
-    float borderX = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
-    float borderY = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.92, vUv.y);
+    // Warm fire-bowl dusty haze rising from the two bowls and thrown back by the gilded surround (NO shaft from above; group: fires)
+    float cx = (vUv.x - 0.5) * 2.0;
+    float cy = (vUv.y - 0.52) * 2.0;
+    // Soft bell-shaped golden haze cloud pooling over the gilded surround & sun disc, rising from the twin fire bowls
+    float radial = exp(-(cx * cx * 1.35 + cy * cy * 1.45));
+    float bowlL = exp(-((vUv.x - 0.16) * (vUv.x - 0.16) * 8.0 + (vUv.y - 0.22) * (vUv.y - 0.22) * 5.0));
+    float bowlR = exp(-((vUv.x - 0.84) * (vUv.x - 0.84) * 8.0 + (vUv.y - 0.22) * (vUv.y - 0.22) * 5.0));
+    float hazeShape = clamp(radial * 0.82 + (bowlL + bowlR) * 0.45, 0.0, 1.0);
+    float borderX = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
+    float borderY = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
 
-    // Delicate diagonal sunbeam striations + slow rising dust drift (irrational ratios)
+    // Slow billowing smoke & hanging dust wisps driven by the bowls' rising heat
     float t = uTimeS * 0.18;
-    float rayAngle = (vUv.x - 0.5) * 14.0 + (1.0 - vUv.y) * 2.4;
-    float rays = 0.74 + 0.26 * (0.5 + 0.5 * sin(rayAngle + uSeed) * cos(rayAngle * 0.61 - t));
-    vec3 w = vWorldPos * 0.68;
-    float wisp = 0.84
-      + 0.12 * sin(w.x * 1.9 + w.y * 1.1 - t * 1.4142 + uSeed)
-      + 0.08 * cos(w.z * 1.7 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
+    vec3 w = vWorldPos * 0.72;
+    float wisp = 0.78
+      + 0.14 * sin(w.x * 1.8 + w.y * 1.2 - t * 1.4142 + uSeed)
+      + 0.10 * cos(w.z * 1.6 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
 
-    // Warm dusty sunlit ivory-gold shaft pouring down from above (matching S06)
-    vec3 lowCol = vec3(0.95, 0.84, 0.66);
-    vec3 highCol = vec3(1.00, 0.94, 0.82);
-    vec3 col = mix(lowCol, highCol, smoothstep(0.15, 0.90, vUv.y));
+    // Warm dusty antique-gold haze (never blowing out to white!)
+    vec3 lowCol = vec3(0.88, 0.66, 0.36);
+    vec3 highCol = vec3(0.96, 0.80, 0.50);
+    vec3 col = mix(lowCol, highCol, smoothstep(0.18, 0.82, vUv.y));
 
-    float alpha = shaftHoriz * topBoost * rays * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
+    float alpha = hazeShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
     if (alpha < 0.002) discard;
 
     gl_FragColor = vec4(col * alpha, alpha);
@@ -135,7 +136,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.137 },
       uIntensity: { value: 0 },
-      uOpacity: { value: 0.86 },
+      uOpacity: { value: 0.22 },
     },
     transparent: true,
     depthWrite: false,
