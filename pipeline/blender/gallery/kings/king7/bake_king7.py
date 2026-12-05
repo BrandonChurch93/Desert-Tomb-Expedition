@@ -365,7 +365,13 @@ class Mat:
             au = math_("ABSOLUTE", u)
             mp = N.new("ShaderNodeMapping")
             mp.inputs["Scale"].default_value = (1.0 / CELL_W, 1.0 / (2 * ROW_P), 1.0)
-            L.new(uvn.outputs["UV"], mp.inputs["Vector"])
+            if K7_ROW_SAG != 0.0:  # pass J: the rows follow the body: each row falls away from the front band toward the sides
+                cmb = N.new("ShaderNodeCombineXYZ")
+                L.new(u, cmb.inputs[0])
+                L.new(math_("ADD", v, math_("MULTIPLY", math_("MULTIPLY", au, au), K7_ROW_SAG)), cmb.inputs[1])
+                L.new(cmb.outputs[0], mp.inputs["Vector"])
+            else:
+                L.new(uvn.outputs["UV"], mp.inputs["Vector"])
             tcol = N.new("ShaderNodeTexImage")
             tcol.image = tiles[0]
             tdat = N.new("ShaderNodeTexImage")
@@ -384,10 +390,16 @@ class Mat:
             g = math_("MAXIMUM", math_("MAXIMUM", band, hem), math_("MAXIMUM", top, vest))
             # a raised edge line beside the band
             edge = math_("MULTIPLY", math_("GREATER_THAN", au, BAND_HALF - 0.012), band)
+            if K7_BAND_WORK > 0.0:  # pass J: the centre band is worked gold: a second line inside each edge and a row of punched dots down the middle
+                line2 = math_("MULTIPLY", math_("GREATER_THAN", au, BAND_HALF - 0.030), math_("LESS_THAN", au, BAND_HALF - 0.022))
+                vf = math_("FRACT", math_("DIVIDE", v, 0.045))
+                dv = math_("MULTIPLY", math_("SUBTRACT", vf, 0.5), 0.045)
+                dot_ = math_("MULTIPLY", math_("LESS_THAN", math_("ADD", math_("MULTIPLY", dv, dv), math_("MULTIPLY", u, u)), 0.009 * 0.009), band)
+                edge = math_("SUBTRACT", math_("ADD", edge, math_("MULTIPLY", math_("MULTIPLY", line2, band), K7_BAND_WORK)), math_("MULTIPLY", dot_, 0.8 * K7_BAND_WORK))
             col = mixc(g, tcol.outputs["Color"], gold_col)
             metal = mixf(g, math_("MULTIPLY", sd.outputs[0], GOLD_METAL), GOLD_METAL)
             rough = mixf(g, sd.outputs[1], gold_rough)
-            pat_h = math_("MULTIPLY", sd.outputs[2], 0.0035)
+            pat_h = math_("MULTIPLY", sd.outputs[2], K7_PAT_H)
             height = math_("ADD", mixf(g, pat_h, math_("ADD", hammer_h, 0.0035)), math_("MULTIPLY", edge, 0.002))
             self.goldmask = math_("MAXIMUM", g, sd.outputs[0])
 
@@ -538,6 +550,9 @@ def unshare_uv(obj, me, rounds=6):
     return log
 
 
+K7_ROW_SAG = float(os.environ.get("K7_ROW_SAG", "0"))      # pass J: metres of fall per square metre from the mid line (0: level rows)
+K7_BAND_WORK = float(os.environ.get("K7_BAND_WORK", "0"))  # pass J: the centre band's worked lines and dots (0: plain)
+K7_PAT_H = float(os.environ.get("K7_PAT_H", "0.0035"))     # pass J: the rims' and drops' height in the normal map, metres
 K7_SCALE_LEAN, K7_SCALE_DISH = float(os.environ.get("K7_SCALE_LEAN", "0.013")), float(os.environ.get("K7_SCALE_DISH", "0.0028"))
 
 
@@ -611,7 +626,7 @@ def k7_displace_robe(obj, me):
         k = sm(BAND_HALF, BAND_HALF + 0.012, au) * sm(HEM_Z + HEM_BAND, HEM_Z + HEM_BAND + 0.03, v) * (1.0 - sm(TOP_Z - 0.03, TOP_Z, v))
         if v > VEST_Z:
             k *= 1.0 - sm(VEST_HALF - 0.03, VEST_HALF, au)
-        h = k7_scale_h(u, v) * k + (1.0 - sm(BAND_HALF, BAND_HALF + 0.012, au)) * 0.008
+        h = k7_scale_h(u, v + K7_ROW_SAG * au * au) * k + (1.0 - sm(BAND_HALF, BAND_HALF + 0.012, au)) * 0.008
         h += 0.007 * (1.0 - sm(HEM_Z + HEM_BAND - 0.004, HEM_Z + HEM_BAND + 0.006, v))  # take 4: the hem border stands proud
         moves.append((vt, n * h))
     for vt, d in moves:

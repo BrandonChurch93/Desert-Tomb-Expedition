@@ -1684,13 +1684,29 @@ def build():
         j = (i + 1) % NCAP
         bm.faces.new((under[i], under[j], crv[0][j], crv[0][i])).material_index = MAT_GOLD
     # studs on the ring: round stones, black and red by turns (the sheet's ring)
-    NSTUD = 22
+    NSTUD = int(os.environ.get("K7_NSTUD", "22"))  # pass J: by env
+    STUD_R, STUD_STONE = float(os.environ.get("K7_STUD_R", "0.0085")), os.environ.get("K7_STUD_STONE", "0") == "1"
     zr = 0.5 * (ring_b + ring_t)
     for k in range(1, NSTUD):  # round 8: none at the very front, where the scorpion's tail hangs over the band
         ang = -math.pi / 2 + 2 * math.pi * k / NSTUD
         i = int(round(ang / (2 * math.pi) * NCAP)) % NCAP
         r = base_r[i] + ring_add + 0.0005  # take 5: a round gold rivet standing on the band
-        ellipsoid(bm, (hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), zr), (0.0085, 0.0085, 0.0085), u=10, v=8, mat=MAT_GOLD)
+        if STUD_STONE:  # pass J, point 4: T-E's band carries large round dark stones, each in a gold seat
+            ca_, sa_ = math.cos(ang), math.sin(ang)
+            def stud_(rad_, deep_, mat_, lift_):
+                # an ellipsoid flattened along the band's outward line: built round, then pressed toward the band
+                n0 = len(bm.verts)
+                ellipsoid(bm, (0.0, 0.0, 0.0), (rad_, rad_, rad_), u=12, v=8, mat=mat_)
+                bm.verts.ensure_lookup_table()
+                for v_ in bm.verts[n0:]:
+                    out_ = v_.co.x * ca_ + v_.co.y * sa_
+                    v_.co.x += ca_ * out_ * (deep_ - 1.0)
+                    v_.co.y += sa_ * out_ * (deep_ - 1.0)
+                    v_.co += Vector((hc.x + (r + lift_) * ca_, hc.y + (r + lift_) * sa_, zr))
+            stud_(1.28 * STUD_R, 0.32, MAT_GOLD, 0.0)
+            stud_(STUD_R, 0.62, MAT_BLACK, 0.0015)
+        else:
+            ellipsoid(bm, (hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), zr), (STUD_R, STUD_R, STUD_R), u=10, v=8, mat=MAT_GOLD)
 
     # --- the horned emblem on the ring's front: a scorpion, its two claws raised as horns to the crown's top ---
     fr_i = (3 * NCAP) // 4  # front, -Y

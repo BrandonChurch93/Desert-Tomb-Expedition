@@ -70,6 +70,11 @@ wear = np.clip((ao - ao_bl) / 0.10, 0, 1) * (1 - near)
 gold = gold * (1 + MOT * mott[..., None] * (1 - near[..., None]))
 gold = gold * (1 - veil[..., None]) + AMBER[None, None, :] * rel[..., None] * veil[..., None]
 gold = gold * (1 + 0.05 * wear[..., None])
+bt = np.zeros_like(ao)
+_bt = float(os.environ.get("K7_BLOCKTOP", "0"))
+if _bt > 0.0 and os.path.exists(HM) and "btop" in np.load(HM):  # pass J, point 5: no dark blot on the block's top under the hem
+    bt = _bt * np.asarray(Image.fromarray(np.load(HM)["btop"]).filter(ImageFilter.GaussianBlur(3))).astype(np.float64) / 255.0
+    cg = cg * (1 - bt)
 gold = gold * (1 - CREV * cg[..., None]) + PAT[None, None, :] * (CREV * cg[..., None])
 bs = np.zeros_like(ao)
 if os.path.exists(HM) and "base" in np.load(HM):  # pass E: the mound's foot darkens toward the plinth (dust and old patina where it stands)
@@ -100,6 +105,7 @@ _eao = float(os.environ.get("K7_ENAMEL_AO", "1.0"))
 ao_gold = ao
 _rao = float(os.environ.get("K7_RED_AO", "1.0"))
 ao = ao * (1 - (1 - g) * ((1 - redw) * (1 - _eao) + redw * (1 - _rao)))
+ao = ao + (1 - ao) * bt * g
 if os.path.exists(HM):  # pass G: the face's creases mirror the room nearly as its planes do (no black blots in the folds)
     ao = ao + (1 - ao) * float(os.environ.get("K7_FACE_AO", "0.0")) * hm * g
 O2 = np.stack([ao, R2, M2], -1)
