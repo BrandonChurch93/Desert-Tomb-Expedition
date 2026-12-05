@@ -69,7 +69,7 @@ if _rd > 0:
     gold = gold * (1 - _rd * near_t[..., None])
 # work goes on: aged gold, not one even tone: (a) a warm amber veil where the figure is in broad shade (under the arms, the
 # folds, the neck, round the mound), (b) a soft mottle over the plain gold, (c) the exposed ridges worn brighter and smoother
-AMBER = np.array([172.0, 108.0, 40.0])
+AMBER = np.array([float(x) for x in os.environ.get("K7_AMBER", "172,108,40").split(",")])  # pass K: by env
 veil = np.clip((0.82 - ao_bl) / 0.45, 0, 1) * float(os.environ.get("K7_VEIL", "0.50")) * (1 - 0.6 * near)
 if os.path.exists(HM):  # pass G: the face keeps its planes clean: less of the amber veil in its hollows
     veil = veil * (1 - float(os.environ.get("K7_FACE_VEIL", "0.0")) * hm)

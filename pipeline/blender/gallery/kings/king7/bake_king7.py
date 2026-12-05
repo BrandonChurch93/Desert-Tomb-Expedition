@@ -44,7 +44,8 @@ H = 3.5
 # --- the pattern's measures, from the sheet (SHEET_TABLE.md), in metres at H = 3.5 m ---
 CELL_W = 0.0265 * H      # one scale's width
 ROW_P = 0.0237 * H       # one row's pitch
-BAND_HALF = 0.5 * 0.0368 * H   # the plain gold band down the front
+BAND_HALF = 0.5 * float(os.environ.get("K7_BAND_B", "0.0368")) * H   # the plain gold band down the front (pass K: by env; T-E 0.0405 H at the chest, measured by gold runs)
+K7_BAND_RAISE, K7_BAND_CROWN, K7_BAND_HAM = (float(os.environ.get(n_, d_)) for n_, d_ in (("K7_BAND_RAISE", "0.008"), ("K7_BAND_CROWN", "0"), ("K7_BAND_HAM", "1.0")))  # pass K: how far the band stands over the cells (m), its crown at the middle (m), its hammer marks (times the gold's own)
 HEM_Z = SHEET["heights_frac_H"]["hem"] * H
 BLADE_ROUGH = float(os.environ.get("K7_BLADE_ROUGH", "0.34"))  # round 16: the body's own (0.46 read pale beside the body in the close view) #      # the daggers' roughness (round 10; the body's gold is about 0.34)
 BRUSH_PITCH = 0.009      # the neck band's brushing: one ring every 9 mm (finer falls under the map's texels)
@@ -400,7 +401,7 @@ class Mat:
             metal = mixf(g, math_("MULTIPLY", sd.outputs[0], GOLD_METAL), GOLD_METAL)
             rough = mixf(g, sd.outputs[1], gold_rough)
             pat_h = math_("MULTIPLY", sd.outputs[2], K7_PAT_H)
-            height = math_("ADD", mixf(g, pat_h, math_("ADD", hammer_h, 0.0035)), math_("MULTIPLY", edge, 0.002))
+            height = math_("ADD", mixf(g, pat_h, math_("ADD", math_("MULTIPLY", hammer_h, K7_BAND_HAM), 0.0035)), math_("MULTIPLY", edge, 0.002))
             self.goldmask = math_("MAXIMUM", g, sd.outputs[0])
 
         # pale dust on faces that look up.
@@ -626,7 +627,10 @@ def k7_displace_robe(obj, me):
         k = sm(BAND_HALF, BAND_HALF + 0.012, au) * sm(HEM_Z + HEM_BAND, HEM_Z + HEM_BAND + 0.03, v) * (1.0 - sm(TOP_Z - 0.03, TOP_Z, v))
         if v > VEST_Z:
             k *= 1.0 - sm(VEST_HALF - 0.03, VEST_HALF, au)
-        h = k7_scale_h(u, v + K7_ROW_SAG * au * au) * k + (1.0 - sm(BAND_HALF, BAND_HALF + 0.012, au)) * 0.008
+        b_hem = 1.0 if K7_BAND_RAISE <= 0.008 else 0.008 / K7_BAND_RAISE + (1.0 - 0.008 / K7_BAND_RAISE) * sm(HEM_Z + HEM_BAND, HEM_Z + HEM_BAND + 0.05, v)  # pass K: the higher band runs down into the hem's border, no tab over it
+        h = k7_scale_h(u, v + K7_ROW_SAG * au * au) * k + (1.0 - sm(BAND_HALF, BAND_HALF + 0.012, au)) * K7_BAND_RAISE * b_hem
+        if K7_BAND_CROWN > 0.0 and au < BAND_HALF:
+            h += K7_BAND_CROWN * (1.0 - (au / BAND_HALF) ** 2) * sm(HEM_Z + HEM_BAND, HEM_Z + HEM_BAND + 0.05, v)
         h += 0.007 * (1.0 - sm(HEM_Z + HEM_BAND - 0.004, HEM_Z + HEM_BAND + 0.006, v))  # take 4: the hem border stands proud
         moves.append((vt, n * h))
     for vt, d in moves:
@@ -796,7 +800,7 @@ def k7_displace_robe(obj, me):
     # block's middle to the outline the block has at that height, so its side stands square on the plinth's top.
     SEAT = float(os.environ.get("K7_BLOCK_SEAT", "0"))
     if SEAT > 0.0:
-        ring = [v for v in bm.verts if SEAT <= v.co.z + 2.8 < SEAT + 0.03]
+        ring = [v for v in bm.verts if SEAT <= v.co.z + 2.8 < SEAT + 0.012]
         low = [v for v in bm.verts if v.co.z + 2.8 < SEAT]
         if ring and low:
             mx = 0.5 * (min(v.co.x for v in ring) + max(v.co.x for v in ring))
@@ -812,7 +816,7 @@ def k7_displace_robe(obj, me):
             for k_ in range(NB):
                 if R[k_] == 0.0:
                     R[k_] = max(R[k_ - 1], R[(k_ + 1) % NB])
-            R = [max(R[k_ - 1], R[k_], R[(k_ + 1) % NB]) for k_ in range(NB)]
+            R = [(R[k_ - 1] + R[k_] + R[(k_ + 1) % NB]) / 3.0 for k_ in range(NB)]
             lev = {}
             for v in low:
                 key = (int(round((v.co.z + 2.8) / 0.004)), bin_(v))
@@ -823,7 +827,7 @@ def k7_displace_robe(obj, me):
                 rl = max(lev.get((zk, bk + d_ if bk + d_ < NB else bk + d_ - NB), 0.0) for d_ in (-1, 0, 1))
                 if rl <= 1e-6:
                     continue
-                k_ = min(1.6, max(1.0, R[bk] / rl))
+                k_ = min(1.6, max(1.0, R[bk] / rl)) if rl > 0.6 * R[bk] else 1.0
                 dx, dy = (v.co.x - mx) * (k_ - 1.0), (v.co.y - my) * (k_ - 1.0)
                 v.co.x += dx; v.co.y += dy
                 far = max(far, math.hypot(dx, dy))
