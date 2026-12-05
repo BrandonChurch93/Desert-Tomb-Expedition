@@ -857,6 +857,15 @@ export function buildCratesAndCansGeometry(
         geometry: new THREE.TorusGeometry(0.048, 0.008, 5, 8, Math.PI),
         matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(-0.02, 0.135, 0)),
       });
+      // (camp round 5) a bail handle standing over the cap, and a grip on the side
+      canParts.push({
+        geometry: new THREE.TorusGeometry(0.082, 0.007, 5, 12, Math.PI),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.13, 0, 0, 0.6, 0)),
+      });
+      canParts.push({
+        geometry: new THREE.TorusGeometry(0.04, 0.007, 5, 10, Math.PI),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(-0.108, 0.02, 0, 0, 0, Math.PI / 2)),
+      });
     }
   }
 
@@ -925,10 +934,13 @@ export function buildMapTableAndPropsGeometry(
   }
 
   // Crossed folding X-legs at left & right ends + lower horizontal stretchers
-  const legLen = Math.hypot(th - 0.04, td * 0.78);
-  const legTilt = Math.atan2(td * 0.78, th - 0.04);
+  // (camp round 5) world/layout.json, the table's note: "the feet read 0.91 x 0.59 apart": the trestles stand that far apart
+  const feetAlongM = 0.91;
+  const feetAcrossM = 0.59;
+  const legLen = Math.hypot(th - 0.04, feetAcrossM);
+  const legTilt = Math.atan2(feetAcrossM, th - 0.04);
   for (const xSign of [-1, 1]) {
-    const lx = xSign * (tw * 0.36);
+    const lx = xSign * (feetAlongM * 0.5);
     woodParts.push({
       geometry: new THREE.BoxGeometry(0.048, legLen, 0.048),
       matrix: toTableWorld(makeTransform(lx, -0.018, 0, legTilt, 0, 0)),
@@ -941,8 +953,8 @@ export function buildMapTableAndPropsGeometry(
   // Longitudinal bottom stretcher bars
   for (const zSign of [-1, 1]) {
     woodParts.push({
-      geometry: new THREE.BoxGeometry(tw * 0.76, 0.036, 0.036),
-      matrix: toTableWorld(makeTransform(0, -th * 0.34, zSign * (td * 0.32))),
+      geometry: new THREE.BoxGeometry(feetAlongM + 0.1, 0.03, 0.03),
+      matrix: toTableWorld(makeTransform(0, -th * 0.34, zSign * (feetAcrossM * 0.41))),
     });
   }
 

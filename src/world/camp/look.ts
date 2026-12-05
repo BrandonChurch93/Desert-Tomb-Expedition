@@ -20,9 +20,6 @@ export const CAMP_LOOK_TOOL_POSE = {
   disc: { at: [0.33, 0.162, -0.09], turn: [-1.08, 0.2, 0] },
 } as const;
 
-/** In the camp's stills only: how metallic the three tools' metals are drawn (the scene has nothing for a metal to mirror). */
-export const CAMP_LOOK_TOOL_METALNESS = 0.35;
-
 export const CAMP_LOOK = {
   /** Camp sun shadow box (metres, in the light's own frame) and map size. */
   shadow: { halfWidthM: 17, bottomM: -6, topM: 9, nearM: 20, farM: 120, mapSize: 4096, bias: -0.0006, normalBias: 0.03 },
@@ -33,16 +30,17 @@ export const CAMP_LOOK = {
     rippleScaleM: 0.14,
     rippleHeightM: 0.006,
     crestTurnDeg: 62,
-    colorLight: '#c4a68c',
-    colorDark: '#aa8e78',
+    // round 5: golden sand (round 4's '#c4a68c' / '#aa8e78' read pale pink-beige beside S01)
+    colorLight: '#d6a468',
+    colorDark: '#b27f48',
     roughness: 0.92,
-    normalScale: 1.0,
+    normalScale: 1.5,
   },
   /** Layered red sandstone: colours of the beds, bed height, fissure spacing. */
   redRock: {
-    colorLight: '#84635a',
-    colorDark: '#362426',
-    colorPale: '#967868',
+    colorLight: '#8e5540',
+    colorDark: '#33201c',
+    colorPale: '#a2714f',
     bedHeightM: 1.15,
     fineBedHeightM: 0.17,
     fissureSpacingM: 5.5,
@@ -53,9 +51,10 @@ export const CAMP_LOOK = {
     massOwnShade: 0.55,
     colorCleft: '#3a2630',
     /** the standing masses: deep red-orange sandstone */
-    massColorLight: '#a46e56',
-    massColorDark: '#4c322b',
-    colorSunlit: '#c8704a',
+    // round 5: deeper and redder (round 4's '#a46e56' / '#4c322b' / '#c8704a' read pale and pinkish beside S01)
+    massColorLight: '#b65a30',
+    massColorDark: '#4a2417',
+    colorSunlit: '#e07c3c',
     /** The canyon gap (x, z from world/layout.json, Area 1 openings[0]) and how far and how much the rock round it is darkened. */
     gapAt: [4.589, 28.553] as const,
     gapReachM: 13,
@@ -63,19 +62,20 @@ export const CAMP_LOOK = {
     roughness: 0.94,
   },
   /** Sun glare and ray fan in the dusty air, drawn round the sun's own direction only. */
-  glare: { distanceM: 150, radiusM: 120, color: '#ffc080', strength: 1.0, rayCount: 30, rayStrength: 1.7, veil: 0.2 },
+  // round 5: a softer glow that does not burn out, fewer and wider uneven rays that fall toward the sand, less veil before the rock
+  glare: { distanceM: 150, radiusM: 120, color: '#ffb866', strength: 1.0, rayCount: 13, rayStrength: 1.0, veil: 0.09 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   sunSoftDeg: 1.4,
   /** Blowing sand low over the ground and dust at the foot of the cliffs. */
   blowingSand: {
-    color: '#ecb780',
+    color: '#f0b46c',
     streamerCount: 54,
-    streamerOpacity: 0.3,
-    streamerHeightM: [0.2, 0.6] as const,
+    streamerOpacity: 0.4,
+    streamerHeightM: [0.3, 1.0] as const,
     streamerLengthM: [3.0, 8.0] as const,
     cliffFootCount: 16,
-    cliffFootOpacity: 0.17,
-    cliffFootHeightM: [1.6, 4.2] as const,
+    cliffFootOpacity: 0.15,
+    cliffFootHeightM: [1.0, 2.6] as const,
     windDir: [-0.822, 0.57] as const,
     driftMps: 0.55,
   },
@@ -522,13 +522,18 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         float a = atan(d.y, d.x);
         float fall = (1.0 - r) * (1.0 - r);
         // no drawn disc and no star: a broad bloom that falls off evenly, and a few wide soft shafts through the dust
-        float core = 1.5 * exp(-r * r * 90.0) + 1.5 * exp(-r * 13.0);
-        float halo = 0.85 * exp(-r * 5.5) + 0.06 * fall;
+        float core = 0.55 * exp(-r * r * 90.0) + 0.75 * exp(-r * 13.0);
+        float halo = 0.7 * exp(-r * 5.5) + 0.05 * fall;
         float turn = a / 6.2832 + 0.5;
         float fine = floor(uRays * 2.3 + 0.5);
-        float ray = pow(n1(turn * uRays, uRays), 2.0) * 0.6 + pow(n1(turn * fine, fine), 2.6) * 0.5;
+        // (round 5) wide soft shafts of unequal strength, each uneven along its length; they fall toward the sand and
+        // fade toward the level, where the rock stands beside the sun
+        float ray = pow(n1(turn * uRays, uRays), 1.5) * 0.7 + pow(n1(turn * fine, fine), 2.0) * 0.22;
+        ray *= 0.55 + 0.45 * n1(r * 9.0 + 5.0 * n1(turn * uRays * 0.5, uRays), 64.0);
+        float down = clamp(-d.y / max(r, 1e-4), 0.0, 1.0);
+        ray *= mix(0.12, 1.0, smoothstep(0.12, 0.6, down));
         // the fan of shafts through the dust, and the lit dust between them (a veil that thins away from the sun)
-        float rays = ray * (0.3 * pow(1.0 - r, 0.9) + 1.5 * exp(-r * 4.2)) * smoothstep(0.02, 0.16, r) * uRayStrength + uVeil * exp(-r * 4.4) * (1.0 - r);
+        float rays = ray * (0.3 * pow(1.0 - r, 0.9) + 1.5 * exp(-r * 4.2)) * smoothstep(0.02, 0.2, r) * uRayStrength + uVeil * exp(-r * 4.4) * (1.0 - r);
         float v = mix(core + halo, rays, uPart) * uStrength;
         // the middle is pale; the glow and shafts keep the warm colour of the dust
         vec3 c = mix(uColor, vec3(1.0, 0.93, 0.8), clamp(core * 0.3, 0.0, 1.0) * (1.0 - uPart));

@@ -15,7 +15,7 @@ import {
   CAMP_UNIT,
 } from './index';
 import { CAMP_CANYON_OPENING, CAMP_MAP_TABLE, CAMP_OPEN_CRATE, CAMP_TENT } from './spec';
-import { EXTERIOR_HORIZON_SUN_GAP, exteriorHorizonSunGapWeight, lowerExteriorHorizonAtSunGap } from '../exterior/horizonLoader';
+import { EXTERIOR_HORIZON_SUN_GAP, exteriorHorizonSunGapTopAt, lowerExteriorHorizonAtSunGap } from '../exterior/horizonLoader';
 
 interface LayoutAreaJson {
   id: string;
@@ -201,32 +201,86 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
     expect(() => camp.dispose()).not.toThrow();
   });
 
-  it('lowers the far horizon only at the sun\'s bearings from the camera of S01, and only far away (camp round 4, ruling 1)', () => {
+  it('cuts the far horizon down in level terraces at the sun\'s bearings from the camera of S01, and only far away (camp rounds 4 and 5)', () => {
     const g = EXTERIOR_HORIZON_SUN_GAP;
     const at = (bearingDeg: number, distM: number): [number, number] => [
       g.fromXZ[0] + Math.sin((bearingDeg * Math.PI) / 180) * distM,
       g.fromXZ[1] + Math.cos((bearingDeg * Math.PI) / 180) * distM,
     ];
-    // full in the window, far away
-    expect(exteriorHorizonSunGapWeight(...at(177, 130))).toBeCloseTo(1, 6);
-    // nothing nearer than nearM, nothing outside the window's soft edges
-    expect(exteriorHorizonSunGapWeight(...at(177, g.nearM - 1))).toBe(0);
-    expect(exteriorHorizonSunGapWeight(...at(g.bearingFromDeg - g.fadeLowDeg - 0.5, 130))).toBe(0);
-    expect(exteriorHorizonSunGapWeight(...at(g.bearingToDeg + g.fadeHighDeg + 0.5, 130))).toBe(0);
-    expect(exteriorHorizonSunGapWeight(...at(90, 130))).toBe(0);
-    expect(exteriorHorizonSunGapWeight(...at(0, 130))).toBe(0);
+    const last = g.terraces[g.terraces.length - 1];
+    // the lowest terrace in the window, far away; each terrace outward stands higher; one level in each band
+    expect(exteriorHorizonSunGapTopAt(...at(177, 130))).toBe(g.terraces[0].topY);
+    expect(exteriorHorizonSunGapTopAt(...at(g.bearingFromDeg + 0.2, 120))).toBe(g.terraces[0].topY);
+    expect(exteriorHorizonSunGapTopAt(...at(g.bearingFromDeg - 1, 130))).toBe(g.terraces[1].topY);
+    expect(exteriorHorizonSunGapTopAt(...at(g.bearingToDeg + 2.5, 130))).toBe(g.terraces[2].topY);
+    for (let i = 1; i < g.terraces.length; i++) {
+      expect(g.terraces[i].topY).toBeGreaterThan(g.terraces[i - 1].topY);
+      expect(g.terraces[i].outDeg).toBeGreaterThan(g.terraces[i - 1].outDeg);
+    }
+    // nothing nearer than nearM, nothing outside the last terrace
+    expect(exteriorHorizonSunGapTopAt(...at(177, g.nearM - 1))).toBe(Infinity);
+    expect(exteriorHorizonSunGapTopAt(...at(g.bearingFromDeg - last.outDeg - 0.5, 130))).toBe(Infinity);
+    expect(exteriorHorizonSunGapTopAt(...at(g.bearingToDeg + last.outDeg + 0.5, 130))).toBe(Infinity);
+    expect(exteriorHorizonSunGapTopAt(...at(90, 130))).toBe(Infinity);
+    expect(exteriorHorizonSunGapTopAt(...at(0, 130))).toBe(Infinity);
 
-    // a mesa 36 m high at 130 m keeps keepShare of its height in the window; the same mesa elsewhere is not moved
-    const [ax, az] = at(177, 130);
-    const [bx, bz] = at(120, 130);
+    // a wall of the mesa 36 m high, 130 m off, running across the whole gap and out of it on both sides
+    const b0 = g.bearingFromDeg - last.outDeg - 4;
+    const b1 = g.bearingToDeg + last.outDeg + 4;
+    const [ax, az] = at(b0, 130);
+    const [bx, bz] = at(b1, 130);
     const geom = new THREE.BufferGeometry();
-    geom.setAttribute('position', new THREE.Float32BufferAttribute([ax, g.baseY + 36, az, bx, g.baseY + 36, bz, ax, g.baseY - 2, az], 3));
-    expect(lowerExteriorHorizonAtSunGap(geom)).toBe(1);
+    geom.setAttribute('position', new THREE.Float32BufferAttribute([ax, 0, az, bx, 0, bz, bx, 36, bz, ax, 36, az], 3));
+    geom.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+    geom.setIndex([0, 1, 2, 0, 2, 3]);
+    expect(lowerExteriorHorizonAtSunGap(geom)).toBe(2);
     const pos = geom.getAttribute('position');
-    expect(pos.getY(0)).toBeCloseTo(g.baseY + 36 * g.keepShare, 4);
-    // (positions are stored as 32-bit floats: compared to four places)
-    expect(pos.getY(1)).toBeCloseTo(g.baseY + 36, 4);
-    expect(pos.getY(2)).toBeCloseTo(g.baseY - 2, 4);
+    const uv = geom.getAttribute('uv');
+    expect(uv.count).toBe(pos.count);
+    const bearing = (x: number, z: number) => {
+      const b = (Math.atan2(x - g.fromXZ[0], z - g.fromXZ[1]) * 180) / Math.PI;
+      return b < 0 ? b + 360 : b;
+    };
+    const idx = geom.getIndex()!;
+    let lowestTop = Infinity;
+    for (let t = 0; t < idx.count; t += 3) {
+      const ids = [idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)];
+      const ys = ids.map((i) => pos.getY(i));
+      const bs = ids.map((i) => bearing(pos.getX(i), pos.getZ(i)));
+      // no vertex stands above the top of its band (a vertex on a band's edge may stand at either band's top)
+      ids.forEach((i, k) => {
+        const [x, z] = at(bs[k] - 0.01, 130);
+        const [x2, z2] = at(bs[k] + 0.01, 130);
+        expect(ys[k]).toBeLessThanOrEqual(Math.max(exteriorHorizonSunGapTopAt(x, z), exteriorHorizonSunGapTopAt(x2, z2)) + 1e-3);
+      });
+      // inside the gap every edge is level or upright: nothing slants (a slanted edge would change both its height and its bearing)
+      const mid = (bs[0] + bs[1] + bs[2]) / 3;
+      if (mid > g.bearingFromDeg - last.outDeg && mid < g.bearingToDeg + last.outDeg) {
+        for (let k = 0; k < 3; k++) {
+          const dy = Math.abs(ys[k] - ys[(k + 1) % 3]);
+          const db = Math.abs(bs[k] - bs[(k + 1) % 3]);
+          const inside = (b: number) => b > g.bearingFromDeg - last.outDeg + 0.01 && b < g.bearingToDeg + last.outDeg - 0.01;
+          // the wall's own diagonal is the one slanted edge that was baked; it survives only under the lowest top
+          if (dy > 1e-3 && db > 1e-3 && inside(bs[k]) && inside(bs[(k + 1) % 3])) expect(Math.max(ys[k], ys[(k + 1) % 3])).toBeLessThanOrEqual(last.topY + 1e-3);
+        }
+      }
+      if (mid > g.bearingFromDeg && mid < g.bearingToDeg) lowestTop = Math.min(lowestTop, Math.max(...ys));
+    }
+    expect(lowestTop).toBeLessThanOrEqual(g.terraces[0].topY + 1e-3);
+    // outside the gap the wall keeps its full height
+    let full = 0;
+    for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 35.9) full++;
+    expect(full).toBeGreaterThanOrEqual(2);
     geom.dispose();
+
+    // a mesh that does not reach the gap is left exactly as it was
+    const [cx, cz] = at(90, 130);
+    const [dx, dz] = at(95, 130);
+    const other = new THREE.BufferGeometry();
+    other.setAttribute('position', new THREE.Float32BufferAttribute([cx, 0, cz, dx, 0, dz, dx, 36, dz], 3));
+    expect(lowerExteriorHorizonAtSunGap(other)).toBe(0);
+    expect(other.getAttribute('position').count).toBe(3);
+    expect(other.getIndex()).toBeNull();
+    other.dispose();
   });
 });

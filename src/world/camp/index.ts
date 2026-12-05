@@ -110,12 +110,19 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const materials = createCampMaterials(atlas);
 
   // Camp look round 1: the table's top is weathered grey-brown in `S01`, not pale plank.
-  materials.tableWood.color.multiplyScalar(0.62);
+  // (round 5) warmer and lighter: under the low sun behind them the legs read as dark beams
+  materials.tableWood.color.multiply(new THREE.Color().setRGB(0.95, 0.82, 0.68));
   // Crate and pole wood: sun-bleached grey-brown as in `S01` (the seeded plank texture alone reads orange in this light).
-  materials.crateWood.color.setRGB(1.0, 1.1, 1.3);
-  materials.woodPole.color.multiply(new THREE.Color().setRGB(1.3, 1.5, 1.8));
+  // (round 5) warm worn wood: the boards' own grain shows in the crates' shaded sides (round 4's cool grey read as dark stripes)
+  materials.crateWood.color.setRGB(1.55, 1.28, 1.0);
+  materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.8, 0.75, 0.7));
+  // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.66, 0.58, 0.44));
+  // (round 5) dull grey metal: the cans stand in their own shade and drew as dark blocks
+  materials.metalCan.color.setHex(0xc4c6c4);
+  materials.metalCan.metalness = 0.12;
+  materials.metalCan.roughness = 0.62;
 
   // Straw: dry and brown in the crate's own shade, as in `S01` (it read as bright yellow).
   materials.strawBed.color.multiply(new THREE.Color().setRGB(0.27, 0.27, 0.3));

@@ -31,71 +31,214 @@ export const EXTERIOR_ATMOSPHERE_SPEC = {
 } as const;
 
 /**
- * The sun's gap in the far mesa (the lead's ruling, camp round 4). Seen from the camera of S01 (`camp.test`,
+ * The sun's gap in the far mesa (the lead's rulings, camp rounds 4 and 5). Seen from the camera of S01 (`camp.test`,
  * world/layout.json) the low sun stands at the bearings that fall at 0.93 to 1.0 of the picture's width, and S01
  * shows open sky there with a far pale mesa low under the sun. The baked mesa stood 15 degrees high at those
- * bearings and hid the sun (10 degrees). The mesa is lowered there, in a narrow window of bearings measured from
- * that camera in plan; the nearer dunes (under 88 m) are not touched. The horizon is a drawn backdrop with no
- * solid, so nothing a walker can touch moves.
+ * bearings and hid the sun (10 degrees).
+ *
+ * Round 5: the mesa is cut down in level steps, as terraces. Each band of bearings has one level top; whatever of
+ * the mesa stands above it is brought down onto that level, and everything below it is left exactly as baked. So
+ * every drawn layer stays level from every side (round 4 scaled the heights by a weight that faded with the
+ * bearing, which pulled the layers into slanted streaks as `front.test` showed). The nearer dunes (under nearM)
+ * are not touched. The horizon is a drawn backdrop with no solid, so nothing a walker can touch moves.
  */
 export const EXTERIOR_HORIZON_SUN_GAP = {
   /** x, z of the camera of S01 in plan: bearings and distances are measured from it. */
   fromXZ: [24.5, 56.118] as readonly [number, number],
-  /** bearing = atan2(x, z) in degrees (0 toward +z, 90 toward +x): the window that is lowered in full. */
+  /** bearing = atan2(x, z) in degrees (0 toward +z, 90 toward +x): the window with the lowest terrace. */
   bearingFromDeg: 175.0,
   bearingToDeg: 179.5,
-  /** the window's soft edges, in degrees, below and above it */
-  fadeLowDeg: 3,
-  fadeHighDeg: 3,
-  /** distance from the camera in plan: untouched nearer than nearM, lowered in full beyond fullM */
+  /** distance from the camera in plan: untouched nearer than this */
   nearM: 88,
-  fullM: 108,
-  /** heights are measured from the camp's sand floor */
-  baseY: -1.2,
-  /** share of its height the mesa keeps where the window is full (its top then stands about 4.5 degrees high) */
-  keepShare: 0.3,
+  /**
+   * The terraces, from the window outward: within `outDeg` of the window (0 = inside it) the mesa's top stands at
+   * `topY` (world height; the camp's sand floor is -1.2, the mesa's baked layers stand at about 7, 13, 17, 22, 26,
+   * 28 and 33, its top near 39). At 120 m the lowest top stands about 4.6 degrees high from S01's camera.
+   */
+  terraces: [
+    { outDeg: 0, topY: 10 },
+    { outDeg: 1.5, topY: 19 },
+    { outDeg: 3, topY: 28 },
+  ] as readonly { readonly outDeg: number; readonly topY: number }[],
 } as const;
 
-function smooth01(a: number, b: number, x: number): number {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-}
-
-/** How far a point of the horizon at (x, z) is lowered for the sun's gap: 0 not at all, 1 in full. */
-export function exteriorHorizonSunGapWeight(x: number, z: number): number {
+/** The level the horizon's top is brought down to at (x, z) for the sun's gap; Infinity where nothing is lowered. */
+export function exteriorHorizonSunGapTopAt(x: number, z: number): number {
   const g = EXTERIOR_HORIZON_SUN_GAP;
   const dx = x - g.fromXZ[0];
   const dz = z - g.fromXZ[1];
-  const d = Math.hypot(dx, dz);
-  if (d <= g.nearM) return 0;
+  if (Math.hypot(dx, dz) <= g.nearM) return Infinity;
   let b = (Math.atan2(dx, dz) * 180) / Math.PI;
   if (b < 0) b += 360;
-  const inWindow =
-    smooth01(g.bearingFromDeg - g.fadeLowDeg, g.bearingFromDeg, b) *
-    (1 - smooth01(g.bearingToDeg, g.bearingToDeg + g.fadeHighDeg, b));
-  return inWindow * smooth01(g.nearM, g.fullM, d);
+  const out = Math.max(0, g.bearingFromDeg - b, b - g.bearingToDeg);
+  for (const t of g.terraces) if (out <= t.outDeg) return t.topY;
+  return Infinity;
 }
 
-/** Lowers the mesa in the sun's gap, in place. Returns how many vertices moved. */
+/**
+ * Cuts the mesa down to its terraces in the sun's gap, in place. Returns how many triangles were cut.
+ *
+ * The baked mesh is coarse there (its edges run about 5 m, some 25 m), so moving its vertices alone would leave
+ * slanted faces between one terrace and the next. Each triangle that reaches into the gap is therefore split along
+ * the upright planes between the bands of bearings and along each band's level top. What lies under the level top
+ * keeps its place, normal and texture exactly; what stood above is laid flat onto the top; between two bands an
+ * upright face closes the step. So every edge that is left is either level, upright, or as it was baked.
+ */
 export function lowerExteriorHorizonAtSunGap(geometry: THREE.BufferGeometry): number {
   const g = EXTERIOR_HORIZON_SUN_GAP;
   const pos = geometry.getAttribute('position');
   if (!pos) return 0;
-  let moved = 0;
-  for (let i = 0; i < pos.count; i++) {
-    const w = exteriorHorizonSunGapWeight(pos.getX(i), pos.getZ(i));
-    if (w <= 0) continue;
-    const y = pos.getY(i);
-    if (y <= g.baseY) continue;
-    pos.setY(i, g.baseY + (y - g.baseY) * (1 - (1 - g.keepShare) * w));
-    moved++;
+  // the attributes, each once (uv2 may be the same attribute as uv)
+  const names = Object.keys(geometry.attributes);
+  const unique: THREE.BufferAttribute[] = [];
+  for (const n of names) {
+    const a = geometry.getAttribute(n) as THREE.BufferAttribute;
+    if (!unique.includes(a)) unique.push(a);
   }
-  if (moved > 0) {
-    pos.needsUpdate = true;
-    geometry.computeBoundingSphere();
-    geometry.computeBoundingBox();
+  // a vertex as one record: x, y, z first, then every other attribute's values
+  const others = unique.filter((a) => a !== pos);
+  const record = (i: number): number[] => {
+    const r = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+    for (const a of others) for (let k = 0; k < a.itemSize; k++) r.push(a.getComponent(i, k));
+    return r;
+  };
+  const mix = (p: number[], q: number[], t: number): number[] => p.map((v, k) => v + (q[k] - v) * t);
+  /** keeps the part of a polygon where val >= 0 */
+  const clip = (poly: number[][], val: (v: number[]) => number): number[][] => {
+    const out: number[][] = [];
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i];
+      const q = poly[(i + 1) % poly.length];
+      const fp = val(p);
+      const fq = val(q);
+      if (fp >= 0) out.push(p);
+      if ((fp > 0 && fq < 0) || (fp < 0 && fq > 0)) out.push(mix(p, q, fp / (fp - fq)));
+    }
+    return out.length >= 3 ? out : [];
+  };
+  // the bands: upright planes through the camera of S01 at these bearings, and the level top between each pair
+  const last = g.terraces.length - 1;
+  const planes: number[] = [];
+  const tops: number[] = [Infinity];
+  for (let k = last; k >= 0; k--) {
+    planes.push(g.bearingFromDeg - g.terraces[k].outDeg);
+    tops.push(g.terraces[k].topY);
   }
-  return moved;
+  for (let k = 0; k <= last; k++) {
+    planes.push(g.bearingToDeg + g.terraces[k].outDeg);
+    tops.push(k < last ? g.terraces[k + 1].topY : Infinity);
+  }
+  /** > 0 where the bearing is greater than the plane's (for points on the gap's side of the camera) */
+  const side = (deg: number) => {
+    const c = Math.cos((deg * Math.PI) / 180);
+    const sn = Math.sin((deg * Math.PI) / 180);
+    return (v: number[]): number => (v[0] - g.fromXZ[0]) * c - (v[2] - g.fromXZ[1]) * sn;
+  };
+  const sides = planes.map(side);
+  const lowest = g.terraces[0].topY;
+  const bearingOf = (i: number): number => {
+    let b = (Math.atan2(pos.getX(i) - g.fromXZ[0], pos.getZ(i) - g.fromXZ[1]) * 180) / Math.PI;
+    if (b < 0) b += 360;
+    return b;
+  };
+
+  const src = geometry.getIndex();
+  const triCount = (src ? src.count : pos.count) / 3;
+  const index: number[] = [];
+  const added: number[][] = [];
+  const emit = (poly: number[][]): void => {
+    if (poly.length < 3) return;
+    const base = pos.count + added.length;
+    for (const v of poly) added.push(v);
+    for (let k = 1; k + 1 < poly.length; k++) index.push(base, base + k, base + k + 1);
+  };
+  const withY = (v: number[], y: number): number[] => {
+    const r = v.slice();
+    r[1] = y;
+    return r;
+  };
+  let cut = 0;
+  for (let t = 0; t < triCount; t++) {
+    const ia = src ? src.getX(t * 3) : t * 3;
+    const ib = src ? src.getX(t * 3 + 1) : t * 3 + 1;
+    const ic = src ? src.getX(t * 3 + 2) : t * 3 + 2;
+    const ids = [ia, ib, ic];
+    const bs = ids.map(bearingOf);
+    const far = Math.hypot((pos.getX(ia) + pos.getX(ib) + pos.getX(ic)) / 3 - g.fromXZ[0], (pos.getZ(ia) + pos.getZ(ib) + pos.getZ(ic)) / 3 - g.fromXZ[1]) > g.nearM;
+    const reaches =
+      far &&
+      Math.max(pos.getY(ia), pos.getY(ib), pos.getY(ic)) > lowest &&
+      Math.max(...bs) > planes[0] &&
+      Math.min(...bs) < planes[planes.length - 1] &&
+      Math.min(...bs) > planes[0] - 60 &&
+      Math.max(...bs) < planes[planes.length - 1] + 60;
+    if (!reaches) {
+      index.push(ia, ib, ic);
+      continue;
+    }
+    cut++;
+    const tri = ids.map(record);
+    for (let k = 0; k < tops.length; k++) {
+      let piece = tri;
+      if (k > 0) piece = clip(piece, sides[k - 1]);
+      if (k < planes.length && piece.length) piece = clip(piece, (v) => -sides[k](v));
+      if (!piece.length) continue;
+      const top = tops[k];
+      if (top === Infinity) {
+        emit(piece);
+        continue;
+      }
+      // under the level top: as baked. Above it: laid flat onto the top.
+      emit(clip(piece, (v) => top - v[1]));
+      emit(clip(piece, (v) => v[1] - top).map((v) => withY(v, top)));
+      // the upright face that closes the step up to a higher neighbour, along each edge that lies on a band's plane
+      for (const nb of [k - 1, k + 1]) {
+        const plane = nb < k ? sides[k - 1] : sides[k];
+        const topNb = tops[nb];
+        if (!(topNb > top)) continue;
+        for (let e = 0; e < piece.length; e++) {
+          const p = piece[e];
+          const q = piece[(e + 1) % piece.length];
+          if (Math.abs(plane(p)) > 1e-4 || Math.abs(plane(q)) > 1e-4) continue;
+          // the edge in runs between the heights where it crosses the two tops
+          const stops = [0, 1];
+          for (const h of [top, topNb]) {
+            if (h !== Infinity && (p[1] - h) * (q[1] - h) < 0) stops.push((h - p[1]) / (q[1] - p[1]));
+          }
+          stops.sort((x, y) => x - y);
+          for (let m = 0; m + 1 < stops.length; m++) {
+            const u = mix(p, q, stops[m]);
+            const w = mix(p, q, stops[m + 1]);
+            if (u[1] <= top + 1e-6 && w[1] <= top + 1e-6) continue;
+            const quad = [withY(u, Math.min(u[1], top)), withY(w, Math.min(w[1], top)), withY(w, Math.min(w[1], topNb)), withY(u, Math.min(u[1], topNb))];
+            emit(quad);
+            emit(quad.slice().reverse());
+          }
+        }
+      }
+    }
+  }
+  if (cut === 0) return 0;
+  // the attributes again, with the new vertices behind the baked ones
+  const total = pos.count + added.length;
+  let offset = 3;
+  const rebuilt = new Map<THREE.BufferAttribute, THREE.BufferAttribute>();
+  const grow = (a: THREE.BufferAttribute, at: number): void => {
+    const arr = new Float32Array(total * a.itemSize);
+    for (let i = 0; i < pos.count; i++) for (let k = 0; k < a.itemSize; k++) arr[i * a.itemSize + k] = a.getComponent(i, k);
+    for (let i = 0; i < added.length; i++) for (let k = 0; k < a.itemSize; k++) arr[(pos.count + i) * a.itemSize + k] = added[i][at + k];
+    rebuilt.set(a, new THREE.BufferAttribute(arr, a.itemSize, false));
+  };
+  grow(pos as THREE.BufferAttribute, 0);
+  for (const a of others) {
+    grow(a, offset);
+    offset += a.itemSize;
+  }
+  for (const n of names) geometry.setAttribute(n, rebuilt.get(geometry.getAttribute(n) as THREE.BufferAttribute)!);
+  geometry.setIndex(index);
+  geometry.computeBoundingSphere();
+  geometry.computeBoundingBox();
+  return cut;
 }
 
 export interface ExteriorHorizonManifest {

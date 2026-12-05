@@ -20,7 +20,7 @@ import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type Mechan
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import { CAMP_BOUNDS, CAMP_LIGHT_SPEC, CAMP_OPEN_CRATE } from '../world/camp/spec';
-import { CAMP_LOOK_TOOL_METALNESS, CAMP_LOOK_TOOL_POSE } from '../world/camp/look';
+import { CAMP_LOOK_TOOL_POSE } from '../world/camp/look';
 import {
   WalkSimulation,
   buildFullRouteScript,
@@ -1636,8 +1636,6 @@ export class Engine {
   private campZeroOn = false;
 
   private campToolPoseKeep: { obj: THREE.Object3D; p: THREE.Vector3; r: THREE.Euler }[] = [];
-  /** the tools' metals as the hands unit made them, kept while a camp still draws them duller (see poseCampToolsForLook) */
-  private campToolMetalKeep: { m: THREE.MeshStandardMaterial; metalness: number }[] = [];
   private campClayFill: THREE.DirectionalLight | null = null;
 
   /** Round 3 study pose for the stills: the three tools lie in the open crate as in S01 (`CAMP_LOOK_TOOL_POSE`). */
@@ -1652,18 +1650,6 @@ export class Engine {
       const pose = CAMP_LOOK_TOOL_POSE[id];
       obj.position.set(pose.at[0], pose.at[1], pose.at[2]).applyMatrix4(m);
       obj.rotation.set(pose.turn[0], yaw + pose.turn[1], pose.turn[2], 'YXZ');
-      // round 4, in the camp's stills only: the scene has no surroundings for a metal to mirror, so a full metal draws
-      // near black under the low sun behind it. The tools' metals are drawn duller here so that the sky's light shows
-      // their own colour; the hands unit's materials get their values back when the still is left.
-      obj.traverse((o) => {
-        const mat = (o as THREE.Mesh).material;
-        for (const mm of Array.isArray(mat) ? mat : mat ? [mat] : []) {
-          if (mm instanceof THREE.MeshStandardMaterial && mm.metalness > CAMP_LOOK_TOOL_METALNESS && !this.campToolMetalKeep.some((k) => k.m === mm)) {
-            this.campToolMetalKeep.push({ m: mm, metalness: mm.metalness });
-            mm.metalness = CAMP_LOOK_TOOL_METALNESS;
-          }
-        }
-      });
     }
   }
 
@@ -1673,8 +1659,6 @@ export class Engine {
       k.obj.rotation.copy(k.r);
     }
     this.campToolPoseKeep = [];
-    for (const k of this.campToolMetalKeep) k.m.metalness = k.metalness;
-    this.campToolMetalKeep = [];
     if (this.campClayFill) {
       this.scene.remove(this.campClayFill.target);
       this.scene.remove(this.campClayFill);

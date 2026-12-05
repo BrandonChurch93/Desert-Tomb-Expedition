@@ -265,7 +265,7 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     const rust = Math.exp(-Math.max(0, nailD - 1) * 0.9) * (1 - nail);
 
     const shade =
-      (0.86 + plankShift + (grain - 0.5) * 0.36 + (grain2 - 0.5) * 0.2) * (1 - seam * 0.62) * (1 - knot * 0.5) * (1 - crack * 0.45) * (1 - rust * 0.28);
+      (0.86 + plankShift * 0.6 + (grain - 0.5) * 0.4 + (grain2 - 0.5) * 0.22) * (1 - seam * 0.45) * (1 - knot * 0.5) * (1 - crack * 0.45) * (1 - rust * 0.28);
     const grey = 0.55 * Math.max(0, Math.min(1, (silver - 0.35) * 2.2));
     out[0] = (118 + (126 - 118) * grey) * shade * (1 - nail * 0.7);
     out[1] = (94 + (116 - 94) * grey) * shade * (1 - nail * 0.72) * (1 - rust * 0.12);

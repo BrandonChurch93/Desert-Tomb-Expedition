@@ -142,9 +142,24 @@ export const CAMP_CLIFF_FORM = {
   thickBedShare: 0.36,
   thickBedM: [1.8, 4.0] as const,
   thinBedM: [0.4, 1.1] as const,
-  blockStepM: 0.28,
-  jointDepthM: 0.34,
+  blockStepM: 0.12,
+  jointDepthM: 0.2,
   jointWidthM: 0.17,
+  /** round 5: how far a thick bed stands proud and a thin one weathers back (was 0.1..0.52 and -0.36..0.06) */
+  thickBedOutM: [0.03, 0.2] as const,
+  thinBedOutM: [-0.2, 0.0] as const,
+  /** round 5, upright weathering: narrow flutes run down the faces, broad ribs stand between them */
+  fluteEveryM: 1.15,
+  fluteDepthM: 0.62,
+  ribM: 1.0,
+  /** round 5, broken faces: the wall is broken into flat faces of about this size (along, up), each tilted and set back by its own measure */
+  facetM: [2.3, 5.2] as const,
+  facetStepM: 0.75,
+  facetTiltAlong: 0.5,
+  facetTiltUp: 0.16,
+  /** round 5: loose rock heaped at the walls' feet */
+  screeStones: 520,
+  screeOutM: [-1.6, 3.4] as const,
   /** how much of a mass's round shoulder is left (1 = round 3's) */
   shoulderShare: 0.3,
 } as const;
@@ -268,7 +283,8 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     if (y > 14) th *= 2.4;
     y += th;
     bedY.push(y);
-    bedOut.push(thick ? 0.1 + 0.42 * h2(k, 13, seed + 71) : -0.36 + 0.42 * h2(k, 13, seed + 71));
+    const outM = thick ? C.thickBedOutM : C.thinBedOutM;
+    bedOut.push(outM[0] + (outM[1] - outM[0]) * h2(k, 13, seed + 71));
     bedBlock.push(thick ? 2.2 + 3.4 * h2(k, 14, seed + 71) : 0.9 + 2.2 * h2(k, 14, seed + 71));
     bedPh.push(17 * h2(k, 15, seed + 71));
     bedTone.push(h2(k, 16, seed + 71));
@@ -277,6 +293,34 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     let k = 0;
     while (k + 1 < bedOut.length && hy >= bedY[k + 1]) k++;
     return k;
+  };
+
+  // Round 5: the wall breaks into flat faces. Each point takes the nearest of a field of scattered seeds; a seed's
+  // face is a plane with its own tilt and its own step out of the wall, so that neighbours meet in sharp edges.
+  const facet = (sAbs: number, hy: number, salt: number): number => {
+    const fx = sAbs / C.facetM[0];
+    const fy = hy / C.facetM[1];
+    const ix = Math.floor(fx);
+    const iy = Math.floor(fy);
+    let bestD = Infinity;
+    let out = 0;
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        const cx = ix + dx;
+        const cy = iy + dy;
+        const px = cx + h2(cx, cy, seed + 91 + salt);
+        const py = cy + h2(cx, cy, seed + 92 + salt);
+        const d = (fx - px) * (fx - px) + (fy - py) * (fy - py);
+        if (d < bestD) {
+          bestD = d;
+          out =
+            C.facetStepM * (h2(cx, cy, seed + 93 + salt) - 0.5) +
+            C.facetTiltAlong * (h2(cx, cy, seed + 94 + salt) - 0.5) * (fx - px) * C.facetM[0] +
+            C.facetTiltUp * (h2(cx, cy, seed + 95 + salt) - 0.5) * (fy - py) * C.facetM[1];
+        }
+      }
+    }
+    return out;
   };
 
   // the faces look out of the cliff, toward the camp
@@ -363,8 +407,14 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
           body -= fis;
           // weathering: upright flutes, broken blocks of the mass's own size, small roughness
           body += 0.4 * (vnoise(sAbs * 0.55 + side * 13, hq * 0.11, seed + 31) - 0.5) + 0.2 * (vnoise(sAbs * 1.1 + 7.1, hq * 0.2 + 3.3, seed + 36) - 0.5);
-          body += 1.1 * (fbm(sAbs * 0.24 + t.id * 0.7, hq * 0.2, seed + 49) - 0.5);
-          body -= 0.4 * Math.abs(fbm(sAbs / t.cw, hq / t.ch, seed + 53) - 0.5) * 2;
+          body += 1.1 * (fbm(sAbs * 0.24 + t.id * 0.7, hy * 0.12, seed + 49) - 0.5);
+          body -= 0.4 * Math.abs(fbm(sAbs / t.cw, hy / (t.ch * 2.5), seed + 53) - 0.5) * 2;
+          // round 5, upright weathering: narrow flutes that wander a little as they fall, broad ribs between them
+          const fl = vnoise(sAbs / C.fluteEveryM + 0.5 * (vnoise(hy * 0.11, t.id * 3.1, seed + 81) - 0.5), hy * 0.03 + t.id, seed + 83);
+          body -= C.fluteDepthM * Math.pow(1 - Math.abs(2 * fl - 1), 3) * (0.35 + 0.65 * vnoise(sAbs * 0.3, hy * 0.09 + t.id, seed + 84));
+          body += C.ribM * (vnoise(sAbs * 0.42 + 3.3, hy * 0.028 + t.id * 0.7, seed + 85) - 0.5);
+          // round 5, broken faces
+          body += facet(sAbs, hy, side > 0 ? 7 : 0);
           // the strata: each bed's block stands out or back by its own measure, cut by its joints
           body += blockOut;
           // the lower buttresses end in broken, sloping tops
@@ -490,6 +540,43 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         );
       }
     }
+    // Round 5: scree. Loose stones lie heaped at the walls' feet, on the aprons' slopes and out on the sand before them.
+    soup.flip = false;
+    {
+      const ico = new THREE.IcosahedronGeometry(1, 0).toNonIndexed();
+      const ip = ico.getAttribute('position');
+      const m4 = new THREE.Matrix4();
+      const w = new THREE.Vector3();
+      const far = side > 0 ? CAMP_CLIFF_END.drawnEndM - 2.0 : 22;
+      for (let i = 0; i < C.screeStones / 2; i++) {
+        const sAbs = (side < 0 ? C.gapWallLeftM : C.gapWallRightM) + 0.6 + (far - 2.2) * rnd();
+        const d = C.screeOutM[0] + (C.screeOutM[1] - C.screeOutM[0]) * Math.pow(rnd(), 1.5);
+        const toe = shape(sAbs, 0.05).p;
+        const size = 0.1 + 0.62 * Math.pow(rnd(), 2.6) * (d < 1.2 ? 1 : 0.6);
+        const sx = side * sAbs;
+        const up = Math.max(0, -d) / 1.25;
+        soup.tone = rnd();
+        m4.compose(
+          new THREE.Vector3(F.gap[0] + F.along[0] * sx + F.out[0] * (toe + d), floorY + up + size * range(0.1, 0.35), F.gap[1] + F.along[1] * sx + F.out[1] * (toe + d)),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(range(-1, 1), range(0, Math.PI), range(-1, 1))),
+          new THREE.Vector3(size * range(0.8, 1.5), size * range(0.5, 1.0), size * range(0.7, 1.3)),
+        );
+        const tri: number[][] = [];
+        for (let k = 0; k < ip.count; k++) {
+          w.fromBufferAttribute(ip, k);
+          // each corner is pushed in or out by its own measure (the same for every face that shares it)
+          const key = Math.round(w.x * 7) * 31 + Math.round(w.y * 7) * 17 + Math.round(w.z * 7);
+          w.multiplyScalar(0.72 + 0.5 * h2(key, i, seed + 97)).applyMatrix4(m4);
+          tri.push([w.x, w.y, w.z]);
+          if (tri.length === 3) {
+            soup.tri(tri[0], tri[1], tri[2], 0.85, 0.85, 0.85);
+            tri.length = 0;
+          }
+        }
+      }
+      ico.dispose();
+    }
+    soup.flip = true;
   }
 
   // fallen blocks on the sand before the aprons: a few large, many small, lying as they fell
@@ -523,6 +610,38 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     }
   }
   box.dispose();
+
+  // Round 5: small stones lying on the camp's sand
+  {
+    const G = CAMP_GROUND_STONES;
+    const ico = new THREE.IcosahedronGeometry(1, 0).toNonIndexed();
+    const ip = ico.getAttribute('position');
+    const m4 = new THREE.Matrix4();
+    const w = new THREE.Vector3();
+    for (let i = 0; i < G.count; i++) {
+      const x = G.x[0] + (G.x[1] - G.x[0]) * h2(i, 1, seed + 211);
+      const z = G.z[0] + (G.z[1] - G.z[0]) * h2(i, 2, seed + 211);
+      const size = G.sizeM[0] + (G.sizeM[1] - G.sizeM[0]) * Math.pow(h2(i, 3, seed + 211), 2.4);
+      soup.tone = h2(i, 4, seed + 211);
+      m4.compose(
+        new THREE.Vector3(x, floorY + size * 0.18, z),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(h2(i, 5, seed + 211) - 0.5, 6.28 * h2(i, 6, seed + 211), h2(i, 7, seed + 211) - 0.5)),
+        new THREE.Vector3(size * (0.9 + 0.7 * h2(i, 8, seed + 211)), size * (0.45 + 0.4 * h2(i, 9, seed + 211)), size * (0.8 + 0.5 * h2(i, 10, seed + 211))),
+      );
+      const tri: number[][] = [];
+      for (let k = 0; k < ip.count; k++) {
+        w.fromBufferAttribute(ip, k);
+        const key = Math.round(w.x * 7) * 31 + Math.round(w.y * 7) * 17 + Math.round(w.z * 7);
+        w.multiplyScalar(0.75 + 0.45 * h2(key, i, seed + 213)).applyMatrix4(m4);
+        tri.push([w.x, w.y, w.z]);
+        if (tri.length === 3) {
+          soup.tri(tri[0], tri[1], tri[2], 0.9, 0.9, 0.9);
+          tri.length = 0;
+        }
+      }
+    }
+    ico.dispose();
+  }
   return soup.build();
 }
 
@@ -574,7 +693,22 @@ export const CAMP_DUNES: readonly (readonly [number, number, number, number, num
   // by the camp
   [14.5, 47.6, 7, 3.6, 0.42, 105],
   [33.5, 51.5, 10, 5.0, 0.9, 98],
+  // round 5: low soft drifts on the camp's own ground, clear of the way the walker takes
+  [20.6, 53.1, 3.4, 1.9, 0.17, 108],
+  [23.7, 47.6, 5.2, 2.7, 0.24, 100],
+  [18.6, 48.2, 4.6, 2.4, 0.26, 96],
+  [22.9, 55.6, 2.8, 1.5, 0.12, 104],
+  [26.3, 50.6, 4.0, 2.2, 0.2, 92],
+  [20.9, 44.6, 6.0, 3.0, 0.34, 102],
 ];
+
+/** Round 5: small stones lying on the camp's sand: how many, the ground they lie on (x, z from, to), their size. */
+export const CAMP_GROUND_STONES = {
+  count: 170,
+  x: [15.5, 27.5] as const,
+  z: [43.5, 56.6] as const,
+  sizeM: [0.025, 0.11] as const,
+} as const;
 
 /**
  * Dunes on the open sand, clear of the camp's own ground and of the way to the canyon mouth: a long gentle windward
@@ -803,12 +937,13 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
   grid(14, 18, (u, v) => {
     const xTop = -halfW + u * (halfW - 0.02);
     const top = halfH - (Math.abs(xTop) / halfW) * (halfH - eaveY0);
-    const xBot = -halfW + u * (halfW - 0.98);
+    // round 5: this flap hangs closed from its eave corner to the door pole (S01: the door stands open on one side only)
+    const xBot = -halfW + u * (halfW - 0.07);
     const k = Math.pow(v, 0.75);
     const x = xTop + (xBot - xTop) * k;
     const y = top + (-halfH - 0.02 - top) * v;
-    const fold = (0.03 + 0.07 * u) * v * Math.sin(u * 17 + 1.3 * v) + 0.02 * (fbm(u * 4, v * 5, seed + 103) - 0.5);
-    return [x, y, halfD + 0.02 + fold + 0.16 * u * k];
+    const fold = (0.02 + 0.035 * u) * v * Math.sin(u * 17 + 1.3 * v) + 0.02 * (fbm(u * 4, v * 5, seed + 103) - 0.5);
+    return [x, y, halfD + 0.02 + fold + 0.04 * u * k];
   });
   // door gable, right flap: from the roof line it is gathered to the tie, below it the bunch hangs to the sand
   const tie = T.tieAt;
@@ -859,16 +994,17 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     const blotch = fbm(x * 1.4 + 4, (z + up) * 1.4, seed + 79);
     // round 4: the cloth is old: broad stains, rust-brown tide marks, dust worked in toward the sand
     const tide = sstep(0.55, 0.62, blotch) * (1 - sstep(0.62, 0.74, blotch));
-    const dirt = Math.min(1, 0.66 * foot + 0.5 * streak + 0.5 * sstep(0.42, 0.7, blotch) + 0.5 * tide);
-    col[i * 3] = 1 - 0.4 * dirt;
-    col[i * 3 + 1] = 1 - 0.5 * dirt;
-    col[i * 3 + 2] = 1 - 0.62 * dirt;
+    // round 5: the stains show (broad dark patches, streaks from ridge and eaves, the foot dark with dust)
+    const dirt = Math.min(1, 0.75 * foot + 0.7 * streak + 0.75 * sstep(0.38, 0.66, blotch) + 0.6 * tide);
+    col[i * 3] = 1 - 0.5 * dirt;
+    col[i * 3 + 1] = 1 - 0.58 * dirt;
+    col[i * 3 + 2] = 1 - 0.68 * dirt;
   }
   for (const [from, to] of seamRanges) {
     for (let i = from; i < to; i++) {
-      col[i * 3] *= 0.7;
-      col[i * 3 + 1] *= 0.66;
-      col[i * 3 + 2] *= 0.6;
+      col[i * 3] *= 0.88;
+      col[i * 3 + 1] *= 0.86;
+      col[i * 3 + 2] *= 0.83;
     }
   }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
