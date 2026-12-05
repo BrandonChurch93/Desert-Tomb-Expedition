@@ -243,20 +243,20 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   for (const [fx, fz] of footZones) {
     for (let i = 0; i < perFoot; i++) {
       const angle = next() * Math.PI * 2;
-      const rad = 0.04 + Math.pow(next(), 0.85) * 0.42;
-      const w = 0.56 + next() * 0.46;
-      const h = w * (0.36 + next() * 0.18);
+      const rad = 0.12 + Math.pow(next(), 0.78) * 0.62;
+      const w = 0.62 + next() * 0.52;
+      const h = 0.24 + next() * 0.16;
       const cx = fx + Math.cos(angle) * rad;
       const cz = fz + Math.sin(angle) * rad;
       const hw = w * 0.5;
       const hh = h * 0.5;
-      // Keep bottom of every dust quad cleanly above y = 0.025 m so floor never slices a hard line
-      const cy = 0.028 + hh + next() * 0.08;
-      const yaw = (next() * 2 - 1) * 0.65;
+      // Low ground-hugging dust puffs around each planted foot base (never climbing high over the black shin)
+      const cy = 0.032 + hh * 0.68 + next() * 0.06;
+      const yaw = (next() * 2 - 1) * 0.55;
       const cosY = Math.cos(yaw);
       const sinY = Math.sin(yaw);
       const isCorePuff = i % 3 === 0;
-      const puffAlpha = isCorePuff ? 0.22 + next() * 0.10 : 0.14 + next() * 0.10;
+      const puffAlpha = isCorePuff ? 0.30 + next() * 0.10 : 0.20 + next() * 0.10;
 
       const vBase = q * 4;
       const corners: ReadonlyArray<readonly [number, number, number, number]> = [
@@ -276,16 +276,16 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
         normals[vi * 3 + 2] = 0.62;
         uvs[vi * 2] = u;
         uvs[vi * 2 + 1] = v;
-        // Cool-neutral pale desert sand so warm torchlight yields natural dusty pale sand (never orange)
+        // Cool-neutral pale dust so warm gallery torchlight turns it into soft pale sand (S09, never orange)
         const isTop = v > 0.5;
         if (isCorePuff) {
-          colors[vi * 4] = isTop ? 0.46 : 0.26;
-          colors[vi * 4 + 1] = isTop ? 0.45 : 0.25;
-          colors[vi * 4 + 2] = isTop ? 0.42 : 0.23;
+          colors[vi * 4] = isTop ? 0.68 : 0.44;
+          colors[vi * 4 + 1] = isTop ? 0.67 : 0.43;
+          colors[vi * 4 + 2] = isTop ? 0.64 : 0.41;
         } else {
-          colors[vi * 4] = isTop ? 0.60 : 0.36;
-          colors[vi * 4 + 1] = isTop ? 0.59 : 0.35;
-          colors[vi * 4 + 2] = isTop ? 0.55 : 0.32;
+          colors[vi * 4] = isTop ? 0.80 : 0.56;
+          colors[vi * 4 + 1] = isTop ? 0.79 : 0.55;
+          colors[vi * 4 + 2] = isTop ? 0.76 : 0.52;
         }
         colors[vi * 4 + 3] = puffAlpha;
       }
@@ -381,30 +381,30 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive worn black chitin (Round 4 matching T-G, NOT an even wet gloss):
-  // baked ORM roughness (0.24 worn ridge crests .. 0.78 dusty plate crevices) + deep cavity AO +
-  // crisp normalMap pitting/scratches + restrained satin clearcoat broken up by clearcoatNormalMap.
+  // Zero-emissive worn black chitin (Round 4 matching T-G, NOT an even wet gloss or bronze):
+  // baked ORM roughness (worn ridge crests .. dusty plate crevices) + deep cavity AO +
+  // restrained dielectric sheen with cool-neutral Fresnel rim glints so warm torches read on jet-black chitin.
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
-    color: new THREE.Color(0xffffff),
+    color: new THREE.Color(0x8894a6),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.45, 1.45),
+    normalScale: new THREE.Vector2(0.55, 0.55),
     aoMap: orm,
-    aoMapIntensity: 0.80,
+    aoMapIntensity: 0.85,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,
-    metalness: 1.0,
-    ior: 1.54,
-    clearcoat: 0.16,
-    clearcoatRoughness: 0.42,
+    metalness: 0.25,
+    ior: 1.52,
+    clearcoat: 0.14,
+    clearcoatRoughness: 0.46,
     clearcoatNormalMap: normal,
-    clearcoatNormalScale: new THREE.Vector2(0.85, 0.85),
+    clearcoatNormalScale: new THREE.Vector2(0.35, 0.35),
     sheen: 0.0,
-    specularIntensity: 0.85,
-    specularColor: new THREE.Color(0xf4efe8),
-    envMapIntensity: 1.15,
+    specularIntensity: 0.72,
+    specularColor: new THREE.Color(0xdde4ee),
+    envMapIntensity: 0.95,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
