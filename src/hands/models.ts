@@ -1551,6 +1551,10 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
       mirror * preset.thumbBase[2],
     );
     thumb.mid.rotation.set(-preset.thumbMid, mirror * 0.25, 0);
+    // Pitch forearm+fist+torch forward by -0.24 rad to cancel engine's +0.24 rad so torch stands vertical
+    // (head does not lean nearer camera than grip) while sleeve cuff stays anchored at bottom-left edge (Round 17 items 1–2)
+    forearm.rotation.x = pose === 'torch' ? -0.24 : 0;
+    forearm.position.set(0, 0, 0);
     loadedMpfb?.applyPose(pose);
   };
 
