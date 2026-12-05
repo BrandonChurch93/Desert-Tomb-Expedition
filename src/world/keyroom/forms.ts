@@ -37,10 +37,10 @@ export const KEYROOM_FORMS = {
   // look round 9 (the lead: thin cones with no roots; S07: thick spikes with a collar at the root)
   spikeRootM: 0.068,
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
-  spikeCollarShare: 1.3,
+  spikeCollarShare: 1.16,
   spikeCollarM: 0.05,
   /** Look round 6: the shank's radius at a little over half its length, as a share of the root's (0.5 would be a straight cone). */
-  spikeBellyShare: 0.7,
+  spikeBellyShare: 0.62,
   /** The walls' facing blocks. */
   wall: {
     /** Look round 3: S07's blocks are smaller than round 2's (courses about 0.45 m, blocks 0.5 to 1 m long). */

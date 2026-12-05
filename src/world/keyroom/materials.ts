@@ -313,7 +313,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   spikeBronze.roughness = KEYROOM_LOOK.spikeRoughness;
   // look round 7 (the lead: glossy cones with white glints; S07: matte): no gloss map, little of the metal's mirror
   spikeBronze.roughnessMap = null;
-  spikeBronze.metalness = 0.25;
+  spikeBronze.metalness = KEYROOM_LOOK.spikeMetalness;
 
   // Torchlight in hanging dust: added light only where the sheets lie, soft by its vertex colours
   const lightShaft = new THREE.MeshBasicMaterial({
