@@ -38,8 +38,8 @@ export const WALKER_FIGHT_POS: readonly [number, number, number] = [0, GALLERY_F
 export const WALKER_BODY_RADIUS_M = showcaseConfig.walk.bodyWidthM * 0.5; // 0.2 m
 export const SCORPION_BODY_LENGTH_M = 3.0;
 export const SCORPION_HIP_HEIGHT_M = 0.34;
-export const SCORPION_FEMUR_LENGTH_M = 1.12;
-export const SCORPION_TIBIA_LENGTH_M = 1.46;
+export const SCORPION_FEMUR_LENGTH_M = 1.26;
+export const SCORPION_TIBIA_LENGTH_M = 1.56;
 export const SCORPION_FIGHT_FLOOR_POS: readonly [number, number, number] = [
   SCORPION_FIGHT_POS[0],
   GALLERY_FLOOR_Y,
@@ -429,10 +429,10 @@ export class ScorpionRig {
       palmGroup.add(palmMesh);
       this.disposables.push(palmGeo);
 
-      // Articulated movable pincer finger (short thick powerful finger closing to point, Round 11 S09)
+      // Articulated movable pincer finger (thick toothed finger held open, Round 12 S09)
       const movableFingerGroup = new THREE.Group();
       markHeroPart(movableFingerGroup, `scorpion_claw_movable_${side}`);
-      movableFingerGroup.position.set(sideSign * 0.98, -0.15, 0.04);
+      movableFingerGroup.position.set(sideSign * 0.76, -0.22, 0.04);
       palmGroup.add(movableFingerGroup);
       const movGeo = buildClawMovableFingerGeometry(sideSign);
       const movMesh = makeHeroMesh(movGeo, this.materials.carapace, `scorpion_claw_movable_mesh_${side}`);
@@ -468,8 +468,8 @@ export class ScorpionRig {
     this.disposables.push(sharedFemurGeo, sharedTibiaGeo);
 
     const hipZ = [0.64, 0.16, -0.32, -0.78];
-    const restFootZ = [1.42, 0.82, 0.18, -0.44];
-    const restFootXMag = [1.40, 1.78, 2.16, 2.50];
+    const restFootZ = [1.46, 0.84, 0.20, -0.44];
+    const restFootXMag = [1.96, 2.36, 2.60, 2.54];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
@@ -1149,8 +1149,8 @@ export class ScorpionRig {
       const palmYaw = s * (0.56 - fold * 0.22);
       c.palmGroup.rotation.set(0.04, palmYaw, -s * (0.08 - fold * 0.06));
 
-      // Short thick movable pincer finger closing to a point (Round 11 S09)
-      c.movableFingerGroup.rotation.set(0, 0, -s * (0.32 - fold * 0.14 + work));
+      // Thick toothed movable pincer finger held open (Round 12 S09)
+      c.movableFingerGroup.rotation.set(0, 0, -s * (0.48 - fold * 0.16 + work));
     }
   }
 
