@@ -49,12 +49,13 @@ COLLAR_CHART = (96, 20)                # round 17: texels round the neck and acr
 UPPER_BODY_LIGHT_FLAT = 0.8            # round 17: how far the upper body's baked light is drawn toward one value
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 COLLAR_GRAIN = 0.13
+COLLAR_RELIEF18, COLLAR_STONE_DOME18, COLLAR_RELIEF_SOFT18 = 0.0, 0.40, 0.8   # round 18: the collar's relief: its strength (slope per unit of height step per texel), how high a stone's cushion stands of the rim's height, how soft (texels)
 INLAY_ROW = 0.011                                     # round 16: metres from one row of stones to the next
 INLAY_ROUND, INLAY_JOINT, INLAY_TONE, INLAY_GRAIN, INLAY_JOINT_DARK = 132, 0.14, 0.16, 0.10, 0.34   # round 16: the collar's small stones: how many round the neck, a joint's half width (of a stone), each stone's own tone, its grain, how dark a joint
 # round 15 (T-D: a deep polished gold: clear soft reflections, a darker bronze shade in the hollows, fine pits; no brush streaks or smudges)
 HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.40, 0.05   # metres off the skin where other skin is looked for, within what radius; how bronze a hollow goes; how much rougher
 BRONZE_SRGB8 = (96.0, 56.0, 22.0)
-PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.017, 0.0026, 0.00042, 0.20, 0.14, 0.4   # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
+PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.017, 0.0026, 0.0, 0.0, 0.0, 0.4   # round 18 (the lead: the chest pitted; T-D smooth): the pits' depth, tone and roughness are nought (0.00042, 0.20, 0.14 before)  #  # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
 HOLLOW_AO, COLLAR_GOLD_ROUGH_ADD8 = 0.30, 40       # how much less of the hall's even light a hollow takes; the collar's thin gold lines a little rougher than the body's gold (polished, they mirrored the dark hall and stood as brown lines; T-D's are bright)
 COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (78, 106, 212), (146, 112, 118), (106, 188, 236)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
 HEAD_EVEN, HEAD_FLAT = 0.25, 0.92          # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
@@ -416,6 +417,15 @@ Tg = val[:, 7:10].astype(np.float64)
 Tg -= (Tg * Ng).sum(1, keepdims=True) * Ng
 Tg /= np.maximum(np.linalg.norm(Tg, axis=1, keepdims=True), 1e-9)
 Bg = np.cross(Ng, Tg) * np.sign(val[:, 10:11].astype(np.float64))
+# round 18: which way the sheet's rows and columns run against the tangent and the bitangent (for relief written straight into the map)
+_Pi = np.full((RES, RES, 3), np.nan, np.float32); _Pi[rows, cols] = Pg
+_dr, _dc = _Pi[np.minimum(rows + 1, RES - 1), cols] - Pg, _Pi[rows, np.minimum(cols + 1, RES - 1)] - Pg
+_okr, _okc = np.isfinite(_dr[:, 0]) & (np.linalg.norm(_dr, axis=1) < 0.01), np.isfinite(_dc[:, 0]) & (np.linalg.norm(_dc, axis=1) < 0.01)
+_sr, _sc = (_dr * Bg).sum(1)[_okr], (_dc * Tg).sum(1)[_okc]
+UV_SGN_V, UV_SGN_U = float(np.sign(np.median(_sr))), float(np.sign(np.median(_sc)))
+log['map_axes'] = {'row_along_bitangent': UV_SGN_V, 'col_along_tangent': UV_SGN_U, 'share_rows_agree': float((np.sign(_sr) == UV_SGN_V).mean()), 'share_cols_agree': float((np.sign(_sc) == UV_SGN_U).mean())}
+print('map axes', log['map_axes'])
+del _Pi, _dr, _dc
 eps_h = 0.0015
 h0 = dish(Pg)
 k_h = HAMMER_DEPTH / eps_h * np.where(head_t | neck_t, HAMMER_ON_FACE, 1.0)      # round 16: the neck is planished as fine as the face (the blows stood on it as knots)
@@ -813,6 +823,7 @@ def coverage(U, I, res, ss=4):
 
 stone_w = np.zeros((RES, RES), np.float32)                        # round 12: how much of each texel the collar's stones cover (a band's edge was cut texel by texel and stood as saw teeth against the gold)
 stone_a = np.zeros((RES, RES, 3), np.float32)
+joint_img = np.zeros((RES, RES), np.float32)                     # round 18: how near a joint each of the collar's stone texels lies
 coll_jobs = []                                                    # (rows, cols, exact, albedo, orm): a band's texels that only lie near it are written first, then every band's own
 for k_, tm_ in col_parts[1:]:                                     # texels (written in one go, a band's margin ate into its neighbour's edge and the bands' edges stood as saw teeth)
     d_ = prims[k_]
@@ -839,6 +850,7 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
             h_in = 2 * np.modf(np.abs(np.sin(cell_in * 12.9898 + row_in * 4.1414 + 78.233 * (len(coll_jobs) + 1)) * 43758.5453))[0] - 1
             j_in = np.maximum(np.clip(1 - np.minimum(f_in, 1 - f_in) / INLAY_JOINT, 0, 1), np.clip(1 - np.minimum(fr_in, 1 - fr_in) / INLAY_JOINT, 0, 1))
             tone_in = 1 + INLAY_TONE * h_in + INLAY_GRAIN * sp - INLAY_JOINT_DARK * j_in
+            joint_img[r_, c2_] = j_in
         coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(np.array(stone)[None] * (tone_in if own_band else 1 + 0.12 * sp)[:, None], 0, 255).astype(np.uint8), (235, COLLAR_STONE_ROUGH8, 0)))
         if d_['POSITION'][d_['I'][tm_ & (tl_ == c_)]][:, :, 1].min() > bt_ - 0.80:        # the collar's own bands (not the robe's)
             tmp_ = np.zeros((RES, RES, 3), np.float32)
@@ -870,6 +882,23 @@ alb[er_, ec_, :3] = np.clip(stone_a[er_, ec_] + (1 - ws_) * gold_img[er_, ec_], 
 orm[er_, ec_, :3] = np.clip(ws_ * np.array((235, COLLAR_STONE_ROUGH8, 0))[None] + (1 - ws_) * np.array(coll_gold_orm)[None], 0, 255).astype(np.uint8)
 log['collar_edges'] = {'texels_shared_by_cover': int(len(er_))}
 log['collar_paint'] = {'stone_texels': int(n_coll_tex), 'gold_texels': int(len(r_)), 'gold_srgb8': gold_aged.tolist()}
+# round 18 (the lead: inlaid cells with raised gold rims; his: smooth level bands): relief on the collar, written into its own map: the gold lines
+# between the bands stand up, and each stone lies in its cell as a low cushion with its joints sunk
+from scipy.ndimage import gaussian_filter, binary_erosion
+_inc = gold_in | (stone_w > 0)
+_sw = np.clip(stone_w, 0, 1)
+_H = np.where(_inc, (1 - _sw) + _sw * COLLAR_STONE_DOME18 * (1 - joint_img), 0).astype(np.float32)
+_Hs = gaussian_filter(_H, COLLAR_RELIEF_SOFT18) / np.maximum(gaussian_filter(_inc.astype(np.float32), COLLAR_RELIEF_SOFT18), 1e-6)
+_gc, _gr = np.zeros_like(_Hs), np.zeros_like(_Hs)
+_gc[:, 1:-1] = (_Hs[:, 2:] - _Hs[:, :-2]) / 2
+_gr[1:-1] = (_Hs[2:] - _Hs[:-2]) / 2
+_okc18 = binary_erosion(_inc, iterations=2)
+_nx, _ny = -COLLAR_RELIEF18 * _gc * UV_SGN_U, -COLLAR_RELIEF18 * _gr * UV_SGN_V
+_nz = 1 / np.sqrt(1 + _nx ** 2 + _ny ** 2)
+_rr, _cc = np.nonzero(_okc18)
+nrm[_rr, _cc, :3] = np.clip(np.stack([_nx * _nz, _ny * _nz, _nz], -1)[_rr, _cc] * 127.5 + 127.5, 0, 255).astype(np.uint8)
+log['collar_relief'] = {'texels': int(len(_rr)), 'steepest_deg': float(np.degrees(np.arctan(np.hypot(_nx, _ny)[_rr, _cc].max()))), 'strength': COLLAR_RELIEF18, 'stone_dome': COLLAR_STONE_DOME18}
+print('collar relief', log['collar_relief'])
 # round 17 (the collar's edge stood in dark and light teeth over the shoulders, in clay too): the collar's baked light lay on islands a texel or two
 # wide between other parts' islands, so its texels held other places' light. The collar's islands are laid as ONE chart on an empty place of the
 # sheets (round the neck by direction, across by distance from the neck's line), and its light is laid there anew from the old sheets, evened.

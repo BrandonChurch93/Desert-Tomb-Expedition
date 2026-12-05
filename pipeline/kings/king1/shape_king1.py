@@ -76,7 +76,7 @@ DISC_FORWARD = 0.21                                  # metres: both discs stand 
 TD_DISC_OUT, TD_DISC_DOWN = 0.110, 0.266             # T-D: a disc's middle from the middle line, and down from the crown's tips, of the height
 HAND_LENGTH, HAND_BEND, WAND_FOOT = 0.150, (0.10, 0.45, 0.0), 0.095   # metres from the wrist's end to the fist's middle; how the hand is bent from the forearm's line (forward, up); how far the wand's foot runs on under the fist's middle
 HAND_CUT = 0.225                                     # metres along the skin from the grip: the old hand's triangles nearer than this go (the wrist is at 0.225)
-BAND_LENGTH, BAND_OFF, BAND_NS = 0.056, 0.0020, 28      # round 12: the wrist band: its length along the forearm, how far it stands off the skin's farthest reach, its points round
+BAND_LENGTH, BAND_OFF, BAND_NS = 0.056, 0.0004, 28      # round 12: the wrist band: its length along the forearm, how far it stands off the skin's farthest reach, its points round
 BACK_PLATE = 0.100                    # round 16: metres, the length of the hand's back along the fingers' line
 BACK_PAST_WAND = 0.030                # round 16: metres the back of the hand runs on past the wand to the knuckles
 WRIST_IN_SLEEVE = 0.93                 # round 17: the hand's section at the wrist's end, of the wrist's radius
@@ -95,6 +95,7 @@ MOUTH_SMALL18, MOUTH_CORNER_UP18, MOUTH_CORNER_EASE18, BALL_FORWARD18, BALL_DOME
 LID_DROP18, LID_LOWER_UP18 = 0.0075, 0.0030
 MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0070
 JAW_RISE18 = 0.030
+SLEEVE_REACH_PCT18 = 55                              # round 18 (T-D: wrists bare): the sleeve at the wrist lies at the skin's middling reach in each direction, not its farthest (it stood off the forearm as a cuff)
 MOUTH_PIT_FILL18 = 0.004
 LID_OUTER18 = 0.7                                    # round 18: the upper lid's fall grows by this share toward the temple (T-D: level almond eyes)
 WRIST_SLIM, WRIST_SLIM_REACH = 0.25, 0.30           # round 15: how much slimmer the forearm is at the wrist, and over what length up the forearm that fades
@@ -538,7 +539,7 @@ for k, (stick_c, disc_c, a_old) in enumerate(fan_parts):
         q2_ = q2_ - c2_
         ph_, rh_ = np.arctan2(q2_[:, 1], q2_[:, 0]), np.linalg.norm(q2_, axis=1)
         dph_ = np.abs((ph_[None, :] - th_b[:, None] + np.pi) % (2 * np.pi) - np.pi)
-        r_ = np.array([rh_[dph_[j_] < np.radians(24)].max() if (dph_[j_] < np.radians(24)).any() else np.percentile(rh_, 90) for j_ in range(BAND_NS)])
+        r_ = np.array([np.percentile(rh_[dph_[j_] < np.radians(24)], SLEEVE_REACH_PCT18) if (dph_[j_] < np.radians(24)).any() else np.percentile(rh_, 90) for j_ in range(BAND_NS)])
         for _ in range(2):
             r_ = 0.25 * np.roll(r_, 1) + 0.5 * r_ + 0.25 * np.roll(r_, -1)
         r_st.append(np.concatenate([r_, c2_]))
