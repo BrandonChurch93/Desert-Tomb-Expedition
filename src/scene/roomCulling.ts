@@ -261,3 +261,29 @@ export function applyRoomVisibility(
   }
   return result;
 }
+
+/**
+ * Tracks nested `renderer.render(scene, camera)` calls (such as a CubeCamera capture fired from a mesh's
+ * `onBeforeRender` mid-frame) so that room culling applied for an inner camera is restored to the enclosing camera
+ * immediately when the inner render finishes, before the outer render draws its remaining meshes.
+ */
+export function createRoomCullStack<TCamera>(apply: (camera: TCamera) => void): {
+  onBeforeRender: (camera: TCamera) => void;
+  onAfterRender: () => void;
+  depth: () => number;
+} {
+  const stack: TCamera[] = [];
+  return {
+    onBeforeRender(camera: TCamera) {
+      stack.push(camera);
+      apply(camera);
+    },
+    onAfterRender() {
+      stack.pop();
+      if (stack.length > 0) {
+        apply(stack[stack.length - 1]!);
+      }
+    },
+    depth: () => stack.length,
+  };
+}
