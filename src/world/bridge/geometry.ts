@@ -622,7 +622,7 @@ export function buildBridgeGeometry(
           const wy = pos.getY(i) + centre[1];
           const wz = pos.getZ(i) + centre[2];
           // 1 UV tile = 1.45 m in Z x 1.45 m in Y (5 courses per tile -> 0.29 m course height, matching S06's smaller ashlar!)
-          uv.setXY(i, (wz + 65.0) / 2.18, (wy + 15.5) / 2.18);
+          uv.setXY(i, (wz + 65.0) / 2.30, (wy + 15.5) / 2.30);
         }
         uv.needsUpdate = true;
       }
@@ -641,7 +641,7 @@ export function buildBridgeGeometry(
         for (let i = 0; i < pos.count; i++) {
           const wx = pos.getX(i);
           const wy = pos.getY(i) - 5.70;
-          uv.setXY(i, (wx + 2.75) / 2.18, (wy + 15.5) / 2.18);
+          uv.setXY(i, (wx + 2.75) / 2.30, (wy + 15.5) / 2.30);
         }
         uv.needsUpdate = true;
       }
@@ -667,7 +667,7 @@ export function buildBridgeGeometry(
         for (let i = 0; i < sPos.count; i++) {
           const wy = sPos.getY(i) - 0.95;
           const wz = sPos.getZ(i) - 52.88;
-          sUv.setXY(i, (wz + 65.0) / 2.18, (wy + 15.5) / 2.18);
+          sUv.setXY(i, (wz + 65.0) / 2.30, (wy + 15.5) / 2.30);
         }
         sUv.needsUpdate = true;
       }
@@ -696,7 +696,7 @@ export function buildBridgeGeometry(
             }
             const wx = lx + side * 2.075;
             const wy = ly + cy;
-            uv.setXY(i, (wx + 2.75) / 2.18, (wy + 15.5) / 2.18);
+            uv.setXY(i, (wx + 2.75) / 2.30, (wy + 15.5) / 2.30);
           }
           box.computeVertexNormals();
           uv.needsUpdate = true;

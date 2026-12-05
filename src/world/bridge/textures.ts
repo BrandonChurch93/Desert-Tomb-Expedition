@@ -383,10 +383,10 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       darkPatch * 0.50 -
       edgeShadow * 0.72 +
       paleScuff;
-    // Warm tan-brown worn limestone slabs (S06: D1 L~48 C~19 h~58 deg, D2 L~62 C~21 h~63 deg)
-    out[0] = 198 * base + (fine - 0.5) * 5;
-    out[1] = 168 * base + (fine - 0.5) * 5;
-    out[2] = 140 * base + (fine - 0.5) * 4;
+    // Dusty muted tan-brown worn limestone slabs (S06: D1 L~48 C~19 h~58 deg, D2 L~62 C~21 h~63 deg)
+    out[0] = 218 * base + (fine - 0.5) * 5;
+    out[1] = 206 * base + (fine - 0.5) * 5;
+    out[2] = 192 * base + (fine - 0.5) * 4;
     return {
       roughness: Math.min(0.98, 0.84 + fine * 0.06 + stain * 0.08),
       height: Math.max(0.32, 0.78 + (mottling - 0.5) * 0.08 + (grain - 0.5) * 0.06 - gougeDepth - edgeShadow * 0.4),
@@ -547,9 +547,9 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       Math.hypot(u - 0.18, v - 0.24) < 0.04
     ) {
       const wear = 0.84 + grain * 0.20;
-      out[0] = 34 * wear + (micro - 0.5) * 6;
-      out[1] = 30 * wear + (micro - 0.5) * 5;
-      out[2] = 24 * wear + (micro - 0.5) * 4;
+      out[0] = 24 * wear + (micro - 0.5) * 5;
+      out[1] = 20 * wear + (micro - 0.5) * 4;
+      out[2] = 16 * wear + (micro - 0.5) * 3;
       return { roughness: 0.56 + micro * 0.14, height: 0.46 + grain * 0.14 };
     }
 
@@ -559,10 +559,10 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       const bevel = Math.min(1, rad / 0.22);
       const collarRing = rad > 0.204 ? 1.0 : 0.0;
       const dome = (1.02 - bevel * 0.14 - collarRing * 0.24) * (0.94 + grain * 0.10);
-      out[0] = 166 * dome;
-      out[1] = 148 * dome;
-      out[2] = 88 * dome;
-      return { roughness: 0.34 + grain * 0.08 + collarRing * 0.14, height: collarRing > 0 ? 0.40 : 0.82 - bevel * 0.10 };
+      out[0] = 138 * dome;
+      out[1] = 116 * dome;
+      out[2] = 62 * dome;
+      return { roughness: 0.36 + grain * 0.08 + collarRing * 0.14, height: collarRing > 0 ? 0.40 : 0.82 - bevel * 0.10 };
     }
 
     // Wide pale grey honed cutting edge band along outer crescent (rad > 0.865 -> ~13.5% of blade radius, NOT gold — S06)
@@ -571,9 +571,9 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       const edgeT = Math.min(1, (rad - 0.865) / 0.135);
       const bevelLine = rad < 0.878 ? 0.78 : 1.0;
       const polish = (0.88 + edgeT * 0.10 + (micro - 0.5) * 0.04) * bevelLine;
-      out[0] = 172 * polish;
-      out[1] = 176 * polish;
-      out[2] = 174 * polish;
+      out[0] = 126 * polish;
+      out[1] = 130 * polish;
+      out[2] = 128 * polish;
       return { roughness: 0.28 - edgeT * 0.04 + micro * 0.04, height: 0.74 - edgeT * 0.14 };
     }
 
@@ -585,25 +585,25 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const darkGroove = inRayBand && rayPhase < grooveW ? 1.0 - rayPhase / grooveW : 0.0;
     const catchBevel = inRayBand && rayPhase > 1.0 - grooveW * 1.1 ? (rayPhase - (1.0 - grooveW * 1.1)) / (grooveW * 1.1) : 0.0;
 
-    // Hammered aged olive-brass middle tone (not dark lacquered brown!)
+    // Hammered aged olive-brass middle tone (one aged metal, engraved rays)
     const dent = micro < 0.14 && grain < 0.44 ? (0.14 - micro) * 0.9 : 0.0;
     const patinaVar = 0.88 + grain * 0.20 - dent * 0.10;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.52) * 0.14;
-    const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.12);
+    const edgeDark = 1.0 - Math.max(0, rad - 0.52) * 0.18;
+    const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.20);
 
-    const baseR = 132 * k;
-    const baseG = 118 * k;
-    const baseB = 72 * k;
-    const bevelR = 160 * (0.94 + grain * 0.06);
-    const bevelG = 144 * (0.94 + grain * 0.06);
-    const bevelB = 90 * (0.94 + micro * 0.06);
-    const bevelMix = catchBevel * 0.30;
+    const baseR = 84 * k;
+    const baseG = 72 * k;
+    const baseB = 42 * k;
+    const bevelR = 132 * (0.94 + grain * 0.06);
+    const bevelG = 114 * (0.94 + grain * 0.06);
+    const bevelB = 64 * (0.94 + micro * 0.06);
+    const bevelMix = catchBevel * 0.50;
     out[0] = baseR * (1 - bevelMix) + bevelR * bevelMix;
     out[1] = baseG * (1 - bevelMix) + bevelG * bevelMix;
     out[2] = baseB * (1 - bevelMix) + bevelB * bevelMix;
     return {
-      roughness: (0.44 + micro * 0.08 + dent * 0.06) * (1 - bevelMix) + 0.34 * bevelMix,
-      height: 0.50 + grain * 0.08 + catchBevel * 0.10 - darkGroove * 0.10 - dent * 0.08,
+      roughness: (0.46 + micro * 0.08 + dent * 0.06) * (1 - bevelMix) + 0.32 * bevelMix,
+      height: 0.50 + grain * 0.08 + catchBevel * 0.14 - darkGroove * 0.12 - dent * 0.08,
     };
   });
   bladeBronze.map.flipY = false;

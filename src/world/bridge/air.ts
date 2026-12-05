@@ -72,8 +72,8 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       float dSun = length(vec2((vUv.x - 0.5) * 2.4, (vUv.y - 0.54) * 2.4));
       float sunClear = smoothstep(0.18, 0.64, dSun);
       float hazeShape = clamp(rayEnvelope * (0.52 + 0.48 * sunClear), 0.0, 1.0);
-      vec3 lowCol = vec3(0.96, 0.72, 0.44);
-      vec3 highCol = vec3(1.00, 0.82, 0.56);
+      vec3 lowCol = vec3(0.95, 0.68, 0.40);
+      vec3 highCol = vec3(1.00, 0.78, 0.52);
       vec3 col = mix(lowCol, highCol, smoothstep(0.16, 0.86, vUv.y));
       float alpha = hazeShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
       if (alpha < 0.002) discard;
