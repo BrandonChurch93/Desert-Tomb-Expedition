@@ -519,6 +519,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
    * The walk, look on: the look's light eased toward the walk's own as the walker nears Area 1's line, so that the
    * lights do not jump there (k 1 = the look whole, 0 = sun and sky at the walk's values, the sun's shadows faded out).
    */
+  // where the look's sun stands now (the look's own place; nearer the walk's while the walk eases the light)
+  const lookSunNow = lookSunPos.clone();
   const setLookBlend = (k: number): void => {
     if (!lookOn) return;
     const t = Math.min(1, Math.max(0, k));
@@ -526,7 +528,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     sunLight.intensity = CAMP_LIGHT_SPEC.sun.strength + (CAMP_LIGHT_SPEC.look.sun.strength - CAMP_LIGHT_SPEC.sun.strength) * t;
     sunLight.shadow.intensity = t;
     // the sun's place eases too (its shadows are fading out meanwhile), so that lit and shaded sides do not flip at the line
-    sunLight.position.copy(walkSunPos).lerp(lookSunPos, t);
+    lookSunNow.copy(walkSunPos).lerp(lookSunPos, t);
+    sunLight.position.copy(lookSunNow);
     skyLight.color.copy(walkSkyColor).lerp(lookSkyColor, t);
     skyLight.groundColor.copy(walkGroundColor).lerp(lookGroundColor, t);
     skyLight.intensity = CAMP_LIGHT_SPEC.sky.strength + (CAMP_LIGHT_SPEC.look.sky.strength - CAMP_LIGHT_SPEC.sky.strength) * t;
@@ -534,6 +537,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   };
   const setLook = (on: boolean, keepForms = false): void => {
     const keep = keepForms && !on;
+    if (on) lookSunNow.copy(lookSunPos);
     if (on === lookOn && keep === formsKept) return;
     lookOn = on;
     formsKept = keep;
@@ -577,7 +581,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const sunUp = new THREE.Vector3().crossVectors(sunSide, sunDir).normalize();
   const setSunSample = (index: number, count: number): void => {
     if (!lookOn) return;
-    sunLight.position.copy(lookSunPos);
+    sunLight.position.copy(lookSunNow);
     if (count <= 1) return;
     const r = Math.tan(CAMP_LOOK.sunSoftDeg * DEG2RAD) * sunDist * Math.sqrt((index + 0.5) / count);
     const a = index * 2.399963;
