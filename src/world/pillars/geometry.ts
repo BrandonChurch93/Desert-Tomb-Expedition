@@ -516,42 +516,41 @@ export function buildPillarsGeometry(
   const stoneworkGeom = mergeGeometryParts(stoneParts);
 
   // Dark weathered 3D stacked stone ashlar jamb blocks lining the Area 4 -> Area 5 far door frame & reveal
-  // Covers both the front jamb surround (x = +/-1.36..2.02, z = -52.75..-53.02) and the inner reveal (z = -54.02..-52.75)
+  // 6 tall solid shadowed courses with tight dry-laid seams (no black slots) and full-depth dark casing (no orange-red wall strip)
   const jambParts: GeometryPart[] = [];
-  const jambCourses = 12;
+  const jambCourses = 6;
   const jambMinY = -3.5;
-  const jambCourseH = 4.9 / jambCourses; // ~0.408 m per coarse stone block
+  const jambCourseH = 4.9 / jambCourses; // ~0.817 m tall weathered stone blocks (matching S06 foreground jambs)
   for (const side of [-1, 1]) {
-    // Dark mortar backing behind the stacked jamb blocks
+    // Full-depth solid dark stone casing behind & around the reveal (x = +/-1.36..2.22, z = -54.04..-52.72)
     jambParts.push({
-      geometry: new THREE.BoxGeometry(0.60, 6.0, 0.20),
-      matrix: makeTransform(side * 1.70, -0.5, -52.90),
+      geometry: new THREE.BoxGeometry(0.86, 6.0, 1.32),
+      matrix: makeTransform(side * 1.79, -0.5, -53.38),
     });
     for (let row = 0; row < jambCourses; row++) {
       const cy = jambMinY + (row + 0.5) * jambCourseH;
-      const stagger = (row & 1) === 0 ? 0.0 : 0.18;
-      // Two staggered dark ashlar blocks spanning the full doorway reveal (z = -54.02 .. -52.75), proud to x = +/-1.36
-      const splitZ = -53.46 + stagger;
+      const stagger = (row & 1) === 0 ? -0.10 : 0.14;
+      const splitZ = -53.44 + stagger;
       const segs: ReadonlyArray<[number, number]> = [
-        [-54.02, splitZ - 0.010],
-        [splitZ + 0.010, -52.75],
+        [-54.04, splitZ - 0.004],
+        [splitZ + 0.004, -52.72],
       ];
       for (let s = 0; s < segs.length; s++) {
         const [z0, z1] = segs[s];
         const depthZ = z1 - z0;
         const cz = (z0 + z1) * 0.5;
-        const relief = 0.016 + ((row * 7 + s * 13 + (side > 0 ? 5 : 0)) % 5) * 0.005;
-        const bw = 0.14 + relief;
+        const relief = 0.012 + ((row * 7 + s * 13 + (side > 0 ? 5 : 0)) % 4) * 0.004;
+        const bw = 0.16 + relief;
         jambParts.push({
-          geometry: new THREE.BoxGeometry(bw, jambCourseH - 0.015, depthZ),
+          geometry: new THREE.BoxGeometry(bw, jambCourseH - 0.005, depthZ),
           matrix: makeTransform(side * (1.425 - relief * 0.5), cy, cz),
         });
       }
-      // Front quoin block wrapping the Area-4-facing jamb pilaster (x = +/-1.36..2.02, z = -52.75)
-      const quoinW = (row & 1) === 0 ? 0.64 : 0.58;
+      // Front quoin block wrapping the Area-4-facing jamb pilaster
+      const quoinW = (row & 1) === 0 ? 0.66 : 0.60;
       jambParts.push({
-        geometry: new THREE.BoxGeometry(quoinW, jambCourseH - 0.015, 0.24),
-        matrix: makeTransform(side * (1.36 + quoinW * 0.5), cy, -52.86),
+        geometry: new THREE.BoxGeometry(quoinW, jambCourseH - 0.005, 0.24),
+        matrix: makeTransform(side * (1.355 + quoinW * 0.5), cy, -52.84),
       });
     }
   }

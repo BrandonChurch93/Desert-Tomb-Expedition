@@ -18,7 +18,6 @@ import {
   BRIDGE_BUDGET,
   BRIDGE_DECK_SPEC,
   BRIDGE_DEFAULT_SEED,
-  BRIDGE_FAR_DOOR_OPEN_DEFAULT,
   BRIDGE_FIRES,
   BRIDGE_LIGHTING,
   BRIDGE_PLANKS,
@@ -75,8 +74,6 @@ export interface BridgeUnitResult {
   readonly dispose: () => void;
   readonly getBudgetStats: () => BridgeBudgetStats;
   readonly setFiresLit: (litFlags: readonly boolean[], timeS?: number) => void;
-  /** Sets how far the two gilded far-door leaves stand open: 0 = shut (S06), 1 = swung back against the jambs. */
-  readonly setFarDoorOpen: (open01: number) => void;
   /**
    * Settles once the Blender-made parts (public/assets/bridge_keyroom) are on: true if they were put on,
    * false if the unit stays as built in code (no window, a failed fetch, a missing node).
@@ -122,7 +119,6 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   }
   group.add(geom.pullChainGroup);
   group.add(geom.deckGroup);
-  group.add(geom.farDoorLeftPivot, geom.farDoorRightPivot);
   for (const rig of geom.bladeRigs) {
     group.add(rig.pivotGroup);
   }
@@ -445,22 +441,6 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   };
 
   let lastTimeS = 0;
-  let farDoorOpen01 = BRIDGE_FAR_DOOR_OPEN_DEFAULT;
-
-  const applyFarDoor = (): void => {
-    const override = (globalThis as { __DTE_BRIDGE_FAR_DOOR_OPEN__?: number })
-      .__DTE_BRIDGE_FAR_DOOR_OPEN__;
-    const open = typeof override === 'number' ? Math.max(0, Math.min(1, override)) : farDoorOpen01;
-    // 0 = shut flush across doorway (S06); 1 = swung ~102 deg back into the keyroom doorway reveal against the jambs
-    const angle = open * 1.78;
-    geom.farDoorLeftPivot.rotation.y = angle;
-    geom.farDoorRightPivot.rotation.y = -angle;
-  };
-
-  const setFarDoorOpen = (open01: number): void => {
-    farDoorOpen01 = Math.max(0, Math.min(1, open01));
-    applyFarDoor();
-  };
 
   const update = (t: number): void => {
     const tOverride = (globalThis as { __DTE_BRIDGE_TIME_OVERRIDE__?: number })
@@ -472,7 +452,6 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     }
     applyFires(evalT);
     applyDustMotes(evalT);
-    applyFarDoor();
     keepClay();
   };
 
@@ -495,9 +474,6 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
           geom.bladeRigs[i].pivotGroup.updateMatrixWorld(true);
         }
       }
-      applyFarDoor();
-      geom.farDoorLeftPivot.updateMatrixWorld(true);
-      geom.farDoorRightPivot.updateMatrixWorld(true);
       keepClay();
     };
   }
@@ -574,14 +550,6 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               const m = geom.allMeshes.find((x) => x.name === keepName);
               if (m) m.visible = true;
             }
-            // Keep our Round 7 hinged gilded far-door leaves visible (applyBridgeBlender hides 'bridge_far_door_gilded')
-            geom.farDoorLeftPivot.traverse((o) => {
-              o.visible = true;
-            });
-            geom.farDoorRightPivot.traverse((o) => {
-              o.visible = true;
-            });
-            applyFarDoor();
             keepClay();
             return true;
           })
@@ -618,7 +586,6 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     dispose,
     getBudgetStats: () => budgetStats,
     setFiresLit,
-    setFarDoorOpen,
   };
 }
 
@@ -629,7 +596,6 @@ export {
   BRIDGE_BUDGET,
   BRIDGE_DECK_SPEC,
   BRIDGE_DEFAULT_SEED,
-  BRIDGE_FAR_DOOR_OPEN_DEFAULT,
   BRIDGE_FIRES,
   BRIDGE_PLANKS,
   BRIDGE_S06_FIRES_LIT,

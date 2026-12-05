@@ -67,8 +67,8 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
     bumpScale: 0.055,
-    color: 0x524a40,
-    roughness: 0.92,
+    color: 0x26211c,
+    roughness: 0.94,
     metalness: 0.02,
   });
 

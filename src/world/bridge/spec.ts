@@ -64,11 +64,6 @@ export interface BridgeFireSpec {
 export const BRIDGE_AREA_ID = '5';
 export const BRIDGE_UNIT = 'bridge';
 export const BRIDGE_DEFAULT_SEED = 505;
-/**
- * How far the two gilded far-door leaves stand open:
- * 0 = shut (matching S06), 1 = swung back against the doorway jambs (world default so the walk is untouched).
- */
-export const BRIDGE_FAR_DOOR_OPEN_DEFAULT = 1;
 
 export const BRIDGE_BOUNDS = {
   min: [-2.75, -15.5, -65.0] as const,
@@ -173,16 +168,16 @@ export const BRIDGE_PLANKS: readonly BridgePlankSpec[] = Array.from(
   },
 );
 
-const BLADE_CHAIN_LENGTH = 7.45;
+const BLADE_CHAIN_LENGTH = 3.5;
 const BLADE_MAX_SWING = 1.75;
-const BLADE_MAX_ANGLE_RAD = Math.asin(BLADE_MAX_SWING / BLADE_CHAIN_LENGTH); // ~0.2371 rad (~13.59 deg)
+const BLADE_MAX_ANGLE_RAD = Math.asin(BLADE_MAX_SWING / BLADE_CHAIN_LENGTH); // Math.PI / 6 (30.00 deg)
 
 export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
   {
     id: 'bridge_pendulum_0',
     index: 0,
     z: -57.4,
-    pivotY: 4.5,
+    pivotY: 0.55,
     chainLength: BLADE_CHAIN_LENGTH,
     restCentreY: -2.95,
     width: 1.5,
@@ -197,7 +192,7 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     id: 'bridge_pendulum_1',
     index: 1,
     z: -58.9,
-    pivotY: 4.5,
+    pivotY: 0.55,
     chainLength: BLADE_CHAIN_LENGTH,
     restCentreY: -2.95,
     width: 1.5,
@@ -212,7 +207,7 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     id: 'bridge_pendulum_2',
     index: 2,
     z: -60.4,
-    pivotY: 4.5,
+    pivotY: 0.55,
     chainLength: BLADE_CHAIN_LENGTH,
     restCentreY: -2.95,
     width: 1.5,
@@ -227,7 +222,7 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     id: 'bridge_pendulum_3',
     index: 3,
     z: -61.9,
-    pivotY: 4.5,
+    pivotY: 0.55,
     chainLength: BLADE_CHAIN_LENGTH,
     restCentreY: -2.95,
     width: 1.5,
