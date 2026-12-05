@@ -209,10 +209,10 @@ function createFootDustTexture(): THREE.DataTexture {
           g = Math.round(255 * (0.22 + 0.09 * shade));
           b = Math.round(255 * (0.16 + 0.07 * shade));
         } else {
-          // Warm pale desert-sand billow calibrated to S09 foot dust (L* ~ 45, C* ~ 31, h ~ 55 deg; Round 18)
-          r = Math.round(255 * Math.min(1, 0.80 + 0.20 * shade));
-          g = Math.round(255 * Math.min(1, 0.65 + 0.18 * shade));
-          b = Math.round(255 * Math.min(1, 0.50 + 0.16 * shade));
+          // Warm desert-sand billow calibrated to S09 foot dust (L* ~ 44.9, C* ~ 31.3, h ~ 56 deg; Round 18)
+          r = Math.round(255 * Math.min(1, 0.88 + 0.12 * shade));
+          g = Math.round(255 * Math.min(1, 0.64 + 0.14 * shade));
+          b = Math.round(255 * Math.min(1, 0.49 + 0.12 * shade));
         }
       }
       const idx = (y * width + x) * 4;
@@ -313,11 +313,11 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   ) => {
     const sideSign = fx < 0 ? -1 : 1;
     const specs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-      // (dx, dz, halfW, height, yawRad, alpha) — soft billowing clouds rising gently around each planted foot
-      [sideSign * 0.14,  0.16, 0.96, 1.16,  sideSign * 0.14, 0.78],
-      [sideSign * 0.38, -0.08, 0.88, 1.00, -sideSign * 0.42, 0.68],
-      [-sideSign * 0.12,  0.06, 0.82, 0.92,  sideSign * 0.34, 0.64],
-      [sideSign * 0.24,  0.26, 0.78, 1.28,  sideSign * 0.70, 0.56],
+      // (dx, dz, halfW, height, yawRad, alpha) — soft billowing clouds rising around & between planted feet
+      [ sideSign * 0.04,  0.16, 1.18, 1.20,  sideSign * 0.14, 0.84],
+      [ sideSign * 0.28, -0.06, 1.08, 1.04, -sideSign * 0.42, 0.76],
+      [-sideSign * 0.44,  0.08, 1.10, 0.98,  sideSign * 0.32, 0.76],
+      [-sideSign * 0.12,  0.24, 1.00, 1.26,  sideSign * 0.68, 0.68],
     ];
     for (let k = 0; k < specs.length; k++) {
       const [dx, dz, halfW, h, yaw, alpha] = specs[k];
