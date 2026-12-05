@@ -1909,6 +1909,8 @@ def build():
         b0 = top_fist - d * 0.020  # the blade rises out of the fist
         L = (tip - b0).length
         bw = 0.5 * BLADE_W * H
+        # pass M, point 3: the blade's measures, by code (the guard's upper face lies 0.026 m over the fist's top)
+        print(f"[king7] pass M: MEASURE blade {side}: from the guard's upper face to the tip {((tip - top_fist).length - 0.026) / H:.4f} H; greatest width {BLADE_W:.4f} H at {BLADE_PEAK:.2f} of its length; guard across {BLADE_GUARD * BLADE_W:.4f} H")
         secs = []
         # round 16: a leaf with curved edges (the lead, beside the sheet: ours read as wedges with straight edges). The foot is
         # narrower (0.60 of the greatest breadth, 0.74 before), the blade swells to its greatest breadth at 0.34 of its length
