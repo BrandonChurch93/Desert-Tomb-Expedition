@@ -339,12 +339,12 @@ def make_aged_brass_mat(name="mat_aged_brass", gain=1.0):
     ao.samples = 12
     ao.inputs["Distance"].default_value = 0.018
 
-    # Aged antique yellow-brass base calibrated so under warm firelight Lab hue matches T-A's 76.8 deg within 10 deg
+    # Aged antique yellow-brass base calibrated so under #ff9838 firelight Lab hue lands in 70..90 deg, C* > 25, L* < 60 (never pale cream!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.24
-    ramp.color_ramp.elements[0].color = (min(1.0, 0.088 * gain), min(1.0, 0.082 * gain), min(1.0, 0.024 * gain), 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.110 * gain), min(1.0, 0.104 * gain), min(1.0, 0.018 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.82
-    ramp.color_ramp.elements[1].color = (min(1.0, 0.220 * gain), min(1.0, 0.206 * gain), min(1.0, 0.058 * gain), 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.255 * gain), min(1.0, 0.235 * gain), min(1.0, 0.040 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     mix_tarn = nt.nodes.new("ShaderNodeMix")
@@ -361,17 +361,17 @@ def make_aged_brass_mat(name="mat_aged_brass", gain=1.0):
     nt.links.new(ao.outputs["Color"], mix_ao.inputs["B"])
     nt.links.new(mix_ao.outputs["Result"], bsdf.inputs["Base Color"])
 
-    # Tarnished patches are less metallic & rougher than bare aged brass
+    # Tarnished dull antique brass: moderate metallic & dull roughness so collar never clips to pale yellow-cream
     met_mix = nt.nodes.new("ShaderNodeMix")
     met_mix.data_type = "FLOAT"
-    met_mix.inputs["A"].default_value = 0.78
-    met_mix.inputs["B"].default_value = 0.18
+    met_mix.inputs["A"].default_value = 0.52
+    met_mix.inputs["B"].default_value = 0.16
     nt.links.new(tarn_mask.outputs["Color"], met_mix.inputs["Factor"])
     nt.links.new(met_mix.outputs["Result"], bsdf.inputs["Metallic"])
 
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.42
-    r_map.inputs["To Max"].default_value = 0.76
+    r_map.inputs["To Min"].default_value = 0.52
+    r_map.inputs["To Max"].default_value = 0.80
     nt.links.new(tarnish.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
@@ -404,12 +404,12 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     vor.inputs["Scale"].default_value = 84.0
     nt.links.new(pos, vor.inputs["Vector"])
 
-    # Dark hammered gunmetal iron base (catches firelight clearly over dark oil-soaked canvas, T-A)
+    # Very dark hammered forged iron straps (stay under L* 15 against flame-lit tan cloth L* 25..45, T-A)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[0].color = (min(1.0, 0.045 * gain), min(1.0, 0.044 * gain), min(1.0, 0.046 * gain), 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.016 * gain), min(1.0, 0.016 * gain), min(1.0, 0.018 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (min(1.0, 0.130 * gain), min(1.0, 0.125 * gain), min(1.0, 0.122 * gain), 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.044 * gain), min(1.0, 0.042 * gain), min(1.0, 0.042 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     # Rusty edges along strap borders & rivet seats (Pointiness + noise)
@@ -505,14 +505,14 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     nt.links.new(mix_w.outputs["Result"], mix_tex.inputs["A"])
     nt.links.new(stain.outputs["Fac"], mix_tex.inputs["B"])
 
-    # Dark oil-soaked olive-brown coarse canvas matching T-A (heavily soot-darkened, NOT pale beige!)
+    # Warm tan charred coarse cloth between the dark iron straps (reads L* 25..45 in flame light against straps < 15, T-A)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[0].color = (0.030, 0.024, 0.015, 1.0)
+    ramp.color_ramp.elements[0].color = (0.180, 0.142, 0.088, 1.0)
     e_mid = ramp.color_ramp.elements.new(0.55)
-    e_mid.color = (0.072, 0.056, 0.035, 1.0)
+    e_mid.color = (0.335, 0.268, 0.172, 1.0)
     ramp.color_ramp.elements[2].position = 0.84
-    ramp.color_ramp.elements[2].color = (0.122, 0.095, 0.058, 1.0)
+    ramp.color_ramp.elements[2].color = (0.455, 0.368, 0.242, 1.0)
     nt.links.new(mix_tex.outputs["Result"], ramp.inputs["Fac"])
 
     # AO darkening where cloth tucks under straps & folds
@@ -1246,8 +1246,8 @@ def build_torch_mesh():
         w_pts.append(w_pts[0])
         add_lofted_tube(bm, w_pts, [0.0011] * len(w_pts), sides=4, mat_idx=4)
 
-    # 6 proud forged-iron vertical straps seated cleanly on top of the dark canvas (T-A)
-    strap_count = 6
+    # 8 proud forged-iron vertical straps seated cleanly over the tan charred cloth (ensures >= 3 dark straps across any camera row)
+    strap_count = 8
     strap_profile_zr = [
         (0.166, 0.0236),
         (0.176, 0.0268),
@@ -1263,8 +1263,8 @@ def build_torch_mesh():
         rad_v = Vector((ca, sa, 0.0))
         tan_v = Vector((-sa, ca, 0.0))
         st_rings = []
-        half_w = 0.0052
-        thick = 0.0042
+        half_w = 0.0046
+        thick = 0.0046
         for sz, sr in strap_profile_zr:
             sr_loc = sr + 0.0003 * math.sin(i * 2.1 + sz * 28.0)
             p_in = rad_v * (sr_loc - 0.0014) + Vector((0.0, 0.0, sz))
@@ -1285,7 +1285,7 @@ def build_torch_mesh():
         bm.faces.new(st_rings[-1]).material_index = 4
         for bz, br, _ in band_specs:
             rm = Matrix.Translation((ca * (br + 0.0050), sa * (br + 0.0050), bz))
-            add_uv_sphere(bm, 0.0031, 6, 4, rm, mat_idx=4)
+            add_uv_sphere(bm, 0.0031, 5, 3, rm, mat_idx=4)
 
     mesh = bpy.data.meshes.new("hero_torch_mesh")
     bm.to_mesh(mesh)

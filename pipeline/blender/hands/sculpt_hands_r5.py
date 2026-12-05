@@ -180,12 +180,12 @@ def _add_cuffs(hand_mesh, arm_obj, side: str):
         cx, cz, rx0, rz0 = _sample_forearm_cross_section(hand_mesh, max(-0.180, y_val))
         def make_rc_fn(rx_base=rx0, rz_base=rz0, t=thick, yv=y_val):
             def r_fn(ang):
-                # Bold natural 3D draped cloth folds at the wrist (read clearly as shape in clay & film)
+                # Bold natural 3D draped cloth folds at the wrist (crest-to-trough >= 8 L* in film & crisp in clay)
                 folds = (
-                    0.0044 * math.sin(3.0 * ang + yv * 24.0)
-                    + 0.0028 * math.cos(5.0 * ang - yv * 28.0)
-                    + 0.0018 * math.sin(2.0 * ang + 0.7)
-                    + 0.0024 * _gauss(yv - (-0.128), 0.011) * math.cos(4.0 * ang + 0.5)
+                    0.0064 * math.sin(3.0 * ang + yv * 24.0)
+                    + 0.0040 * math.cos(5.0 * ang - yv * 28.0)
+                    + 0.0026 * math.sin(2.0 * ang + 0.7)
+                    + 0.0034 * _gauss(yv - (-0.128), 0.011) * math.cos(4.0 * ang + 0.5)
                 )
                 return rx_base + t + folds, rz_base + t + folds
             return r_fn
@@ -257,7 +257,7 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
             d_z = abs(p.z - knuckle_c.z)
             if d_xy < 0.022 and d_z < 0.022:
                 w = _gauss(d_xy, 0.0075) * _gauss(d_z, 0.014) * (0.25 + 0.75 * dorsal_w)
-                disp += Vector((0.0, 0.0008, 0.0038)) * w
+                disp += Vector((0.0, 0.0009, 0.0046)) * w
 
         for fi in range(len(mcp_heads) - 1):
             mid = 0.5 * (mcp_heads[fi] + mcp_heads[fi + 1]) + Vector((0.0, 0.002, 0.013))
@@ -265,7 +265,7 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
             d_z = abs(p.z - mid.z)
             if d_xy < 0.020 and d_z < 0.020:
                 w = _gauss(d_xy, 0.0062) * _gauss(d_z, 0.014) * (0.30 + 0.70 * dorsal_w)
-                disp += Vector((0.0, -0.0005, -0.0020)) * w
+                disp += Vector((0.0, -0.0006, -0.0028)) * w
 
         # 2. Soft anatomical extensor tendon ridges on the back of the hand + gentle inter-tendon valleys (2D XY distance so they never miss the dorsal skin!)
         tendon_starts = [
@@ -290,9 +290,9 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                     w = _gauss(dist_xy, 0.0046) * dorsal_w * env
                     disp += Vector((0.0, 0.0, -0.0015)) * w
 
-        # 3. Sculpted finger shafts (narrower between joints, tapered fingertips) + thicker PIP/DIP joints & smooth wrinkles
+        # 3. Sculpted finger shafts (narrower laterally for crisp >= 2px inter-finger parting clefts, tapered fingertips)
         for fi, f in enumerate(fingers):
-            for seg_i, slim_rad, slim_lat in ((1, 0.0015, 0.0012), (2, 0.0014, 0.0011), (3, 0.0010, 0.0008)):
+            for seg_i, slim_rad, slim_lat in ((1, 0.0017, 0.0020), (2, 0.0016, 0.0018), (3, 0.0012, 0.0013)):
                 ba, bb = bones[f"{f}_0{seg_i}_{suf}"]
                 bdir = (bb - ba).normalized()
                 blen = (bb - ba).length
@@ -399,10 +399,10 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                     r_nail = math.hypot(u_c, max(0.0, -t_c) * 1.10)
                     if 0.78 <= r_nail <= 1.38 and t < 0.96:
                         groove_w = _gauss(r_nail - 1.02, 0.18) * align
-                        disp -= nail_n * (0.0012 * groove_w)
+                        disp -= nail_n * (0.0018 * groove_w)
                     elif r_nail < 0.88 and t >= 0.26:
                         plate_w = (1.0 - (r_nail / 0.88) ** 4) * align
-                        disp += nail_n * (0.0010 * plate_w)
+                        disp += nail_n * (0.0016 * plate_w)
 
         # 5. Ball of the thumb (thenar eminence), palmar flexion creases (life/heart lines), and dorsal web muscle
         thenar_c = Vector((thumb_sgn * 0.024, 0.008, -0.015))
