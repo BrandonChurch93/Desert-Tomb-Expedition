@@ -36,7 +36,8 @@ export const KEYROOM_FORMS = {
   // look round 7 (the lead: slender, lighter, no ring collars): a tenth of the mean length
   // look round 9 (the lead: thin cones with no roots; S07: thick spikes with a collar at the root)
   // look round 11 (the lead: short wide thorns; S07: long thin spikes): a thirteenth of the mean length
-  spikeRootM: 0.046,
+  // look round 12 (the lead: thin, sparse; S07: long thick dark spikes in a dense block): a ninth of the mean length
+  spikeRootM: 0.066,
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
   spikeCollarShare: 1.4,
   spikeCollarM: 0.05,
@@ -52,17 +53,18 @@ export const KEYROOM_FORMS = {
     blockM: [0.46, 1.18] as readonly [number, number],
     /** How far a block's face stands before the bottom of its joints (m). */
     // look round 11 (the lead: edges as shape, not as lines): the worn band is a chamfer wide enough to take its own light
-    proudM: 0.02,
+    proudM: 0.028,
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0,
     /** Half the width of a joint, least and most (m): joints are uneven. */
-    jointHalfM: [0.002, 0.005] as readonly [number, number],
+    // look round 12 (the lead: crisp pale joints; S07: deep dark joints, worn edges)
+    jointHalfM: [0.004, 0.009] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.003,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.012, 0.026] as readonly [number, number],
+    bevelM: [0.016, 0.036] as readonly [number, number],
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
-    biteM: 0.05,
+    biteM: 0.075,
     /** How far a block's face wanders (m). */
     wanderM: 0.004,
     /** Courses are of unequal height: shares of the mean, taken in turn. */
@@ -80,7 +82,8 @@ export const KEYROOM_FORMS = {
      */
     blockToneSpan: 0.42,
     blockHueSpan: 0.12,
-    rimShade: 0.92,
+    // look round 12: the rim that lies in the joint is in its own shadow (deep dark joints, no pale line)
+    rimShade: 0.34,
     revealTone: 0.9,
   },
   /** The floor's flagstones: share of the walls' relief, depth of a row and size of a facet (m). */
@@ -99,7 +102,9 @@ export const KEYROOM_FORMS = {
    * Look round 7 (S07: a large torch on a bronze bracket on the right wall, a small one on the far wall): each
    * torch's size, its flame's size and the light it throws as shares, in the order of KEYROOM_TORCHES (far wall, right wall).
    */
-  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 0.45] as readonly number[], lightShare: [2.2, 0.7] as readonly number[] },
+  // look round 12 (the lead: bright and even; S07: the niche wall in shade, warm light on what faces a flame): the far
+  // wall's small torch throws less on the niche wall, the right wall's large torch more
+  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 0.6] as readonly number[], lightShare: [1.5, 1.15] as readonly number[] },
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its
@@ -144,7 +149,8 @@ export const KEYROOM_FORMS = {
      */
     overTeeth: 1.25,
     /** Look round 10 (the lead: fill the niche's height): across over the teeth (m), large and small: 0.89 and 0.51 of the niche's 1.4 m. */
-    acrossM: [1.25, 0.72] as readonly [number, number],
+    // look round 12 (the lead: one small gear in a small opening; S07: two big gears): the small gear 0.61 of the niche's height
+    acrossM: [1.25, 0.86] as readonly [number, number],
     toothShare: 0.2,
     rimShare: 0.2,
     hubShare: 0.3,
@@ -163,8 +169,11 @@ export const KEYROOM_FORMS = {
      * jamb, and the small one before it, farther in: the unit's earlier places (spec.ts, which the mechanism
      * layer's model follows) mirrored about z -68.96. Heights and depths into the wall are unchanged.
      */
-    largeCenter: [-2.9, -2.0, -68.7] as readonly [number, number, number],
-    smallCenter: [-2.73, -2.335, -69.135] as readonly [number, number, number],
+    // look round 12: seen from the way in, the recess's near jamb hides all that lies nearer than z -68.79 at the
+    // large gear's depth (by the fit camera's line past the jamb). The large gear stands farther in, so its hub and
+    // upper half show over the small one; the small one stands whole inside the opening.
+    largeCenter: [-2.9, -2.0, -68.98] as readonly [number, number, number],
+    smallCenter: [-2.73, -2.27, -69.06] as readonly [number, number, number],
     /** The chain hangs before the gears (x, m): before the small gear's face. */
     chainX: -2.64,
   },

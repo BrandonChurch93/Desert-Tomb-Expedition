@@ -76,6 +76,38 @@ export function hideCorridorsStaging(root: THREE.Object3D): string[] {
   return hidden;
 }
 
+/**
+ * Sconces of the kit that are not drawn (the lead's ruling, Dec 5, 2026, key room look round 12): the key room
+ * draws its own iron brackets at its two wall torches. Boxes in world metres, [min, max], each 0.02 m about one
+ * sconce of `corridors_portals_minor`. The file's mesh stays as it is; a triangle is left out only where all
+ * three of its corners lie inside one box, so nothing else of the kit is touched.
+ */
+export const CORRIDORS_SCONCES_LEFT_OUT: readonly (readonly [readonly [number, number, number], readonly [number, number, number]])[] = [
+  [[1.149, -1.98, -67.558], [1.451, -1.48, -67.242]],
+  [[-1.648, -1.98, -70.051], [-1.332, -1.48, -69.749]],
+];
+
+/** Leaves the triangles of CORRIDORS_SCONCES_LEFT_OUT out of a kit mesh's draw (world coordinates). Returns how many. */
+export function leaveOutCorridorsSconces(geometry: THREE.BufferGeometry): number {
+  const pos = geometry.getAttribute('position');
+  const idx = geometry.getIndex();
+  if (!pos || !idx) return 0;
+  const inside = (i: number): boolean =>
+    CORRIDORS_SCONCES_LEFT_OUT.some(
+      ([lo, hi]) =>
+        pos.getX(i) >= lo[0] && pos.getX(i) <= hi[0] && pos.getY(i) >= lo[1] && pos.getY(i) <= hi[1] && pos.getZ(i) >= lo[2] && pos.getZ(i) <= hi[2],
+    );
+  const kept: number[] = [];
+  for (let t = 0; t < idx.count; t += 3) {
+    const [a, b, c] = [idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)];
+    if (inside(a) && inside(b) && inside(c)) continue;
+    kept.push(a, b, c);
+  }
+  const left = (idx.count - kept.length) / 3;
+  if (left > 0) geometry.setIndex(kept);
+  return left;
+}
+
 export interface LoadedCorridors {
   /** The kit, in world coordinates (position 0, 0, 0). */
   readonly group: THREE.Group;
@@ -135,6 +167,7 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
     const idx = m.geometry.getIndex();
     triangles += (idx ? idx.count : m.geometry.getAttribute('position').count) / 3;
     drawCalls += 1;
+    if (m.name === 'corridors_portals_minor') m.userData.sconceTrianglesLeftOut = leaveOutCorridorsSconces(m.geometry);
     group.add(m);
   }
   syncStandInFlags(group);

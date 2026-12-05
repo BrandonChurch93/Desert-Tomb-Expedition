@@ -42,11 +42,12 @@ export const KEYROOM_LOOK = {
   stoneBase: {
     // look round 6 (the lead: flat and pinkish; S07: sandstone): less blue and green in every one; none is raised
     // look round 9 (the lead: flat brown; S07: pale warm sandstone)
-    wall: [0.2, 0.16, 0.11],
+    // look round 12 (the lead: clean beige; S07: darker ochre-brown, stained and sooty; a dark dusty floor)
+    wall: [0.155, 0.116, 0.072],
     // look round 7 (S07: the floor dark brown under the pale block)
-    floor: [0.053, 0.038, 0.023],
-    shelf: [0.15, 0.12, 0.082],
-    slab: [0.2, 0.16, 0.11],
+    floor: [0.03, 0.021, 0.0125],
+    shelf: [0.11, 0.084, 0.054],
+    slab: [0.15, 0.113, 0.071],
     // look round 7 (S07: a pale block with a light top; a dark doorway recess)
     // look round 9 (the lead: pale yellow, no texture; S07: the walls' own sandstone, rough)
     // look round 10 (S07: the pedestal's top the palest stone, L 73.5 by code; ours 43)
@@ -198,8 +199,9 @@ export const KEYROOM_LOOK = {
   /** Look round 6 (S07: dull verdigris with one line of sheen; round 5's film had 10.3% green against S07's 2.9%): greyer, darker crust, a smoother skin. */
   // look round 7 (the lead: matte bronze with verdigris, lighter, no white glints)
   // look round 10 (S07's lit side measures L 56.5; ours 34.7): a paler crust; the shade comes from the bank
-  spikeVerdigrisLinear: [0.98, 1.9, 3.5] as readonly [number, number, number],
-  spikeStreakLinear: [0.9, 1.6, 2.1] as readonly [number, number, number],
+  // look round 12 (the lead: pale green; S07: dark verdigris-bronze): a darker, duller crust
+  spikeVerdigrisLinear: [0.7, 1.4, 2.2] as readonly [number, number, number],
+  spikeStreakLinear: [0.72, 1.25, 1.55] as readonly [number, number, number],
   // look round 10 (S07: a small bright highlight down each lit side)
   spikeRoughness: 0.33,
   /** Look round 10 (S07: dark needles with a bright line down the lit side): bronze under its crust, so its body is dark and its sheen carries the light. */
@@ -229,7 +231,8 @@ export const KEYROOM_LOOK = {
   moteFadeM: [6.0, 8.5] as readonly [number, number],
   /** Look round 3: the gears' crust beside the spikes' (S07's gears are a paler, greyer green in the fire). */
   /** Look round 7 (S07: two dark bronze cogs): the share of a cog left bare of crust, and its colour's lift. */
-  gearBare: 0.66,
+  // look round 12 (the lead: green; S07: bronze gears; green share of the niche 23.5 % against S07's 3.0)
+  gearBare: 0.86,
   // look round 9 (the lead: mint-bright; S07: dark bronze with verdigris)
   // look round 10 (the lead: pale; S07: dark patinated bronze)
   gearCrustLift: [0.9, 1.05, 0.9] as readonly [number, number, number],
@@ -263,7 +266,7 @@ export const KEYROOM_LOOK = {
   /** Look round 6 (S07, the kit): soot on the stone above each fire: the share of the stone's colour it takes at its darkest, how high it reaches and how wide it is (m). */
   fireSoot: { share: 0.85, reachM: 1.3, halfM: 0.55 },
   /** Look round 6 (S07: dark corners): grime where two faces of the room meet (its corners, the foot of its walls, under its ceiling): the share of the stone's colour it takes at its darkest and how far it reaches (m). It only darkens. */
-  cornerGrime: { share: 0.8, reachM: 1.1 },
+  cornerGrime: { share: 0.88, reachM: 1.35 },
   /** Look round 7 (S07: dark overhead): soot on what faces down (the ceiling, the slab's underside), as a share taken off. */
   // look round 9 (the lead: the spikes hang in a dark void; S07: the slab's underside lit warm by the fires)
   // look round 10 (the lead: near black under the slab)
@@ -755,7 +758,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn57';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn58';
   material.needsUpdate = true;
 }
 
@@ -894,6 +897,6 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_37';
+  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_38';
   material.needsUpdate = true;
 }

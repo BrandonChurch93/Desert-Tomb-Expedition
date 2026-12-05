@@ -196,7 +196,12 @@ export const KEYROOM_TORCH_LIGHT = {
 export const KEYROOM_FIT_CAMERA = {
   // the height is the walker's eye (config/showcase.json walk.eyeHeightM 1.65 above the floor at -3.5): S07's spike
   // tips stand at the frame's middle height, which a level camera shows only from the tips' own height (-1.9)
-  p: [0.529, -1.85, -66.05] as readonly [number, number, number],
-  lookAt: [-0.837, -1.85, -69.81] as readonly [number, number, number],
-  vfovDeg: 74.91,
+  // look round 12 (the lead's ruling: the doorway camera is allowed where the walker can stand, at the walk's eye
+  // height, upright): in the way in, 0.317 m before the room, where the walker's middle (body 0.4 m wide in a
+  // passage 1.1 m wide) can stand; level; solved on the same twelve landmarks with no jamb and no soffit of the
+  // doorway inside the frame. Round 11's camera, which this replaces: p [0.529, -1.85, -66.05],
+  // lookAt [-0.837, -1.85, -69.81], vfov 74.91.
+  p: [0.307, -1.85, -65.683] as readonly [number, number, number],
+  lookAt: [-0.824, -1.85, -69.52] as readonly [number, number, number],
+  vfovDeg: 71.06,
 } as const;
