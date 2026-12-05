@@ -48,3 +48,4 @@ pass R, after the first clay (times by the clock, Mountain):
   the hem up); ours ran 8.5, 16.5, 53.6, 45.2 (pass Q 19.2, 29.3, 67.6, 62.0). So: headmask.py "bandh" (the band's height as grey), finish_maps.py
   K7_R_BAND_AO_KNOTS / K7_R_BAND_DIM_KNOTS (occlusion and dim by height). R12 (ao 1.0 and dim 0 at the hem): hem 73.7, overshot; 30.2, 31.1, 41.0 above.
 - RG (three films): knots eased at the hem (ao 0.54, dim 0.25).
+- final films: tag RG (band by height); gates: tsc 0, npm test 550 of 551, RED tools/still-fresh.test.mjs; asset branch abd368e6 + 046173c0.
