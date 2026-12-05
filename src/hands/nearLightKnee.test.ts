@@ -55,7 +55,7 @@ describe('near-light knee for hands and held tools', () => {
     expect(shader.fragmentShader.match(/uNearLightKnee;/g)?.length).toBe(1);
     expect(shader.fragmentShader.indexOf('kneeMax')).toBeLessThan(shader.fragmentShader.indexOf('#include <opaque_fragment>'));
     expect(material.emissive.getHex()).toBe(0);
-    expect(material.customProgramCacheKey()).toBe('near_light_knee_v6_none_1.00');
+    expect(material.customProgramCacheKey()).toBe('near_light_knee_v7_none_1.00');
   });
 
   it('takes the share only while the carried flame burns', () => {
