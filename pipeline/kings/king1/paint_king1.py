@@ -83,7 +83,8 @@ EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its 
 HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00032   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
 HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.50, 0.060, 0.05    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
 LEAVES_ROW, LEAF_SHADE = 7, 0.2      # leaves in a row of the crown; how much of its light a leaf loses right beside the edge of the leaf that lies over it
-EYE_ROUGHER8 = 80                   # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
+EYE_AO8 = 235                       # round 21: the balls' occlusion in the map (they held the old map's median, 92 of 255: the shader read a crease and the hall's light was cut to a third: dark eyes)
+EYE_ROUGHER8 = 30                   # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
 BAND_PROUD_MM, BEVEL_MM = 8.0, 12.0   # the gold bands' step above the stone and the bevel's width
 LAPIS_FLECK21 = 0.008                # round 21 (T-D: the lapis dark, with gold flecks): the share of the stone's texels that are a gold fleck (0.006 before)
 TD_LAPIS_SHARE = 0.455              # T-D: the lapis band's share of that pitch
@@ -562,6 +563,7 @@ blr, blc, blv, _ = raster(gold['TEXCOORD_0'], gold['I'][ball_t], G.astype(np.flo
 er, ec, ev = np.concatenate([er, blr]), np.concatenate([ec, blc]), np.concatenate([ev[:, :3], blv[:, :3]])
 alb[er, ec] = np.clip(gold_srgb * np.array(GOLD_TINT), 0, 255).astype(np.uint8)
 orm[er, ec] = np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8 + EYE_ROUGHER8, 0]), 0, 255).astype(np.uint8)
+orm[er, ec, 0] = EYE_AO8
 nrm[er, ec] = (128, 128, 255)
 for sgn in (-1, 1):
     me = np.sign(ev[:, 2] - float(g['cz'])) == sgn
