@@ -1285,11 +1285,43 @@ def k7_displace_robe(obj, me):
                 zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
                 if f_ <= 0.0:
                     continue
-                w_ = (1.0 - sm(0.816, 0.832, zl)) * sm(ev("K7_FJ_CHIN_DN_Z0", "0.790"), ev("K7_FJ_CHIN_DN_Z1", "0.806"), zl) * (1.0 - sm(ev("K7_FJ_CHIN_DN_L0", "0.024"), ev("K7_FJ_CHIN_DN_L1", "0.046"), lat)) * f_  # under the chin the neck's front gives way step by step (it streaked)
+                w_ = (1.0 - sm(ev("K7_FJ_CHIN_DN_T0", "0.816"), ev("K7_FJ_CHIN_DN_T1", "0.832"), zl)) * sm(ev("K7_FJ_CHIN_DN_Z0", "0.790"), ev("K7_FJ_CHIN_DN_Z1", "0.806"), zl) * (1.0 - sm(ev("K7_FJ_CHIN_DN_L0", "0.024"), ev("K7_FJ_CHIN_DN_L1", "0.046"), lat)) * f_  # under the chin the neck's front gives way step by step (it streaked)
                 if w_ > 0.0:
                     v.co.z -= C_DN * H * w_
                     ncd += 1
             print("[king7] pass L: chin drawn down", C_DN, "on", ncd, "vertices")
+        # pass O, step 1 (the lead: "open eyes: carved lids over hollow sockets under a strong brow"; ours were shut, proud lumps).
+        # Each eye's opening is carved as a hollow: inside a lens-shaped outline (half breadth K7_O_EYE_A, half height K7_O_EYE_B of H
+        # about K7_FJ_EYE_L, K7_FJ_EYE_Z) every vertex is first laid back onto the plane of the skin round the eye, then sunk by up
+        # to K7_O_EYE_HOLE of H; over the opening a lid's edge stands proud by K7_O_EYE_LID.
+        E_HOLE = ev("K7_O_EYE_HOLE", "0")
+        if E_HOLE > 0.0:
+            EA, EB, EL_, EZ_ = ev("K7_O_EYE_A", "0.0135"), ev("K7_O_EYE_B", "0.0046"), ev("K7_FJ_EYE_L", "0.0215"), ev("K7_FJ_EYE_Z", "0.8755")
+            E_LID = ev("K7_O_EYE_LID", "0.0015")
+            def e_r(lat, zl):
+                return abs(zl - EZ_) / EB + ((lat - EL_) / EA) ** 2
+            neye = 0
+            for sgn in (-1.0, 1.0):
+                side = [v for v in hv if (v.co.y - cy) * sgn > 0.0 and front[v.index] > 0.0]
+                ring = sorted((v.co.x - axx) * FDIR for v in side if 1.25 < e_r(abs(v.co.y - cy) / H, (v.co.z + 2.8) / H) < 1.9)
+                if not ring:
+                    continue
+                fsk = ring[len(ring) // 2]
+                for v in side:
+                    zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
+                    r_ = e_r(lat, zl)
+                    if r_ >= 1.6:
+                        continue
+                    fw = (v.co.x - axx) * FDIR
+                    if fw < fsk - 0.02 * H:
+                        continue
+                    if r_ < 1.0:
+                        fw2 = min(fw, fsk) * (1.0 - sm(0.80, 1.0, r_)) + fw * sm(0.80, 1.0, r_) - E_HOLE * H * (1.0 - sm(0.35, 1.0, r_))
+                    else:
+                        fw2 = fw + E_LID * H * (1.0 - sm(1.0, 1.6, r_)) * (1.0 if zl > EZ_ else 0.35)
+                    v.co.x = axx + FDIR * fw2
+                    neye += 1
+            print("[king7] pass O: eyes carved hollow", E_HOLE, "on", neye, "vertices")
         if ev("K7_FJ_EASE_POST", "0") > 0.0:  # pass J: in gold the cheeks' fine creases read as streaks: the cheeks are eased once more after the lines
             PT_ = ev("K7_FJ_EASE_POST_TOP", "0.860")  # pass K: the eased field's upper edge, by env (the fold from the nose's root down the cheek)
             def w_post(v):
@@ -1326,7 +1358,8 @@ def k7_displace_robe(obj, me):
                 if lat > 0.082:
                     continue
                 na_j = NA_J + (NA_C - NA_J) * (1.0 - sm(0.808, 0.835, zl))  # the jaw tapers on to a narrow chin
-                a_ = NA_E * (1.0 - sm(0.884, 0.906, zl)) * sm(0.845, 0.875, zl) + na_j * (1.0 - sm(0.845, 0.875, zl)) * max(sm(ev("K7_FJ_NARROW_Z0", "0.797"), ev("K7_FJ_NARROW_Z1", "0.806"), zl), NA_FR * sm(0.799, 0.806, zl) * sm(NA_F0, NA_F1, ((v.co.x - axx) * FDIR - dmin) / (dmax - dmin)))  # pass K: the neck keeps its breadth (Z0, Z1 by env); pass N: the chin's front is drawn in with the jaw all the same (K7_FJ_NARROW_FRONT, by depth), the neck behind it is not
+                NJ0, NJ1 = ev("K7_O_NJ_Z0", "0.845"), ev("K7_O_NJ_Z1", "0.875")  # pass O: where the jaw's value hands over to the eyes', by env
+                a_ = NA_E * (1.0 - sm(0.884, 0.906, zl)) * sm(NJ0, NJ1, zl) + na_j * (1.0 - sm(NJ0, NJ1, zl)) * max(sm(ev("K7_FJ_NARROW_Z0", "0.797"), ev("K7_FJ_NARROW_Z1", "0.806"), zl), NA_FR * sm(0.799, 0.806, zl) * sm(NA_F0, NA_F1, ((v.co.x - axx) * FDIR - dmin) / (dmax - dmin)))  # pass K: the neck keeps its breadth (Z0, Z1 by env); pass N: the chin's front is drawn in with the jaw all the same (K7_FJ_NARROW_FRONT, by depth), the neck behind it is not
                 keep = (1.0 - sm(0.862, 0.870, zl)) * (1.0 - sm(0.010, 0.024, lat))  # the nose and the mouth keep their breadth
                 if NA_FR > 0.0:
                     keep *= sm(0.812, 0.822, zl)  # pass N: the chin is drawn in whole (kept broad at its middle it stood as a box)

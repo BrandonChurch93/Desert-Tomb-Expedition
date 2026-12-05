@@ -93,4 +93,33 @@ if "h" in which:
     sc.render.filepath = out + "_h.png"; bpy.ops.render.render(write_still=True)
     cam("i", (cx - 14.0, cy, z0 + 0.645 * H), (cx, cy, z0 + 0.645 * H), fov_v=5.6, res=(1100, 900))
     sc.render.filepath = out + "_i.png"; bpy.ops.render.render(write_still=True)
+if "G" in which:
+    # pass O, step 1 (frames.py): the head in T-E's own frame (camera a, level with the picture's middle row), only the head's
+    # part of the frame rendered at four times the size: T-E's crop 262..472 x 190..420. The old view g stood level with the head
+    # and showed the face's front 0.007 H lower than T-E's frame does.
+    D = 14.0
+    fov = 2 * math.degrees(math.atan((H * 1530 / 1210) / 2 / D))
+    zc = z0 + H * (1350 - 765) / 1210.0
+    cam("G", (cx - D, cy, zc), (cx, cy, zc), fov_v=fov)
+    sc.render.resolution_percentage = 400
+    sc.render.use_border, sc.render.use_crop_to_border = True, True
+    sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = 262 / 730, 472 / 730, 1.0 - 420 / 1530, 1.0 - 190 / 1530
+    sc.render.filepath = out + "_G.png"; bpy.ops.render.render(write_still=True)
+    sc.render.resolution_percentage = 100
+if "q" in which:
+    # pass O: the head three-quarter, level, from the side the hall's look view stands on (45 degrees off the front)
+    sc.render.use_border, sc.render.use_crop_to_border = False, False
+    cam("q", (cx - 9.9, cy - 9.9, z0 + 0.865 * H), (cx, cy, z0 + 0.865 * H), fov_v=3.5, res=(900, 1000))
+    sc.render.filepath = out + "_q.png"; bpy.ops.render.render(write_still=True)
+if "F" in which:
+    # pass O: the crossed arms and fists in T-E's own frame (camera a), four times the size: T-E's crop 173..561 x 382..721
+    D = 14.0
+    fov = 2 * math.degrees(math.atan((H * 1530 / 1210) / 2 / D))
+    zc = z0 + H * (1350 - 765) / 1210.0
+    cam("F", (cx - D, cy, zc), (cx, cy, zc), fov_v=fov)
+    sc.render.resolution_percentage = 300
+    sc.render.use_border, sc.render.use_crop_to_border = True, True
+    sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = 173 / 730, 561 / 730, 1.0 - 721 / 1530, 1.0 - 382 / 1530
+    sc.render.filepath = out + "_F.png"; bpy.ops.render.render(write_still=True)
+    sc.render.resolution_percentage = 100
 print("CLAY-END")
