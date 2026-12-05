@@ -42,11 +42,11 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.14, 0.12, -0.10, 0.18, 0.14],
   },
   torch: {
-    // Mathematically verified contact curls around 3.16 cm leather grip (0 mm gap, 0 mm interpenetration)
-    f01: [1.21, 1.21, 1.03, 1.09],
-    f02: [0.55, 0.61, 0.55, 1.27],
-    f03: [0.45, 0.45, 0.45, 1.15],
-    thumb: [-0.35, -0.12, 0.66, 0.35, 0.70],
+    // Four fingers wrapping cleanly round the 3.16 cm leather grip from behind onto the front, each finger visibly parted, thumb opposing in front
+    f01: [0.88, 0.92, 0.96, 1.00],
+    f02: [1.18, 1.18, 1.16, 1.12],
+    f03: [0.88, 0.90, 0.90, 0.86],
+    thumb: [0.06, 0.30, 0.36, 0.42, 0.36],
   },
   prybar: {
     // Mathematically verified contact curls around 2.12 cm cord grip (0 mm gap, 0 mm interpenetration)
@@ -292,13 +292,13 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
       // Measured contact offset so palm & fingers close onto shaft/bar with zero gap and zero interpenetration
       if (pose === 'torch') {
-        // Turn left hand inward toward the camera so thumb and wrapped fingers clearly read on the shaft's camera side at hands.test
-        group.rotation.y += sgn * 0.26;
-        group.rotation.z += -sgn * 0.08;
+        // Position left hand on the leather grip so all four curled fingers wrap cleanly from behind onto the camera-facing front and thumb closes in front
+        group.rotation.y += sgn * -0.04;
+        group.rotation.z += -sgn * 0.04;
         group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
-        group.position.x += sgn * 0.017;
-        group.position.y += 0.026; // Raise left hand higher on the torch shaft (T-A); toolMount & carried light stay untouched
-        group.position.z += -0.012;
+        group.position.x += 0.0;
+        group.position.y += -0.014; // Seat palm squarely on the leather grip (toolMount & carried light stay untouched)
+        group.position.z += 0.012;
       } else {
         group.position.x += sgn * 0.016;
         group.position.z += -0.014;
@@ -309,7 +309,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
     }
     const spec = MPFB_GRIP_SPECS[pose];
     // Clear per-finger parting when gripping a shaft so each wrapped finger separates visibly beside its neighbour
-    const splay = pose === 'torch' || pose === 'prybar' ? [0.085, 0.024, -0.032, -0.088] : [0.04, 0.01, -0.015, -0.04];
+    const splay = pose === 'torch' ? [0.165, 0.048, -0.056, -0.165] : pose === 'prybar' ? [0.095, 0.028, -0.034, -0.095] : [0.04, 0.01, -0.015, -0.04];
     for (let i = 0; i < FINGER_NAMES.length; i++) {
       const f = FINGER_NAMES[i];
       setBoneDelta(`${f}_01_${suffix}`, spec.f01[i], 0, sgn * splay[i]);
