@@ -181,7 +181,8 @@ function createFootDustTexture(): THREE.DataTexture {
         }
         const edgeR2 = nx * nx + ny * ny;
         const edgeFade = edgeR2 >= 0.78 ? 0 : Math.pow(1 - edgeR2 / 0.78, 2.6);
-        const cloudA = Math.min(0.84, d * 1.12 * (0.76 + 0.44 * nVal)) * edgeFade;
+        const botFade = Math.min(1, Math.max(0, (ny + 0.92) / 0.38));
+        const cloudA = Math.min(0.84, d * 1.12 * (0.76 + 0.44 * nVal)) * edgeFade * botFade;
 
         // Pure soft-edged billowing sunlit desert sand cloud (zero dark specks, zero hard card corners)
         a = cloudA;
@@ -210,13 +211,13 @@ function createFootDustTexture(): THREE.DataTexture {
 }
 
 function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat: THREE.MeshLambertMaterial; tex: THREE.DataTexture } {
-  // Round 8: Single-draw-call merged floor contact shadows + S09 billowing desert-sand dust plumes
+  // Round 9: Single-draw-call merged floor contact shadows + S09 rolling desert-sand dust clouds
   // at all 8 planted feet, packed into one 256x128 atlas (1 draw call total -> 35 / 35 cap holds!).
   const footZones: ReadonlyArray<readonly [number, number]> = [
-    [-2.08,  1.62], [2.08,  1.62],
-    [-2.76,  1.05], [2.76,  1.05],
-    [-3.38,  0.34], [3.38,  0.34],
-    [-3.66, -0.32], [3.66, -0.32],
+    [-1.82,  1.02], [1.82,  1.02],
+    [-2.42,  0.48], [2.42,  0.48],
+    [-2.98, -0.02], [2.98, -0.02],
+    [-3.44, -0.36], [3.44, -0.36],
   ];
 
   // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)
@@ -232,8 +233,9 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     ...footZones.map(([fx, fz]) => [fx, fz, 0.52, 0.52, 0.060, 0.99] as const),
   ];
 
-  // 2 crossed billowing sand-dust cloud quads per planted foot (right half of atlas: u in [0.51, 0.99])
-  const dustQuadsPerFoot = 2;
+  // 3 crossed billowing sand-dust cloud quads per planted foot (right half of atlas: u in [0.51, 0.99])
+  // Rising ~0.95-1.08 m (about as high as the lower leg, matching S09).
+  const dustQuadsPerFoot = 3;
   const totalDustQuads = footZones.length * dustQuadsPerFoot;
   const totalQuads = shadowOvals.length + totalDustQuads;
   const positions = new Float32Array(totalQuads * 4 * 3);
@@ -290,9 +292,10 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   ) => {
     const sideSign = fx < 0 ? -1 : 1;
     const specs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-      // (dx, dz, halfW, height, yawRad, alpha)
-      [sideSign * 0.16,  0.12, 1.16, 0.58, sideSign * 0.24, 0.38],
-      [sideSign * 0.24, -0.06, 1.04, 0.48, -sideSign * 0.52, 0.30],
+      // (dx, dz, halfW, height, yawRad, alpha) — soft rolling pale-sand cloud about as high as the lower leg (S09)
+      [sideSign * 0.10,  0.10, 1.25, 1.02,  sideSign * 0.14, 0.46],
+      [sideSign * 0.20, -0.06, 1.12, 0.88, -sideSign * 0.56, 0.40],
+      [sideSign * 0.04,  0.18, 1.38, 0.62,  sideSign * 0.40, 0.44],
     ];
     for (let k = 0; k < specs.length; k++) {
       const [dx, dz, halfW, h, yaw, alpha] = specs[k];
@@ -320,9 +323,9 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
           normals[vi * 3 + 2] = 0.69;
           uvs[vi * 2] = u;
           uvs[vi * 2 + 1] = v;
-          colors[vi * 4] = 0.92;
-          colors[vi * 4 + 1] = 0.83;
-          colors[vi * 4 + 2] = 0.66;
+          colors[vi * 4] = 0.96;
+          colors[vi * 4 + 1] = 0.91;
+          colors[vi * 4 + 2] = 0.82;
           colors[vi * 4 + 3] = alpha;
         }
       }
@@ -454,31 +457,29 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive Round 8 near-black glossy black-brown chitin (matching S09):
-  // Pure dielectric chitin (metalness 0), warm-amber specular (ZERO violet fringe!), mirror-crisp
-  // clearcoat catching narrow orange glints ONLY where torch fires mirror, with restrained room capture
-  // intensity (0.42) so nothing lifts the near-black base where no fire mirrors.
+  // Zero-emissive Round 9 satin black chitin (Point 5):
+  // Pure dielectric chitin (metalness 0), clearcoat OFF (0.0) so it never reads as smooth glass or mirrors
+  // the blue rear wall; satin roughness (0.36..0.78 from ORM green) + crisp grain/pits normal relief (1.15)
+  // breaks torchlight into a broad soft sheen across plates and mottled warm brown across the back.
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.85, 0.85),
+    normalScale: new THREE.Vector2(1.15, 1.15),
     aoMap: orm,
-    aoMapIntensity: 0.65,
+    aoMapIntensity: 0.58,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,
     metalness: 0.0,
-    ior: 1.62,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.16,
-    clearcoatNormalMap: normal,
-    clearcoatNormalScale: new THREE.Vector2(0.45, 0.45),
+    ior: 1.50,
+    clearcoat: 0.0,
+    clearcoatRoughness: 0.5,
     sheen: 0.0,
-    specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xffc985),
-    envMapIntensity: 0.78,
+    specularIntensity: 0.95,
+    specularColor: new THREE.Color(0xffe0b8),
+    envMapIntensity: 0.45,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });

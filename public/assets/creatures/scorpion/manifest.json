@@ -8,10 +8,10 @@
     "orm": "scorpion_orm.png"
   },
   "textureResolution": 1280,
-  "textureDiskMB": 2.034,
-  "glbDiskMB": 0.471,
-  "uniqueTriangles": 13532,
-  "instancedTriangles": 19916,
+  "textureDiskMB": 2.517,
+  "glbDiskMB": 0.45,
+  "uniqueTriangles": 12944,
+  "instancedTriangles": 18992,
   "drawCalls": 34,
   "emissive": false,
   "parts": {
@@ -32,27 +32,27 @@
       "instances": 1
     },
     "scorpion_tail_mesh_0": {
-      "triangles": 448,
+      "triangles": 384,
       "instances": 1
     },
     "scorpion_tail_mesh_1": {
-      "triangles": 448,
+      "triangles": 384,
       "instances": 1
     },
     "scorpion_tail_mesh_2": {
-      "triangles": 448,
+      "triangles": 384,
       "instances": 1
     },
     "scorpion_tail_mesh_3": {
-      "triangles": 448,
+      "triangles": 384,
       "instances": 1
     },
     "scorpion_tail_mesh_4": {
-      "triangles": 448,
+      "triangles": 384,
       "instances": 1
     },
     "scorpion_telson_mesh": {
-      "triangles": 644,
+      "triangles": 616,
       "instances": 1
     },
     "scorpion_claw_upper_mesh_L": {
@@ -64,7 +64,7 @@
       "instances": 1
     },
     "scorpion_claw_palm_mesh_L": {
-      "triangles": 1476,
+      "triangles": 1380,
       "instances": 1
     },
     "scorpion_claw_movable_mesh_L": {
@@ -80,7 +80,7 @@
       "instances": 1
     },
     "scorpion_claw_palm_mesh_R": {
-      "triangles": 1476,
+      "triangles": 1380,
       "instances": 1
     },
     "scorpion_claw_movable_mesh_R": {
@@ -88,11 +88,11 @@
       "instances": 1
     },
     "scorpion_leg_femur_mesh": {
-      "triangles": 372,
+      "triangles": 360,
       "instances": 8
     },
     "scorpion_leg_tibia_mesh": {
-      "triangles": 540,
+      "triangles": 504,
       "instances": 8
     }
   }
