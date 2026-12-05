@@ -101,20 +101,20 @@ def make_charred_wood_mat(name="mat_charred_wood"):
     wear_mask.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(wear_noise.outputs["Fac"], wear_mask.inputs["Fac"])
 
-    # Base near-black charred wood with fine dark-brown grain variation
+    # Base weathered dark wood with readable warm-umber grain (T-A, never a pitch-black silhouette!)
     char_ramp = nt.nodes.new("ShaderNodeValToRGB")
     char_ramp.color_ramp.elements[0].position = 0.28
-    char_ramp.color_ramp.elements[0].color = (0.013, 0.011, 0.010, 1.0)
+    char_ramp.color_ramp.elements[0].color = (0.055, 0.042, 0.030, 1.0)
     char_ramp.color_ramp.elements[1].position = 0.82
-    char_ramp.color_ramp.elements[1].color = (0.040, 0.031, 0.022, 1.0)
+    char_ramp.color_ramp.elements[1].color = (0.135, 0.102, 0.070, 1.0)
     nt.links.new(grain.outputs["Fac"], char_ramp.inputs["Fac"])
 
     # Pale worn wood color modulated by grain
     pale_ramp = nt.nodes.new("ShaderNodeValToRGB")
     pale_ramp.color_ramp.elements[0].position = 0.25
-    pale_ramp.color_ramp.elements[0].color = (0.075, 0.052, 0.032, 1.0)
+    pale_ramp.color_ramp.elements[0].color = (0.155, 0.118, 0.078, 1.0)
     pale_ramp.color_ramp.elements[1].position = 0.80
-    pale_ramp.color_ramp.elements[1].color = (0.165, 0.118, 0.070, 1.0)
+    pale_ramp.color_ramp.elements[1].color = (0.260, 0.198, 0.128, 1.0)
     nt.links.new(grain.outputs["Fac"], pale_ramp.inputs["Fac"])
 
     mix_wear = nt.nodes.new("ShaderNodeMix")
@@ -339,12 +339,12 @@ def make_aged_brass_mat(name="mat_aged_brass", gain=1.0):
     ao.samples = 12
     ao.inputs["Distance"].default_value = 0.018
 
-    # Dull aged bronze-brass base (desaturated & darker than R13's bright yellow)
+    # Aged antique yellow-brass base calibrated so under warm firelight Lab hue matches T-A's 76.8 deg within 10 deg
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.24
-    ramp.color_ramp.elements[0].color = (min(1.0, 0.088 * gain), min(1.0, 0.064 * gain), min(1.0, 0.028 * gain), 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.088 * gain), min(1.0, 0.082 * gain), min(1.0, 0.024 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.82
-    ramp.color_ramp.elements[1].color = (min(1.0, 0.235 * gain), min(1.0, 0.168 * gain), min(1.0, 0.068 * gain), 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.220 * gain), min(1.0, 0.206 * gain), min(1.0, 0.058 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     mix_tarn = nt.nodes.new("ShaderNodeMix")
@@ -1025,23 +1025,23 @@ def build_torch_mesh():
         tw_pts.append(tw_pts[0])
         add_lofted_tube(bm, tw_pts, [0.00155] * len(tw_pts), sides=4, mat_idx=5)
 
-    # 3. Aged dull-brass upper collar ferrule (Z = 0.126..0.170) with pronounced ROLLED LIP (T-A)
+    # 3. Aged antique-brass upper collar ferrule (Z = 0.124..0.170) with pronounced ROLLED LIP & rivets (T-A, R18 item 3)
     ferrule_profile = [
-        (0.0190, 0.126),
-        (0.0216, 0.128),  # stepped lower collar edge
-        (0.0220, 0.132),
-        (0.0218, 0.144),  # aged tapered brass sleeve
-        (0.0228, 0.155),  # flare into rolled lip
-        (0.0274, 0.159),  # prominent rolled brass lip underside
-        (0.0286, 0.163),  # rolled lip crest
-        (0.0274, 0.167),  # rolled lip top curve
-        (0.0246, 0.170),  # seat under iron cage
+        (0.0190, 0.124),
+        (0.0226, 0.126),  # stepped lower collar edge
+        (0.0230, 0.132),
+        (0.0226, 0.144),  # aged tapered brass sleeve
+        (0.0240, 0.155),  # flare into rolled lip
+        (0.0286, 0.159),  # prominent rolled brass lip underside
+        (0.0300, 0.163),  # rolled lip crest (reads cleanly in silhouette!)
+        (0.0286, 0.167),  # rolled lip top curve
+        (0.0252, 0.170),  # seat under iron cage
     ]
-    add_lathe(bm, ferrule_profile, sides=16, axis="Z", cap_start=True, cap_end=True, mat_idx=2)
+    add_lathe(bm, ferrule_profile, sides=18, axis="Z", cap_start=True, cap_end=True, mat_idx=2)
     for i in range(6):
         a = (i / 6.0) * math.pi * 2.0 + math.pi / 6.0
-        m = Matrix.Translation((math.cos(a) * 0.0220, math.sin(a) * 0.0220, 0.140))
-        add_uv_sphere(bm, 0.0016, 6, 4, m, mat_idx=2)
+        m = Matrix.Translation((math.cos(a) * 0.0232, math.sin(a) * 0.0232, 0.140))
+        add_uv_sphere(bm, 0.0022, 6, 4, m, mat_idx=2)
 
     # Lower brass band below cord lashing (Z = -0.102..-0.088) + 6 small rivets (T-A)
     butt_band_profile = [
@@ -1203,19 +1203,19 @@ def build_torch_mesh():
             if ri >= len(rings) - 5:
                 v.co.z += 0.0018 * math.sin(4.0 * ang + 0.7) + 0.0010 * math.cos(7.0 * ang)
 
-    # 5. Proud smooth forged-iron cage bands + mouth rim ring + neck wire loops (T-A)
+    # 5. Proud forged-iron cage bands (3 bands clearly breaking head outline as 3D shape — T-A, R18 item 3)
     band_specs = [
-        (0.176, 0.0266, 0.0094),
-        (0.212, 0.0338, 0.0096),
-        (0.254, 0.0362, 0.0100),  # forged iron rim ring round the mouth (T-A)
+        (0.176, 0.0272, 0.0110),
+        (0.212, 0.0342, 0.0114),
+        (0.252, 0.0364, 0.0118),  # forged iron rim ring round the mouth (T-A)
     ]
     for bi, (bz, br, bh) in enumerate(band_specs):
         band_prof = [
-            (br - 0.0012, bz - bh * 0.5),
-            (br + 0.0028, bz - bh * 0.5),
-            (br + 0.0028, bz + bh * 0.5),
-            (br - 0.0012, bz + bh * 0.5),
-            (br - 0.0012, bz - bh * 0.5),
+            (br - 0.0014, bz - bh * 0.5),
+            (br + 0.0044, bz - bh * 0.5),
+            (br + 0.0044, bz + bh * 0.5),
+            (br - 0.0014, bz + bh * 0.5),
+            (br - 0.0014, bz - bh * 0.5),
         ]
         b_rings, _ = add_lathe(bm, band_prof, sides=18, axis="Z", cap_start=False, cap_end=False, mat_idx=4)
         for ring in b_rings:
@@ -1263,8 +1263,8 @@ def build_torch_mesh():
         rad_v = Vector((ca, sa, 0.0))
         tan_v = Vector((-sa, ca, 0.0))
         st_rings = []
-        half_w = 0.0044
-        thick = 0.0028
+        half_w = 0.0052
+        thick = 0.0042
         for sz, sr in strap_profile_zr:
             sr_loc = sr + 0.0003 * math.sin(i * 2.1 + sz * 28.0)
             p_in = rad_v * (sr_loc - 0.0014) + Vector((0.0, 0.0, sz))
@@ -1284,8 +1284,8 @@ def build_torch_mesh():
         bm.faces.new(list(reversed(st_rings[0]))).material_index = 4
         bm.faces.new(st_rings[-1]).material_index = 4
         for bz, br, _ in band_specs:
-            rm = Matrix.Translation((ca * (br + 0.0032), sa * (br + 0.0032), bz))
-            add_uv_sphere(bm, 0.0022, 6, 4, rm, mat_idx=4)
+            rm = Matrix.Translation((ca * (br + 0.0050), sa * (br + 0.0050), bz))
+            add_uv_sphere(bm, 0.0031, 6, 4, rm, mat_idx=4)
 
     mesh = bpy.data.meshes.new("hero_torch_mesh")
     bm.to_mesh(mesh)

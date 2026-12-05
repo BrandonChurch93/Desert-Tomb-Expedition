@@ -140,45 +140,29 @@ def _add_cuffs(hand_mesh, arm_obj, side: str):
         cx, cz, rx0, rz0 = _sample_forearm_cross_section(hand_mesh, y_val)
         def make_r_fn(rx_base=rx0, rz_base=rz0, t=thick, yv=y_val):
             def r_fn(ang):
-                da = math.atan2(math.sin(ang - overlap_ang), math.cos(ang - overlap_ang))
-                # Smoothly bevelled overlap strap instead of hard faceted step
-                flap_w = _smoothstep(0.0, 0.16, da) * (1.0 - _smoothstep(0.58, 0.76, da)) * _smoothstep(0.001, 0.004, t)
-                flap = 0.0018 * flap_w
-                rim_rib = 0.0010 * (_gauss(yv - (-0.047), 0.0045) + _gauss(yv - (-0.090), 0.0045))
-                wiggle = 0.00032 * math.sin(4.0 * ang + yv * 28.0)
-                return rx_base + t + flap + rim_rib + wiggle, rz_base + t + flap + rim_rib + wiggle
+                # Same-cloth stitched-hem cuff band at wrist (no leather strap / no brass studs — R18 item 2)
+                hem_rib = 0.0016 * (_gauss(yv - (-0.047), 0.0038) + _gauss(yv - (-0.088), 0.0042))
+                stitch_groove = -0.0005 * _gauss(yv - (-0.052), 0.0018)
+                wrist_fold = 0.0014 * math.sin(3.0 * ang + yv * 26.0) + 0.0009 * math.cos(5.0 * ang - yv * 30.0)
+                return rx_base + t + hem_rib + stitch_groove + wrist_fold, rz_base + t + hem_rib + stitch_groove + wrist_fold
             return r_fn
         rings_l.append((y_val, cx, cz, make_r_fn(), v_c))
     _add_tube_with_uvs(bm_l, rings_l, sides=56)
 
-    # Add 2 small domed brass fastening studs on the outer-dorsal leather overlap
-    uv_l = bm_l.loops.layers.uv.verify()
-    for stud_y in (-0.050, -0.082):
-        cx, cz, rx0, rz0 = _sample_forearm_cross_section(hand_mesh, stud_y)
-        sa = overlap_ang + 0.30
-        sx = cx + math.cos(sa) * (rx0 + 0.0094)
-        sz = cz + math.sin(sa) * (rz0 + 0.0094)
-        ret = bmesh.ops.create_uvsphere(
-            bm_l, u_segments=12, v_segments=8, radius=0.0032, matrix=Matrix.Translation((sx, stud_y, sz))
-        )
-        for v in ret["verts"]:
-            for f in v.link_faces:
-                for loop in f.loops:
-                    loop[uv_l].uv = (0.5, 0.5)
-
     leather_obj = _build_skinned_cuff_obj(f"explorer_cuff_leather_{side}", bm_l, arm_obj, bone_name)
 
-    # 2. Rolled weathered canvas explorer sleeve cuff (high-res 28 rings x 64 sides: zero flat facets!)
+    # 2. Rolled weathered canvas explorer sleeve cuff with bold 3D wrist folds (R18 item 2)
     bm_c = bmesh.new()
     ctrl_c = [
         (-0.220, 0.0110, 0.00),  # back sleeve toward elbow (off-frame)
-        (-0.185, 0.0120, 0.24),
-        (-0.148, 0.0126, 0.48),
-        (-0.122, 0.0112, 0.66),  # soft gather behind rolled cuff hem
-        (-0.110, 0.0162, 0.76),  # rolled canvas cuff outer roll
-        (-0.098, 0.0176, 0.86),  # rolled cuff crest with cloth thickness
-        (-0.087, 0.0142, 0.94),  # rolled cuff front lip
-        (-0.080, 0.0072, 1.00),  # tucked over leather cuff base
+        (-0.185, 0.0132, 0.24),
+        (-0.150, 0.0114, 0.46),  # deep draped fold valley behind wrist
+        (-0.132, 0.0156, 0.60),  # gathered cloth fold ridge at wrist
+        (-0.118, 0.0118, 0.70),  # soft gather crease behind hem
+        (-0.106, 0.0178, 0.80),  # rolled canvas cuff outer roll
+        (-0.095, 0.0186, 0.88),  # rolled cuff crest with cloth thickness
+        (-0.086, 0.0146, 0.94),  # rolled cuff front stitched lip
+        (-0.080, 0.0072, 1.00),  # tucked seamlessly into stitched wrist hem
     ]
     y_slices_c = []
     for i in range(len(ctrl_c) - 1):
@@ -196,11 +180,12 @@ def _add_cuffs(hand_mesh, arm_obj, side: str):
         cx, cz, rx0, rz0 = _sample_forearm_cross_section(hand_mesh, max(-0.180, y_val))
         def make_rc_fn(rx_base=rx0, rz_base=rz0, t=thick, yv=y_val):
             def r_fn(ang):
-                # Smooth natural draped cloth folds (low-harmonic so shading flows smoothly with zero facets)
+                # Bold natural 3D draped cloth folds at the wrist (read clearly as shape in clay & film)
                 folds = (
-                    0.0022 * math.sin(3.0 * ang + yv * 18.0)
-                    + 0.0014 * math.cos(5.0 * ang - yv * 22.0)
-                    + 0.0008 * math.sin(2.0 * ang + 0.7)
+                    0.0044 * math.sin(3.0 * ang + yv * 24.0)
+                    + 0.0028 * math.cos(5.0 * ang - yv * 28.0)
+                    + 0.0018 * math.sin(2.0 * ang + 0.7)
+                    + 0.0024 * _gauss(yv - (-0.128), 0.011) * math.cos(4.0 * ang + 0.5)
                 )
                 return rx_base + t + folds, rz_base + t + folds
             return r_fn
