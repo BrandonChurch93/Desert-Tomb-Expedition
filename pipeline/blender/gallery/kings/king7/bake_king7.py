@@ -1043,11 +1043,12 @@ def k7_displace_robe(obj, me):
                 v.co.x += FDIR * FACE_J * mv * H * f_ * eye_out(lat, zl)
                 n3 += 1
         if ev("K7_FJ_EASE_POST", "0") > 0.0:  # pass J: in gold the cheeks' fine creases read as streaks: the cheeks are eased once more after the lines
+            PT_ = ev("K7_FJ_EASE_POST_TOP", "0.860")  # pass K: the eased field's upper edge, by env (the fold from the nose's root down the cheek)
             def w_post(v):
                 zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
                 nose = (1.0 - sm(0.015, 0.020, lat)) * sm(0.836, 0.842, zl)
                 lips = (1.0 - sm(0.024, 0.030, lat)) * sm(0.819, 0.823, zl) * (1.0 - sm(0.838, 0.842, zl))
-                return sm(0.797, 0.805, zl) * (1.0 - sm(0.860, 0.868, zl)) * (1.0 - sm(0.056, 0.066, lat)) * (1.0 - nose) * (1.0 - lips)
+                return sm(0.797, 0.805, zl) * (1.0 - sm(PT_, PT_ + 0.008, zl)) * (1.0 - sm(0.056, 0.066, lat)) * (1.0 - nose) * (1.0 - lips)
             print("[king7] pass J: face: cheeks eased after the lines", ease(int(ev("K7_FJ_EASE_POST", "0")), w_post))
         if ev("K7_FJ_BEAUTY", "0") > 0.0:  # the triangles' diagonals are laid anew on the face's front (they streaked one cheek)
             fs = [f_ for f_ in bm.faces if all(v.index in front and front[v.index] > 0.0 for v in f_.verts)]

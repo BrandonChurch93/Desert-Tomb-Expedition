@@ -58,7 +58,7 @@ dband = ImageDraw.Draw(iband)
 _c = P[I].mean(1)
 _hh = (_c[:, 1] + 2.8) / 3.5
 _bh = float(os.environ.get("K7_BAND_MASK_HALF", "0.0203")) * 3.5
-for t in np.nonzero((np.abs(_c[:, 2] + 75.4) < _bh) & (_c[:, 0] < 3.75) & (_hh > 0.112) & (_hh < float(os.environ.get("K7_BAND_MASK_TOP", "0.50"))))[0]:
+for t in np.nonzero((np.abs(_c[:, 2] + 75.4) < _bh) & (_c[:, 0] < 3.75) & (_c[:, 0] > float(os.environ.get("K7_BAND_MASK_X0", "3.505"))) & (_hh > 0.112) & (_hh < float(os.environ.get("K7_BAND_MASK_TOP", "0.71"))))[0]:  # the robe's own front only: the arms and fists lie before x 3.50
     uv = UV[I[t]] * S
     if np.ptp(uv[:, 0]) > 300 or np.ptp(uv[:, 1]) > 300:
         continue

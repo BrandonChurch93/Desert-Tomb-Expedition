@@ -142,6 +142,8 @@ Image.fromarray(np.clip(A2 + 0.5, 0, 255).astype(np.uint8)).save(PUB + "/king7_a
 NB = float(os.environ.get("K7_RELIEF", "2.2"))
 Nm = np.asarray(Image.open(RAW + "/king7_normal.png").convert("RGB")).astype(np.float64) / 255.0 * 2.0 - 1.0
 kk = 1.0 + (NB - 1.0) * near
+if os.path.exists(HM):  # pass K, point 1: the face's fine baked relief eased (its form is in the mesh), so the gold lies smooth there
+    kk = kk * (1.0 - float(os.environ.get("K7_FACE_NFLAT", "0.0")) * hm)
 Nm[..., 0] *= kk
 Nm[..., 1] *= kk
 Nm /= np.linalg.norm(Nm, axis=-1, keepdims=True) + 1e-9
