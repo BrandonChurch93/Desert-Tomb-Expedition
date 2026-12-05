@@ -82,20 +82,20 @@ export const KEYROOM_FORMS = {
     // look round 15 (the lead: drawn dark joints; S07: soft shallow joints between worn blocks): [0.004, 0.009] before
     jointHalfM: [0.002, 0.005] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
-    edgeWanderM: 0.003,
+    edgeWanderM: 0.006, // look round 15: 0.003 before
     /** Width of the worn band along a block's edges, least and most (m). */
     // look round 13 (the lead: less stylised; S07: large blocks, thin joints, worn edges): the worn band narrower
     bevelM: [0.016, 0.036] as readonly [number, number], // look round 15: [0.01, 0.024] before
     /** Look round 13: how far the worn band's slope is taken toward the face's own (0 none, 1 all). */
     bandSoften: 0.72,
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
-    biteM: 0.032,
+    biteM: 0.055, // look round 15 (the lead: no wear or chips): 0.032 before
     /** How far a block's face wanders (m). */
-    wanderM: 0.004,
+    wanderM: 0.007, // look round 15: 0.004 before
     /** Courses are of unequal height: shares of the mean, taken in turn. */
     courseShares: [1.0, 0.82, 1.16, 0.9, 1.12, 0.86, 1.14] as readonly number[],
     /** Radius of a knocked-off corner, most (m). */
-    chipM: 0.045,
+    chipM: 0.045, // look round 15: 0.075 tried: the corners drew round, like tiles
     /** Size of one facet of a block's face (m). */
     cellM: 0.5,
     /** Where the dark bottom of the joints lies before the wall (m); a block's rim dips behind it. */
@@ -108,7 +108,7 @@ export const KEYROOM_FORMS = {
     blockToneSpan: 0.42,
     blockHueSpan: 0.12,
     // look round 12: the rim that lies in the joint is in its own shadow (deep dark joints, no pale line)
-    rimShade: 0.74,
+    rimShade: 0.85, // look round 15: 0.56 before
     revealTone: 0.9,
   },
   /** The floor's flagstones: share of the walls' relief, depth of a row and size of a facet (m). */

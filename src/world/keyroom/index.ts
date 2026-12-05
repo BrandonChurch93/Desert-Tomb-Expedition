@@ -146,6 +146,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const slabShade = createSlabShade();
   // the bronze stands in the bank's shadow and by the fires' bodies as the stone does (look round 4)
   addBronzeShade(materials.spikeBronze, slabShade);
+  // look round 15: the joints' bottoms stand in the slab's shadow as the stone beside them does (they drew as
+  // orange lines where the stone was in shade and they were not)
+  addSlabShade(materials.wallJoint, slabShade);
   // look round 7: the torches' own bronze and wood stand by the fires' bodies as well (no white shaft under the flame)
   addBronzeShade(materials.bracketBronze, slabShade);
   addBronzeShade(materials.torchWood, slabShade);

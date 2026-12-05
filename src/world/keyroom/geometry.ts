@@ -160,7 +160,7 @@ function tagObject(obj: THREE.Object3D, extra: Record<string, unknown> = {}): vo
 function paintBronze(g: THREE.BufferGeometry, seed: number, freq: number, bare: number, lift: readonly [number, number, number] = [1, 1, 1]): THREE.BufferGeometry {
   const pos = g.getAttribute('position');
   const col = new Float32Array(pos.count * 3);
-  const [brown, green, pale] = [KEYROOM_LOOK.spikeBronzeLinear, KEYROOM_LOOK.spikeVerdigrisLinear, KEYROOM_LOOK.spikeStreakLinear];
+  const [brown, green, pale] = [KEYROOM_LOOK.spikeBronzeLinear, KEYROOM_LOOK.gearVerdigrisLinear, KEYROOM_LOOK.gearStreakLinear];
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const y = pos.getY(i);
@@ -1493,8 +1493,14 @@ export function buildKeyroomGeometry(
     {
       const top = KEYROOM_SPIKED_CEILING.s07UndersideY;
       const steps = 8;
-      for (let si = 0; si < KEYROOM_LOOK.sandStreams.length; si++) {
-        const [sx, sz, sw] = KEYROOM_LOOK.sandStreams[si];
+      // look round 15 (the lead: no falling sand; S07: a soft veil at each end of the slab): three strands a stream, side by side along the slab's end
+      const strands = KEYROOM_LOOK.sandStreams.flatMap(([sx, sz, sw]) => [
+        [sx, sz, sw],
+        [sx + 0.03, sz - 0.2, sw * 0.7],
+        [sx - 0.02, sz + 0.17, sw * 0.8],
+      ]);
+      for (let si = 0; si < strands.length; si++) {
+        const [sx, sz, sw] = strands[si];
         for (const [ax, az] of [
           [1, 0],
           [0, 1],
@@ -1506,7 +1512,8 @@ export function buildKeyroomGeometry(
               y: top + (KEYROOM_BOUNDS.floorLevel - top) * tt,
               half: (sw * (0.7 + 2.0 * tt * tt)) / 2,
               // look round 13: the stream thins out to dust before it reaches the floor (no ruled line from slab to floor)
-              c: KEYROOM_LOOK.sandStreamGain * Math.min(1, tt * 6) * broken * (0.75 + 0.6 * tt) * Math.max(0, 1 - Math.max(0, tt - 0.5) / 0.5),
+              // look round 15: fullest under the slab's edge, thinner as it falls (0.75 + 0.6 tt before)
+              c: KEYROOM_LOOK.sandStreamGain * Math.min(1, tt * 8) * broken * (1.2 - 0.8 * tt) * Math.max(0, 1 - Math.max(0, tt - 0.45) / 0.55),
             };
           };
           for (let a = 0; a < steps; a++) {
