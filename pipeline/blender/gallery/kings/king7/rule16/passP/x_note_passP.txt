@@ -26,3 +26,8 @@ pass P notes (build agent, King 7)
   Cap band's seam: the band's radius follows the skull's by 48 turns, stepping beside the ears -> K7_P_BAND_SMOOTH (build).
   P6 clay: XB K7_P_GRIP_R_IN=0.023 K7_P_GRIP_ROOM=1 K7_P_BAND_SMOOTH=4; XS as P5 with K7_FJ_BROW=0.002 K7_O_EYE_HOLE=0.0045 K7_FJ_PROF_LIP=-0.008
   K7_FJ_NL=0.004 K7_FJ_BAG=0.0006 K7_FJ_FROWN=0.0005 K7_L_ANKLE=0.025 K7_L_BLOCK_OUT=-0.015 (hem: robe 0.1812 H over block 0.1744 H across in pass O).
+07:13:52 pass P: FROZEN. build_envI += K7_P_GRIP_R_IN=0.023 K7_P_GRIP_ROOM=1 K7_P_BAND_SMOOTH=4 (with a closing of the notch beside the ear:
+  band radius by turns 0.189, 0.154, 0.116, 0.145, 0.177 -> step 0.0375 m before). bake_envI += the P6 list (brow 0.002, eye hole 0.0045,
+  lips -0.008, chin +0.006, nose thin 0.40, hollow 0.016, creases eased NL 0.004 BAG 0.0006 FROWN 0.0005, peaks, ankle 0.025, block out -0.015).
+  Backups: out/work/king7_P/*_envI.before.txt. Tune T4 kept for now: exposure 1.5 contrast 2.0 saturation 0.95 cap 0.3
+  (front film: face 39.7/40.8/57.6, arms 54.0/45.9/64.4, band 64.2/52.9/67.4, brightest 1% - median 28.9). Chain P1 + clay P7 started.

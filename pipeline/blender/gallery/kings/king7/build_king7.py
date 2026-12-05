@@ -1719,6 +1719,11 @@ def build():
     # pass P, point 5 (the lead: "mend the seam in the cap's band"). The band's radius follows the skull's by 48 turns; where the
     # skull's radius jumps from one turn to the next (beside the ears) the band stepped. K7_P_BAND_SMOOTH: so many more passes of
     # smoothing round the ring, never more than 2 mm under the skull's own radius.
+    def _close(rs, w=3):  # a notch narrower than 2w turns is filled to its shoulders (widest of the neighbours, then the least of those)
+        n_ = len(rs); d_ = [max(rs[(i + j) % n_] for j in range(-w, w + 1)) for i in range(n_)]
+        return [min(d_[(i + j) % n_] for j in range(-w, w + 1)) for i in range(n_)]
+    if int(os.environ.get("K7_P_BAND_SMOOTH", "0")) > 0:
+        base_r = _close(base_r)  # the notch beside the ear (no skull points in that turn: 0.116 m between 0.189 and 0.177)
     _raw_r = list(base_r)
     print("[king7] pass P: band radius, largest step between turns before %.4f m" % max(abs(base_r[i] - base_r[i - 1]) for i in range(NCAP)), ["%.3f" % r_ for r_ in base_r])
     for _k in range(int(os.environ.get("K7_P_BAND_SMOOTH", "0"))):
@@ -1747,7 +1752,7 @@ def build():
                 r = base_r[i] + add
             ring.append(Vector((hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), z)))
         if kind == "cap" and int(os.environ.get("K7_P_BAND_SMOOTH", "0")) > 0:
-            rr_ = [math.hypot(q_.x - hc.x, q_.y - hc.y) for q_ in ring]; raw_ = list(rr_)
+            rr_ = _close([math.hypot(q_.x - hc.x, q_.y - hc.y) for q_ in ring]); raw_ = list(rr_)
             for _k in range(int(os.environ.get("K7_P_BAND_SMOOTH", "0"))):
                 rr_ = [(rr_[i - 1] + 2 * rr_[i] + rr_[(i + 1) % NCAP]) / 4 for i in range(NCAP)]
                 rr_ = [max(rr_[i], raw_[i] - 0.002) for i in range(NCAP)]
