@@ -363,6 +363,10 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     if (!changed) return;
     fade = next;
     applyLit(lastLit, lastTimeS);
+    // The renderer has set the world matrices for this frame before it calls the scene's hook. A fire that the
+    // last drawn eye had lost and this eye has again is sized here, after that: without this its flame was drawn
+    // at the size of the last frame that showed it, so one frame came out two ways by what was drawn before it.
+    group.updateMatrixWorld(true);
   };
   let hookedScene: THREE.Scene | null = null;
   let hookBefore: THREE.Scene['onBeforeRender'] | null = null;
