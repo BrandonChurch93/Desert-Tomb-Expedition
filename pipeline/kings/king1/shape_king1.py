@@ -22,7 +22,7 @@ HANDLE_GROW = 1.7                                    # the fans' handles, thicke
 TRIM_STANDOFF = 0.3                                  # how far the rim and the hem band stand off the cloth, of what they did
 ROBE_DEPTH = 0.86                                    # the robe's depth front to back, of what it was
 LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front (at 0, 0.05 and 0.08 of the height from the middle): one leaf in front, two behind it in the gaps, two at the sides
-TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.00, 1.33   # T-D: the crown's width over the head's, at its foot and across its tips
+TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.04, 1.26   # T-D (measure_td.py): the crown's width over the head's, at its foot and across its tips
 FEET_GROW = (1.28, 1.16, 1.42)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
 BEAD_GROW = 1.35
 WRIST_AT, ELBOW_AT, ARM_REACH = 0.225, 0.575, 0.85   # metres along the skin from a fist: the wrist, the elbow, and where the arm ends at the shoulder
@@ -33,8 +33,9 @@ SHOULDERS_BROADER, ARMS_FULLER = 1.14, 1.24          # T-D: 0.13 to 0.158 of the
 TD_FIST_OUT, FIST_DROP = 0.045, -0.03                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
 TD_DISC_OUT, TD_DISC_DOWN = 0.110, 0.266             # T-D: a disc's middle from the middle line, and down from the crown's tips, of the height
 HAND_TURN_SHARE = 0.5                                # how much of the handle's turn the hand makes at the wrist (the rest the closed fist takes up)
-COLLAR_TOP_DOWN = 0.435                              # metres under the bead band's top where the collar begins on the neck
-COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.235, 0.085, 0.75   # T-D: it reaches the shoulders' edge (0.11 of the height) and a V 0.35 of the height down at the front
+COLLAR_TOP_DOWN = 0.50                               # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
+COLLAR_LIFT, COLLAR_FLATTEST, COLLAR_STEEPEST = 0.012, 10.0, 48.0   # metres it clears the skin by; its slope's limits in degrees under the level
+COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.185, 0.135, 0.75   # T-D: it reaches the shoulders' edge (0.11 of the height) and a V 0.35 of the height down at the front
 TD_ROBE_TOP_DOWN = 0.455                             # T-D: the robe's top edge, down from the crown's tips, of the height
 
 
@@ -412,70 +413,78 @@ CQ = np.concatenate([d['POSITION'][m] for d, m in coll])
 xa = float((CQ[:, 0].min() + CQ[:, 0].max()) / 2)                 # the collar's own middle, front to back
 y_start = bt - COLLAR_TOP_DOWN
 # the skin the collar lies on: not the forearms and hands, and nothing of the head (the chin stands out over the chest and held the collar's front off it as a curtain)
-tri_ok = ~(((arm_of[Wt] >= 0) & (dgeo[Wt] < ELBOW_AT + 0.03)).any(1)) & mainw[Wt].all(1) & (Pw[Wt][:, :, 1].max(1) < y_start + 0.02)
+tri_ok = mainw[Wt].all(1) & (Pw[Wt][:, :, 1].min(1) < y_start)
 TP = Pw[Wt[tri_ok]]
 rng_ = np.random.default_rng(3)
-bw = rng_.dirichlet([1, 1, 1], size=(len(TP), 24))
-SP = (bw[..., None] * TP[:, None]).sum(2).reshape(-1, 3)
+t_arm = ((arm_of[Wt[tri_ok]] >= 0) & (dgeo[Wt[tri_ok]] < ELBOW_AT + 0.03)).any(1)
+t_area = 0.5 * np.linalg.norm(np.cross(TP[:, 1] - TP[:, 0], TP[:, 2] - TP[:, 0]), axis=1)
+SP, s_arm = [], []
+for lo_, hi_, n_ in ((0, 1e-4, 16), (1e-4, 1e-3, 120), (1e-3, 9, 1500)):       # samples by a triangle's size: the chest's are large (it stood under the cloth), and a thin sampling left holes the collar fell through
+    mt = (t_area >= lo_) & (t_area < hi_)
+    if mt.any():
+        bw = rng_.dirichlet([1, 1, 1], size=(int(mt.sum()), n_))
+        SP.append((bw[..., None] * TP[mt][:, None]).sum(2).reshape(-1, 3))
+        s_arm.append(np.repeat(t_arm[mt], n_))
+SP, s_arm = np.concatenate(SP), np.concatenate(s_arm)      # s_arm: samples on the forearms and hands
+keep_ = SP[:, 1] < y_start + 0.005                                        # nothing of the head or the neck above the collar
+SP, s_arm = SP[keep_], s_arm[keep_]
 NTH, NR, DR = 72, 80, 0.01
 s_th = np.arctan2(SP[:, 2] - cz, SP[:, 0] - xa)
 s_ro = np.hypot(SP[:, 0] - xa, SP[:, 2] - cz)
 ti = np.floor((s_th + np.pi) / (2 * np.pi) * NTH).astype(int) % NTH
 ri_ = np.clip((s_ro / DR).astype(int), 0, NR - 1)
-Y = np.full((NTH, NR), -9.0)
-np.maximum.at(Y, (ti, ri_), SP[:, 1])
-Y = np.maximum.accumulate(Y[:, ::-1], axis=1)[:, ::-1]                    # the outer skin: the highest point at that radius or beyond
-Y = np.maximum(Y, bt - 1.0)
-Y0 = Y.copy()
-Y = np.max([np.roll(Y, k_, 0) for k_ in (-3, -2, -1, 0, 1, 2, 3)], axis=0)       # the collar bridges the hollows between the neck's cords and the collar bones
+Yall = np.full((NTH, NR), -9.0)                                           # the highest skin at each place round the neck, arms and hands with it
+np.maximum.at(Yall, (ti, ri_), SP[:, 1])
+Yneck = np.full((NTH, NR), -9.0)                                          # the same without the forearms and hands: where the neck's own skin stands
+np.maximum.at(Yneck, (ti[~s_arm], ri_[~s_arm]), SP[~s_arm, 1])
+Yneck = np.maximum.accumulate(Yneck[:, ::-1], axis=1)[:, ::-1]
+rho_ax = (np.arange(NR) + 0.5) * DR
+# The collar is a stiff broad collar. From the neck's foot each of its lines runs straight out and down, as steep as the body
+# under it lets it: it rests on the shoulders at the sides and on the chest and the fists at the front.
+r0 = np.zeros(NTH)
+for i in range(NTH):
+    below = Yneck[i] < y_start - 0.01
+    r0[i] = (rho_ax[int(np.argmax(below))] if below.any() else rho_ax[8]) + COLLAR_LIFT
+r0 = np.minimum(r0, np.percentile(r0, 90))                                # the chin's side has no neck to find: no further out than the neck's own ring
 for _ in range(2):
-    Y = (np.roll(Y, 1, 0) + 2 * Y + np.roll(Y, -1, 0)) / 4
-    Y[:, 1:-1] = (Y[:, :-2] + 2 * Y[:, 1:-1] + Y[:, 2:]) / 4
-Y = np.maximum(Y, Y0)                                                     # and never sinks under the skin
+    r0 = (np.roll(r0, 1) + 2 * r0 + np.roll(r0, -1)) / 4
+yA = y_start
+thN = (np.arange(NTH) + 0.5) / NTH * 2 * np.pi - np.pi
+lenN = COLLAR_LENGTH + COLLAR_V_DEEPER * np.clip(1 - np.abs(thN) / COLLAR_V_HALF_ANGLE, 0, 1)
+tanphi = np.full(NTH, np.tan(np.radians(COLLAR_STEEPEST)))
+for i in range(NTH):
+    for jr in range(NR):
+        dr_ = rho_ax[jr] - r0[i]
+        if 0.03 < dr_ < lenN[i] and Yall[i, jr] > -8:
+            tanphi[i] = min(tanphi[i], (yA - Yall[i, jr] - COLLAR_LIFT) / dr_)
+tanphi = np.maximum(tanphi, np.tan(np.radians(COLLAR_FLATTEST)))
+tanphi = np.min([np.roll(tanphi, k_) for k_ in (-1, 0, 1)], axis=0)        # no line cuts the skin beside it
+for _ in range(2):
+    tanphi = np.minimum(tanphi, (np.roll(tanphi, 1) + 2 * tanphi + np.roll(tanphi, -1)) / 4 + 0.05)
+    tanphi = (np.roll(tanphi, 1) + 2 * tanphi + np.roll(tanphi, -1)) / 4
+phiN = np.arctan(tanphi)
 c_th = np.arctan2(CQ[:, 2] - cz, CQ[:, 0] - xa)
 c_ro = np.hypot(CQ[:, 0] - xa, CQ[:, 2] - cz)
-cb = np.floor((c_th + np.pi) / (2 * np.pi) * 24).astype(int) % 24
-rin, rout, yin, yout = np.full(24, 9.0), np.zeros(24), np.zeros(24), np.zeros(24)
-for b in range(24):
-    mb = cb == b
-    rin[b], rout[b] = c_ro[mb].min(), c_ro[mb].max()
-    yin[b], yout[b] = CQ[mb][c_ro[mb].argmin(), 1], CQ[mb][c_ro[mb].argmax(), 1]
-rho_ax = (np.arange(NR) + 0.5) * DR
-th24 = (np.arange(24) + 0.5) / 24 * 2 * np.pi - np.pi
-thN = (np.arange(NTH) + 0.5) / NTH * 2 * np.pi - np.pi
-curves = []
-for i in range(NTH):
-    below = Y[i] < y_start - 0.03
-    j0 = int(np.argmax(below)) if below.any() else NR - 2
-    j0 = min(max(j0, 1), NR - 2)
-    pr_ = np.concatenate([[rho_ax[j0 - 1]], rho_ax[j0:], [rho_ax[-1]]])
-    py_ = np.concatenate([[y_start - 0.03], Y[i, j0:], [Y[i, -1] - 0.5]])
-    sl = np.concatenate([[0], np.cumsum(np.hypot(np.diff(pr_), np.diff(py_)))])
-    curves.append((sl, pr_, py_))
-
-
-def on_curve(i, sv):
-    sl, pr_, py_ = curves[i % NTH]
-    r0, y0_ = np.interp(sv, sl, pr_), np.interp(sv, sl, py_)
-    r1, y1_ = np.interp(sv + 0.02, sl, pr_), np.interp(sv + 0.02, sl, py_)
-    r9, y9_ = np.interp(np.maximum(sv - 0.02, 0), sl, pr_), np.interp(np.maximum(sv - 0.02, 0), sl, py_)
-    tn = np.stack([r1 - r9, y1_ - y9_], 1)
-    tn /= np.maximum(np.linalg.norm(tn, axis=1, keepdims=True), 1e-9)
-    return r0, y0_, -tn[:, 1], tn[:, 0]                                    # the place, and the way out of the skin (radial, up) -- turned a quarter from the run
-
-
-fb = (c_th + np.pi) / (2 * np.pi) * 24 - 0.5
+NB = 90                                                                   # the collar's own inner and outer edge by direction (fine steps: its front changes fast, and coarse steps pinched it to points there)
+cb = np.floor((c_th + np.pi) / (2 * np.pi) * NB).astype(int) % NB
+rin, rout, yin, yout = np.full(NB, 9.0), np.zeros(NB), np.zeros(NB), np.zeros(NB)
+for b in range(NB):
+    mb = (cb == b) | (cb == (b - 1) % NB) | (cb == (b + 1) % NB)
+    it_, ib_ = int(CQ[mb, 1].argmax()), int(CQ[mb, 1].argmin())           # its top and its lower edge (it is a steep shell: its height tells them apart, its radius hardly does)
+    rin[b], rout[b] = c_ro[mb][it_], c_ro[mb][ib_]
+    yin[b], yout[b] = CQ[mb][it_, 1], CQ[mb][ib_, 1]
+fb = (c_th + np.pi) / (2 * np.pi) * NB - 0.5
 b0 = np.floor(fb).astype(int)
 fr = fb - b0
 
 
 def circ(v):
-    return v[b0 % 24] * (1 - fr) + v[(b0 + 1) % 24] * fr
+    return v[b0 % NB] * (1 - fr) + v[(b0 + 1) % NB] * fr
 
 
 c_rin, c_rout, c_yin, c_yout = circ(rin), circ(rout), circ(yin), circ(yout)
-tau = np.clip((c_ro - c_rin) / np.maximum(c_rout - c_rin, 1e-6), 0, 1)
 gl = np.hypot(c_rout - c_rin, c_yout - c_yin)
+tau = np.clip(((c_ro - c_rin) * (c_rout - c_rin) + (CQ[:, 1] - c_yin) * (c_yout - c_yin)) / gl ** 2, 0, 1)      # how far down the collar's own slope a vertex lies
 off = ((c_ro - c_rin) * -(c_yout - c_yin) + (CQ[:, 1] - c_yin) * (c_rout - c_rin)) / gl      # how far a vertex stands above the cone's own line
 off = np.clip(off - np.percentile(off, 2), 0, 0.03)
 vee = np.clip(1 - np.abs(c_th) / COLLAR_V_HALF_ANGLE, 0, 1)
@@ -483,15 +492,10 @@ length = COLLAR_LENGTH + COLLAR_V_DEEPER * vee
 ft = (c_th + np.pi) / (2 * np.pi) * NTH - 0.5
 i0 = np.floor(ft).astype(int)
 f1 = ft - i0
-new_ro, new_y = np.zeros(len(CQ)), np.zeros(len(CQ))
-for i in np.unique(i0):
-    mi = i0 == i
-    ra, ya, na_r, na_y = on_curve(i, tau[mi] * length[mi])
-    rb, yb2, nb_r, nb_y = on_curve(i + 1, tau[mi] * length[mi])
-    w_ = f1[mi]
-    lift_ = 0.016 + 0.7 * off[mi]
-    new_ro[mi] = (1 - w_) * (ra + lift_ * na_r) + w_ * (rb + lift_ * nb_r)
-    new_y[mi] = (1 - w_) * (ya + lift_ * na_y) + w_ * (yb2 + lift_ * nb_y)
+c_phi = phiN[i0 % NTH] * (1 - f1) + phiN[(i0 + 1) % NTH] * f1
+c_r0 = r0[i0 % NTH] * (1 - f1) + r0[(i0 + 1) % NTH] * f1
+new_ro = c_r0 + tau * length * np.cos(c_phi) + 0.7 * off * np.sin(c_phi)
+new_y = yA - tau * length * np.sin(c_phi) + 0.7 * off * np.cos(c_phi)
 CQ2 = np.stack([xa + new_ro * np.cos(c_th), new_y, cz + new_ro * np.sin(c_th)], 1)
 at = 0
 for d, m in coll:
@@ -504,7 +508,8 @@ for d, m in coll:
     tc = d['TANGENT'][m, :3] - (d['TANGENT'][m, :3] * Nc[m]).sum(1, keepdims=True) * Nc[m]
     d['TANGENT'][m, :3] = tc / np.maximum(np.linalg.norm(tc, axis=1, keepdims=True), 1e-9)
 log['collar'] = {'vertices': int(len(CQ)), 'gold_vertices': int(gcoll.sum()), 'length_m': COLLAR_LENGTH, 'v_deeper_m': COLLAR_V_DEEPER, 'lowest_y': float(new_y.min()), 'half_width_m': float(np.abs(CQ2[:, 2] - cz).max()),
-                 'front_tip_down_over_height': float((TOP_Y - new_y.min()) / HEIGHT)}
+                 'front_tip_down_over_height': float((TOP_Y - new_y.min()) / HEIGHT),
+                 'slope_deg_front_side_back': [float(np.degrees(phiN[NTH // 2])), float(np.degrees(phiN[NTH * 3 // 4])), float(np.degrees(phiN[0]))]}
 bare_lo, bare_hi = yt2 - 0.03, yt_ + 0.08
 # how far each vertex of the torso was under the cloth and now stands bare (1: fully); its baked light was the dark under the robe
 bare_w = np.where(main & (arm_of[wid0] < 0) & (G[:, 1] > bare_lo), 1 - ss(yt_ - 0.02, bare_hi, G[:, 1]), 0.0)
@@ -533,7 +538,7 @@ band_top = float(SOLE_Y + s * (beads_top - SOLE_Y))
 ccx = CENTRE[0] + s * (ccx - CENTRE[0])
 
 # ---- 4. the leaves: slim, pointed leaves standing close as one bundle on the head's dome, the tips curling outward ----
-# T-D (measure_td.py): the crown at its foot is as wide as the head (1.00), and across its tips 1.33 of the head.
+# T-D (measure_td.py): the crown at its foot is 1.04 of the head across, and across its tips 1.26 of the head.
 NU, NT = 12, 26
 y0 = band_top - 0.035 * s
 headm = main & (G[:, 1] < band_top - 0.02) & (G[:, 1] > band_top - 0.24) & (np.abs(G[:, 2] - cz) < 0.30)
@@ -541,7 +546,7 @@ head_half = float(np.abs(G[headm, 2] - cz).max())
 CUP = 0.014 * s
 ring_z = TD_CROWN_FOOT_OVER_HEAD * head_half - CUP                 # the ring the leaves stand on: across
 ring_x = 1.10 * ring_z                                             # and front to back, a little longer, as the head is
-tip_out = 1.12 * (TD_CROWN_TOP_OVER_HEAD * head_half - ring_z)     # how far the tips stand out from the ring (the tips are points: a little is lost to their sides)
+tip_out = 1.21 * (TD_CROWN_TOP_OVER_HEAD * head_half - ring_z)     # how far the tips stand out from the ring (the tips are points: a little is lost to their sides)
 ax, az = ring_x, ring_z
 rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=0.88, h=0.95, off=0.5)]     # the front row (one leaf faces forward), then the row behind it in the gaps
 leaf_P, leaf_N, leaf_uvw, leaf_I, leaf_id = [], [], [], [], []

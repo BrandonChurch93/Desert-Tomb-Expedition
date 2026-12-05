@@ -20,9 +20,12 @@ HEIGHT = 3.5
 TD_PITCH_OVER_HEIGHT = 0.0545       # T-D: one lapis band and one gold band, at the robe's middle line, over the whole height
 LAPIS_SRGB8 = (9, 25, 120)          # the stone's own colour (the old map held T-D's lit pixel, 26/25/64, which the hall's warm light takes to black; S08 shows a full blue)
 LAPIS_ROUGH8 = 112                   # the stone polished but not wet (it stood at 87 and took a pale sheen from the fire)
-GOLD_TINT = (1.0, 0.87, 0.68)        # T-D's gold is a deep amber; the map stood paler and yellower
-ROBE_GOLD_DEEPER = (0.96, 0.86, 0.68)   # the robe's gold bands stood cream under the fire in gallery.test; S08 has them a deep amber
-GOLD_ROUGH_ADD8 = 14                 # softer, broader highlights under the fire
+GOLD_TINT = (1.0, 0.97, 0.78)        # nearer yellow: at gallery.look the gold's green over red stood at 0.44-0.54 where the LOOK key has 0.52-0.58 and T-D 0.65 (round 8 had it at 1.0, 0.87, 0.68: orange copper)
+ROBE_GOLD_DEEPER = (0.97, 0.93, 0.77)   # the robe's gold bands, a little deeper than the body's gold (they stood cream under the fire in gallery.test)
+GOLD_ROUGH_ADD8 = 6                  # the planes that face the fire take a brighter light
+LAPIS_METAL8 = 200                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
+FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
+LID_LINE = 0.40                      # the closed lids' meeting line, how brown
 BAND_PROUD_MM, BEVEL_MM = 4.5, 12.0   # the gold bands' step above the stone and the bevel's width
 TD_LAPIS_SHARE = 0.48               # T-D: the lapis band's share of that pitch
 TD_RISE_1, TD_RISE_2 = 0.257, 0.343  # T-D: the V's rise = R1 * d + R2 * d^2 / a  (d sideways from the middle, a the robe's half width)
@@ -112,6 +115,7 @@ band_gold = np.median(old_a[~was_blue], 0)
 lapis = np.array(LAPIS_SRGB8, float)
 lapis_orm, gold_orm = np.median(old_o[was_blue], 0), np.median(old_o[~was_blue], 0)
 lapis_orm[1] = LAPIS_ROUGH8
+lapis_orm[2] = LAPIS_METAL8
 log['robe'] = {'texels': int(len(rows)), 'lapis_srgb8': lapis.tolist(), 'gold_srgb8': band_gold.tolist(), 'lapis_orm8': lapis_orm.tolist(), 'gold_orm8': gold_orm.tolist()}
 P = val.astype(np.float64)
 ybot = -2.8 + s * (float(g['robe_ybot']) + 2.8)
@@ -190,6 +194,14 @@ cav = np.clip(cav, -1, 1)[wid]
 rows, cols, val, exact = raster(gold['TEXCOORD_0'], gold['I'], np.concatenate([G, cav[:, None]], 1), RES, expand=0.0)
 Pg, c = val[:, :3].astype(np.float64), val[:, 3].astype(np.float64)
 metal = orm[rows, cols, 2] > 150
+# the head is all gold, as T-D's: the old map's painted brows, lash lines, lips and nostrils (texels that are not metal) drew as dark specks
+head_t = (Pg[:, 1] > float(g['band_top']) - 0.40) & (Pg[:, 1] < float(g['band_top']) - 0.02) & (np.abs(Pg[:, 2] - float(g['cz'])) < 0.25)
+paint_t = head_t & ~metal
+log['face'] = {'head_texels': int(head_t.sum()), 'painted_texels_made_gold': int(paint_t.sum()), 'painted_median_srgb8': (np.median(alb[rows[paint_t], cols[paint_t]], 0).tolist() if paint_t.any() else None)}
+alb[rows[paint_t], cols[paint_t]] = np.median(alb[rows[metal], cols[metal]], 0).astype(np.uint8)
+orm[rows[paint_t], cols[paint_t]] = np.median(orm[rows[metal], cols[metal]], 0).astype(np.uint8)
+nrm[rows[paint_t], cols[paint_t]] = (128, 128, 255)
+metal = metal | paint_t
 cp, cn = np.clip(c, 0, 1), np.clip(-c, 0, 1)
 tone = waves(Pg, 21, n=14, lo=0.18, hi=0.9)
 grain = waves(Pg, 22, n=16, lo=0.02, hi=0.10)
@@ -197,12 +209,14 @@ a = alb[rows, cols].astype(float)
 brown = np.array([112.0, 74.0, 34.0])
 patch = np.clip(waves(Pg, 23, n=12, lo=0.07, hi=0.30) * 1.6 - 0.25, 0, 1)                 # tarnish in slow patches
 k_dark = np.clip(0.68 * cp ** 0.8 + 0.22 * patch, 0, 0.85)
+k_dark = np.where(head_t, np.minimum(k_dark, FACE_CREASE_CAP), k_dark)
 a_new = a * (1 - k_dark[:, None]) + brown[None] * k_dark[:, None] * 0.75
 a_new *= (1 + 0.11 * tone + 0.03 * grain + 0.07 * cn)[:, None]
 a_new *= np.array(GOLD_TINT)[None]
 o = orm[rows, cols].astype(float)
 o_new = o.copy()
-o_new[:, 0] *= 1 - 0.40 * cp
+o_new[:, 0] *= 1 - np.where(head_t, 0.15, 0.40) * cp
+o_new[head_t, 0] = np.maximum(o_new[head_t, 0], 150)
 o_new[:, 1] += GOLD_ROUGH_ADD8 + 255 * (0.20 * cp - 0.06 * cn + 0.05 * tone + 0.02 * grain + 0.10 * patch)
 alb[rows[metal], cols[metal]] = np.clip(a_new[metal], 0, 255).astype(np.uint8)
 orm[rows[metal], cols[metal]] = np.clip(o_new[metal], 0, 255).astype(np.uint8)
@@ -212,6 +226,14 @@ er, ec, ev, _ = raster(prims[5]['TEXCOORD_0'], prims[5]['I'], prims[5]['POSITION
 alb[er, ec] = np.clip(gold_srgb * np.array(GOLD_TINT) * 0.93, 0, 255).astype(np.uint8)
 orm[er, ec] = np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8 + 10, 0]), 0, 255).astype(np.uint8)
 nrm[er, ec] = (128, 128, 255)
+# the lids are closed: one soft brown line where they meet, low on each eye
+for sgn in (-1, 1):
+    me = np.sign(ev[:, 2] - float(g['cz'])) == sgn
+    if me.sum() > 10:
+        ylo, yhi = np.percentile(ev[me, 1], [2, 98])
+        yl = ylo + 0.36 * (yhi - ylo)
+        wl = np.exp(-0.5 * ((ev[me, 1] - yl) / (0.035 * (yhi - ylo))) ** 2) * LID_LINE
+        alb[er[me], ec[me]] = np.clip(alb[er[me], ec[me]] * (1 - wl[:, None]) + brown[None] * 0.75 * wl[:, None], 0, 255).astype(np.uint8)
 log['eye_texels_made_gold'] = int(len(er))
 gold_orm_med = np.median(o[metal], 0)
 log['gold'] = {'texels_aged': int(metal.sum()), 'median_srgb8_before': gold_srgb.tolist(), 'median_orm8_before': gold_orm_med.tolist(),
@@ -275,6 +297,13 @@ bwt = np.exp(-0.5 * ((bd - bd[:, :1]) / 0.05) ** 2)
 bwt /= bwt.sum(1, keepdims=True)
 bmix = np.clip(bv[:, 3:4], 0, 1)
 bare_log = []
+# the face's baked light: the mouth's and the eyes' corners were baked near black; no texel of the head falls far under the light around it
+hl_t = ((gold['POSITION'][gold['I']][:, :, 1].min(1) > float(g['band_top']) - 0.40) & (gold['POSITION'][gold['I']][:, :, 1].max(1) < float(g['band_top']) - 0.02)
+        & (np.abs(gold['POSITION'][gold['I']][:, :, 2] - float(g['cz'])).max(1) < 0.25))
+hr, hc, hP, _ = raster(gold['TEXCOORD_1'], gold['I'][hl_t], gold['POSITION'].astype(np.float32), LRES, expand=0.0)
+hd, hnb = cKDTree(hP.astype(np.float64)).query(hP.astype(np.float64), k=40)
+hw = np.exp(-0.5 * (hd / 0.045) ** 2)
+hw /= hw.sum(1, keepdims=True)
 sheets = json.load(open(BASE + '/sheets.json'))
 for sh in sheets['sheets']:
     meta = json.load(open(BASE + '/' + sh['file'].replace('.png', '.json')))
@@ -282,6 +311,12 @@ for sh in sheets['sheets']:
     lin = rgbm_decode(img, meta['range'])
     leaf = (lin[opx[nb, 1], opx[nb, 0]] * wgt[..., None]).sum(1)
     rob = (lin[rr, rc][rnb] * rw[..., None]).sum(1)
+    hown = lin[hr, hc]
+    href = (hown[hnb] * hw[..., None]).sum(1)
+    hl, hrl = hown.sum(1), href.sum(1)
+    low = hl < 0.4 * hrl
+    hown[low] = 0.4 * href[low]
+    img[hr, hc] = rgbm_encode(hown, meta['range'])
     own = lin[br, bc]
     cloth = (lin[rr, rc][bnb] * bwt[..., None]).sum(1)
     bare_log.append({'sheet': sh['file'], 'was': own[bmix[:, 0] > 0.9].mean(0).round(4).tolist(), 'cloth': cloth[bmix[:, 0] > 0.9].mean(0).round(4).tolist()})
@@ -289,7 +324,7 @@ for sh in sheets['sheets']:
     img[lr, lc] = rgbm_encode(leaf, meta['range'])
     img[rr, rc] = rgbm_encode(rob, meta['range'])
     Image.fromarray(img, 'RGBA').save(OUT + '/' + sh['file'], compress_level=9)
-log['light'] = {'leaf_texels': int(len(lr)), 'robe_texels': int(len(rr)), 'bared_torso_texels': int((bmix[:, 0] > 0.9).sum()), 'bared_torso': bare_log}
+log['light'] = {'leaf_texels': int(len(lr)), 'robe_texels': int(len(rr)), 'bared_torso_texels': int((bmix[:, 0] > 0.9).sum()), 'bared_torso': bare_log, 'head_light_texels': int(len(hr)), 'head_light_texels_lifted_last_sheet': int(low.sum())}
 
 # ---- write ----
 n0 = len(gold['POSITION'])
