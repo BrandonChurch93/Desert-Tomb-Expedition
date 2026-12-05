@@ -170,16 +170,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Heavy dark forged bronze pendulum blades with thin bright honed cutting line & fire-catching engraved rays (S06)
+  // Heavy dark forged bronze pendulum blades with bright raised gold rays & fire-catching honed rim (Item C, S06)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     normalMap: atlas.bladeBronze.normalMap,
-    normalScale: new THREE.Vector2(0.72, 0.72),
-    color: 0xd8d0c6,
-    roughness: 0.85,
-    metalness: 0.54,
+    normalScale: new THREE.Vector2(0.95, 0.95),
+    color: 0xddd4c8,
+    roughness: 0.78,
+    metalness: 0.62,
     envMap,
     envMapIntensity: 0,
   });
@@ -190,9 +190,9 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bladeBronze.roughnessMap,
     normalMap: atlas.bladeBronze.normalMap,
     normalScale: new THREE.Vector2(0.55, 0.55),
-    color: 0xd8ae72,
-    roughness: 0.78,
-    metalness: 0.52,
+    color: 0xd0a46a,
+    roughness: 0.84,
+    metalness: 0.48,
     envMap,
     envMapIntensity: 0,
   });
@@ -257,10 +257,10 @@ export function createBridgeMaterials(
             float dist = abs(x) / max(0.04, halfW);
             float core = exp(-dist * dist * 3.0) * smoothstep(0.0, 0.08, y) * smoothstep(0.56, 0.14, y);
             if (core < 0.015) discard;
-            vec3 hotWhiteYellow = vec3(3.00, 2.25, 0.80);
-            vec3 brightGold = vec3(2.25, 0.95, 0.12);
+            vec3 hotWhiteYellow = vec3(2.15, 1.62, 0.58);
+            vec3 brightGold = vec3(1.88, 0.82, 0.10);
             vec3 col = mix(brightGold, hotWhiteYellow, smoothstep(0.26, 0.76, core) * smoothstep(0.48, 0.05, y));
-            gl_FragColor = vec4(col * core * 0.86, core * 0.86);
+            gl_FragColor = vec4(col * core * 0.74, core * 0.74);
           }
         `
         : /* glsl */ `
@@ -303,13 +303,13 @@ export function createBridgeMaterials(
     }),
   );
 
-  // Delicate lower-corner cobwebs catching warm firelight without washing out dark pit corners (S06)
+  // Fine translucent cobweb wisps one mostly sees through (Item E, S06)
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'bridge_cobweb',
     map: atlas.cobwebWisp,
-    color: 0xe4d2b4,
+    color: 0xa89880,
     transparent: true,
-    opacity: 0.56,
+    opacity: 0.22,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -330,7 +330,7 @@ export function createBridgeMaterials(
     fireBowlBronze.envMapIntensity = 0.85 * f;
     forgedIron.envMapIntensity = 0.46 * f;
     dustMote.opacity = 0.84 * Math.min(1, f);
-    cobweb.opacity = 0.56 * Math.min(1, f);
+    cobweb.opacity = 0.22 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [

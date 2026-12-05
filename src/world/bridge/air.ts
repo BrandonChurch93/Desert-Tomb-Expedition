@@ -74,15 +74,15 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       float dSun = length(vec2((vUv.x - 0.5) * 2.4, (vUv.y - 0.54) * 2.4));
       float sunClear = smoothstep(0.16, 0.58, dSun);
       float hazeShape = clamp(rayEnvelope * (0.50 + 0.50 * sunClear), 0.0, 1.0);
-      vec3 lowCol = vec3(0.92, 0.62, 0.30);
-      vec3 highCol = vec3(0.98, 0.76, 0.40);
+      vec3 lowCol = vec3(0.98, 0.72, 0.30);
+      vec3 highCol = vec3(1.00, 0.86, 0.46);
       vec3 col = mix(lowCol, highCol, smoothstep(0.14, 0.88, vUv.y));
       // Soft feather well inside the card bounds so no straight edge ever appears
       float softX = smoothstep(0.04, 0.38, vUv.x) * smoothstep(0.96, 0.62, vUv.x);
-      float alpha = hazeShape * softX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity * 1.24;
+      float alpha = hazeShape * softX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity * 1.58;
       if (alpha < 0.002) discard;
-      vec3 outRgb = min(col * alpha, vec3(0.56));
-      gl_FragColor = vec4(outRgb, min(alpha, 0.72));
+      vec3 outRgb = min(col * alpha, vec3(0.68));
+      gl_FragColor = vec4(outRgb, min(alpha, 0.76));
     } else if (vKind < 1.5) {
       // Kind 1: Soft warm radial glow around each far fire bowl (S06)
       vec2 d = (vUv - 0.5) * 2.0;
