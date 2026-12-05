@@ -126,7 +126,7 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   right_3: { exposure: 0.48, enamelSaturation: 2.4, enamelGain: 0.4, enamelRoughnessCap: 0.2, contrast: 1.25, blueLift: 0.7, saturation: 1.2 },
   // King 7, pass P and Q (ruled by the lead, this entry only): its gold stood dark, matte and orange beside its sheet; lifted, with
   // its own floor (the maps' polish shows) and its own knee (highlights run to the film curve's shoulder, where orange gold turns yellow)
-  right_1: { exposure: 2.2, enamelSaturation: 1.2, enamelGain: 0.9, enamelRoughnessCap: 0.9, contrast: 1.3, blueLift: 0.5, saturation: 0.84, roughnessFloor: 0.15, kneeStart: 0.5, kneeCeiling: 1.8, goldTint: [0.9, 1.62, 2.5] },
+  right_1: { exposure: 1.5, enamelSaturation: 1.2, enamelGain: 0.9, enamelRoughnessCap: 0.9, contrast: 1.3, blueLift: 0.5, saturation: 0.93, roughnessFloor: 0.1, kneeStart: 0.5, kneeCeiling: 3.0, goldTint: [0.92, 1.3, 2.2] },
 };
 
 /**
