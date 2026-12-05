@@ -1100,24 +1100,25 @@ export function buildMapTableAndPropsGeometry(
   for (const xSign of [-1, 1]) {
     const lx = xSign * (feetAlongM * 0.5);
     // round 8: flat boards, 75 mm wide, lying side by side where they cross (square 48 mm sticks read as straight legs)
+    // round 10: light laths (S01's is a light folding trestle; the 42 x 100 mm boards drew as thick dark posts)
     woodParts.push({
-      geometry: new THREE.BoxGeometry(0.042, legLen, 0.1),
-      matrix: toTableWorld(makeTransform(lx - xSign * 0.022, -0.018, 0, legTilt, 0, 0)),
+      geometry: new THREE.BoxGeometry(0.028, legLen, 0.055),
+      matrix: toTableWorld(makeTransform(lx - xSign * 0.015, -0.018, 0, legTilt, 0, 0)),
     });
     woodParts.push({
-      geometry: new THREE.BoxGeometry(0.042, legLen, 0.1),
-      matrix: toTableWorld(makeTransform(lx + xSign * 0.022, -0.018, 0, -legTilt, 0, 0)),
+      geometry: new THREE.BoxGeometry(0.028, legLen, 0.055),
+      matrix: toTableWorld(makeTransform(lx + xSign * 0.015, -0.018, 0, -legTilt, 0, 0)),
     });
     // the bolt the two boards turn on
     woodParts.push({
-      geometry: new THREE.CylinderGeometry(0.014, 0.014, 0.1, 6).rotateZ(Math.PI / 2),
+      geometry: new THREE.CylinderGeometry(0.01, 0.01, 0.07, 6).rotateZ(Math.PI / 2),
       matrix: toTableWorld(makeTransform(lx, -0.018, 0)),
     });
   }
   // Longitudinal bottom stretcher bars
   for (const zSign of [-1, 1]) {
     woodParts.push({
-      geometry: new THREE.BoxGeometry(feetAlongM + 0.1, 0.07, 0.034),
+      geometry: new THREE.BoxGeometry(feetAlongM + 0.06, 0.03, 0.024),
       matrix: toTableWorld(makeTransform(0, -th * 0.4, zSign * (feetAcrossM * 0.43))),
     });
   }

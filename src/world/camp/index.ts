@@ -125,7 +125,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 7) heavy khaki canvas (round 6's cloth read as a pale sheet)
   // (round 8) a little lighter: S01's sunlit tent wall measures lighter than ours did
   // (round 9) weathered grey-tan canvas (round 8's drew as clean bright cream)
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.7, 0.635, 0.555));
+  // (round 10) khaki (round 9's drew as clean cream)
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.66, 0.575, 0.455));
   // (round 5) dull grey metal: the cans stand in their own shade and drew as dark blocks
   // (round 7) grey steel fuel cans (with the sky capture they mirrored the bright sky and drew white): below the
   // capture's threshold for metals (0.2), so they take the scene's own light only
@@ -143,7 +144,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 7) golden: S01's straw in the low light measures about (200, 150, 70)
   // (round 8) pale dry tan (the golden straw drew bright orange in the low sun)
   // (round 9) matted straw: a little deeper and warmer, so that the bed and the stalks read as one soft mass
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.4, 0.37, 0.33));
+  // (round 10) duller and darker (S01's straw measures about (100, 72, 48); ours stood at (137, 84, 38))
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.3, 0.3, 0.35));
   // (round 6) the map and the rolls: tan paper, as in S01 (they drew near white in the sun)
   // (round 8) a little deeper and less yellow
   materials.parchmentMap.color.setRGB(0.62, 0.52, 0.4);
@@ -158,7 +160,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.tentCanvas.vertexColors = true;
   // seen through the door: the cloth's own inside in its shade, not a dark panel (the liner box stays, lifted from black)
   // (round 6) dim brown, not black: some of the inside is seen
-  materials.tentInterior.color.setHex(0x54402e);
+  // (round 10) a darker mouth (S01's measures about (59, 39, 22))
+  materials.tentInterior.color.setHex(0x46362a);
   const crates = buildCratesAndCansGeometry(tier, rng);
   // (round 9) the crates' nails and iron fittings are drawn with the tent's iron (the same iron, one draw): a mesh of
   // their own cost one draw more a sample

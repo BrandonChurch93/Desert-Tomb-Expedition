@@ -1049,9 +1049,10 @@ export function campDuneCrests(seed: number): [number, number, number][] {
 
 export const CAMP_TENT_CLOTH = {
   // round 6: plain weathered canvas that sags (the creases toward the guy ropes drew as broad bands: 0.03 -> 0.011)
-  ridgeSagM: 0.24,
-  eaveSagM: 0.09,
-  roofBellyM: 0.115,
+  // round 10: the cloth hangs deeper between ridge and eaves (it drew as flat sharp panels: 0.24, 0.09, 0.115)
+  ridgeSagM: 0.34,
+  eaveSagM: 0.14,
+  roofBellyM: 0.185,
   foldDepthM: 0.006,
   wallFoldM: 0.05,
   wallHeightM: 1.1,
@@ -1111,6 +1112,8 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
   const over = 0.09;
   /** vertex ranges of the seams (cloth doubled and stitched: darker, standing a little proud) */
   const seamRanges: [number, number][] = [];
+  /** vertex ranges of the two roof sheets (round 10: they lie in the sky's light under old dust, greyer than the walls) */
+  const roofRanges: [number, number][] = [];
   for (const side of [-1, 1] as const) {
     // roof: u along the ridge, v from ridge down to the eave
     const roofAt = (z: number, v: number, proud: number): [number, number, number] => {
@@ -1145,6 +1148,7 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
       grid(40, 1, (u, v) => roofAt(-halfD - over + u * (d + 2 * over), 1 - T.seamWidthM * 0.9 * (1 - v), T.seamProudM));
       seamRanges.push([from, pos.length / 3]);
     }
+    roofRanges.push([pos.length / 3, pos.length / 3 + 41 * 23]);
     grid(40, 22, (u, v) => {
       const z = -halfD - over + u * (d + 2 * over);
       const zc = Math.max(-halfD, Math.min(halfD, z));
@@ -1265,7 +1269,8 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     const patch = sstep(0.42, 0.78, blotch);
     // (the roof lies under old dust, greyer than the walls)
     const roofDust = sstep(1.2, 1.6, up);
-    const dirt = Math.min(1, 0.62 * foot + 0.45 * streak + 0.4 * patch + 0.2 * tide + 0.2 * roofDust);
+    // round 10: stained and dusty (round 9's read clean): stronger streaks and patches; the roof greyer under its dust
+    const dirt = Math.min(1, 0.62 * foot + 0.65 * streak + 0.52 * patch + 0.3 * tide + 0.2 * roofDust);
     col[i * 3] = 1 - 0.5 * dirt;
     col[i * 3 + 1] = 1 - 0.58 * dirt;
     col[i * 3 + 2] = 1 - 0.68 * dirt;
@@ -1275,6 +1280,14 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     col[i * 3] *= curtainShade[k];
     col[i * 3 + 1] *= curtainShade[k] * 0.98;
     col[i * 3 + 2] *= curtainShade[k] * 0.95;
+  }
+  for (const [from, to] of roofRanges) {
+    for (let i = from; i < to; i++) {
+      // S01's roof measures about (155, 124, 98) in its shade: greyer and a little lighter than the walls' khaki
+      col[i * 3] *= 1.08;
+      col[i * 3 + 1] *= 1.24;
+      col[i * 3 + 2] *= 1.6;
+    }
   }
   for (const [from, to] of seamRanges) {
     for (let i = from; i < to; i++) {

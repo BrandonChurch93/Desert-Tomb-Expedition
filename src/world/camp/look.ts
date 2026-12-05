@@ -58,12 +58,13 @@ export const CAMP_LOOK = {
     roughness: 0.92,
     // round 6: crisper ripples (was 1.5)
     // round 8: softer (crisp ripples drew as machine-even lines in bands)
-    normalScale: 1.25,
+    // round 10: softer still (S01's sand is soft rounded dunes; ours drew even ripples everywhere)
+    normalScale: 0.85,
     /** round 6: the sand's answer to the sky's and the ground's light (its shade): less red, a little darker. The light row is not changed. */
     // round 8: deep warm shadows (S01): the sand answers the sky's light far less
     // round 9: less red in the shade (S01's shadowed sand: hue 62..64)
     // round 10: warm brown shade (S01's shadowed sand: 47 to 54 light, chroma 28, hue 64 to 65), the same over the whole floor
-    shadeTint: [0.4, 0.36, 0.33] as const,
+    shadeTint: [0.34, 0.35, 0.39] as const,
     /**
      * round 10: how the sun's shadows lie on the sand. S01's shadows are short, soft-ended and warm brown, with a low
      * sun; a true shadow of that sun is six times its thing's height long. So on the sand a thing's shadow is drawn
@@ -71,7 +72,7 @@ export const CAMP_LOOK = {
      * gone by the second), a share of the sun's light stays in it (`sunKept`: dust-lit air), and far from any thing a
      * shadow keeps `openKept` of its strength (the dunes' own shade). In the walk and in the stills alike.
      */
-    shadow: { sunKept: 0.2, openKept: 0.3, tentReachM: [0.5, 2.6], crateReachM: [0.3, 1.3], tableReachM: [0.5, 2.4], smallReachM: [0.3, 1.5] },
+    shadow: { sunKept: 0.12, openKept: 0.3, tentReachM: [0.5, 2.6], crateReachM: [0.05, 0.4], tableReachM: [0.4, 1.8], smallReachM: [0.3, 1.5] },
   },
   /** Layered red sandstone: colours of the beds, bed height, fissure spacing. */
   redRock: {
@@ -105,7 +106,7 @@ export const CAMP_LOOK = {
   // round 5: a softer glow that does not burn out, fewer and wider uneven rays that fall toward the sand, less veil before the rock
   // round 6: many fine rays that fan far across cliff and dunes, the haze glowing where they cross; a more golden light (was '#ffb866', 13 rays)
   // round 8: a small bright sun, long narrow shafts with clear air between them, little veil (the broad glow bleached the rock)
-  glare: { distanceM: 150, radiusM: 120, color: '#ffa95c', strength: 1.0, rayCount: 21, rayStrength: 1.8, veil: 0.07 },
+  glare: { distanceM: 150, radiusM: 120, color: '#ffa95c', strength: 1.0, rayCount: 21, rayStrength: 2.0, veil: 0.07 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   // round 9: wider (softer shadow edges; S01's are soft)
   sunSoftDeg: 4.0,
@@ -114,7 +115,7 @@ export const CAMP_LOOK = {
     color: '#ecbe8c',
     // round 8: more dust low over the sand and at the cliffs' feet (S01); none of it stands up the rock
     streamerCount: 96,
-    streamerOpacity: 0.4,
+    streamerOpacity: 0.5,
     streamerHeightM: [0.3, 0.95] as const,
     streamerLengthM: [3.0, 8.0] as const,
     cliffFootCount: 30,
@@ -564,7 +565,7 @@ export function createCampRedRockMaterial(
             rock = mix(uRockMassDark, uRockMassLight, campBlockT);
             rock *= 1.0 + lamFace * (0.12 * lam - 0.06);
             float campStN = along * 2.6 + 0.5 * campN(vec2(p.y * 0.11, along * 0.3));
-            float campStreak = smoothstep(0.56, 0.82, campN(vec2(campStN, p.y * 0.018 + 3.0))) * smoothstep(0.3, 0.62, campF(vec2(along * 0.19, p.y * 0.06 + 17.0)));
+            float campStreak = smoothstep(0.62, 0.74, campN(vec2(campStN, p.y * 0.018 + 3.0))) * smoothstep(0.3, 0.62, campF(vec2(along * 0.19, p.y * 0.06 + 17.0)));
             rock *= 1.0 - 0.6 * lamFace * campStreak;
             // (round 8) level strata as tone (S01): broad and thin beds of unequal height that wander a little along the
             // wall, and thin dark bedding lines between some of them. Tone only: no blocks, no upright joints.
@@ -572,8 +573,8 @@ export function createCampRedRockMaterial(
             float campBedA = campN(vec2(campBedY * 0.9, 61.0));
             float campBedB = campN(vec2(campBedY * 2.7, 67.0));
             rock *= 1.0 + lamFace * (0.5 * (campBedA - 0.5) + 0.3 * (campBedB - 0.5));
-            float campBedLine = 1.0 - smoothstep(0.0, 0.1, abs(fract(campBedY * 0.8 + campBedA * 1.5) - 0.5));
-            rock *= 1.0 - 0.3 * campBedLine * lamFace * (0.3 + 0.7 * campN(vec2(along * 0.4, campBedY * 0.7)));
+            float campBedLine = 1.0 - smoothstep(0.0, 0.055, abs(fract(campBedY * 0.8 + campBedA * 1.5) - 0.5));
+            rock *= 1.0 - 0.5 * campBedLine * lamFace * (0.3 + 0.7 * campN(vec2(along * 0.4, campBedY * 0.7)));
             rock *= 1.0 - 0.3 * lamFace * smoothstep(0.5, 0.78, campF(vec2(along * 1.7, p.y * 0.035 + 29.0)));
             rock *= 1.0 - 0.24 * lamFace * smoothstep(0.52, 0.8, campF(vec2(along * 0.8, p.y * 0.06 + 13.0)));
             rock *= 0.9 + 0.2 * campF(vec2(along * 1.9, p.y * 2.7));
@@ -599,14 +600,14 @@ export function createCampRedRockMaterial(
           rock *= mix(1.0, uRockSun.w, uRockOpen * smoothstep(0.0, 0.55, campNdl));
           // faces the low sun strikes: deep red-orange; in the clefts: brown-violet and dark
           float campLit = smoothstep(0.05, 0.5, dot(normalize(vCampWorldN), uRockSun.xyz)) * uRockOpen;
-          rock = mix(rock, rock * uRockSunlit * 1.25, 0.22 * campLit * smoothstep(0.5, 0.9, campOpen));
+          rock = mix(rock, rock * uRockSunlit * 1.25, 0.36 * campLit * smoothstep(0.5, 0.9, campOpen));
           float campCleft = 1.0 - smoothstep(0.2, 0.85, campOpen);
           rock = mix(rock, uRockCleft * (0.45 + 0.65 * t), 0.72 * campCleft);
           rock *= 0.46 + 0.54 * smoothstep(0.15, 0.9, campOpen);
           // dust in the air before the cliffs: S01's rock stands paler and greyer behind it than the bare rock does
           rock = mix(rock, vec3(0.66, 0.4, 0.25), max(0.04 * uRockOpen, 0.06 * uRockDeep * (1.0 - uRockOpen)));
           // (round 8) held to S01's measured rock: red-brown, not orange (chroma about 20 to 30): a third toward its own grey, a little lighter
-          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.05, 0.98, 0.95), 0.6) * 1.36;
+          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.05, 0.98, 0.95), 0.6) * 1.6;
           // behind the mouth face, inside the canyon: deep shade, brown-violet (metres behind the face, along its normal)
           float campBehind = -dot(p.xz - uRockGap.xy, vec2(0.5736, 0.8192));
           // (the loaded cliff closes the gap about a metre behind the face: that wall lies in the slot's dark)
