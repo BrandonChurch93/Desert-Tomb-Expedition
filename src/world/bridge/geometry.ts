@@ -876,11 +876,11 @@ export function buildBridgeGeometry(
       parts.push({ geometry: box, matrix: makeTransform(cx, cy, cz) });
     };
     // Transverse rough dark rock cliff walls under far ledge (z = -63.48) and near ledge (z = -56.02)
-    buildRoughPitFace(5.48, 12.0, 0.08, 18, 16, 1, 0, -9.55, -63.48, 'z', 1);
-    buildRoughPitFace(5.48, 12.0, 0.08, 18, 16, 1, 0, -9.55, -56.02, 'z', -1);
+    buildRoughPitFace(5.48, 12.0, 0.08, 12, 10, 1, 0, -9.55, -63.48, 'z', 1);
+    buildRoughPitFace(5.48, 12.0, 0.08, 12, 10, 1, 0, -9.55, -56.02, 'z', -1);
     // Lower side abyss rock liners below y = -5.20 plunging into black
-    buildRoughPitFace(0.08, 10.3, 7.5, 1, 14, 16, -2.72, -10.35, -59.75, 'x', 1);
-    buildRoughPitFace(0.08, 10.3, 7.5, 1, 14, 16, 2.72, -10.35, -59.75, 'x', -1);
+    buildRoughPitFace(0.08, 10.3, 7.5, 1, 10, 12, -2.72, -10.35, -59.75, 'x', 1);
+    buildRoughPitFace(0.08, 10.3, 7.5, 1, 10, 12, 2.72, -10.35, -59.75, 'x', -1);
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
