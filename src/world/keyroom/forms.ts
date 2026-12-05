@@ -30,12 +30,12 @@ export const KEYROOM_FORMS = {
   spikeTiltRad: 0,
   /** A spike's root across (m): an eighth of its mean length of 0.60 m, its socket collar a sixth (S07's spikes measure near a ninth; 0.13 stood beside S07 in clay as too stout). */
   // look round 7 (the lead: slender, lighter, no ring collars): a tenth of the mean length
-  spikeRootM: 0.058,
+  spikeRootM: 0.044,
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
-  spikeCollarShare: 1.13,
-  spikeCollarM: 0.04,
+  spikeCollarShare: 1.22,
+  spikeCollarM: 0.055,
   /** Look round 6: the shank's radius at a little over half its length, as a share of the root's (0.5 would be a straight cone). */
-  spikeBellyShare: 0.5,
+  spikeBellyShare: 0.58,
   /** The walls' facing blocks. */
   wall: {
     /** Look round 3: S07's blocks are smaller than round 2's (courses about 0.45 m, blocks 0.5 to 1 m long). */
@@ -89,7 +89,7 @@ export const KEYROOM_FORMS = {
    * Look round 7 (S07: a large torch on a bronze bracket on the right wall, a small one on the far wall): each
    * torch's size, its flame's size and the light it throws as shares, in the order of KEYROOM_TORCHES (far wall, right wall).
    */
-  torch: { sizeShare: [0.82, 1.2] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [0.6, 1.6] as readonly number[] },
+  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [0.6, 1.6] as readonly number[] },
   /** Web threads: radius (m). */
   threadRadiusM: 0.0016,
   /**
@@ -137,7 +137,7 @@ export const KEYROOM_FORMS = {
    * The key's ring of rays, given depth (look round 3): a round ring and twelve pointed rays standing higher
    * than the model's flat plate, about the model's ring (its centre in the key's own measure, m).
    */
-  keyRays: { center: [-0.121, 0.017, 0] as readonly [number, number, number], ringM: 0.047, tubeM: 0.017, count: 12, rootM: 0.058, tipM: 0.1, widthM: 0.026, heightM: 0.036 },
+  keyRays: { center: [-0.121, 0.017, 0] as readonly [number, number, number], ringM: 0.05, tubeM: 0.021, count: 12, rootM: 0.056, tipM: 0.112, widthM: 0.034, heightM: 0.04 },
 } as const;
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
@@ -624,6 +624,55 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
  * show them (look round 6): a socket collar at the root, a shoulder, then a shank that tapers to the point with a
  * slight belly. Built with its own smooth normals so it reads round; 9 triangles a side (four bands and a fan).
  */
+/**
+ * Look round 8 (S07: one massive level rectangular slab with worn rounded edges): a plain box whose edges and
+ * corners are rounded to a radius, its faces flat but for a broad shallow wander. Smooth normals over the rounding.
+ */
+export function createWornSlabGeometry(w: number, h: number, d: number, o: { readonly radiusM: number; readonly wanderM: number; readonly seed: number }): THREE.BufferGeometry {
+  const seg: readonly [number, number, number] = [8, 6, 8];
+  const g = new THREE.BoxGeometry(w, h, d, seg[0], seg[1], seg[2]);
+  const pos = g.getAttribute('position') as THREE.BufferAttribute;
+  const nor = g.getAttribute('normal') as THREE.BufferAttribute;
+  const half = [w / 2, h / 2, d / 2];
+  const r = Math.min(o.radiusM, h / 2 - 0.01);
+  // the box's even rows are drawn to the edges: two rows within the radius on each side, the rest between
+  const place = (v: number, hf: number, n: number): number => {
+    const k = Math.round((v / hf + 1) * 0.5 * n); // row 0..n
+    const row = (j: number): number => (j === 0 ? -hf : j === 1 ? -hf + r * 0.45 : j === 2 ? -hf + r : j === n - 2 ? hf - r : j === n - 1 ? hf - r * 0.45 : j === n ? hf : -hf + r + ((hf - r) * 2 * (j - 2)) / (n - 4));
+    return row(k);
+  };
+  for (let i = 0; i < pos.count; i++) {
+    const p = [place(pos.getX(i), half[0], seg[0]), place(pos.getY(i), half[1], seg[1]), place(pos.getZ(i), half[2], seg[2])];
+    const c = p.map((v, a) => Math.max(-(half[a] - r), Math.min(half[a] - r, v)));
+    const dv = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
+    const l = Math.hypot(dv[0], dv[1], dv[2]);
+    let n = [nor.getX(i), nor.getY(i), nor.getZ(i)];
+    if (l > 1e-6) {
+      // on the rounding: out from the inner box by the radius (only where two or three faces meet does it turn)
+      const outside = dv.filter((v) => Math.abs(v) > 1e-6).length;
+      if (outside >= 2) n = [dv[0] / l, dv[1] / l, dv[2] / l];
+      const q = [c[0] + (dv[0] / l) * Math.min(l, r), c[1] + (dv[1] / l) * Math.min(l, r), c[2] + (dv[2] / l) * Math.min(l, r)];
+      if (outside >= 2) { p[0] = c[0] + (dv[0] / l) * r; p[1] = c[1] + (dv[1] / l) * r; p[2] = c[2] + (dv[2] / l) * r; } else { p[0] = q[0]; p[1] = q[1]; p[2] = q[2]; }
+    }
+    // worn, not cut: a broad shallow wander, inward only (the same at a point shared by two faces)
+    const wv = o.wanderM * (0.5 + 0.5 * keyroomNoise3(p[0] * 1.3, p[1] * 1.3, p[2] * 1.3, o.seed));
+    pos.setXYZ(i, p[0] - n[0] * wv, p[1] - n[1] * wv, p[2] - n[2] * wv);
+    nor.setXYZ(i, n[0], n[1], n[2]);
+  }
+  // the wear takes nothing from the slab's size: its outermost points stand on the layout's box
+  g.computeBoundingBox();
+  const bb = g.boundingBox as THREE.Box3;
+  const k = [w / (bb.max.x - bb.min.x), h / (bb.max.y - bb.min.y), d / (bb.max.z - bb.min.z)];
+  const mid = [(bb.max.x + bb.min.x) / 2, (bb.max.y + bb.min.y) / 2, (bb.max.z + bb.min.z) / 2];
+  for (let i = 0; i < pos.count; i++) {
+    pos.setXYZ(i, (pos.getX(i) - mid[0]) * k[0], (pos.getY(i) - mid[1]) * k[1], (pos.getZ(i) - mid[2]) * k[2]);
+  }
+  pos.needsUpdate = true;
+  nor.needsUpdate = true;
+  g.computeBoundingBox();
+  return g;
+}
+
 export function createSocketSpikeParts(radialSegments: number): Array<{ geometry: THREE.BufferGeometry; matrix: THREE.Matrix4 }> {
   const seg = Math.max(5, radialSegments);
   const root = KEYROOM_FORMS.spikeRootM / 2;
@@ -631,10 +680,11 @@ export function createSocketSpikeParts(radialSegments: number): Array<{ geometry
   const cy = KEYROOM_FORMS.spikeCollarM;
   // rings from the slab down: [radius, y, slope of the normal in y]
   const rings: Array<[number, number, number]> = [
-    [collar * 0.94, 0, 0.15],
-    [collar, -cy * 0.55, 0],
-    [collar * 0.96, -cy, -0.6],
-    [root, -cy - 0.03, 0.1],
+    // look round 8 (the lead: cones with rounded tops; S07: a plain short socket, flat against the slab)
+    [collar, 0, 0],
+    [collar, -cy, 0],
+    [root, -cy - 0.004, 0.06],
+    [root * 0.97, -cy - 0.03, 0.06],
     [root * KEYROOM_FORMS.spikeBellyShare, -0.56, 0.12],
   ];
   const tipY = -1;

@@ -98,7 +98,7 @@ export const KEYROOM_SPIKED_CEILING = {
   spikeGridCols: 9,
   spikeGridRows: 5,
   // look round 7 (S07: one tight block of rows): the field drawn closer, inside world/layout.json's block of 2.8 by 2.3
-  spikeFieldSize: [2.4, 1.6] as const,
+  spikeFieldSize: [2.25, 1.35] as const,
   spikeBaseRadius: 0.042,
   spikeCollarRadius: 0.062,
   spikeCollarHeight: 0.032,

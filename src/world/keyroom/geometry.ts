@@ -7,7 +7,7 @@ import { createTorchPlumeGeometry } from '../shared/softFlames';
 import type { SeededRandom } from '../../core/random';
 import type { KeyroomMaterials } from './materials';
 import { KEYROOM_LOOK, createDoorWallGeometry, createRoughHewnBoxGeometry, keyroomNoise3, strutMatrix } from './look';
-import { KEYROOM_FORMS, createBlockWallGeometry, createCastGearParts, createHewnBlockGeometry, createKeyRayParts, createSocketSpikeParts, threadMatrices, type BlockWallSpec } from './forms';
+import { KEYROOM_FORMS, createBlockWallGeometry, createCastGearParts, createHewnBlockGeometry, createKeyRayParts, createSocketSpikeParts, createWornSlabGeometry, threadMatrices, type BlockWallSpec } from './forms';
 import {
   KEYROOM_AREA_ID,
   KEYROOM_BOUNDS,
@@ -533,7 +533,33 @@ export function buildKeyroomGeometry(
     flatTop: true,
   });
   shelfGeo.translate(shelf.center[0], shelf.center[1], shelf.center[2]);
-  registerMesh('keyroom_recess_shelf', shelfGeo, materials.sandstonePedestal, {
+  // Look round 8 (S07: the slab is set in a recessed frame): stone fills the ceiling round the slab's seat, from the
+  // fixed ceiling down to the slab's rest underside, so the slab hangs out of a pocket of its own size. In this
+  // mesh (the same stone as the shelf): no draw call is added.
+  const seatParts: GeometryPart[] = [{ geometry: shelfGeo }];
+  {
+    const [sw, , sd] = KEYROOM_SPIKED_CEILING.slabSize;
+    const gap = 0.035;
+    const x0 = KEYROOM_SPIKED_CEILING.centerX - sw / 2 - gap;
+    const x1 = KEYROOM_SPIKED_CEILING.centerX + sw / 2 + gap;
+    const z0 = KEYROOM_SPIKED_CEILING.centerZ - sd / 2 - gap;
+    const z1 = KEYROOM_SPIKED_CEILING.centerZ + sd / 2 + gap;
+    const yTop = KEYROOM_BOUNDS.fixedCeilingUnderside + 0.02;
+    const yBot = KEYROOM_SPIKED_CEILING.restUndersideY;
+    const [rx0, , rz0] = KEYROOM_BOUNDS.min;
+    const [rx1, , rz1] = KEYROOM_BOUNDS.max;
+    const beam = (ax0: number, ax1: number, az0: number, az1: number): void => {
+      seatParts.push({
+        geometry: new THREE.BoxGeometry(ax1 - ax0, yTop - yBot, az1 - az0),
+        matrix: makeTransform((ax0 + ax1) / 2, (yTop + yBot) / 2, (az0 + az1) / 2),
+      });
+    };
+    beam(rx0, x0, rz0, rz1);
+    beam(x1, rx1, rz0, rz1);
+    beam(x0, x1, rz0, z0);
+    beam(x0, x1, z1, rz1);
+  }
+  registerMesh('keyroom_recess_shelf', mergeGeometryParts(seatParts), materials.sandstonePedestal, {
     solidName: 'Stone shelf under the gear recess',
     kind: 'prop',
   });
@@ -628,12 +654,12 @@ export function buildKeyroomGeometry(
     matrix: makeTransform(0.138, 0.014, 0.028),
   });
   keyParts.push({
-    geometry: new THREE.BoxGeometry(0.016, 0.016, 0.024),
-    matrix: makeTransform(0.118, 0.014, 0.056),
+    geometry: new THREE.BoxGeometry(0.02, 0.016, 0.034),
+    matrix: makeTransform(0.118, 0.014, 0.06),
   });
   keyParts.push({
-    geometry: new THREE.BoxGeometry(0.016, 0.016, 0.024),
-    matrix: makeTransform(0.156, 0.014, 0.056),
+    geometry: new THREE.BoxGeometry(0.02, 0.016, 0.034),
+    matrix: makeTransform(0.156, 0.014, 0.06),
   });
 
   const keyMesh = registerMesh(
@@ -684,16 +710,8 @@ export function buildKeyroomGeometry(
   const slabParts: GeometryPart[] = [
     // Primary stone slab: local y in [0, 0.45] so local y=0 is underside
     {
-      // one massive hewn block: its lower edges broken, its faces chisel-rough (S07)
-      geometry: createHewnBlockGeometry(slabW, slabH, slabD, {
-        seed: 6113,
-        segments: [20, 4, 16],
-        wanderM: 0.022,
-        chipM: 0.14,
-        chipBandM: 0.14,
-        freq: 2.6,
-        plainTop: true,
-      }),
+      // look round 8 (S07: one massive level rectangular slab with worn rounded edges): plain and heavy
+      geometry: createWornSlabGeometry(slabW, slabH, slabD, { radiusM: 0.07, wanderM: 0.012, seed: 6113 }),
       matrix: makeTransform(0, slabH * 0.5, 0),
     },
     // Stepped upper counterweight collar cap
@@ -1016,42 +1034,25 @@ export function buildKeyroomGeometry(
       foot[1] + (head[1] - foot[1]) * k,
       foot[2] + (head[2] - foot[2]) * k,
     ];
-    const shaftR = (k: number): number => (0.012 + 0.024 * k) * s;
-    // wall plate, flat on the wall, with a raised foot at each end
-    const plateY = t.flamePos[1] - 0.03 - 0.44 * s;
-    const plate = new THREE.BoxGeometry(tx * 0.075 * s + (1 - tx) * 0.012, 0.42 * s, tz * 0.075 * s + (1 - tz) * 0.012);
-    bracketParts.push({ geometry: plate, matrix: makeTransform(wallX + nx * 0.006, plateY, wallZ + nz * 0.006) });
-    for (const dy of [-0.19, 0.19]) {
-      const stud = new THREE.BoxGeometry(tx * 0.1 * s + (1 - tx) * 0.02, 0.035 * s, tz * 0.1 * s + (1 - tz) * 0.02);
-      bracketParts.push({ geometry: stud, matrix: makeTransform(wallX + nx * 0.01, plateY + dy * s, wallZ + nz * 0.01) });
-    }
-    for (const k of [0.22, 0.6]) {
+    // look round 8 (S07: a cone in a bracket; the lead: the far one read as a black stick with a crossbar): a plain
+    // bronze cone, wide at the head and drawn to a point, in two rings on arms from a narrow wall bar
+    const shaftR = (k: number): number => (0.008 + 0.04 * k) * s;
+    const barY = (along(0.2)[1] + along(0.62)[1]) / 2;
+    const bar = new THREE.BoxGeometry(tx * 0.034 * s + (1 - tx) * 0.012, (along(0.62)[1] - along(0.2)[1]) + 0.1 * s, tz * 0.034 * s + (1 - tz) * 0.012);
+    bracketParts.push({ geometry: bar, matrix: makeTransform(wallX + nx * 0.006, barY, wallZ + nz * 0.006) });
+    for (const k of [0.2, 0.62]) {
       const c = along(k);
-      const r = shaftR(k) + 0.007 * s;
-      // band round the shaft
-      const band = strutMatrix(along(k - 0.022), along(k + 0.022));
+      const r = shaftR(k) + 0.006 * s;
+      const band = strutMatrix(along(k - 0.018), along(k + 0.018));
       bracketParts.push({ geometry: new THREE.CylinderGeometry(r + 0.002, r, band.length, 10, 1), matrix: band.matrix });
-      // flat arm from the plate to the band, one on each side of the shaft
-      for (const side of [-1, 1]) {
-        const off = side * r;
-        const arm = strutMatrix(
-          [wallX + nx * 0.008 + tx * off, c[1] - 0.012 * s, wallZ + nz * 0.008 + tz * off],
-          [c[0] + tx * off, c[1], c[2] + tz * off],
-        );
-        bracketParts.push({ geometry: new THREE.BoxGeometry(0.008 * s, arm.length, 0.026 * s), matrix: arm.matrix });
-      }
+      const arm = strutMatrix([wallX + nx * 0.008, c[1], wallZ + nz * 0.008], [c[0] - nx * r, c[1], c[2] - nz * r]);
+      bracketParts.push({ geometry: new THREE.BoxGeometry(0.022 * s, arm.length, 0.012 * s), matrix: arm.matrix });
     }
-    // the bowl at the head
-    const bowl = strutMatrix(along(0.9), along(0.985));
-    bracketParts.push({ geometry: new THREE.CylinderGeometry(0.062 * s, 0.038 * s, bowl.length, 12, 1), matrix: bowl.matrix });
-    const lip = strutMatrix(along(0.985), along(1.0));
-    bracketParts.push({ geometry: new THREE.CylinderGeometry(0.066 * s, 0.066 * s, lip.length, 12, 1), matrix: lip.matrix });
-
-    // the tapering shaft, and the cloth-bound brand standing out of the bowl
-    const shaft = strutMatrix(foot, along(0.92));
-    shaftParts.push({ geometry: new THREE.CylinderGeometry(shaftR(0.92), shaftR(0), shaft.length, 9), matrix: shaft.matrix });
-    const brand = strutMatrix(along(0.99), [head[0], head[1] + 0.05 * s, head[2]]);
-    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.036 * s, 0.05 * s, brand.length, 9), matrix: brand.matrix });
+    // the cone itself, bronze; the cloth-bound brand stands out of its mouth
+    const cone = strutMatrix(foot, along(1.0));
+    bracketParts.push({ geometry: new THREE.CylinderGeometry(shaftR(1.0), shaftR(0), cone.length, 12), matrix: cone.matrix });
+    const brand = strutMatrix(along(0.97), [head[0], head[1] + 0.06 * s, head[2]]);
+    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.03 * s, 0.04 * s, brand.length, 9), matrix: brand.matrix });
 
     // Dual-layer animated flame cones
     const coreGeo = createTorchPlumeGeometry(KEYROOM_LOOK.flameCore[0] * KEYROOM_LOOK.flameScale * fs, KEYROOM_LOOK.flameCore[1] * KEYROOM_LOOK.flameScale * fs);
