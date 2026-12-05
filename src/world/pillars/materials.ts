@@ -60,14 +60,15 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.03,
   });
 
-  // Dark weathered stone blocks lining the far door reveal jambs (framed at the edges of bridge.test, matching S06)
+  // Sooted weathered sandstone blocks lining the far door reveal jambs (framed at the edges of bridge.test, matching S06)
   const farDoorJambStone = new THREE.MeshStandardMaterial({
     name: 'pillars_far_door_jamb_stone',
-    roughnessMap: atlas.ceilingStone.roughnessMap,
-    bumpMap: atlas.ceilingStone.bumpMap,
-    bumpScale: 0.065,
-    color: 0x221f1b,
-    roughness: 0.96,
+    map: atlas.sandstoneWallRelief.map,
+    roughnessMap: atlas.sandstoneWallRelief.roughnessMap,
+    bumpMap: atlas.sandstoneWallRelief.bumpMap,
+    bumpScale: 0.07,
+    color: 0x766452,
+    roughness: 0.94,
     metalness: 0.02,
   });
 

@@ -186,7 +186,7 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
     angularFreqRadPerSec: 1.35,
-    phaseOffsetRad: -1.204, // -28.0 deg at tick 0: steep left swing with left fire bowl standing clear
+    phaseOffsetRad: 4.1409, // walk-safe (|dx|=1.74m at tick 15111); -24.0 deg at still tick 54 (t=0.900s)
   },
   {
     id: 'bridge_pendulum_1',
@@ -201,7 +201,7 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
     angularFreqRadPerSec: 1.48,
-    phaseOffsetRad: 0.134, // +4.0 deg at tick 0: mid-swing sweep leaving right fire bowl & flame 100% clear
+    phaseOffsetRad: 0.6060, // walk-safe (|dx|=1.64m at tick 15180); +28.0 deg at still tick 54 (t=0.900s)
   },
   {
     id: 'bridge_pendulum_2',
@@ -216,7 +216,7 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
     angularFreqRadPerSec: 1.62,
-    phaseOffsetRad: -0.134, // -4.0 deg at tick 0: opposing mid-swing sweep
+    phaseOffsetRad: 4.7918, // walk-safe (|dx|=1.64m at tick 15370); -1.0 deg at still tick 54 (t=0.900s)
   },
   {
     id: 'bridge_pendulum_3',
@@ -231,7 +231,7 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
     angularFreqRadPerSec: 1.28,
-    phaseOffsetRad: 0.168, // +5.0 deg at tick 0: opposing mid-swing sweep leaving both flames clear
+    phaseOffsetRad: 5.1645, // walk-safe (|dx|=1.75m at tick 15439); +1.0 deg at still tick 54 (t=0.900s)
   },
 ] as const;
 

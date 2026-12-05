@@ -269,7 +269,6 @@ function buildSingleBladeGeometry(
   // Sweeping arc depth: 0.84 m below topY (bottom at -0.525 m -> clears -3.50 m deck at restCentreY = -2.95 m by 2.5 cm)
   const bladeDepth = 0.84;
   const barHalfLen = 0.72; // heavy forged bronze chord haft ending inside the flaring blade tips (as in S06)
-  const barRadius = 0.052;
   const arcSegs = Math.max(36, curveSegments);
 
   // Helper to pin UV coordinates of sub-parts into specific bladeBronze texture zones (spine bronze vs gold half-disc boss)
@@ -290,7 +289,7 @@ function buildSingleBladeGeometry(
   const innerHalfThick = 0.013; // thin forged plate near spine (26 mm total)
   const bevelShoulderHalfThick = 0.0095; // crisp bevel shoulder (19 mm)
   const keenEdgeHalfThick = 0.0012; // razor-keen 2.4 mm cutting edge
-  const bevelStartFrac = 0.935; // thin 6.5% bright honed cutting edge catching light along the curved arc (S06)
+  const bevelStartFrac = 0.955; // thin honed cutting bevel at the outer edge (not a thick cream rim, S06)
 
   // Outer silhouette point at angle `a` (0 = right chord, PI/2 = bottom, PI = left chord; negative / >PI = flaring horns)
   const outerPoint = (a: number): readonly [number, number] => {
@@ -445,71 +444,67 @@ function buildSingleBladeGeometry(
   parts.push({ geometry: buildCrescentSide(1), matrix: new THREE.Matrix4() });
   parts.push({ geometry: buildCrescentSide(-1), matrix: new THREE.Matrix4() });
 
-  // 2. Heavy forged aged-bronze octagonal/turned chord haft along the top edge with bronze shackle rings (S06)
+  // 2. Heavy dark squared forged bronze haft block along the top chord with squared clamps & ring shackles (S06)
+  const haftH = 0.112;
+  const haftD = 0.104;
   parts.push({
-    geometry: pinUvs(new THREE.CylinderGeometry(barRadius, barRadius, barHalfLen * 2, 10), 0.30, 0.36),
-    matrix: makeTransform(0, topY + 0.018, 0, 0, 0, Math.PI * 0.5),
+    geometry: pinUvs(new THREE.BoxGeometry(barHalfLen * 2, haftH, haftD), 0.14, 0.22),
+    matrix: makeTransform(0, topY + 0.022, 0),
   });
-  // Turned stepped bronze end-caps & collars at the haft ends
+  // Chamfered upper spine cap along the squared haft block
+  parts.push({
+    geometry: pinUvs(new THREE.BoxGeometry(barHalfLen * 1.94, 0.022, haftD * 0.78), 0.14, 0.22),
+    matrix: makeTransform(0, topY + 0.022 + haftH * 0.5 + 0.010, 0),
+  });
+  // Stepped squared forged bronze end-blocks & centre reinforcement block
   for (const ex of [-barHalfLen, barHalfLen]) {
     parts.push({
-      geometry: pinUvs(new THREE.CylinderGeometry(barRadius * 1.22, barRadius * 1.22, 0.052, 10), 0.30, 0.36),
-      matrix: makeTransform(ex, topY + 0.018, 0, 0, 0, Math.PI * 0.5),
-    });
-    parts.push({
-      geometry: pinUvs(new THREE.SphereGeometry(barRadius * 1.08, 10, 8), 0.30, 0.36),
-      matrix: makeTransform(ex + Math.sign(ex) * 0.026, topY + 0.018, 0),
+      geometry: pinUvs(new THREE.BoxGeometry(0.068, haftH * 1.16, haftD * 1.16), 0.14, 0.22),
+      matrix: makeTransform(ex, topY + 0.022, 0),
     });
   }
-  // Heavy forged bronze shackle collars, flanking rings & round chain-attachment rings at sx = +/-0.56 + centre haft collar (S06)
   parts.push({
-    geometry: pinUvs(new THREE.CylinderGeometry(barRadius * 1.24, barRadius * 1.24, 0.12, 10), 0.30, 0.36),
-    matrix: makeTransform(0, topY + 0.018, 0, 0, 0, Math.PI * 0.5),
+    geometry: pinUvs(new THREE.BoxGeometry(0.16, haftH * 1.18, haftD * 1.18), 0.14, 0.22),
+    matrix: makeTransform(0, topY + 0.022, 0),
   });
+  // Squared shackle clamp collars & forged chain-attachment ring shackles at sx = +/-0.56 (S06)
   for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: pinUvs(new THREE.CylinderGeometry(barRadius * 1.38, barRadius * 1.38, 0.095, 10), 0.30, 0.36),
-      matrix: makeTransform(sx, topY + 0.018, 0, 0, 0, Math.PI * 0.5),
+      geometry: pinUvs(new THREE.BoxGeometry(0.115, haftH * 1.28, haftD * 1.28), 0.14, 0.22),
+      matrix: makeTransform(sx, topY + 0.022, 0),
     });
-    for (const dx of [-0.068, 0.068]) {
-      parts.push({
-        geometry: pinUvs(new THREE.CylinderGeometry(barRadius * 1.50, barRadius * 1.50, 0.024, 10), 0.30, 0.36),
-        matrix: makeTransform(sx + dx, topY + 0.018, 0, 0, 0, Math.PI * 0.5),
-      });
-    }
-    // Forged bronze eye-ring atop the collar where each chain meets the haft
+    // Forged shackle eye-ring atop the squared clamp where each iron chain meets the haft
     parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(0.064, 0.020, 7, 14), 0.30, 0.36),
-      matrix: makeTransform(sx, topY + 0.132, 0),
+      geometry: pinUvs(new THREE.TorusGeometry(0.064, 0.020, 7, 14), 0.14, 0.22),
+      matrix: makeTransform(sx, topY + 0.136, 0),
     });
   }
 
-  // 3. Crisp sculpted half-disc sun boss lying FLAT on the blade face, tucked cleanly under the round bar
+  // 3. Low-profile weathered bronze half-disc hub tucked under the squared haft + inlaid low radial rays (S06)
   for (const face of [-1, 1]) {
-    const hubRadius = 0.21;
-    // Build a true flat half-disc in the XY plane (pointing downward, angle PI..2*PI) extruded by 0.014 m in Z
+    const hubRadius = 0.20;
     const hubShape = new THREE.Shape();
     hubShape.moveTo(-hubRadius, 0);
     hubShape.lineTo(hubRadius, 0);
-    for (let i = 0; i <= 18; i++) {
-      const a = (i / 18) * Math.PI; // 0 (right) -> PI (left), y <= 0 (strictly below the round bar!)
+    for (let i = 0; i <= 16; i++) {
+      const a = (i / 16) * Math.PI;
       hubShape.lineTo(Math.cos(a) * hubRadius, -Math.sin(a) * hubRadius);
     }
     hubShape.closePath();
     const hubGeo = new THREE.ExtrudeGeometry(hubShape, {
-      depth: 0.010,
+      depth: 0.008,
       bevelEnabled: true,
-      bevelThickness: 0.006,
-      bevelSize: 0.010,
+      bevelThickness: 0.005,
+      bevelSize: 0.012,
       bevelSegments: 2,
-      curveSegments: 18,
+      curveSegments: 16,
     });
     const hubPos = hubGeo.getAttribute('position');
     const hubUv = hubGeo.getAttribute('uv');
     if (hubPos && hubUv) {
       for (let i = 0; i < hubPos.count; i++) {
         const rFrac = Math.min(1, Math.hypot(hubPos.getX(i), hubPos.getY(i)) / hubRadius);
-        hubUv.setXY(i, 0.5 + (hubPos.getX(i) / hubRadius) * 0.08, 0.04 + rFrac * 0.14);
+        hubUv.setXY(i, 0.5 + (hubPos.getX(i) / hubRadius) * 0.12, 0.04 + rFrac * 0.14);
       }
       hubUv.needsUpdate = true;
     }
@@ -518,29 +513,34 @@ function buildSingleBladeGeometry(
       matrix: makeTransform(
         0,
         topY - 0.022,
-        face > 0 ? innerHalfThick : -(innerHalfThick + 0.010),
+        face > 0 ? innerHalfThick : -(innerHalfThick + 0.008),
       ),
     });
-    // Crisp bevelled half-ring framing the gold half-disc boss
+    // Forged stepped half-ring collar framing the weathered bronze hub
     parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(hubRadius + 0.008, 0.011, 5, 18, Math.PI), 0.5, 0.22),
-      matrix: makeTransform(0, topY - 0.022, face * (innerHalfThick + 0.012), 0, 0, Math.PI),
+      geometry: pinUvs(new THREE.TorusGeometry(hubRadius + 0.010, 0.012, 5, 16, Math.PI), 0.18, 0.24),
+      matrix: makeTransform(0, topY - 0.022, face * (innerHalfThick + 0.010), 0, 0, Math.PI),
+    });
+    // Inner boss ring so hub has real sculptural relief, never a flat yellow disc
+    parts.push({
+      geometry: pinUvs(new THREE.TorusGeometry(hubRadius * 0.52, 0.009, 5, 12, Math.PI), 0.18, 0.24),
+      matrix: makeTransform(0, topY - 0.022, face * (innerHalfThick + 0.013), 0, 0, Math.PI),
     });
 
-    // 15 bold sculpted 3D raised-relief radial sun rays (catch crisp light & shadow in clay and bronze glint in film, S06)
+    // 15 inlaid low-profile radial sun rays (shallow hammered relief, scratched & dull in film, S06)
     const rayCount = 15;
     for (let r = 0; r < rayCount; r++) {
       const frac = (r + 0.5) / rayCount;
       const a = Math.PI * 0.07 + frac * Math.PI * 0.86;
       const isPrimary = (r & 1) === 0;
-      const rStart = hubRadius + 0.008;
-      const rEnd = bladeDepth * (isPrimary ? 0.86 : 0.74);
+      const rStart = hubRadius + 0.012;
+      const rEnd = bladeDepth * (isPrimary ? 0.84 : 0.72);
       const rLen = rEnd - rStart;
       const midR = (rStart + rEnd) * 0.5;
       const rx = Math.cos(a) * midR;
       const ry = topY - 0.022 - Math.sin(a) * midR;
       const rayGeo = pinUvs(
-        new THREE.CylinderGeometry(0.005, isPrimary ? 0.020 : 0.014, rLen, 3),
+        new THREE.CylinderGeometry(0.004, isPrimary ? 0.016 : 0.011, rLen, 3),
         0.5,
         0.10,
       );
@@ -549,13 +549,13 @@ function buildSingleBladeGeometry(
         matrix: makeTransform(
           rx,
           ry,
-          face * (innerHalfThick + 0.011),
+          face * (innerHalfThick + 0.004),
           0,
           0,
           -(a + Math.PI * 0.5),
           1.0,
           1.0,
-          0.85,
+          0.38,
         ),
       });
     }
@@ -629,59 +629,44 @@ export function buildBridgeGeometry(
   const disposables: THREE.BufferGeometry[] = [];
   const staticMeshes: THREE.Mesh[] = [];
 
-  // 1. Chasm side walls + pit masonry: small crisp 3D stepped sandstone ashlar courses (matching S06)
+  // 1. Chasm side walls + pit masonry: clean world-mapped sandstone walls (smaller courses driven by map/bump, not triangles!)
   {
     const parts: GeometryPart[] = [];
-    // Recessed mortar backing walls at x = +/-3.02 (inner face +/-2.77) so individual 3D stone courses stand proud at +/-2.72..2.75
-    addBox(parts, [-3.02, BRIDGE_SOLIDS.leftWall.centre[1], BRIDGE_SOLIDS.leftWall.centre[2]], BRIDGE_SOLIDS.leftWall.size);
-    addBox(parts, [3.02, BRIDGE_SOLIDS.rightWall.centre[1], BRIDGE_SOLIDS.rightWall.centre[2]], BRIDGE_SOLIDS.rightWall.size);
-
-    // 9 LARGE uneven weathered sandstone courses from pit (-6.35 m) up past frame top (+0.65 m) along both side walls (S06)
-    const courseHeights = [
-      0.72, 0.70, 0.68, 0.70, // pit courses below deck (-6.35 .. -3.55)
-      0.78, 0.86, 0.76, 0.88, 0.92, // large uneven chamber wall courses (-3.55 .. +0.65)
-    ];
-    let curY = -6.35;
-    for (let r = 0; r < courseHeights.length; r++) {
-      const ch = courseHeights[r];
-      const cy = curY + ch * 0.5;
-      curY += ch;
-      const blocksInRow = r % 3 === 0 ? 6 : r % 3 === 1 ? 5 : 7;
-      const spanZ = 10.9; // z in [-64.95, -54.05]
-      const baseLen = spanZ / blocksInRow;
-      const stagger = ((r * 37) % 10) * 0.11;
-      for (const sx of [-1, 1]) {
-        for (let c = 0; c < blocksInRow; c++) {
-          let z0 = -64.95 + c * baseLen + (c === 0 ? 0 : stagger);
-          let z1 = -64.95 + (c + 1) * baseLen + (c === blocksInRow - 1 ? 0 : stagger);
-          z0 = Math.max(-64.95, z0);
-          z1 = Math.min(-54.05, z1);
-          const bl = z1 - z0 - 0.016; // crisp 16 mm recessed dark mortar joint between sandstone courses (S06)
-          if (bl < 0.24) continue;
-          const cz = (z0 + z1) * 0.5;
-          // Organic weathered sandstone block relief (proud 18..56 mm)
-          const hHash = ((r * 73 + c * 31 + (sx > 0 ? 19 : 7)) % 11) / 10;
-          const depthX = 0.048 + hHash * 0.038;
-          addBox(parts, [sx * (2.77 - depthX * 0.5), cy, cz], [depthX, ch - 0.016, bl]);
+    // Subdivided side walls at exact bounds x = +/-3.0 (inner faces at +/-2.75) so vertex colors smoothly carry
+    // pit fade, top-corner darkening, and fire-soot plumes while small 0.52m sandstone courses come from the texture atlas!
+    const buildMappedWall = (centre: readonly [number, number, number], size: readonly [number, number, number]) => {
+      const box = new THREE.BoxGeometry(size[0], size[1], size[2], 1, 18, 12);
+      const pos = box.getAttribute('position');
+      const uv = box.getAttribute('uv');
+      if (pos && uv) {
+        for (let i = 0; i < pos.count; i++) {
+          const wy = pos.getY(i) + centre[1];
+          const wz = pos.getZ(i) + centre[2];
+          // 1 UV tile = 2.60 m in Z x 2.60 m in Y (5 courses per tile -> 0.52 m course height, ~2x as many across view!)
+          uv.setXY(i, (wz + 65.0) / 2.60, (wy + 15.5) / 2.60);
         }
+        uv.needsUpdate = true;
       }
-    }
+      parts.push({ geometry: box, matrix: makeTransform(centre[0], centre[1], centre[2]) });
+    };
+    buildMappedWall(BRIDGE_SOLIDS.leftWall.centre, BRIDGE_SOLIDS.leftWall.size);
+    buildMappedWall(BRIDGE_SOLIDS.rightWall.centre, BRIDGE_SOLIDS.rightWall.size);
 
     // 6 staggered rough-hewn stone courses descending continuously into the chasm pit on far pit wall (z = -63.48) & near pit wall (z = -56.02)
-    const pitHeights = [0.58, 0.62, 0.66, 0.68, 0.70, 0.72];
+    const pitHeights = [0.54, 0.56, 0.60, 0.62, 0.66, 0.68];
     let pitY = -3.54;
     for (let r = 0; r < pitHeights.length; r++) {
       const ph = pitHeights[r];
       const cy = pitY - ph * 0.5;
       pitY -= ph;
-      const cols = r % 2 === 0 ? 5 : 4;
+      const cols = r % 2 === 0 ? 6 : 5;
       const bw = 5.44 / cols;
       for (let c = 0; c < cols; c++) {
         const cx = -2.72 + (c + 0.5) * bw;
-        const rel = 0.012;
-        addBox(parts, [cx, cy, -63.495 + rel * 0.5], [bw - 0.012, ph - 0.002, rel]);
+        const rel = 0.014;
+        addBox(parts, [cx, cy, -63.495 + rel * 0.5], [bw - 0.014, ph - 0.008, rel]);
         if (r < 4) {
-          addBox(parts, [cx, cy, -56.005 - rel * 0.5], [bw - 0.012, ph - 0.002, rel]);
+          addBox(parts, [cx, cy, -56.005 - rel * 0.5], [bw - 0.014, ph - 0.008, rel]);
         }
       }
     }
@@ -692,8 +677,8 @@ export function buildBridgeGeometry(
     }
 
     const geo = mergeGeometryParts(parts);
-    // Architectural fire-driven shade vertex colors: warm firelit mid-wall, soot above the fires, deep shade above & near threshold,
-    // and stone courses running smoothly down into the dark pit (NO flat black boxes, matching S06).
+    // Architectural fire-driven shade vertex colors: warm firelit mid-wall, soot above the fires & streaks below,
+    // darker into top corners, and stone courses running smoothly down into the dark pit (matching S06).
     const posAttr = geo.getAttribute('position');
     if (posAttr) {
       const colors = new Float32Array(posAttr.count * 3);
@@ -701,43 +686,42 @@ export function buildBridgeGeometry(
         const vx = posAttr.getX(i);
         const vy = posAttr.getY(i);
         const vz = posAttr.getZ(i);
-        // Pit masonry courses run down continuously and fade smoothly into deep dark by y = -7.2 (NO abrupt flat black boxes!)
+        // Pit masonry courses run down continuously and fade smoothly into deep dark by y = -7.2
         const pitFactor =
           vy >= -3.50
             ? 1.0
             : vy <= -7.20
               ? 0.012
               : 0.012 + 0.988 * Math.pow((vy - -7.20) / 3.70, 1.55);
-        // Upper chamber walls drop sharply into dark fire-shadow toward the ceiling (y > -0.80, S06)
+        // Stronger darkening into the upper walls and top corners (y > -1.0, S06)
         const topFactor =
-          vy <= -0.80
+          vy <= -1.00
             ? 1.0
-            : vy >= 2.40
-              ? 0.14
-              : 0.14 + 0.86 * Math.pow((2.40 - vy) / 3.20, 1.75);
-        // Near-threshold framing falloff toward the camera (z > -60.5, S06)
+            : vy >= 2.10
+              ? 0.09
+              : 0.09 + 0.91 * Math.pow((2.10 - vy) / 3.10, 1.95);
+        // Near-threshold framing falloff toward the camera (z > -60.2, S06)
         const nearFactor =
-          vz <= -60.5
+          vz <= -60.2
             ? 1.0
             : vz >= -54.0
-              ? 0.18
-              : 0.18 + 0.82 * Math.pow((-54.0 - vz) / 6.5, 1.40);
-        // Soot darkening plume on the side walls above the two fire bowls (z around -64.2, y in [-1.6, +1.8])
+              ? 0.16
+              : 0.16 + 0.84 * Math.pow((-54.0 - vz) / 6.2, 1.45);
+        // Soot darkening plume on the side walls above the two fire bowls (z around -64.0, y in [-1.6, +2.0])
         const dzFire = Math.abs(vz - -64.0);
         const sootPlume =
-          Math.abs(vx) > 2.50 && vy > -1.8 && vy < 2.2 && dzFire < 1.65
-            ? 1.0 - 0.34 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.8) / 4.0) * Math.PI)
+          Math.abs(vx) > 2.50 && vy > -1.6 && vy < 2.2 && dzFire < 1.80
+            ? 1.0 - 0.42 * Math.exp(-dzFire * dzFire * 0.95) * Math.sin(((vy + 1.6) / 3.8) * Math.PI)
             : 1.0;
-        // Recessed dark mortar backing between proud 3D sandstone blocks
-        const mortarDark = Math.abs(vx) > 2.754 ? 0.54 : 1.0;
-        // Strong organic per-block warm sandstone tonal variation (each course block has its own tone, S06)
-        const blockHash = 0.76 + (((Math.abs(Math.floor(vy * 1.25)) * 37 + Math.abs(Math.floor(vz * 0.68)) * 17 + (vx > 0 ? 5 : 0)) % 11) / 10) * 0.38;
-        const f = pitFactor * topFactor * nearFactor * sootPlume * mortarDark * blockHash;
-        // Subtle warm/cool per-block sandstone shift
-        const warmShift = (((Math.abs(Math.floor(vy * 1.25)) * 13 + Math.abs(Math.floor(vz * 0.68)) * 29) % 5) - 2) * 0.025;
-        colors[i * 3] = Math.min(1.18, f * (1.03 + warmShift));
-        colors[i * 3 + 1] = Math.min(1.15, f * (0.98 + warmShift * 0.3));
-        colors[i * 3 + 2] = Math.min(1.10, f * (0.91 - warmShift * 0.4));
+        // Darker top-corner vignette near z in [-65..-61] & [-57..-54] above y = -0.4
+        const cornerDark =
+          vy > -0.4
+            ? 1.0 - 0.28 * Math.min(1, (vy + 0.4) / 2.2) * (0.5 + 0.5 * Math.min(1, Math.abs(vz + 59.5) / 4.5))
+            : 1.0;
+        const f = pitFactor * topFactor * nearFactor * sootPlume * cornerDark;
+        colors[i * 3] = Math.min(1.08, f * 1.02);
+        colors[i * 3 + 1] = Math.min(1.05, f * 0.97);
+        colors[i * 3 + 2] = Math.min(1.00, f * 0.90);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
@@ -854,34 +838,54 @@ export function buildBridgeGeometry(
       addBox(parts, [cx, -3.54 + jitterFar, -63.58], [copingW - 0.03, 0.14, 0.24]);
     }
 
-    // Large heavy straight-edged worn threshold slabs across the near ledge (S06: massive cracked threshold stones + corner sand)
+    // Large cracked threshold slabs across the near ledge with clear recessed dark joints, grit & fallen stone bits (S06)
     const nearSlabs: ReadonlyArray<{ x: number; z: number; w: number; d: number; h: number; ry: number; rx: number; seed: number }> = [
-      { x: -1.86, z: -55.02, w: 1.66, d: 1.90, h: 0.14, ry: 0.004, rx: 0.002, seed: 11 },
-      { x: -0.46, z: -55.02, w: 1.04, d: 1.90, h: 0.14, ry: -0.003, rx: -0.002, seed: 23 },
-      { x: 0.62, z: -55.02, w: 1.04, d: 1.90, h: 0.14, ry: 0.004, rx: -0.002, seed: 37 },
-      { x: 1.94, z: -55.02, w: 1.50, d: 1.90, h: 0.14, ry: -0.004, rx: 0.002, seed: 53 },
+      { x: -2.04, z: -55.44, w: 1.32, d: 0.96, h: 0.14, ry: 0.005, rx: 0.002, seed: 11 },
+      { x: -2.04, z: -54.52, w: 1.32, d: 0.80, h: 0.14, ry: -0.004, rx: 0.001, seed: 17 },
+      { x: -0.78, z: -55.34, w: 1.12, d: 1.14, h: 0.14, ry: -0.003, rx: -0.002, seed: 23 },
+      { x: -0.76, z: -54.44, w: 1.14, d: 0.62, h: 0.14, ry: 0.004, rx: 0.002, seed: 29 },
+      { x: 0.44, z: -55.44, w: 1.24, d: 0.94, h: 0.14, ry: 0.004, rx: -0.002, seed: 37 },
+      { x: 0.46, z: -54.52, w: 1.22, d: 0.82, h: 0.14, ry: -0.003, rx: 0.002, seed: 43 },
+      { x: 1.88, z: -55.02, w: 1.56, d: 1.84, h: 0.14, ry: -0.004, rx: 0.002, seed: 53 },
     ];
     for (const s of nearSlabs) {
-      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 4, 1, 4);
+      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 2, 1, 2);
       const p = box.getAttribute('position');
+      const uv = box.getAttribute('uv');
       for (let i = 0; i < p.count; i++) {
         let vx = p.getX(i);
         let vy = p.getY(i);
         let vz = p.getZ(i);
         const edgeX = Math.abs(vx) / (s.w * 0.5);
         const edgeZ = Math.abs(vz) / (s.d * 0.5);
-        // Clean straight bevelled slab perimeter with minor discrete stone chips (NO wavy edges!)
+        // Clean flat-topped slabs with crisp bevelled joints (NO wavy edges!)
         if (vy > 0 && Math.max(edgeX, edgeZ) > 0.96) {
           vy -= 0.014;
-          const chip = Math.sin(vx * 7.3 + vz * 5.9 + s.seed);
-          if (chip > 0.72) vy -= 0.012;
         }
         p.setXYZ(i, vx, vy, vz);
+        if (uv) {
+          uv.setXY(i, (vx + s.x + 2.75) / 2.2, (vz + s.z + 56.0) / 2.2);
+        }
       }
+      if (uv) uv.needsUpdate = true;
       parts.push({
         geometry: box,
         matrix: makeTransform(s.x, -3.625 + s.h * 0.5, s.z, s.rx, s.ry, 0),
       });
+    }
+    // Fallen stone fragments & grit scattered on the near threshold slabs near the brink and side piers (S06)
+    const debrisBits: ReadonlyArray<readonly [number, number, number, number, number, number, number]> = [
+      [-1.38, -3.49, -55.68, 0.12, 0.045, 0.09, 0.4],
+      [-1.22, -3.495, -55.52, 0.07, 0.032, 0.06, 1.1],
+      [-0.24, -3.495, -55.76, 0.08, 0.035, 0.07, -0.5],
+      [0.94, -3.49, -55.62, 0.13, 0.048, 0.09, 0.8],
+      [1.12, -3.495, -55.44, 0.08, 0.032, 0.06, -0.9],
+      [1.62, -3.49, -55.28, 0.11, 0.042, 0.08, 0.3],
+      [-1.78, -3.49, -55.18, 0.10, 0.040, 0.08, -0.4],
+      [0.18, -3.495, -55.12, 0.06, 0.028, 0.05, 0.7],
+    ];
+    for (const [dx, dy, dz, sx, sy, sz, ry] of debrisBits) {
+      addBox(parts, [dx, dy, dz], [sx, sy, sz], 0.08, ry, -0.05);
     }
     // Subtle corner wind-blown sand drifts tucked against the near side walls (keep inside x in [-2.74, +2.74], z <= -54.05, max.y <= -3.48)
     for (const sx of [-1, 1]) {
@@ -1128,12 +1132,17 @@ export function buildBridgeGeometry(
       matrix: makeTransform(bx, by + 0.18, bz, Math.PI * 0.5, 0, 0),
     });
 
-    // Left-wall stone oil gutter (cantilevered stone lip over the chasm) + corbelled stone brackets
-    addBox(parts, BRIDGE_SOLIDS.oilGutter.centre, BRIDGE_SOLIDS.oilGutter.size);
-    // Side lip walls forming the oil trough
-    addBox(parts, [-2.56, -3.48, -59.5], [0.04, 0.08, 11.0]);
+    // Left-wall carved stone oil channel: recessed stone trough starting cleanly at the near oil basin (z = -55.25..-64.75, NO protruding wooden-shelf square end!)
+    // Base stone channel bed + raised outer & inner stone curb lips forming a true carved stone oil trough
+    const channelLen = 9.50;
+    const channelCentreZ = -60.00;
+    addBox(parts, [-2.64, -3.64, channelCentreZ], [0.22, 0.12, channelLen]);
+    addBox(parts, [-2.54, -3.52, channelCentreZ], [0.055, 0.12, channelLen]); // outer stone lip curb
+    addBox(parts, [-2.72, -3.52, channelCentreZ], [0.055, 0.12, channelLen]); // wall-side stone lip curb
+    // Chamfered stone runoff spout linking the near oil basin into the stone channel
+    addBox(parts, [-2.48, -3.55, -55.25], [0.22, 0.10, 0.24], 0, 0.35, 0);
     for (const gz of [-56.8, -58.6, -60.4, -62.2]) {
-      addBox(parts, [-2.66, -3.76, gz], [0.18, 0.2, 0.22]);
+      addBox(parts, [-2.66, -3.79, gz], [0.18, 0.18, 0.22]);
     }
 
     // Far ledge floor oil channel curbing
@@ -1318,7 +1327,7 @@ export function buildBridgeGeometry(
         matrix: makeTransform(b.centre[0], b.centre[1] + 0.16, b.centre[2]),
       });
     }
-    // Small ember bed in near oil basin only (left wall oil gutter is a shadowed stone lip with small low flames, not a glowing bar)
+    // Small ember bed in near oil basin + thin burning oil strip recessed inside the left stone gutter trough
     parts.push({
       geometry: new THREE.CylinderGeometry(0.2, 0.18, 0.08, rSeg),
       matrix: makeTransform(
@@ -1327,6 +1336,8 @@ export function buildBridgeGeometry(
         BRIDGE_SOLIDS.oilBasin.centre[2],
       ),
     });
+    // Recessed burning oil ribbon inside the stone trough (y = -3.56, tucked between the -3.52 stone curb lips)
+    addBox(parts, [-2.63, -3.56, -60.0], [0.10, 0.025, 9.20]);
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
@@ -1337,19 +1348,22 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 14. Corner cobwebs (tucked cleanly into lower wall-floor corners, upper wall-pillar corners, and upper chains — subtle gossamer as in S06)
+  // 14. Large gossamer cobwebs in lower corners, on near piers, and upper corners (matching S06)
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      // Lower-left and lower-right near-ledge corners framed right at the bottom corners of bridge.test (S06)
-      { pos: [-1.76, -3.18, -54.92], rot: [0.18, 0.72, -0.14], size: [0.92, 0.78] },
-      { pos: [1.76, -3.18, -54.92], rot: [0.18, -0.72, 0.14], size: [0.92, 0.78] },
-      // Mid-side-wall gossamer cobwebs tucked into stone ledges on both side walls
-      { pos: [-2.42, -2.35, -56.95], rot: [0.12, 0.85, -0.10], size: [0.82, 0.72] },
-      { pos: [2.42, -2.35, -56.95], rot: [0.12, -0.85, 0.10], size: [0.82, 0.72] },
+      // Large lower-left & lower-right corner cobwebs draped from the near piers down onto the threshold slabs (S06)
+      { pos: [-1.42, -3.02, -54.78], rot: [0.14, 0.56, -0.10], size: [1.15, 1.05] },
+      { pos: [1.42, -3.02, -54.78], rot: [0.14, -0.56, 0.10], size: [1.15, 1.05] },
+      // Mid-height webs clinging to the inner faces of the near jamb piers & chasm walls (S06)
+      { pos: [-1.52, -1.68, -54.72], rot: [0.06, 0.62, -0.08], size: [0.98, 0.92] },
+      { pos: [1.52, -1.68, -54.72], rot: [0.06, -0.62, 0.08], size: [0.98, 0.92] },
+      // Mid-chasm side-wall webs
+      { pos: [-2.42, -2.30, -57.10], rot: [0.10, 0.85, -0.10], size: [0.95, 0.86] },
+      { pos: [2.42, -2.30, -57.10], rot: [0.10, -0.85, 0.10], size: [0.95, 0.86] },
       // Upper-left and upper-right wall/pillar corners flanking the capitals
-      { pos: [-2.12, 0.42, -61.8], rot: [-0.14, 0.62, 0.16], size: [0.95, 0.82] },
-      { pos: [2.12, 0.42, -61.8], rot: [-0.14, -0.62, -0.16], size: [0.95, 0.82] },
+      { pos: [-2.10, 0.38, -61.8], rot: [-0.14, 0.62, 0.16], size: [1.05, 0.92] },
+      { pos: [2.10, 0.38, -61.8], rot: [-0.14, -0.62, -0.16], size: [1.05, 0.92] },
     ];
     for (const w of webConfigs) {
       parts.push({
@@ -1393,9 +1407,9 @@ export function buildBridgeGeometry(
   const deckPlanks: BreakablePlankRig[] = [];
   for (const plank of BRIDGE_PLANKS) {
     const parts: GeometryPart[] = [];
-    // Thick worn sandstone bridge slab (0.40 m thick) with STRAIGHT chipped bevelled edges & crisp dark gaps between slabs (S06)
-    const slabLen = plank.length - 0.055;
-    const slabGeo = new THREE.BoxGeometry(plank.width, plank.thickness, slabLen, 6, 1, 6);
+    // Flat-topped thick worn sandstone bridge slab (0.40 m thick) with crisp straight broken edges & 75 mm dark gaps (S06)
+    const slabLen = plank.length - 0.075;
+    const slabGeo = new THREE.BoxGeometry(plank.width, plank.thickness, slabLen, 3, 1, 3);
     const sp = slabGeo.getAttribute('position');
     const pSeed = plank.index * 19 + 7;
     for (let i = 0; i < sp.count; i++) {
@@ -1404,29 +1418,23 @@ export function buildBridgeGeometry(
       let vz = sp.getZ(i);
       const nx = vx / (plank.width * 0.5);
       const nz = vz / (slabLen * 0.5);
-      if (vy > 0) {
-        // Crisp 45-degree weathered chamfer along straight slab edges (NO wavy sinusoidal edges!)
-        if (Math.max(Math.abs(nx), Math.abs(nz)) > 0.96) {
-          vy -= 0.018;
-          // Discrete localized stone edge chips (only where deterministic hash spikes)
-          const chipHash = Math.sin(vx * 8.7 + vz * 11.3 + pSeed * 2.1);
-          if (chipHash > 0.74) {
-            vy -= 0.016;
-            if (Math.abs(nx) > 0.96) vx -= Math.sign(vx) * 0.012;
+      // Crisp broken corner notches & straight bevelled arris (NO wavy outline!)
+      if (vy > 0 && Math.max(Math.abs(nx), Math.abs(nz)) > 0.96) {
+        vy -= 0.016;
+        if (Math.abs(nx) > 0.96 && Math.abs(nz) > 0.96) {
+          const cornerChip = ((pSeed + (nx > 0 ? 3 : 0) + (nz > 0 ? 5 : 0)) % 3) === 0;
+          if (cornerChip) {
+            vy -= 0.024;
+            vx -= Math.sign(vx) * 0.026;
           }
-        }
-        // Subtle recessed transverse blade-scratch gouge across the slab top
-        const scratchDist = Math.abs(vz - (plank.index % 2 === 0 ? 0.14 : -0.18) + vx * 0.10);
-        if (scratchDist < 0.055) {
-          vy -= 0.007 * (1.0 - scratchDist / 0.055);
         }
       }
       sp.setXYZ(i, vx, vy, vz);
     }
-    // Keep BoxGeometry's crisp flat-plane normals (do NOT call computeVertexNormals which rounds the slab into a cushion)
+    // Keep BoxGeometry's crisp flat-plane normals (flat-topped worn slabs!)
     parts.push({ geometry: slabGeo, matrix: new THREE.Matrix4() });
     // Recessed underside stone keel rib for architectural weight
-    addBox(parts, [0, -plank.thickness * 0.5 - 0.06, 0], [plank.width * 0.72, 0.12, plank.length - 0.18]);
+    addBox(parts, [0, -plank.thickness * 0.5 - 0.06, 0], [plank.width * 0.72, 0.12, plank.length - 0.22]);
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
@@ -1534,8 +1542,8 @@ export function buildBridgeGeometry(
     { kind: 'fx', moves: true },
   );
 
-  // 18. Instanced fine suspended dust motes falling through the upper firelit air (ZERO motes in front of the open doorway!)
-  const dustGeo = createSoftMoteGeometry(0.0048);
+  // 18. Instanced suspended dust motes falling through the golden haze above the far door (ZERO motes in front of the open doorway!)
+  const dustGeo = createSoftMoteGeometry(0.0078);
   disposables.push(dustGeo);
 
   const dustStream = rng.stream('bridge.dust');
