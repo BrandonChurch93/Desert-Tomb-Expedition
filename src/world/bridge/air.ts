@@ -59,19 +59,21 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
     float borderY = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
 
     if (vKind < 0.5) {
-      // Kind 0: Dusty warm-pale light beam fanning down from above at the far end (S06: T1 ~51 L, low chroma ~23)
+      // Kind 0: Warm, soft, dusty shaft from above at the far end (S06: T1 ~53 L, C ~22, hue ~62 deg, NO hard fan rays!)
       float cx = (vUv.x - 0.5) * 2.0;
-      float fanCoord = (vUv.x - 0.5) / (0.28 + (1.0 - vUv.y) * 0.72);
-      float rays = 0.42
-                 + pow(0.5 + 0.5 * sin(fanCoord * 17.0 + uSeed), 2.0) * 0.36
-                 + pow(0.5 + 0.5 * cos(fanCoord * 29.0 - uSeed * 1.3), 2.2) * 0.22;
-      float rayEnvelope = smoothstep(0.10, 0.94, vUv.y) * exp(-cx * cx * 2.2) * rays;
+      float widthAtY = 0.62 + (1.0 - vUv.y) * 0.42;
+      float softShaft = exp(-(cx * cx) / (widthAtY * widthAtY * 0.95));
+      // Gentle atmospheric dust variation only — zero hard ray edges
+      float dustDrift = 0.88
+        + 0.07 * sin(cx * 3.2 + vUv.y * 2.4 + uSeed)
+        + 0.05 * cos(cx * 5.1 - vUv.y * 3.1 - uSeed * 1.3);
+      float rayEnvelope = smoothstep(0.08, 0.94, vUv.y) * softShaft * dustDrift;
       // Gentle cutout right over the sun disc centre so the gold sun disc & rays stay sharp
       float dSun = length(vec2((vUv.x - 0.5) * 2.4, (vUv.y - 0.54) * 2.4));
-      float sunClear = smoothstep(0.20, 0.62, dSun);
-      float hazeShape = clamp(rayEnvelope * (0.48 + 0.52 * sunClear), 0.0, 1.0);
-      vec3 lowCol = vec3(0.86, 0.78, 0.66);
-      vec3 highCol = vec3(0.98, 0.94, 0.84);
+      float sunClear = smoothstep(0.18, 0.64, dSun);
+      float hazeShape = clamp(rayEnvelope * (0.52 + 0.48 * sunClear), 0.0, 1.0);
+      vec3 lowCol = vec3(0.96, 0.72, 0.44);
+      vec3 highCol = vec3(1.00, 0.82, 0.56);
       vec3 col = mix(lowCol, highCol, smoothstep(0.16, 0.86, vUv.y));
       float alpha = hazeShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
       if (alpha < 0.002) discard;

@@ -758,25 +758,27 @@ export function buildBridgeGeometry(
         // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
         const dFire = Math.hypot(vx - fireX, (vy - -2.76) * 0.95, vz - -64.20);
-        // Pale bright fire pool on wall right around each fire bowl (S06: W2 ~41 L, W4 ~48 L — glowing without white blowout)
+        // Fire pool on wall around each fire bowl (S06: W2 L~40.7, W4 L~48.7 — trim left-wall oil-gutter extra lift!)
+        const leftWallTrim = vx < -2.40 && vz < -59.0 ? 0.78 : 1.0;
         const firePool =
           Math.abs(vx) > 2.40 && dFire < 3.40
-            ? 0.36 + 0.64 * Math.pow(Math.max(0, dFire / 3.40), 0.80)
-            : 1.0;
+            ? (0.36 + 0.64 * Math.pow(Math.max(0, dFire / 3.40), 0.80)) * leftWallTrim
+            : leftWallTrim;
         // Subtle soot plume directly above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
         const sootPlume =
           Math.abs(vx) > 2.40 && vy > -1.4 && vy < 2.4 && dzFire < 1.50
             ? 1.0 - 0.14 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 3.8) * Math.PI)
             : 1.0;
-        // Dark rough stone facing on the near doorway jambs (R17 ruling: replaces pale smooth Area 4 jamb faces in bridge view)
-        const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.22 : 1.0;
+        // Dark rough stone facing on the near doorway jambs (R18: strictly at |x| >= 1.400 m)
+        const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.24 : 1.0;
         const f = pitFactor * topFactor * nearFactor * midDip * nearLowDark * firePool * sootPlume * nearJambDark;
-        // Cool-desaturate near/pit shade so camera-side walls fall to brown shade (~20 C) instead of saturated orange (S06)
-        const shadeCool = Math.max(0, Math.min(1, (vz + 61.5) / 7.5)) * 0.22 + (vy < -3.5 ? 0.14 : 0);
-        colors[i * 3] = Math.min(1.65, f * (1.00 - shadeCool * 0.65));
-        colors[i * 3 + 1] = Math.min(1.65, f * (1.00 - shadeCool * 0.12));
-        colors[i * 3 + 2] = Math.min(1.65, f * (1.00 + shadeCool * 1.15));
+        // Warm orange fire pool near bowls (h~59 deg) falling to desaturated brown shade toward camera & pit (S06)
+        const shadeCool = Math.max(0, Math.min(1, (vz + 61.5) / 7.5)) * 0.24 + (vy < -3.5 ? 0.14 : 0);
+        const warmFireTint = Math.max(0, 1.0 - shadeCool * 3.5);
+        colors[i * 3] = Math.min(1.65, f * (1.00 + warmFireTint * 0.10 - shadeCool * 0.62));
+        colors[i * 3 + 1] = Math.min(1.65, f * (1.00 - warmFireTint * 0.08 - shadeCool * 0.12));
+        colors[i * 3 + 2] = Math.min(1.65, f * (1.00 - warmFireTint * 0.10 + shadeCool * 1.05));
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
@@ -1464,22 +1466,18 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 14. Soft corner gossamer cobwebs only (near bottom-left & bottom-right corners + sparse upper-left corner, S06)
+  // 14. Soft torn corner cobweb veils hanging in the upper/lower wall corners only (NONE across the near ledge! S06)
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      // Thick draped cobwebs hanging from the dark near jambs into the lower-left and lower-right corners (S06)
-      { pos: [-1.22, -3.14, -54.58], rot: [0.08, 0.34, -0.14], size: [1.05, 0.92] },
-      { pos: [-1.52, -3.02, -55.02], rot: [0.12, 0.48, -0.18], size: [1.22, 1.05] },
-      { pos: [-1.85, -2.84, -55.38], rot: [0.14, 0.56, -0.20], size: [1.20, 1.04] },
-      { pos: [1.22, -3.14, -54.58], rot: [0.08, -0.34, 0.14], size: [1.05, 0.92] },
-      { pos: [1.52, -3.02, -55.02], rot: [0.12, -0.48, 0.18], size: [1.22, 1.05] },
-      { pos: [1.85, -2.84, -55.38], rot: [0.14, -0.56, 0.20], size: [1.20, 1.04] },
-      // Upper near corners + subtle mid-wall strands
-      { pos: [-1.62, -0.35, -55.05], rot: [-0.12, 0.48, 0.22], size: [0.95, 0.85] },
-      { pos: [1.62, -0.35, -55.05], rot: [-0.12, -0.48, -0.22], size: [0.95, 0.85] },
-      { pos: [-2.15, 0.36, -62.2], rot: [-0.14, 0.62, 0.16], size: [0.92, 0.78] },
-      { pos: [2.15, 0.36, -62.2], rot: [-0.14, -0.62, -0.16], size: [0.92, 0.78] },
+      // Soft torn veils tucked into the left & right wall-jamb corners well clear of the near ledge
+      { pos: [-2.18, -2.55, -55.35], rot: [0.06, 0.54, -0.14], size: [0.95, 0.85] },
+      { pos: [2.18, -2.55, -55.35], rot: [0.06, -0.54, 0.14], size: [0.95, 0.85] },
+      // Sparse upper corner veils
+      { pos: [-2.10, -0.25, -55.35], rot: [-0.10, 0.54, 0.20], size: [0.85, 0.78] },
+      { pos: [2.10, -0.25, -55.35], rot: [-0.10, -0.54, -0.20], size: [0.85, 0.78] },
+      { pos: [-2.22, 0.42, -62.2], rot: [-0.14, 0.62, 0.16], size: [0.82, 0.72] },
+      { pos: [2.22, 0.42, -62.2], rot: [-0.14, -0.62, -0.16], size: [0.82, 0.72] },
     ];
     for (const w of webConfigs) {
       parts.push({
@@ -1557,16 +1555,16 @@ export function buildBridgeGeometry(
     if (dPos) {
       const dCol = new Float32Array(dPos.count * 3);
       const tFar = plank.index / Math.max(1, BRIDGE_PLANKS.length - 1); // 0 = near, 1 = far
-      const slabGrad = 1.04 + tFar * 0.46;
+      const slabGrad = 1.08 + tFar * 0.86;
       for (let i = 0; i < dPos.count; i++) {
         const vx = dPos.getX(i);
         const vy = dPos.getY(i);
-        const sideShade = vy < 0 ? 0.58 : 1.0 - Math.max(0, Math.abs(vx) - 0.55) * 0.24;
+        const sideShade = vy < 0 ? 0.58 : 1.0 - Math.max(0, Math.abs(vx) - 0.55) * 0.22;
         const f = slabGrad * sideShade;
-        // Cool-neutral tint on shaded near planks keeps deck chroma restrained (~18-22) under warm firelight
-        dCol[i * 3] = Math.min(1.65, f * (0.94 + tFar * 0.04));
-        dCol[i * 3 + 1] = Math.min(1.65, f * 0.99);
-        dCol[i * 3 + 2] = Math.min(1.65, f * (1.08 - tFar * 0.04));
+        // Warm tan-brown worn slabs (S06: D1 h~58 deg L~48, D2 h~62.7 deg L~62.4, C~19-21)
+        dCol[i * 3] = Math.min(2.10, f * (1.06 + tFar * 0.04));
+        dCol[i * 3 + 1] = Math.min(2.10, f * 0.94);
+        dCol[i * 3 + 2] = Math.min(2.10, f * (0.98 - tFar * 0.02));
       }
       geo.setAttribute('color', new THREE.BufferAttribute(dCol, 3));
     }
