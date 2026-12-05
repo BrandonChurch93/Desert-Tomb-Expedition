@@ -221,56 +221,82 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
     lum = albedo[:, :, 0] * 0.299 + albedo[:, :, 1] * 0.587 + albedo[:, :, 2] * 0.114
     valid = np.clip((lum - 0.02) / 0.04, 0.0, 1.0)
 
-    # 1. Natural weathered explorer skin tone:
-    # Keep slight rose-neutral balance (R slightly > G, B lifted) so under #ffae54 firelight
-    # skin reads as warm natural human skin (never orange and never jaundiced yellow-green!)
-    desat = np.stack([lum, lum, lum], axis=-1)
-    skin = albedo * 0.80 + desat * 0.20
-    skin[:, :, 0] *= 0.99
-    skin[:, :, 1] *= 0.92
-    skin[:, :, 2] *= 1.06
+    # 0. Lift out any dark drawn vein lines baked into the base MPFB albedo (flat-skin dark streaks),
+    # while keeping genuine sculpted creases from baked Cycles AO & cavity below!
+    # Fast separable box blur (radius 14 px) using cumulative sums
+    def box_blur_2d(img: np.ndarray, r: int) -> np.ndarray:
+        pad = np.pad(img, ((r, r), (r, r), (0, 0)), mode="edge")
+        cs = np.cumsum(pad, axis=0)
+        h_blur = (cs[2 * r :, :, :] - np.vstack([np.zeros((1, pad.shape[1], pad.shape[2]), dtype=img.dtype), cs[: -2 * r - 1, :, :]])) / (2 * r + 1)
+        cs2 = np.cumsum(h_blur, axis=1)
+        out = (cs2[:, 2 * r :, :] - np.hstack([np.zeros((h_blur.shape[0], 1, h_blur.shape[2]), dtype=img.dtype), cs2[:, : -2 * r - 1, :]])) / (2 * r + 1)
+        return out[: img.shape[0], : img.shape[1], :]
+
+    local_avg = box_blur_2d(albedo, 14)
+    local_lum = local_avg[:, :, 0] * 0.299 + local_avg[:, :, 1] * 0.587 + local_avg[:, :, 2] * 0.114
+    # Pixels darker than local skin average on non-deep-AO skin are painted vein streaks -> blend them out
+    vein_streak = np.clip((local_lum - lum - 0.015) / 0.08, 0.0, 1.0) * np.clip((ao_arr - 0.55) / 0.25, 0.0, 1.0)
+    clean_albedo = albedo * (1.0 - 0.85 * vein_streak[:, :, None]) + local_avg * (0.85 * vein_streak[:, :, None])
+
+    # 1. Weathered dusty desert explorer skin tone (breaks up flat saturated orange-brown under #ffae54 firelight):
+    c_lum = clean_albedo[:, :, 0] * 0.299 + clean_albedo[:, :, 1] * 0.587 + clean_albedo[:, :, 2] * 0.114
+    desat = np.stack([c_lum, c_lum, c_lum], axis=-1)
+    skin = clean_albedo * 0.54 + desat * 0.46
+    skin[:, :, 0] *= 0.94
+    skin[:, :, 1] *= 0.96
+    skin[:, :, 2] *= 1.22
+
+    # Multi-scale organic skin-tone breakup (pores, sun-weathered mottling — zero flat plastic color)
+    rng = np.random.default_rng(20261207)
+    h_sz, w_sz = ao_arr.shape
+    coarse_n = rng.uniform(0.0, 1.0, size=(h_sz // 16, w_sz // 16, 1)).astype(np.float32)
+    coarse_n = np.repeat(np.repeat(coarse_n, 16, axis=0), 16, axis=1)
+    coarse_n = box_blur_2d(coarse_n, 10)[:, :, 0]
+    med_n = rng.uniform(0.0, 1.0, size=(h_sz // 4, w_sz // 4, 1)).astype(np.float32)
+    med_n = np.repeat(np.repeat(med_n, 4, axis=0), 4, axis=1)
+    med_n = box_blur_2d(med_n, 3)[:, :, 0]
+    fine_n = rng.uniform(0.0, 1.0, size=(h_sz, w_sz)).astype(np.float32)
+    mottle = (coarse_n * 0.55 + med_n * 0.30 + fine_n * 0.15) - 0.5
+    skin *= (1.0 + 0.14 * mottle)[:, :, None]
 
     # 2. Sculpted knuckle/tendon peaks vs deep crease troughs from baked cavity & AO
-    crease = np.clip((0.47 - cav_arr) / 0.20, 0.0, 1.0)
-    ridge = np.clip((cav_arr - 0.53) / 0.22, 0.0, 1.0)
-    deep_fold = np.clip((0.76 - ao_arr) / 0.36, 0.0, 1.0)
+    crease = np.clip((0.48 - cav_arr) / 0.18, 0.0, 1.0)
+    ridge = np.clip((cav_arr - 0.52) / 0.20, 0.0, 1.0)
+    deep_fold = np.clip((0.78 - ao_arr) / 0.36, 0.0, 1.0)
 
-    # Clean anatomical crease definition (knuckle folds, inter-finger valleys, tendon troughs)
-    grime_w = np.clip(crease * 0.50 + deep_fold * 0.36, 0.0, 0.58)
-    skin *= (1.0 - 0.30 * grime_w)[:, :, None]
+    # Crisp anatomical crease definition (knuckle folds, inter-finger valleys, joint lines)
+    grime_w = np.clip(crease * 0.58 + deep_fold * 0.40, 0.0, 0.65)
+    skin *= (1.0 - 0.34 * grime_w)[:, :, None]
 
-    # Fine high-frequency dry desert limestone dust settled strictly in recessed folds & creases
-    rng = np.random.default_rng(20261206)
-    fine_grain = rng.uniform(0.65, 1.0, size=ao_arr.shape).astype(np.float32)
-    dust_mask = np.clip((crease * 0.65 + deep_fold * 0.45) * fine_grain, 0.0, 0.42) * valid
-    dust_col = np.array([0.55, 0.50, 0.44], dtype=np.float32)
+    # Dry pale limestone desert dust settled in recessed folds, creases & light dry film on weathered skin
+    dust_mask = np.clip((crease * 0.72 + deep_fold * 0.48) * (0.65 + 0.35 * med_n) + 0.10 * coarse_n, 0.0, 0.54) * valid
+    dust_col = np.array([0.68, 0.64, 0.58], dtype=np.float32)
     skin = skin * (1.0 - dust_mask[:, :, None]) + dust_col[None, None, :] * dust_mask[:, :, None]
 
-    # Gently highlight knuckle domes & extensor tendon crests
-    skin *= (1.0 + 0.14 * ridge)[:, :, None]
+    # Lighter bony knuckles & extensor tendon crests (desaturated slightly paler over taut bone)
+    knuckle_col = np.array([0.76, 0.70, 0.64], dtype=np.float32)
+    knuckle_w = np.clip(ridge * 0.42, 0.0, 0.38) * valid
+    skin = skin * (1.0 - knuckle_w[:, :, None]) + knuckle_col[None, None, :] * knuckle_w[:, :, None]
 
-    # 3. Keratin nail plates, recessed cuticle grooves & subtle free-edge dust
+    # 3. Keratin nail plates (clearly lighter), recessed cuticle grooves & subtle free-edge dust
     nail_plate = np.clip(nail_arr[:, :, 0], 0.0, 1.0) * valid
     nail_groove = np.clip(nail_arr[:, :, 1], 0.0, 1.0) * valid
     nail_grit = np.clip(nail_arr[:, :, 2], 0.0, 1.0) * valid
 
-    # Recessed darker cuticle rim around nail bed
-    skin *= (1.0 - 0.36 * nail_groove)[:, :, None]
-    # Pale rosy-ivory keratin nail plate
-    nail_col = np.array([0.74, 0.64, 0.60], dtype=np.float32)
-    skin = skin * (1.0 - 0.68 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.68 * nail_plate[:, :, None])
-    # Subtle dark tomb-dust line at the very tip under the free edge
-    grit_col = np.array([0.22, 0.18, 0.14], dtype=np.float32)
+    skin *= (1.0 - 0.40 * nail_groove)[:, :, None]
+    nail_col = np.array([0.84, 0.78, 0.72], dtype=np.float32)
+    skin = skin * (1.0 - 0.80 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.80 * nail_plate[:, :, None])
+    grit_col = np.array([0.24, 0.20, 0.16], dtype=np.float32)
     skin = skin * (1.0 - 0.55 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.55 * nail_grit[:, :, None])
 
     out_albedo = albedo * (1.0 - valid[:, :, None]) + np.clip(skin, 0.0, 1.0) * valid[:, :, None]
 
-    # 4. Update ORM: true sculpted AO in R; dusty-fold roughness + glossy keratin nails (~0.30) in G
+    # 4. Update ORM: true sculpted AO in R; broken micro-roughness highlights (pores, oil on knuckles, matte dust in creases) & glossy nails (~0.26) in G
     out_orm = orm.copy()
-    out_orm[:, :, 0] = np.clip(orm[:, :, 0] * 0.35 + ao_arr * 0.65, 0.15, 1.0)
-    base_rough = np.clip(orm[:, :, 1] + dust_mask * 0.12 - ridge * 0.05, 0.42, 0.94)
-    # Nails have crisp low-roughness keratin sheen (~0.30)
-    out_orm[:, :, 1] = np.clip(base_rough * (1.0 - nail_plate) + 0.30 * nail_plate, 0.28, 0.94)
+    out_orm[:, :, 0] = np.clip(orm[:, :, 0] * 0.30 + ao_arr * 0.70, 0.14, 1.0)
+    rough_breakup = (med_n - 0.5) * 0.24 + (fine_n - 0.5) * 0.16 + (coarse_n - 0.5) * 0.12
+    base_rough = np.clip(0.56 + dust_mask * 0.32 - ridge * 0.14 + rough_breakup, 0.32, 0.96)
+    out_orm[:, :, 1] = np.clip(base_rough * (1.0 - nail_plate) + 0.26 * nail_plate, 0.24, 0.96)
 
     save_png(os.path.join(HANDS_DIR, "hands_albedo.png"), out_albedo, is_srgb=True)
     save_png(os.path.join(HANDS_DIR, "hands_orm.png"), out_orm, is_srgb=False)

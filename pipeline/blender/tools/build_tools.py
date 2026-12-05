@@ -950,20 +950,21 @@ def build_prybar_mesh():
     add_forged_square_spine(shaft_pts, sx, sy, mat_map)
 
     # 2. Broad, flattened, forged split nail-puller claw tines flanking a deep crisp V-notch with bright beveled edges (T-B)
-    # Continuous transition from the 3.7 cm broad flattened claw base at (0, -0.0637, 0.179) down to sharp beveled tines!
+    # Seamless forged transition from the broadened gooseneck arc (z=0.194) down into two crisp beveled split tines!
     for side in (-1.0, 1.0):
         prong_pts = [
-            (side * 0.0108, -0.0632, 0.182),
-            (side * 0.0124, -0.0670, 0.168),
+            (side * 0.0082, -0.0604, 0.196),
+            (side * 0.0108, -0.0636, 0.181),
+            (side * 0.0124, -0.0672, 0.167),
             (side * 0.0128, -0.0706, 0.153),
             (side * 0.0122, -0.0736, 0.139),
         ]
-        psx = [0.0078, 0.0068, 0.0056, 0.0042]
-        psy = [0.0036, 0.0028, 0.0020, 0.0010]
-        add_forged_square_spine(prong_pts, psx, psy, [0, 0, 1])
+        psx = [0.0086, 0.0076, 0.0066, 0.0054, 0.0040]
+        psy = [0.0038, 0.0034, 0.0026, 0.0019, 0.0010]
+        add_forged_square_spine(prong_pts, psx, psy, [0, 0, 0, 1])
 
-    # 3. Wide brown saddle-leather strap folded round the bar with generous open hollow loops & 2 bold brass rivets (T-B)
-    def add_folded_leather_ribbon(pts_xy, z_center=0.112, half_h=0.0108, half_t=0.00125):
+    # 3. Wide brown saddle-leather strap folded round the bar with contoured curved shoulders, open loops & 2 bold brass rivets (T-B)
+    def add_folded_leather_ribbon(pts_xy, z_center=0.112, half_h=0.0106, half_t=0.00125):
         rib_rings = []
         n_p = len(pts_xy)
         for k, (px, py) in enumerate(pts_xy):
@@ -973,7 +974,9 @@ def build_prybar_mesh():
             tang = (p_next - p_prev).normalized()
             n_out = Vector((-tang.y, tang.x, 0.0)).normalized()
             y_abs = abs(pvec.y)
-            hh = half_h * (1.0 - 0.12 * min(1.0, max(0.0, (y_abs - 0.012) / 0.024)))
+            # Organic saddle-strap taper: slightly fuller over bar, gracefully narrower across pinched rivet waist & loop fold
+            taper = 1.0 - 0.18 * min(1.0, max(0.0, (y_abs - 0.010) / 0.024))
+            hh = half_h * taper
             c0 = pvec - n_out * half_t + Vector((0, 0, -hh))
             c1 = pvec + n_out * half_t + Vector((0, 0, -hh))
             c2 = pvec + n_out * half_t + Vector((0, 0, hh))
@@ -986,44 +989,46 @@ def build_prybar_mesh():
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
                 f.material_index = 3
 
-    # Continuous folded saddle-leather belt-loop around forged square bar (T-B), with unmistakable open loops & 2 brass rivets!
+    # Continuous contoured saddle-leather strap wrapping smoothly round the bar -> pinched at 2 brass rivets -> open hollow loops (T-B)
     strap_xy = [
-        # +X side wrapping forged square bar tightly
-        (0.0098, 0.0086),
-        (0.0112, 0.0032),
-        (0.0112, -0.0032),
-        (0.0098, -0.0086),
-        # Pinch at -Y rivet (y=-0.0175) then generous open hollow rounded loop out to y=-0.0365 (T-B)
-        (0.0028, -0.0168),
-        (0.0052, -0.0230),
-        (0.0086, -0.0298),
+        # +X side curving snugly round forged bar (rounded shoulders, NOT a sharp flat box!)
+        (0.0086, 0.0094),
+        (0.0110, 0.0052),
+        (0.0116, 0.0000),
+        (0.0110, -0.0052),
+        (0.0086, -0.0094),
+        # Tight pinch at -Y brass rivet (y=-0.0165) then generous open hollow rounded loop out to y=-0.0365 (T-B)
+        (0.0022, -0.0158),
+        (0.0050, -0.0225),
+        (0.0088, -0.0298),
         (0.0068, -0.0348),
         (0.0000, -0.0365),
         (-0.0068, -0.0348),
-        (-0.0086, -0.0298),
-        (-0.0052, -0.0230),
-        (-0.0028, -0.0168),
-        # -X side wrapping forged square bar tightly
-        (-0.0098, -0.0086),
-        (-0.0112, -0.0032),
-        (-0.0112, 0.0032),
-        (-0.0098, 0.0086),
-        # Pinch at +Y rivet (y=+0.0175) then generous open hollow rounded loop out to y=+0.0355 (T-B)
-        (-0.0028, 0.0168),
-        (-0.0050, 0.0226),
-        (-0.0082, 0.0290),
+        (-0.0088, -0.0298),
+        (-0.0050, -0.0225),
+        (-0.0022, -0.0158),
+        # -X side curving snugly round forged bar
+        (-0.0086, -0.0094),
+        (-0.0110, -0.0052),
+        (-0.0116, 0.0000),
+        (-0.0110, 0.0052),
+        (-0.0086, 0.0094),
+        # Tight pinch at +Y brass rivet (y=+0.0165) then generous open hollow rounded loop out to y=+0.0355 (T-B)
+        (-0.0022, 0.0158),
+        (-0.0048, 0.0220),
+        (-0.0084, 0.0290),
         (-0.0064, 0.0338),
         (0.0000, 0.0355),
         (0.0064, 0.0338),
-        (0.0082, 0.0290),
-        (0.0050, 0.0226),
-        (0.0028, 0.0168),
+        (0.0084, 0.0290),
+        (0.0048, 0.0220),
+        (0.0022, 0.0158),
     ]
-    add_folded_leather_ribbon(strap_xy, z_center=0.112, half_h=0.0108, half_t=0.00125)
+    add_folded_leather_ribbon(strap_xy, z_center=0.112, half_h=0.0106, half_t=0.00125)
     # Two bold domed brass rivets clamping the folded leather strap at the pinched waists (T-B)
-    for ry in (-0.0175, 0.0175):
+    for ry in (-0.0165, 0.0165):
         for sx_dir in (-1.0, 1.0):
-            add_uv_sphere(bm, 0.0032, 8, 6, Matrix.Translation((sx_dir * 0.0044, ry, 0.112)), mat_idx=4)
+            add_uv_sphere(bm, 0.0033, 8, 6, Matrix.Translation((sx_dir * 0.0042, ry, 0.112)), mat_idx=4)
 
     # 4. Fine, tight, flush matte-black cord grip wrap (Z = -0.092 to +0.072, 64 fine flush turns, clears square bar, T-B)
     cord_profile = [(0.0098, -0.094)]
