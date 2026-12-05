@@ -109,7 +109,9 @@ export const CAMP_LOOK = {
   // round 13 (the lead: "no slanting rays cross the frame"): the shafts' own sheet is wider (it reaches 60 degrees from the
   // sun: over the cliffs and the tent), the shafts fewer, broader and stronger; the glow's and the haze's sheets stay
   // round 14: the shafts' sheet is wider (260 -> 340 m): it ended before the tent's cloth
-  glare: { distanceM: 150, radiusM: 170, rayRadiusM: 340, color: '#ff8c40', strength: 1.0, rayCount: 44, rayStrength: 1.1, veil: 0.07, hazeColor: '#b08856', hazeDistanceM: 80 },
+  // round 15 (the lead: "orange streaks fan out ... over the whole upper frame, with a large white bloom; washed and
+  // flat"): the shafts are pale gold, not orange ('#ff8c40' -> '#ffbe88'), and under half as strong (1.1 -> 0.45)
+  glare: { distanceM: 150, radiusM: 170, rayRadiusM: 340, color: '#ffbe88', strength: 1.0, rayCount: 44, rayStrength: 0.45, veil: 0.07, hazeColor: '#b08856', hazeDistanceM: 80 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   // round 9: wider (softer shadow edges; S01's are soft)
   // round 11: clearer shadow edges (4.0 -> 2.2)
@@ -134,12 +136,14 @@ export const CAMP_LOOK = {
   tracks: {
     color: '#6b452b',
     opacity: 0.46,
-    stepM: 0.68,
+    // round 15: longer steps (fewer prints)
+    stepM: 0.8,
     // round 7: long soft prints
     // round 14: a boot's length and breadth (heel and sole)
     printLengthM: 0.31,
     printWidthM: 0.125,
-    scuffCount: 14,
+    // round 15: 14 -> 6
+    scuffCount: 6,
   },
   /** The trodden map over the camp's own ground (part of the lit sand: its colour and its normal). */
   trodden: {
@@ -150,14 +154,16 @@ export const CAMP_LOOK = {
     // round 13: clear single prints in smooth sand (deeper prints, a third of the churn, fewer passes and scuffs: the
     // churned sand lay as dark blotches round the crate)
     // round 14: 0.009 -> 0.013 (heel and sole must read from camp.fit)
-    printDepthM: 0.013,
+    // round 15 (the lead: "black holes with hard edges, many, over the whole right half"): shallow soft dents (0.013 ->
+    // 0.006) with wide soft walls, one pass a way, and ways only between the tent, the crate and the table's near end
+    printDepthM: 0.006,
     churnM: 0.0025,
     // round 12: deeper prints and scuffs that read under the low sun (1.2, 0.22). At 2.2 the map's own 2 cm cells drew
     // as black square blots near the eye: 1.4.
     slopeScale: 1.2,
-    darkening: 0.3,
+    darkening: 0.2,
     /** round 6: a path is walked many times: passes of prints side by side, a churned band under them, the wind's ripples trodden out */
-    passes: 2,
+    passes: 1,
     pathHalfWidthM: 0.5,
     // round 7: the walked band is darker, smoother sand; the shading carries most of the path
     pathChurnM: 0.003,
@@ -662,23 +668,25 @@ export function createCampRedRockMaterial(
             float campBedY = p.y + 0.5 * campF(vec2(along * 0.07, 5.0));
             float campBedA = campN(vec2(campBedY * 0.9, 61.0));
             float campBedB = campN(vec2(campBedY * 2.7, 67.0));
-            rock *= 1.0 + lamFace * (0.5 * (campBedA - 0.5) + 0.3 * (campBedB - 0.5));
+            // (round 15, the lead: "a checked, wavy banding, like piled cardboard") the drawn strata and the upright weather
+            // streaks are faint: broad beds as soft tone, a few thin bedding lines, cracks; the face is one tall mass
+            rock *= 1.0 + lamFace * (0.2 * (campBedA - 0.5) + 0.08 * (campBedB - 0.5));
             // (round 12) each bed has its own tone, with a crisp level edge to the next (beds half a metre and two metres
             // high), and the bedding lines are wide enough to be seen from the camp (they were under a pixel)
             float campStepA = campN(vec2(floor(campBedY * 1.9) * 7.31, 83.0));
             float campStepB = campN(vec2(floor(campBedY * 0.47 + 0.3) * 5.17, 89.0));
-            rock *= 1.0 + lamFace * (0.34 * (campStepA - 0.5) + 0.32 * (campStepB - 0.5));
+            rock *= 1.0 + lamFace * (0.06 * (campStepA - 0.5) + 0.2 * (campStepB - 0.5));
             float campBedEdge = 1.0 - smoothstep(0.0, 0.16, 1.0 - abs(fract(campBedY * 1.9) - 0.5) * 2.0);
-            rock *= 1.0 - 0.38 * lamFace * campBedEdge * (0.35 + 0.65 * campN(vec2(along * 0.31, floor(campBedY * 1.9) * 3.7)));
+            rock *= 1.0 - 0.08 * lamFace * campBedEdge * (0.35 + 0.65 * campN(vec2(along * 0.31, floor(campBedY * 1.9) * 3.7)));
             float campBedLine = 1.0 - smoothstep(0.0, 0.08, abs(fract(campBedY * 0.8 + campBedA * 1.5) - 0.5));
             // (round 10) crisp edges (S01's rock is crisp, with level strata and deep fissures): a second, finer set of thin
             // bedding lines, and thin dark fissures that run down the faces and wander a little
             float campBedLine2 = 1.0 - smoothstep(0.0, 0.09, abs(fract(campBedY * 2.3 + campBedB * 0.8) - 0.5));
-            rock *= 1.0 - 0.34 * campBedLine2 * lamFace * smoothstep(0.3, 0.55, campN(vec2(along * 0.23, campBedY * 1.1 + 9.0)));
+            rock *= 1.0 - 0.1 * campBedLine2 * lamFace * smoothstep(0.3, 0.55, campN(vec2(along * 0.23, campBedY * 1.1 + 9.0)));
             float campFisN = campN(vec2(along * 0.8 + 0.06 * campN(vec2(p.y * 0.35, 3.0)), 7.0 + floor(p.y * 0.11 + campN(vec2(along * 0.3, 1.0))) * 3.1));
             float campFissure = (1.0 - smoothstep(0.0, 0.022, abs(campFisN - 0.5))) * smoothstep(0.35, 0.65, campF(vec2(along * 0.13, p.y * 0.05 + 41.0)));
             rock *= 1.0 - 0.6 * campFissure * lamFace;
-            rock *= 1.0 - 0.62 * campBedLine * lamFace * (0.4 + 0.6 * campN(vec2(along * 0.4, campBedY * 0.7)));
+            rock *= 1.0 - 0.3 * campBedLine * lamFace * (0.4 + 0.6 * campN(vec2(along * 0.4, campBedY * 0.7)));
             {
               // (round 13, the lead: "like a layer cake ... no upright cracks") upright cracks as colour over the built
               // ones: thin dark cracks that wander a little and break off along their height, and narrow upright weather
@@ -686,12 +694,12 @@ export function createCampRedRockMaterial(
               float campUcX = along * 1.6 + 0.22 * campN(vec2(p.y * 0.45, floor(along * 1.6) * 3.1));
               float campUcOn = smoothstep(0.42, 0.56, campN(vec2(floor(campUcX) * 5.7, p.y * 0.21 + 2.0)));
               float campUc = (1.0 - smoothstep(0.02, 0.07, abs(fract(campUcX) - 0.5))) * campUcOn;
-              rock *= 1.0 - 0.9 * campUc * lamFace;
+              rock *= 1.0 - 0.7 * campUc * lamFace;
               float campUsX = along * 3.4 + 0.3 * campN(vec2(p.y * 0.25, along * 0.9));
               float campUs = smoothstep(0.38, 0.62, campN(vec2(campUsX, p.y * 0.035 + 51.0)));
-              rock *= 1.0 + 0.78 * lamFace * (campUs - 0.5);
+              rock *= 1.0 + 0.3 * lamFace * (campUs - 0.5);
               float campUs2 = smoothstep(0.4, 0.6, campN(vec2(along * 8.5 + 0.3 * campN(vec2(p.y * 0.4, 7.0)), p.y * 0.06 + 71.0)));
-              rock *= 1.0 + 0.52 * lamFace * (campUs2 - 0.5);
+              rock *= 1.0 + 0.14 * lamFace * (campUs2 - 0.5);
             }
             rock *= 1.0 - 0.14 * lamFace * smoothstep(0.5, 0.78, campF(vec2(along * 1.7, p.y * 0.035 + 29.0)));
             rock *= 1.0 - 0.12 * lamFace * smoothstep(0.52, 0.8, campF(vec2(along * 0.8, p.y * 0.06 + 13.0)));
@@ -867,7 +875,9 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         // tent), and end before the sheet's rim
         // (round 14) they reach the tent's cloth (they faded out before it: 0.6..0.9 of the sheet -> 0.82..0.99)
         // (weaker over the cliffs by the sun, stronger out over the tent: the middle cliff's lit rock stood 9.0 over S01's)
-        sh *= 0.3 * mix(0.7, 1.6, smoothstep(0.23, 0.57, r)) * (1.0 - smoothstep(0.8, 0.99, r)) * smoothstep(0.03, 0.12, rb);
+        // (round 15) they thin out away from the sun (S01's shafts are clearest on the rock beside the sun and are
+        // gone before the tent): 0.7..1.6 outward -> 1.0..0.35
+        sh *= 0.3 * mix(1.0, 0.35, smoothstep(0.23, 0.57, r)) * (1.0 - smoothstep(0.8, 0.99, r)) * smoothstep(0.03, 0.12, rb);
         // the fan of shafts through the dust, and the lit dust between them (a veil that thins away from the sun)
         // (round 14) the fan keeps its size on the wider sheet: rq is r as round 13's sheet had it
         float rq = min(1.0, r * 1.3077);
@@ -881,7 +891,8 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
           // (round 13) the near cliff's edge by the sun is veiled: the bloom is stronger close by the sun, and the lit dust
           // below the sun is half as strong (the dunes at right middle stood 13.9 over S01's)
           // (round 14) 1.6 -> 1.9 close by the sun (the rock beside it is less lit now; its edge must stay veiled)
-          + (1.9 * exp(-rb * rb * 170.0) + 0.25 * exp(-rb * 10.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
+          // (round 15) a smaller bloom (the lead: "a large white bloom"): 1.9 -> 1.3 close by, 0.25 -> 0.16 farther out
+          + (1.3 * exp(-rb * rb * 170.0) + 0.16 * exp(-rb * 10.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
           + 0.3 * exp(-rb * 9.5) * smoothstep(0.3, 0.9, down) * smoothstep(0.03, 0.1, rb);
         // (round 8) where rock hides the sun no bright disc lies over the rock: the near air's glow is ring-shaped there
         // (the sun's own core and halo are drawn behind the rock and show only in open sky)
@@ -1150,7 +1161,8 @@ export function createCampTroddenMap(seed: number): CampTroddenMap {
         // floor lies in its own shade
         const sole = Math.hypot((a - 0.3) / 0.68, b / 1.0);
         const heel = Math.hypot((a + 0.7) / 0.36, b / 0.74);
-        const fl = (q: number): number => { const tt = Math.min(1, Math.max(0, (q - 0.55) / 0.6)); return 1 - tt * tt * (3 - 2 * tt); };
+        // (round 15) wide soft walls (they began at 0.55 of the print's half-size and ended at 1.15: hard-edged holes)
+        const fl = (q: number): number => { const tt = Math.min(1, Math.max(0, (q - 0.25) / 1.05)); return 1 - tt * tt * (3 - 2 * tt); };
         const inS = fl(sole);
         const inH = 0.9 * fl(heel);
         const dent = -Math.max(inS, inH);
@@ -1158,7 +1170,7 @@ export function createCampTroddenMap(seed: number): CampTroddenMap {
         const push = 0.12 * Math.exp(-((a + 1.35) * (a + 1.35)) * 3.0 - b * b * 1.2);
         const rim = 0.22 * Math.exp(-(q - 1.3) * (q - 1.3) * 5.0);
         h[zi * size + xi] += depth * (dent + push + rim);
-        dark[zi * size + xi] = Math.max(dark[zi * size + xi], 0.34 * Math.max(inS, inH));
+        dark[zi * size + xi] = Math.max(dark[zi * size + xi], 0.16 * Math.max(inS, inH));
       }
     }
   };
@@ -1219,14 +1231,16 @@ export function createCampTroddenMap(seed: number): CampTroddenMap {
   const tableBack = [24.795, 52.949] as const;
   const tentDoor = [19.9, 52.3] as const;
   const mouthWay = [13.2, 43.5] as const;
-  trail([start, table, crate, tableBack], 0);
-  trail([tableBack, [21.6, 50.2], mouthWay], 0);
-  trail([mouthWay, [20.9, 49.9], table], 0.45);
+  // round 15: no ways over the right half (start -> table -> crate -> table's back, table's back -> mouth and back are
+  // taken away): S01's sand there is clean wind ripple. Prints lie between the tent, the crate and the table's near end.
+  void start;
+  void tableBack;
+  trail([table, crate], 0);
   trail([tentDoor, [21.4, 53.6], crate], 0);
   trail([crate, [21.2, 53.2], tentDoor], 0.4);
-  trail([tentDoor, [22.4, 52.6], table], 0.1);
+  trail([tentDoor, [21.0, 49.9], mouthWay], 0.1);
   // where people stand about: many prints over each other, every way round
-  const stands: readonly (readonly [number, number, number])[] = [[table[0], table[1], 1.3], [crate[0], crate[1], 1.5], [tentDoor[0], tentDoor[1], 1.2], [22.2, 54.4, 1.3]];
+  const stands: readonly (readonly [number, number, number])[] = [[crate[0], crate[1], 1.2], [tentDoor[0], tentDoor[1], 1.2]];
   for (let i = 0; i < t.scuffCount; i++) {
     const [sx, sz, sr] = stands[i % stands.length];
     const a = rnd() * Math.PI * 2;

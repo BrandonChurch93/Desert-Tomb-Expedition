@@ -224,7 +224,8 @@ export const CAMP_CLIFF_FORM = {
   // round 11: the joints are narrow deep cracks (0.3 m deep over 0.4 m -> 0.55 m over 0.22 m)
   // round 13 (the lead: "like a layer cake ... no upright cracks"): closer upright cracks, wider and deeper, open over most of
   // the wall's height; the columns between them step forward and back (blocky buttresses)
-  jointEveryM: 2.6,
+  // round 15 (the lead: "stacks of thin slabs ... no tall faces"): broader columns between the cracks (2.6 -> 3.4)
+  jointEveryM: 3.4,
   // round 12: cracks, not hollows between columns (0.55 m over 0.22 -> 0.3 over 0.12)
   jointCutM: 0.7,
   jointHalfWidthM: 0.17,
@@ -237,7 +238,8 @@ export const CAMP_CLIFF_FORM = {
   // breaks that cast shadows; with the level beds over them the wall does not read as piers
   // round 12: the columns step less (0.5 -> 0.2), the blocks in the beds more (0.2 -> 0.4): blocky ledges
   columnOutM: 0.7,
-  blockOutM: 0.4,
+  // round 15: the blocks in a column step half as far (0.4 -> 0.2): a column is one tall face, not a pile of blocks
+  blockOutM: 0.2,
   // round 13: each block's face is a plane turned a little by its own measure (angular buttresses, not cushions)
   blockTilt: 0.3,
   fallenShare: 0.0,
@@ -261,17 +263,21 @@ export const CAMP_CLIFF_FORM = {
   // round 13: beds of unequal thickness: thin beds in bundles between thick massive beds (before, every bed was 0.25 to 1.4 m:
   // an even stack)
   strataThinM: [0.28, 0.7] as const,
-  strataThickM: [1.6, 3.4] as const,
-  strataThickShare: 0.3,
+  // round 15: massive beds for the most part (1.6..3.4 m, three in ten -> 2.6..6 m, six in ten)
+  strataThickM: [2.6, 6.0] as const,
+  strataThickShare: 0.6,
   // round 9: crisper and deeper (stacked ledges; round 8's read as smeared)
   // round 11: strong level bedding as form (beds step 0.08 -> 0.24 m, partings notch 0.05 -> 0.16 m over 0.1 m, every
   // third bed a ledge that stands up to 0.6 m proud): each bed's top takes the sky, its underside lies in its own shade
   // round 12: stronger still (0.16 -> 0.34, notch 0.12 -> 0.22 over 0.07 m, every second bed a ledge up to 0.75 m)
-  strataOutM: 0.34,
-  strataNotchM: 0.22,
+  // round 15 (the lead: "stacks of thin slabs ... like piled cardboard; no tall faces"): the beds barely step (0.34 ->
+  // 0.09), their partings are shallow (0.22 -> 0.06), and only every fifth bed is a ledge (was every second), standing
+  // 0.45 m proud (was 0.75): tall faces with a few level breaks
+  strataOutM: 0.09,
+  strataNotchM: 0.06,
   strataBlendM: 0.07,
-  ledgeEvery: 2,
-  ledgeOutM: 0.75,
+  ledgeEvery: 5,
+  ledgeOutM: 0.45,
   /** a mass's own weathering (m): two broad noises, a swell, and creases (all value noise in along-the-wall and up) */
   // round 11: swell 1.1 -> 0.5, creases 0.3 -> 0.12 (upright, soft: the draped look)
   bodyNoiseM: [0.3, 0.0] as const,
@@ -292,10 +298,12 @@ export const CAMP_CLIFF_FORM = {
   mainFissureHalfM: [0.3, 0.55] as const,
   mainFissureDepthM: [1.0, 2.0] as const,
   mainLedgesLeftM: [3.8, 8.3] as const,
-  mainLedgesRightM: [4.1, 5.5, 6.6, 7.8, 8.7, 10.1] as const,
+  // round 15: two large ledges on the right massif as on the left (six stacked it into benches)
+  mainLedgesRightM: [5.5, 10.1] as const,
   // round 11: 0.4 -> 0.85 (the large ledges break the wall into stacked benches)
   // round 12: 0.85 -> 1.4
-  mainLedgeStepM: 1.4,
+  // round 15: 1.4 -> 1.0
+  mainLedgeStepM: 1.0,
   /** round 9: lower buttresses than this are not built (one stood before the middle rock as a rounded loaf) */
   towerMinTopM: 9,
 } as const;
@@ -1382,7 +1390,9 @@ export const CAMP_SAND_BANKS = {
   tent: { heightM: 0.1, reachM: 1.5, even: 0.9 },
   // round 7: low and even against the boards (the bank's uneven top drew as a wavy line along the crate's front)
   // round 11: a drift banked against the boards (0.055 -> 0.12 m), running out farther
-  crate: { heightM: 0.12, reachM: 1.0, underM: 0.27, even: 0.9 },
+  // round 15: the drawn crate's foot stands 0.11 m over the level sand (spec.ts): the drift lies 0.14 m high against
+  // the boards, even all round, and runs out farther
+  crate: { heightM: 0.14, reachM: 1.5, underM: 0.45, even: 0.97 },
   /** the tent's door: no bank across the opening (tent's own frame, x across the gable) */
   doorHalfWidthM: 0.95,
 } as const;

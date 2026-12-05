@@ -12,6 +12,7 @@ import {
   CAMP_METAL_CANS,
   CAMP_OIL_LAMP,
   CAMP_OPEN_CRATE,
+  CAMP_OPEN_CRATE_DRAWN_FOOT_BELOW_CENTRE_M,
   CAMP_OPEN_CRATE_DRAWN_SIZE,
   CAMP_SAND_GROUND,
   CAMP_TENT,
@@ -744,8 +745,8 @@ export function buildCratesAndCansGeometry(
     const [w, h, d] = CAMP_OPEN_CRATE_DRAWN_SIZE;
     // round 12 (the lead's ruling B): a deep box. Its foot stays where round 10's stood (0.18 m under the layout's
     // centre); the boards rise from there, so this frame's middle lies `rise / 2` over the layout's centre.
-    const rise = h - 0.36;
-    const sUp = rise / 2;
+    // round 15: the foot stands `CAMP_OPEN_CRATE_DRAWN_FOOT_BELOW_CENTRE_M` under the layout's centre (the rim kept)
+    const sUp = h / 2 - CAMP_OPEN_CRATE_DRAWN_FOOT_BELOW_CENTRE_M;
     const m = makeTransform(cx, cy + sUp, cz, 0, CAMP_OPEN_CRATE.turnYDeg * DEG2RAD, 0);
     const toWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(m, local);
 
@@ -762,8 +763,9 @@ export function buildCratesAndCansGeometry(
     // round 12: three boards to a side with open gaps a finger wide between them (two broad boards with a hair seam
     // read as one dark panel), each board a little out of true
     // round 14: close boards (S01's stand close; through 2 cm gaps and the boards' warp the straw showed in wide slots)
-    const seam = 0.008;
-    const NB = 3;
+    // round 15: two broad boards to a side, as S01's, with a dark seam between them
+    const seam = 0.012;
+    const NB = 2;
     // Bottom floor planks
     woodParts.push({
       geometry: new THREE.BoxGeometry(w - 0.05, 0.03, d - 0.05),
@@ -841,8 +843,9 @@ export function buildCratesAndCansGeometry(
     strawParts.push({
       // round 13: the packed bed lies low (its top 0.27 m under the rim)
       // round 14: lower still (0.2 -> 0.14 m high)
-      geometry: new THREE.BoxGeometry(inW, 0.14, inD),
-      matrix: toWorld(makeTransform(0, -h * 0.5 + 0.03 + 0.07, 0)),
+      // round 15: the packed bed fills the lower crate (its top 0.15 m under the rim)
+      geometry: new THREE.BoxGeometry(inW, h - 0.18, inD),
+      matrix: toWorld(makeTransform(0, -h * 0.5 + 0.03 + (h - 0.18) / 2, 0)),
     });
     // the bed: low under the tools, heaped toward the boards up to the rim
     const bedTop = (ux: number, uz: number): number => {
@@ -857,28 +860,30 @@ export function buildCratesAndCansGeometry(
       // It is banked only against the far board, under the disc and the torch's butt (the disc lies tipped 35 degrees on
       // the bank's face, src/hands/tools.ts), and against the left end under the pry bar's inner end: straw pushed up
       // against the boards, with sloping faces, not heaps standing free.
-      const base = -0.105 + 0.012 * edge;
+      // round 15 (the lead: "its front wall hides the inside"): the crate is 0.36 m high and the loose straw lies 0.11 m
+      // under its rim, so that straw and tools show over the near board from the fitted eye (0.9 m over the rim, 22
+      // degrees down). Heights here are measured from the rim.
+      const rimY = h / 2;
+      const lvl = rimY - 0.11 + 0.012 * edge;
       const farWall = -inD / 2;
       const sstep = (e0: number, e1: number, v: number): number => {
         const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));
         return t * t * (3 - 2 * t);
       };
-      // the bank against the far board: its face rises at the disc's own tilt to the disc's back, steeper before it
-      const faceY = (hz < -0.05 ? 0.25 + (-0.17 - hz) * 0.7 : 0.166 - (hz + 0.05) * 1.25) - 0.03;
-      // (its top lies at the rim, 0.25: it stood as a tooth over the disc)
-      const capY = 0.17 + 0.085 * Math.max(0, 1 - Math.abs(hx - 0.3) / 0.14);
-      // (only under the disc: between it and the left end the bed lies low and the far board's inner face shows)
+      // the rise against the far board: its face rises at the disc's own tilt to the disc's back, steeper before it
+      const faceY = (hz < -0.05 ? (-0.17 - hz) * 0.7 : -0.084 - (hz + 0.05) * 1.25) - 0.03;
+      const capY = -0.08 + 0.085 * Math.max(0, 1 - Math.abs(hx - 0.3) / 0.14);
+      // (only under the disc)
       const alongFar = sstep(0.06, 0.2, hx) * (1 - sstep(0.44, 0.58, hx));
-      const bankFar = hz > farWall - 0.01 ? (Math.min(capY, faceY) - sUp - base) * alongFar : 0;
-      // the bank against the left end
-      // (a narrow wedge of stalks against the end board, not a broad bank)
-      const faceL = hx < -0.56 ? 0.185 : 0.185 - (hx + 0.56) * 2.1;
+      const bankFar = hz > farWall - 0.01 ? (rimY + Math.min(capY, faceY) - lvl) * alongFar : 0;
+      // the rise against the left end (a narrow wedge of stalks against the end board)
+      const faceL = hx < -0.56 ? -0.065 : -0.065 - (hx + 0.56) * 2.1;
       const alongLeft = sstep(0.0, 0.08, hz) * (1 - sstep(0.2, 0.3, hz));
-      const bankLeft = (faceL - sUp - base) * alongLeft;
+      const bankLeft = (rimY + faceL - lvl) * alongLeft;
       const up = Math.max(0, bankFar, bankLeft);
-      // a bank is tufted, not smooth
-      const tuft = 0.03 * Math.min(1, up / 0.08) * (Math.sin(ux * 37.0 + uz * 11.0) * Math.sin(uz * 19.0 - ux * 13.0) + 0.6 * Math.sin(ux * 61.0 - uz * 23.0));
-      return sUp + up + tuft + base + 0.011 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1) + 0.009 * Math.sin(ux * 23.0 + 1.7) * Math.sin(uz * 17.0 + 0.6) + 0.006 * Math.sin(ux * 41.0 - uz * 29.0);
+      // a rise is tufted, not smooth
+      const tuft = 0.02 * Math.min(1, up / 0.08) * (Math.sin(ux * 37.0 + uz * 11.0) * Math.sin(uz * 19.0 - ux * 13.0) + 0.6 * Math.sin(ux * 61.0 - uz * 23.0));
+      return lvl + up + tuft + 0.011 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1) + 0.009 * Math.sin(ux * 23.0 + 1.7) * Math.sin(uz * 17.0 + 0.6) + 0.006 * Math.sin(ux * 41.0 - uz * 29.0);
     };
     {
       // round 14: 44 x 24 -> 60 x 32 (the banks' tufts)
@@ -982,12 +987,14 @@ export function buildCratesAndCansGeometry(
     for (let i = 0; i < 26; i++) {
       // some fallen on the sand by the crate
       const ang = stream.range(0, Math.PI * 2);
-      const r = stream.range(0.03, 0.3);
+      const r = stream.range(0.03, 0.2);
       const px = Math.cos(ang) * (w * 0.5 + r);
       const pz = Math.sin(ang) * (d * 0.5 + r);
+      // round 15: they lie on the drift against the crate (0.14 m high at the boards, forms.ts), not at the crate's foot
+      const onDrift = -sUp - CAMP_OPEN_CRATE.size[1] / 2 + 0.14 * Math.pow(1 - r / 1.5, 2.3) + 0.008;
       strawParts.push({
         geometry: strand(stream.range(0.06, 0.12), 0.0015),
-        matrix: toWorld(makeTransform(px, -h * 0.5 + 0.003, pz, 0, stream.range(0, Math.PI), stream.range(-0.05, 0.05))),
+        matrix: toWorld(makeTransform(px, onDrift, pz, 0, stream.range(0, Math.PI), stream.range(-0.05, 0.05))),
       });
     }
     // The three tools (torch, pry bar, sun disc) are placed as single interactive pickup meshes
