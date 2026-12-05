@@ -31,3 +31,9 @@ pass P notes (build agent, King 7)
   lips -0.008, chin +0.006, nose thin 0.40, hollow 0.016, creases eased NL 0.004 BAG 0.0006 FROWN 0.0005, peaks, ankle 0.025, block out -0.015).
   Backups: out/work/king7_P/*_envI.before.txt. Tune T4 kept for now: exposure 1.5 contrast 2.0 saturation 0.95 cap 0.3
   (front film: face 39.7/40.8/57.6, arms 54.0/45.9/64.4, band 64.2/52.9/67.4, brightest 1% - median 28.9). Chain P1 + clay P7 started.
+07:20:16 pass P: chain P1 ended 07:19:55 (no error lines); clay P7 (frozen env) rendered; stills P1 (front, close, look) started
+07:29 pass P: stills P1 (front, close, look) taken with tune T4 on the frozen assets. Front film: face 44.9/43.9/59.0, arms 53.9/45.6/64.5,
+  band 63.9/52.9/67.2, brightest 1% - median 22.2 (face box). Close film: rim - field 51.6 L* (38.7 in pass O), field L* 2.1, 6 studs on the row at 920.
+  Robe's field in the front film: T-E median L* 7-9, pass O 2-4, P1 0.1-0.5 (the tune's contrast crushes the black field).
+  Look view, pass O film against P1: outside King 7's box 1.66 % of pixels changed (0.042 % by more than 2/255; largest 18/255).
+  Robe try R1: finish only, K7_RELIEF 2.2 -> 3.2 (one thing; close still next).
