@@ -754,13 +754,28 @@ export function buildCratesAndCansGeometry(
         matrix: toWorld(makeTransform(sx * (inW * 0.5 - 0.035), bedTop(sx, sz) + 0.002 + stream.range(0, 0.016) + Math.abs(lift) * len * 0.3, sz * (inD * 0.5 - 0.035), stream.range(-0.2, 0.2), stream.range(0, Math.PI), lift * (1 + 0.4 * edge))),
       });
     }
-    for (let i = 0; i < 14; i++) {
-      // a few wisps over the rim: laid across the rim board, their outer ends drooping
+    // round 6: fuller. Loose straw heaped along the boards, standing above the rim in tufts
+    for (let i = 0; i < 520; i++) {
       const onLong = stream.next() < 0.65;
       const sign = stream.next() < 0.5 ? -1 : 1;
-      const t = stream.range(-0.46, 0.46);
-      const len = stream.range(0.08, 0.17);
-      const droop = stream.range(0.15, 0.6);
+      const t = stream.range(-0.47, 0.47);
+      const inFromWall = stream.range(0.0, 0.07);
+      const px = onLong ? t * inW : sign * (inW * 0.5 - inFromWall);
+      const pz = onLong ? sign * (inD * 0.5 - inFromWall) : t * inD;
+      const len = stream.range(0.08, 0.2);
+      const lift = stream.range(-0.5, 0.5);
+      strawParts.push({
+        geometry: strand(len, stream.range(0.0012, 0.002)),
+        matrix: toWorld(makeTransform(px, h * 0.5 - 0.012 + stream.range(0, 0.03) * (1 - inFromWall / 0.07), pz, stream.range(-0.2, 0.2), stream.range(0, Math.PI), lift)),
+      });
+    }
+    for (let i = 0; i < 150; i++) {
+      // round 6: many strands over the rim (were 14): laid across the rim board, their outer ends drooping down the boards
+      const onLong = stream.next() < 0.65;
+      const sign = stream.next() < 0.5 ? -1 : 1;
+      const t = stream.range(-0.47, 0.47);
+      const len = stream.range(0.1, 0.26);
+      const droop = stream.range(0.2, 0.95);
       const px = onLong ? t * w : sign * (w * 0.5 - 0.035 + stream.range(0, 0.03));
       const pz = onLong ? sign * (d * 0.5 - 0.035 + stream.range(0, 0.03)) : t * d;
       // the stalk's length lies along local x: turned to point outward, then tipped down
@@ -770,12 +785,12 @@ export function buildCratesAndCansGeometry(
         new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, -droop, 'YXZ')),
         new THREE.Vector3(1, 1, 1),
       );
-      strawParts.push({ geometry: strand(len, 0.0015), matrix: toWorld(local) });
+      strawParts.push({ geometry: strand(len, stream.range(0.0014, 0.0022)), matrix: toWorld(local) });
     }
-    for (let i = 0; i < 4; i++) {
-      // one or two fallen on the sand by the crate
+    for (let i = 0; i < 26; i++) {
+      // some fallen on the sand by the crate
       const ang = stream.range(0, Math.PI * 2);
-      const r = stream.range(0.03, 0.16);
+      const r = stream.range(0.03, 0.3);
       const px = Math.cos(ang) * (w * 0.5 + r);
       const pz = Math.sin(ang) * (d * 0.5 + r);
       strawParts.push({

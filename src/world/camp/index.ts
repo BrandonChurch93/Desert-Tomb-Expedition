@@ -25,6 +25,7 @@ import {
   type CampTier,
 } from './spec';
 import { createCampTextureAtlas } from './textures';
+import { createCampEnvCapture } from './envCapture';
 import { buildCampCliffMasses, buildCampDunes, buildCampSandBanks, buildCampTentCloth, campDuneCrests, cutCampCliffEnd } from './forms';
 import { loadCampAreaHero, type LoadedCampHeroUnit } from './loader';
 import {
@@ -124,8 +125,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.metalCan.metalness = 0.25;
   materials.metalCan.roughness = 0.58;
 
-  // Straw: dry and brown in the crate's own shade, as in `S01` (it read as bright yellow).
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.27, 0.27, 0.3));
+  // Straw: dry and pale in the crate's own shade (round 6: paler; it was 0.27, 0.27, 0.3).
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.5, 0.47, 0.4));
 
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);
@@ -506,6 +507,12 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     m.visible = false;
     group.add(m);
   }
+  // Round 6: the camp's own sky capture; the metals that lie or are held in the camp mirror it (stills and walk alike).
+  const envCapture = createCampEnvCapture(
+    () => `${lookOn ? 1 : 0}|${formsKept ? 1 : 0}|${sunLight.color.getHexString()}|${Math.round(sunLight.intensity * 4)}|${Math.round(skyLight.intensity * 4)}`,
+  );
+  envCapture.hook.userData = { ...sunGlare.userData };
+  group.add(envCapture.hook);
   // Glare, blowing sand, dust and haze are lit things: their level follows the unit's sun and sky.
   const glareMat = sunGlare.material as THREE.ShaderMaterial;
   const raysMat = sunRays.material as THREE.ShaderMaterial;
@@ -797,6 +804,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   const dispose = (): void => {
     disposed = true;
+    envCapture.dispose();
     loadedHero?.dispose();
     for (const d of lookDisposables) d.dispose();
     blowingSand.dispose();

@@ -318,14 +318,17 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     const thick = (hi - lo) * bt;
     const hb = (k: number): number => h2(ci * 131 + bi * 17, k, seed + 116 + salt);
     let out = C.columnOutM * (h2(ci, 9, seed + 113 + salt) - 0.5) + C.blockOutM * (hb(1) - 0.5) + C.blockTilt * ((hb(2) - 0.5) * (fx - 0.5) * C.jointEveryM + 0.5 * (hb(3) - 0.5) * (fyf - 0.5) * thick);
-    if (hb(4) < C.fallenShare) out -= C.fallenBackM * (0.5 + hb(5));
+    const fallen = hb(4) < C.fallenShare;
+    if (fallen) out -= C.fallenBackM * (0.5 + hb(5));
     const dj = Math.min(fx, 1 - fx) * C.jointEveryM;
     const db = Math.min(fyf, 1 - fyf) * thick;
     const inJoint = 1 - sstep(0, C.jointHalfWidthM, dj);
     out -= C.jointCutM * (0.35 + 0.65 * h2(ci + (fx > 0.5 ? 1 : 0), 7, seed + 117 + salt)) * inJoint;
-    out -= C.partingCutM * (0.4 + 0.6 * h2(ci * 57 + bi + (fyf > 0.5 ? 1 : 0), 8, seed + 117 + salt)) * (1 - sstep(0, C.partingHalfM, db));
+    const inParting = 1 - sstep(0, C.partingHalfM, db);
+    out -= C.partingCutM * (0.4 + 0.6 * h2(ci * 57 + bi + (fyf > 0.5 ? 1 : 0), 8, seed + 117 + salt)) * inParting;
     out += C.skinM[0] * (fbm(sAbs * 1.7 + 3.1, hy * 1.3, seed + 118 + salt) - 0.5) * 2 + C.skinM[1] * (vnoise(sAbs * 5.3, hy * 4.7, seed + 119 + salt) - 0.5) * 2;
-    return [out, hb(6), inJoint];
+    // joints, partings and the pockets of fallen blocks lie in shade
+    return [out, hb(6), Math.max(inJoint, 0.75 * inParting, fallen ? 0.45 : 0)];
   };
 
   // Round 5: the wall breaks into flat faces. Each point takes the nearest of a field of scattered seeds; a seed's
@@ -446,7 +449,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
           body = Math.max(0, body) * q * topped;
           if (body > best) {
             best = body;
-            bestOpen = Math.min(1, q * 1.2) * (0.3 + 0.7 * sstep(0.15, 1.5, body)) * (1 - 0.8 * sstep(0.1, 0.7, fis)) * (1 - 0.45 * inJoint);
+            bestOpen = Math.min(1, q * 1.2) * (0.3 + 0.7 * sstep(0.15, 1.5, body)) * (1 - 0.8 * sstep(0.1, 0.7, fis)) * (1 - 0.7 * inJoint);
             tone = Math.min(1, Math.max(0, 0.25 + 0.5 * t.tone + blockTone));
           }
         }
@@ -466,7 +469,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       const rock = best + 0.9 * brkOut + facet(sAbs, hy, side > 0 ? 7 : 0);
       const front = Math.max(rock, talus);
       let p = C.slotEdgeM + (C.standOutM - C.slotEdgeM) * clear + front * broken;
-      let open = 0.22 + 0.78 * Math.min(1, talus > rock ? 0.9 : best > 0 ? bestOpen : 0.55 * (1 - 0.45 * inJoint));
+      let open = 0.22 + 0.78 * Math.min(1, talus > rock ? 0.9 : best > 0 ? bestOpen : 0.55 * (1 - 0.7 * inJoint));
       // toward the right cliff's drawn end
       if (side > 0 && sAbs > CAMP_CLIFF_END.shallowFromM[0]) {
         // toward its end the rock stands less deep, so that its edge lies where the picture has it
@@ -1022,7 +1025,7 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
 export const CAMP_SAND_BANKS = {
   // round 6: higher against the things and running out farther and flatter (the crate's low steep bank read as a shelf under it)
   tent: { heightM: 0.3, reachM: 1.1 },
-  crate: { heightM: 0.19, reachM: 1.0 },
+  crate: { heightM: 0.19, reachM: 1.0, underM: 0.27 },
   /** the tent's door: no bank across the opening (tent's own frame, x across the gable) */
   doorHalfWidthM: 0.95,
 } as const;
@@ -1046,6 +1049,7 @@ export function buildCampSandBanks(seed: number): THREE.BufferGeometry {
     reachM: number,
     keep: (x: number, z: number) => number,
     sd: number,
+    underM = 0.05,
   ): void => {
     const c = Math.cos(yaw);
     const s = Math.sin(yaw);
@@ -1066,13 +1070,13 @@ export function buildCampSandBanks(seed: number): THREE.BufferGeometry {
       nx /= nl;
       nz /= nl;
       const t = (i % n) / n;
-      const hN = heightM * (0.3 + 0.7 * vnoise(Math.cos(a) * 2.3 + sd, Math.sin(a) * 2.3, seed + 141)) * keep(px, pz);
+      const hN = heightM * (0.45 + 0.55 * vnoise(Math.cos(a) * 2.3 + sd, Math.sin(a) * 2.3, seed + 141)) * keep(px, pz);
       const rN = reachM * (0.65 + 0.7 * vnoise(Math.cos(a) * 1.7 + sd + 9, Math.sin(a) * 1.7, seed + 143));
       void t;
       for (let j = 0; j <= rows; j++) {
-        const v = j / rows;
-        const out = -0.05 + v * (rN + 0.05);
-        const y = floorY - 0.015 + (hN + 0.015) * Math.pow(1 - v, 2.3);
+        // the first row lies under the thing (round 6: the sand runs on under the crate, so that no gap shows beneath its boards)
+        const out = j === 0 ? -underM : ((j - 1) / (rows - 1)) * rN;
+        const y = floorY - 0.015 + (hN + 0.015) * Math.pow(1 - Math.max(0, out) / rN, 2.3);
         const lx = px + nx * out;
         const lz = pz + nz * out;
         pos.push(cx + lx * c + lz * s, y, cz - lx * s + lz * c);
@@ -1097,7 +1101,7 @@ export function buildCampSandBanks(seed: number): THREE.BufferGeometry {
   {
     const [cx, cy, cz] = CAMP_OPEN_CRATE.centre;
     const [w, h, d] = CAMP_OPEN_CRATE.size;
-    ring(cx, cz, cy - h * 0.5, w * 0.5, d * 0.5, CAMP_OPEN_CRATE.turnYDeg * DEG2RAD, B.crate.heightM, B.crate.reachM, () => 1, 31);
+    ring(cx, cz, cy - h * 0.5, w * 0.5, d * 0.5, CAMP_OPEN_CRATE.turnYDeg * DEG2RAD, B.crate.heightM, B.crate.reachM, () => 1, 31, B.crate.underM);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
