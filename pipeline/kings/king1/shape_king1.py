@@ -86,7 +86,7 @@ BACK_PAST_WAND = 0.030                # round 16: metres the back of the hand ru
 WRIST_IN_SLEEVE = 0.93                 # round 17: the hand's section at the wrist's end, of the wrist's radius
 FIST_TURN_MAX = np.radians(44)        # round 13: how far the fingers' row turns at the wrist toward the wand's line
 FINGER_SLIM17, KNUCKLE_ARC = 0.93, 0.006     # round 17: the fingers' radius, of round 16's; metres the middle knuckles stand over the outer ones
-FINGER_R, FINGER_PITCH, FIST_THICK, WAND_R_IN_FIST = 0.0270, 0.0500, 0.142, 0.013   # metres (he is twice life size): a finger's radius, the fingers' spacing along the wand, the hand's thickness, the wand's radius in the fist
+FINGER_R, FINGER_PITCH, FIST_THICK, WAND_R_IN_FIST = 0.0310, 0.0570, 0.162, 0.013   # metres (he is twice life size): a finger's radius, the fingers' spacing along the wand, the hand's thickness, the wand's radius in the fist
 HAND_TURN_SHARE = 0.85                                # how much of the handle's turn the hand makes at the wrist (the rest the closed fist takes up)
 # round 15 (addendum 007, Part B: the face starts from the human base's own face, shaped by script): the base figure's face is kept as it was
 # delivered (its lids, nose, lips, cheeks and jaw); only its breadth by row, its rows down the head and the neck are set to T-D's measures. Rounds 11 to
@@ -110,7 +110,7 @@ LIPS20_CORNER_UP = 0.004
 NOSE_ROOT20_EASE = 36
 LIPS20_WIDE = 0.90
 LIPS20_TALL, LIPS20_FORWARD, DIP20_EASE, DIP20_FILL = 1.0, 0.0, 10, 0.004   # round 20: the lips' height about their line, metres forward; the fold under the lower lip: passes of easing, metres filled
-CHEEK20_EASE, CHEEK20_FULL, CHIN20_NARROW = 30, 0.008, 0.80   # round 20: passes of easing on the cheeks' hard planes; metres the cheeks come forward; the chin's width, of what it was
+CHEEK20_EASE, CHEEK20_FULL, CHIN20_NARROW = 30, 0.013, 0.80   # round 20: passes of easing on the cheeks' hard planes; metres the cheeks come forward; the chin's width, of what it was
 FACE20_DOWN, FACE20_DOWN_FADE = 0.028, (0.125, 0.175)   # round 20: metres the restored face comes down under the band; the heights (base frame) over which the forehead's skin takes that up
 EYE20_BACK, EYE20_DOME, EYE20_GROW = 0.0015, 0.9, (1.35, 1.12)   # round 20: metres the ball's front lies behind the lids' rims; its depth, of what it was; its height and width, of what they were
 EYE20_HOOK_UP = 0.55
@@ -160,20 +160,21 @@ COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.255, 0.0, 0.75   # T-D (
 # round 22: the face, part by part (see the round-22 block)
 FACE22 = True
 BAND22_SEAT, BAND22_SEAT_REACH, BAND22_OUTER = 0.972, 0.060, (-3.796, 0.273, 0.211)        # round 22: the skull under the band's rim, of the band's own half widths; metres under the rim over which that fades
-RIM22_INSIDE = 0.012                                # round 22: metres the wrap's top rim lies inside the cloth (0: it stands on it as before)
-FOREARM22_FULLER = 1.38                              # round 22: the forearms about their own middle line, over the arms' fullness
+WAIST22_OUT, WAIST22_UNDER, WAIST22_FALL = True, 0.002, 0.30   # round 22: the body runs out to the cloth's top edge: metres under the cloth it stays, and how fast it falls away above the edge (metres in per metre up)
+RIM22_INSIDE = 0.035                                # round 22: metres the wrap's top rim lies inside the cloth (0: it stands on it as before)
+FOREARM22_FULLER = 1.55                              # round 22: the forearms about their own middle line, over the arms' fullness
 CHIN22_SHORT, GROOVE22_FILL, CHIN22_NARROW, CHIN22_EASE = 0.78, 0.008, 0.86, 12     # the lower face's height under the lips, of what it was; metres the groove under the lower lip is filled; the chin across; passes of easing
 LIP22_Y = -0.125
-LOWER_LIP22_FORWARD, LOWER_LIP22_UP, LIPS22_FULL, INNER22_BACK, UPPER_LIP22_DOWN = 0.0055, 0.0055, 0.0045, 0.008, 0.0010
+LOWER_LIP22_FORWARD, LOWER_LIP22_UP, LIPS22_FULL, INNER22_BACK, UPPER_LIP22_DOWN = 0.0055, 0.0055, 0.0060, 0.008, 0.0010
 MOUTH22_NARROW, MOUTH22_UP, UPPER_LIP22_BACK, SLOT22_EASE, FOLD22_EASE = 0.85, 0.008, 0.007, 2, 24
-NOSE22_NARROW, NOSE22_DOWN, NOSE22_ROOT, BRIDGE22_WIDER = 0.80, 0.010, 0.006, 1.55
+NOSE22_NARROW, NOSE22_DOWN, NOSE22_ROOT, BRIDGE22_WIDER = 0.80, 0.010, 0.006, 1.22
 SOCKET22_FILL, BALL22_DOME, BALL22_BACK = 0.007, 0.0035, 0.0015
 EYE22_OPEN = (0.016, 0.038)
 LID22_EDGE, LID22_TALL, LID22_PROUD, CREASE22_IN, LOWER_LID22_PROUD = 0.55, 1.25, 0.0050, 0.0035, 0.0020   # the lid's edge over the ball's middle, in half heights; the lid's height in half heights; metres proud; the crease; the lower rim
 BROW22_OVER, BROW22_FALL, BROW22_HALF, BROW22_PROUD, BROW22_UNDER = 0.044, 0.012, 0.0055, 0.0050, 0.0025   # metres over the eye's middle; the arc's fall toward the temple; the band's half height; proud; the line cut under it
 EAR22_ROOT, EAR22_TURN_DEG, EAR22_DEPTH, EAR22_TALL, EAR22_UP = 0.200, 28.0, 0.80, 0.92, 0.030
 HEAD21_NARROW = 0.90                                 # round 21: the head and its crown across, of what they were (T-D over the height: the face 0.096, the head with its ears 0.112, the band 0.117, the tips 0.159; his 0.104, 0.130, 0.127, 0.175)
-HEAD21_JAW = (0.08, -0.13, 0.07)                      # round 21: the lower face narrower still by this share, about this height (the lips' line is at -0.11, the chin at -0.21), over this spread in metres
+HEAD21_JAW = (0.0, -0.13, 0.07)                       # round 21: the lower face narrower still by this share, about this height (the lips' line is at -0.11, the chin at -0.21), over this spread in metres
 HEAD21_FROM_Y, HEAD21_NECK_Y, HEAD21_NEAR = -0.10, (-0.34, -0.20), (0.24, 0.27)   # metres: over this height all of it; the fade down the neck; under that height only what lies this near the middle line (the discs stand further out)
 TD_ROBE_TOP_DOWN = 0.447                             # T-D: the robe's top edge, down from the crown's tips, of the height
 
@@ -1800,6 +1801,10 @@ th_b, r_b, cx_b = cyl(Pw[body])
 _, nb_ = tree_r.query(np.stack([0.3 * np.cos(th_b), 0.3 * np.sin(th_b), np.minimum(Pw[body, 1], yt2)], 1))
 lim = r_r[nb_] - 0.012 + 0.45 * np.maximum(Pw[body, 1] - yt2, 0)
 r_new = np.minimum(r_b, lim)
+if WAIST22_OUT:                                        # round 22 (the lead: a band like a belt under the arms at the wrap's top): where the body above the cloth's top edge is slimmer than the cloth, the edge stood off it as a shelf; the body runs out to the cloth there
+    _yb22 = Pw[body, 1]
+    _out22 = r_r[nb_] - WAIST22_UNDER - WAIST22_FALL * np.maximum(_yb22 - yt2, 0)
+    r_new = np.where(_yb22 > yt2 - 0.03, np.maximum(r_new, _out22), r_new)
 log['robe_top']['body_vertices_drawn_in'] = int((r_b > lim).sum())
 Pw[body, 0] = cx_b + r_new * np.cos(th_b)
 Pw[body, 2] = cz + r_new * np.sin(th_b)
