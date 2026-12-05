@@ -99,6 +99,8 @@ export const GALLERY_POLISH = {
   pillarStreakStrength: 1.5,
   pillarStreakTight: 36.0,
   pillarStreakY: -0.9,
+  /** Round 24A: the warm pool a fire lays on its own shaft beside it: how much it lifts the shaft's own light at its heart. */
+  pillarPoolGain: 2.2,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
   king2ClampRadiusM: 1.25,
@@ -877,7 +879,7 @@ export function applyGalleryUpperShade(
       float guEntr = smoothstep( -77.0, -74.0, vGalleryUp.z );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '3.2 + 0.35 * guEntr + 2.9' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), ${soffit ? '0.5 + 0.4' : '0.7'} * guPool ), guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '1.0 + 0.1 * guEntr + 0.45' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -903,7 +905,7 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
         gcPool += uUpTorch[ i ].z * exp( - dot( gcd, gcd ) / 2.6 );
       }
       gcPool = min( gcPool, 1.0 );
-      outgoingLight *= mix( vec3( 1.0 ), ( 2.6 + 3.0 * gcPool ) * vec3( 1.1, 0.84, 0.48 ), gcSide );
+      outgoingLight *= mix( vec3( 1.0 ), ( 0.82 + 0.5 * gcPool ) * vec3( 1.1, 0.84, 0.48 ), gcSide );
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
       // (and it fades to black down the hall sooner than the stone beside it)
@@ -938,6 +940,7 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       vec2 gpsV = normalize( cameraPosition.xz - vGalleryUp.xz );
       float gpsShaft = smoothstep( 1.25, 0.7, vGalleryUp.y ) * smoothstep( -2.75, -2.3, vGalleryUp.y );
       float gpsSum = 0.0;
+      float gpsPool = 0.0;
       for ( int i = 0; i < 16; i ++ ) {
         vec2 gpsF = vec2( uUpTorch[ i ].x / ${P.poolInsetShare.toFixed(3)}, uUpTorch[ i ].y );
         if ( uUpTorch[ i ].z <= 0.0 || gpsF.x * gpsSide < 0.0 || abs( gpsF.y - ( vGalleryUp.z - gpsZp ) ) > 0.5 ) continue;
@@ -945,8 +948,12 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
         vec2 gpsH = normalize( gpsL + gpsV );
         float gpsDy = vGalleryUp.y - ( ${P.pillarStreakY.toFixed(3)} );
         float gpsFall = exp( - gpsDy * gpsDy / ( gpsDy > 0.0 ? 1.4 : 3.2 ) );
+        // round 24A: the fire's warm pool on its own shaft, widest at the flame's height on the side that faces it
+        vec3 gpsD = vec3( gpsF.x - vGalleryUp.x, ( -0.75 - vGalleryUp.y ) * 0.55, gpsF.y - vGalleryUp.z );
+        gpsPool += uUpTorch[ i ].z * max( dot( gpsN, gpsL ), 0.0 ) / ( 1.0 + dot( gpsD, gpsD ) / 0.22 );
         gpsSum += uUpTorch[ i ].z * pow( max( dot( gpsN, gpsH ), 0.0 ), ${P.pillarStreakTight.toFixed(1)} ) * step( 0.0, dot( gpsN, gpsL ) ) * gpsFall;
       }
+      outgoingLight *= 1.0 + ${P.pillarPoolGain.toFixed(3)} * min( gpsPool, 1.0 ) * gpsShaft;
       outgoingLight += vec3( 1.0, 0.66, 0.26 ) * ( ${P.pillarStreakStrength.toFixed(3)} * gpsSum * gpsShaft * metalnessFactor );
     }
     #include <opaque_fragment>`,
@@ -1244,7 +1251,7 @@ const WEB_FRAG = /* glsl */ `
     // the threads themselves catch the fire; the film between them stays dim
     // old cloth thick with dust is paler and greyer than a thread that catches the flame
     // round 23A note: fine grey threads, hardly lit (no white strips)
-    gl_FragColor = vec4( mix( uColor, vec3( 0.36, 0.33, 0.29 ), gwCloth ) * a * ( 0.9 + 0.2 * a ) * 0.4, a );
+    gl_FragColor = vec4( mix( uColor, mix( vec3( 0.3, 0.28, 0.25 ), vec3( 0.5, 0.39, 0.26 ), smoothstep( 0.35, 0.8, a ) ), gwCloth ) * a * ( 0.9 + 0.2 * a ) * mix( 1.0, 1.8, gwCloth ), a );
   }
 `;
 
@@ -1278,8 +1285,8 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     // the aisle they show in the gaps between the columns, over and beside the kings' heads and never across one.
     // (On the aisle side of the capitals a run of web drew as one straight streak down the hall.)
     const x = side * 4.3;
-    // torn cloth between the capitals, Bays 1-3
-    for (let b = 0; b < 3; b++) {
+    // torn cloth between the capitals, Bays 2-3 (round 24A: none along the wall top of Bay 1, where the keys have none)
+    for (let b = 1; b < 3; b++) {
       const zA = pillarZ[b] - 0.45;
       const zB = pillarZ[b + 1] + 0.45;
       const yT = 1.95 - 0.08 * hash01(seed, b + (side > 0 ? 10 : 0), 93);

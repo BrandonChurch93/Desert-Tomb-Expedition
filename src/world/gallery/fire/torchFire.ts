@@ -27,7 +27,7 @@ function createSculptedFlameGeometry(
     const hNorm = Math.max(0, Math.min(1, (y + height * 0.5) / height));
     const ang = Math.atan2(z, x);
     // Swelled narrow base inside the cup (h ~ 0.12), tapering cleanly to tall slender licking tips
-    const profile = Math.pow(Math.sin(Math.pow(hNorm, 0.56) * Math.PI), 0.78) * (1.0 - 0.44 * hNorm);
+    const profile = Math.pow(Math.sin(Math.pow(hNorm, 0.46) * Math.PI), 1.15) * (1.0 - 0.6 * hNorm);
     // Distinct 3-lobe fluted cross-section so tongues read in 3D from every viewing angle
     const lobe = 1.0 + 0.26 * Math.cos(ang * 3.0 + hNorm * 3.2) * Math.sin(hNorm * Math.PI);
     const r = maxRadius * profile * lobe;
@@ -141,9 +141,9 @@ const FLAME_FRAG = /* glsl */ `
     // a ragged crown: uneven tongues round the flame, each with its own reach, shifting as it burns
     float jag = abs(sin(vAngle * 2.5 + uSeed * 3.1 + ph * 0.62)) - 0.55 + 0.35 * sin(vAngle * 5.0 - uSeed * 1.9 - ph * 1.13)
       + 0.26 * sin(vAngle * 9.0 + vH * 6.5 + uSeed * 4.7 - ph * 2.3);
-    float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.62 * smoothstep(0.1, 0.6, vH);
+    float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.36 * smoothstep(0.1, 0.6, vH);
     float baseFade = smoothstep(0.0, 0.10, vH);
-    float tipFade = 1.0 - smoothstep(0.42, 0.66, tipCut);
+    float tipFade = 1.0 - smoothstep(0.56, 0.88, tipCut);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity * (0.34 + 0.86 * tongue);
     if (alpha < 0.008) discard;
 
@@ -382,7 +382,7 @@ export function createGalleryTorchFires(
   const midGeo = createSculptedFlameGeometry(0.132, 0.84, 20, 20);
   const lickGeo = createSculptedFlameGeometry(0.098, 1.04, 18, 18);
   const lick2Geo = createSculptedFlameGeometry(0.090, 0.92, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.138, 0.78, 20, 18);
+  const coreGeo = createSculptedFlameGeometry(0.14, 1.0, 20, 18);
   const glowGeo = new THREE.SphereGeometry(0.44, 16, 12);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
@@ -450,7 +450,7 @@ export function createGalleryTorchFires(
       opacity: 0.74,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 2.0,
+      intensityScale: 2.6,
     },
   ];
 
@@ -727,15 +727,16 @@ export function createGalleryTorchFires(
 
       const cf = st.catchFactor;
       // round 19: the keys' flame is near half its column's width across at the heart (measured on S08)
-      const widthScale = 1.6 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
+      const widthScale = 1.42 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
       // round 20: the keys' flames stand tall and licking over their bowls
-      const heightScale = st.stretchY * 1.42;
+      const heightScale = st.stretchY * 1.58;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];
         m.uniforms.uPhase.value = st.phase;
         m.uniforms.uHeat.value = st.heat;
-        (m.uniforms.uSway.value as THREE.Vector2).set(st.swayX, st.swayZ);
+        // round 24A: a tongue that leans (the hall's slow draught), each torch by its own measure
+        (m.uniforms.uSway.value as THREE.Vector2).set(st.swayX - 0.2 - 0.03 * ((i * 7) % 5) / 4, st.swayZ + 0.03);
         const mesh = node.flameMeshes[li];
         const lFactor = 1.0 - li * 0.05;
         mesh.scale.set(widthScale, heightScale * lFactor, widthScale);

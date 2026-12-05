@@ -31,7 +31,7 @@ export const GALLERY_SCATTER = {
   gain: 1.15,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.04,
-  low: 0.42,
+  low: 0.4,
   lowHeightM: 0.4,
   mound: 0.03,
   fall: 0.15,
@@ -42,8 +42,8 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 13.0,
-  rayLengthM: 3.2,
+  rayGain: 28.0,
+  rayLengthM: 6.0,
 } as const;
 
 const VERT = /* glsl */ `
@@ -139,14 +139,19 @@ const FRAG = /* glsl */ `
     float h = P.y + 3.5;
     float n = vnoise(P * vec3(0.6, 1.0, 0.45) + vec3(t, -0.4 * t, 0.6 * t) + uSeed);
     // round 21: the low dust lies as a bank over the far half of the lit floor and thins towards the entrance
-    float zm = (P.z + 82.0) / 6.0;
+    // round 24A: it thins sooner towards the entrance than towards the dark end
+    float zm = (P.z + 82.5) / (P.z > -82.5 ? 4.4 : 6.0);
     float midZ = 1.0 / (1.0 + zm * zm * zm * zm);
+    // round 24A: the dust billows up from the floor in clumps a pace or two across, each to its own height
+    float b1 = vnoise(vec3(P.x * 0.85, 1.7, P.z * 0.62) + vec3(0.3 * t, 0.0, 0.2 * t) + uSeed * 0.7);
+    float b2 = vnoise(P * vec3(1.9, 1.7, 1.4) + vec3(-0.5 * t, 0.6 * t, 0.3 * t) + uSeed * 2.3);
+    float billow = smoothstep(0.3, 0.78, b1 + 0.4 * (b2 - 0.5));
     // thin everywhere, a little thicker towards the floor
     float thin = uDens.x * (0.4 + 0.6 / (1.0 + 0.6 * h));
     // the layer low over the floor: even across the aisle, its top rising and falling a little with the slow noise
-    float lowH = uDens.z * (0.65 + 0.9 * n);
+    float lowH = uDens.z * (0.4 + 2.5 * billow * billow);
     float ax0 = abs(P.x);
-    float low = uDens.y * exp(-h / lowH) * (0.12 + midZ) * (0.75 + 0.25 * smoothstep(0.5, 2.4, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
+    float low = uDens.y * exp(-h / lowH) * (0.04 + midZ) * (0.22 + 1.5 * billow) * (0.75 + 0.25 * smoothstep(0.5, 2.4, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
     // round the sand mound, and in the sand's fall
     vec2 rc = P.xz - uCone.xz;
     float r2c = dot(rc, rc);
@@ -205,10 +210,14 @@ const FRAG = /* glsl */ `
       float fi = float(i);
       float down = atan(-l.y, max(inward, 1e-3)); // 0 level towards the aisle, 1.57 straight down
       // round 22A: soft fans, not beams: more and fainter rays, a wide soft-edged spread from near level down to the floor
-      float s1 = tri(down * 5.5 + fi * 0.37 + 0.006 * uTimeS);
-      float fan = smoothstep(0.3, 0.7, down) * smoothstep(1.4, 1.0, down) * step(0.0, inward) * exp(-l.z * l.z / 0.4);
-      // a few soft, wide rays, slanting down to the floor of the aisle and spent before its middle
-      float shaft = fan * (0.05 + 0.95 * s1 * s1) * max(0.0, 1.0 - r2 * ir / uRay.y);
+      // round 24A: shafts in the air, not a star round the flame: a narrow sheaf slanting down and in towards the
+      // middle of the hall, that begins a pace off its flame and is long and soft
+      float rr = r2 * ir;
+      float s1 = tri(down * 11.0 + fi * 0.37 + 0.006 * uTimeS);
+      float fan = smoothstep(0.5, 0.66, down) * smoothstep(1.0, 0.84, down) * smoothstep(-0.9, 0.4, P.x * sign(T.x)) * step(0.0, inward) * exp(-l.z * l.z / 0.5);
+      float spent = max(0.0, 1.0 - rr / uRay.y);
+      // (a shaft keeps its strength along its length: it does not fall off as the even light does)
+      float shaft = fan * (0.06 + 0.94 * s1 * s1 * s1) * smoothstep(0.45, 1.3, rr) * spent * 0.6 * (r2 + 0.8) / (1.0 + 0.35 * r2);
       // round 20: close round a flame the air is lit all round (the glow round a fire is dust, not bloom)
       // round 22A: no round flat disc about a flame: the lit dust by a fire is uneven, drawn up over the flame with
       // its heat and gone within a hand's reach to the sides

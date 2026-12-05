@@ -117,7 +117,7 @@ describe('gallery light and air polish (in work)', () => {
     for (const name of ['gallery_floor_mist_0', 'gallery_floor_billow_0', 'gallery_floor_bank_0', 'gallery_sand_mound_dust']) {
       expect(air.group.getObjectByName(name)).toBeUndefined();
     }
-    expect(air.webSheets).toBe(20); // a side: 3 torn swags between the capitals, 4 sheets from capital to shaft, 2 fans, 1 sheet from the Bay 1 king to its plinth
+    expect(air.webSheets).toBe(18); // a side: 2 torn swags between the capitals (round 24A: none in Bay 1), 4 sheets from capital to shaft, 2 fans, 1 sheet from the Bay 1 king to its plinth
     const webs = air.group.getObjectByName('gallery_cobweb_drapes') as THREE.Mesh;
     expect(webs.visible).toBe(false);
     air.update(0, 1);
