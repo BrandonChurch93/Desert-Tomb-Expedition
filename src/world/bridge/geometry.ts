@@ -286,13 +286,13 @@ function buildSingleBladeGeometry(
     return geo;
   };
 
-  // 1. Sleek thin half-disc bronze blade with wide bright sharpened bevel & flaring horn tips (R25, S06)
-  // Outer cutting arc spans from right horn tip (+bladeHalfW, topY + 0.13) through bottom belly (0, topY - 0.78) to left horn tip (-bladeHalfW, topY + 0.13)
+  // 1. Thin flat plate bronze blade with narrow bright ground cutting edge & sharp flaring horns (R26, S06)
+  // Outer cutting arc spans from right horn tip (+bladeHalfW, topY + 0.13) through bottom belly (0, topY - 0.84) to left horn tip (-bladeHalfW, topY + 0.13)
   const tipFlareRad = 0.18; // tips sweep upward ~10 deg past horizontal, forming sharp pointed horns beyond the top bar
-  const innerHalfThick = 0.020; // sleek 40 mm cast-bronze half-disc (matches S06 thin forged disc)
-  const bevelShoulderHalfThick = 0.015; // crisp 30 mm bevel shoulder tapering to razor edge
-  const keenEdgeHalfThick = 0.0015; // bright honed cutting edge
-  const bevelStartFrac = 0.835; // wide sweeping bright sharpened bevel (~16.5% of radius, S06)
+  const innerHalfThick = 0.011; // thin 22 mm flat forged-bronze plate (S06: thin flat plate, NOT a bowl/boat)
+  const bevelShoulderHalfThick = 0.0085; // crisp 17 mm bevel shoulder tapering sharply to razor edge
+  const keenEdgeHalfThick = 0.0010; // 2 mm narrow bright ground cutting edge
+  const bevelStartFrac = 0.905; // narrow ~9.5% ground cutting edge (NO wide bowl-like rim — R26 Item 1, S06)
 
   // Outer silhouette point at angle `a` (0 = right chord, PI/2 = bottom, PI = left chord; negative / >PI = flaring horns)
   const outerPoint = (a: number): readonly [number, number] => {
@@ -447,37 +447,37 @@ function buildSingleBladeGeometry(
   parts.push({ geometry: buildCrescentSide(1), matrix: new THREE.Matrix4() });
   parts.push({ geometry: buildCrescentSide(-1), matrix: new THREE.Matrix4() });
 
-  // 2. Sleek cylindrical forged top bar with turned collar sleeves & circular chain shackles (R25, S06)
+  // 2. Sleek cylindrical forged top bar with turned collar sleeves & circular chain shackles (R26, S06)
   // Main horizontal round bronze spine bar gripping the straight top edge
   parts.push({
-    geometry: pinUvs(new THREE.CylinderGeometry(0.042, 0.042, barHalfLen * 1.98, 10), 0.14, 0.22),
-    matrix: makeTransform(0, topY + 0.018, 0, 0, 0, Math.PI * 0.5),
+    geometry: pinUvs(new THREE.CylinderGeometry(0.036, 0.036, barHalfLen * 1.98, 10), 0.14, 0.22),
+    matrix: makeTransform(0, topY + 0.016, 0, 0, 0, Math.PI * 0.5),
   });
-  // Thin clamping lip where the round bar seats onto the thin disc
+  // Thin clamping lip where the round bar seats onto the thin plate
   parts.push({
-    geometry: pinUvs(new THREE.BoxGeometry(barHalfLen * 1.92, 0.030, 0.056), 0.14, 0.22),
-    matrix: makeTransform(0, topY - 0.016, 0),
+    geometry: pinUvs(new THREE.BoxGeometry(barHalfLen * 1.92, 0.024, 0.036), 0.14, 0.22),
+    matrix: makeTransform(0, topY - 0.014, 0),
   });
   // Turned cylindrical end bosses at both ends of the top bar
   for (const ex of [-barHalfLen * 1.01, barHalfLen * 1.01]) {
     parts.push({
-      geometry: pinUvs(new THREE.CylinderGeometry(0.036, 0.044, 0.044, 8), 0.14, 0.22),
-      matrix: makeTransform(ex, topY + 0.018, 0, 0, 0, ex < 0 ? Math.PI * 0.5 : -Math.PI * 0.5),
+      geometry: pinUvs(new THREE.CylinderGeometry(0.030, 0.038, 0.042, 8), 0.14, 0.22),
+      matrix: makeTransform(ex, topY + 0.016, 0, 0, 0, ex < 0 ? Math.PI * 0.5 : -Math.PI * 0.5),
     });
   }
   // Cylindrical collar sleeves, compact shackle lugs, and crisp circular chain rings at sx = +/-0.56 (S06)
   for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: pinUvs(new THREE.CylinderGeometry(0.052, 0.052, 0.095, 10), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.018, 0, 0, 0, Math.PI * 0.5),
+      geometry: pinUvs(new THREE.CylinderGeometry(0.046, 0.046, 0.090, 10), 0.14, 0.22),
+      matrix: makeTransform(sx, topY + 0.016, 0, 0, 0, Math.PI * 0.5),
     });
     parts.push({
-      geometry: pinUvs(new THREE.BoxGeometry(0.048, 0.042, 0.048), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.070, 0),
+      geometry: pinUvs(new THREE.BoxGeometry(0.042, 0.038, 0.040), 0.14, 0.22),
+      matrix: makeTransform(sx, topY + 0.064, 0),
     });
     parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(0.062, 0.018, 5, 10), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.126, 0),
+      geometry: pinUvs(new THREE.TorusGeometry(0.058, 0.016, 5, 10), 0.14, 0.22),
+      matrix: makeTransform(sx, topY + 0.118, 0),
     });
   }
 
@@ -512,23 +512,23 @@ function buildSingleBladeGeometry(
   };
 
   for (const face of [-1, 1]) {
-    const hubRadius = 0.245;
+    const hubRadius = 0.165;
     const hubShape = new THREE.Shape();
     hubShape.moveTo(-hubRadius, 0);
     hubShape.lineTo(hubRadius, 0);
-    for (let i = 0; i <= 14; i++) {
-      const a = (i / 14) * Math.PI;
+    for (let i = 0; i <= 12; i++) {
+      const a = (i / 12) * Math.PI;
       hubShape.lineTo(Math.cos(a) * hubRadius, -Math.sin(a) * hubRadius);
     }
     hubShape.closePath();
-    // Subtle flush gold half-sun medallion (only 6 mm proud, NOT a thick block — S06)
+    // Small flush half-sun disc at the bar (only 3 mm proud, compact radius 0.165 m — R26 Item 1, S06)
     const hubGeo = new THREE.ExtrudeGeometry(hubShape, {
-      depth: 0.006,
+      depth: 0.003,
       bevelEnabled: true,
-      bevelThickness: 0.003,
-      bevelSize: 0.004,
+      bevelThickness: 0.0015,
+      bevelSize: 0.002,
       bevelSegments: 1,
-      curveSegments: 14,
+      curveSegments: 12,
     });
     const hubPos = hubGeo.getAttribute('position');
     const hubUv = hubGeo.getAttribute('uv');
@@ -543,32 +543,32 @@ function buildSingleBladeGeometry(
       geometry: hubGeo,
       matrix: makeTransform(
         0,
-        topY - 0.024,
-        face > 0 ? innerHalfThick - 0.001 : -(innerHalfThick + 0.005),
+        topY - 0.020,
+        face > 0 ? innerHalfThick - 0.0005 : -(innerHalfThick + 0.0025),
       ),
     });
 
-    // Crisp thin dark bronze framing bead around the gold half-sun (S06)
-    const collarGeo = new THREE.TorusGeometry(hubRadius + 0.012, 0.007, 4, 14, Math.PI);
+    // Crisp thin dark bronze recessed framing ring around the small half-sun (S06)
+    const collarGeo = new THREE.TorusGeometry(hubRadius + 0.008, 0.0045, 4, 12, Math.PI);
     pinUvs(collarGeo, 0.14, 0.22);
     parts.push({
       geometry: collarGeo,
-      matrix: makeTransform(0, topY - 0.024, face * (innerHalfThick + 0.001), 0, 0, Math.PI),
+      matrix: makeTransform(0, topY - 0.020, face * (innerHalfThick + 0.0005), 0, 0, Math.PI),
     });
 
-    // 15 fine sharp tapered gold rays fanning cleanly from the half-sun to just inside the bright outer bevel (S06)
-    const rayCount = 15;
+    // 21 fine engraved needle-sharp rays fanning from the small half-sun to just inside the narrow bevel (R26 Item 1, S06)
+    const rayCount = 21;
     for (let rIdx = 0; rIdx < rayCount; rIdx++) {
       const frac = (rIdx + 0.5) / rayCount;
-      const theta = -Math.PI * 0.45 + frac * Math.PI * 0.90;
-      const rLen = 0.64 + 0.08 * Math.abs(Math.sin(theta));
-      const rayGeo = buildInlaidRayGeo(hubRadius + 0.016, rLen, 0.030, 0.004, 0.006);
+      const theta = -Math.PI * 0.46 + frac * Math.PI * 0.92;
+      const rLen = 0.70 + 0.06 * Math.abs(Math.sin(theta));
+      const rayGeo = buildInlaidRayGeo(hubRadius + 0.012, rLen, 0.014, 0.002, 0.0032);
       parts.push({
         geometry: rayGeo,
         matrix: makeTransform(
           0,
-          topY - 0.024,
-          face * (innerHalfThick - 0.001),
+          topY - 0.020,
+          face * (innerHalfThick - 0.0005),
           0,
           face > 0 ? 0 : Math.PI,
           face > 0 ? theta : -theta,

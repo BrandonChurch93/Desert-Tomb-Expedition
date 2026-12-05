@@ -504,43 +504,43 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       return { roughness: 0.46 + micro * 0.10, height: 0.48 + grain * 0.12 };
     }
 
-    // Bright brushed warm gold inlay zone for the central half-sun medallion & 15 fine inlaid rays (R25 Item 3, S06)
-    const isSunHub = rad < 0.25 && dy >= 0;
+    // Compact inset aged-gold half-sun medallion & fine engraved rays UV zone (R26 Item 1, S06)
+    const isSunHub = rad < 0.19 && dy >= 0;
     if (isSunHub) {
-      const bevel = Math.min(1, rad / 0.25);
-      const collarRing = rad > 0.236 ? 1.0 : 0.0;
-      const gleam = (1.06 - bevel * 0.12 - collarRing * 0.62) * (0.94 + grain * 0.10);
-      out[0] = 236 * gleam;
-      out[1] = 186 * gleam;
-      out[2] = 74 * gleam;
-      return { roughness: 0.24 + grain * 0.06 + collarRing * 0.30, height: collarRing > 0 ? 0.30 : 0.88 - bevel * 0.08 };
+      const bevel = Math.min(1, rad / 0.19);
+      const collarRing = rad > 0.175 ? 1.0 : 0.0;
+      const gleam = (0.98 - bevel * 0.16 - collarRing * 0.68) * (0.92 + grain * 0.12);
+      out[0] = 212 * gleam;
+      out[1] = 162 * gleam;
+      out[2] = 64 * gleam;
+      return { roughness: 0.28 + grain * 0.08 + collarRing * 0.30, height: collarRing > 0 ? 0.28 : 0.82 - bevel * 0.08 };
     }
 
-    // Wide bright honed metallic cutting bevel sweeping around the outer arc (R25 Item 3, S06)
-    const isCuttingEdge = rad > 0.835 && dy > 0.12;
+    // Narrow bright honed ground cutting edge ONLY at the very outer rim (rad > 0.915 — NO wide cream rim! R26 Item 1, S06)
+    const isCuttingEdge = rad > 0.915 && dy > 0.12;
     if (isCuttingEdge) {
-      const edgeT = Math.min(1, (rad - 0.835) / 0.165);
-      const isHonedLine = rad > 0.94 ? Math.min(1, (rad - 0.94) / 0.06) : 0.0;
-      const hornFade = Math.min(1, (dy - 0.12) / 0.16);
-      const polish = (0.72 + edgeT * 0.24 + isHonedLine * 0.16 + (micro - 0.5) * 0.04) * (0.55 + 0.45 * hornFade);
-      out[0] = 192 * polish;
-      out[1] = 182 * polish;
-      out[2] = 164 * polish;
-      return { roughness: 0.24 - isHonedLine * 0.06 + micro * 0.04, height: 0.82 - edgeT * 0.12 };
+      const edgeT = Math.min(1, (rad - 0.915) / 0.085);
+      const sharp = Math.pow(edgeT, 1.85);
+      const hornFade = Math.min(1, (dy - 0.12) / 0.14);
+      const blend = sharp * (0.60 + 0.40 * hornFade);
+      out[0] = 48 + 122 * blend + (micro - 0.5) * 5;
+      out[1] = 40 + 112 * blend + (micro - 0.5) * 4;
+      out[2] = 30 + 96 * blend + (micro - 0.5) * 4;
+      return { roughness: 0.44 - 0.24 * blend + micro * 0.04, height: 0.46 + 0.28 * blend };
     }
 
-    // Dark aged antique bronze disc body with weathered hammered patina (3D gold rays sit on top — R25, S06)
+    // Main thin flat plate: deep dark aged oxidized bronze with subtle hammered patina (R26 Item 1, S06)
     const dent = micro < 0.14 && grain < 0.44 ? (0.14 - micro) * 0.8 : 0.0;
-    const patinaVar = 0.84 + grain * 0.24 - dent * 0.12;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.38) * 0.26;
+    const patinaVar = 0.82 + grain * 0.24 - dent * 0.12;
+    const edgeDark = 1.0 - Math.max(0, rad - 0.36) * 0.28;
     const k = patinaVar * edgeDark;
 
-    out[0] = 66 * k + (micro - 0.5) * 5;
-    out[1] = 54 * k + (micro - 0.5) * 4;
-    out[2] = 38 * k + (micro - 0.5) * 3;
+    out[0] = 48 * k + (micro - 0.5) * 5;
+    out[1] = 40 * k + (micro - 0.5) * 4;
+    out[2] = 30 * k + (micro - 0.5) * 3;
     return {
-      roughness: 0.46 + micro * 0.08 + dent * 0.06,
-      height: 0.42 + grain * 0.08 - dent * 0.06,
+      roughness: 0.48 + micro * 0.08 + dent * 0.06,
+      height: 0.40 + grain * 0.08 - dent * 0.06,
     };
   });
   bladeBronze.map.flipY = false;
