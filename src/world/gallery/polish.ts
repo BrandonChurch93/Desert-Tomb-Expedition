@@ -18,10 +18,13 @@ export const GALLERY_POLISH = {
   poolInsetShare: 0.7,
   /** Gain on the baked firelight between pools and at a pool's middle. */
   // round 25A: the floor's sheets of d069bfee are about twice as bright on the floor as the ones before them
-  poolLow: 0.42,
-  poolHigh: 1.0,
+  // round 28A: LOOK's front floor is dark (bottom quarter L* 31.5, ours 39.4 on the floor's 7433fd53): less of the
+  // sheets' light between the pools and at their middles
+  poolLow: 0.3,
+  poolHigh: 0.72,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
-  floorLiveDiffuseShare: 0.58,
+  // round 28A: 0.58 -> 0.4 (the carried torch alone lifted the bottom quarter 2.9 L* and 4.4 C*: part A's table)
+  floorLiveDiffuseShare: 0.4,
   /** The sand heap's own share of a live light (round 19: measured in the dark state, hands.test). */
   moundLiveShare: 0.35,
   /** Colour over the floor's and the sand's maps: warmer and deeper than the pale stone as painted. */
@@ -39,9 +42,10 @@ export const GALLERY_POLISH = {
   /** How far a king stands from its plinth's middle toward the wall (m). */
   kingInsetM: 0.3,
   /** Foreground: share of the floor's light left nearest the entrance, and the z span over which it comes back. */
-  foreKeep: 0.42,
+  foreKeep: 0.36,
   /** Round 23A: the glow of a burning torch on the rim of its own bowl (linear, added). */
-  bowlGlow: 0.5,
+  // round 28A: 0.5 -> 0.3, on the rim only: LOOK's holder reads dark against its lit shaft
+  bowlGlow: 0.3,
   foreFromZ: -71.0,
   foreToZ: -77.6,
   /** Upper shade: share of light left on the ceiling, beams, wall tops and capitals, and the heights it fades over. */
@@ -285,7 +289,7 @@ export function applyGalleryGrounding(
         }
         float galleryForeBaked = mix( ${GALLERY_POLISH.foreKeep.toFixed(3)}, 1.0, smoothstep( ${(-GALLERY_POLISH.foreFromZ).toFixed(3)}, ${(-GALLERY_POLISH.foreToZ).toFixed(3)}, - vGalleryPoolPos.z ) );
         // round 19: the front corners of the floor fall to shadow, out of the fires' and the carried torch's reach
-        float galleryCorner = mix( 1.0, 0.66, smoothstep( 2.0, 4.0, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 72.6, 76.4, - vGalleryPoolPos.z ) ) );
+        float galleryCorner = mix( 1.0, 0.5, smoothstep( 2.0, 4.0, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 72.6, 76.4, - vGalleryPoolPos.z ) ) );
         float galleryFore = galleryForeBaked * galleryCorner;
         // round 20: the lights that stand at the front (the carried torch, the fires' light thrown back) reach the
         // front floor whole; only the baked firelight is held back towards the entrance
@@ -906,9 +910,11 @@ export function applyGalleryUpperShade(
       ${soffit ? 'guUp = max( guUp, smoothstep( 1.7, 1.95, vGalleryUp.y ) );' : ''}
       // round 20: the walls and shafts nearest the entrance stand out of the fires' reach: darker towards it
       float guEntr = smoothstep( -77.0, -74.0, vGalleryUp.z );
+      // round 28A: the upper side walls by the entrance stand dark (LOOK's upper left wall L* 7.8, ours 15.4)
+      outgoingLight *= mix( 1.0, 0.5, smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * guEntr * smoothstep( -0.6, 0.9, vGalleryUp.y ) );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '2.2 + 0.19 * guEntr + 0.98' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '0.95 + 0.1 * guEntr + 0.75' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -934,14 +940,15 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
         gcPool += uUpTorch[ i ].z * exp( - dot( gcd, gcd ) / 2.6 );
       }
       gcPool = min( gcPool, 1.0 );
-      outgoingLight *= mix( vec3( 1.0 ), ( 1.75 + 1.05 * gcPool ) * vec3( 1.1, 0.84, 0.48 ), gcSide );
+      // round 28A: LOOK's soffit bands are dark; a dim ochre over a fire only
+      outgoingLight *= mix( vec3( 1.0 ), ( 0.7 + 0.8 * gcPool ) * vec3( 1.0, 0.8, 0.5 ), gcSide );
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
       // (and it fades to black down the hall sooner than the stone beside it)
       // round 26A (the lead's note of 04:32): the ground between the stars a dim navy near grey, as LOOK's; the stars
       // keep their own gold (their colour is not taken out, only held under the fires); one gentle fall down the hall
       float gcStar = smoothstep( 0.07, 0.3, gcL );
-      vec3 gcNavy = mix( mix( vec3( gcL ), outgoingLight, 0.2 ) * vec3( 1.0, 0.92, 0.94 ) * 2.0, outgoingLight * vec3( 0.45, 0.26, 0.12 ), gcStar ) * ( 0.3 + 0.7 * smoothstep( -89.0, -76.0, vGalleryCeil.z ) );
+      vec3 gcNavy = mix( mix( vec3( gcL ), outgoingLight, 0.2 ) * vec3( 1.0, 0.92, 0.94 ) * 1.6, outgoingLight * vec3( 0.45, 0.26, 0.12 ), gcStar ) * ( 0.3 + 0.7 * smoothstep( -89.0, -76.0, vGalleryCeil.z ) );
       outgoingLight = mix( gcNavy, outgoingLight, gcSide );
     }`,
     { uBounce: uniforms.uBounce, uUpTorch: uniforms.uPoolTorch },
@@ -1040,7 +1047,9 @@ export function applyGalleryBowlGlow(material: THREE.MeshStandardMaterial, unifo
         vec2 gbd = vGalleryBowl.xz - vec2( uBowlTorch[ i ].x / ${P.poolInsetShare.toFixed(3)}, uBowlTorch[ i ].y );
         gbLit += uBowlTorch[ i ].z * step( dot( gbd, gbd ), 0.2 );
       }
-      float gbRim = smoothstep( -1.9, -1.08, vGalleryBowl.y ) * ( 1.0 - smoothstep( -0.95, -0.8, vGalleryBowl.y ) );
+      float gbRim = smoothstep( -1.3, -1.08, vGalleryBowl.y ) * ( 1.0 - smoothstep( -0.95, -0.8, vGalleryBowl.y ) );
+      // round 28A: the cup and its stem are dark metal: they keep a third of the light that falls on them
+      outgoingLight *= vec3( 0.36, 0.31, 0.27 );
       outgoingLight += vec3( 1.0, 0.42, 0.1 ) * ( ${P.bowlGlow.toFixed(3)} * min( gbLit, 1.0 ) * gbRim * gbRim );
     }`,
     { uBowlTorch: uniforms.uPoolTorch },

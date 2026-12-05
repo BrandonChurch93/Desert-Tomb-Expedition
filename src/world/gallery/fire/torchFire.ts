@@ -97,7 +97,7 @@ const FLAME_VERT = /* glsl */ `
 `;
 
 /** Round 26A: the soft bloom round a flame's pale core (the halo's strength at a whole fire). */
-const GLOW_OPACITY = 0.6;
+const GLOW_OPACITY = 0.38;
 
 const FLAME_FRAG = /* glsl */ `
   uniform float uPhase;
@@ -450,13 +450,13 @@ export function createGalleryTorchFires(
       geo: coreGeo,
       height: 1.02,
       wobble: 0.052,
-      base: 0xffeeb0,
-      mid: 0xffa846,
+      base: 0xffd98a,
+      mid: 0xff9a3a,
       tip: 0xf07018,
-      opacity: 2.0,
+      opacity: 1.5,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 4.6,
+      intensityScale: 2.7,
     },
   ];
 
@@ -745,7 +745,8 @@ export function createGalleryTorchFires(
       // round 19: the keys' flame is near half its column's width across at the heart (measured on S08)
       // round 27A (the lead's note of 05:48, the flames are small): LOOK's near flame stands 0.85 of its shaft's width
       // high and about 0.71 of its holder's height; ours stood 0.57 of the shaft's width: taller and a little wider
-      const widthScale = 1.6 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
+      // round 28A (the lead: large and white-yellow beside LOOK's): narrower, the height kept
+      const widthScale = 1.12 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
       // round 20: the keys' flames stand tall and licking over their bowls
       // round 25A: LOOK's flame is about one and a half times as tall as it is wide
       const heightScale = st.stretchY * 1.52;
