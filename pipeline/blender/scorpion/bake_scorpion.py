@@ -150,23 +150,23 @@ def build_chitin_material(
         nt.links.new(pit_dimple.outputs["Result"], bump.inputs["Height"])
         nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # Clean jet-black chitin base albedo (NO orange-brown rust, NO blotches!)
+    # Clean jet-black obsidian chitin base albedo (Round 17 S09: true obsidian black, NOT gunmetal!)
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.006, 0.0065, 0.0075, 1.0)
-    base_mix.inputs[7].default_value = (0.011, 0.0115, 0.013, 1.0)
+    base_mix.inputs[6].default_value = (0.0028, 0.0030, 0.0035, 1.0)
+    base_mix.inputs[7].default_value = (0.0062, 0.0065, 0.0074, 1.0)
     nt.links.new(noise_macro.outputs["Fac"], base_mix.inputs[0])
 
-    # Subtle neutral-slate sheen on sharp raised edges so form contours read cleanly
+    # Subtle dark-charcoal edge highlight so sharp plate rims stay black yet catch firelight cleanly
     edge_scale = nt.nodes.new("ShaderNodeMath")
     edge_scale.operation = "MULTIPLY"
     edge_scale.use_clamp = True
     nt.links.new(edge_ramp.outputs["Color"], edge_scale.inputs[0])
-    edge_scale.inputs[1].default_value = 0.35
+    edge_scale.inputs[1].default_value = 0.28
 
     ridge_mix = nt.nodes.new("ShaderNodeMix")
     ridge_mix.data_type = "RGBA"
-    ridge_mix.inputs[7].default_value = (0.022, 0.023, 0.026, 1.0)
+    ridge_mix.inputs[7].default_value = (0.014, 0.015, 0.017, 1.0)
     nt.links.new(edge_scale.outputs["Value"], ridge_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], ridge_mix.inputs[6])
 

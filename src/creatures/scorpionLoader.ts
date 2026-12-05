@@ -160,11 +160,11 @@ function createFootDustTexture(): THREE.DataTexture {
           a = Math.exp(-0.95 * r2) * edgeFade;
         }
       } else {
-        // Right half: billowing desert-sand cloud thinning smoothly upward + dark clods & airborne sand grains (Round 16 Phase C)
+        // Right half: soft velvety multi-lobe billowing desert-sand cloud thinning smoothly upward (Round 17 S09, NO speckled static!)
         const nx = (x - height - halfH) / halfH;
-        const nVal = fbm(nx * 3.8 + 4.0, ny * 3.8 + 4.0);
-        const warpX = nx + (nVal - 0.5) * 0.30;
-        const warpY = ny + (fbm(nx * 3.2 + 11.0, ny * 3.2 + 7.0) - 0.5) * 0.28;
+        const nVal = fbm(nx * 3.2 + 4.0, ny * 3.2 + 4.0);
+        const warpX = nx + (nVal - 0.5) * 0.34;
+        const warpY = ny + (fbm(nx * 2.8 + 11.0, ny * 2.8 + 7.0) - 0.5) * 0.30;
 
         let d = 0;
         let topWeight = 0;
@@ -173,64 +173,46 @@ function createFootDustTexture(): THREE.DataTexture {
           const dy = (warpY - ly) / lr;
           const r2 = dx * dx + dy * dy;
           if (r2 < 1) {
-            const contrib = lw * Math.exp(-2.05 * r2) * Math.pow(1 - r2, 1.55);
+            const contrib = lw * Math.exp(-1.85 * r2) * Math.pow(1 - r2, 1.75);
             d += contrib;
-            topWeight += contrib * Math.max(0, Math.min(1, 0.50 + dy * 0.50));
+            topWeight += contrib * Math.max(0, Math.min(1, 0.52 + dy * 0.48));
           }
         }
         const edgeR2 = nx * nx + ny * ny;
-        const edgeFade = edgeR2 >= 0.94 ? 0 : Math.pow(1 - edgeR2 / 0.94, 1.95);
-        const botFade = Math.min(1, Math.max(0, (ny + 0.98) / 0.20));
-        // Smooth upward thinning so clouds billow high and taper cleanly with zero hard upper edge
-        const topFade = Math.pow(Math.min(1, Math.max(0, (0.96 - ny) / 1.30)), 1.55);
-        const fineGrain = hash2(x * 3 + 17, y * 3 + 53);
-        const grit = 0.78 + 0.44 * fineGrain;
-        const rawCloud = Math.min(0.76, d * 1.32 * (0.64 + 0.56 * nVal) * grit) * edgeFade * botFade * topFade;
+        const edgeFade = edgeR2 >= 0.96 ? 0 : Math.pow(1 - edgeR2 / 0.96, 2.15);
+        const botFade = Math.min(1, Math.max(0, (ny + 0.98) / 0.24));
+        const topFade = Math.pow(Math.min(1, Math.max(0, (0.96 - ny) / 1.38)), 1.65);
+        const rawCloud = Math.min(0.68, d * 1.24 * (0.76 + 0.36 * nVal)) * edgeFade * botFade * topFade;
 
-        // Scattered dark sand clods kicked up inside and around the lower-mid cloud (S09, jittered organically)
+        // Subtle soft dark sand clods kicked up near the base of the billow (no noisy speckling)
         let clodAlpha = 0;
-        const cxCell = Math.floor((x - height) * 0.22);
-        const cyCell = Math.floor(y * 0.22);
+        const cxCell = Math.floor((x - height) * 0.16);
+        const cyCell = Math.floor(y * 0.16);
         const clodRand = hash2(cxCell * 19 + 5, cyCell * 37 + 11);
-        if (clodRand > 0.935 && edgeR2 < 0.84 && ny > -0.74 && ny < 0.68) {
-          const jx = (hash2(cxCell * 41 + 3, cyCell * 17 + 9) - 0.5) * 0.48;
-          const jy = (hash2(cxCell * 23 + 7, cyCell * 53 + 2) - 0.5) * 0.48;
-          const rMax = 0.11 + 0.13 * hash2(cxCell * 11 + 13, cyCell * 29 + 4);
-          const subX = ((x - height) * 0.22) - cxCell - 0.5 - jx;
-          const subY = (y * 0.22) - cyCell - 0.5 - jy;
+        if (clodRand > 0.955 && edgeR2 < 0.72 && ny > -0.78 && ny < 0.18) {
+          const jx = (hash2(cxCell * 41 + 3, cyCell * 17 + 9) - 0.5) * 0.42;
+          const jy = (hash2(cxCell * 23 + 7, cyCell * 53 + 2) - 0.5) * 0.42;
+          const rMax = 0.08 + 0.09 * hash2(cxCell * 11 + 13, cyCell * 29 + 4);
+          const subX = ((x - height) * 0.16) - cxCell - 0.5 - jx;
+          const subY = (y * 0.16) - cyCell - 0.5 - jy;
           const cr2 = subX * subX * 1.15 + subY * subY * 0.85;
           if (cr2 < rMax) {
-            clodAlpha = (1 - cr2 / rMax) * 0.88 * Math.min(1, Math.max(0, (0.76 - ny) / 0.55));
+            clodAlpha = (1 - cr2 / rMax) * 0.58 * Math.min(1, Math.max(0, (0.28 - ny) / 0.48));
           }
         }
 
-        // Scattered discrete airborne sand grains flying around and above the billowing cloud
-        let grainAlpha = 0;
-        const gx = Math.floor((x - height) * 0.5);
-        const gy = Math.floor(y * 0.5);
-        const gRand = hash2(gx * 13 + 7, gy * 29 + 3);
-        if (gRand > 0.976 && edgeR2 < 0.88 && ny > -0.80 && ny < 0.86) {
-          const subX = ((x - height) * 0.5) - gx - 0.5;
-          const subY = (y * 0.5) - gy - 0.5;
-          const gr2 = subX * subX + subY * subY;
-          if (gr2 < 0.26) {
-            grainAlpha = (1 - gr2 / 0.26) * 0.78 * Math.min(1, Math.max(0, (0.90 - ny) / 0.50));
-          }
-        }
-
-        a = Math.min(0.92, rawCloud + clodAlpha + grainAlpha);
+        a = Math.min(0.76, rawCloud + clodAlpha);
         const lit = d > 0.001 ? topWeight / d : 0.55;
-        const shade = Math.max(0, Math.min(1, 0.40 + 0.46 * lit + (nVal - 0.5) * 0.22 + (grainAlpha > 0 ? 0.18 : 0)));
-        if (clodAlpha > 0.22) {
-          // Dark earthy sand clods contrasting against the pale billowing cloud (as S09)
-          r = Math.round(255 * (0.24 + 0.12 * shade));
-          g = Math.round(255 * (0.16 + 0.09 * shade));
-          b = Math.round(255 * (0.11 + 0.07 * shade));
+        const shade = Math.max(0, Math.min(1, 0.36 + 0.50 * lit + (nVal - 0.5) * 0.18));
+        if (clodAlpha > 0.24) {
+          r = Math.round(255 * (0.26 + 0.12 * shade));
+          g = Math.round(255 * (0.18 + 0.09 * shade));
+          b = Math.round(255 * (0.13 + 0.07 * shade));
         } else {
-          // Warm pale desert-sand colour calibrated to S09 foot dust (h ~ 53-58 deg, C* ~ 33)
-          r = Math.round(255 * (0.57 + 0.23 * shade));
-          g = Math.round(255 * (0.39 + 0.18 * shade));
-          b = Math.round(255 * (0.30 + 0.15 * shade));
+          // Warm pale desert-sand billow calibrated to S09 foot dust (h ~ 53 deg, C* ~ 29)
+          r = Math.round(255 * (0.58 + 0.22 * shade));
+          g = Math.round(255 * (0.41 + 0.17 * shade));
+          b = Math.round(255 * (0.31 + 0.14 * shade));
         }
       }
       const idx = (y * width + x) * 4;
@@ -255,10 +237,10 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   // Round 16 Phase C: Single-draw-call merged floor contact shadows + billowing sand clouds with clods & grains
   // at the 8 planted feet, rising as high as the lowest leg segment and thinning upward.
   const footZones: ReadonlyArray<readonly [number, number]> = [
-    [-1.58,  0.76], [1.58,  0.76],
-    [-2.06,  0.18], [2.06,  0.18],
-    [-2.46, -0.40], [2.46, -0.40],
-    [-2.58, -1.00], [2.58, -1.00],
+    [-1.82,  0.68], [1.82,  0.68],
+    [-2.34,  0.10], [2.34,  0.10],
+    [-2.60, -0.46], [2.60, -0.46],
+    [-2.54, -1.04], [2.54, -1.04],
   ];
 
   // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)
@@ -331,11 +313,11 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   ) => {
     const sideSign = fx < 0 ? -1 : 1;
     const specs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-      // (dx, dz, halfW, height, yawRad, alpha) — billowing clouds as high as lowest leg segment, thinning upward
-      [sideSign * 0.16,  0.18, 1.05, 1.38,  sideSign * 0.14, 0.78],
-      [sideSign * 0.44, -0.10, 0.94, 1.18, -sideSign * 0.44, 0.70],
-      [-sideSign * 0.14,  0.08, 0.86, 1.06,  sideSign * 0.36, 0.66],
-      [sideSign * 0.28,  0.32, 0.82, 1.56,  sideSign * 0.72, 0.58],
+      // (dx, dz, halfW, height, yawRad, alpha) — soft billowing clouds rising gently around each planted foot
+      [sideSign * 0.14,  0.16, 0.92, 1.12,  sideSign * 0.14, 0.68],
+      [sideSign * 0.38, -0.08, 0.84, 0.96, -sideSign * 0.42, 0.60],
+      [-sideSign * 0.12,  0.06, 0.78, 0.88,  sideSign * 0.34, 0.56],
+      [sideSign * 0.24,  0.26, 0.74, 1.24,  sideSign * 0.70, 0.48],
     ];
     for (let k = 0; k < specs.length; k++) {
       const [dx, dz, halfW, h, yaw, alpha] = specs[k];
@@ -502,37 +484,34 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive Round 16 Phase B black chitin with satin gloss, pale dusty upward faces, and crisp orange fire rims:
+  // Zero-emissive Round 17 obsidian-black chitin with crisp satin gloss, pale dusty upward faces, and sharp orange fire rims:
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.64, 0.64),
+    normalScale: new THREE.Vector2(0.78, 0.78),
     aoMap: orm,
-    aoMapIntensity: 0.78,
+    aoMapIntensity: 0.84,
     roughnessMap: orm,
-    roughness: 1.24,
+    roughness: 0.92,
     metalnessMap: orm,
     metalness: 0.0,
-    ior: 1.54,
+    ior: 1.56,
     clearcoat: 0.0,
     clearcoatRoughness: 0.45,
     sheen: 0.0,
-    specularIntensity: 0.96,
+    specularIntensity: 1.0,
     specularColor: new THREE.Color(0xffffff),
-    envMapIntensity: 0.86,
+    envMapIntensity: 0.94,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
-  // Dedicated black-chitin satin firelit equirectangular envMap (Round 16 Phase B):
-  // Synthesized synchronously as a 128x64 RGBA16F DataTexture (EquirectangularReflectionMapping)
-  // so Three.js prefilters it into a PMREM CubeUV map BEFORE frame 1 (zero onBeforeRender mutation,
-  // bit-identical across fresh and reused Engine stills).
-  // Deep near-black neutral enclosure keeps the chitin reading unmistakably BLACK, while a soft
-  // overhead vault wash and crisp warm-orange flank/rear fire lobes catch every ridge and edge
-  // with a thin orange rim of firelight without turning the plates into a mirror.
+  // Dedicated obsidian-black satin firelit equirectangular envMap (Round 17):
+  // Deep near-black enclosure prevents any gunmetal grey wash on broad plates, while tight
+  // warm-orange flank/rear fire lobes paint razor-crisp orange firelight rims onto every
+  // armoured ridge, plate edge, dorsal keel, and claw tooth.
   const buildWarmFirelitEnvTexture = (): THREE.DataTexture => {
     const w = 128;
     const h = 64;
@@ -546,16 +525,16 @@ export async function loadScorpionHeroIntoRig(
       power: number;
       rgb: readonly [number, number, number];
     }> = [
-      // Soft cool-neutral overhead-front vault bounce (satin highlight across dome & palms without washing to grey)
-      { dx:  0.00, dy:  0.92, dz:  0.39, power: 7.0, rgb: [3.65, 3.60, 3.55] },
-      // Crisp warm-orange flank fire washes (thin orange rim along ridges of claws, arms, legs & carapace flanks)
-      { dx: -0.95, dy:  0.22, dz:  0.22, power: 13.5, rgb: [3.45, 1.52, 0.56] },
-      { dx: -0.92, dy:  0.26, dz: -0.29, power: 13.5, rgb: [3.15, 1.38, 0.52] },
-      { dx:  0.95, dy:  0.22, dz:  0.22, power: 13.5, rgb: [3.45, 1.52, 0.56] },
-      { dx:  0.92, dy:  0.26, dz: -0.29, power: 13.5, rgb: [3.15, 1.38, 0.52] },
-      // Warm upper-rear rim washes (catches tail ridges, dome plate edges & high knees)
-      { dx: -0.52, dy:  0.54, dz: -0.66, power: 12.0, rgb: [3.20, 1.54, 0.62] },
-      { dx:  0.52, dy:  0.54, dz: -0.66, power: 12.0, rgb: [3.20, 1.54, 0.62] },
+      // Tight neutral overhead-front vault specular highlight (reads as black satin gloss, NOT even gunmetal!)
+      { dx:  0.00, dy:  0.92, dz:  0.39, power: 14.0, rgb: [1.85, 1.75, 1.65] },
+      // Crisp warm-orange flank fire washes (thin glowing orange rim along ridges of claws, arms, legs & carapace flanks)
+      { dx: -0.95, dy:  0.22, dz:  0.22, power: 18.0, rgb: [4.65, 1.88, 0.56] },
+      { dx: -0.92, dy:  0.26, dz: -0.29, power: 18.0, rgb: [4.20, 1.68, 0.50] },
+      { dx:  0.95, dy:  0.22, dz:  0.22, power: 18.0, rgb: [4.65, 1.88, 0.56] },
+      { dx:  0.92, dy:  0.26, dz: -0.29, power: 18.0, rgb: [4.20, 1.68, 0.50] },
+      // Warm upper-rear rim washes (catches tail ridges, dome plate edges & knees)
+      { dx: -0.52, dy:  0.54, dz: -0.66, power: 16.0, rgb: [4.10, 1.82, 0.64] },
+      { dx:  0.52, dy:  0.54, dz: -0.66, power: 16.0, rgb: [4.10, 1.82, 0.64] },
     ];
 
     for (let y = 0; y < h; y++) {
@@ -571,9 +550,9 @@ export async function loadScorpionHeroIntoRig(
         const dz = sinPhi * Math.cos(theta);
 
         const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
-        let r = 0.105 * (1 - floorT) + 0.110 * floorT;
-        let g = 0.105 * (1 - floorT) + 0.085 * floorT;
-        let b = 0.108 * (1 - floorT) + 0.065 * floorT;
+        let r = 0.026 * (1 - floorT) + 0.052 * floorT;
+        let g = 0.026 * (1 - floorT) + 0.036 * floorT;
+        let b = 0.028 * (1 - floorT) + 0.024 * floorT;
 
         for (let i = 0; i < lobes.length; i++) {
           const lb = lobes[i];
