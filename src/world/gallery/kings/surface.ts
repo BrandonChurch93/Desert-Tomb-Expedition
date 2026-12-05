@@ -44,7 +44,7 @@ export const KING_SATIN = {
   /** Soft knee: outgoing light is untouched below `kneeStart` and rolls off toward `kneeCeiling` (linear, before the grade). */
   // round 6: lower ceiling. Above about 0.6 the film grade bleaches bright gold to chalky cream.
   kneeStart: 0.25,
-  kneeCeiling: 0.58,
+  kneeCeiling: 0.72,
   /**
    * Patina (fault round 6: smooth brassy-plastic gold). The occlusion channel of the king's own map marks its
    * cavities: there the gold's colour drops to `cavityFloor` of itself and its roughness rises by up to
@@ -112,10 +112,11 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // round 5: bolder blue zigzag (more saturation, more gain) and more contrast in the hammered gold
   left_2: { exposure: 0.36, enamelSaturation: 2.2, enamelGain: 1.25, enamelRoughnessCap: 0.3, contrast: 1.45, blueLift: 1, saturation: 1.4 },
   // round 6: the leaning sunburst king was baked at its old pose beside the pillar-3 torch and blew out pale
-  left_3: { exposure: 0.42, enamelSaturation: 1.4, enamelGain: 0.85, enamelRoughnessCap: 0.45, contrast: 1.3, blueLift: 0.5, saturation: 1.25 },
+  left_3: { exposure: 0.6, enamelSaturation: 1.4, enamelGain: 0.85, enamelRoughnessCap: 0.45, contrast: 1.3, blueLift: 0.5, saturation: 1.25 },
   // round 5: deeper, glossier indigo-cobalt robe
   // round 6: balance down so the head and collar hold as gold instead of pale cream
-  right_3: { exposure: 0.48, enamelSaturation: 2.4, enamelGain: 0.4, enamelRoughnessCap: 0.2, contrast: 1.25, blueLift: 0.7, saturation: 1.2 },
+  right_1: { exposure: 1, enamelSaturation: 1.2, enamelGain: 0.9, enamelRoughnessCap: 0.5, contrast: 1.25, blueLift: 0.5, saturation: 1 },
+  right_3: { exposure: 0.65, enamelSaturation: 2.4, enamelGain: 0.4, enamelRoughnessCap: 0.2, contrast: 1.25, blueLift: 0.7, saturation: 1.2 },
 };
 
 /**
@@ -127,7 +128,7 @@ const KING_TUNE_RIGHT_2: KingSurfaceTune = {
   enamelSaturation: 1.0,
   enamelGain: 0.55,
   enamelRoughnessCap: 0.5,
-  contrast: 1,
+  contrast: 1.3,
   blueLift: 1,
   blueTint: [0.28, 0.55, 0.8],
   saturation: 1,
