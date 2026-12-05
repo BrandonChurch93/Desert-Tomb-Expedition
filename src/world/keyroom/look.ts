@@ -62,6 +62,11 @@ export const KEYROOM_LOOK = {
   moteRadiusM: [0.0022, 0.0055] as readonly [number, number],
   moteColor: 0x8a6a42,
   moteOpacity: 0.34,
+  /** Look round 7 (S07: webs as soft grey sheets): the sheets' colour and their densest opacity. */
+  webSheetColor: 0x8d8982,
+  webSheetOpacity: 0.55,
+  /** Look round 7: the torches' brackets and bowls, dark bronze (linear). */
+  bracketBronzeLinear: [0.42, 0.27, 0.12] as readonly [number, number, number],
   flameScale: 2.3,
   /** Look round 5 (S07: a tall flame): foot radius and height of the flame's core and of its outer body, before `flameScale` (round 4: 0.038 by 0.16, 0.068 by 0.28). */
   flameCore: [0.03, 0.21] as readonly [number, number],

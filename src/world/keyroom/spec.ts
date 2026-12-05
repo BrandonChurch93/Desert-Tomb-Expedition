@@ -97,13 +97,14 @@ export const KEYROOM_SPIKED_CEILING = {
   // ruling, look round 2: 45, not 60; S07's dense read comes from stout spikes seen nearly edge-on).
   spikeGridCols: 9,
   spikeGridRows: 5,
-  spikeFieldSize: [2.6, 2.1] as const,
+  // look round 7 (S07: one tight block of rows): the field drawn closer, inside world/layout.json's block of 2.8 by 2.3
+  spikeFieldSize: [2.4, 1.6] as const,
   spikeBaseRadius: 0.042,
   spikeCollarRadius: 0.062,
   spikeCollarHeight: 0.032,
   // world/layout.json: "0.5 to 0.7 long", mean 0.60
-  spikeMinLength: 0.54,
-  spikeMaxLength: 0.68,
+  spikeMinLength: 0.5,
+  spikeMaxLength: 0.7,
 } as const;
 
 /** Central sandstone pedestal & bronze key mechanism (world/layout.json Area 6). */

@@ -29,35 +29,37 @@ export const KEYROOM_FORMS = {
   /** How far a spike may lean from plumb (radians): 2 degrees at most. */
   spikeTiltRad: 0,
   /** A spike's root across (m): an eighth of its mean length of 0.60 m, its socket collar a sixth (S07's spikes measure near a ninth; 0.13 stood beside S07 in clay as too stout). */
-  spikeRootM: 0.074,
+  // look round 7 (the lead: slender, lighter, no ring collars): a tenth of the mean length
+  spikeRootM: 0.058,
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
-  spikeCollarShare: 1.32,
-  spikeCollarM: 0.12,
+  spikeCollarShare: 1.13,
+  spikeCollarM: 0.04,
   /** Look round 6: the shank's radius at a little over half its length, as a share of the root's (0.5 would be a straight cone). */
-  spikeBellyShare: 0.56,
+  spikeBellyShare: 0.5,
   /** The walls' facing blocks. */
   wall: {
     /** Look round 3: S07's blocks are smaller than round 2's (courses about 0.45 m, blocks 0.5 to 1 m long). */
+    // look round 7 (the lead: blocks of differing sizes, fine joints, chipped edges, no pillows)
     courseM: 0.47,
-    blockM: [0.5, 1.25] as readonly [number, number],
+    blockM: [0.36, 1.45] as readonly [number, number],
     /** How far a block's face stands before the bottom of its joints (m). */
-    proudM: 0.03,
+    proudM: 0.02,
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0.004,
     /** Half the width of a joint, least and most (m): joints are uneven. */
-    jointHalfM: [0.003, 0.008] as readonly [number, number],
+    jointHalfM: [0.0012, 0.0035] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.006,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.01, 0.026] as readonly [number, number],
+    bevelM: [0.004, 0.012] as readonly [number, number],
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
-    biteM: 0.07,
+    biteM: 0.075,
     /** How far a block's face wanders (m). */
     wanderM: 0.003,
     /** Courses are of unequal height: shares of the mean, taken in turn. */
-    courseShares: [1, 0.62, 1.3, 0.8, 1.18, 0.7] as readonly number[],
+    courseShares: [1.1, 0.58, 1.42, 0.74, 1.24, 0.5, 0.96] as readonly number[],
     /** Radius of a knocked-off corner, most (m). */
-    chipM: 0.06,
+    chipM: 0.08,
     /** Size of one facet of a block's face (m). */
     cellM: 0.5,
     /** Where the dark bottom of the joints lies before the wall (m); a block's rim dips behind it. */
@@ -69,7 +71,7 @@ export const KEYROOM_FORMS = {
      */
     blockToneSpan: 0.42,
     blockHueSpan: 0.12,
-    rimShade: 0.8,
+    rimShade: 0.92,
     revealTone: 0.9,
   },
   /** The floor's flagstones: share of the walls' relief, depth of a row and size of a facet (m). */
@@ -83,6 +85,11 @@ export const KEYROOM_FORMS = {
    * standing 0.26 m out of the left wall (x -2.6), longer than the recess's opening (z -69.5 to -68.5): z -69.95 to -67.85.
    */
   shelf: { center: [-2.71, -2.8, -68.9] as readonly [number, number, number], size: [0.74, 0.24, 2.1] as readonly [number, number, number] },
+  /**
+   * Look round 7 (S07: a large torch on a bronze bracket on the right wall, a small one on the far wall): each
+   * torch's size and its flame's size as shares, in the order of KEYROOM_TORCHES (far wall, right wall).
+   */
+  torch: { sizeShare: [0.82, 1.2] as readonly number[], flameShare: [0.6, 1.0] as readonly number[] },
   /** Web threads: radius (m). */
   threadRadiusM: 0.0016,
   /**
@@ -98,6 +105,11 @@ export const KEYROOM_FORMS = {
    * shares of the rim's thickness for the web between the windows, the hub and the boss.
    */
   gear: {
+    /**
+     * Look round 7 (the lead: two large cogs): world/layout.json's 0.8 and 0.5 across are taken as the rims the
+     * teeth stand on; over the teeth's tips they measure 1.0 and 0.625 (1 / (1 - toothShare)).
+     */
+    overTeeth: 1.25,
     toothShare: 0.2,
     rimShare: 0.17,
     hubShare: 0.3,

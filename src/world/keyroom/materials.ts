@@ -2,7 +2,7 @@
 // Matches config/look.json recipes and kit/04-LOOK.md; all textures from createKeyroomTextureAtlas.
 
 import * as THREE from 'three';
-import { softenDustSheetMaterial, threadCobwebMaterial } from '../shared/softWebs';
+import { softenDustSheetMaterial } from '../shared/softWebs';
 import { softenMoteMaterial } from '../shared/softMotes';
 import { createTorchPlumeMaterials } from '../shared/softFlames';
 import type { KeyroomTextureAtlas } from './textures';
@@ -38,6 +38,7 @@ export interface KeyroomMaterials {
   readonly forgedIron: THREE.MeshStandardMaterial;
   readonly blackGrease: THREE.MeshStandardMaterial;
   readonly torchWood: THREE.MeshStandardMaterial;
+  readonly bracketBronze: THREE.MeshStandardMaterial;
   readonly rubbleAndSand: THREE.MeshStandardMaterial;
   readonly cobweb: THREE.MeshStandardMaterial;
   readonly webThread: THREE.MeshStandardMaterial;
@@ -150,6 +151,12 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     metalness: 0.84,
   });
 
+  // Look round 7 (S07: the torches' brackets and bowls are dark bronze): the iron's maps under a bronze colour
+  const bracketBronze = forgedIron.clone();
+  bracketBronze.name = 'keyroom_bracket_bronze';
+  bracketBronze.color.setRGB(KEYROOM_LOOK.bracketBronzeLinear[0], KEYROOM_LOOK.bracketBronzeLinear[1], KEYROOM_LOOK.bracketBronzeLinear[2]);
+  bracketBronze.roughness = 0.7;
+
   const blackGrease = new THREE.MeshStandardMaterial({
     name: 'keyroom_black_grease',
     color: 0x14110e,
@@ -174,19 +181,45 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     metalness: 0.0,
   });
 
-  // Threads only, fading out before the sheet's edge (shared/softWebs.ts): no see-through rectangle
-  const cobweb = threadCobwebMaterial(
-    new THREE.MeshStandardMaterial({
-      name: 'keyroom_cobweb',
-      color: 0xcdc4b4,
-      roughness: 0.95,
-      metalness: 0.0,
-      transparent: true,
-      opacity: 0.26,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    }),
-  );
+  // Look round 7 (S07: webs as soft grey sheets in the corners): a thin grey film, densest at the corner it hangs
+  // from, with fine spokes and rings in it and a torn rim that fades to nothing before the sheet's edge.
+  const cobweb = new THREE.MeshStandardMaterial({
+    name: 'keyroom_cobweb',
+    color: KEYROOM_LOOK.webSheetColor,
+    roughness: 1,
+    metalness: 0.0,
+    transparent: true,
+    opacity: KEYROOM_LOOK.webSheetOpacity,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  cobweb.userData.softWeb = true;
+  cobweb.onBeforeCompile = (shader): void => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vWebUv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWebUv = uv;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vWebUv;')
+      .replace(
+        '#include <map_fragment>',
+        /* glsl */ `
+        #include <map_fragment>
+        vec2 webD = (vWebUv - 0.5) * 2.0;
+        float webR = length(webD);
+        float webA = atan(webD.y, webD.x);
+        float webSpokeAt = webA * (26.0 / 6.2831853) + 0.3 * sin(webA * 5.0 + 1.7);
+        float webSpokeDist = abs(fract(webSpokeAt) - 0.5);
+        float webSpoke = 1.0 - smoothstep(0.0, 0.03 / max(webR, 0.08) + fwidth(webSpokeAt), webSpokeDist);
+        float webRingAt = webR * 13.0 + 2.2 * webSpokeDist * webSpokeDist + 0.2 * sin(webA * 9.0);
+        float webRing = 1.0 - smoothstep(0.0, 0.09 + fwidth(webRingAt), abs(fract(webRingAt) - 0.5));
+        float webPatch = 0.5 + 0.5 * sin(webA * 7.0 + webR * 9.0) * sin(webA * 13.0 - webR * 5.0 + 2.0);
+        float webFade = 1.0 - smoothstep(0.5 + 0.34 * webPatch, 0.97, webR);
+        float webBody = 0.3 + 0.34 * webPatch;
+        diffuseColor.a = clamp(diffuseColor.a * webFade * (webBody + 0.8 * max(webSpoke, webRing * 0.7)), 0.0, 1.0);
+        `,
+      );
+  };
+  cobweb.customProgramCacheKey = (): string => 'keyroom_web_sheet_1';
 
   // Soft falling streaks that fade out before the sheet's edge (shared/softWebs.ts): no see-through slab
   const dustSheet = softenDustSheetMaterial(
@@ -301,6 +334,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     verdigrisBronze,
     keyBronze,
     forgedIron,
+    bracketBronze,
     blackGrease,
     torchWood,
     rubbleAndSand,
@@ -322,6 +356,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     verdigrisBronze,
     keyBronze,
     forgedIron,
+    bracketBronze,
     blackGrease,
     torchWood,
     rubbleAndSand,

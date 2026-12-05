@@ -579,14 +579,11 @@ export function buildKeyroomGeometry(
 
   // Recessed bronze pressure-plate mechanism on pedestal top (local y = 1.0)
   // S07 shows the key lying flat on the bare stone: no plate; two bronze studs let into the top mark its place
+  // look round 7 (the lead: two dots on the block's top): the studs lie under the top's face and are not drawn
   const mechParts: GeometryPart[] = [
     {
-      geometry: new THREE.CylinderGeometry(0.012, 0.012, 0.006, 8),
-      matrix: makeTransform(-0.03, 1.003, 0.0),
-    },
-    {
-      geometry: new THREE.CylinderGeometry(0.012, 0.012, 0.006, 8),
-      matrix: makeTransform(0.09, 1.003, 0.0),
+      geometry: new THREE.CylinderGeometry(0.012, 0.012, 0.006, 6),
+      matrix: makeTransform(-0.03, 0.95, 0.0),
     },
   ];
   const pedMechMesh = registerMesh(
@@ -595,6 +592,7 @@ export function buildKeyroomGeometry(
     materials.verdigrisBronze,
     { solidName: 'Pedestal bronze key mechanism', kind: 'prop' },
   );
+  pedMechMesh.visible = false;
   keyPedestal.add(pedMechMesh);
 
   // Ornate green-patinated bronze key (rayed sun-ring bow, shaft, stepped bit)
@@ -809,7 +807,7 @@ export function buildKeyroomGeometry(
   // heavy castings (look round 3): thick rims, deep square teeth, a hub with a boss
   const largeGearGeo = paintBronze(
     mergeGeometryParts(
-      createCastGearParts(KEYROOM_GEAR_RECESS.largeGearDiameter, KEYROOM_FORMS.gear.thickM[0], tierCfg.gearTeethLarge, KEYROOM_FORMS.gear.windows[0]),
+      createCastGearParts(KEYROOM_GEAR_RECESS.largeGearDiameter * KEYROOM_FORMS.gear.overTeeth, KEYROOM_FORMS.gear.thickM[0], tierCfg.gearTeethLarge, KEYROOM_FORMS.gear.windows[0]),
     ),
     141,
     7,
@@ -826,7 +824,7 @@ export function buildKeyroomGeometry(
 
   const smallGearGeo = paintBronze(
     mergeGeometryParts(
-      createCastGearParts(KEYROOM_GEAR_RECESS.smallGearDiameter, KEYROOM_FORMS.gear.thickM[1], tierCfg.gearTeethSmall, KEYROOM_FORMS.gear.windows[1]),
+      createCastGearParts(KEYROOM_GEAR_RECESS.smallGearDiameter * KEYROOM_FORMS.gear.overTeeth, KEYROOM_FORMS.gear.thickM[1], tierCfg.gearTeethSmall, KEYROOM_FORMS.gear.windows[1]),
     ),
     151,
     7,
@@ -1002,68 +1000,85 @@ export function buildKeyroomGeometry(
     const [bx, by, bz] = t.bracketPos;
     const [nx, , nz] = t.wallNormal;
 
-    // The torch of S07: a long tapered shaft leaning out from the wall, its head bound in cloth, held by two
-    // iron rings on short arms from a wall strap, with a drip cup under the head.
+    // Look round 7 (S07; kit: a bronze cone with a bowl top on an arm): a tapering shaft leaning out from the wall,
+    // a bowl at its head holding the cloth-bound brand, held by two bands on flat arms from a wall plate.
+    const s = KEYROOM_FORMS.torch.sizeShare[i] ?? 1;
+    const fs = KEYROOM_FORMS.torch.flameShare[i] ?? 1;
     const wallX = bx - nx * 0.1;
     const wallZ = bz - nz * 0.1;
+    // along the wall (level): the plate's width runs this way
+    const tx = Math.abs(nz) > 0.5 ? 1 : 0;
+    const tz = Math.abs(nx) > 0.5 ? 1 : 0;
     const head: [number, number, number] = [t.flamePos[0], t.flamePos[1] - 0.03, t.flamePos[2]];
-    const foot: [number, number, number] = [wallX + nx * 0.035, t.flamePos[1] - 0.74, wallZ + nz * 0.035];
+    const foot: [number, number, number] = [wallX + nx * 0.035, t.flamePos[1] - 0.03 - 0.78 * s, wallZ + nz * 0.035];
     const along = (k: number): [number, number, number] => [
       foot[0] + (head[0] - foot[0]) * k,
       foot[1] + (head[1] - foot[1]) * k,
       foot[2] + (head[2] - foot[2]) * k,
     ];
-    // wall strap (thin, tall), set flat on the wall
-    const strap = new THREE.BoxGeometry(Math.abs(nx) > 0.5 ? 0.012 : 0.05, 0.46, Math.abs(nx) > 0.5 ? 0.05 : 0.012);
-    bracketParts.push({ geometry: strap, matrix: makeTransform(wallX + nx * 0.006, t.flamePos[1] - 0.5, wallZ + nz * 0.006) });
-    for (const k of [0.3, 0.68]) {
-      const c = along(k);
-      // ring round the shaft
-      const ring = strutMatrix([c[0], c[1] - 0.011, c[2]], [c[0], c[1] + 0.011, c[2]]);
-      bracketParts.push({ geometry: new THREE.CylinderGeometry(0.038, 0.038, ring.length, 10, 1, true), matrix: ring.matrix });
-      // arm from the strap to the ring
-      const arm = strutMatrix([wallX + nx * 0.006, c[1] - 0.03, wallZ + nz * 0.006], [c[0] - nx * 0.03, c[1], c[2] - nz * 0.03]);
-      bracketParts.push({ geometry: new THREE.CylinderGeometry(0.009, 0.011, arm.length, 6), matrix: arm.matrix });
+    const shaftR = (k: number): number => (0.012 + 0.024 * k) * s;
+    // wall plate, flat on the wall, with a raised foot at each end
+    const plateY = t.flamePos[1] - 0.03 - 0.44 * s;
+    const plate = new THREE.BoxGeometry(tx * 0.075 * s + (1 - tx) * 0.012, 0.42 * s, tz * 0.075 * s + (1 - tz) * 0.012);
+    bracketParts.push({ geometry: plate, matrix: makeTransform(wallX + nx * 0.006, plateY, wallZ + nz * 0.006) });
+    for (const dy of [-0.19, 0.19]) {
+      const stud = new THREE.BoxGeometry(tx * 0.1 * s + (1 - tx) * 0.02, 0.035 * s, tz * 0.1 * s + (1 - tz) * 0.02);
+      bracketParts.push({ geometry: stud, matrix: makeTransform(wallX + nx * 0.01, plateY + dy * s, wallZ + nz * 0.01) });
     }
-    // drip cup under the head
-    const cup = strutMatrix(along(0.82), along(0.9));
-    // look round 5: the cup is of the torch's wood (S07), not a black iron cup
-    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.06, 0.04, cup.length, 10, 1), matrix: cup.matrix });
+    for (const k of [0.22, 0.6]) {
+      const c = along(k);
+      const r = shaftR(k) + 0.007 * s;
+      // band round the shaft
+      const band = strutMatrix(along(k - 0.022), along(k + 0.022));
+      bracketParts.push({ geometry: new THREE.CylinderGeometry(r + 0.002, r, band.length, 10, 1), matrix: band.matrix });
+      // flat arm from the plate to the band, one on each side of the shaft
+      for (const side of [-1, 1]) {
+        const off = side * r;
+        const arm = strutMatrix(
+          [wallX + nx * 0.008 + tx * off, c[1] - 0.012 * s, wallZ + nz * 0.008 + tz * off],
+          [c[0] + tx * off, c[1], c[2] + tz * off],
+        );
+        bracketParts.push({ geometry: new THREE.BoxGeometry(0.008 * s, arm.length, 0.026 * s), matrix: arm.matrix });
+      }
+    }
+    // the bowl at the head
+    const bowl = strutMatrix(along(0.9), along(0.985));
+    bracketParts.push({ geometry: new THREE.CylinderGeometry(0.062 * s, 0.038 * s, bowl.length, 12, 1), matrix: bowl.matrix });
+    const lip = strutMatrix(along(0.985), along(1.0));
+    bracketParts.push({ geometry: new THREE.CylinderGeometry(0.066 * s, 0.066 * s, lip.length, 12, 1), matrix: lip.matrix });
 
-    // tapered wooden shaft and the cloth-bound head
-    const shaft = strutMatrix(foot, along(0.86));
-    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.03, 0.017, shaft.length, 8), matrix: shaft.matrix });
-    const wrap = strutMatrix(along(0.84), head);
-    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.05, 0.04, wrap.length, 9), matrix: wrap.matrix });
-    const wrapBand = strutMatrix(along(0.9), along(0.93));
-    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.055, 0.055, wrapBand.length, 9), matrix: wrapBand.matrix });
+    // the tapering shaft, and the cloth-bound brand standing out of the bowl
+    const shaft = strutMatrix(foot, along(0.92));
+    shaftParts.push({ geometry: new THREE.CylinderGeometry(shaftR(0.92), shaftR(0), shaft.length, 9), matrix: shaft.matrix });
+    const brand = strutMatrix(along(0.99), [head[0], head[1] + 0.05 * s, head[2]]);
+    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.036 * s, 0.05 * s, brand.length, 9), matrix: brand.matrix });
 
     // Dual-layer animated flame cones
-    const coreGeo = createTorchPlumeGeometry(KEYROOM_LOOK.flameCore[0] * KEYROOM_LOOK.flameScale, KEYROOM_LOOK.flameCore[1] * KEYROOM_LOOK.flameScale);
+    const coreGeo = createTorchPlumeGeometry(KEYROOM_LOOK.flameCore[0] * KEYROOM_LOOK.flameScale * fs, KEYROOM_LOOK.flameCore[1] * KEYROOM_LOOK.flameScale * fs);
     const coreMesh = registerMesh(
       `keyroom_torch_flame_core_${i}`,
       coreGeo,
       materials.flameCore,
       { solidName: `${t.label} flame core`, kind: 'fire' },
     );
-    coreMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.04, t.flamePos[2]);
+    coreMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.04 * s, t.flamePos[2]);
     flameCoreMeshes.push(coreMesh);
 
-    const outerGeo = createTorchPlumeGeometry(KEYROOM_LOOK.flameOuter[0] * KEYROOM_LOOK.flameScale, KEYROOM_LOOK.flameOuter[1] * KEYROOM_LOOK.flameScale);
+    const outerGeo = createTorchPlumeGeometry(KEYROOM_LOOK.flameOuter[0] * KEYROOM_LOOK.flameScale * fs, KEYROOM_LOOK.flameOuter[1] * KEYROOM_LOOK.flameScale * fs);
     const outerMesh = registerMesh(
       `keyroom_torch_flame_outer_${i}`,
       outerGeo,
       materials.flameOuter,
       { solidName: `${t.label} flame outer`, kind: 'fire' },
     );
-    outerMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.08, t.flamePos[2]);
+    outerMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.08 * s, t.flamePos[2]);
     flameOuterMeshes.push(outerMesh);
   }
 
   registerMesh(
     'keyroom_torch_brackets_iron',
     mergeGeometryParts(bracketParts),
-    materials.forgedIron,
+    materials.bracketBronze,
     { solidName: 'Wall torch iron brackets', kind: 'prop' },
   );
   registerMesh(
@@ -1194,6 +1209,51 @@ export function buildKeyroomGeometry(
     materials.webThread,
     { solidName: 'Cobwebs', kind: 'effect' },
   );
+
+  // Look round 7 (S07: webs as soft grey sheets in the corners): a sheet hung across a corner from the corner out,
+  // sagging between the two faces it hangs from; its threads and its torn rim are drawn by the material.
+  const sheetPos: number[] = [];
+  const sheetUv: number[] = [];
+  const webSheet = (c: readonly [number, number, number], a: readonly [number, number, number], b: readonly [number, number, number], r: number, sagM: number): void => {
+    const n = 7;
+    const la = Math.hypot(a[0], a[1], a[2]);
+    const lb = Math.hypot(b[0], b[1], b[2]);
+    const rim: Array<[number, number, number, number, number]> = [];
+    for (let i = 0; i <= n; i++) {
+      const t = ((i / n) * Math.PI) / 2;
+      const rr = r * (0.82 + 0.36 * webJig());
+      const ca = (Math.cos(t) * rr) / la;
+      const cb = (Math.sin(t) * rr) / lb;
+      const hang = sagM * Math.sin(2 * t);
+      rim.push([c[0] + a[0] * ca + b[0] * cb, c[1] + a[1] * ca + b[1] * cb - hang, c[2] + a[2] * ca + b[2] * cb, 0.5 + 0.49 * Math.cos(t), 0.5 + 0.49 * Math.sin(t)]);
+    }
+    for (let i = 0; i < n; i++) {
+      const p = rim[i];
+      const q = rim[i + 1];
+      sheetPos.push(c[0], c[1], c[2], p[0], p[1], p[2], q[0], q[1], q[2]);
+      sheetUv.push(0.5, 0.5, p[3], p[4], q[3], q[4]);
+    }
+  };
+  // the far right corner under the ceiling, hung between the right wall and the far wall
+  webSheet([1.37, -0.56, -69.97], [0, -0.35, 1], [-1, -0.35, 0], 0.85, 0.1);
+  // the right wall's top corner by the way in
+  webSheet([1.37, -0.56, -66.03], [0, -0.4, -1], [-1, -0.4, 0], 0.7, 0.08);
+  // the far right corner at the floor
+  webSheet([1.37, -3.47, -69.97], [0, 1, 0.12], [-0.75, 0.1, 0.66], 0.62, 0.05);
+  // the right wall at the floor by the way in
+  webSheet([1.37, -3.47, -66.9], [0, 1, 0.2], [-1, 0.06, 0.25], 0.6, 0.05);
+  // the recess: its upper near corner, and from the large gear's rim down to the sill
+  webSheet([-2.63, -1.32, -68.52], [0, -1, 0], [-0.15, 0, -1], 0.5, 0.0);
+  webSheet([-2.72, -2.68, -68.53], [0, 1, -0.2], [-0.1, 0.04, -1], 0.5, 0.03);
+  // the far left corner under the slab's opening
+  webSheet([-2.57, -1.25, -69.97], [1, -0.3, 0], [0, -0.3, 1], 0.55, 0.06);
+  {
+    const sheetGeo = new THREE.BufferGeometry();
+    sheetGeo.setAttribute('position', new THREE.Float32BufferAttribute(sheetPos, 3));
+    sheetGeo.setAttribute('uv', new THREE.Float32BufferAttribute(sheetUv, 2));
+    sheetGeo.computeVertexNormals();
+    registerMesh('keyroom_web_sheets', sheetGeo, materials.cobweb, { solidName: 'Cobweb sheets', kind: 'effect' });
+  }
 
   // ---------------------------------------------------------------------------
   // 13. Falling Dust Sheets (left/right slab edges) & Far-Door Dust Haze
