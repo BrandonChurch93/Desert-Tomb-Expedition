@@ -124,26 +124,26 @@
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
       "kind": "baked light",
-      "bytes": 1761346,
-      "sha256": "e911322df73e07666b1a626ce6e28371d0577a34184e5efe9cf5c515815516a3"
+      "bytes": 2103949,
+      "sha256": "0950aca7a3cc6831dd276b1e667a766da5a63e59c68069b89785cb3f8ad8a235"
     },
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
       "kind": "baked light",
-      "bytes": 2155843,
-      "sha256": "8eff3a0659174b8669d2283bdd3710e63dab588b977ed3d420aedcd8fcb057b0"
+      "bytes": 2579422,
+      "sha256": "23e0639c41e2f11619eafe647922edfe9938a343b8d19674aea75d06502d6dd6"
     },
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
       "kind": "baked light",
-      "bytes": 2020225,
-      "sha256": "b0afeee01ec698dbe4858e0fe0eeaa6ae67d6a80e735b28c9f19c2f16284dccf"
+      "bytes": 2349636,
+      "sha256": "a520114d925f2a517d0efccffea6e89f0aea5b612887a547b8c8e67db1a0e38d"
     },
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
       "kind": "baked light",
-      "bytes": 1609829,
-      "sha256": "b46356a6ec11d58938528d01c3310245bbea4725b521743872d8ef720c485311"
+      "bytes": 1883716,
+      "sha256": "55fa93ff5e10a5df5dc9115b45e15f889b8a7614fb3f6d592ba7497c4b130712"
     },
     {
       "path": "public/assets/gallery/architecture/maps/beam_albedo.png",
