@@ -1001,7 +1001,7 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       gpsOther = max( gpsOther - 0.04, 0.0 );
       gpsWash += 3.0 * gpsOther;
       gpsTurned *= 1.0 - min( 2.5 * gpsOther, 1.0 );
-      vec3 gpsWashCol = diffuseColor.rgb * vec3( 1.0, 0.34, 0.08 ) * ( ${P.pillarWashGain.toFixed(3)} * min( gpsWash, 1.5 ) );
+      vec3 gpsWashCol = diffuseColor.rgb * vec3( 1.0, 0.34, 0.08 ) * ( ${P.pillarWashGain.toFixed(3)} * min( gpsWash, 0.85 ) );
       float gpsHave = dot( outgoingLight, vec3( 0.3, 0.6, 0.1 ) );
       float gpsNeed = max( dot( gpsWashCol, vec3( 0.3, 0.6, 0.1 ) ), 0.0001 );
       outgoingLight += gpsWashCol * gpsShaft * clamp( 1.0 - gpsHave / gpsNeed, 0.0, 1.0 );

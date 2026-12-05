@@ -743,10 +743,12 @@ export function createGalleryTorchFires(
 
       const cf = st.catchFactor;
       // round 19: the keys' flame is near half its column's width across at the heart (measured on S08)
-      const widthScale = 1.42 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
+      // round 27A (the lead's note of 05:48, the flames are small): LOOK's near flame stands 0.85 of its shaft's width
+      // high and about 0.71 of its holder's height; ours stood 0.57 of the shaft's width: taller and a little wider
+      const widthScale = 1.6 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
       // round 20: the keys' flames stand tall and licking over their bowls
       // round 25A: LOOK's flame is about one and a half times as tall as it is wide
-      const heightScale = st.stretchY * 1.22;
+      const heightScale = st.stretchY * 1.52;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];

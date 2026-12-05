@@ -31,7 +31,7 @@ export const GALLERY_SCATTER = {
   gain: 1.15,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.019,
-  low: 0.3,
+  low: 0.5,
   lowHeightM: 0.42,
   mound: 0.004,
   fall: 0.03,
@@ -42,7 +42,7 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 34.0,
+  rayGain: 46.0,
   rayLengthM: 5.2,
   /** The rays' slant below level, as a tangent. LOOK's left rays 51.2 degrees, right rays 42.7 (measured); the
    *  tangents of those. Ours, drawn at 49.0 and 41.3, measured 43.8 (weak) and 40.0 by the same rule. */
@@ -227,10 +227,12 @@ const FRAG = /* glsl */ `
       // level about LOOK's slant, wide along the hall, its rays soft bands in the fan (not thin lines), and it ends
       // at the floor short of the middle of the aisle, so the two sides never cross
       float ang = atan(dropM, max(inwardM, 1e-3));
-      float da = ang - atan(slant);
+      // round 27A (the lead's note of 05:48): thin, dusty, uneven rays, no wedge with ruled edges: the fan is narrower,
+      // its edge wanders with the drifting dust, and inside it the light stands in thin streaks of uneven strength
+      float da = ang - atan(slant) + 0.16 * (n - 0.5);
       float rr = r2 * ir;
-      float s1 = 0.62 + 0.38 * (0.6 * tri(ang * 5.5 + fi * 0.37 + 0.004 * uTimeS) + 0.4 * tri(ang * 9.5 - fi * 0.61 - 0.003 * uTimeS));
-      float sheaf = exp(-da * da / 0.075) * step(0.0, inwardM) * exp(-d.z * d.z / 0.85);
+      float s1 = (0.2 + 0.8 * pow(0.55 * tri(ang * 12.0 + fi * 0.37 + 0.004 * uTimeS) + 0.45 * tri(ang * 19.0 - fi * 0.61 - 0.003 * uTimeS), 2.4)) * (0.4 + 1.2 * n2);
+      float sheaf = exp(-da * da / 0.05) * step(0.0, inwardM) * exp(-d.z * d.z / 0.85);
       float spent = smoothstep(uRay.y, 0.45 * uRay.y, rr);
       float hang = mix(0.6, 1.0, smoothstep(-78.5, -82.5, P.z)) * smoothstep(0.25, 0.95, P.x * sgn);
       // (a shaft does not fall off as the even light does: it keeps its strength and is spent along its length)
