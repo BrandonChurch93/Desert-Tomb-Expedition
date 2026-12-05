@@ -66,7 +66,7 @@ HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.40, 0.05   #
 BRONZE_SRGB8 = (96.0, 56.0, 22.0)
 PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.017, 0.0026, 0.0, 0.0, 0.0, 0.4   # round 18 (the lead: the chest pitted; T-D smooth): the pits' depth, tone and roughness are nought (0.00042, 0.20, 0.14 before)  #  # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
 HOLLOW_AO, COLLAR_GOLD_ROUGH_ADD8 = 0.30, 40       # how much less of the hall's even light a hollow takes; the collar's thin gold lines a little rougher than the body's gold (polished, they mirrored the dark hall and stood as brown lines; T-D's are bright)
-COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (62, 78, 124), (126, 56, 54), (70, 122, 128)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
+COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (66, 82, 130), (98, 46, 46), (64, 114, 120)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
 HEAD_EVEN, HEAD_FLAT = 0.25, 1.0           # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
 HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.050, 1.0   # round 14: metres, share
 HEAD_LIGHT_PASSES18, UPPER_BODY_LIGHT_PASSES18, HEAD_LIGHT_FLAT18 = 4, 4, 0.5   # round 18: the stepped patches of light on the neck, the jaw and the arm: the evening is run in passes; the head's light is drawn half way toward the trunk's one value
@@ -76,7 +76,8 @@ IRIS_RING = 0.0                        # round 16: how dark the iris's cut outli
 HEAD_CHART_BEHIND = 0.35               # round 16: metres behind the head's middle from where the chart is seen
 HEAD_CHART_DOWN19 = 0.50                # round 19: metres under the band's top the head's one chart of baked light reaches (0.40: the jaw's underside and the neck stayed on small old islands, the jaw's streak)
 HEAD_CHART_REACH = 2.0                 # round 16: radians from straight ahead: islands whose middle lies within it join the head's one chart of baked light
-UB_LIGHT_GAIN20, PARTS_LIGHT_GAIN20, HEAD_LIGHT_GAIN20 = 1.6, 2.6, 0.85   # round 20 (from the front the chest, the fists and the discs were a dark knot, the face pale): the baked light of the upper body, of the discs and the fists, and of the head, of what it was
+UB_LIGHT_GAIN20, PARTS_LIGHT_GAIN20, HEAD_LIGHT_GAIN20 = 1.85, 2.6, 0.78
+PART_LIGHT_FLOOR20 = 0.75                              # round 20 (the fists and one disc stayed dark from the front): each added part's baked light is no less than this share of the brightest part's   # round 20 (from the front the chest, the fists and the discs were a dark knot, the face pale): the baked light of the upper body, of the discs and the fists, and of the head, of what it was
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
 HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00032   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
@@ -1033,10 +1034,13 @@ for sh in sheets['sheets']:
     img = np.asarray(Image.open(BASE + '/' + sh['file']).convert('RGBA')).copy()
     lin = rgbm_decode(img, meta['range'])
     leaf = (lin[opx[nb, 1], opx[nb, 0]] * wgt[..., None]).sum(1) * leaf_shade
+    _pl20 = {int(e): float(lin[np.clip((ex_src[ex_src[:, 0] == e][:, 2] * LRES).astype(int), 0, LRES - 1), np.clip((ex_src[ex_src[:, 0] == e][:, 1] * LRES).astype(int), 0, LRES - 1)].mean()) for e in np.unique(ex_src[:, 0])}
+    _pmax20 = max(_pl20.values())
     for eid in np.unique(ex_src[:, 0]):                            # an added part: each texel takes the old part's light where the old part faced the same way
         src = ex_src[ex_src[:, 0] == eid]
         sp = np.clip((src[:, 1:3] * LRES).astype(int), 0, LRES - 1)
         s_lin = lin[sp[:, 1], sp[:, 0]]
+        s_lin = s_lin * max(1.0, PART_LIGHT_FLOOR20 * _pmax20 / max(_pl20[int(eid)], 1e-6))
         cx_, cy_ = cells[int(eid)]
         own = rgbm_encode(PARTS_LIGHT_GAIN20 * s_lin.mean(0)[None], meta['range'])[0]
         img[cy_:cy_ + CH, cx_:cx_ + CW] = own                     # the part's whole cell first, so that no texel of it is left bare
