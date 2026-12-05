@@ -159,10 +159,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   );
 
   // Overhead shaft light falling from the ceiling opening above the far ledge & bridge deck (S06: no fill light — fires + what falls from above)
-  const shaftOverheadLight = new THREE.SpotLight(0xf2ece2, 30.0, 16.5, 0.56, 0.90, 1.55);
+  const shaftOverheadLight = new THREE.SpotLight(0xf5f0e6, 46.0, 17.5, 0.60, 0.88, 1.48);
   shaftOverheadLight.name = 'bridge_shaft_overhead_light';
-  shaftOverheadLight.position.set(0.0, 4.35, -61.8);
-  shaftOverheadLight.target.position.set(0.0, -3.5, -61.0);
+  shaftOverheadLight.position.set(0.0, 4.35, -60.8);
+  shaftOverheadLight.target.position.set(0.0, -3.5, -59.8);
   shaftOverheadLight.userData = {
     isStandIn: true,
     standin: true,
@@ -456,7 +456,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       clayOn = false;
       clayKeyLight.visible = false;
       clayKeyLight.intensity = 0;
-      shaftOverheadLight.color.setHex(0xf2ece2);
+      shaftOverheadLight.color.setHex(0xf5f0e6);
       for (let i = 0; i < BRIDGE_FIRES.length; i++) {
         const l = fireLightMap[i];
         if (l) l.color.setHex(BRIDGE_FIRES[i].color);

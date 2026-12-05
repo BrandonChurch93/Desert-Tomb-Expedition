@@ -66,8 +66,8 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       + 0.08 * cos(w.z * 1.6 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
 
     // Dusty warm pale-golden shafts falling from above (zero white washout, low-chroma like S06)
-    vec3 lowCol = vec3(0.84, 0.72, 0.54);
-    vec3 highCol = vec3(0.95, 0.88, 0.74);
+    vec3 lowCol = vec3(0.88, 0.78, 0.62);
+    vec3 highCol = vec3(0.99, 0.93, 0.80);
     vec3 col = mix(lowCol, highCol, smoothstep(0.18, 0.84, vUv.y));
 
     float alpha = hazeShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
@@ -138,7 +138,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.137 },
       uIntensity: { value: 0 },
-      uOpacity: { value: 0.24 },
+      uOpacity: { value: 0.36 },
     },
     transparent: true,
     depthWrite: false,

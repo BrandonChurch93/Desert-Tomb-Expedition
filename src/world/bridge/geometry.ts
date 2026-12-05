@@ -684,24 +684,24 @@ export function buildBridgeGeometry(
             : vy <= -7.40
               ? 0.006
               : 0.006 + 0.994 * Math.pow((vy - -7.40) / 3.90, 1.65);
-        // Smooth upper fade above the fire pools into upper masonry (y > 0.40, S06)
+        // Smooth upper fade above the fire pools into upper masonry (y > 0.60, S06)
         const topFactor =
-          vy <= 0.40
+          vy <= 0.60
             ? 1.0
-            : vy >= 3.40
-              ? 0.28
-              : 0.28 + 0.72 * Math.pow((3.40 - vy) / 3.00, 1.55);
-        // Natural falloff toward near threshold so near walls sit at S06 L~21-22 in bridge.fit and W3~9.6 in bridge.test
+            : vy >= 3.80
+              ? 0.62
+              : 0.62 + 0.38 * Math.pow((3.80 - vy) / 3.20, 1.35);
+        // Natural falloff toward near threshold so near walls sit close to S06 L~18-22 in bridge.fit while staying darker than mid walls
         const nearFactor =
           vz <= -60.5
             ? 1.0
             : vz >= -53.5
-              ? 0.20
-              : 0.20 + 0.80 * Math.pow((-53.5 - vz) / 7.0, 1.65);
+              ? 0.38
+              : 0.38 + 0.62 * Math.pow((-53.5 - vz) / 7.0, 1.50);
         // Lower-near chasm corner shadow so bottom-left & bottom-right chasm corners stay deep & near-neutral (S06 r2c0/c1/c3/c4 L~11-17)
         const nearLowDark =
           vz > -61.8 && vy < -1.8
-            ? 1.0 - 0.62 * Math.min(1, (vz + 61.8) / 4.2) * Math.min(1, (-1.8 - vy) / 1.6)
+            ? 1.0 - 0.68 * Math.min(1, (vz + 61.8) / 4.2) * Math.min(1, (-1.8 - vy) / 1.6)
             : 1.0;
         // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
