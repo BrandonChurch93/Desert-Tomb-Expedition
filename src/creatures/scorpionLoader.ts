@@ -353,9 +353,9 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
           uvs[vi * 2] = u;
           uvs[vi * 2 + 1] = v;
           // Earthy brown dust tint (Round 12 Point 5): CIELAB Hue ~48-52 deg, lightness strictly BELOW lit floor beside it
-          colors[vi * 4] = 0.22;
-          colors[vi * 4 + 1] = 0.145;
-          colors[vi * 4 + 2] = 0.080;
+          colors[vi * 4] = 0.29;
+          colors[vi * 4 + 1] = 0.195;
+          colors[vi * 4 + 2] = 0.112;
           colors[vi * 4 + 3] = alpha;
         }
       }
@@ -537,23 +537,23 @@ export async function loadScorpionHeroIntoRig(
   // the shell stays black with broad warm streaks along plate rims & ridges and zero white claw hot spots.
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
-    color: new THREE.Color(0x3a3430),
+    color: new THREE.Color(0x665e56),
     map: albedo,
     normalMap: normal,
     normalScale: new THREE.Vector2(1.20, 1.20),
     aoMap: orm,
-    aoMapIntensity: 0.78,
+    aoMapIntensity: 0.72,
     roughnessMap: orm,
-    roughness: 0.78,
+    roughness: 0.74,
     metalnessMap: orm,
     metalness: 0.0,
     ior: 1.54,
     clearcoat: 0.0,
     clearcoatRoughness: 0.48,
     sheen: 0.0,
-    specularIntensity: 0.95,
-    specularColor: new THREE.Color(0xffe8cc),
-    envMapIntensity: 1.00,
+    specularIntensity: 1.0,
+    specularColor: new THREE.Color(0xffebd0),
+    envMapIntensity: 1.28,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
@@ -567,13 +567,13 @@ export async function loadScorpionHeroIntoRig(
 
   const buildWarmFirelitEnvScene = (): { scene: THREE.Scene; dispose: () => void } => {
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0x020101);
+    envScene.background = new THREE.Color(0x030202);
     const disposables: Array<{ dispose: () => void }> = [];
 
     // Dark sandstone tomb enclosure (keeps shell black between broad warm firelit area reflections)
     const roomGeo = new THREE.BoxGeometry(20, 12, 20);
     const roomMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.025, 0.018, 0.012),
+      color: new THREE.Color().setRGB(0.055, 0.040, 0.026),
       side: THREE.BackSide,
     });
     const roomMesh = new THREE.Mesh(roomGeo, roomMat);
@@ -583,7 +583,7 @@ export async function loadScorpionHeroIntoRig(
     // Broad dim warm firelit sandstone floor bounce
     const floorGeo = new THREE.PlaneGeometry(20, 20);
     const floorMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.32, 0.21, 0.11),
+      color: new THREE.Color().setRGB(0.42, 0.28, 0.15),
     });
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
     floorMesh.rotation.x = -Math.PI * 0.5;
@@ -599,16 +599,16 @@ export async function loadScorpionHeroIntoRig(
       rgb: readonly [number, number, number];
     }> = [
       // Broad warm rear-upper hall bounce (sweeps broad warm streaks along back plate rims & tail keels)
-      { pos: [ 0.0,  4.8, -5.2], rot: [ Math.PI * 0.34, 0, 0], size: [14.0, 4.2], rgb: [1.95, 1.32, 0.72] },
+      { pos: [ 0.0,  4.8, -5.0], rot: [ Math.PI * 0.34, 0, 0], size: [14.5, 4.6], rgb: [3.60, 2.55, 1.48] },
       // Broad dim overhead vault warm glow (lifts back plate median into S09's 24..36 band)
-      { pos: [ 0.0,  5.8,  0.4], rot: [ Math.PI * 0.50, 0, 0], size: [12.0, 8.0], rgb: [0.95, 0.66, 0.38] },
+      { pos: [ 0.0,  5.8,  0.4], rot: [ Math.PI * 0.50, 0, 0], size: [12.5, 8.5], rgb: [2.10, 1.50, 0.88] },
       // Broad firelit left & right sandstone colonnade walls (soft warm flank & leg-knee streaks)
-      { pos: [-9.2,  1.4,  0.0], rot: [0,  Math.PI * 0.50, 0], size: [15.0, 6.0], rgb: [1.15, 0.76, 0.40] },
-      { pos: [ 9.2,  1.4,  0.0], rot: [0, -Math.PI * 0.50, 0], size: [15.0, 6.0], rgb: [1.15, 0.76, 0.40] },
+      { pos: [-9.2,  1.4,  0.0], rot: [0,  Math.PI * 0.50, 0], size: [15.0, 6.2], rgb: [1.55, 1.05, 0.58] },
+      { pos: [ 9.2,  1.4,  0.0], rot: [0, -Math.PI * 0.50, 0], size: [15.0, 6.2], rgb: [1.55, 1.05, 0.58] },
       // Very dim warm front-wall fill (keeps claws black & readable, zero white spots!)
-      { pos: [ 0.0,  2.0,  9.2], rot: [0,  Math.PI,        0], size: [15.0, 5.5], rgb: [0.28, 0.19, 0.11] },
+      { pos: [ 0.0,  2.0,  9.2], rot: [0,  Math.PI,        0], size: [15.0, 5.5], rgb: [0.35, 0.24, 0.14] },
       // Broad rear-lower firelit wall wash
-      { pos: [ 0.0,  0.4, -9.2], rot: [0,  0,              0], size: [15.0, 5.0], rgb: [0.85, 0.56, 0.30] },
+      { pos: [ 0.0,  0.4, -9.2], rot: [0,  0,              0], size: [15.0, 5.0], rgb: [1.20, 0.82, 0.45] },
     ];
     for (const p of panels) {
       const geo = new THREE.PlaneGeometry(p.size[0], p.size[1]);
