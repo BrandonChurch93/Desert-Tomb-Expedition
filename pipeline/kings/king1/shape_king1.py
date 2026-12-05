@@ -28,7 +28,7 @@ ROBE_HEM_FULLER = 0.24                              # how much fuller front to b
 ROBE_DEPTH = 1.0                                    # the robe's depth front to back, of what it was
 NORMAL_EVEN_PASSES18 = 4                              # round 18: passes of evening on the moved skin's normals (half own, half the neighbours' mean each pass)
 LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front, about 36 degrees apart (round 10, by code): ten round, five broad ones in front and five behind them in the gaps
-LEAF_HALF_WIDTH = 0.36                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
+LEAF_HALF_WIDTH = 0.39                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
 LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.52, 1.95           # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
 LEAF_STRAIGHT_TO = 0.40                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
 LEAF_LAYER = 0.060                                   # each leaf of the front row stands this share of the ring inside the one that lies over it
@@ -67,23 +67,24 @@ HEM_TD_OVER_HEIGHT = 0.087                          # T-D (measured, round 13): 
 HEM_CLEAR, HEM_LEAST = 0.012, 0.10                  # metres: the hem clears the instep by this much, and is never lower over the soles than this (round 11: the hem down to the instep; it ended 0.36 m over the soles, above the ankles)
 LID_LINE_AT, LID_UPPER_PROUD, LID_LOWER_BACK = 0.28, 0.0040, 0.0   # the closed lids: where they meet (of the eye's half height under its middle), how far the upper lid stands over the lower, metres
 SHOULDER_SOFT_FROM, SHOULDER_SOFT_STEPS = 0.36, 24    # metres from his middle line where the shoulders' easing begins; its steps
-SHOULDERS_BROADER, ARMS_FULLER = 1.19, 1.24          # round 12 (T-D: slim, the arms slender): 1.14 and 1.24 before. T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
+SHOULDERS_BROADER, ARMS_FULLER = 1.19, 1.50          # round 12 (T-D: slim, the arms slender): 1.14 and 1.24 before. T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
 ARM_OVER, ARM_UNDER = 0.075, -0.022                  # round 17: metres the arm that lies over stands forward, and the one under it back, where they cross (0.035 and -0.01: the wrists stood inside each other)
+ARM_FULL_WRIST19, ARM_FULL_UPPER_LESS19 = 0.80, 0.45   # round 19: the share of the arms' fullness kept at the wrist, and the share lost up the upper arm
 ELBOW_IN = 0.065                                     # round 17 (T-D: wide round shoulders, the upper arms hanging near upright): metres the elbows come in toward the middle line
 ELBOW_DOWN = 0.18                                    # round 13: metres the elbows come down (T-D: the forearms rise about 35 degrees from the elbows and cross in an X at mid-chest; his lay near level at the belly)
 TD_FIST_OUT, FIST_DROP = 0.031, -0.13                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
 FISTS_BACK = 0.05                                    # metres: the fists and the forearms lie this much closer on the chest (in profile they stood a third of a metre before it)
 DISC_FORWARD = 0.21                                  # metres: both discs stand this far before the figure's middle, the shafts leaning back to the shoulders (they stood 0.11 m further forward, before the face, and one hid the mouth from the look view)
 TD_DISC_OUT, TD_DISC_DOWN = 0.110, 0.266             # T-D: a disc's middle from the middle line, and down from the crown's tips, of the height
-HAND_LENGTH, HAND_BEND, WAND_FOOT = 0.150, (0.10, 0.45, 0.0), 0.095   # metres from the wrist's end to the fist's middle; how the hand is bent from the forearm's line (forward, up); how far the wand's foot runs on under the fist's middle
+HAND_LENGTH, HAND_BEND, WAND_FOOT = 0.170, (0.10, 0.45, 0.0), 0.095   # metres from the wrist's end to the fist's middle; how the hand is bent from the forearm's line (forward, up); how far the wand's foot runs on under the fist's middle
 HAND_CUT = 0.225                                     # metres along the skin from the grip: the old hand's triangles nearer than this go (the wrist is at 0.225)
 BAND_LENGTH, BAND_OFF, BAND_NS = 0.056, 0.0004, 28      # round 12: the wrist band: its length along the forearm, how far it stands off the skin's farthest reach, its points round
-BACK_PLATE = 0.100                    # round 16: metres, the length of the hand's back along the fingers' line
+BACK_PLATE = 0.120                    # round 16: metres, the length of the hand's back along the fingers' line
 BACK_PAST_WAND = 0.030                # round 16: metres the back of the hand runs on past the wand to the knuckles
 WRIST_IN_SLEEVE = 0.93                 # round 17: the hand's section at the wrist's end, of the wrist's radius
 FIST_TURN_MAX = np.radians(44)        # round 13: how far the fingers' row turns at the wrist toward the wand's line
 FINGER_SLIM17, KNUCKLE_ARC = 0.93, 0.006     # round 17: the fingers' radius, of round 16's; metres the middle knuckles stand over the outer ones
-FINGER_R, FINGER_PITCH, FIST_THICK, WAND_R_IN_FIST = 0.0215, 0.0400, 0.112, 0.013   # metres (he is twice life size): a finger's radius, the fingers' spacing along the wand, the hand's thickness, the wand's radius in the fist
+FINGER_R, FINGER_PITCH, FIST_THICK, WAND_R_IN_FIST = 0.0260, 0.0480, 0.135, 0.013   # metres (he is twice life size): a finger's radius, the fingers' spacing along the wand, the hand's thickness, the wand's radius in the fist
 HAND_TURN_SHARE = 0.85                                # how much of the handle's turn the hand makes at the wrist (the rest the closed fist takes up)
 # round 15 (addendum 007, Part B: the face starts from the human base's own face, shaped by script): the base figure's face is kept as it was
 # delivered (its lids, nose, lips, cheeks and jaw); only its breadth by row, its rows down the head and the neck are set to T-D's measures. Rounds 11 to
@@ -434,7 +435,8 @@ for k in range(len(grips)):
             cen.append(Pw[mm].mean(0))
     cen = np.array(cen)
     c_ = np.stack([np.interp(dgeo[m], mids, cen[:, i]) for i in range(3)], 1)
-    wa = ss(WRIST_AT, WRIST_AT + 0.08, dgeo[m]) * (0.35 + 0.65 * ss(WRIST_AT + 0.06, ELBOW_AT, dgeo[m])) * (1 - 0.75 * ss(ELBOW_AT + 0.04, ARM_REACH - 0.06, dgeo[m])) * (1 - ss(ARM_REACH - 0.20, ARM_REACH, dgeo[m]))   # (and the fullness fades toward the shoulder, which stood as a ball) round 11: the forearm swelled toward the wrist; it is slim at the wrist and fills toward the elbow
+    # round 19 (T-D at native size: heavy forearms about 0.16 m thick to the wrists, heavy upper arms; his forearms were 0.095 m): the fullness runs to the wrist and keeps more of itself up the upper arm
+    wa = (ARM_FULL_WRIST19 + (1 - ARM_FULL_WRIST19) * ss(WRIST_AT + 0.06, ELBOW_AT, dgeo[m])) * (1 - ARM_FULL_UPPER_LESS19 * ss(ELBOW_AT + 0.04, ARM_REACH - 0.06, dgeo[m])) * (1 - ss(ARM_REACH - 0.20, ARM_REACH, dgeo[m]))   # (and the fullness fades toward the shoulder, which stood as a ball) round 11: the forearm swelled toward the wrist; it is slim at the wrist and fills toward the elbow
     Pw[m] = c_ + ((1 + (ARMS_FULLER - 1) * wa) * (1 - WRIST_SLIM * (1 - ss(WRIST_AT, WRIST_AT + WRIST_SLIM_REACH, dgeo[m]))))[:, None] * (Pw[m] - c_)      # round 15 (T-D: slender wrists): slimmer toward the wrist
     ua_ = (dgeo[m] > ELBOW_AT + 0.06) & (dgeo[m] < ELBOW_AT + 0.16)          # round 12: the upper arm's thickness about its own line, for the report
     log.setdefault('upper_arm_across_m', []).append(float(2 * np.percentile(np.linalg.norm((Pw[m] - c_)[ua_], axis=1), 90)) if ua_.sum() > 5 else None)
@@ -1918,7 +1920,7 @@ ccx = band_mid_x                                                   # the crown s
 for fit_ in range(4):                                              # the ring and the tips' reach are set until the crown's widths over the head's are T-D's
     ring_x = ring_z * band_half_x / BAND_HALF                          # and has the band's own shape in plan
     ax, az = ring_x, ring_z
-    rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=1.0, h=1.0, off=0.5)]   # round 12 (T-D holds): broad leaves that lie over one another into a closed cup, five in front and five behind them in the gaps; round 11 had: one ring of ten, every other leaf a little inside and lower, so each leaf's foot lies under its neighbours' and all ten tips stand apart     # the front row (one leaf faces forward), then the row behind it in the gaps
+    rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=1.0, h=0.975, off=0.5)]   # round 12 (T-D holds): broad leaves that lie over one another into a closed cup, five in front and five behind them in the gaps; round 11 had: one ring of ten, every other leaf a little inside and lower, so each leaf's foot lies under its neighbours' and all ten tips stand apart     # the front row (one leaf faces forward), then the row behind it in the gaps
     leaf_P, leaf_N, leaf_uvw, leaf_I, leaf_id, leaf_mid = [], [], [], [], [], []
     rng_leaf = np.random.default_rng(17)
     nv = 0
@@ -1929,7 +1931,7 @@ for fit_ in range(4):                                              # the ring an
             w0 = 2 * np.pi / LEAVES_PER_ROW * (LEAF_HALF_WIDTH if ri == 0 else LEAF_HALF_WIDTH_BEHIND)          # half width at the foot, 48 degrees (T-D's front leaf); the row's leaves lie over one another
             layer = (min(k, LEAVES_PER_ROW - k) if ri == 0 else max(min(k, LEAVES_PER_ROW - k), min(k + 1, LEAVES_PER_ROW - k - 1)) + 1.2)   # a leaf of the row behind stands inside both leaves it shows between   # round 12: the front leaf lies over its two neighbours, and they over the two behind (T-D)
             layer_h = min(k, LEAVES_PER_ROW - k) if ri == 0 else 0       # the front leaf lies over its two neighbours, and they over the two behind
-            Hl = (TOP_Y - y0) * row['h'] * (1 - 0.01 * max(layer_h - 1, 0))        # T-D: the front leaf's tip is the highest
+            Hl = (TOP_Y - y0) * row['h'] * (1 - 0.045 * min(layer_h, 1))        # T-D: the front leaf's tip is the highest
             u = np.linspace(-1, 1, NU + 1)[None, :].repeat(NT + 1, 0)
             t = np.linspace(0, 1, NT + 1)[:, None].repeat(NU + 1, 1)
             prof = (1 + 0.13 * np.sin(np.pi * np.clip(t / 0.9, 0, 1)) ** 0.8 * (1 - 0.3 * t)) * (1 - np.clip((t - LEAF_STRAIGHT_TO) / (1 - LEAF_STRAIGHT_TO), 0, 1) ** LEAF_ARCH)   # straight sides, then a pointed arch (T-D)
