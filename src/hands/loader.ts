@@ -43,10 +43,10 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
   },
   torch: {
     // Four fingers wrapping cleanly round the 3.16 cm leather grip from behind onto the front, each finger visibly parted, thumb opposing in front
-    f01: [0.88, 0.92, 0.96, 1.00],
-    f02: [1.18, 1.18, 1.16, 1.12],
-    f03: [0.88, 0.90, 0.90, 0.86],
-    thumb: [0.06, 0.30, 0.36, 0.42, 0.36],
+    f01: [0.90, 0.92, 0.96, 1.00],
+    f02: [1.20, 1.18, 1.16, 1.12],
+    f03: [1.10, 0.94, 0.92, 0.88],
+    thumb: [0.18, 0.24, 0.22, 0.36, 0.28],
   },
   prybar: {
     // Mathematically verified contact curls around 2.12 cm cord grip (0 mm gap, 0 mm interpenetration)
@@ -135,12 +135,12 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
         // Cool neutral-slate tint offsets #ff9838 firelight so weathered skin reads less saturated with clear knuckles, tendons, nails & dark inter-finger creases
-        color: new THREE.Color('#84a0c4'),
+        color: new THREE.Color('#7092c2'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.10, 1.10),
+        normalScale: new THREE.Vector2(1.35, 1.35),
         aoMap: orm,
-        aoMapIntensity: 1.45,
+        aoMapIntensity: 1.65,
         roughnessMap: orm,
         roughness: 0.90,
         metalnessMap: orm,

@@ -673,29 +673,44 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
 
 
 def make_worn_metal_edge_mat(name="mat_worn_steel_edge"):
-    """Bright scraped bare-steel streaks along the outer gooseneck bevel & claw tine tips (T-B)."""
+    """Bright scraped bare-steel blended organically into dark hammered iron along the outer gooseneck bevel & claw tine tips (T-B)."""
     mat, nt, bsdf = _new_mat(name)
     pos = _obj_coords(nt)
 
-    noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 72.0
-    noise.inputs["Detail"].default_value = 8.0
-    nt.links.new(pos, noise.inputs["Vector"])
+    # Anisotropic directional scrape noise so scraped steel tapers irregularly into dark forged iron (no hard silver-sock edge!)
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Scale"].default_value = (12.0, 65.0, 18.0)
+    nt.links.new(pos, mapping.inputs["Vector"])
 
-    # Bright cool scraped steel with fine directional scratch breakup (T-B)
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 3.2
+    noise.inputs["Detail"].default_value = 9.0
+    noise.inputs["Roughness"].default_value = 0.65
+    nt.links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
+
+    # Mix dark forged charcoal iron (0.04, 0.044, 0.052) into bright scraped bare steel (0.58, 0.61, 0.66)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.24
-    ramp.color_ramp.elements[0].color = (0.36, 0.39, 0.44, 1.0)
-    ramp.color_ramp.elements[1].position = 0.66
-    ramp.color_ramp.elements[1].color = (0.86, 0.89, 0.94, 1.0)
+    ramp.color_ramp.elements[0].position = 0.34
+    ramp.color_ramp.elements[0].color = (0.042, 0.046, 0.054, 1.0)
+    e_mid = ramp.color_ramp.elements.new(0.56)
+    e_mid.color = (0.24, 0.26, 0.30, 1.0)
+    ramp.color_ramp.elements[2].position = 0.78
+    ramp.color_ramp.elements[2].color = (0.62, 0.65, 0.70, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.96
-    bsdf.inputs["Roughness"].default_value = 0.14
+    bsdf.inputs["Metallic"].default_value = 0.94
+
+    r_map = nt.nodes.new("ShaderNodeMapRange")
+    r_map.inputs["From Min"].default_value = 0.34
+    r_map.inputs["From Max"].default_value = 0.78
+    r_map.inputs["To Min"].default_value = 0.48
+    r_map.inputs["To Max"].default_value = 0.16
+    nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
+    nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.20
+    bump.inputs["Strength"].default_value = 0.26
     bump.inputs["Distance"].default_value = 0.0008
     nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
@@ -1397,7 +1412,10 @@ def build_prybar_mesh():
                 sn = (s + 1) % n_sides
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
                 if m_idx == 99:
-                    # Bright scraped bare-steel bevel along outer gooseneck crest & chamfer (T-B)
+                    # Bright scraped bare-steel bevel strictly along outer gooseneck crest (T-B)
+                    f.material_index = 1 if s in (2, 3) else 0
+                elif m_idx == 97:
+                    # Bright scraped bare-steel bevel along front/outer tine tip facets (no full-wrap silver sock!)
                     f.material_index = 1 if s in (1, 2, 3, 4) else 0
                 elif m_idx == 98:
                     f.material_index = 0
@@ -1427,7 +1445,7 @@ def build_prybar_mesh():
                 prong_pts.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u))
                 psx.append(a[3] + (b[3] - a[3]) * u)
                 psy.append(a[4] + (b[4] - a[4]) * u)
-                pm.append(1 if ci >= len(ctrl_p) - 2 else 98)
+                pm.append(97 if (ci == len(ctrl_p) - 2) else 98)
         prong_pts.append((ctrl_p[-1][0], ctrl_p[-1][1], ctrl_p[-1][2]))
         psx.append(ctrl_p[-1][3])
         psy.append(ctrl_p[-1][4])
