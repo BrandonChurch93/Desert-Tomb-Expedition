@@ -362,8 +362,8 @@ export async function mountSheetScene(
       scene.add(flameLight);
     }
 
-    camera.position.set(0.02, 0.135, 0.68);
-    camera.lookAt(-0.01, 0.098, 0.0);
+    camera.position.set(0.01, 0.155, 0.78);
+    camera.lookAt(-0.02, 0.125, 0.0);
   } else {
     const prybarSpec = HERO_TOOL_SPECS.find((s) => s.id === 'prybar')!;
     const loadedPrybar = await loadHeroTool(prybarSpec);

@@ -30,10 +30,10 @@ const FRAG_MARK = '#include <opaque_fragment>';
 
 /**
  * Share of the light that reaches the skin of the hand holding the torch. The flame burns above the iron basket
- * and the basket shades the fist under it; the point light that stands in for the flame knows no basket, so the
- * hands take this share of it instead. Re-tuned in Round 13 for the ruled 16 cd / 11.5 m / decay 2.0 torch.
+ * and the basket shades the fist under it; raised in Round 28 (0.16 -> 0.46) so the back of the left hand and
+ * sleeve cuff actually catch warm light from the ruled 16 cd / 11.5 m / decay 2.0 flame right above them.
  */
-export const HANDS_UNDER_BASKET_SHARE = 0.16;
+export const HANDS_UNDER_BASKET_SHARE = 0.46;
 
 /** The same for the tools carried beside the flame (basket, shaft, blade), re-tuned at 16 cd / 11.5 m / decay 2.0. */
 export const TOOLS_BESIDE_FLAME_SHARE = 0.26;
@@ -49,7 +49,7 @@ export const TORCH_BOUNCE_MAX_SHARE = 0.25;
  * - bounceGain: restrained sleeve & floor bounce (strictly <= 0.25 of the lit-side single-light contribution).
  */
 export const TORCH_HEAD_BURN_GAIN = 0.0;
-export const HANDS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.032;
+export const HANDS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.055;
 export const TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.045;
 
 export type TorchSelfLightRole = 'none' | 'hand' | 'tool' | 'torch';
@@ -226,9 +226,9 @@ void main() {`,
       float shaftMask = 1.0 - smoothstep(0.134, 0.140, vTorchSelfLocalPos.y);
       // Keep the rolled rim darker than the short dull brass collar ring (no pale-cream rim blowout under direct flame)
       outgoingLight *= mix(1.0, 0.28, rimMask);
-      // Flame-from-above directional falloff: upper turns catch stronger flame light, lower turns & folds fall off
-      float headFalloff = 0.54 + 1.02 * smoothstep(0.170, 0.258, vTorchSelfLocalPos.y);
-      outgoingLight += baseAlb * headMask * topWrap * camShade * headFalloff * 1.52 * vec3(1.0, 0.78, 0.48);
+      // Flame-from-above directional falloff: upper turns catch stronger warm flame light, lower turns & folds fall off
+      float headFalloff = 0.56 + 1.08 * smoothstep(0.170, 0.258, vTorchSelfLocalPos.y);
+      outgoingLight += baseAlb * headMask * topWrap * camShade * headFalloff * 1.65 * vec3(1.0, 0.68, 0.34);
       // Short brass collar ring: dull brushed brass diffuse + crisp flame-glint specular highlight (T-A L* med 38.9, p90 73.7, C* 25.6)
       vec3 vDir = normalize(vViewPosition);
       vec3 lFlameV = normalize(vec3(0.10, 0.86, 0.50));
