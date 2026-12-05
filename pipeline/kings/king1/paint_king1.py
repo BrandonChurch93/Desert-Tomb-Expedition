@@ -20,18 +20,21 @@ HEIGHT = 3.5
 TD_PITCH_OVER_HEIGHT = 0.0545       # T-D: one lapis band and one gold band, at the robe's middle line, over the whole height
 LAPIS_SRGB8 = (9, 42, 120)          # the stone's own colour (the old map held T-D's lit pixel, 26/25/64, which the hall's warm light takes to black; S08 shows a full blue)
 LAPIS_ROUGH8 = 112                   # the stone polished but not wet (it stood at 87 and took a pale sheen from the fire)
-GOLD_TINT = (0.96, 0.97, 0.74)        # nearer yellow: at gallery.look the gold's green over red stood at 0.44-0.54 where the LOOK key has 0.52-0.58 and T-D 0.65 (round 8 had it at 1.0, 0.87, 0.68: orange copper)
+GOLD_TINT = (0.93, 0.975, 0.80)        # nearer yellow: at gallery.look the gold's green over red stood at 0.44-0.54 where the LOOK key has 0.52-0.58 and T-D 0.65 (round 8 had it at 1.0, 0.87, 0.68: orange copper)
 ROBE_GOLD_DEEPER = (0.97, 0.93, 0.77)   # the robe's gold bands, a little deeper than the body's gold (they stood cream under the fire in gallery.test)
-GOLD_ROUGH_ADD8 = 6                  # the planes that face the fire take a brighter light
+WEAR_BRIGHT, RECESS_DARK = 0.13, 0.80      # round 11: the high points rubbed brighter; how brown the recesses go
+SCRATCH_SETS, SCRATCH_PITCH, SCRATCH_TONE, SCRATCH_ROUGH = 7, 0.0045, 0.05, 0.05   # fine scratches: directions, metres between lines, their tone and their roughness
+GOLD_ROUGH_ADD8 = 0                  # the planes that face the fire take a brighter light
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
 LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0030   # metres under the eye's middle where the lids meet, and the line's half width
-LID_LINE = 0.85                      # the closed lids' meeting line, how brown
+BROW_LINE, EYE_EDGE = 0.62, 0.60    # round 11: how brown the cut under the brow and the eye's edge under its lids go
+LID_LINE = 0.0                       # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
-HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.024, 0.017, 0.0009   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
-HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.45, 0.07, 0.06    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
+HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00033   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
+HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.45, 0.035, 0.03    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
 LEAVES_ROW, LEAF_SHADE = 5, 0.5      # leaves in a row of the crown; how much of its light a leaf loses right beside the edge of the leaf that lies over it
 EYE_ROUGHER8 = 6                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
 BAND_PROUD_MM, BEVEL_MM = 4.5, 12.0   # the gold bands' step above the stone and the bevel's width
@@ -216,16 +219,33 @@ grain = waves(Pg, 22, n=16, lo=0.02, hi=0.10)
 a = alb[rows, cols].astype(float)
 brown = np.array([112.0, 74.0, 34.0])
 patch = np.clip(waves(Pg, 23, n=12, lo=0.07, hi=0.30) * 1.6 - 0.25, 0, 1)                 # tarnish in slow patches
-k_dark = np.clip(0.68 * cp ** 0.8 + 0.22 * patch, 0, 0.85)
+k_dark = np.clip(RECESS_DARK * cp ** 0.8 + 0.20 * patch, 0, 0.88)
 k_dark = np.where(head_t, np.minimum(k_dark, FACE_CREASE_CAP), k_dark)
 a_new = a * (1 - k_dark[:, None]) + brown[None] * k_dark[:, None] * 0.75
-a_new *= (1 + 0.11 * tone + 0.03 * grain + 0.07 * cn)[:, None]
+a_new *= (1 + 0.11 * tone + 0.03 * grain + WEAR_BRIGHT * cn)[:, None]
+# round 11 (T-D: polished, darker in the recesses, fine scratches, wear on the high points): fine scratches laid by each texel's place, in a few
+# directions, each a thin bright or dull hair; the high points are rubbed brighter and smoother
+rng_s = np.random.default_rng(57)
+scr = np.zeros(len(Pg))
+for _ in range(SCRATCH_SETS):
+    d1 = rng_s.normal(size=3)
+    d1 /= np.linalg.norm(d1)
+    d2 = np.cross(d1, rng_s.normal(size=3))
+    d2 /= np.linalg.norm(d2)
+    u1, u2 = Pg @ d1, Pg @ d2
+    line = np.floor(u2 / SCRATCH_PITCH)
+    hsh = np.modf(np.sin(line * 12.9898 + _ * 7.1) * 43758.5453)[0]
+    onl = (np.abs(hsh) < 0.16) * np.exp(-0.5 * (((u2 / SCRATCH_PITCH) % 1.0 - 0.5) / 0.11) ** 2)       # one line in six carries a scratch
+    seg = np.sin(u1 / (0.05 + 0.10 * np.abs(hsh)) + 40 * hsh) > 0.2                                        # broken along its length
+    scr += onl * seg * np.sign(hsh + 0.07)
+scr = np.clip(scr, -1, 1)
+a_new *= (1 + SCRATCH_TONE * scr)[:, None]
 a_new *= np.array(GOLD_TINT)[None]
 o = orm[rows, cols].astype(float)
 o_new = o.copy()
 o_new[:, 0] *= 1 - np.where(head_t, 0.15, 0.40) * cp
 o_new[head_t, 0] = np.maximum(o_new[head_t, 0], 150)
-o_new[:, 1] += GOLD_ROUGH_ADD8 + 255 * (0.20 * cp - 0.06 * cn + 0.05 * tone + 0.02 * grain + 0.10 * patch)
+o_new[:, 1] += GOLD_ROUGH_ADD8 + 255 * (0.22 * cp - 0.09 * cn + 0.04 * tone + 0.015 * grain + 0.09 * patch + SCRATCH_ROUGH * np.abs(scr))
 # hammered and worn (T-D, round 10: the gold was one smooth gloss): shallow dishes side by side, each a hammer's blow, laid by each texel's place on the
 # figure; the ridges between them are rubbed bright and the dishes' floors are a little duller and darker
 rng_h = np.random.default_rng(31)
@@ -259,6 +279,19 @@ worn = np.clip(1 - h0, 0, 1) ** 2                                             # 
 a_new *= (1 + HAMMER_TONE * (worn - 0.35))[:, None]
 o_new[:, 1] += 255 * HAMMER_ROUGH * (0.35 - worn)
 log['hammer'] = {'blows': int(len(blows)), 'pitch_m': HAMMER_PITCH, 'dish_radius_m': HAMMER_R, 'depth_m': HAMMER_DEPTH, 'on_face': HAMMER_ON_FACE, 'steepest_deg': float(np.degrees(np.arctan(2 * HAMMER_DEPTH / HAMMER_R)))}
+# round 11: the brow's cut line reads dark from far off (T-D: a cut brow line)
+bz_, bdy_, eh_ = g['brow_z'] * s, g['brow_dy'] * s, g['eye_half'] * s
+e5 = prims[5]['POSITION']
+brow_w = np.zeros(len(Pg))
+for sgn in (-1, 1):
+    ecm = e5[np.sign(e5[:, 2] - float(g['cz'])) == sgn].mean(0)
+    zr = sgn * (Pg[:, 2] - ecm[2])
+    dyb = Pg[:, 1] - (ecm[1] + np.interp(zr, bz_, bdy_))
+    ends = np.clip((zr - bz_[0] + 0.012 * s) / (0.016 * s), 0, 1) * np.clip((bz_[-1] + 0.01 * s - zr) / (0.03 * s), 0, 1)
+    brow_w = np.maximum(brow_w, np.exp(-0.5 * ((dyb + 0.0060 * s) / (0.0042 * s)) ** 2) * ends * head_t * (Pg[:, 0] > ecm[0] - 0.02 * s))
+a_new = a_new * (1 - BROW_LINE * brow_w[:, None]) + brown[None] * 0.55 * BROW_LINE * brow_w[:, None]
+o_new[:, 1] += 40 * brow_w
+log['brow_line_texels'] = int((brow_w > 0.5).sum())
 alb[rows[metal], cols[metal]] = np.clip(a_new[metal], 0, 255).astype(np.uint8)
 orm[rows[metal], cols[metal]] = np.clip(o_new[metal], 0, 255).astype(np.uint8)
 gold_srgb = np.median(a[metal], 0)
@@ -288,6 +321,13 @@ for sgn in (-1, 1):
     if me.sum() > 10:
         wl = np.exp(-0.5 * ((ev[me, 1] - (eye_c[sgn][1] - LID_LINE_DOWN)) / LID_LINE_HALF) ** 2) * LID_LINE
         alb[er[me], ec[me]] = np.clip(alb[er[me], ec[me]] * (1 - wl[:, None]) + brown[None] * 0.75 * wl[:, None], 0, 255).astype(np.uint8)
+for sgn in (-1, 1):
+    me = np.sign(ev[:, 2] - float(g['cz'])) == sgn
+    if me.sum() > 10:
+        ecm = e5[np.sign(e5[:, 2] - float(g['cz'])) == sgn].mean(0)
+        el_ = np.hypot((ev[me, 1] - ecm[1]) / eh_[0], (ev[me, 2] - ecm[2]) / eh_[1])
+        we = np.clip((el_ - 0.70) / 0.30, 0, 1) ** 1.5 * EYE_EDGE                 # the ball goes dark toward its edge, under the lids: an almond with a clear outline
+        alb[er[me], ec[me]] = np.clip(alb[er[me], ec[me]] * (1 - we[:, None]) + brown[None] * 0.55 * we[:, None], 0, 255).astype(np.uint8)
 log['eye_ball_triangles'] = int(ball_t.sum())
 log['eye_texels_made_gold'] = int(len(er))
 gold_orm_med = np.median(o[metal], 0)
@@ -339,7 +379,7 @@ for r_ in range(1, int(rank.max()) + 1):
     if over.any() and under.any():
         d_ = cKDTree(LP[over]).query(LP[under])[0]
         shade[under] = 1 - LEAF_SHADE * (1 - np.clip((d_ - 0.02) / 0.06, 0, 1)) ** 1.5
-lr, lc, lval, _ = raster(L_uv1, g['LI'], np.concatenate([feat, shade[:, None], Lid[:, None].astype(float)], 1), LRES, expand=2.5)
+lr, lc, lval, _ = raster(L_uv1, g['LI'], np.concatenate([feat, shade[:, None], Lid[:, None].astype(float), g['LN']], 1), LRES, expand=2.5)
 l_part = np.round(lval[:, 5]).astype(int)                        # which leaf or added part a texel of the light sheets belongs to
 ex_src = g['ex_src']                                             # round 11: the added parts (the new discs, ...) take the mean light of the old part they stand for
 leaf_shade = np.clip(lval[:, 4:5].astype(np.float64), 0, 1)
@@ -427,9 +467,18 @@ for sh in sheets['sheets']:
     img = np.asarray(Image.open(BASE + '/' + sh['file']).convert('RGBA')).copy()
     lin = rgbm_decode(img, meta['range'])
     leaf = (lin[opx[nb, 1], opx[nb, 0]] * wgt[..., None]).sum(1) * leaf_shade
-    for eid in np.unique(ex_src[:, 0]):
-        sp = np.clip((ex_src[ex_src[:, 0] == eid, 1:] * LRES).astype(int), 0, LRES - 1)
-        leaf[l_part == int(eid)] = lin[sp[:, 1], sp[:, 0]].mean(0)
+    for eid in np.unique(ex_src[:, 0]):                            # an added part: each texel takes the old part's light where the old part faced the same way
+        src = ex_src[ex_src[:, 0] == eid]
+        sp = np.clip((src[:, 1:3] * LRES).astype(int), 0, LRES - 1)
+        s_lin = lin[sp[:, 1], sp[:, 0]]
+        cx_, cy_ = cells[int(eid)]
+        own = rgbm_encode(s_lin.mean(0)[None], meta['range'])[0]
+        img[cy_:cy_ + CH, cx_:cx_ + CW] = own                     # the part's whole cell first, so that no texel of it is left bare
+        m_ = l_part == int(eid)
+        nt_e = lval[m_, 6:9].astype(np.float64)
+        nt_e /= np.maximum(np.linalg.norm(nt_e, axis=1, keepdims=True), 1e-9)
+        w_e = np.clip(nt_e @ src[:, 3:6].T, 0, 1) ** 3 + 1e-3
+        leaf[m_] = (w_e @ s_lin) / w_e.sum(1, keepdims=True)
     rob = (lin[rr, rc][rnb] * rw[..., None]).sum(1)
     hown = lin[hr, hc]
     href = (hown[hnb] * hw[..., None]).sum(1)

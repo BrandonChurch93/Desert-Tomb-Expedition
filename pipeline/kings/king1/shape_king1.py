@@ -5,7 +5,7 @@
 <base dir> holds the files of public/assets/gallery/bay1/ as they are on main; <out dir> gets king_left1.glb and
 geom.npz (what the map step needs). Figures marked T-D were read from the design sheet by code (measure_td.py).
 """
-import sys
+import os, sys
 import numpy as np
 from k1lib import load_glb, save_glb, weld, components, smooth_normals, occupancy
 
@@ -26,21 +26,24 @@ ROBE_HEM_WIDER = 0.12                               # and how much wider across
 ROBE_HEM_FULLER = 0.24                              # how much fuller front to back the robe is made at its hem than at its top
 ROBE_DEPTH = 1.0                                    # the robe's depth front to back, of what it was
 LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front, about 36 degrees apart (round 10, by code): ten round, five broad ones in front and five behind them in the gaps
-LEAF_HALF_WIDTH = 0.47                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
-LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.45, 1.55           # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
+LEAF_HALF_WIDTH = 0.36                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
+LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.34, 1.45           # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
 LEAF_STRAIGHT_TO = 0.08                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
 LEAF_LAYER = 0.08                                    # each leaf of the front row stands this share of the ring inside the one that lies over it
 TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.04, 1.40   # T-D: the crown's width over the head's, at its foot (measure_td.py) and across its outer tips (round 10, read off the sheet by eye: 1.38 of the foot; measure_td.py's 1.26 was taken at the top rows, where the outer leaves' tips are not)
 FEET_GROW = (1.28, 1.16, 1.42)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
 BEAD_GROW = 1.35
 WRIST_AT, ELBOW_AT, ARM_REACH = 0.225, 0.575, 0.85   # metres along the skin from a fist: the wrist, the elbow, and where the arm ends at the shoulder
-EAR_ROOT, EAR_KEEP = 0.200, 0.60                     # metres from the middle line where an ear begins; how much of its standing-out is kept
+EAR_ROOT, EAR_KEEP = 0.200, 0.72                     # metres from the middle line where an ear begins; how much of its standing-out is kept
 JAW_ROUNDER = 1.00                                   # the lower face, across
 NECK_SHORTER, NECK_SLIMMER = 0.02, 0.88              # round 10: the head sat low on the shoulders (the chin 0.25 of the height down, the shoulders at 0.28); T-D: chin 0.236, the collar's top 0.268
 SHOULDERS_SQUARER = 0.08                             # metres the shoulders' points rise: T-D's shoulder line is level (0.133 of the height each side at 0.295 down); his fell 0.045 of the height from the neck to the arm
 # T-D's head by its outline (round 10): half widths of the skull without the ears, in metres, at heights of his own face (y); the jaw closes to the chin and the neck is 0.113 m each side
 HEAD_Y = (0.154, 0.07, -0.0175, -0.0875, -0.1435, -0.175)
-HEAD_HALF = (0.176, 0.167, 0.159, 0.138, 0.117, 0.113)
+HEAD_HALF = (0.182, 0.178, 0.171, 0.151, 0.124, 0.113)   # round 11: T-D's head is 0.104 of the height across without the ears (his stood at 0.1006), the cheeks rounder
+BROW_Z, BROW_DY = (-0.052, -0.030, 0.0, 0.030, 0.060, 0.092), (0.027, 0.033, 0.0375, 0.0375, 0.031, 0.019)   # the brow's lower edge over an eye: metres across from the eye's middle (toward the temple), metres over it
+BROW_PROUD, BROW_CUT, LID_RIM = 0.0060, 0.0030, 0.0030   # metres: the brow stands proud as a band; the line cut under it; the lids' rim round the eye
+MOUTH_WIDER, LIP_FULLER, LIP_LINE_IN, CHEEK_ROUNDER = 1.14, (0.0045, 0.0055), 0.0035, 0.009   # the mouth across; metres the upper and the lower lip come forward; the line between them pressed in; the cheeks
 NECK_HALF = 0.113
 FACE_SHORTER = 0.94                                  # the face from the band to the chin, of what it was (T-D: 0.083 of the height; his was 0.094)
 HEAD_BACK_IN = 0.80                                  # the back of the skull, of its depth behind the ears
@@ -54,11 +57,15 @@ TD_FIST_OUT, FIST_DROP = 0.045, -0.03                # T-D: a fist's middle, of 
 FISTS_BACK = 0.05                                    # metres: the fists and the forearms lie this much closer on the chest (in profile they stood a third of a metre before it)
 DISC_FORWARD = 0.21                                  # metres: both discs stand this far before the figure's middle, the shafts leaning back to the shoulders (they stood 0.11 m further forward, before the face, and one hid the mouth from the look view)
 TD_DISC_OUT, TD_DISC_DOWN = 0.110, 0.266             # T-D: a disc's middle from the middle line, and down from the crown's tips, of the height
+HAND_LENGTH, HAND_BEND, WAND_FOOT = 0.150, (0.10, 0.45, 0.0), 0.15   # metres from the wrist's end to the fist's middle; how the hand is bent from the forearm's line (forward, up); how far the wand's foot runs on under the fist's middle
+HAND_CUT = 0.225                                     # metres along the skin from the grip: the old hand's triangles nearer than this go (the wrist is at 0.225)
+FINGER_R, FINGER_PITCH, FIST_THICK, WAND_R_IN_FIST = 0.0235, 0.041, 0.108, 0.013   # metres (he is twice life size): a finger's radius, the fingers' spacing along the wand, the hand's thickness, the wand's radius in the fist
 HAND_TURN_SHARE = 0.85                                # how much of the handle's turn the hand makes at the wrist (the rest the closed fist takes up)
 COLLAR_TOP_DOWN = 0.47                               # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
 COLLAR_START_SINK = 0.05                              # metres the collar's inner edge may lie under that level where the shoulder's own skin is lower
 COLLAR_STEEPER_BEHIND = 18.0                          # degrees more it may fall over the shoulders' edge and the back (it stood off the shoulder's fall as a lip)
-COLLAR_LIFT, COLLAR_FLATTEST, COLLAR_STEEPEST = 0.012, 2.0, 68.0   # metres it clears the skin by; its slope's limits in degrees under the level
+COLLAR_RELIEF = 0.22                                  # round 11: how much of the bands' own relief is kept (it stood off the chest as a plate with a thick edge and tubes in the outer band)
+COLLAR_LIFT, COLLAR_FLATTEST, COLLAR_STEEPEST = 0.006, 2.0, 68.0   # metres it clears the skin by; its slope's limits in degrees under the level
 COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.25, 0.0, 0.75   # T-D (round 10): a round collar, the same breadth all round: to 0.11 of the height at the shoulders and 0.335 of the height down at the front; no V
 TD_ROBE_TOP_DOWN = 0.455                             # T-D: the robe's top edge, down from the crown's tips, of the height
 
@@ -302,6 +309,15 @@ A_ = coo_matrix((np.linalg.norm(Pw[ew[:, 0]] - Pw[ew[:, 1]], axis=1), (ew[:, 0],
 geo = []
 for gp in grips:
     seeds = np.where(mainw & (np.linalg.norm(Pw - gp, axis=1) < 0.07))[0]
+    # round 11: only the hand's own skin. The wrists are crossed, and the other arm's wrist lay inside that ball too: its forearm was then counted to this
+    # hand, moved with it and cut with it. The seeds are the largest joined piece of skin in the ball.
+    in_ball = np.zeros(nw_, bool)
+    in_ball[seeds] = True
+    eb = ew[in_ball[ew[:, 0]] & in_ball[ew[:, 1]]]
+    lab_b = components(eb.reshape(-1, 2)[:, [0, 1, 1]], nw_)
+    cnt_b = np.bincount(lab_b[seeds], minlength=nw_)
+    seeds = seeds[lab_b[seeds] == cnt_b.argmax()]
+    log.setdefault('hand_seeds', []).append({'in_ball': int(in_ball.sum()), 'own_piece': int(len(seeds))})
     geo.append(dijkstra(A_, indices=seeds, min_only=True))
 geo = np.array(geo)
 arm_of = np.where(geo.min(0) < ARM_REACH, geo.argmin(0), -1)          # which arm a welded vertex belongs to (-1: none)
@@ -356,7 +372,7 @@ for k in range(len(grips)):
             cen.append(Pw[mm].mean(0))
     cen = np.array(cen)
     c_ = np.stack([np.interp(dgeo[m], mids, cen[:, i]) for i in range(3)], 1)
-    wa = ss(WRIST_AT, WRIST_AT + 0.08, dgeo[m]) * (0.35 + 0.65 * ss(WRIST_AT + 0.06, ELBOW_AT, dgeo[m])) * (1 - ss(ARM_REACH - 0.20, ARM_REACH, dgeo[m]))   # round 11: the forearm swelled toward the wrist; it is slim at the wrist and fills toward the elbow
+    wa = ss(WRIST_AT, WRIST_AT + 0.08, dgeo[m]) * (0.35 + 0.65 * ss(WRIST_AT + 0.06, ELBOW_AT, dgeo[m])) * (1 - 0.75 * ss(ELBOW_AT + 0.04, ARM_REACH - 0.06, dgeo[m])) * (1 - ss(ARM_REACH - 0.20, ARM_REACH, dgeo[m]))   # (and the fullness fades toward the shoulder, which stood as a ball) round 11: the forearm swelled toward the wrist; it is slim at the wrist and fills toward the elbow
     Pw[m] = c_ + (1 + (ARMS_FULLER - 1) * wa[:, None]) * (Pw[m] - c_)
 
 
@@ -376,7 +392,7 @@ def rot_part(a, b, share):
 
 # the fists apart, each on the chest toward the other shoulder; the handles short; the discs outside the shoulders at the chin's height
 log['fans']['placed'] = []
-new_discs = []
+new_discs, new_hands = [], []
 front_arm = int(np.argmax([gp[0] for gp in grips2]))
 for k, (stick_c, disc_c, a_old) in enumerate(fan_parts):
     F = grips2[k]
@@ -400,8 +416,20 @@ for k, (stick_c, disc_c, a_old) in enumerate(fan_parts):
     al = q @ a_old
     perp = q - al[:, None] * a_old
     Lnew = np.linalg.norm(D2 - F2) - 0.93 * Rd
-    al2 = np.where(al > 0, al * Lnew / al.max(), np.maximum(al, -0.075))
-    G[ms] = F2 + al2[:, None] * dirn + perp @ Rf.T
+    # round 11: the fist is set by the wrist, as T-D's: the hand runs on from the forearm, bent up a little at the wrist, its back to the front; the wand is laid
+    # through the fist's middle to its disc and its foot comes out at the heel of the hand
+    ring = mainw & (arm_of == k) & (dgeo > HAND_CUT - 0.01) & (dgeo < HAND_CUT + 0.04)
+    S_ = Pw[ring].mean(0)
+    E_ = Pw[mainw & (arm_of == k) & (dgeo > HAND_CUT + 0.12) & (dgeo < HAND_CUT + 0.18)].mean(0)
+    f_ = (S_ - E_) / np.linalg.norm(S_ - E_)
+    u_dir = f_ + np.array(HAND_BEND)
+    u_dir /= np.linalg.norm(u_dir)
+    C_ = S_ + HAND_LENGTH * u_dir
+    dirn2 = (D2 - C_) / np.linalg.norm(D2 - C_)
+    new_hands.append((k, C_, dirn2, S_, float(np.median(np.linalg.norm(Pw[ring] - S_, axis=1)))))
+    Lnew = np.linalg.norm(D2 - C_) - 0.93 * Rd
+    al2 = np.where(al > 0, al * Lnew / al.max(), al * WAND_FOOT / max(-al.min(), 1e-6))
+    G[ms] = C_ + al2[:, None] * dirn2 + perp @ rot_to(a_old, dirn2).T
     G[md] = D2 + (G[md] - Dc)
     new_discs.append((D2.copy(), float(Rd), gold['TEXCOORD_1'][md].copy(), disc_c))
     log['fans']['placed'].append({'fist': F2.tolist(), 'disc_centre': D2.tolist(), 'handle_m': float(Lnew), 'hand_turn_deg': float(np.degrees(np.arccos(np.clip(a_old @ dirn, -1, 1))) * HAND_TURN_SHARE),
@@ -432,8 +460,110 @@ for D2, Rd, src_uv1, _ in new_discs:
     bad = (fn_ * (Xf[tri].mean(1) - inner[tri].mean(1))).sum(1) < 0
     tri[bad] = tri[bad][:, [0, 2, 1]]
     uvw = np.stack([0.9 * (Xf[:, 2] - D2[2]) / Rd, 0.65 + 0.25 * (Xf[:, 1] - D2[1]) / Rd, np.ones(len(Xf))], 1)
-    extras.append((Xf, tri, uvw, src_uv1))
+    extras.append((Xf, tri, uvw, np.concatenate([src_uv1, np.tile([1.0, 0.0, 0.0], (len(src_uv1), 1))], 1)))
 log['fans']['new_discs'] = {'count': len(new_discs), 'across_m': float(2 * new_discs[0][1]), 'rim_bead_radius_m': DISC_RIM, 'plate_thickness_m': 2 * DISC_PLATE, 'triangles_each': int(len(extras[0][1]))}
+# round 11: the fists are built anew. The delivered hands' fingers lay nearly straight round the handles, as stacked rolls, and no filling closed them.
+# Each fist is a closed hand by code: the back of the hand from the wrist to the knuckles, four fingers curled round the wand side by side, the thumb laid
+# over the first finger. The old hand's triangles beyond the wrist go; the new hand stands over the wrist's end.
+def _tube(cen, rad, helper, ns=10):
+    """A round tube along a line of middles with rounded ends: points, triangles and the middle each point belongs to."""
+    cen, rad = np.asarray(cen, float), np.asarray(rad, float)
+    tg = np.gradient(cen, axis=0)
+    tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-12)
+    q = (0.55, 0.85, 0.999)
+    c2 = [cen[0] - tg[0] * rad[0] * q_ for q_ in q[::-1]] + list(cen) + [cen[-1] + tg[-1] * rad[-1] * q_ for q_ in q]
+    r2 = [rad[0] * np.sqrt(1 - q_ * q_) for q_ in q[::-1]] + list(rad) + [rad[-1] * np.sqrt(1 - q_ * q_) for q_ in q]
+    t2 = [tg[0]] * 3 + list(tg) + [tg[-1]] * 3
+    X, M = [], []
+    for c_, r_, t_ in zip(c2, r2, t2):
+        b1 = helper - (helper @ t_) * t_
+        b1 /= np.linalg.norm(b1)
+        b2 = np.cross(t_, b1)
+        an = np.arange(ns) / ns * 2 * np.pi
+        X.append(c_ + r_ * (np.cos(an)[:, None] * b1 + np.sin(an)[:, None] * b2))
+        M.append(np.tile(c_, (ns, 1)))
+    X, M = np.concatenate(X), np.concatenate(M)
+    idx = np.arange(len(X)).reshape(-1, ns)
+    a_, b_, c_, d_ = idx[:-1], idx[1:], np.roll(idx[1:], -1, axis=1), np.roll(idx[:-1], -1, axis=1)
+    tri = np.concatenate([np.stack([a_.ravel(), b_.ravel(), c_.ravel()], 1), np.stack([a_.ravel(), c_.ravel(), d_.ravel()], 1)])
+    return X, tri, M
+
+
+def _block(mid, axes, half, e1=0.55, e2=0.55, nu=20, nv=12, taper=(0.0, 0.0)):
+    """A rounded block (a superellipsoid) on three axes."""
+    th = np.linspace(-np.pi / 2, np.pi / 2, nv + 1)[:, None]
+    ph = (np.arange(nu) / nu * 2 * np.pi)[None, :]
+    f = lambda v, e: np.sign(v) * np.abs(v) ** e
+    L = np.stack([f(np.cos(th), e1) * f(np.cos(ph), e2), f(np.cos(th), e1) * f(np.sin(ph), e2), f(np.sin(th), e1) * np.ones_like(ph)], -1).reshape(-1, 3)
+    L[:, 1] *= 1 - taper[0] * L[:, 0]
+    L[:, 2] *= 1 - taper[1] * L[:, 0]
+    X = mid + (L * np.asarray(half)) @ np.asarray(axes)
+    idx = np.arange(len(X)).reshape(nv + 1, nu)
+    a_, b_, c_, d_ = idx[:-1], idx[1:], np.roll(idx[1:], -1, axis=1), np.roll(idx[:-1], -1, axis=1)
+    tri = np.concatenate([np.stack([a_.ravel(), b_.ravel(), c_.ravel()], 1), np.stack([a_.ravel(), c_.ravel(), d_.ravel()], 1)])
+    return X, tri, np.tile(mid, (len(X), 1))
+
+
+def build_fist(F, a, S, stump_r):
+    """F: the fist's middle, where the wand passes; a: the wand's line (toward its disc); S: the middle of the wrist's end; stump_r: the wrist's radius there."""
+    w = S - F
+    Lw = float(np.linalg.norm(w))
+    w /= Lw
+    n = np.array([1.0, 0.25, 0.0]) - (np.array([1.0, 0.25, 0.0]) @ w) * w       # the back of the hand faces forward and a little up, as T-D's
+    n /= np.linalg.norm(n)
+    b = np.cross(n, w)
+    if b @ a < 0:
+        b = -b                                                     # along the knuckles, the first finger toward the disc
+    e2 = -w                                                        # away from the wrist
+    Fc = F + e2 * 0.035 - n * 0.004                                # the line the fingers curl round
+    a = b
+    parts = []
+    half_n = FIST_THICK / 2
+    # the back of the hand and the palm: from just past the wand to over the wrist's end, as thick there as the wrist
+    mid = F + w * (0.5 * (Lw + 0.035 - 0.045)) + n * 0.004
+    parts.append(_block(mid, [w, a, n], [0.5 * (Lw + 0.080), 2.0 * FINGER_PITCH + 0.002, half_n], 0.50, 0.46, taper=(0.14, -max((stump_r + 0.005) / half_n - 1, 0.0))))
+    # the wrist: a short cuff over the forearm's cut end (T-D has a cuff line at the wrist)
+    parts.append(_tube(np.array([S - w * 0.035, S, S + w * 0.03, S + w * 0.055]), (stump_r * 1.10 + 0.005) * np.array([0.96, 1.0, 1.0, 0.99]), a, ns=16))
+    # four fingers round the wand, the first toward the disc; each a little different in size, the knuckles a shallow arc
+    for i_, (sz, kn) in enumerate(((0.96, 0.000), (1.0, 0.004), (0.95, 0.002), (0.82, -0.006))):
+        rf = FINGER_R * sz
+        along = (1.5 - i_) * FINGER_PITCH * (1.0 if i_ < 3 else 0.97)
+        phi = np.radians(np.linspace(-5, 200, 14))
+        Rc = WAND_R_IN_FIST + rf * 0.62 + kn * np.clip(1 - np.abs(np.degrees(phi) - 20) / 60, 0, 1)
+        knuckle = 0.004 * sz * np.exp(-((np.degrees(phi) - 5) / 22.0) ** 2)                 # the knuckle stands up as a form of its own
+        cen = Fc + a * along + (Rc + knuckle)[:, None] * (np.cos(phi)[:, None] * n + np.sin(phi)[:, None] * e2)
+        rad = rf * (1.0 + 0.10 * np.exp(-((np.degrees(phi) - 5) / 22.0) ** 2) - 0.16 * np.clip((np.degrees(phi) - 60) / 145, 0, 1))
+        parts.append(_tube(cen, rad, a))
+    # the thumb: over the first finger, before the wand, pointing away from the wrist
+    top = (2.0 * FINGER_PITCH + 0.006)
+    tc = np.array([Fc + a * (top - 0.018) + w * 0.095 + n * 0.008, Fc + a * (top + 0.000) + w * 0.045 + n * 0.036, Fc + a * (top + 0.002) + n * 0.042, Fc + a * (top - 0.008) + e2 * 0.040 + n * 0.030])
+    parts.append(_tube(tc, FINGER_R * np.array([1.25, 1.15, 1.0, 0.86]), a))
+    Xs, Ts, Ms, at_ = [], [], [], 0
+    for X_, T_, M_ in parts:
+        fn_ = np.cross(X_[T_[:, 1]] - X_[T_[:, 0]], X_[T_[:, 2]] - X_[T_[:, 0]])
+        T_ = T_[np.linalg.norm(fn_, axis=1) > 1e-13]
+        fn_ = np.cross(X_[T_[:, 1]] - X_[T_[:, 0]], X_[T_[:, 2]] - X_[T_[:, 0]])
+        bad = (fn_ * (X_[T_].mean(1) - M_[T_].mean(1))).sum(1) < 0
+        T_[bad] = T_[bad][:, [0, 2, 1]]
+        Xs.append(X_), Ts.append(T_ + at_), Ms.append(M_)
+        at_ += len(X_)
+    return np.concatenate(Xs), np.concatenate(Ts), np.concatenate(Ms)
+
+
+Pw = G[first0].copy()
+hand_cut = np.zeros(len(gold['I']), bool)
+tw_ = wid0[gold['I']]
+log['fists'] = []
+for k, F2, dirn, S, stump_r in new_hands:
+    hand_cut |= (mainw[tw_] & (arm_of[tw_] == k) & (dgeo[tw_] < HAND_CUT)).all(1)
+    Xf, tri, Mf = build_fist(F2, dirn, S, stump_r)
+    nf_ = Xf - Mf
+    nf_ /= np.maximum(np.linalg.norm(nf_, axis=1, keepdims=True), 1e-9)
+    uvw = np.stack([np.arctan2(nf_[:, 2], nf_[:, 0]) / np.pi * 0.95, 0.38 + 0.5 * (0.5 + 0.5 * nf_[:, 1]), np.ones(len(Xf))], 1)
+    hv = main & (arm_of[wid0] == k) & (dgeo[wid0] < HAND_CUT + 0.03)
+    extras.append((Xf, tri, uvw, np.concatenate([gold['TEXCOORD_1'][hv], gold['NORMAL'][hv]], 1)))
+    log['fists'].append({'arm': int(k), 'wand_through': F2.tolist(), 'wrist_end': S.tolist(), 'wrist_from_wand_m': float(np.linalg.norm(S - F2)), 'wrist_radius_m': stump_r, 'triangles': int(len(tri)), 'old_hand_triangles_removed': int((mainw[tw_] & (arm_of[tw_] == k) & (dgeo[tw_] < HAND_CUT)).all(1).sum())})
+gold['I'] = gold['I'][~hand_cut]
 # ---- 3d'. the head after T-D: a tall oval on a clear neck (it stood as a squat block: the skull 0.20 m each side where T-D's is 0.17, the jaw 0.19 m each side at the mouth where T-D's is 0.14) ----
 skin_v = main & (arm_of[wid0] < 0)
 ear_v = earm[wid0] & main
@@ -548,6 +678,44 @@ for sgn in (-1, 1):
         log['eyes'].append({'side': int(sgn), 'ball_vertices': int(mb_.sum()), 'middle': G[mb_].mean(0).tolist(), 'half_height_m': float(ryb), 'half_width_m': float(np.ptp(G[mb_, 2]) / 2), 'rim_vertices': int(rim_.sum()), 'rim_x': rim_x, 'ball_front_before': x_front})
     d5 = prims[5]['POSITION']
     d5[me5] = ec_ + 0.5 * (d5[me5] - ec_) - np.array([0.035, 0, 0])
+# ---- round 11: the face after T-D: a cut brow line over each eye, lids with a rim, fuller lips, rounder cheeks ----
+face_v = main & head_sel & ~ear_v & (np.abs(G[:, 2] - cz) < 0.21)
+front_x = float(np.percentile(G[face_v & (G[:, 1] > 0.05) & (G[:, 1] < 0.16), 0], 60))
+face_v &= G[:, 0] > front_x - 0.07
+log['face_form'] = {'brow': [], 'vertices': int(face_v.sum())}
+for e_ in log['eyes']:
+    sg, em = e_['side'], np.array(e_['middle'])
+    zr = sg * (G[:, 2] - em[2])                                              # across, from the eye's middle toward the temple
+    yb = em[1] + np.interp(zr, BROW_Z, BROW_DY)                              # the brow's lower edge
+    dyb = G[:, 1] - yb
+    ends = ss(BROW_Z[0] - 0.012, BROW_Z[0] + 0.004, zr) * (1 - ss(BROW_Z[-1] - 0.02, BROW_Z[-1] + 0.01, zr))
+    ridge = ss(-0.0035, 0.0015, dyb) * (1 - ss(0.009, 0.024, dyb)) * ends
+    cut = np.exp(-0.5 * ((dyb + 0.0065) / 0.0040) ** 2) * ends               # the cut under the brow: a clear dark line
+    mv = face_v & ((ridge > 1e-3) | (cut > 1e-3))
+    side_ = np.clip((np.abs(G[:, 2] - cz) - 0.08) / 0.08, 0, 1)
+    dr = np.stack([np.ones(len(G)), 0 * side_, sg * 0.7 * side_], 1)
+    dr /= np.linalg.norm(dr, axis=1, keepdims=True)
+    G[mv] += ((BROW_PROUD * ridge - BROW_CUT * cut)[:, None] * dr)[mv]
+    # the lids: a rim round the eye's opening, the upper lid heavier
+    el_ = np.hypot((G[:, 1] - em[1]) / e_['half_height_m'], (G[:, 2] - em[2]) / e_['half_width_m'])
+    rimw = np.exp(-0.5 * ((el_ - 1.22) / 0.16) ** 2) * face_v * (el_ > 0.98)
+    upper = ss(-0.3, 0.3, (G[:, 1] - em[1]) / e_['half_height_m'])
+    G[:, 0] += rimw * (LID_RIM * (0.55 + 0.45 * upper))
+    log['face_form']['brow'].append({'side': int(sg), 'vertices_moved': int(mv.sum()), 'lid_rim_vertices': int((rimw > 0.3).sum())})
+# the mouth: wider, the lips fuller with the line between them pressed in (his centre line: upper lip at -0.059, the lips' line at -0.083, lower lip at -0.100)
+dzm = G[:, 2] - cz
+mw = face_v * (1 - ss(0.075, 0.12, np.abs(dzm))) * ss(-0.135, -0.118, G[:, 1]) * (1 - ss(-0.046, -0.034, G[:, 1]))
+G[:, 2] = cz + dzm * (1 + (MOUTH_WIDER - 1) * mw)
+dzm = G[:, 2] - cz
+lens = np.clip(1 - (dzm / 0.074) ** 2, 0, 1) * face_v
+lipf = LIP_FULLER[0] * np.exp(-0.5 * ((G[:, 1] + 0.062) / 0.0095) ** 2) + LIP_FULLER[1] * np.exp(-0.5 * ((G[:, 1] + 0.101) / 0.0105) ** 2) - LIP_LINE_IN * np.exp(-0.5 * ((G[:, 1] + 0.083) / 0.0035) ** 2)
+G[:, 0] += lens * lipf
+# the cheeks: rounder beside the nose and the mouth
+for sg in (-1, 1):
+    chk = np.exp(-0.5 * (((G[:, 1] + 0.035) / 0.050) ** 2 + ((sg * dzm - 0.095) / 0.042) ** 2)) * face_v
+    G[:, 0] += CHEEK_ROUNDER * chk * 0.8
+    G[:, 2] += sg * CHEEK_ROUNDER * chk * 0.6
+log['face_form'].update({'brow_proud_m': BROW_PROUD, 'brow_cut_m': BROW_CUT, 'lid_rim_m': LID_RIM, 'mouth_wider': MOUTH_WIDER, 'lips_fuller_m': list(LIP_FULLER), 'cheek_rounder_m': CHEEK_ROUNDER})
 # the robe's top comes down to the elbows (T-D: the chest and the crossed arms are bare gold; the robe begins under them)
 R_ = robe['POSITION']
 robe_P_old = R_.copy()
@@ -741,8 +909,8 @@ def along(v):
 
 t_r, t_y = along(dRs), along(dYs)
 t_n = np.maximum(np.hypot(t_r, t_y), 1e-9)
-new_ro = along(RHOs) + 0.7 * off * -t_y / t_n
-new_y = along(Ys) + 0.7 * off * t_r / t_n
+new_ro = along(RHOs) + COLLAR_RELIEF * off * -t_y / t_n
+new_y = along(Ys) + COLLAR_RELIEF * off * t_r / t_n
 CQ2 = np.stack([xa + new_ro * np.cos(c_th), new_y, cz + new_ro * np.sin(c_th)], 1)
 at = 0
 for d, m in coll:
@@ -801,7 +969,7 @@ ccx = band_mid_x                                                   # the crown s
 for fit_ in range(4):                                              # the ring and the tips' reach are set until the crown's widths over the head's are T-D's
     ring_x = ring_z * band_half_x / BAND_HALF                          # and has the band's own shape in plan
     ax, az = ring_x, ring_z
-    rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=1 - 3 * LEAF_LAYER, h=0.95, off=0.5)]     # the front row (one leaf faces forward), then the row behind it in the gaps
+    rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=1 - 0.9 * LEAF_LAYER, h=0.96, off=0.5)]   # round 11: one ring of ten, every other leaf a little inside and lower, so each leaf's foot lies under its neighbours' and all ten tips stand apart     # the front row (one leaf faces forward), then the row behind it in the gaps
     leaf_P, leaf_N, leaf_uvw, leaf_I, leaf_id, leaf_mid = [], [], [], [], [], []
     rng_leaf = np.random.default_rng(17)
     nv = 0
@@ -810,8 +978,9 @@ for fit_ in range(4):                                              # the ring an
         for k in range(LEAVES_PER_ROW):
             phi0 = 2 * np.pi * (k + row['off']) / LEAVES_PER_ROW
             w0 = 2 * np.pi / LEAVES_PER_ROW * (LEAF_HALF_WIDTH if ri == 0 else LEAF_HALF_WIDTH_BEHIND)          # half width at the foot, 48 degrees (T-D's front leaf); the row's leaves lie over one another
-            layer = min(k, LEAVES_PER_ROW - k) if ri == 0 else 0       # the front leaf lies over its two neighbours, and they over the two behind
-            Hl = (TOP_Y - y0) * row['h'] * (1 - 0.035 * layer)        # T-D: the front leaf's tip is the highest
+            layer = 0   # (round 11: the leaves no longer lie over one another along a row)
+            layer_h = min(k, LEAVES_PER_ROW - k) if ri == 0 else 0       # the front leaf lies over its two neighbours, and they over the two behind
+            Hl = (TOP_Y - y0) * row['h'] * (1 - 0.02 * layer_h)        # T-D: the front leaf's tip is the highest
             u = np.linspace(-1, 1, NU + 1)[None, :].repeat(NT + 1, 0)
             t = np.linspace(0, 1, NT + 1)[:, None].repeat(NU + 1, 1)
             prof = (1 + 0.10 * t) * (1 - np.clip((t - LEAF_STRAIGHT_TO) / (1 - LEAF_STRAIGHT_TO), 0, 1) ** LEAF_ARCH)   # straight sides, then a pointed arch (T-D)
@@ -902,6 +1071,7 @@ ex_src = np.concatenate(ex_src) if ex_src else np.zeros((0, 3))
 log['added_parts'] = {'count': len(extras), 'triangles': int(sum(len(e_[1]) for e_ in extras))}
 # ---- 5. normals and tangents of the gold figure stay (a uniform scale leaves them true) ----
 np.savez(OUT + '/geom.npz', LP=LP, LN=LN, LT=LT, LI=LI, Luvw=Luvw, Lid=Lid, ex_src=ex_src, n_leaf_v=n_leaf_v, n_gold=len(G), crown_v=crown_v,
+         brow_z=np.array(BROW_Z), brow_dy=np.array(BROW_DY), eye_half=np.array([log['eyes'][0]['half_height_m'], log['eyes'][0]['half_width_m']]),
          oc_P=old_crown['P'], oc_N=old_crown['N'], oc_UV1=old_crown['UV1'], scale=s, band_top=band_top, y0=y0,
          ccx=ccx, cz=cz, ax=ax, az=az, old_centre=np.array([log['old_crown']['centre'][0], cz]), old_ax=ax0, old_az=az0,
          old_base_y=old_base_y, old_top_y=old_top_y, robe_ybot=ybot, robe_ytop=ytop_paint, robe_P_old=robe_P_old, bare_lo=bare_lo, bare_hi=bare_hi, bare_w=bare_w, robe_coef=coef, robe_cx_fit=cx_fit)
