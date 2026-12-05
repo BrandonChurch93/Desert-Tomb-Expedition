@@ -162,16 +162,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Dark forged metallic bronze pendulum blades (dark reflections, warm fire highlights, bright along curved bevel)
+  // Aged bronze-gold pendulum blades (warm satin bronze-gold, dark patina in engraved hollows, no white/black extremes)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
-    bumpScale: 0.048,
-    color: 0xa69a88,
-    roughness: 0.34,
-    metalness: 0.90,
+    bumpScale: 0.068,
+    color: 0xe6cfa0,
+    roughness: 0.58,
+    metalness: 0.68,
     envMap,
     envMapIntensity: 0,
   });

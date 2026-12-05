@@ -35,50 +35,45 @@ export function createBridgeEnvMap(): THREE.DataTexture {
       const dx = sinPhi * Math.sin(theta);
       const dz = sinPhi * Math.cos(theta);
 
-      // Deep dark stone chamber base so bronze & gold have genuine dark metallic reflections (not flat orange wash)
-      const horizon = Math.exp(-dy * dy * 4.0);
-      const upperFade = Math.max(0, 1.0 - Math.max(0, dy) * 0.90);
-      const lowerChasm = dy < -0.15 ? Math.exp(-Math.pow((dy + 0.15) * 4.2, 2)) : 1.0;
+      // Warm firelit sandstone chamber base so aged bronze & gold leaf never collapse to black
+      const horizon = Math.exp(-dy * dy * 2.4);
+      const upperFade = Math.max(0, 1.0 - Math.max(0, dy) * 0.72);
+      const lowerChasm = dy < -0.25 ? Math.exp(-Math.pow((dy + 0.25) * 3.0, 2)) : 1.0;
 
-      let r = 0.08 * horizon * lowerChasm + 0.03 * upperFade * lowerChasm;
-      let g = 0.055 * horizon * lowerChasm + 0.02 * upperFade * lowerChasm;
-      let b = 0.025 * horizon * lowerChasm + 0.01 * upperFade * lowerChasm;
+      let r = 0.22 * horizon * lowerChasm + 0.09 * upperFade * lowerChasm;
+      let g = 0.15 * horizon * lowerChasm + 0.06 * upperFade * lowerChasm;
+      let b = 0.07 * horizon * lowerChasm + 0.03 * upperFade * lowerChasm;
 
-      // Two far-ledge fire bowls (-Z, +/-X, slightly below horizon) — sharp warm golden-amber mirrored fire reflections
+      // Two far-ledge fire bowls (-Z, +/-X, slightly below horizon) — broad warm amber fire glow (no harsh white mirror spots)
       const dotLeftBowl = Math.max(0, dx * -0.46 + dy * -0.18 + dz * -0.87);
       const dotRightBowl = Math.max(0, dx * 0.46 + dy * -0.18 + dz * -0.87);
       const bowlGlow =
-        Math.pow(dotLeftBowl, 7.5) * 1.45 +
-        Math.pow(dotRightBowl, 7.5) * 1.45 +
-        Math.pow(dotLeftBowl, 28.0) * 3.2 +
-        Math.pow(dotRightBowl, 28.0) * 3.2;
+        Math.pow(dotLeftBowl, 4.5) * 0.85 +
+        Math.pow(dotRightBowl, 4.5) * 0.85 +
+        Math.pow(dotLeftBowl, 12.0) * 0.65 +
+        Math.pow(dotRightBowl, 12.0) * 0.65;
 
       // Pale warm dusty shaft glow above the far gilded doorway (-Z, upper-mid)
       const dotFarGlow = Math.max(0, dy * 0.36 + dz * -0.93);
-      const farGlow = Math.pow(dotFarGlow, 5.0) * 0.95;
+      const farGlow = Math.pow(dotFarGlow, 3.5) * 0.55;
 
-      // Carried torch & near-side fire specular peaks (+Z) so front faces of dark bronze blades & pillars mirror the fires
-      const dotNearFire = Math.max(0, dx * -0.35 + dy * -0.08 + dz * 0.93);
-      const dotNearBounce = Math.max(0, dx * 0.35 + dy * -0.10 + dz * 0.93);
-      const nearGlow = Math.pow(dotNearFire, 9.0) * 1.35 + Math.pow(dotNearBounce, 10.0) * 1.05;
+      // Broad warm chamber bounce from +Z so front faces of bronze blades & pillars show rich aged bronze-gold (no white ball)
+      const dotNearWarm = Math.max(0, dz * 0.92 + dy * -0.10);
+      const dotNearLeft = Math.max(0, dx * -0.42 + dy * -0.05 + dz * 0.90);
+      const dotNearRight = Math.max(0, dx * 0.42 + dy * -0.05 + dz * 0.90);
+      const nearGlow =
+        Math.pow(dotNearWarm, 3.0) * 0.48 +
+        Math.pow(dotNearLeft, 5.5) * 0.42 +
+        Math.pow(dotNearRight, 5.5) * 0.42;
 
-      // Warm firelit sandstone side wall bounce (+/-X) lifting side-wall & deck warmth toward S06
-      const sideWalls = Math.pow(Math.abs(dx), 2.0) * horizon * lowerChasm * 0.38;
+      // Warm firelit sandstone side wall bounce (+/-X)
+      const sideWalls = Math.pow(Math.abs(dx), 1.8) * horizon * lowerChasm * 0.36;
 
-      // Warm ivory-amber specular color (keeps stone neutral in shadow while gold gleams rich fire-gold)
+      // Warm amber-gold firelight colour (soft antique sheen, no blown white peaks)
       const fireEnergy = bowlGlow + farGlow + nearGlow + sideWalls;
-      r += fireEnergy * 1.00;
-      g += fireEnergy * 0.88;
-      b += fireEnergy * 0.68;
-
-      // Crisp hot-ivory fire mirror peaks for gold shafts, sun disc & blade bevels
-      const hotPeak =
-        Math.pow(dotLeftBowl, 38.0) * 1.3 +
-        Math.pow(dotRightBowl, 38.0) * 1.3 +
-        Math.pow(dotNearFire, 30.0) * 0.85;
-      r += hotPeak * 1.30;
-      g += hotPeak * 1.14;
-      b += hotPeak * 0.88;
+      r += fireEnergy * 0.96;
+      g += fireEnergy * 0.76;
+      b += fireEnergy * 0.42;
 
       const idx = (y * width + x) * 4;
       data[idx] = clampByte(r);

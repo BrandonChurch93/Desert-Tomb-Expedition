@@ -388,7 +388,7 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     return { roughness: rough, height };
   });
 
-  // 5. Dark forged metallic bronze with narrow straight engraved rays & thin ground cutting bevel (matching S06)
+  // 5. Aged bronze-gold crescent blades with gold half-sun boss, engraved rays with dark patina in hollows, broad bevel & nicks (S06)
   const bladeBronze = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const grain = fbmTiled(seed, hBronze, u, v, 8);
     const micro = tiledNoise2D(seed, hBronze ^ 0x8a41, u, v, 32);
@@ -397,38 +397,74 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const dx = (u - 0.5) * 2.0;
     const dy = v;
     const rad = Math.hypot(dx, dy);
-    const ang = Math.atan2(dy, dx);
-    const rayWave = 0.5 + 0.5 * Math.cos(ang * 26);
-    const isSunHub = rad < 0.21 && dy >= 0;
-    // Razor-thin ground bevel along ONLY the very outer curved cutting arc (rad > 0.94, no wide pale rim)
-    const isCuttingEdge = rad > 0.94 && dy > 0.10;
+    const ang = Math.atan2(dy, dx); // 0 (right) .. PI (left)
 
-    // Burnished warm bronze-gold half-sun hub at top centre
+    // Spine bar / collar / lug UV region (mapped to top-left corner u < 0.14, v < 0.12)
+    if (u < 0.14 && v < 0.12) {
+      const wear = 0.82 + grain * 0.24;
+      out[0] = 92 * wear;
+      out[1] = 74 * wear;
+      out[2] = 44 * wear;
+      return { roughness: 0.48 + micro * 0.12, height: 0.50 + grain * 0.10 };
+    }
+
+    // Half-sun gold boss at top centre (rad < 0.24, dy >= 0) — warm antique hammered gold dome, NO white, NO black
+    const isSunHub = rad < 0.24 && dy >= 0;
     if (isSunHub) {
-      const bevel = Math.min(1, rad / 0.21);
-      out[0] = 164 - bevel * 36 + (grain - 0.5) * 16;
-      out[1] = 128 - bevel * 30 + (grain - 0.5) * 12;
-      out[2] = 56 - bevel * 16 + (micro - 0.5) * 8;
-      return { roughness: 0.22 + grain * 0.08, height: 0.84 };
+      const bevel = Math.min(1, rad / 0.24);
+      const collarRing = rad > 0.215 ? 1.0 : 0.0;
+      const dome = 1.0 - bevel * 0.20 - collarRing * 0.24;
+      out[0] = (212 + (grain - 0.5) * 20) * dome;
+      out[1] = (168 + (grain - 0.5) * 16) * dome;
+      out[2] = (72 + (micro - 0.5) * 10) * dome;
+      return { roughness: 0.36 + grain * 0.10 + collarRing * 0.12, height: collarRing > 0 ? 0.35 : 0.78 - bevel * 0.12 };
     }
 
-    // Thin bright honed metallic bevel right on the cutting arc
+    // Broad bevelled cutting edge along the outer curved arc (rad > 0.83) with dark battle nicks on the edge
+    const isCuttingEdge = rad > 0.83 && dy > 0.06;
     if (isCuttingEdge) {
-      out[0] = 196 + (micro - 0.5) * 18;
-      out[1] = 188 + (micro - 0.5) * 16;
-      out[2] = 172 + (micro - 0.5) * 14;
-      return { roughness: 0.16 + micro * 0.08, height: 0.58 };
+      const edgeT = Math.min(1, (rad - 0.83) / 0.17);
+      // Deterministic edge nicks along the outer cutting rim
+      const nickNoise = tiledNoise2D(seed, hBronze ^ 0x5c37, ang / Math.PI, 0.5, 42);
+      const isNick = rad > 0.935 && nickNoise > 0.79;
+      if (isNick) {
+        out[0] = 56;
+        out[1] = 46;
+        out[2] = 32;
+        return { roughness: 0.72, height: 0.12 };
+      }
+      // Subtle bevel transition groove right at rad ~ 0.83..0.85
+      const bevelLine = rad < 0.852 ? 0.78 : 1.0;
+      const polish = (0.88 + edgeT * 0.16 + (micro - 0.5) * 0.08) * bevelLine;
+      out[0] = 172 * polish;
+      out[1] = 148 * polish;
+      out[2] = 104 * polish;
+      return { roughness: 0.34 - edgeT * 0.06 + micro * 0.08, height: 0.56 - edgeT * 0.10 };
     }
 
-    // Deep dark patinated metallic bronze body with narrow crisp straight engraved rays
-    const rib = rayWave > 0.86 ? (rayWave - 0.86) / 0.14 : 0.0;
-    const patina = 0.78 + grain * 0.24;
-    out[0] = (46 + rib * 68) * patina;
-    out[1] = (38 + rib * 50) * patina;
-    out[2] = (28 + rib * 20) * patina;
+    // Aged bronze-gold body with 15 engraved rays cut INTO the bronze (dark patina in the recessed V-grooves, warm aged bronze-gold on the ribs)
+    const rayCount = 15;
+    const rayPhase = ((ang / Math.PI) * rayCount) % 1.0;
+    const distToGroove = Math.min(rayPhase, 1.0 - rayPhase); // 0 at groove center, 0.5 at mid-rib
+    // Rays taper cleanly toward the bevel and end before the cutting edge
+    const inRayBand = rad >= 0.24 && rad <= 0.81 && dy > 0.05;
+    const grooveHalfW = 0.11 + (rad - 0.24) * 0.04;
+    const grooveDepth = inRayBand && distToGroove < grooveHalfW ? 1.0 - distToGroove / grooveHalfW : 0.0;
+    // Slight warm highlight right beside each cut groove (hand-chased bronze bevel)
+    const grooveRim = inRayBand && distToGroove >= grooveHalfW && distToGroove < grooveHalfW + 0.07 ? 1.0 : 0.0;
+
+    // Dark patina gathers in the recessed grooves and near the outer hollow
+    const patinaVar = 0.86 + grain * 0.22;
+    const hollowDark = 1.0 - grooveDepth * 0.56 - Math.max(0, rad - 0.58) * 0.18;
+    const rimBoost = 1.0 + grooveRim * 0.14;
+    const k = patinaVar * hollowDark * rimBoost;
+
+    out[0] = 158 * k;
+    out[1] = 124 * k;
+    out[2] = 66 * k;
     return {
-      roughness: 0.34 - rib * 0.14 + micro * 0.10,
-      height: 0.42 + rib * 0.40 + grain * 0.08,
+      roughness: 0.42 + grooveDepth * 0.30 - grooveRim * 0.06 + micro * 0.08,
+      height: 0.58 - grooveDepth * 0.44 + grooveRim * 0.08 + grain * 0.06,
     };
   });
   bladeBronze.map.flipY = false;

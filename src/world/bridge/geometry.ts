@@ -304,74 +304,78 @@ function buildSingleBladeGeometry(
     matrix: new THREE.Matrix4(),
   });
 
+  // Helper to pin UV coordinates of sub-parts into specific bladeBronze texture zones (spine bronze vs gold half-dome boss)
+  const pinUvs = (geo: THREE.BufferGeometry, uVal: number, vVal: number): THREE.BufferGeometry => {
+    const uv = geo.getAttribute('uv');
+    if (uv) {
+      for (let i = 0; i < uv.count; i++) {
+        uv.setXY(i, uVal, vVal);
+      }
+      uv.needsUpdate = true;
+    }
+    return geo;
+  };
+
   // Heavy forged spine bar standing proud of the blade plate along the straight top edge
   parts.push({
-    geometry: new THREE.BoxGeometry(halfW * 1.94, 0.105, 0.128),
+    geometry: pinUvs(new THREE.BoxGeometry(halfW * 1.94, 0.105, 0.128), 0.06, 0.05),
     matrix: makeTransform(0, topY + 0.022, 0),
   });
   parts.push({
-    geometry: new THREE.BoxGeometry(halfW * 2.02, 0.044, 0.148),
+    geometry: pinUvs(new THREE.BoxGeometry(halfW * 2.02, 0.044, 0.148), 0.06, 0.05),
     matrix: makeTransform(0, topY + 0.072, 0),
   });
   // Forged iron rivets / clamping collars along the spine bar
   for (const cx of [-0.62, -0.30, 0.30, 0.62]) {
     parts.push({
-      geometry: new THREE.BoxGeometry(0.055, 0.135, 0.156),
+      geometry: pinUvs(new THREE.BoxGeometry(0.055, 0.135, 0.156), 0.06, 0.05),
       matrix: makeTransform(cx, topY + 0.028, 0),
     });
   }
 
-  // Larger sculpted half-dome hub & 13 raised unequal-length flutes on both faces
+  // Sculpted antique-gold half-dome boss at the spine on both faces (rays are engraved into the bronze plate, no protruding white rods)
   for (const face of [-1, 1]) {
-    // Larger half-dome hub standing proudly below the spine bar
+    // Low-profile sculpted gold half-dome boss standing cleanly below the spine bar
+    const hubGeo = new THREE.SphereGeometry(0.205, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5);
+    const hubPos = hubGeo.getAttribute('position');
+    const hubUv = hubGeo.getAttribute('uv');
+    if (hubPos && hubUv) {
+      for (let i = 0; i < hubPos.count; i++) {
+        // Map dome UVs cleanly inside the warm gold sun-hub zone (u ~ 0.5, v ~ 0.02..0.18)
+        const rFrac = Math.min(1, Math.hypot(hubPos.getX(i), hubPos.getZ(i)) / 0.205);
+        hubUv.setXY(i, 0.5 + (hubPos.getX(i) / 0.205) * 0.08, 0.04 + rFrac * 0.14);
+      }
+      hubUv.needsUpdate = true;
+    }
     parts.push({
-      geometry: new THREE.SphereGeometry(0.215, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.5),
+      geometry: hubGeo,
       matrix: makeTransform(
         0,
-        topY - 0.035,
-        face * (thick * 0.42),
+        topY - 0.030,
+        face * (thick * 0.40),
         face > 0 ? Math.PI * 0.5 : -Math.PI * 0.5,
         0,
         0,
         1.0,
-        0.34,
+        0.28,
         1.0,
       ),
     });
-    // Raised collar ring framing the half-dome hub
+    // Raised collar ring framing the gold half-dome boss
     parts.push({
-      geometry: new THREE.TorusGeometry(0.215, 0.018, 5, 16, Math.PI),
-      matrix: makeTransform(0, topY - 0.035, face * (thick * 0.52), 0, 0, Math.PI),
+      geometry: pinUvs(new THREE.TorusGeometry(0.205, 0.015, 5, 16, Math.PI), 0.5, 0.22),
+      matrix: makeTransform(0, topY - 0.030, face * (thick * 0.46), 0, 0, Math.PI),
     });
-
-    const ribCount = 13;
-    for (let r = 0; r < ribCount; r++) {
-      const frac = (r + 0.5) / ribCount;
-      const a = Math.PI * 0.08 + frac * Math.PI * 0.84;
-      const ribStart = 0.215;
-      // Alternating unequal lengths (long primary flutes & shorter secondary flutes, matching S06)
-      const isLong = (r & 1) === 0;
-      const ribEnd = depth * (isLong ? 0.84 : 0.70);
-      const ribLen = ribEnd - ribStart;
-      const midDist = (ribStart + ribEnd) * 0.5;
-      const rx = Math.cos(a) * midDist;
-      const ry = topY - 0.035 - Math.sin(a) * midDist;
-      // Tapered raised 3D flute (wider near hub, tapering toward bevel, standing proudly off plate)
-      parts.push({
-        geometry: new THREE.CylinderGeometry(isLong ? 0.011 : 0.009, isLong ? 0.022 : 0.017, ribLen, 4),
-        matrix: makeTransform(rx, ry, face * (thick * 0.62), 0, 0, -(a + Math.PI * 0.5), 1.0, 1.0, 0.72),
-      });
-    }
   }
 
   // Heavy forged shackle lugs & stout attachment rings at each end of the spine bar
   for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: new THREE.BoxGeometry(0.11, 0.11, 0.11),
+      geometry: pinUvs(new THREE.BoxGeometry(0.11, 0.11, 0.11), 0.06, 0.05),
       matrix: makeTransform(sx, topY + 0.105, 0),
     });
     parts.push({
-      geometry: new THREE.TorusGeometry(0.052, 0.018, 6, 12),
+      geometry: pinUvs(new THREE.TorusGeometry(0.052, 0.018, 6, 12), 0.06, 0.05),
       matrix: makeTransform(sx, topY + 0.165, 0),
     });
   }

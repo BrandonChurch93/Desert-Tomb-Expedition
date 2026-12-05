@@ -313,10 +313,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
       const s = spec.flameScale;
       const isBowl = spec.kind === 'fireBowl';
-      const yLift = isBowl ? 0.08 : spec.kind === 'oilGutter' ? 0.14 : 0;
-      const widthMul = isBowl ? 0.78 : 1.0;
-      const heightMul = isBowl ? 1.08 : 1.0;
-      const coreBoost = isBowl ? 1.18 : 1.0;
+      const yLift = isBowl ? 0.34 : spec.kind === 'oilGutter' ? 0.14 : 0;
+      const widthMul = isBowl ? 0.84 : 1.0;
+      const heightMul = isBowl ? 1.16 : 1.0;
+      const coreBoost = isBowl ? 1.24 : 1.0;
       tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift + 0.02 * s, spec.firePoint[2]);
       tmpScale.set(
         (1.0 + n2 * 0.08) * s * widthMul * coreBoost,
