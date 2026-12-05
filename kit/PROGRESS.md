@@ -26,6 +26,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (27) Second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets; Task 55's measure (3.5 million triangles in the hall's view) stands in `mail-waiting.txt`, Z.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
   - (29) Owed: rulings: outside files, capture's cost, tools' sizes, `void_curtain`'s row, the rubble's material; reports unopened or opened in part: the letters in `buildnotes/unopened.txt` (to LC), with first clays, t66 and finals to HB.
+  - (30) The clock counted nothing for 8:33 to 9:41 AM MT (a tick after more than 60 minutes; about 1.15 hours, ESTIMATED): said in Status 134; owed: the clock tool's own remedy, read first; no hand edit.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
@@ -2551,6 +2552,7 @@ none
   - 9:41 AM MT: King 7 pass Q final (LG; b9d3b8fd; one gate red, pushed as is) and camp 13 final (LF; 37bd0099; no still, its machine hung): unopened; pass R, camp 14 sent 9:39, 9:36 AM MT.
   - 9:41 AM MT: scorpion 15 final (KZ; aa0003ed): trial fit opened beside S09, whole, larger, and S09 at native size: stand-in, a chain of balloons; my round 15 wording led there; round 16 sent 9:24 AM MT.
   - 9:41 AM MT: the hundred-and-thirty-fourth status: late by 38 minutes: four memory cuts; sixteen reports to 9:37 AM MT, seven finals; seven rounds, two notes sent; four units' finals opened beside their keys; three others' unopened; clock ticked.
+  - 9:44 AM MT: compaction, the hundred-and-sixtieth; the picture check passed. Cut ~9:42 AM MT, by a kept step's clock, in Status 134's turn, after its tick; card read whole first; 1 mail waited.
 
 ## From planning (Dec 1, 2026)
 
