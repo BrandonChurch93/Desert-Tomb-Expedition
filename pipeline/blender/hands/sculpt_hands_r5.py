@@ -356,26 +356,28 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                 pad_amp = 0.0010 if seg_i == 3 else 0.0007
                 disp -= dors * (pad_amp * pad_env * palm_align)
 
-            # (b) Lean mid-phalanx slimming (breaks thick/sausage look, reveals bony PIP/DIP knuckles) + distal taper
-            if 0.14 < t_seg < 0.86 and perp.length > 1e-5:
-                mid_env = math.sin((t_seg - 0.14) / 0.72 * math.pi)
+            # (b) Lean mid-phalanx slimming (R24: slimmer fingers, bony PIP/DIP knuckles) + distal taper
+            if 0.12 < t_seg < 0.88 and perp.length > 1e-5:
+                mid_env = math.sin((t_seg - 0.12) / 0.76 * math.pi)
                 lat_axis = dors.cross(bdir).normalized()
                 u_lat_s = perp.dot(lat_axis)
-                slim_lat = 0.00075 if seg_i < 3 else 0.00055
-                disp -= lat_axis * (math.copysign(1.0, u_lat_s) * slim_lat * mid_env * min(1.0, abs(u_lat_s) / 0.0055))
-                if seg_i < 3 and dors_align > 0.20:
-                    disp -= dors * (0.00045 * mid_env * dors_align)
-            if seg_i == 3 and 0.60 < t_seg < 1.05 and perp.length > 1e-5:
-                u_tip = ((t_seg - 0.60) / 0.45) ** 1.5
+                # Slightly slimmer on right hand (grip fingers read thicker in R23) while keeping closed-fist pose intact
+                side_k = 1.22 if side == "right" else 1.05
+                slim_lat = (0.00145 if seg_i < 3 else 0.00105) * side_k
+                disp -= lat_axis * (math.copysign(1.0, u_lat_s) * slim_lat * mid_env * min(1.0, abs(u_lat_s) / 0.0050))
+                if seg_i < 3 and dors_align > 0.18:
+                    disp -= dors * (0.00085 * side_k * mid_env * dors_align)
+            if seg_i == 3 and 0.56 < t_seg < 1.05 and perp.length > 1e-5:
+                u_tip = ((t_seg - 0.56) / 0.49) ** 1.4
                 lat_axis = dors.cross(bdir).normalized()
                 u_lat_s = perp.dot(lat_axis)
-                disp -= lat_axis * (math.copysign(1.0, u_lat_s) * 0.0009 * u_tip * min(1.0, abs(u_lat_s) / 0.006))
+                disp -= lat_axis * (math.copysign(1.0, u_lat_s) * 0.00135 * u_tip * min(1.0, abs(u_lat_s) / 0.0055))
 
             # (c) Clean joint anatomy ONLY at PIP & DIP (and thumb IP): crisp bony knuckle + tight transverse joint creases
             joints_for_digit = (
-                [(pip_heads[di], 0.0017, 0.00085), (dip_heads[di], 0.0013, 0.00060)]
+                [(pip_heads[di], 0.0022, 0.00105), (dip_heads[di], 0.0017, 0.00075)]
                 if di < 4
-                else [(thumb_02[0], 0.0016, 0.00070), (thumb_03[0], 0.0013, 0.00055)]
+                else [(thumb_02[0], 0.0020, 0.00085), (thumb_03[0], 0.0016, 0.00065)]
             )
             for j_pos, j_amp, j_lat_amp in joints_for_digit:
                 rel_j = p - j_pos
@@ -389,7 +391,7 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                     # Tight transverse skin creases strictly at the joint only (zero longitudinal folds!)
                     if abs(along) < 0.0050 and dors_align > 0.30:
                         crease = math.cos(along / 0.0022 * math.pi) * _gauss(along, 0.0032) * dors_align
-                        disp -= dors * (0.00080 * crease)
+                        disp -= dors * (0.00110 * crease)
                     # Gentle palmar flexion crease (reduced from 0.0012 to 0.00065 so bent joints never pinch!)
                     if abs(along) < 0.0038 and palm_align > 0.30:
                         disp += dors * (0.00065 * _gauss(along, 0.0018) * palm_align)

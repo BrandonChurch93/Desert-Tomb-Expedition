@@ -404,15 +404,15 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     vor.inputs["Scale"].default_value = 84.0
     nt.links.new(pos, vor.inputs["Vector"])
 
-    # Neutral cool-grey hammered forged iron straps (T-A: grey iron L* med 21.1, p90 47.8, C* 5.8 — slight cool bias counters warm flame)
+    # Dark hammered forged iron straps with warm rust patina (R24 Step 3 matching T-A: L* ~21, C* ~6.3, hue ~60 deg)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.20
-    ramp.color_ramp.elements[0].color = (min(1.0, 0.072 * gain), min(1.0, 0.074 * gain), min(1.0, 0.080 * gain), 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.014 * gain), min(1.0, 0.012 * gain), min(1.0, 0.011 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (min(1.0, 0.215 * gain), min(1.0, 0.220 * gain), min(1.0, 0.236 * gain), 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.056 * gain), min(1.0, 0.048 * gain), min(1.0, 0.043 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
-    # Very subtle dark scale/oxide mottling (keeps straps neutral dark grey iron, C* low!)
+    # Genuine burnt-sienna / dark-umber rust patches on iron straps & around rivets (T-A)
     rust_n = nt.nodes.new("ShaderNodeTexNoise")
     rust_n.inputs["Scale"].default_value = 34.0
     rust_n.inputs["Detail"].default_value = 9.0
@@ -420,36 +420,36 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     nt.links.new(pos, rust_n.inputs["Vector"])
 
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.56
+    edge_ramp.color_ramp.elements[0].position = 0.48
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.82
-    edge_ramp.color_ramp.elements[1].color = (0.55, 0.55, 0.55, 1.0)
+    edge_ramp.color_ramp.elements[1].position = 0.76
+    edge_ramp.color_ramp.elements[1].color = (0.72, 0.72, 0.72, 1.0)
     nt.links.new(rust_n.outputs["Fac"], edge_ramp.inputs["Fac"])
 
-    # Dark charcoal mill-scale patches (neutral cool, low chroma)
+    # Burnt-umber / warm rust oxide patches
     mix_rust = nt.nodes.new("ShaderNodeMix")
     mix_rust.data_type = "RGBA"
-    mix_rust.inputs["B"].default_value = (min(1.0, 0.075 * gain), min(1.0, 0.077 * gain), min(1.0, 0.082 * gain), 1.0)
+    mix_rust.inputs["B"].default_value = (min(1.0, 0.072 * gain), min(1.0, 0.028 * gain), min(1.0, 0.010 * gain), 1.0)
     nt.links.new(edge_ramp.outputs["Color"], mix_rust.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_rust.inputs["A"])
     nt.links.new(mix_rust.outputs["Result"], bsdf.inputs["Base Color"])
 
-    # Hammered forged iron = strong metallic (0.84); dark scale = moderate metallic (0.42)
+    # Hammered dark forged iron = 0.76 metallic; matte rust oxide = 0.0
     met_mix = nt.nodes.new("ShaderNodeMix")
     met_mix.data_type = "FLOAT"
-    met_mix.inputs["A"].default_value = 0.84
-    met_mix.inputs["B"].default_value = 0.42
+    met_mix.inputs["A"].default_value = 0.76
+    met_mix.inputs["B"].default_value = 0.0
     nt.links.new(edge_ramp.outputs["Color"], met_mix.inputs["Factor"])
     nt.links.new(met_mix.outputs["Result"], bsdf.inputs["Metallic"])
 
     r_base = nt.nodes.new("ShaderNodeMapRange")
-    r_base.inputs["To Min"].default_value = 0.34
-    r_base.inputs["To Max"].default_value = 0.56
+    r_base.inputs["To Min"].default_value = 0.42
+    r_base.inputs["To Max"].default_value = 0.64
     nt.links.new(noise.outputs["Fac"], r_base.inputs["Value"])
 
     r_mix = nt.nodes.new("ShaderNodeMix")
     r_mix.data_type = "FLOAT"
-    r_mix.inputs["B"].default_value = 0.82
+    r_mix.inputs["B"].default_value = 0.88
     nt.links.new(edge_ramp.outputs["Color"], r_mix.inputs["Factor"])
     nt.links.new(r_base.outputs["Result"], r_mix.inputs["A"])
     nt.links.new(r_mix.outputs["Result"], bsdf.inputs["Roughness"])
@@ -510,44 +510,44 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     nt.links.new(mix_w.outputs["Result"], mix_tex.inputs["A"])
     nt.links.new(stain.outputs["Fac"], mix_tex.inputs["B"])
 
-    # Dirty stained khaki-tan burlap cloth (T-A: L* ~44, lower chroma C* ~18.6, heavy grime stains & soot toward burning end)
+    # Warm tan-brown oil-stained burlap cloth charred deeply toward the flame (R24 Step 3 matching T-A: L* ~35, C* ~18.3, hue ~65.5 deg)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.24
-    ramp.color_ramp.elements[0].color = (0.115, 0.102, 0.080, 1.0)
-    e_mid = ramp.color_ramp.elements.new(0.54)
-    e_mid.color = (0.295, 0.264, 0.205, 1.0)
+    ramp.color_ramp.elements[0].position = 0.22
+    ramp.color_ramp.elements[0].color = (0.058, 0.034, 0.015, 1.0)
+    e_mid = ramp.color_ramp.elements.new(0.52)
+    e_mid.color = (0.172, 0.106, 0.048, 1.0)
     ramp.color_ramp.elements[2].position = 0.82
-    ramp.color_ramp.elements[2].color = (0.490, 0.440, 0.345, 1.0)
+    ramp.color_ramp.elements[2].color = (0.295, 0.188, 0.092, 1.0)
     nt.links.new(mix_tex.outputs["Result"], ramp.inputs["Fac"])
 
     # AO darkening where cloth tucks under straps, dents & folds
     ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
     ao.samples = 12
-    ao.inputs["Distance"].default_value = 0.020
+    ao.inputs["Distance"].default_value = 0.022
 
     mix_ao = nt.nodes.new("ShaderNodeMix")
     mix_ao.data_type = "RGBA"
     mix_ao.blend_type = "MULTIPLY"
-    mix_ao.inputs["Factor"].default_value = 0.68
+    mix_ao.inputs["Factor"].default_value = 0.74
     nt.links.new(ramp.outputs["Color"], mix_ao.inputs["A"])
     nt.links.new(ao.outputs["Color"], mix_ao.inputs["B"])
 
-    # Uneven ragged soot & charring toward the burning end (Z in 0.220..0.272 perturbed by stain noise)
+    # Heavy uneven ragged oil-soot & charring toward the burning flame mouth (Z in 0.205..0.266 perturbed by stain noise)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
     char_off = nt.nodes.new("ShaderNodeMath")
     char_off.operation = "MULTIPLY"
-    char_off.inputs[1].default_value = 0.022
+    char_off.inputs[1].default_value = 0.026
     nt.links.new(stain.outputs["Fac"], char_off.inputs[0])
     z_pert = nt.nodes.new("ShaderNodeMath")
     z_pert.operation = "ADD"
     nt.links.new(sep.outputs["Z"], z_pert.inputs[0])
     nt.links.new(char_off.outputs["Value"], z_pert.inputs[1])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.228
-    mr.inputs["From Max"].default_value = 0.272
+    mr.inputs["From Min"].default_value = 0.205
+    mr.inputs["From Max"].default_value = 0.266
     mr.inputs["To Min"].default_value = 0.0
-    mr.inputs["To Max"].default_value = 0.90
+    mr.inputs["To Max"].default_value = 0.94
     mr.clamp = True
     nt.links.new(z_pert.outputs["Value"], mr.inputs["Value"])
 
@@ -1325,8 +1325,8 @@ def build_torch_mesh():
         w_pts.append(w_pts[0])
         add_lofted_tube(bm, w_pts, [0.00115] * len(w_pts), sides=4, mat_idx=4)
 
-    # 6 hand-forged vertical dark iron straps (NOT 8 symmetrical wicker ribs!) with subtle wobble & rivets
-    strap_count = 6
+    # 8 hand-forged vertical dark iron straps (closer riveted weave matching T-A; outer head ratios 1.20 / 2.41 untouched)
+    strap_count = 8
     strap_profile_zr = [
         (0.166, 0.0272),
         (0.174, 0.0312),
@@ -1365,7 +1365,7 @@ def build_torch_mesh():
         bm.faces.new(st_rings[-1]).material_index = 4
         for bz, br, _ in band_specs:
             rm = Matrix.Translation((ca * (br + 0.0044), sa * (br + 0.0044), bz))
-            add_uv_sphere(bm, 0.0030, 5, 3, rm, mat_idx=8)
+            add_uv_sphere(bm, 0.0030, 4, 2, rm, mat_idx=8)
 
     mesh = bpy.data.meshes.new("hero_torch_mesh")
     bm.to_mesh(mesh)

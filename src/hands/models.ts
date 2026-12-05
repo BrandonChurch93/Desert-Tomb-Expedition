@@ -369,15 +369,15 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // Modest orange flame tongues wrapping the burning rim and breaking into separate licks at the tips (T-A, R23 Step A)
+  // Asymmetric leaning wispy flame matching T-A (R24 Step 2): one dominant leaning main tongue that breaks at the tip,
+  // flanked by lesser licks of uneven height leaning in the same draft (never a symmetrical burner ring)
   const outerSpecs: Array<[number, number, number, number, number, number, number, number]> = [
     // [radius, height, ox, oz, leanX, leanZ, phase, twist]
-    [0.0380, 0.215, 0.000, 0.000, -0.026, 0.006, 0.0, 1.15],     // main sinuous center-left tongue
-    [0.0210, 0.195, -0.019, 0.008, -0.062, 0.014, 1.4, -1.65],   // separate outer-left licking tip
-    [0.0200, 0.178, 0.020, 0.007, 0.046, -0.008, 2.7, 1.55],     // separate outer-right licking tip
-    [0.0185, 0.158, -0.012, 0.018, -0.034, 0.020, 3.9, 1.30],    // front-left rim lap
-    [0.0180, 0.148, 0.014, 0.016, 0.026, 0.018, 5.0, -1.25],     // front-right rim lap
-    [0.0195, 0.205, -0.005, -0.014, -0.044, -0.016, 6.1, -1.35], // rear parted licking tip
+    [0.0365, 0.238, -0.002, 0.002, -0.068, 0.010, 0.0, 1.45],    // dominant leaning main tongue
+    [0.0175, 0.172, -0.015, 0.006, -0.090, 0.016, 1.7, -1.75],   // broken-tip secondary wisp peeling left
+    [0.0185, 0.118, 0.014, 0.005, -0.032, 0.004, 3.1, 1.35],     // low right shoulder lick leaning into main draft
+    [0.0160, 0.094, -0.016, 0.016, -0.044, 0.018, 4.4, 1.20],    // low front-left rim lap
+    [0.0150, 0.082, 0.010, -0.012, -0.028, -0.008, 5.8, -1.25],  // tiny rear-right rim lick
   ];
   const outerTongues = outerSpecs.map((s) =>
     createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 20, 20, 0.84),
@@ -496,11 +496,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   outerFlameMesh.receiveShadow = false;
   flameGroup.add(outerFlameMesh);
 
-  // Small pale-gold inner core seated tightly at the root above the burning cloth mouth (<25% over L* 90, R23 Step A)
+  // Small pale-cream root glint seated tightly at the base of the leaning main tongue (<25% over L* 90, R24 Step 2)
   const coreSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.0185, 0.100, 0.000, 0.000, -0.012, 0.004, 0.3, 0.65],
-    [0.0125, 0.082, -0.008, 0.005, -0.018, 0.006, 2.2, -0.80],
-    [0.0115, 0.078, 0.008, -0.003, 0.010, -0.003, 3.8, 0.80],
+    [0.0175, 0.095, -0.002, 0.002, -0.024, 0.004, 0.3, 0.65],
+    [0.0110, 0.068, -0.010, 0.005, -0.028, 0.005, 2.2, -0.80],
   ];
   const coreTongues = coreSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 18, 18, 0.72));
   const coreFlameGeo = mergeGeometries(coreTongues);
@@ -511,11 +510,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 1.25 },
-      uColBase: { value: new THREE.Color('#fff9dc') },
+      uHeightScale: { value: 1.22 },
+      uColBase: { value: new THREE.Color('#fffde8') },
       uColMid: { value: new THREE.Color('#ff9838') },
       uColTip: { value: new THREE.Color('#d44806') },
-      uStrength: { value: 3.0 },
+      uStrength: { value: 3.75 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
@@ -526,7 +525,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   const coreFlameMesh = new THREE.Mesh(coreFlameGeo, coreFlameShaderMat);
   coreFlameMesh.name = 'torch_flame_core';
-  coreFlameMesh.position.y = 0.008;
+  coreFlameMesh.position.y = 0.012;
   coreFlameMesh.castShadow = false;
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
