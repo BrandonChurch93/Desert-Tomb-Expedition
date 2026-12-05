@@ -62,6 +62,7 @@ DISC_FORWARD = 0.21                                  # metres: both discs stand 
 TD_DISC_OUT, TD_DISC_DOWN = 0.110, 0.266             # T-D: a disc's middle from the middle line, and down from the crown's tips, of the height
 HAND_LENGTH, HAND_BEND, WAND_FOOT = 0.150, (0.10, 0.45, 0.0), 0.15   # metres from the wrist's end to the fist's middle; how the hand is bent from the forearm's line (forward, up); how far the wand's foot runs on under the fist's middle
 HAND_CUT = 0.225                                     # metres along the skin from the grip: the old hand's triangles nearer than this go (the wrist is at 0.225)
+BAND_LENGTH, BAND_OFF, BAND_NS = 0.078, 0.003, 28      # round 12: the wrist band: its length along the forearm, how far it stands off the skin's farthest reach, its points round
 FINGER_R, FINGER_PITCH, FIST_THICK, WAND_R_IN_FIST = 0.0200, 0.0415, 0.112, 0.013   # metres (he is twice life size): a finger's radius, the fingers' spacing along the wand, the hand's thickness, the wand's radius in the fist
 HAND_TURN_SHARE = 0.85                                # how much of the handle's turn the hand makes at the wrist (the rest the closed fist takes up)
 COLLAR_TOP_DOWN = 0.47                               # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
@@ -457,11 +458,18 @@ for k, (stick_c, disc_c, a_old) in enumerate(fan_parts):
     # round 12 (T-D: a band at each wrist): the forearm's own line and its skin's reach about that line, for a band laid round it above the wrist's end
     am_ = mainw & (arm_of == k) & (dgeo > HAND_CUT - 0.01) & (dgeo < HAND_CUT + 0.20)
     ta_ = -(Pw[am_] - S_) @ f_
-    ra_ = np.linalg.norm((Pw[am_] - S_) + ta_[:, None] * f_, axis=1)
-    tb_ = np.arange(0.0, 0.13, 0.01)
-    rb_ = np.array([np.percentile(ra_[np.abs(ta_ - v_) < 0.012], 92) if (np.abs(ta_ - v_) < 0.012).sum() > 4 else np.nan for v_ in tb_])
-    rb_ = np.interp(tb_, tb_[~np.isnan(rb_)], rb_[~np.isnan(rb_)])
-    new_hands.append((k, C_, dirn2, S_, float(np.median(np.linalg.norm(Pw[ring] - S_, axis=1))), f_.copy(), tb_, rb_))
+    qa_ = (Pw[am_] - S_) + ta_[:, None] * f_
+    b1_ = np.cross(f_, np.array([0.0, 1.0, 0.0]))
+    b1_ /= np.linalg.norm(b1_)
+    b2_ = np.cross(f_, b1_)
+    in_ = (ta_ > -0.005) & (ta_ < BAND_LENGTH + 0.005)
+    ph_, rh_ = np.arctan2(qa_[in_] @ b2_, qa_[in_] @ b1_), np.linalg.norm(qa_[in_], axis=1)
+    th_b = np.arange(BAND_NS) / BAND_NS * 2 * np.pi
+    dph_ = np.abs((ph_[None, :] - th_b[:, None] + np.pi) % (2 * np.pi) - np.pi)
+    r_th = np.array([rh_[dph_[j_] < np.radians(24)].max() if (dph_[j_] < np.radians(24)).any() else np.percentile(rh_, 90) for j_ in range(BAND_NS)])   # the skin's farthest reach in each direction about the forearm's line
+    for _ in range(2):
+        r_th = 0.25 * np.roll(r_th, 1) + 0.5 * r_th + 0.25 * np.roll(r_th, -1)
+    new_hands.append((k, C_, dirn2, S_, float(np.median(np.linalg.norm(Pw[ring] - S_, axis=1))), f_.copy(), (b1_, b2_), r_th))
     Lnew = np.linalg.norm(D2 - C_) - 0.93 * Rd
     al2 = np.where(al > 0, al * Lnew / al.max(), al * WAND_FOOT / max(-al.min(), 1e-6))
     G[ms] = C_ + al2[:, None] * dirn2 + perp @ rot_to(a_old, dirn2).T
@@ -558,13 +566,18 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
     half_n = FIST_THICK / 2
     # the back of the hand and the palm: from just past the wand to over the wrist's end, as thick there as the wrist
     mid = F + w * (0.5 * (Lw + 0.014 + 0.004)) + n * 0.002          # round 12: it ends at the knuckles (it reached past the wand, and the fingers stood on it as rings)
-    parts.append(_block(mid, [w, a, n], [0.5 * (Lw + 0.014 - 0.004), 2.0 * FINGER_PITCH + 0.004, half_n * 1.02], 0.80, 0.62, taper=(0.08, -max((stump_r + 0.005) / half_n - 1, 0.0))))
+    parts.append(_block(mid, [w, a, n], [0.5 * (Lw + 0.014 - 0.004), 2.0 * FINGER_PITCH - 0.006, half_n * 1.02], 0.80, 0.62, taper=(0.20, -max((stump_r + 0.005) / half_n - 1, 0.0))))
     # the wrist: a short cuff over the forearm's cut end (T-D has a cuff line at the wrist)
     # round 12 (T-D: a band at each wrist): a flat band round the forearm above the wrist's end, on the forearm's own line and standing just off its skin,
     # with a raised edge at each end (as a cuff on the hand's line it cut through the forearm's skin in ragged patches)
-    bx_ = np.array([0.000, 0.004, 0.010, 0.016, 0.021, 0.040, 0.058, 0.063, 0.069, 0.075, 0.079])
-    br_ = np.interp(bx_, tb_arm, rb_arm) + 0.0035 + np.array([-0.012, 0.003, 0.0065, 0.0065, 0.002, 0.002, 0.002, 0.0065, 0.0065, 0.003, -0.012])
-    parts.append(_tube(S - f_arm * bx_[:, None], br_, a, ns=24, caps=False))
+    b1_, b2_ = tb_arm
+    bx_ = -0.016 + BAND_LENGTH * np.array([0.0, 0.03, 0.09, 0.16, 0.22, 0.50, 0.78, 0.84, 0.91, 0.97, 1.0])                      # metres up the forearm from the wrist's end
+    rise_ = BAND_OFF + np.array([-0.012, 0.0025, 0.0055, 0.0055, 0.0015, 0.0015, 0.0015, 0.0055, 0.0055, 0.0025, -0.012])   # the edges stand up; the ends turn in under the skin
+    th_b = np.arange(BAND_NS) / BAND_NS * 2 * np.pi
+    Xb_ = np.concatenate([(S - f_arm * x_) + (rb_arm + r_)[:, None] * (np.cos(th_b)[:, None] * b1_ + np.sin(th_b)[:, None] * b2_) for x_, r_ in zip(bx_, rise_)])
+    ib_ = np.arange(len(Xb_)).reshape(-1, BAND_NS)
+    qa_, qb_, qc_, qd_ = ib_[:-1], ib_[1:], np.roll(ib_[1:], -1, axis=1), np.roll(ib_[:-1], -1, axis=1)
+    parts.append((Xb_, np.concatenate([np.stack([qa_.ravel(), qb_.ravel(), qc_.ravel()], 1), np.stack([qa_.ravel(), qc_.ravel(), qd_.ravel()], 1)]), np.repeat(S - f_arm * bx_[:, None], BAND_NS, axis=0)))
     # round 12 (T-D: fists with separate fingers round the wands): each finger leaves its knuckle at the hand's back, runs out past the wand, turns down
     # before it and comes back under it to the palm: three straight joints with rounded turns (each stood as a ring round the wand: a roll with a bead)
     for i_, (sz, ln) in enumerate(((0.97, 0.96), (1.0, 1.0), (0.96, 0.97), (0.84, 0.84))):

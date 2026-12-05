@@ -22,16 +22,21 @@ LAPIS_SRGB8 = (9, 42, 120)          # the stone's own colour (the old map held T
 LAPIS_ROUGH8 = 112                   # the stone polished but not wet (it stood at 87 and took a pale sheen from the fire)
 GOLD_TINT = (0.93, 0.975, 0.80)        # nearer yellow: at gallery.look the gold's green over red stood at 0.44-0.54 where the LOOK key has 0.52-0.58 and T-D 0.65 (round 8 had it at 1.0, 0.87, 0.68: orange copper)
 ROBE_GOLD_DEEPER = (0.97, 0.93, 0.77)   # the robe's gold bands, a little deeper than the body's gold (they stood cream under the fire in gallery.test)
-WEAR_BRIGHT, RECESS_DARK = 0.13, 0.80      # round 11: the high points rubbed brighter; how brown the recesses go
+BODY_EVEN, PATCH_DARK = 0.55, 0.05          # round 12: how much of the old map's own change of tone is kept; how brown the slow tarnish patches go (0.14 before)
+WEAR_BRIGHT, RECESS_DARK = 0.13, 0.68      # round 11: the high points rubbed brighter; how brown the recesses go
 SCRATCH_SETS, SCRATCH_PITCH, SCRATCH_TONE, SCRATCH_ROUGH = 7, 0.0045, 0.05, 0.05   # fine scratches: directions, metres between lines, their tone and their roughness
 GOLD_ROUGH_ADD8 = 0                  # the planes that face the fire take a brighter light
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
 LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0030   # metres under the eye's middle where the lids meet, and the line's half width
-LEAF_ROUGHER8 = 16                                   # the leaves, discs and fists a little less mirror-bright (they stood smoother than the body's rubbed gold)
-LEAF_MOTTLE = 0.07                                   # the share the leaves', the discs' and the fists' gold changes in tone, slowly, as the body's does
-COLLAR_LAPIS, COLLAR_RED, COLLAR_TURQ = (40, 48, 142), (150, 46, 50), (46, 150, 148)   # sRGB8, after T-D's collar
-BROW_LINE, EYE_EDGE = 0.62, 0.60    # round 11: how brown the cut under the brow and the eye's edge under its lids go
+COLLAR_STONE_ROUGH8 = 44                             # round 12: the collar's stones are glassy (105 before: they read as cloth)
+LEAF_ROUGHER8 = 4                                    # the leaves, discs and fists a little less mirror-bright (they stood smoother than the body's rubbed gold)
+DISC_HAMMER, LEAF_HAMMER_SHARE = 0.30, 0.75          # round 12: the hammer's blows on the discs' polished faces, and on the leaves and the fists, of the body's depth
+LEAF_MOTTLE = 0.03                                   # the share the leaves', the discs' and the fists' gold changes in tone, slowly, as the body's does
+COLLAR_LAPIS, COLLAR_RED, COLLAR_TURQ = (32, 40, 126), (128, 36, 44), (36, 122, 142)   # sRGB8, after T-D's collar
+IRIS_R, IRIS_DOWN, IRIS_SRGB8, IRIS_ROUGH8 = 0.78, -0.12, (70, 44, 20), 70     # round 12: the iris: its radius and how far under the eye's middle it sits, of the eye's half height; its dark bronze; its polish
+LID_AT, LID_EDGE_LINE = 0.28, 0.80                    # the upper lid's edge over the ball, of its half height above the middle (shape_king1.py: LID_LINE_AT); how dark the line along it
+BROW_LINE, EYE_EDGE = 0.62, 0.78    # round 11: how brown the cut under the brow and the eye's edge under its lids go
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
@@ -100,19 +105,43 @@ across = 0.5 + 0.5 * lu * lprof / 1.2                       # 0..1 across the le
 # sheet's UV: 4.55 and 17.07 texels). A leaf laid over many of those cells drew them as square patches, about 21 mm each, on its
 # smooth metal; laid inside one cell it holds one tone. The four texels each way still carry the foot's soot, the rib and the rim.
 GRAIN_FINE, GRAIN_COARSE = RES / 900.0, RES / 240.0
-tiles = []
-ty = next(r for r in range(int(v0 * RES) + 4, int((v0 + dv) * RES) - 8) if (r % GRAIN_FINE) < 0.35 and (r % GRAIN_COARSE) < GRAIN_COARSE - 4.2)
-tx = int(u0 * RES) + 6
-while len(tiles) < 2 * len(np.unique(Lid // 2)) + 0:
-    if (tx % GRAIN_FINE) < 0.35 and (tx % GRAIN_COARSE) < GRAIN_COARSE - 4.2:
-        tiles.append(tx)
-        tx += 12
-    tx += 1
-assert tx < (u0 + du) * RES - 8, 'no room on the strip for the leaves\' tiles'
-tile_x = np.array(tiles)[Lid]                                  # one tile for each leaf's front and one for its back
-fold = np.abs(lu) * lprof / 1.2                             # 0 at the rib .. about 0.85 at the leaf's edge
-L_uv0 = np.stack([(tile_x + 0.5 + 3.0 * lt) / RES, (ty + 0.5 + 3.0 * np.clip(fold / 0.85, 0, 1)) / RES], 1)
-log['leaf_tiles'] = {'row': int(ty), 'first_columns': [int(v) for v in tiles[:4]], 'count': len(tiles), 'grain_cell_texels': [GRAIN_FINE, GRAIN_COARSE]}
+# round 12: the leaves, the discs and the fists each take a place of their own on that ground at the body's own texels to the metre (about 280): as
+# four-texel tiles inside one cell of the grain they held one flat tone, smoother and cleaner than the body beside them. A leaf's two faces share its
+# place (the outer face is laid last and holds it), and so do a disc's and a fist's two sides.
+part = Lid // 2                                             # 0..9 the leaves, then the discs, then the fists
+SLOT_W, SLOT_H = 126, 84
+n_col = int((du * RES - 8) // SLOT_W)
+n_parts = int(part.max()) + 1
+assert n_col * int((dv * RES - 4) // SLOT_H) >= n_parts, 'no room on the strip for the leaves, the discs and the fists'
+slot_x = int(u0 * RES) + 4 + (np.arange(n_parts) % n_col) * SLOT_W
+slot_y = int(v0 * RES) + 2 + (np.arange(n_parts) // n_col) * SLOT_H
+leaf_m = Lid < 20
+L_px = np.zeros((len(Lid), 2))
+L_px[leaf_m, 0] = slot_x[part[leaf_m]] + 5 + (SLOT_W - 10) * np.clip(lt[leaf_m], 0, 1)
+L_px[leaf_m, 1] = slot_y[part[leaf_m]] + 5 + (SLOT_H - 10) * np.clip(across[leaf_m], 0, 1)
+disc_rr = np.zeros(len(Lid))                                # on a disc: how far out from its middle, of its radius
+slot_log = {}
+for p_ in np.unique(part[~leaf_m]):
+    m_ = part == p_
+    Q_ = g['LP'][m_].astype(np.float64)
+    c_ = (Q_.min(0) + Q_.max(0)) / 2
+    if Lid[m_][0] in (20, 22):                              # a disc: laid flat on its own plane
+        Vt_ = np.linalg.svd(Q_ - Q_.mean(0), full_matrices=False)[2]
+        a1, a2 = (Q_ - c_) @ Vt_[0], (Q_ - c_) @ Vt_[1]
+        R_ = np.hypot(a1, a2).max()
+        disc_rr[m_] = np.hypot(a1, a2) / R_
+        sc_ = (SLOT_H - 8) / 2 / R_
+    else:                                                   # a fist with its wrist band: as it is seen from his front
+        q_ = (Q_ - c_)[:, [2, 1]]
+        Vt_ = np.linalg.svd(q_ - q_.mean(0), full_matrices=False)[2]
+        a1, a2 = q_ @ Vt_[0], q_ @ Vt_[1]
+        a1, a2 = a1 - (a1.min() + a1.max()) / 2, a2 - (a2.min() + a2.max()) / 2
+        sc_ = min((SLOT_W - 10) / 2 / np.abs(a1).max(), (SLOT_H - 10) / 2 / np.abs(a2).max())
+    L_px[m_, 0] = slot_x[p_] + SLOT_W / 2 + sc_ * a1
+    L_px[m_, 1] = slot_y[p_] + SLOT_H / 2 + sc_ * a2
+    slot_log[int(p_)] = {'texels_per_metre': float(sc_)}
+L_uv0 = (L_px + 0.5) / RES
+log['leaf_slots'] = {'slot_px': [SLOT_W, SLOT_H], 'columns': n_col, 'parts': n_parts, 'leaf_texels_per_metre_along': (SLOT_W - 10) / float(np.ptp(g['LP'][Lid == 0][:, 1])), 'discs_and_fists': slot_log, 'grain_cell_texels': [GRAIN_FINE, GRAIN_COARSE]}
 cell = np.array(cells)[Lid]
 L_uv1 = np.stack([(cell[:, 0] + 3 + across * (CW - 6)) / LRES, (cell[:, 1] + 3 + (1 - lt) * (CH - 6)) / LRES], 1)
 
@@ -201,7 +230,7 @@ for it in range(8):
     S = avg(S)
     if it in (0, 3, 7):
         cav += ((S - Pw) * Nw).sum(1) / elm / (it + 1) ** 0.5
-for _ in range(2):
+for _ in range(4):
     cav = 0.5 * cav + 0.5 * avg(cav[:, None])[:, 0]
 cav /= np.percentile(np.abs(cav), 93)
 cav = np.clip(cav, -1, 1)[wid]
@@ -220,28 +249,33 @@ cp, cn = np.clip(c, 0, 1), np.clip(-c, 0, 1)
 tone = waves(Pg, 21, n=14, lo=0.18, hi=0.9)
 grain = waves(Pg, 22, n=16, lo=0.02, hi=0.10)
 a = alb[rows, cols].astype(float)
+a = np.where(metal[:, None], np.median(a[metal], 0)[None] + BODY_EVEN * (a - np.median(a[metal], 0)[None]), a)     # round 12: the old map's own light and dark patches are drawn in toward the gold's middle tone (brown patches, streaks on the near upper arm)
 brown = np.array([112.0, 74.0, 34.0])
 patch = np.clip(waves(Pg, 23, n=12, lo=0.07, hi=0.30) * 1.6 - 0.25, 0, 1)                 # tarnish in slow patches
-k_dark = np.clip(RECESS_DARK * cp ** 0.8 + 0.14 * patch, 0, 0.88)
+k_dark = np.clip(RECESS_DARK * cp ** 0.8 + PATCH_DARK * patch, 0, 0.88)
 k_dark = np.where(head_t, np.minimum(k_dark, FACE_CREASE_CAP), k_dark)
 a_new = a * (1 - k_dark[:, None]) + brown[None] * k_dark[:, None] * 0.75
-a_new *= (1 + 0.11 * tone + 0.03 * grain + WEAR_BRIGHT * cn)[:, None]
+a_new *= (1 + 0.08 * tone + 0.03 * grain + WEAR_BRIGHT * cn)[:, None]
 # round 11 (T-D: polished, darker in the recesses, fine scratches, wear on the high points): fine scratches laid by each texel's place, in a few
 # directions, each a thin bright or dull hair; the high points are rubbed brighter and smoother
-rng_s = np.random.default_rng(57)
-scr = np.zeros(len(Pg))
-for _ in range(SCRATCH_SETS):
-    d1 = rng_s.normal(size=3)
-    d1 /= np.linalg.norm(d1)
-    d2 = np.cross(d1, rng_s.normal(size=3))
-    d2 /= np.linalg.norm(d2)
-    u1, u2 = Pg @ d1, Pg @ d2
-    line = np.floor(u2 / SCRATCH_PITCH)
-    hsh = np.modf(np.sin(line * 12.9898 + _ * 7.1) * 43758.5453)[0]
-    onl = (np.abs(hsh) < 0.16) * np.exp(-0.5 * (((u2 / SCRATCH_PITCH) % 1.0 - 0.5) / 0.11) ** 2)       # one line in six carries a scratch
-    seg = np.sin(u1 / (0.05 + 0.10 * np.abs(hsh)) + 40 * hsh) > 0.2                                        # broken along its length
-    scr += onl * seg * np.sign(hsh + 0.07)
-scr = np.clip(scr, -1, 1)
+def scratch_field(P_):
+    rng_s = np.random.default_rng(57)
+    scr_ = np.zeros(len(P_))
+    for _ in range(SCRATCH_SETS):
+        d1 = rng_s.normal(size=3)
+        d1 /= np.linalg.norm(d1)
+        d2 = np.cross(d1, rng_s.normal(size=3))
+        d2 /= np.linalg.norm(d2)
+        u1, u2 = P_ @ d1, P_ @ d2
+        line = np.floor(u2 / SCRATCH_PITCH)
+        hsh = np.modf(np.sin(line * 12.9898 + _ * 7.1) * 43758.5453)[0]
+        onl = (np.abs(hsh) < 0.16) * np.exp(-0.5 * (((u2 / SCRATCH_PITCH) % 1.0 - 0.5) / 0.11) ** 2)       # one line in six carries a scratch
+        seg = np.sin(u1 / (0.05 + 0.10 * np.abs(hsh)) + 40 * hsh) > 0.2                                        # broken along its length
+        scr_ += onl * seg * np.sign(hsh + 0.07)
+    return np.clip(scr_, -1, 1)
+
+
+scr = scratch_field(Pg)
 a_new *= (1 + SCRATCH_TONE * scr)[:, None]
 a_new *= np.array(GOLD_TINT)[None]
 o = orm[rows, cols].astype(float)
@@ -325,13 +359,34 @@ for sgn in (-1, 1):
     if me.sum() > 10:
         wl = np.exp(-0.5 * ((ev[me, 1] - (eye_c[sgn][1] - LID_LINE_DOWN)) / LID_LINE_HALF) ** 2) * LID_LINE
         alb[er[me], ec[me]] = np.clip(alb[er[me], ec[me]] * (1 - wl[:, None]) + brown[None] * 0.75 * wl[:, None], 0, 255).astype(np.uint8)
+# round 12 (T-D: large lidded eyes with a dark line round them; "give the eyes an iris and a lid line"): the ball is measured where it lies; the upper
+# lid (shape_king1.py raises it over the ball above LID_AT) stays gold, a dark line runs along its edge and round the eye, and an iris of dark bronze
+# with a darker middle looks out from under it
+log['eyes_paint'] = []
 for sgn in (-1, 1):
     me = np.sign(ev[:, 2] - float(g['cz'])) == sgn
-    if me.sum() > 10:
-        ecm = e5[np.sign(e5[:, 2] - float(g['cz'])) == sgn].mean(0)
-        el_ = np.hypot((ev[me, 1] - ecm[1]) / eh_[0], (ev[me, 2] - ecm[2]) / eh_[1])
-        we = np.clip((el_ - 0.70) / 0.30, 0, 1) ** 1.5 * EYE_EDGE                 # the ball goes dark toward its edge, under the lids: an almond with a clear outline
-        alb[er[me], ec[me]] = np.clip(alb[er[me], ec[me]] * (1 - we[:, None]) + brown[None] * 0.55 * we[:, None], 0, 255).astype(np.uint8)
+    mb_ = np.sign(blv[:, 2] - float(g['cz'])) == sgn
+    if me.sum() > 10 and mb_.sum() > 10:
+        yc_, hh_ = (blv[mb_, 1].min() + blv[mb_, 1].max()) / 2, np.ptp(blv[mb_, 1]) / 2
+        zc_, hw_ = (blv[mb_, 2].min() + blv[mb_, 2].max()) / 2, np.ptp(blv[mb_, 2]) / 2
+        vy_ = (ev[me, 1] - yc_) / hh_
+        el_ = np.hypot(vy_, (ev[me, 2] - zc_) / hw_)
+        r_ir = np.hypot(ev[me, 1] - (yc_ + IRIS_DOWN * hh_), ev[me, 2] - zc_) / (IRIS_R * hh_)
+        under = 1 - np.clip((vy_ - (LID_AT - 0.06)) / 0.06, 0, 1)
+        w_ir = np.clip((1.0 - r_ir) / 0.14, 0, 1) * under
+        w_pu = np.clip((0.45 - r_ir) / 0.12, 0, 1) * under
+        c_ = alb[er[me], ec[me]].astype(np.float64)
+        c_ = c_ * (1 - w_ir[:, None]) + np.array(IRIS_SRGB8)[None] * w_ir[:, None]
+        c_ = c_ * (1 - 0.62 * w_pu[:, None])
+        w_ln = np.exp(-0.5 * ((vy_ - LID_AT) / 0.085) ** 2) * LID_EDGE_LINE
+        we = np.clip((el_ - 0.74) / 0.26, 0, 1) ** 1.5 * EYE_EDGE
+        w_d = np.clip(np.maximum(w_ln, we), 0, 1)
+        c_ = c_ * (1 - w_d[:, None]) + brown[None] * 0.40 * w_d[:, None]
+        alb[er[me], ec[me]] = np.clip(c_, 0, 255).astype(np.uint8)
+        o_ = orm[er[me], ec[me]].astype(np.float64)
+        o_[:, 1] = o_[:, 1] * (1 - w_ir) + IRIS_ROUGH8 * w_ir
+        orm[er[me], ec[me]] = np.clip(o_, 0, 255).astype(np.uint8)
+        log['eyes_paint'].append({'side': int(sgn), 'middle_y_z': [float(yc_), float(zc_)], 'half_height_m': float(hh_), 'half_width_m': float(hw_), 'iris_texels': int((w_ir > 0.5).sum()), 'lid_line_texels': int((w_ln > 0.4).sum())})
 log['eye_ball_triangles'] = int(ball_t.sum())
 log['eye_texels_made_gold'] = int(len(er))
 gold_orm_med = np.median(o[metal], 0)
@@ -339,32 +394,68 @@ log['gold'] = {'texels_aged': int(metal.sum()), 'median_srgb8_before': gold_srgb
                'crease_share(cav>0.5)': float((cp[metal] > 0.5).mean()), 'median_srgb8_after': np.median(alb[rows[metal], cols[metal]], 0).tolist()}
 
 # ---- the leaves' own island ----
-LA = np.stack([lu * lprof / 1.2, lt, lprof, side.astype(float), (Lid // 2).astype(float)], 1)
-rows, cols, val, exact = raster(L_uv0, g['LI'], LA, RES, expand=3.0)
-u_, t_, sd = np.clip(np.abs(val[:, 0].astype(np.float64)) / 0.85, 0, 1), np.clip(val[:, 1].astype(np.float64), 0, 1), val[:, 3] > 0.5      # folded at the rib: one half serves both
-crease = np.where(np.abs(u_ - 0.33) < 0.2, 1.0, 0.0) * (1 - t_ ** 4)         # the valley each side of the rib (the tile's second texel across)
-foot = np.clip(1 - t_ / 0.30, 0, 1)                                           # dust and soot where the leaves meet the band (the tile's first texel along)
-rim = np.clip((u_ - 0.80) / 0.20, 0, 1)
-dark = np.clip(0.0 * crease + 0.75 * foot, 0, 1) * np.where(sd, 1.0, 0.9) + np.where(sd, 0.25, 0.0)
+LA = np.concatenate([np.stack([lu * lprof / 1.2, lt, lprof, side.astype(float), (Lid // 2).astype(float), disc_rr], 1), g['LP'], g['LN'], g['LT']], 1)
+# the faces that are seen are laid last and hold the texels: a leaf's outer face, and a disc's and a fist's front
+LI_ = g['LI']
+tri_front = np.where(Lid[LI_[:, 0]] < 20, side[LI_[:, 0]] == 0, g['LN'][LI_].mean(1)[:, 0] > 0)
+rows, cols, val, exact = raster(L_uv0, LI_[np.argsort(tri_front, kind='stable')], LA, RES, expand=2.0)
+t_ = np.clip(val[:, 1].astype(np.float64), 0, 1)
+part_t = np.round(val[:, 4]).astype(int)
+leaf_t, disc_t = part_t < 10, np.isin(part_t, np.unique(part[np.isin(Lid, (20, 22))]))
+ul_ = np.clip(np.abs(val[:, 0].astype(np.float64)) * 1.2 / np.maximum(val[:, 2].astype(np.float64), 0.05), 0, 1)      # across a leaf: 0 on its middle line, 1 at its edge
+foot = np.clip(1 - t_ / 0.22, 0, 1) * leaf_t                                  # dust and soot where the leaves meet the band
+rim = np.clip((ul_ - 0.86) / 0.12, 0, 1) * leaf_t                             # T-D: a bright rolled edge on each leaf
+rr_ = val[:, 5].astype(np.float64)
+rim_d = np.clip((rr_ - 0.905) / 0.05, 0, 1) * disc_t                          # a disc: its raised rim, rubbed bright
+groove = np.exp(-0.5 * ((rr_ - 0.875) / 0.018) ** 2) * disc_t                 # and the dark line where the rim meets the face
+Pl = val[:, 6:9].astype(np.float64)
+Nl = val[:, 9:12].astype(np.float64)
+Nl /= np.maximum(np.linalg.norm(Nl, axis=1, keepdims=True), 1e-9)
+Tl = val[:, 12:15].astype(np.float64)
+Tl -= (Tl * Nl).sum(1, keepdims=True) * Nl
+Tl /= np.maximum(np.linalg.norm(Tl, axis=1, keepdims=True), 1e-9)
+Bl = np.cross(Nl, Tl)
+# round 12: the body's own wear, laid by each texel's place on the figure as the body's is: the slow change of tone, the grain, the tarnish, the fine
+# scratches and the hammer's blows (the discs' faces are polished: lighter blows, finer marks)
+tone_l = waves(Pl, 21, n=14, lo=0.18, hi=0.9)
+grain_l = waves(Pl, 22, n=16, lo=0.02, hi=0.10)
+patch_l = np.clip(waves(Pl, 23, n=12, lo=0.07, hi=0.30) * 1.6 - 0.25, 0, 1)
+scr_l = scratch_field(Pl)
+cell_l = np.floor(Pl / HAMMER_PITCH).astype(np.int64)
+key_l = cell_l[:, 0] * 73856093 ^ cell_l[:, 1] * 19349663 ^ cell_l[:, 2] * 83492791
+ord_l = np.random.default_rng(37).permutation(len(Pl))
+tree_l = cKDTree(Pl[ord_l[np.unique(key_l[ord_l], return_index=True)[1]]])
+
+
+def dish_l(Q):
+    return np.clip(1 - (tree_l.query(Q)[0] / HAMMER_R) ** 2, 0, 1)
+
+
+hl0 = dish_l(Pl)
+k_l = HAMMER_DEPTH / 0.0015 * np.where(disc_t, DISC_HAMMER, LEAF_HAMMER_SHARE)
+nl_ = np.stack([k_l * (dish_l(Pl + 0.0015 * Tl) - hl0), k_l * (dish_l(Pl + 0.0015 * Bl) - hl0), np.ones(len(Pl))], 1)
+nl_ /= np.linalg.norm(nl_, axis=1, keepdims=True)
+worn_l = np.clip(1 - hl0, 0, 1) ** 2
+dark = np.clip(0.45 * foot + 0.55 * groove, 0, 1)
 gold_leaf = 0.92 * 0.30 * gold_srgb * np.array(GOLD_TINT) + 0.92 * 0.70 * np.median(alb[rows_gold[metal_gold], cols_gold[metal_gold]], 0)    # round 11: the leaves, the discs and the fists take the body's own aged gold (they stood a cleaner, yellower gold than the body)
-a_new = gold_leaf[None] * (1 - 0.5 * dark[:, None]) + brown[None] * 0.5 * dark[:, None] * 0.8
-a_new *= (1 + 0.16 * rim)[:, None]
-# round 11: the leaves, the discs and the fists stood as one plain tone beside the body's patched gold: the same slow change of tone and of polish on them
-# (a leaf's tile is four texels each way, inside one cell of the shared grain, so the change is from part to part: each leaf, disc and fist its own tone)
-mot = np.random.default_rng(73).uniform(-1, 1, 64)[np.clip(np.round(val[:, 4]).astype(int), 0, 63)]
+k_dl = np.clip(0.5 * dark + PATCH_DARK * patch_l, 0, 0.88)
+a_new = gold_leaf[None] * (1 - k_dl[:, None]) + brown[None] * k_dl[:, None] * 0.8
+a_new *= (1 + 0.08 * tone_l + 0.03 * grain_l + 0.22 * rim + 0.16 * rim_d)[:, None]
+a_new *= (1 + SCRATCH_TONE * np.where(disc_t, 1.6, 1.0) * scr_l)[:, None]
+a_new *= (1 + HAMMER_TONE * (worn_l - 0.35))[:, None]
+mot = np.random.default_rng(73).uniform(-1, 1, 64)[np.clip(part_t, 0, 63)]
 a_new *= (1 + LEAF_MOTTLE * mot)[:, None]
 o_new = np.tile(gold_orm_med[None], (len(rows), 1))
-o_new[:, 0] = 205 * (1 - 0.45 * np.clip(0.0 * crease + foot, 0, 1))        # no rib and no valley now: T-D's leaves are plain, with a bright rolled edge
-o_new[:, 1] = gold_orm_med[1] + GOLD_ROUGH_ADD8 + 255 * (0.16 * dark - 0.05 * rim)
-o_new[:, 1] += LEAF_ROUGHER8 + 255 * 0.03 * mot
+o_new[:, 0] = 205 * (1 - 0.30 * np.clip(foot + groove, 0, 1))
+o_new[:, 1] = gold_orm_med[1] + GOLD_ROUGH_ADD8 + LEAF_ROUGHER8 + 255 * (0.04 * tone_l + 0.015 * grain_l + 0.09 * patch_l + SCRATCH_ROUGH * np.abs(scr_l) + HAMMER_ROUGH * (0.35 - worn_l) + 0.12 * dark - 0.06 * rim - 0.05 * rim_d) - 12 * disc_t * (rr_ < 0.86)
 lx, ly, lw, lh = log['leaf_island_albedo_px']                                # the island's ground is gold too, so that no black bleeds in at a leaf's edge
 alb[ly:ly + lh, lx:lx + lw, :3] = np.clip(gold_leaf * 0.85, 0, 255).astype(np.uint8)
 orm[ly:ly + lh, lx:lx + lw, :3] = np.clip(gold_orm_med + np.array([0, GOLD_ROUGH_ADD8, 0]), 0, 255).astype(np.uint8)
 nrm[ly:ly + lh, lx:lx + lw, :3] = (128, 128, 255)
 alb[rows, cols] = np.clip(a_new, 0, 255).astype(np.uint8)
 orm[rows, cols] = np.clip(o_new, 0, 255).astype(np.uint8)
-nrm[rows, cols] = (128, 128, 255)
-log['leaves'] = {'texels': int(len(rows))}
+nrm[rows, cols] = np.clip(nl_ * 127.5 + 127.5, 0, 255).astype(np.uint8)
+log['leaves'] = {'texels': int(len(rows)), 'leaf_texels': int(leaf_t.sum()), 'disc_texels': int(disc_t.sum()), 'fist_texels': int((~leaf_t & ~disc_t).sum()), 'hammer_blows': int(tree_l.n)}
 
 # ---- the baked light: the leaves take the old crown's light; the robe's light loses its ribs ----
 LP = g['LP']
@@ -474,7 +565,7 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
         md = np.median(alb[r_, c2_, :3], 0).astype(float)
         stone = COLLAR_LAPIS if (md[2] > md[0] and md[2] > 1.2 * md[1]) else (COLLAR_RED if md[0] > md[2] else COLLAR_TURQ)
         sp = waves(v_[:, :3].astype(np.float64), 71, n=16, lo=0.004, hi=0.014)
-        coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(np.array(stone)[None] * (1 + 0.22 * sp)[:, None], 0, 255).astype(np.uint8), (235, 105, 0)))
+        coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(np.array(stone)[None] * (1 + 0.12 * sp)[:, None], 0, 255).astype(np.uint8), (235, COLLAR_STONE_ROUGH8, 0)))
         n_coll_tex += len(r_)
 r_, c2_, v_, ex_ = raster(gold['TEXCOORD_0'], gold['I'][col_t], G.astype(np.float32), RES, expand=1.0)
 coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(gold_aged[None] * 0.92 * (1 + 0.10 * waves(v_[:, :3].astype(np.float64), 72, n=12, lo=0.01, hi=0.05))[:, None], 0, 255).astype(np.uint8), None))
