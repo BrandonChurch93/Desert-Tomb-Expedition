@@ -116,7 +116,7 @@
       "note": "Fixed world fires, each baked and controlled individually so rooms light one fire at a time. Only the camp oil lamp burns on arrival."
     },
     "torch": {
-      "strength": 2.4,
+      "strength": 16.0,
       "color": "#ff9838",
       "linearRgb": [
         1.0,
@@ -124,7 +124,7 @@
         0.04
       ],
       "temperatureK": 2400,
-      "rangeM": 6.5,
+      "rangeM": 11.5,
       "decay": 2.0,
       "flicker": {
         "seedStream": "torch-flicker",
@@ -132,7 +132,7 @@
         "primaryHz": 7.4,
         "secondaryHz": 13.1
       },
-      "note": "Walker's carried light, lit at the camp oil lamp; lights within a few steps and never illuminates an entire room."
+      "note": "Walker's carried light, lit at the camp oil lamp; 16 candela within 11.5 m (decay 2.0)."
     },
     "night": {
       "strength": 0.85,

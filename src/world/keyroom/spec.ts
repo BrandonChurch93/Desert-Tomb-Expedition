@@ -184,3 +184,13 @@ export const KEYROOM_TORCH_LIGHT = {
   primaryFlickerHz: 6.2,
   secondaryFlickerHz: 11.7,
 } as const;
+
+/**
+ * Fitted S07 study camera (`keyroom.fit`, level) from `agent/keyroom-look:kit/sheets/keyroom.md`
+ * (Look round 6): solved on eleven S07 landmarks, pitch -4.7 deg, 1.04 m above the pedestal top.
+ */
+export const KEYROOM_FIT_CAMERA = {
+  p: [0.932, -1.458, -66.05] as readonly [number, number, number],
+  lookAt: [-1.677, -1.867, -70.296] as readonly [number, number, number],
+  vfovDeg: 70.69,
+} as const;
