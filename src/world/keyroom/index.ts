@@ -408,19 +408,27 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     const undoList: Array<() => void> = [];
     const made: THREE.Material[] = [];
     const tinted = new Map<string, THREE.Material>();
-    const tint = (m: THREE.Material, hex: number, shade = false): THREE.Material => {
-      const key = `${m.uuid}:${hex}:${shade}`;
+    // look round 5: a base colour given as three linear numbers is the stone's whole colour (the model's speckled
+    // picture is taken off the copy); `tone` reads the colour a point carries (each block its own tone)
+    const tint = (m: THREE.Material, base: number | readonly [number, number, number], shade = false, tone = false): THREE.Material => {
+      const key = `${m.uuid}:${String(base)}:${shade}:${tone}`;
       let c = tinted.get(key);
       if (!c) {
         c = m.clone();
-        if (c instanceof THREE.MeshStandardMaterial) c.color.setHex(hex);
+        if (c instanceof THREE.MeshStandardMaterial) {
+          if (typeof base === 'number') c.color.setHex(base);
+          else {
+            c.color.setRGB(base[0], base[1], base[2]);
+            c.map = null;
+          }
+          if (tone) c.vertexColors = true;
+        }
         if (shade) addSlabShade(c, slabShade);
         tinted.set(key, c);
         made.push(c);
       }
       return c;
     };
-    const slabStone = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.slabTint);
 
     // stone of the shell and the doorway frames
     for (const node of [BK_KEYROOM_NODES.shell, BK_KEYROOM_NODES.doorframes]) {
@@ -428,7 +436,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
         if (!(obj instanceof THREE.Mesh) || Array.isArray(obj.material)) return;
         const before = obj.material;
         const isFloorStone = node === BK_KEYROOM_NODES.shell && before.name === 'bk_sandstone_slab';
-        obj.material = tint(before, isFloorStone ? KEYROOM_LOOK.floorTint : KEYROOM_LOOK.stoneTint, true);
+        obj.material = tint(before, isFloorStone ? KEYROOM_LOOK.stoneBase.floor : KEYROOM_LOOK.stoneBase.wall, true);
         undoList.push(() => {
           obj.material = before;
         });
@@ -454,22 +462,22 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       slabMesh.geometry = codeSlabGeometry;
       // look round 3: the model's slab stone without vertex colours. The hewn block made in code carries none,
       // and the model's slab material reads them: its stone drew black (only its gloss showed, a dark mottle).
-      slabMesh.material = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.slabTint, true);
+      slabMesh.material = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.stoneBase.slab, true);
       undoList.push(() => {
         slabMesh.material = before;
         slabMesh.geometry = beforeGeo;
       });
     }
     // the walls' facing blocks and the shelf under the recess: plain stone without painted joints
-    for (const [name, hex] of [
-      ['keyroom_wall_blocks', KEYROOM_LOOK.stoneTint],
-      ['keyroom_floor_flags', KEYROOM_LOOK.floorTint],
-      ['keyroom_recess_shelf', KEYROOM_LOOK.shelfTint],
+    for (const [name, hex, tone] of [
+      ['keyroom_wall_blocks', KEYROOM_LOOK.stoneBase.wall, true],
+      ['keyroom_floor_flags', KEYROOM_LOOK.stoneBase.floor, true],
+      ['keyroom_recess_shelf', KEYROOM_LOOK.stoneBase.shelf, false],
     ] as const) {
       const mesh = built.meshes.find((m) => m.name === name);
       if (!mesh || Array.isArray(mesh.material)) continue;
       const before = mesh.material;
-      mesh.material = tint(source('bk_sandstone_slab', false), hex, true);
+      mesh.material = tint(source('bk_sandstone_slab', false), hex, true, tone);
       undoList.push(() => {
         mesh.material = before;
       });
@@ -506,7 +514,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const mat = pedestal.material;
       bkPedestal.visible = false;
       pedestal.visible = true;
-      pedestal.material = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.pedestalTint, true);
+      pedestal.material = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.stoneBase.pedestal, true);
       undoList.push(() => {
         bkPedestal.visible = wasBk;
         pedestal.visible = was;
@@ -515,7 +523,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     }
 
     // doors
-    slabDoorMaterial = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.doorTint, true);
+    slabDoorMaterial = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.stoneBase.door, true);
     undoList.push(() => {
       slabDoorMaterial = materials.dropDoor;
     });

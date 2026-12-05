@@ -55,6 +55,15 @@ export const KEYROOM_FORMS = {
     cellM: 0.5,
     /** Where the dark bottom of the joints lies before the wall (m); a block's rim dips behind it. */
     jointDepthM: 0.005,
+    /**
+     * Look round 5: each block its own tone (the darkest block's share below the lightest), a small turn of hue
+     * with it (share taken from blue, 0.4 of it from green), the rim that lies in the joint (share of the block's
+     * colour left), and the lining of the doorways. All at or under 1: a tone only ever darkens the stone.
+     */
+    blockToneSpan: 0.22,
+    blockHueSpan: 0.12,
+    rimShade: 0.42,
+    revealTone: 0.9,
   },
   /** The floor's flagstones: share of the walls' relief, depth of a row and size of a facet (m). */
   floorRelief: 0.4,
@@ -323,6 +332,8 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
 } {
   const f = KEYROOM_FORMS.wall;
   const positions: number[] = [];
+  // look round 5: each block its own tone (S07), and its rim in the joint darker: a colour a point, never above 1
+  const colors: number[] = [];
   const uvs: number[] = [];
   const normals: number[] = [];
   const backing: number[] = [];
@@ -399,6 +410,11 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
       const lh = b1 - b0;
       if (lw < 0.03 || lh < 0.03) return;
       const seed = wall.seed * 131 + blocks * 17;
+      // the block's own tone, from its number (not from the wall's run of chances, so no block moves)
+      const toneA = 0.5 + 0.5 * keyroomNoise3(seed * 0.731, 1.7, 4.3, 977);
+      const toneB = 0.5 + 0.5 * keyroomNoise3(2.9, seed * 0.517, 8.1, 1289);
+      const tone = 1 - f.blockToneSpan * toneA;
+      const toneRgb: [number, number, number] = [tone, tone * (1 - f.blockHueSpan * 0.4 * toneB), tone * (1 - f.blockHueSpan * toneB)];
       const proud = f.proudM * relief * (0.7 + 0.3 * rnd());
       const tiltU = (rnd() - 0.5) * 2 * f.tiltM * relief;
       const tiltV = (rnd() - 0.5) * 2 * f.tiltM * relief;
@@ -487,11 +503,16 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
           NR[i].push(nr);
         }
       }
+      const paint = (i: number, k: number): void => {
+        const rim = Math.min(i, nu - i, k, nv - k) === 0 ? f.rimShade : 1;
+        colors.push(toneRgb[0] * rim, toneRgb[1] * rim, toneRgb[2] * rim);
+      };
       const push = (i: number, k: number): void => {
         const v = P[i][k];
         positions.push(v.x, v.y, v.z);
         normals.push(NR[i][k].x, NR[i][k].y, NR[i][k].z);
         uvs.push(UV[i][k][0], UV[i][k][1]);
+        paint(i, k);
       };
       for (let i = 0; i < nu; i++) {
         for (let k = 0; k < nv; k++) {
@@ -537,6 +558,7 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
               positions.push(v.x, v.y, v.z);
               normals.push(fn.x, fn.y, fn.z);
               uvs.push(UV[qi][qk][0], UV[qi][qk][1]);
+              paint(qi, qk);
             }
           }
         }
@@ -561,6 +583,7 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
           positions.push(q[k].x, q[k].y, q[k].z);
           normals.push(qn.x, qn.y, qn.z);
           uvs.push((q[k].x + q[k].z) / KEYROOM_FORMS.uvTileM, q[k].y / KEYROOM_FORMS.uvTileM);
+          colors.push(f.revealTone, f.revealTone, f.revealTone);
         }
       }
     }
@@ -569,6 +592,7 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   const joints = new THREE.BufferGeometry();
   joints.setAttribute('position', new THREE.Float32BufferAttribute(backing, 3));
   joints.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((backing.length / 3) * 2), 2));

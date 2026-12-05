@@ -231,9 +231,13 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
 
   // Soft fire plumes (no cone): a hot pale core inside a wider amber body (shared/softFlames.ts)
   const { flameCore, flameOuter } = createTorchPlumeMaterials('keyroom');
+  // look round 5: the heart of the flame yellow-white (S07); set on this unit's own copies, the shared file is untouched
+  flameCore.uniforms.uColorCore.value.setHex(KEYROOM_LOOK.flameCoreHex[0]);
+  flameCore.uniforms.uColorMid.value.setHex(KEYROOM_LOOK.flameCoreHex[1]);
+  flameCore.uniforms.uColorTip.value.setHex(KEYROOM_LOOK.flameCoreHex[2]);
 
   // Thin grey web threads (look round 2): plain matte grey, no sheet
-  const webThread = new THREE.MeshStandardMaterial({ name: 'keyroom_web_thread', color: 0x5c5a54, roughness: 1, metalness: 0 });
+  const webThread = new THREE.MeshStandardMaterial({ name: 'keyroom_web_thread', color: 0xa39e92, roughness: 1, metalness: 0 });
   // The webs are threads of their own (thin cylinders), not a film with threads drawn on it: there is no sheet to
   // show. The shared check for "no plain web film" (shared/softVfx.test.ts) reads this mark; it is set by hand here.
   webThread.userData.softWeb = true;

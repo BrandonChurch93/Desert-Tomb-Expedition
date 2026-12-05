@@ -557,11 +557,11 @@ export function buildKeyroomGeometry(
         seed: 6071,
         // look round 3: a weathered block, its edges worn round and its faces uneven (S07); no sharp chips
         // look round 5: rough-hewn, in flat chisel facets, its corners broken away (S07)
-        segments: [8, 10, 8],
-        wanderM: 0.022,
-        chipM: 0.2,
-        chipBandM: 0.2,
-        freq: 3.4,
+        segments: [10, 12, 10],
+        wanderM: 0.045,
+        chipM: 0.34,
+        chipBandM: 0.26,
+        freq: 3.0,
         soft: false,
         flatTop: true,
         flatBottom: true,
@@ -930,7 +930,8 @@ export function buildKeyroomGeometry(
       [-2.66, -68.4, 0.05, 1.9, 2.4],
     ] as const
   ).map(([x, z, r, stretch, turn], n) => ({
-    geometry: new THREE.CylinderGeometry(r, r * 1.08, 0.004, 9),
+    // look round 5: the patches are the stain's dark heart only; its soft edge is in the stone's shader (ledgeSoot)
+    geometry: new THREE.CylinderGeometry(r * 0.55, r * 0.6, 0.004, 9),
     matrix: makeTransform(x, shelfTopY + 0.003 + n * 0.0004, z, 0, turn, 0, 1, 1, stretch),
   }));
   registerMesh(
@@ -1022,7 +1023,8 @@ export function buildKeyroomGeometry(
     }
     // drip cup under the head
     const cup = strutMatrix(along(0.82), along(0.9));
-    bracketParts.push({ geometry: new THREE.CylinderGeometry(0.066, 0.04, cup.length, 10, 1), matrix: cup.matrix });
+    // look round 5: the cup is of the torch's wood (S07), not a black iron cup
+    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.06, 0.04, cup.length, 10, 1), matrix: cup.matrix });
 
     // tapered wooden shaft and the cloth-bound head
     const shaft = strutMatrix(foot, along(0.86));
@@ -1033,7 +1035,7 @@ export function buildKeyroomGeometry(
     shaftParts.push({ geometry: new THREE.CylinderGeometry(0.055, 0.055, wrapBand.length, 9), matrix: wrapBand.matrix });
 
     // Dual-layer animated flame cones
-    const coreGeo = createTorchPlumeGeometry(0.038 * KEYROOM_LOOK.flameScale, 0.16 * KEYROOM_LOOK.flameScale);
+    const coreGeo = createTorchPlumeGeometry(KEYROOM_LOOK.flameCore[0] * KEYROOM_LOOK.flameScale, KEYROOM_LOOK.flameCore[1] * KEYROOM_LOOK.flameScale);
     const coreMesh = registerMesh(
       `keyroom_torch_flame_core_${i}`,
       coreGeo,
@@ -1043,7 +1045,7 @@ export function buildKeyroomGeometry(
     coreMesh.position.set(t.flamePos[0], t.flamePos[1] + 0.04, t.flamePos[2]);
     flameCoreMeshes.push(coreMesh);
 
-    const outerGeo = createTorchPlumeGeometry(0.068 * KEYROOM_LOOK.flameScale, 0.28 * KEYROOM_LOOK.flameScale);
+    const outerGeo = createTorchPlumeGeometry(KEYROOM_LOOK.flameOuter[0] * KEYROOM_LOOK.flameScale, KEYROOM_LOOK.flameOuter[1] * KEYROOM_LOOK.flameScale);
     const outerMesh = registerMesh(
       `keyroom_torch_flame_outer_${i}`,
       outerGeo,
@@ -1157,6 +1159,9 @@ export function buildKeyroomGeometry(
   // the gears: from the large gear's rim to the recess's side and sill, and across to the shelf
   fan([-2.84, -2.62, -68.52], [0, 1, -0.25], [0.25, 0, -1], 5, 0.12, 0.5);
   fan([-2.62, -2.66, -69.46], [0, 1, 0.2], [-0.1, 0.05, 1], 4, 0.12, 0.42);
+  // look round 5 (S07): the right wall's top corner by the way in, and the far left corner at the floor
+  fan([1.34, -0.56, -66.7], [0, -1, -0.25], [-1, 0, -0.35], 5, 0.16, 0.7);
+  fan([-2.54, -3.44, -69.94], [0, 1, 0], [0.75, 0.05, 0.6], 4, 0.14, 0.5);
   registerMesh(
     'keyroom_cobwebs',
     mergeGeometryParts(webParts),
@@ -1246,6 +1251,20 @@ export function buildKeyroomGeometry(
       matrix: makeTransform(0.0, -2.45, -69.62),
     },
   ];
+  // look round 5 (S07): sand trickling from both ends of the slab: thin streams from the slab's underside to the
+  // floor, each two crossed strips with a finer one inside, so a stream reads from the way in and from the side
+  for (const [sx, sz, sw] of KEYROOM_LOOK.sandStreams) {
+    const top = KEYROOM_SPIKED_CEILING.s07UndersideY;
+    const h = top - KEYROOM_BOUNDS.floorLevel;
+    for (const [w, turn] of [
+      [sw, 0],
+      [sw, Math.PI / 2],
+      [sw * 0.45, Math.PI / 4],
+      [sw * 0.45, -Math.PI / 4],
+    ] as const) {
+      dustSheetParts.push({ geometry: new THREE.PlaneGeometry(w, h), matrix: makeTransform(sx, top - h / 2, sz, 0, turn, 0) });
+    }
+  }
   const dustSheetsMesh = registerMesh(
     'keyroom_dust_sheets',
     mergeGeometryParts(dustSheetParts),
