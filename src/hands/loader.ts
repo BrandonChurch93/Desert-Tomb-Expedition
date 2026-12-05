@@ -7,6 +7,7 @@ import { isPartStandIn } from '../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { HandGripPose, HandSide } from './models';
 import { HANDS_UNDER_BASKET_SHARE, NEAR_LIGHT_KNEE_CEILING, applyNearLightKnee } from './nearLightKnee';
+import { createCanvasCuffTextures, createLeatherTextures } from './textures';
 
 export const HANDS_ASSETS_BASE_URL = '/assets/hands';
 
@@ -133,44 +134,75 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Cool-neutral tint balances warm firelight so skin stays natural human skin (lit side & shadow side, never orange-red plastic)
-        color: new THREE.Color('#c8d4de'),
+        // Cool-neutral tint balances warm #ffae54 firelight so weathered skin stays natural human tone (never orange)
+        color: new THREE.Color('#b6cad8'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(0.75, 0.75),
+        normalScale: new THREE.Vector2(1.05, 1.05),
         aoMap: orm,
-        aoMapIntensity: 1.0,
+        aoMapIntensity: 1.15,
         roughnessMap: orm,
-        roughness: 0.92,
+        roughness: 0.94,
         metalnessMap: orm,
         metalness: 1.0,
-        envMapIntensity: 0.45,
+        envMapIntensity: 0.42,
         sheen: 0.0,
       });
       // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form
       applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
 
       // Weathered coarse tan canvas sleeve cuff (`kit/sheets/hands.md`, Materials)
+      const canvasTex = createCanvasCuffTextures(20261205, 256);
+      for (const t of [canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap]) {
+        if (t) {
+          t.wrapS = THREE.RepeatWrapping;
+          t.wrapT = THREE.RepeatWrapping;
+          t.repeat.set(5, 3);
+          t.needsUpdate = true;
+        }
+      }
       const canvasCuffMaterial = new THREE.MeshStandardMaterial({
         name: 'explorer_cuff_canvas_pbr',
-        color: new THREE.Color('#7a6e58'),
-        roughness: 0.94,
+        color: new THREE.Color('#5a5e50'),
+        map: canvasTex.map,
+        normalMap: canvasTex.normalMap,
+        normalScale: new THREE.Vector2(0.95, 0.95),
+        roughnessMap: canvasTex.roughnessMap,
+        roughness: 0.96,
         metalness: 0.0,
         envMapIntensity: 0.35,
       });
       applyNearLightKnee(canvasCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
 
       // Worn dark oiled leather wrist cuff (`kit/sheets/hands.md`, Materials)
+      const leatherTex = createLeatherTextures(20261205, 256, false);
+      for (const t of [leatherTex.map, leatherTex.normalMap, leatherTex.roughnessMap]) {
+        if (t) {
+          t.wrapS = THREE.RepeatWrapping;
+          t.wrapT = THREE.RepeatWrapping;
+          t.repeat.set(3, 2);
+          t.needsUpdate = true;
+        }
+      }
       const leatherCuffMaterial = new THREE.MeshStandardMaterial({
         name: 'explorer_cuff_leather_pbr',
-        color: new THREE.Color('#2c1d13'),
-        roughness: 0.86,
+        color: new THREE.Color('#32261e'),
+        map: leatherTex.map,
+        normalMap: leatherTex.normalMap,
+        normalScale: new THREE.Vector2(0.85, 0.85),
+        roughnessMap: leatherTex.roughnessMap,
+        roughness: 0.88,
         metalness: 0.04,
-        envMapIntensity: 0.4,
+        envMapIntensity: 0.38,
       });
       applyNearLightKnee(leatherCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
 
-      return { material, canvasCuffMaterial, leatherCuffMaterial, textures: [albedo, normal, orm] };
+      const extraTextures = [
+        canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap,
+        leatherTex.map, leatherTex.normalMap, leatherTex.roughnessMap,
+      ].filter((t): t is THREE.Texture => Boolean(t));
+
+      return { material, canvasCuffMaterial, leatherCuffMaterial, textures: [albedo, normal, orm, ...extraTextures] };
     });
   }
   return sharedMaterialPromise;

@@ -100,18 +100,18 @@ def make_charred_wood_mat(name="mat_charred_wood"):
     crack_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(cracks.outputs["Distance"], crack_ramp.inputs["Fac"])
 
-    # Dark charred hardwood: near-black with subtle warm-brown worn grain (T-A)
+    # Dark charred hardwood: near-black charcoal with visible wood grain (T-A)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.28
-    ramp.color_ramp.elements[0].color = (0.0014, 0.0011, 0.0009, 1.0)
-    ramp.color_ramp.elements[1].position = 0.84
-    ramp.color_ramp.elements[1].color = (0.0095, 0.0058, 0.0030, 1.0)
+    ramp.color_ramp.elements[0].position = 0.30
+    ramp.color_ramp.elements[0].color = (0.0006, 0.0006, 0.0006, 1.0)
+    ramp.color_ramp.elements[1].position = 0.82
+    ramp.color_ramp.elements[1].color = (0.0038, 0.0028, 0.0018, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     # Darken cracks into deep charcoal fissures
     mix_crack = nt.nodes.new("ShaderNodeMix")
     mix_crack.data_type = "RGBA"
-    mix_crack.inputs["A"].default_value = (0.006, 0.005, 0.004, 1.0)
+    mix_crack.inputs["A"].default_value = (0.0005, 0.0005, 0.0005, 1.0)
     nt.links.new(crack_ramp.outputs["Color"], mix_crack.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_crack.inputs["B"])
 
@@ -121,14 +121,14 @@ def make_charred_wood_mat(name="mat_charred_wood"):
     mr = nt.nodes.new("ShaderNodeMapRange")
     mr.inputs["From Min"].default_value = 0.04
     mr.inputs["From Max"].default_value = 0.155
-    mr.inputs["To Min"].default_value = 0.15
-    mr.inputs["To Max"].default_value = 0.86
+    mr.inputs["To Min"].default_value = 0.12
+    mr.inputs["To Max"].default_value = 0.82
     mr.clamp = True
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
 
     mix_soot = nt.nodes.new("ShaderNodeMix")
     mix_soot.data_type = "RGBA"
-    mix_soot.inputs["B"].default_value = (0.009, 0.007, 0.006, 1.0)
+    mix_soot.inputs["B"].default_value = (0.0010, 0.0009, 0.0008, 1.0)
     nt.links.new(mr.outputs["Result"], mix_soot.inputs["Factor"])
     nt.links.new(mix_crack.outputs["Result"], mix_soot.inputs["A"])
     nt.links.new(mix_soot.outputs["Result"], bsdf.inputs["Base Color"])
@@ -311,25 +311,25 @@ def make_resin_linen_mat(name="mat_resin_linen"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[0].color = (0.016, 0.015, 0.0078, 1.0)
+    ramp.color_ramp.elements[0].color = (0.0065, 0.0075, 0.0038, 1.0)
     ramp.color_ramp.elements[1].position = 0.82
-    ramp.color_ramp.elements[1].color = (0.056, 0.046, 0.024, 1.0)
+    ramp.color_ramp.elements[1].color = (0.022, 0.023, 0.011, 1.0)
     nt.links.new(mix_tex.outputs["Result"], ramp.inputs["Fac"])
 
-    # Soot charring concentrated near the burning upper rim of the taller cloth bundle (Z in 0.225..0.268)
+    # Soot charring concentrated near the burning upper rim of the taller cloth bundle (Z in 0.220..0.268)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.225
+    mr.inputs["From Min"].default_value = 0.220
     mr.inputs["From Max"].default_value = 0.268
-    mr.inputs["To Min"].default_value = 0.10
-    mr.inputs["To Max"].default_value = 0.92
+    mr.inputs["To Min"].default_value = 0.12
+    mr.inputs["To Max"].default_value = 0.94
     mr.clamp = True
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
 
     mix_char = nt.nodes.new("ShaderNodeMix")
     mix_char.data_type = "RGBA"
-    mix_char.inputs["B"].default_value = (0.002, 0.002, 0.0015, 1.0)
+    mix_char.inputs["B"].default_value = (0.0010, 0.0010, 0.0008, 1.0)
     nt.links.new(mr.outputs["Result"], mix_char.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_char.inputs["A"])
     nt.links.new(mix_char.outputs["Result"], bsdf.inputs["Base Color"])
@@ -361,12 +361,12 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     noise.inputs["Roughness"].default_value = 0.60
     nt.links.new(pos, noise.inputs["Vector"])
 
-    # Dark nearly-black forged iron with rust-brown wear in crevices (never pale grey-tan!)
+    # Dark forged charcoal iron with subtle hammer-mark sheen (matches T-B, never warm bronze)
     iron_ramp = nt.nodes.new("ShaderNodeValToRGB")
     iron_ramp.color_ramp.elements[0].position = 0.22
-    iron_ramp.color_ramp.elements[0].color = (0.011, 0.010, 0.010, 1.0)
+    iron_ramp.color_ramp.elements[0].color = (0.009, 0.010, 0.012, 1.0)
     iron_ramp.color_ramp.elements[1].position = 0.78
-    iron_ramp.color_ramp.elements[1].color = (0.044, 0.034, 0.025, 1.0)
+    iron_ramp.color_ramp.elements[1].color = (0.032, 0.035, 0.040, 1.0)
     nt.links.new(noise.outputs["Fac"], iron_ramp.inputs["Fac"])
 
     # Faint desert dust / rust trace in forged pits only
@@ -469,14 +469,14 @@ def make_dark_cord_mat(name="mat_dark_cord"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.18
-    ramp.color_ramp.elements[0].color = (0.0010, 0.0010, 0.0011, 1.0)
+    ramp.color_ramp.elements[0].color = (0.0005, 0.0005, 0.0006, 1.0)
     ramp.color_ramp.elements[1].position = 0.85
-    ramp.color_ramp.elements[1].color = (0.0032, 0.0030, 0.0030, 1.0)
+    ramp.color_ramp.elements[1].color = (0.0015, 0.0015, 0.0017, 1.0)
     nt.links.new(mix_h.outputs["Result"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
     bsdf.inputs["Metallic"].default_value = 0.0
-    bsdf.inputs["Roughness"].default_value = 0.96
+    bsdf.inputs["Roughness"].default_value = 0.97
 
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.58

@@ -531,32 +531,32 @@ export function createFlameTexture(size = 256, seed = 20261202): THREE.DataTextu
       const nA = sampleGrid(gA, 5, uRaw * 0.5 + 0.5, v * 0.85) * 2 - 1;
       const nB = sampleGrid(gB, 11, uRaw * 0.5 + 0.5, v * 1.2) * 2 - 1;
       const nC = sampleGrid(gC, 21, uRaw * 0.5 + 0.5, v * 1.55) * 2 - 1;
-      // Gentle natural lean toward one side (matching T-A's leaning tongue)
-      const sway = (0.24 * Math.pow(v, 1.15) + 0.10 * Math.sin(v * 3.4) + nA * 0.16 + nB * 0.08) * Math.pow(v, 0.55);
+      // Natural lean to one side (left-leaning tongue matching T-A)
+      const sway = -(0.34 * Math.pow(v, 1.12) + 0.08 * Math.sin(v * 3.8) + nA * 0.14 + nB * 0.07) * Math.pow(v, 0.50);
       const u = uRaw - sway;
       // Soft teardrop envelope that tapers smoothly to 0 well before all 4 UV edges
-      const baseEnv = Math.sin(Math.pow(Math.max(0.001, Math.min(0.999, v)), 0.52) * Math.PI);
-      const width = Math.max(0.06, 0.56 * baseEnv * (1 - v * 0.42) * (1 + (nA * 0.22 + nB * 0.14) * Math.pow(v, 0.6)));
-      const dMain = Math.hypot(u / width, (v - 0.34) / 0.56);
-      // Secondary softer licking tip
-      const sideU = uRaw - (0.14 * Math.pow(v, 0.9) - 0.14 + nA * 0.14);
-      const dSide = Math.hypot(sideU / Math.max(0.05, width * 0.48), (v - 0.52) / 0.38);
+      const baseEnv = Math.sin(Math.pow(Math.max(0.001, Math.min(0.999, v)), 0.50) * Math.PI);
+      const width = Math.max(0.06, 0.50 * baseEnv * (1 - v * 0.44) * (1 + (nA * 0.22 + nB * 0.14) * Math.pow(v, 0.6)));
+      const dMain = Math.hypot(u / width, (v - 0.34) / 0.54);
+      // Secondary softer licking tip leaning same direction
+      const sideU = uRaw - (-(0.18 * Math.pow(v, 0.95) - 0.10) + nA * 0.12);
+      const dSide = Math.hypot(sideU / Math.max(0.05, width * 0.44), (v - 0.50) / 0.36);
       const d = Math.min(dMain, dSide * 1.15);
       // Smooth feathered density — zero hard cutoff!
       const raw = Math.max(0, 1 - d + (nB * 0.12 + nC * 0.06) * v);
       const density = Math.min(1, raw * raw * (3 - 2 * Math.min(1, raw)));
-      // Quadratic feather on alpha so outer edge dissolves seamlessly into dark air (never a cut-out or red rim)
-      const edgeFade = Math.max(0, 1 - Math.pow(Math.abs(uRaw), 3.0)) * Math.max(0, 1 - Math.pow(Math.max(0, (v - 0.72) / 0.28), 2.0));
-      const alpha = Math.pow(density, 1.85) * edgeFade;
-      // Incandescent white-yellow root concentrated near base (v = 0.08..0.44)
-      const coreD = Math.hypot(u / Math.max(0.05, width * 0.58), (v - 0.22) / 0.34);
+      // Quadratic feather on alpha so outer edge dissolves seamlessly into dark air
+      const edgeFade = Math.max(0, 1 - Math.pow(Math.abs(uRaw), 3.0)) * Math.max(0, 1 - Math.pow(Math.max(0, (v - 0.74) / 0.26), 2.0));
+      const alpha = Math.pow(density, 1.75) * edgeFade;
+      // Compact pale cream-white core concentrated in the lower half (v = 0.08..0.38, T-A)
+      const coreD = Math.hypot(u / Math.max(0.04, width * 0.44), (v - 0.22) / 0.28);
       const coreRaw = Math.max(0, 1 - coreD);
       const core = coreRaw * coreRaw * (3 - 2 * coreRaw);
-      // Premultiplied-style soft flame ramp: white-yellow root -> warm golden-orange body -> soft amber tip (NO dark red outline!)
-      const tipWarm = Math.max(0, 1 - v * 0.65);
+      // Vivid fiery orange outer tongue -> luminous pale cream core (T-A: orange with a pale core, neither red nor a yellow mass)
+      const tipWarm = Math.max(0, 1 - v * 0.68);
       const r = Math.min(1, density * 1.0 + core * 0.35);
-      const g = Math.min(1, density * (0.44 + 0.34 * tipWarm) + core * 0.62);
-      const b = Math.min(1, Math.pow(core, 1.35) * 0.88 + density * density * tipWarm * 0.12);
+      const g = Math.min(1, density * (0.36 + 0.24 * tipWarm) + core * 0.65);
+      const b = Math.min(1, Math.pow(core, 1.25) * 0.86 + density * density * tipWarm * 0.04);
       const o = (y * size + x) * 4;
       data[o] = clampByte(255 * r);
       data[o + 1] = clampByte(255 * g);
@@ -828,10 +828,10 @@ export class HandsMaterialLibrary {
     this.flameOuter = regMat(new THREE.MeshBasicMaterial({
       name: 'hands_flame_outer',
       map: flameTex,
-      color: new THREE.Color('#ffc472'),
+      color: new THREE.Color('#ff9632'),
       transparent: true,
-      opacity: 0.78,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.86,
+      blending: THREE.NormalBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
     }));
@@ -839,9 +839,9 @@ export class HandsMaterialLibrary {
     this.flameCore = regMat(new THREE.MeshBasicMaterial({
       name: 'hands_flame_core',
       map: flameTex,
-      color: new THREE.Color('#fffbe0'),
+      color: new THREE.Color('#fff9e4'),
       transparent: true,
-      opacity: 0.96,
+      opacity: 0.92,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
@@ -850,9 +850,9 @@ export class HandsMaterialLibrary {
     this.smokePlume = regMat(new THREE.MeshBasicMaterial({
       name: 'hands_smoke_plume',
       map: smokeTex,
-      color: new THREE.Color('#b6bcc0'),
+      color: new THREE.Color('#9ea6ae'),
       transparent: true,
-      opacity: 0.30,
+      opacity: 0.28,
       depthWrite: false,
       side: THREE.DoubleSide,
     }));

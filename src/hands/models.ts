@@ -303,19 +303,34 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return g;
   };
 
-  // Soft leaning translucent 3D flame emerging directly from inside the open charred cloth mouth (Y = 0.226, taller than the ~1:1 head, T-A)
+  // Coherent one-sided lean applied after ribbon rotation so all crossed ribbons + smoke lean together (T-A)
+  const applyCoherentLean = (g: THREE.BufferGeometry, leanX: number, leanZ: number, yRef: number, hSpan: number): THREE.BufferGeometry => {
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    for (let vi = 0; vi < pos.count; vi++) {
+      const y = pos.getY(vi);
+      const t = Math.max(0, Math.min(1.4, (y - yRef) / Math.max(0.01, hSpan)));
+      const bend = Math.pow(t, 1.35);
+      pos.setX(vi, pos.getX(vi) + leanX * bend);
+      pos.setZ(vi, pos.getZ(vi) + leanZ * bend);
+    }
+    pos.needsUpdate = true;
+    return g;
+  };
+
+  // Fiery orange flame with compact pale core, leaning to one side, about as tall as the ~10.6 cm torch head (T-A)
   const flameGroup = new THREE.Group();
   flameGroup.name = 'torch_flame_group';
-  flameGroup.position.set(0, 0.226, 0);
+  flameGroup.position.set(0, 0.252, 0);
 
   const outerPlanes: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 3; i++) {
     const a = (i * Math.PI) / 3 + 0.14;
-    const h = 0.160 + (i % 2) * 0.016;
-    const w = 0.112 + (i % 2) * 0.010;
-    const curlX = 0.014 + (i === 1 ? 0.004 : -0.003);
-    const curlZ = i === 0 ? 0.007 : -0.005;
-    outerPlanes.push(makeCurvedRibbon(w, h, 3, 6, curlX, curlZ, 0.010, -0.010, a));
+    const h = 0.114 + (i % 2) * 0.012;
+    const w = 0.088 + (i % 2) * 0.008;
+    const curlX = -0.006 + (i === 1 ? -0.004 : 0.003);
+    const curlZ = i === 0 ? 0.005 : -0.004;
+    const rib = makeCurvedRibbon(w, h, 3, 6, curlX, curlZ, 0.008, -0.010, a);
+    outerPlanes.push(applyCoherentLean(rib, -0.028, 0.006, -0.010, h));
   }
   const outerFlameMesh = new THREE.Mesh(mergeGeometries(outerPlanes), materials.flameOuter);
   outerFlameMesh.name = 'torch_flame_outer';
@@ -326,7 +341,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   const corePlanes: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 3; i++) {
     const a = (i * Math.PI) / 3 + 0.45;
-    corePlanes.push(makeCurvedRibbon(0.088, 0.118, 2, 5, 0.008, 0.004, 0.008, -0.006, a));
+    const hCore = 0.076;
+    const rib = makeCurvedRibbon(0.060, hCore, 2, 5, -0.004, 0.003, 0.006, -0.006, a);
+    corePlanes.push(applyCoherentLean(rib, -0.015, 0.003, -0.006, hCore));
   }
   const coreFlameMesh = new THREE.Mesh(mergeGeometries(corePlanes), materials.flameCore);
   coreFlameMesh.name = 'torch_flame_core';
@@ -334,11 +351,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Thin curling grey smoke wisps rising cleanly above the taller leaning flame (visible at t = 0, DS T1)
+  // Thin curling grey smoke wisps rising & leaning cleanly above the flame tip (visible at t = 0, T-A)
   const smokePlanes: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 3; i++) {
     const a = (i * Math.PI) / 3 + 0.25;
-    smokePlanes.push(makeCurvedRibbon(0.115, 0.205, 2, 6, 0.026 + (i % 2) * 0.009, 0.009, 0.012, 0.115, a));
+    const hSmoke = 0.165;
+    const rib = makeCurvedRibbon(0.092, hSmoke, 2, 6, -0.008 + (i % 2) * 0.006, 0.006, 0.009, 0.072, a);
+    smokePlanes.push(applyCoherentLean(rib, -0.042, 0.010, 0.040, hSmoke));
   }
   const smokePlumeMesh = new THREE.Mesh(mergeGeometries(smokePlanes), materials.smokePlume);
   smokePlumeMesh.name = 'torch_smoke_plume';
@@ -346,30 +365,29 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   smokePlumeMesh.receiveShadow = false;
   flameGroup.add(smokePlumeMesh);
 
-  // Few (8) small, soft glowing orange sparks STRICTLY ABOVE the flame head, fading in size & brightness as they rise (no white, no black, no diamonds, none below head)
+  // Few (8) small, soft glowing orange sparks STRICTLY ABOVE the leaning flame tip
   const sparksMesh = new THREE.Group();
   sparksMesh.name = 'torch_sparks';
   const sparkSalt = hashInts(seed >>> 0, hashString('torch.sparks.r3'));
   for (let i = 0; i < 8; i++) {
     const u1 = ((hashInts(sparkSalt, i * 3 + 1) & 0xffff) / 0xffff);
     const u2 = ((hashInts(sparkSalt, i * 3 + 2) & 0xffff) / 0xffff);
-    const u3 = (i + 0.35) / 8; // evenly distributed rising height above flame
+    const u3 = (i + 0.35) / 8;
     const ang = u1 * Math.PI * 2;
-    const rad = 0.009 + u2 * 0.028;
-    const sy = 0.165 + u3 * 0.140; // strictly above the taller flame tip
-    const fade = Math.max(0.22, 1 - u3 * 0.78); // fades smoothly as spark rises
-    const sz = (0.0014 + (i % 2) * 0.0005) * (0.55 + 0.45 * fade);
+    const rad = 0.008 + u2 * 0.024;
+    const sy = 0.115 + u3 * 0.115;
+    const fade = Math.max(0.22, 1 - u3 * 0.78);
+    const sz = (0.0013 + (i % 2) * 0.0004) * (0.55 + 0.45 * fade);
     const spGeo = new THREE.SphereGeometry(sz, 6, 5);
-    // Warm orange fading to deep ember red-orange (NEVER white, NEVER black)
     const spMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(0.95 * fade, 0.36 * fade * fade, 0.02),
+      color: new THREE.Color(0.95 * fade, 0.34 * fade * fade, 0.02),
       transparent: true,
-      opacity: 0.88 * fade,
+      opacity: 0.85 * fade,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const spDot = new THREE.Mesh(spGeo, spMat);
-    spDot.position.set(0.018 * u3 + Math.cos(ang) * rad, sy, Math.sin(ang) * rad);
+    spDot.position.set(-0.022 - 0.022 * u3 + Math.cos(ang) * rad, sy, 0.005 + Math.sin(ang) * rad);
     spDot.scale.set(1, 1.25, 1);
     spDot.castShadow = false;
     spDot.receiveShadow = false;
