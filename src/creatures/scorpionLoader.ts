@@ -504,77 +504,86 @@ export async function loadScorpionHeroIntoRig(
     emissiveIntensity: 0,
   });
 
-  // Dedicated black-chitin satin firelit PMREM (Round 15 Phase B):
-  // Deep near-black tomb enclosure keeps the chitin reading unmistakably BLACK across its body,
-  // while a broad cool-ivory overhead vault wash and warm orange flank/rear fire washes (sigma 0.045)
-  // create S09's broad satin gloss highlights and warm fire rims without any mirror-like reflection.
-  let localEnvRT: THREE.WebGLRenderTarget | null = null;
-  let roomCaptured = false;
+  // Dedicated black-chitin satin firelit equirectangular envMap (Round 15 Phase B):
+  // Synthesized synchronously as a 128x64 RGBA16F DataTexture (EquirectangularReflectionMapping)
+  // so Three.js prefilters it into a PMREM CubeUV map BEFORE frame 1 (zero onBeforeRender mutation,
+  // bit-identical across fresh and reused Engine stills).
+  // Deep near-black neutral enclosure keeps the chitin reading unmistakably BLACK, while a broad
+  // cool-ivory overhead vault wash and warm orange flank/rear fire washes produce S09's broad satin
+  // gloss highlights and warm fire rims without any sharp mirror reflection of a column or flame.
+  const buildWarmFirelitEnvTexture = (): THREE.DataTexture => {
+    const w = 128;
+    const h = 64;
+    const data = new Uint16Array(w * h * 4);
+    const toHalf = THREE.DataUtils.toHalfFloat;
 
-  const buildWarmFirelitEnvScene = (): { scene: THREE.Scene; dispose: () => void } => {
-    const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0x020203);
-    const disposables: Array<{ dispose: () => void }> = [];
-
-    // Deep near-black neutral enclosure so the scorpion reads as true black chitin with satin midtones
-    const roomGeo = new THREE.BoxGeometry(20, 12, 20);
-    const roomMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.118, 0.110, 0.106),
-      side: THREE.BackSide,
-    });
-    const roomMesh = new THREE.Mesh(roomGeo, roomMat);
-    envScene.add(roomMesh);
-    disposables.push(roomGeo, roomMat);
-
-    // Subtle dark floor bounce under the legs and belly (keeps undersides & crevices < L*10)
-    const floorGeo = new THREE.PlaneGeometry(20, 20);
-    const floorMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.13, 0.09, 0.055),
-    });
-    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
-    floorMesh.rotation.x = -Math.PI * 0.5;
-    floorMesh.position.y = -4.0;
-    envScene.add(floorMesh);
-    disposables.push(floorGeo, floorMat);
-
-    // Broad soft warm-orange fire-rim washes + cool-ivory overhead vault wash (NO sharp reflections)
-    const panels: ReadonlyArray<{
-      pos: readonly [number, number, number];
-      rot: readonly [number, number, number];
-      size: readonly [number, number];
+    const lobes: ReadonlyArray<{
+      dx: number;
+      dy: number;
+      dz: number;
+      power: number;
       rgb: readonly [number, number, number];
     }> = [
-      // Focused warm-orange flank washes (fire rims along outer claws, legs & carapace flanks)
-      { pos: [-9.2,  2.2,  2.6], rot: [0,  Math.PI * 0.48, 0], size: [5.8, 4.6], rgb: [3.90, 1.65, 0.46] },
-      { pos: [-9.2,  3.0, -3.6], rot: [0,  Math.PI * 0.52, 0], size: [5.8, 4.6], rgb: [3.40, 1.42, 0.40] },
-      { pos: [ 9.2,  2.2,  2.6], rot: [0, -Math.PI * 0.48, 0], size: [5.8, 4.6], rgb: [3.90, 1.65, 0.46] },
-      { pos: [ 9.2,  3.0, -3.6], rot: [0, -Math.PI * 0.52, 0], size: [5.8, 4.6], rgb: [3.40, 1.42, 0.40] },
-      // Broad upper-rear warm rim washes (catches tail arch, domed carapace crown & knee tops)
-      { pos: [-4.6,  5.0, -5.8], rot: [ Math.PI * 0.30,  0.26, 0], size: [6.4, 4.4], rgb: [3.80, 1.75, 0.55] },
-      { pos: [ 4.6,  5.0, -5.8], rot: [ Math.PI * 0.30, -0.26, 0], size: [6.4, 4.4], rgb: [3.80, 1.75, 0.55] },
-      // Broad cool-ivory overhead vault bounce (gives S09's satin gloss highlights across carapace & palms)
-      { pos: [ 0.0,  5.6,  2.2], rot: [ Math.PI * 0.42,  0.00, 0], size: [11.5, 8.8], rgb: [5.80, 5.20, 4.55] },
+      // Broad cool-ivory overhead-front vault bounce (broad satin highlight across domed carapace & palms)
+      { dx:  0.00, dy:  0.92, dz:  0.39, power: 3.2, rgb: [5.40, 4.85, 4.25] },
+      // Focused warm-orange flank fire washes (warm orange rims along outer claws, legs & flanks)
+      { dx: -0.94, dy:  0.22, dz:  0.26, power: 6.0, rgb: [3.85, 1.62, 0.45] },
+      { dx: -0.91, dy:  0.28, dz: -0.31, power: 6.0, rgb: [3.35, 1.40, 0.39] },
+      { dx:  0.94, dy:  0.22, dz:  0.26, power: 6.0, rgb: [3.85, 1.62, 0.45] },
+      { dx:  0.91, dy:  0.28, dz: -0.31, power: 6.0, rgb: [3.35, 1.40, 0.39] },
+      // Broad upper-rear warm rim washes (catches tail arch, carapace crown & knee tops)
+      { dx: -0.52, dy:  0.56, dz: -0.64, power: 5.0, rgb: [3.70, 1.70, 0.54] },
+      { dx:  0.52, dy:  0.56, dz: -0.64, power: 5.0, rgb: [3.70, 1.70, 0.54] },
     ];
-    for (const p of panels) {
-      const geo = new THREE.PlaneGeometry(p.size[0], p.size[1]);
-      const mat = new THREE.MeshBasicMaterial({
-        color: new THREE.Color().setRGB(p.rgb[0], p.rgb[1], p.rgb[2]),
-        side: THREE.DoubleSide,
-      });
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
-      mesh.rotation.set(p.rot[0], p.rot[1], p.rot[2]);
-      envScene.add(mesh);
-      disposables.push(geo, mat);
+
+    for (let y = 0; y < h; y++) {
+      const v = (y + 0.5) / h;
+      const phi = (1.0 - v) * Math.PI;
+      const sinPhi = Math.sin(phi);
+      const dy = Math.cos(phi);
+
+      for (let x = 0; x < w; x++) {
+        const u = (x + 0.5) / w;
+        const theta = (u - 0.5) * Math.PI * 2.0;
+        const dx = sinPhi * Math.sin(theta);
+        const dz = sinPhi * Math.cos(theta);
+
+        const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
+        let r = 0.118 * (1 - floorT) + 0.13 * floorT;
+        let g = 0.110 * (1 - floorT) + 0.09 * floorT;
+        let b = 0.106 * (1 - floorT) + 0.055 * floorT;
+
+        for (let i = 0; i < lobes.length; i++) {
+          const lb = lobes[i];
+          const dot = dx * lb.dx + dy * lb.dy + dz * lb.dz;
+          if (dot > 0) {
+            const wgt = Math.pow(dot, lb.power);
+            r += lb.rgb[0] * wgt;
+            g += lb.rgb[1] * wgt;
+            b += lb.rgb[2] * wgt;
+          }
+        }
+
+        const idx = (y * w + x) * 4;
+        data[idx] = toHalf(r);
+        data[idx + 1] = toHalf(g);
+        data[idx + 2] = toHalf(b);
+        data[idx + 3] = toHalf(1.0);
+      }
     }
 
-    return {
-      scene: envScene,
-      dispose: () => {
-        for (const d of disposables) d.dispose();
-      },
-    };
+    const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.LinearSRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    return tex;
   };
+
+  const localEnvTex = buildWarmFirelitEnvTexture();
+  material.envMap = localEnvTex;
 
   let swappedMeshes = 0;
   root.traverse((obj) => {
@@ -593,37 +602,10 @@ export async function loadScorpionHeroIntoRig(
     obj.userData.isStandIn = standin;
     obj.userData.standin = standin;
     obj.userData.heroAsset = 'blender_scorpion_r10';
-    if (partName === 'scorpion_carapace') {
-      obj.onBeforeRender = (renderer) => {
-        if (roomCaptured) return;
-        roomCaptured = true;
-        try {
-          const prevTarget = renderer.getRenderTarget();
-          const prevXr = renderer.xr.enabled;
-          renderer.xr.enabled = false;
-
-          const warmEnv = buildWarmFirelitEnvScene();
-          const pmrem = new THREE.PMREMGenerator(renderer);
-          pmrem.compileEquirectangularShader();
-          localEnvRT = pmrem.fromScene(warmEnv.scene, 0.045);
-
-          renderer.setRenderTarget(prevTarget);
-          renderer.xr.enabled = prevXr;
-
-          material.envMap = localEnvRT.texture;
-          material.needsUpdate = true;
-
-          warmEnv.dispose();
-          pmrem.dispose();
-        } catch {
-          // Graceful fallback in headless unit tests without a WebGL context
-        }
-      };
-    }
     swappedMeshes += 1;
   });
 
-  // Attach single-draw-call per-foot contact shadows (no dust plumes; total draw calls = 35 <= 35)
+  // Attach single-draw-call soft sand-coloured foot dust puffs (total draw calls = 35 <= 35)
   const existingDust = root.getObjectByName('scorpion_foot_dust_fx');
   if (existingDust) {
     root.remove(existingDust);
@@ -637,7 +619,7 @@ export async function loadScorpionHeroIntoRig(
   }
   root.add(footDust.mesh);
 
-  const textures = [albedo, normal, orm, footDust.tex] as const;
+  const textures = [albedo, normal, orm, footDust.tex, localEnvTex] as const;
 
   return {
     geometries,
@@ -645,10 +627,6 @@ export async function loadScorpionHeroIntoRig(
     textures,
     swappedMeshes,
     dispose: () => {
-      if (localEnvRT) {
-        localEnvRT.dispose();
-        localEnvRT = null;
-      }
       root.remove(footDust.mesh);
       footDust.geo.dispose();
       footDust.mat.dispose();
