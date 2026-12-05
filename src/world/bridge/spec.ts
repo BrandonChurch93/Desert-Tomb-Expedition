@@ -139,7 +139,8 @@ export const BRIDGE_SOLIDS = {
 } as const;
 
 export const BRIDGE_DECK_SPEC = {
-  width: 1.6,
+  // Trial 1 (R26): narrowed walkway (1.12 m, x in [-0.56, +0.56]) to match S06's raised narrow causeway & wide black pits; world/layout.json untouched
+  width: 1.12,
   thickness: 0.4,
   totalLength: 7.5,
   plankCount: 5,

@@ -111,10 +111,10 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
     const ceilBox = new THREE.Box3().setFromObject(byName.get('bridge_ceiling_stone')!);
     expect(ceilBox.min.y).toBeCloseTo(area5.bounds.max[1], 2);
 
-    // Deployed bridge deck spans chasm z in [-63.5, -56.0], width 1.6 (x in [-0.8, 0.8]), top at -3.5
+    // Deployed bridge deck spans chasm z in [-63.5, -56.0], Trial 1 width 1.12 (x in [-0.56, 0.56]), top at -3.5
     const deckBox = new THREE.Box3().setFromObject(bridge.breakableDeck.group);
-    expect(deckBox.min.x).toBeCloseTo(-0.8, 2);
-    expect(deckBox.max.x).toBeCloseTo(0.8, 2);
+    expect(deckBox.min.x).toBeCloseTo(-0.56, 2);
+    expect(deckBox.max.x).toBeCloseTo(0.56, 2);
     expect(deckBox.min.z).toBeCloseTo(-63.5, 1);
     expect(deckBox.max.z).toBeCloseTo(-56.0, 1);
     expect(deckBox.max.y).toBeCloseTo(area5.floor_level, 2);

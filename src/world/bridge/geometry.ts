@@ -1652,8 +1652,12 @@ export function buildBridgeGeometry(
     }
     slabGeo.computeVertexNormals();
     parts.push({ geometry: slabGeo, matrix: new THREE.Matrix4() });
-    // Recessed underside stone keel rib for architectural weight
-    addBox(parts, [0, -plank.thickness * 0.5 - 0.06, 0], [plank.width * 0.72, 0.12, plank.length - 0.22]);
+    // Deep dark raised causeway side pier skirt under each plank so the walkway reads as a raised causeway with dark side faces dropping into the wide black pits (R26 Trial 1, S06)
+    addBox(
+      parts,
+      [0, -plank.thickness * 0.5 - 0.55, 0],
+      [plank.width - 0.04, 1.1, plank.length - 0.04],
+    );
 
     const geo = mergeGeometryParts(parts);
     // Natural firelight-to-shade gradient along the bridge slabs (far plank bright near the two fire bowls D2 ~55.8 L, near plank shaded D1 ~40.7 L, S06)
@@ -1669,7 +1673,13 @@ export function buildBridgeGeometry(
       for (let i = 0; i < dPos.count; i++) {
         const vx = dPos.getX(i);
         const vy = dPos.getY(i);
-        const sideShade = vy < 0 ? 0.44 : 1.0 - Math.max(0, Math.abs(vx) - 0.50) * 0.28;
+        // Dark weathered causeway side faces dropping into the black chasm (R26 Trial 1)
+        const sideShade =
+          vy < -plank.thickness * 0.52
+            ? Math.max(0.03, 0.24 * Math.max(0, 1 - (-vy - 0.2) / 1.15))
+            : vy < 0
+              ? 0.30
+              : 1.0 - Math.max(0, Math.abs(vx) - plank.width * 0.34) * 0.28;
         const f = slabGrad * sideShade;
         // Worn grey-brown stone slabs, darker toward viewer (S06: D1 L~48.5 C~19, D2 L~61.3 C~21.8 — NOT pale cream!)
         dCol[i * 3] = Math.min(2.85, f * rTint);
