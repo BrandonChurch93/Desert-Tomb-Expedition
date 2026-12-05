@@ -320,6 +320,15 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   // The bottom of the walls' joints: dark matte stone in shadow
   // the joints' colour is in the vertices (dark between the walls' blocks, pale dust between the floor's flags)
   const wallJoint = new THREE.MeshStandardMaterial({ name: 'keyroom_wall_joint', color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0 });
+  // look round 12 (the lead: crisp pale joints): at a grazing fire the joints' flat bottoms drew pale by the fires'
+  // mirror glint alone; a joint is dust and shade, it takes the fires' diffuse light only
+  wallJoint.onBeforeCompile = (shader): void => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_fragment_end>',
+      '#include <lights_fragment_end>\n\treflectedLight.directSpecular *= 0.0;\n\treflectedLight.indirectSpecular *= 0.0;',
+    );
+  };
+  wallJoint.customProgramCacheKey = (): string => 'keyroom_wall_joint_matte_1';
 
   // The spikes: the bronze sheet under painted metal and crust (vertex colours), smooth enough to catch the fire
   const spikeBronze = verdigrisBronze.clone();

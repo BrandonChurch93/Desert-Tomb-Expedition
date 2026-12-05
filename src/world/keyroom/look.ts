@@ -59,9 +59,9 @@ export const KEYROOM_LOOK = {
   /** Look round 6 (joints as form, not as drawn lines): the stone's own colour in shade, not ink (round 5: 0x130f0b; 0x5c452c drew as orange lines by the fires: the joints take no shade). */
   // look round 10 (the lead: thick black drawn lines; S07: thin soft joints with depth): the stone in deep shade
   // look round 12 (the lead: crisp pale joints; S07: deep joints): with the stone's sheen off the joints stood paler than the blocks: darker (0x21170e before)
-  jointTint: 0x090604,
+  jointTint: 0x1c130c,
   /** Dust lying in the floor's joints (S07): paler than the flags. */
-  floorDustTint: 0x150f09,
+  floorDustTint: 0x1e160e,
   /** Grey clay stills: the two fires' light, white, at this share of full (so the form reads and nothing burns out). */
   clayLight: 0.22,
   /** The lead's ruling of 7:07 PM, Dec 4: S07's key spans nearly half the pedestal's top (the layout's 0.36 m is two fifths). */
