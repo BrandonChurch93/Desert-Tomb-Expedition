@@ -470,7 +470,7 @@ export class ScorpionRig {
 
     const hipZ = [0.44, 0.00, -0.44, -0.90];
     const restFootZ = [1.62, 1.05, 0.34, -0.32];
-    const restFootXMag = [2.08, 2.76, 3.38, 3.66];
+    const restFootXMag = [2.08, 2.76, 3.38, 3.62];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
