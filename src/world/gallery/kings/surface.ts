@@ -148,7 +148,7 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   left_1: {
     exposure: 0.86,
     enamelSaturation: 1.2,
-    enamelGain: 1.67,
+    enamelGain: 1.84,
     enamelRoughnessCap: 0.5,
     contrast: 1.5,
     blueLift: 0.5,

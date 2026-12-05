@@ -92,11 +92,12 @@ HAND_TURN_SHARE = 0.85                                # how much of the handle's
 BASE_FACE = True
 FOREARM_STRAIGHT18, WRIST_RING18, FINGER_SLIM18, KNUCKLE18 = 0.85, 0.0004, 0.86, (0.34, 0.20, 0.14)   # round 18 (T-D: straight forearms, bare wrists, fingers apart with knuckles): the share of each forearm's bow taken out; metres the wrist's ring stands up (none); the fingers' radius, of round 17's; the swell at the knuckle and the two joints
 # round 18 (the lead beside T-D: the face a broad heavy mask, a brow ledge, blank flat eyes, a short nose with broad wings, a down-turned mouth)
-FACE_ROUND18, BROW_EASE18, NOSE_RIDGE18, NOSE_WINGS18, NOSE_TIP_DOWN18 = 0.030, 20, 0.016, 0.72, 0.028
+FACE_ROUND18, BROW_EASE18, NOSE_RIDGE18, NOSE_WINGS18, NOSE_TIP_DOWN18 = 0.030, 20, 0.016, 0.72, 0.022
 MOUTH_SMALL18, MOUTH_CORNER_UP18, MOUTH_CORNER_EASE18, BALL_FORWARD18, BALL_DOME18, LID_EASE18 = 1.00, 0.0, 24, 0.0010, 0.0030, 0
 LID_DROP18, LID_LOWER_UP18 = 0.0, 0.0
 MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0030
 JAW_RISE18 = 0.030
+LIP_EASE19 = 5                                       # round 19: passes of easing on the nose's foot and the lips
 SOCKET_FILL19, FACE_EASE19, FOLD_EASE19 = 0.009, 3, 14   # round 19: metres the eyes' hollows come forward (ball and lids together); passes of easing on the face's front under the brow; passes more on the folds from the nose's wings to the mouth's corners
 SLEEVE_REACH_PCT18 = 55                              # round 18 (T-D: wrists bare): the sleeve at the wrist lies at the skin's middling reach in each direction, not its farthest (it stood off the forearm as a cuff)
 MOUTH_PIT_FILL18 = 0.010
@@ -1421,7 +1422,13 @@ else:
         _Pf = _Pf + 0.5 * _wf[:, None] * (wavg(_Pf) - _Pf)
     _mv = (_wm19 > 1e-3)
     G[_mv] = _Pf[wid0[_mv]]
-    log['face_r19'] = {'socket_fill_m': SOCKET_FILL19, 'face_ease_passes': FACE_EASE19, 'fold_ease_passes': FOLD_EASE19}
+    _wl19 = _fz * (1 - ss(0.045, 0.070, np.abs(_dz))) * ss(LIP_LINE_Y - 0.050, LIP_LINE_Y - 0.032, G[:, 1]) * (1 - ss(FACE_ROWS_TD[3] + 0.006, FACE_ROWS_TD[3] + 0.022, G[:, 1]))   # the nose's foot and the lips: shallow (as a mirror each hollow showed the dark hall: an open mouth, dark nostrils)
+    _Pf = G[first0].copy(); _wf = np.zeros(len(_Pf)); np.maximum.at(_wf, wid0, _wl19)
+    for _ in range(LIP_EASE19):
+        _Pf = _Pf + 0.5 * _wf[:, None] * (wavg(_Pf) - _Pf)
+    _mv = (_wl19 > 1e-3)
+    G[_mv] = _Pf[wid0[_mv]]
+    log['face_r19'] = {'lip_ease_passes': LIP_EASE19, 'socket_fill_m': SOCKET_FILL19, 'face_ease_passes': FACE_EASE19, 'fold_ease_passes': FOLD_EASE19}
     for _yy in (0.06, -0.03, -0.12):
         _rw = (_face18 > 0.5) & (np.abs(G[:, 1] - _yy) < 0.012)
         print('plan18 after y', _yy, [round(float(G[_rw & (np.abs(np.abs(G[:, 2] - cz) - a_) < 0.012), 0].max()), 4) if (_rw & (np.abs(np.abs(G[:, 2] - cz) - a_) < 0.012)).any() else None for a_ in (0.0, 0.05, 0.10, 0.14, 0.17)])
