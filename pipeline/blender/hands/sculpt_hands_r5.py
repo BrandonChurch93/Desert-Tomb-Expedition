@@ -356,18 +356,26 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                 pad_amp = 0.0010 if seg_i == 3 else 0.0007
                 disp -= dors * (pad_amp * pad_env * palm_align)
 
-            # (b) Subtle dorsal phalanx taper on distal tip only (smooth, never pinches nail!)
+            # (b) Lean mid-phalanx slimming (breaks thick/sausage look, reveals bony PIP/DIP knuckles) + distal taper
+            if 0.14 < t_seg < 0.86 and perp.length > 1e-5:
+                mid_env = math.sin((t_seg - 0.14) / 0.72 * math.pi)
+                lat_axis = dors.cross(bdir).normalized()
+                u_lat_s = perp.dot(lat_axis)
+                slim_lat = 0.00075 if seg_i < 3 else 0.00055
+                disp -= lat_axis * (math.copysign(1.0, u_lat_s) * slim_lat * mid_env * min(1.0, abs(u_lat_s) / 0.0055))
+                if seg_i < 3 and dors_align > 0.20:
+                    disp -= dors * (0.00045 * mid_env * dors_align)
             if seg_i == 3 and 0.60 < t_seg < 1.05 and perp.length > 1e-5:
                 u_tip = ((t_seg - 0.60) / 0.45) ** 1.5
                 lat_axis = dors.cross(bdir).normalized()
                 u_lat_s = perp.dot(lat_axis)
                 disp -= lat_axis * (math.copysign(1.0, u_lat_s) * 0.0009 * u_tip * min(1.0, abs(u_lat_s) / 0.006))
 
-            # (c) Clean joint anatomy ONLY at PIP & DIP (and thumb IP): subtle dorsal knuckle + tight transverse joint creases
+            # (c) Clean joint anatomy ONLY at PIP & DIP (and thumb IP): crisp bony knuckle + tight transverse joint creases
             joints_for_digit = (
-                [(pip_heads[di], 0.0014, 0.0007), (dip_heads[di], 0.0011, 0.0005)]
+                [(pip_heads[di], 0.0017, 0.00085), (dip_heads[di], 0.0013, 0.00060)]
                 if di < 4
-                else [(thumb_02[0], 0.0014, 0.0006), (thumb_03[0], 0.0012, 0.0005)]
+                else [(thumb_02[0], 0.0016, 0.00070), (thumb_03[0], 0.0013, 0.00055)]
             )
             for j_pos, j_amp, j_lat_amp in joints_for_digit:
                 rel_j = p - j_pos
@@ -381,26 +389,30 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                     # Tight transverse skin creases strictly at the joint only (zero longitudinal folds!)
                     if abs(along) < 0.0050 and dors_align > 0.30:
                         crease = math.cos(along / 0.0022 * math.pi) * _gauss(along, 0.0032) * dors_align
-                        disp -= dors * (0.00075 * crease)
-                    # Clean single palmar flexion crease strictly at the joint line
+                        disp -= dors * (0.00080 * crease)
+                    # Gentle palmar flexion crease (reduced from 0.0012 to 0.00065 so bent joints never pinch!)
                     if abs(along) < 0.0038 and palm_align > 0.30:
-                        disp += dors * (0.0012 * _gauss(along, 0.0016) * palm_align)
+                        disp += dors * (0.00065 * _gauss(along, 0.0018) * palm_align)
 
-            # (d) Crisp, clean U-shaped nail fold & raised convex nail plate on distal phalanx (seg 3) of all 5 digits
-            if seg_i == 3 and 0.18 <= t_seg <= 1.04 and dors_align > 0.22:
+            # (d) Crisp U-shaped nail fold, raised 3D cuticle ridge, and convex keratin nail plate on distal phalanx (seg 3)
+            if seg_i == 3 and 0.14 <= t_seg <= 1.04 and dors_align > 0.22:
                 lat_axis = dors.cross(bdir).normalized()
                 u_lat = abs(perp.dot(lat_axis))
                 half_w = 0.0068 if di == 4 else (0.0044 if di == 3 else 0.0052)
                 t_c = (t_seg - 0.56) / 0.36
                 u_c = u_lat / half_w
                 r_nail = math.hypot(u_c, max(0.0, -t_c) * 1.15)
-                if 0.80 <= r_nail <= 1.32 and t_seg < 0.94:
-                    groove_w = _gauss(r_nail - 1.02, 0.14) * dors_align
-                    disp -= dors * (0.0014 * groove_w)
+                if 1.12 <= r_nail <= 1.52 and t_seg < 0.90:
+                    # Raised skin cuticle ridge framing the proximal & lateral nail fold
+                    ridge_w = _gauss(r_nail - 1.26, 0.12) * dors_align
+                    disp += dors * (0.00085 * ridge_w)
+                elif 0.80 <= r_nail <= 1.16 and t_seg < 0.94:
+                    groove_w = _gauss(r_nail - 0.98, 0.11) * dors_align
+                    disp -= dors * (0.00155 * groove_w)
                 elif r_nail < 0.86 and t_seg >= 0.26:
                     plate_w = (1.0 - (r_nail / 0.86) ** 4) * dors_align
-                    tip_lip = _gauss(t_seg - 0.90, 0.06) * 0.0006
-                    disp += dors * ((0.0015 * plate_w) + tip_lip * dors_align)
+                    tip_lip = _gauss(t_seg - 0.90, 0.06) * 0.00065
+                    disp += dors * ((0.00165 * plate_w) + tip_lip * dors_align)
 
         # 5. Ball of the thumb (thenar eminence), palmar flexion creases (life/heart lines), and dorsal web muscle
         thenar_c = Vector((thumb_sgn * 0.024, 0.008, -0.015))
@@ -455,6 +467,44 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
     bm_s.to_mesh(mesh)
     bm_s.free()
     mesh.update()
+
+    # Round 23 Step B: Smooth finger bone skinning weights gently across PIP/DIP joints to prevent pinching at bends
+    adj = [[] for _ in range(len(mesh.vertices))]
+    for e in mesh.edges:
+        a, b = e.vertices[0], e.vertices[1]
+        adj[a].append(b)
+        adj[b].append(a)
+    finger_vg_ids = {
+        vg.index for vg in obj.vertex_groups
+        if any(vg.name.startswith(p) for p in ("index_", "middle_", "ring_", "pinky_", "thumb_"))
+    }
+    w_map = []
+    for v in mesh.vertices:
+        d = {g.group: g.weight for g in v.groups if g.weight > 1e-5}
+        w_map.append(d)
+    for _ in range(2):
+        w_next = []
+        for vi, d in enumerate(w_map):
+            if not any(g in finger_vg_ids for g in d) or not adj[vi]:
+                w_next.append(d)
+                continue
+            acc = {g: w * 0.60 for g, w in d.items()}
+            inv_n = 0.40 / float(len(adj[vi]))
+            for nb in adj[vi]:
+                for g, w in w_map[nb].items():
+                    acc[g] = acc.get(g, 0.0) + w * inv_n
+            # Keep top 4 weights and renormalize
+            top4 = sorted(acc.items(), key=lambda kv: kv[1], reverse=True)[:4]
+            s = sum(w for _, w in top4) or 1.0
+            w_next.append({g: w / s for g, w in top4})
+        w_map = w_next
+    for vg in obj.vertex_groups:
+        if vg.index in finger_vg_ids:
+            vg.remove([vi for vi in range(len(mesh.vertices)) if vg.index in w_map[vi]])
+    for vi, d in enumerate(w_map):
+        if any(g in finger_vg_ids for g in d):
+            for g, w in d.items():
+                obj.vertex_groups[g].add([vi], w, "REPLACE")
 
     # Round 16 Item 2: Re-pack UV0 so the hand + fingers fill ~75% of the 2048x2048 atlas (~50.5 texels/cm vs 11.35 before)
     # Deterministic affine remap identical on left & right hands (zero stretching, zero island overlap):

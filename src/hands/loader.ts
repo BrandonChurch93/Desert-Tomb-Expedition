@@ -50,11 +50,11 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.0, 0.30, 0.85, 0.50, 0.45],
   },
   prybar: {
-    // Mathematically verified contact curls around 2.12 cm cord grip (0 mm gap, 0 mm interpenetration)
-    f01: [0.95, 1.11, 1.51, 1.35],
-    f02: [0.90, 0.90, 1.54, 0.98],
-    f03: [0.65, 0.65, 1.25, 0.89],
-    thumb: [-0.35, -0.12, 0.66, 0.25, 0.25],
+    // Round 23 solved closed-fist contact curls around 2.58 cm prybar cord grip (all 4 fingers + thumb closed cleanly, zero bend pinching)
+    f01: [0.90, 0.98, 0.95, 0.90],
+    f02: [1.14, 1.22, 1.12, 1.02],
+    f03: [0.82, 1.08, 0.96, 0.78],
+    thumb: [-0.22, 0.24, 0.86, 0.34, 0.38],
   },
   disc: {
     f01: [0.46, 0.52, 0.56, 0.62],
@@ -291,8 +291,17 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
         group.position.y += -0.014;
         group.position.z += 0.008;
       } else {
-        group.position.x += sgn * 0.016;
-        group.position.z += -0.014;
+        // Round 23 parallel-knuckle closed-fist contact offset on the prybar cord grip (palm +0.6mm, all 4 fingers + thumb in contact, zero air gap)
+        group.rotation.set(
+          UPRIGHT_GRIP_PITCH + 0.017,
+          sgn * (UPRIGHT_GRIP_YAW - 0.027),
+          -sgn * (UPRIGHT_GRIP_ROLL + 0.266),
+          'XYZ',
+        );
+        group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
+        group.position.x += sgn * 0.0031;
+        group.position.y += -0.0040;
+        group.position.z += 0.0066;
       }
     } else {
       group.rotation.set(0, 0, 0);
@@ -300,7 +309,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
     }
     const spec = MPFB_GRIP_SPECS[pose];
     // Tight natural fist splay on torch & prybar shafts (no open claw)
-    const splay = pose === 'torch' ? [0.055, 0.015, -0.020, -0.055] : pose === 'prybar' ? [0.095, 0.028, -0.034, -0.095] : [0.04, 0.01, -0.015, -0.04];
+    const splay = pose === 'torch' ? [0.055, 0.015, -0.020, -0.055] : pose === 'prybar' ? [0.068, 0.014, -0.018, -0.052] : [0.04, 0.01, -0.015, -0.04];
     for (let i = 0; i < FINGER_NAMES.length; i++) {
       const f = FINGER_NAMES[i];
       setBoneDelta(`${f}_01_${suffix}`, spec.f01[i], 0, sgn * splay[i]);
