@@ -228,16 +228,16 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
         for fi, h in enumerate(mcp_heads):
             knuckle_c = h + Vector((0.0, 0.002, 0.010))
             d = (p - knuckle_c).length
-            w = _gauss(d, 0.0066) * (0.25 + 0.75 * dorsal_w)
-            disp += Vector((0.0, 0.0018, 0.0086)) * w
+            w = _gauss(d, 0.0068) * (0.25 + 0.75 * dorsal_w)
+            disp += Vector((0.0, 0.0020, 0.0098)) * w
 
         for fi in range(len(mcp_heads) - 1):
             mid = 0.5 * (mcp_heads[fi] + mcp_heads[fi + 1]) + Vector((0.0, 0.002, 0.009))
             d = (p - mid).length
-            w = _gauss(d, 0.0050) * dorsal_w
-            disp += Vector((0.0, 0.0, -0.0044)) * w
+            w = _gauss(d, 0.0054) * (0.35 + 0.65 * dorsal_w)
+            disp += Vector((0.0, -0.0022, -0.0058)) * w
 
-        # 2. Taut extensor tendons on the back of the hand + inter-tendon hollows
+        # 2. Taut extensor tendons on the back of the hand + deep inter-tendon hollows
         tendon_starts = [
             wrist_pos + Vector((thumb_sgn * (0.011 - fi * 0.0082), 0.006, 0.011))
             for fi in range(4)
@@ -247,30 +247,33 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
             dist, t, _ = _dist_point_to_seg(p, tendon_starts[fi], tendon_ends[fi])
             if 0.04 < t < 0.97:
                 env = math.sin(t * math.pi) ** 0.65
-                w = _gauss(dist, 0.0027) * dorsal_w * env
-                disp += Vector((0.0, 0.0, 0.0064)) * w
+                w = _gauss(dist, 0.0026) * dorsal_w * env
+                disp += Vector((0.0, 0.0, 0.0076)) * w
         for fi in range(3):
             a_mid = 0.5 * (tendon_starts[fi] + tendon_starts[fi + 1])
             b_mid = 0.5 * (tendon_ends[fi] + tendon_ends[fi + 1])
             dist, t, _ = _dist_point_to_seg(p, a_mid, b_mid)
             if 0.06 < t < 0.94:
                 env = math.sin(t * math.pi) ** 0.65
-                w = _gauss(dist, 0.0033) * dorsal_w * env
-                disp += Vector((0.0, 0.0, -0.0034)) * w
+                w = _gauss(dist, 0.0035) * dorsal_w * env
+                disp += Vector((0.0, 0.0, -0.0044)) * w
 
-        # 3. Leaner, bony finger shafts + crisp articulated PIP & DIP knuckles, lateral condyles, and creases
+        # 3. Slimmed, clearly separated fingers (real dark gaps between neighbouring fingers, never mittens!) + crisp PIP/DIP knuckles & creases
         for fi, f in enumerate(fingers):
-            for seg_i, slim_amp in ((1, 0.0024), (2, 0.0022), (3, 0.0016)):
+            for seg_i, slim_rad, slim_lat in ((1, 0.0026, 0.0022), (2, 0.0024, 0.0020), (3, 0.0018, 0.0016)):
                 ba, bb = bones[f"{f}_0{seg_i}_{suf}"]
                 bdir = (bb - ba).normalized()
                 blen = (bb - ba).length
                 rel = p - ba
                 t_seg = rel.dot(bdir) / max(blen, 1e-5)
-                if 0.08 < t_seg < 0.92:
+                if 0.04 < t_seg < 0.96:
                     perp = rel - bdir * (t_seg * blen)
-                    if perp.length < 0.014:
-                        slim = math.sin((t_seg - 0.08) / 0.84 * math.pi) ** 0.75
-                        disp -= perp.normalized() * (slim_amp * slim) if perp.length > 1e-5 else Vector((0, 0, 0))
+                    if perp.length < 0.0145 and perp.length > 1e-5:
+                        slim = math.sin((t_seg - 0.04) / 0.92 * math.pi) ** 0.60
+                        p_dir = perp.normalized()
+                        # Extra lateral slimming in X carves a real 2.5-3.5 mm dark gap between adjacent fingers!
+                        lat_boost = 1.0 + (slim_lat / slim_rad) * (abs(p_dir.x) ** 1.4)
+                        disp -= p_dir * (slim_rad * slim * lat_boost)
 
             for ji, (j_pos, amp) in enumerate([(pip_heads[fi], 0.0058), (dip_heads[fi], 0.0044)]):
                 bone_a, bone_b = bones[f"{f}_0{ji + 2}_{suf}"]

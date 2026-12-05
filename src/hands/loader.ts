@@ -298,9 +298,11 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       group.position.set(0, 0, 0);
     }
     const spec = MPFB_GRIP_SPECS[pose];
+    // Subtle per-finger spread when gripping a shaft so each wrapped finger shows a clear dark gap beside its neighbour
+    const splay = pose === 'torch' || pose === 'prybar' ? [0.052, 0.014, -0.024, -0.062] : [0, 0, 0, 0];
     for (let i = 0; i < FINGER_NAMES.length; i++) {
       const f = FINGER_NAMES[i];
-      setBoneDelta(`${f}_01_${suffix}`, spec.f01[i], 0, 0);
+      setBoneDelta(`${f}_01_${suffix}`, spec.f01[i], 0, sgn * splay[i]);
       setBoneDelta(`${f}_02_${suffix}`, spec.f02[i], 0, 0);
       setBoneDelta(`${f}_03_${suffix}`, spec.f03[i], 0, 0);
     }
