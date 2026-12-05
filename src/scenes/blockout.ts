@@ -256,6 +256,7 @@ export class BlockoutScene {
   private hemiBaseGroundColor = new THREE.Color(0x9e6e42);
   private sunBaseColor = new THREE.Color(0xffd299);
   private sunBasePosition = new THREE.Vector3(38, 28, 32);
+  private sunBaseTarget = new THREE.Vector3(22, 0, 56);
   private simTimeS = 0;
   private lastTorchLit = false;
 
@@ -351,6 +352,7 @@ export class BlockoutScene {
           this.sunBaseIntensity = l.intensity;
           this.sunBaseColor.copy(l.color);
           this.sunBasePosition.copy(l.position);
+          this.sunBaseTarget.copy(l.target.position);
         }
       }
 
@@ -1180,7 +1182,7 @@ export class BlockoutScene {
   }
 
   /** Switch exterior sun/sky lighting across daytime, dark interior, night escape, and sunset front. */
-  setReadingTestLighting(mode: 'default' | 'bright' | 'dark' | 'night'): void {
+  setReadingTestLighting(mode: 'default' | 'bright' | 'dark' | 'night' | 'front_sunset'): void {
     if (mode === 'night') {
       // config/look.json lightGroups.night.outside: zero sun, cool starlight fill (0.08, #182848)
       if (this.hemiLight) {
@@ -1192,8 +1194,36 @@ export class BlockoutScene {
         this.sunLight.intensity = 0.0;
         this.sunLight.color.copy(this.sunBaseColor);
         this.sunLight.position.copy(this.sunBasePosition);
+        this.sunLight.target.position.copy(this.sunBaseTarget);
+        this.sunLight.target.updateMatrixWorld();
       }
       this.rampUnit.setDaylightStrength(0.0);
+      return;
+    }
+    if (mode === 'front_sunset') {
+      // config/look.json lightGroups.sun (#ff9b42) + low cool sky (#2a3f66, 0.18),
+      // raking from upper-left-front (+Z) across the carved facade and seated kings (S02).
+      if (this.hemiLight) {
+        this.hemiLight.intensity = 0.18;
+        this.hemiLight.color.setHex(0x2a3f66);
+        this.hemiLight.groundColor.setHex(0x160f0b);
+      }
+      if (this.sunLight) {
+        const elevRad = (24.0 * Math.PI) / 180;
+        const azimRad = (-38.0 * Math.PI) / 180;
+        const dist = 60;
+        const tx = 0, ty = 1.5, tz = 4;
+        this.sunLight.intensity = 1.35;
+        this.sunLight.color.setHex(0xff9b42);
+        this.sunLight.position.set(
+          tx + Math.cos(elevRad) * Math.sin(azimRad) * dist,
+          ty + Math.sin(elevRad) * dist,
+          tz + Math.cos(elevRad) * Math.cos(azimRad) * dist,
+        );
+        this.sunLight.target.position.set(tx, ty, tz);
+        this.sunLight.target.updateMatrixWorld();
+      }
+      this.rampUnit.setDaylightStrength(1.0);
       return;
     }
     if (this.hemiLight) {
@@ -1203,6 +1233,8 @@ export class BlockoutScene {
     if (this.sunLight) {
       this.sunLight.color.copy(this.sunBaseColor);
       this.sunLight.position.copy(this.sunBasePosition);
+      this.sunLight.target.position.copy(this.sunBaseTarget);
+      this.sunLight.target.updateMatrixWorld();
     }
     if (mode === 'bright') {
       if (this.hemiLight) this.hemiLight.intensity = this.hemiBaseIntensity * 1.4;

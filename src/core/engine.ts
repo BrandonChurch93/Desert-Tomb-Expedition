@@ -425,6 +425,7 @@ export class Engine {
     this.unmountToolsFromHands();
     applyExteriorAtmosphere(this.scene);
     this.sampler.exposure = 1.0;
+    this.renderer.shadowMap.enabled = false;
     this.walkSim = new WalkSimulation(this.seed, this.config.clock.tickHz);
     // Start at Area 1 (camp_arrival) facing the open crate with the three start messages
     const w = this.walkSim.state.walker;
@@ -491,6 +492,11 @@ export class Engine {
         this.blockout.setReadingTestLighting('night');
         applyNightExteriorAtmosphere(this.scene);
         this.sampler.exposure = 1.08;
+      } else if (outside && s.areaId === '2') {
+        this.blockout.setReadingTestLighting('front_sunset');
+        this.scene.background = new THREE.Color(0x211612);
+        this.scene.fog = new THREE.FogExp2(0x211612, 0.012);
+        this.sampler.exposure = 0.85;
       } else {
         const bg = this.scene.background;
         if (bg instanceof THREE.Color) bg.setHex(outside ? 0xd6a674 : 0x0a0908);
@@ -1698,11 +1704,9 @@ export class Engine {
       this.syncBlockoutVisuals();
     } else if (view === 'front.test') {
       s.areaId = '2';
+      s.walker.x = camSpec.p[0];
+      s.walker.z = camSpec.p[2];
       s.mechanisms.tombDoorOpenProgress = 0;
-      this.blockout.setReadingTestLighting('bright');
-      this.scene.background = new THREE.Color(0xc9966e);
-      this.scene.fog = new THREE.FogExp2(0xc48f67, 0.0085);
-      this.sampler.exposure = 1.02;
       this.syncBlockoutVisuals();
       if (this.blockout.frontUnit) {
         this.blockout.frontUnit.entrySlab.position.y = 1.6;
