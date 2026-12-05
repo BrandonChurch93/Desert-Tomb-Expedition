@@ -20,8 +20,8 @@ export const GALLERY_POLISH = {
   // round 25A: the floor's sheets of d069bfee are about twice as bright on the floor as the ones before them
   // round 28A: LOOK's front floor is dark (bottom quarter L* 31.5, ours 39.4 on the floor's 7433fd53): less of the
   // sheets' light between the pools and at their middles
-  poolLow: 0.31,
-  poolHigh: 0.61,
+  poolLow: 0.28,
+  poolHigh: 0.53,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
   // round 28A: 0.58 -> 0.4 (the carried torch alone lifted the bottom quarter 2.9 L* and 4.4 C*: part A's table)
   floorLiveDiffuseShare: 0.4,
@@ -50,7 +50,7 @@ export const GALLERY_POLISH = {
   foreFromZ: -71.0,
   foreToZ: -77.6,
   /** Upper shade: share of light left on the ceiling, beams, wall tops and capitals, and the heights it fades over. */
-  upperKeep: 0.74,
+  upperKeep: 0.82,
   upperFromY: 0.3,
   upperToY: 2.9,
   /** Falloff with depth high in the hall: the star ceiling and the upper walls, beams and capitals keep their light
@@ -316,8 +316,10 @@ export function applyGalleryGrounding(
         galleryGround = mix( 1.0, mix( uPoolContact.z, 1.0, 1.0 - exp( - galleryNear / uPoolContact.w ) ), galleryTop );
         float galleryFore = 1.0;
         // round 25A: a plinth keeps a third of a live light (the carried torch at 16 candela) and half of the new sheets' light
-        float galleryLive = galleryGround * 0.11;
-        galleryGround *= 0.105;`;
+        // round 29A: the first plinth on the left keeps more (its aisle face: LOOK's L* 15.5, ours 9.4)
+        float galleryFirstLeft = step( vGalleryPoolPos.x, 0.0 ) * smoothstep( -76.6, -76.2, vGalleryPoolPos.z );
+        float galleryLive = galleryGround * 0.11 * mix( 1.0, 1.8, galleryFirstLeft );
+        galleryGround *= 0.105 * mix( 1.0, 1.8, galleryFirstLeft );`;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -920,7 +922,7 @@ export function applyGalleryUpperShade(
       outgoingLight *= mix( 1.0, 0.36, smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * guEntr * smoothstep( -0.6, 0.9, vGalleryUp.y ) );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '1.45 + 0.1 * guEntr + 0.8' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '1.9 + 0.1 * guEntr + 0.8' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
       // round 28A (the lead: LOOK has cool navy in the shadows and on the walls): a side wall out of its own fires'
       // light keeps what the hall throws back, a cool grey-blue; abreast of a fire it keeps the fire's colour
       ${soffit ? '' : `{
@@ -1037,6 +1039,20 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       vec3 gpsOver = max( outgoingLight - 0.6 * gpsCap, 0.0 );
       vec3 gpsSoft = min( outgoingLight, 0.6 * gpsCap ) + 0.4 * gpsCap * ( 1.0 - exp( - gpsOver / ( 0.4 * gpsCap ) ) );
       outgoingLight = mix( outgoingLight, gpsSoft, gpsShaft );
+      // round 29A (the lead: an even pale yellow over the shaft beside LOOK's bright warm patch by the flame that
+      // falls off fast): on a shaft whose own fire burns the light stands by the flame and falls away down the shaft,
+      // green and blue sooner than red, so the gold goes from pale yellow by the flame to deep orange a flame's
+      // height below it and dark under that (LOOK, first left shaft: L* 89.2 beside the flame, 59.6 below; ours 75.3, 77.5)
+      float gpsOwn = 0.0;
+      for ( int i = 0; i < 16; i ++ ) {
+        vec2 gpsF2 = vec2( uUpTorch[ i ].x / ${P.poolInsetShare.toFixed(3)}, uUpTorch[ i ].y );
+        if ( gpsF2.x * gpsSide < 0.0 || abs( gpsF2.y - ( vGalleryUp.z - gpsZp ) ) > 0.5 ) continue;
+        gpsOwn = max( gpsOwn, uUpTorch[ i ].z );
+      }
+      float gpsBy = ( -0.62 ) - vGalleryUp.y;
+      float gpsNearFire = gpsBy > 0.0 ? exp( - gpsBy * gpsBy / 0.5 ) : exp( - gpsBy * gpsBy / 1.6 );
+      vec3 gpsFallCol = vec3( mix( 0.66, 1.34, pow( gpsNearFire, 0.8 ) ), mix( 0.15, 1.72, pow( gpsNearFire, 1.5 ) ), mix( 0.0, 1.36, pow( gpsNearFire, 3.0 ) ) );
+      outgoingLight *= mix( vec3( 1.0 ), gpsFallCol, min( gpsOwn, 1.0 ) * gpsShaft );
     }
     #include <opaque_fragment>`,
     );
@@ -1063,6 +1079,11 @@ export function applyGalleryBowlGlow(material: THREE.MeshStandardMaterial, unifo
       float gbRim = smoothstep( -1.3, -1.08, vGalleryBowl.y ) * ( 1.0 - smoothstep( -0.95, -0.8, vGalleryBowl.y ) );
       // round 28A: the cup and its stem are dark metal: they keep a third of the light that falls on them
       outgoingLight *= vec3( 0.36, 0.31, 0.27 );
+      // round 29A: the gallery's own bowl is wide and its wall stands in the old cup's baked light: under its rim it
+      // is dark iron, and the fire's glow lies on the rim alone
+      float gbTop = smoothstep( -1.085, -1.05, vGalleryBowl.y ) * ( 1.0 - smoothstep( -0.95, -0.8, vGalleryBowl.y ) );
+      outgoingLight *= mix( 0.22, 1.0, max( gbTop, 1.0 - smoothstep( -1.24, -1.2, vGalleryBowl.y ) ) );
+      gbRim = gbTop;
       outgoingLight += vec3( 1.0, 0.42, 0.1 ) * ( ${P.bowlGlow.toFixed(3)} * min( gbLit, 1.0 ) * gbRim * gbRim );
     }`,
     { uBowlTorch: uniforms.uPoolTorch },
@@ -1087,6 +1108,10 @@ export function applyGalleryKingClamp(material: THREE.MeshStandardMaterial): voi
       outgoingLight *= mix( 1.0, 1.0 / ( 1.0 + ${P.king2ClampKnee.toFixed(3)} * gkTop ), gkNear );
       // the highlights held amber: what the flame beside it lights brightest keeps the fire's colour, not a pale yellow
       outgoingLight *= mix( vec3( 1.0 ), vec3( 1.0, 0.74, 0.4 ), gkNear * smoothstep( 0.05, 0.5, gkTop ) );
+      // round 29A (the lead: the statue's face and shoulder lit warm, falling off fast): a king between two fires
+      // keeps its light at the fires' height and loses it down its body, green and blue sooner than red
+      float gkDown = smoothstep( -0.7, -2.0, vGalleryK2.y );
+      outgoingLight *= mix( vec3( 1.0 ), mix( vec3( 1.0, 0.86, 0.62 ), vec3( 0.52, 0.28, 0.12 ), gkDown ), smoothstep( 0.05, 0.4, gkNear ) );
     }`,
     { uBounce: { value: 0 } },
   );
