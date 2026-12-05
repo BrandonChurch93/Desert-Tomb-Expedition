@@ -68,6 +68,14 @@ BAND_LENGTH, BAND_OFF, BAND_NS = 0.056, 0.0010, 28      # round 12: the wrist ba
 FIST_TURN_MAX = np.radians(44)        # round 13: how far the fingers' row turns at the wrist toward the wand's line
 FINGER_R, FINGER_PITCH, FIST_THICK, WAND_R_IN_FIST = 0.0215, 0.0400, 0.112, 0.013   # metres (he is twice life size): a finger's radius, the fingers' spacing along the wand, the hand's thickness, the wand's radius in the fist
 HAND_TURN_SHARE = 0.85                                # how much of the handle's turn the hand makes at the wrist (the rest the closed fist takes up)
+# round 15 (addendum 007, Part B: the face starts from the human base's own face, shaped by script): the base figure's face is kept as it was
+# delivered (its lids, nose, lips, cheeks and jaw); only its breadth by row, its rows down the head and the neck are set to T-D's measures. Rounds 11 to
+# 14's modelling of the face by script is not applied.
+BASE_FACE = True
+BASE_HEAD_W, BASE_JAW_W, BASE_JAW_Y = 0.97, 1.075, -0.10   # the head across, of the base's; the jaw across at the mouth's level over that; where (the base's own y)
+EYE_SQUASH, EYE_WIDER, EYE_SQ_REACH, EYE_DOME_FROM, EYE_DOME_KEEP, EYE_BACK = 0.83, 1.40, (0.040, 0.075), 0.020, 0.45, 0.003
+MOUTH_NARROW, NOSE_NARROW, LIPS_FULLER, LIPS_FORWARD = 0.80, 0.89, 0.22, 0.004
+BASE_ROWS_TD = (0.300, 0.079, -0.002, -0.067, -0.120, -0.151, -0.199)        # T-D's rows (round 13, by code): under the crown, the brow's top, the lower lid's foot, the nose's foot, the lips' line, the crease, the chin's edge
 COLLAR_TOP_DOWN = 0.47                               # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
 # round 13, T-D measured by code down three strips through the first figure's collar (rows 485 to 552 of the sheet at the middle, the figure 1294 rows
 # high): it is 0.052 of the height from its top edge to its foot at the front (his was 0.066), its top edge lies 0.309 of the height under the tips at the
@@ -683,6 +691,10 @@ k_n = NECK_HALF / float(Cy[nk_rows].min())
 low_ = ybins < HEAD_Y[-1]
 kT[low_] = np.interp(ybins[low_], [y_n, HEAD_Y[-1]], [k_n, NECK_HALF / np.interp(HEAD_Y[-1], ybins, Cy)])
 kT = 1 + (kT - 1) * ss(y_n - 0.07, y_n - 0.02, ybins)
+if BASE_FACE:
+    kT = BASE_HEAD_W * (1 + (BASE_JAW_W - 1) * np.exp(-0.5 * ((ybins - BASE_JAW_Y) / 0.05) ** 2))
+    kT[low_] = np.interp(ybins[low_], [y_n, HEAD_Y[-1]], [k_n, float(np.interp(HEAD_Y[-1], ybins, kT))])
+    kT = 1 + (kT - 1) * ss(y_n - 0.07, y_n - 0.02, ybins)
 Ty = kT * Cy
 x_piv = float((G[hb & (G[:, 1] > 0.0), 0].min() + G[hb & (G[:, 1] > 0.0), 0].max()) / 2)
 log['head'] = {'half_before_m': {('%.3f' % y_): float(np.interp(y_, ybins, Cy)) for y_ in HEAD_Y}, 'half_after_m': {('%.3f' % y_): float(np.interp(y_, ybins, Ty)) for y_ in HEAD_Y},
@@ -696,6 +708,7 @@ def head_map(Q):
     C, T = np.interp(y, ybins, Cy), np.interp(y, ybins, Ty)
     lat = 1 - ss(C + 0.03, C + 0.12, a)                                   # what stands well outside the head's own outline at that height stays
     m_ = 1 + (np.clip(0.95 * C / T, 1, 1.3) - 1) * (1 - ss(-0.02, 0.035, y))   # the nose and the mouth keep their breadth while the jaw closes
+    if BASE_FACE: m_ = 1.0 + 0 * y                                       # round 15: the base's own face keeps its proportions across
     u = np.minimum(a / C, 1)
     inside = T * (m_ * u + (1 - m_) * u ** 3)
     new_a = np.where(a <= C, inside, a - (C - T) * lat)
@@ -703,9 +716,9 @@ def head_map(Q):
     behind = np.minimum(Q[:, 0] - x_piv, 0)
     Q[:, 0] -= (1 - HEAD_BACK_IN) * behind * ss(-0.20, -0.08, y) * lat    # the back of the skull comes in
     ahead = np.maximum(Q[:, 0] - x_piv, 0)                                 # round 11: the face wraps round toward the ears (it stood as a flat front meeting flat sides at an edge from the temple to the jaw)
-    Q[:, 0] -= HEAD_ROUNDER * ahead * np.minimum(new_a / np.maximum(T, 1e-6), 1) ** 2 * ss(y_n, -0.12, y) * (1 - ss(0.09, 0.15, y)) * lat
+    Q[:, 0] -= (0.0 if BASE_FACE else HEAD_ROUNDER) * ahead * np.minimum(new_a / np.maximum(T, 1e-6), 1) ** 2 * ss(y_n, -0.12, y) * (1 - ss(0.09, 0.15, y)) * lat
     y_chin = HEAD_Y[-1]
-    dy = np.where(y > y_chin, (1 - FACE_SHORTER) * (HEAD_Y[0] - y), (1 - FACE_SHORTER) * (HEAD_Y[0] - y_chin) * ss(y_n - 0.06, y_chin, y))
+    dy = np.where(y > y_chin, (0.0 if BASE_FACE else 1 - FACE_SHORTER) * (HEAD_Y[0] - y), (0.0 if BASE_FACE else 1 - FACE_SHORTER) * (HEAD_Y[0] - y_chin) * ss(y_n - 0.06, y_chin, y))
     Q[:, 1] = y + np.where(y < HEAD_Y[0], dy, 0) * lat
     Q[:, 0] -= HEAD_STANDS_BACK * ss(y_n - 0.06, y_n + 0.06, y) * lat      # and the whole head stands back over the shoulders
     return Q
@@ -790,16 +803,20 @@ for sgn in (-1, 1):
         EYE_BALLS.append(mb_.copy())
         cyb, ryb = (G[mb_, 1].min() + G[mb_, 1].max()) / 2, np.ptp(G[mb_, 1]) / 2
         mid_b = (G[mb_].min(0) + G[mb_].max(0)) / 2
-        G[mb_] = mid_b + (G[mb_] - mid_b) * np.array([1.0, LID_FILL, LID_FILL])      # the ball fills the opening
-        # and is pressed flat into a closed lid that stands a little proud of the opening's rim (as a ball it stood in a hole: a hollow eye when set back, a bulging one when set forward)
-        e_ = np.hypot((G[:, 1] - mid_b[1]) / (np.ptp(G[mb_, 1]) / 2), (G[:, 2] - mid_b[2]) / (np.ptp(G[mb_, 2]) / 2))
-        rim_ = main & (e_ > 0.85) & (e_ < 1.25) & (G[:, 0] > mid_b[0] - 0.005)
-        rim_x = float(np.median(G[rim_, 0])) if rim_.sum() > 8 else float(G[mb_, 0].max())
-        x_front = float(G[mb_, 0].max())
-        G[mb_, 0] = rim_x + LID_FORWARD - LID_FLAT * (x_front - G[mb_, 0])
-        v_ = (G[mb_, 1] - cyb) / ryb
-        st_l = ss(LID_LINE_AT - 0.10, LID_LINE_AT + 0.10, v_)
-        G[mb_, 0] += LID_UPPER_PROUD * st_l * (1 - 0.6 * ss(0.55, 1.0, v_)) - LID_LOWER_BACK * (1 - st_l)
+        if not BASE_FACE:
+            G[mb_] = mid_b + (G[mb_] - mid_b) * np.array([1.0, LID_FILL, LID_FILL])      # the ball fills the opening
+            # and is pressed flat into a closed lid that stands a little proud of the opening's rim (as a ball it stood in a hole: a hollow eye when set back, a bulging one when set forward)
+            e_ = np.hypot((G[:, 1] - mid_b[1]) / (np.ptp(G[mb_, 1]) / 2), (G[:, 2] - mid_b[2]) / (np.ptp(G[mb_, 2]) / 2))
+            rim_ = main & (e_ > 0.85) & (e_ < 1.25) & (G[:, 0] > mid_b[0] - 0.005)
+            rim_x = float(np.median(G[rim_, 0])) if rim_.sum() > 8 else float(G[mb_, 0].max())
+            x_front = float(G[mb_, 0].max())
+            G[mb_, 0] = rim_x + LID_FORWARD - LID_FLAT * (x_front - G[mb_, 0])
+            v_ = (G[mb_, 1] - cyb) / ryb
+            st_l = ss(LID_LINE_AT - 0.10, LID_LINE_AT + 0.10, v_)
+            G[mb_, 0] += LID_UPPER_PROUD * st_l * (1 - 0.6 * ss(0.55, 1.0, v_)) - LID_LOWER_BACK * (1 - st_l)
+        else:
+            rim_ = main & False
+            rim_x = x_front = float(G[mb_, 0].max())
         log['eyes'].append({'side': int(sgn), 'ball_vertices': int(mb_.sum()), 'middle': G[mb_].mean(0).tolist(), 'half_height_m': float(ryb), 'half_width_m': float(np.ptp(G[mb_, 2]) / 2), 'rim_vertices': int(rim_.sum()), 'rim_x': rim_x, 'ball_front_before': x_front})
     d5 = prims[5]['POSITION']
     d5[me5] = ec_ + 0.5 * (d5[me5] - ec_) - np.array([0.035, 0, 0])
@@ -808,252 +825,292 @@ face_v = main & head_sel & ~ear_v & (np.abs(G[:, 2] - cz) < 0.21)
 front_x = float(np.percentile(G[face_v & (G[:, 1] > 0.05) & (G[:, 1] < 0.16), 0], 60))
 face_v &= G[:, 0] > front_x - 0.07
 log['face_form'] = {'brow': [], 'vertices': int(face_v.sum())}
-for e_ in log['eyes']:
-    sg, em = e_['side'], np.array(e_['middle'])
-    zr = sg * (G[:, 2] - em[2])                                              # across, from the eye's middle toward the temple
-    yb = em[1] + np.interp(zr, BROW_Z, BROW_DY)                              # the brow's lower edge
-    dyb = G[:, 1] - yb
-    ends = ss(BROW_Z[0] - 0.012, BROW_Z[0] + 0.004, zr) * (1 - ss(BROW_Z[-1] - 0.02, BROW_Z[-1] + 0.01, zr))
-    ridge = ss(-0.0035, 0.0015, dyb) * (1 - ss(0.009, 0.024, dyb)) * ends
-    cut = np.exp(-0.5 * ((dyb + 0.0065) / 0.0040) ** 2) * ends               # the cut under the brow: a clear dark line
-    mv = face_v & ((ridge > 1e-3) | (cut > 1e-3))
-    side_ = np.clip((np.abs(G[:, 2] - cz) - 0.08) / 0.08, 0, 1)
-    dr = np.stack([np.ones(len(G)), 0 * side_, sg * 0.7 * side_], 1)
-    dr /= np.linalg.norm(dr, axis=1, keepdims=True)
-    G[mv] += ((BROW_PROUD * ridge - BROW_CUT * cut)[:, None] * dr)[mv]
-    # the lids: a rim round the eye's opening, the upper lid heavier
-    el_ = np.hypot((G[:, 1] - em[1]) / e_['half_height_m'], (G[:, 2] - em[2]) / e_['half_width_m'])
-    rimw = np.exp(-0.5 * ((el_ - 1.22) / 0.16) ** 2) * face_v * (el_ > 0.98)
-    upper = ss(-0.3, 0.3, (G[:, 1] - em[1]) / e_['half_height_m'])
-    G[:, 0] += rimw * (LID_RIM * (0.55 + 0.45 * upper))
-    log['face_form']['brow'].append({'side': int(sg), 'vertices_moved': int(mv.sum()), 'lid_rim_vertices': int((rimw > 0.3).sum())})
-# the mouth: wider, the lips fuller with the line between them pressed in (his centre line: upper lip at -0.059, the lips' line at -0.083, lower lip at -0.100)
-dzm = G[:, 2] - cz
-mw = face_v * (1 - ss(0.075, 0.12, np.abs(dzm))) * ss(-0.135, -0.118, G[:, 1]) * (1 - ss(-0.046, -0.034, G[:, 1]))
-G[:, 2] = cz + dzm * (1 + (MOUTH_WIDER - 1) * mw)
-dzm = G[:, 2] - cz
-lens = np.clip(1 - (dzm / 0.074) ** 2, 0, 1) * face_v
-lipf = LIP_FULLER[0] * np.exp(-0.5 * ((G[:, 1] + 0.062) / 0.0095) ** 2) + LIP_FULLER[1] * np.exp(-0.5 * ((G[:, 1] + 0.101) / 0.0105) ** 2) - LIP_LINE_IN * np.exp(-0.5 * ((G[:, 1] + 0.083) / 0.0035) ** 2)
-G[:, 0] += lens * lipf
-# round 12 (T-D: a small mouth of full lips close under the nose, its corners a little raised): the lips taller about their own line, the corners lifted
-lipw_ = face_v * (1 - ss(0.050, 0.090, np.abs(dzm)))
-G[:, 1] = -0.083 + (G[:, 1] + 0.083) * (1 + LIPS_TALLER * lipw_ * np.exp(-0.5 * ((G[:, 1] + 0.083) / 0.022) ** 2))
-G[:, 1] += MOUTH_CORNERS_UP * face_v * np.clip(np.abs(dzm) / 0.062, 0, 1) ** 2 * (1 - ss(0.062, 0.10, np.abs(dzm))) * np.exp(-0.5 * ((G[:, 1] + 0.083) / 0.016) ** 2)
-# the cheeks: rounder beside the nose and the mouth
-for sg in (-1, 1):
-    chk = np.exp(-0.5 * (((G[:, 1] + 0.035) / 0.050) ** 2 + ((sg * dzm - 0.095) / 0.042) ** 2)) * face_v
-    G[:, 0] += CHEEK_ROUNDER * chk * 0.8
-    G[:, 2] += sg * CHEEK_ROUNDER * chk * 0.6
-# ---- round 12 (T-D: young, smooth and calm): larger eyes under their lids, the skin eased to round cheeks and a soft chin ----
-CHEEKS_FULL, CHIN_SOFT = 0.012, 0.004                                    # metres: the cheeks stand fuller beside the nose and the mouth, and the chin is fuller under the lower lip
-EYE_GROW, FACE_EASE_STEPS = (1.16, 1.14), 6                               # the eyes taller and longer about their own middles; the steps the face's skin eases toward its neighbours
-for e_ in log['eyes']:
-    em, hh_, hw_ = np.array(e_['middle']), e_['half_height_m'], e_['half_width_m']
-    el_ = np.hypot((G[:, 1] - em[1]) / hh_, (G[:, 2] - em[2]) / hw_)
-    near_ = head_sel & (np.abs(G[:, 0] - em[0]) < 0.07) & (el_ < 2.6)
-    fy_ = 1 + (EYE_GROW[0] - 1) * (1 - ss(1.0, 2.6, el_))
-    fz_ = 1 + (EYE_GROW[1] - 1) * (1 - ss(1.0, 2.6, el_))
-    G[near_, 1] = em[1] + (G[near_, 1] - em[1]) * fy_[near_]
-    G[near_, 2] = em[2] + (G[near_, 2] - em[2]) * fz_[near_]
-    e_['half_height_m'], e_['half_width_m'] = hh_ * EYE_GROW[0], hw_ * EYE_GROW[1]
-dzm = G[:, 2] - cz
-w_face = face_v * ss(front_x - 0.07, front_x - 0.035, G[:, 0])
-for e_ in log['eyes']:
-    em = np.array(e_['middle'])
-    el_ = np.hypot((G[:, 1] - em[1]) / e_['half_height_m'], (G[:, 2] - em[2]) / e_['half_width_m'])
-    w_face = w_face * (0.12 + 0.88 * ss(1.25, 2.0, el_))                     # the lids and the brows' cut keep their edge
-w_face = w_face * (1 - 0.75 * (np.abs(dzm) < 0.085) * np.exp(-0.5 * ((G[:, 1] + 0.083) / 0.022) ** 2))     # the lips keep theirs
-w_face = w_face * (1 - 0.65 * (1 - ss(0.030, 0.050, np.abs(dzm))) * ss(-0.045, -0.030, G[:, 1]) * (1 - ss(0.07, 0.10, G[:, 1])))   # and the nose
-Pf_ = G[first0].copy()
-wf_ = np.zeros(len(Pf_))
-np.maximum.at(wf_, wid0, w_face)
-for _ in range(FACE_EASE_STEPS):
-    Pf_ = Pf_ + 0.5 * wf_[:, None] * (wavg(Pf_) - Pf_)
-mvf_ = w_face > 1e-3
-log['face_form']['eased'] = {'steps': FACE_EASE_STEPS, 'vertices': int(mvf_.sum()), 'largest_move_m': float(np.linalg.norm(Pf_[wid0[mvf_]] - G[mvf_], axis=1).max()), 'eye_grow': list(EYE_GROW)}
-G[mvf_] = Pf_[wid0[mvf_]]
-# and the cheeks and the chin full after the easing (T-D: round cheeks, a soft chin)
-dzm = G[:, 2] - cz
-for sg in (-1, 1):
-    chk = np.exp(-0.5 * (((G[:, 1] + 0.045) / 0.062) ** 2 + ((sg * dzm - 0.098) / 0.050) ** 2)) * face_v
-    G[:, 0] += CHEEKS_FULL * chk * 0.8
-    G[:, 2] += sg * CHEEKS_FULL * chk * 0.5
-chn = np.exp(-0.5 * (((G[:, 1] + 0.150) / 0.030) ** 2 + (dzm / 0.075) ** 2)) * face_v
-G[:, 0] += CHIN_SOFT * chn
-log['face_form']['cheeks_full_m'], log['face_form']['chin_soft_m'] = CHEEKS_FULL, CHIN_SOFT
-# ---- round 13 (T-D measured by code down the face's middle, as shares of the head from the band's top to the chin: the eyes' line 0.43, the nose's
-# foot 0.667, the lips' line 0.80, the crease under the lower lip 0.878; his stood at 0.27, 0.58, 0.71 and 0.78: the features sat high over a long chin).
-# Each eye first: longer toward the temple and half as open under a taller upper lid (T-D: 0.236 of the head long, 0.052 open; his 0.18 and 0.125).
-EYE_LONGER, EYE_LESS_OPEN = 1.27, 0.68
-for e_ in log['eyes']:
-    em, hh_, hw_, sg_ = np.array(e_['middle']), e_['half_height_m'], e_['half_width_m'], float(e_['side'])
-    sel_ = head_sel & (G[:, 0] > em[0] - 0.10)
-    u_ = (G[:, 2] - em[2]) * sg_                                              # metres from the eye's middle toward the temple
-    dy_ = G[:, 1] - em[1]
-    u1_ = hw_ + 0.075
-    un_ = np.interp(u_, [-hw_ - 0.5, -hw_, hw_, u1_, u1_ + 0.5], [-hw_ - 0.5, -hw_, hw_ * (2 * EYE_LONGER - 1), u1_, u1_ + 0.5])
-    wy_ = 1 - ss(0.050, 0.100, np.abs(dy_))
-    G[sel_, 2] += (sg_ * (un_ - u_) * wy_)[sel_]
-    uc_, hwn_ = hw_ * (EYE_LONGER - 1), hw_ * EYE_LONGER
-    u_ = (G[:, 2] - em[2]) * sg_
-    hq_ = hh_ * EYE_LESS_OPEN
-    dn_ = np.interp(dy_, [-0.5, -0.055, -hh_, hh_, 0.034, 0.5], [-0.5, -0.055, -hq_, hq_, 0.034, 0.5])
-    wu_ = 1 - ss(hwn_ + 0.004, hwn_ + 0.034, np.abs(u_ - uc_))
-    G[sel_, 1] += ((dn_ - dy_) * wu_)[sel_]
-    e_['middle'] = [float(em[0]), float(em[1]), float(em[2] + sg_ * uc_)]
-    e_['half_height_m'], e_['half_width_m'] = float(hq_), float(hwn_)
-# round 13 (T-D: calm, smooth cheeks): the cheeks between the lower lids and the mouth's corners are eased; a fold ran down each from the nose's wing
-CHEEK_EASE_STEPS = 12
-dzk_ = np.abs(G[:, 2] - cz)
-w_ck = (main & head_sel) * ss(0.030, 0.055, dzk_) * (1 - ss(0.150, 0.185, dzk_)) * ss(-0.112, -0.092, G[:, 1]) * (1 - ss(-0.030, -0.005, G[:, 1])) * (G[:, 0] > front_x - 0.20)
-Pk_ = G[first0].copy()
-wk_ = np.zeros(len(Pk_))
-np.maximum.at(wk_, wid0, w_ck)
-for _ in range(CHEEK_EASE_STEPS):
-    Pk_ = Pk_ + 0.5 * wk_[:, None] * (wavg(Pk_) - Pk_)
-mvk_ = w_ck > 1e-3
-log['cheeks_eased'] = {'steps': CHEEK_EASE_STEPS, 'vertices': int(mvk_.sum()), 'largest_move_m': float(np.linalg.norm(Pk_[wid0[mvk_]] - G[mvk_], axis=1).max())}
-G[mvk_] = Pk_[wid0[mvk_]]
-# round 13 (T-D: a soft brow over large lidded eyes; his eyes lay deep under a ledge of brow that threw a hard shadow): the hollow between the upper
-# lid and the brow is filled forward, most over the eye's middle
-SOCKET_FILL = 0.011
-for e_ in log['eyes']:
-    em, hh_, hw_, sg_ = np.array(e_['middle']), e_['half_height_m'], e_['half_width_m'], float(e_['side'])
-    sel_ = head_sel & (G[:, 0] > em[0] - 0.06)
-    u_ = (G[:, 2] - em[2]) * sg_
-    dy_ = G[:, 1] - em[1]
-    wf_ = np.exp(-0.5 * ((dy_ - (hh_ + 0.020)) / 0.014) ** 2) * (1 - ss(hw_ * 0.75, hw_ + 0.030, np.abs(u_)))
-    G[sel_, 0] += (SOCKET_FILL * wf_)[sel_]
-    wb_ = np.exp(-0.5 * ((dy_ + (hh_ + 0.014)) / 0.011) ** 2) * (1 - ss(hw_ * 0.75, hw_ + 0.025, np.abs(u_)))       # and a little under the lower lid
-    G[sel_, 0] += (0.35 * SOCKET_FILL * wb_)[sel_]
-# then the rows: the whole head's skin is moved down its own height so that each feature lies at T-D's share (the eyes' rows move as one; the forehead
-# takes up the room under the band, the nose and the chin give it)
-FACE_ROWS_HIS = (0.300, 0.143, 0.062, -0.032, -0.084, -0.112, -0.199)      # under the crown, the brow's top, the lower lid's foot, the nose's foot, the lips' line, the crease, the chin's edge
-FACE_ROWS_TD = (0.300, 0.079, -0.002, -0.067, -0.120, -0.151, -0.199)
-rows_m = head_sel & (np.abs(G[:, 2] - cz) < 0.33) & (G[:, 1] > FACE_ROWS_HIS[-1]) & (G[:, 1] < FACE_ROWS_HIS[0])
-G[rows_m, 1] = np.interp(G[rows_m, 1], FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1])
-for e_ in log['eyes']:
-    e_['middle'][1] = float(np.interp(e_['middle'][1], FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1]))
-# and the chin is round (T-D: an oval face on a full neck; his jaw's lower edge ran level from side to side as a box's)
-CHIN_ROUND = 0.034
-dzc_ = np.abs(G[:, 2] - cz)
-chin_m = head_sel & (G[:, 1] < -0.105) & (G[:, 1] > -0.225) & (dzc_ < 0.20) & (G[:, 0] > front_x - 0.16)
-G[chin_m, 1] += (CHIN_ROUND * np.clip(dzc_ / 0.13, 0, 1) ** 2 * ss(-0.105, -0.17, G[:, 1]) * (1 - ss(-0.205, -0.225, G[:, 1])) * ss(front_x - 0.16, front_x - 0.09, G[:, 0]))[chin_m]
-# ---- round 14 (T-D: almond eyes with full lids, small full closed lips, round cheeks; his: slots between sharp lids, an open slit of a mouth) ----
-# The eyes. The ball is laid as a low dome that rises through the opening from the sheet the lids' own edges lie in (fitted to the skin round the
-# opening), so no hollow stands behind the lids; over it the upper lid is a full band with a crease above, under it the lower lid a fine roll.
-EYE_LID_AT, EYE_LOW_LID_AT, EYE_LID_OVER = 0.42, -0.62, 0.0050
-EYE_DOME, EYE_DOME_HALF, EYE_SHEET_BACK = 0.0125, 0.0200, 0.0005        # metres: the dome's rise at its middle; its half height; how far its foot lies behind the lids' sheet
-LID_BAND, LID_CREASE, LID_LOWER_ROLL = 0.0060, 0.0090, 0.0035
-BROW_BAND, BROW_OVER_EYE = 0.0065, 0.050                               # metres: the brow's band in low relief; its height over the eye's middle           # metres: the upper lid's band forward, the crease over it pressed in, the lower lid's roll
-for _mb, e_ in zip(EYE_BALLS, log['eyes']):
-    em, hw_, sg_ = np.array(e_['middle']), e_['half_width_m'], float(e_['side'])
-    u_, v_ = (G[:, 2] - em[2]) * sg_, G[:, 1] - em[1]
-    el_ = np.hypot(v_ / e_['half_height_m'], u_ / hw_)
-    ring = main & head_sel & (el_ > 0.85) & (el_ < 1.35) & (G[:, 0] > em[0] + 0.008) & (np.abs(u_) < hw_ * 1.05)
-    A_ = np.stack([np.ones(ring.sum()), u_[ring], u_[ring] ** 2, v_[ring]], 1)
-    cf_ = np.linalg.lstsq(A_, G[ring, 0], rcond=None)[0]
-    sheet = lambda uu, vv: cf_[0] + cf_[1] * uu + cf_[2] * uu ** 2 + cf_[3] * np.clip(vv, -0.03, 0.03)
-    r_ = np.hypot(u_[_mb] / (hw_ * 1.04), v_[_mb] / EYE_DOME_HALF)
-    xb_ = G[_mb, 0]
-    back_ = xb_ < (xb_.min() + xb_.max()) / 2 - 0.002                       # the ball's back half goes behind as a bowl (laid on the same sheet it would cancel the front's normals)
-    G[_mb, 0] = np.where(back_, sheet(u_[_mb], v_[_mb]) - 0.016 - 0.008 * np.sqrt(np.clip(1 - r_ ** 2, 0, 1)),
-                         sheet(u_[_mb], v_[_mb]) - EYE_SHEET_BACK + EYE_DOME * np.sqrt(np.clip(1 - r_ ** 2, 0, 1)) - 0.010 * np.clip(r_ - 1, 0, 1))
-    # the eye is open (T-D: almond eyes under full lids): the upper lid's edge lies over the ball above EYE_LID_AT of its half height, the lower lid's
-    # under EYE_LOW_LID_AT, each standing over the ball; between them the ball shows
-    hh_ = e_['half_height_m']
-    G[_mb, 0] += np.where(back_, 0, EYE_LID_OVER * ss(hh_ * (EYE_LID_AT - 0.09), hh_ * (EYE_LID_AT + 0.09), v_[_mb]) + 0.7 * EYE_LID_OVER * ss(hh_ * (EYE_LOW_LID_AT + 0.09), hh_ * (EYE_LOW_LID_AT - 0.09), v_[_mb]))
-    y_up = e_['half_height_m'] * 0.95 * np.clip(1 - (u_ / (hw_ * 1.02)) ** 2, 0, 1) ** 0.6
-    y_lo = -e_['half_height_m'] * 0.60 * np.clip(1 - (u_ / (hw_ * 1.02)) ** 2, 0, 1) ** 0.6
-    span = (1 - ss(hw_ * 0.85, hw_ * 1.25, np.abs(u_))) * main * head_sel * (G[:, 0] > em[0] - 0.02)
-    s_ = v_ - y_up
-    G[:, 0] += span * (s_ > -0.002) * (LID_BAND * np.exp(-0.5 * ((s_ - 0.007) / 0.0055) ** 2) - LID_CREASE * np.exp(-0.5 * ((s_ - 0.020) / 0.0045) ** 2))
-    q_ = y_lo - v_
-    G[:, 0] += span * (q_ > -0.002) * LID_LOWER_ROLL * np.exp(-0.5 * ((q_ - 0.004) / 0.004) ** 2)
-    yb_ = BROW_OVER_EYE - np.where(u_ > 0, 0.016, 0.007) * (u_ / 0.06) ** 2
-    spb = (1 - ss(0.060, 0.085, u_)) * ss(-0.075, -0.055, u_) * main * head_sel * (G[:, 0] > em[0] - 0.03)
-    G[:, 0] += spb * BROW_BAND * np.exp(-0.5 * ((v_ - yb_) / 0.0065) ** 2)
-    G[_mb, 0] += np.where(back_, 0, 0.0045 * np.clip(-v_[_mb] / 0.012, 0, 1) * np.clip(1 - r_, 0, 1) ** 0.5)      # the dome's lower half comes up to the lower lid
-    e_['sheet_fit'] = [float(c) for c in cf_]; e_['ring_vertices'] = int(ring.sum())
-# The nose: a straight bridge from between the brows to the tip (his began only under the eyes), a little broader at the wings
-NOSE_BRIDGE, NOSE_WINGS_WIDER, NOSE_TIP_Y = 0.024, 1.04, float(np.interp(-0.020, FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1]))
-eye_y = log['eyes'][0]['middle'][1]
-dzn = G[:, 2] - cz
-tn_ = np.clip((eye_y + 0.045 - G[:, 1]) / (eye_y + 0.045 - NOSE_TIP_Y), 0, 1)             # 0 between the brows, 1 at the tip
-G[:, 0] += face_v * (G[:, 1] > NOSE_TIP_Y - 0.004) * NOSE_BRIDGE * (0.35 + 0.65 * np.sin(np.pi * np.clip(tn_, 0, 1) * 0.5 + 0.0) * (1 - 0.6 * ss(0.75, 1.0, tn_))) * ss(0.0, 0.12, tn_) * np.exp(-0.5 * (dzn / (0.014 + 0.007 * tn_)) ** 2)
-nose_foot_y = FACE_ROWS_TD[3]
-wn_ = face_v * (1 - ss(0.045, 0.075, np.abs(dzn))) * ss(nose_foot_y - 0.012, nose_foot_y - 0.002, G[:, 1]) * (1 - ss(nose_foot_y + 0.030, nose_foot_y + 0.060, G[:, 1]))
-G[:, 2] = cz + dzn * (1 + (NOSE_WINGS_WIDER - 1) * wn_)
-# the tip fuller, and the cheeks round under the eyes (T-D: round cheeks; his lay flat with a fold from the eye's outer corner)
-NOSE_TIP_FULL, CHEEK_ROUND_R14, CHEEK_BY_NOSE = 0.007, 0.019, 0.018
-G[:, 0] += face_v * NOSE_TIP_FULL * np.exp(-0.5 * (((G[:, 1] - NOSE_TIP_Y) / 0.016) ** 2 + (dzn / 0.030) ** 2))
-for sg in (-1, 1):
-    ck_ = np.exp(-0.5 * (((G[:, 1] - (eye_y - 0.070)) / 0.048) ** 2 + ((sg * dzn - 0.090) / 0.045) ** 2)) * face_v
-    G[:, 0] += CHEEK_ROUND_R14 * ck_
-    G[:, 2] += sg * 0.4 * CHEEK_ROUND_R14 * ck_
-    # and full beside the nose's wing down to the mouth's corner (his: a hollow there, the mouth standing out of it as a muzzle)
-    G[:, 0] += CHEEK_BY_NOSE * face_v * np.exp(-0.5 * (((G[:, 1] - (FACE_ROWS_TD[3] - 0.045)) / 0.042) ** 2 + ((sg * dzn - 0.078) / 0.032) ** 2))
-# The mouth: closed. The lips had been made taller about their own line, which drew them apart into an open slit; the skin either side of the line
-# is brought back to it, then each lip is rounded forward and the corners are tucked in.
-LIP_LINE_Y = float(np.interp(-0.083, FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1]))
-LIPS_CLOSE, LIP_UP_FULL, LIP_LOW_FULL, MOUTH_NARROWER, MOUTH_CORNER_IN, LIP_CREASE_IN = 0.0055, 0.0230, 0.0195, 0.78, 0.0040, 0.0060
-CHIN_BALL, CHIN_LOWER = 0.014, 0.013
-dzm = G[:, 2] - cz
-m_w = face_v * (1 - ss(0.070, 0.115, np.abs(dzm))) * (G[:, 0] > front_x - 0.08)
-d_ = G[:, 1] - LIP_LINE_Y
-d_new = np.sign(d_) * np.interp(np.abs(d_), [0, LIPS_CLOSE, 0.030, 1], [0, 0, 0.030, 1])
-G[:, 1] += m_w * (d_new - d_)
-G[:, 2] = cz + dzm * (1 + (MOUTH_NARROWER - 1) * m_w * np.exp(-0.5 * (d_ / 0.030) ** 2))
-dzm = G[:, 2] - cz; d_ = G[:, 1] - LIP_LINE_Y
-lens_ = np.clip(1 - (dzm / 0.058) ** 2, 0, 1) ** 0.7 * face_v
-lens_lo = np.clip(1 - (dzm / 0.046) ** 2, 0, 1) ** 0.8 * face_v                             # the lower lip is the shorter of the two
-bow_ = 1 - 0.30 * np.exp(-0.5 * (dzm / 0.008) ** 2) + 0.12 * np.exp(-0.5 * ((np.abs(dzm) - 0.017) / 0.009) ** 2)   # the upper lip's bow: a dip at the middle between two peaks
-G[:, 0] += lens_ * bow_ * LIP_UP_FULL * np.exp(-0.5 * ((d_ - 0.010) / 0.0080) ** 2) * (d_ > -0.001) + lens_lo * LIP_LOW_FULL * np.exp(-0.5 * ((d_ + 0.010) / 0.0075) ** 2) * (d_ < 0.001)
-G[:, 0] += face_v * CHIN_BALL * np.exp(-0.5 * (((d_ + 0.062) / 0.020) ** 2 + (dzm / 0.036) ** 2))
-G[:, 0] -= lens_lo * LIP_CREASE_IN * np.exp(-0.5 * ((d_ + 0.033) / 0.009) ** 2)                # the crease under the lower lip
-G[:, 0] -= MOUTH_CORNER_IN * face_v * np.exp(-0.5 * (((np.abs(dzm) - 0.062) / 0.012) ** 2 + (d_ / 0.012) ** 2))
-# the profile (measured down the middle line: his lips stood 35 mm before the forehead and the chin 38 mm behind the upper lip, a muzzle over a
-# falling chin): the mouth comes back under the nose and the chin comes forward under the lips
-PROFILE_Y = (-0.075, -0.090, -0.108, -0.120, -0.134, -0.151, -0.165, -0.180, -0.200, -0.240)
-PROFILE_DX = (0.0, -0.008, -0.013, -0.008, -0.002, 0.018, 0.031, 0.034, 0.026, 0.0)
-wp_ = (main & head_sel) * ss(front_x - 0.14, front_x - 0.07, G[:, 0]) * np.exp(-0.5 * ((G[:, 2] - cz) / 0.085) ** 2)
-G[:, 0] += wp_ * np.interp(G[:, 1], PROFILE_Y[::-1], PROFILE_DX[::-1])
-G[:, 1] -= wp_ * CHIN_LOWER * ss(-0.150, -0.182, G[:, 1]) * (1 - ss(-0.215, -0.26, G[:, 1]))        # the chin's foot stood at -0.185 (T-D's row: -0.199)
-# the lower face closes toward a round chin (T-D: an oval; his jaw stayed as wide as the cheeks down to a broad chin)
-JAW_TAPER = 0.29
-tj_ = np.clip((FACE_ROWS_TD[3] + 0.010 - G[:, 1]) / (FACE_ROWS_TD[3] + 0.010 - FACE_ROWS_TD[-1]), 0, 1)
-wj_ = (main & head_sel) * tj_ ** 1.4 * (1 - ss(-FACE_ROWS_TD[-1] + 0.005, -FACE_ROWS_TD[-1] + 0.060, -G[:, 1])) * ss(front_x - 0.30, front_x - 0.16, G[:, 0])
-G[:, 2] = cz + (G[:, 2] - cz) * (1 - JAW_TAPER * wj_)
-# and the cheeks, the temples and the jaw are eased last (the eyes, the nose and the lips keep their modelling)
-FACE_SOFT_STEPS = 30
-dzs_ = np.abs(G[:, 2] - cz)
-w_s = (main & head_sel) * ss(front_x - 0.22, front_x - 0.16, G[:, 0]) * (1 - ss(eye_y + 0.075, eye_y + 0.10, G[:, 1])) * ss(FACE_ROWS_TD[-1] - 0.03, FACE_ROWS_TD[-1] + 0.0, G[:, 1])
-for e_ in log['eyes']:
-    em = np.array(e_['middle'])
-    w_s = w_s * ss(1.7, 2.6, np.hypot((G[:, 1] - em[1] - 0.012) / (e_['half_height_m'] * 2.2), (G[:, 2] - em[2]) / e_['half_width_m']))
-w_s = w_s * (1 - (1 - ss(0.040, 0.065, dzs_)) * ss(FACE_ROWS_TD[3] - 0.016, FACE_ROWS_TD[3] - 0.004, G[:, 1]))                       # the nose
-w_s = w_s * (1 - (1 - ss(0.058, 0.080, dzs_)) * ss(LIP_LINE_Y - 0.050, LIP_LINE_Y - 0.040, G[:, 1]) * (1 - ss(LIP_LINE_Y + 0.030, LIP_LINE_Y + 0.040, G[:, 1])))   # the lips
-Ps_ = G[first0].copy()
-ws_ = np.zeros(len(Ps_))
-np.maximum.at(ws_, wid0, w_s)
-for _ in range(FACE_SOFT_STEPS):
-    Ps_ = Ps_ + 0.5 * ws_[:, None] * (wavg(Ps_) - Ps_)
-mvs_ = w_s > 1e-3
-log['face_soft'] = {'steps': FACE_SOFT_STEPS, 'vertices': int(mvs_.sum()), 'largest_move_m': float(np.linalg.norm(Ps_[wid0[mvs_]] - G[mvs_], axis=1).max())}
-G[mvs_] = Ps_[wid0[mvs_]]
-# the nose's tip and its underside are rounded (the tip stood as a sharp beak with a jagged underside)
-NOSE_SOFT_STEPS = 5
-w_n = (main & head_sel) * (G[:, 0] > front_x - 0.10) * (1 - ss(0.040, 0.060, np.abs(G[:, 2] - cz))) * ss(FACE_ROWS_TD[3] - 0.030, FACE_ROWS_TD[3] - 0.018, G[:, 1]) * (1 - ss(FACE_ROWS_TD[3] + 0.030, FACE_ROWS_TD[3] + 0.050, G[:, 1]))
-Ps_ = G[first0].copy()
-ws_ = np.zeros(len(Ps_))
-np.maximum.at(ws_, wid0, w_n)
-for _ in range(NOSE_SOFT_STEPS):
-    Ps_ = Ps_ + 0.5 * ws_[:, None] * (wavg(Ps_) - Ps_)
-mvs_ = w_n > 1e-3
-G[mvs_] = Ps_[wid0[mvs_]]
-log['face_r14'] = {'jaw_taper': JAW_TAPER, 'eye_dome_m': EYE_DOME, 'lid_band_m': LID_BAND, 'lid_crease_m': LID_CREASE, 'lips_line_y': LIP_LINE_Y, 'lips_closed_m': LIPS_CLOSE, 'mouth_narrower': MOUTH_NARROWER}
-log['face_rows'] = {'chin_round_m': CHIN_ROUND, 'his': list(FACE_ROWS_HIS), 'td': list(FACE_ROWS_TD), 'vertices': int(rows_m.sum()), 'eye_longer': EYE_LONGER, 'eye_less_open': EYE_LESS_OPEN}
-log['face_form'].update({'brow_proud_m': BROW_PROUD, 'brow_cut_m': BROW_CUT, 'lid_rim_m': LID_RIM, 'mouth_wider': MOUTH_WIDER, 'lips_fuller_m': list(LIP_FULLER), 'cheek_rounder_m': CHEEK_ROUNDER})
+if not BASE_FACE:
+    for e_ in log['eyes']:
+        sg, em = e_['side'], np.array(e_['middle'])
+        zr = sg * (G[:, 2] - em[2])                                              # across, from the eye's middle toward the temple
+        yb = em[1] + np.interp(zr, BROW_Z, BROW_DY)                              # the brow's lower edge
+        dyb = G[:, 1] - yb
+        ends = ss(BROW_Z[0] - 0.012, BROW_Z[0] + 0.004, zr) * (1 - ss(BROW_Z[-1] - 0.02, BROW_Z[-1] + 0.01, zr))
+        ridge = ss(-0.0035, 0.0015, dyb) * (1 - ss(0.009, 0.024, dyb)) * ends
+        cut = np.exp(-0.5 * ((dyb + 0.0065) / 0.0040) ** 2) * ends               # the cut under the brow: a clear dark line
+        mv = face_v & ((ridge > 1e-3) | (cut > 1e-3))
+        side_ = np.clip((np.abs(G[:, 2] - cz) - 0.08) / 0.08, 0, 1)
+        dr = np.stack([np.ones(len(G)), 0 * side_, sg * 0.7 * side_], 1)
+        dr /= np.linalg.norm(dr, axis=1, keepdims=True)
+        G[mv] += ((BROW_PROUD * ridge - BROW_CUT * cut)[:, None] * dr)[mv]
+        # the lids: a rim round the eye's opening, the upper lid heavier
+        el_ = np.hypot((G[:, 1] - em[1]) / e_['half_height_m'], (G[:, 2] - em[2]) / e_['half_width_m'])
+        rimw = np.exp(-0.5 * ((el_ - 1.22) / 0.16) ** 2) * face_v * (el_ > 0.98)
+        upper = ss(-0.3, 0.3, (G[:, 1] - em[1]) / e_['half_height_m'])
+        G[:, 0] += rimw * (LID_RIM * (0.55 + 0.45 * upper))
+        log['face_form']['brow'].append({'side': int(sg), 'vertices_moved': int(mv.sum()), 'lid_rim_vertices': int((rimw > 0.3).sum())})
+    # the mouth: wider, the lips fuller with the line between them pressed in (his centre line: upper lip at -0.059, the lips' line at -0.083, lower lip at -0.100)
+    dzm = G[:, 2] - cz
+    mw = face_v * (1 - ss(0.075, 0.12, np.abs(dzm))) * ss(-0.135, -0.118, G[:, 1]) * (1 - ss(-0.046, -0.034, G[:, 1]))
+    G[:, 2] = cz + dzm * (1 + (MOUTH_WIDER - 1) * mw)
+    dzm = G[:, 2] - cz
+    lens = np.clip(1 - (dzm / 0.074) ** 2, 0, 1) * face_v
+    lipf = LIP_FULLER[0] * np.exp(-0.5 * ((G[:, 1] + 0.062) / 0.0095) ** 2) + LIP_FULLER[1] * np.exp(-0.5 * ((G[:, 1] + 0.101) / 0.0105) ** 2) - LIP_LINE_IN * np.exp(-0.5 * ((G[:, 1] + 0.083) / 0.0035) ** 2)
+    G[:, 0] += lens * lipf
+    # round 12 (T-D: a small mouth of full lips close under the nose, its corners a little raised): the lips taller about their own line, the corners lifted
+    lipw_ = face_v * (1 - ss(0.050, 0.090, np.abs(dzm)))
+    G[:, 1] = -0.083 + (G[:, 1] + 0.083) * (1 + LIPS_TALLER * lipw_ * np.exp(-0.5 * ((G[:, 1] + 0.083) / 0.022) ** 2))
+    G[:, 1] += MOUTH_CORNERS_UP * face_v * np.clip(np.abs(dzm) / 0.062, 0, 1) ** 2 * (1 - ss(0.062, 0.10, np.abs(dzm))) * np.exp(-0.5 * ((G[:, 1] + 0.083) / 0.016) ** 2)
+    # the cheeks: rounder beside the nose and the mouth
+    for sg in (-1, 1):
+        chk = np.exp(-0.5 * (((G[:, 1] + 0.035) / 0.050) ** 2 + ((sg * dzm - 0.095) / 0.042) ** 2)) * face_v
+        G[:, 0] += CHEEK_ROUNDER * chk * 0.8
+        G[:, 2] += sg * CHEEK_ROUNDER * chk * 0.6
+    # ---- round 12 (T-D: young, smooth and calm): larger eyes under their lids, the skin eased to round cheeks and a soft chin ----
+    CHEEKS_FULL, CHIN_SOFT = 0.012, 0.004                                    # metres: the cheeks stand fuller beside the nose and the mouth, and the chin is fuller under the lower lip
+    EYE_GROW, FACE_EASE_STEPS = (1.16, 1.14), 6                               # the eyes taller and longer about their own middles; the steps the face's skin eases toward its neighbours
+    for e_ in log['eyes']:
+        em, hh_, hw_ = np.array(e_['middle']), e_['half_height_m'], e_['half_width_m']
+        el_ = np.hypot((G[:, 1] - em[1]) / hh_, (G[:, 2] - em[2]) / hw_)
+        near_ = head_sel & (np.abs(G[:, 0] - em[0]) < 0.07) & (el_ < 2.6)
+        fy_ = 1 + (EYE_GROW[0] - 1) * (1 - ss(1.0, 2.6, el_))
+        fz_ = 1 + (EYE_GROW[1] - 1) * (1 - ss(1.0, 2.6, el_))
+        G[near_, 1] = em[1] + (G[near_, 1] - em[1]) * fy_[near_]
+        G[near_, 2] = em[2] + (G[near_, 2] - em[2]) * fz_[near_]
+        e_['half_height_m'], e_['half_width_m'] = hh_ * EYE_GROW[0], hw_ * EYE_GROW[1]
+    dzm = G[:, 2] - cz
+    w_face = face_v * ss(front_x - 0.07, front_x - 0.035, G[:, 0])
+    for e_ in log['eyes']:
+        em = np.array(e_['middle'])
+        el_ = np.hypot((G[:, 1] - em[1]) / e_['half_height_m'], (G[:, 2] - em[2]) / e_['half_width_m'])
+        w_face = w_face * (0.12 + 0.88 * ss(1.25, 2.0, el_))                     # the lids and the brows' cut keep their edge
+    w_face = w_face * (1 - 0.75 * (np.abs(dzm) < 0.085) * np.exp(-0.5 * ((G[:, 1] + 0.083) / 0.022) ** 2))     # the lips keep theirs
+    w_face = w_face * (1 - 0.65 * (1 - ss(0.030, 0.050, np.abs(dzm))) * ss(-0.045, -0.030, G[:, 1]) * (1 - ss(0.07, 0.10, G[:, 1])))   # and the nose
+    Pf_ = G[first0].copy()
+    wf_ = np.zeros(len(Pf_))
+    np.maximum.at(wf_, wid0, w_face)
+    for _ in range(FACE_EASE_STEPS):
+        Pf_ = Pf_ + 0.5 * wf_[:, None] * (wavg(Pf_) - Pf_)
+    mvf_ = w_face > 1e-3
+    log['face_form']['eased'] = {'steps': FACE_EASE_STEPS, 'vertices': int(mvf_.sum()), 'largest_move_m': float(np.linalg.norm(Pf_[wid0[mvf_]] - G[mvf_], axis=1).max()), 'eye_grow': list(EYE_GROW)}
+    G[mvf_] = Pf_[wid0[mvf_]]
+    # and the cheeks and the chin full after the easing (T-D: round cheeks, a soft chin)
+    dzm = G[:, 2] - cz
+    for sg in (-1, 1):
+        chk = np.exp(-0.5 * (((G[:, 1] + 0.045) / 0.062) ** 2 + ((sg * dzm - 0.098) / 0.050) ** 2)) * face_v
+        G[:, 0] += CHEEKS_FULL * chk * 0.8
+        G[:, 2] += sg * CHEEKS_FULL * chk * 0.5
+    chn = np.exp(-0.5 * (((G[:, 1] + 0.150) / 0.030) ** 2 + (dzm / 0.075) ** 2)) * face_v
+    G[:, 0] += CHIN_SOFT * chn
+    log['face_form']['cheeks_full_m'], log['face_form']['chin_soft_m'] = CHEEKS_FULL, CHIN_SOFT
+    # ---- round 13 (T-D measured by code down the face's middle, as shares of the head from the band's top to the chin: the eyes' line 0.43, the nose's
+    # foot 0.667, the lips' line 0.80, the crease under the lower lip 0.878; his stood at 0.27, 0.58, 0.71 and 0.78: the features sat high over a long chin).
+    # Each eye first: longer toward the temple and half as open under a taller upper lid (T-D: 0.236 of the head long, 0.052 open; his 0.18 and 0.125).
+    EYE_LONGER, EYE_LESS_OPEN = 1.27, 0.68
+    for e_ in log['eyes']:
+        em, hh_, hw_, sg_ = np.array(e_['middle']), e_['half_height_m'], e_['half_width_m'], float(e_['side'])
+        sel_ = head_sel & (G[:, 0] > em[0] - 0.10)
+        u_ = (G[:, 2] - em[2]) * sg_                                              # metres from the eye's middle toward the temple
+        dy_ = G[:, 1] - em[1]
+        u1_ = hw_ + 0.075
+        un_ = np.interp(u_, [-hw_ - 0.5, -hw_, hw_, u1_, u1_ + 0.5], [-hw_ - 0.5, -hw_, hw_ * (2 * EYE_LONGER - 1), u1_, u1_ + 0.5])
+        wy_ = 1 - ss(0.050, 0.100, np.abs(dy_))
+        G[sel_, 2] += (sg_ * (un_ - u_) * wy_)[sel_]
+        uc_, hwn_ = hw_ * (EYE_LONGER - 1), hw_ * EYE_LONGER
+        u_ = (G[:, 2] - em[2]) * sg_
+        hq_ = hh_ * EYE_LESS_OPEN
+        dn_ = np.interp(dy_, [-0.5, -0.055, -hh_, hh_, 0.034, 0.5], [-0.5, -0.055, -hq_, hq_, 0.034, 0.5])
+        wu_ = 1 - ss(hwn_ + 0.004, hwn_ + 0.034, np.abs(u_ - uc_))
+        G[sel_, 1] += ((dn_ - dy_) * wu_)[sel_]
+        e_['middle'] = [float(em[0]), float(em[1]), float(em[2] + sg_ * uc_)]
+        e_['half_height_m'], e_['half_width_m'] = float(hq_), float(hwn_)
+    # round 13 (T-D: calm, smooth cheeks): the cheeks between the lower lids and the mouth's corners are eased; a fold ran down each from the nose's wing
+    CHEEK_EASE_STEPS = 12
+    dzk_ = np.abs(G[:, 2] - cz)
+    w_ck = (main & head_sel) * ss(0.030, 0.055, dzk_) * (1 - ss(0.150, 0.185, dzk_)) * ss(-0.112, -0.092, G[:, 1]) * (1 - ss(-0.030, -0.005, G[:, 1])) * (G[:, 0] > front_x - 0.20)
+    Pk_ = G[first0].copy()
+    wk_ = np.zeros(len(Pk_))
+    np.maximum.at(wk_, wid0, w_ck)
+    for _ in range(CHEEK_EASE_STEPS):
+        Pk_ = Pk_ + 0.5 * wk_[:, None] * (wavg(Pk_) - Pk_)
+    mvk_ = w_ck > 1e-3
+    log['cheeks_eased'] = {'steps': CHEEK_EASE_STEPS, 'vertices': int(mvk_.sum()), 'largest_move_m': float(np.linalg.norm(Pk_[wid0[mvk_]] - G[mvk_], axis=1).max())}
+    G[mvk_] = Pk_[wid0[mvk_]]
+    # round 13 (T-D: a soft brow over large lidded eyes; his eyes lay deep under a ledge of brow that threw a hard shadow): the hollow between the upper
+    # lid and the brow is filled forward, most over the eye's middle
+    SOCKET_FILL = 0.011
+    for e_ in log['eyes']:
+        em, hh_, hw_, sg_ = np.array(e_['middle']), e_['half_height_m'], e_['half_width_m'], float(e_['side'])
+        sel_ = head_sel & (G[:, 0] > em[0] - 0.06)
+        u_ = (G[:, 2] - em[2]) * sg_
+        dy_ = G[:, 1] - em[1]
+        wf_ = np.exp(-0.5 * ((dy_ - (hh_ + 0.020)) / 0.014) ** 2) * (1 - ss(hw_ * 0.75, hw_ + 0.030, np.abs(u_)))
+        G[sel_, 0] += (SOCKET_FILL * wf_)[sel_]
+        wb_ = np.exp(-0.5 * ((dy_ + (hh_ + 0.014)) / 0.011) ** 2) * (1 - ss(hw_ * 0.75, hw_ + 0.025, np.abs(u_)))       # and a little under the lower lid
+        G[sel_, 0] += (0.35 * SOCKET_FILL * wb_)[sel_]
+    # then the rows: the whole head's skin is moved down its own height so that each feature lies at T-D's share (the eyes' rows move as one; the forehead
+    # takes up the room under the band, the nose and the chin give it)
+    FACE_ROWS_HIS = (0.300, 0.143, 0.062, -0.032, -0.084, -0.112, -0.199)      # under the crown, the brow's top, the lower lid's foot, the nose's foot, the lips' line, the crease, the chin's edge
+    FACE_ROWS_TD = (0.300, 0.079, -0.002, -0.067, -0.120, -0.151, -0.199)
+    rows_m = head_sel & (np.abs(G[:, 2] - cz) < 0.33) & (G[:, 1] > FACE_ROWS_HIS[-1]) & (G[:, 1] < FACE_ROWS_HIS[0])
+    G[rows_m, 1] = np.interp(G[rows_m, 1], FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1])
+    for e_ in log['eyes']:
+        e_['middle'][1] = float(np.interp(e_['middle'][1], FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1]))
+    # and the chin is round (T-D: an oval face on a full neck; his jaw's lower edge ran level from side to side as a box's)
+    CHIN_ROUND = 0.034
+    dzc_ = np.abs(G[:, 2] - cz)
+    chin_m = head_sel & (G[:, 1] < -0.105) & (G[:, 1] > -0.225) & (dzc_ < 0.20) & (G[:, 0] > front_x - 0.16)
+    G[chin_m, 1] += (CHIN_ROUND * np.clip(dzc_ / 0.13, 0, 1) ** 2 * ss(-0.105, -0.17, G[:, 1]) * (1 - ss(-0.205, -0.225, G[:, 1])) * ss(front_x - 0.16, front_x - 0.09, G[:, 0]))[chin_m]
+    # ---- round 14 (T-D: almond eyes with full lids, small full closed lips, round cheeks; his: slots between sharp lids, an open slit of a mouth) ----
+    # The eyes. The ball is laid as a low dome that rises through the opening from the sheet the lids' own edges lie in (fitted to the skin round the
+    # opening), so no hollow stands behind the lids; over it the upper lid is a full band with a crease above, under it the lower lid a fine roll.
+    EYE_LID_AT, EYE_LOW_LID_AT, EYE_LID_OVER = 0.42, -0.62, 0.0050
+    EYE_DOME, EYE_DOME_HALF, EYE_SHEET_BACK = 0.0125, 0.0200, 0.0005        # metres: the dome's rise at its middle; its half height; how far its foot lies behind the lids' sheet
+    LID_BAND, LID_CREASE, LID_LOWER_ROLL = 0.0060, 0.0090, 0.0035
+    BROW_BAND, BROW_OVER_EYE = 0.0065, 0.050                               # metres: the brow's band in low relief; its height over the eye's middle           # metres: the upper lid's band forward, the crease over it pressed in, the lower lid's roll
+    for _mb, e_ in zip(EYE_BALLS, log['eyes']):
+        em, hw_, sg_ = np.array(e_['middle']), e_['half_width_m'], float(e_['side'])
+        u_, v_ = (G[:, 2] - em[2]) * sg_, G[:, 1] - em[1]
+        el_ = np.hypot(v_ / e_['half_height_m'], u_ / hw_)
+        ring = main & head_sel & (el_ > 0.85) & (el_ < 1.35) & (G[:, 0] > em[0] + 0.008) & (np.abs(u_) < hw_ * 1.05)
+        A_ = np.stack([np.ones(ring.sum()), u_[ring], u_[ring] ** 2, v_[ring]], 1)
+        cf_ = np.linalg.lstsq(A_, G[ring, 0], rcond=None)[0]
+        sheet = lambda uu, vv: cf_[0] + cf_[1] * uu + cf_[2] * uu ** 2 + cf_[3] * np.clip(vv, -0.03, 0.03)
+        r_ = np.hypot(u_[_mb] / (hw_ * 1.04), v_[_mb] / EYE_DOME_HALF)
+        xb_ = G[_mb, 0]
+        back_ = xb_ < (xb_.min() + xb_.max()) / 2 - 0.002                       # the ball's back half goes behind as a bowl (laid on the same sheet it would cancel the front's normals)
+        G[_mb, 0] = np.where(back_, sheet(u_[_mb], v_[_mb]) - 0.016 - 0.008 * np.sqrt(np.clip(1 - r_ ** 2, 0, 1)),
+                             sheet(u_[_mb], v_[_mb]) - EYE_SHEET_BACK + EYE_DOME * np.sqrt(np.clip(1 - r_ ** 2, 0, 1)) - 0.010 * np.clip(r_ - 1, 0, 1))
+        # the eye is open (T-D: almond eyes under full lids): the upper lid's edge lies over the ball above EYE_LID_AT of its half height, the lower lid's
+        # under EYE_LOW_LID_AT, each standing over the ball; between them the ball shows
+        hh_ = e_['half_height_m']
+        G[_mb, 0] += np.where(back_, 0, EYE_LID_OVER * ss(hh_ * (EYE_LID_AT - 0.09), hh_ * (EYE_LID_AT + 0.09), v_[_mb]) + 0.7 * EYE_LID_OVER * ss(hh_ * (EYE_LOW_LID_AT + 0.09), hh_ * (EYE_LOW_LID_AT - 0.09), v_[_mb]))
+        y_up = e_['half_height_m'] * 0.95 * np.clip(1 - (u_ / (hw_ * 1.02)) ** 2, 0, 1) ** 0.6
+        y_lo = -e_['half_height_m'] * 0.60 * np.clip(1 - (u_ / (hw_ * 1.02)) ** 2, 0, 1) ** 0.6
+        span = (1 - ss(hw_ * 0.85, hw_ * 1.25, np.abs(u_))) * main * head_sel * (G[:, 0] > em[0] - 0.02)
+        s_ = v_ - y_up
+        G[:, 0] += span * (s_ > -0.002) * (LID_BAND * np.exp(-0.5 * ((s_ - 0.007) / 0.0055) ** 2) - LID_CREASE * np.exp(-0.5 * ((s_ - 0.020) / 0.0045) ** 2))
+        q_ = y_lo - v_
+        G[:, 0] += span * (q_ > -0.002) * LID_LOWER_ROLL * np.exp(-0.5 * ((q_ - 0.004) / 0.004) ** 2)
+        yb_ = BROW_OVER_EYE - np.where(u_ > 0, 0.016, 0.007) * (u_ / 0.06) ** 2
+        spb = (1 - ss(0.060, 0.085, u_)) * ss(-0.075, -0.055, u_) * main * head_sel * (G[:, 0] > em[0] - 0.03)
+        G[:, 0] += spb * BROW_BAND * np.exp(-0.5 * ((v_ - yb_) / 0.0065) ** 2)
+        G[_mb, 0] += np.where(back_, 0, 0.0045 * np.clip(-v_[_mb] / 0.012, 0, 1) * np.clip(1 - r_, 0, 1) ** 0.5)      # the dome's lower half comes up to the lower lid
+        e_['sheet_fit'] = [float(c) for c in cf_]; e_['ring_vertices'] = int(ring.sum())
+    # The nose: a straight bridge from between the brows to the tip (his began only under the eyes), a little broader at the wings
+    NOSE_BRIDGE, NOSE_WINGS_WIDER, NOSE_TIP_Y = 0.024, 1.04, float(np.interp(-0.020, FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1]))
+    eye_y = log['eyes'][0]['middle'][1]
+    dzn = G[:, 2] - cz
+    tn_ = np.clip((eye_y + 0.045 - G[:, 1]) / (eye_y + 0.045 - NOSE_TIP_Y), 0, 1)             # 0 between the brows, 1 at the tip
+    G[:, 0] += face_v * (G[:, 1] > NOSE_TIP_Y - 0.004) * NOSE_BRIDGE * (0.35 + 0.65 * np.sin(np.pi * np.clip(tn_, 0, 1) * 0.5 + 0.0) * (1 - 0.6 * ss(0.75, 1.0, tn_))) * ss(0.0, 0.12, tn_) * np.exp(-0.5 * (dzn / (0.014 + 0.007 * tn_)) ** 2)
+    nose_foot_y = FACE_ROWS_TD[3]
+    wn_ = face_v * (1 - ss(0.045, 0.075, np.abs(dzn))) * ss(nose_foot_y - 0.012, nose_foot_y - 0.002, G[:, 1]) * (1 - ss(nose_foot_y + 0.030, nose_foot_y + 0.060, G[:, 1]))
+    G[:, 2] = cz + dzn * (1 + (NOSE_WINGS_WIDER - 1) * wn_)
+    # the tip fuller, and the cheeks round under the eyes (T-D: round cheeks; his lay flat with a fold from the eye's outer corner)
+    NOSE_TIP_FULL, CHEEK_ROUND_R14, CHEEK_BY_NOSE = 0.007, 0.019, 0.018
+    G[:, 0] += face_v * NOSE_TIP_FULL * np.exp(-0.5 * (((G[:, 1] - NOSE_TIP_Y) / 0.016) ** 2 + (dzn / 0.030) ** 2))
+    for sg in (-1, 1):
+        ck_ = np.exp(-0.5 * (((G[:, 1] - (eye_y - 0.070)) / 0.048) ** 2 + ((sg * dzn - 0.090) / 0.045) ** 2)) * face_v
+        G[:, 0] += CHEEK_ROUND_R14 * ck_
+        G[:, 2] += sg * 0.4 * CHEEK_ROUND_R14 * ck_
+        # and full beside the nose's wing down to the mouth's corner (his: a hollow there, the mouth standing out of it as a muzzle)
+        G[:, 0] += CHEEK_BY_NOSE * face_v * np.exp(-0.5 * (((G[:, 1] - (FACE_ROWS_TD[3] - 0.045)) / 0.042) ** 2 + ((sg * dzn - 0.078) / 0.032) ** 2))
+    # The mouth: closed. The lips had been made taller about their own line, which drew them apart into an open slit; the skin either side of the line
+    # is brought back to it, then each lip is rounded forward and the corners are tucked in.
+    LIP_LINE_Y = float(np.interp(-0.083, FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1]))
+    LIPS_CLOSE, LIP_UP_FULL, LIP_LOW_FULL, MOUTH_NARROWER, MOUTH_CORNER_IN, LIP_CREASE_IN = 0.0055, 0.0230, 0.0195, 0.78, 0.0040, 0.0060
+    CHIN_BALL, CHIN_LOWER = 0.014, 0.013
+    dzm = G[:, 2] - cz
+    m_w = face_v * (1 - ss(0.070, 0.115, np.abs(dzm))) * (G[:, 0] > front_x - 0.08)
+    d_ = G[:, 1] - LIP_LINE_Y
+    d_new = np.sign(d_) * np.interp(np.abs(d_), [0, LIPS_CLOSE, 0.030, 1], [0, 0, 0.030, 1])
+    G[:, 1] += m_w * (d_new - d_)
+    G[:, 2] = cz + dzm * (1 + (MOUTH_NARROWER - 1) * m_w * np.exp(-0.5 * (d_ / 0.030) ** 2))
+    dzm = G[:, 2] - cz; d_ = G[:, 1] - LIP_LINE_Y
+    lens_ = np.clip(1 - (dzm / 0.058) ** 2, 0, 1) ** 0.7 * face_v
+    lens_lo = np.clip(1 - (dzm / 0.046) ** 2, 0, 1) ** 0.8 * face_v                             # the lower lip is the shorter of the two
+    bow_ = 1 - 0.30 * np.exp(-0.5 * (dzm / 0.008) ** 2) + 0.12 * np.exp(-0.5 * ((np.abs(dzm) - 0.017) / 0.009) ** 2)   # the upper lip's bow: a dip at the middle between two peaks
+    G[:, 0] += lens_ * bow_ * LIP_UP_FULL * np.exp(-0.5 * ((d_ - 0.010) / 0.0080) ** 2) * (d_ > -0.001) + lens_lo * LIP_LOW_FULL * np.exp(-0.5 * ((d_ + 0.010) / 0.0075) ** 2) * (d_ < 0.001)
+    G[:, 0] += face_v * CHIN_BALL * np.exp(-0.5 * (((d_ + 0.062) / 0.020) ** 2 + (dzm / 0.036) ** 2))
+    G[:, 0] -= lens_lo * LIP_CREASE_IN * np.exp(-0.5 * ((d_ + 0.033) / 0.009) ** 2)                # the crease under the lower lip
+    G[:, 0] -= MOUTH_CORNER_IN * face_v * np.exp(-0.5 * (((np.abs(dzm) - 0.062) / 0.012) ** 2 + (d_ / 0.012) ** 2))
+    # the profile (measured down the middle line: his lips stood 35 mm before the forehead and the chin 38 mm behind the upper lip, a muzzle over a
+    # falling chin): the mouth comes back under the nose and the chin comes forward under the lips
+    PROFILE_Y = (-0.075, -0.090, -0.108, -0.120, -0.134, -0.151, -0.165, -0.180, -0.200, -0.240)
+    PROFILE_DX = (0.0, -0.008, -0.013, -0.008, -0.002, 0.018, 0.031, 0.034, 0.026, 0.0)
+    wp_ = (main & head_sel) * ss(front_x - 0.14, front_x - 0.07, G[:, 0]) * np.exp(-0.5 * ((G[:, 2] - cz) / 0.085) ** 2)
+    G[:, 0] += wp_ * np.interp(G[:, 1], PROFILE_Y[::-1], PROFILE_DX[::-1])
+    G[:, 1] -= wp_ * CHIN_LOWER * ss(-0.150, -0.182, G[:, 1]) * (1 - ss(-0.215, -0.26, G[:, 1]))        # the chin's foot stood at -0.185 (T-D's row: -0.199)
+    # the lower face closes toward a round chin (T-D: an oval; his jaw stayed as wide as the cheeks down to a broad chin)
+    JAW_TAPER = 0.29
+    tj_ = np.clip((FACE_ROWS_TD[3] + 0.010 - G[:, 1]) / (FACE_ROWS_TD[3] + 0.010 - FACE_ROWS_TD[-1]), 0, 1)
+    wj_ = (main & head_sel) * tj_ ** 1.4 * (1 - ss(-FACE_ROWS_TD[-1] + 0.005, -FACE_ROWS_TD[-1] + 0.060, -G[:, 1])) * ss(front_x - 0.30, front_x - 0.16, G[:, 0])
+    G[:, 2] = cz + (G[:, 2] - cz) * (1 - JAW_TAPER * wj_)
+    # and the cheeks, the temples and the jaw are eased last (the eyes, the nose and the lips keep their modelling)
+    FACE_SOFT_STEPS = 30
+    dzs_ = np.abs(G[:, 2] - cz)
+    w_s = (main & head_sel) * ss(front_x - 0.22, front_x - 0.16, G[:, 0]) * (1 - ss(eye_y + 0.075, eye_y + 0.10, G[:, 1])) * ss(FACE_ROWS_TD[-1] - 0.03, FACE_ROWS_TD[-1] + 0.0, G[:, 1])
+    for e_ in log['eyes']:
+        em = np.array(e_['middle'])
+        w_s = w_s * ss(1.7, 2.6, np.hypot((G[:, 1] - em[1] - 0.012) / (e_['half_height_m'] * 2.2), (G[:, 2] - em[2]) / e_['half_width_m']))
+    w_s = w_s * (1 - (1 - ss(0.040, 0.065, dzs_)) * ss(FACE_ROWS_TD[3] - 0.016, FACE_ROWS_TD[3] - 0.004, G[:, 1]))                       # the nose
+    w_s = w_s * (1 - (1 - ss(0.058, 0.080, dzs_)) * ss(LIP_LINE_Y - 0.050, LIP_LINE_Y - 0.040, G[:, 1]) * (1 - ss(LIP_LINE_Y + 0.030, LIP_LINE_Y + 0.040, G[:, 1])))   # the lips
+    Ps_ = G[first0].copy()
+    ws_ = np.zeros(len(Ps_))
+    np.maximum.at(ws_, wid0, w_s)
+    for _ in range(FACE_SOFT_STEPS):
+        Ps_ = Ps_ + 0.5 * ws_[:, None] * (wavg(Ps_) - Ps_)
+    mvs_ = w_s > 1e-3
+    log['face_soft'] = {'steps': FACE_SOFT_STEPS, 'vertices': int(mvs_.sum()), 'largest_move_m': float(np.linalg.norm(Ps_[wid0[mvs_]] - G[mvs_], axis=1).max())}
+    G[mvs_] = Ps_[wid0[mvs_]]
+    # the nose's tip and its underside are rounded (the tip stood as a sharp beak with a jagged underside)
+    NOSE_SOFT_STEPS = 5
+    w_n = (main & head_sel) * (G[:, 0] > front_x - 0.10) * (1 - ss(0.040, 0.060, np.abs(G[:, 2] - cz))) * ss(FACE_ROWS_TD[3] - 0.030, FACE_ROWS_TD[3] - 0.018, G[:, 1]) * (1 - ss(FACE_ROWS_TD[3] + 0.030, FACE_ROWS_TD[3] + 0.050, G[:, 1]))
+    Ps_ = G[first0].copy()
+    ws_ = np.zeros(len(Ps_))
+    np.maximum.at(ws_, wid0, w_n)
+    for _ in range(NOSE_SOFT_STEPS):
+        Ps_ = Ps_ + 0.5 * ws_[:, None] * (wavg(Ps_) - Ps_)
+    mvs_ = w_n > 1e-3
+    G[mvs_] = Ps_[wid0[mvs_]]
+    log['face_r14'] = {'jaw_taper': JAW_TAPER, 'eye_dome_m': EYE_DOME, 'lid_band_m': LID_BAND, 'lid_crease_m': LID_CREASE, 'lips_line_y': LIP_LINE_Y, 'lips_closed_m': LIPS_CLOSE, 'mouth_narrower': MOUTH_NARROWER}
+    log['face_rows'] = {'chin_round_m': CHIN_ROUND, 'his': list(FACE_ROWS_HIS), 'td': list(FACE_ROWS_TD), 'vertices': int(rows_m.sum()), 'eye_longer': EYE_LONGER, 'eye_less_open': EYE_LESS_OPEN}
+    log['face_form'].update({'brow_proud_m': BROW_PROUD, 'brow_cut_m': BROW_CUT, 'lid_rim_m': LID_RIM, 'mouth_wider': MOUTH_WIDER, 'lips_fuller_m': list(LIP_FULLER), 'cheek_rounder_m': CHEEK_ROUNDER})
+else:
+    # round 15: the rows only. The base's own features are carried down the head to T-D's shares along one smooth curve (no kinks at the rows)
+    from scipy.interpolate import PchipInterpolator
+    FACE_ROWS_HIS = (0.300, 0.143, 0.062, -0.032, -0.084, -0.112, -0.199)      # under the crown, the brow's top, the lower lid's foot, the nose's foot, the lips' line, the crease, the chin's edge
+    FACE_ROWS_TD = BASE_ROWS_TD
+    _rows = PchipInterpolator(FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1])
+    rows_m = head_sel & (np.abs(G[:, 2] - cz) < 0.33) & (G[:, 1] > FACE_ROWS_HIS[-1]) & (G[:, 1] < FACE_ROWS_HIS[0])
+    G[rows_m, 1] = _rows(G[rows_m, 1])
+    _m5 = (prims[5]['POSITION'][:, 1] > FACE_ROWS_HIS[-1]) & (prims[5]['POSITION'][:, 1] < FACE_ROWS_HIS[0])
+    prims[5]['POSITION'][_m5, 1] = _rows(prims[5]['POSITION'][_m5, 1])
+    for e_ in log['eyes']:
+        e_['middle'][1] = float(_rows(e_['middle'][1]))
+    LIP_LINE_Y = float(_rows(-0.083))
+    log['face_rows'] = {'base_face': True, 'his': list(FACE_ROWS_HIS), 'td': list(FACE_ROWS_TD), 'vertices': int(rows_m.sum()), 'lips_line_y': LIP_LINE_Y}
+    # the base's own features, brought to T-D's measures by smooth local scalings (nothing is built anew):
+    # the eyes: the opening and the ball in it are lowered together to an almond (T-D: open height 0.30 of the width), and the ball's dome is flattened so that it does not stand out of the lids
+    _fz = (main & head_sel & ~ear_v) * ss(front_x - 0.10, front_x - 0.05, G[:, 0])
+    for _mb, e_ in zip(EYE_BALLS, log['eyes']):
+        em = np.array(e_['middle'])
+        w_ = np.maximum(_fz, _mb) * np.exp(-0.5 * (((G[:, 1] - em[1]) / EYE_SQ_REACH[0]) ** 2 + ((G[:, 2] - em[2]) / EYE_SQ_REACH[1]) ** 2))
+        G[:, 1] = em[1] + (G[:, 1] - em[1]) * (1 - (1 - EYE_SQUASH) * w_)
+        G[:, 2] = em[2] + (G[:, 2] - em[2]) * (1 + (EYE_WIDER - 1) * w_)
+        xf_ = float(G[_mb, 0].max()); xr_ = xf_ - EYE_DOME_FROM
+        G[_mb, 0] = np.where(G[_mb, 0] > xr_, xr_ + EYE_DOME_KEEP * (G[_mb, 0] - xr_), G[_mb, 0]) - EYE_BACK
+        e_['half_height_m'] = float(np.ptp(G[_mb, 1]) / 2); e_['middle'] = G[_mb].mean(0).tolist()
+    # the mouth and the nose's wings: narrower across (T-D: the mouth 0.285 of the face's width; the wings 0.91 of the nose's length at his turn)
+    def narrower(y0, sy, s_, a_, b_):
+        dz_ = G[:, 2] - cz
+        ad = np.abs(dz_)
+        f_ = np.where(ad <= a_, s_ * ad, np.where(ad < b_, s_ * a_ + (ad - a_) * (b_ - s_ * a_) / (b_ - a_), ad))
+        w_ = _fz * np.exp(-0.5 * ((G[:, 1] - y0) / sy) ** 2)
+        G[:, 2] = cz + np.sign(dz_) * (ad + w_ * (f_ - ad))
+    narrower(LIP_LINE_Y - 0.004, 0.030, MOUTH_NARROW, 0.075, 0.150)
+    narrower(FACE_ROWS_TD[3] + 0.018, 0.028, NOSE_NARROW, 0.060, 0.115)
+    # the lips: fuller and a little forward (T-D: full soft lips set apart from the chin)
+    wl_ = _fz * np.exp(-0.5 * (((G[:, 1] - LIP_LINE_Y) / 0.022) ** 2 + ((G[:, 2] - cz) / 0.050) ** 2))
+    G[:, 1] = LIP_LINE_Y + (G[:, 1] - LIP_LINE_Y) * (1 + LIPS_FULLER * wl_)
+    G[:, 0] += LIPS_FORWARD * wl_
+    log['face_r15'] = {'eye_squash': EYE_SQUASH, 'eye_dome_keep': EYE_DOME_KEEP, 'eye_back_m': EYE_BACK, 'mouth_narrow': MOUTH_NARROW, 'nose_narrow': NOSE_NARROW, 'lips_fuller': LIPS_FULLER, 'lips_forward_m': LIPS_FORWARD}
 # the robe's top comes down to the elbows (T-D: the chest and the crossed arms are bare gold; the robe begins under them)
 R_ = robe['POSITION']
 robe_P_old = R_.copy()
@@ -1140,6 +1197,83 @@ for _ in range(JAW_EASE_STEPS):
 mvj_ = w_jw > 1e-3
 log['jaw_eased'] = {'steps': JAW_EASE_STEPS, 'vertices': int(mvj_.sum()), 'largest_move_m': float(np.linalg.norm(Pj_[wid0[mvj_]] - G[mvj_], axis=1).max())}
 G[mvj_] = Pj_[wid0[mvj_]]
+# ---- round 15: the head's ratios, by code, as they are taken from T-D's sheet (td_face in the round's notes): the outline row by row as seen from
+# T-D's turn (his first figure stands turned about 14 degrees), the skull's edge carried straight across the ears' rows from the row above the
+# ears to the row under the lobes; the features from the skin itself ----
+def head_ratios(yaw_deg=14.0, top_y=0.196, chin_y=-0.199):
+    cy_, sy_ = np.cos(np.radians(yaw_deg)), np.sin(np.radians(yaw_deg))
+    hs = main & (arm_of[wid0] < 0) & (np.abs(G[:, 2] - cz) < 0.36) & (G[:, 1] > -0.40) & (G[:, 1] < 0.20)
+    xm = float(np.median(G[hs & (G[:, 1] > -0.1), 0]))
+    zp = (G[:, 2] - cz) * cy_ + (G[:, 0] - xm) * sy_
+    ys_ = np.arange(-0.40, 0.19, 0.004)
+    Lr = np.array([zp[hs & (np.abs(G[:, 1] - y_) < 0.004)].min() if (hs & (np.abs(G[:, 1] - y_) < 0.004)).any() else np.nan for y_ in ys_])
+    Rr = np.array([zp[hs & (np.abs(G[:, 1] - y_) < 0.004)].max() if (hs & (np.abs(G[:, 1] - y_) < 0.004)).any() else np.nan for y_ in ys_])
+    ev = hs & ear_v
+    e_top, e_lobe = float(G[ev, 1].max()) + 0.006, float(G[ev, 1].min()) - 0.006
+    def edge(arr, y_):
+        if e_lobe < y_ < e_top:
+            return float(np.interp(y_, [e_lobe, e_top], [np.interp(e_lobe, ys_, arr), np.interp(e_top, ys_, arr)]))
+        return float(np.interp(y_, ys_, arr))
+    head_h = top_y - chin_y
+    y_ck = top_y - 0.545 * head_h
+    w_ck = edge(Rr, y_ck) - edge(Lr, y_ck)
+    w_jaw = edge(Rr, LIP_LINE_Y) - edge(Lr, LIP_LINE_Y)
+    nk = (ys_ < chin_y - 0.01) & (ys_ > chin_y - 0.13)
+    w_nk = float(np.nanmin((Rr - Lr)[nk]))
+    w_ears = float(np.nanmax((Rr - Lr)[(ys_ > e_lobe) & (ys_ < e_top)]))
+    fv = main & head_sel & ~ear_v & (G[:, 0] > front_x - 0.09)
+    zb = np.arange(0.0, 0.10, 0.004)
+    fv2 = main & head_sel & ~ear_v & (G[:, 0] > front_x - 0.16)
+    def col_x(y_, hy, sg, f=np.max):
+        m_ = fv2 & (np.abs(G[:, 1] - y_) < hy)
+        xf = np.array([f(G[m_ & (np.abs(sg * (G[:, 2] - cz) - z_) < 0.004), 0]) if (m_ & (np.abs(sg * (G[:, 2] - cz) - z_) < 0.004)).any() else np.nan for z_ in zb])
+        ok = ~np.isnan(xf)
+        return np.interp(zb, zb[ok], xf[ok])
+    mo, no = [], []
+    for sg in (-1, 1):
+        # the mouth: as far as the lips' own inner faces run (faces that look up or down along the lips' line)
+        tm_ = wid0[gold['I']]
+        fn_ = np.cross(G[tm_[:, 1]] - G[tm_[:, 0]], G[tm_[:, 2]] - G[tm_[:, 0]]); fn_ /= np.maximum(np.linalg.norm(fn_, axis=1, keepdims=True), 1e-12)
+        cn_ = G[tm_].mean(1)
+        lm_ = (np.abs(cn_[:, 1] - LIP_LINE_Y) < 0.012) & (cn_[:, 0] > front_x - 0.10) & (sg * (cn_[:, 2] - cz) > 0) & (sg * (cn_[:, 2] - cz) < 0.10) & (np.abs(fn_[:, 1]) > 0.70)
+        mo.append(float(np.percentile(sg * (cn_[lm_, 2] - cz), 97)) if lm_.sum() > 3 else 0.0)
+        # the nose: its wing ends where the front has fallen 35 mm behind the nose's ridge
+        nw = []
+        for y_ in (FACE_ROWS_TD[3] + 0.014, FACE_ROWS_TD[3] + 0.022):
+            xw = col_x(y_, 0.005, sg)
+            nw.append(next((float(zb[i_] - 0.002) for i_ in range(len(zb)) if xw[i_] < xw[0] - 0.035), float(zb[-1])))
+        no.append(max(nw))
+    eye_y = float(np.mean([e_['middle'][1] for e_ in log['eyes']]))
+    nose_len = eye_y - FACE_ROWS_TD[3]
+    # the eye's opening: the skin's own free edge round each eye
+    eyes_ = []
+    for e_, mb_ in zip(log['eyes'], EYE_BALLS):
+        em = np.array(e_['middle'])
+        xb = float(G[mb_, 0].max())
+        zc_, hw_ = float((G[mb_, 2].min() + G[mb_, 2].max()) / 2), float(np.ptp(G[mb_, 2]) / 2)
+        yc_ = float((G[mb_, 1].min() + G[mb_, 1].max()) / 2)
+        lidv = main & ~ear_v & (G[:, 0] > xb - 0.016) & (np.abs(G[:, 2] - zc_) < 0.09) & (np.abs(G[:, 1] - yc_) < 0.06)
+        col = lidv & (np.abs(G[:, 2] - zc_) < 0.35 * hw_)
+        up_, lo_ = G[col & (G[:, 1] > yc_), 1], G[col & (G[:, 1] <= yc_), 1]
+        if not (len(up_) and len(lo_)):
+            eyes_.append(None); continue
+        y_up, y_lo = float(up_.min()), float(lo_.max())
+        row = lidv & (G[:, 1] > y_lo + 0.3 * (y_up - y_lo)) & (G[:, 1] < y_up - 0.3 * (y_up - y_lo))
+        zi, zo = G[row & (G[:, 2] < zc_), 2], G[row & (G[:, 2] > zc_), 2]
+        if not (len(zi) and len(zo)):
+            eyes_.append(None); continue
+        eyes_.append({'open_m': y_up - y_lo, 'wide_m': float(zo.min() - zi.max()), 'lid_rows_y': [y_lo, y_up], 'corners_z': [float(zi.max()), float(zo.min())]})
+    res = {'yaw_deg': yaw_deg, 'head_h_m': head_h, 'cheek_w_m': w_ck, 'jaw_w_m': w_jaw, 'neck_w_m': w_nk, 'ears_w_m': w_ears, 'mouth_w_m': mo[0] + mo[1], 'nose_w_m': no[0] + no[1], 'nose_len_m': nose_len, 'eyes': eyes_,
+           'cheek_over_head_h': w_ck / head_h, 'jaw_over_cheek': w_jaw / w_ck, 'mouth_over_cheek': (mo[0] + mo[1]) * cy_ / w_ck, 'nose_w_over_len': (no[0] + no[1]) * cy_ / nose_len, 'neck_over_cheek': w_nk / w_ck, 'ears_over_cheek': w_ears / w_ck,
+           'eye_open_over_wide': [(e_['open_m'] / e_['wide_m'] if e_ else None) for e_ in eyes_], 'ear_rows_y': [e_lobe, e_top]}
+    return res
+
+
+if BASE_FACE:
+    log['head_ratios'] = head_ratios()
+    log['head_ratios_straight'] = head_ratios(0.0)
+    print('head ratios', {k: (round(v, 3) if isinstance(v, float) else v) for k, v in log['head_ratios'].items() if k != 'eyes'})
+    print('eyes', log['head_ratios']['eyes'])
 # ---- 3e. the collar: laid on the neck's foot, the shoulders and the chest, with a V at the front (it stood off as a stiff cone) ----
 fan_labs = [c for c, _, _ in fan_parts] + [b for _, b, _ in fan_parts]
 gcoll = ~main & ~trim & ~np.isin(lab, fan_labs) & (cymax[lab] < beads_top - 0.15) & (cymin[lab] > beads_top - 0.75)     # the collar's gold bands (labels are from before the figure grew)
@@ -1425,6 +1559,7 @@ gold['NORMAL'][moved] = wnormals(G[first0])[wid0][moved]
 # round 14: along the closed lips' line the skin of both lips is drawn onto one line (slivers: their normals turned every way and the line drew as a row
 # of bright teeth); there the normal looks straight out of the face
 _ml = moved & (np.abs(G[:, 1] - LIP_LINE_Y) < 0.0030) & (np.abs(G[:, 2] - cz) < 0.075) & (G[:, 0] > front_x - 0.08)
+if BASE_FACE: _ml = _ml & False
 _nl = np.stack([np.full(_ml.sum(), 0.93), np.full(_ml.sum(), -0.12), 0.35 * (G[_ml, 2] - cz) / 0.075], 1)
 gold['NORMAL'][_ml] = _nl / np.linalg.norm(_nl, axis=1, keepdims=True)
 log['lip_line_normals'] = int(_ml.sum())
