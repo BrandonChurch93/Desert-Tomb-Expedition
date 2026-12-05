@@ -33,14 +33,14 @@ export function createBridgeMaterials(
   atlas: BridgeTextureAtlas,
   envMap: THREE.Texture | null = null,
 ): BridgeMaterials {
-  // Rough weathered desert sandstone in ~12-13 courses with real tangent-space normalMap relief & neutral-dark shadow tone (S06)
+  // Flat-faced weathered sandstone ashlar in ~12-13 courses, faint tooling, hairline joints (<= 2 px), warm tan under firelight (S06)
   const chasmWall = new THREE.MeshStandardMaterial({
     name: 'bridge_chasm_wall',
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
-    normalScale: new THREE.Vector2(0.95, 0.95),
-    color: 0xd8d4ce,
+    normalScale: new THREE.Vector2(0.26, 0.26),
+    color: 0xe2d8ca,
     roughness: 0.92,
     metalness: 0.02,
     vertexColors: true,
@@ -53,8 +53,8 @@ export function createBridgeMaterials(
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
-    normalScale: new THREE.Vector2(1.1, 1.1),
-    color: 0x928e88,
+    normalScale: new THREE.Vector2(0.32, 0.32),
+    color: 0x989086,
     roughness: 0.92,
     metalness: 0.02,
     envMap,
@@ -66,8 +66,8 @@ export function createBridgeMaterials(
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
-    normalScale: new THREE.Vector2(0.85, 0.85),
-    color: 0x524e48,
+    normalScale: new THREE.Vector2(0.30, 0.30),
+    color: 0x524c44,
     roughness: 0.95,
     metalness: 0.02,
     envMap,
@@ -86,8 +86,8 @@ export function createBridgeMaterials(
     map: atlas.bridgeDeck.map,
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
-    normalScale: new THREE.Vector2(0.95, 0.95),
-    color: 0xe6e0d4,
+    normalScale: new THREE.Vector2(0.32, 0.32),
+    color: 0xeadac4,
     roughness: 0.86,
     metalness: 0.02,
     envMap,
@@ -99,8 +99,8 @@ export function createBridgeMaterials(
     map: atlas.bridgeDeck.map,
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
-    normalScale: new THREE.Vector2(0.95, 0.95),
-    color: 0xe8e2d6,
+    normalScale: new THREE.Vector2(0.32, 0.32),
+    color: 0xf0e0c8,
     roughness: 0.86,
     metalness: 0.02,
     envMap,
@@ -112,24 +112,24 @@ export function createBridgeMaterials(
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
-    normalScale: new THREE.Vector2(1.35, 1.35),
-    color: 0xbeb8ae,
+    normalScale: new THREE.Vector2(0.35, 0.35),
+    color: 0xc8beb0,
     roughness: 0.91,
     metalness: 0.02,
     envMap,
     envMapIntensity: 0,
   });
 
-  // Smooth beaten hammered gold leaf lit softly from the fires below (no glowing upright yellow bars, S06)
+  // Burnished antique gold leaf for slender far columns (clean metallic gold sheen, NOT orange plastic, S06)
   const hammeredGold = new THREE.MeshStandardMaterial({
     name: 'bridge_hammered_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     normalMap: atlas.hammeredGold.normalMap,
-    normalScale: new THREE.Vector2(0.85, 0.85),
-    color: 0xdcb868,
-    roughness: 0.44,
-    metalness: 0.78,
+    normalScale: new THREE.Vector2(0.35, 0.35),
+    color: 0xebd082,
+    roughness: 0.30,
+    metalness: 0.86,
     envMap,
     envMapIntensity: 0,
   });
@@ -140,7 +140,7 @@ export function createBridgeMaterials(
     map: atlas.paintedPillar.map,
     roughnessMap: atlas.paintedPillar.roughnessMap,
     normalMap: atlas.paintedPillar.normalMap,
-    normalScale: new THREE.Vector2(0.65, 0.65),
+    normalScale: new THREE.Vector2(0.45, 0.45),
     color: 0xe6dcc8,
     roughness: 0.82,
     metalness: 0.04,
@@ -148,30 +148,30 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Carved weathered sandstone oil gutter matching the chamber wall (NOT a brown wooden plank!)
+  // Carved weathered sandstone oil gutter flush with the chamber wall
   const oilGutterStone = new THREE.MeshStandardMaterial({
     name: 'bridge_oil_gutter_stone',
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
-    normalScale: new THREE.Vector2(1.45, 1.45),
-    color: 0xc8c4be,
+    normalScale: new THREE.Vector2(0.35, 0.35),
+    color: 0xd0c6b8,
     roughness: 0.93,
     metalness: 0.02,
     envMap,
     envMapIntensity: 0,
   });
 
-  // Thick dark aged bronze pendulum blades with patina in hollows, warm wear on ridges & broad bright cutting bevel (S06)
+  // Thick dark aged bronze pendulum blades with gold rays, half-sun & narrow bright honed bronze edge (<= 6% radius, S06)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     normalMap: atlas.bladeBronze.normalMap,
-    normalScale: new THREE.Vector2(1.35, 1.35),
-    color: 0xd8ccb4,
-    roughness: 0.34,
-    metalness: 0.72,
+    normalScale: new THREE.Vector2(1.15, 1.15),
+    color: 0xdcccb0,
+    roughness: 0.32,
+    metalness: 0.74,
     envMap,
     envMapIntensity: 0,
   });
@@ -181,24 +181,24 @@ export function createBridgeMaterials(
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     normalMap: atlas.bladeBronze.normalMap,
-    normalScale: new THREE.Vector2(0.6, 0.6),
-    color: 0xdca86c,
-    roughness: 0.26,
-    metalness: 0.80,
+    normalScale: new THREE.Vector2(0.55, 0.55),
+    color: 0xd4a468,
+    roughness: 0.28,
+    metalness: 0.82,
     envMap,
     envMapIntensity: 0,
   });
 
-  // Burnished wrought iron chains & pull chain that take firelight (NOT pitch-black cut-outs, S06)
+  // Heavy dark forged iron chains catching warm firelight rim highlights (S06)
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'bridge_forged_iron',
     map: atlas.forgedIron.map,
     roughnessMap: atlas.forgedIron.roughnessMap,
     normalMap: atlas.forgedIron.normalMap,
     normalScale: new THREE.Vector2(0.55, 0.55),
-    color: 0xa69c90,
-    roughness: 0.36,
-    metalness: 0.68,
+    color: 0x6c665e,
+    roughness: 0.38,
+    metalness: 0.78,
     envMap,
     envMapIntensity: 0,
   });
@@ -241,18 +241,18 @@ export function createBridgeMaterials(
           varying vec3 vWorldPos;
           void main() {
             float y = vUv.y;
-            float turb = 0.09 * sin(y * 9.0 + vWorldPos.x * 6.0 - uTime * 7.5) * y
-                       + 0.04 * cos(y * 17.0 - vWorldPos.z * 8.0 - uTime * 11.0) * y;
+            float turb = 0.11 * sin(y * 9.5 + vWorldPos.x * 6.0 - uTime * 7.5) * y
+                       + 0.05 * cos(y * 18.0 - vWorldPos.z * 8.0 - uTime * 11.0) * y;
             float x = (vUv.x - 0.5 + turb) * 2.0;
-            // Dense golden-yellow heart of the fire low in the bronze bowl, feathering smoothly into orange (NEVER burnt flat white!)
-            float halfW = mix(0.84, 0.08, pow(y, 1.15)) * (0.86 + 0.14 * sin(y * 13.0 + vWorldPos.z * 9.0 - uTime * 9.2));
+            // Bright yellow-white base low in the bronze bowl tapering quickly into vivid orange (S06 — never a tall pale blob!)
+            float halfW = mix(0.76, 0.05, pow(y, 1.05)) * (0.85 + 0.15 * sin(y * 14.0 + vWorldPos.z * 9.0 - uTime * 9.2));
             float dist = abs(x) / max(0.04, halfW);
-            float core = exp(-dist * dist * 3.1) * smoothstep(0.0, 0.14, y) * smoothstep(0.92, 0.24, y);
+            float core = exp(-dist * dist * 3.4) * smoothstep(0.0, 0.12, y) * smoothstep(0.72, 0.18, y);
             if (core < 0.015) discard;
-            vec3 brightYellow = vec3(2.85, 2.25, 1.05);
-            vec3 richOrange = vec3(1.95, 0.78, 0.08);
-            vec3 col = mix(richOrange, brightYellow, smoothstep(0.20, 0.76, core) * (1.0 - y * 0.36));
-            gl_FragColor = vec4(col * core * 1.05, core * 1.05);
+            vec3 yellowWhite = vec3(2.85, 2.48, 1.48);
+            vec3 vividOrange = vec3(2.15, 0.68, 0.04);
+            vec3 col = mix(vividOrange, yellowWhite, smoothstep(0.24, 0.78, core) * smoothstep(0.58, 0.08, y));
+            gl_FragColor = vec4(col * core * 0.92, core * 0.92);
           }
         `
         : /* glsl */ `
@@ -261,23 +261,23 @@ export function createBridgeMaterials(
           varying vec3 vWorldPos;
           void main() {
             float y = vUv.y;
-            float sway = 0.16 * sin(y * 6.8 + vWorldPos.x * 4.5 - uTime * 6.4) * y
-                       + 0.07 * cos(y * 14.0 - vWorldPos.z * 7.2 - uTime * 10.4) * y;
+            float sway = 0.18 * sin(y * 7.2 + vWorldPos.x * 4.5 - uTime * 6.4) * y
+                       + 0.09 * cos(y * 16.0 - vWorldPos.z * 7.2 - uTime * 10.4) * y;
             float x = (vUv.x - 0.5 + sway) * 2.0;
-            // Tall roaring orange-edged tongues with distinct split licks (no blown white blob, S06)
-            float lick = 0.72 + 0.28 * sin(y * 13.0 + vWorldPos.x * 8.0 - uTime * 8.4)
-                              + 0.16 * cos(y * 23.0 + vWorldPos.z * 11.0 - uTime * 12.1);
-            float halfW = mix(0.84, 0.06, pow(y, 1.02)) * lick;
-            float dist = abs(x) / max(0.05, halfW);
-            float body = exp(-dist * dist * 2.35) * smoothstep(0.0, 0.05, y) * smoothstep(1.0, 0.18, y);
-            float tongues = 0.64 + 0.36 * sin(x * 8.5 + y * 19.0 - uTime * 9.0 + vWorldPos.x * 3.0);
-            float alpha = body * tongues * 0.62;
+            // Crisp vivid orange licking tongues with serrated split tips (S06: 10.5-12.5% frame height, vivid orange)
+            float lick = 0.68 + 0.30 * sin(y * 15.0 + vWorldPos.x * 8.0 - uTime * 8.4)
+                              + 0.18 * cos(y * 26.0 + vWorldPos.z * 11.0 - uTime * 12.1);
+            float halfW = mix(0.80, 0.04, pow(y, 0.94)) * lick;
+            float dist = abs(x) / max(0.04, halfW);
+            float body = exp(-dist * dist * 2.65) * smoothstep(0.0, 0.04, y) * smoothstep(0.98, 0.16, y);
+            float tongues = 0.52 + 0.48 * sin(x * 11.5 + y * 22.0 - uTime * 9.0 + vWorldPos.x * 3.0);
+            float alpha = body * tongues * 0.72;
             if (alpha < 0.015) discard;
-            vec3 baseGold = vec3(1.55, 0.84, 0.12);
-            vec3 midOrange = vec3(1.32, 0.40, 0.03);
-            vec3 tipAmber = vec3(0.85, 0.14, 0.005);
-            vec3 col = mix(baseGold, midOrange, smoothstep(0.06, 0.45, y));
-            col = mix(col, tipAmber, smoothstep(0.45, 0.92, y));
+            vec3 baseGold = vec3(2.15, 1.05, 0.08);
+            vec3 midOrange = vec3(1.85, 0.44, 0.02);
+            vec3 tipAmber = vec3(1.15, 0.14, 0.004);
+            vec3 col = mix(baseGold, midOrange, smoothstep(0.05, 0.36, y));
+            col = mix(col, tipAmber, smoothstep(0.36, 0.88, y));
             gl_FragColor = vec4(col * alpha, alpha);
           }
         `,
