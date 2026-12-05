@@ -20,7 +20,31 @@ import time
 import bpy
 import numpy as np
 from mathutils import Euler, Vector
-from PIL import Image
+
+
+
+def load_rgba_u8(path, n):
+    if not os.path.exists(path):
+        return np.zeros((n, n, 4), dtype=np.uint8)
+    img = bpy.data.images.load(path)
+    img.colorspace_settings.name = "Non-Color"
+    buf = np.empty(n * n * 4, dtype=np.float32)
+    img.pixels.foreach_get(buf)
+    arr = np.clip(np.round(buf.reshape(n, n, 4)[::-1, :, :] * 255.0), 0, 255).astype(np.uint8)
+    bpy.data.images.remove(img)
+    return arr
+
+
+def save_rgba_u8(arr_u8, path):
+    h, w, _ = arr_u8.shape
+    img = bpy.data.images.new("_save_pack", w, h, alpha=True, float_buffer=False, is_data=True)
+    img.colorspace_settings.name = "Non-Color"
+    f = (arr_u8[::-1, :, :].astype(np.float32) / 255.0).ravel()
+    img.pixels.foreach_set(f)
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+    bpy.data.images.remove(img)
 
 
 def parse_args():
@@ -351,11 +375,7 @@ def main():
 
     packs = {}
     for sname in lm_meta["sheets"]:
-        p = os.path.join(lm_dir, sname)
-        if os.path.exists(p):
-            packs[sname] = np.asarray(Image.open(p).convert("RGBA"), dtype=np.uint8).copy()
-        else:
-            packs[sname] = np.zeros((N, N, 4), dtype=np.uint8)
+        packs[sname] = load_rgba_u8(os.path.join(lm_dir, sname), N)
 
     lit6_ids = {"torch_left_2", "torch_left_3", "torch_left_4", "torch_right_2", "torch_right_3", "torch_right_4"}
     layers = lm_meta["layers"]
@@ -413,7 +433,7 @@ def main():
         L["peakBeforeClip"] = round(peak, 3)
         L["bakeSeconds"] = round(t_bake + t_dn, 1)
 
-        Image.fromarray(packs[L["file"]], mode="RGBA").save(os.path.join(lm_dir, L["file"]))
+        save_rgba_u8(packs[L["file"]], os.path.join(lm_dir, L["file"]))
         print(f"  BAKED {tid:15s} -> {L['file']}[{L['channel']}] | bake={t_bake:.1f}s dn={t_dn:.1f}s | mean={mean_val:.5f} peak={peak:.2f}", flush=True)
 
     lm_meta["cyclesSamples"] = args.samples
