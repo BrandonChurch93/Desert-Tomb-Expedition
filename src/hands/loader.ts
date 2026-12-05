@@ -173,7 +173,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         color: new THREE.Color('#5a5e50'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(0.24, 0.24),
+        normalScale: new THREE.Vector2(0.12, 0.12),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.98,
         metalness: 0.0,
@@ -197,11 +197,11 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         color: new THREE.Color('#443224'),
         map: leatherTex.map,
         normalMap: leatherTex.normalMap,
-        normalScale: new THREE.Vector2(1.15, 1.15),
+        normalScale: new THREE.Vector2(0.22, 0.22),
         roughnessMap: leatherTex.roughnessMap,
-        roughness: 0.94,
+        roughness: 0.90,
         metalness: 0.0,
-        specularIntensity: 0.16,
+        specularIntensity: 0.14,
         envMapIntensity: 0.24,
       });
       applyNearLightKnee(leatherCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');

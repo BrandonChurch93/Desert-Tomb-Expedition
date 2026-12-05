@@ -505,14 +505,14 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     nt.links.new(mix_w.outputs["Result"], mix_tex.inputs["A"])
     nt.links.new(stain.outputs["Fac"], mix_tex.inputs["B"])
 
-    # Dull dirty khaki-olive canvas (cooler/less orange than R13, matching T-A's stained khaki cloth)
+    # Dirty warm khaki canvas (matching T-A's stained khaki-tan cloth with soot toward the mouth)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.24
-    ramp.color_ramp.elements[0].color = (0.048, 0.042, 0.030, 1.0)
-    e_mid = ramp.color_ramp.elements.new(0.56)
-    e_mid.color = (0.105, 0.092, 0.064, 1.0)
+    ramp.color_ramp.elements[0].position = 0.22
+    ramp.color_ramp.elements[0].color = (0.072, 0.056, 0.034, 1.0)
+    e_mid = ramp.color_ramp.elements.new(0.55)
+    e_mid.color = (0.155, 0.122, 0.076, 1.0)
     ramp.color_ramp.elements[2].position = 0.84
-    ramp.color_ramp.elements[2].color = (0.168, 0.148, 0.104, 1.0)
+    ramp.color_ramp.elements[2].color = (0.245, 0.195, 0.124, 1.0)
     nt.links.new(mix_tex.outputs["Result"], ramp.inputs["Fac"])
 
     # AO darkening where cloth tucks under straps & folds
@@ -527,14 +527,14 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     nt.links.new(ramp.outputs["Color"], mix_ao.inputs["A"])
     nt.links.new(ao.outputs["Color"], mix_ao.inputs["B"])
 
-    # Heavy soot charring toward the open mouth (Z in 0.198..0.268)
+    # Heavy soot charring toward the open mouth (Z in 0.212..0.268)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.198
-    mr.inputs["From Max"].default_value = 0.266
+    mr.inputs["From Min"].default_value = 0.212
+    mr.inputs["From Max"].default_value = 0.268
     mr.inputs["To Min"].default_value = 0.0
-    mr.inputs["To Max"].default_value = 0.88
+    mr.inputs["To Max"].default_value = 0.82
     mr.clamp = True
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
 

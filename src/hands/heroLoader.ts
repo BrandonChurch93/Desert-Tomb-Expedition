@@ -188,7 +188,7 @@ export async function loadHeroTool(
           color: new THREE.Color('#ffffff'),
           map: albedo,
           normalMap: normal,
-          normalScale: new THREE.Vector2(1.25, 1.25),
+          normalScale: spec.id === 'torch' ? new THREE.Vector2(0.85, 0.85) : new THREE.Vector2(1.15, 1.15),
           aoMap: orm,
           aoMapIntensity: spec.id === 'torch' ? 0.90 : 0.95,
           roughnessMap: orm,
