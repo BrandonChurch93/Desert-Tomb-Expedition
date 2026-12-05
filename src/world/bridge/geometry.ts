@@ -272,7 +272,7 @@ function buildSingleBladeGeometry(
   // Sweeping arc depth: 0.84 m below topY (bottom at -0.525 m -> clears -3.50 m deck at restCentreY = -2.95 m by 2.5 cm)
   const bladeDepth = 0.84;
   const barHalfLen = 0.72; // heavy forged bronze chord haft ending inside the flaring blade tips (as in S06)
-  const arcSegs = Math.max(36, curveSegments);
+  const arcSegs = Math.max(28, Math.min(32, curveSegments));
 
   // Helper to pin UV coordinates of sub-parts into specific bladeBronze texture zones (spine bronze vs gold half-disc boss)
   const pinUvs = (geo: THREE.BufferGeometry, uVal: number, vVal: number): THREE.BufferGeometry => {
@@ -450,7 +450,7 @@ function buildSingleBladeGeometry(
   // 2. Sleek cylindrical forged top bar with turned collar sleeves & circular chain shackles (R25, S06)
   // Main horizontal round bronze spine bar gripping the straight top edge
   parts.push({
-    geometry: pinUvs(new THREE.CylinderGeometry(0.042, 0.042, barHalfLen * 1.98, 12), 0.14, 0.22),
+    geometry: pinUvs(new THREE.CylinderGeometry(0.042, 0.042, barHalfLen * 1.98, 10), 0.14, 0.22),
     matrix: makeTransform(0, topY + 0.018, 0, 0, 0, Math.PI * 0.5),
   });
   // Thin clamping lip where the round bar seats onto the thin disc
@@ -461,14 +461,14 @@ function buildSingleBladeGeometry(
   // Turned cylindrical end bosses at both ends of the top bar
   for (const ex of [-barHalfLen * 1.01, barHalfLen * 1.01]) {
     parts.push({
-      geometry: pinUvs(new THREE.CylinderGeometry(0.036, 0.044, 0.044, 10), 0.14, 0.22),
+      geometry: pinUvs(new THREE.CylinderGeometry(0.036, 0.044, 0.044, 8), 0.14, 0.22),
       matrix: makeTransform(ex, topY + 0.018, 0, 0, 0, ex < 0 ? Math.PI * 0.5 : -Math.PI * 0.5),
     });
   }
   // Cylindrical collar sleeves, compact shackle lugs, and crisp circular chain rings at sx = +/-0.56 (S06)
   for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: pinUvs(new THREE.CylinderGeometry(0.052, 0.052, 0.095, 12), 0.14, 0.22),
+      geometry: pinUvs(new THREE.CylinderGeometry(0.052, 0.052, 0.095, 10), 0.14, 0.22),
       matrix: makeTransform(sx, topY + 0.018, 0, 0, 0, Math.PI * 0.5),
     });
     parts.push({
@@ -476,7 +476,7 @@ function buildSingleBladeGeometry(
       matrix: makeTransform(sx, topY + 0.070, 0),
     });
     parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(0.062, 0.018, 6, 14), 0.14, 0.22),
+      geometry: pinUvs(new THREE.TorusGeometry(0.062, 0.018, 5, 10), 0.14, 0.22),
       matrix: makeTransform(sx, topY + 0.126, 0),
     });
   }
@@ -756,7 +756,7 @@ export function buildBridgeGeometry(
               : 0.05 + 0.95 * Math.pow((2.50 - vy) / 3.00, 1.65);
         // Stronger shade toward the near frame sides so walls are warm ONLY near the two far fires (R25 Item 1, S06)
         const nearT = Math.max(0, Math.min(1, (vz + 61.5) / 7.5));
-        const nearFactor = 1.18 * Math.pow(1.0 - nearT * 0.62, 1.35);
+        const nearFactor = 1.28 * Math.pow(1.0 - nearT * 0.44, 1.15);
         const farLeftYMask = vy <= -0.46 ? 1.0 : vy >= -0.16 ? 0.0 : (-0.16 - vy) / 0.30;
         const farLeftDamp =
           vx < -2.40 && vz < -58.0 ? 1.0 - 0.45 * farLeftYMask * Math.min(1, (-58.0 - vz) / 2.2) : 1.0;
@@ -920,8 +920,8 @@ export function buildBridgeGeometry(
       for (let i = 0; i < pPos.count; i++) {
         const py = pPos.getY(i);
         // Ashlar courses under the far ledge read clearly at the brink and descend smoothly into pit darkness (R25 Item 6, S06)
-        const depthT = Math.max(0, Math.min(1, (-3.48 - py) / 2.40));
-        const f = 0.92 * Math.pow(1.0 - depthT, 2.15);
+        const depthT = Math.max(0, Math.min(1, (-3.48 - py) / 2.20));
+        const f = 0.62 * Math.pow(1.0 - depthT, 2.35);
         pCol[i * 3] = f * 0.94;
         pCol[i * 3 + 1] = f * 0.93;
         pCol[i * 3 + 2] = f * 0.92;

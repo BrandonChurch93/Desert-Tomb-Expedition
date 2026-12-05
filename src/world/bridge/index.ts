@@ -159,7 +159,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   );
 
   // Pale overhead daylight/dust shaft from S06's ceiling slot: illuminates golden far wall & grey deck without clipping white (R25)
-  const shaftOverheadLight = new THREE.SpotLight(0xfff5e4, 38.0, 19.0, 0.64, 0.92, 1.35);
+  const shaftOverheadLight = new THREE.SpotLight(0xfff6e8, 54.0, 22.0, 0.72, 0.92, 1.30);
   shaftOverheadLight.name = 'bridge_shaft_overhead_light';
   shaftOverheadLight.position.set(0.0, 4.35, -64.1);
   shaftOverheadLight.target.position.set(0.0, -3.45, -61.2);
@@ -179,7 +179,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   group.add(shaftOverheadLight, shaftOverheadLight.target);
 
   // Gentle neutral-cool hemisphere bounce so shadowed stone at frame sides & front ledge reads as dark grey-brown, NOT orange (R25 Item 1)
-  const coolStoneBounce = new THREE.HemisphereLight(0xdce2ea, 0x383430, 0.42);
+  const coolStoneBounce = new THREE.HemisphereLight(0xe4e8ee, 0x3c3834, 0.85);
   coolStoneBounce.name = 'bridge_stone_ambient_bounce';
   coolStoneBounce.userData = {
     isStandIn: true,
