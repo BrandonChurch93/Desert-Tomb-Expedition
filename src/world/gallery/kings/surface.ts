@@ -145,6 +145,9 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // gold. A lower roughness floor and no grain give the highlights their edge; more contrast about a higher knee, with a
   // far higher ceiling, lets the highlights stand bright over dark reflections; the colour is the shared gold's.
   // Read at the close view (brightest / darkest tenth, L*): face 86.6 / 25.6 against T-D's 87.2 / 28.0.
+  // Round 19 (T-D: polished but soft, broad warm highlights; the robe's blue was near black): the contrast is held to
+  // the gold alone (`paintContrast: 0`), the floor of roughness and the baked light's share in the mirror are raised,
+  // and the enamel's gain brings the robe's blue to T-D's median from the front.
   left_1: {
     exposure: 0.86,
     enamelSaturation: 1.0,

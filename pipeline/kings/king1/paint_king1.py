@@ -51,6 +51,7 @@ COLLAR_CHART = (96, 20)                # round 17: texels round the neck and acr
 UPPER_BODY_LIGHT_FLAT = 0.8            # round 17: how far the upper body's baked light is drawn toward one value
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 COLLAR_GRAIN = 0.13
+HEAD_EDGE_FILL19 = 4                    # round 19: texels of bare ground round the head's gold islands that take the gold beside them
 DISC_METAL19, DISC_ROUGHER19 = 140, 40   # round 19: the discs' metal in the map, of 255, and the roughness added
 COLLAR_RIM_METAL19 = 120                # round 19: the collar's gold rims' metal in the map, of 255
 COLLAR_RELIEF18, COLLAR_STONE_DOME18, COLLAR_RELIEF_SOFT18 = 0.0012, 0.40, 0.8   # round 18: the collar's relief: metres the gold rims stand over the stones' beds, how high a stone's cushion stands of that, how soft (texels)
@@ -507,6 +508,20 @@ alb[rows[metal], cols[metal]] = np.clip(a_new[metal], 0, 255).astype(np.uint8)
 orm[rows[metal], cols[metal]] = np.clip(o_new[metal], 0, 255).astype(np.uint8)
 gold_srgb = np.median(a[metal], 0)
 rows_gold, cols_gold, metal_gold = rows, cols, metal
+# round 19 (the dark slot with saw teeth at the lips, the ragged marks at the nostrils and the lids): the gold's texels are laid with no margin, so at
+# each island's edge on the head the picture is read half from bare ground beside it (the old map's mouth and paint). The ground within
+# HEAD_EDGE_FILL19 texels of the head's and the neck's gold, where no triangle of any part lies, takes the nearest gold texel's colour, finish and relief.
+_hs19 = metal & (head_t | neck_t)
+_r0, _r1, _c0, _c1 = max(rows[_hs19].min() - 8, 0), min(rows[_hs19].max() + 9, RES), max(cols[_hs19].min() - 8, 0), min(cols[_hs19].max() + 9, RES)
+_hm19 = np.zeros((RES, RES), bool); _hm19[rows[_hs19], cols[_hs19]] = True
+_cov19 = occupancy(prims, 'TEXCOORD_0', RES, skip={0: np.ones(len(gold['I']), bool)}); _cov19[rows, cols] = True
+_d19, _ix19 = ndi.distance_transform_edt(~_hm19[_r0:_r1, _c0:_c1], return_indices=True)
+_f19 = (_d19 > 0) & (_d19 <= HEAD_EDGE_FILL19) & ~_cov19[_r0:_r1, _c0:_c1]
+_fr, _fc = np.nonzero(_f19)
+for _im19 in (alb, orm, nrm):
+    _im19[_fr + _r0, _fc + _c0] = _im19[_ix19[0][_fr, _fc] + _r0, _ix19[1][_fr, _fc] + _c0]
+log['head_edge_fill_r19'] = {'texels': int(len(_fr)), 'reach_texels': HEAD_EDGE_FILL19}
+print('head edge fill', log['head_edge_fill_r19'])
 # the face is all gold, as T-D's: the painted eyes go (the lashes' strips are taken off in shape_king1.py)
 er, ec, ev, _ = raster(prims[5]['TEXCOORD_0'], prims[5]['I'], e5.astype(np.float32), RES, expand=2.0)
 # each eye is a ball (a small part of the gold figure) with a disc before it (the old iris): the disc drew darker and matt and read as an open eye's iris.
