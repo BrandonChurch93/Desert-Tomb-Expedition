@@ -197,14 +197,14 @@ def build_chitin_material(
         nt.links.new(plate_hash.outputs["Value"], pv_mix.inputs[3])
         plate_var_out = pv_mix.outputs[0]
 
-    # Satin-to-matt dark charcoal-black chitin (linear 0.022..0.044 -> reads black in tomb light without crushing to L* 4)
+    # Neutral cool black-charcoal chitin (ZERO brown tint! Reads jet-black with satin charcoal sheen in tomb light)
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.022, 0.019, 0.017, 1.0)
-    base_mix.inputs[7].default_value = (0.044, 0.036, 0.029, 1.0)
+    base_mix.inputs[6].default_value = (0.011, 0.012, 0.014, 1.0)
+    base_mix.inputs[7].default_value = (0.024, 0.025, 0.028, 1.0)
     nt.links.new(plate_var_out, base_mix.inputs[0])
 
-    # Warm dusty-charcoal edge wear on sharp plate rims & ridges so overlapping plates read clearly
+    # Cool-neutral charcoal edge wear on sharp plate rims & ridges so overlapping plates read clearly without turning brown
     edge_scale = nt.nodes.new("ShaderNodeMath")
     edge_scale.operation = "MULTIPLY"
     edge_scale.use_clamp = True
@@ -213,11 +213,11 @@ def build_chitin_material(
 
     ridge_mix = nt.nodes.new("ShaderNodeMix")
     ridge_mix.data_type = "RGBA"
-    ridge_mix.inputs[7].default_value = (0.090, 0.064, 0.042, 1.0)
+    ridge_mix.inputs[7].default_value = (0.054, 0.056, 0.062, 1.0)
     nt.links.new(edge_scale.outputs["Value"], ridge_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], ridge_mix.inputs[6])
 
-    # Cavity AO: dark crevices with subtle settled desert sand dust in deep plate folds
+    # Cavity AO: dark charcoal crevices with very subtle cool-grey dust in deep plate folds
     ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
     ao.samples = 16
     ao.inputs["Distance"].default_value = 0.24
@@ -226,13 +226,13 @@ def build_chitin_material(
     fold_dust.clamp = True
     fold_dust.inputs["From Min"].default_value = 0.16
     fold_dust.inputs["From Max"].default_value = 0.42
-    fold_dust.inputs["To Min"].default_value = 0.32
+    fold_dust.inputs["To Min"].default_value = 0.28
     fold_dust.inputs["To Max"].default_value = 0.0
     nt.links.new(ao.outputs["AO"], fold_dust.inputs["Value"])
 
     dust_col_mix = nt.nodes.new("ShaderNodeMix")
     dust_col_mix.data_type = "RGBA"
-    dust_col_mix.inputs[7].default_value = (0.068, 0.049, 0.032, 1.0)
+    dust_col_mix.inputs[7].default_value = (0.036, 0.034, 0.032, 1.0)
     nt.links.new(fold_dust.outputs["Result"], dust_col_mix.inputs[0])
     nt.links.new(ridge_mix.outputs[2], dust_col_mix.inputs[6])
 
@@ -359,15 +359,15 @@ def build_telson_material():
 
     cmix = nt.nodes.new("ShaderNodeMix")
     cmix.data_type = "RGBA"
-    cmix.inputs[6].default_value = (0.026, 0.022, 0.019, 1.0)
-    cmix.inputs[7].default_value = (0.048, 0.024, 0.014, 1.0)
+    cmix.inputs[6].default_value = (0.012, 0.013, 0.015, 1.0)
+    cmix.inputs[7].default_value = (0.028, 0.016, 0.012, 1.0)
     nt.links.new(grad.outputs["Result"], cmix.inputs[0])
     nt.links.new(cmix.outputs[2], bsdf.inputs["Base Color"])
 
     rmix = nt.nodes.new("ShaderNodeMix")
     rmix.data_type = "FLOAT"
-    rmix.inputs[2].default_value = 0.46
-    rmix.inputs[3].default_value = 0.32
+    rmix.inputs[2].default_value = 0.42
+    rmix.inputs[3].default_value = 0.28
     nt.links.new(grad.outputs["Result"], rmix.inputs[0])
     nt.links.new(rmix.outputs[0], bsdf.inputs["Roughness"])
 
@@ -502,12 +502,12 @@ def bake_pbr_maps(part_objs, mats):
         o.location = saved_locs[o.name]
     bpy.context.view_layer.update()
 
-    # Pack ORM: R = AO (floor 0.34), G = Roughness (satin-to-matt 0.30..0.88), B = 0.0
+    # Pack ORM: R = AO (floor 0.34), G = Roughness (satin-to-matt 0.26..0.86), B = 0.0
     ao_arr = np.array(img_ao.pixels[:], dtype=np.float32).reshape((TEX_SIZE, TEX_SIZE, 4))
     rg_arr = np.array(img_rough.pixels[:], dtype=np.float32).reshape((TEX_SIZE, TEX_SIZE, 4))
     orm_arr = np.ones((TEX_SIZE, TEX_SIZE, 4), dtype=np.float32)
     orm_arr[:, :, 0] = np.clip(ao_arr[:, :, 0], 0.34, 1.0)
-    orm_arr[:, :, 1] = np.clip(rg_arr[:, :, 0], 0.30, 0.88)
+    orm_arr[:, :, 1] = np.clip(rg_arr[:, :, 0], 0.26, 0.86)
     orm_arr[:, :, 2] = 0.0
 
     img_orm = new_img("scorpion_orm", "Non-Color")

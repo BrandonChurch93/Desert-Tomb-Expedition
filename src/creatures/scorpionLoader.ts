@@ -185,32 +185,15 @@ function createFootDustTexture(): THREE.DataTexture {
         // Fine grainy sand-dust breakup so clouds read as grainy desert dust, never cotton wool (Round 12 Point 5)
         const fineGrain = hash2(x * 3 + 17, y * 3 + 53);
         const grit = 0.72 + 0.56 * fineGrain;
-        const rawCloud = Math.min(0.86, d * 1.48 * (0.72 + 0.48 * nVal) * grit) * edgeFade * botFade;
+        const rawCloud = Math.min(0.88, d * 1.52 * (0.72 + 0.48 * nVal) * grit) * edgeFade * botFade;
 
-        // Distinct single flying sand grains flung outward & upward around each low foot cloud (Round 13 Point 6)
-        let grainA = 0;
-        let grainDark = 0;
-        const gx = Math.floor((nx + 1.0) * 20.0);
-        const gy = Math.floor((ny + 1.0) * 20.0);
-        const gh = hash2(gx + 31, gy + 73);
-        if (gh > 0.76 && edgeR2 > 0.08 && edgeR2 < 0.94) {
-          const cx = ((gx + 0.22 + 0.56 * hash2(gx + 7, gy + 19)) / 20.0) - 1.0;
-          const cy = ((gy + 0.22 + 0.56 * hash2(gx + 53, gy + 11)) / 20.0) - 1.0;
-          const gr = 0.018 + 0.018 * hash2(gx + 97, gy + 3);
-          const gd2 = (nx - cx) * (nx - cx) + (ny - cy) * (ny - cy);
-          if (gd2 < gr * gr) {
-            grainA = 0.96 * (1.0 - Math.sqrt(gd2) / gr);
-            grainDark = 0.44;
-          }
-        }
-
-        a = Math.max(rawCloud, grainA);
+        a = rawCloud;
         const lit = d > 0.001 ? topWeight / d : 0.5;
-        const shade = Math.max(0, Math.min(1, 0.48 + 0.44 * lit + (nVal - 0.5) * 0.24 + (fineGrain - 0.5) * 0.14)) * (1.0 - grainDark);
+        const shade = Math.max(0, Math.min(1, 0.44 + 0.48 * lit + (nVal - 0.5) * 0.24 + (fineGrain - 0.5) * 0.10));
         // Sunlit warm desert-sand billowing cloud (S09: clouds billow at feet and drift low across the floor)
-        r = Math.round(255 * (0.68 + 0.28 * shade));
+        r = Math.round(255 * (0.64 + 0.30 * shade));
         g = Math.round(255 * (0.50 + 0.26 * shade));
-        b = Math.round(255 * (0.31 + 0.20 * shade));
+        b = Math.round(255 * (0.33 + 0.20 * shade));
       }
       const idx = (y * width + x) * 4;
       data[idx] = r;
@@ -253,20 +236,19 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     ...footZones.map(([fx, fz]) => [fx, fz, 0.44, 0.44, 0.042, 0.94] as const),
   ];
 
-  // 4 layered billowing warm-sand dust clouds per planted foot + 10 wide low drifting floor-dust clouds (Round 14 Phase C)
+  // 4 layered billowing warm-sand dust clouds per planted foot + 8 low drifting floor-dust clouds (Round 14 Phase C)
+  // Placed around planted feet and low across the floor — NEVER blocking the scorpion's face/chelicerae!
   const dustQuadsPerFoot = 4;
   const rearHazeSpecs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
     // (cx, cz, halfW, height, yawRad, alpha) — low warm-sand dust clouds drifting across the floor in EVERY view
-    [ 0.00, -1.60, 5.40, 1.38,  0.00, 0.56],
-    [-2.85, -0.85, 4.00, 1.32,  0.16, 0.62],
-    [ 2.85, -0.85, 4.00, 1.32, -0.16, 0.62],
-    [-3.45,  0.75, 3.60, 1.24,  0.22, 0.64],
-    [ 3.45,  0.75, 3.60, 1.24, -0.22, 0.64],
-    [-2.65,  1.85, 2.95, 1.05,  0.14, 0.58],
-    [ 2.65,  1.85, 2.95, 1.05, -0.14, 0.58],
-    [-1.45,  2.55, 2.40, 0.78,  0.08, 0.44],
-    [ 1.45,  2.55, 2.40, 0.78, -0.08, 0.44],
-    [ 0.00, -3.00, 6.20, 1.48,  0.00, 0.48],
+    [ 0.00, -1.75, 5.20, 1.32,  0.00, 0.50],
+    [-2.95, -0.85, 3.60, 1.26,  0.16, 0.58],
+    [ 2.95, -0.85, 3.60, 1.26, -0.16, 0.58],
+    [-3.45,  0.75, 3.20, 1.18,  0.22, 0.60],
+    [ 3.45,  0.75, 3.20, 1.18, -0.22, 0.60],
+    [-2.90,  1.80, 2.30, 0.92,  0.18, 0.54],
+    [ 2.90,  1.80, 2.30, 0.92, -0.18, 0.54],
+    [ 0.00, -3.10, 6.00, 1.42,  0.00, 0.42],
   ];
   const totalDustQuads = footZones.length * dustQuadsPerFoot;
   const totalQuads = shadowOvals.length + totalDustQuads + rearHazeSpecs.length;
@@ -534,59 +516,60 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive Round 14 Phase B satin-to-matt finely pitted black chitin:
-  // Roughness driven by baked ORM (0.34..0.80, satin to matt, zero mirror clearcoat), crisp fine pitting & granule normal map,
-  // warm dusty-charcoal bounce so the body's box lifts toward S09's L* p50 27.2 without losing black-chitin read,
-  // and narrow grazing warm-orange fire-rim strips so form reads by narrow warm rims (never broad metal reflections).
+  // Zero-emissive Round 14 Phase B satin-to-matt finely pitted BLACK chitin:
+  // Neutral cool-black baked albedo + varied satin-to-matt roughness (0.28..0.80, zero mirror clearcoat),
+  // crisp fine pitting & granule normal map, neutral/cool specular so overhead tomb skylight gives S09's
+  // silvery-slate carapace sheen (lifting body-box L* toward S09's 27.2 without turning chocolate-brown!),
+  // and narrow grazing warm-orange torch-fire rim strips along plate edges, knobs, teeth, and tail segments.
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.28, 1.28),
+    normalScale: new THREE.Vector2(1.30, 1.30),
     aoMap: orm,
-    aoMapIntensity: 0.62,
+    aoMapIntensity: 0.65,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,
     metalness: 0.0,
-    ior: 1.52,
+    ior: 1.54,
     clearcoat: 0.0,
-    clearcoatRoughness: 0.60,
+    clearcoatRoughness: 0.55,
     sheen: 0.0,
-    specularIntensity: 0.68,
-    specularColor: new THREE.Color(0xffb870),
-    envMapIntensity: 0.96,
+    specularIntensity: 0.85,
+    specularColor: new THREE.Color(0xdce2ec),
+    envMapIntensity: 1.12,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
-  // Dedicated warm dusty-tomb + narrow warm-orange fire-rim PMREM capture (Round 14 Phase B).
-  // Warm dusty-charcoal enclosure + sand-floor bounce gives natural diffuse wrap across the satin-to-matt
-  // chitin plates (preventing crushed L* < 10 blackouts), while narrow grazing rim strips trace crisp warm
-  // edges along overlapping plates, palm knobs, teeth, and bulbous tail segments.
+  // Dedicated cool-slate tomb + narrow warm-orange fire-rim PMREM capture (Round 14 Phase B).
+  // Cool dark-slate enclosure + cool-neutral overhead vault strip gives black satin chitin its S09
+  // charcoal/slate upper-carapace sheen (never brown!), while narrow grazing warm-orange torch strips
+  // trace crisp warm rims along plate edges, palm knobs, teeth, and bulbous tail segments.
   let localEnvRT: THREE.WebGLRenderTarget | null = null;
   let roomCaptured = false;
 
   const buildWarmFirelitEnvScene = (): { scene: THREE.Scene; dispose: () => void } => {
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0x0a0604);
+    envScene.background = new THREE.Color(0x07080a);
     const disposables: Array<{ dispose: () => void }> = [];
 
-    // Warm dusty-charcoal tomb enclosure (natural diffuse light wrap across matte/satin chitin plates)
+    // Cool dark-slate tomb enclosure (keeps chitin unambiguously BLACK-CHARCOAL, never chocolate brown)
     const roomGeo = new THREE.BoxGeometry(20, 12, 20);
     const roomMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.42, 0.28, 0.16),
+      color: new THREE.Color().setRGB(0.24, 0.26, 0.30),
       side: THREE.BackSide,
     });
     const roomMesh = new THREE.Mesh(roomGeo, roomMat);
     envScene.add(roomMesh);
     disposables.push(roomGeo, roomMat);
 
-    // Warm sandy floor bounce (lifts underside plates, lower jaws & leg joints cleanly)
+    // Subtle neutral-warm sandy floor bounce
     const floorGeo = new THREE.PlaneGeometry(20, 20);
     const floorMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.46, 0.29, 0.15),
+      color: new THREE.Color().setRGB(0.28, 0.21, 0.14),
     });
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
     floorMesh.rotation.x = -Math.PI * 0.5;
@@ -594,23 +577,23 @@ export async function loadScorpionHeroIntoRig(
     envScene.add(floorMesh);
     disposables.push(floorGeo, floorMat);
 
-    // Narrow grazing warm-orange fire-rim strips (form read by narrow warm rims, NOT broad mirror blobs)
+    // Narrow grazing warm-orange fire-rim strips + cool-neutral overhead carapace skylight (as S09)
     const panels: ReadonlyArray<{
       pos: readonly [number, number, number];
       rot: readonly [number, number, number];
       size: readonly [number, number];
       rgb: readonly [number, number, number];
     }> = [
-      // Left/right narrow flank torch strips
-      { pos: [-9.2,  2.8,  2.2], rot: [0,  Math.PI * 0.50, 0], size: [1.1, 2.2], rgb: [4.20, 1.75, 0.42] },
-      { pos: [-9.2,  3.2, -3.0], rot: [0,  Math.PI * 0.50, 0], size: [1.1, 2.2], rgb: [3.80, 1.55, 0.36] },
-      { pos: [ 9.2,  2.8,  2.2], rot: [0, -Math.PI * 0.50, 0], size: [1.1, 2.2], rgb: [4.20, 1.75, 0.42] },
-      { pos: [ 9.2,  3.2, -3.0], rot: [0, -Math.PI * 0.50, 0], size: [1.1, 2.2], rgb: [3.80, 1.55, 0.36] },
-      // Narrow rear-upper rim strips (crisp warm rims along stepped back plates & arched tail segments)
-      { pos: [-4.6,  5.2, -6.2], rot: [ Math.PI * 0.30,  0.26, 0], size: [1.8, 1.0], rgb: [4.00, 1.65, 0.38] },
-      { pos: [ 4.6,  5.2, -6.2], rot: [ Math.PI * 0.30, -0.26, 0], size: [1.8, 1.0], rgb: [4.00, 1.65, 0.38] },
-      // Soft warm ceiling haze bounce (subtle, wide, low-intensity fill for upper carapace readability)
-      { pos: [ 0.0,  5.6, -2.0], rot: [ Math.PI * 0.50,  0.00, 0], size: [8.0, 6.0], rgb: [0.85, 0.54, 0.28] },
+      // Left/right narrow flank torch strips (narrow warm rims on claws, flanks & legs)
+      { pos: [-9.2,  2.6,  2.2], rot: [0,  Math.PI * 0.50, 0], size: [1.0, 2.2], rgb: [4.60, 1.85, 0.42] },
+      { pos: [-9.2,  3.0, -3.0], rot: [0,  Math.PI * 0.50, 0], size: [1.0, 2.2], rgb: [4.00, 1.60, 0.36] },
+      { pos: [ 9.2,  2.6,  2.2], rot: [0, -Math.PI * 0.50, 0], size: [1.0, 2.2], rgb: [4.60, 1.85, 0.42] },
+      { pos: [ 9.2,  3.0, -3.0], rot: [0, -Math.PI * 0.50, 0], size: [1.0, 2.2], rgb: [4.00, 1.60, 0.36] },
+      // Narrow rear-upper warm rim strips (warm edge highlights on stepped plates & tail arch)
+      { pos: [-4.6,  5.0, -6.2], rot: [ Math.PI * 0.30,  0.26, 0], size: [1.6, 1.0], rgb: [4.20, 1.70, 0.38] },
+      { pos: [ 4.6,  5.0, -6.2], rot: [ Math.PI * 0.30, -0.26, 0], size: [1.6, 1.0], rgb: [4.20, 1.70, 0.38] },
+      // Cool-neutral overhead vault bounce (gives S09's satin charcoal-silver carapace sheen, lifting body-box L*)
+      { pos: [ 0.0,  5.6,  1.2], rot: [ Math.PI * 0.42,  0.00, 0], size: [6.8, 4.8], rgb: [1.85, 1.92, 2.08] },
     ];
     for (const p of panels) {
       const geo = new THREE.PlaneGeometry(p.size[0], p.size[1]);
