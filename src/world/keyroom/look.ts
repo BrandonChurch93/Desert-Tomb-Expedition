@@ -29,7 +29,7 @@ export const KEYROOM_LOOK = {
   // body and a gentler fall, so the stone beside a fire stands less far above the stone a few steps off
   // look round 10 (the lead: one even tan; S07: a dark room lit by two torches, a fast falloff): a steeper fall, a smaller fire body, less thrown back
   // look round 13 (with the right torch's own shade and the soot the frame stood at L 26.6 against S07's 32.2): 12.3 before
-  torchLift: 20.0,
+  torchLift: 19.3,
   patinaMetalness: 0.22,
   patinaRoughness: 0.62,
   /** Cool grey-tan over the Blender-made ochre stone (the far wall's face toward the gallery only, since round 5). */
@@ -63,7 +63,7 @@ export const KEYROOM_LOOK = {
   // look round 10 (the lead: thick black drawn lines; S07: thin soft joints with depth): the stone in deep shade
   // look round 12 (the lead: crisp pale joints; S07: deep joints): with the stone's sheen off the joints stood paler than the blocks: darker (0x21170e before)
   // look round 13 (the joints drew as red lines brighter than the shaded stone beside them): darker, less red (0x1c130c before)
-  jointTint: 0x130f0b,
+  jointTint: 0x1a1510,
   /** Dust lying in the floor's joints (S07): paler than the flags. */
   floorDustTint: 0x1e160e,
   /** Grey clay stills: the two fires' light, white, at this share of full (so the form reads and nothing burns out). */
@@ -282,10 +282,10 @@ export const KEYROOM_LOOK = {
   hewnBlotch: 0.62,
   // look round 10 (the lead: the same leopard speckle on every block; S07: no repeated speckle, large soft stains): no pits, no pocks, a faint grain
   // look round 13 (S07: mottled faces; ours stood as clean cards between ruled joints): 0.16 before
-  hewnGrain: 0.32,
+  hewnGrain: 0.2,
   // look round 9 (the lead: smooth, like plastic; S07: pitted and stained faces)
   // look round 12 (the lead: clean beige blocks; S07: weathered, stained): fine pits again, in broad soft patches, a quarter of round 9's share
-  hewnPit: 0.14,
+  hewnPit: 0.1,
   /** Round 4: beds of the stone lying level (strata) and stains running down: shares of colour. */
   hewnStrata: 0.1,
   hewnStain: 0.66,
@@ -853,7 +853,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn83';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn84';
   material.needsUpdate = true;
 }
 
