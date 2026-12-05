@@ -496,10 +496,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   outerFlameMesh.receiveShadow = false;
   flameGroup.add(outerFlameMesh);
 
-  // Small pale-cream root glint seated tightly at the base of the leaning main tongue (<25% over L* 90, R24 Step 2)
+  // Pale-yellow core at the root of the leaning main tongue (R25 Item B: 5..25% of flame over L* 90, tips stay orange)
   const coreSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.0175, 0.095, -0.002, 0.002, -0.024, 0.004, 0.3, 0.65],
-    [0.0110, 0.068, -0.010, 0.005, -0.028, 0.005, 2.2, -0.80],
+    [0.0215, 0.105, -0.002, 0.002, -0.024, 0.004, 0.3, 0.65],
+    [0.0155, 0.078, -0.010, 0.005, -0.028, 0.005, 2.2, -0.80],
+    [0.0135, 0.068, 0.008, -0.003, -0.014, 0.002, 4.0, 0.55],
   ];
   const coreTongues = coreSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 18, 18, 0.72));
   const coreFlameGeo = mergeGeometries(coreTongues);
@@ -510,11 +511,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 1.22 },
-      uColBase: { value: new THREE.Color('#fffde8') },
-      uColMid: { value: new THREE.Color('#ff9838') },
-      uColTip: { value: new THREE.Color('#d44806') },
-      uStrength: { value: 3.75 },
+      uHeightScale: { value: 1.24 },
+      uColBase: { value: new THREE.Color('#fffbe0') },
+      uColMid: { value: new THREE.Color('#ffd866') },
+      uColTip: { value: new THREE.Color('#e05608') },
+      uStrength: { value: 13.5 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
