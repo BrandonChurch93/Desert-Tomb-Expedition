@@ -25,7 +25,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets; Task 55's measure (3.5 million triangles in the hall's view) stands in `mail-waiting.txt`, Z.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
-  - (29) Owed first next turn: the questions of the key room's builder (its fit camera, CK) and the camp's (paths as form, CQ); Task 57's twelve stills; then the unopened views `kept-stills.txt` lists, newest rounds first.
+  - (29) Owed first next turn: the bridge's builder idle (round 11's final, CR): stills opened, next round sent; then the questions of the key room's builder (CK) and the camp's (CQ); Task 57's twelve stills; `kept-stills.txt`'s unopened views.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
@@ -973,7 +973,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: unit `scorpion`: round 5 (`afb3d4fb`, `agent/scorpion-look`, holds `bpy`, never merged) film opened: stand-in still; round 6 sent ~8:15 PM MT: second clay (`adbb1fd4`) opened; note on its form ~9:09 PM MT.
 - `/root/king4_mpfb_figure_builder`: unit `hands`: round 8 (`7a4a976a`, `agent/hands-look`, holds `bpy`, never merged) kept, seven of nine stills opened: stand-in still; round 9 sent ~9:03 PM MT: clays (`f7391879`) kept, unopened; outputs onto `main` owed.
-- `/root/escape_unit_builder`: unit `bridge`: round 2 (`fd72f675`) on `main` since `e3fe807`: staging in code with stand-ins; round 10 (`118c3cbb`, `agent/bridge-look`) kept, test opened: stand-in still, not merged; swing unopened; round 11 sent ~9:16 PM MT: step 1 (`67d59dbd`) kept, unopened.
+- `/root/escape_unit_builder`: unit `bridge`: round 2 (`fd72f675`) on `main` since `e3fe807`: staging in code with stand-ins; round 10 (`118c3cbb`, `agent/bridge-look`) test opened: stand-in still, not merged; round 11's final report (`c986df5e`) kept, unopened; idle: answered first next turn.
 
 ## Rounds
 
@@ -2274,6 +2274,8 @@ none
   - 9:41 PM MT: Task 58 sent ~9:32 PM MT: the carried light lights a few metres and its numbers live in config/look.json, tuned by patches (kit/03-METHOD.md): strength only; the outside light a proposal; merge readiness; report as a file.
   - 9:41 PM MT: reports BZ to CQ kept, sha256 matched; stills of BX and BZ to CG opened beside their keys; for the card's count open steps (1) and (17) joined, (10) shortened (its times: 23f3e28).
   - 9:41 PM MT: the hundred-and-fifteenth status: late by 26 minutes: eighteen reports, four memory cuts (cards read first), eleven messages to builders; ten builders supplied; clock ticked; no manager mail.
+  - 9:43 PM MT: after the tick (mail 9:42 PM MT), kept unopened, sha256 matched: bridge round 11's final report (c986df5e; CR): test and swing film stills; its builder idle, answered first next turn.
+  - 9:43 PM MT: bridge round 11 (MEASURED by its builder): 5x3 dE 13.09 against round 10's 15.00; W3 15.04 against S06 9.58; W1, W2 28.11, 27.40 against 37.15, 46.64; 31,618 of 35,000 triangles; 544 tests pass.
 
 ## From planning (Dec 1, 2026)
 
