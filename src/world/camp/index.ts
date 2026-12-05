@@ -140,7 +140,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.ironTool.roughness = 0.78;
   materials.ironTool.metalness = 0.22;
   // (round 11) darker steel (they read pale grey: 0x7d8280)
-  materials.metalCan.color.setHex(0x7d8386);
+  materials.metalCan.color.setHex(0x6a7073);
   materials.metalCan.metalness = 0.18;
   materials.metalCan.roughness = 0.62;
 

@@ -63,9 +63,9 @@ export const CAMP_LOOK = {
      */
     // round 11: long, clear, dark shadows that fall toward the viewer: they hold whole far longer from their things
     // (tent 0.25..1.3 m -> 0.3..1.2, crate 0.12..0.65 -> 0.3..0.9, table 0.4..1.8 -> 1.5..4.2, small things 0.2..1.1 ->
-    // 0.5..1.6) and keep less of the sun (0.09 -> 0.05). First trial (tent to 3.2 m, crate to 2.8 m): the whole lower
+    // 0.3..0.9) and keep less of the sun (0.09 -> 0.07). First trial (tent to 3.2 m, crate to 2.8 m): the whole lower
     // left lay in shade, where S01's sand is lit.
-    shadow: { sunKept: 0.05, openKept: 0.22, tentReachM: [0.3, 1.2], crateReachM: [0.3, 0.9], tableReachM: [1.5, 4.2], smallReachM: [0.5, 1.6] },
+    shadow: { sunKept: 0.07, openKept: 0.22, tentReachM: [0.3, 1.2], crateReachM: [0.3, 0.9], tableReachM: [1.5, 4.2], smallReachM: [0.3, 0.9] },
   },
   /** Layered red sandstone: colours of the beds, bed height, fissure spacing. */
   redRock: {
@@ -101,7 +101,7 @@ export const CAMP_LOOK = {
   // round 8: a small bright sun, long narrow shafts with clear air between them, little veil (the broad glow bleached the rock)
   // round 11: a soft bloom round the sun that lies over the rock's edge and the horizon, the open sky graded (not one
   // white block), broad rays that fan out over cliff, dunes and table (sheet 120 -> 170 m: the fan reaches 48.6 degrees)
-  glare: { distanceM: 150, radiusM: 170, color: '#ffa95c', strength: 1.0, rayCount: 26, rayStrength: 1.4, veil: 0.07, hazeColor: '#f0d2a4' },
+  glare: { distanceM: 150, radiusM: 170, color: '#ffa95c', strength: 1.0, rayCount: 26, rayStrength: 0.9, veil: 0.07, hazeColor: '#f2cf9c', hazeDistanceM: 80 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   // round 9: wider (softer shadow edges; S01's are soft)
   // round 11: clearer shadow edges (4.0 -> 2.2)
@@ -390,7 +390,15 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
           /* glsl */ `#include <lights_fragment_end>
           // (round 9) the shade is deep by the tent and the cliff, which close off the sky, and lighter out on the open sand
           // toward the sun, where lit dust and the dunes throw light back (S01: 23.9 beside the crate, 47.2 under the table)
-          reflectedLight.indirectDiffuse *= uCampShade;`,
+          reflectedLight.indirectDiffuse *= uCampShade;
+          // (round 11) under the table its top closes off most of the sky: the sand there takes 0.2 of the sky's light
+          // (the low sun still reaches under the top; its own shadow falls 4 m toward the viewer)
+          {
+            vec2 campTq = vCampSandXZ - uCampCastA[2].xy;
+            vec2 campTl = vec2(uCampCastB[2].x * campTq.x - uCampCastB[2].y * campTq.y, uCampCastB[2].y * campTq.x + uCampCastB[2].x * campTq.y);
+            float campUnder = 1.0 - smoothstep(0.0, 0.5, length(max(abs(campTl) - uCampCastA[2].zw, 0.0)));
+            reflectedLight.indirectDiffuse *= 1.0 - 0.8 * campUnder;
+          }`,
         )
         .replace('#include <lights_fragment_begin>', campSandLightsBegin());
     };
@@ -698,7 +706,7 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
       uVeil: { value: g.veil },
       uPart: { value: part === 'glow' ? 0 : 1 },
     },
-    vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);${part === 'glow' ? '' : ' gl_Position.z = 0.0;'} }`,
+    vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);${part === 'rays' ? ' gl_Position.z = 0.0;' : ''} }`,
     fragmentShader: /* glsl */ `
       varying vec2 vUv; uniform vec3 uColor; uniform float uStrength; uniform float uRays; uniform float uPart; uniform float uRayStrength; uniform float uVeil; uniform float uHaze; uniform vec3 uHazeColor;
       float h1(float x) { return fract(sin(x * 91.3458) * 47453.5453); }
@@ -708,15 +716,15 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         vec2 d = (vUv - 0.5) * 2.0;
         float r = length(d);
         if (r >= 1.0) discard;
-        if (uHaze > 0.5) { gl_FragColor = vec4(uHazeColor * uStrength, 0.84 * (1.0 - smoothstep(0.1, 0.46, r))); return; }
+        if (uHaze > 0.5) { gl_FragColor = vec4(uHazeColor * uStrength, 0.84 * (1.0 - smoothstep(0.1, 0.3, r))); return; }
         float a = atan(d.y, d.x);
         float fall = (1.0 - r) * (1.0 - r);
         // no drawn disc and no star: a broad bloom that falls off evenly, and a few wide soft shafts through the dust
         // (round 9) the sun stands in open sky: a bright pale sun with a wide pale halo (S01's corner is near white)
         // (round 11) a smaller white core: the sky round it stays gold (S01: 244, 214, 170 beside the sun)
-        float core = 4.0 * exp(-r * r * 1800.0) + 1.2 * exp(-r * 30.0);
+        float core = 4.0 * exp(-r * r * 1800.0) + 0.6 * exp(-r * 40.0);
         // (round 11) the halo falls off within the open sky: the sky is graded from the sun outward
-        float halo = 0.25 * exp(-r * 11.0) + 0.03 * fall;
+        float halo = 0.12 * exp(-r * 11.0) + 0.03 * fall;
         float turn = a / 6.2832 + 0.5;
         float fine = floor(uRays * 2.3 + 0.5);
         // (round 5) wide soft shafts of unequal strength, each uneven along its length; they fall toward the sand and
@@ -725,18 +733,18 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         // (round 7) a few broad soft shafts (S01): no fine fan, no hard stripes; they fade in the dusty air near the sun
         // (round 8) narrow shafts of unequal strength and width: most of the fan is clear air
         // (round 11) broad soft shafts of unequal strength, a few fine ones among them
-        float ray = pow(n1(turn * uRays, uRays), 2.0) * 1.5 + pow(n1(turn * fine + 0.37, fine), 3.4) * 0.25;
+        float ray = pow(n1(turn * uRays, uRays), 3.0) * 1.6 + pow(n1(turn * fine + 0.37, fine), 3.4) * 0.25;
         float down = clamp(-d.y / max(r, 1e-4), 0.0, 1.0);
         // (round 8) the shafts fall toward the sand and the camp; few go up or level
         // (round 11) they fan over the cliff beside the sun as well (S01)
-        ray *= mix(0.45, 1.0, smoothstep(0.0, 0.4, down));
+        ray *= mix(0.22, 1.0, smoothstep(0.0, 0.4, down));
         // the fan of shafts through the dust, and the lit dust between them (a veil that thins away from the sun)
         float rays = ray * (0.5 * pow(1.0 - r, 1.1) + 0.45 * exp(-r * 3.5)) * (1.0 - smoothstep(0.8, 1.0, r)) * smoothstep(0.02, 0.1, r) * uRayStrength + uVeil * 1.25 * exp(-r * 8.5) * (1.0 - r)
           // (round 7) the sun's glow lies over the cliff's edge beside it (S01): a soft bloom in the near air
           // (round 11) a wide soft bloom over rock and horizon beside the sun: no straight edge stands against the sky
           // (close round the sun it is strong, so that rock and far mesa beside the sun melt into it; from 0.15 of the
           // sheet outward it is faint: a broader one lifted the whole right massif, 53 light against S01's 35)
-          + 1.3 * exp(-r * r * 140.0) + 0.45 * exp(-r * 10.0);
+          + 0.6 * exp(-r * r * 140.0) + 0.25 * exp(-r * 10.0);
         // (round 8) where rock hides the sun no bright disc lies over the rock: the near air's glow is ring-shaped there
         // (the sun's own core and halo are drawn behind the rock and show only in open sky)
         rays *= mix(0.35, 1.0, smoothstep(0.01, 0.11, r));
@@ -748,9 +756,13 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         gl_FragColor = vec4(c * v, 1.0);
       }`,
   });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(g.radiusM * 2, g.radiusM * 2), mat);
+  // the haze stands nearer than the glow: beyond the camp's own rock and dunes, before the far horizon (which begins
+  // 88 m from S01's camera); its sheet is as wide to the eye as the glow's
+  const dist = part === 'haze' ? g.hazeDistanceM : g.distanceM;
+  const rad = (g.radiusM * dist) / g.distanceM;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(rad * 2, rad * 2), mat);
   mesh.name = part === 'glow' ? 'camp_look_sun_glare' : part === 'haze' ? 'camp_look_sun_haze' : 'camp_look_sun_rays';
-  mesh.position.copy(centre).addScaledVector(sunDir, g.distanceM);
+  mesh.position.copy(centre).addScaledVector(sunDir, dist);
   mesh.lookAt(centre);
   mesh.renderOrder = part === 'haze' ? 898 : 900;
   mesh.frustumCulled = false;
