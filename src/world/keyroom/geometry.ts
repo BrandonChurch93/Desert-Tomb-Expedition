@@ -586,11 +586,11 @@ export function buildKeyroomGeometry(
         // look round 12 (the lead: a smooth pale block with one chipped edge; S07: rough-hewn, pitted): every face
         // wanders deeper in smaller facets and every edge is broken
         segments: [14, 12, 14],
-        wanderM: 0.085,
-        chipM: 0.26,
+        wanderM: 0.06,
+        chipM: 0.14,
         chipBandM: 0.2,
         freq: 4.4,
-        soft: false,
+        soft: true,
         flatTop: true,
         flatBottom: true,
       }),
@@ -1403,7 +1403,7 @@ export function buildKeyroomGeometry(
           for (let b = 0; b + 1 < acrossProfile.length; b++) {
             for (const [qa, qb] of [[a, b], [a + 1, b], [a, b + 1], [a + 1, b], [a + 1, b + 1], [a, b + 1]]) {
               const v = grid[qa][qb];
-              const c = alongProfile[qa] * acrossProfile[qb];
+              const c = KEYROOM_LOOK.shaftGain * alongProfile[qa] * acrossProfile[qb];
               pos.push(v.x, v.y, v.z);
               col.push(c, c, c);
             }

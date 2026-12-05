@@ -344,6 +344,25 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     fog: false,
   });
   lightShaft.color.setRGB(KEYROOM_LOOK.shaftColorLinear[0], KEYROOM_LOOK.shaftColorLinear[1], KEYROOM_LOOK.shaftColorLinear[2]);
+  // look round 12: a sheet of lit dust seen on edge fades out, so a shaft is soft from anywhere in the room and never
+  // a line (round 9's read as scratches); the level sheets of haze over the floor keep their fullness
+  lightShaft.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vKrShaftW;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvKrShaftW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vKrShaftW;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+\t{
+\t\tvec3 krSn = normalize(cross(dFdx(vKrShaftW), dFdy(vKrShaftW)));
+\t\tfloat krSf = abs(dot(krSn, normalize(cameraPosition - vKrShaftW)));
+\t\tdiffuseColor.rgb *= mix(smoothstep(${KEYROOM_LOOK.shaftEdgeFade[0].toFixed(2)}, ${KEYROOM_LOOK.shaftEdgeFade[1].toFixed(2)}, krSf), 1.0, step(0.9, abs(krSn.y)));
+\t}`,
+      );
+  };
+  lightShaft.customProgramCacheKey = () => 'keyroom_light_shaft_edgefade_1';
 
   const all: THREE.Material[] = [
     spikeBronze,
