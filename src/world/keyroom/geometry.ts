@@ -612,8 +612,10 @@ export function buildKeyroomGeometry(
         // look round 12 (the lead: a smooth pale block with one chipped edge; S07: rough-hewn, pitted): every face
         // wanders deeper in smaller facets and every edge is broken
         segments: [14, 12, 14],
+        // look round 16 (the lead: a smooth box; S07: a rough block with chipped corners): 0.06, 0.14, 0.2, 4.4 before
+        // (0.07, 0.2, 0.24, 5.6 tried: the top's edge broke into black teeth)
         wanderM: 0.06,
-        chipM: 0.14,
+        chipM: 0.15,
         chipBandM: 0.2,
         freq: 4.4,
         soft: true,
@@ -904,6 +906,9 @@ export function buildKeyroomGeometry(
     { solidName: 'Large gear in the recess', kind: 'prop', moves: true },
   );
   largeGearMesh.position.set(KEYROOM_FORMS.gear.largeCenter[0], KEYROOM_FORMS.gear.largeCenter[1], KEYROOM_FORMS.gear.largeCenter[2]);
+  // turned toward the way in about its upright first, then about its own axle (index.ts sets rotation.x)
+  largeGearMesh.rotation.order = 'YXZ';
+  largeGearMesh.rotation.y = -KEYROOM_FORMS.gear.yawRad;
 
   const smallGearGeo = paintBronze(
     mergeGeometryParts(
@@ -921,6 +926,8 @@ export function buildKeyroomGeometry(
     { solidName: 'Small gear in the recess', kind: 'prop', moves: true },
   );
   smallGearMesh.position.set(KEYROOM_FORMS.gear.smallCenter[0], KEYROOM_FORMS.gear.smallCenter[1], KEYROOM_FORMS.gear.smallCenter[2]);
+  smallGearMesh.rotation.order = 'YXZ';
+  smallGearMesh.rotation.y = -KEYROOM_FORMS.gear.yawRad;
 
   // ---------------------------------------------------------------------------
   // 7. Iron Chains, Pulleys, and Movable Counterweights

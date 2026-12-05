@@ -74,7 +74,7 @@ export const KEYROOM_FORMS = {
     // look round 11 (the lead: edges as shape, not as lines): the worn band is a chamfer wide enough to take its own light
     // look round 13 (less stylised: the joints drew as dark ruled lines with a lit edge): shallower (0.028 before)
     // look round 14 (the lead: smooth with thin dark joints, like tiles; S07: deep soft joints): deeper (0.013 before)
-    proudM: 0.021,
+    proudM: 0.025, // look round 16 (the lead: soft even joints, S07's deep and dark; S07 at full size: thin dark soft joints): 0.021 before (0.03 tried: 5.77 % of the right wall's pixels darker than their surround against S07's 1.84)
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0,
     /** Half the width of a joint, least and most (m): joints are uneven. */
@@ -87,11 +87,11 @@ export const KEYROOM_FORMS = {
     edgeWanderM: 0.006, // look round 15: 0.003 before
     /** Width of the worn band along a block's edges, least and most (m). */
     // look round 13 (the lead: less stylised; S07: large blocks, thin joints, worn edges): the worn band narrower
-    bevelM: [0.016, 0.036] as readonly [number, number], // look round 15: [0.01, 0.024] before
+    bevelM: [0.013, 0.03] as readonly [number, number], // look round 16: [0.016, 0.036] before // look round 15: [0.01, 0.024] before
     /** Look round 13: how far the worn band's slope is taken toward the face's own (0 none, 1 all). */
     bandSoften: 0.72,
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
-    biteM: 0.055, // look round 15 (the lead: no wear or chips): 0.032 before
+    biteM: 0.055, // (look round 16: 0.075 tried: the breaks drew as cut notches) // look round 15 (the lead: no wear or chips): 0.032 before
     /** How far a block's face wanders (m). */
     wanderM: 0.007, // look round 15: 0.004 before
     /** Courses are of unequal height: shares of the mean, taken in turn. */
@@ -107,10 +107,10 @@ export const KEYROOM_FORMS = {
      * with it (share taken from blue, 0.4 of it from green), the rim that lies in the joint (share of the block's
      * colour left), and the lining of the doorways. All at or under 1: a tone only ever darkens the stone.
      */
-    blockToneSpan: 0.42,
+    blockToneSpan: 0.5, // look round 16: 0.42 before
     blockHueSpan: 0.12,
     // look round 12: the rim that lies in the joint is in its own shadow (deep dark joints, no pale line)
-    rimShade: 0.85, // look round 15: 0.56 before
+    rimShade: 0.68, // look round 15: 0.56 before; look round 16 (deep dark joints): 0.85 before
     revealTone: 0.9,
   },
   /** The floor's flagstones: share of the walls' relief, depth of a row and size of a facet (m). */
@@ -143,7 +143,7 @@ export const KEYROOM_FORMS = {
   // wall's small torch throws less on the niche wall, the right wall's large torch more
   // look round 13 (the far torch lowered behind the key: the wall about it burned white at 3.3; S07: a torch that shows, a flame over the key's bow)
   // look round 14 (the lead: a thin torch; S07: the right torch burns large; flame 10.8 % of the frame against 17.0): the right torch and its flame larger
-  torch: { sizeShare: [0.95, 0.72] as readonly number[], flameShare: [0.8, 1.0] as readonly number[], lightShare: [1.0, 0.96] as readonly number[] }, // look round 14 (the frame's middle L 37.5 against 46.2, its top far right 42.8 against 35.0): [0.85, 1.05] before
+  torch: { sizeShare: [0.95, 0.72] as readonly number[], flameShare: [0.8, 1.0] as readonly number[], lightShare: [1.6, 0.8] as readonly number[] }, // look round 14 (the frame's middle L 37.5 against 46.2, its top far right 42.8 against 35.0): [0.85, 1.05] before
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its
@@ -220,8 +220,13 @@ export const KEYROOM_FORMS = {
     // upper half show over the small one; the small one stands whole inside the opening.
     // look round 13 (S07: two big gears side by side in the recess): from the doorway the small gear stood before
     // the large one's middle; the large one stands further along the wall and higher, the small one nearer and lower
-    largeCenter: [-2.95, -1.98, -69.22] as readonly [number, number, number],
-    smallCenter: [-2.72, -2.3, -68.68] as readonly [number, number, number],
+    // look round 16 (the lead: small, far; S07: two large cogwheels seen nearly face on): the left wall runs 16.4
+    // degrees off the view's axis, so a gear lying in the wall's plane shows 0.28 of its breadth; turned `yawRad`
+    // toward the way in about its own upright it shows 0.62. Each stays inside the recess (x -3.1 to -2.6) and turns
+    // about its own axle as before.
+    largeCenter: [-2.85, -1.98, -69.15] as readonly [number, number, number],
+    smallCenter: [-2.75, -2.3, -68.66] as readonly [number, number, number],
+    yawRad: 0.384,
     /** The chain hangs before the gears (x, m): before the small gear's face. */
     chainX: -2.64,
   },
