@@ -87,7 +87,7 @@ export const CAMP_LOOK = {
   // round 5: a softer glow that does not burn out, fewer and wider uneven rays that fall toward the sand, less veil before the rock
   // round 6: many fine rays that fan far across cliff and dunes, the haze glowing where they cross; a more golden light (was '#ffb866', 13 rays)
   // round 8: a small bright sun, long narrow shafts with clear air between them, little veil (the broad glow bleached the rock)
-  glare: { distanceM: 150, radiusM: 120, color: '#ffb866', strength: 1.0, rayCount: 19, rayStrength: 1.35, veil: 0.27 },
+  glare: { distanceM: 150, radiusM: 120, color: '#ffa95c', strength: 1.0, rayCount: 19, rayStrength: 1.35, veil: 0.27 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   sunSoftDeg: 1.4,
   /** Blowing sand low over the ground and dust at the foot of the cliffs. */
@@ -580,7 +580,7 @@ export function createCampRedRockMaterial(
           }
           // loose stones on the sand and scree at the walls' feet: sand-brown, dusted (third colour channel = 1 - loose)
           float campLoose = (1.0 - diffuseColor.b) * uRockOpen;
-          rock = mix(rock, mix(vec3(0.36, 0.2, 0.11), vec3(0.6, 0.38, 0.2), campTone) * (0.8 + 0.4 * campF(p.xz * 9.0)), campLoose);
+          rock = mix(rock, mix(vec3(0.27, 0.14, 0.085), vec3(0.44, 0.25, 0.14), campTone) * (0.8 + 0.4 * campF(p.xz * 9.0)), campLoose);
           diffuseColor.rgb = rock;
         }`,
       )
@@ -597,7 +597,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v46' : 'camp_look_red_rock_v46');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v47' : 'camp_look_red_rock_v47');
   return m;
 }
 
@@ -649,9 +649,9 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         // (round 8) the shafts fall toward the sand and the camp; few go up or level
         ray *= mix(0.14, 1.0, smoothstep(0.05, 0.55, down));
         // the fan of shafts through the dust, and the lit dust between them (a veil that thins away from the sun)
-        float rays = ray * (0.1 * pow(1.0 - r, 2.0) + 1.0 * exp(-r * 2.1)) * (1.0 - smoothstep(0.75, 1.0, r)) * smoothstep(0.015, 0.12, r) * uRayStrength + uVeil * 1.25 * exp(-r * 5.0) * (1.0 - r)
+        float rays = ray * (0.1 * pow(1.0 - r, 2.0) + 1.0 * exp(-r * 2.1)) * (1.0 - smoothstep(0.75, 1.0, r)) * smoothstep(0.015, 0.12, r) * uRayStrength + uVeil * 1.25 * exp(-r * 6.0) * (1.0 - r)
           // (round 7) the sun's glow lies over the cliff's edge beside it (S01): a soft bloom in the near air
-          + 0.75 * exp(-r * 8.0);
+          + 0.95 * exp(-r * 9.5);
         // (round 8) where rock hides the sun no bright disc lies over the rock: the near air's glow is ring-shaped there
         // (the sun's own core and halo are drawn behind the rock and show only in open sky)
         rays *= mix(0.35, 1.0, smoothstep(0.015, 0.16, r));

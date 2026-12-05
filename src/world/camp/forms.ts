@@ -209,7 +209,7 @@ export const CAMP_CLIFF_FORM = {
   facetTiltAlong: 0.0,
   facetTiltUp: 0.0,
   /** round 5: loose rock heaped at the walls' feet */
-  screeStones: 520,
+  screeStones: 300,
   screeOutM: [-1.6, 3.4] as const,
   /**
    * Round 6: the rock's break-up as form. Upright joints split the wall into columns of unequal width; each column
@@ -671,7 +671,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     soup.flip = false;
     soup.loose = 0.55;
     {
-      const ico = new THREE.IcosahedronGeometry(1, 0).toNonIndexed();
+      const ico = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(); // round 8: rounded stones (20 flat faces read as crystals)
       const ip = ico.getAttribute('position');
       const m4 = new THREE.Matrix4();
       const w = new THREE.Vector3();
@@ -687,14 +687,14 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         m4.compose(
           new THREE.Vector3(F.gap[0] + F.along[0] * sx + F.out[0] * (toe + d), floorY + up + size * range(0.1, 0.35), F.gap[1] + F.along[1] * sx + F.out[1] * (toe + d)),
           new THREE.Quaternion().setFromEuler(new THREE.Euler(range(-1, 1), range(0, Math.PI), range(-1, 1))),
-          new THREE.Vector3(size * range(0.8, 1.5), size * range(0.5, 1.0), size * range(0.7, 1.3)),
+          new THREE.Vector3(size * range(0.8, 1.4), size * range(0.4, 0.75), size * range(0.7, 1.2)),
         );
         const tri: number[][] = [];
         for (let k = 0; k < ip.count; k++) {
           w.fromBufferAttribute(ip, k);
           // each corner is pushed in or out by its own measure (the same for every face that shares it)
           const key = Math.round(w.x * 7) * 31 + Math.round(w.y * 7) * 17 + Math.round(w.z * 7);
-          w.multiplyScalar(0.72 + 0.5 * h2(key, i, seed + 97)).applyMatrix4(m4);
+          w.multiplyScalar(0.86 + 0.24 * h2(key, i, seed + 97)).applyMatrix4(m4);
           tri.push([w.x, w.y, w.z]);
           if (tri.length === 3) {
             soup.tri(tri[0], tri[1], tri[2], 0.85, 0.85, 0.85);
