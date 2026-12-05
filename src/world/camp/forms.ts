@@ -199,9 +199,11 @@ export const CAMP_CLIFF_FORM = {
   thickBedOutM: [0.03, 0.2] as const,
   thinBedOutM: [-0.2, 0.0] as const,
   /** round 5, upright weathering: narrow flutes run down the faces, broad ribs stand between them */
+  // round 11: the upright forms stand far back behind the level ones (the wall read as smooth upright ribs, like draped
+  // cloth: flutes 0.1 -> 0.03, ribs 0.8 -> 0.22)
   fluteEveryM: 1.9,
-  fluteDepthM: 0.1,
-  ribM: 0.8,
+  fluteDepthM: 0.03,
+  ribM: 0.22,
   /** round 5, broken faces: the wall is broken into flat faces of about this size (along, up), each tilted and set back by its own measure */
   facetM: [2.3, 5.2] as const,
   // round 8: the flat faces barely step (rounded massifs)
@@ -217,16 +219,19 @@ export const CAMP_CLIFF_FORM = {
    * out, back or tilted by its own measure, and some have fallen out and left a pocket.
    */
   // round 7: fewer, wider-set joints (the wall read as cut masonry); the blocks between them barely step
+  // round 11: the joints are narrow deep cracks (0.3 m deep over 0.4 m -> 0.55 m over 0.22 m)
   jointEveryM: 3.4,
-  jointCutM: 0.3,
-  jointHalfWidthM: 0.4,
+  jointCutM: 0.55,
+  jointHalfWidthM: 0.22,
   bedThickM: [3.5, 9.0] as const,
   partingCutM: 0.0,
   partingHalfM: 0.2,
   /** a whole column between two joints stands out or back by up to half of this; a block in it by half of blockOutM */
   // round 7 (after the first clay): columns and blocks step far less (flat-fronted piers and a door-like recess read as building)
-  columnOutM: 0.16,
-  blockOutM: 0.0,
+  // round 11: the columns between cracks break forward and back again (0.16 -> 0.5), the blocks in them a little (0 -> 0.2):
+  // breaks that cast shadows; with the level beds over them the wall does not read as piers
+  columnOutM: 0.5,
+  blockOutM: 0.2,
   blockTilt: 0.0,
   fallenShare: 0.0,
   fallenBackM: 0.8,
@@ -247,15 +252,18 @@ export const CAMP_CLIFF_FORM = {
    */
   strataM: [0.4, 1.2] as const,
   // round 9: crisper and deeper (stacked ledges; round 8's read as smeared)
-  strataOutM: 0.08,
-  strataNotchM: 0.05,
-  strataBlendM: 0.18,
-  ledgeEvery: 5,
-  ledgeOutM: 0.22,
+  // round 11: strong level bedding as form (beds step 0.08 -> 0.24 m, partings notch 0.05 -> 0.16 m over 0.1 m, every
+  // third bed a ledge that stands up to 0.6 m proud): each bed's top takes the sky, its underside lies in its own shade
+  strataOutM: 0.16,
+  strataNotchM: 0.12,
+  strataBlendM: 0.1,
+  ledgeEvery: 3,
+  ledgeOutM: 0.4,
   /** a mass's own weathering (m): two broad noises, a swell, and creases (all value noise in along-the-wall and up) */
-  bodyNoiseM: [0.4, 0.1] as const,
-  bodySwellM: 1.1,
-  bodyCreaseM: 0.3,
+  // round 11: swell 1.1 -> 0.5, creases 0.3 -> 0.12 (upright, soft: the draped look)
+  bodyNoiseM: [0.3, 0.0] as const,
+  bodySwellM: 0.5,
+  bodyCreaseM: 0.12,
   creaseMinM: 2.2,
   /**
    * Round 9: the main upright fissures and the large ledges as form, counted in S01 (by eye, from unmarked crops): the
@@ -270,7 +278,8 @@ export const CAMP_CLIFF_FORM = {
   mainFissureDepthM: [1.4, 2.6] as const,
   mainLedgesLeftM: [3.8, 8.3] as const,
   mainLedgesRightM: [4.1, 5.5, 6.6, 7.8, 8.7, 10.1] as const,
-  mainLedgeStepM: 0.4,
+  // round 11: 0.4 -> 0.85 (the large ledges break the wall into stacked benches)
+  mainLedgeStepM: 0.85,
   /** round 9: lower buttresses than this are not built (one stood before the middle rock as a rounded loaf) */
   towerMinTopM: 9,
 } as const;
@@ -943,10 +952,10 @@ export const CAMP_DUNES: readonly (readonly [number, number, number, number, num
   [14.5, 47.6, 7, 3.6, 0.42, 105],
   [33.5, 51.5, 10, 5.0, 0.9, 98],
   // round 5: low soft drifts on the camp's own ground, clear of the way the walker takes
-  [20.6, 53.1, 3.4, 1.9, 0.17, 108],
+  // round 11: the drift at the tent's corner (20.6, 53.1; 0.17 m) and the one beside the open crate (22.9, 55.6; 0.12 m)
+  // are gone: with their slip faces they read as lumpy mounds on packed sand; the crate has its own banked drift
   [23.7, 47.6, 5.2, 2.7, 0.24, 100],
   [18.6, 48.2, 4.6, 2.4, 0.26, 96],
-  [22.9, 55.6, 2.8, 1.5, 0.12, 104],
   [26.3, 50.6, 4.0, 2.2, 0.2, 92],
   [20.9, 44.6, 6.0, 3.0, 0.34, 102],
 ];
@@ -1309,9 +1318,11 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
 /** Sand banked by the wind against what stands on it (camp round 4, S01): the tent's foot and the open crate. */
 export const CAMP_SAND_BANKS = {
   // round 6: higher against the things and running out farther and flatter (the crate's low steep bank read as a shelf under it)
-  tent: { heightM: 0.3, reachM: 1.1, even: 0.45 },
+  // round 11: lower, longer and even (0.3 m high and uneven it read as lumpy mounds at the tent)
+  tent: { heightM: 0.1, reachM: 1.5, even: 0.9 },
   // round 7: low and even against the boards (the bank's uneven top drew as a wavy line along the crate's front)
-  crate: { heightM: 0.055, reachM: 0.75, underM: 0.27, even: 0.88 },
+  // round 11: a drift banked against the boards (0.055 -> 0.12 m), running out farther
+  crate: { heightM: 0.12, reachM: 1.0, underM: 0.27, even: 0.9 },
   /** the tent's door: no bank across the opening (tent's own frame, x across the gable) */
   doorHalfWidthM: 0.95,
 } as const;
@@ -1363,7 +1374,10 @@ export function buildCampSandBanks(seed: number): THREE.BufferGeometry {
       for (let j = 0; j <= rows; j++) {
         // the first row lies under the thing (round 6: the sand runs on under the crate, so that no gap shows beneath its boards)
         const out = j === 0 ? -underM : ((j - 1) / (rows - 1)) * rN;
-        const y = floorY - 0.015 + (hN + 0.015) * Math.pow(1 - Math.max(0, out) / rN, 2.3);
+        // round 11: the bank runs out level with the sand and dips under it only at its very edge (it met the floor at an
+        // angle 0.6 of the way out, and the meeting drew as an outline round the crate)
+        const uo = Math.max(0, out) / rN;
+        const y = floorY + 0.003 + hN * Math.pow(1 - uo, 2.3) - 0.02 * sstep(0.86, 1, uo);
         const lx = px + nx * out;
         const lz = pz + nz * out;
         pos.push(cx + lx * c + lz * s, y, cz - lx * s + lz * c);
