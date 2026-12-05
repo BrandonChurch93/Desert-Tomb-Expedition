@@ -40,8 +40,8 @@
     {
       "path": "public/assets/gallery/architecture/floor.glb",
       "kind": "model",
-      "bytes": 1794384,
-      "sha256": "6068cc146a28d26b5a7852ef00358a13d2c53219ab3ff440d79b3a946e7a34ae"
+      "bytes": 1794388,
+      "sha256": "7f0970856c03f2befdcb8652a6b54aa4e7fbb582a5b54bb91e0e2781dc88c8f4"
     },
     {
       "path": "public/assets/gallery/architecture/king1/fires_left2_king1.json",
@@ -256,8 +256,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",
       "kind": "map albedo",
-      "bytes": 965219,
-      "sha256": "a9e2181e043a2697ea3fa04e6aa1bd24580ffb3a2e97918d0abbd9048aee6167"
+      "bytes": 924316,
+      "sha256": "2bdd039a4cc27fb507d25f8c65b5e3820addbe979bd25f5fea65660b2bb64c71"
     },
     {
       "path": "public/assets/gallery/architecture/maps/pillar_normal.png",
@@ -371,7 +371,7 @@
       "path": "public/assets/gallery/architecture/sand.glb",
       "kind": "model",
       "bytes": 1998864,
-      "sha256": "f0b5244ca4a01fcd2757a4ddabe0236768c94bab28377af2df878b0cb82886e0"
+      "sha256": "f06058222212343c594d311ad03c11571656e752ed729180b008cee27a9080dc"
     },
     {
       "path": "public/assets/gallery/architecture/torch.glb",
