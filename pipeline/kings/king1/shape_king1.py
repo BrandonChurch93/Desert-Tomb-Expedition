@@ -942,6 +942,7 @@ G[chin_m, 1] += (CHIN_ROUND * np.clip(dzc_ / 0.13, 0, 1) ** 2 * ss(-0.105, -0.17
 # ---- round 14 (T-D: almond eyes with full lids, small full closed lips, round cheeks; his: slots between sharp lids, an open slit of a mouth) ----
 # The eyes. The ball is laid as a low dome that rises through the opening from the sheet the lids' own edges lie in (fitted to the skin round the
 # opening), so no hollow stands behind the lids; over it the upper lid is a full band with a crease above, under it the lower lid a fine roll.
+EYE_LID_AT, EYE_LOW_LID_AT, EYE_LID_OVER = 0.42, -0.62, 0.0050
 EYE_DOME, EYE_DOME_HALF, EYE_SHEET_BACK = 0.0125, 0.0200, 0.0005        # metres: the dome's rise at its middle; its half height; how far its foot lies behind the lids' sheet
 LID_BAND, LID_CREASE, LID_LOWER_ROLL = 0.0060, 0.0090, 0.0035
 BROW_BAND, BROW_OVER_EYE = 0.0065, 0.050                               # metres: the brow's band in low relief; its height over the eye's middle           # metres: the upper lid's band forward, the crease over it pressed in, the lower lid's roll
@@ -958,6 +959,10 @@ for _mb, e_ in zip(EYE_BALLS, log['eyes']):
     back_ = xb_ < (xb_.min() + xb_.max()) / 2 - 0.002                       # the ball's back half goes behind as a bowl (laid on the same sheet it would cancel the front's normals)
     G[_mb, 0] = np.where(back_, sheet(u_[_mb], v_[_mb]) - 0.016 - 0.008 * np.sqrt(np.clip(1 - r_ ** 2, 0, 1)),
                          sheet(u_[_mb], v_[_mb]) - EYE_SHEET_BACK + EYE_DOME * np.sqrt(np.clip(1 - r_ ** 2, 0, 1)) - 0.010 * np.clip(r_ - 1, 0, 1))
+    # the eye is open (T-D: almond eyes under full lids): the upper lid's edge lies over the ball above EYE_LID_AT of its half height, the lower lid's
+    # under EYE_LOW_LID_AT, each standing over the ball; between them the ball shows
+    hh_ = e_['half_height_m']
+    G[_mb, 0] += np.where(back_, 0, EYE_LID_OVER * ss(hh_ * (EYE_LID_AT - 0.09), hh_ * (EYE_LID_AT + 0.09), v_[_mb]) + 0.7 * EYE_LID_OVER * ss(hh_ * (EYE_LOW_LID_AT + 0.09), hh_ * (EYE_LOW_LID_AT - 0.09), v_[_mb]))
     y_up = e_['half_height_m'] * 0.95 * np.clip(1 - (u_ / (hw_ * 1.02)) ** 2, 0, 1) ** 0.6
     y_lo = -e_['half_height_m'] * 0.60 * np.clip(1 - (u_ / (hw_ * 1.02)) ** 2, 0, 1) ** 0.6
     span = (1 - ss(hw_ * 0.85, hw_ * 1.25, np.abs(u_))) * main * head_sel * (G[:, 0] > em[0] - 0.02)
@@ -1001,9 +1006,9 @@ G[:, 1] += m_w * (d_new - d_)
 G[:, 2] = cz + dzm * (1 + (MOUTH_NARROWER - 1) * m_w * np.exp(-0.5 * (d_ / 0.030) ** 2))
 dzm = G[:, 2] - cz; d_ = G[:, 1] - LIP_LINE_Y
 lens_ = np.clip(1 - (dzm / 0.058) ** 2, 0, 1) ** 0.7 * face_v
-lens_lo = np.clip(1 - (dzm / 0.041) ** 2, 0, 1) ** 0.8 * face_v                             # the lower lip is the shorter of the two
+lens_lo = np.clip(1 - (dzm / 0.046) ** 2, 0, 1) ** 0.8 * face_v                             # the lower lip is the shorter of the two
 bow_ = 1 - 0.30 * np.exp(-0.5 * (dzm / 0.008) ** 2) + 0.12 * np.exp(-0.5 * ((np.abs(dzm) - 0.017) / 0.009) ** 2)   # the upper lip's bow: a dip at the middle between two peaks
-G[:, 0] += lens_ * bow_ * LIP_UP_FULL * np.exp(-0.5 * ((d_ - 0.008) / 0.0065) ** 2) * (d_ > -0.001) + lens_lo * LIP_LOW_FULL * np.exp(-0.5 * ((d_ + 0.010) / 0.0075) ** 2) * (d_ < 0.001)
+G[:, 0] += lens_ * bow_ * LIP_UP_FULL * np.exp(-0.5 * ((d_ - 0.010) / 0.0080) ** 2) * (d_ > -0.001) + lens_lo * LIP_LOW_FULL * np.exp(-0.5 * ((d_ + 0.010) / 0.0075) ** 2) * (d_ < 0.001)
 G[:, 0] += face_v * CHIN_BALL * np.exp(-0.5 * (((d_ + 0.062) / 0.020) ** 2 + (dzm / 0.036) ** 2))
 G[:, 0] -= lens_lo * LIP_CREASE_IN * np.exp(-0.5 * ((d_ + 0.033) / 0.009) ** 2)                # the crease under the lower lip
 G[:, 0] -= MOUTH_CORNER_IN * face_v * np.exp(-0.5 * (((np.abs(dzm) - 0.062) / 0.012) ** 2 + (d_ / 0.012) ** 2))
