@@ -751,7 +751,7 @@ def k7_displace_robe(obj, me):
     # the upper arm so that no ledge forms. K7_HIP_K: the robe's swell at the hips (across and in depth), about 0.40 H.
     DELT_R, HIP_K = float(os.environ.get("K7_DELT_R", "0.0")) * H, float(os.environ.get("K7_HIP_K", "1.0"))
     if DELT_R > 0.0:
-        L0 = 0.098
+        L0 = float(os.environ.get("K7_DELT_L0", "0.098"))  # pass J, point 5: where the round begins (nearer the neck = a slope, no shelf)
         capv = [v for v in bm.verts if 0.70 < (v.co.z + 2.8) / H < 0.765 and (v.co.x - axx) * FDIR < ARM_D0]
         lmax = max(abs(v.co.y - cy) for v in capv) / H
         DELT_RD = float(os.environ.get("K7_DELT_RD", "0.0"))
@@ -976,6 +976,13 @@ def k7_displace_robe(obj, me):
             if mv != 0.0:
                 v.co.x += FDIR * FACE_J * mv * H * f_ * eye_out(lat, zl)
                 n3 += 1
+        if ev("K7_FJ_EASE_POST", "0") > 0.0:  # pass J: in gold the cheeks' fine creases read as streaks: the cheeks are eased once more after the lines
+            def w_post(v):
+                zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
+                nose = (1.0 - sm(0.015, 0.020, lat)) * sm(0.836, 0.842, zl)
+                lips = (1.0 - sm(0.024, 0.030, lat)) * sm(0.819, 0.823, zl) * (1.0 - sm(0.838, 0.842, zl))
+                return sm(0.797, 0.805, zl) * (1.0 - sm(0.860, 0.868, zl)) * (1.0 - sm(0.056, 0.066, lat)) * (1.0 - nose) * (1.0 - lips)
+            print("[king7] pass J: face: cheeks eased after the lines", ease(int(ev("K7_FJ_EASE_POST", "0")), w_post))
         if ev("K7_FJ_BEAUTY", "0") > 0.0:  # the triangles' diagonals are laid anew on the face's front (they streaked one cheek)
             fs = [f_ for f_ in bm.faces if all(v.index in front and front[v.index] > 0.0 for v in f_.verts)]
             es = list(set(e for f_ in fs for e in f_.edges if len(e.link_faces) == 2 and all(lf in set(fs) for lf in e.link_faces))) if len(fs) < 1 else None

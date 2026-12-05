@@ -68,13 +68,14 @@ mott = (0.6 * _noise(24) + 0.3 * _noise(80) + 0.1 * _noise(320)) * 2.0
 MOT = float(os.environ.get("K7_MOTTLE", "0.10"))
 wear = np.clip((ao - ao_bl) / 0.10, 0, 1) * (1 - near)
 gold = gold * (1 + MOT * mott[..., None] * (1 - near[..., None]))
-gold = gold * (1 - veil[..., None]) + AMBER[None, None, :] * rel[..., None] * veil[..., None]
-gold = gold * (1 + 0.05 * wear[..., None])
 bt = np.zeros_like(ao)
 _bt = float(os.environ.get("K7_BLOCKTOP", "0"))
 if _bt > 0.0 and os.path.exists(HM) and "btop" in np.load(HM):  # pass J, point 5: no dark blot on the block's top under the hem
     bt = _bt * np.asarray(Image.fromarray(np.load(HM)["btop"]).filter(ImageFilter.GaussianBlur(3))).astype(np.float64) / 255.0
     cg = cg * (1 - bt)
+    veil = veil * (1 - bt)
+gold = gold * (1 - veil[..., None]) + AMBER[None, None, :] * rel[..., None] * veil[..., None]
+gold = gold * (1 + 0.05 * wear[..., None])
 gold = gold * (1 - CREV * cg[..., None]) + PAT[None, None, :] * (CREV * cg[..., None])
 bs = np.zeros_like(ao)
 if os.path.exists(HM) and "base" in np.load(HM):  # pass E: the mound's foot darkens toward the plinth (dust and old patina where it stands)
