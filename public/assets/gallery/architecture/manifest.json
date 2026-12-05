@@ -22,8 +22,8 @@
     {
       "path": "public/assets/gallery/architecture/ceiling_crack.glb",
       "kind": "model",
-      "bytes": 3636,
-      "sha256": "c726284cf5e4fe955e44799c6b03dd2e218886667d48df1be3d56540aeb3a9f2"
+      "bytes": 12676,
+      "sha256": "628e0dc15cda19414d248b301d43d7a06ba5c93c5e6519b6b6fc537956771371"
     },
     {
       "path": "public/assets/gallery/architecture/cobweb.glb",
@@ -40,8 +40,8 @@
     {
       "path": "public/assets/gallery/architecture/floor.glb",
       "kind": "model",
-      "bytes": 221408,
-      "sha256": "9526eef2cafe6bca14f62c0098cc59b6e17f45c4ef61a4be925411c79a44f2d8"
+      "bytes": 293016,
+      "sha256": "21577002452ae63a4a4d652f0f5d1a4a049100ab6a5f59fe8b0b8a594a19da71"
     },
     {
       "path": "public/assets/gallery/architecture/king1/fires_left2_king1.json",
@@ -346,8 +346,8 @@
     {
       "path": "public/assets/gallery/architecture/pillar.glb",
       "kind": "model",
-      "bytes": 211364,
-      "sha256": "00fadc12375de4acfc4eeab8cddec37e36f60e7639079d102b714cecddb24280"
+      "bytes": 201944,
+      "sha256": "42ff8251a457650b0a8ce8aa2dc6fc8a937cf0471d42107583cff70b0900039d"
     },
     {
       "path": "public/assets/gallery/architecture/placement.json",
@@ -359,7 +359,7 @@
       "path": "public/assets/gallery/architecture/plinth.glb",
       "kind": "model",
       "bytes": 37392,
-      "sha256": "518f655d78eb46842040844cc4ed685d0eff77984f3849660f5466876573e132"
+      "sha256": "b07c92db8af8e4bed6c5f007a228a0f6d6087055e46237d55894ecaace048268"
     },
     {
       "path": "public/assets/gallery/architecture/plinth_broken.glb",
@@ -370,8 +370,8 @@
     {
       "path": "public/assets/gallery/architecture/sand.glb",
       "kind": "model",
-      "bytes": 714572,
-      "sha256": "c0052c1172057a75d128abddb5dfadfbe9b2d8488dce75abb8304f1c2a0e532c"
+      "bytes": 583368,
+      "sha256": "c751cfa7cc02a3d2057f4e4f17c8e38b88b35cef60562e757ed746f90ada96e1"
     },
     {
       "path": "public/assets/gallery/architecture/torch.glb",
