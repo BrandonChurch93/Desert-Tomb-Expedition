@@ -60,6 +60,7 @@ export interface GalleryBuildResult {
   readonly bay1Ready: Promise<LoadedGalleryBay1 | null>;
   readonly preloadAllLightLayers: () => Promise<void>;
   readonly markEnvDirty: () => void;
+  readonly prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
   readonly dispose: () => void;
 }
 
@@ -348,6 +349,9 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       await builtArch?.preloadAllLayers();
     },
     markEnvDirty: () => envCapture?.markDirty(),
+    prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
+      envCapture?.update(renderer, scene, camera);
+    },
     dispose: () => {
       disposed = true;
       builtBay1?.dispose();
