@@ -11,7 +11,7 @@
     "pack_2.png",
     "pack_3.png"
   ],
-  "cyclesSamples": 96,
+  "cyclesSamples": 64,
   "diffuseBounces": 8,
   "emitter": "flame",
   "indirectClamp": 12.0,
@@ -36,10 +36,10 @@
       "file": "pack_0.png",
       "channel": 0,
       "range": 12.0,
-      "mean": 0.042089,
-      "litShare": 0.2927,
-      "peakBeforeClip": 855.823,
-      "bakeSeconds": 137.1
+      "mean": 0.042077,
+      "litShare": 0.2926,
+      "peakBeforeClip": 445.71,
+      "bakeSeconds": 91.0
     },
     {
       "id": "torch_left_3",
@@ -53,10 +53,10 @@
       "file": "pack_0.png",
       "channel": 1,
       "range": 12.0,
-      "mean": 0.037327,
-      "litShare": 0.2852,
-      "peakBeforeClip": 941.63,
-      "bakeSeconds": 137.8
+      "mean": 0.034305,
+      "litShare": 0.2905,
+      "peakBeforeClip": 424.551,
+      "bakeSeconds": 93.7
     },
     {
       "id": "torch_left_4",
@@ -70,10 +70,10 @@
       "file": "pack_0.png",
       "channel": 2,
       "range": 12.0,
-      "mean": 0.03627,
-      "litShare": 0.2964,
-      "peakBeforeClip": 766.533,
-      "bakeSeconds": 136.8
+      "mean": 0.034601,
+      "litShare": 0.2956,
+      "peakBeforeClip": 424.637,
+      "bakeSeconds": 92.0
     },
     {
       "id": "torch_left_5",
@@ -87,10 +87,10 @@
       "file": "pack_1.png",
       "channel": 2,
       "range": 12.0,
-      "mean": 0.030965,
-      "litShare": 0.2205,
-      "peakBeforeClip": 202.625,
-      "bakeSeconds": 45.1
+      "mean": 0.037343,
+      "litShare": 0.2957,
+      "peakBeforeClip": 425.889,
+      "bakeSeconds": 94.3
     },
     {
       "id": "torch_left_6",
@@ -104,10 +104,10 @@
       "file": "pack_2.png",
       "channel": 0,
       "range": 12.0,
-      "mean": 0.031355,
-      "litShare": 0.2173,
-      "peakBeforeClip": 200.635,
-      "bakeSeconds": 45.1
+      "mean": 0.036097,
+      "litShare": 0.295,
+      "peakBeforeClip": 427.664,
+      "bakeSeconds": 94.6
     },
     {
       "id": "torch_left_7",
@@ -121,10 +121,10 @@
       "file": "pack_2.png",
       "channel": 1,
       "range": 12.0,
-      "mean": 0.031183,
-      "litShare": 0.2038,
-      "peakBeforeClip": 197.052,
-      "bakeSeconds": 45.5
+      "mean": 0.037358,
+      "litShare": 0.2938,
+      "peakBeforeClip": 428.248,
+      "bakeSeconds": 91.8
     },
     {
       "id": "torch_left_8",
@@ -138,10 +138,10 @@
       "file": "pack_3.png",
       "channel": 0,
       "range": 12.0,
-      "mean": 0.03156,
-      "litShare": 0.1799,
-      "peakBeforeClip": 202.549,
-      "bakeSeconds": 45.2
+      "mean": 0.038886,
+      "litShare": 0.2903,
+      "peakBeforeClip": 423.768,
+      "bakeSeconds": 91.6
     },
     {
       "id": "torch_left_9",
@@ -155,10 +155,10 @@
       "file": "pack_3.png",
       "channel": 1,
       "range": 12.0,
-      "mean": 0.035091,
-      "litShare": 0.1521,
-      "peakBeforeClip": 196.417,
-      "bakeSeconds": 45.2
+      "mean": 0.036598,
+      "litShare": 0.2849,
+      "peakBeforeClip": 423.573,
+      "bakeSeconds": 91.7
     },
     {
       "id": "torch_right_2",
@@ -172,10 +172,10 @@
       "file": "pack_0.png",
       "channel": 3,
       "range": 12.0,
-      "mean": 0.043354,
-      "litShare": 0.2952,
-      "peakBeforeClip": 637.184,
-      "bakeSeconds": 133.3
+      "mean": 0.041947,
+      "litShare": 0.2945,
+      "peakBeforeClip": 413.123,
+      "bakeSeconds": 88.7
     },
     {
       "id": "torch_right_3",
@@ -189,10 +189,10 @@
       "file": "pack_1.png",
       "channel": 0,
       "range": 12.0,
-      "mean": 0.037377,
-      "litShare": 0.298,
-      "peakBeforeClip": 935.658,
-      "bakeSeconds": 134.3
+      "mean": 0.035868,
+      "litShare": 0.2967,
+      "peakBeforeClip": 425.672,
+      "bakeSeconds": 91.0
     },
     {
       "id": "torch_right_4",
@@ -206,10 +206,10 @@
       "file": "pack_1.png",
       "channel": 1,
       "range": 12.0,
-      "mean": 0.037764,
-      "litShare": 0.2993,
-      "peakBeforeClip": 794.536,
-      "bakeSeconds": 133.5
+      "mean": 0.036476,
+      "litShare": 0.2978,
+      "peakBeforeClip": 412.147,
+      "bakeSeconds": 89.4
     },
     {
       "id": "torch_right_5",
@@ -223,10 +223,10 @@
       "file": "pack_1.png",
       "channel": 3,
       "range": 12.0,
-      "mean": 0.031157,
-      "litShare": 0.2202,
-      "peakBeforeClip": 193.184,
-      "bakeSeconds": 52.7
+      "mean": 0.039814,
+      "litShare": 0.2976,
+      "peakBeforeClip": 412.386,
+      "bakeSeconds": 91.2
     },
     {
       "id": "torch_right_6",
@@ -240,10 +240,10 @@
       "file": "pack_2.png",
       "channel": 2,
       "range": 12.0,
-      "mean": 0.031052,
-      "litShare": 0.2165,
-      "peakBeforeClip": 189.716,
-      "bakeSeconds": 45.1
+      "mean": 0.036604,
+      "litShare": 0.2964,
+      "peakBeforeClip": 428.205,
+      "bakeSeconds": 89.3
     },
     {
       "id": "torch_right_7",
@@ -257,10 +257,10 @@
       "file": "pack_2.png",
       "channel": 3,
       "range": 12.0,
-      "mean": 0.031058,
-      "litShare": 0.2037,
-      "peakBeforeClip": 194.775,
-      "bakeSeconds": 45.4
+      "mean": 0.036776,
+      "litShare": 0.2939,
+      "peakBeforeClip": 431.997,
+      "bakeSeconds": 90.4
     },
     {
       "id": "torch_right_8",
@@ -274,10 +274,10 @@
       "file": "pack_3.png",
       "channel": 2,
       "range": 12.0,
-      "mean": 0.031823,
-      "litShare": 0.1794,
-      "peakBeforeClip": 193.297,
-      "bakeSeconds": 45.4
+      "mean": 0.039098,
+      "litShare": 0.2903,
+      "peakBeforeClip": 421.3,
+      "bakeSeconds": 91.2
     },
     {
       "id": "torch_right_9",
@@ -291,10 +291,10 @@
       "file": "pack_3.png",
       "channel": 3,
       "range": 12.0,
-      "mean": 0.033489,
-      "litShare": 0.1515,
-      "peakBeforeClip": 190.228,
-      "bakeSeconds": 45.3
+      "mean": 0.036619,
+      "litShare": 0.2846,
+      "peakBeforeClip": 431.147,
+      "bakeSeconds": 88.5
     }
   ],
   "denoiser": "OpenImageDenoise (Blender 4.5.17 LTS compositor HDR)"
