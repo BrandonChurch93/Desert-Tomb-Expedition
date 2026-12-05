@@ -256,8 +256,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",
       "kind": "map albedo",
-      "bytes": 1907857,
-      "sha256": "a38a5216bc91c9c6c3029549f76203ebb8b0f54948768ccbad883d30d8b991b9"
+      "bytes": 1866129,
+      "sha256": "d33c1187fdf4d630efc39c08df67978274e5f9aaa41f879947b4cf4dcf6f96a9"
     },
     {
       "path": "public/assets/gallery/architecture/maps/pillar_normal.png",
@@ -328,8 +328,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_albedo.png",
       "kind": "map albedo",
-      "bytes": 356857,
-      "sha256": "e1087d1e45f0863a8c85fd03a906d4275dc61eb0e8e45fc5a8703a1ab8a9dcb6"
+      "bytes": 360964,
+      "sha256": "8208ad5ac0789eb1587ffd798c5012aa663100c4ce705e471d3e475e9400e738"
     },
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_normal.png",
