@@ -1739,7 +1739,8 @@ export class Engine {
       this.scene.add(fill.target);
       this.campClayFill = fill;
       this.scene.background = new THREE.Color(0xdcdcdc);
-      this.scene.fog = null;
+      // the clay shows the camp's own forms: what stands farther than 105 m (the far horizon's mesas) fades into the grey sky
+      this.scene.fog = new THREE.Fog(0xdcdcdc, 80, 105);
     }
     if (view === 'camp.zero' && unit) {
       // every light that is not a fire to 0: the unit's sun and sky, and any other sun, sky or ambient in the scene

@@ -12,11 +12,11 @@ import * as THREE from 'three';
  */
 export const CAMP_LOOK_TOOL_POSE = {
   // head on the left end's rim and out over it, shaft down in the straw
-  torch: { at: [-0.123, 0.155, -0.007], turn: [0, 0.271, 1.424] },
+  torch: { at: [-0.124, 0.136, 0.0], turn: [0, 0.26, 1.385] },
   // beside the torch, nearer the walker, its hooked end over the rim by the corner
-  prybar: { at: [-0.306, 0.167, 0.192], turn: [0, 0.29, 1.45] },
+  prybar: { at: [-0.306, 0.137, 0.2], turn: [0, 0.257, 1.38] },
   // on its edge in the straw, leaning back against the far boards
-  disc: { at: [0.3, 0.235, -0.12], turn: [-0.6, 0, 0] },
+  disc: { at: [0.3, 0.215, -0.12], turn: [-0.6, 0, 0] },
 } as const;
 
 export const CAMP_LOOK = {

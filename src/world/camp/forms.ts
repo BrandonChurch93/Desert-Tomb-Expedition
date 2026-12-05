@@ -120,7 +120,7 @@ export const CAMP_CLIFF_FORM = {
   /** the open fissures between the masses */
   cleftWidthM: [0.5, 1.5] as const,
   /** fissures inside a mass */
-  fissureWidthM: [0.35, 0.8] as const,
+  fissureWidthM: [0.6, 1.2] as const,
   fissureDepthM: [0.8, 2.6] as const,
   benchesEach: [1, 3] as const,
   benchBackM: [0.5, 1.8] as const,
@@ -135,8 +135,8 @@ export const CAMP_CLIFF_FORM = {
   /** above the right cliff's top line the masses' surface folds back this far behind the face */
   endFoldBackM: 3.0,
   fallenBlocks: 90,
-  colStepM: 0.22,
-  rowStepM: 0.34,
+  colStepM: 0.16,
+  rowStepM: 0.3,
 } as const;
 
 /**
@@ -148,8 +148,15 @@ export const CAMP_CLIFF_FORM = {
  */
 export const CAMP_CLIFF_END = {
   profile: [
-    [19.3, 30.0],
-    [19.55, 10.4],
+    // above the frame of `camp.test` (free of the picture): the shoulder steps up and back to the cliff's full height
+    [15.0, 30.0],
+    [15.7, 24.5],
+    [17.0, 22.6],
+    [17.6, 17.4],
+    [18.8, 15.6],
+    [19.55, 12.2],
+    // inside the frame: S01's edge
+    [19.85, 10.4],
     [20.3, 8.1],
     [20.8, 6.1],
     [21.8, 5.0],
@@ -163,7 +170,10 @@ export const CAMP_CLIFF_END = {
   boxEndM: 33.25,
   drawnEndM: 27.4,
   /** the loaded cliff's own triangles are left undrawn from here on (the masses stand before all of it) */
-  loadedCutFromM: 18.4,
+  loadedCutFromM: 13.8,
+  /** from here to the end the masses stand this far before the loaded cliff's line and no farther (their front then lies 5 m out of the face, where the top line was cast) */
+  shallowFromM: [12.5, 16.0] as const,
+  shallowDepthM: 1.3,
 } as const;
 
 /** Height of the drawn rock's top over the sand, at a place along the mouth face (side -1 left of the gap, 1 right). */
@@ -265,7 +275,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         }
         const alcove: [number, number, number, number, number] | null = rnd() < C.alcoveShare ? [range(0.2, 0.9), range(1.9, 3.6), range(0.6, 1.5), range(0, 0.4), range(0.6, 1)] : null;
         if (rnd() < share) {
-          list.push({ a: s, w, p, top, id, round: range(0.1, 0.42), lean: range(-0.03, 0.03), slant: range(-0.5, 0.5), tone: rnd(), benches, fissures, alcove, cw: range(0.9, 2.1), ch: range(1.4, 3.8) });
+          list.push({ a: s, w, p, top, id, round: range(0.1, 0.42), lean: range(-0.03, 0.03), slant: range(-0.3, 0.3), tone: rnd(), benches, fissures, alcove, cw: range(0.9, 2.1), ch: range(1.4, 3.8) });
         }
         id++;
         k++;
@@ -284,7 +294,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
           const sw = sAbs + t.lean * hy + 0.7 * (fbm(hy * 0.22 + t.id * 1.7, t.id * 0.31, seed + 33) - 0.5);
           if (sw < t.a || sw > t.a + t.w) continue;
           const u = (sw - t.a) / t.w;
-          const e = Math.max(0.25 / t.w, t.round);
+          const e = Math.max(0.55 / t.w, t.round);
           const q = Math.sqrt(sstep(0, e, u) * sstep(0, e, 1 - u));
           let body = t.p * (1 + t.slant * (u - 0.5));
           // benches: the rock steps back above each; just under it the rock hangs out over what lies below
@@ -303,17 +313,18 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
           // upright fissures that wander, each over a part of the height
           let fis = 0;
           for (const f of t.fissures) {
-            const sf = t.a + f.u * t.w + 0.3 * Math.sin(hy * 0.33 + f.ph) + 0.35 * (vnoise(hy * 0.7, t.id + f.ph, seed + 47) - 0.5);
+            const sf = t.a + f.u * t.w + 0.3 * Math.sin(hy * 0.33 + f.ph) + 0.3 * (vnoise(hy * 0.3, t.id + f.ph, seed + 47) - 0.5);
             const dd = Math.abs(sAbs - sf);
             if (dd > f.w) continue;
-            fis = Math.max(fis, f.d * (1 - sstep(0.25 * f.w, f.w, dd)) * sstep(f.h0, f.h0 + 1.2, hy) * (1 - sstep(f.h1 - 2.5, f.h1, hy)));
+            fis = Math.max(fis, f.d * (1 - sstep(0.08 * f.w, f.w, dd)) * sstep(f.h0, f.h0 + 1.2, hy) * (1 - sstep(f.h1 - 2.5, f.h1, hy)));
           }
           body -= fis;
           // weathering: upright flutes, broken blocks of the mass's own size, small roughness
-          body += 0.8 * (fbm(sAbs * 0.55 + side * 13, hy * 0.11, seed + 31) - 0.5);
-          body += 0.5 * (fbm(sAbs * 1.5 + t.id, hy * 0.07, seed + 55) - 0.5);
+          body += 0.55 * (vnoise(sAbs * 0.55 + side * 13, hy * 0.11, seed + 31) - 0.5) + 0.25 * (vnoise(sAbs * 1.1 + 7.1, hy * 0.2 + 3.3, seed + 36) - 0.5);
+          body += 1.7 * (fbm(sAbs * 0.24 + t.id * 0.7, hy * 0.2, seed + 49) - 0.5);
+          body += 0.34 * (vnoise(sAbs * 1.05 + t.id, hy * 0.07, seed + 55) - 0.5);
           body -= 0.5 * Math.abs(fbm(sAbs / t.cw, hy / t.ch, seed + 53) - 0.5) * 2;
-          body += 0.1 * (vnoise(sAbs * 2.3, hy * 2.1, seed + 37) - 0.5);
+          body += 0.07 * (vnoise(sAbs * 0.9, hy * 0.8, seed + 37) - 0.5);
           // the lower buttresses end in broken, sloping tops
           const tp = t.top + 1.6 * (fbm(sAbs * 0.5, t.id, seed + 39) - 0.5) - 1.2 * Math.abs(u - 0.5);
           const topped = 1 - sstep(tp - 1.3, tp, hy);
@@ -334,15 +345,12 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       const front = Math.max(best, talus);
       let p = 0.14 + (C.standOutM + front) * clear;
       let open = 0.22 + 0.78 * Math.min(1, talus > best ? 0.9 : bestOpen);
-      // the right cliff's drawn rock ends: above its top line the surface folds back into the cliff
-      const top = campCliffTopAt(side, sAbs);
-      if (top < F.heightM) {
-        const over = sstep(top - 0.55, top + 0.05, hy + 0.5 * (vnoise(sAbs * 1.3, 7, seed + 65) - 0.5));
-        // near its end the rock is a low, rounded shoulder: less deep, so its edge stands where the picture has it
-        const low = sstep(CAMP_CLIFF_END.profile[1][0], CAMP_CLIFF_END.drawnEndM, sAbs);
-        p = 0.14 + (C.standOutM + front * (1 - 0.55 * low)) * clear;
-        p = p + (-C.endFoldBackM - p) * over;
-        open = Math.max(open, 0.8 * over);
+      // toward the right cliff's drawn end
+      if (side > 0 && sAbs > CAMP_CLIFF_END.shallowFromM[0]) {
+        // toward its end the rock stands less deep, so that its edge lies where the picture has it
+        const sh = sstep(CAMP_CLIFF_END.shallowFromM[0], CAMP_CLIFF_END.shallowFromM[1], sAbs);
+        const frontEnd = front + (Math.min(front, CAMP_CLIFF_END.shallowDepthM + 0.35 * (front - best)) - front) * sh;
+        p = 0.14 + (C.standOutM + frontEnd) * clear;
       }
       return { p, open, tone };
     };
@@ -359,10 +367,18 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       pts.push([]);
       opn.push([]);
       tns.push([]);
+      // the right cliff's drawn rock ends at its top line: there the surface turns into a top that runs back into the cliff
+      const ends = side > 0 && cols[i] > CAMP_CLIFF_END.shallowFromM[0];
+      const top = ends ? tops[i] + 0.45 * (vnoise(cols[i] * 1.3, 7, seed + 65) - 0.5) * Math.min(1, tops[i]) : Infinity;
       for (let j = 0; j < rows.length; j++) {
-        const r = shape(cols[i], rows[j]);
+        const hy = Math.min(rows[j], top);
+        const r = shape(cols[i], hy);
         const sx = side * cols[i];
-        pts[i].push([F.gap[0] + F.along[0] * sx + F.out[0] * r.p, floorY + rows[j], F.gap[1] + F.along[1] * sx + F.out[1] * r.p]);
+        if (rows[j] > top) {
+          r.p = Math.max(-C.endFoldBackM, r.p - 0.25 - (rows[j] - top) * 1.6);
+          r.open = Math.max(r.open, 0.85);
+        }
+        pts[i].push([F.gap[0] + F.along[0] * sx + F.out[0] * r.p, floorY + hy, F.gap[1] + F.along[1] * sx + F.out[1] * r.p]);
         opn[i].push(Math.min(1, r.open));
         tns[i].push(r.tone);
       }
@@ -397,7 +413,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       if (topHere <= 0.01) continue;
       for (let j = 0; j + 1 < rows.length; j++) {
         // nothing is drawn above the rock's top line
-        if (rows[j] > topHere + 0.9) break;
+        if (rows[j] > topHere + 4.2) break;
         const A = [i, j] as const;
         const B = [i + 1, j] as const;
         const Cc = [i + 1, j + 1] as const;
@@ -484,8 +500,8 @@ export function cutCampCliffEnd(geometry: THREE.BufferGeometry, matrixWorld: THR
 /** Dunes: [centre x, centre z, length along the crest, width along the wind, height, the way the slip face looks (degrees in x/z)]. */
 export const CAMP_DUNES: readonly (readonly [number, number, number, number, number, number])[] = [
   // behind the table and to the right: long crests one behind the other, out to the right cliff's foot and past its end
-  [24.1, 32.0, 24, 9.0, 2.4, 75],
-  [26.6, 21.7, 22, 8.0, 3.0, 65],
+  [24.1, 32.0, 24, 9.0, 1.9, 75],
+  [26.6, 21.7, 22, 8.0, 2.3, 65],
   [38.2, 29.5, 20, 8.0, 2.2, 80],
   [31.1, 12.4, 26, 10.0, 3.4, 60],
   [24.6, 41.4, 13, 5.5, 1.1, 95],
@@ -507,8 +523,8 @@ export function buildCampDunes(seed: number): THREE.BufferGeometry {
   const floorY = CAMP_BOUNDS.floorLevel;
   const pos: number[] = [];
   const idx: number[] = [];
-  const nu = 56;
-  const nv = 28;
+  const nu = 64;
+  const nv = 48;
   CAMP_DUNES.forEach(([cx, cz, len, wid, hgt, leeDeg], di) => {
     const lee = [Math.cos(leeDeg * DEG2RAD), Math.sin(leeDeg * DEG2RAD)];
     const crest = [-lee[1], lee[0]];
@@ -525,7 +541,7 @@ export function buildCampDunes(seed: number): THREE.BufferGeometry {
           const k = Math.max(0, (vv + 1) / (vc + 1));
           h = Math.pow(k, 1.7) * (1 - 0.12 * (1 - k));
         } else {
-          h = 1 - sstep(0, 0.36, vv - vc);
+          h = 1 - sstep(-0.03, 0.36, vv - vc);
         }
         const edge = sstep(0, 0.12, 1 - Math.abs(vv)) * sstep(0, 0.1, 1 - Math.abs(u));
         const y = hgt * env * h * edge + 0.03 * (fbm(u * 6 + di, vv * 6, seed + 71) - 0.5) * env;

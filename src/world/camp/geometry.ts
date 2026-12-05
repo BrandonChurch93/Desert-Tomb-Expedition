@@ -687,47 +687,61 @@ export function buildCratesAndCansGeometry(
     const inW = w - 2 * (inset + wallT) - 0.01;
     const inD = d - 2 * (inset + wallT) - 0.01;
     strawParts.push({
-      geometry: new THREE.BoxGeometry(inW, h * 0.56, inD),
-      matrix: toWorld(makeTransform(0, -0.02, 0)),
+      geometry: new THREE.BoxGeometry(inW, 0.19, inD),
+      matrix: toWorld(makeTransform(0, -0.037, 0)),
     });
-    for (let i = 0; i < 300; i++) {
-      const sx = stream.range(-0.5, 0.5);
-      const sz = stream.range(-0.5, 0.5);
-      // how near the boards (0 in the middle, 1 at a wall)
-      const edge = Math.pow(Math.max(Math.abs(sx), Math.abs(sz)) * 2, 2.2);
-      const len = stream.range(0.1, 0.3);
+    // the bed: low under the tools, heaped toward the boards up to the rim
+    const bedTop = (ux: number, uz: number): number => {
+      const edge = Math.pow(Math.max(Math.abs(ux), Math.abs(uz)), 2.6);
+      return 0.062 + 0.078 * edge + 0.012 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1);
+    };
+    {
+      const nx = 22;
+      const nz = 12;
+      const bed = new THREE.PlaneGeometry(inW, inD, nx, nz);
+      bed.rotateX(-Math.PI / 2);
+      const bp = bed.getAttribute('position');
+      for (let i = 0; i < bp.count; i++) bp.setY(i, bedTop((bp.getX(i) / inW) * 2, (bp.getZ(i) / inD) * 2));
+      bed.computeVertexNormals();
+      strawParts.push({ geometry: bed, matrix: toWorld(makeTransform(0, 0, 0)) });
+    }
+    for (let i = 0; i < 240; i++) {
+      const sx = stream.range(-1, 1);
+      const sz = stream.range(-1, 1);
+      const edge = Math.pow(Math.max(Math.abs(sx), Math.abs(sz)), 2.6);
+      const len = stream.range(0.06, 0.2);
       strawParts.push({
-        geometry: new THREE.BoxGeometry(len, 0.006, stream.range(0.006, 0.012)),
-        matrix: toWorld(makeTransform(sx * (inW - 0.04), 0.066 + 0.075 * edge + stream.range(0, 0.02 + 0.03 * edge), sz * (inD - 0.04), stream.range(-0.3, 0.3) * (0.3 + edge), stream.range(0, Math.PI), stream.range(-0.35, 0.35) * (0.3 + edge))),
+        geometry: new THREE.BoxGeometry(len, 0.004, stream.range(0.004, 0.008)),
+        matrix: toWorld(makeTransform(sx * (inW * 0.5 - 0.03), bedTop(sx, sz) + 0.004 + stream.range(0, 0.012), sz * (inD * 0.5 - 0.03), stream.range(-0.15, 0.15), stream.range(0, Math.PI), stream.range(-0.12, 0.12) * (1 + edge))),
       });
     }
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 44; i++) {
       // over the rim: laid across the rim board, their outer ends drooping
       const onLong = stream.next() < 0.65;
       const sign = stream.next() < 0.5 ? -1 : 1;
       const t = stream.range(-0.46, 0.46);
-      const len = stream.range(0.12, 0.26);
-      const droop = stream.range(0.15, 0.75);
-      const px = onLong ? t * w : sign * (w * 0.5 - 0.02 + stream.range(0, 0.04));
-      const pz = onLong ? sign * (d * 0.5 - 0.02 + stream.range(0, 0.04)) : t * d;
+      const len = stream.range(0.07, 0.15);
+      const droop = stream.range(0.1, 0.5);
+      const px = onLong ? t * w : sign * (w * 0.5 - 0.035 + stream.range(0, 0.03));
+      const pz = onLong ? sign * (d * 0.5 - 0.035 + stream.range(0, 0.03)) : t * d;
       // the stalk's length lies along local x: turned to point outward, then tipped down
-      const yaw = (onLong ? (sign > 0 ? -Math.PI / 2 : Math.PI / 2) : sign > 0 ? 0 : Math.PI) + stream.range(-0.6, 0.6);
+      const yaw = (onLong ? (sign > 0 ? -Math.PI / 2 : Math.PI / 2) : sign > 0 ? 0 : Math.PI) + stream.range(-0.7, 0.7);
       const local = new THREE.Matrix4().compose(
-        new THREE.Vector3(px, h * 0.5 + 0.004 + stream.range(0, 0.02) - 0.02 * droop, pz),
+        new THREE.Vector3(px, h * 0.5 + 0.004 + stream.range(0, 0.008) - 0.015 * droop, pz),
         new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, -droop, 'YXZ')),
         new THREE.Vector3(1, 1, 1),
       );
-      strawParts.push({ geometry: new THREE.BoxGeometry(len, 0.006, stream.range(0.006, 0.011)), matrix: toWorld(local) });
+      strawParts.push({ geometry: new THREE.BoxGeometry(len, 0.004, stream.range(0.004, 0.008)), matrix: toWorld(local) });
     }
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 16; i++) {
       // fallen on the sand round the crate
       const ang = stream.range(0, Math.PI * 2);
-      const r = stream.range(0.05, 0.4);
+      const r = stream.range(0.03, 0.22);
       const px = Math.cos(ang) * (w * 0.5 + r);
       const pz = Math.sin(ang) * (d * 0.5 + r);
       strawParts.push({
-        geometry: new THREE.BoxGeometry(stream.range(0.1, 0.24), 0.006, 0.008),
-        matrix: toWorld(makeTransform(px, -h * 0.5 + 0.006, pz, 0, stream.range(0, Math.PI), stream.range(-0.08, 0.08))),
+        geometry: new THREE.BoxGeometry(stream.range(0.06, 0.14), 0.004, 0.006),
+        matrix: toWorld(makeTransform(px, -h * 0.5 + 0.004, pz, 0, stream.range(0, Math.PI), stream.range(-0.05, 0.05))),
       });
     }
     // The three tools (torch, pry bar, sun disc) are placed as single interactive pickup meshes
