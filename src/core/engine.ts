@@ -1,6 +1,7 @@
 // The engine of the scaffold: one renderer (the SDK's, with its own loop stopped and stepped by hand), one scene,
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
+import layoutData from '../../world/layout.json';
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
 import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blenderAssets';
@@ -14,7 +15,7 @@ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '.
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
-import type { RoomVisibility } from '../scene/roomCulling';
+import { createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
@@ -125,9 +126,9 @@ export const KEYROOM_TEST_CEILING_DROP_M = 0.7;
 /** Exact Area 7 cameras from world/layout.json for Phase 3 Review Stop 1. */
 export const PHASE3_GALLERY_CAMERAS = {
   'gallery.look': {
-    p: [0.047, -1.911, -70.048] as readonly [number, number, number],
-    lookAt: [-0.011, -1.001, -80.006] as readonly [number, number, number],
-    vfovDeg: 56.35,
+    p: [0.0, -2.014, -71.277] as readonly [number, number, number],
+    lookAt: [0.0, -0.918, -81.217] as readonly [number, number, number],
+    vfovDeg: 61.84,
   },
   'gallery.test': {
     p: [-0.023, -1.479, -70.308] as readonly [number, number, number],
@@ -178,6 +179,67 @@ export const BURIAL_WALKER_CAMERA = {
 
 export const PHASE3_CARRIED_TORCH_OFFSET: readonly [number, number, number] = [-0.35, 0.15, -0.55];
 export const PHASE3_STILL_TICK = 120;
+
+const GALLERY_KING_FRONT_FILL = 1210 / 1530;
+const GALLERY_KING_FRONT_FOV_DEG = 50;
+
+/**
+ * Level straight-ahead camera for any named gallery king (`king1`..`king8`), derived from
+ * `world/layout.json` and the live scene object's world bounding box (no layout numbers typed in).
+ */
+export function galleryKingFrontCamera(
+  kingId: string,
+  scene?: THREE.Object3D | null,
+): { eye: [number, number, number]; target: [number, number, number]; fov: number } {
+  const numMatch = /^king(\d+)$/i.exec(kingId.trim());
+  if (!numMatch) throw new Error(`galleryKingFrontCamera: unknown king id "${kingId}"`);
+  const kingNum = Number(numMatch[1]);
+  const areas = (layoutData as unknown as {
+    areas: Array<{
+      unit?: string;
+      solids: Array<{
+        name: string;
+        kind?: string;
+        centre: [number, number, number];
+        size: [number, number, number];
+      }>;
+    }>;
+  }).areas;
+  const galleryArea = areas.find((a) => a.unit === 'gallery');
+  if (!galleryArea) throw new Error('galleryKingFrontCamera: gallery area missing from world/layout.json');
+  const floorSolid = galleryArea.solids.find((s) => s.kind === 'floor');
+  if (!floorSolid) throw new Error('galleryKingFrontCamera: gallery floor missing from world/layout.json');
+  const aisleCentreX = floorSolid.centre[0];
+  const kingPattern = new RegExp(`:\\s*King\\s+${kingNum}\\b`);
+  const kingSolid = galleryArea.solids.find((s) => s.kind === 'statue' && kingPattern.test(s.name));
+  if (!kingSolid) throw new Error(`galleryKingFrontCamera: King ${kingNum} missing from world/layout.json`);
+
+  let midX = kingSolid.centre[0];
+  let midY = kingSolid.centre[1];
+  let midZ = kingSolid.centre[2];
+  let height = kingSolid.size[1];
+
+  const key = `king${kingNum}`;
+  const kingObj = scene?.getObjectByName(`gallery_built_${key}`) ?? scene?.getObjectByName(`bay1_${key}`) ?? null;
+  if (kingObj) {
+    kingObj.updateWorldMatrix(true, true);
+    const box = new THREE.Box3().setFromObject(kingObj);
+    if (!box.isEmpty()) {
+      midX = (box.min.x + box.max.x) * 0.5;
+      midY = (box.min.y + box.max.y) * 0.5;
+      midZ = (box.min.z + box.max.z) * 0.5;
+      height = box.max.y - box.min.y;
+    }
+  }
+
+  const facingX = midX >= aisleCentreX ? -1 : 1;
+  const distance = height / (2 * GALLERY_KING_FRONT_FILL * Math.tan((GALLERY_KING_FRONT_FOV_DEG * Math.PI) / 360));
+  return {
+    eye: [midX + facingX * distance, midY, midZ],
+    target: [midX, midY, midZ],
+    fov: GALLERY_KING_FRONT_FOV_DEG,
+  };
+}
 
 export interface FrameResult {
   width: number;
@@ -308,8 +370,14 @@ export class Engine {
       this.blockout = new BlockoutScene(this.seed);
       this.scene.add(this.blockout.root);
       // Rooms that cannot be seen from where the eye stands are left out of the drawing (lights stay).
+      // Track nested renders (e.g. a CubeCamera capture fired mid-frame) so the outer camera's culling is restored
+      // immediately when the inner render finishes, before the outer pass draws its remaining meshes.
+      const roomCullStack = createRoomCullStack<THREE.Camera>((camera) => this.cullRoomsFor(camera));
       this.scene.onBeforeRender = (_renderer, _scene, camera) => {
-        this.cullRoomsFor(camera);
+        roomCullStack.onBeforeRender(camera);
+      };
+      this.scene.onAfterRender = () => {
+        roomCullStack.onAfterRender();
       };
       this.camera.near = 0.05; this.camera.far = 360;
       this.sampler.exposure = 1.0;
@@ -2061,6 +2129,14 @@ export class Engine {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');
         this.setCamera([-0.90, -1.75, -74.50], [3.65, -0.95, -75.40], 50.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'gallery.king7.front') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        const cam = galleryKingFrontCamera('king7', this.blockout?.root ?? this.scene);
+        this.setCamera(cam.eye, cam.target, cam.fov);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
