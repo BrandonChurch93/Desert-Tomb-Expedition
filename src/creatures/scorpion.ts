@@ -38,8 +38,8 @@ export const WALKER_FIGHT_POS: readonly [number, number, number] = [0, GALLERY_F
 export const WALKER_BODY_RADIUS_M = showcaseConfig.walk.bodyWidthM * 0.5; // 0.2 m
 export const SCORPION_BODY_LENGTH_M = 3.0;
 export const SCORPION_HIP_HEIGHT_M = 0.46;
-export const SCORPION_FEMUR_LENGTH_M = 1.48;
-export const SCORPION_TIBIA_LENGTH_M = 1.98;
+export const SCORPION_FEMUR_LENGTH_M = 1.62;
+export const SCORPION_TIBIA_LENGTH_M = 1.88;
 export const SCORPION_FIGHT_FLOOR_POS: readonly [number, number, number] = [
   SCORPION_FIGHT_POS[0],
   GALLERY_FLOOR_Y,
@@ -361,9 +361,9 @@ export class ScorpionRig {
     };
     this.chelicerae = [makeChelicera(-1, 'L'), makeChelicera(1, 'R')];
 
-    // 4. Smoothly rounded metasoma tail flowing in one C-arch + teardrop venom bulb & long curved needle sting (Round 17 Clay 4 S09)
-    const segLengths = [0.80, 0.84, 0.86, 0.82, 0.74, 0.56];
-    const segRadii = [0.36, 0.35, 0.34, 0.32, 0.28, 0.36];
+    // 4. Smoothly rounded metasoma tail flowing in a sweeping C-arch + massive teardrop venom bulb & downward needle sting (Round 17 Clay 5 S09)
+    const segLengths = [0.84, 0.88, 0.90, 0.86, 0.78, 0.62];
+    const segRadii = [0.42, 0.39, 0.36, 0.32, 0.27, 0.48];
     let parentTail: THREE.Object3D = this.bodyGroup;
     for (let i = 0; i < segLengths.length; i++) {
       const segGroup = new THREE.Group();
@@ -467,9 +467,9 @@ export class ScorpionRig {
     const sharedTibiaGeo = buildLegTibiaGeometry(SCORPION_TIBIA_LENGTH_M);
     this.disposables.push(sharedFemurGeo, sharedTibiaGeo);
 
-    const hipZ = [0.54, 0.10, -0.34, -0.78];
-    const restFootZ = [1.02, 0.30, -0.42, -1.18];
-    const restFootXMag = [2.62, 2.38, 2.26, 2.48];
+    const hipZ = [0.64, 0.14, -0.36, -0.84];
+    const restFootZ = [1.56, 0.62, -0.32, -1.24];
+    const restFootXMag = [2.65, 3.12, 2.98, 2.52];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
@@ -1111,10 +1111,10 @@ export class ScorpionRig {
 
   private applyTailAndClawsPose(t: number): void {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.06;
-    // 5 smoothly rounded metasoma segments flowing in a 3/4 lateral C-arch (Round 17 Clay 4 S09):
-    const perSegWeights = [-0.22, 0.06, 0.36, 0.72, 0.92, 0.82];
-    const organicYaws = [-0.08, -0.06, 0.06, 0.14, 0.12, 0.04];
-    const organicRolls = [-0.22, -0.10, 0.16, 0.30, 0.22, 0.08];
+    // 5 smoothly rounded metasoma segments flowing in a sweeping 3/4 lateral C-arch (Round 17 Clay 5 S09):
+    const perSegWeights = [-0.16, 0.08, 0.36, 0.72, 1.04, 1.06];
+    const organicYaws = [-0.10, -0.06, -0.10, -0.20, -0.18, -0.06];
+    const organicRolls = [-0.44, -0.24, 0.14, 0.38, 0.34, 0.14];
     const alive = this.action === 'fall' ? 0 : 1;
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];

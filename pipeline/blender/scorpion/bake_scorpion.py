@@ -150,23 +150,23 @@ def build_chitin_material(
         nt.links.new(pit_dimple.outputs["Result"], bump.inputs["Height"])
         nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # Clean jet-black obsidian chitin base albedo (Round 17 S09: true obsidian black, NOT gunmetal!)
+    # Deep obsidian-black chitin base albedo tuned for S09 body-box Lab guard (rich black satin, NOT flat gunmetal, NOT crushed <L*10)
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.0028, 0.0030, 0.0035, 1.0)
-    base_mix.inputs[7].default_value = (0.0062, 0.0065, 0.0074, 1.0)
+    base_mix.inputs[6].default_value = (0.0105, 0.0098, 0.0096, 1.0)
+    base_mix.inputs[7].default_value = (0.0210, 0.0190, 0.0178, 1.0)
     nt.links.new(noise_macro.outputs["Fac"], base_mix.inputs[0])
 
-    # Subtle dark-charcoal edge highlight so sharp plate rims stay black yet catch firelight cleanly
+    # Subtle warm-charcoal edge highlight so plate rims stay dark yet catch firelight cleanly
     edge_scale = nt.nodes.new("ShaderNodeMath")
     edge_scale.operation = "MULTIPLY"
     edge_scale.use_clamp = True
     nt.links.new(edge_ramp.outputs["Color"], edge_scale.inputs[0])
-    edge_scale.inputs[1].default_value = 0.28
+    edge_scale.inputs[1].default_value = 0.34
 
     ridge_mix = nt.nodes.new("ShaderNodeMix")
     ridge_mix.data_type = "RGBA"
-    ridge_mix.inputs[7].default_value = (0.014, 0.015, 0.017, 1.0)
+    ridge_mix.inputs[7].default_value = (0.036, 0.032, 0.028, 1.0)
     nt.links.new(edge_scale.outputs["Value"], ridge_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], ridge_mix.inputs[6])
 
@@ -199,15 +199,15 @@ def build_chitin_material(
         nt.links.new(sep_n.outputs["Z"], up_mask.inputs["Value"])
 
         dust_noise = nt.nodes.new("ShaderNodeTexNoise")
-        dust_noise.inputs["Scale"].default_value = 4.6
-        dust_noise.inputs["Detail"].default_value = 6.0
-        dust_noise.inputs["Roughness"].default_value = 0.62
+        dust_noise.inputs["Scale"].default_value = 7.8
+        dust_noise.inputs["Detail"].default_value = 8.0
+        dust_noise.inputs["Roughness"].default_value = 0.68
         nt.links.new(texcoord.outputs["Object"], dust_noise.inputs["Vector"])
 
         dust_ramp = nt.nodes.new("ShaderNodeValToRGB")
-        dust_ramp.color_ramp.elements[0].position = 0.36
+        dust_ramp.color_ramp.elements[0].position = 0.40
         dust_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-        dust_ramp.color_ramp.elements[1].position = 0.64
+        dust_ramp.color_ramp.elements[1].position = 0.68
         dust_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
         nt.links.new(dust_noise.outputs["Fac"], dust_ramp.inputs["Fac"])
 
@@ -226,8 +226,8 @@ def build_chitin_material(
 
         dust_mix = nt.nodes.new("ShaderNodeMix")
         dust_mix.data_type = "RGBA"
-        # Pale dusty warm-grey matching S09's upward-facing dust patches
-        dust_mix.inputs[7].default_value = (0.145, 0.132, 0.118, 1.0)
+        # Subtle pale desert dust settled on upward-facing plates matching S09
+        dust_mix.inputs[7].default_value = (0.220, 0.195, 0.165, 1.0)
         nt.links.new(dust_fac_out, dust_mix.inputs[0])
         nt.links.new(final_color_out, dust_mix.inputs[6])
         final_color_out = dust_mix.outputs[2]
