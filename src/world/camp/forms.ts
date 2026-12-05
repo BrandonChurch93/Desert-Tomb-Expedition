@@ -1266,7 +1266,8 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     const x = tie[0] + Math.sin(a) * r + 0.05 * v;
     const y = tie[1] + (-halfH - 0.02 - tie[1]) * v;
     const z = halfD + tie[2] - 0.04 + Math.cos(a) * r * 0.75;
-    curtainShade.push(1 - 0.36 * (0.5 - 0.5 * wave));
+    // (round 13) the cord that ties the flap back: a dark band round the bunch's neck
+    curtainShade.push(v < 0.16 ? 0.3 : 1 - 0.36 * (0.5 - 0.5 * wave));
     return [x, y, z];
   });
   // the rest of the right flap that stays hanging from the eave corner outside the tie
