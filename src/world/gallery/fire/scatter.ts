@@ -44,11 +44,10 @@ export const GALLERY_SCATTER = {
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
   rayGain: 48.0,
   rayLengthM: 5.2,
-  /** The rays' slant below level, as a tangent. LOOK's left rays 51.2 degrees, right rays 42.7 (measured); drawn at
-   *  these tangents ours measured steeper by the same rule (the sand's fall and the shafts' edges stand in its boxes), so
-   *  they are set a little shallower: 49.0 and 41.3 degrees. */
-  raySlantLeft: 1.15,
-  raySlantRight: 0.88,
+  /** The rays' slant below level, as a tangent. LOOK's left rays 51.2 degrees, right rays 42.7 (measured); the
+   *  tangents of those. Ours, drawn at 49.0 and 41.3, measured 43.8 (weak) and 40.0 by the same rule. */
+  raySlantLeft: 1.244,
+  raySlantRight: 0.923,
 } as const;
 
 const VERT = /* glsl */ `
@@ -232,7 +231,7 @@ const FRAG = /* glsl */ `
       // (a shaft does not fall off as the even light does: it keeps its strength and is spent along its length)
       // (the left sheaf falls steeper and passes behind the leaning king: lifted to show as the right one does)
       // (the bowl's shade is not laid on a shaft: the left shafts fall steeper than the bowl's rim lets the even light)
-      float shaft = (sgn < 0.0 ? 1.6 : 1.0) * sheaf / max(bowl, 0.3) * (0.08 + 0.92 * s1 * s1) * smoothstep(-0.3, 0.2, dropM) * smoothstep(0.3, 0.9, rr) * spent * hang * 0.6 * (r2 + 0.8) / ((1.0 + 0.35 * r2) * max(reach, 0.3));
+      float shaft = (sgn < 0.0 ? 2.3 : 1.0) * sheaf / max(bowl, 0.3) * (0.08 + 0.92 * s1 * s1) * smoothstep(-0.3, 0.2, dropM) * smoothstep(0.3, 0.9, rr) * spent * hang * 0.6 * (r2 + 0.8) / ((1.0 + 0.35 * r2) * max(reach, 0.3));
       // round 20: close round a flame the air is lit all round (the glow round a fire is dust, not bloom)
       // round 22A: no round flat disc about a flame: the lit dust by a fire is uneven, drawn up over the flame with
       // its heat and gone within a hand's reach to the sides

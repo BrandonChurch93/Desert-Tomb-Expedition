@@ -382,7 +382,7 @@ export function createGalleryTorchFires(
   const midGeo = createSculptedFlameGeometry(0.132, 0.84, 20, 20);
   const lickGeo = createSculptedFlameGeometry(0.098, 1.04, 18, 18);
   const lick2Geo = createSculptedFlameGeometry(0.090, 0.92, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.155, 0.88, 20, 18);
+  const coreGeo = createSculptedFlameGeometry(0.13, 0.74, 20, 18);
   const glowGeo = new THREE.SphereGeometry(0.44, 16, 12);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
@@ -444,13 +444,13 @@ export function createGalleryTorchFires(
       geo: coreGeo,
       height: 0.99,
       wobble: 0.052,
-      base: 0xffdf80,
-      mid: 0xffa030,
+      base: 0xffe8a0,
+      mid: 0xffa838,
       tip: 0xf07018,
-      opacity: 1.0,
+      opacity: 1.5,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 3.0,
+      intensityScale: 4.2,
     },
   ];
 
