@@ -400,7 +400,7 @@ export class ScorpionRig {
     const buildClaw = (side: 'L' | 'R', sideSign: -1 | 1): ClawRuntime => {
       const shoulderGroup = new THREE.Group();
       markHeroPart(shoulderGroup, `scorpion_claw_shoulder_${side}`);
-      shoulderGroup.position.set(sideSign * 0.80, 0.46, 0.72);
+      shoulderGroup.position.set(sideSign * 0.84, 0.44, 0.72);
       this.bodyGroup.add(shoulderGroup);
 
       const upperArmGroup = new THREE.Group();
@@ -1111,10 +1111,10 @@ export class ScorpionRig {
 
   private applyTailAndClawsPose(t: number): void {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.06;
-    // 5 slim ridged metasoma segments rising behind body and arching forward over the head (Round 17 S09):
-    const perSegWeights = [-0.08, 0.16, 0.44, 0.78, 1.08, 1.04];
-    const organicYaws = [-0.04, -0.03, -0.05, -0.08, -0.08, -0.03];
-    const organicRolls = [-0.18, -0.10, 0.06, 0.16, 0.14, 0.06];
+    // 5 keeled metasoma segments rising cleanly over the back with curved sting pointing forward (Round 19 S09):
+    const perSegWeights = [-0.06, 0.18, 0.46, 0.72, 0.84, 0.56];
+    const organicYaws = [-0.015, -0.015, -0.015, -0.02, -0.015, 0.0];
+    const organicRolls = [-0.04, -0.02, 0.01, 0.03, 0.02, 0.01];
     const alive = this.action === 'fall' ? 0 : 1;
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];
@@ -1137,20 +1137,20 @@ export class ScorpionRig {
       const s = c.sideSign;
       const work = alive * Math.sin(t * 4.2 + i * 1.9) * 0.05;
 
-      // Angular armoured arms raised cleanly above plinths, holding flat-planed palms forward & wide with open toothed jaws readable head-on (Round 18 S09)
+      // Heavy swollen hands held low and wide in front of the body with strong curved toothed fingers (Round 19 S09)
       const fold = 1 - c.springSpread;
-      const shoulderYaw = -s * (0.28 + fold * 0.22);
-      const shoulderLift = s * (0.72 - fold * 0.12 + (c.springLift - 0.24) * 0.14) - this.bodyRoll;
+      const shoulderYaw = -s * (0.34 + fold * 0.22);
+      const shoulderLift = s * (0.56 - fold * 0.12 + (c.springLift - 0.24) * 0.14) - this.bodyRoll;
       c.shoulderGroup.rotation.set(-this.bodyPitch * 0.60, shoulderYaw, shoulderLift);
 
-      const elbowYaw = s * (0.16 - fold * 0.10);
-      c.forearmGroup.rotation.set(0, elbowYaw, -s * (0.42 - (c.springLift - 0.24) * 0.06));
+      const elbowYaw = s * (0.24 - fold * 0.10);
+      c.forearmGroup.rotation.set(0, elbowYaw, -s * (0.34 - (c.springLift - 0.24) * 0.06));
 
-      const palmYaw = s * (0.10 - fold * 0.08);
-      c.palmGroup.rotation.set(0.06, palmYaw, -s * (0.22 + fold * 0.04));
+      const palmYaw = s * (0.22 - fold * 0.08);
+      c.palmGroup.rotation.set(0.06, palmYaw, -s * (0.18 + fold * 0.04));
 
-      // Open broad lower jaw above plinths so the full triangular tooth row reads cleanly head-on at fit view (Round 18 S09)
-      c.movableFingerGroup.rotation.set(0, 0, -s * (0.16 - fold * 0.06 + work));
+      // Strong curved lower finger with bold nodular teeth readable head-on at fit view (Round 19 S09)
+      c.movableFingerGroup.rotation.set(0, 0, -s * (0.12 - fold * 0.06 + work));
     }
   }
 
