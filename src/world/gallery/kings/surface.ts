@@ -146,14 +146,14 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // far higher ceiling, lets the highlights stand bright over dark reflections; the colour is the shared gold's.
   // Read at the close view (brightest / darkest tenth, L*): face 86.6 / 25.6 against T-D's 87.2 / 28.0.
   left_1: {
-    exposure: 1.06,
+    exposure: 0.86,
     enamelSaturation: 1.2,
-    enamelGain: 1.5,
+    enamelGain: 1.67,
     enamelRoughnessCap: 0.5,
-    contrast: 2,
+    contrast: 1.5,
     blueLift: 0.5,
     saturation: 1,
-    finish: { roughnessFloor: 0.24, mirrorFill: 0.25, kneeStart: 0.45, kneeCeiling: 1.9, cavityFloor: 0.65, grainRoughness: 0, grainColour: 0, paintContrast: 0 },
+    finish: { roughnessFloor: 0.29, mirrorFill: 0.6, kneeStart: 0.38, kneeCeiling: 1.9, cavityFloor: 0.8, grainRoughness: 0, grainColour: 0, paintContrast: 0 },
   },
 };
 

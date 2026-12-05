@@ -26,7 +26,7 @@ CHEST_DEEPER = 1.18                                  # round 10: the chest and a
 ROBE_HEM_WIDER = 0.03                               # and how much wider across
 ROBE_HEM_FULLER = 0.24                              # how much fuller front to back the robe is made at its hem than at its top
 ROBE_DEPTH = 1.0                                    # the robe's depth front to back, of what it was
-NORMAL_EVEN_PASSES18 = 4                              # round 18: passes of evening on the moved skin's normals (half own, half the neighbours' mean each pass)
+NORMAL_EVEN_PASSES18 = 8                              # round 18: passes of evening on the moved skin's normals (half own, half the neighbours' mean each pass)
 LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front, about 36 degrees apart (round 10, by code): ten round, five broad ones in front and five behind them in the gaps
 LEAF_HALF_WIDTH = 0.39                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
 LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.52, 1.95           # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
@@ -97,6 +97,7 @@ MOUTH_SMALL18, MOUTH_CORNER_UP18, MOUTH_CORNER_EASE18, BALL_FORWARD18, BALL_DOME
 LID_DROP18, LID_LOWER_UP18 = 0.0, 0.0
 MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0030
 JAW_RISE18 = 0.030
+SOCKET_FILL19, FACE_EASE19, FOLD_EASE19 = 0.009, 3, 14   # round 19: metres the eyes' hollows come forward (ball and lids together); passes of easing on the face's front under the brow; passes more on the folds from the nose's wings to the mouth's corners
 SLEEVE_REACH_PCT18 = 55                              # round 18 (T-D: wrists bare): the sleeve at the wrist lies at the skin's middling reach in each direction, not its farthest (it stood off the forearm as a cuff)
 MOUTH_PIT_FILL18 = 0.010
 LID_OUTER18 = 0.3                                    # round 18: the upper lid's fall grows by this share toward the temple (T-D: level almond eyes)
@@ -1396,6 +1397,31 @@ else:
         _mv = (_wr > 1e-3)
         G[_mv] = _Pf[wid0[_mv]]
         e_['middle'] = G[_mb].mean(0).tolist()
+    # ---- round 19 (the lead beside T-D: an old heavy mask, eyes as slits in dark hollows, deep folds from nose to mouth; T-D: a calm oval, the eyes
+    # lying near flush between brow and cheek, shallow closed lips): the eyes' hollows are filled forward, ball and lids together, and the face's small
+    # folds are eased
+    _all19 = np.zeros(len(G), bool)
+    for _mb in EYE_BALLS: _all19 |= _mb
+    for _mb, e_ in zip(EYE_BALLS, log['eyes']):
+        _mid = (G[_mb].min(0) + G[_mb].max(0)) / 2
+        _hw = float(np.ptp(G[_mb, 2]) / 2)
+        _w19 = np.maximum(_fz, _mb) * np.exp(-0.5 * (((G[:, 2] - _mid[2]) / (1.25 * _hw)) ** 2 + ((G[:, 1] - _mid[1]) / 0.030) ** 2))
+        G[:, 0] += SOCKET_FILL19 * _w19
+        e_['middle'] = G[_mb].mean(0).tolist()
+    _wf19 = _fz * ~_all19 * (1 - ss(_eye_y + 0.045, _eye_y + 0.075, G[:, 1]))
+    _Pf = G[first0].copy(); _wf = np.zeros(len(_Pf)); np.maximum.at(_wf, wid0, _wf19)
+    for _ in range(FACE_EASE19):
+        _Pf = _Pf + 0.5 * _wf[:, None] * (wavg(_Pf) - _Pf)
+    _mv = (_wf19 > 1e-3)
+    G[_mv] = _Pf[wid0[_mv]]
+    _dz = G[:, 2] - cz
+    _wm19 = _fz * ss(0.030, 0.050, np.abs(_dz)) * (1 - ss(0.095, 0.125, np.abs(_dz))) * ss(LIP_LINE_Y - 0.045, LIP_LINE_Y - 0.025, G[:, 1]) * (1 - ss(FACE_ROWS_TD[3] + 0.005, FACE_ROWS_TD[3] + 0.030, G[:, 1]))   # the folds from the nose's wings to the mouth's corners
+    _Pf = G[first0].copy(); _wf = np.zeros(len(_Pf)); np.maximum.at(_wf, wid0, _wm19)
+    for _ in range(FOLD_EASE19):
+        _Pf = _Pf + 0.5 * _wf[:, None] * (wavg(_Pf) - _Pf)
+    _mv = (_wm19 > 1e-3)
+    G[_mv] = _Pf[wid0[_mv]]
+    log['face_r19'] = {'socket_fill_m': SOCKET_FILL19, 'face_ease_passes': FACE_EASE19, 'fold_ease_passes': FOLD_EASE19}
     for _yy in (0.06, -0.03, -0.12):
         _rw = (_face18 > 0.5) & (np.abs(G[:, 1] - _yy) < 0.012)
         print('plan18 after y', _yy, [round(float(G[_rw & (np.abs(np.abs(G[:, 2] - cz) - a_) < 0.012), 0].max()), 4) if (_rw & (np.abs(np.abs(G[:, 2] - cz) - a_) < 0.012)).any() else None for a_ in (0.0, 0.05, 0.10, 0.14, 0.17)])
@@ -1920,7 +1946,7 @@ ccx = band_mid_x                                                   # the crown s
 for fit_ in range(4):                                              # the ring and the tips' reach are set until the crown's widths over the head's are T-D's
     ring_x = ring_z * band_half_x / BAND_HALF                          # and has the band's own shape in plan
     ax, az = ring_x, ring_z
-    rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=1.0, h=0.975, off=0.5)]   # round 12 (T-D holds): broad leaves that lie over one another into a closed cup, five in front and five behind them in the gaps; round 11 had: one ring of ten, every other leaf a little inside and lower, so each leaf's foot lies under its neighbours' and all ten tips stand apart     # the front row (one leaf faces forward), then the row behind it in the gaps
+    rows = [dict(rad=1.0, h=0.965, off=0.0), dict(rad=1.0, h=1.0, off=0.5)]   # round 12 (T-D holds): broad leaves that lie over one another into a closed cup, five in front and five behind them in the gaps; round 11 had: one ring of ten, every other leaf a little inside and lower, so each leaf's foot lies under its neighbours' and all ten tips stand apart     # the front row (one leaf faces forward), then the row behind it in the gaps
     leaf_P, leaf_N, leaf_uvw, leaf_I, leaf_id, leaf_mid = [], [], [], [], [], []
     rng_leaf = np.random.default_rng(17)
     nv = 0
@@ -1931,7 +1957,7 @@ for fit_ in range(4):                                              # the ring an
             w0 = 2 * np.pi / LEAVES_PER_ROW * (LEAF_HALF_WIDTH if ri == 0 else LEAF_HALF_WIDTH_BEHIND)          # half width at the foot, 48 degrees (T-D's front leaf); the row's leaves lie over one another
             layer = (min(k, LEAVES_PER_ROW - k) if ri == 0 else max(min(k, LEAVES_PER_ROW - k), min(k + 1, LEAVES_PER_ROW - k - 1)) + 1.2)   # a leaf of the row behind stands inside both leaves it shows between   # round 12: the front leaf lies over its two neighbours, and they over the two behind (T-D)
             layer_h = min(k, LEAVES_PER_ROW - k) if ri == 0 else 0       # the front leaf lies over its two neighbours, and they over the two behind
-            Hl = (TOP_Y - y0) * row['h'] * (1 - 0.045 * min(layer_h, 1))        # T-D: the front leaf's tip is the highest
+            Hl = (TOP_Y - y0) * row['h'] * (1 + 0.036 * min(layer_h, 1))        # T-D: the front leaf's tip is the highest
             u = np.linspace(-1, 1, NU + 1)[None, :].repeat(NT + 1, 0)
             t = np.linspace(0, 1, NT + 1)[:, None].repeat(NU + 1, 1)
             prof = (1 + 0.13 * np.sin(np.pi * np.clip(t / 0.9, 0, 1)) ** 0.8 * (1 - 0.3 * t)) * (1 - np.clip((t - LEAF_STRAIGHT_TO) / (1 - LEAF_STRAIGHT_TO), 0, 1) ** LEAF_ARCH)   # straight sides, then a pointed arch (T-D)

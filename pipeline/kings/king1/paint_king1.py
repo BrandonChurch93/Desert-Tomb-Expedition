@@ -38,8 +38,8 @@ LEAF_MOTTLE = 0.03                                   # the share the leaves', th
 COLLAR_LAPIS, COLLAR_RED, COLLAR_TURQ = (32, 40, 126), (128, 36, 44), (36, 122, 142)   # sRGB8, after T-D's collar
 EYE_PALE_SRGB8, EYE_PALE, EYE_METAL8, EYE_ROUGH8 = (236, 204, 132), 0.18, 215, 120   # round 12: the ball under the lids is a paler, matt gold (as a mirror in its socket it showed the dark hall and read as a hole)
 IRIS_R, IRIS_DOWN, IRIS_SRGB8, IRIS_ROUGH8 = 0.92, 0.0, (58, 34, 16), 70     # round 12: the iris: its radius and how far under the eye's middle it sits, of the eye's half height; its dark bronze; its polish
-EYE_LINE18, EYE_LINE_HALF18, EYE_LINE_LONG18 = 0.9, 0.0016, 1.05   # round 18: the eye's painted outline on the skin: its strength, its half width in metres, its length over the ball's
-LID_PAINT_TONE18, LID_PAINT_ROUGH8, LID_PAINT_METAL8 = 0.14, 190, 40   # round 18: the eye's outline as dark paint: its tone (of the crease brown), its roughness and metal
+EYE_LINE18, EYE_LINE_HALF18, EYE_LINE_LONG18 = 0.75, 0.0016, 1.05   # round 18: the eye's painted outline on the skin: its strength, its half width in metres, its length over the ball's
+LID_PAINT_TONE18, LID_PAINT_ROUGH8, LID_PAINT_METAL8 = 0.22, 190, 40   # round 18: the eye's outline as dark paint: its tone (of the crease brown), its roughness and metal
 LID_AT, LID_EDGE_LINE = 1.60, 0.92                    # the upper lid's edge over the ball, of its half height above the middle (shape_king1.py: LID_LINE_AT); how dark the line along it
 IRIS_DARK, ARM_EVEN, ARM_FLAT = 0.0, 0.25, 0.85   # round 13 (T-D: the eyes are the face's gold, large and lidded, with no dark iris): how much of the dark iris is laid; the near upper arm's streaks: how much of the old map's change of tone is kept on the upper arms, and how much of the old normal map's relief is laid flat there
 BROW_LINE, EYE_EDGE = 0.22, 0.92    # round 11: how brown the cut under the brow and the eye's edge under its lids go
@@ -51,6 +51,7 @@ COLLAR_CHART = (96, 20)                # round 17: texels round the neck and acr
 UPPER_BODY_LIGHT_FLAT = 0.8            # round 17: how far the upper body's baked light is drawn toward one value
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 COLLAR_GRAIN = 0.13
+COLLAR_RIM_METAL19 = 120                # round 19: the collar's gold rims' metal in the map, of 255
 COLLAR_RELIEF18, COLLAR_STONE_DOME18, COLLAR_RELIEF_SOFT18 = 0.0012, 0.40, 0.8   # round 18: the collar's relief: metres the gold rims stand over the stones' beds, how high a stone's cushion stands of that, how soft (texels)
 INLAY_ROW = 0.011                                     # round 16: metres from one row of stones to the next
 INLAY_ROUND, INLAY_JOINT, INLAY_TONE, INLAY_GRAIN, INLAY_JOINT_DARK = 132, 0.14, 0.16, 0.10, 0.34   # round 16: the collar's small stones: how many round the neck, a joint's half width (of a stone), each stone's own tone, its grain, how dark a joint
@@ -59,7 +60,7 @@ HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.40, 0.05   #
 BRONZE_SRGB8 = (96.0, 56.0, 22.0)
 PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.017, 0.0026, 0.0, 0.0, 0.0, 0.4   # round 18 (the lead: the chest pitted; T-D smooth): the pits' depth, tone and roughness are nought (0.00042, 0.20, 0.14 before)  #  # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
 HOLLOW_AO, COLLAR_GOLD_ROUGH_ADD8 = 0.30, 40       # how much less of the hall's even light a hollow takes; the collar's thin gold lines a little rougher than the body's gold (polished, they mirrored the dark hall and stood as brown lines; T-D's are bright)
-COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (78, 106, 212), (146, 112, 118), (106, 188, 236)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
+COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (58, 66, 140), (132, 58, 56), (74, 132, 146)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
 HEAD_EVEN, HEAD_FLAT = 0.25, 1.0           # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
 HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.050, 1.0   # round 14: metres, share
 HEAD_LIGHT_PASSES18, UPPER_BODY_LIGHT_PASSES18, HEAD_LIGHT_FLAT18 = 4, 4, 0.5   # round 18: the stepped patches of light on the neck, the jaw and the arm: the evening is run in passes; the head's light is drawn half way toward the trunk's one value
@@ -887,7 +888,8 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
 r_, c2_, v_, ex_ = raster(gold['TEXCOORD_0'], gold['I'][col_t], np.concatenate([G, gold['NORMAL'], gold['TANGENT']], 1).astype(np.float32), RES, expand=1.0)
 _new18 = ~np.isfinite(frame_img[r_, c2_, 0])
 frame_img[r_[_new18], c2_[_new18]] = v_[_new18, :10]
-coll_gold_orm = tuple(int(x_) for x_ in np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8 + COLLAR_GOLD_ROUGH_ADD8, 0]), 0, 255))   # round 12: the collar's gold is plain (the old map's beaded line ran down each gold band: it read as a knitted seam)
+coll_gold_orm = tuple(int(x_) for x_ in np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8 + COLLAR_GOLD_ROUGH_ADD8, 0]), 0, 255))
+coll_gold_orm = (coll_gold_orm[0], coll_gold_orm[1], COLLAR_RIM_METAL19)   # round 19 (T-D: thin bright gold rims; as full metal they mirrored the dark hall and stood as brown lines between bright stones): the rims take half their light as a matt gold   # round 12: the collar's gold is plain (the old map's beaded line ran down each gold band: it read as a knitted seam)
 coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(gold_aged[None] * 1.06 * (1 + 0.05 * waves(v_[:, :3].astype(np.float64), 72, n=12, lo=0.05, hi=0.20))[:, None], 0, 255).astype(np.uint8), coll_gold_orm))
 for own in (False, True):
     for r2_, c3_, ex2_, a2_, o2_ in coll_jobs:
