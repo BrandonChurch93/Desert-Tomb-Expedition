@@ -98,6 +98,8 @@ export interface KingSurfaceTune {
   readonly kneeStart?: number;
   /** This king's own knee ceiling in place of `KING_SATIN.kneeCeiling` (left out: the shared one). */
   readonly kneeCeiling?: number;
+  /** This king's own tint on its gold in place of `KING_SATIN.warmTint` (linear RGB; left out: the shared one). */
+  readonly goldTint?: readonly [number, number, number];
 }
 
 export const KING_TUNE_DEFAULT: KingSurfaceTune = {
@@ -124,7 +126,7 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   right_3: { exposure: 0.48, enamelSaturation: 2.4, enamelGain: 0.4, enamelRoughnessCap: 0.2, contrast: 1.25, blueLift: 0.7, saturation: 1.2 },
   // King 7, pass P and Q (ruled by the lead, this entry only): its gold stood dark, matte and orange beside its sheet; lifted, with
   // its own floor (the maps' polish shows) and its own knee (highlights run to the film curve's shoulder, where orange gold turns yellow)
-  right_1: { exposure: 2.45, enamelSaturation: 1.2, enamelGain: 0.9, enamelRoughnessCap: 0.3, contrast: 1.3, blueLift: 0.5, saturation: 0.9, roughnessFloor: 0.15, kneeStart: 0.5, kneeCeiling: 3.0 },
+  right_1: { exposure: 2.2, enamelSaturation: 1.2, enamelGain: 0.9, enamelRoughnessCap: 0.9, contrast: 1.3, blueLift: 0.5, saturation: 0.84, roughnessFloor: 0.15, kneeStart: 0.5, kneeCeiling: 1.8, goldTint: [0.9, 1.62, 2.5] },
 };
 
 /**
@@ -162,13 +164,13 @@ export function applyKingSatinGold(
   const roughnessFloor = tune.roughnessFloor ?? KING_SATIN.roughnessFloor;
   const kneeStart = tune.kneeStart ?? KING_SATIN.kneeStart;
   const kneeCeiling = tune.kneeCeiling ?? KING_SATIN.kneeCeiling;
-  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(ownKnee ? ['own', roughnessFloor, kneeStart, kneeCeiling] : [])].join('_');
+  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(ownKnee ? ['own', roughnessFloor, kneeStart, kneeCeiling] : []), ...(tune.goldTint ? ['tint', ...tune.goldTint] : [])].join('_');
   material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r8`;
   material.userData.kingSatin = KING_SATIN;
   material.userData.kingTune = tune;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile.call(material, shader, renderer);
-    const t = KING_SATIN.warmTint;
+    const t = tune.goldTint ?? KING_SATIN.warmTint; // one slot's own gold tint (ruled by the lead, King 7 pass R): left out, the shared one holds
     const lp = tune.blueTint ?? KING_SATIN.lapisLift;
     shader.fragmentShader = shader.fragmentShader
       .replace(
