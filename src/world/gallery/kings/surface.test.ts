@@ -31,8 +31,8 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
   it('keeps the shared numbers inside the range the gallery-8-r4 fault asks for', () => {
     expect(KING_SATIN.metalness).toBeGreaterThanOrEqual(0.82);
     expect(KING_SATIN.metalness).toBeLessThanOrEqual(0.88);
-    // round 8: floor raised a little above the round-4 range (waxy hotspots)
-    expect(KING_SATIN.roughnessFloor).toBeGreaterThanOrEqual(0.28);
+    // round 42B trial: roughnessFloor lowered to 0.27
+    expect(KING_SATIN.roughnessFloor).toBeGreaterThanOrEqual(0.27);
     expect(KING_SATIN.roughnessFloor).toBeLessThanOrEqual(0.34);
     // round 8: the ram-horned king's purple beard is cut in red toward indigo, with no extra blue
     const beard = kingTuneForSlot('right_2').blueTint as readonly number[];
@@ -48,7 +48,7 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     expect(kingTuneForSlot('right_3').enamelGain).toBeLessThan(KING_TUNE_DEFAULT.enamelGain);
     expect(kingTuneForSlot('right_3').enamelSaturation).toBeGreaterThan(KING_TUNE_DEFAULT.enamelSaturation);
     expect(kingTuneForSlot('right_3').enamelRoughnessCap).toBeLessThan(KING_TUNE_DEFAULT.enamelRoughnessCap);
-    expect(kingTuneForSlot('left_1')).toBe(KING_TUNE_DEFAULT);
+    expect(kingTuneForSlot('left_1').contrast).toBe(1.25);
     expect(kingTuneForSlot(undefined)).toBe(KING_TUNE_DEFAULT);
     expect(KING_TUNE_DEFAULT.contrast).toBe(1);
     // round 6: the two midground kings that blew out pale are balanced down; King 2's lapis gets the full lift
@@ -79,10 +79,10 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     };
     (material.onBeforeCompile as unknown as (s: typeof shader, r: unknown) => void)(shader, null);
     expect(prevCalled).toBe(1);
-    expect(material.customProgramCacheKey()).toContain('fire_king_gold_v3_0.36_');
+    expect(material.customProgramCacheKey()).toContain('fire_king_gold_v3_0.55_');
     expect(shader.fragmentShader).toContain('metalnessFactor *= 0.860');
-    expect(shader.fragmentShader).toContain('roughnessFactor = max( roughnessFactor, 0.310 )');
-    expect(shader.fragmentShader).toContain('outgoingLight *= 0.360');
+    expect(shader.fragmentShader).toContain('roughnessFactor = max( roughnessFactor, 0.270 )');
+    expect(shader.fragmentShader).toContain('outgoingLight *= 0.550');
     // patina: cavities from the map's occlusion channel darken and roughen the gold; no light is added
     expect(shader.fragmentShader).toContain('kingGold *= mix( 1.080, 0.500, kingCavity )');
     expect(shader.fragmentShader).toContain('kingGrain');
