@@ -30,6 +30,74 @@ export const EXTERIOR_ATMOSPHERE_SPEC = {
   belowHorizonColor: '#c78a52',
 } as const;
 
+/**
+ * The sun's gap in the far mesa (the lead's ruling, camp round 4). Seen from the camera of S01 (`camp.test`,
+ * world/layout.json) the low sun stands at the bearings that fall at 0.93 to 1.0 of the picture's width, and S01
+ * shows open sky there with a far pale mesa low under the sun. The baked mesa stood 15 degrees high at those
+ * bearings and hid the sun (10 degrees). The mesa is lowered there, in a narrow window of bearings measured from
+ * that camera in plan; the nearer dunes (under 88 m) are not touched. The horizon is a drawn backdrop with no
+ * solid, so nothing a walker can touch moves.
+ */
+export const EXTERIOR_HORIZON_SUN_GAP = {
+  /** x, z of the camera of S01 in plan: bearings and distances are measured from it. */
+  fromXZ: [24.5, 56.118] as readonly [number, number],
+  /** bearing = atan2(x, z) in degrees (0 toward +z, 90 toward +x): the window that is lowered in full. */
+  bearingFromDeg: 175.0,
+  bearingToDeg: 179.5,
+  /** the window's soft edges, in degrees, below and above it */
+  fadeLowDeg: 3,
+  fadeHighDeg: 3,
+  /** distance from the camera in plan: untouched nearer than nearM, lowered in full beyond fullM */
+  nearM: 88,
+  fullM: 108,
+  /** heights are measured from the camp's sand floor */
+  baseY: -1.2,
+  /** share of its height the mesa keeps where the window is full (its top then stands about 4.5 degrees high) */
+  keepShare: 0.3,
+} as const;
+
+function smooth01(a: number, b: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+/** How far a point of the horizon at (x, z) is lowered for the sun's gap: 0 not at all, 1 in full. */
+export function exteriorHorizonSunGapWeight(x: number, z: number): number {
+  const g = EXTERIOR_HORIZON_SUN_GAP;
+  const dx = x - g.fromXZ[0];
+  const dz = z - g.fromXZ[1];
+  const d = Math.hypot(dx, dz);
+  if (d <= g.nearM) return 0;
+  let b = (Math.atan2(dx, dz) * 180) / Math.PI;
+  if (b < 0) b += 360;
+  const inWindow =
+    smooth01(g.bearingFromDeg - g.fadeLowDeg, g.bearingFromDeg, b) *
+    (1 - smooth01(g.bearingToDeg, g.bearingToDeg + g.fadeHighDeg, b));
+  return inWindow * smooth01(g.nearM, g.fullM, d);
+}
+
+/** Lowers the mesa in the sun's gap, in place. Returns how many vertices moved. */
+export function lowerExteriorHorizonAtSunGap(geometry: THREE.BufferGeometry): number {
+  const g = EXTERIOR_HORIZON_SUN_GAP;
+  const pos = geometry.getAttribute('position');
+  if (!pos) return 0;
+  let moved = 0;
+  for (let i = 0; i < pos.count; i++) {
+    const w = exteriorHorizonSunGapWeight(pos.getX(i), pos.getZ(i));
+    if (w <= 0) continue;
+    const y = pos.getY(i);
+    if (y <= g.baseY) continue;
+    pos.setY(i, g.baseY + (y - g.baseY) * (1 - (1 - g.keepShare) * w));
+    moved++;
+  }
+  if (moved > 0) {
+    pos.needsUpdate = true;
+    geometry.computeBoundingSphere();
+    geometry.computeBoundingBox();
+  }
+  return moved;
+}
+
 export interface ExteriorHorizonManifest {
   readonly unit: string;
   readonly builtBy: string;
@@ -129,6 +197,7 @@ export async function loadExteriorHorizonAsset(
   ]);
 
   const geometry = extractMergedGeometry(gltf.scene);
+  if (geometry) lowerExteriorHorizonAtSunGap(geometry);
   if (!geometry) {
     albedo.dispose();
     normal.dispose();

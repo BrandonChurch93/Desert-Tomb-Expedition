@@ -49,8 +49,8 @@ export const CAMP_LOOK = {
     massOwnShade: 0.55,
     colorCleft: '#3a2630',
     /** the standing masses: deep red-orange sandstone */
-    massColorLight: '#c06a44',
-    massColorDark: '#7c3c2a',
+    massColorLight: '#a8563a',
+    massColorDark: '#5c2c22',
     colorSunlit: '#c8603a',
     /** The canyon gap (x, z from world/layout.json, Area 1 openings[0]) and how far and how much the rock round it is darkened. */
     gapAt: [4.589, 28.553] as const,
@@ -59,7 +59,7 @@ export const CAMP_LOOK = {
     roughness: 0.94,
   },
   /** Sun glare and ray fan in the dusty air, drawn round the sun's own direction only. */
-  glare: { distanceM: 150, radiusM: 120, color: '#ffb46a', strength: 1.0, rayCount: 9 },
+  glare: { distanceM: 150, radiusM: 120, color: '#ffb46a', strength: 1.0, rayCount: 26, rayStrength: 1.9, veil: 0.26 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   sunSoftDeg: 1.4,
   /** Blowing sand low over the ground and dust at the foot of the cliffs. */
@@ -383,7 +383,7 @@ export function createCampRedRockMaterial(
           float blotch = campF(vec2(along * 0.13, y * 0.21));
           float t = clamp(0.02 + 0.5 * bedN + 0.34 * bed2 + 0.2 * fine + 0.36 * (blotch - 0.5), 0.0, 1.0);
           // the standing masses carry no drawn beds: broad weather stains that run down the face, and each mass's own shade
-          float tMass = clamp(0.5 + 0.5 * (blotch - 0.5) + 0.42 * (campF(vec2(along * 0.45, p.y * 0.045 + 7.0)) - 0.5) + 0.5 * (campTone - 0.5), 0.0, 1.0);
+          float tMass = clamp(0.5 + 0.4 * (blotch - 0.5) + 0.34 * (campF(vec2(along * 0.45, p.y * 0.045 + 7.0)) - 0.5) + 0.95 * (campTone - 0.5), 0.0, 1.0);
           vec3 rock = mix(mix(uRockDark, uRockLight, t), mix(uRockMassDark, uRockMassLight, tMass), uRockOpen);
           // bedding joints: thin dark lines where the bed noise crosses its steps (uneven spacing)
           float jointD = abs(fract(bedN * 5.0 + bed2 * 3.0) - 0.5);
@@ -396,6 +396,15 @@ export function createCampRedRockMaterial(
           float crack = (1.0 - smoothstep(0.0, 0.07, abs(crackN - 0.5))) * (0.35 + 0.65 * campN(vec2(along * 0.3, p.y * 0.5 + 9.0)));
           rock *= 1.0 - 0.22 * crack * uRockOpen;
           rock *= 1.0 - 0.16 * uRockOpen * (campF(vec2(along * 5.3, p.y * 6.1)) - 0.5) * 2.0;
+          // the masses' fine level strata: thin beds of their own tone and dark bedding lines, on the upright faces
+          float lamY = p.y + 0.22 * campN(vec2(along * 0.11, 2.0));
+          float lam = campN(vec2(lamY * 3.1, 41.0));
+          float lamFace = uRockOpen * (1.0 - smoothstep(0.5, 0.85, abs(vCampWorldN.y)));
+          rock *= 1.0 + lamFace * (0.44 * lam - 0.24);
+          float lamLine = 1.0 - smoothstep(0.0, 0.08, abs(fract(lamY * 1.35 + lam * 0.8) - 0.5));
+          rock *= 1.0 - 0.34 * lamLine * lamFace * (0.35 + 0.65 * campN(vec2(along * 0.5, lamY * 0.9)));
+          // dark weather stains that run down the masses' faces
+          rock *= 1.0 - 0.3 * lamFace * smoothstep(0.52, 0.8, campF(vec2(along * 0.8, p.y * 0.06 + 13.0)));
           // grain and weather stains
           rock *= 0.84 + 0.32 * campF(vec2(along * 1.9, y * 2.7));
           rock *= 0.9 + 0.2 * campN(vec2(along * 0.9, p.y * 0.07));
@@ -404,21 +413,24 @@ export function createCampRedRockMaterial(
           float foot = 1.0 - smoothstep(-1.2, 2.6, p.y);
           rock = mix(rock, uRockPale, 0.4 * foot);
           // haze and dust lie before the masses' feet
-          rock = mix(rock, uRockPale * 1.12, 0.5 * uRockOpen * (1.0 - smoothstep(-1.2, 9.0, p.y)));
+          rock = mix(rock, vec3(0.46, 0.27, 0.15), 0.5 * uRockOpen * (1.0 - smoothstep(-1.2, 6.5, p.y)));
           // the rock round the canyon gap lies deepest in shade (the dark middle of S01)
           rock *= 1.0 - uRockGap.w * (1.0 - smoothstep(0.2 * uRockGap.z, uRockGap.z, distance(p.xz, uRockGap.xy)));
           // the cliff mass stands in its own shade (its sun shadow is not drawn): faces turned to the sun are held down
           rock *= 1.0 - uRockSun.w * smoothstep(0.0, 0.3, dot(normalize(vCampWorldN), uRockSun.xyz));
           // ledge tops and shoulders on the camp's side lie in the cliff's own shade too (no bright slivers along them)
-          rock *= 1.0 - 0.9 * max(uRockOpen, uRockDeep) * smoothstep(0.0, 0.12, dot(normalize(vCampWorldN), uRockSun.xyz));
+          // (round 4: the masses' flanks that face the low sun stay lit: sharp sunlit edges against the shade)
+          float campNdl = dot(normalize(vCampWorldN), uRockSun.xyz);
+          float campFlankLit = smoothstep(0.28, 0.58, campNdl) * uRockOpen;
+          rock *= 1.0 - 0.9 * max(uRockOpen, uRockDeep) * smoothstep(0.0, 0.12, campNdl) * (1.0 - 0.7 * campFlankLit);
           // faces the low sun strikes: deep red-orange; in the clefts: brown-violet and dark
           float campLit = smoothstep(0.05, 0.5, dot(normalize(vCampWorldN), uRockSun.xyz)) * uRockOpen;
-          rock = mix(rock, rock * uRockSunlit * 1.25, campLit * smoothstep(0.5, 0.9, campOpen));
+          rock = mix(rock, rock * uRockSunlit * 1.25, 0.35 * campLit * smoothstep(0.5, 0.9, campOpen));
           float campCleft = 1.0 - smoothstep(0.2, 0.85, campOpen);
           rock = mix(rock, uRockCleft * (0.45 + 0.65 * t), 0.72 * campCleft);
           rock *= 0.46 + 0.54 * smoothstep(0.15, 0.9, campOpen);
           // dust in the air before the cliffs: S01's rock stands paler and greyer behind it than the bare rock does
-          rock = mix(rock, vec3(0.705, 0.35, 0.18), 0.18 * max(uRockOpen, 0.75 * uRockDeep));
+          rock = mix(rock, vec3(0.705, 0.35, 0.18), max(0.07 * uRockOpen, 0.135 * uRockDeep * (1.0 - uRockOpen)));
           // behind the mouth face, inside the canyon: deep shade, brown-violet (metres behind the face, along its normal)
           float campBehind = -dot(p.xz - uRockGap.xy, vec2(0.5736, 0.8192));
           // (the loaded cliff closes the gap about a metre behind the face: that wall lies in the slot's dark)
@@ -429,7 +441,7 @@ export function createCampRedRockMaterial(
           float campSlot = campFlank * (1.0 - smoothstep(2.6, 4.2, abs(dot(campG, vec2(0.8192, -0.5736))))) * (1.0 - smoothstep(8.0, 12.0, dot(campG, vec2(0.5736, 0.8192))));
           rock = mix(rock, uRockCleft * 0.3, 0.85 * campSlot * max(uRockOpen, uRockDeep));
           // the camp's look: dusty sandstone, greyer than the paint
-          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.94, 0.86), mix(0.46 * uRockDeep, 0.3, uRockOpen));
+          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.94, 0.86), mix(0.46 * uRockDeep, 0.16, uRockOpen));
           diffuseColor.rgb = rock;
         }`,
       )
@@ -446,7 +458,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v19' : 'camp_look_red_rock_v19');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v20' : 'camp_look_red_rock_v20');
   return m;
 }
 
@@ -467,11 +479,13 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
       uColor: { value: new THREE.Color(g.color) },
       uStrength: { value: g.strength },
       uRays: { value: g.rayCount },
+      uRayStrength: { value: g.rayStrength },
+      uVeil: { value: g.veil },
       uPart: { value: part === 'glow' ? 0 : 1 },
     },
     vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);${part === 'glow' ? '' : ' gl_Position.z = 0.0;'} }`,
     fragmentShader: /* glsl */ `
-      varying vec2 vUv; uniform vec3 uColor; uniform float uStrength; uniform float uRays; uniform float uPart;
+      varying vec2 vUv; uniform vec3 uColor; uniform float uStrength; uniform float uRays; uniform float uPart; uniform float uRayStrength; uniform float uVeil;
       float h1(float x) { return fract(sin(x * 91.3458) * 47453.5453); }
       // noise round the circle: it closes on itself after per steps (no seam where the angle wraps)
       float n1(float x, float per) { float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h1(mod(i, per)), h1(mod(i + 1.0, per)), f); }
@@ -486,8 +500,9 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         float halo = 0.85 * exp(-r * 5.5) + 0.06 * fall;
         float turn = a / 6.2832 + 0.5;
         float fine = floor(uRays * 2.3 + 0.5);
-        float ray = pow(n1(turn * uRays, uRays), 1.5) * 0.7 + pow(n1(turn * fine, fine), 2.0) * 0.3;
-        float rays = ray * pow(1.0 - r, 1.2) * smoothstep(0.03, 0.3, r) * 1.15;
+        float ray = pow(n1(turn * uRays, uRays), 1.3) * 0.62 + pow(n1(turn * fine, fine), 2.0) * 0.38;
+        // the fan of shafts through the dust, and the lit dust between them (a veil that thins away from the sun)
+        float rays = ray * pow(1.0 - r, 0.9) * smoothstep(0.02, 0.2, r) * uRayStrength + uVeil * exp(-r * 3.2) * (1.0 - r);
         float v = mix(core + halo, rays, uPart) * uStrength;
         // the middle is pale; the glow and shafts keep the warm colour of the dust
         vec3 c = mix(uColor, vec3(1.0, 0.93, 0.8), clamp(core * 0.3, 0.0, 1.0) * (1.0 - uPart));
