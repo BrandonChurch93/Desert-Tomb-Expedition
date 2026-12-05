@@ -645,24 +645,24 @@ export function buildBridgeGeometry(
           vz <= -60.5
             ? 1.0
             : vz >= -53.5
-              ? 0.86
-              : 0.86 + 0.14 * Math.pow((-53.5 - vz) / 7.0, 1.25);
+              ? 0.78
+              : 0.78 + 0.22 * Math.pow((-53.5 - vz) / 7.0, 1.25);
         const midDip =
           vz > -63.0 && vz < -57.5 && vy > -2.5
-            ? 1.0 - 0.14 * Math.sin(((vz - -63.0) / 5.5) * Math.PI)
+            ? 1.0 - 0.24 * Math.sin(((vz - -63.0) / 5.5) * Math.PI)
             : 1.0;
-        // Gentle lower-near corner darkening (never crushes upper pit courses into black cut-outs, S06)
+        // Darker lower-near corners & rough near jambs (matching S06 r2c0/r2c4 shadow, while upper pit courses stay warm & readable)
         const nearLowDark =
-          vz > -59.5 && vy < -2.4 && vy >= -3.6
-            ? 1.0 - 0.18 * Math.min(1, (vz + 59.5) / 5.0) * Math.min(1, (-2.4 - vy) / 1.2)
+          vz > -58.5 && vy < -1.8 && vy >= -3.6
+            ? 1.0 - 0.42 * Math.min(1, (vz + 58.5) / 5.0) * Math.min(1, (-1.8 - vy) / 1.8)
             : 1.0;
         // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
         const dFire = Math.hypot(vx - fireX, (vy - -2.76) * 0.95, vz - -64.20);
-        // Gentle near-fire peak clamp so stone right behind bowls never clips to flat white, while letting real fire lights drive falloff (no fake fill)
+        // Gentle near-fire peak clamp so W2/W4 stay within 3 L of S06 without flat clipping
         const hotspotClamp =
-          Math.abs(vx) > 2.40 && dFire < 2.10
-            ? 0.44 + 0.56 * Math.pow(Math.max(0, dFire / 2.10), 0.85)
+          Math.abs(vx) > 2.40 && dFire < 3.40
+            ? 0.34 + 0.66 * Math.pow(Math.max(0, dFire / 3.40), 0.85)
             : 1.0;
         // Subtle soot plume directly above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
@@ -885,11 +885,11 @@ export function buildBridgeGeometry(
     addBox(parts, BRIDGE_SOLIDS.farWallLeft.centre, BRIDGE_SOLIDS.farWallLeft.size);
     addBox(parts, BRIDGE_SOLIDS.farWallOver.centre, BRIDGE_SOLIDS.farWallOver.size);
     addBox(parts, BRIDGE_SOLIDS.farWallRight.centre, BRIDGE_SOLIDS.farWallRight.size);
-    // Dark recessed inner passage stone lining (covers bright outer edge of keyroom doorway so no white frame appears)
-    addBox(parts, [-0.59, -2.40, -65.46], [0.04, 2.22, 0.94]);
-    addBox(parts, [0.59, -2.40, -65.46], [0.04, 2.22, 0.94]);
-    addBox(parts, [0, -1.30, -65.46], [1.22, 0.04, 0.94]);
-    addBox(parts, [0, -3.53, -65.44], [1.24, 0.08, 0.94]);
+    // Dark recessed inner passage stone lining (covers bright outer edge of keyroom doorway so NO white frame appears, S06)
+    addBox(parts, [-0.59, -2.40, -65.46], [0.04, 2.22, 1.07]);
+    addBox(parts, [0.59, -2.40, -65.46], [0.04, 2.22, 1.07]);
+    addBox(parts, [0, -1.30, -65.46], [1.22, 0.04, 1.07]);
+    addBox(parts, [0, -3.53, -65.46], [1.24, 0.08, 1.07]);
 
     const geo = mergeGeometryParts(parts);
     const fPos = geo.getAttribute('position');
@@ -898,9 +898,8 @@ export function buildBridgeGeometry(
       for (let i = 0; i < fPos.count; i++) {
         const fx = Math.abs(fPos.getX(i));
         const fy = fPos.getY(i);
-        const fz = fPos.getZ(i);
-        // Darken inner doorway passage reveals so the open doorway has NO bright white frame (S06)
-        const inPassage = fx < 0.64 && fy < -1.24 && fz < -64.99;
+        // Darken ENTIRE inner doorway passage reveals (including front face) so open doorway has NO white frame (S06)
+        const inPassage = fx < 0.65 && fy < -1.22;
         const v = inPassage ? 0.14 : 0.92;
         fCol[i * 3] = v;
         fCol[i * 3 + 1] = v;

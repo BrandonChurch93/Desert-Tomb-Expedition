@@ -299,10 +299,10 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
         cornerChip -
         edgeWear -
         pit * 0.30);
-    // Warm amber sandstone calibrated under firelight (S06 hue ~58 deg, natural chroma — neither yellow-khaki nor over-saturated orange)
-    out[0] = (168 + warmShift * 22) * shade + (micro - 0.5) * 9;
-    out[1] = (154 + warmShift * 12) * shade + (micro - 0.5) * 7;
-    out[2] = (136 - warmShift * 10) * shade + (micro - 0.5) * 5;
+    // Warm amber-terracotta stone tuned under firelight (S06 wall hue ~57 deg, restrained chroma)
+    out[0] = (164 + warmShift * 18) * shade + (micro - 0.5) * 9;
+    out[1] = (134 + warmShift * 6) * shade + (micro - 0.5) * 7;
+    out[2] = (114 - warmShift * 8) * shade + (micro - 0.5) * 5;
     return {
       roughness: Math.min(0.98, 0.86 + (1 - grain) * 0.09 + cornerChip * 0.12 + pit * 0.10),
       height: Math.max(
@@ -392,10 +392,10 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       pit * 0.30 -
       darkGouge +
       paleGouge;
-    // Warm worn sandstone slabs calibrated under firelight (S06: D1 L~43 C~17, D2 L~57 C~20 — warm tan sandstone, never pale cream paper)
-    out[0] = 208 * base + (grit - 0.5) * 10;
-    out[1] = 198 * base + (grit - 0.5) * 8;
-    out[2] = 184 * base + (grit - 0.5) * 6;
+    // Warm worn sandstone slabs calibrated under firelight (S06: D1 L~41 C~17, D2 L~56 C~20, hue ~58 deg)
+    out[0] = 224 * base + (grit - 0.5) * 10;
+    out[1] = 200 * base + (grit - 0.5) * 8;
+    out[2] = 180 * base + (grit - 0.5) * 6;
     return {
       roughness: Math.min(0.98, 0.84 + grit * 0.07 + stain * 0.08 + pit * 0.06),
       height: Math.max(0.32, 0.78 + (mottling - 0.5) * 0.08 + (grain - 0.5) * 0.06 - pit * 0.28 - gougeDepth - edgeShadow * 0.4),
@@ -601,23 +601,23 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const scratchCut = scuff < 0.14 ? (0.14 - scuff) * 1.4 : 0.0;
     const patinaVar = 0.84 + grain * 0.24 - dent * 0.18 - scratchCut * 0.12;
     const verdigris = grain < 0.28 ? (0.28 - grain) * 0.22 : 0.0;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.45) * 0.18;
-    const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.48);
+    const edgeDark = 1.0 - Math.max(0, rad - 0.45) * 0.16;
+    const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.14);
 
-    // Aged dark bronze body + dim fine engraved ray highlights (S06)
-    const baseR = (84 - verdigris * 12) * k;
-    const baseG = (66 + verdigris * 4) * k;
-    const baseB = (44 + verdigris * 6) * k;
-    const bevelR = 122 * (0.90 + grain * 0.10 - scratchCut * 0.10);
-    const bevelG = 98 * (0.90 + grain * 0.10 - scratchCut * 0.10);
-    const bevelB = 62 * (0.90 + micro * 0.08 - scratchCut * 0.08);
-    const bevelMix = catchBevel * 0.34;
+    // Aged dark bronze body + dim fine engraved ray highlights slightly brighter than the plate (S06)
+    const baseR = (92 - verdigris * 12) * k;
+    const baseG = (72 + verdigris * 4) * k;
+    const baseB = (46 + verdigris * 6) * k;
+    const bevelR = 152 * (0.90 + grain * 0.10 - scratchCut * 0.08);
+    const bevelG = 124 * (0.90 + grain * 0.10 - scratchCut * 0.08);
+    const bevelB = 78 * (0.90 + micro * 0.08 - scratchCut * 0.06);
+    const bevelMix = catchBevel * 0.56;
     out[0] = baseR * (1 - bevelMix) + bevelR * bevelMix;
     out[1] = baseG * (1 - bevelMix) + bevelG * bevelMix;
     out[2] = baseB * (1 - bevelMix) + bevelB * bevelMix;
     return {
-      roughness: (0.46 + micro * 0.14 + verdigris * 0.14 + dent * 0.12) * (1 - bevelMix) + 0.36 * bevelMix,
-      height: 0.50 + grain * 0.12 + catchBevel * 0.12 - darkGroove * 0.28 - dent * 0.18 - scratchCut * 0.14,
+      roughness: (0.44 + micro * 0.12 + verdigris * 0.12 + dent * 0.10) * (1 - bevelMix) + 0.30 * bevelMix,
+      height: 0.50 + grain * 0.12 + catchBevel * 0.18 - darkGroove * 0.14 - dent * 0.16 - scratchCut * 0.12,
     };
   });
   bladeBronze.map.flipY = false;

@@ -138,7 +138,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.137 },
       uIntensity: { value: 0 },
-      uOpacity: { value: 0.36 },
+      uOpacity: { value: 0.56 },
     },
     transparent: true,
     depthWrite: false,

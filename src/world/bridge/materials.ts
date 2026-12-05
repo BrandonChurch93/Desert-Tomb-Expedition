@@ -87,7 +87,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
     normalScale: new THREE.Vector2(0.46, 0.46),
-    color: 0xebe4da,
+    color: 0xf4e8dc,
     roughness: 0.88,
     metalness: 0.02,
     vertexColors: true,
@@ -101,8 +101,8 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
     normalScale: new THREE.Vector2(0.46, 0.46),
-    color: 0xf4eee4,
-    roughness: 0.84,
+    color: 0xfff6ee,
+    roughness: 0.80,
     metalness: 0.02,
     envMap,
     envMapIntensity: 0,
@@ -129,7 +129,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.hammeredGold.roughnessMap,
     normalMap: atlas.hammeredGold.normalMap,
     normalScale: new THREE.Vector2(0.30, 0.30),
-    color: 0xe8ca78,
+    color: 0xf2d482,
     roughness: 0.52,
     metalness: 0.48,
     vertexColors: true,
@@ -185,7 +185,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bladeBronze.roughnessMap,
     normalMap: atlas.bladeBronze.normalMap,
     normalScale: new THREE.Vector2(0.55, 0.55),
-    color: 0xb88c56,
+    color: 0xc89a60,
     roughness: 0.40,
     metalness: 0.72,
     envMap,
@@ -315,13 +315,13 @@ export function createBridgeMaterials(
     chasmWall.envMapIntensity = 0.04 * f;
     chasmArch.envMapIntensity = 0.03 * f;
     ceilingStone.envMapIntensity = 0.02 * f;
-    ledgeStone.envMapIntensity = 0.12 * f;
-    bridgeDeck.envMapIntensity = 0.17 * f;
+    ledgeStone.envMapIntensity = 0.16 * f;
+    bridgeDeck.envMapIntensity = 0.28 * f;
     farWallStone.envMapIntensity = 0.06 * f;
     oilGutterStone.envMapIntensity = 0.04 * f;
     paintedPillar.envMapIntensity = 0.16 * f;
-    hammeredGold.envMapIntensity = 0.46 * f;
-    bladeBronze.envMapIntensity = 0.72 * f;
+    hammeredGold.envMapIntensity = 0.56 * f;
+    bladeBronze.envMapIntensity = 0.86 * f;
     fireBowlBronze.envMapIntensity = 0.85 * f;
     forgedIron.envMapIntensity = 0.46 * f;
     dustMote.opacity = 0.84 * Math.min(1, f);
