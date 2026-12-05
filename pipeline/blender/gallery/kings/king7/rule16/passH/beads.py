@@ -1,23 +1,31 @@
-"""Are the robe's gold rims whole lines or beads? In the same two scale fields as shares.py: the gold pixels' connected pieces.
-A whole rim is few long pieces; a beaded rim is many small ones. No marks: read by code only.
+"""The robe's gold rims in the same two scale fields as shares.py: how much gold, in how many pieces, how thick (upright runs
+of gold in each column), and how even its light is. No marks: read by code only.
 usage: beads.py <close still 2720x1530> ..."""
-import sys, numpy as np
-sys.argv, argv = sys.argv[:1], sys.argv[1:]
+import sys, numpy as np, io, contextlib
+argv, sys.argv = sys.argv[1:], sys.argv[:1]
 sys.path.insert(0, '/home/user/workspace/dte/out/work/king7_G')
-import io, contextlib
 with contextlib.redirect_stdout(io.StringIO()):
     import shares as S
 from PIL import Image
 from scipy import ndimage as ndi
-def beads(path, boxes):
-    im = np.asarray(Image.open(path).convert("RGB")); n = 0; areas = []; gold_px = 0; tot = 0
+def runs(mask):
+    out = []
+    for c in mask.T:
+        d = np.diff(np.concatenate(([0], c.astype(np.int8), [0])))
+        out += list(np.where(d == -1)[0] - np.where(d == 1)[0])
+    return out
+def beads(path, boxes, px_h):
+    im = np.asarray(Image.open(path).convert("RGB")); areas = []; gold_px = 0; tot = 0; rl = []; gl = []
     for (x0, y0, x1, y1) in boxes:
         red, gold, dark, other, lum = S.classify(im[y0:y1, x0:x1])
         lab, k = ndi.label(gold, structure=np.ones((3, 3)))
-        a = ndi.sum(gold, lab, range(1, k + 1)); areas += list(a); gold_px += gold.sum(); tot += gold.size
-    a = np.array(areas)
-    return {"gold share": round(gold_px / tot, 3), "gold pieces": len(a), "pieces per 10000 px": round(len(a) / tot * 1e4, 1), "median piece px": float(np.median(a)),
-            "share of the gold in pieces under 60 px": round(a[a < 60].sum() / a.sum(), 3), "share in pieces over 400 px": round(a[a > 400].sum() / a.sum(), 3)}
-print("T-E", beads(S.TE, S.te_boxes))
+        areas += list(ndi.sum(gold, lab, range(1, k + 1))); gold_px += gold.sum(); tot += gold.size
+        rl += runs(gold); gl.append(lum[gold])
+    a = np.array(areas); rl = np.array(rl); gl = np.concatenate(gl)
+    return {"gold share": round(float(gold_px / tot), 3), "pieces": len(a), "share of the gold in pieces over 400 px": round(float(a[a > 400].sum() / a.sum()), 3),
+            "upright run of gold, mean px": round(float(rl.mean()), 2), "as mm on a 3.5 m king": round(float(rl.mean()) / px_h * 3500, 1),
+            "gold's light, mean": round(float(gl.mean()), 3), "spread / mean": round(float(gl.std() / gl.mean()), 3)}
+print("T-E", beads(S.TE, S.te_boxes, 1210.0))
+PXH = 1313.0  # close still, px a H: STATED (from the fields' boxes, 510 against 470 px at T-E's 1210)
 for p in argv:
-    print(p.split("/")[-1], beads(p, S.cl_boxes))
+    print(p.split("/")[-1], beads(p, S.cl_boxes, PXH))
