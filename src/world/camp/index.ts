@@ -124,7 +124,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 12) lighter weathered boards (S01's crate front measures 48.2 light; ours stood at 19.9). The boards have no
   // sheen (the right crate's top glared at 85 light against S01's 42), and the lit sand round the crates throws its warm
   // light back on their shaded sides. In the walk and in the stills alike.
-  materials.crateWood.color.setRGB(0.66, 0.6, 0.54);
+  // (round 13, the lead: "pale honey boards") grey-brown weathered boards: greyer and darker in themselves, and the lit
+  // sand's warm light on the open crate's sides is stronger (its front stood 6.8 under S01's)
+  materials.crateWood.color.setRGB(0.58, 0.53, 0.48);
   {
     const oc = CAMP_OPEN_CRATE.centre;
     const floorY = CAMP_BOUNDS.floorLevel.toFixed(3);
@@ -144,7 +146,13 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             // weathering by map: grey and dark patches across the boards, dirt and damp at the foot
             vec2 campWq = vec2(vCampWoodW.x + vCampWoodW.z * 0.7, vCampWoodW.y);
             float campWb = 0.6 * campWN(campWq * vec2(3.1, 9.0)) + 0.4 * campWN(campWq * vec2(11.0, 23.0) + 5.0);
-            diffuseColor.rgb *= 0.72 + 0.56 * campWb;
+            // (round 13) the plank map's own orange is held to a warm grey: weathered boards, not honey
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))) * vec3(1.02, 0.98, 0.93), 0.55);
+            diffuseColor.rgb *= 0.66 + 0.62 * campWb;
+            // (round 13) splits along the grain: thin dark cracks that run along the boards and break off
+            float campSpY = vCampWoodW.y * 21.0 + 0.5 * campWN(vec2(campWq.x * 1.3, floor(vCampWoodW.y * 21.0)));
+            float campSplit = (1.0 - smoothstep(0.04, 0.13, abs(fract(campSpY) - 0.5))) * smoothstep(0.5, 0.62, campWN(vec2(campWq.x * 2.3 + 7.0, floor(campSpY) * 5.3)));
+            diffuseColor.rgb *= 1.0 - 0.6 * campSplit;
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))) * vec3(1.02, 1.0, 0.97), 0.45 * smoothstep(0.45, 0.75, campWN(campWq * vec2(1.7, 5.0) + 13.0)));
             diffuseColor.rgb *= 1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.14, vCampWoodW.y - (${floorY}))) * (0.5 + 0.5 * campWN(campWq * 6.0 + 29.0));
           }`,
@@ -154,15 +162,15 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
           /* glsl */ `#include <lights_fragment_end>
           reflectedLight.directSpecular *= 0.08;
           reflectedLight.indirectSpecular *= 0.3;
-          reflectedLight.directDiffuse *= 0.5;
+          reflectedLight.directDiffuse *= 0.4;
           // the lit sand's light on the boards' shaded sides: a little everywhere, most at the open crate, whose own
           // shade on the sand is short and which has lit sand before its front
           float campWnear = 1.0 - smoothstep(0.9, 1.5, length(vCampWoodW.xz - vec2(${oc[0].toFixed(3)}, ${oc[2].toFixed(3)})));
-          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.74, 0.5) * mix(0.12, 1.1, campWnear);`,
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.66, 0.36) * mix(0.12, 2.0, campWnear);`,
         );
     };
   }
-  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v3';
+  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v5';
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
@@ -173,7 +181,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 10) khaki (round 9's drew as clean cream)
   // (round 11) lighter and greyer khaki (S01's roof measures 54 light at chroma 20; ours stood at 47 and 29)
   // (round 12) lighter, greyer ground under darker stains
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.84, 0.8, 0.74));
+  // (round 13, the lead: "clean pale cream, taut and new") weathered grey-tan: darker and greyer walls (the roof's own
+  // share in forms.ts is raised by as much, so that it stays at S01's lightness)
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.72, 0.7, 0.67));
   // (round 12) stains and seams by map (the cloth read as clean smooth cream): blotches and rain runs down the cloth,
   // a dusty hem, and the upright seams of the wall's widths, all from the cloth's own place in the world
   {
@@ -196,15 +206,28 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             float campRun = smoothstep(0.45, 0.72, campTN(vec2(campTq.x * 6.0, campTq.y * 0.45 + 7.0))) * smoothstep(0.3, 0.55, campTF(campTq * 0.8 + 21.0));
             float campHem = 1.0 - smoothstep(0.05, 0.75, vCampTentW.y - (${hemY}));
             float campSeam = 1.0 - smoothstep(0.006, 0.02, abs(fract(campTq.x / 0.92) - 0.5) * 0.92);
-            float campStain = clamp(0.6 * campBlot + 0.55 * campRun + 0.6 * campHem * (0.5 + 0.5 * campTN(campTq * 3.1)) + 0.5 * campSeam, 0.0, 0.8);
-            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.5, 0.45, 0.39), campStain);
+            float campStain = clamp(0.75 * campBlot + 0.65 * campRun + 0.7 * campHem * (0.5 + 0.5 * campTN(campTq * 3.1)) + 0.5 * campSeam, 0.0, 0.88);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.5, 0.46, 0.42), campStain);
+            {
+              // (round 13) sewn patches: here and there a square of other cloth, a little darker or paler, with a dark
+              // stitched edge
+              vec2 campPc = vec2(campTq.x / 1.3, campTq.y / 0.95);
+              vec2 campPi = floor(campPc);
+              float campPhas = step(0.62, campTH(campPi + 17.0));
+              vec2 campPo = (vec2(campTH(campPi + 3.0), campTH(campPi + 29.0)) - 0.5) * 0.5;
+              vec2 campPd = abs(fract(campPc) - 0.5 - campPo) / vec2(0.15 + 0.08 * campTH(campPi + 41.0), 0.17 + 0.1 * campTH(campPi + 43.0));
+              float campPm = max(campPd.x, campPd.y);
+              float campPin = campPhas * (1.0 - step(1.0, campPm));
+              diffuseColor.rgb *= 1.0 + campPin * (mix(-0.3, 0.12, step(0.5, campTH(campPi + 7.0))) - 0.38 * smoothstep(0.82, 0.9, campPm));
+            }
           }`,
         );
     };
-    materials.tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_stains_v3';
+    materials.tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_stains_v5';
   }
   // (round 12) old dark brass (the lamp read as a pale yellow bottle: 0xd9ac56)
-  materials.brassLamp.color.setHex(0x3c2a12);
+  // (round 13) browner brass (the lamp's hue stood 12.8 toward yellow of S01's)
+  materials.brassLamp.color.setHex(0x45270e);
   materials.brassLamp.roughness = 0.42;
   // the flame burns inside the glass over the burner: the lamp's own body is not lit by it as by a bare point a hand away
   // (the camp's lamp light stands 5 cm from the brass and drew it bright yellow)
@@ -258,7 +281,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 10) duller and darker (S01's straw measures about (100, 72, 48); ours stood at (137, 84, 38))
   // (round 11) golden straw (it read as a flat brown mat: 0.3, 0.3, 0.35)
   // (round 12) paler and less yellow (S01's straw: 46.8 light at chroma 29.4; ours 39.3 and 39.3)
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.45, 0.43, 0.39));
+  // (round 13) duller (S01's straw: chroma 29.4; ours 40.5)
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.42, 0.43, 0.5));
   // (round 6) the map and the rolls: tan paper, as in S01 (they drew near white in the sun)
   // (round 8) a little deeper and less yellow
   // (round 11) paler than the table's top, so that the spread map is seen on it
@@ -744,14 +768,16 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     // (round 12, second) smoked amber glass, darker than the pale sand behind it, the flame bright inside it: the glass
     // itself is not lit as a yellow bulb by the lamp's own light a finger away (see the glass's own patch)
     materials.lampGlass.emissiveIntensity = on ? 0.05 : 1;
-    materials.lampGlass.opacity = on ? 0.5 : lampGlassOpacity;
-    if (on) materials.lampGlass.color.setRGB(0.36, 0.23, 0.11);
+    // (round 13) clearer, less yellow glass: the flame is seen apart from the brass
+    materials.lampGlass.opacity = on ? 0.3 : lampGlassOpacity;
+    if (on) materials.lampGlass.color.setRGB(0.3, 0.17, 0.08);
     else materials.lampGlass.color.copy(lampGlassBase);
     // the flame is brighter than the sunlit sand behind it
     if (on) {
       // (round 12) a deeper orange flame (it drew pale yellow)
-      materials.flameCore.color.setRGB(3.2, 2.5, 1.2);
-      materials.flameOuter.color.setRGB(2.2, 0.85, 0.1);
+      // (round 13) orange, not yellow
+      materials.flameCore.color.setRGB(3.2, 1.9, 0.7);
+      materials.flameOuter.color.setRGB(2.4, 0.7, 0.06);
     } else {
       materials.flameCore.color.copy(flameCoreBase);
       materials.flameOuter.color.copy(flameOuterBase);

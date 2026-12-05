@@ -1087,9 +1087,11 @@ export function campDuneCrests(seed: number): [number, number, number][] {
 export const CAMP_TENT_CLOTH = {
   // round 6: plain weathered canvas that sags (the creases toward the guy ropes drew as broad bands: 0.03 -> 0.011)
   // round 10: the cloth hangs deeper between ridge and eaves (it drew as flat sharp panels: 0.24, 0.09, 0.115)
-  ridgeSagM: 0.34,
-  eaveSagM: 0.14,
-  roofBellyM: 0.185,
+  // round 13: the ridge hangs less (the ridge pole lies under it, hidden, see geometry.ts), the roof and the eaves hang
+  // deeper between the poles (0.34, 0.14, 0.185)
+  ridgeSagM: 0.15,
+  eaveSagM: 0.21,
+  roofBellyM: 0.25,
   foldDepthM: 0.006,
   wallFoldM: 0.05,
   wallHeightM: 1.1,
@@ -1322,9 +1324,10 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
   for (const [from, to] of roofRanges) {
     for (let i = from; i < to; i++) {
       // S01's roof measures about (155, 124, 98) in its shade: greyer and a little lighter than the walls' khaki
-      col[i * 3] *= 1.08;
-      col[i * 3 + 1] *= 1.24;
-      col[i * 3 + 2] *= 1.6;
+      // round 13: the cloth's own tint is 0.83 of round 12's (index.ts): the roof keeps its lightness
+      col[i * 3] *= 1.08 * 1.2;
+      col[i * 3 + 1] *= 1.24 * 1.2;
+      col[i * 3 + 2] *= 1.6 * 1.2;
     }
   }
   for (const [from, to] of seamRanges) {

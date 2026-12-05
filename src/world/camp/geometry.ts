@@ -459,13 +459,15 @@ export function buildExpeditionTentGeometry(
   // Wooden ridge pole, front/rear upright poles, and 4 corner eave poles
   const poleSegs = Math.max(6, Math.floor(cfg.radialSegments * 0.7));
   woodParts.push({
-    geometry: new THREE.CylinderGeometry(0.035, 0.035, d + 0.3, poleSegs),
-    matrix: toWorld(makeTransform(0, ridgeY - 0.02, 0, Math.PI / 2, 0, 0)),
+    // round 13 (the lead: "a ridge pole sticking out at the left"): the ridge pole ends inside the cloth and lies under
+    // the hanging ridge (the cloth hangs 0.15 m at its middle, forms.ts)
+    geometry: new THREE.CylinderGeometry(0.035, 0.035, d - 0.12, poleSegs),
+    matrix: toWorld(makeTransform(0, ridgeY - 0.2, 0, Math.PI / 2, 0, 0)),
   });
   for (const zSign of [-1, 1]) {
     woodParts.push({
-      geometry: new THREE.CylinderGeometry(0.032, 0.038, h + 0.08, poleSegs),
-      matrix: toWorld(makeTransform(0, 0.02, zSign * (halfD - 0.02))),
+      geometry: new THREE.CylinderGeometry(0.032, 0.038, h - 0.06, poleSegs),
+      matrix: toWorld(makeTransform(0, -0.03, zSign * (halfD - 0.04))),
     });
   }
   for (const xSign of [-1, 1]) {
@@ -847,18 +849,21 @@ export function buildCratesAndCansGeometry(
       // in src/hands/tools.ts); the heap's top lies just under the disc's back
       const hx = (ux * inW) / 2;
       const hz = (uz * inD) / 2;
-      const hr = Math.hypot((hx - 0.3) / 0.19, (hz + 0.17) / 0.17);
+      // (round 13) a broad low pile (the narrow heap stood as a cone under the disc)
+      const hr = Math.hypot((hx - 0.3) / 0.3, (hz + 0.17) / 0.25);
       // round 13 (the lead: "a full yellow mat up to the rim"): loose and low. The straw lies 0.2 m under the rim and no
       // higher along the boards, so that the inner walls show; it is heaped only where a tool lies on it: under the
       // torch and the pry bar at the left end (they lie aslant from that end's rim, src/hands/tools.ts) and under the disc
       const base = -0.045 + 0.012 * edge;
-      const heap = hr < 1 ? (0.3 + (-0.17 - hz) * 0.7 - 0.05 - base) * (1 - hr * hr) : 0;
+      // beside the disc the pile stays under the rim (0.25): only under the disc itself does it rise to the disc's back
+      const heapCap = 0.2 - sUp - base + 0.22 * Math.max(0, 1 - Math.abs(hx - 0.3) / 0.14);
+      const heap = hr < 1 ? Math.min(heapCap, (0.3 + (-0.17 - hz) * 0.7 - 0.05 - base) * (1 - hr * hr)) : 0;
       const seg = (ax: number, az: number, bx: number, bz: number, ya: number, yb: number, rad: number): number => {
         const t = Math.max(0, Math.min(1, ((hx - ax) * (bx - ax) + (hz - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
         const dd = Math.hypot(hx - ax - t * (bx - ax), hz - az - t * (bz - az)) / rad;
         return dd < 1 ? (ya + (yb - ya) * t - sUp - base) * (1 - dd * dd) ** 2 : 0;
       };
-      const under = Math.max(seg(-0.6, 0.02, -0.05, -0.26, 0.165, 0.2, 0.17), seg(-0.68, 0.22, -0.46, 0.1, 0.17, 0.195, 0.15));
+      const under = Math.max(seg(-0.6, 0.02, -0.05, -0.26, 0.165, 0.2, 0.25), seg(-0.68, 0.22, -0.46, 0.1, 0.17, 0.195, 0.23));
       return sUp + Math.max(0, heap, under) + base + 0.011 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1) + 0.009 * Math.sin(ux * 23.0 + 1.7) * Math.sin(uz * 17.0 + 0.6) + 0.006 * Math.sin(ux * 41.0 - uz * 29.0);
     };
     {
@@ -1165,24 +1170,25 @@ export function buildMapTableAndPropsGeometry(
     const lx = xSign * (feetAlongM * 0.5);
     // round 8: flat boards, 75 mm wide, lying side by side where they cross (square 48 mm sticks read as straight legs)
     // round 10: light laths (S01's is a light folding trestle; the 42 x 100 mm boards drew as thick dark posts)
+    // round 13 (the lead: "the table's legs are thin"): sturdier boards (28 x 55 mm -> 40 x 90 mm)
     woodParts.push({
-      geometry: new THREE.BoxGeometry(0.028, legLen, 0.055),
-      matrix: toTableWorld(makeTransform(lx - xSign * 0.015, -0.018, 0, legTilt, 0, 0)),
+      geometry: new THREE.BoxGeometry(0.04, legLen, 0.09),
+      matrix: toTableWorld(makeTransform(lx - xSign * 0.021, -0.018, 0, legTilt, 0, 0)),
     });
     woodParts.push({
-      geometry: new THREE.BoxGeometry(0.028, legLen, 0.055),
-      matrix: toTableWorld(makeTransform(lx + xSign * 0.015, -0.018, 0, -legTilt, 0, 0)),
+      geometry: new THREE.BoxGeometry(0.04, legLen, 0.09),
+      matrix: toTableWorld(makeTransform(lx + xSign * 0.021, -0.018, 0, -legTilt, 0, 0)),
     });
     // the bolt the two boards turn on
     woodParts.push({
-      geometry: new THREE.CylinderGeometry(0.01, 0.01, 0.07, 6).rotateZ(Math.PI / 2),
+      geometry: new THREE.CylinderGeometry(0.012, 0.012, 0.095, 6).rotateZ(Math.PI / 2),
       matrix: toTableWorld(makeTransform(lx, -0.018, 0)),
     });
   }
   // Longitudinal bottom stretcher bars
   for (const zSign of [-1, 1]) {
     woodParts.push({
-      geometry: new THREE.BoxGeometry(feetAlongM + 0.06, 0.03, 0.024),
+      geometry: new THREE.BoxGeometry(feetAlongM + 0.08, 0.05, 0.032),
       matrix: toTableWorld(makeTransform(0, -th * 0.4, zSign * (feetAcrossM * 0.43))),
     });
   }
