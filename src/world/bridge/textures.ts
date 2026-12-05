@@ -594,12 +594,12 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const edgeDark = 1.0 - Math.max(0, rad - 0.46) * 0.24;
     const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.30);
 
-    const baseR = 114 * k;
-    const baseG = 96 * k;
-    const baseB = 56 * k;
-    const bevelR = 198 * (0.94 + grain * 0.06);
-    const bevelG = 160 * (0.94 + grain * 0.06);
-    const bevelB = 84 * (0.94 + micro * 0.06);
+    const baseR = 128 * k;
+    const baseG = 108 * k;
+    const baseB = 64 * k;
+    const bevelR = 206 * (0.94 + grain * 0.06);
+    const bevelG = 166 * (0.94 + grain * 0.06);
+    const bevelB = 88 * (0.94 + micro * 0.06);
     const bevelMix = catchBevel * 0.78;
     out[0] = baseR * (1 - bevelMix) + bevelR * bevelMix;
     out[1] = baseG * (1 - bevelMix) + bevelG * bevelMix;

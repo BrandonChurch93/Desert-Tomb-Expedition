@@ -711,13 +711,13 @@ export function buildBridgeGeometry(
         const vx = posAttr.getX(i);
         const vy = posAttr.getY(i);
         const vz = posAttr.getZ(i);
-        // Chasm walls plunge steeply into pure black below the ledge brink (y = -3.05 -> black by y = -4.00, S06 Pit L* ~6)
+        // Chasm walls plunge steeply into pure black below the ledge brink (y = -2.90 -> black by y = -3.75, S06 Pit L* ~6)
         const pitFactor =
-          vy >= -3.05
+          vy >= -2.90
             ? 1.0
-            : vy <= -4.00
-              ? 0.002
-              : 0.002 + 0.998 * Math.pow((vy - -4.00) / 0.95, 2.25);
+            : vy <= -3.75
+              ? 0.001
+              : 0.001 + 0.999 * Math.pow((vy - -3.75) / 0.85, 2.25);
         // Smooth upper fade into dark sooty upper masonry (y > 0.40, S06)
         const topFactor =
           vy <= 0.40
@@ -757,10 +757,10 @@ export function buildBridgeGeometry(
         const rightWallLift = vx > 2.40 ? 1.28 : 1.0;
         const f = pitFactor * topFactor * nearFactor * midDip * nearLowDark * firePool * sootPlume * nearJambDark * rightWallLift;
         // Grey-brown shadowed near walls (C ~19-23), warm only near the two far fire bowls (W2 C ~38, W4 C ~44 — S06)
-        const shadeCool = Math.max(0, Math.min(1, (vz + 61.2) / 6.8)) * 0.68 + (vy < -3.05 ? 0.30 : 0);
+        const shadeCool = Math.max(0, Math.min(1, (vz + 60.5) / 6.2)) * 0.86 + (vy < -2.90 ? 0.34 : 0);
         colors[i * 3] = Math.min(1.85, f * (0.96 - shadeCool * 0.56));
         colors[i * 3 + 1] = Math.min(1.85, f * (0.98 - shadeCool * 0.12));
-        colors[i * 3 + 2] = Math.min(1.85, f * (1.04 + shadeCool * 1.18));
+        colors[i * 3 + 2] = Math.min(1.85, f * (1.04 + shadeCool * 1.24));
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }

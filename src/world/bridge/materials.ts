@@ -174,8 +174,8 @@ export function createBridgeMaterials(
     normalMap: atlas.bladeBronze.normalMap,
     normalScale: new THREE.Vector2(0.65, 0.65),
     color: 0xd8d2c6,
-    roughness: 0.66,
-    metalness: 0.64,
+    roughness: 0.70,
+    metalness: 0.62,
     envMap,
     envMapIntensity: 0,
   });

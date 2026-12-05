@@ -104,7 +104,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   const materials = createBridgeMaterials(atlas, envMap);
   const envCapture = typeof window !== 'undefined' ? createBridgeEnvCapture() : null;
   if (envCapture) {
-    envCapture.registerMaterial(materials.bladeBronze, 1.02);
+    envCapture.registerMaterial(materials.bladeBronze, 0.94);
     envCapture.registerMaterial(materials.hammeredGold, 0.90);
     envCapture.registerMaterial(materials.fireBowlBronze, 1.95);
     envCapture.registerMaterial(materials.forgedIron, 0.90);
