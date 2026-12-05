@@ -12,6 +12,7 @@ import {
   buildExpeditionTentGeometry,
   buildMapTableAndPropsGeometry,
   countGeometryTriangles,
+  mergeGeometryParts,
 } from './geometry';
 import { createCampMaterials } from './materials';
 import {
@@ -159,6 +160,20 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 6) dim brown, not black: some of the inside is seen
   materials.tentInterior.color.setHex(0x54402e);
   const crates = buildCratesAndCansGeometry(tier, rng);
+  // (round 9) the crates' nails and iron fittings are drawn with the tent's iron (the same iron, one draw): a mesh of
+  // their own cost one draw more a sample
+  {
+    const both = mergeGeometryParts([{ geometry: tent.iron }, { geometry: crates.ironTools }]);
+    tent.iron.dispose();
+    crates.ironTools.dispose();
+    tent.iron = both;
+    // one closed-up triangle keeps the (hidden) mesh a whole geometry for the unit's own checks
+    const held = new THREE.BufferGeometry();
+    held.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3));
+    held.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+    held.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(6), 2));
+    crates.ironTools = held;
+  }
   const tableProps = buildMapTableAndPropsGeometry(tier);
   const haze = buildDesertHazeGeometry(tier, rng);
 
@@ -278,6 +293,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     true,
     true,
   );
+  // (round 9) its iron rides in the tent's iron mesh: nothing is left here to draw
+  ironToolsMesh.visible = false;
   const bronzeDiscMesh = tagCampMesh(
     crates.bronzeDisc,
     materials.bronzeDisc,

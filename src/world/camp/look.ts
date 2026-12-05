@@ -582,7 +582,7 @@ export function createCampRedRockMaterial(
             float campUnderSun = smoothstep(20.0, 27.0, campS2) * max(uRockOpen, uRockDeep);
             rock = mix(rock, rock * vec3(0.78, 0.62, 0.54), campUnderSun);
             // (round 9) the right massif's faces stand a little lighter (S01: median lightness 34 against our 27)
-            rock *= 1.0 + 0.16 * uRockOpen * smoothstep(3.0, 9.0, campS2);
+            rock *= 1.0 + 0.28 * uRockOpen * smoothstep(3.0, 9.0, campS2);
             float campEdge = smoothstep(-0.05, 0.3, dot(normalize(vCampWorldN), uRockSun.xyz));
             rock += vec3(0.95, 0.5, 0.2) * 0.55 * campEdge * campUnderSun;
           }
@@ -605,7 +605,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v48' : 'camp_look_red_rock_v48');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v50' : 'camp_look_red_rock_v50');
   return m;
 }
 
@@ -660,7 +660,7 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         // the fan of shafts through the dust, and the lit dust between them (a veil that thins away from the sun)
         float rays = ray * (0.55 * pow(1.0 - r, 1.25) + 0.5 * exp(-r * 2.6)) * (1.0 - smoothstep(0.75, 1.0, r)) * smoothstep(0.015, 0.12, r) * uRayStrength + uVeil * 1.25 * exp(-r * 6.0) * (1.0 - r)
           // (round 7) the sun's glow lies over the cliff's edge beside it (S01): a soft bloom in the near air
-          + 0.24 * exp(-r * 12.0);
+          + 0.15 * exp(-r * 12.0);
         // (round 8) where rock hides the sun no bright disc lies over the rock: the near air's glow is ring-shaped there
         // (the sun's own core and halo are drawn behind the rock and show only in open sky)
         rays *= mix(0.35, 1.0, smoothstep(0.015, 0.16, r));
