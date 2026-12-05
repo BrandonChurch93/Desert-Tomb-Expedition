@@ -404,15 +404,15 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     vor.inputs["Scale"].default_value = 84.0
     nt.links.new(pos, vor.inputs["Vector"])
 
-    # Cool dark gunmetal-slate hammered forged iron straps (R26 Item 2: stays cool neutral under #ff9838 -> T-A L* ~20.7, C* ~6.3)
+    # Dark charcoal-brown hammered forged iron straps with warm rust scale (T-A: NEVER pale grey-green plastic lattice!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.18
-    ramp.color_ramp.elements[0].color = (min(1.0, 0.044 * gain), min(1.0, 0.048 * gain), min(1.0, 0.056 * gain), 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.015 * gain), min(1.0, 0.013 * gain), min(1.0, 0.012 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (min(1.0, 0.148 * gain), min(1.0, 0.158 * gain), min(1.0, 0.178 * gain), 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.052 * gain), min(1.0, 0.045 * gain), min(1.0, 0.040 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
-    # Tight localized dark-umber rust strictly in crevices/edges (so straps stay cool gunmetal C* ~6.3, not warm brown!)
+    # Warm burnt-sienna rust oxide patches across hammered edges & crevices (T-A dark rusty iron!)
     rust_n = nt.nodes.new("ShaderNodeTexNoise")
     rust_n.inputs["Scale"].default_value = 34.0
     rust_n.inputs["Detail"].default_value = 9.0
@@ -420,43 +420,43 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     nt.links.new(pos, rust_n.inputs["Vector"])
 
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.62
+    edge_ramp.color_ramp.elements[0].position = 0.40
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.82
-    edge_ramp.color_ramp.elements[1].color = (0.42, 0.42, 0.42, 1.0)
+    edge_ramp.color_ramp.elements[1].position = 0.72
+    edge_ramp.color_ramp.elements[1].color = (0.68, 0.68, 0.68, 1.0)
     nt.links.new(rust_n.outputs["Fac"], edge_ramp.inputs["Fac"])
 
-    # Dark muted umber rust oxide patches
+    # Rich dark burnt-sienna rust oxide patches
     mix_rust = nt.nodes.new("ShaderNodeMix")
     mix_rust.data_type = "RGBA"
-    mix_rust.inputs["B"].default_value = (min(1.0, 0.095 * gain), min(1.0, 0.048 * gain), min(1.0, 0.026 * gain), 1.0)
+    mix_rust.inputs["B"].default_value = (min(1.0, 0.145 * gain), min(1.0, 0.048 * gain), min(1.0, 0.018 * gain), 1.0)
     nt.links.new(edge_ramp.outputs["Color"], mix_rust.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_rust.inputs["A"])
     nt.links.new(mix_rust.outputs["Result"], bsdf.inputs["Base Color"])
 
-    # Hammered forged iron = 0.72 metallic; matte rust oxide = 0.0
+    # Hammered forged iron = 0.78 metallic; matte rust oxide = 0.0
     met_mix = nt.nodes.new("ShaderNodeMix")
     met_mix.data_type = "FLOAT"
-    met_mix.inputs["A"].default_value = 0.72
+    met_mix.inputs["A"].default_value = 0.78
     met_mix.inputs["B"].default_value = 0.0
     nt.links.new(edge_ramp.outputs["Color"], met_mix.inputs["Factor"])
     nt.links.new(met_mix.outputs["Result"], bsdf.inputs["Metallic"])
 
     r_base = nt.nodes.new("ShaderNodeMapRange")
-    r_base.inputs["To Min"].default_value = 0.34
-    r_base.inputs["To Max"].default_value = 0.54
+    r_base.inputs["To Min"].default_value = 0.46
+    r_base.inputs["To Max"].default_value = 0.68
     nt.links.new(noise.outputs["Fac"], r_base.inputs["Value"])
 
     r_mix = nt.nodes.new("ShaderNodeMix")
     r_mix.data_type = "FLOAT"
-    r_mix.inputs["B"].default_value = 0.84
+    r_mix.inputs["B"].default_value = 0.88
     nt.links.new(edge_ramp.outputs["Color"], r_mix.inputs["Factor"])
     nt.links.new(r_base.outputs["Result"], r_mix.inputs["A"])
     nt.links.new(r_mix.outputs["Result"], bsdf.inputs["Roughness"])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.36
-    bump.inputs["Distance"].default_value = 0.0010
+    bump.inputs["Strength"].default_value = 0.50
+    bump.inputs["Distance"].default_value = 0.0012
     nt.links.new(vor.outputs["Distance"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
@@ -510,44 +510,44 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     nt.links.new(mix_w.outputs["Result"], mix_tex.inputs["A"])
     nt.links.new(stain.outputs["Fac"], mix_tex.inputs["B"])
 
-    # Muted desaturated olive-khaki / grey-tan oil-soaked burlap cloth (R26 Item 2: kills paper-lantern beige -> T-A L* ~35, C* ~18.3)
+    # Warm soot-stained tan burlap cloth (T-A: warm dirty tan/khaki hue ~65 deg, C* ~18, heavily soot-charred toward top!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.24
-    ramp.color_ramp.elements[0].color = (0.088, 0.082, 0.068, 1.0)
+    ramp.color_ramp.elements[0].color = (0.105, 0.082, 0.048, 1.0)
     e_mid = ramp.color_ramp.elements.new(0.54)
-    e_mid.color = (0.245, 0.228, 0.188, 1.0)
+    e_mid.color = (0.235, 0.180, 0.105, 1.0)
     ramp.color_ramp.elements[2].position = 0.84
-    ramp.color_ramp.elements[2].color = (0.410, 0.378, 0.315, 1.0)
+    ramp.color_ramp.elements[2].color = (0.360, 0.275, 0.160, 1.0)
     nt.links.new(mix_tex.outputs["Result"], ramp.inputs["Fac"])
 
-    # Strong AO darkening where stuffed burlap creases tuck under wide iron straps & folds (breaks up uniform panels!)
+    # Strong AO darkening where stuffed burlap creases tuck under dark iron straps & folds
     ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
     ao.samples = 12
-    ao.inputs["Distance"].default_value = 0.024
+    ao.inputs["Distance"].default_value = 0.026
 
     mix_ao = nt.nodes.new("ShaderNodeMix")
     mix_ao.data_type = "RGBA"
     mix_ao.blend_type = "MULTIPLY"
-    mix_ao.inputs["Factor"].default_value = 0.72
+    mix_ao.inputs["Factor"].default_value = 0.82
     nt.links.new(ramp.outputs["Color"], mix_ao.inputs["A"])
     nt.links.new(ao.outputs["Color"], mix_ao.inputs["B"])
 
-    # Ragged oil-soot & heavy charring creeping down the upper third toward the burning mouth (Z in 0.205..0.268, T-A!)
+    # Heavy ragged oil-soot & charring creeping down the upper third toward the burning mouth (Z in 0.192..0.268, T-A!)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
     char_off = nt.nodes.new("ShaderNodeMath")
     char_off.operation = "MULTIPLY"
-    char_off.inputs[1].default_value = 0.028
+    char_off.inputs[1].default_value = 0.036
     nt.links.new(stain.outputs["Fac"], char_off.inputs[0])
     z_pert = nt.nodes.new("ShaderNodeMath")
     z_pert.operation = "ADD"
     nt.links.new(sep.outputs["Z"], z_pert.inputs[0])
     nt.links.new(char_off.outputs["Value"], z_pert.inputs[1])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.208
-    mr.inputs["From Max"].default_value = 0.268
+    mr.inputs["From Min"].default_value = 0.192
+    mr.inputs["From Max"].default_value = 0.264
     mr.inputs["To Min"].default_value = 0.0
-    mr.inputs["To Max"].default_value = 0.92
+    mr.inputs["To Max"].default_value = 0.95
     mr.clamp = True
     nt.links.new(z_pert.outputs["Value"], mr.inputs["Value"])
 
@@ -599,12 +599,12 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     noise.inputs["Roughness"].default_value = 0.68
     nt.links.new(pos, noise.inputs["Vector"])
 
-    # Dark charcoal hammered forged iron base (R24 Step 1: dark forged steel matching T-B, bright ONLY on scraped edges)
+    # Warm forged charcoal-iron-bronze bar flats (T-B: reads clearly against dark hall with warm forged patina!)
     iron_ramp = nt.nodes.new("ShaderNodeValToRGB")
     iron_ramp.color_ramp.elements[0].position = 0.22
-    iron_ramp.color_ramp.elements[0].color = (0.011, 0.012, 0.014, 1.0)
+    iron_ramp.color_ramp.elements[0].color = (0.052, 0.044, 0.038, 1.0)
     iron_ramp.color_ramp.elements[1].position = 0.80
-    iron_ramp.color_ramp.elements[1].color = (0.030, 0.032, 0.036, 1.0)
+    iron_ramp.color_ramp.elements[1].color = (0.135, 0.118, 0.102, 1.0)
     nt.links.new(noise.outputs["Fac"], iron_ramp.inputs["Fac"])
 
     # Darken hammer pits into forged iron base
@@ -719,24 +719,24 @@ def make_worn_metal_edge_mat(name="mat_worn_steel_edge"):
     noise.inputs["Roughness"].default_value = 0.65
     nt.links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
 
-    # Worn cool silvery-steel bevels on dark forged iron hook (T-B: bright ONLY on worn edges, never near-white blowout)
+    # Bright scraped bare-steel bevels on gooseneck crown & claw tine tips (T-B unmistakable bright steel wear patches!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.30
-    ramp.color_ramp.elements[0].color = (0.055, 0.060, 0.070, 1.0)
-    e_mid = ramp.color_ramp.elements.new(0.58)
-    e_mid.color = (0.125, 0.138, 0.158, 1.0)
-    ramp.color_ramp.elements[2].position = 0.84
-    ramp.color_ramp.elements[2].color = (0.225, 0.245, 0.278, 1.0)
+    ramp.color_ramp.elements[0].position = 0.24
+    ramp.color_ramp.elements[0].color = (0.28, 0.26, 0.24, 1.0)
+    e_mid = ramp.color_ramp.elements.new(0.54)
+    e_mid.color = (0.48, 0.45, 0.42, 1.0)
+    ramp.color_ramp.elements[2].position = 0.82
+    ramp.color_ramp.elements[2].color = (0.68, 0.65, 0.62, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.68
+    bsdf.inputs["Metallic"].default_value = 0.90
 
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["From Min"].default_value = 0.32
+    r_map.inputs["From Min"].default_value = 0.28
     r_map.inputs["From Max"].default_value = 0.82
-    r_map.inputs["To Min"].default_value = 0.50
-    r_map.inputs["To Max"].default_value = 0.34
+    r_map.inputs["To Min"].default_value = 0.34
+    r_map.inputs["To Max"].default_value = 0.20
     nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
@@ -1493,7 +1493,7 @@ def build_prybar_mesh():
                 # Smooth low-frequency organic forged swell (ZERO high-frequency per-ring jitter!)
                 u_len = i / float(max(n - 1, 1))
                 swell = 1.0 + 0.008 * math.sin(u_len * math.pi * 4.0 + s * 0.39)
-                v = pvecs[i] + ux * (cx * sx_list[i] * swell) + uy * (cy * sy_list[i] * swell)
+                v = pvecs[i] + ux * (cx * sx_list[i] * 1.15 * swell) + uy * (cy * sy_list[i] * 1.15 * swell)
                 if nick_chisel and i == 0 and s in (0, 7):
                     v.z += 0.0040
                     v.x -= 0.0022
@@ -1506,11 +1506,11 @@ def build_prybar_mesh():
                 sn = (s + 1) % n_sides
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
                 if m_idx == 99:
-                    # Narrow worn steel scrape strictly on one outer crest bevel (dark forged iron everywhere else)
-                    f.material_index = 1 if s == 1 else 0
+                    # Bright scraped bare-steel wear along outer gooseneck arch & bevels (T-B!)
+                    f.material_index = 1 if s in (0, 1, 2) else 0
                 elif m_idx == 97:
-                    # Worn bare steel strictly on inner beveled edge of claw tips (never pale whole prongs!)
-                    f.material_index = 1 if s == 1 else 0
+                    # Bright scraped bare-steel bevels on claw tips so claw reads cleanly against dark hall (T-B!)
+                    f.material_index = 1 if s in (0, 1, 2) else 0
                 elif m_idx == 98:
                     f.material_index = 0
                 else:
@@ -1665,8 +1665,8 @@ def build_prybar_mesh():
         make_patinated_bronze_bar_mat(),
         make_worn_metal_edge_mat(),
         make_dark_cord_mat(),
-        make_leather_mat(name="mat_prybar_leather", gain=0.82),
-        make_aged_brass_mat(name="mat_prybar_brass_rivet", gain=0.90),
+        make_leather_mat(name="mat_prybar_leather", gain=1.45),
+        make_aged_brass_mat(name="mat_prybar_brass_rivet", gain=1.40),
         make_dark_stitch_mat(name="mat_prybar_loop_stitch"),
     ):
         obj.data.materials.append(m)

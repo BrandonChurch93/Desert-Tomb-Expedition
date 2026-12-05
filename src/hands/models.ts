@@ -369,16 +369,15 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // Asymmetric leaning rising flame body matching T-A (R26 Item 1): cohesive rising main body (~0.95..1.12x head height)
-  // that breaks into upper licks leaning in the draft, with a pale-yellow root core and richer curling smoke above
+  // Slender volumetric leaning rising flame body matching T-A (R26 final: depth & slimmer body, NOT flat wide orange sheets)
   const outerSpecs: Array<[number, number, number, number, number, number, number, number]> = [
     // [radius, height, ox, oz, leanX, leanZ, phase, twist]
-    // Keep CPU geometry within R25 camp-crate AABB (max h=0.238); GPU uHeightScale=1.86 stretches to full rising body
-    [0.0435, 0.238, -0.002, 0.002, -0.062, 0.009, 0.0, 1.35],    // dominant rising leaning main body
-    [0.0250, 0.188, -0.015, 0.006, -0.084, 0.014, 1.7, -1.65],   // tall secondary wisp peeling left
-    [0.0230, 0.148, 0.014, 0.005, -0.032, 0.004, 3.1, 1.25],     // mid-right rising shoulder lick
-    [0.0195, 0.110, -0.016, 0.016, -0.042, 0.016, 4.4, 1.15],    // front-left rim tongue
-    [0.0175, 0.096, 0.010, -0.012, -0.028, -0.008, 5.8, -1.20],  // rear-right rim lick
+    // Keep CPU geometry within R25 camp-crate AABB (max h=0.238); GPU uHeightScale=1.56 sculpts slender rising body
+    [0.0300, 0.238, -0.002, 0.002, -0.048, 0.008, 0.0, 1.55],    // slender dominant rising leaning main body
+    [0.0175, 0.184, -0.010, 0.005, -0.068, 0.012, 1.7, -1.85],   // slender secondary wisp peeling left
+    [0.0155, 0.144, 0.009, 0.004, -0.024, 0.004, 3.1, 1.45],     // slender mid-right shoulder lick
+    [0.0135, 0.106, -0.011, 0.011, -0.032, 0.012, 4.4, 1.35],    // front-left rim lick
+    [0.0125, 0.092, 0.008, -0.009, -0.022, -0.007, 5.8, -1.40],  // rear-right rim lick
   ];
   const outerTongues = outerSpecs.map((s) =>
     createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 20, 20, 0.84),
@@ -458,16 +457,16 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       float baseFade = smoothstep(0.02, 0.20, vH + (noise - 0.45) * 0.14);
       // Core fades out cleanly above the root; outer body rises tall and tapers softly into upper licks
       float tipFade = pow(1.0 - smoothstep(mix(0.36, 0.18, uCoreMode), mix(0.96, 0.74, uCoreMode), tornH), mix(1.45, 2.15, uCoreMode));
-      // Stronger wisp carving in upper half so tips break into separate flame licks
-      float wispCarve = smoothstep(0.24 + 0.36 * vH, 0.86 + 0.10 * vH, noise + (1.0 - vH) * 0.28);
+      // Stronger wisp carving + volumetric Fresnel depth so tongues read as sculpted 3D fire, never flat sheets
+      float wispCarve = smoothstep(0.28 + 0.38 * vH, 0.88 + 0.08 * vH, noise + (1.0 - vH) * 0.22);
 
-      float alpha = fresnelSoft * baseFade * tipFade * mix(0.22 + 0.78 * wispCarve, 0.80 * (0.35 + 0.65 * wispCarve), uCoreMode * 0.65);
+      float alpha = pow(fresnelSoft, 1.45) * baseFade * tipFade * mix(0.08 + 0.92 * wispCarve, 0.82 * (0.30 + 0.70 * wispCarve), uCoreMode * 0.65);
       if (alpha < 0.004) discard;
 
-      // Thermal gradient: orange body near #ff9838, small pale core strictly at root (uCoreMode=1), deep ember tips
-      float thermal = clamp(vH * 1.18 - (noise - 0.5) * 0.24, 0.0, 1.0);
-      vec3 col = mix(uColBase, uColMid, smoothstep(0.06, 0.44, thermal));
-      col = mix(col, uColTip, smoothstep(0.42, 0.88, thermal));
+      // Deep volumetric thermal gradient: glowing amber-gold interior, translucent deep orange-red wispy outer shell
+      float thermal = clamp(vH * 1.22 - (noise - 0.5) * 0.28 + (1.0 - fresnelSoft) * 0.34, 0.0, 1.0);
+      vec3 col = mix(uColBase, uColMid, smoothstep(0.05, 0.42, thermal));
+      col = mix(col, uColTip, smoothstep(0.40, 0.86, thermal));
       gl_FragColor = vec4(col * alpha * uStrength, alpha);
     }
   `;
@@ -478,11 +477,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 1.86 },
-      uColBase: { value: new THREE.Color('#ffb248') },
-      uColMid: { value: new THREE.Color('#ff7214') },
-      uColTip: { value: new THREE.Color('#a82804') },
-      uStrength: { value: 1.32 },
+      uHeightScale: { value: 1.56 },
+      uColBase: { value: new THREE.Color('#ffbe52') },
+      uColMid: { value: new THREE.Color('#ff6a10') },
+      uColTip: { value: new THREE.Color('#8e1e02') },
+      uStrength: { value: 1.45 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,

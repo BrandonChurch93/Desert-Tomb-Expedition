@@ -73,15 +73,15 @@ def paint_nail_mask_vcol(skin_obj, arm_obj):
                 if align > 0.20 and perp.length < 0.017:
                     lat_axis = nail_n.cross(bdir).normalized()
                     u_lat = abs(perp.dot(lat_axis))
-                    half_w = 0.0078 if di == 4 else (0.0052 if di == 3 else 0.0062)
-                    t_c = (t - 0.62) / 0.33
+                    half_w = 0.0088 if di == 4 else (0.0062 if di == 3 else 0.0072)
+                    t_c = (t - 0.58) / 0.36
                     u_c = u_lat / half_w
-                    r_nail = math.hypot(u_c, max(0.0, -t_c) * 1.10)
-                    if 0.78 <= r_nail <= 1.35 and t < 0.96:
-                        gw = _gauss(r_nail - 1.0, 0.16) * align
+                    r_nail = math.hypot(u_c, max(0.0, -t_c) * 1.05)
+                    if 0.76 <= r_nail <= 1.38 and t < 0.96:
+                        gw = _gauss(r_nail - 1.0, 0.17) * align
                         groove_max = max(groove_max, gw)
-                    elif r_nail < 0.88 and t >= 0.28:
-                        pw = (1.0 - (r_nail / 0.88) ** 4) * align
+                    elif r_nail < 0.90 and t >= 0.22:
+                        pw = (1.0 - (r_nail / 0.90) ** 4) * align
                         plate_max = max(plate_max, pw)
                         if t > 0.88:
                             grit_max = max(grit_max, min(1.0, (t - 0.88) / 0.12) * pw)
@@ -429,18 +429,18 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
     ao_arr = ao_arr * (1.0 - 0.70 * is_arm_uv) + np.maximum(ao_arr, 0.88) * (0.70 * is_arm_uv)
     cav_arr = cav_arr * (1.0 - 0.75 * is_arm_uv) + 0.50 * (0.75 * is_arm_uv)
 
-    # R24 Step 4: weathered, sun-tanned explorer skin (removes smooth plastic pink!)
-    base_tone = np.array([0.41, 0.33, 0.26], dtype=np.float32)[None, None, :]
+    # R26 final: sun-baked, weathered desert-explorer skin (kills smooth pale doll-like look!)
+    base_tone = np.array([0.30, 0.22, 0.16], dtype=np.float32)[None, None, :]
     skin = np.broadcast_to(base_tone, (h_sz, w_sz, 3)).copy()
 
-    # Rich multi-scale organic mottling: earthy olive/tan weather variation + fine pore grain
-    mottle_warm = (coarse_n * 0.44 + med_n * 0.26 + fine2_n * 0.18 + fine_n * 0.12) - 0.5
+    # Rich multi-scale organic mottling: sun freckles, earthy weathered variation & crisp pore grain
+    mottle_warm = (coarse_n * 0.42 + med_n * 0.26 + fine2_n * 0.18 + fine_n * 0.14) - 0.5
     mottle_cool = (macro_n * 0.60 + cool_n * 0.40) - 0.5
     # Attenuate mottling softly on the arm UV island so no UV-seam step appears at the wrist
     m_att = 1.0 - 0.65 * is_arm_uv
-    skin[:, :, 0] *= (1.0 + (0.20 * mottle_warm - 0.14 * mottle_cool) * m_att)
-    skin[:, :, 1] *= (1.0 + (0.14 * mottle_warm + 0.05 * mottle_cool) * m_att)
-    skin[:, :, 2] *= (1.0 + (0.08 * mottle_warm + 0.16 * mottle_cool) * m_att)
+    skin[:, :, 0] *= (1.0 + (0.32 * mottle_warm - 0.18 * mottle_cool) * m_att)
+    skin[:, :, 1] *= (1.0 + (0.24 * mottle_warm + 0.06 * mottle_cool) * m_att)
+    skin[:, :, 2] *= (1.0 + (0.14 * mottle_warm + 0.18 * mottle_cool) * m_att)
 
     # 2. Anatomical skin tone map (R24 Step 4):
     #    - Restrained warm-umber knuckle & fingertip blush (no plastic pink!)
