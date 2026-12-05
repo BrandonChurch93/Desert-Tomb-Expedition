@@ -959,6 +959,19 @@ for _ in range(NECK_EASE_STEPS):
 mvn_ = w_nk > 1e-3
 log['neck_eased'] = {'steps': NECK_EASE_STEPS, 'vertices': int(mvn_.sum()), 'largest_move_m': float(np.linalg.norm(Pn_[wid0[mvn_]] - G[mvn_], axis=1).max())}
 G[mvn_] = Pn_[wid0[mvn_]]
+# round 13 (T-D: an oval face whose cheeks run softly into a full neck): the jaw's lower edge is eased from ear to ear; it stood over the neck as a shelf
+# with a hard level edge. The chin's own front keeps more of its form.
+JAW_EASE_STEPS, JAW_EASE_FRONT = 14, 0.45
+w_jw = (main & (arm_of[wid0] < 0)) * ss(-0.30, -0.255, G[:, 1]) * (1 - ss(-0.150, -0.115, G[:, 1])) * (1 - ss(0.21, 0.27, np.abs(G[:, 2] - cz)))
+w_jw = w_jw * (1 - (1 - JAW_EASE_FRONT) * ss(front_x - 0.11, front_x - 0.05, G[:, 0]))
+Pj_ = G[first0].copy()
+wj_ = np.zeros(len(Pj_))
+np.maximum.at(wj_, wid0, w_jw)
+for _ in range(JAW_EASE_STEPS):
+    Pj_ = Pj_ + 0.5 * wj_[:, None] * (wavg(Pj_) - Pj_)
+mvj_ = w_jw > 1e-3
+log['jaw_eased'] = {'steps': JAW_EASE_STEPS, 'vertices': int(mvj_.sum()), 'largest_move_m': float(np.linalg.norm(Pj_[wid0[mvj_]] - G[mvj_], axis=1).max())}
+G[mvj_] = Pj_[wid0[mvj_]]
 # ---- 3e. the collar: laid on the neck's foot, the shoulders and the chest, with a V at the front (it stood off as a stiff cone) ----
 fan_labs = [c for c, _, _ in fan_parts] + [b for _, b, _ in fan_parts]
 gcoll = ~main & ~trim & ~np.isin(lab, fan_labs) & (cymax[lab] < beads_top - 0.15) & (cymin[lab] > beads_top - 0.75)     # the collar's gold bands (labels are from before the figure grew)
@@ -1156,6 +1169,7 @@ np.maximum.at(_yin2, _b2, CQ2[:, 1])
 _gb = np.floor((np.arctan2(G[:, 2] - cz, G[:, 0] - xa) + np.pi) / (2 * np.pi) * NB).astype(int) % NB
 _under = (G[:, 1] > _yout2[_gb] + 0.004) & (np.hypot(G[:, 0] - xa, G[:, 2] - cz) < _rout2[_gb] - 0.004)
 _above = (G[:, 1] > _yin2[_gb] - 0.02) & (np.hypot(G[:, 0] - xa, G[:, 2] - cz) < _rin2[_gb] + 0.002)       # the skin in sight inside the collar's top edge
+_above |= G[:, 1] > _yin2[_gb] + 0.002                       # round 13: nor the skin that stands higher than the collar's top edge (drawn under, it stood as teeth along that edge at the sides)
 _under &= ~_above
 tuck = main & (arm_of[wid0] < 0) & (_dd < 0.050) & (_sd > -COLLAR_TUCK) & (_sd < 0.05) & _under
 G[tuck] -= ((_sd[tuck] + COLLAR_TUCK)[:, None] * _cN[_ii[tuck]]).astype(G.dtype)
@@ -1171,9 +1185,40 @@ mvn_ = (w_nk2 > 1e-3) & (wn_[wid0] > 0)
 G[mvn_] = Pn_[wid0[mvn_]]
 _dd2, _ii2 = cKDTree(_cP).query(G.astype(np.float64), k=1)                # and none of the eased skin stands through the collar
 _sd2 = ((G - _cP[_ii2]) * _cN[_ii2]).sum(1)
-_under2 = (G[:, 1] > _yout2[_gb] + 0.004) & (np.hypot(G[:, 0] - xa, G[:, 2] - cz) < _rout2[_gb] - 0.004) & ~((G[:, 1] > _yin2[_gb] - 0.02) & (np.hypot(G[:, 0] - xa, G[:, 2] - cz) < _rin2[_gb] + 0.002))
+_under2 = (G[:, 1] > _yout2[_gb] + 0.004) & (np.hypot(G[:, 0] - xa, G[:, 2] - cz) < _rout2[_gb] - 0.004) & ~((G[:, 1] > _yin2[_gb] - 0.02) & (np.hypot(G[:, 0] - xa, G[:, 2] - cz) < _rin2[_gb] + 0.002)) & ~(G[:, 1] > _yin2[_gb] + 0.002)
 tuck2 = main & (arm_of[wid0] < 0) & (_dd2 < 0.050) & (_sd2 > -COLLAR_TUCK) & (_sd2 < 0.05) & _under2 & ~tuck
 G[tuck2] -= ((_sd2[tuck2] + COLLAR_TUCK)[:, None] * _cN[_ii2[tuck2]]).astype(G.dtype)
+# round 13: and where the skin still stands over the collar (the neck's foot at the sides, thicker now, covered the collar's upper bands as ragged
+# patches), the collar is raised onto it: each of its vertices clears the skin beside it
+COLLAR_CLEAR = 0.006
+_skin = main & (arm_of[wid0] < 0) & (G[:, 1] > -0.75) & (G[:, 1] < -0.15)
+_sk = G[_skin].astype(np.float64)
+_tsk = cKDTree(_sk)
+_all_cp = np.concatenate([d['POSITION'][m] for d, m in coll]).astype(np.float64)
+_all_cn = np.concatenate([d['NORMAL'][m] for d, m in coll]).astype(np.float64)
+_all_cn /= np.maximum(np.linalg.norm(_all_cn, axis=1, keepdims=True), 1e-9)
+_dq, _iq = _tsk.query(_all_cp, k=8, distance_upper_bound=0.045)
+_ok = np.isfinite(_dq)
+_rel = _sk[np.where(_ok, _iq, 0)] - _all_cp[:, None, :]
+_hn = (_rel * _all_cn[:, None, :]).sum(2)
+_lat = np.linalg.norm(_rel - _hn[..., None] * _all_cn[:, None, :], axis=2)
+_hn = np.where(_ok & (_lat < 0.020), _hn, -9.0).max(1)
+_lift = np.clip(_hn + COLLAR_CLEAR, 0, 0.022)
+_tc = cKDTree(_all_cp)
+for _ in range(1):                                                # the rise is evened along the collar, so that no vertex stands alone
+    _nb = _tc.query(_all_cp, k=10, distance_upper_bound=0.03)[1]
+    _okn = _nb < len(_all_cp)
+    _lift = np.maximum(_lift, (np.where(_okn, _lift[np.where(_okn, _nb, 0)], 0.0).sum(1) / np.maximum(_okn.sum(1), 1)))
+for _ in range(3):
+    _nb = _tc.query(_all_cp, k=12, distance_upper_bound=0.03)[1]
+    _okn = _nb < len(_all_cp)
+    _lift = 0.4 * _lift + 0.6 * (np.where(_okn, _lift[np.where(_okn, _nb, 0)], 0.0).sum(1) / np.maximum(_okn.sum(1), 1))
+_at = 0
+for d, m in coll:
+    k_ = int(m.sum())
+    d['POSITION'][m] = (d['POSITION'][m] + (_lift[_at:_at + k_, None] * _all_cn[_at:_at + k_])).astype(d['POSITION'].dtype)
+    _at += k_
+log['collar_raised'] = {'vertices': int((_lift > 1e-4).sum()), 'of': int(len(_lift)), 'largest_m': float(_lift.max()), 'clear_m': COLLAR_CLEAR}
 log['collar_tuck'] = {'skin_vertices_set_under_the_collar': int(tuck.sum()), 'deepest_m': float((_sd[tuck] + COLLAR_TUCK).max()) if tuck.any() else 0.0}
 log['collar'] = {'length_by_direction_front_side_back': [float(len_fit[i_]) for i_ in (NTH // 2, NTH * 3 // 4, 0)], 'vertices': int(len(CQ)), 'gold_vertices': int(gcoll.sum()), 'length_m': COLLAR_LENGTH, 'v_deeper_m': COLLAR_V_DEEPER, 'lowest_y': float(new_y.min()), 'half_width_m': float(np.abs(CQ2[:, 2] - cz).max()),
                  'front_tip_down_over_height': float((TOP_Y - new_y.min()) / HEIGHT),
