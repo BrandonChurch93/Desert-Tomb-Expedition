@@ -172,14 +172,15 @@ export const CAMP_CLIFF_FORM = {
    */
   // round 7: fewer, wider-set joints (the wall read as cut masonry); the blocks between them barely step
   jointEveryM: 3.4,
-  jointCutM: 0.5,
+  jointCutM: 0.32,
   jointHalfWidthM: 0.3,
   bedThickM: [3.5, 9.0] as const,
   partingCutM: 0.0,
   partingHalfM: 0.2,
   /** a whole column between two joints stands out or back by up to half of this; a block in it by half of blockOutM */
-  columnOutM: 0.9,
-  blockOutM: 0.1,
+  // round 7 (after the first clay): columns and blocks step far less (flat-fronted piers and a door-like recess read as building)
+  columnOutM: 0.3,
+  blockOutM: 0.04,
   blockTilt: 0.06,
   fallenShare: 0.0,
   fallenBackM: 0.8,
@@ -202,7 +203,7 @@ export const CAMP_CLIFF_FORM = {
   strataOutM: 0.07,
   strataNotchM: 0.035,
   ledgeEvery: 8,
-  ledgeOutM: 0.24,
+  ledgeOutM: 0.16,
 } as const;
 
 /**
@@ -259,8 +260,9 @@ export const CAMP_FAR_ROCK = {
     [30.4, 10.5],
     [31.6, 15.0],
     [34.0, 16.2],
-    [37.0, 15.0],
-    [40.5, 9.0],
+    // (its right flank falls outside `camp.fit`'s frame: inside the frame it drew as steps against the sky)
+    [38.6, 16.0],
+    [41.2, 10.0],
     [42.5, 0.0],
   ] as readonly (readonly [number, number])[],
   maxTopM: 16.6,

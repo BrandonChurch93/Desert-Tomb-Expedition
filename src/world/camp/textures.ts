@@ -254,8 +254,9 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     const knotD = Math.sqrt(du * du * 0.35 + dv * dv) / 0.022;
     const knot = Math.exp(-knotD * knotD);
     const bend = fbmTiled(seed, hp, u, v * 2, 4) - 0.5 + 0.9 * Math.exp(-knotD * knotD * 0.12) * Math.sign(dv || 1);
-    const grain = tiledNoise2D(seed, hp ^ 0x77, u * 0.125, v + bend * 0.014, 128);
-    const grain2 = tiledNoise2D(seed, hp ^ 0x3d, u * 0.0625, v * 2 + bend * 0.02, 128);
+    // round 7: long fibres (short ones drew as speckle on the boards)
+    const grain = tiledNoise2D(seed, hp ^ 0x77, u * 0.03125, v + bend * 0.014, 128);
+    const grain2 = tiledNoise2D(seed, hp ^ 0x3d, u * 0.015625, v * 2 + bend * 0.02, 128);
     const crack = grain < 0.13 && tiledNoise2D(seed, hp ^ 0x19, u, v, 6) > 0.52 ? 1 : 0;
     const silver = fbmTiled(seed, hWood ^ 0x99, u, v, 4);
     // nail heads: two near each end of the board
@@ -269,8 +270,9 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     const rust = 0;
 
     const shade =
-      (0.86 + plankShift * 0.6 + (grain - 0.5) * 0.44 + (grain2 - 0.5) * 0.24) * (1 - seam * 0.45) * (1 - knot * 0.5) * (1 - crack * 0.22) * (1 - rust * 0.28);
-    const grey = 0.8 * Math.max(0, Math.min(1, (silver - 0.28) * 2.2));
+      (0.86 + plankShift * 0.6 + (grain - 0.5) * 0.32 + (grain2 - 0.5) * 0.2) * (1 - seam * 0.45) * (1 - knot * 0.22) * (1 - crack * 0.22) * (1 - rust * 0.28);
+    // round 7: evenly silvered boards (strong patches drew as blotches on the crates)
+    const grey = 0.45 + 0.3 * Math.max(0, Math.min(1, (silver - 0.28) * 2.2));
     out[0] = (118 + (126 - 118) * grey) * shade * (1 - nail * 0.7);
     out[1] = (94 + (116 - 94) * grey) * shade * (1 - nail * 0.72) * (1 - rust * 0.12);
     out[2] = (68 + (102 - 68) * grey) * shade * (1 - nail * 0.72) * (1 - rust * 0.2);

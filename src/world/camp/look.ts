@@ -83,7 +83,7 @@ export const CAMP_LOOK = {
   /** Sun glare and ray fan in the dusty air, drawn round the sun's own direction only. */
   // round 5: a softer glow that does not burn out, fewer and wider uneven rays that fall toward the sand, less veil before the rock
   // round 6: many fine rays that fan far across cliff and dunes, the haze glowing where they cross; a more golden light (was '#ffb866', 13 rays)
-  glare: { distanceM: 150, radiusM: 120, color: '#ffb05c', strength: 1.0, rayCount: 7, rayStrength: 1.5, veil: 0.3 },
+  glare: { distanceM: 150, radiusM: 120, color: '#ffb05c', strength: 1.0, rayCount: 7, rayStrength: 2.6, veil: 0.3 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   sunSoftDeg: 1.4,
   /** Blowing sand low over the ground and dust at the foot of the cliffs. */
@@ -104,8 +104,9 @@ export const CAMP_LOOK = {
     color: '#6b452b',
     opacity: 0.46,
     stepM: 0.68,
-    printLengthM: 0.3,
-    printWidthM: 0.13,
+    // round 7: long soft prints
+    printLengthM: 0.4,
+    printWidthM: 0.15,
     scuffCount: 64,
   },
   /** The trodden map over the camp's own ground (part of the lit sand: its colour and its normal). */
@@ -113,14 +114,15 @@ export const CAMP_LOOK = {
     centre: [21.2, 51.3] as const,
     sizeM: 21,
     textureSize: 1024,
-    printDepthM: 0.006,
+    printDepthM: 0.0042,
     churnM: 0.008,
     slopeScale: 1.2,
-    darkening: 0.2,
+    darkening: 0.3,
     /** round 6: a path is walked many times: passes of prints side by side, a churned band under them, the wind's ripples trodden out */
     passes: 5,
     pathHalfWidthM: 0.5,
-    pathChurnM: 0.007,
+    // round 7: the walked band is darker, smoother sand; the shading carries most of the path
+    pathChurnM: 0.003,
     rippleWipe: 0.85,
   },
 } as const;
@@ -619,7 +621,7 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         float down = clamp(-d.y / max(r, 1e-4), 0.0, 1.0);
         ray *= mix(0.5, 1.0, smoothstep(0.1, 0.6, down));
         // the fan of shafts through the dust, and the lit dust between them (a veil that thins away from the sun)
-        float rays = ray * (0.05 * pow(1.0 - r, 2.0) + 1.2 * exp(-r * 4.0)) * smoothstep(0.02, 0.2, r) * uRayStrength + uVeil * exp(-r * 3.3) * (1.0 - r)
+        float rays = ray * (0.05 * pow(1.0 - r, 2.0) + 1.2 * exp(-r * 3.2)) * smoothstep(0.02, 0.2, r) * uRayStrength + uVeil * exp(-r * 3.3) * (1.0 - r)
           // (round 7) the sun's glow lies over the cliff's edge beside it (S01): a soft bloom in the near air
           + 1.1 * exp(-r * 11.0);
         float v = mix(core + halo, rays, uPart) * uStrength;
@@ -871,12 +873,13 @@ export function createCampTroddenMap(seed: number): CampTroddenMap {
         const d = Math.sqrt(a * a + b * b);
         if (d > 1.9) continue;
         // a dent with soft walls, the sand pushed up unevenly behind it; no ruled rim
-        const dent = -Math.exp(-Math.pow(d, 2.6) * 1.4);
+        const dent = -Math.exp(-d * d * 1.2);
         const push = 0.42 * Math.exp(-((a + 1.25) * (a + 1.25)) * 3.0 - b * b * 1.2);
         // (round 4) the sand pressed out stands as a low soft rim all round the dent: it catches the low sun
-        const rim = 0.22 * Math.exp(-(d - 1.2) * (d - 1.2) * 7.0);
+        const rim = 0.14 * Math.exp(-(d - 1.25) * (d - 1.25) * 4.0);
         h[zi * size + xi] += depth * (dent + push + rim);
-        dark[zi * size + xi] = Math.max(dark[zi * size + xi], 0.75 * Math.exp(-d * d * 1.3));
+        // round 7: a print by itself hardly darkens (single dark prints read as scattered pebbles)
+        dark[zi * size + xi] = Math.max(dark[zi * size + xi], 0.14 * Math.exp(-d * d * 1.0));
       }
     }
   };
