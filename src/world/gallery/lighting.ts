@@ -603,6 +603,7 @@ export function createGalleryEnvCapture(
           for (const mat of target.materials) applyEnv(mat, zoneEnvTarget.texture, mirror);
         }
 
+        const pendingGold: Array<{ target: GoldCaptureTarget; nextGold: THREE.WebGLRenderTarget }> = [];
         for (const target of goldTargets.values()) {
           const dx = target.position[0] - camPos.x;
           const dy = target.position[1] - camPos.y;
@@ -619,15 +620,18 @@ export function createGalleryEnvCapture(
             goldCubeCamera.position.set(target.position[0], target.position[1], target.position[2]);
             goldCubeCamera.update(renderer, scene);
             const nextGold = pmrem.fromCubemap(goldCubeTarget.texture);
-            if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 1.0;
-            for (const mat of target.materials) applyEnv(mat, nextGold.texture, goldMirror);
-            perGoldEnvTargets.get(target.id)?.dispose();
-            perGoldEnvTargets.set(target.id, nextGold);
+            pendingGold.push({ target, nextGold });
             capturedGold += 1;
             perGoldCaptureCount += 1;
           } finally {
             target.object.visible = wasVisible;
           }
+        }
+        for (const { target, nextGold } of pendingGold) {
+          if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 1.0;
+          for (const mat of target.materials) applyEnv(mat, nextGold.texture, goldMirror);
+          perGoldEnvTargets.get(target.id)?.dispose();
+          perGoldEnvTargets.set(target.id, nextGold);
         }
       } else if (zoneEnvTarget) {
         for (const target of goldTargets.values()) {

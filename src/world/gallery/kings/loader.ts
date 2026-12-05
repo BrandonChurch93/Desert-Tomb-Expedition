@@ -1145,16 +1145,30 @@ export async function loadGalleryKings(
   group.name = 'gallery_in_work_kings';
   group.userData = { standin: true, areaId: '7', unit: 'gallery', status: 'in work' };
 
+  const perKingGoldTargets = new Map<string, Parameters<GalleryEnvCapture['registerGoldTarget']>[0][]>();
   const loaded = await Promise.all(
-    IN_WORK_KINGS.map((spec) =>
-      loadSingleKing(spec, baseUrl, gltfLoader, texLoader, options.envCapture).catch((err) => {
+    IN_WORK_KINGS.map((spec) => {
+      const bufferedEnv: GalleryEnvCapture | undefined = options.envCapture
+        ? {
+            ...options.envCapture,
+            registerGoldTarget: (t) => {
+              const list = perKingGoldTargets.get(spec.id) ?? [];
+              list.push(t);
+              perKingGoldTargets.set(spec.id, list);
+            },
+          }
+        : undefined;
+      return loadSingleKing(spec, baseUrl, gltfLoader, texLoader, bufferedEnv).catch((err) => {
         console.warn(`[gallery.kings] failed to load ${spec.id}:`, err);
         return null;
-      }),
-    ),
+      });
+    }),
   );
 
   const primaryKings = loaded.filter((k): k is LoadedPrimaryKing => k !== null);
+  for (const k of primaryKings) {
+    for (const t of perKingGoldTargets.get(k.spec.id) ?? []) options.envCapture?.registerGoldTarget(t);
+  }
   const byId = new Map<string, LoadedPrimaryKing>(primaryKings.map((k) => [k.spec.id, k]));
 
   // Instantiate all 8 far-bay kings (left_5..8, right_5..8) reusing loaded MPFB meshes & textures
