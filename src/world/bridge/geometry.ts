@@ -661,8 +661,8 @@ export function buildBridgeGeometry(
         const dFire = Math.hypot(vx - fireX, (vy - -2.76) * 0.95, vz - -64.20);
         // Gentle near-fire peak clamp so W2/W4 stay within 3 L of S06 without flat clipping
         const hotspotClamp =
-          Math.abs(vx) > 2.40 && dFire < 3.40
-            ? 0.34 + 0.66 * Math.pow(Math.max(0, dFire / 3.40), 0.85)
+          Math.abs(vx) > 2.40 && dFire < 3.60
+            ? 0.28 + 0.72 * Math.pow(Math.max(0, dFire / 3.60), 0.85)
             : 1.0;
         // Subtle soot plume directly above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
@@ -1012,10 +1012,12 @@ export function buildBridgeGeometry(
         const gy = gPos.getY(i);
         const edgeX = Math.min(1, gx / 1.12);
         const edgeY = Math.min(1, Math.max(0, (gy - -1.8) / 2.2));
-        const vig = Math.max(0.62, 1.0 - 0.30 * edgeX * edgeX - 0.16 * edgeY);
+        // Darken inner doorway lip slightly so overhead shaft never blows the doorway edge out to a white frame (S06)
+        const innerLip = gx < 0.76 && gy < -1.10 ? 0.64 : 1.0;
+        const vig = Math.max(0.54, (1.0 - 0.30 * edgeX * edgeX - 0.16 * edgeY) * innerLip);
         gCol[i * 3] = vig;
-        gCol[i * 3 + 1] = vig * 0.96;
-        gCol[i * 3 + 2] = vig * 0.88;
+        gCol[i * 3 + 1] = vig * 0.94;
+        gCol[i * 3 + 2] = vig * 0.82;
       }
       geo.setAttribute('color', new THREE.BufferAttribute(gCol, 3));
     }
