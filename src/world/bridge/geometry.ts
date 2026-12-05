@@ -1019,24 +1019,19 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 14. Corner cobwebs (visible bottom foreground corners, upper wall/pillar corners, and draped on upper chains as in S06)
+  // 14. Corner cobwebs (tucked cleanly into lower wall-floor corners, upper wall-pillar corners, and upper chains — subtle gossamer as in S06)
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      // Bottom-left and bottom-right foreground corners (inside camera frustum, spanning wall to near flagstones as in S06)
-      { pos: [-1.72, -3.12, -56.45], rot: [0.18, 0.58, -0.15], size: [1.15, 0.98] },
-      { pos: [1.72, -3.12, -56.45], rot: [0.18, -0.58, 0.15], size: [1.15, 0.98] },
-      // Mid-chasm side wall corner webs near the drop
-      { pos: [-2.18, -2.95, -58.8], rot: [0.12, 0.72, -0.10], size: [1.05, 0.90] },
-      { pos: [2.18, -2.95, -58.8], rot: [0.12, -0.72, 0.10], size: [1.05, 0.90] },
+      // Lower-left and lower-right wall-to-floor corners tucked tight against the jambs & stone walls
+      { pos: [-2.08, -3.22, -56.15], rot: [0.22, 0.78, -0.18], size: [0.95, 0.80] },
+      { pos: [2.08, -3.22, -56.15], rot: [0.22, -0.78, 0.18], size: [0.95, 0.80] },
       // Upper-left and upper-right wall/pillar corners flanking the capitals
-      { pos: [-1.92, 0.22, -61.8], rot: [-0.14, 0.48, 0.16], size: [1.20, 1.05] },
-      { pos: [1.92, 0.22, -61.8], rot: [-0.14, -0.48, -0.16], size: [1.20, 1.05] },
-      // Wispy cobwebs stretched across the upper pendulum chains (matching S06)
-      { pos: [-1.18, -0.48, -58.4], rot: [0.08, 0.22, -0.14], size: [0.95, 0.82] },
-      { pos: [1.18, -0.55, -59.1], rot: [0.08, -0.22, 0.14], size: [0.95, 0.82] },
-      { pos: [-1.52, -0.05, -60.6], rot: [-0.08, 0.30, 0.10], size: [0.88, 0.78] },
-      { pos: [1.52, -0.05, -60.6], rot: [-0.08, -0.30, -0.10], size: [0.88, 0.78] },
+      { pos: [-2.12, 0.42, -61.8], rot: [-0.14, 0.62, 0.16], size: [0.95, 0.82] },
+      { pos: [2.12, 0.42, -61.8], rot: [-0.14, -0.62, -0.16], size: [0.95, 0.82] },
+      // Delicate gossamer webs tucked against the upper chains (never floating in front of the blades)
+      { pos: [-1.42, 0.18, -59.2], rot: [0.08, 0.26, -0.12], size: [0.72, 0.64] },
+      { pos: [1.42, 0.18, -59.5], rot: [0.08, -0.26, 0.12], size: [0.72, 0.64] },
     ];
     for (const w of webConfigs) {
       parts.push({

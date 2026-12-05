@@ -224,13 +224,13 @@ export function createBridgeMaterials(
     }),
   );
 
-  // Threads only, fading out before the sheet's edge (shared/softWebs.ts): no see-through rectangle
+  // Threads only, fading out before the sheet's edge (shared/softWebs.ts): subtle gossamer in corners & chains
   const cobweb = threadCobwebMaterial(
     new THREE.MeshBasicMaterial({
       name: 'bridge_cobweb',
-      color: 0xe2d8c8,
+      color: 0xd4c8b6,
       transparent: true,
-      opacity: 0.58,
+      opacity: 0.22,
       side: THREE.DoubleSide,
       depthWrite: false,
     }),
@@ -250,8 +250,8 @@ export function createBridgeMaterials(
     bladeBronze.envMapIntensity = 1.40 * f;
     fireBowlBronze.envMapIntensity = 1.60 * f;
     forgedIron.envMapIntensity = 1.10 * f;
-    dustMote.opacity = 0.72 * Math.min(1, f);
-    cobweb.opacity = 0.58 * Math.min(1, f);
+    dustMote.opacity = 0.68 * Math.min(1, f);
+    cobweb.opacity = 0.24 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [
