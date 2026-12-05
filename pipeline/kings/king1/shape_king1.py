@@ -37,16 +37,16 @@ BEAD_GROW = 1.35
 WRIST_AT, ELBOW_AT, ARM_REACH = 0.225, 0.575, 0.85   # metres along the skin from a fist: the wrist, the elbow, and where the arm ends at the shoulder
 EAR_ROOT, EAR_KEEP = 0.200, 0.72                     # metres from the middle line where an ear begins; how much of its standing-out is kept
 JAW_ROUNDER = 1.00                                   # the lower face, across
-NECK_SHORTER, NECK_SLIMMER = 0.02, 0.88              # round 10: the head sat low on the shoulders (the chin 0.25 of the height down, the shoulders at 0.28); T-D: chin 0.236, the collar's top 0.268
+NECK_SHORTER, NECK_SLIMMER = 0.02, 1.04              # round 10: the head sat low on the shoulders (the chin 0.25 of the height down, the shoulders at 0.28); T-D: chin 0.236, the collar's top 0.268
 SHOULDERS_SQUARER = 0.08                             # metres the shoulders' points rise: T-D's shoulder line is level (0.133 of the height each side at 0.295 down); his fell 0.045 of the height from the neck to the arm
 # T-D's head by its outline (round 10): half widths of the skull without the ears, in metres, at heights of his own face (y); the jaw closes to the chin and the neck is 0.113 m each side
 HEAD_Y = (0.154, 0.07, -0.0175, -0.0875, -0.1435, -0.175)
-HEAD_HALF = (0.182, 0.178, 0.168, 0.143, 0.116, 0.106)   # round 11: T-D's head is 0.104 of the height across without the ears (his stood at 0.1006), the cheeks rounder
+HEAD_HALF = (0.182, 0.178, 0.168, 0.150, 0.136, 0.140)   # round 11: T-D's head is 0.104 of the height across without the ears (his stood at 0.1006), the cheeks rounder
 BROW_Z, BROW_DY = (-0.052, -0.030, 0.0, 0.030, 0.060, 0.092), (0.027, 0.033, 0.0375, 0.0375, 0.031, 0.019)   # the brow's lower edge over an eye: metres across from the eye's middle (toward the temple), metres over it
-BROW_PROUD, BROW_CUT, LID_RIM = 0.0060, 0.0030, 0.0030   # metres: the brow stands proud as a band; the line cut under it; the lids' rim round the eye
-LIPS_TALLER, MOUTH_CORNERS_UP = 0.24, 0.004                             # the lips' height about their own line, as a share; metres the mouth's corners are lifted
-MOUTH_WIDER, LIP_FULLER, LIP_LINE_IN, CHEEK_ROUNDER = 0.84, (0.0060, 0.0070), 0.0035, 0.009   # the mouth across; metres the upper and the lower lip come forward; the line between them pressed in; the cheeks
-NECK_HALF = 0.113
+BROW_PROUD, BROW_CUT, LID_RIM = 0.0030, 0.0012, 0.0030   # metres: the brow stands proud as a band; the line cut under it; the lids' rim round the eye
+LIPS_TALLER, MOUTH_CORNERS_UP = 0.42, 0.004                             # the lips' height about their own line, as a share; metres the mouth's corners are lifted
+MOUTH_WIDER, LIP_FULLER, LIP_LINE_IN, CHEEK_ROUNDER = 0.78, (0.0095, 0.0105), 0.0035, 0.009   # the mouth across; metres the upper and the lower lip come forward; the line between them pressed in; the cheeks
+NECK_HALF = 0.147
 FACE_SHORTER = 0.95                                  # the face from the band to the chin, of what it was (T-D: 0.083 of the height; his was 0.094)
 HEAD_ROUNDER = 0.30                                  # the share of its depth the face's front falls back at the head's side (none on the middle line): an oval in plan, as T-D's, not a block
 HEAD_BACK_IN = 0.80                                  # the back of the skull, of its depth behind the ears
@@ -63,10 +63,16 @@ DISC_FORWARD = 0.21                                  # metres: both discs stand 
 TD_DISC_OUT, TD_DISC_DOWN = 0.110, 0.266             # T-D: a disc's middle from the middle line, and down from the crown's tips, of the height
 HAND_LENGTH, HAND_BEND, WAND_FOOT = 0.150, (0.10, 0.45, 0.0), 0.15   # metres from the wrist's end to the fist's middle; how the hand is bent from the forearm's line (forward, up); how far the wand's foot runs on under the fist's middle
 HAND_CUT = 0.225                                     # metres along the skin from the grip: the old hand's triangles nearer than this go (the wrist is at 0.225)
-BAND_LENGTH, BAND_OFF, BAND_NS = 0.078, 0.003, 28      # round 12: the wrist band: its length along the forearm, how far it stands off the skin's farthest reach, its points round
+BAND_LENGTH, BAND_OFF, BAND_NS = 0.056, 0.0015, 28      # round 12: the wrist band: its length along the forearm, how far it stands off the skin's farthest reach, its points round
 FINGER_R, FINGER_PITCH, FIST_THICK, WAND_R_IN_FIST = 0.0200, 0.0415, 0.112, 0.013   # metres (he is twice life size): a finger's radius, the fingers' spacing along the wand, the hand's thickness, the wand's radius in the fist
 HAND_TURN_SHARE = 0.85                                # how much of the handle's turn the hand makes at the wrist (the rest the closed fist takes up)
 COLLAR_TOP_DOWN = 0.47                               # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
+# round 13, T-D measured by code down three strips through the first figure's collar (rows 485 to 552 of the sheet at the middle, the figure 1294 rows
+# high): it is 0.052 of the height from its top edge to its foot at the front (his was 0.066), its top edge lies 0.309 of the height under the tips at the
+# front's middle (his 0.278) and it rises to the neck's foot at the sides; its bands, from the neck: lapis 0.0058 of the height, red 0.0077, turquoise
+# 0.0077, lapis 0.0093, the gold between them 0.0035 to 0.006. The bands' edges as shares of its length:
+COLLAR_BANDS_TD = (0.03, 0.135, 0.195, 0.345, 0.42, 0.57, 0.685, 0.865)
+COLLAR_FRONT_DOWN, COLLAR_FRONT_HALF_ANGLE, COLLAR_FRONT_FLAT = 0.11, 1.75, 0.45   # metres down its own slope the collar begins at the front's middle; and the angle to each side over which that fades to none
 COLLAR_START_SINK = 0.05                              # metres the collar's inner edge may lie under that level where the shoulder's own skin is lower
 COLLAR_STEEPER_BEHIND = 18.0                          # degrees more it may fall over the shoulders' edge and the back (it stood off the shoulder's fall as a lip)
 COLLAR_EVEN_STEPS = 24                                 # steps the collar's lines are evened round the neck
@@ -74,7 +80,7 @@ COLLAR_TUCK = 0.007                                    # metres the skin lies un
 COLLAR_GOLD_PROUD, COLLAR_STONE_RELIEF = 0.0018, 0.10    # round 12: metres the gold between the bands stands over the stones; how much of the stones' own relief is kept
 COLLAR_RELIEF = 0.22                                  # round 11: how much of the bands' own relief is kept (it stood off the chest as a plate with a thick edge and tubes in the outer band)
 COLLAR_LIFT, COLLAR_FLATTEST, COLLAR_STEEPEST = 0.010, 2.0, 68.0   # metres it clears the skin by; its slope's limits in degrees under the level
-COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.25, 0.0, 0.75   # T-D (round 10): a round collar, the same breadth all round: to 0.11 of the height at the shoulders and 0.335 of the height down at the front; no V
+COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.195, 0.0, 0.75   # T-D (round 10): a round collar, the same breadth all round: to 0.11 of the height at the shoulders and 0.335 of the height down at the front; no V
 TD_ROBE_TOP_DOWN = 0.455                             # T-D: the robe's top edge, down from the crown's tips, of the height
 
 
@@ -360,9 +366,9 @@ jw = mainw & (np.abs(dz) <= EAR_ROOT) & (Pw[:, 1] > bt - 0.40) * (Pw[:, 1] < bt 
 wj = ss(bt - 0.385, bt - 0.33, Pw[:, 1]) * (1 - ss(bt - 0.25, bt - 0.12, Pw[:, 1])) * jw * (1 - ss(0.75 * EAR_ROOT, EAR_ROOT, np.abs(dz)))
 Pw[:, 2] = cz + (1 + (JAW_ROUNDER - 1) * wj) * (Pw[:, 2] - cz)
 # the neck: slimmer about its own line
-neckw = mainw & (np.abs(dz) < 0.22) & (Pw[:, 1] > bt - 0.60) & (Pw[:, 1] < bt - 0.33) & (arm_of < 0)
-wn = ss(bt - 0.33, bt - 0.40, Pw[:, 1]) * (1 - ss(bt - 0.47, bt - 0.58, Pw[:, 1])) * neckw
-xn = float(Pw[neckw & (Pw[:, 1] > bt - 0.46), 0].mean())
+neckw = mainw & (np.abs(dz) < 0.27) & (Pw[:, 1] > bt - 0.60) & (Pw[:, 1] < bt - 0.33) & (arm_of < 0)
+wn = ss(bt - 0.33, bt - 0.40, Pw[:, 1]) * (1 - ss(bt - 0.47, bt - 0.58, Pw[:, 1])) * neckw * (1 - ss(0.17, 0.27, np.abs(dz)))   # round 13: the neck thicker (T-D), fading into the shoulders (a hard edge at 0.22 m stood as a step at the neck's foot)
+xn = float(Pw[neckw & (np.abs(dz) < 0.22) & (Pw[:, 1] > bt - 0.46), 0].mean())
 Pw[:, 0] = xn + (1 - (1 - NECK_SLIMMER) * wn) * (Pw[:, 0] - xn)
 Pw[:, 2] = cz + (1 - (1 - NECK_SLIMMER) * wn) * (Pw[:, 2] - cz)
 # the body rises and broadens
@@ -581,7 +587,7 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
     # with a raised edge at each end (as a cuff on the hand's line it cut through the forearm's skin in ragged patches)
     b1_, b2_ = tb_arm
     bx_ = -0.016 + BAND_LENGTH * np.array([0.0, 0.03, 0.09, 0.16, 0.22, 0.50, 0.78, 0.84, 0.91, 0.97, 1.0])                      # metres up the forearm from the wrist's end
-    rise_ = BAND_OFF + np.array([-0.012, 0.0020, 0.0040, 0.0040, 0.0015, 0.0015, 0.0015, 0.0040, 0.0040, 0.0020, -0.012])   # the edges stand up; the ends turn in under the skin
+    rise_ = BAND_OFF + np.array([-0.012, 0.0012, 0.0024, 0.0024, 0.0008, 0.0008, 0.0008, 0.0024, 0.0024, 0.0012, -0.012])   # the edges stand up; the ends turn in under the skin
     th_b = np.arange(BAND_NS) / BAND_NS * 2 * np.pi
     rb_at = lambda x_: np.array([np.interp(x_ + 0.016, [0.0, 0.5 * BAND_LENGTH, BAND_LENGTH], rb_arm[:, j_]) for j_ in range(BAND_NS + 2)])
     mid_b = np.array([(S - f_arm * x_) + rb_at(x_)[BAND_NS] * b1_ + rb_at(x_)[BAND_NS + 1] * b2_ for x_ in bx_])      # each ring's middle: the forearm's own section there
@@ -645,7 +651,7 @@ Cy = np.array([np.abs(G[hb & (G[:, 1] >= y_ - 0.012) & (G[:, 1] < y_ + 0.012), 2
 ok_ = ~np.isnan(Cy)
 Cy = np.interp(ybins, ybins[ok_], Cy[ok_])
 Cy = np.convolve(np.pad(Cy, 1, mode='edge'), [0.25, 0.5, 0.25], mode='valid')
-nk_rows = (ybins > -0.30) & (ybins < -0.15)
+nk_rows = (ybins > -0.30) & (ybins < -0.195)
 y_n = float(ybins[nk_rows][Cy[nk_rows].argmin()])                 # the neck's narrowest place
 kT = np.interp(ybins, HEAD_Y[::-1], HEAD_HALF[::-1]) / Cy
 kT[ybins > HEAD_Y[0]] = HEAD_HALF[0] / np.interp(HEAD_Y[0], ybins, Cy)
@@ -830,6 +836,36 @@ for sg in (-1, 1):
 chn = np.exp(-0.5 * (((G[:, 1] + 0.150) / 0.030) ** 2 + (dzm / 0.075) ** 2)) * face_v
 G[:, 0] += CHIN_SOFT * chn
 log['face_form']['cheeks_full_m'], log['face_form']['chin_soft_m'] = CHEEKS_FULL, CHIN_SOFT
+# ---- round 13 (T-D measured by code down the face's middle, as shares of the head from the band's top to the chin: the eyes' line 0.43, the nose's
+# foot 0.667, the lips' line 0.80, the crease under the lower lip 0.878; his stood at 0.27, 0.58, 0.71 and 0.78: the features sat high over a long chin).
+# Each eye first: longer toward the temple and half as open under a taller upper lid (T-D: 0.236 of the head long, 0.052 open; his 0.18 and 0.125).
+EYE_LONGER, EYE_LESS_OPEN = 1.27, 0.50
+for e_ in log['eyes']:
+    em, hh_, hw_, sg_ = np.array(e_['middle']), e_['half_height_m'], e_['half_width_m'], float(e_['side'])
+    sel_ = head_sel & (G[:, 0] > em[0] - 0.10)
+    u_ = (G[:, 2] - em[2]) * sg_                                              # metres from the eye's middle toward the temple
+    dy_ = G[:, 1] - em[1]
+    u1_ = hw_ + 0.075
+    un_ = np.interp(u_, [-hw_ - 0.5, -hw_, hw_, u1_, u1_ + 0.5], [-hw_ - 0.5, -hw_, hw_ * (2 * EYE_LONGER - 1), u1_, u1_ + 0.5])
+    wy_ = 1 - ss(0.050, 0.100, np.abs(dy_))
+    G[sel_, 2] += (sg_ * (un_ - u_) * wy_)[sel_]
+    uc_, hwn_ = hw_ * (EYE_LONGER - 1), hw_ * EYE_LONGER
+    u_ = (G[:, 2] - em[2]) * sg_
+    hq_ = hh_ * EYE_LESS_OPEN
+    dn_ = np.interp(dy_, [-0.5, -0.055, -hh_, hh_, 0.034, 0.5], [-0.5, -0.055, -hq_, hq_, 0.034, 0.5])
+    wu_ = 1 - ss(hwn_ + 0.004, hwn_ + 0.034, np.abs(u_ - uc_))
+    G[sel_, 1] += ((dn_ - dy_) * wu_)[sel_]
+    e_['middle'] = [float(em[0]), float(em[1]), float(em[2] + sg_ * uc_)]
+    e_['half_height_m'], e_['half_width_m'] = float(hq_), float(hwn_)
+# then the rows: the whole head's skin is moved down its own height so that each feature lies at T-D's share (the eyes' rows move as one; the forehead
+# takes up the room under the band, the nose and the chin give it)
+FACE_ROWS_HIS = (0.300, 0.143, 0.062, -0.032, -0.084, -0.112, -0.199)      # under the crown, the brow's top, the lower lid's foot, the nose's foot, the lips' line, the crease, the chin's edge
+FACE_ROWS_TD = (0.300, 0.079, -0.002, -0.067, -0.120, -0.151, -0.199)
+rows_m = head_sel & (np.abs(G[:, 2] - cz) < 0.33) & (G[:, 1] > FACE_ROWS_HIS[-1]) & (G[:, 1] < FACE_ROWS_HIS[0])
+G[rows_m, 1] = np.interp(G[rows_m, 1], FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1])
+for e_ in log['eyes']:
+    e_['middle'][1] = float(np.interp(e_['middle'][1], FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1]))
+log['face_rows'] = {'his': list(FACE_ROWS_HIS), 'td': list(FACE_ROWS_TD), 'vertices': int(rows_m.sum()), 'eye_longer': EYE_LONGER, 'eye_less_open': EYE_LESS_OPEN}
 log['face_form'].update({'brow_proud_m': BROW_PROUD, 'brow_cut_m': BROW_CUT, 'lid_rim_m': LID_RIM, 'mouth_wider': MOUTH_WIDER, 'lips_fuller_m': list(LIP_FULLER), 'cheek_rounder_m': CHEEK_ROUNDER})
 # the robe's top comes down to the elbows (T-D: the chest and the crossed arms are bare gold; the robe begins under them)
 R_ = robe['POSITION']
@@ -892,6 +928,18 @@ r_t2 = np.maximum(r_t, r_r[nb_] + 0.010)
 G[rim_top, 0] = cx_t + r_t2 * np.cos(th_t)
 G[rim_top, 2] = cz + r_t2 * np.sin(th_t)
 
+# round 13: the skin of the neck's foot and the upper chest is eased (the old collar's seat stood in it as a ring round the neck and two knobs at its foot;
+# T-D's collar lies lower at the front and leaves that skin in sight)
+NECK_EASE_STEPS = 30
+w_nk = (main & (arm_of[wid0] < 0)) * ss(-0.36, -0.31, G[:, 1]) * (1 - ss(-0.25, -0.215, G[:, 1])) * (1 - ss(0.20, 0.27, np.abs(G[:, 2] - cz)))
+Pn_ = G[first0].copy()
+wn_ = np.zeros(len(Pn_))
+np.maximum.at(wn_, wid0, w_nk)
+for _ in range(NECK_EASE_STEPS):
+    Pn_ = Pn_ + 0.5 * wn_[:, None] * (wavg(Pn_) - Pn_)
+mvn_ = w_nk > 1e-3
+log['neck_eased'] = {'steps': NECK_EASE_STEPS, 'vertices': int(mvn_.sum()), 'largest_move_m': float(np.linalg.norm(Pn_[wid0[mvn_]] - G[mvn_], axis=1).max())}
+G[mvn_] = Pn_[wid0[mvn_]]
 # ---- 3e. the collar: laid on the neck's foot, the shoulders and the chest, with a V at the front (it stood off as a stiff cone) ----
 fan_labs = [c for c, _, _ in fan_parts] + [b for _, b, _ in fan_parts]
 gcoll = ~main & ~trim & ~np.isin(lab, fan_labs) & (cymax[lab] < beads_top - 0.15) & (cymin[lab] > beads_top - 0.75)     # the collar's gold bands (labels are from before the figure grew)
@@ -943,6 +991,7 @@ for _ in range(2):
     r0 = (np.roll(r0, 1) + 2 * r0 + np.roll(r0, -1)) / 4
 thN = (np.arange(NTH) + 0.5) / NTH * 2 * np.pi - np.pi
 lenN = COLLAR_LENGTH + COLLAR_V_DEEPER * np.clip(1 - np.abs(thN) / COLLAR_V_HALF_ANGLE, 0, 1)
+s0N = COLLAR_FRONT_DOWN * np.cos(0.5 * np.pi * np.clip((np.abs(thN) - COLLAR_FRONT_FLAT) / (COLLAR_FRONT_HALF_ANGLE - COLLAR_FRONT_FLAT), 0, 1)) ** 2
 Ybody = np.full((NTH, NR), -9.0)                                          # the skin without the forearms and hands: the collar lies on the chest and the shoulders, and the fists and the handles stand before it (round 10: it hung onto the fists as a triangle)
 np.maximum.at(Ybody, (ti[~s_arm], ri_[~s_arm]), SP[~s_arm, 1])
 Ywide = np.max([np.roll(Ybody, k_, axis=0) for k_ in (-1, 0, 1)], axis=0)    # no line cuts the skin beside it
@@ -963,7 +1012,7 @@ for i in range(NTH):
     # (a straight line touched the shoulder at one place only and stood off it as a wing beyond)
     rk = r0[i] + np.arange(NS) * DS
     jb = np.clip((rk / DR).astype(int), 0, NR - 1)
-    sk = np.where((rk - r0[i] > 0.03) & (rk - r0[i] < lenN[i]), Ywide[i, jb] + COLLAR_LIFT, -9.0)
+    sk = np.where((rk - r0[i] > 0.03) & (rk - r0[i] < lenN[i] + s0N[i]), Ywide[i, jb] + COLLAR_LIFT, -9.0)
     st_ = np.tan(np.radians(COLLAR_STEEPEST + COLLAR_STEEPER_BEHIND * np.clip((abs(thN[i]) - 1.0) / 0.6, 0, 1)))    # over the shoulders' edge and the back it may fall steeper than at the front
     pk = np.maximum(sk, yA[i] - st_ * (rk - r0[i]))
     pk[0] = yA[i]
@@ -976,7 +1025,7 @@ for i in range(NTH):
     cum = np.concatenate([[0], np.cumsum(np.hypot(np.diff(rk), np.diff(fk)))])
     on_body = np.nonzero(Ywide[i] > y_start - 0.45)[0]                      # where the body's own outline ends that way: the collar ends a finger past it
     r_edge = (on_body.max() + 1) * DR + 0.015 if len(on_body) else r0[i] + 0.05   # (behind, it ran 0.25 m on past the back and stood off it as a flap)
-    len_fit[i] = min(lenN[i], max(float(np.interp(r_edge, rk, cum)), 0.05))
+    len_fit[i] = min(lenN[i], max(float(np.interp(r_edge, rk, cum)) - s0N[i], 0.05))
     RHOs[i], Ys[i] = np.interp(s_ax, cum, rk), np.interp(s_ax, cum, fk)
 for _ in range(COLLAR_EVEN_STEPS):                                       # round 12: the bands run as even rings (they waved where the chest meets the shoulders)
     RHOs = (np.roll(RHOs, 1, axis=0) + 2 * RHOs + np.roll(RHOs, -1, axis=0)) / 4
@@ -1013,7 +1062,33 @@ f1 = ft - i0
 for _ in range(3):
     len_fit = np.minimum(len_fit, (np.roll(len_fit, 1) + 2 * len_fit + np.roll(len_fit, -1)) / 4 + 0.01)
 length = len_fit[i0 % NTH] * (1 - f1) + len_fit[(i0 + 1) % NTH] * f1
-sq = np.clip(tau * length / DS, 0, NS - 1.001)
+# round 13: each band's edges are found by direction and set at T-D's shares of the collar's length
+pid_ = np.concatenate([np.full(int(m.sum()), k_) for k_, (d, m) in enumerate(coll)])
+edges_ = np.full((NB, 8), np.nan)
+RIM_ = 0.032                                                             # of its length: each stone's edge lies this far under the gold beside it (the gold's own edges, measured)
+for b in range(NB):
+    mb = (cb == b) | (cb == (b - 1) % NB) | (cb == (b + 1) % NB)
+    t1_, t0_, t2_ = tau[mb & (pid_ == 1)], tau[mb & (pid_ == 0)], tau[mb & (pid_ == 2)]
+    if len(t1_) < 2 or len(t0_) < 2:
+        continue
+    ta_, tb_ = t2_[t2_ < np.median(t1_)], t2_[t2_ > np.median(t0_)]
+    if len(ta_) < 2 or len(tb_) < 2:
+        continue
+    edges_[b] = [ta_.min() + RIM_, ta_.max() - RIM_, t1_.min() + RIM_, t1_.max() - RIM_, t0_.min() + RIM_, t0_.max() - RIM_, tb_.min() + RIM_, tb_.max() - RIM_]
+okb_ = ~np.isnan(edges_[:, 0])
+for j_ in range(8):
+    edges_[:, j_] = np.interp(np.arange(NB), np.concatenate([np.nonzero(okb_)[0] - NB, np.nonzero(okb_)[0], np.nonzero(okb_)[0] + NB]), np.tile(edges_[okb_, j_], 3))
+for _ in range(3):
+    edges_ = (np.roll(edges_, 1, axis=0) + 2 * edges_ + np.roll(edges_, -1, axis=0)) / 4
+edges_ = np.maximum.accumulate(np.concatenate([np.zeros((NB, 1)), edges_, np.ones((NB, 1))], 1) + 1e-4 * np.arange(10)[None], axis=1)
+e_v = edges_[b0 % NB] * (1 - fr)[:, None] + edges_[(b0 + 1) % NB] * fr[:, None]
+td_e = np.array((0.0,) + COLLAR_BANDS_TD + (1.0,))
+seg_ = np.clip((tau[:, None] >= e_v[:, 1:-1]).sum(1), 0, 8)
+ar_ = np.arange(len(tau))
+tau_td = td_e[seg_] + (tau - e_v[ar_, seg_]) / np.maximum(e_v[ar_, seg_ + 1] - e_v[ar_, seg_], 1e-6) * (td_e[seg_ + 1] - td_e[seg_])
+log['collar_bands'] = {'his_edges_front': [float(x_) for x_ in edges_[NB // 2]], 'his_edges_side': [float(x_) for x_ in edges_[NB * 3 // 4]], 'td_edges': [float(x_) for x_ in td_e], 'directions_found': int(okb_.sum())}
+s0v = COLLAR_FRONT_DOWN * np.cos(0.5 * np.pi * np.clip((np.abs(c_th) - COLLAR_FRONT_FLAT) / (COLLAR_FRONT_HALF_ANGLE - COLLAR_FRONT_FLAT), 0, 1)) ** 2
+sq = np.clip((s0v + tau_td * length) / DS, 0, NS - 1.001)
 k0 = np.floor(sq).astype(int)
 fs = sq - k0
 
@@ -1049,8 +1124,37 @@ _cP = np.concatenate([d['POSITION'][m] for d, m in coll[:3]]).astype(np.float64)
 _cN = np.concatenate([d['NORMAL'][m] for d, m in coll[:3]]).astype(np.float64)
 _dd, _ii = cKDTree(_cP).query(G.astype(np.float64), k=1)
 _sd = ((G - _cP[_ii]) * _cN[_ii]).sum(1)
-tuck = main & (arm_of[wid0] < 0) & (_dd < 0.050) & (_sd > -COLLAR_TUCK) & (_sd < 0.05)
+# round 13: only the skin that lies under the collar (the chest's skin just past its lower edge was drawn in with it and stood as dents under the edge)
+_th2 = np.arctan2(CQ2[:, 2] - cz, CQ2[:, 0] - xa)
+_b2 = np.floor((_th2 + np.pi) / (2 * np.pi) * NB).astype(int) % NB
+_ro2 = np.hypot(CQ2[:, 0] - xa, CQ2[:, 2] - cz)
+_rout2, _yout2 = np.zeros(NB), np.full(NB, 9.0)
+np.maximum.at(_rout2, _b2, _ro2)
+np.minimum.at(_yout2, _b2, CQ2[:, 1])
+_rin2, _yin2 = np.full(NB, 9.0), np.full(NB, -9.0)
+np.minimum.at(_rin2, _b2, _ro2)
+np.maximum.at(_yin2, _b2, CQ2[:, 1])
+_gb = np.floor((np.arctan2(G[:, 2] - cz, G[:, 0] - xa) + np.pi) / (2 * np.pi) * NB).astype(int) % NB
+_under = (G[:, 1] > _yout2[_gb] + 0.004) & (np.hypot(G[:, 0] - xa, G[:, 2] - cz) < _rout2[_gb] - 0.004)
+_above = (G[:, 1] > _yin2[_gb] - 0.02) & (np.hypot(G[:, 0] - xa, G[:, 2] - cz) < _rin2[_gb] + 0.002)       # the skin in sight inside the collar's top edge
+_under &= ~_above
+tuck = main & (arm_of[wid0] < 0) & (_dd < 0.050) & (_sd > -COLLAR_TUCK) & (_sd < 0.05) & _under
 G[tuck] -= ((_sd[tuck] + COLLAR_TUCK)[:, None] * _cN[_ii[tuck]]).astype(G.dtype)
+# round 13: and the skin beside what was drawn in is eased down to it (the shoulders' ridges beside the neck stood on above the collar's top edge as two knobs)
+w_nk2 = (main & (arm_of[wid0] < 0)) * ss(-0.50, -0.42, G[:, 1]) * (1 - ss(-0.25, -0.215, G[:, 1])) * (1 - ss(0.26, 0.34, np.abs(G[:, 2] - cz))) * ~tuck * ~_under                                           # (what lies under the collar stays where it lies)
+Pn_ = G[first0].copy()
+wn_ = np.zeros(len(Pn_))
+np.maximum.at(wn_, wid0, w_nk2)
+np.minimum.at(wn_, wid0, np.where(tuck | _under, 0.0, 1.0))
+for _ in range(NECK_EASE_STEPS):
+    Pn_ = Pn_ + 0.5 * wn_[:, None] * (wavg(Pn_) - Pn_)
+mvn_ = (w_nk2 > 1e-3) & (wn_[wid0] > 0)
+G[mvn_] = Pn_[wid0[mvn_]]
+_dd2, _ii2 = cKDTree(_cP).query(G.astype(np.float64), k=1)                # and none of the eased skin stands through the collar
+_sd2 = ((G - _cP[_ii2]) * _cN[_ii2]).sum(1)
+_under2 = (G[:, 1] > _yout2[_gb] + 0.004) & (np.hypot(G[:, 0] - xa, G[:, 2] - cz) < _rout2[_gb] - 0.004) & ~((G[:, 1] > _yin2[_gb] - 0.02) & (np.hypot(G[:, 0] - xa, G[:, 2] - cz) < _rin2[_gb] + 0.002))
+tuck2 = main & (arm_of[wid0] < 0) & (_dd2 < 0.050) & (_sd2 > -COLLAR_TUCK) & (_sd2 < 0.05) & _under2 & ~tuck
+G[tuck2] -= ((_sd2[tuck2] + COLLAR_TUCK)[:, None] * _cN[_ii2[tuck2]]).astype(G.dtype)
 log['collar_tuck'] = {'skin_vertices_set_under_the_collar': int(tuck.sum()), 'deepest_m': float((_sd[tuck] + COLLAR_TUCK).max()) if tuck.any() else 0.0}
 log['collar'] = {'length_by_direction_front_side_back': [float(len_fit[i_]) for i_ in (NTH // 2, NTH * 3 // 4, 0)], 'vertices': int(len(CQ)), 'gold_vertices': int(gcoll.sum()), 'length_m': COLLAR_LENGTH, 'v_deeper_m': COLLAR_V_DEEPER, 'lowest_y': float(new_y.min()), 'half_width_m': float(np.abs(CQ2[:, 2] - cz).max()),
                  'front_tip_down_over_height': float((TOP_Y - new_y.min()) / HEIGHT),
@@ -1087,7 +1191,7 @@ ccx = CENTRE[0] + s * (ccx - CENTRE[0])
 # T-D (measure_td.py): the crown at its foot is 1.04 of the head across, and across its tips 1.26 of the head.
 NU, NT = 16, 28
 LEAF_RIB, LEAF_THICK = 0.0, 0.008                                  # metres: the rib down each leaf's middle, and the leaf's thickness at its edge (round 11: narrower leaves, a rib each, an edge with thickness)
-LEAF_ROLL = 0.0075                                                 # metres: the rolled edge stands up along each leaf's rim (T-D: a bright line along every leaf's edge)
+LEAF_ROLL = 0.0110                                                 # metres: the rolled edge stands up along each leaf's rim (T-D: a bright line along every leaf's edge)
 LEAF_HAMMER = 0.0                                                  # metres: each of three crossing waves of blows on a leaf
 y0 = band_top - 0.035 * s
 headm = main & (G[:, 1] < band_top - 0.02) & (G[:, 1] > band_top - 0.24) & (np.abs(G[:, 2] - cz) < 0.30)
@@ -1114,9 +1218,9 @@ for fit_ in range(4):                                              # the ring an
             Hl = (TOP_Y - y0) * row['h'] * (1 - 0.02 * layer_h)        # T-D: the front leaf's tip is the highest
             u = np.linspace(-1, 1, NU + 1)[None, :].repeat(NT + 1, 0)
             t = np.linspace(0, 1, NT + 1)[:, None].repeat(NU + 1, 1)
-            prof = (1 + 0.16 * t) * (1 - np.clip((t - LEAF_STRAIGHT_TO) / (1 - LEAF_STRAIGHT_TO), 0, 1) ** LEAF_ARCH)   # straight sides, then a pointed arch (T-D)
+            prof = (1 + 0.22 * np.sin(np.pi * np.clip(t / 0.9, 0, 1)) ** 0.8 * (1 - 0.3 * t)) * (1 - np.clip((t - LEAF_STRAIGHT_TO) / (1 - LEAF_STRAIGHT_TO), 0, 1) ** LEAF_ARCH)   # straight sides, then a pointed arch (T-D)
             phi = phi0 + u * w0 * prof / (1 + 0.30 * t ** 1.5)         # (the ring grows as it rises, so the angle shrinks)
-            flare = (0.55 * t ** 1.4 + 0.45 * t ** 4.0) * tip_out * (1.0 if ri == 0 else 1.06)   # the leaves lean out and curve outward toward the tips (metres); the row behind a little more, so that all ten tips stand apart
+            flare = (0.60 * (1 - (1 - t) ** 2.4) + 0.40 * t ** 6.0) * tip_out * (1.0 if ri == 0 else 1.06)   # round 13 (T-D): a tulip's cup, out fast from the foot, near upright through the middle, the tips curling out #   # the leaves lean out and curve outward toward the tips (metres); the row behind a little more, so that all ten tips stand apart
             cup = CUP * (1.0 if ri == 0 else 0.5) * (1 - u ** 2) * prof + LEAF_ROLL * np.exp(-((1 - np.abs(u)) / 0.085) ** 2) * (1 - t ** 10) + LEAF_RIB * np.exp(-(u / 0.14) ** 2) * (1 - t ** 6)   # cupped, with a rolled edge and a rib down the middle
             twist = 0.012 * u * (1 if k == 2 else -1) * (1 - t) if (ri == 0 and layer_h == 2) else 0.0   # the two at the back lie one over the other
             # hammered by form (round 10): a leaf's place on the gold sheet is one small tile, so the sheet cannot carry the hammer's blows there; shallow
@@ -1124,7 +1228,7 @@ for fit_ in range(4):                                              # the ring an
             am, bm = u * w0 * prof * 0.27, t * Hl
             ph = rng_leaf.uniform(0, 2 * np.pi, 3)
             ham = LEAF_HAMMER * (np.sin(2 * np.pi * (am + 0.35 * bm) / 0.071 + ph[0]) + np.sin(2 * np.pi * (0.8 * bm - 0.5 * am) / 0.063 + ph[1]) + np.sin(2 * np.pi * (0.2 * am + bm) / 0.094 + ph[2])) * (1 - t ** 8) * np.clip(4 * (1 - np.abs(u)), 0, 1)
-            droop = 0.030 * s * t ** 7                                 # the curled tip turns over a little
+            droop = 0.045 * s * t ** 7                                 # the curled tip turns over a little
             for side in (0, 1):
                 thick = LEAF_THICK * (1 - 0.75 * t ** 6)
                 dirx, dirz = np.cos(phi), np.sin(phi)
