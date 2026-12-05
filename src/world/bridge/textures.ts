@@ -300,9 +300,9 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
         pit * 0.24) *
       (1.0 - jointVis * 0.34);
     // Warm weathered sandstone blocks with gentle broken joint darkening (~28% darker where visible, ~55% lost in surface)
-    out[0] = (134 + warmShift * 28) * shade + (micro - 0.5) * 8;
+    out[0] = (130 + warmShift * 26) * shade + (micro - 0.5) * 8;
     out[1] = (122 + warmShift * 14) * shade + (micro - 0.5) * 8;
-    out[2] = (108 - warmShift * 10) * shade + (micro - 0.5) * 7;
+    out[2] = (113 - warmShift * 10) * shade + (micro - 0.5) * 7;
     return {
       roughness: Math.min(0.98, 0.86 + (1 - grain) * 0.09 + cornerChip * 0.12 + jointVis * 0.08 + pit * 0.10),
       height: Math.max(
@@ -540,11 +540,11 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     if (isCuttingEdge) {
       const edgeT = Math.min(1, (rad - 0.925) / 0.075);
       const isHonedLine = rad > 0.955 ? Math.min(1, (rad - 0.955) / 0.045) : 0.0;
-      const polish = 0.70 + edgeT * 0.22 + isHonedLine * 0.28 + (micro - 0.5) * 0.04;
-      out[0] = 216 * polish;
-      out[1] = 190 * polish;
+      const polish = 0.68 + edgeT * 0.20 + isHonedLine * 0.24 + (micro - 0.5) * 0.04;
+      out[0] = 208 * polish;
+      out[1] = 184 * polish;
       out[2] = 132 * polish;
-      return { roughness: 0.36 - isHonedLine * 0.08 + micro * 0.04, height: 0.82 - edgeT * 0.14 };
+      return { roughness: 0.44 - isHonedLine * 0.06 + micro * 0.04, height: 0.82 - edgeT * 0.14 };
     }
 
     // High-contrast dark oxidized bronze ground with bright raised gold sunburst rays catching the fire (Item C, S06)
@@ -557,25 +557,25 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const raisedRay = inRayBand && distFromRayCenter < rayWidth ? Math.pow(1.0 - distFromRayCenter / rayWidth, 0.72) : 0.0;
     const darkChannel = inRayBand && distFromRayCenter > rayWidth ? Math.min(1.0, (distFromRayCenter - rayWidth) / 0.24) : 0.0;
 
-    // Dark oxidized bronze ground (L* p10 ~10) vs bright raised gold rays (L* p90 ~61) -> spread ~51 matching S06
+    // Dark oxidized bronze ground (L* p10 ~8) vs bright raised gold rays (L* p90 ~59) -> spread ~51 matching S06
     const dent = micro < 0.14 && grain < 0.44 ? (0.14 - micro) * 0.9 : 0.0;
-    const patinaVar = 0.84 + grain * 0.22 - dent * 0.10;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.44) * 0.28;
-    const k = patinaVar * edgeDark * (1.0 - darkChannel * 0.22);
+    const patinaVar = 0.85 + grain * 0.20 - dent * 0.10;
+    const edgeDark = 1.0 - Math.max(0, rad - 0.44) * 0.24;
+    const k = patinaVar * edgeDark * (1.0 - darkChannel * 0.18);
 
-    const baseR = 110 * k;
-    const baseG = 86 * k;
-    const baseB = 52 * k;
-    const rayR = 242 * (0.94 + grain * 0.06);
-    const rayG = 194 * (0.94 + grain * 0.06);
-    const rayB = 90 * (0.94 + micro * 0.06);
-    const rayMix = Math.min(1.0, raisedRay * 0.94);
+    const baseR = 124 * k;
+    const baseG = 98 * k;
+    const baseB = 60 * k;
+    const rayR = 228 * (0.94 + grain * 0.06);
+    const rayG = 184 * (0.94 + grain * 0.06);
+    const rayB = 88 * (0.94 + micro * 0.06);
+    const rayMix = Math.min(1.0, raisedRay * 0.92);
     out[0] = baseR * (1 - rayMix) + rayR * rayMix;
     out[1] = baseG * (1 - rayMix) + rayG * rayMix;
     out[2] = baseB * (1 - rayMix) + rayB * rayMix;
     return {
-      roughness: (0.60 + micro * 0.08 + dent * 0.06) * (1 - rayMix) + 0.28 * rayMix,
-      height: 0.42 + grain * 0.06 + raisedRay * 0.36 - darkChannel * 0.12 - dent * 0.06,
+      roughness: (0.58 + micro * 0.08 + dent * 0.06) * (1 - rayMix) + 0.32 * rayMix,
+      height: 0.42 + grain * 0.06 + raisedRay * 0.34 - darkChannel * 0.10 - dent * 0.06,
     };
   });
   bladeBronze.map.flipY = false;

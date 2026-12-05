@@ -178,8 +178,8 @@ export function createBridgeMaterials(
     normalMap: atlas.bladeBronze.normalMap,
     normalScale: new THREE.Vector2(0.95, 0.95),
     color: 0xddd4c8,
-    roughness: 0.78,
-    metalness: 0.62,
+    roughness: 0.80,
+    metalness: 0.56,
     envMap,
     envMapIntensity: 0,
   });
@@ -190,9 +190,9 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bladeBronze.roughnessMap,
     normalMap: atlas.bladeBronze.normalMap,
     normalScale: new THREE.Vector2(0.55, 0.55),
-    color: 0xd0a46a,
-    roughness: 0.84,
-    metalness: 0.48,
+    color: 0xcc9f66,
+    roughness: 0.88,
+    metalness: 0.44,
     envMap,
     envMapIntensity: 0,
   });
@@ -281,9 +281,9 @@ export function createBridgeMaterials(
             float tongues = 0.52 + 0.48 * sin(x * 13.0 + y * 22.0 - uTime * 9.0 + vWorldPos.x * 3.0);
             float alpha = clamp(body * tongues * 1.10, 0.0, 0.88);
             if (alpha < 0.02) discard;
-            vec3 coreGold = vec3(2.35, 1.05, 0.08);
-            vec3 midOrange = vec3(2.00, 0.56, 0.03);
-            vec3 tipOrange = vec3(1.45, 0.22, 0.01);
+            vec3 coreGold = vec3(2.05, 0.94, 0.08);
+            vec3 midOrange = vec3(1.85, 0.52, 0.03);
+            vec3 tipOrange = vec3(1.38, 0.22, 0.01);
             vec3 col = mix(coreGold, midOrange, smoothstep(0.14, 0.50, y));
             col = mix(col, tipOrange, smoothstep(0.48, 0.94, y));
             gl_FragColor = vec4(col, alpha);
