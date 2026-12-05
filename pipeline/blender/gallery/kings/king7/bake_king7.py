@@ -771,6 +771,48 @@ def k7_displace_robe(obj, me):
                     u = min(1.0, math.sqrt(u * u + ud * ud))
                 v.co.z -= DELT_R * (1.0 - math.sqrt(max(0.0, 1.0 - u * u))) * sm(0.62, 0.745, zl)
         print("[king7] pass I: round shoulders", DELT_R, "outer edge at", lmax)
+    # pass M, point 2 (the lead: "T-E's are bare, round and broad, with full upper arms; yours are narrow sloping caps with thin
+    # arms ... take the square caps off the shoulders"). The shoulders' and the upper arms' outer edge is laid on T-E's own, row by
+    # row (T-E's outer breadth by code, silh2.runs; the rows over 0.755 H are T-E's blade tips, so the shoulder's top is carried on
+    # to the strap by eye): under 0.70 H the arm is moved sideways as it is (its fullness stays, it lies against the trunk), over
+    # 0.74 H the shoulder is drawn in about the strap, so its corner follows T-E's round. Off unless K7_M_SHOULDER is set.
+    if float(os.environ.get("K7_M_SHOULDER", "0")) > 0.0:
+        TE_Z = [0.58, 0.60, 0.62, 0.64, 0.66, 0.68, 0.70, 0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78]
+        TE_O = [0.289, 0.288, 0.284, 0.280, 0.278, 0.279, 0.278, 0.273, 0.267, 0.256, 0.242, 0.231, float(os.environ.get("K7_M_SH76", "0.212")), float(os.environ.get("K7_M_SH77", "0.190")), 0.176]
+        L0S, ZA, ZB = float(os.environ.get("K7_M_SH_L0", "0.088")), float(os.environ.get("K7_M_SH_Z0", "0.585")), 0.785
+        sel = [v for v in bm.verts if ZA < (v.co.z + 2.8) / H < ZB and abs(v.co.y - cy) / H > L0S and (v.co.x - axx) * FDIR < ARM_D0]
+        nb = int(round((ZB - ZA) / 0.005)) + 1
+        om = [0.0] * nb
+        for v in sel:
+            i_ = min(nb - 1, int(((v.co.z + 2.8) / H - ZA) / 0.005))
+            om[i_] = max(om[i_], abs(v.co.y - cy) / H)
+        om = [max(om[max(0, i_ - 1):i_ + 2]) for i_ in range(nb)]
+
+        def te_half(z_):
+            for j_ in range(len(TE_Z) - 1):
+                if TE_Z[j_] <= z_ <= TE_Z[j_ + 1]:
+                    t_ = (z_ - TE_Z[j_]) / (TE_Z[j_ + 1] - TE_Z[j_])
+                    return 0.5 * (TE_O[j_] + (TE_O[j_ + 1] - TE_O[j_]) * t_)
+            return 0.5 * (TE_O[0] if z_ < TE_Z[0] else TE_O[-1])
+        n_ = 0
+        for v in sel:
+            zl = (v.co.z + 2.8) / H
+            d_ = v.co.y - cy
+            lat = abs(d_) / H
+            f_ = (zl - ZA) / 0.005
+            i_ = min(nb - 2, int(f_))
+            o_ = om[i_] + (om[i_ + 1] - om[i_]) * min(1.0, f_ - i_)
+            if o_ <= L0S + 0.004:
+                continue
+            t_ = te_half(zl)
+            fade = sm(ZA, ZA + 0.02, zl)
+            lat_move = lat - (o_ - t_) * sm(L0S, L0S + 0.040, lat)
+            lat_scale = L0S + (lat - L0S) * max(0.15, min(1.25, (t_ - L0S) / (o_ - L0S)))
+            b_ = sm(0.70, 0.74, zl)
+            lat2 = lat + ((1.0 - b_) * lat_move + b_ * lat_scale - lat) * fade
+            v.co.y = cy + math.copysign(lat2 * H, d_)
+            n_ += 1
+        print("[king7] pass M: shoulders and upper arms laid on T-E's outer edge, vertices", n_, "outer before", [round(x, 3) for x in om[::4]])
     if HIP_K != 1.0:
         for v in bm.verts:
             zl = (v.co.z + 2.8) / H
@@ -1119,7 +1161,7 @@ def k7_displace_robe(obj, me):
                 if lat <= l0:
                     lat2 = lat * (1.0 - a_)
                 else:
-                    lat2 = l0 * (1.0 - a_) + (lat - l0) * (1.0 + (EAR_OUT - 1.0) * ear) * (1.0 - EAR_TUCK * (1.0 - sm(0.832, 0.854, zl)))  # the lobe runs into the jaw
+                    lat2 = l0 * (1.0 - a_) + (lat - l0) * (1.0 + (EAR_OUT - 1.0) * ear) * (1.0 - EAR_TUCK * (1.0 - sm(0.832, ev("K7_FJ_EAR_TUCK_Z1", "0.854"), zl)))  # pass M: the taper may run higher up the ear (T-E's ears are widest at 0.87 H)  # the lobe runs into the jaw
                 v.co.y = cy + math.copysign(lat2 * H, d_)
                 nn += 1
             print("[king7] pass K: face: drawn in sideways", nn, NA_E, NA_J)
