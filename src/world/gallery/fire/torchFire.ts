@@ -143,7 +143,7 @@ const FLAME_FRAG = /* glsl */ `
       + 0.26 * sin(vAngle * 9.0 + vH * 6.5 + uSeed * 4.7 - ph * 2.3);
     float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.62 * smoothstep(0.1, 0.6, vH);
     float baseFade = smoothstep(0.0, 0.10, vH);
-    float tipFade = 1.0 - smoothstep(0.5, 0.78, tipCut);
+    float tipFade = 1.0 - smoothstep(0.42, 0.66, tipCut);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity * (0.34 + 0.86 * tongue);
     if (alpha < 0.008) discard;
 
@@ -444,13 +444,13 @@ export function createGalleryTorchFires(
       geo: coreGeo,
       height: 0.99,
       wobble: 0.052,
-      base: 0xfff2d4,
+      base: 0xffe8b8,
       mid: 0xffd070,
       tip: 0xf07018,
-      opacity: 0.88,
+      opacity: 0.74,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 2.6,
+      intensityScale: 2.0,
     },
   ];
 
@@ -729,7 +729,7 @@ export function createGalleryTorchFires(
       // round 19: the keys' flame is near half its column's width across at the heart (measured on S08)
       const widthScale = 1.6 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
       // round 20: the keys' flames stand tall and licking over their bowls
-      const heightScale = st.stretchY * 1.85;
+      const heightScale = st.stretchY * 1.42;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];

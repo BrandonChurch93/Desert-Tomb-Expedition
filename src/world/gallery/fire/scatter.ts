@@ -214,7 +214,7 @@ const FRAG = /* glsl */ `
       // its heat and gone within a hand's reach to the sides
       float hy = d.y - 0.3;
       float hr2 = d.x * d.x + d.z * d.z + 0.4 * hy * hy;
-      float halo = 1.6 * exp(-hr2 / 0.16) * (0.25 + 1.5 * n * n2);
+      float halo = 1.0 * exp(-hr2 / 0.16) * (0.25 + 1.5 * n * n2);
       float rim = (1.0 - uShape.z) + uShape.z * (uRay.x * shaft + halo);
       // forward scatter: brightest where the eye looks towards the flame through the dust
       float x = gg - 2.0 * g * dot(l, v);

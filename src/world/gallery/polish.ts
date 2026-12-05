@@ -1243,7 +1243,8 @@ const WEB_FRAG = /* glsl */ `
     if ( a < 0.004 ) discard;
     // the threads themselves catch the fire; the film between them stays dim
     // old cloth thick with dust is paler and greyer than a thread that catches the flame
-    gl_FragColor = vec4( mix( uColor, vec3( 0.72, 0.57, 0.38 ), gwCloth ) * a * ( 0.9 + 0.2 * a ), a );
+    // round 23A note: fine grey threads, hardly lit (no white strips)
+    gl_FragColor = vec4( mix( uColor, vec3( 0.36, 0.33, 0.29 ), gwCloth ) * a * ( 0.9 + 0.2 * a ) * 0.4, a );
   }
 `;
 
