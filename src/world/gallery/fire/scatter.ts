@@ -31,8 +31,8 @@ export const GALLERY_SCATTER = {
   gain: 2.0,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.04,
-  low: 0.3,
-  lowHeightM: 0.42,
+  low: 0.22,
+  lowHeightM: 0.6,
   mound: 0.03,
   fall: 0.3,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
@@ -42,8 +42,8 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 12.0,
-  rayLengthM: 3.8,
+  rayGain: 3.4,
+  rayLengthM: 4.6,
 } as const;
 
 const VERT = /* glsl */ `
@@ -128,7 +128,10 @@ const FRAG = /* glsl */ `
     float dth = 0.5; // the live tier draws one sample: no shift, the planes stand where they are
     #endif
     float ds = uStep / max(abs(v.z), 0.25);
-    vec3 P = vP + v * ((dth - 0.5) * ds);
+    // round 22A: the shift runs away from the eye only. Shifted both ways, a pixel whose shift ran towards the eye
+    // lost the last half step of its ray before the stone (its plane lay behind the stone and was not drawn), and
+    // the thin dust on the floor showed the pixels' own pattern
+    vec3 P = vP - v * (dth * ds);
     if (abs(P.x) > 4.38 || P.y < -3.5 || P.y > 3.0) discard;
 
     // --- the dust: one density for the whole hall ---
@@ -136,7 +139,7 @@ const FRAG = /* glsl */ `
     float h = P.y + 3.5;
     float n = vnoise(P * vec3(0.6, 1.0, 0.45) + vec3(t, -0.4 * t, 0.6 * t) + uSeed);
     // round 21: the low dust lies as a bank over the far half of the lit floor and thins towards the entrance
-    float zm = (P.z + 84.5) / 4.6;
+    float zm = (P.z + 85.0) / 5.6;
     float midZ = 1.0 / (1.0 + zm * zm * zm * zm);
     // thin everywhere, a little thicker towards the floor
     float thin = uDens.x * (0.4 + 0.6 / (1.0 + 0.6 * h));
@@ -201,10 +204,11 @@ const FRAG = /* glsl */ `
       // along the hall, so from any place in the aisle each shows as a shaft slanting down from the flame
       float fi = float(i);
       float down = atan(-l.y, max(inward, 1e-3)); // 0 level towards the aisle, 1.57 straight down
-      float s1 = tri(down * 1.9 + fi * 0.37 + 0.006 * uTimeS);
-      float fan = smoothstep(0.42, 0.72, down) * smoothstep(1.32, 1.02, down) * step(0.0, inward) * exp(-l.z * l.z / 0.3);
+      // round 22A: soft fans, not beams: more and fainter rays, a wide soft-edged spread from near level down to the floor
+      float s1 = tri(down * 3.3 + fi * 0.37 + 0.006 * uTimeS);
+      float fan = smoothstep(0.08, 0.75, down) * smoothstep(1.5, 0.9, down) * step(0.0, inward) * exp(-l.z * l.z / 0.6);
       // a few soft, wide rays, slanting down to the floor of the aisle and spent before its middle
-      float shaft = fan * (0.3 + 0.7 * s1) * max(0.0, 1.0 - r2 * ir / uRay.y);
+      float shaft = fan * (0.55 + 0.45 * s1) * max(0.0, 1.0 - r2 * ir / uRay.y);
       // round 20: close round a flame the air is lit all round (the glow round a fire is dust, not bloom)
       float rim = (1.0 - uShape.z) + uShape.z * (uRay.x * shaft + 1.5 * exp(-r2 / 0.4));
       // forward scatter: brightest where the eye looks towards the flame through the dust

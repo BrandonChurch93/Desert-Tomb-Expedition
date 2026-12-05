@@ -72,17 +72,17 @@ export const GALLERY_POLISH = {
   ceilingBounceSpreadM: 5.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 1.4,
+  foreFillStrength: 0.72,
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
   sideFillAt: [3.3, -2.5, -72.6] as readonly [number, number, number],
-  sideFillStrength: 1.7,
+  sideFillStrength: 1.2,
   sideFillReachM: 7.5,
   /** The right side fill's share of the left's (the right mid cell measured too bright and too warm in both views). */
   sideFillRightShare: 0.8,
   /** Low amber glow on the nearest flagstones, just short of the frame's foot: place, strength, reach (m). */
   footGlowAt: [0, -2.6, -74.7] as readonly [number, number, number],
-  footGlowStrength: 4.4,
+  footGlowStrength: 1.0,
   footGlowReachM: 5.4,
   /** The hot streak down a lit torch's own pillar: strength, how tight across the shaft, the height it is hottest at. */
   pillarStreakStrength: 1.8,
@@ -100,7 +100,8 @@ export const GALLERY_POLISH = {
   voidCurtainFromM: 16.0,
   voidCurtainToM: 24.0,
   /** Cobwebs: thread colour in full firelight, and the share of it left with one torch lit (none lit: none). */
-  cobwebColor: [0.62, 0.5, 0.36] as readonly [number, number, number],
+  // round 22A: the strips of thread by the capitals stay a faint ground under the hung webs (they drew as pale straight streaks)
+  cobwebColor: [0.16, 0.13, 0.095] as readonly [number, number, number],
   cobwebFloorShare: 0.25,
   /** Normal-map strength on the side walls, the end wall and the floor (1 is as baked). */
   reliefNormalScale: 1.9,
@@ -892,6 +893,11 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
       }
       gcPool = min( gcPool, 1.0 );
       outgoingLight *= mix( vec3( 1.0 ), ( 0.2 + 1.5 * gcPool ) * vec3( 1.1, 0.9, 0.58 ), gcSide );
+      // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
+      float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
+      vec3 gcNavy = mix( vec3( gcL ), outgoingLight, 0.5 ) * vec3( 0.86, 0.9, 1.0 ) * 0.72;
+      gcNavy *= mix( 1.0, 0.42, smoothstep( 0.1, 0.4, gcL ) );
+      outgoingLight = mix( gcNavy, outgoingLight, gcSide );
     }`,
     { uBounce: uniforms.uBounce, uUpTorch: uniforms.uPoolTorch },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -962,7 +968,7 @@ export function applyGalleryKingClamp(material: THREE.MeshStandardMaterial): voi
 /** The soft warm fill between the Bay 1 kings (the light the lit bays throw back toward the entrance). */
 export function createGalleryForeFill(): { light: THREE.PointLight; update: (share: number) => void } {
   const P = GALLERY_POLISH;
-  const light = new THREE.PointLight(0xffcfae, 0, P.foreFillReachM, 1.7);
+  const light = new THREE.PointLight(0xffb87a, 0, P.foreFillReachM, 1.7);
   light.name = 'gallery_foreground_bounce_fill';
   light.position.set(P.foreFillAt[0], P.foreFillAt[1], P.foreFillAt[2]);
   light.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'foreground_fill', state: 'in work' };
@@ -976,7 +982,7 @@ export function createGalleryForeFill(): { light: THREE.PointLight; update: (sha
     light.add(s);
     sides.push(s);
   }
-  const foot = new THREE.PointLight(0xffe2cc, 0, P.footGlowReachM, 1.7);
+  const foot = new THREE.PointLight(0xffc088, 0, P.footGlowReachM, 1.7);
   foot.name = 'gallery_foot_amber_glow';
   foot.position.set(P.footGlowAt[0] - P.foreFillAt[0], P.footGlowAt[1] - P.foreFillAt[1], P.footGlowAt[2] - P.foreFillAt[2]);
   foot.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'foot_glow', state: 'in work' };
@@ -1058,7 +1064,7 @@ const STREAM_FRAG = /* glsl */ `
     float low = smoothstep( 0.55, 1.0, down );
     float fw = 0.28 + 1.05 * low * low;
     float fan = exp( - off * off / ( fw * fw ) ) * low * ( 0.35 + 0.65 * gFbm( vec2( off * 2.8 + uTimeS * 0.03, down * 22.0 - uTimeS * 0.2 ) ) ) * 0.26;
-    float ends = smoothstep( 0.0, 0.05, down ) * smoothstep( 1.0, 0.985, down ) * ( 1.0 - smoothstep( 0.82, 0.9, abs( vUv.x - 0.5 ) * 2.0 ) );
+    float ends = smoothstep( 0.0, 0.05, down ) * smoothstep( 1.0, 0.985, down ) * ( 1.0 - smoothstep( 0.3, 0.92, abs( vUv.x - 0.5 ) * 2.0 ) );
     float a = ( trickle + fan ) * ends * uShare;
     if ( a < 0.0015 ) discard;
     gl_FragColor = vec4( vec3( 1.0, 0.68, 0.32 ) * a, a );
@@ -1081,10 +1087,38 @@ const WEB_FRAG = /* glsl */ `
     float d = abs( fract( x ) - 0.5 ) / max( fwidth( x ), 1e-5 );
     return 1.0 - smoothstep( w * 0.5, w * 1.5, d );
   }
+  // round 22A: old web as torn cloth: it hangs from a line, in rags of uneven length with a frayed lower edge,
+  // holed more the lower it hangs, its fibres running down. full 0: a swag between two capitals; 1: a sheet from
+  // a statue's side down to its plinth, longest by the statue
+  float gCloth( float u, float v, float seed, float full ) {
+    float sag = 4.0 * u * ( 1.0 - u );
+    float top = 0.02 + mix( 0.4, 0.22, full ) * sag * ( 0.6 + 0.4 * gHash( vec2( seed, 3.0 ) ) );
+    float lenA = gNoise( vec2( u * 2.7 + seed * 1.3, seed ) );
+    float lenB = gNoise( vec2( u * 11.0 + seed * 2.9, seed + 4.0 ) );
+    // between capitals the cloth hangs in clumps by the capitals and thins to a swag in the middle
+    float len = mix( ( 0.2 + 0.75 * lenA * ( 0.45 + 0.55 * lenB ) ) * mix( 1.0, 0.4, sag ), ( 0.98 - top ) * ( 0.55 + 0.45 * lenB ), full );
+    float fringe = 0.1 * gNoise( vec2( u * 47.0 + seed, 1.0 ) ) + 0.04 * gNoise( vec2( u * 130.0, seed ) );
+    float bot = top + len;
+    float body = smoothstep( top - 0.012, top + 0.025, v ) * ( 1.0 - smoothstep( bot - 0.1, bot, v + fringe ) );
+    float t = clamp( ( v - top ) / max( len, 0.05 ), 0.0, 1.0 );
+    float holes = smoothstep( 0.3 + 0.2 * t + 0.08 * full, 0.5 + 0.2 * t + 0.08 * full, gFbm( vec2( u * 8.0 + seed * 3.0, v * 5.0 + seed ) ) + 0.12 );
+    // no ruled side: the cloth is eaten away unevenly at both ends
+    holes *= smoothstep( 0.0, 0.05 + 0.14 * gNoise( vec2( v * 9.0, seed ) ), u ) * smoothstep( 1.0, 0.93 - 0.16 * gNoise( vec2( v * 7.0 + 3.0, seed ) ), u );
+    float fibre = 0.45 + 0.55 * gNoise( vec2( u * 70.0 + seed, v * 6.0 ) );
+    float cross = 0.8 + 0.2 * gNoise( vec2( u * 21.0, v * 55.0 + seed ) );
+    float fold = 0.6 + 0.4 * gNoise( vec2( u * 15.0 + seed * 5.0, v * 2.0 ) );
+    float rope = exp( - pow( ( v - top ) / 0.028, 2.0 ) ) * smoothstep( 0.25, 0.45, gNoise( vec2( u * 6.0 + seed, 9.0 ) ) + 0.2 );
+    // a second, lower swag line across the rags
+    float top2 = top + 0.22 + 0.2 * sag * gHash( vec2( seed, 8.0 ) );
+    float rope2 = exp( - pow( ( v - top2 ) / 0.02, 2.0 ) ) * step( v, bot ) * smoothstep( 0.4, 0.6, gNoise( vec2( u * 5.0 + seed * 2.0, 4.0 ) ) );
+    return body * holes * fibre * cross * fold * ( 0.45 + 0.55 * ( 1.0 - t ) ) + 0.26 * rope + 0.2 * rope2 * ( 1.0 - full );
+  }
   void main() {
     float a = 0.0;
     float seed = floor( vWorld.z * 0.31 ) + step( 0.0, vWorld.x ) * 17.0;
-    if ( vKind < 0.5 ) {
+    if ( vKind > 1.5 ) {
+      a = mix( 0.95, 0.42, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
+    } else if ( vKind < 0.5 ) {
       // strands hung from capital to capital, each with its own sag, a few short filaments between them
       float u = vUv.x;
       float v = 1.0 - vUv.y;
@@ -1145,7 +1179,8 @@ const WEB_FRAG = /* glsl */ `
       // round 20: and a thread that hangs close by a flame takes its light from any side
       gwNear += 1.0 / ( 1.0 + dot( toFlame, toFlame ) / 4.0 );
     }
-    float lightHere = uShare * min( back + 0.5 * min( gwNear, 1.2 ), 1.0 );
+    // round 22A: a web is lit where a fire reaches it and dark where none does
+    float lightHere = uShare * min( back + 0.85 * min( gwNear, 1.2 ), 1.0 );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
     // close to the eye a thread is hair-fine and near unseen: no bright scratch across a close view of a king
     fade *= smoothstep( 1.0, 4.5, vDepth );
@@ -1182,18 +1217,38 @@ export function createGalleryAir(seed: number): GalleryAirRig {
   let lowDrapes = 0;
   const pillarZ = [-73.85, -77.35, -80.85, -84.35];
   for (const side of [-1, 1] as const) {
-    const x = side * 3.38;
-    // strands between the capitals, Bays 1-3
+    // round 22A: the webs hang from the beam's lower edge on the aisle side of the capitals (their flare reaches
+    // x 3.0), so the whole run shows from the aisle: over the capitals' faces and across the gap between them
+    const x = side * 2.97;
+    // torn cloth between the capitals, Bays 1-3
     for (let b = 0; b < 3; b++) {
-      const zA = pillarZ[b] - 0.3;
-      const zB = pillarZ[b + 1] + 0.3;
-      const yT = 2.3 - 0.12 * hash01(seed, b + (side > 0 ? 10 : 0), 93);
-      // round 18 take 3: the strands stay up between capital and beam; their lowest thread hangs clear of the kings' crowns
-      const yB = yT - 0.95 - 0.2 * hash01(seed, b + (side > 0 ? 10 : 0), 94);
+      const zA = pillarZ[b] - 0.1;
+      const zB = pillarZ[b + 1] + 0.1;
+      const yT = 1.98 - 0.05 * hash01(seed, b + (side > 0 ? 10 : 0), 93);
+      // round 18 take 3: the webs stay up by capital and beam; their lowest rag hangs clear of the kings' crowns
+      const yB = yT - 0.72 - 0.12 * hash01(seed, b + (side > 0 ? 10 : 0), 94);
       const xi = x - side * 0.14 * hash01(seed, b, 95);
       pos.push(x, yT, zA, xi, yB, zA, xi, yB, zB, x, yT, zA, xi, yB, zB, x, yT, zB);
       uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
-      kind.push(0, 0, 0, 0, 0, 0);
+      // round 22A: torn cloth, not ruled strands
+      kind.push(2, 2, 2, 2, 2, 2);
+      sheets++;
+    }
+    // round 22A: a torn sheet from the Bay 1 king's side (the side away from the entrance) down to its plinth and
+    // on to the shaft of the column behind. It hangs behind and beside the king, never across one
+    {
+      const top = P.plinthTopY;
+      const xa = side * (GALLERY_PLINTH_GRID.x + 0.08);
+      const xb = side * (GALLERY_PLINTH_GRID.x + 0.2);
+      const za = GALLERY_PLINTH_GRID.z0 - 0.3;
+      const zb = pillarZ[1] + 0.44;
+      const yA = top + 1.2;
+      const yB = top + 0.22;
+      const yF = top - 0.28;
+      // u runs from the king to the column; v 1 at the hanging line, 0 at the foot
+      pos.push(xa, yA, za, xa, top + 0.01, za, xb, yF, zb, xa, yA, za, xb, yF, zb, xb, yB, zb);
+      uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
+      kind.push(3, 3, 3, 3, 3, 3);
       sheets++;
     }
     // low net by the Bay 1 plinth, in the corner between plinth and floor: from its far face to the foot of the
