@@ -1,0 +1,315 @@
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { HERO_TOOL_SPECS, loadHeroTool } from './heroLoader';
+import { buildPitchTorch } from './models';
+
+export type SheetTool = 'torch' | 'prybar';
+
+export interface SheetSceneOptions {
+  tool: SheetTool;
+  clay?: boolean;
+  mask?: boolean;
+  width?: number;
+  height?: number;
+}
+
+export interface SheetSceneStats {
+  tool: SheetTool;
+  clay: boolean;
+  mask: boolean;
+  triangles: number;
+  drawCalls: number;
+}
+
+function makeFlagstoneFloor(clay: boolean, mask: boolean): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'sheet_flagstone_floor';
+
+  const stoneMat = mask
+    ? new THREE.MeshBasicMaterial({ color: 0x000000 })
+    : clay
+      ? new THREE.MeshStandardMaterial({ color: 0x7a7a7a, roughness: 0.85, metalness: 0.0 })
+      : new THREE.MeshStandardMaterial({
+          color: 0x3a3732,
+          roughness: 0.92,
+          metalness: 0.0,
+        });
+
+  const groutMat = mask
+    ? new THREE.MeshBasicMaterial({ color: 0x000000 })
+    : clay
+      ? new THREE.MeshStandardMaterial({ color: 0x5c5c5c, roughness: 0.95, metalness: 0.0 })
+      : new THREE.MeshStandardMaterial({ color: 0x1b1917, roughness: 0.98, metalness: 0.0 });
+
+  // Base mortar bed
+  const bed = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.02, 1.4), groutMat);
+  bed.position.set(0, -0.015, 0);
+  bed.receiveShadow = !mask;
+  group.add(bed);
+
+  // Irregular flagstones with beveled edges & subtle height/tilt variation
+  const tiles: Array<[number, number, number, number, number, number]> = [
+    [-0.36, -0.22, 0.34, 0.28, 0.002, 0.015],
+    [0.01, -0.21, 0.36, 0.30, -0.001, -0.012],
+    [0.37, -0.23, 0.32, 0.28, 0.001, 0.018],
+    [-0.34, 0.09, 0.36, 0.30, -0.002, -0.010],
+    [0.03, 0.08, 0.34, 0.28, 0.001, 0.008],
+    [0.36, 0.09, 0.30, 0.30, -0.001, -0.015],
+    [-0.28, 0.38, 0.40, 0.26, 0.001, 0.010],
+    [0.14, 0.37, 0.38, 0.26, -0.001, -0.008],
+  ];
+
+  for (let i = 0; i < tiles.length; i++) {
+    const [tx, tz, w, d, dy, rot] = tiles[i];
+    const geo = new THREE.BoxGeometry(w, 0.024, d, 6, 1, 6);
+    const pos = geo.attributes.position;
+    for (let vi = 0; vi < pos.count; vi++) {
+      const vx = pos.getX(vi);
+      const vy = pos.getY(vi);
+      const vz = pos.getZ(vi);
+      const edge = Math.max(Math.abs(vx) / (w * 0.5), Math.abs(vz) / (d * 0.5));
+      const bump =
+        Math.sin(vx * 37 + i * 1.9) * Math.cos(vz * 41 + i * 2.3) * 0.0022 +
+        Math.sin(vx * 83 - vz * 79 + i) * 0.0009;
+      const bevel = edge > 0.88 && vy > 0 ? -0.0035 * ((edge - 0.88) / 0.12) : 0;
+      pos.setY(vi, vy + (vy > 0 ? bump + bevel : 0));
+    }
+    geo.computeVertexNormals();
+    const tile = new THREE.Mesh(geo, stoneMat);
+    tile.position.set(tx, -0.012 + dy, tz);
+    tile.rotation.y = rot;
+    tile.receiveShadow = !mask;
+    tile.castShadow = !mask;
+    group.add(tile);
+  }
+  return group;
+}
+
+function makeLeaningStone(clay: boolean, mask: boolean): THREE.Mesh {
+  const geo = new THREE.DodecahedronGeometry(0.115, 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+    // Flatten underside & sculpt rough carved tomb-block facets
+    x *= 1.18;
+    y *= 0.86;
+    z *= 0.96;
+    const n =
+      Math.sin(x * 29 + y * 23) * 0.009 +
+      Math.cos(z * 34 - y * 19) * 0.007 +
+      Math.sin((x + z) * 52) * 0.003;
+    x += n;
+    y += n * 0.7;
+    z += n;
+    if (y < -0.068) y = -0.068;
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  const mat = mask
+    ? new THREE.MeshBasicMaterial({ color: 0x000000 })
+    : clay
+      ? new THREE.MeshStandardMaterial({ color: 0x868686, roughness: 0.82, metalness: 0.0 })
+      : new THREE.MeshStandardMaterial({ color: 0x5c5346, roughness: 0.92, metalness: 0.0 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'sheet_leaning_stone';
+  mesh.castShadow = !mask;
+  mesh.receiveShadow = !mask;
+  mesh.position.set(-0.085, 0.068, -0.045);
+  mesh.rotation.set(0.05, 0.42, -0.08);
+  return mesh;
+}
+
+function applyClayOverride(root: THREE.Object3D): void {
+  const clayMat = new THREE.MeshStandardMaterial({
+    name: 'sheet_clay_override',
+    color: 0x989898,
+    roughness: 0.78,
+    metalness: 0.0,
+  });
+  root.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      if (
+        obj.name.includes('flame') ||
+        obj.name.includes('smoke') ||
+        obj.name.includes('spark')
+      ) {
+        obj.visible = false;
+      } else {
+        obj.material = clayMat;
+      }
+    }
+  });
+}
+
+function applyMaskOverride(root: THREE.Object3D, tool: SheetTool): void {
+  const toolMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+  const flameMat = new THREE.MeshBasicMaterial({ color: 0x00ff00, side: THREE.DoubleSide });
+  const smokeMat = new THREE.MeshBasicMaterial({ color: 0x0000ff, side: THREE.DoubleSide });
+  root.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      if (obj.name.includes('flame')) {
+        obj.material = flameMat;
+      } else if (obj.name.includes('smoke') || obj.name.includes('spark')) {
+        obj.material = smokeMat;
+      } else if (tool === 'torch' || tool === 'prybar') {
+        obj.material = toolMat;
+      }
+    }
+  });
+}
+
+export async function mountSheetScene(
+  container: HTMLElement,
+  options: SheetSceneOptions,
+): Promise<{ renderer: THREE.WebGLRenderer; stats: SheetSceneStats; dispose: () => void }> {
+  const width = options.width ?? 2720;
+  const height = options.height ?? 1530;
+  const clay = Boolean(options.clay);
+  const mask = Boolean(options.mask);
+
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    preserveDrawingBuffer: true,
+    powerPreference: 'high-performance',
+  });
+  renderer.setPixelRatio(1);
+  renderer.setSize(width, height, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = mask ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = !mask;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  container.innerHTML = '';
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(mask ? 0x000000 : clay ? 0x1e1f22 : 0x141416);
+
+  // Neutral soft studio PMREM environment (gives realistic metalness & brass reflections without washing out dark iron)
+  let envRT: THREE.WebGLRenderTarget | null = null;
+  if (!mask) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    envRT = pmrem.fromScene(roomEnv, 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = clay ? 0.35 : 0.42;
+    roomEnv.dispose();
+    pmrem.dispose();
+  }
+
+  // One soft key light + subtle neutral ambient fill
+  const keyLight = new THREE.DirectionalLight(clay ? 0xffffff : 0xfff5e6, clay ? 2.4 : 2.8);
+  keyLight.position.set(0.85, 1.45, 0.95);
+  keyLight.castShadow = !mask;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.near = 0.2;
+  keyLight.shadow.camera.far = 4.5;
+  keyLight.shadow.camera.left = -0.65;
+  keyLight.shadow.camera.right = 0.65;
+  keyLight.shadow.camera.top = 0.65;
+  keyLight.shadow.camera.bottom = -0.65;
+  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.normalBias = 0.015;
+  if (!mask) scene.add(keyLight);
+
+  const rimFill = new THREE.HemisphereLight(0xd8e0ee, 0x262422, clay ? 0.48 : 0.36);
+  if (!mask) scene.add(rimFill);
+
+  const floor = makeFlagstoneFloor(clay, mask);
+  scene.add(floor);
+
+  const camera = new THREE.PerspectiveCamera(32, width / height, 0.02, 10);
+
+  let toolRoot: THREE.Object3D;
+  if (options.tool === 'torch') {
+    const stone = makeLeaningStone(clay, mask);
+    scene.add(stone);
+
+    const torchSpec = HERO_TOOL_SPECS.find((s) => s.id === 'torch')!;
+    const loadedTorch = await loadHeroTool(torchSpec);
+    const procTorch = buildPitchTorch();
+    procTorch.update(1.4, !clay);
+
+    // Pose matching T-A: torch leaning on the stone at ~32 deg from vertical, burning flame rising vertically
+    const pivot = new THREE.Group();
+    pivot.name = 'sheet_torch_pose';
+    pivot.position.set(0.055, 0.215, 0.025);
+    pivot.rotation.set(0.06, 0.24, 0.56);
+    pivot.add(loadedTorch.root);
+    // Attach the live flame & smoke group from buildPitchTorch so T-A burns cleanly in film & mask modes
+    pivot.add(procTorch.flameGroup);
+    procTorch.flameGroup.rotation.z = -0.56;
+    procTorch.flameGroup.rotation.x = -0.06;
+    scene.add(pivot);
+    toolRoot = pivot;
+
+    // Warm local flame glow illuminating the head, collar, stone, and flagstones
+    if (!clay && !mask) {
+      const flameLight = new THREE.PointLight(0xffa448, 1.4, 2.2, 2.0);
+      flameLight.position.set(-0.085, 0.47, 0.04);
+      scene.add(flameLight);
+    }
+
+    camera.position.set(0.02, 0.30, 0.92);
+    camera.lookAt(-0.015, 0.245, 0.0);
+  } else {
+    const prybarSpec = HERO_TOOL_SPECS.find((s) => s.id === 'prybar')!;
+    const loadedPrybar = await loadHeroTool(prybarSpec);
+
+    // Pose matching T-B: pry bar lying on flagstones, hook/split-claw curving upper-left, strap upright, chisel right
+    const pivot = new THREE.Group();
+    pivot.name = 'sheet_prybar_pose';
+    pivot.position.set(0.01, 0.028, 0.0);
+    // Pry bar model runs along +Y (chisel at -Y, bent claw at +Y curving toward -Z).
+    // Lay it horizontally along X (claw on left, chisel on right) with slight diagonal angle matching T-B.
+    pivot.rotation.set(0.18, -0.22, Math.PI * 0.5);
+    pivot.add(loadedPrybar.root);
+    scene.add(pivot);
+    toolRoot = pivot;
+
+    camera.position.set(0.0, 0.42, 0.56);
+    camera.lookAt(0.0, 0.025, -0.015);
+  }
+
+  if (clay) {
+    applyClayOverride(toolRoot);
+  } else if (mask) {
+    applyMaskOverride(toolRoot, options.tool);
+  }
+
+  renderer.render(scene, camera);
+
+  // Measure triangles & draw calls of the tool alone
+  let toolTris = 0;
+  let toolDrawCalls = 0;
+  toolRoot.traverse((obj) => {
+    if (obj instanceof THREE.Mesh && obj.visible) {
+      toolDrawCalls += 1;
+      const geo = obj.geometry;
+      if (geo.index) {
+        toolTris += Math.floor(geo.index.count / 3);
+      } else if (geo.attributes.position) {
+        toolTris += Math.floor(geo.attributes.position.count / 3);
+      }
+    }
+  });
+
+  const stats: SheetSceneStats = {
+    tool: options.tool,
+    clay,
+    mask,
+    triangles: toolTris,
+    drawCalls: toolDrawCalls,
+  };
+
+  return {
+    renderer,
+    stats,
+    dispose: () => {
+      envRT?.dispose();
+      renderer.dispose();
+    },
+  };
+}

@@ -106,16 +106,16 @@ def _add_cuffs(hand_mesh, arm_obj, side: str):
     suf = "l" if side == "left" else "r"
     bone_name = f"lowerarm_{suf}"
 
-    # 1. Wrapped dark-brown leather wrist cuff (Y = -0.104 .. -0.036, covers forearm UV seam cleanly!)
+    # 1. Wrapped dark-brown leather wrist cuff (Y = -0.104 .. -0.022, gently tapered top lip so no dark seam line shows at the wrist!)
     bm_l = bmesh.new()
     y_slices_l = [
-        (-0.104, 0.0010, 0.00),  # tucked inner bottom edge
-        (-0.101, 0.0062, 0.06),  # crisp bottom leather lip
-        (-0.088, 0.0068, 0.28),
-        (-0.070, 0.0072, 0.52),  # mid cuff
-        (-0.052, 0.0068, 0.78),
-        (-0.039, 0.0062, 0.94),  # crisp top leather lip just below wrist bones
-        (-0.036, 0.0010, 1.00),  # tucked inner top edge
+        (-0.104, 0.0012, 0.00),  # tucked inner bottom edge
+        (-0.100, 0.0068, 0.08),  # thick bottom leather lip
+        (-0.084, 0.0074, 0.30),
+        (-0.064, 0.0076, 0.54),  # mid cuff
+        (-0.044, 0.0070, 0.76),
+        (-0.030, 0.0052, 0.90),  # gently rolled upper leather edge (no sharp dark shadow cliff)
+        (-0.022, 0.0022, 1.00),  # snug feathered collar meeting skin cleanly
     ]
     # Overlapping leather strap edge sits along outer-dorsal angle
     overlap_ang = math.radians(120.0 if side == "left" else 60.0)
@@ -150,28 +150,28 @@ def _add_cuffs(hand_mesh, arm_obj, side: str):
 
     leather_obj = _build_skinned_cuff_obj(f"explorer_cuff_leather_{side}", bm_l, arm_obj, bone_name)
 
-    # 2. Rolled weathered canvas explorer sleeve cuff (Y = -0.220 .. -0.088, overlapping lower edge of leather cuff!)
+    # 2. Rolled weathered canvas explorer sleeve cuff (Y = -0.220 .. -0.080, deeper cloth folds & thicker rolled hem!)
     bm_c = bmesh.new()
     y_slices_c = [
-        (-0.220, 0.0095, 0.00),  # back sleeve toward elbow (off-frame)
-        (-0.185, 0.0102, 0.24),
-        (-0.150, 0.0105, 0.48),
-        (-0.124, 0.0096, 0.68),  # slight pinch behind rolled cuff hem
-        (-0.115, 0.0132, 0.75),  # thick rolled canvas cuff outer roll
-        (-0.102, 0.0144, 0.86),  # rolled cuff crest
-        (-0.092, 0.0118, 0.94),  # rolled cuff front lip
-        (-0.088, 0.0055, 1.00),  # tucked neatly over leather cuff base
+        (-0.220, 0.0110, 0.00),  # back sleeve toward elbow (off-frame)
+        (-0.185, 0.0122, 0.24),
+        (-0.148, 0.0128, 0.48),
+        (-0.122, 0.0108, 0.66),  # deep pinch behind rolled cuff hem
+        (-0.112, 0.0168, 0.75),  # thick rolled canvas cuff outer roll
+        (-0.098, 0.0182, 0.86),  # rolled cuff crest with real cloth thickness
+        (-0.086, 0.0145, 0.94),  # rolled cuff front lip
+        (-0.080, 0.0072, 1.00),  # tucked over leather cuff base
     ]
     rings_c = []
     for y_val, thick, v_c in y_slices_c:
         cx, cz, rx0, rz0 = _sample_forearm_cross_section(hand_mesh, max(-0.180, y_val))
         def make_rc_fn(rx_base=rx0, rz_base=rz0, t=thick, yv=y_val):
             def r_fn(ang):
-                # Organic coarse canvas folds & rolled cloth gathers
+                # Deep organic coarse canvas folds & rolled cloth gathers
                 folds = (
-                    0.0018 * math.sin(5.0 * ang + yv * 24.0)
-                    + 0.0011 * math.cos(8.0 * ang - yv * 35.0)
-                    + 0.0008 * math.sin(3.0 * ang + 0.7)
+                    0.0034 * math.sin(5.0 * ang + yv * 26.0)
+                    + 0.0021 * math.cos(8.0 * ang - yv * 38.0)
+                    + 0.0015 * math.sin(3.0 * ang + 0.7)
                 )
                 return rx_base + t + folds, rz_base + t + folds
             return r_fn

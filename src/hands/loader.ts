@@ -134,19 +134,19 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Balanced cool slate-neutral tint offsets warm #ffae54 firelight so weathered skin stays natural human tone (neither orange nor yellow-olive)
-        color: new THREE.Color('#b6bfd2'),
+        // Cool slate-neutral tint offsets warm firelight so weathered skin reads natural human tone (never smooth orange)
+        color: new THREE.Color('#a6b4cb'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(0.78, 0.78),
+        normalScale: new THREE.Vector2(1.18, 1.18),
         aoMap: orm,
-        aoMapIntensity: 1.15,
+        aoMapIntensity: 1.38,
         roughnessMap: orm,
-        roughness: 0.88,
+        roughness: 0.90,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.35,
-        envMapIntensity: 0.36,
+        specularIntensity: 0.32,
+        envMapIntensity: 0.32,
         sheen: 0.0,
       });
       // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form;
@@ -159,21 +159,21 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         if (t) {
           t.wrapS = THREE.RepeatWrapping;
           t.wrapT = THREE.RepeatWrapping;
-          t.repeat.set(7, 4);
+          t.repeat.set(8, 5);
           t.needsUpdate = true;
         }
       }
       const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
-        color: new THREE.Color('#4a4e42'),
+        color: new THREE.Color('#5a5e50'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(0.75, 0.75),
+        normalScale: new THREE.Vector2(1.45, 1.45),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.98,
         metalness: 0.0,
         specularIntensity: 0.08,
-        envMapIntensity: 0.22,
+        envMapIntensity: 0.24,
       });
       applyNearLightKnee(canvasCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
 
@@ -189,15 +189,15 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       }
       const leatherCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_leather_pbr',
-        color: new THREE.Color('#3a2b20'),
+        color: new THREE.Color('#443224'),
         map: leatherTex.map,
         normalMap: leatherTex.normalMap,
-        normalScale: new THREE.Vector2(0.75, 0.75),
+        normalScale: new THREE.Vector2(1.15, 1.15),
         roughnessMap: leatherTex.roughnessMap,
-        roughness: 0.96,
+        roughness: 0.94,
         metalness: 0.0,
-        specularIntensity: 0.14,
-        envMapIntensity: 0.22,
+        specularIntensity: 0.16,
+        envMapIntensity: 0.24,
       });
       applyNearLightKnee(leatherCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
 
@@ -303,8 +303,8 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       group.position.set(0, 0, 0);
     }
     const spec = MPFB_GRIP_SPECS[pose];
-    // Subtle per-finger spread when gripping a shaft so each wrapped finger shows a clear dark gap beside its neighbour
-    const splay = pose === 'torch' || pose === 'prybar' ? [0.052, 0.014, -0.024, -0.062] : [0, 0, 0, 0];
+    // Clear per-finger parting when gripping a shaft so each wrapped finger separates visibly beside its neighbour
+    const splay = pose === 'torch' || pose === 'prybar' ? [0.085, 0.024, -0.032, -0.088] : [0.04, 0.01, -0.015, -0.04];
     for (let i = 0; i < FINGER_NAMES.length; i++) {
       const f = FINGER_NAMES[i];
       setBoneDelta(`${f}_01_${suffix}`, spec.f01[i], 0, sgn * splay[i]);

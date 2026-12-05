@@ -360,23 +360,19 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // Ragged parting flame tongues rising from inside the wrap's top (ZERO square card / straight right edge, T-A)
+  // Compact single licking flame body with a few asymmetric tongues (no wide fan, T-A)
   const outerSpecs: Array<[number, number, number, number, number, number, number, number]> = [
     // [radius, height, ox, oz, leanX, leanZ, phase, twist]
-    [0.0225, 0.295, -0.002, 0.000, -0.020, 0.006, 0.0, 1.15],  // tall leaning central tongue
-    [0.0155, 0.240, -0.015, 0.006, -0.034, 0.010, 1.7, -1.45], // left parting tongue leaning outward-left
-    [0.0150, 0.220, 0.014, 0.004, 0.022, -0.008, 3.1, 1.55],   // right parting tongue leaning outward-right (breaks straight right edge!)
-    [0.0135, 0.255, 0.004, -0.011, -0.010, -0.012, 4.6, -1.25],// tall rear licking tongue
-    [0.0125, 0.185, -0.008, 0.012, 0.014, 0.012, 5.5, 1.35],   // front-rim ragged short tongue
-    [0.0110, 0.165, 0.017, -0.006, 0.028, 0.006, 6.4, -1.60],  // far-right wispy tongue parting away
+    [0.0215, 0.275, -0.001, 0.000, -0.014, 0.005, 0.0, 1.05],  // coherent central licking body
+    [0.0135, 0.225, -0.007, 0.004, -0.020, 0.007, 1.8, -1.25], // left licking tongue staying inside flame plume
+    [0.0125, 0.205, 0.007, 0.003, -0.005, -0.004, 3.2, 1.30],  // right licking tongue curling inward-up
+    [0.0115, 0.235, 0.002, -0.006, -0.010, -0.007, 4.7, -1.15],// rear licking tongue
   ];
-  // 4 visible flickering tongues emerging between the upper iron straps on the sides of the burning burlap wrap (T-A)
+  // 2 small tight rim licks emerging at the very top of the burning wrap (no wide side fan, T-A)
   const strapTongueSpecs: Array<[number, number, number, number, number, number, number, number, number]> = [
     // [radius, height, ox, yOffset, oz, leanX, leanZ, phase, twist]
-    [0.0105, 0.082, -0.022, -0.036, 0.020, -0.012, 0.010, 0.9, -0.8],
-    [0.0105, 0.086, 0.021, -0.034, 0.021, 0.010, 0.010, 2.3, 0.9],
-    [0.0095, 0.076, 0.000, -0.038, 0.029, -0.004, 0.012, 3.7, -0.7],
-    [0.0095, 0.074, -0.025, -0.032, -0.014, -0.012, -0.006, 5.1, 0.8],
+    [0.0085, 0.068, -0.012, -0.024, 0.012, -0.006, 0.005, 0.9, -0.7],
+    [0.0082, 0.066, 0.011, -0.022, 0.011, -0.003, 0.004, 2.5, 0.8],
   ];
   const outerTongues = [
     ...outerSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7])),
@@ -528,15 +524,15 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Delicate curling warm-grey smoke tendrils rising above the tall flame (ZERO blue-grey smudge, T-A)
+  // Thin curling neutral-ash grey smoke tendrils rising above the flame (never a pale blue smudge, T-A)
   const smokeSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.018, 0.17, -0.010, 0.003, -0.022, 0.008, 0.5, 2.4],
-    [0.014, 0.16, 0.006, -0.005, -0.016, -0.008, 2.4, -2.6],
-    [0.011, 0.15, -0.004, 0.006, -0.026, 0.004, 4.1, 2.9],
+    [0.0115, 0.165, -0.007, 0.002, -0.016, 0.006, 0.5, 2.3],
+    [0.0090, 0.155, 0.004, -0.003, -0.012, -0.005, 2.4, -2.5],
+    [0.0075, 0.140, -0.003, 0.004, -0.020, 0.003, 4.1, 2.8],
   ];
   const smokeTongues = smokeSpecs.map((s) => {
     const g = createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 10, 14);
-    g.translate(0, 0.170, 0);
+    g.translate(0, 0.175, 0);
     return g;
   });
   const smokeGeo = mergeGeometries(smokeTongues);
@@ -552,16 +548,16 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       varying vec3 vLocalPos;
       void main() {
         float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
-        float edge = pow(smoothstep(0.22, 0.94, ndotv), 2.2);
-        vec3 p = vLocalPos * 4.8 - vec3(0.0, uTimeS * 0.26, 0.0) + vec3(vPhase * 0.45);
-        float wisp = 0.5 + 0.5 * sin(p.x * 20.0 + p.y * 16.0 + sin(p.z * 24.0 + p.y * 12.0));
-        float wisp2 = 0.5 + 0.5 * cos(p.x * 34.0 - p.y * 25.0 + p.z * 28.0);
-        float curl = smoothstep(0.42, 0.88, wisp * 0.58 + wisp2 * 0.42);
-        float fade = smoothstep(0.04, 0.28, vH) * (1.0 - smoothstep(0.46, 0.97, vH));
-        float a = edge * curl * fade * 0.105;
+        float edge = pow(smoothstep(0.28, 0.95, ndotv), 2.4);
+        vec3 p = vLocalPos * 5.2 - vec3(0.0, uTimeS * 0.24, 0.0) + vec3(vPhase * 0.45);
+        float wisp = 0.5 + 0.5 * sin(p.x * 22.0 + p.y * 18.0 + sin(p.z * 24.0 + p.y * 14.0));
+        float wisp2 = 0.5 + 0.5 * cos(p.x * 36.0 - p.y * 26.0 + p.z * 28.0);
+        float curl = smoothstep(0.46, 0.90, wisp * 0.58 + wisp2 * 0.42);
+        float fade = smoothstep(0.05, 0.28, vH) * (1.0 - smoothstep(0.44, 0.96, vH));
+        float a = edge * curl * fade * 0.072;
         if (a < 0.003) discard;
-        // Warm ash-grey curling smoke (compensated against warm torch ambient so it NEVER reads blue-grey, T-A)
-        vec3 col = mix(vec3(0.42, 0.36, 0.30), vec3(0.30, 0.27, 0.24), smoothstep(0.0, 0.55, vH));
+        // Thin neutral-warm charcoal-ash grey smoke (low luminance so it never reads as a pale blue smudge, T-A)
+        vec3 col = mix(vec3(0.24, 0.22, 0.20), vec3(0.15, 0.14, 0.13), smoothstep(0.0, 0.60, vH));
         gl_FragColor = vec4(col, a);
       }
     `,
