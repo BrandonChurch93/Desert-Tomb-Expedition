@@ -17,3 +17,9 @@ pass Q notes (king 7, in work)
 09:11 final stills QF2 (public = Q3x_pub; tune 2.45 / contrast 1.3 / saturation 0.9 / floor 0.15 / knee 0.5-3.0):
  front film: face 66.1/42.8/66.2, arms 66.9/37.9/67.0, face 1%-median 27.2, block 68.9/42.5/70.4, band 61.5/52.2/64.7
  close film: robe chroma>30 39.8 %, field median L* 8.5 (8.4), rim minus field 36.6 (36.2), red 4.70 %, blue 0.00 %, 6 studs on the row at 0.398 H
+
+09:17 gate: npm test red in tools/still-fresh.test.mjs (main's Task 80) with pass Q's assets: 54 px (Q tune), 31 px (P tune); branch head before (P assets) passes.
+09:27 lead: push as is, gate named red. Pushed assets 23630515, tune b9d3b8fd (09:29:44).
+freshdiff.mjs (counts only): power 1.3: 70 px, largest 3/255, 44 in King 7's box; power 2.0 (ORM only): 66 px, 35 in the box, 25 gold-coloured outside, 6 elsewhere.
+ -> the occlusion power is not the cause; after clay == once more (0 px): the fresh Engine's first still differs. Cause in the assets UNKNOWN (mesh 139k -> 210k triangles, normal, albedo, fire sheets differ).
+look, both (QB0 -> QF2): 2.92 % / 0.370 % / 45; tune alone (QB0 -> QTA): 3.76 % / 0.671 % / 42.
