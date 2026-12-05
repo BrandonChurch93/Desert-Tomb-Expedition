@@ -487,7 +487,7 @@ export async function loadScorpionHeroIntoRig(
   // Zero-emissive Round 17 obsidian-black chitin with cool satin gloss, pale dusty upward faces, and tight orange fire rims:
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
-    color: new THREE.Color(0xe6ebf2),
+    color: new THREE.Color(0xc8cfd9),
     map: albedo,
     normalMap: normal,
     normalScale: new THREE.Vector2(0.84, 0.84),
@@ -503,7 +503,7 @@ export async function loadScorpionHeroIntoRig(
     sheen: 0.0,
     specularIntensity: 0.96,
     specularColor: new THREE.Color(0xf2f5fa),
-    envMapIntensity: 1.02,
+    envMapIntensity: 0.94,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
