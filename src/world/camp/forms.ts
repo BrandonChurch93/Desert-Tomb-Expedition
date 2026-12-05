@@ -136,7 +136,17 @@ export const CAMP_CLIFF_FORM = {
   endFoldBackM: 3.0,
   fallenBlocks: 90,
   colStepM: 0.16,
-  rowStepM: 0.3,
+  /** rows inside a bed stand no farther apart than this */
+  rowStepM: 0.8,
+  /** round 4, the strata: share of thick beds, thicknesses, the step from block to block, the joints */
+  thickBedShare: 0.24,
+  thickBedM: [1.4, 3.2] as const,
+  thinBedM: [0.3, 0.95] as const,
+  blockStepM: 0.34,
+  jointDepthM: 0.34,
+  jointWidthM: 0.17,
+  /** how much of a mass's round shoulder is left (1 = round 3's) */
+  shoulderShare: 0.3,
 } as const;
 
 /**
@@ -245,6 +255,30 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
   const range = (a: number, b: number) => a + (b - a) * rnd();
   const sEnd = F.lengthEachSideM + F.halfGapM;
 
+  // Round 4: level strata. Beds of unequal thickness run the same along the whole wall; the thick ones stand proud as
+  // cliff-formers, the thin ones weather back. Each bed is broken along its length into blocks by upright joints.
+  const bedY: number[] = [-0.4];
+  const bedOut: number[] = [];
+  const bedBlock: number[] = [];
+  const bedPh: number[] = [];
+  const bedTone: number[] = [];
+  for (let k = 0, y = -0.4; y < F.heightM; k++) {
+    const thick = h2(k, 11, seed + 71) < C.thickBedShare;
+    let th = thick ? C.thickBedM[0] + (C.thickBedM[1] - C.thickBedM[0]) * h2(k, 12, seed + 71) : C.thinBedM[0] + (C.thinBedM[1] - C.thinBedM[0]) * h2(k, 12, seed + 71);
+    if (y > 14) th *= 2.4;
+    y += th;
+    bedY.push(y);
+    bedOut.push(thick ? 0.1 + 0.42 * h2(k, 13, seed + 71) : -0.36 + 0.42 * h2(k, 13, seed + 71));
+    bedBlock.push(thick ? 2.2 + 3.4 * h2(k, 14, seed + 71) : 0.9 + 2.2 * h2(k, 14, seed + 71));
+    bedPh.push(17 * h2(k, 15, seed + 71));
+    bedTone.push(h2(k, 16, seed + 71));
+  }
+  const bedOf = (hy: number): number => {
+    let k = 0;
+    while (k + 1 < bedOut.length && hy >= bedY[k + 1]) k++;
+    return k;
+  };
+
   // the faces look out of the cliff, toward the camp
   soup.flip = true;
   for (const side of [-1, 1] as const) {
@@ -288,13 +322,21 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       let best = 0;
       let bestOpen = 0;
       let tone = 0.35;
+      // the bed this height lies in: it stands as one upright block (its form is taken at its middle height)
+      const bk = bedOf(hy);
+      const hq = 0.5 * (bedY[bk] + bedY[bk + 1]);
+      const bfr = sAbs / bedBlock[bk] + bedPh[bk];
+      const blk = Math.floor(bfr);
+      const jointM = Math.min(bfr - blk, 1 - (bfr - blk)) * bedBlock[bk];
+      const blockOut = bedOut[bk] + C.blockStepM * (h2(blk, bk, seed + 73) - 0.5) - C.jointDepthM * (1 - sstep(0, C.jointWidthM, jointM));
+      const blockTone = 0.35 * (bedTone[bk] - 0.5) + 0.2 * (h2(blk, bk, seed + 75) - 0.5);
       for (const list of ranks) {
         for (const t of list) {
           // the edges wander and lean as they rise
-          const sw = sAbs + t.lean * hy + 0.7 * (fbm(hy * 0.22 + t.id * 1.7, t.id * 0.31, seed + 33) - 0.5);
+          const sw = sAbs + t.lean * hq + 0.7 * (fbm(hq * 0.22 + t.id * 1.7, t.id * 0.31, seed + 33) - 0.5);
           if (sw < t.a || sw > t.a + t.w) continue;
           const u = (sw - t.a) / t.w;
-          const e = Math.max(0.55 / t.w, t.round);
+          const e = Math.max(0.45 / t.w, t.round * C.shoulderShare);
           const q = Math.sqrt(sstep(0, e, u) * sstep(0, e, 1 - u));
           let body = t.p * (1 + t.slant * (u - 0.5));
           // benches: the rock steps back above each; just under it the rock hangs out over what lies below
@@ -320,11 +362,11 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
           }
           body -= fis;
           // weathering: upright flutes, broken blocks of the mass's own size, small roughness
-          body += 0.55 * (vnoise(sAbs * 0.55 + side * 13, hy * 0.11, seed + 31) - 0.5) + 0.25 * (vnoise(sAbs * 1.1 + 7.1, hy * 0.2 + 3.3, seed + 36) - 0.5);
-          body += 1.7 * (fbm(sAbs * 0.24 + t.id * 0.7, hy * 0.2, seed + 49) - 0.5);
-          body += 0.34 * (vnoise(sAbs * 1.05 + t.id, hy * 0.07, seed + 55) - 0.5);
-          body -= 0.5 * Math.abs(fbm(sAbs / t.cw, hy / t.ch, seed + 53) - 0.5) * 2;
-          body += 0.07 * (vnoise(sAbs * 0.9, hy * 0.8, seed + 37) - 0.5);
+          body += 0.4 * (vnoise(sAbs * 0.55 + side * 13, hq * 0.11, seed + 31) - 0.5) + 0.2 * (vnoise(sAbs * 1.1 + 7.1, hq * 0.2 + 3.3, seed + 36) - 0.5);
+          body += 1.1 * (fbm(sAbs * 0.24 + t.id * 0.7, hq * 0.2, seed + 49) - 0.5);
+          body -= 0.4 * Math.abs(fbm(sAbs / t.cw, hq / t.ch, seed + 53) - 0.5) * 2;
+          // the strata: each bed's block stands out or back by its own measure, cut by its joints
+          body += blockOut;
           // the lower buttresses end in broken, sloping tops
           const tp = t.top + 1.6 * (fbm(sAbs * 0.5, t.id, seed + 39) - 0.5) - 1.2 * Math.abs(u - 0.5);
           const topped = 1 - sstep(tp - 1.3, tp, hy);
@@ -332,7 +374,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
           if (body > best) {
             best = body;
             bestOpen = Math.min(1, q * 1.2) * (0.3 + 0.7 * sstep(0.15, 1.5, body)) * (1 - 0.8 * sstep(0.1, 0.7, fis));
-            tone = Math.min(1, Math.max(0, 0.15 + 0.7 * t.tone + 0.12 * (vnoise(sAbs * 0.2, hy * 0.2, seed + 57) - 0.5)));
+            tone = Math.min(1, Math.max(0, 0.25 + 0.5 * t.tone + blockTone));
           }
         }
       }
@@ -356,9 +398,18 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     };
     const cols: number[] = [];
     for (let v = side < 0 ? C.gapWallLeftM : C.gapWallRightM; v <= sEnd + 0.001; v += C.colStepM) cols.push(v);
+    // rows: each bed's foot and head (a hair inside it), so that the step from bed to bed is a sharp ledge
     const rows: number[] = [];
-    for (let hy = -0.4; hy < 13.9; hy += C.rowStepM) rows.push(hy);
-    for (let hy = 14; hy <= F.heightM + 0.001; hy += 1.0) rows.push(hy);
+    const rowBed: number[] = [];
+    for (let k = 0; k < bedOut.length && bedY[k] < F.heightM; k++) {
+      const y0 = bedY[k];
+      const y1 = Math.min(bedY[k + 1], F.heightM);
+      const nIn = Math.max(1, Math.ceil((y1 - y0) / C.rowStepM));
+      for (let q = 0; q <= nIn; q++) {
+        rows.push(q === 0 ? y0 + 0.012 : q === nIn ? y1 - 0.012 : y0 + ((y1 - y0) * q) / nIn);
+        rowBed.push(k);
+      }
+    }
     const tops = cols.map((v) => campCliffTopAt(side, v));
     const pts: number[][][] = [];
     const opn: number[][] = [];
@@ -390,8 +441,9 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       const i0 = Math.max(0, i - 1);
       const i1 = Math.min(cols.length - 1, i + 1);
       for (let j = 0; j < rows.length; j++) {
-        const j0 = Math.max(0, j - 1);
-        const j1 = Math.min(rows.length - 1, j + 1);
+        // up and down inside the row's own bed only: the bed's face keeps its own shading up to its edge
+        const j0 = j > 0 && rowBed[j - 1] === rowBed[j] ? j - 1 : j;
+        const j1 = j + 1 < rows.length && rowBed[j + 1] === rowBed[j] ? j + 1 : j;
         const ux = pts[i1][j][0] - pts[i0][j][0];
         const uy = pts[i1][j][1] - pts[i0][j][1];
         const uz = pts[i1][j][2] - pts[i0][j][2];
@@ -424,6 +476,13 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         const turnSplit = side > 0 ? shortAC : !shortAC;
         soup.tone = tns[i][j];
         const order = side > 0 ? (turnSplit ? [A, D, Cc, B] : [B, A, D, Cc]) : turnSplit ? [B, Cc, D, A] : [A, B, Cc, D];
+        if (rowBed[j] !== rowBed[j + 1]) {
+          // the ledge (or the overhang's underside) between two beds: a flat face with a sharp edge
+          const o = order.map(([x, y]) => pts[x][y]);
+          const c = order.map(([x, y]) => opn[x][y]);
+          soup.quad(o[0], o[1], o[2], o[3], c[0], c[1], c[2], c[3]);
+          continue;
+        }
         soup.quadN(
           order.map(([x, y]) => pts[x][y]),
           order.map(([x, y]) => nrm[x][y]),
