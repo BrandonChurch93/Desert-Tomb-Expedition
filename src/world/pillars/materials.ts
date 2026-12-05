@@ -66,7 +66,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     name: 'pillars_far_door_jamb_stone',
     roughnessMap: atlas.patinatedBronze.roughnessMap,
     bumpMap: atlas.patinatedBronze.bumpMap,
-    bumpScale: 0.14,
+    bumpScale: 0.24,
     color: 0xb2a99c,
     roughness: 0.94,
     metalness: 0.01,
