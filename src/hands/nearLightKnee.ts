@@ -33,22 +33,24 @@ const FRAG_MARK = '#include <opaque_fragment>';
  * and the basket shades the fist under it; the point light that stands in for the flame knows no basket, so the
  * hands take this share of it instead. Re-tuned in Round 13 for the ruled 16 cd / 11.5 m / decay 2.0 torch.
  */
-export const HANDS_UNDER_BASKET_SHARE = 0.17;
+export const HANDS_UNDER_BASKET_SHARE = 0.16;
 
 /** The same for the tools carried beside the flame (basket, shaft, blade), re-tuned at 16 cd / 11.5 m / decay 2.0. */
-export const TOOLS_BESIDE_FLAME_SHARE = 0.19;
+export const TOOLS_BESIDE_FLAME_SHARE = 0.26;
 
 /** Ruling B ceiling: sleeve & floor bounce must stay at or under 0.25 of the single light on the lit side. */
 export const TORCH_BOUNCE_MAX_SHARE = 0.25;
 
 /**
- * Shader-only approximation gains (Ruling B), tuned for the fuller head-height flame at 16 cd / 11.5 m / decay 2.0:
- * - headBurnGain: warm flame glow lighting the tan charred cloth between the dark forged-iron straps (L* 25..45 vs straps < 15).
+ * Shader-only approximation gains (Ruling B), tuned for the carried torch at 16 cd / 11.5 m / decay 2.0:
+ * - headBurnGain: 0 in Round 20 — torch head cloth has NO self-glow / emissive term; instead, a physical
+ *   wrap-diffuse grazing term models the finite-radius flame tongues lighting the sides of the torch head,
+ *   rusted iron bands, aged brass collar, charred wood shaft, and stitched leather grip from above.
  * - bounceGain: restrained sleeve & floor bounce (strictly <= 0.25 of the lit-side single-light contribution).
  */
-export const TORCH_HEAD_BURN_GAIN = 0.72;
-export const HANDS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.070;
-export const TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.055;
+export const TORCH_HEAD_BURN_GAIN = 0.0;
+export const HANDS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.032;
+export const TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.045;
 
 export type TorchSelfLightRole = 'none' | 'hand' | 'tool' | 'torch';
 
@@ -147,6 +149,7 @@ export function applyNearLightKnee(
   const burningUniform = { value: flameBurning ? 1 : 0 };
   const chromaKeepUniform = { value: chromaKeep };
   const headBurnGain = role === 'torch' ? TORCH_HEAD_BURN_GAIN : 0;
+  const isTorchRole = role === 'torch' ? 1 : 0;
   const bounceGain =
     role === 'hand'
       ? HANDS_SLEEVE_FLOOR_BOUNCE_GAIN
@@ -154,6 +157,7 @@ export function applyNearLightKnee(
         ? TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN
         : 0;
   const headBurnUniform = { value: headBurnGain };
+  const isTorchUniform = { value: isTorchRole };
   const bounceUniform = { value: bounceGain };
 
   if (share !== 1 || role !== 'none') {
@@ -168,6 +172,7 @@ export function applyNearLightKnee(
     shader.uniforms.uNearLightShare = shareUniform;
     shader.uniforms.uTorchBurning = burningUniform;
     shader.uniforms.uTorchHeadBurnGain = headBurnUniform;
+    shader.uniforms.uIsTorchRole = isTorchUniform;
     shader.uniforms.uTorchBounceGain = bounceUniform;
     shader.uniforms.uChromaKeep = chromaKeepUniform;
 
@@ -190,6 +195,7 @@ vTorchSelfWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`,
 uniform float uNearLightShare;
 uniform float uTorchBurning;
 uniform float uTorchHeadBurnGain;
+uniform float uIsTorchRole;
 uniform float uTorchBounceGain;
 uniform float uChromaKeep;
 varying vec3 vTorchSelfLocalPos;
@@ -202,23 +208,23 @@ void main() {`,
   outgoingLight *= uNearLightShare;
   if (uTorchBurning > 0.5) {
     vec3 baseAlb = diffuseColor.rgb;
-    if (uTorchHeadBurnGain > 0.0) {
-      // Torch head (local Y 0.166..0.275): flame lights the tan charred cloth between the straps to L* 25..45
-      // while the dark forged-iron straps & rivets stay strictly under L* 15 (R19 item 3).
-      float headBand = smoothstep(0.166, 0.180, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.268, 0.285, vTorchSelfLocalPos.y));
-      float albLuma = dot(baseAlb, vec3(0.299, 0.587, 0.114));
-      float clothMask = smoothstep(0.055, 0.125, albLuma);
-      float ironMask = headBand * (1.0 - clothMask);
-      // Keep forged iron straps dark (< L* 15) so >= 3 straps read cleanly against flame-lit tan cloth
-      outgoingLight *= mix(1.0, 0.32, ironMask);
-      float heightGrad = 0.72 + 0.28 * smoothstep(0.175, 0.260, vTorchSelfLocalPos.y);
-      outgoingLight += baseAlb * clothMask * headBand * heightGrad * uTorchHeadBurnGain * vec3(1.0, 0.64, 0.26);
-      // Dull antique brass collar (local Y 0.125..0.176): warm antique brass hue 70..90 deg, C* > 25, L* < 60 (never pale yellow-cream)
-      float collarMask = smoothstep(0.125, 0.135, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.164, 0.176, vTorchSelfLocalPos.y));
-      outgoingLight = mix(outgoingLight, min(outgoingLight, vec3(0.16, 0.11, 0.03)) + baseAlb * 0.38 * vec3(1.0, 0.68, 0.14), collarMask);
-      // Subtle downward-grazing bounce on dark weathered shaft below collar
-      float shaftMask = 1.0 - smoothstep(0.124, 0.135, vTorchSelfLocalPos.y);
-      outgoingLight += max(baseAlb, vec3(0.04, 0.028, 0.018)) * 0.24 * shaftMask * vec3(1.0, 0.68, 0.36);
+    if (uIsTorchRole > 0.5) {
+      // Physical wrap-diffuse grazing light from the finite-radius flame above the torch cylinder:
+      // lights dark stained cloth, rusted iron bands/rivets, tarnished brass collar, charred wood shaft,
+      // and stitched leather grip proportionally to their baked albedo & surface normal (no cloth self-glow,
+      // no iron blackening crush, no flat yellow collar override).
+      vec3 nView = normalize(vNormal);
+      vec3 nWorld = normalize(vTorchSelfWorldNormal);
+      float topWrap = clamp(0.42 + 0.58 * nWorld.y, 0.08, 1.0);
+      float camShade = clamp(0.32 + 0.68 * max(0.0, nView.z), 0.12, 1.0);
+      float headMask = smoothstep(0.162, 0.178, vTorchSelfLocalPos.y);
+      float collarMask = smoothstep(0.120, 0.132, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.164, 0.176, vTorchSelfLocalPos.y));
+      float shaftMask = 1.0 - smoothstep(0.122, 0.136, vTorchSelfLocalPos.y);
+      // Flame-grazing firelight (#ff9838) proportional to baked albedo & height falloff
+      float headFalloff = 0.65 + 0.35 * smoothstep(0.170, 0.260, vTorchSelfLocalPos.y);
+      outgoingLight += baseAlb * headMask * topWrap * camShade * headFalloff * 0.62 * vec3(1.0, 0.60, 0.24);
+      outgoingLight += baseAlb * collarMask * topWrap * camShade * 0.56 * vec3(1.0, 0.66, 0.28);
+      outgoingLight += baseAlb * shaftMask * camShade * 0.62 * vec3(1.0, 0.64, 0.30);
     }
     if (uTorchBounceGain > 0.0) {
       float sleeveBounce = max(0.0, normalize(vNormal).z) * 0.72;

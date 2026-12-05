@@ -135,24 +135,23 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Warm sun-weathered working-man's skin (effective own sRGB #987f70 with hands_albedo.png #a69a90):
-        // Under #ff9838 (16 cd): median L* 35..50, C* 22..38, hue 45..60 deg, <=5% >C*50, <5% >L*70
-        color: new THREE.Color('#e8c6b2'),
+        // Deep sun-weathered working-man's skin under #ff9838 firelight: warm copper-amber lit side, dark shadow side
+        color: new THREE.Color('#9c6d56'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(2.85, 2.85),
+        normalScale: new THREE.Vector2(3.0, 3.0),
         aoMap: orm,
-        aoMapIntensity: 2.85,
+        aoMapIntensity: 1.65,
         roughnessMap: orm,
-        roughness: 0.88,
+        roughness: 0.74,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.24,
-        envMapIntensity: 0.28,
+        specularIntensity: 0.34,
+        envMapIntensity: 0.22,
         sheen: 0.0,
       });
-      // held beside the flame: soft luminance ceiling (0.28) + perceptual near-flame chroma roll-off (0.56)
-      applyNearLightKnee(material, 0.28, HANDS_UNDER_BASKET_SHARE, 'hand', 0.56);
+      // held beside the flame: natural highlight roll-off (0.58) & warm firelight chroma (0.68), shadow side falls to dark
+      applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.68);
 
       // Dusty, worn uneven-weave canvas sleeve cuff with dirt at cuffs/folds & stitched hem (R19 item 2)
       const canvasTex = createCanvasCuffTextures(20261205, 256);

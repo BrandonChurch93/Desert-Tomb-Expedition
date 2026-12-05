@@ -215,13 +215,15 @@ export async function loadHeroTool(
           emissive: new THREE.Color(0x000000),
           emissiveIntensity: 0.0,
         });
-  // carried beside the flame: brass and gold roll off under the top of the grade instead of clipping to flat yellow;
-  // Ruling B: shader-only torch head burn glow (torch only) and sleeve/floor bounce (all carried tools, 0 when unlit)
+  // carried beside the flame: brass and steel roll off under the top of the grade instead of clipping to flat yellow;
+  // torch uses a 0.42 knee ceiling so upward-facing brass collar & iron ring rims stay dull aged metal instead of white-hot;
+  // prybar uses cool forged-iron chroma roll-off (0.45) so worn steel bevels stay silvery-iron rather than yellow under #ff9838.
   applyNearLightKnee(
     material,
-    NEAR_LIGHT_KNEE_CEILING,
+    spec.id === 'torch' ? 0.42 : spec.id === 'prybar' ? 0.65 : NEAR_LIGHT_KNEE_CEILING,
     TOOLS_BESIDE_FLAME_SHARE,
     spec.id === 'torch' ? 'torch' : 'tool',
+    spec.id === 'prybar' ? 0.38 : spec.id === 'torch' ? 0.80 : 1.0,
   );
   disposables.push(material);
 

@@ -4,7 +4,7 @@
   "builtBy": "blender",
   "blenderVersion": "4.5.17 LTS",
   "glb": "torch.glb",
-  "glbBytes": 400644,
+  "glbBytes": 405252,
   "maps": {
     "albedo": "maps/torch_albedo.png",
     "normal": "maps/torch_normal.png",
@@ -16,9 +16,9 @@
     "vertices": 3184,
     "drawCalls": 1,
     "emissive": false,
-    "aoMean": 0.548,
-    "roughnessMean": 0.618,
-    "metallicMean": 0.257
+    "aoMean": 0.545,
+    "roughnessMean": 0.595,
+    "metallicMean": 0.297
   },
   "bboxMeters": {
     "min": [
