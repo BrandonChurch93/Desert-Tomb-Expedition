@@ -83,12 +83,11 @@ export const KING3_RUBBLE = {
     dust: [0.4, 0.82] as readonly [number, number],
   },
   /** Stone that faces the fire squarely, stone turned away from it, the dusty contact at the bottom, and sand dust (sRGB 0..1). */
-  // round 19B take 5: plinth grey-buff broken limestone with pale buff dust (nearly neutral high-value grey-buff so orange torchlight reads grey-buff plinth stone)
-  litSrgb: [0.89, 0.88, 0.86] as readonly [number, number, number],
-  shadeSrgb: [0.58, 0.57, 0.55] as readonly [number, number, number],
-  contactSrgb: [0.22, 0.215, 0.21] as readonly [number, number, number],
-  // pale buff-gold tomb sand dust on upward-facing fractured ledges and chips
-  dustSrgb: [0.95, 0.93, 0.88] as readonly [number, number, number],
+  // round 20B: pale grey limestone matching the plinths, with pale sand dust on upward faces and chips
+  litSrgb: [0.85, 0.83, 0.79] as readonly [number, number, number],
+  shadeSrgb: [0.73, 0.71, 0.67] as readonly [number, number, number],
+  contactSrgb: [0.46, 0.44, 0.40] as readonly [number, number, number],
+  dustSrgb: [0.84, 0.77, 0.64] as readonly [number, number, number],
   /** Height above its base line over which a block's dark contact fades out, metres. */
   contactFadeM: 0.22,
   /** Pillar-3 torch fire point the faces are shaded toward, metres (x -3.4, y -1.0, z -80.85). */
@@ -182,4 +181,105 @@ export function king3GravelChips(): King3GravelChip[] {
     });
   }
   return chips;
+}
+
+/**
+ * Six wall torches nearest King 3's rubble, matching `lightmaps.json` indices and fire positions.
+ * Each entry is [torchIndex, fx, fy, fz].
+ */
+export const KING3_RUBBLE_TORCHES: readonly (readonly [number, number, number, number])[] = [
+  [0, -3.4, -1.0, -77.35],
+  [1, -3.4, -1.0, -80.85],
+  [2, -3.4, -1.0, -84.35],
+  [8, 3.4, -1.0, -77.35],
+  [9, 3.4, -1.0, -80.85],
+  [10, 3.4, -1.0, -84.35],
+] as const;
+
+const KING3_OCCLUDER_PILLARS: readonly (readonly [number, number])[] = [
+  [-3.95, -77.35],
+  [-3.95, -80.85],
+  [-3.95, -84.35],
+  [3.95, -77.35],
+  [3.95, -80.85],
+  [3.95, -84.35],
+];
+
+/**
+ * Ray-cast baked irradiance per torch channel at a rubble vertex (same calibration as the plinth
+ * lightmaps: direct torchlight with pillar/plinth occlusion + warm stone bounce, zero fill when
+ * unlit). Writes 6 scalar irradiance values into `out` at `offset`.
+ */
+export function king3RubbleVertexTorchChannels(
+  px: number,
+  py: number,
+  pz: number,
+  nx: number,
+  ny: number,
+  nz: number,
+  out: Float32Array,
+  offset: number,
+): void {
+  const hAbove = Math.min(1, Math.max(0, (py - KING3_RUBBLE.floorY) / 0.14));
+  const ao = 0.60 + 0.40 * hAbove;
+  const flux = 4.6;
+  const bounceK = 0.22;
+  const r2 = 0.54 * 0.54;
+  // Broken plinth AABB occluder: [-4.10..-2.80, -3.50..-2.80, -82.88..-81.92]
+  const bx0 = -4.1;
+  const bx1 = -2.8;
+  const by0 = -3.5;
+  const by1 = -2.8;
+  const bz0 = -82.88;
+  const bz1 = -81.92;
+
+  for (let ti = 0; ti < KING3_RUBBLE_TORCHES.length; ti++) {
+    const [, lx, ly, lz] = KING3_RUBBLE_TORCHES[ti]!;
+    const dx = lx - px;
+    const dy = ly - py;
+    const dz = lz - pz;
+    const d2 = dx * dx + dy * dy + dz * dz;
+    const dist = Math.sqrt(d2) || 1e-6;
+    const dirx = dx / dist;
+    const diry = dy / dist;
+    const dirz = dz / dist;
+    const ndotlRaw = nx * dirx + ny * diry + nz * dirz;
+    const ndotl = Math.max(0, ndotlRaw);
+
+    let vis = 1.0;
+    const seg2 = dx * dx + dz * dz || 1e-6;
+    for (let pi = 0; pi < KING3_OCCLUDER_PILLARS.length; pi++) {
+      const [cx, cz] = KING3_OCCLUDER_PILLARS[pi]!;
+      const t = ((cx - px) * dx + (cz - pz) * dz) / seg2;
+      if (t > 0.04 && t < 0.9) {
+        const ox = px + t * dx - cx;
+        const oz = pz + t * dz - cz;
+        const cd2 = ox * ox + oz * oz;
+        const occ = Math.min(1, Math.max(0, (cd2 - r2 * 0.8) / (r2 * 0.55)));
+        vis *= occ;
+      }
+    }
+    // Ray vs broken plinth AABB
+    const invX = Math.abs(dx) > 1e-6 ? 1 / dx : 1e6;
+    const invY = Math.abs(dy) > 1e-6 ? 1 / dy : 1e6;
+    const invZ = Math.abs(dz) > 1e-6 ? 1 / dz : 1e6;
+    const tx0 = (bx0 - px) * invX;
+    const tx1 = (bx1 - px) * invX;
+    const ty0 = (by0 - py) * invY;
+    const ty1 = (by1 - py) * invY;
+    const tz0 = (bz0 - pz) * invZ;
+    const tz1 = (bz1 - pz) * invZ;
+    const tmin = Math.max(0, Math.min(tx0, tx1), Math.min(ty0, ty1), Math.min(tz0, tz1));
+    const tmax = Math.min(1, Math.max(tx0, tx1), Math.max(ty0, ty1), Math.max(tz0, tz1));
+    if (tmax > tmin && tmin > 0.03 && tmin < 0.96) {
+      vis *= Math.min(1, Math.max(0.14, 1 - (tmax - tmin) * 8));
+    }
+
+    const poolRolloff = Math.exp(-d2 / 55.0);
+    const distFalloff = 1.0 / (d2 + 0.55);
+    const direct = flux * vis * Math.pow(ndotl, 0.78) * distFalloff * (0.55 + 0.75 * poolRolloff);
+    const wrap = Math.min(1, Math.max(0, (ndotlRaw + 0.45) / 1.45));
+    const bounce = flux * bounceK * (0.4 + 0.6 * wrap) * (1.0 / (d2 + 3.8)) * (0.45 + 0.55 * poolRolloff);
+    out[offset + ti] = (direct + bounce) * ao;
+  }
 }
