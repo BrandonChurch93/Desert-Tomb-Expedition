@@ -54,7 +54,7 @@ HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
 HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00040   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
 HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.15, 0.035, 0.07    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
-LEAVES_ROW, LEAF_SHADE = 5, 0.5      # leaves in a row of the crown; how much of its light a leaf loses right beside the edge of the leaf that lies over it
+LEAVES_ROW, LEAF_SHADE = 7, 0.5      # leaves in a row of the crown; how much of its light a leaf loses right beside the edge of the leaf that lies over it
 EYE_ROUGHER8 = 6                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
 BAND_PROUD_MM, BEVEL_MM = 4.5, 12.0   # the gold bands' step above the stone and the bevel's width
 TD_LAPIS_SHARE = 0.48               # T-D: the lapis band's share of that pitch
@@ -97,14 +97,15 @@ occ1 = ndi.binary_dilation(occupancy(prims, 'TEXCOORD_1', LRES), iterations=2)
 cells = []
 o = occ1.copy()
 CW, CH = 20, 40
-while len(cells) < 28:
+NLV = 4 * LEAVES_ROW                                         # the leaves' ids: two faces each
+while len(cells) < NLV + 8:
     x, y, w, h = empty_rect(o)
     assert w >= CW and h >= CH, 'no room on the light sheets for the leaves'
     for cy in range(h // CH):
         for cx in range(w // CW):
             cells.append((x + cx * CW, y + cy * CH))
     o[y:y + h, x:x + w] = True
-cells = cells[:28]
+cells = cells[:NLV + 8]
 log['leaf_light_cells'] = len(cells)
 
 Luvw, Lid = g['Luvw'], g['Lid']
@@ -126,7 +127,7 @@ n_parts = int(part.max()) + 1
 assert n_col * int((dv * RES - 4) // SLOT_H) >= n_parts, 'no room on the strip for the leaves, the discs and the fists'
 slot_x = int(u0 * RES) + 4 + (np.arange(n_parts) % n_col) * SLOT_W
 slot_y = int(v0 * RES) + 2 + (np.arange(n_parts) // n_col) * SLOT_H
-leaf_m = Lid < 20
+leaf_m = Lid < NLV
 L_px = np.zeros((len(Lid), 2))
 L_px[leaf_m, 0] = slot_x[part[leaf_m]] + 5 + (SLOT_W - 10) * np.clip(lt[leaf_m], 0, 1)
 L_px[leaf_m, 1] = slot_y[part[leaf_m]] + 5 + (SLOT_H - 10) * np.clip(across[leaf_m], 0, 1)
@@ -136,7 +137,7 @@ for p_ in np.unique(part[~leaf_m]):
     m_ = part == p_
     Q_ = g['LP'][m_].astype(np.float64)
     c_ = (Q_.min(0) + Q_.max(0)) / 2
-    if Lid[m_][0] in (20, 22):                              # a disc: laid flat on its own plane
+    if Lid[m_][0] in (NLV, NLV + 2):                              # a disc: laid flat on its own plane
         Vt_ = np.linalg.svd(Q_ - Q_.mean(0), full_matrices=False)[2]
         a1, a2 = (Q_ - c_) @ Vt_[0], (Q_ - c_) @ Vt_[1]
         R_ = np.hypot(a1, a2).max()
@@ -465,11 +466,11 @@ log['gold'] = {'texels_aged': int(metal.sum()), 'median_srgb8_before': gold_srgb
 LA = np.concatenate([np.stack([lu * lprof / 1.2, lt, lprof, side.astype(float), (Lid // 2).astype(float), disc_rr], 1), g['LP'], g['LN'], g['LT']], 1)
 # the faces that are seen are laid last and hold the texels: a leaf's outer face, and a disc's and a fist's front
 LI_ = g['LI']
-tri_front = np.where(Lid[LI_[:, 0]] < 20, side[LI_[:, 0]] == 0, g['LN'][LI_].mean(1)[:, 0] > 0)
+tri_front = np.where(Lid[LI_[:, 0]] < NLV, side[LI_[:, 0]] == 0, g['LN'][LI_].mean(1)[:, 0] > 0)
 rows, cols, val, exact = raster(L_uv0, LI_[np.argsort(tri_front, kind='stable')], LA, RES, expand=2.0)
 t_ = np.clip(val[:, 1].astype(np.float64), 0, 1)
 part_t = np.round(val[:, 4]).astype(int)
-leaf_t, disc_t = part_t < 10, np.isin(part_t, np.unique(part[np.isin(Lid, (20, 22))]))
+leaf_t, disc_t = part_t < NLV // 2, np.isin(part_t, np.unique(part[np.isin(Lid, (NLV, NLV + 2))]))
 ul_ = np.clip(np.abs(val[:, 0].astype(np.float64)) * 1.2 / np.maximum(val[:, 2].astype(np.float64), 0.05), 0, 1)      # across a leaf: 0 on its middle line, 1 at its edge
 foot = np.clip(1 - t_ / 0.22, 0, 1) * leaf_t                                  # dust and soot where the leaves meet the band
 rim = np.clip((ul_ - 0.80) / 0.14, 0, 1) * leaf_t                             # T-D: a bright rolled edge on each leaf
