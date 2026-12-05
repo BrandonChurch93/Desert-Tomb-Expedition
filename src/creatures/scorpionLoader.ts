@@ -311,12 +311,12 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   ) => {
     const sideSign = fx < 0 ? -1 : 1;
     const specs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-      // (dx, dz, halfW, height, yawRad, alpha) — thick pale sand clouds around & outward of each planted foot
-      // (~lower-leg height 0.46..0.68 m, compact & outward so ALL 8 black legs stay crisp black with zero cream veil)
-      [sideSign * 0.36, -0.06, 0.72, 0.62,  sideSign * 0.14, 0.78],
-      [sideSign * 0.54, -0.18, 0.68, 0.56, -sideSign * 0.44, 0.72],
-      [sideSign * 0.12, -0.24, 0.64, 0.48,  sideSign * 0.30, 0.70],
-      [sideSign * 0.44,  0.06, 0.62, 0.68,  sideSign * 0.78, 0.66],
+      // (dx, dz, halfW, height, yawRad, alpha) — thick pale sand clouds around & behind/outward of each planted foot
+      // (~lower-leg height 0.44..0.64 m, placed behind front face of tibia so ALL 8 black legs stay 100% crisp black!)
+      [sideSign * 0.40, -0.18, 0.74, 0.58,  sideSign * 0.14, 0.84],
+      [sideSign * 0.62, -0.30, 0.68, 0.52, -sideSign * 0.42, 0.78],
+      [sideSign * 0.16, -0.34, 0.66, 0.46,  sideSign * 0.28, 0.76],
+      [sideSign * 0.50, -0.10, 0.62, 0.64,  sideSign * 0.76, 0.72],
     ];
     for (let k = 0; k < specs.length; k++) {
       const [dx, dz, halfW, h, yaw, alpha] = specs[k];
@@ -344,10 +344,11 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
           normals[vi * 3 + 2] = 0.39;
           uvs[vi * 2] = u;
           uvs[vi * 2 + 1] = v;
-          // Linear pale-sand tint calibrated for ACESFilmic to match S09 CIELAB (L*~46-53, C*~30-34, H~55-59 deg)
-          colors[vi * 4] = 0.48;
-          colors[vi * 4 + 1] = 0.36;
-          colors[vi * 4 + 2] = 0.26;
+          // Linear pale-sand tint calibrated for ACESFilmic to match S09 CIELAB (L*~45-53, C*~28-34, H~52-59 deg)
+          // Paler than the hall's floor sand, never orange.
+          colors[vi * 4] = 0.56;
+          colors[vi * 4 + 1] = 0.44;
+          colors[vi * 4 + 2] = 0.32;
           colors[vi * 4 + 3] = alpha;
         }
       }
@@ -393,7 +394,9 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
 
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'scorpion_foot_dust_fx';
-  mesh.renderOrder = 2;
+  // Render AFTER gallery arch_sand (renderOrder = 2, transparent + depthWrite: false) so arch_sand
+  // never overwrites foot dust on the floor or stencils dust onto the rear legs (Round 11 Points 2 & 7).
+  mesh.renderOrder = 4;
   mesh.castShadow = false;
   mesh.receiveShadow = false;
   mesh.frustumCulled = false;
@@ -549,10 +552,14 @@ export async function loadScorpionHeroIntoRig(
       // Left & right front-upper torches (sharp warm glints on claws, legs & front carapace)
       { pos: [-5.8,  3.8,  5.4], scale: [0.75, 0.95, 0.75], rgb: [24.0, 19.0, 13.0] },
       { pos: [ 5.8,  3.8,  5.4], scale: [0.75, 0.95, 0.75], rgb: [24.0, 19.0, 13.0] },
-      // High-forward small fire glints (catch crisp small warm highlights across the domed back plates & rims)
+      // High-forward small fire glints (catch crisp small warm highlights across front carapace & knees)
       { pos: [-2.2,  5.2,  3.6], scale: [0.58, 0.46, 0.58], rgb: [30.0, 23.5, 16.0] },
       { pos: [ 2.2,  5.2,  3.6], scale: [0.58, 0.46, 0.58], rgb: [30.0, 23.5, 16.0] },
       { pos: [ 0.0,  5.5,  1.6], scale: [0.68, 0.36, 0.68], rgb: [22.0, 17.5, 12.0] },
+      // High-rear concentrated warm fire glints (reflect off the domed back carapace plates toward fit camera)
+      { pos: [ 0.0,  5.4, -3.4], scale: [1.35, 0.52, 0.85], rgb: [28.0, 21.5, 14.0] },
+      { pos: [-2.0,  4.9, -2.6], scale: [0.65, 0.40, 0.65], rgb: [24.0, 18.5, 12.0] },
+      { pos: [ 2.0,  4.9, -2.6], scale: [0.65, 0.40, 0.65], rgb: [24.0, 18.5, 12.0] },
       // Mid-hall side torches (crisp thin warm edge highlights on knees & claw flanks)
       { pos: [-6.8,  3.0,  0.4], scale: [0.65, 0.85, 0.65], rgb: [18.0, 14.0, 9.5] },
       { pos: [ 6.8,  3.0,  0.4], scale: [0.65, 0.85, 0.65], rgb: [18.0, 14.0, 9.5] },
