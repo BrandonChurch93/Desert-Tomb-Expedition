@@ -871,6 +871,18 @@ for e_ in log['eyes']:
     G[sel_, 1] += ((dn_ - dy_) * wu_)[sel_]
     e_['middle'] = [float(em[0]), float(em[1]), float(em[2] + sg_ * uc_)]
     e_['half_height_m'], e_['half_width_m'] = float(hq_), float(hwn_)
+# round 13 (T-D: calm, smooth cheeks): the cheeks between the lower lids and the mouth's corners are eased; a fold ran down each from the nose's wing
+CHEEK_EASE_STEPS = 12
+dzk_ = np.abs(G[:, 2] - cz)
+w_ck = (main & head_sel) * ss(0.030, 0.055, dzk_) * (1 - ss(0.150, 0.185, dzk_)) * ss(-0.112, -0.092, G[:, 1]) * (1 - ss(-0.030, -0.005, G[:, 1])) * (G[:, 0] > front_x - 0.20)
+Pk_ = G[first0].copy()
+wk_ = np.zeros(len(Pk_))
+np.maximum.at(wk_, wid0, w_ck)
+for _ in range(CHEEK_EASE_STEPS):
+    Pk_ = Pk_ + 0.5 * wk_[:, None] * (wavg(Pk_) - Pk_)
+mvk_ = w_ck > 1e-3
+log['cheeks_eased'] = {'steps': CHEEK_EASE_STEPS, 'vertices': int(mvk_.sum()), 'largest_move_m': float(np.linalg.norm(Pk_[wid0[mvk_]] - G[mvk_], axis=1).max())}
+G[mvk_] = Pk_[wid0[mvk_]]
 # round 13 (T-D: a soft brow over large lidded eyes; his eyes lay deep under a ledge of brow that threw a hard shadow): the hollow between the upper
 # lid and the brow is filled forward, most over the eye's middle
 SOCKET_FILL = 0.011
