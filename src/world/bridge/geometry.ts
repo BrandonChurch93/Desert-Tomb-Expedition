@@ -752,37 +752,37 @@ export function buildBridgeGeometry(
         const vx = posAttr.getX(i);
         const vy = posAttr.getY(i);
         const vz = posAttr.getZ(i);
-        // Ashlar wall courses visibly descend into the dark pit, fading smoothly from -2.8 m to black at -6.2 m (R24 Item 5, S06)
+        // Ashlar wall courses visibly descend into the dark pit, fading smoothly from -2.6 m to black at -6.2 m (R24 Item 5, S06)
         const pitFactor =
-          vy >= -2.80
+          vy >= -2.60
             ? 1.0
             : vy <= -6.20
               ? 0.0
-              : Math.pow((vy - -6.20) / 3.40, 2.25);
+              : Math.pow((vy - -6.20) / 3.60, 2.35);
         // Walls fall smoothly to dark toward the ceiling (R24 Item 2, S06)
         const topFactor =
-          vy <= 0.10
+          vy <= -0.30
             ? 1.0
-            : vy >= 3.20
-              ? 0.14
-              : 0.14 + 0.86 * Math.pow((3.20 - vy) / 3.10, 1.45);
-        // Natural distance falloff from the two far fire bowls toward the near threshold
+            : vy >= 2.80
+              ? 0.08
+              : 0.08 + 0.92 * Math.pow((2.80 - vy) / 3.10, 1.55);
+        // Natural distance falloff from the two far fire bowls toward the near threshold (keeps walls dusty sand, L* ~33-36, C* ~24-25)
         const nearT = Math.max(0, Math.min(1, (vz + 61.5) / 7.5));
-        const nearFactor = 2.65 * Math.pow(1.0 - nearT * 0.46, 1.15);
+        const nearFactor = 1.15 * Math.pow(1.0 - nearT * 0.52, 1.25);
         const farLeftYMask = vy <= -0.46 ? 1.0 : vy >= -0.16 ? 0.0 : (-0.16 - vy) / 0.30;
         const farLeftDamp =
-          vx < -2.40 && vz < -58.0 ? 1.0 - 0.82 * farLeftYMask * Math.min(1, (-58.0 - vz) / 2.2) : 1.0;
+          vx < -2.40 && vz < -58.0 ? 1.0 - 0.55 * farLeftYMask * Math.min(1, (-58.0 - vz) / 2.2) : 1.0;
         // Shadow in the lower near walls dropping smoothly into the pit
         const nearLowDark =
           vz > -61.5 && vy < -0.40 && vy >= -6.20
-            ? 1.0 - 0.72 * Math.min(1, (vz + 61.5) / 5.5) * Math.pow(Math.min(1, (-0.40 - vy) / 3.40), 1.15)
+            ? 1.0 - 0.65 * Math.min(1, (vz + 61.5) / 5.5) * Math.pow(Math.min(1, (-0.40 - vy) / 3.40), 1.15)
             : 1.0;
         // Fire-pool wrap around the two far fire bowls (+/-2.10, -2.56, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
         const dFire = Math.hypot(vx - fireX, (vy - -2.56) * 0.95, vz - -64.20);
         const firePool =
           Math.abs(vx) > 2.40 && dFire < 3.60
-            ? 0.28 + 0.72 * Math.pow(Math.max(0, dFire / 3.60), 0.75)
+            ? 0.36 + 0.64 * Math.pow(Math.max(0, dFire / 3.60), 0.75)
             : 1.0;
         // Soot plume rising above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
@@ -793,16 +793,16 @@ export function buildBridgeGeometry(
         // Dark rough stone facing on the near doorway jambs (R18: strictly at |x| >= 1.400 m)
         const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.22 : 1.0;
         // Balanced left/right warm wall illumination
-        const upperLeftLift = vx < -2.40 && vy > -0.45 && vz > -60.2 ? 1.16 : 1.0;
-        const rightWallLift = vx > 2.40 && vy > -1.20 ? 1.12 : vx > 2.40 ? 1.02 : 1.0;
+        const upperLeftLift = vx < -2.40 && vy > -0.45 && vz > -60.2 ? 1.12 : 1.0;
+        const rightWallLift = vx > 2.40 && vy > -1.20 ? 0.96 : 1.0;
         const f = pitFactor * topFactor * nearFactor * farLeftDamp * nearLowDark * firePool * sootPlume * nearJambDark * upperLeftLift * rightWallLift;
-        // Pure warm sand-brown sandstone shading (ZERO purple-grey blue shift — R24 Item 2, S06)
-        const rMul = 1.02;
-        const gMul = 0.88;
-        const bMul = 0.68;
-        colors[i * 3] = Math.min(2.60, f * rMul);
-        colors[i * 3 + 1] = Math.min(2.30, f * gMul);
-        colors[i * 3 + 2] = Math.min(1.85, f * bMul);
+        // Neutral-warm sandstone shading so the firelights themselves drive the orange glow (R24 Item 2, S06)
+        const rMul = 0.96;
+        const gMul = 0.94;
+        const bMul = 0.90;
+        colors[i * 3] = Math.min(2.00, f * rMul);
+        colors[i * 3 + 1] = Math.min(1.95, f * gMul);
+        colors[i * 3 + 2] = Math.min(1.90, f * bMul);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
@@ -931,9 +931,9 @@ export function buildBridgeGeometry(
       const pCol = new Float32Array(pPos.count * 3);
       for (let i = 0; i < pPos.count; i++) {
         const py = pPos.getY(i);
-        // Near-black pit walls with zero warm chroma (Item D, S06: Pit_L/R_clear L* ~5.3, C* ~3.8)
-        const depthT = Math.max(0, Math.min(1, (-3.55 - py) / 3.0));
-        const f = 0.22 + 0.30 * Math.pow(1.0 - depthT, 1.8);
+        // Ashlar courses under the far ledge descend smoothly into pit darkness (R24 Item 5, S06)
+        const depthT = Math.max(0, Math.min(1, (-3.50 - py) / 2.70));
+        const f = 0.56 * Math.pow(1.0 - depthT, 2.1);
         pCol[i * 3] = f * 0.96;
         pCol[i * 3 + 1] = f * 0.92;
         pCol[i * 3 + 2] = f * 0.86;
