@@ -610,7 +610,7 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
         n_coll_tex += len(r_)
 r_, c2_, v_, ex_ = raster(gold['TEXCOORD_0'], gold['I'][col_t], G.astype(np.float32), RES, expand=1.0)
 coll_gold_orm = tuple(int(x_) for x_ in np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8, 0]), 0, 255))   # round 12: the collar's gold is plain (the old map's beaded line ran down each gold band: it read as a knitted seam)
-coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(gold_aged[None] * 0.95 * (1 + 0.05 * waves(v_[:, :3].astype(np.float64), 72, n=12, lo=0.05, hi=0.20))[:, None], 0, 255).astype(np.uint8), coll_gold_orm))
+coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(gold_aged[None] * 1.06 * (1 + 0.05 * waves(v_[:, :3].astype(np.float64), 72, n=12, lo=0.05, hi=0.20))[:, None], 0, 255).astype(np.uint8), coll_gold_orm))
 for own in (False, True):
     for r2_, c3_, ex2_, a2_, o2_ in coll_jobs:
         m2_ = ex2_ == own

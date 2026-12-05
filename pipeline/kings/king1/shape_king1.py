@@ -69,9 +69,9 @@ HAND_TURN_SHARE = 0.85                                # how much of the handle's
 COLLAR_TOP_DOWN = 0.47                               # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
 COLLAR_START_SINK = 0.05                              # metres the collar's inner edge may lie under that level where the shoulder's own skin is lower
 COLLAR_STEEPER_BEHIND = 18.0                          # degrees more it may fall over the shoulders' edge and the back (it stood off the shoulder's fall as a lip)
-COLLAR_EVEN_STEPS = 8                                  # steps the collar's lines are evened round the neck
+COLLAR_EVEN_STEPS = 24                                 # steps the collar's lines are evened round the neck
 COLLAR_TUCK = 0.007                                    # metres the skin lies under the collar's stones at the least
-COLLAR_GOLD_PROUD, COLLAR_STONE_RELIEF = 0.0035, 0.10    # round 12: metres the gold between the bands stands over the stones; how much of the stones' own relief is kept
+COLLAR_GOLD_PROUD, COLLAR_STONE_RELIEF = 0.0018, 0.10    # round 12: metres the gold between the bands stands over the stones; how much of the stones' own relief is kept
 COLLAR_RELIEF = 0.22                                  # round 11: how much of the bands' own relief is kept (it stood off the chest as a plate with a thick edge and tubes in the outer band)
 COLLAR_LIFT, COLLAR_FLATTEST, COLLAR_STEEPEST = 0.010, 2.0, 68.0   # metres it clears the skin by; its slope's limits in degrees under the level
 COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.25, 0.0, 0.75   # T-D (round 10): a round collar, the same breadth all round: to 0.11 of the height at the shoulders and 0.335 of the height down at the front; no V
@@ -578,7 +578,7 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
     # with a raised edge at each end (as a cuff on the hand's line it cut through the forearm's skin in ragged patches)
     b1_, b2_ = tb_arm
     bx_ = -0.016 + BAND_LENGTH * np.array([0.0, 0.03, 0.09, 0.16, 0.22, 0.50, 0.78, 0.84, 0.91, 0.97, 1.0])                      # metres up the forearm from the wrist's end
-    rise_ = BAND_OFF + np.array([-0.012, 0.0025, 0.0055, 0.0055, 0.0015, 0.0015, 0.0015, 0.0055, 0.0055, 0.0025, -0.012])   # the edges stand up; the ends turn in under the skin
+    rise_ = BAND_OFF + np.array([-0.012, 0.0020, 0.0040, 0.0040, 0.0015, 0.0015, 0.0015, 0.0040, 0.0040, 0.0020, -0.012])   # the edges stand up; the ends turn in under the skin
     th_b = np.arange(BAND_NS) / BAND_NS * 2 * np.pi
     rb_at = lambda x_: np.array([np.interp(x_ + 0.016, [0.0, 0.5 * BAND_LENGTH, BAND_LENGTH], rb_arm[:, j_]) for j_ in range(BAND_NS)])
     Xb_ = np.concatenate([(S - f_arm * x_) + (rb_at(x_) + r_)[:, None] * (np.cos(th_b)[:, None] * b1_ + np.sin(th_b)[:, None] * b2_) for x_, r_ in zip(bx_, rise_)])
@@ -604,8 +604,8 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
     parts.append(_block(F + e2 * 0.010 - n * 0.002, [e2, a, n], [0.031, 2.0 * FINGER_PITCH - 0.002, 0.036], 0.7, 0.7))
     # the thumb: over the first finger, before the wand, pointing away from the wrist
     top = (2.0 * FINGER_PITCH + 0.006)
-    tc = np.array([Fc + a * (top - 0.020) + w * 0.072 + n * 0.006, Fc + a * (top - 0.004) + w * 0.036 + n * 0.032, Fc + a * (top - 0.002) + n * 0.038, Fc + a * (top - 0.012) + e2 * 0.026 + n * 0.026])   # round 12: shorter (it lay along the wand as a long pointing finger)
-    parts.append(_tube(tc, FINGER_R * np.array([1.25, 1.15, 1.0, 0.86]), a))
+    tc = np.array([Fc + a * (top - 0.022) + w * 0.052 + n * 0.008, Fc + a * (top - 0.008) + w * 0.028 + n * 0.030, Fc + a * (top - 0.006) + n * 0.037, Fc + a * (top - 0.014) + e2 * 0.014 + n * 0.030])   # round 12: shorter (it lay along the wand as a long pointing finger)
+    parts.append(_tube(tc, FINGER_R * np.array([1.35, 1.28, 1.15, 0.98]), a))
     Xs, Ts, Ms, at_ = [], [], [], 0
     for X_, T_, M_ in parts:
         fn_ = np.cross(X_[T_[:, 1]] - X_[T_[:, 0]], X_[T_[:, 2]] - X_[T_[:, 0]])
