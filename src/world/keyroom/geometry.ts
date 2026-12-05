@@ -774,30 +774,23 @@ export function buildKeyroomGeometry(
     // and flat broken faces, the slab built of big blocks with joints): three blocks side by side in this mesh, each
     // with flat faces in facets, its corners and the front's lower edge broken; the underside stays in its plane
     // (one block of 22 x 8 x 10 with wander 0.042, chips 0.18 in a band of 0.2, soft, before)
-    ...([
-      [0, 1.12, 6113],
-      [1.12, 2.0, 6127],
-      [2.0, 3.0, 6139],
-    ] as const).map(([a, b, seed]): GeometryPart => {
-      const x0 = (a / 3.0) * slabW - slabW / 2;
-      const x1 = (b / 3.0) * slabW - slabW / 2;
-      return {
-        geometry: createHewnBlockGeometry(x1 - x0, slabH + KEYROOM_FORMS.slabGrowUpM, slabD, {
-          seed,
-          // (8 x 6 x 10 with chips 0.17 in a band of 0.12 tried: the slab broke into three boulders)
-          segments: [9, 5, 10],
-          wanderM: 0.009,
-          chipM: 0.075,
-          chipBandM: 0.15,
-          freq: 2.9,
-          soft: false,
-          flatTop: true,
-          flatBottom: true,
-          brokenFront: true,
-        }),
-        matrix: makeTransform((x0 + x1) / 2, (slabH + KEYROOM_FORMS.slabGrowUpM) * 0.5, 0),
-      };
-    }),
+    // the lead's note of 2:06 PM (three blocks read as crumpled facets; S07: one thick rough beam with a clear front
+    // face and corner): one block again, its faces nearly plane and smooth-shaded, its edges hard with small breaks
+    {
+      geometry: createHewnBlockGeometry(slabW, slabH + KEYROOM_FORMS.slabGrowUpM, slabD, {
+        seed: 6113,
+        segments: [22, 6, 10],
+        wanderM: 0.012,
+        chipM: 0.06,
+        chipBandM: 0.1,
+        freq: 2.4,
+        soft: true,
+        flatTop: true,
+        flatBottom: true,
+        brokenFront: true,
+      }),
+      matrix: makeTransform(0, (slabH + KEYROOM_FORMS.slabGrowUpM) * 0.5, 0),
+    },
     // Stepped upper counterweight collar cap
     {
       geometry: new THREE.BoxGeometry(slabW - 0.14, 0.06, slabD - 0.14),

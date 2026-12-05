@@ -110,7 +110,8 @@ export const KEYROOM_SPIKED_CEILING = {
   spikeGridCols: 20,
   spikeGridRows: 5,
   // look round 7 (S07: one tight block of rows): the field drawn closer, inside world/layout.json's block of 2.8 by 2.3
-  spikeFieldSize: [2.2, 1.4] as const,
+  // look round 16, the lead's note of 2:06 PM (set like a comb; S07: closer set, a dense hanging mass): [2.2, 1.4] before
+  spikeFieldSize: [2.05, 1.2] as const,
   spikeFieldOffset: [0.24, -0.03] as const,
   spikeBaseRadius: 0.042,
   spikeCollarRadius: 0.062,
@@ -121,7 +122,8 @@ export const KEYROOM_SPIKED_CEILING = {
   // look round 13 (the lead: long): the short end raised; the longest stays 0.7
   // look round 15 (the lead: even in length; S07: uneven): the short end 0.48 (0.58 before); the longest stays 0.7
   // look round 16 (the lead: short): 0.54 (0.48 before); the longest stays 0.7
-  spikeMinLength: 0.44,
+  // the lead's note of 2:06 PM (lengthen them): 0.56 (0.44 before); the longest stays 0.7 (the hit test)
+  spikeMinLength: 0.56,
   spikeMaxLength: 0.7,
 } as const;
 
