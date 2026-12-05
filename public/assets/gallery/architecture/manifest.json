@@ -238,20 +238,20 @@
     {
       "path": "public/assets/gallery/architecture/maps/floor_albedo.png",
       "kind": "map albedo",
-      "bytes": 5834980,
-      "sha256": "9a7bca52d48935510c3d93425598df6ef63523d5da3ee4e6fa21949dd50ffbf3"
+      "bytes": 6033586,
+      "sha256": "46269b5e158c74bbe7e08d6544c6e2eefcfbd61b5b3e345cfbbe36d15f5cd431"
     },
     {
       "path": "public/assets/gallery/architecture/maps/floor_normal.png",
       "kind": "map normal",
-      "bytes": 4865053,
-      "sha256": "f0f8a14f5eb2013c74e44ebdb9be9d481a29468964e5b52b113ec62e1945d5f7"
+      "bytes": 6203176,
+      "sha256": "e8ff554afea67c5398359dc4dc0b40b293a71a0d42c0570ec3f69872682e2661"
     },
     {
       "path": "public/assets/gallery/architecture/maps/floor_orm.png",
       "kind": "map orm",
-      "bytes": 1689055,
-      "sha256": "5cd77d2e95030e3397a8843dca3bf2b9a5347bf56f78d8c51fb716d765250bca"
+      "bytes": 1990721,
+      "sha256": "5f1bc7a77a26e69f311949a6cd14ce31d5fd77eae3e25c42597beba67edb3675"
     },
     {
       "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",
@@ -274,20 +274,20 @@
     {
       "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
       "kind": "map albedo",
-      "bytes": 143346,
-      "sha256": "9288c811fa3ea60d20db6c2146da3ab40ee4913ead684d8e9ab87428688d6b8d"
+      "bytes": 244694,
+      "sha256": "57bc2adefc0394ef9658e82090a4da9331f5068e1e984a968a7967b0bc707c0d"
     },
     {
       "path": "public/assets/gallery/architecture/maps/plinth_normal.png",
       "kind": "map normal",
-      "bytes": 50684,
-      "sha256": "6cd52d46480f8a0b5cab88bd70f1af2b48cd160ddb5a6cb125e5ffc89efc9327"
+      "bytes": 364950,
+      "sha256": "d46ea8b13c2f9d77acc3360cf3b108e8966cd540ef448c23fdb9520c00aacbff"
     },
     {
       "path": "public/assets/gallery/architecture/maps/plinth_orm.png",
       "kind": "map orm",
-      "bytes": 225172,
-      "sha256": "66ff6dc982515bc6c94e7b41709b6b9a5ce3ad7f02651fb97b22ca0b645278a5"
+      "bytes": 117664,
+      "sha256": "90520485b1e819301f6bcd4e198187d949b22d29d64afa3727081e782339c25a"
     },
     {
       "path": "public/assets/gallery/architecture/maps/torch_albedo.png",
@@ -328,20 +328,20 @@
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_albedo.png",
       "kind": "map albedo",
-      "bytes": 744895,
-      "sha256": "70967c24a9d2f3fac123468517b109f76e1f64851d460a9dfc14dda7f3fda8d2"
+      "bytes": 968148,
+      "sha256": "ab21fddc9a4eddd73f5fe4810dd86fe07e06c9ba44256cd7b4ccbd5b166aaab9"
     },
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_normal.png",
       "kind": "map normal",
-      "bytes": 12199,
-      "sha256": "b0e5a40212d4740c7bc25e633d9dbeaca6e538101e3f74022df307e728082cb2"
+      "bytes": 192694,
+      "sha256": "f93f230fc5f49019622891525110ee1fd7a886755d4a28b7a2f46a9eefa764ba"
     },
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_orm.png",
       "kind": "map orm",
-      "bytes": 553189,
-      "sha256": "29912a3dfa3fc2e6286cb27af4c10729a4616bd8da90c707de034847222fcbe9"
+      "bytes": 264932,
+      "sha256": "8b77a963b45d193deddfbfd260515871922252942cdf56debd0be03dd9ec494a"
     },
     {
       "path": "public/assets/gallery/architecture/pillar.glb",
@@ -393,18 +393,18 @@
     },
     {
       "path": "public/assets/gallery/architecture/maps/sand_albedo.png",
-      "bytes": 1715809,
-      "sha256": "cebf7f36c2dcbc04446295dee524dcf289d394085bd02790797476660c32c613"
+      "bytes": 1706788,
+      "sha256": "b971e05e65b4d57e3c9f21eed861a0db4342f0bd8942d727fecf215ccc97b0fa"
     },
     {
       "path": "public/assets/gallery/architecture/maps/sand_normal.png",
-      "bytes": 837791,
-      "sha256": "b13e43f3c13e1d7669791a47da61f0090158714efde0d6c3d2a1b364572b4b55"
+      "bytes": 990363,
+      "sha256": "7060a3a1393585ef6aad09b1cfe4784febbd15dfb6dafd864eae33aa702b4437"
     },
     {
       "path": "public/assets/gallery/architecture/maps/sand_orm.png",
-      "bytes": 467435,
-      "sha256": "bdd3cb1f4c7d68cf91dd52b5f257531d1f4ad01e2a3bacc31dfed739610dd829"
+      "bytes": 431857,
+      "sha256": "0cff3e4563e6b9b44ad9c9cd0b2857ab68164590312687681036f6e4ee1f0fe1"
     }
   ]
 }
