@@ -20,23 +20,23 @@ export const KEYROOM_LOOK_COBWEB_LINEAR: readonly [number, number, number] = GAL
  */
 export const KEYROOM_LOOK = {
   /** Lift on the torches' light (fires.kinds.wallTorch gives 3.6): the still measured a third darker than S07. */
-  torchLift: 2.3,
+  torchLift: 2.6,
   patinaMetalness: 0.22,
   patinaRoughness: 0.62,
   /** Cool grey-tan over the Blender-made ochre stone, so firelit stone reads pale gold as in S07, not orange. */
-  stoneTint: 0x9fb4c8,
+  stoneTint: 0x9aa0cc,
   /** The bottom of the joints between the walls' facing blocks: dark. */
   jointTint: 0x2a2620,
   /** Dust lying in the floor's joints (S07): paler than the flags. */
-  floorDustTint: 0xb8a078,
+  floorDustTint: 0x5a4e3e,
   /** Grey clay stills: the two fires' light, white, at this share of full (so the form reads and nothing burns out). */
   clayLight: 0.4,
   /** The shelf under the gear recess: sooty stone. */
   shelfTint: 0x8c9eb0,
   slabTint: 0xa6bdd6,
   /** The two slab doors: a shade under the walls, so a shut door reads as a door. */
-  doorTint: 0x8496a8,
-  pedestalTint: 0x8298b2,
+  doorTint: 0x5a6676,
+  pedestalTint: 0x66748c,
   /** Dark sea-green over the bronze sheet for the spikes, the key and the gears made in code. */
   patinaTint: 0x4f9a8e,
   /** Drifted sand and fallen stone: a shade under the floor's, so heaps do not read as plaster. */
@@ -55,7 +55,7 @@ export const KEYROOM_LOOK = {
   /** The same for the key alone: S07 shows it the brightest green thing in the room. */
   keyPatinaLift: [1.5, 3.0, 2.6] as readonly [number, number, number],
   /** The floor and the fixed ceiling of the shell (its slab stone): S07's floor is dark brown flagstone. */
-  floorTint: 0x7c8894,
+  floorTint: 0xb0b6b8,
   /**
    * Where a torch's light sits in its own fire: out from the wall and up from the head (m). It stays below the
    * slab's underside at rest (-1.2): 0.16 m up it stood above that plane and the underside and the spikes went black.
@@ -69,15 +69,15 @@ export const KEYROOM_LOOK = {
    * How fast the torches' light falls with distance (the power of the distance; 2 is a bare point) and where it
    * ends (m). S07's room is bright by its two flames and dark a few steps off. No light is added.
    */
-  fireDecay: 2.7,
+  fireDecay: 2.8,
   fireReachM: 7.5,
   /**
    * Look round 3. The two fires' light thrown back by the wall of the way in (its stone stands 0.75 m before the
-   * slab's front face, and the right torch 1.4 m from it): the share of what falls on that wall that it gives
-   * back toward the room, as one soft patch per fire where the fire stands nearest the wall. No lamp: it is
-   * worked out from the two fires alone, carries their colour and goes out with them.
+   * slab's front face, which no fire can reach: both stand behind its plane). The wall is taken as six patches
+   * (three side by side, two high, of its 4 m by 3 m); each gives back this share of what the two fires throw on it.
+   * No lamp: it is worked out from the two fires alone, carries their colour and goes out with them.
    */
-  wallBounceShare: 0.6,
+  wallBounceReflectance: 0.45,
   /** Shafts of the right torch's light in the hanging dust: where each ends and how wide it is there (m). */
   shaftTargets: [[-1.25, -2.75, -69.6, 0.95]] as ReadonlyArray<readonly [number, number, number, number]>,
   /** Sheets the one shaft is made of, turned about its line. */
@@ -89,16 +89,20 @@ export const KEYROOM_LOOK = {
   spikeVerdigrisLinear: [0.11, 0.3, 0.23] as readonly [number, number, number],
   spikeStreakLinear: [0.3, 0.52, 0.42] as readonly [number, number, number],
   spikeRoughness: 0.48,
+  /** Look round 3: the gears' crust beside the spikes' (S07's gears are a paler, greyer green in the fire). */
+  gearCrustLift: 2.6,
   /**
    * The hewn face of the room's stone, worked out in the surface's shader in world space (no picture, no file):
    * cells a metre of the three sizes of mark, how deep the marks stand (m), and the shares of colour that the
    * blotches, the grain and the pits take.
    */
   hewnFreq: [5.5, 17.0, 52.0] as readonly [number, number, number],
-  hewnDepthM: 0.022,
-  hewnBlotch: 0.13,
-  hewnGrain: 0.1,
-  hewnPit: 0.34,
+  hewnDepthM: 0.024,
+  hewnBlotch: 0.1,
+  hewnGrain: 0.14,
+  hewnPit: 0.42,
+  /** Look round 3: pocks a thumb wide (S07's stone is pitted): how deep they stand in the hewn height (share). */
+  hewnPock: 0.3,
   fireLightOutM: 0.12,
   fireLightUpM: 0.02,
   /** Round 3: the key stands on its ray tips and bit, leaning back (S07). Round 2 laid it flat (0) on the lead's word. Radians from flat. */
@@ -109,7 +113,7 @@ export const KEYROOM_LOOK = {
    */
   galleryFaceWall: true,
   /** Cobweb threads: opacity in the still. */
-  cobwebOpacity: 0.3,
+  cobwebOpacity: 0.55,
 } as const;
 
 function hash3(ix: number, iy: number, iz: number, seed: number): number {
@@ -376,7 +380,11 @@ uniform vec3 krFireColor;
 const float KR_FIRE_DECAY = ${KEYROOM_LOOK.fireDecay.toFixed(3)};
 const float KR_FIRE_REACH = ${KEYROOM_LOOK.fireReachM.toFixed(3)};
 const float KR_BOUNCE_Z = ${KEYROOM_BOUNDS.max[2].toFixed(3)};
-const float KR_BOUNCE_SHARE = ${KEYROOM_LOOK.wallBounceShare.toFixed(3)};
+const float KR_BOUNCE_SHARE = ${((KEYROOM_LOOK.wallBounceReflectance * (KEYROOM_BOUNDS.width / 3) * (KEYROOM_BOUNDS.height / 2)) / Math.PI).toFixed(4)};
+const float KR_BOUNCE_X0 = ${(KEYROOM_BOUNDS.min[0] + KEYROOM_BOUNDS.width / 6).toFixed(3)};
+const float KR_BOUNCE_DX = ${(KEYROOM_BOUNDS.width / 3).toFixed(3)};
+const float KR_BOUNCE_Y0 = ${(KEYROOM_BOUNDS.floorLevel + KEYROOM_BOUNDS.height / 4).toFixed(3)};
+const float KR_BOUNCE_DY = ${(KEYROOM_BOUNDS.height / 2).toFixed(3)};
 const float KR_FIRE_BODY2 = ${(KEYROOM_LOOK.fireBodyRadiusM * KEYROOM_LOOK.fireBodyRadiusM).toFixed(4)};
 float krInSlab(vec3 p, vec3 q) {
   vec3 d = q - p;
@@ -404,23 +412,34 @@ float krNoise(vec3 p) {
     mix(mix(krHash(i + vec3(0.0, 0.0, 1.0)), krHash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(krHash(i + vec3(0.0, 1.0, 1.0)), krHash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
     f.z);
 }
+// pocks a thumb wide, thick in places and thin in others (0..1)
+float krPock(vec3 p) {
+  return smoothstep(0.66, 0.82, krNoise(p * 64.0 + 5.0)) * smoothstep(0.34, 0.66, krNoise(p * 4.1 + 2.0));
+}
 // the hewn face of the stone: broad tool marks, a finer tooth, pits (height, about 0..1)
 float krHewn(vec3 q) {
   vec3 p = mat3(0.36, 0.48, -0.8, -0.8, 0.6, 0.0, 0.48, 0.64, 0.6) * q;
-  return 0.55 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[0].toFixed(1)}) + 0.3 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[1].toFixed(1)} + 7.3) + 0.15 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[2].toFixed(1)} - 3.1);
+  return 0.55 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[0].toFixed(1)}) + 0.3 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[1].toFixed(1)} + 7.3) + 0.15 * krNoise(p * ${KEYROOM_LOOK.hewnFreq[2].toFixed(1)} - 3.1) - ${KEYROOM_LOOK.hewnPock.toFixed(2)} * krPock(p);
+}
+// one fire's light thrown back by the wall of the way in, on this point: the wall as six patches (three side
+// by side, two high), each lit by the fire as it stands to it (the bare square of the distance, as light
+// travels), each giving back the stone's share (slope at the wall, slope here, the square of the distance)
+float krWallBounce(vec4 fire, vec3 nW) {
+  float sum = 0.0;
+  for (int i = 0; i < 6; i++) {
+    vec3 q = vec3(KR_BOUNCE_X0 + KR_BOUNCE_DX * float(i / 2), KR_BOUNCE_Y0 + KR_BOUNCE_DY * float(i - 2 * (i / 2)), KR_BOUNCE_Z);
+    vec3 f = q - fire.xyz;
+    float ff = max(dot(f, f), 0.09);
+    float e = fire.w * clamp(f.z * inversesqrt(ff), 0.0, 1.0) / ff;
+    vec3 v = q - vKrWorld;
+    float vv = max(dot(v, v), 1e-6);
+    vec3 l = v * inversesqrt(vv);
+    sum += e * clamp(l.z, 0.0, 1.0) * clamp(dot(nW, l), 0.0, 1.0) / max(vv, 0.36);
+  }
+  return sum * KR_BOUNCE_SHARE;
 }
 // one fire's light on this point as the renderer works it out (a point light: strength, slope, distance), and
 // in keep the share of it that arrives: what the slab does not stop, less near the fire's own body
-// one fire's light thrown back by the wall of the way in, on this point: what falls on the wall where the fire
-// stands nearest it, given back as a soft patch (slope at the wall, slope here, the square of the distance)
-float krWallBounce(vec4 fire, vec3 nW) {
-  float dw = max(KR_BOUNCE_Z - fire.z, 0.2);
-  float e = fire.w / max(pow(dw, KR_FIRE_DECAY), 0.01) * clamp(1.0 - pow(dw / KR_FIRE_REACH, 4.0), 0.0, 1.0);
-  vec3 v = vec3(fire.x, fire.y, KR_BOUNCE_Z) - vKrWorld;
-  float d2 = max(dot(v, v), 0.36);
-  vec3 l = v / sqrt(max(dot(v, v), 1e-6));
-  return e * KR_BOUNCE_SHARE * clamp(l.z, 0.0, 1.0) * clamp(dot(nW, l), 0.0, 1.0) / d2;
-}
 float krFireLight(vec4 fire, vec3 nW, out float keep) {
   vec3 l = fire.xyz - vKrWorld;
   float d2 = max(dot(l, l), 1e-6);
@@ -442,6 +461,7 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 		float krBlotch = krNoise(krP * 2.1 + 11.0);
 		float krGrain = krNoise(krP * 46.0);
 		float krPit = smoothstep(0.62, 0.82, krNoise(krP * 70.0 + 5.0)) * smoothstep(0.42, 0.7, krNoise(krP * 11.0 + 2.0));
+		krPit = max(krPit, krPock(mat3(0.36, 0.48, -0.8, -0.8, 0.6, 0.0, 0.48, 0.64, 0.6) * vKrWorld));
 		diffuseColor.rgb *= (1.0 + ${KEYROOM_LOOK.hewnBlotch.toFixed(2)} * (krBlotch - 0.5) * 2.0) * (1.0 + ${KEYROOM_LOOK.hewnGrain.toFixed(2)} * (krGrain - 0.5) * 2.0) * (1.0 - ${KEYROOM_LOOK.hewnPit.toFixed(2)} * krPit);
 	}`,
       )
@@ -475,6 +495,6 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn5';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn7';
   material.needsUpdate = true;
 }

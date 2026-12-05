@@ -446,7 +446,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const before = slabMesh.material;
       const beforeGeo = slabMesh.geometry;
       slabMesh.geometry = codeSlabGeometry;
-      slabMesh.material = tint(before, KEYROOM_LOOK.slabTint, true);
+      // look round 3: the model's slab stone without vertex colours. The hewn block made in code carries none,
+      // and the model's slab material reads them: its stone drew black (only its gloss showed, a dark mottle).
+      slabMesh.material = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.slabTint, true);
       undoList.push(() => {
         slabMesh.material = before;
         slabMesh.geometry = beforeGeo;

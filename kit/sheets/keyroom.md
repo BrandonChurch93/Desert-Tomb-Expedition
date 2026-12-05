@@ -122,3 +122,18 @@ What the unit draws since look round 2 (`src/world/keyroom/forms.ts` and `look.t
 - **Light:** the two torches' light falls with the distance to the power `fireDecay` and ends at `fireReachM`; pale shafts (`keyroom_light_shafts`) lie where the right torch's light crosses the hanging dust, drawn only while the torches burn. No light is added.
 - **Clay:** `globalThis.__DTE_KEYROOM_CLAY__ = true` draws every solid of the unit in one grey with the fires' light white (`keepClay`), for stills of the form.
 - **Not reached:** the slab's front face lit (the room's two torches stand behind its plane) and the opening above it with a stone beam; heavy cast gears with thick rims and deep square teeth (the mechanism layer's are drawn as they came); the key's ring of rays deeper; the right wall torch in frame at `keyroom.test` (54.8° right of the axis, the half-width is 38.75°).
+
+## Look round 3 (Dec 4, 2026; staging in code, stand-in)
+
+What changed in look round 3 (`src/world/keyroom/forms.ts`, `geometry.ts`, `look.ts`, `index.ts`). Where this section and the ones above differ, this section says what stands in the code; the parts' states in `parts/PARTS.json` are unchanged.
+
+- **Opening above the slab:** four hewn beams (`keyroom_slab_opening`) close the room between the ceiling at rest (`y -0.5`) and the fixed ceiling's underside (`y -0.05`), with a 0.03 m slit round the slab (`KEYROOM_FORMS.opening`).
+- **Gears:** two cast gears made in code (`createCastGearParts`: thick rim, square teeth, a web with six windows, hub, boss, axle; 0.8 and 0.5 m across, the layout's), in the spikes' bronze with a paler crust (`gearCrustLift`). The mechanism layer's model `hero_keyroom_gears_assembly` is put out of sight by the unit (`keepLook`). The two gears stand mirrored about `z -68.96` so the large one is the far one, as S07 shows; both stay inside the layout's gear box. The chain hangs before them (`x -2.735`).
+- **Key:** a ring of 12 rays round its head (`keyroom_key_rays`, a child of the key). It stands on its ray tips and its bit, leaning back (`keyLeanRad 1.3`), as S07 shows; `0` lays it flat as round 2 had it.
+- **Walls:** courses about 0.47 m, blocks 0.5 to 1.0 m; a face takes its slope from the face alone, so the arris is crisp; edges are broken away in stretches (`biteM`), corners knocked off.
+- **Pedestal:** the same block with one normal a point (`soft`), worn round; no flat chips.
+- **Floor:** paler flags, dust in the joints (vertex colour on `keyroom_wall_joints`); the four fallen stones are taken out and chips lie at the wall feet only.
+- **Slab's shadow:** only the two fires' own share is taken away where the slab stops it (until round 3 every light's share was cut).
+- **Light on the slab's front face:** both fires stand behind its plane. The wall of the way in stands 0.75 m before it and is lit by both; what that wall throws back is worked out in the stone's shader (`krWallBounce`: six patches of the wall, `wallBounceReflectance`). It is no lamp: it has no place of its own, carries the fires' colour and goes out with them.
+- **Dust and webs:** one soft shaft of the right torch's light in the hanging dust (`shaftSheets` sheets turned about its line) instead of five ribbons; two dust sheets across the gaps beside the slab, facing the way in; webs spanning five corners (`fan`).
+- **Not reached:** S07's doorway on the right wall (the layout's far door is in the far wall; nothing is moved); the slab's front face at `keyroom.test` (above the frame); real flames' shape; S07's spike count.

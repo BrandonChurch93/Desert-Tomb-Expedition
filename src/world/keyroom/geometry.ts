@@ -157,7 +157,7 @@ function tagObject(obj: THREE.Object3D, extra: Record<string, unknown> = {}): vo
  * Bronze gone green, as vertex colours (the spikes' three colours: brown metal, verdigris crust, pale streaks
  * that run down): `freq` is noise cells per metre, `bare` the share of brown metal showing (0 to 1).
  */
-function paintBronze(g: THREE.BufferGeometry, seed: number, freq: number, bare: number): THREE.BufferGeometry {
+function paintBronze(g: THREE.BufferGeometry, seed: number, freq: number, bare: number, lift = 1): THREE.BufferGeometry {
   const pos = g.getAttribute('position');
   const col = new Float32Array(pos.count * 3);
   const [brown, green, pale] = [KEYROOM_LOOK.spikeBronzeLinear, KEYROOM_LOOK.spikeVerdigrisLinear, KEYROOM_LOOK.spikeStreakLinear];
@@ -169,7 +169,7 @@ function paintBronze(g: THREE.BufferGeometry, seed: number, freq: number, bare: 
     const streak = Math.max(0, keyroomNoise3(x * freq * 2.2 + 3.1, y * freq * 0.45, z * freq * 2.2, seed + 14) - 0.25) * 1.6;
     for (let c = 0; c < 3; c++) {
       const base = brown[c] + (green[c] - brown[c]) * crust;
-      col[i * 3 + c] = base + (pale[c] - base) * Math.min(1, streak) * crust;
+      col[i * 3 + c] = (base + (pale[c] - base) * Math.min(1, streak) * crust) * lift;
     }
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -557,9 +557,9 @@ export function buildKeyroomGeometry(
         seed: 6071,
         // look round 3: a weathered block, its edges worn round and its faces uneven (S07); no sharp chips
         segments: [14, 17, 14],
-        wanderM: 0.034,
-        chipM: 0.12,
-        chipBandM: 0.2,
+        wanderM: 0.02,
+        chipM: 0.075,
+        chipBandM: 0.12,
         freq: 4.3,
         soft: true,
         flatTop: true,
@@ -801,7 +801,8 @@ export function buildKeyroomGeometry(
     ),
     141,
     7,
-    0.42,
+    0.15,
+    KEYROOM_LOOK.gearCrustLift,
   );
   const largeGearMesh = registerMesh(
     'keyroom_gear_large',
@@ -817,7 +818,8 @@ export function buildKeyroomGeometry(
     ),
     151,
     7,
-    0.42,
+    0.15,
+    KEYROOM_LOOK.gearCrustLift,
   );
   const smallGearMesh = registerMesh(
     'keyroom_gear_small',
@@ -1129,6 +1131,24 @@ export function buildKeyroomGeometry(
   thread([-2.64, -1.36, -69.44], [-2.66, -1.75, -69.49], 0.02);
   thread([-2.64, -1.36, -68.56], [-2.68, -1.9, -68.51], 0.02);
   thread([-2.7, -1.34, -69.2], [-2.9, -1.34, -68.75], 0.07);
+  // look round 3: webs in the corners as S07 shows them (threads spanning a corner, a few across them)
+  const fan = (c: [number, number, number], a: [number, number, number], b: [number, number, number], n: number, r0: number, r1: number): void => {
+    for (let i = 0; i < n; i++) {
+      const r = r0 + ((r1 - r0) * i) / Math.max(1, n - 1);
+      thread([c[0] + a[0] * r, c[1] + a[1] * r, c[2] + a[2] * r], [c[0] + b[0] * r, c[1] + b[1] * r, c[2] + b[2] * r], 0.04 + 0.02 * (i % 3));
+    }
+    const m: [number, number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+    thread([c[0] + m[0] * r0 * 0.3, c[1] + m[1] * r0 * 0.3, c[2] + m[2] * r0 * 0.3], [c[0] + m[0] * r1, c[1] + m[1] * r1, c[2] + m[2] * r1], 0.02);
+  };
+  // right wall and floor, by the way in and under the right torch
+  fan([1.34, -3.46, -66.9], [0, 1, 0.15], [-1, 0, 0.2], 5, 0.16, 0.62);
+  // far right corner at the floor
+  fan([1.34, -3.44, -69.94], [0, 1, 0], [-0.7, 0.05, 0.7], 5, 0.14, 0.58);
+  // far left corner under the slab
+  fan([-2.54, -1.3, -69.94], [0.9, -0.15, 0], [0, -0.2, 0.9], 4, 0.14, 0.5);
+  // the gears: from the large gear's rim to the recess's side and sill, and across to the shelf
+  fan([-2.84, -2.62, -68.52], [0, 1, -0.25], [0.25, 0, -1], 5, 0.12, 0.5);
+  fan([-2.62, -2.66, -69.46], [0, 1, 0.2], [-0.1, 0.05, 1], 4, 0.12, 0.42);
   registerMesh(
     'keyroom_cobwebs',
     mergeGeometryParts(webParts),
@@ -1201,6 +1221,16 @@ export function buildKeyroomGeometry(
     {
       geometry: new THREE.PlaneGeometry(2.35, 2.8),
       matrix: makeTransform(0.88, -2.05, -68.0, 0, Math.PI / 2, 0),
+    },
+    // look round 3: the same dust seen from the way in (the two sheets above stand edge-on to it): one sheet
+    // across each gap between the slab and a side wall (the gaps are 0.5 m: x -2.6..-2.1 and 0.9..1.4)
+    {
+      geometry: new THREE.PlaneGeometry(0.62, 2.3),
+      matrix: makeTransform(-2.2, -2.35, -67.35),
+    },
+    {
+      geometry: new THREE.PlaneGeometry(0.55, 2.3),
+      matrix: makeTransform(1.02, -2.35, -68.55),
     },
     // Soft dust haze hanging in front of far exit doorway
     {
