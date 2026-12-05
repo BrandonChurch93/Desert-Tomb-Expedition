@@ -43,24 +43,25 @@ export const KEYROOM_LOOK = {
     // look round 6 (the lead: flat and pinkish; S07: sandstone): less blue and green in every one; none is raised
     // look round 9 (the lead: flat brown; S07: pale warm sandstone)
     // look round 12 (the lead: clean beige; S07: darker ochre-brown, stained and sooty; a dark dusty floor)
-    wall: [0.17, 0.118, 0.062],
+    wall: [0.275, 0.205, 0.128],
     // look round 7 (S07: the floor dark brown under the pale block)
-    floor: [0.018, 0.0126, 0.0075],
-    shelf: [0.11, 0.084, 0.054],
-    slab: [0.15, 0.113, 0.071],
+    floor: [0.03, 0.0225, 0.0155],
+    shelf: [0.19, 0.14, 0.085],
+    slab: [0.25, 0.195, 0.138],
     // look round 7 (S07: a pale block with a light top; a dark doorway recess)
     // look round 9 (the lead: pale yellow, no texture; S07: the walls' own sandstone, rough)
     // look round 10 (S07: the pedestal's top the palest stone, L 73.5 by code; ours 43)
     // look round 11 (top L 52.6 against 73.5): paler by a quarter
-    pedestal: [0.12, 0.093, 0.062],
-    door: [0.14, 0.108, 0.073],
+    pedestal: [0.19, 0.145, 0.095],
+    door: [0.2, 0.15, 0.1],
   } as Readonly<Record<'wall' | 'floor' | 'shelf' | 'slab' | 'pedestal' | 'door', readonly [number, number, number]>>,
   /** The bottom of the joints between the walls' facing blocks: dark. */
   /** Look round 6 (joints as form, not as drawn lines): the stone's own colour in shade, not ink (round 5: 0x130f0b; 0x5c452c drew as orange lines by the fires: the joints take no shade). */
   // look round 10 (the lead: thick black drawn lines; S07: thin soft joints with depth): the stone in deep shade
-  jointTint: 0x21170e,
+  // look round 12 (the lead: crisp pale joints; S07: deep joints): with the stone's sheen off the joints stood paler than the blocks: darker (0x21170e before)
+  jointTint: 0x090604,
   /** Dust lying in the floor's joints (S07): paler than the flags. */
-  floorDustTint: 0x33291c,
+  floorDustTint: 0x150f09,
   /** Grey clay stills: the two fires' light, white, at this share of full (so the form reads and nothing burns out). */
   clayLight: 0.22,
   /** The lead's ruling of 7:07 PM, Dec 4: S07's key spans nearly half the pedestal's top (the layout's 0.36 m is two fifths). */
@@ -259,7 +260,8 @@ export const KEYROOM_LOOK = {
    */
   hewnFreq: [1.3, 3.1, 7.0] as readonly [number, number, number],
   // look round 11 (the lead: smooth tan card; S07: rough, pitted blocks): deeper working and pocks in the height (no speckle in the colour)
-  hewnDepthM: 0.014,
+  // look round 12 (S07: weathered faces): deeper still (0.014 before)
+  hewnDepthM: 0.026,
   hewnBlotch: 0.62,
   // look round 10 (the lead: the same leopard speckle on every block; S07: no repeated speckle, large soft stains): no pits, no pocks, a faint grain
   hewnGrain: 0.16,
@@ -285,7 +287,13 @@ export const KEYROOM_LOOK = {
   /** Look round 6 (S07: dark corners): grime where two faces of the room meet (its corners, the foot of its walls, under its ceiling): the share of the stone's colour it takes at its darkest and how far it reaches (m). It only darkens. */
   cornerGrime: { share: 0.8, reachM: 0.9 },
   /** Look round 12 (S07: sooty stone, dark overhead): soot on the walls' upper courses, ragged, from this height up to that (m), as a share taken off. It is a stain: it stays when the fires are out. */
-  wallSoot: { share: 0.86, fromY: -2.3, toY: -1.3 },
+  wallSoot: { share: 0.74, fromY: -2.3, toY: -1.2 },
+  /**
+   * Look round 12 (the lead: a pale smooth floor, a clean room; S07: dark dusty stone). Found by code: with the floor's
+   * colour set to nothing the flags still drew at L 31: the pale film was the fires' sheen on the stone, not its colour.
+   * Dry dusty sandstone has next to none: the share of the sheen that is left.
+   */
+  stoneSheen: 0.2,
   /** Look round 12: the stain on the slab's end by the recess (see the shader): from this x full to that x none (m), and its share. */
   slabEndShade: { fromX: -2.1, toX: -0.6, share: 0.82 },
   /** Look round 12 (S07: a rough-hewn pitted block): pits in the pedestal's own stone only (round 10: none on the walls), as a share of colour taken. */
@@ -293,7 +301,7 @@ export const KEYROOM_LOOK = {
   /** Look round 7 (S07: dark overhead): soot on what faces down (the ceiling, the slab's underside), as a share taken off. */
   // look round 9 (the lead: the spikes hang in a dark void; S07: the slab's underside lit warm by the fires)
   // look round 10 (the lead: near black under the slab)
-  ceilingSoot: 0.72,
+  ceilingSoot: 0.5,
   /** Look round 3: pocks a thumb wide (S07's stone is pitted): how deep they stand in the hewn height (share). */
   hewnPock: 0.08,
   // look round 12 (S07: warm orange on the wall a torch stands on, a pool about it): the light stands farther off its wall (0.3 before)
@@ -308,7 +316,8 @@ export const KEYROOM_LOOK = {
    */
   galleryFaceWall: true,
   /** Cobweb threads: opacity in the still. */
-  cobwebOpacity: 0.06,
+  // look round 12 (S07: cobwebs in the corners and the recess): 0.06 before
+  cobwebOpacity: 0.11,
 } as const;
 
 function hash3(ix: number, iy: number, iz: number, seed: number): number {
@@ -789,12 +798,12 @@ ${KEYROOM_TORCHES.map(
 		// look round 9: the key lies on the pedestal's top and hides the light right under it (takes only away)
 		float krKs = 1.0 - ${KEYROOM_LOOK.keyShadowShare.toFixed(2)} * krKeyOn * krKeyShadow(vKrWorld);
 		reflectedLight.directDiffuse *= krKs;
-		reflectedLight.directSpecular *= krKs;
+		reflectedLight.directSpecular *= krKs * ${KEYROOM_LOOK.stoneSheen.toFixed(2)};
 		reflectedLight.indirectDiffuse *= krKs;
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn64';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn68';
   material.needsUpdate = true;
 }
 
