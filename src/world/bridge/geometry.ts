@@ -775,21 +775,21 @@ export function buildBridgeGeometry(
         // Natural distance falloff: lets warm far firelight fall off cleanly toward camera while keeping near wall darks (<L*20 ~50-55%, C* ~14.5-15.3, S06)
         const nearT = Math.max(0, Math.min(1, (vz + 61.5) / 7.5)); // 0 at far wall (-61.5), 1 at near threshold (-54.0)
         const nearFactor = 3.16 * Math.pow(1.0 - nearT * 0.44, 1.14);
-        // Smooth ramp on the lower far-left wall (z < -57.2, y < 0.35) keeps W_far_L & W2 within +-8 of S06's 39-42 L* without crushing upper Wall_L_above
-        const farLeftYMask = vy <= -0.15 ? 1.0 : vy >= 0.45 ? 0.0 : (0.45 - vy) / 0.60;
+        // Smooth ramp on the far-left fire-adjacent wall (z < -58.3, y < -0.18) keeps W_far_L & W2 within +-8 of S06 while Wall_L_above (vy up to +0.38, vz > -59.8) stays bright
+        const farLeftYMask = vy <= -0.55 ? 1.0 : vy >= -0.18 ? 0.0 : (-0.18 - vy) / 0.37;
         const farLeftDamp =
-          vx < -2.40 && vz < -57.2 ? 1.0 - 0.90 * farLeftYMask * Math.min(1, (-57.2 - vz) / 3.0) : 1.0;
+          vx < -2.40 && vz < -58.3 ? 1.0 - 0.72 * farLeftYMask * Math.min(1, (-58.3 - vz) / 2.4) : 1.0;
         // Strong shadow in the lower half of the near walls dropping into the pit (keeps side fifths <L*20 within R21 bounds of 55%/50% +-8pp)
         const nearLowDark =
-          vz > -61.5 && vy < 0.05 && vy >= -3.6
-            ? 1.0 - 0.95 * Math.min(1, (vz + 61.5) / 5.2) * Math.pow(Math.min(1, (0.05 - vy) / 2.7), 1.02)
+          vz > -61.5 && vy < -0.22 && vy >= -3.6
+            ? 1.0 - 0.96 * Math.min(1, (vz + 61.5) / 5.0) * Math.pow(Math.min(1, (-0.22 - vy) / 2.45), 1.02)
             : 1.0;
         // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20); prevents fire-adjacent wall clip (> L* 97) and softens W_far_L / W2
         const fireX = vx >= 0 ? 2.10 : -2.10;
         const dFire = Math.hypot(vx - fireX, (vy - -2.76) * 0.95, vz - -64.20);
         const firePool =
           Math.abs(vx) > 2.40 && dFire < 3.60
-            ? 0.28 + 0.72 * Math.pow(Math.max(0, dFire / 3.60), 0.72)
+            ? 0.24 + 0.76 * Math.pow(Math.max(0, dFire / 3.60), 0.75)
             : 1.0;
         // Soot plume rising above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
@@ -800,16 +800,16 @@ export function buildBridgeGeometry(
         // Dark rough stone facing on the near doorway jambs (R18: strictly at |x| >= 1.400 m)
         const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.18 : 1.0;
         // Natural fire-bounce balance across upper-left and right sandstone walls
-        const upperLeftLift = vx < -2.40 && vy > 0.15 && vz > -60.5 ? 1.15 : 1.0;
-        const rightWallLift = vx > 2.40 ? 1.16 : 1.0;
+        const upperLeftLift = vx < -2.40 && vy > -0.55 && vz > -60.2 ? 1.10 : 1.0;
+        const rightWallLift = vx > 2.40 ? 1.10 : 1.0;
         const f = pitFactor * topFactor * nearFactor * farLeftDamp * nearLowDark * firePool * sootPlume * nearJambDark * upperLeftLift * rightWallLift;
         // Height-weighted cool shadow: lower near walls stay cool/dark (side fifths C* ~15, <L*20 ~50%), upper/mid walls stay warm sandstone (C* ~24.5, hue ~56, Item A)
-        const upperWarmMask = vy > -0.40 ? Math.max(0.58, 1.0 - Math.min(1, (vy + 0.40) / 1.4) * 0.42) : 1.0;
-        const shadeCool = Math.min(1.36, Math.pow(nearT, 0.56) * 1.30 * upperWarmMask + (vy < -1.80 ? 0.36 : 0));
+        const upperWarmMask = vy > -0.40 ? Math.max(0.70, 1.0 - Math.min(1, (vy + 0.40) / 1.4) * 0.30) : 1.0;
+        const shadeCool = Math.min(1.44, Math.pow(nearT, 0.52) * 1.38 * upperWarmMask + (vy < -1.80 ? 0.40 : 0));
         const inPitZone = vy < -2.70;
-        const rMul = inPitZone ? 0.12 : Math.max(0.24, 1.04 - shadeCool * 0.58);
-        const gMul = inPitZone ? 0.54 : Math.max(0.48, 0.89 - shadeCool * 0.22);
-        const bMul = inPitZone ? 1.94 : 0.86 + shadeCool * 1.32;
+        const rMul = inPitZone ? 0.12 : Math.max(0.24, 0.96 - shadeCool * 0.56);
+        const gMul = inPitZone ? 0.54 : Math.max(0.48, 0.87 - shadeCool * 0.22);
+        const bMul = inPitZone ? 1.94 : 1.08 + shadeCool * 1.36;
         colors[i * 3] = Math.min(2.95, f * rMul);
         colors[i * 3 + 1] = Math.min(2.95, f * gMul);
         colors[i * 3 + 2] = Math.min(3.15, f * bMul);
