@@ -135,7 +135,7 @@ const FLAME_FRAG = /* glsl */ `
     col *= mix(1.0, 0.5, smoothstep(0.34, 0.9, vH));
     col *= (0.88 + 0.24 * uHeat) * (0.58 + 0.62 * tongue) * uIntensityScale;
     // the rim of every tongue burns orange and amber; only the heart of the flame is pale
-    col = mix(vec3(1.0, 0.42, 0.05) * (0.7 + 0.5 * wisp), col, smoothstep(0.18, 0.8, ndv));
+    col = mix(vec3(1.0, 0.3, 0.04) * (0.7 + 0.5 * wisp), col, smoothstep(0.18, 0.8, ndv));
 
     // Carved flame-tongue tips so individual licking flames separate cleanly into soft luminous wisps
     // a ragged crown: uneven tongues round the flame, each with its own reach, shifting as it burns
@@ -144,7 +144,7 @@ const FLAME_FRAG = /* glsl */ `
     float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.36 * smoothstep(0.1, 0.6, vH);
     float baseFade = smoothstep(0.0, 0.10, vH);
     float tipFade = 1.0 - smoothstep(0.56, 0.88, tipCut);
-    float alpha = edgeSoft * baseFade * tipFade * uOpacity * (0.34 + 0.86 * tongue);
+    float alpha = min(1.0, edgeSoft * baseFade * tipFade * uOpacity * (0.34 + 0.86 * tongue));
     if (alpha < 0.008) discard;
 
     gl_FragColor = vec4(col * alpha, alpha);
@@ -382,7 +382,7 @@ export function createGalleryTorchFires(
   const midGeo = createSculptedFlameGeometry(0.132, 0.84, 20, 20);
   const lickGeo = createSculptedFlameGeometry(0.098, 1.04, 18, 18);
   const lick2Geo = createSculptedFlameGeometry(0.090, 0.92, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.115, 0.6, 20, 18);
+  const coreGeo = createSculptedFlameGeometry(0.155, 0.88, 20, 18);
   const glowGeo = new THREE.SphereGeometry(0.44, 16, 12);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
@@ -396,49 +396,49 @@ export function createGalleryTorchFires(
       geo: outerGeo,
       height: 1.23,
       wobble: 0.115,
-      base: 0xffae3f,
-      mid: 0xff9527,
+      base: 0xff7d3f,
+      mid: 0xff6a27,
       tip: 0xd84a00,
-      opacity: 0.62,
+      opacity: 0.95,
       offset: [0, 0, 0] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.3,
+      intensityScale: 1.6,
     },
     {
       geo: midGeo,
       height: 1.08,
       wobble: 0.095,
-      base: 0xffbe4a,
-      mid: 0xff9c2a,
+      base: 0xff894a,
+      mid: 0xff702a,
       tip: 0xe05404,
-      opacity: 0.84,
+      opacity: 1.1,
       offset: [0.010, 0.016, -0.008] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.4,
+      intensityScale: 1.7,
     },
     {
       geo: lickGeo,
       height: 1.34,
       wobble: 0.135,
-      base: 0xffa836,
-      mid: 0xfc8c20,
+      base: 0xff7836,
+      mid: 0xfc6320,
       tip: 0xd44600,
-      opacity: 0.58,
+      opacity: 0.9,
       offset: [-0.085, 0.02, 0.05] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.3,
+      intensityScale: 1.55,
     },
     {
       geo: lick2Geo,
       height: 1.17,
       wobble: 0.128,
-      base: 0xffa432,
-      mid: 0xf8861c,
+      base: 0xff7632,
+      mid: 0xf85f1c,
       tip: 0xcc4200,
-      opacity: 0.56,
+      opacity: 0.9,
       offset: [0.09, 0.01, -0.05] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.25,
+      intensityScale: 1.5,
     },
     {
       geo: coreGeo,
@@ -447,10 +447,10 @@ export function createGalleryTorchFires(
       base: 0xffe8b8,
       mid: 0xffd070,
       tip: 0xf07018,
-      opacity: 0.74,
+      opacity: 1.0,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 2.4,
+      intensityScale: 3.2,
     },
   ];
 

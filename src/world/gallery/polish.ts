@@ -884,7 +884,7 @@ export function applyGalleryUpperShade(
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
       // round 25A: the first pillar of each side carries no fire and LOOK shows none there: it stands in the dark
       // by the entrance, and the walls beside it with it (the left one more than the right, as LOOK's murals are)
-      ${soffit ? '' : 'vec2 guP1 = vec2( abs( vGalleryUp.x ) - 3.95, vGalleryUp.z + 73.85 ); outgoingLight *= mix( 1.0, 0.12, 1.0 - smoothstep( 0.62, 0.9, length( guP1 ) ) ); outgoingLight *= mix( 1.0, vGalleryUp.x < 0.0 ? 0.15 : 0.5, smoothstep( 4.3, 4.36, abs( vGalleryUp.x ) ) * smoothstep( -76.2, -74.8, vGalleryUp.z ) );'}
+      ${soffit ? '' : 'vec2 guP1 = vec2( abs( vGalleryUp.x ) - 3.95, vGalleryUp.z + 73.85 ); float guP1r = mix( 0.5, 1.0, smoothstep( 1.0, 2.0, vGalleryUp.y ) ); outgoingLight *= mix( 1.0, 0.12, ( 1.0 - smoothstep( guP1r, guP1r + 0.08, length( guP1 ) ) ) * ( 1.0 - smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) ) ); outgoingLight *= mix( 1.0, vGalleryUp.x < 0.0 ? 0.25 : 0.85, smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * smoothstep( -76.2, -74.8, vGalleryUp.z ) );'}
       outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '0.5 + 0.95' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },

@@ -30,11 +30,11 @@ export const GALLERY_SCATTER = {
   color: [1.0, 0.47, 0.14] as readonly [number, number, number],
   gain: 1.15,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
-  base: 0.04,
+  base: 0.018,
   low: 0.5,
-  lowHeightM: 0.4,
-  mound: 0.03,
-  fall: 0.15,
+  lowHeightM: 0.5,
+  mound: 0.008,
+  fall: 0.05,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
   forward: 0.3,
   /** The share of a flame's light that leaves as rays slanting down and in towards the aisle (0 even). */
@@ -42,11 +42,13 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 8.0,
+  rayGain: 44.0,
   rayLengthM: 5.2,
-  /** The rays' slant below level, as a tangent: LOOK's left rays 51.2 degrees, right rays 42.7 (measured). */
-  raySlantLeft: 1.244,
-  raySlantRight: 0.923,
+  /** The rays' slant below level, as a tangent. LOOK's left rays 51.2 degrees, right rays 42.7 (measured); drawn at
+   *  these tangents ours measured steeper by the same rule (the sand's fall and the shafts' edges stand in its boxes), so
+   *  they are set a little shallower: 49.0 and 41.3 degrees. */
+  raySlantLeft: 1.15,
+  raySlantRight: 0.88,
 } as const;
 
 const VERT = /* glsl */ `
@@ -143,7 +145,7 @@ const FRAG = /* glsl */ `
     float n = vnoise(P * vec3(0.6, 1.0, 0.45) + vec3(t, -0.4 * t, 0.6 * t) + uSeed);
     // round 21: the low dust lies as a bank over the far half of the lit floor and thins towards the entrance
     // round 24A: it thins sooner towards the entrance than towards the dark end
-    float zm = (P.z + 82.5) / (P.z > -82.5 ? 4.4 : 6.0);
+    float zm = (P.z + 82.5) / (P.z > -82.5 ? 4.4 : 4.2);
     float midZ = 1.0 / (1.0 + zm * zm * zm * zm);
     // round 24A: the dust billows up from the floor in clumps a pace or two across, each to its own height
     float b1 = vnoise(vec3(P.x * 0.85, 1.7, P.z * 0.62) + vec3(0.3 * t, 0.0, 0.2 * t) + uSeed * 0.7);
@@ -152,9 +154,9 @@ const FRAG = /* glsl */ `
     // thin everywhere, a little thicker towards the floor
     float thin = uDens.x * (0.4 + 0.6 / (1.0 + 0.6 * h));
     // the layer low over the floor: even across the aisle, its top rising and falling a little with the slow noise
-    float lowH = uDens.z * (0.35 + 3.4 * billow * billow);
+    float lowH = uDens.z * (0.3 + 2.2 * billow * billow);
     float ax0 = abs(P.x);
-    float low = uDens.y * exp(-h / lowH) * (0.04 + midZ) * (0.22 + 1.5 * billow) * (0.75 + 0.25 * smoothstep(0.5, 2.4, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
+    float low = uDens.y * exp(-h / lowH) * (0.04 + midZ) * (0.1 + 1.8 * billow) * (0.3 + 0.7 * smoothstep(0.3, 2.0, ax0)) * (1.0 - 0.7 * smoothstep(3.0, 4.3, ax0));
     // round the sand mound, and in the sand's fall
     vec2 rc = P.xz - uCone.xz;
     float r2c = dot(rc, rc);
@@ -186,7 +188,8 @@ const FRAG = /* glsl */ `
       float reachLow = 1.0 - r2 * ir / 7.5;
       // the torch's own bowl: no light straight down from the flame; its pillar: none out towards the wall
       float inward = -l.x * sign(T.x);
-      float vis = smoothstep(-0.95, -0.78, l.y) * smoothstep(-0.55, -0.1, inward);
+      float bowl = smoothstep(-0.95, -0.78, l.y);
+      float vis = bowl * smoothstep(-0.55, -0.1, inward);
       // the beam over the row: a point up between the beams sees the flame only under the beam's inner edge
       if (P.y > 1.6) {
         float sx = sign(T.x) * 2.0;
@@ -222,18 +225,19 @@ const FRAG = /* glsl */ `
       float dropM = T.y - P.y;
       float u = inwardM - dropM / slant; // which shaft of the sheaf: metres across, taken at the flame's height
       float rr = r2 * ir;
-      float s1 = 0.55 * tri(u * 3.1 + fi * 0.37 + 0.004 * uTimeS) + 0.45 * tri(u * 5.3 - fi * 0.61 - 0.003 * uTimeS);
-      float sheaf = smoothstep(-0.5, -0.05, u) * smoothstep(1.0, 0.45, u) * exp(-d.z * d.z / 0.7);
+      float s1 = 0.55 * tri(u * 2.3 + fi * 0.37 + 0.004 * uTimeS) + 0.45 * tri(u * 3.9 - fi * 0.61 - 0.003 * uTimeS);
+      float sheaf = smoothstep(-0.5, -0.05, u) * smoothstep(1.0, 0.45, u) * exp(-d.z * d.z / 0.1);
       float spent = clamp(1.0 - dropM * 1.3 / uRay.y, 0.0, 1.0);
-      float hang = smoothstep(-79.2, -83.2, P.z) * smoothstep(0.35, 1.15, P.x * sgn);
+      float hang = smoothstep(-80.0, -83.5, P.z) * smoothstep(0.35, 1.15, P.x * sgn);
       // (a shaft does not fall off as the even light does: it keeps its strength and is spent along its length)
-      float shaft = sheaf * (0.3 + 0.7 * s1 * s1) * smoothstep(-0.3, 0.2, dropM) * smoothstep(0.3, 0.9, rr) * spent * hang * 0.6 * (r2 + 0.8) / ((1.0 + 0.35 * r2) * max(reach, 0.3));
+      // (the bowl's shade is not laid on a shaft: the left shafts fall steeper than the bowl's rim lets the even light)
+      float shaft = sheaf / max(bowl, 0.3) * (0.08 + 0.92 * s1 * s1) * smoothstep(-0.3, 0.2, dropM) * smoothstep(0.3, 0.9, rr) * spent * hang * 0.6 * (r2 + 0.8) / ((1.0 + 0.35 * r2) * max(reach, 0.3));
       // round 20: close round a flame the air is lit all round (the glow round a fire is dust, not bloom)
       // round 22A: no round flat disc about a flame: the lit dust by a fire is uneven, drawn up over the flame with
       // its heat and gone within a hand's reach to the sides
       float hy = d.y - 0.3;
       float hr2 = d.x * d.x + d.z * d.z + 0.4 * hy * hy;
-      float halo = 0.4 * exp(-hr2 / 0.16) * (0.25 + 1.5 * n * n2);
+      float halo = 0.2 * exp(-hr2 / 0.16) * (0.25 + 1.5 * n * n2);
       float rim = (1.0 - uShape.z) + uShape.z * (uRay.x * shaft + halo);
       // forward scatter: brightest where the eye looks towards the flame through the dust
       float x = gg - 2.0 * g * dot(l, v);
@@ -241,7 +245,7 @@ const FRAG = /* glsl */ `
       float reached = uInt[i] * vis * phase * reach / (r2 + 0.8);
       light += reached * rim;
       // the haze low over the floor takes a fire's light from every side, not as rays
-      lightEven += uInt[i] * vis * phase * reachLow / (r2 + 0.8) * 0.8;
+      lightEven += uInt[i] * vis * phase * reachLow / (r2 + 0.8) * 1.1;
     }
     float air = light * densAir * ds * uGain;
     // (the rays feed it only a little: where one meets the floor the haze brightens, it does not stand as a wedge)

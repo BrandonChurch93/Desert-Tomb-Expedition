@@ -80,6 +80,12 @@ export const GALLERY_LIGHTING_CONFIG: GalleryLightingConfig = {
  */
 export const GALLERY_TORCH_LIFT = 1.28;
 
+/**
+ * Round 25A: the fires as the kings' gold mirrors them (the points drawn into the mirrored capture), lifted so the
+ * gold's highlights reach LOOK's (p99 214,168,117 against 255,214,125 before). look.file's goldFirePointHdr is untouched.
+ */
+export const GALLERY_GOLD_FIRE_LIFT = 1.8;
+
 /** Sentinel cap that leaves linear baked light uncapped. */
 export const GALLERY_NO_LIGHT_CAP = 1e6;
 
@@ -578,7 +584,7 @@ export function createGalleryEnvCapture(
         const pos = firePositions[i]!;
         const motion = evaluateFirePointMotion(tick, fireSeed, i);
         mesh.position.set(pos[0] + motion.dx, pos[1] + 0.14 + motion.dy, pos[2] + motion.dz);
-        const hdr = look.goldFirePointHdr * motion.intensity;
+        const hdr = look.goldFirePointHdr * GALLERY_GOLD_FIRE_LIFT * motion.intensity;
         mat.color.setRGB(
           look.flameColorLinear[0] * hdr,
           look.flameColorLinear[1] * hdr,
