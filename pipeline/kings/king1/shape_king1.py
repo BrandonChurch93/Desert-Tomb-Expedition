@@ -43,7 +43,7 @@ SHOULDERS_SQUARER = 0.08                             # metres the shoulders' poi
 HEAD_Y = (0.154, 0.07, -0.0175, -0.0875, -0.1435, -0.175)
 HEAD_HALF = (0.182, 0.178, 0.168, 0.146, 0.128, 0.136)   # round 11: T-D's head is 0.104 of the height across without the ears (his stood at 0.1006), the cheeks rounder
 BROW_Z, BROW_DY = (-0.052, -0.030, 0.0, 0.030, 0.060, 0.092), (0.027, 0.033, 0.0375, 0.0375, 0.031, 0.019)   # the brow's lower edge over an eye: metres across from the eye's middle (toward the temple), metres over it
-BROW_PROUD, BROW_CUT, LID_RIM = 0.0030, 0.0012, 0.0030   # metres: the brow stands proud as a band; the line cut under it; the lids' rim round the eye
+BROW_PROUD, BROW_CUT, LID_RIM = 0.0016, 0.0008, 0.0030   # metres: the brow stands proud as a band; the line cut under it; the lids' rim round the eye
 LIPS_TALLER, MOUTH_CORNERS_UP = 0.42, 0.004                             # the lips' height about their own line, as a share; metres the mouth's corners are lifted
 MOUTH_WIDER, LIP_FULLER, LIP_LINE_IN, CHEEK_ROUNDER = 0.78, (0.0095, 0.0105), 0.0035, 0.009   # the mouth across; metres the upper and the lower lip come forward; the line between them pressed in; the cheeks
 NECK_HALF = 0.147
@@ -871,6 +871,18 @@ for e_ in log['eyes']:
     G[sel_, 1] += ((dn_ - dy_) * wu_)[sel_]
     e_['middle'] = [float(em[0]), float(em[1]), float(em[2] + sg_ * uc_)]
     e_['half_height_m'], e_['half_width_m'] = float(hq_), float(hwn_)
+# round 13 (T-D: a soft brow over large lidded eyes; his eyes lay deep under a ledge of brow that threw a hard shadow): the hollow between the upper
+# lid and the brow is filled forward, most over the eye's middle
+SOCKET_FILL = 0.011
+for e_ in log['eyes']:
+    em, hh_, hw_, sg_ = np.array(e_['middle']), e_['half_height_m'], e_['half_width_m'], float(e_['side'])
+    sel_ = head_sel & (G[:, 0] > em[0] - 0.06)
+    u_ = (G[:, 2] - em[2]) * sg_
+    dy_ = G[:, 1] - em[1]
+    wf_ = np.exp(-0.5 * ((dy_ - (hh_ + 0.020)) / 0.014) ** 2) * (1 - ss(hw_ * 0.75, hw_ + 0.030, np.abs(u_)))
+    G[sel_, 0] += (SOCKET_FILL * wf_)[sel_]
+    wb_ = np.exp(-0.5 * ((dy_ + (hh_ + 0.014)) / 0.011) ** 2) * (1 - ss(hw_ * 0.75, hw_ + 0.025, np.abs(u_)))       # and a little under the lower lid
+    G[sel_, 0] += (0.35 * SOCKET_FILL * wb_)[sel_]
 # then the rows: the whole head's skin is moved down its own height so that each feature lies at T-D's share (the eyes' rows move as one; the forehead
 # takes up the room under the band, the nose and the chin give it)
 FACE_ROWS_HIS = (0.300, 0.143, 0.062, -0.032, -0.084, -0.112, -0.199)      # under the crown, the brow's top, the lower lid's foot, the nose's foot, the lips' line, the crease, the chin's edge
