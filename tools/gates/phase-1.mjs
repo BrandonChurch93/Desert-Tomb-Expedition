@@ -1,14 +1,9 @@
 // The gate of Phase 1, The adventure on paper and the rough cut (kit/08-BUILD-ORDER.md, Phase 1, "Done when").
 // Run by tools/gate.mjs, after the start check and the picture check.
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { exists } from '../lib/checks.mjs';
-
-function run(root, cmd, args, timeoutMs = 120000) {
-  const r = spawnSync(cmd, args, { cwd: root, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 });
-  return { code: r.status, out: (r.stdout ?? '') + (r.stderr ?? '') };
-}
+import { GATE_LONG_TIMEOUT_MS, formatRunFailure, runGateCommand as run } from '../lib/gate-run.mjs';
 
 export default async function phase1({ root, config, L }) {
   // 1. State table files and readable copy
@@ -18,13 +13,13 @@ export default async function phase1({ root, config, L }) {
   else L.fail(`missing walk state table file(s): ${missingWalk.join(', ')}`);
 
   // 2. State table tests and full test suite + typecheck
-  const t = run(root, 'npm', ['test']);
+  const t = run(root, 'npm', ['test'], GATE_LONG_TIMEOUT_MS);
   if (t.code === 0) L.pass('npm test green (including walk state table proofs, cut list validator, notices and FOV tests)');
-  else L.fail(`npm test failed (exit ${t.code})`);
+  else L.fail(formatRunFailure('npm test', t));
 
   const tc = run(root, 'npm', ['run', 'typecheck']);
   if (tc.code === 0) L.pass('npm run typecheck green');
-  else L.fail(`npm run typecheck failed (exit ${tc.code})`);
+  else L.fail(formatRunFailure('npm run typecheck', tc));
 
   // 3. Cut list files, whole-bar sum <= film.bodySeconds, every shot names an approved picture
   const cutFiles = ['cut/cut-list.json', 'cut/CUT-LIST.md', 'tools/animatic.mjs', 'tools/animatic.test.mjs'];
@@ -62,7 +57,7 @@ export default async function phase1({ root, config, L }) {
   // 5. Addendum 004 rule 17: shipped third-party notices in dist/ and dist-check green
   const dc = run(root, 'npm', ['run', 'dist-check']);
   if (dc.code === 0) L.pass('npm run dist-check green (includes dist/THIRD-PARTY-NOTICES.txt for shipped packages and fonts, addendum 004 rule 17)');
-  else L.fail(`npm run dist-check failed (exit ${dc.code})`);
+  else L.fail(formatRunFailure('npm run dist-check', dc));
 
   // 6. Lead confirmation items at delivery
   L.look('rough cut video, src/walk/STATE-TABLE.md, and cut/CUT-LIST.md attached as copies from out/work/attach/ to the delivered Phase 1 status, with measured length and the film.promptText question on Decision needed: and FOR THE MANAGER:');

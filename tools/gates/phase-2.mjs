@@ -1,25 +1,20 @@
 // The gate of Phase 2, Engine and blockout (kit/08-BUILD-ORDER.md, Phase 2, "Done when").
 // Run by tools/gate.mjs, after the start check and the picture check.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { exists } from '../lib/checks.mjs';
+import { GATE_LONG_TIMEOUT_MS, formatRunFailure, runGateCommand as run } from '../lib/gate-run.mjs';
 import { checkSealDoorwayWalk } from '../lib/seal-doorway-check.mjs';
-
-function run(root, cmd, args, timeoutMs = 180000) {
-  const r = spawnSync(cmd, args, { cwd: root, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 });
-  return { code: r.status, out: (r.stdout ?? '') + (r.stderr ?? '') };
-}
 
 export default async function phase2({ root, config, L }) {
   // 1. Typecheck and full Vitest suite
   const tc = run(root, 'npm', ['run', 'typecheck']);
   if (tc.code === 0) L.pass('npm run typecheck green');
-  else L.fail(`npm run typecheck failed (exit ${tc.code})`);
+  else L.fail(formatRunFailure('npm run typecheck', tc));
 
-  const t = run(root, 'npm', ['test']);
+  const t = run(root, 'npm', ['test'], GATE_LONG_TIMEOUT_MS);
   if (t.code === 0) L.pass('npm test green (all unit, simulation, performer, scorpion, parts, animatic, notices, and dist-check tests)');
-  else L.fail(`npm test failed (exit ${t.code})`);
+  else L.fail(formatRunFailure('npm test', t));
 
   // 2. Walk state table + headless simulation (full route, all set-backs, door-seal gate)
   const walkFiles = [
@@ -50,7 +45,7 @@ export default async function phase2({ root, config, L }) {
         );
       }
     } else {
-      L.fail(`npm run walk failed (exit ${w.code})`);
+      L.fail(formatRunFailure('npm run walk', w));
     }
   }
 
@@ -83,7 +78,7 @@ export default async function phase2({ root, config, L }) {
         );
       }
     } else {
-      L.fail(`npm run perform failed (exit ${p.code})`);
+      L.fail(formatRunFailure('npm run perform', p));
     }
   }
 
@@ -93,9 +88,9 @@ export default async function phase2({ root, config, L }) {
   if (missingScorpion.length > 0) {
     L.fail(`missing scorpion rig file(s): ${missingScorpion.join(', ')}`);
   } else {
-    const sc = run(root, 'npx', ['vitest', 'run', 'src/creatures/scorpion.test.ts']);
+    const sc = run(root, 'npx', ['vitest', 'run', 'src/creatures/scorpion.test.ts'], GATE_LONG_TIMEOUT_MS);
     if (sc.code === 0) L.pass('scorpion rig checks green (all actions, no foot slide, leg reach, and tick determinism)');
-    else L.fail(`scorpion rig checks failed (exit ${sc.code})`);
+    else L.fail(formatRunFailure('scorpion rig checks', sc));
   }
 
   // 5. parts/PARTS.json and parts/judged-views.json registered against config/showcase.json
@@ -125,18 +120,18 @@ export default async function phase2({ root, config, L }) {
   }
 
   // 6. Production build and dist-check (including shipped THIRD-PARTY-NOTICES.txt)
-  const b = run(root, 'npm', ['run', 'build']);
+  const b = run(root, 'npm', ['run', 'build'], GATE_LONG_TIMEOUT_MS);
   if (b.code === 0 && existsSync(join(root, 'dist/index.html'))) {
     L.pass('npm run build green (dist/ built cleanly)');
   } else {
-    L.fail(`npm run build failed (exit ${b.code})`);
+    L.fail(formatRunFailure('npm run build', b));
   }
 
   const dc = run(root, 'npm', ['run', 'dist-check']);
   if (dc.code === 0) {
     L.pass('npm run dist-check green (no forbidden strings, allowed hosts only, valid THIRD-PARTY-NOTICES.txt)');
   } else {
-    L.fail(`npm run dist-check failed (exit ${dc.code})`);
+    L.fail(formatRunFailure('npm run dist-check', dc));
   }
 
   // 7. Row 1 sound test ledger and records present

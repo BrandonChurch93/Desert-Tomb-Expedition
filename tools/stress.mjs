@@ -113,6 +113,7 @@ try {
 
   const report = baseRecord({
     what: 'npm run stress',
+    codeHash: session.code,
     commandLine:
       'npm run stress' + (process.argv.length > 2 ? ' -- ' + process.argv.slice(2).join(' ') : ''),
     scene: SCENE,
@@ -144,7 +145,7 @@ try {
   const outPath = join(dir, 'stress.json');
   writeJson(outPath, report);
   console.log(
-    `HEAVIEST  ${heaviest.id} (${heaviest.label}): ${heaviest.secondsPerFrame.toFixed(3)} s/frame (mean ${meanSeconds.toFixed(3)} s/frame, min ${minSeconds.toFixed(3)} s/frame) -> ${outPath}`,
+    `HEAVIEST  ${heaviest.id} (${heaviest.label}): ${heaviest.secondsPerFrame.toFixed(3)} s/frame (mean ${meanSeconds.toFixed(3)} s/frame, min ${minSeconds.toFixed(3)} s/frame) code=${session.code} -> ${outPath}`,
   );
 } finally {
   await session.close();
