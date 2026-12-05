@@ -25,13 +25,17 @@ export const KEYROOM_FORMS = {
   /** How far a spike may stand off its place in the row (m): rows stay rows. */
   spikeJitterM: 0.006,
   /** Look round 6: how far alternate rows stand to either side of the field's middle (m): a quarter of the 0.325 m spacing. */
-  spikeRowAsideM: 0.081,
+  spikeRowAsideM: 0.052,
+  /** Look round 10: how far each row stands aside (m), from the back row to the front: the rows step so that one lane runs down the kit's line of sight from the way in to the far wall's torch (keyroom.test.ts holds it). */
+  spikeRowsAsideM: [-0.016, 0.1, 0.008, -0.085, 0.03, -0.062] as readonly number[],
+  /** Look round 10 (the lead: six to eight sides serve): the sides of one spike; 9 triangles a side. */
+  spikeSides: 6,
   /** How far a spike may lean from plumb (radians): 2 degrees at most. */
   spikeTiltRad: 0,
   /** A spike's root across (m): an eighth of its mean length of 0.60 m, its socket collar a sixth (S07's spikes measure near a ninth; 0.13 stood beside S07 in clay as too stout). */
   // look round 7 (the lead: slender, lighter, no ring collars): a tenth of the mean length
   // look round 9 (the lead: thin cones with no roots; S07: thick spikes with a collar at the root)
-  spikeRootM: 0.092,
+  spikeRootM: 0.08,
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
   spikeCollarShare: 1.42,
   spikeCollarM: 0.075,
@@ -97,7 +101,12 @@ export const KEYROOM_FORMS = {
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its
    * underside, travel and hit test stay).
    */
-  pedestalDrawnM: [1.28, 1.28] as readonly [number, number],
+  // look round 10 (the lead's ruling: wider only where the walker's path does not come; its smallest clearance no
+  // less than the layout's own): the layout's left and front faces stay (the walk cuts the front left corner);
+  // the block grows to the right, short of the way out along x 0, and to the back.
+  pedestalDrawnM: [0.98, 1.1] as readonly [number, number],
+  /** Where the drawn block's middle stands from the layout's centre (x, z; m). */
+  pedestalDrawnOffsetM: [0.09, -0.15] as readonly [number, number],
   slabGrowUpM: 0.62,
   /** Web threads: radius (m). */
   threadRadiusM: 0.0016,
@@ -119,8 +128,10 @@ export const KEYROOM_FORMS = {
      * teeth stand on; over the teeth's tips they measure 1.0 and 0.625 (1 / (1 - toothShare)).
      */
     overTeeth: 1.25,
+    /** Look round 10 (the lead: fill the niche's height): across over the teeth (m), large and small: 0.89 and 0.51 of the niche's 1.4 m. */
+    acrossM: [1.25, 0.72] as readonly [number, number],
     toothShare: 0.2,
-    rimShare: 0.17,
+    rimShare: 0.2,
     hubShare: 0.3,
     bossShare: 0.19,
     axleShare: 0.09,
@@ -129,7 +140,7 @@ export const KEYROOM_FORMS = {
     bossThick: 1.9,
     axleThick: 2.4,
     /** Thickness of the rim (m): large, small. */
-    thickM: [0.14, 0.11] as readonly [number, number],
+    thickM: [0.18, 0.14] as readonly [number, number],
     /** Windows between the spokes: large, small. */
     windows: [6, 6] as readonly [number, number],
     /**
@@ -137,10 +148,10 @@ export const KEYROOM_FORMS = {
      * jamb, and the small one before it, farther in: the unit's earlier places (spec.ts, which the mechanism
      * layer's model follows) mirrored about z -68.96. Heights and depths into the wall are unchanged.
      */
-    largeCenter: [-2.9, -2.02, -68.74] as readonly [number, number, number],
-    smallCenter: [-2.755, -2.14, -69.18] as readonly [number, number, number],
+    largeCenter: [-2.9, -2.0, -68.7] as readonly [number, number, number],
+    smallCenter: [-2.73, -2.335, -69.135] as readonly [number, number, number],
     /** The chain hangs before the gears (x, m): before the small gear's face. */
-    chainX: -2.665,
+    chainX: -2.64,
   },
   /**
    * The key's ring of rays, given depth (look round 3): a round ring and twelve pointed rays standing higher

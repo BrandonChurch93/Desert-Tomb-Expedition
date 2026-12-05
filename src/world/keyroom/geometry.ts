@@ -594,7 +594,7 @@ export function buildKeyroomGeometry(
         flatTop: true,
         flatBottom: true,
       }),
-      matrix: makeTransform(0, 0.5, 0),
+      matrix: makeTransform(KEYROOM_FORMS.pedestalDrawnOffsetM[0], 0.5, KEYROOM_FORMS.pedestalDrawnOffsetM[1]),
     },
   ];
   const pedStoneMesh = registerMesh(
@@ -745,7 +745,7 @@ export function buildKeyroomGeometry(
   // Verdigris-patinated bronze spikes, 9 x 5 (InstancedMesh = 1 draw call)
   const spikeStream = rng.stream('keyroom.spikes');
   // Long thin spikes in rows as S07 shows them: a short plain socket, a long shank and a drawn point
-  const spikeUnitParts: GeometryPart[] = createSocketSpikeParts(14);
+  const spikeUnitParts: GeometryPart[] = createSocketSpikeParts(KEYROOM_FORMS.spikeSides);
   const spikeGeo = mergeGeometryParts(spikeUnitParts);
   // cast, not turned: the round wanders a little (the same casting, turned differently on each spike)
   {
@@ -824,7 +824,7 @@ export function buildKeyroomGeometry(
       // look round 6: alternate rows stand a quarter of a spacing to either side (rows half a spacing apart, as
       // spikes are set), so lanes run through the field on the slant: the kit's line of sight from the way in
       // to the far wall's torch runs down one of them (keyroom.test.ts holds it)
-      const aside = (r % 2 === 0 ? -1 : 1) * KEYROOM_FORMS.spikeRowAsideM;
+      const aside = KEYROOM_FORMS.spikeRowsAsideM[r] ?? (r % 2 === 0 ? -1 : 1) * KEYROOM_FORMS.spikeRowAsideM;
       const m = makeTransform(vx * fieldW + aside + jx, 0, vz * fieldD + jz, tiltX, yaw, tiltZ, 1, len, 1);
       spikesInstanced.setMatrixAt(spikeIdx++, m);
     }
@@ -840,7 +840,7 @@ export function buildKeyroomGeometry(
   // heavy castings (look round 3): thick rims, deep square teeth, a hub with a boss
   const largeGearGeo = paintBronze(
     mergeGeometryParts(
-      createCastGearParts(KEYROOM_GEAR_RECESS.largeGearDiameter * KEYROOM_FORMS.gear.overTeeth, KEYROOM_FORMS.gear.thickM[0], tierCfg.gearTeethLarge, KEYROOM_FORMS.gear.windows[0]),
+      createCastGearParts(KEYROOM_FORMS.gear.acrossM[0], KEYROOM_FORMS.gear.thickM[0], tierCfg.gearTeethLarge, KEYROOM_FORMS.gear.windows[0]),
     ),
     141,
     7,
@@ -857,7 +857,7 @@ export function buildKeyroomGeometry(
 
   const smallGearGeo = paintBronze(
     mergeGeometryParts(
-      createCastGearParts(KEYROOM_GEAR_RECESS.smallGearDiameter * KEYROOM_FORMS.gear.overTeeth, KEYROOM_FORMS.gear.thickM[1], tierCfg.gearTeethSmall, KEYROOM_FORMS.gear.windows[1]),
+      createCastGearParts(KEYROOM_FORMS.gear.acrossM[1], KEYROOM_FORMS.gear.thickM[1], tierCfg.gearTeethSmall, KEYROOM_FORMS.gear.windows[1]),
     ),
     151,
     7,
@@ -1126,7 +1126,7 @@ export function buildKeyroomGeometry(
     const rx = rubbleStream.range(KEYROOM_BOUNDS.min[0] + 0.18, KEYROOM_BOUNDS.max[0] - 0.18);
     const rz = rubbleStream.range(KEYROOM_BOUNDS.min[2] + 0.18, KEYROOM_BOUNDS.max[2] - 0.18);
     // Keep clear of pedestal core
-    if (Math.abs(rx - KEYROOM_PEDESTAL.center[0]) < KEYROOM_FORMS.pedestalDrawnM[0] / 2 + 0.1 && Math.abs(rz - KEYROOM_PEDESTAL.center[2]) < KEYROOM_FORMS.pedestalDrawnM[1] / 2 + 0.1) {
+    if (Math.abs(rx - KEYROOM_PEDESTAL.center[0] - KEYROOM_FORMS.pedestalDrawnOffsetM[0]) < KEYROOM_FORMS.pedestalDrawnM[0] / 2 + 0.1 && Math.abs(rz - KEYROOM_PEDESTAL.center[2] - KEYROOM_FORMS.pedestalDrawnOffsetM[1]) < KEYROOM_FORMS.pedestalDrawnM[1] / 2 + 0.1) {
       continue;
     }
     // look round 3: chips lie at the wall feet only, and small; none out on the open floor
