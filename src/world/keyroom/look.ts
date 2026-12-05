@@ -72,7 +72,7 @@ export const KEYROOM_LOOK = {
   // look round 15 (the lead: drawn dark joints; 0x201910 drew orange lines in the slab's shadow): the joints now stand in the slab's and the bank's
   // shadow as the stone does (index.ts), so they can be nearer the stone's own colour: 0x1a1510 before
   // (0x2a1f15, shaded, drew black lines: a joint in the stone's own shade wants about two fifths of the stone's colour)
-  jointTint: 0x54452f,
+  jointTint: 0x625036,
   // look round 14: 0x2a1f15 tried: the joints drew as orange lines by the fires (they take no shade); kept
   /** Dust lying in the floor's joints (S07): paler than the flags. */
   floorDustTint: 0x130e09, // look round 15 (shaded with the flags, 0x1e160e drew no joint at all): about half the dusty flag's colour
@@ -252,18 +252,18 @@ export const KEYROOM_LOOK = {
   // look round 15 (the lead: bright green cones with flat shading; S07: dark teal metal with a narrow sheen): [0.1, 0.45, 0.86] and [0.3, 0.8, 1.1] before
   // second pass ([0.06, 0.27, 0.45], [0.22, 0.52, 0.66]: the bank's green share fell to 4.6 % against S07's 14.0)
   // third pass (the back rows drew black, lit half L 30.7 against S07's 59.1): greyer and fuller, less blue; the metal's share back down
-  spikeVerdigrisLinear: [0.24, 0.6, 0.7] as readonly [number, number, number],
-  spikeStreakLinear: [0.55, 1.0, 1.05] as readonly [number, number, number],
+  spikeVerdigrisLinear: [0.15, 0.48, 0.66] as readonly [number, number, number],
+  spikeStreakLinear: [0.4, 0.82, 0.95] as readonly [number, number, number],
   /** Look round 15: the gears' and the other made bronze's crust and streaks, apart from the spikes' (they shared them, and the niche's near-black share rose from 45.4 to 69.2 % when the spikes went dark; S07's gears: L 32.2, green 3.0 % of the niche's box): greyer, paler. */
-  gearVerdigrisLinear: [0.6, 1.0, 1.2] as readonly [number, number, number],
-  gearStreakLinear: [1.1, 1.6, 1.7] as readonly [number, number, number],
+  gearVerdigrisLinear: [0.38, 0.64, 0.76] as readonly [number, number, number],
+  gearStreakLinear: [0.72, 1.05, 1.12] as readonly [number, number, number],
   /** Look round 13 (the lead: rusty streaks and pale sharp tips, as S07 shows): the rust and the point's colour (over the bronze sheet). */
   spikeRustLinear: [0.34, 0.15, 0.05] as readonly [number, number, number],
   spikeTipLinear: [0.3, 0.55, 0.7] as readonly [number, number, number],
   // look round 10 (S07: a small bright highlight down each lit side)
   spikeRoughness: 0.28, // look round 15: 0.33 before
   /** Look round 10 (S07: dark needles with a bright line down the lit side): bronze under its crust, so its body is dark and its sheen carries the light. */
-  spikeMetalness: 0.42, // look round 15: 0.5 before (0.72 and 0.6 tried: the rows turned from the fire drew black)
+  spikeMetalness: 0.5, // look round 15: 0.5 before (0.72 and 0.6 tried: the rows turned from the fire drew black)
   /**
    * Look round 4. The bank of spikes stops the fires' light as a thing in the room does (the scene draws no shadow
    * maps): the dense part of the bank is taken as a box under the slab (this deep, set in this far from the
@@ -905,7 +905,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn103';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn106';
   material.needsUpdate = true;
 }
 
@@ -1044,6 +1044,6 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_62';
+  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_63';
   material.needsUpdate = true;
 }
