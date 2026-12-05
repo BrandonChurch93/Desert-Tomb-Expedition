@@ -325,7 +325,12 @@ o_new[:, 1] += 255 * HAMMER_ROUGH * (0.35 - worn)
 log['hammer'] = {'blows': int(len(blows)), 'pitch_m': HAMMER_PITCH, 'dish_radius_m': HAMMER_R, 'depth_m': HAMMER_DEPTH, 'on_face': HAMMER_ON_FACE, 'steepest_deg': float(np.degrees(np.arctan(2 * HAMMER_DEPTH / HAMMER_R)))}
 # round 11: the brow's cut line reads dark from far off (T-D: a cut brow line)
 bz_, bdy_, eh_ = g['brow_z'] * s, g['brow_dy'] * s, g['eye_half'] * s
-e5 = prims[5]['POSITION']
+e5 = prims[5]['POSITION'].astype(np.float64).copy()
+# round 13: the eyes were moved to T-D's row and made longer (shape_king1.py); the old iris discs, which only mark where each eye lies, stayed at the
+# old row, so the brow's line was laid 64 mm too high and no eye's ball was found. Each mark is set on its eye's own middle as built.
+for e_ in json.load(open(WORK + '/geom_log.json'))['eyes']:
+    me5 = np.sign(e5[:, 2] - float(g['cz'])) == e_['side']
+    e5[me5, 1:] += np.array(e_['middle'][1:]) - e5[me5, 1:].mean(0)
 brow_w = np.zeros(len(Pg))
 for sgn in (-1, 1):
     ecm = e5[np.sign(e5[:, 2] - float(g['cz'])) == sgn].mean(0)
@@ -341,7 +346,7 @@ orm[rows[metal], cols[metal]] = np.clip(o_new[metal], 0, 255).astype(np.uint8)
 gold_srgb = np.median(a[metal], 0)
 rows_gold, cols_gold, metal_gold = rows, cols, metal
 # the face is all gold, as T-D's: the painted eyes go (the lashes' strips are taken off in shape_king1.py)
-er, ec, ev, _ = raster(prims[5]['TEXCOORD_0'], prims[5]['I'], prims[5]['POSITION'], RES, expand=2.0)
+er, ec, ev, _ = raster(prims[5]['TEXCOORD_0'], prims[5]['I'], e5.astype(np.float32), RES, expand=2.0)
 # each eye is a ball (a small part of the gold figure) with a disc before it (the old iris): the disc drew darker and matt and read as an open eye's iris.
 # Ball and disc are one gold lid now, with one soft brown line across where the lids meet.
 gw_ = wid[gold['I']]
@@ -350,9 +355,9 @@ tlab = labw[gw_[:, 0]]
 ball_t = np.zeros(len(gold['I']), bool)
 eye_c = {}
 for sgn in (-1, 1):
-    me = np.sign(prims[5]['POSITION'][:, 2] - float(g['cz'])) == sgn
-    eye_c[sgn] = prims[5]['POSITION'][me].mean(0)
-    near_e = np.linalg.norm(G[gold['I']] - eye_c[sgn][None, None], axis=2).max(1) < 0.06
+    me = np.sign(e5[:, 2] - float(g['cz'])) == sgn
+    eye_c[sgn] = e5[me].mean(0)
+    near_e = np.linalg.norm(G[gold['I']] - eye_c[sgn][None, None], axis=2).max(1) < 0.09       # round 13: the eyes are longer (0.06 m missed the ball's ends, so no eye was painted)
     for l_ in np.unique(tlab[near_e]):
         if (tlab == l_).sum() < 400 and near_e[tlab == l_].all():
             ball_t |= tlab == l_
