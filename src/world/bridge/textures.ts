@@ -288,9 +288,9 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
         tooling -
         grime);
     // Warm-neutral sandstone (reads warm tan under incandescent firelight without over-saturating orange, S06)
-    out[0] = 156 * shade + (micro - 0.5) * 7;
-    out[1] = 150 * shade + (micro - 0.5) * 6;
-    out[2] = 142 * shade + (micro - 0.5) * 5;
+    out[0] = 148 * shade + (micro - 0.5) * 7;
+    out[1] = 142 * shade + (micro - 0.5) * 6;
+    out[2] = 134 * shade + (micro - 0.5) * 5;
     return {
       roughness: 0.88 + (1 - grain) * 0.08,
       height: Math.max(

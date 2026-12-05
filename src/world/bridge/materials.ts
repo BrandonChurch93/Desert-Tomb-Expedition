@@ -229,7 +229,7 @@ export function createBridgeMaterials(
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
+      blending: isCore ? THREE.AdditiveBlending : THREE.NormalBlending,
       uniforms: {
         uTime: { value: 0 },
       },
@@ -245,14 +245,14 @@ export function createBridgeMaterials(
                        + 0.05 * cos(y * 18.0 - vWorldPos.z * 8.0 - uTime * 11.0) * y;
             float x = (vUv.x - 0.5 + turb) * 2.0;
             // Bright yellow-white base low in the bronze bowl tapering quickly into vivid orange (S06 — never a tall pale blob!)
-            float halfW = mix(0.76, 0.05, pow(y, 1.05)) * (0.85 + 0.15 * sin(y * 14.0 + vWorldPos.z * 9.0 - uTime * 9.2));
+            float halfW = mix(0.76, 0.06, pow(y, 1.05)) * (0.85 + 0.15 * sin(y * 14.0 + vWorldPos.z * 9.0 - uTime * 9.2));
             float dist = abs(x) / max(0.04, halfW);
-            float core = exp(-dist * dist * 3.4) * smoothstep(0.0, 0.12, y) * smoothstep(0.72, 0.18, y);
+            float core = exp(-dist * dist * 3.2) * smoothstep(0.0, 0.10, y) * smoothstep(0.74, 0.16, y);
             if (core < 0.015) discard;
-            vec3 yellowWhite = vec3(2.85, 2.48, 1.48);
-            vec3 vividOrange = vec3(2.15, 0.68, 0.04);
-            vec3 col = mix(vividOrange, yellowWhite, smoothstep(0.24, 0.78, core) * smoothstep(0.58, 0.08, y));
-            gl_FragColor = vec4(col * core * 0.92, core * 0.92);
+            vec3 yellowWhite = vec3(3.10, 2.72, 1.65);
+            vec3 vividOrange = vec3(2.20, 0.72, 0.05);
+            vec3 col = mix(vividOrange, yellowWhite, smoothstep(0.20, 0.72, core) * smoothstep(0.62, 0.06, y));
+            gl_FragColor = vec4(col * core * 0.96, core * 0.96);
           }
         `
         : /* glsl */ `
@@ -261,24 +261,24 @@ export function createBridgeMaterials(
           varying vec3 vWorldPos;
           void main() {
             float y = vUv.y;
-            float sway = 0.18 * sin(y * 7.2 + vWorldPos.x * 4.5 - uTime * 6.4) * y
-                       + 0.09 * cos(y * 16.0 - vWorldPos.z * 7.2 - uTime * 10.4) * y;
+            float sway = 0.19 * sin(y * 7.4 + vWorldPos.x * 4.5 - uTime * 6.4) * y
+                       + 0.09 * cos(y * 16.5 - vWorldPos.z * 7.2 - uTime * 10.4) * y;
             float x = (vUv.x - 0.5 + sway) * 2.0;
             // Crisp vivid orange licking tongues with serrated split tips (S06: 10.5-12.5% frame height, vivid orange)
             float lick = 0.68 + 0.30 * sin(y * 15.0 + vWorldPos.x * 8.0 - uTime * 8.4)
                               + 0.18 * cos(y * 26.0 + vWorldPos.z * 11.0 - uTime * 12.1);
-            float halfW = mix(0.80, 0.04, pow(y, 0.94)) * lick;
+            float halfW = mix(0.82, 0.04, pow(y, 0.92)) * lick;
             float dist = abs(x) / max(0.04, halfW);
-            float body = exp(-dist * dist * 2.65) * smoothstep(0.0, 0.04, y) * smoothstep(0.98, 0.16, y);
-            float tongues = 0.52 + 0.48 * sin(x * 11.5 + y * 22.0 - uTime * 9.0 + vWorldPos.x * 3.0);
-            float alpha = body * tongues * 0.72;
-            if (alpha < 0.015) discard;
-            vec3 baseGold = vec3(2.15, 1.05, 0.08);
-            vec3 midOrange = vec3(1.85, 0.44, 0.02);
-            vec3 tipAmber = vec3(1.15, 0.14, 0.004);
-            vec3 col = mix(baseGold, midOrange, smoothstep(0.05, 0.36, y));
-            col = mix(col, tipAmber, smoothstep(0.36, 0.88, y));
-            gl_FragColor = vec4(col * alpha, alpha);
+            float body = exp(-dist * dist * 2.45) * smoothstep(0.0, 0.04, y) * smoothstep(0.98, 0.14, y);
+            float tongues = 0.48 + 0.52 * sin(x * 11.5 + y * 22.0 - uTime * 9.0 + vWorldPos.x * 3.0);
+            float alpha = clamp(body * tongues * 1.15, 0.0, 0.96);
+            if (alpha < 0.02) discard;
+            vec3 baseGold = vec3(2.35, 1.35, 0.14);
+            vec3 midOrange = vec3(2.05, 0.52, 0.03);
+            vec3 tipAmber = vec3(1.35, 0.18, 0.005);
+            vec3 col = mix(baseGold, midOrange, smoothstep(0.06, 0.38, y));
+            col = mix(col, tipAmber, smoothstep(0.38, 0.90, y));
+            gl_FragColor = vec4(col, alpha);
           }
         `,
     });
