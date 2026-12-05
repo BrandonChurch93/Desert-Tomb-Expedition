@@ -341,20 +341,22 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const darkPatch = mottling < 0.46 ? ((0.46 - mottling) / 0.46) * 0.24 : 0.0;
     const pitSpeck = grit < 0.26 ? ((0.26 - grit) / 0.26) * 0.22 : 0.0;
 
-    // Subtle hairline cracks & worn scuffs across grey-brown limestone slabs (S06)
+    // Weathered slab fractures, dark cracks & worn gouges across grey-brown limestone slabs (Item E, S06)
     let paleScuff = 0.0;
     let crackDark = 0.0;
     let gougeDepth = 0.0;
     const gouges: ReadonlyArray<readonly [number, number, number, number, number]> = [
       // [cx, cy, len, angleRad, halfW]
-      [0.34, 0.28, 0.22, 0.22, 0.011],
-      [0.42, 0.33, 0.16, -0.35, 0.010],
-      [0.38, 0.36, 0.14, 0.48, 0.009],
-      [0.64, 0.58, 0.20, -0.28, 0.011],
-      [0.58, 0.63, 0.16, 0.32, 0.010],
-      [0.68, 0.65, 0.14, -0.55, 0.009],
-      [0.26, 0.72, 0.18, 0.18, 0.010],
-      [0.74, 0.24, 0.16, -0.42, 0.010],
+      [0.34, 0.28, 0.38, 0.22, 0.015],
+      [0.44, 0.35, 0.28, -0.35, 0.013],
+      [0.36, 0.42, 0.22, 0.58, 0.011],
+      [0.64, 0.58, 0.36, -0.28, 0.015],
+      [0.56, 0.65, 0.26, 0.38, 0.013],
+      [0.70, 0.68, 0.22, -0.62, 0.011],
+      [0.24, 0.74, 0.30, 0.18, 0.013],
+      [0.76, 0.22, 0.28, -0.44, 0.013],
+      [0.50, 0.16, 0.34, 0.08, 0.014],
+      [0.48, 0.84, 0.32, -0.14, 0.014],
     ];
     for (const [cx, cy, len, ang, hw] of gouges) {
       const dx = u - cx;
@@ -362,34 +364,34 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       const ca = Math.cos(ang);
       const sa = Math.sin(ang);
       const along = dx * ca + dy * sa;
-      const crook = Math.sin(along * 40.0 + cx * 19.0) * 0.005 + (fine - 0.5) * 0.004;
+      const crook = Math.sin(along * 34.0 + cx * 19.0) * 0.008 + (fine - 0.5) * 0.007;
       const perp = -dx * sa + dy * ca + crook;
       if (Math.abs(along) < len * 0.5 && Math.abs(perp) < hw) {
         const taper = 1 - Math.abs(along) / (len * 0.5);
-        const f = (1 - Math.abs(perp) / hw) * Math.min(1, taper * 2.2);
-        gougeDepth = Math.max(gougeDepth, f * 0.24);
-        crackDark = Math.max(crackDark, f * 0.26);
-        paleScuff = Math.max(paleScuff, f * 0.03);
+        const f = (1 - Math.abs(perp) / hw) * Math.min(1, taper * 2.4);
+        gougeDepth = Math.max(gougeDepth, f * 0.42);
+        crackDark = Math.max(crackDark, f * 0.58);
+        paleScuff = Math.max(paleScuff, f * 0.02);
       }
     }
 
     if (isEdge) {
-      out[0] = 74 + grain * 14;
-      out[1] = 66 + grain * 12;
-      out[2] = 56 + grain * 10;
-      return { roughness: 0.96, height: 0.32 + grit * 0.05 };
+      out[0] = 68 + grain * 14;
+      out[1] = 60 + grain * 12;
+      out[2] = 52 + grain * 10;
+      return { roughness: 0.96, height: 0.28 + grit * 0.05 };
     }
 
     const base =
-      0.98 +
-      (mottling - 0.5) * 0.28 +
-      (grain - 0.5) * 0.22 -
-      stain * 0.72 -
-      darkPatch * 0.62 -
-      pitSpeck * 0.55 -
-      crackDark * 0.65 -
-      edgeShadow * 0.88 +
-      paleScuff * 0.4;
+      1.01 +
+      (mottling - 0.5) * 0.30 +
+      (grain - 0.5) * 0.24 -
+      stain * 0.76 -
+      darkPatch * 0.64 -
+      pitSpeck * 0.62 -
+      crackDark * 0.88 -
+      edgeShadow * 0.92 +
+      paleScuff * 0.35;
     // Worn dusty grey-brown limestone slabs (NOT pale cream — S06: D1 L~48.5 C~19, D2 L~61.3 C~21.8)
     out[0] = 152 * base + (fine - 0.5) * 14;
     out[1] = 146 * base + (fine - 0.5) * 14;
@@ -524,59 +526,60 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       return { roughness: 0.56 + micro * 0.14, height: 0.46 + grain * 0.14 };
     }
 
-    // Prominent round burnished antique gold hub boss (Item C, S06)
+    // Prominent round burnished antique gold hub boss (Item A, S06)
     const isSunHub = rad < 0.25 && dy >= 0;
     if (isSunHub) {
       const bevel = Math.min(1, rad / 0.25);
       const collarRing = rad > 0.232 ? 1.0 : 0.0;
-      const dome = (1.12 - bevel * 0.18 - collarRing * 0.42) * (0.94 + grain * 0.10);
-      out[0] = 248 * dome;
-      out[1] = 204 * dome;
-      out[2] = 88 * dome;
-      return { roughness: 0.22 + grain * 0.06 + collarRing * 0.22, height: collarRing > 0 ? 0.34 : 0.92 - bevel * 0.10 };
+      const dome = (1.14 - bevel * 0.16 - collarRing * 0.48) * (0.94 + grain * 0.10);
+      out[0] = 250 * dome;
+      out[1] = 208 * dome;
+      out[2] = 104 * dome;
+      return { roughness: 0.24 + grain * 0.06 + collarRing * 0.24, height: collarRing > 0 ? 0.30 : 0.94 - bevel * 0.10 };
     }
 
-    // Bright fire-catching honed cutting rim along outer crescent (Item C, S06)
-    const isCuttingEdge = rad > 0.925 && dy > 0.03;
+    // Narrow bright honed metallic cutting rim along the bottom curved cutting edge ONLY (Item A, S06 — NOT on upper horns or top edge)
+    const isCuttingEdge = rad > 0.935 && dy > 0.24;
     if (isCuttingEdge) {
-      const edgeT = Math.min(1, (rad - 0.925) / 0.075);
-      const isHonedLine = rad > 0.955 ? Math.min(1, (rad - 0.955) / 0.045) : 0.0;
-      const polish = 0.68 + edgeT * 0.20 + isHonedLine * 0.24 + (micro - 0.5) * 0.04;
-      out[0] = 208 * polish;
-      out[1] = 184 * polish;
-      out[2] = 132 * polish;
-      return { roughness: 0.44 - isHonedLine * 0.06 + micro * 0.04, height: 0.82 - edgeT * 0.14 };
+      const edgeT = Math.min(1, (rad - 0.935) / 0.065);
+      const isHonedLine = rad > 0.962 ? Math.min(1, (rad - 0.962) / 0.038) : 0.0;
+      const hornFade = Math.min(1, (dy - 0.24) / 0.18);
+      const polish = (0.62 + edgeT * 0.22 + isHonedLine * 0.24 + (micro - 0.5) * 0.04) * (0.45 + 0.55 * hornFade);
+      out[0] = 216 * polish;
+      out[1] = 198 * polish;
+      out[2] = 158 * polish;
+      return { roughness: 0.42 - isHonedLine * 0.06 + micro * 0.04, height: 0.84 - edgeT * 0.14 };
     }
 
-    // High-contrast dark oxidized bronze ground with bright raised gold sunburst rays catching the fire (Item C, S06)
+    // Dark oxidized aged bronze ground with crisp raised brighter gold sunburst rays (Item A, S06)
     const rayCount = 15;
     const rayPhase = ((ang / Math.PI) * rayCount) % 1.0;
-    const inRayBand = rad >= 0.25 && rad <= 0.925 && dy > 0.03;
-    // Raised broad gold ray ribs (centered at rayPhase = 0.5) separated by dark oxidized bronze channels
+    const inRayBand = rad >= 0.25 && rad <= 0.935 && dy > 0.04;
+    // Crisp narrower raised gold ray ribs (centered at rayPhase = 0.5) over wide dark aged bronze ground
     const distFromRayCenter = Math.abs(rayPhase - 0.5) * 2.0;
-    const rayWidth = Math.max(0.18, 0.34 * (1.0 - (rad - 0.25) * 0.30));
-    const raisedRay = inRayBand && distFromRayCenter < rayWidth ? Math.pow(1.0 - distFromRayCenter / rayWidth, 0.72) : 0.0;
-    const darkChannel = inRayBand && distFromRayCenter > rayWidth ? Math.min(1.0, (distFromRayCenter - rayWidth) / 0.24) : 0.0;
+    const rayWidth = Math.max(0.13, 0.25 * (1.0 - (rad - 0.25) * 0.34));
+    const raisedRay = inRayBand && distFromRayCenter < rayWidth ? Math.pow(1.0 - distFromRayCenter / rayWidth, 0.78) : 0.0;
+    const darkChannel = inRayBand && distFromRayCenter > rayWidth ? Math.min(1.0, (distFromRayCenter - rayWidth) / 0.20) : 0.0;
 
-    // Dark oxidized bronze ground (L* p10 ~8) vs bright raised gold rays (L* p90 ~59) -> spread ~51 matching S06
+    // Deep dark aged bronze ground (low chroma, NOT orange!) vs raised bright gold rays -> matches S06 C* ~29, spread ~51
     const dent = micro < 0.14 && grain < 0.44 ? (0.14 - micro) * 0.9 : 0.0;
-    const patinaVar = 0.85 + grain * 0.20 - dent * 0.10;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.44) * 0.24;
-    const k = patinaVar * edgeDark * (1.0 - darkChannel * 0.18);
+    const patinaVar = 0.84 + grain * 0.22 - dent * 0.12;
+    const edgeDark = 1.0 - Math.max(0, rad - 0.46) * 0.22;
+    const k = patinaVar * edgeDark * (1.0 - darkChannel * 0.22);
 
-    const baseR = 124 * k;
-    const baseG = 98 * k;
-    const baseB = 60 * k;
-    const rayR = 228 * (0.94 + grain * 0.06);
-    const rayG = 184 * (0.94 + grain * 0.06);
-    const rayB = 88 * (0.94 + micro * 0.06);
-    const rayMix = Math.min(1.0, raisedRay * 0.92);
+    const baseR = 60 * k;
+    const baseG = 52 * k;
+    const baseB = 40 * k;
+    const rayR = 238 * (0.94 + grain * 0.06);
+    const rayG = 198 * (0.94 + grain * 0.06);
+    const rayB = 104 * (0.94 + micro * 0.06);
+    const rayMix = Math.min(1.0, raisedRay * 0.96);
     out[0] = baseR * (1 - rayMix) + rayR * rayMix;
     out[1] = baseG * (1 - rayMix) + rayG * rayMix;
     out[2] = baseB * (1 - rayMix) + rayB * rayMix;
     return {
-      roughness: (0.58 + micro * 0.08 + dent * 0.06) * (1 - rayMix) + 0.32 * rayMix,
-      height: 0.42 + grain * 0.06 + raisedRay * 0.34 - darkChannel * 0.10 - dent * 0.06,
+      roughness: (0.66 + micro * 0.08 + dent * 0.06) * (1 - rayMix) + 0.30 * rayMix,
+      height: 0.38 + grain * 0.06 + raisedRay * 0.42 - darkChannel * 0.12 - dent * 0.06,
     };
   });
   bladeBronze.map.flipY = false;

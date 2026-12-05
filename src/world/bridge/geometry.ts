@@ -720,14 +720,13 @@ export function buildBridgeGeometry(
         const vx = posAttr.getX(i);
         const vy = posAttr.getY(i);
         const vz = posAttr.getZ(i);
-        // Chasm walls plunge steeply into pure black below the ledge brink, keeping faint stone courses visible on the left pit face under the ledge (Item E, S06)
-        const leftPitCourse = vx < -2.40 && vy < -3.50 && vy > -4.60 ? 0.06 * Math.max(0, (vy + 4.60) / 1.10) : 0;
+        // Chasm walls plunge steeply into pure black below the ledge brink so pit walls stay near-black (Item D, S06)
         const pitFactor =
-          vy >= -2.90
+          vy >= -3.05
             ? 1.0
-            : vy <= -3.85
-              ? Math.max(0.001, leftPitCourse)
-              : Math.max(leftPitCourse, 0.001 + 0.999 * Math.pow((vy - -3.85) / 0.95, 2.25));
+            : vy <= -3.72
+              ? 0.001
+              : 0.001 + 0.999 * Math.pow((vy - -3.72) / 0.67, 2.6);
         // Smooth gentle upper fade (never crushes Wall_L_above; lets fires' own distance falloff shape the upper sandstone — Item A, S06)
         const topFactor =
           vy <= 0.25
@@ -766,13 +765,19 @@ export function buildBridgeGeometry(
         const upperLeftLift = vx < -2.40 && vy > -0.45 && vz > -60.2 ? 1.29 : 1.0;
         const rightWallLift = vx > 2.40 && vy > -1.20 ? 1.26 : vx > 2.40 ? 1.08 : 1.0;
         const f = pitFactor * topFactor * nearFactor * farLeftDamp * nearLowDark * firePool * sootPlume * nearJambDark * upperLeftLift * rightWallLift;
-        // Height-weighted cool shadow: lower near walls stay cool/dark (side fifths C* ~15, <L*20 ~50%), upper/mid walls stay warm sandstone (C* ~24.5, hue ~56, Item A)
+        // Height-weighted cool shadow: lower near walls & upper ceiling zone stay cooler (Top quarter C* <= 27.4, Item E),
+        // while far-right fire-adjacent wall stays warmly fire-lit (Item C & F: W_far_R C* toward 45.35)
         const upperWarmMask = vy > -0.40 ? Math.max(0.70, 1.0 - Math.min(1, (vy + 0.40) / 1.4) * 0.30) : 1.0;
-        const shadeCool = Math.min(1.48, Math.pow(nearT, 0.52) * 1.42 * upperWarmMask + (vy < -1.80 ? 0.42 : 0));
-        const inPitZone = vy < -2.70;
-        const rMul = inPitZone ? 0.12 : Math.max(0.22, 1.03 - shadeCool * 0.63);
-        const gMul = inPitZone ? 0.54 : Math.max(0.46, 0.90 - shadeCool * 0.24);
-        const bMul = inPitZone ? 1.94 : 0.84 + shadeCool * 1.54;
+        const topQuarterCool = vy > 0.45 ? Math.min(0.46, (vy - 0.45) * 0.24) : 0;
+        const farRightWarm = vx > 2.40 && vz < -59.5 && vy > -2.50 && vy < 0.20 ? 0.22 * Math.min(1, (-59.5 - vz) / 2.5) : 0;
+        const shadeCool = Math.max(
+          0,
+          Math.min(1.56, Math.pow(nearT, 0.52) * 1.42 * upperWarmMask + (vy < -1.80 ? 0.42 : 0) + topQuarterCool - farRightWarm),
+        );
+        const inPitZone = vy < -2.95;
+        const rMul = inPitZone ? 0.06 : Math.max(0.22, 1.03 - shadeCool * 0.63);
+        const gMul = inPitZone ? 0.38 : Math.max(0.46, 0.90 - shadeCool * 0.24);
+        const bMul = inPitZone ? 1.85 : 0.84 + shadeCool * 1.54;
         colors[i * 3] = Math.min(2.95, f * rMul);
         colors[i * 3 + 1] = Math.min(2.95, f * gMul);
         colors[i * 3 + 2] = Math.min(3.15, f * bMul);
@@ -904,12 +909,12 @@ export function buildBridgeGeometry(
       const pCol = new Float32Array(pPos.count * 3);
       for (let i = 0; i < pPos.count; i++) {
         const py = pPos.getY(i);
-        // Visible rough dark stone at y = -3.55..-5.60, plunging to pure black below y = -6.0; strong cool counter-tint keeps pit C* < 6 (Item E, S06)
-        const depthT = Math.max(0, Math.min(1, (-3.55 - py) / 2.45));
-        const f = 0.002 + 0.50 * Math.pow(1.0 - depthT, 2.3);
-        pCol[i * 3] = f * 0.18;
-        pCol[i * 3 + 1] = f * 0.58;
-        pCol[i * 3 + 2] = f * 1.52;
+        // Near-black pit walls with zero warm chroma (Item D, S06: Pit_L/R_clear L* <= 7.2, C* <= 6.6)
+        const depthT = Math.max(0, Math.min(1, (-3.55 - py) / 2.2));
+        const f = 0.002 + 0.12 * Math.pow(1.0 - depthT, 2.8);
+        pCol[i * 3] = f * 0.06;
+        pCol[i * 3 + 1] = f * 0.36;
+        pCol[i * 3 + 2] = f * 1.45;
       }
       geo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
     }
@@ -1032,12 +1037,12 @@ export function buildBridgeGeometry(
             ? 1.0 - 0.64 * Math.min(1, Math.abs(vx) / 2.5)
             : 1.0 - 0.20 * Math.min(1, Math.abs(vx) / 2.5)
           : 1.0;
-        const f = inGap ? 0.16 : isNear ? 2.75 * cornerDark : 0.98;
+        const f = inGap ? 0.14 : isNear ? 2.95 * cornerDark : 0.98;
         const leftCornerCool = isNear && vx < -1.2 ? 0.62 : 1.0;
-        // Warm-brown shadowed near ledge (Item D, S06: Ledge_near L* 34.3 +-3, hue 55 +-6)
-        lCol[i * 3] = f * (isNear ? 0.58 * leftCornerCool : 0.98);
-        lCol[i * 3 + 1] = f * (isNear ? 0.70 : 0.98);
-        lCol[i * 3 + 2] = f * (isNear ? 1.34 / leftCornerCool : 1.02);
+        // Cool-shadowed grey-brown near ledge countering warm firelight (Item E, S06: Ledge_near C* within 4 of 14.4, L* ~34, hue ~55)
+        lCol[i * 3] = f * (isNear ? 0.42 * leftCornerCool : 0.98);
+        lCol[i * 3 + 1] = f * (isNear ? 0.64 : 0.98);
+        lCol[i * 3 + 2] = f * (isNear ? 1.82 / leftCornerCool : 1.02);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
     }
@@ -1068,13 +1073,13 @@ export function buildBridgeGeometry(
       for (let i = 0; i < fPos.count; i++) {
         const fx = Math.abs(fPos.getX(i));
         const fy = fPos.getY(i);
-        // Darken inner doorway passage reveals; warm golden glow on upper far wall above sun disc (Item B, S06)
+        // Darken inner doorway passage reveals; warm golden far door wall lifting Top_middle toward S06's 61.6 / 30.8 (Item B)
         const inPassage = fx < 0.65 && fy < -1.22;
-        const upperWarm = fy > -0.40 ? Math.max(0.68, 1.05 - (fy + 0.40) * 0.06) : 0.86;
+        const upperWarm = fy > -0.60 ? Math.max(1.02, 1.52 - Math.max(0, fy + 0.60) * 0.08) : 1.18;
         const v = inPassage ? 0.12 : upperWarm;
-        fCol[i * 3] = v * (inPassage ? 1.0 : 1.12);
+        fCol[i * 3] = v * (inPassage ? 1.0 : 1.16);
         fCol[i * 3 + 1] = v * (inPassage ? 1.0 : 0.98);
-        fCol[i * 3 + 2] = v * (inPassage ? 1.0 : 0.76);
+        fCol[i * 3 + 2] = v * (inPassage ? 1.0 : 0.70);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(fCol, 3));
     }
@@ -1185,12 +1190,13 @@ export function buildBridgeGeometry(
         const gy = gPos.getY(i);
         const edgeX = Math.min(1, gx / 1.12);
         const edgeY = Math.min(1, Math.max(0, (gy - -1.8) / 2.2));
-        // Darken inner doorway lip slightly so overhead shaft never blows the doorway edge out to a white frame (S06)
-        const innerLip = gx < 0.76 && gy < -1.10 ? 0.64 : 1.0;
-        const vig = Math.max(0.54, (1.0 - 0.30 * edgeX * edgeX - 0.16 * edgeY) * innerLip);
-        gCol[i * 3] = vig;
-        gCol[i * 3 + 1] = vig * 0.94;
-        gCol[i * 3 + 2] = vig * 0.82;
+        // Darken inner doorway lip slightly; lift gilded sun disc & cornice so gold relief reads cleanly through soft light (Item B, S06)
+        const innerLip = gx < 0.76 && gy < -1.10 ? 0.68 : 1.0;
+        const sunLift = gy > -0.82 ? 1.32 : 1.08;
+        const vig = Math.max(0.68, (1.0 - 0.24 * edgeX * edgeX - 0.10 * edgeY) * innerLip) * sunLift;
+        gCol[i * 3] = vig * 1.08;
+        gCol[i * 3 + 1] = vig * 0.96;
+        gCol[i * 3 + 2] = vig * 0.74;
       }
       geo.setAttribute('color', new THREE.BufferAttribute(gCol, 3));
     }

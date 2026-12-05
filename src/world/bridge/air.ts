@@ -59,46 +59,45 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
     float borderY = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
 
     if (vKind < 0.5) {
-      // Kind 0: Soft fanning dusty rays streaming from above against DARK upper stone (NO straight vertical rectangle edge — Item B, S06)
+      // Kind 0: Soft broad warm dusty light spreading from above (Item B, S06: T1_slot ~59.8 L* / 24.9 C*, sun disc reads clearly)
       float cx = (vUv.x - 0.5) * 2.0;
       float down = 1.0 - vUv.y; // 0 at top, 1 at bottom
-      // Fan rays outward from an origin above the top centre so rays slant gently & never form a vertical rectangle
-      float fanCoord = cx / (0.48 + down * 0.72);
-      float fanEnv = exp(-(fanCoord * fanCoord) * 1.15);
-      // Distinct soft diagonal dusty sunbeam streaks reading against dark
-      float ray1 = pow(0.5 + 0.5 * sin(fanCoord * 7.5 + 0.4 + uSeed), 2.2);
-      float ray2 = pow(0.5 + 0.5 * cos(fanCoord * 13.0 - 0.9 - uSeed * 1.3), 2.4);
-      float dustRays = 0.34 + 0.44 * ray1 + 0.26 * ray2;
-      float rayEnvelope = smoothstep(0.06, 0.88, vUv.y) * fanEnv * dustRays;
-      // Gentle cutout right over the sun disc centre so the gold sun disc & rays stay sharp
-      float dSun = length(vec2((vUv.x - 0.5) * 2.4, (vUv.y - 0.54) * 2.4));
-      float sunClear = smoothstep(0.16, 0.58, dSun);
-      float hazeShape = clamp(rayEnvelope * (0.50 + 0.50 * sunClear), 0.0, 1.0);
-      vec3 lowCol = vec3(0.98, 0.72, 0.30);
-      vec3 highCol = vec3(1.00, 0.86, 0.46);
+      // Broad fan outward from above so light spreads softly across Top_middle without bleaching T1_slot
+      float fanCoord = cx / (0.68 + down * 0.92);
+      float fanEnv = exp(-(fanCoord * fanCoord) * 0.85);
+      // Soft diagonal dusty sunbeam streaks
+      float ray1 = pow(0.5 + 0.5 * sin(fanCoord * 6.5 + 0.4 + uSeed), 2.0);
+      float ray2 = pow(0.5 + 0.5 * cos(fanCoord * 11.5 - 0.9 - uSeed * 1.3), 2.2);
+      float dustRays = 0.42 + 0.36 * ray1 + 0.22 * ray2;
+      float rayEnvelope = smoothstep(0.06, 0.86, vUv.y) * fanEnv * dustRays;
+      // Clear cutout over the enlarged 3D gold sun disc so disc & rays read sharply through the light
+      float dSun = length(vec2((vUv.x - 0.5) * 2.6, (vUv.y - 0.48) * 2.4));
+      float sunClear = smoothstep(0.24, 0.66, dSun);
+      float hazeShape = clamp(rayEnvelope * (0.28 + 0.72 * sunClear), 0.0, 1.0);
+      vec3 lowCol = vec3(0.96, 0.78, 0.46);
+      vec3 highCol = vec3(0.98, 0.86, 0.58);
       vec3 col = mix(lowCol, highCol, smoothstep(0.14, 0.88, vUv.y));
-      // Soft feather well inside the card bounds so no straight edge ever appears
-      float softX = smoothstep(0.04, 0.38, vUv.x) * smoothstep(0.96, 0.62, vUv.x);
-      float alpha = hazeShape * softX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity * 1.58;
+      float softX = smoothstep(0.03, 0.32, vUv.x) * smoothstep(0.97, 0.68, vUv.x);
+      float alpha = hazeShape * softX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity * 0.72;
       if (alpha < 0.002) discard;
-      vec3 outRgb = min(col * alpha, vec3(0.68));
-      gl_FragColor = vec4(outRgb, min(alpha, 0.76));
+      vec3 outRgb = min(col * alpha, vec3(0.34));
+      gl_FragColor = vec4(outRgb, min(alpha, 0.48));
     } else if (vKind < 1.5) {
-      // Kind 1: Soft warm radial glow around each far fire bowl (S06)
+      // Kind 1: Warm radial firelight bloom around each far fire bowl lighting adjacent walls (Item C, S06)
       vec2 d = (vUv - 0.5) * 2.0;
       float r2 = dot(d, d);
-      float glow = exp(-r2 * 3.8) * smoothstep(1.0, 0.2, r2);
-      vec3 col = vec3(1.0, 0.76, 0.38);
-      float alpha = glow * viewFade * proxFade * wisp * uIntensity * 0.22;
+      float glow = exp(-r2 * 3.2) * smoothstep(1.0, 0.16, r2);
+      vec3 col = vec3(1.0, 0.74, 0.34);
+      float alpha = glow * viewFade * proxFade * wisp * uIntensity * 0.28;
       if (alpha < 0.002) discard;
       gl_FragColor = vec4(col * alpha, alpha);
     } else {
-      // Kind 2: Subtle cool-neutral chasm pit mist veil (keeps Pit_L / Pit_R C* < 6, S06)
+      // Kind 2: Subtle cool-neutral chasm pit mist veil (keeps Pit_L / Pit_R C* <= 6, L* <= 7, Item D, S06)
       float cx = (vUv.x - 0.5) * 2.0;
       float cy = (vUv.y - 0.5) * 2.0;
       float pitGlow = exp(-(cx * cx * 1.4 + cy * cy * 2.2));
-      vec3 col = vec3(0.24, 0.32, 0.42);
-      float alpha = pitGlow * borderX * borderY * viewFade * proxFade * wisp * uIntensity * 0.055;
+      vec3 col = vec3(0.16, 0.20, 0.26);
+      float alpha = pitGlow * borderX * borderY * viewFade * proxFade * wisp * uIntensity * 0.025;
       if (alpha < 0.002) discard;
       gl_FragColor = vec4(col * alpha, alpha);
     }
@@ -120,13 +119,13 @@ export interface BridgeLitAirRig {
  */
 export function createBridgeLitAir(seed: number): BridgeLitAirRig {
   const planes: Array<{ x: number; y: number; z: number; w: number; h: number; kind: number }> = [
-    // Far overhead dusty light shaft (3 staggered planes)
-    { x: 0, y: 0.20, z: -64.45, w: 3.8, h: 4.2, kind: 0 },
-    { x: 0, y: 0.10, z: -63.70, w: 3.4, h: 4.0, kind: 0 },
-    { x: 0, y: 0.00, z: -62.95, w: 3.0, h: 3.6, kind: 0 },
-    // Soft radial fire-glow halos around left & right bronze fire bowls
-    { x: -2.10, y: -2.24, z: -64.10, w: 2.0, h: 1.9, kind: 1 },
-    { x: 2.10, y: -2.24, z: -64.10, w: 2.0, h: 1.9, kind: 1 },
+    // Far overhead dusty light shaft (3 wide staggered planes spreading softly across Top_middle)
+    { x: 0, y: 0.30, z: -64.45, w: 6.2, h: 4.6, kind: 0 },
+    { x: 0, y: 0.20, z: -63.70, w: 5.6, h: 4.4, kind: 0 },
+    { x: 0, y: 0.10, z: -62.95, w: 5.0, h: 4.0, kind: 0 },
+    // Warm radial fire-glow halos around left & right bronze fire bowls (raised to match raised bowl rims)
+    { x: -2.10, y: -1.85, z: -64.10, w: 2.6, h: 2.5, kind: 1 },
+    { x: 2.10, y: -1.85, z: -64.10, w: 2.6, h: 2.5, kind: 1 },
     // Subtle chasm pit haze veil
     { x: 0, y: -4.25, z: -59.80, w: 5.0, h: 2.2, kind: 2 },
   ];
