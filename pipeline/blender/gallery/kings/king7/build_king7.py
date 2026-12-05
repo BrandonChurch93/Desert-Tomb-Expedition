@@ -1785,8 +1785,9 @@ def build():
         base_r = [(base_r[i - 1] + 2 * base_r[i] + base_r[(i + 1) % NCAP]) / 4 for i in range(NCAP)]
     print("[king7] pass P: band radius, largest step between turns after %.4f m" % max(abs(base_r[i] - base_r[i - 1]) for i in range(NCAP)))
     ring_add = max(0.010, ring_out - max(base_r[0], base_r[NCAP // 2]))  # the ring's width is the sheet's
-    ring_add = 0.011
+    ring_add = float(os.environ.get("K7_T_RING_ADD", "0.011"))  # pass T: by env (caprows.py: T-E's band stands 0.007 H proud of the dome's foot, ours 0.003 H)
     CAP_IN = 0.005
+    DOME_CLEAR = float(os.environ.get("K7_T_DOME_CLEAR", "0.006"))  # pass T: the dome's least clearance over the skull, by env (T-E's dome is lower and narrower than ours by 0.004 to 0.011 H)
     DOME_K = float(os.environ.get("K7_DOME_K", "0.80"))  # the dome's foot against the band's width (the sheet's); pass O: by env
     levels = [(ring_b, 0.004, "in"), (ring_b - 0.004, ring_add * 0.85, "ring"), (ring_b + 0.008, ring_add, "ring"), (ring_t - 0.008, ring_add, "ring"), (ring_t, ring_add * 0.92, "ring"), (ring_t + 0.001, ring_add * 0.5, "ring"), (ring_t + 0.002, 0.0, "cap")]
     nlev = 9
@@ -1800,7 +1801,7 @@ def build():
             if kind == "cap":
                 # the sheet's dome springs inside the band (0.098 H wide at its foot against the band's 0.123 H) and is round
                 u = min(1.0, max(0.0, (z - ring_t) / (dome_top - ring_t)))
-                r = max(skull_r(ang, z - 0.01, z + 0.05) + 0.006, DOME_K * (base_r[i] + ring_add) * math.sqrt(max(0.0, 1 - u * u)))
+                r = max(skull_r(ang, z - 0.01, z + 0.05) + DOME_CLEAR, DOME_K * (base_r[i] + ring_add) * math.sqrt(max(0.0, 1 - u * u)))
             else:
                 r = base_r[i] + add
             ring.append(Vector((hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), z)))

@@ -1668,6 +1668,30 @@ def k7_displace_robe(obj, me):
     print("[king7] take 3: taper", TAPER, "axis", cx, cy, "crown stretch", kz)
     for f in bm.faces:
         f.smooth = True
+    # pass T, point 3 (the lead: "a dark gap shows under the foot block ... where it floats, set it down"). Measured in the pass S
+    # glb against the plinth's top (world/layout.json: centre y -3.15, 0.7 high, top -2.800): the block's lowest ring stood on it
+    # (0.0 mm), its front edge 0.7 mm and its side edges 2.4 to 2.8 mm over it, and the lowest 12 mm of its wall carried normals
+    # turned down by 14 to 38 degrees (smooth shading round the corner to the underside), so that strip mirrored the dark under it.
+    # K7_T_BLOCK_FLAT 1: every vertex within K7_T_BLOCK_FLAT_H metres of the lowest is set on the plinth's top exactly, the
+    # underside is shaded flat and its rim is a sharp edge, so the wall's normals stay level down to the plinth.
+    if os.environ.get("K7_T_BLOCK_FLAT", "0") == "1":
+        _lowz = min(v.co.z for v in bm.verts)
+        _fh = float(os.environ.get("K7_T_BLOCK_FLAT_H", "0.004"))
+        _und = set()
+        for v in bm.verts:
+            if v.co.z < _lowz + _fh:
+                v.co.z = _lowz
+                _und.add(v.index)
+        _nf = _ne = 0
+        for f in bm.faces:
+            if all(v.index in _und for v in f.verts):
+                f.smooth = False
+                _nf += 1
+        for e in bm.edges:
+            if e.verts[0].index in _und and e.verts[1].index in _und and any(not all(v.index in _und for v in f.verts) for f in e.link_faces):
+                e.smooth = False
+                _ne += 1
+        print("[king7] pass T: foot block set flat on the plinth: lowest z", _lowz, "vertices", len(_und), "underside faces", _nf, "sharp rim edges", _ne)
     bm.to_mesh(me)
     bm.free()
     me.update()
