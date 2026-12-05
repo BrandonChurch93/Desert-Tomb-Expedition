@@ -61,7 +61,8 @@ export const KEYROOM_LOOK = {
     // look round 10 (S07: the pedestal's top the palest stone, L 73.5 by code; ours 43)
     // look round 11 (top L 52.6 against 73.5): paler by a quarter
     // look round 14 (the block's front, the floor's middle patch: L 29.5 against S07's 33.8): [0.19, 0.145, 0.095] before
-    pedestal: [0.225, 0.172, 0.112],
+    // look round 16 (the block's front, the floor's middle patch: L 45.0 against S07's 33.8 once the blotches were evened): [0.225, 0.172, 0.112] before; the top keeps its pale (`pedestalTopLift`)
+    pedestal: [0.175, 0.134, 0.087],
     door: [0.12, 0.09, 0.058], // look round 16 (the frame's middle L 30.4 against 46.2): [0.075, 0.056, 0.036] before // look round 15 (the lead: a pale back wall; S07: the door a dark slab): [0.2, 0.15, 0.1] before
   } as Readonly<Record<'wall' | 'floor' | 'shelf' | 'slab' | 'pedestal' | 'door', readonly [number, number, number]>>,
   /** The bottom of the joints between the walls' facing blocks: dark. */
@@ -312,11 +313,13 @@ export const KEYROOM_LOOK = {
   // look round 11 (the lead: smooth tan card; S07: rough, pitted blocks): deeper working and pocks in the height (no speckle in the colour)
   // look round 12 (S07: weathered faces): deeper still (0.014 before)
   // look round 13 (the lead: less stylised; fine contrast 6.5 and 9.3 against S07's 2.7 and 5.2): shallower (0.026 before)
-  hewnDepthM: 0.085, // second pass 0.07 // look round 16 (smooth; S07: rough): 0.048 before // look round 14 (the lead: smooth; S07: rough): 0.024 before
+  hewnDepthM: 0.11, // third pass 0.085 (the walls take the relief the pedestal's sides had) // second pass 0.07 // look round 16 (smooth; S07: rough): 0.048 before // look round 14 (the lead: smooth; S07: rough): 0.024 before
+  /** Look round 16 (the lead: pale and foggy; the soft dark blotches read as fog lying on every face): how much of the blotches' swing is left about their middle; the stone's mean colour stays. */
+  hewnBlotchSwing: 0.45,
   hewnBlotch: 0.7, // look round 16 (the lead: pale and foggy): 0.5 tried (the darks went: whole L 34.1 against S07's 32.2, the walls paler); kept at 0.7, the blotches half as broad (shader)
   // look round 10 (the lead: the same leopard speckle on every block; S07: no repeated speckle, large soft stains): no pits, no pocks, a faint grain
   // look round 13 (S07: mottled faces; ours stood as clean cards between ruled joints): 0.16 before
-  hewnGrain: 0.38, // look round 14 (the lead: smooth; S07: rough): 0.2 before
+  hewnGrain: 0.48, // look round 16: 0.38 before // look round 14 (the lead: smooth; S07: rough): 0.2 before
   // look round 9 (the lead: smooth, like plastic; S07: pitted and stained faces)
   // look round 12 (the lead: clean beige blocks; S07: weathered, stained): fine pits again, in broad soft patches, a quarter of round 9's share
   hewnPit: 0.03, // look round 14 (the lead: black speckles): 0.1 before
@@ -373,12 +376,12 @@ export const KEYROOM_LOOK = {
    */
   slabUnderRight: { fromX: -0.5, toX: 0.6, share: 0.5 },
   // look round 15 (the lead: a dark flat ceiling plane, its front face does not show; S07: a pale lit front face over a dark underside): lift 2.2, edgeShare 0.65, runShare 0.5, patchShare 0.42, underShare 0.5 before
-  slabFront: { lift: 2.5, edgeM: 0.11, edgeShare: 0.25, runShare: 0.38, patchShare: 0.3, pitShare: 0, reliefGain: 2.6, underShare: 0.8, underRelief: 0.15 }, // look round 14: no pits (0.28 before); the underside in its own shade (new)
+  slabFront: { lift: 2.5, edgeM: 0.11, edgeShare: 0.25, runShare: 0.38, patchShare: 0.3, pitShare: 0, reliefGain: 2.2, underShare: 0.8, underRelief: 0.15 }, // look round 14: no pits (0.28 before); the underside in its own shade (new)
   /** Look round 12 (S07: a rough-hewn pitted block): pits in the pedestal's own stone only (round 10: none on the walls), as a share of colour taken. */
   // look round 13 (the lead: black sponge-like speckles): 0.6 before
   /** Look round 16 (the lead: a smooth box; S07: a rough block with a pale worn top): the pedestal's stone worked rougher (the hewn slope times this), its top's colour lifted (colour, not light: a named approximation). */
-  pedestalRelief: 1.25,
-  pedestalTopLift: 1.35,
+  pedestalRelief: 1.0,
+  pedestalTopLift: 1.75,
   pedestalPit: 0, // look round 14 (the lead: the speckles gone): 0.28 before
   /** Look round 7 (S07: dark overhead): soot on what faces down (the ceiling, the slab's underside), as a share taken off. */
   // look round 9 (the lead: the spikes hang in a dark void; S07: the slab's underside lit warm by the fires)
@@ -806,7 +809,7 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 		float krStrata = krNoise(vec3(vKrWorld.x * 0.9, vKrWorld.y * 19.0, vKrWorld.z * 0.9) + 3.0) * 0.65 + krNoise(vec3(vKrWorld.x * 2.3, vKrWorld.y * 47.0, vKrWorld.z * 2.3)) * 0.35;
 		float krStain = smoothstep(0.45, 0.82, krNoise(vec3(vKrWorld.x * 3.1, vKrWorld.y * 0.55, vKrWorld.z * 3.1) + 21.0));
 		diffuseColor.rgb *= (1.0 - ${KEYROOM_LOOK.hewnStrata.toFixed(2)} * (1.0 - krStrata)) * (1.0 - ${KEYROOM_LOOK.hewnStain.toFixed(2)} * krStain) * mix(1.0, ${KEYROOM_LOOK.recessSoot.toFixed(2)}, step(vKrWorld.x, KR_RECESS_X - 0.03));
-		diffuseColor.rgb *= (1.0 - ${KEYROOM_LOOK.hewnBlotch.toFixed(2)} * (1.0 - krBlotch)) * (1.0 - ${KEYROOM_LOOK.hewnGrain.toFixed(2)} * (1.0 - krGrain)) * (1.0 - ${KEYROOM_LOOK.hewnPit.toFixed(2)} * krPit);
+		diffuseColor.rgb *= (1.0 - ${KEYROOM_LOOK.hewnBlotch.toFixed(2)} * (1.0 - mix(0.5, krBlotch, ${KEYROOM_LOOK.hewnBlotchSwing.toFixed(2)}))) * (1.0 - ${KEYROOM_LOOK.hewnGrain.toFixed(2)} * (1.0 - krGrain)) * (1.0 - ${KEYROOM_LOOK.hewnPit.toFixed(2)} * krPit);
 		// dust lies on what faces up (the slope is taken from the surface itself): paler and greyer, thick in places
 		vec3 krFace = normalize(cross(dFdx(vKrWorld), dFdy(vKrWorld)));
 		float krUp = krFace.y;
@@ -918,7 +921,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn112';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn115';
   material.needsUpdate = true;
 }
 
