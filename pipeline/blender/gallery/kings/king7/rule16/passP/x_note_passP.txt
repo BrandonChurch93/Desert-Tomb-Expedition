@@ -37,3 +37,5 @@ pass P notes (build agent, King 7)
   Robe's field in the front film: T-E median L* 7-9, pass O 2-4, P1 0.1-0.5 (the tune's contrast crushes the black field).
   Look view, pass O film against P1: outside King 7's box 1.66 % of pixels changed (0.042 % by more than 2/255; largest 18/255).
   Robe try R1: finish only, K7_RELIEF 2.2 -> 3.2 (one thing; close still next).
+07:34:03 pass P: R1 (K7_RELIEF 3.2) made no difference in the close film (rim - field 51.4 against 51.6; by eye the same) -> taken back; public assets = P1 again (sha equal to P1_pub)
+07:41 P8 clay at the look view: peaks mend after the shaping leaves pits and a jagged shoulder line -> K7_P_PEAKS=0 (taken back; shoulder as pass O). chain P2 + clay P9 started.

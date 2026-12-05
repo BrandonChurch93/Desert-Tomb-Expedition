@@ -1564,10 +1564,25 @@ def main():
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
 
+    # --- UVMap: the maps' own unwrap, on the figure's own mesh ---
+    for l in [l for l in me.uv_layers if l.name not in ("UVMap", "UVPattern")]:
+        me.uv_layers.remove(l)
+    uv = me.uv_layers.get("UVMap") or me.uv_layers.new(name="UVMap")  # the base's own unwrap, if it came along, is written over
+    me.uv_layers.active = uv
+    uv.active_render = True
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.004, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    me.uv_layers.active = me.uv_layers["UVMap"]
+    uv_shared_log = unshare_uv(obj, me)
+    k7_displace_robe(obj, me)
     # pass P, point 5 ("the point at the shoulder at the look view"): MEASURED by lookpick.py on pass O's mesh: one vertex at the
     # shoulder's back (0.7655 H at 0.106 H off the mid line) stood 0.012 to 0.031 H over its neighbours, a spike in a coarse part of
     # the mesh. K7_P_PEAKS 1: between 0.70 and 0.79 H and 0.085 to 0.145 H off the mid line, a vertex that stands more than
     # K7_P_PEAK_MIN (share of H) over the mean height of its neighbours is set to that mean (three rounds).
+    # It runs AFTER the figure's shaping (k7_displace_robe): run before it, as first written, the shaping's shoulder steps raised the
+    # point again (vertex 6292: 0.7656 -> 0.7589 at the mend, 0.7676 H in the shaped mesh) and left a fold beside it.
     if os.environ.get("K7_P_PEAKS", "0") == "1":
         import numpy as _np
         _H = 3.5
@@ -1589,20 +1604,8 @@ def main():
                         v.co.z = mz_
                         _n += 1
         print("[king7] pass P: peaks at the shoulders taken down:", _n)
+        me.update()
 
-    # --- UVMap: the maps' own unwrap, on the figure's own mesh ---
-    for l in [l for l in me.uv_layers if l.name not in ("UVMap", "UVPattern")]:
-        me.uv_layers.remove(l)
-    uv = me.uv_layers.get("UVMap") or me.uv_layers.new(name="UVMap")  # the base's own unwrap, if it came along, is written over
-    me.uv_layers.active = uv
-    uv.active_render = True
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.004, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
-    bpy.ops.object.mode_set(mode="OBJECT")
-    me.uv_layers.active = me.uv_layers["UVMap"]
-    uv_shared_log = unshare_uv(obj, me)
-    k7_displace_robe(obj, me)
     me.uv_layers.active = me.uv_layers["UVMap"]
     if os.environ.get("K7_UV_ONLY"):
         print("[king7] UV only:", uv_shared_log)

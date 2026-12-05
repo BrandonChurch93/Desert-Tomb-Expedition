@@ -145,3 +145,13 @@ if "C" in which:
     cam("C", (cx - D, cy, zc), (cx, cy, zc), fov_v=fov, res=(2720, 1530))
     sc.render.filepath = out + "_C.png"; bpy.ops.render.render(write_still=True)
 print("CLAY-END")
+if "L" in which:
+    # pass P: the shoulder as the look view sees it now (gallery.look: eye (0.000,-2.014,-71.277) to (0.000,-0.918,-81.217), 61.84 degrees),
+    # only columns 2440..2720, rows 150..450 of the 2720x1530 frame, three times the size. No mark.
+    sc.render.use_border, sc.render.use_crop_to_border = False, False
+    cam("L", (0.0, 71.277, -2.014), (0.0, 81.217, -0.918), fov_v=61.84, res=(2720, 1530))
+    sc.render.resolution_percentage = 300
+    sc.render.use_border, sc.render.use_crop_to_border = True, True
+    sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = 2440 / 2720, 1.0, 1.0 - 450 / 1530, 1.0 - 150 / 1530
+    sc.render.filepath = out + "_L.png"; bpy.ops.render.render(write_still=True)
+    sc.render.resolution_percentage = 100
