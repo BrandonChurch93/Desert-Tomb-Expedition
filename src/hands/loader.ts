@@ -197,10 +197,10 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       });
       applyNearLightKnee(leatherCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
 
-      const extraTextures = [
+      const extraTextures: THREE.Texture[] = [
         canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap,
         leatherTex.map, leatherTex.normalMap, leatherTex.roughnessMap,
-      ].filter((t): t is THREE.Texture => Boolean(t));
+      ].filter((t): t is THREE.DataTexture => Boolean(t));
 
       return { material, canvasCuffMaterial, leatherCuffMaterial, textures: [albedo, normal, orm, ...extraTextures] };
     });
