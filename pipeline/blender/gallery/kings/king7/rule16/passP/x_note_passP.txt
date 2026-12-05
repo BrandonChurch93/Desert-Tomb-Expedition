@@ -7,3 +7,17 @@ pass P notes (build agent, King 7)
   brow overhang 0.093, lips -0.012 (behind the chin: the chin juts at three quarters) -> P3 takes the chin back too.
 06:45 MEASURED on T-E: the mouth is about 0.034 H broad (ours 0.048): K7_FJ_MOUTH_W 0.024 -> 0.018.
 06:46 build: K7_P_CURL (the fingers' three turns, were 78,96,58) and K7_P_GRIP_R_IN (the bar inside the fist, not thinned).
+06:47 look view, the ruling's test (lookeq.py; King 7's box = the loader's stagingClipBox of right_1 projected: columns 2121..2720, rows 0..1231):
+  pass O film against the same assets with tune T1: outside the box 2.42 % of pixels changed by 1/255 or more, 0.34 % by more than 2/255,
+  mean 0.037/255, largest 20/255. Floor (the same code taken twice, T1 against T1b): 0.041 %, 0.0008 %, mean 0.0005/255, largest 20/255.
+  Where: the gold of the king opposite (columns 144..591), its bright pixels lighter by about 1.3/255 (red). STATED from the code (read only):
+  src/world/gallery/lighting.ts 417..590 takes the hall's mirror from CubeCamera captures of the scene, so King 7 stands in the other
+  kings' mirror; a lighter King 7 is mirrored lighter. The tune itself reaches no other slot (kingTuneForSlot by slot name).
+06:50 fists: scans of the fingers' turns (60,80,45 / 52,72,40 / 45,64,36): the hollow stays 8 to 11 mm; what bounds it is the first
+  joints of the fore and middle fingers and the palm (their flesh 33 mm from the bone), not the pads.
+06:57 tune T2 (exposure 2.5, contrast 1.2, saturation 0.72, enamelRoughnessCap 0.3): face 54.2/33.9/57.9, arms 64.1/32.9/63.1:
+  L* and chroma within the lead's bounds on both; hue not (wanted 61.1 and 67.4 at least): the tune has no field that turns the
+  gold's hue (58.2 -> 57.9 from T1 to T2). Brightest 1% minus median 16.2 (cheeks' box), 11.9 (whole face): worse, the light lies
+  against the shared ceiling. T3: exposure 1.9, contrast 1.7, saturation 0.72.
+06:56 fists: K7_P_GRIP_ROOM (the hand's skin moved out round a bar of the hilt's own 23 mm): r all outside (least +0.7 mm).
+06:58 bake: K7_P_PEAKS (the spike at the shoulder's back, vertex 6292 of pass O's mesh, found by lookpick.py).

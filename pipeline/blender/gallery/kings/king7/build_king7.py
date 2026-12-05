@@ -315,6 +315,7 @@ def pose(rig, P):
         n_palm = (n_palm - across * n_palm.dot(across)).normalized()
         for finger in ("index", "middle", "ring", "pinky"):
             fh, ft = bone_pts(rig, f"{finger}_01_{side}")
+            print(f"[king7] pass P: finger {finger} {side}: bones " + ", ".join("%.1f mm" % ((bone_pts(rig, f"{finger}_0{s_}_{side}")[1] - bone_pts(rig, f"{finger}_0{s_}_{side}")[0]).length * 1000) for s_ in (1, 2, 3)))
             if FINGER_PLANE:
                 # round 9: each finger is first laid square to the knuckle line (no splay), so that it curls in its own plane. The
                 # forefinger's end joint had come up over the fist's top as a stub (MEASURED: the skin over the fist was index_03).
@@ -1880,12 +1881,56 @@ def build():
                     m_ = float(r_.min())
                     if m_ > best_[0]:
                         best_ = (m_, o1, o2)
+            if os.environ.get("K7_P_FIST_DEBUG", "0") == "1":  # pass P: which skin bounds the hollow, and how thick each finger's flesh is
+                vv_ = [v for v in bm_h.verts if w(v, gh_) > 0.5 and lo + 0.006 <= (v.co - g).dot(d) <= hi - 0.006]
+                c_ = g + e1_ * best_[1] + e2_ * best_[2]
+                near_ = {}
+                for v in vv_:
+                    r_ = v.co - c_
+                    r_ = (r_ - d * r_.dot(d)).length
+                    gn_ = max(gh_, key=lambda g_: v[dl].get(vg[g_], 0.0))
+                    near_[gn_] = min(near_.get(gn_, 9.0), r_)
+                print(f"[king7] pass P: fist {side}: skin nearest the hollow's middle by bone: " + ", ".join(f"{k_} {x_ * 1000:.0f}" for k_, x_ in sorted(near_.items(), key=lambda kv: kv[1])[:12]))
+                for fn_ in ("index", "middle", "ring", "pinky"):
+                    for sg_ in (1, 2, 3):
+                        a_h, a_t = lm[f"{fn_}_0{sg_}_{side}_head"], lm[f"{fn_}_0{sg_}_{side}_tail"]
+                        ax2 = (a_t - a_h).normalized()
+                        rr_ = [((v.co - a_h) - ax2 * (v.co - a_h).dot(ax2)).length for v in bm_h.verts if v[dl].get(vg.get(f"{fn_}_0{sg_}_{side}", -1), 0.0) > 0.6 and 0.2 < (v.co - a_h).dot(ax2) / max((a_t - a_h).length, 1e-6) < 0.8] if f"{fn_}_0{sg_}_{side}" in vg else []
+                        if rr_:
+                            print(f"[king7] pass P: {fn_} {sg_} {side}: flesh radius median {np.median(rr_) * 1000:.1f} mm, max {max(rr_) * 1000:.1f} mm, bone {(a_t - a_h).length * 1000:.1f} mm")
             if best_[0] > 0.0:
                 sh_ = e1_ * best_[1] + e2_ * best_[2]
                 g, tip, top_fist, bot_fist = g + sh_, tip + sh_, top_fist + sh_, bot_fist + sh_
                 hr_g = min(hr, max(0.004, best_[0] - 0.0008))
                 if os.environ.get("K7_P_GRIP_R_IN", "") != "":  # pass P: the bar inside the fist is not thinned: its radius is given, and the fingers are opened round it
                     hr_g = float(os.environ["K7_P_GRIP_R_IN"])
+                if os.environ.get("K7_P_GRIP_ROOM", "0") == "1":
+                    # pass P, point 3: the fist is opened round the bar. Every vertex of the hand's skin (fingers, thumb, palm) is moved
+                    # straight out from the bar's axis, r -> (r^3 + R^3)^(1/3) with R = the bar's radius + K7_P_GRIP_CLEAR: skin that lay
+                    # at the axis comes to lie on the bar, skin 50 mm off moves 2 mm; the order of the skin is kept (no fold). Full
+                    # along the bar inside the fist and 10 mm beyond its two ends, then fading over 15 mm.
+                    Rb_ = hr_g + float(os.environ.get("K7_P_GRIP_CLEAR", "0.0012"))
+                    bm.verts.ensure_lookup_table()
+                    nb_, nm_, mx_ = len(bm.verts), 0, 0.0
+                    for v in bm_h.verts:
+                        if w(v, gh_) <= 0.3:
+                            continue
+                        t_ = (v.co - g).dot(d)
+                        we_ = 1.0 - min(1.0, max(0.0, (max(lo + 0.006 - t_, t_ - (hi - 0.006)) - 0.010) / 0.015))  # full to 10 mm beyond each end (the hilt and the guard go on there), then fading over 15 mm
+                        if we_ <= 0.0:
+                            continue
+                        rv_ = (v.co - g) - d * t_
+                        r_ = rv_.length
+                        if r_ < 1e-6 or r_ > 0.075:
+                            continue
+                        r2_ = (r_ ** 3 + Rb_ ** 3) ** (1.0 / 3.0)
+                        mv_ = rv_ * ((r2_ - r_) * we_ / r_)
+                        if v.index < nb_ and (bm.verts[v.index].co - v.co).length < 1e-6:
+                            bm.verts[v.index].co += mv_
+                            nm_ += 1
+                            mx_ = max(mx_, mv_.length)
+                        v.co += mv_
+                    print(f"[king7] pass P: fist {side} opened round the bar (radius {hr_g * 1000:.1f} mm, clear {Rb_ * 1000 - hr_g * 1000:.1f} mm): {nm_} vertices of the skin moved, the farthest {mx_ * 1000:.1f} mm")
             print(f"[king7] pass O: grip {side} fitted to the fist's hollow: axis moved {best_[1] * 1000:+.1f} mm toward the chest's side and {best_[2] * 1000:+.1f} mm across; the hollow's radius {best_[0] * 1000:.1f} mm; the bar inside the fist {hr_g * 1000:.1f} mm (the hilt outside {hr * 1000:.1f} mm)")
         # pass J, point 2: T-E wears a band at each wrist. A plain raised cuff round the forearm just above the wrist, its
         # section taken from the arm's own skin there (so it sits on an arm that is deeper than broad), with bevelled edges.

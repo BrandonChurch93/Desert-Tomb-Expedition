@@ -1564,6 +1564,32 @@ def main():
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
 
+    # pass P, point 5 ("the point at the shoulder at the look view"): MEASURED by lookpick.py on pass O's mesh: one vertex at the
+    # shoulder's back (0.7655 H at 0.106 H off the mid line) stood 0.012 to 0.031 H over its neighbours, a spike in a coarse part of
+    # the mesh. K7_P_PEAKS 1: between 0.70 and 0.79 H and 0.085 to 0.145 H off the mid line, a vertex that stands more than
+    # K7_P_PEAK_MIN (share of H) over the mean height of its neighbours is set to that mean (three rounds).
+    if os.environ.get("K7_P_PEAKS", "0") == "1":
+        import numpy as _np
+        _H = 3.5
+        _co = _np.array([tuple(v.co) for v in me.vertices])
+        _cy = float(_np.median(_co[(_co[:, 2] + 2.8) / _H > 0.90, 1]))
+        _nb = [[] for _ in me.vertices]
+        for e_ in me.edges:
+            a_, b_ = e_.vertices
+            _nb[a_].append(b_)
+            _nb[b_].append(a_)
+        _pm, _n = float(os.environ.get("K7_P_PEAK_MIN", "0.006")), 0
+        for _ in range(3):
+            for v in me.vertices:
+                h_, l_ = (v.co.z + 2.8) / _H, abs(v.co.y - _cy) / _H
+                if 0.70 < h_ < 0.79 and 0.085 < l_ < 0.145 and _nb[v.index]:
+                    mz_ = sum(me.vertices[j].co.z for j in _nb[v.index]) / len(_nb[v.index])
+                    if v.co.z - mz_ > _pm * _H:
+                        print("[king7] pass P: peak at the shoulder taken down: vertex %d from %.4f H to %.4f H at %.4f H off the mid line" % (v.index, h_, (mz_ + 2.8) / _H, l_))
+                        v.co.z = mz_
+                        _n += 1
+        print("[king7] pass P: peaks at the shoulders taken down:", _n)
+
     # --- UVMap: the maps' own unwrap, on the figure's own mesh ---
     for l in [l for l in me.uv_layers if l.name not in ("UVMap", "UVPattern")]:
         me.uv_layers.remove(l)
