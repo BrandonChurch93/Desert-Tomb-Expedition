@@ -25,7 +25,9 @@ TRIM_STANDOFF = 0.3                                  # how far the rim and the h
 CHEST_DEEPER = 1.18                                  # round 10: the chest and arms, front to back (0.33 m deep under shoulders 1.0 m broad: from the hall's side he read slender)
 ROBE_HEM_WIDER = 0.03                               # and how much wider across
 ROBE_HEM_FULLER = 0.24                              # how much fuller front to back the robe is made at its hem than at its top
-ROBE_DEPTH = 1.0                                    # the robe's depth front to back, of what it was
+WRAP21_Y = (-2.50, -2.38, -2.275, -2.10, -1.925, -1.75, -1.575, -1.40, -1.225, -1.05)   # round 21: heights (metres; the tips at 0.7, the soles at -2.8) and
+WRAP21_WIDER = (0.135, 0.135, 0.12, 0.08, 0.03, 0.015, 0.02, 0.03, -0.03, -0.04)         # the share the wrap is wider across there, to T-D's widths over his height (0.186 at 0.55 down, 0.199 at 0.60, 0.175 at 0.70, 0.160 at 0.80, 0.148 at 0.88)
+ROBE_DEPTH = 0.92                                   # the robe's depth front to back, of what it was
 NORMAL_EVEN_PASSES18 = 8                              # round 18: passes of evening on the moved skin's normals (half own, half the neighbours' mean each pass)
 LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front, about 36 degrees apart (round 10, by code): ten round, five broad ones in front and five behind them in the gaps
 LEAF_HALF_WIDTH = 0.39                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
@@ -39,7 +41,7 @@ WRIST_AT, ELBOW_AT, ARM_REACH = 0.225, 0.575, 0.85   # metres along the skin fro
 EAR_ROOT, EAR_KEEP = 0.200, 0.66                     # metres from the middle line where an ear begins; how much of its standing-out is kept
 JAW_ROUNDER = 1.00                                   # the lower face, across
 NECK_SHORTER, NECK_SLIMMER = 0.025, 1.04             # round 10: the head sat low on the shoulders (the chin 0.25 of the height down, the shoulders at 0.28); T-D: chin 0.236, the collar's top 0.268
-SHOULDERS_SQUARER = 0.08                             # metres the shoulders' points rise: T-D's shoulder line is level (0.133 of the height each side at 0.295 down); his fell 0.045 of the height from the neck to the arm
+SHOULDERS_SQUARER = 0.045                             # metres the shoulders' points rise: T-D's shoulder line is level (0.133 of the height each side at 0.295 down); his fell 0.045 of the height from the neck to the arm
 # T-D's head by its outline (round 10): half widths of the skull without the ears, in metres, at heights of his own face (y); the jaw closes to the chin and the neck is 0.113 m each side
 HEAD_Y = (0.154, 0.07, -0.0175, -0.0875, -0.1435, -0.175)
 HEAD_HALF = (0.182, 0.178, 0.168, 0.146, 0.128, 0.136)   # round 11: T-D's head is 0.104 of the height across without the ears (his stood at 0.1006), the cheeks rounder
@@ -47,7 +49,7 @@ BROW_Z, BROW_DY = (-0.052, -0.030, 0.0, 0.030, 0.060, 0.092), (0.027, 0.033, 0.0
 BROW_PROUD, BROW_CUT, LID_RIM = 0.0016, 0.0008, 0.0030   # metres: the brow stands proud as a band; the line cut under it; the lids' rim round the eye
 LIPS_TALLER, MOUTH_CORNERS_UP = 0.42, 0.004                             # the lips' height about their own line, as a share; metres the mouth's corners are lifted
 MOUTH_WIDER, LIP_FULLER, LIP_LINE_IN, CHEEK_ROUNDER = 0.78, (0.0095, 0.0105), 0.0035, 0.009   # the mouth across; metres the upper and the lower lip come forward; the line between them pressed in; the cheeks
-NECK_HALF = 0.139                                    # round 17 (T-D: a longer, thinner neck): 0.147 before; 0.130 tried and measured thinner than T-D's (0.072 of the height against 0.082)
+NECK_HALF = 0.122                                    # round 17 (T-D: a longer, thinner neck): 0.147 before; 0.130 tried and measured thinner than T-D's (0.072 of the height against 0.082)
 EAR_TALLER, EAR_FORWARD = 0.98, 0.030                # round 17 (T-D: larger ears, further forward, lying flat): the ears' height about their middle (0.75 before), metres they come forward
 # round 17 (T-D: narrow, heavy-lidded, carved, calm eyes; his: wide open, with a drawn ring): the upper lid comes down over the ball, a crease is cut over it, the lower lid rises a little
 UNDER_LIP_IN17, CHIN_FORWARD17 = 0.0050, 0.0080
@@ -67,12 +69,12 @@ HEM_TD_OVER_HEIGHT = 0.087                          # T-D (measured, round 13): 
 HEM_CLEAR, HEM_LEAST = 0.012, 0.10                  # metres: the hem clears the instep by this much, and is never lower over the soles than this (round 11: the hem down to the instep; it ended 0.36 m over the soles, above the ankles)
 LID_LINE_AT, LID_UPPER_PROUD, LID_LOWER_BACK = 0.28, 0.0040, 0.0   # the closed lids: where they meet (of the eye's half height under its middle), how far the upper lid stands over the lower, metres
 SHOULDER_SOFT_FROM, SHOULDER_SOFT_STEPS = 0.36, 24    # metres from his middle line where the shoulders' easing begins; its steps
-SHOULDERS_BROADER, ARMS_FULLER = 1.19, 1.50          # round 12 (T-D: slim, the arms slender): 1.14 and 1.24 before. T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
+SHOULDERS_BROADER, ARMS_FULLER = 1.16, 1.28          # round 12 (T-D: slim, the arms slender): 1.14 and 1.24 before. T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
 ARM_OVER, ARM_UNDER = 0.075, -0.022                  # round 17: metres the arm that lies over stands forward, and the one under it back, where they cross (0.035 and -0.01: the wrists stood inside each other)
 ARM_FULL_WRIST19, ARM_FULL_UPPER_LESS19 = 0.80, 0.45   # round 19: the share of the arms' fullness kept at the wrist, and the share lost up the upper arm
-ELBOW_IN = 0.065                                     # round 17 (T-D: wide round shoulders, the upper arms hanging near upright): metres the elbows come in toward the middle line
-ELBOW_DOWN = 0.18                                    # round 13: metres the elbows come down (T-D: the forearms rise about 35 degrees from the elbows and cross in an X at mid-chest; his lay near level at the belly)
-TD_FIST_OUT, FIST_DROP = 0.031, -0.13                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
+ELBOW_IN = 0.0                                     # round 17 (T-D: wide round shoulders, the upper arms hanging near upright): metres the elbows come in toward the middle line
+ELBOW_DOWN = 0.27                                    # round 13: metres the elbows come down (T-D: the forearms rise about 35 degrees from the elbows and cross in an X at mid-chest; his lay near level at the belly)
+TD_FIST_OUT, FIST_DROP = 0.046, -0.13                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
 FISTS_BACK = 0.05                                    # metres: the fists and the forearms lie this much closer on the chest (in profile they stood a third of a metre before it)
 DISC_FORWARD = 0.21                                  # metres: both discs stand this far before the figure's middle, the shafts leaning back to the shoulders (they stood 0.11 m further forward, before the face, and one hid the mouth from the look view)
 TD_DISC_OUT, TD_DISC_DOWN = 0.110, 0.266             # T-D: a disc's middle from the middle line, and down from the crown's tips, of the height
@@ -152,7 +154,10 @@ COLLAR_GOLD_PROUD, COLLAR_STONE_RELIEF = 0.0045, 0.10    # round 12: metres the 
 COLLAR_RELIEF = 0.22                                  # round 11: how much of the bands' own relief is kept (it stood off the chest as a plate with a thick edge and tubes in the outer band)
 COLLAR_LIFT, COLLAR_FLATTEST, COLLAR_STEEPEST = 0.010, 2.0, 68.0   # metres it clears the skin by; its slope's limits in degrees under the level
 COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.255, 0.0, 0.75   # T-D (round 10): a round collar, the same breadth all round: to 0.11 of the height at the shoulders and 0.335 of the height down at the front; no V
-TD_ROBE_TOP_DOWN = 0.455                             # T-D: the robe's top edge, down from the crown's tips, of the height
+HEAD21_NARROW = 0.90                                 # round 21: the head and its crown across, of what they were (T-D over the height: the face 0.096, the head with its ears 0.112, the band 0.117, the tips 0.159; his 0.104, 0.130, 0.127, 0.175)
+HEAD21_JAW = (0.08, -0.13, 0.07)                      # round 21: the lower face narrower still by this share, about this height (the lips' line is at -0.11, the chin at -0.21), over this spread in metres
+HEAD21_FROM_Y, HEAD21_NECK_Y, HEAD21_NEAR = -0.10, (-0.34, -0.20), (0.24, 0.27)   # metres: over this height all of it; the fade down the neck; under that height only what lies this near the middle line (the discs stand further out)
+TD_ROBE_TOP_DOWN = 0.430                             # T-D: the robe's top edge, down from the crown's tips, of the height
 
 
 def ss(a, b, x):
@@ -202,10 +207,15 @@ def robe_depth_at(y):
     return ROBE_DEPTH * (1 + ROBE_HEM_FULLER * np.clip((ytop - y) / (ytop - ybot), 0, 1))
 
 
+def robe_wider_at(y):
+    # round 21: and by T-D's own widths, row by row (build21.py): a little slimmer under the elbows, the hips kept, the hem wider
+    return (robe_depth_at(y) / ROBE_DEPTH - 1) * (ROBE_HEM_WIDER / ROBE_HEM_FULLER) + np.interp(y, WRAP21_Y, WRAP21_WIDER)
+
+
 P[:, 0] = cx + robe_depth_at(P[:, 1]) * (P[:, 0] - cx)
 # and across: T-D's robe is 0.17 of the height across under the arms, 0.20 at the hips and 0.155 at the hem (STATED, read off the sheet by eye);
 # his ran 0.21, 0.19, 0.14: a cone. It is made wider toward the hem.
-P[:, 2] = cz + (robe_depth_at(P[:, 1]) / ROBE_DEPTH - 1) * (ROBE_HEM_WIDER / ROBE_HEM_FULLER) * (P[:, 2] - cz) + P[:, 2] - cz
+P[:, 2] = cz + robe_wider_at(P[:, 1]) * (P[:, 2] - cz) + P[:, 2] - cz
 G = gold['POSITION']
 first0, wid0 = weld(G)
 lab = components(wid0[gold['I']], len(first0))[wid0]
@@ -225,7 +235,7 @@ G[trim, 2] = (cz + r_new * np.sin(thg))[trim]
 log['trim_standoff_after_mm'] = float((r_new - r_cloth)[trim].max() * 1000)
 gcx = np.polyval(cx_fit, G[:, 1])
 G[:, 0] = G[:, 0] + wg * (robe_depth_at(G[:, 1]) - 1) * (G[:, 0] - gcx)
-G[:, 2] = G[:, 2] + wg * (robe_depth_at(G[:, 1]) / ROBE_DEPTH - 1) * (ROBE_HEM_WIDER / ROBE_HEM_FULLER) * (G[:, 2] - cz)
+G[:, 2] = G[:, 2] + wg * robe_wider_at(G[:, 1]) * (G[:, 2] - cz)
 log['robe_depth'] = {'factor': ROBE_DEPTH, 'depth_m': float(np.ptp(P[:, 0])), 'width_m': float(np.ptp(P[:, 2])), 'trim_vertices': int(trim.sum()), 'body_vertices_moved': int((wg > 0).sum() - trim.sum())}
 first, wid = weld(P)
 robe['NORMAL'] = smooth_normals(P, robe['I'], wid, len(first))
@@ -2213,6 +2223,26 @@ for k_, (Xe, Ie, uvw_e, src_e) in enumerate(extras):
     ex_src.append(np.concatenate([np.full((len(src_e), 1), eid), src_e], 1))
 ex_src = np.concatenate(ex_src) if ex_src else np.zeros((0, 3))
 log['added_parts'] = {'count': len(extras), 'triangles': int(sum(len(e_[1]) for e_ in extras))}
+# ---- round 21 (the lead beside T-D: the head wide and square, the crown wider than the head, a bucket; T-D's a slim oval under a crown no wider than the
+# head at its band): the head with its crown, band, ears and eyes is made narrower across, about the middle line; the change fades down the neck
+# to nothing at the collar, and the discs and their shafts beside the head stay where they are. Normals go with the surface.
+def head21(X, N=None):
+    y_, d_ = X[:, 1], np.abs(X[:, 2] - cz)
+    low_ = 1 - ss(HEAD21_FROM_Y - 0.02, HEAD21_FROM_Y + 0.02, y_)                      # under the discs' tops: only what lies near the middle line
+    w_ = ss(HEAD21_NECK_Y[0], HEAD21_NECK_Y[1], y_) * (1 - low_ * ss(HEAD21_NEAR[0], HEAD21_NEAR[1], d_))
+    k_ = (1 + (HEAD21_NARROW - 1) * w_) * (1 - HEAD21_JAW[0] * np.exp(-0.5 * ((y_ - HEAD21_JAW[1]) / HEAD21_JAW[2]) ** 2) * (1 - ss(HEAD21_NEAR[0], HEAD21_NEAR[1], d_)))   # and the jaw closes to the chin: a slim oval
+    X[:, 2] = cz + k_ * (X[:, 2] - cz)
+    if N is not None:
+        N[:, 2] = N[:, 2] / k_
+        N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+
+
+if HEAD21_NARROW != 1.0:
+    for d_ in prims:
+        head21(d_['POSITION'], d_['NORMAL'])
+    head21(LP, LN)
+    BROW_Z = [b_ * HEAD21_NARROW for b_ in BROW_Z]
+log['head21'] = {'narrower_across': HEAD21_NARROW, 'from_y': HEAD21_FROM_Y, 'neck_fade_y': HEAD21_NECK_Y}
 # ---- 5. normals and tangents of the gold figure stay (a uniform scale leaves them true) ----
 np.savez(OUT + '/geom.npz', LP=LP, LN=LN, LT=LT, LI=LI, Luvw=Luvw, Lid=Lid, ex_src=ex_src, n_leaf_v=n_leaf_v, n_gold=len(G), crown_v=crown_v,
          brow_z=np.array(BROW_Z), brow_dy=np.array(BROW_DY), eye_half=np.array([log['eyes'][0]['half_height_m'], log['eyes'][0]['half_width_m']]),
