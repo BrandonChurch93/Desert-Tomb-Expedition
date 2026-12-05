@@ -1174,10 +1174,31 @@ const WEB_FRAG = /* glsl */ `
     // (no rope along the top between capitals: from the aisle it drew as one straight line down the hall)
     return body * holes * fibre * cross * fold * ( 0.6 + 0.4 * ( 1.0 - t ) ) + 0.1 * rope * full + 0.0 * rope2;
   }
+  // round 24A: a festoon of old web from one capital to the next: a narrow lace band along a sagging line, eaten
+  // into holes, with torn strings of uneven length hanging from it; whole lengths gone
+  float gFestoon( float u, float v, float seed ) {
+    float sag = 4.0 * u * ( 1.0 - u );
+    float line = 0.06 + 0.56 * sag * ( 0.75 + 0.25 * gHash( vec2( seed, 3.0 ) ) ) + 0.05 * ( gNoise( vec2( u * 8.0 + seed, 2.0 ) ) - 0.5 )
+      + 0.1 * ( u - 0.5 ) * ( gHash( vec2( seed, 6.0 ) ) - 0.3 );
+    float w = 0.07 + 0.1 * gNoise( vec2( u * 5.0 + seed, 5.0 ) );
+    float d = v - line;
+    float band = smoothstep( - 0.4 * w, 0.0, d ) * ( 1.0 - smoothstep( 0.5 * w, 1.5 * w, d ) );
+    float lace = smoothstep( 0.34, 0.52, gFbm( vec2( u * 34.0 + seed, v * 26.0 + seed ) ) + 0.1 ) * ( 0.55 + 0.45 * gNoise( vec2( u * 150.0, v * 40.0 + seed ) ) );
+    float edge = exp( - pow( d / ( 0.22 * w ), 2.0 ) );
+    float cell = floor( u * 22.0 );
+    float tl = 1.2 * w + 0.05 + 0.26 * pow( gHash( vec2( cell, seed + 1.0 ) ), 1.6 );
+    float tx = abs( fract( u * 22.0 + 0.3 * sin( v * 23.0 + cell ) ) - 0.5 );
+    float tat = step( 0.42, gHash( vec2( cell, seed + 2.0 ) ) ) * smoothstep( 0.0, 0.02, d ) * ( 1.0 - smoothstep( 0.55 * tl, tl, d ) )
+      * ( 1.0 - smoothstep( 0.1, 0.36 * ( 1.0 - d / max( tl, 0.01 ) ) + 0.12, tx ) ) * ( 0.45 + 0.55 * gNoise( vec2( u * 80.0 + seed, v * 17.0 ) ) );
+    float gap = smoothstep( 0.14, 0.3, gNoise( vec2( u * 2.6 + seed * 1.7, seed ) ) );
+    return ( 0.9 * band * lace + 0.16 * edge + 0.6 * tat ) * gap * smoothstep( 0.0, 0.03, u ) * smoothstep( 1.0, 0.97, u );
+  }
   void main() {
     float a = 0.0;
     float seed = floor( vWorld.z * 0.31 ) + step( 0.0, vWorld.x ) * 17.0;
-    if ( vKind > 1.5 ) {
+    if ( vKind > 3.5 ) {
+      a = 0.8 * gFestoon( vUv.x, 1.0 - vUv.y, seed );
+    } else if ( vKind > 1.5 ) {
       a = mix( 0.74, 0.86, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
     } else if ( vKind < 0.5 ) {
       // strands hung from capital to capital, each with its own sag, a few short filaments between them
@@ -1251,7 +1272,7 @@ const WEB_FRAG = /* glsl */ `
     // the threads themselves catch the fire; the film between them stays dim
     // old cloth thick with dust is paler and greyer than a thread that catches the flame
     // round 23A note: fine grey threads, hardly lit (no white strips)
-    gl_FragColor = vec4( mix( uColor, mix( vec3( 0.3, 0.28, 0.25 ), vec3( 0.5, 0.39, 0.26 ), smoothstep( 0.35, 0.8, a ) ), gwCloth ) * a * ( 0.9 + 0.2 * a ) * mix( 1.0, 1.8, gwCloth ), a );
+    gl_FragColor = vec4( mix( uColor, mix( vec3( 0.3, 0.28, 0.25 ), vec3( 0.5, 0.39, 0.26 ), smoothstep( 0.35, 0.8, a ) ), gwCloth ) * a * ( 0.9 + 0.2 * a ) * mix( 1.0, 1.05, gwCloth ), a );
   }
 `;
 
@@ -1284,18 +1305,18 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     // round 22A: the webs hang from capital to capital behind the row of kings, a hand off the wall (x 4.4): from
     // the aisle they show in the gaps between the columns, over and beside the kings' heads and never across one.
     // (On the aisle side of the capitals a run of web drew as one straight streak down the hall.)
-    const x = side * 4.3;
-    // torn cloth between the capitals, Bays 2-3 (round 24A: none along the wall top of Bay 1, where the keys have none)
+    // round 24A: festoons in the row's own plane, from the neck of one capital to the flare of the next, Bays 2-3,
+    // as in the keys (none along the wall top of Bay 1); the lowest string ends above the kings' crowns
+    const x = side * 3.58;
     for (let b = 1; b < 3; b++) {
-      const zA = pillarZ[b] - 0.45;
-      const zB = pillarZ[b + 1] + 0.45;
-      const yT = 1.95 - 0.08 * hash01(seed, b + (side > 0 ? 10 : 0), 93);
-      const yB = yT - 1.6 - 0.3 * hash01(seed, b + (side > 0 ? 10 : 0), 94);
-      const xi = x - side * 0.1 * hash01(seed, b, 95);
+      const zA = pillarZ[b] - 0.4;
+      const zB = pillarZ[b + 1] + 0.52;
+      const yT = 1.86 - 0.06 * hash01(seed, b + (side > 0 ? 10 : 0), 93);
+      const yB = yT - 1.22 - 0.06 * hash01(seed, b + (side > 0 ? 10 : 0), 94);
+      const xi = x - side * 0.06 * hash01(seed, b, 95);
       pos.push(x, yT, zA, xi, yB, zA, xi, yB, zB, x, yT, zA, xi, yB, zB, x, yT, zB);
       uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
-      // round 22A: torn cloth, not ruled strands
-      kind.push(2, 2, 2, 2, 2, 2);
+      kind.push(4, 4, 4, 4, 4, 4);
       sheets++;
     }
     // round 23A: a ragged sheet in the corner between each of the first four capitals and its shaft, on the side
