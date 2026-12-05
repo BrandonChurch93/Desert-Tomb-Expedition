@@ -220,10 +220,10 @@ export async function loadHeroTool(
   // prybar uses cool forged-iron chroma roll-off (0.45) so worn steel bevels stay silvery-iron rather than yellow under #ff9838.
   applyNearLightKnee(
     material,
-    spec.id === 'torch' ? 0.42 : spec.id === 'prybar' ? 0.65 : NEAR_LIGHT_KNEE_CEILING,
+    spec.id === 'torch' ? 0.50 : spec.id === 'prybar' ? 0.40 : NEAR_LIGHT_KNEE_CEILING,
     TOOLS_BESIDE_FLAME_SHARE,
     spec.id === 'torch' ? 'torch' : 'tool',
-    spec.id === 'prybar' ? 0.38 : spec.id === 'torch' ? 0.80 : 1.0,
+    spec.id === 'prybar' ? 0.44 : spec.id === 'torch' ? 0.78 : 1.0,
   );
   disposables.push(material);
 

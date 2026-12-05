@@ -150,6 +150,7 @@ export function applyNearLightKnee(
   const chromaKeepUniform = { value: chromaKeep };
   const headBurnGain = role === 'torch' ? TORCH_HEAD_BURN_GAIN : 0;
   const isTorchRole = role === 'torch' ? 1 : 0;
+  const isHandRole = role === 'hand' ? 1 : 0;
   const bounceGain =
     role === 'hand'
       ? HANDS_SLEEVE_FLOOR_BOUNCE_GAIN
@@ -158,6 +159,7 @@ export function applyNearLightKnee(
         : 0;
   const headBurnUniform = { value: headBurnGain };
   const isTorchUniform = { value: isTorchRole };
+  const isHandUniform = { value: isHandRole };
   const bounceUniform = { value: bounceGain };
 
   if (share !== 1 || role !== 'none') {
@@ -166,13 +168,14 @@ export function applyNearLightKnee(
   material.userData.nearLightKneeCeiling = ceiling;
   material.userData.nearLightShare = share;
   material.userData.torchSelfLightRole = role;
-  material.customProgramCacheKey = () => `near_light_knee_v3_${role}_${chromaKeep.toFixed(2)}`;
+  material.customProgramCacheKey = () => `near_light_knee_v4_${role}_${chromaKeep.toFixed(2)}`;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNearLightKnee = uniform;
     shader.uniforms.uNearLightShare = shareUniform;
     shader.uniforms.uTorchBurning = burningUniform;
     shader.uniforms.uTorchHeadBurnGain = headBurnUniform;
     shader.uniforms.uIsTorchRole = isTorchUniform;
+    shader.uniforms.uIsHandRole = isHandUniform;
     shader.uniforms.uTorchBounceGain = bounceUniform;
     shader.uniforms.uChromaKeep = chromaKeepUniform;
 
@@ -196,6 +199,7 @@ uniform float uNearLightShare;
 uniform float uTorchBurning;
 uniform float uTorchHeadBurnGain;
 uniform float uIsTorchRole;
+uniform float uIsHandRole;
 uniform float uTorchBounceGain;
 uniform float uChromaKeep;
 varying vec3 vTorchSelfLocalPos;
@@ -210,21 +214,27 @@ void main() {`,
     vec3 baseAlb = diffuseColor.rgb;
     if (uIsTorchRole > 0.5) {
       // Physical wrap-diffuse grazing light from the finite-radius flame above the torch cylinder:
-      // lights dark stained cloth, rusted iron bands/rivets, tarnished brass collar, charred wood shaft,
-      // and stitched leather grip proportionally to their baked albedo & surface normal (no cloth self-glow,
-      // no iron blackening crush, no flat yellow collar override).
+      // lights stained khaki-tan cloth (especially upper turns under the flame, NO self-glow),
+      // rusted iron straps/rivets, wide dull brass collar (with darker rolled rim), charred wood & leather grip.
       vec3 nView = normalize(vNormal);
       vec3 nWorld = normalize(vTorchSelfWorldNormal);
-      float topWrap = clamp(0.42 + 0.58 * nWorld.y, 0.08, 1.0);
-      float camShade = clamp(0.32 + 0.68 * max(0.0, nView.z), 0.12, 1.0);
-      float headMask = smoothstep(0.162, 0.178, vTorchSelfLocalPos.y);
-      float collarMask = smoothstep(0.120, 0.132, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.164, 0.176, vTorchSelfLocalPos.y));
-      float shaftMask = 1.0 - smoothstep(0.122, 0.136, vTorchSelfLocalPos.y);
-      // Flame-grazing firelight (#ff9838) proportional to baked albedo & height falloff
-      float headFalloff = 0.65 + 0.35 * smoothstep(0.170, 0.260, vTorchSelfLocalPos.y);
-      outgoingLight += baseAlb * headMask * topWrap * camShade * headFalloff * 0.62 * vec3(1.0, 0.60, 0.24);
-      outgoingLight += baseAlb * collarMask * topWrap * camShade * 0.56 * vec3(1.0, 0.66, 0.28);
-      outgoingLight += baseAlb * shaftMask * camShade * 0.62 * vec3(1.0, 0.64, 0.30);
+      float topWrap = clamp(0.38 + 0.62 * nWorld.y, 0.10, 1.0);
+      float camShade = clamp(0.30 + 0.70 * max(0.0, nView.z), 0.14, 1.0);
+      float headMask = smoothstep(0.164, 0.178, vTorchSelfLocalPos.y);
+      float collarMask = smoothstep(0.110, 0.122, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.158, 0.168, vTorchSelfLocalPos.y));
+      float shaftMask = 1.0 - smoothstep(0.112, 0.124, vTorchSelfLocalPos.y);
+      // Flame-from-above directional falloff: upper turns catch stronger flame light, lower turns & folds fall off
+      float headFalloff = 0.42 + 0.92 * smoothstep(0.172, 0.256, vTorchSelfLocalPos.y);
+      outgoingLight += baseAlb * headMask * topWrap * camShade * headFalloff * 0.92 * vec3(1.0, 0.64, 0.28);
+      outgoingLight += baseAlb * collarMask * clamp(0.45 + 0.45 * nWorld.y, 0.15, 0.90) * camShade * 0.64 * vec3(1.0, 0.72, 0.36);
+      outgoingLight += baseAlb * shaftMask * camShade * 0.58 * vec3(1.0, 0.64, 0.30);
+    }
+    if (uIsHandRole > 0.5) {
+      // Soft physical subsurface terminator falloff toward the dark side of the hand:
+      // warms and softens the lit-to-dark roll-off while gently tapering chroma so the lit side is never one flat orange.
+      float lumNow = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+      float terminator = smoothstep(0.015, 0.16, lumNow) * (1.0 - smoothstep(0.16, 0.45, lumNow));
+      outgoingLight += baseAlb * terminator * 0.095 * vec3(1.0, 0.46, 0.28);
     }
     if (uTorchBounceGain > 0.0) {
       float sleeveBounce = max(0.0, normalize(vNormal).z) * 0.72;
@@ -234,7 +244,10 @@ void main() {`,
     }
     if (uChromaKeep < 0.999) {
       float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
-      outgoingLight = mix(vec3(lum), outgoingLight, uChromaKeep);
+      float cKeep = uIsHandRole > 0.5
+        ? uChromaKeep * mix(0.76, 1.0, smoothstep(0.04, 0.24, lum)) * mix(1.0, 0.84, smoothstep(0.28, 0.65, lum))
+        : uChromaKeep;
+      outgoingLight = mix(vec3(lum), outgoingLight, cKeep);
     }
   }
   float kneeMax = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);

@@ -135,23 +135,26 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Deep sun-weathered working-man's skin under #ff9838 firelight: warm copper-amber lit side, dark shadow side
-        color: new THREE.Color('#9c6d56'),
+        // Neutral warm-stone tint so the painted anatomical tone map (redder knuckles/fingertips, paler nails,
+        // cooler subcutaneous mottling, darker joint creases) reads under #ff9838 firelight instead of one flat orange
+        color: new THREE.Color('#c2b6ac'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(3.0, 3.0),
+        normalScale: new THREE.Vector2(1.85, 1.85),
         aoMap: orm,
-        aoMapIntensity: 1.65,
+        aoMapIntensity: 1.35,
         roughnessMap: orm,
-        roughness: 0.74,
+        roughness: 0.72,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.34,
-        envMapIntensity: 0.22,
-        sheen: 0.0,
+        specularIntensity: 0.42,
+        envMapIntensity: 0.24,
+        sheen: 0.16,
+        sheenRoughness: 0.62,
+        sheenColor: new THREE.Color('#f0d8c8'),
       });
-      // held beside the flame: natural highlight roll-off (0.58) & warm firelight chroma (0.68), shadow side falls to dark
-      applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.68);
+      // held beside the flame: natural highlight roll-off (0.58) & moderated chroma (0.64) with soft dark-side falloff
+      applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.64);
 
       // Dusty, worn uneven-weave canvas sleeve cuff with dirt at cuffs/folds & stitched hem (R19 item 2)
       const canvasTex = createCanvasCuffTextures(20261205, 256);

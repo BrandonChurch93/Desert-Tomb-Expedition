@@ -278,12 +278,12 @@ def make_tan_leather_mat(name="mat_tan_leather"):
     fine.inputs["Detail"].default_value = 5.0
     nt.links.new(pos, fine.inputs["Vector"])
 
-    # Deep dark oiled chestnut-mahogany saddle leather matching T-B (NEVER bright orange/peach plastic!)
+    # Deep dark oiled saddle-brown leather matching T-B (NEVER pale tan-orange!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[0].color = (0.014, 0.006, 0.004, 1.0)
+    ramp.color_ramp.elements[0].color = (0.007, 0.003, 0.0015, 1.0)
     ramp.color_ramp.elements[1].position = 0.82
-    ramp.color_ramp.elements[1].color = (0.046, 0.019, 0.009, 1.0)
+    ramp.color_ramp.elements[1].color = (0.026, 0.010, 0.004, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
@@ -339,39 +339,39 @@ def make_aged_brass_mat(name="mat_aged_brass", gain=1.0):
     ao.samples = 12
     ao.inputs["Distance"].default_value = 0.018
 
-    # Dull aged tarnished antique brass (T-A: scratched, stained, tarnished bronze-brass, NEVER flat bright yellow!)
+    # Dull aged tarnished antique brass (T-A: wide band of dull brass, never pale cream!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.24
-    ramp.color_ramp.elements[0].color = (min(1.0, 0.068 * gain), min(1.0, 0.052 * gain), min(1.0, 0.016 * gain), 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.135 * gain), min(1.0, 0.100 * gain), min(1.0, 0.032 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.82
-    ramp.color_ramp.elements[1].color = (min(1.0, 0.165 * gain), min(1.0, 0.128 * gain), min(1.0, 0.036 * gain), 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.255 * gain), min(1.0, 0.192 * gain), min(1.0, 0.060 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     mix_tarn = nt.nodes.new("ShaderNodeMix")
     mix_tarn.data_type = "RGBA"
-    mix_tarn.inputs["B"].default_value = (0.022, 0.017, 0.009, 1.0)
+    mix_tarn.inputs["B"].default_value = (0.036, 0.028, 0.012, 1.0)
     nt.links.new(tarn_mask.outputs["Color"], mix_tarn.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_tarn.inputs["A"])
 
     mix_ao = nt.nodes.new("ShaderNodeMix")
     mix_ao.data_type = "RGBA"
     mix_ao.blend_type = "MULTIPLY"
-    mix_ao.inputs["Factor"].default_value = 0.88
+    mix_ao.inputs["Factor"].default_value = 0.82
     nt.links.new(mix_tarn.outputs["Result"], mix_ao.inputs["A"])
     nt.links.new(ao.outputs["Color"], mix_ao.inputs["B"])
     nt.links.new(mix_ao.outputs["Result"], bsdf.inputs["Base Color"])
 
-    # Tarnished dull antique brass: moderate metallic & dull roughness so collar never clips to pale yellow-cream
+    # Tarnished dull antique brass: moderate metallic & dull roughness
     met_mix = nt.nodes.new("ShaderNodeMix")
     met_mix.data_type = "FLOAT"
-    met_mix.inputs["A"].default_value = 0.52
-    met_mix.inputs["B"].default_value = 0.16
+    met_mix.inputs["A"].default_value = 0.62
+    met_mix.inputs["B"].default_value = 0.22
     nt.links.new(tarn_mask.outputs["Color"], met_mix.inputs["Factor"])
     nt.links.new(met_mix.outputs["Result"], bsdf.inputs["Metallic"])
 
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.52
-    r_map.inputs["To Max"].default_value = 0.80
+    r_map.inputs["To Min"].default_value = 0.44
+    r_map.inputs["To Max"].default_value = 0.72
     nt.links.new(tarnish.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
@@ -404,12 +404,12 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     vor.inputs["Scale"].default_value = 84.0
     nt.links.new(pos, vor.inputs["Vector"])
 
-    # Weathered hammered iron bands with visible rust oxidation & rivet highlights (T-A, NOT flat black!)
+    # Weathered rust-brown hammered iron straps (T-A: dark rusted brown bands, NOT black!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[0].color = (min(1.0, 0.046 * gain), min(1.0, 0.042 * gain), min(1.0, 0.040 * gain), 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.058 * gain), min(1.0, 0.036 * gain), min(1.0, 0.024 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (min(1.0, 0.108 * gain), min(1.0, 0.092 * gain), min(1.0, 0.082 * gain), 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.130 * gain), min(1.0, 0.076 * gain), min(1.0, 0.044 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     # Rusty patches across hammered bands & rivet seats (noise + Pointiness)
@@ -420,16 +420,16 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     nt.links.new(pos, rust_n.inputs["Vector"])
 
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.44
+    edge_ramp.color_ramp.elements[0].position = 0.40
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.70
+    edge_ramp.color_ramp.elements[1].position = 0.68
     edge_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(rust_n.outputs["Fac"], edge_ramp.inputs["Fac"])
 
     # Mix rusty brown-orange iron oxide patches
     mix_rust = nt.nodes.new("ShaderNodeMix")
     mix_rust.data_type = "RGBA"
-    mix_rust.inputs["B"].default_value = (min(1.0, 0.155 * gain), min(1.0, 0.062 * gain), min(1.0, 0.024 * gain), 1.0)
+    mix_rust.inputs["B"].default_value = (min(1.0, 0.180 * gain), min(1.0, 0.074 * gain), min(1.0, 0.028 * gain), 1.0)
     nt.links.new(edge_ramp.outputs["Color"], mix_rust.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_rust.inputs["A"])
     nt.links.new(mix_rust.outputs["Result"], bsdf.inputs["Base Color"])
@@ -510,14 +510,14 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     nt.links.new(mix_w.outputs["Result"], mix_tex.inputs["A"])
     nt.links.new(stain.outputs["Fac"], mix_tex.inputs["B"])
 
-    # Dark stained coarse burlap cloth wrapped & bulging between rusted iron bands (T-A: dark stained cloth, NEVER bright cream!)
+    # Stained khaki-tan burlap cloth wrapped & bulging between rusted iron bands (T-A: readable khaki-tan, NO self-glow!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[0].color = (0.040, 0.030, 0.019, 1.0)
+    ramp.color_ramp.elements[0].color = (0.135, 0.104, 0.066, 1.0)
     e_mid = ramp.color_ramp.elements.new(0.55)
-    e_mid.color = (0.090, 0.068, 0.044, 1.0)
+    e_mid.color = (0.285, 0.224, 0.146, 1.0)
     ramp.color_ramp.elements[2].position = 0.84
-    ramp.color_ramp.elements[2].color = (0.145, 0.112, 0.072, 1.0)
+    ramp.color_ramp.elements[2].color = (0.435, 0.352, 0.232, 1.0)
     nt.links.new(mix_tex.outputs["Result"], ramp.inputs["Fac"])
 
     # AO darkening where cloth tucks under straps & folds
@@ -528,18 +528,18 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     mix_ao = nt.nodes.new("ShaderNodeMix")
     mix_ao.data_type = "RGBA"
     mix_ao.blend_type = "MULTIPLY"
-    mix_ao.inputs["Factor"].default_value = 0.65
+    mix_ao.inputs["Factor"].default_value = 0.62
     nt.links.new(ramp.outputs["Color"], mix_ao.inputs["A"])
     nt.links.new(ao.outputs["Color"], mix_ao.inputs["B"])
 
-    # Heavy soot charring right at the open mouth (Z in 0.226..0.268), leaving mid-head khaki folds readable in flame light
+    # Soot charring right at the open mouth (Z in 0.242..0.268), leaving upper & mid khaki folds lit by flame from above
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.226
+    mr.inputs["From Min"].default_value = 0.242
     mr.inputs["From Max"].default_value = 0.268
     mr.inputs["To Min"].default_value = 0.0
-    mr.inputs["To Max"].default_value = 0.90
+    mr.inputs["To Max"].default_value = 0.72
     mr.clamp = True
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
 
@@ -591,12 +591,12 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     noise.inputs["Roughness"].default_value = 0.68
     nt.links.new(pos, noise.inputs["Vector"])
 
-    # Dark charcoal hammered forged iron base (T-B: readable forged iron facets under firelight, NOT pitch-black!)
+    # Dark charcoal hammered forged iron base (T-B: dark forged iron with flats & scale, NOT smooth pale grey tube!)
     iron_ramp = nt.nodes.new("ShaderNodeValToRGB")
     iron_ramp.color_ramp.elements[0].position = 0.22
-    iron_ramp.color_ramp.elements[0].color = (0.042, 0.046, 0.054, 1.0)
+    iron_ramp.color_ramp.elements[0].color = (0.016, 0.017, 0.020, 1.0)
     iron_ramp.color_ramp.elements[1].position = 0.80
-    iron_ramp.color_ramp.elements[1].color = (0.095, 0.104, 0.118, 1.0)
+    iron_ramp.color_ramp.elements[1].color = (0.044, 0.047, 0.054, 1.0)
     nt.links.new(noise.outputs["Fac"], iron_ramp.inputs["Fac"])
 
     # Darken hammer pits into forged iron base
@@ -693,24 +693,24 @@ def make_worn_metal_edge_mat(name="mat_worn_steel_edge"):
     noise.inputs["Roughness"].default_value = 0.65
     nt.links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
 
-    # Worn cool silvery-steel bevels on dark forged iron hook (T-B: cool iron/steel, NEVER bright yellow!)
+    # Worn cool silvery-steel bevels on dark forged iron hook (T-B: bright ONLY on worn edges, never near-white blowout)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.30
-    ramp.color_ramp.elements[0].color = (0.085, 0.095, 0.112, 1.0)
+    ramp.color_ramp.elements[0].color = (0.055, 0.060, 0.070, 1.0)
     e_mid = ramp.color_ramp.elements.new(0.58)
-    e_mid.color = (0.175, 0.195, 0.228, 1.0)
-    ramp.color_ramp.elements[2].position = 0.82
-    ramp.color_ramp.elements[2].color = (0.310, 0.340, 0.390, 1.0)
+    e_mid.color = (0.125, 0.138, 0.158, 1.0)
+    ramp.color_ramp.elements[2].position = 0.84
+    ramp.color_ramp.elements[2].color = (0.225, 0.245, 0.278, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.58
+    bsdf.inputs["Metallic"].default_value = 0.68
 
     r_map = nt.nodes.new("ShaderNodeMapRange")
     r_map.inputs["From Min"].default_value = 0.32
     r_map.inputs["From Max"].default_value = 0.82
-    r_map.inputs["To Min"].default_value = 0.54
-    r_map.inputs["To Max"].default_value = 0.36
+    r_map.inputs["To Min"].default_value = 0.50
+    r_map.inputs["To Max"].default_value = 0.34
     nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
@@ -749,12 +749,12 @@ def make_dark_cord_mat(name="mat_dark_cord"):
     nt.links.new(wave_d.outputs["Fac"], mix_h.inputs["A"])
     nt.links.new(grime.outputs["Fac"], mix_h.inputs["B"])
 
-    # Dark grimy tarred charcoal-brown hemp cord (matches T-B's dark rope, readable under firelight)
+    # Dark brown-black tarred fibrous cord (T-B: L* med ~8, C* med ~2-3, NEVER tan hose!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.20
-    ramp.color_ramp.elements[0].color = (0.020, 0.017, 0.014, 1.0)
+    ramp.color_ramp.elements[0].color = (0.0045, 0.0038, 0.0032, 1.0)
     ramp.color_ramp.elements[1].position = 0.85
-    ramp.color_ramp.elements[1].color = (0.056, 0.046, 0.036, 1.0)
+    ramp.color_ramp.elements[1].color = (0.0145, 0.0115, 0.0088, 1.0)
     nt.links.new(mix_h.outputs["Result"], ramp.inputs["Fac"])
 
     # Darker hand-grease & sweat patina in the central grip zone (Z in -0.055..+0.035)
@@ -806,6 +806,46 @@ def make_dark_cord_mat(name="mat_dark_cord"):
     bump.inputs["Distance"].default_value = 0.0009
     nt.links.new(wave_d.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def make_dark_collar_rim_mat(name="mat_dark_collar_rim"):
+    """Darker tarnished bronze-iron rolled rim crowning the wide dull brass collar (T-A)."""
+    mat, nt, bsdf = _new_mat(name)
+    pos = _obj_coords(nt)
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 42.0
+    noise.inputs["Detail"].default_value = 8.0
+    nt.links.new(pos, noise.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.25
+    ramp.color_ramp.elements[0].color = (0.028, 0.022, 0.012, 1.0)
+    ramp.color_ramp.elements[1].position = 0.80
+    ramp.color_ramp.elements[1].color = (0.062, 0.048, 0.024, 1.0)
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Metallic"].default_value = 0.56
+    bsdf.inputs["Roughness"].default_value = 0.58
+    return mat
+
+
+def make_rivet_mat(name="mat_torch_rivet"):
+    """Worn forged iron/steel rivet heads on torch cage straps that catch firelight (T-A)."""
+    mat, nt, bsdf = _new_mat(name)
+    pos = _obj_coords(nt)
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 60.0
+    noise.inputs["Detail"].default_value = 6.0
+    nt.links.new(pos, noise.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.25
+    ramp.color_ramp.elements[0].color = (0.15, 0.13, 0.11, 1.0)
+    ramp.color_ramp.elements[1].position = 0.80
+    ramp.color_ramp.elements[1].color = (0.30, 0.26, 0.22, 1.0)
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Metallic"].default_value = 0.84
+    bsdf.inputs["Roughness"].default_value = 0.28
     return mat
 
 
@@ -1030,22 +1070,28 @@ def build_torch_mesh():
         tw_pts.append(tw_pts[0])
         add_lofted_tube(bm, tw_pts, [0.00155] * len(tw_pts), sides=4, mat_idx=5)
 
-    # 3. Aged antique-brass upper collar ferrule (Z = 0.124..0.170) with pronounced ROLLED LIP & rivets (T-A, R18 item 3)
-    ferrule_profile = [
-        (0.0190, 0.124),
-        (0.0226, 0.126),  # stepped lower collar edge
-        (0.0230, 0.132),
-        (0.0226, 0.144),  # aged tapered brass sleeve
-        (0.0240, 0.155),  # flare into rolled lip
-        (0.0286, 0.159),  # prominent rolled brass lip underside
-        (0.0300, 0.163),  # rolled lip crest (reads cleanly in silhouette!)
-        (0.0286, 0.167),  # rolled lip top curve
-        (0.0252, 0.170),  # seat under iron cage
+    # 3. Wide dull antique-brass upper collar band (Z = 0.112..0.158) + DARKER rolled rim above it (Z = 0.157..0.171, T-A)
+    ferrule_band_profile = [
+        (0.0190, 0.112),
+        (0.0228, 0.114),  # stepped lower collar edge
+        (0.0234, 0.122),
+        (0.0238, 0.136),  # wide dull aged brass sleeve
+        (0.0246, 0.150),
+        (0.0258, 0.158),  # seat under darker rolled rim
     ]
-    add_lathe(bm, ferrule_profile, sides=18, axis="Z", cap_start=True, cap_end=True, mat_idx=2)
+    add_lathe(bm, ferrule_band_profile, sides=18, axis="Z", cap_start=True, cap_end=True, mat_idx=2)
+    # Darker tarnished rolled collar rim (mat_idx=7) so rim is DARKER than the wide dull brass band (NEVER pale cream!)
+    ferrule_rim_profile = [
+        (0.0254, 0.156),
+        (0.0286, 0.160),  # prominent rolled rim underside
+        (0.0300, 0.164),  # rolled rim crest
+        (0.0286, 0.168),  # rolled rim top curve
+        (0.0252, 0.171),  # seat under iron cage
+    ]
+    add_lathe(bm, ferrule_rim_profile, sides=18, axis="Z", cap_start=True, cap_end=True, mat_idx=7)
     for i in range(6):
         a = (i / 6.0) * math.pi * 2.0 + math.pi / 6.0
-        m = Matrix.Translation((math.cos(a) * 0.0232, math.sin(a) * 0.0232, 0.140))
+        m = Matrix.Translation((math.cos(a) * 0.0242, math.sin(a) * 0.0242, 0.134))
         add_uv_sphere(bm, 0.0022, 6, 4, m, mat_idx=2)
 
     # Lower brass band below cord lashing (Z = -0.102..-0.088) + 6 small rivets (T-A)
@@ -1289,8 +1335,8 @@ def build_torch_mesh():
         bm.faces.new(list(reversed(st_rings[0]))).material_index = 4
         bm.faces.new(st_rings[-1]).material_index = 4
         for bz, br, _ in band_specs:
-            rm = Matrix.Translation((ca * (br + 0.0050), sa * (br + 0.0050), bz))
-            add_uv_sphere(bm, 0.0031, 5, 3, rm, mat_idx=4)
+            rm = Matrix.Translation((ca * (br + 0.0052), sa * (br + 0.0052), bz))
+            add_uv_sphere(bm, 0.0033, 5, 3, rm, mat_idx=8)
 
     mesh = bpy.data.meshes.new("hero_torch_mesh")
     bm.to_mesh(mesh)
@@ -1306,6 +1352,8 @@ def build_torch_mesh():
         make_forged_iron_mat(gain=1.0),
         make_tan_twine_mat(),
         make_dark_stitch_mat(),
+        make_dark_collar_rim_mat(),
+        make_rivet_mat(),
     ):
         obj.data.materials.append(m)
 
@@ -1365,21 +1413,14 @@ def build_prybar_mesh():
         # Worn bright scraped steel along gooseneck crest & flame-facing bevels (t in 0.12..0.88)
         mat_map.append(99 if 0.12 <= t <= 0.88 else 98)
 
-    # Smoothly BEVELLED 16-vertex forged octagon (soft rounded chamfers so hook & claw shade silky-smooth with ZERO flat facets!)
-    _raw_oct = [
+    # Crisp 8-sided forged octagon (45-deg corners > 36-deg auto-smooth so forged flats read cleanly like T-B,
+    # NEVER a smooth pale grey cylinder!)
+    OCT_16 = [
         (1.000, 0.414), (0.414, 1.000),
         (-0.414, 1.000), (-1.000, 0.414),
         (-1.000, -0.414), (-0.414, -1.000),
         (0.414, -1.000), (1.000, -0.414),
     ]
-    OCT_16 = []
-    for k in range(8):
-        p_prev = _raw_oct[(k - 1) % 8]
-        p_cur = _raw_oct[k]
-        p_next = _raw_oct[(k + 1) % 8]
-        # Two smooth bevel points straddling each octagonal corner
-        OCT_16.append((p_cur[0] * 0.82 + p_prev[0] * 0.18, p_cur[1] * 0.82 + p_prev[1] * 0.18))
-        OCT_16.append((p_cur[0] * 0.82 + p_next[0] * 0.18, p_cur[1] * 0.82 + p_next[1] * 0.18))
 
     def add_forged_oct_spine(pts, sx_list, sy_list, m_list, nick_chisel=False):
         rings = []
@@ -1401,7 +1442,7 @@ def build_prybar_mesh():
                 u_len = i / float(max(n - 1, 1))
                 swell = 1.0 + 0.008 * math.sin(u_len * math.pi * 4.0 + s * 0.39)
                 v = pvecs[i] + ux * (cx * sx_list[i] * swell) + uy * (cy * sy_list[i] * swell)
-                if nick_chisel and i == 0 and s in (0, 1, 14, 15):
+                if nick_chisel and i == 0 and s in (0, 7):
                     v.z += 0.0040
                     v.x -= 0.0022
                 ring.append(bm.verts.new(v))
@@ -1413,11 +1454,11 @@ def build_prybar_mesh():
                 sn = (s + 1) % n_sides
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
                 if m_idx == 99:
-                    # Thin scraped bare-steel edge lines ONLY on the two narrow bevel strips (dark forged iron on all faces, R17 item 4)
-                    f.material_index = 1 if s in (2, 5) else 0
+                    # Narrow worn steel edge ONLY on the side chamfer facet (dark forged iron on top & flats, T-B!)
+                    f.material_index = 1 if s in (1,) else 0
                 elif m_idx == 97:
-                    # Thin scraped bare-steel edge lines ONLY on the narrow claw prong edges (dark forged iron on all faces, R17 item 4)
-                    f.material_index = 1 if s in (2, 5) else 0
+                    # Worn steel tips on claw prongs
+                    f.material_index = 1 if s in (1, 2) else 0
                 elif m_idx == 98:
                     f.material_index = 0
                 else:
@@ -1521,33 +1562,41 @@ def build_prybar_mesh():
             rivet_m = Matrix.Translation((sx_dir * 0.0086, ry, 0.114)) @ Matrix.Diagonal((0.55, 1.0, 1.0, 1.0))
             add_uv_sphere(bm, 0.0052, 10, 6, rivet_m, mat_idx=4)
 
-    # 4. Dark grimy hand-wound fibrous cord grip wrap with visibly UNEVEN turns & slight helical tilt (Z = -0.092 to +0.072, 36 turns, T-B)
-    n_turns = 36
+    # Fine saddle-stitched edges along upper & lower borders of the leather belt-loop tabs (T-B!)
+    for y_sign in (-1.0, 1.0):
+        for z_st in (0.114 - 0.0128, 0.114 + 0.0128):
+            for k in range(6):
+                py = y_sign * (0.016 + k * 0.0048)
+                for sx_dir in (-1.0, 1.0):
+                    add_box(bm, (0.0010, 0.0026, 0.0010), Matrix.Translation((sx_dir * 0.0086, py, z_st)), mat_idx=5)
+
+    # 4. Dark brown-black fine tightly-wound cord grip wrap (Z = -0.092 to +0.072, 50 fine tight turns, T-B!)
+    n_turns = 50
     n_c_sides = 12
     z_start, z_end = -0.092, 0.072
     dz = (z_end - z_start) / float(n_turns)
     cord_rings = []
     # Start taper cap ring
-    cord_rings.append([bm.verts.new((math.cos(s / n_c_sides * math.pi * 2.0) * 0.0098, math.sin(s / n_c_sides * math.pi * 2.0) * 0.0098, z_start - 0.002)) for s in range(n_c_sides)])
+    cord_rings.append([bm.verts.new((math.cos(s / n_c_sides * math.pi * 2.0) * 0.0098, math.sin(s / n_c_sides * math.pi * 2.0) * 0.0098, z_start - 0.0018)) for s in range(n_c_sides)])
     for i in range(n_turns):
         t_mid = (i + 0.5) / float(n_turns)
-        # Visibly uneven hand-wound turns: irregular thickness, slight bunching, slightly thicker end tucks (T-B)
-        end_tuck = 0.00055 if (i < 2 or i >= n_turns - 2) else 0.0
-        r_jitter = 0.00062 * math.sin(i * 2.1 + 0.3) + 0.00038 * math.cos(i * 4.3 + 1.1)
-        r_base = 0.0124 + 0.00045 * math.sin(t_mid * math.pi) + r_jitter + end_tuck
-        z_jitter = 0.00048 * math.sin(i * 2.7 + 0.5)
-        tilt_z = 0.00065 * math.sin(i * 1.6 + 0.9)
+        # Fine tight hand-wound turns (subtle organic variation, NEVER thick ridged hose!)
+        end_tuck = 0.00028 if (i < 2 or i >= n_turns - 2) else 0.0
+        r_jitter = 0.00016 * math.sin(i * 2.1 + 0.3) + 0.00010 * math.cos(i * 4.3 + 1.1)
+        r_base = 0.0122 + 0.00035 * math.sin(t_mid * math.pi) + r_jitter + end_tuck
+        z_jitter = 0.00018 * math.sin(i * 2.7 + 0.5)
+        tilt_z = 0.00032 * math.sin(i * 1.6 + 0.9)
         z0 = z_start + i * dz + z_jitter
-        # Valley ring & crest ring per turn with helical slant around circumference
-        for sub_r, sub_z in ((-0.00052, 0.0), (0.00048, dz * 0.54)):
+        # Valley ring & crest ring per turn with subtle helical slant
+        for sub_r, sub_z in ((-0.00030, 0.0), (0.00026, dz * 0.52)):
             ring = []
             for s in range(n_c_sides):
                 ang = (s / float(n_c_sides)) * math.pi * 2.0
-                r_ang = r_base + sub_r + 0.00024 * math.sin(2.0 * ang + i * 1.4)
+                r_ang = r_base + sub_r + 0.00010 * math.sin(2.0 * ang + i * 1.4)
                 z_ang = z0 + sub_z + tilt_z * math.cos(ang + i * 0.7)
                 ring.append(bm.verts.new((math.cos(ang) * r_ang, math.sin(ang) * r_ang, z_ang)))
             cord_rings.append(ring)
-    cord_rings.append([bm.verts.new((math.cos(s / n_c_sides * math.pi * 2.0) * 0.0098, math.sin(s / n_c_sides * math.pi * 2.0) * 0.0098, z_end + 0.003)) for s in range(n_c_sides)])
+    cord_rings.append([bm.verts.new((math.cos(s / n_c_sides * math.pi * 2.0) * 0.0098, math.sin(s / n_c_sides * math.pi * 2.0) * 0.0098, z_end + 0.0022)) for s in range(n_c_sides)])
     for ri in range(len(cord_rings) - 1):
         r0, r1 = cord_rings[ri], cord_rings[ri + 1]
         for s in range(n_c_sides):
@@ -1568,7 +1617,8 @@ def build_prybar_mesh():
         make_worn_metal_edge_mat(),
         make_dark_cord_mat(),
         make_tan_leather_mat(),
-        make_aged_brass_mat(name="mat_prybar_brass_rivet", gain=1.0),
+        make_aged_brass_mat(name="mat_prybar_brass_rivet", gain=1.25),
+        make_dark_stitch_mat(name="mat_prybar_loop_stitch"),
     ):
         obj.data.materials.append(m)
 
