@@ -2203,6 +2203,21 @@ export class Engine {
           this.blockout?.burialUnit?.setLidSlide(1);
         } else if (view === 'escape.s12.fit') {
           this.blockout?.galleryUnit?.setTier(this.tier);
+          const s = this.walkSim!.state;
+          s.areaId = '7';
+          s.walker.x = spec.p[0];
+          s.walker.z = spec.p[2];
+          s.mechanisms.escapeActive = true;
+          s.mechanisms.scorpionDefeated = true;
+          s.mechanisms.galleryTorchesLit = s.mechanisms.galleryTorchesLit.map(() => true);
+          this.blockout?.setReadingTestLighting('dark');
+          this.scene.background = new THREE.Color(0x090d16);
+          this.scene.fog = new THREE.FogExp2(0x1f140a, 0.014);
+          this.sampler.exposure = 1.25;
+          this.ensureCarriedTorchLight();
+          this.carriedTorchActive = true;
+          this.syncBlockoutVisuals();
+          this.blockout?.keyroomUnit?.setTorchesLit(true);
           this.blockout?.escapeUnit?.setActive(true);
           this.blockout?.escapeUnit?.setEscapeProgress(0.55);
           this.blockout?.escapeUnit?.update(2.4);
