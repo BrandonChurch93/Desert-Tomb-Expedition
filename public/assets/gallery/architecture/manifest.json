@@ -148,8 +148,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/beam_albedo.png",
       "kind": "map albedo",
-      "bytes": 394717,
-      "sha256": "23533cc01ee869d8f5cb572e4ff8164547b15d208d67e7749963d155982bec07"
+      "bytes": 405002,
+      "sha256": "909aad083d91ad5508cb6c065450d2905b88a33b2f2eae6982115560faa248c2"
     },
     {
       "path": "public/assets/gallery/architecture/maps/beam_normal.png",
@@ -238,8 +238,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/floor_albedo.png",
       "kind": "map albedo",
-      "bytes": 6471563,
-      "sha256": "19bcf61f6204c2dd1102a0202146bca587b0c9c40d23c7b0905e52f03b300e9f"
+      "bytes": 6448552,
+      "sha256": "dd2a582069c2d43bcccacdb7221b73ddefcb186d006b448f3c8597526ee4385d"
     },
     {
       "path": "public/assets/gallery/architecture/maps/floor_normal.png",
@@ -274,8 +274,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
       "kind": "map albedo",
-      "bytes": 267929,
-      "sha256": "ea40a1e2384a7185f4b58e2867127f939f6e7c6b2412784c7b480a92b2e6d007"
+      "bytes": 268169,
+      "sha256": "ce61221b719d530a2cfa2a06d665d08b3c25ee732a94374327aced64d1a51a62"
     },
     {
       "path": "public/assets/gallery/architecture/maps/plinth_normal.png",
@@ -286,8 +286,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/plinth_orm.png",
       "kind": "map orm",
-      "bytes": 124011,
-      "sha256": "f490f2c7d722303a96eecb0d71160e5cc3e463a7a9680c1f7ad961cb05cc9495"
+      "bytes": 118734,
+      "sha256": "5a43a1657a0a95c085fa3b4ca2f4dc7266de51cc2e12467acd213d1049be2608"
     },
     {
       "path": "public/assets/gallery/architecture/maps/torch_albedo.png",
@@ -328,8 +328,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_albedo.png",
       "kind": "map albedo",
-      "bytes": 2298200,
-      "sha256": "04a9b9bdd53c27889e6bcfb6a662fbf2596990123b032852fe10d7f810195421"
+      "bytes": 2170361,
+      "sha256": "14f72c8216a3ed8fb771d8c14826603c72860057b5b21fd7f44cca063ce85629"
     },
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_normal.png",
