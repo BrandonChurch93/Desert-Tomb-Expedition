@@ -20,8 +20,8 @@ export const GALLERY_POLISH = {
   // round 25A: the floor's sheets of d069bfee are about twice as bright on the floor as the ones before them
   // round 28A: LOOK's front floor is dark (bottom quarter L* 31.5, ours 39.4 on the floor's 7433fd53): less of the
   // sheets' light between the pools and at their middles
-  poolLow: 0.28,
-  poolHigh: 0.53,
+  poolLow: 0.265,
+  poolHigh: 0.5,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
   // round 28A: 0.58 -> 0.4 (the carried torch alone lifted the bottom quarter 2.9 L* and 4.4 C*: part A's table)
   floorLiveDiffuseShare: 0.4,
@@ -1050,8 +1050,8 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
         gpsOwn = max( gpsOwn, uUpTorch[ i ].z );
       }
       float gpsBy = ( -0.62 ) - vGalleryUp.y;
-      float gpsNearFire = gpsBy > 0.0 ? exp( - gpsBy * gpsBy / 0.5 ) : exp( - gpsBy * gpsBy / 1.6 );
-      vec3 gpsFallCol = vec3( mix( 0.66, 1.34, pow( gpsNearFire, 0.8 ) ), mix( 0.15, 1.72, pow( gpsNearFire, 1.5 ) ), mix( 0.0, 1.36, pow( gpsNearFire, 3.0 ) ) );
+      float gpsNearFire = gpsBy > 0.0 ? exp( - gpsBy * gpsBy / 0.38 ) : exp( - gpsBy * gpsBy / 1.6 );
+      vec3 gpsFallCol = vec3( mix( 0.55, 1.6, pow( gpsNearFire, 0.8 ) ), mix( 0.1, 2.2, pow( gpsNearFire, 1.5 ) ), mix( 0.0, 1.5, pow( gpsNearFire, 3.0 ) ) );
       outgoingLight *= mix( vec3( 1.0 ), gpsFallCol, min( gpsOwn, 1.0 ) * gpsShaft );
     }
     #include <opaque_fragment>`,
@@ -1110,8 +1110,8 @@ export function applyGalleryKingClamp(material: THREE.MeshStandardMaterial): voi
       outgoingLight *= mix( vec3( 1.0 ), vec3( 1.0, 0.74, 0.4 ), gkNear * smoothstep( 0.05, 0.5, gkTop ) );
       // round 29A (the lead: the statue's face and shoulder lit warm, falling off fast): a king between two fires
       // keeps its light at the fires' height and loses it down its body, green and blue sooner than red
-      float gkDown = smoothstep( -0.7, -2.0, vGalleryK2.y );
-      outgoingLight *= mix( vec3( 1.0 ), mix( vec3( 1.0, 0.86, 0.62 ), vec3( 0.52, 0.28, 0.12 ), gkDown ), smoothstep( 0.05, 0.4, gkNear ) );
+      float gkDown = smoothstep( -0.9, -1.9, vGalleryK2.y );
+      outgoingLight *= mix( vec3( 1.0 ), mix( vec3( 0.9, 0.66, 0.38 ), vec3( 0.4, 0.2, 0.08 ), gkDown ), smoothstep( 0.05, 0.4, gkNear ) );
     }`,
     { uBounce: { value: 0 } },
   );
