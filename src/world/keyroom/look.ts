@@ -20,7 +20,8 @@ export const KEYROOM_LOOK_COBWEB_LINEAR: readonly [number, number, number] = GAL
  */
 export const KEYROOM_LOOK = {
   /** Lift on the torches' light (fires.kinds.wallTorch gives 3.6): the still measured a third darker than S07. */
-  torchLift: 2.6,
+  /** Round 3: 5.6 with `fireDecay` 3.5 (were 2.6 and 2.8): brighter at the flame, darker a few steps off. */
+  torchLift: 5.6,
   patinaMetalness: 0.22,
   patinaRoughness: 0.62,
   /** Cool grey-tan over the Blender-made ochre stone, so firelit stone reads pale gold as in S07, not orange. */
@@ -34,7 +35,7 @@ export const KEYROOM_LOOK = {
   /** The shelf under the gear recess: sooty stone. */
   shelfTint: 0x5e6278,
   /** Round 3: the slab's stone is drawn now (see index.ts); S07's slab is darker than the walls. */
-  slabTint: 0x60708a,
+  slabTint: 0x566478,
   /** The two slab doors: a shade under the walls, so a shut door reads as a door. */
   doorTint: 0x5a6676,
   pedestalTint: 0x6e6e8c,
@@ -70,7 +71,7 @@ export const KEYROOM_LOOK = {
    * How fast the torches' light falls with distance (the power of the distance; 2 is a bare point) and where it
    * ends (m). S07's room is bright by its two flames and dark a few steps off. No light is added.
    */
-  fireDecay: 2.8,
+  fireDecay: 3.5,
   fireReachM: 7.5,
   /**
    * Look round 3. The two fires' light thrown back by the wall of the way in (its stone stands 0.75 m before the
