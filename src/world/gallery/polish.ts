@@ -294,7 +294,7 @@ export function applyGalleryGrounding(
         float galleryFore = 1.0;
         // round 25A: a plinth keeps a third of a live light (the carried torch at 16 candela) and half of the new sheets' light
         float galleryLive = galleryGround * 0.3;
-        galleryGround *= 0.5;`;
+        galleryGround *= 0.6;`;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -882,7 +882,10 @@ export function applyGalleryUpperShade(
       float guEntr = smoothstep( -77.0, -74.0, vGalleryUp.z );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '1.0 + 0.1 * guEntr + 0.45' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      // round 25A: the first pillar of each side carries no fire and LOOK shows none there: it stands in the dark
+      // by the entrance, and the walls beside it with it (the left one more than the right, as LOOK's murals are)
+      ${soffit ? '' : 'vec2 guP1 = vec2( abs( vGalleryUp.x ) - 3.95, vGalleryUp.z + 73.85 ); outgoingLight *= mix( 1.0, 0.12, 1.0 - smoothstep( 0.62, 0.9, length( guP1 ) ) ); outgoingLight *= mix( 1.0, vGalleryUp.x < 0.0 ? 0.15 : 0.5, smoothstep( 4.3, 4.36, abs( vGalleryUp.x ) ) * smoothstep( -76.2, -74.8, vGalleryUp.z ) );'}
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '0.5 + 0.95' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -908,7 +911,7 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
         gcPool += uUpTorch[ i ].z * exp( - dot( gcd, gcd ) / 2.6 );
       }
       gcPool = min( gcPool, 1.0 );
-      outgoingLight *= mix( vec3( 1.0 ), ( 0.82 + 0.5 * gcPool ) * vec3( 1.1, 0.84, 0.48 ), gcSide );
+      outgoingLight *= mix( vec3( 1.0 ), ( 0.4 + 0.95 * gcPool ) * vec3( 1.1, 0.84, 0.48 ), gcSide );
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
       // (and it fades to black down the hall sooner than the stone beside it)

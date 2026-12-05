@@ -27,11 +27,11 @@ export const GALLERY_SCATTER = {
   rowStepsFilm: 5,
   rowStepsLive: 0,
   /** Colour of the firelight in the dust (linear), and the gain on it. */
-  color: [1.0, 0.52, 0.19] as readonly [number, number, number],
+  color: [1.0, 0.47, 0.14] as readonly [number, number, number],
   gain: 1.15,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.04,
-  low: 0.6,
+  low: 0.5,
   lowHeightM: 0.4,
   mound: 0.03,
   fall: 0.15,
@@ -42,7 +42,7 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 14.0,
+  rayGain: 8.0,
   rayLengthM: 5.2,
   /** The rays' slant below level, as a tangent: LOOK's left rays 51.2 degrees, right rays 42.7 (measured). */
   raySlantLeft: 1.244,
@@ -222,7 +222,7 @@ const FRAG = /* glsl */ `
       float dropM = T.y - P.y;
       float u = inwardM - dropM / slant; // which shaft of the sheaf: metres across, taken at the flame's height
       float rr = r2 * ir;
-      float s1 = tri(u * 2.2 + fi * 0.37 + 0.004 * uTimeS);
+      float s1 = 0.55 * tri(u * 3.1 + fi * 0.37 + 0.004 * uTimeS) + 0.45 * tri(u * 5.3 - fi * 0.61 - 0.003 * uTimeS);
       float sheaf = smoothstep(-0.5, -0.05, u) * smoothstep(1.0, 0.45, u) * exp(-d.z * d.z / 0.7);
       float spent = clamp(1.0 - dropM * 1.3 / uRay.y, 0.0, 1.0);
       float hang = smoothstep(-79.2, -83.2, P.z) * smoothstep(0.35, 1.15, P.x * sgn);
@@ -233,7 +233,7 @@ const FRAG = /* glsl */ `
       // its heat and gone within a hand's reach to the sides
       float hy = d.y - 0.3;
       float hr2 = d.x * d.x + d.z * d.z + 0.4 * hy * hy;
-      float halo = 1.0 * exp(-hr2 / 0.16) * (0.25 + 1.5 * n * n2);
+      float halo = 0.4 * exp(-hr2 / 0.16) * (0.25 + 1.5 * n * n2);
       float rim = (1.0 - uShape.z) + uShape.z * (uRay.x * shaft + halo);
       // forward scatter: brightest where the eye looks towards the flame through the dust
       float x = gg - 2.0 * g * dot(l, v);
@@ -241,7 +241,7 @@ const FRAG = /* glsl */ `
       float reached = uInt[i] * vis * phase * reach / (r2 + 0.8);
       light += reached * rim;
       // the haze low over the floor takes a fire's light from every side, not as rays
-      lightEven += uInt[i] * vis * phase * reachLow / (r2 + 0.8) * 1.8;
+      lightEven += uInt[i] * vis * phase * reachLow / (r2 + 0.8) * 0.8;
     }
     float air = light * densAir * ds * uGain;
     // (the rays feed it only a little: where one meets the floor the haze brightens, it does not stand as a wedge)

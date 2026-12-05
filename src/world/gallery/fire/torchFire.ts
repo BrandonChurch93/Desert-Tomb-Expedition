@@ -135,7 +135,7 @@ const FLAME_FRAG = /* glsl */ `
     col *= mix(1.0, 0.5, smoothstep(0.34, 0.9, vH));
     col *= (0.88 + 0.24 * uHeat) * (0.58 + 0.62 * tongue) * uIntensityScale;
     // the rim of every tongue burns orange and amber; only the heart of the flame is pale
-    col = mix(vec3(1.0, 0.5, 0.12) * (0.7 + 0.5 * wisp), col, smoothstep(0.18, 0.8, ndv));
+    col = mix(vec3(1.0, 0.42, 0.05) * (0.7 + 0.5 * wisp), col, smoothstep(0.18, 0.8, ndv));
 
     // Carved flame-tongue tips so individual licking flames separate cleanly into soft luminous wisps
     // a ragged crown: uneven tongues round the flame, each with its own reach, shifting as it burns
@@ -396,49 +396,49 @@ export function createGalleryTorchFires(
       geo: outerGeo,
       height: 1.23,
       wobble: 0.115,
-      base: 0xffa030,
-      mid: 0xff8418,
-      tip: 0xd41800,
+      base: 0xffae3f,
+      mid: 0xff9527,
+      tip: 0xd84a00,
       opacity: 0.62,
       offset: [0, 0, 0] as const,
-      blending: THREE.AdditiveBlending,
-      intensityScale: 1.0,
+      blending: THREE.CustomBlending,
+      intensityScale: 1.3,
     },
     {
       geo: midGeo,
       height: 1.08,
       wobble: 0.095,
-      base: 0xffc060,
-      mid: 0xff9a2c,
-      tip: 0xe22e04,
+      base: 0xffbe4a,
+      mid: 0xff9c2a,
+      tip: 0xe05404,
       opacity: 0.84,
       offset: [0.010, 0.016, -0.008] as const,
-      blending: THREE.AdditiveBlending,
-      intensityScale: 1.1,
+      blending: THREE.CustomBlending,
+      intensityScale: 1.4,
     },
     {
       geo: lickGeo,
       height: 1.34,
       wobble: 0.135,
-      base: 0xff9a26,
-      mid: 0xfc7814,
-      tip: 0xd01600,
+      base: 0xffa836,
+      mid: 0xfc8c20,
+      tip: 0xd44600,
       opacity: 0.58,
       offset: [-0.085, 0.02, 0.05] as const,
-      blending: THREE.AdditiveBlending,
-      intensityScale: 1.2,
+      blending: THREE.CustomBlending,
+      intensityScale: 1.3,
     },
     {
       geo: lick2Geo,
       height: 1.17,
       wobble: 0.128,
-      base: 0xff9422,
-      mid: 0xf87012,
-      tip: 0xc81400,
+      base: 0xffa432,
+      mid: 0xf8861c,
+      tip: 0xcc4200,
       opacity: 0.56,
       offset: [0.09, 0.01, -0.05] as const,
-      blending: THREE.AdditiveBlending,
-      intensityScale: 1.15,
+      blending: THREE.CustomBlending,
+      intensityScale: 1.25,
     },
     {
       geo: coreGeo,
@@ -491,6 +491,10 @@ export function createGalleryTorchFires(
         transparent: true,
         depthWrite: false,
         blending: sp.blending,
+        // round 25A: a body layer is laid over what stands behind it (its colour times its cover, the rest let through),
+        // so a tongue keeps its orange before a bright shaft; only the core is added
+        blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor,
         side: THREE.DoubleSide,
       });
       const mesh = new THREE.Mesh(sp.geo, mat);
