@@ -9,6 +9,18 @@ PAT = np.array([30.0, 19.0, 10.0])
 A = np.asarray(Image.open(RAW + "/king7_albedo.png").convert("RGB")).astype(np.float64)
 O = np.asarray(Image.open(RAW + "/king7_orm.png").convert("RGB")).astype(np.float64) / 255.0
 ao, r, m = O[..., 0], O[..., 1], O[..., 2]
+# pass J, point 5: the dark blot on the foot block's top was the bake itself: under the hem's proud edge some texels of the block
+# came out half enamel (metal 0.3 to 0.6 where the gold has 1.0), and the finish painted them black. The block's top has no
+# enamel at all: inside its mask (headmask.py, "btop") such texels are made the block's own plain gold before anything else.
+_HMP = "/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz"
+if float(os.environ.get("K7_BLOCKTOP", "0")) > 0 and os.path.exists(_HMP) and "btop" in np.load(_HMP):
+    _btm = np.load(_HMP)["btop"].astype(np.float64) / 255.0 > 0.5
+    _good = _btm & (m > 0.9)
+    _bad = _btm & (m <= 0.9) & (A.sum(-1) > 0)
+    if _good.any() and _bad.any():
+        A[_bad] = np.median(A[_good], axis=0)
+        r[_bad] = np.median(r[_good]); m[_bad] = 1.0; ao[_bad] = np.maximum(ao[_bad], np.median(ao[_good]))
+    print("block top: half-enamel texels made plain gold", int(_bad.sum()), "of", int(_btm.sum()))
 from PIL import ImageFilter
 # work goes on (Dec 4, afternoon): the gold rims round the enamel cells wider (the gold grown by GROW px into the enamel), the
 # red dots larger; so the rims carry in the hall's views, where a cell is a few pixels wide
