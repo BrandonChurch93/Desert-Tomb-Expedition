@@ -28,6 +28,7 @@ GOLD_ROUGH_ADD8 = 0                  # the planes that face the fire take a brig
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
 LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0030   # metres under the eye's middle where the lids meet, and the line's half width
+COLLAR_LAPIS, COLLAR_RED, COLLAR_TURQ = (40, 48, 142), (150, 46, 50), (46, 150, 148)   # sRGB8, after T-D's collar
 BROW_LINE, EYE_EDGE = 0.62, 0.60    # round 11: how brown the cut under the brow and the eye's edge under its lids go
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
@@ -295,6 +296,7 @@ log['brow_line_texels'] = int((brow_w > 0.5).sum())
 alb[rows[metal], cols[metal]] = np.clip(a_new[metal], 0, 255).astype(np.uint8)
 orm[rows[metal], cols[metal]] = np.clip(o_new[metal], 0, 255).astype(np.uint8)
 gold_srgb = np.median(a[metal], 0)
+rows_gold, cols_gold, metal_gold = rows, cols, metal
 # the face is all gold, as T-D's: the painted eyes go (the lashes' strips are taken off in shape_king1.py)
 er, ec, ev, _ = raster(prims[5]['TEXCOORD_0'], prims[5]['I'], prims[5]['POSITION'], RES, expand=2.0)
 # each eye is a ball (a small part of the gold figure) with a disc before it (the old iris): the disc drew darker and matt and read as an open eye's iris.
@@ -342,14 +344,14 @@ crease = np.where(np.abs(u_ - 0.33) < 0.2, 1.0, 0.0) * (1 - t_ ** 4)         # t
 foot = np.clip(1 - t_ / 0.30, 0, 1)                                           # dust and soot where the leaves meet the band (the tile's first texel along)
 rim = np.clip((u_ - 0.80) / 0.20, 0, 1)
 dark = np.clip(0.0 * crease + 0.75 * foot, 0, 1) * np.where(sd, 1.0, 0.9) + np.where(sd, 0.25, 0.0)
-a_new = gold_srgb[None] * (1 - 0.5 * dark[:, None]) + brown[None] * 0.5 * dark[:, None] * 0.8
+gold_leaf = 0.45 * gold_srgb * np.array(GOLD_TINT) + 0.55 * np.median(alb[rows_gold[metal_gold], cols_gold[metal_gold]], 0)    # round 11: the leaves, the discs and the fists take the body's own aged gold (they stood a cleaner, yellower gold than the body)
+a_new = gold_leaf[None] * (1 - 0.5 * dark[:, None]) + brown[None] * 0.5 * dark[:, None] * 0.8
 a_new *= (1 + 0.16 * rim)[:, None]
-a_new *= np.array(GOLD_TINT)[None]
 o_new = np.tile(gold_orm_med[None], (len(rows), 1))
 o_new[:, 0] = 205 * (1 - 0.45 * np.clip(0.0 * crease + foot, 0, 1))        # no rib and no valley now: T-D's leaves are plain, with a bright rolled edge
 o_new[:, 1] = gold_orm_med[1] + GOLD_ROUGH_ADD8 + 255 * (0.16 * dark - 0.05 * rim)
 lx, ly, lw, lh = log['leaf_island_albedo_px']                                # the island's ground is gold too, so that no black bleeds in at a leaf's edge
-alb[ly:ly + lh, lx:lx + lw, :3] = np.clip(gold_srgb * np.array(GOLD_TINT) * 0.85, 0, 255).astype(np.uint8)
+alb[ly:ly + lh, lx:lx + lw, :3] = np.clip(gold_leaf * 0.85, 0, 255).astype(np.uint8)
 orm[ly:ly + lh, lx:lx + lw, :3] = np.clip(gold_orm_med + np.array([0, GOLD_ROUGH_ADD8, 0]), 0, 255).astype(np.uint8)
 nrm[ly:ly + lh, lx:lx + lw, :3] = (128, 128, 255)
 alb[rows, cols] = np.clip(a_new, 0, 255).astype(np.uint8)
@@ -449,6 +451,28 @@ np.maximum.at(cymax_, tlab, tymax)
 tcount = np.bincount(tlab)
 col_t = (cymax_[tlab] < bt_ - 0.44) & (cymin_[tlab] > bt_ - 0.80) & (tcount[tlab] < 3000)        # the collar's gold bands
 col_parts = [(0, col_t)] + [(k_, prims[k_]['POSITION'][prims[k_]['I']][:, :, 1].max(1) < bt_ - 0.25) for k_ in (2, 3, 4)]   # and its stones
+# round 11: the collar after T-D: bands of lapis, red and turquoise as plain inlay with a fine speckle (the old map's upright strokes read as tubes), parted
+# by gold of the body's own tone (its gold bands stood pale as a plate)
+gold_aged = np.median(alb[rows_gold[metal_gold], cols_gold[metal_gold]], 0).astype(float)
+n_coll_tex = 0
+for k_, tm_ in col_parts[1:]:
+    d_ = prims[k_]
+    f_, w_ = weld(d_['POSITION'])
+    tl_ = components(w_[d_['I']], len(f_))[w_[d_['I'][:, 0]]]
+    for c_ in np.unique(tl_[tm_]):
+        r_, c2_, v_, _ = raster(d_['TEXCOORD_0'], d_['I'][tm_ & (tl_ == c_)], d_['POSITION'].astype(np.float32), RES, expand=1.5)
+        if len(r_) == 0:
+            continue
+        md = np.median(alb[r_, c2_, :3], 0).astype(float)
+        stone = COLLAR_LAPIS if (md[2] > md[0] and md[2] > 1.2 * md[1]) else (COLLAR_RED if md[0] > md[2] else COLLAR_TURQ)
+        sp = waves(v_[:, :3].astype(np.float64), 71, n=16, lo=0.004, hi=0.014)
+        alb[r_, c2_, :3] = np.clip(np.array(stone)[None] * (1 + 0.22 * sp)[:, None], 0, 255).astype(np.uint8)
+        orm[r_, c2_, :3] = (235, 105, 0)
+        nrm[r_, c2_, :3] = (128, 128, 255)
+        n_coll_tex += len(r_)
+r_, c2_, v_, _ = raster(gold['TEXCOORD_0'], gold['I'][col_t], G.astype(np.float32), RES, expand=1.0)
+alb[r_, c2_, :3] = np.clip(gold_aged[None] * 0.92 * (1 + 0.10 * waves(v_[:, :3].astype(np.float64), 72, n=12, lo=0.01, hi=0.05))[:, None], 0, 255).astype(np.uint8)
+log['collar_paint'] = {'stone_texels': int(n_coll_tex), 'gold_texels': int(len(r_)), 'gold_srgb8': gold_aged.tolist()}
 cr_, cc_, cP_ = [], [], []
 for k_, m_ in col_parts:
     oth = occupancy(prims, 'TEXCOORD_1', LRES, skip={k_: m_})

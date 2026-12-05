@@ -84,3 +84,53 @@ tips_w = max(width_at(y) for y in range(crown_top + int(0.05 * crown_h), crown_t
 head_w = np.median([width_at(y) for y in range(crown_foot + int(0.012 * H), crown_foot + int(0.05 * H))])
 print('crown width at its foot %d px, across its tips %d px; head width under the band %d px' % (foot_w, tips_w, head_w))
 print('crown foot over head %.2f, crown tips over head %.2f' % (foot_w / head_w, tips_w / head_w))
+
+# ---- round 11: the head's height, the discs, the shoulders and the hem, each by the picture's own pixels ----
+lum = fl @ np.array([0.2126, 0.7152, 0.0722])
+band_rows = [s for c, s, n in col if c == 'G' and n > 100]
+# the bead band: the rows under the crown's foot that hold turquoise beads; its foot lies as far under the last of them as its top lies over the first
+turq = (g_ > r_ * 1.15) & (b_ > r_ * 1.05) & (sat_ > 0.3) & (mx_ > 0.2)
+tq = [y for y in range(crown_foot - int(0.01 * H), crown_foot + int(0.06 * H)) if turq[y, XC - 60:XC + 61].mean() > 0.12]
+band_foot = tq[-1] + max(tq[0] - crown_foot, 0) + 1
+# the chin: its front takes the light and under it the neck lies in its shadow; down the face's middle, between 0.09 and 0.135 of the height under the band's
+# foot (the nose's and the lips' own shadows lie above that), the chin's edge is the row where the light has fallen halfway from the chin's brightest row
+# to the shadow's darkest
+xs = slice(XC - 22, XC + 23)
+prof = ndi.gaussian_filter1d(np.median(lum[:, xs], axis=1), 1.5)
+lo_, hi_ = band_foot + int(0.09 * H), band_foot + int(0.135 * H)
+pk = lo_ + int(np.argmax(prof[lo_:hi_]))
+tr = pk + int(np.argmin(prof[pk:hi_]))
+chin = next(y for y in range(pk, tr + 1) if prof[y] < 0.5 * (prof[pk] + prof[tr]))
+print('beads rows %d to %d' % (tq[0], tq[-1]))
+print('band foot row %d, chin row %d (the fall of the light under the chin, halfway)' % (band_foot, chin))
+print('head, the band\'s top to the chin, over height %.3f; face, the band\'s foot to the chin %.3f; crown over head (with its band) %.2f, over the face %.2f'
+      % ((chin - crown_foot) / H, (chin - band_foot) / H, crown_h / (chin - crown_foot), crown_h / (chin - band_foot)))
+
+
+def segs(line):
+    d = np.diff(np.concatenate([[0], line.astype(int), [0]]))
+    return list(zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]))
+
+
+gold_m = (sat_ > 0.4) & (r_ > b_ * 1.35) & (mx_ > 0.22)
+gold_m = ndi.binary_opening(ndi.binary_closing(gold_m, iterations=2), iterations=2)
+disc = {}
+for name, side in (('left', -1), ('right', 1)):
+    found = []
+    for y in range(chin - int(0.045 * H), chin + int(0.03 * H)):
+        for a_, b_2 in segs(gold_m[y, 150:760]):
+            a_, b_2 = a_ + 150, b_2 + 150
+            if ((side < 0 and b_2 < XC - 0.55 * head_w) or (side > 0 and a_ > XC + 0.55 * head_w)) and b_2 - a_ < 0.6 * head_w:
+                found.append((b_2 - a_, y, (a_ + b_2) / 2))
+    best = max(found) if found else (0, 0, XC)
+    disc[name] = best
+    print('disc %s: %d px across at row %d (%.3f of the height down), its middle %.0f px from his middle line (%.3f of the height)' % (name, best[0], best[1], (best[1] - crown_top) / H, abs(best[2] - XC), abs(best[2] - XC) / H))
+dw = np.mean([disc['left'][0], disc['right'][0]])
+print('disc over height %.3f; head with the ears %.3f of the height; disc over head with the ears %.2f' % (dw / H, head_w / H, dw / head_w))
+sh = [width_at(y) for y in range(crown_top + int(0.32 * H), crown_top + int(0.40 * H))]
+print('shoulders and upper arms, the outline through the middle, 0.32 to 0.40 of the height down: %d to %d px, over height %.3f to %.3f (half: %.3f to %.3f)'
+      % (min(sh), max(sh), min(sh) / H, max(sh) / H, min(sh) / H / 2, max(sh) / H / 2))
+last_blue = max(s + n for c, s, n in col if c == 'B' and s > crown_top + 0.5 * H)
+hem_band = next((s, n) for c, s, n in col if c == 'G' and s >= last_blue - 2)      # the hem's own gold band; under it a line of shadow, then the feet
+hem = hem_band[0] + hem_band[1]
+print("hem: the robe's last lapis row down the middle %d; the hem's gold band ends at row %d; soles %d; hem over the soles, of the height %.3f" % (last_blue, hem, sole, (sole - hem) / H))

@@ -7,13 +7,14 @@ geom.npz (what the map step needs). Figures marked T-D were read from the design
 """
 import os, sys
 import numpy as np
+from scipy.spatial import cKDTree
 from k1lib import load_glb, save_glb, weld, components, smooth_normals, occupancy
 
 BASE, OUT = sys.argv[1], sys.argv[2]
 SOLE_Y, TOP_Y, HEIGHT = -2.8, 0.7, 3.5
 CENTRE = np.array([-3.85, SOLE_Y, -75.4])          # layout box centre x, z; the soles
 TD_CROWN_OVER_HEIGHT = 0.144                        # T-D: crown, bead band to tips, over the whole height
-TD_DISC_OVER_HEIGHT = 0.060                          # T-D: a fan's disc across, over the whole height, is 0.065 (0.63 of the head without the ears); round 11: a little smaller, the lead's eye found them as wide as the head
+TD_DISC_OVER_HEIGHT = 0.066                          # T-D: a fan's disc across, over the whole height, is 0.065 (0.63 of the head without the ears); round 11: a little smaller, the lead's eye found them as wide as the head
 DISC_RIM, DISC_PLATE = 0.0085, 0.0035                 # metres: the radius of the round bead that is the disc's raised rim, and half the plate's thickness (round 11: the discs were flat sheets without thickness)
 FIST_RADIUS, FIST_SHIFT_MAX = 0.075, 0.055           # metres: the ball that finds a fist's middle; the farthest a handle may be moved
 GRIP_ALONG = 0.10                                    # where a hand holds its handle, as a share of the handle's length from its foot
@@ -26,12 +27,12 @@ ROBE_HEM_WIDER = 0.12                               # and how much wider across
 ROBE_HEM_FULLER = 0.24                              # how much fuller front to back the robe is made at its hem than at its top
 ROBE_DEPTH = 1.0                                    # the robe's depth front to back, of what it was
 LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front, about 36 degrees apart (round 10, by code): ten round, five broad ones in front and five behind them in the gaps
-LEAF_HALF_WIDTH = 0.36                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
-LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.34, 1.45           # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
+LEAF_HALF_WIDTH = 0.40                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
+LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.38, 1.45           # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
 LEAF_STRAIGHT_TO = 0.08                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
 LEAF_LAYER = 0.08                                    # each leaf of the front row stands this share of the ring inside the one that lies over it
 TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.04, 1.40   # T-D: the crown's width over the head's, at its foot (measure_td.py) and across its outer tips (round 10, read off the sheet by eye: 1.38 of the foot; measure_td.py's 1.26 was taken at the top rows, where the outer leaves' tips are not)
-FEET_GROW = (1.28, 1.16, 1.42)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
+FEET_GROW = (1.32, 1.42, 1.44)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
 BEAD_GROW = 1.35
 WRIST_AT, ELBOW_AT, ARM_REACH = 0.225, 0.575, 0.85   # metres along the skin from a fist: the wrist, the elbow, and where the arm ends at the shoulder
 EAR_ROOT, EAR_KEEP = 0.200, 0.72                     # metres from the middle line where an ear begins; how much of its standing-out is kept
@@ -45,7 +46,7 @@ BROW_Z, BROW_DY = (-0.052, -0.030, 0.0, 0.030, 0.060, 0.092), (0.027, 0.033, 0.0
 BROW_PROUD, BROW_CUT, LID_RIM = 0.0060, 0.0030, 0.0030   # metres: the brow stands proud as a band; the line cut under it; the lids' rim round the eye
 MOUTH_WIDER, LIP_FULLER, LIP_LINE_IN, CHEEK_ROUNDER = 1.14, (0.0045, 0.0055), 0.0035, 0.009   # the mouth across; metres the upper and the lower lip come forward; the line between them pressed in; the cheeks
 NECK_HALF = 0.113
-FACE_SHORTER = 0.94                                  # the face from the band to the chin, of what it was (T-D: 0.083 of the height; his was 0.094)
+FACE_SHORTER = 0.95                                  # the face from the band to the chin, of what it was (T-D: 0.083 of the height; his was 0.094)
 HEAD_BACK_IN = 0.80                                  # the back of the skull, of its depth behind the ears
 HEAD_STANDS_BACK = 0.10                              # metres the head is set back over the shoulders: its middle stood 0.09 m before the body's (he read as leaning toward the aisle)
 BAND_OVER_CROWN_FOOT = 0.008                         # metres the bead band stands outside the crown's foot each side (T-D: the leaves rise from inside the band)
@@ -64,6 +65,7 @@ HAND_TURN_SHARE = 0.85                                # how much of the handle's
 COLLAR_TOP_DOWN = 0.47                               # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
 COLLAR_START_SINK = 0.05                              # metres the collar's inner edge may lie under that level where the shoulder's own skin is lower
 COLLAR_STEEPER_BEHIND = 18.0                          # degrees more it may fall over the shoulders' edge and the back (it stood off the shoulder's fall as a lip)
+COLLAR_TUCK = 0.004                                    # metres the skin lies under the collar's stones at the least
 COLLAR_RELIEF = 0.22                                  # round 11: how much of the bands' own relief is kept (it stood off the chest as a plate with a thick edge and tubes in the outer band)
 COLLAR_LIFT, COLLAR_FLATTEST, COLLAR_STEEPEST = 0.006, 2.0, 68.0   # metres it clears the skin by; its slope's limits in degrees under the level
 COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.25, 0.0, 0.75   # T-D (round 10): a round collar, the same breadth all round: to 0.11 of the height at the shoulders and 0.335 of the height down at the front; no V
@@ -922,6 +924,14 @@ for d, m in coll:
     d['NORMAL'][m] = Nc[m]
     tc = d['TANGENT'][m, :3] - (d['TANGENT'][m, :3] * Nc[m]).sum(1, keepdims=True) * Nc[m]
     d['TANGENT'][m, :3] = tc / np.maximum(np.linalg.norm(tc, axis=1, keepdims=True), 1e-9)
+# round 11: no skin stands through the collar (at the neck's foot on his left a ridge of the skin came through it as a row of dark points)
+_cP = np.concatenate([d['POSITION'][m] for d, m in coll[:3]]).astype(np.float64)
+_cN = np.concatenate([d['NORMAL'][m] for d, m in coll[:3]]).astype(np.float64)
+_dd, _ii = cKDTree(_cP).query(G.astype(np.float64), k=1)
+_sd = ((G - _cP[_ii]) * _cN[_ii]).sum(1)
+tuck = main & (arm_of[wid0] < 0) & (_dd < 0.035) & (_sd > -COLLAR_TUCK) & (_sd < 0.05)
+G[tuck] -= ((_sd[tuck] + COLLAR_TUCK)[:, None] * _cN[_ii[tuck]]).astype(G.dtype)
+log['collar_tuck'] = {'skin_vertices_set_under_the_collar': int(tuck.sum()), 'deepest_m': float((_sd[tuck] + COLLAR_TUCK).max()) if tuck.any() else 0.0}
 log['collar'] = {'length_by_direction_front_side_back': [float(len_fit[i_]) for i_ in (NTH // 2, NTH * 3 // 4, 0)], 'vertices': int(len(CQ)), 'gold_vertices': int(gcoll.sum()), 'length_m': COLLAR_LENGTH, 'v_deeper_m': COLLAR_V_DEEPER, 'lowest_y': float(new_y.min()), 'half_width_m': float(np.abs(CQ2[:, 2] - cz).max()),
                  'front_tip_down_over_height': float((TOP_Y - new_y.min()) / HEIGHT),
                  'slope_deg_front_side_back': [float(np.degrees(np.arctan2(Ys[i_, 0] - Ys[i_, 30], RHOs[i_, 30] - RHOs[i_, 0]))) for i_ in (NTH // 2, NTH * 3 // 4, 0)],
