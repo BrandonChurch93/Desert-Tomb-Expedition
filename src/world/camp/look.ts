@@ -630,18 +630,32 @@ export function createCampRedRockMaterial(
             // high), and the bedding lines are wide enough to be seen from the camp (they were under a pixel)
             float campStepA = campN(vec2(floor(campBedY * 1.9) * 7.31, 83.0));
             float campStepB = campN(vec2(floor(campBedY * 0.47 + 0.3) * 5.17, 89.0));
-            rock *= 1.0 + lamFace * (0.34 * (campStepA - 0.5) + 0.3 * (campStepB - 0.5));
+            rock *= 1.0 + lamFace * (0.24 * (campStepA - 0.5) + 0.3 * (campStepB - 0.5));
             float campBedEdge = 1.0 - smoothstep(0.0, 0.16, 1.0 - abs(fract(campBedY * 1.9) - 0.5) * 2.0);
-            rock *= 1.0 - 0.34 * lamFace * campBedEdge * (0.35 + 0.65 * campN(vec2(along * 0.31, floor(campBedY * 1.9) * 3.7)));
+            rock *= 1.0 - 0.2 * lamFace * campBedEdge * (0.35 + 0.65 * campN(vec2(along * 0.31, floor(campBedY * 1.9) * 3.7)));
             float campBedLine = 1.0 - smoothstep(0.0, 0.08, abs(fract(campBedY * 0.8 + campBedA * 1.5) - 0.5));
             // (round 10) crisp edges (S01's rock is crisp, with level strata and deep fissures): a second, finer set of thin
             // bedding lines, and thin dark fissures that run down the faces and wander a little
             float campBedLine2 = 1.0 - smoothstep(0.0, 0.09, abs(fract(campBedY * 2.3 + campBedB * 0.8) - 0.5));
-            rock *= 1.0 - 0.42 * campBedLine2 * lamFace * smoothstep(0.3, 0.55, campN(vec2(along * 0.23, campBedY * 1.1 + 9.0)));
+            rock *= 1.0 - 0.28 * campBedLine2 * lamFace * smoothstep(0.3, 0.55, campN(vec2(along * 0.23, campBedY * 1.1 + 9.0)));
             float campFisN = campN(vec2(along * 0.8 + 0.06 * campN(vec2(p.y * 0.35, 3.0)), 7.0 + floor(p.y * 0.11 + campN(vec2(along * 0.3, 1.0))) * 3.1));
             float campFissure = (1.0 - smoothstep(0.0, 0.022, abs(campFisN - 0.5))) * smoothstep(0.35, 0.65, campF(vec2(along * 0.13, p.y * 0.05 + 41.0)));
             rock *= 1.0 - 0.6 * campFissure * lamFace;
-            rock *= 1.0 - 0.6 * campBedLine * lamFace * (0.4 + 0.6 * campN(vec2(along * 0.4, campBedY * 0.7)));
+            rock *= 1.0 - 0.42 * campBedLine * lamFace * (0.4 + 0.6 * campN(vec2(along * 0.4, campBedY * 0.7)));
+            {
+              // (round 13, the lead: "like a layer cake ... no upright cracks") upright cracks as colour over the built
+              // ones: thin dark cracks that wander a little and break off along their height, and narrow upright weather
+              // streaks of unequal tone with crisp sides (water-run faces); the level lines above are drawn fainter
+              float campUcX = along * 1.15 + 0.22 * campN(vec2(p.y * 0.45, floor(along * 1.15) * 3.1));
+              float campUcOn = smoothstep(0.42, 0.56, campN(vec2(floor(campUcX) * 5.7, p.y * 0.21 + 2.0)));
+              float campUc = (1.0 - smoothstep(0.02, 0.07, abs(fract(campUcX) - 0.5))) * campUcOn;
+              rock *= 1.0 - 0.58 * campUc * lamFace;
+              float campUsX = along * 3.4 + 0.3 * campN(vec2(p.y * 0.25, along * 0.9));
+              float campUs = smoothstep(0.38, 0.62, campN(vec2(campUsX, p.y * 0.035 + 51.0)));
+              rock *= 1.0 + 0.3 * lamFace * (campUs - 0.5);
+              float campUs2 = smoothstep(0.4, 0.6, campN(vec2(along * 8.5 + 0.3 * campN(vec2(p.y * 0.4, 7.0)), p.y * 0.06 + 71.0)));
+              rock *= 1.0 + 0.16 * lamFace * (campUs2 - 0.5);
+            }
             rock *= 1.0 - 0.14 * lamFace * smoothstep(0.5, 0.78, campF(vec2(along * 1.7, p.y * 0.035 + 29.0)));
             rock *= 1.0 - 0.12 * lamFace * smoothstep(0.52, 0.8, campF(vec2(along * 0.8, p.y * 0.06 + 13.0)));
             rock *= 0.9 + 0.2 * campF(vec2(along * 1.9, p.y * 2.7));
@@ -729,7 +743,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v53' : 'camp_look_red_rock_v53');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v54' : 'camp_look_red_rock_v54');
   return m;
 }
 

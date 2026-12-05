@@ -624,6 +624,30 @@ function nailHead(r = 0.0055): THREE.BufferGeometry {
 }
 
 /**
+ * Camp look round 13 (the lead: "crisp new edges"): a board's ends are split and worn. Each of the box's eight corners
+ * is drawn in by its own measure along the board's length and across its width (no triangle is added).
+ */
+function splitBoardEnds(g: THREE.BufferGeometry, along: 'x' | 'y' | 'z', across: 'x' | 'y' | 'z', rand: () => number, lenM: number, acrossM: number): THREE.BufferGeometry {
+  const pos = g.getAttribute('position');
+  const ax = { x: 0, y: 1, z: 2 }[along];
+  const cx = { x: 0, y: 1, z: 2 }[across];
+  const chip: number[] = [];
+  for (let k = 0; k < 4; k++) chip.push(rand() < 0.6 ? rand() : 0.15 * rand(), rand());
+  const v = [0, 0, 0];
+  for (let i = 0; i < pos.count; i++) {
+    v[0] = pos.getX(i);
+    v[1] = pos.getY(i);
+    v[2] = pos.getZ(i);
+    const k = (v[ax] > 0 ? 1 : 0) + (v[cx] > 0 ? 2 : 0);
+    v[ax] -= Math.sign(v[ax]) * lenM * chip[2 * k] * chip[2 * k + 1];
+    v[cx] -= Math.sign(v[cx]) * acrossM * chip[2 * k] * (1 - 0.6 * chip[2 * k + 1]);
+    pos.setXYZ(i, v[0], v[1], v[2]);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+/**
  * Camp look round 7: a closed crate of boards. Three boards with open seams on each long side, each end and the lid,
  * upright battens nailed over the long sides' ends and the ends' edges, a dark body behind the seams, rope handles.
  */
@@ -750,14 +774,15 @@ export function buildCratesAndCansGeometry(
       const sy = boardsBot + bh / 2 + k * (bh + seam);
       for (const zSign of [-1, 1]) {
         woodParts.push({
-          geometry: plankGeometry(w - 2 * inset, bh, wallT, 'x', rand),
-          matrix: toWorld(makeTransform(jit(0.004), sy + jit(0.003), zSign * (d * 0.5 - inset - wallT * 0.5 + jit(0.004)), 0, 0, jit(0.011))),
+          // round 13: split, worn ends, each board warped a little more out of true
+          geometry: splitBoardEnds(plankGeometry(w - 2 * inset, bh, wallT, 'x', rand), 'x', 'y', rand, 0.07, 0.05),
+          matrix: toWorld(makeTransform(jit(0.006), sy + jit(0.004), zSign * (d * 0.5 - inset - wallT * 0.5 + jit(0.005)), jit(0.02), 0, jit(0.016))),
         });
       }
       for (const xSign of [-1, 1]) {
         const x = xSign * (w * 0.5 - inset - wallT * 0.5);
         if (k < NB - 1) {
-          woodParts.push({ geometry: plankGeometry(wallT, bh, endLen, 'z', rand), matrix: toWorld(makeTransform(x, sy + jit(0.002), 0, jit(0.006), 0, 0)) });
+          woodParts.push({ geometry: splitBoardEnds(plankGeometry(wallT, bh, endLen, 'z', rand), 'z', 'y', rand, 0.02, 0.04), matrix: toWorld(makeTransform(x, sy + jit(0.003), 0, jit(0.012), 0, 0)) });
         } else {
           // the upper board with its hand-hole: two lengths beside the hole, a strip over it and one under it
           const holeW = 0.13;
@@ -779,7 +804,7 @@ export function buildCratesAndCansGeometry(
       for (const zSign of [-1, 1]) {
         const up = -stream.range(0.0, 0.005);
         woodParts.push({
-          geometry: plankGeometry(postW, h + up, inset, 'y', rand),
+          geometry: splitBoardEnds(plankGeometry(postW, h + up, inset, 'y', rand), 'y', 'x', rand, 0.03, 0.014),
           matrix: toWorld(makeTransform(xSign * (w * 0.5 - postW / 2), up / 2, zSign * (d * 0.5 - inset * 0.5), 0, 0, jit(0.006))),
         });
         woodParts.push({
@@ -789,27 +814,18 @@ export function buildCratesAndCansGeometry(
         for (let k = 0; k < NB; k++) {
           const sy = boardsBot + bh / 2 + k * (bh + seam);
           for (const ny of [-0.034, 0.034]) {
-            ironParts.push({ geometry: nailHead(0.0065), matrix: toWorld(makeTransform(xSign * (w * 0.5 - postW / 2 + jit(0.012)), sy + ny + jit(0.006), zSign * (d * 0.5 + 0.0005), 0, zSign > 0 ? 0 : Math.PI, 0)) });
+            ironParts.push({ geometry: nailHead(0.0095), matrix: toWorld(makeTransform(xSign * (w * 0.5 - postW / 2 + jit(0.012)), sy + ny + jit(0.006), zSign * (d * 0.5 + 0.0015), 0, zSign > 0 ? 0 : Math.PI, 0)) });
           }
-          ironParts.push({ geometry: nailHead(0.0065), matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.0005), sy + jit(0.02), zSign * (d * 0.5 - inset - 0.026 + jit(0.008)), 0, xSign > 0 ? Math.PI / 2 : -Math.PI / 2, 0)) });
+          ironParts.push({ geometry: nailHead(0.0095), matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.0015), sy + jit(0.02), zSign * (d * 0.5 - inset - 0.026 + jit(0.008)), 0, xSign > 0 ? Math.PI / 2 : -Math.PI / 2, 0)) });
         }
       }
     }
-    // round 12 (the lead): iron angle fittings over the open crate's corners as shape, at the foot and under the rim
-    for (const xSign of [-1, 1]) {
-      for (const zSign of [-1, 1]) {
-        for (const ySign of [-1, 1]) {
-          const fy = ySign * (h / 2 - 0.05);
-          ironParts.push({ geometry: new THREE.BoxGeometry(0.1, 0.07, 0.006), matrix: toWorld(makeTransform(xSign * (w * 0.5 - 0.048), fy, zSign * (d * 0.5 + 0.003))) });
-          ironParts.push({ geometry: new THREE.BoxGeometry(0.006, 0.07, 0.09), matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.003), fy, zSign * (d * 0.5 - 0.043))) });
-        }
-      }
-    }
+    // round 13 (the lead): no iron corner plates (round 12's are taken away)
     // nails along the long boards (into the floor's bearers)
     for (const zSign of [-1, 1]) {
       for (const fx of [-0.17, 0.17]) {
         for (let k = 0; k < 2; k++) {
-          ironParts.push({ geometry: nailHead(0.0055), matrix: toWorld(makeTransform(fx * w + jit(0.01), boardsBot + bh / 2 + k * (bh + seam) + jit(0.03), zSign * (d * 0.5 - inset + 0.0005), 0, zSign > 0 ? 0 : Math.PI, 0)) });
+          ironParts.push({ geometry: nailHead(0.0085), matrix: toWorld(makeTransform(fx * w + jit(0.01), boardsBot + bh / 2 + k * (bh + seam) + jit(0.03), zSign * (d * 0.5 - inset + 0.0015), 0, zSign > 0 ? 0 : Math.PI, 0)) });
         }
       }
     }
@@ -819,8 +835,9 @@ export function buildCratesAndCansGeometry(
     const inW = w - 2 * (inset + wallT) - 0.01;
     const inD = d - 2 * (inset + wallT) - 0.01;
     strawParts.push({
-      geometry: new THREE.BoxGeometry(inW, 0.19, inD),
-      matrix: toWorld(makeTransform(0, -0.037 + sUp, 0)),
+      // round 13: the packed bed lies low (its top 0.27 m under the rim)
+      geometry: new THREE.BoxGeometry(inW, 0.2, inD),
+      matrix: toWorld(makeTransform(0, -h * 0.5 + 0.03 + 0.1, 0)),
     });
     // the bed: low under the tools, heaped toward the boards up to the rim
     const bedTop = (ux: number, uz: number): number => {
@@ -831,8 +848,18 @@ export function buildCratesAndCansGeometry(
       const hx = (ux * inW) / 2;
       const hz = (uz * inD) / 2;
       const hr = Math.hypot((hx - 0.3) / 0.19, (hz + 0.17) / 0.17);
-      const heap = hr < 1 ? (0.3 + (-0.17 - hz) * 0.7 - 0.05 - (0.088 + 0.05 * edge)) * (1 - hr * hr) : 0;
-      return sUp + Math.max(0, heap) + 0.088 + 0.05 * edge + 0.011 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1) + 0.009 * Math.sin(ux * 23.0 + 1.7) * Math.sin(uz * 17.0 + 0.6) + 0.006 * Math.sin(ux * 41.0 - uz * 29.0);
+      // round 13 (the lead: "a full yellow mat up to the rim"): loose and low. The straw lies 0.2 m under the rim and no
+      // higher along the boards, so that the inner walls show; it is heaped only where a tool lies on it: under the
+      // torch and the pry bar at the left end (they lie aslant from that end's rim, src/hands/tools.ts) and under the disc
+      const base = -0.045 + 0.012 * edge;
+      const heap = hr < 1 ? (0.3 + (-0.17 - hz) * 0.7 - 0.05 - base) * (1 - hr * hr) : 0;
+      const seg = (ax: number, az: number, bx: number, bz: number, ya: number, yb: number, rad: number): number => {
+        const t = Math.max(0, Math.min(1, ((hx - ax) * (bx - ax) + (hz - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
+        const dd = Math.hypot(hx - ax - t * (bx - ax), hz - az - t * (bz - az)) / rad;
+        return dd < 1 ? (ya + (yb - ya) * t - sUp - base) * (1 - dd * dd) ** 2 : 0;
+      };
+      const under = Math.max(seg(-0.6, 0.02, -0.05, -0.26, 0.165, 0.2, 0.17), seg(-0.68, 0.22, -0.46, 0.1, 0.17, 0.195, 0.15));
+      return sUp + Math.max(0, heap, under) + base + 0.011 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1) + 0.009 * Math.sin(ux * 23.0 + 1.7) * Math.sin(uz * 17.0 + 0.6) + 0.006 * Math.sin(ux * 41.0 - uz * 29.0);
     };
     {
       const nx = 44;
@@ -876,7 +903,7 @@ export function buildCratesAndCansGeometry(
         const sx = Math.max(-1, Math.min(1, cxs + (Math.cos(yaw0) * alongOff - Math.sin(yaw0) * off) / (inW * 0.5)));
         const sz = Math.max(-1, Math.min(1, czs + (-Math.sin(yaw0) * alongOff - Math.cos(yaw0) * off) / (inD * 0.5)));
         // round 8: it lies low in the crate: no stalk stands
-        const lift = stream.next() < 0.1 ? stream.range(-0.14, 0.14) : stream.range(-0.08, 0.08);
+        const lift = stream.next() < 0.25 ? stream.range(-0.5, 0.5) : stream.range(-0.14, 0.14);
         strawParts.push({
           geometry: strand(len, stream.range(0.0016, 0.003)),
           matrix: toWorld(makeTransform(sx * (inW * 0.5 - 0.04), bedTop(sx, sz) + 0.003 + stream.range(0, 0.02) + Math.abs(lift) * len * 0.3, sz * (inD * 0.5 - 0.04), stream.range(-0.2, 0.2), yaw, lift * (1 + 0.4 * edge))),
@@ -896,7 +923,8 @@ export function buildCratesAndCansGeometry(
       const lift = stream.range(-0.5, 0.5) * 0.3;
       strawParts.push({
         geometry: strand(len, stream.range(0.0018, 0.003) * 0.8),
-        matrix: toWorld(makeTransform(px, h * 0.5 - 0.085 + stream.range(0, 0.03) * (1 - inFromWall / 0.07), pz, stream.range(-0.2, 0.2), stream.range(0, Math.PI), lift)),
+        // round 13: on the low bed, loose, some leaning up against the boards
+        matrix: toWorld(makeTransform(px, bedTop((px / inW) * 2, (pz / inD) * 2) + 0.012 + Math.abs(lift) * len * 0.45, pz, stream.range(-0.2, 0.2), stream.range(0, Math.PI), lift * 2.2)),
       });
     }
     // round 8: none hangs over the rim (S01's straw lies inside the crate)
