@@ -733,7 +733,10 @@ export function buildCratesAndCansGeometry(
     const inset = 0.014;
     const wallT = 0.034;
     const rimH = 0;
-    const seam = 0.011;
+    // round 12: three boards to a side with open gaps a finger wide between them (two broad boards with a hair seam
+    // read as one dark panel), each board a little out of true
+    const seam = 0.02;
+    const NB = 3;
     // Bottom floor planks
     woodParts.push({
       geometry: new THREE.BoxGeometry(w - 0.05, 0.03, d - 0.05),
@@ -741,19 +744,19 @@ export function buildCratesAndCansGeometry(
     });
     const boardsBot = -h * 0.5 + 0.004;
     // the boards' top edge lies a little under the posts' tops (the posts end at the layout's height)
-    const bh = (h - 0.004 - seam - 0.011) / 2;
+    const bh = (h - 0.004 - (NB - 1) * seam - 0.011) / NB;
     const endLen = d - 2 * inset - 2 * wallT;
-    for (let k = 0; k < 2; k++) {
+    for (let k = 0; k < NB; k++) {
       const sy = boardsBot + bh / 2 + k * (bh + seam);
       for (const zSign of [-1, 1]) {
         woodParts.push({
           geometry: plankGeometry(w - 2 * inset, bh, wallT, 'x', rand),
-          matrix: toWorld(makeTransform(jit(0.003), sy + jit(0.002), zSign * (d * 0.5 - inset - wallT * 0.5 + jit(0.002)), 0, 0, jit(0.005))),
+          matrix: toWorld(makeTransform(jit(0.004), sy + jit(0.003), zSign * (d * 0.5 - inset - wallT * 0.5 + jit(0.004)), 0, 0, jit(0.011))),
         });
       }
       for (const xSign of [-1, 1]) {
         const x = xSign * (w * 0.5 - inset - wallT * 0.5);
-        if (k === 0) {
+        if (k < NB - 1) {
           woodParts.push({ geometry: plankGeometry(wallT, bh, endLen, 'z', rand), matrix: toWorld(makeTransform(x, sy + jit(0.002), 0, jit(0.006), 0, 0)) });
         } else {
           // the upper board with its hand-hole: two lengths beside the hole, a strip over it and one under it
@@ -783,7 +786,7 @@ export function buildCratesAndCansGeometry(
           geometry: plankGeometry(inset, h + up, 0.052, 'y', rand),
           matrix: toWorld(makeTransform(xSign * (w * 0.5 - inset * 0.5), up / 2, zSign * (d * 0.5 - inset - 0.026))),
         });
-        for (let k = 0; k < 2; k++) {
+        for (let k = 0; k < NB; k++) {
           const sy = boardsBot + bh / 2 + k * (bh + seam);
           for (const ny of [-0.034, 0.034]) {
             ironParts.push({ geometry: nailHead(0.0065), matrix: toWorld(makeTransform(xSign * (w * 0.5 - postW / 2 + jit(0.012)), sy + ny + jit(0.006), zSign * (d * 0.5 + 0.0005), 0, zSign > 0 ? 0 : Math.PI, 0)) });
@@ -981,13 +984,14 @@ export function buildCratesAndCansGeometry(
       const cm = new THREE.Matrix4().multiplyMatrices(baseMat, makeTransform(ox, oy, oz, 0, yaw, 0));
       // Can body (0.35 m total height: base cylinder 0.27 + shoulder/cap)
       // round 11: dented steel (S01): a few shallow dents pressed into each can's wall
-      const canWall = new THREE.CylinderGeometry(0.105, 0.11, 0.26, Math.max(segs, 20), 6);
+      const canWall = new THREE.CylinderGeometry(0.105, 0.11, 0.26, Math.max(segs, 28), 8);
       {
         const wp = canWall.attributes.position as THREE.BufferAttribute;
         const dents = [0, 1, 2, 3, 4].map((i) => ({
           a: (yaw * 9.1 + 7.3 + i * 1.37) % 6.2832,
           y: -0.1 + ((Math.abs(yaw) * 3.7 + i * 0.31) % 1) * 0.2,
-          depth: 0.012 + 0.012 * ((Math.abs(yaw) * 5.3 + i * 0.61) % 1),
+          // round 12: deeper, smaller dents that read (0.012..0.024 m deep over 0.6 rad)
+          depth: 0.022 + 0.02 * ((Math.abs(yaw) * 5.3 + i * 0.61) % 1),
         }));
         for (let i = 0; i < wp.count; i++) {
           const x = wp.getX(i);
@@ -1000,7 +1004,7 @@ export function buildCratesAndCansGeometry(
           for (const d of dents) {
             let da = Math.abs(a - d.a) % 6.2832;
             if (da > 3.1416) da = 6.2832 - da;
-            const q = (da / 0.6) ** 2 + ((y - d.y) / 0.075) ** 2;
+            const q = (da / 0.42) ** 2 + ((y - d.y) / 0.06) ** 2;
             if (q < 1) push += d.depth * (1 - q) * (1 - q);
           }
           const k = (rr - push) / rr;
@@ -1197,8 +1201,10 @@ export function buildMapTableAndPropsGeometry(
   // (the walker's eye is low: a roll at the table's front would hide the map behind it)
   // round 8: thicker and longer rolls (S01's are about a hand thick)
   // round 11: S01's rolls measure about 0.34 m by 0.1 m against the table's 1.5 m (ours stood 0.6 m long and read as slabs)
-  rollAlong(0.42, 0.048, -0.42, -0.2, 0.12);
-  rollAlong(0.38, 0.046, 0.56, 0.05, -0.55);
+  // round 12: thicker rolls, and a third, thinner sheet rolled and laid across the map (S01: rolled sheets)
+  rollAlong(0.44, 0.056, -0.42, -0.2, 0.12);
+  rollAlong(0.4, 0.054, 0.56, 0.05, -0.55);
+  rollAlong(0.3, 0.034, 0.16, -0.19, 0.3);
 
   // 2 Smooth grey stones holding the map down (camp.stones-holding-the-map-down)
   stoneParts.push({
@@ -1267,11 +1273,12 @@ export function buildMapTableAndPropsGeometry(
   // round 6: a flame that is seen from the walker's stop (it was 0.042 and 0.064 high)
   // round 7: larger again, inside the bulbed glass
   // round 8: a small flame inside the glass (the large one drew as a cone of yellow light)
-  const flameCore = new THREE.ConeGeometry(0.009, 0.04, 8);
-  const flameOuter = new THREE.ConeGeometry(0.015, 0.058, 8);
+  // round 12: a flame that reads from the camp (the lamp read as a pale bottle): taller and wider, still inside the glass
+  const flameCore = new THREE.ConeGeometry(0.013, 0.058, 8);
+  const flameOuter = new THREE.ConeGeometry(0.021, 0.084, 8);
   // the flame's tip stands at the lamp's top (the layout's fire point); its body burns inside the glass
-  flameCore.translate(0, -0.052, 0);
-  flameOuter.translate(0, -0.046, 0);
+  flameCore.translate(0, -0.061, 0);
+  flameOuter.translate(0, -0.059, 0);
 
   return {
     tableWood: mergeGeometryParts(woodParts),
