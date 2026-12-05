@@ -40,8 +40,8 @@
     {
       "path": "public/assets/gallery/architecture/floor.glb",
       "kind": "model",
-      "bytes": 396344,
-      "sha256": "d49cb09ded774137e8dc5029704c6236742e0c2158e4ad3b41212defc1862420"
+      "bytes": 103948,
+      "sha256": "9aecc458db4e361a142050660105fd6089b4065cff421ef9d83dcafc73bd5da5"
     },
     {
       "path": "public/assets/gallery/architecture/king1/fires_left2_king1.json",
@@ -124,26 +124,26 @@
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
       "kind": "baked light",
-      "bytes": 2130060,
-      "sha256": "374e902fa672f86c5839c603a967ffb7a890a802df7cdb94daa477fbf4b62548"
+      "bytes": 1328405,
+      "sha256": "72732cc01f8ca0419ee08d153a8df1fb4639009fb5a45024e0800b6d4c49acbc"
     },
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
       "kind": "baked light",
-      "bytes": 2168919,
-      "sha256": "036914db47a9bcc91ccb8e150491fe6ea30ce7c80adf6b23f96758df08202fba"
+      "bytes": 1379006,
+      "sha256": "77dd493d84d4fa1687e26deb9541e50ca62ed3db392531ce310e23c002c4055f"
     },
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
       "kind": "baked light",
-      "bytes": 2155290,
-      "sha256": "e05828cb75d79adb6418e9b8e9f622bbcdb577fac1ad55c2279833d36bde5c9f"
+      "bytes": 1360156,
+      "sha256": "3ecb46fc11dcf8ed985d55c7895dfd4891e359219ec0dc96ad238d77e9cdd32e"
     },
     {
       "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
       "kind": "baked light",
-      "bytes": 2051711,
-      "sha256": "b9393256e478593a1ac87fc6538f7f007044082d5f6e6945f6ada4154cd711b9"
+      "bytes": 1242061,
+      "sha256": "6cad05b952149ced1fdac904ec756ea305717c6763b9308864c275db71558550"
     },
     {
       "path": "public/assets/gallery/architecture/maps/beam_albedo.png",
@@ -347,7 +347,7 @@
       "path": "public/assets/gallery/architecture/pillar.glb",
       "kind": "model",
       "bytes": 134732,
-      "sha256": "c2e69650f0c0a832a4b3d73f177ee65684c9bda8764a6f0006e48bef5a858c3f"
+      "sha256": "4e3cbe5269ef6e17d446e045fd7815b1cfa6dbef48ad54c2338f07fdc473c9f5"
     },
     {
       "path": "public/assets/gallery/architecture/placement.json",
@@ -359,7 +359,7 @@
       "path": "public/assets/gallery/architecture/plinth.glb",
       "kind": "model",
       "bytes": 30984,
-      "sha256": "ed5919317146554197c477404e8083f20ea7201c7d0dded5434115c37407ad06"
+      "sha256": "407f356509a4cd75364b582c99c290073d5c314b242b01156fa8d1f414467466"
     },
     {
       "path": "public/assets/gallery/architecture/plinth_broken.glb",
@@ -371,7 +371,7 @@
       "path": "public/assets/gallery/architecture/sand.glb",
       "kind": "model",
       "bytes": 832732,
-      "sha256": "b520c0ac55933bb2ca7d4e82a66cf1ccee62983aec5bd208f6d47bf157e8be4e"
+      "sha256": "9d5499a10eba98c5a12125d2e044151b2066a41994f09ff1a020eb8ba91bb714"
     },
     {
       "path": "public/assets/gallery/architecture/torch.glb",
