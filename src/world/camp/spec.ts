@@ -318,3 +318,20 @@ export const CAMP_LIGHT_SPEC = {
   /** The `camp.test` still: pale dust colour behind the gap, thin distance haze (no even haze). */
   still: { background: 0xf0d2a4, fogColor: 0xe6b482, fogDensity: 0.0045 },
 } as const;
+
+/**
+ * Camp look round 7: the camera of `camp.fit` (round 11: it stands here in the unit's spec, as `bridge.fit` and
+ * `keyroom.fit` take theirs from their specs; `engine.still('camp.fit')` reads it).
+ * Fitted by least squares to S01 on the layout's own places: the open crate's four rim corners (weight 4), the tent's
+ * ridge ends and the table top's four corners (weight 1), the slot (weight 2, across only), the sun's direction and the
+ * horizon (weight 2). With every weight equal the fit lands 7 cm from the layout's camera of `camp.test`: the layout
+ * was placed through that camera, and S01's crate is larger than the inventory's. This one stands low and near level
+ * (1.10 m over the sand, 8.1 degrees down), 2.1 m before the crate.
+ */
+export const CAMP_FIT_CAMERA = {
+  // round 10: fitted again after the crate's change (the drawn crate's rim, the tent's ridge, the table's top, the
+  // slot, the sun, the horizon; the table's right corner weighted so that the table stands whole in the frame)
+  p: [24.444, 0.176, 56.051] as readonly [number, number, number],
+  lookAt: [19.068, -1.399, 47.767] as readonly [number, number, number],
+  vfovDeg: 51.14,
+} as const;

@@ -6,10 +6,11 @@ import * as THREE from 'three';
 import { CAMP_CLOSED_CRATES, CAMP_MAP_TABLE, CAMP_METAL_CANS, CAMP_OPEN_CRATE, CAMP_OPEN_CRATE_DRAWN_SIZE, CAMP_TENT } from './spec';
 
 /**
- * Camp look round 3 (study pose, stills only): how the three tools lie in the open crate in S01. Places are in the
+ * Camp look round 3 (a proposed lay, drawn nowhere since round 11): how the three tools lie in the open crate in S01. Places are in the
  * crate's own frame (x along its 1.1 m, y up from its middle, z across its 0.6 m toward the walker's stop), turns are
  * Euler 'YXZ' [x, y added to the crate's turn, z]. Sizes are the tools' own (torch 0.77 m, pry bar 0.53 m, disc 0.30 m).
- * The walk keeps the flat places of `src/hands/tools.ts`.
+ * The walk keeps the flat places of `src/hands/tools.ts` (another unit's file), and since round 11 the stills show
+ * those same places: the world has one state. These numbers stand here only as the lay proposed to the lead.
  */
 export const CAMP_LOOK_TOOL_POSE = {
   // round 4: all three lie on top of the straw bed, inside the rim, so that each is seen whole from the walker's stop
@@ -25,21 +26,7 @@ export const CAMP_LOOK_TOOL_POSE = {
   disc: { at: [0.27, 0.168, -0.05], turn: [-1.31, 0.15, 0] },
 } as const;
 
-/**
- * Camp look round 7: the camera of `camp.fit` (it stood in `src/core/engine.ts`; the numbers are the camp's own).
- * Fitted by least squares to S01 on the layout's own places: the open crate's four rim corners (weight 4), the tent's
- * ridge ends and the table top's four corners (weight 1), the slot (weight 2, across only), the sun's direction and the
- * horizon (weight 2). With every weight equal the fit lands 7 cm from the layout's camera of `camp.test`: the layout
- * was placed through that camera, and S01's crate is larger than the inventory's. This one stands low and near level
- * (1.10 m over the sand, 8.1 degrees down), 2.1 m before the crate.
- */
-export const CAMP_FIT_CAMERA = {
-  // round 10: fitted again after the crate's change (the drawn crate's rim, the tent's ridge, the table's top, the
-  // slot, the sun, the horizon; the table's right corner weighted so that the table stands whole in the frame)
-  p: [24.444, 0.176, 56.051] as readonly [number, number, number],
-  lookAt: [19.068, -1.399, 47.767] as readonly [number, number, number],
-  vfovDeg: 51.14,
-} as const;
+export { CAMP_FIT_CAMERA } from './spec';
 
 export const CAMP_LOOK = {
   /** Camp sun shadow box (metres, in the light's own frame) and map size. */

@@ -1,12 +1,14 @@
 // The engine of the scaffold: one renderer (the SDK's, with its own loop stopped and stepped by hand), one scene,
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
+import layoutData from '../../world/layout.json';
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
 import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blenderAssets';
 import { FixedClock } from './clock';
 import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
+import { applyClayOverrides, createClayMaterials, type ClayMaterials } from './clayMode';
 import { sha256Bytes } from './sha256';
 import { Simulation, type Input, type WorldState } from '../walk/state';
 import { makeTake, momentAt, parseTake, serializeTake, takeHash, type Moment, type Take } from '../capture/take';
@@ -15,12 +17,21 @@ import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyVi
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
 import { createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
+import {
+  CARRIED_TORCH_COLOR,
+  CARRIED_TORCH_DECAY,
+  CARRIED_TORCH_DISTANCE,
+  computeStandInTorchPosition,
+  evaluateCarriedTorchIntensity,
+} from '../scene/carriedTorchByPlace';
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
+import { BRIDGE_FIT_CAMERA } from '../world/bridge/spec';
+import { KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
+import { FILM_SHOTS } from '../capture/filmShots';
 import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
-import { CAMP_BOUNDS, CAMP_LIGHT_SPEC, CAMP_OPEN_CRATE } from '../world/camp/spec';
-import { CAMP_FIT_CAMERA, CAMP_LOOK_TOOL_POSE } from '../world/camp/look';
+import { CAMP_BOUNDS, CAMP_FIT_CAMERA, CAMP_LIGHT_SPEC } from '../world/camp/spec';
 import {
   WalkSimulation,
   buildFullRouteScript,
@@ -89,8 +100,6 @@ export function isPhase4View(view: string): view is Phase4ViewName {
  */
 export const CAMP_LOOK_VIEWS = [
   'camp.fit',
-  'camp.test.clay',
-  'camp.fit.clay',
   'camp.zero',
   'camp.walk.start',
   'camp.walk.crate',
@@ -163,9 +172,9 @@ export const KEYROOM_TEST_CEILING_DROP_M = 0.7;
 /** Exact Area 7 cameras from world/layout.json for Phase 3 Review Stop 1. */
 export const PHASE3_GALLERY_CAMERAS = {
   'gallery.look': {
-    p: [0.047, -1.911, -70.048] as readonly [number, number, number],
-    lookAt: [-0.011, -1.001, -80.006] as readonly [number, number, number],
-    vfovDeg: 56.35,
+    p: [0.0, -2.014, -71.277] as readonly [number, number, number],
+    lookAt: [0.0, -0.918, -81.217] as readonly [number, number, number],
+    vfovDeg: 61.84,
   },
   'gallery.test': {
     p: [-0.023, -1.479, -70.308] as readonly [number, number, number],
@@ -216,6 +225,67 @@ export const BURIAL_WALKER_CAMERA = {
 
 export const PHASE3_CARRIED_TORCH_OFFSET: readonly [number, number, number] = [-0.35, 0.15, -0.55];
 export const PHASE3_STILL_TICK = 120;
+
+const GALLERY_KING_FRONT_FILL = 1210 / 1530;
+const GALLERY_KING_FRONT_FOV_DEG = 50;
+
+/**
+ * Level straight-ahead camera for any named gallery king (`king1`..`king8`), derived from
+ * `world/layout.json` and the live scene object's world bounding box (no layout numbers typed in).
+ */
+export function galleryKingFrontCamera(
+  kingId: string,
+  scene?: THREE.Object3D | null,
+): { eye: [number, number, number]; target: [number, number, number]; fov: number } {
+  const numMatch = /^king(\d+)$/i.exec(kingId.trim());
+  if (!numMatch) throw new Error(`galleryKingFrontCamera: unknown king id "${kingId}"`);
+  const kingNum = Number(numMatch[1]);
+  const areas = (layoutData as unknown as {
+    areas: Array<{
+      unit?: string;
+      solids: Array<{
+        name: string;
+        kind?: string;
+        centre: [number, number, number];
+        size: [number, number, number];
+      }>;
+    }>;
+  }).areas;
+  const galleryArea = areas.find((a) => a.unit === 'gallery');
+  if (!galleryArea) throw new Error('galleryKingFrontCamera: gallery area missing from world/layout.json');
+  const floorSolid = galleryArea.solids.find((s) => s.kind === 'floor');
+  if (!floorSolid) throw new Error('galleryKingFrontCamera: gallery floor missing from world/layout.json');
+  const aisleCentreX = floorSolid.centre[0];
+  const kingPattern = new RegExp(`:\\s*King\\s+${kingNum}\\b`);
+  const kingSolid = galleryArea.solids.find((s) => s.kind === 'statue' && kingPattern.test(s.name));
+  if (!kingSolid) throw new Error(`galleryKingFrontCamera: King ${kingNum} missing from world/layout.json`);
+
+  let midX = kingSolid.centre[0];
+  let midY = kingSolid.centre[1];
+  let midZ = kingSolid.centre[2];
+  let height = kingSolid.size[1];
+
+  const key = `king${kingNum}`;
+  const kingObj = scene?.getObjectByName(`gallery_built_${key}`) ?? scene?.getObjectByName(`bay1_${key}`) ?? null;
+  if (kingObj) {
+    kingObj.updateWorldMatrix(true, true);
+    const box = new THREE.Box3().setFromObject(kingObj);
+    if (!box.isEmpty()) {
+      midX = (box.min.x + box.max.x) * 0.5;
+      midY = (box.min.y + box.max.y) * 0.5;
+      midZ = (box.min.z + box.max.z) * 0.5;
+      height = box.max.y - box.min.y;
+    }
+  }
+
+  const facingX = midX >= aisleCentreX ? -1 : 1;
+  const distance = height / (2 * GALLERY_KING_FRONT_FILL * Math.tan((GALLERY_KING_FRONT_FOV_DEG * Math.PI) / 360));
+  return {
+    eye: [midX + facingX * distance, midY, midZ],
+    target: [midX, midY, midZ],
+    fov: GALLERY_KING_FRONT_FOV_DEG,
+  };
+}
 
 export interface FrameResult {
   width: number;
@@ -283,6 +353,8 @@ export class Engine {
   private carriedTorchLight: THREE.PointLight | null = null;
   private carriedTorchActive = false;
   private mountedToolsInHands = false;
+  private clayMaterials: ClayMaterials | null = null;
+  private clayDrawActive = false;
   private sessionRig: THREE.Group | null = null;
   private sessionState: SessionRigState | null = null;
   private sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };
@@ -1061,8 +1133,13 @@ export class Engine {
 
   private ensureCarriedTorchLight(): THREE.PointLight {
     if (!this.carriedTorchLight) {
-      // Warm torchlight matching config/look.json lightGroups.torch (#ff9838)
-      const light = new THREE.PointLight(0xff9838, 3.0, 11.5, 1.8);
+      // Warm torchlight matching config/look.json lightGroups.torch (#ff9838, 16 cd, 11.5 m, decay 2.0)
+      const light = new THREE.PointLight(
+        CARRIED_TORCH_COLOR,
+        0,
+        CARRIED_TORCH_DISTANCE,
+        CARRIED_TORCH_DECAY,
+      );
       light.name = 'phase3_carried_torch_light';
       light.visible = false;
       this.scene.add(light);
@@ -1142,19 +1219,47 @@ export class Engine {
   }
 
   private syncCarriedTorchAndHands(): void {
-    if (this.carriedTorchActive && this.carriedTorchLight) {
-      const p = this.camera.position;
-      this.carriedTorchLight.position.set(
-        p.x + PHASE3_CARRIED_TORCH_OFFSET[0],
-        p.y + PHASE3_CARRIED_TORCH_OFFSET[1],
-        p.z + PHASE3_CARRIED_TORCH_OFFSET[2],
-      );
+    const simTimeS =
+      (this.walkSim ? this.walkSim.state.tick : PHASE3_STILL_TICK) / this.config.clock.tickHz +
+      this.handsMotionPhaseS;
+    const torchIntensity = evaluateCarriedTorchIntensity(simTimeS);
+    const handsLight = this.blockout?.torchAsset.light ?? null;
+    const torchInWorldHolder =
+      this.walkSim?.state.tools.inventory.torch.location === 'door_seal_holder';
+
+    if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
+      // Single-source mutual exclusion: hands flame light burns at config/look.json strength; stand-in is OFF.
+      handsLight.color.setHex(CARRIED_TORCH_COLOR);
+      handsLight.intensity = torchIntensity;
+      handsLight.distance = CARRIED_TORCH_DISTANCE;
+      handsLight.decay = CARRIED_TORCH_DECAY;
+      handsLight.visible = true;
+      if (this.carriedTorchLight) {
+        this.carriedTorchLight.intensity = 0;
+        this.carriedTorchLight.visible = false;
+      }
+      setCarriedFlameBurning(torchIntensity > 0);
+    } else if (this.carriedTorchActive && this.carriedTorchLight) {
+      computeStandInTorchPosition(this.camera, this.carriedTorchLight.position);
+      this.carriedTorchLight.color.setHex(CARRIED_TORCH_COLOR);
+      this.carriedTorchLight.intensity = torchIntensity;
+      this.carriedTorchLight.distance = CARRIED_TORCH_DISTANCE;
+      this.carriedTorchLight.decay = CARRIED_TORCH_DECAY;
       this.carriedTorchLight.visible = true;
-      setCarriedFlameBurning(this.carriedTorchLight.intensity > 0);
-    } else if (this.carriedTorchLight) {
-      this.carriedTorchLight.visible = false;
-      setCarriedFlameBurning(false);
+      if (handsLight && !torchInWorldHolder) {
+        handsLight.intensity = 0;
+        handsLight.visible = false;
+      }
+      setCarriedFlameBurning(torchIntensity > 0);
     } else {
+      if (this.carriedTorchLight) {
+        this.carriedTorchLight.intensity = 0;
+        this.carriedTorchLight.visible = false;
+      }
+      if (handsLight && !torchInWorldHolder) {
+        handsLight.intensity = 0;
+        handsLight.visible = false;
+      }
       setCarriedFlameBurning(false);
     }
 
@@ -1517,8 +1622,6 @@ export class Engine {
       this.blockout.scorpionRig.resetToRest();
 
       const camSpec = PHASE3_GALLERY_CAMERAS[view];
-      torchLight.intensity = 3.2;
-      torchLight.distance = 11.5;
       this.carriedTorchActive = true;
       const cam = this.setCamera(camSpec.p, camSpec.lookAt, camSpec.vfovDeg);
       return {
@@ -1541,9 +1644,7 @@ export class Engine {
       this.syncBlockoutVisuals();
       this.blockout.scorpionRig.resetToRest();
 
-      // strong enough that the floor, plinths and kings beside the walker stand in a warm pool that fades down the aisle
-      torchLight.intensity = 13.0;
-      torchLight.distance = 13.0;
+      // Carried torch parameters come exclusively from config/look.json via syncCarriedTorchAndHands().
       this.carriedTorchActive = true;
       this.mountToolsInHands(timeS);
       const cam = this.setCamera([0.0, -1.85, -78.2], [0.0, -2.02, -88.2], defaultVfov);
@@ -1576,8 +1677,6 @@ export class Engine {
     // Frame at walk.eyeHeightM (-1.85) on aisle centerline, 7.5 m in front of the scorpion looking down-aisle
     const camPos: [number, number, number] = [0.0, -1.85, scPos.z + 7.5];
     const camTarget: [number, number, number] = [scPos.x, -2.3, scPos.z];
-    torchLight.intensity = 6.5;
-    torchLight.distance = 16.0;
     this.carriedTorchActive = true;
     const cam = this.setCamera(camPos, camTarget, defaultVfov);
     return {
@@ -1626,42 +1725,10 @@ export class Engine {
 
   /** The camp's look in the live walk: off unless switched on (address: camplook=walk). */
   campLookInWalk = false;
-  private campClayMaterial: THREE.MeshStandardMaterial | null = null;
   private campZeroLights: { light: THREE.Light; intensity: number }[] = [];
   private campZeroOn = false;
 
-  private campToolPoseKeep: { obj: THREE.Object3D; p: THREE.Vector3; r: THREE.Euler }[] = [];
-  private campClayFill: THREE.DirectionalLight | null = null;
-
-  /** Round 3 study pose for the stills: the three tools lie in the open crate as in S01 (`CAMP_LOOK_TOOL_POSE`). */
-  private poseCampToolsForLook(): void {
-    if (this.campToolPoseKeep.length > 0) return;
-    const yaw = (CAMP_OPEN_CRATE.turnYDeg * Math.PI) / 180;
-    const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(CAMP_OPEN_CRATE.centre[0], CAMP_OPEN_CRATE.centre[1], CAMP_OPEN_CRATE.centre[2]);
-    for (const id of ['torch', 'prybar', 'disc'] as const) {
-      const obj = this.scene.getObjectByName(`tool_${id}`);
-      if (!obj) continue;
-      this.campToolPoseKeep.push({ obj, p: obj.position.clone(), r: obj.rotation.clone() });
-      const pose = CAMP_LOOK_TOOL_POSE[id];
-      obj.position.set(pose.at[0], pose.at[1], pose.at[2]).applyMatrix4(m);
-      obj.rotation.set(pose.turn[0], yaw + pose.turn[1], pose.turn[2], 'YXZ');
-    }
-  }
-
   private clearCampLookExtras(): void {
-    for (const k of this.campToolPoseKeep) {
-      k.obj.position.copy(k.p);
-      k.obj.rotation.copy(k.r);
-    }
-    this.campToolPoseKeep = [];
-    if (this.campClayFill) {
-      this.scene.remove(this.campClayFill.target);
-      this.scene.remove(this.campClayFill);
-      this.campClayFill.dispose();
-      this.campClayFill = null;
-    }
-    this.scene.overrideMaterial = null;
-    this.blockout?.campUnit?.setClay(false);
     for (const z of this.campZeroLights) z.light.intensity = z.intensity;
     this.campZeroLights = [];
     this.campZeroOn = false;
@@ -1752,36 +1819,9 @@ export class Engine {
       return { view, camera: { pos: [wk.x, wk.eyeY, wk.z], yaw: wk.yaw, pitch: wk.pitch, vfovDeg: this.camera.fov, lookOn: this.campLookOn } };
     }
     this.setPhase4View('camp.test');
-    this.poseCampToolsForLook();
     let cam: unknown = PHASE4_CAMERAS['camp.test'];
-    if (view === 'camp.fit' || view === 'camp.fit.clay') {
+    if (view === 'camp.fit') {
       cam = this.setCamera(CAMP_FIT_CAMERA.p, CAMP_FIT_CAMERA.lookAt, CAMP_FIT_CAMERA.vfovDeg);
-    }
-    if (view === 'camp.test.clay' || view === 'camp.fit.clay') {
-      if (!this.campClayMaterial) {
-        this.campClayMaterial = new THREE.MeshStandardMaterial({ name: 'camp_clay', color: 0x9c9c9c, roughness: 1, metalness: 0, side: THREE.DoubleSide });
-      }
-      this.scene.overrideMaterial = this.campClayMaterial;
-      unit?.setClay(true);
-      // clay under a plain white low sun and a grey sky: the forms alone. The cliffs' faces look away from that sun,
-      // so a weaker white light from the viewer's upper left (no shadows) shows their form.
-      if (unit) {
-        unit.sunLight.color.setHex(0xffffff);
-        unit.sunLight.intensity = 3.4;
-        unit.skyLight.color.setHex(0xffffff);
-        unit.skyLight.groundColor.setHex(0x8c8c8c);
-        unit.skyLight.intensity = 0.75;
-      }
-      const fill = new THREE.DirectionalLight(0xffffff, 1.9);
-      fill.castShadow = false;
-      fill.target.position.set(18, 4, 44);
-      fill.position.copy(fill.target.position).add(new THREE.Vector3(-0.55, 0.5, 0.67).multiplyScalar(100));
-      this.scene.add(fill);
-      this.scene.add(fill.target);
-      this.campClayFill = fill;
-      this.scene.background = new THREE.Color(0xdcdcdc);
-      // the clay shows the camp's own forms: what stands farther than 105 m (the far horizon's mesas) fades into the grey sky
-      this.scene.fog = new THREE.Fog(0xdcdcdc, 80, 105);
     }
     if (view === 'camp.zero' && unit) {
       // every light that is not a fire to 0: the unit's sun and sky, and any other sun, sky or ambient in the scene
@@ -1829,8 +1869,7 @@ export class Engine {
       this.setCampLook(true);
       this.applyCampSky();
       this.syncBlockoutVisuals();
-      // round 3: in the still the three tools lie in the open crate in the study pose (the walk keeps its own places)
-      this.poseCampToolsForLook();
+      // round 11 (ruling B): the tools lie in the still where the walk has them (`src/hands/tools.ts`); no still-only pose
     } else if (view === 'front.test') {
       s.areaId = '2';
       s.mechanisms.tombDoorOpenProgress = 0;
@@ -1912,9 +1951,7 @@ export class Engine {
       for (let i = 0; i < 240; i++) rig.step();
     }
     // the walker's own torch, as in the gallery views: without it the carving over the doors stands in the dark
-    const torchLight = this.ensureCarriedTorchLight();
-    torchLight.intensity = 3.2;
-    torchLight.distance = 11.5;
+    this.ensureCarriedTorchLight();
     this.carriedTorchActive = true;
     const cam = this.setCamera(spec.p, spec.lookAt, spec.vfovDeg);
     return { view, tick: PHASE3_STILL_TICK, camera: cam };
@@ -2050,6 +2087,79 @@ export class Engine {
       } finally {
         this.scene.background = prevBg;
         this.scene.fog = prevFog;
+      }
+    } else if (this.clayDrawActive) {
+      if (!this.clayMaterials) {
+        this.clayMaterials = createClayMaterials();
+      }
+      this.placeBlockoutCamera();
+      const prevBg = this.scene.background;
+      const prevFog = this.scene.fog;
+      const prevEnv = this.scene.environment;
+      const prevExposure = this.sampler.exposure;
+      const savedLights: Array<{ light: THREE.Light; intensity: number }> = [];
+      this.scene.traverse((obj) => {
+        if ((obj as THREE.Light).isLight) {
+          const light = obj as THREE.Light;
+          savedLights.push({ light, intensity: light.intensity });
+          light.intensity = 0;
+        }
+      });
+
+      const outdoors = cam.position.z > 0;
+      const clayBg = new THREE.Color(outdoors ? 0xdcdcdc : 0x383838);
+      const clayHemi = new THREE.HemisphereLight(0xffffff, 0x707070, 0.95);
+      const clayKey = new THREE.DirectionalLight(0xffffff, 2.2);
+      clayKey.castShadow = false;
+      const camFwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+      const camRight = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+      const camUp = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+      clayKey.target.position.copy(cam.position).addScaledVector(camFwd, 12);
+      clayKey.position
+        .copy(clayKey.target.position)
+        .addScaledVector(camRight, -24)
+        .addScaledVector(camUp, 26)
+        .addScaledVector(camFwd, -18);
+
+      const clayOverride = applyClayOverrides(this.scene, this.clayMaterials);
+      try {
+        this.scene.background = clayBg;
+        this.scene.fog = null;
+        this.scene.environment = null;
+        this.sampler.exposure = 1.0;
+        this.scene.add(clayHemi);
+        this.scene.add(clayKey);
+        this.scene.add(clayKey.target);
+        pixels = this.sampler.draw(
+          this.jitters,
+          (j, target) => {
+            cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
+            this.renderer.setRenderTarget(target);
+            const callsBefore = counts.render.calls;
+            const trisBefore = counts.render.triangles;
+            this.renderer.render(this.scene, cam);
+            if (j.index === 0) {
+              callsASample = counts.render.calls - callsBefore;
+              trisASample = counts.render.triangles - trisBefore;
+            }
+          },
+          true,
+          read,
+        );
+      } finally {
+        this.scene.remove(clayHemi);
+        this.scene.remove(clayKey);
+        this.scene.remove(clayKey.target);
+        clayHemi.dispose();
+        clayKey.dispose();
+        clayOverride.restore();
+        for (const entry of savedLights) {
+          entry.light.intensity = entry.intensity;
+        }
+        this.scene.background = prevBg;
+        this.scene.fog = prevFog;
+        this.scene.environment = prevEnv;
+        this.sampler.exposure = prevExposure;
       }
     } else {
       const campUnit = this.campLookOn ? this.blockout?.campUnit : undefined;
@@ -2209,6 +2319,42 @@ export class Engine {
   }
   still(view: string): FrameResult & { view: string } {
     if (this.sceneKind === 'blockout') {
+      if (view.endsWith('.clay')) {
+        const baseView = view.slice(0, -'.clay'.length);
+        this.clayDrawActive = true;
+        try {
+          const r = this.still(baseView);
+          return { ...r, view };
+        } finally {
+          this.clayDrawActive = false;
+        }
+      }
+      if (view === 'camp.fit') {
+        this.setPhase4View('camp.test');
+        this.setCamera(CAMP_FIT_CAMERA.p, CAMP_FIT_CAMERA.lookAt, CAMP_FIT_CAMERA.vfovDeg);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'bridge.fit') {
+        this.setUnitTestView('bridge.test');
+        this.setCamera(BRIDGE_FIT_CAMERA.p, BRIDGE_FIT_CAMERA.lookAt, BRIDGE_FIT_CAMERA.vfovDeg);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'keyroom.fit') {
+        this.setUnitTestView('keyroom.test');
+        this.setCamera(KEYROOM_FIT_CAMERA.p, KEYROOM_FIT_CAMERA.lookAt, KEYROOM_FIT_CAMERA.vfovDeg);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'scorpion.fit') {
+        this.setPhase3View('scorpion.test');
+        const s09 = FILM_SHOTS.find((shot) => shot.id === 'S09');
+        if (!s09) throw new Error('scorpion.fit requires S09 in FILM_SHOTS');
+        this.setCamera(s09.endPos, s09.endLookAt, s09.vfovDeg);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (view === 'msg-bright' || view === 'msg-dark') {
         this.setReadingTestView(view);
         const r = this.drawBlockoutFrame(true);
@@ -2332,6 +2478,14 @@ export class Engine {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.setPhase3View('gallery.look');
         this.setCamera([-0.90, -1.75, -74.50], [3.65, -0.95, -75.40], 50.0);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
+      if (view === 'gallery.king7.front') {
+        this.blockout?.galleryUnit?.setTier(this.tier);
+        this.setPhase3View('gallery.look');
+        const cam = galleryKingFrontCamera('king7', this.blockout?.root ?? this.scene);
+        this.setCamera(cam.eye, cam.target, cam.fov);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }

@@ -288,6 +288,18 @@ export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
   },
 ];
 
+/**
+ * Fitted S06 camera (`bridge.fit`), computed from Area 5 layout bounds (`world/layout.json`):
+ * stands inside the near doorway reveal (z = -52.95) with 43 deg vfov so the near door posts
+ * stay thin (~5% each side), the near ledge is visible at the bottom, ceiling beams stay above
+ * frame, and both far pillars, fire bowls, and the sun-crowned doorway match S06's framing.
+ */
+export const BRIDGE_FIT_CAMERA = {
+  p: [0.0, -1.74, -52.42] as readonly [number, number, number],
+  lookAt: [0.0, -2.92, -62.5] as readonly [number, number, number],
+  vfovDeg: 47.0,
+} as const;
+
 export const BRIDGE_S06_FIRES_LIT: readonly boolean[] = [
   true, // near oil basin
   true, // left wall oil gutter
