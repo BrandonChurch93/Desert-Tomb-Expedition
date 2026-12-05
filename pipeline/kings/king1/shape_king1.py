@@ -14,7 +14,7 @@ BASE, OUT = sys.argv[1], sys.argv[2]
 SOLE_Y, TOP_Y, HEIGHT = -2.8, 0.7, 3.5
 CENTRE = np.array([-3.85, SOLE_Y, -75.4])          # layout box centre x, z; the soles
 TD_CROWN_OVER_HEIGHT = 0.144                        # T-D: crown, bead band to tips, over the whole height
-TD_DISC_OVER_HEIGHT = 0.066                          # T-D: a fan's disc across, over the whole height, is 0.065 (0.63 of the head without the ears); round 11: a little smaller, the lead's eye found them as wide as the head
+TD_DISC_OVER_HEIGHT = 0.0695                         # T-D: a fan's disc across, over the whole height, is 0.065 (0.63 of the head without the ears); round 11: a little smaller, the lead's eye found them as wide as the head
 DISC_RIM, DISC_PLATE = 0.0085, 0.0035                 # metres: the radius of the round bead that is the disc's raised rim, and half the plate's thickness (round 11: the discs were flat sheets without thickness)
 FIST_RADIUS, FIST_SHIFT_MAX = 0.075, 0.055           # metres: the ball that finds a fist's middle; the farthest a handle may be moved
 GRIP_ALONG = 0.10                                    # where a hand holds its handle, as a share of the handle's length from its foot
@@ -76,8 +76,9 @@ WRIST_SLIM, WRIST_SLIM_REACH = 0.16, 0.24           # round 15: how much slimmer
 SHOULDER_ROUND_STEPS = 14                            # round 15: pairs of easing and filling steps on the shoulders and upper arms (rounder, no hard edges; the breadth is kept)
 BASE_HANDS = False                                   # round 15 trial: the MPFB base's own hands (filled out in 3c), no built fists
 BASE_HEAD_W, BASE_JAW_W, BASE_JAW_Y = 0.97, 1.075, -0.10   # the head across, of the base's; the jaw across at the mouth's level over that; where (the base's own y)
-EYE_SQUASH, EYE_WIDER, EYE_SQ_REACH, EYE_DOME_FROM, EYE_DOME_KEEP, EYE_BACK = 0.83, 1.40, (0.040, 0.075), 0.020, 0.45, 0.003
-MOUTH_NARROW, NOSE_NARROW, LIPS_FULLER, LIPS_FORWARD = 0.80, 0.89, 0.22, 0.004
+EYE_SQUASH, EYE_WIDER, EYE_SQ_REACH, EYE_DOME_FROM, EYE_DOME_KEEP, EYE_BACK = 0.90, 1.50, (0.040, 0.075), 0.020, 0.45, 0.003
+MOUTH_NARROW, NOSE_NARROW, LIPS_FULLER, LIPS_FORWARD = 0.80, 0.93, 0.40, 0.005
+CHIN_ROUND, CHIN_FORWARD, MOUTH_CORNER_UP, JAW_CORNER_ROUND = 0.16, 0.010, 0.0045, 0.10   # the face's lower third: narrower toward a small round chin, the chin forward under the lips, the mouth's corners a little up, the jaw's lower corners eased (T-D: a small round chin, a mouth at rest with lifted corners)
 BASE_ROWS_TD = (0.300, 0.079, -0.002, -0.067, -0.120, -0.151, -0.199)        # T-D's rows (round 13, by code): under the crown, the brow's top, the lower lid's foot, the nose's foot, the lips' line, the crease, the chin's edge
 COLLAR_TOP_DOWN = 0.47                               # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
 # round 13, T-D measured by code down three strips through the first figure's collar (rows 485 to 552 of the sheet at the middle, the figure 1294 rows
@@ -1113,7 +1114,14 @@ else:
     wl_ = _fz * np.exp(-0.5 * (((G[:, 1] - LIP_LINE_Y) / 0.022) ** 2 + ((G[:, 2] - cz) / 0.050) ** 2))
     G[:, 1] = LIP_LINE_Y + (G[:, 1] - LIP_LINE_Y) * (1 + LIPS_FULLER * wl_)
     G[:, 0] += LIPS_FORWARD * wl_
-    log['face_r15'] = {'eye_squash': EYE_SQUASH, 'eye_dome_keep': EYE_DOME_KEEP, 'eye_back_m': EYE_BACK, 'mouth_narrow': MOUTH_NARROW, 'nose_narrow': NOSE_NARROW, 'lips_fuller': LIPS_FULLER, 'lips_forward_m': LIPS_FORWARD}
+    # the chin: small and round, forward under the lips; the mouth's corners a little up (the base's mouth lay as a straight slit over a wide flat chin)
+    _dz = G[:, 2] - cz
+    _fz2 = (main & head_sel & ~ear_v) * ss(front_x - 0.22, front_x - 0.09, G[:, 0])
+    _wc = _fz2 * np.exp(-0.5 * ((G[:, 1] - FACE_ROWS_TD[-1]) / 0.038) ** 2)
+    G[:, 2] = cz + _dz * (1 - CHIN_ROUND * _wc * ss(0.02, 0.10, np.abs(_dz)) - JAW_CORNER_ROUND * _wc * ss(0.10, 0.17, np.abs(_dz)))
+    G[:, 0] += CHIN_FORWARD * _fz * np.exp(-0.5 * (((G[:, 1] - (FACE_ROWS_TD[-1] + 0.030)) / 0.024) ** 2 + (_dz / 0.060) ** 2))
+    G[:, 1] += MOUTH_CORNER_UP * _fz * np.exp(-0.5 * ((G[:, 1] - LIP_LINE_Y) / 0.014) ** 2) * ss(0.030, 0.062, np.abs(_dz)) * (1 - ss(0.075, 0.110, np.abs(_dz)))
+    log['face_r15'] = {'chin_round': CHIN_ROUND, 'chin_forward_m': CHIN_FORWARD, 'mouth_corner_up_m': MOUTH_CORNER_UP, 'eye_squash': EYE_SQUASH, 'eye_dome_keep': EYE_DOME_KEEP, 'eye_back_m': EYE_BACK, 'mouth_narrow': MOUTH_NARROW, 'nose_narrow': NOSE_NARROW, 'lips_fuller': LIPS_FULLER, 'lips_forward_m': LIPS_FORWARD}
 # the robe's top comes down to the elbows (T-D: the chest and the crossed arms are bare gold; the robe begins under them)
 R_ = robe['POSITION']
 robe_P_old = R_.copy()
@@ -1600,8 +1608,8 @@ ccx = CENTRE[0] + s * (ccx - CENTRE[0])
 # ---- 4. the leaves: slim, pointed leaves standing close as one bundle on the head's dome, the tips curling outward ----
 # T-D (measure_td.py): the crown at its foot is 1.04 of the head across, and across its tips 1.26 of the head.
 NU, NT = 16, 28
-LEAF_RIB, LEAF_THICK = 0.0, 0.008                                  # metres: the rib down each leaf's middle, and the leaf's thickness at its edge (round 11: narrower leaves, a rib each, an edge with thickness)
-LEAF_ROLL = 0.0110                                                 # metres: the rolled edge stands up along each leaf's rim (T-D: a bright line along every leaf's edge)
+LEAF_RIB, LEAF_THICK = 0.009, 0.014                                 # metres: the rib down each leaf's middle, and the leaf's thickness at its edge (round 11: narrower leaves, a rib each, an edge with thickness)
+LEAF_ROLL = 0.0150                                                 # metres: the rolled edge stands up along each leaf's rim (T-D: a bright line along every leaf's edge)
 LEAF_HAMMER = 0.0                                                  # metres: each of three crossing waves of blows on a leaf
 y0 = band_top - 0.035 * s
 headm = main & (G[:, 1] < band_top - 0.02) & (G[:, 1] > band_top - 0.24) & (np.abs(G[:, 2] - cz) < 0.30)

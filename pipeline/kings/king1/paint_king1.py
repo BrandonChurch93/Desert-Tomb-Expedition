@@ -43,10 +43,10 @@ LID_LINE = 0.0                       # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 COLLAR_GRAIN = 0.13
 # round 15 (T-D: a deep polished gold: clear soft reflections, a darker bronze shade in the hollows, fine pits; no brush streaks or smudges)
-HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.55, 0.06   # metres off the skin where other skin is looked for, within what radius; how bronze a hollow goes; how much rougher
+HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.36, 0.05   # metres off the skin where other skin is looked for, within what radius; how bronze a hollow goes; how much rougher
 BRONZE_SRGB8 = (96.0, 56.0, 22.0)
-PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.030, 0.0055, 0.00055, 0.22, 0.14, 0.5   # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
-COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (48, 71, 189), (127, 69, 74), (46, 127, 127)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
+PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.030, 0.0042, 0.00050, 0.12, 0.12, 0.4   # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
+COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (62, 96, 215), (142, 70, 68), (76, 150, 202)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
 HEAD_EVEN, HEAD_FLAT = 0.25, 0.92          # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
 HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.050, 1.0   # round 14: metres, share
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
