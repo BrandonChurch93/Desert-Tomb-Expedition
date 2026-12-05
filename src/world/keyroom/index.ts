@@ -28,6 +28,7 @@ import {
   createSlabShade,
   KEYROOM_LOOK,
   KEYROOM_LOOK_FIRE_LINEAR,
+  type KeyroomSlabShade,
 } from './look';
 
 const FLICKER_STREAM = hashString('keyroom.torches.flicker');
@@ -63,6 +64,8 @@ export interface KeyroomUnitResult {
   readonly setTorchesLit: (lit: boolean) => void;
   readonly setDoorsShut: (entryShut: boolean, exitShut: boolean) => void;
   readonly setKeyTaken: (taken: boolean) => void;
+  /** What the stone's shader is given of the two fires each frame (place, strength); strength 0 for a fire that is out. */
+  readonly fireShade: KeyroomSlabShade;
   /**
    * Settles once the Blender-made parts (public/assets/bridge_keyroom) are on: true if they were put on,
    * false if the unit stays as built in code (no window, a failed fetch, a missing node).
@@ -561,6 +564,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     setTorchesLit,
     setDoorsShut,
     setKeyTaken,
+    fireShade: slabShade,
   };
 }
 

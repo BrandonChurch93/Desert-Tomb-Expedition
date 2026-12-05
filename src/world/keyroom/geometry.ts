@@ -557,9 +557,9 @@ export function buildKeyroomGeometry(
         seed: 6071,
         // look round 3: a weathered block, its edges worn round and its faces uneven (S07); no sharp chips
         segments: [14, 17, 14],
-        wanderM: 0.02,
-        chipM: 0.075,
-        chipBandM: 0.12,
+        wanderM: 0.009,
+        chipM: 0.12,
+        chipBandM: 0.16,
         freq: 4.3,
         soft: true,
         flatTop: true,
@@ -714,7 +714,7 @@ export function buildKeyroomGeometry(
   // Verdigris-patinated bronze spikes, 9 x 5 (InstancedMesh = 1 draw call)
   const spikeStream = rng.stream('keyroom.spikes');
   // Long thin spikes in rows as S07 shows them: a short plain socket, a long shank and a drawn point
-  const spikeUnitParts: GeometryPart[] = createThinSpikeParts(Math.min(8, tierCfg.spikeRadialSegments));
+  const spikeUnitParts: GeometryPart[] = createThinSpikeParts(6);
   const spikeGeo = mergeGeometryParts(spikeUnitParts);
   // cast, not turned: the round wanders a little (the same casting, turned differently on each spike)
   {
@@ -737,11 +737,12 @@ export function buildKeyroomGeometry(
     for (let i = 0; i < sp.count; i++) {
       const y = sp.getY(i);
       const a = Math.atan2(sp.getZ(i), sp.getX(i));
-      const crust = Math.min(1, Math.max(0, 0.62 + 0.55 * keyroomNoise3(Math.cos(a) * 1.3, y * 3.1, Math.sin(a) * 1.3, 77) - (y > -0.07 ? 0.5 : 0)));
+      const crust = Math.min(1, Math.max(0, 0.62 + 0.55 * keyroomNoise3(Math.cos(a) * 1.3, y * 3.1, Math.sin(a) * 1.3, 77) - (y > -0.05 ? 1 : 0)));
       const streak = Math.max(0, keyroomNoise3(Math.cos(a) * 2.6 + 3.1, y * 1.2, Math.sin(a) * 2.6, 91) - 0.25) * 1.6;
       for (let c = 0; c < 3; c++) {
         const base = brown[c] + (green[c] - brown[c]) * crust;
-        col[i * 3 + c] = base + (pale[c] - base) * Math.min(1, streak) * crust;
+        // the collar at the slab: small and dark (look round 4)
+        col[i * 3 + c] = (base + (pale[c] - base) * Math.min(1, streak) * crust) * (y > -0.042 ? 0.35 : 1);
       }
     }
     spikeGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -767,7 +768,8 @@ export function buildKeyroomGeometry(
   for (let r = 0; r < rows; r++) {
     const vz = rows > 1 ? r / (rows - 1) - 0.5 : 0;
     for (let c = 0; c < cols; c++) {
-      const vx = cols > 1 ? c / (cols - 1) - 0.5 : 0;
+      // every other row stands half a spacing aside, so from the front no gap runs through the bank
+      const vx = (cols > 1 ? c / (cols - 1) - 0.5 : 0) + (r % 2 === 1 && cols > 1 ? 0.5 / (cols - 1) : 0);
       // uneven, not a lattice: each stands up to spikeJitterM off its place (those at the field's edge only inward,
       // so every root stays under the slab) and leans up to spikeTiltRad from plumb
       const jit = KEYROOM_FORMS.spikeJitterM / Math.SQRT2;

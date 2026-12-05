@@ -14,23 +14,24 @@ export const KEYROOM_FORMS = {
    * Spikes under the slab. world/layout.json names them "about 45" (ESTIMATED) and settles no spacing; S07
    * shows about ten across and six deep, close as a comb. The picture is followed: 10 x 6.
    */
-  spikesAcross: 9,
-  spikesDeep: 5,
+  /** Look round 4 (the lead's word, 7:29 PM Dec 4): a tight bank, about 17 across in the front row, rows close behind. */
+  spikesAcross: 17,
+  spikesDeep: 9,
   /** world/layout.json: "Spikes 0.5 to 0.7 long". S07's are long: the upper end of that range. */
   spikeLengthM: [0.5, 0.7] as readonly [number, number],
   /** How far a spike may stand off its place in the row (m): rows stay rows. */
-  spikeJitterM: 0.05,
+  spikeJitterM: 0.02,
   /** How far a spike may lean from plumb (radians): 2 degrees at most. */
-  spikeTiltRad: 0.0349,
+  spikeTiltRad: 0,
   /** A spike's root across (m): about one eighth of its mean length of 0.60 m (S07). */
   spikeRootM: 0.075,
   /** The walls' facing blocks. */
   wall: {
     /** Look round 3: S07's blocks are smaller than round 2's (courses about 0.45 m, blocks 0.5 to 1 m long). */
     courseM: 0.47,
-    blockM: [0.5, 1.0] as readonly [number, number],
+    blockM: [0.5, 1.25] as readonly [number, number],
     /** How far a block's face stands before the bottom of its joints (m). */
-    proudM: 0.042,
+    proudM: 0.022,
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0.004,
     /** Half the width of a joint, least and most (m): joints are uneven. */
@@ -38,13 +39,13 @@ export const KEYROOM_FORMS = {
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.006,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.004, 0.011] as readonly [number, number],
+    bevelM: [0.003, 0.008] as readonly [number, number],
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
     biteM: 0.07,
     /** How far a block's face wanders (m). */
     wanderM: 0.003,
     /** Courses are of unequal height: shares of the mean, taken in turn. */
-    courseShares: [1, 0.74, 1.2, 0.86, 1.12] as readonly number[],
+    courseShares: [1, 0.62, 1.3, 0.8, 1.18, 0.7] as readonly number[],
     /** Radius of a knocked-off corner, most (m). */
     chipM: 0.14,
     /** Size of one facet of a block's face (m). */
@@ -78,7 +79,7 @@ export const KEYROOM_FORMS = {
    * shares of the rim's thickness for the web between the windows, the hub and the boss.
    */
   gear: {
-    toothShare: 0.16,
+    toothShare: 0.2,
     rimShare: 0.17,
     hubShare: 0.3,
     bossShare: 0.19,
@@ -88,7 +89,7 @@ export const KEYROOM_FORMS = {
     bossThick: 1.9,
     axleThick: 2.4,
     /** Thickness of the rim (m): large, small. */
-    thickM: [0.085, 0.07] as readonly [number, number],
+    thickM: [0.14, 0.11] as readonly [number, number],
     /** Windows between the spokes: large, small. */
     windows: [6, 6] as readonly [number, number],
     /**
@@ -97,9 +98,9 @@ export const KEYROOM_FORMS = {
      * layer's model follows) mirrored about z -68.96. Heights and depths into the wall are unchanged.
      */
     largeCenter: [-2.9, -2.02, -68.74] as readonly [number, number, number],
-    smallCenter: [-2.82, -2.14, -69.18] as readonly [number, number, number],
+    smallCenter: [-2.755, -2.14, -69.18] as readonly [number, number, number],
     /** The chain hangs before the gears (x, m): before the small gear's face. */
-    chainX: -2.735,
+    chainX: -2.665,
   },
   /**
    * The key's ring of rays, given depth (look round 3): a round ring and twelve pointed rays standing higher
@@ -577,15 +578,17 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
  * the slab, a long shank and a drawn point. No collar, no band.
  */
 export function createThinSpikeParts(radialSegments: number): Array<{ geometry: THREE.BufferGeometry; matrix: THREE.Matrix4 }> {
-  const seg = Math.max(6, radialSegments);
+  const seg = Math.max(5, radialSegments);
   const at = (y: number): THREE.Matrix4 => new THREE.Matrix4().makeTranslation(0, y, 0);
   // a stout cast spike (the lead's ruling, look round 2): a short flanged collar at the root, then one straight
   // taper from the root (spikeRootM across, an eighth of the mean length) to a sharp tip
   const root = KEYROOM_FORMS.spikeRootM / 2;
   return [
-    { geometry: new THREE.CylinderGeometry(root * 1.5, root * 1.5, 0.022, seg, 1), matrix: at(-0.011) },
-    { geometry: new THREE.CylinderGeometry(root * 1.26, root * 1.17, 0.07, seg, 1), matrix: at(-0.057) },
-    { geometry: new THREE.CylinderGeometry(root, 0.0006, 0.908, seg, 3, true), matrix: at(-0.546) },
+    // look round 4: a small dark collar (a short flare at the slab) and one straight taper; 4 triangles a side
+    // S07's spikes: a straight shank that narrows a little, then a drawn point over the lower two fifths
+    { geometry: new THREE.CylinderGeometry(root * 1.3, root * 1.02, 0.04, seg, 1, true), matrix: at(-0.02) },
+    { geometry: new THREE.CylinderGeometry(root, root * 0.8, 0.52, seg, 1, true), matrix: at(-0.3) },
+    { geometry: new THREE.CylinderGeometry(root * 0.8, 0.0006, 0.44, seg, 1, true), matrix: at(-0.78) },
   ];
 }
 

@@ -15,6 +15,7 @@ import {
   KEYROOM_UNIT,
   type KeyroomTier,
 } from './index';
+import { addSlabShade, KEYROOM_LOOK } from './look';
 
 interface LayoutAreaJson {
   id: string;
@@ -179,6 +180,42 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     expect(unit.lights[1].intensity).toBe(0);
 
     expect(() => unit.dispose()).not.toThrow();
+  });
+
+  it('the fires\' light thrown back by the way-in wall is nothing with both fires out, and its share is 0.45 at most', () => {
+    // the lead's ruling A (look round 4): the bounce is the fires' own light, not a fill
+    expect(KEYROOM_LOOK.wallBounceReflectance).toBeLessThanOrEqual(0.45);
+
+    const unit = buildKeyroomUnit({ seed: 7, tier: 'rough', torchesLit: true });
+    unit.update(0.5);
+    expect(unit.fireShade.krFireA.value.w).toBeGreaterThan(0);
+    expect(unit.fireShade.krFireB.value.w).toBeGreaterThan(0);
+    unit.setTorchesLit(false);
+    unit.update(0.6);
+    // the shader is given strength 0 for both fires
+    expect(unit.fireShade.krFireA.value.w).toBe(0);
+    expect(unit.fireShade.krFireB.value.w).toBe(0);
+
+    // and in the shader every part of the bounce is a product of a fire's strength: the wall is lit by
+    // krWallLit alone (fire.w times its slope over the square of the distance), the sum is of e times geometry
+    const material = new THREE.MeshStandardMaterial();
+    addSlabShade(material, unit.fireShade);
+    const shader = {
+      uniforms: {} as Record<string, unknown>,
+      vertexShader: THREE.ShaderLib.standard.vertexShader,
+      fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+    };
+    (material.onBeforeCompile as unknown as (s: typeof shader) => void)(shader);
+    const glsl = shader.fragmentShader;
+    expect(glsl).toMatch(/float krWallLit\(vec4 fire, vec3 q\) \{[^}]*return fire\.w \* /);
+    expect(glsl).toMatch(/float e = \(krWallLit\(fireA, q\) \+ krWallLit\(fireB, q\)\) \* /);
+    expect(glsl).toMatch(/sum \+= e \* /);
+    expect(glsl).toMatch(/return sum \* KR_BOUNCE_SHARE;/);
+    expect(glsl).toContain('reflectedLight.indirectDiffuse += krFireColor * krWallBounce(krFireA, krFireB, krNw)');
+    expect((glsl.match(/indirectDiffuse \+=/g) ?? []).length).toBe(1);
+    expect(shader.uniforms.krFireA).toBe(unit.fireShade.krFireA);
+    material.dispose();
+    unit.dispose();
   });
 
   it('tags group, sub-groups, and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = keyroom, areaId = 6)', () => {
