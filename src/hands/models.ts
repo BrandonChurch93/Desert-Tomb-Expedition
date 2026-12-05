@@ -360,13 +360,14 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // Thin, tall flame leaving the head's mouth with pale yellow core & clean orange edge (T-A, never a short wide blob!)
+  // Fuller flame with bright core, about the torch head's height (~0.24 m tall), rising cleanly from the mouth (T-A)
   const outerSpecs: Array<[number, number, number, number, number, number, number, number]> = [
     // [radius, height, ox, oz, leanX, leanZ, phase, twist]
-    [0.0138, 0.218, 0.000, 0.000, -0.022, 0.005, 0.0, 0.85],   // tall slender central tongue
-    [0.0098, 0.186, -0.004, 0.003, -0.030, 0.007, 1.8, -1.05], // slender left lick
-    [0.0090, 0.168, 0.004, 0.002, -0.012, -0.003, 3.2, 1.10],  // slender right lick
-    [0.0086, 0.194, 0.001, -0.004, -0.018, -0.005, 4.7, -0.90],// rear slender wisp
+    [0.0255, 0.258, 0.000, 0.000, -0.024, 0.006, 0.0, 0.80],   // full tall central flame body
+    [0.0185, 0.228, -0.010, 0.006, -0.036, 0.009, 1.6, -1.05], // fuller left lick
+    [0.0175, 0.214, 0.010, 0.005, -0.010, -0.004, 3.1, 1.05],  // fuller right lick
+    [0.0168, 0.236, 0.002, -0.009, -0.020, -0.006, 4.6, -0.90],// rear flame plume
+    [0.0145, 0.192, -0.005, 0.011, -0.016, 0.008, 5.8, 0.95],  // front flame lick
   ];
   const outerTongues = outerSpecs.map((s) =>
     createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]),
@@ -462,10 +463,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uColBase: { value: new THREE.Color('#fff2a0') },
-      uColMid: { value: new THREE.Color('#ff9d22') },
-      uColTip: { value: new THREE.Color('#f07210') },
-      uStrength: { value: 2.35 },
+      uColBase: { value: new THREE.Color('#fff7b8') },
+      uColMid: { value: new THREE.Color('#ffa226') },
+      uColTip: { value: new THREE.Color('#f06e0e') },
+      uStrength: { value: 2.85 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -480,11 +481,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   outerFlameMesh.receiveShadow = false;
   flameGroup.add(outerFlameMesh);
 
-  // Slender pale-yellow hot core rising cleanly inside the thin tall flame (T-A)
+  // Fuller bright white-yellow hot core rising inside the head-height flame
   const coreSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.0088, 0.148, 0.000, 0.000, -0.018, 0.004, 0.3, 0.65],
-    [0.0064, 0.122, -0.004, 0.002, -0.024, 0.005, 2.2, -0.80],
-    [0.0060, 0.112, 0.004, -0.002, -0.010, -0.003, 3.8, 0.85],
+    [0.0165, 0.185, 0.000, 0.000, -0.018, 0.004, 0.3, 0.65],
+    [0.0120, 0.156, -0.007, 0.004, -0.025, 0.006, 2.2, -0.80],
+    [0.0115, 0.146, 0.007, -0.003, -0.010, -0.003, 3.8, 0.85],
   ];
   const coreTongues = coreSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 10, 10));
   const coreFlameGeo = mergeGeometries(coreTongues);
@@ -495,10 +496,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uColBase: { value: new THREE.Color('#ffffec') },
-      uColMid: { value: new THREE.Color('#ffec84') },
-      uColTip: { value: new THREE.Color('#ffa828') },
-      uStrength: { value: 2.90 },
+      uColBase: { value: new THREE.Color('#fffff4') },
+      uColMid: { value: new THREE.Color('#fff298') },
+      uColTip: { value: new THREE.Color('#ffae2e') },
+      uStrength: { value: 3.45 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,

@@ -33,7 +33,7 @@ const FRAG_MARK = '#include <opaque_fragment>';
  * and the basket shades the fist under it; the point light that stands in for the flame knows no basket, so the
  * hands take this share of it instead. Re-tuned in Round 13 for the ruled 16 cd / 11.5 m / decay 2.0 torch.
  */
-export const HANDS_UNDER_BASKET_SHARE = 0.18;
+export const HANDS_UNDER_BASKET_SHARE = 0.23;
 
 /** The same for the tools carried beside the flame (basket, shaft, blade), re-tuned at 16 cd / 11.5 m / decay 2.0. */
 export const TOOLS_BESIDE_FLAME_SHARE = 0.19;
@@ -42,14 +42,14 @@ export const TOOLS_BESIDE_FLAME_SHARE = 0.19;
 export const TORCH_BOUNCE_MAX_SHARE = 0.25;
 
 /**
- * Shader-only approximation gains (Ruling B), re-tuned in Round 13 at 16 cd / 11.5 m / decay 2.0:
- * - headBurnGain: lowered so dark iron straps stay dark against the warm-lit woven canvas wrap near the flame.
- * - bounceGain: warm reflected torchlight from the walker's lit sleeves and the floor onto camera-side faces,
+ * Shader-only approximation gains (Ruling B), tuned for the fuller head-height flame at 16 cd / 11.5 m / decay 2.0:
+ * - headBurnGain: warm flame glow catching the torch head's rim, upper straps, and woven canvas folds near the mouth.
+ * - bounceGain: restrained sleeve & floor bounce (lower on hands so dark inter-finger creases hold at hands.test),
  *   strictly <= 0.25 of the lit-side single-light contribution.
  */
-export const TORCH_HEAD_BURN_GAIN = 0.10;
-export const HANDS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.09;
-export const TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.10;
+export const TORCH_HEAD_BURN_GAIN = 0.30;
+export const HANDS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.045;
+export const TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.065;
 
 export type TorchSelfLightRole = 'none' | 'hand' | 'tool' | 'torch';
 
@@ -201,15 +201,18 @@ void main() {`,
     vec3 baseAlb = diffuseColor.rgb;
     if (uTorchHeadBurnGain > 0.0) {
       float collarToTop = smoothstep(0.115, 0.235, vTorchSelfLocalPos.y);
-      float topThirdEmber = smoothstep(0.185, 0.275, vTorchSelfLocalPos.y);
-      float burnW = 0.45 * collarToTop + 0.55 * topThirdEmber;
-      outgoingLight += baseAlb * uTorchHeadBurnGain * burnW * vec3(1.0, 0.56, 0.20);
+      float topThirdEmber = smoothstep(0.180, 0.272, vTorchSelfLocalPos.y);
+      float rimUp = 0.42 + 0.58 * max(0.0, normalize(vTorchSelfWorldNormal).y);
+      float burnW = (0.42 * collarToTop + 0.58 * topThirdEmber) * rimUp;
+      // Add both diffuse cloth fold glow and a warm rim highlight on upper iron straps & mouth ring
+      vec3 rimAlb = max(baseAlb, vec3(0.08, 0.06, 0.045));
+      outgoingLight += rimAlb * uTorchHeadBurnGain * burnW * vec3(1.0, 0.62, 0.26);
     }
     if (uTorchBounceGain > 0.0) {
       float sleeveBounce = max(0.0, normalize(vNormal).z) * 0.72;
       float floorBounce = max(0.0, -normalize(vTorchSelfWorldNormal).y) * 0.45;
       float bounceW = min(1.0, sleeveBounce + floorBounce);
-      outgoingLight += baseAlb * uTorchBounceGain * bounceW * vec3(1.0, 0.66, 0.36);
+      outgoingLight += baseAlb * uTorchBounceGain * bounceW * vec3(1.0, 0.78, 0.58);
     }
   }
   float kneeMax = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);

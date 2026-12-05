@@ -485,38 +485,52 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
   const albedo = new Uint8Array(size * size * 4);
   const rough = new Uint8Array(size * size * 4);
   const height = new Float32Array(size * size);
-  const threads = 10; // low-frequency plain-weave threads per tile so repeat(3,2) holds cleanly at hands.test
+  const threads = 14; // coarse slubbed linen/canvas weave that reads cleanly at hands.test with repeat(4, 3)
 
   for (let y = 0; y < size; y++) {
     const v = y / size;
     const fy = v * threads;
     const iy = Math.floor(fy);
     const ty = fy - iy;
+    // Soft transverse cloth fold shading + distinct double-stitched cuff hem near v = 0..0.14
+    const foldWave = 0.5 + 0.5 * Math.sin(v * Math.PI * 6.0 + 0.4);
+    const hemBand = v < 0.14 ? 1.0 : 0.0;
+    const hemSeam = Math.abs(v - 0.14) < 0.018 ? 1.0 : 0.0;
+    const hemEdgeShadow = Math.abs(v - 0.012) < 0.012 ? 1.0 : 0.0;
     for (let x = 0; x < size; x++) {
       const u = x / size;
       const fx = u * threads;
       const ix = Math.floor(fx);
       const tx = fx - ix;
-      // Plain over-under basket weave profile with soft rounded thread crowns
+      // Coarse plain over-under basket weave profile with slubbed thread crowns
       const warpOver = ((ix + iy) & 1) === 0;
       const warpProf = Math.sin(tx * Math.PI);
       const weftProf = Math.sin(ty * Math.PI);
       const weave = warpOver
-        ? warpProf * 0.72 + weftProf * 0.28
-        : weftProf * 0.72 + warpProf * 0.28;
+        ? warpProf * 0.78 + weftProf * 0.22
+        : weftProf * 0.78 + warpProf * 0.22;
       const dust = sampleGrid(gDust, 8, u, v);
       const slub = sampleGrid(gSlub, 16, u, v);
-      const h = weave * 0.62 + dust * 0.24 + slub * 0.14;
-      height[y * size + x] = h;
+      // Stitched hem dashes running along the hem seam line
+      const stitchDash = Math.abs(v - 0.115) < 0.008 && ((Math.floor(u * 28) & 1) === 0) ? 1.0 : 0.0;
+      let h = weave * 0.58 + foldWave * 0.24 + dust * 0.10 + slub * 0.08;
+      if (hemBand > 0.5) h += 0.14;
+      if (hemSeam > 0.5) h -= 0.32;
+      if (hemEdgeShadow > 0.5) h -= 0.24;
+      if (stitchDash > 0.5) h += 0.22;
+      height[y * size + x] = Math.max(0, Math.min(1, h));
 
-      const k = 0.70 + 0.18 * dust + 0.12 * weave;
+      let k = 0.62 + 0.16 * dust + 0.16 * weave + 0.10 * foldWave;
+      if (hemBand > 0.5) k *= 0.92;
+      if (hemSeam > 0.5 || hemEdgeShadow > 0.5) k *= 0.64;
+      if (stitchDash > 0.5) k *= 0.72;
       const o = (y * size + x) * 4;
-      albedo[o] = clampByte(172 * k);
-      albedo[o + 1] = clampByte(150 * k);
-      albedo[o + 2] = clampByte(114 * k);
+      albedo[o] = clampByte(174 * k);
+      albedo[o + 1] = clampByte(154 * k);
+      albedo[o + 2] = clampByte(120 * k);
       albedo[o + 3] = 255;
 
-      const rVal = clampByte((0.86 + (1 - weave) * 0.10) * 255);
+      const rVal = clampByte((0.86 + (1 - weave) * 0.12) * 255);
       rough[o] = rVal;
       rough[o + 1] = rVal;
       rough[o + 2] = rVal;

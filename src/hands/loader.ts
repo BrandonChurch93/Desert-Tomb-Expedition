@@ -134,18 +134,18 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Cool slate-neutral tint offsets warm firelight so weathered skin reads natural human tone (never smooth orange)
-        color: new THREE.Color('#a6b4cb'),
+        // Cool neutral-slate tint offsets #ff9838 firelight so weathered skin reads less saturated with clear knuckles, tendons, nails & dark inter-finger creases
+        color: new THREE.Color('#84a0c4'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(0.55, 0.55),
+        normalScale: new THREE.Vector2(1.10, 1.10),
         aoMap: orm,
-        aoMapIntensity: 1.25,
+        aoMapIntensity: 1.45,
         roughnessMap: orm,
         roughness: 0.90,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.28,
+        specularIntensity: 0.34,
         envMapIntensity: 0.32,
         sheen: 0.0,
       });
@@ -153,14 +153,13 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       // Ruling B: shader-only sleeve/floor bounce on camera side of hands (0 when torch is out or not carried)
       applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
 
-      // Weathered fine woven dusty olive-khaki canvas sleeve cuff (`kit/sheets/hands.md`, Materials)
-      // High-frequency weave repeat (14x10) + subtle normalScale reads as woven cloth, never a blocky quilt
+      // Coarse woven dusty khaki-olive canvas sleeve cuff with readable folds & stitched hem at hands.test
       const canvasTex = createCanvasCuffTextures(20261205, 256);
       for (const t of [canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap]) {
         if (t) {
           t.wrapS = THREE.RepeatWrapping;
           t.wrapT = THREE.RepeatWrapping;
-          t.repeat.set(14, 10);
+          t.repeat.set(4, 3);
           t.generateMipmaps = true;
           t.minFilter = THREE.LinearMipmapLinearFilter;
           t.magFilter = THREE.LinearFilter;
@@ -170,15 +169,15 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       }
       const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
-        color: new THREE.Color('#5a5e50'),
+        color: new THREE.Color('#7a7664'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(0.12, 0.12),
+        normalScale: new THREE.Vector2(0.55, 0.55),
         roughnessMap: canvasTex.roughnessMap,
-        roughness: 0.98,
+        roughness: 0.96,
         metalness: 0.0,
         specularIntensity: 0.08,
-        envMapIntensity: 0.24,
+        envMapIntensity: 0.26,
       });
       applyNearLightKnee(canvasCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
 

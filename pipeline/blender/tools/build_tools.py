@@ -527,37 +527,37 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     nt.links.new(ramp.outputs["Color"], mix_ao.inputs["A"])
     nt.links.new(ao.outputs["Color"], mix_ao.inputs["B"])
 
-    # Heavy soot charring toward the open mouth (Z in 0.212..0.268)
+    # Heavy soot charring right at the open mouth (Z in 0.226..0.268), leaving mid-head khaki folds readable in flame light
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.212
+    mr.inputs["From Min"].default_value = 0.226
     mr.inputs["From Max"].default_value = 0.268
     mr.inputs["To Min"].default_value = 0.0
-    mr.inputs["To Max"].default_value = 0.82
+    mr.inputs["To Max"].default_value = 0.90
     mr.clamp = True
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
 
     mix_char = nt.nodes.new("ShaderNodeMix")
     mix_char.data_type = "RGBA"
-    mix_char.inputs["B"].default_value = (0.018, 0.016, 0.014, 1.0)
+    mix_char.inputs["B"].default_value = (0.012, 0.010, 0.009, 1.0)
     nt.links.new(mr.outputs["Result"], mix_char.inputs["Factor"])
     nt.links.new(mix_ao.outputs["Result"], mix_char.inputs["A"])
     nt.links.new(mix_char.outputs["Result"], bsdf.inputs["Base Color"])
 
     bsdf.inputs["Metallic"].default_value = 0.0
-    bsdf.inputs["Roughness"].default_value = 0.96
+    bsdf.inputs["Roughness"].default_value = 0.94
 
-    # Gentle cloth fold + subtle fine weave bump (ZERO horizontal grazing stripes!)
+    # Organic cloth fold relief + subtle fine weave (ZERO horizontal grazing stripes!)
     bump_h = nt.nodes.new("ShaderNodeMix")
     bump_h.data_type = "FLOAT"
-    bump_h.inputs["Factor"].default_value = 0.72
+    bump_h.inputs["Factor"].default_value = 0.88
     nt.links.new(mix_w.outputs["Result"], bump_h.inputs["A"])
     nt.links.new(folds.outputs["Fac"], bump_h.inputs["B"])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.18
-    bump.inputs["Distance"].default_value = 0.0005
+    bump.inputs["Strength"].default_value = 0.42
+    bump.inputs["Distance"].default_value = 0.0014
     nt.links.new(bump_h.outputs["Result"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
@@ -586,23 +586,23 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     noise.inputs["Roughness"].default_value = 0.68
     nt.links.new(pos, noise.inputs["Vector"])
 
-    # Very dark charcoal-iron base (drops claw L* well below hand skin in hands.test, matches T-B dark forged iron!)
+    # Very dark cool charcoal-iron base (reads as dark hammered iron in hands.test, NEVER pale tan horn/wood, T-B!)
     iron_ramp = nt.nodes.new("ShaderNodeValToRGB")
     iron_ramp.color_ramp.elements[0].position = 0.22
-    iron_ramp.color_ramp.elements[0].color = (0.016, 0.015, 0.015, 1.0)
+    iron_ramp.color_ramp.elements[0].color = (0.008, 0.009, 0.012, 1.0)
     iron_ramp.color_ramp.elements[1].position = 0.80
-    iron_ramp.color_ramp.elements[1].color = (0.048, 0.042, 0.038, 1.0)
+    iron_ramp.color_ramp.elements[1].color = (0.024, 0.026, 0.032, 1.0)
     nt.links.new(noise.outputs["Fac"], iron_ramp.inputs["Fac"])
 
     # Darken hammer pits into forged iron base
     mix_pits = nt.nodes.new("ShaderNodeMix")
     mix_pits.data_type = "RGBA"
     mix_pits.blend_type = "MULTIPLY"
-    mix_pits.inputs["Factor"].default_value = 0.85
+    mix_pits.inputs["Factor"].default_value = 0.88
     nt.links.new(iron_ramp.outputs["Color"], mix_pits.inputs["A"])
     nt.links.new(pit_ramp.outputs["Color"], mix_pits.inputs["B"])
 
-    # Dark burnt-umber / reddish-brown rust patches (~28% coverage, matte non-metal, T-B)
+    # Dark burnt-umber rust strictly in recessed hammered pits (~22% coverage, matte non-metal, T-B)
     rust_noise = nt.nodes.new("ShaderNodeTexNoise")
     rust_noise.inputs["Scale"].default_value = 26.0
     rust_noise.inputs["Detail"].default_value = 9.0
@@ -610,89 +610,89 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     nt.links.new(pos, rust_noise.inputs["Vector"])
 
     rust_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    rust_ramp.color_ramp.elements[0].position = 0.48
+    rust_ramp.color_ramp.elements[0].position = 0.54
     rust_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    rust_ramp.color_ramp.elements[1].position = 0.72
+    rust_ramp.color_ramp.elements[1].position = 0.76
     rust_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(rust_noise.outputs["Fac"], rust_ramp.inputs["Fac"])
 
     mix_rust = nt.nodes.new("ShaderNodeMix")
     mix_rust.data_type = "RGBA"
-    mix_rust.inputs["B"].default_value = (0.072, 0.030, 0.016, 1.0)
+    mix_rust.inputs["B"].default_value = (0.042, 0.020, 0.011, 1.0)
     nt.links.new(rust_ramp.outputs["Color"], mix_rust.inputs["Factor"])
     nt.links.new(mix_pits.outputs["Result"], mix_rust.inputs["A"])
 
     # Tight scraped bare-steel highlights strictly on sharp forged edges & claw bevels
     geom = nt.nodes.new("ShaderNodeNewGeometry")
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.65
+    edge_ramp.color_ramp.elements[0].position = 0.62
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.76
+    edge_ramp.color_ramp.elements[1].position = 0.74
     edge_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(geom.outputs["Pointiness"], edge_ramp.inputs["Fac"])
 
     mix_edge = nt.nodes.new("ShaderNodeMix")
     mix_edge.data_type = "RGBA"
-    mix_edge.inputs["B"].default_value = (0.28, 0.26, 0.24, 1.0)
+    mix_edge.inputs["B"].default_value = (0.58, 0.62, 0.68, 1.0)
     nt.links.new(edge_ramp.outputs["Color"], mix_edge.inputs["Factor"])
     nt.links.new(mix_rust.outputs["Result"], mix_edge.inputs["A"])
     nt.links.new(mix_edge.outputs["Result"], bsdf.inputs["Base Color"])
 
-    # Dark forged iron = 0.62 metallic; rust = 0.0; scraped bare steel = 0.90
+    # Dark forged iron = 0.80 metallic; rust = 0.0; scraped bare steel = 0.96
     met_scale = nt.nodes.new("ShaderNodeMix")
     met_scale.data_type = "FLOAT"
-    met_scale.inputs["A"].default_value = 0.62
+    met_scale.inputs["A"].default_value = 0.80
     met_scale.inputs["B"].default_value = 0.0
     nt.links.new(rust_ramp.outputs["Color"], met_scale.inputs["Factor"])
 
     met_final = nt.nodes.new("ShaderNodeMix")
     met_final.data_type = "FLOAT"
-    met_final.inputs["B"].default_value = 0.90
+    met_final.inputs["B"].default_value = 0.96
     nt.links.new(edge_ramp.outputs["Color"], met_final.inputs["Factor"])
     nt.links.new(met_scale.outputs["Result"], met_final.inputs["A"])
     nt.links.new(met_final.outputs["Result"], bsdf.inputs["Metallic"])
 
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.46
-    r_map.inputs["To Max"].default_value = 0.84
+    r_map.inputs["To Min"].default_value = 0.36
+    r_map.inputs["To Max"].default_value = 0.68
     nt.links.new(rust_noise.outputs["Fac"], r_map.inputs["Value"])
 
     r_final = nt.nodes.new("ShaderNodeMix")
     r_final.data_type = "FLOAT"
-    r_final.inputs["B"].default_value = 0.24
+    r_final.inputs["B"].default_value = 0.16
     nt.links.new(edge_ramp.outputs["Color"], r_final.inputs["Factor"])
     nt.links.new(r_map.outputs["Result"], r_final.inputs["A"])
     nt.links.new(r_final.outputs["Result"], bsdf.inputs["Roughness"])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.58
-    bump.inputs["Distance"].default_value = 0.0020
+    bump.inputs["Strength"].default_value = 0.78
+    bump.inputs["Distance"].default_value = 0.0024
     nt.links.new(vor.outputs["Distance"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
 
 def make_worn_metal_edge_mat(name="mat_worn_steel_edge"):
-    """Small scraped bare-steel highlights along the outer gooseneck bend & claw tips (T-B)."""
+    """Bright scraped bare-steel streaks along the outer gooseneck bevel & claw tine tips (T-B)."""
     mat, nt, bsdf = _new_mat(name)
     pos = _obj_coords(nt)
 
     noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 65.0
+    noise.inputs["Scale"].default_value = 72.0
     noise.inputs["Detail"].default_value = 8.0
     nt.links.new(pos, noise.inputs["Vector"])
 
-    # Patchy scraped bare steel over dark forged iron (not solid bright strip!)
+    # Bright cool scraped steel with fine directional scratch breakup (T-B)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.36
-    ramp.color_ramp.elements[0].color = (0.045, 0.040, 0.036, 1.0)
-    ramp.color_ramp.elements[1].position = 0.72
-    ramp.color_ramp.elements[1].color = (0.30, 0.28, 0.26, 1.0)
+    ramp.color_ramp.elements[0].position = 0.24
+    ramp.color_ramp.elements[0].color = (0.36, 0.39, 0.44, 1.0)
+    ramp.color_ramp.elements[1].position = 0.66
+    ramp.color_ramp.elements[1].color = (0.86, 0.89, 0.94, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.88
-    bsdf.inputs["Roughness"].default_value = 0.26
+    bsdf.inputs["Metallic"].default_value = 0.96
+    bsdf.inputs["Roughness"].default_value = 0.14
 
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.20
@@ -1397,8 +1397,8 @@ def build_prybar_mesh():
                 sn = (s + 1) % n_sides
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
                 if m_idx == 99:
-                    # Narrow rubbed iron crest strip on top bend (s in (2, 3))
-                    f.material_index = 1 if s in (2, 3) else 0
+                    # Bright scraped bare-steel bevel along outer gooseneck crest & chamfer (T-B)
+                    f.material_index = 1 if s in (1, 2, 3, 4) else 0
                 elif m_idx == 98:
                     f.material_index = 0
                 else:
@@ -1427,7 +1427,7 @@ def build_prybar_mesh():
                 prong_pts.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u))
                 psx.append(a[3] + (b[3] - a[3]) * u)
                 psy.append(a[4] + (b[4] - a[4]) * u)
-                pm.append(99 if (ci == len(ctrl_p) - 2 and sub >= 1) else 98)
+                pm.append(1 if ci >= len(ctrl_p) - 2 else 98)
         prong_pts.append((ctrl_p[-1][0], ctrl_p[-1][1], ctrl_p[-1][2]))
         psx.append(ctrl_p[-1][3])
         psy.append(ctrl_p[-1][4])
