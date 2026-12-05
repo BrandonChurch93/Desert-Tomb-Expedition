@@ -25,12 +25,12 @@ ROBE_GOLD_DEEPER = (0.97, 0.93, 0.77)   # the robe's gold bands, a little deeper
 BODY_EVEN, PATCH_DARK = 0.55, 0.05          # round 12: how much of the old map's own change of tone is kept; how brown the slow tarnish patches go (0.14 before)
 WEAR_BRIGHT, RECESS_DARK = 0.13, 0.68      # round 11: the high points rubbed brighter; how brown the recesses go
 SCRATCH_SETS, SCRATCH_PITCH, SCRATCH_TONE, SCRATCH_ROUGH = 7, 0.0045, 0.05, 0.05   # fine scratches: directions, metres between lines, their tone and their roughness
-GOLD_ROUGH_ADD8 = 0                  # the planes that face the fire take a brighter light
+GOLD_ROUGH_ADD8 = 12                  # the planes that face the fire take a brighter light
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
 LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0030   # metres under the eye's middle where the lids meet, and the line's half width
 COLLAR_STONE_ROUGH8 = 44                             # round 12: the collar's stones are glassy (105 before: they read as cloth)
-LEAF_ROUGHER8 = 4                                    # the leaves, discs and fists a little less mirror-bright (they stood smoother than the body's rubbed gold)
+LEAF_ROUGHER8 = 12                                    # the leaves, discs and fists a little less mirror-bright (they stood smoother than the body's rubbed gold)
 DISC_HAMMER, LEAF_HAMMER_SHARE = 0.10, 0.75          # round 12: the hammer's blows on the discs' polished faces, and on the leaves and the fists, of the body's depth
 LEAF_MOTTLE = 0.03                                   # the share the leaves', the discs' and the fists' gold changes in tone, slowly, as the body's does
 COLLAR_LAPIS, COLLAR_RED, COLLAR_TURQ = (32, 40, 126), (128, 36, 44), (36, 122, 142)   # sRGB8, after T-D's collar
@@ -41,10 +41,12 @@ IRIS_DARK, ARM_EVEN, ARM_FLAT = 0.16, 0.25, 0.85   # round 13 (T-D: the eyes are
 BROW_LINE, EYE_EDGE = 0.22, 0.72    # round 11: how brown the cut under the brow and the eye's edge under its lids go
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
+COLLAR_GRAIN = 0.13
+HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.040, 0.85   # round 14: metres, share
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
-HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00033   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
-HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.25, 0.035, 0.03    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
+HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00062   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
+HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.30, 0.035, 0.07    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
 LEAVES_ROW, LEAF_SHADE = 5, 0.5      # leaves in a row of the crown; how much of its light a leaf loses right beside the edge of the leaf that lies over it
 EYE_ROUGHER8 = 6                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
 BAND_PROUD_MM, BEVEL_MM = 4.5, 12.0   # the gold bands' step above the stone and the bevel's width
@@ -554,6 +556,9 @@ for sd in (False, True):
         et = eye['TANGENT'][me, :3] - (eye['TANGENT'][me, :3] * en).sum(1, keepdims=True) * en
         eye['TANGENT'][me, :3] = et / np.maximum(np.linalg.norm(et, axis=1, keepdims=True), 1e-9)
 hd, hnb = cKDTree(hP.astype(np.float64)).query(hP.astype(np.float64), k=40)
+hd2, hnb2 = cKDTree(hP.astype(np.float64)).query(hP.astype(np.float64), k=260)        # round 14: the face is modelled anew; its baked light is the old face's (the open mouth, the slot eyes, the fold by the nose) and is evened over HEAD_LIGHT_REACH
+hw2 = np.exp(-0.5 * (hd2 / HEAD_LIGHT_REACH) ** 2)
+hw2 /= hw2.sum(1, keepdims=True)
 others_l = occupancy(prims, 'TEXCOORD_1', LRES, skip={0: ball_t})
 lidr, lidc, lidP, _ = raster(gold['TEXCOORD_1'], gold['I'][ball_t], gold['POSITION'].astype(np.float32), LRES, expand=1.5, blocked=others_l)
 lid_nb = cKDTree(hP.astype(np.float64)).query(lidP.astype(np.float64), k=500)[1]
@@ -608,7 +613,7 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
             continue
         md = np.median(alb[r_, c2_, :3], 0).astype(float)
         stone = COLLAR_LAPIS if (md[2] > md[0] and md[2] > 1.2 * md[1]) else (COLLAR_RED if md[0] > md[2] else COLLAR_TURQ)
-        sp = waves(v_[:, :3].astype(np.float64), 71, n=16, lo=0.004, hi=0.014)
+        sp = 1.6 * waves(v_[:, :3].astype(np.float64), 71, n=16, lo=0.004, hi=0.014) + COLLAR_GRAIN / 0.12 * np.random.default_rng(71 + int(c_)).normal(size=len(v_)).clip(-2, 2)   # round 14 (T-D: a fine grained inlay): texel by texel
         coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(np.array(stone)[None] * (1 + 0.12 * sp)[:, None], 0, 255).astype(np.uint8), (235, COLLAR_STONE_ROUGH8, 0)))
         if d_['POSITION'][d_['I'][tm_ & (tl_ == c_)]][:, :, 1].min() > bt_ - 0.80:        # the collar's own bands (not the robe's)
             tmp_ = np.zeros((RES, RES, 3), np.float32)
@@ -677,6 +682,7 @@ for sh in sheets['sheets']:
     low = hl < 0.6 * hrl
     hown[low] = 0.6 * href[low]
     hown = np.maximum(hown, HEAD_LIGHT_FLOOR * np.median(hown, 0)[None])      # the mouth's and the eye sockets' inner walls come out at the corners; they were baked black
+    hown = (1 - HEAD_LIGHT_EVEN) * hown + HEAD_LIGHT_EVEN * (hown[hnb2] * hw2[..., None]).sum(1)
     img[hr, hc] = rgbm_encode(hown, meta['range'])
     eown = lin[eyr, eyc]
     for sd in (False, True):
