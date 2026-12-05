@@ -25,7 +25,8 @@ const dir = join(OUT, 'determinism');
 mkdirSync(dir, { recursive: true });
 const sizeName = `${size.width}x${size.height}`;
 const frameArg = a.frames ? String(a.frames) : 'auto';
-const key = sha256(JSON.stringify({ code: codeHash(), TAKE, tiers, size, frameArg, seed: config.seed }));
+const code = codeHash();
+const key = sha256(JSON.stringify({ code, TAKE, tiers, size, frameArg, seed: config.seed }));
 const job = openJob({ file: join(dir, 'progress.json'), log: join(dir, 'determinism.log'), key, stepMinutes: config.work.stepMinutes, fresh: !!a.fresh });
 const perFrame = { rough: 2, preview: 5, film: 14 }; // a first guess of seconds a frame at 640x360, only to plan a step
 const scale = (size.width * size.height) / (640 * 360);
@@ -34,7 +35,7 @@ const scale = (size.width * size.height) / (640 * 360);
 const takes = [];
 for (const n of ['a', 'b']) {
   const u = await job.unit(`take.${n}`, 8, async () => {
-    const s = await openSession({ tier: 'rough', scene: SCENE, width: size.width, height: size.height, quiet: true });
+    const s = await openSession({ tier: 'rough', scene: SCENE, width: size.width, height: size.height, quiet: true, code });
     try {
       const made = await s.call('loadTake', TAKE); const text = await s.call('takeText');
       const file = join(dir, `take-${n}.json`); writeFileSync(file, text);
@@ -62,7 +63,7 @@ if (frames.length) for (const tier of tiers) {
   const cost = (perFrame[tier] || 14) * scale;
   for (const index of frames) {
     await job.unit(`${tier}.alone.${index}`, cost + 6, async () => {
-      const s = await openSession({ tier, scene: SCENE, width: size.width, height: size.height, quiet: true });
+      const s = await openSession({ tier, scene: SCENE, width: size.width, height: size.height, quiet: true, code });
       try { await s.call('loadTake', TAKE); return await drawOne(s, tier, 'alone', index, false); } finally { await s.close(); }
     });
   }
@@ -73,7 +74,7 @@ if (frames.length) for (const tier of tiers) {
         if (job.done(`${tier}.${way}.${index}`)) continue;
         if (!job.timeFor(cost + 6)) { job.stopped = true; break; }
         if (!s) { // a run picked up again draws the frames before it too, so that every frame of a run is drawn after the others
-          s = await openSession({ tier, scene: SCENE, width: size.width, height: size.height, quiet: true }); await s.call('loadTake', TAKE);
+          s = await openSession({ tier, scene: SCENE, width: size.width, height: size.height, quiet: true, code }); await s.call('loadTake', TAKE);
           for (const before of frames) { if (before === index) break; await s.call('frame', before); }
         }
         await job.unit(`${tier}.${way}.${index}`, cost, () => drawOne(s, tier, way, index, true));
@@ -81,7 +82,7 @@ if (frames.length) for (const tier of tiers) {
     } finally { if (s) await s.close(); }
   }
   await job.unit(`${tier}.out-of-order`, cost * frames.length * 2 + 6, async () => {
-    const s = await openSession({ tier, scene: SCENE, width: size.width, height: size.height, quiet: true });
+    const s = await openSession({ tier, scene: SCENE, width: size.width, height: size.height, quiet: true, code });
     try {
       await s.call('loadTake', TAKE); const got = {}; const again = {};
       for (const index of shuffled) { got[index] = (await s.call('frame', index)).sha256; again[index] = (await s.call('frame', index)).sha256; }
@@ -93,7 +94,7 @@ if (frames.length) for (const tier of tiers) {
 // the report
 const u = job.all();
 const report = baseRecord({
-  what: 'npm run determinism', commandLine: 'npm run determinism' + (process.argv.length > 2 ? ' -- ' + process.argv.slice(2).join(' ') : ''),
+  what: 'npm run determinism', codeHash: code, commandLine: 'npm run determinism' + (process.argv.length > 2 ? ' -- ' + process.argv.slice(2).join(' ') : ''),
   take: TAKE, seed: config.seed, format: size, tiers, frames, finished: !job.stopped,
   disk: checkDisk(config, 0),
   takeMadeTwice: takes.length === 2 ? { a: takes[0], b: takes[1], sameFile: takes[0].sha256 === takes[1].sha256 && takes[0].bytes === takes[1].bytes, takeSha256: takes[0].sha256, what: 'sha256 of the take file in its place (out/work/determinism/take-a.json); the page gives the same hash of the same text' } : null,
@@ -119,6 +120,7 @@ for (const tier of tiers) {
 report.verdict = !complete ? 'NOT FINISHED: run the same command again to go on from where it stopped' : allSame ? 'SAME: the take made twice is one file, and every frame is byte-identical alone, in a run, in a run again and out of order' : 'DIFFERENT: see the rows whose samePixelsEveryWay or sameFileBothRuns is false';
 writeJson(join(dir, 'determinism.json'), report);
 job.say(report.verdict);
+console.log(`code ${code}`);
 console.log(join(dir, 'determinism.json'));
 if (complete && !allSame) process.exitCode = 1;
 if (!complete) process.exitCode = 3;

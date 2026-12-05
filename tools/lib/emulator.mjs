@@ -25,6 +25,7 @@ export async function openEmulator({ tier = 'rough', width = RUN_SIZE.width, hei
   if (version !== '2.9.2') throw new Error(`the emulator must be iwer 2.9.2 exactly; node_modules has ${version}`);
   const source = readFileSync(join(ROOT, 'node_modules', 'iwer', 'build', 'iwer.min.js'), 'utf8');
   const server = await serveDist();
+  if (server.code) console.log(`emulator: dist/ code ${server.code}${server.rebuilt ? ' (rebuilt)' : ''}`);
   const b = await launch({ width, height });
   const page = b.page;
   // forceInstall: this Chromium has a navigator.xr of its own that supports no session; the emulator's replaces it.
@@ -36,7 +37,7 @@ export async function openEmulator({ tier = 'rough', width = RUN_SIZE.width, hei
   await page.evaluate(() => window.__DTE__.ready);
 
   const api = {
-    page, version, consoleLines: b.consoleLines,
+    page, version, code: server.code, rebuilt: server.rebuilt, consoleLines: b.consoleLines,
     /** Presses the page's own button: the page asks WebXR for the session, as a visitor's press does. */
     async enter() {
       await page.waitForSelector('#xr-enter', { timeout: 20000 });

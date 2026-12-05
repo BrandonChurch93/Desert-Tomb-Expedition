@@ -8,19 +8,14 @@
 // Every number is read from config/showcase.json.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { clip, exists, git, progressSection, readText, sectionBullets, sectionIsNone, statusLine, worldFilesCheck, START_KEYS } from '../lib/checks.mjs';
+import { GATE_LONG_TIMEOUT_MS, formatRunFailure, runGateCommand as run } from '../lib/gate-run.mjs';
 
 // The six files of kit/shared/ (kit/08-BUILD-ORDER.md, Phase 0, step 2).
 const SHARED = ['HOUSE-RULES.md', 'PERPLEXITY-FACTS.md', 'closing-blocks.md', 'openers.md', 'quality-bar.md', 'status.md'];
 const EXACT = /^(npm:(@[\w.-]+\/)?[\w.-]+@)?\d+\.\d+\.\d+(-[\w.]+)?(\+[\w.]+)?$/;
-
-function run(root, cmd, args, timeoutMs) {
-  const r = spawnSync(cmd, args, { cwd: root, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 });
-  return { code: r.status, timedOut: r.error?.code === 'ETIMEDOUT', error: r.error && r.error.code !== 'ETIMEDOUT' ? r.error.message : null, out: (r.stdout ?? '') + (r.stderr ?? '') };
-}
 /** The lines of kit/PROGRESS.md sections that match every pattern given. */
 function findLines(progress, sections, patterns) {
   const found = [];
@@ -247,7 +242,7 @@ export default async function phase0({ root, config, L, pictures }) {
     L.take(world);
     const w = run(root, process.execPath, ['tools/world.mjs', '--quiet'], 120000);
     if (w.code === 0) L.pass('npm run world: `node tools/world.mjs --quiet` ended with code 0 (its lines: out/work/world/check.txt)');
-    else if (w.code === null) L.fail(`npm run world: \`node tools/world.mjs --quiet\` did not end (${w.timedOut ? 'stopped after 120 seconds' : w.error})`);
+    else if (w.code === null) L.fail(`npm run world: ${formatRunFailure('`node tools/world.mjs --quiet`', w)}`);
     else if (!world.ok) L.fail(`npm run world: \`node tools/world.mjs --quiet\` ended with code ${w.code}, and a world file does not match its sha256 (above)`);
     else L.look(`npm run world: \`node tools/world.mjs --quiet\` ended with code ${w.code}, so it is not green. "Done when" allows this only when its mismatches were sent to the manager: confirm that each FOR THE MANAGER line of out/work/world/check.txt went to the manager and is logged (kit/PROGRESS.md, Tool record)`);
   }
@@ -270,7 +265,7 @@ export default async function phase0({ root, config, L, pictures }) {
   {
     const locks = run(root, process.execPath, ['tools/vercel-locks.mjs'], 60000);
     if (locks.code === 0) L.pass('deployed: `node tools/vercel-locks.mjs` ended with code 0');
-    else L.fail(`deployed: \`node tools/vercel-locks.mjs\` ${locks.code === null ? 'did not end' : `ended with code ${locks.code}`}`);
+    else L.fail(`deployed: ${formatRunFailure('`node tools/vercel-locks.mjs`', locks)}`);
     const live = statusLine(progress, 'Live address');
     if (live === null) L.fail('deployed: kit/PROGRESS.md has no "Live address:" line under Status');
     else if (/^none\.?$/i.test(live)) L.fail('deployed: the "Live address:" line under Status reads none, with no reason');
@@ -296,14 +291,14 @@ export default async function phase0({ root, config, L, pictures }) {
     if (!pkg?.scripts?.test) L.fail('tests: package.json has no "test" script yet, so `npm test` cannot run and nothing is shown green');
     else if (!existsSync(join(root, 'node_modules'))) L.fail('tests: node_modules/ is not there, so `npm test` cannot run: run `npm ci` at the root of the repo first');
     else {
-      const t = run(root, 'npm', ['test'], 600000);
+      const t = run(root, 'npm', ['test'], GATE_LONG_TIMEOUT_MS);
       const out = join(root, 'out', 'work', 'gates');
       mkdirSync(out, { recursive: true });
       writeFileSync(join(out, 'phase-0-npm-test.txt'), t.out);
       const tail = clip(t.out.replace(/\u001b\[[0-9;]*m/g, '').trim().split('\n').filter((l) => /Tests?\s|Test Files/.test(l)).join(' | '), 160);
       const plain = t.out.replace(/\u001b\[[0-9;]*m/g, '');
       if (t.code === 0) L.pass(`tests: \`npm test\` ended with code 0 (${tail || 'its output: out/work/gates/phase-0-npm-test.txt'}); ${testFiles.length} test file(s) under src/, tools/ and tests/`);
-      else L.fail(`tests: \`npm test\` ${t.code === null ? 'did not end in 10 minutes' : `ended with code ${t.code}`} (${tail || 'no summary'}); its output: out/work/gates/phase-0-npm-test.txt`);
+      else L.fail(`tests: ${formatRunFailure('`npm test`', t)} (${tail || 'no summary'}); its output: out/work/gates/phase-0-npm-test.txt`);
       const ran = configTests.filter((f) => plain.includes(f));
       if (!configTests.length) L.fail('config validation: no test file under src/, tools/ or tests/ has "config" in its name, so the config validation and its failure tests are not shown to have run');
       else if (t.code !== 0) L.fail(`config validation: its tests (${configTests.join(', ')}) are not shown green: \`npm test\` did not end with code 0`);
