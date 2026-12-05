@@ -493,23 +493,23 @@ export async function loadScorpionHeroIntoRig(
     aoMap: orm,
     aoMapIntensity: 0.68,
     roughnessMap: orm,
-    roughness: 0.86,
+    roughness: 0.82,
     metalnessMap: orm,
     metalness: 0.0,
     ior: 1.56,
-    clearcoat: 0.65,
-    clearcoatRoughness: 0.16,
+    clearcoat: 0.78,
+    clearcoatRoughness: 0.18,
     sheen: 0.0,
     specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xf6f0e8),
-    envMapIntensity: 0.86,
+    specularColor: new THREE.Color(0xf8f0e6),
+    envMapIntensity: 1.28,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
   // Dedicated glossy jet-black firelit equirectangular envMap (Round 19 S09):
-  // Deep near-black cavern ambient so chitin reads BLACK (not bronze or matte grey),
-  // cool silver-slate starry vault top sheen, and tight sharp amber-orange torch rims on flanks & keels.
+  // Rich obsidian cavern ambient so shadows stay deep black without crushing,
+  // crisp overhead-front vault sheen on carapace plates & tail arch, and warm sharp firelight ribbons on flanks & brow.
   const buildWarmFirelitEnvTexture = (): THREE.DataTexture => {
     const w = 128;
     const h = 64;
@@ -523,18 +523,19 @@ export async function loadScorpionHeroIntoRig(
       power: number;
       rgb: readonly [number, number, number];
     }> = [
-      // Cool-neutral overhead-front starry vault highlight (glossy obsidian crown sheen on carapace plates & tail arch)
-      { dx:  0.00, dy:  0.84, dz:  0.54, power: 10.0, rgb: [1.85, 1.98, 2.22] },
-      // Sharp warm-orange torchlight flank ribbons (catches claw shoulders, curved plates, legs & keels)
-      { dx: -0.94, dy:  0.22, dz:  0.26, power: 34.0, rgb: [4.60, 2.05, 0.52] },
-      { dx: -0.92, dy:  0.26, dz: -0.28, power: 38.0, rgb: [3.90, 1.72, 0.45] },
-      { dx:  0.94, dy:  0.22, dz:  0.26, power: 34.0, rgb: [4.60, 2.05, 0.52] },
-      { dx:  0.92, dy:  0.26, dz: -0.28, power: 38.0, rgb: [3.90, 1.72, 0.45] },
+      // Overhead-front starry vault highlight (glossy obsidian crown sheen on carapace plates, brow & tail arch)
+      { dx:  0.00, dy:  0.78, dz:  0.62, power: 6.5,  rgb: [2.55, 2.58, 2.68] },
+      // Warm sharp torchlight front-flank ribbons (catches carapace shoulders, brow, claw palms & legs)
+      { dx: -0.78, dy:  0.28, dz:  0.56, power: 16.0, rgb: [5.20, 2.65, 0.82] },
+      { dx:  0.78, dy:  0.28, dz:  0.56, power: 16.0, rgb: [5.20, 2.65, 0.82] },
+      // Side torch rims (catches outer claw palms, toothed fingers & keels)
+      { dx: -0.94, dy:  0.22, dz: -0.24, power: 26.0, rgb: [4.20, 1.95, 0.55] },
+      { dx:  0.94, dy:  0.22, dz: -0.24, power: 26.0, rgb: [4.20, 1.95, 0.55] },
       // Upper-rear fire rims (catches keeled tail arch, overlapping carapace plates & knees)
-      { dx: -0.50, dy:  0.56, dz: -0.66, power: 30.0, rgb: [3.60, 1.60, 0.44] },
-      { dx:  0.50, dy:  0.56, dz: -0.66, power: 30.0, rgb: [3.60, 1.60, 0.44] },
-      // Subtle front-low sandstone bounce so underside stays dark yet legible
-      { dx:  0.00, dy: -0.60, dz:  0.80, power: 12.0, rgb: [0.55, 0.36, 0.22] },
+      { dx: -0.50, dy:  0.56, dz: -0.66, power: 24.0, rgb: [3.80, 1.80, 0.52] },
+      { dx:  0.50, dy:  0.56, dz: -0.66, power: 24.0, rgb: [3.80, 1.80, 0.52] },
+      // Warm front-low sandstone bounce so underside & front mouthparts stay legible obsidian
+      { dx:  0.00, dy: -0.42, dz:  0.90, power: 5.0,  rgb: [1.35, 0.95, 0.62] },
     ];
 
     for (let y = 0; y < h; y++) {
@@ -550,9 +551,9 @@ export async function loadScorpionHeroIntoRig(
         const dz = sinPhi * Math.cos(theta);
 
         const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
-        let r = 0.042 * (1 - floorT) + 0.062 * floorT;
-        let g = 0.044 * (1 - floorT) + 0.050 * floorT;
-        let b = 0.052 * (1 - floorT) + 0.038 * floorT;
+        let r = 0.110 * (1 - floorT) + 0.155 * floorT;
+        let g = 0.106 * (1 - floorT) + 0.128 * floorT;
+        let b = 0.112 * (1 - floorT) + 0.095 * floorT;
 
         for (let i = 0; i < lobes.length; i++) {
           const lb = lobes[i];
