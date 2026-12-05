@@ -297,7 +297,7 @@ export function applyGalleryGrounding(
         }
         float galleryForeBaked = mix( ${GALLERY_POLISH.foreKeep.toFixed(3)}, 1.0, smoothstep( ${(-GALLERY_POLISH.foreFromZ).toFixed(3)}, ${(-GALLERY_POLISH.foreToZ).toFixed(3)}, - vGalleryPoolPos.z ) );
         // round 19: the front corners of the floor fall to shadow, out of the fires' and the carried torch's reach
-        float galleryCorner = mix( 1.0, vGalleryPoolPos.x < 0.0 ? 0.95 : 1.4, smoothstep( 2.0, 4.0, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 72.6, 76.4, - vGalleryPoolPos.z ) ) );
+        float galleryCorner = mix( 1.0, vGalleryPoolPos.x < 0.0 ? 0.8 : 1.28, smoothstep( 2.0, 4.0, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 72.6, 76.4, - vGalleryPoolPos.z ) ) );
         float galleryFore = galleryForeBaked * galleryCorner;
         // round 30A (the lead: the frame's chroma over LOOK's, the front corners over): the side sand by the entrance
         // keeps less of its orange (LOOK's front corners 61,39,22 and 49,31,17; ours 80,35,9 and 77,34,9)
@@ -332,9 +332,10 @@ export function applyGalleryGrounding(
         float galleryFirstLeft = step( vGalleryPoolPos.x, 0.0 ) * smoothstep( -76.6, -76.2, vGalleryPoolPos.z );
         // round 30A: on the floor's e60ccaa1 the plinths' stone is dark (left 3.5, right 9.3 against LOOK's 15.5, 19.6): three times the share
         // round 31A: on the floor's 9c8d664a the plinths' stone is darker again (left 5.7, right 11.2): the share is doubled
-        float galleryRightK = mix( 1.0, 1.45, step( 0.0, vGalleryPoolPos.x ) );
-        float galleryLive = galleryGround * 0.98 * galleryRightK * mix( 1.0, 3.6, galleryFirstLeft );
-        galleryGround *= 0.95 * galleryRightK * mix( 1.0, 3.6, galleryFirstLeft );
+        // (on the floor's 923e1953 the plinths are a lighter grey: left 24.3, right 27.5 at the doubled share; halved again)
+        float galleryRightK = mix( 1.0, 1.67, step( 0.0, vGalleryPoolPos.x ) );
+        float galleryLive = galleryGround * 0.47 * galleryRightK * mix( 1.0, 3.6, galleryFirstLeft );
+        galleryGround *= 0.46 * galleryRightK * mix( 1.0, 3.6, galleryFirstLeft );
         // round 30A (the front corners over LOOK's): the tops of the two plinths by the entrance, and their faces towards it, keep less
         float galleryFaceZ = smoothstep( 0.3, 0.8, inverseTransformDirection( normal, viewMatrix ).z );
         float galleryFirstTop = mix( 1.0, 0.8, max( galleryTop, galleryFaceZ ) * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) );
