@@ -864,7 +864,8 @@ export function buildCratesAndCansGeometry(
       };
       // the bank against the far board: its face rises at the disc's own tilt to the disc's back, steeper before it
       const faceY = (hz < -0.05 ? 0.25 + (-0.17 - hz) * 0.7 : 0.166 - (hz + 0.05) * 1.25) - 0.03;
-      const capY = 0.17 + 0.22 * Math.max(0, 1 - Math.abs(hx - 0.3) / 0.14);
+      // (its top lies at the rim, 0.25: it stood as a tooth over the disc)
+      const capY = 0.17 + 0.085 * Math.max(0, 1 - Math.abs(hx - 0.3) / 0.14);
       // (only under the disc: between it and the left end the bed lies low and the far board's inner face shows)
       const alongFar = sstep(0.06, 0.2, hx) * (1 - sstep(0.44, 0.58, hx));
       const bankFar = hz > farWall - 0.01 ? (Math.min(capY, faceY) - sUp - base) * alongFar : 0;

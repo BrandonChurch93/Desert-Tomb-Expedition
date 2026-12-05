@@ -129,7 +129,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // sand's warm light on the open crate's sides is stronger (its front stood 6.8 under S01's)
   // (round 14) measured in one box on both pictures the front board stood 3.6 L* under, 4.4 C* under and 4.6 of hue
   // toward yellow of S01's: hue is the one most off. Red-brown in the boards' own colour and in the weathering's grey.
-  materials.crateWood.color.setRGB(0.8, 0.655, 0.535);
+  materials.crateWood.color.setRGB(0.9, 0.74, 0.6);
   {
     const oc = CAMP_OPEN_CRATE.centre;
     const floorY = CAMP_BOUNDS.floorLevel.toFixed(3);
@@ -154,7 +154,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             diffuseColor.rgb *= 0.5 + 0.95 * campWb;
             // (round 14) the grain: fine dark lines along the boards (S01's boards step 3 to 5 L* finely, ours 1.2 to 1.5)
             float campGr = campWN(vec2(campWq.x * 2.3, vCampWoodW.y * 95.0)) * 0.6 + campWN(vec2(campWq.x * 5.0 + 3.0, vCampWoodW.y * 210.0)) * 0.4;
-            diffuseColor.rgb *= (0.86 + 0.3 * campGr) * (1.0 - 0.45 * smoothstep(0.44, 0.62, campGr));
+            diffuseColor.rgb *= (0.8 + 0.42 * campGr) * (1.0 - 0.6 * smoothstep(0.44, 0.6, campGr));
             // the upper boards are the more weathered: darker toward the rim
             diffuseColor.rgb *= 1.0 - 0.1 * smoothstep(0.2, 0.45, vCampWoodW.y - (${floorY}));
             // (round 13) splits along the grain: thin dark cracks that run along the boards and break off
@@ -178,7 +178,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
         );
     };
   }
-  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v13';
+  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v14';
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
@@ -294,7 +294,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 11) golden straw (it read as a flat brown mat: 0.3, 0.3, 0.35)
   // (round 12) paler and less yellow (S01's straw: 46.8 light at chroma 29.4; ours 39.3 and 39.3)
   // (round 13) duller (S01's straw: chroma 29.4; ours 40.5)
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.41, 0.43, 0.54));
+  // (round 14) duller and darker (the straw stood 13.0 L* and 11.4 C* over S01's once it lay in piles in the sun)
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.31, 0.335, 0.45));
   // (round 6) the map and the rolls: tan paper, as in S01 (they drew near white in the sun)
   // (round 8) a little deeper and less yellow
   // (round 11) paler than the table's top, so that the spread map is seen on it

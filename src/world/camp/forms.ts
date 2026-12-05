@@ -1114,8 +1114,8 @@ export const CAMP_TENT_CLOTH = {
   seamProudM: 0.003,
   weaveTilePerM: 0.42,
   /** where the pulled-aside door flap is tied in a bunch (tent's own frame: x across the gable, y up, z out of the door) */
-  // round 14: tied 0.33 m higher (from camp.fit the tie lay hidden behind the stacked crates; S01's flap is tied at mid height)
-  tieAt: [1.02, -0.05, 0.12] as const,
+  // round 14: tied 0.46 m higher (from camp.fit the tie lay hidden behind the stacked crates; S01's flap is tied at mid height)
+  tieAt: [1.02, 0.08, 0.12] as const,
 } as const;
 
 /**
@@ -1288,13 +1288,13 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
   // stretch of the cloth and did not show), and its two ends hanging down the bunch
   grid(16, 2, (u, v) => {
     const a = (u - 0.5) * Math.PI * 1.6;
-    const rc = 0.15;
-    curtainShade.push(0.2);
-    return [tie[0] + Math.sin(a) * rc, tie[1] - 0.015 - 0.05 * v, halfD + tie[2] - 0.04 + Math.cos(a) * rc * 0.78];
+    const rc = 0.18;
+    curtainShade.push(0.24);
+    return [tie[0] + Math.sin(a) * rc + 0.01, tie[1] - 0.05 - 0.075 * v, halfD + tie[2] - 0.04 + Math.cos(a) * rc * 0.82];
   });
   grid(2, 4, (u, v) => {
-    curtainShade.push(0.2);
-    return [tie[0] - 0.02 + 0.035 * u + 0.03 * v, tie[1] - 0.08 - 0.3 * v, halfD + tie[2] - 0.04 + 0.15 * 0.78 + 0.012 - 0.05 * v];
+    curtainShade.push(0.24);
+    return [tie[0] - 0.03 + 0.045 * u + 0.04 * v, tie[1] - 0.12 - 0.32 * v, halfD + tie[2] - 0.04 + 0.18 * 0.82 + 0.012 - 0.03 * v];
   });
   // the rest of the right flap that stays hanging from the eave corner outside the tie
   grid(6, 10, (u, v) => {
