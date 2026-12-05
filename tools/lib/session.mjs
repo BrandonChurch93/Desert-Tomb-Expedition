@@ -22,14 +22,14 @@ export function parseSize(text, fallback) {
 }
 export const nowS = () => Number(process.hrtime.bigint()) / 1e9;
 
-/** Checks the config (disk checks included), makes sure dist/ matches the code, and opens the page. */
-export async function openSession({ mode = 'capture', tier = 'rough', seed = null, scene = null, view = null, width = 1280, height = 720, quiet = false } = {}) {
+/** Checks the config (disk checks included), makes sure dist/ matches the build inputs, and opens the page. */
+export async function openSession({ mode = 'capture', tier = 'rough', seed = null, scene = null, view = null, width = 1280, height = 720, quiet = false, code: knownCode = null } = {}) {
   const config = loadConfig({ quiet: true });
   const disk = checkDisk(config, 0);
-  const code = codeHash();
-  const rebuilt = ensureBuilt(code);
-  if (rebuilt && !quiet) console.log('dist/ was rebuilt: the code had changed');
-  const server = await serveDist();
+  const code = knownCode ?? codeHash();
+  const rebuilt = ensureBuilt(code, { quiet });
+  if (rebuilt && !quiet) console.log(`dist/ was rebuilt: build inputs changed (code ${code.slice(0, 12)})`);
+  const server = await serveDist({ ensureFresh: false, code });
   const b = await launch({ width: Math.min(width, 1920), height: Math.min(height, 1080) });
   const requests = [];
   b.page.on('request', (r) => { if (!r.url().startsWith(server.url) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) requests.push(r.url()); });
@@ -41,7 +41,7 @@ export async function openSession({ mode = 'capture', tier = 'rough', seed = nul
   await b.page.evaluate(([w, h]) => window.__DTE__.setFormat(w, h), [width, height]);
   const page = b.page;
   const session = {
-    config, disk, code, page, url, loadSeconds, offOriginRequests: requests, chromium: b.chromiumInfo, consoleLines: b.consoleLines,
+    config, disk, code, rebuilt, page, url, loadSeconds, offOriginRequests: requests, chromium: b.chromiumInfo, consoleLines: b.consoleLines,
     call: (name, ...a) => page.evaluate(([n, aa]) => window.__DTE__[n](...aa), [name, a]),
     /** The last drawn frame as raw RGBA (row by row from the top). */
     async pixels() {

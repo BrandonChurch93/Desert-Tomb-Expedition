@@ -22,13 +22,13 @@ try {
   const png = writePng(file, px);
   const info = await s.call('info');
   const record = baseRecord({
-    what: 'npm run still', commandLine: 'npm run still -- ' + process.argv.slice(2).map((x) => (/\s/.test(x) ? JSON.stringify(x) : x)).join(' '),
+    what: 'npm run still', codeHash: s.code, commandLine: 'npm run still -- ' + process.argv.slice(2).map((x) => (/\s/.test(x) ? JSON.stringify(x) : x)).join(' '),
     view, tier, samples: r.samples, seed: info.seed, preset: info.preset, format: { width: size.width, height: size.height }, diagnostic: a.diagnostic || null,
     file: png.path.slice(OUT.length - 8), bytes: png.bytes, fileSha256: png.fileSha256, pixelsSha256: png.pixelsSha256, pixelsWhat: png.pixelsWhat, pagePixelsSha256: r.sha256,
     drawSeconds: Math.round(drawSeconds * 100) / 100, loadSeconds: Math.round(s.loadSeconds * 100) / 100,
     browser: s.chromium, glRenderer: info.gl.renderer, extensionsUsed: info.extensionsUsed, disk: s.disk, standins: 'every part: the heavy test scene is plain test pieces',
   });
   writeJson(file.replace(/\.png$/, '.json'), record);
-  console.log(`${file}\n  ${size.width}x${size.height} ${tier} (${r.samples} samples) drawn in ${drawSeconds.toFixed(2)} s; load ${s.loadSeconds.toFixed(2)} s\n  file sha256 ${png.fileSha256}\n  pixels sha256 ${png.pixelsSha256}`);
+  console.log(`${file}\n  ${size.width}x${size.height} ${tier} (${r.samples} samples) drawn in ${drawSeconds.toFixed(2)} s; load ${s.loadSeconds.toFixed(2)} s\n  code ${s.code}\n  file sha256 ${png.fileSha256}\n  pixels sha256 ${png.pixelsSha256}`);
   if (png.pixelsSha256 !== r.sha256) { console.error('the pixels read back from the PNG differ from the pixels the page drew'); process.exitCode = 1; }
 } finally { await s.close(); }
