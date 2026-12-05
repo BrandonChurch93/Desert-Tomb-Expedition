@@ -112,6 +112,11 @@ export interface KingFinish {
   readonly ridgeGain?: number;
   readonly grainRoughness?: number;
   readonly grainColour?: number;
+  /**
+   * Share of the slot's `contrast` that the painted, non-metal parts take, 0..1 (round 19: 0 holds the contrast to the
+   * gold alone, so paint in weak light does not fall toward black). Absent, gold and paint take it alike, as before.
+   */
+  readonly paintContrast?: number;
 }
 
 export const KING_TUNE_DEFAULT: KingSurfaceTune = {
@@ -143,12 +148,12 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   left_1: {
     exposure: 1.06,
     enamelSaturation: 1.2,
-    enamelGain: 0.9,
+    enamelGain: 1.5,
     enamelRoughnessCap: 0.5,
     contrast: 2,
     blueLift: 0.5,
     saturation: 1,
-    finish: { roughnessFloor: 0.24, mirrorFill: 0.25, kneeStart: 0.45, kneeCeiling: 1.9, cavityFloor: 0.65, grainRoughness: 0, grainColour: 0 },
+    finish: { roughnessFloor: 0.24, mirrorFill: 0.25, kneeStart: 0.45, kneeCeiling: 1.9, cavityFloor: 0.65, grainRoughness: 0, grainColour: 0, paintContrast: 0 },
   },
 };
 
@@ -186,6 +191,11 @@ export function applyKingSatinGold(
   const prevKey = material.customProgramCacheKey?.() ?? material.type;
   const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.finish ? Object.entries(tune.finish).flat() : [])].join('_');
   const satin = tune.finish ? { ...KING_SATIN, ...tune.finish } : KING_SATIN;
+  // King 1 round 19: only a finish that names `paintContrast` adds these lines; without it the text is what it was
+  const pc = tune.finish?.paintContrast;
+  const pcDecl = pc === undefined ? '' : '\n        float kingPaintOut = 0.0;';
+  const pcSet = pc === undefined ? '' : '\n          kingPaintOut = kingPaint;';
+  const contrastExp = pc === undefined ? (tune.contrast - 1).toFixed(3) : `${(tune.contrast - 1).toFixed(3)} * mix( 1.0, ${pc.toFixed(3)}, kingPaintOut )`;
   material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r8`;
   material.userData.kingSatin = satin;
   material.userData.kingTune = tune;
@@ -196,7 +206,7 @@ export function applyKingSatinGold(
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <metalnessmap_fragment>',
-        `#include <metalnessmap_fragment>
+        `#include <metalnessmap_fragment>${pcDecl}
         #ifdef USE_METALNESSMAP
           float kingCavity = 1.0 - smoothstep( 0.05, 0.6, texelMetalness.r );
           vec2 kingCellA = floor( vMetalnessMapUv * ${KING_SATIN.grainCells[0].toFixed(1)} );
@@ -221,7 +231,7 @@ export function applyKingSatinGold(
           roughnessFactor = clamp( roughnessFactor + ${satin.cavityRoughness.toFixed(3)} * kingCavity + ${(satin.grainRoughness * 2).toFixed(3)} * kingGrain * ( 1.0 - kingPaint ), 0.0, 1.0 );
           diffuseColor.rgb = mix( kingGold, kingEnamel, kingPaint );
           roughnessFactor = max( roughnessFactor, ${satin.roughnessFloor.toFixed(3)} );
-          roughnessFactor = mix( roughnessFactor, min( roughnessFactor, ${tune.enamelRoughnessCap.toFixed(3)} ), kingPaint );
+          roughnessFactor = mix( roughnessFactor, min( roughnessFactor, ${tune.enamelRoughnessCap.toFixed(3)} ), kingPaint );${pcSet}
         }
         metalnessFactor *= ${satin.metalness.toFixed(3)};`,
       )
@@ -234,7 +244,7 @@ export function applyKingSatinGold(
           outgoingLight = max( outgoingLight, vec3( 0.0 ) );
           outgoingLight *= ${tune.exposure.toFixed(3)};
           float kingMax = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );
-          outgoingLight *= pow( max( kingMax, 1e-4 ) / ${satin.kneeStart.toFixed(3)}, ${(tune.contrast - 1).toFixed(3)} );
+          outgoingLight *= pow( max( kingMax, 1e-4 ) / ${satin.kneeStart.toFixed(3)}, ${contrastExp} );
           kingMax = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );
           float kingSpan = ${(satin.kneeCeiling - satin.kneeStart).toFixed(3)};
           float kingOver = max( kingMax - ${satin.kneeStart.toFixed(3)}, 0.0 );
