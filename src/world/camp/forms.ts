@@ -697,7 +697,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       let body = depths[k] * (1 + t.slant * (u - 0.5)) + t.batter * Math.max(0, C.wallBatterToM - hy);
       // ledges: broken along the wall, at their own height and dip in each mass
       for (let j = 0; j < ledges.length; j++) {
-        const mask = sstep(0.5, 0.57, vnoise(sAbs * 0.33 + j * 5.1, side * 1.7 + j * 0.9, seed + 305));
+        const mask = sstep(0.44, 0.62, vnoise(sAbs * 0.33 + j * 5.1, side * 1.7 + j * 0.9, seed + 305));
         if (mask <= 0) continue;
         const H = ledges[j] + C.wallLedgeLiftM * 2 * (h2(k * 17 + j, side + 5, seed + 303) - 0.5) + t.dip * (dl - 0.5 * w) + 1.2 * (vnoise(sAbs * 0.11, j * 3.3 + side, seed + 304) - 0.5) + 0.7 * (vnoise(sAbs * 0.45, j * 1.9 + side, seed + 311) - 0.5);
         const back = C.wallLedgeBackM[0] + (C.wallLedgeBackM[1] - C.wallLedgeBackM[0]) * h2(k * 23 + j, side + 6, seed + 306);
@@ -1406,9 +1406,11 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
       // round 13: the cloth's own tint is 0.83 of round 12's (index.ts): the roof keeps its lightness
       // round 15: the cloth's own tint is (1.233, 1.195, 1.109) of round 14's (index.ts): the roof keeps its colour
       // (and 1.09 lighter: under the stronger stains the roof stood 3.5 L* under S01's)
-      col[i * 3] *= (1.09 * 1.08 * 1.2) / 1.233;
-      col[i * 3 + 1] *= (1.09 * 1.24 * 1.2) / 1.195;
-      col[i * 3 + 2] *= (1.09 * 1.6 * 1.2) / 1.109;
+      // round 16: the cloth's own tint is (1.156, 1.131, 1.053) of round 15's (index.ts): the roof keeps its colour
+      // (and 0.93 of it: without its ribs the roof stood 3.2 L* over S01's)
+      col[i * 3] *= (0.93 * 1.09 * 1.08 * 1.2) / (1.233 * 1.156);
+      col[i * 3 + 1] *= (0.93 * 1.09 * 1.24 * 1.2) / (1.195 * 1.131);
+      col[i * 3 + 2] *= (0.93 * 1.09 * 1.6 * 1.2) / (1.109 * 1.053);
     }
   }
   for (const [from, to] of seamRanges) {

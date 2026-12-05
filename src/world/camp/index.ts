@@ -134,10 +134,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
         .replace(
           '#include <map_fragment>',
           `#include <map_fragment>
-          diffuseColor.rgb *= mix(vec3(1.45, 1.68, 2.0), vec3(1.0), smoothstep(${underTopY} - 0.03, ${underTopY}, vCampTableY));`,
+          diffuseColor.rgb *= mix(vec3(1.75, 2.0, 2.35), vec3(1.0), smoothstep(${underTopY} - 0.03, ${underTopY}, vCampTableY));`,
         );
     };
-    materials.tableWood.customProgramCacheKey = () => 'camp_table_wood_legs_v3';
+    materials.tableWood.customProgramCacheKey = () => 'camp_table_wood_legs_v4';
   }
   // Crate and pole wood: sun-bleached grey-brown as in `S01` (the seeded plank texture alone reads orange in this light).
   // (round 5) warm worn wood: the boards' own grain shows in the crates' shaded sides (round 4's cool grey read as dark stripes)
@@ -193,10 +193,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               float campStk = campWN(vec2(campWq.x * 6.5 + 2.7 * floor(campGw), campGw));
               // the lines are seen from near only (from six metres they ran together into level stripes, a bar code again)
               float campGnear = 1.0 - smoothstep(2.6, 5.0, length(vViewPosition));
-              diffuseColor.rgb *= 1.0 - 0.46 * campGnear * smoothstep(0.42, 0.8, campStk);
-              diffuseColor.rgb *= 1.0 + 0.2 * campGnear * smoothstep(0.45, 0.15, campStk);
+              diffuseColor.rgb *= 1.0 - 0.28 * campGnear * smoothstep(0.42, 0.8, campStk);
+              diffuseColor.rgb *= 1.0 + 0.1 * campGnear * smoothstep(0.45, 0.15, campStk);
               float campGw2 = vCampWoodW.y * 47.0 + 0.3 * campWN(vec2(campWq.x * 0.9, vCampWoodW.y * 2.0));
-              diffuseColor.rgb *= 1.0 - 0.24 * campGnear * smoothstep(0.55, 0.85, campWN(vec2(campWq.x * 4.3 + 5.1 * floor(campGw2), campGw2)));
+              diffuseColor.rgb *= 1.0 - 0.12 * campGnear * smoothstep(0.55, 0.85, campWN(vec2(campWq.x * 4.3 + 5.1 * floor(campGw2), campGw2)));
               float campKn = campWN(campWq * vec2(7.0, 10.0) + 57.0);
               diffuseColor.rgb *= 1.0 - 0.3 * smoothstep(0.62, 0.86, campKn);
               diffuseColor.rgb *= 0.86 + 0.28 * campWN(campWq * vec2(47.0, 61.0) + 3.0);
@@ -221,11 +221,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
           // shade on the sand is short and which has lit sand before its front
           float campWnear = 1.0 - smoothstep(0.9, 1.5, length(vCampWoodW.xz - vec2(${oc[0].toFixed(3)}, ${oc[2].toFixed(3)})));
           // (round 16) stronger everywhere (the closed crates stood 16 to 23 L* under S01's, the open crate's front 4 to 8)
-          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.6, 0.32) * mix(1.9, 3.0, campWnear);`,
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.6, 0.32) * mix(2.6, 2.9, campWnear);`,
         );
     };
   }
-  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v21';
+  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v22';
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
@@ -240,7 +240,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // share in forms.ts is raised by as much, so that it stays at S01's lightness)
   // (round 14) greyer and a little redder of hue (the roof stood 2.4 C* over and 3.0 of hue toward yellow of S01's)
   // (round 15) lighter and warmer under the stronger stains (the wall stood 47.4 light against S01's 65.7)
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.9, 0.84, 0.76));
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(1.04, 0.95, 0.8));
   // (round 12) stains and seams by map (the cloth read as clean smooth cream): blotches and rain runs down the cloth,
   // a dusty hem, and the upright seams of the wall's widths, all from the cloth's own place in the world
   {
