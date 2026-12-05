@@ -647,40 +647,62 @@ export function buildBridgeGeometry(
       parts.push({ geometry: box, matrix: makeTransform(0, -5.70, cz) });
     }
 
-    // Rough dark stone near-jamb facings covering Area 4's pale doorway jamb faces seen from bridge (R17 ruling):
-    // 9 chiseled stone courses per side spanning x = +/-1.175..+/-1.440 (0.265 m deep, fully masking Area 4's pale reveal), z = -54.16..-51.60, y = -3.50..+1.60.
-    // No collider added: walk opening stays 2.80 m; visual clear width 2.35 m -> walker (r = 0.20 m) smallest clearance 0.975 m per side.
+    // Rough dark stone near-jamb skin + return blocks (R17 note ruling):
+    // 1. Inner jamb skin: 0.02 m thick, outer/inner-facing surface strictly on x = +/-1.400 m (x = +/-1.400..+/-1.420),
+    //    y = -3.50..+1.60, z = -54.16..-51.60. Relief comes from its maps, not thickness. Clear width = 2.800 m (>= 2.80 m).
+    // 2. Thicker rough dark stone return courses on the bridge-side wall face outside the walkable width (|x| >= 1.400):
+    //    9 chiseled courses per side spanning x = +/-1.400..+/-2.750, y = -3.50..+1.60, z = -54.16..-54.00.
+    //    No collider added; walker (r = 0.20 m) smallest clearance = 1.200 m per side.
     const jambCourses = 9;
     const jambMinY = -3.50;
     const jambH = 5.10;
     const jambCourseH = jambH / jambCourses;
     for (const side of [-1, 1]) {
+      // Inner jamb skin lying on/behind the collider face (x = +/-1.400..+/-1.420)
+      const skin = new THREE.BoxGeometry(0.02, jambH, 2.56, 1, 9, 4);
+      const sPos = skin.getAttribute('position');
+      const sUv = skin.getAttribute('uv');
+      if (sPos && sUv) {
+        for (let i = 0; i < sPos.count; i++) {
+          const wy = sPos.getY(i) - 0.95;
+          const wz = sPos.getZ(i) - 52.88;
+          sUv.setXY(i, (wz + 65.0) / 1.45, (wy + 15.5) / 1.45);
+        }
+        sUv.needsUpdate = true;
+      }
+      parts.push({
+        geometry: skin,
+        matrix: makeTransform(side * 1.41, -0.95, -52.88),
+      });
+
+      // Thicker rough dark stone courses on the wall face around the opening, strictly outside |x| >= 1.400
       for (let row = 0; row < jambCourses; row++) {
         const cy = jambMinY + (row + 0.5) * jambCourseH;
-        const relief = ((row * 7 + (side > 0 ? 3 : 0)) % 3) * 0.008;
-        const bw = 0.265 + relief;
-        const box = new THREE.BoxGeometry(bw, jambCourseH - 0.016, 2.56, 1, 1, 3);
+        const reliefZ = ((row * 7 + (side > 0 ? 3 : 0)) % 3) * 0.008;
+        const bz = 0.16 + reliefZ;
+        const box = new THREE.BoxGeometry(1.35, jambCourseH - 0.016, bz, 2, 1, 1);
         const pos = box.getAttribute('position');
         const uv = box.getAttribute('uv');
         if (pos && uv) {
           for (let i = 0; i < pos.count; i++) {
-            let lx = pos.getX(i);
-            let ly = pos.getY(i);
-            const lz = pos.getZ(i);
-            // Subtle chiseled stone irregularity along the inner jamb face
-            const chip = Math.sin(lz * 9.5 + row * 2.3 + side * 1.7) * 0.006 + Math.cos(ly * 14.0 + lz * 6.1) * 0.004;
-            if (Math.sign(lx) === -side) lx += side * Math.abs(chip);
-            pos.setXYZ(i, lx, ly, lz);
+            const lx = pos.getX(i);
+            const ly = pos.getY(i);
+            let lz = pos.getZ(i);
+            if (lz < 0) {
+              const chip = Math.sin(lx * 7.5 + row * 2.3 + side * 1.7) * 0.006;
+              lz -= Math.abs(chip);
+              pos.setXYZ(i, lx, ly, lz);
+            }
+            const wx = lx + side * 2.075;
             const wy = ly + cy;
-            const wz = lz - 52.88;
-            uv.setXY(i, (wz + 65.0) / 1.45, (wy + 15.5) / 1.45);
+            uv.setXY(i, (wx + 2.75) / 1.45, (wy + 15.5) / 1.45);
           }
           box.computeVertexNormals();
           uv.needsUpdate = true;
         }
         parts.push({
           geometry: box,
-          matrix: makeTransform(side * (1.3075 - relief * 0.5), cy, -52.88),
+          matrix: makeTransform(side * 2.075, cy, -54.08 - reliefZ * 0.5),
         });
       }
     }
