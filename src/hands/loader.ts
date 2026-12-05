@@ -134,8 +134,8 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Soft rose-cool tint balances warm #ffae54 firelight so weathered skin stays natural human tone (neither orange nor jaundiced yellow)
-        color: new THREE.Color('#c8b6c4'),
+        // Balanced cool slate-neutral tint offsets warm #ffae54 firelight so weathered skin stays natural human tone (neither orange nor yellow-olive)
+        color: new THREE.Color('#b6bfd2'),
         map: albedo,
         normalMap: normal,
         normalScale: new THREE.Vector2(1.15, 1.15),
@@ -145,6 +145,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         roughness: 0.88,
         metalnessMap: orm,
         metalness: 1.0,
+        specularIntensity: 0.35,
         envMapIntensity: 0.36,
         sheen: 0.0,
       });
@@ -161,15 +162,16 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
           t.needsUpdate = true;
         }
       }
-      const canvasCuffMaterial = new THREE.MeshStandardMaterial({
+      const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
-        color: new THREE.Color('#323630'),
+        color: new THREE.Color('#4a4e42'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(0.55, 0.55),
+        normalScale: new THREE.Vector2(0.75, 0.75),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.98,
         metalness: 0.0,
+        specularIntensity: 0.08,
         envMapIntensity: 0.22,
       });
       applyNearLightKnee(canvasCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
@@ -184,15 +186,16 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
           t.needsUpdate = true;
         }
       }
-      const leatherCuffMaterial = new THREE.MeshStandardMaterial({
+      const leatherCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_leather_pbr',
-        color: new THREE.Color('#2c221b'),
+        color: new THREE.Color('#3a2b20'),
         map: leatherTex.map,
         normalMap: leatherTex.normalMap,
-        normalScale: new THREE.Vector2(0.65, 0.65),
+        normalScale: new THREE.Vector2(0.75, 0.75),
         roughnessMap: leatherTex.roughnessMap,
-        roughness: 1.0,
+        roughness: 0.96,
         metalness: 0.0,
+        specularIntensity: 0.14,
         envMapIntensity: 0.22,
       });
       applyNearLightKnee(leatherCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);

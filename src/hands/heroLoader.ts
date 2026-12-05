@@ -180,23 +180,23 @@ export async function loadHeroTool(
   disposables.push(albedo, normal, orm);
 
   const material =
-    spec.id === 'torch'
+    spec.id === 'torch' || spec.id === 'prybar'
       ? new THREE.MeshPhysicalMaterial({
           name: `hero_tool_${spec.id}_pbr`,
-          // Torch uses low dielectric specularIntensity (0.08) so matte oil-soaked burlap & near-black charcoal
-          // do NOT pick up Three.js's default F0=0.04 orange dielectric glare 8 cm from the carried flame,
-          // while metallic brass collar & forged iron cage (metalness ~0.9) keep full metallic reflections (T-A).
-          color: new THREE.Color('#888888'),
+          // Torch and prybar use low dielectric specularIntensity (0.08 / 0.10) so matte oil-soaked burlap,
+          // charred wood, dark brown leather loop, and matte black cord do NOT pick up Three.js's default F0=0.04
+          // orange dielectric glare beside the carried flame, while metallic brass, iron, and worn steel keep full reflections.
+          color: spec.id === 'torch' ? new THREE.Color('#888888') : new THREE.Color('#ffffff'),
           map: albedo,
           normalMap: normal,
           normalScale: new THREE.Vector2(1.0, 1.0),
           aoMap: orm,
-          aoMapIntensity: 0.90,
+          aoMapIntensity: spec.id === 'torch' ? 0.90 : 0.88,
           roughnessMap: orm,
           roughness: 1.0,
           metalnessMap: orm,
           metalness: 1.0,
-          specularIntensity: 0.08,
+          specularIntensity: spec.id === 'torch' ? 0.08 : 0.10,
           emissive: new THREE.Color(0x000000),
           emissiveIntensity: 0.0,
         })

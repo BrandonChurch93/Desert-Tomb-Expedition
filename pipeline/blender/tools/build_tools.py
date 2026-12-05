@@ -992,37 +992,37 @@ def build_prybar_mesh():
         (0.0108, 0.0030),
         (0.0108, -0.0030),
         (0.0096, -0.0080),
-        # Pinch at -Y rivet (y=-0.0170) then open hollow rounded loop out to y=-0.0385 (T-B)
-        (0.0028, -0.0160),
-        (0.0046, -0.0225),
-        (0.0082, -0.0305),
-        (0.0064, -0.0365),
-        (0.0000, -0.0385),
-        (-0.0064, -0.0365),
-        (-0.0082, -0.0305),
-        (-0.0046, -0.0225),
-        (-0.0028, -0.0160),
+        # Pinch at -Y rivet (y=-0.0155) then open hollow rounded loop out to y=-0.0305 (T-B)
+        (0.0028, -0.0148),
+        (0.0044, -0.0195),
+        (0.0072, -0.0250),
+        (0.0056, -0.0290),
+        (0.0000, -0.0305),
+        (-0.0056, -0.0290),
+        (-0.0072, -0.0250),
+        (-0.0044, -0.0195),
+        (-0.0028, -0.0148),
         # -X side wrapping forged square bar
         (-0.0096, -0.0080),
         (-0.0108, -0.0030),
         (-0.0108, 0.0030),
         (-0.0096, 0.0080),
-        # Pinch at +Y rivet (y=+0.0170) then open hollow rounded ear out to y=+0.0355 (T-B)
-        (-0.0028, 0.0160),
-        (-0.0044, 0.0218),
-        (-0.0076, 0.0286),
-        (-0.0058, 0.0338),
-        (0.0000, 0.0355),
-        (0.0058, 0.0338),
-        (0.0076, 0.0286),
-        (0.0044, 0.0218),
-        (0.0028, 0.0160),
+        # Pinch at +Y rivet (y=+0.0155) then open hollow rounded ear out to y=+0.0285 (T-B)
+        (-0.0028, 0.0148),
+        (-0.0042, 0.0190),
+        (-0.0066, 0.0238),
+        (-0.0050, 0.0272),
+        (0.0000, 0.0285),
+        (0.0050, 0.0272),
+        (0.0066, 0.0238),
+        (0.0042, 0.0190),
+        (0.0028, 0.0148),
     ]
-    add_folded_leather_ribbon(strap_xy, z_center=0.112, half_h=0.0084, half_t=0.00090)
+    add_folded_leather_ribbon(strap_xy, z_center=0.112, half_h=0.0080, half_t=0.00088)
     # Two prominent domed brass rivets clamping the folded leather strap at the pinched waists (T-B)
-    for ry in (-0.0185, 0.0185):
+    for ry in (-0.0165, 0.0165):
         for sx_dir in (-1.0, 1.0):
-            add_uv_sphere(bm, 0.0027, 8, 6, Matrix.Translation((sx_dir * 0.0042, ry, 0.112)), mat_idx=4)
+            add_uv_sphere(bm, 0.0025, 8, 6, Matrix.Translation((sx_dir * 0.0040, ry, 0.112)), mat_idx=4)
 
     # 4. Fine, tight, flush matte-black cord grip wrap (Z = -0.092 to +0.072, 64 fine flush turns, clears square bar, T-B)
     cord_profile = [(0.0098, -0.094)]

@@ -16,15 +16,15 @@
     "vertices": 2640,
     "drawCalls": 1,
     "emissive": false,
-    "aoMean": 0.556,
-    "roughnessMean": 0.28,
-    "metallicMean": 0.319
+    "aoMean": 0.552,
+    "roughnessMean": 0.271,
+    "metallicMean": 0.315
   },
   "bboxMeters": {
     "min": [
       -0.0137,
       -0.2404,
-      -0.0364
+      -0.0294
     ],
     "max": [
       0.0135,
@@ -34,7 +34,7 @@
     "size": [
       0.0272,
       0.4694,
-      0.1047
+      0.0977
     ]
   }
 }
