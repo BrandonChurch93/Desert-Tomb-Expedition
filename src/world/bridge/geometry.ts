@@ -461,16 +461,26 @@ function buildSingleBladeGeometry(
       matrix: makeTransform(ex + Math.sign(ex) * 0.026, topY + 0.018, 0),
     });
   }
-  // Heavy forged bronze shackle collars & round chain-attachment rings at sx = +/-0.56 (exact chain station)
+  // Heavy forged bronze shackle collars, flanking rings & round chain-attachment rings at sx = +/-0.56 + centre haft collar (S06)
+  parts.push({
+    geometry: pinUvs(new THREE.CylinderGeometry(barRadius * 1.24, barRadius * 1.24, 0.12, 10), 0.30, 0.36),
+    matrix: makeTransform(0, topY + 0.018, 0, 0, 0, Math.PI * 0.5),
+  });
   for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: pinUvs(new THREE.CylinderGeometry(barRadius * 1.32, barRadius * 1.32, 0.085, 10), 0.30, 0.36),
+      geometry: pinUvs(new THREE.CylinderGeometry(barRadius * 1.38, barRadius * 1.38, 0.095, 10), 0.30, 0.36),
       matrix: makeTransform(sx, topY + 0.018, 0, 0, 0, Math.PI * 0.5),
     });
+    for (const dx of [-0.068, 0.068]) {
+      parts.push({
+        geometry: pinUvs(new THREE.CylinderGeometry(barRadius * 1.50, barRadius * 1.50, 0.024, 10), 0.30, 0.36),
+        matrix: makeTransform(sx + dx, topY + 0.018, 0, 0, 0, Math.PI * 0.5),
+      });
+    }
     // Forged bronze eye-ring atop the collar where each chain meets the haft
     parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(0.062, 0.019, 7, 14), 0.30, 0.36),
-      matrix: makeTransform(sx, topY + 0.128, 0),
+      geometry: pinUvs(new THREE.TorusGeometry(0.064, 0.020, 7, 14), 0.30, 0.36),
+      matrix: makeTransform(sx, topY + 0.132, 0),
     });
   }
 
@@ -517,20 +527,20 @@ function buildSingleBladeGeometry(
       matrix: makeTransform(0, topY - 0.022, face * (innerHalfThick + 0.012), 0, 0, Math.PI),
     });
 
-    // 15 sculpted low-relief bevelled radial sun rays (catch crisp bronze/gold glint in both clay & film)
+    // 15 bold sculpted 3D raised-relief radial sun rays (catch crisp light & shadow in clay and bronze glint in film, S06)
     const rayCount = 15;
     for (let r = 0; r < rayCount; r++) {
       const frac = (r + 0.5) / rayCount;
       const a = Math.PI * 0.07 + frac * Math.PI * 0.86;
       const isPrimary = (r & 1) === 0;
-      const rStart = hubRadius + 0.01;
-      const rEnd = bladeDepth * (isPrimary ? 0.84 : 0.72);
+      const rStart = hubRadius + 0.008;
+      const rEnd = bladeDepth * (isPrimary ? 0.86 : 0.74);
       const rLen = rEnd - rStart;
       const midR = (rStart + rEnd) * 0.5;
       const rx = Math.cos(a) * midR;
       const ry = topY - 0.022 - Math.sin(a) * midR;
       const rayGeo = pinUvs(
-        new THREE.CylinderGeometry(0.004, isPrimary ? 0.014 : 0.010, rLen, 3),
+        new THREE.CylinderGeometry(0.005, isPrimary ? 0.020 : 0.014, rLen, 3),
         0.5,
         0.10,
       );
@@ -539,13 +549,13 @@ function buildSingleBladeGeometry(
         matrix: makeTransform(
           rx,
           ry,
-          face * (innerHalfThick + 0.004),
+          face * (innerHalfThick + 0.011),
           0,
           0,
           -(a + Math.PI * 0.5),
           1.0,
           1.0,
-          0.55,
+          0.85,
         ),
       });
     }
@@ -646,32 +656,32 @@ export function buildBridgeGeometry(
           let z1 = -64.95 + (c + 1) * baseLen + (c === blocksInRow - 1 ? 0 : stagger);
           z0 = Math.max(-64.95, z0);
           z1 = Math.min(-54.05, z1);
-          const bl = z1 - z0 - 0.008; // tight 8 mm dry-laid weathered sandstone joint (no black brick lines)
+          const bl = z1 - z0 - 0.016; // crisp 16 mm recessed dark mortar joint between sandstone courses (S06)
           if (bl < 0.24) continue;
           const cz = (z0 + z1) * 0.5;
-          // Organic weathered sandstone block relief (proud 14..46 mm)
+          // Organic weathered sandstone block relief (proud 18..56 mm)
           const hHash = ((r * 73 + c * 31 + (sx > 0 ? 19 : 7)) % 11) / 10;
-          const depthX = 0.044 + hHash * 0.032;
-          addBox(parts, [sx * (2.77 - depthX * 0.5), cy, cz], [depthX, ch - 0.008, bl]);
+          const depthX = 0.048 + hHash * 0.038;
+          addBox(parts, [sx * (2.77 - depthX * 0.5), cy, cz], [depthX, ch - 0.016, bl]);
         }
       }
     }
 
-    // 5 large rough-hewn stone courses descending into the chasm pit on far pit wall (z = -63.48) & near pit wall (z = -56.02)
-    const pitHeights = [0.66, 0.64, 0.68, 0.70, 0.72];
+    // 6 staggered rough-hewn stone courses descending continuously into the chasm pit on far pit wall (z = -63.48) & near pit wall (z = -56.02)
+    const pitHeights = [0.58, 0.62, 0.66, 0.68, 0.70, 0.72];
     let pitY = -3.54;
     for (let r = 0; r < pitHeights.length; r++) {
       const ph = pitHeights[r];
       const cy = pitY - ph * 0.5;
       pitY -= ph;
-      const cols = r % 2 === 0 ? 4 : 3;
-      const bw = 5.42 / cols;
+      const cols = r % 2 === 0 ? 5 : 4;
+      const bw = 5.44 / cols;
       for (let c = 0; c < cols; c++) {
-        const cx = -2.71 + (c + 0.5) * bw;
-        const rel = 0.038 + ((r * 17 + c * 29) % 7) * 0.005;
-        addBox(parts, [cx, cy, -63.49 + rel * 0.5], [bw - 0.002, ph - 0.001, rel]);
+        const cx = -2.72 + (c + 0.5) * bw;
+        const rel = 0.044 + ((r * 17 + c * 29) % 7) * 0.006;
+        addBox(parts, [cx, cy, -63.49 + rel * 0.5], [bw - 0.016, ph - 0.016, rel]);
         if (r < 4) {
-          addBox(parts, [cx, cy, -56.01 - rel * 0.5], [bw - 0.002, ph - 0.001, rel]);
+          addBox(parts, [cx, cy, -56.01 - rel * 0.5], [bw - 0.016, ph - 0.016, rel]);
         }
       }
     }
@@ -682,8 +692,8 @@ export function buildBridgeGeometry(
     }
 
     const geo = mergeGeometryParts(parts);
-    // Architectural fire-driven shade vertex colors: warm firelit mid-wall, deep shade above & near threshold,
-    // and smoothly fading faintly-lit stone courses descending into the chasm pit (matching S06).
+    // Architectural fire-driven shade vertex colors: warm firelit mid-wall, soot above the fires, deep shade above & near threshold,
+    // and stone courses running smoothly down into the dark pit (NO flat black boxes, matching S06).
     const posAttr = geo.getAttribute('position');
     if (posAttr) {
       const colors = new Float32Array(posAttr.count * 3);
@@ -691,35 +701,43 @@ export function buildBridgeGeometry(
         const vx = posAttr.getX(i);
         const vy = posAttr.getY(i);
         const vz = posAttr.getZ(i);
-        // Pit masonry descends smoothly into deep dark void (faintly lit right under deck, falling cleanly dark by y = -4.8)
+        // Pit masonry courses run down continuously and fade smoothly into deep dark by y = -7.2 (NO abrupt flat black boxes!)
         const pitFactor =
           vy >= -3.50
             ? 1.0
-            : vy <= -4.80
-              ? 0.015
-              : 0.015 + 0.985 * Math.pow((vy - -4.80) / 1.30, 2.2);
-        // Upper chamber walls drop into warm shade above the fire bowls (y > -0.35)
+            : vy <= -7.20
+              ? 0.012
+              : 0.012 + 0.988 * Math.pow((vy - -7.20) / 3.70, 1.55);
+        // Upper chamber walls drop sharply into dark fire-shadow toward the ceiling (y > -0.60, S06)
         const topFactor =
-          vy <= -0.35
+          vy <= -0.60
             ? 1.0
-            : vy >= 2.80
-              ? 0.26
-              : 0.26 + 0.74 * Math.pow((2.80 - vy) / 3.15, 1.40);
-        // Near-threshold framing shadow (z > -58.2) so foreground side walls fall off naturally toward the camera (S06)
+            : vy >= 2.60
+              ? 0.14
+              : 0.14 + 0.86 * Math.pow((2.60 - vy) / 3.20, 1.75);
+        // Near-threshold framing falloff toward the camera (z > -59.2, S06)
         const nearFactor =
-          vz <= -58.4
+          vz <= -59.2
             ? 1.0
             : vz >= -54.0
-              ? 0.34
-              : 0.34 + 0.66 * ((-54.0 - vz) / 4.4);
-        // Subtle recessed mortar backing darkening above deck only (pit falls smoothly to dark with NO horizontal line pattern)
-        const mortarDark = vy < -3.55 ? 1.0 : Math.abs(vx) > 2.756 ? 0.84 : 1.0;
-        // Organic deterministic per-block warm sandstone tonal variation (for large ~0.82 m courses)
-        const blockHash = 0.88 + (((Math.abs(Math.floor(vy * 1.2)) * 37 + Math.abs(Math.floor(vz * 0.7)) * 17) % 9) / 8) * 0.22;
-        const f = pitFactor * topFactor * nearFactor * mortarDark * blockHash;
-        colors[i * 3] = f;
-        colors[i * 3 + 1] = f * 0.99;
-        colors[i * 3 + 2] = f * 0.97;
+              ? 0.22
+              : 0.22 + 0.78 * Math.pow((-54.0 - vz) / 5.2, 1.25);
+        // Soot darkening plume on the side walls above the two fire bowls (z around -64.2, y in [-1.6, +1.8])
+        const dzFire = Math.abs(vz - -64.0);
+        const sootPlume =
+          Math.abs(vx) > 2.50 && vy > -1.8 && vy < 2.2 && dzFire < 1.65
+            ? 1.0 - 0.34 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.8) / 4.0) * Math.PI)
+            : 1.0;
+        // Recessed dark mortar backing between proud 3D sandstone blocks
+        const mortarDark = Math.abs(vx) > 2.754 ? 0.54 : 1.0;
+        // Strong organic per-block warm sandstone tonal variation (each course block has its own tone, S06)
+        const blockHash = 0.76 + (((Math.abs(Math.floor(vy * 1.25)) * 37 + Math.abs(Math.floor(vz * 0.68)) * 17 + (vx > 0 ? 5 : 0)) % 11) / 10) * 0.38;
+        const f = pitFactor * topFactor * nearFactor * sootPlume * mortarDark * blockHash;
+        // Subtle warm/cool per-block sandstone shift
+        const warmShift = (((Math.abs(Math.floor(vy * 1.25)) * 13 + Math.abs(Math.floor(vz * 0.68)) * 29) % 5) - 2) * 0.025;
+        colors[i * 3] = Math.min(1.18, f * (1.03 + warmShift));
+        colors[i * 3 + 1] = Math.min(1.15, f * (0.98 + warmShift * 0.3));
+        colors[i * 3 + 2] = Math.min(1.10, f * (0.91 - warmShift * 0.4));
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
@@ -836,37 +854,33 @@ export function buildBridgeGeometry(
       addBox(parts, [cx, -3.54 + jitterFar, -63.58], [copingW - 0.03, 0.14, 0.24]);
     }
 
-    // Broken heavy uneven paving flagstones across the near ledge (S06: cracked heavy stone paving + corner sand, NO thin bar)
+    // Large heavy straight-edged worn threshold slabs across the near ledge (S06: massive cracked threshold stones + corner sand)
     const nearSlabs: ReadonlyArray<{ x: number; z: number; w: number; d: number; h: number; ry: number; rx: number; seed: number }> = [
-      { x: -1.78, z: -55.08, w: 1.54, d: 1.82, h: 0.068, ry: 0.022, rx: 0.004, seed: 11 },
-      { x: -0.52, z: -55.46, w: 0.96, d: 1.06, h: 0.072, ry: -0.028, rx: -0.005, seed: 23 },
-      { x: -0.44, z: -54.52, w: 1.08, d: 0.86, h: 0.064, ry: 0.018, rx: 0.004, seed: 29 },
-      { x: 0.58, z: -55.44, w: 1.02, d: 1.08, h: 0.066, ry: 0.031, rx: -0.004, seed: 37 },
-      { x: 0.64, z: -54.48, w: 0.94, d: 0.88, h: 0.070, ry: -0.020, rx: 0.005, seed: 41 },
-      { x: 1.88, z: -55.06, w: 1.38, d: 1.84, h: 0.066, ry: -0.018, rx: -0.004, seed: 53 },
+      { x: -1.86, z: -55.02, w: 1.66, d: 1.90, h: 0.14, ry: 0.004, rx: 0.002, seed: 11 },
+      { x: -0.46, z: -55.02, w: 1.04, d: 1.90, h: 0.14, ry: -0.003, rx: -0.002, seed: 23 },
+      { x: 0.62, z: -55.02, w: 1.04, d: 1.90, h: 0.14, ry: 0.004, rx: -0.002, seed: 37 },
+      { x: 1.94, z: -55.02, w: 1.50, d: 1.90, h: 0.14, ry: -0.004, rx: 0.002, seed: 53 },
     ];
     for (const s of nearSlabs) {
-      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 5, 1, 5);
+      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 4, 1, 4);
       const p = box.getAttribute('position');
-      const n = box.getAttribute('normal');
       for (let i = 0; i < p.count; i++) {
         let vx = p.getX(i);
         let vy = p.getY(i);
         let vz = p.getZ(i);
         const edgeX = Math.abs(vx) / (s.w * 0.5);
         const edgeZ = Math.abs(vz) / (s.d * 0.5);
-        const h2 = Math.sin(vx * 13.1 - vz * 11.7 + s.seed * 1.9);
-        if (edgeX > 0.94) vx -= Math.sign(vx) * (0.010 + Math.max(0, h2) * 0.024);
-        if (edgeZ > 0.94) vz -= Math.sign(vz) * (0.010 + Math.max(0, -h2) * 0.024);
-        if (vy > 0 && Math.max(edgeX, edgeZ) > 0.94 && h2 > 0.25) {
-          vy -= 0.012 * (h2 - 0.25);
+        // Clean straight bevelled slab perimeter with minor discrete stone chips (NO wavy edges!)
+        if (vy > 0 && Math.max(edgeX, edgeZ) > 0.96) {
+          vy -= 0.014;
+          const chip = Math.sin(vx * 7.3 + vz * 5.9 + s.seed);
+          if (chip > 0.72) vy -= 0.012;
         }
         p.setXYZ(i, vx, vy, vz);
       }
-      if (n) n.needsUpdate = true;
       parts.push({
         geometry: box,
-        matrix: makeTransform(s.x, -3.545 + s.h * 0.5, s.z, s.rx, s.ry, 0),
+        matrix: makeTransform(s.x, -3.625 + s.h * 0.5, s.z, s.rx, s.ry, 0),
       });
     }
     // Subtle corner wind-blown sand drifts tucked against the near side walls (keep inside x in [-2.74, +2.74], z <= -54.05, max.y <= -3.48)
@@ -937,13 +951,18 @@ export function buildBridgeGeometry(
       BRIDGE_SOLIDS.farDoorSurroundTop.centre,
       BRIDGE_SOLIDS.farDoorSurroundTop.size,
     );
-    // Stepped inner reveal jambs & lintel moulding framing the open 1.2 x 2.2 m doorway
-    addBox(parts, [-0.66, -2.25, -64.91], [0.14, 2.5, 0.14]);
-    addBox(parts, [0.66, -2.25, -64.91], [0.14, 2.5, 0.14]);
-    addBox(parts, [0, -1.24, -64.91], [1.46, 0.16, 0.14]);
-    // Outer stepped gilded pilasters flanking the doorway
-    addBox(parts, [-1.04, -2.18, -64.93], [0.16, 2.66, 0.12]);
-    addBox(parts, [1.04, -2.18, -64.93], [0.16, 2.66, 0.12]);
+    // Stepped inner reveal jambs, lintel moulding & raised vertical relief bands framing the open 1.2 x 2.2 m doorway (S06)
+    addBox(parts, [-0.66, -2.25, -64.88], [0.16, 2.52, 0.20]);
+    addBox(parts, [0.66, -2.25, -64.88], [0.16, 2.52, 0.20]);
+    addBox(parts, [0, -1.22, -64.88], [1.48, 0.20, 0.20]);
+    // Outer stepped gilded pilasters + plinth bases & capitals flanking the doorway
+    addBox(parts, [-1.06, -2.18, -64.90], [0.20, 2.68, 0.18]);
+    addBox(parts, [1.06, -2.18, -64.90], [0.20, 2.68, 0.18]);
+    addBox(parts, [-1.06, -3.40, -64.86], [0.26, 0.24, 0.24]);
+    addBox(parts, [1.06, -3.40, -64.86], [0.26, 0.24, 0.24]);
+    // Raised gilded lintel frieze panel with stepped upper/lower relief rails beneath the cavetto cornice
+    addBox(parts, [0, -0.96, -64.90], [2.32, 0.24, 0.16]);
+    addBox(parts, [0, -0.82, -64.84], [2.42, 0.08, 0.22]);
     // Deep curved concave Egyptian cavetto cornice & bold torus roll moulding crowning the gilded surround under the sun disc (S06)
     parts.push({
       geometry: new THREE.CylinderGeometry(0.068, 0.068, 2.38, 10),
@@ -1374,8 +1393,8 @@ export function buildBridgeGeometry(
   const deckPlanks: BreakablePlankRig[] = [];
   for (const plank of BRIDGE_PLANKS) {
     const parts: GeometryPart[] = [];
-    // Thick worn sandstone bridge slab with deeper chipped edges & diagonal blade-scratch grooves (S06)
-    const slabLen = plank.length - 0.08;
+    // Thick worn sandstone bridge slab (0.40 m thick) with STRAIGHT chipped bevelled edges & crisp dark gaps between slabs (S06)
+    const slabLen = plank.length - 0.055;
     const slabGeo = new THREE.BoxGeometry(plank.width, plank.thickness, slabLen, 6, 1, 6);
     const sp = slabGeo.getAttribute('position');
     const pSeed = plank.index * 19 + 7;
@@ -1385,17 +1404,21 @@ export function buildBridgeGeometry(
       let vz = sp.getZ(i);
       const nx = vx / (plank.width * 0.5);
       const nz = vz / (slabLen * 0.5);
-      const h2 = Math.sin(vx * 11.3 - vz * 9.7 + pSeed * 1.3);
       if (vy > 0) {
-        if (Math.abs(nx) > 0.94) vx -= Math.sign(vx) * (0.010 + Math.max(0, h2) * 0.026);
-        if (Math.abs(nz) > 0.94) vz -= Math.sign(vz) * (0.008 + Math.max(0, -h2) * 0.020);
-        if (Math.max(Math.abs(nx), Math.abs(nz)) > 0.94 && h2 > 0.20) {
-          vy -= 0.014 * (h2 - 0.20);
+        // Crisp 45-degree weathered chamfer along straight slab edges (NO wavy sinusoidal edges!)
+        if (Math.max(Math.abs(nx), Math.abs(nz)) > 0.96) {
+          vy -= 0.018;
+          // Discrete localized stone edge chips (only where deterministic hash spikes)
+          const chipHash = Math.sin(vx * 8.7 + vz * 11.3 + pSeed * 2.1);
+          if (chipHash > 0.74) {
+            vy -= 0.016;
+            if (Math.abs(nx) > 0.96) vx -= Math.sign(vx) * 0.012;
+          }
         }
         // Subtle recessed transverse blade-scratch gouge across the slab top
         const scratchDist = Math.abs(vz - (plank.index % 2 === 0 ? 0.14 : -0.18) + vx * 0.10);
-        if (scratchDist < 0.065) {
-          vy -= 0.006 * (1.0 - scratchDist / 0.065);
+        if (scratchDist < 0.055) {
+          vy -= 0.007 * (1.0 - scratchDist / 0.055);
         }
       }
       sp.setXYZ(i, vx, vy, vz);

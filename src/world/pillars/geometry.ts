@@ -522,35 +522,35 @@ export function buildPillarsGeometry(
   const jambMinY = -3.5;
   const jambCourseH = 4.9 / jambCourses; // ~0.817 m tall weathered stone blocks (matching S06 foreground jambs)
   for (const side of [-1, 1]) {
-    // Full-depth solid dark stone casing proud of pillars_stonework (inner face at x = +/-1.340 < 1.350 so ZERO orange-red wall peeks through)
+    // Full-depth solid dark stone casing proud of both pillars_stonework and corridors hall_to_bridge throat (inner face at x = +/-1.255)
     jambParts.push({
-      geometry: new THREE.BoxGeometry(0.90, 6.0, 1.36),
-      matrix: makeTransform(side * 1.79, -0.5, -53.38),
+      geometry: new THREE.BoxGeometry(0.98, 6.0, 1.58),
+      matrix: makeTransform(side * 1.745, -0.5, -53.34),
     });
     for (let row = 0; row < jambCourses; row++) {
       const cy = jambMinY + (row + 0.5) * jambCourseH;
       const stagger = (row & 1) === 0 ? -0.10 : 0.14;
-      const splitZ = -53.44 + stagger;
+      const splitZ = -53.40 + stagger;
       const segs: ReadonlyArray<[number, number]> = [
-        [-54.04, splitZ - 0.004],
-        [splitZ + 0.004, -52.72],
+        [-54.12, splitZ - 0.005],
+        [splitZ + 0.005, -52.56],
       ];
       for (let s = 0; s < segs.length; s++) {
         const [z0, z1] = segs[s];
         const depthZ = z1 - z0;
         const cz = (z0 + z1) * 0.5;
-        const relief = 0.012 + ((row * 7 + s * 13 + (side > 0 ? 5 : 0)) % 4) * 0.004;
-        const bw = 0.16 + relief;
+        const relief = 0.012 + ((row * 7 + s * 13 + (side > 0 ? 5 : 0)) % 4) * 0.005;
+        const bw = 0.18 + relief;
         jambParts.push({
-          geometry: new THREE.BoxGeometry(bw, jambCourseH - 0.005, depthZ),
-          matrix: makeTransform(side * (1.425 - relief * 0.5), cy, cz),
+          geometry: new THREE.BoxGeometry(bw, jambCourseH - 0.006, depthZ),
+          matrix: makeTransform(side * (1.335 - relief * 0.5), cy, cz),
         });
       }
       // Front quoin block wrapping the Area-4-facing jamb pilaster
       const quoinW = (row & 1) === 0 ? 0.66 : 0.60;
       jambParts.push({
-        geometry: new THREE.BoxGeometry(quoinW, jambCourseH - 0.005, 0.24),
-        matrix: makeTransform(side * (1.355 + quoinW * 0.5), cy, -52.84),
+        geometry: new THREE.BoxGeometry(quoinW, jambCourseH - 0.006, 0.28),
+        matrix: makeTransform(side * (1.265 + quoinW * 0.5), cy, -52.70),
       });
     }
   }

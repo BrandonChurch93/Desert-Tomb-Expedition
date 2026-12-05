@@ -139,8 +139,14 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
     bridge.update(0);
     const c0At0 = bridge.blades[0].getWorldBladeCentre();
     const c1At0 = bridge.blades[1].getWorldBladeCentre();
-    expect(c0At0.x).toBeCloseTo(-BRIDGE_BLADES[0].maxLateralSwing, 2);
-    expect(c1At0.x).toBeCloseTo(BRIDGE_BLADES[1].maxLateralSwing, 2);
+    expect(c0At0.x).toBeCloseTo(
+      BRIDGE_BLADES[0].chainLength * Math.sin(BRIDGE_BLADES[0].maxAngleRad * Math.sin(BRIDGE_BLADES[0].phaseOffsetRad)),
+      2,
+    );
+    expect(c1At0.x).toBeCloseTo(
+      BRIDGE_BLADES[1].chainLength * Math.sin(BRIDGE_BLADES[1].maxAngleRad * Math.sin(BRIDGE_BLADES[1].phaseOffsetRad)),
+      2,
+    );
     expect(c0At0.z).toBeCloseTo(BRIDGE_BLADES[0].z, 3);
 
     // Advancing t swings blades across the chasm within [-1.75, +1.75]
