@@ -27,10 +27,12 @@ export const KEYROOM_FORMS = {
   /** Look round 6: how far alternate rows stand to either side of the field's middle (m): a quarter of the 0.325 m spacing. */
   spikeRowAsideM: 0.052,
   /** Look round 10: how far each row stands aside (m), from the back row to the front: the rows step so that one lane runs down the kit's line of sight from the way in to the far wall's torch (keyroom.test.ts holds it). */
-  spikeRowsAsideM: [-0.016, 0.1, 0.008, -0.085, 0.03, -0.062] as readonly number[],
+  // look round 14 (set as S07's rows): every other row half a spacing aside (a quarter to either side of 0.147 m)
+  spikeRowsAsideM: [-0.037, 0.037, -0.037, 0.037, -0.037] as readonly number[],
   /** Look round 10 (the lead: six to eight sides serve): the sides of one spike; 9 triangles a side. */
   // look round 13 (a round lip): 7 (an eighth side stood 639 triangles over the limit of 35,000)
-  spikeSides: 7,
+  // look round 14 (the lead: flat like blades; S07: round tapering spikes): 9, with one ring fewer down the shank (7 triangles a side)
+  spikeSides: 9,
   /** How far a spike may lean from plumb (radians): 2 degrees at most. */
   spikeTiltRad: 0,
   /** A spike's root across (m): an eighth of its mean length of 0.60 m, its socket collar a sixth (S07's spikes measure near a ninth; 0.13 stood beside S07 in clay as too stout). */
@@ -41,7 +43,8 @@ export const KEYROOM_FORMS = {
   // look round 13 (the lead: long, thick and dark, a dense block): 0.1 stood beside S07 as stout cones (S07's shanks
   // keep their width down two thirds of their length): the root a little over round 12's, the shank fuller (spikeBellyShare)
   // (the lead's note of 9:01 AM, Dec 5: a fat root and a square block at it; S07: slim cones, 8 to 9 times as long as the root is wide, a thin round lip): 0.64 / 8.5
-  spikeRootM: 0.075,
+  // look round 14 (close-set: the gap between two roots no wider than a root): 0.075 before
+  spikeRootM: 0.088,
   /**
    * Look round 13: the lane through the spikes, in plan (x, z): from the kit's keyroom.test camera (world/layout.json,
    * picture P07, p -0.081, -65.749) to the far wall's flame (-1.34, -69.9). Spikes are drawn apart by halfM at the
@@ -114,7 +117,8 @@ export const KEYROOM_FORMS = {
    * The shelf under the gear recess: a long block lying on the recess's sill (y -2.7, world/layout.json) and
    * standing 0.26 m out of the left wall (x -2.6), longer than the recess's opening (z -69.5 to -68.5): z -69.95 to -67.85.
    */
-  shelf: { center: [-2.71, -2.8, -68.9] as readonly [number, number, number], size: [0.74, 0.24, 2.1] as readonly [number, number, number] },
+  // look round 14 (the lead: a heavy sill): 0.36 m deep (0.24 before), its top where it was
+  shelf: { center: [-2.71, -2.86, -68.9] as readonly [number, number, number], size: [0.74, 0.36, 2.1] as readonly [number, number, number] },
   /**
    * Look round 13 (the lead: S07 shows a deep recess framed by stone posts and a heavy sill; ours showed no recess):
    * two hewn posts beside the opening and a lintel over it, standing on the shelf and before the wall by `proudM`.
@@ -176,7 +180,10 @@ export const KEYROOM_FORMS = {
     overTeeth: 1.25,
     /** Look round 10 (the lead: fill the niche's height): across over the teeth (m), large and small: 0.89 and 0.51 of the niche's 1.4 m. */
     // look round 12 (the lead: one small gear in a small opening; S07: two big gears): the small gear 0.61 of the niche's height
-    acrossM: [1.25, 0.86] as readonly [number, number],
+    // look round 14 (the lead: two gears, no spiral): seen from the doorway the small gear stood before the large
+    // one's middle (the sight runs 48.8 degrees off the wall's normal, so 0.19 m of depth shifts a gear 0.22 m along
+    // the wall), and what shows of the opening is 0.85 m high (under the spike tips) by 0.8 m: both smaller, apart
+    acrossM: [0.95, 0.58] as readonly [number, number],
     toothShare: 0.2,
     rimShare: 0.2,
     hubShare: 0.3,
@@ -200,8 +207,8 @@ export const KEYROOM_FORMS = {
     // upper half show over the small one; the small one stands whole inside the opening.
     // look round 13 (S07: two big gears side by side in the recess): from the doorway the small gear stood before
     // the large one's middle; the large one stands further along the wall and higher, the small one nearer and lower
-    largeCenter: [-2.92, -1.93, -69.16] as readonly [number, number, number],
-    smallCenter: [-2.73, -2.26, -68.8] as readonly [number, number, number],
+    largeCenter: [-2.9, -2.05, -69.3] as readonly [number, number, number],
+    smallCenter: [-2.72, -2.38, -68.9] as readonly [number, number, number],
     /** The chain hangs before the gears (x, m): before the small gear's face. */
     chainX: -2.64,
   },
@@ -760,7 +767,6 @@ export function createSocketSpikeParts(radialSegments: number): Array<{ geometry
     [collar, 0, 0],
     [collar, -cy, 0],
     [root, -cy - 0.004, 0.06],
-    [root * 0.97, -cy - 0.03, 0.06],
     [root * KEYROOM_FORMS.spikeBellyShare, -0.5, 0.1],
   ];
   const tipY = -1;

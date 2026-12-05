@@ -97,8 +97,11 @@ export const KEYROOM_SPIKED_CEILING = {
   // ruling, look round 2: 45, not 60; S07's dense read comes from stout spikes seen nearly edge-on).
   // look round 10 (the lead: closely set, about three rows deep, long needles; sides cut, not the count): 13 by 6
   // look round 13 (the lead: a dense block with no gaps between runs): 16 by 6
-  spikeGridCols: 16,
-  spikeGridRows: 6,
+  // look round 14 (the lead: many, close-set, round, set as S07's rows; fewer and flat like blades before): 18 by 5,
+  // rounder (nine sides) and stouter at the root, every other row half a spacing aside. What in the walk rests on the
+  // layout's "about 45": nothing by count (the layout's solid is one block 0.6 m deep; the hit test is the slab's)
+  spikeGridCols: 18,
+  spikeGridRows: 5,
   // look round 7 (S07: one tight block of rows): the field drawn closer, inside world/layout.json's block of 2.8 by 2.3
   spikeFieldSize: [2.5, 1.7] as const,
   spikeBaseRadius: 0.042,
