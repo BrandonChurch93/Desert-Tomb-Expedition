@@ -219,8 +219,10 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     const weaveV = Math.sin(v * 64 * Math.PI * 2) * 0.5 + 0.5;
     const weave = (weaveU + weaveV) * 0.5;
     const dirt = fbmTiled(seed, hCanvas, u, v, 6);
-    const hemDust = Math.max(0, (0.28 - v) / 0.28) * 0.26;
-    const seam = Math.abs(((u * 3) % 1) - 0.5) < 0.015 ? 0.12 : 0;
+    // (camp round 6) plain cloth: the hem's dust and the seam were drawn into every tile and showed on the roof as
+    // repeated bands and lines; the cloth's own dust and seams are in its geometry (forms.ts)
+    const hemDust = 0;
+    const seam = 0;
     const stain = (dirt - 0.5) * 0.16 + hemDust + seam;
 
     out[0] = 222 * (1 - stain * 0.55);
