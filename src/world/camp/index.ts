@@ -525,6 +525,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     sunLight.color.copy(walkSunColor).lerp(lookSunColor, t);
     sunLight.intensity = CAMP_LIGHT_SPEC.sun.strength + (CAMP_LIGHT_SPEC.look.sun.strength - CAMP_LIGHT_SPEC.sun.strength) * t;
     sunLight.shadow.intensity = t;
+    // the sun's place eases too (its shadows are fading out meanwhile), so that lit and shaded sides do not flip at the line
+    sunLight.position.copy(walkSunPos).lerp(lookSunPos, t);
     skyLight.color.copy(walkSkyColor).lerp(lookSkyColor, t);
     skyLight.groundColor.copy(walkGroundColor).lerp(lookGroundColor, t);
     skyLight.intensity = CAMP_LIGHT_SPEC.sky.strength + (CAMP_LIGHT_SPEC.look.sky.strength - CAMP_LIGHT_SPEC.sky.strength) * t;

@@ -417,6 +417,8 @@ export function createCampRedRockMaterial(
           float campCleft = 1.0 - smoothstep(0.2, 0.85, campOpen);
           rock = mix(rock, uRockCleft * (0.45 + 0.65 * t), 0.72 * campCleft);
           rock *= 0.46 + 0.54 * smoothstep(0.15, 0.9, campOpen);
+          // dust in the air before the cliffs: S01's rock stands paler and greyer behind it than the bare rock does
+          rock = mix(rock, vec3(0.705, 0.35, 0.18), 0.18 * max(uRockOpen, 0.75 * uRockDeep));
           // behind the mouth face, inside the canyon: deep shade, brown-violet (metres behind the face, along its normal)
           float campBehind = -dot(p.xz - uRockGap.xy, vec2(0.5736, 0.8192));
           // (the loaded cliff closes the gap about a metre behind the face: that wall lies in the slot's dark)
@@ -444,7 +446,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v17' : 'camp_look_red_rock_v17');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v19' : 'camp_look_red_rock_v19');
   return m;
 }
 
