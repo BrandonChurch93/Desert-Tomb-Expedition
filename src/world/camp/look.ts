@@ -13,9 +13,9 @@ import * as THREE from 'three';
 export const CAMP_LOOK_TOOL_POSE = {
   // round 4: all three lie on top of the straw bed, inside the rim, so that each is seen whole from the walker's stop
   // the torch along the crate, its caged head toward the left end and lifted on the straw
-  torch: { at: [0.05, 0.168, 0.09], turn: [0, 0.12, 1.39] },
+  torch: { at: [0.14, 0.168, 0.09], turn: [0, 0.12, 1.39] },
   // beside the torch, nearer the walker, its hooked end toward the left end
-  prybar: { at: [-0.09, 0.166, 0.2], turn: [0, 0.1, 1.44] },
+  prybar: { at: [-0.01, 0.166, 0.2], turn: [0, 0.1, 1.44] },
   // lying tilted in the straw, its face up and toward the walker, its far edge against the far boards
   disc: { at: [0.33, 0.162, -0.09], turn: [-1.08, 0.2, 0] },
 } as const;
@@ -63,7 +63,7 @@ export const CAMP_LOOK = {
     roughness: 0.94,
   },
   /** Sun glare and ray fan in the dusty air, drawn round the sun's own direction only. */
-  glare: { distanceM: 150, radiusM: 120, color: '#ffb46a', strength: 1.0, rayCount: 26, rayStrength: 1.4, veil: 0.2 },
+  glare: { distanceM: 150, radiusM: 120, color: '#ffb46a', strength: 1.0, rayCount: 26, rayStrength: 1.4, veil: 0.13 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   sunSoftDeg: 1.4,
   /** Blowing sand low over the ground and dust at the foot of the cliffs. */
@@ -414,6 +414,19 @@ export function createCampRedRockMaterial(
           float vjN = along * 0.42 + 0.5 * campN(vec2(p.y * 0.09, along * 0.06));
           float vj = (1.0 - smoothstep(0.0, 0.045, abs(fract(vjN) - 0.5))) * smoothstep(0.3, 0.6, campN(vec2(floor(vjN) * 7.3, p.y * 0.16)));
           rock *= 1.0 - 0.62 * vj * lamFace;
+          // (round 4) the faces are weathered, not built: bedding cracks that wander and break off, and upright flutes
+          // of uneven width where water ran, each with its own tone (no courses, no blocks)
+          float bkRowY = lamY * 1.15 + 1.5 * campF(vec2(along * 0.31, lamY * 0.22 + 9.0));
+          float bkFy = fract(bkRowY);
+          float bkKeep = smoothstep(0.42, 0.6, campN(vec2(along * 0.37 + 3.0, floor(bkRowY) * 3.7)));
+          float bkCrack = (1.0 - smoothstep(0.015, 0.06, min(bkFy, 1.0 - bkFy))) * bkKeep;
+          rock *= 1.0 - 0.5 * bkCrack * lamFace;
+          float flute = campF(vec2(along * 1.45 + 0.6 * campN(vec2(p.y * 0.21, 5.0)), p.y * 0.09 + 21.0));
+          rock *= 1.0 + lamFace * 0.5 * (flute - 0.5);
+          rock *= 1.0 - 0.3 * lamFace * (1.0 - smoothstep(0.0, 0.05, abs(flute - 0.5)));
+          // high on the walls the low sun still rakes the faces in patches: warmer and lighter there
+          float campHigh = smoothstep(5.0, 19.0, p.y) * smoothstep(0.4, 0.62, campF(vec2(along * 0.11, p.y * 0.06 + 3.0)));
+          rock = mix(rock, rock * vec3(1.5, 1.22, 1.02), 0.75 * campHigh * lamFace);
           // desert varnish: broad dark streaks that hang from the ledges down the faces
           rock *= 1.0 - 0.26 * lamFace * smoothstep(0.5, 0.78, campF(vec2(along * 1.7, p.y * 0.035 + 29.0)));
           // dark weather stains that run down the masses' faces
@@ -471,7 +484,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v24' : 'camp_look_red_rock_v24');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v26' : 'camp_look_red_rock_v26');
   return m;
 }
 

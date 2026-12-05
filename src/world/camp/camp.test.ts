@@ -15,6 +15,7 @@ import {
   CAMP_UNIT,
 } from './index';
 import { CAMP_CANYON_OPENING, CAMP_MAP_TABLE, CAMP_OPEN_CRATE, CAMP_TENT } from './spec';
+import { EXTERIOR_HORIZON_SUN_GAP, exteriorHorizonSunGapWeight, lowerExteriorHorizonAtSunGap } from '../exterior/horizonLoader';
 
 interface LayoutAreaJson {
   id: string;
@@ -198,5 +199,33 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
     expect(haze.position.x).toBe(hazeX0);
 
     expect(() => camp.dispose()).not.toThrow();
+  });
+
+  it('lowers the far horizon only at the sun\'s bearings from the camera of S01, and only far away (camp round 4, ruling 1)', () => {
+    const g = EXTERIOR_HORIZON_SUN_GAP;
+    const at = (bearingDeg: number, distM: number): [number, number] => [
+      g.fromXZ[0] + Math.sin((bearingDeg * Math.PI) / 180) * distM,
+      g.fromXZ[1] + Math.cos((bearingDeg * Math.PI) / 180) * distM,
+    ];
+    // full in the window, far away
+    expect(exteriorHorizonSunGapWeight(...at(177, 130))).toBeCloseTo(1, 6);
+    // nothing nearer than nearM, nothing outside the window's soft edges
+    expect(exteriorHorizonSunGapWeight(...at(177, g.nearM - 1))).toBe(0);
+    expect(exteriorHorizonSunGapWeight(...at(g.bearingFromDeg - g.fadeLowDeg - 0.5, 130))).toBe(0);
+    expect(exteriorHorizonSunGapWeight(...at(g.bearingToDeg + g.fadeHighDeg + 0.5, 130))).toBe(0);
+    expect(exteriorHorizonSunGapWeight(...at(90, 130))).toBe(0);
+    expect(exteriorHorizonSunGapWeight(...at(0, 130))).toBe(0);
+
+    // a mesa 36 m high at 130 m keeps keepShare of its height in the window; the same mesa elsewhere is not moved
+    const [ax, az] = at(177, 130);
+    const [bx, bz] = at(120, 130);
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.Float32BufferAttribute([ax, g.baseY + 36, az, bx, g.baseY + 36, bz, ax, g.baseY - 2, az], 3));
+    expect(lowerExteriorHorizonAtSunGap(geom)).toBe(1);
+    const pos = geom.getAttribute('position');
+    expect(pos.getY(0)).toBeCloseTo(g.baseY + 36 * g.keepShare, 4);
+    expect(pos.getY(1)).toBeCloseTo(g.baseY + 36, 6);
+    expect(pos.getY(2)).toBeCloseTo(g.baseY - 2, 6);
+    geom.dispose();
   });
 });
