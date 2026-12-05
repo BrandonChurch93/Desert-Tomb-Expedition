@@ -25,10 +25,10 @@ export const KEYROOM_FORMS = {
   spikeRowAsideM: 0.081,
   /** How far a spike may lean from plumb (radians): 2 degrees at most. */
   spikeTiltRad: 0,
-  /** A spike's root across (m): thick, between a fifth and a quarter of its mean length of 0.60 m (S07; round 5 had 0.07). */
-  spikeRootM: 0.13,
+  /** A spike's root across (m): an eighth of its mean length of 0.60 m, its socket collar a sixth (S07's spikes measure near a ninth; 0.13 stood beside S07 in clay as too stout). */
+  spikeRootM: 0.074,
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
-  spikeCollarShare: 1.38,
+  spikeCollarShare: 1.32,
   spikeCollarM: 0.12,
   /** Look round 6: the shank's radius at a little over half its length, as a share of the root's (0.5 would be a straight cone). */
   spikeBellyShare: 0.56,
@@ -42,11 +42,11 @@ export const KEYROOM_FORMS = {
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0.004,
     /** Half the width of a joint, least and most (m): joints are uneven. */
-    jointHalfM: [0.003, 0.007] as readonly [number, number],
+    jointHalfM: [0.005, 0.011] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.006,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.008, 0.02] as readonly [number, number],
+    bevelM: [0.014, 0.034] as readonly [number, number],
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
     biteM: 0.07,
     /** How far a block's face wanders (m). */
