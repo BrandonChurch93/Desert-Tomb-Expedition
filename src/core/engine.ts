@@ -29,6 +29,7 @@ import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type Mechan
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { BRIDGE_FIT_CAMERA } from '../world/bridge/spec';
 import { KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
+import { isWalkFitView, WALK_FIT_CAMERAS } from './walkFitViews';
 import { FILM_SHOTS } from '../capture/filmShots';
 import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import {
@@ -2156,9 +2157,54 @@ export class Engine {
           this.clayDrawActive = false;
         }
       }
-      if (view === 'camp.fit') {
-        this.setPhase4View('camp.test');
-        this.setCamera([23.671, -0.098, 55.922], [19.28, -1.504, 47.048], 51.23);
+      if (isWalkFitView(view)) {
+        const spec = WALK_FIT_CAMERAS[view];
+        if (view === 'camp.fit') {
+          this.setPhase4View('camp.test');
+        } else if (view === 'front.fit') {
+          this.setPhase4View('front.test');
+        } else if (view === 'ramp.fit') {
+          this.setPhase4View('ramp.test');
+        } else if (view === 'pillars.fit' || view === 'treasury.fit') {
+          this.setPhase3View('gallery.look');
+          const m = this.walkSim!.state.mechanisms;
+          this.walkSim!.state.areaId = spec.areaId;
+          m.pillarsOilLit = true;
+          m.pillarsOilFireProgress = 1;
+          m.mirrorsAligned = [true, true, true, true];
+          m.sunBeamHitsSeal = true;
+          m.treasuryChestOpened = true;
+          this.syncBlockoutVisuals();
+        } else if (view === 'gallery.s08.fit') {
+          this.blockout?.galleryUnit?.setTier(this.tier);
+          this.setPhase3View('gallery.test');
+        } else if (view === 'gallery.look.fit') {
+          this.blockout?.galleryUnit?.setTier(this.tier);
+          this.setPhase3View('gallery.look');
+        } else if (view === 'burial.fit') {
+          this.setBurialTestView(false);
+        } else if (view === 'mask.fit') {
+          this.setBurialTestView(false);
+          if (this.walkSim) {
+            this.walkSim.state.mechanisms.sarcophagusLidOpenProgress = 1;
+            this.walkSim.state.mechanisms.maskLifted = false;
+          }
+          this.blockout?.burialUnit?.setLidSlide(1);
+        } else if (view === 'escape.s12.fit') {
+          this.blockout?.galleryUnit?.setTier(this.tier);
+          this.blockout?.escapeUnit?.setActive(true);
+          this.blockout?.escapeUnit?.setEscapeProgress(0.55);
+          this.blockout?.escapeUnit?.update(2.4);
+        } else if (view === 'escape.s13a.fit') {
+          this.blockout?.escapeUnit?.setActive(true);
+          this.blockout?.escapeUnit?.setEscapeProgress(0.92);
+          this.blockout?.escapeUnit?.update(4.2);
+        } else if (view === 'escape.s13b.fit') {
+          this.blockout?.escapeUnit?.setActive(true);
+          this.blockout?.escapeUnit?.setEscapeProgress(1.0);
+          this.blockout?.escapeUnit?.update(5.0);
+        }
+        this.setCamera([...spec.p], [...spec.lookAt], spec.vfovDeg);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
