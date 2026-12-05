@@ -103,7 +103,10 @@ export const GALLERY_POLISH = {
   /** Round 24A: the warm pool a fire lays on its own shaft beside it: how much it lifts the shaft's own light at its heart. */
   pillarPoolGain: 1.6,
   /** Round 26A: a shaft's side turned from its own fire keeps this share of its light (the fire lights the side beside it). */
-  pillarShadedShare: 0.12,
+  pillarShadedShare: 0.2,
+  /** Round 27A: the broad warm wash a fire lays on its own shaft all round (most on the side that faces it), as a
+   *  share of the shaft's own colour: it keeps firelight on the far shafts, where the lamps' own reach thins. */
+  pillarWashGain: 2.0,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
   king2ClampRadiusM: 1.25,
@@ -970,6 +973,7 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       float gpsSum = 0.0;
       float gpsPool = 0.0;
       float gpsTurned = 0.0;
+      float gpsWash = 0.0;
       for ( int i = 0; i < 16; i ++ ) {
         vec2 gpsF = vec2( uUpTorch[ i ].x / ${P.poolInsetShare.toFixed(3)}, uUpTorch[ i ].y );
         if ( uUpTorch[ i ].z <= 0.0 || gpsF.x * gpsSide < 0.0 || abs( gpsF.y - ( vGalleryUp.z - gpsZp ) ) > 0.5 ) continue;
@@ -981,11 +985,22 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
         vec3 gpsD = vec3( gpsF.x - vGalleryUp.x, ( -0.75 - vGalleryUp.y ) * 0.55, gpsF.y - vGalleryUp.z );
         gpsPool += uUpTorch[ i ].z * max( dot( gpsN, gpsL ), 0.0 ) / ( 1.0 + dot( gpsD, gpsD ) / 0.22 );
         gpsTurned += uUpTorch[ i ].z * ( 1.0 - smoothstep( -0.1, 0.8, dot( gpsN, normalize( gpsF - vec2( gpsSide * 3.95, vGalleryUp.z - gpsZp ) ) ) ) );
+        vec3 gpsW = vec3( gpsF.x - vGalleryUp.x, -1.0 - vGalleryUp.y, gpsF.y - vGalleryUp.z );
+        gpsWash += uUpTorch[ i ].z * ( 0.05 + 0.95 * max( dot( gpsN, gpsL ), 0.0 ) ) / ( 1.0 + dot( gpsW, gpsW ) / 2.5 );
         gpsSum += uUpTorch[ i ].z * pow( max( dot( gpsN, gpsH ), 0.0 ), ${P.pillarStreakTight.toFixed(1)} ) * step( 0.0, dot( gpsN, gpsL ) ) * gpsFall;
       }
       outgoingLight *= 1.0 - ${(1 - P.pillarShadedShare).toFixed(3)} * min( gpsTurned, 1.0 ) * gpsShaft;
       outgoingLight *= 1.0 + ${P.pillarPoolGain.toFixed(3)} * min( gpsPool, 1.0 ) * gpsShaft;
       outgoingLight += vec3( 1.0, 0.5, 0.12 ) * ( ${P.pillarStreakStrength.toFixed(3)} * gpsSum * gpsShaft * metalnessFactor );
+      // round 27A: the fire's own broad wash on its shaft, in the shaft's own colour (no light but the fire's)
+      // It is a floor, not a sum: where the lamps already light the shaft as much, nothing is added.
+      vec3 gpsWashCol = diffuseColor.rgb * vec3( 1.0, 0.55, 0.2 ) * ( ${P.pillarWashGain.toFixed(3)} * min( gpsWash, 1.5 ) );
+      float gpsHave = dot( outgoingLight, vec3( 0.3, 0.6, 0.1 ) );
+      float gpsNeed = max( dot( gpsWashCol, vec3( 0.3, 0.6, 0.1 ) ), 0.0001 );
+      outgoingLight += gpsWashCol * gpsShaft * clamp( 1.0 - gpsHave / gpsNeed, 0.0, 1.0 );
+      // gold under its own fire is deep gold: green and blue are held under the red there (LOOK's lit shaft 209,118,35)
+      float gpsDeep = 0.75 * gpsShaft * min( 2.5 * gpsWash, 1.0 );
+      outgoingLight.gb = mix( outgoingLight.gb, min( outgoingLight.gb, outgoingLight.r * vec2( 0.42, 0.08 ) ), gpsDeep );
       // (the lead's note of 04:32: no white core. The shaft's brightest gold is held warm: each channel bends over
       // softly below where it would clip, the blue soonest, so the highlight stays gold and never white)
       vec3 gpsCap = vec3( 1.1, 0.76, 0.31 );
