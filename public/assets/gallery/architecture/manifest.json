@@ -40,8 +40,8 @@
     {
       "path": "public/assets/gallery/architecture/floor.glb",
       "kind": "model",
-      "bytes": 173108,
-      "sha256": "b1bcc6f75c24404b10b997607ecd0223a6154861d400785d7303b611e4417c15"
+      "bytes": 324508,
+      "sha256": "72a0584f359a2b4c5ff88a5903c95ec9220724d2f43b8d3a2cd06982bd2912f9"
     },
     {
       "path": "public/assets/gallery/architecture/king1/fires_left2_king1.json",
@@ -346,8 +346,8 @@
     {
       "path": "public/assets/gallery/architecture/pillar.glb",
       "kind": "model",
-      "bytes": 109580,
-      "sha256": "133e8977afd69f38bb769f66914e7ac6e77b1589f889476f3abf8cf94ce55e38"
+      "bytes": 227028,
+      "sha256": "23ed231f2ce63d1d2d7e8df737ad88692eb7a2a76ff84f65fdbb22903e99b6cc"
     },
     {
       "path": "public/assets/gallery/architecture/placement.json",
