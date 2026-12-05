@@ -83,11 +83,11 @@ export const KING3_RUBBLE = {
     dust: [0.4, 0.82] as readonly [number, number],
   },
   /** Stone that faces the fire squarely, stone turned away from it, the dusty contact at the bottom, and sand dust (sRGB 0..1). */
-  // round 20B: pale grey limestone matching the plinths, with pale sand dust on upward faces and chips
-  litSrgb: [0.85, 0.83, 0.79] as readonly [number, number, number],
-  shadeSrgb: [0.73, 0.71, 0.67] as readonly [number, number, number],
-  contactSrgb: [0.46, 0.44, 0.40] as readonly [number, number, number],
-  dustSrgb: [0.84, 0.77, 0.64] as readonly [number, number, number],
+  // round 21B: weathered grey limestone matched to the front plinths' stone, with pale dusty sand on upward faces
+  litSrgb: [0.68, 0.66, 0.62] as readonly [number, number, number],
+  shadeSrgb: [0.54, 0.52, 0.48] as readonly [number, number, number],
+  contactSrgb: [0.34, 0.32, 0.29] as readonly [number, number, number],
+  dustSrgb: [0.66, 0.61, 0.52] as readonly [number, number, number],
   /** Height above its base line over which a block's dark contact fades out, metres. */
   contactFadeM: 0.22,
   /** Pillar-3 torch fire point the faces are shaded toward, metres (x -3.4, y -1.0, z -80.85). */
@@ -221,9 +221,9 @@ export function king3RubbleVertexTorchChannels(
   offset: number,
 ): void {
   const hAbove = Math.min(1, Math.max(0, (py - KING3_RUBBLE.floorY) / 0.14));
-  const ao = 0.60 + 0.40 * hAbove;
-  const flux = 4.6;
-  const bounceK = 0.22;
+  const ao = 0.56 + 0.44 * hAbove;
+  const flux = 2.05;
+  const bounceK = 0.14;
   const r2 = 0.54 * 0.54;
   // Broken plinth AABB occluder: [-4.10..-2.80, -3.50..-2.80, -82.88..-81.92]
   const bx0 = -4.1;
