@@ -96,7 +96,7 @@ export const GALLERY_POLISH = {
   farBounceReachM: 10.0,
   farBounceAngle: 0.5,
   /** The hot streak down a lit torch's own pillar: strength, how tight across the shaft, the height it is hottest at. */
-  pillarStreakStrength: 4.0,
+  pillarStreakStrength: 1.5,
   pillarStreakTight: 36.0,
   pillarStreakY: -0.9,
   /** Round 24A: the warm pool a fire lays on its own shaft beside it: how much it lifts the shaft's own light at its heart. */

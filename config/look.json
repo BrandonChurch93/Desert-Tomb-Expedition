@@ -116,7 +116,7 @@
       "note": "Fixed world fires, each baked and controlled individually so rooms light one fire at a time. Only the camp oil lamp burns on arrival."
     },
     "torch": {
-      "strength": 2.4,
+      "strength": 16.0,
       "color": "#ff9838",
       "linearRgb": [
         1.0,
@@ -124,7 +124,7 @@
         0.04
       ],
       "temperatureK": 2400,
-      "rangeM": 6.5,
+      "rangeM": 11.5,
       "decay": 2.0,
       "flicker": {
         "seedStream": "torch-flicker",
