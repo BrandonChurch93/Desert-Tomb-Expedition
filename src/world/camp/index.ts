@@ -122,7 +122,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
   // (round 6) a little deeper and greyer (S01's cloth in shade measures chroma 15): the door's gable drew as bright cream
   // (round 7) heavy khaki canvas (round 6's cloth read as a pale sheet)
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.5, 0.47, 0.4));
+  // (round 8) a little lighter: S01's sunlit tent wall measures lighter than ours did
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.78, 0.69, 0.56));
   // (round 5) dull grey metal: the cans stand in their own shade and drew as dark blocks
   // (round 7) grey steel fuel cans (with the sky capture they mirrored the bright sky and drew white): below the
   // capture's threshold for metals (0.2), so they take the scene's own light only
@@ -136,7 +137,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 8) pale dry tan (the golden straw drew bright orange in the low sun)
   materials.strawBed.color.multiply(new THREE.Color().setRGB(0.4, 0.4, 0.4));
   // (round 6) the map and the rolls: tan paper, as in S01 (they drew near white in the sun)
-  materials.parchmentMap.color.setRGB(0.8, 0.66, 0.5);
+  // (round 8) a little deeper and less yellow
+  materials.parchmentMap.color.setRGB(0.68, 0.58, 0.47);
 
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);

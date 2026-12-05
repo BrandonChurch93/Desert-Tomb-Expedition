@@ -1103,7 +1103,7 @@ export function buildMapTableAndPropsGeometry(
     roll.rotateZ(Math.PI / 2);
     // the roll shows the sheet's plain back, not the drawn map with its border
     const ruv = roll.getAttribute('uv');
-    for (let i = 0; i < ruv.count; i++) ruv.setXY(i, 0.42 + 0.16 * ruv.getX(i), 0.42 + 0.16 * ruv.getY(i));
+    for (let i = 0; i < ruv.count; i++) ruv.setXY(i, 0.3 + 0.012 * ruv.getX(i), 0.62 + 0.012 * ruv.getY(i)); // round 8: a small plain place of the sheet (a wide one drew the map's lines as spots)
     parchmentParts.push({ geometry: roll, matrix: toTableWorld(makeTransform(x, th * 0.5 + radius * 1.02, z, 0, yaw, 0)) });
   };
   // (the walker's eye is low: a roll at the table's front would hide the map behind it)

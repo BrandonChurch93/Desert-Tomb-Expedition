@@ -1204,9 +1204,10 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
   }
   for (const [from, to] of seamRanges) {
     for (let i = from; i < to; i++) {
-      col[i * 3] *= 0.88;
-      col[i * 3 + 1] *= 0.86;
-      col[i * 3 + 2] *= 0.83;
+      // round 8: the seams read (worn canvas with seams, S01)
+      col[i * 3] *= 0.78;
+      col[i * 3 + 1] *= 0.75;
+      col[i * 3 + 2] *= 0.7;
     }
   }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
