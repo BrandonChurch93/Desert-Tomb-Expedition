@@ -42,6 +42,9 @@ LID_AT, LID_EDGE_LINE = 1.60, 0.72                    # the upper lid's edge ove
 IRIS_DARK, ARM_EVEN, ARM_FLAT = 0.0, 0.25, 0.85   # round 13 (T-D: the eyes are the face's gold, large and lidded, with no dark iris): how much of the dark iris is laid; the near upper arm's streaks: how much of the old map's change of tone is kept on the upper arms, and how much of the old normal map's relief is laid flat there
 BROW_LINE, EYE_EDGE = 0.22, 0.72    # round 11: how brown the cut under the brow and the eye's edge under its lids go
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
+UB_CHART_SOFT = 3.0                    # texels: how far each point's light is spread on that chart
+UB_CHART = (96, 48)                    # round 17: texels round the body and up it, the upper body's one chart of baked light (at most)
+COLLAR_CHART = (96, 20)                # round 17: texels round the neck and across, the collar's one chart of baked light (at most)
 UPPER_BODY_LIGHT_FLAT = 0.8            # round 17: how far the upper body's baked light is drawn toward one value
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 COLLAR_GRAIN = 0.13
@@ -668,8 +671,68 @@ bmix = np.clip(bv[:, 3:4], 0, 1)
 gi_ = gold['I']
 gy_ = gold['POSITION'][gi_][:, :, 1]
 ub_t = (gy_.max(1) < float(g['band_top']) - 0.38) & (gy_.min(1) > UPPER_BODY_FROM_Y)
+# round 17 (no patchy noise on the chest): the upper body's baked light lay on small islands between other parts' islands too (stepped patches on
+# the chest and along the arms, in clay as well). Its islands are laid as ONE chart on an empty place of the sheets, round the body's upright line
+# by direction and up it by height; the light is drawn toward one value anyway (UPPER_BODY_LIGHT_FLAT), so the chart may be coarse.
+_bt17 = float(g['band_top'])
+_ty = gold['POSITION'][gi_][:, :, 1]
+_nl = _lab.max() + 1
+_ymin_l, _ymax_l = np.full(_nl, 9.0), np.full(_nl, -9.0)
+np.minimum.at(_ymin_l, _tl, _ty.min(1))
+np.maximum.at(_ymax_l, _tl, _ty.max(1))
+_cnt_l = np.bincount(_tl, minlength=_nl)
+_col_l = (_ymax_l < _bt17 - 0.44) & (_ymin_l > _bt17 - 0.80) & (_cnt_l < 3000)          # the collar's gold bands keep to the collar's own chart
+_ub_l = (np.bincount(_tl[ub_t], minlength=_nl) >= 0.6 * np.maximum(_cnt_l, 1)) & (np.bincount(_tl[ub_t], minlength=_nl) > 0) & ~_ok & ~_col_l
+ub_chart_t = _ub_l[_tl]
+_occ = ndi.binary_dilation(occupancy(prims, 'TEXCOORD_1', LRES, skip={0: ub_chart_t}), iterations=2)
+for _x, _y in cells:
+    _occ[max(_y - 2, 0):_y + CH + 2, max(_x - 2, 0):_x + CW + 2] = True
+_occ[max(HCY - 2, 0):HCY + HCH + 2, max(HCX - 2, 0):HCX + HCW + 2] = True
+for _ in range(12):
+    UBX, UBY, UBW, UBH = empty_rect(_occ)
+    if min(UBW, UBH) >= 20:
+        break
+    _occ[UBY:UBY + UBH, UBX:UBX + UBW] = True
+UB_CHART_ON = bool(max(UBW, UBH) >= 44 and min(UBW, UBH) >= 20 and ub_chart_t.sum() > 0)
+ub_seam_t = np.zeros(len(gi_), bool)
+if UB_CHART_ON:
+    _tallu = UBH > UBW
+    _ul, _us = min(max(UBW, UBH), UB_CHART[0]), min(min(UBW, UBH), UB_CHART[1])
+    UBW, UBH = (_us, _ul) if _tallu else (_ul, _us)
+    _uv17 = np.unique(gi_[ub_chart_t])
+    _Pu = gold['POSITION'].astype(np.float64)
+    _uxc = float(_Pu[_uv17, 0].mean())
+    _thu = np.arctan2(_Pu[:, 2] - float(g['cz']), _Pu[:, 0] - _uxc)                 # 0 straight ahead; the seam lies at his back
+    _ylo17, _yhi17 = max(float(_Pu[_uv17, 1].min()), UPPER_BODY_FROM_Y - 0.05), min(float(_Pu[_uv17, 1].max()), _bt17 - 0.33)     # an island's part beyond the upper body lies on the chart's edge
+    _uu = np.stack([(_thu + np.pi) / (2 * np.pi), np.clip((_yhi17 - _Pu[:, 1]) / (_yhi17 - _ylo17), 0, 1)], 1)
+    if _tallu:
+        _uu = _uu[:, ::-1]
+    ub_old_px = np.clip((gold['TEXCOORD_1'][_uv17] * LRES).astype(int), 0, LRES - 1)
+    ub_old_P = _Pu[_uv17]
+    ub_old_N = gold['NORMAL'][_uv17].astype(np.float64)
+    gold['TEXCOORD_1'][_uv17] = np.stack([(UBX + 2.5 + _uu[_uv17, 0] * (UBW - 5)) / LRES, (UBY + 2.5 + _uu[_uv17, 1] * (UBH - 5)) / LRES], 1).astype(gold['TEXCOORD_1'].dtype)
+    _rad17 = np.stack([_Pu[_uv17, 0] - _uxc, np.zeros(len(_uv17)), _Pu[_uv17, 2] - float(g['cz'])], 1)
+    _rad17 /= np.maximum(np.linalg.norm(_rad17, axis=1, keepdims=True), 1e-9)
+    ub_vout = np.clip((ub_old_N * _rad17).sum(1), 0.05, 1)                         # the skin that faces outward counts most: where an arm lies before the chest they share the chart's texels
+    ub_vpx = gold['TEXCOORD_1'][_uv17].astype(np.float64) * LRES - np.array([UBX, UBY]) - 0.5
+    _tt = _thu[gi_]
+    ub_seam_t = ub_chart_t & ((_tt.max(1) - _tt.min(1)) >= np.pi)                   # the triangles across the seam take no texels of their own
+log['upper_body_light_chart'] = {'on': UB_CHART_ON, 'rect_texels_x_y_w_h': [int(UBX), int(UBY), int(UBW), int(UBH)], 'triangles': int(ub_chart_t.sum()), 'of_upper_body_triangles': int(ub_t.sum()), 'islands': int(_ub_l.sum())}
+print('upper body light chart', log['upper_body_light_chart'])
 others_u = occupancy(prims, 'TEXCOORD_1', LRES, skip={0: ub_t})
-ur, uc, uv_, _ = raster(gold['TEXCOORD_1'], gi_[ub_t], np.concatenate([gold['POSITION'], gold['NORMAL']], 1).astype(np.float32), LRES, expand=1.5, blocked=others_u)
+if UB_CHART_ON:
+    others_u[UBY:UBY + UBH, UBX:UBX + UBW] = False
+ur, uc, uv_, _ = raster(gold['TEXCOORD_1'], gi_[ub_t & ~ub_seam_t], np.concatenate([gold['POSITION'], gold['NORMAL']], 1).astype(np.float32), LRES, expand=1.5, blocked=others_u)
+ub_in = np.zeros(len(ur), bool)
+if UB_CHART_ON:
+    ub_in = (ur >= UBY) & (ur < UBY + UBH) & (uc >= UBX) & (uc < UBX + UBW)
+    _ud17, ub_vnb = cKDTree(ub_old_P).query(uv_[ub_in, :3].astype(np.float64), k=32)     # each texel of the chart takes the old sheets' light at the skin's own points near it that face the same way
+    _un17 = uv_[ub_in, 3:6].astype(np.float64)
+    _un17 /= np.maximum(np.linalg.norm(_un17, axis=1, keepdims=True), 1e-9)
+    ub_vw = np.exp(-0.5 * (_ud17 / 0.05) ** 2) * np.clip((ub_old_N[ub_vnb] * _un17[:, None]).sum(2), 0, 1) ** 2 + 1e-9
+    _um = np.zeros((UBH, UBW), bool)
+    _um[ur[ub_in] - UBY, uc[ub_in] - UBX] = True
+    _ufill = ndi.distance_transform_edt(~_um, return_distances=False, return_indices=True)
 uN = uv_[:, 3:6].astype(np.float64)
 uN /= np.maximum(np.linalg.norm(uN, axis=1, keepdims=True), 1e-9)
 ud, unb = cKDTree(uv_[:, :3].astype(np.float64)).query(uv_[:, :3].astype(np.float64), k=96)
@@ -806,12 +869,59 @@ alb[er_, ec_, :3] = np.clip(stone_a[er_, ec_] + (1 - ws_) * gold_img[er_, ec_], 
 orm[er_, ec_, :3] = np.clip(ws_ * np.array((235, COLLAR_STONE_ROUGH8, 0))[None] + (1 - ws_) * np.array(coll_gold_orm)[None], 0, 255).astype(np.uint8)
 log['collar_edges'] = {'texels_shared_by_cover': int(len(er_))}
 log['collar_paint'] = {'stone_texels': int(n_coll_tex), 'gold_texels': int(len(r_)), 'gold_srgb8': gold_aged.tolist()}
-cr_, cc_, cP_ = [], [], []
+# round 17 (the collar's edge stood in dark and light teeth over the shoulders, in clay too): the collar's baked light lay on islands a texel or two
+# wide between other parts' islands, so its texels held other places' light. The collar's islands are laid as ONE chart on an empty place of the
+# sheets (round the neck by direction, across by distance from the neck's line), and its light is laid there anew from the old sheets, evened.
+_occ = ndi.binary_dilation(occupancy(prims, 'TEXCOORD_1', LRES, skip={k_: m_ for k_, m_ in col_parts}), iterations=2)
+for _x, _y in cells:
+    _occ[max(_y - 2, 0):_y + CH + 2, max(_x - 2, 0):_x + CW + 2] = True
+_occ[max(HCY - 2, 0):HCY + HCH + 2, max(HCX - 2, 0):HCX + HCW + 2] = True
+if UB_CHART_ON:
+    _occ[max(UBY - 2, 0):UBY + UBH + 2, max(UBX - 2, 0):UBX + UBW + 2] = True
+for _ in range(12):
+    CCX, CCY, CCW, CCH = empty_rect(_occ)
+    if min(CCW, CCH) >= 14:
+        break
+    _occ[CCY:CCY + CCH, CCX:CCX + CCW] = True
+assert max(CCW, CCH) >= 48 and min(CCW, CCH) >= 14, 'no room on the light sheets for the collar\'s chart'
+_tall = CCH > CCW
+_cl, _cs = min(max(CCW, CCH), COLLAR_CHART[0]), min(min(CCW, CCH), COLLAR_CHART[1])
+CCW, CCH = (_cs, _cl) if _tall else (_cl, _cs)
+_ax = np.concatenate([prims[k_]['POSITION'][np.unique(prims[k_]['I'][m_])] for k_, m_ in col_parts]).astype(np.float64)
+_axc = np.array([_ax[:, 0].mean(), float(g['cz'])])
+_rr = np.hypot(_ax[:, 0] - _axc[0], _ax[:, 2] - _axc[1])
+_rlo, _rhi = float(_rr.min()), float(_rr.max())
+col_old_px, col_old_P, col_light_parts = [], [], []
 for k_, m_ in col_parts:
+    _I2 = prims[k_]['I'][m_]
+    _v2 = np.unique(_I2)
+    _Pk = prims[k_]['POSITION'].astype(np.float64)
+    col_old_px.append(np.clip((prims[k_]['TEXCOORD_1'][_v2] * LRES).astype(int), 0, LRES - 1))
+    col_old_P.append(_Pk[_v2])
+    _thk = np.arctan2(_Pk[:, 2] - _axc[1], _Pk[:, 0] - _axc[0])               # 0 straight ahead; the chart's seam lies at his back
+    _uk = np.stack([(_thk + np.pi) / (2 * np.pi), (np.hypot(_Pk[:, 0] - _axc[0], _Pk[:, 2] - _axc[1]) - _rlo) / (_rhi - _rlo)], 1)
+    if _tall:
+        _uk = _uk[:, ::-1]
+    prims[k_]['TEXCOORD_1'][_v2] = np.stack([(CCX + 2.5 + _uk[_v2, 0] * (CCW - 5)) / LRES, (CCY + 2.5 + _uk[_v2, 1] * (CCH - 5)) / LRES], 1).astype(prims[k_]['TEXCOORD_1'].dtype)
+    _tht = _thk[prims[k_]['I']]
+    col_light_parts.append((k_, m_ & ((_tht.max(1) - _tht.min(1)) < np.pi)))       # the triangles across the seam (at his back) take no texels of their own
+col_old_px, col_old_P = np.concatenate(col_old_px), np.concatenate(col_old_P)
+log['collar_light_chart'] = {'rect_texels_x_y_w_h': [int(CCX), int(CCY), int(CCW), int(CCH)], 'vertices': int(len(col_old_P)), 'on_its_side': bool(_tall)}
+print('collar light chart', log['collar_light_chart'])
+cr_, cc_, cP_ = [], [], []
+for k_, m_ in col_light_parts:
     oth = occupancy(prims, 'TEXCOORD_1', LRES, skip={k_: m_})
+    oth[CCY:CCY + CCH, CCX:CCX + CCW] = False
     r_, c_, P_, _ = raster(prims[k_]['TEXCOORD_1'], prims[k_]['I'][m_], prims[k_]['POSITION'].astype(np.float32), LRES, expand=1.5, blocked=oth)
     cr_.append(r_), cc_.append(c_), cP_.append(P_[:, :3])
 colr, colc, colP = np.concatenate(cr_), np.concatenate(cc_), np.concatenate(cP_).astype(np.float64)
+_cin = (colr >= CCY) & (colr < CCY + CCH) & (colc >= CCX) & (colc < CCX + CCW)
+colr, colc, colP = colr[_cin], colc[_cin], colP[_cin]
+_cvd, col_vnb = cKDTree(col_old_P).query(colP, k=48)                          # each texel of the chart takes the old sheets' light at the collar's own points near it
+col_vw = np.exp(-0.5 * (_cvd / 0.06) ** 2) + 1e-9
+_cm = np.zeros((CCH, CCW), bool)
+_cm[colr - CCY, colc - CCX] = True
+_cfill = ndi.distance_transform_edt(~_cm, return_distances=False, return_indices=True)
 cd_, col_nb = cKDTree(colP).query(colP, k=min(120, len(colP)))
 col_w = np.exp(-0.5 * (cd_ / 0.07) ** 2)
 col_w /= col_w.sum(1, keepdims=True)
@@ -860,18 +970,38 @@ for sh in sheets['sheets']:
     lid_l = near_l.mean(1) if len(lid_nb) else np.zeros((0, 3))           # the plain mean: the brighter half made each lid a pale oval, an open eye again
     img[lidr, lidc] = rgbm_encode(lid_l, meta['range'])
     # the collar lies on the chest and the shoulders now; it was baked as a cone standing off them, and its triangles held that cone's light in patches
-    cown = lin[colr, colc]
+    _cvl = lin[col_old_px[:, 1], col_old_px[:, 0]]
+    _lit = (_cvl.sum(1) >= 0.5 * np.median(_cvl.sum(1))).astype(np.float64)       # points whose old texel held bare ground or a dark far place are left out
+    _w = col_vw * _lit[col_vnb]
+    cown = (_cvl[col_vnb] * _w[..., None]).sum(1) / np.maximum(_w.sum(1, keepdims=True), 1e-9)
     cref = (cown[col_nb] * col_w[..., None]).sum(1)
     img[colr, colc] = rgbm_encode(cref, meta['range'])      # round 15: the mean only (what was kept of each triangle's own light stood as saw teeth)
     own = lin[br, bc]
     cloth = (lin[rr, rc][bnb] * bwt[..., None]).sum(1)
     bare_log.append({'sheet': sh['file'], 'was': own[bmix[:, 0] > 0.9].mean(0).round(4).tolist(), 'cloth': cloth[bmix[:, 0] > 0.9].mean(0).round(4).tolist()})
     img[br, bc] = rgbm_encode(own * (1 - bmix) + cloth * bmix, meta['range'])
-    lin_u = rgbm_decode(img, meta['range'])[ur, uc]
+    _lin17 = rgbm_decode(img, meta['range'])
+    lin_u = _lin17[ur, uc]
+    if UB_CHART_ON:
+        _uvl = _lin17[ub_old_px[:, 1], ub_old_px[:, 0]]
+        _ulit = (_uvl.sum(1) >= 0.35 * np.median(_uvl.sum(1))).astype(np.float64)      # points whose old texel held bare ground or a dark far place are left out
+        _wv = _ulit * ub_vout
+        _c0, _r0 = np.clip(np.round(ub_vpx[:, 0]).astype(int), 0, UBW - 1), np.clip(np.round(ub_vpx[:, 1]).astype(int), 0, UBH - 1)
+        _num, _den = np.zeros((UBH, UBW, 3)), np.zeros((UBH, UBW))
+        np.add.at(_num, (_r0, _c0), _uvl * _wv[:, None])
+        np.add.at(_den, (_r0, _c0), _wv)
+        _numw, _denw = ndi.gaussian_filter(_num, (4 * UB_CHART_SOFT, 4 * UB_CHART_SOFT, 0), mode='nearest'), ndi.gaussian_filter(_den, 4 * UB_CHART_SOFT, mode='nearest')
+        _num, _den = ndi.gaussian_filter(_num, (UB_CHART_SOFT, UB_CHART_SOFT, 0), mode='nearest'), ndi.gaussian_filter(_den, UB_CHART_SOFT, mode='nearest')
+        ub_grid = (_num + 0.02 * _numw) / np.maximum(_den + 0.02 * _denw, 1e-12)[..., None]      # the chart's light by its own place alone: every part that shares a texel shares one light; far from any point the wide mean takes over, with no edge
+        lin_u[ub_in] = ub_grid[ur[ub_in] - UBY, uc[ub_in] - UBX]
     up_ev = (lin_u[unb] * uw[..., None]).sum(1)
     up_flat = np.median(up_ev[up_ev.sum(1) >= np.median(up_ev.sum(1))], 0)[None]     # round 17: the chest's patchy noise was texels shared by small islands of far places; the upper body's light is drawn toward one value (its lit half's median), so a shared texel holds near the same light for both
     img[ur, uc] = rgbm_encode((1 - UPPER_BODY_LIGHT_FLAT) * up_ev + UPPER_BODY_LIGHT_FLAT * up_flat, meta['range'])
+    if UB_CHART_ON:
+        img[UBY:UBY + UBH, UBX:UBX + UBW] = rgbm_encode(((1 - UPPER_BODY_LIGHT_FLAT) * ub_grid + UPPER_BODY_LIGHT_FLAT * up_flat[None]).reshape(-1, 3), meta['range']).reshape(UBH, UBW, 4)          # the chart's whole place holds light
     img[colr, colc] = rgbm_encode((1 - UPPER_BODY_LIGHT_FLAT) * cref + UPPER_BODY_LIGHT_FLAT * up_flat, meta['range'])
+    _sub = img[CCY:CCY + CCH, CCX:CCX + CCW]
+    img[CCY:CCY + CCH, CCX:CCX + CCW] = _sub[_cfill[0], _cfill[1]]              # the chart's whole place holds light
     img[lr, lc] = rgbm_encode(leaf, meta['range'])
     img[rr, rc] = rgbm_encode(rob, meta['range'])
     Image.fromarray(img, 'RGBA').save(OUT + '/' + sh['file'], compress_level=9)
