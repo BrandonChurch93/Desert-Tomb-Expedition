@@ -536,7 +536,7 @@ export async function loadGalleryArchitecture(
     byPart.set(p.part, list);
   }
 
-  await Promise.all(
+  const builtMeshes = await Promise.all(
     [...byPart.entries()].map(async ([partName, placings]) => {
       const def = placement.parts[partName];
       if (!def) throw new Error(`gallery architecture: no part ${partName}`);
@@ -674,10 +674,13 @@ export async function loadGalleryArchitecture(
         placings: placings.map((p) => p.id),
       };
       triangles += def.triangles * placings.length;
-      meshes.push(mesh);
-      group.add(mesh);
+      return mesh;
     }),
   );
+  for (const mesh of builtMeshes) {
+    meshes.push(mesh);
+    group.add(mesh);
+  }
 
   if (opening) {
     group.add(opening.group);
