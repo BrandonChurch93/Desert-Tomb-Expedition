@@ -320,10 +320,15 @@ def main():
     for ob in templates.values():
         bpy.data.objects.remove(ob, do_unlink=True)
 
-    bpy.ops.object.select_all(action="DESELECT")
+    # Exclude torch & torch_holder bowls from HallBake so they never self-occlude their own flame!
+    shadow_bake_objs = [ob for ob in bake_objs if not (ob.name.endswith("_torch") or ob.name.endswith("_torch_holder"))]
     for ob in bake_objs:
+        if ob not in shadow_bake_objs:
+            bpy.data.objects.remove(ob, do_unlink=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    for ob in shadow_bake_objs:
         ob.select_set(True)
-    bpy.context.view_layer.objects.active = bake_objs[0]
+    bpy.context.view_layer.objects.active = shadow_bake_objs[0]
     bpy.ops.object.join()
     hall = bpy.context.view_layer.objects.active
     hall.name = "HallBake"
