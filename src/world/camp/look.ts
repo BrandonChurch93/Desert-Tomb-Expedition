@@ -112,7 +112,7 @@ export const CAMP_LOOK = {
   // round 15 (the lead: "orange streaks fan out ... over the whole upper frame, with a large white bloom; washed and
   // flat"): the shafts are pale gold, not orange ('#ff8c40' -> '#ffbe88'), and under half as strong (1.1 -> 0.45)
   // (the glow keeps a warm gold: with '#ffbe88' the upper half stood 3.3 C* under S01's and the air round the sun 8.7 under)
-  glare: { distanceM: 150, radiusM: 170, rayRadiusM: 340, color: '#ffa55c', strength: 1.0, rayCount: 44, rayStrength: 0.45, veil: 0.07, hazeColor: '#b08856', hazeDistanceM: 80 },
+  glare: { distanceM: 150, radiusM: 170, rayRadiusM: 340, color: '#ffa052', strength: 1.0, rayCount: 44, rayStrength: 0.45, veil: 0.07, hazeColor: '#b08856', hazeDistanceM: 80 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   // round 9: wider (softer shadow edges; S01's are soft)
   // round 11: clearer shadow edges (4.0 -> 2.2)

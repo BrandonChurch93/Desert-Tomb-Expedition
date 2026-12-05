@@ -21,6 +21,7 @@ import {
   CAMP_BUDGET,
   CAMP_DEFAULT_SEED,
   CAMP_LIGHT_SPEC,
+  CAMP_MAP_TABLE,
   CAMP_OIL_LAMP,
   CAMP_OPEN_CRATE,
   CAMP_TENT,
@@ -120,6 +121,24 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 15, the lead: "the table's legs are dark red"; they measured 28.1 light, a* 19.2 against S01's 36.9 and 14.9)
   // lighter and less red
   materials.tableWood.color.multiply(new THREE.Color().setRGB(1.05, 1.02, 0.98));
+  {
+    // (round 15) the top stands in the sun and holds; the legs and stretchers under it stand in its shade and measured
+    // 30.7 light, a* 17.2 against S01's 36.9 and 14.9: under the top the wood is lighter and greyer. Walk and stills alike.
+    const underTopY = (CAMP_MAP_TABLE.centre[1] + CAMP_MAP_TABLE.size[1] * 0.5 - 0.05).toFixed(3);
+    materials.tableWood.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying float vCampTableY;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCampTableY = (modelMatrix * vec4(transformed, 1.0)).y;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vCampTableY;')
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          diffuseColor.rgb *= mix(vec3(1.3, 1.52, 1.85), vec3(1.0), smoothstep(${underTopY} - 0.03, ${underTopY}, vCampTableY));`,
+        );
+    };
+    materials.tableWood.customProgramCacheKey = () => 'camp_table_wood_legs_v2';
+  }
   // Crate and pole wood: sun-bleached grey-brown as in `S01` (the seeded plank texture alone reads orange in this light).
   // (round 5) warm worn wood: the boards' own grain shows in the crates' shaded sides (round 4's cool grey read as dark stripes)
   // (round 7) grey-brown weathered boards, as S01 has them (round 5's warm tint read orange in the shade)
