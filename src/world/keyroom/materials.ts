@@ -8,6 +8,24 @@ import { createTorchPlumeMaterials } from '../shared/softFlames';
 import type { KeyroomTextureAtlas } from './textures';
 import { KEYROOM_LOOK, KEYROOM_LOOK_COBWEB_LINEAR, KEYROOM_LOOK_FIRE_LINEAR } from './look';
 
+/**
+ * The room's motes and hanging dust are drawn for a walker in or at the room: each fades with its distance from
+ * the eye (KEYROOM_LOOK.moteFadeM) and is gone past the far figure, so none shows as a bright speck through the
+ * doorway from the bridge (the lead's note in look round 4). The soft round mote of shared/softMotes.ts is kept.
+ */
+function fadeWithDistance<T extends THREE.Material>(material: T, key: string): T {
+  const before = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer): void => {
+    before.call(material, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>\n\tdiffuseColor.a *= 1.0 - smoothstep(${KEYROOM_LOOK.moteFadeM[0].toFixed(2)}, ${KEYROOM_LOOK.moteFadeM[1].toFixed(2)}, 1.0 / gl_FragCoord.w);`,
+    );
+  };
+  material.customProgramCacheKey = (): string => key;
+  return material;
+}
+
 export interface KeyroomMaterials {
   readonly sandstoneFloor: THREE.MeshStandardMaterial;
   readonly sandstoneWall: THREE.MeshStandardMaterial;
@@ -182,7 +200,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     }),
   );
 
-  const dustMote = softenMoteMaterial(
+  const dustMote = fadeWithDistance(softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'keyroom_dust_mote',
       color: KEYROOM_LOOK.moteColor,
@@ -190,7 +208,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
       opacity: KEYROOM_LOOK.moteOpacity,
       depthWrite: false,
     }),
-  );
+  ), 'keyroom_soft_mote_far1');
 
   // Hanging dust in the torch's light: soft additive puffs in a share of the fire's own colour
   const doorHaze = softenMoteMaterial(

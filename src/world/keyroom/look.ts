@@ -30,7 +30,7 @@ export const KEYROOM_LOOK = {
   /** Cool grey-tan over the Blender-made ochre stone, so firelit stone reads pale gold as in S07, not orange. */
   stoneTint: 0x9aa0cc,
   /** The bottom of the joints between the walls' facing blocks: dark. */
-  jointTint: 0x3a3228,
+  jointTint: 0x5a4a38,
   /** Dust lying in the floor's joints (S07): paler than the flags. */
   floorDustTint: 0x6e604a,
   /** Grey clay stills: the two fires' light, white, at this share of full (so the form reads and nothing burns out). */
@@ -38,10 +38,10 @@ export const KEYROOM_LOOK = {
   /** The shelf under the gear recess: sooty stone. */
   shelfTint: 0x8a90b8,
   /** Round 3: the slab's stone is drawn now (see index.ts); S07's slab is darker than the walls. */
-  slabTint: 0x566478,
+  slabTint: 0x485466,
   /** The two slab doors: a shade under the walls, so a shut door reads as a door. */
-  doorTint: 0x4c4a50,
-  pedestalTint: 0xa2a6ca,
+  doorTint: 0x6c6866,
+  pedestalTint: 0x8c90b0,
   /** The lead's ruling of 7:07 PM, Dec 4: S07's key spans nearly half the pedestal's top (the layout's 0.36 m is two fifths). */
   keyScale: 1.2,
   /** Dark sea-green over the bronze sheet for the spikes, the key and the gears made in code. */
@@ -55,14 +55,14 @@ export const KEYROOM_LOOK = {
   flameScale: 2.3,
   /** Hanging dust before the far door: number of soft puffs, the opacity of one, and the share of the fire colour. */
   doorHazePuffs: 34,
-  doorHazeOpacity: 0.02,
+  doorHazeOpacity: 0.034,
   doorHazeShare: 0.6,
   /** Lift (linear RGB) on the baked dark bronze of the key and the gear pair, toward S07's lit green crust. */
   heroPatinaLift: [1.3, 1.5, 1.2] as readonly [number, number, number],
   /** The same for the key alone: S07 shows it the brightest green thing in the room. */
-  keyPatinaLift: [1.2, 1.7, 1.5] as readonly [number, number, number],
+  keyPatinaLift: [0.8, 1.0, 0.9] as readonly [number, number, number],
   /** The floor and the fixed ceiling of the shell (its slab stone): S07's floor is dark brown flagstone. */
-  floorTint: 0x8e8e8a,
+  floorTint: 0xa4a8b6,
   /**
    * Where a torch's light sits in its own fire: out from the wall and up from the head (m). It stays below the
    * slab's underside at rest (-1.2): 0.16 m up it stood above that plane and the underside and the spikes went black.
@@ -76,7 +76,7 @@ export const KEYROOM_LOOK = {
    * How fast the torches' light falls with distance (the power of the distance; 2 is a bare point) and where it
    * ends (m). S07's room is bright by its two flames and dark a few steps off. No light is added.
    */
-  fireDecay: 2.6,
+  fireDecay: 2.2,
   fireReachM: 7.5,
   /**
    * Look round 3. The two fires' light thrown back by the wall of the way in (its stone stands 0.75 m before the
@@ -98,10 +98,28 @@ export const KEYROOM_LOOK = {
   shaftOpacity: 0.014,
   /** The spikes' bronze (linear RGB over the bronze sheet): bare brown metal, verdigris crust, pale streaks. */
   /** Round 4: dark aged bronze, almost black-green, matt; dull pale verdigris in streaks only (S07). */
-  spikeBronzeLinear: [0.1, 0.075, 0.04] as readonly [number, number, number],
-  spikeVerdigrisLinear: [0.035, 0.085, 0.068] as readonly [number, number, number],
-  spikeStreakLinear: [0.15, 0.26, 0.22] as readonly [number, number, number],
-  spikeRoughness: 0.84,
+  spikeBronzeLinear: [0.07, 0.052, 0.03] as readonly [number, number, number],
+  spikeVerdigrisLinear: [0.026, 0.06, 0.048] as readonly [number, number, number],
+  spikeStreakLinear: [0.09, 0.15, 0.13] as readonly [number, number, number],
+  spikeRoughness: 0.95,
+  /**
+   * Look round 4. The bank of spikes stops the fires' light as a thing in the room does (the scene draws no shadow
+   * maps): the dense part of the bank is taken as a box under the slab (this deep, set in this far from the
+   * slab's edges) and a fire's light falls by exp(-density x the length of its way through the box). No light is
+   * added: it only takes away, and with both fires out nothing changes.
+   */
+  bankDepthM: 0.4,
+  bankInsetM: 0.2,
+  bankDensityPerM: 2.4,
+  /** The same on the spikes themselves (a spike deep in the bank stands in its neighbours' shadow). */
+  bankSelfDensityPerM: 2.0,
+  /** Bronze behind the left wall's face (the gears in their recess) keeps this share of the fires' light. */
+  bronzeRecessShare: 0.55,
+  /**
+   * The room's motes and hanging dust are drawn for a walker in or at the room: they fade between these two
+   * distances from the eye (m), so none shows as a speck through the doorway from the bridge (the lead's note).
+   */
+  moteFadeM: [6.0, 8.5] as readonly [number, number],
   /** Look round 3: the gears' crust beside the spikes' (S07's gears are a paler, greyer green in the fire). */
   gearCrustLift: [1.6, 1.6, 1.9] as readonly [number, number, number],
   /**
@@ -406,18 +424,30 @@ const float KR_BOUNCE_DY = ${(KEYROOM_BOUNDS.height / 2).toFixed(3)};
 const float KR_RECESS_X = ${KEYROOM_GEAR_RECESS.innerWallX.toFixed(3)};
 const vec2 KR_RECESS_Z = vec2(${KEYROOM_GEAR_RECESS.openingZMin.toFixed(3)}, ${KEYROOM_GEAR_RECESS.openingZMax.toFixed(3)});
 const vec2 KR_RECESS_Y = vec2(${KEYROOM_GEAR_RECESS.sillY.toFixed(3)}, ${KEYROOM_GEAR_RECESS.topY.toFixed(3)});
+const float KR_BANK_DEPTH = ${KEYROOM_LOOK.bankDepthM.toFixed(3)};
+const float KR_BANK_INSET = ${KEYROOM_LOOK.bankInsetM.toFixed(3)};
+const float KR_BANK_DENSITY = ${KEYROOM_LOOK.bankDensityPerM.toFixed(3)};
 const float KR_FIRE_BODY2 = ${(KEYROOM_LOOK.fireBodyRadiusM * KEYROOM_LOOK.fireBodyRadiusM).toFixed(4)};
-float krInSlab(vec3 p, vec3 q) {
+float krBoxLen(vec3 p, vec3 q, vec3 bmin, vec3 bmax) {
   vec3 d = q - p;
   vec3 s = mix(vec3(-1.0), vec3(1.0), step(vec3(0.0), d));
   vec3 dd = s * max(abs(d), vec3(1e-5));
-  vec3 t0 = (krSlabMin - p) / dd;
-  vec3 t1 = (krSlabMax - p) / dd;
+  vec3 t0 = (bmin - p) / dd;
+  vec3 t1 = (bmax - p) / dd;
   vec3 tn = min(t0, t1);
   vec3 tf = max(t0, t1);
   float a = max(max(tn.x, tn.y), max(tn.z, 0.0));
   float b = min(min(tf.x, tf.y), min(tf.z, 1.0));
   return max(b - a, 0.0) * length(d);
+}
+float krInSlab(vec3 p, vec3 q) {
+  return krBoxLen(p, q, krSlabMin, krSlabMax);
+}
+// what the bank of spikes under the slab lets by of light on its way from q to p (0..1)
+float krBank(vec3 p, vec3 q) {
+  vec3 bmin = vec3(krSlabMin.x + KR_BANK_INSET, krSlabMin.y - KR_BANK_DEPTH, krSlabMin.z + KR_BANK_INSET);
+  vec3 bmax = vec3(krSlabMax.x - KR_BANK_INSET, krSlabMin.y, krSlabMax.z - KR_BANK_INSET);
+  return exp(-KR_BANK_DENSITY * krBoxLen(p, q, bmin, bmax));
 }
 float krHash(vec3 p) {
   p = fract(p * vec3(0.1031, 0.1030, 0.0973));
@@ -466,7 +496,7 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
   for (int i = 0; i < 6; i++) {
     vec3 q = vec3(KR_BOUNCE_X0 + KR_BOUNCE_DX * float(i / 2), KR_BOUNCE_Y0 + KR_BOUNCE_DY * float(i - 2 * (i / 2)), KR_BOUNCE_Z);
     // what the two fires throw on this patch (zero with both out), and what of it the slab and the recess let by
-    float e = (krWallLit(fireA, q) + krWallLit(fireB, q)) * (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, q))) * krRecess(vKrWorld, q);
+    float e = (krWallLit(fireA, q) + krWallLit(fireB, q)) * (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, q))) * krRecess(vKrWorld, q) * krBank(vKrWorld, q);
     vec3 v = q - vKrWorld;
     float vv = max(dot(v, v), 1e-6);
     vec3 l = v * inversesqrt(vv);
@@ -482,7 +512,7 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
   float d = sqrt(d2);
   float fall = 1.0 / max(pow(d, KR_FIRE_DECAY), 0.01);
   float edge = clamp(1.0 - pow(d / KR_FIRE_REACH, 4.0), 0.0, 1.0);
-  keep = (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, fire.xyz))) * (d2 / (d2 + KR_FIRE_BODY2)) * krRecess(vKrWorld, fire.xyz);
+  keep = (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, fire.xyz))) * (d2 / (d2 + KR_FIRE_BODY2)) * krRecess(vKrWorld, fire.xyz) * krBank(vKrWorld, fire.xyz);
   return fire.w * clamp(dot(nW, l) / d, 0.0, 1.0) * fall * edge * edge;
 }`,
       )
@@ -535,6 +565,115 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn9';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn10';
+  material.needsUpdate = true;
+}
+
+/**
+ * Look round 4. The fires' light on the room's bronze (the spikes, the gears, the key's rays), in the metal's own
+ * shader: the renderer's point lights know no shadow and no size of fire, so every spike stood fully lit as if
+ * alone and the ones by a torch burned white. Here the two fires' light on the metal falls by what the bank of
+ * spikes stops (the way to each fire through the bank, seen from above), by the fire's own body, and behind the
+ * left wall's face (the recess). Nothing is added; with both fires out nothing changes.
+ */
+export function addBronzeShade(material: THREE.Material, u: KeyroomSlabShade): void {
+  if (!(material instanceof THREE.MeshStandardMaterial)) return;
+  const before = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer): void => {
+    before.call(material, shader, renderer);
+    shader.uniforms.krSlabMin = u.krSlabMin;
+    shader.uniforms.krSlabMax = u.krSlabMax;
+    shader.uniforms.krFireA = u.krFireA;
+    shader.uniforms.krFireB = u.krFireB;
+    shader.uniforms.krFireColor = u.krFireColor;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vKrBronzeW;')
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+	vec4 krBw = vec4(transformed, 1.0);
+	#ifdef USE_INSTANCING
+		krBw = instanceMatrix * krBw;
+	#endif
+	vKrBronzeW = (modelMatrix * krBw).xyz;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vKrBronzeW;
+uniform vec3 krSlabMin;
+uniform vec3 krSlabMax;
+uniform vec4 krFireA;
+uniform vec4 krFireB;
+uniform vec3 krFireColor;
+const float KR_BOUNCE_Z = ${KEYROOM_BOUNDS.max[2].toFixed(3)};
+const float KR_BOUNCE_SHARE = ${((KEYROOM_LOOK.wallBounceReflectance * (KEYROOM_BOUNDS.width / 3) * (KEYROOM_BOUNDS.height / 2)) / Math.PI).toFixed(4)};
+const float KR_BOUNCE_X0 = ${(KEYROOM_BOUNDS.min[0] + KEYROOM_BOUNDS.width / 6).toFixed(3)};
+const float KR_BOUNCE_DX = ${(KEYROOM_BOUNDS.width / 3).toFixed(3)};
+const float KR_BOUNCE_Y0 = ${(KEYROOM_BOUNDS.floorLevel + KEYROOM_BOUNDS.height / 4).toFixed(3)};
+const float KR_BOUNCE_DY = ${(KEYROOM_BOUNDS.height / 2).toFixed(3)};
+// what the bank lets by of light on its way from the point q to this point of the metal (0..1), seen from above
+float krBankWay(vec3 q) {
+  vec2 bmin = krSlabMin.xz + vec2(${KEYROOM_LOOK.bankInsetM.toFixed(3)});
+  vec2 bmax = krSlabMax.xz - vec2(${KEYROOM_LOOK.bankInsetM.toFixed(3)});
+  vec2 d = q.xz - vKrBronzeW.xz;
+  vec2 s = mix(vec2(-1.0), vec2(1.0), step(vec2(0.0), d));
+  vec2 dd = s * max(abs(d), vec2(1e-5));
+  vec2 t0 = (bmin - vKrBronzeW.xz) / dd;
+  vec2 t1 = (bmax - vKrBronzeW.xz) / dd;
+  vec2 tn = min(t0, t1);
+  vec2 tf = max(t0, t1);
+  float chord = max(min(min(tf.x, tf.y), 1.0) - max(max(tn.x, tn.y), 0.0), 0.0) * length(d);
+  // only metal at the bank's own height stands in the bank
+  float inBank = smoothstep(krSlabMin.y - 0.85, krSlabMin.y - 0.7, vKrBronzeW.y);
+  return exp(-${KEYROOM_LOOK.bankSelfDensityPerM.toFixed(3)} * chord * inBank);
+}
+// what arrives of one fire's light at this point of the metal (0..1), and in w how strong that fire is here
+float krBronzeKeep(vec4 fire, out float w) {
+  vec3 l = fire.xyz - vKrBronzeW;
+  float d2 = max(dot(l, l), 1e-4);
+  w = fire.w / pow(d2, ${(KEYROOM_LOOK.fireDecay / 2).toFixed(3)});
+  return krBankWay(fire.xyz) * (d2 / (d2 + ${(KEYROOM_LOOK.fireBodyRadiusM * KEYROOM_LOOK.fireBodyRadiusM).toFixed(4)}));
+}
+// the two fires' light thrown back by the wall of the way in, on the metal: the stone's own working
+// (krWallBounce in addSlabShade: the same six patches, the same share), less what the bank stops
+float krWallLit(vec4 fire, vec3 q) {
+  vec3 f = q - fire.xyz;
+  float ff = max(dot(f, f), 0.09);
+  return fire.w * clamp(f.z * inversesqrt(ff), 0.0, 1.0) / ff;
+}
+float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
+  float sum = 0.0;
+  for (int i = 0; i < 6; i++) {
+    vec3 q = vec3(KR_BOUNCE_X0 + KR_BOUNCE_DX * float(i / 2), KR_BOUNCE_Y0 + KR_BOUNCE_DY * float(i - 2 * (i / 2)), KR_BOUNCE_Z);
+    float e = (krWallLit(fireA, q) + krWallLit(fireB, q)) * krBankWay(q);
+    vec3 v = q - vKrBronzeW;
+    float vv = max(dot(v, v), 1e-6);
+    vec3 l = v * inversesqrt(vv);
+    sum += e * clamp(l.z, 0.0, 1.0) * clamp(dot(nW, l), 0.0, 1.0) / max(vv, 0.36);
+  }
+  return sum * KR_BOUNCE_SHARE;
+}`,
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+	{
+		float krWa;
+		float krWb;
+		float krKa = krBronzeKeep(krFireA, krWa);
+		float krKb = krBronzeKeep(krFireB, krWb);
+		float krK = (krKa * krWa + krKb * krWb) / max(krWa + krWb, 1e-6);
+		float krIn = mix(${KEYROOM_LOOK.bronzeRecessShare.toFixed(3)}, 1.0, smoothstep(${(KEYROOM_GEAR_RECESS.innerWallX - 0.14).toFixed(3)}, ${(KEYROOM_GEAR_RECESS.innerWallX + 0.02).toFixed(3)}, vKrBronzeW.x));
+		krK *= krIn;
+		reflectedLight.directDiffuse *= krK;
+		reflectedLight.directSpecular *= krK;
+		vec3 krNw = inverseTransformDirection(normal, viewMatrix);
+		reflectedLight.indirectDiffuse += krFireColor * krWallBounce(krFireA, krFireB, krNw) * krIn * BRDF_Lambert(material.diffuseColor);
+	}`,
+      );
+  };
+  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_2';
   material.needsUpdate = true;
 }

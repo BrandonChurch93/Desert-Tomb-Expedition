@@ -35,7 +35,7 @@ export const KEYROOM_FORMS = {
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0.004,
     /** Half the width of a joint, least and most (m): joints are uneven. */
-    jointHalfM: [0.003, 0.007] as readonly [number, number],
+    jointHalfM: [0.002, 0.005] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.006,
     /** Width of the worn band along a block's edges, least and most (m). */
@@ -586,7 +586,7 @@ export function createThinSpikeParts(radialSegments: number): Array<{ geometry: 
   return [
     // look round 4: a small dark collar (a short flare at the slab) and one straight taper; 4 triangles a side
     // S07's spikes: a straight shank that narrows a little, then a drawn point over the lower two fifths
-    { geometry: new THREE.CylinderGeometry(root * 1.3, root * 1.02, 0.04, seg, 1, true), matrix: at(-0.02) },
+    { geometry: new THREE.CylinderGeometry(root * 1.14, root * 1.1, 0.04, seg, 1, true), matrix: at(-0.02) },
     { geometry: new THREE.CylinderGeometry(root, root * 0.8, 0.52, seg, 1, true), matrix: at(-0.3) },
     { geometry: new THREE.CylinderGeometry(root * 0.8, 0.0006, 0.44, seg, 1, true), matrix: at(-0.78) },
   ];

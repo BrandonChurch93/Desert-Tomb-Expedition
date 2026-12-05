@@ -742,7 +742,7 @@ export function buildKeyroomGeometry(
       for (let c = 0; c < 3; c++) {
         const base = brown[c] + (green[c] - brown[c]) * crust;
         // the collar at the slab: small and dark (look round 4)
-        col[i * 3 + c] = (base + (pale[c] - base) * Math.min(1, streak) * crust) * (y > -0.042 ? 0.35 : 1);
+        col[i * 3 + c] = (base + (pale[c] - base) * Math.min(1, streak) * crust) * (y > -0.042 ? 0.3 : 1);
       }
     }
     spikeGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -1265,11 +1265,12 @@ export function buildKeyroomGeometry(
     const isFallingSheet = i < Math.floor(moteCount * 0.65);
     const side = i % 2 === 0 ? -2.08 : 0.88;
     const baseX = isFallingSheet
-      ? side + moteStream.range(-0.12, 0.12)
+      ? side + moteStream.range(-0.02, 0.02)
       : moteStream.range(KEYROOM_BOUNDS.min[0] + 0.25, KEYROOM_BOUNDS.max[0] - 0.25);
     const baseY = moteStream.range(KEYROOM_BOUNDS.floorLevel + 0.15, KEYROOM_BOUNDS.restCeilingLevel - 0.1);
     const baseZ = isFallingSheet
-      ? KEYROOM_SPIKED_CEILING.centerZ + moteStream.range(-1.18, 1.18)
+      ? // look round 4: thin streams from the slab's two ends (two on each side), not a curtain along them
+        KEYROOM_SPIKED_CEILING.centerZ + (i % 4 < 2 ? 0.86 : -0.22) + moteStream.range(-0.02, 0.02)
       : moteStream.range(KEYROOM_BOUNDS.min[2] + 0.25, KEYROOM_BOUNDS.max[2] - 0.25);
 
     dustMoteSeeds.push({

@@ -26,6 +26,7 @@ import {
   addSlabShade,
   applyPatinaLookUnder,
   createSlabShade,
+  addBronzeShade,
   KEYROOM_LOOK,
   KEYROOM_LOOK_FIRE_LINEAR,
   type KeyroomSlabShade,
@@ -142,6 +143,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   // The slab's own shadow in the two fires' light (the scene draws no shadow maps): its box and the fires, each frame
   const slabShade = createSlabShade();
+  // the bronze stands in the bank's shadow and by the fires' bodies as the stone does (look round 4)
+  addBronzeShade(materials.spikeBronze, slabShade);
   const syncSlabShade = (): void => {
     const [sw, sh, sd] = KEYROOM_SPIKED_CEILING.slabSize;
     slabShade.krSlabMin.value.set(KEYROOM_SPIKED_CEILING.centerX - sw / 2, currentCeilingY, KEYROOM_SPIKED_CEILING.centerZ - sd / 2);

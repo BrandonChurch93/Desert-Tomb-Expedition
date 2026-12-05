@@ -15,7 +15,7 @@ import {
   KEYROOM_UNIT,
   type KeyroomTier,
 } from './index';
-import { addSlabShade, KEYROOM_LOOK } from './look';
+import { addBronzeShade, addSlabShade, KEYROOM_LOOK } from './look';
 
 interface LayoutAreaJson {
   id: string;
@@ -215,6 +215,24 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     expect((glsl.match(/indirectDiffuse \+=/g) ?? []).length).toBe(1);
     expect(shader.uniforms.krFireA).toBe(unit.fireShade.krFireA);
     material.dispose();
+
+    // the same on the room's bronze (addBronzeShade): the same working, the same share, the same fires
+    const bronze = new THREE.MeshStandardMaterial();
+    addBronzeShade(bronze, unit.fireShade);
+    const bronzeShader = {
+      uniforms: {} as Record<string, unknown>,
+      vertexShader: THREE.ShaderLib.standard.vertexShader,
+      fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+    };
+    (bronze.onBeforeCompile as unknown as (s: typeof bronzeShader) => void)(bronzeShader);
+    const bronzeGlsl = bronzeShader.fragmentShader;
+    expect(bronzeGlsl).toMatch(/float krWallLit\(vec4 fire, vec3 q\) \{[^}]*return fire\.w \* /);
+    expect(bronzeGlsl).toMatch(/float e = \(krWallLit\(fireA, q\) \+ krWallLit\(fireB, q\)\) \* /);
+    expect(bronzeGlsl).toMatch(/return sum \* KR_BOUNCE_SHARE;/);
+    expect((bronzeGlsl.match(/indirectDiffuse \+=/g) ?? []).length).toBe(1);
+    expect((bronzeGlsl.match(/const float KR_BOUNCE_SHARE = ([0-9.]+);/) ?? [])[1]).toBe((glsl.match(/const float KR_BOUNCE_SHARE = ([0-9.]+);/) ?? [])[1]);
+    expect(bronzeShader.uniforms.krFireA).toBe(unit.fireShade.krFireA);
+    bronze.dispose();
     unit.dispose();
   });
 
