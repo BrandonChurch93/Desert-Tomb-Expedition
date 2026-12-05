@@ -286,12 +286,13 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
       // Measured contact offset so palm & fingers close onto shaft/bar with zero gap and zero interpenetration
       if (pose === 'torch') {
-        // Slight extra inward yaw on the torch grip so wrapped fingers, dark inter-finger gaps, knuckles & nails read cleanly at hands.test
-        group.rotation.y += sgn * 0.11;
+        // Turn left hand inward toward the camera so thumb and wrapped fingers clearly read on the shaft's camera side at hands.test
+        group.rotation.y += sgn * 0.26;
+        group.rotation.z += -sgn * 0.08;
         group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
-        group.position.x += sgn * 0.020;
-        group.position.y += 0.026; // Raise left hand higher on the torch shaft (T-A, Round 7 #4); toolMount & carried light stay untouched
-        group.position.z += -0.016;
+        group.position.x += sgn * 0.017;
+        group.position.y += 0.026; // Raise left hand higher on the torch shaft (T-A); toolMount & carried light stay untouched
+        group.position.z += -0.012;
       } else {
         group.position.x += sgn * 0.016;
         group.position.z += -0.014;

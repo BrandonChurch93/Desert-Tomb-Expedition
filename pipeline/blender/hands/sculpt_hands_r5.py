@@ -384,8 +384,15 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
         w_uh = _gauss((p - ulnar_hollow).length, 0.0095) * dorsal_w
         disp += Vector((0.0, 0.0, -0.0024)) * w_uh
 
-        v.co = p + disp
+        v.co = p + disp * 0.62
 
+    # Gentle Laplacian smoothing pass to eliminate lumpy clay look while keeping clean knuckles, creases & finger gaps
+    bm_s = bmesh.new()
+    bm_s.from_mesh(mesh)
+    bmesh.ops.smooth_vert(bm_s, verts=bm_s.verts, factor=0.45, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bmesh.ops.smooth_vert(bm_s, verts=bm_s.verts, factor=0.35, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bm_s.to_mesh(mesh)
+    bm_s.free()
     mesh.update()
 
     # Clear imported glTF custom split normals so true sculpted normals export

@@ -238,15 +238,15 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
     vein_streak = np.clip((local_lum - lum - 0.015) / 0.08, 0.0, 1.0) * np.clip((ao_arr - 0.55) / 0.25, 0.0, 1.0)
     clean_albedo = albedo * (1.0 - 0.85 * vein_streak[:, :, None]) + local_avg * (0.85 * vein_streak[:, :, None])
 
-    # 1. Tanned warm weathered desert-explorer skin (deeper tanned dermis with lower G so #ffae54 firelight never turns it pale yellow!)
+    # 1. Natural neutral-warm tanned explorer skin (LESS RED than R8 so torchlight reads natural skin, not red-brown clay!)
     c_lum = clean_albedo[:, :, 0] * 0.299 + clean_albedo[:, :, 1] * 0.587 + clean_albedo[:, :, 2] * 0.114
     desat = np.stack([c_lum, c_lum, c_lum], axis=-1)
-    skin = clean_albedo * 0.72 + desat * 0.28
-    skin[:, :, 0] *= 0.76
-    skin[:, :, 1] *= 0.56
-    skin[:, :, 2] *= 0.54
+    skin = clean_albedo * 0.62 + desat * 0.38
+    skin[:, :, 0] *= 0.68
+    skin[:, :, 1] *= 0.64
+    skin[:, :, 2] *= 0.58
 
-    # Multi-scale organic skin-tone breakup (pores, sun-weathered mottling — zero flat plastic color)
+    # Subtle fine pore/skin breakup (reduced coarse mottling so skin reads smooth & organic, not lumpy clay)
     rng = np.random.default_rng(20261207)
     h_sz, w_sz = ao_arr.shape
     coarse_n = rng.uniform(0.0, 1.0, size=(h_sz // 16, w_sz // 16, 1)).astype(np.float32)
@@ -256,26 +256,26 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
     med_n = np.repeat(np.repeat(med_n, 4, axis=0), 4, axis=1)
     med_n = box_blur_2d(med_n, 3)[:, :, 0]
     fine_n = rng.uniform(0.0, 1.0, size=(h_sz, w_sz)).astype(np.float32)
-    mottle = (coarse_n * 0.55 + med_n * 0.30 + fine_n * 0.15) - 0.5
-    skin *= (1.0 + 0.16 * mottle)[:, :, None]
+    mottle = (coarse_n * 0.35 + med_n * 0.35 + fine_n * 0.30) - 0.5
+    skin *= (1.0 + 0.08 * mottle)[:, :, None]
 
-    # 2. Sculpted knuckle/tendon peaks vs deep crease troughs & dark inter-finger gaps from baked cavity & AO
+    # 2. Clean knuckle creases & dark inter-finger gaps from baked cavity & AO
     crease = np.clip((0.49 - cav_arr) / 0.18, 0.0, 1.0)
     ridge = np.clip((cav_arr - 0.52) / 0.20, 0.0, 1.0)
     deep_fold = np.clip((0.82 - ao_arr) / 0.38, 0.0, 1.0)
 
-    # Strong dark shadows in inter-finger gaps, knuckle folds & joint creases (so fingers never fuse into mittens!)
-    grime_w = np.clip(crease * 0.55 + deep_fold * 0.65, 0.0, 0.82)
-    skin *= (1.0 - 0.56 * grime_w)[:, :, None]
+    # Dark shadows strictly in inter-finger gaps & knuckle creases (cleaner, less blotchy)
+    grime_w = np.clip(crease * 0.42 + deep_fold * 0.58, 0.0, 0.76)
+    skin *= (1.0 - 0.48 * grime_w)[:, :, None]
 
-    # Dry limestone dust settled strictly inside recessed creases & knuckle lines (never washing the whole hand pale!)
-    dust_mask = np.clip(crease * 0.62 * (0.65 + 0.35 * med_n) * np.clip((ao_arr - 0.35) / 0.35, 0.0, 1.0), 0.0, 0.42) * valid
-    dust_col = np.array([0.52, 0.44, 0.36], dtype=np.float32)
+    # Fine dry limestone dust settled strictly inside recessed knuckle creases
+    dust_mask = np.clip(crease * 0.52 * (0.65 + 0.35 * med_n) * np.clip((ao_arr - 0.35) / 0.35, 0.0, 1.0), 0.0, 0.34) * valid
+    dust_col = np.array([0.48, 0.43, 0.36], dtype=np.float32)
     skin = skin * (1.0 - dust_mask[:, :, None]) + dust_col[None, None, :] * dust_mask[:, :, None]
 
-    # Warm weathered bony knuckles & extensor tendon crests (never pale yellow!)
-    knuckle_col = np.array([0.54, 0.37, 0.30], dtype=np.float32)
-    knuckle_w = np.clip(ridge * 0.36, 0.0, 0.32) * valid
+    # Natural neutral-tan bony knuckles (less red!)
+    knuckle_col = np.array([0.46, 0.38, 0.32], dtype=np.float32)
+    knuckle_w = np.clip(ridge * 0.24, 0.0, 0.22) * valid
     skin = skin * (1.0 - knuckle_w[:, :, None]) + knuckle_col[None, None, :] * knuckle_w[:, :, None]
 
     # 3. Natural warm-ivory keratin nail plates, dark cuticle grooves & subtle free-edge dust

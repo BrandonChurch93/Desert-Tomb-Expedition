@@ -101,12 +101,12 @@ def make_charred_wood_mat(name="mat_charred_wood"):
     nt.links.new(cracks.outputs["Distance"], crack_ramp.inputs["Fac"])
 
     # Near-black charred hardwood with fine long grain, small dark cracks & worn grip smoothness (T-A)
-    # Scaled for torch's #787878 (0.185 linear) shader tint -> effective linear ~0.0008..0.0055
+    # Scaled for torch's #787878 (0.185 linear) shader tint -> effective linear near-black charcoal
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (0.0045, 0.0036, 0.0028, 1.0)
+    ramp.color_ramp.elements[0].color = (0.0022, 0.0019, 0.0016, 1.0)
     ramp.color_ramp.elements[1].position = 0.84
-    ramp.color_ramp.elements[1].color = (0.028, 0.021, 0.014, 1.0)
+    ramp.color_ramp.elements[1].color = (0.0115, 0.0092, 0.0070, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     # Darken small drying checks into deep charcoal fissures
@@ -144,79 +144,43 @@ def make_charred_wood_mat(name="mat_charred_wood"):
     nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
-    # Combine fine wood grain + delicate small cracks into bump height (no fluted grooves!)
+    # Combine fine wood grain + delicate small cracks into subtle bump height (zero ridges/flutes!)
     bump_mix = nt.nodes.new("ShaderNodeMix")
     bump_mix.data_type = "FLOAT"
-    bump_mix.inputs["Factor"].default_value = 0.42
+    bump_mix.inputs["Factor"].default_value = 0.35
     nt.links.new(noise.outputs["Fac"], bump_mix.inputs["A"])
     nt.links.new(crack_ramp.outputs["Color"], bump_mix.inputs["B"])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.48
-    bump.inputs["Distance"].default_value = 0.0018
+    bump.inputs["Strength"].default_value = 0.18
+    bump.inputs["Distance"].default_value = 0.0008
     nt.links.new(bump_mix.outputs["Result"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
 
 def make_leather_mat(name="mat_leather", gain=1.0):
-    """Darker espresso-umber wound leather grip & lanyard (zero flat red-brown, matches T-A)."""
+    """Smooth worn dark-brown oiled leather grip & lanyard (no coarse Voronoi pebbling, matches T-A)."""
     mat, nt, bsdf = _new_mat(name)
     pos = _obj_coords(nt)
 
     noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 48.0
-    noise.inputs["Detail"].default_value = 9.0
-    noise.inputs["Roughness"].default_value = 0.65
+    noise.inputs["Scale"].default_value = 34.0
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.58
     nt.links.new(pos, noise.inputs["Vector"])
 
-    vor = nt.nodes.new("ShaderNodeTexVoronoi")
-    vor.inputs["Scale"].default_value = 180.0
-    nt.links.new(pos, vor.inputs["Vector"])
+    fine = nt.nodes.new("ShaderNodeTexNoise")
+    fine.inputs["Scale"].default_value = 160.0
+    fine.inputs["Detail"].default_value = 6.0
+    fine.inputs["Roughness"].default_value = 0.60
+    nt.links.new(pos, fine.inputs["Vector"])
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[0].color = (min(1.0, 0.0024 * gain), min(1.0, 0.0014 * gain), min(1.0, 0.0007 * gain), 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.0022 * gain), min(1.0, 0.0013 * gain), min(1.0, 0.0007 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (min(1.0, 0.0072 * gain), min(1.0, 0.0040 * gain), min(1.0, 0.0019 * gain), 1.0)
-    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
-
-    bsdf.inputs["Metallic"].default_value = 0.0
-    r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.78
-    r_map.inputs["To Max"].default_value = 0.92
-    nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
-    nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
-
-    bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.42
-    bump.inputs["Distance"].default_value = 0.0018
-    nt.links.new(vor.outputs["Distance"], bump.inputs["Height"])
-    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
-    return mat
-
-
-def make_tan_leather_mat(name="mat_tan_leather"):
-    """Warm tan saddle-leather hanging strap for pry bar (thick soft edges, matte oiled grain, T-B)."""
-    mat, nt, bsdf = _new_mat(name)
-    pos = _obj_coords(nt)
-
-    noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 42.0
-    noise.inputs["Detail"].default_value = 9.0
-    noise.inputs["Roughness"].default_value = 0.65
-    nt.links.new(pos, noise.inputs["Vector"])
-
-    vor = nt.nodes.new("ShaderNodeTexVoronoi")
-    vor.inputs["Scale"].default_value = 170.0
-    nt.links.new(pos, vor.inputs["Vector"])
-
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.24
-    ramp.color_ramp.elements[0].color = (0.072, 0.032, 0.012, 1.0)
-    ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (0.155, 0.074, 0.028, 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.0064 * gain), min(1.0, 0.0036 * gain), min(1.0, 0.0018 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
@@ -228,70 +192,107 @@ def make_tan_leather_mat(name="mat_tan_leather"):
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.34
-    bump.inputs["Distance"].default_value = 0.0016
-    nt.links.new(vor.outputs["Distance"], bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 0.14
+    bump.inputs["Distance"].default_value = 0.0006
+    nt.links.new(fine.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def make_tan_leather_mat(name="mat_tan_leather"):
+    """Dark tan-brown oiled saddle-leather hanging strap for pry bar (soft matte grain, never bright orange, T-B)."""
+    mat, nt, bsdf = _new_mat(name)
+    pos = _obj_coords(nt)
+
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 36.0
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.58
+    nt.links.new(pos, noise.inputs["Vector"])
+
+    fine = nt.nodes.new("ShaderNodeTexNoise")
+    fine.inputs["Scale"].default_value = 150.0
+    fine.inputs["Detail"].default_value = 5.0
+    nt.links.new(pos, fine.inputs["Vector"])
+
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.24
+    ramp.color_ramp.elements[0].color = (0.036, 0.017, 0.007, 1.0)
+    ramp.color_ramp.elements[1].position = 0.80
+    ramp.color_ramp.elements[1].color = (0.088, 0.044, 0.018, 1.0)
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+
+    bsdf.inputs["Metallic"].default_value = 0.0
+    r_map = nt.nodes.new("ShaderNodeMapRange")
+    r_map.inputs["To Min"].default_value = 0.78
+    r_map.inputs["To Max"].default_value = 0.92
+    nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
+    nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
+
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.14
+    bump.inputs["Distance"].default_value = 0.0006
+    nt.links.new(fine.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
 
 def make_aged_brass_mat(name="mat_aged_brass", gain=1.0):
-    """Dull worn yellow brass, scratched, dark in the grooves (never bright gold or copper-orange, T-A & T-B)."""
+    """Smooth dull worn yellow-olive brass, lightly scratched, dark in grooves (never bright yellow or ribbed, T-A & T-B)."""
     mat, nt, bsdf = _new_mat(name)
     pos = _obj_coords(nt)
 
     noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 38.0
-    noise.inputs["Detail"].default_value = 10.0
-    noise.inputs["Roughness"].default_value = 0.65
+    noise.inputs["Scale"].default_value = 34.0
+    noise.inputs["Detail"].default_value = 9.0
+    noise.inputs["Roughness"].default_value = 0.62
     nt.links.new(pos, noise.inputs["Vector"])
 
-    # Fine circumferential scratch lines
-    scratch = nt.nodes.new("ShaderNodeTexWave")
-    scratch.wave_type = "BANDS"
-    scratch.bands_direction = "Z"
-    scratch.inputs["Scale"].default_value = 120.0
-    scratch.inputs["Distortion"].default_value = 6.0
+    # Subtle fine isotropic surface scratches (NO Z-band lathe ribs!)
+    scratch = nt.nodes.new("ShaderNodeTexNoise")
+    scratch.inputs["Scale"].default_value = 180.0
     scratch.inputs["Detail"].default_value = 6.0
+    scratch.inputs["Roughness"].default_value = 0.68
     nt.links.new(pos, scratch.inputs["Vector"])
 
-    # AO node to darken turned grooves & collar recesses
+    # AO node to darken turned lip recess & collar transitions
     ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
     ao.samples = 8
     ao.inputs["Distance"].default_value = 0.015
 
-    # Dull greenish-yellow worn brass (high G:R ratio keeps it yellow brass, never copper-orange under warm firelight!)
+    # Dull aged muted brass (lower saturation/brightness so it never reads bright yellow in hands.lower)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (min(1.0, 0.014 * gain), min(1.0, 0.0125 * gain), min(1.0, 0.0038 * gain), 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.0085 * gain), min(1.0, 0.0074 * gain), min(1.0, 0.0028 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (min(1.0, 0.042 * gain), min(1.0, 0.0365 * gain), min(1.0, 0.0105 * gain), 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.024 * gain), min(1.0, 0.0205 * gain), min(1.0, 0.0075 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     mix_ao = nt.nodes.new("ShaderNodeMix")
     mix_ao.data_type = "RGBA"
     mix_ao.blend_type = "MULTIPLY"
-    mix_ao.inputs["Factor"].default_value = 0.75
+    mix_ao.inputs["Factor"].default_value = 0.78
     nt.links.new(ramp.outputs["Color"], mix_ao.inputs["A"])
     nt.links.new(ao.outputs["Color"], mix_ao.inputs["B"])
     nt.links.new(mix_ao.outputs["Result"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.80
+    bsdf.inputs["Metallic"].default_value = 0.76
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.48
-    r_map.inputs["To Max"].default_value = 0.70
+    r_map.inputs["To Min"].default_value = 0.50
+    r_map.inputs["To Max"].default_value = 0.72
     nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
     bump_mix = nt.nodes.new("ShaderNodeMix")
     bump_mix.data_type = "FLOAT"
-    bump_mix.inputs["Factor"].default_value = 0.45
+    bump_mix.inputs["Factor"].default_value = 0.35
     nt.links.new(noise.outputs["Fac"], bump_mix.inputs["A"])
     nt.links.new(scratch.outputs["Fac"], bump_mix.inputs["B"])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.34
-    bump.inputs["Distance"].default_value = 0.0012
+    bump.inputs["Strength"].default_value = 0.14
+    bump.inputs["Distance"].default_value = 0.0005
     nt.links.new(bump_mix.outputs["Result"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
@@ -462,14 +463,14 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
 
     met_mix = nt.nodes.new("ShaderNodeMix")
     met_mix.data_type = "FLOAT"
-    met_mix.inputs["A"].default_value = 0.76
-    met_mix.inputs["B"].default_value = 0.25
+    met_mix.inputs["A"].default_value = 0.38
+    met_mix.inputs["B"].default_value = 0.12
     nt.links.new(rust_ramp.outputs["Color"], met_mix.inputs["Factor"])
     nt.links.new(met_mix.outputs["Result"], bsdf.inputs["Metallic"])
 
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.56
-    r_map.inputs["To Max"].default_value = 0.84
+    r_map.inputs["To Min"].default_value = 0.62
+    r_map.inputs["To Max"].default_value = 0.86
     nt.links.new(rust_noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
@@ -482,25 +483,26 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
 
 
 def make_worn_metal_edge_mat(name="mat_worn_steel_edge"):
-    """Bright scraped/ground silver steel wear on pry bar claw tips, gooseneck crest & chisel bevel (DS P1)."""
+    """Subtle scraped steel wear strictly on thin chamfer rims (never a bright tan-orange mirror band, T-B)."""
     mat, nt, bsdf = _new_mat(name)
     pos = _obj_coords(nt)
 
     noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 60.0
+    noise.inputs["Scale"].default_value = 55.0
     noise.inputs["Detail"].default_value = 8.0
     nt.links.new(pos, noise.inputs["Vector"])
 
+    # Mix dark forged iron patina with thin worn steel scrapes so edges read metallic without turning pale orange
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.28
-    ramp.color_ramp.elements[0].color = (0.30, 0.31, 0.33, 1.0)
-    ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (0.62, 0.63, 0.66, 1.0)
+    ramp.color_ramp.elements[0].position = 0.35
+    ramp.color_ramp.elements[0].color = (0.06, 0.055, 0.052, 1.0)
+    ramp.color_ramp.elements[1].position = 0.82
+    ramp.color_ramp.elements[1].color = (0.34, 0.35, 0.37, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.92
-    bsdf.inputs["Roughness"].default_value = 0.28
+    bsdf.inputs["Metallic"].default_value = 0.84
+    bsdf.inputs["Roughness"].default_value = 0.44
 
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.14
@@ -705,59 +707,53 @@ def build_torch_mesh():
     shaft_profile = [
         (0.0142, -0.168),
         (0.0158, -0.158),
-        (0.0164, -0.120),
-        (0.0170, -0.088),
+        (0.0166, -0.110),
         (0.0174, -0.050),
-        (0.0178, -0.010),
-        (0.0182, 0.032),
-        (0.0186, 0.072),
-        (0.0190, 0.105),
-        (0.0194, 0.130),
+        (0.0180, 0.015),
+        (0.0186, 0.075),
+        (0.0193, 0.125),
         (0.0198, 0.142),
     ]
-    add_lathe(bm, shaft_profile, sides=24, axis="Z", cap_start=True, cap_end=True, mat_idx=0)
+    add_lathe(bm, shaft_profile, sides=22, axis="Z", cap_start=True, cap_end=True, mat_idx=0)
 
-    # 2. Darker brown wound leather grip sleeve (Z = -0.072 to +0.052) with subtle wrap overlaps, stitched cross-lacing & cord binding (T-A)
+    # 2. Smooth worn dark-brown leather grip sleeve (Z = -0.072 to +0.052) with visible stitched cross-lacing & cord binding (T-A)
     grip_profile = [
         (0.0174, -0.072),
-        (0.0190, -0.066),
-        (0.0194, -0.048),
-        (0.0191, -0.034),
-        (0.0196, -0.016),
-        (0.0192, 0.002),
-        (0.0196, 0.020),
-        (0.0193, 0.038),
+        (0.0190, -0.065),
+        (0.0193, -0.036),
+        (0.0195, -0.008),
+        (0.0194, 0.022),
         (0.0190, 0.047),
         (0.0180, 0.052),
     ]
-    add_lathe(bm, grip_profile, sides=20, axis="Z", cap_start=True, cap_end=True, mat_idx=1)
+    add_lathe(bm, grip_profile, sides=22, axis="Z", cap_start=True, cap_end=True, mat_idx=1)
 
-    # Raised stitched seam with cross lacing along outer side of leather grip (T-A)
-    add_box(bm, (0.0022, 0.0040, 0.114), Matrix.Translation((0.0194, 0.0, -0.010)), mat_idx=1)
-    for si in range(8):
-        sz = -0.060 + si * 0.0145
-        rot_a = Matrix.Rotation(math.radians(36), 4, "X")
-        rot_b = Matrix.Rotation(math.radians(-36), 4, "X")
-        add_box(bm, (0.0016, 0.0074, 0.0013), Matrix.Translation((0.0205, 0.0, sz)) @ rot_a, mat_idx=5)
-        add_box(bm, (0.0016, 0.0074, 0.0013), Matrix.Translation((0.0205, 0.0, sz)) @ rot_b, mat_idx=5)
+    # Prominent stitched seam with bold cross-lacing oriented toward the camera/front (-Y in Blender == +Z in Three.js) so it reads clearly in hands.lower (T-A)
+    seam_ang = math.radians(-110.0)
+    seam_rot = Matrix.Rotation(seam_ang, 4, "Z")
+    add_box(bm, (0.0028, 0.0056, 0.114), seam_rot @ Matrix.Translation((0.0194, 0.0, -0.010)), mat_idx=1)
+    for si in range(9):
+        sz = -0.060 + si * 0.0132
+        rot_a = Matrix.Rotation(math.radians(38), 4, "X")
+        rot_b = Matrix.Rotation(math.radians(-38), 4, "X")
+        add_box(bm, (0.0022, 0.0105, 0.0019), seam_rot @ Matrix.Translation((0.0208, 0.0, sz)) @ rot_a, mat_idx=5)
+        add_box(bm, (0.0022, 0.0105, 0.0019), seam_rot @ Matrix.Translation((0.0208, 0.0, sz)) @ rot_b, mat_idx=5)
 
     # Cord binding at lower end of leather grip (5 tight coils, Z = -0.088..-0.072, T-A)
     for cz in (-0.087, -0.083, -0.079, -0.075, -0.0715):
         add_torus(bm, 0.0184, 0.0018, 14, 5, Matrix.Translation((0, 0, cz)), mat_idx=5)
 
-    # 3. Turned dull-brass upper collar ferrule (Z = 0.126..0.168) with crisp cylindrical cuff, recessed groove & rolled lip (T-A)
+    # 3. Smooth dull-brass upper collar ferrule (Z = 0.126..0.168) with ONE clean turned lip — NO ribs (T-A)
     ferrule_profile = [
         (0.0190, 0.126),
-        (0.0212, 0.128),  # crisp lower turned edge
-        (0.0216, 0.146),  # cylindrical turned brass sleeve
-        (0.0226, 0.152),
-        (0.0218, 0.155),  # crisp recessed lathe groove below lip
-        (0.0262, 0.158),  # bold stepped turned brass lip
-        (0.0274, 0.162),  # rolled outer bead
-        (0.0270, 0.166),
+        (0.0212, 0.128),  # clean lower edge
+        (0.0218, 0.144),  # smooth tapered brass sleeve
+        (0.0228, 0.156),  # smooth flare into turned lip
+        (0.0268, 0.160),  # single clean turned brass lip
+        (0.0272, 0.164),
         (0.0246, 0.169),  # top seat under iron cage
     ]
-    add_lathe(bm, ferrule_profile, sides=20, axis="Z", cap_start=True, cap_end=True, mat_idx=2)
+    add_lathe(bm, ferrule_profile, sides=22, axis="Z", cap_start=True, cap_end=True, mat_idx=2)
     for i in range(6):
         a = (i / 6.0) * math.pi * 2.0 + math.pi / 6.0
         m = Matrix.Translation((math.cos(a) * 0.0218, math.sin(a) * 0.0218, 0.140))
@@ -796,36 +792,40 @@ def build_torch_mesh():
         Matrix.Translation((0, 0, -0.191)) @ Matrix.Rotation(math.pi / 2.0, 4, "X"),
         mat_idx=2,
     )
-    # Flat folded leather lanyard loop (rectangular strap cross-section hanging organically from the single brass ring)
-    lanyard_pts = [
-        (0.0, -0.003, -0.199),
-        (0.0, -0.009, -0.214),
-        (0.0, -0.007, -0.236),
-        (0.0, 0.000, -0.252),
-        (0.0, 0.008, -0.244),
-        (0.0, 0.010, -0.222),
-        (0.0, 0.004, -0.200),
-    ]
+    # Soft curved open leather lanyard loop hanging naturally from the single brass ring (NO stiff flat tab! T-A)
+    n_lan = 16
+    lanyard_pts = []
+    for k in range(n_lan):
+        ang = (k / float(n_lan)) * math.pi * 2.0
+        # Open teardrop loop curving softly outward and resting like T-A's soft leather loop
+        lx = 0.006 * math.sin(ang) + 0.014 * (0.5 - 0.5 * math.cos(ang))
+        ly = 0.017 * math.sin(ang)
+        lz = -0.232 + 0.032 * math.cos(ang)
+        lanyard_pts.append((lx, ly, lz))
     lan_rings = []
-    half_w_lan = 0.0048
-    half_t_lan = 0.0012
+    half_w_lan = 0.0036
+    half_t_lan = 0.0011
+    LAN_CROSS = [
+        (-1.0, 0.0), (-0.55, -1.0), (0.55, -1.0),
+        (1.0, 0.0), (0.55, 1.0), (-0.55, 1.0),
+    ]
     for k in range(len(lanyard_pts)):
         p = Vector(lanyard_pts[k])
         p_prev = Vector(lanyard_pts[(k - 1) % len(lanyard_pts)])
         p_next = Vector(lanyard_pts[(k + 1) % len(lanyard_pts)])
         tang = (p_next - p_prev).normalized()
-        ux = Vector((1.0, 0.0, 0.0))
-        uy = tang.cross(ux).normalized()
-        lan_rings.append([
-            bm.verts.new(p - ux * half_w_lan - uy * half_t_lan),
-            bm.verts.new(p + ux * half_w_lan - uy * half_t_lan),
-            bm.verts.new(p + ux * half_w_lan + uy * half_t_lan),
-            bm.verts.new(p - ux * half_w_lan + uy * half_t_lan),
-        ])
+        n_side = Vector((1.0, 0.0, 0.0))
+        n_thick = tang.cross(n_side)
+        if n_thick.length < 1e-4:
+            n_thick = Vector((0.0, 1.0, 0.0))
+        else:
+            n_thick.normalize()
+        n_side = n_thick.cross(tang).normalized()
+        lan_rings.append([bm.verts.new(p + n_side * (cw * half_w_lan) + n_thick * (ct * half_t_lan)) for cw, ct in LAN_CROSS])
     for k in range(len(lan_rings)):
         r0, r1 = lan_rings[k], lan_rings[(k + 1) % len(lan_rings)]
-        for s in range(4):
-            sn = (s + 1) % 4
+        for s in range(len(LAN_CROSS)):
+            sn = (s + 1) % len(LAN_CROSS)
             f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
             f.material_index = 1
 
@@ -990,46 +990,45 @@ def build_prybar_mesh():
     # Material indices:
     # 0 = dark_forged_iron_bar, 1 = worn_steel_edge, 2 = dark_cord, 3 = leather, 4 = aged_brass
 
-    # 1. Forged chamfered-SQUARE iron bar + wide round gooseneck flattened into split tapering claw + dark flared nicked chisel (T-B)
+    # 1. Stout forged chamfered-SQUARE iron bar + smooth wide round gooseneck + short stout split V-claw + stout flared nicked chisel (T-B)
     shaft_pts = [
-        (0.0, 0.012, -0.242),   # flared forged chisel edge (dark hammered iron with nick!)
-        (0.0, 0.006, -0.214),   # flared chisel blade
-        (0.0, 0.001, -0.180),   # chisel shoulder
-        (0.0, 0.0, -0.145),     # lower forged square shaft
+        (0.0, 0.010, -0.236),   # thick flared forged chisel edge with nick (T-B — NOT a long thin knife!)
+        (0.0, 0.005, -0.214),   # flared stout chisel bevel
+        (0.0, 0.001, -0.192),   # stout chisel shoulder
+        (0.0, 0.0, -0.155),     # lower stout forged bar
         (0.0, 0.0, -0.050),     # mid grip shaft
         (0.0, 0.0, 0.050),      # upper grip shaft
         (0.0, 0.0, 0.130),      # leather strap zone
         (0.0, 0.0, 0.166),      # gooseneck start
     ]
-    sx = [0.0156, 0.0140, 0.0096, 0.0090, 0.0090, 0.0090, 0.0090, 0.0090]
-    sy = [0.0012, 0.0040, 0.0086, 0.0090, 0.0090, 0.0090, 0.0090, 0.0090]
-    # 98 = dark forged iron faces with bright worn steel strictly on the 4 narrow corner chamfers!
-    # Chisel blade stays DARK forged iron (never a pale grey wedge! T-B)
+    sx = [0.0168, 0.0146, 0.0104, 0.0094, 0.0094, 0.0094, 0.0094, 0.0094]
+    sy = [0.0036, 0.0062, 0.0092, 0.0094, 0.0094, 0.0094, 0.0094, 0.0094]
+    # 98 = dark forged iron broad faces with subtle worn steel strictly on the 4 thin corner rims (s in (0,2,4,6))!
     mat_map = [98, 98, 98, 98, 98, 98, 98]
 
-    # Wide round forged gooseneck hook (T-B) broadening & flattening smoothly into a split V-claw
+    # Smooth wide round forged gooseneck hook (T-B) broadening & flattening smoothly into a short stout split V-claw
     n_arc = 34
-    arc_cy = -0.038
+    arc_cy = -0.036
     arc_cz = 0.184
-    arc_ry = 0.038
-    arc_rz = 0.042
+    arc_ry = 0.036
+    arc_rz = 0.040
     for i in range(1, n_arc + 1):
         t = i / float(n_arc)
-        ang = t * (math.pi * 1.05)
+        ang = t * (math.pi * 1.02)
         py = arc_cy + math.cos(ang) * arc_ry
         pz = arc_cz + math.sin(ang) * arc_rz
         shaft_pts.append((0.0, py, pz))
-        sx.append(0.0092 + 0.0102 * (t ** 1.20))
-        sy.append(0.0092 - 0.0064 * (t ** 1.15))
-        # Bright worn steel on the outer gooseneck bend crest & narrow chamfers (T-B)
-        mat_map.append(99 if (0.14 <= t <= 0.56) else 98)
+        sx.append(0.0094 + 0.0094 * (t ** 1.15))
+        sy.append(0.0094 - 0.0046 * (t ** 1.10))
+        # Dark forged iron everywhere on broad faces; thin worn steel ONLY on narrow chamfer rims (NO broad s=5 band!)
+        mat_map.append(98)
 
-    # Crisp forged-SQUARE cross-section (wide flat hammered faces + narrow corner chamfers, s in (0,2,4,6) are chamfers!)
+    # Forged-SQUARE cross-section with THIN corner chamfers (0.92 instead of 0.84 -> thin worn rims, T-B!)
     CHAMFER_SQ = [
-        (1.00, 0.84), (0.84, 1.00),
-        (-0.84, 1.00), (-1.00, 0.84),
-        (-1.00, -0.84), (-0.84, -1.00),
-        (0.84, -1.00), (1.00, -0.84),
+        (1.00, 0.92), (0.92, 1.00),
+        (-0.92, 1.00), (-1.00, 0.92),
+        (-1.00, -0.92), (-0.92, -1.00),
+        (0.92, -1.00), (1.00, -0.92),
     ]
 
     def add_forged_square_spine(pts, sx_list, sy_list, m_list, nick_chisel=False):
@@ -1047,13 +1046,13 @@ def build_prybar_mesh():
             uy = t.cross(ux).normalized()
             ring = []
             for s, (cx, cy) in enumerate(CHAMFER_SQ):
-                # Subtle organic hand-forged hammer-strike irregularity along faces
-                jitter = 1.0 + 0.036 * math.sin(i * 2.3 + s * 1.7)
+                # Very gentle organic hammer variation (never coarse ring-to-ring facets!)
+                jitter = 1.0 + 0.008 * math.sin(i * 0.7 + s * 1.7)
                 v = pvecs[i] + ux * (cx * sx_list[i] * jitter) + uy * (cy * sy_list[i] * jitter)
-                # Forged nick on one corner of the flared chisel edge (T-B)
+                # Forged nick on one corner of the stout flared chisel edge (T-B)
                 if nick_chisel and i == 0 and s in (0, 7):
-                    v.z += 0.0045
-                    v.x -= 0.0022
+                    v.z += 0.0042
+                    v.x -= 0.0024
                 ring.append(bm.verts.new(v))
             rings.append(ring)
         for i in range(n - 1):
@@ -1062,11 +1061,8 @@ def build_prybar_mesh():
             for s in range(8):
                 sn = (s + 1) % 8
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
-                if m_idx == 99:
-                    # Outer forged gooseneck crest + corner chamfers get bright worn steel scrape (T-B)
-                    f.material_index = 1 if s in (0, 2, 4, 5, 6) else 0
-                elif m_idx == 98:
-                    # Narrow corner chamfers along the forged bar catch worn steel highlights; broad faces stay dark hammered iron
+                if m_idx == 98:
+                    # Thin corner rims (s in 0,2,4,6) get subtle worn steel; broad forged faces (1,3,5,7) stay dark iron patina!
                     f.material_index = 1 if s in (0, 2, 4, 6) else 0
                 else:
                     f.material_index = m_idx
@@ -1077,26 +1073,25 @@ def build_prybar_mesh():
 
     add_forged_square_spine(shaft_pts, sx, sy, mat_map, nick_chisel=True)
 
-    # 2. Two sharply tapering forged claw tines split in a crisp V (thin forged tips, ZERO thick pale flat plastic faces! T-B)
+    # 2. Short, STOUT split forged claw with a crisp V notch (T-B — NOT long needle fangs!)
     for side in (-1.0, 1.0):
         prong_pts = [
-            (side * 0.0086, -0.0725, 0.194),
-            (side * 0.0114, -0.0762, 0.178),
-            (side * 0.0130, -0.0802, 0.162),
-            (side * 0.0132, -0.0840, 0.147),
-            (side * 0.0124, -0.0872, 0.132),
+            (side * 0.0082, -0.0715, 0.184),
+            (side * 0.0102, -0.0740, 0.174),
+            (side * 0.0114, -0.0762, 0.164),
+            (side * 0.0116, -0.0780, 0.156),
         ]
-        psx = [0.0090, 0.0076, 0.0058, 0.0038, 0.0014]
-        psy = [0.0034, 0.0026, 0.0017, 0.00095, 0.00032]
-        # Dark forged iron tines with subtle worn steel strictly on narrow chamfers (NEVER pale plastic tip caps!)
-        add_forged_square_spine(prong_pts, psx, psy, [98, 98, 98, 98])
+        psx = [0.0092, 0.0082, 0.0068, 0.0046]
+        psy = [0.0048, 0.0038, 0.0026, 0.0014]
+        add_forged_square_spine(prong_pts, psx, psy, [98, 98, 98])
 
-    # 3. Tan leather strap wrapped snugly around the bar & draping downward as soft-edged loops on BOTH sides + 2 brass rivets (T-B)
-    def add_soft_leather_collar(pts_xy, z_center=0.118, half_h=0.0102, half_t=0.0018):
-        CROSS_8 = [
-            (-1.0, -0.68), (-0.62, -1.0), (0.62, -1.0), (1.0, -0.68),
-            (1.0, 0.68), (0.62, 1.0), (-0.62, 1.0), (-1.0, 0.68),
-        ]
+    # 3. Thin, soft dark tan-brown leather strap wrapped snugly round the bar & draping smoothly on BOTH sides + 2 dull brass rivets (T-B)
+    CROSS_6 = [
+        (-1.0, 0.0), (-0.55, -1.0), (0.55, -1.0),
+        (1.0, 0.0), (0.55, 1.0), (-0.55, 1.0),
+    ]
+
+    def add_soft_leather_collar(pts_xy, z_center=0.118, half_h=0.0095, half_t=0.0012):
         rib_rings = []
         n_p = len(pts_xy)
         for k, (px, py) in enumerate(pts_xy):
@@ -1105,45 +1100,38 @@ def build_prybar_mesh():
             p_next = Vector((pts_xy[(k + 1) % n_p][0], pts_xy[(k + 1) % n_p][1], z_center))
             tang = (p_next - p_prev).normalized()
             n_out = Vector((-tang.y, tang.x, 0.0)).normalized()
-            ring = [bm.verts.new(pvec + n_out * (ct * half_t) + Vector((0, 0, ch * half_h))) for ct, ch in CROSS_8]
+            ring = [bm.verts.new(pvec + n_out * (ct * half_t) + Vector((0, 0, ch * half_h))) for ct, ch in CROSS_6]
             rib_rings.append(ring)
         for k in range(n_p):
             r0, r1 = rib_rings[k], rib_rings[(k + 1) % n_p]
-            for s in range(8):
-                sn = (s + 1) % 8
+            for s in range(len(CROSS_6)):
+                sn = (s + 1) % len(CROSS_6)
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
                 f.material_index = 3
 
-    # Snug wrapped tan leather collar hugging the forged bar tightly (ZERO standoff box!)
-    collar_xy = [
-        (0.0096, 0.0086), (0.0108, 0.0046), (0.0110, 0.0000), (0.0108, -0.0046), (0.0096, -0.0086),
-        (0.0046, -0.0108), (0.0000, -0.0110), (-0.0046, -0.0108),
-        (-0.0096, -0.0086), (-0.0108, -0.0046), (-0.0110, 0.0000), (-0.0108, 0.0046), (-0.0096, 0.0086),
-        (-0.0046, 0.0108), (0.0000, 0.0110), (0.0046, 0.0108),
-    ]
-    add_soft_leather_collar(collar_xy, z_center=0.118, half_h=0.0102, half_t=0.0018)
+    # Snug wrapped thin dark-tan leather collar hugging the forged bar tightly
+    collar_xy = []
+    for k in range(18):
+        ang = (k / 18.0) * math.pi * 2.0
+        # Superellipse hugging the square forged bar smoothly
+        ca, sa = math.cos(ang), math.sin(ang)
+        r_sq = 0.0114 / ((abs(ca) ** 4 + abs(sa) ** 4) ** 0.25)
+        collar_xy.append((ca * r_sq, sa * r_sq))
+    add_soft_leather_collar(collar_xy, z_center=0.118, half_h=0.0095, half_t=0.0012)
 
-    # Two soft gravity-draping tan leather hanging loops on BOTH sides (±Y), curving naturally downward along the bar (T-B)
+    # Two thin, soft 18-segment rounded leather hanging loops on BOTH sides (±Y) — ZERO faceted block look! (T-B)
     def add_draping_leather_loop(y_sign: float):
-        CROSS_8 = [
-            (-1.0, -0.65), (-0.60, -1.0), (0.60, -1.0), (1.0, -0.65),
-            (1.0, 0.65), (0.60, 1.0), (-0.60, 1.0), (-1.0, 0.65),
-        ]
-        # Closed 3D loop in Y-Z plane (exits collar at y=±0.010, drapes gently outward & DOWN to z=0.074, loops back up!)
-        pts_yz = [
-            (y_sign * 0.0100, 0.124),
-            (y_sign * 0.0165, 0.114),
-            (y_sign * 0.0235, 0.098),
-            (y_sign * 0.0255, 0.082),
-            (y_sign * 0.0195, 0.072),
-            (y_sign * 0.0125, 0.076),
-            (y_sign * 0.0115, 0.092),
-            (y_sign * 0.0120, 0.108),
-        ]
-        half_w = 0.0068  # strap width along X
-        half_t = 0.0017  # thick soft rounded leather edge
+        n_p = 18
+        pts_yz = []
+        for k in range(n_p):
+            ang = (k / float(n_p)) * math.pi * 2.0
+            # Soft closed teardrop loop hugging the bar and hanging softly outward & down
+            py = y_sign * (0.0155 + 0.0068 * math.cos(ang) + 0.0014 * math.sin(ang))
+            pz = 0.098 + 0.023 * math.sin(ang)
+            pts_yz.append((py, pz))
+        half_w = 0.0062  # strap width along X
+        half_t = 0.0011  # thin soft leather
         rings = []
-        n_p = len(pts_yz)
         for k, (py, pz) in enumerate(pts_yz):
             pvec = Vector((0.0, py, pz))
             p_prev = Vector((0.0, pts_yz[(k - 1) % n_p][0], pts_yz[(k - 1) % n_p][1]))
@@ -1151,12 +1139,12 @@ def build_prybar_mesh():
             tang = (p_next - p_prev).normalized()
             n_out = Vector((0.0, -tang.z, tang.y)).normalized()
             ux = Vector((1.0, 0.0, 0.0))
-            ring = [bm.verts.new(pvec + n_out * (ct * half_t) + ux * (cw * half_w)) for ct, cw in CROSS_8]
+            ring = [bm.verts.new(pvec + n_out * (ct * half_t) + ux * (cw * half_w)) for ct, cw in CROSS_6]
             rings.append(ring)
         for k in range(n_p):
             r0, r1 = rings[k], rings[(k + 1) % n_p]
-            for s in range(8):
-                sn = (s + 1) % 8
+            for s in range(len(CROSS_6)):
+                sn = (s + 1) % len(CROSS_6)
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
                 f.material_index = 3
 
@@ -1168,9 +1156,9 @@ def build_prybar_mesh():
         for sx_dir in (-1.0, 1.0):
             add_uv_sphere(bm, 0.0028, 8, 6, Matrix.Translation((sx_dir * 0.0046, ry, 0.118)), mat_idx=4)
 
-    # 4. Black tarred cord grip wrap wound slightly unevenly (Z = -0.092 to +0.072, 60 hand-wound turns, T-B)
+    # 4. Black tarred cord grip wrap wound slightly unevenly (Z = -0.092 to +0.072, 50 hand-wound turns, T-B)
     cord_profile = [(0.0098, -0.094)]
-    n_turns = 60
+    n_turns = 50
     z_start, z_end = -0.092, 0.072
     dz = (z_end - z_start) / float(n_turns)
     for i in range(n_turns):
@@ -1183,7 +1171,7 @@ def build_prybar_mesh():
         cord_profile.append((r_base + 0.00032, z0 + dz * 0.52))
     cord_profile.append((0.0121, z_end))
     cord_profile.append((0.0098, z_end + 0.002))
-    add_lathe(bm, cord_profile, sides=16, axis="Z", cap_start=True, cap_end=True, mat_idx=2)
+    add_lathe(bm, cord_profile, sides=14, axis="Z", cap_start=True, cap_end=True, mat_idx=2)
 
     mesh = bpy.data.meshes.new("hero_prybar_mesh")
     bm.to_mesh(mesh)
@@ -1200,7 +1188,7 @@ def build_prybar_mesh():
     ):
         obj.data.materials.append(m)
 
-    set_smooth_by_angle(obj, 24.0)
+    set_smooth_by_angle(obj, 54.0)
     smart_unwrap(obj, margin=0.012, angle_limit_deg=60.0)
     return obj
 
