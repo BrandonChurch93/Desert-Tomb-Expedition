@@ -140,6 +140,10 @@ _bd = float(os.environ.get("K7_BAND_DIM", "0"))
 if _bd > 0.0 and os.path.exists(HM) and "band" in np.load(HM):  # pass K, point 4: the centre band a deeper gold, as T-E has it
     _bm = np.asarray(Image.fromarray(np.load(HM)["band"]).filter(ImageFilter.GaussianBlur(2))).astype(np.float64) / 255.0
     gold = gold * (1 - _bd * _bm[..., None])
+    # pass R, point 5: the band's colour drawn toward T-E's (hue 71.6, chroma 31.8; ours stood at 62.1 and 44.7, too orange and too strong):
+    # K7_R_BAND_TINT multiplies the band's red, green and blue
+    _btn = np.array([float(v) for v in os.environ.get("K7_R_BAND_TINT", "1,1,1").split(",")])
+    gold = gold * (1 + (_btn[None, None, :] - 1) * _bm[..., None])
 # the enamel: jet black, the inlay dots carnelian red
 redw = _mx(redw0, DOT) if DOT > 0 else redw0
 enamel = np.array([float(x) for x in os.environ.get("K7_Q_FIELD", "6,7.5,13").split(",")])[None, None, :] * (1 - redw[..., None]) + np.array([float(x) for x in os.environ.get("K7_RED", "168,20,15").split(",")])[None, None, :] * redw[..., None]  # pass Q: the field's colour by env (T-E: matt black-brown, L* 7 to 9)
@@ -185,6 +189,9 @@ if os.path.exists(HM):  # pass G: the face's creases mirror the room nearly as i
     ao = np.clip(ao, 0.0, 1.0)  # pass R: K7_FACE_AO below 0 deepens the face's own shade (brow, nose, lips) instead of lifting it
     # pass R, point 4: and their occlusion is lifted toward K7_R_EYE_AO (the open cheek's level), by K7_R_EYE_LIFT
     ao = ao + np.clip(float(os.environ.get("K7_R_EYE_AO", "0.80")) - ao, 0, 1) * float(os.environ.get("K7_R_EYE_LIFT", "0")) * _em * g
+if os.path.exists(HM) and "block" in np.load(HM):  # pass R: the foot block's occlusion lowered by K7_R_BLOCK_DIM (it read pale beside T-E's)
+    _blk = np.asarray(Image.fromarray(np.load(HM)["block"]).filter(ImageFilter.GaussianBlur(1))).astype(np.float64) / 255.0
+    ao = ao * (1 - float(os.environ.get("K7_R_BLOCK_DIM", "0")) * _blk * g)
 O2 = np.stack([ao, R2, M2], -1)
 IM = "/home/user/workspace/dte/out/work/king7_r16_t3/iris_mask.npz"
 if os.path.exists(IM) and os.environ.get("K7_IRIS", "1") == "1":

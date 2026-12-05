@@ -38,3 +38,7 @@ pass R, after the first clay (times by the clock, Mountain):
   1 % over its median fell to 23.1 (bound 25) and the robe's share rose to 20.0 %, the field to L* 12.0: TAKEN BACK to R8's tone.
 - headmask.py: new mask "eye" (the two closed lids); finish_maps.py: K7_R_EYE_LIFT / K7_R_EYE_AO lift the bake's occlusion and the crevice patina there
   (the bake reads the lid's dome as lying in the socket's hollow: raw occlusion 0.32 to 0.60 there against 0.8 to 0.97 on cheek and brow).
+- R10 (R8's tone; eye lift 0.7 toward 0.65, rims pale 0.7, base dark back to 0.12): robe share 12.0 %, field L* 5.2; eyes -23.2 / -30.7; face 59.7/38.5/69.1.
+- R11 (eye lift 1.0 toward 0.72; new mask "block" and K7_R_BLOCK_DIM 0.27; K7_R_BAND_TINT 0.75,1.0,1.4): block 61.8/39.2/72.3 (T-E 61.4/32.5/71.5);
+  band 39.1/33.7/75.3 (T-E 44.4/31.8/71.6: a little past); eyes -19.9 / -30.5 (T-E -15.2 / -33.2); face 62.1/38.6/70.1, its 1 % over the median 27.6.
+- RF (final films): band dim 0.50, band tint 0.82,1.0,1.29.

@@ -109,5 +109,15 @@ for t in np.nonzero((_eer < 1.0) & (_ce[:, 0] < 3.75))[0]:
         continue
     deye.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
 print("eye mask: texels", int((np.asarray(ieye) > 0).sum()))
-np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), eye=np.asarray(ieye), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband), bfront=np.asarray(ibf), bfall=np.asarray(iba), collar=np.asarray(icol))
+# pass R (the lead's eye: "the cube under the feet reads pale"): the whole foot block (all triangles under K7_R_BLOCK_H of the height),
+# so the finish can lower its occlusion (it stood at 0.85 where the cheek has 0.63)
+iblk = Image.new("L", (S, S), 0)
+dblk = ImageDraw.Draw(iblk)
+for t in np.nonzero(_ezl < float(os.environ.get("K7_R_BLOCK_H", "0.076")))[0]:
+    uv = UV[I[t]] * S
+    if np.ptp(uv[:, 0]) > 300 or np.ptp(uv[:, 1]) > 300:
+        continue
+    dblk.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
+print("block mask: texels", int((np.asarray(iblk) > 0).sum()))
+np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), eye=np.asarray(ieye), block=np.asarray(iblk), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband), bfront=np.asarray(ibf), bfall=np.asarray(iba), collar=np.asarray(icol))
 print("head mask: triangles", n, "texels", int((np.asarray(im) > 0).sum()))
