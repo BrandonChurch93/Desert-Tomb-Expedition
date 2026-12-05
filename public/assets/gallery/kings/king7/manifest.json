@@ -39,8 +39,8 @@
         2048
       ],
       "colourSpace": "sRGB",
-      "bytes": 3294034,
-      "sha256": "4f0c296435aa5021b9d176a5306802b07c555c30e67e6a01456870bc96757abd"
+      "bytes": 3290575,
+      "sha256": "c1aad9778d149d484d30ae28431ffa44913c4e00e5b095d4ec354693de076bfc"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_normal.png",
@@ -63,8 +63,8 @@
         2048
       ],
       "colourSpace": "linear: R occlusion, G roughness, B metal",
-      "bytes": 4676347,
-      "sha256": "06c44791d6c5b73d8c7ded75a1dae682bd4000f1f008b86bc68278c7509a115c"
+      "bytes": 4674231,
+      "sha256": "b145ae88abcd6d68922cf0b2a7d9172956a68d8a5ba0dc38e2b34e686d45d466"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_fires_right2.png",
@@ -77,16 +77,16 @@
         1024,
         1024
       ],
-      "bytes": 1539411,
-      "sha256": "ca431d955bf86f7a73bc2fac0ce5f71c2f79a4900771738f2ccbc7c72ebd4a9a"
+      "bytes": 1539491,
+      "sha256": "184a2058a298fd8164d66bcd2fa05a87ef7dbca4a47204fa41e6a8589f61590c"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_fires_right2.json",
       "kind": "lightmap_meta",
       "group": "fires",
       "fireIndex": 8,
-      "bytes": 1116,
-      "sha256": "901115194d7272274793ed22ec43943fde30dce6899094cb34f02b118666ba5f"
+      "bytes": 1117,
+      "sha256": "e2a34fdd820fd5fd03f73eaa3eacc101a9cd213b9dcdac8ba5a93c63d2960e2d"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_fires_left2.png",
@@ -99,8 +99,8 @@
         1024,
         1024
       ],
-      "bytes": 1680770,
-      "sha256": "312c58c10729099ea644b265bdfacbda476976e844c097576ee17ae78e2724fa"
+      "bytes": 1680858,
+      "sha256": "bd9436786c8cf684d87929ed10e3dc24723ae49d9d01893384a9aa475c0baeff"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_fires_left2.json",
@@ -108,7 +108,7 @@
       "group": "fires",
       "fireIndex": 0,
       "bytes": 1115,
-      "sha256": "515fd60bbad1d86182c22c99d4ca8d0420c31ea4b90df2dbb1347bd9857c4a26"
+      "sha256": "a8c1f91f17961d8233ce83a1f6f0c1e2829461a95b31f9d1bfc2f46e9b33ff0b"
     }
   ]
 }
