@@ -56,7 +56,7 @@ LID_FILL, LID_FORWARD, LID_FLAT = 1.10, -0.0035, 0.90      # round 11: the eye's
 HEM_CLEAR, HEM_LEAST = 0.012, 0.10                  # metres: the hem clears the instep by this much, and is never lower over the soles than this (round 11: the hem down to the instep; it ended 0.36 m over the soles, above the ankles)
 LID_LINE_AT, LID_UPPER_PROUD, LID_LOWER_BACK = 0.28, 0.0040, 0.0   # the closed lids: where they meet (of the eye's half height under its middle), how far the upper lid stands over the lower, metres
 SHOULDER_SOFT_FROM, SHOULDER_SOFT_STEPS = 0.36, 24    # metres from his middle line where the shoulders' easing begins; its steps
-SHOULDERS_BROADER, ARMS_FULLER = 1.14, 1.10          # T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
+SHOULDERS_BROADER, ARMS_FULLER = 1.10, 1.04          # round 12 (T-D: slim, the arms slender): 1.14 and 1.24 before. T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
 TD_FIST_OUT, FIST_DROP = 0.045, -0.03                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
 FISTS_BACK = 0.05                                    # metres: the fists and the forearms lie this much closer on the chest (in profile they stood a third of a metre before it)
 DISC_FORWARD = 0.21                                  # metres: both discs stand this far before the figure's middle, the shafts leaning back to the shoulders (they stood 0.11 m further forward, before the face, and one hid the mouth from the look view)
@@ -464,13 +464,17 @@ for k, (stick_c, disc_c, a_old) in enumerate(fan_parts):
     b1_ = np.cross(f_, np.array([0.0, 1.0, 0.0]))
     b1_ /= np.linalg.norm(b1_)
     b2_ = np.cross(f_, b1_)
-    in_ = (ta_ > -0.005) & (ta_ < BAND_LENGTH + 0.005)
-    ph_, rh_ = np.arctan2(qa_[in_] @ b2_, qa_[in_] @ b1_), np.linalg.norm(qa_[in_], axis=1)
     th_b = np.arange(BAND_NS) / BAND_NS * 2 * np.pi
-    dph_ = np.abs((ph_[None, :] - th_b[:, None] + np.pi) % (2 * np.pi) - np.pi)
-    r_th = np.array([rh_[dph_[j_] < np.radians(24)].max() if (dph_[j_] < np.radians(24)).any() else np.percentile(rh_, 90) for j_ in range(BAND_NS)])   # the skin's farthest reach in each direction about the forearm's line
-    for _ in range(2):
-        r_th = 0.25 * np.roll(r_th, 1) + 0.5 * r_th + 0.25 * np.roll(r_th, -1)
+    r_st = []
+    for t0_, t1_ in ((-0.010, 0.022), (0.5 * BAND_LENGTH - 0.030, 0.5 * BAND_LENGTH + 0.010), (BAND_LENGTH - 0.040, BAND_LENGTH - 0.008)):   # the skin's farthest reach in each direction about the forearm's line, at the band's two ends and its middle (one reach for the whole band stood off the wrist as a bangle)
+        in_ = (ta_ > t0_) & (ta_ < t1_)
+        ph_, rh_ = np.arctan2(qa_[in_] @ b2_, qa_[in_] @ b1_), np.linalg.norm(qa_[in_], axis=1)
+        dph_ = np.abs((ph_[None, :] - th_b[:, None] + np.pi) % (2 * np.pi) - np.pi)
+        r_ = np.array([rh_[dph_[j_] < np.radians(24)].max() if (dph_[j_] < np.radians(24)).any() else np.percentile(rh_, 90) for j_ in range(BAND_NS)])
+        for _ in range(2):
+            r_ = 0.25 * np.roll(r_, 1) + 0.5 * r_ + 0.25 * np.roll(r_, -1)
+        r_st.append(r_)
+    r_th = np.array(r_st)
     new_hands.append((k, C_, dirn2, S_, float(np.median(np.linalg.norm(Pw[ring] - S_, axis=1))), f_.copy(), (b1_, b2_), r_th))
     Lnew = np.linalg.norm(D2 - C_) - 0.93 * Rd
     al2 = np.where(al > 0, al * Lnew / al.max(), al * WAND_FOOT / max(-al.min(), 1e-6))
@@ -576,7 +580,8 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
     bx_ = -0.016 + BAND_LENGTH * np.array([0.0, 0.03, 0.09, 0.16, 0.22, 0.50, 0.78, 0.84, 0.91, 0.97, 1.0])                      # metres up the forearm from the wrist's end
     rise_ = BAND_OFF + np.array([-0.012, 0.0025, 0.0055, 0.0055, 0.0015, 0.0015, 0.0015, 0.0055, 0.0055, 0.0025, -0.012])   # the edges stand up; the ends turn in under the skin
     th_b = np.arange(BAND_NS) / BAND_NS * 2 * np.pi
-    Xb_ = np.concatenate([(S - f_arm * x_) + (rb_arm + r_)[:, None] * (np.cos(th_b)[:, None] * b1_ + np.sin(th_b)[:, None] * b2_) for x_, r_ in zip(bx_, rise_)])
+    rb_at = lambda x_: np.array([np.interp(x_ + 0.016, [0.0, 0.5 * BAND_LENGTH, BAND_LENGTH], rb_arm[:, j_]) for j_ in range(BAND_NS)])
+    Xb_ = np.concatenate([(S - f_arm * x_) + (rb_at(x_) + r_)[:, None] * (np.cos(th_b)[:, None] * b1_ + np.sin(th_b)[:, None] * b2_) for x_, r_ in zip(bx_, rise_)])
     ib_ = np.arange(len(Xb_)).reshape(-1, BAND_NS)
     qa_, qb_, qc_, qd_ = ib_[:-1], ib_[1:], np.roll(ib_[1:], -1, axis=1), np.roll(ib_[:-1], -1, axis=1)
     parts.append((Xb_, np.concatenate([np.stack([qa_.ravel(), qb_.ravel(), qc_.ravel()], 1), np.stack([qa_.ravel(), qc_.ravel(), qd_.ravel()], 1)]), np.repeat(S - f_arm * bx_[:, None], BAND_NS, axis=0)))
@@ -599,7 +604,7 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
     parts.append(_block(F + e2 * 0.010 - n * 0.002, [e2, a, n], [0.031, 2.0 * FINGER_PITCH - 0.002, 0.036], 0.7, 0.7))
     # the thumb: over the first finger, before the wand, pointing away from the wrist
     top = (2.0 * FINGER_PITCH + 0.006)
-    tc = np.array([Fc + a * (top - 0.018) + w * 0.095 + n * 0.008, Fc + a * (top + 0.000) + w * 0.045 + n * 0.036, Fc + a * (top + 0.002) + n * 0.042, Fc + a * (top - 0.008) + e2 * 0.040 + n * 0.030])
+    tc = np.array([Fc + a * (top - 0.020) + w * 0.072 + n * 0.006, Fc + a * (top - 0.004) + w * 0.036 + n * 0.032, Fc + a * (top - 0.002) + n * 0.038, Fc + a * (top - 0.012) + e2 * 0.026 + n * 0.026])   # round 12: shorter (it lay along the wand as a long pointing finger)
     parts.append(_tube(tc, FINGER_R * np.array([1.25, 1.15, 1.0, 0.86]), a))
     Xs, Ts, Ms, at_ = [], [], [], 0
     for X_, T_, M_ in parts:

@@ -558,6 +558,34 @@ col_parts = [(0, col_t)] + [(k_, prims[k_]['POSITION'][prims[k_]['I']][:, :, 1].
 # by gold of the body's own tone (its gold bands stood pale as a plate)
 gold_aged = np.median(alb[rows_gold[metal_gold], cols_gold[metal_gold]], 0).astype(float)
 n_coll_tex = 0
+
+
+def coverage(U, I, res, ss=4):
+    """How much of each texel the triangles cover, by ss x ss points in every texel: rows, cols, share."""
+    q = U * res * ss - 0.5
+    lo = np.floor(q[I].reshape(-1, 2).min(0)).astype(int) - 1
+    hi = np.ceil(q[I].reshape(-1, 2).max(0)).astype(int) + 1
+    lo -= lo % ss
+    cv = np.zeros((hi[1] - lo[1] + ss, hi[0] - lo[0] + ss), bool)
+    for t3 in I:
+        p3 = q[t3] - lo
+        x0, y0 = np.floor(p3.min(0)).astype(int)
+        x1, y1 = np.ceil(p3.max(0)).astype(int)
+        d3 = (p3[1, 0] - p3[0, 0]) * (p3[2, 1] - p3[0, 1]) - (p3[2, 0] - p3[0, 0]) * (p3[1, 1] - p3[0, 1])
+        if abs(d3) < 1e-9:
+            continue
+        xs, ys = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
+        w1 = ((xs - p3[0, 0]) * (p3[2, 1] - p3[0, 1]) - (p3[2, 0] - p3[0, 0]) * (ys - p3[0, 1])) / d3
+        w2 = ((p3[1, 0] - p3[0, 0]) * (ys - p3[0, 1]) - (xs - p3[0, 0]) * (p3[1, 1] - p3[0, 1])) / d3
+        cv[y0:y1 + 1, x0:x1 + 1] |= (w1 >= -1e-6) & (w2 >= -1e-6) & (1 - w1 - w2 >= -1e-6)
+    hh, ww = cv.shape[0] // ss, cv.shape[1] // ss
+    sh = cv[:hh * ss, :ww * ss].reshape(hh, ss, ww, ss).mean((1, 3))
+    rr, cc = np.nonzero(sh > 0)
+    return rr + lo[1] // ss, cc + lo[0] // ss, sh[rr, cc]
+
+
+stone_w = np.zeros((RES, RES), np.float32)                        # round 12: how much of each texel the collar's stones cover (a band's edge was cut texel by texel and stood as saw teeth against the gold)
+stone_a = np.zeros((RES, RES, 3), np.float32)
 coll_jobs = []                                                    # (rows, cols, exact, albedo, orm): a band's texels that only lie near it are written first, then every band's own
 for k_, tm_ in col_parts[1:]:                                     # texels (written in one go, a band's margin ate into its neighbour's edge and the bands' edges stood as saw teeth)
     d_ = prims[k_]
@@ -571,9 +599,18 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
         stone = COLLAR_LAPIS if (md[2] > md[0] and md[2] > 1.2 * md[1]) else (COLLAR_RED if md[0] > md[2] else COLLAR_TURQ)
         sp = waves(v_[:, :3].astype(np.float64), 71, n=16, lo=0.004, hi=0.014)
         coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(np.array(stone)[None] * (1 + 0.12 * sp)[:, None], 0, 255).astype(np.uint8), (235, COLLAR_STONE_ROUGH8, 0)))
+        if d_['POSITION'][d_['I'][tm_ & (tl_ == c_)]][:, :, 1].min() > bt_ - 0.80:        # the collar's own bands (not the robe's)
+            tmp_ = np.zeros((RES, RES, 3), np.float32)
+            tmp_[r_, c2_] = coll_jobs[-1][3]
+            cr4, cc4, cs4 = coverage(d_['TEXCOORD_0'], d_['I'][tm_ & (tl_ == c_)], RES)
+            ok4 = (cr4 >= 0) & (cr4 < RES) & (cc4 >= 0) & (cc4 < RES)
+            cr4, cc4, cs4 = cr4[ok4], cc4[ok4], cs4[ok4]
+            np.add.at(stone_w, (cr4, cc4), cs4)
+            np.add.at(stone_a, (cr4, cc4), cs4[:, None] * tmp_[cr4, cc4])
         n_coll_tex += len(r_)
 r_, c2_, v_, ex_ = raster(gold['TEXCOORD_0'], gold['I'][col_t], G.astype(np.float32), RES, expand=1.0)
-coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(gold_aged[None] * 0.92 * (1 + 0.10 * waves(v_[:, :3].astype(np.float64), 72, n=12, lo=0.01, hi=0.05))[:, None], 0, 255).astype(np.uint8), None))
+coll_gold_orm = tuple(int(x_) for x_ in np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8, 0]), 0, 255))   # round 12: the collar's gold is plain (the old map's beaded line ran down each gold band: it read as a knitted seam)
+coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(gold_aged[None] * 0.95 * (1 + 0.05 * waves(v_[:, :3].astype(np.float64), 72, n=12, lo=0.05, hi=0.20))[:, None], 0, 255).astype(np.uint8), coll_gold_orm))
 for own in (False, True):
     for r2_, c3_, ex2_, a2_, o2_ in coll_jobs:
         m2_ = ex2_ == own
@@ -581,6 +618,16 @@ for own in (False, True):
         if o2_ is not None:
             orm[r2_[m2_], c3_[m2_], :3] = o2_
             nrm[r2_[m2_], c3_[m2_], :3] = (128, 128, 255)
+# the bands' edges: each texel a band's edge crosses takes the stone and the gold by the share each covers
+gold_img = np.zeros((RES, RES, 3), np.float32)
+gold_in = np.zeros((RES, RES), bool)
+gold_img[r_, c2_] = coll_jobs[-1][3]
+gold_in[r_, c2_] = True
+er_, ec_ = np.nonzero((stone_w > 0) & (stone_w < 0.999) & gold_in)
+ws_ = np.clip(stone_w[er_, ec_], 0, 1)[:, None]
+alb[er_, ec_, :3] = np.clip(stone_a[er_, ec_] + (1 - ws_) * gold_img[er_, ec_], 0, 255).astype(np.uint8)
+orm[er_, ec_, :3] = np.clip(ws_ * np.array((235, COLLAR_STONE_ROUGH8, 0))[None] + (1 - ws_) * np.array(coll_gold_orm)[None], 0, 255).astype(np.uint8)
+log['collar_edges'] = {'texels_shared_by_cover': int(len(er_))}
 log['collar_paint'] = {'stone_texels': int(n_coll_tex), 'gold_texels': int(len(r_)), 'gold_srgb8': gold_aged.tolist()}
 cr_, cc_, cP_ = [], [], []
 for k_, m_ in col_parts:
