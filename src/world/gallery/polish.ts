@@ -72,18 +72,27 @@ export const GALLERY_POLISH = {
   ceilingBounceSpreadM: 5.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
-  foreFillStrength: 0.72,
+  foreFillStrength: 1.12,
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
   sideFillAt: [3.3, -2.5, -72.6] as readonly [number, number, number],
-  sideFillStrength: 1.2,
+  sideFillStrength: 2.0,
   sideFillReachM: 7.5,
   /** The right side fill's share of the left's (the right mid cell measured too bright and too warm in both views). */
   sideFillRightShare: 0.8,
   /** Low amber glow on the nearest flagstones, just short of the frame's foot: place, strength, reach (m). */
   footGlowAt: [0, -2.6, -74.7] as readonly [number, number, number],
-  footGlowStrength: 1.0,
+  footGlowStrength: 1.3,
   footGlowReachM: 5.4,
+  /**
+   * Round 22A: what the lit floor of the far bays throws back up onto the kings' shaded sides. One cone per side from
+   * low in the aisle, aimed up at the kings of Bays 3 and 4; the cone clears the floor, so no pool is laid on it.
+   */
+  farBounceAt: [0.9, -2.75, -83.8] as readonly [number, number, number],
+  farBounceAim: [3.75, -0.7, -84.1] as readonly [number, number, number],
+  farBounceStrength: 4.0,
+  farBounceReachM: 6.5,
+  farBounceAngle: 0.5,
   /** The hot streak down a lit torch's own pillar: strength, how tight across the shaft, the height it is hottest at. */
   pillarStreakStrength: 1.8,
   pillarStreakTight: 36.0,
@@ -895,8 +904,8 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
       outgoingLight *= mix( vec3( 1.0 ), ( 0.2 + 1.5 * gcPool ) * vec3( 1.1, 0.9, 0.58 ), gcSide );
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
-      vec3 gcNavy = mix( vec3( gcL ), outgoingLight, 0.5 ) * vec3( 0.86, 0.9, 1.0 ) * 0.72;
-      gcNavy *= mix( 1.0, 0.42, smoothstep( 0.1, 0.4, gcL ) );
+      vec3 gcNavy = mix( vec3( gcL ), outgoingLight, 0.5 ) * vec3( 0.86, 0.9, 1.0 ) * 0.92;
+      gcNavy *= mix( 1.0, 0.5, smoothstep( 0.1, 0.4, gcL ) );
       outgoingLight = mix( gcNavy, outgoingLight, gcSide );
     }`,
     { uBounce: uniforms.uBounce, uUpTorch: uniforms.uPoolTorch },
@@ -968,7 +977,7 @@ export function applyGalleryKingClamp(material: THREE.MeshStandardMaterial): voi
 /** The soft warm fill between the Bay 1 kings (the light the lit bays throw back toward the entrance). */
 export function createGalleryForeFill(): { light: THREE.PointLight; update: (share: number) => void } {
   const P = GALLERY_POLISH;
-  const light = new THREE.PointLight(0xffb87a, 0, P.foreFillReachM, 1.7);
+  const light = new THREE.PointLight(0xffc290, 0, P.foreFillReachM, 1.7);
   light.name = 'gallery_foreground_bounce_fill';
   light.position.set(P.foreFillAt[0], P.foreFillAt[1], P.foreFillAt[2]);
   light.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'foreground_fill', state: 'in work' };
@@ -982,11 +991,24 @@ export function createGalleryForeFill(): { light: THREE.PointLight; update: (sha
     light.add(s);
     sides.push(s);
   }
-  const foot = new THREE.PointLight(0xffc088, 0, P.footGlowReachM, 1.7);
+  const foot = new THREE.PointLight(0xffcc9e, 0, P.footGlowReachM, 1.7);
   foot.name = 'gallery_foot_amber_glow';
   foot.position.set(P.footGlowAt[0] - P.foreFillAt[0], P.footGlowAt[1] - P.foreFillAt[1], P.footGlowAt[2] - P.foreFillAt[2]);
   foot.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'foot_glow', state: 'in work' };
   light.add(foot);
+  const far: THREE.SpotLight[] = [];
+  for (const side of [-1, 1] as const) {
+    const s = new THREE.SpotLight(0xffb070, 0, P.farBounceReachM, P.farBounceAngle, 0.85, 1.6);
+    s.name = side < 0 ? 'gallery_far_floor_bounce_left' : 'gallery_far_floor_bounce_right';
+    s.castShadow = false;
+    // it starts on the far side of the aisle and crosses it, so its cone reaches the kings from their front
+    s.position.set(-side * P.farBounceAt[0] - P.foreFillAt[0], P.farBounceAt[1] - P.foreFillAt[1], P.farBounceAt[2] - P.foreFillAt[2]);
+    s.target.position.set(side * P.farBounceAim[0] - P.foreFillAt[0], P.farBounceAim[1] - P.foreFillAt[1], P.farBounceAim[2] - P.foreFillAt[2]);
+    s.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'far_floor_bounce', state: 'in work' };
+    light.add(s);
+    light.add(s.target);
+    far.push(s);
+  }
   return {
     light,
     update: (share) => {
@@ -995,6 +1017,7 @@ export function createGalleryForeFill(): { light: THREE.PointLight; update: (sha
       sides[0].intensity = P.sideFillStrength * k;
       sides[1].intensity = P.sideFillStrength * P.sideFillRightShare * k;
       foot.intensity = P.footGlowStrength * k;
+      for (const s of far) s.intensity = P.farBounceStrength * k;
       light.visible = light.intensity > 0;
     },
   };
@@ -1092,32 +1115,36 @@ const WEB_FRAG = /* glsl */ `
   // a statue's side down to its plinth, longest by the statue
   float gCloth( float u, float v, float seed, float full ) {
     float sag = 4.0 * u * ( 1.0 - u );
-    float top = 0.02 + mix( 0.4, 0.22, full ) * sag * ( 0.6 + 0.4 * gHash( vec2( seed, 3.0 ) ) );
+    float top = 0.03 + mix( 0.4, 0.22, full ) * sag * ( 0.6 + 0.4 * gHash( vec2( seed, 3.0 ) ) ) + 0.07 * ( gNoise( vec2( u * 7.0 + seed, 6.0 ) ) - 0.4 ) * sag;
     float lenA = gNoise( vec2( u * 2.7 + seed * 1.3, seed ) );
     float lenB = gNoise( vec2( u * 11.0 + seed * 2.9, seed + 4.0 ) );
     // between capitals the cloth hangs in clumps by the capitals and thins to a swag in the middle
-    float len = mix( ( 0.2 + 0.75 * lenA * ( 0.45 + 0.55 * lenB ) ) * mix( 1.0, 0.4, sag ), ( 0.98 - top ) * ( 0.55 + 0.45 * lenB ), full );
+    // round 22A: no run of cloth down the hall (from the aisle it drew as one streak): a clump of rags hangs at each
+    // capital, each to its own length, and nothing in the open span between two capitals
+    float ends = 1.0 - smoothstep( 0.1 + 0.12 * gHash( vec2( seed, 21.0 ) ), 0.3 + 0.1 * lenA, min( u, 1.0 - u ) );
+    float len = mix( ( 0.3 + 0.68 * lenA * ( 0.45 + 0.55 * lenB ) ) * ends, ( 0.98 - top ) * ( 0.55 + 0.45 * lenB ), full );
     float fringe = 0.1 * gNoise( vec2( u * 47.0 + seed, 1.0 ) ) + 0.04 * gNoise( vec2( u * 130.0, seed ) );
     float bot = top + len;
-    float body = smoothstep( top - 0.012, top + 0.025, v ) * ( 1.0 - smoothstep( bot - 0.1, bot, v + fringe ) );
+    float body = smoothstep( top - 0.012, top + 0.025, v ) * ( 1.0 - smoothstep( bot - 0.1, bot, v + fringe ) ) * mix( smoothstep( 0.02, 0.12, len ), 1.0, full );
     float t = clamp( ( v - top ) / max( len, 0.05 ), 0.0, 1.0 );
-    float holes = smoothstep( 0.3 + 0.2 * t + 0.08 * full, 0.5 + 0.2 * t + 0.08 * full, gFbm( vec2( u * 8.0 + seed * 3.0, v * 5.0 + seed ) ) + 0.12 );
+    float holes = smoothstep( 0.3 + 0.2 * t + 0.14 * full, 0.5 + 0.2 * t + 0.14 * full, gFbm( vec2( u * 8.0 + seed * 3.0, v * 5.0 + seed ) ) + 0.12 );
     // no ruled side: the cloth is eaten away unevenly at both ends
     holes *= smoothstep( 0.0, 0.05 + 0.14 * gNoise( vec2( v * 9.0, seed ) ), u ) * smoothstep( 1.0, 0.93 - 0.16 * gNoise( vec2( v * 7.0 + 3.0, seed ) ), u );
-    float fibre = 0.45 + 0.55 * gNoise( vec2( u * 70.0 + seed, v * 6.0 ) );
+    float fibre = mix( 0.6 + 0.4 * gNoise( vec2( u * 70.0 + seed, v * 6.0 ) ), 0.2 + 0.8 * pow( gNoise( vec2( u * 110.0 + seed, v * 5.0 ) ), 1.6 ), full );
     float cross = 0.8 + 0.2 * gNoise( vec2( u * 21.0, v * 55.0 + seed ) );
-    float fold = 0.6 + 0.4 * gNoise( vec2( u * 15.0 + seed * 5.0, v * 2.0 ) );
+    float fold = 0.7 + 0.3 * gNoise( vec2( u * 15.0 + seed * 5.0, v * 2.0 ) );
     float rope = exp( - pow( ( v - top ) / 0.028, 2.0 ) ) * smoothstep( 0.25, 0.45, gNoise( vec2( u * 6.0 + seed, 9.0 ) ) + 0.2 );
     // a second, lower swag line across the rags
     float top2 = top + 0.22 + 0.2 * sag * gHash( vec2( seed, 8.0 ) );
     float rope2 = exp( - pow( ( v - top2 ) / 0.02, 2.0 ) ) * step( v, bot ) * smoothstep( 0.4, 0.6, gNoise( vec2( u * 5.0 + seed * 2.0, 4.0 ) ) );
-    return body * holes * fibre * cross * fold * ( 0.45 + 0.55 * ( 1.0 - t ) ) + 0.26 * rope + 0.2 * rope2 * ( 1.0 - full );
+    // (no rope along the top between capitals: from the aisle it drew as one straight line down the hall)
+    return body * holes * fibre * cross * fold * ( 0.6 + 0.4 * ( 1.0 - t ) ) + 0.1 * rope * full + 0.0 * rope2;
   }
   void main() {
     float a = 0.0;
     float seed = floor( vWorld.z * 0.31 ) + step( 0.0, vWorld.x ) * 17.0;
     if ( vKind > 1.5 ) {
-      a = mix( 0.95, 0.42, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
+      a = mix( 0.85, 0.6, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
     } else if ( vKind < 0.5 ) {
       // strands hung from capital to capital, each with its own sag, a few short filaments between them
       float u = vUv.x;
@@ -1180,14 +1207,16 @@ const WEB_FRAG = /* glsl */ `
       gwNear += 1.0 / ( 1.0 + dot( toFlame, toFlame ) / 4.0 );
     }
     // round 22A: a web is lit where a fire reaches it and dark where none does
-    float lightHere = uShare * min( back + 0.85 * min( gwNear, 1.2 ), 1.0 );
+    float gwCloth = step( 1.5, vKind );
+    float lightHere = uShare * min( back * ( 1.0 - 0.6 * gwCloth ) + mix( 0.85, 1.5, gwCloth ) * min( gwNear, 1.2 ), 1.0 );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
     // close to the eye a thread is hair-fine and near unseen: no bright scratch across a close view of a king
     fade *= smoothstep( 1.0, 4.5, vDepth );
     a = clamp( a, 0.0, 1.0 ) * fade * lightHere;
     if ( a < 0.004 ) discard;
     // the threads themselves catch the fire; the film between them stays dim
-    gl_FragColor = vec4( uColor * a * ( 0.9 + 0.2 * a ), a );
+    // old cloth thick with dust is paler and greyer than a thread that catches the flame
+    gl_FragColor = vec4( mix( uColor, vec3( 0.56, 0.43, 0.27 ), gwCloth ) * a * ( 0.9 + 0.2 * a ), a );
   }
 `;
 

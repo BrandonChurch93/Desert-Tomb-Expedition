@@ -28,11 +28,11 @@ export const GALLERY_SCATTER = {
   rowStepsLive: 0,
   /** Colour of the firelight in the dust (linear), and the gain on it. */
   color: [1.0, 0.52, 0.19] as readonly [number, number, number],
-  gain: 2.0,
+  gain: 1.05,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.04,
-  low: 0.22,
-  lowHeightM: 0.6,
+  low: 0.13,
+  lowHeightM: 0.5,
   mound: 0.03,
   fall: 0.3,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
@@ -42,7 +42,7 @@ export const GALLERY_SCATTER = {
   /** A torch's light in the dusty air is taken up on its way and gone at this distance (m). */
   reachM: 5.0,
   /** The rays: how much brighter than the even light a ray's middle is, and how far from its flame it is spent (m). */
-  rayGain: 3.4,
+  rayGain: 15.0,
   rayLengthM: 4.6,
 } as const;
 
