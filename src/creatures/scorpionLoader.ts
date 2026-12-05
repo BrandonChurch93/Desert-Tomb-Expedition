@@ -237,10 +237,10 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   // Round 16 Phase C: Single-draw-call merged floor contact shadows + billowing sand clouds with clods & grains
   // at the 8 planted feet, rising as high as the lowest leg segment and thinning upward.
   const footZones: ReadonlyArray<readonly [number, number]> = [
-    [-1.82,  0.68], [1.82,  0.68],
-    [-2.34,  0.10], [2.34,  0.10],
-    [-2.60, -0.46], [2.60, -0.46],
-    [-2.54, -1.04], [2.54, -1.04],
+    [-2.18,  0.76], [2.18,  0.76],
+    [-2.56,  0.16], [2.56,  0.16],
+    [-2.54, -0.36], [2.54, -0.36],
+    [-2.42, -1.04], [2.42, -1.04],
   ];
 
   // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)
