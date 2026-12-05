@@ -46,11 +46,8 @@ export const EXTERIOR_HORIZON_SUN_GAP = {
   /** x, z of the camera of S01 in plan: bearings and distances are measured from it. */
   fromXZ: [24.5, 56.118] as readonly [number, number],
   /** bearing = atan2(x, z) in degrees (0 toward +z, 90 toward +x): the window with the lowest terrace. */
-  // camp round 10: wider (was 175.0 to 179.5): in the camp's views the steps stood in the sky as a pale stepped shape;
-  // the step toward greater bearings now lies behind the near right massif, the one toward lesser bearings rises low
-  // at the frame's right edge, as S01's far cliff does
-  bearingFromDeg: 174.0,
-  bearingToDeg: 181.5,
+  bearingFromDeg: 175.0,
+  bearingToDeg: 179.5,
   /** distance from the camera in plan: untouched nearer than this */
   nearM: 88,
   /**
@@ -60,9 +57,8 @@ export const EXTERIOR_HORIZON_SUN_GAP = {
    */
   terraces: [
     { outDeg: 0, topY: 10 },
-    { outDeg: 1.6, topY: 13 },
-    { outDeg: 3, topY: 19 },
-    { outDeg: 4.5, topY: 28 },
+    { outDeg: 1.5, topY: 19 },
+    { outDeg: 3, topY: 28 },
   ] as readonly { readonly outDeg: number; readonly topY: number }[],
 } as const;
 
