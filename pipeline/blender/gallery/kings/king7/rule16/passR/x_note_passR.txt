@@ -42,3 +42,9 @@ pass R, after the first clay (times by the clock, Mountain):
 - R11 (eye lift 1.0 toward 0.72; new mask "block" and K7_R_BLOCK_DIM 0.27; K7_R_BAND_TINT 0.75,1.0,1.4): block 61.8/39.2/72.3 (T-E 61.4/32.5/71.5);
   band 39.1/33.7/75.3 (T-E 44.4/31.8/71.6: a little past); eyes -19.9 / -30.5 (T-E -15.2 / -33.2); face 62.1/38.6/70.1, its 1 % over the median 27.6.
 - RF (final films): band dim 0.50, band tint 0.82,1.0,1.29.
+- RF (three films, kept as the fall-back): face 62.1/38.6/70.1, arms 66.3/33.6/72.5, block 61.8/39.2/72.3, band's box (0.46 to 0.52 H) 46.6/38.8/72.2;
+  robe share 12.0 % (close film 13.0 %), eyes -19.9 / -30.5. Look view outside his box against QB0: 2.28 % changed, 0.262 % over 2/255, largest 54.
+- bandrows.py (new): goldlabP's band box is only 0.46 to 0.52 H, under the arms. Along the whole band T-E is evenly dark (L* 36.8, 38.5, 32.3, 45.6 from
+  the hem up); ours ran 8.5, 16.5, 53.6, 45.2 (pass Q 19.2, 29.3, 67.6, 62.0). So: headmask.py "bandh" (the band's height as grey), finish_maps.py
+  K7_R_BAND_AO_KNOTS / K7_R_BAND_DIM_KNOTS (occlusion and dim by height). R12 (ao 1.0 and dim 0 at the hem): hem 73.7, overshot; 30.2, 31.1, 41.0 above.
+- RG (three films): knots eased at the hem (ao 0.54, dim 0.25).

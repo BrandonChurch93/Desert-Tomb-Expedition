@@ -55,6 +55,8 @@ for t in np.argsort(hb):
 # than the arms: median 113,76,34 against ours 188,127,66 in the close): a mask, so the finish can deepen the band's own gold
 iband = Image.new("L", (S, S), 0)
 dband = ImageDraw.Draw(iband)
+ibandh = Image.new("L", (S, S), 0)
+dbandh = ImageDraw.Draw(ibandh)
 _c = P[I].mean(1)
 _hh = (_c[:, 1] + 2.8) / 3.5
 _bh = float(os.environ.get("K7_BAND_MASK_HALF", "0.0203")) * 3.5
@@ -63,6 +65,7 @@ for t in np.nonzero((np.abs(_c[:, 2] + 75.4) < _bh) & (_c[:, 0] < 3.75) & (_c[:,
     if np.ptp(uv[:, 0]) > 300 or np.ptp(uv[:, 1]) > 300:
         continue
     dband.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
+    _v = 1 + int(254 * min(1.0, max(0.0, (_hh[t] - 0.112) / 0.448))); dbandh.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=_v, outline=_v)  # pass R: the band's height, 0.112 to 0.56 H, as grey
 print("band mask: texels", int((np.asarray(iband) > 0).sum()))
 # pass N (after try N3's front film): a dark, speckled blot with a saw-tooth edge stood on the foot block's front, left of the mid
 # line: the bake's rays caught the robe's enamel lying just behind the block's drawn-in front. A mask of the block's front on that
@@ -119,5 +122,5 @@ for t in np.nonzero(_ezl < float(os.environ.get("K7_R_BLOCK_H", "0.076")))[0]:
         continue
     dblk.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
 print("block mask: texels", int((np.asarray(iblk) > 0).sum()))
-np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), eye=np.asarray(ieye), block=np.asarray(iblk), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband), bfront=np.asarray(ibf), bfall=np.asarray(iba), collar=np.asarray(icol))
+np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), eye=np.asarray(ieye), bandh=np.asarray(ibandh), block=np.asarray(iblk), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband), bfront=np.asarray(ibf), bfall=np.asarray(iba), collar=np.asarray(icol))
 print("head mask: triangles", n, "texels", int((np.asarray(im) > 0).sum()))

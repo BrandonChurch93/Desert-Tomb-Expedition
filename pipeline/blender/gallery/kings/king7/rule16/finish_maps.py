@@ -139,7 +139,16 @@ if os.path.exists(HM) and "base" in np.load(HM):  # pass E: the mound's foot dar
 _bd = float(os.environ.get("K7_BAND_DIM", "0"))
 if _bd > 0.0 and os.path.exists(HM) and "band" in np.load(HM):  # pass K, point 4: the centre band a deeper gold, as T-E has it
     _bm = np.asarray(Image.fromarray(np.load(HM)["band"]).filter(ImageFilter.GaussianBlur(2))).astype(np.float64) / 255.0
-    gold = gold * (1 - _bd * _bm[..., None])
+    # pass R, point 5: T-E's band is evenly dark along its length (L* 37, 39, 32, 46 from the hem up); ours ran from L* 9 at the hem to 54
+    # under the arms (the hall's mirror is dark low down). So the band's dim and its occlusion may be set by height: knots "H:value,..."
+    _bhm = np.load(HM)["bandh"].astype(np.float64) if "bandh" in np.load(HM) else np.zeros_like(_bm)
+    _bw = np.asarray(Image.fromarray(((_bhm > 0) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))).astype(np.float64) / 255.0
+    _bhh = 0.112 + 0.448 * np.asarray(Image.fromarray(_bhm.astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))).astype(np.float64) / 255.0 / np.maximum(_bw, 1e-3)
+    def _knots(name):
+        kk = [tuple(float(v) for v in q.split(":")) for q in os.environ[name].split(",")]
+        return np.interp(_bhh, [q[0] for q in kk], [q[1] for q in kk])
+    _bdh = _knots("K7_R_BAND_DIM_KNOTS") if os.environ.get("K7_R_BAND_DIM_KNOTS") else _bd
+    gold = gold * (1 - _bdh[..., None] * _bm[..., None]) if os.environ.get("K7_R_BAND_DIM_KNOTS") else gold * (1 - _bd * _bm[..., None])
     # pass R, point 5: the band's colour drawn toward T-E's (hue 71.6, chroma 31.8; ours stood at 62.1 and 44.7, too orange and too strong):
     # K7_R_BAND_TINT multiplies the band's red, green and blue
     _btn = np.array([float(v) for v in os.environ.get("K7_R_BAND_TINT", "1,1,1").split(",")])
@@ -183,7 +192,7 @@ ao = ao + np.clip(float(os.environ.get("K7_O_LIFT_AO", "0.85")) - ao, 0, 1) * li
 _qba = float(os.environ.get("K7_Q_BAND_AO", "-1"))  # pass Q: the centre band's own occlusion value (T-E's band: dark polished gold, L* 44 beside the face's 61; ours stood at 81 to 86)
 if _qba >= 0.0 and os.path.exists(HM) and "band" in np.load(HM):
     _bm2 = np.clip(np.asarray(Image.fromarray(np.load(HM)["band"]).filter(ImageFilter.GaussianBlur(2))).astype(np.float64) / 255.0, 0, 1) * g
-    ao = ao * (1 - _bm2) + _qba * _bm2
+    ao = ao * (1 - _bm2) + (_knots("K7_R_BAND_AO_KNOTS") if os.environ.get("K7_R_BAND_AO_KNOTS") and _bd > 0.0 else _qba) * _bm2
 if os.path.exists(HM):  # pass G: the face's creases mirror the room nearly as its planes do (no black blots in the folds)
     ao = ao + (_gao - ao) * float(os.environ.get("K7_FACE_AO", "0.0")) * hm * g  # pass M: the face is lifted to the gold's own scale (K7_GOLD_AO), not past it
     ao = np.clip(ao, 0.0, 1.0)  # pass R: K7_FACE_AO below 0 deepens the face's own shade (brow, nose, lips) instead of lifting it
