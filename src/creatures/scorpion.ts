@@ -1096,8 +1096,8 @@ export class ScorpionRig {
   private applyTailAndClawsPose(t: number): void {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.06;
     // Thick armoured scorpion tail curling forward over carapace (synchronized with Round 5 Clay Pass 1 / S09 / T-G):
-    // full arch inside frame, fat bulb & short stout barb hanging cleanly above the stepped back plates.
-    const perSegWeights = [-0.20, 0.08, 0.38, 0.66, 0.72, 0.44];
+    // full arch inside frame with clean headroom, fat bulb & short stout barb hanging cleanly above the stepped back plates.
+    const perSegWeights = [-0.14, 0.14, 0.42, 0.68, 0.72, 0.46];
     const organicYaws = [0.14, 0.06, -0.14, -0.22, -0.16, -0.06];
     const organicRolls = [-0.36, -0.20, 0.22, 0.38, 0.24, 0.06];
     const alive = this.action === 'fall' ? 0 : 1;

@@ -142,33 +142,34 @@ def build_chitin_material(
     nt.links.new(add_keel.outputs["Value"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # Round 5: Rich black-brown chitin with strong crest/crevice contrast so hall fires read warmly on every plate crest
-    # while crevices fall dark (S09 & T-G). Zero emissive.
+    # Round 5 Pass 2: True obsidian/graphite-black chitin (matching S09 & T-G) with pale dusty sand-worn crests
+    # and bevelled plate rims so the hall's orange torches paint warm firelight bands across every plate crest
+    # while crevices fall deep dark. Zero emissive.
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.022, 0.015, 0.011, 1.0)  # deep dark obsidian-umber crevices/valleys
-    base_mix.inputs[7].default_value = (0.115, 0.080, 0.055, 1.0)  # warm dark mahogany-chitin raised domes
+    base_mix.inputs[6].default_value = (0.012, 0.013, 0.015, 1.0)  # deep obsidian-charcoal crevices/valleys
+    base_mix.inputs[7].default_value = (0.044, 0.045, 0.048, 1.0)  # graphite-obsidian raised domes (not brown)
     nt.links.new(noise_macro.outputs["Fac"], base_mix.inputs[0])
 
-    # Subtle worn scratches & grain highlights on chitin plates
+    # Subtle worn scratches & grain highlights on obsidian chitin plates
     scratch_mask = nt.nodes.new("ShaderNodeMapRange")
     scratch_mask.clamp = True
     scratch_mask.inputs["From Min"].default_value = 0.58
     scratch_mask.inputs["From Max"].default_value = 0.76
     scratch_mask.inputs["To Min"].default_value = 0.0
-    scratch_mask.inputs["To Max"].default_value = 0.42
+    scratch_mask.inputs["To Max"].default_value = 0.35
     nt.links.new(noise_scratch.outputs["Fac"], scratch_mask.inputs["Value"])
 
     scratch_mix = nt.nodes.new("ShaderNodeMix")
     scratch_mix.data_type = "RGBA"
-    scratch_mix.inputs[7].default_value = (0.20, 0.145, 0.10, 1.0)
+    scratch_mix.inputs[7].default_value = (0.105, 0.100, 0.094, 1.0)
     nt.links.new(scratch_mask.outputs["Result"], scratch_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], scratch_mix.inputs[6])
 
-    # Distinct worn/bevelled plate edges, tergite ribs & keels that catch torch fires as bright warm amber rims
+    # Distinct worn/bevelled plate edges, tergite ribs & keels in pale bone-ochre so orange torchlight catches them crisply
     ridge_mix = nt.nodes.new("ShaderNodeMix")
     ridge_mix.data_type = "RGBA"
-    ridge_mix.inputs[7].default_value = (0.28, 0.19, 0.12, 1.0)
+    ridge_mix.inputs[7].default_value = (0.22, 0.19, 0.155, 1.0)
     nt.links.new(edge_ramp.outputs["Color"], ridge_mix.inputs[0])
     nt.links.new(scratch_mix.outputs[2], ridge_mix.inputs[6])
 
@@ -219,11 +220,11 @@ def build_chitin_material(
     dust_var.operation = "MULTIPLY"
     dust_var.use_clamp = True
     nt.links.new(dust_combine.outputs["Value"], dust_var.inputs[0])
-    dust_var.inputs[1].default_value = 0.62
+    dust_var.inputs[1].default_value = 0.48
 
     dust_col_mix = nt.nodes.new("ShaderNodeMix")
     dust_col_mix.data_type = "RGBA"
-    dust_col_mix.inputs[7].default_value = (0.38, 0.32, 0.25, 1.0)  # warm sandy desert crease dust
+    dust_col_mix.inputs[7].default_value = (0.34, 0.29, 0.23, 1.0)  # pale dusty desert sand in dorsal creases (S09 & T-G)
     nt.links.new(dust_var.outputs["Value"], dust_col_mix.inputs[0])
     nt.links.new(ridge_mix.outputs[2], dust_col_mix.inputs[6])
 
@@ -271,20 +272,20 @@ def build_chitin_material(
         joint_mask_out = None
         nt.links.new(dust_col_mix.outputs[2], bsdf.inputs["Base Color"])
 
-    # ROUGHNESS (Round 5): glossy convex plate crests (0.13..0.24) catch crisp orange hall-fire bands,
-    # smooth domes (0.24..0.38) carry warm specular rolloff, dusty creases & joints stay matte (0.84..0.92).
+    # ROUGHNESS (Round 5 Pass 2): satin-glossy convex plate crests (0.16..0.28) catch broad warm orange hall-fire bands
+    # on obsidian chitin, smooth domes (0.26..0.44) carry rich rolloff without wet-plastic glare, crevices stay matte (0.88).
     rough_base = nt.nodes.new("ShaderNodeMapRange")
     rough_base.clamp = True
     rough_base.inputs["From Min"].default_value = 0.10
     rough_base.inputs["From Max"].default_value = 0.85
-    rough_base.inputs["To Min"].default_value = 0.22
-    rough_base.inputs["To Max"].default_value = 0.40
+    rough_base.inputs["To Min"].default_value = 0.26
+    rough_base.inputs["To Max"].default_value = 0.44
     nt.links.new(gran_inv.outputs["Result"], rough_base.inputs["Value"])
 
-    # Polish raised plate rims & keels glossier (0.13) to catch hall fires as bright warm rims
+    # Polish raised plate rims & keels glossier (0.16) to catch hall fires as warm rims
     rough_keel = nt.nodes.new("ShaderNodeMix")
     rough_keel.data_type = "FLOAT"
-    rough_keel.inputs[3].default_value = 0.13
+    rough_keel.inputs[3].default_value = 0.16
     nt.links.new(edge_ramp.outputs["Color"], rough_keel.inputs[0])
     nt.links.new(rough_base.outputs["Result"], rough_keel.inputs[2])
 
@@ -335,8 +336,8 @@ def build_telson_material():
 
     cmix = nt.nodes.new("ShaderNodeMix")
     cmix.data_type = "RGBA"
-    cmix.inputs[6].default_value = (0.145, 0.088, 0.056, 1.0)  # warm mahogany-obsidian bulb catching orange firelight
-    cmix.inputs[7].default_value = (0.045, 0.032, 0.025, 1.0)  # dark glossy stout aculeus barb
+    cmix.inputs[6].default_value = (0.055, 0.036, 0.032, 1.0)  # deep obsidian-plum venom bulb (S09 & T-G)
+    cmix.inputs[7].default_value = (0.022, 0.018, 0.018, 1.0)  # dark glossy stout aculeus barb
     nt.links.new(grad.outputs["Result"], cmix.inputs[0])
     nt.links.new(cmix.outputs[2], bsdf.inputs["Base Color"])
 
