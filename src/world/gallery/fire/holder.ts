@@ -13,7 +13,7 @@ import * as THREE from 'three';
 export const GALLERY_HOLDER = {
   /** bowl: outer wall, flat rim, inner wall; [radius, y] from the pole's head to the rim and back down inside */
   bowlOuter: [
-    [0.04, 0.3],
+    [0.07, 0.3],
     [0.095, 0.322],
     [0.14, 0.366],
     [0.164, 0.42],
@@ -34,12 +34,13 @@ export const GALLERY_HOLDER = {
   /** pole: from under the bowl, a little to the aisle, down to the shaft's face; thinner downward */
   poleTop: [0.03, 0.31, 0],
   poleBottom: [-0.095, -0.45, 0],
-  poleTopRadius: 0.042,
-  poleBottomRadius: 0.014,
-  poleSides: 8,
+  // round 30A (the lead: the pole as stout as LOOK's): LOOK's pole is near half its bowl's width under the bowl
+  poleTopRadius: 0.072,
+  poleBottomRadius: 0.02,
+  poleSides: 10,
   /** bracket arm: level, from the plate on the shaft to the pole */
   armY: 0.04,
-  armRadius: 0.012,
+  armRadius: 0.02,
   armSides: 6,
   /**
    * Round plate on the shaft's face, turned about the column's axis from the face that looks at the aisle towards
@@ -51,8 +52,12 @@ export const GALLERY_HOLDER = {
   plateTurnDeg: 36,
   plateThickness: 0.042,
   plateSunk: 0.012,
-  plateRadius: 0.075,
+  plateRadius: 0.085,
   plateSides: 12,
+  /** round 30A: the boss at the plate's middle, out of which the arm runs */
+  bossRadius: 0.038,
+  bossHeight: 0.03,
+  bossSides: 8,
 } as const;
 
 interface Build {
@@ -149,8 +154,13 @@ export function buildGalleryHolderGeometry(source: THREE.BufferGeometry): THREE.
   strip(out, [plateBack, plateFront], [H.plateRadius, H.plateRadius], H.plateSides, plateAxis);
   strip(out, [plateFront, plateFront], [H.plateRadius, 0], H.plateSides, plateAxis);
 
-  const armAxis = armEnd.clone().sub(plateFront).normalize();
-  strip(out, [plateFront, armEnd], [H.armRadius, H.armRadius], H.armSides, armAxis);
+  // the boss: a low drum with a domed head at the plate's middle
+  const bossFront = plateFront.clone().addScaledVector(plateAxis, H.bossHeight);
+  const bossHead = bossFront.clone().addScaledVector(plateAxis, H.bossHeight * 0.3);
+  strip(out, [plateFront, bossFront, bossHead], [H.bossRadius, H.bossRadius * 0.86, 0], H.bossSides, plateAxis);
+
+  const armAxis = armEnd.clone().sub(bossFront).normalize();
+  strip(out, [bossFront, armEnd], [H.armRadius, H.armRadius], H.armSides, armAxis);
 
   const geometry = new THREE.BufferGeometry();
   const position = new THREE.Float32BufferAttribute(out.positions, 3);
