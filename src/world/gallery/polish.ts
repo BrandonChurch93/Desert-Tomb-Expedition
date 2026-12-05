@@ -76,13 +76,13 @@ export const GALLERY_POLISH = {
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
   sideFillAt: [3.3, -2.5, -72.6] as readonly [number, number, number],
-  sideFillStrength: 1.9,
+  sideFillStrength: 1.6,
   sideFillReachM: 7.5,
   /** The right side fill's share of the left's (the right mid cell measured too bright and too warm in both views). */
   sideFillRightShare: 0.8,
   /** Low amber glow on the nearest flagstones, just short of the frame's foot: place, strength, reach (m). */
   footGlowAt: [0, -2.6, -74.7] as readonly [number, number, number],
-  footGlowStrength: 1.5,
+  footGlowStrength: 1.75,
   footGlowReachM: 5.4,
   /**
    * Round 22A: what the lit floor of the far bays throws back up onto the kings' shaded sides. One cone per side from
@@ -905,7 +905,7 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
       // (and it fades to black down the hall sooner than the stone beside it)
-      vec3 gcNavy = mix( vec3( gcL ), outgoingLight, 0.5 ) * vec3( 0.86, 0.9, 1.0 ) * 1.15 * ( 0.22 + 0.78 * smoothstep( -84.0, -73.0, vGalleryCeil.z ) );
+      vec3 gcNavy = mix( vec3( gcL ), outgoingLight, 0.5 ) * vec3( 0.86, 0.9, 1.0 ) * 1.6 * ( 0.22 + 0.78 * smoothstep( -86.0, -74.0, vGalleryCeil.z ) );
       gcNavy *= mix( 1.0, 0.5, smoothstep( 0.1, 0.4, gcL ) );
       outgoingLight = mix( gcNavy, outgoingLight, gcSide );
     }`,
@@ -1085,7 +1085,7 @@ const STREAM_FRAG = /* glsl */ `
     float powder = 0.50 + 0.50 * gFbm( vec2( d * 9.0 + 9.0, down * 24.0 - uTimeS * 3.4 ) );
     // round 22A: fine falling grains, not an upright streak: the even body is thin, the grains in it carry the light
     float grains = smoothstep( 0.7, 0.9, gNoise( vec2( d * 75.0 + 3.0, down * 130.0 - uTimeS * 7.0 ) ) );
-    float trickle = body * ( 0.1 + 0.4 * strands * gaps + 1.1 * grains * ( 0.4 + 0.6 * gaps ) ) * powder * 0.13 + exp( - d * d / ( 9.0 * w * w ) ) * 0.035 * powder;
+    float trickle = body * ( 0.1 + 0.4 * strands * gaps + 1.1 * grains * ( 0.4 + 0.6 * gaps ) ) * powder * 0.2 + exp( - d * d / ( 9.0 * w * w ) ) * 0.045 * powder;
     // wide dusty bloom fanning out low down where it meets the low cone
     float low = smoothstep( 0.55, 1.0, down );
     float fw = 0.28 + 1.05 * low * low;
