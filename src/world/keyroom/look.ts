@@ -41,8 +41,8 @@ export const KEYROOM_LOOK = {
     wall: [0.291, 0.226, 0.14],
     floor: [0.21, 0.143, 0.075],
     shelf: [0.262, 0.205, 0.132],
-    slab: [0.195, 0.152, 0.098],
-    pedestal: [0.16, 0.122, 0.08],
+    slab: [0.16, 0.124, 0.08],
+    pedestal: [0.12, 0.09, 0.058],
     door: [0.2, 0.156, 0.102],
   } as Readonly<Record<'wall' | 'floor' | 'shelf' | 'slab' | 'pedestal' | 'door', readonly [number, number, number]>>,
   /** The bottom of the joints between the walls' facing blocks: dark. */
@@ -174,10 +174,10 @@ export const KEYROOM_LOOK = {
    * blotches, the grain and the pits take.
    */
   hewnFreq: [5.5, 17.0, 52.0] as readonly [number, number, number],
-  hewnDepthM: 0.014,
+  hewnDepthM: 0.02,
   hewnBlotch: 0.24,
   hewnGrain: 0.2,
-  hewnPit: 0.12,
+  hewnPit: 0.2,
   /** Round 4: beds of the stone lying level (strata) and stains running down: shares of colour. */
   hewnStrata: 0.16,
   hewnStain: 0.32,
@@ -197,7 +197,7 @@ export const KEYROOM_LOOK = {
   /** Look round 6 (S07: dark corners): grime where two faces of the room meet (its corners, the foot of its walls, under its ceiling): the share of the stone's colour it takes at its darkest and how far it reaches (m). It only darkens. */
   cornerGrime: { share: 0.62, reachM: 0.8 },
   /** Look round 3: pocks a thumb wide (S07's stone is pitted): how deep they stand in the hewn height (share). */
-  hewnPock: 0.09,
+  hewnPock: 0.14,
   fireLightOutM: 0.12,
   fireLightUpM: 0.02,
   /** Round 3: the key stands on its ray tips and bit, leaning back (S07). Round 2 laid it flat (0) on the lead's word. Radians from flat. */
@@ -649,7 +649,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn19';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn21';
   material.needsUpdate = true;
 }
 

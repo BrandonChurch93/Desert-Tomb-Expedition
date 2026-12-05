@@ -15,6 +15,9 @@ export const KEYROOM_FORMS = {
    * shows about ten across and six deep, close as a comb. The picture is followed: 10 x 6.
    */
   /** Look round 6 (the lead's word, 10:38 PM Dec 4; S07 and the kit): about 45 thick spikes in rows, the wall showing between them: 9 by 5 (round 4 had 17 by 9). */
+  /** Look round 6 (S07: torn webs): the share of a web's threads that carry a hanging tatter, and a tatter's length, least and most (m). */
+  webTatterShare: 0.6,
+  webTatterM: [0.07, 0.26] as readonly [number, number],
   spikesAcross: 9,
   spikesDeep: 5,
   /** world/layout.json: "Spikes 0.5 to 0.7 long". S07's are long: the upper end of that range. */

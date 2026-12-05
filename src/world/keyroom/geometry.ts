@@ -1158,7 +1158,20 @@ export function buildKeyroomGeometry(
       // look round 5 (S07: ragged webs): each thread ends where it will, none evenly spaced, some slack
       const ra = r * (0.72 + 0.6 * webJig());
       const rb = r * (0.72 + 0.6 * webJig());
-      thread([c[0] + a[0] * ra, c[1] + a[1] * ra, c[2] + a[2] * ra], [c[0] + b[0] * rb, c[1] + b[1] * rb, c[2] + b[2] * rb], 0.02 + 0.1 * webJig() * webJig());
+      const pa: [number, number, number] = [c[0] + a[0] * ra, c[1] + a[1] * ra, c[2] + a[2] * ra];
+      const pb: [number, number, number] = [c[0] + b[0] * rb, c[1] + b[1] * rb, c[2] + b[2] * rb];
+      const sag = 0.02 + 0.1 * webJig() * webJig();
+      thread(pa, pb, sag);
+      // look round 6 (S07: torn webs): a tatter hangs from more than half of the threads, of unequal length, thinning downward
+      if (webJig() < KEYROOM_FORMS.webTatterShare) {
+        const t = 0.25 + 0.5 * webJig();
+        const h: [number, number, number] = [pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t - sag * 4 * t * (1 - t), pa[2] + (pb[2] - pa[2]) * t];
+        const len = KEYROOM_FORMS.webTatterM[0] + (KEYROOM_FORMS.webTatterM[1] - KEYROOM_FORMS.webTatterM[0]) * webJig();
+        const end: [number, number, number] = [h[0] + 0.05 * (webJig() - 0.5), h[1] - len, h[2] + 0.05 * (webJig() - 0.5)];
+        for (const m of threadMatrices(h, end, -0.012, 2)) {
+          webParts.push({ geometry: new THREE.CylinderGeometry(KEYROOM_FORMS.threadRadiusM, KEYROOM_FORMS.threadRadiusM * 0.5, 1, 4, 1, true), matrix: m });
+        }
+      }
     }
     const m: [number, number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
     thread([c[0] + m[0] * r0 * 0.3, c[1] + m[1] * r0 * 0.3, c[2] + m[2] * r0 * 0.3], [c[0] + m[0] * r1, c[1] + m[1] * r1, c[2] + m[2] * r1], 0.02);
