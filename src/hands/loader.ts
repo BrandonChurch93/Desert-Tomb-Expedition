@@ -42,11 +42,11 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.14, 0.12, -0.10, 0.18, 0.14],
   },
   torch: {
-    // Four fingers wrapping cleanly round the 3.16 cm leather grip from behind onto the front, each finger visibly parted, thumb opposing in front
+    // Four fingers wrapping cleanly round the 3.16 cm leather grip from behind onto the front, each finger visibly parted, thumb crossing plainly across the front of the grip
     f01: [0.90, 0.92, 0.96, 1.00],
     f02: [1.20, 1.18, 1.16, 1.12],
     f03: [1.10, 0.94, 0.92, 0.88],
-    thumb: [0.18, 0.24, 0.22, 0.36, 0.28],
+    thumb: [-0.28, -0.20, 0.66, 0.38, 0.30],
   },
   prybar: {
     // Mathematically verified contact curls around 2.12 cm cord grip (0 mm gap, 0 mm interpenetration)
