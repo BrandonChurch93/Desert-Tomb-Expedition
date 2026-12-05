@@ -167,13 +167,13 @@ function createFootDustTexture(): THREE.DataTexture {
 }
 
 function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat: THREE.MeshLambertMaterial; tex: THREE.DataTexture } {
-  // Single-draw-call merged floor contact shade + soft feathered sand-colored foot dust puffs (1 draw call, total 35 / 35):
-  // - Synchronized with ScorpionRig Pass 4 restFootXMag/restFootZ ([2.35, 2.95, 3.35, 3.15], [1.45, 0.42, -0.35, -1.92]).
+  // Single-draw-call merged floor contact shade + bold readable desert-sand foot dust puffs (1 draw call, total 35 / 35):
+  // - Synchronized with ScorpionRig Round 5 restFootXMag/restFootZ ([1.86, 2.38, 2.86, 3.12], [1.24, 0.36, -0.38, -1.88]).
   const footZones: ReadonlyArray<readonly [number, number]> = [
-    [-2.35,  1.45], [2.35,  1.45],
-    [-2.95,  0.42], [2.95,  0.42],
-    [-3.35, -0.35], [3.35, -0.35],
-    [-3.15, -1.92], [3.15, -1.92],
+    [-1.86,  1.24], [1.86,  1.24],
+    [-2.38,  0.36], [2.38,  0.36],
+    [-2.86, -0.38], [2.86, -0.38],
+    [-3.12, -1.88], [3.12, -1.88],
   ];
 
   // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)
@@ -243,20 +243,20 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   for (const [fx, fz] of footZones) {
     for (let i = 0; i < perFoot; i++) {
       const angle = next() * Math.PI * 2;
-      const rad = 0.12 + Math.pow(next(), 0.78) * 0.62;
-      const w = 0.62 + next() * 0.52;
-      const h = 0.24 + next() * 0.16;
+      const rad = 0.08 + Math.pow(next(), 0.72) * 0.78;
+      const w = 0.78 + next() * 0.68;
+      const h = 0.40 + next() * 0.34;
       const cx = fx + Math.cos(angle) * rad;
       const cz = fz + Math.sin(angle) * rad;
       const hw = w * 0.5;
       const hh = h * 0.5;
-      // Low ground-hugging dust puffs around each planted foot base (never climbing high over the black shin)
-      const cy = 0.032 + hh * 0.68 + next() * 0.06;
-      const yaw = (next() * 2 - 1) * 0.55;
+      // Billowing kicked-up sand dust plumes around each planted foot base (S09: clearly readable against lit flagstones)
+      const cy = 0.04 + hh * 0.78 + next() * 0.14;
+      const yaw = (next() * 2 - 1) * 0.48;
       const cosY = Math.cos(yaw);
       const sinY = Math.sin(yaw);
       const isCorePuff = i % 3 === 0;
-      const puffAlpha = isCorePuff ? 0.30 + next() * 0.10 : 0.20 + next() * 0.10;
+      const puffAlpha = isCorePuff ? 0.68 + next() * 0.18 : 0.48 + next() * 0.18;
 
       const vBase = q * 4;
       const corners: ReadonlyArray<readonly [number, number, number, number]> = [
@@ -272,20 +272,20 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
         positions[vi * 3 + 1] = cy + ly;
         positions[vi * 3 + 2] = cz + lx * sinY;
         normals[vi * 3] = 0;
-        normals[vi * 3 + 1] = 0.78;
-        normals[vi * 3 + 2] = 0.62;
+        normals[vi * 3 + 1] = 0.72;
+        normals[vi * 3 + 2] = 0.69;
         uvs[vi * 2] = u;
         uvs[vi * 2 + 1] = v;
-        // Cool-neutral pale dust so warm gallery torchlight turns it into soft pale sand (S09, never orange)
+        // Bright pale desert sand so warm gallery torchlight lights the billowing dust clouds clearly against the slabs (S09)
         const isTop = v > 0.5;
         if (isCorePuff) {
-          colors[vi * 4] = isTop ? 0.68 : 0.44;
-          colors[vi * 4 + 1] = isTop ? 0.67 : 0.43;
-          colors[vi * 4 + 2] = isTop ? 0.64 : 0.41;
+          colors[vi * 4] = isTop ? 0.94 : 0.58;
+          colors[vi * 4 + 1] = isTop ? 0.86 : 0.50;
+          colors[vi * 4 + 2] = isTop ? 0.72 : 0.40;
         } else {
-          colors[vi * 4] = isTop ? 0.80 : 0.56;
-          colors[vi * 4 + 1] = isTop ? 0.79 : 0.55;
-          colors[vi * 4 + 2] = isTop ? 0.76 : 0.52;
+          colors[vi * 4] = isTop ? 1.00 : 0.70;
+          colors[vi * 4 + 1] = isTop ? 0.94 : 0.62;
+          colors[vi * 4 + 2] = isTop ? 0.82 : 0.50;
         }
         colors[vi * 4 + 3] = puffAlpha;
       }
@@ -381,30 +381,31 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive worn black chitin (Round 4 matching T-G, NOT an even wet gloss or bronze):
-  // baked ORM roughness (worn ridge crests .. dusty plate crevices) + deep cavity AO +
-  // restrained dielectric sheen with cool-neutral Fresnel rim glints so warm torches read on jet-black chitin.
+  // Zero-emissive Round 5 chitin (matching S09 & T-G):
+  // Neutral white tint so baked warm espresso-mahogany crests & worn edges read warmly under the hall's orange fires,
+  // while deep cavity AO keeps plate crevices dark. Waxy arthropod clearcoat + warm specular response catch torchlight
+  // cleanly across every curved plate crest without changing any shared light code.
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
-    color: new THREE.Color(0x8894a6),
+    color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.55, 0.55),
+    normalScale: new THREE.Vector2(0.65, 0.65),
     aoMap: orm,
-    aoMapIntensity: 0.85,
+    aoMapIntensity: 0.92,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,
-    metalness: 0.25,
-    ior: 1.52,
-    clearcoat: 0.14,
-    clearcoatRoughness: 0.46,
+    metalness: 0.14,
+    ior: 1.58,
+    clearcoat: 0.72,
+    clearcoatRoughness: 0.20,
     clearcoatNormalMap: normal,
     clearcoatNormalScale: new THREE.Vector2(0.35, 0.35),
     sheen: 0.0,
-    specularIntensity: 0.72,
-    specularColor: new THREE.Color(0xdde4ee),
-    envMapIntensity: 0.95,
+    specularIntensity: 1.0,
+    specularColor: new THREE.Color(0xffdfa8),
+    envMapIntensity: 1.25,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
