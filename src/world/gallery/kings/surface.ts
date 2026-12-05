@@ -153,7 +153,7 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
     contrast: 1.5,
     blueLift: 0.5,
     saturation: 1,
-    finish: { roughnessFloor: 0.29, mirrorFill: 0.6, kneeStart: 0.38, kneeCeiling: 1.9, cavityFloor: 0.8, grainRoughness: 0, grainColour: 0, paintContrast: 0 },
+    finish: { roughnessFloor: 0.32, mirrorFill: 0.68, kneeStart: 0.38, kneeCeiling: 1.9, cavityFloor: 0.8, grainRoughness: 0, grainColour: 0, paintContrast: 0 },
   },
 };
 

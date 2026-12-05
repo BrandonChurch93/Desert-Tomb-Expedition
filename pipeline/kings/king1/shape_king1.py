@@ -52,7 +52,7 @@ EAR_TALLER, EAR_FORWARD = 0.98, 0.030                # round 17 (T-D: larger ear
 # round 17 (T-D: narrow, heavy-lidded, carved, calm eyes; his: wide open, with a drawn ring): the upper lid comes down over the ball, a crease is cut over it, the lower lid rises a little
 UNDER_LIP_IN17, CHIN_FORWARD17 = 0.0050, 0.0080
 MOUTH_TO_ROW17, LIP_CUT_FILL17 = 1.0, 0.0085    # round 17: how much of the way to T-D's row the mouth is raised; metres the cut between the lips is filled
-EYE_BIG17, EYE_HOLD17, LIPS_TALL17 = (1.30, 1.20), 0.55, 1.45   # round 17: the eyes taller and longer about their middles; how far toward the nose the point held lies (of the half width); the lips taller about their parting
+EYE_BIG17, EYE_HOLD17, LIPS_TALL17 = (1.08, 1.14), 0.55, 1.45   # round 17: the eyes taller and longer about their middles; how far toward the nose the point held lies (of the half width); the lips taller about their parting
 EYE_RING_EASE17 = 14                   # round 17: steps by which the ring under and beside each eye is eased away
 LIP_EDGE_BEHIND17 = 0.019              # round 17: metres behind the lips' front within which the parting's edges are looked for
 LID_DROP, LID_LOWER_UP, LID_HEAVY, LID_CREASE, LID_CREASE_OVER, BALL_FORWARD17 = 0.0020, 0.0010, 0.0020, 0.0040, 0.0190, 0.0010
