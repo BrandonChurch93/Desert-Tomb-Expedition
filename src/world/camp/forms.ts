@@ -216,7 +216,8 @@ export const CAMP_CLIFF_FORM = {
   facetTiltAlong: 0.12,
   facetTiltUp: 0.05,
   /** round 5: loose rock heaped at the walls' feet */
-  screeStones: 300,
+  // round 16: more rubble at the walls' feet (300)
+  screeStones: 520,
   screeOutM: [-1.6, 3.4] as const,
   /**
    * Round 6: the rock's break-up as form. Upright joints split the wall into columns of unequal width; each column
@@ -698,9 +699,10 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       for (let j = 0; j < ledges.length; j++) {
         const mask = sstep(0.58, 0.66, vnoise(sAbs * 0.24 + j * 5.1, side * 1.7 + j * 0.9, seed + 305));
         if (mask <= 0) continue;
-        const H = ledges[j] + C.wallLedgeLiftM * 2 * (h2(k * 17 + j, side + 5, seed + 303) - 0.5) + t.dip * (dl - 0.5 * w) + 1.2 * (vnoise(sAbs * 0.11, j * 3.3 + side, seed + 304) - 0.5);
+        const H = ledges[j] + C.wallLedgeLiftM * 2 * (h2(k * 17 + j, side + 5, seed + 303) - 0.5) + t.dip * (dl - 0.5 * w) + 1.2 * (vnoise(sAbs * 0.11, j * 3.3 + side, seed + 304) - 0.5) + 0.7 * (vnoise(sAbs * 0.45, j * 1.9 + side, seed + 311) - 0.5);
         const back = C.wallLedgeBackM[0] + (C.wallLedgeBackM[1] - C.wallLedgeBackM[0]) * h2(k * 23 + j, side + 6, seed + 306);
-        body -= back * mask * sstep(H, H + C.wallLedgeRiseM, hy);
+        // a ledge's own rise: short and crisp here, long and worn there
+        body -= back * mask * sstep(H, H + C.wallLedgeRiseM * (0.6 + 2.4 * vnoise(sAbs * 0.3 + j * 2.3, side * 4.1, seed + 312)), hy);
       }
       // buttresses that lean against the face
       for (const b of t.buts) {
@@ -729,7 +731,9 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       const rock = Math.max(C.wallMinM, body) * q;
       // the wall left of the gap comes forward at once; the wall right of it draws back into the slot behind it
       // (round 6: the two massifs stand close at the slot; their edges are broken, block by block)
-      const edgeBack = 0.25 * vnoise(hy * 0.45, side * 3.7, seed + 121) + 1.0 * Math.pow(h2(Math.floor(hy / 1.9 + 3 * vnoise(hy * 0.1, 8.8, seed + 122)), side + 5, seed + 123), 2.2);
+      // round 16: the slot's edge wanders smoothly as it rises (each 1.9 m of height took its own step back: a stack of
+      // slabs with level undercuts)
+      const edgeBack = 0.25 * vnoise(hy * 0.45, side * 3.7, seed + 121) + 0.9 * Math.pow(vnoise(hy / 3.1, side + 5.5, seed + 123), 2.2);
       const clear = side < 0 ? sstep(C.gapWallLeftM + edgeBack, C.gapWallLeftM + edgeBack + 0.55, sAbs) : sstep(C.gapWallRightM + 0.6 * edgeBack, C.gapWallRightM + 0.6 * edgeBack + C.rightWallRampM, sAbs);
       const broken = sstep((side < 0 ? C.gapWallLeftM : C.gapWallRightM) + 0.6 * edgeBack, (side < 0 ? C.gapWallLeftM : C.gapWallRightM) + 0.6 * edgeBack + 0.25, sAbs);
       // aprons of fallen rock, heaped highest under the clefts between the masses
@@ -1151,10 +1155,13 @@ export const CAMP_TENT_CLOTH = {
   eaveSagM: 0.21,
   roofBellyM: 0.25,
   foldDepthM: 0.006,
-  wallFoldM: 0.05,
+  // round 16: deeper folds down the walls (0.05)
+  wallFoldM: 0.085,
   wallHeightM: 1.1,
   /** the roof is sewn from this many panels; a seam's width and how far the doubled cloth stands proud */
-  roofPanels: 4,
+  // round 16 (the lead: "a ribbed roof"): the roof is one cloth with a seam along each eave (the three seams from
+  // ridge to eave drew as bright ribs; S01's roof shows none)
+  roofPanels: 1,
   seamWidthM: 0.035,
   seamProudM: 0.003,
   weaveTilePerM: 0.42,
@@ -1431,7 +1438,8 @@ export const CAMP_SAND_BANKS = {
   // round 11: a drift banked against the boards (0.055 -> 0.12 m), running out farther
   // round 15: the drawn crate's foot stands 0.11 m over the level sand (spec.ts): the drift lies 0.14 m high against
   // the boards, even all round, and runs out farther
-  crate: { heightM: 0.14, reachM: 1.5, underM: 0.45, even: 0.97 },
+  // round 16: sand heaped against the foot (0.14 -> 0.19 m, less even along the boards)
+  crate: { heightM: 0.19, reachM: 1.6, underM: 0.45, even: 0.8 },
   /** the tent's door: no bank across the opening (tent's own frame, x across the gable) */
   doorHalfWidthM: 0.95,
 } as const;

@@ -764,7 +764,8 @@ export function buildCratesAndCansGeometry(
     // read as one dark panel), each board a little out of true
     // round 14: close boards (S01's stand close; through 2 cm gaps and the boards' warp the straw showed in wide slots)
     // round 15: two broad boards to a side, as S01's, with a dark seam between them
-    const seam = 0.012;
+    // round 16: an open gap between the boards (0.012 -> 0.02)
+    const seam = 0.02;
     const NB = 2;
     // Bottom floor planks
     woodParts.push({

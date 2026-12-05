@@ -112,7 +112,7 @@ export const CAMP_LOOK = {
   // round 15 (the lead: "orange streaks fan out ... over the whole upper frame, with a large white bloom; washed and
   // flat"): the shafts are pale gold, not orange ('#ff8c40' -> '#ffbe88'), and under half as strong (1.1 -> 0.45)
   // (the glow keeps a warm gold: with '#ffbe88' the upper half stood 3.3 C* under S01's and the air round the sun 8.7 under)
-  glare: { distanceM: 150, radiusM: 170, rayRadiusM: 340, color: '#ffa052', strength: 1.0, rayCount: 44, rayStrength: 0.45, veil: 0.07, hazeColor: '#b08856', hazeDistanceM: 80 },
+  glare: { distanceM: 150, radiusM: 170, rayRadiusM: 340, color: '#ff9a4a', strength: 1.0, rayCount: 44, rayStrength: 0.45, veil: 0.07, hazeColor: '#b08856', hazeDistanceM: 80 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   // round 9: wider (softer shadow edges; S01's are soft)
   // round 11: clearer shadow edges (4.0 -> 2.2)
@@ -138,13 +138,14 @@ export const CAMP_LOOK = {
     color: '#6b452b',
     opacity: 0.46,
     // round 15: longer steps (fewer prints)
-    stepM: 0.8,
+    // round 16: prints back (0.8 -> 0.62)
+    stepM: 0.62,
     // round 7: long soft prints
     // round 14: a boot's length and breadth (heel and sole)
     printLengthM: 0.31,
     printWidthM: 0.125,
     // round 15: 14 -> 6
-    scuffCount: 6,
+    scuffCount: 12,
   },
   /** The trodden map over the camp's own ground (part of the lit sand: its colour and its normal). */
   trodden: {
@@ -157,12 +158,13 @@ export const CAMP_LOOK = {
     // round 14: 0.009 -> 0.013 (heel and sole must read from camp.fit)
     // round 15 (the lead: "black holes with hard edges, many, over the whole right half"): shallow soft dents (0.013 ->
     // 0.006) with wide soft walls, one pass a way, and ways only between the tent, the crate and the table's near end
-    printDepthM: 0.006,
+    // round 16 (the lead: "prints back, soft, never black"): 0.006 -> 0.0105, the walls as soft as round 15's
+    printDepthM: 0.0105,
     churnM: 0.0025,
     // round 12: deeper prints and scuffs that read under the low sun (1.2, 0.22). At 2.2 the map's own 2 cm cells drew
     // as black square blots near the eye: 1.4.
     slopeScale: 1.2,
-    darkening: 0.2,
+    darkening: 0.24,
     /** round 6: a path is walked many times: passes of prints side by side, a churned band under them, the wind's ripples trodden out */
     passes: 1,
     pathHalfWidthM: 0.5,
@@ -861,13 +863,16 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         // (round 11) broad soft shafts of unequal strength, a few fine ones among them
         // (round 13) single shafts with clear air between them (the broad soft ones lay as one pale wash over rock and dunes)
         float sh = 0.0;
-        float ray = pow(smoothstep(0.5, 0.95, n1(turn * uRays, uRays)), 1.5) * 1.8 + pow(n1(turn * fine + 0.37, fine), 3.4) * 0.2;
+        // (round 16, the lead: "a clear fan of rays") the fan of many narrow rays is all but gone (a fifth); the shafts are the
+        // few set ones below
+        float ray = 0.2 * (pow(smoothstep(0.5, 0.95, n1(turn * uRays, uRays)), 1.5) * 1.8 + pow(n1(turn * fine + 0.37, fine), 3.4) * 0.2);
         {
           // five shafts at set slants below the level (5, 9.5, 14, 20 and 28 degrees): from the camp they cross the cliffs'
           // faces, the tent's roof and wall and the dunes (S01); each is uneven round the fan
           float phi = asin(clamp(-d.y / max(r, 1e-4), -1.0, 1.0));
-          sh = 0.7 * exp(-pow((phi - 0.087) / 0.022, 2.0)) + 1.0 * exp(-pow((phi - 0.166) / 0.03, 2.0)) + 0.7 * exp(-pow((phi - 0.245) / 0.026, 2.0))
-            + 0.9 * exp(-pow((phi - 0.35) / 0.035, 2.0)) + 0.6 * exp(-pow((phi - 0.49) / 0.04, 2.0));
+          // (round 16) soft broad shafts: each twice as broad, so that they run into each other at their feet
+          sh = 0.7 * exp(-pow((phi - 0.087) / 0.04, 2.0)) + 1.0 * exp(-pow((phi - 0.2) / 0.055, 2.0))
+            + 0.9 * exp(-pow((phi - 0.35) / 0.065, 2.0)) + 0.6 * exp(-pow((phi - 0.52) / 0.075, 2.0));
           sh *= 0.7 + 0.3 * n1(turn * 9.0 + 0.5, 9.0);
         }
         float down = clamp(-d.y / max(r, 1e-4), 0.0, 1.0);
@@ -881,7 +886,7 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         // (weaker over the cliffs by the sun, stronger out over the tent: the middle cliff's lit rock stood 9.0 over S01's)
         // (round 15) they thin out away from the sun (S01's shafts are clearest on the rock beside the sun and are
         // gone before the tent): 0.7..1.6 outward -> 1.0..0.35
-        sh *= 0.3 * mix(1.0, 0.35, smoothstep(0.23, 0.57, r)) * (1.0 - smoothstep(0.8, 0.99, r)) * smoothstep(0.03, 0.12, rb);
+        sh *= 0.36 * mix(1.0, 0.35, smoothstep(0.23, 0.57, r)) * (1.0 - smoothstep(0.8, 0.99, r)) * smoothstep(0.03, 0.12, rb);
         // the fan of shafts through the dust, and the lit dust between them (a veil that thins away from the sun)
         // (round 14) the fan keeps its size on the wider sheet: rq is r as round 13's sheet had it
         float rq = min(1.0, r * 1.3077);
@@ -896,7 +901,9 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
           // below the sun is half as strong (the dunes at right middle stood 13.9 over S01's)
           // (round 14) 1.6 -> 1.9 close by the sun (the rock beside it is less lit now; its edge must stay veiled)
           // (round 15) a smaller bloom (the lead: "a large white bloom"): 1.9 -> 1.3 close by, 0.25 -> 0.16 farther out
-          + (1.45 * exp(-rb * rb * 200.0) + 0.12 * exp(-rb * 10.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
+          // (round 16) the core is wider (the ring where the bloom falls under L 90 lay at 50 px, S01's at 80) and the
+          // warm glow round it stronger (chroma round the sun fell in round 15)
+          + (1.5 * exp(-rb * rb * 95.0) + 0.17 * exp(-rb * 10.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
           + 0.3 * exp(-rb * 9.5) * smoothstep(0.3, 0.9, down) * smoothstep(0.03, 0.1, rb);
         // (round 8) where rock hides the sun no bright disc lies over the rock: the near air's glow is ring-shaped there
         // (the sun's own core and halo are drawn behind the rock and show only in open sky)
@@ -1240,6 +1247,9 @@ export function createCampTroddenMap(seed: number): CampTroddenMap {
   void start;
   void tableBack;
   trail([table, crate], 0);
+  // round 16: the sand between crate and table is walked again (one more way each way, beside the first)
+  trail([crate, [23.75, 53.85], table], 0.42);
+  trail([table, [22.6, 53.0], tentDoor], -0.3);
   trail([tentDoor, [21.4, 53.6], crate], 0);
   trail([crate, [21.2, 53.2], tentDoor], 0.4);
   trail([tentDoor, [21.0, 49.9], mouthWay], 0.1);
