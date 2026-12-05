@@ -656,9 +656,12 @@ export function buildKeyroomGeometry(
   keyMesh.rotation.x = KEYROOM_LOOK.keyLeanRad;
   keyMesh.position.set(
     0,
-    1.006 + KEYROOM_FORMS.keyRays.tipM * Math.sin(KEYROOM_LOOK.keyLeanRad) - 0.018 * (1 - Math.cos(KEYROOM_LOOK.keyLeanRad)),
+    1.0 +
+      KEYROOM_LOOK.keyScale *
+        (0.006 + KEYROOM_FORMS.keyRays.tipM * Math.sin(KEYROOM_LOOK.keyLeanRad) - 0.018 * (1 - Math.cos(KEYROOM_LOOK.keyLeanRad))),
     0,
   );
+  keyMesh.scale.setScalar(KEYROOM_LOOK.keyScale);
   keyPedestal.add(keyMesh);
 
   // ---------------------------------------------------------------------------

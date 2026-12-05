@@ -39,6 +39,8 @@ export const KEYROOM_LOOK = {
   /** The two slab doors: a shade under the walls, so a shut door reads as a door. */
   doorTint: 0x5a6676,
   pedestalTint: 0x6e6e8c,
+  /** The lead's ruling of 7:07 PM, Dec 4: S07's key spans nearly half the pedestal's top (the layout's 0.36 m is two fifths). */
+  keyScale: 1.2,
   /** Dark sea-green over the bronze sheet for the spikes, the key and the gears made in code. */
   patinaTint: 0x4f9a8e,
   /** Drifted sand and fallen stone: a shade under the floor's, so heaps do not read as plaster. */
@@ -66,7 +68,7 @@ export const KEYROOM_LOOK = {
    * A fire is a body, not a point: stone nearer than this to a torch's fire takes d²/(d²+r²) of the point light's
    * strength (m), so the wall behind a torch glows and does not burn out to white.
    */
-  fireBodyRadiusM: 0.7,
+  fireBodyRadiusM: 1.0,
   /**
    * How fast the torches' light falls with distance (the power of the distance; 2 is a bare point) and where it
    * ends (m). S07's room is bright by its two flames and dark a few steps off. No light is added.
@@ -497,6 +499,6 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn7';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn8';
   material.needsUpdate = true;
 }
