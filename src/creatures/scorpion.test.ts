@@ -205,13 +205,13 @@ describe('Phase 3 hero giant scorpion rig & procedural chitin PBR surface', () =
     expect(carapaceLengthM).toBeGreaterThanOrEqual(2.3);
     expect(carapaceLengthM).toBeLessThanOrEqual(3.2);
 
-    // Full body bounding length (carapace + chelicerae + tail base in rest pose)
+    // Full body bounding span (carapace + chelicerae + claws + splayed S09 feet in rest pose)
     const fullBox = new THREE.Box3().setFromObject(rig.bodyGroup);
     const size = new THREE.Vector3();
     fullBox.getSize(size);
     const horizontalSpanM = Math.max(size.x, size.z);
     expect(horizontalSpanM).toBeGreaterThanOrEqual(2.5);
-    expect(horizontalSpanM).toBeLessThanOrEqual(5.5);
+    expect(horizontalSpanM).toBeLessThanOrEqual(7.5);
 
     rig.dispose();
   });

@@ -106,33 +106,19 @@ function loadGltf(loader: GLTFLoader, url: string): Promise<THREE.Group> {
 function createFootDustTexture(): THREE.DataTexture {
   // 2-region packed 256x128 white alpha atlas (1 draw call for both contact shade & foot dust):
   // - Left half  (u in [0.0, 0.5]): smooth velvety Gaussian oval for grounded floor contact shade
-  // - Right half (u in [0.5, 1.0]): crisp multi-lobe billowing desert-sand dust cloud + flying sand specks
+  // - Right half (u in [0.5, 1.0]): soft multi-lobe feathered desert-sand dust puff (zero hard edges)
   const width = 256;
   const height = 128;
   const halfH = (height - 1) * 0.5;
   const data = new Uint8Array(width * height * 4);
   const lobes: ReadonlyArray<readonly [number, number, number, number]> = [
-    [0.0, -0.06, 0.72, 1.00],
-    [-0.30, -0.14, 0.54, 0.88],
-    [0.30, -0.12, 0.54, 0.88],
-    [-0.18, 0.18, 0.48, 0.80],
-    [0.20, 0.16, 0.46, 0.78],
-    [0.02, 0.34, 0.38, 0.68],
-    [-0.42, 0.04, 0.32, 0.55],
-    [0.42, 0.06, 0.32, 0.55],
+    [0.0, -0.04, 0.58, 0.90],
+    [-0.22, -0.10, 0.44, 0.72],
+    [0.22, -0.08, 0.44, 0.72],
+    [-0.14, 0.14, 0.38, 0.62],
+    [0.16, 0.12, 0.36, 0.60],
+    [0.0, 0.24, 0.30, 0.48],
   ];
-  // Deterministic fine sand-grain specks around the upper plume perimeter (delicate, matching S09)
-  const specks: Array<readonly [number, number, number]> = [];
-  let sp = 918273;
-  const nextSp = () => {
-    sp = (sp * 48271) % 2147483647;
-    return (sp - 1) / 2147483646;
-  };
-  for (let i = 0; i < 20; i++) {
-    const a = nextSp() * Math.PI * 2;
-    const r = 0.45 + nextSp() * 0.40;
-    specks.push([Math.cos(a) * r, Math.sin(a) * r, 0.009 + nextSp() * 0.008]);
-  }
 
   for (let y = 0; y < height; y++) {
     const ny = (y - halfH) / halfH;
@@ -143,11 +129,11 @@ function createFootDustTexture(): THREE.DataTexture {
         const nx = (x - halfH) / halfH;
         const r2 = nx * nx + ny * ny;
         if (r2 < 1.0) {
-          const edgeFade = Math.pow(1 - r2, 1.35);
+          const edgeFade = Math.pow(1 - r2, 1.45);
           a = Math.exp(-1.55 * r2) * edgeFade;
         }
       } else {
-        // Right half: crisp billowing sand-dust cloud + kicked-up sand specks
+        // Right half: ultra-soft Gaussian-feathered dust cloud reaching 0 well before quad edge
         const nx = (x - height - halfH) / halfH;
         let d = 0;
         for (const [lx, ly, lr, lw] of lobes) {
@@ -155,21 +141,12 @@ function createFootDustTexture(): THREE.DataTexture {
           const dy = (ny - ly) / lr;
           const r2 = dx * dx + dy * dy;
           if (r2 < 1) {
-            d += lw * Math.pow(1 - r2, 1.35);
+            d += lw * Math.exp(-2.4 * r2) * Math.pow(1 - r2, 1.8);
           }
         }
         const edgeR2 = nx * nx + ny * ny;
-        const edgeFade = edgeR2 >= 0.96 ? 0 : Math.pow(1 - edgeR2 / 0.96, 1.25);
+        const edgeFade = edgeR2 >= 0.82 ? 0 : Math.pow(1 - edgeR2 / 0.82, 2.0);
         a = Math.min(1, d) * edgeFade;
-        for (const [sx, sy, sr] of specks) {
-          const dx = nx - sx;
-          const dy = ny - sy;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < sr * sr) {
-            const soft = 1 - Math.sqrt(d2) / sr;
-            a = Math.max(a, 0.52 * soft);
-          }
-        }
       }
       const idx = (y * width + x) * 4;
       data[idx] = 255;
@@ -190,30 +167,28 @@ function createFootDustTexture(): THREE.DataTexture {
 }
 
 function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat: THREE.MeshLambertMaterial; tex: THREE.DataTexture } {
-  // Single-draw-call merged floor contact shade + billowing foot dust plumes (1 draw call, total 35 / 35):
-  // - Gallery floor (arch_floor / arch_sand) has receiveShadow=false with baked Cycles lightmaps,
-  //   so moving creatures ground themselves via a floor-hugging contact-shadow layer under belly, arms, and feet.
-  // - Synchronized with ScorpionRig restFootXMag/restFootZ ([2.20, 2.58, 2.66, 2.38], [1.42, 0.46, -0.50, -1.52]).
+  // Single-draw-call merged floor contact shade + soft feathered sand-colored foot dust puffs (1 draw call, total 35 / 35):
+  // - Synchronized with ScorpionRig Pass 4 restFootXMag/restFootZ ([2.35, 2.95, 3.35, 3.15], [1.45, 0.42, -0.35, -1.92]).
   const footZones: ReadonlyArray<readonly [number, number]> = [
-    [-2.15,  1.48], [2.25,  1.38],
-    [-2.55,  0.56], [2.58,  0.34],
-    [-2.68, -0.35], [2.56, -0.58],
-    [-2.48, -1.35], [2.26, -1.52],
+    [-2.35,  1.45], [2.35,  1.45],
+    [-2.95,  0.42], [2.95,  0.42],
+    [-3.35, -0.35], [3.35, -0.35],
+    [-3.15, -1.92], [3.15, -1.92],
   ];
 
   // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)
-  // Pure black RGB (0,0,0) so wall torches cannot wash out the floor shadow; yLift=0.022..0.036 clears sand feathering.
+  // Pure black RGB (0,0,0) so wall torches cannot wash out the floor shadow; yLift=0.020..0.032 clears sand feathering.
   const shadowOvals: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-    [0.0,   0.05, 2.15, 2.15, 0.026, 0.96], // deep core contact shadow directly under belly/carapace
-    [0.0,   0.30, 3.45, 2.75, 0.022, 0.72], // wide grounded penumbra tying body & legs to the flagstones
-    [-1.45, 1.25, 1.55, 1.15, 0.028, 0.86], // left pedipalp arm shade
-    [ 1.45, 1.25, 1.55, 1.15, 0.028, 0.86], // right pedipalp arm shade
-    [-2.55, 1.70, 1.55, 1.20, 0.030, 0.84], // left claw palm/fingers shade
-    [ 2.55, 1.70, 1.55, 1.20, 0.030, 0.84], // right claw palm/fingers shade
-    ...footZones.map(([fx, fz]) => [fx, fz, 0.82, 0.82, 0.032, 0.90] as const),
+    [0.0,   0.05, 2.25, 2.20, 0.024, 0.96], // deep core contact shadow directly under low-slung belly/carapace
+    [0.0,   0.18, 3.85, 2.95, 0.020, 0.72], // wide grounded penumbra tying body & splayed legs to flagstones
+    [-1.50, 1.25, 1.50, 1.10, 0.026, 0.84], // left pedipalp arm shade
+    [ 1.50, 1.25, 1.50, 1.10, 0.026, 0.84], // right pedipalp arm shade
+    [-2.40, 1.65, 1.45, 1.15, 0.028, 0.78], // left claw palm/fingers shade
+    [ 2.40, 1.65, 1.45, 1.15, 0.028, 0.78], // right claw palm/fingers shade
+    ...footZones.map(([fx, fz]) => [fx, fz, 0.86, 0.86, 0.030, 0.88] as const),
   ];
 
-  const perFoot = 20;
+  const perFoot = 14;
   const totalQuads = shadowOvals.length + footZones.length * perFoot;
   const positions = new Float32Array(totalQuads * 4 * 3);
   const normals = new Float32Array(totalQuads * 4 * 3);
@@ -258,7 +233,7 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     q++;
   }
 
-  // 2. High-contrast billowing S09 sand/dust plumes wrapping around & in front of each planted foot
+  // 2. Soft low feathered sand-colored dust puffs around each planted foot (S09: NO flat orange wedges)
   let s = 13374219;
   const next = () => {
     s = (s * 48271) % 2147483647;
@@ -268,21 +243,20 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   for (const [fx, fz] of footZones) {
     for (let i = 0; i < perFoot; i++) {
       const angle = next() * Math.PI * 2;
-      const rad = 0.05 + Math.pow(next(), 0.78) * 0.48;
-      const w = 0.50 + next() * 0.44;
-      const h = w * (0.40 + next() * 0.20);
+      const rad = 0.04 + Math.pow(next(), 0.85) * 0.42;
+      const w = 0.56 + next() * 0.46;
+      const h = w * (0.36 + next() * 0.18);
       const cx = fx + Math.cos(angle) * rad;
       const cz = fz + Math.sin(angle) * rad;
-      // Low, floor-hugging sand plumes strictly around the planted feet (peak <= 0.52 m, never covering claws)
-      const cy = 0.02 + h * 0.44 + next() * 0.11;
-      const yaw = (next() * 2 - 1) * 0.45;
-      const cosY = Math.cos(yaw);
-      const sinY = Math.sin(yaw);
       const hw = w * 0.5;
       const hh = h * 0.5;
-      // Soft misty volumetric dust: shadowed inner wisps + pale dusty-sand outer wisps
+      // Keep bottom of every dust quad cleanly above y = 0.025 m so floor never slices a hard line
+      const cy = 0.028 + hh + next() * 0.08;
+      const yaw = (next() * 2 - 1) * 0.65;
+      const cosY = Math.cos(yaw);
+      const sinY = Math.sin(yaw);
       const isCorePuff = i % 3 === 0;
-      const puffAlpha = isCorePuff ? 0.34 + next() * 0.14 : 0.24 + next() * 0.16;
+      const puffAlpha = isCorePuff ? 0.22 + next() * 0.10 : 0.14 + next() * 0.10;
 
       const vBase = q * 4;
       const corners: ReadonlyArray<readonly [number, number, number, number]> = [
@@ -298,20 +272,20 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
         positions[vi * 3 + 1] = cy + ly;
         positions[vi * 3 + 2] = cz + lx * sinY;
         normals[vi * 3] = 0;
-        normals[vi * 3 + 1] = 0.72;
-        normals[vi * 3 + 2] = 0.69;
+        normals[vi * 3 + 1] = 0.78;
+        normals[vi * 3 + 2] = 0.62;
         uvs[vi * 2] = u;
         uvs[vi * 2 + 1] = v;
-        // Neutral pale desert-sand tones so warm torchlight produces natural dusty sand (not orange)
+        // Cool-neutral pale desert sand so warm torchlight yields natural dusty pale sand (never orange)
         const isTop = v > 0.5;
         if (isCorePuff) {
-          colors[vi * 4] = isTop ? 0.52 : 0.28;
-          colors[vi * 4 + 1] = isTop ? 0.47 : 0.24;
-          colors[vi * 4 + 2] = isTop ? 0.40 : 0.19;
+          colors[vi * 4] = isTop ? 0.46 : 0.26;
+          colors[vi * 4 + 1] = isTop ? 0.45 : 0.25;
+          colors[vi * 4 + 2] = isTop ? 0.42 : 0.23;
         } else {
-          colors[vi * 4] = isTop ? 0.72 : 0.42;
-          colors[vi * 4 + 1] = isTop ? 0.66 : 0.37;
-          colors[vi * 4 + 2] = isTop ? 0.56 : 0.30;
+          colors[vi * 4] = isTop ? 0.60 : 0.36;
+          colors[vi * 4 + 1] = isTop ? 0.59 : 0.35;
+          colors[vi * 4 + 2] = isTop ? 0.55 : 0.32;
         }
         colors[vi * 4 + 3] = puffAlpha;
       }
@@ -407,30 +381,30 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive wet black chitin (Round 3 take 2: smooth wet clearcoat follows macro plates & keels
-  // so the hall's orange torch fires mirror as crisp continuous ribbons along plate edges without
-  // high-frequency glitter, while the base normalMap carries organic granules, pits, scratches, and keels).
+  // Zero-emissive worn black chitin (Round 4 matching T-G, NOT an even wet gloss):
+  // baked ORM roughness (0.24 worn ridge crests .. 0.78 dusty plate crevices) + deep cavity AO +
+  // crisp normalMap pitting/scratches + restrained satin clearcoat broken up by clearcoatNormalMap.
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
-    color: new THREE.Color(0xe6eef6),
+    color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.15, 1.15),
+    normalScale: new THREE.Vector2(1.45, 1.45),
     aoMap: orm,
-    aoMapIntensity: 0.52,
+    aoMapIntensity: 0.80,
     roughnessMap: orm,
-    roughness: 0.76,
+    roughness: 1.0,
     metalnessMap: orm,
     metalness: 1.0,
-    ior: 1.56,
-    clearcoat: 0.92,
-    clearcoatRoughness: 0.11,
+    ior: 1.54,
+    clearcoat: 0.16,
+    clearcoatRoughness: 0.42,
     clearcoatNormalMap: normal,
-    clearcoatNormalScale: new THREE.Vector2(0.18, 0.18),
+    clearcoatNormalScale: new THREE.Vector2(0.85, 0.85),
     sheen: 0.0,
-    specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xffffff),
-    envMapIntensity: 1.50,
+    specularIntensity: 0.85,
+    specularColor: new THREE.Color(0xf4efe8),
+    envMapIntensity: 1.15,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
