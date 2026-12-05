@@ -16,7 +16,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: paused at 3:41 PM MT on blocked turns; resume returned 409 RUN_ATTRIBUTION_UNAVAILABLE at 8:50 PM MT (`5dbbe003-4439-49f4-8420-344b8c6a1a21`); builders' reports wake turns.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) To open: stills listed as unopened in `kept-stills.txt` (reports S to BW in `mail-waiting.txt`); Task 55's tables; Task 56's stills, then its ruling; King 6's sheet's mend; blind reviews; pass F's run; hands onto `main`.
+  - (1) To open: stills listed as unopened in `kept-stills.txt` (reports S to BX in `mail-waiting.txt`); Task 55's tables; Task 56's stills, then its ruling; King 6's sheet's mend; blind reviews; pass F's run; hands onto `main`.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
@@ -26,7 +26,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Second states, levels of detail and KTX2 wait for the lead's reading of the kit's budgets; Task 55's measure (3.5 million triangles in the hall's view) stands in `mail-waiting.txt`, Z.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
-  - (29) Owed first next turn: the floor's 25B clay (BU) and the light's 22A stills (BV) opened beside LOOK and S08; the right column's lack passed to the floor builder.
+  - (29) Owed first next turn: the hands' round 8 stills (BX) opened, its builder answered (idle since 8:44 PM MT); then the floor's 25B clay (BU), the light's 22A stills (BV); the right column's lack to the floor builder.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
 - Review page: the working review page, private: https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ (not published; made new at every phase gate; last put up Dec 2, 2026, 9:25 PM MT from commit `d025291`). The public review page on Vercel: none yet.
@@ -967,7 +967,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/gallery_architecture_builder`: round 22A (`agent/gallery-lighting-r20`) sent ~7:11 PM MT, 120 min: first join look (`1853ff61`) opened: a stand-in still, not merged; note sent ~8:37 PM MT; stills at `9ed8aa3d` (mails 1 and 2 of 3) kept, unopened; in work.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: unit `scorpion`: round 5 (`afb3d4fb`, `agent/scorpion-look`, holds `bpy`, never merged) film opened: a stand-in still; round 6 sent ~8:15 PM MT, 120 min: clays (`7513f290`) opened; note ~8:36 PM MT: second clay before any bake.
-- `/root/king4_mpfb_figure_builder`: unit `hands`: round 7 (`6f0cb427`, `agent/hands-look`, holds `bpy`, never merged) three stills opened: stand-in still; round 8 sent ~7:38 PM MT, 120 min: clays (`e786c90c`) kept, unopened; idle at `7a4a976a`, report asked ~8:42 PM MT; outputs onto `main` owed.
+- `/root/king4_mpfb_figure_builder`: unit `hands`: round 7 (`6f0cb427`, `agent/hands-look`, holds `bpy`, never merged) three stills opened: stand-in still; round 8's report (`7a4a976a`: three film stills, a one-light study) kept, sha256 matched, unopened; idle: answered first next turn; outputs onto `main` owed.
 - `/root/escape_unit_builder`: unit `bridge`: round 2 (`fd72f675`) on `main` since `e3fe807`: staging in code with stand-ins; round 9 (`f369fac6`, `agent/bridge-look`) kept, test opened: a stand-in still, not merged; swing unopened; round 10 sent ~8:33 PM MT, 120 min.
 
 ## Rounds
@@ -2236,6 +2236,8 @@ none
   - 8:45 PM MT: the hands' builder showed idle with no report since its clays (branch at 7a4a976a): asked ~8:42 PM MT for round 8's report, or to go on within its limit.
   - 8:45 PM MT: kept, not yet opened: 24B's test; bridge's swing; clays of King 7 I (three), 24B, bridge 9, camp 5, key room 4, hands 8, King 1, scorpion 5; tests 22A, 23B; camp 4's fit, pairs.
   - 8:45 PM MT: the hundred-and-fourteenth status: within its 30 minutes; reports BR to BW kept, BR, BS, BT opened; rounds 25B and 10 sent, three notes; one memory cut, card read first; clock ticked; no manager mail.
+  - 8:46 PM MT: after the tick (mail 8:44 PM MT), kept unopened, sha256 matched: hands round 8's report (7a4a976a; BX): three film stills and a one-light study at three strengths; its builder idle, answered first next turn.
+  - 8:46 PM MT: hands round 8 (MEASURED by its builder): 42,360 triangles, 8 draws; 537 tests pass; its pick the middle strength (28, distance 22, decay 1.45); with one light the tools' camera side falls black.
 
 ## From planning (Dec 1, 2026)
 
