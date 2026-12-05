@@ -126,9 +126,9 @@ export const KEYROOM_TEST_CEILING_DROP_M = 0.7;
 /** Exact Area 7 cameras from world/layout.json for Phase 3 Review Stop 1. */
 export const PHASE3_GALLERY_CAMERAS = {
   'gallery.look': {
-    p: [0.047, -1.911, -70.048] as readonly [number, number, number],
-    lookAt: [-0.011, -1.001, -80.006] as readonly [number, number, number],
-    vfovDeg: 56.35,
+    p: [0.0, -2.014, -71.277] as readonly [number, number, number],
+    lookAt: [0.0, -0.918, -81.217] as readonly [number, number, number],
+    vfovDeg: 61.84,
   },
   'gallery.test': {
     p: [-0.023, -1.479, -70.308] as readonly [number, number, number],

@@ -263,15 +263,15 @@ export async function main() {
       const t0 = nowS();
       await session.call('still', 'gallery.look');
       const enc = openVideoEncoder(galleryClipPath, CLIP_WIDTH, CLIP_HEIGHT, fps);
-      const p0 = [0.047, -1.911, -70.048];
+      const p0 = [0.0, -2.014, -71.277];
       const p1 = [0.0, -1.85, -83.5];
-      const l0 = [-0.011, -1.001, -80.006];
+      const l0 = [0.0, -0.918, -81.217];
       const l1 = [0.0, -1.65, -96.0];
       for (let i = 0; i < clipFrames; i++) {
         const t = smoothstep(i / Math.max(1, clipFrames - 1));
         const pos = lerp3(p0, p1, t);
         const lookAt = lerp3(l0, l1, t);
-        await session.call('setCamera', pos, lookAt, 56.35);
+        await session.call('setCamera', pos, lookAt, 61.84);
         await session.call('draw');
         const px = await session.pixels();
         await enc.writeFrame(px.data);
