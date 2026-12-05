@@ -168,16 +168,16 @@ export const BRIDGE_PLANKS: readonly BridgePlankSpec[] = Array.from(
   },
 );
 
-const BLADE_CHAIN_LENGTH = 3.5;
+const BLADE_CHAIN_LENGTH = 7.45;
 const BLADE_MAX_SWING = 1.75;
-const BLADE_MAX_ANGLE_RAD = Math.asin(BLADE_MAX_SWING / BLADE_CHAIN_LENGTH); // Math.PI / 6 (30.00 deg)
+const BLADE_MAX_ANGLE_RAD = Math.asin(BLADE_MAX_SWING / BLADE_CHAIN_LENGTH); // ~13.59 deg (exact 1.75 m swing from ceiling y = +4.50 m)
 
 export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
   {
     id: 'bridge_pendulum_0',
     index: 0,
     z: -57.4,
-    pivotY: 0.55,
+    pivotY: 4.5,
     chainLength: BLADE_CHAIN_LENGTH,
     restCentreY: -2.95,
     width: 1.5,
@@ -186,13 +186,13 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
     angularFreqRadPerSec: 1.35,
-    phaseOffsetRad: 4.1409, // walk-safe (|dx|=1.74m at tick 15111); -24.0 deg at still tick 54 (t=0.900s)
+    phaseOffsetRad: 4.1409, // walk-safe (|dx|=1.74m at tick 15111)
   },
   {
     id: 'bridge_pendulum_1',
     index: 1,
     z: -58.9,
-    pivotY: 0.55,
+    pivotY: 4.5,
     chainLength: BLADE_CHAIN_LENGTH,
     restCentreY: -2.95,
     width: 1.5,
@@ -201,13 +201,13 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
     angularFreqRadPerSec: 1.48,
-    phaseOffsetRad: 0.6060, // walk-safe (|dx|=1.64m at tick 15180); +28.0 deg at still tick 54 (t=0.900s)
+    phaseOffsetRad: 0.6060, // walk-safe (|dx|=1.64m at tick 15180)
   },
   {
     id: 'bridge_pendulum_2',
     index: 2,
     z: -60.4,
-    pivotY: 0.55,
+    pivotY: 4.5,
     chainLength: BLADE_CHAIN_LENGTH,
     restCentreY: -2.95,
     width: 1.5,
@@ -216,13 +216,13 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
     angularFreqRadPerSec: 1.62,
-    phaseOffsetRad: 4.7918, // walk-safe (|dx|=1.64m at tick 15370); -1.0 deg at still tick 54 (t=0.900s)
+    phaseOffsetRad: 4.7918, // walk-safe (|dx|=1.64m at tick 15370)
   },
   {
     id: 'bridge_pendulum_3',
     index: 3,
     z: -61.9,
-    pivotY: 0.55,
+    pivotY: 4.5,
     chainLength: BLADE_CHAIN_LENGTH,
     restCentreY: -2.95,
     width: 1.5,
@@ -231,7 +231,7 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
     angularFreqRadPerSec: 1.28,
-    phaseOffsetRad: 5.1645, // walk-safe (|dx|=1.75m at tick 15439); +1.0 deg at still tick 54 (t=0.900s)
+    phaseOffsetRad: 5.1645, // walk-safe (|dx|=1.75m at tick 15439)
   },
 ] as const;
 
@@ -267,11 +267,11 @@ export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
     name: 'Fire bowl, left, far ledge',
     kind: 'fireBowl',
     firePoint: [-2.1, -2.76, -64.2],
-    color: 0xffb25e,
-    intensity: 14.5,
-    distance: 14.8,
-    decay: 1.44,
-    flameScale: 2.25,
+    color: 0xffa84c,
+    intensity: 24.0,
+    distance: 12.2,
+    decay: 1.68,
+    flameScale: 2.35,
     createsPointLight: true,
   },
   {
@@ -279,11 +279,11 @@ export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
     name: 'Fire bowl, right, far ledge',
     kind: 'fireBowl',
     firePoint: [2.1, -2.76, -64.2],
-    color: 0xffb25e,
-    intensity: 14.5,
-    distance: 14.8,
-    decay: 1.44,
-    flameScale: 2.25,
+    color: 0xffa84c,
+    intensity: 24.0,
+    distance: 12.2,
+    decay: 1.68,
+    flameScale: 2.35,
     createsPointLight: true,
   },
 ];

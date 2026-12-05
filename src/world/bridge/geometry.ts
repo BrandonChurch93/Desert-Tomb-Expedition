@@ -283,13 +283,13 @@ function buildSingleBladeGeometry(
     return geo;
   };
 
-  // 1. Custom thin crescent blade plate with broad keen 3D cutting bevel & razor-pointed concave-backed horn tips
+  // 1. Thick forged crescent bronze blade plate with broad keen 3D cutting bevel & sharp horn tips (S06)
   // Outer cutting arc spans from right horn tip (+bladeHalfW, topY + 0.13) through bottom belly (0, topY - 0.78) to left horn tip (-bladeHalfW, topY + 0.13)
   const tipFlareRad = 0.18; // tips sweep upward ~10 deg past horizontal, forming sharp pointed horns beyond the round bar
-  const innerHalfThick = 0.013; // thin forged plate near spine (26 mm total)
-  const bevelShoulderHalfThick = 0.0095; // crisp bevel shoulder (19 mm)
-  const keenEdgeHalfThick = 0.0012; // razor-keen 2.4 mm cutting edge
-  const bevelStartFrac = 0.955; // thin honed cutting bevel at the outer edge (not a thick cream rim, S06)
+  const innerHalfThick = 0.024; // thick cast bronze plate near spine (48 mm total — reads with real weight at camera distance)
+  const bevelShoulderHalfThick = 0.019; // bold bevel shoulder (38 mm)
+  const keenEdgeHalfThick = 0.0018; // honed 3.6 mm cutting edge
+  const bevelStartFrac = 0.885; // broad bright cutting bevel (11.5% of depth, catching warm firelight as in S06)
 
   // Outer silhouette point at angle `a` (0 = right chord, PI/2 = bottom, PI = left chord; negative / >PI = flaring horns)
   const outerPoint = (a: number): readonly [number, number] => {
@@ -445,33 +445,33 @@ function buildSingleBladeGeometry(
   parts.push({ geometry: buildCrescentSide(-1), matrix: new THREE.Matrix4() });
 
   // 2. Heavy dark squared forged bronze haft block along the top chord with squared clamps & ring shackles (S06)
-  const haftH = 0.098;
-  const haftD = 0.110;
+  const haftH = 0.118;
+  const haftD = 0.132;
   parts.push({
     geometry: pinUvs(new THREE.BoxGeometry(barHalfLen * 2, haftH, haftD), 0.14, 0.22),
-    matrix: makeTransform(0, topY + 0.014, 0),
+    matrix: makeTransform(0, topY + 0.018, 0),
   });
   // Stepped squared forged bronze end-blocks & centre reinforcement block
   for (const ex of [-barHalfLen, barHalfLen]) {
     parts.push({
-      geometry: pinUvs(new THREE.BoxGeometry(0.068, haftH * 1.14, haftD * 1.14), 0.14, 0.22),
-      matrix: makeTransform(ex, topY + 0.014, 0),
+      geometry: pinUvs(new THREE.BoxGeometry(0.076, haftH * 1.16, haftD * 1.16), 0.14, 0.22),
+      matrix: makeTransform(ex, topY + 0.018, 0),
     });
   }
   parts.push({
-    geometry: pinUvs(new THREE.BoxGeometry(0.16, haftH * 1.16, haftD * 1.16), 0.14, 0.22),
-    matrix: makeTransform(0, topY + 0.014, 0),
+    geometry: pinUvs(new THREE.BoxGeometry(0.18, haftH * 1.18, haftD * 1.18), 0.14, 0.22),
+    matrix: makeTransform(0, topY + 0.018, 0),
   });
   // Squared shackle clamp collars & forged chain-attachment ring shackles at sx = +/-0.56 (S06)
   for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: pinUvs(new THREE.BoxGeometry(0.115, haftH * 1.24, haftD * 1.24), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.014, 0),
+      geometry: pinUvs(new THREE.BoxGeometry(0.125, haftH * 1.24, haftD * 1.24), 0.14, 0.22),
+      matrix: makeTransform(sx, topY + 0.018, 0),
     });
     // Forged shackle eye-ring atop the squared clamp where each iron chain meets the haft
     parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(0.060, 0.019, 7, 14), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.120, 0),
+      geometry: pinUvs(new THREE.TorusGeometry(0.064, 0.020, 7, 14), 0.14, 0.22),
+      matrix: makeTransform(sx, topY + 0.130, 0),
     });
   }
 
@@ -524,13 +524,13 @@ function buildSingleBladeGeometry(
       const a = Math.PI * 0.07 + frac * Math.PI * 0.86;
       const isPrimary = (r & 1) === 0;
       const rStart = hubRadius + 0.012;
-      const rEnd = bladeDepth * (isPrimary ? 0.86 : 0.74);
+      const rEnd = bladeDepth * (isPrimary ? 0.84 : 0.72);
       const rLen = rEnd - rStart;
       const midR = (rStart + rEnd) * 0.5;
       const rx = Math.cos(a) * midR;
       const ry = topY - 0.022 - Math.sin(a) * midR;
       const rayGeo = pinUvs(
-        new THREE.CylinderGeometry(0.004, isPrimary ? 0.022 : 0.015, rLen, 3),
+        new THREE.CylinderGeometry(0.005, isPrimary ? 0.026 : 0.018, rLen, 3),
         0.36,
         0.50,
       );
@@ -539,13 +539,13 @@ function buildSingleBladeGeometry(
         matrix: makeTransform(
           rx,
           ry,
-          face * (innerHalfThick + 0.008),
+          face * (innerHalfThick + 0.012),
           0,
           0,
           -(a + Math.PI * 0.5),
           1.0,
           1.0,
-          0.95,
+          1.25,
         ),
       });
     }
@@ -554,7 +554,7 @@ function buildSingleBladeGeometry(
   return mergeGeometryParts(parts);
 }
 
-/** Builds two heavy forged iron chains of interlocking oval links per blade, each link turned 90 deg against the next (matching S06). */
+/** Builds two thin forged iron chains of interlocking oval links per blade, each link turned 90 deg against the next (matching S06). */
 function buildBladeChainsGeometry(
   spec: PendulumBladeSpec,
   _linkCountPerChain: number,
@@ -564,13 +564,13 @@ function buildBladeChainsGeometry(
   const bottomLugY = -(spec.chainLength - spec.depth * 0.45 - 0.16);
   const totalLen = Math.abs(bottomLugY - topAnchorY);
 
-  // Heavier forged iron oval links (outer width 2*(0.028+0.012) = 0.080 m), each rotated 90 deg against the next
-  const linkRadius = 0.028;
-  const linkTube = 0.012;
-  const stretchY = 1.92;
-  const pitch = 0.102; // interlocking vertical pitch
-  // Dense oval links from blade shackle all the way up to the carrier beam ring mount at y = +0.55 m (~2.96 m span)
-  const detailedLinks = 29;
+  // Thin forged iron oval links (outer width 2*(0.017+0.0065) = 0.047 m, height ~0.098 m), each rotated 90 deg against the next
+  const linkRadius = 0.017;
+  const linkTube = 0.0065;
+  const stretchY = 2.08;
+  const pitch = 0.092; // interlocking vertical pitch
+  // Dense oval links from blade shackle up ~4.23 m (clears the top of the frame on all 4 blades in both bridge.test and bridge.fit)
+  const detailedLinks = 46;
   const detailedLen = detailedLinks * pitch;
 
   for (const side of [-1, 1]) {
@@ -587,19 +587,19 @@ function buildBladeChainsGeometry(
       const alternateYaw = (i & 1) === 0 ? 0 : Math.PI * 0.5;
 
       parts.push({
-        geometry: new THREE.TorusGeometry(linkRadius, linkTube, 4, 6),
+        geometry: new THREE.TorusGeometry(linkRadius, linkTube, 3, 5),
         matrix: makeTransform(lx, ly, 0, 0, alternateYaw, tiltZ, 1.0, stretchY, 1.0),
       });
     }
 
-    // Upper chain segment above detailedLinks (above camera frame) to the ceiling anchor
+    // Upper chain segment above detailedLinks (well above camera frame) to the ceiling anchor at y = +4.50 m
     const upperRem = totalLen - detailedLen;
     if (upperRem > 0.05) {
       const midY = topAnchorY - upperRem * 0.5;
       const midFrac = (upperRem * 0.5) / totalLen;
       const midX = topX + (botX - topX) * midFrac;
       parts.push({
-        geometry: new THREE.CylinderGeometry(0.015, 0.015, upperRem + 0.08, 6),
+        geometry: new THREE.CylinderGeometry(0.010, 0.010, upperRem + 0.08, 6),
         matrix: makeTransform(midX, midY, 0, 0, 0, tiltZ),
       });
     }
@@ -706,29 +706,21 @@ export function buildBridgeGeometry(
         // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
         const dFire = Math.hypot(vx - fireX, (vy - -2.76) * 0.95, vz - -64.20);
-        // Near-fire hotspot clamp: compensates point-light peak within 2.5 m so stone beside pillars never clips yellow/white
+        // Gentle near-fire peak clamp so stone right behind bowls never clips to flat white, while letting real fire lights drive falloff (no fake fill)
         const hotspotClamp =
-          Math.abs(vx) > 2.40 && dFire < 2.55
-            ? 0.24 + 0.76 * Math.pow(Math.max(0, dFire / 2.55), 0.92)
-            : 1.0;
-        // Broad analytic first-bounce lobe from the two roaring fire bowls bouncing across the opposite wall & pillars
-        // Peaks across the mid-far firelit wall zone (z ~ -61.5..-63.2, y ~ -1.8..+0.6 -> W1/W2)
-        const dzPool = (vz - -61.6) / 3.3;
-        const dyPool = (vy - -0.65) / 2.1;
-        const firstBounce =
-          Math.abs(vx) > 2.40
-            ? 1.0 + 2.35 * Math.exp(-(dzPool * dzPool + dyPool * dyPool))
+          Math.abs(vx) > 2.40 && dFire < 2.10
+            ? 0.42 + 0.58 * Math.pow(Math.max(0, dFire / 2.10), 0.85)
             : 1.0;
         // Subtle soot plume directly above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
         const sootPlume =
           Math.abs(vx) > 2.40 && vy > -1.4 && vy < 2.4 && dzFire < 1.50
-            ? 1.0 - 0.24 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 3.8) * Math.PI)
+            ? 1.0 - 0.18 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 3.8) * Math.PI)
             : 1.0;
-        const f = pitFactor * topFactor * nearFactor * nearLowDark * hotspotClamp * firstBounce * sootPlume;
-        colors[i * 3] = Math.min(3.25, f * 1.00);
-        colors[i * 3 + 1] = Math.min(3.15, f * 0.97);
-        colors[i * 3 + 2] = Math.min(3.00, f * 0.94);
+        const f = pitFactor * topFactor * nearFactor * nearLowDark * hotspotClamp * sootPlume;
+        colors[i * 3] = Math.min(1.65, f * 1.00);
+        colors[i * 3 + 1] = Math.min(1.65, f * 1.00);
+        colors[i * 3 + 2] = Math.min(1.65, f * 1.00);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
@@ -777,17 +769,7 @@ export function buildBridgeGeometry(
       }
     }
 
-    // Heavy aged wall-to-wall stone pendulum carrier beams at y = +0.68 m carrying the 8 chain ring mounts at +0.55 m (Ruling B)
-    for (const blade of BRIDGE_BLADES) {
-      const beamY = blade.pivotY + 0.14; // +0.69 m (soffit at +0.56 m right above the +0.55 m pivot rings)
-      addBox(parts, [0, beamY, blade.z], [5.50, 0.26, 0.26]);
-      // Moulded lower soffit lip & stepped wall corbel seats at both chamber walls
-      addBox(parts, [0, beamY - 0.13, blade.z], [5.46, 0.05, 0.30]);
-      for (const sx of [-1, 1]) {
-        addBox(parts, [sx * 2.58, beamY - 0.22, blade.z], [0.34, 0.24, 0.34]);
-        addBox(parts, [sx * 2.66, beamY - 0.42, blade.z], [0.18, 0.20, 0.28]);
-      }
-    }
+    // Pendulum chains now hang directly from the layout ceiling (y = +4.50 m, world/layout.json) with no cross beams in view (S06)
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
@@ -1312,22 +1294,23 @@ export function buildBridgeGeometry(
   };
   {
     const parts: GeometryPart[] = [];
-    const linkCount = 24;
+    const linkCount = 34;
     const chainHeight = BRIDGE_SOLIDS.pullChain.size[1]; // 3.0 m
     const step = chainHeight / linkCount;
     const pullStretchY = 1.48;
+    // Outer link width 2*(0.028+0.010) = 0.076 m (fits cleanly inside layout 0.10 m box)
     for (let i = 0; i < linkCount; i++) {
       const ly = chainHeight * 0.5 - (i + 0.5) * step;
       const yaw = (i & 1) === 0 ? 0 : Math.PI * 0.5;
       parts.push({
-        geometry: new THREE.TorusGeometry(0.044, 0.017, 5, 8),
+        geometry: new THREE.TorusGeometry(0.028, 0.010, 4, 6),
         matrix: makeTransform(0, ly, 0, 0, yaw, 0, 1.0, pullStretchY, 1.0),
       });
     }
-    // Heavy forged pull ring at the bottom of the chain
+    // Forged pull ring at the bottom of the chain
     parts.push({
-      geometry: new THREE.TorusGeometry(0.11, 0.024, 6, 12),
-      matrix: makeTransform(0, -chainHeight * 0.5 - 0.08, 0),
+      geometry: new THREE.TorusGeometry(0.082, 0.016, 6, 12),
+      matrix: makeTransform(0, -chainHeight * 0.5 - 0.07, 0),
     });
 
     const geo = mergeGeometryParts(parts);
@@ -1373,10 +1356,14 @@ export function buildBridgeGeometry(
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      // Delicate lower-left & lower-right threshold-to-wall corner wisps matching S06
-      { pos: [-2.18, -3.14, -55.05], rot: [0.16, 0.56, -0.14], size: [1.05, 0.88] },
-      { pos: [2.18, -3.14, -55.05], rot: [0.16, -0.56, 0.14], size: [1.05, 0.88] },
-      // Sparse upper-left & upper-right wall/pillar corner wisps
+      // Fine cobweb strands in near lower & upper threshold corners (matching S06)
+      { pos: [-2.12, -3.08, -55.02], rot: [0.14, 0.52, -0.16], size: [1.15, 0.96] },
+      { pos: [2.12, -3.08, -55.02], rot: [0.14, -0.52, 0.16], size: [1.15, 0.96] },
+      { pos: [-2.18, -0.35, -55.25], rot: [-0.12, 0.58, 0.22], size: [1.05, 0.92] },
+      { pos: [2.18, -0.35, -55.25], rot: [-0.12, -0.58, -0.22], size: [1.05, 0.92] },
+      // Delicate strands draped lightly from the near chains & upper wall corners
+      { pos: [-0.95, -0.62, -57.42], rot: [0.04, 0.18, -0.18], size: [0.85, 0.72] },
+      { pos: [0.95, -0.58, -58.92], rot: [0.04, -0.18, 0.18], size: [0.85, 0.72] },
       { pos: [-2.15, 0.36, -62.2], rot: [-0.14, 0.62, 0.16], size: [0.92, 0.78] },
       { pos: [2.15, 0.36, -62.2], rot: [-0.14, -0.62, -0.16], size: [0.92, 0.78] },
     ];
