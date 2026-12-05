@@ -27,8 +27,8 @@
         "UVMap",
         "UVLightmap"
       ],
-      "bytes": 9257240,
-      "sha256": "fa58f15335619f95e4a4899a77ca82478a73620445749cce000fe0129f32f2a8"
+      "bytes": 9248112,
+      "sha256": "a2f7aa1a8652aeecb966f0b360533053433d13d20c2605d980e08586e5288850"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_albedo.png",
@@ -39,8 +39,8 @@
         2048
       ],
       "colourSpace": "sRGB",
-      "bytes": 3296538,
-      "sha256": "172d510855b33e53b082c49b5fd225233707f62bb7944ee21e507e4877f1d5c4"
+      "bytes": 3229830,
+      "sha256": "4910e28f6b954812aec869fe64654106cd7e2755c3193dc5b6a3e9d44a8af6cb"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_normal.png",
@@ -51,8 +51,8 @@
         2048
       ],
       "colourSpace": "linear, tangent space, +Y",
-      "bytes": 2792836,
-      "sha256": "1474319524ca2207d4a8b50fc42ea1227c060f877e7dd3c65731c8372be68984"
+      "bytes": 2643337,
+      "sha256": "fda30a6ff23621e7c1c56b04c96f62c26876d60e978368ea366b6547bc846097"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_orm.png",
@@ -63,8 +63,8 @@
         2048
       ],
       "colourSpace": "linear: R occlusion, G roughness, B metal",
-      "bytes": 4658601,
-      "sha256": "068ca889278b1b8b83abd0bad7f85e988b11380c1cf88a9db9f7d285289d5902"
+      "bytes": 4702464,
+      "sha256": "79bd20821d26f40b2483987e1262d89bd5ce4ddf4297177ed43dd2a3b053131f"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_fires_right2.png",
@@ -77,16 +77,16 @@
         1024,
         1024
       ],
-      "bytes": 1540845,
-      "sha256": "bf914d047b7780322141bb4640f5f6ca7a0d66a9e95d28da819f80b9e78e51d0"
+      "bytes": 1551241,
+      "sha256": "209b6bf4ae964c1b937b093e5beeaadfc4bf166541d98f1e8db445e123d777d1"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_fires_right2.json",
       "kind": "lightmap_meta",
       "group": "fires",
       "fireIndex": 8,
-      "bytes": 1113,
-      "sha256": "5d7b6ad9820b184b0f6fa3ad7bbe11298f1ed13183a0da00b6d74cdb1ecb28cd"
+      "bytes": 1115,
+      "sha256": "39c383310108ae08a36a350b20365b08f90006eccdd34256d1ce9ff98bdd4160"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_fires_left2.png",
@@ -99,16 +99,16 @@
         1024,
         1024
       ],
-      "bytes": 1658111,
-      "sha256": "1503789cb12734e4a1e82bb7f6b1709970edb3688f3fa02c87f461836e06e250"
+      "bytes": 1676996,
+      "sha256": "019988d438e800aaf90126519b80b2ac68380e37bc1d2ae97ac6d985c61114bb"
     },
     {
       "path": "public/assets/gallery/kings/king7/king7_fires_left2.json",
       "kind": "lightmap_meta",
       "group": "fires",
       "fireIndex": 0,
-      "bytes": 1118,
-      "sha256": "9307e033ad0e572adc9732de974662d2d0e93b98a7fe4dc7bb494c3c081c5b2d"
+      "bytes": 1119,
+      "sha256": "3d783a76c8020cc8187abc817dccfc9de31f704d7305fff8e5046c4c04a87988"
     }
   ]
 }
