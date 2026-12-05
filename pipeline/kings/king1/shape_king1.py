@@ -54,6 +54,7 @@ BAND_OVER_CROWN_FOOT = 0.008                         # metres the bead band stan
 LID_FILL, LID_FORWARD, LID_FLAT = 1.10, -0.0035, 0.90      # round 11: the eye's ball stands a little behind the lids' own rims and keeps its round (as a flat plate before the rims it read as a pale coin): almond eyes between modelled lids
 HEM_CLEAR, HEM_LEAST = 0.012, 0.10                  # metres: the hem clears the instep by this much, and is never lower over the soles than this (round 11: the hem down to the instep; it ended 0.36 m over the soles, above the ankles)
 LID_LINE_AT, LID_UPPER_PROUD, LID_LOWER_BACK = -0.30, 0.0, 0.0   # the closed lids: where they meet (of the eye's half height under its middle), how far the upper lid stands over the lower, metres
+SHOULDER_SOFT_FROM, SHOULDER_SOFT_STEPS = 0.36, 24    # metres from his middle line where the shoulders' easing begins; its steps
 SHOULDERS_BROADER, ARMS_FULLER = 1.14, 1.24          # T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
 TD_FIST_OUT, FIST_DROP = 0.045, -0.03                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
 FISTS_BACK = 0.05                                    # metres: the fists and the forearms lie this much closer on the chest (in profile they stood a third of a metre before it)
@@ -377,6 +378,25 @@ for k in range(len(grips)):
     c_ = np.stack([np.interp(dgeo[m], mids, cen[:, i]) for i in range(3)], 1)
     wa = ss(WRIST_AT, WRIST_AT + 0.08, dgeo[m]) * (0.35 + 0.65 * ss(WRIST_AT + 0.06, ELBOW_AT, dgeo[m])) * (1 - 0.75 * ss(ELBOW_AT + 0.04, ARM_REACH - 0.06, dgeo[m])) * (1 - ss(ARM_REACH - 0.20, ARM_REACH, dgeo[m]))   # (and the fullness fades toward the shoulder, which stood as a ball) round 11: the forearm swelled toward the wrist; it is slim at the wrist and fills toward the elbow
     Pw[m] = c_ + (1 + (ARMS_FULLER - 1) * wa[:, None]) * (Pw[m] - c_)
+# round 11: the shoulders soft, as T-D's (each stood as a ball with a crease under it where the upper arm began): the skin there eases toward its
+# neighbours, step by step, from the shoulder's top to above the elbow, outside the collar's reach
+w_sh = mainw * ss(SHOULDER_SOFT_FROM, SHOULDER_SOFT_FROM + 0.08, np.abs(Pw[:, 2] - cz)) * ss(bt - 1.02, bt - 0.90, Pw[:, 1]) * (1 - ss(bt - 0.50, bt - 0.43, Pw[:, 1]))
+sh_before = Pw.copy()
+for _ in range(SHOULDER_SOFT_STEPS):
+    Pw = Pw + 0.5 * w_sh[:, None] * (wavg(Pw) - Pw)
+# the easing draws the skin in; the breadth each row had is given back (T-D's shoulders stand 0.141 to 0.153 of the height each side, and so did his)
+sh_m = w_sh > 0.01
+yb_ = np.arange(bt - 1.04, bt - 0.40, 0.03)
+r_sh = np.ones(len(yb_))
+for i_, y_ in enumerate(yb_):
+    mm = sh_m & (np.abs(sh_before[:, 1] - y_) < 0.03)
+    mm2 = sh_m & (np.abs(Pw[:, 1] - y_) < 0.03)
+    if mm.sum() > 3 and mm2.sum() > 3:
+        r_sh[i_] = np.abs(sh_before[mm, 2] - cz).max() / np.abs(Pw[mm2, 2] - cz).max()
+r_sh = np.convolve(np.pad(r_sh, 1, mode='edge'), [0.25, 0.5, 0.25], mode='valid')
+Pw[:, 2] = cz + (Pw[:, 2] - cz) * (1 + (np.interp(Pw[:, 1], yb_, r_sh) - 1) * w_sh)
+log['shoulders_soft'] = {'steps': SHOULDER_SOFT_STEPS, 'vertices': int((w_sh > 0.01).sum()), 'largest_move_m': float(np.linalg.norm(Pw - sh_before, axis=1).max()),
+                         'half_before_m': float(np.abs(sh_before[w_sh > 0.01, 2] - cz).max()), 'half_after_m': float(np.abs(Pw[w_sh > 0.01, 2] - cz).max())}
 
 
 def rot_to(a, b):
