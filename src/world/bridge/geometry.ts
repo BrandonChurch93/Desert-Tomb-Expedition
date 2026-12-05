@@ -1339,8 +1339,7 @@ export function buildBridgeGeometry(
         BRIDGE_SOLIDS.oilBasin.centre[2],
       ),
     });
-    // Recessed burning oil ribbon inside the stone trough (y = -3.56, tucked between the -3.52 stone curb lips)
-    addBox(parts, [-2.63, -3.56, -60.0], [0.10, 0.025, 9.20]);
+    // Ember beds sit strictly inside the two far bronze fire bowls and the near stone oil basin (no bright yellow strip protruding on the left wall)
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);

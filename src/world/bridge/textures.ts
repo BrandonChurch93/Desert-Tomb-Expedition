@@ -287,10 +287,10 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
         (grain - 0.5) * 0.06 +
         tooling -
         grime);
-    // Warm-neutral sandstone (reads warm tan where firelight reaches, falls dark cleanly toward near corners — NOT olive-brown)
-    out[0] = 164 * shade + (micro - 0.5) * 7;
-    out[1] = 148 * shade + (micro - 0.5) * 6;
-    out[2] = 130 * shade + (micro - 0.5) * 5;
+    // Warm-neutral sandstone (reads warm tan under incandescent firelight without over-saturating orange, S06)
+    out[0] = 156 * shade + (micro - 0.5) * 7;
+    out[1] = 150 * shade + (micro - 0.5) * 6;
+    out[2] = 142 * shade + (micro - 0.5) * 5;
     return {
       roughness: 0.88 + (1 - grain) * 0.08,
       height: Math.max(
@@ -349,12 +349,12 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       (grain - 0.5) * 0.10 -
       stain * 0.16 +
       paleGouge * 0.22;
-    // Warm sandstone slabs matching S06 (D1 L~44 C~17.5, D2 L~56 C~20.2)
-    out[0] = 192 * base + grit * 8;
-    out[1] = 166 * base + grit * 7;
-    out[2] = 132 * base + grit * 6;
+    // Pale warm-neutral sandstone slabs matching S06 under warm-white firelight (D1 L~43 C~17.3, D2 L~56 C~19.8)
+    out[0] = 212 * base + grit * 8;
+    out[1] = 206 * base + grit * 7;
+    out[2] = 196 * base + grit * 6;
     return {
-      roughness: 0.86 + grit * 0.06 + stain * 0.04,
+      roughness: 0.82 + grit * 0.06 + stain * 0.04,
       height: Math.max(0.45, 0.78 + (grain - 0.5) * 0.04 - gougeDepth),
     };
   });
@@ -370,9 +370,9 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const glint = dimple > 0.64 ? (dimple - 0.64) / 0.36 : 0;
 
     // Clean antique burnished gold (paler yellow-gold metallic, zero orange plastic cast)
-    out[0] = 224 - hollow * 32 - tarnish * 24 + glint * 22 + (beat - 0.5) * 14;
-    out[1] = 192 - hollow * 28 - tarnish * 20 + glint * 18 + (beat - 0.5) * 12;
-    out[2] = 108 - hollow * 16 - tarnish * 14 + glint * 14 + (fine - 0.5) * 8;
+    out[0] = 234 - hollow * 28 - tarnish * 20 + glint * 20 + (beat - 0.5) * 14;
+    out[1] = 206 - hollow * 24 - tarnish * 18 + glint * 18 + (beat - 0.5) * 12;
+    out[2] = 126 - hollow * 16 - tarnish * 12 + glint * 14 + (fine - 0.5) * 8;
     return {
       roughness: 0.24 + hollow * 0.16 + tarnish * 0.12 + (1 - glint) * 0.06,
       height: 0.58 + (dimple - 0.5) * 0.16 + (beat - 0.5) * 0.10 - hollow * 0.10,
