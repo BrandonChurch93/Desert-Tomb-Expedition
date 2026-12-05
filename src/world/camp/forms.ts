@@ -806,13 +806,13 @@ export const CAMP_TENT_CLOTH = {
   ridgeSagM: 0.17,
   eaveSagM: 0.09,
   roofBellyM: 0.115,
-  foldDepthM: 0.011,
+  foldDepthM: 0.006,
   wallFoldM: 0.035,
   wallHeightM: 0.62,
   /** the roof is sewn from this many panels; a seam's width and how far the doubled cloth stands proud */
-  roofPanels: 3,
+  roofPanels: 2,
   seamWidthM: 0.035,
-  seamProudM: 0.006,
+  seamProudM: 0.003,
   weaveTilePerM: 0.42,
   /** where the pulled-aside door flap is tied in a bunch (tent's own frame: x across the gable, y up, z out of the door) */
   tieAt: [1.02, -0.38, 0.12] as const,
@@ -882,7 +882,7 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
         const q = (zc - g) / spread;
         off += T.foldDepthM * Math.exp(-q * q) * Math.cos(q * 7.5) * Math.pow(v, 0.7);
       }
-      off += 0.022 * (fbm(z * 2.3 + side * 9, v * 4.0, seed + 83) - 0.5) + proud;
+      off += 0.012 * (fbm(z * 0.9 + side * 9, v * 2.2, seed + 83) - 0.5) + proud;
       x += nx * off;
       y += ny * off;
       return [x, y, z];
@@ -916,7 +916,8 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
         const q = (zc - g) / spread;
         off += T.foldDepthM * Math.exp(-q * q) * Math.cos(q * 7.5) * Math.pow(v, 0.7);
       }
-      off += 0.022 * (fbm(z * 2.3 + side * 9, v * 4.0, seed + 83) - 0.5);
+      // (round 6) broad slack in the cloth; the close wrinkles along the ridge drew as bands
+      off += 0.012 * (fbm(z * 0.9 + side * 9, v * 2.2, seed + 83) - 0.5);
       x += nx * off;
       y += ny * off;
       return [x, y, z];
@@ -996,13 +997,15 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     const up = y - floorY;
     const foot = 1 - sstep(0.0, 0.75, up);
     const run = vnoise((x + z) * 2.6, 3.3, seed + 71);
-    const streak = sstep(0.5, 0.85, run) * (0.35 + 0.65 * vnoise((x + z) * 2.6, up * 0.9, seed + 73));
-    const blotch = fbm(x * 1.4 + 4, (z + up) * 1.4, seed + 79);
+    // (round 6) few and narrow: evenly spaced broad streaks drew as banded panels
+    const streak = sstep(0.74, 0.92, run) * (0.35 + 0.65 * vnoise((x + z) * 2.6, up * 0.9, seed + 73));
+    // (round 6) z + up is constant down the roof's near slope: the patches drew there as bands from ridge to eave
+    const blotch = fbm(x * 1.4 + 4 + up * 1.9, z * 1.4, seed + 79);
     // round 4: the cloth is old: broad stains, rust-brown tide marks, dust worked in toward the sand
     const tide = sstep(0.55, 0.62, blotch) * (1 - sstep(0.62, 0.74, blotch));
     // round 5: the stains show (broad dark patches, streaks from ridge and eaves, the foot dark with dust)
     // round 6: plain cloth: the broad patches are faint, the streaks and the dusty foot stay
-    const dirt = Math.min(1, 0.7 * foot + 0.45 * streak + 0.3 * sstep(0.38, 0.66, blotch) + 0.4 * tide);
+    const dirt = Math.min(1, 0.7 * foot + 0.4 * streak + 0.34 * sstep(0.38, 0.66, blotch) + 0.4 * tide);
     col[i * 3] = 1 - 0.5 * dirt;
     col[i * 3 + 1] = 1 - 0.58 * dirt;
     col[i * 3 + 2] = 1 - 0.68 * dirt;

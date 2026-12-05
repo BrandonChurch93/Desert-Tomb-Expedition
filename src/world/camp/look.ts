@@ -92,7 +92,7 @@ export const CAMP_LOOK = {
     stepM: 0.68,
     printLengthM: 0.3,
     printWidthM: 0.13,
-    scuffCount: 100,
+    scuffCount: 64,
   },
   /** The trodden map over the camp's own ground (part of the lit sand: its colour and its normal). */
   trodden: {
@@ -268,14 +268,22 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
         .replace('#include <common>', '#include <common>\nvarying vec2 vCampSandXZ;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCampSandXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec2 vCampSandXZ;\nuniform sampler2D uCampTrod; uniform vec4 uCampTrodRect; uniform float uCampTrodDark; uniform float uCampTrodWipe; uniform vec3 uCampShade;')
+        .replace('#include <common>', '#include <common>\nvarying vec2 vCampSandXZ;\nuniform sampler2D uCampTrod; uniform vec4 uCampTrodRect; uniform float uCampTrodDark; uniform float uCampTrodWipe; uniform vec3 uCampShade;\nfloat campSH(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\nfloat campSN(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(campSH(i), campSH(i + vec2(1.0, 0.0)), f.x), mix(campSH(i + vec2(0.0, 1.0)), campSH(i + vec2(1.0, 1.0)), f.x), f.y); }')
         .replace(
           '#include <map_fragment>',
           /* glsl */ `#include <map_fragment>
           vec2 campTrodUv = (vCampSandXZ - uCampTrodRect.xy) * uCampTrodRect.z;
           float campTrodIn = step(0.0, campTrodUv.x) * step(campTrodUv.x, 1.0) * step(0.0, campTrodUv.y) * step(campTrodUv.y, 1.0);
           vec4 campTrod = texture2D(uCampTrod, campTrodUv);
-          diffuseColor.rgb *= 1.0 - uCampTrodDark * campTrod.r * campTrodIn;`,
+          diffuseColor.rgb *= 1.0 - uCampTrodDark * campTrod.r * campTrodIn;
+          {
+            // (round 6) near the eye the sand has its grain, and grit lies on it
+            float campNear = 1.0 - smoothstep(2.5, 10.0, length(vViewPosition));
+            float campG1 = campSH(floor(vCampSandXZ * 150.0));
+            float campG2 = campSH(floor(vCampSandXZ * 61.0) + 7.0);
+            diffuseColor.rgb *= 1.0 + campNear * (0.14 * (campG1 - 0.5) + 0.08 * (campG2 - 0.5));
+            diffuseColor.rgb *= 1.0 - 0.5 * campNear * step(0.994, campG2);
+          }`,
         )
         .replace(
           '#include <normal_fragment_maps>',
@@ -283,6 +291,14 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
           {
             // where the sand is trodden the wind's ripples are gone
             normal = normalize(mix(normal, nonPerturbedNormal, uCampTrodWipe * smoothstep(0.1, 0.5, campTrod.r) * campTrodIn));
+            // (round 6) crisp wind ripples near the eye (the tile's own are soft at this distance): fine crests across the
+            // wind, in fields, gone where the sand is trodden; they fade out with distance, where the tile's ripples carry on
+            vec2 campWd = vec2(-0.883, 0.469);
+            float campRf = 1.0 - smoothstep(3.0, 9.0, length(vViewPosition));
+            float campPh = (dot(vCampSandXZ, campWd) / 0.1 + 7.0 * campSN(vCampSandXZ * 0.45) + 2.4 * campSN(vCampSandXZ * 1.7) + 0.7 * campSN(vCampSandXZ * 5.3)) * 6.2832;
+            float campField = smoothstep(0.3, 0.6, campSN(vCampSandXZ * 0.33 + 5.0));
+            float campRs = (cos(campPh) + 0.45 * cos(2.0 * campPh + 0.6)) * 0.2 * (0.35 + 0.65 * campSN(vCampSandXZ * 2.3 + 11.0)) * campField * campRf * (1.0 - campTrodIn * smoothstep(0.05, 0.4, campTrod.r));
+            normal = normalize(normal - (viewMatrix * vec4(campWd.x * campRs, 0.0, campWd.y * campRs, 0.0)).xyz);
             vec2 campSlope = (campTrod.gb - 0.5) * 2.0 * uCampTrodRect.w * campTrodIn;
             normal = normalize(normal - (viewMatrix * vec4(campSlope.x, 0.0, campSlope.y, 0.0)).xyz);
           }`,
@@ -293,7 +309,7 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
           reflectedLight.indirectDiffuse *= uCampShade;`,
         );
     };
-    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v2';
+    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v4';
   }
   return m;
 }
@@ -506,8 +522,8 @@ export function createCampRedRockMaterial(
             // (S01); faces that hang over are not lit from the sand below
             float campS = dot(campG, vec2(0.8192, -0.5736));
             float campLeftShade = uRockOpen * (1.0 - smoothstep(-22.0, -3.0, campS));
-            rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.03, 0.97, 0.95), 0.3 * campLeftShade);
-            rock *= 1.0 - 0.3 * campLeftShade;
+            rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.03, 0.97, 0.95), 0.42 * campLeftShade);
+            rock *= 1.0 - 0.34 * campLeftShade;
             rock *= 1.0 - 0.3 * uRockOpen * (1.0 - smoothstep(-0.5, 0.05, normalize(vCampWorldN).y));
           }
           // loose stones on the sand and scree at the walls' feet: sand-brown, dusted (third colour channel = 1 - loose)
@@ -529,7 +545,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v38' : 'camp_look_red_rock_v38');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v39' : 'camp_look_red_rock_v39');
   return m;
 }
 

@@ -119,8 +119,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
-  // (round 6) a little deeper and warmer: the door's gable in the sky's light drew as bright cream
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.64, 0.62, 0.575));
+  // (round 6) a little deeper and greyer (S01's cloth in shade measures chroma 15): the door's gable drew as bright cream
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.62, 0.64, 0.7));
   // (round 5) dull grey metal: the cans stand in their own shade and drew as dark blocks
   materials.metalCan.color.setHex(0x77726a);
   materials.metalCan.metalness = 0.25;
