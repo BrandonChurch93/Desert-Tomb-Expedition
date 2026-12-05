@@ -13,21 +13,22 @@ BASE, OUT = sys.argv[1], sys.argv[2]
 SOLE_Y, TOP_Y, HEIGHT = -2.8, 0.7, 3.5
 CENTRE = np.array([-3.85, SOLE_Y, -75.4])          # layout box centre x, z; the soles
 TD_CROWN_OVER_HEIGHT = 0.144                        # T-D: crown, bead band to tips, over the whole height
-TD_DISC_OVER_HEIGHT = 0.066                          # T-D: a fan's disc across, over the whole height
+TD_DISC_OVER_HEIGHT = 0.060                          # T-D: a fan's disc across, over the whole height, is 0.065 (0.63 of the head without the ears); round 11: a little smaller, the lead's eye found them as wide as the head
+DISC_RIM, DISC_PLATE = 0.0085, 0.0035                 # metres: the radius of the round bead that is the disc's raised rim, and half the plate's thickness (round 11: the discs were flat sheets without thickness)
 FIST_RADIUS, FIST_SHIFT_MAX = 0.075, 0.055           # metres: the ball that finds a fist's middle; the farthest a handle may be moved
 GRIP_ALONG = 0.10                                    # where a hand holds its handle, as a share of the handle's length from its foot
 HAND_REACH = 0.11                                    # metres round that point that count as the hand (he is twice life size)
 HAND_FILL_MM, HAND_STEPS = 11.0, 6                   # how far the ribbons are filled out, and in how many eased steps
-HANDLE_GROW = 1.7                                    # the fans' handles, thicker about their own line
+HANDLE_GROW = 1.15                                   # the fans' handles, thicker about their own line
 TRIM_STANDOFF = 0.3                                  # how far the rim and the hem band stand off the cloth, of what they did
 CHEST_DEEPER = 1.18                                  # round 10: the chest and arms, front to back (0.33 m deep under shoulders 1.0 m broad: from the hall's side he read slender)
 ROBE_HEM_WIDER = 0.12                               # and how much wider across
 ROBE_HEM_FULLER = 0.24                              # how much fuller front to back the robe is made at its hem than at its top
 ROBE_DEPTH = 1.0                                    # the robe's depth front to back, of what it was
 LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front, about 36 degrees apart (round 10, by code): ten round, five broad ones in front and five behind them in the gaps
-LEAF_HALF_WIDTH = 0.58                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
-LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.52, 2.0            # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
-LEAF_STRAIGHT_TO = 0.20                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
+LEAF_HALF_WIDTH = 0.47                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
+LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.45, 1.55           # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
+LEAF_STRAIGHT_TO = 0.08                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
 LEAF_LAYER = 0.08                                    # each leaf of the front row stands this share of the ring inside the one that lies over it
 TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.04, 1.40   # T-D: the crown's width over the head's, at its foot (measure_td.py) and across its outer tips (round 10, read off the sheet by eye: 1.38 of the foot; measure_td.py's 1.26 was taken at the top rows, where the outer leaves' tips are not)
 FEET_GROW = (1.28, 1.16, 1.42)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
@@ -45,8 +46,9 @@ FACE_SHORTER = 0.94                                  # the face from the band to
 HEAD_BACK_IN = 0.80                                  # the back of the skull, of its depth behind the ears
 HEAD_STANDS_BACK = 0.10                              # metres the head is set back over the shoulders: its middle stood 0.09 m before the body's (he read as leaning toward the aisle)
 BAND_OVER_CROWN_FOOT = 0.008                         # metres the bead band stands outside the crown's foot each side (T-D: the leaves rise from inside the band)
-LID_FILL, LID_FORWARD, LID_FLAT = 1.16, 0.003, 0.60
-LID_LINE_AT, LID_UPPER_PROUD, LID_LOWER_BACK = -0.30, 0.004, 0.0015   # the closed lids: where they meet (of the eye's half height under its middle), how far the upper lid stands over the lower, metres
+LID_FILL, LID_FORWARD, LID_FLAT = 1.10, -0.0035, 0.90      # round 11: the eye's ball stands a little behind the lids' own rims and keeps its round (as a flat plate before the rims it read as a pale coin): almond eyes between modelled lids
+HEM_CLEAR, HEM_LEAST = 0.012, 0.10                  # metres: the hem clears the instep by this much, and is never lower over the soles than this (round 11: the hem down to the instep; it ended 0.36 m over the soles, above the ankles)
+LID_LINE_AT, LID_UPPER_PROUD, LID_LOWER_BACK = -0.30, 0.0, 0.0   # the closed lids: where they meet (of the eye's half height under its middle), how far the upper lid stands over the lower, metres
 SHOULDERS_BROADER, ARMS_FULLER = 1.14, 1.24          # T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
 TD_FIST_OUT, FIST_DROP = 0.045, -0.03                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
 FISTS_BACK = 0.05                                    # metres: the fists and the forearms lie this much closer on the chest (in profile they stood a third of a metre before it)
@@ -292,6 +294,7 @@ gold['TANGENT'][moved, :3] = tg
 # chest with short handles and the discs outside the shoulders, the robe's top at the elbows, the collar laid on the body ----
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
+from scipy.spatial import cKDTree
 bt = float(SOLE_Y + s * (beads_top - SOLE_Y))
 Pw = G[first0].copy()
 nw_ = len(Pw)
@@ -353,7 +356,7 @@ for k in range(len(grips)):
             cen.append(Pw[mm].mean(0))
     cen = np.array(cen)
     c_ = np.stack([np.interp(dgeo[m], mids, cen[:, i]) for i in range(3)], 1)
-    wa = ss(WRIST_AT, WRIST_AT + 0.08, dgeo[m]) * (1 - ss(ARM_REACH - 0.20, ARM_REACH, dgeo[m]))
+    wa = ss(WRIST_AT, WRIST_AT + 0.08, dgeo[m]) * (0.35 + 0.65 * ss(WRIST_AT + 0.06, ELBOW_AT, dgeo[m])) * (1 - ss(ARM_REACH - 0.20, ARM_REACH, dgeo[m]))   # round 11: the forearm swelled toward the wrist; it is slim at the wrist and fills toward the elbow
     Pw[m] = c_ + (1 + (ARMS_FULLER - 1) * wa[:, None]) * (Pw[m] - c_)
 
 
@@ -373,6 +376,7 @@ def rot_part(a, b, share):
 
 # the fists apart, each on the chest toward the other shoulder; the handles short; the discs outside the shoulders at the chin's height
 log['fans']['placed'] = []
+new_discs = []
 front_arm = int(np.argmax([gp[0] for gp in grips2]))
 for k, (stick_c, disc_c, a_old) in enumerate(fan_parts):
     F = grips2[k]
@@ -399,9 +403,37 @@ for k, (stick_c, disc_c, a_old) in enumerate(fan_parts):
     al2 = np.where(al > 0, al * Lnew / al.max(), np.maximum(al, -0.075))
     G[ms] = F2 + al2[:, None] * dirn + perp @ Rf.T
     G[md] = D2 + (G[md] - Dc)
+    new_discs.append((D2.copy(), float(Rd), gold['TEXCOORD_1'][md].copy(), disc_c))
     log['fans']['placed'].append({'fist': F2.tolist(), 'disc_centre': D2.tolist(), 'handle_m': float(Lnew), 'hand_turn_deg': float(np.degrees(np.arccos(np.clip(a_old @ dirn, -1, 1))) * HAND_TURN_SHARE),
                                   'disc_centre_down_over_height': float((TOP_Y - D2[1]) / HEIGHT), 'disc_centre_out_over_height': float(abs(D2[2] - cz) / HEIGHT)})
 G[main] = Pw[wid0][main]
+# round 11: the discs are built anew, each a plate with a raised round rim (the delivered ones were flat sheets without thickness); the old ones' triangles go
+gold['I'] = gold['I'][~np.isin(lab[gold['I']], [dc for _, _, _, dc in new_discs]).any(1)]
+extras = []                                                        # parts added to the gold figure beside the leaves: (points, triangles, u-t-profile for the sheets, the old part's places on the light sheets)
+for D2, Rd, src_uv1, _ in new_discs:
+    b_, h_ = DISC_RIM, DISC_PLATE
+    rc_ = Rd - b_
+    th0 = np.arcsin(h_ / b_)
+    arc = np.linspace(np.pi - th0, -(np.pi - th0), 11)
+    prof_r = np.concatenate([[0.0, 0.35 * rc_, 0.7 * rc_], rc_ + b_ * np.cos(arc), [0.7 * rc_, 0.35 * rc_, 0.0]])
+    prof_x = np.concatenate([[h_, h_, h_], b_ * np.sin(arc), [-h_, -h_, -h_]])
+    NA = 40
+    ang = np.arange(NA) / NA * 2 * np.pi
+    X = np.stack([D2[0] + prof_x[:, None] + 0 * ang[None], D2[1] + prof_r[:, None] * np.cos(ang)[None], D2[2] + prof_r[:, None] * np.sin(ang)[None]], -1)
+    idx = np.arange(X.size // 3).reshape(len(prof_r), NA)
+    a, b, c, d_ = idx[:-1], idx[1:], np.roll(idx[1:], -1, axis=1), np.roll(idx[:-1], -1, axis=1)
+    tri = np.concatenate([np.stack([a.ravel(), b.ravel(), c.ravel()], 1), np.stack([a.ravel(), c.ravel(), d_.ravel()], 1)])
+    Xf = X.reshape(-1, 3)
+    rho = np.hypot(Xf[:, 1] - D2[1], Xf[:, 2] - D2[2])
+    inner = np.stack([np.full(len(Xf), D2[0]), D2[1] + (Xf[:, 1] - D2[1]) * np.minimum(rho, rc_) / np.maximum(rho, 1e-9), D2[2] + (Xf[:, 2] - D2[2]) * np.minimum(rho, rc_) / np.maximum(rho, 1e-9)], 1)
+    fn_ = np.cross(Xf[tri[:, 1]] - Xf[tri[:, 0]], Xf[tri[:, 2]] - Xf[tri[:, 0]])
+    tri = tri[np.linalg.norm(fn_, axis=1) > 1e-12]
+    fn_ = np.cross(Xf[tri[:, 1]] - Xf[tri[:, 0]], Xf[tri[:, 2]] - Xf[tri[:, 0]])
+    bad = (fn_ * (Xf[tri].mean(1) - inner[tri].mean(1))).sum(1) < 0
+    tri[bad] = tri[bad][:, [0, 2, 1]]
+    uvw = np.stack([0.9 * (Xf[:, 2] - D2[2]) / Rd, 0.65 + 0.25 * (Xf[:, 1] - D2[1]) / Rd, np.ones(len(Xf))], 1)
+    extras.append((Xf, tri, uvw, src_uv1))
+log['fans']['new_discs'] = {'count': len(new_discs), 'across_m': float(2 * new_discs[0][1]), 'rim_bead_radius_m': DISC_RIM, 'plate_thickness_m': 2 * DISC_PLATE, 'triangles_each': int(len(extras[0][1]))}
 # ---- 3d'. the head after T-D: a tall oval on a clear neck (it stood as a squat block: the skull 0.20 m each side where T-D's is 0.17, the jaw 0.19 m each side at the mouth where T-D's is 0.14) ----
 skin_v = main & (arm_of[wid0] < 0)
 ear_v = earm[wid0] & main
@@ -521,10 +553,27 @@ R_ = robe['POSITION']
 robe_P_old = R_.copy()
 yb_, yt_ = float(R_[:, 1].min()), float(R_[:, 1].max())
 yt2 = TOP_Y - TD_ROBE_TOP_DOWN * HEIGHT
-kq = (yt2 - yb_) / (yt_ - yb_)
-R_[:, 1] = yb_ + kq * (R_[:, 1] - yb_)
+# round 11: and its hem comes down to the instep (T-D). The lowest it can go is where its front wall meets the foot's own top
+low_ring = R_[:, 1] < yb_ + 0.03
+foot_v = main & (G[:, 1] < yb_ - 0.02)
+_wg = main * np.clip((yb_ + 0.06 - G[:, 1]) / 0.08, 0, 1)                 # the feet as they will stand once grown (section 3b, the same figures)
+_wg = _wg * _wg * (3 - 2 * _wg)
+_fx = float(G[main & (G[:, 1] < yb_ - 0.05) & (G[:, 1] > yb_ - 0.12), 0].mean())
+Gf = G + _wg[:, None] * (np.stack([_fx + FEET_GROW[0] * (G[:, 0] - _fx), SOLE_Y + FEET_GROW[1] * (G[:, 1] - SOLE_Y), cz + FEET_GROW[2] * (G[:, 2] - cz)], 1) - G)
+ft_tree = cKDTree(Gf[foot_v][:, [0, 2]])
+# the leg stands inside the ring; only what stands under the ring's own line counts, so the foot's top is taken where the ring's front crosses it
+front_ring = R_[low_ring][R_[low_ring][:, 0] > np.percentile(R_[low_ring][:, 0], 80)]
+near_f = ft_tree.query_ball_point(front_ring[:, [0, 2]], 0.03)
+foot_top_front = max([np.percentile(Gf[foot_v][n_, 1], 90) for n_ in near_f if len(n_)] + [SOLE_Y])
+yb_new = max(SOLE_Y + HEM_LEAST, min(foot_top_front + HEM_CLEAR, yb_))
+kq = (yt2 - yb_new) / (yt_ - yb_)
+R_[:, 1] = yb_new + kq * (R_[:, 1] - yb_)
 rim_top = trim & (G[:, 1] > (yb_ + yt_) / 2)
-G[rim_top, 1] = yb_ + kq * (G[rim_top, 1] - yb_)
+G[rim_top, 1] = yb_new + kq * (G[rim_top, 1] - yb_)
+hem_band = trim & ~rim_top
+G[hem_band, 1] += yb_new - yb_
+log['hem'] = {'was_over_soles_m': float(yb_ - SOLE_Y), 'now_over_soles_m': float(yb_new - SOLE_Y), 'now_over_height': float((yb_new - SOLE_Y) / HEIGHT), 'foot_top_at_the_robes_front_m': float(foot_top_front - SOLE_Y), 'hem_band_vertices': int(hem_band.sum())}
+yb_old, yb_ = yb_, yb_new
 f_r, w_r = weld(R_)
 robe['NORMAL'] = smooth_normals(R_, robe['I'], w_r, len(f_r))
 T = np.cross(up, robe['NORMAL'])
@@ -533,7 +582,6 @@ robe['TANGENT'][:, :3] = T
 ytop_paint = SOLE_Y + (yt2 - SOLE_Y) / s
 log['robe_top'] = {'was_y': yt_, 'now_y': yt2, 'down_over_height': TD_ROBE_TOP_DOWN}
 # nothing of the body stands through the cloth, and the body just above its top edge runs into it without a ledge
-from scipy.spatial import cKDTree
 ax_fit = np.polyfit(R_[:, 1], R_[:, 0], 1)
 
 
@@ -739,8 +787,9 @@ ccx = CENTRE[0] + s * (ccx - CENTRE[0])
 
 # ---- 4. the leaves: slim, pointed leaves standing close as one bundle on the head's dome, the tips curling outward ----
 # T-D (measure_td.py): the crown at its foot is 1.04 of the head across, and across its tips 1.26 of the head.
-NU, NT = 16, 34
-LEAF_HAMMER = 0.0007                                               # metres: each of three crossing waves of blows on a leaf
+NU, NT = 16, 28
+LEAF_RIB, LEAF_THICK = 0.0065, 0.011                               # metres: the rib down each leaf's middle, and the leaf's thickness at its edge (round 11: narrower leaves, a rib each, an edge with thickness)
+LEAF_HAMMER = 0.0                                                  # metres: each of three crossing waves of blows on a leaf
 y0 = band_top - 0.035 * s
 headm = main & (G[:, 1] < band_top - 0.02) & (G[:, 1] > band_top - 0.24) & (np.abs(G[:, 2] - cz) < 0.30)
 head_half = float(np.abs(G[headm, 2] - cz).max())
@@ -753,7 +802,7 @@ for fit_ in range(4):                                              # the ring an
     ring_x = ring_z * band_half_x / BAND_HALF                          # and has the band's own shape in plan
     ax, az = ring_x, ring_z
     rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=1 - 3 * LEAF_LAYER, h=0.95, off=0.5)]     # the front row (one leaf faces forward), then the row behind it in the gaps
-    leaf_P, leaf_N, leaf_uvw, leaf_I, leaf_id = [], [], [], [], []
+    leaf_P, leaf_N, leaf_uvw, leaf_I, leaf_id, leaf_mid = [], [], [], [], [], []
     rng_leaf = np.random.default_rng(17)
     nv = 0
     for ri, row in enumerate(rows):
@@ -767,8 +816,8 @@ for fit_ in range(4):                                              # the ring an
             t = np.linspace(0, 1, NT + 1)[:, None].repeat(NU + 1, 1)
             prof = (1 + 0.10 * t) * (1 - np.clip((t - LEAF_STRAIGHT_TO) / (1 - LEAF_STRAIGHT_TO), 0, 1) ** LEAF_ARCH)   # straight sides, then a pointed arch (T-D)
             phi = phi0 + u * w0 * prof / (1 + 0.30 * t ** 1.5)         # (the ring grows as it rises, so the angle shrinks)
-            flare = (0.68 * t ** 1.5 + 0.32 * t ** 6) * tip_out        # the leaves lean out and the tips curl outward (metres)
-            cup = CUP * (1 - u ** 2) * prof + 0.0055 * np.exp(-((1 - np.abs(u)) / 0.10) ** 2) * (1 - t ** 8)   # cupped, with a rolled edge (T-D: a bright line along each leaf's edge; no rib)
+            flare = (0.40 * t ** 1.3 + 0.60 * t ** 3.2) * tip_out * (1.0 if ri == 0 else 1.10)   # the leaves lean out and curve outward toward the tips (metres); the row behind a little more, so that all ten tips stand apart
+            cup = CUP * (1 - u ** 2) * prof + 0.0045 * np.exp(-((1 - np.abs(u)) / 0.12) ** 2) * (1 - t ** 8) + LEAF_RIB * np.exp(-(u / 0.14) ** 2) * (1 - t ** 6)   # cupped, with a rolled edge and a rib down the middle
             twist = 0.012 * u * (1 if k == 2 else -1) * (1 - t) if (ri == 0 and layer == 2) else 0.0   # the two at the back lie one over the other
             # hammered by form (round 10): a leaf's place on the gold sheet is one small tile, so the sheet cannot carry the hammer's blows there; shallow
             # dishes are beaten into the leaf itself, about 7 cm apart and a millimetre and a half deep
@@ -777,7 +826,7 @@ for fit_ in range(4):                                              # the ring an
             ham = LEAF_HAMMER * (np.sin(2 * np.pi * (am + 0.35 * bm) / 0.071 + ph[0]) + np.sin(2 * np.pi * (0.8 * bm - 0.5 * am) / 0.063 + ph[1]) + np.sin(2 * np.pi * (0.2 * am + bm) / 0.094 + ph[2])) * (1 - t ** 8) * np.clip(4 * (1 - np.abs(u)), 0, 1)
             droop = 0.030 * s * t ** 7                                 # the curled tip turns over a little
             for side in (0, 1):
-                thick = 0.005 * (1 - u ** 4) * (1 - t ** 8)
+                thick = LEAF_THICK * (1 - 0.75 * t ** 6)
                 dirx, dirz = np.cos(phi), np.sin(phi)
                 el = 1.0 / np.sqrt((dirx / ax) ** 2 + (dirz / az) ** 2)        # the ring's radius that way
                 rad = el * (row['rad'] - LEAF_LAYER * layer * (1 - 0.6 * t)) + flare + cup + twist + ham - (thick if side else 0.0)
@@ -789,9 +838,17 @@ for fit_ in range(4):                                              # the ring an
                 leaf_uvw.append(np.stack([u.ravel(), t.ravel(), (prof * np.ones_like(u)).ravel()], 1))
                 leaf_id.append(np.full(X.size // 3, (ri * LEAVES_PER_ROW + k) * 2 + side))
                 leaf_I.append(tri)
+                leaf_mid.append(np.full(len(tri), -1))
+                if side == 1:                                          # the edge: the front's and the back's rims are joined, so a leaf has thickness where it is seen edge on
+                    fi = idx - (NT + 1) * (NU + 1)
+                    for col in (0, NU):
+                        a, b, c, d_ = fi[:-1, col], fi[1:, col], idx[1:, col], idx[:-1, col]
+                        leaf_I.append(np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d_], 1)]))
+                        leaf_mid.append(np.concatenate([fi[:-1, NU // 2], fi[:-1, NU // 2]]))
                 nv += X.size // 3
     LP = np.concatenate(leaf_P)
     LI = np.concatenate(leaf_I)
+    Lmid = np.concatenate(leaf_mid)
     Luvw = np.concatenate(leaf_uvw)
     Lid = np.concatenate(leaf_id)
     lowm_, topm_ = LP[:, 1] < y0 + 0.12 * (TOP_Y - y0) + 0.06, LP[:, 1] > LP[:, 1].max() - 0.06
@@ -805,6 +862,8 @@ cen = LP[LI].mean(1)
 radial = np.stack([cen[:, 0] - ccx, 0 * cen[:, 0], cen[:, 2] - cz], 1)
 want = np.where(Lid[LI[:, 0]] % 2 == 0, 1.0, -1.0)
 flip = np.sign((fn * radial).sum(1)) != want
+edge_t = Lmid >= 0                                                 # the edge strips face away from their leaf's middle line
+flip[edge_t] = (fn[edge_t] * (cen[edge_t] - LP[Lmid[edge_t]])).sum(1) < 0
 LI[flip] = LI[flip][:, [0, 2, 1]]
 LN = np.zeros_like(LP)
 fn = np.cross(LP[LI[:, 1]] - LP[LI[:, 0]], LP[LI[:, 2]] - LP[LI[:, 0]])
@@ -821,8 +880,28 @@ log['crown_width'] = {'head_half_m': head_half, 'foot_half_m': float(np.abs(LP[l
                       'foot_over_head': float(np.abs(LP[lowm, 2] - cz).max() / head_half), 'tips_over_head': float(np.abs(LP[topm, 2] - cz).max() / head_half),
                       'ring_half_x_m': float(ax), 'ring_half_z_m': float(az), 'TD_foot_over_head': TD_CROWN_FOOT_OVER_HEAD, 'TD_tips_over_head': TD_CROWN_TOP_OVER_HEAD}
 
+# ---- 4b. the added parts (discs, ...) go with the leaves: each takes the next free pair of places on the sheets ----
+n_leaf_v = len(LP)
+ex_src = []
+for k_, (Xe, Ie, uvw_e, src_e) in enumerate(extras):
+    eid = 2 * (2 * LEAVES_PER_ROW + k_)
+    Ne = np.zeros_like(Xe)
+    fe = np.cross(Xe[Ie[:, 1]] - Xe[Ie[:, 0]], Xe[Ie[:, 2]] - Xe[Ie[:, 0]])
+    fw_, ww_ = weld(Xe, 1e-5)
+    Nw_ = np.zeros((len(fw_), 3))
+    for c_ in range(3):
+        np.add.at(Nw_, ww_[Ie[:, c_]], fe)
+    Ne = Nw_[ww_] / np.maximum(np.linalg.norm(Nw_[ww_], axis=1, keepdims=True), 1e-12)
+    Te = np.cross(up, Ne)
+    Te /= np.maximum(np.linalg.norm(Te, axis=1, keepdims=True), 1e-9)
+    LI = np.concatenate([LI, Ie + len(LP)])
+    LP, LN, LT = np.concatenate([LP, Xe]), np.concatenate([LN, Ne]), np.concatenate([LT, Te])
+    Luvw, Lid = np.concatenate([Luvw, uvw_e]), np.concatenate([Lid, np.full(len(Xe), eid)])
+    ex_src.append(np.concatenate([np.full((len(src_e), 1), eid), src_e], 1))
+ex_src = np.concatenate(ex_src) if ex_src else np.zeros((0, 3))
+log['added_parts'] = {'count': len(extras), 'triangles': int(sum(len(e_[1]) for e_ in extras))}
 # ---- 5. normals and tangents of the gold figure stay (a uniform scale leaves them true) ----
-np.savez(OUT + '/geom.npz', LP=LP, LN=LN, LT=LT, LI=LI, Luvw=Luvw, Lid=Lid, n_gold=len(G), crown_v=crown_v,
+np.savez(OUT + '/geom.npz', LP=LP, LN=LN, LT=LT, LI=LI, Luvw=Luvw, Lid=Lid, ex_src=ex_src, n_leaf_v=n_leaf_v, n_gold=len(G), crown_v=crown_v,
          oc_P=old_crown['P'], oc_N=old_crown['N'], oc_UV1=old_crown['UV1'], scale=s, band_top=band_top, y0=y0,
          ccx=ccx, cz=cz, ax=ax, az=az, old_centre=np.array([log['old_crown']['centre'][0], cz]), old_ax=ax0, old_az=az0,
          old_base_y=old_base_y, old_top_y=old_top_y, robe_ybot=ybot, robe_ytop=ytop_paint, robe_P_old=robe_P_old, bare_lo=bare_lo, bare_hi=bare_hi, bare_w=bare_w, robe_coef=coef, robe_cx_fit=cx_fit)

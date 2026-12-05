@@ -332,14 +332,16 @@ feat = np.stack([np.cos(nphi), np.sin(nphi), 1.2 * nt_, 0.6 * np.where(side == 0
 # round 10: a leaf that lies under another holds that leaf's shade along its edge (T-D: separate petals, each dark where the next lies over it;
 # without it the crown read as one cone with a notched top)
 leafn = Lid // 2
-rank = np.where(leafn // LEAVES_ROW == 0, np.minimum(leafn % LEAVES_ROW, LEAVES_ROW - leafn % LEAVES_ROW), LEAVES_ROW)
+rank = np.where(leafn // LEAVES_ROW == 0, np.minimum(leafn % LEAVES_ROW, LEAVES_ROW - leafn % LEAVES_ROW), np.where(leafn < 2 * LEAVES_ROW, LEAVES_ROW, LEAVES_ROW + 1))
 shade = np.ones(len(LP))
 for r_ in range(1, int(rank.max()) + 1):
     over, under = (rank < r_) & (side == 1), (rank == r_) & (side == 0)
     if over.any() and under.any():
         d_ = cKDTree(LP[over]).query(LP[under])[0]
         shade[under] = 1 - LEAF_SHADE * (1 - np.clip((d_ - 0.02) / 0.06, 0, 1)) ** 1.5
-lr, lc, lval, _ = raster(L_uv1, g['LI'], np.concatenate([feat, shade[:, None]], 1), LRES, expand=2.5)
+lr, lc, lval, _ = raster(L_uv1, g['LI'], np.concatenate([feat, shade[:, None], Lid[:, None].astype(float)], 1), LRES, expand=2.5)
+l_part = np.round(lval[:, 5]).astype(int)                        # which leaf or added part a texel of the light sheets belongs to
+ex_src = g['ex_src']                                             # round 11: the added parts (the new discs, ...) take the mean light of the old part they stand for
 leaf_shade = np.clip(lval[:, 4:5].astype(np.float64), 0, 1)
 dist, nb = tree.query(lval[:, :4].astype(np.float64), k=48)
 log['leaf_shade'] = {'deepest': LEAF_SHADE, 'vertices_shaded': int((shade < 0.95).sum())}
@@ -425,6 +427,9 @@ for sh in sheets['sheets']:
     img = np.asarray(Image.open(BASE + '/' + sh['file']).convert('RGBA')).copy()
     lin = rgbm_decode(img, meta['range'])
     leaf = (lin[opx[nb, 1], opx[nb, 0]] * wgt[..., None]).sum(1) * leaf_shade
+    for eid in np.unique(ex_src[:, 0]):
+        sp = np.clip((ex_src[ex_src[:, 0] == eid, 1:] * LRES).astype(int), 0, LRES - 1)
+        leaf[l_part == int(eid)] = lin[sp[:, 1], sp[:, 0]].mean(0)
     rob = (lin[rr, rc][rnb] * rw[..., None]).sum(1)
     hown = lin[hr, hc]
     href = (hown[hnb] * hw[..., None]).sum(1)
