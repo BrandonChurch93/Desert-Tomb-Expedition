@@ -528,13 +528,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   // Delicate curling warm-grey smoke tendrils rising above the tall flame (ZERO blue-grey smudge, T-A)
   const smokeSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.018, 0.26, -0.010, 0.003, -0.026, 0.010, 0.5, 2.4],
-    [0.014, 0.23, 0.006, -0.005, -0.018, -0.010, 2.4, -2.6],
-    [0.011, 0.20, -0.004, 0.006, -0.032, 0.004, 4.1, 2.9],
+    [0.018, 0.17, -0.010, 0.003, -0.022, 0.008, 0.5, 2.4],
+    [0.014, 0.16, 0.006, -0.005, -0.016, -0.008, 2.4, -2.6],
+    [0.011, 0.15, -0.004, 0.006, -0.026, 0.004, 4.1, 2.9],
   ];
   const smokeTongues = smokeSpecs.map((s) => {
     const g = createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 10, 14);
-    g.translate(0, 0.205, 0);
+    g.translate(0, 0.170, 0);
     return g;
   });
   const smokeGeo = mergeGeometries(smokeTongues);
