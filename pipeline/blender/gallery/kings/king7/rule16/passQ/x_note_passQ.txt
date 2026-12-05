@@ -1,0 +1,7 @@
+pass Q notes (king 7, in work)
+- main merged into the asset branch (b2413ede); the hall's light changed with it: pass P's state re-measured on the merged main (QB0).
+- surface.ts (ruled): optional roughnessFloor / kneeStart / kneeCeiling on KingSurfaceTune, right_1 only; proof_tune.sh proves the other slots equal.
+- bake: K7_Q_EYE_BALL / _R / K7_Q_EYE_FWD (eye as a domed ball inside lids), K7_Q_WIRE (+_A,_GAP,_B: double fine wire rim of a scale),
+  K7_Q_STUD_H / _DY / _GEO, K7_Q_BAND_DOTS; build: K7_SCALE_CUTS=3 K7_SCALE_LEAN=0.016 (scales' overlap step in the mesh); finish: K7_Q_FIELD.
+- T-E's scale: a tongue with straight sides and a round tip, a double fine gold wire rim, matt black-brown field, one domed dark red stud; no blue in T-E's robe (measured 0.0 %).
+- tune finding: brighter gold goes yellower through the tone curve; desaturation pulls to peach; low floor frees the maps' polish.

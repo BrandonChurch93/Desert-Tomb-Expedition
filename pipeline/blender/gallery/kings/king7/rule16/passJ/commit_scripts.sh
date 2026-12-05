@@ -19,6 +19,7 @@ for f in $(ls out/work/king7_M/*.py out/work/king7_M/*.sh out/work/king7_M/x*.tx
 for f in $(ls out/work/king7_N/*.py out/work/king7_N/*.sh out/work/king7_N/x*.txt 2>/dev/null); do add $f $D/rule16/passN/$(basename $f); done
 for f in $(ls out/work/king7_O/*.py out/work/king7_O/*.sh out/work/king7_O/x*.txt 2>/dev/null); do add $f $D/rule16/passO/$(basename $f); done
 for f in $(ls out/work/king7_P/*.py out/work/king7_P/*.sh out/work/king7_P/x*.txt 2>/dev/null); do add $f $D/rule16/passP/$(basename $f); done
+for f in $(ls out/work/king7_Q/*.py out/work/king7_Q/*.sh out/work/king7_Q/*.mjs out/work/king7_Q/x*.txt 2>/dev/null | grep -v before); do add $f $D/rule16/passQ/$(basename $f); done
 t=$(git write-tree)
 if [ "$t" = "$(git rev-parse agent/king7-mpfb^{tree})" ]; then echo NO-CHANGE; exit 0; fi
 c=$(git commit-tree $t -p agent/king7-mpfb -m "$1" -m "Co-authored-by: Perplexity <noreply@perplexity.ai>")

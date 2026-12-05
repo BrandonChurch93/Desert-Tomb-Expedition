@@ -110,6 +110,10 @@ RED_LIN = tuple(float(x) for x in srgb_to_lin(RED_SRGB))
 BLACK_LIN = tuple(float(x) for x in srgb_to_lin(BLACK_SRGB))
 
 
+K7_Q_STUD_DY = float(os.environ.get("K7_Q_STUD_DY", "-0.004"))   # pass Q: the stud's centre over the scale's own middle line, metres (T-E: about 50 mm over the tip)
+K7_Q_STUD_GEO = float(os.environ.get("K7_Q_STUD_GEO", "0"))      # pass Q: the stud as a dome in the mesh itself, metres high (0: only in the normal map)
+
+
 def scale_tile(px_per_m=4000.0):
     """One tile of the scale pattern: CELL_W wide, two rows high. Returns colour (linear RGB) and data (metal, rough, height)."""
     w = int(round(CELL_W * px_per_m))
@@ -132,7 +136,7 @@ def scale_tile(px_per_m=4000.0):
             d = np.where(dy >= 0, R - np.abs(dx), R - rad)
             take = inside & ~done
             d_in[take] = d[take]
-            d_drop[take] = np.hypot(dx, dy + 0.004)[take]
+            d_drop[take] = np.hypot(dx, dy - K7_Q_STUD_DY)[take]  # pass Q: the stud's place along the scale by env (-0.004 before)
             done |= take
     # pass G: the robe reads black first (T-E): one thin rim a scale, a smaller drop; by env, the old values the default
     _r1 = float(os.environ.get("K7_RIM1", "0.0055")); _r2 = float(os.environ.get("K7_RIM2", "1")); _dr = float(os.environ.get("K7_DROP_R", "0.0125")); _rw = float(os.environ.get("K7_RING_W", "0.0040"))
@@ -140,6 +144,14 @@ def scale_tile(px_per_m=4000.0):
     rim2 = (d_in >= 0.0115) & (d_in < 0.0155) & (_r2 > 0.5)   # second, thinner gold line
     drop = d_drop < _dr                               # the red drop
     ring = (d_drop >= _dr) & (d_drop < _dr + _rw)     # its gold ring
+    # pass Q, point B (T-E's third figure at native size): a scale is a tongue with straight sides and a round tip; its rim is a
+    # double fine gold wire along the edge; its field is matt black; it holds one round dark red stud, domed, with no gold ring.
+    # K7_Q_WIRE 1: the rim as two wires (K7_Q_WIRE_A broad at the edge, a gap of K7_Q_WIRE_GAP, the second K7_Q_WIRE_B broad).
+    _qw = os.environ.get("K7_Q_WIRE", "0") == "1"
+    if _qw:
+        _wa, _wg, _wb = float(os.environ.get("K7_Q_WIRE_A", "0.0024")), float(os.environ.get("K7_Q_WIRE_GAP", "0.0022")), float(os.environ.get("K7_Q_WIRE_B", "0.0024"))
+        rim1 = d_in < _wa
+        rim2 = (d_in >= _wa + _wg) & (d_in < _wa + _wg + _wb)
     gold = rim1 | rim2 | ring
     col = np.empty(X.shape + (3,))
     col[:] = BLACK_LIN
@@ -148,6 +160,11 @@ def scale_tile(px_per_m=4000.0):
     metal = gold.astype(np.float64)
     rough = np.where(gold, float(os.environ.get("K7_O_RIM_ROUGH", "0.34")), np.where(drop, 0.22, 0.16))  # pass O: the rims' roughness by env
     height = np.where(gold, 1.0, 0.0) + np.where(drop, 0.75 * np.sqrt(np.clip(1 - (d_drop / _dr) ** 2, 0, 1)), 0.0)
+    if _qw:
+        # each wire round in section (a half circle over its breadth), the stud a full dome
+        ha = np.sqrt(np.clip(1 - ((d_in - 0.5 * _wa) / (0.5 * _wa)) ** 2, 0, 1))
+        hb = np.sqrt(np.clip(1 - ((d_in - (_wa + _wg + 0.5 * _wb)) / (0.5 * _wb)) ** 2, 0, 1))
+        height = np.where(rim1, 0.35 + 0.65 * ha, 0.0) + np.where(rim2, 0.35 + 0.65 * hb, 0.0) + np.where(ring, 1.0, 0.0) + np.where(drop, float(os.environ.get("K7_Q_STUD_H", "1.0")) * np.sqrt(np.clip(1 - (d_drop / _dr) ** 2, 0, 1)), 0.0)
     data = np.stack([metal, rough, np.clip(height, 0, 1)], axis=-1)
     return col, data
 
@@ -397,7 +414,7 @@ class Mat:
                 vf = math_("FRACT", math_("DIVIDE", v, 0.045))
                 dv = math_("MULTIPLY", math_("SUBTRACT", vf, 0.5), 0.045)
                 dot_ = math_("MULTIPLY", math_("LESS_THAN", math_("ADD", math_("MULTIPLY", dv, dv), math_("MULTIPLY", u, u)), 0.009 * 0.009), band)
-                edge = math_("SUBTRACT", math_("ADD", edge, math_("MULTIPLY", math_("MULTIPLY", line2, band), K7_BAND_WORK)), math_("MULTIPLY", dot_, 0.8 * K7_BAND_WORK))
+                edge = math_("SUBTRACT", math_("ADD", edge, math_("MULTIPLY", math_("MULTIPLY", line2, band), K7_BAND_WORK)), math_("MULTIPLY", dot_, 0.8 * K7_BAND_WORK * float(os.environ.get("K7_Q_BAND_DOTS", "1"))))  # pass Q: the punched dots by env (T-E has none: a fine line inside each edge and a beaten grain)
             col = mixc(g, tcol.outputs["Color"], gold_col)
             metal = mixf(g, math_("MULTIPLY", sd.outputs[0], GOLD_METAL), GOLD_METAL)
             rough = mixf(g, sd.outputs[1], gold_rough)
@@ -577,7 +594,13 @@ def k7_scale_h(u, v):
         if inside:
             s = (ROW_P * 1.2 - dy) / (ROW_P * 1.2 + R)
             dish = min(1.0, max(0.0, (d - 0.004) / 0.014))
-            return K7_SCALE_LEAN * s - K7_SCALE_DISH * dish  # pass H: both by env, to measure what the step at each scale's edge does to the rims
+            stud = 0.0
+            if K7_Q_STUD_GEO > 0.0:
+                dr_ = float(os.environ.get("K7_DROP_R", "0.0125")) * float(os.environ.get("K7_Q_STUD_GEO_R", "1.3"))
+                dd = math.hypot(dx, dy - K7_Q_STUD_DY)
+                if dd < dr_:
+                    stud = K7_Q_STUD_GEO * math.sqrt(1.0 - (dd / dr_) ** 2)
+            return K7_SCALE_LEAN * s - K7_SCALE_DISH * dish + stud  # pass H: both by env, to measure what the step at each scale's edge does to the rims
     return 0.0
 
 
@@ -1312,6 +1335,7 @@ def k7_displace_robe(obj, me):
         if E_HOLE > 0.0:
             EA, EB, EL_, EZ_ = ev("K7_O_EYE_A", "0.0135"), ev("K7_O_EYE_B", "0.0046"), ev("K7_FJ_EYE_L", "0.0215"), ev("K7_FJ_EYE_Z", "0.8755")
             E_LID = ev("K7_O_EYE_LID", "0.0015")
+            Q_BALL, Q_BALL_R, Q_FWD = ev("K7_Q_EYE_BALL", "0"), ev("K7_Q_EYE_BALL_R", "0.85"), ev("K7_Q_EYE_FWD", "0")
             def e_r(lat, zl):
                 return abs(zl - EZ_) / EB + ((lat - EL_) / EA) ** 2
             neye = 0
@@ -1331,8 +1355,15 @@ def k7_displace_robe(obj, me):
                         continue
                     if r_ < 1.0:
                         fw2 = min(fw, fsk) * (1.0 - sm(0.80, 1.0, r_)) + fw * sm(0.80, 1.0, r_) - E_HOLE * H * (1.0 - sm(0.35, 1.0, r_))
+                        # pass Q, point C (the lead: "the eyes as form, lids and a ball that catches light, so that they do not read
+                        # as holes"): a ball stands in the opening, its crest K7_Q_EYE_BALL of H before the hollow's floor, falling
+                        # to nothing at K7_Q_EYE_BALL_R of the opening's outline, so a groove is left between ball and lids.
+                        if Q_BALL > 0.0:
+                            fw2 += Q_BALL * H * max(0.0, 1.0 - (r_ / Q_BALL_R) ** 2) ** 0.5
                     else:
                         fw2 = fw + E_LID * H * (1.0 - sm(1.0, 1.6, r_)) * (1.0 if zl > EZ_ else 0.35)
+                    # pass Q: the whole eye, lids and ball, set forward by K7_Q_EYE_FWD of H (the brow's overhang past it lower)
+                    fw2 += Q_FWD * H * (1.0 - sm(1.10, 1.6, r_))
                     v.co.x = axx + FDIR * fw2
                     neye += 1
             print("[king7] pass O: eyes carved hollow", E_HOLE, "on", neye, "vertices")

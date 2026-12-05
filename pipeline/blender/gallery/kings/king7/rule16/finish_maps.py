@@ -133,7 +133,7 @@ if _bd > 0.0 and os.path.exists(HM) and "band" in np.load(HM):  # pass K, point 
     gold = gold * (1 - _bd * _bm[..., None])
 # the enamel: jet black, the inlay dots carnelian red
 redw = _mx(redw0, DOT) if DOT > 0 else redw0
-enamel = np.array([6.0, 7.5, 13.0])[None, None, :] * (1 - redw[..., None]) + np.array([float(x) for x in os.environ.get("K7_RED", "168,20,15").split(",")])[None, None, :] * redw[..., None]
+enamel = np.array([float(x) for x in os.environ.get("K7_Q_FIELD", "6,7.5,13").split(",")])[None, None, :] * (1 - redw[..., None])  # pass Q: the field's colour by env (T-E: matt black-brown, L* 7 to 9) + np.array([float(x) for x in os.environ.get("K7_RED", "168,20,15").split(",")])[None, None, :] * redw[..., None]
 A2 = gold * g[..., None] + enamel * (1 - g[..., None])
 rmed = float(np.median(r[gm]))
 _ro = float(os.environ.get("K7_ROUGH_OFF", "0.0"))  # pass F: sharper highlights on the beaten gold
