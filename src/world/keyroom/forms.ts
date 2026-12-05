@@ -51,7 +51,7 @@ export const KEYROOM_FORMS = {
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.006,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.004, 0.012] as readonly [number, number],
+    bevelM: [0.003, 0.008] as readonly [number, number],
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
     biteM: 0.075,
     /** How far a block's face wanders (m). */
@@ -89,7 +89,7 @@ export const KEYROOM_FORMS = {
    * Look round 7 (S07: a large torch on a bronze bracket on the right wall, a small one on the far wall): each
    * torch's size, its flame's size and the light it throws as shares, in the order of KEYROOM_TORCHES (far wall, right wall).
    */
-  torch: { sizeShare: [0.82, 1.2] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [0.45, 2.3] as readonly number[] },
+  torch: { sizeShare: [0.82, 1.2] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [0.6, 2.6] as readonly number[] },
   /** Web threads: radius (m). */
   threadRadiusM: 0.0016,
   /**

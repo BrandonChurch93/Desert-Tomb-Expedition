@@ -174,6 +174,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     roughness: 0.88,
     metalness: 0.02,
   });
+  // look round 7 (S07; kit: a bronze cone with a bowl top): the shaft dark, bronze-brown, not bright wood
+  torchWood.color.setRGB(0.3, 0.2, 0.11);
 
   const rubbleAndSand = new THREE.MeshStandardMaterial({
     name: 'keyroom_rubble_and_sand',
@@ -216,11 +218,11 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
         float webPatch = 0.5 + 0.5 * sin(webA * 7.0 + webR * 9.0) * sin(webA * 13.0 - webR * 5.0 + 2.0);
         float webFade = 1.0 - smoothstep(0.5 + 0.34 * webPatch, 0.97, webR);
         float webBody = 0.3 + 0.34 * webPatch;
-        diffuseColor.a = clamp(diffuseColor.a * webFade * (webBody + 0.8 * max(webSpoke, webRing * 0.7)), 0.0, 1.0);
+        diffuseColor.a = clamp(diffuseColor.a * webFade * (0.25 + webBody + 0.3 * max(webSpoke, webRing * 0.6)), 0.0, 1.0);
         `,
       );
   };
-  cobweb.customProgramCacheKey = (): string => 'keyroom_web_sheet_1';
+  cobweb.customProgramCacheKey = (): string => 'keyroom_web_sheet_2';
 
   // Soft falling streaks that fade out before the sheet's edge (shared/softWebs.ts): no see-through slab
   const dustSheet = softenDustSheetMaterial(
@@ -306,6 +308,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   spikeBronze.color.setRGB(1, 1, 1);
   spikeBronze.vertexColors = true;
   spikeBronze.roughness = KEYROOM_LOOK.spikeRoughness;
+  // look round 7 (the lead: glossy cones with white glints; S07: matte): no gloss map, little of the metal's mirror
+  spikeBronze.roughnessMap = null;
+  spikeBronze.metalness = 0.25;
 
   // Torchlight in hanging dust: added light only where the sheets lie, soft by its vertex colours
   const lightShaft = new THREE.MeshBasicMaterial({

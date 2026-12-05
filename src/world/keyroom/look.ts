@@ -39,16 +39,17 @@ export const KEYROOM_LOOK = {
   stoneBase: {
     // look round 6 (the lead: flat and pinkish; S07: sandstone): less blue and green in every one; none is raised
     wall: [0.291, 0.226, 0.14],
-    floor: [0.26, 0.178, 0.094],
+    // look round 7 (S07: the floor dark brown under the pale block)
+    floor: [0.185, 0.122, 0.064],
     shelf: [0.262, 0.205, 0.132],
     slab: [0.16, 0.124, 0.08],
     // look round 7 (S07: a pale block with a light top; a dark doorway recess)
-    pedestal: [0.2, 0.152, 0.098],
+    pedestal: [0.25, 0.195, 0.128],
     door: [0.075, 0.058, 0.04],
   } as Readonly<Record<'wall' | 'floor' | 'shelf' | 'slab' | 'pedestal' | 'door', readonly [number, number, number]>>,
   /** The bottom of the joints between the walls' facing blocks: dark. */
   /** Look round 6 (joints as form, not as drawn lines): the stone's own colour in shade, not ink (round 5: 0x130f0b; 0x5c452c drew as orange lines by the fires: the joints take no shade). */
-  jointTint: 0x2a1e13,
+  jointTint: 0x3d2d1d,
   /** Dust lying in the floor's joints (S07): paler than the flags. */
   floorDustTint: 0x33291c,
   /** Grey clay stills: the two fires' light, white, at this share of full (so the form reads and nothing burns out). */
@@ -64,8 +65,8 @@ export const KEYROOM_LOOK = {
   moteColor: 0x8a6a42,
   moteOpacity: 0.34,
   /** Look round 7 (S07: webs as soft grey sheets): the sheets' colour and their densest opacity. */
-  webSheetColor: 0x8d8982,
-  webSheetOpacity: 0.55,
+  webSheetColor: 0x6f6b64,
+  webSheetOpacity: 0.3,
   /** Look round 7: the torches' brackets and bowls, dark bronze (linear). */
   bracketBronzeLinear: [0.42, 0.27, 0.12] as readonly [number, number, number],
   flameScale: 2.3,
@@ -104,7 +105,7 @@ export const KEYROOM_LOOK = {
    * strength (m), so the wall behind a torch glows and does not burn out to white. Look round 6: the share is
    * d^p/(d^p+r^p) with p the fires' own `fireDecay`, so the light is level within the fire's body at any decay.
    */
-  fireBodyRadiusM: 0.8,
+  fireBodyRadiusM: 0.7,
   /**
    * How fast the torches' light falls with distance (the power of the distance; 2 is a bare point) and where it
    * ends (m). S07's room is bright by its two flames and dark a few steps off. No light is added.
@@ -133,7 +134,7 @@ export const KEYROOM_LOOK = {
   /** Sheets the one shaft is made of, turned about its line. */
   shaftSheets: 3,
   shaftColorLinear: [0.8, 0.55, 0.3] as readonly [number, number, number],
-  shaftOpacity: 0.03,
+  shaftOpacity: 0.024,
   /** Look round 5: sand trickling from the slab's two ends (S07): where each stream falls (x, z) and how wide it is (m). */
   sandStreams: [
     [-2.06, -67.05, 0.13],
@@ -155,8 +156,8 @@ export const KEYROOM_LOOK = {
   spikeTipDark: 0.2,
   /** Look round 6 (S07: dull verdigris with one line of sheen; round 5's film had 10.3% green against S07's 2.9%): greyer, darker crust, a smoother skin. */
   // look round 7 (the lead: matte bronze with verdigris, lighter, no white glints)
-  spikeVerdigrisLinear: [0.06, 0.3, 0.28] as readonly [number, number, number],
-  spikeStreakLinear: [0.12, 0.46, 0.44] as readonly [number, number, number],
+  spikeVerdigrisLinear: [0.05, 0.22, 0.25] as readonly [number, number, number],
+  spikeStreakLinear: [0.11, 0.4, 0.39] as readonly [number, number, number],
   spikeRoughness: 0.93,
   /**
    * Look round 4. The bank of spikes stops the fires' light as a thing in the room does (the scene draws no shadow
@@ -196,7 +197,7 @@ export const KEYROOM_LOOK = {
   hewnStain: 0.32,
   /** Look round 4: dust on what faces up (the pedestal's top, the shelf, ledges, the flags): its most, and its lift. */
   hewnDust: 0.55,
-  hewnDustLift: 1.3,
+  hewnDustLift: 1.5,
   /**
    * Look round 5: the soot stain on the ledge under the gears (S07), made in the stone's shader so it has no edge:
    * its middle and half sizes on the ledge's top (m; the ledge is KEYROOM_FORMS.shelf, top at y -2.68), and the
@@ -204,13 +205,13 @@ export const KEYROOM_LOOK = {
    */
   ledgeSoot: { centerXZ: [-2.6, -68.95] as readonly [number, number], halfXZ: [0.34, 0.8] as readonly [number, number], topY: -2.68, share: 0.82 },
   /** Round 4: soot and grime inside the gear recess (share of the stone's colour left). */
-  recessSoot: 0.5,
+  recessSoot: 0.3,
   /** Look round 6 (S07, the kit): soot on the stone above each fire: the share of the stone's colour it takes at its darkest, how high it reaches and how wide it is (m). */
   fireSoot: { share: 0.85, reachM: 1.3, halfM: 0.55 },
   /** Look round 6 (S07: dark corners): grime where two faces of the room meet (its corners, the foot of its walls, under its ceiling): the share of the stone's colour it takes at its darkest and how far it reaches (m). It only darkens. */
   cornerGrime: { share: 0.62, reachM: 0.85 },
   /** Look round 7 (S07: dark overhead): soot on what faces down (the ceiling, the slab's underside), as a share taken off. */
-  ceilingSoot: 0.55,
+  ceilingSoot: 0.82,
   /** Look round 3: pocks a thumb wide (S07's stone is pitted): how deep they stand in the hewn height (share). */
   hewnPock: 0.14,
   fireLightOutM: 0.12,
@@ -665,7 +666,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn24';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn27';
   material.needsUpdate = true;
 }
 
@@ -779,6 +780,6 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_9';
+  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_12';
   material.needsUpdate = true;
 }
