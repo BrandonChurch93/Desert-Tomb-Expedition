@@ -16,6 +16,13 @@ import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyVi
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
 import { createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
+import {
+  CARRIED_TORCH_COLOR,
+  CARRIED_TORCH_DECAY,
+  CARRIED_TORCH_DISTANCE,
+  computeStandInTorchPosition,
+  evaluateCarriedTorchIntensity,
+} from '../scene/carriedTorchByPlace';
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
@@ -1082,8 +1089,13 @@ export class Engine {
 
   private ensureCarriedTorchLight(): THREE.PointLight {
     if (!this.carriedTorchLight) {
-      // Warm torchlight matching config/look.json lightGroups.torch (#ff9838)
-      const light = new THREE.PointLight(0xff9838, 3.0, 11.5, 1.8);
+      // Warm torchlight matching config/look.json lightGroups.torch (#ff9838, 16 cd, 11.5 m, decay 2.0)
+      const light = new THREE.PointLight(
+        CARRIED_TORCH_COLOR,
+        0,
+        CARRIED_TORCH_DISTANCE,
+        CARRIED_TORCH_DECAY,
+      );
       light.name = 'phase3_carried_torch_light';
       light.visible = false;
       this.scene.add(light);
@@ -1163,19 +1175,47 @@ export class Engine {
   }
 
   private syncCarriedTorchAndHands(): void {
-    if (this.carriedTorchActive && this.carriedTorchLight) {
-      const p = this.camera.position;
-      this.carriedTorchLight.position.set(
-        p.x + PHASE3_CARRIED_TORCH_OFFSET[0],
-        p.y + PHASE3_CARRIED_TORCH_OFFSET[1],
-        p.z + PHASE3_CARRIED_TORCH_OFFSET[2],
-      );
+    const simTimeS =
+      (this.walkSim ? this.walkSim.state.tick : PHASE3_STILL_TICK) / this.config.clock.tickHz +
+      this.handsMotionPhaseS;
+    const torchIntensity = evaluateCarriedTorchIntensity(simTimeS);
+    const handsLight = this.blockout?.torchAsset.light ?? null;
+    const torchInWorldHolder =
+      this.walkSim?.state.tools.inventory.torch.location === 'door_seal_holder';
+
+    if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
+      // Single-source mutual exclusion: hands flame light burns at config/look.json strength; stand-in is OFF.
+      handsLight.color.setHex(CARRIED_TORCH_COLOR);
+      handsLight.intensity = torchIntensity;
+      handsLight.distance = CARRIED_TORCH_DISTANCE;
+      handsLight.decay = CARRIED_TORCH_DECAY;
+      handsLight.visible = true;
+      if (this.carriedTorchLight) {
+        this.carriedTorchLight.intensity = 0;
+        this.carriedTorchLight.visible = false;
+      }
+      setCarriedFlameBurning(torchIntensity > 0);
+    } else if (this.carriedTorchActive && this.carriedTorchLight) {
+      computeStandInTorchPosition(this.camera, this.carriedTorchLight.position);
+      this.carriedTorchLight.color.setHex(CARRIED_TORCH_COLOR);
+      this.carriedTorchLight.intensity = torchIntensity;
+      this.carriedTorchLight.distance = CARRIED_TORCH_DISTANCE;
+      this.carriedTorchLight.decay = CARRIED_TORCH_DECAY;
       this.carriedTorchLight.visible = true;
-      setCarriedFlameBurning(this.carriedTorchLight.intensity > 0);
-    } else if (this.carriedTorchLight) {
-      this.carriedTorchLight.visible = false;
-      setCarriedFlameBurning(false);
+      if (handsLight && !torchInWorldHolder) {
+        handsLight.intensity = 0;
+        handsLight.visible = false;
+      }
+      setCarriedFlameBurning(torchIntensity > 0);
     } else {
+      if (this.carriedTorchLight) {
+        this.carriedTorchLight.intensity = 0;
+        this.carriedTorchLight.visible = false;
+      }
+      if (handsLight && !torchInWorldHolder) {
+        handsLight.intensity = 0;
+        handsLight.visible = false;
+      }
       setCarriedFlameBurning(false);
     }
 
@@ -1534,8 +1574,6 @@ export class Engine {
       this.blockout.scorpionRig.resetToRest();
 
       const camSpec = PHASE3_GALLERY_CAMERAS[view];
-      torchLight.intensity = 3.2;
-      torchLight.distance = 11.5;
       this.carriedTorchActive = true;
       const cam = this.setCamera(camSpec.p, camSpec.lookAt, camSpec.vfovDeg);
       return {
@@ -1558,9 +1596,7 @@ export class Engine {
       this.syncBlockoutVisuals();
       this.blockout.scorpionRig.resetToRest();
 
-      // strong enough that the floor, plinths and kings beside the walker stand in a warm pool that fades down the aisle
-      torchLight.intensity = 13.0;
-      torchLight.distance = 13.0;
+      // Carried torch parameters come exclusively from config/look.json via syncCarriedTorchAndHands().
       this.carriedTorchActive = true;
       this.mountToolsInHands(timeS);
       const cam = this.setCamera([0.0, -1.85, -78.2], [0.0, -2.02, -88.2], defaultVfov);
@@ -1593,8 +1629,6 @@ export class Engine {
     // Frame at walk.eyeHeightM (-1.85) on aisle centerline, 7.5 m in front of the scorpion looking down-aisle
     const camPos: [number, number, number] = [0.0, -1.85, scPos.z + 7.5];
     const camTarget: [number, number, number] = [scPos.x, -2.3, scPos.z];
-    torchLight.intensity = 6.5;
-    torchLight.distance = 16.0;
     this.carriedTorchActive = true;
     const cam = this.setCamera(camPos, camTarget, defaultVfov);
     return {
@@ -1714,9 +1748,7 @@ export class Engine {
       for (let i = 0; i < 240; i++) rig.step();
     }
     // the walker's own torch, as in the gallery views: without it the carving over the doors stands in the dark
-    const torchLight = this.ensureCarriedTorchLight();
-    torchLight.intensity = 3.2;
-    torchLight.distance = 11.5;
+    this.ensureCarriedTorchLight();
     this.carriedTorchActive = true;
     const cam = this.setCamera(spec.p, spec.lookAt, spec.vfovDeg);
     return { view, tick: PHASE3_STILL_TICK, camera: cam };
