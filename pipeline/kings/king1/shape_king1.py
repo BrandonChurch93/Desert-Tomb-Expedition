@@ -95,6 +95,8 @@ MOUTH_SMALL18, MOUTH_CORNER_UP18, MOUTH_CORNER_EASE18, BALL_FORWARD18, BALL_DOME
 LID_DROP18, LID_LOWER_UP18 = 0.0075, 0.0030
 MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0070
 JAW_RISE18 = 0.030
+MOUTH_PIT_FILL18 = 0.004
+LID_OUTER18 = 0.7                                    # round 18: the upper lid's fall grows by this share toward the temple (T-D: level almond eyes)
 WRIST_SLIM, WRIST_SLIM_REACH = 0.25, 0.30           # round 15: how much slimmer the forearm is at the wrist, and over what length up the forearm that fades
 SHOULDER_ROUND_STEPS = 14                            # round 15: pairs of easing and filling steps on the shoulders and upper arms (rounder, no hard edges; the breadth is kept)
 BASE_HANDS = False                                   # round 15 trial: the MPFB base's own hands (filled out in 3c), no built fists
@@ -657,8 +659,8 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
     # round 12 (T-D: a band at each wrist): a flat band round the forearm above the wrist's end, on the forearm's own line and standing just off its skin,
     # with a raised edge at each end (as a cuff on the hand's line it cut through the forearm's skin in ragged patches)
     b1_, b2_ = tb_arm
-    bx_ = np.array([-0.050, -0.042, -0.026, -0.010, 0.006, 0.014, 0.016, 0.023, 0.025, 0.030, 0.032])                      # metres up the forearm from the wrist's end
-    rise_ = BAND_OFF + np.array([-0.026, -0.011, -0.003, 0.0, 0.0004, 0.0004, WRIST_RING18, WRIST_RING18, 0.0004, 0.0004, -0.012])   # round 17: one thin ring; toward the hand the sleeve runs in under the hand's own shape   # round 14 (T-D: a thin band at the wrist): the sleeve lies on the skin and closes the forearm's cut end; only a ring 9 mm long stands up   # the edges stand up; the ends turn in under the skin
+    bx_ = np.array([-0.050, -0.042, -0.026, -0.010, 0.006, 0.014, 0.016, 0.023, 0.025, 0.033, 0.042, 0.052])                      # metres up the forearm from the wrist's end
+    rise_ = BAND_OFF + np.array([-0.026, -0.012, -0.0055, -0.002, 0.0, 0.0002, WRIST_RING18, WRIST_RING18, -0.001, -0.004, -0.008, -0.016])   # round 18 (T-D: wrists bare): no ring, and the sleeve's end up the forearm runs into the skin over 15 mm (it ended in a 2 mm step, a cuff's edge)  #   # round 17: one thin ring; toward the hand the sleeve runs in under the hand's own shape   # round 14 (T-D: a thin band at the wrist): the sleeve lies on the skin and closes the forearm's cut end; only a ring 9 mm long stands up   # the edges stand up; the ends turn in under the skin
     th_b = np.arange(BAND_NS) / BAND_NS * 2 * np.pi
     rb_at = lambda x_: np.array([np.interp(x_ + 0.016, [0.0, 0.5 * BAND_LENGTH, BAND_LENGTH], rb_arm[:, j_]) for j_ in range(BAND_NS + 2)])
     mid_b = np.array([(S - f_arm * x_) + rb_at(x_)[BAND_NS] * b1_ + rb_at(x_)[BAND_NS + 1] * b2_ for x_ in bx_])      # each ring's middle: the forearm's own section there
@@ -1362,6 +1364,7 @@ else:
     _lens18 = _fz * np.clip(1 - (_dz / 0.060) ** 2, 0, 1)
     G[:, 1] += MOUTH_MID_UP18 * _fz * np.exp(-0.5 * ((G[:, 1] - LIP_LINE_Y) / 0.016) ** 2) * np.exp(-0.5 * (_dz / 0.028) ** 2)
     G[:, 0] += LOWER_LIP_FORWARD18 * _lens18 * np.exp(-0.5 * ((G[:, 1] - (LIP_LINE_Y - 0.013)) / 0.0085) ** 2) * (G[:, 1] < LIP_LINE_Y + 0.002)
+    G[:, 0] += MOUTH_PIT_FILL18 * _fz * np.exp(-0.5 * (((np.abs(_dz) - 0.028) / 0.007) ** 2 + ((G[:, 1] - LIP_LINE_Y) / 0.006) ** 2))   # the small pits at the mouth's corners are filled
     _wc = _fz * ss(0.036, 0.052, np.abs(_dz)) * (1 - ss(0.085, 0.110, np.abs(_dz))) * (1 - ss(0.022, 0.040, np.abs(G[:, 1] - LIP_LINE_Y)))
     _Pf = G[first0].copy(); _wf = np.zeros(len(_Pf)); np.maximum.at(_wf, wid0, _wc)
     for _ in range(MOUTH_CORNER_EASE18):
@@ -1377,7 +1380,8 @@ else:
         _wz = np.clip(1 - (_u / 1.15) ** 2, 0, 1) ** 0.5
         _upl = _sk * _wz * ss(-0.002, 0.008, _v) * (1 - ss(0.026, 0.060, _v))
         _lol = _sk * _wz * (1 - ss(-0.008, 0.002, _v)) * (1 - ss(0.018, 0.040, -_v))
-        G[:, 1] += LID_LOWER_UP18 * _lol - LID_DROP18 * _upl
+        _uo = _u * np.sign(_mid[2] - cz)                             # along the eye, toward the temple
+        G[:, 1] += LID_LOWER_UP18 * _lol - LID_DROP18 * _upl * (1 + LID_OUTER18 * np.clip(_uo, 0, 1.2))   # the upper lid comes down more toward the temple (it stood open off the ball there, and the lid's line rose outward: a frown)
         _rb = np.hypot((G[_mb, 1] - _mid[1]) / _hh, (G[_mb, 2] - _mid[2]) / _hw)
         G[_mb, 0] += BALL_FORWARD18 + BALL_DOME18 * np.clip(1 - _rb ** 2, 0, 1)
         _r = np.hypot((G[:, 1] - _mid[1]) / 0.022, (G[:, 2] - _mid[2]) / _hw)
@@ -1890,7 +1894,7 @@ ccx = CENTRE[0] + s * (ccx - CENTRE[0])
 # ---- 4. the leaves: slim, pointed leaves standing close as one bundle on the head's dome, the tips curling outward ----
 # T-D (measure_td.py): the crown at its foot is 1.04 of the head across, and across its tips 1.26 of the head.
 NU, NT = 16, 28
-LEAF_RIB, LEAF_THICK = 0.011, 0.006                                 # metres: the rib down each leaf's middle, and the leaf's thickness at its edge (round 11: narrower leaves, a rib each, an edge with thickness)
+LEAF_RIB, LEAF_THICK = 0.013, 0.006                                 # metres: the rib down each leaf's middle, and the leaf's thickness at its edge (round 11: narrower leaves, a rib each, an edge with thickness)
 LEAF_ROLL = 0.0050                                                 # metres: the rolled edge stands up along each leaf's rim (T-D: a bright line along every leaf's edge)
 LEAF_HAMMER = 0.0                                                  # metres: each of three crossing waves of blows on a leaf
 y0 = band_top - 0.035 * s
@@ -1921,7 +1925,7 @@ for fit_ in range(4):                                              # the ring an
             prof = (1 + 0.13 * np.sin(np.pi * np.clip(t / 0.9, 0, 1)) ** 0.8 * (1 - 0.3 * t)) * (1 - np.clip((t - LEAF_STRAIGHT_TO) / (1 - LEAF_STRAIGHT_TO), 0, 1) ** LEAF_ARCH)   # straight sides, then a pointed arch (T-D)
             phi = phi0 + u * w0 * prof / (1 + 0.20 * t ** 1.5)         # (the ring grows as it rises, so the angle shrinks)
             flare = ((0.30 * (1 - (1 - t) ** 2.0) + 0.70 * t ** 2.6) * tip_out if ri == 0 else (0.30 * (1 - (1 - t) ** 2.0) + 0.05 * t ** 2.0) * tip_out)   # round 17 (T-D): the outer row flares outward all the way up, the inner row stands upright;   # round 13 (T-D): a tulip's cup, out fast from the foot, near upright through the middle, the tips curling out #   # the leaves lean out and curve outward toward the tips (metres); the row behind a little more, so that all ten tips stand apart
-            cup = CUP * (1.0 if ri == 0 else 0.5) * (1 - u ** 2) * prof + LEAF_ROLL * np.exp(-((1 - np.abs(u)) / 0.085) ** 2) * (1 - t ** 10) + LEAF_RIB * np.exp(-(u / 0.075) ** 2) * (1 - t ** 6)   # cupped, with a rolled edge and a rib down the middle
+            cup = CUP * (1.0 if ri == 0 else 0.5) * (1 - u ** 2) * prof + LEAF_ROLL * np.exp(-((1 - np.abs(u)) / 0.085) ** 2) * (1 - t ** 10) + LEAF_RIB * np.exp(-(u / 0.14) ** 2) * (1 - t ** 6)   # cupped, with a rolled edge and a rib down the middle
             twist = 0.012 * u * (1 if k == 2 else -1) * (1 - t) if (ri == 0 and layer_h == 2) else 0.0   # the two at the back lie one over the other
             # hammered by form (round 10): a leaf's place on the gold sheet is one small tile, so the sheet cannot carry the hammer's blows there; shallow
             # dishes are beaten into the leaf itself, about 7 cm apart and a millimetre and a half deep
