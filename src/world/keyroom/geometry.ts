@@ -157,7 +157,7 @@ function tagObject(obj: THREE.Object3D, extra: Record<string, unknown> = {}): vo
  * Bronze gone green, as vertex colours (the spikes' three colours: brown metal, verdigris crust, pale streaks
  * that run down): `freq` is noise cells per metre, `bare` the share of brown metal showing (0 to 1).
  */
-function paintBronze(g: THREE.BufferGeometry, seed: number, freq: number, bare: number, lift = 1): THREE.BufferGeometry {
+function paintBronze(g: THREE.BufferGeometry, seed: number, freq: number, bare: number, lift: readonly [number, number, number] = [1, 1, 1]): THREE.BufferGeometry {
   const pos = g.getAttribute('position');
   const col = new Float32Array(pos.count * 3);
   const [brown, green, pale] = [KEYROOM_LOOK.spikeBronzeLinear, KEYROOM_LOOK.spikeVerdigrisLinear, KEYROOM_LOOK.spikeStreakLinear];
@@ -169,7 +169,7 @@ function paintBronze(g: THREE.BufferGeometry, seed: number, freq: number, bare: 
     const streak = Math.max(0, keyroomNoise3(x * freq * 2.2 + 3.1, y * freq * 0.45, z * freq * 2.2, seed + 14) - 0.25) * 1.6;
     for (let c = 0; c < 3; c++) {
       const base = brown[c] + (green[c] - brown[c]) * crust;
-      col[i * 3 + c] = (base + (pale[c] - base) * Math.min(1, streak) * crust) * lift;
+      col[i * 3 + c] = (base + (pale[c] - base) * Math.min(1, streak) * crust) * lift[c];
     }
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));

@@ -32,11 +32,12 @@ export const KEYROOM_LOOK = {
   /** Grey clay stills: the two fires' light, white, at this share of full (so the form reads and nothing burns out). */
   clayLight: 0.4,
   /** The shelf under the gear recess: sooty stone. */
-  shelfTint: 0x8c9eb0,
-  slabTint: 0xa6bdd6,
+  shelfTint: 0x5e6278,
+  /** Round 3: the slab's stone is drawn now (see index.ts); S07's slab is darker than the walls. */
+  slabTint: 0x60708a,
   /** The two slab doors: a shade under the walls, so a shut door reads as a door. */
   doorTint: 0x5a6676,
-  pedestalTint: 0x66748c,
+  pedestalTint: 0x6e6e8c,
   /** Dark sea-green over the bronze sheet for the spikes, the key and the gears made in code. */
   patinaTint: 0x4f9a8e,
   /** Drifted sand and fallen stone: a shade under the floor's, so heaps do not read as plaster. */
@@ -90,7 +91,7 @@ export const KEYROOM_LOOK = {
   spikeStreakLinear: [0.3, 0.52, 0.42] as readonly [number, number, number],
   spikeRoughness: 0.48,
   /** Look round 3: the gears' crust beside the spikes' (S07's gears are a paler, greyer green in the fire). */
-  gearCrustLift: 2.6,
+  gearCrustLift: [2.3, 2.4, 5.0] as readonly [number, number, number],
   /**
    * The hewn face of the room's stone, worked out in the surface's shader in world space (no picture, no file):
    * cells a metre of the three sizes of mark, how deep the marks stand (m), and the shares of colour that the
@@ -100,7 +101,7 @@ export const KEYROOM_LOOK = {
   hewnDepthM: 0.024,
   hewnBlotch: 0.1,
   hewnGrain: 0.14,
-  hewnPit: 0.42,
+  hewnPit: 0.32,
   /** Look round 3: pocks a thumb wide (S07's stone is pitted): how deep they stand in the hewn height (share). */
   hewnPock: 0.3,
   fireLightOutM: 0.12,

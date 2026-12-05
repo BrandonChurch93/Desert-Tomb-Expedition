@@ -134,6 +134,7 @@ What changed in look round 3 (`src/world/keyroom/forms.ts`, `geometry.ts`, `look
 - **Pedestal:** the same block with one normal a point (`soft`), worn round; no flat chips.
 - **Floor:** paler flags, dust in the joints (vertex colour on `keyroom_wall_joints`); the four fallen stones are taken out and chips lie at the wall feet only.
 - **Slab's shadow:** only the two fires' own share is taken away where the slab stops it (until round 3 every light's share was cut).
+- **Slab's stone:** it drew black until round 3: the slab's material read vertex colours, and the block made in code has none. The unit now gives it the slab stone without them (`index.ts`), darker than the walls (`slabTint`).
 - **Light on the slab's front face:** both fires stand behind its plane. The wall of the way in stands 0.75 m before it and is lit by both; what that wall throws back is worked out in the stone's shader (`krWallBounce`: six patches of the wall, `wallBounceReflectance`). It is no lamp: it has no place of its own, carries the fires' colour and goes out with them.
 - **Dust and webs:** one soft shaft of the right torch's light in the hanging dust (`shaftSheets` sheets turned about its line) instead of five ribbons; two dust sheets across the gaps beside the slab, facing the way in; webs spanning five corners (`fan`).
 - **Not reached:** S07's doorway on the right wall (the layout's far door is in the far wall; nothing is moved); the slab's front face at `keyroom.test` (above the frame); real flames' shape; S07's spike count.
