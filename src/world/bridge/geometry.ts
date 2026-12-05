@@ -720,13 +720,13 @@ export function buildBridgeGeometry(
         const vx = posAttr.getX(i);
         const vy = posAttr.getY(i);
         const vz = posAttr.getZ(i);
-        // Chasm walls plunge steeply into pure black below the ledge brink so pit walls stay near-black (Item D, S06)
+        // Chasm walls plunge steeply into pure black at the deck lip so pit walls stay near-black (Item D, S06)
         const pitFactor =
-          vy >= -3.05
+          vy >= -2.75
             ? 1.0
-            : vy <= -3.72
-              ? 0.001
-              : 0.001 + 0.999 * Math.pow((vy - -3.72) / 0.67, 2.6);
+            : vy <= -3.45
+              ? 0.0
+              : Math.pow((vy - -3.45) / 0.70, 2.8);
         // Smooth gentle upper fade (never crushes Wall_L_above; lets fires' own distance falloff shape the upper sandstone — Item A, S06)
         const topFactor =
           vy <= 0.25
@@ -746,12 +746,12 @@ export function buildBridgeGeometry(
           vz > -61.5 && vy < -0.25 && vy >= -3.6
             ? 1.0 - 0.96 * Math.min(1, (vz + 61.5) / 5.0) * Math.pow(Math.min(1, (-0.25 - vy) / 2.45), 1.02)
             : 1.0;
-        // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20); prevents fire-adjacent wall clip (> L* 97) and softens W_far_L / W2
+        // Analytic distance to the same-side fire bowl point (+/-2.10, -2.44, -64.20); prevents fire-adjacent wall clip and keeps W2 within R22 bounds
         const fireX = vx >= 0 ? 2.10 : -2.10;
-        const dFire = Math.hypot(vx - fireX, (vy - -2.76) * 0.95, vz - -64.20);
+        const dFire = Math.hypot(vx - fireX, (vy - -2.44) * 0.95, vz - -64.20);
         const firePool =
-          Math.abs(vx) > 2.40 && dFire < 3.60
-            ? 0.24 + 0.76 * Math.pow(Math.max(0, dFire / 3.60), 0.75)
+          Math.abs(vx) > 2.40 && dFire < 3.80
+            ? 0.20 + 0.80 * Math.pow(Math.max(0, dFire / 3.80), 0.78)
             : 1.0;
         // Soot plume rising above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
@@ -762,22 +762,22 @@ export function buildBridgeGeometry(
         // Dark rough stone facing on the near doorway jambs (R18: strictly at |x| >= 1.400 m)
         const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.18 : 1.0;
         // Natural fire-bounce balance across upper-left and right sandstone walls
-        const upperLeftLift = vx < -2.40 && vy > -0.45 && vz > -60.2 ? 1.29 : 1.0;
-        const rightWallLift = vx > 2.40 && vy > -1.20 ? 1.26 : vx > 2.40 ? 1.08 : 1.0;
+        const upperLeftLift = vx < -2.40 && vy > -0.45 && vz > -60.2 ? 1.24 : 1.0;
+        const rightWallLift = vx > 2.40 && vy > -1.20 ? 1.20 : vx > 2.40 ? 1.04 : 1.0;
         const f = pitFactor * topFactor * nearFactor * farLeftDamp * nearLowDark * firePool * sootPlume * nearJambDark * upperLeftLift * rightWallLift;
         // Height-weighted cool shadow: lower near walls & upper ceiling zone stay cooler (Top quarter C* <= 27.4, Item E),
         // while far-right fire-adjacent wall stays warmly fire-lit (Item C & F: W_far_R C* toward 45.35)
         const upperWarmMask = vy > -0.40 ? Math.max(0.70, 1.0 - Math.min(1, (vy + 0.40) / 1.4) * 0.30) : 1.0;
-        const topQuarterCool = vy > 0.45 ? Math.min(0.46, (vy - 0.45) * 0.24) : 0;
-        const farRightWarm = vx > 2.40 && vz < -59.5 && vy > -2.50 && vy < 0.20 ? 0.22 * Math.min(1, (-59.5 - vz) / 2.5) : 0;
+        const topQuarterCool = vy > -0.10 ? Math.min(1.12, (vy + 0.10) * 0.48) : 0;
+        const farRightWarm = vx > 2.40 && vz < -59.0 && vy > -2.50 && vy < 0.20 ? 0.62 * Math.min(1, (-59.0 - vz) / 2.2) : 0;
         const shadeCool = Math.max(
           0,
-          Math.min(1.56, Math.pow(nearT, 0.52) * 1.42 * upperWarmMask + (vy < -1.80 ? 0.42 : 0) + topQuarterCool - farRightWarm),
+          Math.min(1.68, Math.pow(nearT, 0.52) * 1.42 * upperWarmMask + (vy < -1.80 ? 0.42 : 0) + topQuarterCool - farRightWarm),
         );
-        const inPitZone = vy < -2.95;
-        const rMul = inPitZone ? 0.06 : Math.max(0.22, 1.03 - shadeCool * 0.63);
-        const gMul = inPitZone ? 0.38 : Math.max(0.46, 0.90 - shadeCool * 0.24);
-        const bMul = inPitZone ? 1.85 : 0.84 + shadeCool * 1.54;
+        const inPitZone = vy < -2.65;
+        const rMul = inPitZone ? 0.02 : Math.max(0.22, 1.03 - shadeCool * 0.63);
+        const gMul = inPitZone ? 0.18 : Math.max(0.46, 0.90 - shadeCool * 0.24);
+        const bMul = inPitZone ? 1.15 : 0.84 + shadeCool * 1.54;
         colors[i * 3] = Math.min(2.95, f * rMul);
         colors[i * 3 + 1] = Math.min(2.95, f * gMul);
         colors[i * 3 + 2] = Math.min(3.15, f * bMul);
@@ -909,12 +909,12 @@ export function buildBridgeGeometry(
       const pCol = new Float32Array(pPos.count * 3);
       for (let i = 0; i < pPos.count; i++) {
         const py = pPos.getY(i);
-        // Near-black pit walls with zero warm chroma (Item D, S06: Pit_L/R_clear L* <= 7.2, C* <= 6.6)
-        const depthT = Math.max(0, Math.min(1, (-3.55 - py) / 2.2));
-        const f = 0.002 + 0.12 * Math.pow(1.0 - depthT, 2.8);
-        pCol[i * 3] = f * 0.06;
-        pCol[i * 3 + 1] = f * 0.36;
-        pCol[i * 3 + 2] = f * 1.45;
+        // Near-black pit walls with zero warm chroma (Item D, S06: Pit_L/R_clear L* ~5, C* ~2-4)
+        const depthT = Math.max(0, Math.min(1, (-3.55 - py) / 3.0));
+        const f = 0.04 + 0.18 * Math.pow(1.0 - depthT, 2.2);
+        pCol[i * 3] = f * 0.78;
+        pCol[i * 3 + 1] = f * 0.86;
+        pCol[i * 3 + 2] = f * 1.0;
       }
       geo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
     }
@@ -1037,12 +1037,12 @@ export function buildBridgeGeometry(
             ? 1.0 - 0.64 * Math.min(1, Math.abs(vx) / 2.5)
             : 1.0 - 0.20 * Math.min(1, Math.abs(vx) / 2.5)
           : 1.0;
-        const f = inGap ? 0.14 : isNear ? 2.95 * cornerDark : 0.98;
+        const f = inGap ? 0.14 : isNear ? 1.72 * cornerDark : 0.98;
         const leftCornerCool = isNear && vx < -1.2 ? 0.62 : 1.0;
-        // Cool-shadowed grey-brown near ledge countering warm firelight (Item E, S06: Ledge_near C* within 4 of 14.4, L* ~34, hue ~55)
-        lCol[i * 3] = f * (isNear ? 0.42 * leftCornerCool : 0.98);
-        lCol[i * 3 + 1] = f * (isNear ? 0.64 : 0.98);
-        lCol[i * 3 + 2] = f * (isNear ? 1.82 / leftCornerCool : 1.02);
+        // Neutral-warm shadowed grey-brown near ledge (Item E, S06: Ledge_near L* 34.2 +-3, C* 14.4 +-4, hue 55 +-6)
+        lCol[i * 3] = f * (isNear ? 0.56 * leftCornerCool : 0.98);
+        lCol[i * 3 + 1] = f * (isNear ? 0.66 : 0.98);
+        lCol[i * 3 + 2] = f * (isNear ? 1.24 / leftCornerCool : 1.02);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
     }
@@ -1073,13 +1073,13 @@ export function buildBridgeGeometry(
       for (let i = 0; i < fPos.count; i++) {
         const fx = Math.abs(fPos.getX(i));
         const fy = fPos.getY(i);
-        // Darken inner doorway passage reveals; warm golden far door wall lifting Top_middle toward S06's 61.6 / 30.8 (Item B)
+        // Darken inner doorway passage reveals; soft golden-neutral upper far wall lifting Top_middle L* while lowering C* (Item B)
         const inPassage = fx < 0.65 && fy < -1.22;
-        const upperWarm = fy > -0.60 ? Math.max(1.02, 1.52 - Math.max(0, fy + 0.60) * 0.08) : 1.18;
+        const upperWarm = fy > -0.60 ? Math.max(1.06, 1.56 - Math.max(0, fy + 0.60) * 0.08) : 1.18;
         const v = inPassage ? 0.12 : upperWarm;
-        fCol[i * 3] = v * (inPassage ? 1.0 : 1.16);
+        fCol[i * 3] = v * (inPassage ? 1.0 : 1.04);
         fCol[i * 3 + 1] = v * (inPassage ? 1.0 : 0.98);
-        fCol[i * 3 + 2] = v * (inPassage ? 1.0 : 0.70);
+        fCol[i * 3 + 2] = v * (inPassage ? 1.0 : 0.88);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(fCol, 3));
     }
@@ -1146,37 +1146,40 @@ export function buildBridgeGeometry(
     addBox(parts, [0, -1.1, -65.96], [1.84, 0.36, 0.08]);
     addBox(parts, [0, -0.86, -65.92], [2.04, 0.18, 0.16]);
 
-    // Solid matt beaten-gold surround backing panel framing the doorway (2.16 m total width -> column/frame ratio ~0.54, S06)
+    // Solid matt beaten-gold surround backing panel framing the doorway + lintel frieze (one unified golden doorway, Clay Note #1)
     addBox(parts, [-0.84, -2.20, -64.94], [0.48, 2.66, 0.08]);
     addBox(parts, [0.84, -2.20, -64.94], [0.48, 2.66, 0.08]);
-    addBox(parts, [0, -0.35, -64.94], [2.24, 1.48, 0.08]);
-    // Stepped gilded cornice bar crowning the far doorway entablature (S06)
-    addBox(parts, [0, 0.42, -64.86], [2.38, 0.18, 0.20]);
+    addBox(parts, [0, -0.44, -64.94], [2.24, 1.36, 0.08]);
+    // Stepped gilded cornice bar crowning the golden doorway lintel directly above the sun disc (Clay Note #1, S06)
+    addBox(parts, [0, 0.30, -64.86], [2.36, 0.16, 0.20]);
 
-    const [sx, sy, sz] = BRIDGE_SOLIDS.sunDisc.centre;
-    const discY = sy + 0.16; // +0.06 m -> matches S06 sun disc position & large ~1.44 m relief diameter (Item B)
-    const discZ = sz + 0.34;
-    // Large bold sculpted 3D gold relief sun disc + 16 sharp beveled triangular rays (~1.44 m total diameter, matching S06's 1.39 m)
+    const [sx, , sz] = BRIDGE_SOLIDS.sunDisc.centre;
+    // Mounted directly on the golden doorway lintel over the door (Clay Note #1: round face with fine relief rays, part of the doorway)
+    const discY = -0.34;
+    const discZ = sz + 0.08;
+    // Circular gilded lintel medallion backing + raised round domed sun face (no floating spiked star)
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.41, 0.46, 0.18, rSeg),
+      geometry: new THREE.CylinderGeometry(0.64, 0.66, 0.05, rSeg),
       matrix: makeTransform(sx, discY, discZ - 0.02, Math.PI * 0.5, 0, 0),
     });
     parts.push({
-      geometry: new THREE.SphereGeometry(0.42, rSeg, Math.max(8, Math.floor(rSeg * 0.7))),
-      matrix: makeTransform(sx, discY, discZ + 0.05, 0, 0, 0, 1, 1, 0.52),
+      geometry: new THREE.CylinderGeometry(0.36, 0.39, 0.10, rSeg),
+      matrix: makeTransform(sx, discY, discZ + 0.02, Math.PI * 0.5, 0, 0),
     });
-    const rayCount = 16;
+    parts.push({
+      geometry: new THREE.SphereGeometry(0.36, rSeg, Math.max(8, Math.floor(rSeg * 0.7))),
+      matrix: makeTransform(sx, discY, discZ + 0.06, 0, 0, 0, 1, 1, 0.36),
+    });
+    // 24 fine close-set low-relief sun rays radiating around the round face on the lintel medallion (S06)
+    const rayCount = 24;
     for (let i = 0; i < rayCount; i++) {
       const ang = (i / rayCount) * Math.PI * 2;
-      const waveTilt = ((i & 1) === 0 ? 1 : -1) * 0.06;
-      const rayLen = 0.32;
-      const tipY = discY + Math.sin(ang) * (0.43 + rayLen);
-      const clippedLen = tipY < -0.78 ? Math.max(0.14, rayLen - (-0.78 - tipY)) : rayLen;
-      const rx = sx + Math.cos(ang) * (0.42 + clippedLen * 0.44);
-      const ry = discY + Math.sin(ang) * (0.42 + clippedLen * 0.44);
+      const rayLen = (i & 1) === 0 ? 0.25 : 0.21;
+      const rx = sx + Math.cos(ang) * (0.37 + rayLen * 0.48);
+      const ry = discY + Math.sin(ang) * (0.37 + rayLen * 0.48);
       parts.push({
-        geometry: new THREE.ConeGeometry(0.098, clippedLen, 4),
-        matrix: makeTransform(rx, ry, discZ + 0.02, 0, 0, ang - Math.PI * 0.5 + waveTilt, 1.0, 1.0, 0.52),
+        geometry: new THREE.ConeGeometry(0.036, rayLen, 4),
+        matrix: makeTransform(rx, ry, discZ + 0.02, 0, 0, ang - Math.PI * 0.5, 1.0, 1.0, 0.42),
       });
     }
 
@@ -1357,53 +1360,53 @@ export function buildBridgeGeometry(
       }),
     );
 
-    // Sculpted S06 wide flared bronze fire bowls on sturdy visible tripod stands (rim at y = -2.38 m, 1.12 m wide, plain view at fit view — Item C)
+    // Sculpted S06 wide flared bronze fire bowls on sturdy visible tripod stands (rim at y = -2.36 m, 1.28 m wide = ~0.071 frame width, Clay Note #2 & Item C)
     const parts: GeometryPart[] = [];
     for (const b of bowls) {
       const [fx, fy, fz] = b.centre;
       const baseY = fy - b.size[1] * 0.5; // -3.50 m
       const dishPts: THREE.Vector2[] = [
         new THREE.Vector2(0.0, 0.0),
-        new THREE.Vector2(0.24, 0.04),
-        new THREE.Vector2(0.42, 0.18),
-        new THREE.Vector2(0.52, 0.36),
-        new THREE.Vector2(0.56, 0.50),
-        new THREE.Vector2(0.53, 0.51),
-        new THREE.Vector2(0.45, 0.34),
-        new THREE.Vector2(0.26, 0.12),
-        new THREE.Vector2(0.0, 0.07),
+        new THREE.Vector2(0.28, 0.04),
+        new THREE.Vector2(0.49, 0.19),
+        new THREE.Vector2(0.60, 0.39),
+        new THREE.Vector2(0.64, 0.54),
+        new THREE.Vector2(0.60, 0.55),
+        new THREE.Vector2(0.51, 0.36),
+        new THREE.Vector2(0.30, 0.13),
+        new THREE.Vector2(0.0, 0.08),
       ];
       const dishSeg = Math.min(rSeg, 18);
       parts.push({
         geometry: new THREE.LatheGeometry(dishPts, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.62, fz),
+        matrix: makeTransform(fx, baseY + 0.60, fz),
       });
-      // Heavy rolled bronze rim lip at y = -2.38 m
+      // Heavy rolled bronze rim lip at y = -2.36 m (outer diameter 1.28 m)
       parts.push({
-        geometry: new THREE.TorusGeometry(0.55, 0.046, 5, dishSeg),
-        matrix: makeTransform(fx, baseY + 1.12, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.62, 0.052, 5, dishSeg),
+        matrix: makeTransform(fx, baseY + 1.14, fz, Math.PI * 0.5, 0, 0),
       });
       // Forged collar ring under bowl belly + sturdy mid tripod stretcher ring
       parts.push({
-        geometry: new THREE.TorusGeometry(0.36, 0.036, 4, dishSeg),
+        geometry: new THREE.TorusGeometry(0.42, 0.040, 4, dishSeg),
         matrix: makeTransform(fx, baseY + 0.72, fz, Math.PI * 0.5, 0, 0),
       });
       parts.push({
-        geometry: new THREE.TorusGeometry(0.42, 0.034, 4, dishSeg),
+        geometry: new THREE.TorusGeometry(0.48, 0.038, 4, dishSeg),
         matrix: makeTransform(fx, baseY + 0.34, fz, Math.PI * 0.5, 0, 0),
       });
       // Three bold splayed bronze tripod legs with sculpted paw feet (0.82 m tall tripod stand, matching S06)
       for (let leg = 0; leg < 3; leg++) {
         const ang = (leg / 3) * Math.PI * 2 + Math.PI * 0.16;
-        const lx = fx + Math.cos(ang) * 0.38;
-        const lz = fz + Math.sin(ang) * 0.38;
+        const lx = fx + Math.cos(ang) * 0.44;
+        const lz = fz + Math.sin(ang) * 0.44;
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.062, 0.080, 0.82, 6),
-          matrix: makeTransform(lx, baseY + 0.41, lz, Math.sin(ang) * 0.19, 0, -Math.cos(ang) * 0.19),
+          geometry: new THREE.CylinderGeometry(0.068, 0.088, 0.82, 6),
+          matrix: makeTransform(lx, baseY + 0.41, lz, Math.sin(ang) * 0.20, 0, -Math.cos(ang) * 0.20),
         });
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.088, 0.112, 0.10, 6),
-          matrix: makeTransform(fx + Math.cos(ang) * 0.47, baseY + 0.05, fz + Math.sin(ang) * 0.47),
+          geometry: new THREE.CylinderGeometry(0.096, 0.122, 0.10, 6),
+          matrix: makeTransform(fx + Math.cos(ang) * 0.54, baseY + 0.05, fz + Math.sin(ang) * 0.54),
         });
       }
     }
@@ -1613,7 +1616,7 @@ export function buildBridgeGeometry(
     if (dPos) {
       const dCol = new Float32Array(dPos.count * 3);
       const tFar = plank.index / Math.max(1, BRIDGE_PLANKS.length - 1); // 0 = near, 1 = far
-      const slabGrad = 1.54 + tFar * 1.50;
+      const slabGrad = 1.02 + tFar * 1.15;
       const rTint = 0.73 + tFar * 0.22;
       const gTint = 0.88 + tFar * 0.05;
       const bTint = 1.38 - tFar * 0.36;

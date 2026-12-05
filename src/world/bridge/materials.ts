@@ -9,7 +9,7 @@ export interface BridgeMaterials {
   readonly chasmWall: THREE.MeshStandardMaterial;
   readonly chasmArch: THREE.MeshStandardMaterial;
   readonly ceilingStone: THREE.MeshStandardMaterial;
-  readonly shaftVoid: THREE.MeshStandardMaterial;
+  readonly shaftVoid: THREE.MeshBasicMaterial;
   readonly ledgeStone: THREE.MeshStandardMaterial;
   readonly bridgeDeck: THREE.MeshStandardMaterial;
   readonly farWallStone: THREE.MeshStandardMaterial;
@@ -74,14 +74,10 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  const shaftVoid = new THREE.MeshStandardMaterial({
+  // Unlit neutral near-black pit walls (ZERO grazing firelight specular — Item D, S06: Pit_L/R_clear L* ~5, C* ~2-4)
+  const shaftVoid = new THREE.MeshBasicMaterial({
     name: 'bridge_shaft_void',
-    map: atlas.chasmWall.map,
-    normalMap: atlas.chasmWall.normalMap,
-    normalScale: new THREE.Vector2(0.85, 0.85),
-    color: 0x101822,
-    roughness: 0.99,
-    metalness: 0.0,
+    color: 0x161b22,
     vertexColors: true,
   });
 
@@ -119,7 +115,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
     normalScale: new THREE.Vector2(0.42, 0.42),
-    color: 0xc2a888,
+    color: 0xbcb0a2,
     roughness: 0.92,
     metalness: 0.02,
     vertexColors: true,
@@ -170,7 +166,7 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Heavy dark forged bronze pendulum blades with bright raised gold rays & fire-catching honed rim (Item C, S06)
+  // Heavy dark forged bronze pendulum blades with bright raised gold rays & fire-catching honed rim (Item A & F, S06)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
@@ -178,8 +174,8 @@ export function createBridgeMaterials(
     normalMap: atlas.bladeBronze.normalMap,
     normalScale: new THREE.Vector2(0.95, 0.95),
     color: 0xd8cfc4,
-    roughness: 0.85,
-    metalness: 0.50,
+    roughness: 0.97,
+    metalness: 0.24,
     envMap,
     envMapIntensity: 0,
   });

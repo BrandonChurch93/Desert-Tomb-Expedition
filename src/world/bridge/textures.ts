@@ -567,9 +567,9 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const edgeDark = 1.0 - Math.max(0, rad - 0.46) * 0.22;
     const k = patinaVar * edgeDark * (1.0 - darkChannel * 0.22);
 
-    const baseR = 60 * k;
-    const baseG = 52 * k;
-    const baseB = 40 * k;
+    const baseR = 76 * k;
+    const baseG = 64 * k;
+    const baseB = 46 * k;
     const rayR = 238 * (0.94 + grain * 0.06);
     const rayG = 198 * (0.94 + grain * 0.06);
     const rayB = 104 * (0.94 + micro * 0.06);
