@@ -112,13 +112,13 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // Camp look round 1: the table's top is weathered grey-brown in `S01`, not pale plank.
   materials.tableWood.color.multiplyScalar(0.62);
   // Crate and pole wood: sun-bleached grey-brown as in `S01` (the seeded plank texture alone reads orange in this light).
-  materials.crateWood.color.setRGB(0.8, 0.9, 1.08);
+  materials.crateWood.color.setRGB(1.0, 1.1, 1.3);
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.3, 1.5, 1.8));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.54, 0.46, 0.38));
 
   // Straw: dry and brown in the crate's own shade, as in `S01` (it read as bright yellow).
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.44, 0.4, 0.34));
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.37, 0.33, 0.28));
 
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);

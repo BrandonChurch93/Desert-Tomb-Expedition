@@ -139,10 +139,10 @@ export const CAMP_CLIFF_FORM = {
   /** rows inside a bed stand no farther apart than this */
   rowStepM: 0.8,
   /** round 4, the strata: share of thick beds, thicknesses, the step from block to block, the joints */
-  thickBedShare: 0.24,
-  thickBedM: [1.4, 3.2] as const,
-  thinBedM: [0.3, 0.95] as const,
-  blockStepM: 0.34,
+  thickBedShare: 0.36,
+  thickBedM: [1.8, 4.0] as const,
+  thinBedM: [0.4, 1.1] as const,
+  blockStepM: 0.28,
   jointDepthM: 0.34,
   jointWidthM: 0.17,
   /** how much of a mass's round shoulder is left (1 = round 3's) */
@@ -593,9 +593,11 @@ export function buildCampDunes(seed: number): THREE.BufferGeometry {
     for (let j = 0; j <= nv; j++) {
       for (let i = 0; i <= nu; i++) {
         const u = (i / nu) * 2 - 1;
-        const vv = (j / nv) * 2 - 1;
         const wob = 0.22 * (fbm(u * 1.6 + di * 7, 0.5, seed + 61) - 0.5);
         const vc = 0.2 + 0.3 * u * u + 0.2 * Math.sin(u * 2.7 + di * 1.3) + wob;
+        // (round 4) one row of the mesh runs along the crest itself, so that the crest is one clean line, not a stair
+        const jc = Math.round(nv * 0.62);
+        const vv = j <= jc ? -1 + (vc + 1) * (j / jc) : vc + (1 - vc) * ((j - jc) / (nv - jc));
         const env = Math.pow(Math.max(0, 1 - u * u), 1.25) * (0.8 + 0.4 * fbm(u * 2.2 + 3, di * 1.7, seed + 67));
         let h: number;
         if (vv < vc) {

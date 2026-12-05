@@ -33,8 +33,8 @@ export const CAMP_LOOK = {
     rippleScaleM: 0.14,
     rippleHeightM: 0.006,
     crestTurnDeg: 62,
-    colorLight: '#d3b08e',
-    colorDark: '#b7977c',
+    colorLight: '#c2a07e',
+    colorDark: '#a6876c',
     roughness: 0.92,
     normalScale: 1.0,
   },
@@ -53,9 +53,9 @@ export const CAMP_LOOK = {
     massOwnShade: 0.55,
     colorCleft: '#3a2630',
     /** the standing masses: deep red-orange sandstone */
-    massColorLight: '#a8563a',
-    massColorDark: '#5c2c22',
-    colorSunlit: '#c8603a',
+    massColorLight: '#a46e56',
+    massColorDark: '#4c322b',
+    colorSunlit: '#c8704a',
     /** The canyon gap (x, z from world/layout.json, Area 1 openings[0]) and how far and how much the rock round it is darkened. */
     gapAt: [4.589, 28.553] as const,
     gapReachM: 13,
@@ -407,20 +407,26 @@ export function createCampRedRockMaterial(
           float lamY = p.y + 0.22 * campN(vec2(along * 0.11, 2.0));
           float lam = campN(vec2(lamY * 3.1, 41.0));
           float lamFace = uRockOpen * (1.0 - smoothstep(0.5, 0.85, abs(vCampWorldN.y)));
-          rock *= 1.0 + lamFace * (0.44 * lam - 0.24);
+          rock *= 1.0 + lamFace * (0.42 * lam - 0.22);
           float lamLine = 1.0 - smoothstep(0.0, 0.08, abs(fract(lamY * 1.35 + lam * 0.8) - 0.5));
-          rock *= 1.0 - 0.34 * lamLine * lamFace * (0.35 + 0.65 * campN(vec2(along * 0.5, lamY * 0.9)));
+          rock *= 1.0 - 0.36 * lamLine * lamFace * (0.35 + 0.65 * campN(vec2(along * 0.5, lamY * 0.9)));
+          // upright joints: thin dark lines down the masses' faces, unevenly spaced, broken along their height
+          float vjN = along * 0.42 + 0.5 * campN(vec2(p.y * 0.09, along * 0.06));
+          float vj = (1.0 - smoothstep(0.0, 0.045, abs(fract(vjN) - 0.5))) * smoothstep(0.3, 0.6, campN(vec2(floor(vjN) * 7.3, p.y * 0.16)));
+          rock *= 1.0 - 0.62 * vj * lamFace;
+          // desert varnish: broad dark streaks that hang from the ledges down the faces
+          rock *= 1.0 - 0.26 * lamFace * smoothstep(0.5, 0.78, campF(vec2(along * 1.7, p.y * 0.035 + 29.0)));
           // dark weather stains that run down the masses' faces
           rock *= 1.0 - 0.3 * lamFace * smoothstep(0.52, 0.8, campF(vec2(along * 0.8, p.y * 0.06 + 13.0)));
           // grain and weather stains
           rock *= 0.84 + 0.32 * campF(vec2(along * 1.9, y * 2.7));
           rock *= 0.9 + 0.2 * campN(vec2(along * 0.9, p.y * 0.07));
           float ledge = smoothstep(0.35, 0.8, vCampWorldN.y) * (0.5 + 0.5 * campN(p.xz * 0.9));
-          rock = mix(rock, uRockPale, 0.55 * ledge);
+          rock = mix(rock, uRockPale, (0.55 - 0.33 * uRockOpen) * ledge);
           float foot = 1.0 - smoothstep(-1.2, 2.6, p.y);
           rock = mix(rock, uRockPale, 0.4 * foot);
           // haze and dust lie before the masses' feet
-          rock = mix(rock, vec3(0.46, 0.27, 0.15), 0.5 * uRockOpen * (1.0 - smoothstep(-1.2, 6.5, p.y)));
+          rock = mix(rock, vec3(0.46, 0.31, 0.2), 0.5 * uRockOpen * (1.0 - smoothstep(-1.2, 6.5, p.y)));
           // the rock round the canyon gap lies deepest in shade (the dark middle of S01)
           rock *= 1.0 - uRockGap.w * (1.0 - smoothstep(0.2 * uRockGap.z, uRockGap.z, distance(p.xz, uRockGap.xy)));
           // the cliff mass stands in its own shade (its sun shadow is not drawn): faces turned to the sun are held down
@@ -437,7 +443,7 @@ export function createCampRedRockMaterial(
           rock = mix(rock, uRockCleft * (0.45 + 0.65 * t), 0.72 * campCleft);
           rock *= 0.46 + 0.54 * smoothstep(0.15, 0.9, campOpen);
           // dust in the air before the cliffs: S01's rock stands paler and greyer behind it than the bare rock does
-          rock = mix(rock, vec3(0.705, 0.35, 0.18), max(0.07 * uRockOpen, 0.135 * uRockDeep * (1.0 - uRockOpen)));
+          rock = mix(rock, vec3(0.66, 0.4, 0.25), max(0.07 * uRockOpen, 0.135 * uRockDeep * (1.0 - uRockOpen)));
           // behind the mouth face, inside the canyon: deep shade, brown-violet (metres behind the face, along its normal)
           float campBehind = -dot(p.xz - uRockGap.xy, vec2(0.5736, 0.8192));
           // (the loaded cliff closes the gap about a metre behind the face: that wall lies in the slot's dark)
@@ -448,7 +454,7 @@ export function createCampRedRockMaterial(
           float campSlot = campFlank * (1.0 - smoothstep(2.6, 4.2, abs(dot(campG, vec2(0.8192, -0.5736))))) * (1.0 - smoothstep(8.0, 12.0, dot(campG, vec2(0.5736, 0.8192))));
           rock = mix(rock, uRockCleft * 0.3, 0.85 * campSlot * max(uRockOpen, uRockDeep));
           // the camp's look: dusty sandstone, greyer than the paint
-          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.94, 0.86), mix(0.46 * uRockDeep, 0.16, uRockOpen));
+          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.94, 0.86), mix(0.46 * uRockDeep, 0.26, uRockOpen));
           diffuseColor.rgb = rock;
         }`,
       )
@@ -465,7 +471,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v20' : 'camp_look_red_rock_v20');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v24' : 'camp_look_red_rock_v24');
   return m;
 }
 
@@ -628,7 +634,7 @@ export function createCampBlowingSand(
         len,
         h: range(0.7, 1.4),
         yaw: windYaw + range(-0.12, 0.12),
-        bright: 1.1 * towardSun(c[0], c[2]),
+        bright: 0.4 * towardSun(c[0], c[2]),
       };
     }
     const x = range(6, 34);

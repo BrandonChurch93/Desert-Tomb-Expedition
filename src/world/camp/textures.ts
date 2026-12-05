@@ -235,22 +235,45 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
 
   // 4. Sun-dried grey-brown crate & trestle table wood planks
   const weatheredWood = buildPbrSet(size, size, 2, 2, (u, v, out) => {
-    const plankCount = 5;
+    // (camp round 4) broad weathered boards: uneven gaps, grain that runs along the board and bends round a knot,
+    // hair cracks, silvered patches, nail heads with a rust stain near the boards' ends
+    const plankCount = 3;
     const plankPos = (v * plankCount) % 1;
     const plankId = Math.floor(v * plankCount);
-    const seam = plankPos < 0.05 || plankPos > 0.95 ? 1 : 0;
-    const plankShift = toUnit(hashInts(seed, hWood, plankId, 7)) * 0.14 - 0.07;
-    const grain = fbmTiled(seed, hWood ^ (plankId * 31), u * 0.5, v * 5, 8);
-    const streak = Math.sin((v * 48 + grain * 4) * Math.PI * 2) * 0.5 + 0.5;
+    const hp = hWood ^ (plankId * 31);
+    const gapW = 0.028 + 0.03 * tiledNoise2D(seed, hp ^ 0x51, u, 0.37, 12);
+    const seam = Math.min(plankPos, 1 - plankPos) < gapW ? 1 : 0;
+    const plankShift = toUnit(hashInts(seed, hWood, plankId, 7)) * 0.26 - 0.13;
+    const knotU = toUnit(hashInts(seed, hWood, plankId, 11));
+    const knotV = 0.3 + 0.4 * toUnit(hashInts(seed, hWood, plankId, 13));
+    let du = Math.abs(u - knotU);
+    du = Math.min(du, 1 - du);
+    const dv = (plankPos - knotV) / plankCount;
+    const knotD = Math.sqrt(du * du * 0.35 + dv * dv) / 0.022;
+    const knot = Math.exp(-knotD * knotD);
+    const bend = fbmTiled(seed, hp, u, v * 2, 4) - 0.5 + 0.9 * Math.exp(-knotD * knotD * 0.12) * Math.sign(dv || 1);
+    const grain = tiledNoise2D(seed, hp ^ 0x77, u * 0.125, v + bend * 0.014, 128);
+    const grain2 = tiledNoise2D(seed, hp ^ 0x3d, u * 0.0625, v * 2 + bend * 0.02, 128);
+    const crack = grain < 0.13 && tiledNoise2D(seed, hp ^ 0x19, u, v, 6) > 0.52 ? 1 : 0;
+    const silver = fbmTiled(seed, hWood ^ 0x99, u, v, 4);
+    // nail heads: two near each end of the board
+    const nu = Math.min(u, 1 - u) - 0.035;
+    const nv1 = (plankPos - 0.27) / plankCount;
+    const nv2 = (plankPos - 0.73) / plankCount;
+    const nailD = Math.sqrt(nu * nu + Math.min(nv1 * nv1, nv2 * nv2)) / 0.011;
+    const nail = nailD < 1 ? 1 : 0;
+    const rust = Math.exp(-Math.max(0, nailD - 1) * 0.9) * (1 - nail);
 
-    const shade = (0.82 + plankShift + streak * 0.18 + (grain - 0.5) * 0.14) * (1 - seam * 0.55);
-    out[0] = 118 * shade;
-    out[1] = 94 * shade;
-    out[2] = 68 * shade;
+    const shade =
+      (0.86 + plankShift + (grain - 0.5) * 0.36 + (grain2 - 0.5) * 0.2) * (1 - seam * 0.62) * (1 - knot * 0.5) * (1 - crack * 0.45) * (1 - rust * 0.28);
+    const grey = 0.55 * Math.max(0, Math.min(1, (silver - 0.35) * 2.2));
+    out[0] = (118 + (126 - 118) * grey) * shade * (1 - nail * 0.7);
+    out[1] = (94 + (116 - 94) * grey) * shade * (1 - nail * 0.72) * (1 - rust * 0.12);
+    out[2] = (68 + (102 - 68) * grey) * shade * (1 - nail * 0.72) * (1 - rust * 0.2);
 
     return {
-      roughness: 0.8 + (1 - streak) * 0.12,
-      height: seam ? 0.12 : 0.42 + streak * 0.32 + (grain - 0.5) * 0.16,
+      roughness: 0.82 + (1 - grain) * 0.12 - nail * 0.3,
+      height: seam ? 0.08 : nail ? 0.8 : 0.45 + (grain - 0.5) * 0.5 - crack * 0.3 - knot * 0.15,
     };
   });
 

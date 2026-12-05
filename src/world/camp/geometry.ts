@@ -530,16 +530,16 @@ export function buildExpeditionTentGeometry(
 
   // Camp round 4, shapes in the dark inside the tent (S01): a packing case and a rolled bed on the ground by the door
   woodParts.push({
-    geometry: new THREE.BoxGeometry(0.62, 0.44, 0.46),
-    matrix: toWorld(makeTransform(-0.5, -halfH + 0.22, halfD - 0.85, 0, 0.3, 0)),
+    geometry: new THREE.BoxGeometry(0.58, 0.44, 0.22),
+    matrix: toWorld(makeTransform(-0.42, -halfH + 0.22, halfD - 0.16, 0, 0.08, 0)),
   });
   woodParts.push({
-    geometry: new THREE.BoxGeometry(0.4, 0.3, 0.36),
-    matrix: toWorld(makeTransform(-0.42, -halfH + 0.59, halfD - 0.9, 0, -0.2, 0)),
+    geometry: new THREE.BoxGeometry(0.36, 0.26, 0.2),
+    matrix: toWorld(makeTransform(-0.46, -halfH + 0.57, halfD - 0.16, 0, -0.1, 0)),
   });
   woodParts.push({
-    geometry: new THREE.CylinderGeometry(0.13, 0.13, 0.7, 10),
-    matrix: toWorld(makeTransform(0.1, -halfH + 0.13, halfD - 1.25, 0, 0.5, Math.PI / 2)),
+    geometry: new THREE.CylinderGeometry(0.11, 0.11, 0.6, 10),
+    matrix: toWorld(makeTransform(0.32, -halfH + 0.11, halfD - 0.15, 0, 0.1, Math.PI / 2)),
   });
 
   return {
