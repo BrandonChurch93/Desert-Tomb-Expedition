@@ -18,7 +18,7 @@ export const GALLERY_POLISH = {
   poolInsetShare: 0.7,
   /** Gain on the baked firelight between pools and at a pool's middle. */
   // round 25A: the floor's sheets of d069bfee are about twice as bright on the floor as the ones before them
-  poolLow: 0.55,
+  poolLow: 0.65,
   poolHigh: 1.0,
   /** Share of a live light's diffuse (the walker's torch) the floor and sand keep. */
   floorLiveDiffuseShare: 1.8,
@@ -39,7 +39,7 @@ export const GALLERY_POLISH = {
   /** How far a king stands from its plinth's middle toward the wall (m). */
   kingInsetM: 0.3,
   /** Foreground: share of the floor's light left nearest the entrance, and the z span over which it comes back. */
-  foreKeep: 0.85,
+  foreKeep: 1.0,
   /** Round 23A: the glow of a burning torch on the rim of its own bowl (linear, added). */
   bowlGlow: 0.1,
   foreFromZ: -71.0,
@@ -101,7 +101,7 @@ export const GALLERY_POLISH = {
   pillarStreakTight: 36.0,
   pillarStreakY: -0.9,
   /** Round 24A: the warm pool a fire lays on its own shaft beside it: how much it lifts the shaft's own light at its heart. */
-  pillarPoolGain: 5.0,
+  pillarPoolGain: 3.5,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
   king2ClampRadiusM: 1.25,
@@ -293,8 +293,8 @@ export function applyGalleryGrounding(
         galleryGround = mix( 1.0, mix( uPoolContact.z, 1.0, 1.0 - exp( - galleryNear / uPoolContact.w ) ), galleryTop );
         float galleryFore = 1.0;
         // round 25A: a plinth keeps a third of a live light (the carried torch at 16 candela) and half of the new sheets' light
-        float galleryLive = galleryGround * 0.3;
-        galleryGround *= 0.6;`;
+        float galleryLive = galleryGround * 0.9;
+        galleryGround *= 0.85;`;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -876,16 +876,26 @@ export function applyGalleryUpperShade(
       }
       // round 20: warm ochre over each fire that burns, falling to dark between the fires
       guPool = min( guPool, 1.0 );
+      // round 25A: the side walls take the light of the fires that burn on their own side, strongest abreast of a
+      // fire (the newest sheets leave the murals near black: mural 3.7, dado 9.3, lower wall 4.8 against LOOK's
+      // 29.5, 26.1, 21.9 on the left, the same with this file's multipliers off)
+      float guWallPool = 0.0;
+      for ( int i = 0; i < 16; i ++ ) {
+        float guWz = vGalleryUp.z - uUpTorch[ i ].y;
+        guWallPool += uUpTorch[ i ].z * step( 0.0, uUpTorch[ i ].x * vGalleryUp.x ) * exp( - guWz * guWz / 8.0 );
+      }
+      // LOOK's left wall stands in the fires' light (mural 29.5, dado 26.1, lower wall 21.9) and its right wall in
+      // shade (8.8, 25.3, 6.4): the amounts are fitted to those six boxes, the mural above the dado taking more
+      float guWallHigh = smoothstep( - 1.9, - 1.75, vGalleryUp.y );
+      float guWallAmt = vGalleryUp.x < 0.0 ? mix( 3.8, 7.7, guWallHigh ) : 1.4;
+      outgoingLight *= 1.0 + guWallAmt * smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * min( guWallPool, 1.0 );
       // the beams' undersides (the side ceilings) take the whole of it: ochre over a fire, dark between fires
       ${soffit ? 'guUp = max( guUp, smoothstep( 1.7, 1.95, vGalleryUp.y ) );' : ''}
       // round 20: the walls and shafts nearest the entrance stand out of the fires' reach: darker towards it
       float guEntr = smoothstep( -77.0, -74.0, vGalleryUp.z );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      // round 25A: the first pillar of each side carries no fire and LOOK shows none there: it stands in the dark
-      // by the entrance, and the walls beside it with it (the left one more than the right, as LOOK's murals are)
-      ${soffit ? '' : 'vec2 guP1 = vec2( abs( vGalleryUp.x ) - 3.95, vGalleryUp.z + 73.85 ); float guP1r = mix( 0.5, 1.0, smoothstep( 1.0, 2.0, vGalleryUp.y ) ); outgoingLight *= mix( 1.0, 0.12, ( 1.0 - smoothstep( guP1r, guP1r + 0.08, length( guP1 ) ) ) * ( 1.0 - smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) ) ); outgoingLight *= mix( 1.0, vGalleryUp.x < 0.0 ? 0.25 : 0.85, smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * smoothstep( -76.2, -74.8, vGalleryUp.z ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '0.5 + 0.95' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '3.4 + 0.3 * guEntr + 1.5' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -911,11 +921,11 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
         gcPool += uUpTorch[ i ].z * exp( - dot( gcd, gcd ) / 2.6 );
       }
       gcPool = min( gcPool, 1.0 );
-      outgoingLight *= mix( vec3( 1.0 ), ( 0.4 + 0.95 * gcPool ) * vec3( 1.1, 0.84, 0.48 ), gcSide );
+      outgoingLight *= mix( vec3( 1.0 ), ( 2.3 + 1.4 * gcPool ) * vec3( 1.1, 0.84, 0.48 ), gcSide );
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
       // (and it fades to black down the hall sooner than the stone beside it)
-      vec3 gcNavy = mix( vec3( gcL ), outgoingLight, 0.5 ) * vec3( 0.86, 0.9, 1.0 ) * 1.6 * ( 0.22 + 0.78 * smoothstep( -86.0, -74.0, vGalleryCeil.z ) );
+      vec3 gcNavy = mix( vec3( gcL ), outgoingLight, 0.5 ) * vec3( 0.86, 0.9, 1.0 ) * 3.1 * ( 0.22 + 0.78 * smoothstep( -86.0, -74.0, vGalleryCeil.z ) );
       gcNavy *= mix( 1.0, 0.26, smoothstep( 0.07, 0.3, gcL ) );
       outgoingLight = mix( gcNavy, outgoingLight, gcSide );
     }`,
