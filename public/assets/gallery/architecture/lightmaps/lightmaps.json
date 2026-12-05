@@ -1,300 +1,301 @@
 {
- "what": "Baked light of the wall torches of Area 7. Four torches to a sheet, one channel a torch: light = flame colour x range x (channel / 255)^4. The world adds the channels of the torches that burn.",
- "encoding": "packed4_pow4",
- "power": 4,
- "premultiplyAlpha": false,
- "width": 2048,
- "height": 2048,
- "sheets": [
-  "pack_0.png",
-  "pack_1.png",
-  "pack_2.png",
-  "pack_3.png"
- ],
- "cyclesSamples": 72,
- "diffuseBounces": 8,
- "emitter": "flame",
- "indirectClamp": 12.0,
- "lightWatts": 500.0,
- "lightColor": [
-  1.0,
-  0.6,
-  0.27
- ],
- "lightReachM": 10.0,
- "kingsInBake": "King 1 as his model (bay1/king_left1.glb at 9dd1e3a); the others as the layout solids at 0.5 of width and depth",
- "layers": [
-  {
-   "id": "torch_left_2",
-   "name": "Wall torch on pillar, left 2",
-   "torchIndex": 0,
-   "firePosition": [
-    -3.4,
-    -1.0,
-    -77.35
-   ],
-   "file": "pack_0.png",
-   "channel": 0,
-   "range": 12.0,
-   "mean": 0.038252,
-   "litShare": 0.1906,
-   "peakBeforeClip": 211.708,
-   "bakeSeconds": 46.8
-  },
-  {
-   "id": "torch_left_3",
-   "name": "Wall torch on pillar, left 3",
-   "torchIndex": 1,
-   "firePosition": [
-    -3.4,
-    -1.0,
-    -80.85
-   ],
-   "file": "pack_0.png",
-   "channel": 1,
-   "range": 12.0,
-   "mean": 0.03535,
-   "litShare": 0.2007,
-   "peakBeforeClip": 189.112,
-   "bakeSeconds": 44.8
-  },
-  {
-   "id": "torch_left_4",
-   "name": "Wall torch on pillar, left 4",
-   "torchIndex": 2,
-   "firePosition": [
-    -3.4,
-    -1.0,
-    -84.35
-   ],
-   "file": "pack_0.png",
-   "channel": 2,
-   "range": 12.0,
-   "mean": 0.034847,
-   "litShare": 0.2342,
-   "peakBeforeClip": 195.687,
-   "bakeSeconds": 45.2
-  },
-  {
-   "id": "torch_left_5",
-   "name": "Wall torch on pillar, left 5",
-   "torchIndex": 3,
-   "firePosition": [
-    -3.4,
-    -1.0,
-    -87.85
-   ],
-   "file": "pack_1.png",
-   "channel": 2,
-   "range": 12.0,
-   "mean": 0.030965,
-   "litShare": 0.2205,
-   "peakBeforeClip": 202.625,
-   "bakeSeconds": 45.1
-  },
-  {
-   "id": "torch_left_6",
-   "name": "Wall torch on pillar, left 6",
-   "torchIndex": 4,
-   "firePosition": [
-    -3.4,
-    -1.0,
-    -91.35
-   ],
-   "file": "pack_2.png",
-   "channel": 0,
-   "range": 12.0,
-   "mean": 0.031355,
-   "litShare": 0.2173,
-   "peakBeforeClip": 200.635,
-   "bakeSeconds": 45.1
-  },
-  {
-   "id": "torch_left_7",
-   "name": "Wall torch on pillar, left 7",
-   "torchIndex": 5,
-   "firePosition": [
-    -3.4,
-    -1.0,
-    -94.85
-   ],
-   "file": "pack_2.png",
-   "channel": 1,
-   "range": 12.0,
-   "mean": 0.031183,
-   "litShare": 0.2038,
-   "peakBeforeClip": 197.052,
-   "bakeSeconds": 45.5
-  },
-  {
-   "id": "torch_left_8",
-   "name": "Wall torch on pillar, left 8",
-   "torchIndex": 6,
-   "firePosition": [
-    -3.4,
-    -1.0,
-    -98.35
-   ],
-   "file": "pack_3.png",
-   "channel": 0,
-   "range": 12.0,
-   "mean": 0.03156,
-   "litShare": 0.1799,
-   "peakBeforeClip": 202.549,
-   "bakeSeconds": 45.2
-  },
-  {
-   "id": "torch_left_9",
-   "name": "Wall torch on pillar, left 9",
-   "torchIndex": 7,
-   "firePosition": [
-    -3.4,
-    -1.0,
-    -101.85
-   ],
-   "file": "pack_3.png",
-   "channel": 1,
-   "range": 12.0,
-   "mean": 0.035091,
-   "litShare": 0.1521,
-   "peakBeforeClip": 196.417,
-   "bakeSeconds": 45.2
-  },
-  {
-   "id": "torch_right_2",
-   "name": "Wall torch on pillar, right 2",
-   "torchIndex": 8,
-   "firePosition": [
-    3.4,
-    -1.0,
-    -77.35
-   ],
-   "file": "pack_0.png",
-   "channel": 3,
-   "range": 12.0,
-   "mean": 0.03877,
-   "litShare": 0.1748,
-   "peakBeforeClip": 201.901,
-   "bakeSeconds": 47.6
-  },
-  {
-   "id": "torch_right_3",
-   "name": "Wall torch on pillar, right 3",
-   "torchIndex": 9,
-   "firePosition": [
-    3.4,
-    -1.0,
-    -80.85
-   ],
-   "file": "pack_1.png",
-   "channel": 0,
-   "range": 12.0,
-   "mean": 0.034985,
-   "litShare": 0.2006,
-   "peakBeforeClip": 198.58,
-   "bakeSeconds": 45.0
-  },
-  {
-   "id": "torch_right_4",
-   "name": "Wall torch on pillar, right 4",
-   "torchIndex": 10,
-   "firePosition": [
-    3.4,
-    -1.0,
-    -84.35
-   ],
-   "file": "pack_1.png",
-   "channel": 1,
-   "range": 12.0,
-   "mean": 0.034594,
-   "litShare": 0.234,
-   "peakBeforeClip": 195.626,
-   "bakeSeconds": 45.3
-  },
-  {
-   "id": "torch_right_5",
-   "name": "Wall torch on pillar, right 5",
-   "torchIndex": 11,
-   "firePosition": [
-    3.4,
-    -1.0,
-    -87.85
-   ],
-   "file": "pack_1.png",
-   "channel": 3,
-   "range": 12.0,
-   "mean": 0.031157,
-   "litShare": 0.2202,
-   "peakBeforeClip": 193.184,
-   "bakeSeconds": 52.7
-  },
-  {
-   "id": "torch_right_6",
-   "name": "Wall torch on pillar, right 6",
-   "torchIndex": 12,
-   "firePosition": [
-    3.4,
-    -1.0,
-    -91.35
-   ],
-   "file": "pack_2.png",
-   "channel": 2,
-   "range": 12.0,
-   "mean": 0.031052,
-   "litShare": 0.2165,
-   "peakBeforeClip": 189.716,
-   "bakeSeconds": 45.1
-  },
-  {
-   "id": "torch_right_7",
-   "name": "Wall torch on pillar, right 7",
-   "torchIndex": 13,
-   "firePosition": [
-    3.4,
-    -1.0,
-    -94.85
-   ],
-   "file": "pack_2.png",
-   "channel": 3,
-   "range": 12.0,
-   "mean": 0.031058,
-   "litShare": 0.2037,
-   "peakBeforeClip": 194.775,
-   "bakeSeconds": 45.4
-  },
-  {
-   "id": "torch_right_8",
-   "name": "Wall torch on pillar, right 8",
-   "torchIndex": 14,
-   "firePosition": [
-    3.4,
-    -1.0,
-    -98.35
-   ],
-   "file": "pack_3.png",
-   "channel": 2,
-   "range": 12.0,
-   "mean": 0.031823,
-   "litShare": 0.1794,
-   "peakBeforeClip": 193.297,
-   "bakeSeconds": 45.4
-  },
-  {
-   "id": "torch_right_9",
-   "name": "Wall torch on pillar, right 9",
-   "torchIndex": 15,
-   "firePosition": [
-    3.4,
-    -1.0,
-    -101.85
-   ],
-   "file": "pack_3.png",
-   "channel": 3,
-   "range": 12.0,
-   "mean": 0.033489,
-   "litShare": 0.1515,
-   "peakBeforeClip": 190.228,
-   "bakeSeconds": 45.3
-  }
- ]
+  "what": "Baked light of the wall torches of Area 7. Four torches to a sheet, one channel a torch: light = flame colour x range x (channel / 255)^4. The world adds the channels of the torches that burn.",
+  "encoding": "packed4_pow4",
+  "power": 4,
+  "premultiplyAlpha": false,
+  "width": 2048,
+  "height": 2048,
+  "sheets": [
+    "pack_0.png",
+    "pack_1.png",
+    "pack_2.png",
+    "pack_3.png"
+  ],
+  "cyclesSamples": 96,
+  "diffuseBounces": 8,
+  "emitter": "flame",
+  "indirectClamp": 12.0,
+  "lightWatts": 500.0,
+  "lightColor": [
+    1.0,
+    0.6,
+    0.27
+  ],
+  "lightReachM": 10.0,
+  "kingsInBake": "All 8 king GLBs (bay1/king_left1.glb + kings/king2..8.glb) + King 3 rubble + sculpted pillar.glb break-out",
+  "layers": [
+    {
+      "id": "torch_left_2",
+      "name": "Wall torch on pillar, left 2",
+      "torchIndex": 0,
+      "firePosition": [
+        -3.4,
+        -1.0,
+        -77.35
+      ],
+      "file": "pack_0.png",
+      "channel": 0,
+      "range": 12.0,
+      "mean": 0.042089,
+      "litShare": 0.2927,
+      "peakBeforeClip": 855.823,
+      "bakeSeconds": 137.1
+    },
+    {
+      "id": "torch_left_3",
+      "name": "Wall torch on pillar, left 3",
+      "torchIndex": 1,
+      "firePosition": [
+        -3.4,
+        -1.0,
+        -80.85
+      ],
+      "file": "pack_0.png",
+      "channel": 1,
+      "range": 12.0,
+      "mean": 0.037327,
+      "litShare": 0.2852,
+      "peakBeforeClip": 941.63,
+      "bakeSeconds": 137.8
+    },
+    {
+      "id": "torch_left_4",
+      "name": "Wall torch on pillar, left 4",
+      "torchIndex": 2,
+      "firePosition": [
+        -3.4,
+        -1.0,
+        -84.35
+      ],
+      "file": "pack_0.png",
+      "channel": 2,
+      "range": 12.0,
+      "mean": 0.03627,
+      "litShare": 0.2964,
+      "peakBeforeClip": 766.533,
+      "bakeSeconds": 136.8
+    },
+    {
+      "id": "torch_left_5",
+      "name": "Wall torch on pillar, left 5",
+      "torchIndex": 3,
+      "firePosition": [
+        -3.4,
+        -1.0,
+        -87.85
+      ],
+      "file": "pack_1.png",
+      "channel": 2,
+      "range": 12.0,
+      "mean": 0.030965,
+      "litShare": 0.2205,
+      "peakBeforeClip": 202.625,
+      "bakeSeconds": 45.1
+    },
+    {
+      "id": "torch_left_6",
+      "name": "Wall torch on pillar, left 6",
+      "torchIndex": 4,
+      "firePosition": [
+        -3.4,
+        -1.0,
+        -91.35
+      ],
+      "file": "pack_2.png",
+      "channel": 0,
+      "range": 12.0,
+      "mean": 0.031355,
+      "litShare": 0.2173,
+      "peakBeforeClip": 200.635,
+      "bakeSeconds": 45.1
+    },
+    {
+      "id": "torch_left_7",
+      "name": "Wall torch on pillar, left 7",
+      "torchIndex": 5,
+      "firePosition": [
+        -3.4,
+        -1.0,
+        -94.85
+      ],
+      "file": "pack_2.png",
+      "channel": 1,
+      "range": 12.0,
+      "mean": 0.031183,
+      "litShare": 0.2038,
+      "peakBeforeClip": 197.052,
+      "bakeSeconds": 45.5
+    },
+    {
+      "id": "torch_left_8",
+      "name": "Wall torch on pillar, left 8",
+      "torchIndex": 6,
+      "firePosition": [
+        -3.4,
+        -1.0,
+        -98.35
+      ],
+      "file": "pack_3.png",
+      "channel": 0,
+      "range": 12.0,
+      "mean": 0.03156,
+      "litShare": 0.1799,
+      "peakBeforeClip": 202.549,
+      "bakeSeconds": 45.2
+    },
+    {
+      "id": "torch_left_9",
+      "name": "Wall torch on pillar, left 9",
+      "torchIndex": 7,
+      "firePosition": [
+        -3.4,
+        -1.0,
+        -101.85
+      ],
+      "file": "pack_3.png",
+      "channel": 1,
+      "range": 12.0,
+      "mean": 0.035091,
+      "litShare": 0.1521,
+      "peakBeforeClip": 196.417,
+      "bakeSeconds": 45.2
+    },
+    {
+      "id": "torch_right_2",
+      "name": "Wall torch on pillar, right 2",
+      "torchIndex": 8,
+      "firePosition": [
+        3.4,
+        -1.0,
+        -77.35
+      ],
+      "file": "pack_0.png",
+      "channel": 3,
+      "range": 12.0,
+      "mean": 0.043354,
+      "litShare": 0.2952,
+      "peakBeforeClip": 637.184,
+      "bakeSeconds": 133.3
+    },
+    {
+      "id": "torch_right_3",
+      "name": "Wall torch on pillar, right 3",
+      "torchIndex": 9,
+      "firePosition": [
+        3.4,
+        -1.0,
+        -80.85
+      ],
+      "file": "pack_1.png",
+      "channel": 0,
+      "range": 12.0,
+      "mean": 0.037377,
+      "litShare": 0.298,
+      "peakBeforeClip": 935.658,
+      "bakeSeconds": 134.3
+    },
+    {
+      "id": "torch_right_4",
+      "name": "Wall torch on pillar, right 4",
+      "torchIndex": 10,
+      "firePosition": [
+        3.4,
+        -1.0,
+        -84.35
+      ],
+      "file": "pack_1.png",
+      "channel": 1,
+      "range": 12.0,
+      "mean": 0.037764,
+      "litShare": 0.2993,
+      "peakBeforeClip": 794.536,
+      "bakeSeconds": 133.5
+    },
+    {
+      "id": "torch_right_5",
+      "name": "Wall torch on pillar, right 5",
+      "torchIndex": 11,
+      "firePosition": [
+        3.4,
+        -1.0,
+        -87.85
+      ],
+      "file": "pack_1.png",
+      "channel": 3,
+      "range": 12.0,
+      "mean": 0.031157,
+      "litShare": 0.2202,
+      "peakBeforeClip": 193.184,
+      "bakeSeconds": 52.7
+    },
+    {
+      "id": "torch_right_6",
+      "name": "Wall torch on pillar, right 6",
+      "torchIndex": 12,
+      "firePosition": [
+        3.4,
+        -1.0,
+        -91.35
+      ],
+      "file": "pack_2.png",
+      "channel": 2,
+      "range": 12.0,
+      "mean": 0.031052,
+      "litShare": 0.2165,
+      "peakBeforeClip": 189.716,
+      "bakeSeconds": 45.1
+    },
+    {
+      "id": "torch_right_7",
+      "name": "Wall torch on pillar, right 7",
+      "torchIndex": 13,
+      "firePosition": [
+        3.4,
+        -1.0,
+        -94.85
+      ],
+      "file": "pack_2.png",
+      "channel": 3,
+      "range": 12.0,
+      "mean": 0.031058,
+      "litShare": 0.2037,
+      "peakBeforeClip": 194.775,
+      "bakeSeconds": 45.4
+    },
+    {
+      "id": "torch_right_8",
+      "name": "Wall torch on pillar, right 8",
+      "torchIndex": 14,
+      "firePosition": [
+        3.4,
+        -1.0,
+        -98.35
+      ],
+      "file": "pack_3.png",
+      "channel": 2,
+      "range": 12.0,
+      "mean": 0.031823,
+      "litShare": 0.1794,
+      "peakBeforeClip": 193.297,
+      "bakeSeconds": 45.4
+    },
+    {
+      "id": "torch_right_9",
+      "name": "Wall torch on pillar, right 9",
+      "torchIndex": 15,
+      "firePosition": [
+        3.4,
+        -1.0,
+        -101.85
+      ],
+      "file": "pack_3.png",
+      "channel": 3,
+      "range": 12.0,
+      "mean": 0.033489,
+      "litShare": 0.1515,
+      "peakBeforeClip": 190.228,
+      "bakeSeconds": 45.3
+    }
+  ],
+  "denoiser": "OpenImageDenoise (Blender 4.5.17 LTS compositor HDR)"
 }
