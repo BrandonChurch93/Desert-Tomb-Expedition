@@ -1,0 +1,68 @@
+# King 7, pass M: shares of the height (H = 3.5 m), T-E / pass L / now (chain M4)
+
+How measured. Ours: the mesh's triangles cut by a level plane (`out/work/king7_M/rows.py`, `king7_L/headrows.py`), the build's own
+printed measures (fist, forearm, blade), all MEASURED. T-E: its level frame (soles row 1350, 1210 px = H, mid column 367), rows as
+in passes K and L (MEASURED then); the eye, the cheekbones, the fist and the blade of T-E are points read from the enlarged,
+unmarked picture, about +-0.003 H: STATED, not by code (edge probes by code fail on T-E's worked gold).
+
+| Row | T-E | pass L | now |
+|---|---|---|---|
+| top of the scorpion's claws (height) | 1.003 | 1.005 | not measured again (cap not touched) |
+| cap's crown (height) | 0.947 | 0.953 | not measured again (cap not touched) |
+| head, widest (ears' span) | 0.136 | 0.136 | 0.136 at 0.878 |
+| neck, narrowest | 0.068 | 0.069 | 0.069 at 0.803 |
+| jaw row 0.840 | 0.115 | rows 0.82 to 0.84: 0.012 to 0.018 under | 0.118 |
+| jaw row 0.835 | 0.106 | | 0.101 (0.005 under: not reached) |
+| jaw row 0.830 | 0.092 | | 0.093 |
+| jaw row 0.825 | 0.088 | | 0.089 |
+| jaw row 0.820 | 0.086 | | 0.084 |
+| rows 0.845 / 0.85 / 0.86 / 0.87 | 0.119 / 0.125 / 0.133 / 0.136 | | 0.123 / 0.127 / 0.134 / 0.136 |
+| row 0.88 / 0.89 / 0.90 | 0.131 / 0.112 / 0.121 | | 0.136 / 0.117 / 0.109 (0.88: 0.005 over; 0.90: 0.012 under) |
+| shoulders at 0.76 | 0.233 | | 0.220 (0.013 under) |
+| shoulders at 0.74 | 0.242 | | 0.241 |
+| shoulders at 0.72 | 0.267 | 0.275 | 0.260 (0.007 under) |
+| at 0.70 / 0.68 / 0.64 | 0.278 / 0.279 / 0.280 | ledge 0.295 at 0.68 | 0.275 / 0.278 / 0.278 |
+| at 0.62 / 0.60 / 0.58 | 0.284 / 0.288 / 0.289 | | 0.283 / 0.285 / 0.285 |
+| arms, widest | 0.289 at 0.59 | 0.297 at 0.675 | 0.286 at 0.588 |
+| hips, widest | 0.246 | 0.250 | 0.249 at 0.43 |
+| hem (row 0.12) | 0.183 to 0.184 | 0.184 | 0.183 |
+| narrowest over the block | 0.174 | 0.174 | 0.172 at 0.098 |
+| block rows 0.08 / 0.05 / 0.03 | 0.174 / 0.179 / 0.184 | | 0.175 / 0.181 / 0.185 |
+| block rows 0.02 / 0.01 | hidden by its plinth's edge | 0.190 / 0.195 | 0.189 / 0.192 (one toe side 0.104 off the mid line, the other 0.088) |
+| forearm across, middle / wrist | 0.039 / 0.031 | 0.032 to 0.038 | 0.038 / 0.031 to 0.032 |
+| centre band | UNKNOWN (not measured again) | 0.0405 | 0.0405 (not touched) |
+
+## New rows of pass M
+
+| Measure | T-E | ours now |
+|---|---|---|
+| eye's opening: width, height, height / width | 0.0227, 0.0067, 0.30 (STATED) | 0.0232, 0.0069, 0.30 (the build's own outline; pass L: shut) |
+| face at the cheekbones without ears (rows 0.855 to 0.865) | 0.107 (STATED) | 0.100 to 0.102 (0.006 narrower) |
+| face's height, chin to the cap band's lower edge | 0.803 to 0.909 = 0.106 | 0.811 to 0.910 = 0.099 (chin 0.008 high) |
+| face's width / height | 1.01 | 1.02 |
+| ears' span / face's width | 1.27 | 1.35 (ears still stand out more) |
+| fist along the knuckle line | 0.060 to 0.063 (STATED) | 0.0624 and 0.0638 (pass L: 0.0665 and 0.068 at scale 1.03; before 1.15) |
+| fist / forearm's middle | 1.54 to 1.62 | 1.66 and 1.68 (over T-E's middle value 1.58 by 6 percent: just outside 5) |
+| fist / head's width | 0.44 to 0.46 | 0.46 and 0.47 (within 5 percent) |
+| blade's greatest width | 0.030 to 0.032 | 0.034 (pass L 0.046, chain M2 0.040) |
+| blade, guard's upper face to tip | 0.123 to 0.138 (STATED) | 0.128 and 0.147 |
+| blade's width / length | 0.23 to 0.26 | 0.27 and 0.23 |
+| blade's width / head's width | 0.23 | 0.25 |
+| guard across | shows, a little broader than the blade | 0.0367 (1.08 of the blade) |
+| block's width / hem's | 1.00 (0.184 / 0.183, lowest row seen) | 1.01 at 0.03; 1.05 at the sole (0.192) |
+| block's width / plinth top's breadth | 0.51 to 0.61 (its own plinth, 0.301 to 0.363 in its picture) | 0.56 (0.192 / 0.343; plinth 1.2 m broad, 1.6 m deep toward the viewer, world/layout.json) |
+| collar ring's lower rim beside the band, in film (collar.py) | 0.723 to 0.725 | 0.736 to 0.738 (0.012 higher) |
+| collar ring across, in film | about 0.140 (STATED) | about 0.136 (STATED) |
+
+## Gold in the front still (goldfilm.py: gold-coloured pixels in boxes on the head, both upper arms and the block; king 8: face, arms, feet), L / C / h
+
+| | brightest tenth | darkest tenth | all |
+|---|---|---|---|
+| ours, pass L | 65.9 / 49.6 / - | 25.8 / 37.7 / - | - |
+| ours, chain M1 (before the mend) | 66.0 / 49.5 / 70.8 | 27.2 / 37.9 / 49.8 | 49.2 / 49.8 |
+| ours now (chain M4) | 63.9 / 51.2 / 69.2 | 22.3 / 34.6 / 48.9 | 44.5 / 48.0 / 57.7 |
+| king 8, same still | 63.5 / 56.8 / 70.1 | 18.3 / 27.5 / 48.9 | 43.4 / 46.8 / 58.6 |
+
+Maps (goldmaps.py, metal and yellow texels): ours albedo median 178,125,59 (L 56.6, C 45.5, h 72.4), roughness median 0.29 (tenths 0.13 / 0.49),
+occlusion median 0.75 before, 0.41 now; king 8 albedo 175,133,68 (L 58.1, C 42.4, h 76.0), roughness 0.51, occlusion median 0.00.
+Hall recipe (config/look.json, read only): gold #f2c14e, metalness 0.97, roughness 0.22 (0.14 to 0.34).
