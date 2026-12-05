@@ -95,5 +95,19 @@ for t in np.nonzero((_hh > float(os.environ.get("K7_O_COL_H0", "0.715"))) & (_hh
         continue
     dcol.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
 print("collar mask: texels", int((np.asarray(icol) > 0).sum()), "axis x %.3f z %.3f" % (_ax, _az))
-np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband), bfront=np.asarray(ibf), bfall=np.asarray(iba), collar=np.asarray(icol))
+# pass R, point 4: the two closed lids (each a smooth dome): the triangles on the face's front inside an ellipse about each eye
+# (middle 0.8735 H up and 0.0215 H to either side of the mid line; half axes K7_R_EYE_MA across and K7_R_EYE_MB up, of H), so the
+# finish can lift the bake's occlusion there: the bake reads the dome as lying in the socket's hollow and paints it dark
+ieye = Image.new("L", (S, S), 0)
+deye = ImageDraw.Draw(ieye)
+_ce = P[I].mean(1)
+_ezl, _elat = (_ce[:, 1] + 2.8) / 3.5, np.abs(_ce[:, 2] + 75.4) / 3.5
+_eer = ((_elat - 0.0215) / float(os.environ.get("K7_R_EYE_MA", "0.0150"))) ** 2 + ((_ezl - float(os.environ.get("K7_R_EYE_MZ", "0.8735"))) / float(os.environ.get("K7_R_EYE_MB", "0.0100"))) ** 2
+for t in np.nonzero((_eer < 1.0) & (_ce[:, 0] < 3.75))[0]:
+    uv = UV[I[t]] * S
+    if np.ptp(uv[:, 0]) > 300 or np.ptp(uv[:, 1]) > 300:
+        continue
+    deye.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
+print("eye mask: texels", int((np.asarray(ieye) > 0).sum()))
+np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), eye=np.asarray(ieye), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband), bfront=np.asarray(ibf), bfall=np.asarray(iba), collar=np.asarray(icol))
 print("head mask: triangles", n, "texels", int((np.asarray(im) > 0).sum()))

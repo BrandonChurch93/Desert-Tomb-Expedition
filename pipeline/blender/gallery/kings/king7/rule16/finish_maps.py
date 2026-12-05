@@ -83,6 +83,9 @@ HM = "/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz"
 if os.path.exists(HM):  # take 5: the face keeps soft planes: its creases take less of the patina
     hm = np.asarray(Image.fromarray(np.load(HM)["head"]).filter(ImageFilter.GaussianBlur(3))).astype(np.float64) / 255.0
     cg = cg * (1 - float(os.environ.get("K7_FACE_SOFT", "0.35")) * hm)
+    # pass R, point 4: the closed lids take none of the crevice patina (K7_R_EYE_LIFT of it taken off inside headmask.py's "eye")
+    _em = np.asarray(Image.fromarray(np.load(HM)["eye"]).filter(ImageFilter.GaussianBlur(2))).astype(np.float64) / 255.0 if "eye" in np.load(HM) else np.zeros_like(hm)
+    cg = cg * (1 - float(os.environ.get("K7_R_EYE_LIFT", "0")) * _em)
     print("head mask applied", int((hm > 0.5).sum()))
 gold = gold * (1 + 0.06 * near[..., None])
 # pass G, after the third take: T-E's rims are thin and dim beside the black (gold 11.9 % of the robe's field); the rims' gold is
@@ -91,6 +94,12 @@ _rd = float(os.environ.get("K7_RIM_DIM", "0"))
 near_t = np.clip((np.asarray(en_img.filter(ImageFilter.GaussianBlur(3))).astype(np.float64) / 255.0 - 0.5) / 0.3, 0, 1)
 if _rd > 0:
     gold = gold * (1 - _rd * near_t[..., None])
+# pass R, point 3: T-E's wires read pale beside the black (chroma about 20 where ours stood at 46 under the hall's orange fire): the
+# rims' gold between the enamel is drawn toward its own grey by K7_R_RIM_PALE (0: as before); the plain gold's borders keep theirs
+_rp = float(os.environ.get("K7_R_RIM_PALE", "0"))
+if _rp > 0:
+    _gl = (0.2126 * gold[..., 0] + 0.7152 * gold[..., 1] + 0.0722 * gold[..., 2])[..., None]
+    gold = gold * (1 - _rp * near_t[..., None]) + _gl * _rp * near_t[..., None]
 # work goes on: aged gold, not one even tone: (a) a warm amber veil where the figure is in broad shade (under the arms, the
 # folds, the neck, round the mound), (b) a soft mottle over the plain gold, (c) the exposed ridges worn brighter and smoother
 AMBER = np.array([float(x) for x in os.environ.get("K7_AMBER", "172,108,40").split(",")])  # pass K: by env
@@ -173,6 +182,9 @@ if _qba >= 0.0 and os.path.exists(HM) and "band" in np.load(HM):
     ao = ao * (1 - _bm2) + _qba * _bm2
 if os.path.exists(HM):  # pass G: the face's creases mirror the room nearly as its planes do (no black blots in the folds)
     ao = ao + (_gao - ao) * float(os.environ.get("K7_FACE_AO", "0.0")) * hm * g  # pass M: the face is lifted to the gold's own scale (K7_GOLD_AO), not past it
+    ao = np.clip(ao, 0.0, 1.0)  # pass R: K7_FACE_AO below 0 deepens the face's own shade (brow, nose, lips) instead of lifting it
+    # pass R, point 4: and their occlusion is lifted toward K7_R_EYE_AO (the open cheek's level), by K7_R_EYE_LIFT
+    ao = ao + np.clip(float(os.environ.get("K7_R_EYE_AO", "0.80")) - ao, 0, 1) * float(os.environ.get("K7_R_EYE_LIFT", "0")) * _em * g
 O2 = np.stack([ao, R2, M2], -1)
 IM = "/home/user/workspace/dte/out/work/king7_r16_t3/iris_mask.npz"
 if os.path.exists(IM) and os.environ.get("K7_IRIS", "1") == "1":
