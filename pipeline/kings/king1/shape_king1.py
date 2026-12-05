@@ -21,11 +21,12 @@ HAND_FILL_MM, HAND_STEPS = 11.0, 6                   # how far the ribbons are f
 HANDLE_GROW = 1.7                                    # the fans' handles, thicker about their own line
 TRIM_STANDOFF = 0.3                                  # how far the rim and the hem band stand off the cloth, of what they did
 CHEST_DEEPER = 1.18                                  # round 10: the chest and arms, front to back (0.33 m deep under shoulders 1.0 m broad: from the hall's side he read slender)
+ROBE_HEM_FULLER = 0.24                              # how much fuller front to back the robe is made at its hem than at its top
 ROBE_DEPTH = 1.0                                    # the robe's depth front to back, of what it was
 LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front, about 36 degrees apart (round 10, by code): ten round, five broad ones in front and five behind them in the gaps
 LEAF_HALF_WIDTH = 0.58                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
 LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.30, 1.8            # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
-LEAF_STRAIGHT_TO = 0.25                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
+LEAF_STRAIGHT_TO = 0.30                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
 LEAF_LAYER = 0.08                                    # each leaf of the front row stands this share of the ring inside the one that lies over it
 TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.04, 1.26   # T-D (measure_td.py): the crown's width over the head's, at its foot and across its tips
 FEET_GROW = (1.28, 1.16, 1.42)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
@@ -43,10 +44,12 @@ FACE_SHORTER = 0.94                                  # the face from the band to
 HEAD_BACK_IN = 0.80                                  # the back of the skull, of its depth behind the ears
 HEAD_STANDS_BACK = 0.10                              # metres the head is set back over the shoulders: its middle stood 0.09 m before the body's (he read as leaning toward the aisle)
 BAND_OVER_CROWN_FOOT = 0.008                         # metres the bead band stands outside the crown's foot each side (T-D: the leaves rise from inside the band)
-LID_FILL, LID_FORWARD, LID_FLAT = 1.16, 0.003, 0.40
+LID_FILL, LID_FORWARD, LID_FLAT = 1.16, 0.003, 0.60
 LID_LINE_AT, LID_UPPER_PROUD, LID_LOWER_BACK = -0.30, 0.004, 0.0015   # the closed lids: where they meet (of the eye's half height under its middle), how far the upper lid stands over the lower, metres
 SHOULDERS_BROADER, ARMS_FULLER = 1.14, 1.24          # T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
 TD_FIST_OUT, FIST_DROP = 0.045, -0.03                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
+FISTS_BACK = 0.05                                    # metres: the fists and the forearms lie this much closer on the chest (in profile they stood a third of a metre before it)
+DISC_FORWARD = 0.21                                  # metres: both discs stand this far before the figure's middle, the shafts leaning back to the shoulders (they stood 0.11 m further forward, before the face, and one hid the mouth from the look view)
 TD_DISC_OUT, TD_DISC_DOWN = 0.110, 0.266             # T-D: a disc's middle from the middle line, and down from the crown's tips, of the height
 HAND_TURN_SHARE = 0.85                                # how much of the handle's turn the hand makes at the wrist (the rest the closed fist takes up)
 COLLAR_TOP_DOWN = 0.47                               # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
@@ -98,7 +101,13 @@ P[:, 0] = cx + r_fit * np.cos(th)
 P[:, 2] = cz + r_fit * np.sin(th)
 # the robe is slimmer front to back than it stood (S08 shows him from the side: a slender wrap, not a barrel); the body it
 # hides, its top rim and its hem band go with it, and the body above the rim stays as it is
-P[:, 0] = cx + ROBE_DEPTH * (P[:, 0] - cx)
+# round 10: the robe grew slimmer front to back toward the hem by three tenths (0.59 m at the top, 0.42 m at the hem), so that from the look
+# view he stood on a point and read slender; LOOK's robe is a straight column. The hem keeps more of the top's depth.
+def robe_depth_at(y):
+    return ROBE_DEPTH * (1 + ROBE_HEM_FULLER * np.clip((ytop - y) / (ytop - ybot), 0, 1))
+
+
+P[:, 0] = cx + robe_depth_at(P[:, 1]) * (P[:, 0] - cx)
 G = gold['POSITION']
 first0, wid0 = weld(G)
 lab = components(wid0[gold['I']], len(first0))[wid0]
@@ -117,7 +126,7 @@ G[trim, 0] = (gcx0 + r_new * np.cos(thg))[trim]
 G[trim, 2] = (cz + r_new * np.sin(thg))[trim]
 log['trim_standoff_after_mm'] = float((r_new - r_cloth)[trim].max() * 1000)
 gcx = np.polyval(cx_fit, G[:, 1])
-G[:, 0] = G[:, 0] + wg * (ROBE_DEPTH - 1) * (G[:, 0] - gcx)
+G[:, 0] = G[:, 0] + wg * (robe_depth_at(G[:, 1]) - 1) * (G[:, 0] - gcx)
 log['robe_depth'] = {'factor': ROBE_DEPTH, 'depth_m': float(np.ptp(P[:, 0])), 'width_m': float(np.ptp(P[:, 2])), 'trim_vertices': int(trim.sum()), 'body_vertices_moved': int((wg > 0).sum() - trim.sum())}
 first, wid = weld(P)
 robe['NORMAL'] = smooth_normals(P, robe['I'], wid, len(first))
@@ -255,12 +264,17 @@ def wavg(V):
     return np.stack([np.bincount(ew[:, 0], weights=V[ew[:, 1], k_], minlength=len(V)) for k_ in range(V.shape[1])], 1) / degw[:, None]
 
 
-for it in range(HAND_STEPS):
-    Nn = wnormals(Pw)
-    Nn = wavg(Nn)
-    Nn /= np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-12)
-    Pw = Pw + (HAND_FILL_MM / 1000 / HAND_STEPS) * wh[:, None] * Nn
-    Pw = Pw + 0.35 * wh[:, None] * (wavg(Pw) - Pw)             # and rounded: each step eases a vertex toward its neighbours
+def fill_hands(Pw):
+    for it in range(HAND_STEPS):
+        Nn = wnormals(Pw)
+        Nn = wavg(Nn)
+        Nn /= np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-12)
+        Pw = Pw + (HAND_FILL_MM / 1000 / HAND_STEPS) * wh[:, None] * Nn
+        Pw = Pw + 0.35 * wh[:, None] * (wavg(Pw) - Pw)             # and rounded: each step eases a vertex toward its neighbours
+    return Pw
+
+
+Pw = fill_hands(Pw)
 moved = wh[wid0] > 0
 log['hands'] = {'grips': [gp.tolist() for gp in grips], 'vertices_moved': int(moved.sum()), 'fill_mm': HAND_FILL_MM, 'reach_m': HAND_REACH,
                 'largest_move_mm': float(np.linalg.norm(Pw[wid0] - G, axis=1).max() * 1000)}
@@ -358,11 +372,11 @@ front_arm = int(np.argmax([gp[0] for gp in grips2]))
 for k, (stick_c, disc_c, a_old) in enumerate(fan_parts):
     F = grips2[k]
     sgn = np.sign(F[2] - cz)
-    F2 = np.array([F[0] + (0.035 if k == front_arm else -0.01), F[1] + FIST_DROP, cz + sgn * TD_FIST_OUT * HEIGHT])
+    F2 = np.array([F[0] + (0.035 if k == front_arm else -0.01) - FISTS_BACK, F[1] + FIST_DROP, cz + sgn * TD_FIST_OUT * HEIGHT])
     md = lab == disc_c
     Dc = (G[md].min(0) + G[md].max(0)) / 2
     Rd = max(np.ptp(G[md][:, 1]), np.ptp(G[md][:, 2])) / 2
-    D2 = np.array([F2[0] - 0.05, TOP_Y - TD_DISC_DOWN * HEIGHT, cz + sgn * TD_DISC_OUT * HEIGHT])
+    D2 = np.array([CENTRE[0] + DISC_FORWARD, TOP_Y - TD_DISC_DOWN * HEIGHT, cz + sgn * TD_DISC_OUT * HEIGHT])
     dirn = (D2 - F2) / np.linalg.norm(D2 - F2)
     Rf, Rh = rot_to(a_old, dirn), rot_part(a_old, dirn, HAND_TURN_SHARE)
     wr = (arm_of == k) & (dgeo > WRIST_AT - 0.03) & (dgeo < WRIST_AT + 0.04)
@@ -720,7 +734,8 @@ ccx = CENTRE[0] + s * (ccx - CENTRE[0])
 
 # ---- 4. the leaves: slim, pointed leaves standing close as one bundle on the head's dome, the tips curling outward ----
 # T-D (measure_td.py): the crown at its foot is 1.04 of the head across, and across its tips 1.26 of the head.
-NU, NT = 12, 26
+NU, NT = 16, 34
+LEAF_HAMMER = 0.0007                                               # metres: each of three crossing waves of blows on a leaf
 y0 = band_top - 0.035 * s
 headm = main & (G[:, 1] < band_top - 0.02) & (G[:, 1] > band_top - 0.24) & (np.abs(G[:, 2] - cz) < 0.30)
 head_half = float(np.abs(G[headm, 2] - cz).max())
@@ -734,6 +749,7 @@ for fit_ in range(4):                                              # the ring an
     ax, az = ring_x, ring_z
     rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=1 - 3 * LEAF_LAYER, h=0.92, off=0.5)]     # the front row (one leaf faces forward), then the row behind it in the gaps
     leaf_P, leaf_N, leaf_uvw, leaf_I, leaf_id = [], [], [], [], []
+    rng_leaf = np.random.default_rng(17)
     nv = 0
     for ri, row in enumerate(rows):
         Hl = (TOP_Y - y0) * row['h']
@@ -749,12 +765,17 @@ for fit_ in range(4):                                              # the ring an
             flare = (0.68 * t ** 1.5 + 0.32 * t ** 6) * tip_out        # the leaves lean out and the tips curl outward (metres)
             cup = CUP * (1 - u ** 2) * prof + 0.0055 * np.exp(-((1 - np.abs(u)) / 0.10) ** 2) * (1 - t ** 8)   # cupped, with a rolled edge (T-D: a bright line along each leaf's edge; no rib)
             twist = 0.012 * u * (1 if k == 2 else -1) * (1 - t) if (ri == 0 and layer == 2) else 0.0   # the two at the back lie one over the other
+            # hammered by form (round 10): a leaf's place on the gold sheet is one small tile, so the sheet cannot carry the hammer's blows there; shallow
+            # dishes are beaten into the leaf itself, about 7 cm apart and a millimetre and a half deep
+            am, bm = u * w0 * prof * 0.27, t * Hl
+            ph = rng_leaf.uniform(0, 2 * np.pi, 3)
+            ham = LEAF_HAMMER * (np.sin(2 * np.pi * (am + 0.35 * bm) / 0.071 + ph[0]) + np.sin(2 * np.pi * (0.8 * bm - 0.5 * am) / 0.063 + ph[1]) + np.sin(2 * np.pi * (0.2 * am + bm) / 0.094 + ph[2])) * (1 - t ** 8) * np.clip(4 * (1 - np.abs(u)), 0, 1)
             droop = 0.030 * s * t ** 7                                 # the curled tip turns over a little
             for side in (0, 1):
                 thick = 0.005 * (1 - u ** 4) * (1 - t ** 8)
                 dirx, dirz = np.cos(phi), np.sin(phi)
                 el = 1.0 / np.sqrt((dirx / ax) ** 2 + (dirz / az) ** 2)        # the ring's radius that way
-                rad = el * (row['rad'] - LEAF_LAYER * layer * (1 - 0.6 * t)) + flare + cup + twist - (thick if side else 0.0)
+                rad = el * (row['rad'] - LEAF_LAYER * layer * (1 - 0.6 * t)) + flare + cup + twist + ham - (thick if side else 0.0)
                 X = np.stack([ccx + rad * dirx, y0 + Hl * t - droop + 0 * u, cz + rad * dirz], -1)
                 idx = nv + np.arange((NT + 1) * (NU + 1)).reshape(NT + 1, NU + 1)
                 a, b, c, d_ = idx[:-1, :-1].ravel(), idx[:-1, 1:].ravel(), idx[1:, 1:].ravel(), idx[1:, :-1].ravel()
