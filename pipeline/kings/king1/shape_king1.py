@@ -41,7 +41,7 @@ WRIST_AT, ELBOW_AT, ARM_REACH = 0.225, 0.575, 0.85   # metres along the skin fro
 EAR_ROOT, EAR_KEEP = 0.200, 0.66                     # metres from the middle line where an ear begins; how much of its standing-out is kept
 JAW_ROUNDER = 1.00                                   # the lower face, across
 NECK_SHORTER, NECK_SLIMMER = 0.025, 1.04             # round 10: the head sat low on the shoulders (the chin 0.25 of the height down, the shoulders at 0.28); T-D: chin 0.236, the collar's top 0.268
-SHOULDERS_SQUARER = 0.010                             # metres the shoulders' points rise: T-D's shoulder line is level (0.133 of the height each side at 0.295 down); his fell 0.045 of the height from the neck to the arm
+SHOULDERS_SQUARER = 0.028                             # metres the shoulders' points rise: T-D's shoulder line is level (0.133 of the height each side at 0.295 down); his fell 0.045 of the height from the neck to the arm
 # T-D's head by its outline (round 10): half widths of the skull without the ears, in metres, at heights of his own face (y); the jaw closes to the chin and the neck is 0.113 m each side
 HEAD_Y = (0.154, 0.07, -0.0175, -0.0875, -0.1435, -0.175)
 HEAD_HALF = (0.182, 0.178, 0.168, 0.146, 0.128, 0.136)   # round 11: T-D's head is 0.104 of the height across without the ears (his stood at 0.1006), the cheeks rounder
@@ -73,7 +73,7 @@ SHOULDERS_BROADER, ARMS_FULLER = 1.21, 1.28          # round 12 (T-D: slim, the 
 ARM_OVER, ARM_UNDER = 0.075, -0.022                  # round 17: metres the arm that lies over stands forward, and the one under it back, where they cross (0.035 and -0.01: the wrists stood inside each other)
 ARM_FULL_WRIST19, ARM_FULL_UPPER_LESS19 = 0.80, 0.45   # round 19: the share of the arms' fullness kept at the wrist, and the share lost up the upper arm
 ELBOW_IN = 0.0                                     # round 17 (T-D: wide round shoulders, the upper arms hanging near upright): metres the elbows come in toward the middle line
-ELBOW_DOWN = 0.21                                    # round 13: metres the elbows come down (T-D: the forearms rise about 35 degrees from the elbows and cross in an X at mid-chest; his lay near level at the belly)
+ELBOW_DOWN = 0.25                                    # round 13: metres the elbows come down (T-D: the forearms rise about 35 degrees from the elbows and cross in an X at mid-chest; his lay near level at the belly)
 TD_FIST_OUT, FIST_DROP = 0.046, -0.13                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
 FISTS_BACK = 0.05                                    # metres: the fists and the forearms lie this much closer on the chest (in profile they stood a third of a metre before it)
 DISC_FORWARD = 0.21                                  # metres: both discs stand this far before the figure's middle, the shafts leaning back to the shoulders (they stood 0.11 m further forward, before the face, and one hid the mouth from the look view)
@@ -86,7 +86,7 @@ BACK_PAST_WAND = 0.030                # round 16: metres the back of the hand ru
 WRIST_IN_SLEEVE = 0.93                 # round 17: the hand's section at the wrist's end, of the wrist's radius
 FIST_TURN_MAX = np.radians(44)        # round 13: how far the fingers' row turns at the wrist toward the wand's line
 FINGER_SLIM17, KNUCKLE_ARC = 0.93, 0.006     # round 17: the fingers' radius, of round 16's; metres the middle knuckles stand over the outer ones
-FINGER_R, FINGER_PITCH, FIST_THICK, WAND_R_IN_FIST = 0.0232, 0.0428, 0.120, 0.013   # metres (he is twice life size): a finger's radius, the fingers' spacing along the wand, the hand's thickness, the wand's radius in the fist
+FINGER_R, FINGER_PITCH, FIST_THICK, WAND_R_IN_FIST = 0.0250, 0.0460, 0.130, 0.013   # metres (he is twice life size): a finger's radius, the fingers' spacing along the wand, the hand's thickness, the wand's radius in the fist
 HAND_TURN_SHARE = 0.85                                # how much of the handle's turn the hand makes at the wrist (the rest the closed fist takes up)
 # round 15 (addendum 007, Part B: the face starts from the human base's own face, shaped by script): the base figure's face is kept as it was
 # delivered (its lids, nose, lips, cheeks and jaw); only its breadth by row, its rows down the head and the neck are set to T-D's measures. Rounds 11 to
@@ -95,7 +95,7 @@ BASE_FACE = True
 FOREARM_STRAIGHT18, WRIST_RING18, FINGER_SLIM18, KNUCKLE18 = 0.85, 0.0004, 0.86, (0.34, 0.20, 0.14)   # round 18 (T-D: straight forearms, bare wrists, fingers apart with knuckles): the share of each forearm's bow taken out; metres the wrist's ring stands up (none); the fingers' radius, of round 17's; the swell at the knuckle and the two joints
 # round 18 (the lead beside T-D: the face a broad heavy mask, a brow ledge, blank flat eyes, a short nose with broad wings, a down-turned mouth)
 FACE_ROUND18, BROW_EASE18, NOSE_RIDGE18, NOSE_WINGS18, NOSE_TIP_DOWN18 = 0.030, 20, 0.016, 0.72, 0.022
-MOUTH_SMALL18, MOUTH_CORNER_UP18, MOUTH_CORNER_EASE18, BALL_FORWARD18, BALL_DOME18, LID_EASE18 = 1.00, 0.0, 24, 0.0010, 0.0030, 0
+MOUTH_SMALL18, MOUTH_CORNER_UP18, MOUTH_CORNER_EASE18, BALL_FORWARD18, BALL_DOME18, LID_EASE18 = 1.00, 0.0, 24, 0.0045, 0.0030, 0
 LID_DROP18, LID_LOWER_UP18 = 0.0, 0.0
 MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0045
 JAW_RISE18 = 0.030
@@ -114,9 +114,10 @@ CHEEK20_EASE, CHEEK20_FULL, CHIN20_NARROW = 30, 0.008, 0.80   # round 20: passes
 FACE20_DOWN, FACE20_DOWN_FADE = 0.028, (0.125, 0.175)   # round 20: metres the restored face comes down under the band; the heights (base frame) over which the forehead's skin takes that up
 EYE20_BACK, EYE20_DOME, EYE20_GROW = 0.0015, 0.9, (1.35, 1.12)   # round 20: metres the ball's front lies behind the lids' rims; its depth, of what it was; its height and width, of what they were
 EYE20_HOOK_UP = 0.55
-EYE20_UPPER_DOWN, EYE20_LOWER_UP, EYE20_LID_PROUD = 1.05, 0.20, 0.004   # round 20: the upper lid's edge down and the lower lid's up, in shares of the ball's half height; metres the upper lid stands forward
+EYE20_UPPER_DOWN, EYE20_LOWER_UP, EYE20_LID_PROUD = 0.85, 0.20, 0.004   # round 20: the upper lid's edge down and the lower lid's up, in shares of the ball's half height; metres the upper lid stands forward
 FACE_NORMALS20_ABOVE = -9.0                            # round 20: metres (final frame): above this the restored face keeps its own normals
 LIP_LINE_NORMALS19 = False                           # round 19: the lips' line takes one normal, straight out of the face
+MOUTH21_POCKET = (0.064, 0.078)      # round 21: metres from the middle line over which the mouth's pocket is let fall back (0.036 to 0.050 before: nicks at the corners)
 EYE21_ALMOND, MOUTH21_SHUT_TO = 1.65, (0.058, 0.074)      # round 21: the lids' closing reaches this share of the ball's half width; metres from the middle line over which the lips' shutting fades (0.050 to 0.058 before: a nick stood at each corner)
 MOUTH_SHUT_KEEP19 = 0.04                             # round 19: share of its height the opening between the lips keeps
 MOUTH_SHUT_DEPTH19 = 0.0022                          # round 19: metres
@@ -158,7 +159,7 @@ COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.255, 0.0, 0.75   # T-D (
 HEAD21_NARROW = 0.90                                 # round 21: the head and its crown across, of what they were (T-D over the height: the face 0.096, the head with its ears 0.112, the band 0.117, the tips 0.159; his 0.104, 0.130, 0.127, 0.175)
 HEAD21_JAW = (0.08, -0.13, 0.07)                      # round 21: the lower face narrower still by this share, about this height (the lips' line is at -0.11, the chin at -0.21), over this spread in metres
 HEAD21_FROM_Y, HEAD21_NECK_Y, HEAD21_NEAR = -0.10, (-0.34, -0.20), (0.24, 0.27)   # metres: over this height all of it; the fade down the neck; under that height only what lies this near the middle line (the discs stand further out)
-TD_ROBE_TOP_DOWN = 0.430                             # T-D: the robe's top edge, down from the crown's tips, of the height
+TD_ROBE_TOP_DOWN = 0.447                             # T-D: the robe's top edge, down from the crown's tips, of the height
 
 
 def ss(a, b, x):
@@ -1476,7 +1477,7 @@ else:
     _x19 = np.interp(_dz[_mb19], -0.054 + 0.006 * (np.arange(18) + 0.5), _xr19)
     log['mouth_shut_r19'] = {'vertices': int(_mb19.sum()), 'brought_forward': int((G[_mb19, 0] < _x19 - MOUTH_SHUT_DEPTH19).sum()), 'most_m': float((_x19 - MOUTH_SHUT_DEPTH19 - G[_mb19, 0]).max())}
     print('mouth_shut_r19', log['mouth_shut_r19'])
-    G[_mb19, 0] = np.maximum(G[_mb19, 0], _x19 - MOUTH_SHUT_DEPTH19 - 0.03 * ss(0.006, 0.013, np.abs(G[_mb19, 1] - LIP_LINE_Y)) - 0.03 * ss(0.036, 0.050, np.abs(_dz[_mb19])))   # only the pocket between the lips, not the lips' own fall nor the corners
+    G[_mb19, 0] = np.maximum(G[_mb19, 0], _x19 - MOUTH_SHUT_DEPTH19 - 0.03 * ss(0.006, 0.013, np.abs(G[_mb19, 1] - LIP_LINE_Y)) - 0.03 * ss(MOUTH21_POCKET[0], MOUTH21_POCKET[1], np.abs(_dz[_mb19])))   # only the pocket between the lips, not the lips' own fall nor the corners
     # the upper lip's lower edge stood 4 mm over the lips' line and the lower lip's top 6 mm under it, with a pocket between: the edges are drawn to the line
     _dy19 = G[:, 1] - (LIP_LINE_Y - 0.001)
     _wy19 = _fz * (1 - ss(MOUTH21_SHUT_TO[0], MOUTH21_SHUT_TO[1], np.abs(_dz)))
