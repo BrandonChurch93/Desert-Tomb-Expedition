@@ -328,8 +328,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_albedo.png",
       "kind": "map albedo",
-      "bytes": 2170361,
-      "sha256": "14f72c8216a3ed8fb771d8c14826603c72860057b5b21fd7f44cca063ce85629"
+      "bytes": 2378630,
+      "sha256": "f4707ccdc8ad1bc4268dc1db55ad1688ffb3c51d77a399e373def40a40cba090"
     },
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_normal.png",
