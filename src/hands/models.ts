@@ -369,13 +369,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // Narrow-footed teardrop belly with tall parting upper tongues matching T-A flame/head height ratio (R18 item 4)
+  // Compact rest CPU bounds keep unlit crate fit intact; FLAME_VERT uHeightScale stretches lit tongues to T-A height (R18 item 4)
   const outerSpecs: Array<[number, number, number, number, number, number, number, number]> = [
     // [radius, height, ox, oz, leanX, leanZ, phase, twist]
-    [0.0335, 0.530, 0.000, 0.000, -0.028, 0.006, 0.0, 0.85],   // central rounded belly & tall main tapering tongue
-    [0.0195, 0.450, -0.012, 0.004, -0.068, 0.010, 1.7, -1.15], // parting left tongue curving outward
-    [0.0185, 0.425, 0.012, 0.003, 0.038, -0.006, 3.2, 1.15],   // parting right tongue curving outward
-    [0.0180, 0.485, 0.001, -0.009, -0.036, -0.016, 4.7, -0.95],// tall rear wisp parting back-left
+    [0.0315, 0.255, 0.000, 0.000, -0.022, 0.006, 0.0, 0.85],   // central rounded belly & main tapering tongue
+    [0.0185, 0.215, -0.011, 0.004, -0.044, 0.008, 1.7, -1.15], // parting left tongue curving outward
+    [0.0175, 0.205, 0.011, 0.003, 0.024, -0.005, 3.2, 1.15],   // parting right tongue curving outward
+    [0.0170, 0.232, 0.001, -0.008, -0.024, -0.014, 4.7, -0.95],// tall rear wisp parting back-left
   ];
   const outerTongues = outerSpecs.map((s) =>
     createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]),
@@ -384,6 +384,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   const FLAME_VERT = /* glsl */ `
     uniform float uTimeS;
+    uniform float uHeightScale;
     varying float vH;
     varying float vPhase;
     varying vec3 vNormalV;
@@ -395,6 +396,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       vH = aHeight;
       vPhase = aPhase;
       vec3 p = position;
+      p.y *= uHeightScale;
       float lick = pow(max(aHeight, 0.0), 1.35);
       // Distinct per-tongue flicker speeds so tongues dance out of step
       float spd = 6.2 + fract(aPhase * 0.43) * 4.8;
@@ -473,6 +475,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
+      uHeightScale: { value: 2.08 },
       uColBase: { value: new THREE.Color('#fff3b0') },
       uColMid: { value: new THREE.Color('#ff7f16') },
       uColTip: { value: new THREE.Color('#c83c06') },
@@ -493,9 +496,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   // Hotter pale cream-gold inner core rising inside the flame root
   const coreSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.0180, 0.350, 0.000, 0.000, -0.026, 0.005, 0.3, 0.65],
-    [0.0130, 0.295, -0.008, 0.004, -0.038, 0.008, 2.2, -0.80],
-    [0.0126, 0.275, 0.008, -0.003, -0.018, -0.004, 3.8, 0.85],
+    [0.0170, 0.175, 0.000, 0.000, -0.018, 0.004, 0.3, 0.65],
+    [0.0124, 0.148, -0.007, 0.004, -0.025, 0.006, 2.2, -0.80],
+    [0.0120, 0.138, 0.007, -0.003, -0.010, -0.003, 3.8, 0.85],
   ];
   const coreTongues = coreSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 20, 20));
   const coreFlameGeo = mergeGeometries(coreTongues);
@@ -506,6 +509,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
+      uHeightScale: { value: 2.00 },
       uColBase: { value: new THREE.Color('#fffae0') },
       uColMid: { value: new THREE.Color('#ffbb38') },
       uColTip: { value: new THREE.Color('#e8620c') },
@@ -524,15 +528,15 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Thin rising curling smoke trail above the flame tip (1 draw call, T-A, R18 item 4)
+  // Thin rising curling smoke trail above the flame tip (1 draw call, T-A, R18 item 4; compact CPU bounds + GPU uHeightScale)
   const smokeSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.024, 0.265, -0.016, 0.003, -0.044, 0.008, 0.5, 2.4],
-    [0.019, 0.240, -0.006, -0.003, -0.028, -0.006, 2.4, -2.6],
-    [0.017, 0.220, -0.020, 0.005, -0.054, 0.005, 4.1, 2.8],
+    [0.022, 0.210, -0.014, 0.003, -0.036, 0.008, 0.5, 2.4],
+    [0.017, 0.195, -0.006, -0.003, -0.022, -0.006, 2.4, -2.6],
+    [0.015, 0.175, -0.018, 0.005, -0.046, 0.005, 4.1, 2.8],
   ];
   const smokeTongues = smokeSpecs.map((s) => {
     const g = createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 20, 24);
-    g.translate(0, 0.310, 0);
+    g.translate(0, 0.132, 0);
     return g;
   });
   const smokeGeo = mergeGeometries(smokeTongues);
@@ -560,7 +564,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
         gl_FragColor = vec4(col, a);
       }
     `,
-    uniforms: { uTimeS: { value: 0 } },
+    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 1.65 } },
     transparent: true,
     depthWrite: false,
     blending: THREE.NormalBlending,
@@ -626,6 +630,8 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   const flickerStream = hashString('hands.torch.flicker');
   const update = (timeSeconds: number, lit = true): void => {
     flameGroup.visible = lit;
+    if (!lit) flameGroup.scale.setScalar(0.001);
+    else if (flameGroup.scale.y < 0.01) flameGroup.scale.set(1, 1, 1);
     outerFlameMesh.visible = lit;
     coreFlameMesh.visible = lit;
     smokePlumeMesh.visible = lit;
