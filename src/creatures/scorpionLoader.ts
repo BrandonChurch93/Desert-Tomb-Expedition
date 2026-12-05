@@ -498,7 +498,7 @@ export async function loadScorpionHeroIntoRig(
     clearcoatRoughness: 0.45,
     sheen: 0.0,
     specularIntensity: 0.98,
-    specularColor: new THREE.Color(0xfff0e0),
+    specularColor: new THREE.Color(0xffffff),
     envMapIntensity: 1.05,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
@@ -524,16 +524,16 @@ export async function loadScorpionHeroIntoRig(
       power: number;
       rgb: readonly [number, number, number];
     }> = [
-      // Broad cool-ivory overhead-front vault bounce (broad satin highlight across domed carapace & palms)
-      { dx:  0.00, dy:  0.92, dz:  0.39, power: 5.5, rgb: [5.40, 4.95, 4.45] },
+      // Broad cool-neutral overhead-front vault bounce (broad satin highlight across domed carapace & palms)
+      { dx:  0.00, dy:  0.92, dz:  0.39, power: 5.5, rgb: [5.50, 5.45, 5.40] },
       // Focused warm-orange flank fire washes (warm orange rims along outer claws, legs & flanks)
-      { dx: -0.94, dy:  0.22, dz:  0.26, power: 9.5, rgb: [3.20, 1.35, 0.38] },
-      { dx: -0.91, dy:  0.28, dz: -0.31, power: 9.5, rgb: [2.80, 1.18, 0.34] },
-      { dx:  0.94, dy:  0.22, dz:  0.26, power: 9.5, rgb: [3.20, 1.35, 0.38] },
-      { dx:  0.91, dy:  0.28, dz: -0.31, power: 9.5, rgb: [2.80, 1.18, 0.34] },
+      { dx: -0.94, dy:  0.22, dz:  0.26, power: 9.5, rgb: [2.75, 1.48, 0.75] },
+      { dx: -0.91, dy:  0.28, dz: -0.31, power: 9.5, rgb: [2.45, 1.32, 0.68] },
+      { dx:  0.94, dy:  0.22, dz:  0.26, power: 9.5, rgb: [2.75, 1.48, 0.75] },
+      { dx:  0.91, dy:  0.28, dz: -0.31, power: 9.5, rgb: [2.45, 1.32, 0.68] },
       // Broad upper-rear warm rim washes (catches tail arch, carapace crown & knee tops)
-      { dx: -0.52, dy:  0.56, dz: -0.64, power: 8.0, rgb: [3.20, 1.48, 0.48] },
-      { dx:  0.52, dy:  0.56, dz: -0.64, power: 8.0, rgb: [3.20, 1.48, 0.48] },
+      { dx: -0.52, dy:  0.56, dz: -0.64, power: 8.0, rgb: [2.85, 1.72, 0.96] },
+      { dx:  0.52, dy:  0.56, dz: -0.64, power: 8.0, rgb: [2.85, 1.72, 0.96] },
     ];
 
     for (let y = 0; y < h; y++) {
@@ -549,9 +549,9 @@ export async function loadScorpionHeroIntoRig(
         const dz = sinPhi * Math.cos(theta);
 
         const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
-        let r = 0.075 * (1 - floorT) + 0.09 * floorT;
-        let g = 0.070 * (1 - floorT) + 0.06 * floorT;
-        let b = 0.068 * (1 - floorT) + 0.035 * floorT;
+        let r = 0.105 * (1 - floorT) + 0.110 * floorT;
+        let g = 0.105 * (1 - floorT) + 0.085 * floorT;
+        let b = 0.108 * (1 - floorT) + 0.065 * floorT;
 
         for (let i = 0; i < lobes.length; i++) {
           const lb = lobes[i];
