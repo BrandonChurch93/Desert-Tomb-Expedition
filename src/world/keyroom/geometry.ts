@@ -1051,9 +1051,10 @@ export function buildKeyroomGeometry(
     ];
     // look round 8 (S07: a cone in a bracket; the lead: the far one read as a black stick with a crossbar): a plain
     // bronze cone, wide at the head and drawn to a point, in two rings on arms from a narrow wall bar
-    const shaftR = (k: number): number => (0.01 + 0.05 * k) * s;
+    // look round 10 (the lead: a thick bracket; S07: a slim torch on a thin iron bracket)
+    const shaftR = (k: number): number => (0.008 + 0.03 * k) * s;
     const barY = (along(0.2)[1] + along(0.62)[1]) / 2;
-    const bar = new THREE.BoxGeometry(tx * 0.034 * s + (1 - tx) * 0.012, (along(0.62)[1] - along(0.2)[1]) + 0.1 * s, tz * 0.034 * s + (1 - tz) * 0.012);
+    const bar = new THREE.BoxGeometry(tx * 0.022 * s + (1 - tx) * 0.008, (along(0.62)[1] - along(0.2)[1]) + 0.1 * s, tz * 0.022 * s + (1 - tz) * 0.008);
     bracketParts.push({ geometry: bar, matrix: makeTransform(wallX + nx * 0.006, barY, wallZ + nz * 0.006) });
     for (const k of [0.2, 0.62]) {
       const c = along(k);
@@ -1061,18 +1062,18 @@ export function buildKeyroomGeometry(
       const band = strutMatrix(along(k - 0.018), along(k + 0.018));
       bracketParts.push({ geometry: new THREE.CylinderGeometry(r + 0.002, r, band.length, 10, 1), matrix: band.matrix });
       const arm = strutMatrix([wallX + nx * 0.008, c[1], wallZ + nz * 0.008], [c[0] - nx * r, c[1], c[2] - nz * r]);
-      bracketParts.push({ geometry: new THREE.BoxGeometry(0.022 * s, arm.length, 0.012 * s), matrix: arm.matrix });
+      bracketParts.push({ geometry: new THREE.BoxGeometry(0.013 * s, arm.length, 0.008 * s), matrix: arm.matrix });
     }
     // look round 9 (S07: a bracket with a cup): a cup round the cone's mouth
     {
       const cup = strutMatrix(along(0.9), along(1.03));
-      bracketParts.push({ geometry: new THREE.CylinderGeometry(shaftR(1.0) * 1.75, shaftR(1.0) * 1.05, cup.length, 12, 1, true), matrix: cup.matrix });
+      bracketParts.push({ geometry: new THREE.CylinderGeometry(shaftR(1.0) * 1.45, shaftR(1.0) * 1.05, cup.length, 12, 1, true), matrix: cup.matrix });
     }
     // the cone itself, bronze; the cloth-bound brand stands out of its mouth
     const cone = strutMatrix(foot, along(1.0));
     bracketParts.push({ geometry: new THREE.CylinderGeometry(shaftR(1.0), shaftR(0), cone.length, 12), matrix: cone.matrix });
     const brand = strutMatrix(along(0.97), [head[0], head[1] + 0.06 * s, head[2]]);
-    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.03 * s, 0.04 * s, brand.length, 9), matrix: brand.matrix });
+    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.022 * s, 0.03 * s, brand.length, 9), matrix: brand.matrix });
 
     // Dual-layer animated flame cones
     const coreGeo = createTorchPlumeGeometry(KEYROOM_LOOK.flameCore[0] * KEYROOM_LOOK.flameScale * fs, KEYROOM_LOOK.flameCore[1] * KEYROOM_LOOK.flameScale * fs);
