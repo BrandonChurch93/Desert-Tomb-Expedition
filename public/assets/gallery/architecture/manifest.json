@@ -10,8 +10,8 @@
     {
       "path": "public/assets/gallery/architecture/beam.glb",
       "kind": "model",
-      "bytes": 268940,
-      "sha256": "7f9b7ff13ecb4ef70a6e38596ae0c4f6cdbdffd0854cd56c59f20b466fc390e7"
+      "bytes": 278240,
+      "sha256": "146f0013b24e09415d5d31b0b37c4990c4e78c90ee704aeb4a19f1906d8193f4"
     },
     {
       "path": "public/assets/gallery/architecture/ceiling.glb",
@@ -40,8 +40,8 @@
     {
       "path": "public/assets/gallery/architecture/floor.glb",
       "kind": "model",
-      "bytes": 324508,
-      "sha256": "72a0584f359a2b4c5ff88a5903c95ec9220724d2f43b8d3a2cd06982bd2912f9"
+      "bytes": 325628,
+      "sha256": "eb2e368e679e3032efafd40243e53063373cd3c7a0ba659151120194db88d95d"
     },
     {
       "path": "public/assets/gallery/architecture/king1/fires_left2_king1.json",
@@ -346,20 +346,20 @@
     {
       "path": "public/assets/gallery/architecture/pillar.glb",
       "kind": "model",
-      "bytes": 227028,
-      "sha256": "23ed231f2ce63d1d2d7e8df737ad88692eb7a2a76ff84f65fdbb22903e99b6cc"
+      "bytes": 211364,
+      "sha256": "efb8226920fd43c343b030caf5a7bcd948cc1e445b90d01aa1047e96a011f283"
     },
     {
       "path": "public/assets/gallery/architecture/placement.json",
       "kind": "placement",
-      "bytes": 23181,
-      "sha256": "ea34655aaea6c9607dbfdd1cf59e4917227c0d980eef63fd16686d9dbe998e00"
+      "bytes": 23193,
+      "sha256": "03066774f3bc1e93f00cd3f373ba2745ca77a5ff3983ec0d023177bf659ba75f"
     },
     {
       "path": "public/assets/gallery/architecture/plinth.glb",
       "kind": "model",
-      "bytes": 37516,
-      "sha256": "63f3067a95cfa82a56f06ff62d8171f6a903aa9480058be90938b26bd699c0fd"
+      "bytes": 37392,
+      "sha256": "a2665dc048b40490058e2972d2140b12b20372413fc47e215cd181b52a2cef56"
     },
     {
       "path": "public/assets/gallery/architecture/plinth_broken.glb",
@@ -370,8 +370,8 @@
     {
       "path": "public/assets/gallery/architecture/sand.glb",
       "kind": "model",
-      "bytes": 582052,
-      "sha256": "3238904364031863640b7177e6d7d1fc6b98db1ba67f00d27abea6459e551786"
+      "bytes": 581912,
+      "sha256": "a09302b0850725e3f5f9318bd055af80fc02ee95d43f254447cb07382eabffa6"
     },
     {
       "path": "public/assets/gallery/architecture/torch.glb",
