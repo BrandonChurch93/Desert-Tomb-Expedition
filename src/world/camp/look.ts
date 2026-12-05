@@ -108,7 +108,7 @@ export const CAMP_LOOK = {
   // white block), broad rays that fan out over cliff, dunes and table (sheet 120 -> 170 m: the fan reaches 48.6 degrees)
   // round 13 (the lead: "no slanting rays cross the frame"): the shafts' own sheet is wider (it reaches 60 degrees from the
   // sun: over the cliffs and the tent), the shafts fewer, broader and stronger; the glow's and the haze's sheets stay
-  glare: { distanceM: 150, radiusM: 170, rayRadiusM: 260, color: '#ff8c40', strength: 1.0, rayCount: 44, rayStrength: 1.1, veil: 0.07, hazeColor: '#ecc794', hazeDistanceM: 80 },
+  glare: { distanceM: 150, radiusM: 170, rayRadiusM: 260, color: '#ff8c40', strength: 1.0, rayCount: 44, rayStrength: 1.1, veil: 0.07, hazeColor: '#e2ba84', hazeDistanceM: 80 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   // round 9: wider (softer shadow edges; S01's are soft)
   // round 11: clearer shadow edges (4.0 -> 2.2)
@@ -135,8 +135,9 @@ export const CAMP_LOOK = {
     opacity: 0.46,
     stepM: 0.68,
     // round 7: long soft prints
-    printLengthM: 0.3,
-    printWidthM: 0.12,
+    // round 14: a boot's length and breadth (heel and sole)
+    printLengthM: 0.31,
+    printWidthM: 0.125,
     scuffCount: 14,
   },
   /** The trodden map over the camp's own ground (part of the lit sand: its colour and its normal). */
@@ -461,7 +462,7 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
         )
         .replace('#include <lights_fragment_begin>', campSandLightsBegin());
     };
-    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v25';
+    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v26';
   }
   return m;
 }
@@ -719,14 +720,15 @@ export function createCampRedRockMaterial(
           // the camp's look: dusty sandstone, greyer than the paint
           rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * mix(vec3(1.08, 0.94, 0.86), vec3(1.04, 0.95, 0.93), uRockOpen), mix(0.18 * uRockDeep, 0.08, uRockOpen));
           // (round 13) faces the sun does not strike are duller than the lit ones (S01's rock in shade: chroma 24 to 26; ours 36)
-          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.95, 0.9), 0.3 * uRockOpen * (1.0 - campLit));
+          // (round 14) duller still (the left massif's chroma stood 9.3 over S01's, the right one's 8.1): 0.3 -> 0.74
+          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 0.95, 0.9), 0.74 * uRockOpen * (1.0 - campLit));
           {
             // (round 6, staged in the material) the left massif stands in the shade of the right one, darker and duller
             // (S01); faces that hang over are not lit from the sand below
             float campS = dot(campG, vec2(0.8192, -0.5736));
             float campLeftShade = uRockOpen * (1.0 - smoothstep(-22.0, -3.0, campS));
             // (round 13) deeper and duller (the left cliff's lit rock stood 8.3 over S01's, its chroma 4 over)
-            rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.05, 0.96, 0.92), 0.8 * campLeftShade);
+            rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.05, 0.96, 0.92), 0.88 * campLeftShade);
             rock *= 1.0 - 0.6 * campLeftShade;
             float campFarLeft = uRockOpen * (1.0 - smoothstep(-27.0, -13.0, campS));
             rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))), 0.12 * campFarLeft) * (1.0 - 0.16 * campFarLeft);
@@ -739,7 +741,8 @@ export function createCampRedRockMaterial(
             float campUnderSun = smoothstep(20.0, 27.0, campS2) * max(uRockOpen, uRockDeep);
             rock = mix(rock, rock * vec3(0.78, 0.62, 0.54), campUnderSun);
             // (round 9) the right massif's faces stand a little lighter (S01: median lightness 34 against our 27)
-            rock *= 1.0 + 0.28 * uRockOpen * smoothstep(3.0, 9.0, campS2);
+            // (round 14) less (the middle cliff's lit rock stood 9.0 over S01's): 0.28 -> 0.03
+            rock *= 1.0 + 0.03 * uRockOpen * smoothstep(3.0, 9.0, campS2);
             float campEdge = smoothstep(-0.05, 0.3, dot(normalize(vCampWorldN), uRockSun.xyz));
             rock += vec3(0.95, 0.5, 0.2) * 0.55 * campEdge * campUnderSun;
           }
@@ -762,7 +765,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v58' : 'camp_look_red_rock_v58');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v60' : 'camp_look_red_rock_v60');
   return m;
 }
 
@@ -812,7 +815,8 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         // (round 11) a smaller white core: the sky round it stays gold (S01: 244, 214, 170 beside the sun)
         float core = 4.0 * exp(-r * r * 1800.0) + 0.6 * exp(-r * 40.0);
         // (round 11) the halo falls off within the open sky: the sky is graded from the sun outward
-        float halo = 0.12 * exp(-r * 11.0) + 0.03 * fall;
+        // (round 14) fainter (the top quarter's p90 stood 6.7 over S01's): 0.12 -> 0.06, 0.03 -> 0.012
+        float halo = 0.06 * exp(-r * 11.0) + 0.012 * fall;
         float turn = a / 6.2832 + 0.5;
         float fine = floor(uRays * 2.3 + 0.5);
         // (round 5) wide soft shafts of unequal strength, each uneven along its length; they fall toward the sand and
@@ -839,7 +843,8 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         ray *= mix(0.5, 1.0, smoothstep(-0.05, 0.3, down)) * smoothstep(-0.45, -0.1, down);
         // the set shafts keep one strength along their length (over the cliffs by the sun they are no stronger than over the
         // tent), and end before the sheet's rim
-        sh *= 0.3 * (1.0 - smoothstep(0.6, 0.9, r)) * smoothstep(0.03, 0.12, rb);
+        // (round 14) they reach the tent's cloth (they faded out before it: 0.6..0.9 of the sheet -> 0.82..0.99)
+        sh *= 0.3 * (1.0 - smoothstep(0.82, 0.99, r)) * smoothstep(0.03, 0.12, rb);
         // the fan of shafts through the dust, and the lit dust between them (a veil that thins away from the sun)
         float rays = (ray * (0.5 * pow(1.0 - r, 1.4) + 0.3 * exp(-rb * 3.5)) * (1.0 - smoothstep(0.7, 1.0, r)) * smoothstep(0.02, 0.1, rb) + sh) * uRayStrength + uVeil * 1.25 * exp(-rb * 8.5) * max(0.0, 1.0 - rb)
           // (round 7) the sun's glow lies over the cliff's edge beside it (S01): a soft bloom in the near air
@@ -850,7 +855,8 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
           // the cliff's top beside the sun less (ours stood 11.7 over S01's there)
           // (round 13) the near cliff's edge by the sun is veiled: the bloom is stronger close by the sun, and the lit dust
           // below the sun is half as strong (the dunes at right middle stood 13.9 over S01's)
-          + (1.6 * exp(-rb * rb * 170.0) + 0.25 * exp(-rb * 10.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
+          // (round 14) 1.6 -> 2.0 close by the sun (the rock beside it is less lit now; its edge must stay veiled)
+          + (2.0 * exp(-rb * rb * 170.0) + 0.25 * exp(-rb * 10.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
           + 0.3 * exp(-rb * 9.5) * smoothstep(0.3, 0.9, down) * smoothstep(0.03, 0.1, rb);
         // (round 8) where rock hides the sun no bright disc lies over the rock: the near air's glow is ring-shaped there
         // (the sun's own core and halo are drawn behind the rock and show only in open sky)
@@ -1114,13 +1120,20 @@ export function createCampTroddenMap(seed: number): CampTroddenMap {
         if (d > 1.9) continue;
         // a dent with soft walls, the sand pushed up unevenly behind it; no ruled rim
         // (round 13) a tighter dent and less sand pushed up behind it: a print the size of a boot, not a blot
-        const dent = -Math.exp(-d * d * 2.2);
-        const push = 0.25 * Math.exp(-((a + 1.25) * (a + 1.25)) * 3.0 - b * b * 1.2);
-        // (round 4) the sand pressed out stands as a low soft rim all round the dent: it catches the low sun
-        const rim = 0.14 * Math.exp(-(d - 1.25) * (d - 1.25) * 4.0);
+        // (round 14) a boot's print: a broad sole before and a round heel behind it, a low waist between them, both
+        // flat-floored with soft walls; the sand pressed out stands as one soft rim round the whole print, and the
+        // floor lies in its own shade
+        const sole = Math.hypot((a - 0.3) / 0.68, b / 1.0);
+        const heel = Math.hypot((a + 0.7) / 0.36, b / 0.74);
+        const fl = (q: number): number => { const tt = Math.min(1, Math.max(0, (q - 0.55) / 0.6)); return 1 - tt * tt * (3 - 2 * tt); };
+        const inS = fl(sole);
+        const inH = 0.9 * fl(heel);
+        const dent = -Math.max(inS, inH);
+        const q = Math.min(sole, heel);
+        const push = 0.12 * Math.exp(-((a + 1.35) * (a + 1.35)) * 3.0 - b * b * 1.2);
+        const rim = 0.22 * Math.exp(-(q - 1.3) * (q - 1.3) * 5.0);
         h[zi * size + xi] += depth * (dent + push + rim);
-        // round 7: a print by itself hardly darkens (single dark prints read as scattered pebbles)
-        dark[zi * size + xi] = Math.max(dark[zi * size + xi], 0.14 * Math.exp(-d * d * 1.0));
+        dark[zi * size + xi] = Math.max(dark[zi * size + xi], 0.3 * Math.max(inS, inH));
       }
     }
   };
@@ -1205,14 +1218,15 @@ export function createCampTroddenMap(seed: number): CampTroddenMap {
       // (round 6) the paths: churned sand along them, and their own darker tone
       const path = band[j * size + i];
       if (path > 0) {
-        const lumpP = 0.6 * (tileFbm(i / size, j / size, 260, seed + 313) - 0.5) + 0.4 * (tileNoise((i / size) * 460, (j / size) * 460, 460, seed + 317) - 0.5);
+        const lumpP = 0.8 * (tileFbm(i / size, j / size, 100, seed + 313) - 0.5) + 0.2 * (tileNoise((i / size) * 170, (j / size) * 170, 170, seed + 317) - 0.5);
         h[j * size + i] += T.pathChurnM * path * lumpP * 2;
         dark[j * size + i] = Math.max(dark[j * size + i], 0.45 * path);
       }
       if (zone <= 0) continue;
       const zz = zone * zone * (3 - 2 * zone);
       // small lumps (a hand to a foot across), not broad swells: at a low sun broad swells read as cast shade
-      const lump = 0.6 * (tileFbm(i / size, j / size, 230, seed + 301) - 0.5) + 0.4 * (tileNoise((i / size) * 420, (j / size) * 420, 420, seed + 307) - 0.5);
+      // (round 14) no lumps of the map's own cell size (they drew as dark square speckle at the shade's edge by the crate)
+      const lump = 0.8 * (tileFbm(i / size, j / size, 90, seed + 301) - 0.5) + 0.2 * (tileNoise((i / size) * 160, (j / size) * 160, 160, seed + 307) - 0.5);
       h[j * size + i] += T.churnM * zz * lump * 2;
       dark[j * size + i] = Math.max(dark[j * size + i], 0.12 * zz);
     }

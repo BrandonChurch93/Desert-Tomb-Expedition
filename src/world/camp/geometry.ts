@@ -761,7 +761,8 @@ export function buildCratesAndCansGeometry(
     const rimH = 0;
     // round 12: three boards to a side with open gaps a finger wide between them (two broad boards with a hair seam
     // read as one dark panel), each board a little out of true
-    const seam = 0.02;
+    // round 14: close boards (S01's stand close; through 2 cm gaps and the boards' warp the straw showed in wide slots)
+    const seam = 0.008;
     const NB = 3;
     // Bottom floor planks
     woodParts.push({
@@ -838,8 +839,9 @@ export function buildCratesAndCansGeometry(
     const inD = d - 2 * (inset + wallT) - 0.01;
     strawParts.push({
       // round 13: the packed bed lies low (its top 0.27 m under the rim)
-      geometry: new THREE.BoxGeometry(inW, 0.2, inD),
-      matrix: toWorld(makeTransform(0, -h * 0.5 + 0.03 + 0.1, 0)),
+      // round 14: lower still (0.2 -> 0.14 m high)
+      geometry: new THREE.BoxGeometry(inW, 0.14, inD),
+      matrix: toWorld(makeTransform(0, -h * 0.5 + 0.03 + 0.07, 0)),
     });
     // the bed: low under the tools, heaped toward the boards up to the rim
     const bedTop = (ux: number, uz: number): number => {
@@ -849,26 +851,36 @@ export function buildCratesAndCansGeometry(
       // in src/hands/tools.ts); the heap's top lies just under the disc's back
       const hx = (ux * inW) / 2;
       const hz = (uz * inD) / 2;
-      // (round 13) a broad low pile (the narrow heap stood as a cone under the disc)
-      const hr = Math.hypot((hx - 0.3) / 0.3, (hz + 0.17) / 0.25);
-      // round 13 (the lead: "a full yellow mat up to the rim"): loose and low. The straw lies 0.2 m under the rim and no
-      // higher along the boards, so that the inner walls show; it is heaped only where a tool lies on it: under the
-      // torch and the pry bar at the left end (they lie aslant from that end's rim, src/hands/tools.ts) and under the disc
-      const base = -0.045 + 0.012 * edge;
-      // beside the disc the pile stays under the rim (0.25): only under the disc itself does it rise to the disc's back
-      const heapCap = 0.2 - sUp - base + 0.22 * Math.max(0, 1 - Math.abs(hx - 0.3) / 0.14);
-      const heap = hr < 1 ? Math.min(heapCap, (0.3 + (-0.17 - hz) * 0.7 - 0.05 - base) * (1 - hr * hr)) : 0;
-      const seg = (ax: number, az: number, bx: number, bz: number, ya: number, yb: number, rad: number): number => {
-        const t = Math.max(0, Math.min(1, ((hx - ax) * (bx - ax) + (hz - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
-        const dd = Math.hypot(hx - ax - t * (bx - ax), hz - az - t * (bz - az)) / rad;
-        return dd < 1 ? (ya + (yb - ya) * t - sUp - base) * (1 - dd * dd) ** 2 : 0;
+      // round 13 (the lead: "a full yellow mat up to the rim"): loose and low, so that the inner walls show.
+      // round 14 (no smooth mound; the box reads deep from the walk's view too): the loose straw lies 0.28 m under the rim.
+      // It is banked only against the far board, under the disc and the torch's butt (the disc lies tipped 35 degrees on
+      // the bank's face, src/hands/tools.ts), and against the left end under the pry bar's inner end: straw pushed up
+      // against the boards, with sloping faces, not heaps standing free.
+      const base = -0.105 + 0.012 * edge;
+      const farWall = -inD / 2;
+      const sstep = (e0: number, e1: number, v: number): number => {
+        const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
       };
-      const under = Math.max(seg(-0.6, 0.02, -0.05, -0.26, 0.165, 0.2, 0.25), seg(-0.68, 0.22, -0.46, 0.1, 0.17, 0.195, 0.23));
-      return sUp + Math.max(0, heap, under) + base + 0.011 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1) + 0.009 * Math.sin(ux * 23.0 + 1.7) * Math.sin(uz * 17.0 + 0.6) + 0.006 * Math.sin(ux * 41.0 - uz * 29.0);
+      // the bank against the far board: its face rises at the disc's own tilt to the disc's back, steeper before it
+      const faceY = hz < -0.05 ? 0.25 + (-0.17 - hz) * 0.7 : 0.166 - (hz + 0.05) * 1.25;
+      const capY = 0.2 + 0.22 * Math.max(0, 1 - Math.abs(hx - 0.3) / 0.14);
+      // (only under the disc: between it and the left end the bed lies low and the far board's inner face shows)
+      const alongFar = sstep(0.06, 0.2, hx) * (1 - sstep(0.44, 0.58, hx));
+      const bankFar = hz > farWall - 0.01 ? (Math.min(capY, faceY) - sUp - base) * alongFar : 0;
+      // the bank against the left end
+      const faceL = hx < -0.46 ? 0.19 : 0.19 - (hx + 0.46) * 1.25;
+      const alongLeft = sstep(-0.1, 0.02, hz) * (1 - sstep(0.24, 0.34, hz));
+      const bankLeft = (faceL - sUp - base) * alongLeft;
+      const up = Math.max(0, bankFar, bankLeft);
+      // a bank is tufted, not smooth
+      const tuft = 0.03 * Math.min(1, up / 0.08) * (Math.sin(ux * 37.0 + uz * 11.0) * Math.sin(uz * 19.0 - ux * 13.0) + 0.6 * Math.sin(ux * 61.0 - uz * 23.0));
+      return sUp + up + tuft + base + 0.011 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1) + 0.009 * Math.sin(ux * 23.0 + 1.7) * Math.sin(uz * 17.0 + 0.6) + 0.006 * Math.sin(ux * 41.0 - uz * 29.0);
     };
     {
-      const nx = 44;
-      const nz = 24;
+      // round 14: 44 x 24 -> 60 x 32 (the banks' tufts)
+      const nx = 60;
+      const nz = 32;
       const bed = new THREE.PlaneGeometry(inW, inD, nx, nz);
       bed.rotateX(-Math.PI / 2);
       const bp = bed.getAttribute('position');
@@ -893,9 +905,18 @@ export function buildCratesAndCansGeometry(
     };
     // round 7, to S01: golden straw in clumps. Each clump is a sheaf of stalks lying nearly one way, thicker than
     // round 6's hairs; the clumps lie every way over the bed, under and between the tools.
-    for (let c = 0; c < 56; c++) {
-      const cxs = stream.range(-1, 1);
-      const czs = stream.range(-1, 1);
+    for (let c = 0; c < 70; c++) {
+      // round 14: half of the clumps lie on the two banks (they read as piled stalks)
+      const onHeap = c % 2 === 0;
+      const hc = [
+        [0.3, -0.12],
+        [0.22, -0.18],
+        [0.45, -0.1],
+        [-0.52, 0.12],
+        [0.36, -0.03],
+      ][c % 5];
+      const cxs = onHeap ? Math.max(-1, Math.min(1, (hc[0] + stream.range(-0.14, 0.14)) / (inW * 0.5))) : stream.range(-1, 1);
+      const czs = onHeap ? Math.max(-1, Math.min(1, (hc[1] + stream.range(-0.12, 0.12)) / (inD * 0.5))) : stream.range(-1, 1);
       const yaw0 = stream.range(0, Math.PI);
       const n = 7 + Math.floor(stream.range(0, 8));
       const edge = Math.pow(Math.max(Math.abs(cxs), Math.abs(czs)), 2.6);

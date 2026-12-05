@@ -449,7 +449,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     }
   }
   // Round 6: joints, uneven beds and blocks (see CAMP_CLIFF_FORM). Returns [out of the wall (m), the block's shade, how deep in a joint (0..1)].
-  const breakup = (sAbs: number, hy: number, salt: number): [number, number, number] => {
+  const breakup = (sAbs: number, hy: number, salt: number): [number, number, number, number] => {
     const jx = sAbs / C.jointEveryM + 1.15 * vnoise(sAbs * 0.21, 4.7, seed + 111 + salt) + 0.34 * (vnoise(hy * 0.19, sAbs * 0.05, seed + 112 + salt) - 0.5);
     const ci = Math.floor(jx);
     const fx = jx - ci;
@@ -477,17 +477,24 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     if (fallen) out -= C.fallenBackM * (0.5 + hb(5));
     const dj = Math.min(fx, 1 - fx) * C.jointEveryM;
     const db = Math.min(fyf, 1 - fyf) * thick;
-    const inJoint = 1 - sstep(0, C.jointHalfWidthM, dj);
-    // round 7: a joint opens and closes as it rises (no joint runs the wall's whole height at one depth)
+    // round 14 (the blocks read regular): cracks of unequal kind. Three in ten are hairlines, two in ten open clefts twice as
+    // wide and deep, so that the wall parts into buttresses of unequal width
     const jn = ci + (fx > 0.5 ? 1 : 0);
+    const jKind = h2(jn, 11, seed + 151 + salt);
+    const jWide = jKind > 0.8 ? 2.3 : 1;
+    const jDeep = jKind < 0.3 ? 0.2 : jKind > 0.8 ? 2.4 : 1;
+    const inJoint = 1 - sstep(0, C.jointHalfWidthM * jWide, dj);
+    // round 7: a joint opens and closes as it rises (no joint runs the wall's whole height at one depth)
     const jOpen = sstep(0.18, 0.42, vnoise(hy * 0.16 + jn * 3.7, jn * 1.3, seed + 137 + salt));
     const inJointNow = inJoint * jOpen;
-    out -= C.jointCutM * (0.35 + 0.65 * h2(jn, 7, seed + 117 + salt)) * inJointNow;
+    out -= C.jointCutM * jDeep * (0.35 + 0.65 * h2(jn, 7, seed + 117 + salt)) * inJointNow;
     const inParting = 1 - sstep(0, C.partingHalfM, db);
     out -= C.partingCutM * (0.4 + 0.6 * h2(ci * 57 + bi + (fyf > 0.5 ? 1 : 0), 8, seed + 117 + salt)) * inParting;
     // round 7: the level strata (the same layers on both massifs: salt is not used)
     {
       const yy = hy + 0.7 * (vnoise(sAbs * 0.07, 2.2, seed + 131) - 0.5);
+      const massive = h2(ci, 31, seed + 152 + salt) < 0.42;
+      const thinShare = massive ? 0.25 : 1;
       let li = 0;
       while (li + 2 < bedEdges.length && yy >= bedEdges[li + 1]) li++;
       const l0 = bedEdges[li];
@@ -497,22 +504,25 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       // round 8: a layer stands out or back by its own measure and runs into its neighbours over `strataBlendM`
       // round 13: by its own measure in each column between two cracks (a bed is broken at every crack into blocks; before,
       // its measure changed smoothly along the wall and the beds ran unbroken); a thick bed stands proud as a cliff band
+      // round 14: unequal columns. About four in ten are massive: their thin beds barely step (a plain buttress face with
+      // fine partings) and the column stands proud; in the others the beds step as before. A thick bed stands proud or back
+      // by its own measure in each column (before, it ran the whole wall as one proud band)
       const layer = (k: number): number =>
         bedEdges[k + 1] - bedEdges[k] > C.strataThinM[1]
-          ? 0.34 + 0.3 * (h2(ci * 71 + k, 24, seed + 135) - 0.5)
-          : C.strataOutM * (h2(k, 23, seed + 134) - 0.5) * 2 * (0.45 + 0.8 * h2(ci * 71 + k, 24, seed + 135)) +
-            (h2(k, 22, seed + 133) < 1 / C.ledgeEvery ? C.ledgeOutM * Math.max(0, 2.2 * vnoise(sAbs * 0.2, k * 1.3, seed + 136) - 0.6) * (0.5 + 0.9 * h2(ci * 37 + k, 25, seed + 136)) : 0);
+          ? 0.16 + 0.8 * (h2(ci * 71 + k, 24, seed + 135) - 0.5)
+          : thinShare * C.strataOutM * (h2(k, 23, seed + 134) - 0.5) * 2 * (0.45 + 0.8 * h2(ci * 71 + k, 24, seed + 135)) +
+            (h2(k, 22, seed + 133) < 1 / C.ledgeEvery ? thinShare * C.ledgeOutM * Math.max(0, 2.2 * vnoise(sAbs * 0.2, k * 1.3, seed + 136) - 0.6) * (0.5 + 0.9 * h2(ci * 37 + k, 25, seed + 136)) : 0);
       const e = Math.min(0.5, C.strataBlendM / (l1 - l0));
-      let lv = layer(li);
+      let lv = layer(li) + (massive ? 0.45 : 0);
       if (f < e && li > 0) lv += (0.5 * (layer(li - 1) + lv) - lv) * (1 - sstep(0, e, f));
       else if (f > 1 - e) lv += (0.5 * (layer(li + 1) + lv) - lv) * (1 - sstep(0, e, 1 - f));
       out += lv;
       // round 13: a thin bed's partings notch less (every thin bed drew as a ring round its column)
-      out -= C.strataNotchM * (l1 - l0 > C.strataThinM[1] ? 1 : 0.5) * (1 - sstep(0, C.strataBlendM, dEdge));
+      out -= C.strataNotchM * (l1 - l0 > C.strataThinM[1] ? 1 : massive ? 0.3 : 0.5) * (1 - sstep(0, C.strataBlendM, dEdge));
     }
     out += C.skinM[0] * (vnoise(sAbs * 0.55 + 3.1, hy * 0.4, seed + 118 + salt) - 0.5) * 2 + C.skinM[1] * (vnoise(sAbs * 5.3, hy * 4.7, seed + 119 + salt) - 0.5) * 2;
     // joints, partings and the pockets of fallen blocks lie in shade
-    return [out, hb(6), Math.max(inJointNow, 0.75 * inParting * (C.partingCutM > 0 ? 1 : 0), fallen ? 0.45 : 0)];
+    return [out, hb(6), Math.max(inJointNow, 0.75 * inParting * (C.partingCutM > 0 ? 1 : 0), fallen ? 0.45 : 0), ci];
   };
 
   // Round 5: the wall breaks into flat faces. Each point takes the nearest of a field of scattered seeds; a seed's
@@ -589,7 +599,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       let best = 0;
       let bestOpen = 0;
       let tone = 0.35;
-      const [brkOut, brkTone, inJoint] = breakup(sAbs, hy, side > 0 ? 5 : 0);
+      const [brkOut, brkTone, inJoint, brkCol] = breakup(sAbs, hy, side > 0 ? 5 : 0);
       const blockTone = 0.45 * (brkTone - 0.5);
       for (const list of ranks) {
         for (const t of list) {
@@ -664,7 +674,10 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       const ML = side < 0 ? C.mainLedgesLeftM : C.mainLedgesRightM;
       for (let k = 0; k < ML.length; k++) {
         const H = ML[k] + 0.55 * (vnoise(sAbs * 0.16, k * 3.3 + side, seed + 205) - 0.5);
-        led += (k % 2 === 0 ? -1 : 1) * C.mainLedgeStepM * (0.6 + 0.8 * h2(k, side + 7, seed + 206)) * sstep(H, H + 0.1, hy);
+        // round 14: a large ledge is broken at the cracks: each column takes its own share of the step (0.15 to 1.25) and its
+        // own height (up to 0.5 m higher or lower), so that no ledge runs the wall's length as one shelf
+        const Hc = H + 1.0 * (h2(brkCol * 13 + k, side + 9, seed + 207) - 0.5);
+        led += (k % 2 === 0 ? -1 : 1) * C.mainLedgeStepM * (0.6 + 0.8 * h2(k, side + 7, seed + 206)) * (0.15 + 1.1 * h2(brkCol * 29 + k, side + 8, seed + 208)) * sstep(Hc, Hc + 0.1, hy);
       }
       let cut = 0;
       const MF = side < 0 ? C.mainFissuresLeftM : C.mainFissuresRightM;
@@ -1101,7 +1114,8 @@ export const CAMP_TENT_CLOTH = {
   seamProudM: 0.003,
   weaveTilePerM: 0.42,
   /** where the pulled-aside door flap is tied in a bunch (tent's own frame: x across the gable, y up, z out of the door) */
-  tieAt: [1.02, -0.38, 0.12] as const,
+  // round 14: tied 0.33 m higher (from camp.fit the tie lay hidden behind the stacked crates; S01's flap is tied at mid height)
+  tieAt: [1.02, -0.05, 0.12] as const,
 } as const;
 
 /**
@@ -1267,8 +1281,20 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     const y = tie[1] + (-halfH - 0.02 - tie[1]) * v;
     const z = halfD + tie[2] - 0.04 + Math.cos(a) * r * 0.75;
     // (round 13) the cord that ties the flap back: a dark band round the bunch's neck
-    curtainShade.push(v < 0.16 ? 0.3 : 1 - 0.36 * (0.5 - 0.5 * wave));
+    curtainShade.push(v < 0.08 ? 0.45 : 1 - 0.36 * (0.5 - 0.5 * wave));
     return [x, y, z];
+  });
+  // round 14: the cord itself, as form: a dark band of rope wound round the bunch's neck (it stood only as a darker
+  // stretch of the cloth and did not show), and its two ends hanging down the bunch
+  grid(16, 2, (u, v) => {
+    const a = (u - 0.5) * Math.PI * 1.6;
+    const rc = 0.17;
+    curtainShade.push(0.2);
+    return [tie[0] + Math.sin(a) * rc, tie[1] - 0.015 - 0.07 * v, halfD + tie[2] - 0.04 + Math.cos(a) * rc * 0.78];
+  });
+  grid(2, 4, (u, v) => {
+    curtainShade.push(0.2);
+    return [tie[0] - 0.02 + 0.035 * u + 0.03 * v, tie[1] - 0.08 - 0.3 * v, halfD + tie[2] - 0.04 + 0.17 * 0.78 + 0.012 - 0.05 * v];
   });
   // the rest of the right flap that stays hanging from the eave corner outside the tie
   grid(6, 10, (u, v) => {
