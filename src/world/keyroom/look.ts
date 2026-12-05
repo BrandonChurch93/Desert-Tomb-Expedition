@@ -28,7 +28,7 @@ export const KEYROOM_LOOK = {
   // look round 8 (S07: the pedestal's top the brightest stone; measured 48 against a wall patch of 91): a larger fire
   // body and a gentler fall, so the stone beside a fire stands less far above the stone a few steps off
   // look round 10 (the lead: one even tan; S07: a dark room lit by two torches, a fast falloff): a steeper fall, a smaller fire body, less thrown back
-  torchLift: 11.5,
+  torchLift: 12.3,
   patinaMetalness: 0.22,
   patinaRoughness: 0.62,
   /** Cool grey-tan over the Blender-made ochre stone (the far wall's face toward the gallery only, since round 5). */
@@ -43,11 +43,11 @@ export const KEYROOM_LOOK = {
     // look round 6 (the lead: flat and pinkish; S07: sandstone): less blue and green in every one; none is raised
     // look round 9 (the lead: flat brown; S07: pale warm sandstone)
     // look round 12 (the lead: clean beige; S07: darker ochre-brown, stained and sooty; a dark dusty floor)
-    wall: [0.275, 0.205, 0.128],
+    wall: [0.262, 0.207, 0.15],
     // look round 7 (S07: the floor dark brown under the pale block)
-    floor: [0.03, 0.0225, 0.0155],
-    shelf: [0.19, 0.14, 0.085],
-    slab: [0.25, 0.195, 0.138],
+    floor: [0.028, 0.0228, 0.018],
+    shelf: [0.18, 0.14, 0.1],
+    slab: [0.24, 0.197, 0.152],
     // look round 7 (S07: a pale block with a light top; a dark doorway recess)
     // look round 9 (the lead: pale yellow, no texture; S07: the walls' own sandstone, rough)
     // look round 10 (S07: the pedestal's top the palest stone, L 73.5 by code; ours 43)
@@ -803,7 +803,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn68';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn70';
   material.needsUpdate = true;
 }
 

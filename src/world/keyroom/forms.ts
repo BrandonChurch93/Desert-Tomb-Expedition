@@ -104,7 +104,7 @@ export const KEYROOM_FORMS = {
    */
   // look round 12 (the lead: bright and even; S07: the niche wall in shade, warm light on what faces a flame): the far
   // wall's small torch throws less on the niche wall, the right wall's large torch more
-  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 0.6] as readonly number[], lightShare: [2.3, 0.95] as readonly number[] },
+  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 0.6] as readonly number[], lightShare: [2.5, 0.95] as readonly number[] },
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its
