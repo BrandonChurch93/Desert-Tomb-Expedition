@@ -22,7 +22,7 @@
     0.27
   ],
   "lightReachM": 10.0,
-  "kingsInBake": "All 8 king GLBs (bay1/king_left1.glb + kings/king2..8.glb) + King 3 rubble + sculpted pillar.glb break-out",
+  "kingsInBake": "All 16 kings placed by code from world/layout.json across both rows (left 1..8, right 1..8) + King 3 rubble + sculpted pillar.glb; SandBake visible_shadow=False",
   "layers": [
     {
       "id": "torch_left_2",
@@ -36,10 +36,10 @@
       "file": "pack_0.png",
       "channel": 0,
       "range": 12.0,
-      "mean": 0.042077,
-      "litShare": 0.2926,
-      "peakBeforeClip": 445.71,
-      "bakeSeconds": 91.0
+      "mean": 0.039796,
+      "litShare": 0.2873,
+      "peakBeforeClip": 456.917,
+      "bakeSeconds": 91.4
     },
     {
       "id": "torch_left_3",
@@ -53,10 +53,10 @@
       "file": "pack_0.png",
       "channel": 1,
       "range": 12.0,
-      "mean": 0.034305,
-      "litShare": 0.2905,
-      "peakBeforeClip": 424.551,
-      "bakeSeconds": 93.7
+      "mean": 0.034545,
+      "litShare": 0.2936,
+      "peakBeforeClip": 424.294,
+      "bakeSeconds": 91.8
     },
     {
       "id": "torch_left_4",
@@ -70,10 +70,10 @@
       "file": "pack_0.png",
       "channel": 2,
       "range": 12.0,
-      "mean": 0.034601,
-      "litShare": 0.2956,
-      "peakBeforeClip": 424.637,
-      "bakeSeconds": 92.0
+      "mean": 0.035276,
+      "litShare": 0.3169,
+      "peakBeforeClip": 425.421,
+      "bakeSeconds": 90.0
     },
     {
       "id": "torch_left_5",
@@ -87,10 +87,10 @@
       "file": "pack_1.png",
       "channel": 2,
       "range": 12.0,
-      "mean": 0.037343,
-      "litShare": 0.2957,
-      "peakBeforeClip": 425.889,
-      "bakeSeconds": 94.3
+      "mean": 0.037366,
+      "litShare": 0.3158,
+      "peakBeforeClip": 426.902,
+      "bakeSeconds": 89.1
     },
     {
       "id": "torch_left_6",
@@ -104,10 +104,10 @@
       "file": "pack_2.png",
       "channel": 0,
       "range": 12.0,
-      "mean": 0.036097,
-      "litShare": 0.295,
-      "peakBeforeClip": 427.664,
-      "bakeSeconds": 94.6
+      "mean": 0.034801,
+      "litShare": 0.3128,
+      "peakBeforeClip": 427.759,
+      "bakeSeconds": 87.9
     },
     {
       "id": "torch_left_7",
@@ -121,10 +121,10 @@
       "file": "pack_2.png",
       "channel": 1,
       "range": 12.0,
-      "mean": 0.037358,
-      "litShare": 0.2938,
-      "peakBeforeClip": 428.248,
-      "bakeSeconds": 91.8
+      "mean": 0.034781,
+      "litShare": 0.3095,
+      "peakBeforeClip": 428.544,
+      "bakeSeconds": 87.8
     },
     {
       "id": "torch_left_8",
@@ -138,10 +138,10 @@
       "file": "pack_3.png",
       "channel": 0,
       "range": 12.0,
-      "mean": 0.038886,
-      "litShare": 0.2903,
-      "peakBeforeClip": 423.768,
-      "bakeSeconds": 91.6
+      "mean": 0.036732,
+      "litShare": 0.2989,
+      "peakBeforeClip": 423.066,
+      "bakeSeconds": 88.3
     },
     {
       "id": "torch_left_9",
@@ -155,10 +155,10 @@
       "file": "pack_3.png",
       "channel": 1,
       "range": 12.0,
-      "mean": 0.036598,
-      "litShare": 0.2849,
-      "peakBeforeClip": 423.573,
-      "bakeSeconds": 91.7
+      "mean": 0.036413,
+      "litShare": 0.2891,
+      "peakBeforeClip": 423.544,
+      "bakeSeconds": 86.9
     },
     {
       "id": "torch_right_2",
@@ -172,10 +172,10 @@
       "file": "pack_0.png",
       "channel": 3,
       "range": 12.0,
-      "mean": 0.041947,
-      "litShare": 0.2945,
-      "peakBeforeClip": 413.123,
-      "bakeSeconds": 88.7
+      "mean": 0.039777,
+      "litShare": 0.2899,
+      "peakBeforeClip": 435.333,
+      "bakeSeconds": 91.5
     },
     {
       "id": "torch_right_3",
@@ -189,10 +189,10 @@
       "file": "pack_1.png",
       "channel": 0,
       "range": 12.0,
-      "mean": 0.035868,
-      "litShare": 0.2967,
-      "peakBeforeClip": 425.672,
-      "bakeSeconds": 91.0
+      "mean": 0.03369,
+      "litShare": 0.3075,
+      "peakBeforeClip": 425.806,
+      "bakeSeconds": 87.8
     },
     {
       "id": "torch_right_4",
@@ -206,10 +206,10 @@
       "file": "pack_1.png",
       "channel": 1,
       "range": 12.0,
-      "mean": 0.036476,
-      "litShare": 0.2978,
-      "peakBeforeClip": 412.147,
-      "bakeSeconds": 89.4
+      "mean": 0.03454,
+      "litShare": 0.3171,
+      "peakBeforeClip": 412.717,
+      "bakeSeconds": 87.8
     },
     {
       "id": "torch_right_5",
@@ -223,10 +223,10 @@
       "file": "pack_1.png",
       "channel": 3,
       "range": 12.0,
-      "mean": 0.039814,
-      "litShare": 0.2976,
-      "peakBeforeClip": 412.386,
-      "bakeSeconds": 91.2
+      "mean": 0.037715,
+      "litShare": 0.3154,
+      "peakBeforeClip": 412.327,
+      "bakeSeconds": 86.6
     },
     {
       "id": "torch_right_6",
@@ -240,10 +240,10 @@
       "file": "pack_2.png",
       "channel": 2,
       "range": 12.0,
-      "mean": 0.036604,
-      "litShare": 0.2964,
-      "peakBeforeClip": 428.205,
-      "bakeSeconds": 89.3
+      "mean": 0.033973,
+      "litShare": 0.3111,
+      "peakBeforeClip": 428.531,
+      "bakeSeconds": 87.4
     },
     {
       "id": "torch_right_7",
@@ -257,10 +257,10 @@
       "file": "pack_2.png",
       "channel": 3,
       "range": 12.0,
-      "mean": 0.036776,
-      "litShare": 0.2939,
-      "peakBeforeClip": 431.997,
-      "bakeSeconds": 90.4
+      "mean": 0.034291,
+      "litShare": 0.3039,
+      "peakBeforeClip": 432.102,
+      "bakeSeconds": 89.3
     },
     {
       "id": "torch_right_8",
@@ -274,10 +274,10 @@
       "file": "pack_3.png",
       "channel": 2,
       "range": 12.0,
-      "mean": 0.039098,
-      "litShare": 0.2903,
-      "peakBeforeClip": 421.3,
-      "bakeSeconds": 91.2
+      "mean": 0.036307,
+      "litShare": 0.2931,
+      "peakBeforeClip": 420.981,
+      "bakeSeconds": 89.3
     },
     {
       "id": "torch_right_9",
@@ -291,10 +291,10 @@
       "file": "pack_3.png",
       "channel": 3,
       "range": 12.0,
-      "mean": 0.036619,
-      "litShare": 0.2846,
-      "peakBeforeClip": 431.147,
-      "bakeSeconds": 88.5
+      "mean": 0.036036,
+      "litShare": 0.2852,
+      "peakBeforeClip": 431.214,
+      "bakeSeconds": 88.2
     }
   ],
   "denoiser": "OpenImageDenoise (Blender 4.5.17 LTS compositor HDR)"
