@@ -211,12 +211,12 @@ function createFootDustTexture(): THREE.DataTexture {
 
 function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat: THREE.MeshLambertMaterial; tex: THREE.DataTexture } {
   // Single-draw-call merged floor contact shade + tall dense warm-lit desert-sand foot dust plumes (1 draw call, total 35 / 35):
-  // - Synchronized with ScorpionRig Round 6 (adbb1fd4) restFootXMag/restFootZ ([1.32, 1.98, 2.66, 3.62], [1.62, 1.04, 0.38, -0.34]).
+  // - Synchronized with ScorpionRig Round 6 (r6_c9) restFootXMag/restFootZ ([1.92, 2.76, 3.58, 4.28], [1.52, 0.88, 0.18, -0.34]).
   const footZones: ReadonlyArray<readonly [number, number]> = [
-    [-1.32,  1.62], [1.32,  1.62],
-    [-1.98,  1.04], [1.98,  1.04],
-    [-2.66,  0.38], [2.66,  0.38],
-    [-3.62, -0.34], [3.62, -0.34],
+    [-1.92,  1.52], [1.92,  1.52],
+    [-2.76,  0.88], [2.76,  0.88],
+    [-3.58,  0.18], [3.58,  0.18],
+    [-4.28, -0.34], [4.28, -0.34],
   ];
 
   // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)
@@ -334,22 +334,22 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
         normals[vi * 3 + 2] = 0.57;
         uvs[vi * 2] = u;
         uvs[vi * 2 + 1] = v;
-        // Warm sunlit pale desert-sand plume gradient (matching floor sandstone under torchlight, zero burnt orange)
+        // Cool-neutral ivory-sand linear albedo so warm gallery torchlight lights the plumes as pale warm desert sand (NOT burnt orange)
         const isTop = v > 0.5;
         if (tier === 0) {
-          colors[vi * 4] = isTop ? 0.96 : 0.72;
-          colors[vi * 4 + 1] = isTop ? 0.91 : 0.65;
-          colors[vi * 4 + 2] = isTop ? 0.80 : 0.54;
+          colors[vi * 4] = isTop ? 0.80 : 0.62;
+          colors[vi * 4 + 1] = isTop ? 0.82 : 0.64;
+          colors[vi * 4 + 2] = isTop ? 0.85 : 0.67;
         } else if (tier === 1) {
-          colors[vi * 4] = isTop ? 0.98 : 0.78;
-          colors[vi * 4 + 1] = isTop ? 0.93 : 0.72;
-          colors[vi * 4 + 2] = isTop ? 0.84 : 0.62;
+          colors[vi * 4] = isTop ? 0.84 : 0.68;
+          colors[vi * 4 + 1] = isTop ? 0.86 : 0.70;
+          colors[vi * 4 + 2] = isTop ? 0.89 : 0.73;
         } else {
-          colors[vi * 4] = isTop ? 1.00 : 0.84;
-          colors[vi * 4 + 1] = isTop ? 0.95 : 0.78;
-          colors[vi * 4 + 2] = isTop ? 0.88 : 0.70;
+          colors[vi * 4] = isTop ? 0.88 : 0.72;
+          colors[vi * 4 + 1] = isTop ? 0.90 : 0.74;
+          colors[vi * 4 + 2] = isTop ? 0.92 : 0.77;
         }
-        colors[vi * 4 + 3] = puffAlpha * 0.72;
+        colors[vi * 4 + 3] = puffAlpha * 0.48;
       }
       const iBase = q * 6;
       indices[iBase] = vBase;
@@ -459,16 +459,16 @@ export async function loadScorpionHeroIntoRig(
     metalnessMap: orm,
     metalness: 0.0,
     ior: 1.50,
-    clearcoat: 0.28,
-    clearcoatRoughness: 0.34,
+    clearcoat: 0.36,
+    clearcoatRoughness: 0.32,
     clearcoatNormalMap: normal,
-    clearcoatNormalScale: new THREE.Vector2(0.42, 0.42),
-    sheen: 0.45,
-    sheenRoughness: 0.46,
-    sheenColor: new THREE.Color(0x90accf),
-    specularIntensity: 0.88,
-    specularColor: new THREE.Color(0xc8dcf5),
-    envMapIntensity: 1.35,
+    clearcoatNormalScale: new THREE.Vector2(0.45, 0.45),
+    sheen: 0.62,
+    sheenRoughness: 0.42,
+    sheenColor: new THREE.Color(0x9cb8dc),
+    specularIntensity: 0.95,
+    specularColor: new THREE.Color(0xd2e4fa),
+    envMapIntensity: 1.55,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
