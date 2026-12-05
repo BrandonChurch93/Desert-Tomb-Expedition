@@ -337,23 +337,25 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const isEdge = edgeDist < 0.024;
     const edgeShadow = edgeDist < 0.085 ? (1 - Math.max(0, edgeDist) / 0.085) * 0.34 : 0;
 
-    // Broad weathered stains & soft worn patina (NO dark drawn cracks or squiggles! S06)
-    const stain = stainNoise > 0.54 ? Math.pow((stainNoise - 0.54) / 0.46, 1.15) * 0.24 : 0.0;
-    const darkPatch = mottling < 0.44 ? ((0.44 - mottling) / 0.44) * 0.16 : 0.0;
+    // Broad weathered stains, dark grit pits & cracked stone patina (S06)
+    const stain = stainNoise > 0.50 ? Math.pow((stainNoise - 0.50) / 0.50, 1.15) * 0.32 : 0.0;
+    const darkPatch = mottling < 0.46 ? ((0.46 - mottling) / 0.46) * 0.24 : 0.0;
+    const pitSpeck = grit < 0.26 ? ((0.26 - grit) / 0.26) * 0.22 : 0.0;
 
-    // Pale worn scuffs & shallow scratches across tan-brown limestone slabs (S06)
+    // Subtle hairline cracks & worn scuffs across grey-brown limestone slabs (S06)
     let paleScuff = 0.0;
+    let crackDark = 0.0;
     let gougeDepth = 0.0;
     const gouges: ReadonlyArray<readonly [number, number, number, number, number]> = [
       // [cx, cy, len, angleRad, halfW]
-      [0.34, 0.28, 0.14, 0.22, 0.011],
-      [0.42, 0.33, 0.11, -0.35, 0.010],
-      [0.38, 0.36, 0.09, 0.48, 0.009],
-      [0.64, 0.58, 0.13, -0.28, 0.011],
-      [0.58, 0.63, 0.10, 0.32, 0.010],
-      [0.68, 0.65, 0.08, -0.55, 0.009],
-      [0.26, 0.72, 0.11, 0.18, 0.010],
-      [0.74, 0.24, 0.10, -0.42, 0.010],
+      [0.34, 0.28, 0.22, 0.22, 0.011],
+      [0.42, 0.33, 0.16, -0.35, 0.010],
+      [0.38, 0.36, 0.14, 0.48, 0.009],
+      [0.64, 0.58, 0.20, -0.28, 0.011],
+      [0.58, 0.63, 0.16, 0.32, 0.010],
+      [0.68, 0.65, 0.14, -0.55, 0.009],
+      [0.26, 0.72, 0.18, 0.18, 0.010],
+      [0.74, 0.24, 0.16, -0.42, 0.010],
     ];
     for (const [cx, cy, len, ang, hw] of gouges) {
       const dx = u - cx;
@@ -361,38 +363,44 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       const ca = Math.cos(ang);
       const sa = Math.sin(ang);
       const along = dx * ca + dy * sa;
-      const crook = Math.sin(along * 40.0 + cx * 19.0) * 0.004 + (fine - 0.5) * 0.003;
+      const crook = Math.sin(along * 40.0 + cx * 19.0) * 0.005 + (fine - 0.5) * 0.004;
       const perp = -dx * sa + dy * ca + crook;
       if (Math.abs(along) < len * 0.5 && Math.abs(perp) < hw) {
         const taper = 1 - Math.abs(along) / (len * 0.5);
         const f = (1 - Math.abs(perp) / hw) * Math.min(1, taper * 2.2);
-        gougeDepth = Math.max(gougeDepth, f * 0.14);
-        paleScuff = Math.max(paleScuff, f * 0.06);
+        gougeDepth = Math.max(gougeDepth, f * 0.24);
+        crackDark = Math.max(crackDark, f * 0.26);
+        paleScuff = Math.max(paleScuff, f * 0.03);
       }
     }
 
     if (isEdge) {
-      out[0] = 88 + grain * 14;
-      out[1] = 74 + grain * 10;
-      out[2] = 58 + grain * 8;
-      return { roughness: 0.94, height: 0.36 + grit * 0.05 };
+      out[0] = 74 + grain * 14;
+      out[1] = 66 + grain * 12;
+      out[2] = 56 + grain * 10;
+      return { roughness: 0.96, height: 0.32 + grit * 0.05 };
     }
 
     const base =
       0.98 +
-      (mottling - 0.5) * 0.22 +
-      (grain - 0.5) * 0.14 -
-      stain * 0.68 -
-      darkPatch * 0.58 -
-      edgeShadow * 0.82 +
-      paleScuff * 0.5;
+      (mottling - 0.5) * 0.28 +
+      (grain - 0.5) * 0.22 -
+      stain * 0.72 -
+      darkPatch * 0.62 -
+      pitSpeck * 0.55 -
+      crackDark * 0.65 -
+      edgeShadow * 0.88 +
+      paleScuff * 0.4;
     // Worn dusty grey-brown limestone slabs (NOT pale cream — S06: D1 L~48.5 C~19, D2 L~61.3 C~21.8)
-    out[0] = 152 * base + (fine - 0.5) * 7;
-    out[1] = 146 * base + (fine - 0.5) * 7;
-    out[2] = 138 * base + (fine - 0.5) * 6;
+    out[0] = 152 * base + (fine - 0.5) * 14;
+    out[1] = 146 * base + (fine - 0.5) * 14;
+    out[2] = 138 * base + (fine - 0.5) * 12;
     return {
-      roughness: Math.min(0.98, 0.84 + fine * 0.06 + stain * 0.08),
-      height: Math.max(0.32, 0.78 + (mottling - 0.5) * 0.08 + (grain - 0.5) * 0.06 - gougeDepth - edgeShadow * 0.4),
+      roughness: Math.min(0.98, 0.86 + fine * 0.08 + stain * 0.08),
+      height: Math.max(
+        0.24,
+        0.78 + (mottling - 0.5) * 0.12 + (grain - 0.5) * 0.10 - pitSpeck * 0.25 - gougeDepth - edgeShadow * 0.45,
+      ),
     };
   });
 
