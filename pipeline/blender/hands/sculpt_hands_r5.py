@@ -249,50 +249,70 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
         palmar_w = max(0.0, -n.z)
         disp = Vector((0.0, 0.0, 0.0))
 
-        # 1. Anatomical bony MCP knuckle row domes + smooth inter-knuckle valleys (measured in XY + dorsal Z so they hit the actual skin surface!)
+        # 1. Anatomical bony MCP knuckle row domes + deep inter-knuckle valleys + subtle transverse skin folds
         for fi, h in enumerate(mcp_heads):
             # Dorsal surface above MCP sits ~14 mm above bone head (+Z)
             knuckle_c = h + Vector((0.0, 0.002, 0.014))
             d_xy = math.hypot(p.x - knuckle_c.x, p.y - knuckle_c.y)
             d_z = abs(p.z - knuckle_c.z)
             if d_xy < 0.022 and d_z < 0.022:
-                w = _gauss(d_xy, 0.0075) * _gauss(d_z, 0.014) * (0.25 + 0.75 * dorsal_w)
-                disp += Vector((0.0, 0.0009, 0.0046)) * w
+                w = _gauss(d_xy, 0.0068) * _gauss(d_z, 0.014) * (0.25 + 0.75 * dorsal_w)
+                disp += Vector((0.0, 0.0011, 0.0056)) * w
+                # Subtle transverse skin creases over MCP knuckle dome
+                dy_k = p.y - knuckle_c.y
+                if abs(dy_k) < 0.009 and d_xy < 0.012:
+                    mcp_crease = math.cos(dy_k / 0.0026 * math.pi) * _gauss(d_xy, 0.0060) * dorsal_w
+                    disp -= Vector((0.0, 0.0, 0.0012 * mcp_crease))
 
         for fi in range(len(mcp_heads) - 1):
             mid = 0.5 * (mcp_heads[fi] + mcp_heads[fi + 1]) + Vector((0.0, 0.002, 0.013))
             d_xy = math.hypot(p.x - mid.x, p.y - mid.y)
             d_z = abs(p.z - mid.z)
             if d_xy < 0.020 and d_z < 0.020:
-                w = _gauss(d_xy, 0.0062) * _gauss(d_z, 0.014) * (0.30 + 0.70 * dorsal_w)
-                disp += Vector((0.0, -0.0006, -0.0028)) * w
+                w = _gauss(d_xy, 0.0058) * _gauss(d_z, 0.014) * (0.30 + 0.70 * dorsal_w)
+                disp += Vector((0.0, -0.0007, -0.0038)) * w
 
-        # 2. Soft anatomical extensor tendon ridges on the back of the hand + gentle inter-tendon valleys (2D XY distance so they never miss the dorsal skin!)
+        # 2. Pronounced anatomical extensor tendon ridges on the back of the hand + deep inter-tendon hollows (2D XY distance)
         tendon_starts = [
-            wrist_pos + Vector((thumb_sgn * (0.011 - fi * 0.0085), 0.010, 0.0))
+            wrist_pos + Vector((thumb_sgn * (0.012 - fi * 0.0085), 0.008, 0.0))
             for fi in range(4)
         ]
         tendon_ends = [h + Vector((0.0, -0.002, 0.0)) for h in mcp_heads]
         p_xy = Vector((p.x, p.y, 0.0))
-        if dorsal_w > 0.20 and p.z > -0.002:
+        if dorsal_w > 0.18 and p.z > -0.004:
             for fi in range(4):
                 dist_xy, t, _ = _dist_point_to_seg(p_xy, tendon_starts[fi], tendon_ends[fi])
-                if 0.04 < t < 0.96 and dist_xy < 0.014:
-                    env = math.sin(t * math.pi) ** 0.60
-                    w = _gauss(dist_xy, 0.0040) * dorsal_w * env
-                    disp += Vector((0.0, 0.0, 0.0028)) * w
+                if 0.03 < t < 0.97 and dist_xy < 0.013:
+                    env = math.sin(t * math.pi) ** 0.50
+                    w = _gauss(dist_xy, 0.0030) * dorsal_w * env
+                    disp += Vector((0.0, 0.0, 0.0048)) * w
             for fi in range(3):
                 a_mid = 0.5 * (tendon_starts[fi] + tendon_starts[fi + 1])
                 b_mid = 0.5 * (tendon_ends[fi] + tendon_ends[fi + 1])
                 dist_xy, t, _ = _dist_point_to_seg(p_xy, a_mid, b_mid)
-                if 0.06 < t < 0.94 and dist_xy < 0.015:
-                    env = math.sin(t * math.pi) ** 0.60
-                    w = _gauss(dist_xy, 0.0046) * dorsal_w * env
-                    disp += Vector((0.0, 0.0, -0.0015)) * w
+                if 0.05 < t < 0.95 and dist_xy < 0.014:
+                    env = math.sin(t * math.pi) ** 0.52
+                    w = _gauss(dist_xy, 0.0038) * dorsal_w * env
+                    disp += Vector((0.0, 0.0, -0.0032)) * w
+            # Thumb extensor tendons (EPL + EPB framing the anatomical snuffbox on the visible radial-dorsal face!)
+            th_t_a = wrist_pos + Vector((thumb_sgn * 0.016, 0.000, 0.0))
+            th_t_b = Vector((thumb_02[0].x, thumb_02[0].y, 0.0))
+            d_tht, t_tht, _ = _dist_point_to_seg(p_xy, th_t_a, th_t_b)
+            rad_dors_w = max(0.0, 0.65 * dorsal_w + 0.55 * max(0.0, thumb_sgn * n.x))
+            if 0.04 < t_tht < 0.96 and d_tht < 0.014:
+                env_th = math.sin(t_tht * math.pi) ** 0.45
+                disp += Vector((thumb_sgn * 0.0022, 0.0, 0.0044)) * _gauss(d_tht, 0.0030) * rad_dors_w * env_th
+            # Second tendon (EPB) slightly lower/palmar to frame the hollow snuffbox
+            th_t2_a = wrist_pos + Vector((thumb_sgn * 0.024, 0.002, 0.0))
+            th_t2_b = Vector((thumb_02[0].x + thumb_sgn * 0.005, thumb_02[0].y - 0.008, 0.0))
+            d_tht2, t_tht2, _ = _dist_point_to_seg(p_xy, th_t2_a, th_t2_b)
+            if 0.05 < t_tht2 < 0.95 and d_tht2 < 0.012:
+                env_th2 = math.sin(t_tht2 * math.pi) ** 0.50
+                disp += Vector((thumb_sgn * 0.0024, 0.0, 0.0026)) * _gauss(d_tht2, 0.0028) * rad_dors_w * env_th2
 
-        # 3. Sculpted finger shafts (narrower laterally for crisp >= 2px inter-finger parting clefts, tapered fingertips)
+        # 3. Slimmer sculpted finger shafts (bony jointed profile, crisp >= 2px inter-finger parting clefts, tapered fingertips)
         for fi, f in enumerate(fingers):
-            for seg_i, slim_rad, slim_lat in ((1, 0.0017, 0.0020), (2, 0.0016, 0.0018), (3, 0.0012, 0.0013)):
+            for seg_i, slim_rad, slim_lat in ((1, 0.0022, 0.0025), (2, 0.0021, 0.0023), (3, 0.0016, 0.0017)):
                 ba, bb = bones[f"{f}_0{seg_i}_{suf}"]
                 bdir = (bb - ba).normalized()
                 blen = (bb - ba).length
@@ -300,22 +320,22 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                 t_seg = rel.dot(bdir) / max(blen, 1e-5)
                 if 0.08 < t_seg < 0.92:
                     perp = rel - bdir * (t_seg * blen)
-                    if perp.length < 0.015 and perp.length > 1e-5:
-                        slim = math.sin((t_seg - 0.08) / 0.84 * math.pi) ** 0.80
+                    if perp.length < 0.016 and perp.length > 1e-5:
+                        slim = math.sin((t_seg - 0.08) / 0.84 * math.pi) ** 0.78
                         p_dir = perp.normalized()
                         corner_w = 4.0 * (p_dir.x * p_dir.x) * (p_dir.z * p_dir.z)
-                        lat_boost = 1.0 + (slim_lat / slim_rad) * (abs(p_dir.x) ** 1.3) + 0.40 * corner_w
+                        lat_boost = 1.0 + (slim_lat / slim_rad) * (abs(p_dir.x) ** 1.25) + 0.42 * corner_w
                         disp -= p_dir * (slim_rad * slim * lat_boost)
-                # Smoothly tapered fingertips along distal phalanx (seg 3, t from 0.25 to 1.06)
-                if seg_i == 3 and 0.25 < t_seg < 1.06:
+                # Smoothly tapered fingertips along distal phalanx (seg 3, t from 0.22 to 1.06)
+                if seg_i == 3 and 0.22 < t_seg < 1.06:
                     perp = rel - bdir * (t_seg * blen)
-                    if perp.length < 0.015 and perp.length > 1e-5:
-                        u_tip = min(1.0, (t_seg - 0.25) / 0.75) ** 1.30
+                    if perp.length < 0.016 and perp.length > 1e-5:
+                        u_tip = min(1.0, (t_seg - 0.22) / 0.78) ** 1.25
                         p_dir = perp.normalized()
-                        taper_amt = (0.0022 * abs(p_dir.x) + 0.0013 * abs(p_dir.z)) * u_tip
+                        taper_amt = (0.0027 * abs(p_dir.x) + 0.0016 * abs(p_dir.z)) * u_tip
                         disp -= p_dir * taper_amt
 
-            for ji, (j_pos, amp, lat_amp) in enumerate([(pip_heads[fi], 0.0022, 0.0014), (dip_heads[fi], 0.0017, 0.0010)]):
+            for ji, (j_pos, amp, lat_amp) in enumerate([(pip_heads[fi], 0.0030, 0.0018), (dip_heads[fi], 0.0023, 0.0013)]):
                 bone_a, bone_b = bones[f"{f}_0{ji + 2}_{suf}"]
                 bdir = (bone_b - bone_a).normalized()
                 lat = Vector((1.0, 0.0, 0.0))
@@ -327,18 +347,18 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                 perp_v = rel - bdir * along
                 d_rad = perp_v.length
                 if abs(along) < 0.015 and d_rad < 0.016:
-                    w_joint = _gauss(along, 0.0052) * _gauss(d_rad, 0.013)
+                    w_joint = _gauss(along, 0.0048) * _gauss(d_rad, 0.013)
                     dors_align = max(0.0, n.dot(dors))
                     lat_align = abs(n.x)
-                    # Raised dorsal knuckle dome + thicker lateral condyles at each joint
+                    # Raised dorsal knuckle dome + bony lateral condyles at each joint
                     disp += dors * (amp * w_joint * dors_align)
                     disp += Vector((math.copysign(1.0, rel.x), 0.0, 0.0)) * (lat_amp * w_joint * lat_align)
-                    # Smooth anti-aliased transverse dorsal skin-wrinkle wave (3.6 mm period fits mesh density cleanly!)
-                    crease = math.cos(along / 0.0036 * math.pi) * _gauss(along, 0.0050) * dors_align
-                    disp -= dors * (0.00075 * crease)
-                    # Smooth palmar flexion crease groove
+                    # Crisp 3-band transverse dorsal knuckle skin-creases (reads clearly in grey clay!)
+                    crease = math.cos(along / 0.0028 * math.pi) * _gauss(along, 0.0052) * dors_align
+                    disp -= dors * (0.0017 * crease)
+                    # Palmar flexion crease groove
                     palm_align = max(0.0, -n.dot(dors))
-                    disp += dors * (0.0010 * _gauss(along, 0.0024) * palm_align)
+                    disp += dors * (0.0015 * _gauss(along, 0.0022) * palm_align)
 
         # Thumb shaft waisting, tapered thumb tip, and thicker thumb MCP & IP knuckles/wrinkles
         for th_ba, th_bb, th_slim in [(thumb_02[0], thumb_02[1], 0.0010), (thumb_03[0], thumb_03[1], 0.0008)]:
@@ -373,36 +393,41 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
                 d_al = max(0.0, n.dot(th_dors))
                 w_th = _gauss(along_th, 0.0052) * _gauss(perp_th.length, 0.015)
                 disp += th_dors * (th_amp * w_th * d_al)
-                crease_th = math.cos(along_th / 0.0038 * math.pi) * _gauss(along_th, 0.0048) * d_al
-                disp -= th_dors * (0.00070 * crease_th)
+                crease_th = math.cos(along_th / 0.0028 * math.pi) * _gauss(along_th, 0.0052) * d_al
+                disp -= th_dors * (0.0018 * crease_th)
 
-        # 4. Crisp recessed U-shaped nail folds & raised curved nail plates on ALL 5 digits (visible in clay & test view!)
+        # 4. Crisp recessed U-shaped nail folds & raised curved nail plates on ALL 5 digits (true local dorsal normal!)
         all_distal = list(finger_tips) + [(thumb_03[0], thumb_03[1])]
         for di, (a, b) in enumerate(all_distal):
             bdir = (b - a).normalized()
             blen = (b - a).length
             rel = p - a
             t = rel.dot(bdir) / max(blen, 1e-5)
-            if 0.18 <= t <= 1.05:
+            if 0.14 <= t <= 1.06:
                 perp = rel - bdir * (t * blen)
                 if di < 4:
-                    nail_n = Vector((0.0, 0.35, 0.94)).normalized()
+                    # True local dorsal normal perpendicular to the curled distal phalanx bone
+                    nail_n = bdir.cross(Vector((1.0, 0.0, 0.0))).normalized()
+                    if nail_n.z < 0:
+                        nail_n = -nail_n
                 else:
-                    nail_n = Vector((thumb_sgn * 0.62, 0.28, 0.73)).normalized()
+                    nail_n = Vector((thumb_sgn * 0.58, 0.34, 0.74)).normalized()
                 align = n.dot(nail_n)
-                if align > 0.20 and perp.length < 0.017:
+                if align > 0.18 and perp.length < 0.017:
                     lat_axis = nail_n.cross(bdir).normalized()
                     u_lat = abs(perp.dot(lat_axis))
-                    half_w = 0.0076 if di == 4 else (0.0050 if di == 3 else 0.0060)
-                    t_c = (t - 0.60) / 0.34
+                    half_w = 0.0074 if di == 4 else (0.0046 if di == 3 else 0.0056)
+                    t_c = (t - 0.58) / 0.36
                     u_c = u_lat / half_w
-                    r_nail = math.hypot(u_c, max(0.0, -t_c) * 1.10)
+                    r_nail = math.hypot(u_c, max(0.0, -t_c) * 1.15)
                     if 0.78 <= r_nail <= 1.38 and t < 0.96:
-                        groove_w = _gauss(r_nail - 1.02, 0.18) * align
-                        disp -= nail_n * (0.0018 * groove_w)
-                    elif r_nail < 0.88 and t >= 0.26:
+                        groove_w = _gauss(r_nail - 1.02, 0.16) * align
+                        disp -= nail_n * (0.0028 * groove_w)
+                    elif r_nail < 0.88 and t >= 0.24:
                         plate_w = (1.0 - (r_nail / 0.88) ** 4) * align
-                        disp += nail_n * (0.0016 * plate_w)
+                        # Subtle raised free-edge lip near fingertip (t ~ 0.86..0.98)
+                        tip_lip = _gauss(t - 0.90, 0.07) * 0.0008
+                        disp += nail_n * ((0.0026 * plate_w) + tip_lip * align)
 
         # 5. Ball of the thumb (thenar eminence), palmar flexion creases (life/heart lines), and dorsal web muscle
         thenar_c = Vector((thumb_sgn * 0.024, 0.008, -0.015))
@@ -453,7 +478,7 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
     # Very light Laplacian smoothing pass to eliminate spiky vertices while preserving sharp knuckles, wrinkles, tendons & nail edges
     bm_s = bmesh.new()
     bm_s.from_mesh(mesh)
-    bmesh.ops.smooth_vert(bm_s, verts=bm_s.verts, factor=0.14, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bmesh.ops.smooth_vert(bm_s, verts=bm_s.verts, factor=0.05, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm_s.to_mesh(mesh)
     bm_s.free()
     mesh.update()
