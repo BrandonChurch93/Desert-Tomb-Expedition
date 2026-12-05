@@ -37,12 +37,36 @@ export async function openSession({ mode = 'capture', tier = 'rough', seed = nul
   const url = `${server.url}?mode=${mode}&tier=${tier}${seed === null ? '' : `&seed=${seed}`}${scene ? `&scene=${encodeURIComponent(scene)}` : ''}${view ? `&view=${encodeURIComponent(view)}` : ''}`;
   await b.page.goto(url);
   await b.page.evaluate(() => window.__DTE__.ready);
+  await b.page.evaluate(() => {
+    window.__DTE_GL_EVENTS__ = [];
+    const c = document.querySelector('canvas');
+    if (c) {
+      c.addEventListener('webglcontextlost', (e) => {
+        window.__DTE_GL_EVENTS__.push(`webglcontextlost:${e.statusMessage || ''}`);
+      });
+      c.addEventListener('webglcontextrestored', () => {
+        window.__DTE_GL_EVENTS__.push('webglcontextrestored');
+      });
+    }
+  });
   const loadSeconds = nowS() - t0;
   await b.page.evaluate(([w, h]) => window.__DTE__.setFormat(w, h), [width, height]);
   const page = b.page;
   const session = {
     config, disk, code, rebuilt, page, url, loadSeconds, offOriginRequests: requests, chromium: b.chromiumInfo, consoleLines: b.consoleLines,
     call: (name, ...a) => page.evaluate(([n, aa]) => window.__DTE__[n](...aa), [name, a]),
+    /** Returns current WebGL context loss / error state from the page canvas. */
+    async glStatus() {
+      return page.evaluate(() => {
+        const c = document.querySelector('canvas');
+        const gl = c ? c.getContext('webgl2') : null;
+        return {
+          lost: gl ? gl.isContextLost() : false,
+          error: gl ? gl.getError() : 0,
+          events: Array.isArray(window.__DTE_GL_EVENTS__) ? [...window.__DTE_GL_EVENTS__] : [],
+        };
+      });
+    },
     /** The last drawn frame as raw RGBA (row by row from the top). */
     async pixels() {
       const chunk = 6 * 1024 * 1024; let from = 0; const parts = []; let length = Infinity, width_ = 0, height_ = 0;
@@ -72,4 +96,42 @@ export function writePng(path, { width, height, data }) {
 export function hashPng(path) {
   const onDisk = readFileSync(path); const back = PNG.sync.read(onDisk);
   return { bytes: onDisk.length, width: back.width, height: back.height, fileSha256: sha256(onDisk), pixelsSha256: sha256(Buffer.from(back.data.buffer, back.data.byteOffset, back.data.length)) };
+}
+
+/**
+ * Checks raw RGBA pixels for an all-black frame of a lit view and throws loudly rather than
+ * allowing a tool to write a black PNG silently. Diagnostics that can legitimately be all-black
+ * (such as `standins` when zero stand-ins are visible) are exempt unless WebGL context was lost.
+ */
+export function assertNotBlackFrame(
+  { width, height, data },
+  { view = 'unknown', diagnostic = null, glStatus = null, consoleLines = [], allowBlack = false } = {},
+) {
+  let maxRgb = 0;
+  let maxAlpha = 0;
+  let nonZeroRgbPixels = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const m = Math.max(data[i], data[i + 1], data[i + 2]);
+    if (m > maxRgb) maxRgb = m;
+    if (m > 0) nonZeroRgbPixels++;
+    if (data[i + 3] > maxAlpha) maxAlpha = data[i + 3];
+  }
+  const glLost = Boolean(glStatus?.lost) || Boolean(glStatus?.events?.some((e) => String(e).startsWith('webglcontextlost')));
+  const blackAllowed = allowBlack || diagnostic === 'standins';
+  if (glLost || (!blackAllowed && maxRgb === 0)) {
+    const glDiag = glStatus
+      ? ` glLost=${glStatus.lost} glError=${glStatus.error} glEvents=${JSON.stringify(glStatus.events ?? [])}`
+      : '';
+    const errLines = (consoleLines || []).filter((l) => /error|warn|webgl|context|lost|oom|out of memory/i.test(l));
+    const logDiag = errLines.length ? ` console=${JSON.stringify(errLines.slice(-5))}` : '';
+    const cause = glLost
+      ? 'WebGL context lost'
+      : maxAlpha === 0
+        ? 'all-zero RGBA buffer (possible WebGL context loss or failed readRenderTargetPixels)'
+        : 'all RGB channels are 0 (opaque black frame)';
+    throw new Error(
+      `Refusing to write black frame for lit view "${view}" (${width}x${height}): ${cause}; maxRgb=${maxRgb}, maxAlpha=${maxAlpha}, nonZeroRgbPixels=${nonZeroRgbPixels}.${glDiag}${logDiag}`,
+    );
+  }
+  return { maxRgb, maxAlpha, nonZeroRgbPixels };
 }
