@@ -1213,6 +1213,49 @@ export function buildKeyroomGeometry(
         }
       }
     }
+    // look round 5 (S07): sand trickling from both ends of the slab, in the fires' light: thin streams from the
+    // slab's underside to the floor, wider and fuller toward the floor, broken along their fall. They lie in this
+    // mesh (light added only where sand hangs, out with the fires): the model's loader takes the dust sheets out.
+    {
+      const top = KEYROOM_SPIKED_CEILING.s07UndersideY;
+      const steps = 8;
+      for (let si = 0; si < KEYROOM_LOOK.sandStreams.length; si++) {
+        const [sx, sz, sw] = KEYROOM_LOOK.sandStreams[si];
+        for (const [ax, az] of [
+          [1, 0],
+          [0, 1],
+        ] as const) {
+          const row = (a: number): { y: number; half: number; c: number } => {
+            const tt = a / steps;
+            const broken = 0.55 + 0.45 * keyroomNoise3(si * 3.7 + 1.1, tt * 5.0, ax * 2.3, 4421);
+            return {
+              y: top + (KEYROOM_BOUNDS.floorLevel - top) * tt,
+              half: (sw * (0.7 + 1.6 * tt * tt)) / 2,
+              c: KEYROOM_LOOK.sandStreamGain * Math.min(1, tt * 6) * broken * (0.75 + 0.6 * tt),
+            };
+          };
+          for (let a = 0; a < steps; a++) {
+            const r0 = row(a);
+            const r1 = row(a + 1);
+            // across a stream: nothing at the edges, full in the middle
+            for (const sgn of [-1, 1]) {
+              const quad: Array<[number, number, number, number]> = [
+                [sx, r0.y, sz, r0.c],
+                [sx + sgn * ax * r0.half, r0.y, sz + sgn * az * r0.half, 0],
+                [sx, r1.y, sz, r1.c],
+                [sx + sgn * ax * r0.half, r0.y, sz + sgn * az * r0.half, 0],
+                [sx + sgn * ax * r1.half, r1.y, sz + sgn * az * r1.half, 0],
+                [sx, r1.y, sz, r1.c],
+              ];
+              for (const [qx, qy, qz, qc] of quad) {
+                pos.push(qx, qy, qz);
+                col.push(qc, qc, qc);
+              }
+            }
+          }
+        }
+      }
+    }
     const shaftGeo = new THREE.BufferGeometry();
     shaftGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     shaftGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -1224,27 +1267,9 @@ export function buildKeyroomGeometry(
     });
   }
 
+  // look round 5: the four wide sheets at the slab's ends are gone (seen from the way in they lay as one pale veil
+  // over both side walls and took the fire's colour out of the stone); the sand falls in thin streams instead
   const dustSheetParts: GeometryPart[] = [
-    // Left slab-edge falling dust curtain
-    {
-      geometry: new THREE.PlaneGeometry(2.35, 2.8),
-      matrix: makeTransform(-2.08, -2.05, -68.0, 0, Math.PI / 2, 0),
-    },
-    // Right slab-edge falling dust curtain
-    {
-      geometry: new THREE.PlaneGeometry(2.35, 2.8),
-      matrix: makeTransform(0.88, -2.05, -68.0, 0, Math.PI / 2, 0),
-    },
-    // look round 3: the same dust seen from the way in (the two sheets above stand edge-on to it): one sheet
-    // across each gap between the slab and a side wall (the gaps are 0.5 m: x -2.6..-2.1 and 0.9..1.4)
-    {
-      geometry: new THREE.PlaneGeometry(0.62, 2.3),
-      matrix: makeTransform(-2.2, -2.35, -67.35),
-    },
-    {
-      geometry: new THREE.PlaneGeometry(0.55, 2.3),
-      matrix: makeTransform(1.02, -2.35, -68.55),
-    },
     // Soft dust haze hanging in front of far exit doorway
     {
       geometry: new THREE.PlaneGeometry(1.5, 2.1),

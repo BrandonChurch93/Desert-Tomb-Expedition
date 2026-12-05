@@ -192,9 +192,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const dustSheet = softenDustSheetMaterial(
     new THREE.MeshBasicMaterial({
       name: 'keyroom_dust_sheet',
-      color: 0xd9ba8c,
+      color: 0xcfa468,
       transparent: true,
-      opacity: 0.19,
+      opacity: 0.3,
       side: THREE.DoubleSide,
       depthWrite: false,
     }),
@@ -235,6 +235,10 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   flameCore.uniforms.uColorCore.value.setHex(KEYROOM_LOOK.flameCoreHex[0]);
   flameCore.uniforms.uColorMid.value.setHex(KEYROOM_LOOK.flameCoreHex[1]);
   flameCore.uniforms.uColorTip.value.setHex(KEYROOM_LOOK.flameCoreHex[2]);
+  for (const k of ['uColorCore', 'uColorMid', 'uColorTip'] as const) {
+    flameCore.uniforms[k].value.multiplyScalar(KEYROOM_LOOK.flameGain[0]);
+    flameOuter.uniforms[k].value.multiplyScalar(KEYROOM_LOOK.flameGain[1]);
+  }
 
   // Thin grey web threads (look round 2): plain matte grey, no sheet
   const webThread = new THREE.MeshStandardMaterial({ name: 'keyroom_web_thread', color: 0xa39e92, roughness: 1, metalness: 0 });

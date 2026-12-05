@@ -522,6 +522,16 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       });
     }
 
+    // look round 5: the ledge's soot is in the stone's shader (soft, no edge); the hard dark patches go out of sight
+    const grease = built.meshes.find((m) => m.name === 'keyroom_recess_grease');
+    if (grease) {
+      const was = grease.visible;
+      grease.visible = false;
+      undoList.push(() => {
+        grease.visible = was;
+      });
+    }
+
     // doors
     slabDoorMaterial = tint(source('bk_sandstone_slab', false), KEYROOM_LOOK.stoneBase.door, true);
     undoList.push(() => {
