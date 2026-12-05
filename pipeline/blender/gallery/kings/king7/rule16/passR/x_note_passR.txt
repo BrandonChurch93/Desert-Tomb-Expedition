@@ -23,3 +23,11 @@ pass R, after the first clay (times by the clock, Mountain):
   takes the fire as brown on every scale); T-E's field is matt. Field roughness 0.75, the slot's cap 0.9; wires 1.4 / gap 2.6 / 1.2 mm; rims dimmed 0.45, solid.
 - band: hammer marks 1.6 -> 0.5 (T-E: brushed), dim 0.45 -> 0.62, its occlusion value 0.25 -> 0.18.
 - look view (lookwhere.py): of 12,682 pixels changed outside his box, 11,560 lie on gold-coloured pixels; 12,545 are lighter, 137 darker.
+- 10:03 the lead's word: one optional own-slot gold tint field (goldTint), default the shared warmTint; the key lengthened only when set. Added; proof_tune.sh
+  against origin/main and against b9d3b8fd: 16 slots equal, 0 differ.
+- R5 (front film, MEASURED): matt field (roughness 0.75, cap 0.9) with wires 1.4/2.6/1.2 mm and rims dimmed 0.45: chroma over 30 on 6.4 % of the robe
+  (39.8 before; T-E 6.8), but the net all but gone (light, not red 1.0 %; T-E 13.4 %) and the field at L* 2.0 (asked 5 to 10); band 33.0/44.4/51.9 (T-E 44.4/31.8/71.6):
+  both overshot. R6: wires 2.0/2.2/1.8 mm, rims dimmed 0.25, field roughness 0.60 and colour 36,32,30; band dim 0.54, its occlusion 0.22; the face's occlusion
+  lift 0.55 -> 0.20; tune: exposure 2.2, goldTint 0.92, 1.4, 2.2 (the shared one is 0.92, 1.28, 2.2).
+- look view: the hall holds one cube camera (src/world/gallery/lighting.ts, zoneCubeCamera at look.zoneMirrorAt) whose picture, blurred, is the mirror of the
+  hall's metals; King 7 stands in that picture, so his lighter gold shows as lighter rims on the other statues' and the pillars' gold (read, not edited).
