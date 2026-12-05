@@ -488,9 +488,9 @@ export async function loadScorpionHeroIntoRig(
     normalMap: normal,
     normalScale: new THREE.Vector2(0.58, 0.58),
     aoMap: orm,
-    aoMapIntensity: 0.85,
+    aoMapIntensity: 0.78,
     roughnessMap: orm,
-    roughness: 1.28,
+    roughness: 1.26,
     metalnessMap: orm,
     metalness: 0.0,
     ior: 1.54,
@@ -519,7 +519,7 @@ export async function loadScorpionHeroIntoRig(
     // Deep near-black neutral enclosure so the scorpion reads as true black chitin with satin midtones
     const roomGeo = new THREE.BoxGeometry(20, 12, 20);
     const roomMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.088, 0.082, 0.080),
+      color: new THREE.Color().setRGB(0.118, 0.110, 0.106),
       side: THREE.BackSide,
     });
     const roomMesh = new THREE.Mesh(roomGeo, roomMat);
@@ -529,7 +529,7 @@ export async function loadScorpionHeroIntoRig(
     // Subtle dark floor bounce under the legs and belly (keeps undersides & crevices < L*10)
     const floorGeo = new THREE.PlaneGeometry(20, 20);
     const floorMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.09, 0.06, 0.035),
+      color: new THREE.Color().setRGB(0.13, 0.09, 0.055),
     });
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
     floorMesh.rotation.x = -Math.PI * 0.5;
@@ -553,7 +553,7 @@ export async function loadScorpionHeroIntoRig(
       { pos: [-4.6,  5.0, -5.8], rot: [ Math.PI * 0.30,  0.26, 0], size: [6.4, 4.4], rgb: [3.80, 1.75, 0.55] },
       { pos: [ 4.6,  5.0, -5.8], rot: [ Math.PI * 0.30, -0.26, 0], size: [6.4, 4.4], rgb: [3.80, 1.75, 0.55] },
       // Broad cool-ivory overhead vault bounce (gives S09's satin gloss highlights across carapace & palms)
-      { pos: [ 0.0,  5.6,  2.2], rot: [ Math.PI * 0.42,  0.00, 0], size: [11.5, 8.8], rgb: [5.20, 4.65, 4.10] },
+      { pos: [ 0.0,  5.6,  2.2], rot: [ Math.PI * 0.42,  0.00, 0], size: [11.5, 8.8], rgb: [5.80, 5.20, 4.55] },
     ];
     for (const p of panels) {
       const geo = new THREE.PlaneGeometry(p.size[0], p.size[1]);
