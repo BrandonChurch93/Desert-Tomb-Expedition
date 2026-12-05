@@ -1637,6 +1637,23 @@ def build():
                     break
             elif u > width or (front > 0.05 and hit.z < z_lim):  # the reach is counted level, as the sheet's width is (not along the slope)
                 break
+        if os.environ.get("K7_COLLAR_BIB", "0") == "1" and sa < 0.0 and prof:
+            # pass L, point 2 (the lead: "a broad plain gold collar showing above the crossing"): the band lay on the shoulders' shelf only
+            # and ended where the chest turns down, so from the front it was seen edge on. Here it runs on down the chest's front, read
+            # by level rays from just before the chest, to T-E's outer rim (a half ellipse, lowest at the mid line): a crescent.
+            last_ = prof[-1][1]
+            z_u = (cb_f - COLLAR_DN + COLLAR_U * (1.0 - math.sqrt(max(0.0, 1.0 - min(1.0, abs(last_.x) / reach0) ** 2)))) * H
+            zz = last_.z - 0.004
+            if i % 4 == 0:
+                print("[king7] pass L: collar bib column", i, "x %.3f last z %.4f H, rim z %.4f H, profile points %d, u end %.3f" % (last_.x, last_.z / H, z_u / H, len(prof), len(prof) * 0.002))
+            while zz > z_u:
+                hb = bvh_all.ray_cast(Vector((last_.x, last_.y - 0.035, zz)), Vector((0, 1, 0)), 0.14)
+                if hb[0] is None:
+                    break
+                arc += (hb[0] - prev).length
+                prof.append((arc, hb[0].copy(), hb[1].copy()))
+                prev = hb[0]
+                zz -= 0.004
         for ir, t in enumerate(T_ROWS):
             want = t * prof[-1][0]
             k = next((k for k in range(1, len(prof)) if prof[k][0] >= want), len(prof) - 1) if len(prof) > 1 else 0
@@ -1654,7 +1671,7 @@ def build():
     for ir, row in enumerate(grid):
         ps = [sum((row[(i + k) % NC][0] for k in (-2, -1, 0, 1, 2)), Vector()) / 5 for i in range(NC)]
         ns = [sum((row[(i + k) % NC][1] for k in (-2, -1, 0, 1, 2)), Vector()).normalized() for i in range(NC)]
-        rows_p.append([p + n * (0.0015 + T_LIFT[ir]) for p, n in zip(ps, ns)])
+        rows_p.append([p + n * (0.0015 + T_LIFT[ir] * float(os.environ.get("K7_COLLAR_LIFT", "1.0")) + (float(os.environ.get("K7_COLLAR_BASE", "0")) if 0 < ir < len(grid) - 1 else 0.0)) for p, n in zip(ps, ns)])  # pass L: a plate with its own thickness
     top = rows_p
     grid = [[p for p in r] for r in rows_p]
     under = [[p - Vector((0, 0, 0.004)) for p in rows_p[0]], [p - Vector((0, 0, 0.004)) for p in rows_p[-1]]]

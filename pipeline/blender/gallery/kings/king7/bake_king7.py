@@ -1061,6 +1061,19 @@ def k7_displace_robe(obj, me):
                     v.co.x += FDIR * mv * H * f_
                     npf += 1
             print("[king7] pass L: face's large planes along the mid line moved on", npf, "vertices")
+        C_DN = ev("K7_FJ_CHIN_DN", "0")  # pass L: T-E's chin is longer under the mouth (mouth to the chin's lower edge 0.030 H read, ours 0.026): the chin's front is drawn down
+        if C_DN > 0.0:
+            ncd = 0
+            for v in hv:
+                f_ = front[v.index]
+                zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
+                if f_ <= 0.0:
+                    continue
+                w_ = (1.0 - sm(0.816, 0.832, zl)) * sm(ev("K7_FJ_CHIN_DN_Z0", "0.790"), ev("K7_FJ_CHIN_DN_Z1", "0.806"), zl) * (1.0 - sm(ev("K7_FJ_CHIN_DN_L0", "0.024"), ev("K7_FJ_CHIN_DN_L1", "0.046"), lat)) * f_  # under the chin the neck's front gives way step by step (it streaked)
+                if w_ > 0.0:
+                    v.co.z -= C_DN * H * w_
+                    ncd += 1
+            print("[king7] pass L: chin drawn down", C_DN, "on", ncd, "vertices")
         if ev("K7_FJ_EASE_POST", "0") > 0.0:  # pass J: in gold the cheeks' fine creases read as streaks: the cheeks are eased once more after the lines
             PT_ = ev("K7_FJ_EASE_POST_TOP", "0.860")  # pass K: the eased field's upper edge, by env (the fold from the nose's root down the cheek)
             def w_post(v):
