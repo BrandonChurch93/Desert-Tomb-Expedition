@@ -39,3 +39,5 @@ pass P notes (build agent, King 7)
   Robe try R1: finish only, K7_RELIEF 2.2 -> 3.2 (one thing; close still next).
 07:34:03 pass P: R1 (K7_RELIEF 3.2) made no difference in the close film (rim - field 51.4 against 51.6; by eye the same) -> taken back; public assets = P1 again (sha equal to P1_pub)
 07:41 P8 clay at the look view: peaks mend after the shaping leaves pits and a jagged shoulder line -> K7_P_PEAKS=0 (taken back; shoulder as pass O). chain P2 + clay P9 started.
+07:45:39 clay P9 (peaks off) at the look view shows the spike of pass O; clay P8 (peaks after the shaping) has no spike -> the mend is kept after all (K7_P_PEAKS=1, after the shaping). Stills P2 stopped; chain P3 started.
+07:52 chain P3 (peaks after the shaping) no errors; clay P10 = final clays; shoulder at the look direction in clay: largest rise over a smooth arc 14.4 px (peaks off = pass O's shoulder) -> 4.9 px; vertex 6292 0.7655 -> 0.7345 H; stills P3 running.
