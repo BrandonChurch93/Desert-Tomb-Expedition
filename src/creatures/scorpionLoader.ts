@@ -483,32 +483,32 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive Round 19 glossy jet-black chitin with crisp granulation, sharp clearcoat, and warm firelight highlights (S09):
+  // Zero-emissive Round 19 glossy jet-black chitin with crisp granulation, clearcoat sheen, and warm firelight ribbons (S09):
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.42, 1.42),
+    normalScale: new THREE.Vector2(1.15, 1.15),
     aoMap: orm,
     aoMapIntensity: 0.62,
     roughnessMap: orm,
-    roughness: 0.78,
+    roughness: 0.92,
     metalnessMap: orm,
     metalness: 0.0,
     ior: 1.56,
-    clearcoat: 0.68,
-    clearcoatRoughness: 0.12,
+    clearcoat: 0.72,
+    clearcoatRoughness: 0.18,
     sheen: 0.0,
     specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xffe6cc),
-    envMapIntensity: 1.05,
+    specularColor: new THREE.Color(0xffe8d0),
+    envMapIntensity: 0.95,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
   // Dedicated glossy jet-black firelit equirectangular envMap (Round 19 S09):
-  // Deep dark cavern ambient so chitin reads BLACK (not matte grey), with sharp concentrated warm-amber torch reflections on every curved plate & keel.
+  // Deep dark cavern ambient so chitin reads BLACK (not matte grey), with crisp warm-amber firelight ribbons on every curved plate & keel.
   const buildWarmFirelitEnvTexture = (): THREE.DataTexture => {
     const w = 128;
     const h = 64;
@@ -522,18 +522,18 @@ export async function loadScorpionHeroIntoRig(
       power: number;
       rgb: readonly [number, number, number];
     }> = [
-      // Focused warm-neutral overhead-front vault highlight (crisp glossy crown sheen on carapace & claws)
-      { dx:  0.00, dy:  0.84, dz:  0.54, power: 16.0, rgb: [3.40, 2.35, 1.55] },
-      // Sharp warm-orange torchlight flank reflections (catches every curved plate, claw granule, keel & leg)
-      { dx: -0.94, dy:  0.22, dz:  0.26, power: 32.0, rgb: [7.40, 3.05, 0.80] },
-      { dx: -0.92, dy:  0.26, dz: -0.28, power: 34.0, rgb: [6.40, 2.60, 0.68] },
-      { dx:  0.94, dy:  0.22, dz:  0.26, power: 32.0, rgb: [7.40, 3.05, 0.80] },
-      { dx:  0.92, dy:  0.26, dz: -0.28, power: 34.0, rgb: [6.40, 2.60, 0.68] },
-      // Focused upper-rear fire rims (catches keeled tail arch, overlapping carapace plates & knees)
-      { dx: -0.50, dy:  0.56, dz: -0.66, power: 26.0, rgb: [5.60, 2.40, 0.72] },
-      { dx:  0.50, dy:  0.56, dz: -0.66, power: 26.0, rgb: [5.60, 2.40, 0.72] },
+      // Broad warm-neutral overhead-front vault highlight (glossy crown sheen on carapace plates & claws)
+      { dx:  0.00, dy:  0.84, dz:  0.54, power: 12.0, rgb: [2.85, 2.05, 1.40] },
+      // Warm-orange torchlight flank reflections (broad fire ribbons on claw shoulders, curved plates & legs)
+      { dx: -0.94, dy:  0.22, dz:  0.26, power: 18.0, rgb: [5.20, 2.30, 0.72] },
+      { dx: -0.92, dy:  0.26, dz: -0.28, power: 20.0, rgb: [4.60, 2.00, 0.62] },
+      { dx:  0.94, dy:  0.22, dz:  0.26, power: 18.0, rgb: [5.20, 2.30, 0.72] },
+      { dx:  0.92, dy:  0.26, dz: -0.28, power: 20.0, rgb: [4.60, 2.00, 0.62] },
+      // Upper-rear fire rims (catches keeled tail arch, overlapping carapace plates & knees)
+      { dx: -0.50, dy:  0.56, dz: -0.66, power: 16.0, rgb: [4.20, 1.90, 0.62] },
+      { dx:  0.50, dy:  0.56, dz: -0.66, power: 16.0, rgb: [4.20, 1.90, 0.62] },
       // Subtle front-low sandstone bounce so underside stays dark yet legible
-      { dx:  0.00, dy: -0.60, dz:  0.80, power: 10.0, rgb: [0.95, 0.58, 0.30] },
+      { dx:  0.00, dy: -0.60, dz:  0.80, power: 10.0, rgb: [0.75, 0.46, 0.25] },
     ];
 
     for (let y = 0; y < h; y++) {
@@ -549,9 +549,9 @@ export async function loadScorpionHeroIntoRig(
         const dz = sinPhi * Math.cos(theta);
 
         const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
-        let r = 0.046 * (1 - floorT) + 0.072 * floorT;
-        let g = 0.044 * (1 - floorT) + 0.054 * floorT;
-        let b = 0.048 * (1 - floorT) + 0.040 * floorT;
+        let r = 0.068 * (1 - floorT) + 0.088 * floorT;
+        let g = 0.064 * (1 - floorT) + 0.068 * floorT;
+        let b = 0.070 * (1 - floorT) + 0.052 * floorT;
 
         for (let i = 0; i < lobes.length; i++) {
           const lb = lobes[i];
