@@ -470,6 +470,15 @@ export class Engine {
     this.autopilotQueue = buildFullRouteScript({ includeTreasury: true, escapeRun: true });
     this.autopilotWaitTicks = 0;
     this.blockout?.setReadingTestLighting('default');
+    this.camera.fov = verticalFovFromHorizontal(this.config.formats.captureFovDegrees, this.camera.aspect);
+    this.camera.updateProjectionMatrix();
+    const dustSheets = this.blockout?.keyroomUnit?.group.getObjectByName('keyroom_dust_sheets');
+    if (dustSheets) dustSheets.visible = true;
+    this.blockout?.escapeUnit?.setActive(false);
+    this.blockout?.escapeUnit?.setEscapeProgress(0);
+    this.blockout?.burialUnit?.setLidSlide(0);
+    this.blockout?.scorpionRig.resetToRest();
+    this.blockout?.galleryUnit?.markEnvDirty();
     this.syncBlockoutVisuals();
   }
 
@@ -1185,6 +1194,11 @@ export class Engine {
       if (prybarRoot) {
         toolsGroup.add(prybarRoot);
         prybarRoot.rotation.set(0, 0, 0);
+      }
+      const brushRoot = toolMeshes.get('brush');
+      if (brushRoot) {
+        toolsGroup.add(brushRoot);
+        brushRoot.rotation.set(0, 0, 0);
       }
       this.mountedToolsInHands = false;
     }
@@ -2056,6 +2070,7 @@ export class Engine {
     if (isStandIns) {
       const prevBg = this.scene.background;
       const prevFog = this.scene.fog;
+      const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;
       const blackBg = new THREE.Color(0x000000);
       const singleJitter = [
         {
@@ -2067,6 +2082,7 @@ export class Engine {
         },
       ];
       try {
+        this.scene.userData.skipEnvCapture = true;
         this.scene.background = blackBg;
         this.scene.fog = null;
         pixels = this.sampler.draw(
@@ -2085,6 +2101,7 @@ export class Engine {
           read,
         );
       } finally {
+        this.scene.userData.skipEnvCapture = prevSkipEnvCapture;
         this.scene.background = prevBg;
         this.scene.fog = prevFog;
       }
@@ -2097,6 +2114,7 @@ export class Engine {
       const prevFog = this.scene.fog;
       const prevEnv = this.scene.environment;
       const prevExposure = this.sampler.exposure;
+      const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;
       const savedLights: Array<{ light: THREE.Light; intensity: number }> = [];
       this.scene.traverse((obj) => {
         if ((obj as THREE.Light).isLight) {
@@ -2123,6 +2141,7 @@ export class Engine {
 
       const clayOverride = applyClayOverrides(this.scene, this.clayMaterials);
       try {
+        this.scene.userData.skipEnvCapture = true;
         this.scene.background = clayBg;
         this.scene.fog = null;
         this.scene.environment = null;
@@ -2147,6 +2166,7 @@ export class Engine {
           read,
         );
       } finally {
+        this.scene.userData.skipEnvCapture = prevSkipEnvCapture;
         this.scene.remove(clayHemi);
         this.scene.remove(clayKey);
         this.scene.remove(clayKey.target);
@@ -2167,6 +2187,7 @@ export class Engine {
         campUnit?.setSunSample(j.index, j.count);
         this.placeBlockoutCamera();
         cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
+        this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);
         this.renderer.setRenderTarget(target);
         const callsBefore = counts.render.calls;
         const trisBefore = counts.render.triangles;
@@ -2319,6 +2340,9 @@ export class Engine {
   }
   still(view: string): FrameResult & { view: string } {
     if (this.sceneKind === 'blockout') {
+      if (!this.clayDrawActive) {
+        this.reset();
+      }
       if (view.endsWith('.clay')) {
         const baseView = view.slice(0, -'.clay'.length);
         this.clayDrawActive = true;
@@ -2764,9 +2788,11 @@ export class Engine {
     const { entries, restore } = this.blockout.applyStandInIdMaterials();
     const prevBg = this.scene.background;
     const prevFog = this.scene.fog;
+    const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;
     const blackBg = new THREE.Color(0x000000);
     let pixels: Uint8Array;
     try {
+      this.scene.userData.skipEnvCapture = true;
       this.scene.background = blackBg;
       this.scene.fog = null;
       const cam = this.camera;
@@ -2784,6 +2810,7 @@ export class Engine {
         true,
       );
     } finally {
+      this.scene.userData.skipEnvCapture = prevSkipEnvCapture;
       this.scene.background = prevBg;
       this.scene.fog = prevFog;
       restore();
