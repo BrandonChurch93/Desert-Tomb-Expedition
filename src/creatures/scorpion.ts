@@ -400,7 +400,7 @@ export class ScorpionRig {
     const buildClaw = (side: 'L' | 'R', sideSign: -1 | 1): ClawRuntime => {
       const shoulderGroup = new THREE.Group();
       markHeroPart(shoulderGroup, `scorpion_claw_shoulder_${side}`);
-      shoulderGroup.position.set(sideSign * 0.80, 0.34, 0.72);
+      shoulderGroup.position.set(sideSign * 0.80, 0.46, 0.72);
       this.bodyGroup.add(shoulderGroup);
 
       const upperArmGroup = new THREE.Group();
@@ -432,7 +432,7 @@ export class ScorpionRig {
       // Thick armored lower pincer finger matching the upper finger in length and thickness (Round 17 Clay 4 S09)
       const movableFingerGroup = new THREE.Group();
       markHeroPart(movableFingerGroup, `scorpion_claw_movable_${side}`);
-      movableFingerGroup.position.set(sideSign * 0.52, -0.18, 0.04);
+      movableFingerGroup.position.set(sideSign * 0.52, -0.14, 0.04);
       palmGroup.add(movableFingerGroup);
       const movGeo = buildClawMovableFingerGeometry(sideSign);
       const movMesh = makeHeroMesh(movGeo, this.materials.carapace, `scorpion_claw_movable_mesh_${side}`);
@@ -1137,20 +1137,20 @@ export class ScorpionRig {
       const s = c.sideSign;
       const work = alive * Math.sin(t * 4.2 + i * 1.9) * 0.05;
 
-      // Angular armoured arms leaving lower flanks, rising to a clear bent elbow, then bending out into the palm (Round 17 Clay 4 S09)
+      // Angular armoured arms raised cleanly above plinths, holding flat-planed palms forward & wide with open toothed jaws readable head-on (Round 18 S09)
       const fold = 1 - c.springSpread;
-      const shoulderYaw = -s * (0.26 + fold * 0.24);
-      const shoulderLift = s * (0.44 - fold * 0.10 + (c.springLift - 0.24) * 0.14) - this.bodyRoll;
+      const shoulderYaw = -s * (0.28 + fold * 0.22);
+      const shoulderLift = s * (0.72 - fold * 0.12 + (c.springLift - 0.24) * 0.14) - this.bodyRoll;
       c.shoulderGroup.rotation.set(-this.bodyPitch * 0.60, shoulderYaw, shoulderLift);
 
-      const elbowYaw = s * (0.24 - fold * 0.14);
-      c.forearmGroup.rotation.set(0, elbowYaw, -s * (0.46 - (c.springLift - 0.24) * 0.06));
+      const elbowYaw = s * (0.16 - fold * 0.10);
+      c.forearmGroup.rotation.set(0, elbowYaw, -s * (0.42 - (c.springLift - 0.24) * 0.06));
 
-      const palmYaw = s * (0.24 - fold * 0.12);
-      c.palmGroup.rotation.set(0.06, palmYaw, -s * (0.04 + fold * 0.04));
+      const palmYaw = s * (0.10 - fold * 0.08);
+      c.palmGroup.rotation.set(0.06, palmYaw, -s * (0.22 + fold * 0.04));
 
-      // Thick armored lower pincer finger closing toward upper finger (Round 17 Clay 4 S09)
-      c.movableFingerGroup.rotation.set(0, 0, -s * (0.20 - fold * 0.08 + work));
+      // Open broad lower jaw above plinths so the full triangular tooth row reads cleanly head-on at fit view (Round 18 S09)
+      c.movableFingerGroup.rotation.set(0, 0, -s * (0.16 - fold * 0.06 + work));
     }
   }
 

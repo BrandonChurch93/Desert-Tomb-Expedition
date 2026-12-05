@@ -686,23 +686,43 @@ def build_claw_forearm(col, mat, side, side_sign):
 
 
 def build_claw_palm(col, mat, side, side_sign):
-    """Plump bulbous organic armored palm with rounded convex swell and a thick heavy upper pincer finger matching the lower finger (Round 17 Clay 5 S09, NOT a smooth box)."""
+    """Flattened angular armored pincer palm with hard planes, broad outer dorsal bevel, crisp inner longitudinal ridge, and thick hooked upper finger (Round 18 S09)."""
     bm = bmesh.new()
     s = side_sign
 
-    # 1. Plump rounded-swollen armored palm (x = -0.04 .. 1.28)
+    # 1. Flattened, hard-planed angular armored palm (x = -0.04 .. 1.28)
+    # Cross-section is a sculpted 10-point faceted polygon (not an ellipse/ball):
+    # - Broad flat front/inner face facing viewer (+Z)
+    # - Crisp inner-front longitudinal ridge running from wrist to upper finger
+    # - Broad flat upper-outer dorsal bevel catching firelight & pale dust
+    # - Crisp dorsal crest and flat lower-front keel into the lower jaw hinge
     palm_sections = [
-        (-0.04,  0.22, -0.24,  0.24, -0.24),
-        ( 0.10,  0.50, -0.35,  0.34, -0.32),
-        ( 0.28,  0.66, -0.42,  0.42, -0.38),
-        ( 0.50,  0.69, -0.43,  0.45, -0.40),
-        ( 0.72,  0.63, -0.40,  0.43, -0.38),
-        ( 0.92,  0.54, -0.35,  0.38, -0.34),
-        ( 1.08,  0.45, -0.27,  0.32, -0.28),
-        ( 1.20,  0.37, -0.16,  0.26, -0.22),
-        ( 1.28,  0.32, -0.04,  0.20, -0.17),
+        # (px, y_top, y_bot, z_front, z_back)
+        (-0.04,  0.24, -0.24,  0.22, -0.22),
+        ( 0.12,  0.52, -0.36,  0.28, -0.28),
+        ( 0.30,  0.68, -0.44,  0.32, -0.32),
+        ( 0.52,  0.72, -0.45,  0.33, -0.33),
+        ( 0.74,  0.66, -0.41,  0.31, -0.31),
+        ( 0.94,  0.56, -0.34,  0.28, -0.28),
+        ( 1.10,  0.46, -0.25,  0.24, -0.24),
+        ( 1.22,  0.38, -0.14,  0.20, -0.19),
+        ( 1.30,  0.33, -0.03,  0.16, -0.15),
     ]
-    radial_segs = 18
+    # Normalized (ny, nz) profile of the 10-point angular armored pincer cross-section:
+    # Ordered CCW around +X looking from wrist toward tip (z=+front, y=+top)
+    profile = [
+        ( 0.00,  0.96),  # 0: flat front face mid
+        ( 0.44,  1.06),  # 1: CRISP inner-front longitudinal ridge (catches fire rim)
+        ( 0.84,  0.58),  # 2: top edge of broad flat outer dorsal bevel
+        ( 1.00,  0.04),  # 3: dorsal crest
+        ( 0.78, -0.68),  # 4: rear-upper bevel
+        ( 0.10, -0.96),  # 5: rear flat face
+        (-0.62, -0.80),  # 6: rear-lower bevel
+        (-1.00, -0.12),  # 7: ventral keel
+        (-0.82,  0.66),  # 8: lower-front keel
+        (-0.42,  0.96),  # 9: flat front face lower edge
+    ]
+    n_prof = len(profile)
     rings = []
     for px, y_top, y_bot, z_front, z_back in palm_sections:
         ymid = 0.5 * (y_top + y_bot)
@@ -712,128 +732,125 @@ def build_claw_palm(col, mat, side, side_sign):
         rz_f = z_front - zmid
         rz_b = zmid - z_back
         ring = []
-        for k in range(radial_segs):
-            a = (k / radial_segs) * math.tau
-            ca = math.cos(a)
-            sa = math.sin(a)
-            rz = rz_f if ca >= 0 else rz_b
-            ry = ry_t if sa >= 0 else ry_b
-            # Smooth convex bulbous organic dome with subtle outer armored crest
-            z_off = rz * (abs(ca) ** 0.92) * (1.0 if ca >= 0 else -1.0)
-            y_off = ry * (abs(sa) ** 0.92) * (1.0 if sa >= 0 else -1.0)
-            if 0.25 < sa < 0.75 and ca > 0.35:
-                z_off += 0.026
-                y_off += 0.018
+        for ny, nz in profile:
+            y_off = ny * (ry_t if ny >= 0 else ry_b)
+            z_off = nz * (rz_f if nz >= 0 else rz_b)
             ring.append(bm.verts.new(three_to_blender((s * px, ymid + y_off, zmid + z_off))))
         rings.append(ring)
 
     for i in range(len(rings) - 1):
         r0, r1 = rings[i], rings[i + 1]
-        for k in range(radial_segs):
-            kn = (k + 1) % radial_segs
+        for k in range(n_prof):
+            kn = (k + 1) % n_prof
             bm.faces.new((r0[k], r0[kn], r1[kn], r1[k]))
-    c0 = bm.verts.new(three_to_blender((s * palm_sections[0][0], -0.02, 0.0)))
-    c1 = bm.verts.new(three_to_blender((s * palm_sections[-1][0], 0.14, 0.02)))
-    for k in range(radial_segs):
-        kn = (k + 1) % radial_segs
+    c0 = bm.verts.new(three_to_blender((s * palm_sections[0][0], 0.0, 0.0)))
+    c1 = bm.verts.new(three_to_blender((s * palm_sections[-1][0], 0.15, 0.02)))
+    for k in range(n_prof):
+        kn = (k + 1) % n_prof
         bm.faces.new((c0, rings[0][kn], rings[0][k]))
         bm.faces.new((c1, rings[-1][k], rings[-1][kn]))
 
-    # 2. Long, massive rounded upper fixed pincer finger curving forward & down toward lower finger
+    # 2. Thick, angular, hooked upper fixed pincer finger continuing the palm's dorsal line
     fixed_centers = [
-        (s * 0.98,  0.30, 0.02),
-        (s * 1.24,  0.34, 0.08),
-        (s * 1.52,  0.34, 0.16),
-        (s * 1.78,  0.31, 0.26),
-        (s * 2.02,  0.24, 0.36),
-        (s * 2.22,  0.14, 0.44),
-        (s * 2.34,  0.03, 0.50),
+        (s * 0.98,  0.40, 0.02),
+        (s * 1.24,  0.46, 0.06),
+        (s * 1.50,  0.48, 0.12),
+        (s * 1.74,  0.44, 0.18),
+        (s * 1.96,  0.35, 0.25),
+        (s * 2.14,  0.22, 0.31),
+        (s * 2.24,  0.08, 0.35),
     ]
     fixed_radii = [
-        (0.28, 0.27),
-        (0.24, 0.23),
-        (0.20, 0.19),
-        (0.16, 0.15),
-        (0.118, 0.108),
-        (0.070, 0.062),
+        (0.28, 0.22),
+        (0.24, 0.19),
+        (0.20, 0.16),
+        (0.16, 0.13),
+        (0.12, 0.095),
+        (0.072, 0.056),
         (0.018, 0.018),
     ]
     add_lofted_tube(
         bm,
         centers=fixed_centers,
         radii=fixed_radii,
-        radial_segs=14,
-        keel_amp=0.045,
+        radial_segs=10,
+        keel_amp=0.065,
         keel_count=4.0,
         keel_full_ring=True,
-        keel_power=2.4,
+        keel_power=2.8,
         phase=math.pi * 0.25,
     )
 
+    # Crisp upper-jaw triangular teeth along inner biting edge
     for tx, ty, tz, th, hw in (
-        (1.42, 0.16, 0.13, 0.092, 0.056),
-        (1.68, 0.15, 0.22, 0.088, 0.050),
-        (1.94, 0.12, 0.32, 0.075, 0.044),
+        (1.28, 0.27, 0.07, 0.125, 0.070),
+        (1.50, 0.28, 0.13, 0.120, 0.066),
+        (1.72, 0.26, 0.19, 0.110, 0.060),
+        (1.92, 0.21, 0.25, 0.092, 0.050),
     ):
         add_triangular_tooth(
             bm,
             base_three=(s * tx, ty, tz),
-            tip_three=(s * (tx + 0.02), ty - th, tz + 0.02),
+            tip_three=(s * (tx + 0.02), ty - th, tz + 0.03),
             width_axis=(1.0, 0.0, 0.0),
             half_w=hw,
-            half_d=0.036,
+            half_d=0.044,
         )
 
-    return make_mesh_object(f"scorpion_claw_palm_mesh_{side}", bm, col, mat, split_angle_deg=64)
+    return make_mesh_object(f"scorpion_claw_palm_mesh_{side}", bm, col, mat, split_angle_deg=36)
 
 
 def build_claw_movable(col, mat, side, side_sign):
-    """Long massive lower movable pincer finger matching the upper finger in thickness and forward curve (Round 17 S09)."""
+    """Long broad angular lower movable jaw with bold S09 triangular tooth row readable head-on at fit view (Round 18 S09)."""
     bm = bmesh.new()
     s = side_sign
     mov_centers = [
         (0.00,      0.04, 0.00),
-        (s * 0.30, -0.03, 0.06),
-        (s * 0.64, -0.07, 0.14),
-        (s * 0.98, -0.06, 0.24),
-        (s * 1.30, -0.01, 0.34),
-        (s * 1.58,  0.07, 0.42),
-        (s * 1.78,  0.17, 0.48),
+        (s * 0.30, -0.04, 0.05),
+        (s * 0.64, -0.08, 0.12),
+        (s * 0.98, -0.07, 0.20),
+        (s * 1.30, -0.01, 0.28),
+        (s * 1.58,  0.08, 0.35),
+        (s * 1.80,  0.19, 0.40),
     ]
     mov_radii = [
-        (0.34, 0.33),
-        (0.30, 0.29),
-        (0.25, 0.24),
-        (0.20, 0.19),
-        (0.148, 0.138),
-        (0.086, 0.078),
+        (0.32, 0.24),
+        (0.28, 0.21),
+        (0.24, 0.18),
+        (0.19, 0.15),
+        (0.145, 0.115),
+        (0.088, 0.070),
         (0.018, 0.018),
     ]
     add_lofted_tube(
         bm,
         centers=mov_centers,
         radii=mov_radii,
-        radial_segs=14,
-        keel_amp=0.045,
+        radial_segs=10,
+        keel_amp=0.065,
         keel_count=4.0,
         keel_full_ring=True,
-        keel_power=2.4,
+        keel_power=2.8,
         phase=math.pi * 0.25,
     )
+    # 6 bold S09 triangular teeth along the lower jaw's upper biting edge (angled slightly forward to catch light head-on)
     for tx, ty, tz, th, hw in (
-        (0.64,  0.14, 0.14, 0.092, 0.056),
-        (0.96,  0.12, 0.23, 0.088, 0.050),
-        (1.26,  0.12, 0.33, 0.076, 0.044),
+        (0.36, 0.14, 0.07, 0.155, 0.082),
+        (0.58, 0.12, 0.12, 0.175, 0.088),
+        (0.82, 0.11, 0.17, 0.170, 0.084),
+        (1.06, 0.11, 0.23, 0.155, 0.076),
+        (1.28, 0.12, 0.28, 0.138, 0.068),
+        (1.48, 0.15, 0.33, 0.115, 0.058),
     ):
         add_triangular_tooth(
             bm,
             base_three=(s * tx, ty, tz),
-            tip_three=(s * (tx + 0.02), ty + th, tz + 0.02),
+            tip_three=(s * (tx + 0.02), ty + th, tz + 0.03),
             width_axis=(1.0, 0.0, 0.0),
             half_w=hw,
-            half_d=0.036,
+            half_d=0.048,
         )
-    return make_mesh_object(f"scorpion_claw_movable_mesh_{side}", bm, col, mat, split_angle_deg=64)
+    return make_mesh_object(f"scorpion_claw_movable_mesh_{side}", bm, col, mat, split_angle_deg=36)
 
 
 def build_leg_femur(col, mat):
@@ -948,15 +965,15 @@ def build_posed_preview(col_preview, parts_by_name):
         attach_mesh(mesh_name, f"p_tail_m_{i}", tg)
         parent_tail = tg
 
-    # Claws (Round 17 S09): rounded armored arms leaving lower flanks, bend at elbow, into massive palm with long forward-curving fingers
+    # Claws (Round 18 S09): angular armored arms raised cleanly above plinths, holding flat-planed palms forward & wide with open toothed jaws readable head-on
     for side, s in (("L", -1.0), ("R", 1.0)):
-        sh = make_empty(f"p_sh_{side}", body, (s * 0.80, 0.34, 0.72), (-BODY_PITCH_RAD * 0.6, -s * 0.26, s * 0.44))
+        sh = make_empty(f"p_sh_{side}", body, (s * 0.80, 0.46, 0.72), (-BODY_PITCH_RAD * 0.6, -s * 0.28, s * 0.72))
         attach_mesh(f"scorpion_claw_upper_mesh_{side}", f"p_up_{side}", sh)
-        fo = make_empty(f"p_fo_{side}", sh, (s * CLAW_UPPER_LEN, 0.0, 0.0), (0.0, s * 0.24, -s * 0.46))
+        fo = make_empty(f"p_fo_{side}", sh, (s * CLAW_UPPER_LEN, 0.0, 0.0), (0.0, s * 0.16, -s * 0.42))
         attach_mesh(f"scorpion_claw_forearm_mesh_{side}", f"p_fo_m_{side}", fo)
-        pa = make_empty(f"p_pa_{side}", fo, (s * CLAW_FOREARM_LEN, 0.0, 0.0), (0.06, s * 0.24, -s * 0.04))
+        pa = make_empty(f"p_pa_{side}", fo, (s * CLAW_FOREARM_LEN, 0.0, 0.0), (0.06, s * 0.10, -s * 0.22))
         attach_mesh(f"scorpion_claw_palm_mesh_{side}", f"p_pa_m_{side}", pa)
-        mv = make_empty(f"p_mv_{side}", pa, (s * 0.52, -0.18, 0.04), (0.0, 0.0, -s * 0.20))
+        mv = make_empty(f"p_mv_{side}", pa, (s * 0.52, -0.14, 0.04), (0.0, 0.0, -s * 0.16))
         attach_mesh(f"scorpion_claw_movable_mesh_{side}", f"p_mv_m_{side}", mv)
 
     # Legs (Round 17 Clay 5 S09): 8 wide, distinct, individually traceable arachnid legs — front pair stepping far forward,
