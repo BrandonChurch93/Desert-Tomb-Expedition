@@ -919,7 +919,14 @@ export function applyGalleryUpperShade(
       outgoingLight *= mix( 1.0, 0.36, smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * guEntr * smoothstep( -0.6, 0.9, vGalleryUp.y ) );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '1.3 + 0.1 * guEntr + 0.8' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '1.45 + 0.1 * guEntr + 0.8' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      // round 28A (the lead: LOOK has cool navy in the shadows and on the walls): a side wall out of its own fires'
+      // light keeps what the hall throws back, a cool grey-blue; abreast of a fire it keeps the fire's colour
+      ${soffit ? '' : `{
+        float guCool = smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * ( 1.0 - 0.8 * min( guWallPool, 1.0 ) );
+        float guLum = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
+        outgoingLight = mix( outgoingLight, guLum * vec3( 0.72, 0.86, 1.4 ), 0.7 * guCool );
+      }`}
     }`,
     { uBounce: { value: 0 }, uUpTorch: uniforms ? uniforms.uPoolTorch : { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, 1e6, 0)) } },
     'uniform vec3 uUpTorch[ 16 ];',
@@ -946,14 +953,14 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
       }
       gcPool = min( gcPool, 1.0 );
       // round 28A: LOOK's soffit bands are dark; a dim ochre over a fire only
-      outgoingLight *= mix( vec3( 1.0 ), ( 0.85 + 0.85 * gcPool ) * vec3( 1.0, 0.8, 0.5 ), gcSide );
+      outgoingLight *= mix( vec3( 1.0 ), ( 0.95 + 0.85 * gcPool ) * vec3( 1.0, 0.8, 0.5 ), gcSide );
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
       // (and it fades to black down the hall sooner than the stone beside it)
       // round 26A (the lead's note of 04:32): the ground between the stars a dim navy near grey, as LOOK's; the stars
       // keep their own gold (their colour is not taken out, only held under the fires); one gentle fall down the hall
       float gcStar = smoothstep( 0.07, 0.3, gcL );
-      vec3 gcNavy = mix( mix( vec3( gcL ), outgoingLight, 0.2 ) * vec3( 1.0, 0.92, 0.94 ) * 2.1, outgoingLight * vec3( 0.45, 0.26, 0.12 ), gcStar ) * ( 0.3 + 0.7 * smoothstep( -89.0, -76.0, vGalleryCeil.z ) );
+      vec3 gcNavy = mix( mix( vec3( gcL ), outgoingLight, 0.2 ) * vec3( 1.0, 0.92, 0.94 ) * 1.95, outgoingLight * vec3( 0.45, 0.26, 0.12 ), gcStar ) * ( 0.3 + 0.7 * smoothstep( -89.0, -76.0, vGalleryCeil.z ) );
       outgoingLight = mix( gcNavy, outgoingLight, gcSide );
     }`,
     { uBounce: uniforms.uBounce, uUpTorch: uniforms.uPoolTorch },
@@ -1237,7 +1244,7 @@ const WEB_FRAG = /* glsl */ `
     float bot = top + len;
     float body = smoothstep( top - 0.012, top + 0.025, v ) * ( 1.0 - smoothstep( bot - 0.1, bot, v + fringe ) ) * mix( smoothstep( 0.02, 0.12, len ), 1.0, full );
     float t = clamp( ( v - top ) / max( len, 0.05 ), 0.0, 1.0 );
-    float holes = smoothstep( 0.33 + 0.2 * t + 0.11 * full, 0.53 + 0.2 * t + 0.11 * full, gFbm( vec2( u * 8.0 + seed * 3.0, v * 5.0 + seed ) ) + 0.12 );
+    float holes = smoothstep( 0.26 + 0.2 * t + 0.11 * full, 0.46 + 0.2 * t + 0.11 * full, gFbm( vec2( u * 8.0 + seed * 3.0, v * 5.0 + seed ) ) + 0.12 );
     // no ruled side: the cloth is eaten away unevenly at both ends
     holes *= smoothstep( 0.0, 0.05 + 0.14 * gNoise( vec2( v * 9.0, seed ) ), u ) * smoothstep( 1.0, 0.93 - 0.16 * gNoise( vec2( v * 7.0 + 3.0, seed ) ), u );
     float fibre = mix( 0.6 + 0.4 * gNoise( vec2( u * 70.0 + seed, v * 6.0 ) ), 0.2 + 0.8 * pow( gNoise( vec2( u * 110.0 + seed, v * 5.0 ) ), 1.6 ), full );
@@ -1259,18 +1266,18 @@ const WEB_FRAG = /* glsl */ `
     float line = 0.05 + 0.5 * sag * ( 0.75 + 0.25 * gHash( vec2( seed, 3.0 ) ) ) + 0.04 * ( gNoise( vec2( u * 8.0 + seed, 2.0 ) ) - 0.5 )
       + 0.08 * ( u - 0.5 ) * ( gHash( vec2( seed, 6.0 ) ) - 0.3 );
     float d = v - line;
-    float depth = 0.2 + 0.22 * gNoise( vec2( u * 3.1 + seed, 7.0 ) ) + 0.25 * ( 1.0 - sag );
+    float depth = 0.27 + 0.24 * gNoise( vec2( u * 3.1 + seed, 7.0 ) ) + 0.27 * ( 1.0 - sag );
     float fringe = 0.1 * gNoise( vec2( u * 41.0 + seed, 1.0 ) ) + 0.04 * gNoise( vec2( u * 120.0, seed ) );
     float body = smoothstep( - 0.012, 0.02, d ) * ( 1.0 - smoothstep( depth - 0.12, depth, d + fringe ) );
     float t = clamp( d / max( depth, 0.05 ), 0.0, 1.0 );
-    float holes = smoothstep( 0.3 + 0.24 * t, 0.5 + 0.24 * t, gFbm( vec2( u * 15.0 + seed * 3.0, v * 9.0 + seed ) ) + 0.1 );
+    float holes = smoothstep( 0.22 + 0.24 * t, 0.42 + 0.24 * t, gFbm( vec2( u * 15.0 + seed * 3.0, v * 9.0 + seed ) ) + 0.1 );
     float fibre = 0.55 + 0.45 * gNoise( vec2( u * 150.0 + seed, v * 9.0 ) );
     float weave = 0.75 + 0.25 * gNoise( vec2( u * 30.0, v * 60.0 + seed ) );
     float fold = 0.65 + 0.35 * gNoise( vec2( u * 13.0 + seed * 5.0, v * 2.0 ) );
     // lace: the sheet is a net of old thread, more hole than thread
-    float lace = smoothstep( 0.34, 0.52, gFbm( vec2( u * 34.0 + seed, v * 26.0 + seed ) ) + 0.1 );
+    float lace = smoothstep( 0.26, 0.44, gFbm( vec2( u * 34.0 + seed, v * 26.0 + seed ) ) + 0.1 );
     float hem = exp( - pow( d / 0.016, 2.0 ) ) * smoothstep( 0.3, 0.5, gNoise( vec2( u * 7.0 + seed, 9.0 ) ) + 0.15 );
-    float gap = smoothstep( 0.1, 0.3, gNoise( vec2( u * 2.6 + seed * 1.7, seed ) ) );
+    float gap = smoothstep( 0.02, 0.2, gNoise( vec2( u * 2.6 + seed * 1.7, seed ) ) );
     return ( 0.9 * body * holes * ( 0.3 + 0.7 * lace ) * fibre * weave * fold * ( 1.0 - 0.4 * t ) + 0.1 * hem ) * gap * smoothstep( 0.0, 0.03, u ) * smoothstep( 1.0, 0.97, u )
       * ( 1.0 - smoothstep( 0.9, 0.99, v ) );
   }

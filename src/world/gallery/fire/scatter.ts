@@ -31,9 +31,9 @@ export const GALLERY_SCATTER = {
   gain: 1.15,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.019,
-  low: 0.72,
-  // round 28A: 0.42 -> 0.28: LOOK's haze is a low dust at the far floor, not a bank across the hall
-  lowHeightM: 0.28,
+  low: 0.95,
+  // round 28A: 0.42 -> 0.24: LOOK's haze is a low dust at the far floor, not a bank across the hall
+  lowHeightM: 0.24,
   mound: 0.004,
   fall: 0.03,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */

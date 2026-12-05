@@ -750,7 +750,7 @@ export function createGalleryTorchFires(
       // round 20: the keys' flames stand tall and licking over their bowls
       // round 25A: LOOK's flame is about one and a half times as tall as it is wide
       // round 28A: 1.52 -> 1.66 (the flame's height over its holder: LOOK's 0.84, ours 0.76 and 0.60)
-      const heightScale = st.stretchY * 1.66;
+      const heightScale = st.stretchY * 1.72;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];
@@ -766,7 +766,9 @@ export function createGalleryTorchFires(
         const lFactor = 1.0 - li * 0.05;
         // round 26A: the pale core of a right-hand fire stands a little wider (seen from the aisle its side tongues cover more of it)
         const coreK = li === 4 && GALLERY_TORCHES[i].side === 'right' ? 1.12 : 1;
-        mesh.scale.set(widthScale * coreK, heightScale * lFactor * coreK, widthScale * coreK);
+        // round 28A: the orange tongues round the core stand shorter (LOOK's flame is small); a right-hand fire a little taller
+        const tongueK = li < 4 ? 0.74 : GALLERY_TORCHES[i].side === 'right' ? 1.16 : 1;
+        mesh.scale.set(widthScale * coreK, heightScale * lFactor * coreK * tongueK, widthScale * coreK);
       }
 
       // round 26A: the bloom round a flame's core goes with the fire's share
