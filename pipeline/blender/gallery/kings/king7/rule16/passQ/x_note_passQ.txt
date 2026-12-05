@@ -5,3 +5,8 @@ pass Q notes (king 7, in work)
   K7_Q_STUD_H / _DY / _GEO, K7_Q_BAND_DOTS; build: K7_SCALE_CUTS=3 K7_SCALE_LEAN=0.016 (scales' overlap step in the mesh); finish: K7_Q_FIELD.
 - T-E's scale: a tongue with straight sides and a round tip, a double fine gold wire rim, matt black-brown field, one domed dark red stud; no blue in T-E's robe (measured 0.0 %).
 - tune finding: brighter gold goes yellower through the tone curve; desaturation pulls to peach; low floor frees the maps' polish.
+- 08:41 arms: K7_N_WRIST_PAST 0.005 -> 0.022 with K7_HAND_SCALE 1.22 -> 1.10 (clay QA2): each fist before the opposite side of the chest, the forearms cross with a length of forearm showing; 0.040 (QA1) threw the fists out to the outline and stood the blades upright: not taken.
+- tune E3 (exposure 2.6, contrast 1.25, saturation 0.92, floor 0.15, knee 0.5 to 3.0; pass P assets): face 61.7/44.5/64.4, arms 67.4/39.5/67.7, 1 % minus median 30.7.
+- tune E4 (2.8 / 1.25 / 0.87; Q1b assets): face 68.4/40.0/66.8, arms 69.5/35.4/67.0, 24.8; band 80.0.
+- finish: K7_Q_BAND_AO (the band's own occlusion value), K7_BAND_DIM 0.30, K7_Q_FIELD.
+- the hall's gold outside King 7's box at the look film: median hue 65.2, chroma 45.7; T-E's gold: median hue 72.1, chroma 34.2.

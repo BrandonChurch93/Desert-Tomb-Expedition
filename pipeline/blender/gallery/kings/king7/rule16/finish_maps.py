@@ -133,7 +133,7 @@ if _bd > 0.0 and os.path.exists(HM) and "band" in np.load(HM):  # pass K, point 
     gold = gold * (1 - _bd * _bm[..., None])
 # the enamel: jet black, the inlay dots carnelian red
 redw = _mx(redw0, DOT) if DOT > 0 else redw0
-enamel = np.array([float(x) for x in os.environ.get("K7_Q_FIELD", "6,7.5,13").split(",")])[None, None, :] * (1 - redw[..., None])  # pass Q: the field's colour by env (T-E: matt black-brown, L* 7 to 9) + np.array([float(x) for x in os.environ.get("K7_RED", "168,20,15").split(",")])[None, None, :] * redw[..., None]
+enamel = np.array([float(x) for x in os.environ.get("K7_Q_FIELD", "6,7.5,13").split(",")])[None, None, :] * (1 - redw[..., None]) + np.array([float(x) for x in os.environ.get("K7_RED", "168,20,15").split(",")])[None, None, :] * redw[..., None]  # pass Q: the field's colour by env (T-E: matt black-brown, L* 7 to 9)
 A2 = gold * g[..., None] + enamel * (1 - g[..., None])
 rmed = float(np.median(r[gm]))
 _ro = float(os.environ.get("K7_ROUGH_OFF", "0.0"))  # pass F: sharper highlights on the beaten gold
@@ -167,6 +167,10 @@ if _gao != 1.0 or _gpow != 1.0:
     ao = ao * (1 - g) + g * np.clip(ao, 0, 1) ** _gpow * _gao
 ao = ao + (1 - ao) * bt * g
 ao = ao + np.clip(float(os.environ.get("K7_O_LIFT_AO", "0.85")) - ao, 0, 1) * lift * g  # pass O: the collar's and the band's mirror lifted toward the open gold's
+_qba = float(os.environ.get("K7_Q_BAND_AO", "-1"))  # pass Q: the centre band's own occlusion value (T-E's band: dark polished gold, L* 44 beside the face's 61; ours stood at 81 to 86)
+if _qba >= 0.0 and os.path.exists(HM) and "band" in np.load(HM):
+    _bm2 = np.clip(np.asarray(Image.fromarray(np.load(HM)["band"]).filter(ImageFilter.GaussianBlur(2))).astype(np.float64) / 255.0, 0, 1) * g
+    ao = ao * (1 - _bm2) + _qba * _bm2
 if os.path.exists(HM):  # pass G: the face's creases mirror the room nearly as its planes do (no black blots in the folds)
     ao = ao + (_gao - ao) * float(os.environ.get("K7_FACE_AO", "0.0")) * hm * g  # pass M: the face is lifted to the gold's own scale (K7_GOLD_AO), not past it
 O2 = np.stack([ao, R2, M2], -1)
