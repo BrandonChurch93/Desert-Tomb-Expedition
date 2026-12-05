@@ -33,6 +33,7 @@ export interface KeyroomMaterials {
   readonly sandstonePedestal: THREE.MeshStandardMaterial;
   readonly fixedCeiling: THREE.MeshStandardMaterial;
   readonly dropDoor: THREE.MeshStandardMaterial;
+  readonly entryGilt: THREE.MeshStandardMaterial;
   readonly verdigrisBronze: THREE.MeshStandardMaterial;
   readonly keyBronze: THREE.MeshStandardMaterial;
   readonly forgedIron: THREE.MeshStandardMaterial;
@@ -154,11 +155,23 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   // Look round 7 (S07: the torches' brackets and bowls are dark bronze): the iron's maps under a bronze colour
   const bracketBronze = forgedIron.clone();
   bracketBronze.name = 'keyroom_bracket_bronze';
-  bracketBronze.color.setRGB(KEYROOM_LOOK.bracketBronzeLinear[0], KEYROOM_LOOK.bracketBronzeLinear[1], KEYROOM_LOOK.bracketBronzeLinear[2]);
+  // look round 11: bracket, shaft and bound head are one mesh; their colours are in the vertices (KEYROOM_LOOK.torchIronLinear and on)
+  bracketBronze.color.setRGB(1, 1, 1);
+  bracketBronze.vertexColors = true;
   // look round 8: the iron's dark sheet left the cone black beside its own flame; plain bronze colour
   bracketBronze.map = null;
   bracketBronze.roughness = 0.86;
-  bracketBronze.metalness = 0.3;
+  bracketBronze.metalness = 0.12;
+
+  // Look round 11 (the lead's ruling): the way in toward the bridge, warm aged gilded bronze, after the bridge's own
+  // hammered gold (src/world/bridge/materials.ts: 0xb28e3c, roughness 0.36, metalness 0.90; not touched). Less of
+  // the metal's mirror here: the passage has no reflection capture, and bare metal would draw black between glints.
+  const entryGilt = new THREE.MeshStandardMaterial({
+    name: 'keyroom_entry_gilt',
+    color: KEYROOM_LOOK.entryGiltColor,
+    roughness: 0.46,
+    metalness: 0.55,
+  });
 
   const blackGrease = new THREE.MeshStandardMaterial({
     name: 'keyroom_black_grease',
@@ -339,6 +352,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     sandstonePedestal,
     fixedCeiling,
     dropDoor,
+    entryGilt,
     verdigrisBronze,
     keyBronze,
     forgedIron,
@@ -361,6 +375,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     sandstonePedestal,
     fixedCeiling,
     dropDoor,
+    entryGilt,
     verdigrisBronze,
     keyBronze,
     forgedIron,

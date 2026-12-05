@@ -103,7 +103,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   group.add(built.spikedCeiling);
   group.add(built.keyPedestal);
   for (const m of built.meshes) {
-    if (m.parent !== built.spikedCeiling && m.parent !== built.keyPedestal) {
+    if (m.parent !== built.spikedCeiling && m.parent !== built.keyPedestal && m.parent !== built.entryDoorMesh) {
       group.add(m);
     }
   }
@@ -481,7 +481,6 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       ['keyroom_recess_shelf', KEYROOM_LOOK.stoneBase.shelf, false],
       // look round 6: the fixed ceiling and the beams round the slab's opening drew as red brick at `keyroom.fit`: the walls' stone
       ['keyroom_fixed_ceiling', KEYROOM_LOOK.stoneBase.wall, false],
-      ['keyroom_slab_opening', KEYROOM_LOOK.stoneBase.wall, false],
     ] as const) {
       const mesh = built.meshes.find((m) => m.name === name);
       if (!mesh || Array.isArray(mesh.material)) continue;

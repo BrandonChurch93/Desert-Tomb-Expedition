@@ -99,7 +99,7 @@ export const KEYROOM_FORMS = {
    * Look round 7 (S07: a large torch on a bronze bracket on the right wall, a small one on the far wall): each
    * torch's size, its flame's size and the light it throws as shares, in the order of KEYROOM_TORCHES (far wall, right wall).
    */
-  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [1.2, 0.85] as readonly number[] },
+  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [1.9, 0.8] as readonly number[] },
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its
@@ -108,10 +108,18 @@ export const KEYROOM_FORMS = {
   // look round 10 (the lead's ruling: wider only where the walker's path does not come; its smallest clearance no
   // less than the layout's own): the layout's left and front faces stay (the walk cuts the front left corner);
   // the block grows to the right, short of the way out along x 0, and to the back.
-  pedestalDrawnM: [0.98, 1.1] as readonly [number, number],
+  // look round 11 (the lead: the widest the clearance allows): the right face out to x 0.07, where the walker's
+  // smallest clearance along the whole recorded path is still the layout's own -0.073 m (at x 0.10 it is -0.100)
+  pedestalDrawnM: [1.07, 1.1] as readonly [number, number],
   /** Where the drawn block's middle stands from the layout's centre (x, z; m). */
-  pedestalDrawnOffsetM: [0.09, -0.15] as readonly [number, number],
+  pedestalDrawnOffsetM: [0.135, -0.15] as readonly [number, number],
   slabGrowUpM: 0.62,
+  /**
+   * Look round 11 (the lead's ruling: the way in, seen from the bridge, is gilded bronze with recessed panels; the
+   * slab carries two gilded leaves with a seam). The passage through the wall before the room is `passageM` deep from
+   * the slab's face (the bridge's wall is 1 m thick, z -65.0 to -66.0); plate and rails' sizes (m), panels per height.
+   */
+  entryGilt: { passageM: 0.7, plateM: 0.014, proudM: 0.014, railM: 0.075, seamM: 0.016, panels: 3 },
   /** Web threads: radius (m). */
   threadRadiusM: 0.0016,
   /**

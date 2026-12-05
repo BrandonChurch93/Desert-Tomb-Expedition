@@ -194,7 +194,9 @@ export const KEYROOM_TORCH_LIGHT = {
  * lookAt [-1.677, -1.867, -70.296], vfov 70.69 (pitch -4.7 degrees).
  */
 export const KEYROOM_FIT_CAMERA = {
-  p: [0.529, -1.704, -66.05] as readonly [number, number, number],
-  lookAt: [-0.837, -1.704, -69.81] as readonly [number, number, number],
+  // the height is the walker's eye (config/showcase.json walk.eyeHeightM 1.65 above the floor at -3.5): S07's spike
+  // tips stand at the frame's middle height, which a level camera shows only from the tips' own height (-1.9)
+  p: [0.529, -1.85, -66.05] as readonly [number, number, number],
+  lookAt: [-0.837, -1.85, -69.81] as readonly [number, number, number],
   vfovDeg: 74.91,
 } as const;

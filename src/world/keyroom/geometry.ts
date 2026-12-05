@@ -261,6 +261,7 @@ export function buildKeyroomGeometry(
     { solidName: 'Key room fixed ceiling', kind: 'ceiling' },
   );
 
+  const openingBeamParts: GeometryPart[] = [];
   // 2b. The opening the slab hangs in (look round 3; S07): between the room's ceiling height (y -0.5, the slab's
   // underside at rest) and the fixed ceiling, four stone beams close the room around the slab. Two long beams lie
   // along the side walls from the near wall to the far one; two shorter ones lie between them, near and far.
@@ -294,16 +295,13 @@ export function buildKeyroomGeometry(
         matrix: makeTransform((bx0 + bx1) / 2, o.y0 + h / 2, (bz0 + bz1) / 2),
       };
     };
-    registerMesh(
-      'keyroom_slab_opening',
-      mergeGeometryParts([
-        beam(x0, ox0, z0, z1, 6211),
-        beam(ox1, x1, z0, z1, 6223),
-        beam(ox0, ox1, oz1, z1, 6229),
-        beam(ox0, ox1, z0, oz0, 6247),
-      ]),
-      materials.fixedCeiling,
-      { solidName: 'Stone beams around the opening the slab hangs in', kind: 'ceiling' },
+    // look round 11 (the lead's ruling: the draws stay at 35, static meshes of one stone are merged): the four beams
+    // ride in the shelf's mesh (`keyroom_recess_shelf`, the same stone, which already holds the slab's seat)
+    openingBeamParts.push(
+      beam(x0, ox0, z0, z1, 6211),
+      beam(ox1, x1, z0, z1, 6223),
+      beam(ox0, ox1, oz1, z1, 6229),
+      beam(ox0, ox1, z0, oz0, 6247),
     );
   }
 
@@ -536,7 +534,7 @@ export function buildKeyroomGeometry(
   // Look round 8 (S07: the slab is set in a recessed frame): stone fills the ceiling round the slab's seat, from the
   // fixed ceiling down to the slab's rest underside, so the slab hangs out of a pocket of its own size. In this
   // mesh (the same stone as the shelf): no draw call is added.
-  const seatParts: GeometryPart[] = [{ geometry: shelfGeo }];
+  const seatParts: GeometryPart[] = [{ geometry: shelfGeo }, ...openingBeamParts];
   {
     const [sw, , sd] = KEYROOM_SPIKED_CEILING.slabSize;
     const gap = 0.035;
@@ -1008,6 +1006,74 @@ export function buildKeyroomGeometry(
     KEYROOM_DOORS.entry.z,
   );
 
+  // 9b. The gilded entry (look round 11, the lead's ruling): seen from the bridge, the way in is a doorway of warm,
+  // aged, gilded bronze with recessed panels. The doorway's passage through the 1 m wall before the room (x -0.6..0.6,
+  // y up to -1.3, z -65.0..-66.0) is lined in gilded bronze, and the drop slab carries two gilded leaves with a seam
+  // down the middle on its face toward the bridge; its face toward the room stays plain stone (S07).
+  {
+    const en = KEYROOM_DOORS.entry;
+    const g = KEYROOM_FORMS.entryGilt;
+    const hw = en.width / 2;
+    const yFloor = KEYROOM_BOUNDS.floorLevel;
+    const yTop = yFloor + en.height;
+    const zFront = en.z + en.depth / 2 + g.passageM; // the wall's face toward the bridge
+    const zSlab = en.z + en.depth / 2; // the slab's face toward the bridge
+    const zBack = en.z - en.depth / 2 + 0.005;
+    const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): GeometryPart => ({
+      geometry: new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)),
+      matrix: makeTransform((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2),
+    });
+    const lining: GeometryPart[] = [];
+    for (const side of [-1, 1]) {
+      const xa = side * hw;
+      const xb = side * (hw - g.plateM);
+      const xc = side * (hw - g.plateM - g.proudM);
+      // the plate over the whole depth; stiles and rails stand proud of it before the slab's slot
+      lining.push(box(xa, xb, yFloor, yTop, zBack, zFront - 0.01));
+      const z0 = zSlab + 0.012;
+      const z1 = zFront - 0.012;
+      lining.push(box(xb, xc, yFloor, yTop, z0, z0 + g.railM));
+      lining.push(box(xb, xc, yFloor, yTop, z1 - g.railM, z1));
+      for (let i = 0; i <= g.panels; i++) {
+        const y = yFloor + ((yTop - yFloor - g.railM) * i) / g.panels;
+        lining.push(box(xb, xc, y, y + g.railM, z0 + g.railM, z1 - g.railM));
+      }
+    }
+    // the soffit before the slab's slot
+    lining.push(box(-hw, hw, yTop - g.plateM, yTop, zSlab + 0.012, zFront - 0.01));
+    for (const z of [zSlab + 0.012, zFront - 0.012 - g.railM]) {
+      lining.push(box(-hw + g.plateM, hw - g.plateM, yTop - g.plateM - g.proudM, yTop - g.plateM, z, z + g.railM));
+    }
+    registerMesh('keyroom_entry_gilt_lining', mergeGeometryParts(lining), materials.entryGilt, {
+      solidName: 'Gilded bronze lining of the way in, toward the bridge',
+      kind: 'prop',
+    });
+
+    // the two leaves on the slab's face toward the bridge (the slab's own frame: its middle at 0, 0, 0)
+    const leaves: GeometryPart[] = [];
+    const zf = en.depth / 2;
+    const hh = en.height / 2 - 0.03;
+    for (const side of [-1, 1]) {
+      const xa = side * (g.seamM / 2);
+      const xb = side * (hw - g.plateM - g.proudM - 0.004);
+      leaves.push(box(xa, xb, -hh, hh, zf, zf + g.plateM));
+      const z0 = zf + g.plateM;
+      const z1 = z0 + g.proudM;
+      leaves.push(box(xa, xa + side * g.railM, -hh, hh, z0, z1));
+      leaves.push(box(xb - side * g.railM, xb, -hh, hh, z0, z1));
+      for (let i = 0; i <= g.panels; i++) {
+        const y = -hh + ((2 * hh - g.railM) * i) / g.panels;
+        leaves.push(box(xa + side * g.railM, xb - side * g.railM, y, y + g.railM, z0, z1));
+      }
+    }
+    const leavesMesh = registerMesh('keyroom_door_entry_gilt_leaves', mergeGeometryParts(leaves), materials.entryGilt, {
+      solidName: 'Gilded leaves on the entry slab, toward the bridge',
+      kind: 'prop',
+      moves: true,
+    });
+    entryDoorMesh.add(leavesMesh);
+  }
+
   const exitDoorMesh = registerMesh(
     'keyroom_door_exit',
     buildDoorGeo(KEYROOM_DOORS.exit.width, KEYROOM_DOORS.exit.height, KEYROOM_DOORS.exit.depth, 6113),
@@ -1025,6 +1091,7 @@ export function buildKeyroomGeometry(
   // ---------------------------------------------------------------------------
   const bracketParts: GeometryPart[] = [];
   const shaftParts: GeometryPart[] = [];
+  const clothParts: GeometryPart[] = [];
   const flameCoreMeshes: THREE.Mesh[] = [];
   const flameOuterMeshes: THREE.Mesh[] = [];
 
@@ -1075,7 +1142,7 @@ export function buildKeyroomGeometry(
     const cone = strutMatrix(foot, along(1.0));
     shaftParts.push({ geometry: new THREE.CylinderGeometry(shaftR(1.0), shaftR(0), cone.length, 12), matrix: cone.matrix });
     const brand = strutMatrix(along(0.9), [head[0], head[1] + 0.09 * s, head[2]]);
-    shaftParts.push({ geometry: new THREE.CylinderGeometry(0.036 * s, 0.046 * s, brand.length, 9), matrix: brand.matrix });
+    clothParts.push({ geometry: new THREE.CylinderGeometry(0.036 * s, 0.046 * s, brand.length, 9), matrix: brand.matrix });
 
     // Dual-layer animated flame cones
     const coreGeo = createTorchPlumeGeometry(KEYROOM_LOOK.flameCore[0] * KEYROOM_LOOK.flameScale * fs, KEYROOM_LOOK.flameCore[1] * KEYROOM_LOOK.flameScale * fs);
@@ -1099,18 +1166,29 @@ export function buildKeyroomGeometry(
     flameOuterMeshes.push(outerMesh);
   }
 
-  registerMesh(
-    'keyroom_torch_brackets_iron',
-    mergeGeometryParts(bracketParts),
-    materials.bracketBronze,
-    { solidName: 'Wall torch iron brackets', kind: 'prop' },
-  );
-  registerMesh(
-    'keyroom_torch_shafts_wood',
-    mergeGeometryParts(shaftParts),
-    materials.torchWood,
-    { solidName: 'Wall torch wooden shafts', kind: 'prop' },
-  );
+  // look round 11 (the lead's ruling: the draws stay at 35; S07: bracket and torch in dark iron): the wooden shafts
+  // and their bound heads ride in the brackets' mesh, one material; the wood's and the iron's colours are in the vertices
+  {
+    const ironGeo = mergeGeometryParts(bracketParts);
+    const woodGeo = mergeGeometryParts(shaftParts);
+    const clothGeo = mergeGeometryParts(clothParts);
+    const ironCount = ironGeo.getAttribute('position').count;
+    const woodCount = woodGeo.getAttribute('position').count;
+    const torchGeo = mergeGeometryParts([{ geometry: ironGeo }, { geometry: woodGeo }, { geometry: clothGeo }]);
+    const total = torchGeo.getAttribute('position').count;
+    const col = new Float32Array(total * 3);
+    for (let i = 0; i < total; i++) {
+      const c = i < ironCount ? KEYROOM_LOOK.torchIronLinear : i < ironCount + woodCount ? KEYROOM_LOOK.torchWoodLinear : KEYROOM_LOOK.torchClothLinear;
+      col[i * 3] = c[0];
+      col[i * 3 + 1] = c[1];
+      col[i * 3 + 2] = c[2];
+    }
+    torchGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    registerMesh('keyroom_torch_brackets_iron', torchGeo, materials.bracketBronze, {
+      solidName: 'Wall torch iron brackets with their wooden shafts',
+      kind: 'prop',
+    });
+  }
 
   // ---------------------------------------------------------------------------
   // 11. Floor Dust, Sand Drifts, and Sandstone Rubble Chips
