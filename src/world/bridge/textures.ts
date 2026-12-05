@@ -412,13 +412,13 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const rad = Math.hypot(dx, dy);
     const ang = Math.atan2(dy, dx);
 
-    // Heavy round bar / collars / shackle rings UV region (u < 0.14, v < 0.12): dark oiled forged bronze-iron
-    if (u < 0.14 && v < 0.12) {
-      const wear = 0.80 + grain * 0.24;
-      out[0] = 64 * wear;
-      out[1] = 52 * wear;
-      out[2] = 36 * wear;
-      return { roughness: 0.44 + micro * 0.12, height: 0.50 + grain * 0.10 };
+    // Heavy round bar / collars / shackle rings UV region (u < 0.14 && v < 0.12, or pinned at 0.30, 0.36): dull aged hammered bronze (NOT black!)
+    if ((u < 0.14 && v < 0.12) || Math.hypot(u - 0.30, v - 0.36) < 0.04) {
+      const wear = 0.84 + grain * 0.24;
+      out[0] = 144 * wear;
+      out[1] = 112 * wear;
+      out[2] = 68 * wear;
+      return { roughness: 0.58 + micro * 0.10, height: 0.52 + grain * 0.10 };
     }
 
     // Burnished antique-gold half-disc hub at top centre (rad < 0.23, dy >= 0)
@@ -426,50 +426,50 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     if (isSunHub) {
       const bevel = Math.min(1, rad / 0.23);
       const collarRing = rad > 0.208 ? 1.0 : 0.0;
-      const dome = 1.0 - bevel * 0.18 - collarRing * 0.28;
-      out[0] = (212 + (grain - 0.5) * 20) * dome;
-      out[1] = (170 + (grain - 0.5) * 16) * dome;
-      out[2] = (74 + (micro - 0.5) * 10) * dome;
-      return { roughness: 0.30 + grain * 0.10 + collarRing * 0.14, height: collarRing > 0 ? 0.35 : 0.78 - bevel * 0.12 };
+      const dome = 1.0 - bevel * 0.18 - collarRing * 0.32;
+      out[0] = (198 + (grain - 0.5) * 18) * dome;
+      out[1] = (154 + (grain - 0.5) * 14) * dome;
+      out[2] = (64 + (micro - 0.5) * 10) * dome;
+      return { roughness: 0.32 + grain * 0.10 + collarRing * 0.14, height: collarRing > 0 ? 0.32 : 0.78 - bevel * 0.12 };
     }
 
-    // Razor-thin honed steel-bronze cutting edge ONLY along the very outer rim (rad > 0.948, NOT bright cream!)
-    const isCuttingEdge = rad > 0.948 && dy > 0.04;
+    // Narrow bright ground steel-bronze cutting edge ONLY along the very outer rim (rad > 0.972, NOT thick cream!)
+    const isCuttingEdge = rad > 0.972 && dy > 0.04;
     if (isCuttingEdge) {
-      const edgeT = Math.min(1, (rad - 0.948) / 0.052);
-      const bevelLine = rad < 0.958 ? 0.58 : 1.0;
-      const polish = (0.86 + edgeT * 0.18 + (micro - 0.5) * 0.08) * bevelLine;
-      out[0] = 162 * polish;
-      out[1] = 152 * polish;
-      out[2] = 136 * polish;
-      return { roughness: 0.16 - edgeT * 0.04 + micro * 0.04, height: 0.64 - edgeT * 0.14 };
+      const edgeT = Math.min(1, (rad - 0.972) / 0.028);
+      const bevelLine = rad < 0.979 ? 0.62 : 1.0;
+      const polish = (0.90 + edgeT * 0.16 + (micro - 0.5) * 0.06) * bevelLine;
+      out[0] = 186 * polish;
+      out[1] = 174 * polish;
+      out[2] = 152 * polish;
+      return { roughness: 0.14 - edgeT * 0.04 + micro * 0.04, height: 0.66 - edgeT * 0.14 };
     }
 
-    // Heavy aged hammered bronze body with brighter engraved radial sun rays, dents & wear (S06)
+    // Heavy aged hammered bronze body with dark patina in the hollows & burnished bronze highlights along the 3D relief rays (S06)
     const rayCount = 15;
     const rayPhase = ((ang / Math.PI) * rayCount) % 1.0;
     const distToRay = Math.min(rayPhase, 1.0 - rayPhase);
-    const inRayBand = rad >= 0.22 && rad <= 0.935 && dy > 0.03;
-    const rayHalfW = Math.max(0.034, 0.074 * (1.0 - (rad - 0.22) * 0.46));
-    const grooveW = rayHalfW * 1.95;
+    const inRayBand = rad >= 0.22 && rad <= 0.945 && dy > 0.03;
+    const rayHalfW = Math.max(0.030, 0.064 * (1.0 - (rad - 0.22) * 0.45));
+    const grooveW = rayHalfW * 2.35;
     const rayMask = inRayBand && distToRay < rayHalfW ? 1.0 - distToRay / rayHalfW : 0.0;
     const grooveMask = inRayBand && distToRay >= rayHalfW && distToRay < grooveW ? 1.0 - (distToRay - rayHalfW) / (grooveW - rayHalfW) : 0.0;
 
     // Hammer dents & ancient wear scuffs on the bronze face
     const dent = micro < 0.18 && grain < 0.48 ? (0.18 - micro) * 2.2 : 0.0;
-    const patinaVar = 0.80 + grain * 0.30 - dent * 0.24;
+    const patinaVar = 0.78 + grain * 0.30 - dent * 0.26;
     const verdigris = grain < 0.30 ? (0.30 - grain) * 0.35 : 0.0;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.40) * 0.28;
-    const k = patinaVar * edgeDark * (1.0 - grooveMask * 0.44);
+    const edgeDark = 1.0 - Math.max(0, rad - 0.38) * 0.30;
+    const k = patinaVar * edgeDark * (1.0 - grooveMask * 0.56);
 
-    // Deep aged dark patinated bronze (gunmetal-bronze in shadow, warm burnished bronze in firelight) + bright engraved sun rays
-    const baseR = (78 - verdigris * 14) * k;
-    const baseG = (62 + verdigris * 7) * k;
+    // Aged dark patinated bronze with dark hollows + warm burnished bronze along relief rays (NOT flat drawn yellow lines!)
+    const baseR = (88 - verdigris * 14) * k;
+    const baseG = (68 + verdigris * 7) * k;
     const baseB = (42 + verdigris * 5) * k;
-    const goldR = 235 * (0.88 + grain * 0.14);
-    const goldG = 192 * (0.88 + grain * 0.14);
-    const goldB = 96 * (0.88 + micro * 0.12);
-    const rayMix = Math.pow(rayMask, 0.72);
+    const goldR = 196 * (0.88 + grain * 0.14);
+    const goldG = 152 * (0.88 + grain * 0.14);
+    const goldB = 72 * (0.88 + micro * 0.12);
+    const rayMix = Math.pow(rayMask, 0.85) * 0.68;
     out[0] = baseR * (1 - rayMix) + goldR * rayMix;
     out[1] = baseG * (1 - rayMix) + goldG * rayMix;
     out[2] = baseB * (1 - rayMix) + goldB * rayMix;

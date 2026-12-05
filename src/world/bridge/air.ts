@@ -63,9 +63,9 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       + 0.14 * sin(w.x * 1.8 + w.y * 1.2 - t * 1.4142 + uSeed)
       + 0.10 * cos(w.z * 1.6 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
 
-    // Warm dusty antique-gold haze (never blowing out to white!)
-    vec3 lowCol = vec3(0.88, 0.66, 0.36);
-    vec3 highCol = vec3(0.96, 0.80, 0.50);
+    // Warm dusty golden-amber firelight haze (never blowing out to white!)
+    vec3 lowCol = vec3(0.95, 0.60, 0.24);
+    vec3 highCol = vec3(1.00, 0.78, 0.42);
     vec3 col = mix(lowCol, highCol, smoothstep(0.18, 0.82, vUv.y));
 
     float alpha = hazeShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
@@ -136,7 +136,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.137 },
       uIntensity: { value: 0 },
-      uOpacity: { value: 0.22 },
+      uOpacity: { value: 0.36 },
     },
     transparent: true,
     depthWrite: false,

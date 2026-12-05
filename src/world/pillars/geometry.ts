@@ -532,8 +532,8 @@ export function buildPillarsGeometry(
       const stagger = (row & 1) === 0 ? -0.10 : 0.14;
       const splitZ = -53.40 + stagger;
       const segs: ReadonlyArray<[number, number]> = [
-        [-54.12, splitZ - 0.005],
-        [splitZ + 0.005, -52.56],
+        [-54.12, splitZ],
+        [splitZ, -52.56],
       ];
       for (let s = 0; s < segs.length; s++) {
         const [z0, z1] = segs[s];

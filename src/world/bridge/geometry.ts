@@ -678,10 +678,10 @@ export function buildBridgeGeometry(
       const bw = 5.44 / cols;
       for (let c = 0; c < cols; c++) {
         const cx = -2.72 + (c + 0.5) * bw;
-        const rel = 0.044 + ((r * 17 + c * 29) % 7) * 0.006;
-        addBox(parts, [cx, cy, -63.49 + rel * 0.5], [bw - 0.016, ph - 0.016, rel]);
+        const rel = 0.012;
+        addBox(parts, [cx, cy, -63.495 + rel * 0.5], [bw - 0.012, ph - 0.002, rel]);
         if (r < 4) {
-          addBox(parts, [cx, cy, -56.01 - rel * 0.5], [bw - 0.016, ph - 0.016, rel]);
+          addBox(parts, [cx, cy, -56.005 - rel * 0.5], [bw - 0.012, ph - 0.002, rel]);
         }
       }
     }
@@ -708,20 +708,20 @@ export function buildBridgeGeometry(
             : vy <= -7.20
               ? 0.012
               : 0.012 + 0.988 * Math.pow((vy - -7.20) / 3.70, 1.55);
-        // Upper chamber walls drop sharply into dark fire-shadow toward the ceiling (y > -0.60, S06)
+        // Upper chamber walls drop sharply into dark fire-shadow toward the ceiling (y > -0.80, S06)
         const topFactor =
-          vy <= -0.60
+          vy <= -0.80
             ? 1.0
-            : vy >= 2.60
+            : vy >= 2.40
               ? 0.14
-              : 0.14 + 0.86 * Math.pow((2.60 - vy) / 3.20, 1.75);
-        // Near-threshold framing falloff toward the camera (z > -59.2, S06)
+              : 0.14 + 0.86 * Math.pow((2.40 - vy) / 3.20, 1.75);
+        // Near-threshold framing falloff toward the camera (z > -60.5, S06)
         const nearFactor =
-          vz <= -59.2
+          vz <= -60.5
             ? 1.0
             : vz >= -54.0
-              ? 0.22
-              : 0.22 + 0.78 * Math.pow((-54.0 - vz) / 5.2, 1.25);
+              ? 0.18
+              : 0.18 + 0.82 * Math.pow((-54.0 - vz) / 6.5, 1.40);
         // Soot darkening plume on the side walls above the two fire bowls (z around -64.2, y in [-1.6, +1.8])
         const dzFire = Math.abs(vz - -64.0);
         const sootPlume =
