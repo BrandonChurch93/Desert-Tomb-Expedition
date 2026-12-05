@@ -587,6 +587,7 @@ def build():
                     rr.append((v.co - (a + ab * t)).length)
         return 2.0 * float(np.percentile(rr, 85)) if rr else 0.0
 
+    FA_TAPER = float(os.environ.get("K7_R_FA_TAPER", "0.0"))
     def thicken(side):
         ua, ub, la, lb = lm[f"upperarm_{side}_head"], lm[f"lowerarm_{side}_head"], lm[f"lowerarm_{side}_head"], lm[f"hand_{side}_head"]
         ku = min(1.8, max(1.0, ARM_DIAM[0] * H / max(1e-6, arm_diam(side, "upperarm", ua, ub))))
@@ -602,7 +603,10 @@ def build():
                 ab = b - a
                 t = max(0.0, min(1.0, (v.co - a).dot(ab) / ab.length_squared))
                 ramp = 1.0 if t0 <= 0 else min(1.0, CAP_FULL + (1.0 - CAP_FULL) * t / t0)  # round 8: the cap of the upper arm keeps most of the arm's weight (it was eased to 0.35 at the joint, which sloped the shoulder's corner)
-                move += (v.co - (a + ab * t)) * (k - 1.0) * wv * ramp
+                # pass R: T-E's forearm is full at the elbow and slim at the wrist (by eye at four times: about 0.06, 0.045, 0.032 H);
+                # ours was one tube. K7_R_FA_TAPER: the forearm's factor runs from k * (1 + taper) at the elbow to k * (1 - taper) at the wrist.
+                kk = k * (1.0 + FA_TAPER * (1.0 - 2.0 * t)) if name == "lowerarm" else k
+                move += (v.co - (a + ab * t)) * (kk - 1.0) * wv * ramp
             v.co += move
             wu = w(v, groups["upperarm"])
             if wu > 0.0:
