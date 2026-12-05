@@ -86,7 +86,7 @@ COLLAR_TOP_DOWN = 0.47                               # metres under the bead ban
 # high): it is 0.052 of the height from its top edge to its foot at the front (his was 0.066), its top edge lies 0.309 of the height under the tips at the
 # front's middle (his 0.278) and it rises to the neck's foot at the sides; its bands, from the neck: lapis 0.0058 of the height, red 0.0077, turquoise
 # 0.0077, lapis 0.0093, the gold between them 0.0035 to 0.006. The bands' edges as shares of its length:
-COLLAR_BANDS_TD = (0.03, 0.185, 0.249, 0.385, 0.462, 0.635, 0.712, 0.94)   # round 14 (T-D: narrow, even bands between thin gold rims; his gold lines were 0.06 to 0.135 of the collar's length): the gold rims 0.03 to 0.06
+COLLAR_BANDS_TD = (0.03, 0.177, 0.259, 0.373, 0.483, 0.621, 0.745, 0.94)   # round 14 (T-D: narrow, even bands between thin gold rims; his gold lines were 0.06 to 0.135 of the collar's length): the gold rims 0.03 to 0.06
 COLLAR_FRONT_DOWN, COLLAR_FRONT_HALF_ANGLE, COLLAR_FRONT_FLAT = 0.11, 1.75, 0.45   # metres down its own slope the collar begins at the front's middle; and the angle to each side over which that fades to none
 COLLAR_START_SINK = 0.05                              # metres the collar's inner edge may lie under that level where the shoulder's own skin is lower
 COLLAR_STEEPER_BEHIND = 18.0                          # degrees more it may fall over the shoulders' edge and the back (it stood off the shoulder's fall as a lip)
