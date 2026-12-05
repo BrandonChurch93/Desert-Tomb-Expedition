@@ -141,17 +141,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     if (!spec.createsPointLight) return null;
     const light = new THREE.PointLight(spec.color, 0, spec.distance, spec.decay);
     light.name = `bridge_light_${spec.id}`;
-    // Lift fire-bowl emitters into the upper flame column (+0.52m Y, 0.17m inward from wall)
-    // to model an extended fire source and prevent the near-wall inverse-square blowout.
-    if (spec.kind === 'fireBowl') {
-      light.position.set(
-        spec.firePoint[0] * 0.92,
-        spec.firePoint[1] + 0.52,
-        spec.firePoint[2] + 0.30,
-      );
-    } else {
-      light.position.set(spec.firePoint[0], spec.firePoint[1], spec.firePoint[2]);
-    }
+    light.position.set(spec.firePoint[0], spec.firePoint[1], spec.firePoint[2]);
     light.visible = false;
     light.userData = {
       isStandIn: true,

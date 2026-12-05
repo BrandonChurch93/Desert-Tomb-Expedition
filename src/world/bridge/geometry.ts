@@ -703,13 +703,13 @@ export function buildBridgeGeometry(
           vz > -62.2 && vy < -1.6
             ? 1.0 - 0.80 * Math.min(1, (vz + 62.2) / 3.8) * Math.min(1, (-1.6 - vy) / 1.5)
             : 1.0;
-        // Analytic distance to the same-side fire bowl column centre (+/-1.93, -2.24, -63.90)
-        const fireX = vx >= 0 ? 1.93 : -1.93;
-        const dFire = Math.hypot(vx - fireX, (vy - -2.24) * 0.95, vz - -63.90);
-        // Near-fire hotspot clamp: compensates point-light peak within 2.4 m so stone beside pillars never clips yellow/white
+        // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20)
+        const fireX = vx >= 0 ? 2.10 : -2.10;
+        const dFire = Math.hypot(vx - fireX, (vy - -2.76) * 0.95, vz - -64.20);
+        // Near-fire hotspot clamp: compensates point-light peak within 2.5 m so stone beside pillars never clips yellow/white
         const hotspotClamp =
-          Math.abs(vx) > 2.40 && dFire < 2.45
-            ? 0.34 + 0.66 * Math.pow(Math.max(0, dFire / 2.45), 0.85)
+          Math.abs(vx) > 2.40 && dFire < 2.55
+            ? 0.24 + 0.76 * Math.pow(Math.max(0, dFire / 2.55), 0.92)
             : 1.0;
         // Broad analytic first-bounce lobe from the two roaring fire bowls bouncing across the opposite wall & pillars
         // Peaks across the mid-far firelit wall zone (z ~ -61.5..-63.2, y ~ -1.8..+0.6 -> W1/W2)
