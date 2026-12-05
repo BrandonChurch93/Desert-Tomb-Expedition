@@ -477,11 +477,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 1.32 },
+      uHeightScale: { value: 1.48 },
       uColBase: { value: new THREE.Color('#ffab42') },
       uColMid: { value: new THREE.Color('#ff7012') },
       uColTip: { value: new THREE.Color('#9e2403') },
-      uStrength: { value: 0.88 },
+      uStrength: { value: 1.05 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -511,11 +511,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 1.05 },
+      uHeightScale: { value: 1.25 },
       uColBase: { value: new THREE.Color('#fff9dc') },
       uColMid: { value: new THREE.Color('#ff9838') },
       uColTip: { value: new THREE.Color('#d44806') },
-      uStrength: { value: 1.85 },
+      uStrength: { value: 3.0 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
@@ -526,6 +526,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   const coreFlameMesh = new THREE.Mesh(coreFlameGeo, coreFlameShaderMat);
   coreFlameMesh.name = 'torch_flame_core';
+  coreFlameMesh.position.y = 0.008;
   coreFlameMesh.castShadow = false;
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
