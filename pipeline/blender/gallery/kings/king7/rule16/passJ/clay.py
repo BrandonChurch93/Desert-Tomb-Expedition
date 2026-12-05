@@ -81,4 +81,11 @@ if "f" in which:
     sc.render.filepath = out + "_f.png"; bpy.ops.render.render(write_still=True)
     cam("g", (cx - 14.0, cy, z0 + 0.865 * H), (cx, cy, z0 + 0.865 * H), fov_v=3.3, res=(900, 1000))
     sc.render.filepath = out + "_g.png"; bpy.ops.render.render(write_still=True)
+if "h" in which:
+    # the crossed arms and fists: as the close view's eye sees them, and level from the front as T-E shows them
+    sc.render.use_border, sc.render.use_crop_to_border = False, False
+    cam("h", (-0.90, 74.50, -1.75), (cx, cy, z0 + 0.645 * H), fov_v=17.0, res=(1100, 900))
+    sc.render.filepath = out + "_h.png"; bpy.ops.render.render(write_still=True)
+    cam("i", (cx - 14.0, cy, z0 + 0.645 * H), (cx, cy, z0 + 0.645 * H), fov_v=5.6, res=(1100, 900))
+    sc.render.filepath = out + "_i.png"; bpy.ops.render.render(write_still=True)
 print("CLAY-END")

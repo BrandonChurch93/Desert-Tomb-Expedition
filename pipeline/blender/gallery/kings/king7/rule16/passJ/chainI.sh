@@ -14,6 +14,7 @@ env $(cat $G/finish_envI.txt) $XF python3 out/work/king7_r16_t3/finish_maps.py o
 $B -b $W/king7_baked.blend --python $P/bake_king7_light.py > $W/light.log 2>&1; echo LIGHT $? $(TZ=America/Boise date +%H:%M:%S)
 echo ASSETS-READY $(TZ=America/Boise date +%H:%M:%S)
 mkdir -p $G/${T}_pub; cp $K/* $G/${T}_pub/
+[ -n "$NOSTILL" ] && { echo CHAIN-END nostill $(TZ=America/Boise date +%H:%M:%S); exit 0; }
 for v in ${2:-gallery.king7.close gallery.look gallery.test}; do
   rm -rf dist && npm run build > $W/npmbuild-$v.log 2>&1; echo NPMBUILD $v $? $(TZ=America/Boise date +%H:%M:%S)
   npm run dist-check > $W/distcheck-$v.log 2>&1; echo DISTCHECK $v $? $(TZ=America/Boise date +%H:%M:%S)

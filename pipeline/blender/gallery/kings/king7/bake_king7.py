@@ -897,7 +897,7 @@ def k7_displace_robe(obj, me):
             front = {v.index: sm(F0, F1, ((v.co.x - axx) * FDIR - dmin) / (dmax - dmin)) for v in hv}
             print("[king7] pass J: face cut finer: verts", nv0, "->", len(bm.verts), "faces", nf0, "->", len(bm.faces))
         # the mouth is closed to one line (it stood open as a crooked slit): the lips' edges are drawn in height to the line
-        MZ = ev("K7_FJ_MOUTH_Z", "0")
+        MZ = ev("K7_FJ_MOUTH_Z", "0.8306")
         if MZ <= 0.0:  # the lips' own seam: the mid line's deepest point between the lips
             mid = [(((v.co.x - axx) * FDIR), (v.co.z + 2.8) / H) for v in hv if abs(v.co.y - cy) / H < 0.003 and front[v.index] > 0.5 and 0.8285 < (v.co.z + 2.8) / H < 0.838]
             MZ = min(mid)[1] if mid else 0.8333
@@ -956,8 +956,8 @@ def k7_displace_robe(obj, me):
             zm = MZ - MDN * (lat / 0.023) ** 2  # the mouth's line, its corners down
             mw = 1.0 - sm(0.021, 0.026, lat)
             mv -= ML * g(zl, zm, 0.0017) * mw
-            mv += ev("K7_FJ_ULIP", "1.1") * ML * g(zl, zm + 0.0036, 0.0026) * mw * (1.0 - sm(0.013, 0.023, lat))  # the upper lip stands over the lower
-            mv += ev("K7_FJ_LLIP", "0.45") * ML * g(zl, zm - 0.0048, 0.0030) * mw * (1.0 - sm(0.010, 0.021, lat))  # a firm lower lip
+            mv += ev("K7_FJ_ULIP", "0.8") * ML * g(zl, zm + 0.0036, 0.0026) * mw * (1.0 - sm(0.013, 0.023, lat))  # the upper lip stands over the lower
+            mv += ev("K7_FJ_LLIP", "0.5") * ML * g(zl, zm - 0.0048, 0.0030) * mw * (1.0 - sm(0.010, 0.021, lat))  # a firm lower lip
             if mv != 0.0:
                 v.co.x += FDIR * FACE_J * mv * H * f_ * eye_out(lat, zl)
                 n3 += 1

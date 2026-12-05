@@ -35,7 +35,7 @@ TH = SHEET["heights_frac_H"]
 TW = SHEET["widths_frac_H"]
 OUTLINE = SHEET["outline_frac_H"]
 
-HAND_SCALE = 1.28
+HAND_SCALE = float(os.environ.get("K7_HAND_SCALE", "1.28"))  # pass J: by env
 # round 13, the hands' large form: the sheet's fists show their fingers' first joints to the aisle at the fist's outer end, four
 # fingers apart, with a row of knuckles; here the fists lay with their backs square to the aisle and the fingers behind them.
 FIST_TURN = float(os.environ.get("K7_FIST_TURN", "0.25"))      # how far the hand's axis leans to the aisle (its y over its length; 0.12 in round 12, 0.50 in round 13: the sheet has no such lean, measure_fists.py, so round 14 takes half of it back)
@@ -1772,6 +1772,38 @@ def build():
         top_fist = g + d * (hi - 0.006)  # the grip ends inside the fist
         bot_fist = g + d * (lo + 0.006)
         hr = float(os.environ.get("K7_GRIP_R", "0.024"))  # pass G: grips that fill the fists
+        # pass J, point 2: T-E wears a band at each wrist. A plain raised cuff round the forearm just above the wrist, its
+        # section taken from the arm's own skin there (so it sits on an arm that is deeper than broad), with bevelled edges.
+        WB = float(os.environ.get("K7_WRIST_BAND", "0"))
+        if WB > 0.0:
+            la_, lb_ = lm[f"lowerarm_{side}_head"], lm[f"hand_{side}_head"]
+            ab_ = lb_ - la_
+            ax_ = ab_.normalized()
+            e1 = (Vector((0.0, 1.0, 0.0)) - ax_ * ax_.y).normalized()
+            e2 = ax_.cross(e1).normalized()
+            tc_, bw_ = float(os.environ.get("K7_WRIST_AT", "0.86")), float(os.environ.get("K7_WRIST_W", "0.020")) * H
+            c_ = la_ + ab_ * tc_
+            gb_ = [g_ for g_ in vg if (g_.startswith("lowerarm") or g_.startswith("hand") or g_.startswith("wrist")) and g_.endswith(f"_{side}")]
+            nb_ = 20
+            rad = [0.0] * nb_
+            for v in bm_h.verts:
+                if w(v, gb_) < 0.5:
+                    continue
+                r_ = v.co - c_
+                s_ = r_.dot(ax_)
+                if abs(s_) > 0.5 * bw_ + 0.006:
+                    continue
+                pr = r_ - ax_ * s_
+                k_ = int(round(math.atan2(pr.dot(e2), pr.dot(e1)) / (2.0 * math.pi) * nb_)) % nb_
+                rad[k_] = max(rad[k_], pr.length)
+            rmax = max(rad)
+            rad = [r_ if r_ > 0.0 else 0.8 * rmax for r_ in rad]
+            rad = [max(rad[k_], 0.5 * (rad[k_ - 1] + rad[(k_ + 1) % nb_])) for k_ in range(nb_)]
+            rings_ = []
+            for s_, lift in ((-0.5 * bw_, 0.25), (-0.5 * bw_ + 0.0035, 1.0), (0.5 * bw_ - 0.0035, 1.0), (0.5 * bw_, 0.25)):
+                rings_.append([c_ + ax_ * s_ + (e1 * math.cos(2.0 * math.pi * k_ / nb_) + e2 * math.sin(2.0 * math.pi * k_ / nb_)) * (rad[k_] + WB * H * lift) for k_ in range(nb_)])
+            loft(bm, rings_, mat=MAT_GOLD, cap_bottom=True, cap_top=True)
+            print(f"[king7] pass J: wrist band {side}: at {tc_} of the forearm, {bw_ / H:.4f} H broad, raised {WB} H; the arm there {min(rad) / H:.4f} to {max(rad) / H:.4f} H from its axis")
         tube(bm, [bot_fist, top_fist], [hr, hr], segs=10, mat=MAT_GOLD)  # a plain grip, hidden in the fist
         POM_R, POM_L = float(os.environ.get("K7_POMMEL", "0.0")), float(os.environ.get("K7_HILT", "0.030"))
         if POM_R > 0.0:  # pass I: T-E's hilts run on below the fists and end in pommels
