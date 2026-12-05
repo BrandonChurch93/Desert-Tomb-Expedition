@@ -572,20 +572,21 @@ export async function loadScorpionHeroIntoRig(
     envScene.background = new THREE.Color(0x040201);
     const disposables: Array<{ dispose: () => void }> = [];
 
-    // Dark obsidian-tomb enclosure (gives subtle warm-charcoal form read on back plates while staying near-black)
+    // Dark warm-amber tomb enclosure (lifts dark-chitin mass from crushed L* 2 to S09's dark charcoal L* ~8-11
+    // so stepped back plates & tail segments stay legible while reading jet-black with warm orange fire rims)
     const roomGeo = new THREE.BoxGeometry(20, 12, 20);
     const roomMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.032, 0.020, 0.011),
+      color: new THREE.Color().setRGB(0.16, 0.095, 0.048),
       side: THREE.BackSide,
     });
     const roomMesh = new THREE.Mesh(roomGeo, roomMat);
     envScene.add(roomMesh);
     disposables.push(roomGeo, roomMat);
 
-    // Dim warm floor bounce (keeps underbellies & lower claw rims warm without lifting the black mass)
+    // Warm sandy floor bounce (keeps underbellies & lower claw rims warm without lifting the black mass)
     const floorGeo = new THREE.PlaneGeometry(20, 20);
     const floorMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.11, 0.062, 0.026),
+      color: new THREE.Color().setRGB(0.22, 0.125, 0.056),
     });
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
     floorMesh.rotation.x = -Math.PI * 0.5;
