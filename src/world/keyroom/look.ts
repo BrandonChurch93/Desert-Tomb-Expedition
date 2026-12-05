@@ -60,7 +60,7 @@ export const KEYROOM_LOOK = {
   /** Lift (linear RGB) on the baked dark bronze of the key and the gear pair, toward S07's lit green crust. */
   heroPatinaLift: [1.3, 1.5, 1.2] as readonly [number, number, number],
   /** The same for the key alone: S07 shows it the brightest green thing in the room. */
-  keyPatinaLift: [0.8, 1.0, 0.9] as readonly [number, number, number],
+  keyPatinaLift: [0.55, 0.68, 0.6] as readonly [number, number, number],
   /** The floor and the fixed ceiling of the shell (its slab stone): S07's floor is dark brown flagstone. */
   floorTint: 0x9aa4bc,
   /**
