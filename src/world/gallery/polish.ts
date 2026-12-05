@@ -297,7 +297,7 @@ export function applyGalleryGrounding(
         }
         float galleryForeBaked = mix( ${GALLERY_POLISH.foreKeep.toFixed(3)}, 1.0, smoothstep( ${(-GALLERY_POLISH.foreFromZ).toFixed(3)}, ${(-GALLERY_POLISH.foreToZ).toFixed(3)}, - vGalleryPoolPos.z ) );
         // round 19: the front corners of the floor fall to shadow, out of the fires' and the carried torch's reach
-        float galleryCorner = mix( 1.0, 0.4, smoothstep( 2.0, 4.0, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 73.4, 77.2, - vGalleryPoolPos.z ) ) );
+        float galleryCorner = mix( 1.0, vGalleryPoolPos.x < 0.0 ? 0.66 : 0.82, smoothstep( 2.0, 4.0, abs( vGalleryPoolPos.x ) ) * ( 1.0 - smoothstep( 72.6, 76.4, - vGalleryPoolPos.z ) ) );
         float galleryFore = galleryForeBaked * galleryCorner;
         // round 30A (the lead: the frame's chroma over LOOK's, the front corners over): the side sand by the entrance
         // keeps less of its orange (LOOK's front corners 61,39,22 and 49,31,17; ours 80,35,9 and 77,34,9)
@@ -327,11 +327,12 @@ export function applyGalleryGrounding(
         // round 25A: a plinth keeps a third of a live light (the carried torch at 16 candela) and half of the new sheets' light
         // round 29A: the first plinth on the left keeps more (its aisle face: LOOK's L* 15.5, ours 9.4)
         float galleryFirstLeft = step( vGalleryPoolPos.x, 0.0 ) * smoothstep( -76.6, -76.2, vGalleryPoolPos.z );
-        float galleryLive = galleryGround * 0.11 * mix( 1.0, 1.8, galleryFirstLeft );
-        galleryGround *= 0.105 * mix( 1.0, 1.8, galleryFirstLeft );
+        // round 30A: on the floor's e60ccaa1 the plinths' stone is dark (left 3.5, right 9.3 against LOOK's 15.5, 19.6): three times the share
+        float galleryLive = galleryGround * 0.46 * mix( 1.0, 2.45, galleryFirstLeft );
+        galleryGround *= 0.44 * mix( 1.0, 2.45, galleryFirstLeft );
         // round 30A (the front corners over LOOK's): the tops of the two plinths by the entrance, and their faces towards it, keep less
         float galleryFaceZ = smoothstep( 0.3, 0.8, inverseTransformDirection( normal, viewMatrix ).z );
-        float galleryFirstTop = mix( 1.0, 0.5, max( galleryTop, galleryFaceZ ) * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) );
+        float galleryFirstTop = mix( 1.0, 0.8, max( galleryTop, galleryFaceZ ) * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) );
         galleryLive *= galleryFirstTop;
         galleryGround *= galleryFirstTop;
         float gallerySide = 0.0;`;
@@ -359,8 +360,8 @@ export function applyGalleryGrounding(
         reflectedLight.directSpecular *= galleryLive;
         reflectedLight.indirectDiffuse *= mix( 1.0, galleryFore, 0.8 );
         reflectedLight.indirectSpecular *= galleryFore;
-        reflectedLight.directDiffuse = mix( reflectedLight.directDiffuse, dot( reflectedLight.directDiffuse, vec3( 0.3, 0.6, 0.1 ) ) * vec3( 1.3, 0.95, 0.6 ), 0.8 * gallerySide );
-        reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, dot( reflectedLight.indirectDiffuse, vec3( 0.3, 0.6, 0.1 ) ) * vec3( 1.3, 0.95, 0.6 ), 0.8 * gallerySide );`,
+        reflectedLight.directDiffuse = mix( reflectedLight.directDiffuse, dot( reflectedLight.directDiffuse, vec3( 0.3, 0.6, 0.1 ) ) * vec3( 1.3, 0.95, 0.6 ), 0.4 * gallerySide );
+        reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, dot( reflectedLight.indirectDiffuse, vec3( 0.3, 0.6, 0.1 ) ) * vec3( 1.3, 0.95, 0.6 ), 0.4 * gallerySide );`,
       );
   };
   material.needsUpdate = true;
@@ -929,7 +930,9 @@ export function applyGalleryUpperShade(
       // LOOK's left wall stands in the fires' light (mural 29.5, dado 26.1, lower wall 21.9) and its right wall in
       // shade (8.8, 25.3, 6.4): the amounts are fitted to those six boxes, the mural above the dado taking more
       float guWallHigh = smoothstep( - 1.9, - 1.75, vGalleryUp.y );
-      float guWallAmt = vGalleryUp.x < 0.0 ? mix( 3.8, 2.5 * ( 1.0 - 0.9 * smoothstep( -77.5, -74.5, vGalleryUp.z ) ), guWallHigh ) : mix( 1.4, 0.0, guWallHigh );
+      // round 30A: on the floor's e60ccaa1 the murals are repainted and read without this: the left wall's share comes
+      // down (3.8 and 2.5 -> none: the frame's left edge read 22.7 with it and 15.6 at a tenth of it, against LOOK's 7.6)
+      float guWallAmt = vGalleryUp.x < 0.0 ? 0.0 : mix( 1.4, 0.0, guWallHigh );
       outgoingLight *= 1.0 + guWallAmt * smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * min( guWallPool, 1.0 );
       // the beams' undersides (the side ceilings) take the whole of it: ochre over a fire, dark between fires
       ${soffit ? 'guUp = max( guUp, smoothstep( 1.7, 1.95, vGalleryUp.y ) );' : ''}
@@ -939,7 +942,7 @@ export function applyGalleryUpperShade(
       outgoingLight *= mix( 1.0, 0.36, smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * guEntr * smoothstep( -0.6, 0.9, vGalleryUp.y ) );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '( 1.9 + 0.1 * guEntr + 0.8 ) * ( vGalleryUp.x < 0.0 ? 1.12 : 1.41 )' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '( 1.9 + 0.1 * guEntr + 0.8 ) * ( vGalleryUp.x < 0.0 ? 1.68 : 2.12 )' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
       // round 28A (the lead: LOOK has cool navy in the shadows and on the walls): a side wall out of its own fires'
       // light keeps what the hall throws back, a cool grey-blue; abreast of a fire it keeps the fire's colour
       ${soffit ? '' : `{
@@ -1075,13 +1078,13 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       // and holds down to the foot's paint.
       float gpsUpM = max( vGalleryUp.y + 0.2, 0.0 );
       float gpsDnM = max( -1.0 - vGalleryUp.y, 0.0 );
-      float gpsRed = max( 2.1 * exp( - gpsUpM * gpsUpM / 0.26 ), 0.3 ) * ( 0.66 + 0.34 * ( 1.0 - smoothstep( 0.0, 0.4, gpsDnM ) ) ) * mix( 0.6, 1.0, smoothstep( -2.5, -2.0, vGalleryUp.y ) );
+      float gpsRed = max( 1.9 * exp( - gpsUpM * gpsUpM / 0.26 ), 0.5 ) * ( 0.7 + 0.3 * ( 1.0 - smoothstep( 0.0, 0.4, gpsDnM ) ) ) * mix( 0.6, 1.0, smoothstep( -2.5, -2.0, vGalleryUp.y ) );
       float gpsFace = smoothstep( -0.1, 0.6, - gpsN.x * gpsSide );
-      float gpsPatch = gpsFace * ( 1.0 - smoothstep( 0.0, 0.5, max( vGalleryUp.y + 0.61, 0.0 ) ) ) * ( 1.0 - smoothstep( 0.0, 0.33, max( -0.95 - vGalleryUp.y, 0.0 ) ) );
+      float gpsPatch = gpsFace * ( 1.0 - smoothstep( 0.0, 0.5, max( vGalleryUp.y + 0.61, 0.0 ) ) ) * ( 1.0 - smoothstep( 0.0, 0.24, max( -0.95 - vGalleryUp.y, 0.0 ) ) );
       float gpsOwnK = min( gpsOwn, 1.0 ) * gpsShaft;
       float gpsHighM = smoothstep( -0.9, -0.3, vGalleryUp.y );
       outgoingLight.r *= mix( 1.0, gpsRed, gpsOwnK );
-      outgoingLight.gb = mix( outgoingLight.gb, outgoingLight.r * vec2( mix( mix( 0.24, 0.31, gpsHighM ), 0.74, gpsPatch ), mix( mix( 0.008, 0.045, gpsHighM ), 0.13, gpsPatch * gpsPatch ) ), 0.88 * gpsOwnK );
+      outgoingLight.gb = mix( outgoingLight.gb, outgoingLight.r * vec2( mix( mix( 0.15, 0.27, gpsHighM ), 0.74, gpsPatch ), mix( mix( 0.006, 0.04, gpsHighM ), 0.13, gpsPatch * gpsPatch ) ), 0.95 * gpsOwnK );
     }
     #include <opaque_fragment>`,
     );
