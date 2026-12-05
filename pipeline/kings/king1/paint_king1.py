@@ -18,14 +18,16 @@ BASE, WORK, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 RES, LRES = 4096, 1024
 HEIGHT = 3.5
 TD_PITCH_OVER_HEIGHT = 0.0545       # T-D: one lapis band and one gold band, at the robe's middle line, over the whole height
-LAPIS_SRGB8 = (9, 25, 120)          # the stone's own colour (the old map held T-D's lit pixel, 26/25/64, which the hall's warm light takes to black; S08 shows a full blue)
+LAPIS_SRGB8 = (9, 42, 120)          # the stone's own colour (the old map held T-D's lit pixel, 26/25/64, which the hall's warm light takes to black; S08 shows a full blue)
 LAPIS_ROUGH8 = 112                   # the stone polished but not wet (it stood at 87 and took a pale sheen from the fire)
 GOLD_TINT = (0.96, 0.97, 0.74)        # nearer yellow: at gallery.look the gold's green over red stood at 0.44-0.54 where the LOOK key has 0.52-0.58 and T-D 0.65 (round 8 had it at 1.0, 0.87, 0.68: orange copper)
 ROBE_GOLD_DEEPER = (0.97, 0.93, 0.77)   # the robe's gold bands, a little deeper than the body's gold (they stood cream under the fire in gallery.test)
 GOLD_ROUGH_ADD8 = 6                  # the planes that face the fire take a brighter light
-LAPIS_METAL8 = 200                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
+LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
 LID_LINE = 0.40                      # the closed lids' meeting line, how brown
+UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
+EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
 EYE_ROUGHER8 = 70                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
 BAND_PROUD_MM, BEVEL_MM = 4.5, 12.0   # the gold bands' step above the stone and the bevel's width
 TD_LAPIS_SHARE = 0.48               # T-D: the lapis band's share of that pitch
@@ -297,11 +299,38 @@ bd, bnb = cKDTree(rPo.astype(np.float64)).query(bv[:, :3].astype(np.float64), k=
 bwt = np.exp(-0.5 * ((bd - bd[:, :1]) / 0.05) ** 2)
 bwt /= bwt.sum(1, keepdims=True)
 bmix = np.clip(bv[:, 3:4], 0, 1)
+# the upper body's baked light: it was baked on the old pose (narrow shoulders, the forearms low), and the old arms' shadows
+# stood on the new chest and arms as hard blots. Each texel takes the mean of the light near it on skin that faces the same way.
+gi_ = gold['I']
+gy_ = gold['POSITION'][gi_][:, :, 1]
+ub_t = (gy_.max(1) < float(g['band_top']) - 0.38) & (gy_.min(1) > UPPER_BODY_FROM_Y)
+others_u = occupancy(prims, 'TEXCOORD_1', LRES, skip={0: ub_t})
+ur, uc, uv_, _ = raster(gold['TEXCOORD_1'], gi_[ub_t], np.concatenate([gold['POSITION'], gold['NORMAL']], 1).astype(np.float32), LRES, expand=1.5, blocked=others_u)
+uN = uv_[:, 3:6].astype(np.float64)
+uN /= np.maximum(np.linalg.norm(uN, axis=1, keepdims=True), 1e-9)
+ud, unb = cKDTree(uv_[:, :3].astype(np.float64)).query(uv_[:, :3].astype(np.float64), k=96)
+uw = np.exp(-0.5 * (ud / UPPER_BODY_LIGHT_REACH) ** 2) * np.clip((uN[unb] * uN[:, None]).sum(2), 0, 1) ** 2 + 1e-9
+uw /= uw.sum(1, keepdims=True)
 bare_log = []
 # the face's baked light: the mouth's and the eyes' corners were baked near black; no texel of the head falls far under the light around it
 hl_t = ((gold['POSITION'][gold['I']][:, :, 1].min(1) > float(g['band_top']) - 0.40) & (gold['POSITION'][gold['I']][:, :, 1].max(1) < float(g['band_top']) - 0.02)
         & (np.abs(gold['POSITION'][gold['I']][:, :, 2] - float(g['cz'])).max(1) < 0.25))
-hr, hc, hP, _ = raster(gold['TEXCOORD_1'], gold['I'][hl_t], gold['POSITION'].astype(np.float32), LRES, expand=0.0)
+others_h = occupancy(prims, 'TEXCOORD_1', LRES, skip={0: hl_t})
+hr, hc, hP, _ = raster(gold['TEXCOORD_1'], gold['I'][hl_t], gold['POSITION'].astype(np.float32), LRES, expand=1.5, blocked=others_h)     # slivers thinner than a texel too (the specks at the eye's and the mouth's corner)
+# the eyes: each ball held a dark disc in its baked light (the old painted iris stood in a hollow); one even light over each closed lid
+eye = prims[5]
+others_e = occupancy(prims, 'TEXCOORD_1', LRES, skip={5: np.ones(len(eye['I']), bool)})
+eyr, eyc, eyP, _ = raster(eye['TEXCOORD_1'], eye['I'], eye['POSITION'].astype(np.float32), LRES, expand=1.5, blocked=others_e)
+eye_side = eyP[:, 2] > float(g['cz'])
+for sd in (False, True):
+    me = (eye['POSITION'][:, 2] > float(g['cz'])) == sd
+    if me.sum() > 3:
+        cen = eye['POSITION'][me].mean(0) - np.array([EYE_BALL_BACK, 0, 0])
+        en = eye['POSITION'][me] - cen
+        en /= np.maximum(np.linalg.norm(en, axis=1, keepdims=True), 1e-9)
+        eye['NORMAL'][me] = en
+        et = eye['TANGENT'][me, :3] - (eye['TANGENT'][me, :3] * en).sum(1, keepdims=True) * en
+        eye['TANGENT'][me, :3] = et / np.maximum(np.linalg.norm(et, axis=1, keepdims=True), 1e-9)
 hd, hnb = cKDTree(hP.astype(np.float64)).query(hP.astype(np.float64), k=40)
 hw = np.exp(-0.5 * (hd / 0.045) ** 2)
 hw /= hw.sum(1, keepdims=True)
@@ -318,13 +347,23 @@ for sh in sheets['sheets']:
     low = hl < 0.6 * hrl
     hown[low] = 0.6 * href[low]
     img[hr, hc] = rgbm_encode(hown, meta['range'])
+    eown = lin[eyr, eyc]
+    for sd in (False, True):
+        me = eye_side == sd
+        if me.sum() > 3:
+            es = eown[me].sum(1)
+            eown[me] = eown[me][es >= np.median(es)].mean(0)
+    img[eyr, eyc] = rgbm_encode(eown, meta['range'])
     own = lin[br, bc]
     cloth = (lin[rr, rc][bnb] * bwt[..., None]).sum(1)
     bare_log.append({'sheet': sh['file'], 'was': own[bmix[:, 0] > 0.9].mean(0).round(4).tolist(), 'cloth': cloth[bmix[:, 0] > 0.9].mean(0).round(4).tolist()})
     img[br, bc] = rgbm_encode(own * (1 - bmix) + cloth * bmix, meta['range'])
+    lin_u = rgbm_decode(img, meta['range'])[ur, uc]
+    img[ur, uc] = rgbm_encode((lin_u[unb] * uw[..., None]).sum(1), meta['range'])
     img[lr, lc] = rgbm_encode(leaf, meta['range'])
     img[rr, rc] = rgbm_encode(rob, meta['range'])
     Image.fromarray(img, 'RGBA').save(OUT + '/' + sh['file'], compress_level=9)
+log['light_upper_body'] = {'texels': int(len(ur)), 'reach_m': UPPER_BODY_LIGHT_REACH}
 log['light'] = {'leaf_texels': int(len(lr)), 'robe_texels': int(len(rr)), 'bared_torso_texels': int((bmix[:, 0] > 0.9).sum()), 'bared_torso': bare_log, 'head_light_texels': int(len(hr)), 'head_light_texels_lifted_last_sheet': int(low.sum())}
 
 # ---- write ----
