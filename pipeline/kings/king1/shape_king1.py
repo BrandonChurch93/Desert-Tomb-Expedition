@@ -49,6 +49,9 @@ MOUTH_WIDER, LIP_FULLER, LIP_LINE_IN, CHEEK_ROUNDER = 0.78, (0.0095, 0.0105), 0.
 NECK_HALF = 0.130                                    # round 17 (T-D: a longer, thinner neck): 0.147 before
 EAR_TALLER, EAR_FORWARD = 0.98, 0.030                # round 17 (T-D: larger ears, further forward, lying flat): the ears' height about their middle (0.75 before), metres they come forward
 # round 17 (T-D: narrow, heavy-lidded, carved, calm eyes; his: wide open, with a drawn ring): the upper lid comes down over the ball, a crease is cut over it, the lower lid rises a little
+UNDER_LIP_IN17, CHIN_FORWARD17 = 0.0035, 0.0080
+MOUTH_TO_ROW17, LIP_CUT_FILL17 = 1.0, 0.0085    # round 17: how much of the way to T-D's row the mouth is raised; metres the cut between the lips is filled
+LIP_EDGE_BEHIND17 = 0.019              # round 17: metres behind the lips' front within which the parting's edges are looked for
 LID_DROP, LID_LOWER_UP, LID_HEAVY, LID_CREASE, LID_CREASE_OVER, BALL_FORWARD17 = 0.0060, 0.0015, 0.0045, 0.0040, 0.0190, 0.0010
 FACE_NECK_ROW = -0.300                               # round 17: the face is longer (the chin lower); the neck under it takes that up, down to this row
 FACE_SHORTER = 0.95                                  # the face from the band to the chin, of what it was (T-D: 0.083 of the height; his was 0.094)
@@ -92,7 +95,7 @@ MOUTH_NARROW, NOSE_NARROW, LIPS_FULLER, LIPS_FORWARD = 0.86, 0.78, 0.45, 0.002
 CHIN_ROUND, CHIN_FORWARD, MOUTH_CORNER_UP, JAW_CORNER_ROUND = 0.36, 0.017, 0.0045, 0.42   # the face's lower third: narrower toward a small round chin, the chin forward under the lips, the mouth's corners a little up, the jaw's lower corners eased (T-D: a small round chin, a mouth at rest with lifted corners)
 # round 16 (T-D: a young smooth oval face, almond eyes with lids, a narrow nose, a small full mouth, a smooth neck; his: the eyes lay 38 mm behind the brow, the nose's root in a notch)
 EYE_REGION_FORWARD, BROW_BACK, NOSE_ROOT_FORWARD, FACE_SMOOTH_STEPS, NECK_SMOOTH_STEPS = 0.012, 0.005, 0.011, 10, 40
-BALL_FILL, LIPS_SHUT_REACH, LIP_UPPER_FULL, LIP_LOWER_FULL, LIP_LINE_IN16 = 1.17, 0.034, 0.0064, 0.0052, 0.0010
+BALL_FILL, LIPS_SHUT_REACH, LIP_UPPER_FULL, LIP_LOWER_FULL, LIP_LINE_IN16 = 1.17, 0.034, 0.0075, 0.0085, 0.0010
 MUZZLE_BACK16 = 0.011                                # metres the mouth's region is set back
 LIP_CORNER_UP16, LIP_BOW_DOWN16, CHIN_ARC16 = 0.0055, 0.0018, 0.026   # metres: the lips' corners up, the middle of their line down, the chin's sides up into an arc   # the eye's ball grown across and up so that it fills the lids' opening; metres over which the parted lips are brought together; the upper and the lower lip forward; the line between them pressed in   # metres the eyes with their lids come forward; the brow over them goes back; the nose's bridge comes forward at its root; pairs of easing and filling steps on the cheeks, the brow and the temples; on the neck
 BASE_ROWS_TD = (0.300, 0.079, -0.002, -0.069, -0.125, -0.158, -0.214)        # T-D's rows (round 13, by code): under the crown, the brow's top, the lower lid's foot, the nose's foot, the lips' line, the crease, the chin's edge
@@ -1216,15 +1219,30 @@ else:
     log['eyes_r17'] = {'lid_drop_m': LID_DROP, 'lower_up_m': LID_LOWER_UP, 'lid_heavy_m': LID_HEAVY, 'crease_m': LID_CREASE, 'ball_forward_m': BALL_FORWARD17}
     # the lips are shut (the base's mouth stood open as a slot): the parting's two edges, found on the middle line, are brought to one line
     _lipx = float(G[_fz.astype(bool) & (np.abs(_dz) < 0.02) & (np.abs(G[:, 1] - LIP_LINE_Y) < 0.03), 0].max())
-    _yl = np.sort(G[(_fz > 0.5) & (np.abs(_dz) < 0.02) & (np.abs(G[:, 1] - LIP_LINE_Y) < 0.017) & (G[:, 0] > _lipx - 0.012), 1])
+    _yl = np.sort(G[(_fz > 0.5) & (np.abs(_dz) < 0.02) & (np.abs(G[:, 1] - LIP_LINE_Y) < 0.024) & (G[:, 0] > _lipx - LIP_EDGE_BEHIND17), 1])   # round 17: the lips' edges lay 13 to 15 mm behind the lips' front and were left out: another gap was shut and the mouth stayed open 4 mm
     _k = int(np.argmax(np.diff(_yl)))
     _gap_lo, _gap_up = float(_yl[_k]), float(_yl[_k + 1])
+    # round 17: the parting is the widest step among the points that lie deep in the cut between the lips (the widest step of all was a row of the
+    # mesh on the upper lip, 12 mm; the parting itself, 4.5 mm, stayed open)
+    _yd = np.sort(G[(_fz > 0.5) & (np.abs(_dz) < 0.012) & (np.abs(G[:, 1] - LIP_LINE_Y) < 0.030) & (G[:, 0] > _lipx - LIP_EDGE_BEHIND17) & (G[:, 0] < _lipx - 0.009), 1])
+    if len(_yd) >= 2:
+        _k = int(np.argmax(np.diff(_yd)))
+        _gap_lo, _gap_up = float(_yd[_k]), float(_yd[_k + 1])
     _yc, _gh = (_gap_lo + _gap_up) / 2, (_gap_up - _gap_lo) / 2
     _d = G[:, 1] - _yc
     _nd = np.where(np.abs(_d) < LIPS_SHUT_REACH, np.sign(_d) * np.interp(np.abs(_d), [0, _gh, LIPS_SHUT_REACH], [0, 0.0002, LIPS_SHUT_REACH]), _d)
     _wm = _fz * (1 - ss(0.075, 0.110, np.abs(_dz)))            # round 17: shut the whole way to the corners (it faded toward them and the slot stayed open there)
     G[:, 1] += _wm * (_nd - _d)
+    # round 17: the shut mouth is raised to T-D's row (it lay 18 mm under it: a long upper lip, a muzzle), and the cut between the lips is filled
+    _up17 = float(np.clip(LIP_LINE_Y - _yc, -0.004, 0.024)) * MOUTH_TO_ROW17
+    G[:, 1] += _up17 * _fz * np.exp(-0.5 * ((G[:, 1] - _yc) / 0.030) ** 2) * (1 - ss(0.075, 0.125, np.abs(_dz)))
+    log['mouth_r17'] = {'row_m': float(LIP_LINE_Y), 'parting_found_m': [_gap_lo, _gap_up], 'raised_m': _up17}
+    print('mouth_r17', log['mouth_r17'])
+    _yc += _up17
     _lens = _fz * np.clip(1 - (_dz / 0.068) ** 2, 0, 1)
+    G[:, 0] += _lens * (LIP_CUT_FILL17 * np.exp(-0.5 * ((G[:, 1] - _yc) / 0.0075) ** 2) - UNDER_LIP_IN17 * np.exp(-0.5 * ((G[:, 1] - _yc + 0.036) / 0.0085) ** 2))
+    G[:, 0] += CHIN_FORWARD17 * _fz * np.exp(-0.5 * (((G[:, 1] - (FACE_ROWS_TD[-1] + 0.028)) / 0.018) ** 2 + (_dz / 0.055) ** 2))   # the chin: a small firm chin under the lips (it lay 10 mm behind the upper lip)
+   # and a soft hollow under the lower lip: it is a lip, not a slope
     G[:, 0] += _lens * (LIP_UPPER_FULL * np.exp(-0.5 * ((G[:, 1] - _yc - 0.013) / 0.0090) ** 2) + LIP_LOWER_FULL * np.exp(-0.5 * ((G[:, 1] - _yc + 0.015) / 0.0105) ** 2) - LIP_LINE_IN16 * np.exp(-0.5 * ((G[:, 1] - _yc) / 0.0036) ** 2))
     # the lips' line: its middle a little down under the upper lip's bow, its corners a little up (it lay as a straight slot)
     G[:, 1] += _fz * np.exp(-0.5 * ((G[:, 1] - _yc) / 0.018) ** 2) * (LIP_CORNER_UP16 * ss(0.022, 0.060, np.abs(_dz)) * (1 - ss(0.080, 0.115, np.abs(_dz))) - LIP_BOW_DOWN16 * np.exp(-0.5 * (_dz / 0.013) ** 2))
