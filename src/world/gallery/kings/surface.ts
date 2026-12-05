@@ -116,6 +116,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // round 5: deeper, glossier indigo-cobalt robe
   // round 6: balance down so the head and collar hold as gold instead of pale cream
   right_3: { exposure: 0.48, enamelSaturation: 2.4, enamelGain: 0.4, enamelRoughnessCap: 0.2, contrast: 1.25, blueLift: 0.7, saturation: 1.2 },
+  // King 7, pass P (ruled by the lead): its gold stood dark, matte and orange beside its sheet; lifted, with more contrast and less saturation
+  right_1: { exposure: 1.5, enamelSaturation: 1.2, enamelGain: 0.9, enamelRoughnessCap: 0.3, contrast: 2.0, blueLift: 0.5, saturation: 0.95 },
 };
 
 /**
