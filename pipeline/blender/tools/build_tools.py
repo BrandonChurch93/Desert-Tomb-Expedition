@@ -404,12 +404,12 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     vor.inputs["Scale"].default_value = 84.0
     nt.links.new(pos, vor.inputs["Vector"])
 
-    # Dark grey hammered forged iron straps (T-A: grey iron C* ~5.8, NOT rusty brown!)
+    # Neutral cool-grey hammered forged iron straps (T-A: grey iron L* med 21.1, p90 47.8, C* 5.8 — slight cool bias counters warm flame)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.20
-    ramp.color_ramp.elements[0].color = (min(1.0, 0.044 * gain), min(1.0, 0.044 * gain), min(1.0, 0.045 * gain), 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.072 * gain), min(1.0, 0.074 * gain), min(1.0, 0.080 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (min(1.0, 0.145 * gain), min(1.0, 0.144 * gain), min(1.0, 0.142 * gain), 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.215 * gain), min(1.0, 0.220 * gain), min(1.0, 0.236 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     # Very subtle dark scale/oxide mottling (keeps straps neutral dark grey iron, C* low!)
@@ -426,10 +426,10 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     edge_ramp.color_ramp.elements[1].color = (0.55, 0.55, 0.55, 1.0)
     nt.links.new(rust_n.outputs["Fac"], edge_ramp.inputs["Fac"])
 
-    # Dark charcoal mill-scale patches (neutral, low chroma)
+    # Dark charcoal mill-scale patches (neutral cool, low chroma)
     mix_rust = nt.nodes.new("ShaderNodeMix")
     mix_rust.data_type = "RGBA"
-    mix_rust.inputs["B"].default_value = (min(1.0, 0.062 * gain), min(1.0, 0.056 * gain), min(1.0, 0.050 * gain), 1.0)
+    mix_rust.inputs["B"].default_value = (min(1.0, 0.075 * gain), min(1.0, 0.077 * gain), min(1.0, 0.082 * gain), 1.0)
     nt.links.new(edge_ramp.outputs["Color"], mix_rust.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_rust.inputs["A"])
     nt.links.new(mix_rust.outputs["Result"], bsdf.inputs["Base Color"])

@@ -168,7 +168,7 @@ export function applyNearLightKnee(
   material.userData.nearLightKneeCeiling = ceiling;
   material.userData.nearLightShare = share;
   material.userData.torchSelfLightRole = role;
-  material.customProgramCacheKey = () => `near_light_knee_v4_${role}_${chromaKeep.toFixed(2)}`;
+  material.customProgramCacheKey = () => `near_light_knee_v6_${role}_${chromaKeep.toFixed(2)}`;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNearLightKnee = uniform;
     shader.uniforms.uNearLightShare = shareUniform;
@@ -220,17 +220,24 @@ void main() {`,
       vec3 nWorld = normalize(vTorchSelfWorldNormal);
       float topWrap = clamp(0.38 + 0.62 * nWorld.y, 0.10, 1.0);
       float camShade = clamp(0.30 + 0.70 * max(0.0, nView.z), 0.14, 1.0);
-      float headMask = smoothstep(0.166, 0.178, vTorchSelfLocalPos.y);
-      float rimMask = smoothstep(0.156, 0.161, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.167, 0.173, vTorchSelfLocalPos.y));
-      float collarMask = smoothstep(0.110, 0.120, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.154, 0.160, vTorchSelfLocalPos.y));
-      float shaftMask = 1.0 - smoothstep(0.112, 0.122, vTorchSelfLocalPos.y);
-      // Keep the rolled rim darker than the wide dull brass collar band (no pale-cream rim blowout under direct flame)
-      outgoingLight *= mix(1.0, 0.22, rimMask);
+      float headMask = smoothstep(0.164, 0.176, vTorchSelfLocalPos.y);
+      float rimMask = smoothstep(0.156, 0.160, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.166, 0.171, vTorchSelfLocalPos.y));
+      float collarMask = smoothstep(0.134, 0.139, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.155, 0.160, vTorchSelfLocalPos.y));
+      float shaftMask = 1.0 - smoothstep(0.134, 0.140, vTorchSelfLocalPos.y);
+      // Keep the rolled rim darker than the short dull brass collar ring (no pale-cream rim blowout under direct flame)
+      outgoingLight *= mix(1.0, 0.28, rimMask);
       // Flame-from-above directional falloff: upper turns catch stronger flame light, lower turns & folds fall off
-      float headFalloff = 0.42 + 0.92 * smoothstep(0.172, 0.256, vTorchSelfLocalPos.y);
-      outgoingLight += baseAlb * headMask * topWrap * camShade * headFalloff * 0.92 * vec3(1.0, 0.64, 0.28);
-      outgoingLight += baseAlb * collarMask * clamp(0.48 + 0.42 * nWorld.y, 0.18, 0.90) * camShade * 0.88 * vec3(1.0, 0.72, 0.36);
-      outgoingLight += baseAlb * shaftMask * camShade * 0.58 * vec3(1.0, 0.64, 0.30);
+      float headFalloff = 0.54 + 1.02 * smoothstep(0.170, 0.258, vTorchSelfLocalPos.y);
+      outgoingLight += baseAlb * headMask * topWrap * camShade * headFalloff * 1.52 * vec3(1.0, 0.78, 0.48);
+      // Short brass collar ring: dull brushed brass diffuse + crisp flame-glint specular highlight (T-A L* med 38.9, p90 73.7, C* 25.6)
+      vec3 vDir = normalize(vViewPosition);
+      vec3 lFlameV = normalize(vec3(0.10, 0.86, 0.50));
+      vec3 hBrass = normalize(vDir + lFlameV);
+      float brassSpec = pow(max(0.0, dot(nView, hBrass)), 14.0);
+      outgoingLight += baseAlb * collarMask * clamp(0.45 + 0.45 * nWorld.y, 0.22, 0.92) * camShade * 0.74 * vec3(1.0, 0.78, 0.46);
+      outgoingLight += collarMask * brassSpec * 1.35 * vec3(1.0, 0.84, 0.52);
+      // Dark charred wood shaft stays genuinely dark charred wood with visible grain
+      outgoingLight += baseAlb * shaftMask * camShade * 0.58 * vec3(1.0, 0.68, 0.36);
     }
     if (uIsHandRole > 0.5) {
       // Soft physical subsurface terminator falloff toward the dark side of the hand:

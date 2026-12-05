@@ -317,10 +317,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return g;
   };
 
-  // Sculpted 3D slender leaning flame sitting down in the charred cloth with soft noise-dissolved edges & neutral grey smoke (T-A)
+  // Sculpted 3D licking flame with a bright core and wide base wrapping the torch head's burning end + thin smoke (T-A, R22 Step D)
   const flameGroup = new THREE.Group();
   flameGroup.name = 'torch_flame_group';
-  flameGroup.position.set(0, 0.232, 0);
+  flameGroup.position.set(0, 0.240, 0);
 
   /** Builds one sculpted 3D asymmetric licking flame tongue with phase & normalized height in uv. */
   const createLickingTongue = (
@@ -332,8 +332,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     leanZ: number,
     phase: number,
     twist: number,
-    radialSegs = 24,
-    heightSegs = 24,
+    radialSegs = 22,
+    heightSegs = 22,
+    baseWrap = 0.75,
   ): THREE.BufferGeometry => {
     const geo = new THREE.CylinderGeometry(0.0005, 0.0005, height, radialSegs, heightSegs, true);
     const pos = geo.attributes.position as THREE.BufferAttribute;
@@ -341,25 +342,24 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     for (let i = 0; i < pos.count; i++) {
       const h = Math.max(0, Math.min(1, (pos.getY(i) + height * 0.5) / height));
       const ang = Math.atan2(pos.getZ(i), pos.getX(i));
-      // Round 17 item 2 flame silhouette: narrow foot seated inside the head, rounded belly around h=0.28..0.44,
-      // and tapering tongues that part organically at the top — zero straight sides or boxy curtain!
-      const footPinch = 0.22 + 0.78 * Math.pow(Math.min(1, h / 0.28), 0.72);
-      const belly = Math.pow(Math.sin(Math.pow(h, 0.78) * Math.PI), 0.92);
-      const tipTaper = Math.pow(1.0 - h, 1.28);
+      // Wide wrapping base hugging the charred cloth rim, full rounded lower belly, and sinuous tapering licking tongues
+      const footWrap = baseWrap + (1.0 - baseWrap) * Math.pow(Math.min(1, h / 0.20), 0.65);
+      const belly = Math.pow(Math.sin(Math.pow(Math.max(0.03, h), 0.68) * Math.PI), 0.78);
+      const tipTaper = Math.pow(1.0 - h, 1.15);
       const lobe =
         1.0 +
-        0.30 * Math.cos(ang * 3.0 + h * 4.6 + phase) * Math.sin(h * Math.PI) +
-        0.20 * Math.sin(ang * 5.0 - h * 6.0 + phase * 1.7) * Math.pow(h, 0.60);
-      const r = Math.max(0.0004, radius * footPinch * belly * (0.22 + 0.88 * tipTaper) * lobe);
+        0.34 * Math.cos(ang * 3.0 + h * 5.2 + phase) * Math.sin(h * Math.PI) +
+        0.22 * Math.sin(ang * 5.0 - h * 6.4 + phase * 1.7) * Math.pow(h, 0.55);
+      const r = Math.max(0.0004, radius * footWrap * (0.28 + 0.85 * belly) * (0.18 + 0.90 * tipTaper) * lobe);
       const aTwist = ang + twist * h * h;
-      // Converge all tongues into a single narrow foot seated inside the torch mouth, then part them above the belly
-      const partScale = Math.pow(Math.min(1, h / 0.34), 1.35);
-      const swayX = leanX * Math.pow(h, 1.48) + 0.011 * Math.sin(h * 5.8 + phase) * Math.pow(h, 0.90);
-      const swayZ = leanZ * Math.pow(h, 1.48) + 0.007 * Math.cos(h * 5.1 + phase * 0.9) * Math.pow(h, 0.90);
+      // Keep base offsets wide around the burning cloth rim (not pinched to a pencil center!)
+      const partScale = 0.62 + 0.38 * Math.pow(Math.min(1, h / 0.32), 1.15);
+      const swayX = leanX * Math.pow(h, 1.38) + 0.017 * Math.sin(h * 6.4 + phase) * Math.pow(h, 0.85);
+      const swayZ = leanZ * Math.pow(h, 1.38) + 0.011 * Math.cos(h * 5.6 + phase * 0.9) * Math.pow(h, 0.85);
       pos.setXYZ(
         i,
         offsetX * partScale + r * Math.cos(aTwist) + swayX,
-        h * height - 0.016,
+        h * height - 0.012,
         offsetZ * partScale + r * Math.sin(aTwist) + swayZ,
       );
       uv.setXY(i, phase, h);
@@ -369,16 +369,18 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // Compact rest CPU bounds keep unlit crate fit intact; FLAME_VERT uHeightScale stretches lit tongues to T-A height (R18 item 4)
+  // Wide wrapping outer flame tongues hugging the 93 mm burning cloth rim and licking upward/outward (R22 Step D)
   const outerSpecs: Array<[number, number, number, number, number, number, number, number]> = [
     // [radius, height, ox, oz, leanX, leanZ, phase, twist]
-    [0.0315, 0.255, 0.000, 0.000, -0.022, 0.006, 0.0, 0.85],   // central rounded belly & main tapering tongue
-    [0.0185, 0.215, -0.011, 0.004, -0.044, 0.008, 1.7, -1.15], // parting left tongue curving outward
-    [0.0175, 0.205, 0.011, 0.003, 0.024, -0.005, 3.2, 1.15],   // parting right tongue curving outward
-    [0.0170, 0.232, 0.001, -0.008, -0.024, -0.014, 4.7, -0.95],// tall rear wisp parting back-left
+    [0.0430, 0.265, 0.000, 0.000, -0.036, 0.008, 0.0, 1.05],    // broad base wrapping entire burning rim + main sinuous tongue
+    [0.0265, 0.235, -0.021, 0.009, -0.068, 0.014, 1.4, -1.45],  // outer left licking tongue curving out from rim
+    [0.0250, 0.215, 0.021, 0.008, 0.046, -0.008, 2.7, 1.35],    // outer right licking tongue curving out from rim
+    [0.0235, 0.195, -0.013, 0.020, -0.036, 0.024, 3.9, 1.20],   // front-left flame lap hugging the camera-side cloth edge
+    [0.0225, 0.185, 0.015, 0.018, 0.026, 0.020, 5.0, -1.15],    // front-right flame lap hugging the camera-side cloth edge
+    [0.0245, 0.255, -0.004, -0.016, -0.046, -0.020, 6.1, -1.10],// tall rear licking plume parting back-left
   ];
   const outerTongues = outerSpecs.map((s) =>
-    createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]),
+    createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 20, 20, 0.86),
   );
   const outerFlameGeo = mergeGeometries(outerTongues);
 
@@ -438,33 +440,33 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     void main() {
       vec3 N = normalize(vNormalV);
       vec3 V = normalize(vViewPos);
-      // Soft, feathery Fresnel edge dissolution -> ZERO hard cut-card outlines or facets anywhere!
+      // Soft, feathery Fresnel edge dissolution -> full licking tongues without skinny central-stripe narrowing
       float ndotv = abs(dot(N, V));
-      float fresnelSoft = smoothstep(0.32, 0.98, ndotv);
-      fresnelSoft = pow(fresnelSoft, mix(3.40, 2.50, uCoreMode));
+      float fresnelSoft = smoothstep(0.16, 0.94, ndotv);
+      fresnelSoft = pow(fresnelSoft, mix(1.85, 1.35, uCoreMode));
 
-      // Upward-scrolling turbulent wisps that dissolve outer orange edges into translucent fire
+      // Upward-scrolling turbulent wisps that carve organic licking tongues out of the flame body
       float tSpd = 0.36 + fract(vPhase * 0.37) * 0.22;
-      vec3 tp = vLocalPos * vec3(3.4, 1.9, 3.4) - vec3(0.0, uTimeS * tSpd, 0.0) + vec3(vPhase * 0.53);
+      vec3 tp = vLocalPos * vec3(2.8, 1.6, 2.8) - vec3(0.0, uTimeS * tSpd, 0.0) + vec3(vPhase * 0.53);
       float t1 = turb(tp);
-      float t2 = turb(tp * 2.25 + vec3(1.7, -uTimeS * 0.29, 0.9));
+      float t2 = turb(tp * 2.10 + vec3(1.7, -uTimeS * 0.29, 0.9));
       float noise = t1 * 0.58 + t2 * 0.42;
 
-      float tornH = vH + (noise - 0.48) * (0.44 + 0.34 * vH);
-      // Irregular noise-feathered root fade so the base is lost organically inside the wrap's top (ZERO hard base, T-A)
-      float baseFade = smoothstep(0.06, 0.34, vH + (noise - 0.45) * 0.24);
+      float tornH = vH + (noise - 0.48) * (0.42 + 0.34 * vH);
+      // Flame wraps down cleanly around the charred top of the cloth head (soft root fade starting near vH=0.02)
+      float baseFade = smoothstep(0.02, 0.22, vH + (noise - 0.45) * 0.18);
       // Softly thin out to nothing at the tips
-      float tipFade = pow(1.0 - smoothstep(0.24, 0.96, tornH), 1.65);
-      // Organic wisp carving so tongues part softly without sharp polygon silhouettes
-      float wispCarve = smoothstep(0.30 + 0.32 * vH, 0.88 + 0.10 * vH, noise + (1.0 - vH) * 0.20);
+      float tipFade = pow(1.0 - smoothstep(0.28, 0.96, tornH), 1.45);
+      // Organic wisp carving so tongues part naturally into licking flames
+      float wispCarve = smoothstep(0.24 + 0.30 * vH, 0.84 + 0.12 * vH, noise + (1.0 - vH) * 0.28);
 
-      float alpha = fresnelSoft * baseFade * tipFade * mix(0.12 + 0.88 * wispCarve, 0.65 * (0.32 + 0.68 * wispCarve), uCoreMode * 0.65);
+      float alpha = fresnelSoft * baseFade * tipFade * mix(0.22 + 0.78 * wispCarve, 0.82 * (0.42 + 0.58 * wispCarve), uCoreMode * 0.70);
       if (alpha < 0.004) discard;
 
-      // Thermal gradient: paler, hotter cream-gold root -> rich warm orange mid -> deeper orange tips
-      float thermal = clamp(vH * 1.18 - (noise - 0.5) * 0.28, 0.0, 1.0);
-      vec3 col = mix(uColBase, uColMid, smoothstep(0.08, 0.46, thermal));
-      col = mix(col, uColTip, smoothstep(0.44, 0.86, thermal));
+      // Thermal gradient: hot bright cream-yellow core/root -> rich fiery orange mid -> deep ember-orange tips
+      float thermal = clamp(vH * 1.15 - (noise - 0.5) * 0.26, 0.0, 1.0);
+      vec3 col = mix(uColBase, uColMid, smoothstep(0.08, 0.48, thermal));
+      col = mix(col, uColTip, smoothstep(0.46, 0.88, thermal));
       gl_FragColor = vec4(col * alpha * uStrength, alpha);
     }
   `;
@@ -475,11 +477,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 2.08 },
-      uColBase: { value: new THREE.Color('#fff3b0') },
-      uColMid: { value: new THREE.Color('#ff7f16') },
-      uColTip: { value: new THREE.Color('#c83c06') },
-      uStrength: { value: 1.30 },
+      uHeightScale: { value: 1.48 },
+      uColBase: { value: new THREE.Color('#ffea96') },
+      uColMid: { value: new THREE.Color('#ff7610') },
+      uColTip: { value: new THREE.Color('#c23002') },
+      uStrength: { value: 1.15 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -494,13 +496,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   outerFlameMesh.receiveShadow = false;
   flameGroup.add(outerFlameMesh);
 
-  // Hotter pale cream-gold inner core rising inside the flame root
+  // Hotter bright cream-white/yellow inner core seated right above the burning cloth mouth
   const coreSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.0170, 0.175, 0.000, 0.000, -0.018, 0.004, 0.3, 0.65],
-    [0.0124, 0.148, -0.007, 0.004, -0.025, 0.006, 2.2, -0.80],
-    [0.0120, 0.138, 0.007, -0.003, -0.010, -0.003, 3.8, 0.85],
+    [0.0235, 0.165, 0.000, 0.000, -0.022, 0.005, 0.3, 0.75],
+    [0.0165, 0.138, -0.011, 0.006, -0.034, 0.008, 2.2, -0.90],
+    [0.0155, 0.128, 0.011, -0.004, 0.016, -0.004, 3.8, 0.90],
   ];
-  const coreTongues = coreSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 20, 20));
+  const coreTongues = coreSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 18, 18, 0.78));
   const coreFlameGeo = mergeGeometries(coreTongues);
 
   const coreFlameShaderMat = new THREE.ShaderMaterial({
@@ -509,11 +511,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 2.00 },
-      uColBase: { value: new THREE.Color('#fffae0') },
-      uColMid: { value: new THREE.Color('#ffbb38') },
-      uColTip: { value: new THREE.Color('#e8620c') },
-      uStrength: { value: 1.55 },
+      uHeightScale: { value: 1.42 },
+      uColBase: { value: new THREE.Color('#fffbe0') },
+      uColMid: { value: new THREE.Color('#ffbe38') },
+      uColTip: { value: new THREE.Color('#e85a08') },
+      uStrength: { value: 1.38 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
