@@ -28,23 +28,60 @@ export interface SheetSceneStats {
   drawCalls: number;
 }
 
+function makeStoneTexture(baseHex: number, spread: number): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
+  const r0 = (baseHex >> 16) & 0xff;
+  const g0 = (baseHex >> 8) & 0xff;
+  const b0 = baseHex & 0xff;
+  const img = ctx.createImageData(512, 512);
+  let seed = 1337;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  for (let y = 0; y < 512; y++) {
+    for (let x = 0; x < 512; x++) {
+      const n1 = Math.sin(x * 0.025 + y * 0.018) * 0.5 + Math.cos(x * 0.011 - y * 0.031) * 0.5;
+      const n2 = (rand() - 0.5) * 0.35;
+      const delta = (n1 * 0.65 + n2) * spread;
+      const i = (y * 512 + x) * 4;
+      img.data[i] = Math.max(0, Math.min(255, Math.round(r0 + delta)));
+      img.data[i + 1] = Math.max(0, Math.min(255, Math.round(g0 + delta * 0.94)));
+      img.data[i + 2] = Math.max(0, Math.min(255, Math.round(b0 + delta * 0.88)));
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
+}
+
 function makeFlagstoneFloor(clay: boolean, mask: boolean, isTorch: boolean): THREE.Group {
   const group = new THREE.Group();
   group.name = 'sheet_flagstone_floor';
 
-  // Calibrated to T-A / T-B flagstones (warm dusty grey-tan limestone, L* p50 ~ 53..57 under studio key)
+  // Calibrated to T-A / T-B flagstones (warm dusty limestone, L* p50 ~ 53..57 under studio key)
+  const stoneTex = !clay && !mask ? makeStoneTexture(isTorch ? 0x433f3a : 0x453d36, isTorch ? 18 : 38) : null;
   const stoneMat = mask
     ? new THREE.MeshBasicMaterial({ color: 0x000080 })
     : clay
       ? new THREE.MeshStandardMaterial({ color: 0x7a7a7a, roughness: 0.85, metalness: 0.0 })
       : new THREE.MeshStandardMaterial({
-          color: isTorch ? 0x524c44 : 0x5e534a,
+          color: 0xffffff,
+          map: stoneTex,
           roughness: 0.90,
           metalness: 0.0,
         });
 
   const groutMat = mask
-    ? new THREE.MeshBasicMaterial({ color: 0x000080 })
+    ? new THREE.MeshBasicMaterial({ color: 0x000040 })
     : clay
       ? new THREE.MeshStandardMaterial({ color: 0x5c5c5c, roughness: 0.95, metalness: 0.0 })
       : new THREE.MeshStandardMaterial({ color: 0x26221e, roughness: 0.96, metalness: 0.0 });
@@ -113,11 +150,27 @@ function makeLeaningStone(clay: boolean, mask: boolean): THREE.Mesh {
     pos.setXYZ(i, x, y, z);
   }
   geo.computeVertexNormals();
+  // Weathered chiseled stone block texture: dark soot/shadowed lower front, warm dusty limestone top (T-A stone_block)
+  let blockTex: THREE.CanvasTexture | null = null;
+  if (!clay && !mask) {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d')!;
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#a8a196');
+    grad.addColorStop(0.42, '#423e38');
+    grad.addColorStop(1.0, '#1e1c1a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 256);
+    blockTex = new THREE.CanvasTexture(c);
+    blockTex.colorSpace = THREE.SRGBColorSpace;
+  }
   const mat = mask
     ? new THREE.MeshBasicMaterial({ color: 0x008080 })
     : clay
       ? new THREE.MeshStandardMaterial({ color: 0x868686, roughness: 0.84, metalness: 0.0 })
-      : new THREE.MeshStandardMaterial({ color: 0x45413b, roughness: 0.92, metalness: 0.0 });
+      : new THREE.MeshStandardMaterial({ color: 0xffffff, map: blockTex, roughness: 0.90, metalness: 0.0 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'sheet_leaning_stone';
   mesh.castShadow = !mask;
@@ -202,17 +255,22 @@ export async function mountSheetScene(
     const roomEnv = new RoomEnvironment();
     envRT = pmrem.fromScene(roomEnv, 0.04);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = clay ? 0.36 : 0.24;
+    scene.environmentIntensity = clay ? 0.36 : options.tool === 'prybar' ? 0.205 : 0.20;
     roomEnv.dispose();
     pmrem.dispose();
   }
 
   // One soft key light calibrated so flagstones (T-B) & stone block (T-A) match the sheet's ground patch
   const keyLight = new THREE.DirectionalLight(
-    clay ? 0xffffff : options.tool === 'prybar' ? 0xffe4cc : 0xfff0dc,
-    clay ? 2.4 : options.tool === 'prybar' ? 2.55 : 2.15,
+    clay ? 0xffffff : options.tool === 'prybar' ? 0xffe4cc : 0xfff2e2,
+    clay ? 2.6 : options.tool === 'prybar' ? 10.0 : 7.1,
   );
-  keyLight.position.set(options.tool === 'prybar' ? -0.95 : 0.45, 1.35, 0.55);
+  if (isHandView) {
+    // Raking 3/4 sculptural key so knuckles, tendons, fingernails & palm creases read cleanly in grey clay
+    keyLight.position.set(0.65, 0.55, 0.65);
+  } else {
+    keyLight.position.set(options.tool === 'prybar' ? 0.42 : 0.85, 1.82, options.tool === 'prybar' ? 0.40 : 0.22);
+  }
   keyLight.castShadow = !mask;
   keyLight.shadow.mapSize.set(2048, 2048);
   keyLight.shadow.camera.near = 0.2;
@@ -227,8 +285,8 @@ export async function mountSheetScene(
 
   const rimFill = new THREE.HemisphereLight(
     options.tool === 'prybar' ? 0xead8c8 : 0xe4dfd8,
-    0x1a1714,
-    clay ? 0.44 : 0.12,
+    0x141210,
+    clay ? 0.36 : 0.03,
   );
   if (!mask) scene.add(rimFill);
 
@@ -248,15 +306,22 @@ export async function mountSheetScene(
     const pivot = new THREE.Group();
     pivot.name = `sheet_${options.tool}_pose`;
     pivot.add(loadedHand.group);
-    // Orient hand horizontally/upright facing camera cleanly: back (dorsal +Z) or palm (palmar -Z)
-    pivot.rotation.set(0, isPalm ? Math.PI : 0, 0);
-    pivot.position.set(0, -0.045, 0);
+    // Hand local axes: fingers toward -Z, dorsal back +Y, palm -Y, wrist +Z.
+    // Rotate so fingers point UP (+Y) and dorsal (back) or palmar (palm) faces camera (+Z) squarely.
+    pivot.rotation.set(isPalm ? -Math.PI * 0.5 : Math.PI * 0.5, isPalm ? Math.PI : 0, 0);
+    pivot.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(pivot);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    pivot.position.sub(center);
     scene.add(pivot);
     toolRoot = pivot;
 
-    // Close-up framing showing forearm/wrist cuff, knuckles/tendons/nails (back) or palm/creases (palm)
-    camera.position.set(0.0, 0.01, 0.42);
-    camera.lookAt(0.0, 0.005, 0.0);
+    // Frame closely on the hand itself (wrist to fingertips, upper ~46% of total arm height)
+    const handFocusY = size.y * 0.28;
+    const dist = size.y * 1.08;
+    camera.position.set(0.0, handFocusY, dist);
+    camera.lookAt(0.0, handFocusY, 0.0);
   } else if (options.tool === 'torch') {
     const stone = makeLeaningStone(clay, mask);
     scene.add(stone);
@@ -280,9 +345,9 @@ export async function mountSheetScene(
     scene.add(pivot);
     toolRoot = pivot;
 
-    // Warm local flame glow illuminating the head, collar, stone, and flagstones
+    // Subtle local flame glow restricted to the head & stone top (does not wash flagstones orange)
     if (!clay && !mask) {
-      const flameLight = new THREE.PointLight(0xffa448, 1.6, 2.2, 2.0);
+      const flameLight = new THREE.PointLight(0xffb05c, 0.28, 0.52, 2.0);
       flameLight.position.set(-0.18, 0.22, 0.06);
       scene.add(flameLight);
     }

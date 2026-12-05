@@ -203,6 +203,8 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
     # Weld the unwelded MPFB wrist boundary loop (Y in -0.05..0.005) so bending the wrist never opens a dark seam line!
     bm_weld = bmesh.new()
     bm_weld.from_mesh(mesh)
+    # Weld all coincident glTF UV-seam split vertices across the entire hand & palm first
+    bmesh.ops.remove_doubles(bm_weld, verts=bm_weld.verts, dist=0.0002)
     wrist_verts = [v for v in bm_weld.verts if -0.055 < v.co.y < 0.008]
     bmesh.ops.remove_doubles(bm_weld, verts=wrist_verts, dist=0.0025)
     bm_weld.to_mesh(mesh)
@@ -407,12 +409,12 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
         w_uh = _gauss((p - ulnar_hollow).length, 0.0095) * dorsal_w
         disp += Vector((0.0, 0.0, -0.0024)) * w_uh
 
-        v.co = p + disp * 0.62
+        v.co = p + disp * 0.85
 
     # Single light Laplacian smoothing pass to keep skin smooth while preserving crisp knuckle creases, dorsal tendons & nails
     bm_s = bmesh.new()
     bm_s.from_mesh(mesh)
-    bmesh.ops.smooth_vert(bm_s, verts=bm_s.verts, factor=0.22, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bmesh.ops.smooth_vert(bm_s, verts=bm_s.verts, factor=0.14, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm_s.to_mesh(mesh)
     bm_s.free()
     mesh.update()
