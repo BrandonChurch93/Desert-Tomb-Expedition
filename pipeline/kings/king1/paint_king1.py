@@ -38,9 +38,10 @@ LEAF_MOTTLE = 0.03                                   # the share the leaves', th
 COLLAR_LAPIS, COLLAR_RED, COLLAR_TURQ = (32, 40, 126), (128, 36, 44), (36, 122, 142)   # sRGB8, after T-D's collar
 EYE_PALE_SRGB8, EYE_PALE, EYE_METAL8, EYE_ROUGH8 = (236, 204, 132), 0.18, 215, 120   # round 12: the ball under the lids is a paler, matt gold (as a mirror in its socket it showed the dark hall and read as a hole)
 IRIS_R, IRIS_DOWN, IRIS_SRGB8, IRIS_ROUGH8 = 0.92, 0.0, (58, 34, 16), 70     # round 12: the iris: its radius and how far under the eye's middle it sits, of the eye's half height; its dark bronze; its polish
-LID_AT, LID_EDGE_LINE = 1.60, 0.72                    # the upper lid's edge over the ball, of its half height above the middle (shape_king1.py: LID_LINE_AT); how dark the line along it
+LID_PAINT_TONE18, LID_PAINT_ROUGH8, LID_PAINT_METAL8 = 0.14, 190, 40   # round 18: the eye's outline as dark paint: its tone (of the crease brown), its roughness and metal
+LID_AT, LID_EDGE_LINE = 1.60, 0.92                    # the upper lid's edge over the ball, of its half height above the middle (shape_king1.py: LID_LINE_AT); how dark the line along it
 IRIS_DARK, ARM_EVEN, ARM_FLAT = 0.0, 0.25, 0.85   # round 13 (T-D: the eyes are the face's gold, large and lidded, with no dark iris): how much of the dark iris is laid; the near upper arm's streaks: how much of the old map's change of tone is kept on the upper arms, and how much of the old normal map's relief is laid flat there
-BROW_LINE, EYE_EDGE = 0.22, 0.72    # round 11: how brown the cut under the brow and the eye's edge under its lids go
+BROW_LINE, EYE_EDGE = 0.22, 0.92    # round 11: how brown the cut under the brow and the eye's edge under its lids go
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
 UB_CHART_USE = False                   # round 17: tried and left off: on that chart the stepped patches went, but the neck stood as a pale patch with a ragged edge against the jaw (the head's own chart) and the trunk's shading washed out in clay; the collar's chart stays
 UB_CHART_SOFT = 3.0                    # texels: how far each point's light is spread on that chart
@@ -49,7 +50,7 @@ COLLAR_CHART = (96, 20)                # round 17: texels round the neck and acr
 UPPER_BODY_LIGHT_FLAT = 0.8            # round 17: how far the upper body's baked light is drawn toward one value
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 COLLAR_GRAIN = 0.13
-COLLAR_RELIEF18, COLLAR_STONE_DOME18, COLLAR_RELIEF_SOFT18 = 0.0, 0.40, 0.8   # round 18: the collar's relief: its strength (slope per unit of height step per texel), how high a stone's cushion stands of the rim's height, how soft (texels)
+COLLAR_RELIEF18, COLLAR_STONE_DOME18, COLLAR_RELIEF_SOFT18 = 0.0012, 0.40, 0.8   # round 18: the collar's relief: metres the gold rims stand over the stones' beds, how high a stone's cushion stands of that, how soft (texels)
 INLAY_ROW = 0.011                                     # round 16: metres from one row of stones to the next
 INLAY_ROUND, INLAY_JOINT, INLAY_TONE, INLAY_GRAIN, INLAY_JOINT_DARK = 132, 0.14, 0.16, 0.10, 0.34   # round 16: the collar's small stones: how many round the neck, a joint's half width (of a stone), each stone's own tone, its grain, how dark a joint
 # round 15 (T-D: a deep polished gold: clear soft reflections, a darker bronze shade in the hollows, fine pits; no brush streaks or smudges)
@@ -60,6 +61,7 @@ HOLLOW_AO, COLLAR_GOLD_ROUGH_ADD8 = 0.30, 40       # how much less of the hall's
 COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (78, 106, 212), (146, 112, 118), (106, 188, 236)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
 HEAD_EVEN, HEAD_FLAT = 0.25, 0.92          # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
 HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.050, 1.0   # round 14: metres, share
+HEAD_LIGHT_PASSES18, UPPER_BODY_LIGHT_PASSES18, HEAD_LIGHT_FLAT18 = 4, 4, 0.5   # round 18: the stepped patches of light on the neck, the jaw and the arm: the evening is run in passes; the head's light is drawn half way toward the trunk's one value
 IRIS_OUT = 0.007                       # round 16: metres the iris sits outward of the ball's middle (the lids' opening lies outward of it: the eyes looked crossed)
 PUPIL_DARK = 0.0                       # round 16: how dark the pupil's drilled dot is laid
 IRIS_RING = 0.0                        # round 16: how dark the iris's cut outline is laid
@@ -67,7 +69,7 @@ HEAD_CHART_BEHIND = 0.35               # round 16: metres behind the head's midd
 HEAD_CHART_REACH = 2.0                 # round 16: radians from straight ahead: islands whose middle lies within it join the head's one chart of baked light
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
-HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00040   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
+HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00014   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
 HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.15, 0.035, 0.07    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
 LEAVES_ROW, LEAF_SHADE = 7, 0.5      # leaves in a row of the crown; how much of its light a leaf loses right beside the edge of the leaf that lies over it
 EYE_ROUGHER8 = 6                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
@@ -550,13 +552,15 @@ for sgn in (-1, 1):
         w_ln = np.exp(-0.5 * ((vy_ - LID_AT) / 0.09) ** 2) * LID_EDGE_LINE
         we = np.clip((el_ - 0.76) / 0.24, 0, 1) ** 1.4 * EYE_EDGE
         w_d = np.clip(np.maximum(w_ln, we), 0, 1)
-        c_ = c_ * (1 - w_d[:, None]) + brown[None] * 0.40 * w_d[:, None]
+        c_ = c_ * (1 - w_d[:, None]) + brown[None] * LID_PAINT_TONE18 * w_d[:, None]
         alb[er[me], ec[me]] = np.clip(c_, 0, 255).astype(np.uint8)
         o_ = orm[er[me], ec[me]].astype(np.float64)
         o_[:, 1] = o_[:, 1] * (1 - w_pl) + EYE_ROUGH8 * w_pl
         o_[:, 2] = o_[:, 2] * (1 - w_pl) + EYE_METAL8 * w_pl
         o_[:, 1] = o_[:, 1] * (1 - w_ir) + IRIS_ROUGH8 * w_ir
         o_[:, 0] *= 1 - 0.5 * w_rg
+        o_[:, 1] = o_[:, 1] * (1 - w_d) + LID_PAINT_ROUGH8 * w_d       # round 18 (T-D: a dark painted outline): the line is paint, not dark metal
+        o_[:, 2] = o_[:, 2] * (1 - w_d) + LID_PAINT_METAL8 * w_d
         orm[er[me], ec[me]] = np.clip(o_, 0, 255).astype(np.uint8)
         log['eyes_paint'].append({'side': int(sgn), 'middle_y_z': [float(yc_), float(zc_)], 'half_height_m': float(hh_), 'half_width_m': float(hw_), 'iris_texels': int((w_ir > 0.5).sum()), 'lid_line_texels': int((w_ln > 0.4).sum())})
 log['eye_ball_triangles'] = int(ball_t.sum())
@@ -823,6 +827,7 @@ def coverage(U, I, res, ss=4):
 
 stone_w = np.zeros((RES, RES), np.float32)                        # round 12: how much of each texel the collar's stones cover (a band's edge was cut texel by texel and stood as saw teeth against the gold)
 stone_a = np.zeros((RES, RES, 3), np.float32)
+frame_img = np.full((RES, RES, 10), np.nan, np.float32)             # round 18: each collar texel's place, normal and tangent (for the relief)
 joint_img = np.zeros((RES, RES), np.float32)                     # round 18: how near a joint each of the collar's stone texels lies
 coll_jobs = []                                                    # (rows, cols, exact, albedo, orm): a band's texels that only lie near it are written first, then every band's own
 for k_, tm_ in col_parts[1:]:                                     # texels (written in one go, a band's margin ate into its neighbour's edge and the bands' edges stood as saw teeth)
@@ -830,9 +835,10 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
     f_, w_ = weld(d_['POSITION'])
     tl_ = components(w_[d_['I']], len(f_))[w_[d_['I'][:, 0]]]
     for c_ in np.unique(tl_[tm_]):
-        r_, c2_, v_, ex_ = raster(d_['TEXCOORD_0'], d_['I'][tm_ & (tl_ == c_)], d_['POSITION'].astype(np.float32), RES, expand=1.5)
+        r_, c2_, v_, ex_ = raster(d_['TEXCOORD_0'], d_['I'][tm_ & (tl_ == c_)], np.concatenate([d_['POSITION'], d_['NORMAL'], d_['TANGENT']], 1).astype(np.float32), RES, expand=1.5)
         if len(r_) == 0:
             continue
+        frame_img[r_, c2_] = v_[:, :10]
         md = np.median(alb[r_, c2_, :3], 0).astype(float)
         stone = COLLAR_LAPIS if (md[2] > md[0] and md[2] > 1.2 * md[1]) else (COLLAR_RED if md[0] > md[2] else COLLAR_TURQ)
         own_band = d_['POSITION'][d_['I'][tm_ & (tl_ == c_)]][:, :, 1].min() > bt_ - 0.80
@@ -861,7 +867,9 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
             np.add.at(stone_w, (cr4, cc4), cs4)
             np.add.at(stone_a, (cr4, cc4), cs4[:, None] * tmp_[cr4, cc4])
         n_coll_tex += len(r_)
-r_, c2_, v_, ex_ = raster(gold['TEXCOORD_0'], gold['I'][col_t], G.astype(np.float32), RES, expand=1.0)
+r_, c2_, v_, ex_ = raster(gold['TEXCOORD_0'], gold['I'][col_t], np.concatenate([G, gold['NORMAL'], gold['TANGENT']], 1).astype(np.float32), RES, expand=1.0)
+_new18 = ~np.isfinite(frame_img[r_, c2_, 0])
+frame_img[r_[_new18], c2_[_new18]] = v_[_new18, :10]
 coll_gold_orm = tuple(int(x_) for x_ in np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8 + COLLAR_GOLD_ROUGH_ADD8, 0]), 0, 255))   # round 12: the collar's gold is plain (the old map's beaded line ran down each gold band: it read as a knitted seam)
 coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(gold_aged[None] * 1.06 * (1 + 0.05 * waves(v_[:, :3].astype(np.float64), 72, n=12, lo=0.05, hi=0.20))[:, None], 0, 255).astype(np.uint8), coll_gold_orm))
 for own in (False, True):
@@ -893,11 +901,27 @@ _gc, _gr = np.zeros_like(_Hs), np.zeros_like(_Hs)
 _gc[:, 1:-1] = (_Hs[:, 2:] - _Hs[:, :-2]) / 2
 _gr[1:-1] = (_Hs[2:] - _Hs[:-2]) / 2
 _okc18 = binary_erosion(_inc, iterations=2)
-_nx, _ny = -COLLAR_RELIEF18 * _gc * UV_SGN_U, -COLLAR_RELIEF18 * _gr * UV_SGN_V
-_nz = 1 / np.sqrt(1 + _nx ** 2 + _ny ** 2)
 _rr, _cc = np.nonzero(_okc18)
-nrm[_rr, _cc, :3] = np.clip(np.stack([_nx * _nz, _ny * _nz, _nz], -1)[_rr, _cc] * 127.5 + 127.5, 0, 255).astype(np.uint8)
-log['collar_relief'] = {'texels': int(len(_rr)), 'steepest_deg': float(np.degrees(np.arctan(np.hypot(_nx, _ny)[_rr, _cc].max()))), 'strength': COLLAR_RELIEF18, 'stone_dome': COLLAR_STONE_DOME18}
+# each texel's own frame: the map's rows and columns do not run along the tangents (the gold's tangents are not laid along its sheet), so the
+# height's slope along the sheet is turned into a slope along the tangent and the bitangent by the texel's own steps in space
+_P0 = frame_img[_rr, _cc, :3].astype(np.float64)
+_dC = (frame_img[_rr, np.minimum(_cc + 1, RES - 1), :3] - frame_img[_rr, np.maximum(_cc - 1, 0), :3]).astype(np.float64) / 2
+_dR = (frame_img[np.minimum(_rr + 1, RES - 1), _cc, :3] - frame_img[np.maximum(_rr - 1, 0), _cc, :3]).astype(np.float64) / 2
+_Nn = frame_img[_rr, _cc, 3:6].astype(np.float64); _Nn /= np.maximum(np.linalg.norm(_Nn, axis=1, keepdims=True), 1e-9)
+_Tt = frame_img[_rr, _cc, 6:9].astype(np.float64); _Tt -= (_Tt * _Nn).sum(1, keepdims=True) * _Nn; _Tt /= np.maximum(np.linalg.norm(_Tt, axis=1, keepdims=True), 1e-9)
+_Bb = np.cross(_Nn, _Tt) * np.sign(frame_img[_rr, _cc, 9:10].astype(np.float64))
+_cc_, _cr_, _rr_ = (_dC * _dC).sum(1), (_dC * _dR).sum(1), (_dR * _dR).sum(1)
+_det = _cc_ * _rr_ - _cr_ ** 2
+_fine = np.isfinite(_det) & (_det > 1e-16) & (np.sqrt(_cc_) < 0.004) & (np.sqrt(_rr_) < 0.004) & np.isfinite(_Tt[:, 0])
+_hc, _hr = _gc[_rr, _cc].astype(np.float64), _gr[_rr, _cc].astype(np.float64)
+_ga, _gb = (_hc * _rr_ - _hr * _cr_) / np.where(_fine, _det, 1), (_hr * _cc_ - _hc * _cr_) / np.where(_fine, _det, 1)
+_g3 = _ga[:, None] * _dC + _gb[:, None] * _dR                           # the height's slope along the skin, per metre (the height in rims)
+_nx = np.where(_fine, -COLLAR_RELIEF18 * (_g3 * _Tt).sum(1), 0.0)
+_ny = np.where(_fine, -COLLAR_RELIEF18 * (_g3 * _Bb).sum(1), 0.0)
+_lim = np.maximum(np.hypot(_nx, _ny) / 0.9, 1.0); _nx, _ny = _nx / _lim, _ny / _lim   # no steeper than 42 degrees
+_nz = 1 / np.sqrt(1 + _nx ** 2 + _ny ** 2)
+nrm[_rr, _cc, :3] = np.clip(np.stack([_nx * _nz, _ny * _nz, _nz], -1) * 127.5 + 127.5, 0, 255).astype(np.uint8)
+log['collar_relief'] = {'texels': int(len(_rr)), 'texels_with_a_frame': int(_fine.sum()), 'steepest_deg': float(np.degrees(np.arctan(np.hypot(_nx, _ny).max()))), 'slope_p90_deg': float(np.degrees(np.arctan(np.percentile(np.hypot(_nx, _ny), 90)))), 'texel_mm_median': float(1000 * np.median(np.sqrt(_cc_[_fine]))) if _fine.any() else None, 'rim_height_m': COLLAR_RELIEF18, 'stone_dome': COLLAR_STONE_DOME18}
 print('collar relief', log['collar_relief'])
 # round 17 (the collar's edge stood in dark and light teeth over the shoulders, in clay too): the collar's baked light lay on islands a texel or two
 # wide between other parts' islands, so its texels held other places' light. The collar's islands are laid as ONE chart on an empty place of the
@@ -983,7 +1007,8 @@ for sh in sheets['sheets']:
     low = hl < 0.6 * hrl
     hown[low] = 0.6 * href[low]
     hown = np.maximum(hown, HEAD_LIGHT_FLOOR * np.median(hown, 0)[None])      # the mouth's and the eye sockets' inner walls come out at the corners; they were baked black
-    hown = (1 - HEAD_LIGHT_EVEN) * hown + HEAD_LIGHT_EVEN * (hown[hnb2] * hw2[..., None]).sum(1)
+    for _p18 in range(HEAD_LIGHT_PASSES18):      # round 18: the 260 nearest texels reach under a fifth of HEAD_LIGHT_REACH, so one pass left patches; passes carry the evening on
+        hown = (1 - HEAD_LIGHT_EVEN) * hown + HEAD_LIGHT_EVEN * (hown[hnb2] * hw2[..., None]).sum(1)
     img[hr, hc] = rgbm_encode(hown, meta['range'])
     _sub = img[HCY:HCY + HCH, HCX:HCX + HCW]
     img[HCY:HCY + HCH, HCX:HCX + HCW] = _sub[_hfill[0], _hfill[1]]              # the chart's whole place holds light: no bare ground beside the skin's texels
@@ -1025,8 +1050,18 @@ for sh in sheets['sheets']:
         ub_grid = (_num + 0.02 * _numw) / np.maximum(_den + 0.02 * _denw, 1e-12)[..., None]      # the chart's light by its own place alone: every part that shares a texel shares one light; far from any point the wide mean takes over, with no edge
         lin_u[ub_in] = ub_grid[ur[ub_in] - UBY, uc[ub_in] - UBX]
     up_ev = (lin_u[unb] * uw[..., None]).sum(1)
+    for _p18 in range(UPPER_BODY_LIGHT_PASSES18 - 1):
+        up_ev = (up_ev[unb] * uw[..., None]).sum(1)
     up_flat = np.median(up_ev[up_ev.sum(1) >= np.median(up_ev.sum(1))], 0)[None]     # round 17: the chest's patchy noise was texels shared by small islands of far places; the upper body's light is drawn toward one value (its lit half's median), so a shared texel holds near the same light for both
     img[ur, uc] = rgbm_encode((1 - UPPER_BODY_LIGHT_FLAT) * up_ev + UPPER_BODY_LIGHT_FLAT * up_flat, meta['range'])
+    # round 18: the head's chart is drawn toward the same value, more toward the neck's foot, so that no step of light stands where the neck meets the trunk
+    _hy18 = hP[:, 1].astype(np.float64)
+    _hw18 = HEAD_LIGHT_FLAT18 + (UPPER_BODY_LIGHT_FLAT - HEAD_LIGHT_FLAT18) * np.clip((np.percentile(_hy18, 30) - _hy18) / max(np.percentile(_hy18, 30) - _hy18.min(), 1e-6), 0, 1)
+    img[hr, hc] = rgbm_encode((1 - _hw18[:, None]) * hown + _hw18[:, None] * up_flat, meta['range'])
+    _sub = img[HCY:HCY + HCH, HCX:HCX + HCW]
+    img[HCY:HCY + HCH, HCX:HCX + HCW] = _sub[_hfill[0], _hfill[1]]
+    img[eyr, eyc] = rgbm_encode(eown, meta['range'])
+    img[lidr, lidc] = rgbm_encode((1 - HEAD_LIGHT_FLAT18) * lid_l + HEAD_LIGHT_FLAT18 * up_flat, meta['range'])
     if UB_CHART_ON:
         img[UBY:UBY + UBH, UBX:UBX + UBW] = rgbm_encode(((1 - UPPER_BODY_LIGHT_FLAT) * ub_grid + UPPER_BODY_LIGHT_FLAT * up_flat[None]).reshape(-1, 3), meta['range']).reshape(UBH, UBW, 4)          # the chart's whole place holds light
     img[colr, colc] = rgbm_encode((1 - UPPER_BODY_LIGHT_FLAT) * cref + UPPER_BODY_LIGHT_FLAT * up_flat, meta['range'])
