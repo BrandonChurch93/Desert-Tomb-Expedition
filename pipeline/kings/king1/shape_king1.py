@@ -34,7 +34,9 @@ TD_FIST_OUT, FIST_DROP = 0.045, -0.03                # T-D: a fist's middle, of 
 TD_DISC_OUT, TD_DISC_DOWN = 0.110, 0.266             # T-D: a disc's middle from the middle line, and down from the crown's tips, of the height
 HAND_TURN_SHARE = 0.5                                # how much of the handle's turn the hand makes at the wrist (the rest the closed fist takes up)
 COLLAR_TOP_DOWN = 0.50                               # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
-COLLAR_LIFT, COLLAR_FLATTEST, COLLAR_STEEPEST = 0.012, 10.0, 48.0   # metres it clears the skin by; its slope's limits in degrees under the level
+COLLAR_START_SINK = 0.05                              # metres the collar's inner edge may lie under that level where the shoulder's own skin is lower
+COLLAR_STEEPER_BEHIND = 18.0                          # degrees more it may fall over the shoulders' edge and the back (it stood off the shoulder's fall as a lip)
+COLLAR_LIFT, COLLAR_FLATTEST, COLLAR_STEEPEST = 0.012, 2.0, 48.0   # metres it clears the skin by; its slope's limits in degrees under the level
 COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.185, 0.135, 0.75   # T-D: it reaches the shoulders' edge (0.11 of the height) and a V 0.35 of the height down at the front
 TD_ROBE_TOP_DOWN = 0.455                             # T-D: the robe's top edge, down from the crown's tips, of the height
 
@@ -442,27 +444,52 @@ rho_ax = (np.arange(NR) + 0.5) * DR
 # The collar is a stiff broad collar. From the neck's foot each of its lines runs straight out and down, as steep as the body
 # under it lets it: it rests on the shoulders at the sides and on the chest and the fists at the front.
 r0 = np.zeros(NTH)
+nk_ = mainw & (arm_of < 0) & (Pw[:, 1] > y_start) & (Pw[:, 1] < y_start + 0.05)          # the neck's foot itself, just over the collar's level
+nk_i = np.floor((np.arctan2(Pw[nk_, 2] - cz, Pw[nk_, 0] - xa) + np.pi) / (2 * np.pi) * NTH).astype(int) % NTH
+r_neck = np.zeros(NTH)
+np.maximum.at(r_neck, nk_i, np.hypot(Pw[nk_, 0] - xa, Pw[nk_, 2] - cz))
+r_neck = np.max([np.roll(r_neck, k_) for k_ in (-1, 0, 1)], axis=0)
 for i in range(NTH):
     below = Yneck[i] < y_start - 0.01
-    r0[i] = (rho_ax[int(np.argmax(below))] if below.any() else rho_ax[8]) + COLLAR_LIFT
+    r0[i] = max(rho_ax[int(np.argmax(below))] if below.any() else rho_ax[8], r_neck[i]) + COLLAR_LIFT     # outside the neck's own skin (it began inside the neck at the sides and came out of it ragged)
 r0 = np.minimum(r0, np.percentile(r0, 90))                                # the chin's side has no neck to find: no further out than the neck's own ring
 for _ in range(2):
     r0 = (np.roll(r0, 1) + 2 * r0 + np.roll(r0, -1)) / 4
-yA = y_start
 thN = (np.arange(NTH) + 0.5) / NTH * 2 * np.pi - np.pi
 lenN = COLLAR_LENGTH + COLLAR_V_DEEPER * np.clip(1 - np.abs(thN) / COLLAR_V_HALF_ANGLE, 0, 1)
-tanphi = np.full(NTH, np.tan(np.radians(COLLAR_STEEPEST)))
+Ywide = np.max([np.roll(Yall, k_, axis=0) for k_ in (-1, 0, 1)], axis=0)    # no line cuts the skin beside it
+NS, DS = 81, 0.005
+s_ax = np.arange(NS) * DS
+steep_ = np.tan(np.radians(COLLAR_STEEPEST))
+flat_ = np.tan(np.radians(COLLAR_FLATTEST))
+RHOs, Ys, yA = np.zeros((NTH, NS)), np.zeros((NTH, NS)), np.zeros(NTH)
 for i in range(NTH):
-    for jr in range(NR):
-        dr_ = rho_ax[jr] - r0[i]
-        if 0.03 < dr_ < lenN[i] and Yall[i, jr] > -8:
-            tanphi[i] = min(tanphi[i], (yA - Yall[i, jr] - COLLAR_LIFT) / dr_)
-tanphi = np.maximum(tanphi, np.tan(np.radians(COLLAR_FLATTEST)))
-tanphi = np.min([np.roll(tanphi, k_) for k_ in (-1, 0, 1)], axis=0)        # no line cuts the skin beside it
+    jb = np.clip(((r0[i] + np.arange(NS) * DS) / DR).astype(int), 0, NR - 1)
+    near_ = Ywide[i, jb[:7]].max()                                         # the skin at the neck's foot: the shoulder's top at the sides; under the chin there is none (the chest stands back under it)
+    yA[i] = min(y_start, max(near_ + COLLAR_LIFT, y_start - COLLAR_START_SINK)) if near_ > y_start - 0.15 else y_start
+for _ in range(4):
+    yA = np.minimum(y_start, (np.roll(yA, 1) + 2 * yA + np.roll(yA, -1)) / 4)
+for i in range(NTH):
+    # a stiff cloth held at the neck's foot and resting on what stands under it: the upper hull of the skin along the line
+    # (a straight line touched the shoulder at one place only and stood off it as a wing beyond)
+    rk = r0[i] + np.arange(NS) * DS
+    jb = np.clip((rk / DR).astype(int), 0, NR - 1)
+    sk = np.where((rk - r0[i] > 0.03) & (rk - r0[i] < lenN[i]), Ywide[i, jb] + COLLAR_LIFT, -9.0)
+    st_ = np.tan(np.radians(COLLAR_STEEPEST + COLLAR_STEEPER_BEHIND * np.clip((abs(thN[i]) - 1.0) / 0.6, 0, 1)))    # over the shoulders' edge and the back it may fall steeper than at the front
+    pk = np.maximum(sk, yA[i] - st_ * (rk - r0[i]))
+    pk[0] = yA[i]
+    hull = [0]
+    for k_ in range(1, NS):
+        while len(hull) >= 2 and (pk[hull[-1]] - pk[hull[-2]]) * (rk[k_] - rk[hull[-2]]) <= (pk[k_] - pk[hull[-2]]) * (rk[hull[-1]] - rk[hull[-2]]):
+            hull.pop()
+        hull.append(k_)
+    fk = np.minimum(np.interp(rk, rk[hull], pk[hull]), yA[i] - flat_ * (rk - r0[i]))
+    cum = np.concatenate([[0], np.cumsum(np.hypot(np.diff(rk), np.diff(fk)))])
+    RHOs[i], Ys[i] = np.interp(s_ax, cum, rk), np.interp(s_ax, cum, fk)
 for _ in range(2):
-    tanphi = np.minimum(tanphi, (np.roll(tanphi, 1) + 2 * tanphi + np.roll(tanphi, -1)) / 4 + 0.05)
-    tanphi = (np.roll(tanphi, 1) + 2 * tanphi + np.roll(tanphi, -1)) / 4
-phiN = np.arctan(tanphi)
+    RHOs = (np.roll(RHOs, 1, axis=0) + 2 * RHOs + np.roll(RHOs, -1, axis=0)) / 4
+    Ys = (np.roll(Ys, 1, axis=0) + 2 * Ys + np.roll(Ys, -1, axis=0)) / 4
+dRs, dYs = np.gradient(RHOs, DS, axis=1), np.gradient(Ys, DS, axis=1)
 c_th = np.arctan2(CQ[:, 2] - cz, CQ[:, 0] - xa)
 c_ro = np.hypot(CQ[:, 0] - xa, CQ[:, 2] - cz)
 NB = 90                                                                   # the collar's own inner and outer edge by direction (fine steps: its front changes fast, and coarse steps pinched it to points there)
@@ -492,10 +519,19 @@ length = COLLAR_LENGTH + COLLAR_V_DEEPER * vee
 ft = (c_th + np.pi) / (2 * np.pi) * NTH - 0.5
 i0 = np.floor(ft).astype(int)
 f1 = ft - i0
-c_phi = phiN[i0 % NTH] * (1 - f1) + phiN[(i0 + 1) % NTH] * f1
-c_r0 = r0[i0 % NTH] * (1 - f1) + r0[(i0 + 1) % NTH] * f1
-new_ro = c_r0 + tau * length * np.cos(c_phi) + 0.7 * off * np.sin(c_phi)
-new_y = yA - tau * length * np.sin(c_phi) + 0.7 * off * np.cos(c_phi)
+sq = np.clip(tau * length / DS, 0, NS - 1.001)
+k0 = np.floor(sq).astype(int)
+fs = sq - k0
+
+
+def along(v):
+    return ((v[i0 % NTH, k0] * (1 - fs) + v[i0 % NTH, k0 + 1] * fs) * (1 - f1) + (v[(i0 + 1) % NTH, k0] * (1 - fs) + v[(i0 + 1) % NTH, k0 + 1] * fs) * f1)
+
+
+t_r, t_y = along(dRs), along(dYs)
+t_n = np.maximum(np.hypot(t_r, t_y), 1e-9)
+new_ro = along(RHOs) + 0.7 * off * -t_y / t_n
+new_y = along(Ys) + 0.7 * off * t_r / t_n
 CQ2 = np.stack([xa + new_ro * np.cos(c_th), new_y, cz + new_ro * np.sin(c_th)], 1)
 at = 0
 for d, m in coll:
@@ -509,7 +545,8 @@ for d, m in coll:
     d['TANGENT'][m, :3] = tc / np.maximum(np.linalg.norm(tc, axis=1, keepdims=True), 1e-9)
 log['collar'] = {'vertices': int(len(CQ)), 'gold_vertices': int(gcoll.sum()), 'length_m': COLLAR_LENGTH, 'v_deeper_m': COLLAR_V_DEEPER, 'lowest_y': float(new_y.min()), 'half_width_m': float(np.abs(CQ2[:, 2] - cz).max()),
                  'front_tip_down_over_height': float((TOP_Y - new_y.min()) / HEIGHT),
-                 'slope_deg_front_side_back': [float(np.degrees(phiN[NTH // 2])), float(np.degrees(phiN[NTH * 3 // 4])), float(np.degrees(phiN[0]))]}
+                 'slope_deg_front_side_back': [float(np.degrees(np.arctan2(Ys[i_, 0] - Ys[i_, 30], RHOs[i_, 30] - RHOs[i_, 0]))) for i_ in (NTH // 2, NTH * 3 // 4, 0)],
+                 'inner_radius_front_side_back': [float(r0[i_]) for i_ in (NTH // 2, NTH * 3 // 4, 0)], 'inner_y_front_side_back': [float(yA[i_]) for i_ in (NTH // 2, NTH * 3 // 4, 0)]}
 bare_lo, bare_hi = yt2 - 0.03, yt_ + 0.08
 # how far each vertex of the torso was under the cloth and now stands bare (1: fully); its baked light was the dark under the robe
 bare_w = np.where(main & (arm_of[wid0] < 0) & (G[:, 1] > bare_lo), 1 - ss(yt_ - 0.02, bare_hi, G[:, 1]), 0.0)

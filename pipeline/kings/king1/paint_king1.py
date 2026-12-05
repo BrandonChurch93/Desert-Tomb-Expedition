@@ -20,12 +20,13 @@ HEIGHT = 3.5
 TD_PITCH_OVER_HEIGHT = 0.0545       # T-D: one lapis band and one gold band, at the robe's middle line, over the whole height
 LAPIS_SRGB8 = (9, 25, 120)          # the stone's own colour (the old map held T-D's lit pixel, 26/25/64, which the hall's warm light takes to black; S08 shows a full blue)
 LAPIS_ROUGH8 = 112                   # the stone polished but not wet (it stood at 87 and took a pale sheen from the fire)
-GOLD_TINT = (1.0, 0.97, 0.78)        # nearer yellow: at gallery.look the gold's green over red stood at 0.44-0.54 where the LOOK key has 0.52-0.58 and T-D 0.65 (round 8 had it at 1.0, 0.87, 0.68: orange copper)
+GOLD_TINT = (0.96, 0.97, 0.74)        # nearer yellow: at gallery.look the gold's green over red stood at 0.44-0.54 where the LOOK key has 0.52-0.58 and T-D 0.65 (round 8 had it at 1.0, 0.87, 0.68: orange copper)
 ROBE_GOLD_DEEPER = (0.97, 0.93, 0.77)   # the robe's gold bands, a little deeper than the body's gold (they stood cream under the fire in gallery.test)
 GOLD_ROUGH_ADD8 = 6                  # the planes that face the fire take a brighter light
 LAPIS_METAL8 = 200                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
 LID_LINE = 0.40                      # the closed lids' meeting line, how brown
+EYE_ROUGHER8 = 70                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
 BAND_PROUD_MM, BEVEL_MM = 4.5, 12.0   # the gold bands' step above the stone and the bevel's width
 TD_LAPIS_SHARE = 0.48               # T-D: the lapis band's share of that pitch
 TD_RISE_1, TD_RISE_2 = 0.257, 0.343  # T-D: the V's rise = R1 * d + R2 * d^2 / a  (d sideways from the middle, a the robe's half width)
@@ -224,7 +225,7 @@ gold_srgb = np.median(a[metal], 0)
 # the face is all gold, as T-D's: the painted eyes go (the lashes' strips are taken off in shape_king1.py)
 er, ec, ev, _ = raster(prims[5]['TEXCOORD_0'], prims[5]['I'], prims[5]['POSITION'], RES, expand=2.0)
 alb[er, ec] = np.clip(gold_srgb * np.array(GOLD_TINT) * 0.93, 0, 255).astype(np.uint8)
-orm[er, ec] = np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8 + 10, 0]), 0, 255).astype(np.uint8)
+orm[er, ec] = np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8 + EYE_ROUGHER8, 0]), 0, 255).astype(np.uint8)
 nrm[er, ec] = (128, 128, 255)
 # the lids are closed: one soft brown line where they meet, low on each eye
 for sgn in (-1, 1):
@@ -314,8 +315,8 @@ for sh in sheets['sheets']:
     hown = lin[hr, hc]
     href = (hown[hnb] * hw[..., None]).sum(1)
     hl, hrl = hown.sum(1), href.sum(1)
-    low = hl < 0.4 * hrl
-    hown[low] = 0.4 * href[low]
+    low = hl < 0.6 * hrl
+    hown[low] = 0.6 * href[low]
     img[hr, hc] = rgbm_encode(hown, meta['range'])
     own = lin[br, bc]
     cloth = (lin[rr, rc][bnb] * bwt[..., None]).sum(1)
