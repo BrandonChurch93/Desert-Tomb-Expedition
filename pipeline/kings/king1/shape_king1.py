@@ -98,7 +98,9 @@ LID_DROP18, LID_LOWER_UP18 = 0.0, 0.0
 MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0045
 JAW_RISE18 = 0.030
 LIP_LINE_NORMALS19 = True                            # round 19: the lips' line takes one normal, straight out of the face
-LIP_PART_FILL19 = 0.0045                             # round 19: metres the lips' parting is brought forward
+MOUTH_SHUT_KEEP19 = 0.10                             # round 19: share of its height the opening between the lips keeps
+MOUTH_SHUT_DEPTH19 = 0.0022                          # round 19: metres
+LIP_PART_FILL19 = 0.0                                # round 19: metres the lips' parting is brought forward
 LIP_EASE19 = 5                                       # round 19: passes of easing on the nose's foot and the lips
 SOCKET_FILL19, FACE_EASE19, FOLD_EASE19 = 0.009, 3, 14   # round 19: metres the eyes' hollows come forward (ball and lids together); passes of easing on the face's front under the brow; passes more on the folds from the nose's wings to the mouth's corners
 SLEEVE_REACH_PCT18 = 55                              # round 18 (T-D: wrists bare): the sleeve at the wrist lies at the skin's middling reach in each direction, not its farthest (it stood off the forearm as a cuff)
@@ -1431,6 +1433,22 @@ else:
         _Pf = _Pf + 0.5 * _wf[:, None] * (wavg(_Pf) - _Pf)
     _mv = (_wl19 > 1e-3)
     G[_mv] = _Pf[wid0[_mv]]
+    _dz = G[:, 2] - cz
+    # round 19: seen from below (the straight-ahead camera stands low) the upper lip's inner face showed between the lips: a dark open slot with a row
+    # of facets like teeth. No point of the mouth lies more than MOUTH_SHUT_DEPTH19 behind the lips' own front at its place across the face.
+    _mb19 = (np.abs(_dz) < 0.054) & (np.abs(G[:, 1] - LIP_LINE_Y) < 0.017) & (_fz > 0.5)
+    _zb19 = np.clip(((_dz[_mb19] + 0.054) / 0.006).astype(int), 0, 17)
+    _xr19 = np.full(18, -1e9); np.maximum.at(_xr19, _zb19, G[_mb19, 0])
+    _xr19 = np.minimum(_xr19, np.convolve(np.pad(_xr19, 1, mode='edge'), np.ones(3) / 3, mode='valid') + 0.002)
+    _x19 = np.interp(_dz[_mb19], -0.054 + 0.006 * (np.arange(18) + 0.5), _xr19)
+    log['mouth_shut_r19'] = {'vertices': int(_mb19.sum()), 'brought_forward': int((G[_mb19, 0] < _x19 - MOUTH_SHUT_DEPTH19).sum()), 'most_m': float((_x19 - MOUTH_SHUT_DEPTH19 - G[_mb19, 0]).max())}
+    print('mouth_shut_r19', log['mouth_shut_r19'])
+    G[_mb19, 0] = np.maximum(G[_mb19, 0], _x19 - MOUTH_SHUT_DEPTH19 - 0.03 * ss(0.006, 0.013, np.abs(G[_mb19, 1] - LIP_LINE_Y)) - 0.03 * ss(0.036, 0.050, np.abs(_dz[_mb19])))   # only the pocket between the lips, not the lips' own fall nor the corners
+    # the upper lip's lower edge stood 4 mm over the lips' line and the lower lip's top 6 mm under it, with a pocket between: the edges are drawn to the line
+    _dy19 = G[:, 1] - (LIP_LINE_Y - 0.001)
+    _wy19 = _fz * (1 - ss(0.050, 0.058, np.abs(_dz)))
+    _k19 = MOUTH_SHUT_KEEP19 + (1 - MOUTH_SHUT_KEEP19) * ss(0.0072, 0.0100, np.abs(_dy19))
+    G[:, 1] = (LIP_LINE_Y - 0.001) + _dy19 * (1 - _wy19 * (1 - _k19))
     log['face_r19'] = {'lip_ease_passes': LIP_EASE19, 'socket_fill_m': SOCKET_FILL19, 'face_ease_passes': FACE_EASE19, 'fold_ease_passes': FOLD_EASE19}
     for _yy in (0.06, -0.03, -0.12):
         _rw = (_face18 > 0.5) & (np.abs(G[:, 1] - _yy) < 0.012)
