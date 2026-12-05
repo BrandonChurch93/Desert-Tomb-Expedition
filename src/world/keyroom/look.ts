@@ -674,7 +674,9 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 		diffuseColor.rgb *= (1.0 - ${KEYROOM_LOOK.hewnBlotch.toFixed(2)} * (1.0 - krBlotch)) * (1.0 - ${KEYROOM_LOOK.hewnGrain.toFixed(2)} * (1.0 - krGrain)) * (1.0 - ${KEYROOM_LOOK.hewnPit.toFixed(2)} * krPit);
 		// dust lies on what faces up (the slope is taken from the surface itself): paler and greyer, thick in places
 		float krUp = normalize(cross(dFdx(vKrWorld), dFdy(vKrWorld))).y;
-		float krDust = smoothstep(0.75, 0.95, krUp) * (0.45 + 0.55 * krNoise(vKrWorld * 2.7 + 40.0)) * ${KEYROOM_LOOK.hewnDust.toFixed(2)};
+		// look round 10: none on the small ledges of the walls' own blocks (they drew as pale dashes along every joint): only on what stands clear of the room's walls
+		float krOffWall = min(min(vKrWorld.x - ${KEYROOM_BOUNDS.min[0].toFixed(3)}, ${KEYROOM_BOUNDS.max[0].toFixed(3)} - vKrWorld.x), min(vKrWorld.z - ${KEYROOM_BOUNDS.min[2].toFixed(3)}, ${KEYROOM_BOUNDS.max[2].toFixed(3)} - vKrWorld.z));
+		float krDust = smoothstep(0.75, 0.95, krUp) * (0.45 + 0.55 * krNoise(vKrWorld * 2.7 + 40.0)) * ${KEYROOM_LOOK.hewnDust.toFixed(2)} * smoothstep(0.03, 0.09, krOffWall);
 		diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3333))) * vec3(1.12, 0.98, 0.78) * ${KEYROOM_LOOK.hewnDustLift.toFixed(2)}, krDust);
 		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.ceilingSoot.toFixed(2)} * smoothstep(0.75, 0.95, -krUp);
 		// look round 5: the soot stain on the ledge under the gears (S07): soft, ragged, running over the ledge's front
@@ -739,7 +741,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn53';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn54';
   material.needsUpdate = true;
 }
 

@@ -60,7 +60,7 @@ export const KEYROOM_FORMS = {
     /** Width of the worn band along a block's edges, least and most (m). */
     bevelM: [0.002, 0.004] as readonly [number, number],
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
-    biteM: 0.035,
+    biteM: 0.014,
     /** How far a block's face wanders (m). */
     wanderM: 0.0012,
     /** Courses are of unequal height: shares of the mean, taken in turn. */
