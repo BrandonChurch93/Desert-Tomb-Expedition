@@ -121,17 +121,17 @@ function createFootDustTexture(): THREE.DataTexture {
     [-0.42, 0.04, 0.32, 0.55],
     [0.42, 0.06, 0.32, 0.55],
   ];
-  // Deterministic flying sand-grain specks around the upper plume perimeter (matching S09)
+  // Deterministic fine sand-grain specks around the upper plume perimeter (delicate, matching S09)
   const specks: Array<readonly [number, number, number]> = [];
   let sp = 918273;
   const nextSp = () => {
     sp = (sp * 48271) % 2147483647;
     return (sp - 1) / 2147483646;
   };
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 20; i++) {
     const a = nextSp() * Math.PI * 2;
-    const r = 0.42 + nextSp() * 0.46;
-    specks.push([Math.cos(a) * r, Math.sin(a) * r, 0.022 + nextSp() * 0.022]);
+    const r = 0.45 + nextSp() * 0.40;
+    specks.push([Math.cos(a) * r, Math.sin(a) * r, 0.009 + nextSp() * 0.008]);
   }
 
   for (let y = 0; y < height; y++) {
@@ -164,8 +164,10 @@ function createFootDustTexture(): THREE.DataTexture {
         for (const [sx, sy, sr] of specks) {
           const dx = nx - sx;
           const dy = ny - sy;
-          if (dx * dx + dy * dy < sr * sr) {
-            a = Math.max(a, 0.92);
+          const d2 = dx * dx + dy * dy;
+          if (d2 < sr * sr) {
+            const soft = 1 - Math.sqrt(d2) / sr;
+            a = Math.max(a, 0.52 * soft);
           }
         }
       }
@@ -266,22 +268,21 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   for (const [fx, fz] of footZones) {
     for (let i = 0; i < perFoot; i++) {
       const angle = next() * Math.PI * 2;
-      const rad = 0.06 + Math.pow(next(), 0.72) * 0.78;
-      const w = 0.76 + next() * 0.78;
-      const h = w * (0.58 + next() * 0.30);
+      const rad = 0.05 + Math.pow(next(), 0.78) * 0.48;
+      const w = 0.50 + next() * 0.44;
+      const h = w * (0.40 + next() * 0.20);
       const cx = fx + Math.cos(angle) * rad;
-      // Bias slightly forward (+Z) so plumes wrap visibly in front of the black lower legs & feet
-      const cz = fz + Math.sin(angle) * rad + 0.28;
-      // Bottom of every dust card >= 0.04 m above floor; plumes billow up to ~1.05 m like S09
-      const cy = 0.04 + h * 0.5 + next() * 0.26;
-      const yaw = (next() * 2 - 1) * 0.36;
+      const cz = fz + Math.sin(angle) * rad;
+      // Low, floor-hugging sand plumes strictly around the planted feet (peak <= 0.52 m, never covering claws)
+      const cy = 0.02 + h * 0.44 + next() * 0.11;
+      const yaw = (next() * 2 - 1) * 0.45;
       const cosY = Math.cos(yaw);
       const sinY = Math.sin(yaw);
       const hw = w * 0.5;
       const hh = h * 0.5;
-      // Alternate shadowed core dust (contrasts over bright floor) with bright torchlit outer puffs (contrasts over dark legs)
+      // Soft misty volumetric dust: shadowed inner wisps + pale dusty-sand outer wisps
       const isCorePuff = i % 3 === 0;
-      const puffAlpha = isCorePuff ? 0.74 + next() * 0.18 : 0.62 + next() * 0.24;
+      const puffAlpha = isCorePuff ? 0.34 + next() * 0.14 : 0.24 + next() * 0.16;
 
       const vBase = q * 4;
       const corners: ReadonlyArray<readonly [number, number, number, number]> = [
@@ -301,16 +302,16 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
         normals[vi * 3 + 2] = 0.69;
         uvs[vi * 2] = u;
         uvs[vi * 2 + 1] = v;
-        // Strong volumetric shade gradient: dark umber-tan base -> bright sandy-ivory billowing top
+        // Neutral pale desert-sand tones so warm torchlight produces natural dusty sand (not orange)
         const isTop = v > 0.5;
         if (isCorePuff) {
-          colors[vi * 4] = isTop ? 0.42 : 0.20;
-          colors[vi * 4 + 1] = isTop ? 0.34 : 0.16;
-          colors[vi * 4 + 2] = isTop ? 0.24 : 0.11;
+          colors[vi * 4] = isTop ? 0.52 : 0.28;
+          colors[vi * 4 + 1] = isTop ? 0.47 : 0.24;
+          colors[vi * 4 + 2] = isTop ? 0.40 : 0.19;
         } else {
-          colors[vi * 4] = isTop ? 0.88 : 0.32;
-          colors[vi * 4 + 1] = isTop ? 0.76 : 0.26;
-          colors[vi * 4 + 2] = isTop ? 0.58 : 0.18;
+          colors[vi * 4] = isTop ? 0.72 : 0.42;
+          colors[vi * 4 + 1] = isTop ? 0.66 : 0.37;
+          colors[vi * 4 + 2] = isTop ? 0.56 : 0.30;
         }
         colors[vi * 4 + 3] = puffAlpha;
       }
