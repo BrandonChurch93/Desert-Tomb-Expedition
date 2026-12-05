@@ -85,8 +85,11 @@ const FLAME_VERT = /* glsl */ `
     float tongue = ( 1.0 + 0.46 * sin(h * 9.5 - ph * 2.1 + vAngle * 3.0) * smoothstep(0.10, 0.85, h) ) * mix(1.0, 0.74, smoothstep(0.35, 1.0, h));
     float tipBend = pow(h, 1.38);
 
-    p.x = p.x * tongue + (cX * uWobble + uSway.x) * tipBend;
-    p.z = p.z * tongue + (cZ * uWobble + uSway.y) * tipBend;
+    // round 31A (the lead: large smooth teardrops beside LOOK's small ragged fires): the outline is drawn in and out
+    // in uneven points round the tongue, more the higher it stands
+    float rag = 1.0 + 0.6 * (abs(sin(vAngle * 2.5 + h * 8.0 - ph * 2.7 + uSeed)) - 0.5) * smoothstep(0.15, 0.7, h);
+    p.x = p.x * tongue * rag + (cX * uWobble + uSway.x) * tipBend;
+    p.z = p.z * tongue * rag + (cZ * uWobble + uSway.y) * tipBend;
     vLocalPos = p;
 
     vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
@@ -114,6 +117,13 @@ const FLAME_FRAG = /* glsl */ `
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vLocalPos;
+
+  float fh(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+  float fn(vec3 p) {
+    vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(fh(i), fh(i + vec3(1.0, 0.0, 0.0)), f.x), mix(fh(i + vec3(0.0, 1.0, 0.0)), fh(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+               mix(mix(fh(i + vec3(0.0, 0.0, 1.0)), fh(i + vec3(1.0, 0.0, 1.0)), f.x), mix(fh(i + vec3(0.0, 1.0, 1.0)), fh(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+  }
 
   void main() {
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
@@ -146,10 +156,16 @@ const FLAME_FRAG = /* glsl */ `
     // a ragged crown: uneven tongues round the flame, each with its own reach, shifting as it burns
     float jag = abs(sin(vAngle * 2.5 + uSeed * 3.1 + ph * 0.62)) - 0.55 + 0.35 * sin(vAngle * 5.0 - uSeed * 1.9 - ph * 1.13)
       + 0.26 * sin(vAngle * 9.0 + vH * 6.5 + uSeed * 4.7 - ph * 2.3);
-    float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.5 * smoothstep(0.1, 0.6, vH);
+    // round 31A: ragged, not smooth: the tongue is torn by a rising noise, in broad rags and small ones, its tips cut
+    // short and sharp where the noise is thin and holes torn into its upper half
+    float ragN = 0.65 * fn(vec3(vLocalPos.x * 22.0, vLocalPos.y * 9.0 - ph * 1.6, vLocalPos.z * 22.0) + uSeed)
+      + 0.35 * fn(vec3(vLocalPos.x * 55.0, vLocalPos.y * 22.0 - ph * 3.0, vLocalPos.z * 55.0) - uSeed);
+    float tipCut = vH + (wisp - 0.5) * 0.3 - (finger - 0.5) * 0.24 + jag * 0.34 * smoothstep(0.1, 0.6, vH)
+      + (ragN - 0.5) * 0.9 * smoothstep(0.05, 0.5, vH);
     float baseFade = smoothstep(0.0, 0.10, vH);
-    float tipFade = 1.0 - smoothstep(0.56, 0.88, tipCut);
-    float alpha = min(1.0, edgeSoft * baseFade * tipFade * uOpacity * (0.72 + 0.5 * tongue));
+    float tipFade = 1.0 - smoothstep(0.6, 0.74, tipCut);
+    float torn = smoothstep(0.2, 0.32, ragN + 0.8 * (1.0 - vH));
+    float alpha = min(1.0, edgeSoft * baseFade * tipFade * torn * uOpacity * (0.72 + 0.5 * tongue));
     if (alpha < 0.008) discard;
 
     gl_FragColor = vec4(col * alpha, alpha) * uFade;
@@ -411,7 +427,7 @@ export function createGalleryTorchFires(
       opacity: 2.2,
       offset: [-0.035, 0, 0.012] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.48,
+      intensityScale: 1.3,
     },
     {
       geo: midGeo,
@@ -423,7 +439,7 @@ export function createGalleryTorchFires(
       opacity: 2.2,
       offset: [0.048, 0.016, -0.02] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.5,
+      intensityScale: 1.32,
     },
     {
       geo: lickGeo,
@@ -433,9 +449,9 @@ export function createGalleryTorchFires(
       mid: 0xff841e,
       tip: 0xe05006,
       opacity: 2.0,
-      offset: [-0.112, 0.02, -0.03] as const,
+      offset: [-0.08, 0.02, -0.03] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.48,
+      intensityScale: 1.3,
     },
     {
       geo: lick2Geo,
@@ -445,21 +461,22 @@ export function createGalleryTorchFires(
       mid: 0xfc801c,
       tip: 0xdc4c06,
       opacity: 2.0,
-      offset: [0.112, 0.01, 0.03] as const,
+      offset: [0.08, 0.01, 0.03] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.4,
+      intensityScale: 1.24,
     },
     {
       geo: coreGeo,
       height: 1.02,
       wobble: 0.052,
-      base: 0xffd070,
-      mid: 0xffa038,
-      tip: 0xff7418,
-      opacity: 0.8,
+      // round 31A: a white heart low in the bowl
+      base: 0xfff2c8,
+      mid: 0xffcc66,
+      tip: 0xff8a20,
+      opacity: 1.0,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.5,
+      intensityScale: 1.9,
     },
   ];
 
@@ -749,7 +766,7 @@ export function createGalleryTorchFires(
       // round 27A (the lead's note of 05:48, the flames are small): LOOK's near flame stands 0.85 of its shaft's width
       // high and about 0.71 of its holder's height; ours stood 0.57 of the shaft's width: taller and a little wider
       // round 28A (the lead: large and white-yellow beside LOOK's): narrower, the height kept
-      const widthScale = 1.5 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
+      const widthScale = 1.22 * (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
       // round 20: the keys' flames stand tall and licking over their bowls
       // round 25A: LOOK's flame is about one and a half times as tall as it is wide
       // round 28A: 1.52 -> 1.66 (the flame's height over its holder: LOOK's 0.84, ours 0.76 and 0.60)

@@ -15,6 +15,7 @@ import {
   applyGalleryBowlGlow,
   applyGalleryCeilingBounce,
   applyGalleryUpperShade,
+  applyGalleryWebThread,
   setGalleryKingFootprint,
   applyGalleryPillarStreak,
   createGalleryForeFill,
@@ -665,6 +666,7 @@ export async function loadGalleryArchitecture(
           side: THREE.DoubleSide,
           color: new THREE.Color(0, 0, 0),
         });
+        applyGalleryWebThread(web, polishUniforms);
         webMaterials.push(web);
         disposables.push(web);
         drawMaterial = web;

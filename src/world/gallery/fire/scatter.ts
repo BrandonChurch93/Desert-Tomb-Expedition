@@ -31,7 +31,7 @@ export const GALLERY_SCATTER = {
   gain: 1.15,
   /** Density: everywhere, low over the floor (and that layer's height, m), round the sand mound, in the sand's fall. */
   base: 0.019,
-  low: 2.0,
+  low: 2.8,
   // round 28A: 0.42 -> 0.24: LOOK's haze is a low dust at the far floor, not a bank across the hall
   lowHeightM: 0.24,
   mound: 0.004,
@@ -147,7 +147,9 @@ const FRAG = /* glsl */ `
     // round 21: the low dust lies as a bank over the far half of the lit floor and thins towards the entrance
     // round 24A: it thins sooner towards the entrance than towards the dark end
     // round 26A: the low gold haze lies from the third pair of fires on, towards the dark end
-    float zm = (P.z + 84.6) / (P.z > -84.6 ? 3.4 : 4.6);
+    // round 31A (the lead: LOOK has a warm dusty glow in the middle of the aisle): the bank stands a pace and a half
+    // nearer and reaches further towards the entrance, no further towards the dark end
+    float zm = (P.z + 83.1) / (P.z > -83.1 ? 4.6 : 4.0);
     float midZ = 1.0 / (1.0 + zm * zm * zm * zm);
     // round 24A: the dust billows up from the floor in clumps a pace or two across, each to its own height
     float b1 = vnoise(vec3(P.x * 0.85, 1.7, P.z * 0.62) + vec3(0.3 * t, 0.0, 0.2 * t) + uSeed * 0.7);
