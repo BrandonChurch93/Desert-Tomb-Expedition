@@ -1917,11 +1917,12 @@ export class Engine {
       const prevEnv = this.scene.environment;
       const prevExposure = this.sampler.exposure;
       const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;
-      const savedLights: Array<{ light: THREE.Light; intensity: number }> = [];
+      const prevClayDraw = this.scene.userData.clayDraw;
+      const savedLights: Array<{ light: THREE.Light; intensity: number; visible: boolean }> = [];
       this.scene.traverse((obj) => {
         if ((obj as THREE.Light).isLight) {
           const light = obj as THREE.Light;
-          savedLights.push({ light, intensity: light.intensity });
+          savedLights.push({ light, intensity: light.intensity, visible: light.visible });
           light.intensity = 0;
         }
       });
@@ -1944,6 +1945,7 @@ export class Engine {
       const clayOverride = applyClayOverrides(this.scene, this.clayMaterials);
       try {
         this.scene.userData.skipEnvCapture = true;
+        this.scene.userData.clayDraw = true;
         this.scene.background = clayBg;
         this.scene.fog = null;
         this.scene.environment = null;
@@ -1969,6 +1971,7 @@ export class Engine {
         );
       } finally {
         this.scene.userData.skipEnvCapture = prevSkipEnvCapture;
+        this.scene.userData.clayDraw = prevClayDraw;
         this.scene.remove(clayHemi);
         this.scene.remove(clayKey);
         this.scene.remove(clayKey.target);
@@ -1977,7 +1980,9 @@ export class Engine {
         clayOverride.restore();
         for (const entry of savedLights) {
           entry.light.intensity = entry.intensity;
+          entry.light.visible = entry.visible;
         }
+        this.blockout?.galleryUnit?.resyncTorches();
         this.scene.background = prevBg;
         this.scene.fog = prevFog;
         this.scene.environment = prevEnv;

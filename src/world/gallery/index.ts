@@ -60,6 +60,7 @@ export interface GalleryBuildResult {
   readonly bay1Ready: Promise<LoadedGalleryBay1 | null>;
   readonly preloadAllLightLayers: () => Promise<void>;
   readonly markEnvDirty: () => void;
+  readonly resyncTorches: () => void;
   readonly prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
   readonly dispose: () => void;
 }
@@ -238,7 +239,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             builtArch = loaded;
             hideArchitectureStaging(meshes);
             loaded.setLitTorches(lastLit, lastTimeS);
-            group.add(loaded.group);
             return loaded;
           })
           .catch((err) => {
@@ -264,7 +264,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             loaded.flame.light.visible = false;
             loaded.flame.light.intensity = 0;
             fireAndAir?.update(lastLit, lastTimeS);
-            group.add(loaded.group);
             return loaded;
           })
           .catch((err) => {
@@ -287,7 +286,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               loaded.kings.map((k) => k.spec),
             );
             loaded.setLitTorches(lastLit, lastTimeS);
-            group.add(loaded.group);
             return loaded;
           })
           .catch((err) => {
@@ -302,7 +300,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     bay1Loaded,
     archReady,
     kingsLoaded,
-  ]).then(([b, a]) => {
+  ]).then(([b, a, k]) => {
+    // Attach loaded gallery groups in deterministic order regardless of fetch completion order.
+    if (a) group.add(a.group);
+    if (b) group.add(b.group);
+    if (k) group.add(k.group);
     if (a && b) {
       hideBay1Architecture(b.group);
     }
@@ -349,6 +351,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       await builtArch?.preloadAllLayers();
     },
     markEnvDirty: () => envCapture?.markDirty(),
+    resyncTorches: () => setLitTorches(lastLit, lastTimeS),
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
       envCapture?.update(renderer, scene, camera);
     },
