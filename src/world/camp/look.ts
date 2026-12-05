@@ -95,11 +95,11 @@ export const CAMP_LOOK = {
     color: '#ecbe8c',
     // round 8: more dust low over the sand and at the cliffs' feet (S01); none of it stands up the rock
     streamerCount: 96,
-    streamerOpacity: 0.34,
+    streamerOpacity: 0.4,
     streamerHeightM: [0.3, 0.95] as const,
     streamerLengthM: [3.0, 8.0] as const,
     cliffFootCount: 30,
-    cliffFootOpacity: 0.3,
+    cliffFootOpacity: 0.4,
     cliffFootHeightM: [1.1, 2.6] as const,
     windDir: [-0.822, 0.57] as const,
     driftMps: 0.55,
@@ -644,7 +644,7 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         // (round 6) many fine rays: two fans of narrow shafts of unequal strength, with clear air between them
         // (round 7) a few broad soft shafts (S01): no fine fan, no hard stripes; they fade in the dusty air near the sun
         // (round 8) narrow shafts of unequal strength and width: most of the fan is clear air
-        float ray = pow(n1(turn * uRays, uRays), 2.3) * 1.0 + pow(n1(turn * fine + 0.37, fine), 3.0) * 0.3;
+        float ray = pow(n1(turn * uRays, uRays), 3.0) * 1.05 + pow(n1(turn * fine + 0.37, fine), 3.0) * 0.3;
         float down = clamp(-d.y / max(r, 1e-4), 0.0, 1.0);
         // (round 8) the shafts fall toward the sand and the camp; few go up or level
         ray *= mix(0.14, 1.0, smoothstep(0.05, 0.55, down));

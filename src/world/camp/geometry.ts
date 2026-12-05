@@ -491,13 +491,13 @@ export function buildExpeditionTentGeometry(
       );
       const ropeLocal = new THREE.Matrix4().compose(mid, quat, new THREE.Vector3(1, 1, 1));
       ropeParts.push({
-        geometry: new THREE.CylinderGeometry(0.015, 0.015, len, 5),
+        geometry: new THREE.CylinderGeometry(0.009, 0.009, len, 5),
         matrix: toWorld(ropeLocal),
       });
 
       // Wooden stake driven at slight angle into sand
       woodParts.push({
-        geometry: new THREE.CylinderGeometry(0.03, 0.016, 0.46, 6),
+        geometry: new THREE.CylinderGeometry(0.022, 0.012, 0.36, 6),
         matrix: toWorld(makeTransform(end.x, -halfH + 0.14, end.z, 0, 0, -xSign * 0.4)),
       });
     }
