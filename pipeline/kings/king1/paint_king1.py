@@ -43,10 +43,11 @@ LID_LINE = 0.0                       # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 COLLAR_GRAIN = 0.13
 # round 15 (T-D: a deep polished gold: clear soft reflections, a darker bronze shade in the hollows, fine pits; no brush streaks or smudges)
-HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.36, 0.05   # metres off the skin where other skin is looked for, within what radius; how bronze a hollow goes; how much rougher
+HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.28, 0.04   # metres off the skin where other skin is looked for, within what radius; how bronze a hollow goes; how much rougher
 BRONZE_SRGB8 = (96.0, 56.0, 22.0)
 PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.030, 0.0042, 0.00050, 0.12, 0.12, 0.4   # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
-COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (62, 96, 215), (142, 70, 68), (76, 150, 202)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
+HOLLOW_AO, COLLAR_GOLD_ROUGH_ADD8 = 0.22, 40       # how much less of the hall's even light a hollow takes; the collar's thin gold lines a little rougher than the body's gold (polished, they mirrored the dark hall and stood as brown lines; T-D's are bright)
+COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (76, 106, 216), (141, 92, 92), (100, 180, 228)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
 HEAD_EVEN, HEAD_FLAT = 0.25, 0.92          # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
 HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.050, 1.0   # round 14: metres, share
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
@@ -371,7 +372,7 @@ nb2 /= np.maximum(np.linalg.norm(nb2, axis=1, keepdims=True), 1e-9)
 nrm[rows[metal], cols[metal]] = np.clip(nb2[metal] * 127.5 + 127.5, 0, 255).astype(np.uint8)
 a_new *= (1 - PIT_DARK * p0 * np.where(head_t, PIT_ON_FACE, 1.0))[:, None]
 o_new[:, 1] += 255 * (PIT_ROUGH * p0 + HOLLOW_ROUGH * hollow)
-o_new[:, 0] *= 1 - 0.45 * hollow
+o_new[:, 0] *= 1 - HOLLOW_AO * hollow
 log['pits'] = {'pits': int(len(pits_at)), 'cell_m': PIT_CELL, 'radius_m': PIT_R, 'depth_m': PIT_DEPTH}
 log['hammer'] = {'blows': int(len(blows)), 'pitch_m': HAMMER_PITCH, 'dish_radius_m': HAMMER_R, 'depth_m': HAMMER_DEPTH, 'on_face': HAMMER_ON_FACE, 'steepest_deg': float(np.degrees(np.arctan(2 * HAMMER_DEPTH / HAMMER_R)))}
 # round 11: the brow's cut line reads dark from far off (T-D: a cut brow line)
@@ -677,7 +678,7 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
             np.add.at(stone_a, (cr4, cc4), cs4[:, None] * tmp_[cr4, cc4])
         n_coll_tex += len(r_)
 r_, c2_, v_, ex_ = raster(gold['TEXCOORD_0'], gold['I'][col_t], G.astype(np.float32), RES, expand=1.0)
-coll_gold_orm = tuple(int(x_) for x_ in np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8, 0]), 0, 255))   # round 12: the collar's gold is plain (the old map's beaded line ran down each gold band: it read as a knitted seam)
+coll_gold_orm = tuple(int(x_) for x_ in np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8 + COLLAR_GOLD_ROUGH_ADD8, 0]), 0, 255))   # round 12: the collar's gold is plain (the old map's beaded line ran down each gold band: it read as a knitted seam)
 coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(gold_aged[None] * 1.06 * (1 + 0.05 * waves(v_[:, :3].astype(np.float64), 72, n=12, lo=0.05, hi=0.20))[:, None], 0, 255).astype(np.uint8), coll_gold_orm))
 for own in (False, True):
     for r2_, c3_, ex2_, a2_, o2_ in coll_jobs:
