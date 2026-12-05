@@ -2,7 +2,7 @@
   "what": "King 1's own baked light, one sheet per torch within 10 m, baked on his current mesh with the hall's 500 W flame emitter.",
   "target": "king_left1",
   "model": "public/assets/gallery/bay1/king_left1.glb",
-  "modelSha256": "6562961033e6fb9f6ed1652d4ca18364fc42ac916e11f96a5bdf9f9b9cc0670b",
+  "modelSha256": "d59551ffc9419411cc4e55d09f91d36c26b14fd31961412e9c67abf4443b6cfe",
   "emitter": "flame",
   "watts": 500.0,
   "lightColor": [

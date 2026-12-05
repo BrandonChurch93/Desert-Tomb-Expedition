@@ -468,12 +468,15 @@ for k, (stick_c, disc_c, a_old) in enumerate(fan_parts):
     r_st = []
     for t0_, t1_ in ((-0.010, 0.022), (0.5 * BAND_LENGTH - 0.030, 0.5 * BAND_LENGTH + 0.010), (BAND_LENGTH - 0.040, BAND_LENGTH - 0.008)):   # the skin's farthest reach in each direction about the forearm's line, at the band's two ends and its middle (one reach for the whole band stood off the wrist as a bangle)
         in_ = (ta_ > t0_) & (ta_ < t1_)
-        ph_, rh_ = np.arctan2(qa_[in_] @ b2_, qa_[in_] @ b1_), np.linalg.norm(qa_[in_], axis=1)
+        q2_ = np.stack([qa_[in_] @ b1_, qa_[in_] @ b2_], 1)
+        c2_ = 0.5 * (q2_.max(0) + q2_.min(0))                                # the section's own middle (the line from the elbow to the wrist's end runs near the skin's edge: about it the reach ran from 13 to 92 mm, and the band stood off the arm as a bangle)
+        q2_ = q2_ - c2_
+        ph_, rh_ = np.arctan2(q2_[:, 1], q2_[:, 0]), np.linalg.norm(q2_, axis=1)
         dph_ = np.abs((ph_[None, :] - th_b[:, None] + np.pi) % (2 * np.pi) - np.pi)
         r_ = np.array([rh_[dph_[j_] < np.radians(24)].max() if (dph_[j_] < np.radians(24)).any() else np.percentile(rh_, 90) for j_ in range(BAND_NS)])
         for _ in range(2):
             r_ = 0.25 * np.roll(r_, 1) + 0.5 * r_ + 0.25 * np.roll(r_, -1)
-        r_st.append(r_)
+        r_st.append(np.concatenate([r_, c2_]))
     r_th = np.array(r_st)
     new_hands.append((k, C_, dirn2, S_, float(np.median(np.linalg.norm(Pw[ring] - S_, axis=1))), f_.copy(), (b1_, b2_), r_th))
     Lnew = np.linalg.norm(D2 - C_) - 0.93 * Rd
@@ -580,11 +583,12 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
     bx_ = -0.016 + BAND_LENGTH * np.array([0.0, 0.03, 0.09, 0.16, 0.22, 0.50, 0.78, 0.84, 0.91, 0.97, 1.0])                      # metres up the forearm from the wrist's end
     rise_ = BAND_OFF + np.array([-0.012, 0.0020, 0.0040, 0.0040, 0.0015, 0.0015, 0.0015, 0.0040, 0.0040, 0.0020, -0.012])   # the edges stand up; the ends turn in under the skin
     th_b = np.arange(BAND_NS) / BAND_NS * 2 * np.pi
-    rb_at = lambda x_: np.array([np.interp(x_ + 0.016, [0.0, 0.5 * BAND_LENGTH, BAND_LENGTH], rb_arm[:, j_]) for j_ in range(BAND_NS)])
-    Xb_ = np.concatenate([(S - f_arm * x_) + (rb_at(x_) + r_)[:, None] * (np.cos(th_b)[:, None] * b1_ + np.sin(th_b)[:, None] * b2_) for x_, r_ in zip(bx_, rise_)])
+    rb_at = lambda x_: np.array([np.interp(x_ + 0.016, [0.0, 0.5 * BAND_LENGTH, BAND_LENGTH], rb_arm[:, j_]) for j_ in range(BAND_NS + 2)])
+    mid_b = np.array([(S - f_arm * x_) + rb_at(x_)[BAND_NS] * b1_ + rb_at(x_)[BAND_NS + 1] * b2_ for x_ in bx_])      # each ring's middle: the forearm's own section there
+    Xb_ = np.concatenate([m_ + (rb_at(x_)[:BAND_NS] + r_)[:, None] * (np.cos(th_b)[:, None] * b1_ + np.sin(th_b)[:, None] * b2_) for m_, x_, r_ in zip(mid_b, bx_, rise_)])
     ib_ = np.arange(len(Xb_)).reshape(-1, BAND_NS)
     qa_, qb_, qc_, qd_ = ib_[:-1], ib_[1:], np.roll(ib_[1:], -1, axis=1), np.roll(ib_[:-1], -1, axis=1)
-    parts.append((Xb_, np.concatenate([np.stack([qa_.ravel(), qb_.ravel(), qc_.ravel()], 1), np.stack([qa_.ravel(), qc_.ravel(), qd_.ravel()], 1)]), np.repeat(S - f_arm * bx_[:, None], BAND_NS, axis=0)))
+    parts.append((Xb_, np.concatenate([np.stack([qa_.ravel(), qb_.ravel(), qc_.ravel()], 1), np.stack([qa_.ravel(), qc_.ravel(), qd_.ravel()], 1)]), np.repeat(mid_b, BAND_NS, axis=0)))
     # round 12 (T-D: fists with separate fingers round the wands): each finger leaves its knuckle at the hand's back, runs out past the wand, turns down
     # before it and comes back under it to the palm: three straight joints with rounded turns (each stood as a ring round the wand: a roll with a bead)
     for i_, (sz, ln) in enumerate(((0.97, 0.96), (1.0, 1.0), (0.96, 0.97), (0.84, 0.84))):
