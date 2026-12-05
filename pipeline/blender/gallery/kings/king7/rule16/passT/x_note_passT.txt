@@ -1,3 +1,9 @@
 pass T (Dec 5 2026, 12:57 to 14:57 MST). Scripts as they stand during the pass; values tried are in xb_*.txt / xs_*.txt here.
 New: bake_king7.py K7_T_ROUND, K7_T_SOCKET, K7_T_TEMPLE, K7_T_ORBIT, K7_T_LIDMOUND, K7_T_BAG, K7_T_BROWARCH, K7_T_BRIDGE,
 K7_T_CHEEKLINE (all off at default); clay.py view p (profile); headdepth.py, caprows.py, mkclayT.py.
+Also new: bake_king7.py K7_T_ARM_EASE, K7_T_BLOCK_FLAT; build_king7.py K7_T_RING_ADD, K7_T_DOME_CLEAR; headmask.py mask "uarm"
+(K7_T_UARM_Z0/Z1/L/X); finish_maps.py K7_T_BLOCK_DESAT, K7_T_UARM_DESAT (albedo's saturation lowered on block and upper arms only).
+Kept after the clay takes (T12; appended to build_envI.txt / bake_envI.txt): blade 0.031, ear up 0, mouth narrow 1.0, lobe 0.8,
+dome K 0.88, ring B 0.907, ring add 0.016, dome clear 0.002, hand scale 0.80, collar BIB 1; the head's values of xs_T12.txt,
+arm ease 24, block flat 1. Taken back: ring B 0.899 (helmet brim), lobe 1.0 (fangs), ear out 1.7 / concha 0.008 (ragged ears),
+arm ease 60 with the thin collar plate (T13: shoulders shrank, plate broke up among the scales). chainT.sh = the pass's chain.

@@ -211,6 +211,20 @@ if os.path.exists(IM) and os.environ.get("K7_IRIS", "1") == "1":
     R2 = R2 * (1 - wi) + 0.42 * wi
     O2 = np.stack([ao, R2, M2], -1)
     print("iris applied", int((wi > 0.3).sum()))
+# pass T, point 6: the gold's chroma in the hall stood 14 to 16 over S09's king on the upper arm and the foot block (in shade), by 5
+# or less on the lit face. The albedo's saturation is lowered on the block (K7_T_BLOCK_DESAT) and the upper arms (K7_T_UARM_DESAT)
+# only, at equal luminance; the face, the chest's band and the forearms keep theirs. Both 0 at default.
+if os.path.exists(HM) and (float(os.environ.get("K7_T_BLOCK_DESAT", "0")) > 0 or float(os.environ.get("K7_T_UARM_DESAT", "0")) > 0):
+    _z = np.load(HM)
+    _wd = np.zeros(A2.shape[:2])
+    if "block" in _z:
+        _wd += float(os.environ.get("K7_T_BLOCK_DESAT", "0")) * np.asarray(Image.fromarray(_z["block"]).filter(ImageFilter.GaussianBlur(4))).astype(np.float64) / 255.0
+    if "uarm" in _z:
+        _wd += float(os.environ.get("K7_T_UARM_DESAT", "0")) * np.asarray(Image.fromarray(_z["uarm"]).filter(ImageFilter.GaussianBlur(6))).astype(np.float64) / 255.0
+    _wd = np.clip(_wd, 0, 1) * (M2 > 0.5)
+    _lum = A2 @ np.array([0.2126, 0.7152, 0.0722])
+    A2 = A2 + (_lum[..., None] - A2) * _wd[..., None]
+    print("pass T: albedo's saturation lowered on block and upper arms: texels", int((_wd > 0.02).sum()), "largest", float(_wd.max()))
 Image.fromarray(np.clip(A2 + 0.5, 0, 255).astype(np.uint8)).save(PUB + "/king7_albedo.png", optimize=False)
 # work goes on: the robe's relief stronger: the baked tangent normal's slope scaled up on and beside the enamel cells
 NB = float(os.environ.get("K7_RELIEF", "2.2"))

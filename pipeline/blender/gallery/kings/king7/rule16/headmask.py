@@ -122,5 +122,16 @@ for t in np.nonzero(_ezl < float(os.environ.get("K7_R_BLOCK_H", "0.076")))[0]:
         continue
     dblk.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
 print("block mask: texels", int((np.asarray(iblk) > 0).sum()))
-np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), eye=np.asarray(ieye), bandh=np.asarray(ibandh), block=np.asarray(iblk), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband), bfront=np.asarray(ibf), bfall=np.asarray(iba), collar=np.asarray(icol))
+# pass T, point 6 (the lead: "bring the gold's chroma nearer S09's in the shaded parts (upper arm, block), not in the lit face"): the
+# upper arms with the shoulders' caps (triangles between K7_T_UARM_Z0 and K7_T_UARM_Z1 of the height, further than K7_T_UARM_L of H
+# from the mid line, and not before the chest: the blades and the fists stay out), so the finish can lower the albedo's saturation there
+iua = Image.new("L", (S, S), 0)
+dua = ImageDraw.Draw(iua)
+for t in np.nonzero((_ezl > float(os.environ.get("K7_T_UARM_Z0", "0.56"))) & (_ezl < float(os.environ.get("K7_T_UARM_Z1", "0.775"))) & (_elat > float(os.environ.get("K7_T_UARM_L", "0.098"))) & (_ce[:, 0] > float(os.environ.get("K7_T_UARM_X", "3.50"))))[0]:
+    uv = UV[I[t]] * S
+    if np.ptp(uv[:, 0]) > 300 or np.ptp(uv[:, 1]) > 300:
+        continue
+    dua.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
+print("upper arm mask: texels", int((np.asarray(iua) > 0).sum()))
+np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), uarm=np.asarray(iua), eye=np.asarray(ieye), bandh=np.asarray(ibandh), block=np.asarray(iblk), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband), bfront=np.asarray(ibf), bfall=np.asarray(iba), collar=np.asarray(icol))
 print("head mask: triangles", n, "texels", int((np.asarray(im) > 0).sum()))

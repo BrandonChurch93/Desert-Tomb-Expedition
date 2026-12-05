@@ -961,6 +961,24 @@ def k7_displace_robe(obj, me):
                     k_ = 1.0 + (min(1.12, max(0.3, k_)) - 1.0) * N_SHT * sm(0.074, 0.090, lat)
                     v.co.z = (ZB_ + (zl - ZB_) * k_) * H - 2.8
         print("[king7] pass N: shoulders' tops laid on T-E's line", len(selt))
+    # pass T, point 4 (the lead: "the upper arms are lumpy, with a notch at the shoulder"). In the clay at the look view's side a pit
+    # stood on the shoulder's cap and a spike at its top (the passes that laid the shoulder on T-E's lines each left a seam). The
+    # cap and the upper arm, outside the strap and behind the crossing, are eased together once more: K7_T_ARM_EASE rounds.
+    T_AE = int(float(os.environ.get("K7_T_ARM_EASE", "0")))
+    if T_AE > 0:
+        _sel = [v for v in bm.verts if 0.575 < (v.co.z + 2.8) / H < 0.800 and abs(v.co.y - cy) / H > 0.090 and (v.co.x - axx) * FDIR < ARM_D0]
+        _w = {v.index: sm(0.090, 0.102, abs(v.co.y - cy) / H) * sm(0.575, 0.61, (v.co.z + 2.8) / H) * (1.0 - sm(0.785, 0.80, (v.co.z + 2.8) / H)) for v in _sel}
+        _act = [v for v in _sel if _w[v.index] > 0.01]
+        for _ in range(T_AE):
+            _new = {}
+            for v in _act:
+                nb = [e.other_vert(v).co for e in v.link_edges]
+                if nb:
+                    _new[v.index] = v.co.lerp(sum(nb, Vector()) / len(nb), 0.5 * _w[v.index])
+            for v in _act:
+                if v.index in _new:
+                    v.co = _new[v.index]
+        print("[king7] pass T: shoulder's cap and upper arm eased,", T_AE, "rounds on", len(_act), "vertices")
     HEAD_K, SH_K, CHIN_DN = float(os.environ.get("K7_HEAD_K", "1.0")), float(os.environ.get("K7_SH_K", "1.0")), float(os.environ.get("K7_CHIN_DN", "0.0")) * H
     # pass I (lead's note, 8:17 PM): T-E's foot block is rounded with the feet suggested in it; ours stood as a plain drum. On the
     # block's front two low swells (the feet, K7_FEET share of H forward, each 0.042 H off the mid line) with a shallow cleft
