@@ -1,7 +1,7 @@
-"""Build the Hero Giant Scorpion canonical parts (Round 4 Clay Pass 3 — smooth organic chitin, hard plate rims only).
+"""Build the Hero Giant Scorpion canonical parts (Round 6 Clay Pass 2 — S09/T-G proportions & silhouette).
 
 Usage:
-    blender --background --python pipeline/blender/scorpion/build_scorpion.py [-- --clay-only --hi-res --take r4_c6]
+    blender --background --python pipeline/blender/scorpion/build_scorpion.py [-- --clay-only --hi-res --take r6_c4]
 """
 
 import json
@@ -11,6 +11,7 @@ import sys
 
 import bpy
 import bmesh
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Matrix, Vector, Euler
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
@@ -20,25 +21,23 @@ WORK_DIR = os.path.join(REPO_ROOT, "out", "work", "scorpion_r6")
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 CLAY_ONLY = "--clay-only" in argv
 CLAY_HI_RES = "--hi-res" in argv
-TAKE_TAG = "r6_c1"
+TAKE_TAG = "r6_c4"
 if "--take" in argv:
     idx = argv.index("--take")
     if idx + 1 < len(argv):
         TAKE_TAG = argv[idx + 1]
 
 # Synchronized rig dimensions (MUST match src/creatures/scorpion.ts — Round 6 S09/T-G proportions)
-HIP_HEIGHT_M = 0.56
-BODY_PITCH_RAD = 0.14
-FEMUR_LENGTH_M = 1.24
-TIBIA_LENGTH_M = 1.56
-TAIL_LENGTHS = [0.56, 0.64, 0.74, 0.86, 0.98, 0.56]
-TAIL_RADII = [0.32, 0.29, 0.26, 0.23, 0.20, 0.27]
-CLAW_UPPER_LEN = 0.68
-CLAW_FOREARM_LEN = 0.76
+HIP_HEIGHT_M = 0.64
+BODY_PITCH_RAD = 0.08
+FEMUR_LENGTH_M = 1.54
+TIBIA_LENGTH_M = 1.78
+TAIL_LENGTHS = [0.66, 0.76, 0.86, 0.94, 1.02, 0.64]
+TAIL_RADII = [0.33, 0.31, 0.29, 0.27, 0.25, 0.33]
+CLAW_UPPER_LEN = 0.72
+CLAW_FOREARM_LEN = 0.78
 
 # Exact world/layout.json Area 7 flanking plinths relative to SCORPION_FIGHT_POS [0, -3.5, -98.8]:
-# Plinth, left/right 7: centre [±3.45, -3.15, -96.4], size [1.6, 0.7, 1.2] => local (x=±3.45, y=0..0.70, z=+1.80..+3.00)
-# Plinth, left/right 8: centre [±3.45, -3.15, -99.9], size [1.6, 0.7, 1.2] => local (x=±3.45, y=0..0.70, z=-1.70..-0.50)
 PLINTHS_LOCAL = [
     ("Plinth, left 7",  (-3.45, 0.35,  2.40), (1.60, 0.70, 1.20)),
     ("Plinth, right 7", ( 3.45, 0.35,  2.40), (1.60, 0.70, 1.20)),
@@ -71,7 +70,7 @@ def blender_to_three(v):
 
 
 def make_mesh_object(name, bm, collection, material=None, split_marked_sharp=False):
-    """Finalize bmesh with smooth organic shading; split ONLY explicitly marked hard plate-rim edges when requested."""
+    """Finalize bmesh with smooth organic shading; never flat-facet limbs, claws, or tail."""
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
@@ -96,25 +95,23 @@ def add_lofted_tube(
     bm,
     centers,
     radii,
-    radial_segs=20,
+    radial_segs=22,
     cap_start=True,
     cap_end=True,
     keel_amp=0.0,
     keel_count=4.0,
     keel_full_ring=False,
-    keel_power=2.0,
+    keel_power=1.8,
     flatten_bottom=0.0,
     top_arch=0.0,
     axis_hint=None,
     phase=0.0,
-    mark_keel_sharp=False,
     dorsal_ridge_amp=0.0,
 ):
-    """Build an organic armoured lofted tube with optional mesh-level keels & crisp keel crests."""
+    """Build a smoothly shaded organic armoured lofted tube with rounded longitudinal keels."""
     n = len(centers)
     pts = [Vector(c) for c in centers]
     rings = []
-    keel_vals = []
 
     for i in range(n):
         if i == 0:
@@ -133,22 +130,18 @@ def add_lofted_tube(
 
         rx, ry = radii[i]
         ring = []
-        kv_ring = []
         for s in range(radial_segs):
             a = (s / radial_segs) * math.tau + phase
             ca = math.cos(a)
             sa = math.sin(a)
             ridge = 1.0
-            k_peak = 0.0
             if keel_amp > 0.0:
                 if keel_full_ring:
                     k = max(0.0, math.cos(a * keel_count)) ** keel_power
                     ridge += keel_amp * k
-                    k_peak = k
                 elif sa > -0.25:
                     k = max(0.0, math.cos(a * keel_count)) ** keel_power
                     ridge += keel_amp * k * max(0.0, sa + 0.25)
-                    k_peak = k * max(0.0, sa + 0.25)
 
             r_x = rx * ca * ridge
             r_y = ry * sa * ridge
@@ -157,25 +150,11 @@ def add_lofted_tube(
             if sa > 0.0 and top_arch > 0.0:
                 r_y += top_arch * (sa ** 2)
             if dorsal_ridge_amp > 0.0 and sa > 0.0:
-                # Sharp dorsal crest ridge along top of palm/arm (sa near 1.0)
-                d_crest = math.exp(-((ca) * 4.5) ** 2) * (sa ** 1.5)
+                d_crest = math.exp(-((ca) * 3.8) ** 2) * (sa ** 1.4)
                 r_y += dorsal_ridge_amp * d_crest
-                k_peak = max(k_peak, d_crest)
             p_three = pts[i] + right * r_x + up * r_y
             ring.append(bm.verts.new(three_to_blender(p_three)))
-            kv_ring.append(k_peak)
         rings.append(ring)
-        keel_vals.append(kv_ring)
-
-    # Identify crest ring indices (local maxima of keel_vals[mid]) for sharp keel edges
-    sharp_s = set()
-    if mark_keel_sharp and len(keel_vals) > 0:
-        kv = keel_vals[len(keel_vals) // 2]
-        for s in range(radial_segs):
-            prev_v = kv[(s - 1) % radial_segs]
-            next_v = kv[(s + 1) % radial_segs]
-            if kv[s] > 0.55 and kv[s] >= prev_v and kv[s] >= next_v:
-                sharp_s.add(s)
 
     for i in range(n - 1):
         r0 = rings[i]
@@ -186,14 +165,6 @@ def add_lofted_tube(
                 bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
             except ValueError:
                 pass
-
-    if sharp_s:
-        bm.edges.ensure_lookup_table()
-        for i in range(n - 1):
-            for s in sharp_s:
-                e = bm.edges.get((rings[i][s], rings[i + 1][s]))
-                if e is not None:
-                    e.smooth = False
 
     if cap_start:
         c0 = bm.verts.new(three_to_blender(pts[0]))
@@ -245,7 +216,7 @@ def add_ellipsoid(bm, center_three, radii_three, u_segs=14, v_segs=10, rot_euler
             bm.faces.new((rings[ir][iu], rings[ir][iun], rings[ir + 1][iun], rings[ir + 1][iu]))
 
 
-def add_claw_tip(bm, base_three, tip_three, base_r=0.026, segs=8):
+def add_claw_tip(bm, base_three, tip_three, base_r=0.028, segs=8):
     b = Vector(base_three)
     t = Vector(tip_three)
     axis = t - b
@@ -271,29 +242,29 @@ def add_claw_tip(bm, base_three, tip_three, base_r=0.026, segs=8):
             pass
 
 
-def add_overlapping_plate(bm, z_front, z_back, hw_front, hw_back, y_front, y_back, rim_lift, thickness=0.095, arc_segs=26):
-    """Build a smoothly arched dorsal tergite plate with crisp front/rear stepped rims & ridges (T-G & S09)."""
+def add_overlapping_plate(bm, z_front, z_back, hw_front, hw_back, y_front, y_back, rim_lift, thickness=0.075, arc_segs=26):
+    """Low, broad stepped tergite plate rising toward the tail root with raised hind edge & ridges (S09 & T-G)."""
     stations = [
-        (z_front, hw_front * 0.96, y_front - 0.055, 0.00),
-        (z_front - 0.035, hw_front * 1.00, y_front + 0.025, 0.038),
-        (z_front * 0.28 + z_back * 0.72, hw_front * 0.28 + hw_back * 0.72, y_back + rim_lift * 1.05, 0.058),
-        (z_back, hw_back * 1.02, y_back + rim_lift * 0.72, 0.042),
+        (z_front, hw_front * 0.97, y_front - 0.035, 0.00),
+        (z_front - 0.04, hw_front * 1.00, y_front + 0.015, 0.025),
+        (z_front * 0.25 + z_back * 0.75, hw_front * 0.25 + hw_back * 0.75, y_back + rim_lift * 1.05, 0.042),
+        (z_back, hw_back * 1.01, y_back + rim_lift * 0.75, 0.030),
     ]
     top_rows = []
     bot_rows = []
     for st_idx, (zp, rx, yt, flare) in enumerate(stations):
         t_row = []
         b_row = []
-        ridge_w = 1.0 if st_idx in (1, 2) else 0.55
+        ridge_w = 1.0 if st_idx in (1, 2) else 0.50
         for k in range(arc_segs + 1):
             u = (k / arc_segs) * 2.0 - 1.0
-            ang = u * (math.pi * 0.54)
-            # Bold organic dorsal median ridge + paired lateral keels (like T-G & S09)
-            median_ridge = 0.048 * ridge_w * math.exp(-(u * 4.8) ** 2)
-            lat_ridge = 0.030 * ridge_w * math.exp(-((abs(u) - 0.44) * 5.8) ** 2)
+            ang = u * (math.pi * 0.52)
+            # Median keel + paired lateral ridges (S09 & T-G)
+            median_ridge = 0.036 * ridge_w * math.exp(-(u * 4.8) ** 2)
+            lat_ridge = 0.024 * ridge_w * math.exp(-((abs(u) - 0.45) * 5.6) ** 2)
             x = (rx + flare) * math.sin(ang)
-            y_base = -0.05
-            y_top = y_base + (yt - y_base) * (math.cos(ang * 0.86) ** 0.90) + median_ridge + lat_ridge
+            y_base = -0.02
+            y_top = y_base + (yt - y_base) * (math.cos(ang * 0.88) ** 0.85) + median_ridge + lat_ridge
             t_row.append(bm.verts.new(three_to_blender((x, y_top, zp))))
             b_row.append(bm.verts.new(three_to_blender((x * 0.94, y_top - thickness, zp))))
         top_rows.append(t_row)
@@ -302,41 +273,35 @@ def add_overlapping_plate(bm, z_front, z_back, hw_front, hw_back, y_front, y_bac
     for ir in range(len(top_rows) - 1):
         for k in range(arc_segs):
             bm.faces.new((top_rows[ir][k], top_rows[ir][k + 1], top_rows[ir + 1][k + 1], top_rows[ir + 1][k]))
-    # Crisp hard edges ONLY at the plate's stepped front and rear rims!
     for k in range(arc_segs):
         bm.faces.new((top_rows[-1][k], top_rows[-1][k + 1], bot_rows[-1][k + 1], bot_rows[-1][k]))
         bm.faces.new((bot_rows[0][k], bot_rows[0][k + 1], top_rows[0][k + 1], top_rows[0][k]))
-        for edge_pair in (
-            (top_rows[0][k], top_rows[0][k + 1]),
-            (top_rows[1][k], top_rows[1][k + 1]),
-            (top_rows[2][k], top_rows[2][k + 1]),
-            (top_rows[-1][k], top_rows[-1][k + 1]),
-        ):
-            e_rim = bm.edges.get(edge_pair)
-            if e_rim is not None:
-                e_rim.smooth = False
+        # Only the outer hind rim edge is marked crisp so the plate body stays completely smooth
+        e_rim = bm.edges.get((top_rows[-1][k], top_rows[-1][k + 1]))
+        if e_rim is not None:
+            e_rim.smooth = False
     for ir in range(len(top_rows) - 1):
         bm.faces.new((bot_rows[ir][0], top_rows[ir][0], top_rows[ir + 1][0], bot_rows[ir + 1][0]))
         bm.faces.new((top_rows[ir][-1], bot_rows[ir][-1], bot_rows[ir + 1][-1], top_rows[ir + 1][-1]))
 
 
 def build_carapace(col, mat):
-    """Low, broad armored scorpion body (T-G & S09): head shield with ocular tubercle + 7 overlapping ridged back plates."""
+    """Low, narrow-to-broad scorpion body (S09 & T-G): ~1/8-frame ridged head shield + 7 stepped back plates."""
     bm = bmesh.new()
 
-    # 1. Low, broad ventral/inner body core (~3.10 m long, ~2.60 m wide)
+    # 1. Compact ventral/inner body core (~2.85 m long, max width ~1.58 m — NOT a wide crab dome!)
     z_stations = [
-        (-1.50, 0.46,  0.34,  0.02),
-        (-1.20, 0.80,  0.44, -0.14),
-        (-0.82, 1.08,  0.52, -0.24),
-        (-0.34, 1.24,  0.52, -0.32),
-        ( 0.14, 1.24,  0.44, -0.34),
-        ( 0.58, 1.18,  0.34, -0.32),
-        ( 1.00, 1.06,  0.26, -0.26),
-        ( 1.36, 0.84,  0.16, -0.18),
-        ( 1.54, 0.58,  0.04, -0.10),
+        (-1.38, 0.36,  0.34,  0.04),
+        (-1.08, 0.56,  0.40, -0.10),
+        (-0.72, 0.72,  0.42, -0.18),
+        (-0.30, 0.78,  0.40, -0.22),
+        ( 0.14, 0.78,  0.34, -0.22),
+        ( 0.56, 0.74,  0.26, -0.20),
+        ( 0.94, 0.66,  0.19, -0.16),
+        ( 1.24, 0.54,  0.12, -0.12),
+        ( 1.42, 0.40,  0.04, -0.07),
     ]
-    radial_segs = 32
+    radial_segs = 28
     rings = []
     for z, hw, y_top, y_bot in z_stations:
         ymid = 0.5 * (y_top + y_bot)
@@ -348,10 +313,10 @@ def build_carapace(col, mat):
             ca = math.cos(a)
             sa = math.sin(a)
             if sa >= 0.0:
-                x = hw * (abs(ca) ** 0.86) * (1.0 if ca >= 0 else -1.0)
+                x = hw * (abs(ca) ** 0.88) * (1.0 if ca >= 0 else -1.0)
                 y = ymid + ry_top * (sa ** 0.78)
             else:
-                x = hw * 0.90 * ca
+                x = hw * 0.88 * ca
                 y = ymid - ry_bot * (abs(sa) ** 0.90)
             ring.append(bm.verts.new(three_to_blender((x, y, z))))
         rings.append(ring)
@@ -362,23 +327,22 @@ def build_carapace(col, mat):
             sn = (s + 1) % radial_segs
             bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
 
-    c_back = bm.verts.new(three_to_blender((0.0, 0.18, -1.54)))
-    c_front = bm.verts.new(three_to_blender((0.0, -0.02, 1.56)))
+    c_back = bm.verts.new(three_to_blender((0.0, 0.18, -1.42)))
+    c_front = bm.verts.new(three_to_blender((0.0, -0.02, 1.44)))
     for s in range(radial_segs):
         sn = (s + 1) % radial_segs
         bm.faces.new((c_back, rings[0][sn], rings[0][s]))
         bm.faces.new((c_front, rings[-1][s], rings[-1][sn]))
 
-    # 2. Low, broad prosoma HEAD SHIELD (z = +0.44 to +1.54) with raised median ocular tubercle,
-    #    sculpted anterior brow lobes & median notch over the mouthparts, and raised hind rim (T-G)
+    # 2. Low, ridged prosoma HEAD SHIELD (z = +0.44 to +1.42, max width ~1.40 m = ~1/8 frame at scorpion.test!)
     head_stations = [
-        (0.44, 1.28, 0.44, 0.00),
-        (0.64, 1.25, 0.42, -0.01),
-        (0.86, 1.19, 0.39, -0.02),
-        (1.06, 1.10, 0.34, -0.03),
-        (1.26, 0.96, 0.25, -0.05),
-        (1.42, 0.80, 0.16, -0.06),
-        (1.54, 0.62, 0.09, -0.06),
+        (0.44, 0.74, 0.34, 0.00),
+        (0.62, 0.73, 0.32, -0.01),
+        (0.82, 0.70, 0.29, -0.02),
+        (1.00, 0.66, 0.25, -0.03),
+        (1.18, 0.59, 0.19, -0.04),
+        (1.32, 0.50, 0.13, -0.05),
+        (1.42, 0.40, 0.08, -0.05),
     ]
     h_arc = 28
     ht_rows = []
@@ -390,24 +354,24 @@ def build_carapace(col, mat):
             u = (k / h_arc) * 2.0 - 1.0
             ang = u * (math.pi * 0.52)
             x = hw * math.sin(ang)
-            dome = math.cos(ang * 0.88) ** 0.78
+            dome = math.cos(ang * 0.90) ** 0.76
             y = ye + (yc - ye) * dome
             # Raised hind rim of the head shield
             if z < 0.52:
-                y += 0.055 * (1.0 - (z - 0.44) / 0.08) * (0.4 + 0.6 * dome)
-            # Median ocular tubercle (small raised ridge carrying the median eyes at z ~ 0.88)
-            occ = math.exp(-((z - 0.88) / 0.16) ** 2) * math.exp(-(u * 6.0) ** 2)
-            y += 0.145 * occ
-            # Anterior brow lobes & central notch above the mouthparts
-            if z > 0.92:
-                t_fwd = min(1.0, (z - 0.92) / 0.62)
-                y += 0.065 * t_fwd * math.exp(-((abs(u) - 0.28) * 5.0) ** 2)
-                y -= 0.060 * t_fwd * math.exp(-(u * 5.8) ** 2)
-                # Lateral eye brow ridge on front outer corners
-                y += 0.038 * t_fwd * math.exp(-((abs(u) - 0.72) * 7.5) ** 2)
-            z_mod = z - 0.06 * math.exp(-(u * 5.5) ** 2) * max(0.0, (z - 1.25) / 0.29)
+                y += 0.042 * (1.0 - (z - 0.44) / 0.08) * (0.4 + 0.6 * dome)
+            # Paired dorsal ridges + bold ocular boss on top of the head shield (S09 & T-G)
+            y += 0.028 * math.exp(-((abs(u) - 0.36) * 5.2) ** 2)
+            occ = math.exp(-((z - 0.84) / 0.14) ** 2) * math.exp(-(u * 5.5) ** 2)
+            y += 0.115 * occ
+            # Anterior brow lobes & central notch over the heavy mouthparts
+            if z > 0.88:
+                t_fwd = min(1.0, (z - 0.88) / 0.54)
+                y += 0.058 * t_fwd * math.exp(-((abs(u) - 0.30) * 4.8) ** 2)
+                y -= 0.055 * t_fwd * math.exp(-(u * 5.6) ** 2)
+                y += 0.032 * t_fwd * math.exp(-((abs(u) - 0.74) * 7.2) ** 2)
+            z_mod = z - 0.05 * math.exp(-(u * 5.5) ** 2) * max(0.0, (z - 1.18) / 0.24)
             tr.append(bm.verts.new(three_to_blender((x, y, z_mod))))
-            br.append(bm.verts.new(three_to_blender((x * 0.95, y - 0.075, z_mod))))
+            br.append(bm.verts.new(three_to_blender((x * 0.94, y - 0.065, z_mod))))
         ht_rows.append(tr)
         hb_rows.append(br)
 
@@ -417,9 +381,6 @@ def build_carapace(col, mat):
     for k in range(h_arc):
         bm.faces.new((ht_rows[-1][k], ht_rows[-1][k + 1], hb_rows[-1][k + 1], hb_rows[-1][k]))
         bm.faces.new((hb_rows[0][k], hb_rows[0][k + 1], ht_rows[0][k + 1], ht_rows[0][k]))
-        e_front = bm.edges.get((ht_rows[-1][k], ht_rows[-1][k + 1]))
-        if e_front is not None:
-            e_front.smooth = False
         e_rear = bm.edges.get((ht_rows[0][k], ht_rows[0][k + 1]))
         if e_rear is not None:
             e_rear.smooth = False
@@ -427,35 +388,33 @@ def build_carapace(col, mat):
         bm.faces.new((hb_rows[ir][0], ht_rows[ir][0], ht_rows[ir + 1][0], hb_rows[ir + 1][0]))
         bm.faces.new((ht_rows[ir][-1], hb_rows[ir][-1], hb_rows[ir + 1][-1], ht_rows[ir + 1][-1]))
 
-    # 3. Seven low, broad overlapping mesosoma back plates with crisp raised hind edges (T-G & S09)
+    # 3. Seven low, broad stepped mesosoma back plates rising smoothly to the tail root (S09 & T-G)
     tergites = [
         # (z_front, z_back, hw_front, hw_back, y_front, y_back, rim_lift)
-        ( 0.42,  0.16, 1.28, 1.33, 0.50, 0.54, 0.115),
-        ( 0.15, -0.11, 1.33, 1.36, 0.60, 0.64, 0.125),
-        (-0.12, -0.38, 1.35, 1.33, 0.70, 0.74, 0.130),
-        (-0.39, -0.65, 1.30, 1.22, 0.78, 0.81, 0.130),
-        (-0.66, -0.92, 1.17, 1.06, 0.83, 0.82, 0.122),
-        (-0.93, -1.19, 1.00, 0.84, 0.81, 0.74, 0.110),
-        (-1.20, -1.46, 0.78, 0.56, 0.71, 0.60, 0.095),
+        ( 0.42,  0.18, 0.75, 0.79, 0.37, 0.40, 0.075),
+        ( 0.17, -0.07, 0.79, 0.81, 0.42, 0.45, 0.082),
+        (-0.08, -0.32, 0.81, 0.80, 0.47, 0.50, 0.085),
+        (-0.33, -0.57, 0.78, 0.74, 0.51, 0.54, 0.085),
+        (-0.58, -0.82, 0.72, 0.66, 0.54, 0.55, 0.080),
+        (-0.83, -1.07, 0.63, 0.54, 0.54, 0.52, 0.074),
+        (-1.08, -1.34, 0.51, 0.40, 0.50, 0.45, 0.068),
     ]
     for zf, zb, hwf, hwb, yf, yb, lift in tergites:
-        add_overlapping_plate(bm, zf, zb, hwf, hwb, yf, yb, lift, thickness=0.10, arc_segs=28)
+        add_overlapping_plate(bm, zf, zb, hwf, hwb, yf, yb, lift, thickness=0.075, arc_segs=26)
 
     return make_mesh_object("scorpion_carapace", bm, col, mat, split_marked_sharp=True)
 
 
 def build_eyes(col, mat):
-    """Glossy median eye pair seated on the flanks of the head-shield ocular tubercle + lateral ocelli (T-G)."""
+    """Median eye pair perched on the head-shield ocular boss + lateral ocelli."""
     bm = bmesh.new()
     for sx in (-1.0, 1.0):
-        # Median eyes perched clearly on the raised ocular tubercle at z = 0.88
-        add_ellipsoid(bm, (sx * 0.105, 0.505, 0.89), (0.044, 0.036, 0.046), u_segs=10, v_segs=7)
-        # Lateral eye cluster along the front-outer brow ridge
+        add_ellipsoid(bm, (sx * 0.082, 0.402, 0.85), (0.036, 0.030, 0.038), u_segs=10, v_segs=7)
         for j in range(3):
             add_ellipsoid(
                 bm,
-                (sx * (0.64 + j * 0.042), 0.175 - j * 0.020, 1.32 + j * 0.042),
-                (0.026, 0.022, 0.026),
+                (sx * (0.42 + j * 0.032), 0.140 - j * 0.016, 1.22 + j * 0.036),
+                (0.020, 0.018, 0.022),
                 u_segs=8,
                 v_segs=6,
             )
@@ -463,48 +422,45 @@ def build_eyes(col, mat):
 
 
 def build_chelicera(col, mat, side, side_sign):
-    """Sculpted pincer-like mouthparts nestled between the roots of the pedipalp arms (T-G)."""
+    """Heavy pincer mouthparts in the middle of the head shield's front (S09 & T-G)."""
     bm = bmesh.new()
     s = side_sign
-    # Broad basal chelicera palm tucked under the brow notch
     add_lofted_tube(
         bm,
         centers=[
-            (0.0, 0.00, -0.08),
-            (s * 0.06, 0.01, 0.08),
-            (s * 0.08, -0.01, 0.24),
-            (s * 0.02, -0.03, 0.36),
+            (0.0, 0.00, -0.06),
+            (s * 0.05, 0.01, 0.09),
+            (s * 0.07, -0.01, 0.25),
+            (s * 0.02, -0.03, 0.38),
         ],
-        radii=[(0.16, 0.13), (0.19, 0.15), (0.15, 0.12), (0.06, 0.05)],
+        radii=[(0.15, 0.12), (0.18, 0.14), (0.15, 0.12), (0.06, 0.05)],
         radial_segs=14,
-        keel_amp=0.09,
+        keel_amp=0.06,
         keel_count=4.0,
         keel_full_ring=True,
         axis_hint=(0.0, 1.0, 0.0),
     )
-    # Upper curved inner-biting chelicera finger
     add_lofted_tube(
         bm,
         centers=[
-            (s * 0.07, 0.02, 0.20),
-            (s * 0.08, 0.01, 0.34),
-            (-s * 0.02, -0.02, 0.46),
-            (-s * 0.11, -0.04, 0.50),
+            (s * 0.06, 0.02, 0.20),
+            (s * 0.07, 0.01, 0.35),
+            (-s * 0.02, -0.02, 0.48),
+            (-s * 0.11, -0.04, 0.52),
         ],
-        radii=[(0.085, 0.070), (0.068, 0.056), (0.042, 0.035), (0.015, 0.014)],
+        radii=[(0.080, 0.068), (0.065, 0.054), (0.040, 0.034), (0.015, 0.014)],
         radial_segs=10,
         axis_hint=(0.0, 1.0, 0.0),
     )
-    # Lower curved opposing chelicera finger
     add_lofted_tube(
         bm,
         centers=[
-            (s * 0.06, -0.06, 0.18),
-            (s * 0.09, -0.09, 0.32),
-            (s * 0.01, -0.10, 0.44),
-            (-s * 0.08, -0.08, 0.48),
+            (s * 0.05, -0.06, 0.18),
+            (s * 0.08, -0.09, 0.33),
+            (s * 0.01, -0.10, 0.46),
+            (-s * 0.08, -0.08, 0.50),
         ],
-        radii=[(0.078, 0.064), (0.060, 0.048), (0.036, 0.030), (0.014, 0.012)],
+        radii=[(0.074, 0.062), (0.058, 0.046), (0.036, 0.030), (0.014, 0.012)],
         radial_segs=10,
         axis_hint=(0.0, 1.0, 0.0),
     )
@@ -512,96 +468,99 @@ def build_chelicera(col, mat, side, side_sign):
 
 
 def build_tail_segment(col, mat, idx, length, radius):
-    """Armored metasoma segment with 6 sharp longitudinal keels, dorsal groove & flared ridged collar (T-G)."""
+    """Heavy, elongated keeled tail segment (near half head-shield width), cleanly pinched at the joints (S09 & T-G)."""
     bm = bmesh.new()
-    rx = radius * 1.08
-    rz = radius * 1.12
+    rx = radius * 1.04
+    rz = radius * 1.08
     centers = [
         (0.0, -0.02, 0.0),
-        (0.0, length * 0.08, 0.005),
-        (0.0, length * 0.18, 0.012),
-        (0.0, length * 0.45, 0.018),
-        (0.0, length * 0.78, 0.015),
-        (0.0, length * 0.88, 0.010),
+        (0.0, length * 0.08, 0.004),
+        (0.0, length * 0.18, 0.010),
+        (0.0, length * 0.34, 0.014),
+        (0.0, length * 0.52, 0.016),
+        (0.0, length * 0.70, 0.014),
+        (0.0, length * 0.84, 0.010),
+        (0.0, length * 0.93, 0.005),
         (0.0, length + 0.02, 0.0),
     ]
+    # Smooth armored barrel with flared distal collar and clean joint pinch (no spherical snowball look)
     radii = [
-        (rx * 0.54, rz * 0.54),
+        (rx * 0.52, rz * 0.52),
         (rx * 0.76, rz * 0.78),
-        (rx * 1.02, rz * 1.04),
-        (rx * 1.04, rz * 1.06),
-        (rx * 1.12, rz * 1.16),  # flared keeled distal collar
-        (rx * 0.76, rz * 0.78),
-        (rx * 0.54, rz * 0.54),
+        (rx * 0.96, rz * 0.98),
+        (rx * 1.02, rz * 1.05),
+        (rx * 1.04, rz * 1.08),
+        (rx * 1.06, rz * 1.10),
+        (rx * 1.02, rz * 1.06),
+        (rx * 0.74, rz * 0.76),
+        (rx * 0.52, rz * 0.52),
     ]
     add_lofted_tube(
         bm,
         centers=centers,
         radii=radii,
-        radial_segs=28,
-        keel_amp=0.12,
+        radial_segs=26,
+        keel_amp=0.095,
         keel_count=6.0,
         keel_full_ring=True,
-        keel_power=2.6,
+        keel_power=1.7,
         phase=math.pi / 6.0,
         axis_hint=(0.0, 0.0, 1.0),
-        mark_keel_sharp=False,
     )
     return make_mesh_object(f"scorpion_tail_mesh_{idx}", bm, col, mat, split_marked_sharp=False)
 
 
 def build_telson(col, mat, length, radius):
-    """Keeled pear-shaped venom bulb tapering smoothly into a slender, gracefully curved needle (T-G)."""
+    """Large smooth pear-shaped venom bulb + short, thick, curved sting (S09 & T-G)."""
     bm = bmesh.new()
     ves_centers = [
         (0.0, -0.02, 0.00),
-        (0.0, length * 0.14, 0.02),
-        (0.0, length * 0.34, 0.06),
-        (0.0, length * 0.56, 0.10),
-        (0.0, length * 0.78, 0.14),
-        (0.0, length * 0.96, 0.18),
-        (0.0, length * 1.10, 0.22),
+        (0.0, length * 0.12, 0.015),
+        (0.0, length * 0.28, 0.040),
+        (0.0, length * 0.46, 0.070),
+        (0.0, length * 0.66, 0.100),
+        (0.0, length * 0.86, 0.130),
+        (0.0, length * 1.04, 0.165),
+        (0.0, length * 1.18, 0.200),
     ]
     ves_radii = [
-        (radius * 0.54, radius * 0.54),
-        (radius * 0.94, radius * 1.02),
-        (radius * 1.18, radius * 1.28),
-        (radius * 1.14, radius * 1.24),
-        (radius * 0.88, radius * 0.96),
-        (radius * 0.54, radius * 0.60),
-        (radius * 0.28, radius * 0.30),
+        (radius * 0.50, radius * 0.52),
+        (radius * 0.86, radius * 0.92),
+        (radius * 1.14, radius * 1.22),
+        (radius * 1.22, radius * 1.32),
+        (radius * 1.14, radius * 1.22),
+        (radius * 0.90, radius * 0.98),
+        (radius * 0.58, radius * 0.64),
+        (radius * 0.36, radius * 0.38),
     ]
     add_lofted_tube(
         bm,
         centers=ves_centers,
         radii=ves_radii,
-        radial_segs=28,
-        keel_amp=0.09,
+        radial_segs=26,
+        keel_amp=0.055,
         keel_count=6.0,
         keel_full_ring=True,
-        keel_power=2.4,
+        keel_power=1.7,
         axis_hint=(0.0, 0.0, 1.0),
-        mark_keel_sharp=False,
     )
 
-    # Slender, gracefully curved razor-sharp needle (aculeus) — tapering smoothly from bulb to needle tip!
+    # Short, thick, muscular curved sting (S09 & T-G — NOT a thin wire hook!)
     sting_centers = [
-        (0.0, length * 1.04, 0.20),
-        (0.0, length * 1.24, 0.28),
-        (0.0, length * 1.44, 0.40),
-        (0.0, length * 1.60, 0.56),
-        (0.0, length * 1.66, 0.74),
-        (0.0, length * 1.62, 0.92),
-        (0.0, length * 1.50, 1.08),
-        (0.0, length * 1.34, 1.18),
+        (0.0, length * 1.12, 0.19),
+        (0.0, length * 1.32, 0.27),
+        (0.0, length * 1.50, 0.38),
+        (0.0, length * 1.62, 0.51),
+        (0.0, length * 1.66, 0.65),
+        (0.0, length * 1.61, 0.78),
+        (0.0, length * 1.50, 0.88),
     ]
     sting_radii = [
-        (radius * 0.30, radius * 0.32),
-        (radius * 0.22, radius * 0.24),
+        (radius * 0.38, radius * 0.40),
+        (radius * 0.31, radius * 0.33),
+        (radius * 0.23, radius * 0.25),
         (radius * 0.16, radius * 0.17),
-        (radius * 0.115, radius * 0.120),
-        (radius * 0.078, radius * 0.082),
-        (radius * 0.048, radius * 0.050),
+        (radius * 0.10, radius * 0.11),
         (0.022, 0.024),
         (0.008, 0.009),
     ]
@@ -616,7 +575,7 @@ def build_telson(col, mat, length, radius):
 
 
 def build_claw_upper(col, mat, side, side_sign):
-    """Angular keeled pedipalp upper arm with crisp longitudinal ridges & flared joint collars (T-G & S09)."""
+    """Thick rounded-armour upper pedipalp arm leaving the body's front corner (S09 & T-G)."""
     bm = bmesh.new()
     L = CLAW_UPPER_LEN
     s = side_sign
@@ -624,35 +583,34 @@ def build_claw_upper(col, mat, side, side_sign):
         bm,
         centers=[
             (0.0, 0.0, 0.0),
-            (s * L * 0.14, 0.01, 0.01),
-            (s * L * 0.36, 0.03, 0.03),
-            (s * L * 0.68, 0.03, 0.03),
+            (s * L * 0.14, 0.02, 0.01),
+            (s * L * 0.40, 0.04, 0.03),
+            (s * L * 0.72, 0.04, 0.03),
             (s * L * 0.88, 0.02, 0.02),
             (s * L, 0.0, 0.0),
         ],
         radii=[
-            (0.18, 0.14),
-            (0.26, 0.19),
-            (0.28, 0.20),
-            (0.27, 0.19),
-            (0.29, 0.20),  # flared angular elbow collar
-            (0.20, 0.15),
+            (0.20, 0.17),
+            (0.28, 0.23),
+            (0.31, 0.25),
+            (0.30, 0.24),
+            (0.32, 0.26),
+            (0.22, 0.18),
         ],
-        radial_segs=24,
-        keel_amp=0.15,
+        radial_segs=22,
+        keel_amp=0.09,
         keel_count=4.0,
         keel_full_ring=True,
-        keel_power=2.8,
+        keel_power=1.8,
         phase=math.pi * 0.25,
-        flatten_bottom=0.18,
-        mark_keel_sharp=False,
-        dorsal_ridge_amp=0.055,
+        flatten_bottom=0.12,
+        dorsal_ridge_amp=0.040,
     )
     return make_mesh_object(f"scorpion_claw_upper_mesh_{side}", bm, col, mat, split_marked_sharp=False)
 
 
 def build_claw_forearm(col, mat, side, side_sign):
-    """Angular keeled pedipalp forearm (patella) with crisp ridges & heavy wrist collar (T-G & S09)."""
+    """Thick rounded-armour pedipalp forearm (patella) with smooth keels & heavy wrist collar (S09 & T-G)."""
     bm = bmesh.new()
     L = CLAW_FOREARM_LEN
     s = side_sign
@@ -660,119 +618,120 @@ def build_claw_forearm(col, mat, side, side_sign):
         bm,
         centers=[
             (0.0, 0.0, 0.0),
-            (s * L * 0.14, 0.02, 0.04),
-            (s * L * 0.38, 0.04, 0.08),
-            (s * L * 0.70, 0.04, 0.07),
-            (s * L * 0.88, 0.02, 0.04),
+            (s * L * 0.15, 0.02, 0.04),
+            (s * L * 0.42, 0.05, 0.08),
+            (s * L * 0.72, 0.05, 0.07),
+            (s * L * 0.88, 0.03, 0.04),
             (s * L, 0.0, 0.0),
         ],
         radii=[
-            (0.20, 0.15),
-            (0.29, 0.19),
-            (0.34, 0.21),
-            (0.34, 0.21),
-            (0.36, 0.23),  # heavy angular wrist collar
-            (0.26, 0.17),
+            (0.22, 0.18),
+            (0.31, 0.25),
+            (0.36, 0.29),
+            (0.37, 0.30),
+            (0.39, 0.32),
+            (0.28, 0.23),
         ],
-        radial_segs=24,
-        keel_amp=0.15,
+        radial_segs=22,
+        keel_amp=0.09,
         keel_count=4.0,
         keel_full_ring=True,
-        keel_power=2.8,
+        keel_power=1.8,
         phase=math.pi * 0.25,
-        flatten_bottom=0.20,
-        mark_keel_sharp=False,
-        dorsal_ridge_amp=0.065,
+        flatten_bottom=0.14,
+        dorsal_ridge_amp=0.045,
     )
     return make_mesh_object(f"scorpion_claw_forearm_mesh_{side}", bm, col, mat, split_marked_sharp=False)
 
 
 def build_claw_palm(col, mat, side, side_sign):
-    """Broad, FLAT armored hand (manus) with crisp dorsal ridges + LONG curved pointed fixed finger with toothed inner edge (T-G & S09)."""
+    """HUGE smooth rounded bulbous hand (manus, ~as large as the head shield) + long, broad curved upper pincer finger (S09 & T-G)."""
     bm = bmesh.new()
     s = side_sign
 
-    # 1. Broad, FLAT armored palm (manus) — radius_a is horizontal breadth (local Z), radius_b is vertical thickness (local Y)!
-    #    Making ra WIDE (0.56 m!) and rb FLAT (0.24 m!) creates the broad, flat, ridged S09/T-G scorpion hand!
+    # 1. Huge smooth rounded bulbous palm (10 axial rings -> zero polygonal corners!)
     palm_centers = [
-        (s * -0.02, 0.00,  0.00),
-        (s *  0.09, 0.01,  0.03),
-        (s *  0.22, 0.02,  0.06),
-        (s *  0.36, 0.02,  0.08),
-        (s *  0.52, 0.02,  0.09),
-        (s *  0.66, 0.01,  0.08),
-        (s *  0.78, 0.00,  0.07),
-        (s *  0.88, 0.00,  0.05),
+        (s * -0.04, 0.00,  0.00),
+        (s *  0.07, 0.01,  0.02),
+        (s *  0.20, 0.03,  0.04),
+        (s *  0.34, 0.04,  0.06),
+        (s *  0.50, 0.05,  0.07),
+        (s *  0.65, 0.04,  0.07),
+        (s *  0.79, 0.03,  0.06),
+        (s *  0.90, 0.02,  0.04),
+        (s *  0.99, 0.01,  0.03),
+        (s *  1.06, 0.00,  0.02),
     ]
     palm_radii = [
-        (0.28, 0.17),
-        (0.44, 0.21),
-        (0.54, 0.24),
-        (0.58, 0.25),
-        (0.55, 0.24),
-        (0.46, 0.21),
-        (0.34, 0.17),
-        (0.22, 0.12),
+        (0.26, 0.22),
+        (0.41, 0.34),
+        (0.51, 0.42),
+        (0.56, 0.46),
+        (0.57, 0.47),
+        (0.53, 0.44),
+        (0.46, 0.38),
+        (0.37, 0.31),
+        (0.28, 0.23),
+        (0.19, 0.16),
     ]
     add_lofted_tube(
         bm,
         centers=palm_centers,
         radii=palm_radii,
-        radial_segs=32,
-        keel_amp=0.11,
+        radial_segs=28,
+        keel_amp=0.055,
         keel_count=6.0,
         keel_full_ring=True,
-        keel_power=2.6,
-        flatten_bottom=0.28,
-        mark_keel_sharp=False,
-        dorsal_ridge_amp=0.075,
+        keel_power=1.7,
+        flatten_bottom=0.08,
+        dorsal_ridge_amp=0.038,
     )
 
-    # 2. LONG, curved, sharply pointed fixed finger (T-G & S09)
+    # 2. Long, broad, curved upper fixed finger pointing OUTWARD & FORWARD, hooking down at the tip (S09)
     fixed_centers = [
-        (s * 0.66,  0.07,  0.06),
-        (s * 0.86,  0.12,  0.10),
-        (s * 1.08,  0.14,  0.16),
-        (s * 1.30,  0.11,  0.24),
-        (s * 1.50,  0.04,  0.32),
-        (s * 1.66, -0.05,  0.38),
-        (s * 1.76, -0.13,  0.42),
+        (s * 0.78,  0.17,  0.04),
+        (s * 1.00,  0.24,  0.08),
+        (s * 1.24,  0.25,  0.14),
+        (s * 1.48,  0.21,  0.20),
+        (s * 1.68,  0.13,  0.26),
+        (s * 1.82,  0.03,  0.30),
+        (s * 1.91, -0.07,  0.33),
     ]
     fixed_radii = [
-        (0.155, 0.135),
-        (0.138, 0.120),
-        (0.116, 0.102),
-        (0.090, 0.080),
-        (0.064, 0.056),
-        (0.036, 0.032),
-        (0.012, 0.011),
+        (0.185, 0.168),
+        (0.166, 0.150),
+        (0.140, 0.128),
+        (0.112, 0.102),
+        (0.080, 0.074),
+        (0.044, 0.040),
+        (0.014, 0.013),
     ]
     add_lofted_tube(
         bm,
         centers=fixed_centers,
         radii=fixed_radii,
-        radial_segs=20,
-        keel_amp=0.09,
+        radial_segs=18,
+        keel_amp=0.055,
         keel_count=4.0,
         keel_full_ring=True,
-        mark_keel_sharp=False,
-        dorsal_ridge_amp=0.03,
+        keel_power=1.7,
+        dorsal_ridge_amp=0.022,
     )
 
-    # 3. Five distinct triangular biting teeth along the inner (lower) edge of the fixed finger
+    # 3. Bold biting teeth along the inner (lower) edge of the upper fixed finger
     tooth_specs = [
-        (0.92,  0.08, 0.12, 0.070),
-        (1.08,  0.09, 0.17, 0.080),
-        (1.24,  0.07, 0.23, 0.075),
-        (1.40,  0.02, 0.29, 0.064),
-        (1.54, -0.03, 0.34, 0.048),
+        (1.06,  0.16, 0.09, 0.074),
+        (1.22,  0.17, 0.14, 0.084),
+        (1.38,  0.14, 0.18, 0.078),
+        (1.54,  0.09, 0.23, 0.066),
+        (1.69,  0.02, 0.27, 0.050),
     ]
     for tx, ty, tz, tlen in tooth_specs:
         add_claw_tip(
             bm,
             (s * tx, ty, tz),
             (s * (tx + 0.02), ty - tlen * 1.35, tz + 0.02),
-            base_r=tlen * 0.45,
+            base_r=tlen * 0.46,
             segs=7,
         )
 
@@ -780,44 +739,43 @@ def build_claw_palm(col, mat, side, side_sign):
 
 
 def build_claw_movable(col, mat, side, side_sign):
-    """LONG, curved, sharply pointed lower movable finger with toothed inner biting edge (T-G & S09)."""
+    """Long, broad, curved lower movable finger opening wide as a pincer pointing OUTWARD & FORWARD (S09)."""
     bm = bmesh.new()
     s = side_sign
     mov_centers = [
         (0.0,       0.00, 0.00),
-        (s * 0.18, -0.05, 0.05),
-        (s * 0.38, -0.07, 0.11),
-        (s * 0.58, -0.04, 0.19),
-        (s * 0.76,  0.03, 0.27),
-        (s * 0.92,  0.12, 0.34),
-        (s * 1.02,  0.20, 0.38),
+        (s * 0.20, -0.07, 0.04),
+        (s * 0.42, -0.10, 0.10),
+        (s * 0.64, -0.07, 0.16),
+        (s * 0.84,  0.00, 0.22),
+        (s * 1.00,  0.09, 0.27),
+        (s * 1.11,  0.18, 0.31),
     ]
     mov_radii = [
-        (0.140, 0.122),
-        (0.124, 0.108),
-        (0.104, 0.090),
-        (0.082, 0.072),
-        (0.058, 0.052),
-        (0.034, 0.030),
-        (0.011, 0.010),
+        (0.172, 0.154),
+        (0.152, 0.136),
+        (0.128, 0.116),
+        (0.102, 0.092),
+        (0.074, 0.066),
+        (0.042, 0.038),
+        (0.013, 0.012),
     ]
     add_lofted_tube(
         bm,
         centers=mov_centers,
         radii=mov_radii,
-        radial_segs=20,
-        keel_amp=0.09,
+        radial_segs=18,
+        keel_amp=0.055,
         keel_count=4.0,
         keel_full_ring=True,
-        mark_keel_sharp=False,
+        keel_power=1.7,
     )
-    # Five distinct triangular biting teeth along the inner (upper) edge of the movable finger
     tooth_specs = [
-        (0.22, -0.01, 0.06, 0.064),
-        (0.38, -0.02, 0.12, 0.074),
-        (0.54,  0.00, 0.18, 0.070),
-        (0.70,  0.05, 0.24, 0.058),
-        (0.84,  0.11, 0.30, 0.044),
+        (0.25, -0.02, 0.06, 0.068),
+        (0.42, -0.03, 0.11, 0.078),
+        (0.58, -0.01, 0.16, 0.072),
+        (0.75,  0.04, 0.20, 0.060),
+        (0.90,  0.10, 0.25, 0.046),
     ]
     for tx, ty, tz, tlen in tooth_specs:
         add_claw_tip(
@@ -831,10 +789,10 @@ def build_claw_movable(col, mat, side, side_sign):
 
 
 def build_leg_femur(col, mat):
-    """Jointed arachnid upper leg: ridged trochanter + angular keeled femur + bold patella knee cap (S09 & T-G)."""
+    """Thick rounded-armour upper leg: flared trochanter + muscular keeled femur + heavy patella knee cap (S09 & T-G)."""
     bm = bmesh.new()
     L = FEMUR_LENGTH_M
-    # 1. Flared ridged trochanter / hip segment (0..22% of L)
+    # 1. Flared trochanter / hip joint (0..22% of L)
     add_lofted_tube(
         bm,
         centers=[
@@ -843,123 +801,121 @@ def build_leg_femur(col, mat):
             (L * 0.22, 0.02, 0.0),
         ],
         radii=[
-            (0.145, 0.130),
-            (0.185, 0.160),
-            (0.132, 0.118),
+            (0.165, 0.148),
+            (0.210, 0.185),
+            (0.155, 0.138),
         ],
-        radial_segs=18,
-        keel_amp=0.13,
+        radial_segs=16,
+        keel_amp=0.08,
         keel_count=4.0,
         keel_full_ring=True,
-        keel_power=2.6,
-        mark_keel_sharp=False,
+        keel_power=1.8,
     )
-    # 2. Sleek angular keeled femur thigh (18%..95% of L) with pinched proximal & distal joint necks
+    # 2. Thick muscular armoured femur (18%..95% of L)
     add_lofted_tube(
         bm,
         centers=[
             (L * 0.18, 0.02, 0.0),
-            (L * 0.32, 0.05, 0.0),
-            (L * 0.64, 0.06, 0.0),
-            (L * 0.86, 0.03, 0.0),
+            (L * 0.34, 0.06, 0.0),
+            (L * 0.64, 0.07, 0.0),
+            (L * 0.86, 0.04, 0.0),
             (L * 0.96, 0.01, 0.0),
         ],
         radii=[
-            (0.128, 0.112),
-            (0.175, 0.150),
-            (0.160, 0.138),
-            (0.145, 0.125),
-            (0.115, 0.100),
+            (0.150, 0.135),
+            (0.205, 0.180),
+            (0.192, 0.168),
+            (0.175, 0.152),
+            (0.135, 0.118),
         ],
-        radial_segs=20,
-        keel_amp=0.14,
+        radial_segs=18,
+        keel_amp=0.085,
         keel_count=4.0,
         keel_full_ring=True,
-        keel_power=2.6,
-        mark_keel_sharp=False,
-        dorsal_ridge_amp=0.045,
+        keel_power=1.8,
+        dorsal_ridge_amp=0.035,
     )
-    # 3. Bold sculpted patella knee cap / knuckle
-    add_ellipsoid(bm, (L, 0.035, 0.0), (0.165, 0.155, 0.142), u_segs=14, v_segs=9)
+    # 3. Heavy rounded patella knee knuckle
+    add_ellipsoid(bm, (L, 0.04, 0.0), (0.195, 0.185, 0.170), u_segs=14, v_segs=9)
     return make_mesh_object("scorpion_leg_femur_mesh", bm, col, mat, split_marked_sharp=False)
 
 
 def build_leg_tibia(col, mat):
-    """Jointed lower leg (S09): outward-bowed ridged tibia + bold ankle joint + angled basitarsus tapering to a sharp pointed foot planted at (L, 0, 0)."""
+    """Thick rounded-armour lower leg (S09 & T-G): bowed tibia + ankle knuckle + sturdy basitarsus + SHORT HOOKED CLAW foot at (L, 0, 0)."""
     bm = bmesh.new()
     L = TIBIA_LENGTH_M
-    # 1. Outward-bowed ridged tibia (0..48% of L) — clear outward bend so every leg reads as a jointed limb!
+    # 1. Thick outward-bowed tibia (0..48% of L)
     add_lofted_tube(
         bm,
         centers=[
             (0.0, 0.0, 0.0),
-            (L * 0.12, 0.08, 0.0),
-            (L * 0.30, 0.15, 0.0),
-            (L * 0.45, 0.165, 0.0),
-            (L * 0.49, 0.155, 0.0),
+            (L * 0.14, 0.08, 0.0),
+            (L * 0.32, 0.15, 0.0),
+            (L * 0.45, 0.16, 0.0),
+            (L * 0.49, 0.15, 0.0),
         ],
         radii=[
-            (0.128, 0.114),
-            (0.150, 0.132),
-            (0.136, 0.118),
-            (0.126, 0.110),
-            (0.100, 0.088),  # pinched ankle socket
-        ],
-        radial_segs=20,
-        keel_amp=0.13,
-        keel_count=4.0,
-        keel_full_ring=True,
-        keel_power=2.6,
-        mark_keel_sharp=False,
-    )
-    # Bold flared ankle joint knuckle at 48% of L
-    add_ellipsoid(bm, (L * 0.48, 0.168, 0.0), (0.125, 0.116, 0.108), u_segs=12, v_segs=8)
-
-    # 2. Angled ridged basitarsus (48%..78% of L) bending cleanly inward/downward toward the floor!
-    add_lofted_tube(
-        bm,
-        centers=[
-            (L * 0.48, 0.160, 0.0),
-            (L * 0.58, 0.125, 0.0),
-            (L * 0.70, 0.085, 0.0),
-            (L * 0.78, 0.062, 0.0),
-        ],
-        radii=[
-            (0.098, 0.086),
-            (0.108, 0.094),
-            (0.092, 0.080),
-            (0.074, 0.065),
+            (0.155, 0.138),
+            (0.182, 0.162),
+            (0.168, 0.148),
+            (0.152, 0.135),
+            (0.122, 0.108),
         ],
         radial_segs=18,
-        keel_amp=0.12,
+        keel_amp=0.08,
         keel_count=4.0,
         keel_full_ring=True,
-        keel_power=2.6,
-        mark_keel_sharp=False,
+        keel_power=1.8,
     )
-    # Distinct tarsal joint collar at 78% of L
-    add_ellipsoid(bm, (L * 0.78, 0.062, 0.0), (0.084, 0.076, 0.072), u_segs=10, v_segs=7)
+    # Bold rounded ankle joint knuckle at 48% of L
+    add_ellipsoid(bm, (L * 0.48, 0.165, 0.0), (0.148, 0.138, 0.128), u_segs=12, v_segs=8)
 
-    # 3. Tapering pointed tarsus / foot (78%..100% of L) landing EXACTLY at (L, 0.0, 0.0) on the floor!
+    # 2. Sturdy angled basitarsus (48%..84% of L)
     add_lofted_tube(
         bm,
         centers=[
-            (L * 0.78, 0.062, 0.0),
-            (L * 0.86, 0.040, 0.0),
-            (L * 0.94, 0.015, 0.0),
+            (L * 0.48, 0.155, 0.0),
+            (L * 0.60, 0.125, 0.0),
+            (L * 0.74, 0.095, 0.0),
+            (L * 0.85, 0.075, 0.0),
+        ],
+        radii=[
+            (0.120, 0.108),
+            (0.132, 0.118),
+            (0.114, 0.102),
+            (0.094, 0.084),
+        ],
+        radial_segs=16,
+        keel_amp=0.075,
+        keel_count=4.0,
+        keel_full_ring=True,
+        keel_power=1.8,
+    )
+    # Distinct tarsal ankle collar at 85% of L
+    add_ellipsoid(bm, (L * 0.85, 0.075, 0.0), (0.102, 0.092, 0.086), u_segs=10, v_segs=7)
+
+    # 3. SHORT HOOKED CLAW FOOT (85%..100% of L) — arches slightly out then hooks cleanly down onto the floor at (L, 0, 0)!
+    add_lofted_tube(
+        bm,
+        centers=[
+            (L * 0.85, 0.075, 0.0),
+            (L * 0.91, 0.095, 0.0),
+            (L * 0.96, 0.068, 0.0),
+            (L * 0.99, 0.028, 0.0),
             (L * 1.00, 0.000, 0.0),
         ],
         radii=[
+            (0.086, 0.076),
             (0.072, 0.064),
             (0.052, 0.046),
-            (0.030, 0.026),
-            (0.012, 0.010),  # sharp pointed foot planted right at IK floor point (L, 0, 0)!
+            (0.028, 0.024),
+            (0.011, 0.010),
         ],
-        radial_segs=14,
-        keel_amp=0.09,
+        radial_segs=12,
+        keel_amp=0.05,
         keel_count=4.0,
         keel_full_ring=True,
-        mark_keel_sharp=False,
+        keel_power=1.8,
     )
     return make_mesh_object("scorpion_leg_tibia_mesh", bm, col, mat, split_marked_sharp=False)
 
@@ -977,7 +933,7 @@ def auto_uv_unwrap(objects):
 
 
 def build_posed_preview(col_preview, parts_by_name):
-    """Assemble the exact ScorpionRig `hiss` threat pose for clay inspection in scorpion.test's frame."""
+    """Assemble the exact ScorpionRig `hiss` threat pose matching S09's silhouette at scorpion.test."""
     def clone_part(part_name, inst_name, parent_obj):
         src = parts_by_name[part_name]
         obj = bpy.data.objects.new(inst_name, src.data)
@@ -1008,48 +964,47 @@ def build_posed_preview(col_preview, parts_by_name):
     attach_mesh("scorpion_carapace", "p_carapace", body)
     attach_mesh("scorpion_eyes", "p_eyes", body)
 
-    # Sculpted mouthparts nestled between the roots of the pedipalp arms (T-G)
+    # Heavy mouthparts right in the middle of the head shield's front (S09 & T-G)
     for side, s in (("L", -1.0), ("R", 1.0)):
-        cg = make_empty(f"p_chel_{side}", body, (s * 0.24, 0.00, 1.38), (0.04, s * 0.06, 0.0))
+        cg = make_empty(f"p_chel_{side}", body, (s * 0.16, 0.00, 1.26), (0.05, s * 0.06, 0.0))
         attach_mesh(f"scorpion_chelicera_jaw_{side}", f"p_chel_mesh_{side}", cg)
 
-    # Tail: 5 progressively longer keeled segments curving forward OVER THE CARAPACE + slender curved needle (T-G & S09)
+    # Tail: heavy keeled segments arching forward over the back so the large bulb hangs high toward the camera (S09)
     tail_curl = 1.00
-    tail_weights = [-0.22, 0.12, 0.40, 0.62, 0.62, 0.34]
-    tail_yaws =    [ 0.10, 0.05, -0.12, -0.18, -0.14, -0.05]
-    tail_rolls =   [-0.28, -0.14, 0.16, 0.28, 0.18, 0.06]
+    tail_weights = [-0.14, 0.18, 0.44, 0.62, 0.64, 0.36]
+    tail_yaws =    [ 0.12, 0.08, -0.10, -0.20, -0.16, -0.06]
+    tail_rolls =   [-0.30, -0.18, 0.14, 0.28, 0.20, 0.08]
     parent_tail = body
     for i, seg_len in enumerate(TAIL_LENGTHS):
-        loc = (0.0, 0.30, -1.44) if i == 0 else (0.0, TAIL_LENGTHS[i - 1], 0.0)
+        loc = (0.0, 0.30, -1.32) if i == 0 else (0.0, TAIL_LENGTHS[i - 1], 0.0)
         pitch = tail_curl * tail_weights[i]
         tg = make_empty(f"p_tail_{i}", parent_tail, loc, (pitch, tail_yaws[i], tail_rolls[i]), order="YXZ")
         mesh_name = f"scorpion_tail_mesh_{i}" if i < 5 else "scorpion_telson_mesh"
         attach_mesh(mesh_name, f"p_tail_m_{i}", tg)
         parent_tail = tg
 
-    # Claws: angular keeled arms + broad flat hands + long toothed curved fingers held LOW, WIDE, FORWARD and OPEN (S09 & T-G),
-    # curving inward cleanly IN FRONT of the front legs and ABOVE Plinth 7!
+    # Claws (S09): thick arms leaving the body's front corners FORWARD & OUTWARD at mid height (in front of ALL 8 legs!),
+    # huge rounded bulbous hands held WIDE inside the frame (~0.86 of frame width), open pincers pointing OUTWARD & FORWARD!
     for side, s in (("L", -1.0), ("R", 1.0)):
-        sh = make_empty(f"p_sh_{side}", body, (s * 0.90, 0.44, 1.24), (-BODY_PITCH_RAD * 0.5, s * 0.36, s * 0.18))
+        sh = make_empty(f"p_sh_{side}", body, (s * 0.60, 0.18, 1.08), (-BODY_PITCH_RAD * 0.6, -s * 0.34, s * 0.26))
         attach_mesh(f"scorpion_claw_upper_mesh_{side}", f"p_up_{side}", sh)
-        fo = make_empty(f"p_fo_{side}", sh, (s * CLAW_UPPER_LEN, 0.0, 0.0), (0.0, -s * 1.18, s * 0.16))
+        fo = make_empty(f"p_fo_{side}", sh, (s * CLAW_UPPER_LEN, 0.0, 0.0), (0.0, -s * 0.10, s * 0.08))
         attach_mesh(f"scorpion_claw_forearm_mesh_{side}", f"p_fo_m_{side}", fo)
-        pa = make_empty(f"p_pa_{side}", fo, (s * CLAW_FOREARM_LEN, 0.0, 0.0), (-0.08, -s * 0.66, -s * 0.04))
+        pa = make_empty(f"p_pa_{side}", fo, (s * CLAW_FOREARM_LEN, 0.0, 0.0), (0.0, s * 0.36, -s * 0.24))
         attach_mesh(f"scorpion_claw_palm_mesh_{side}", f"p_pa_m_{side}", pa)
-        mv = make_empty(f"p_mv_{side}", pa, (s * 0.66, -0.09, 0.06), (0.0, 0.0, -s * 0.50))
+        mv = make_empty(f"p_mv_{side}", pa, (s * 0.76, -0.14, 0.04), (0.0, 0.0, -s * 0.42))
         attach_mesh(f"scorpion_claw_movable_mesh_{side}", f"p_mv_m_{side}", mv)
 
-    # Legs: ALL 8 jointed arachnid legs arching up & out (knees right at back height ~1.50-1.66 m), wide apart, front pairs reaching forward,
-    # cleanly separated from the forward claws and 100% clear of Plinth 7 & Plinth 8!
-    hip_z = [0.54, 0.06, -0.44, -0.94]
-    rest_foot_z = [1.22, 0.48, -0.22, -2.32]
-    rest_foot_x = [2.16, 2.66, 3.12, 3.22]
+    # Legs (S09): 4 thick armoured legs per side, knees standing ABOVE the back, fanned wide & forward
+    # so EVERY SINGLE LEG is >= 50% in sight at scorpion.test and 100% clear of Plinths 7 & 8!
+    hip_z =       [0.46,  0.04, -0.38, -0.82]
+    rest_foot_z = [1.18,  0.66,  0.14, -0.34]
+    rest_foot_x = [1.46,  2.14,  2.82,  3.48]
     L1, L2 = FEMUR_LENGTH_M, TIBIA_LENGTH_M
     body_rot_inv = Euler((-BODY_PITCH_RAD, 0.0, 0.0), "XYZ").to_matrix()
     for side, s in (("L", -1.0), ("R", 1.0)):
         for i in range(4):
-            hx, hy, hz = s * 1.14, 0.04, hip_z[i]
-            # Transform floor-level world foot (y=0) into pitched body-local frame (exact match to scorpion.ts worldToLocal!)
+            hx, hy, hz = s * 0.68, 0.04, hip_z[i]
             foot_world_rel = Vector((s * rest_foot_x[i], -HIP_HEIGHT_M, rest_foot_z[i]))
             foot_local = body_rot_inv @ foot_world_rel
             dx, dy, dz = foot_local.x - hx, foot_local.y - hy, foot_local.z - hz
@@ -1068,8 +1023,8 @@ def build_posed_preview(col_preview, parts_by_name):
             attach_mesh("scorpion_leg_tibia_mesh", f"p_leg_{side}{i}_tm", tib)
 
 
-def measure_posed_clearance(col_preview):
-    """Measure claw-vs-plinth clearance, every foot tip's height over floor, every knee's height vs back, and tail tip by code."""
+def measure_posed_clearance(col_preview, cam_obj=None):
+    """Measure clearance, foot heights, knee heights, tail tip, projected S09 ratios, and per-leg visibility at scorpion.test."""
     bpy.context.view_layer.update()
     claw_min_y = 999.0
     claw_max_x = 0.0
@@ -1090,6 +1045,7 @@ def measure_posed_clearance(col_preview):
 
     leg_foot_min_y = {}
     leg_knee_max_y = {}
+    leg_objs = {}
 
     for obj in col_preview.objects:
         if obj.type != "MESH":
@@ -1100,6 +1056,10 @@ def measure_posed_clearance(col_preview):
         is_leg = "p_leg_" in obj.name
         is_tail = "p_tail_m_" in obj.name
         is_telson = obj.name == "p_tail_m_5"
+
+        if is_leg:
+            lid = obj.name.split("_")[2]
+            leg_objs.setdefault(lid, []).append(obj)
 
         for v in obj.data.vertices:
             p_bl = mw @ v.co
@@ -1125,13 +1085,11 @@ def measure_posed_clearance(col_preview):
                 body_max_x = max(body_max_x, abs(p.x))
                 body_front_z = max(body_front_z, p.z)
             elif is_leg:
-                # e.g. p_leg_L0_fm or p_leg_L0_tm
-                parts = obj.name.split("_")
-                leg_id = parts[2]
+                lid = obj.name.split("_")[2]
                 knee_max_y = max(knee_max_y, p.y)
-                leg_knee_max_y[leg_id] = max(leg_knee_max_y.get(leg_id, -999.0), p.y)
+                leg_knee_max_y[lid] = max(leg_knee_max_y.get(lid, -999.0), p.y)
                 if obj.name.endswith("_tm"):
-                    leg_foot_min_y[leg_id] = min(leg_foot_min_y.get(leg_id, 999.0), p.y)
+                    leg_foot_min_y[lid] = min(leg_foot_min_y.get(lid, 999.0), p.y)
                 if p.y < 0.25:
                     feet_max_x = max(feet_max_x, abs(p.x))
                 for pname, (pcx, pcy, pcz), (pw, ph, pd) in PLINTHS_LOCAL:
@@ -1170,9 +1128,7 @@ def measure_posed_clearance(col_preview):
         f"tail_tip_z_vs_body_front={tip_z - body_front_z:+.3f} m (tip_z={tip_z:+.3f}, front_z={body_front_z:+.3f}), "
         f"bulb_drop_below_top={tail_max_y - telson_min_y:.3f} m"
     )
-    print(
-        f"[measure] claw_span={claw_max_x * 2:.3f} m, claw_min_y={claw_min_y:.3f} m"
-    )
+    print(f"[measure] claw_span={claw_max_x * 2:.3f} m, claw_min_y={claw_min_y:.3f} m")
     for pname, st in plinth_penetrations.items():
         if st["min_y_over_footprint"] < 900.0 or st["inside_verts"] > 0:
             clearance = st["min_y_over_footprint"] - 0.70
@@ -1181,12 +1137,85 @@ def measure_posed_clearance(col_preview):
                 f"max_penetration={st['max_penetration_m']:.4f} m, clearance_above_0.70m_top={clearance:+.4f} m"
             )
 
+    if cam_obj is not None:
+        scene = bpy.context.scene
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        cam_loc = cam_obj.matrix_world.translation
+
+        # Projected screen-width ratios at scorpion.test
+        def proj_x_span(objs, z_three_min=None):
+            xs = []
+            for o in objs:
+                mw = o.matrix_world
+                for v in o.data.vertices:
+                    p_bl = mw @ v.co
+                    if z_three_min is not None and blender_to_three(p_bl).z < z_three_min:
+                        continue
+                    co_ndc = world_to_camera_view(scene, cam_obj, p_bl)
+                    if co_ndc.z > 0.0:
+                        xs.append(co_ndc.x)
+            return (min(xs), max(xs), max(xs) - min(xs)) if xs else (0.0, 0.0, 0.0)
+
+        carapace_objs = [o for o in col_preview.objects if o.name == "p_carapace"]
+        claw_objs = [o for o in col_preview.objects if any(k in o.name for k in ("p_up_", "p_fo_m_", "p_pa_m_", "p_mv_m_"))]
+        tail_shaft_objs = [o for o in col_preview.objects if o.name in ("p_tail_m_1", "p_tail_m_2", "p_tail_m_3")]
+
+        sh_x0, sh_x1, sh_w = proj_x_span(carapace_objs, z_three_min=0.40)
+        cl_x0, cl_x1, cl_w = proj_x_span(claw_objs)
+        # Measure single-segment tail width (max across segments 1..3)
+        tail_seg_ws = [proj_x_span([o])[2] for o in tail_shaft_objs]
+        tl_w = sum(tail_seg_ws) / max(1, len(tail_seg_ws))
+        print(
+            f"[measure-proj] head_shield_w={sh_w:.4f} of frame (x=[{sh_x0:.3f},{sh_x1:.3f}]), "
+            f"claw_span_w={cl_w:.4f} of frame (x=[{cl_x0:.3f},{cl_x1:.3f}]), "
+            f"tail_seg_w={tl_w:.4f} of frame"
+        )
+        print(
+            f"[measure-ratios] shield/frame={sh_w:.4f} (S09 ~0.129), "
+            f"shield/claw_span={sh_w / max(cl_w, 1e-5):.4f} (S09 ~0.146), "
+            f"tail/shield={tl_w / max(sh_w, 1e-5):.4f} (S09 ~0.46)"
+        )
+
+        # Ray-cast visibility of each of the 8 legs from scorpion.test camera!
+        # Sample faces facing the camera (dot(n_world, to_cam) > 0) so we measure the camera-facing side cleanly.
+        for lid in sorted(leg_objs.keys()):
+            own_names = {o.name for o in leg_objs[lid]}
+            visible = 0
+            total = 0
+            for o in leg_objs[lid]:
+                mw = o.matrix_world
+                nm = mw.to_3x3().inverted().transposed()
+                for poly in o.data.polygons:
+                    p_bl = mw @ poly.center
+                    n_bl = (nm @ poly.normal).normalized()
+                    to_cam = cam_loc - p_bl
+                    dist = to_cam.length
+                    if dist < 1e-4:
+                        continue
+                    to_cam_dir = to_cam / dist
+                    if n_bl.dot(to_cam_dir) <= 0.05:
+                        continue
+                    co_ndc = world_to_camera_view(scene, cam_obj, p_bl)
+                    total += 1
+                    if not (0.0 <= co_ndc.x <= 1.0 and 0.0 <= co_ndc.y <= 1.0 and co_ndc.z > 0.0):
+                        continue
+                    # Cast ray from camera toward the polygon center
+                    hit, hit_loc, _, _, hit_obj, _ = scene.ray_cast(depsgraph, cam_loc, -to_cam_dir, distance=dist + 0.05)
+                    if hit and (hit_obj is not None and hit_obj.name in own_names):
+                        visible += 1
+                    elif hit and (hit_loc - p_bl).length < 0.04:
+                        visible += 1
+            share = visible / max(1, total)
+            print(f"[measure-vis] leg {lid}: in_sight={share*100:.1f}% ({visible}/{total} front-facing faces)")
+
 
 def render_clay_views(col_parts, col_preview):
-    """Render unmarked clay still at exact scorpion.test frame (1.65 m eye, 7.5 m distance, 70 deg HFOV)."""
+    """Render unmarked clay still at exact scorpion.test frame (1.65 m eye, 7.5 m distance, 70 deg HFOV) + side view."""
     os.makedirs(WORK_DIR, exist_ok=True)
     col_parts.hide_render = True
     col_preview.hide_render = False
+    col_parts.hide_viewport = True
+    col_preview.hide_viewport = False
 
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -1226,7 +1255,6 @@ def render_clay_views(col_parts, col_preview):
     env_col.objects.link(fl)
     bpy.context.scene.collection.objects.unlink(fl)
 
-    # Exact world/layout.json Plinth, left 7 & Plinth, right 7 relative to SCORPION_FIGHT_POS [0, -3.5, -98.8]
     for pname, (pcx, pcy, pcz), (pw, ph, pd) in PLINTHS_LOCAL[:2]:
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=three_to_blender((pcx, pcy, pcz)))
         pl = bpy.context.active_object
@@ -1264,7 +1292,6 @@ def render_clay_views(col_parts, col_preview):
     env_col.objects.link(cam_obj)
     scene.camera = cam_obj
 
-    # Exact scorpion.test camera + full side profile camera at creature's own height
     views = [
         ("scorpion_test", (0.0, 1.65, 7.5), (0.0, 1.20, 0.0)),
         ("side", (7.40, 1.35, 0.25), (0.0, 1.35, 0.15)),
@@ -1275,6 +1302,8 @@ def render_clay_views(col_parts, col_preview):
         tgt_bl = three_to_blender(tgt_three)
         cam_obj.location = loc_bl
         cam_obj.rotation_euler = (tgt_bl - loc_bl).to_track_quat("-Z", "Y").to_euler()
+        if tag == "scorpion_test":
+            measure_posed_clearance(col_preview, cam_obj=cam_obj)
         out_path = os.path.join(WORK_DIR, f"clay_{TAKE_TAG}_{tag}.png")
         scene.render.filepath = out_path
         print(
@@ -1286,6 +1315,7 @@ def render_clay_views(col_parts, col_preview):
         print(f"[clay] wrote {out_path}")
 
     col_parts.hide_render = False
+    col_parts.hide_viewport = False
     col_preview.hide_render = True
 
 
@@ -1327,11 +1357,11 @@ def main():
     print(f"[build_scorpion] unique_tris={unique_tris}, instanced_tris={instanced_tris} (cap 25000)")
 
     build_posed_preview(col_preview, parts_by_name)
-    measure_posed_clearance(col_preview)
     if CLAY_ONLY:
         render_clay_views(col_parts, col_preview)
         return
 
+    measure_posed_clearance(col_preview)
     auto_uv_unwrap(parts)
     os.makedirs(OUT_DIR, exist_ok=True)
     os.makedirs(WORK_DIR, exist_ok=True)
