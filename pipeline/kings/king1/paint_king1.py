@@ -25,14 +25,15 @@ ROBE_GOLD_DEEPER = (0.97, 0.93, 0.77)   # the robe's gold bands, a little deeper
 GOLD_ROUGH_ADD8 = 6                  # the planes that face the fire take a brighter light
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
-LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0018   # metres under the eye's middle where the lids meet, and the line's half width
-LID_LINE = 0.55                      # the closed lids' meeting line, how brown
+LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0030   # metres under the eye's middle where the lids meet, and the line's half width
+LID_LINE = 0.85                      # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
 HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.024, 0.017, 0.0009   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
 HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.45, 0.07, 0.06    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
-EYE_ROUGHER8 = 20                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
+LEAVES_ROW, LEAF_SHADE = 5, 0.5      # leaves in a row of the crown; how much of its light a leaf loses right beside the edge of the leaf that lies over it
+EYE_ROUGHER8 = 6                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
 BAND_PROUD_MM, BEVEL_MM = 4.5, 12.0   # the gold bands' step above the stone and the bevel's width
 TD_LAPIS_SHARE = 0.48               # T-D: the lapis band's share of that pitch
 TD_RISE_1, TD_RISE_2 = 0.257, 0.343  # T-D: the V's rise = R1 * d + R2 * d^2 / a  (d sideways from the middle, a the robe's half width)
@@ -302,7 +303,7 @@ foot = np.clip(1 - t_ / 0.30, 0, 1)                                           # 
 rim = np.clip((u_ - 0.80) / 0.20, 0, 1)
 dark = np.clip(0.0 * crease + 0.75 * foot, 0, 1) * np.where(sd, 1.0, 0.9) + np.where(sd, 0.25, 0.0)
 a_new = gold_srgb[None] * (1 - 0.5 * dark[:, None]) + brown[None] * 0.5 * dark[:, None] * 0.8
-a_new *= (1 + 0.08 * rim)[:, None]
+a_new *= (1 + 0.16 * rim)[:, None]
 a_new *= np.array(GOLD_TINT)[None]
 o_new = np.tile(gold_orm_med[None], (len(rows), 1))
 o_new[:, 0] = 205 * (1 - 0.45 * np.clip(0.0 * crease + foot, 0, 1))        # no rib and no valley now: T-D's leaves are plain, with a bright rolled edge
@@ -328,8 +329,20 @@ tree = cKDTree(np.stack([np.cos(ophi), np.sin(ophi), 1.2 * ot, 0.6 * ofac], 1))
 nphi = np.arctan2((LP[:, 2] - float(g['cz'])) / float(g['az']), (LP[:, 0] - float(g['ccx'])) / float(g['ax']))
 nt_ = (LP[:, 1] - float(g['y0'])) / (0.7 - float(g['y0']))
 feat = np.stack([np.cos(nphi), np.sin(nphi), 1.2 * nt_, 0.6 * np.where(side == 0, 1.0, -1.0)], 1)
-lr, lc, lval, _ = raster(L_uv1, g['LI'], feat, LRES, expand=2.5)
-dist, nb = tree.query(lval.astype(np.float64), k=48)
+# round 10: a leaf that lies under another holds that leaf's shade along its edge (T-D: separate petals, each dark where the next lies over it;
+# without it the crown read as one cone with a notched top)
+leafn = Lid // 2
+rank = np.where(leafn // LEAVES_ROW == 0, np.minimum(leafn % LEAVES_ROW, LEAVES_ROW - leafn % LEAVES_ROW), LEAVES_ROW)
+shade = np.ones(len(LP))
+for r_ in range(1, int(rank.max()) + 1):
+    over, under = (rank < r_) & (side == 1), (rank == r_) & (side == 0)
+    if over.any() and under.any():
+        d_ = cKDTree(LP[over]).query(LP[under])[0]
+        shade[under] = 1 - LEAF_SHADE * (1 - np.clip((d_ - 0.02) / 0.06, 0, 1)) ** 1.5
+lr, lc, lval, _ = raster(L_uv1, g['LI'], np.concatenate([feat, shade[:, None]], 1), LRES, expand=2.5)
+leaf_shade = np.clip(lval[:, 4:5].astype(np.float64), 0, 1)
+dist, nb = tree.query(lval[:, :4].astype(np.float64), k=48)
+log['leaf_shade'] = {'deepest': LEAF_SHADE, 'vertices_shaded': int((shade < 0.95).sum())}
 wgt = np.exp(-(dist / 0.24) ** 2) + 1e-6                       # a soft, wide reach: the old crown's flat panels held the light in blocks
 wgt /= wgt.sum(1, keepdims=True)
 opx = np.clip((oc_UV1 * LRES).astype(int), 0, LRES - 1)
@@ -411,7 +424,7 @@ for sh in sheets['sheets']:
     meta = json.load(open(BASE + '/' + sh['file'].replace('.png', '.json')))
     img = np.asarray(Image.open(BASE + '/' + sh['file']).convert('RGBA')).copy()
     lin = rgbm_decode(img, meta['range'])
-    leaf = (lin[opx[nb, 1], opx[nb, 0]] * wgt[..., None]).sum(1)
+    leaf = (lin[opx[nb, 1], opx[nb, 0]] * wgt[..., None]).sum(1) * leaf_shade
     rob = (lin[rr, rc][rnb] * rw[..., None]).sum(1)
     hown = lin[hr, hc]
     href = (hown[hnb] * hw[..., None]).sum(1)
@@ -430,7 +443,7 @@ for sh in sheets['sheets']:
     # round 10: the lids are the balls themselves now (the disc lies behind them); each ball was baked in its socket's dark and read as a hole.
     # A lid takes the light of the lit skin round it.
     near_l = hown[lid_nb]
-    lid_l = np.stack([near_l[i_][near_l[i_].sum(1) >= np.median(near_l[i_].sum(1))].mean(0) for i_ in range(len(lid_nb))]) if len(lid_nb) else np.zeros((0, 3))
+    lid_l = near_l.mean(1) if len(lid_nb) else np.zeros((0, 3))           # the plain mean: the brighter half made each lid a pale oval, an open eye again
     img[lidr, lidc] = rgbm_encode(lid_l, meta['range'])
     # the collar lies on the chest and the shoulders now; it was baked as a cone standing off them, and its triangles held that cone's light in patches
     cown = lin[colr, colc]

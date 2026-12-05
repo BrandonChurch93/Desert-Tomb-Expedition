@@ -26,7 +26,7 @@ LEAVES_PER_ROW = 5                                   # T-D: five tips show acros
 LEAF_HALF_WIDTH = 0.58                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
 LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.30, 1.8            # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
 LEAF_STRAIGHT_TO = 0.25                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
-LEAF_LAYER = 0.06                                    # each leaf of the front row stands this share of the ring inside the one that lies over it
+LEAF_LAYER = 0.08                                    # each leaf of the front row stands this share of the ring inside the one that lies over it
 TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.04, 1.26   # T-D (measure_td.py): the crown's width over the head's, at its foot and across its tips
 FEET_GROW = (1.28, 1.16, 1.42)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
 BEAD_GROW = 1.35
@@ -41,9 +41,9 @@ HEAD_HALF = (0.176, 0.167, 0.159, 0.138, 0.117, 0.113)
 NECK_HALF = 0.113
 FACE_SHORTER = 0.94                                  # the face from the band to the chin, of what it was (T-D: 0.083 of the height; his was 0.094)
 HEAD_BACK_IN = 0.80                                  # the back of the skull, of its depth behind the ears
-HEAD_STANDS_BACK = 0.05                              # metres the head is set back over the shoulders: its middle stood 0.09 m before the body's (he read as leaning toward the aisle)
+HEAD_STANDS_BACK = 0.10                              # metres the head is set back over the shoulders: its middle stood 0.09 m before the body's (he read as leaning toward the aisle)
 BAND_OVER_CROWN_FOOT = 0.008                         # metres the bead band stands outside the crown's foot each side (T-D: the leaves rise from inside the band)
-LID_FILL, LID_FORWARD = 1.12, 0.0015
+LID_FILL, LID_FORWARD, LID_FLAT = 1.16, 0.003, 0.40
 LID_LINE_AT, LID_UPPER_PROUD, LID_LOWER_BACK = -0.30, 0.004, 0.0015   # the closed lids: where they meet (of the eye's half height under its middle), how far the upper lid stands over the lower, metres
 SHOULDERS_BROADER, ARMS_FULLER = 1.14, 1.24          # T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
 TD_FIST_OUT, FIST_DROP = 0.045, -0.03                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
@@ -484,11 +484,17 @@ for sgn in (-1, 1):
         mb_ = lab == c
         cyb, ryb = (G[mb_, 1].min() + G[mb_, 1].max()) / 2, np.ptp(G[mb_, 1]) / 2
         mid_b = (G[mb_].min(0) + G[mb_].max(0)) / 2
-        G[mb_] = mid_b + (G[mb_] - mid_b) * np.array([1.0, LID_FILL, LID_FILL]) + np.array([LID_FORWARD, 0, 0])      # the ball fills the opening and stands level with the lids' edges: one closed surface
+        G[mb_] = mid_b + (G[mb_] - mid_b) * np.array([1.0, LID_FILL, LID_FILL])      # the ball fills the opening
+        # and is pressed flat into a closed lid that stands a little proud of the opening's rim (as a ball it stood in a hole: a hollow eye when set back, a bulging one when set forward)
+        e_ = np.hypot((G[:, 1] - mid_b[1]) / (np.ptp(G[mb_, 1]) / 2), (G[:, 2] - mid_b[2]) / (np.ptp(G[mb_, 2]) / 2))
+        rim_ = main & (e_ > 0.85) & (e_ < 1.25) & (G[:, 0] > mid_b[0] - 0.005)
+        rim_x = float(np.median(G[rim_, 0])) if rim_.sum() > 8 else float(G[mb_, 0].max())
+        x_front = float(G[mb_, 0].max())
+        G[mb_, 0] = rim_x + LID_FORWARD - LID_FLAT * (x_front - G[mb_, 0])
         v_ = (G[mb_, 1] - cyb) / ryb
         st_l = ss(LID_LINE_AT - 0.10, LID_LINE_AT + 0.10, v_)
         G[mb_, 0] += LID_UPPER_PROUD * st_l * (1 - 0.6 * ss(0.55, 1.0, v_)) - LID_LOWER_BACK * (1 - st_l)
-        log['eyes'].append({'side': int(sgn), 'ball_vertices': int(mb_.sum()), 'middle': G[mb_].mean(0).tolist(), 'half_height_m': float(ryb), 'half_width_m': float(np.ptp(G[mb_, 2]) / 2)})
+        log['eyes'].append({'side': int(sgn), 'ball_vertices': int(mb_.sum()), 'middle': G[mb_].mean(0).tolist(), 'half_height_m': float(ryb), 'half_width_m': float(np.ptp(G[mb_, 2]) / 2), 'rim_vertices': int(rim_.sum()), 'rim_x': rim_x, 'ball_front_before': x_front})
     d5 = prims[5]['POSITION']
     d5[me5] = ec_ + 0.5 * (d5[me5] - ec_) - np.array([0.035, 0, 0])
 # the robe's top comes down to the elbows (T-D: the chest and the crossed arms are bare gold; the robe begins under them)
@@ -595,6 +601,7 @@ s_ax = np.arange(NS) * DS
 steep_ = np.tan(np.radians(COLLAR_STEEPEST))
 flat_ = np.tan(np.radians(COLLAR_FLATTEST))
 RHOs, Ys, yA = np.zeros((NTH, NS)), np.zeros((NTH, NS)), np.zeros(NTH)
+len_fit = lenN.copy()
 for i in range(NTH):
     jb = np.clip(((r0[i] + np.arange(NS) * DS) / DR).astype(int), 0, NR - 1)
     near_ = Ywide[i, jb[:7]].max()                                         # the skin at the neck's foot: the shoulder's top at the sides; under the chin there is none (the chest stands back under it)
@@ -617,6 +624,9 @@ for i in range(NTH):
         hull.append(k_)
     fk = np.minimum(np.interp(rk, rk[hull], pk[hull]), yA[i] - flat_ * (rk - r0[i]))
     cum = np.concatenate([[0], np.cumsum(np.hypot(np.diff(rk), np.diff(fk)))])
+    on_body = np.nonzero(Ywide[i] > y_start - 0.45)[0]                      # where the body's own outline ends that way: the collar ends a finger past it
+    r_edge = (on_body.max() + 1) * DR + 0.015 if len(on_body) else r0[i] + 0.05   # (behind, it ran 0.25 m on past the back and stood off it as a flap)
+    len_fit[i] = min(lenN[i], max(float(np.interp(r_edge, rk, cum)), 0.05))
     RHOs[i], Ys[i] = np.interp(s_ax, cum, rk), np.interp(s_ax, cum, fk)
 for _ in range(2):
     RHOs = (np.roll(RHOs, 1, axis=0) + 2 * RHOs + np.roll(RHOs, -1, axis=0)) / 4
@@ -647,10 +657,12 @@ tau = np.clip(((c_ro - c_rin) * (c_rout - c_rin) + (CQ[:, 1] - c_yin) * (c_yout 
 off = ((c_ro - c_rin) * -(c_yout - c_yin) + (CQ[:, 1] - c_yin) * (c_rout - c_rin)) / gl      # how far a vertex stands above the cone's own line
 off = np.clip(off - np.percentile(off, 2), 0, 0.03)
 vee = np.clip(1 - np.abs(c_th) / COLLAR_V_HALF_ANGLE, 0, 1)
-length = COLLAR_LENGTH + COLLAR_V_DEEPER * vee
 ft = (c_th + np.pi) / (2 * np.pi) * NTH - 0.5
 i0 = np.floor(ft).astype(int)
 f1 = ft - i0
+for _ in range(3):
+    len_fit = np.minimum(len_fit, (np.roll(len_fit, 1) + 2 * len_fit + np.roll(len_fit, -1)) / 4 + 0.01)
+length = len_fit[i0 % NTH] * (1 - f1) + len_fit[(i0 + 1) % NTH] * f1
 sq = np.clip(tau * length / DS, 0, NS - 1.001)
 k0 = np.floor(sq).astype(int)
 fs = sq - k0
@@ -675,7 +687,7 @@ for d, m in coll:
     d['NORMAL'][m] = Nc[m]
     tc = d['TANGENT'][m, :3] - (d['TANGENT'][m, :3] * Nc[m]).sum(1, keepdims=True) * Nc[m]
     d['TANGENT'][m, :3] = tc / np.maximum(np.linalg.norm(tc, axis=1, keepdims=True), 1e-9)
-log['collar'] = {'vertices': int(len(CQ)), 'gold_vertices': int(gcoll.sum()), 'length_m': COLLAR_LENGTH, 'v_deeper_m': COLLAR_V_DEEPER, 'lowest_y': float(new_y.min()), 'half_width_m': float(np.abs(CQ2[:, 2] - cz).max()),
+log['collar'] = {'length_by_direction_front_side_back': [float(len_fit[i_]) for i_ in (NTH // 2, NTH * 3 // 4, 0)], 'vertices': int(len(CQ)), 'gold_vertices': int(gcoll.sum()), 'length_m': COLLAR_LENGTH, 'v_deeper_m': COLLAR_V_DEEPER, 'lowest_y': float(new_y.min()), 'half_width_m': float(np.abs(CQ2[:, 2] - cz).max()),
                  'front_tip_down_over_height': float((TOP_Y - new_y.min()) / HEIGHT),
                  'slope_deg_front_side_back': [float(np.degrees(np.arctan2(Ys[i_, 0] - Ys[i_, 30], RHOs[i_, 30] - RHOs[i_, 0]))) for i_ in (NTH // 2, NTH * 3 // 4, 0)],
                  'inner_radius_front_side_back': [float(r0[i_]) for i_ in (NTH // 2, NTH * 3 // 4, 0)], 'inner_y_front_side_back': [float(yA[i_]) for i_ in (NTH // 2, NTH * 3 // 4, 0)]}
@@ -712,7 +724,7 @@ NU, NT = 12, 26
 y0 = band_top - 0.035 * s
 headm = main & (G[:, 1] < band_top - 0.02) & (G[:, 1] > band_top - 0.24) & (np.abs(G[:, 2] - cz) < 0.30)
 head_half = float(np.abs(G[headm, 2] - cz).max())
-CUP = 0.008 * s
+CUP = 0.018 * s                                                    # each leaf swells out along its middle (T-D: every petal takes its own line of light)
 ring_z = TD_CROWN_FOOT_OVER_HEAD * head_half - CUP                 # the ring the leaves stand on: across
 ring_x = 1.10 * ring_z                                             # and front to back, a little longer, as the head is
 tip_out = 1.21 * (TD_CROWN_TOP_OVER_HEAD * head_half - ring_z)     # how far the tips stand out from the ring (the tips are points: a little is lost to their sides)
@@ -735,7 +747,7 @@ for fit_ in range(4):                                              # the ring an
             prof = (1 + 0.10 * t) * (1 - np.clip((t - LEAF_STRAIGHT_TO) / (1 - LEAF_STRAIGHT_TO), 0, 1) ** LEAF_ARCH)   # straight sides, then a pointed arch (T-D)
             phi = phi0 + u * w0 * prof / (1 + 0.30 * t ** 1.5)         # (the ring grows as it rises, so the angle shrinks)
             flare = (0.68 * t ** 1.5 + 0.32 * t ** 6) * tip_out        # the leaves lean out and the tips curl outward (metres)
-            cup = CUP * (1 - u ** 2) * prof + 0.0035 * np.exp(-((1 - np.abs(u)) / 0.10) ** 2) * (1 - t ** 8)   # cupped, with a rolled edge (T-D: a bright line along each leaf's edge; no rib)
+            cup = CUP * (1 - u ** 2) * prof + 0.0055 * np.exp(-((1 - np.abs(u)) / 0.10) ** 2) * (1 - t ** 8)   # cupped, with a rolled edge (T-D: a bright line along each leaf's edge; no rib)
             twist = 0.012 * u * (1 if k == 2 else -1) * (1 - t) if (ri == 0 and layer == 2) else 0.0   # the two at the back lie one over the other
             droop = 0.030 * s * t ** 7                                 # the curled tip turns over a little
             for side in (0, 1):
