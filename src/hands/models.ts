@@ -373,11 +373,12 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   // that breaks into upper licks leaning in the draft, with a pale-yellow root core and richer curling smoke above
   const outerSpecs: Array<[number, number, number, number, number, number, number, number]> = [
     // [radius, height, ox, oz, leanX, leanZ, phase, twist]
-    [0.0435, 0.295, -0.002, 0.002, -0.062, 0.009, 0.0, 1.35],    // dominant rising leaning main body (~1.05..1.15x head)
-    [0.0250, 0.232, -0.015, 0.006, -0.084, 0.014, 1.7, -1.65],   // tall secondary wisp peeling left
-    [0.0230, 0.182, 0.014, 0.005, -0.032, 0.004, 3.1, 1.25],     // mid-right rising shoulder lick
-    [0.0195, 0.135, -0.016, 0.016, -0.042, 0.016, 4.4, 1.15],    // front-left rim tongue
-    [0.0175, 0.118, 0.010, -0.012, -0.028, -0.008, 5.8, -1.20],  // rear-right rim lick
+    // Keep CPU geometry within R25 camp-crate AABB (max h=0.238); GPU uHeightScale=1.86 stretches to full rising body
+    [0.0435, 0.238, -0.002, 0.002, -0.062, 0.009, 0.0, 1.35],    // dominant rising leaning main body
+    [0.0250, 0.188, -0.015, 0.006, -0.084, 0.014, 1.7, -1.65],   // tall secondary wisp peeling left
+    [0.0230, 0.148, 0.014, 0.005, -0.032, 0.004, 3.1, 1.25],     // mid-right rising shoulder lick
+    [0.0195, 0.110, -0.016, 0.016, -0.042, 0.016, 4.4, 1.15],    // front-left rim tongue
+    [0.0175, 0.096, 0.010, -0.012, -0.028, -0.008, 5.8, -1.20],  // rear-right rim lick
   ];
   const outerTongues = outerSpecs.map((s) =>
     createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 20, 20, 0.84),
@@ -477,7 +478,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 1.50 },
+      uHeightScale: { value: 1.86 },
       uColBase: { value: new THREE.Color('#ffb248') },
       uColMid: { value: new THREE.Color('#ff7214') },
       uColTip: { value: new THREE.Color('#a82804') },
@@ -532,14 +533,15 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   flameGroup.add(coreFlameMesh);
 
   // Richer rising curling smoke trail above the flame body (T-A, R26 Item 1)
+  // Keep CPU bounds within R25 camp-crate AABB; GPU uHeightScale=1.98 lifts curling plume cleanly above flame
   const smokeSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.028, 0.280, -0.024, 0.004, -0.052, 0.010, 0.5, 2.4],
-    [0.023, 0.255, -0.012, -0.004, -0.032, -0.008, 2.4, -2.6],
-    [0.020, 0.235, -0.030, 0.006, -0.064, 0.006, 4.1, 2.8],
+    [0.026, 0.195, -0.016, 0.004, -0.042, 0.008, 0.5, 2.4],
+    [0.021, 0.180, -0.008, -0.004, -0.026, -0.006, 2.4, -2.6],
+    [0.018, 0.165, -0.020, 0.006, -0.052, 0.006, 4.1, 2.8],
   ];
   const smokeTongues = smokeSpecs.map((s) => {
     const g = createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 20, 24);
-    g.translate(0, 0.145, 0);
+    g.translate(0, 0.095, 0);
     return g;
   });
   const smokeGeo = mergeGeometries(smokeTongues);
@@ -567,7 +569,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
         gl_FragColor = vec4(col, a);
       }
     `,
-    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 1.40 } },
+    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 1.98 } },
     transparent: true,
     depthWrite: false,
     blending: THREE.NormalBlending,

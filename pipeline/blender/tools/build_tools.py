@@ -775,12 +775,12 @@ def make_dark_cord_mat(name="mat_dark_cord"):
     nt.links.new(wave_d.outputs["Fac"], mix_h.inputs["A"])
     nt.links.new(grime.outputs["Fac"], mix_h.inputs["B"])
 
-    # Dark brown-black tarred fibrous cord (T-B: L* med ~8, C* med ~2-3, NEVER tan hose!)
+    # Dark weathered tarred hemp cord (R26 Item 5: legible fibrous cord crests & deep dark crevices, never Vantablack!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.20
-    ramp.color_ramp.elements[0].color = (0.0045, 0.0038, 0.0032, 1.0)
-    ramp.color_ramp.elements[1].position = 0.85
-    ramp.color_ramp.elements[1].color = (0.0145, 0.0115, 0.0088, 1.0)
+    ramp.color_ramp.elements[0].color = (0.0085, 0.0070, 0.0058, 1.0)
+    ramp.color_ramp.elements[1].position = 0.82
+    ramp.color_ramp.elements[1].color = (0.0340, 0.0265, 0.0195, 1.0)
     nt.links.new(mix_h.outputs["Result"], ramp.inputs["Fac"])
 
     # Darker hand-grease & sweat patina in the central grip zone (Z in -0.055..+0.035)
@@ -1618,8 +1618,8 @@ def build_prybar_mesh():
             rivet_m = Matrix.Translation((sx_dir * 0.0072, ry, 0.114)) @ Matrix.Diagonal((0.45, 1.0, 1.0, 1.0))
             add_uv_sphere(bm, 0.0040, 12, 8, rivet_m, mat_idx=4)
 
-    # 4. Dark charcoal-soot tightly-wound helical twisted cord grip wrap (Z = -0.092 to +0.072, 40 helical turns, T-B!)
-    n_turns = 40
+    # 4. Dark charcoal-soot tightly-wound helical twisted cord grip wrap (Z = -0.092 to +0.072, 30 chunkier legible helical turns, R26 Item 5)
+    n_turns = 30
     n_c_sides = 14
     z_start, z_end = -0.092, 0.072
     dz = (z_end - z_start) / float(n_turns)
@@ -1628,15 +1628,15 @@ def build_prybar_mesh():
     cord_rings.append([bm.verts.new((math.cos(s / n_c_sides * math.pi * 2.0) * 0.0110, math.sin(s / n_c_sides * math.pi * 2.0) * 0.0110, z_start - 0.0020)) for s in range(n_c_sides)])
     for i in range(n_turns):
         t_mid = (i + 0.5) / float(n_turns)
-        # Organic hand-wound hemp cord turns with true helical progression (matching T-B, keeping Ø ~2.58-2.64cm for R23 fist contact)
-        end_tuck = 0.00032 if (i < 2 or i >= n_turns - 2) else 0.0
-        r_jitter = 0.00022 * math.sin(i * 2.1 + 0.3) + 0.00014 * math.cos(i * 4.3 + 1.1)
+        # Organic hand-wound hemp cord turns with true helical progression (matching T-B, keeping Ø ~2.58-2.66cm for R23 fist contact)
+        end_tuck = 0.00038 if (i < 2 or i >= n_turns - 2) else 0.0
+        r_jitter = 0.00024 * math.sin(i * 2.1 + 0.3) + 0.00016 * math.cos(i * 4.3 + 1.1)
         r_base = 0.0127 + 0.00038 * math.sin(t_mid * math.pi) + r_jitter + end_tuck
-        z_jitter = 0.00022 * math.sin(i * 2.7 + 0.5)
-        tilt_z = 0.00042 * math.sin(i * 1.5 + 0.8)
+        z_jitter = 0.00024 * math.sin(i * 2.7 + 0.5)
+        tilt_z = 0.00048 * math.sin(i * 1.5 + 0.8)
         z0 = z_start + i * dz + z_jitter
-        # Deeper rounded valley & crest per turn with helical pitch slant
-        for sub_r, sub_z in ((-0.00052, 0.0), (0.00044, dz * 0.50)):
+        # Deeper rounded valley & crest per turn with helical pitch slant so individual cord strands read clearly
+        for sub_r, sub_z in ((-0.00085, 0.0), (0.00068, dz * 0.50)):
             ring = []
             for s in range(n_c_sides):
                 frac = s / float(n_c_sides)

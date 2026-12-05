@@ -50,11 +50,11 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.0, 0.30, 0.85, 0.50, 0.45],
   },
   prybar: {
-    // Round 23 solved closed-fist contact curls around 2.58 cm prybar cord grip (all 4 fingers + thumb closed cleanly, zero bend pinching)
-    f01: [0.90, 0.98, 0.95, 0.90],
-    f02: [1.14, 1.22, 1.12, 1.02],
-    f03: [0.82, 1.08, 0.96, 0.78],
-    thumb: [-0.22, 0.24, 0.86, 0.34, 0.38],
+    // Round 26: relaxed proximal curl so fingers read natural adult length wrapping the prybar cord (not short/thick stubs)
+    f01: [0.64, 0.72, 0.68, 0.62],
+    f02: [1.04, 1.10, 1.02, 0.94],
+    f03: [0.86, 0.96, 0.88, 0.78],
+    thumb: [-0.20, 0.24, 0.82, 0.32, 0.36],
   },
   disc: {
     f01: [0.46, 0.52, 0.56, 0.62],
@@ -135,28 +135,27 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Neutral warm-stone tint so the painted anatomical tone map (redder knuckles/fingertips, paler nails,
-        // cooler subcutaneous mottling, darker joint creases) reads under #ff9838 firelight instead of one flat orange
-        color: new THREE.Color('#aa9b90'),
+        // Weathered sun-baked desert-explorer olive-tan tint (R26 Item 3: kills pale pink rubber-glove read)
+        color: new THREE.Color('#9c8468'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.15, 1.15),
+        normalScale: new THREE.Vector2(1.65, 1.65),
         aoMap: orm,
-        aoMapIntensity: 1.35,
+        aoMapIntensity: 1.65,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.62,
+        specularIntensity: 0.48,
         envMapIntensity: 0.24,
-        sheen: 0.16,
-        sheenRoughness: 0.62,
-        sheenColor: new THREE.Color('#f0d8c8'),
+        sheen: 0.04,
+        sheenRoughness: 0.78,
+        sheenColor: new THREE.Color('#b89672'),
       });
-      // held beside the flame: natural highlight roll-off (0.58) & moderated chroma (0.64) with soft dark-side falloff
-      applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.64);
+      // held beside the flame: keep ruled knee ceiling (0.58) & share (0.16); warmer skin chroma (0.78) kills rubber-pink
+      applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.78);
 
-      // Dusty, worn uneven-weave canvas sleeve cuff with dirt at cuffs/folds & stitched hem (R19 item 2)
+      // Dusty, worn uneven-weave canvas sleeve cuff with dirt at cuffs/folds & stitched hem (R26 Item 3: warm worn khaki-olive, never flat grey!)
       const canvasTex = createCanvasCuffTextures(20261205, 256);
       for (const t of [canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap]) {
         if (t) {
@@ -172,33 +171,33 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       }
       const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
-        // Worn khaki / dull olive canvas under #ff9838: lit-side median L* 18..32 (< skin), C* 8..20, bold >=8 L* wrist folds
-        color: new THREE.Color('#9a9474'),
+        // Worn desert khaki-olive canvas under #ff9838 with bold weave & deep wrist folds (not flat grey!)
+        color: new THREE.Color('#a89368'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(1.85, 1.85),
+        normalScale: new THREE.Vector2(2.40, 2.40),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.96,
         metalness: 0.0,
         specularIntensity: 0.05,
-        envMapIntensity: 0.22,
+        envMapIntensity: 0.24,
       });
-      applyNearLightKnee(canvasCuffMaterial, 0.26, 0.34, 'hand', 0.42);
+      applyNearLightKnee(canvasCuffMaterial, 0.26, 0.34, 'hand', 0.78);
 
       // Same-cloth stitched cuff hem band at the wrist (matches sleeve canvas with crisp stitch seam)
       const leatherCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_leather_pbr',
-        color: new THREE.Color('#888266'),
+        color: new THREE.Color('#96825c'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(1.45, 1.45),
+        normalScale: new THREE.Vector2(1.90, 1.90),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.96,
         metalness: 0.0,
         specularIntensity: 0.05,
-        envMapIntensity: 0.22,
+        envMapIntensity: 0.24,
       });
-      applyNearLightKnee(leatherCuffMaterial, 0.26, 0.34, 'hand', 0.42);
+      applyNearLightKnee(leatherCuffMaterial, 0.26, 0.34, 'hand', 0.78);
 
       const extraTextures: THREE.Texture[] = [
         canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap,
