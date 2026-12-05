@@ -404,15 +404,15 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     vor.inputs["Scale"].default_value = 84.0
     nt.links.new(pos, vor.inputs["Vector"])
 
-    # Dark charcoal-brown hammered forged iron straps with warm rust scale (T-A: NEVER pale grey-green plastic lattice!)
+    # Dark hammered forged iron straps matching T-A (target med L* ~20.7, C* ~6.3, hue ~60 deg — neutral dark iron with subtle rust, NEVER rusty orange or pale grey!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.18
-    ramp.color_ramp.elements[0].color = (min(1.0, 0.015 * gain), min(1.0, 0.013 * gain), min(1.0, 0.012 * gain), 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.036 * gain), min(1.0, 0.033 * gain), min(1.0, 0.030 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (min(1.0, 0.052 * gain), min(1.0, 0.045 * gain), min(1.0, 0.040 * gain), 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.125 * gain), min(1.0, 0.114 * gain), min(1.0, 0.104 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
-    # Warm burnt-sienna rust oxide patches across hammered edges & crevices (T-A dark rusty iron!)
+    # Subtle burnt-umber rust oxide strictly in crevices (kept restrained so straps stay dark iron C* ~6-9, not orange!)
     rust_n = nt.nodes.new("ShaderNodeTexNoise")
     rust_n.inputs["Scale"].default_value = 34.0
     rust_n.inputs["Detail"].default_value = 9.0
@@ -420,43 +420,43 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     nt.links.new(pos, rust_n.inputs["Vector"])
 
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.40
+    edge_ramp.color_ramp.elements[0].position = 0.56
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.72
-    edge_ramp.color_ramp.elements[1].color = (0.68, 0.68, 0.68, 1.0)
+    edge_ramp.color_ramp.elements[1].position = 0.82
+    edge_ramp.color_ramp.elements[1].color = (0.28, 0.28, 0.28, 1.0)
     nt.links.new(rust_n.outputs["Fac"], edge_ramp.inputs["Fac"])
 
-    # Rich dark burnt-sienna rust oxide patches
+    # Restrained dark rust-brown oxide
     mix_rust = nt.nodes.new("ShaderNodeMix")
     mix_rust.data_type = "RGBA"
-    mix_rust.inputs["B"].default_value = (min(1.0, 0.145 * gain), min(1.0, 0.048 * gain), min(1.0, 0.018 * gain), 1.0)
+    mix_rust.inputs["B"].default_value = (min(1.0, 0.095 * gain), min(1.0, 0.044 * gain), min(1.0, 0.022 * gain), 1.0)
     nt.links.new(edge_ramp.outputs["Color"], mix_rust.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_rust.inputs["A"])
     nt.links.new(mix_rust.outputs["Result"], bsdf.inputs["Base Color"])
 
-    # Hammered forged iron = 0.78 metallic; matte rust oxide = 0.0
+    # Hammered forged iron = 0.84 metallic; matte rust oxide = 0.0
     met_mix = nt.nodes.new("ShaderNodeMix")
     met_mix.data_type = "FLOAT"
-    met_mix.inputs["A"].default_value = 0.78
+    met_mix.inputs["A"].default_value = 0.84
     met_mix.inputs["B"].default_value = 0.0
     nt.links.new(edge_ramp.outputs["Color"], met_mix.inputs["Factor"])
     nt.links.new(met_mix.outputs["Result"], bsdf.inputs["Metallic"])
 
     r_base = nt.nodes.new("ShaderNodeMapRange")
-    r_base.inputs["To Min"].default_value = 0.46
-    r_base.inputs["To Max"].default_value = 0.68
+    r_base.inputs["To Min"].default_value = 0.36
+    r_base.inputs["To Max"].default_value = 0.58
     nt.links.new(noise.outputs["Fac"], r_base.inputs["Value"])
 
     r_mix = nt.nodes.new("ShaderNodeMix")
     r_mix.data_type = "FLOAT"
-    r_mix.inputs["B"].default_value = 0.88
+    r_mix.inputs["B"].default_value = 0.86
     nt.links.new(edge_ramp.outputs["Color"], r_mix.inputs["Factor"])
     nt.links.new(r_base.outputs["Result"], r_mix.inputs["A"])
     nt.links.new(r_mix.outputs["Result"], bsdf.inputs["Roughness"])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.50
-    bump.inputs["Distance"].default_value = 0.0012
+    bump.inputs["Strength"].default_value = 0.58
+    bump.inputs["Distance"].default_value = 0.0014
     nt.links.new(vor.outputs["Distance"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
@@ -510,14 +510,14 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     nt.links.new(mix_w.outputs["Result"], mix_tex.inputs["A"])
     nt.links.new(stain.outputs["Fac"], mix_tex.inputs["B"])
 
-    # Warm soot-stained tan burlap cloth (T-A: warm dirty tan/khaki hue ~65 deg, C* ~18, heavily soot-charred toward top!)
+    # Warm soot-stained tan burlap cloth (T-A: warm dusty tan hue ~64-66 deg, L* ~35, C* ~18, ZERO olive/grey-green cast!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.24
-    ramp.color_ramp.elements[0].color = (0.105, 0.082, 0.048, 1.0)
-    e_mid = ramp.color_ramp.elements.new(0.54)
-    e_mid.color = (0.235, 0.180, 0.105, 1.0)
+    ramp.color_ramp.elements[0].position = 0.22
+    ramp.color_ramp.elements[0].color = (0.185, 0.124, 0.072, 1.0)
+    e_mid = ramp.color_ramp.elements.new(0.52)
+    e_mid.color = (0.375, 0.258, 0.148, 1.0)
     ramp.color_ramp.elements[2].position = 0.84
-    ramp.color_ramp.elements[2].color = (0.360, 0.275, 0.160, 1.0)
+    ramp.color_ramp.elements[2].color = (0.540, 0.378, 0.220, 1.0)
     nt.links.new(mix_tex.outputs["Result"], ramp.inputs["Fac"])
 
     # Strong AO darkening where stuffed burlap creases tuck under dark iron straps & folds
@@ -528,26 +528,26 @@ def make_resin_linen_mat(name="mat_resin_linen"):
     mix_ao = nt.nodes.new("ShaderNodeMix")
     mix_ao.data_type = "RGBA"
     mix_ao.blend_type = "MULTIPLY"
-    mix_ao.inputs["Factor"].default_value = 0.82
+    mix_ao.inputs["Factor"].default_value = 0.84
     nt.links.new(ramp.outputs["Color"], mix_ao.inputs["A"])
     nt.links.new(ao.outputs["Color"], mix_ao.inputs["B"])
 
-    # Heavy ragged oil-soot & charring creeping down the upper third toward the burning mouth (Z in 0.192..0.268, T-A!)
+    # Heavy ragged oil-soot & charring creeping unevenly down the upper half toward the burning mouth (Z in 0.182..0.262, T-A!)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
     char_off = nt.nodes.new("ShaderNodeMath")
     char_off.operation = "MULTIPLY"
-    char_off.inputs[1].default_value = 0.036
+    char_off.inputs[1].default_value = 0.048
     nt.links.new(stain.outputs["Fac"], char_off.inputs[0])
     z_pert = nt.nodes.new("ShaderNodeMath")
     z_pert.operation = "ADD"
     nt.links.new(sep.outputs["Z"], z_pert.inputs[0])
     nt.links.new(char_off.outputs["Value"], z_pert.inputs[1])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.192
-    mr.inputs["From Max"].default_value = 0.264
+    mr.inputs["From Min"].default_value = 0.182
+    mr.inputs["From Max"].default_value = 0.260
     mr.inputs["To Min"].default_value = 0.0
-    mr.inputs["To Max"].default_value = 0.95
+    mr.inputs["To Max"].default_value = 0.96
     mr.clamp = True
     nt.links.new(z_pert.outputs["Value"], mr.inputs["Value"])
 
@@ -669,35 +669,35 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     nt.links.new(mix_rust.outputs["Result"], mix_edge.inputs["A"])
     nt.links.new(mix_edge.outputs["Result"], bsdf.inputs["Base Color"])
 
-    # Dark forged iron = 0.52 metallic; rust = 0.0; scraped bare steel = 0.78
+    # Dark forged iron = 0.30 metallic (matte mill-scale kills broad pale specular plate on gooseneck!); rust = 0.0; scraped bare steel = 0.72
     met_scale = nt.nodes.new("ShaderNodeMix")
     met_scale.data_type = "FLOAT"
-    met_scale.inputs["A"].default_value = 0.52
+    met_scale.inputs["A"].default_value = 0.30
     met_scale.inputs["B"].default_value = 0.0
     nt.links.new(rust_ramp.outputs["Color"], met_scale.inputs["Factor"])
 
     met_final = nt.nodes.new("ShaderNodeMix")
     met_final.data_type = "FLOAT"
-    met_final.inputs["B"].default_value = 0.78
+    met_final.inputs["B"].default_value = 0.72
     nt.links.new(edge_ramp.outputs["Color"], met_final.inputs["Factor"])
     nt.links.new(met_scale.outputs["Result"], met_final.inputs["A"])
     nt.links.new(met_final.outputs["Result"], bsdf.inputs["Metallic"])
 
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.54
-    r_map.inputs["To Max"].default_value = 0.78
+    r_map.inputs["To Min"].default_value = 0.72
+    r_map.inputs["To Max"].default_value = 0.90
     nt.links.new(rust_noise.outputs["Fac"], r_map.inputs["Value"])
 
     r_final = nt.nodes.new("ShaderNodeMix")
     r_final.data_type = "FLOAT"
-    r_final.inputs["B"].default_value = 0.30
+    r_final.inputs["B"].default_value = 0.38
     nt.links.new(edge_ramp.outputs["Color"], r_final.inputs["Factor"])
     nt.links.new(r_map.outputs["Result"], r_final.inputs["A"])
     nt.links.new(r_final.outputs["Result"], bsdf.inputs["Roughness"])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.78
-    bump.inputs["Distance"].default_value = 0.0024
+    bump.inputs["Strength"].default_value = 0.88
+    bump.inputs["Distance"].default_value = 0.0028
     nt.links.new(vor.outputs["Distance"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
@@ -719,18 +719,18 @@ def make_worn_metal_edge_mat(name="mat_worn_steel_edge"):
     noise.inputs["Roughness"].default_value = 0.65
     nt.links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
 
-    # Crisp scraped bare-steel wear edge strictly along outer bevel & claw tips (T-B: metallic sheen, never pale grey plastic!)
+    # Crisp scraped bare-steel wear edge strictly along claw tine bevel tips (T-B: dark metallic edge, NEVER a pale flat plate!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.28
-    ramp.color_ramp.elements[0].color = (0.12, 0.115, 0.11, 1.0)
+    ramp.color_ramp.elements[0].color = (0.065, 0.062, 0.060, 1.0)
     e_mid = ramp.color_ramp.elements.new(0.58)
-    e_mid.color = (0.24, 0.23, 0.22, 1.0)
+    e_mid.color = (0.145, 0.140, 0.135, 1.0)
     ramp.color_ramp.elements[2].position = 0.84
-    ramp.color_ramp.elements[2].color = (0.38, 0.365, 0.35, 1.0)
+    ramp.color_ramp.elements[2].color = (0.240, 0.232, 0.224, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.86
+    bsdf.inputs["Metallic"].default_value = 0.84
 
     r_map = nt.nodes.new("ShaderNodeMapRange")
     r_map.inputs["From Min"].default_value = 0.28
@@ -1024,11 +1024,11 @@ def build_torch_mesh():
     # Material indices:
     # 0 = charred_wood, 1 = leather, 2 = aged_brass, 3 = resin_linen, 4 = forged_iron, 5 = cord
 
-    # 1. Smooth hand-turned charred wooden shaft (Z = -0.168 to +0.142, Ø ~3.5-3.9 cm) — ZERO flutes (T-A)
+    # 1. Longer hand-turned dark charred wooden shaft (Z = -0.195 to +0.142, Ø ~3.5-3.9 cm) — generous dark wood above & below grip (T-A)
     shaft_profile = [
-        (0.0142, -0.168),
-        (0.0158, -0.158),
-        (0.0166, -0.110),
+        (0.0138, -0.195),
+        (0.0156, -0.184),
+        (0.0166, -0.125),
         (0.0174, -0.050),
         (0.0180, 0.015),
         (0.0186, 0.075),
@@ -1037,8 +1037,8 @@ def build_torch_mesh():
     ]
     add_lathe(bm, shaft_profile, sides=18, axis="Z", cap_start=True, cap_end=True, mat_idx=0)
 
-    # 2. Dark red-brown leather grip wrapped in a tight SPIRAL with subtle creases (T-A, extends cleanly above index finger to Z=0.066)
-    z_g0, z_g1 = -0.072, 0.066
+    # 2. Dark red-brown leather grip wrapped in a tight SPIRAL with subtle creases (T-A, ends at Z=0.048 so 9cm of dark wood shows clearly above hand!)
+    z_g0, z_g1 = -0.074, 0.048
     n_g_rings = 20
     n_g_sides = 14
     g_rings = []
@@ -1068,11 +1068,11 @@ def build_torch_mesh():
     bm.faces.new(list(reversed(g_rings[0]))).material_index = 1
     bm.faces.new(g_rings[-1]).material_index = 1
 
-    # Camera-facing stitched leather seams (above index finger Z=0.026..0.064 AND below pinky Z=-0.068..-0.048, R23 Step D)
+    # Camera-facing stitched leather seams (above index finger Z=0.018..0.046 AND below pinky Z=-0.072..-0.048, T-A!)
     short_seams = [
         # (angle_deg, z_start, n_stitches, step_z)
-        (-84.0, 0.026, 8, 0.0048),   # camera-facing upper seam cleanly visible above left index finger
-        (-96.0, -0.068, 4, 0.0048),  # lower seam visible below pinky
+        (-84.0, 0.018, 6, 0.0046),   # camera-facing upper seam cleanly visible above left index finger
+        (-96.0, -0.072, 5, 0.0048),  # lower seam visible below pinky
     ]
     for seam_deg, sz0, n_st, dz_st in short_seams:
         seam_rot = Matrix.Rotation(math.radians(seam_deg), 4, "Z")
@@ -1081,11 +1081,11 @@ def build_torch_mesh():
             rot_a = Matrix.Rotation(math.radians(28), 4, "X")
             rot_b = Matrix.Rotation(math.radians(-28), 4, "X")
             # Readable waxed-linen cross/whip stitches (mat_idx=6) seated proud of the leather wrap
-            add_box(bm, (0.0014, 0.0056, 0.0014), seam_rot @ Matrix.Translation((0.0203, 0.0, sz)) @ rot_a, mat_idx=6)
-            add_box(bm, (0.0014, 0.0056, 0.0014), seam_rot @ Matrix.Translation((0.0203, 0.0, sz + dz_st * 0.48)) @ rot_b, mat_idx=6)
+            add_box(bm, (0.0016, 0.0062, 0.0016), seam_rot @ Matrix.Translation((0.0204, 0.0, sz)) @ rot_a, mat_idx=6)
+            add_box(bm, (0.0016, 0.0062, 0.0016), seam_rot @ Matrix.Translation((0.0204, 0.0, sz + dz_st * 0.48)) @ rot_b, mat_idx=6)
 
-    # A few uneven turns of warm tan hemp twine right before the lower brass ring (Z = -0.088..-0.072, T-A, mat_idx=5)
-    for ti, cz in enumerate((-0.0865, -0.0830, -0.0794, -0.0758, -0.0724)):
+    # A few uneven turns of warm tan hemp twine right before the lower brass ring (Z = -0.090..-0.074, T-A, mat_idx=5)
+    for ti, cz in enumerate((-0.0885, -0.0850, -0.0814, -0.0778, -0.0744)):
         tw_pts = []
         n_tw = 12
         for k in range(n_tw):
@@ -1096,8 +1096,8 @@ def build_torch_mesh():
         tw_pts.append(tw_pts[0])
         add_lofted_tube(bm, tw_pts, [0.00155] * len(tw_pts), sides=4, mat_idx=5)
 
-    # 3. SHORT aged-brass collar ring right under the head (Z = 0.136..0.157, h=2.1 cm = 0.57x shaft_w, T-A!)
-    #    + compact darker rolled rim right under the cage base (Z = 0.156..0.165)
+    # 3. Aged-brass collar ring right under the head (Z = 0.136..0.157, T-A!)
+    #    + burnished aged-brass rolled rim right under the cage base (Z = 0.156..0.167, mat_idx=2)
     ferrule_band_profile = [
         (0.0192, 0.136),
         (0.0226, 0.138),  # crisp stepped lower collar edge over dark charred wood
@@ -1106,105 +1106,80 @@ def build_torch_mesh():
         (0.0260, 0.157),  # seat under rolled rim
     ]
     add_lathe(bm, ferrule_band_profile, sides=18, axis="Z", cap_start=True, cap_end=True, mat_idx=2)
-    # Compact darker rolled collar rim (mat_idx=7) directly beneath iron cage neck
+    # Rolled aged-brass collar rim (mat_idx=2) directly beneath iron cage neck
     ferrule_rim_profile = [
         (0.0256, 0.156),
         (0.0294, 0.159),
-        (0.0308, 0.162),  # rolled rim crest
+        (0.0308, 0.162),  # rolled brass rim crest
         (0.0294, 0.165),
         (0.0260, 0.167),
     ]
-    add_lathe(bm, ferrule_rim_profile, sides=18, axis="Z", cap_start=True, cap_end=True, mat_idx=7)
+    add_lathe(bm, ferrule_rim_profile, sides=18, axis="Z", cap_start=True, cap_end=True, mat_idx=2)
     for i in range(6):
         a = (i / 6.0) * math.pi * 2.0 + math.pi / 6.0
-        m = Matrix.Translation((math.cos(a) * 0.0238, math.sin(a) * 0.0238, 0.146))
-        add_uv_sphere(bm, 0.0019, 6, 4, m, mat_idx=2)
+        m = Matrix.Translation((math.cos(a) * 0.0242, math.sin(a) * 0.0242, 0.146))
+        add_uv_sphere(bm, 0.0021, 6, 4, m, mat_idx=2)
 
-    # Lower brass band below cord lashing (Z = -0.102..-0.088) + 6 small rivets (T-A)
+    # Lower brass band below cord lashing (Z = -0.106..-0.090) + 6 prominent brass rivets (T-A)
     butt_band_profile = [
-        (0.0166, -0.102),
-        (0.0184, -0.099),
-        (0.0185, -0.090),
-        (0.0172, -0.087),
+        (0.0166, -0.106),
+        (0.0188, -0.103),
+        (0.0189, -0.092),
+        (0.0172, -0.089),
     ]
     add_lathe(bm, butt_band_profile, sides=18, axis="Z", cap_start=True, cap_end=True, mat_idx=2)
     for i in range(6):
         a = (i / 6.0) * math.pi * 2.0
-        m = Matrix.Translation((math.cos(a) * 0.0187, math.sin(a) * 0.0187, -0.095))
-        add_uv_sphere(bm, 0.0014, 6, 4, m, mat_idx=2)
+        m = Matrix.Translation((math.cos(a) * 0.0191, math.sin(a) * 0.0191, -0.097))
+        add_uv_sphere(bm, 0.0017, 6, 4, m, mat_idx=2)
 
-    # POMMEL (T-A): DARK CHARRED WOODEN END (NO gold cap!) + small brass eye post + brass ring + flat leather thong
+    # POMMEL (T-A): Longer dark charred wooden end + brass eye post + prominent brass ring + hanging flat leather thong loop
     wood_end_profile = [
-        (0.0060, -0.174),
-        (0.0128, -0.171),
-        (0.0158, -0.165),
-        (0.0162, -0.156),
+        (0.0062, -0.202),
+        (0.0130, -0.198),
+        (0.0158, -0.190),
+        (0.0162, -0.180),
     ]
     add_lathe(bm, wood_end_profile, sides=16, axis="Z", cap_start=True, cap_end=True, mat_idx=0)
-    # Small brass eye screw mounted into the charred wooden butt (T-A)
-    add_lathe(bm, [(0.0044, -0.172), (0.0032, -0.178)], sides=10, axis="Z", mat_idx=2)
+    # Brass eye screw mounted into the charred wooden butt (T-A)
+    add_lathe(bm, [(0.0046, -0.200), (0.0034, -0.207)], sides=10, axis="Z", mat_idx=2)
     add_torus(
         bm,
-        0.0036,
-        0.0012,
+        0.0040,
+        0.0013,
         10,
         6,
-        Matrix.Translation((0, 0, -0.181)) @ Matrix.Rotation(math.pi / 2.0, 4, "Y"),
+        Matrix.Translation((0, 0, -0.210)) @ Matrix.Rotation(math.pi / 2.0, 4, "Y"),
         mat_idx=2,
     )
-    # Aged brass ring hanging from the brass eye (T-A)
+    # Prominent aged brass pommel ring hanging from the brass eye (T-A)
     add_torus(
         bm,
-        0.0112,
-        0.0020,
+        0.0128,
+        0.0023,
         16,
         6,
-        Matrix.Translation((0, 0, -0.193)) @ Matrix.Rotation(math.pi / 2.0, 4, "X"),
+        Matrix.Translation((0, 0, -0.224)) @ Matrix.Rotation(math.pi / 2.0, 4, "X"),
         mat_idx=2,
     )
-    # Flat dark brown leather thong lying on the stone in a loose folded loop (T-A, NEVER a stiff hoop in mid-air!)
-    # Express control points in sheet-resting world space (Y=0 is flagstone top) then invert sheetScene pivot Rz(1.24), Ry(0.14), Rx(0.03)
-    # Pivot in sheetScene: pos=(0.045, 0.088, 0.012), Three.js default Euler 'XYZ' = Rx @ Ry @ Rz!
-    # Using exact inverse of pivot world transform so strap rests naturally on the flagstones right below the brass ring:
-    _r_sheet = (
-        Matrix.Rotation(0.03, 4, "X")
-        @ Matrix.Rotation(0.14, 4, "Y")
-        @ Matrix.Rotation(1.24, 4, "Z")
-    )
-    _p_sheet = Vector((0.045, 0.088, 0.012))
-    _r_sheet_inv = _r_sheet.inverted()
-
-    def _sheet_world_to_blender(xw: float, yw: float, zw: float) -> Vector:
-        # Three.js world -> Three.js local
-        loc_three = _r_sheet_inv @ (Vector((xw, yw, zw)) - _p_sheet)
-        # Three.js local (x, y, z) -> Blender local (x, -z, y)
-        return Vector((loc_three.x, -loc_three.z, loc_three.y))
-
-    # Loose folded flat leather strap: loops DIRECTLY through the brass ring (~0.228, 0.016, 0.008),
-    # drapes onto the flagstones (yw=0.007..0.011), sweeps forward-right, and folds softly back to the left (T-A!)
-    thong_world_ctrl = [
-        (0.224, 0.021, 0.004),  # threaded directly inside brass ring
-        (0.236, 0.014, 0.010),  # exiting brass ring downward
-        (0.256, 0.008, 0.022),  # touching down on flagstone
-        (0.272, 0.007, 0.044),  # sweeping forward-right on stone
-        (0.262, 0.007, 0.068),  # curving forward
-        (0.232, 0.007, 0.078),  # sweeping left across flagstones
-        (0.198, 0.007, 0.072),  # far-left bend of loose loop
-        (0.190, 0.011, 0.056),  # soft return fold lifting slightly
-        (0.212, 0.009, 0.046),  # folded inner return running parallel
-        (0.242, 0.009, 0.036),  # returning toward ring
-        (0.248, 0.012, 0.020),  # lifting cleanly to brass ring
-        (0.231, 0.016, 0.009),  # underside pass directly into brass ring
+    # Natural downward-draping flat leather thong loop threaded through the brass pommel ring (visible in held view!)
+    thong_ctrl = [
+        Vector((0.0, 0.002, -0.233)),
+        Vector((0.006, 0.005, -0.248)),
+        Vector((0.012, 0.008, -0.272)),
+        Vector((0.010, 0.004, -0.296)),
+        Vector((0.001, -0.003, -0.305)),
+        Vector((-0.009, -0.006, -0.294)),
+        Vector((-0.011, -0.004, -0.268)),
+        Vector((-0.005, -0.002, -0.246)),
     ]
-    # Catmull-Rom smooth interpolation for silky flat ribbon
-    thong_bl_ctrl = [_sheet_world_to_blender(*pt) for pt in thong_world_ctrl]
     lanyard_pts = []
-    n_ctrl = len(thong_bl_ctrl)
+    n_ctrl = len(thong_ctrl)
     for ci in range(n_ctrl):
-        p0 = thong_bl_ctrl[(ci - 1) % n_ctrl]
-        p1 = thong_bl_ctrl[ci]
-        p2 = thong_bl_ctrl[(ci + 1) % n_ctrl]
-        p3 = thong_bl_ctrl[(ci + 2) % n_ctrl]
+        p0 = thong_ctrl[(ci - 1) % n_ctrl]
+        p1 = thong_ctrl[ci]
+        p2 = thong_ctrl[(ci + 1) % n_ctrl]
+        p3 = thong_ctrl[(ci + 2) % n_ctrl]
         for sub in range(2):
             t = sub / 2.0
             t2 = t * t
@@ -1216,14 +1191,10 @@ def build_torch_mesh():
                 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3
             )
             lanyard_pts.append(pt)
-
-    # World-up vector in Blender local space so the flat strap lies wide-side horizontal on the stone
-    up_bl = _r_sheet_inv.to_3x3() @ Vector((0.0, 1.0, 0.0))
-    up_bl = Vector((up_bl.x, -up_bl.z, up_bl.y)).normalized()
-
+    up_bl = Vector((0.0, 1.0, 0.0))
     lan_rings = []
-    half_w_lan = 0.0044
-    half_t_lan = 0.00095
+    half_w_lan = 0.0046
+    half_t_lan = 0.0011
     LAN_CROSS = [
         (-1.0, -0.6), (1.0, -0.6),
         (1.0, 0.6), (-1.0, 0.6),
@@ -1280,9 +1251,9 @@ def build_torch_mesh():
                 if dz < 0.014:
                     band_pinch = max(band_pinch, 1.0 - dz / 0.014)
             between_bands = 1.0 - band_pinch
-            # Bulge between 8 vertical straps + pinch under straps (aligned with strap_count=8, T-A stuffed burlap!)
-            strap_gap = 0.5 - 0.5 * math.cos(8.0 * ang)
-            strap_pinch = max(0.0, math.cos(8.0 * ang))
+            # Bulge between 6 vertical straps + pinch under straps (aligned with strap_count=6, T-A stuffed burlap!)
+            strap_gap = 0.5 - 0.5 * math.cos(6.0 * ang)
+            strap_pinch = max(0.0, math.cos(6.0 * ang))
             # Helical coarse cloth wrap overlap + deep stuffed burlap creases
             wrap_phase = (t_h * 4.5 + ang / (math.pi * 2.0)) % 1.0
             wrap_ridge = 0.0032 * (1.0 - wrap_phase) * smoothstep_py(0.0, 0.16, wrap_phase)
@@ -1301,52 +1272,53 @@ def build_torch_mesh():
             if ri >= len(rings) - 5:
                 v.co.z += 0.0038 * math.sin(4.0 * ang + 0.6) + 0.0026 * math.cos(7.0 * ang - 0.4)
 
-    # 5. Broad flat hammered forged-iron cage bands (3 wider bands hugging the stuffed burlap, T-A)
+    # 5. Hand-forged uneven iron bands + aged-brass upper rim band (T-A: bent, riveted iron with brass rim, NEVER a neat grid!)
     band_specs = [
-        (0.174, 0.0314, 0.0124),
-        (0.214, 0.0402, 0.0128),
-        (0.256, 0.0392, 0.0112),
+        (0.174, 0.0314, 0.0124, 4),  # lower iron band
+        (0.214, 0.0402, 0.0132, 4),  # middle iron band (canted & hammered)
+        (0.257, 0.0394, 0.0084, 2),  # upper aged-brass rim band (slimmer burnished brass rim matching T-A)
     ]
-    for bi, (bz, br, bh) in enumerate(band_specs):
+    for bi, (bz, br, bh, bmat) in enumerate(band_specs):
         band_prof = [
             (br - 0.0014, bz - bh * 0.5),
-            (br + 0.0028, bz - bh * 0.5),
-            (br + 0.0028, bz + bh * 0.5),
+            (br + 0.0032, bz - bh * 0.5),
+            (br + 0.0032, bz + bh * 0.5),
             (br - 0.0014, bz + bh * 0.5),
             (br - 0.0014, bz - bh * 0.5),
         ]
-        b_rings, _ = add_lathe(bm, band_prof, sides=18, axis="Z", cap_start=False, cap_end=False, mat_idx=4)
+        b_rings, _ = add_lathe(bm, band_prof, sides=20, axis="Z", cap_start=False, cap_end=False, mat_idx=bmat)
         for ring in b_rings:
             for v in ring:
                 ang = math.atan2(v.co.y, v.co.x)
-                v.co.z += 0.0014 * math.sin(2.0 * ang + bi * 1.9) + 0.0007 * math.cos(3.0 * ang)
+                # Noticeable hand-forged tilt & hammer undulation (NOT a sterile horizontal hoop!)
+                v.co.z += 0.0032 * math.sin(ang + bi * 2.1) + 0.0016 * math.cos(2.0 * ang - bi * 1.4) + 0.0009 * math.sin(3.0 * ang)
                 r_c = math.hypot(v.co.x, v.co.y)
                 if r_c > 1e-5:
-                    s_r = (r_c + 0.0009 * math.cos(3.0 * ang - bi * 1.3)) / r_c
+                    s_r = (r_c + 0.0018 * math.cos(2.0 * ang - bi * 1.3) + 0.0010 * math.sin(3.0 * ang + bi)) / r_c
                     v.co.x *= s_r
                     v.co.y *= s_r
 
     # Loose uneven loops of thin blackened iron binding wire wound round neck & upper bundle (T-A)
     for wz, wr, tilt_deg, phase in (
-        (0.1655, 0.0290, 2.8, 0.0),
-        (0.1695, 0.0308, -3.2, 1.3),
-        (0.1735, 0.0330, 3.6, 2.5),
-        (0.1800, 0.0352, -2.4, 3.8),
-        (0.1970, 0.0384, 4.8, 0.7),
-        (0.2360, 0.0402, -3.9, 2.1),
+        (0.1655, 0.0290, 3.6, 0.0),
+        (0.1695, 0.0308, -4.4, 1.3),
+        (0.1735, 0.0330, 4.8, 2.5),
+        (0.1800, 0.0352, -3.5, 3.8),
+        (0.1970, 0.0384, 6.2, 0.7),
+        (0.2360, 0.0402, -5.2, 2.1),
     ):
         w_pts = []
         n_w = 14
         for k in range(n_w):
             a = (k / float(n_w)) * math.pi * 2.0
-            r_loc = wr + 0.0008 * math.sin(5.0 * a + phase)
-            z_loc = wz + 0.0011 * math.cos(3.0 * a + phase) + wr * math.tan(math.radians(tilt_deg)) * math.sin(a + phase * 0.3)
+            r_loc = wr + 0.0012 * math.sin(5.0 * a + phase)
+            z_loc = wz + 0.0018 * math.cos(3.0 * a + phase) + wr * math.tan(math.radians(tilt_deg)) * math.sin(a + phase * 0.3)
             w_pts.append((math.cos(a) * r_loc, math.sin(a) * r_loc, z_loc))
         w_pts.append(w_pts[0])
-        add_lofted_tube(bm, w_pts, [0.00095] * len(w_pts), sides=4, mat_idx=7)
+        add_lofted_tube(bm, w_pts, [0.00105] * len(w_pts), sides=4, mat_idx=7)
 
-    # 8 broader flat hand-forged vertical dark iron straps with flush round dome rivets (T-A, zero spiky pyramids!)
-    strap_count = 8
+    # 6 hand-forged uneven, visibly bent vertical dark iron straps with prominent domed rivets (T-A, NEVER a neat grid!)
+    strap_count = 6
     strap_profile_zr = [
         (0.166, 0.0272),
         (0.174, 0.0312),
@@ -1354,20 +1326,24 @@ def build_torch_mesh():
         (0.214, 0.0400),
         (0.235, 0.0410),
         (0.256, 0.0392),
-        (0.265, 0.0368),
+        (0.266, 0.0368),
     ]
     for i in range(strap_count):
-        # Slight hand-placed angular irregularity so cage never reads as a sterile CAD grid
-        a = (i / float(strap_count)) * math.pi * 2.0 + 0.07 * math.sin(i * 2.3)
-        ca, sa = math.cos(a), math.sin(a)
-        rad_v = Vector((ca, sa, 0.0))
-        tan_v = Vector((-sa, ca, 0.0))
+        # Deliberate hand-placed angular irregularity + per-strap lateral lean/bend so cage reads hand-forged!
+        a0 = (i / float(strap_count)) * math.pi * 2.0 + 0.14 * math.sin(i * 2.3 + 0.5)
+        lean_ang = 0.055 * math.cos(i * 1.9 + 0.4)
         st_rings = []
-        half_w = 0.0058
-        thick = 0.0029
-        for sz, sr in strap_profile_zr:
-            sr_loc = sr + 0.0008 * math.sin(i * 2.1 + sz * 28.0)
-            p_in = rad_v * (sr_loc - 0.0014) + Vector((0.0, 0.0, sz))
+        half_w = 0.0064
+        thick = 0.0034
+        for si_z, (sz, sr) in enumerate(strap_profile_zr):
+            u_z = si_z / float(len(strap_profile_zr) - 1)
+            # Organic bent-iron curvature: each strap bows slightly radially & twists tangentially along its length
+            a = a0 + lean_ang * (u_z - 0.5) + 0.045 * math.sin(u_z * math.pi * 1.8 + i * 1.7)
+            ca, sa = math.cos(a), math.sin(a)
+            rad_v = Vector((ca, sa, 0.0))
+            tan_v = Vector((-sa, ca, 0.0))
+            sr_loc = sr + 0.0024 * math.sin(i * 2.1 + u_z * math.pi * 2.2) + 0.0012 * math.cos(i * 3.4 - u_z * 4.0)
+            p_in = rad_v * (sr_loc - 0.0016) + Vector((0.0, 0.0, sz))
             p_out = rad_v * (sr_loc + thick) + Vector((0.0, 0.0, sz))
             st_rings.append([
                 bm.verts.new(p_in - tan_v * half_w),
@@ -1383,12 +1359,17 @@ def build_torch_mesh():
                 f.material_index = 4
         bm.faces.new(list(reversed(st_rings[0]))).material_index = 4
         bm.faces.new(st_rings[-1]).material_index = 4
-        for bz, br, _ in band_specs:
-            # Flush low-profile round hammered dome rivet (6x3 smooth dome flattened along radial axis, never a spiky pyramid!)
+        for bi, (bz, br, _, bmat) in enumerate(band_specs):
+            u_b = (bz - 0.166) / (0.266 - 0.166)
+            a = a0 + lean_ang * (u_b - 0.5) + 0.045 * math.sin(u_b * math.pi * 1.8 + i * 1.7)
+            ca, sa = math.cos(a), math.sin(a)
+            bz_loc = bz + 0.0032 * math.sin(a + bi * 2.1) + 0.0016 * math.cos(2.0 * a - bi * 1.4)
+            br_loc = br + 0.0024 * math.sin(i * 2.1 + u_b * math.pi * 2.2) + 0.0036
+            # Prominent hammered domed iron/brass rivet at every crossing (catches warm firelight!)
             rot_r = Matrix.Rotation(a, 4, "Z")
-            scale_r = Matrix.Diagonal((0.46, 1.0, 1.0, 1.0))
-            rm = Matrix.Translation((ca * (br + 0.0028), sa * (br + 0.0028), bz)) @ rot_r @ scale_r
-            add_uv_sphere(bm, 0.0024, 6, 3, rm, mat_idx=8)
+            scale_r = Matrix.Diagonal((0.72, 1.0, 1.0, 1.0))
+            rm = Matrix.Translation((ca * br_loc, sa * br_loc, bz_loc)) @ rot_r @ scale_r
+            add_uv_sphere(bm, 0.0029, 6, 4, rm, mat_idx=(2 if bmat == 2 else 8))
 
     mesh = bpy.data.meshes.new("hero_torch_mesh")
     bm.to_mesh(mesh)
@@ -1447,23 +1428,24 @@ def build_prybar_mesh():
     # 98 = dark forged iron on octagonal flats; 99 = worn steel strictly on narrow outer crest edge
     mat_map = [98, 98, 98, 98, 98, 98, 98]
 
-    # Bold high-resolution forged gooseneck hook (36 segments, muscular forged curve matching T-B)
+    # Bold high-resolution forged gooseneck hook (36 segments, muscular forged J-hook matching T-B — NOT a wide pale flat plate!)
     n_arc = 36
-    arc_cy = -0.031
-    arc_cz = 0.175
-    arc_ry = 0.031
-    arc_rz = 0.033
+    arc_cy = -0.032
+    arc_cz = 0.174
+    arc_ry = 0.032
+    arc_rz = 0.034
     for i in range(1, n_arc + 1):
         t = i / float(n_arc)
-        ang = t * (math.pi * 1.07)
+        ang = t * (math.pi * 1.10)
         py = arc_cy + math.cos(ang) * arc_ry
         pz = arc_cz + math.sin(ang) * arc_rz
         shaft_pts.append((0.0, py, pz))
-        taper = max(0.0, (t - 0.50) / 0.50)
-        sx.append(0.0114 + 0.0046 * (taper ** 1.05))
-        sy.append(0.0112 - 0.0052 * (taper ** 1.05))
-        # Dark forged iron across gooseneck body; narrow scraped steel only on outer crest edge (t in 0.25..0.82)
-        mat_map.append(99 if 0.25 <= t <= 0.82 else 98)
+        taper = max(0.0, (t - 0.55) / 0.45)
+        # Keep forged octagonal bar compact & stout (max width 2.64 cm, thick 1.3 cm — never a flat plate!)
+        sx.append(0.0110 + 0.0022 * (taper ** 1.10))
+        sy.append(0.0110 - 0.0044 * (taper ** 1.10))
+        # Dark forged iron across entire gooseneck body (kills broad pale plate reflection!)
+        mat_map.append(98)
 
     # Crisp 8-sided forged octagon (45-deg corners > 36-deg auto-smooth so forged flats read cleanly like T-B,
     # NEVER a smooth pale grey cylinder!)
@@ -1522,16 +1504,14 @@ def build_prybar_mesh():
 
     add_forged_oct_spine(shaft_pts, sx, sy, mat_map, nick_chisel=True)
 
-    # 2. Broad, stout beveled split forged claw prongs seamlessly continuing the gooseneck curve (T-B)
-    # Gooseneck end at t=1.0 (ang = 1.07*pi): py = -0.031 + cos(1.07*pi)*0.031 = -0.0612, pz = 0.175 + sin(1.07*pi)*0.033 = 0.1678
-    # Tangent at end points toward (-0.218, -0.976) in (Y, Z), sx = 0.0160, sy = 0.0060
+    # 2. Deeply split forged V-claw prongs continuing the gooseneck curve with a clear 6mm V-gap between tapered tines (T-B!)
     for side in (-1.0, 1.0):
         ctrl_p = [
-            (side * 0.0074, -0.0595, 0.1745, 0.0086, 0.0062),
-            (side * 0.0080, -0.0628, 0.1615, 0.0078, 0.0052),
-            (side * 0.0086, -0.0668, 0.1480, 0.0068, 0.0040),
-            (side * 0.0092, -0.0715, 0.1355, 0.0058, 0.0028),
-            (side * 0.0096, -0.0768, 0.1245, 0.0048, 0.0014),
+            (side * 0.0066, -0.0602, 0.1685, 0.0062, 0.0062),
+            (side * 0.0076, -0.0642, 0.1555, 0.0056, 0.0050),
+            (side * 0.0086, -0.0690, 0.1425, 0.0050, 0.0038),
+            (side * 0.0094, -0.0745, 0.1305, 0.0044, 0.0026),
+            (side * 0.0100, -0.0802, 0.1195, 0.0036, 0.0014),
         ]
         prong_pts, psx, psy, pm = [], [], [], []
         for ci in range(len(ctrl_p) - 1):

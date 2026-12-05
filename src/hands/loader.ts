@@ -139,9 +139,9 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         color: new THREE.Color('#9c8468'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.65, 1.65),
+        normalScale: new THREE.Vector2(1.85, 1.85),
         aoMap: orm,
-        aoMapIntensity: 1.65,
+        aoMapIntensity: 1.85,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
@@ -155,13 +155,13 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       // held beside the flame: keep ruled knee ceiling (0.58) & share (0.16); warmer skin chroma (0.78) kills rubber-pink
       applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.78);
 
-      // Dusty, worn uneven-weave canvas sleeve cuff with dirt at cuffs/folds & stitched hem (R26 Item 3: warm worn khaki-olive, never flat grey!)
+      // Tailored woven khaki-linen expedition shirt sleeve with crisp sculpted folds & rolled cuff (fine weave, never woolly!)
       const canvasTex = createCanvasCuffTextures(20261205, 256);
       for (const t of [canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap]) {
         if (t) {
           t.wrapS = THREE.RepeatWrapping;
-          t.wrapT = THREE.ClampToEdgeWrapping;
-          t.repeat.set(2, 1);
+          t.wrapT = THREE.RepeatWrapping;
+          t.repeat.set(4, 2);
           t.generateMipmaps = true;
           t.minFilter = THREE.LinearMipmapLinearFilter;
           t.magFilter = THREE.LinearFilter;
@@ -171,30 +171,29 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       }
       const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
-        // Worn desert khaki-olive canvas under #ff9838 with bold weave & deep wrist folds (not flat grey!)
-        color: new THREE.Color('#a89368'),
+        color: new THREE.Color('#a6926c'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(2.40, 2.40),
+        normalScale: new THREE.Vector2(0.85, 0.85),
         roughnessMap: canvasTex.roughnessMap,
-        roughness: 0.96,
+        roughness: 0.94,
         metalness: 0.0,
-        specularIntensity: 0.05,
+        specularIntensity: 0.06,
         envMapIntensity: 0.24,
       });
       applyNearLightKnee(canvasCuffMaterial, 0.26, 0.34, 'hand', 0.78);
 
-      // Same-cloth stitched cuff hem band at the wrist (matches sleeve canvas with crisp stitch seam)
+      // Stitched wrist cuff hem band (slightly lighter sun-faded khaki-linen edge)
       const leatherCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_leather_pbr',
-        color: new THREE.Color('#96825c'),
+        color: new THREE.Color('#b4a078'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(1.90, 1.90),
+        normalScale: new THREE.Vector2(0.75, 0.75),
         roughnessMap: canvasTex.roughnessMap,
-        roughness: 0.96,
+        roughness: 0.94,
         metalness: 0.0,
-        specularIntensity: 0.05,
+        specularIntensity: 0.06,
         envMapIntensity: 0.24,
       });
       applyNearLightKnee(leatherCuffMaterial, 0.26, 0.34, 'hand', 0.78);
