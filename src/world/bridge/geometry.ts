@@ -768,16 +768,17 @@ export function buildBridgeGeometry(
         // Height-weighted cool shadow: lower near walls & upper ceiling zone stay cooler (Top quarter C* <= 27.4, Item E),
         // while far-right fire-adjacent wall stays warmly fire-lit (Item C & F: W_far_R C* toward 45.35)
         const upperWarmMask = vy > -0.40 ? Math.max(0.70, 1.0 - Math.min(1, (vy + 0.40) / 1.4) * 0.30) : 1.0;
-        const topQuarterCool = vy > -0.10 ? Math.min(1.12, (vy + 0.10) * 0.48) : 0;
+        const topQuarterCool = vy > 0.0 ? Math.min(2.35, vy * 1.15) : 0;
         const farRightWarm = vx > 2.40 && vz < -59.0 && vy > -2.50 && vy < 0.20 ? 0.62 * Math.min(1, (-59.0 - vz) / 2.2) : 0;
+        const shadeCap = vy > 0.05 ? 2.55 : 1.68;
         const shadeCool = Math.max(
           0,
-          Math.min(1.68, Math.pow(nearT, 0.52) * 1.42 * upperWarmMask + (vy < -1.80 ? 0.42 : 0) + topQuarterCool - farRightWarm),
+          Math.min(shadeCap, Math.pow(nearT, 0.52) * 1.42 * upperWarmMask + (vy < -1.80 ? 0.42 : 0) + topQuarterCool - farRightWarm),
         );
         const inPitZone = vy < -2.65;
-        const rMul = inPitZone ? 0.02 : Math.max(0.22, 1.03 - shadeCool * 0.63);
-        const gMul = inPitZone ? 0.18 : Math.max(0.46, 0.90 - shadeCool * 0.24);
-        const bMul = inPitZone ? 1.15 : 0.84 + shadeCool * 1.54;
+        const rMul = inPitZone ? 0.02 : Math.max(0.16, 1.03 - shadeCool * 0.63);
+        const gMul = inPitZone ? 0.18 : Math.max(0.42, 0.90 - shadeCool * 0.24);
+        const bMul = inPitZone ? 1.15 : 0.84 + shadeCool * 1.72;
         colors[i * 3] = Math.min(2.95, f * rMul);
         colors[i * 3 + 1] = Math.min(2.95, f * gMul);
         colors[i * 3 + 2] = Math.min(3.15, f * bMul);
@@ -909,12 +910,12 @@ export function buildBridgeGeometry(
       const pCol = new Float32Array(pPos.count * 3);
       for (let i = 0; i < pPos.count; i++) {
         const py = pPos.getY(i);
-        // Near-black pit walls with zero warm chroma (Item D, S06: Pit_L/R_clear L* ~5, C* ~2-4)
+        // Near-black pit walls with zero warm chroma (Item D, S06: Pit_L/R_clear L* ~5.3, C* ~3.8)
         const depthT = Math.max(0, Math.min(1, (-3.55 - py) / 3.0));
-        const f = 0.04 + 0.18 * Math.pow(1.0 - depthT, 2.2);
-        pCol[i * 3] = f * 0.78;
-        pCol[i * 3 + 1] = f * 0.86;
-        pCol[i * 3 + 2] = f * 1.0;
+        const f = 0.22 + 0.30 * Math.pow(1.0 - depthT, 1.8);
+        pCol[i * 3] = f * 0.96;
+        pCol[i * 3 + 1] = f * 0.92;
+        pCol[i * 3 + 2] = f * 0.86;
       }
       geo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
     }
@@ -1037,12 +1038,12 @@ export function buildBridgeGeometry(
             ? 1.0 - 0.64 * Math.min(1, Math.abs(vx) / 2.5)
             : 1.0 - 0.20 * Math.min(1, Math.abs(vx) / 2.5)
           : 1.0;
-        const f = inGap ? 0.14 : isNear ? 1.72 * cornerDark : 0.98;
+        const f = inGap ? 0.14 : isNear ? 1.56 * cornerDark : 0.98;
         const leftCornerCool = isNear && vx < -1.2 ? 0.62 : 1.0;
         // Neutral-warm shadowed grey-brown near ledge (Item E, S06: Ledge_near L* 34.2 +-3, C* 14.4 +-4, hue 55 +-6)
-        lCol[i * 3] = f * (isNear ? 0.56 * leftCornerCool : 0.98);
-        lCol[i * 3 + 1] = f * (isNear ? 0.66 : 0.98);
-        lCol[i * 3 + 2] = f * (isNear ? 1.24 / leftCornerCool : 1.02);
+        lCol[i * 3] = f * (isNear ? 0.45 * leftCornerCool : 0.98);
+        lCol[i * 3 + 1] = f * (isNear ? 0.72 : 0.98);
+        lCol[i * 3 + 2] = f * (isNear ? 1.50 / leftCornerCool : 1.02);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
     }

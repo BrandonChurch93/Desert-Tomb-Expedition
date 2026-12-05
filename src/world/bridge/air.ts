@@ -74,14 +74,14 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       float dSun = length(vec2((vUv.x - 0.5) * 2.6, (vUv.y - 0.48) * 2.4));
       float sunClear = smoothstep(0.24, 0.66, dSun);
       float hazeShape = clamp(rayEnvelope * (0.28 + 0.72 * sunClear), 0.0, 1.0);
-      vec3 lowCol = vec3(0.98, 0.80, 0.48);
-      vec3 highCol = vec3(1.00, 0.90, 0.64);
+      vec3 lowCol = vec3(0.98, 0.76, 0.38);
+      vec3 highCol = vec3(1.00, 0.88, 0.56);
       vec3 col = mix(lowCol, highCol, smoothstep(0.14, 0.88, vUv.y));
       float softX = smoothstep(0.03, 0.32, vUv.x) * smoothstep(0.97, 0.68, vUv.x);
-      float alpha = hazeShape * softX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity * 0.88;
+      float alpha = hazeShape * softX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity * 0.96;
       if (alpha < 0.002) discard;
-      vec3 outRgb = min(col * alpha, vec3(0.41));
-      gl_FragColor = vec4(outRgb, min(alpha, 0.52));
+      vec3 outRgb = min(col * alpha, vec3(0.45));
+      gl_FragColor = vec4(outRgb, min(alpha, 0.56));
     } else if (vKind < 1.5) {
       // Kind 1: Warm radial firelight bloom around each far fire bowl lighting adjacent walls (Item C, S06)
       vec2 d = (vUv - 0.5) * 2.0;

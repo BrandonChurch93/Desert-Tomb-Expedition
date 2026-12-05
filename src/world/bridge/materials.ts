@@ -67,17 +67,17 @@ export function createBridgeMaterials(
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
     normalScale: new THREE.Vector2(0.30, 0.30),
-    color: 0x44464c,
+    color: 0x363b46,
     roughness: 0.95,
     metalness: 0.02,
     envMap,
     envMapIntensity: 0,
   });
 
-  // Unlit neutral near-black pit walls (ZERO grazing firelight specular — Item D, S06: Pit_L/R_clear L* ~5, C* ~2-4)
+  // Unlit neutral near-black pit walls (ZERO grazing firelight specular — Item D, S06: Pit_L/R_clear L* ~5.3, C* ~3.8)
   const shaftVoid = new THREE.MeshBasicMaterial({
     name: 'bridge_shaft_void',
-    color: 0x161b22,
+    color: 0x36322e,
     vertexColors: true,
   });
 
@@ -115,7 +115,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
     normalScale: new THREE.Vector2(0.42, 0.42),
-    color: 0xbcb0a2,
+    color: 0xa6acb4,
     roughness: 0.92,
     metalness: 0.02,
     vertexColors: true,
@@ -145,7 +145,7 @@ export function createBridgeMaterials(
     roughnessMap: atlas.paintedPillar.roughnessMap,
     normalMap: atlas.paintedPillar.normalMap,
     normalScale: new THREE.Vector2(0.45, 0.45),
-    color: 0xd2c8b6,
+    color: 0xbfc2c6,
     roughness: 0.84,
     metalness: 0.04,
     envMap,
@@ -174,8 +174,8 @@ export function createBridgeMaterials(
     normalMap: atlas.bladeBronze.normalMap,
     normalScale: new THREE.Vector2(0.95, 0.95),
     color: 0xd8cfc4,
-    roughness: 0.97,
-    metalness: 0.24,
+    roughness: 0.99,
+    metalness: 0.18,
     envMap,
     envMapIntensity: 0,
   });
