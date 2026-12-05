@@ -28,8 +28,8 @@
     {
       "path": "public/assets/gallery/architecture/cobweb.glb",
       "kind": "model",
-      "bytes": 4516,
-      "sha256": "385629af492674620f797ecd0dbd78902be09c8286db42bbd3dd9e13736cf85a"
+      "bytes": 4276,
+      "sha256": "684f7983d1f55da203e2a4d5df6cb19cc03ffd921c455c3818673e6c41fcf45e"
     },
     {
       "path": "public/assets/gallery/architecture/end_wall.glb",
@@ -40,8 +40,8 @@
     {
       "path": "public/assets/gallery/architecture/floor.glb",
       "kind": "model",
-      "bytes": 2409828,
-      "sha256": "eaa0ad7e3bf61376049dde58cf208de801b694fc06a54bb90e9b3c20aae0bc69"
+      "bytes": 2411108,
+      "sha256": "8a551a620346ff0aa573565d9e702ed12bd093d232f2139a32951cb6c6b0daf5"
     },
     {
       "path": "public/assets/gallery/architecture/king1/fires_left2_king1.json",
