@@ -95,6 +95,8 @@ export const CAMP_LOOK_VIEWS = [
   'camp.walk.start',
   'camp.walk.crate',
   'camp.walk.mouth',
+  'camp.walk.line',
+  'camp.walk.past',
 ] as const;
 export type CampLookViewName = (typeof CAMP_LOOK_VIEWS)[number];
 export function isCampLookView(view: string): view is CampLookViewName {
@@ -110,7 +112,17 @@ export const CAMP_WALK_STILLS = {
   'camp.walk.start': { at: [25.556, 55.011], look: [22.6, -1.0, 52.4] },
   'camp.walk.crate': { at: [22.987, 54.946], look: [22.225, -1.0, 54.381] },
   'camp.walk.mouth': { at: [13.2, 39.5], look: [4.589, 1.2, 28.553] },
+  // round 3: in the gap, 0.8 m before Area 1's line and 0.8 m past it, both looking back over the camp
+  'camp.walk.line': { at: [5.048, 29.208], look: [19.0, -0.6, 50.0] },
+  'camp.walk.past': { at: [4.13, 27.898], look: [19.0, -0.6, 50.0] },
 } as const;
+
+/**
+ * The walk with the camp's look on: Area 1's line (the mouth face, as `areaIdAtPosition` has it), the metres before it
+ * over which the look's light eases to the walk's own, and the air the walk has past the line (the exterior's fog colour
+ * and about its thickness over the first tens of metres).
+ */
+export const CAMP_LOOK_WALK_BLEND = { lineZ: 28.553, overM: 9, airHex: 0xdca56c, airDensity: 0.0032 } as const;
 
 /** Exact Area 1, 2, 3 cameras from world/layout.json for Dig Camp, Tomb Front, and Entry Ramp. */
 export const PHASE4_CAMERAS = {
@@ -1593,11 +1605,15 @@ export class Engine {
    * The camp's look (low sun with drawn shadows, its sky, glare, blowing sand) on or off. It is on for the `camp.test`
    * still only so far; every other view and the live walk draw with the lights as they stood before.
    */
-  private setCampLook(on: boolean): void {
-    if (on === this.campLookOn) return;
+  private setCampLook(on: boolean, keepForms = false): void {
+    if (on === this.campLookOn) {
+      // the look's forms may stay or go while its light is off (the walk, past Area 1's line)
+      if (!on) this.blockout?.campUnit?.setLook(false, keepForms);
+      return;
+    }
     this.campLookOn = on;
     if (!on) this.clearCampLookExtras();
-    this.blockout?.campUnit?.setLook(on);
+    this.blockout?.campUnit?.setLook(on, keepForms);
     // leaving: the lights stand as `camp.test` left them before the look (the reading test's bright state)
     if (!on) this.blockout?.setReadingTestLighting('bright');
     // the second lamp on the table (`camp_journal_lantern`) is not in `S01`: undrawn while the look is on
@@ -1663,6 +1679,7 @@ export class Engine {
    * The look follows the walker: on while the walker stands in the camp (Area 1), off in every other place, where the
    * lights, sky and fog stand as the walk has them. Runs only with `campLookInWalk`.
    */
+  private campLookBlendK = -1;
   private syncCampLookForWalk(): void {
     if (!this.campLookInWalk || !this.blockout || !this.walkSim || this.readingTestView) return;
     const w = this.walkSim.state.walker;
@@ -1672,11 +1689,34 @@ export class Engine {
       this.sampler.exposure = CAMP_LIGHT_SPEC.exposure;
       this.setCampLook(true);
       this.applyCampSky();
+      this.campLookBlendK = -1;
     } else if (!inCamp && this.campLookOn) {
-      this.setCampLook(false);
+      // past the line the light is the walk's own; the look's forms stay standing (round 3)
+      this.setCampLook(false, true);
       this.blockout.setReadingTestLighting('default');
       applyExteriorAtmosphere(this.scene);
       this.sampler.exposure = 1.0;
+      this.campLookBlendK = -1;
+    } else if (!inCamp) {
+      // the walk begun past the line: the forms stand there too
+      this.setCampLook(false, true);
+    }
+    if (inCamp && this.campLookOn) {
+      // round 3: over the last metres before Area 1's line the look's light eases to the walk's own, so that sun,
+      // sky, haze and exposure do not jump at the line (what still changes there is named in the report)
+      const d = (w.z - CAMP_LOOK_WALK_BLEND.lineZ) / CAMP_LOOK_WALK_BLEND.overM;
+      const t = Math.min(1, Math.max(0, d));
+      const k = t * t * (3 - 2 * t);
+      if (k === this.campLookBlendK) return;
+      this.campLookBlendK = k;
+      this.blockout.campUnit?.setLookBlend(k);
+      this.sampler.exposure = 1.0 + (CAMP_LIGHT_SPEC.exposure - 1.0) * k;
+      const level = this.blockout.campUnit?.refreshLookLevels() ?? 1;
+      const air = new THREE.Color(CAMP_LOOK_WALK_BLEND.airHex);
+      this.scene.background = air.clone().lerp(new THREE.Color(CAMP_LIGHT_SPEC.still.background).multiplyScalar(level), k);
+      const fog = new THREE.FogExp2(0xffffff, CAMP_LOOK_WALK_BLEND.airDensity + (CAMP_LIGHT_SPEC.still.fogDensity - CAMP_LOOK_WALK_BLEND.airDensity) * k);
+      fog.color.copy(air).lerp(new THREE.Color(CAMP_LIGHT_SPEC.still.fogColor).multiplyScalar(level), k);
+      this.scene.fog = fog;
     }
   }
 
@@ -1684,7 +1724,7 @@ export class Engine {
   setCampLookView(view: CampLookViewName): { view: CampLookViewName; camera: unknown } {
     if (!this.blockout || !this.walkSim) throw new Error(`camp view "${view}" requires scene=blockout`);
     const unit = this.blockout.campUnit;
-    if (view === 'camp.walk.start' || view === 'camp.walk.crate' || view === 'camp.walk.mouth') {
+    if (view === 'camp.walk.start' || view === 'camp.walk.crate' || view === 'camp.walk.mouth' || view === 'camp.walk.line' || view === 'camp.walk.past') {
       // the live walk itself with the flag on: the walker is set down on its path and one live tick is stepped
       this.setPhase4View('camp.test');
       this.setCampLook(false);
@@ -1788,6 +1828,8 @@ export class Engine {
       this.setCampLook(true);
       this.applyCampSky();
       this.syncBlockoutVisuals();
+      // round 3: in the still the three tools lie in the open crate in the study pose (the walk keeps its own places)
+      this.poseCampToolsForLook();
     } else if (view === 'front.test') {
       s.areaId = '2';
       s.mechanisms.tombDoorOpenProgress = 0;

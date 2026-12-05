@@ -418,8 +418,10 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         const B = [i + 1, j] as const;
         const Cc = [i + 1, j + 1] as const;
         const D = [i, j + 1] as const;
-        // the split of each quad turns by a seeded coin, so the triangles make no ruled pattern
-        const turnSplit = h2(i, j, seed + 61) < 0.5;
+        // each quad is split along its shorter diagonal, so a steep fissure wall keeps a clean edge
+        const dist2 = (a: number[], b: number[]) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+        const shortAC = dist2(pts[i][j], pts[i + 1][j + 1]) <= dist2(pts[i + 1][j], pts[i][j + 1]);
+        const turnSplit = side > 0 ? shortAC : !shortAC;
         soup.tone = tns[i][j];
         const order = side > 0 ? (turnSplit ? [A, D, Cc, B] : [B, A, D, Cc]) : turnSplit ? [B, Cc, D, A] : [A, B, Cc, D];
         soup.quadN(

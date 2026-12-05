@@ -61,7 +61,9 @@ export interface CampUnitResult {
   readonly dispose: () => void;
   readonly getBudgetStats: () => CampBudgetStats;
   /** Switches the camp's look (low sun, its sky, glare, blowing sand) on or off; off, the lights are the walk's. */
-  readonly setLook: (on: boolean) => void;
+  readonly setLook: (on: boolean, keepForms?: boolean) => void;
+  /** In the walk: how much of the look's light stands (1 in the camp, falling to 0 at Area 1's line, where the walk's own lights take over). */
+  readonly setLookBlend: (k: number) => void;
   /** Glare, blowing sand and dust take their level from the unit's sun and sky as they stand (black with both at 0). Returns the level. */
   readonly refreshLookLevels: () => number;
   /** Plain grey clay: the dust and glare sheets hidden, for a look at the large forms alone. */
@@ -470,6 +472,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const lookSunPos = campCenter.clone().addScaledVector(sunDir, sunDist);
   const sunGlare = createCampSunGlare(sunDir, campCenter);
   sunGlare.userData = { isStandIn: true, standin: true, unit: CAMP_UNIT, areaId: CAMP_AREA_ID, partId: 'camp.dunes-and-sand-ground' };
+  const sunRays = createCampSunGlare(sunDir, campCenter, 'rays');
+  sunRays.userData = { ...sunGlare.userData };
   const blowingSand = createCampBlowingSand(seed, CAMP_BOUNDS.floorLevel, [Math.sin(lookAzimRad), Math.cos(lookAzimRad)], campDuneCrests(seed));
   for (const m of [blowingSand.streamers, blowingSand.cliffFoot]) {
     m.userData = { isStandIn: true, standin: true, unit: CAMP_UNIT, areaId: CAMP_AREA_ID, partId: 'camp.dunes-and-sand-ground' };
@@ -485,7 +489,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const dunesGeom = buildCampDunes(seed);
   setWorldTileUv(dunesGeom, CAMP_LOOK.sand.tileM, CAMP_LOOK.sand.crestTurnDeg);
   const dunes = tagCampMesh(dunesGeom, sandMat, 'camp_look_dunes', 'camp.dunes-and-sand-ground', true, true);
-  const sheetMeshes: THREE.Mesh[] = [sunGlare, blowingSand.streamers, blowingSand.cliffFoot];
+  const sheetMeshes: THREE.Mesh[] = [sunGlare, sunRays, blowingSand.streamers, blowingSand.cliffFoot];
   const lookMeshes: THREE.Mesh[] = [...sheetMeshes, cliffMasses, dunes];
   for (const m of lookMeshes) {
     m.visible = false;
@@ -493,6 +497,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   }
   // Glare, blowing sand, dust and haze are lit things: their level follows the unit's sun and sky.
   const glareMat = sunGlare.material as THREE.ShaderMaterial;
+  const raysMat = sunRays.material as THREE.ShaderMaterial;
   const streamMat = blowingSand.streamers.material as THREE.MeshBasicMaterial;
   const footMat = blowingSand.cliffFoot.material as THREE.MeshBasicMaterial;
   const hazeBase = materials.desertHaze.color.clone();
@@ -503,9 +508,34 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // Round 3: with the look on, the loaded cliff is drawn without the far end of the right cliff (the rock ends as in S01).
   let heroCliff: { mesh: THREE.Mesh; whole: THREE.BufferGeometry; cut: THREE.BufferGeometry } | null = null;
   /** The camp's look on: the low sun and its sky from `CAMP_LIGHT_SPEC.look`, glare and blowing sand shown. Off: the walk's lights. */
-  const setLook = (on: boolean): void => {
-    if (on === lookOn) return;
+  let formsKept = false;
+  const walkSunColor = new THREE.Color(CAMP_LIGHT_SPEC.sun.color);
+  const lookSunColor = new THREE.Color(CAMP_LIGHT_SPEC.look.sun.color);
+  const walkSkyColor = new THREE.Color(CAMP_LIGHT_SPEC.sky.color);
+  const lookSkyColor = new THREE.Color(CAMP_LIGHT_SPEC.look.sky.color);
+  const walkGroundColor = new THREE.Color(CAMP_LIGHT_SPEC.sky.groundColor);
+  const lookGroundColor = new THREE.Color(CAMP_LIGHT_SPEC.look.sky.groundColor);
+  /**
+   * The walk, look on: the look's light eased toward the walk's own as the walker nears Area 1's line, so that the
+   * lights do not jump there (k 1 = the look whole, 0 = sun and sky at the walk's values, the sun's shadows faded out).
+   */
+  const setLookBlend = (k: number): void => {
+    if (!lookOn) return;
+    const t = Math.min(1, Math.max(0, k));
+    sunLight.color.copy(walkSunColor).lerp(lookSunColor, t);
+    sunLight.intensity = CAMP_LIGHT_SPEC.sun.strength + (CAMP_LIGHT_SPEC.look.sun.strength - CAMP_LIGHT_SPEC.sun.strength) * t;
+    sunLight.shadow.intensity = t;
+    skyLight.color.copy(walkSkyColor).lerp(lookSkyColor, t);
+    skyLight.groundColor.copy(walkGroundColor).lerp(lookGroundColor, t);
+    skyLight.intensity = CAMP_LIGHT_SPEC.sky.strength + (CAMP_LIGHT_SPEC.look.sky.strength - CAMP_LIGHT_SPEC.sky.strength) * t;
+    refreshLookLevels();
+  };
+  const setLook = (on: boolean, keepForms = false): void => {
+    const keep = keepForms && !on;
+    if (on === lookOn && keep === formsKept) return;
     lookOn = on;
+    formsKept = keep;
+    sunLight.shadow.intensity = 1;
     const sunSpec = on ? CAMP_LIGHT_SPEC.look.sun : CAMP_LIGHT_SPEC.sun;
     const skySpec = on ? CAMP_LIGHT_SPEC.look.sky : CAMP_LIGHT_SPEC.sky;
     sunLight.color.setHex(sunSpec.color);
@@ -515,8 +545,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     skyLight.color.setHex(skySpec.color);
     skyLight.groundColor.setHex(skySpec.groundColor);
     skyLight.intensity = skySpec.strength;
-    for (const m of lookMeshes) m.visible = on && !(clayOn && sheetMeshes.includes(m));
-    if (heroCliff) heroCliff.mesh.geometry = on ? heroCliff.cut : heroCliff.whole;
+    // the look's forms (cliff masses, dunes, the right cliff's drawn end) may stay when the light is the walk's again:
+    // in the walk they do not vanish at Area 1's line
+    const forms = on || formsKept;
+    for (const m of lookMeshes) m.visible = sheetMeshes.includes(m) ? on && !clayOn : forms;
+    if (heroCliff) heroCliff.mesh.geometry = forms ? heroCliff.cut : heroCliff.whole;
     // the unit's flat haze ribbons give way to the look's own dust (their edges show as lines over the cliffs)
     hazeMesh.visible = !on && !clayOn;
     for (const rm of rockMaterials) (rm.userData.campRockUniforms as { uRockDeep: { value: number } }).uRockDeep.value = on ? 1 : 0;
@@ -530,6 +563,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     // the glare is the sun's own light in the dust; drifting sand and haze are lit by the sun and by the sky
     const dustLevel = 0.7 * sunLevel + 0.3 * skyLevel;
     glareMat.uniforms.uStrength.value = CAMP_LOOK.glare.strength * sunLevel;
+    raysMat.uniforms.uStrength.value = CAMP_LOOK.glare.strength * sunLevel;
     streamMat.color.setScalar(dustLevel);
     footMat.color.setScalar(dustLevel);
     materials.desertHaze.color.copy(hazeBase).multiplyScalar(dustLevel);
@@ -736,7 +770,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               const cut = cutCampCliffEnd(cliffHero.geometry, cliffHero.matrixWorld);
               heroCliff = { mesh: cliffHero, whole: cliffHero.geometry, cut };
               lookDisposables.push(cut);
-              if (lookOn) cliffHero.geometry = cut;
+              if (lookOn || formsKept) cliffHero.geometry = cut;
             }
             return hero;
           })
@@ -760,6 +794,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     dunesGeom.dispose();
     sunGlare.geometry.dispose();
     (sunGlare.material as THREE.Material).dispose();
+    sunRays.geometry.dispose();
+    (sunRays.material as THREE.Material).dispose();
     for (const g of geometries) {
       g.dispose();
     }
@@ -773,6 +809,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     dispose,
     getBudgetStats: () => stats,
     setLook,
+    setLookBlend,
     refreshLookLevels,
     setClay,
     setSunSample,
