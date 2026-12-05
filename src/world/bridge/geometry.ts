@@ -691,13 +691,18 @@ export function buildBridgeGeometry(
             : vy >= 2.80
               ? 0.10
               : 0.10 + 0.90 * Math.pow((2.80 - vy) / 2.60, 1.85);
-        // Near-camera falloff toward threshold (keeps W3 <= 12 near camera while keeping W1/W2 broad and bright)
+        // Near-camera falloff toward threshold (keeps W3 <= 10 near camera while keeping W1/W2 broad and bright)
         const nearFactor =
-          vz <= -59.2
+          vz <= -60.8
             ? 1.0
             : vz >= -54.0
-              ? 0.09
-              : 0.09 + 0.91 * Math.pow((-54.0 - vz) / 5.2, 2.10);
+              ? 0.015
+              : 0.015 + 0.985 * Math.pow((-54.0 - vz) / 6.8, 3.0);
+        // Extra lower-near shadow vignette toward the near ledge corners (S06 W3 = 9.58)
+        const nearLowDark =
+          vz > -60.8 && vy < -1.3
+            ? 1.0 - 0.78 * Math.min(1, (vz + 60.8) / 4.2) * Math.min(1, (-1.3 - vy) / 1.9)
+            : 1.0;
         // Analytic distance to the same-side fire bowl column centre (+/-1.93, -2.24, -63.90)
         const fireX = vx >= 0 ? 1.93 : -1.93;
         const dFire = Math.hypot(vx - fireX, (vy - -2.24) * 0.95, vz - -63.90);
@@ -707,12 +712,12 @@ export function buildBridgeGeometry(
             ? 0.34 + 0.66 * Math.pow(Math.max(0, dFire / 2.45), 0.85)
             : 1.0;
         // Broad analytic first-bounce lobe from the two roaring fire bowls bouncing across the opposite wall & pillars
-        // Peaks across the mid-far firelit wall zone (z ~ -61.0..-62.8, y ~ -2.0..+0.4 -> W1/W2)
-        const dzPool = (vz - -61.2) / 3.1;
-        const dyPool = (vy - -1.1) / 2.2;
+        // Peaks across the mid-far firelit wall zone (z ~ -61.5..-63.2, y ~ -2.0..+0.4 -> W1/W2)
+        const dzPool = (vz - -61.8) / 3.2;
+        const dyPool = (vy - -1.1) / 2.3;
         const firstBounce =
           Math.abs(vx) > 2.40
-            ? 1.0 + 1.05 * Math.exp(-(dzPool * dzPool + dyPool * dyPool))
+            ? 1.0 + 1.85 * Math.exp(-(dzPool * dzPool + dyPool * dyPool))
             : 1.0;
         // Subtle soot plume directly above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
@@ -720,10 +725,10 @@ export function buildBridgeGeometry(
           Math.abs(vx) > 2.40 && vy > -1.4 && vy < 2.4 && dzFire < 1.50
             ? 1.0 - 0.24 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 3.8) * Math.PI)
             : 1.0;
-        const f = pitFactor * topFactor * nearFactor * hotspotClamp * firstBounce * sootPlume;
-        colors[i * 3] = Math.min(2.20, f * 1.02);
-        colors[i * 3 + 1] = Math.min(2.10, f * 0.96);
-        colors[i * 3 + 2] = Math.min(1.95, f * 0.89);
+        const f = pitFactor * topFactor * nearFactor * nearLowDark * hotspotClamp * firstBounce * sootPlume;
+        colors[i * 3] = Math.min(2.75, f * 1.00);
+        colors[i * 3 + 1] = Math.min(2.65, f * 0.97);
+        colors[i * 3 + 2] = Math.min(2.55, f * 0.94);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }

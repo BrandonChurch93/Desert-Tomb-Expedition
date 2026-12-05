@@ -61,15 +61,15 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   });
 
   // Big rough weathered stone blocks lining the far door reveal jambs (framed at the edges of bridge.test, matching S06)
-  // Cool ash-grey rough stone albedo so orange bridge firelight produces S06's muted grey-brown shadow (low chroma ~10-14)
-  // with a warm firelit inner reveal edge instead of red-brown boards.
+  // Dark cool ash-slate stone albedo so orange bridge firelight produces S06's muted grey-brown shadow (L~14-17, C~10-14)
+  // with a warm firelit inner reveal edge instead of bright red-brown boards.
   const farDoorJambStone = new THREE.MeshStandardMaterial({
     name: 'pillars_far_door_jamb_stone',
     roughnessMap: atlas.patinatedBronze.roughnessMap,
     bumpMap: atlas.patinatedBronze.bumpMap,
     bumpScale: 0.28,
-    color: 0x747e8a,
-    roughness: 0.96,
+    color: 0x526070,
+    roughness: 0.97,
     metalness: 0.01,
   });
 

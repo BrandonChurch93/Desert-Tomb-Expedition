@@ -491,24 +491,24 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     if (isSunHub) {
       const bevel = Math.min(1, rad / 0.23);
       const collarRing = rad > 0.205 ? 1.0 : 0.0;
-      const innerRing = Math.abs(rad - 0.115) < 0.014 ? 0.26 : 0.0;
-      const scratch = micro < 0.18 ? (0.18 - micro) * 0.9 : 0.0;
-      const dome = (1.02 - bevel * 0.24 - collarRing * 0.48 - innerRing - scratch * 0.18) * (0.90 + grain * 0.16);
-      out[0] = 224 * dome;
-      out[1] = 180 * dome;
-      out[2] = 84 * dome;
-      return { roughness: 0.16 + grain * 0.08 + collarRing * 0.24, height: collarRing > 0 ? 0.24 : 0.88 - bevel * 0.18 - innerRing * 0.2 };
+      const innerRing = Math.abs(rad - 0.115) < 0.014 ? 0.24 : 0.0;
+      const scratch = micro < 0.18 ? (0.18 - micro) * 0.8 : 0.0;
+      const dome = (1.04 - bevel * 0.22 - collarRing * 0.44 - innerRing - scratch * 0.16) * (0.92 + grain * 0.14);
+      out[0] = 242 * dome;
+      out[1] = 202 * dome;
+      out[2] = 104 * dome;
+      return { roughness: 0.16 + grain * 0.08 + collarRing * 0.22, height: collarRing > 0 ? 0.24 : 0.88 - bevel * 0.18 - innerRing * 0.2 };
     }
 
-    // Pale honed cutting band along the outer crescent edge (rad > 0.956, cool honed steel-bronze, NOT yellow outline, S06)
-    const isCuttingEdge = rad > 0.956 && dy > 0.03;
+    // Pale honed cutting band along the outer crescent edge (rad > 0.954, cool honed steel-bronze, NOT yellow outline, S06)
+    const isCuttingEdge = rad > 0.954 && dy > 0.03;
     if (isCuttingEdge) {
-      const edgeT = Math.min(1, (rad - 0.956) / 0.044);
-      const bevelLine = rad < 0.964 ? 0.54 : 1.0;
-      const polish = (0.90 + edgeT * 0.14 + (micro - 0.5) * 0.08) * bevelLine;
-      out[0] = 206 * polish;
-      out[1] = 200 * polish;
-      out[2] = 188 * polish;
+      const edgeT = Math.min(1, (rad - 0.954) / 0.046);
+      const bevelLine = rad < 0.962 ? 0.56 : 1.0;
+      const polish = (0.94 + edgeT * 0.12 + (micro - 0.5) * 0.08) * bevelLine;
+      out[0] = 228 * polish;
+      out[1] = 222 * polish;
+      out[2] = 210 * polish;
       return { roughness: 0.14 - edgeT * 0.04 + micro * 0.04, height: 0.68 - edgeT * 0.16 };
     }
 
@@ -517,7 +517,7 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const rayPhase = ((ang / Math.PI) * rayCount) % 1.0;
     const distToRay = Math.min(rayPhase, 1.0 - rayPhase);
     const inRayBand = rad >= 0.22 && rad <= 0.935 && dy > 0.03;
-    const rayHalfW = Math.max(0.020, 0.044 * (1.0 - (rad - 0.22) * 0.45));
+    const rayHalfW = Math.max(0.020, 0.046 * (1.0 - (rad - 0.22) * 0.45));
     const grooveW = rayHalfW * 2.5;
     const rayMask = inRayBand && distToRay < rayHalfW ? 1.0 - distToRay / rayHalfW : 0.0;
     const grooveMask = inRayBand && distToRay >= rayHalfW && distToRay < grooveW ? 1.0 - (distToRay - rayHalfW) / (grooveW - rayHalfW) : 0.0;
@@ -526,19 +526,19 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const dent = micro < 0.18 && grain < 0.48 ? (0.18 - micro) * 2.0 : 0.0;
     const scuff = tiledNoise2D(seed, hBronze ^ 0x51a7, u * 4.0, v * 1.4, 12);
     const scratchCut = scuff < 0.15 ? (0.15 - scuff) * 2.0 : 0.0;
-    const patinaVar = 0.80 + grain * 0.28 - dent * 0.24 - scratchCut * 0.18;
-    const verdigris = grain < 0.24 ? (0.24 - grain) * 0.22 : 0.0;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.40) * 0.26;
-    const k = patinaVar * edgeDark * (1.0 - grooveMask * 0.70);
+    const patinaVar = 0.82 + grain * 0.26 - dent * 0.22 - scratchCut * 0.16;
+    const verdigris = grain < 0.24 ? (0.24 - grain) * 0.20 : 0.0;
+    const edgeDark = 1.0 - Math.max(0, rad - 0.42) * 0.24;
+    const k = patinaVar * edgeDark * (1.0 - grooveMask * 0.66);
 
-    // Thick dark forged bronze plate (cool-warm deep bronze) + finely engraved gold rays
-    const baseR = (80 - verdigris * 12) * k;
-    const baseG = (66 + verdigris * 6) * k;
-    const baseB = (46 + verdigris * 6) * k;
-    const rayR = 198 * (0.86 + grain * 0.14 - scratchCut * 0.22);
-    const rayG = 158 * (0.86 + grain * 0.14 - scratchCut * 0.22);
-    const rayB = 76 * (0.86 + micro * 0.10 - scratchCut * 0.18);
-    const rayMix = Math.pow(rayMask, 1.05) * 0.68;
+    // Rich forged bronze plate catching live room env reflections + finely engraved gold rays
+    const baseR = (138 - verdigris * 14) * k;
+    const baseG = (114 + verdigris * 6) * k;
+    const baseB = (78 + verdigris * 6) * k;
+    const rayR = 224 * (0.88 + grain * 0.12 - scratchCut * 0.20);
+    const rayG = 184 * (0.88 + grain * 0.12 - scratchCut * 0.20);
+    const rayB = 96 * (0.88 + micro * 0.10 - scratchCut * 0.16);
+    const rayMix = Math.pow(rayMask, 1.0) * 0.72;
     out[0] = baseR * (1 - rayMix) + rayR * rayMix;
     out[1] = baseG * (1 - rayMix) + rayG * rayMix;
     out[2] = baseB * (1 - rayMix) + rayB * rayMix;

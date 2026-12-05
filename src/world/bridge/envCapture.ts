@@ -51,18 +51,33 @@ export function createBridgeEnvCapture(): BridgeEnvCapture {
   const firePointMeshes: THREE.Mesh[] = [];
   const firePointMats: THREE.MeshBasicMaterial[] = [];
 
-  // Two warm side-wall first-bounce lobes for realistic bronze/gold side reflections
+  // Warm side-wall & deck first-bounce lobes for realistic bronze blade & hammered-gold reflections:
+  // gives +Z-facing bronze blades bright firelit reflections on their fire-facing curve and dark bronze in shadow.
   const bounceMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color().setRGB(2.4, 1.32, 0.38, THREE.LinearSRGBColorSpace),
+    color: new THREE.Color().setRGB(4.2, 2.35, 0.72, THREE.LinearSRGBColorSpace),
     toneMapped: false,
   });
-  const leftBounce = new THREE.Mesh(bounceGeom, bounceMat);
-  leftBounce.position.set(-2.55, -1.75, -62.4);
-  leftBounce.frustumCulled = false;
-  const rightBounce = new THREE.Mesh(bounceGeom, bounceMat);
-  rightBounce.position.set(2.55, -1.75, -62.4);
-  rightBounce.frustumCulled = false;
-  firePointsGroup.add(leftBounce, rightBounce);
+  const warmMidMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color().setRGB(2.8, 1.55, 0.48, THREE.LinearSRGBColorSpace),
+    toneMapped: false,
+  });
+  const bounceMeshes: THREE.Mesh[] = [];
+  const addBounce = (x: number, y: number, z: number, sx: number, sy: number, sz: number, mat: THREE.MeshBasicMaterial) => {
+    const m = new THREE.Mesh(bounceGeom, mat);
+    m.position.set(x, y, z);
+    m.scale.set(sx, sy, sz);
+    m.frustumCulled = false;
+    firePointsGroup.add(m);
+    bounceMeshes.push(m);
+  };
+  // Far firelit wall pools
+  addBounce(-2.50, -1.65, -62.4, 1.0, 1.3, 1.5, bounceMat);
+  addBounce(2.50, -1.65, -62.4, 1.0, 1.3, 1.5, bounceMat);
+  // Mid-chasm firelit wall bounce visible in +Z-facing blade & pillar reflections
+  addBounce(-2.45, -1.80, -57.2, 1.1, 1.4, 1.8, warmMidMat);
+  addBounce(2.45, -1.80, -57.2, 1.1, 1.4, 1.8, warmMidMat);
+  // Subtle warm bounce off the firelit stone bridge deck (for upward-tilted gold & bronze undersides)
+  addBounce(0.0, -3.25, -57.8, 2.2, 0.6, 2.2, warmMidMat);
 
   const entries: BridgeEnvCaptureEntry[] = [];
   let pmrem: THREE.PMREMGenerator | null = null;
@@ -123,8 +138,7 @@ export function createBridgeEnvCapture(): BridgeEnvCapture {
         );
       }
     }
-    leftBounce.visible = anyBowlLit;
-    rightBounce.visible = anyBowlLit;
+    for (const bm of bounceMeshes) bm.visible = anyBowlLit;
 
     if (litKey !== lastLitKey) {
       lastLitKey = litKey;
@@ -203,6 +217,7 @@ export function createBridgeEnvCapture(): BridgeEnvCapture {
       firePointGeom.dispose();
       bounceGeom.dispose();
       bounceMat.dispose();
+      warmMidMat.dispose();
       for (const m of firePointMats) m.dispose();
     },
   };

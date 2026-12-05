@@ -268,10 +268,10 @@ export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
     kind: 'fireBowl',
     firePoint: [-2.1, -2.76, -64.2],
     color: 0xffa84c,
-    intensity: 16.5,
-    distance: 13.5,
-    decay: 1.38,
-    flameScale: 1.85,
+    intensity: 15.0,
+    distance: 11.8,
+    decay: 1.55,
+    flameScale: 2.25,
     createsPointLight: true,
   },
   {
@@ -280,24 +280,24 @@ export const BRIDGE_FIRES: readonly BridgeFireSpec[] = [
     kind: 'fireBowl',
     firePoint: [2.1, -2.76, -64.2],
     color: 0xffa84c,
-    intensity: 16.5,
-    distance: 13.5,
-    decay: 1.38,
-    flameScale: 1.85,
+    intensity: 15.0,
+    distance: 11.8,
+    decay: 1.55,
+    flameScale: 2.25,
     createsPointLight: true,
   },
 ];
 
 /**
  * Fitted S06 camera (`bridge.fit`), computed from Area 5 layout bounds (`world/layout.json`):
- * stands inside the near doorway reveal (z = -52.52) with 50 deg vfov so the near door posts
- * stay thin (~5.5% each side), the near ledge is visible at the bottom, and both far pillars,
- * fire bowls, and the sun-crowned doorway match S06's framing.
+ * stands inside the near doorway reveal (z = -52.95) with 43 deg vfov so the near door posts
+ * stay thin (~5% each side), the near ledge is visible at the bottom, ceiling beams stay above
+ * frame, and both far pillars, fire bowls, and the sun-crowned doorway match S06's framing.
  */
 export const BRIDGE_FIT_CAMERA = {
-  p: [0.0, -1.70, -52.52] as readonly [number, number, number],
-  lookAt: [0.0, -2.88, -62.5] as readonly [number, number, number],
-  vfovDeg: 50.0,
+  p: [0.0, -1.74, -52.42] as readonly [number, number, number],
+  lookAt: [0.0, -2.92, -62.5] as readonly [number, number, number],
+  vfovDeg: 47.0,
 } as const;
 
 export const BRIDGE_S06_FIRES_LIT: readonly boolean[] = [
