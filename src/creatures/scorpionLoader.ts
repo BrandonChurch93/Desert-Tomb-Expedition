@@ -205,9 +205,9 @@ function createFootDustTexture(): THREE.DataTexture {
         const lit = d > 0.001 ? topWeight / d : 0.55;
         const shade = Math.max(0, Math.min(1, 0.42 + 0.44 * lit + (nVal - 0.5) * 0.20 + (grainAlpha > 0 ? 0.16 : 0)));
         // Warm pale desert-sand colour calibrated to S09 foot dust (h ~ 53-58 deg, C* ~ 33)
-        r = Math.round(255 * (0.58 + 0.24 * shade));
-        g = Math.round(255 * (0.40 + 0.19 * shade));
-        b = Math.round(255 * (0.28 + 0.15 * shade));
+        r = Math.round(255 * (0.57 + 0.23 * shade));
+        g = Math.round(255 * (0.39 + 0.18 * shade));
+        b = Math.round(255 * (0.30 + 0.15 * shade));
       }
       const idx = (y * width + x) * 4;
       data[idx] = r;
@@ -490,16 +490,16 @@ export async function loadScorpionHeroIntoRig(
     aoMap: orm,
     aoMapIntensity: 0.85,
     roughnessMap: orm,
-    roughness: 1.55,
+    roughness: 1.28,
     metalnessMap: orm,
     metalness: 0.0,
-    ior: 1.52,
+    ior: 1.54,
     clearcoat: 0.0,
     clearcoatRoughness: 0.45,
     sheen: 0.0,
-    specularIntensity: 0.95,
-    specularColor: new THREE.Color(0xffe8d2),
-    envMapIntensity: 1.55,
+    specularIntensity: 0.98,
+    specularColor: new THREE.Color(0xfff0e0),
+    envMapIntensity: 1.85,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
@@ -516,10 +516,10 @@ export async function loadScorpionHeroIntoRig(
     envScene.background = new THREE.Color(0x020203);
     const disposables: Array<{ dispose: () => void }> = [];
 
-    // Deep near-black enclosure so the scorpion reads as true black chitin, never bronze or pewter
+    // Deep near-black neutral enclosure so the scorpion reads as true black chitin with satin midtones
     const roomGeo = new THREE.BoxGeometry(20, 12, 20);
     const roomMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color().setRGB(0.038, 0.036, 0.038),
+      color: new THREE.Color().setRGB(0.088, 0.082, 0.080),
       side: THREE.BackSide,
     });
     const roomMesh = new THREE.Mesh(roomGeo, roomMat);
@@ -545,15 +545,15 @@ export async function loadScorpionHeroIntoRig(
       rgb: readonly [number, number, number];
     }> = [
       // Focused warm-orange flank washes (fire rims along outer claws, legs & carapace flanks)
-      { pos: [-9.2,  2.2,  2.6], rot: [0,  Math.PI * 0.48, 0], size: [5.8, 4.6], rgb: [4.20, 1.72, 0.44] },
-      { pos: [-9.2,  3.0, -3.6], rot: [0,  Math.PI * 0.52, 0], size: [5.8, 4.6], rgb: [3.60, 1.48, 0.38] },
-      { pos: [ 9.2,  2.2,  2.6], rot: [0, -Math.PI * 0.48, 0], size: [5.8, 4.6], rgb: [4.20, 1.72, 0.44] },
-      { pos: [ 9.2,  3.0, -3.6], rot: [0, -Math.PI * 0.52, 0], size: [5.8, 4.6], rgb: [3.60, 1.48, 0.38] },
+      { pos: [-9.2,  2.2,  2.6], rot: [0,  Math.PI * 0.48, 0], size: [5.8, 4.6], rgb: [3.90, 1.65, 0.46] },
+      { pos: [-9.2,  3.0, -3.6], rot: [0,  Math.PI * 0.52, 0], size: [5.8, 4.6], rgb: [3.40, 1.42, 0.40] },
+      { pos: [ 9.2,  2.2,  2.6], rot: [0, -Math.PI * 0.48, 0], size: [5.8, 4.6], rgb: [3.90, 1.65, 0.46] },
+      { pos: [ 9.2,  3.0, -3.6], rot: [0, -Math.PI * 0.52, 0], size: [5.8, 4.6], rgb: [3.40, 1.42, 0.40] },
       // Broad upper-rear warm rim washes (catches tail arch, domed carapace crown & knee tops)
-      { pos: [-4.6,  5.0, -5.8], rot: [ Math.PI * 0.30,  0.26, 0], size: [6.2, 4.2], rgb: [3.60, 1.60, 0.48] },
-      { pos: [ 4.6,  5.0, -5.8], rot: [ Math.PI * 0.30, -0.26, 0], size: [6.2, 4.2], rgb: [3.60, 1.60, 0.48] },
-      // Broad cool-ivory overhead vault bounce (gives S09's satin sheen across domed carapace & palms)
-      { pos: [ 0.0,  5.8,  1.8], rot: [ Math.PI * 0.42,  0.00, 0], size: [10.5, 8.0], rgb: [3.10, 2.75, 2.38] },
+      { pos: [-4.6,  5.0, -5.8], rot: [ Math.PI * 0.30,  0.26, 0], size: [6.4, 4.4], rgb: [3.80, 1.75, 0.55] },
+      { pos: [ 4.6,  5.0, -5.8], rot: [ Math.PI * 0.30, -0.26, 0], size: [6.4, 4.4], rgb: [3.80, 1.75, 0.55] },
+      // Broad cool-ivory overhead vault bounce (gives S09's satin gloss highlights across carapace & palms)
+      { pos: [ 0.0,  5.6,  2.2], rot: [ Math.PI * 0.42,  0.00, 0], size: [11.5, 8.8], rgb: [5.20, 4.65, 4.10] },
     ];
     for (const p of panels) {
       const geo = new THREE.PlaneGeometry(p.size[0], p.size[1]);
