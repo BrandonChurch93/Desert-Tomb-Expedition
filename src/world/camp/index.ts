@@ -115,10 +115,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   materials.crateWood.color.setRGB(1.0, 1.1, 1.3);
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.3, 1.5, 1.8));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.64, 0.56, 0.47));
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.8, 0.75, 0.7));
 
   // Straw: dry and brown in the crate's own shade, as in `S01` (it read as bright yellow).
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.31, 0.29, 0.27));
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.27, 0.27, 0.3));
 
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);
