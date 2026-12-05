@@ -19,7 +19,7 @@
     },
     "plinth": {
       "glb": "plinth.glb",
-      "triangles": 1200,
+      "triangles": 848,
       "maps": [
         1024,
         1024
@@ -79,7 +79,7 @@
     },
     "floor": {
       "glb": "floor.glb",
-      "triangles": 1322,
+      "triangles": 20160,
       "maps": [
         2048,
         1024
@@ -124,7 +124,7 @@
     },
     "beam": {
       "glb": "beam.glb",
-      "triangles": 3114,
+      "triangles": 120,
       "maps": [
         1024,
         1024
@@ -169,7 +169,7 @@
     },
     "sand": {
       "glb": "sand.glb",
-      "triangles": 30450,
+      "triangles": 25840,
       "maps": [
         1024,
         1024
