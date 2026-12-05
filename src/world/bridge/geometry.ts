@@ -721,8 +721,8 @@ export function buildBridgeGeometry(
           vz <= -61.0
             ? 1.10
             : vz >= -53.5
-              ? 0.56
-              : 0.56 + 0.54 * Math.pow((-53.5 - vz) / 7.5, 1.35);
+              ? 0.66
+              : 0.66 + 0.44 * Math.pow((-53.5 - vz) / 7.5, 1.35);
         const midDip =
           vz > -63.0 && vz < -57.5 && vy > -2.5
             ? 1.0 - 0.16 * Math.sin(((vz - -63.0) / 5.5) * Math.PI)
@@ -1534,16 +1534,16 @@ export function buildBridgeGeometry(
     if (dPos) {
       const dCol = new Float32Array(dPos.count * 3);
       const tFar = plank.index / Math.max(1, BRIDGE_PLANKS.length - 1); // 0 = near, 1 = far
-      const slabGrad = 0.78 + tFar * 0.44;
+      const slabGrad = 1.04 + tFar * 0.46;
       for (let i = 0; i < dPos.count; i++) {
         const vx = dPos.getX(i);
         const vy = dPos.getY(i);
         const sideShade = vy < 0 ? 0.58 : 1.0 - Math.max(0, Math.abs(vx) - 0.55) * 0.24;
         const f = slabGrad * sideShade;
-        // Cool-neutral tint on shaded near planks keeps deck chroma restrained (~16-20) under warm firelight
-        dCol[i * 3] = Math.min(1.45, f * (0.96 + tFar * 0.04));
-        dCol[i * 3 + 1] = Math.min(1.45, f * 0.99);
-        dCol[i * 3 + 2] = Math.min(1.45, f * (1.06 - tFar * 0.04));
+        // Cool-neutral tint on shaded near planks keeps deck chroma restrained (~18-22) under warm firelight
+        dCol[i * 3] = Math.min(1.65, f * (0.94 + tFar * 0.04));
+        dCol[i * 3 + 1] = Math.min(1.65, f * 0.99);
+        dCol[i * 3 + 2] = Math.min(1.65, f * (1.08 - tFar * 0.04));
       }
       geo.setAttribute('color', new THREE.BufferAttribute(dCol, 3));
     }

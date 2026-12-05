@@ -174,7 +174,7 @@ export function createBridgeMaterials(
     normalMap: atlas.bladeBronze.normalMap,
     normalScale: new THREE.Vector2(0.75, 0.75),
     color: 0xc8a468,
-    roughness: 0.38,
+    roughness: 0.42,
     metalness: 0.72,
     envMap,
     envMapIntensity: 0,
@@ -299,13 +299,13 @@ export function createBridgeMaterials(
     }),
   );
 
-  // Thick lower-corner cobwebs catching warm firelight (S06)
+  // Delicate lower-corner cobwebs catching warm firelight without washing out dark pit corners (S06)
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'bridge_cobweb',
     map: atlas.cobwebWisp,
-    color: 0xe8d6b8,
+    color: 0xe4d2b4,
     transparent: true,
-    opacity: 0.84,
+    opacity: 0.56,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -326,7 +326,7 @@ export function createBridgeMaterials(
     fireBowlBronze.envMapIntensity = 0.85 * f;
     forgedIron.envMapIntensity = 0.46 * f;
     dustMote.opacity = 0.84 * Math.min(1, f);
-    cobweb.opacity = 0.78 * Math.min(1, f);
+    cobweb.opacity = 0.56 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [
