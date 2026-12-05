@@ -368,9 +368,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     [0.0115, 0.132, 0.006, -0.004, -0.022, -0.008, 3.1, 1.35], // slender counter-wisp
     [0.0095, 0.105, -0.004, -0.006, -0.030, -0.010, 4.6, -1.0],// rear translucent wisp
     // 3 small low tongues peeking between the upper iron straps from inside the burlap
-    [0.0075, 0.056, -0.016, 0.012, -0.014, 0.006, 0.9, -0.8],
-    [0.0070, 0.052, 0.017, 0.010, -0.006, 0.008, 2.5, 0.9],
-    [0.0072, 0.048, 0.002, -0.017, -0.010, -0.008, 4.1, -0.7],
+    [0.0080, 0.068, -0.016, 0.012, -0.014, 0.006, 0.9, -0.8],
+    [0.0075, 0.062, 0.017, 0.010, -0.006, 0.008, 2.5, 0.9],
+    [0.0076, 0.058, 0.002, -0.017, -0.010, -0.008, 4.1, -0.7],
   ];
   const outerTongues = outerSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]));
   const outerFlameGeo = mergeGeometries(outerTongues);
@@ -483,8 +483,8 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   // Compact slender white-yellow core sitting low down inside the flame (T-A)
   const coreSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.0095, 0.088, 0.000, 0.000, -0.016, 0.003, 0.3, 0.55],
-    [0.0068, 0.064, -0.004, 0.003, -0.018, 0.005, 2.2, -0.65],
+    [0.0102, 0.105, 0.000, 0.000, -0.018, 0.003, 0.3, 0.55],
+    [0.0074, 0.078, -0.004, 0.003, -0.020, 0.005, 2.2, -0.65],
   ];
   const coreTongues = coreSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 10, 10));
   const coreFlameGeo = mergeGeometries(coreTongues);
@@ -495,10 +495,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uColBase: { value: new THREE.Color('#fffef2') },
-      uColMid: { value: new THREE.Color('#ffe27a') },
-      uColTip: { value: new THREE.Color('#ff841a') },
-      uStrength: { value: 0.94 },
+      uColBase: { value: new THREE.Color('#fffef4') },
+      uColMid: { value: new THREE.Color('#ffe888') },
+      uColTip: { value: new THREE.Color('#ff8a1e') },
+      uStrength: { value: 1.38 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,

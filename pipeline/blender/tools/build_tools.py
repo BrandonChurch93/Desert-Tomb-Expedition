@@ -214,9 +214,9 @@ def make_tan_leather_mat(name="mat_tan_leather"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.24
-    ramp.color_ramp.elements[0].color = (0.115, 0.056, 0.022, 1.0)
+    ramp.color_ramp.elements[0].color = (0.072, 0.032, 0.012, 1.0)
     ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (0.235, 0.125, 0.052, 1.0)
+    ramp.color_ramp.elements[1].color = (0.155, 0.074, 0.028, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
@@ -867,9 +867,9 @@ def build_torch_mesh():
 
     # 5. Bent, hand-forged riveted iron cage bands squeezing the tapered bulging cloth + unevenly wound wire (T-A)
     band_specs = [
-        (0.174, 0.0268, 0.0102),
-        (0.212, 0.0342, 0.0108),
-        (0.252, 0.0362, 0.0104),
+        (0.174, 0.0286, 0.0102),
+        (0.212, 0.0366, 0.0108),
+        (0.252, 0.0394, 0.0104),
     ]
     for bi, (bz, br, bh) in enumerate(band_specs):
         band_prof = [
@@ -893,12 +893,12 @@ def build_torch_mesh():
 
     # Unevenly hand-wound twisted iron wire wrapping the bulging burlap (T-A)
     for wz, wr, tilt_deg, phase in (
-        (0.168, 0.0248, 5.5, 0.0),
-        (0.191, 0.0365, -6.5, 0.4),
-        (0.198, 0.0368, 4.8, 1.9),
-        (0.230, 0.0422, -5.8, 0.8),
-        (0.237, 0.0415, 6.2, 2.3),
-        (0.244, 0.0398, -3.5, 3.7),
+        (0.168, 0.0266, 5.5, 0.0),
+        (0.191, 0.0385, -6.5, 0.4),
+        (0.198, 0.0388, 4.8, 1.9),
+        (0.230, 0.0442, -5.8, 0.8),
+        (0.237, 0.0435, 6.2, 2.3),
+        (0.244, 0.0418, -3.5, 3.7),
     ):
         w_pts = []
         n_w = 14
@@ -913,13 +913,13 @@ def build_torch_mesh():
     # 6 bent curved forged-iron vertical straps hugging the tapered bulging cage + bold dome rivets (T-A)
     strap_count = 6
     strap_profile_zr = [
-        (0.164, 0.0252),
-        (0.174, 0.0282),
-        (0.193, 0.0328),
-        (0.212, 0.0358),
-        (0.232, 0.0384),
-        (0.252, 0.0378),
-        (0.266, 0.0355),
+        (0.164, 0.0268),
+        (0.174, 0.0300),
+        (0.193, 0.0352),
+        (0.212, 0.0382),
+        (0.232, 0.0412),
+        (0.252, 0.0408),
+        (0.266, 0.0382),
     ]
     for i in range(strap_count):
         a = (i / float(strap_count)) * math.pi * 2.0
@@ -1008,7 +1008,7 @@ def build_prybar_mesh():
     mat_map = [98, 98, 98, 98, 98, 98, 98]
 
     # Wide round forged gooseneck hook (T-B) broadening & flattening smoothly into a split V-claw
-    n_arc = 22
+    n_arc = 34
     arc_cy = -0.038
     arc_cz = 0.184
     arc_ry = 0.038
@@ -1091,18 +1091,11 @@ def build_prybar_mesh():
         # Dark forged iron tines with subtle worn steel strictly on narrow chamfers (NEVER pale plastic tip caps!)
         add_forged_square_spine(prong_pts, psx, psy, [98, 98, 98, 98])
 
-    # 3. Tan leather strap wrapped snugly around the bar & hanging as a thick soft-edged loop on BOTH sides + 2 brass rivets (T-B)
-    def add_soft_leather_ribbon(pts_xy, z_center=0.112, half_h=0.0112, half_t=0.00165):
-        # 8-vertex rounded thick-edge leather strap cross-section (soft thick rounded edges, NOT a sharp box!)
+    # 3. Tan leather strap wrapped snugly around the bar & draping downward as soft-edged loops on BOTH sides + 2 brass rivets (T-B)
+    def add_soft_leather_collar(pts_xy, z_center=0.118, half_h=0.0102, half_t=0.0018):
         CROSS_8 = [
-            (-1.0, -0.68),
-            (-0.62, -1.0),
-            (0.62, -1.0),
-            (1.0, -0.68),
-            (1.0, 0.68),
-            (0.62, 1.0),
-            (-0.62, 1.0),
-            (-1.0, 0.68),
+            (-1.0, -0.68), (-0.62, -1.0), (0.62, -1.0), (1.0, -0.68),
+            (1.0, 0.68), (0.62, 1.0), (-0.62, 1.0), (-1.0, 0.68),
         ]
         rib_rings = []
         n_p = len(pts_xy)
@@ -1112,13 +1105,7 @@ def build_prybar_mesh():
             p_next = Vector((pts_xy[(k + 1) % n_p][0], pts_xy[(k + 1) % n_p][1], z_center))
             tang = (p_next - p_prev).normalized()
             n_out = Vector((-tang.y, tang.x, 0.0)).normalized()
-            y_abs = abs(pvec.y)
-            taper = 1.0 - 0.14 * min(1.0, max(0.0, (y_abs - 0.011) / 0.030))
-            hh = half_h * taper
-            ring = []
-            for ct, ch in CROSS_8:
-                c = pvec + n_out * (ct * half_t) + Vector((0, 0, ch * hh))
-                ring.append(bm.verts.new(c))
+            ring = [bm.verts.new(pvec + n_out * (ct * half_t) + Vector((0, 0, ch * half_h))) for ct, ch in CROSS_8]
             rib_rings.append(ring)
         for k in range(n_p):
             r0, r1 = rib_rings[k], rib_rings[(k + 1) % n_p]
@@ -1127,46 +1114,59 @@ def build_prybar_mesh():
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
                 f.material_index = 3
 
-    # Continuous tan leather strap hugging the bar tightly (r ~ 0.0102), pinched by 2 brass rivets, hanging as generous rounded loops on BOTH sides!
-    strap_xy = [
-        # +X side hugging bar snugly (no standoff box!)
-        (0.0088, 0.0092),
-        (0.0105, 0.0048),
-        (0.0108, 0.0000),
-        (0.0105, -0.0048),
-        (0.0088, -0.0092),
-        # Pinched tightly at -Y brass rivet (y=-0.0155) then tall open hanging loop out to y=-0.0425 (T-B)
-        (0.0020, -0.0152),
-        (0.0055, -0.0235),
-        (0.0096, -0.0335),
-        (0.0076, -0.0402),
-        (0.0000, -0.0425),
-        (-0.0076, -0.0402),
-        (-0.0096, -0.0335),
-        (-0.0055, -0.0235),
-        (-0.0020, -0.0152),
-        # -X side hugging bar snugly
-        (-0.0088, -0.0092),
-        (-0.0105, -0.0048),
-        (-0.0108, 0.0000),
-        (-0.0105, 0.0048),
-        (-0.0088, 0.0092),
-        # Pinched tightly at +Y brass rivet (y=+0.0155) then tall open hanging loop out to y=+0.0415 (T-B)
-        (-0.0020, 0.0152),
-        (-0.0052, 0.0230),
-        (-0.0092, 0.0328),
-        (-0.0072, 0.0394),
-        (0.0000, 0.0415),
-        (0.0072, 0.0394),
-        (0.0092, 0.0328),
-        (0.0052, 0.0230),
-        (0.0020, 0.0152),
+    # Snug wrapped tan leather collar hugging the forged bar tightly (ZERO standoff box!)
+    collar_xy = [
+        (0.0096, 0.0086), (0.0108, 0.0046), (0.0110, 0.0000), (0.0108, -0.0046), (0.0096, -0.0086),
+        (0.0046, -0.0108), (0.0000, -0.0110), (-0.0046, -0.0108),
+        (-0.0096, -0.0086), (-0.0108, -0.0046), (-0.0110, 0.0000), (-0.0108, 0.0046), (-0.0096, 0.0086),
+        (-0.0046, 0.0108), (0.0000, 0.0110), (0.0046, 0.0108),
     ]
-    add_soft_leather_ribbon(strap_xy, z_center=0.112, half_h=0.0112, half_t=0.00165)
-    # Two dull brass dome rivets clamping the tan leather strap on both pinched waists (T-B)
-    for ry in (-0.0158, 0.0158):
+    add_soft_leather_collar(collar_xy, z_center=0.118, half_h=0.0102, half_t=0.0018)
+
+    # Two soft gravity-draping tan leather hanging loops on BOTH sides (±Y), curving naturally downward along the bar (T-B)
+    def add_draping_leather_loop(y_sign: float):
+        CROSS_8 = [
+            (-1.0, -0.65), (-0.60, -1.0), (0.60, -1.0), (1.0, -0.65),
+            (1.0, 0.65), (0.60, 1.0), (-0.60, 1.0), (-1.0, 0.65),
+        ]
+        # Closed 3D loop in Y-Z plane (exits collar at y=±0.010, drapes gently outward & DOWN to z=0.074, loops back up!)
+        pts_yz = [
+            (y_sign * 0.0100, 0.124),
+            (y_sign * 0.0165, 0.114),
+            (y_sign * 0.0235, 0.098),
+            (y_sign * 0.0255, 0.082),
+            (y_sign * 0.0195, 0.072),
+            (y_sign * 0.0125, 0.076),
+            (y_sign * 0.0115, 0.092),
+            (y_sign * 0.0120, 0.108),
+        ]
+        half_w = 0.0068  # strap width along X
+        half_t = 0.0017  # thick soft rounded leather edge
+        rings = []
+        n_p = len(pts_yz)
+        for k, (py, pz) in enumerate(pts_yz):
+            pvec = Vector((0.0, py, pz))
+            p_prev = Vector((0.0, pts_yz[(k - 1) % n_p][0], pts_yz[(k - 1) % n_p][1]))
+            p_next = Vector((0.0, pts_yz[(k + 1) % n_p][0], pts_yz[(k + 1) % n_p][1]))
+            tang = (p_next - p_prev).normalized()
+            n_out = Vector((0.0, -tang.z, tang.y)).normalized()
+            ux = Vector((1.0, 0.0, 0.0))
+            ring = [bm.verts.new(pvec + n_out * (ct * half_t) + ux * (cw * half_w)) for ct, cw in CROSS_8]
+            rings.append(ring)
+        for k in range(n_p):
+            r0, r1 = rings[k], rings[(k + 1) % n_p]
+            for s in range(8):
+                sn = (s + 1) % 8
+                f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
+                f.material_index = 3
+
+    add_draping_leather_loop(-1.0)
+    add_draping_leather_loop(1.0)
+
+    # Two dull brass dome rivets on the snug wrapped collar where the loops fasten (T-B)
+    for ry in (-0.0132, 0.0132):
         for sx_dir in (-1.0, 1.0):
-            add_uv_sphere(bm, 0.0032, 8, 6, Matrix.Translation((sx_dir * 0.0040, ry, 0.112)), mat_idx=4)
+            add_uv_sphere(bm, 0.0028, 8, 6, Matrix.Translation((sx_dir * 0.0046, ry, 0.118)), mat_idx=4)
 
     # 4. Black tarred cord grip wrap wound slightly unevenly (Z = -0.092 to +0.072, 60 hand-wound turns, T-B)
     cord_profile = [(0.0098, -0.094)]
