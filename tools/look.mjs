@@ -39,8 +39,8 @@ try {
     const note = String(a.note || '').replace(/[,\n\r"]/g, ' ');
     mkdirSync(OUT, { recursive: true });
     if (!existsSync(csv)) appendFileSync(csv, HEADER + '\n');
-    appendFileSync(csv, [round, part, n, limit, mountainTime().replace(/,/g, ''), 'rough', `${size.width}x${size.height}`, info.seed, file.slice(OUT.length - 8), png.fileSha256, png.pixelsSha256, codeHash(), drawSeconds.toFixed(2), note].join(',') + '\n');
-    writeJson(file.replace(/\.png$/, '.json'), baseRecord({ what: 'npm run look', commandLine: 'npm run look -- ' + process.argv.slice(2).join(' '), part, round, look: n, of: limit, tier: 'rough', samples: r.samples, seed: info.seed, preset: info.preset, format: size, file: file.slice(OUT.length - 8), fileSha256: png.fileSha256, pixelsSha256: png.pixelsSha256, drawSeconds: Math.round(drawSeconds * 100) / 100, disk: s.disk, eye: r.eye }));
-    console.log(`${file}\n  look ${n} of ${limit} of part ${part} in round ${round}; rough tier, ${size.width}x${size.height}, ${drawSeconds.toFixed(2)} s\n  row added to ${csv}`);
+    appendFileSync(csv, [round, part, n, limit, mountainTime().replace(/,/g, ''), 'rough', `${size.width}x${size.height}`, info.seed, file.slice(OUT.length - 8), png.fileSha256, png.pixelsSha256, s.code, drawSeconds.toFixed(2), note].join(',') + '\n');
+    writeJson(file.replace(/\.png$/, '.json'), baseRecord({ what: 'npm run look', codeHash: s.code, commandLine: 'npm run look -- ' + process.argv.slice(2).join(' '), part, round, look: n, of: limit, tier: 'rough', samples: r.samples, seed: info.seed, preset: info.preset, format: size, file: file.slice(OUT.length - 8), fileSha256: png.fileSha256, pixelsSha256: png.pixelsSha256, drawSeconds: Math.round(drawSeconds * 100) / 100, disk: s.disk, eye: r.eye }));
+    console.log(`${file}\n  look ${n} of ${limit} of part ${part} in round ${round}; rough tier, ${size.width}x${size.height}, ${drawSeconds.toFixed(2)} s\n  code ${s.code}\n  row added to ${csv}`);
   }
 } finally { await s.close(); }
