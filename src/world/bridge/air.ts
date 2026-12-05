@@ -10,13 +10,16 @@ import * as THREE from 'three';
 import { BRIDGE_AREA_ID, BRIDGE_UNIT } from './spec';
 
 const BRIDGE_AIR_VERT = /* glsl */ `
+  attribute float aKind;
   varying vec2 vUv;
   varying vec3 vWorldPos;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
+  varying float vKind;
 
   void main() {
     vUv = uv;
+    vKind = aKind;
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vWorldPos = wp.xyz;
     vec4 mvPos = viewMatrix * wp;
@@ -35,6 +38,7 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
   varying vec3 vWorldPos;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
+  varying float vKind;
 
   void main() {
     if (uIntensity <= 0.001) discard;
@@ -45,35 +49,52 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
     float camDist = length(cameraPosition - vWorldPos);
     float proxFade = smoothstep(1.8, 4.8, camDist);
 
-    // Soft thin dusty warm-golden light shafts fanning down from above (NEVER a white glow hiding the sun disc, S06)
-    float cx = (vUv.x - 0.5) * 2.0;
-    float fanCoord = (vUv.x - 0.5) / (0.28 + (1.0 - vUv.y) * 0.72);
-    float thinShafts = pow(0.5 + 0.5 * sin(fanCoord * 19.0 + uSeed), 2.4) * 0.65
-                     + pow(0.5 + 0.5 * cos(fanCoord * 31.0 - uSeed * 1.3), 2.8) * 0.35;
-    float rayEnvelope = smoothstep(0.14, 0.92, vUv.y) * exp(-cx * cx * 2.8) * thinShafts;
-    // Gentle cutout over the sun disc centre (vUv ~ 0.5, 0.60) so the gold sun disc & rays read sharply
-    float dSun = length(vec2((vUv.x - 0.5) * 2.4, (vUv.y - 0.60) * 2.4));
-    float sunClear = smoothstep(0.22, 0.68, dSun);
-    float hazeShape = clamp(rayEnvelope * (0.35 + 0.65 * sunClear), 0.0, 1.0);
+    float t = uTimeS * 0.18;
+    vec3 w = vWorldPos * 0.72;
+    float wisp = 0.84
+      + 0.09 * sin(w.x * 1.8 + w.y * 1.2 - t * 1.4142 + uSeed)
+      + 0.07 * cos(w.z * 1.6 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
+
     float borderX = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
     float borderY = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
 
-    // Slow billowing dust wisps driven by rising heat
-    float t = uTimeS * 0.18;
-    vec3 w = vWorldPos * 0.72;
-    float wisp = 0.82
-      + 0.10 * sin(w.x * 1.8 + w.y * 1.2 - t * 1.4142 + uSeed)
-      + 0.08 * cos(w.z * 1.6 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
-
-    // Dusty warm pale-golden shafts falling from above (zero white washout, low-chroma like S06)
-    vec3 lowCol = vec3(0.88, 0.78, 0.62);
-    vec3 highCol = vec3(0.99, 0.93, 0.80);
-    vec3 col = mix(lowCol, highCol, smoothstep(0.18, 0.84, vUv.y));
-
-    float alpha = hazeShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
-    if (alpha < 0.002) discard;
-
-    gl_FragColor = vec4(col * alpha, alpha);
+    if (vKind < 0.5) {
+      // Kind 0: Dusty warm-pale light beam fanning down from above at the far end (S06: T1 ~51 L, low chroma ~23)
+      float cx = (vUv.x - 0.5) * 2.0;
+      float fanCoord = (vUv.x - 0.5) / (0.28 + (1.0 - vUv.y) * 0.72);
+      float rays = 0.42
+                 + pow(0.5 + 0.5 * sin(fanCoord * 17.0 + uSeed), 2.0) * 0.36
+                 + pow(0.5 + 0.5 * cos(fanCoord * 29.0 - uSeed * 1.3), 2.2) * 0.22;
+      float rayEnvelope = smoothstep(0.10, 0.94, vUv.y) * exp(-cx * cx * 2.2) * rays;
+      // Gentle cutout right over the sun disc centre so the gold sun disc & rays stay sharp
+      float dSun = length(vec2((vUv.x - 0.5) * 2.4, (vUv.y - 0.54) * 2.4));
+      float sunClear = smoothstep(0.20, 0.62, dSun);
+      float hazeShape = clamp(rayEnvelope * (0.48 + 0.52 * sunClear), 0.0, 1.0);
+      vec3 lowCol = vec3(0.86, 0.78, 0.66);
+      vec3 highCol = vec3(0.98, 0.94, 0.84);
+      vec3 col = mix(lowCol, highCol, smoothstep(0.16, 0.86, vUv.y));
+      float alpha = hazeShape * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
+      if (alpha < 0.002) discard;
+      gl_FragColor = vec4(col * alpha, alpha);
+    } else if (vKind < 1.5) {
+      // Kind 1: Soft warm radial glow around each far fire bowl (S06)
+      vec2 d = (vUv - 0.5) * 2.0;
+      float r2 = dot(d, d);
+      float glow = exp(-r2 * 3.8) * smoothstep(1.0, 0.2, r2);
+      vec3 col = vec3(1.0, 0.76, 0.38);
+      float alpha = glow * viewFade * proxFade * wisp * uIntensity * 0.22;
+      if (alpha < 0.002) discard;
+      gl_FragColor = vec4(col * alpha, alpha);
+    } else {
+      // Kind 2: Subtle dusty haze veil hovering over the chasm pit (S06)
+      float cx = (vUv.x - 0.5) * 2.0;
+      float cy = (vUv.y - 0.5) * 2.0;
+      float pitGlow = exp(-(cx * cx * 1.4 + cy * cy * 2.2));
+      vec3 col = vec3(0.56, 0.48, 0.38);
+      float alpha = pitGlow * borderX * borderY * viewFade * proxFade * wisp * uIntensity * 0.085;
+      if (alpha < 0.002) discard;
+      gl_FragColor = vec4(col * alpha, alpha);
+    }
   }
 `;
 
@@ -84,36 +105,45 @@ export interface BridgeLitAirRig {
 }
 
 /**
- * Creates a single-draw-call merged atmospheric firelit dust-glow volume hovering above the
- * far gilded doorway and two fire bowls (z in [-64.45, -62.2], y in [-2.6, 3.9]).
+ * Creates a single-draw-call merged atmospheric volume:
+ * 1. Dusty warm-pale light beam from above at the far end (z in [-64.45, -62.95])
+ * 2. Soft fire-glow halos around both far fire bowls (+/-2.10, -2.28, -64.12)
+ * 3. Subtle haze over the chasm pit (y = -4.25, z = -59.5)
  * Driven solely by the far fire bowls' lit state and flicker (`fires` group, zero constant floor).
  */
 export function createBridgeLitAir(seed: number): BridgeLitAirRig {
-  // Three gently offset vertical planes merged into one BufferGeometry (1 draw call, 6 triangles)
-  // Positioned right across the upper-centre frame above the sun disc and gilded doorway (matching S06's pale dusty sunbeam shaft)
-  const planes: Array<{ z: number; y: number; w: number; h: number }> = [
-    { z: -64.45, y: 0.15, w: 3.6, h: 4.0 },
-    { z: -63.70, y: 0.05, w: 3.2, h: 3.8 },
-    { z: -62.95, y: -0.05, w: 2.8, h: 3.5 },
+  const planes: Array<{ x: number; y: number; z: number; w: number; h: number; kind: number }> = [
+    // Far overhead dusty light shaft (3 staggered planes)
+    { x: 0, y: 0.20, z: -64.45, w: 3.8, h: 4.2, kind: 0 },
+    { x: 0, y: 0.10, z: -63.70, w: 3.4, h: 4.0, kind: 0 },
+    { x: 0, y: 0.00, z: -62.95, w: 3.0, h: 3.6, kind: 0 },
+    // Soft radial fire-glow halos around left & right bronze fire bowls
+    { x: -2.10, y: -2.24, z: -64.10, w: 2.0, h: 1.9, kind: 1 },
+    { x: 2.10, y: -2.24, z: -64.10, w: 2.0, h: 1.9, kind: 1 },
+    // Subtle chasm pit haze veil
+    { x: 0, y: -4.25, z: -59.80, w: 5.0, h: 2.2, kind: 2 },
   ];
 
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
+  const kinds: number[] = [];
   const indices: number[] = [];
   let vertOffset = 0;
 
   for (const p of planes) {
     const hw = p.w * 0.5;
     const hh = p.h * 0.5;
-    // Quad facing +Z (DoubleSide shader handles both directions smoothly via abs(dot))
     positions.push(
-      -hw, p.y - hh, p.z,
-       hw, p.y - hh, p.z,
-       hw, p.y + hh, p.z,
-      -hw, p.y + hh, p.z,
+      p.x - hw, p.y - hh, p.z,
+      p.x + hw, p.y - hh, p.z,
+      p.x + hw, p.y + hh, p.z,
+      p.x - hw, p.y + hh, p.z,
     );
-    for (let i = 0; i < 4; i++) normals.push(0, 0, 1);
+    for (let i = 0; i < 4; i++) {
+      normals.push(0, 0, 1);
+      kinds.push(p.kind);
+    }
     uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
     indices.push(
       vertOffset + 0, vertOffset + 1, vertOffset + 2,
@@ -126,6 +156,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('aKind', new THREE.Float32BufferAttribute(kinds, 1));
   geo.setIndex(indices);
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
@@ -138,7 +169,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.137 },
       uIntensity: { value: 0 },
-      uOpacity: { value: 0.56 },
+      uOpacity: { value: 0.72 },
     },
     transparent: true,
     depthWrite: false,

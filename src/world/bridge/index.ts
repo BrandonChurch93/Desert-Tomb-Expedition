@@ -104,9 +104,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   const materials = createBridgeMaterials(atlas, envMap);
   const envCapture = typeof window !== 'undefined' ? createBridgeEnvCapture() : null;
   if (envCapture) {
-    envCapture.registerMaterial(materials.bladeBronze, 1.45);
+    envCapture.registerMaterial(materials.bladeBronze, 1.85);
     envCapture.registerMaterial(materials.hammeredGold, 0.90);
-    envCapture.registerMaterial(materials.fireBowlBronze, 1.85);
+    envCapture.registerMaterial(materials.fireBowlBronze, 1.95);
     envCapture.registerMaterial(materials.forgedIron, 0.90);
   }
   const geom = buildBridgeGeometry(materials, rng, tier);
@@ -159,7 +159,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   );
 
   // Narrow overhead shaft spotlight from S06's ceiling opening: lights ONLY the far doorway wall, sun disc & upper dust (lifts near walls & deck <= 1.0 L; zero fill light)
-  const shaftOverheadLight = new THREE.SpotLight(0xffebd0, 32.0, 9.5, 0.28, 0.72, 1.50);
+  const shaftOverheadLight = new THREE.SpotLight(0xffebd0, 42.0, 9.5, 0.28, 0.72, 1.50);
   shaftOverheadLight.name = 'bridge_shaft_overhead_light';
   shaftOverheadLight.position.set(0.0, 4.35, -64.4);
   shaftOverheadLight.target.position.set(0.0, 0.2, -65.0);
@@ -391,11 +391,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
       const s = spec.flameScale;
       const isBowl = spec.kind === 'fireBowl';
-      // Deep bronze bowl rim sits at y = -2.46 m -> crisp orange flames with yellow-white base rising ~11-12% of frame height (S06)
-      const yLift = isBowl ? 0.30 : spec.kind === 'oilGutter' ? 0.02 : -0.02;
-      const widthMul = isBowl ? 0.78 : 0.72;
-      const heightMul = isBowl ? 0.96 : 0.72;
-      const coreBoost = isBowl ? 0.78 : 0.72;
+      // Compact blazing flames sitting cleanly inside the bronze bowls (rim at y = -2.47 m -> ~10-12% of frame height, S06)
+      const yLift = isBowl ? 0.32 : spec.kind === 'oilGutter' ? 0.02 : -0.02;
+      const widthMul = isBowl ? 0.66 : 0.62;
+      const heightMul = isBowl ? 0.56 : 0.60;
+      const coreBoost = isBowl ? 0.88 : 0.72;
       tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift, spec.firePoint[2]);
       tmpScale.set(
         (1.0 + n2 * 0.08) * s * widthMul * coreBoost,
