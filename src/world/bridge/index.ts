@@ -392,9 +392,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       const s = spec.flameScale;
       const isBowl = spec.kind === 'fireBowl';
       // Compact blazing flames sitting cleanly inside the bronze bowls (rim at y = -2.47 m -> ~10-12% of frame height, S06)
-      const yLift = isBowl ? 0.32 : spec.kind === 'oilGutter' ? 0.02 : -0.02;
-      const widthMul = isBowl ? 0.66 : 0.62;
-      const heightMul = isBowl ? 0.56 : 0.60;
+      const yLift = isBowl ? 0.36 : spec.kind === 'oilGutter' ? 0.02 : -0.02;
+      const widthMul = isBowl ? 0.68 : 0.62;
+      const heightMul = isBowl ? 0.62 : 0.60;
       const coreBoost = isBowl ? 0.88 : 0.72;
       tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift, spec.firePoint[2]);
       tmpScale.set(

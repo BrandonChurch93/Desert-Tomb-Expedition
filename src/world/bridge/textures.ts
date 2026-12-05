@@ -393,10 +393,10 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       crack * 0.75 -
       darkGouge +
       paleGouge;
-    // Neutral-warm worn sandstone slabs calibrated under firelight (S06: D1 L~41 C~16, D2 L~56 C~20, hue ~58 deg)
-    out[0] = 200 * base + (fine - 0.5) * 6;
-    out[1] = 196 * base + (fine - 0.5) * 6;
-    out[2] = 192 * base + (fine - 0.5) * 5;
+    // Neutral-cool worn sandstone slabs calibrated under warm amber firelight (S06: D1 L~48 C~18, D2 L~62 C~21, hue ~58-62 deg)
+    out[0] = 186 * base + (fine - 0.5) * 6;
+    out[1] = 192 * base + (fine - 0.5) * 6;
+    out[2] = 204 * base + (fine - 0.5) * 5;
     return {
       roughness: Math.min(0.98, 0.84 + fine * 0.06 + stain * 0.08 + crack * 0.08),
       height: Math.max(0.32, 0.78 + (mottling - 0.5) * 0.08 + (grain - 0.5) * 0.06 - crack * 0.26 - gougeDepth - edgeShadow * 0.4),
@@ -575,19 +575,19 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       return { roughness: 0.20 + grain * 0.06 + collarRing * 0.16, height: collarRing > 0 ? 0.38 : 0.86 - bevel * 0.10 };
     }
 
-    // Polished pale honed cutting band along outer crescent (rad > 0.885 -> ~11.5% of blade radius, matching 3D bevel, S06)
+    // Polished pale honed cutting band along outer crescent (rad > 0.885 -> ~11.5% of blade radius, honed silver-brass, S06)
     const isCuttingEdge = rad > 0.885 && dy > 0.03;
     if (isCuttingEdge) {
       const edgeT = Math.min(1, (rad - 0.885) / 0.115);
-      const bevelLine = rad < 0.896 ? 0.74 : 1.0;
-      const polish = (0.90 + edgeT * 0.12 + (micro - 0.5) * 0.04) * bevelLine;
-      out[0] = 236 * polish;
-      out[1] = 214 * polish;
-      out[2] = 166 * polish;
-      return { roughness: 0.18 - edgeT * 0.04 + micro * 0.03, height: 0.78 - edgeT * 0.16 };
+      const bevelLine = rad < 0.896 ? 0.72 : 1.0;
+      const polish = (0.86 + edgeT * 0.12 + (micro - 0.5) * 0.04) * bevelLine;
+      out[0] = 204 * polish;
+      out[1] = 190 * polish;
+      out[2] = 158 * polish;
+      return { roughness: 0.20 - edgeT * 0.04 + micro * 0.03, height: 0.78 - edgeT * 0.16 };
     }
 
-    // Aged bright brass plate with subtle recessed radial flutes flanking the raised 3D golden rays (S06)
+    // Aged bright brass plate with subtle recessed radial flutes flanking the raised 3D golden rays (S06: B1 L ~31, C ~31)
     const rayCount = 13;
     const rayPhase = ((ang / Math.PI) * rayCount) % 1.0;
     const inRayBand = rad >= 0.22 && rad <= 0.885 && dy > 0.03;
@@ -595,18 +595,18 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const darkGroove = inRayBand && rayPhase < grooveW ? 1.0 - rayPhase / grooveW : 0.0;
     const catchBevel = inRayBand && rayPhase > 1.0 - grooveW * 1.1 ? (rayPhase - (1.0 - grooveW * 1.1)) / (grooveW * 1.1) : 0.0;
 
-    // Subtle hammered brass patina (reads as bright aged brass, NOT matte dark brown wood!)
+    // Hammered aged brass plate: rich mid-dark brass so raised golden rays & pale cutting band gleam sharply over it (S06)
     const dent = micro < 0.14 && grain < 0.44 ? (0.14 - micro) * 1.1 : 0.0;
-    const patinaVar = 0.88 + grain * 0.22 - dent * 0.12;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.50) * 0.14;
-    const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.12);
+    const patinaVar = 0.86 + grain * 0.22 - dent * 0.12;
+    const edgeDark = 1.0 - Math.max(0, rad - 0.50) * 0.16;
+    const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.14);
 
-    const baseR = 132 * k;
-    const baseG = 104 * k;
-    const baseB = 56 * k;
-    const bevelR = 204 * (0.92 + grain * 0.08);
-    const bevelG = 168 * (0.92 + grain * 0.08);
-    const bevelB = 94 * (0.92 + micro * 0.08);
+    const baseR = 96 * k;
+    const baseG = 72 * k;
+    const baseB = 38 * k;
+    const bevelR = 178 * (0.92 + grain * 0.08);
+    const bevelG = 144 * (0.92 + grain * 0.08);
+    const bevelB = 78 * (0.92 + micro * 0.08);
     const bevelMix = catchBevel * 0.50;
     out[0] = baseR * (1 - bevelMix) + bevelR * bevelMix;
     out[1] = baseG * (1 - bevelMix) + bevelG * bevelMix;

@@ -166,15 +166,15 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Bright aged brass pendulum blades with raised golden half-sun boss, raised golden rays & polished pale cutting band (S06)
+  // Aged brass pendulum blades with raised golden half-sun boss, raised golden rays & polished pale cutting band (S06)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     normalMap: atlas.bladeBronze.normalMap,
     normalScale: new THREE.Vector2(0.75, 0.75),
-    color: 0xebd092,
-    roughness: 0.36,
+    color: 0xc8a468,
+    roughness: 0.38,
     metalness: 0.72,
     envMap,
     envMapIntensity: 0,

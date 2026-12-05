@@ -648,8 +648,8 @@ export function buildBridgeGeometry(
     }
 
     // Rough dark stone near-jamb facings covering Area 4's pale doorway jamb faces seen from bridge (R17 ruling):
-    // 9 chiseled stone courses per side spanning x = +/-1.255..+/-1.440 (0.185 m deep, flush against Area 4 jambs), z = -54.16..-51.60, y = -3.50..+1.60.
-    // No collider added: walk opening stays 2.80 m; visual clear width 2.51 m -> walker (r = 0.20 m) smallest clearance 1.055 m per side.
+    // 9 chiseled stone courses per side spanning x = +/-1.175..+/-1.440 (0.265 m deep, fully masking Area 4's pale reveal), z = -54.16..-51.60, y = -3.50..+1.60.
+    // No collider added: walk opening stays 2.80 m; visual clear width 2.35 m -> walker (r = 0.20 m) smallest clearance 0.975 m per side.
     const jambCourses = 9;
     const jambMinY = -3.50;
     const jambH = 5.10;
@@ -658,7 +658,7 @@ export function buildBridgeGeometry(
       for (let row = 0; row < jambCourses; row++) {
         const cy = jambMinY + (row + 0.5) * jambCourseH;
         const relief = ((row * 7 + (side > 0 ? 3 : 0)) % 3) * 0.008;
-        const bw = 0.185 + relief;
+        const bw = 0.265 + relief;
         const box = new THREE.BoxGeometry(bw, jambCourseH - 0.016, 2.56, 1, 1, 3);
         const pos = box.getAttribute('position');
         const uv = box.getAttribute('uv');
@@ -680,7 +680,7 @@ export function buildBridgeGeometry(
         }
         parts.push({
           geometry: box,
-          matrix: makeTransform(side * (1.3475 - relief * 0.5), cy, -52.88),
+          matrix: makeTransform(side * (1.3075 - relief * 0.5), cy, -52.88),
         });
       }
     }
@@ -735,10 +735,10 @@ export function buildBridgeGeometry(
         // Analytic distance to the same-side fire bowl point (+/-2.10, -2.76, -64.20)
         const fireX = vx >= 0 ? 2.10 : -2.10;
         const dFire = Math.hypot(vx - fireX, (vy - -2.76) * 0.95, vz - -64.20);
-        // Pale bright fire pool on wall right around each fire bowl (S06: pale bright near fires, NOT saturated orange!)
+        // Pale bright fire pool on wall right around each fire bowl (S06: W2 ~41 L, W4 ~48 L — glowing without white blowout)
         const firePool =
           Math.abs(vx) > 2.40 && dFire < 3.40
-            ? 0.54 + 0.62 * Math.pow(Math.max(0, dFire / 3.40), 0.72)
+            ? 0.36 + 0.64 * Math.pow(Math.max(0, dFire / 3.40), 0.80)
             : 1.0;
         // Subtle soot plume directly above each fire bowl
         const dzFire = Math.abs(vz - -64.1);
@@ -747,13 +747,13 @@ export function buildBridgeGeometry(
             ? 1.0 - 0.14 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 3.8) * Math.PI)
             : 1.0;
         // Dark rough stone facing on the near doorway jambs (R17 ruling: replaces pale smooth Area 4 jamb faces in bridge view)
-        const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.24 : 1.0;
+        const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.22 : 1.0;
         const f = pitFactor * topFactor * nearFactor * midDip * nearLowDark * firePool * sootPlume * nearJambDark;
-        // Cool-desaturate near/pit shade slightly so camera-side walls fall to brown shade instead of saturated orange (S06)
-        const shadeCool = Math.max(0, Math.min(1, (vz + 61.5) / 7.5)) * 0.12 + (vy < -3.5 ? 0.10 : 0);
-        colors[i * 3] = Math.min(1.65, f * (1.00 - shadeCool * 0.55));
-        colors[i * 3 + 1] = Math.min(1.65, f * (1.00 - shadeCool * 0.10));
-        colors[i * 3 + 2] = Math.min(1.65, f * (1.00 + shadeCool * 0.85));
+        // Cool-desaturate near/pit shade so camera-side walls fall to brown shade (~20 C) instead of saturated orange (S06)
+        const shadeCool = Math.max(0, Math.min(1, (vz + 61.5) / 7.5)) * 0.22 + (vy < -3.5 ? 0.14 : 0);
+        colors[i * 3] = Math.min(1.65, f * (1.00 - shadeCool * 0.65));
+        colors[i * 3 + 1] = Math.min(1.65, f * (1.00 - shadeCool * 0.12));
+        colors[i * 3 + 2] = Math.min(1.65, f * (1.00 + shadeCool * 1.15));
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
@@ -944,11 +944,11 @@ export function buildBridgeGeometry(
         const vx = lPos.getX(i);
         const vz = lPos.getZ(i);
         const isNear = vz > -58.0;
-        const cornerDark = isNear ? 1.0 - 0.26 * Math.min(1, Math.abs(vx) / 2.6) : 1.0;
-        const f = isNear ? 0.78 * cornerDark : 0.96;
-        lCol[i * 3] = f;
+        const cornerDark = isNear ? 1.0 - 0.30 * Math.min(1, Math.abs(vx) / 2.6) : 1.0;
+        const f = isNear ? 0.54 * cornerDark : 0.96;
+        lCol[i * 3] = f * (isNear ? 0.94 : 1.0);
         lCol[i * 3 + 1] = f * (isNear ? 0.96 : 1.0);
-        lCol[i * 3 + 2] = f * (isNear ? 0.90 : 1.0);
+        lCol[i * 3 + 2] = f * (isNear ? 1.04 : 1.0);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
     }
