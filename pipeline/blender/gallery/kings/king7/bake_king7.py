@@ -828,6 +828,15 @@ def k7_displace_robe(obj, me):
                 if rl <= 1e-6:
                     continue
                 k_ = min(1.6, max(1.0, R[bk] / rl)) if rl > 0.6 * R[bk] else 1.0
+                if os.environ.get("K7_BLOCK_SEAT_EXACT", "0") == "1" and rl > 0.6 * R[bk]:
+                    # pass K: the outline between the bins by its angle (no steps from bin to bin): a vertex on the block's
+                    # side goes onto that outline exactly, one inside the sole keeps its share of it
+                    fa = (math.atan2(v.co.y - my, v.co.x - mx) + math.pi) / (2.0 * math.pi) * NB - 0.5
+                    i0 = int(math.floor(fa)); ta = fa - i0
+                    Ri = R[i0 % NB] * (1.0 - ta) + R[(i0 + 1) % NB] * ta
+                    rv = rad_(v)
+                    k_ = Ri / rv if rv >= 0.93 * rl else min(1.6, max(1.0, Ri / rl))
+                    k_ = min(1.6, max(0.85, k_))
                 dx, dy = (v.co.x - mx) * (k_ - 1.0), (v.co.y - my) * (k_ - 1.0)
                 v.co.x += dx; v.co.y += dy
                 far = max(far, math.hypot(dx, dy))
@@ -1067,7 +1076,7 @@ def k7_displace_robe(obj, me):
                 if lat > 0.082:
                     continue
                 na_j = NA_J + (NA_C - NA_J) * (1.0 - sm(0.808, 0.835, zl))  # the jaw tapers on to a narrow chin
-                a_ = NA_E * (1.0 - sm(0.884, 0.906, zl)) * sm(0.845, 0.875, zl) + na_j * (1.0 - sm(0.845, 0.875, zl)) * sm(0.797, 0.806, zl)
+                a_ = NA_E * (1.0 - sm(0.884, 0.906, zl)) * sm(0.845, 0.875, zl) + na_j * (1.0 - sm(0.845, 0.875, zl)) * sm(ev("K7_FJ_NARROW_Z0", "0.797"), ev("K7_FJ_NARROW_Z1", "0.806"), zl)  # pass K: the neck keeps its breadth (Z0, Z1 by env)
                 keep = (1.0 - sm(0.862, 0.870, zl)) * (1.0 - sm(0.010, 0.024, lat))  # the nose and the mouth keep their breadth
                 a_ *= 1.0 - keep
                 ear = sm(0.818, 0.826, zl) * (1.0 - sm(0.888, 0.894, zl))

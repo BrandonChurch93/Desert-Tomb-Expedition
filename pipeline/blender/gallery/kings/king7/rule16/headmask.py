@@ -51,5 +51,18 @@ for t in np.argsort(hb):
         continue
     val = int(255 * min(1.0, (hb[t] - 0.20) / 0.06))
     dt_.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=val, outline=val)
-np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), base=np.asarray(ib), btop=np.asarray(it))
+# pass K, point 4: the centre band's strip on the robe's front between the hem and the crossed arms (T-E's band is a deeper gold
+# than the arms: median 113,76,34 against ours 188,127,66 in the close): a mask, so the finish can deepen the band's own gold
+iband = Image.new("L", (S, S), 0)
+dband = ImageDraw.Draw(iband)
+_c = P[I].mean(1)
+_hh = (_c[:, 1] + 2.8) / 3.5
+_bh = float(os.environ.get("K7_BAND_MASK_HALF", "0.0203")) * 3.5
+for t in np.nonzero((np.abs(_c[:, 2] + 75.4) < _bh) & (_c[:, 0] < 3.75) & (_hh > 0.112) & (_hh < float(os.environ.get("K7_BAND_MASK_TOP", "0.50"))))[0]:
+    uv = UV[I[t]] * S
+    if np.ptp(uv[:, 0]) > 300 or np.ptp(uv[:, 1]) > 300:
+        continue
+    dband.polygon([(float(uv[k, 0]), float(uv[k, 1])) for k in range(3)], fill=255, outline=255)
+print("band mask: texels", int((np.asarray(iband) > 0).sum()))
+np.savez_compressed("/home/user/workspace/dte/out/work/king7_r16_t5/head_mask.npz", head=np.asarray(im), base=np.asarray(ib), btop=np.asarray(it), band=np.asarray(iband))
 print("head mask: triangles", n, "texels", int((np.asarray(im) > 0).sum()))

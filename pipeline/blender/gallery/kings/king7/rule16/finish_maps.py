@@ -94,6 +94,10 @@ if os.path.exists(HM) and "base" in np.load(HM):  # pass E: the mound's foot dar
     bs = np.asarray(Image.fromarray(np.load(HM)["base"]).filter(ImageFilter.GaussianBlur(2))).astype(np.float64) / 255.0
     bs = float(os.environ.get("K7_BASE_DARK", "0.70")) * bs ** 1.3
     gold = gold * (1 - bs[..., None]) + PAT[None, None, :] * 1.6 * bs[..., None]
+_bd = float(os.environ.get("K7_BAND_DIM", "0"))
+if _bd > 0.0 and os.path.exists(HM) and "band" in np.load(HM):  # pass K, point 4: the centre band a deeper gold, as T-E has it
+    _bm = np.asarray(Image.fromarray(np.load(HM)["band"]).filter(ImageFilter.GaussianBlur(2))).astype(np.float64) / 255.0
+    gold = gold * (1 - _bd * _bm[..., None])
 # the enamel: jet black, the inlay dots carnelian red
 redw = _mx(redw0, DOT) if DOT > 0 else redw0
 enamel = np.array([6.0, 7.5, 13.0])[None, None, :] * (1 - redw[..., None]) + np.array([float(x) for x in os.environ.get("K7_RED", "168,20,15").split(",")])[None, None, :] * redw[..., None]
@@ -105,6 +109,8 @@ rg = np.minimum(rg, 0.24) * near + rg * (1 - near)
 rg = rg + cg * (0.64 - rg)
 rg = np.clip(rg + 0.16 * veil + 0.05 * MOT / 0.10 * mott * (1 - near) - 0.04 * wear, 0.12, 0.70)
 rg = np.clip(rg + 0.35 * bs, 0.12, 0.75)
+if os.path.exists(HM):  # pass K, point 1: the face's gold a little more satin, so a crease does not mirror the fire as a streak
+    rg = np.clip(rg + float(os.environ.get("K7_FACE_ROUGH", "0.0")) * hm, 0.12, 0.75)
 rs = np.random.default_rng(7).random(r.shape)
 _er = float(os.environ.get("K7_ENAMEL_ROUGH", "0.58"))  # pass F: the enamel glossy, as the sheet has it
 re = np.clip(_er + (rs - 0.5) * 0.04, _er - 0.03, _er + 0.04) * (1 - redw) + 0.30 * redw
