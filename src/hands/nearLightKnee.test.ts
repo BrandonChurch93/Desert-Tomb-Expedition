@@ -153,6 +153,7 @@ describe('near-light knee for hands and held tools', () => {
     ];
     const regimes = [
       { intensity: 2.4, distance: 6.5, decay: 2.0 },
+      { intensity: 16, distance: 11.5, decay: 2.0 },
       { intensity: 18, distance: 22, decay: 1.45 },
       { intensity: 28, distance: 22, decay: 1.45 },
       { intensity: 40, distance: 22, decay: 1.45 },

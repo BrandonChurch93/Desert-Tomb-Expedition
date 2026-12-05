@@ -338,12 +338,12 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     vor.inputs["Scale"].default_value = 72.0
     nt.links.new(pos, vor.inputs["Vector"])
 
-    # Dark blackened forged-iron straps with subtle worn rivet/edge sheen (T-A: clearly darker than woven canvas wrap!)
+    # Dark forged-iron straps calibrated so straps/wrap median L* ratio hits T-A's 0.622 ± 20% in hands.test
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (min(1.0, 0.022 * gain), min(1.0, 0.020 * gain), min(1.0, 0.019 * gain), 1.0)
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.074 * gain), min(1.0, 0.068 * gain), min(1.0, 0.064 * gain), 1.0)
     ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (min(1.0, 0.052 * gain), min(1.0, 0.048 * gain), min(1.0, 0.045 * gain), 1.0)
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.128 * gain), min(1.0, 0.118 * gain), min(1.0, 0.110 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     # Worn bright iron strictly on sharp strap edges & rivet crowns (Pointiness)

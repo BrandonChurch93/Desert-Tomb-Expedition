@@ -31,25 +31,25 @@ const FRAG_MARK = '#include <opaque_fragment>';
 /**
  * Share of the light that reaches the skin of the hand holding the torch. The flame burns above the iron basket
  * and the basket shades the fist under it; the point light that stands in for the flame knows no basket, so the
- * hands take this share of it instead. Without it every part of the hand sat at the ceiling and had no form.
+ * hands take this share of it instead. Re-tuned in Round 13 for the ruled 16 cd / 11.5 m / decay 2.0 torch.
  */
-export const HANDS_UNDER_BASKET_SHARE = 0.36;
+export const HANDS_UNDER_BASKET_SHARE = 0.18;
 
-/** The same for the tools carried beside the flame (basket, shaft, blade): a larger share, they stand nearer to it. */
-export const TOOLS_BESIDE_FLAME_SHARE = 0.40;
+/** The same for the tools carried beside the flame (basket, shaft, blade), re-tuned at 16 cd / 11.5 m / decay 2.0. */
+export const TOOLS_BESIDE_FLAME_SHARE = 0.19;
 
 /** Ruling B ceiling: sleeve & floor bounce must stay at or under 0.25 of the single light on the lit side. */
 export const TORCH_BOUNCE_MAX_SHARE = 0.25;
 
 /**
- * Shader-only approximation gains (Ruling B):
- * - headBurnGain: warm fire glow from burning wrap & inter-strap tongues in the torch head's top third & collar.
- * - bounceGain: warm reflected torchlight from the walker's lit sleeves and the floor onto camera-side faces.
- *   Calibrated so post-knee bounce stays ~0.08-0.18 of the lit-side single-light contribution (strictly <= 0.25).
+ * Shader-only approximation gains (Ruling B), re-tuned in Round 13 at 16 cd / 11.5 m / decay 2.0:
+ * - headBurnGain: lowered so dark iron straps stay dark against the warm-lit woven canvas wrap near the flame.
+ * - bounceGain: warm reflected torchlight from the walker's lit sleeves and the floor onto camera-side faces,
+ *   strictly <= 0.25 of the lit-side single-light contribution.
  */
-export const TORCH_HEAD_BURN_GAIN = 0.65;
-export const HANDS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.18;
-export const TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.22;
+export const TORCH_HEAD_BURN_GAIN = 0.18;
+export const HANDS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.09;
+export const TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN = 0.10;
 
 export type TorchSelfLightRole = 'none' | 'hand' | 'tool' | 'torch';
 
