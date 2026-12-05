@@ -104,10 +104,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   const materials = createBridgeMaterials(atlas, envMap);
   const envCapture = typeof window !== 'undefined' ? createBridgeEnvCapture() : null;
   if (envCapture) {
-    envCapture.registerMaterial(materials.bladeBronze, 2.25);
-    envCapture.registerMaterial(materials.hammeredGold, 1.55);
-    envCapture.registerMaterial(materials.fireBowlBronze, 2.15);
-    envCapture.registerMaterial(materials.forgedIron, 1.0);
+    envCapture.registerMaterial(materials.bladeBronze, 1.45);
+    envCapture.registerMaterial(materials.hammeredGold, 0.90);
+    envCapture.registerMaterial(materials.fireBowlBronze, 1.85);
+    envCapture.registerMaterial(materials.forgedIron, 0.90);
   }
   const geom = buildBridgeGeometry(materials, rng, tier);
   const litAir = createBridgeLitAir(seed);
@@ -325,8 +325,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
       const s = spec.flameScale;
       const isBowl = spec.kind === 'fireBowl';
-      // Wide shallow dish rim sits at y = -2.68 m (firePoint.y = -2.76 m -> start flames at y = -2.70 m, flame_h / bowl_w ~ 0.78 matching S06)
-      const yLift = isBowl ? 0.06 : spec.kind === 'oilGutter' ? 0.08 : -0.02;
+      // Wide shallow dish rim sits at y = -2.46 m (firePoint.y = -2.76 m -> start flames at y = -2.48 m, flame_h / bowl_w ~ 0.78 matching S06)
+      const yLift = isBowl ? 0.28 : spec.kind === 'oilGutter' ? 0.08 : -0.02;
       const widthMul = isBowl ? 0.58 : 0.72;
       const heightMul = isBowl ? 0.72 : 0.72;
       const coreBoost = isBowl ? 0.54 : 0.72;

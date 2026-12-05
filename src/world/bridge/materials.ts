@@ -120,16 +120,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // True aged beaten hammered gold leaf reflecting live room env capture (NOT orange marble plastic)
+  // Smooth beaten hammered gold leaf lit softly from the fires below (no glowing upright yellow bars, S06)
   const hammeredGold = new THREE.MeshStandardMaterial({
     name: 'bridge_hammered_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.26,
-    color: 0xf0cc74,
-    roughness: 0.30,
-    metalness: 0.84,
+    bumpScale: 0.22,
+    color: 0xdcb868,
+    roughness: 0.44,
+    metalness: 0.78,
     envMap,
     envMapIntensity: 0,
   });
@@ -161,16 +161,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Thick dark forged bronze pendulum blades mirroring the live room env capture (bright fire side + dark shadow side, S06)
+  // Thick aged olive-charcoal bronze pendulum blades with soft metallic sheen (no red-brown varnish, no glowing lines, S06)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
-    bumpScale: 0.16,
-    color: 0xead4ae,
-    roughness: 0.30,
-    metalness: 0.72,
+    bumpScale: 0.24,
+    color: 0xe6d4b0,
+    roughness: 0.36,
+    metalness: 0.62,
     envMap,
     envMapIntensity: 0,
   });
@@ -247,10 +247,10 @@ export function createBridgeMaterials(
             float dist = abs(x) / max(0.04, halfW);
             float core = exp(-dist * dist * 3.1) * smoothstep(0.0, 0.14, y) * smoothstep(0.92, 0.24, y);
             if (core < 0.015) discard;
-            vec3 brightYellow = vec3(2.20, 1.68, 0.62);
-            vec3 richOrange = vec3(1.55, 0.66, 0.08);
-            vec3 col = mix(richOrange, brightYellow, smoothstep(0.24, 0.80, core) * (1.0 - y * 0.45));
-            gl_FragColor = vec4(col * core * 0.80, core * 0.80);
+            vec3 brightYellow = vec3(2.55, 2.02, 0.88);
+            vec3 richOrange = vec3(1.75, 0.76, 0.10);
+            vec3 col = mix(richOrange, brightYellow, smoothstep(0.22, 0.78, core) * (1.0 - y * 0.42));
+            gl_FragColor = vec4(col * core * 0.96, core * 0.96);
           }
         `
         : /* glsl */ `
@@ -297,9 +297,9 @@ export function createBridgeMaterials(
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'bridge_cobweb',
     map: atlas.cobwebWisp,
-    color: 0x9e927c,
+    color: 0xbcb09a,
     transparent: true,
-    opacity: 0.14,
+    opacity: 0.24,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -315,12 +315,12 @@ export function createBridgeMaterials(
     farWallStone.envMapIntensity = 0.10 * f;
     oilGutterStone.envMapIntensity = 0.06 * f;
     paintedPillar.envMapIntensity = 0.16 * f;
-    hammeredGold.envMapIntensity = 1.35 * f;
-    bladeBronze.envMapIntensity = 1.55 * f;
-    fireBowlBronze.envMapIntensity = 2.15 * f;
-    forgedIron.envMapIntensity = 1.00 * f;
+    hammeredGold.envMapIntensity = 0.85 * f;
+    bladeBronze.envMapIntensity = 1.25 * f;
+    fireBowlBronze.envMapIntensity = 1.85 * f;
+    forgedIron.envMapIntensity = 0.90 * f;
     dustMote.opacity = 0.84 * Math.min(1, f);
-    cobweb.opacity = 0.14 * Math.min(1, f);
+    cobweb.opacity = 0.24 * Math.min(1, f);
   };
 
   const allMaterials: THREE.Material[] = [

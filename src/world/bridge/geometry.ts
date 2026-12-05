@@ -1199,7 +1199,7 @@ export function buildBridgeGeometry(
       }),
     );
 
-    // Sculpted S06 wide shallow bronze dishes on sturdy curved tripod legs (rim at y = -2.68 m, wide 1.16 m diameter)
+    // Sculpted S06 wide shallow bronze dishes on sturdy curved tripod legs (rim at y = -2.46 m, wide 1.16 m diameter, plain sight above blades)
     const parts: GeometryPart[] = [];
     for (const b of bowls) {
       const [fx, fy, fz] = b.centre;
@@ -1219,30 +1219,30 @@ export function buildBridgeGeometry(
       const dishSeg = Math.min(rSeg, 18);
       parts.push({
         geometry: new THREE.LatheGeometry(dishPts, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.56, fz),
+        matrix: makeTransform(fx, baseY + 0.78, fz),
       });
-      // Heavy rolled bronze rim lip at y = -2.68 m
+      // Heavy rolled bronze rim lip at y = -2.46 m
       parts.push({
         geometry: new THREE.TorusGeometry(0.58, 0.040, 5, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.82, fz, Math.PI * 0.5, 0, 0),
+        matrix: makeTransform(fx, baseY + 1.04, fz, Math.PI * 0.5, 0, 0),
       });
       // Forged collar ring under saucer belly + mid stretcher ring
       parts.push({
         geometry: new THREE.TorusGeometry(0.34, 0.026, 4, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.56, fz, Math.PI * 0.5, 0, 0),
+        matrix: makeTransform(fx, baseY + 0.78, fz, Math.PI * 0.5, 0, 0),
       });
       parts.push({
-        geometry: new THREE.TorusGeometry(0.38, 0.022, 4, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.24, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.39, 0.022, 4, dishSeg),
+        matrix: makeTransform(fx, baseY + 0.34, fz, Math.PI * 0.5, 0, 0),
       });
-      // Three sturdy splayed bronze legs with lion-paw feet (0.58 m tall, matching S06)
+      // Three sturdy splayed bronze legs with lion-paw feet (0.80 m tall tripod stand, matching S06)
       for (let leg = 0; leg < 3; leg++) {
         const ang = (leg / 3) * Math.PI * 2 + Math.PI * 0.16;
         const lx = fx + Math.cos(ang) * 0.36;
         const lz = fz + Math.sin(ang) * 0.36;
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.044, 0.060, 0.58, 6),
-          matrix: makeTransform(lx, baseY + 0.29, lz, Math.sin(ang) * 0.20, 0, -Math.cos(ang) * 0.20),
+          geometry: new THREE.CylinderGeometry(0.044, 0.060, 0.80, 6),
+          matrix: makeTransform(lx, baseY + 0.40, lz, Math.sin(ang) * 0.17, 0, -Math.cos(ang) * 0.17),
         });
         parts.push({
           geometry: new THREE.CylinderGeometry(0.066, 0.084, 0.07, 6),
@@ -1345,7 +1345,7 @@ export function buildBridgeGeometry(
     for (const b of [BRIDGE_SOLIDS.leftFireBowl, BRIDGE_SOLIDS.rightFireBowl]) {
       parts.push({
         geometry: new THREE.CylinderGeometry(0.51, 0.42, 0.10, rSeg),
-        matrix: makeTransform(b.centre[0], b.centre[1] + 0.36, b.centre[2]),
+        matrix: makeTransform(b.centre[0], b.centre[1] + 0.58, b.centre[2]),
       });
     }
     // Small ember bed in near oil basin + thin burning oil strip recessed inside the left stone gutter trough

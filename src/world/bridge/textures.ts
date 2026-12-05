@@ -204,60 +204,60 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const macro = fbmTiled(seed, hWall ^ 0x1b37, u, v, 3);
     const micro = tiledNoise2D(seed, hWall ^ 0x3a19, u, v, 32);
 
-    // 5 horizontal courses per 2.60 m UV tile -> ~0.52 m course height (~2x as many across view as R9!)
-    const rows = 5;
+    // 3 large monumental ashlar courses per 2.60 m UV tile -> ~0.87 m tall soft-edged weathered tan blocks (S06, NOT small dark-lined bricks!)
+    const rows = 3;
     const rowF = v * rows;
     const rowIdx = Math.floor(rowF) % rows;
     const rowV = rowF - Math.floor(rowF);
-    // Varied horizontal ashlar block lengths per course (2 or 3 blocks per 2.60 m tile -> 0.87 m .. 1.30 m lengths, staggered joints)
-    const cols = rowIdx === 0 ? 2 : rowIdx === 1 ? 3 : rowIdx === 2 ? 2 : rowIdx === 3 ? 3 : 2;
-    const rowOffset = [0.0, 0.37, 0.48, 0.19, 0.64][rowIdx]!;
+    // Broad monumental ashlar block lengths (2 blocks per 2.60 m tile -> ~1.30 m wide, staggered joints)
+    const cols = 2;
+    const rowOffset = [0.0, 0.44, 0.21][rowIdx]!;
     const colF = ((u + rowOffset) % 1) * cols;
     const colIdx = Math.floor(colF) % cols;
-    // Slight per-block width irregularity inside each row
     const colU = colF - Math.floor(colF);
 
-    // Organic chipped arris wobble along horizontal & vertical mortar joints
-    const chipWobble = (grain - 0.5) * 0.045 + (micro - 0.5) * 0.022;
-    const distH = Math.min(rowV, 1 - rowV) + chipWobble * 0.65;
-    const distV = Math.min(colU, 1 - colU) + chipWobble * 0.50;
+    // Soft worn arris wobble along horizontal & vertical mortar joints
+    const chipWobble = (grain - 0.5) * 0.038 + (micro - 0.5) * 0.018;
+    const distH = Math.min(rowV, 1 - rowV) + chipWobble * 0.55;
+    const distV = Math.min(colU, 1 - colU) + chipWobble * 0.45;
     const jointDist = Math.min(distH * 1.15, distV * (cols / rows) * 1.30);
-    const isMortar = jointDist < 0.036;
-    const arrisChip = !isMortar && jointDist < 0.095 ? (0.095 - jointDist) / 0.059 : 0.0;
-    const extraChip = arrisChip > 0 && micro < 0.36 ? arrisChip * (0.36 - micro) * 2.4 : 0.0;
+    const isMortar = jointDist < 0.022;
+    const arrisChip = !isMortar && jointDist < 0.075 ? (0.075 - jointDist) / 0.053 : 0.0;
+    const extraChip = arrisChip > 0 && micro < 0.34 ? arrisChip * (0.34 - micro) * 1.8 : 0.0;
 
-    // Natural sandstone pitting, fine quartz grit & vertical weathering streaks below joints
-    const pit = micro < 0.22 && grain < 0.52 ? (0.22 - micro) * 3.0 : 0.0;
-    const streak = tiledNoise2D(seed, hWall ^ 0x991b, u * 3.0, v * 0.5, 6);
-    const grime = streak > 0.44 ? (streak - 0.44) * 0.62 : 0;
+    // Natural weathered sandstone pitting & soft vertical weathering streaks
+    const pit = micro < 0.20 && grain < 0.50 ? (0.20 - micro) * 2.4 : 0.0;
+    const streak = tiledNoise2D(seed, hWall ^ 0x991b, u * 2.5, v * 0.5, 5);
+    const grime = streak > 0.48 ? (streak - 0.48) * 0.42 : 0;
 
-    // Strong per-block warm/cool/weathered sandstone tonal variation (S06 rough varied blocks, never plastic-even)
+    // Subtle weathered tan sandstone per-block tonal shift (soft ashlar blocks, S06)
     const bHash = toUnit(hashInts(seed, hWall ^ 0x71e3, rowIdx, colIdx));
-    const bTone = 0.66 + bHash * 0.54;
+    const bTone = 0.84 + bHash * 0.28;
 
     if (isMortar) {
-      out[0] = 44 + grain * 14;
-      out[1] = 37 + grain * 12;
-      out[2] = 29 + grain * 10;
+      out[0] = 104 + grain * 18;
+      out[1] = 92 + grain * 15;
+      out[2] = 78 + grain * 12;
       return {
-        roughness: 0.98,
-        height: 0.05 + micro * 0.06,
+        roughness: 0.96,
+        height: 0.16 + micro * 0.06,
       };
     }
 
     const shade =
       bTone *
       (0.95 +
-        (macro - 0.5) * 0.26 +
-        (strata - 0.5) * 0.22 +
-        (grain - 0.5) * 0.18 -
+        (macro - 0.5) * 0.20 +
+        (strata - 0.5) * 0.16 +
+        (grain - 0.5) * 0.14 -
         grime -
-        pit * 0.34 -
-        arrisChip * 0.22 -
-        extraChip * 0.34);
-    out[0] = 194 * shade + (micro - 0.5) * 16;
-    out[1] = 176 * shade + (micro - 0.5) * 14;
-    out[2] = 150 * shade + (micro - 0.5) * 12;
+        pit * 0.26 -
+        arrisChip * 0.14 -
+        extraChip * 0.20);
+    // Desaturated warm weathered sandstone-tan (S06, NOT saturated orange)
+    out[0] = 194 * shade + (micro - 0.5) * 14;
+    out[1] = 182 * shade + (micro - 0.5) * 12;
+    out[2] = 160 * shade + (micro - 0.5) * 10;
     return {
       roughness: 0.88 + (1 - grain) * 0.09 + pit * 0.06 + arrisChip * 0.05,
       height: Math.max(
@@ -500,51 +500,50 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       return { roughness: 0.16 + grain * 0.08 + collarRing * 0.22, height: collarRing > 0 ? 0.24 : 0.88 - bevel * 0.18 - innerRing * 0.2 };
     }
 
-    // Pale honed cutting band along the outer crescent edge (rad > 0.954, cool honed steel-bronze, NOT yellow outline, S06)
+    // Bevelled honed metallic bronze-steel cutting edge along outer crescent (rad > 0.954 — catches fire sheen, NEVER glowing yellow, S06)
     const isCuttingEdge = rad > 0.954 && dy > 0.03;
     if (isCuttingEdge) {
       const edgeT = Math.min(1, (rad - 0.954) / 0.046);
-      const bevelLine = rad < 0.962 ? 0.56 : 1.0;
-      const polish = (0.94 + edgeT * 0.12 + (micro - 0.5) * 0.08) * bevelLine;
-      out[0] = 228 * polish;
-      out[1] = 222 * polish;
-      out[2] = 210 * polish;
-      return { roughness: 0.14 - edgeT * 0.04 + micro * 0.04, height: 0.68 - edgeT * 0.16 };
+      const bevelLine = rad < 0.962 ? 0.48 : 1.0;
+      const polish = (0.86 + edgeT * 0.14 + (micro - 0.5) * 0.08) * bevelLine;
+      out[0] = 156 * polish;
+      out[1] = 152 * polish;
+      out[2] = 142 * polish;
+      return { roughness: 0.20 - edgeT * 0.05 + micro * 0.04, height: 0.68 - edgeT * 0.18 };
     }
 
-    // Thick dark forged bronze plate with finely engraved gold rays & dark etched grooves (NOT yellow sticks, S06)
+    // Thick aged olive-charcoal bronze plate with carved V-groove rays catching fire on one bevel (NO glowing yellow lines, S06)
     const rayCount = 15;
     const rayPhase = ((ang / Math.PI) * rayCount) % 1.0;
-    const distToRay = Math.min(rayPhase, 1.0 - rayPhase);
     const inRayBand = rad >= 0.22 && rad <= 0.935 && dy > 0.03;
-    const rayHalfW = Math.max(0.020, 0.046 * (1.0 - (rad - 0.22) * 0.45));
-    const grooveW = rayHalfW * 2.5;
-    const rayMask = inRayBand && distToRay < rayHalfW ? 1.0 - distToRay / rayHalfW : 0.0;
-    const grooveMask = inRayBand && distToRay >= rayHalfW && distToRay < grooveW ? 1.0 - (distToRay - rayHalfW) / (grooveW - rayHalfW) : 0.0;
+    const grooveW = Math.max(0.045, 0.095 * (1.0 - (rad - 0.22) * 0.40));
+    // Asymmetric V-groove: dark recessed floor on one side, subtle warm brass-bronze bevel catch on the other
+    const darkGroove = inRayBand && rayPhase < grooveW ? 1.0 - rayPhase / grooveW : 0.0;
+    const catchBevel = inRayBand && rayPhase > 1.0 - grooveW * 0.85 ? (rayPhase - (1.0 - grooveW * 0.85)) / (grooveW * 0.85) : 0.0;
 
-    // Hammer dents, surface scratches & ancient patina across the dark forged bronze plate
+    // Hammer dents, surface scratches & ancient olive-bronze patina across the plate
     const dent = micro < 0.18 && grain < 0.48 ? (0.18 - micro) * 2.0 : 0.0;
     const scuff = tiledNoise2D(seed, hBronze ^ 0x51a7, u * 4.0, v * 1.4, 12);
     const scratchCut = scuff < 0.15 ? (0.15 - scuff) * 2.0 : 0.0;
-    const patinaVar = 0.82 + grain * 0.26 - dent * 0.22 - scratchCut * 0.16;
-    const verdigris = grain < 0.24 ? (0.24 - grain) * 0.20 : 0.0;
-    const edgeDark = 1.0 - Math.max(0, rad - 0.42) * 0.24;
-    const k = patinaVar * edgeDark * (1.0 - grooveMask * 0.66);
+    const patinaVar = 0.84 + grain * 0.24 - dent * 0.22 - scratchCut * 0.16;
+    const verdigris = grain < 0.26 ? (0.26 - grain) * 0.24 : 0.0;
+    const edgeDark = 1.0 - Math.max(0, rad - 0.42) * 0.26;
+    const k = patinaVar * edgeDark * (1.0 - darkGroove * 0.62);
 
-    // Rich forged bronze plate catching live room env reflections + finely engraved gold rays
-    const baseR = (138 - verdigris * 14) * k;
-    const baseG = (114 + verdigris * 6) * k;
-    const baseB = (78 + verdigris * 6) * k;
-    const rayR = 224 * (0.88 + grain * 0.12 - scratchCut * 0.20);
-    const rayG = 184 * (0.88 + grain * 0.12 - scratchCut * 0.20);
-    const rayB = 96 * (0.88 + micro * 0.10 - scratchCut * 0.16);
-    const rayMix = Math.pow(rayMask, 1.0) * 0.72;
-    out[0] = baseR * (1 - rayMix) + rayR * rayMix;
-    out[1] = baseG * (1 - rayMix) + rayG * rayMix;
-    out[2] = baseB * (1 - rayMix) + rayB * rayMix;
+    // Aged olive-charcoal bronze (NOT red-brown varnished wood)
+    const baseR = (132 - verdigris * 16) * k;
+    const baseG = (116 + verdigris * 4) * k;
+    const baseB = (82 + verdigris * 8) * k;
+    const bevelR = 186 * (0.88 + grain * 0.12 - scratchCut * 0.18);
+    const bevelG = 162 * (0.88 + grain * 0.12 - scratchCut * 0.18);
+    const bevelB = 104 * (0.88 + micro * 0.10 - scratchCut * 0.16);
+    const bevelMix = catchBevel * 0.58;
+    out[0] = baseR * (1 - bevelMix) + bevelR * bevelMix;
+    out[1] = baseG * (1 - bevelMix) + bevelG * bevelMix;
+    out[2] = baseB * (1 - bevelMix) + bevelB * bevelMix;
     return {
-      roughness: (0.28 + micro * 0.14 + verdigris * 0.12 + dent * 0.14) * (1 - rayMix) + 0.19 * rayMix,
-      height: 0.50 + grain * 0.14 + rayMix * 0.30 - grooveMask * 0.32 - dent * 0.22 - scratchCut * 0.16,
+      roughness: (0.36 + micro * 0.14 + verdigris * 0.14 + dent * 0.14) * (1 - bevelMix) + 0.24 * bevelMix,
+      height: 0.52 + grain * 0.12 + catchBevel * 0.24 - darkGroove * 0.38 - dent * 0.20 - scratchCut * 0.16,
     };
   });
   bladeBronze.map.flipY = false;
