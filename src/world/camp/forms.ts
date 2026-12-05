@@ -1200,22 +1200,30 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
   });
   // door gable, right flap: from the roof line it is gathered to the tie, below it the bunch hangs to the sand
   const tie = T.tieAt;
-  grid(14, 14, (u, v) => {
+  // round 9: a curtain (S01): the cloth is drawn into deep folds that run from the roof line to the tie, and hangs
+  // below it in a fluted bunch; the folds' hollows are in their own shade (per vertex, below)
+  const curtainFrom = pos.length / 3;
+  const curtainShade: number[] = [];
+  grid(30, 16, (u, v) => {
     const xTop = 0.03 + u * (halfW - 0.03);
     const top = halfH - (xTop / halfW) * (halfH - eaveY0);
     const k = Math.pow(v, 0.85);
-    const xg = tie[0] + (u - 0.5) * 0.2;
+    const xg = tie[0] + (u - 0.5) * 0.24;
     const x = xTop + (xg - xTop) * k;
     const y = top + (tie[1] - top) * k - 0.1 * Math.sin(Math.PI * v) * (1 - u);
-    const z = halfD + 0.02 + (tie[2] - 0.02) * k + 0.05 * Math.sin(u * 19) * k;
+    const wave = Math.sin(u * 27);
+    const z = halfD + 0.02 + (tie[2] - 0.02) * k + 0.085 * wave * Math.pow(k, 0.7);
+    curtainShade.push(1 - 0.36 * Math.pow(k, 0.6) * (0.5 - 0.5 * wave));
     return [x, y, z];
   });
-  grid(10, 8, (u, v) => {
+  grid(18, 10, (u, v) => {
     const a = (u - 0.5) * Math.PI * 1.5;
-    const r = 0.1 + 0.07 * v + 0.022 * Math.sin(u * 23);
+    const wave = Math.sin(u * 31);
+    const r = 0.1 + 0.08 * v + 0.04 * wave;
     const x = tie[0] + Math.sin(a) * r + 0.05 * v;
     const y = tie[1] + (-halfH - 0.02 - tie[1]) * v;
     const z = halfD + tie[2] - 0.04 + Math.cos(a) * r * 0.75;
+    curtainShade.push(1 - 0.36 * (0.5 - 0.5 * wave));
     return [x, y, z];
   });
   // the rest of the right flap that stays hanging from the eave corner outside the tie
@@ -1261,6 +1269,12 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     col[i * 3] = 1 - 0.5 * dirt;
     col[i * 3 + 1] = 1 - 0.58 * dirt;
     col[i * 3 + 2] = 1 - 0.68 * dirt;
+  }
+  for (let k = 0; k < curtainShade.length; k++) {
+    const i = curtainFrom + k;
+    col[i * 3] *= curtainShade[k];
+    col[i * 3 + 1] *= curtainShade[k] * 0.98;
+    col[i * 3 + 2] *= curtainShade[k] * 0.95;
   }
   for (const [from, to] of seamRanges) {
     for (let i = from; i < to; i++) {

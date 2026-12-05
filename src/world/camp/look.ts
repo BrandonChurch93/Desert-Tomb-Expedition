@@ -334,10 +334,10 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
           /* glsl */ `#include <lights_fragment_end>
           // (round 9) the shade is deep by the tent and the cliff, which close off the sky, and lighter out on the open sand
           // toward the sun, where lit dust and the dunes throw light back (S01: 23.9 beside the crate, 47.2 under the table)
-          reflectedLight.indirectDiffuse *= uCampShade * mix(0.78, 1.25, smoothstep(22.4, 24.6, vCampSandXZ.x));`,
+          reflectedLight.indirectDiffuse *= uCampShade * mix(0.78, 1.45, smoothstep(22.4, 24.6, vCampSandXZ.x));`,
         );
     };
-    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v6';
+    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v8';
   }
   return m;
 }

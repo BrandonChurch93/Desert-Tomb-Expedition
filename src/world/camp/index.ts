@@ -124,7 +124,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 7) heavy khaki canvas (round 6's cloth read as a pale sheet)
   // (round 8) a little lighter: S01's sunlit tent wall measures lighter than ours did
   // (round 9) weathered grey-tan canvas (round 8's drew as clean bright cream)
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.72, 0.63, 0.5));
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.7, 0.635, 0.555));
   // (round 5) dull grey metal: the cans stand in their own shade and drew as dark blocks
   // (round 7) grey steel fuel cans (with the sky capture they mirrored the bright sky and drew white): below the
   // capture's threshold for metals (0.2), so they take the scene's own light only
