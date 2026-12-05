@@ -89,7 +89,7 @@ export const KEYROOM_FORMS = {
    * Look round 7 (S07: a large torch on a bronze bracket on the right wall, a small one on the far wall): each
    * torch's size, its flame's size and the light it throws as shares, in the order of KEYROOM_TORCHES (far wall, right wall).
    */
-  torch: { sizeShare: [0.82, 1.2] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [0.6, 2.6] as readonly number[] },
+  torch: { sizeShare: [0.82, 1.2] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [0.6, 1.6] as readonly number[] },
   /** Web threads: radius (m). */
   threadRadiusM: 0.0016,
   /**

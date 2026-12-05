@@ -44,8 +44,8 @@ export const KEYROOM_LOOK = {
     shelf: [0.262, 0.205, 0.132],
     slab: [0.16, 0.124, 0.08],
     // look round 7 (S07: a pale block with a light top; a dark doorway recess)
-    pedestal: [0.25, 0.195, 0.128],
-    door: [0.075, 0.058, 0.04],
+    pedestal: [0.17, 0.13, 0.085],
+    door: [0.11, 0.085, 0.057],
   } as Readonly<Record<'wall' | 'floor' | 'shelf' | 'slab' | 'pedestal' | 'door', readonly [number, number, number]>>,
   /** The bottom of the joints between the walls' facing blocks: dark. */
   /** Look round 6 (joints as form, not as drawn lines): the stone's own colour in shade, not ink (round 5: 0x130f0b; 0x5c452c drew as orange lines by the fires: the joints take no shade). */
@@ -65,8 +65,8 @@ export const KEYROOM_LOOK = {
   moteColor: 0x8a6a42,
   moteOpacity: 0.34,
   /** Look round 7 (S07: webs as soft grey sheets): the sheets' colour and their densest opacity. */
-  webSheetColor: 0x6f6b64,
-  webSheetOpacity: 0.3,
+  webSheetColor: 0x8a867e,
+  webSheetOpacity: 0.45,
   /** Look round 7: the torches' brackets and bowls, dark bronze (linear). */
   bracketBronzeLinear: [0.42, 0.27, 0.12] as readonly [number, number, number],
   flameScale: 2.3,
@@ -76,7 +76,7 @@ export const KEYROOM_LOOK = {
   /** The flame's colours on this unit's own copies of the shared plume materials: yellow-white at the heart (S07). */
   flameCoreHex: [0xfff8dc, 0xffd878, 0xff9426] as readonly [number, number, number],
   /** A flame is brighter than the stone it lights: the core's and the outer body's colours times these (before the picture's tone curve). */
-  flameGain: [2.3, 1.5] as readonly [number, number],
+  flameGain: [1.9, 1.3] as readonly [number, number],
   /** Look round 5: the plume's crest across its card (a floor and a span; the shared plume has 0.30 and 0.62). */
   flameCrest: [0.68, 0.32] as readonly [number, number],
   /** Look round 5: where across its card the plume's sides fall away (the shared plume has 0.45 to 1.0): a narrower flame. */
@@ -89,7 +89,7 @@ export const KEYROOM_LOOK = {
   flameRootBlueLinear: [0.2, 0.5, 1.8] as readonly [number, number, number],
   /** Hanging dust before the far door: number of soft puffs, the opacity of one, and the share of the fire colour. */
   doorHazePuffs: 34,
-  doorHazeOpacity: 0.03,
+  doorHazeOpacity: 0.045,
   doorHazeShare: 0.6,
   /** Lift (linear RGB) on the baked dark bronze of the key and the gear pair, toward S07's lit green crust. */
   heroPatinaLift: [1.3, 1.5, 1.2] as readonly [number, number, number],
@@ -106,6 +106,8 @@ export const KEYROOM_LOOK = {
    * d^p/(d^p+r^p) with p the fires' own `fireDecay`, so the light is level within the fire's body at any decay.
    */
   fireBodyRadiusM: 0.7,
+  /** Look round 7: the bowl's shade under each fire, as the slope (y of the way from the fire, -1 straight down) between which it fades. */
+  bowlShade: [-0.97, -0.78] as readonly [number, number],
   /**
    * How fast the torches' light falls with distance (the power of the distance; 2 is a bare point) and where it
    * ends (m). S07's room is bright by its two flames and dark a few steps off. No light is added.
@@ -134,7 +136,7 @@ export const KEYROOM_LOOK = {
   /** Sheets the one shaft is made of, turned about its line. */
   shaftSheets: 3,
   shaftColorLinear: [0.8, 0.55, 0.3] as readonly [number, number, number],
-  shaftOpacity: 0.024,
+  shaftOpacity: 0.026,
   /** Look round 5: sand trickling from the slab's two ends (S07): where each stream falls (x, z) and how wide it is (m). */
   sandStreams: [
     [-2.06, -67.05, 0.13],
@@ -168,7 +170,7 @@ export const KEYROOM_LOOK = {
   bankDepthM: 0.4,
   bankInsetM: 0.35,
   // look round 7: 45 slender spikes stop far less than round 4's 153 (0.8 a metre; inset to the closer field)
-  bankDensityPerM: 0.8,
+  bankDensityPerM: 1.2,
   /** The same on the spikes themselves (a spike deep in the bank stands in its neighbours' shadow). */
   bankSelfDensityPerM: 0.25,
   /** Bronze behind the left wall's face (the gears in their recess) keeps this share of the fires' light. */
@@ -224,7 +226,7 @@ export const KEYROOM_LOOK = {
    */
   galleryFaceWall: true,
   /** Cobweb threads: opacity in the still. */
-  cobwebOpacity: 0.16,
+  cobwebOpacity: 0.08,
 } as const;
 
 function hash3(ix: number, iy: number, iz: number, seed: number): number {
@@ -588,6 +590,8 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
   float fall = 1.0 / max(pow(d, KR_FIRE_DECAY), 0.01);
   float edge = clamp(1.0 - pow(d / KR_FIRE_REACH, 4.0), 0.0, 1.0);
   keep = (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, fire.xyz))) * (pow(d2, 0.5 * KR_FIRE_DECAY) / (pow(d2, 0.5 * KR_FIRE_DECAY) + pow(KR_FIRE_BODY2, 0.5 * KR_FIRE_DECAY))) * krRecess(vKrWorld, fire.xyz) * krBank(vKrWorld, fire.xyz);
+  // look round 7: the torch's own bowl stands under its flame and shades what lies below it (a cone under the fire)
+  keep *= smoothstep(${KEYROOM_LOOK.bowlShade[0].toFixed(2)}, ${KEYROOM_LOOK.bowlShade[1].toFixed(2)}, -l.y / d);
   return fire.w * clamp(dot(nW, l) / d, 0.0, 1.0) * fall * edge * edge;
 }`,
       )
@@ -666,7 +670,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn27';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn30';
   material.needsUpdate = true;
 }
 
@@ -739,6 +743,8 @@ float krBronzeLight(vec4 fire, vec3 nW, out float keep) {
   float fall = 1.0 / max(pow(d, ${KEYROOM_LOOK.fireDecay.toFixed(3)}), 0.01);
   float edge = clamp(1.0 - pow(d / ${KEYROOM_LOOK.fireReachM.toFixed(3)}, 4.0), 0.0, 1.0);
   keep = krBankWay(fire.xyz) * (pow(d2, ${(0.5 * KEYROOM_LOOK.fireDecay).toFixed(3)}) / (pow(d2, ${(0.5 * KEYROOM_LOOK.fireDecay).toFixed(3)}) + ${Math.pow(KEYROOM_LOOK.fireBodyRadiusM, KEYROOM_LOOK.fireDecay).toFixed(4)}));
+  // look round 7: the torch's own bowl stands under its flame and shades what lies below it (a cone under the fire)
+  keep *= smoothstep(${KEYROOM_LOOK.bowlShade[0].toFixed(2)}, ${KEYROOM_LOOK.bowlShade[1].toFixed(2)}, -l.y / d);
   return fire.w * clamp(dot(nW, l) / d, 0.0, 1.0) * fall * edge * edge;
 }
 // the two fires' light thrown back by the wall of the way in, on the metal: the stone's own working
@@ -780,6 +786,6 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_12';
+  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_15';
   material.needsUpdate = true;
 }
