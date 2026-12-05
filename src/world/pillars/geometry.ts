@@ -575,10 +575,10 @@ export function buildPillarsGeometry(
   };
 
   for (const side of [-1, 1]) {
-    // Deep recessed shadow backing (sits 8-10 cm behind the chiseled block faces so 36 mm open joints have true physical depth!)
+    // Deep recessed shadow backing set back behind the 2.80 m walkable opening (|x| >= 1.420 m, R18 ruling)
     jambParts.push({
       geometry: new THREE.BoxGeometry(0.86, 6.0, 1.44),
-      matrix: makeTransform(side * 1.77, -0.5, -53.38),
+      matrix: makeTransform(side * 1.85, -0.5, -53.38),
     });
     for (let row = 0; row < jambCourses; row++) {
       const cy = jambMinY + (row + 0.5) * jambCourseH;
@@ -596,29 +596,34 @@ export function buildPillarsGeometry(
         const bw = 0.22 + relief;
         jambParts.push({
           geometry: makeChiseledBlock(bw, jambCourseH - 0.036, depthZ, side, row * 11 + s * 3 + (side > 0 ? 50 : 0), true),
-          matrix: makeTransform(side * (1.335 - relief * 0.5), cy, cz),
+          matrix: makeTransform(side * (1.425 + bw * 0.5), cy, cz),
         });
       }
-      // Front quoin block wrapping the Area-4-facing jamb pilaster (proud of backing so horizontal joints read deeply!)
+      // Front quoin block wrapping the Area-4-facing jamb pilaster, set back outside |x| >= 1.420 m
       const quoinW = (row & 1) === 0 ? 0.68 : 0.60;
       const quoinRelief = ((row * 5 + (side > 0 ? 3 : 0)) % 3) * 0.012;
       jambParts.push({
         geometry: makeChiseledBlock(quoinW, jambCourseH - 0.036, 0.34, side, row * 17 + (side > 0 ? 90 : 20), true),
-        matrix: makeTransform(side * (1.260 + quoinW * 0.5), cy, -52.68 + quoinRelief),
+        matrix: makeTransform(side * (1.425 + quoinW * 0.5), cy, -52.68 + quoinRelief),
       });
     }
   }
   const jambGeom = mergeGeometryParts(jambParts);
-  // Assign world-scale UVs to jamb blocks so rough sandstone grain maps cleanly across each 3D stone course (NO mini-brick tiling!)
+  // Assign world-scale UVs and guarantee no vertex of pillars_far_door_jamb_stone stands nearer than |x| = 1.420 m
   const jPos = jambGeom.attributes.position;
   const jUv = jambGeom.attributes.uv;
   if (jPos && jUv) {
     for (let i = 0; i < jPos.count; i++) {
-      const wx = jPos.getX(i);
+      let wx = jPos.getX(i);
       const wy = jPos.getY(i);
       const wz = jPos.getZ(i);
+      if (Math.abs(wx) < 1.420) {
+        wx = (wx >= 0 ? 1 : -1) * 1.420;
+        jPos.setX(i, wx);
+      }
       jUv.setXY(i, (wx + wz) * 0.35, wy * 0.35);
     }
+    jPos.needsUpdate = true;
     jUv.needsUpdate = true;
   }
   // Combine stoneworkGeom (group 0: carvedSandstone) + jambGeom (group 1: farDoorJambStone) into one BufferGeometry

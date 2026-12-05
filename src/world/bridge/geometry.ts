@@ -447,28 +447,28 @@ function buildSingleBladeGeometry(
   parts.push({ geometry: buildCrescentSide(1), matrix: new THREE.Matrix4() });
   parts.push({ geometry: buildCrescentSide(-1), matrix: new THREE.Matrix4() });
 
-  // 2. Clean round cylindrical brass/bronze spine along the straight edge with turned end ferrules & round chain rings (NO stray boxes — S06)
-  const spineR = 0.056;
+  // 2. Heavy dark round cylindrical spine bar along the straight edge with turned end ferrules & round chain rings (S06)
+  const spineR = 0.068;
   parts.push({
     geometry: pinUvs(new THREE.CylinderGeometry(spineR, spineR, barHalfLen * 2, 12), 0.14, 0.22),
-    matrix: makeTransform(0, topY + 0.012, 0, 0, 0, Math.PI * 0.5),
+    matrix: makeTransform(0, topY + 0.016, 0, 0, 0, Math.PI * 0.5),
   });
   // Clean turned cylindrical end ferrules capping both ends of the round spine
   for (const ex of [-barHalfLen, barHalfLen]) {
     parts.push({
-      geometry: pinUvs(new THREE.CylinderGeometry(spineR * 1.12, spineR * 1.12, 0.045, 12), 0.14, 0.22),
-      matrix: makeTransform(ex, topY + 0.012, 0, 0, 0, Math.PI * 0.5),
+      geometry: pinUvs(new THREE.CylinderGeometry(spineR * 1.10, spineR * 1.10, 0.048, 12), 0.14, 0.22),
+      matrix: makeTransform(ex, topY + 0.016, 0, 0, 0, Math.PI * 0.5),
     });
   }
   // Clean round shackle rings atop the round spine where each iron chain meets the blade (sx = +/-0.56)
   for (const sx of [-0.56, 0.56]) {
     parts.push({
       geometry: pinUvs(new THREE.TorusGeometry(0.060, 0.018, 6, 12), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.108, 0),
+      matrix: makeTransform(sx, topY + 0.118, 0),
     });
   }
 
-  // 3. Raised golden half-sun boss + 13 continuous tapered triangular-ridge 3D rays that catch firelight (NO beads — S06)
+  // 3. Low-profile half-sun boss + 13 engraved low-relief tapered rays in the same aged olive-brass metal (S06)
   const buildTaperedRayGeo = (rStart: number, rEnd: number, baseW: number, tipW: number, ridgeH: number): THREE.BufferGeometry => {
     const pos = new Float32Array([
       // Left-base, right-base, ridge-base (at y = -rStart)
@@ -478,11 +478,12 @@ function buildSingleBladeGeometry(
       // Left-tip, right-tip, ridge-tip (at y = -rEnd)
       -tipW * 0.5,  -rEnd,   0,
        tipW * 0.5,  -rEnd,   0,
-       0,           -rEnd,   ridgeH * 0.28,
+       0,           -rEnd,   ridgeH * 0.30,
     ]);
+    // Map rays into the olive-brass plate zone (slightly brighter edge catch, NOT bright gold) so lift stays near S06 (+28.5 L)
     const uv = new Float32Array([
-      0.50, 0.08,  0.52, 0.08,  0.51, 0.10,
-      0.50, 0.12,  0.52, 0.12,  0.51, 0.14,
+      0.50, 0.36,  0.52, 0.36,  0.51, 0.38,
+      0.50, 0.44,  0.52, 0.44,  0.51, 0.46,
     ]);
     const idx = [
       0, 3, 2,  2, 3, 5, // left sloped facet
@@ -539,7 +540,7 @@ function buildSingleBladeGeometry(
       const frac = (rIdx + 0.5) / rayCount;
       const theta = -Math.PI * 0.44 + frac * Math.PI * 0.88; // fan from -79 deg to +79 deg around straight down
       const rLen = 0.72 + 0.09 * Math.abs(Math.sin(theta)); // follows crescent radius smoothly
-      const rayGeo = buildTaperedRayGeo(0.20, rLen, 0.026, 0.007, 0.010);
+      const rayGeo = buildTaperedRayGeo(0.20, rLen, 0.024, 0.006, 0.0045);
       parts.push({
         geometry: rayGeo,
         matrix: makeTransform(
@@ -621,7 +622,7 @@ export function buildBridgeGeometry(
           const wy = pos.getY(i) + centre[1];
           const wz = pos.getZ(i) + centre[2];
           // 1 UV tile = 1.45 m in Z x 1.45 m in Y (5 courses per tile -> 0.29 m course height, matching S06's smaller ashlar!)
-          uv.setXY(i, (wz + 65.0) / 1.45, (wy + 15.5) / 1.45);
+          uv.setXY(i, (wz + 65.0) / 2.18, (wy + 15.5) / 2.18);
         }
         uv.needsUpdate = true;
       }
@@ -640,7 +641,7 @@ export function buildBridgeGeometry(
         for (let i = 0; i < pos.count; i++) {
           const wx = pos.getX(i);
           const wy = pos.getY(i) - 5.70;
-          uv.setXY(i, (wx + 2.75) / 1.45, (wy + 15.5) / 1.45);
+          uv.setXY(i, (wx + 2.75) / 2.18, (wy + 15.5) / 2.18);
         }
         uv.needsUpdate = true;
       }
@@ -666,7 +667,7 @@ export function buildBridgeGeometry(
         for (let i = 0; i < sPos.count; i++) {
           const wy = sPos.getY(i) - 0.95;
           const wz = sPos.getZ(i) - 52.88;
-          sUv.setXY(i, (wz + 65.0) / 1.45, (wy + 15.5) / 1.45);
+          sUv.setXY(i, (wz + 65.0) / 2.18, (wy + 15.5) / 2.18);
         }
         sUv.needsUpdate = true;
       }
@@ -695,7 +696,7 @@ export function buildBridgeGeometry(
             }
             const wx = lx + side * 2.075;
             const wy = ly + cy;
-            uv.setXY(i, (wx + 2.75) / 1.45, (wy + 15.5) / 1.45);
+            uv.setXY(i, (wx + 2.75) / 2.18, (wy + 15.5) / 2.18);
           }
           box.computeVertexNormals();
           uv.needsUpdate = true;
