@@ -980,19 +980,19 @@ nose_foot_y = FACE_ROWS_TD[3]
 wn_ = face_v * (1 - ss(0.045, 0.075, np.abs(dzn))) * ss(nose_foot_y - 0.012, nose_foot_y - 0.002, G[:, 1]) * (1 - ss(nose_foot_y + 0.030, nose_foot_y + 0.060, G[:, 1]))
 G[:, 2] = cz + dzn * (1 + (NOSE_WINGS_WIDER - 1) * wn_)
 # the tip fuller, and the cheeks round under the eyes (T-D: round cheeks; his lay flat with a fold from the eye's outer corner)
-NOSE_TIP_FULL, CHEEK_ROUND_R14, CHEEK_BY_NOSE = 0.007, 0.019, 0.009
+NOSE_TIP_FULL, CHEEK_ROUND_R14, CHEEK_BY_NOSE = 0.007, 0.019, 0.018
 G[:, 0] += face_v * NOSE_TIP_FULL * np.exp(-0.5 * (((G[:, 1] - NOSE_TIP_Y) / 0.016) ** 2 + (dzn / 0.030) ** 2))
 for sg in (-1, 1):
     ck_ = np.exp(-0.5 * (((G[:, 1] - (eye_y - 0.070)) / 0.048) ** 2 + ((sg * dzn - 0.090) / 0.045) ** 2)) * face_v
     G[:, 0] += CHEEK_ROUND_R14 * ck_
     G[:, 2] += sg * 0.4 * CHEEK_ROUND_R14 * ck_
     # and full beside the nose's wing down to the mouth's corner (his: a hollow there, the mouth standing out of it as a muzzle)
-    G[:, 0] += CHEEK_BY_NOSE * face_v * np.exp(-0.5 * (((G[:, 1] - (FACE_ROWS_TD[3] - 0.030)) / 0.032) ** 2 + ((sg * dzn - 0.066) / 0.024) ** 2))
+    G[:, 0] += CHEEK_BY_NOSE * face_v * np.exp(-0.5 * (((G[:, 1] - (FACE_ROWS_TD[3] - 0.045)) / 0.042) ** 2 + ((sg * dzn - 0.078) / 0.032) ** 2))
 # The mouth: closed. The lips had been made taller about their own line, which drew them apart into an open slit; the skin either side of the line
 # is brought back to it, then each lip is rounded forward and the corners are tucked in.
 LIP_LINE_Y = float(np.interp(-0.083, FACE_ROWS_HIS[::-1], FACE_ROWS_TD[::-1]))
-LIPS_CLOSE, LIP_UP_FULL, LIP_LOW_FULL, MOUTH_NARROWER, MOUTH_CORNER_IN, LIP_CREASE_IN = 0.0055, 0.0230, 0.0210, 0.78, 0.0070, 0.0090
-CHIN_BALL, CHIN_LOWER = 0.008, 0.013
+LIPS_CLOSE, LIP_UP_FULL, LIP_LOW_FULL, MOUTH_NARROWER, MOUTH_CORNER_IN, LIP_CREASE_IN = 0.0055, 0.0230, 0.0195, 0.78, 0.0040, 0.0060
+CHIN_BALL, CHIN_LOWER = 0.014, 0.013
 dzm = G[:, 2] - cz
 m_w = face_v * (1 - ss(0.070, 0.115, np.abs(dzm))) * (G[:, 0] > front_x - 0.08)
 d_ = G[:, 1] - LIP_LINE_Y
@@ -1001,7 +1001,7 @@ G[:, 1] += m_w * (d_new - d_)
 G[:, 2] = cz + dzm * (1 + (MOUTH_NARROWER - 1) * m_w * np.exp(-0.5 * (d_ / 0.030) ** 2))
 dzm = G[:, 2] - cz; d_ = G[:, 1] - LIP_LINE_Y
 lens_ = np.clip(1 - (dzm / 0.058) ** 2, 0, 1) ** 0.7 * face_v
-lens_lo = np.clip(1 - (dzm / 0.047) ** 2, 0, 1) ** 0.8 * face_v                             # the lower lip is the shorter of the two
+lens_lo = np.clip(1 - (dzm / 0.041) ** 2, 0, 1) ** 0.8 * face_v                             # the lower lip is the shorter of the two
 bow_ = 1 - 0.30 * np.exp(-0.5 * (dzm / 0.008) ** 2) + 0.12 * np.exp(-0.5 * ((np.abs(dzm) - 0.017) / 0.009) ** 2)   # the upper lip's bow: a dip at the middle between two peaks
 G[:, 0] += lens_ * bow_ * LIP_UP_FULL * np.exp(-0.5 * ((d_ - 0.008) / 0.0065) ** 2) * (d_ > -0.001) + lens_lo * LIP_LOW_FULL * np.exp(-0.5 * ((d_ + 0.010) / 0.0075) ** 2) * (d_ < 0.001)
 G[:, 0] += face_v * CHIN_BALL * np.exp(-0.5 * (((d_ + 0.062) / 0.020) ** 2 + (dzm / 0.036) ** 2))
@@ -1015,12 +1015,12 @@ wp_ = (main & head_sel) * ss(front_x - 0.14, front_x - 0.07, G[:, 0]) * np.exp(-
 G[:, 0] += wp_ * np.interp(G[:, 1], PROFILE_Y[::-1], PROFILE_DX[::-1])
 G[:, 1] -= wp_ * CHIN_LOWER * ss(-0.150, -0.182, G[:, 1]) * (1 - ss(-0.215, -0.26, G[:, 1]))        # the chin's foot stood at -0.185 (T-D's row: -0.199)
 # the lower face closes toward a round chin (T-D: an oval; his jaw stayed as wide as the cheeks down to a broad chin)
-JAW_TAPER = 0.35
+JAW_TAPER = 0.29
 tj_ = np.clip((FACE_ROWS_TD[3] + 0.010 - G[:, 1]) / (FACE_ROWS_TD[3] + 0.010 - FACE_ROWS_TD[-1]), 0, 1)
 wj_ = (main & head_sel) * tj_ ** 1.4 * (1 - ss(-FACE_ROWS_TD[-1] + 0.005, -FACE_ROWS_TD[-1] + 0.060, -G[:, 1])) * ss(front_x - 0.30, front_x - 0.16, G[:, 0])
 G[:, 2] = cz + (G[:, 2] - cz) * (1 - JAW_TAPER * wj_)
 # and the cheeks, the temples and the jaw are eased last (the eyes, the nose and the lips keep their modelling)
-FACE_SOFT_STEPS = 14
+FACE_SOFT_STEPS = 30
 dzs_ = np.abs(G[:, 2] - cz)
 w_s = (main & head_sel) * ss(front_x - 0.22, front_x - 0.16, G[:, 0]) * (1 - ss(eye_y + 0.075, eye_y + 0.10, G[:, 1])) * ss(FACE_ROWS_TD[-1] - 0.03, FACE_ROWS_TD[-1] + 0.0, G[:, 1])
 for e_ in log['eyes']:

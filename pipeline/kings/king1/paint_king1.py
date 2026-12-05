@@ -613,7 +613,7 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
             continue
         md = np.median(alb[r_, c2_, :3], 0).astype(float)
         stone = COLLAR_LAPIS if (md[2] > md[0] and md[2] > 1.2 * md[1]) else (COLLAR_RED if md[0] > md[2] else COLLAR_TURQ)
-        sp = 1.6 * waves(v_[:, :3].astype(np.float64), 71, n=16, lo=0.004, hi=0.014) + COLLAR_GRAIN / 0.12 * np.random.default_rng(71 + int(c_)).normal(size=len(v_)).clip(-2, 2)   # round 14 (T-D: a fine grained inlay): texel by texel
+        sp = 1.6 * waves(v_[:, :3].astype(np.float64), 71, n=16, lo=0.004, hi=0.014) + COLLAR_GRAIN / 0.12 * 1.5 * waves(v_[:, :3].astype(np.float64), 73, n=24, lo=0.0016, hi=0.0042)   # round 14 (T-D: a fine grained inlay): grains 2 to 4 mm across, by each texel's place (texel by texel it drew as streaks where the sheet is stretched)
         coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(np.array(stone)[None] * (1 + 0.12 * sp)[:, None], 0, 255).astype(np.uint8), (235, COLLAR_STONE_ROUGH8, 0)))
         if d_['POSITION'][d_['I'][tm_ & (tl_ == c_)]][:, :, 1].min() > bt_ - 0.80:        # the collar's own bands (not the robe's)
             tmp_ = np.zeros((RES, RES, 3), np.float32)
