@@ -188,7 +188,7 @@ def build_chitin_material(
 
     ridge_mix = nt.nodes.new("ShaderNodeMix")
     ridge_mix.data_type = "RGBA"
-    ridge_mix.inputs[7].default_value = (0.115, 0.098, 0.082, 1.0)  # paler worn warm-slate edge & keel rim
+    ridge_mix.inputs[7].default_value = (0.138, 0.130, 0.120, 1.0)  # paler worn neutral-warm chitin rim & keel edge
     nt.links.new(edge_scale.outputs["Value"], ridge_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], ridge_mix.inputs[6])
 
@@ -222,7 +222,7 @@ def build_chitin_material(
 
     dust_col_mix = nt.nodes.new("ShaderNodeMix")
     dust_col_mix.data_type = "RGBA"
-    dust_col_mix.inputs[7].default_value = (0.125, 0.095, 0.064, 1.0)  # dusty warm umber in plate folds
+    dust_col_mix.inputs[7].default_value = (0.068, 0.060, 0.052, 1.0)  # subtle dark desert dust in plate folds
     nt.links.new(fold_dust.outputs["Result"], dust_col_mix.inputs[0])
     nt.links.new(pit_col_mix.outputs[2], dust_col_mix.inputs[6])
 
@@ -270,7 +270,7 @@ def build_chitin_material(
 
         mottle_mix = nt.nodes.new("ShaderNodeMix")
         mottle_mix.data_type = "RGBA"
-        mottle_mix.inputs[7].default_value = (0.28, 0.195, 0.120, 1.0)  # S09 warm mottled brown-ochre dorsal dome
+        mottle_mix.inputs[7].default_value = (0.072, 0.066, 0.060, 1.0)  # subtle worn charcoal-black dorsal sheen (NOT brown!)
         nt.links.new(mottle_ao.outputs["Value"], mottle_mix.inputs[0])
         nt.links.new(col_out, mottle_mix.inputs[6])
         col_out = mottle_mix.outputs[2]
@@ -366,25 +366,25 @@ def build_chitin_material(
 
     nt.links.new(col_out, bsdf.inputs["Base Color"])
 
-    # ROUGHNESS (Round 9 Point 5): true satin black chitin (0.34..0.46) with satin-burnished worn edges (0.28)
-    # and matte crevices/pits (0.76) — broad soft torchlight sheen over the plates, zero mirror-glass streaks!
+    # ROUGHNESS (Round 10 Point 5): wet-looking black chitin (0.24..0.38) with burnished worn edges (0.20)
+    # and matte pits/crevices (0.68) so clearcoat + warm fire-lit capture yield small sharp S09 highlights!
     rough_base = nt.nodes.new("ShaderNodeMapRange")
     rough_base.clamp = True
     rough_base.inputs["From Min"].default_value = 0.05
     rough_base.inputs["From Max"].default_value = 0.50
-    rough_base.inputs["To Min"].default_value = 0.34
-    rough_base.inputs["To Max"].default_value = 0.46
+    rough_base.inputs["To Min"].default_value = 0.24
+    rough_base.inputs["To Max"].default_value = 0.38
     nt.links.new(gran_inv.outputs["Result"], rough_base.inputs["Value"])
 
     rough_keel = nt.nodes.new("ShaderNodeMix")
     rough_keel.data_type = "FLOAT"
-    rough_keel.inputs[3].default_value = 0.28
+    rough_keel.inputs[3].default_value = 0.20
     nt.links.new(edge_scale.outputs["Value"], rough_keel.inputs[0])
     nt.links.new(rough_base.outputs["Result"], rough_keel.inputs[2])
 
     rough_dust = nt.nodes.new("ShaderNodeMix")
     rough_dust.data_type = "FLOAT"
-    rough_dust.inputs[3].default_value = 0.78
+    rough_dust.inputs[3].default_value = 0.68
     nt.links.new(crevice_mask.outputs["Value"], rough_dust.inputs[0])
     nt.links.new(rough_keel.outputs[0], rough_dust.inputs[2])
 

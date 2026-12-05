@@ -180,17 +180,17 @@ function createFootDustTexture(): THREE.DataTexture {
           }
         }
         const edgeR2 = nx * nx + ny * ny;
-        const edgeFade = edgeR2 >= 0.78 ? 0 : Math.pow(1 - edgeR2 / 0.78, 2.6);
-        const botFade = Math.min(1, Math.max(0, (ny + 0.92) / 0.38));
-        const cloudA = Math.min(0.84, d * 1.12 * (0.76 + 0.44 * nVal)) * edgeFade * botFade;
+        const edgeFade = edgeR2 >= 0.88 ? 0 : Math.pow(1 - edgeR2 / 0.88, 1.9);
+        const botFade = Math.min(1, Math.max(0, (ny + 0.94) / 0.26));
+        const cloudA = Math.min(0.84, d * 1.35 * (0.76 + 0.48 * nVal)) * edgeFade * botFade;
 
-        // Pure soft-edged billowing sunlit desert sand cloud (zero dark specks, zero hard card corners)
+        // Thick pale-sand billowing cloud bursting from each planted foot (S09 Point 6)
         a = cloudA;
         const lit = d > 0.001 ? topWeight / d : 0.5;
-        const shade = Math.max(0, Math.min(1, 0.48 + 0.52 * lit + (nVal - 0.5) * 0.22));
-        r = Math.round(255 * (0.64 + 0.34 * shade));
-        g = Math.round(255 * (0.62 + 0.34 * shade));
-        b = Math.round(255 * (0.58 + 0.34 * shade));
+        const shade = Math.max(0, Math.min(1, 0.60 + 0.40 * lit + (nVal - 0.5) * 0.24));
+        r = Math.round(255 * (0.82 + 0.18 * shade));
+        g = Math.round(255 * (0.80 + 0.19 * shade));
+        b = Math.round(255 * (0.76 + 0.20 * shade));
       }
       const idx = (y * width + x) * 4;
       data[idx] = r;
@@ -211,13 +211,13 @@ function createFootDustTexture(): THREE.DataTexture {
 }
 
 function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat: THREE.MeshLambertMaterial; tex: THREE.DataTexture } {
-  // Round 9: Single-draw-call merged floor contact shadows + S09 rolling desert-sand dust clouds
-  // at all 8 planted feet, packed into one 256x128 atlas (1 draw call total -> 35 / 35 cap holds!).
+  // Round 10: Single-draw-call merged floor contact shadows + S09 thick pale sand dust clouds
+  // bursting from all 8 planted feet (~as high as the lower leg), packed in 1 atlas (1 draw call -> 35/35 cap).
   const footZones: ReadonlyArray<readonly [number, number]> = [
-    [-1.82,  1.02], [1.82,  1.02],
-    [-2.42,  0.48], [2.42,  0.48],
-    [-2.98, -0.02], [2.98, -0.02],
-    [-3.44, -0.36], [3.44, -0.36],
+    [-2.12,  1.46], [2.12,  1.46],
+    [-2.60,  0.86], [2.60,  0.86],
+    [-3.02,  0.22], [3.02,  0.22],
+    [-3.38, -0.38], [3.38, -0.38],
   ];
 
   // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)
@@ -233,9 +233,9 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     ...footZones.map(([fx, fz]) => [fx, fz, 0.52, 0.52, 0.060, 0.99] as const),
   ];
 
-  // 3 crossed billowing sand-dust cloud quads per planted foot (right half of atlas: u in [0.51, 0.99])
-  // Rising ~0.95-1.08 m (about as high as the lower leg, matching S09).
-  const dustQuadsPerFoot = 3;
+  // 4 layered billowing pale-sand dust cloud quads per planted foot (right half of atlas: u in [0.51, 0.99])
+  // Rising ~1.18-1.42 m (about as high as the lower leg, matching S09).
+  const dustQuadsPerFoot = 4;
   const totalDustQuads = footZones.length * dustQuadsPerFoot;
   const totalQuads = shadowOvals.length + totalDustQuads;
   const positions = new Float32Array(totalQuads * 4 * 3);
@@ -292,10 +292,11 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   ) => {
     const sideSign = fx < 0 ? -1 : 1;
     const specs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-      // (dx, dz, halfW, height, yawRad, alpha) — soft rolling pale-sand cloud about as high as the lower leg (S09)
-      [sideSign * 0.10,  0.10, 1.25, 1.02,  sideSign * 0.14, 0.46],
-      [sideSign * 0.20, -0.06, 1.12, 0.88, -sideSign * 0.56, 0.40],
-      [sideSign * 0.04,  0.18, 1.38, 0.62,  sideSign * 0.40, 0.44],
+      // (dx, dz, halfW, height, yawRad, alpha) — thick pale sand clouds bursting around each planted foot (~lower leg height, S09)
+      [sideSign * 0.30,  0.22, 1.32, 1.12,  sideSign * 0.14, 0.62],
+      [sideSign * 0.44, -0.08, 1.18, 0.98, -sideSign * 0.48, 0.54],
+      [-sideSign * 0.14, 0.30, 1.36, 0.82,  sideSign * 0.34, 0.58],
+      [sideSign * 0.34,  0.04, 1.08, 1.18,  sideSign * 0.82, 0.50],
     ];
     for (let k = 0; k < specs.length; k++) {
       const [dx, dz, halfW, h, yaw, alpha] = specs[k];
@@ -319,13 +320,13 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
         posArr[vi * 3 + 2] = cz + lx * sinY;
         if (initAttrs) {
           normals[vi * 3] = 0;
-          normals[vi * 3 + 1] = 0.72;
-          normals[vi * 3 + 2] = 0.69;
+          normals[vi * 3 + 1] = 0.92;
+          normals[vi * 3 + 2] = 0.39;
           uvs[vi * 2] = u;
           uvs[vi * 2 + 1] = v;
-          colors[vi * 4] = 0.96;
-          colors[vi * 4 + 1] = 0.91;
-          colors[vi * 4 + 2] = 0.82;
+          colors[vi * 4] = 0.94;
+          colors[vi * 4 + 1] = 0.92;
+          colors[vi * 4 + 2] = 0.88;
           colors[vi * 4 + 3] = alpha;
         }
       }
@@ -457,10 +458,10 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive Round 9 satin black chitin (Point 5):
-  // Pure dielectric chitin (metalness 0), clearcoat OFF (0.0) so it never reads as smooth glass or mirrors
-  // the blue rear wall; satin roughness (0.36..0.78 from ORM green) + crisp grain/pits normal relief (1.15)
-  // breaks torchlight into a broad soft sheen across plates and mottled warm brown across the back.
+  // Zero-emissive Round 10 wet-looking black chitin (Point 5):
+  // Pure dielectric black chitin (base >= 0.030 linear, metalness 0), clearcoat ON (1.0) with
+  // clearcoatRoughness 0.25 (in [0.20, 0.35]) + warm fire-lit PMREM capture (zero blue) so
+  // small sharp torchlight highlights glint across the domed back, keels, claws, legs, and tail.
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     color: new THREE.Color(0xffffff),
@@ -468,28 +469,97 @@ export async function loadScorpionHeroIntoRig(
     normalMap: normal,
     normalScale: new THREE.Vector2(1.15, 1.15),
     aoMap: orm,
-    aoMapIntensity: 0.58,
+    aoMapIntensity: 0.65,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,
     metalness: 0.0,
-    ior: 1.50,
-    clearcoat: 0.0,
-    clearcoatRoughness: 0.5,
+    ior: 1.54,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.27,
     sheen: 0.0,
-    specularIntensity: 0.95,
-    specularColor: new THREE.Color(0xffe0b8),
-    envMapIntensity: 0.45,
+    specularIntensity: 1.0,
+    specularColor: new THREE.Color(0xffffff),
+    envMapIntensity: 1.00,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
-  // Local Area 7 room capture (CubeCamera -> PMREM) owned inside src/creatures/scorpionLoader.ts.
-  // Captures the live hall once on first render (with the scorpion hidden) so the glossy chitin
-  // mirrors the real stone ceiling, walls, columns, and torches without touching any hall file or engine.ts.
+  // Dedicated warm, fire-lit PMREM environment capture owned inside src/creatures/scorpionLoader.ts.
+  // Live Area 7 CubeCamera capture at (0, -1.49, -98.8) sees the cobalt-blue starry vault & rear wall
+  // (B > R across the upper hemisphere), which reflects blue onto upper chitin edges when clearcoat is on.
+  // This private warm fire-lit tomb chamber capture (taken at local origin (0, 0, 0) representing
+  // Area 7 center (0, -1.49, -98.8)) contains ONLY warm soot-dark tomb walls, warm sandstone floor,
+  // and HDR torch-fire sconces (R >= G > B everywhere; zero blue pixels) so clearcoat produces sharp
+  // warm-white S09 highlights on black wet chitin with zero blue tint on any upper edge.
   let localEnvRT: THREE.WebGLRenderTarget | null = null;
   let roomCaptured = false;
-  const captureWorldPos = new THREE.Vector3();
+
+  const buildWarmFirelitEnvScene = (): { scene: THREE.Scene; dispose: () => void } => {
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x090807);
+    const disposables: Array<{ dispose: () => void }> = [];
+
+    // Dark neutral-warm soot-stained tomb enclosure (zero blue)
+    const roomGeo = new THREE.BoxGeometry(20, 12, 20);
+    const roomMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(0x161412),
+      side: THREE.BackSide,
+    });
+    const roomMesh = new THREE.Mesh(roomGeo, roomMat);
+    envScene.add(roomMesh);
+    disposables.push(roomGeo, roomMat);
+
+    // Warm dusty sandstone floor bounce
+    const floorGeo = new THREE.PlaneGeometry(20, 20);
+    const floorMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x2e261e) });
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI * 0.5;
+    floorMesh.position.y = -4.2;
+    envScene.add(floorMesh);
+    disposables.push(floorGeo, floorMat);
+
+    // 6 HDR warm-ivory torch-fire sconces + 3 warm-white overhead bounce strips (R >= G > B everywhere;
+    // low saturation so black wet chitin stays obsidian black with crisp warm-white highlights like S09)
+    const emitters: ReadonlyArray<{
+      pos: readonly [number, number, number];
+      scale: readonly [number, number, number];
+      rgb: readonly [number, number, number];
+    }> = [
+      // Left & right front-upper torches (catch domed back plates, claws & thighs)
+      { pos: [-5.5,  3.6,  5.2], scale: [1.8, 2.0, 1.8], rgb: [11.5, 9.2, 6.8] },
+      { pos: [ 5.5,  3.6,  5.2], scale: [1.8, 2.0, 1.8], rgb: [11.5, 9.2, 6.8] },
+      // Mid-hall side torches (catch leg knees & tail sides)
+      { pos: [-6.5,  3.0,  0.4], scale: [1.6, 1.9, 1.6], rgb: [ 9.5, 7.6, 5.6] },
+      { pos: [ 6.5,  3.0,  0.4], scale: [1.6, 1.9, 1.6], rgb: [ 9.5, 7.6, 5.6] },
+      // Rear-upper warm rim fires behind tail arch (lights tail edges with warm firelight, zero blue)
+      { pos: [-3.8,  4.4, -5.8], scale: [2.4, 1.8, 1.6], rgb: [ 8.8, 7.0, 5.0] },
+      { pos: [ 3.8,  4.4, -5.8], scale: [2.4, 1.8, 1.6], rgb: [ 8.8, 7.0, 5.0] },
+      // Overhead warm-ivory vault bounce strips (crisp wet specular glints & lifted p50 across domed carapace)
+      { pos: [ 0.0,  5.2,  3.2], scale: [4.6, 0.5, 3.0], rgb: [ 5.8, 4.9, 3.9] },
+      { pos: [-2.6,  5.0, -0.8], scale: [2.4, 0.5, 2.8], rgb: [ 4.2, 3.5, 2.7] },
+      { pos: [ 2.6,  5.0, -0.8], scale: [2.4, 0.5, 2.8], rgb: [ 4.2, 3.5, 2.7] },
+    ];
+    const sphereGeo = new THREE.SphereGeometry(0.5, 10, 8);
+    disposables.push(sphereGeo);
+    for (const e of emitters) {
+      const m = new THREE.MeshBasicMaterial({
+        color: new THREE.Color().setRGB(e.rgb[0], e.rgb[1], e.rgb[2]),
+      });
+      const mesh = new THREE.Mesh(sphereGeo, m);
+      mesh.position.set(e.pos[0], e.pos[1], e.pos[2]);
+      mesh.scale.set(e.scale[0], e.scale[1], e.scale[2]);
+      envScene.add(mesh);
+      disposables.push(m);
+    }
+
+    return {
+      scene: envScene,
+      dispose: () => {
+        for (const d of disposables) d.dispose();
+      },
+    };
+  };
 
   let swappedMeshes = 0;
   root.traverse((obj) => {
@@ -507,33 +577,20 @@ export async function loadScorpionHeroIntoRig(
     obj.userData.partId = 'scorpion.giant-scorpion';
     obj.userData.isStandIn = standin;
     obj.userData.standin = standin;
-    obj.userData.heroAsset = 'blender_scorpion_r8';
+    obj.userData.heroAsset = 'blender_scorpion_r10';
     if (partName === 'scorpion_carapace') {
-      obj.onBeforeRender = (renderer, scene) => {
+      obj.onBeforeRender = (renderer) => {
         if (roomCaptured) return;
         roomCaptured = true;
         try {
-          obj.getWorldPosition(captureWorldPos);
-          const cubeRT = new THREE.WebGLCubeRenderTarget(128, {
-            type: THREE.HalfFloatType,
-            generateMipmaps: true,
-            minFilter: THREE.LinearMipmapLinearFilter,
-          });
-          const cubeCam = new THREE.CubeCamera(0.25, 160, cubeRT);
-          cubeCam.position.set(captureWorldPos.x, captureWorldPos.y + 1.05, captureWorldPos.z);
-
           const prevTarget = renderer.getRenderTarget();
           const prevXr = renderer.xr.enabled;
-          const prevVisible = root.visible;
-
           renderer.xr.enabled = false;
-          root.visible = false;
-          cubeCam.update(renderer, scene);
-          root.visible = prevVisible;
 
+          const warmEnv = buildWarmFirelitEnvScene();
           const pmrem = new THREE.PMREMGenerator(renderer);
-          pmrem.compileCubemapShader();
-          localEnvRT = pmrem.fromCubemap(cubeRT.texture);
+          pmrem.compileEquirectangularShader();
+          localEnvRT = pmrem.fromScene(warmEnv.scene, 0.02);
 
           renderer.setRenderTarget(prevTarget);
           renderer.xr.enabled = prevXr;
@@ -541,7 +598,7 @@ export async function loadScorpionHeroIntoRig(
           material.envMap = localEnvRT.texture;
           material.needsUpdate = true;
 
-          cubeRT.dispose();
+          warmEnv.dispose();
           pmrem.dispose();
         } catch {
           // Graceful fallback in headless unit tests without a WebGL context
