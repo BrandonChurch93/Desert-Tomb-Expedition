@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
-from k1lib import load_glb, save_glb, weld, occupancy, raster, waves, rgbm_decode, rgbm_encode
+from k1lib import load_glb, save_glb, weld, components, occupancy, raster, waves, rgbm_decode, rgbm_encode
 
 Image.MAX_IMAGE_PIXELS = None
 BASE, WORK, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -25,10 +25,12 @@ ROBE_GOLD_DEEPER = (0.97, 0.93, 0.77)   # the robe's gold bands, a little deeper
 GOLD_ROUGH_ADD8 = 6                  # the planes that face the fire take a brighter light
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
-LID_LINE = 0.40                      # the closed lids' meeting line, how brown
+LID_LINE_DOWN, LID_LINE_HALF = 0.004, 0.0018   # metres under the eye's middle where the lids meet, and the line's half width
+LID_LINE = 0.55                      # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
+HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
-EYE_ROUGHER8 = 70                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
+EYE_ROUGHER8 = 20                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
 BAND_PROUD_MM, BEVEL_MM = 4.5, 12.0   # the gold bands' step above the stone and the bevel's width
 TD_LAPIS_SHARE = 0.48               # T-D: the lapis band's share of that pitch
 TD_RISE_1, TD_RISE_2 = 0.257, 0.343  # T-D: the V's rise = R1 * d + R2 * d^2 / a  (d sideways from the middle, a the robe's half width)
@@ -226,17 +228,31 @@ orm[rows[metal], cols[metal]] = np.clip(o_new[metal], 0, 255).astype(np.uint8)
 gold_srgb = np.median(a[metal], 0)
 # the face is all gold, as T-D's: the painted eyes go (the lashes' strips are taken off in shape_king1.py)
 er, ec, ev, _ = raster(prims[5]['TEXCOORD_0'], prims[5]['I'], prims[5]['POSITION'], RES, expand=2.0)
-alb[er, ec] = np.clip(gold_srgb * np.array(GOLD_TINT) * 0.93, 0, 255).astype(np.uint8)
+# each eye is a ball (a small part of the gold figure) with a disc before it (the old iris): the disc drew darker and matt and read as an open eye's iris.
+# Ball and disc are one gold lid now, with one soft brown line across where the lids meet.
+gw_ = wid[gold['I']]
+labw = components(gw_, len(first))
+tlab = labw[gw_[:, 0]]
+ball_t = np.zeros(len(gold['I']), bool)
+eye_c = {}
+for sgn in (-1, 1):
+    me = np.sign(prims[5]['POSITION'][:, 2] - float(g['cz'])) == sgn
+    eye_c[sgn] = prims[5]['POSITION'][me].mean(0)
+    near_e = np.linalg.norm(G[gold['I']] - eye_c[sgn][None, None], axis=2).max(1) < 0.06
+    for l_ in np.unique(tlab[near_e]):
+        if (tlab == l_).sum() < 400 and near_e[tlab == l_].all():
+            ball_t |= tlab == l_
+blr, blc, blv, _ = raster(gold['TEXCOORD_0'], gold['I'][ball_t], G.astype(np.float32), RES, expand=1.0)
+er, ec, ev = np.concatenate([er, blr]), np.concatenate([ec, blc]), np.concatenate([ev[:, :3], blv[:, :3]])
+alb[er, ec] = np.clip(gold_srgb * np.array(GOLD_TINT), 0, 255).astype(np.uint8)
 orm[er, ec] = np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8 + EYE_ROUGHER8, 0]), 0, 255).astype(np.uint8)
 nrm[er, ec] = (128, 128, 255)
-# the lids are closed: one soft brown line where they meet, low on each eye
 for sgn in (-1, 1):
     me = np.sign(ev[:, 2] - float(g['cz'])) == sgn
     if me.sum() > 10:
-        ylo, yhi = np.percentile(ev[me, 1], [2, 98])
-        yl = ylo + 0.36 * (yhi - ylo)
-        wl = np.exp(-0.5 * ((ev[me, 1] - yl) / (0.035 * (yhi - ylo))) ** 2) * LID_LINE
+        wl = np.exp(-0.5 * ((ev[me, 1] - (eye_c[sgn][1] - LID_LINE_DOWN)) / LID_LINE_HALF) ** 2) * LID_LINE
         alb[er[me], ec[me]] = np.clip(alb[er[me], ec[me]] * (1 - wl[:, None]) + brown[None] * 0.75 * wl[:, None], 0, 255).astype(np.uint8)
+log['eye_ball_triangles'] = int(ball_t.sum())
 log['eye_texels_made_gold'] = int(len(er))
 gold_orm_med = np.median(o[metal], 0)
 log['gold'] = {'texels_aged': int(metal.sum()), 'median_srgb8_before': gold_srgb.tolist(), 'median_orm8_before': gold_orm_med.tolist(),
@@ -346,6 +362,7 @@ for sh in sheets['sheets']:
     hl, hrl = hown.sum(1), href.sum(1)
     low = hl < 0.6 * hrl
     hown[low] = 0.6 * href[low]
+    hown = np.maximum(hown, HEAD_LIGHT_FLOOR * np.median(hown, 0)[None])      # the mouth's and the eye sockets' inner walls come out at the corners; they were baked black
     img[hr, hc] = rgbm_encode(hown, meta['range'])
     eown = lin[eyr, eyc]
     for sd in (False, True):
