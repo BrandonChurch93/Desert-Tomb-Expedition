@@ -8,10 +8,10 @@
     "orm": "scorpion_orm.png"
   },
   "textureResolution": 1280,
-  "textureDiskMB": 1.572,
-  "glbDiskMB": 0.312,
-  "uniqueTriangles": 9392,
-  "instancedTriangles": 12248,
+  "textureDiskMB": 1.534,
+  "glbDiskMB": 0.33,
+  "uniqueTriangles": 10044,
+  "instancedTriangles": 16568,
   "drawCalls": 34,
   "emissive": false,
   "parts": {
@@ -20,7 +20,7 @@
       "instances": 1
     },
     "scorpion_eyes": {
-      "triangles": 376,
+      "triangles": 504,
       "instances": 1
     },
     "scorpion_chelicera_jaw_L": {
@@ -88,11 +88,11 @@
       "instances": 1
     },
     "scorpion_leg_femur_mesh": {
-      "triangles": 192,
+      "triangles": 560,
       "instances": 8
     },
     "scorpion_leg_tibia_mesh": {
-      "triangles": 216,
+      "triangles": 372,
       "instances": 8
     }
   }

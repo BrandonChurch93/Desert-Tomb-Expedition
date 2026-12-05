@@ -492,7 +492,7 @@ export async function loadScorpionHeroIntoRig(
     normalMap: normal,
     normalScale: new THREE.Vector2(0.84, 0.84),
     aoMap: orm,
-    aoMapIntensity: 0.45,
+    aoMapIntensity: 0.32,
     roughnessMap: orm,
     roughness: 0.85,
     metalnessMap: orm,
@@ -503,7 +503,7 @@ export async function loadScorpionHeroIntoRig(
     sheen: 0.0,
     specularIntensity: 0.96,
     specularColor: new THREE.Color(0xf2f5fa),
-    envMapIntensity: 1.05,
+    envMapIntensity: 1.12,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
@@ -548,9 +548,9 @@ export async function loadScorpionHeroIntoRig(
         const dz = sinPhi * Math.cos(theta);
 
         const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
-        let r = 0.185 * (1 - floorT) + 0.210 * floorT;
-        let g = 0.192 * (1 - floorT) + 0.185 * floorT;
-        let b = 0.208 * (1 - floorT) + 0.165 * floorT;
+        let r = 0.260 * (1 - floorT) + 0.290 * floorT;
+        let g = 0.268 * (1 - floorT) + 0.260 * floorT;
+        let b = 0.285 * (1 - floorT) + 0.235 * floorT;
 
         for (let i = 0; i < lobes.length; i++) {
           const lb = lobes[i];
