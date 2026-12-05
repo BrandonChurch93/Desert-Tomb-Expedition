@@ -238,26 +238,26 @@
     {
       "path": "public/assets/gallery/architecture/maps/floor_albedo.png",
       "kind": "map albedo",
-      "bytes": 431510,
-      "sha256": "4b1f1c38c5e3e1ff2ba70a3be8bbe4252a6b64f598f559e0e9ed90d325c3fbfe"
+      "bytes": 414562,
+      "sha256": "d35179c0d44cb090403bbaa936341f7d8122e697ffc6feb4712b0f6d6b082658"
     },
     {
       "path": "public/assets/gallery/architecture/maps/floor_normal.png",
       "kind": "map normal",
-      "bytes": 589974,
-      "sha256": "93f4e0b8b73c712284fa64fcaa2c60241531490718ed6832ee82ebddf59146a7"
+      "bytes": 565796,
+      "sha256": "a8a9b42d0d9f608b4d25a35042c04077b4e993854492c97cc7e12e58eba4f6a9"
     },
     {
       "path": "public/assets/gallery/architecture/maps/floor_orm.png",
       "kind": "map orm",
-      "bytes": 176605,
-      "sha256": "afac24c28251dea7c347f9936d83a25e439cf89faf70940ec5e2c04a094b7064"
+      "bytes": 167179,
+      "sha256": "0016ac2475ab955e2d566027d5f62027552c6f56447395e67575c0972ca5b0bd"
     },
     {
       "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",
       "kind": "map albedo",
-      "bytes": 2371539,
-      "sha256": "46eebbe1833deae653c62a988f9e9d0147cc12928d91b6d463f2608c44a54660"
+      "bytes": 2484015,
+      "sha256": "489a125caab83163f45f09785482913259d7fa1deffaa9fa5e3ee26ce6b977a7"
     },
     {
       "path": "public/assets/gallery/architecture/maps/pillar_normal.png",
@@ -268,8 +268,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/pillar_orm.png",
       "kind": "map orm",
-      "bytes": 2609873,
-      "sha256": "dae61a25ce2232a9a253029e19716743529364204b717122ad009c77daf8f1f6"
+      "bytes": 2605470,
+      "sha256": "88cd00a03bf1833970bec56a2224102fbb569d7e8ea6ec8c7befb75136361f45"
     },
     {
       "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
@@ -328,8 +328,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_albedo.png",
       "kind": "map albedo",
-      "bytes": 1759618,
-      "sha256": "b598b32c763b51fc4f46d7bb3b114fc16b5e9becd56d99591fd7399226a874d2"
+      "bytes": 2019491,
+      "sha256": "e3141ee062970d7be501eaf2f9bad0be3ee3799657780e4ff26b10ed8bfed4ef"
     },
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_normal.png",
@@ -340,8 +340,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_orm.png",
       "kind": "map orm",
-      "bytes": 1751859,
-      "sha256": "4afbfd9b0ebaf0624003ce2261d8030ac1aaf7934da88550c46cefeaca0c79ae"
+      "bytes": 1738805,
+      "sha256": "916d4ed29891b0fee98c1f4d4bd5892cebb92a308d47f98d10d067a136613067"
     },
     {
       "path": "public/assets/gallery/architecture/pillar.glb",
