@@ -349,12 +349,12 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       (grain - 0.5) * 0.10 -
       stain * 0.16 +
       paleGouge * 0.22;
-    // Pale warm-neutral sandstone slabs matching S06 under warm-white firelight (D1 L~43 C~17.3, D2 L~56 C~19.8)
-    out[0] = 212 * base + grit * 8;
-    out[1] = 206 * base + grit * 7;
-    out[2] = 196 * base + grit * 6;
+    // Pale limestone-sandstone slabs calibrated so warm firelight (0xffd296) lands at S06 sandstone (D1 L~43 C~17.3, D2 L~56 C~19.8)
+    out[0] = 206 * base + grit * 8;
+    out[1] = 212 * base + grit * 7;
+    out[2] = 224 * base + grit * 6;
     return {
-      roughness: 0.82 + grit * 0.06 + stain * 0.04,
+      roughness: 0.78 + grit * 0.06 + stain * 0.04,
       height: Math.max(0.45, 0.78 + (grain - 0.5) * 0.04 - gougeDepth),
     };
   });
