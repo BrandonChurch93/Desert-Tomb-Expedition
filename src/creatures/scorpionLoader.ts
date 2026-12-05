@@ -179,40 +179,40 @@ function createFootDustTexture(): THREE.DataTexture {
           }
         }
         const edgeR2 = nx * nx + ny * ny;
-        const edgeFade = edgeR2 >= 0.96 ? 0 : Math.pow(1 - edgeR2 / 0.96, 2.15);
-        const botFade = Math.min(1, Math.max(0, (ny + 0.98) / 0.24));
-        const topFade = Math.pow(Math.min(1, Math.max(0, (0.96 - ny) / 1.38)), 1.65);
-        const rawCloud = Math.min(0.82, d * 1.44 * (0.78 + 0.36 * nVal)) * edgeFade * botFade * topFade;
+        const edgeFade = edgeR2 >= 0.96 ? 0 : Math.pow(1 - edgeR2 / 0.96, 2.25);
+        const botFade = Math.min(1, Math.max(0, (ny + 0.98) / 0.22));
+        const topFade = Math.pow(Math.min(1, Math.max(0, (0.86 - ny) / 1.48)), 1.95);
+        const rawCloud = Math.min(0.42, d * 0.86 * (0.72 + 0.42 * nVal)) * edgeFade * botFade * topFade;
 
-        // Subtle soft dark sand clods kicked up near the base of the billow (no noisy speckling)
+        // Crisp dark sand clods & kicked-up grains low near the ground (S09 thin tan dust & sand at feet)
         let clodAlpha = 0;
-        const cxCell = Math.floor((x - height) * 0.16);
-        const cyCell = Math.floor(y * 0.16);
+        const cxCell = Math.floor((x - height) * 0.18);
+        const cyCell = Math.floor(y * 0.18);
         const clodRand = hash2(cxCell * 19 + 5, cyCell * 37 + 11);
-        if (clodRand > 0.955 && edgeR2 < 0.72 && ny > -0.78 && ny < 0.18) {
+        if (clodRand > 0.935 && edgeR2 < 0.78 && ny > -0.84 && ny < 0.12) {
           const jx = (hash2(cxCell * 41 + 3, cyCell * 17 + 9) - 0.5) * 0.42;
           const jy = (hash2(cxCell * 23 + 7, cyCell * 53 + 2) - 0.5) * 0.42;
-          const rMax = 0.08 + 0.09 * hash2(cxCell * 11 + 13, cyCell * 29 + 4);
-          const subX = ((x - height) * 0.16) - cxCell - 0.5 - jx;
-          const subY = (y * 0.16) - cyCell - 0.5 - jy;
+          const rMax = 0.08 + 0.10 * hash2(cxCell * 11 + 13, cyCell * 29 + 4);
+          const subX = ((x - height) * 0.18) - cxCell - 0.5 - jx;
+          const subY = (y * 0.18) - cyCell - 0.5 - jy;
           const cr2 = subX * subX * 1.15 + subY * subY * 0.85;
           if (cr2 < rMax) {
-            clodAlpha = (1 - cr2 / rMax) * 0.58 * Math.min(1, Math.max(0, (0.28 - ny) / 0.48));
+            clodAlpha = (1 - cr2 / rMax) * 0.62 * Math.min(1, Math.max(0, (0.20 - ny) / 0.46));
           }
         }
 
-        a = Math.min(0.88, rawCloud + clodAlpha);
-        const lit = d > 0.001 ? topWeight / d : 0.55;
-        const shade = Math.max(0, Math.min(1, 0.42 + 0.48 * lit + (nVal - 0.5) * 0.16));
-        if (clodAlpha > 0.24) {
-          r = Math.round(255 * (0.30 + 0.12 * shade));
-          g = Math.round(255 * (0.22 + 0.09 * shade));
-          b = Math.round(255 * (0.16 + 0.07 * shade));
+        a = Math.min(0.56, rawCloud + clodAlpha);
+        const lit = d > 0.001 ? topWeight / d : 0.50;
+        const shade = Math.max(0, Math.min(1, 0.36 + 0.48 * lit + (nVal - 0.5) * 0.18));
+        if (clodAlpha > 0.18) {
+          r = Math.round(255 * (0.28 + 0.12 * shade));
+          g = Math.round(255 * (0.20 + 0.09 * shade));
+          b = Math.round(255 * (0.12 + 0.06 * shade));
         } else {
-          // Warm desert-sand billow calibrated to S09 foot dust (L* ~ 44.9, C* ~ 31.3, h ~ 56 deg; Round 18)
-          r = Math.round(255 * Math.min(1, 0.88 + 0.12 * shade));
-          g = Math.round(255 * Math.min(1, 0.64 + 0.14 * shade));
-          b = Math.round(255 * Math.min(1, 0.49 + 0.12 * shade));
+          // Thin warm desert tan/ochre sand haze low at the feet (Round 19 S09 — NOT white cotton!)
+          r = Math.round(255 * Math.min(1, 0.66 + 0.16 * shade));
+          g = Math.round(255 * Math.min(1, 0.47 + 0.13 * shade));
+          b = Math.round(255 * Math.min(1, 0.28 + 0.09 * shade));
         }
       }
       const idx = (y * width + x) * 4;
@@ -313,11 +313,11 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   ) => {
     const sideSign = fx < 0 ? -1 : 1;
     const specs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-      // (dx, dz, halfW, height, yawRad, alpha) — soft billowing clouds rising around & between planted feet
-      [ sideSign * 0.04,  0.16, 1.18, 1.20,  sideSign * 0.14, 0.84],
-      [ sideSign * 0.28, -0.06, 1.08, 1.04, -sideSign * 0.42, 0.76],
-      [-sideSign * 0.44,  0.08, 1.10, 0.98,  sideSign * 0.32, 0.76],
-      [-sideSign * 0.12,  0.24, 1.00, 1.26,  sideSign * 0.68, 0.68],
+      // (dx, dz, halfW, height, yawRad, alpha) — thin, low, translucent tan desert dust & sand at planted feet (Round 19 S09)
+      [ sideSign * 0.04,  0.14, 1.10, 0.68,  sideSign * 0.14, 0.42],
+      [ sideSign * 0.26, -0.06, 0.98, 0.56, -sideSign * 0.42, 0.36],
+      [-sideSign * 0.40,  0.08, 1.02, 0.52,  sideSign * 0.32, 0.34],
+      [-sideSign * 0.10,  0.22, 0.92, 0.62,  sideSign * 0.68, 0.30],
     ];
     for (let k = 0; k < specs.length; k++) {
       const [dx, dz, halfW, h, yaw, alpha] = specs[k];
@@ -345,11 +345,10 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
           normals[vi * 3 + 2] = 0.39;
           uvs[vi * 2] = u;
           uvs[vi * 2 + 1] = v;
-          // Neutral bright white vertex RGB so texture holds S09 foot-dust lightness (~45 L*) & sandy hue
           colors[vi * 4] = 1.0;
-          colors[vi * 4 + 1] = 0.99;
-          colors[vi * 4 + 2] = 0.97;
-          colors[vi * 4 + 3] = Math.min(1.0, alpha * 1.18);
+          colors[vi * 4 + 1] = 0.96;
+          colors[vi * 4 + 2] = 0.90;
+          colors[vi * 4 + 3] = alpha;
         }
       }
       if (initAttrs) {
@@ -484,32 +483,32 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive Round 17 obsidian-black chitin with cool satin gloss, pale dusty upward faces, and tight orange fire rims:
+  // Zero-emissive Round 19 glossy jet-black chitin with crisp granulation, sharp clearcoat, and warm firelight highlights (S09):
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
-    color: new THREE.Color(0xd9dfe8),
+    color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.84, 0.84),
+    normalScale: new THREE.Vector2(1.42, 1.42),
     aoMap: orm,
-    aoMapIntensity: 0.44,
+    aoMapIntensity: 0.62,
     roughnessMap: orm,
-    roughness: 0.85,
+    roughness: 0.78,
     metalnessMap: orm,
     metalness: 0.0,
-    ior: 1.54,
-    clearcoat: 0.22,
-    clearcoatRoughness: 0.26,
+    ior: 1.56,
+    clearcoat: 0.68,
+    clearcoatRoughness: 0.12,
     sheen: 0.0,
-    specularIntensity: 0.98,
-    specularColor: new THREE.Color(0xf2f5fa),
-    envMapIntensity: 0.99,
+    specularIntensity: 1.0,
+    specularColor: new THREE.Color(0xffe6cc),
+    envMapIntensity: 1.05,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
-  // Dedicated obsidian-black satin firelit equirectangular envMap (Round 17):
-  // Cool-neutral overhead satin gloss so chitin reads black (not bronze), with tight grazing orange fire rims on edges/ridges.
+  // Dedicated glossy jet-black firelit equirectangular envMap (Round 19 S09):
+  // Deep dark cavern ambient so chitin reads BLACK (not matte grey), with sharp concentrated warm-amber torch reflections on every curved plate & keel.
   const buildWarmFirelitEnvTexture = (): THREE.DataTexture => {
     const w = 128;
     const h = 64;
@@ -523,16 +522,18 @@ export async function loadScorpionHeroIntoRig(
       power: number;
       rgb: readonly [number, number, number];
     }> = [
-      // Cool-neutral satin overhead-front vault highlight (gives black chitin satin sheen without bronze wash)
-      { dx:  0.00, dy:  0.86, dz:  0.51, power: 8.5, rgb: [2.55, 2.58, 2.70] },
-      // Tight grazing warm-orange flank fire rims (catches edges & ridges of claws, arms, legs & flanks only)
-      { dx: -0.96, dy:  0.18, dz:  0.22, power: 18.0, rgb: [3.80, 1.50, 0.42] },
-      { dx: -0.94, dy:  0.22, dz: -0.26, power: 18.0, rgb: [3.40, 1.35, 0.38] },
-      { dx:  0.96, dy:  0.18, dz:  0.22, power: 18.0, rgb: [3.80, 1.50, 0.42] },
-      { dx:  0.94, dy:  0.22, dz: -0.26, power: 18.0, rgb: [3.40, 1.35, 0.38] },
-      // Tight upper-rear warm rim (catches tail ridges, dome plate edges & knees)
-      { dx: -0.52, dy:  0.54, dz: -0.66, power: 16.0, rgb: [2.95, 1.35, 0.52] },
-      { dx:  0.52, dy:  0.54, dz: -0.66, power: 16.0, rgb: [2.95, 1.35, 0.52] },
+      // Focused warm-neutral overhead-front vault highlight (crisp glossy crown sheen on carapace & claws)
+      { dx:  0.00, dy:  0.84, dz:  0.54, power: 16.0, rgb: [3.40, 2.35, 1.55] },
+      // Sharp warm-orange torchlight flank reflections (catches every curved plate, claw granule, keel & leg)
+      { dx: -0.94, dy:  0.22, dz:  0.26, power: 32.0, rgb: [7.40, 3.05, 0.80] },
+      { dx: -0.92, dy:  0.26, dz: -0.28, power: 34.0, rgb: [6.40, 2.60, 0.68] },
+      { dx:  0.94, dy:  0.22, dz:  0.26, power: 32.0, rgb: [7.40, 3.05, 0.80] },
+      { dx:  0.92, dy:  0.26, dz: -0.28, power: 34.0, rgb: [6.40, 2.60, 0.68] },
+      // Focused upper-rear fire rims (catches keeled tail arch, overlapping carapace plates & knees)
+      { dx: -0.50, dy:  0.56, dz: -0.66, power: 26.0, rgb: [5.60, 2.40, 0.72] },
+      { dx:  0.50, dy:  0.56, dz: -0.66, power: 26.0, rgb: [5.60, 2.40, 0.72] },
+      // Subtle front-low sandstone bounce so underside stays dark yet legible
+      { dx:  0.00, dy: -0.60, dz:  0.80, power: 10.0, rgb: [0.95, 0.58, 0.30] },
     ];
 
     for (let y = 0; y < h; y++) {
@@ -548,9 +549,9 @@ export async function loadScorpionHeroIntoRig(
         const dz = sinPhi * Math.cos(theta);
 
         const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
-        let r = 0.190 * (1 - floorT) + 0.212 * floorT;
-        let g = 0.196 * (1 - floorT) + 0.188 * floorT;
-        let b = 0.212 * (1 - floorT) + 0.168 * floorT;
+        let r = 0.046 * (1 - floorT) + 0.072 * floorT;
+        let g = 0.044 * (1 - floorT) + 0.054 * floorT;
+        let b = 0.048 * (1 - floorT) + 0.040 * floorT;
 
         for (let i = 0; i < lobes.length; i++) {
           const lb = lobes[i];
