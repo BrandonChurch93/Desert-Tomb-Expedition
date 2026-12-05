@@ -779,6 +779,10 @@ def k7_displace_robe(obj, me):
     if float(os.environ.get("K7_M_SHOULDER", "0")) > 0.0:
         TE_Z = [0.54, 0.55, 0.56, 0.58, 0.60, 0.62, 0.64, 0.66, 0.68, 0.70, 0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78]
         TE_O = [0.281, 0.285, 0.287, 0.289, 0.288, 0.284, 0.280, 0.278, 0.279, 0.278, 0.273, 0.267, 0.256, 0.242, 0.231, float(os.environ.get("K7_M_SH76", "0.212")), float(os.environ.get("K7_M_SH77", "0.190")), 0.176]
+        # pass N, point 1 (the lead: "narrow shoulders ... T-E: broad square shoulders"): the rows 0.70-0.75 H are raised by K7_N_SH
+        # (share of H, whole breadth; in te_k7's frame T-E stands 0.003-0.007 over ours there), so the shoulder's corner is squarer.
+        N_SH = float(os.environ.get("K7_N_SH", "0"))
+        TE_O = [o_ + N_SH * sm(0.685, 0.71, z_) * (1.0 - sm(0.725, 0.742, z_)) for z_, o_ in zip(TE_Z, TE_O)]
         L0S, ZA, ZB = float(os.environ.get("K7_M_SH_L0", "0.088")), float(os.environ.get("K7_M_SH_Z0", "0.530")), 0.785
         sel = [v for v in bm.verts if ZA < (v.co.z + 2.8) / H < ZB and abs(v.co.y - cy) / H > L0S and (v.co.x - axx) * FDIR < ARM_D0]
         nb = int(round((ZB - ZA) / 0.005)) + 1
@@ -807,7 +811,7 @@ def k7_displace_robe(obj, me):
             t_ = te_half(zl)
             fade = sm(ZA, ZA + 0.02, zl)
             lat_move = lat - (o_ - t_) * sm(L0S, L0S + 0.040, lat)
-            lat_scale = L0S + (lat - L0S) * max(0.15, min(1.25, (t_ - L0S) / (o_ - L0S)))
+            lat_scale = L0S + (lat - L0S) * max(0.15, min(float(os.environ.get("K7_N_SH_CLAMP", "1.25")), (t_ - L0S) / (o_ - L0S)))
             b_ = sm(0.70, 0.74, zl)
             lat2 = lat + ((1.0 - b_) * lat_move + b_ * lat_scale - lat) * fade
             v.co.y = cy + math.copysign(lat2 * H, d_)
@@ -819,6 +823,19 @@ def k7_displace_robe(obj, me):
             if 0.105 < zl < 0.53:
                 k = 1.0 + (HIP_K - 1.0) * math.exp(-((zl - 0.40) / 0.10) ** 2) * (1.0 - sm(0.49, 0.53, zl)) * sm(0.105, 0.16, zl)
                 v.co.x, v.co.y = axx + (v.co.x - axx) * k, cy + (v.co.y - cy) * k
+    # pass N, point 1 (the lead: "narrow like a bottle"). MEASURED in pictures (grey clay in T-E's frame against T-E's crop, both by
+    # the picture's own height): ours stood 2 % narrower from the shoulders to the block (0.72 H 0.257 against 0.267, 0.60 H 0.282
+    # against 0.288, 0.20 H 0.196 against 0.200, 0.10 H 0.172 against 0.176) while the head's rows held. The mesh's own rows had
+    # hidden it: a picture's height takes in the block's near edge and the crown, 1.9 % over the mesh's. K7_N_BROAD: everything
+    # under the neck is made broader across by this share (the blades with it), the head stays.
+    N_BROAD = float(os.environ.get("K7_N_BROAD", "1.0"))
+    if N_BROAD != 1.0:
+        for v in bm.verts:
+            zl = (v.co.z + 2.8) / H
+            lat = abs(v.co.y - cy) / H
+            w_ = 1.0 if (lat > 0.078 and zl < 0.845) else 1.0 - sm(0.790, 0.806, zl)
+            v.co.y = cy + (v.co.y - cy) * (1.0 + (N_BROAD - 1.0) * w_)
+        print("[king7] pass N: broader under the neck", N_BROAD)
     HEAD_K, SH_K, CHIN_DN = float(os.environ.get("K7_HEAD_K", "1.0")), float(os.environ.get("K7_SH_K", "1.0")), float(os.environ.get("K7_CHIN_DN", "0.0")) * H
     # pass I (lead's note, 8:17 PM): T-E's foot block is rounded with the feet suggested in it; ours stood as a plain drum. On the
     # block's front two low swells (the feet, K7_FEET share of H forward, each 0.042 H off the mid line) with a shallow cleft

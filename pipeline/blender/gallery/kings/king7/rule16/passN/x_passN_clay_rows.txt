@@ -1,0 +1,22 @@
+pass N, 03:51 MST. MEASURED in pictures (grey clay in T-E's frame, clayrows.py, against T-E's crop te_k7, terows.py; both by the picture's own height).
+row    T-E     pass M (M4c)  try N3
+0.78   0.240   0.2255        0.231   (blade tips)
+0.76   0.232   0.217         0.2295
+0.74   0.242   0.238         0.245
+0.72   0.267   0.257         0.266
+0.70   0.277   0.272         0.281
+0.66   0.278   0.273         0.279
+0.60   0.288   0.282         0.288
+0.56   0.287   0.281         0.284
+0.54   0.277   0.276         0.276
+0.52   0.238   0.235         0.235
+0.50   0.241   0.237         0.238
+0.46   0.2455  0.245         0.2425
+0.44   0.243   0.245         0.241
+0.38   0.2274* 0.230         0.227   (* sheet outline brought to te_k7's frame)
+0.30   0.201*  0.203         0.204
+0.20   0.200*  0.1955        0.1995
+0.10   0.176*  0.172         0.175
+Finding: by the mesh's own height the pass M rows had looked level with T-E's; a picture's height is 1.9 % more (the block's near edge and the crown),
+so in pictures ours stood about 2 % narrower from the shoulders down while the hips stood level: the bottle. Mended by K7_N_BROAD=1.02 (all under
+the neck, across), K7_HIP_K 1.04 -> 1.0, K7_N_SH=0.006 (rows 0.70-0.73), elbows' lower edge raised (K7_ELBOW_Z 0.528 -> 0.534).
