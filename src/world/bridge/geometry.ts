@@ -487,7 +487,7 @@ function buildSingleBladeGeometry(
     });
     // Heavy circular forged shackle ring
     parts.push({
-      geometry: pinUvs(new THREE.TorusGeometry(0.068, 0.024, 8, 16), 0.14, 0.22),
+      geometry: pinUvs(new THREE.TorusGeometry(0.068, 0.024, 6, 12), 0.14, 0.22),
       matrix: makeTransform(sx, topY + 0.168, 0),
     });
   }
@@ -529,8 +529,8 @@ function buildSingleBladeGeometry(
     const hubShape = new THREE.Shape();
     hubShape.moveTo(-hubRadius, 0);
     hubShape.lineTo(hubRadius, 0);
-    for (let i = 0; i <= 16; i++) {
-      const a = (i / 16) * Math.PI;
+    for (let i = 0; i <= 12; i++) {
+      const a = (i / 12) * Math.PI;
       hubShape.lineTo(Math.cos(a) * hubRadius, -Math.sin(a) * hubRadius);
     }
     hubShape.closePath();
@@ -539,8 +539,8 @@ function buildSingleBladeGeometry(
       bevelEnabled: true,
       bevelThickness: 0.022,
       bevelSize: 0.020,
-      bevelSegments: 3,
-      curveSegments: 16,
+      bevelSegments: 1,
+      curveSegments: 12,
     });
     const hubPos = hubGeo.getAttribute('position');
     const hubUv = hubGeo.getAttribute('uv');
@@ -561,7 +561,7 @@ function buildSingleBladeGeometry(
     });
 
     // Raised stepped half-ring collar framing the central boss where the carved rays originate (R24, S06)
-    const collarGeo = new THREE.TorusGeometry(hubRadius + 0.022, 0.016, 6, 20, Math.PI);
+    const collarGeo = new THREE.TorusGeometry(hubRadius + 0.022, 0.016, 4, 10, Math.PI);
     pinUvs(collarGeo, 0.45, 0.28);
     parts.push({
       geometry: collarGeo,
