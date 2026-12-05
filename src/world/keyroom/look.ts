@@ -39,7 +39,7 @@ export const KEYROOM_LOOK = {
   stoneBase: {
     // look round 6 (the lead: flat and pinkish; S07: sandstone): less blue and green in every one; none is raised
     wall: [0.291, 0.226, 0.14],
-    floor: [0.21, 0.143, 0.075],
+    floor: [0.26, 0.178, 0.094],
     shelf: [0.262, 0.205, 0.132],
     slab: [0.16, 0.124, 0.08],
     pedestal: [0.12, 0.09, 0.058],
@@ -195,7 +195,7 @@ export const KEYROOM_LOOK = {
   /** Look round 6 (S07, the kit): soot on the stone above each fire: the share of the stone's colour it takes at its darkest, how high it reaches and how wide it is (m). */
   fireSoot: { share: 0.85, reachM: 1.3, halfM: 0.55 },
   /** Look round 6 (S07: dark corners): grime where two faces of the room meet (its corners, the foot of its walls, under its ceiling): the share of the stone's colour it takes at its darkest and how far it reaches (m). It only darkens. */
-  cornerGrime: { share: 0.62, reachM: 0.8 },
+  cornerGrime: { share: 0.5, reachM: 0.6 },
   /** Look round 3: pocks a thumb wide (S07's stone is pitted): how deep they stand in the hewn height (share). */
   hewnPock: 0.14,
   fireLightOutM: 0.12,
@@ -616,7 +616,7 @@ ${KEYROOM_TORCHES.map(
 		vec3 krCd = min(abs(vKrWorld - vec3(${KEYROOM_BOUNDS.min[0].toFixed(3)}, ${KEYROOM_BOUNDS.floorLevel.toFixed(3)}, ${KEYROOM_BOUNDS.min[2].toFixed(3)})), abs(vec3(${KEYROOM_BOUNDS.max[0].toFixed(3)}, ${KEYROOM_BOUNDS.fixedCeilingUnderside.toFixed(3)}, ${KEYROOM_BOUNDS.max[2].toFixed(3)}) - vKrWorld));
 		float krCorner = krCd.x + krCd.y + krCd.z - min(krCd.x, min(krCd.y, krCd.z)) - max(krCd.x, max(krCd.y, krCd.z));
 		float krGrime = 1.0 - smoothstep(0.04, ${KEYROOM_LOOK.cornerGrime.reachM.toFixed(3)}, krCorner + 0.25 * (krNoise(vKrWorld * 3.3 + 80.0) - 0.5));
-		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.cornerGrime.share.toFixed(2)} * krGrime;
+		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.cornerGrime.share.toFixed(2)} * krGrime * mix(1.0, 0.4, smoothstep(0.75, 0.95, krUp)); // less on what is trodden
 	}`,
       )
       .replace(
@@ -649,7 +649,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn21';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn22';
   material.needsUpdate = true;
 }
 
