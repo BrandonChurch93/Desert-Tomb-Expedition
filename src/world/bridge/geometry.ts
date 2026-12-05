@@ -976,15 +976,16 @@ export function buildBridgeGeometry(
       addBox(parts, [cx, -3.54 + jitterFar, -63.58], [copingW - 0.03, 0.14, 0.24]);
     }
 
-    // Large tightly fitted flat-topped flagstones across the near ledge with narrow hairline gaps & crisp broken brink arrises (Item D, S06)
+    // Unequal-sized tightly fitted flagstones across the near ledge with staggered joints, deeper cracks & chipped edges (Item D, S06)
     const nearSlabs: ReadonlyArray<{ x: number; z: number; w: number; d: number; h: number; ry: number; rx: number; seed: number }> = [
-      { x: -2.06, z: -55.01, w: 1.36, d: 1.94, h: 0.20, ry: 0.004, rx: 0.002, seed: 11 },
-      { x: -0.69, z: -55.00, w: 1.35, d: 1.95, h: 0.20, ry: -0.003, rx: -0.002, seed: 23 },
-      { x: 0.68, z: -55.01, w: 1.35, d: 1.94, h: 0.20, ry: 0.003, rx: -0.001, seed: 37 },
-      { x: 2.05, z: -55.00, w: 1.36, d: 1.95, h: 0.20, ry: -0.004, rx: 0.002, seed: 53 },
+      { x: -2.17, z: -55.02, w: 1.10, d: 1.94, h: 0.20, ry: 0.006, rx: 0.003, seed: 11 },
+      { x: -1.16, z: -54.99, w: 0.90, d: 1.96, h: 0.20, ry: -0.005, rx: -0.002, seed: 19 },
+      { x: -0.05, z: -55.01, w: 1.30, d: 1.93, h: 0.20, ry: 0.004, rx: 0.002, seed: 29 },
+      { x: 1.06, z: -55.00, w: 0.88, d: 1.95, h: 0.20, ry: -0.005, rx: -0.003, seed: 41 },
+      { x: 2.11, z: -55.02, w: 1.22, d: 1.94, h: 0.20, ry: 0.005, rx: 0.002, seed: 53 },
     ];
     for (const s of nearSlabs) {
-      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 6, 1, 6);
+      const box = new THREE.BoxGeometry(s.w, s.h, s.d, 5, 1, 5);
       const p = box.getAttribute('position');
       const uv = box.getAttribute('uv');
       for (let i = 0; i < p.count; i++) {
@@ -993,19 +994,22 @@ export function buildBridgeGeometry(
         let vz = p.getZ(i);
         const edgeX = Math.abs(vx) / (s.w * 0.5);
         const edgeZ = Math.abs(vz) / (s.d * 0.5);
-        // Flat top face (NO soft cushion droop!), crisp narrow fracture crack & angular chipped brink arrises (Item D, S06)
+        // Flat top face with two jagged fracture cracks & chipped edge spalls (Item D, S06)
         if (vy > 0) {
-          const crackDist = Math.abs(vx * 0.68 + vz * 0.42 + Math.sin(s.seed) * 0.20);
-          const crackGroove = crackDist < 0.032 ? -0.010 * (1 - crackDist / 0.032) : 0;
+          const c1 = Math.abs(vx * 0.72 + vz * 0.44 + Math.sin(s.seed) * 0.18 + Math.sin(vz * 4.5 + s.seed) * 0.03);
+          const c2 = Math.abs(vx * 0.35 - vz * 0.65 + Math.cos(s.seed * 1.4) * 0.22);
+          const crackGroove =
+            (c1 < 0.038 ? -0.014 * (1 - c1 / 0.038) : 0) +
+            (c2 < 0.028 ? -0.010 * (1 - c2 / 0.028) : 0);
           vy += crackGroove;
         }
-        // Angular chipped notches pushed inward in X/Z on outer brink & side edges (keeping flat top normal!)
-        if (edgeX > 0.92) {
-          const notch = Math.max(0, Math.sin(vz * 5.8 + s.seed * 1.3) - 0.35) * 0.018;
+        // Angular chipped notches pushed inward in X/Z on outer brink & side joints
+        if (edgeX > 0.90) {
+          const notch = Math.max(0, Math.sin(vz * 6.4 + s.seed * 1.3) - 0.20) * 0.026;
           vx -= Math.sign(vx) * notch;
         }
-        if (edgeZ > 0.92 && vz < 0) {
-          const brinkChip = Math.max(0, Math.cos(vx * 6.2 + s.seed * 1.7) - 0.15) * 0.042;
+        if (edgeZ > 0.90 && vz < 0) {
+          const brinkChip = Math.max(0, Math.cos(vx * 7.0 + s.seed * 1.7) - 0.08) * 0.052;
           vz += brinkChip;
         }
         p.setXYZ(i, vx, vy, vz);
@@ -1241,66 +1245,54 @@ export function buildBridgeGeometry(
 
     for (const p of pillars) {
       const [px, py, pz] = p.centre;
-      // Thick monumental columns: diameter 1.16 m vs 2.16 m doorway gold frame = 0.54 (matching S06 ~0.55!)
-      const radius = 0.58;
+      // Slimmer columns matching world/layout.json Area 5 pillar size [0.85, 8.0, 0.85] -> diameter 0.85 m, radius 0.425 m (Item B, S06)
+      const radius = p.size[0] * 0.5; // 0.425 m
       const height = p.size[1]; // 8.0 m
       const baseY = py - height * 0.5; // -3.5 m
 
       // Heavy stepped plinth base
       goldParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.06, radius * 1.14, 0.28, rSeg),
+        geometry: new THREE.CylinderGeometry(radius * 1.08, radius * 1.18, 0.28, rSeg),
         matrix: makeTransform(px, baseY + 0.14, pz),
       });
-      // Main thick beaten-gold shaft between broad painted foot band and painted neck bands + lotus capital (S06)
+      // Upper gold shaft above the lotus capital (into the ceiling shadows)
       goldParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 0.97, radius * 1.01, height - 1.5, rSeg),
-        matrix: makeTransform(px, baseY + 0.28 + (height - 1.5) * 0.5, pz),
+        geometry: new THREE.CylinderGeometry(radius * 0.96, radius * 1.00, height - 4.44, rSeg),
+        matrix: makeTransform(px, baseY + 4.44 + (height - 4.44) * 0.5, pz),
       });
-      // Moulded gold necking rings framing the painted collar under the lotus capital (S06)
+      // Moulded gold necking rings framing the painted bands & lotus capital (S06)
       goldParts.push({
-        geometry: new THREE.TorusGeometry(radius * 1.03, 0.028, 6, rSeg),
+        geometry: new THREE.TorusGeometry(radius * 1.04, 0.026, 6, rSeg),
+        matrix: makeTransform(px, baseY + 1.45, pz, Math.PI * 0.5, 0, 0),
+      });
+      goldParts.push({
+        geometry: new THREE.TorusGeometry(radius * 1.04, 0.026, 6, rSeg),
         matrix: makeTransform(px, baseY + 2.68, pz, Math.PI * 0.5, 0, 0),
       });
       goldParts.push({
-        geometry: new THREE.TorusGeometry(radius * 1.03, 0.028, 6, rSeg),
+        geometry: new THREE.TorusGeometry(radius * 1.04, 0.026, 6, rSeg),
         matrix: makeTransform(px, baseY + 3.24, pz, Math.PI * 0.5, 0, 0),
-      });
-      const bellPts: THREE.Vector2[] = [
-        new THREE.Vector2(radius * 0.99, 0.0),
-        new THREE.Vector2(radius * 1.06, 0.16),
-        new THREE.Vector2(radius * 1.18, 0.36),
-        new THREE.Vector2(radius * 1.30, 0.60),
-        new THREE.Vector2(radius * 1.37, 0.84),
-        new THREE.Vector2(radius * 1.39, 0.92),
-      ];
-      goldParts.push({
-        geometry: new THREE.LatheGeometry(bellPts, rSeg),
-        matrix: makeTransform(px, baseY + 3.24, pz),
       });
       // Upper abacus block above the bell capital
       addBox(goldParts, [px, baseY + 4.24, pz], [radius * 2.2, 0.20, radius * 2.2]);
 
-      // S06 broad painted foot band (1.15 m tall in reds, lapis blues & gold above plinth)
+      // Full visible column shaft painted in horizontal Egyptian bands of lapis blue, terracotta red & antique gold (Item B, S06)
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.015, radius * 1.025, 1.15, rSeg),
-        matrix: makeTransform(px, baseY + 0.28 + 1.15 * 0.5, pz),
+        geometry: new THREE.CylinderGeometry(radius * 0.98, radius * 1.02, 2.98, rSeg),
+        matrix: makeTransform(px, baseY + 0.28 + 2.98 * 0.5, pz),
       });
-      // S06 broad painted bands under the capital (0.58 m banded neck collar)
-      paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.015, radius * 1.015, 0.58, rSeg),
-        matrix: makeTransform(px, baseY + 2.96, pz),
-      });
-      // S06 painted flared lotus-petal capital hugging the bell capital
+      // Painted flared lotus-petal capital
       const paintedBellPts: THREE.Vector2[] = [
-        new THREE.Vector2(radius * 1.005, 0.0),
+        new THREE.Vector2(radius * 0.99, 0.0),
         new THREE.Vector2(radius * 1.08, 0.16),
-        new THREE.Vector2(radius * 1.20, 0.36),
-        new THREE.Vector2(radius * 1.32, 0.60),
-        new THREE.Vector2(radius * 1.38, 0.82),
+        new THREE.Vector2(radius * 1.22, 0.36),
+        new THREE.Vector2(radius * 1.36, 0.60),
+        new THREE.Vector2(radius * 1.42, 0.84),
+        new THREE.Vector2(radius * 1.44, 0.92),
       ];
       paintedParts.push({
         geometry: new THREE.LatheGeometry(paintedBellPts, rSeg),
-        matrix: makeTransform(px, baseY + 3.25, pz),
+        matrix: makeTransform(px, baseY + 3.24, pz),
       });
     }
 
@@ -1542,16 +1534,7 @@ export function buildBridgeGeometry(
         matrix: makeTransform(b.centre[0], b.centre[1] + 0.58, b.centre[2]),
       });
     }
-    // Small ember bed in near oil basin + thin burning oil strip recessed inside the left stone gutter trough
-    parts.push({
-      geometry: new THREE.CylinderGeometry(0.2, 0.18, 0.08, rSeg),
-      matrix: makeTransform(
-        BRIDGE_SOLIDS.oilBasin.centre[0],
-        BRIDGE_SOLIDS.oilBasin.centre[1] + 0.16,
-        BRIDGE_SOLIDS.oilBasin.centre[2],
-      ),
-    });
-    // Ember beds sit strictly inside the two far bronze fire bowls and the near stone oil basin (no bright yellow strip protruding on the left wall)
+    // Ember beds sit strictly inside the two far bronze fire bowls (near oil basin stays darkened in its layout spot — Item E)
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
