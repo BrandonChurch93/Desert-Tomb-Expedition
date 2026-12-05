@@ -25,11 +25,13 @@ ROBE_GOLD_DEEPER = (0.97, 0.93, 0.77)   # the robe's gold bands, a little deeper
 GOLD_ROUGH_ADD8 = 6                  # the planes that face the fire take a brighter light
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
-LID_LINE_DOWN, LID_LINE_HALF = 0.004, 0.0018   # metres under the eye's middle where the lids meet, and the line's half width
+LID_LINE_DOWN, LID_LINE_HALF = 0.0057, 0.0018   # metres under the eye's middle where the lids meet, and the line's half width
 LID_LINE = 0.55                      # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
+HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.024, 0.017, 0.0009   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
+HAMMER_ON_FACE, HAMMER_TONE, HAMMER_ROUGH = 0.45, 0.07, 0.06    # the face is planished finer; the ridges are rubbed brighter and smoother than the dishes' floors
 EYE_ROUGHER8 = 20                    # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
 BAND_PROUD_MM, BEVEL_MM = 4.5, 12.0   # the gold bands' step above the stone and the bevel's width
 TD_LAPIS_SHARE = 0.48               # T-D: the lapis band's share of that pitch
@@ -196,7 +198,7 @@ for _ in range(2):
     cav = 0.5 * cav + 0.5 * avg(cav[:, None])[:, 0]
 cav /= np.percentile(np.abs(cav), 93)
 cav = np.clip(cav, -1, 1)[wid]
-rows, cols, val, exact = raster(gold['TEXCOORD_0'], gold['I'], np.concatenate([G, cav[:, None]], 1), RES, expand=0.0)
+rows, cols, val, exact = raster(gold['TEXCOORD_0'], gold['I'], np.concatenate([G, cav[:, None], gold['NORMAL'], gold['TANGENT']], 1), RES, expand=0.0)
 Pg, c = val[:, :3].astype(np.float64), val[:, 3].astype(np.float64)
 metal = orm[rows, cols, 2] > 150
 # the head is all gold, as T-D's: the old map's painted brows, lash lines, lips and nostrils (texels that are not metal) drew as dark specks
@@ -223,6 +225,39 @@ o_new = o.copy()
 o_new[:, 0] *= 1 - np.where(head_t, 0.15, 0.40) * cp
 o_new[head_t, 0] = np.maximum(o_new[head_t, 0], 150)
 o_new[:, 1] += GOLD_ROUGH_ADD8 + 255 * (0.20 * cp - 0.06 * cn + 0.05 * tone + 0.02 * grain + 0.10 * patch)
+# hammered and worn (T-D, round 10: the gold was one smooth gloss): shallow dishes side by side, each a hammer's blow, laid by each texel's place on the
+# figure; the ridges between them are rubbed bright and the dishes' floors are a little duller and darker
+rng_h = np.random.default_rng(31)
+cell_h = np.floor(Pg / HAMMER_PITCH).astype(np.int64)
+key_h = cell_h[:, 0] * 73856093 ^ cell_h[:, 1] * 19349663 ^ cell_h[:, 2] * 83492791
+ord_h = rng_h.permutation(len(Pg))
+blows = Pg[ord_h[np.unique(key_h[ord_h], return_index=True)[1]]]
+tree_h = cKDTree(blows)
+
+
+def dish(Q):
+    return np.clip(1 - (tree_h.query(Q)[0] / HAMMER_R) ** 2, 0, 1)
+
+
+Ng = val[:, 4:7].astype(np.float64)
+Ng /= np.maximum(np.linalg.norm(Ng, axis=1, keepdims=True), 1e-9)
+Tg = val[:, 7:10].astype(np.float64)
+Tg -= (Tg * Ng).sum(1, keepdims=True) * Ng
+Tg /= np.maximum(np.linalg.norm(Tg, axis=1, keepdims=True), 1e-9)
+Bg = np.cross(Ng, Tg) * np.sign(val[:, 10:11].astype(np.float64))
+eps_h = 0.0015
+h0 = dish(Pg)
+k_h = HAMMER_DEPTH / eps_h * np.where(head_t, HAMMER_ON_FACE, 1.0)
+sT, sB = k_h * (dish(Pg + eps_h * Tg) - h0), k_h * (dish(Pg + eps_h * Bg) - h0)      # a dish is a hollow: its floor lies lower, so the normal leans toward the blow's middle
+nb = nrm[rows, cols].astype(np.float64) / 127.5 - 1
+nb[:, 0] += sT
+nb[:, 1] += sB
+nb /= np.maximum(np.linalg.norm(nb, axis=1, keepdims=True), 1e-9)
+nrm[rows[metal], cols[metal]] = np.clip(nb[metal] * 127.5 + 127.5, 0, 255).astype(np.uint8)
+worn = np.clip(1 - h0, 0, 1) ** 2                                             # 1 on the ridges between the blows
+a_new *= (1 + HAMMER_TONE * (worn - 0.35))[:, None]
+o_new[:, 1] += 255 * HAMMER_ROUGH * (0.35 - worn)
+log['hammer'] = {'blows': int(len(blows)), 'pitch_m': HAMMER_PITCH, 'dish_radius_m': HAMMER_R, 'depth_m': HAMMER_DEPTH, 'on_face': HAMMER_ON_FACE, 'steepest_deg': float(np.degrees(np.arctan(2 * HAMMER_DEPTH / HAMMER_R)))}
 alb[rows[metal], cols[metal]] = np.clip(a_new[metal], 0, 255).astype(np.uint8)
 orm[rows[metal], cols[metal]] = np.clip(o_new[metal], 0, 255).astype(np.uint8)
 gold_srgb = np.median(a[metal], 0)
@@ -265,12 +300,12 @@ u_, t_, sd = np.clip(np.abs(val[:, 0].astype(np.float64)) / 0.85, 0, 1), np.clip
 crease = np.where(np.abs(u_ - 0.33) < 0.2, 1.0, 0.0) * (1 - t_ ** 4)         # the valley each side of the rib (the tile's second texel across)
 foot = np.clip(1 - t_ / 0.30, 0, 1)                                           # dust and soot where the leaves meet the band (the tile's first texel along)
 rim = np.clip((u_ - 0.80) / 0.20, 0, 1)
-dark = np.clip(0.30 * crease + 0.75 * foot, 0, 1) * np.where(sd, 1.0, 0.9) + np.where(sd, 0.25, 0.0)
+dark = np.clip(0.0 * crease + 0.75 * foot, 0, 1) * np.where(sd, 1.0, 0.9) + np.where(sd, 0.25, 0.0)
 a_new = gold_srgb[None] * (1 - 0.5 * dark[:, None]) + brown[None] * 0.5 * dark[:, None] * 0.8
 a_new *= (1 + 0.08 * rim)[:, None]
 a_new *= np.array(GOLD_TINT)[None]
 o_new = np.tile(gold_orm_med[None], (len(rows), 1))
-o_new[:, 0] = 205 * (1 - 0.45 * np.clip(0.8 * crease + foot, 0, 1))
+o_new[:, 0] = 205 * (1 - 0.45 * np.clip(0.0 * crease + foot, 0, 1))        # no rib and no valley now: T-D's leaves are plain, with a bright rolled edge
 o_new[:, 1] = gold_orm_med[1] + GOLD_ROUGH_ADD8 + 255 * (0.16 * dark - 0.05 * rim)
 lx, ly, lw, lh = log['leaf_island_albedo_px']                                # the island's ground is gold too, so that no black bleeds in at a leaf's edge
 alb[ly:ly + lh, lx:lx + lw, :3] = np.clip(gold_srgb * np.array(GOLD_TINT) * 0.85, 0, 255).astype(np.uint8)
@@ -382,6 +417,30 @@ for sh in sheets['sheets']:
     Image.fromarray(img, 'RGBA').save(OUT + '/' + sh['file'], compress_level=9)
 log['light_upper_body'] = {'texels': int(len(ur)), 'reach_m': UPPER_BODY_LIGHT_REACH}
 log['light'] = {'leaf_texels': int(len(lr)), 'robe_texels': int(len(rr)), 'bared_torso_texels': int((bmix[:, 0] > 0.9).sum()), 'bared_torso': bare_log, 'head_light_texels': int(len(hr)), 'head_light_texels_lifted_last_sheet': int(low.sum())}
+
+# ---- the specks: gold triangles thinner than a texel fell between the texels' middles and showed the sheet's bare ground ----
+# (round 10, measured: the dark specks at the eye's and the mouth's corner lay on gold triangles whose islands are one or two texels wide; the
+# sheet there was albedo 0,0,0 and ORM 92,0,0: black, not metal, mirror smooth.) Every gold triangle's corners, edges and middle are looked up, and
+# bare ground under them and beside them is made gold.
+uvp = gold['TEXCOORD_0'][gold['I']].astype(np.float64) * RES                  # (n, 3, 2) in texels
+tt = np.linspace(0, 1, 17)[None, :, None]
+samp = [uvp.mean(1)[:, None, :]] + [uvp[:, a_, None, :] * (1 - tt) + uvp[:, b_, None, :] * tt for a_, b_ in ((0, 1), (1, 2), (2, 0))]
+samp += [uvp.mean(1)[:, None, :] * 0.5 + 0.5 * (uvp[:, a_, None, :] * (1 - tt) + uvp[:, b_, None, :] * tt) for a_, b_ in ((0, 1), (1, 2), (2, 0))]
+samp = np.concatenate(samp, 1).reshape(-1, 2)
+sc_, sr_ = np.clip(np.floor(samp[:, 0]).astype(int), 0, RES - 1), np.clip(np.floor(samp[:, 1]).astype(int), 0, RES - 1)
+flat_ = np.unique(sr_ * RES + sc_)
+sr_, sc_ = flat_ // RES, flat_ % RES
+bare = (alb[..., :3].max(-1) < 12) & (orm[..., 2] < 30)
+hit = bare[sr_, sc_]
+mend = np.zeros((RES, RES), bool)
+for dr in (-1, 0, 1):
+    for dc in (-1, 0, 1):
+        mend[np.clip(sr_[hit] + dr, 0, RES - 1), np.clip(sc_[hit] + dc, 0, RES - 1)] = True
+mend &= bare
+alb[mend, :3] = np.clip(gold_srgb * np.array(GOLD_TINT), 0, 255).astype(np.uint8)
+orm[mend, :3] = np.clip(gold_orm_med + np.array([0, GOLD_ROUGH_ADD8, 0]), 0, 255).astype(np.uint8)
+nrm[mend, :3] = (128, 128, 255)
+log['specks'] = {'gold_texels_looked_up': int(len(sr_)), 'on_bare_ground': int(hit.sum()), 'texels_made_gold': int(mend.sum())}
 
 # ---- write ----
 n0 = len(gold['POSITION'])

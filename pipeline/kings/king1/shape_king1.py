@@ -22,9 +22,9 @@ HANDLE_GROW = 1.7                                    # the fans' handles, thicke
 TRIM_STANDOFF = 0.3                                  # how far the rim and the hem band stand off the cloth, of what they did
 ROBE_DEPTH = 0.86                                    # the robe's depth front to back, of what it was
 LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front, about 36 degrees apart (round 10, by code): ten round, five broad ones in front and five behind them in the gaps
-LEAF_HALF_WIDTH = 0.667                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
-LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.50, 1.3            # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
-LEAF_STRAIGHT_TO = 0.50                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
+LEAF_HALF_WIDTH = 0.58                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
+LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.30, 1.8            # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
+LEAF_STRAIGHT_TO = 0.25                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
 LEAF_LAYER = 0.06                                    # each leaf of the front row stands this share of the ring inside the one that lies over it
 TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.04, 1.26   # T-D (measure_td.py): the crown's width over the head's, at its foot and across its tips
 FEET_GROW = (1.28, 1.16, 1.42)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
@@ -39,10 +39,10 @@ HEAD_Y = (0.154, 0.07, -0.0175, -0.0875, -0.1435, -0.175)
 HEAD_HALF = (0.176, 0.167, 0.159, 0.138, 0.117, 0.113)
 NECK_HALF = 0.113
 FACE_SHORTER = 0.94                                  # the face from the band to the chin, of what it was (T-D: 0.083 of the height; his was 0.094)
-HEAD_BACK_IN = 0.90                                  # the back of the skull, of its depth behind the ears
+HEAD_BACK_IN = 0.80                                  # the back of the skull, of its depth behind the ears
 HEAD_STANDS_BACK = 0.05                              # metres the head is set back over the shoulders: its middle stood 0.09 m before the body's (he read as leaning toward the aisle)
 BAND_OVER_CROWN_FOOT = 0.008                         # metres the bead band stands outside the crown's foot each side (T-D: the leaves rise from inside the band)
-LID_FILL, LID_FORWARD = 1.14, 0.004
+LID_FILL, LID_FORWARD = 1.12, 0.0015
 LID_LINE_AT, LID_UPPER_PROUD, LID_LOWER_BACK = -0.30, 0.004, 0.0015   # the closed lids: where they meet (of the eye's half height under its middle), how far the upper lid stands over the lower, metres
 SHOULDERS_BROADER, ARMS_FULLER = 1.14, 1.24          # T-D: 0.13 to 0.158 of the height each side from the shoulders to the elbows (he stood 0.118 to 0.139)
 TD_FIST_OUT, FIST_DROP = 0.045, -0.03                # T-D: a fist's middle, of the height, from the middle line; and a little lower on the chest
@@ -714,7 +714,7 @@ ccx = band_mid_x                                                   # the crown s
 for fit_ in range(4):                                              # the ring and the tips' reach are set until the crown's widths over the head's are T-D's
     ring_x = ring_z * band_half_x / BAND_HALF                          # and has the band's own shape in plan
     ax, az = ring_x, ring_z
-    rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=1 - 3 * LEAF_LAYER, h=0.97, off=0.5)]     # the front row (one leaf faces forward), then the row behind it in the gaps
+    rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=1 - 3 * LEAF_LAYER, h=0.92, off=0.5)]     # the front row (one leaf faces forward), then the row behind it in the gaps
     leaf_P, leaf_N, leaf_uvw, leaf_I, leaf_id = [], [], [], [], []
     nv = 0
     for ri, row in enumerate(rows):
@@ -723,6 +723,7 @@ for fit_ in range(4):                                              # the ring an
             phi0 = 2 * np.pi * (k + row['off']) / LEAVES_PER_ROW
             w0 = 2 * np.pi / LEAVES_PER_ROW * (LEAF_HALF_WIDTH if ri == 0 else LEAF_HALF_WIDTH_BEHIND)          # half width at the foot, 48 degrees (T-D's front leaf); the row's leaves lie over one another
             layer = min(k, LEAVES_PER_ROW - k) if ri == 0 else 0       # the front leaf lies over its two neighbours, and they over the two behind
+            Hl = (TOP_Y - y0) * row['h'] * (1 - 0.035 * layer)        # T-D: the front leaf's tip is the highest
             u = np.linspace(-1, 1, NU + 1)[None, :].repeat(NT + 1, 0)
             t = np.linspace(0, 1, NT + 1)[:, None].repeat(NU + 1, 1)
             prof = (1 + 0.10 * t) * (1 - np.clip((t - LEAF_STRAIGHT_TO) / (1 - LEAF_STRAIGHT_TO), 0, 1) ** LEAF_ARCH)   # straight sides, then a pointed arch (T-D)
