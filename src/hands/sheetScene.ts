@@ -263,13 +263,13 @@ export async function mountSheetScene(
   // One soft key light calibrated so flagstones (T-B) & stone block (T-A) match the sheet's ground patch
   const keyLight = new THREE.DirectionalLight(
     clay ? 0xffffff : options.tool === 'prybar' ? 0xffe4cc : 0xfff2e2,
-    clay ? 2.6 : options.tool === 'prybar' ? 10.0 : 7.1,
+    clay ? 2.6 : options.tool === 'prybar' ? 10.1 : 7.25,
   );
   if (isHandView) {
     // Raking 3/4 sculptural key so knuckles, tendons, fingernails & palm creases read cleanly in grey clay
     keyLight.position.set(0.65, 0.55, 0.65);
   } else {
-    keyLight.position.set(options.tool === 'prybar' ? 0.42 : 0.85, 1.82, options.tool === 'prybar' ? 0.40 : 0.22);
+    keyLight.position.set(options.tool === 'prybar' ? 0.52 : 1.15, 1.82, options.tool === 'prybar' ? 0.51 : 0.19);
   }
   keyLight.castShadow = !mask;
   keyLight.shadow.mapSize.set(2048, 2048);
@@ -364,7 +364,7 @@ export async function mountSheetScene(
     pivot.name = 'sheet_prybar_pose';
     pivot.position.set(0.02, 0.050, 0.0);
     // Rotate so +Y (claw) points left (-X), claw hook bends DOWN onto flagstones (-Y), strap stands vertical, chisel right (+X)
-    pivot.rotation.set(Math.PI * 0.5, -0.12, Math.PI * 0.5 - 0.14);
+    pivot.rotation.set(Math.PI * 0.5 + 0.08, -0.12, Math.PI * 0.5 - 0.14);
     pivot.add(loadedPrybar.root);
     scene.add(pivot);
     toolRoot = pivot;
