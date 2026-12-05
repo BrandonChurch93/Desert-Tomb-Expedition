@@ -182,7 +182,7 @@ function createFootDustTexture(): THREE.DataTexture {
         const edgeFade = edgeR2 >= 0.96 ? 0 : Math.pow(1 - edgeR2 / 0.96, 2.15);
         const botFade = Math.min(1, Math.max(0, (ny + 0.98) / 0.24));
         const topFade = Math.pow(Math.min(1, Math.max(0, (0.96 - ny) / 1.38)), 1.65);
-        const rawCloud = Math.min(0.68, d * 1.24 * (0.76 + 0.36 * nVal)) * edgeFade * botFade * topFade;
+        const rawCloud = Math.min(0.82, d * 1.44 * (0.78 + 0.36 * nVal)) * edgeFade * botFade * topFade;
 
         // Subtle soft dark sand clods kicked up near the base of the billow (no noisy speckling)
         let clodAlpha = 0;
@@ -201,18 +201,18 @@ function createFootDustTexture(): THREE.DataTexture {
           }
         }
 
-        a = Math.min(0.76, rawCloud + clodAlpha);
+        a = Math.min(0.88, rawCloud + clodAlpha);
         const lit = d > 0.001 ? topWeight / d : 0.55;
-        const shade = Math.max(0, Math.min(1, 0.36 + 0.50 * lit + (nVal - 0.5) * 0.18));
+        const shade = Math.max(0, Math.min(1, 0.42 + 0.48 * lit + (nVal - 0.5) * 0.16));
         if (clodAlpha > 0.24) {
-          r = Math.round(255 * (0.26 + 0.12 * shade));
-          g = Math.round(255 * (0.18 + 0.09 * shade));
-          b = Math.round(255 * (0.13 + 0.07 * shade));
+          r = Math.round(255 * (0.30 + 0.12 * shade));
+          g = Math.round(255 * (0.22 + 0.09 * shade));
+          b = Math.round(255 * (0.16 + 0.07 * shade));
         } else {
-          // Warm pale desert-sand billow calibrated to S09 foot dust (h ~ 53 deg, C* ~ 29, L* ~ 38-40)
-          r = Math.round(255 * (0.64 + 0.24 * shade));
-          g = Math.round(255 * (0.48 + 0.19 * shade));
-          b = Math.round(255 * (0.37 + 0.15 * shade));
+          // Warm pale desert-sand billow calibrated to S09 foot dust (L* ~ 45, C* ~ 31, h ~ 55 deg; Round 18)
+          r = Math.round(255 * Math.min(1, 0.80 + 0.20 * shade));
+          g = Math.round(255 * Math.min(1, 0.65 + 0.18 * shade));
+          b = Math.round(255 * Math.min(1, 0.50 + 0.16 * shade));
         }
       }
       const idx = (y * width + x) * 4;
@@ -345,11 +345,11 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
           normals[vi * 3 + 2] = 0.39;
           uvs[vi * 2] = u;
           uvs[vi * 2 + 1] = v;
-          // Neutral white vertex RGB so texture holds exact pale sand chromaticity without squaring chroma
-          colors[vi * 4] = 0.96;
-          colors[vi * 4 + 1] = 0.94;
-          colors[vi * 4 + 2] = 0.91;
-          colors[vi * 4 + 3] = alpha;
+          // Neutral bright white vertex RGB so texture holds S09 foot-dust lightness (~45 L*) & sandy hue
+          colors[vi * 4] = 1.0;
+          colors[vi * 4 + 1] = 0.99;
+          colors[vi * 4 + 2] = 0.97;
+          colors[vi * 4 + 3] = Math.min(1.0, alpha * 1.18);
         }
       }
       if (initAttrs) {
