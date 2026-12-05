@@ -28,15 +28,15 @@ if "--take" in argv:
     if idx + 1 < len(argv):
         TAKE_TAG = argv[idx + 1]
 
-# Synchronized rig dimensions (MUST match src/creatures/scorpion.ts — Round 10 S09 form rebuild)
-HIP_HEIGHT_M = 0.96
-BODY_PITCH_RAD = 0.06
-FEMUR_LENGTH_M = 2.15
-TIBIA_LENGTH_M = 2.58
-TAIL_LENGTHS = [0.62, 0.66, 0.70, 0.74, 0.74, 0.64]
-TAIL_RADII = [0.35, 0.33, 0.31, 0.28, 0.26, 0.34]
-CLAW_UPPER_LEN = 0.82
-CLAW_FOREARM_LEN = 0.86
+# Synchronized rig dimensions (MUST match src/creatures/scorpion.ts — Round 11 S09 low crouched stance & outline)
+HIP_HEIGHT_M = 0.34
+BODY_PITCH_RAD = 0.04
+FEMUR_LENGTH_M = 1.12
+TIBIA_LENGTH_M = 1.46
+TAIL_LENGTHS = [0.68, 0.72, 0.76, 0.80, 0.78, 0.62]
+TAIL_RADII = [0.33, 0.31, 0.29, 0.27, 0.25, 0.30]
+CLAW_UPPER_LEN = 0.80
+CLAW_FOREARM_LEN = 0.82
 
 # Exact world/layout.json Area 7 flanking plinths relative to SCORPION_FIGHT_POS [0, -3.5, -98.8]:
 PLINTHS_LOCAL = [
@@ -394,33 +394,33 @@ def build_carapace(col, mat):
         bm.faces.new((hb_rows[ir][0], ht_rows[ir][0], ht_rows[ir + 1][0], hb_rows[ir + 1][0]))
         bm.faces.new((ht_rows[ir][-1], hb_rows[ir][-1], hb_rows[ir + 1][-1], ht_rows[ir + 1][-1]))
 
-    # 3. Seven tall, deeply stepped overlapping mesosoma back plates with bold raised highlight rims (Round 10 S09)
+    # 3. Seven deeply stepped overlapping mesosoma back plates with crisp highlight rims (Round 11 S09 low dome)
     tergites = [
         # (z_front, z_back, hw_front, hw_back, y_front, y_back, rim_lift)
-        ( 0.48,  0.22, 0.90, 1.04, 0.66, 0.86, 0.195),
-        ( 0.21, -0.05, 1.04, 1.14, 0.86, 1.06, 0.215),
-        (-0.06, -0.32, 1.14, 1.16, 1.04, 1.20, 0.225),
-        (-0.33, -0.60, 1.14, 1.06, 1.16, 1.22, 0.225),
-        (-0.61, -0.88, 1.04, 0.94, 1.14, 1.12, 0.210),
-        (-0.89, -1.14, 0.90, 0.74, 1.06, 0.98, 0.185),
-        (-1.15, -1.42, 0.70, 0.52, 0.92, 0.80, 0.160),
+        ( 0.48,  0.22, 0.90, 1.04, 0.54, 0.70, 0.145),
+        ( 0.21, -0.05, 1.04, 1.14, 0.70, 0.84, 0.160),
+        (-0.06, -0.32, 1.14, 1.16, 0.82, 0.94, 0.168),
+        (-0.33, -0.60, 1.14, 1.06, 0.90, 0.96, 0.168),
+        (-0.61, -0.88, 1.04, 0.94, 0.88, 0.88, 0.155),
+        (-0.89, -1.14, 0.90, 0.74, 0.82, 0.78, 0.140),
+        (-1.15, -1.42, 0.70, 0.52, 0.72, 0.64, 0.120),
     ]
     for zf, zb, hwf, hwb, yf, yb, lift in tergites:
-        add_overlapping_plate(bm, zf, zb, hwf, hwb, yf, yb, lift, thickness=0.135, arc_segs=28)
+        add_overlapping_plate(bm, zf, zb, hwf, hwb, yf, yb, lift, thickness=0.115, arc_segs=28)
 
     return make_mesh_object("scorpion_carapace", bm, col, mat, split_marked_sharp=True)
 
 
 def build_eyes(col, mat):
-    """Median eye pair perched on the raised head-shield ocular bump + lateral ocelli (Round 8 S09 match)."""
+    """Small median eye pair perched on top of the carapace + tiny lateral ocelli (Round 11 S09 match)."""
     bm = bmesh.new()
     for sx in (-1.0, 1.0):
-        add_ellipsoid(bm, (sx * 0.105, 0.585, 0.84), (0.050, 0.042, 0.052), u_segs=10, v_segs=7)
+        add_ellipsoid(bm, (sx * 0.095, 0.565, 0.84), (0.042, 0.036, 0.044), u_segs=10, v_segs=7)
         for j in range(3):
             add_ellipsoid(
                 bm,
-                (sx * (0.54 + j * 0.040), 0.290 - j * 0.018, 1.24 + j * 0.040),
-                (0.025, 0.022, 0.026),
+                (sx * (0.52 + j * 0.036), 0.280 - j * 0.016, 1.24 + j * 0.036),
+                (0.020, 0.018, 0.022),
                 u_segs=8,
                 v_segs=6,
             )
@@ -428,54 +428,51 @@ def build_eyes(col, mat):
 
 
 def build_chelicera(col, mat, side, side_sign):
-    """Heavy, massive, toothed mouth jaws tucked under the broad overhanging frontal brow (Round 8 S09 match)."""
+    """Small dark mouth pincers tucked under the carapace rim, each <= 1/6 of body width (Round 11 S09 match)."""
     bm = bmesh.new()
     s = side_sign
-    # Massive bulbous basal hand of the mouth jaw (1.30x heavier than R7)
+    # Compact basal hand tucked under the frontal brow (~0.22 m wide <= 1/6 of 2.2 m body width)
     add_lofted_tube(
         bm,
         centers=[
-            (0.0, 0.04, -0.08),
-            (s * 0.09, 0.04, 0.12),
-            (s * 0.13, 0.00, 0.34),
-            (s * 0.05, -0.04, 0.54),
+            (0.0, 0.02, -0.06),
+            (s * 0.04, 0.01, 0.06),
+            (s * 0.05, -0.02, 0.18),
+            (s * 0.02, -0.04, 0.28),
         ],
-        radii=[(0.27, 0.22), (0.32, 0.26), (0.28, 0.22), (0.14, 0.11)],
-        radial_segs=16,
-        keel_amp=0.12,
+        radii=[(0.11, 0.09), (0.12, 0.10), (0.10, 0.08), (0.06, 0.05)],
+        radial_segs=12,
+        keel_amp=0.06,
         keel_count=4.0,
         keel_full_ring=True,
         axis_hint=(0.0, 1.0, 0.0),
     )
-    # Heavy upper serrated mouth jaw
+    # Small upper dark mouth pincer
     add_lofted_tube(
         bm,
         centers=[
-            (s * 0.10, 0.06, 0.28),
-            (s * 0.12, 0.03, 0.48),
-            (-s * 0.03, -0.03, 0.66),
-            (-s * 0.18, -0.07, 0.74),
+            (s * 0.04, 0.01, 0.16),
+            (s * 0.04, -0.01, 0.26),
+            (-s * 0.02, -0.04, 0.35),
+            (-s * 0.08, -0.06, 0.40),
         ],
-        radii=[(0.150, 0.125), (0.120, 0.098), (0.074, 0.062), (0.024, 0.022)],
-        radial_segs=12,
+        radii=[(0.058, 0.050), (0.046, 0.040), (0.030, 0.026), (0.012, 0.011)],
+        radial_segs=10,
         axis_hint=(0.0, 1.0, 0.0),
     )
-    # Heavy lower serrated mouth jaw
+    # Small lower dark mouth pincer
     add_lofted_tube(
         bm,
         centers=[
-            (s * 0.09, -0.10, 0.26),
-            (s * 0.13, -0.14, 0.46),
-            (s * 0.01, -0.15, 0.64),
-            (-s * 0.15, -0.11, 0.72),
+            (s * 0.04, -0.06, 0.15),
+            (s * 0.05, -0.08, 0.25),
+            (0.00, -0.09, 0.34),
+            (-s * 0.07, -0.07, 0.39),
         ],
-        radii=[(0.138, 0.114), (0.106, 0.086), (0.066, 0.054), (0.022, 0.020)],
-        radial_segs=12,
+        radii=[(0.052, 0.044), (0.040, 0.034), (0.026, 0.022), (0.011, 0.010)],
+        radial_segs=10,
         axis_hint=(0.0, 1.0, 0.0),
     )
-    # Bold inner teeth on the mouth pincers
-    for tz in (0.36, 0.46):
-        add_claw_tip(bm, (s * 0.05, -0.01, tz), (-s * 0.04, -0.04, tz + 0.03), base_r=0.032, segs=6)
     return make_mesh_object(f"scorpion_chelicera_jaw_{side}", bm, col, mat)
 
 
@@ -521,56 +518,57 @@ def build_tail_segment(col, mat, idx, length, radius):
 
 
 def build_telson(col, mat, length, radius):
-    """Large teardrop venom bulb with a long, sharp, curved sting hanging toward the viewer (Round 9 S09/DS-S3 match)."""
+    """Elongated drop-shaped venom bulb (NOT a sphere) with a long, gracefully curved sting hanging downward (Round 11 S09)."""
     bm = bmesh.new()
     ves_centers = [
         (0.0, -0.03, 0.00),
-        (0.0, length * 0.16, 0.020),
-        (0.0, length * 0.38, 0.050),
-        (0.0, length * 0.62, 0.090),
-        (0.0, length * 0.86, 0.135),
-        (0.0, length * 1.06, 0.185),
-        (0.0, length * 1.22, 0.240),
+        (0.0, length * 0.20, 0.015),
+        (0.0, length * 0.46, 0.035),
+        (0.0, length * 0.76, 0.060),
+        (0.0, length * 1.06, 0.095),
+        (0.0, length * 1.32, 0.135),
+        (0.0, length * 1.54, 0.175),
     ]
+    # Slender elongated teardrop/pear profile (width ~0.82*r vs length 1.54*L -> clear drop shape, not a sphere)
     ves_radii = [
-        (radius * 0.50, radius * 0.52),
-        (radius * 0.88, radius * 0.94),
-        (radius * 1.18, radius * 1.28),
-        (radius * 1.22, radius * 1.32),
-        (radius * 1.00, radius * 1.08),
-        (radius * 0.64, radius * 0.70),
-        (radius * 0.30, radius * 0.32),
+        (radius * 0.42, radius * 0.44),
+        (radius * 0.64, radius * 0.68),
+        (radius * 0.84, radius * 0.90),
+        (radius * 0.88, radius * 0.95),
+        (radius * 0.72, radius * 0.78),
+        (radius * 0.44, radius * 0.48),
+        (radius * 0.22, radius * 0.24),
     ]
     add_lofted_tube(
         bm,
         centers=ves_centers,
         radii=ves_radii,
         radial_segs=26,
-        keel_amp=0.10,
+        keel_amp=0.06,
         keel_count=6.0,
         keel_full_ring=True,
-        keel_power=2.2,
+        keel_power=2.0,
         axis_hint=(0.0, 0.0, 1.0),
     )
 
-    # Long, slender, sharply curved aculeus sting hanging downward toward the viewer (S09 & DS S3)
+    # Long, slender, smoothly curved aculeus sting extending downward from the drop apex (S09 target tip ~(0.475, 0.429))
     sting_centers = [
-        (0.0, length * 1.20, 0.23),
-        (0.0, length * 1.38, 0.34),
-        (0.0, length * 1.46, 0.48),
-        (0.0, length * 1.32, 0.62),
-        (0.0, length * 1.00, 0.70),
-        (0.0, length * 0.56, 0.72),
-        (0.0, length * 0.16, 0.68),
+        (0.0, length * 1.52, 0.17),
+        (0.0, length * 1.78, 0.22),
+        (0.0, length * 2.02, 0.28),
+        (0.0, length * 2.24, 0.36),
+        (0.0, length * 2.42, 0.44),
+        (0.0, length * 2.54, 0.52),
+        (0.0, length * 2.60, 0.60),
     ]
     sting_radii = [
-        (radius * 0.30, radius * 0.32),
-        (radius * 0.22, radius * 0.23),
-        (radius * 0.15, radius * 0.16),
-        (radius * 0.095, radius * 0.10),
-        (0.026, 0.028),
-        (0.013, 0.014),
-        (0.004, 0.005),
+        (radius * 0.22, radius * 0.24),
+        (radius * 0.17, radius * 0.18),
+        (radius * 0.125, radius * 0.13),
+        (radius * 0.085, radius * 0.090),
+        (0.022, 0.024),
+        (0.011, 0.012),
+        (0.004, 0.004),
     ]
     add_lofted_tube(
         bm,
@@ -583,7 +581,7 @@ def build_telson(col, mat, length, radius):
 
 
 def build_claw_upper(col, mat, side, side_sign):
-    """Slender, clearly segmented, angular keeled upper pedipalp arm (femur) (Round 10 S09 match)."""
+    """Thick, round muscular upper pedipalp arm segment (NOT a flat plate with rivets — Round 11 S09)."""
     bm = bmesh.new()
     L = CLAW_UPPER_LEN
     s = side_sign
@@ -591,38 +589,34 @@ def build_claw_upper(col, mat, side, side_sign):
         bm,
         centers=[
             (0.0, 0.0, 0.0),
-            (s * L * 0.12, 0.01, 0.01),
-            (s * L * 0.28, 0.02, 0.03),
-            (s * L * 0.56, 0.03, 0.04),
-            (s * L * 0.80, 0.02, 0.03),
-            (s * L * 0.92, 0.01, 0.01),
+            (s * L * 0.14, 0.01, 0.01),
+            (s * L * 0.35, 0.02, 0.02),
+            (s * L * 0.65, 0.03, 0.03),
+            (s * L * 0.86, 0.02, 0.02),
             (s * L, 0.0, 0.0),
         ],
         radii=[
-            (0.11, 0.10),
-            (0.17, 0.14),
-            (0.16, 0.13),
-            (0.17, 0.14),
-            (0.20, 0.16),
-            (0.16, 0.13),
-            (0.11, 0.10),
+            (0.15, 0.15),
+            (0.21, 0.20),
+            (0.22, 0.21),
+            (0.23, 0.22),
+            (0.21, 0.20),
+            (0.16, 0.15),
         ],
         radial_segs=18,
-        keel_amp=0.22,
+        keel_amp=0.05,
         keel_count=4.0,
         keel_full_ring=True,
-        keel_power=2.2,
+        keel_power=2.0,
         phase=math.pi * 0.25,
-        flatten_bottom=0.20,
-        dorsal_ridge_amp=0.055,
+        flatten_bottom=0.0,
+        dorsal_ridge_amp=0.02,
     )
-    for frac in (0.32, 0.62, 0.82):
-        add_claw_tip(bm, (s * L * frac, 0.10, 0.11), (s * L * (frac + 0.06), 0.17, 0.20), base_r=0.036, segs=6)
     return make_mesh_object(f"scorpion_claw_upper_mesh_{side}", bm, col, mat, split_marked_sharp=False)
 
 
 def build_claw_forearm(col, mat, side, side_sign):
-    """Slender, clearly segmented, keeled pedipalp forearm (patella) with crisp wrist collar (Round 10 S09 match)."""
+    """Thick, round muscular pedipalp forearm segment (NOT a flat plate with rivets — Round 11 S09)."""
     bm = bmesh.new()
     L = CLAW_FOREARM_LEN
     s = side_sign
@@ -630,350 +624,307 @@ def build_claw_forearm(col, mat, side, side_sign):
         bm,
         centers=[
             (0.0, 0.0, 0.0),
-            (s * L * 0.12, 0.01, 0.02),
-            (s * L * 0.28, 0.03, 0.05),
-            (s * L * 0.58, 0.04, 0.06),
-            (s * L * 0.82, 0.03, 0.04),
-            (s * L * 0.92, 0.01, 0.02),
+            (s * L * 0.14, 0.01, 0.01),
+            (s * L * 0.36, 0.02, 0.03),
+            (s * L * 0.66, 0.03, 0.04),
+            (s * L * 0.88, 0.02, 0.02),
             (s * L, 0.0, 0.0),
         ],
         radii=[
-            (0.12, 0.10),
-            (0.19, 0.16),
-            (0.18, 0.15),
-            (0.21, 0.17),
-            (0.23, 0.19),
-            (0.19, 0.16),
-            (0.15, 0.13),
+            (0.16, 0.15),
+            (0.22, 0.21),
+            (0.24, 0.23),
+            (0.26, 0.25),
+            (0.24, 0.23),
+            (0.20, 0.19),
         ],
         radial_segs=18,
-        keel_amp=0.22,
+        keel_amp=0.05,
         keel_count=4.0,
         keel_full_ring=True,
-        keel_power=2.2,
+        keel_power=2.0,
         phase=math.pi * 0.25,
-        flatten_bottom=0.20,
-        dorsal_ridge_amp=0.060,
+        flatten_bottom=0.0,
+        dorsal_ridge_amp=0.025,
     )
-    for frac in (0.34, 0.64, 0.84):
-        add_claw_tip(bm, (s * L * frac, 0.12, 0.14), (s * L * (frac + 0.06), 0.19, 0.23), base_r=0.038, segs=6)
     return make_mesh_object(f"scorpion_claw_forearm_mesh_{side}", bm, col, mat, split_marked_sharp=False)
 
 
 def build_claw_palm(col, mat, side, side_sign):
-    """Long S09 pincer: broad keeled hand narrowing sharply into a long tapering upper finger with coarse dark teeth."""
+    """Massive deep rounded S09 hand (>55% of claw length) ending in a short thick upper finger closing to a point."""
     bm = bmesh.new()
     s = side_sign
 
-    # 1. Broad, flat-keeled armoured hand (manus), compact & tapering cleanly into the long fingers (NOT a fat round mitt)
+    # 1. Massive, deep, rounded muscular hand (manus): x = 0.00 .. 1.06 (61% of 1.74 m total claw length!)
+    #    Deep vertical height (~0.98 m -> palm_h / claw_len ~ 0.56-0.62, matching S09!)
     palm_centers = [
-        (s * -0.02, 0.00,  0.00),
-        (s *  0.08, 0.02,  0.02),
-        (s *  0.19, 0.03,  0.04),
-        (s *  0.30, 0.03,  0.05),
-        (s *  0.41, 0.03,  0.05),
-        (s *  0.50, 0.02,  0.04),
-        (s *  0.58, 0.02,  0.03),
+        (s * -0.02, 0.00, 0.00),
+        (s *  0.14, 0.03, 0.02),
+        (s *  0.34, 0.05, 0.04),
+        (s *  0.56, 0.05, 0.05),
+        (s *  0.78, 0.04, 0.04),
+        (s *  0.94, 0.03, 0.03),
+        (s *  1.06, 0.02, 0.02),
     ]
     palm_radii = [
-        (0.18, 0.15),
-        (0.32, 0.24),
-        (0.40, 0.28),
-        (0.39, 0.27),
-        (0.33, 0.23),
-        (0.25, 0.18),
-        (0.17, 0.13),
+        (0.24, 0.23),
+        (0.44, 0.39),
+        (0.57, 0.48),
+        (0.59, 0.50),
+        (0.50, 0.43),
+        (0.35, 0.30),
+        (0.24, 0.22),
     ]
     add_lofted_tube(
         bm,
         centers=palm_centers,
         radii=palm_radii,
-        radial_segs=24,
-        keel_amp=0.30,
+        radial_segs=26,
+        keel_amp=0.07,
         keel_count=4.0,
         keel_full_ring=True,
-        keel_power=2.8,
+        keel_power=2.0,
         phase=math.pi * 0.25,
-        flatten_bottom=0.28,
-        dorsal_ridge_amp=0.145,
+        flatten_bottom=0.08,
+        dorsal_ridge_amp=0.045,
     )
 
-    # Crisp dorsal & lateral keel ridges along the hand
-    for k in range(5):
-        t = k / 4.0
-        gx = s * (0.12 + t * 0.40)
-        add_ellipsoid(bm, (gx, 0.28 - 0.08 * (t - 0.45) ** 2, 0.06 - 0.02 * t), (0.042, 0.028, 0.032), u_segs=6, v_segs=5)
-        add_ellipsoid(bm, (gx, 0.06, 0.36 - 0.10 * (t - 0.40) ** 2), (0.044, 0.030, 0.036), u_segs=6, v_segs=5)
-
-    # 2. Long, slender, tapering upper fixed finger arching outward and closing to a sharp hooked point (S09 outline!)
+    # 2. Short, thick, powerful upper fixed finger (x = 0.96 .. 1.56 -> ~38% of total claw length) closing to a stout point
     fixed_centers = [
-        (s * 0.48,  0.10,  0.03),
-        (s * 0.66,  0.18,  0.07),
-        (s * 0.88,  0.22,  0.12),
-        (s * 1.12,  0.20,  0.18),
-        (s * 1.34,  0.13,  0.24),
-        (s * 1.50,  0.02,  0.28),
-        (s * 1.60, -0.10,  0.31),
+        (s * 0.96,  0.14,  0.03),
+        (s * 1.10,  0.18,  0.06),
+        (s * 1.24,  0.17,  0.09),
+        (s * 1.38,  0.12,  0.13),
+        (s * 1.48,  0.05,  0.16),
+        (s * 1.56, -0.02,  0.18),
     ]
     fixed_radii = [
-        (0.155, 0.165),
-        (0.138, 0.148),
-        (0.118, 0.126),
-        (0.094, 0.100),
-        (0.068, 0.072),
-        (0.040, 0.042),
-        (0.012, 0.014),
+        (0.20, 0.19),
+        (0.175, 0.165),
+        (0.145, 0.138),
+        (0.110, 0.105),
+        (0.068, 0.065),
+        (0.022, 0.022),
     ]
     add_lofted_tube(
         bm,
         centers=fixed_centers,
         radii=fixed_radii,
         radial_segs=16,
-        keel_amp=0.18,
+        keel_amp=0.06,
         keel_count=4.0,
         keel_full_ring=True,
-        keel_power=2.2,
+        keel_power=2.0,
         phase=math.pi * 0.25,
-        dorsal_ridge_amp=0.055,
+        dorsal_ridge_amp=0.025,
     )
 
-    # 3. Coarse dark blunt crushing teeth (4 heavy chitin cusps, NOT tiny zigzag saw-teeth)
-    coarse_cusps = [
-        (0.68,  0.05, 0.08, (0.084, 0.072, 0.058)),
-        (0.90,  0.07, 0.13, (0.088, 0.078, 0.060)),
-        (1.14,  0.06, 0.19, (0.078, 0.066, 0.052)),
-        (1.34,  0.02, 0.24, (0.058, 0.050, 0.042)),
-    ]
-    for tx, ty, tz, rads in coarse_cusps:
-        add_ellipsoid(bm, (s * tx, ty, tz), rads, u_segs=7, v_segs=5)
+    # Just 2 subtle low chitin bumps on the inner edge (NO row of round studs)
+    for tx, ty, tz in ((1.16, 0.05, 0.07), (1.38, 0.07, 0.11)):
+        add_ellipsoid(bm, (s * tx, ty, tz), (0.065, 0.038, 0.042), u_segs=6, v_segs=5)
 
     return make_mesh_object(f"scorpion_claw_palm_mesh_{side}", bm, col, mat, split_marked_sharp=False)
 
 
 def build_claw_movable(col, mat, side, side_sign):
-    """Long, slender, tapering lower movable finger closing to a sharp hooked point with coarse dark cusps (Round 10 S09)."""
+    """Short, thick, powerful lower movable finger (~42% of claw length) closing cleanly to a point (Round 11 S09)."""
     bm = bmesh.new()
     s = side_sign
     mov_centers = [
         (0.0,       0.00, 0.00),
-        (s * 0.18, -0.06, 0.04),
-        (s * 0.40, -0.09, 0.09),
-        (s * 0.64, -0.07, 0.15),
-        (s * 0.86,  0.00, 0.21),
-        (s * 1.02,  0.10, 0.26),
-        (s * 1.12,  0.22, 0.30),
+        (s * 0.13, -0.03, 0.03),
+        (s * 0.27, -0.03, 0.06),
+        (s * 0.40,  0.01, 0.09),
+        (s * 0.50,  0.06, 0.13),
+        (s * 0.58,  0.12, 0.16),
     ]
     mov_radii = [
-        (0.145, 0.155),
-        (0.128, 0.138),
-        (0.108, 0.116),
-        (0.086, 0.092),
-        (0.062, 0.066),
-        (0.036, 0.040),
-        (0.011, 0.013),
+        (0.185, 0.175),
+        (0.160, 0.152),
+        (0.132, 0.126),
+        (0.100, 0.096),
+        (0.062, 0.060),
+        (0.020, 0.020),
     ]
     add_lofted_tube(
         bm,
         centers=mov_centers,
         radii=mov_radii,
         radial_segs=16,
-        keel_amp=0.18,
-        keel_count=4.0,
-        keel_full_ring=True,
-        keel_power=2.2,
-        phase=math.pi * 0.25,
-    )
-    # 4 coarse dark blunt crushing cusps along inner cutting edge
-    coarse_cusps = [
-        (0.22,  0.04, 0.05, (0.080, 0.068, 0.054)),
-        (0.46,  0.02, 0.10, (0.084, 0.072, 0.056)),
-        (0.68,  0.04, 0.16, (0.072, 0.060, 0.048)),
-        (0.88,  0.10, 0.21, (0.054, 0.046, 0.038)),
-    ]
-    for tx, ty, tz, rads in coarse_cusps:
-        add_ellipsoid(bm, (s * tx, ty, tz), rads, u_segs=7, v_segs=5)
-    return make_mesh_object(f"scorpion_claw_movable_mesh_{side}", bm, col, mat, split_marked_sharp=False)
-
-
-def build_leg_femur(col, mat):
-    """Heavy, muscular, sharply jointed upper leg (as thick at the thigh as the arm at the wrist — Round 10 S09)."""
-    bm = bmesh.new()
-    L = FEMUR_LENGTH_M
-    # 1. Heavy coxa & trochanter hip collar (0..16% of L)
-    add_lofted_tube(
-        bm,
-        centers=[
-            (0.0, 0.0, 0.0),
-            (L * 0.08, 0.02, 0.0),
-            (L * 0.16, 0.01, 0.0),
-        ],
-        radii=[
-            (0.180, 0.155),
-            (0.225, 0.195),
-            (0.165, 0.145),
-        ],
-        radial_segs=14,
-        keel_amp=0.18,
-        keel_count=4.0,
-        keel_full_ring=True,
-        keel_power=2.2,
-        phase=math.pi * 0.25,
-    )
-    # 2. Thick, muscular, keeled thigh/femur shaft (15%..78% of L — ~0.20 m thick, matching arm wrist!)
-    add_lofted_tube(
-        bm,
-        centers=[
-            (L * 0.15, 0.01, 0.0),
-            (L * 0.26, 0.06, 0.0),
-            (L * 0.50, 0.09, 0.0),
-            (L * 0.70, 0.06, 0.0),
-            (L * 0.79, 0.01, 0.0),
-        ],
-        radii=[
-            (0.165, 0.145),
-            (0.215, 0.185),
-            (0.208, 0.178),
-            (0.190, 0.162),
-            (0.152, 0.132),
-        ],
-        radial_segs=14,
-        keel_amp=0.20,
-        keel_count=4.0,
-        keel_full_ring=True,
-        keel_power=2.2,
-        phase=math.pi * 0.25,
-        dorsal_ridge_amp=0.055,
-    )
-    # 3. Bold armoured patella knee cap (77%..102% of L)
-    add_lofted_tube(
-        bm,
-        centers=[
-            (L * 0.77, 0.01, 0.0),
-            (L * 0.87, 0.07, 0.0),
-            (L * 0.96, 0.05, 0.0),
-            (L * 1.02, 0.00, 0.0),
-        ],
-        radii=[
-            (0.152, 0.132),
-            (0.205, 0.175),
-            (0.192, 0.165),
-            (0.155, 0.135),
-        ],
-        radial_segs=14,
-        keel_amp=0.18,
-        keel_count=4.0,
-        keel_full_ring=True,
-        keel_power=2.2,
-        phase=math.pi * 0.25,
-    )
-    add_claw_tip(bm, (L * 0.42, 0.16, 0.0), (L * 0.48, 0.27, 0.0), base_r=0.044, segs=6)
-    add_claw_tip(bm, (L * 0.92, 0.16, 0.0), (L * 1.00, 0.29, 0.0), base_r=0.055, segs=6)
-    return make_mesh_object("scorpion_leg_femur_mesh", bm, col, mat, split_marked_sharp=False)
-
-
-def build_leg_tibia(col, mat):
-    """Heavy, sharply jointed 4-segment armoured lower leg running down & outward to a sturdy planted foot (Round 10 S09)."""
-    bm = bmesh.new()
-    L = TIBIA_LENGTH_M
-    # Joint 1: Thick keeled tibia (0..38% of L)
-    add_lofted_tube(
-        bm,
-        centers=[
-            (0.0, 0.0, 0.0),
-            (L * 0.09, 0.05, 0.0),
-            (L * 0.24, 0.09, 0.0),
-            (L * 0.34, 0.10, 0.0),
-            (L * 0.39, 0.08, 0.0),
-        ],
-        radii=[
-            (0.155, 0.135),
-            (0.188, 0.162),
-            (0.175, 0.150),
-            (0.158, 0.136),
-            (0.125, 0.108),
-        ],
-        radial_segs=14,
-        keel_amp=0.18,
-        keel_count=4.0,
-        keel_full_ring=True,
-        keel_power=2.2,
-        phase=math.pi * 0.25,
-        dorsal_ridge_amp=0.042,
-    )
-    add_claw_tip(bm, (L * 0.34, 0.16, 0.0), (L * 0.39, 0.26, 0.0), base_r=0.042, segs=6)
-
-    # Joint 2: Muscular articulated basitarsus (38%..70% of L)
-    add_lofted_tube(
-        bm,
-        centers=[
-            (L * 0.38, 0.08, 0.0),
-            (L * 0.47, 0.10, 0.0),
-            (L * 0.59, 0.09, 0.0),
-            (L * 0.67, 0.07, 0.0),
-            (L * 0.71, 0.05, 0.0),
-        ],
-        radii=[
-            (0.122, 0.106),
-            (0.150, 0.130),
-            (0.138, 0.118),
-            (0.122, 0.105),
-            (0.096, 0.084),
-        ],
-        radial_segs=14,
-        keel_amp=0.16,
+        keel_amp=0.06,
         keel_count=4.0,
         keel_full_ring=True,
         keel_power=2.0,
         phase=math.pi * 0.25,
     )
-    add_claw_tip(bm, (L * 0.66, 0.12, 0.0), (L * 0.71, 0.21, 0.0), base_r=0.036, segs=6)
+    # 2 subtle low bumps on inner edge (NO row of studs)
+    for tx, ty, tz in ((0.20, 0.05, 0.04), (0.42, 0.06, 0.09)):
+        add_ellipsoid(bm, (s * tx, ty, tz), (0.060, 0.036, 0.040), u_segs=6, v_segs=5)
+    return make_mesh_object(f"scorpion_claw_movable_mesh_{side}", bm, col, mat, split_marked_sharp=False)
 
-    # Joint 3: Armoured metatarsus (70%..89% of L)
+
+def build_leg_femur(col, mat):
+    """Slender, round-in-section, clearly segmented & tapering upper leg (Round 11 S09 — NOT a broad flat slab)."""
+    bm = bmesh.new()
+    L = FEMUR_LENGTH_M
+    # 1. Compact rounded coxa/trochanter collar (0..18% of L)
     add_lofted_tube(
         bm,
         centers=[
-            (L * 0.70, 0.055, 0.0),
-            (L * 0.76, 0.065, 0.0),
-            (L * 0.84, 0.055, 0.0),
-            (L * 0.89, 0.042, 0.0),
+            (0.0, 0.0, 0.0),
+            (L * 0.09, 0.01, 0.0),
+            (L * 0.18, 0.005, 0.0),
         ],
         radii=[
-            (0.094, 0.082),
-            (0.112, 0.096),
-            (0.100, 0.086),
-            (0.076, 0.066),
+            (0.115, 0.115),
+            (0.132, 0.130),
+            (0.098, 0.098),
+        ],
+        radial_segs=14,
+        keel_amp=0.04,
+        keel_count=4.0,
+        keel_full_ring=True,
+        keel_power=2.0,
+    )
+    # 2. Slender round tapering femur shaft (17%..79% of L)
+    add_lofted_tube(
+        bm,
+        centers=[
+            (L * 0.17, 0.005, 0.0),
+            (L * 0.30, 0.03, 0.0),
+            (L * 0.52, 0.04, 0.0),
+            (L * 0.72, 0.025, 0.0),
+            (L * 0.80, 0.005, 0.0),
+        ],
+        radii=[
+            (0.098, 0.098),
+            (0.122, 0.120),
+            (0.112, 0.110),
+            (0.098, 0.096),
+            (0.082, 0.082),
+        ],
+        radial_segs=14,
+        keel_amp=0.04,
+        keel_count=4.0,
+        keel_full_ring=True,
+        keel_power=2.0,
+    )
+    # 3. Crisp rounded patella knee joint (78%..101% of L)
+    add_lofted_tube(
+        bm,
+        centers=[
+            (L * 0.78, 0.005, 0.0),
+            (L * 0.88, 0.035, 0.0),
+            (L * 0.96, 0.025, 0.0),
+            (L * 1.01, 0.00, 0.0),
+        ],
+        radii=[
+            (0.082, 0.082),
+            (0.112, 0.110),
+            (0.104, 0.102),
+            (0.084, 0.084),
+        ],
+        radial_segs=14,
+        keel_amp=0.04,
+        keel_count=4.0,
+        keel_full_ring=True,
+        keel_power=2.0,
+    )
+    return make_mesh_object("scorpion_leg_femur_mesh", bm, col, mat, split_marked_sharp=False)
+
+
+def build_leg_tibia(col, mat):
+    """Slender, round-in-section, tapering 4-segment lower leg ending in a fine dark point (Round 11 S09)."""
+    bm = bmesh.new()
+    L = TIBIA_LENGTH_M
+    # Joint 1: Slender round tibia (0..38% of L)
+    add_lofted_tube(
+        bm,
+        centers=[
+            (0.0, 0.0, 0.0),
+            (L * 0.10, 0.02, 0.0),
+            (L * 0.25, 0.035, 0.0),
+            (L * 0.35, 0.03, 0.0),
+            (L * 0.39, 0.015, 0.0),
+        ],
+        radii=[
+            (0.084, 0.084),
+            (0.100, 0.098),
+            (0.090, 0.088),
+            (0.078, 0.076),
+            (0.064, 0.064),
+        ],
+        radial_segs=14,
+        keel_amp=0.04,
+        keel_count=4.0,
+        keel_full_ring=True,
+        keel_power=2.0,
+    )
+    # Joint 2: Slender round basitarsus (38%..70% of L)
+    add_lofted_tube(
+        bm,
+        centers=[
+            (L * 0.38, 0.015, 0.0),
+            (L * 0.47, 0.028, 0.0),
+            (L * 0.60, 0.025, 0.0),
+            (L * 0.68, 0.018, 0.0),
+            (L * 0.71, 0.010, 0.0),
+        ],
+        radii=[
+            (0.064, 0.064),
+            (0.076, 0.074),
+            (0.066, 0.064),
+            (0.056, 0.054),
+            (0.046, 0.046),
+        ],
+        radial_segs=14,
+        keel_amp=0.04,
+        keel_count=4.0,
+        keel_full_ring=True,
+        keel_power=2.0,
+    )
+    # Joint 3: Tapering metatarsus (70%..89% of L)
+    add_lofted_tube(
+        bm,
+        centers=[
+            (L * 0.70, 0.010, 0.0),
+            (L * 0.77, 0.018, 0.0),
+            (L * 0.85, 0.014, 0.0),
+            (L * 0.90, 0.008, 0.0),
+        ],
+        radii=[
+            (0.046, 0.046),
+            (0.054, 0.052),
+            (0.044, 0.042),
+            (0.032, 0.032),
         ],
         radial_segs=12,
-        keel_amp=0.14,
+        keel_amp=0.03,
         keel_count=4.0,
         keel_full_ring=True,
         keel_power=1.8,
-        phase=math.pi * 0.25,
     )
-
-    # Joint 4: Sturdy armoured tarsus foot (89%..98.5% of L) + twin dark hooked foot claws planting at (L, 0, +/- 0.035)
+    # Joint 4: Fine tapering dark tarsus point planting cleanly at (L, 0, 0)
     add_lofted_tube(
         bm,
         centers=[
-            (L * 0.88, 0.042, 0.0),
-            (L * 0.93, 0.046, 0.0),
-            (L * 0.96, 0.034, 0.0),
-            (L * 0.985, 0.018, 0.0),
+            (L * 0.89, 0.008, 0.0),
+            (L * 0.94, 0.010, 0.0),
+            (L * 0.975, 0.005, 0.0),
+            (L * 1.00, 0.000, 0.0),
         ],
         radii=[
-            (0.074, 0.064),
-            (0.082, 0.070),
-            (0.064, 0.056),
-            (0.042, 0.036),
+            (0.032, 0.032),
+            (0.030, 0.028),
+            (0.018, 0.016),
+            (0.006, 0.006),
         ],
         radial_segs=10,
-        keel_amp=0.10,
+        keel_amp=0.02,
         keel_count=4.0,
         keel_full_ring=True,
         keel_power=1.6,
     )
-    for cz in (-0.035, 0.035):
-        add_claw_tip(bm, (L * 0.96, 0.034, cz * 0.6), (L * 1.00, 0.002, cz), base_r=0.028, segs=6)
     return make_mesh_object("scorpion_leg_tibia_mesh", bm, col, mat, split_marked_sharp=False)
 
 
@@ -1021,50 +972,49 @@ def build_posed_preview(col_preview, parts_by_name):
     attach_mesh("scorpion_carapace", "p_carapace", body)
     attach_mesh("scorpion_eyes", "p_eyes", body)
 
-    # Broad heavy mouth claws tucked under the overhanging frontal brow (S09 & T-G)
+    # Small dark mouth pincers tucked under the carapace rim (Round 11 S09)
     for side, s in (("L", -1.0), ("R", 1.0)):
-        cg = make_empty(f"p_chel_{side}", body, (s * 0.21, -0.01, 1.24), (0.05, s * 0.06, 0.0))
+        cg = make_empty(f"p_chel_{side}", body, (s * 0.15, -0.04, 1.14), (0.05, s * 0.06, 0.0))
         attach_mesh(f"scorpion_chelicera_jaw_{side}", f"p_chel_mesh_{side}", cg)
 
-    # Tail (Round 10 S09): thick C-arch of 5 heavy segments rising behind the body (slight right sweep),
-    # curving forward over the back (arch peak inside frame ~v=0.13), and hanging the large teardrop bulb
-    # and long curved sting downward toward the viewer directly above the head (sting tip ~v=0.40-0.42).
+    # Tail (Round 11 S09): 5 heavy segments rising visibly as a column slightly to the right behind the body,
+    # bending forward & to the left at the top of the frame so all 5 segments read beside & above the drop-shaped bulb,
+    # with the long curved sting tip near S09's (0.475, 0.429).
     tail_curl = 1.00
-    tail_weights = [-0.06, 0.20, 0.44, 0.66, 0.84, 0.76]
-    tail_yaws =    [ 0.06, 0.04, -0.04, -0.08, -0.06, -0.02]
-    tail_rolls =   [-0.14, -0.10, 0.06, 0.12, 0.10, 0.04]
+    tail_weights = [-0.14, 0.04, 0.22, 0.48, 0.76, 0.78]
+    tail_yaws =    [ 0.20, 0.14, -0.12, -0.48, -0.44, -0.16]
+    tail_rolls =   [-0.34, -0.18,  0.22,  0.72,  0.68,  0.28]
     parent_tail = body
     for i, seg_len in enumerate(TAIL_LENGTHS):
-        loc = (0.0, 0.68, -1.36) if i == 0 else (0.0, TAIL_LENGTHS[i - 1], 0.0)
+        loc = (0.0, 0.54, -1.36) if i == 0 else (0.0, TAIL_LENGTHS[i - 1], 0.0)
         pitch = tail_curl * tail_weights[i]
         tg = make_empty(f"p_tail_{i}", parent_tail, loc, (pitch, tail_yaws[i], tail_rolls[i]), order="YXZ")
         mesh_name = f"scorpion_tail_mesh_{i}" if i < 5 else "scorpion_telson_mesh"
         attach_mesh(mesh_name, f"p_tail_m_{i}", tg)
         parent_tail = tg
 
-    # Claws (Round 10 S09): slender clearly segmented arms sweeping forward & outward from shoulders to long
-    # sharp-pointed pincers with wide open V-gape (span ~0.82W, matching S09's ~0.54 claw-box outline fill share).
+    # Claws (Round 11 S09): thick round arm segments sweeping outward & up (well clear of 0.70m plinths)
+    # to massive deep rounded hands (>55% of claw) ending in short thick fingers closing to a point.
     for side, s in (("L", -1.0), ("R", 1.0)):
-        sh = make_empty(f"p_sh_{side}", body, (s * 0.64, 0.30, 0.96), (-BODY_PITCH_RAD * 0.4, -s * 0.38, s * 0.10))
+        sh = make_empty(f"p_sh_{side}", body, (s * 0.64, 0.48, 0.96), (-BODY_PITCH_RAD * 0.4, -s * 0.36, s * 0.22))
         attach_mesh(f"scorpion_claw_upper_mesh_{side}", f"p_up_{side}", sh)
-        fo = make_empty(f"p_fo_{side}", sh, (s * CLAW_UPPER_LEN, 0.0, 0.0), (0.0, -s * 0.16, s * 0.04))
+        fo = make_empty(f"p_fo_{side}", sh, (s * CLAW_UPPER_LEN, 0.0, 0.0), (0.0, -s * 0.14, s * 0.08))
         attach_mesh(f"scorpion_claw_forearm_mesh_{side}", f"p_fo_m_{side}", fo)
-        pa = make_empty(f"p_pa_{side}", fo, (s * CLAW_FOREARM_LEN, 0.0, 0.0), (0.06, s * 0.62, -s * 0.10))
+        pa = make_empty(f"p_pa_{side}", fo, (s * CLAW_FOREARM_LEN, 0.0, 0.0), (0.04, s * 0.56, -s * 0.08))
         attach_mesh(f"scorpion_claw_palm_mesh_{side}", f"p_pa_m_{side}", pa)
-        mv = make_empty(f"p_mv_{side}", pa, (s * 0.46, -0.09, 0.03), (0.0, 0.0, -s * 0.46))
+        mv = make_empty(f"p_mv_{side}", pa, (s * 0.98, -0.15, 0.04), (0.0, 0.0, -s * 0.32))
         attach_mesh(f"scorpion_claw_movable_mesh_{side}", f"p_mv_m_{side}", mv)
 
-    # Legs (Round 10 S09): 8 heavy muscular sharply jointed legs carrying the body high above the floor,
-    # knees standing above the back's line, lower legs running down & outward to feet planted well outside
-    # the body in front of and between the arms (filling both left (0.27,0.58)-(0.36,0.73) and right mirror boxes).
-    hip_z =       [0.60,  0.15, -0.32, -0.80]
-    rest_foot_z = [1.46,  0.86,  0.22, -0.38]
-    rest_foot_x = [2.12,  2.60,  3.02,  3.38]
+    # Legs (Round 11 S09): low wide crouch, nearest knees level with back's top (~v=0.48-0.49) and close beside body,
+    # slender round tapering legs planted cleanly on floor (within 0.01 m of y=0).
+    hip_z =       [0.64,  0.16, -0.32, -0.78]
+    rest_foot_z = [1.42,  0.82,  0.18, -0.44]
+    rest_foot_x = [1.40,  1.78,  2.16,  2.50]
     L1, L2 = FEMUR_LENGTH_M, TIBIA_LENGTH_M
     body_rot_inv = Euler((-BODY_PITCH_RAD, 0.0, 0.0), "XYZ").to_matrix()
     for side, s in (("L", -1.0), ("R", 1.0)):
         for i in range(4):
-            hx, hy, hz = s * 0.86, 0.06, hip_z[i]
+            hx, hy, hz = s * 0.72, 0.04, hip_z[i]
             foot_world_rel = Vector((s * rest_foot_x[i], -HIP_HEIGHT_M, rest_foot_z[i]))
             foot_local = body_rot_inv @ foot_world_rel
             dx, dy, dz = foot_local.x - hx, foot_local.y - hy, foot_local.z - hz
@@ -1420,6 +1370,10 @@ def main():
 
     build_posed_preview(col_preview, parts_by_name)
     if CLAY_ONLY or MEASURE_ONLY:
+        os.makedirs(WORK_DIR, exist_ok=True)
+        clay_blend = "/home/user/workspace/repo/out/work/scorpion_r11/scorpion_r11_clay.blend"
+        os.makedirs(os.path.dirname(clay_blend), exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=clay_blend)
         render_clay_views(col_parts, col_preview)
         return
 
