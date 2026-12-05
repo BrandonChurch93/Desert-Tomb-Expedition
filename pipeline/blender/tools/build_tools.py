@@ -459,32 +459,32 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     nt.links.new(rust_ramp.outputs["Color"], mix_rust.inputs["Factor"])
     nt.links.new(iron_ramp.outputs["Color"], mix_rust.inputs["A"])
 
-    # Subtle worn bright steel strictly along forged sharp ridges (Geometry -> Pointiness) + fine scrape noise
+    # Subtle worn bright steel strictly along sharpest forged ridges (Geometry -> Pointiness), never washing flat facets pale grey
     geom = nt.nodes.new("ShaderNodeNewGeometry")
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.525
+    edge_ramp.color_ramp.elements[0].position = 0.585
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.585
-    edge_ramp.color_ramp.elements[1].color = (0.78, 0.78, 0.78, 1.0)
+    edge_ramp.color_ramp.elements[1].position = 0.660
+    edge_ramp.color_ramp.elements[1].color = (0.55, 0.55, 0.55, 1.0)
     nt.links.new(geom.outputs["Pointiness"], edge_ramp.inputs["Fac"])
 
     mix_edge = nt.nodes.new("ShaderNodeMix")
     mix_edge.data_type = "RGBA"
-    mix_edge.inputs["B"].default_value = (0.145, 0.155, 0.170, 1.0)
+    mix_edge.inputs["B"].default_value = (0.068, 0.072, 0.078, 1.0)
     nt.links.new(edge_ramp.outputs["Color"], mix_edge.inputs["Factor"])
     nt.links.new(mix_rust.outputs["Result"], mix_edge.inputs["A"])
     nt.links.new(mix_edge.outputs["Result"], bsdf.inputs["Base Color"])
 
     met_mix = nt.nodes.new("ShaderNodeMix")
     met_mix.data_type = "FLOAT"
-    met_mix.inputs["A"].default_value = 0.62
+    met_mix.inputs["A"].default_value = 0.58
     met_mix.inputs["B"].default_value = 0.08
     nt.links.new(rust_ramp.outputs["Color"], met_mix.inputs["Factor"])
     nt.links.new(met_mix.outputs["Result"], bsdf.inputs["Metallic"])
 
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.48
-    r_map.inputs["To Max"].default_value = 0.84
+    r_map.inputs["To Min"].default_value = 0.54
+    r_map.inputs["To Max"].default_value = 0.86
     nt.links.new(rust_noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 

@@ -106,16 +106,17 @@ def _add_cuffs(hand_mesh, arm_obj, side: str):
     suf = "l" if side == "left" else "r"
     bone_name = f"lowerarm_{suf}"
 
-    # 1. Wrapped dark-brown leather wrist cuff (Y = -0.104 .. -0.022, gently tapered top lip so no dark seam line shows at the wrist!)
+    # 1. Wrapped dark-brown leather wrist cuff (Y = -0.104 .. -0.020, top edge tucked cleanly inside forearm so zero dark gap shows at the wrist!)
     bm_l = bmesh.new()
     y_slices_l = [
-        (-0.104, 0.0012, 0.00),  # tucked inner bottom edge
+        (-0.104, -0.0020, 0.00), # tucked cleanly inside forearm
         (-0.100, 0.0068, 0.08),  # thick bottom leather lip
         (-0.084, 0.0074, 0.30),
         (-0.064, 0.0076, 0.54),  # mid cuff
         (-0.044, 0.0070, 0.76),
-        (-0.030, 0.0052, 0.90),  # gently rolled upper leather edge (no sharp dark shadow cliff)
-        (-0.022, 0.0022, 1.00),  # snug feathered collar meeting skin cleanly
+        (-0.030, 0.0056, 0.90),  # soft rolled upper leather edge
+        (-0.023, 0.0022, 0.96),  # bevel into forearm
+        (-0.020, -0.0025, 1.00), # tucked cleanly inside forearm skin (eliminates dark wrist seam line!)
     ]
     # Overlapping leather strap edge sits along outer-dorsal angle
     overlap_ang = math.radians(120.0 if side == "left" else 60.0)
@@ -198,6 +199,15 @@ def sculpt_hand_glb(filename: str, side: str) -> None:
     obj = mesh_objs[0]
     obj.name = f"explorer_hand_skin_{side}"
     mesh = obj.data
+
+    # Weld the unwelded MPFB wrist boundary loop (Y in -0.05..0.005) so bending the wrist never opens a dark seam line!
+    bm_weld = bmesh.new()
+    bm_weld.from_mesh(mesh)
+    wrist_verts = [v for v in bm_weld.verts if -0.055 < v.co.y < 0.008]
+    bmesh.ops.remove_doubles(bm_weld, verts=wrist_verts, dist=0.0025)
+    bm_weld.to_mesh(mesh)
+    bm_weld.free()
+    mesh.update()
 
     bones = {b.name: (b.head_local.copy(), b.tail_local.copy()) for b in arm.data.bones}
     suf = "l" if side == "left" else "r"

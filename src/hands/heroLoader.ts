@@ -186,7 +186,7 @@ export async function loadHeroTool(
           // Torch and prybar use low dielectric specularIntensity (0.08 / 0.10) so matte oil-soaked burlap,
           // charred wood, dark brown leather loop, and matte black cord do NOT pick up Three.js's default F0=0.04
           // orange dielectric glare beside the carried flame, while metallic brass, iron, and worn steel keep full reflections.
-          color: spec.id === 'torch' ? new THREE.Color('#969696') : new THREE.Color('#e8e8e8'),
+          color: spec.id === 'torch' ? new THREE.Color('#969696') : new THREE.Color('#c8c2bc'),
           map: albedo,
           normalMap: normal,
           normalScale: new THREE.Vector2(1.35, 1.35),
@@ -197,9 +197,9 @@ export async function loadHeroTool(
           metalnessMap: orm,
           metalness: 1.0,
           specularIntensity: spec.id === 'torch' ? 0.10 : 0.12,
-          // Keep prybar envMapIntensity low (0.34) so dark forged iron doesn't wash out pale against the room capture,
+          // Keep prybar envMapIntensity low (0.16) so dark forged iron doesn't wash out pale against the room capture,
           // while torch keeps 0.76 so its brass collar mirrors cleanly against dark charred wood & wrap.
-          envMapIntensity: spec.id === 'prybar' ? 0.34 : 0.76,
+          envMapIntensity: spec.id === 'prybar' ? 0.16 : 0.76,
           emissive: new THREE.Color(0x000000),
           emissiveIntensity: 0.0,
         })

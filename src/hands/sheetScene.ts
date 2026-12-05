@@ -86,38 +86,36 @@ function makeFlagstoneFloor(clay: boolean, mask: boolean): THREE.Group {
 }
 
 function makeLeaningStone(clay: boolean, mask: boolean): THREE.Mesh {
-  const geo = new THREE.DodecahedronGeometry(0.115, 2);
+  // Flat-topped rough-hewn rectangular tomb stone block matching T-A
+  const geo = new THREE.BoxGeometry(0.185, 0.115, 0.145, 8, 6, 8);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
     let y = pos.getY(i);
     let z = pos.getZ(i);
-    // Flatten underside & sculpt rough carved tomb-block facets
-    x *= 1.18;
-    y *= 0.86;
-    z *= 0.96;
     const n =
-      Math.sin(x * 29 + y * 23) * 0.009 +
-      Math.cos(z * 34 - y * 19) * 0.007 +
-      Math.sin((x + z) * 52) * 0.003;
-    x += n;
-    y += n * 0.7;
-    z += n;
-    if (y < -0.068) y = -0.068;
+      Math.sin(x * 38 + y * 29 + z * 21) * 0.0045 +
+      Math.cos(z * 47 - y * 33 + x * 19) * 0.0032 +
+      Math.sin((x - z) * 74) * 0.0014;
+    if (y > -0.052) {
+      x += n;
+      y += n * 0.45;
+      z += n;
+    }
     pos.setXYZ(i, x, y, z);
   }
   geo.computeVertexNormals();
   const mat = mask
     ? new THREE.MeshBasicMaterial({ color: 0x000000 })
     : clay
-      ? new THREE.MeshStandardMaterial({ color: 0x868686, roughness: 0.82, metalness: 0.0 })
-      : new THREE.MeshStandardMaterial({ color: 0x5c5346, roughness: 0.92, metalness: 0.0 });
+      ? new THREE.MeshStandardMaterial({ color: 0x868686, roughness: 0.84, metalness: 0.0 })
+      : new THREE.MeshStandardMaterial({ color: 0x5c5750, roughness: 0.94, metalness: 0.0 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'sheet_leaning_stone';
   mesh.castShadow = !mask;
   mesh.receiveShadow = !mask;
-  mesh.position.set(-0.085, 0.068, -0.045);
-  mesh.rotation.set(0.05, 0.42, -0.08);
+  mesh.position.set(-0.155, 0.057, -0.015);
+  mesh.rotation.set(0.0, 0.18, 0.0);
   return mesh;
 }
 
@@ -232,45 +230,46 @@ export async function mountSheetScene(
     const procTorch = buildPitchTorch();
     procTorch.update(1.4, !clay);
 
-    // Pose matching T-A: torch leaning on the stone at ~32 deg from vertical, burning flame rising vertically
+    // Pose matching T-A: torch resting its cage neck directly on the flat-topped stone block on the left,
+    // pommel & lanyard resting on the flagstones to the right, flame rising vertically from the head
     const pivot = new THREE.Group();
     pivot.name = 'sheet_torch_pose';
-    pivot.position.set(0.055, 0.215, 0.025);
-    pivot.rotation.set(0.06, 0.24, 0.56);
+    pivot.position.set(0.045, 0.088, 0.012);
+    pivot.rotation.set(0.03, 0.14, 1.24);
     pivot.add(loadedTorch.root);
-    // Attach the live flame & smoke group from buildPitchTorch so T-A burns cleanly in film & mask modes
+    // Keep flame & smoke rising vertically in world space even as the torch lies at a low angle
     pivot.add(procTorch.flameGroup);
-    procTorch.flameGroup.rotation.z = -0.56;
-    procTorch.flameGroup.rotation.x = -0.06;
+    procTorch.flameGroup.rotation.z = -1.24;
+    procTorch.flameGroup.rotation.x = -0.03;
     scene.add(pivot);
     toolRoot = pivot;
 
     // Warm local flame glow illuminating the head, collar, stone, and flagstones
     if (!clay && !mask) {
-      const flameLight = new THREE.PointLight(0xffa448, 1.4, 2.2, 2.0);
-      flameLight.position.set(-0.085, 0.47, 0.04);
+      const flameLight = new THREE.PointLight(0xffa448, 1.6, 2.2, 2.0);
+      flameLight.position.set(-0.18, 0.22, 0.06);
       scene.add(flameLight);
     }
 
-    camera.position.set(0.02, 0.30, 0.92);
-    camera.lookAt(-0.015, 0.245, 0.0);
+    camera.position.set(0.02, 0.135, 0.68);
+    camera.lookAt(-0.01, 0.098, 0.0);
   } else {
     const prybarSpec = HERO_TOOL_SPECS.find((s) => s.id === 'prybar')!;
     const loadedPrybar = await loadHeroTool(prybarSpec);
 
-    // Pose matching T-B: pry bar lying on flagstones, hook/split-claw curving upper-left, strap upright, chisel right
+    // Pose matching T-B: pry bar resting on flagstones on its downward-curving split claw tip (left),
+    // vertical folded leather strap (one loop up, one loop down), and flat beveled chisel end (right)
     const pivot = new THREE.Group();
     pivot.name = 'sheet_prybar_pose';
-    pivot.position.set(0.01, 0.028, 0.0);
-    // Pry bar model runs along +Y (chisel at -Y, bent claw at +Y curving toward -Z).
-    // Lay it horizontally along X (claw on left, chisel on right) with slight diagonal angle matching T-B.
-    pivot.rotation.set(0.18, -0.22, Math.PI * 0.5);
+    pivot.position.set(0.02, 0.050, 0.0);
+    // Rotate so +Y (claw) points left (-X), claw hook bends DOWN onto flagstones (-Y), strap stands vertical, chisel right (+X)
+    pivot.rotation.set(Math.PI * 0.5, -0.12, Math.PI * 0.5 - 0.14);
     pivot.add(loadedPrybar.root);
     scene.add(pivot);
     toolRoot = pivot;
 
-    camera.position.set(0.0, 0.42, 0.56);
-    camera.lookAt(0.0, 0.025, -0.015);
+    camera.position.set(0.0, 0.105, 0.52);
+    camera.lookAt(0.0, 0.045, 0.0);
   }
 
   if (clay) {
