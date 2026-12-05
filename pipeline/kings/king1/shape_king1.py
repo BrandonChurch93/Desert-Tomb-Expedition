@@ -20,7 +20,8 @@ HAND_REACH = 0.11                                    # metres round that point t
 HAND_FILL_MM, HAND_STEPS = 11.0, 6                   # how far the ribbons are filled out, and in how many eased steps
 HANDLE_GROW = 1.7                                    # the fans' handles, thicker about their own line
 TRIM_STANDOFF = 0.3                                  # how far the rim and the hem band stand off the cloth, of what they did
-ROBE_DEPTH = 0.86                                    # the robe's depth front to back, of what it was
+CHEST_DEEPER = 1.18                                  # round 10: the chest and arms, front to back (0.33 m deep under shoulders 1.0 m broad: from the hall's side he read slender)
+ROBE_DEPTH = 1.0                                    # the robe's depth front to back, of what it was
 LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front, about 36 degrees apart (round 10, by code): ten round, five broad ones in front and five behind them in the gaps
 LEAF_HALF_WIDTH = 0.58                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
 LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.30, 1.8            # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
@@ -285,6 +286,10 @@ arm_of = np.where(geo.min(0) < ARM_REACH, geo.argmin(0), -1)          # which ar
 dgeo = geo.min(0)
 
 
+_tb = mainw & (arm_of < 0) & (Pw[:, 1] > bt - 0.95) & (Pw[:, 1] < bt - 0.62)
+x_body = float((Pw[_tb, 0].min() + Pw[_tb, 0].max()) / 2)        # the trunk's middle, front to back
+
+
 def lift_widen(Q, arm=False):
     """The shoulders, chest and arms rise (a shorter neck) and broaden about the middle line; below the elbows it fades out."""
     Q = Q.copy()
@@ -292,6 +297,7 @@ def lift_widen(Q, arm=False):
     Q[:, 1] += NECK_SHORTER * ss(bt - 0.36, bt - 0.52, Q[:, 1]) * fade
     wz = ss(bt - 0.47, bt - 0.60, Q[:, 1]) * fade
     Q[:, 2] = cz + (1 + (SHOULDERS_BROADER - 1) * wz) * (Q[:, 2] - cz)
+    Q[:, 0] = x_body + (1 + (CHEST_DEEPER - 1) * wz * ss(-1.00, -0.85, Q[:, 1])) * (Q[:, 0] - x_body)      # and deepen about the body's own axis, down to the robe's top
     Q[:, 1] += SHOULDERS_SQUARER * ss(0.24, 0.45, np.abs(Q[:, 2] - cz)) * ss(bt - 0.95, bt - 0.62, Q[:, 1])      # the shoulders' points rise: a level line, not a fall
     return Q
 

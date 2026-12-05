@@ -383,6 +383,27 @@ for sd in (False, True):
         et = eye['TANGENT'][me, :3] - (eye['TANGENT'][me, :3] * en).sum(1, keepdims=True) * en
         eye['TANGENT'][me, :3] = et / np.maximum(np.linalg.norm(et, axis=1, keepdims=True), 1e-9)
 hd, hnb = cKDTree(hP.astype(np.float64)).query(hP.astype(np.float64), k=40)
+others_l = occupancy(prims, 'TEXCOORD_1', LRES, skip={0: ball_t})
+lidr, lidc, lidP, _ = raster(gold['TEXCOORD_1'], gold['I'][ball_t], gold['POSITION'].astype(np.float32), LRES, expand=1.5, blocked=others_l)
+lid_nb = cKDTree(hP.astype(np.float64)).query(lidP.astype(np.float64), k=500)[1]
+bt_ = float(g['band_top'])
+tymin, tymax = G[gold['I']][:, :, 1].min(1), G[gold['I']][:, :, 1].max(1)
+cymin_, cymax_ = np.full(tlab.max() + 1, 9.0), np.full(tlab.max() + 1, -9.0)
+np.minimum.at(cymin_, tlab, tymin)
+np.maximum.at(cymax_, tlab, tymax)
+tcount = np.bincount(tlab)
+col_t = (cymax_[tlab] < bt_ - 0.44) & (cymin_[tlab] > bt_ - 0.80) & (tcount[tlab] < 3000)        # the collar's gold bands
+col_parts = [(0, col_t)] + [(k_, prims[k_]['POSITION'][prims[k_]['I']][:, :, 1].max(1) < bt_ - 0.25) for k_ in (2, 3, 4)]   # and its stones
+cr_, cc_, cP_ = [], [], []
+for k_, m_ in col_parts:
+    oth = occupancy(prims, 'TEXCOORD_1', LRES, skip={k_: m_})
+    r_, c_, P_, _ = raster(prims[k_]['TEXCOORD_1'], prims[k_]['I'][m_], prims[k_]['POSITION'].astype(np.float32), LRES, expand=1.5, blocked=oth)
+    cr_.append(r_), cc_.append(c_), cP_.append(P_[:, :3])
+colr, colc, colP = np.concatenate(cr_), np.concatenate(cc_), np.concatenate(cP_).astype(np.float64)
+cd_, col_nb = cKDTree(colP).query(colP, k=min(120, len(colP)))
+col_w = np.exp(-0.5 * (cd_ / 0.07) ** 2)
+col_w /= col_w.sum(1, keepdims=True)
+log['lid_light_texels'], log['collar_light_texels'], log['collar_gold_triangles'] = int(len(lidr)), int(len(colr)), int(col_t.sum())
 hw = np.exp(-0.5 * (hd / 0.045) ** 2)
 hw /= hw.sum(1, keepdims=True)
 sheets = json.load(open(BASE + '/sheets.json'))
@@ -406,6 +427,15 @@ for sh in sheets['sheets']:
             es = eown[me].sum(1)
             eown[me] = eown[me][es >= np.median(es)].mean(0)
     img[eyr, eyc] = rgbm_encode(eown, meta['range'])
+    # round 10: the lids are the balls themselves now (the disc lies behind them); each ball was baked in its socket's dark and read as a hole.
+    # A lid takes the light of the lit skin round it.
+    near_l = hown[lid_nb]
+    lid_l = np.stack([near_l[i_][near_l[i_].sum(1) >= np.median(near_l[i_].sum(1))].mean(0) for i_ in range(len(lid_nb))]) if len(lid_nb) else np.zeros((0, 3))
+    img[lidr, lidc] = rgbm_encode(lid_l, meta['range'])
+    # the collar lies on the chest and the shoulders now; it was baked as a cone standing off them, and its triangles held that cone's light in patches
+    cown = lin[colr, colc]
+    cref = (cown[col_nb] * col_w[..., None]).sum(1)
+    img[colr, colc] = rgbm_encode(np.maximum(0.35 * cown + 0.65 * cref, 0.9 * cref), meta['range'])
     own = lin[br, bc]
     cloth = (lin[rr, rc][bnb] * bwt[..., None]).sum(1)
     bare_log.append({'sheet': sh['file'], 'was': own[bmix[:, 0] > 0.9].mean(0).round(4).tolist(), 'cloth': cloth[bmix[:, 0] > 0.9].mean(0).round(4).tolist()})
