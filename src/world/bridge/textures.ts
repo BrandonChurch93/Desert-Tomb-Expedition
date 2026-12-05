@@ -307,16 +307,17 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       roughness: Math.min(0.98, 0.86 + (1 - grain) * 0.09 + cornerChip * 0.12 + jointVis * 0.08 + pit * 0.10),
       height: Math.max(
         0.34,
-        0.78 +
-          (bHash - 0.5) * 0.08 +
-          (strata - 0.5) * 0.05 +
-          (grain - 0.5) * 0.05 +
-          (micro - 0.5) * 0.03 +
-          tooling * 0.6 -
-          cornerChip * 0.40 -
-          edgeWear * 0.18 -
-          jointVis * 0.16 -
-          pit * 0.30,
+        0.80 +
+          (bHash - 0.5) * 0.04 +
+          (strata - 0.5) * 0.02 +
+          (grain - 0.5) * 0.02 +
+          (micro - 0.5) * 0.02 +
+          tooling * 0.35 -
+          cornerChip * 0.46 -
+          edgeWear * 0.24 -
+          jointVis * 0.24 -
+          hairlineCrack * 0.20 -
+          pit * 0.22,
       ),
     };
   });

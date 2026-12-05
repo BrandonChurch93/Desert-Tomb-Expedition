@@ -480,10 +480,10 @@ function buildSingleBladeGeometry(
        tipW * 0.5,  -rEnd,   0,
        0,           -rEnd,   ridgeH * 0.35,
     ]);
-    // Ridge crests map into warm burnished bronze-gold catch zone (v ~ 0.08..0.14); flanks drop into dark bronze
+    // Raised ridge crests & flanks map into bright burnished gold (v ~ 0.04..0.11) so raised rays read bright gold against dark bronze ground (Item A, S06)
     const uv = new Float32Array([
-      0.42, 0.34,  0.58, 0.34,  0.50, 0.08,
-      0.42, 0.44,  0.58, 0.44,  0.50, 0.14,
+      0.46, 0.12,  0.54, 0.12,  0.50, 0.04,
+      0.46, 0.14,  0.54, 0.14,  0.50, 0.06,
     ]);
     const idx = [
       0, 3, 2,  2, 3, 5, // left sloped facet
@@ -536,13 +536,13 @@ function buildSingleBladeGeometry(
       ),
     });
 
-    // 15 deep-relief tapered sunburst rays radiating from the gold hub boss toward the cutting bevel (S06)
+    // 15 crisp raised tapered sunburst rays radiating from the gold hub boss toward the cutting bevel (Item A, S06)
     const rayCount = 15;
     for (let rIdx = 0; rIdx < rayCount; rIdx++) {
       const frac = (rIdx + 0.5) / rayCount;
       const theta = -Math.PI * 0.45 + frac * Math.PI * 0.90; // fan from -81 deg to +81 deg
       const rLen = 0.72 + 0.09 * Math.abs(Math.sin(theta));
-      const rayGeo = buildTaperedRayGeo(0.22, rLen, 0.046, 0.012, 0.024);
+      const rayGeo = buildTaperedRayGeo(0.22, rLen, 0.036, 0.010, 0.028);
       parts.push({
         geometry: rayGeo,
         matrix: makeTransform(
@@ -619,54 +619,17 @@ export function buildBridgeGeometry(
       const box = new THREE.BoxGeometry(size[0], size[1], size[2], 1, 26, 20);
       const pos = box.getAttribute('position');
       const uv = box.getAttribute('uv');
-      const inwardSign = centre[0] < 0 ? 1 : -1;
       // 4 courses per 2.40 m vertical UV tile -> 0.60 m course height (~6 courses on near left wall from ledge to frame top, matching S06)
       // 3.60 m horizontal UV tile with unequal block joints (0.8 m to 1.8 m long blocks, matching S06)
       const tileH = 2.40;
       const tileW = 3.60;
-      const courseH = tileH / 4;
-      const rowJoints: readonly (readonly number[])[] = [
-        [0.0, 0.31, 0.78, 1.0],
-        [0.0, 0.54, 0.85, 1.0],
-        [0.0, 0.22, 0.63, 1.0],
-        [0.0, 0.44, 0.88, 1.0],
-      ];
       if (pos && uv) {
         for (let i = 0; i < pos.count; i++) {
-          let lx = pos.getX(i);
           const ly = pos.getY(i);
           const lz = pos.getZ(i);
           const wy = ly + centre[1];
           const wz = lz + centre[2];
-          // Displace inner wall face into large unequal rough-hewn ashlar blocks with recessed joints (Item A, S06)
-          if (lx * inwardSign > size[0] * 0.45 && wy > -5.2 && wy < 3.8) {
-            const row = Math.floor((wy + 15.5) / courseH);
-            const rowMod = ((row % 4) + 4) % 4;
-            const uWrap = (((wz + 65.0) / tileW) % 1 + 1) % 1;
-            const joints = rowJoints[rowMod]!;
-            let col = 0;
-            let distV = 1.0;
-            for (let j = 0; j < joints.length - 1; j++) {
-              const a = joints[j]!;
-              const b = joints[j + 1]!;
-              if (uWrap >= a && uWrap < b) {
-                col = j + Math.floor((wz + 65.0) / tileW) * 3;
-                distV = Math.min(uWrap - a, b - uWrap);
-                break;
-              }
-            }
-            const h = Math.sin(row * 12.9898 + col * 78.233 + inwardSign * 4.1) * 43758.5453;
-            const blockRand = (h - Math.floor(h)) * 2 - 1; // [-1, 1]
-            const rowFrac = (((wy + 15.5) / courseH) % 1 + 1) % 1;
-            const seamDipH = rowFrac < 0.11 || rowFrac > 0.89 ? -0.018 : 0;
-            const seamDipV = distV < 0.035 ? -0.014 : 0;
-            const crag =
-              Math.sin(wz * 2.9 + wy * 2.3 + inwardSign) * 0.010 +
-              Math.cos(wz * 6.1 - wy * 4.7) * 0.006;
-            const relief = blockRand * 0.026 + Math.min(seamDipH, seamDipV) + crag;
-            lx += inwardSign * relief;
-            pos.setXYZ(i, lx, ly, lz);
-          }
+          // Truly flat dressed sandstone ashlar wall faces (zero cushion bulging; chipped edges & joints come from high-res maps — Item E, S06)
           uv.setXY(i, (wz + 65.0) / tileW, (wy + 15.5) / tileH);
         }
         box.computeVertexNormals();
@@ -1181,32 +1144,34 @@ export function buildBridgeGeometry(
     // Solid matt beaten-gold surround backing panel framing the doorway (2.16 m total width -> column/frame ratio ~0.54, S06)
     addBox(parts, [-0.84, -2.20, -64.94], [0.48, 2.66, 0.08]);
     addBox(parts, [0.84, -2.20, -64.94], [0.48, 2.66, 0.08]);
-    addBox(parts, [0, -0.62, -64.94], [2.16, 0.92, 0.08]);
+    addBox(parts, [0, -0.35, -64.94], [2.24, 1.48, 0.08]);
+    // Stepped gilded cornice bar crowning the far doorway entablature (S06)
+    addBox(parts, [0, 0.42, -64.86], [2.38, 0.18, 0.20]);
 
     const [sx, sy, sz] = BRIDGE_SOLIDS.sunDisc.centre;
-    const discY = sy - 0.16; // -0.26 m -> top ray tip cleanly inside frame
-    const discZ = sz + 0.30;
-    // Solid thick cylindrical plinth + bold convex gold dome (never a thin wire ring!)
+    const discY = sy + 0.16; // +0.06 m -> matches S06 sun disc position & large ~1.44 m relief diameter (Item B)
+    const discZ = sz + 0.34;
+    // Large bold sculpted 3D gold relief sun disc + 16 sharp beveled triangular rays (~1.44 m total diameter, matching S06's 1.39 m)
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.35, 0.39, 0.14, rSeg),
+      geometry: new THREE.CylinderGeometry(0.41, 0.46, 0.18, rSeg),
       matrix: makeTransform(sx, discY, discZ - 0.02, Math.PI * 0.5, 0, 0),
     });
     parts.push({
-      geometry: new THREE.SphereGeometry(0.35, rSeg, Math.max(8, Math.floor(rSeg * 0.7))),
-      matrix: makeTransform(sx, discY, discZ + 0.03, 0, 0, 0, 1, 1, 0.48),
+      geometry: new THREE.SphereGeometry(0.42, rSeg, Math.max(8, Math.floor(rSeg * 0.7))),
+      matrix: makeTransform(sx, discY, discZ + 0.05, 0, 0, 0, 1, 1, 0.52),
     });
     const rayCount = 16;
     for (let i = 0; i < rayCount; i++) {
       const ang = (i / rayCount) * Math.PI * 2;
-      const waveTilt = ((i & 1) === 0 ? 1 : -1) * 0.08;
-      const rayLen = 0.24;
-      const tipY = discY + Math.sin(ang) * (0.37 + rayLen);
-      const clippedLen = tipY < -0.68 ? Math.max(0.10, rayLen - (-0.68 - tipY)) : rayLen;
-      const rx = sx + Math.cos(ang) * (0.36 + clippedLen * 0.44);
-      const ry = discY + Math.sin(ang) * (0.36 + clippedLen * 0.44);
+      const waveTilt = ((i & 1) === 0 ? 1 : -1) * 0.06;
+      const rayLen = 0.32;
+      const tipY = discY + Math.sin(ang) * (0.43 + rayLen);
+      const clippedLen = tipY < -0.78 ? Math.max(0.14, rayLen - (-0.78 - tipY)) : rayLen;
+      const rx = sx + Math.cos(ang) * (0.42 + clippedLen * 0.44);
+      const ry = discY + Math.sin(ang) * (0.42 + clippedLen * 0.44);
       parts.push({
-        geometry: new THREE.ConeGeometry(0.084, clippedLen, 4),
-        matrix: makeTransform(rx, ry, discZ + 0.01, 0, 0, ang - Math.PI * 0.5 + waveTilt, 1.0, 1.0, 0.48),
+        geometry: new THREE.ConeGeometry(0.098, clippedLen, 4),
+        matrix: makeTransform(rx, ry, discZ + 0.02, 0, 0, ang - Math.PI * 0.5 + waveTilt, 1.0, 1.0, 0.52),
       });
     }
 
@@ -1386,54 +1351,53 @@ export function buildBridgeGeometry(
       }),
     );
 
-    // Sculpted S06 wide shallow bronze dishes on sturdy curved tripod legs (rim at y = -2.46 m, wide 1.16 m diameter, plain sight above blades)
+    // Sculpted S06 wide flared bronze fire bowls on sturdy visible tripod stands (rim at y = -2.38 m, 1.12 m wide, plain view at fit view — Item C)
     const parts: GeometryPart[] = [];
     for (const b of bowls) {
       const [fx, fy, fz] = b.centre;
       const baseY = fy - b.size[1] * 0.5; // -3.50 m
-      // Deeper sculpted bronze fire bowl on sturdy splayed tripod legs (not a wide flat dish — S06)
       const dishPts: THREE.Vector2[] = [
         new THREE.Vector2(0.0, 0.0),
-        new THREE.Vector2(0.20, 0.03),
-        new THREE.Vector2(0.36, 0.15),
-        new THREE.Vector2(0.45, 0.32),
-        new THREE.Vector2(0.49, 0.46),
-        new THREE.Vector2(0.46, 0.47),
-        new THREE.Vector2(0.39, 0.30),
-        new THREE.Vector2(0.22, 0.10),
-        new THREE.Vector2(0.0, 0.06),
+        new THREE.Vector2(0.24, 0.04),
+        new THREE.Vector2(0.42, 0.18),
+        new THREE.Vector2(0.52, 0.36),
+        new THREE.Vector2(0.56, 0.50),
+        new THREE.Vector2(0.53, 0.51),
+        new THREE.Vector2(0.45, 0.34),
+        new THREE.Vector2(0.26, 0.12),
+        new THREE.Vector2(0.0, 0.07),
       ];
       const dishSeg = Math.min(rSeg, 18);
       parts.push({
         geometry: new THREE.LatheGeometry(dishPts, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.56, fz),
+        matrix: makeTransform(fx, baseY + 0.62, fz),
       });
-      // Heavy rolled bronze rim lip at y = -2.47 m
+      // Heavy rolled bronze rim lip at y = -2.38 m
       parts.push({
-        geometry: new THREE.TorusGeometry(0.48, 0.038, 5, dishSeg),
-        matrix: makeTransform(fx, baseY + 1.03, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.55, 0.046, 5, dishSeg),
+        matrix: makeTransform(fx, baseY + 1.12, fz, Math.PI * 0.5, 0, 0),
       });
-      // Forged collar ring under bowl belly + mid tripod stretcher ring
+      // Forged collar ring under bowl belly + sturdy mid tripod stretcher ring
       parts.push({
-        geometry: new THREE.TorusGeometry(0.32, 0.028, 4, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.68, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.36, 0.036, 4, dishSeg),
+        matrix: makeTransform(fx, baseY + 0.72, fz, Math.PI * 0.5, 0, 0),
       });
       parts.push({
-        geometry: new THREE.TorusGeometry(0.38, 0.026, 4, dishSeg),
-        matrix: makeTransform(fx, baseY + 0.32, fz, Math.PI * 0.5, 0, 0),
+        geometry: new THREE.TorusGeometry(0.42, 0.034, 4, dishSeg),
+        matrix: makeTransform(fx, baseY + 0.34, fz, Math.PI * 0.5, 0, 0),
       });
-      // Three sturdy splayed bronze tripod legs with sculpted paw feet (0.76 m tall tripod stand, matching S06)
+      // Three bold splayed bronze tripod legs with sculpted paw feet (0.82 m tall tripod stand, matching S06)
       for (let leg = 0; leg < 3; leg++) {
         const ang = (leg / 3) * Math.PI * 2 + Math.PI * 0.16;
-        const lx = fx + Math.cos(ang) * 0.35;
-        const lz = fz + Math.sin(ang) * 0.35;
+        const lx = fx + Math.cos(ang) * 0.38;
+        const lz = fz + Math.sin(ang) * 0.38;
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.050, 0.066, 0.76, 6),
-          matrix: makeTransform(lx, baseY + 0.38, lz, Math.sin(ang) * 0.19, 0, -Math.cos(ang) * 0.19),
+          geometry: new THREE.CylinderGeometry(0.062, 0.080, 0.82, 6),
+          matrix: makeTransform(lx, baseY + 0.41, lz, Math.sin(ang) * 0.19, 0, -Math.cos(ang) * 0.19),
         });
         parts.push({
-          geometry: new THREE.CylinderGeometry(0.072, 0.092, 0.08, 6),
-          matrix: makeTransform(fx + Math.cos(ang) * 0.43, baseY + 0.04, fz + Math.sin(ang) * 0.43),
+          geometry: new THREE.CylinderGeometry(0.088, 0.112, 0.10, 6),
+          matrix: makeTransform(fx + Math.cos(ang) * 0.47, baseY + 0.05, fz + Math.sin(ang) * 0.47),
         });
       }
     }
