@@ -751,12 +751,14 @@ band_mid_x, band_half_x, BAND_HALF = bx_mid, bx_half, band_half
 # The disc goes behind the ball; the ball is the closed lids: the upper lid stands proud over the lower along one line
 prims[5]['POSITION'] = head_map(prims[5]['POSITION'])
 log['eyes'] = []
+EYE_BALLS = []
 for sgn in (-1, 1):
     me5 = np.sign(prims[5]['POSITION'][:, 2] - cz) == sgn
     ec_ = prims[5]['POSITION'][me5].mean(0)
     cand = [c for c in np.unique(lab[head_sel & ~main]) if 100 < (lab == c).sum() < 400 and np.linalg.norm(G[lab == c].mean(0) - ec_) < 0.04]
     for c in cand:
         mb_ = lab == c
+        EYE_BALLS.append(mb_.copy())
         cyb, ryb = (G[mb_, 1].min() + G[mb_, 1].max()) / 2, np.ptp(G[mb_, 1]) / 2
         mid_b = (G[mb_].min(0) + G[mb_].max(0)) / 2
         G[mb_] = mid_b + (G[mb_] - mid_b) * np.array([1.0, LID_FILL, LID_FILL])      # the ball fills the opening
@@ -908,6 +910,13 @@ CHIN_ROUND = 0.034
 dzc_ = np.abs(G[:, 2] - cz)
 chin_m = head_sel & (G[:, 1] < -0.105) & (G[:, 1] > -0.225) & (dzc_ < 0.20) & (G[:, 0] > front_x - 0.16)
 G[chin_m, 1] += (CHIN_ROUND * np.clip(dzc_ / 0.13, 0, 1) ** 2 * ss(-0.105, -0.17, G[:, 1]) * (1 - ss(-0.205, -0.225, G[:, 1])) * ss(front_x - 0.16, front_x - 0.09, G[:, 0]))[chin_m]
+# round 13 (T-D: large lidded eyes, the ball's face close behind the lids; once the hollow under the brow was filled his upper lid stood 6 to 10 mm
+# before the ball (measured), and the eye read as an empty slot under an awning): the ball comes forward, more at its top, by what the fill moved the lids
+EYE_BALL_FORWARD, EYE_BALL_TOP_MORE = 0.0045, 0.0030
+for _mb in EYE_BALLS:
+    _cy, _ry = (G[_mb, 1].min() + G[_mb, 1].max()) / 2, np.ptp(G[_mb, 1]) / 2
+    G[_mb, 0] += EYE_BALL_FORWARD + EYE_BALL_TOP_MORE * np.clip((G[_mb, 1] - _cy) / _ry, -1, 1)
+log['eye_ball_forward_m'] = [EYE_BALL_FORWARD, EYE_BALL_TOP_MORE]
 log['face_rows'] = {'chin_round_m': CHIN_ROUND, 'his': list(FACE_ROWS_HIS), 'td': list(FACE_ROWS_TD), 'vertices': int(rows_m.sum()), 'eye_longer': EYE_LONGER, 'eye_less_open': EYE_LESS_OPEN}
 log['face_form'].update({'brow_proud_m': BROW_PROUD, 'brow_cut_m': BROW_CUT, 'lid_rim_m': LID_RIM, 'mouth_wider': MOUTH_WIDER, 'lips_fuller_m': list(LIP_FULLER), 'cheek_rounder_m': CHEEK_ROUNDER})
 # the robe's top comes down to the elbows (T-D: the chest and the crossed arms are bare gold; the robe begins under them)
