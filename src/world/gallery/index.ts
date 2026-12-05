@@ -18,7 +18,12 @@ import {
 } from './spec';
 import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
-import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
+import {
+  createGalleryEnvCapture,
+  type GalleryEnvCapture,
+  type GalleryEnvCaptureStats,
+  type GoldCaptureTarget,
+} from './lighting';
 import { createGalleryFireAndAir } from './fire';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
@@ -228,9 +233,36 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     disposables.push(fireAndAir);
   }
 
+  // Buffer envCapture registrations per loader and replay them in one fixed order
+  // ([arch, bay1, kings], with gold targets sorted by id) inside Promise.all so HTTP
+  // fetch-completion order never changes registration or capture order between Engines.
+  type EnvQueue = {
+    materials: THREE.MeshStandardMaterial[];
+    goldTargets: GoldCaptureTarget[];
+    flushes: Array<(renderer: THREE.WebGLRenderer) => void>;
+  };
+  const makeBufferedEnv = (q: EnvQueue): GalleryEnvCapture | undefined =>
+    envCapture
+      ? {
+          ...envCapture,
+          registerMaterial: (m) => {
+            q.materials.push(m);
+          },
+          registerGoldTarget: (t) => {
+            q.goldTargets.push(t);
+          },
+          registerFlush: (f) => {
+            q.flushes.push(f);
+          },
+        }
+      : undefined;
+  const archEnvQ: EnvQueue = { materials: [], goldTargets: [], flushes: [] };
+  const bay1EnvQ: EnvQueue = { materials: [], goldTargets: [], flushes: [] };
+  const kingsEnvQ: EnvQueue = { materials: [], goldTargets: [], flushes: [] };
+
   const archReady: Promise<LoadedGalleryArchitecture | null> =
     typeof window !== 'undefined'
-      ? loadGalleryArchitecture({ lit: lastLit, envCapture: envCapture ?? undefined })
+      ? loadGalleryArchitecture({ lit: lastLit, envCapture: makeBufferedEnv(archEnvQ) })
           .then((loaded) => {
             if (disposed) {
               loaded.dispose();
@@ -249,7 +281,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
 
   const bay1Loaded: Promise<LoadedGalleryBay1 | null> =
     typeof window !== 'undefined'
-      ? loadGalleryBay1({ seed, envCapture: envCapture ?? undefined })
+      ? loadGalleryBay1({ seed, envCapture: makeBufferedEnv(bay1EnvQ) })
           .then((loaded) => {
             if (disposed) {
               loaded.dispose();
@@ -274,7 +306,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
 
   const kingsLoaded: Promise<LoadedGalleryKings | null> =
     typeof window !== 'undefined'
-      ? loadGalleryKings({ lit: lastLit, envCapture: envCapture ?? undefined })
+      ? loadGalleryKings({ lit: lastLit, envCapture: makeBufferedEnv(kingsEnvQ) })
           .then((loaded) => {
             if (disposed) {
               loaded.dispose();
@@ -308,7 +340,20 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     if (a && b) {
       hideBay1Architecture(b.group);
     }
-    envCapture?.markDirty();
+    if (envCapture) {
+      const queues: readonly EnvQueue[] = [
+        ...(a ? [archEnvQ] : []),
+        ...(b ? [bay1EnvQ] : []),
+        ...(k ? [kingsEnvQ] : []),
+      ];
+      for (const q of queues) {
+        for (const m of q.materials) envCapture.registerMaterial(m);
+        for (const f of q.flushes) envCapture.registerFlush(f);
+        const sortedGold = [...q.goldTargets].sort((x, y) => x.id.localeCompare(y.id));
+        for (const t of sortedGold) envCapture.registerGoldTarget(t);
+      }
+      envCapture.markDirty();
+    }
     return b;
   });
 

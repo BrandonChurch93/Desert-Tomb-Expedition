@@ -1,0 +1,23 @@
+diff --git a/src/world/gallery/kings/surface.test.ts b/src/world/gallery/kings/surface.test.ts
+index 59521650..c5724ff3 100644
+--- a/src/world/gallery/kings/surface.test.ts
++++ b/src/world/gallery/kings/surface.test.ts
+@@ -48,7 +48,17 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
+     expect(kingTuneForSlot('right_3').enamelGain).toBeLessThan(KING_TUNE_DEFAULT.enamelGain);
+     expect(kingTuneForSlot('right_3').enamelSaturation).toBeGreaterThan(KING_TUNE_DEFAULT.enamelSaturation);
+     expect(kingTuneForSlot('right_3').enamelRoughnessCap).toBeLessThan(KING_TUNE_DEFAULT.enamelRoughnessCap);
+-    expect(kingTuneForSlot('left_1')).toBe(KING_TUNE_DEFAULT);
++    // Ruling (Task 90): left_1 (King 1, finish) and right_1 (King 7, goldTint) hold their own slot tunes;
++    // every other untuned slot (left_4..left_8, right_4..right_8, undefined) holds KING_TUNE_DEFAULT.
++    expect(kingTuneForSlot('left_1')).not.toBe(KING_TUNE_DEFAULT);
++    expect(kingTuneForSlot('left_1').finish).toBeDefined();
++    expect(kingTuneForSlot('right_1')).not.toBe(KING_TUNE_DEFAULT);
++    for (const slot of [
++      'left_4', 'left_5', 'left_6', 'left_7', 'left_8',
++      'right_4', 'right_5', 'right_6', 'right_7', 'right_8',
++    ]) {
++      expect(kingTuneForSlot(slot)).toBe(KING_TUNE_DEFAULT);
++    }
+     expect(kingTuneForSlot(undefined)).toBe(KING_TUNE_DEFAULT);
+     expect(KING_TUNE_DEFAULT.contrast).toBe(1);
+     // round 6: the two midground kings that blew out pale are balanced down; King 2's lapis gets the full lift
