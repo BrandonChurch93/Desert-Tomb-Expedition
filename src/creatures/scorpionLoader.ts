@@ -211,12 +211,12 @@ function createFootDustTexture(): THREE.DataTexture {
 
 function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat: THREE.MeshLambertMaterial; tex: THREE.DataTexture } {
   // Single-draw-call merged floor contact shade + tall dense warm-lit desert-sand foot dust plumes (1 draw call, total 35 / 35):
-  // - Synchronized with ScorpionRig Round 6 (r6_c9) restFootXMag/restFootZ ([1.92, 2.76, 3.58, 4.28], [1.52, 0.88, 0.18, -0.34]).
+  // - Synchronized with ScorpionRig Round 6 (r6_c10) restFootXMag/restFootZ ([1.68, 2.34, 2.98, 3.58], [1.52, 0.88, 0.18, -0.34]).
   const footZones: ReadonlyArray<readonly [number, number]> = [
-    [-1.92,  1.52], [1.92,  1.52],
-    [-2.76,  0.88], [2.76,  0.88],
-    [-3.58,  0.18], [3.58,  0.18],
-    [-4.28, -0.34], [4.28, -0.34],
+    [-1.68,  1.52], [1.68,  1.52],
+    [-2.34,  0.88], [2.34,  0.88],
+    [-2.98,  0.18], [2.98,  0.18],
+    [-3.58, -0.34], [3.58, -0.34],
   ];
 
   // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)

@@ -38,8 +38,8 @@ export const WALKER_FIGHT_POS: readonly [number, number, number] = [0, GALLERY_F
 export const WALKER_BODY_RADIUS_M = showcaseConfig.walk.bodyWidthM * 0.5; // 0.2 m
 export const SCORPION_BODY_LENGTH_M = 3.0;
 export const SCORPION_HIP_HEIGHT_M = 0.64;
-export const SCORPION_FEMUR_LENGTH_M = 2.15;
-export const SCORPION_TIBIA_LENGTH_M = 2.45;
+export const SCORPION_FEMUR_LENGTH_M = 1.98;
+export const SCORPION_TIBIA_LENGTH_M = 2.26;
 export const SCORPION_FIGHT_FLOOR_POS: readonly [number, number, number] = [
   SCORPION_FIGHT_POS[0],
   GALLERY_FLOOR_Y,
@@ -401,7 +401,7 @@ export class ScorpionRig {
     const buildClaw = (side: 'L' | 'R', sideSign: -1 | 1): ClawRuntime => {
       const shoulderGroup = new THREE.Group();
       markHeroPart(shoulderGroup, `scorpion_claw_shoulder_${side}`);
-      shoulderGroup.position.set(sideSign * 0.64, 0.32, 1.08);
+      shoulderGroup.position.set(sideSign * 0.60, 0.36, 1.08);
       this.bodyGroup.add(shoulderGroup);
 
       const upperArmGroup = new THREE.Group();
@@ -414,7 +414,7 @@ export class ScorpionRig {
 
       const forearmGroup = new THREE.Group();
       markHeroPart(forearmGroup, `scorpion_claw_forearm_${side}`);
-      forearmGroup.position.set(sideSign * 0.64, 0, 0);
+      forearmGroup.position.set(sideSign * 0.58, 0, 0);
       upperArmGroup.add(forearmGroup);
       const foreGeo = buildClawForearmGeometry(sideSign);
       const foreMesh = makeHeroMesh(foreGeo, this.materials.carapace, `scorpion_claw_forearm_mesh_${side}`);
@@ -423,7 +423,7 @@ export class ScorpionRig {
 
       const palmGroup = new THREE.Group();
       markHeroPart(palmGroup, `scorpion_claw_palm_${side}`);
-      palmGroup.position.set(sideSign * 0.66, 0, 0);
+      palmGroup.position.set(sideSign * 0.60, 0, 0);
       forearmGroup.add(palmGroup);
       const palmGeo = buildClawPalmGeometry(sideSign);
       const palmMesh = makeHeroMesh(palmGeo, this.materials.carapace, `scorpion_claw_palm_mesh_${side}`);
@@ -470,7 +470,7 @@ export class ScorpionRig {
 
     const hipZ = [0.44, 0.00, -0.44, -0.90];
     const restFootZ = [1.52, 0.88, 0.18, -0.34];
-    const restFootXMag = [1.92, 2.76, 3.58, 4.28];
+    const restFootXMag = [1.68, 2.34, 2.98, 3.58];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
@@ -1121,14 +1121,14 @@ export class ScorpionRig {
 
       // Broad, flattened, armoured pincers held LOW and FORWARD at body height (Round 6 r6_c9)
       const fold = 1 - c.springSpread;
-      const shoulderYaw = -s * (0.34 + fold * 0.42);
+      const shoulderYaw = -s * (0.42 + fold * 0.42);
       const shoulderLift = s * (0.26 - fold * 0.16 + (c.springLift - 0.24) * 0.22) - this.bodyRoll;
       c.shoulderGroup.rotation.set(-this.bodyPitch * 0.40, shoulderYaw, shoulderLift);
 
-      const elbowYaw = -s * (0.16 + fold * 0.24);
+      const elbowYaw = -s * (0.18 + fold * 0.24);
       c.forearmGroup.rotation.set(0, elbowYaw, s * (0.06 + (c.springLift - 0.24) * 0.10));
 
-      const palmYaw = s * (0.48 - fold * 0.22);
+      const palmYaw = s * (0.46 - fold * 0.22);
       c.palmGroup.rotation.set(0.08, palmYaw, -s * (0.20 - fold * 0.10));
 
       // Long, thick, broad curved toothed movable pincer finger (matching S09 & T-G)

@@ -31,12 +31,12 @@ if "--take" in argv:
 # Synchronized rig dimensions (MUST match src/creatures/scorpion.ts — Round 6 S09/T-G proportions)
 HIP_HEIGHT_M = 0.64
 BODY_PITCH_RAD = 0.08
-FEMUR_LENGTH_M = 2.15
-TIBIA_LENGTH_M = 2.45
+FEMUR_LENGTH_M = 1.98
+TIBIA_LENGTH_M = 2.26
 TAIL_LENGTHS = [0.64, 0.74, 0.84, 0.92, 0.98, 0.62]
 TAIL_RADII = [0.39, 0.37, 0.35, 0.33, 0.31, 0.28]
-CLAW_UPPER_LEN = 0.64
-CLAW_FOREARM_LEN = 0.66
+CLAW_UPPER_LEN = 0.58
+CLAW_FOREARM_LEN = 0.60
 
 # Exact world/layout.json Area 7 flanking plinths relative to SCORPION_FIGHT_POS [0, -3.5, -98.8]:
 PLINTHS_LOCAL = [
@@ -1000,20 +1000,20 @@ def build_posed_preview(col_preview, parts_by_name):
 
     # Claws (S09): broad, flattened, armoured pincers held LOW and FORWARD at body height (clear above Plinth 7 top y=0.70m), reaching wide & open inside the frame!
     for side, s in (("L", -1.0), ("R", 1.0)):
-        sh = make_empty(f"p_sh_{side}", body, (s * 0.64, 0.32, 1.08), (-BODY_PITCH_RAD * 0.4, -s * 0.34, s * 0.26))
+        sh = make_empty(f"p_sh_{side}", body, (s * 0.60, 0.36, 1.08), (-BODY_PITCH_RAD * 0.4, -s * 0.42, s * 0.26))
         attach_mesh(f"scorpion_claw_upper_mesh_{side}", f"p_up_{side}", sh)
-        fo = make_empty(f"p_fo_{side}", sh, (s * CLAW_UPPER_LEN, 0.0, 0.0), (0.0, -s * 0.16, s * 0.06))
+        fo = make_empty(f"p_fo_{side}", sh, (s * CLAW_UPPER_LEN, 0.0, 0.0), (0.0, -s * 0.18, s * 0.06))
         attach_mesh(f"scorpion_claw_forearm_mesh_{side}", f"p_fo_m_{side}", fo)
-        pa = make_empty(f"p_pa_{side}", fo, (s * CLAW_FOREARM_LEN, 0.0, 0.0), (0.08, s * 0.48, -s * 0.20))
+        pa = make_empty(f"p_pa_{side}", fo, (s * CLAW_FOREARM_LEN, 0.0, 0.0), (0.08, s * 0.46, -s * 0.20))
         attach_mesh(f"scorpion_claw_palm_mesh_{side}", f"p_pa_m_{side}", pa)
         mv = make_empty(f"p_mv_{side}", pa, (s * 0.80, -0.11, 0.05), (0.0, 0.0, -s * 0.34))
         attach_mesh(f"scorpion_claw_movable_mesh_{side}", f"p_mv_m_{side}", mv)
 
     # Legs (S09): 4 long, thin, angular armoured legs per side, splayed WIDE with feet planted far out from the body,
-    # knees standing high above the domed back, 100% clear of Plinths 7 & 8!
+    # knees standing high above the domed back, 100% clear of Plinths 7 & 8 and within 7.5 m horizontal span!
     hip_z =       [0.44,  0.00, -0.44, -0.90]
     rest_foot_z = [1.52,  0.88,  0.18, -0.34]
-    rest_foot_x = [1.92,  2.76,  3.58,  4.28]
+    rest_foot_x = [1.68,  2.34,  2.98,  3.58]
     L1, L2 = FEMUR_LENGTH_M, TIBIA_LENGTH_M
     body_rot_inv = Euler((-BODY_PITCH_RAD, 0.0, 0.0), "XYZ").to_matrix()
     for side, s in (("L", -1.0), ("R", 1.0)):
