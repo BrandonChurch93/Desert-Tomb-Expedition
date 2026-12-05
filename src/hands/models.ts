@@ -360,19 +360,19 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // Compact single licking flame body with a few asymmetric tongues (no wide fan, T-A)
+  // Small, yellow-orange, leaning flame matching T-A (never tall or dark red)
   const outerSpecs: Array<[number, number, number, number, number, number, number, number]> = [
     // [radius, height, ox, oz, leanX, leanZ, phase, twist]
-    [0.0215, 0.275, -0.001, 0.000, -0.014, 0.005, 0.0, 1.05],  // coherent central licking body
-    [0.0135, 0.225, -0.007, 0.004, -0.020, 0.007, 1.8, -1.25], // left licking tongue staying inside flame plume
-    [0.0125, 0.205, 0.007, 0.003, -0.005, -0.004, 3.2, 1.30],  // right licking tongue curling inward-up
-    [0.0115, 0.235, 0.002, -0.006, -0.010, -0.007, 4.7, -1.15],// rear licking tongue
+    [0.0205, 0.158, -0.001, 0.000, -0.028, 0.006, 0.0, 0.95],  // coherent central leaning tongue
+    [0.0135, 0.132, -0.007, 0.004, -0.036, 0.008, 1.8, -1.10], // left leaning lick
+    [0.0125, 0.118, 0.007, 0.003, -0.016, -0.004, 3.2, 1.15],  // right lick curling with draft
+    [0.0115, 0.138, 0.002, -0.006, -0.022, -0.006, 4.7, -1.00],// rear lick
   ];
-  // 2 small tight rim licks emerging at the very top of the burning wrap (no wide side fan, T-A)
+  // 2 small tight rim licks emerging at the very top of the burning wrap (T-A)
   const strapTongueSpecs: Array<[number, number, number, number, number, number, number, number, number]> = [
     // [radius, height, ox, yOffset, oz, leanX, leanZ, phase, twist]
-    [0.0085, 0.068, -0.012, -0.024, 0.012, -0.006, 0.005, 0.9, -0.7],
-    [0.0082, 0.066, 0.011, -0.022, 0.011, -0.003, 0.004, 2.5, 0.8],
+    [0.0080, 0.052, -0.012, -0.020, 0.012, -0.010, 0.005, 0.9, -0.7],
+    [0.0078, 0.050, 0.011, -0.018, 0.011, -0.007, 0.004, 2.5, 0.8],
   ];
   const outerTongues = [
     ...outerSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7])),
@@ -473,10 +473,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uColBase: { value: new THREE.Color('#ffda72') },
-      uColMid: { value: new THREE.Color('#f47214') },
-      uColTip: { value: new THREE.Color('#b02804') },
-      uStrength: { value: 0.78 },
+      uColBase: { value: new THREE.Color('#fff4a8') },
+      uColMid: { value: new THREE.Color('#ffaa22') },
+      uColTip: { value: new THREE.Color('#e8680a') },
+      uStrength: { value: 2.25 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -491,11 +491,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   outerFlameMesh.receiveShadow = false;
   flameGroup.add(outerFlameMesh);
 
-  // Luminous yellow-white hot core tongues parting asymmetrically inside the tall flame (ZERO solid white block, T-A)
+  // Luminous bright yellow-white hot core tongues inside the small leaning flame (T-A)
   const coreSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.0145, 0.175, -0.002, 0.000, -0.016, 0.004, 0.3, 0.65],
-    [0.0105, 0.135, -0.010, 0.004, -0.022, 0.006, 2.2, -0.80],
-    [0.0100, 0.125, 0.009, -0.003, 0.014, -0.004, 3.8, 0.85],
+    [0.0135, 0.106, -0.002, 0.000, -0.024, 0.005, 0.3, 0.65],
+    [0.0098, 0.086, -0.009, 0.004, -0.030, 0.007, 2.2, -0.80],
+    [0.0092, 0.080, 0.008, -0.003, -0.012, -0.004, 3.8, 0.85],
   ];
   const coreTongues = coreSpecs.map((s) => createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 10, 10));
   const coreFlameGeo = mergeGeometries(coreTongues);
@@ -507,9 +507,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     uniforms: {
       uTimeS: { value: 0 },
       uColBase: { value: new THREE.Color('#fffff6') },
-      uColMid: { value: new THREE.Color('#ffea8c') },
-      uColTip: { value: new THREE.Color('#ff9224') },
-      uStrength: { value: 1.15 },
+      uColMid: { value: new THREE.Color('#ffee80') },
+      uColTip: { value: new THREE.Color('#ffaa24') },
+      uStrength: { value: 2.85 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
@@ -524,15 +524,15 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Thin curling neutral-ash grey smoke tendrils rising above the flame (never a pale blue smudge, T-A)
+  // Thin curling neutral-ash grey smoke tendrils rising directly from the leaning flame tip (T-A)
   const smokeSpecs: Array<[number, number, number, number, number, number, number, number]> = [
-    [0.0115, 0.165, -0.007, 0.002, -0.016, 0.006, 0.5, 2.3],
-    [0.0090, 0.155, 0.004, -0.003, -0.012, -0.005, 2.4, -2.5],
-    [0.0075, 0.140, -0.003, 0.004, -0.020, 0.003, 4.1, 2.8],
+    [0.0135, 0.155, -0.020, 0.003, -0.034, 0.007, 0.5, 2.2],
+    [0.0105, 0.145, -0.010, -0.003, -0.028, -0.005, 2.4, -2.4],
+    [0.0090, 0.130, -0.016, 0.005, -0.040, 0.004, 4.1, 2.6],
   ];
   const smokeTongues = smokeSpecs.map((s) => {
     const g = createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 10, 14);
-    g.translate(0, 0.175, 0);
+    g.translate(0, 0.095, 0);
     return g;
   });
   const smokeGeo = mergeGeometries(smokeTongues);
@@ -554,10 +554,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
         float wisp2 = 0.5 + 0.5 * cos(p.x * 36.0 - p.y * 26.0 + p.z * 28.0);
         float curl = smoothstep(0.46, 0.90, wisp * 0.58 + wisp2 * 0.42);
         float fade = smoothstep(0.05, 0.28, vH) * (1.0 - smoothstep(0.44, 0.96, vH));
-        float a = edge * curl * fade * 0.072;
+        float a = edge * curl * fade * 0.24;
         if (a < 0.003) discard;
-        // Thin neutral-warm charcoal-ash grey smoke (low luminance so it never reads as a pale blue smudge, T-A)
-        vec3 col = mix(vec3(0.24, 0.22, 0.20), vec3(0.15, 0.14, 0.13), smoothstep(0.0, 0.60, vH));
+        // Thin neutral-warm ash-grey smoke rising from leaning flame tip (T-A)
+        vec3 col = mix(vec3(0.32, 0.30, 0.28), vec3(0.20, 0.19, 0.18), smoothstep(0.0, 0.60, vH));
         gl_FragColor = vec4(col, a);
       }
     `,

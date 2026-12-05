@@ -338,8 +338,9 @@ export async function mountSheetScene(
     pivot.position.set(0.045, 0.088, 0.012);
     pivot.rotation.set(0.03, 0.14, 1.24);
     pivot.add(loadedTorch.root);
-    // Keep flame & smoke rising vertically in world space even as the torch lies at a low angle
+    // Keep flame & smoke rising vertically from the upper side of the resting torch head (T-A)
     pivot.add(procTorch.flameGroup);
+    procTorch.flameGroup.position.set(0.022, 0.258, 0.0);
     procTorch.flameGroup.rotation.z = -1.24;
     procTorch.flameGroup.rotation.x = -0.03;
     scene.add(pivot);
