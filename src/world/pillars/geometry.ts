@@ -449,31 +449,7 @@ export function buildPillarsGeometry(
     });
   }
 
-  // Far door monumental carved frame (4.0 x 6.0 m) + projecting cavetto cornice
-  stoneParts.push({
-    geometry: new THREE.BoxGeometry(
-      PILLARS_FAR_DOOR.frameJambLeft.size[0],
-      PILLARS_FAR_DOOR.frameJambLeft.size[1],
-      PILLARS_FAR_DOOR.frameJambLeft.size[2],
-    ),
-    matrix: makeTransform(
-      PILLARS_FAR_DOOR.frameJambLeft.centre[0],
-      PILLARS_FAR_DOOR.frameJambLeft.centre[1],
-      PILLARS_FAR_DOOR.frameJambLeft.centre[2],
-    ),
-  });
-  stoneParts.push({
-    geometry: new THREE.BoxGeometry(
-      PILLARS_FAR_DOOR.frameJambRight.size[0],
-      PILLARS_FAR_DOOR.frameJambRight.size[1],
-      PILLARS_FAR_DOOR.frameJambRight.size[2],
-    ),
-    matrix: makeTransform(
-      PILLARS_FAR_DOOR.frameJambRight.centre[0],
-      PILLARS_FAR_DOOR.frameJambRight.centre[1],
-      PILLARS_FAR_DOOR.frameJambRight.centre[2],
-    ),
-  });
+  // Far door monumental carved frame lintel + cavetto cornice (left/right jambs are dark 3D stacked stone ashlar blocks below)
   stoneParts.push({
     geometry: new THREE.BoxGeometry(
       PILLARS_FAR_DOOR.frameLintel.size[0],
@@ -538,8 +514,78 @@ export function buildPillarsGeometry(
   }
 
   const stoneworkGeom = mergeGeometryParts(stoneParts);
-  disposables.push(stoneworkGeom);
-  meshes.push(tagMesh(new THREE.Mesh(stoneworkGeom, materials.carvedSandstone), 'pillars_carved_stonework', 'architecture'));
+
+  // Dark weathered 3D stacked stone ashlar jamb blocks lining the Area 4 -> Area 5 far door frame & reveal
+  // Covers both the front jamb surround (x = +/-1.36..2.02, z = -52.75..-53.02) and the inner reveal (z = -54.02..-52.75)
+  const jambParts: GeometryPart[] = [];
+  const jambCourses = 12;
+  const jambMinY = -3.5;
+  const jambCourseH = 4.9 / jambCourses; // ~0.408 m per coarse stone block
+  for (const side of [-1, 1]) {
+    // Dark mortar backing behind the stacked jamb blocks
+    jambParts.push({
+      geometry: new THREE.BoxGeometry(0.60, 6.0, 0.20),
+      matrix: makeTransform(side * 1.70, -0.5, -52.90),
+    });
+    for (let row = 0; row < jambCourses; row++) {
+      const cy = jambMinY + (row + 0.5) * jambCourseH;
+      const stagger = (row & 1) === 0 ? 0.0 : 0.18;
+      // Two staggered dark ashlar blocks spanning the full doorway reveal (z = -54.02 .. -52.75), proud to x = +/-1.36
+      const splitZ = -53.46 + stagger;
+      const segs: ReadonlyArray<[number, number]> = [
+        [-54.02, splitZ - 0.010],
+        [splitZ + 0.010, -52.75],
+      ];
+      for (let s = 0; s < segs.length; s++) {
+        const [z0, z1] = segs[s];
+        const depthZ = z1 - z0;
+        const cz = (z0 + z1) * 0.5;
+        const relief = 0.016 + ((row * 7 + s * 13 + (side > 0 ? 5 : 0)) % 5) * 0.005;
+        const bw = 0.14 + relief;
+        jambParts.push({
+          geometry: new THREE.BoxGeometry(bw, jambCourseH - 0.015, depthZ),
+          matrix: makeTransform(side * (1.425 - relief * 0.5), cy, cz),
+        });
+      }
+      // Front quoin block wrapping the Area-4-facing jamb pilaster (x = +/-1.36..2.02, z = -52.75)
+      const quoinW = (row & 1) === 0 ? 0.64 : 0.58;
+      jambParts.push({
+        geometry: new THREE.BoxGeometry(quoinW, jambCourseH - 0.015, 0.24),
+        matrix: makeTransform(side * (1.36 + quoinW * 0.5), cy, -52.86),
+      });
+    }
+  }
+  const jambGeom = mergeGeometryParts(jambParts);
+  // Combine stoneworkGeom (group 0: carvedSandstone) + jambGeom (group 1: farDoorJambStone) into one BufferGeometry
+  const baseCount = stoneworkGeom.attributes.position.count;
+  const jambCount = jambGeom.attributes.position.count;
+  const combinedPos = new Float32Array((baseCount + jambCount) * 3);
+  const combinedNorm = new Float32Array((baseCount + jambCount) * 3);
+  const combinedUv = new Float32Array((baseCount + jambCount) * 2);
+  combinedPos.set(stoneworkGeom.attributes.position.array as Float32Array, 0);
+  combinedPos.set(jambGeom.attributes.position.array as Float32Array, baseCount * 3);
+  combinedNorm.set(stoneworkGeom.attributes.normal.array as Float32Array, 0);
+  combinedNorm.set(jambGeom.attributes.normal.array as Float32Array, baseCount * 3);
+  combinedUv.set(stoneworkGeom.attributes.uv.array as Float32Array, 0);
+  combinedUv.set(jambGeom.attributes.uv.array as Float32Array, baseCount * 2);
+  stoneworkGeom.dispose();
+  jambGeom.dispose();
+  const combinedStoneGeom = new THREE.BufferGeometry();
+  combinedStoneGeom.setAttribute('position', new THREE.BufferAttribute(combinedPos, 3));
+  combinedStoneGeom.setAttribute('normal', new THREE.BufferAttribute(combinedNorm, 3));
+  combinedStoneGeom.setAttribute('uv', new THREE.BufferAttribute(combinedUv, 2));
+  combinedStoneGeom.addGroup(0, baseCount, 0);
+  combinedStoneGeom.addGroup(baseCount, jambCount, 1);
+  combinedStoneGeom.computeBoundingBox();
+  combinedStoneGeom.computeBoundingSphere();
+  disposables.push(combinedStoneGeom);
+  meshes.push(
+    tagMesh(
+      new THREE.Mesh(combinedStoneGeom, [materials.carvedSandstone, materials.farDoorJambStone]),
+      'pillars_carved_stonework',
+      'architecture',
+    ),
+  );
 
   // -------------------------------------------------------------------------
   // 5. Eight monumental gilded & painted columns

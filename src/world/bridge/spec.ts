@@ -64,6 +64,11 @@ export interface BridgeFireSpec {
 export const BRIDGE_AREA_ID = '5';
 export const BRIDGE_UNIT = 'bridge';
 export const BRIDGE_DEFAULT_SEED = 505;
+/**
+ * How far the two gilded far-door leaves stand open:
+ * 0 = shut (matching S06), 1 = swung back against the doorway jambs (world default so the walk is untouched).
+ */
+export const BRIDGE_FAR_DOOR_OPEN_DEFAULT = 1;
 
 export const BRIDGE_BOUNDS = {
   min: [-2.75, -15.5, -65.0] as const,

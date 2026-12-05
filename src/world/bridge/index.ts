@@ -18,6 +18,7 @@ import {
   BRIDGE_BUDGET,
   BRIDGE_DECK_SPEC,
   BRIDGE_DEFAULT_SEED,
+  BRIDGE_FAR_DOOR_OPEN_DEFAULT,
   BRIDGE_FIRES,
   BRIDGE_LIGHTING,
   BRIDGE_PLANKS,
@@ -74,6 +75,8 @@ export interface BridgeUnitResult {
   readonly dispose: () => void;
   readonly getBudgetStats: () => BridgeBudgetStats;
   readonly setFiresLit: (litFlags: readonly boolean[], timeS?: number) => void;
+  /** Sets how far the two gilded far-door leaves stand open: 0 = shut (S06), 1 = swung back against the jambs. */
+  readonly setFarDoorOpen: (open01: number) => void;
   /**
    * Settles once the Blender-made parts (public/assets/bridge_keyroom) are on: true if they were put on,
    * false if the unit stays as built in code (no window, a failed fetch, a missing node).
@@ -119,6 +122,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   }
   group.add(geom.pullChainGroup);
   group.add(geom.deckGroup);
+  group.add(geom.farDoorLeftPivot, geom.farDoorRightPivot);
   for (const rig of geom.bladeRigs) {
     group.add(rig.pivotGroup);
   }
@@ -441,6 +445,22 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   };
 
   let lastTimeS = 0;
+  let farDoorOpen01 = BRIDGE_FAR_DOOR_OPEN_DEFAULT;
+
+  const applyFarDoor = (): void => {
+    const override = (globalThis as { __DTE_BRIDGE_FAR_DOOR_OPEN__?: number })
+      .__DTE_BRIDGE_FAR_DOOR_OPEN__;
+    const open = typeof override === 'number' ? Math.max(0, Math.min(1, override)) : farDoorOpen01;
+    // 0 = shut flush across doorway (S06); 1 = swung ~102 deg back into the keyroom doorway reveal against the jambs
+    const angle = open * 1.78;
+    geom.farDoorLeftPivot.rotation.y = angle;
+    geom.farDoorRightPivot.rotation.y = -angle;
+  };
+
+  const setFarDoorOpen = (open01: number): void => {
+    farDoorOpen01 = Math.max(0, Math.min(1, open01));
+    applyFarDoor();
+  };
 
   const update = (t: number): void => {
     lastTimeS = t;
@@ -449,6 +469,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     }
     applyFires(t);
     applyDustMotes(t);
+    applyFarDoor();
     keepClay();
   };
 
@@ -523,94 +544,22 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               sp.mesh.geometry = sp.geometry;
               sp.mesh.material = sp.material;
             }
-            // Tune Blender chasm shell (walls & ledges) to cool weathered grey-buff stone with
-            // vertical abyss darkening below y = -3.6 so the pit drops into pitch black as in S06
-            const seenBkMats = new Set<THREE.Material>();
+            // Keep our Round 7 3D stepped small-course sandstone walls, pit masonry, ledges, and far wall visible
+            // instead of bk_bridge_shell's smooth grey walls and flat black pit liner
             const shellNode = group.getObjectByName('bk_bridge_shell');
-            if (shellNode) {
-              shellNode.traverse((o) => {
-                const mesh = o as THREE.Mesh;
-                if (!mesh.isMesh) return;
-                // Apply vertical pit-abyss + near-corner darkening vertex colors on a cloned shell geometry
-                if (mesh.geometry) {
-                  const g = mesh.geometry.clone();
-                  extraDisposables.push(g);
-                  const pos = g.getAttribute('position');
-                  if (pos) {
-                    const colors = new Float32Array(pos.count * 3);
-                    const existing = g.getAttribute('color');
-                    for (let i = 0; i < pos.count; i++) {
-                      const vy = pos.getY(i);
-                      const vz = pos.getZ(i);
-                      // Shaft walls descend gradually into the dark (y = -3.50 down to -7.50)
-                      const pitFactor =
-                        vy >= -3.50
-                          ? 1.0
-                          : vy <= -7.50
-                            ? 0.04
-                            : 0.04 + 0.96 * Math.pow((vy - -7.50) / 4.0, 1.75);
-                      // Upper walls fall off cleanly to dark toward the ceiling (y > 0.45, matching S06)
-                      const topFactor =
-                        vy <= 0.45
-                          ? 1.0
-                          : vy >= 4.20
-                            ? 0.40
-                            : 0.40 + 0.60 * Math.pow((4.20 - vy) / 3.75, 1.35);
-                      // Subtle soot falling toward the shaft along lower wall courses (y in [-3.9, -2.5])
-                      const sootBand =
-                        vy < -2.5 && vy > -4.2 ? 1.0 - 0.18 * Math.exp(-Math.pow((vy + 3.45) / 0.55, 2)) : 1.0;
-                      // Near-threshold shadow falloff (z > -57.5) so side walls frame the warm firelit centre in shadow
-                      const nearFactor =
-                        vz <= -58.0
-                          ? 1.0
-                          : vz >= -54.0
-                            ? 0.58
-                            : 0.58 + 0.42 * ((-54.0 - vz) / 4.0);
-                      const f = pitFactor * topFactor * sootBand * nearFactor;
-                      const rawR = existing ? existing.getX(i) : 1.0;
-                      const rawG = existing ? existing.getY(i) : 1.0;
-                      const rawB = existing ? existing.getZ(i) : 1.0;
-                      // Lift baked-black upper shaft vertices so stone courses descend gradually into the dark (not black at once)
-                      const floorLift = vy < -3.45 && vy > -8.50 ? 0.72 : 0.0;
-                      colors[i * 3] = Math.max(rawR, floorLift) * f;
-                      colors[i * 3 + 1] = Math.max(rawG, floorLift) * f;
-                      colors[i * 3 + 2] = Math.max(rawB, floorLift) * f;
-                    }
-                    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-                  }
-                  mesh.geometry = g;
-                }
-                const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-                for (const rawMat of mats) {
-                  if (!(rawMat instanceof THREE.MeshStandardMaterial) || seenBkMats.has(rawMat)) continue;
-                  seenBkMats.add(rawMat);
-                  const mat = rawMat.clone();
-                  mat.envMap = envMap;
-                  const baseIntensity = 0.05;
-                  mat.envMapIntensity = baseIntensity * lastFireFactor;
-                  // Neutral dusty limestone blocks of unequal size & tone with worn joints (glows warm from bowls, neutral in shadow)
-                  mat.map = materials.chasmWall.map;
-                  mat.normalMap = null;
-                  mat.bumpMap = materials.chasmWall.bumpMap;
-                  mat.bumpScale = 0.18;
-                  mat.roughnessMap = materials.chasmWall.roughnessMap;
-                  mat.color.setHex(0xbab8b4);
-                  mat.roughness = 0.91;
-                  mat.vertexColors = true;
-                  mat.needsUpdate = true;
-                  if (Array.isArray(mesh.material)) {
-                    const idx = mesh.material.indexOf(rawMat);
-                    if (idx >= 0) mesh.material[idx] = mat;
-                  } else {
-                    mesh.material = mat;
-                  }
-                  bkEnvEntries.push({ mat, baseIntensity });
-                }
-              });
+            if (shellNode) shellNode.visible = false;
+            for (const keepName of [
+              'bridge_chasm_walls',
+              'bridge_shaft_void',
+              'bridge_ledges_stone',
+              'bridge_far_wall_stone',
+              'bridge_ceiling_stone',
+              'bridge_cobwebs',
+            ]) {
+              const m = geom.allMeshes.find((x) => x.name === keepName);
+              if (m) m.visible = true;
             }
-            // Restore subtle lower-corner thread cobwebs (visible in S06)
-            const cobwebMesh = geom.allMeshes.find((m) => m.name === 'bridge_cobwebs');
-            if (cobwebMesh) cobwebMesh.visible = true;
+            applyFarDoor();
             keepClay();
             return true;
           })
@@ -647,6 +596,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     dispose,
     getBudgetStats: () => budgetStats,
     setFiresLit,
+    setFarDoorOpen,
   };
 }
 
@@ -657,6 +607,7 @@ export {
   BRIDGE_BUDGET,
   BRIDGE_DECK_SPEC,
   BRIDGE_DEFAULT_SEED,
+  BRIDGE_FAR_DOOR_OPEN_DEFAULT,
   BRIDGE_FIRES,
   BRIDGE_PLANKS,
   BRIDGE_S06_FIRES_LIT,

@@ -10,6 +10,7 @@ export interface PillarsMaterials {
   readonly sandstoneFloor: THREE.MeshStandardMaterial;
   readonly sandstoneWallRelief: THREE.MeshStandardMaterial;
   readonly carvedSandstone: THREE.MeshStandardMaterial;
+  readonly farDoorJambStone: THREE.MeshStandardMaterial;
   readonly ceilingStone: THREE.MeshStandardMaterial;
   readonly gildedColumn: THREE.MeshStandardMaterial;
   readonly sunSealGold: THREE.MeshStandardMaterial;
@@ -57,6 +58,18 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     color: 0xa69072,
     roughness: 0.88,
     metalness: 0.03,
+  });
+
+  // Dark weathered stone blocks lining the far door reveal jambs (framed at the edges of bridge.test, matching S06)
+  const farDoorJambStone = new THREE.MeshStandardMaterial({
+    name: 'pillars_far_door_jamb_stone',
+    map: atlas.sandstoneFloor.map,
+    roughnessMap: atlas.sandstoneFloor.roughnessMap,
+    bumpMap: atlas.sandstoneFloor.bumpMap,
+    bumpScale: 0.055,
+    color: 0x524a40,
+    roughness: 0.92,
+    metalness: 0.02,
   });
 
   const ceilingStone = new THREE.MeshStandardMaterial({
@@ -199,6 +212,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     sandstoneFloor,
     sandstoneWallRelief,
     carvedSandstone,
+    farDoorJambStone,
     ceilingStone,
     gildedColumn,
     sunSealGold,
@@ -219,6 +233,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     sandstoneFloor,
     sandstoneWallRelief,
     carvedSandstone,
+    farDoorJambStone,
     ceilingStone,
     gildedColumn,
     sunSealGold,
