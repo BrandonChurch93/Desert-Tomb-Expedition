@@ -941,7 +941,7 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
       // round 26A (the lead's note of 04:32): the ground between the stars a dim navy near grey, as LOOK's; the stars
       // keep their own gold (their colour is not taken out, only held under the fires); one gentle fall down the hall
       float gcStar = smoothstep( 0.07, 0.3, gcL );
-      vec3 gcNavy = mix( mix( vec3( gcL ), outgoingLight, 0.2 ) * vec3( 1.0, 0.92, 0.94 ) * 2.0, outgoingLight * vec3( 0.57, 0.34, 0.16 ), gcStar ) * ( 0.3 + 0.7 * smoothstep( -89.0, -76.0, vGalleryCeil.z ) );
+      vec3 gcNavy = mix( mix( vec3( gcL ), outgoingLight, 0.2 ) * vec3( 1.0, 0.92, 0.94 ) * 2.0, outgoingLight * vec3( 0.45, 0.26, 0.12 ), gcStar ) * ( 0.3 + 0.7 * smoothstep( -89.0, -76.0, vGalleryCeil.z ) );
       outgoingLight = mix( gcNavy, outgoingLight, gcSide );
     }`,
     { uBounce: uniforms.uBounce, uUpTorch: uniforms.uPoolTorch },
@@ -1245,24 +1245,26 @@ const WEB_FRAG = /* glsl */ `
     float line = 0.05 + 0.5 * sag * ( 0.75 + 0.25 * gHash( vec2( seed, 3.0 ) ) ) + 0.04 * ( gNoise( vec2( u * 8.0 + seed, 2.0 ) ) - 0.5 )
       + 0.08 * ( u - 0.5 ) * ( gHash( vec2( seed, 6.0 ) ) - 0.3 );
     float d = v - line;
-    float depth = 0.13 + 0.2 * gNoise( vec2( u * 3.1 + seed, 7.0 ) ) + 0.2 * ( 1.0 - sag );
+    float depth = 0.2 + 0.22 * gNoise( vec2( u * 3.1 + seed, 7.0 ) ) + 0.25 * ( 1.0 - sag );
     float fringe = 0.1 * gNoise( vec2( u * 41.0 + seed, 1.0 ) ) + 0.04 * gNoise( vec2( u * 120.0, seed ) );
     float body = smoothstep( - 0.012, 0.02, d ) * ( 1.0 - smoothstep( depth - 0.12, depth, d + fringe ) );
     float t = clamp( d / max( depth, 0.05 ), 0.0, 1.0 );
     float holes = smoothstep( 0.3 + 0.24 * t, 0.5 + 0.24 * t, gFbm( vec2( u * 15.0 + seed * 3.0, v * 9.0 + seed ) ) + 0.1 );
-    float fibre = 0.4 + 0.6 * gNoise( vec2( u * 150.0 + seed, v * 9.0 ) );
+    float fibre = 0.55 + 0.45 * gNoise( vec2( u * 150.0 + seed, v * 9.0 ) );
     float weave = 0.75 + 0.25 * gNoise( vec2( u * 30.0, v * 60.0 + seed ) );
     float fold = 0.65 + 0.35 * gNoise( vec2( u * 13.0 + seed * 5.0, v * 2.0 ) );
+    // lace: the sheet is a net of old thread, more hole than thread
+    float lace = smoothstep( 0.34, 0.52, gFbm( vec2( u * 34.0 + seed, v * 26.0 + seed ) ) + 0.1 );
     float hem = exp( - pow( d / 0.016, 2.0 ) ) * smoothstep( 0.3, 0.5, gNoise( vec2( u * 7.0 + seed, 9.0 ) ) + 0.15 );
     float gap = smoothstep( 0.1, 0.3, gNoise( vec2( u * 2.6 + seed * 1.7, seed ) ) );
-    return ( 0.62 * body * holes * fibre * weave * fold * ( 1.0 - 0.45 * t ) + 0.1 * hem ) * gap * smoothstep( 0.0, 0.03, u ) * smoothstep( 1.0, 0.97, u )
+    return ( 0.9 * body * holes * ( 0.3 + 0.7 * lace ) * fibre * weave * fold * ( 1.0 - 0.4 * t ) + 0.1 * hem ) * gap * smoothstep( 0.0, 0.03, u ) * smoothstep( 1.0, 0.97, u )
       * ( 1.0 - smoothstep( 0.9, 0.99, v ) );
   }
   void main() {
     float a = 0.0;
     float seed = floor( vWorld.z * 0.31 ) + step( 0.0, vWorld.x ) * 17.0;
     if ( vKind > 3.5 ) {
-      a = 0.8 * gFestoon( vUv.x, 1.0 - vUv.y, seed );
+      a = gFestoon( vUv.x, 1.0 - vUv.y, seed );
     } else if ( vKind > 1.5 ) {
       a = mix( 0.74, 0.5, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
     } else if ( vKind < 0.5 ) {
@@ -1337,7 +1339,7 @@ const WEB_FRAG = /* glsl */ `
     // the threads themselves catch the fire; the film between them stays dim
     // old cloth thick with dust is paler and greyer than a thread that catches the flame
     // round 23A note: fine grey threads, hardly lit (no white strips)
-    gl_FragColor = vec4( mix( uColor, mix( mix( vec3( 0.3, 0.28, 0.25 ), vec3( 0.5, 0.39, 0.26 ), smoothstep( 0.35, 0.8, a ) ), vec3( 0.62, 0.55, 0.45 ), step( 3.5, vKind ) ), gwCloth ) * a * ( 0.9 + 0.2 * a ) * mix( 1.0, 1.05, gwCloth ), a );
+    gl_FragColor = vec4( mix( uColor, mix( mix( vec3( 0.3, 0.28, 0.25 ), vec3( 0.5, 0.39, 0.26 ), smoothstep( 0.35, 0.8, a ) ), vec3( 0.4, 0.37, 0.32 ), step( 3.5, vKind ) ), gwCloth ) * a * ( 0.9 + 0.2 * a ) * mix( 1.0, 1.05, gwCloth ), a );
   }
 `;
 
