@@ -11,6 +11,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
+from scipy import sparse
+from scipy.sparse import csgraph
 from k1lib import load_glb, save_glb, weld, components, occupancy, raster, waves, rgbm_decode, rgbm_encode
 
 Image.MAX_IMAGE_PIXELS = None
@@ -24,7 +26,7 @@ GOLD_TINT = (0.93, 0.975, 0.80)        # nearer yellow: at gallery.look the gold
 ROBE_GOLD_DEEPER = (0.97, 0.93, 0.77)   # the robe's gold bands, a little deeper than the body's gold (they stood cream under the fire in gallery.test)
 BODY_EVEN, PATCH_DARK = 0.30, 0.0          # round 12: how much of the old map's own change of tone is kept; how brown the slow tarnish patches go (0.14 before)
 WEAR_BRIGHT, RECESS_DARK = 0.13, 0.68      # round 11: the high points rubbed brighter; how brown the recesses go
-SCRATCH_SETS, SCRATCH_PITCH, SCRATCH_TONE, SCRATCH_ROUGH = 7, 0.0045, 0.008, 0.008   # fine scratches: directions, metres between lines, their tone and their roughness
+SCRATCH_SETS, SCRATCH_PITCH, SCRATCH_TONE, SCRATCH_ROUGH = 7, 0.0045, 0.022, 0.030   # fine scratches: directions, metres between lines, their tone and their roughness
 GOLD_ROUGH_ADD8 = -14                  # the planes that face the fire take a brighter light
 LAPIS_METAL8 = 225                   # the stone answers the fire in its own blue: as plain paint its sheen was the fire's orange, as strong as its blue, and the robe read violet
 FACE_CREASE_CAP = 0.30               # the face's creases: brown, never black
@@ -42,14 +44,18 @@ BROW_LINE, EYE_EDGE = 0.22, 0.72    # round 11: how brown the cut under the brow
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
 COLLAR_GRAIN = 0.13
+INLAY_ROUND, INLAY_JOINT, INLAY_TONE, INLAY_GRAIN, INLAY_JOINT_DARK = 132, 0.14, 0.16, 0.10, 0.34   # round 16: the collar's small stones: how many round the neck, a joint's half width (of a stone), each stone's own tone, its grain, how dark a joint
 # round 15 (T-D: a deep polished gold: clear soft reflections, a darker bronze shade in the hollows, fine pits; no brush streaks or smudges)
-HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.28, 0.04   # metres off the skin where other skin is looked for, within what radius; how bronze a hollow goes; how much rougher
+HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.40, 0.05   # metres off the skin where other skin is looked for, within what radius; how bronze a hollow goes; how much rougher
 BRONZE_SRGB8 = (96.0, 56.0, 22.0)
-PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.030, 0.0042, 0.00050, 0.12, 0.12, 0.4   # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
-HOLLOW_AO, COLLAR_GOLD_ROUGH_ADD8 = 0.22, 40       # how much less of the hall's even light a hollow takes; the collar's thin gold lines a little rougher than the body's gold (polished, they mirrored the dark hall and stood as brown lines; T-D's are bright)
+PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.026, 0.0042, 0.00080, 0.20, 0.14, 0.4   # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
+HOLLOW_AO, COLLAR_GOLD_ROUGH_ADD8 = 0.30, 40       # how much less of the hall's even light a hollow takes; the collar's thin gold lines a little rougher than the body's gold (polished, they mirrored the dark hall and stood as brown lines; T-D's are bright)
 COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (78, 106, 212), (146, 112, 118), (106, 188, 236)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
 HEAD_EVEN, HEAD_FLAT = 0.25, 0.92          # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
 HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.050, 1.0   # round 14: metres, share
+IRIS_RING = 0.55                       # round 16: how dark the iris's cut outline is laid
+HEAD_CHART_BEHIND = 0.35               # round 16: metres behind the head's middle from where the chart is seen
+HEAD_CHART_REACH = 2.0                 # round 16: radians from straight ahead: islands whose middle lies within it join the head's one chart of baked light
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
 EYE_BALL_BACK = 0.012                 # metres behind an eye's middle where its ball's centre is taken: the lid's normals are a ball's, the iris' hollow is not shaded
 HAMMER_PITCH, HAMMER_R, HAMMER_DEPTH = 0.019, 0.0135, 0.00040   # metres: the hammer's blows on the gold: how far apart, a dish's radius, its depth (T-D's gold is hammered and worn)
@@ -107,6 +113,52 @@ while len(cells) < NLV + 8:
     o[y:y + h, x:x + w] = True
 cells = cells[:NLV + 8]
 log['leaf_light_cells'] = len(cells)
+
+# ---- round 16 (T-D: a young smooth face; his: hard planes on the cheeks): the head's baked light lay on the light sheets in 196 small islands for the
+# face's front alone, 14.5 mm to the texel, a triangle 0.13 of a texel: every texel lay on an island's edge and held light of some other place, and the
+# cheeks, the nose's sides and the jaw stood in saw-toothed patches. The head's islands are laid as ONE chart on an empty place of the sheets (by the
+# direction from the head's middle, flattened about its front), and their light is laid there anew from the old sheets, evened over the skin.
+_P = gold['POSITION'].astype(np.float64)
+_I = gold['I']
+_bt, _cz = float(g['band_top']), float(g['cz'])
+_t = _P[_I]
+_hl = (_t[:, :, 1].min(1) > _bt - 0.40) & (_t[:, :, 1].max(1) < _bt - 0.02) & (np.abs(_t[:, :, 2] - _cz).max(1) < 0.25)
+_lab = csgraph.connected_components(sparse.coo_matrix((np.ones(len(_I) * 3), (np.concatenate([_I[:, 0], _I[:, 1], _I[:, 2]]), np.concatenate([_I[:, 1], _I[:, 2], _I[:, 0]]))), shape=(len(_P), len(_P))), directed=False)[1]
+_tl = _lab[_I[:, 0]]
+_C = np.array([_P[np.unique(_I[_hl])][:, 0].mean(), _bt - 0.21, _cz])
+_d = _P - (_C - np.array([HEAD_CHART_BEHIND, 0, 0]))            # seen from a point behind the head: every side of the head lies within a right angle of straight ahead, and no fold of the chart falls on the skin
+_d /= np.maximum(np.linalg.norm(_d, axis=1, keepdims=True), 1e-9)
+_th, _ph = np.arccos(np.clip(_d[:, 0], -1, 1)), np.arctan2(_d[:, 1], _d[:, 2])
+_n_in, _n_all = np.bincount(_tl[_hl], minlength=_lab.max() + 1), np.bincount(_tl, minlength=_lab.max() + 1)
+_thmax = np.zeros(_lab.max() + 1)
+np.maximum.at(_thmax, _lab, _th)
+_sumd = np.zeros((_lab.max() + 1, 3))
+np.add.at(_sumd, _lab, _d)
+_thc = np.arccos(np.clip(_sumd[:, 0] / np.maximum(np.linalg.norm(_sumd, axis=1), 1e-9), -1, 1))
+_ok = (_n_in > 0) & (_n_in >= 0.6 * _n_all) & (_thc < HEAD_CHART_REACH) & (_thmax < 2.9)
+head_chart_t = _ok[_tl]
+head_chart_front_t = head_chart_t & (_t[:, :, 0].mean(1) > _C[0] - 0.08)      # the chart's light is laid by what is seen: the face, the sides, the ears (the back of the head lies under them on the chart and takes their light)
+_cv = np.unique(_I[head_chart_t])
+_uv = np.stack([_th * np.cos(_ph), _th * np.sin(_ph)], 1)
+_lo, _hi = _uv[_cv].min(0), _uv[_cv].max(0)
+o = ndi.binary_dilation(occupancy(prims, 'TEXCOORD_1', LRES, skip={0: head_chart_t}), iterations=2)     # the sheets' ground without the head's old islands, with only the cells the leaves, the discs and the fists took
+for _x, _y in cells:
+    o[max(_y - 2, 0):_y + CH + 2, max(_x - 2, 0):_x + CW + 2] = True
+_o2 = o.copy()
+for _ in range(12):                                            # the largest empty place that is not a thin strip
+    HCX, HCY, HCW, HCH = empty_rect(_o2)
+    if min(HCW, HCH) >= 44:
+        break
+    _o2[HCY:HCY + HCH, HCX:HCX + HCW] = True
+assert max(HCW, HCH) >= 120 and min(HCW, HCH) >= 44, 'no room on the light sheets for the head\'s chart'
+o[HCY:HCY + HCH, HCX:HCX + HCW] = True
+head_chart_v, head_chart_P = _cv, _P[_cv]
+head_chart_old_px = np.clip((gold['TEXCOORD_1'][_cv] * LRES).astype(int), 0, LRES - 1)
+if HCH > HCW:                                                  # a tall place: the chart lies on its side
+    _uv, _lo, _hi = _uv[:, ::-1], _lo[::-1], _hi[::-1]
+gold['TEXCOORD_1'][_cv] = np.stack([(HCX + 3 + (_uv[_cv, 0] - _lo[0]) / (_hi[0] - _lo[0]) * (HCW - 6)) / LRES, (HCY + 3 + (_uv[_cv, 1] - _lo[1]) / (_hi[1] - _lo[1]) * (HCH - 6)) / LRES], 1).astype(gold['TEXCOORD_1'].dtype)
+log['head_light_chart'] = {'triangles': int(head_chart_t.sum()), 'of_head_triangles': int(_hl.sum()), 'head_triangles_left_on_old_islands': int((_hl & ~head_chart_t).sum()), 'islands_joined': int(_ok.sum()), 'vertices': int(len(_cv)), 'rect_texels_x_y_w_h': [int(HCX), int(HCY), int(HCW), int(HCH)], 'metres_per_texel_about': [float(0.2 * (_hi[0] - _lo[0]) / (HCW - 6)), float(0.2 * (_hi[1] - _lo[1]) / (HCH - 6))]}
+print('head light chart', log['head_light_chart'])
 
 Luvw, Lid = g['Luvw'], g['Lid']
 lu, lt, lprof = Luvw[:, 0], Luvw[:, 1], Luvw[:, 2]
@@ -273,6 +325,15 @@ alb[rows[paint_t], cols[paint_t]] = np.median(alb[rows[metal], cols[metal]], 0).
 orm[rows[paint_t], cols[paint_t]] = np.median(orm[rows[metal], cols[metal]], 0).astype(np.uint8)
 nrm[rows[paint_t], cols[paint_t]] = (128, 128, 255)
 metal = metal | paint_t
+# round 16 (T-D: a smooth neck; his: thick and knotted with lumps, dark): the neck's texels kept the old map's paint (not metal, in patches), its
+# occlusion (0.4 of the cheek's) and its relief. The neck is the head's gold: metal, even, with the head's own occlusion.
+neck_t = (Pg[:, 1] > float(g['band_top']) - 0.53) & (Pg[:, 1] <= float(g['band_top']) - 0.38) & (np.abs(Pg[:, 2] - float(g['cz'])) < 0.22)
+paint_n = neck_t & ~metal
+log['neck'] = {'texels': int(neck_t.sum()), 'painted_texels_made_gold': int(paint_n.sum()), 'occlusion8_before_mean': float(orm[rows[neck_t], cols[neck_t], 0].mean()), 'metal8_before_std': float(orm[rows[neck_t], cols[neck_t], 2].std())}
+alb[rows[paint_n], cols[paint_n]] = np.median(alb[rows[metal], cols[metal]], 0).astype(np.uint8)
+orm[rows[paint_n], cols[paint_n]] = np.median(orm[rows[metal], cols[metal]], 0).astype(np.uint8)
+nrm[rows[neck_t], cols[neck_t]] = (128, 128, 255)
+metal = metal | paint_n
 arm_w = np.clip((np.abs(Pg[:, 2] - float(g['cz'])) - 0.31) / 0.05, 0, 1) * np.clip((-0.30 - Pg[:, 1]) / 0.12, 0, 1) * np.clip((Pg[:, 1] + 1.20) / 0.10, 0, 1)     # round 13: the upper arms, where the old map is drawn out lengthwise as streaks
 c = c * (1 - 0.7 * arm_w)
 cp, cn = np.clip(c, 0, 1), np.clip(-c, 0, 1)
@@ -374,6 +435,8 @@ nrm[rows[metal], cols[metal]] = np.clip(nb2[metal] * 127.5 + 127.5, 0, 255).asty
 a_new *= (1 - PIT_DARK * p0 * np.where(head_t, PIT_ON_FACE, 1.0))[:, None]
 o_new[:, 1] += 255 * (PIT_ROUGH * p0 + HOLLOW_ROUGH * hollow)
 o_new[:, 0] *= 1 - HOLLOW_AO * hollow
+o_new[neck_t, 0] = (232 - 70 * cp[neck_t]) * (1 - HOLLOW_AO * hollow[neck_t])
+o_new[neck_t, 2] = np.median(o[metal, 2])
 log['pits'] = {'pits': int(len(pits_at)), 'cell_m': PIT_CELL, 'radius_m': PIT_R, 'depth_m': PIT_DEPTH}
 log['hammer'] = {'blows': int(len(blows)), 'pitch_m': HAMMER_PITCH, 'dish_radius_m': HAMMER_R, 'depth_m': HAMMER_DEPTH, 'on_face': HAMMER_ON_FACE, 'steepest_deg': float(np.degrees(np.arctan(2 * HAMMER_DEPTH / HAMMER_R)))}
 # round 11: the brow's cut line reads dark from far off (T-D: a cut brow line)
@@ -445,6 +508,8 @@ for sgn in (-1, 1):
         c_ = c_ * (1 - w_pl[:, None]) + np.array(EYE_PALE_SRGB8)[None] * w_pl[:, None]
         c_ = c_ * (1 - w_ir[:, None]) + np.array(IRIS_SRGB8)[None] * w_ir[:, None]
         c_ = c_ * (1 - 0.62 * w_pu[:, None])
+        w_rg = IRIS_RING * under * np.exp(-0.5 * ((r_ir - 1.0) / 0.22) ** 2)      # round 16 (T-D: a carved iris): the iris's cut outline
+        c_ = c_ * (1 - w_rg[:, None]) + brown[None] * 0.40 * w_rg[:, None]
         w_ln = np.exp(-0.5 * ((vy_ - LID_AT) / 0.09) ** 2) * LID_EDGE_LINE
         we = np.clip((el_ - 0.76) / 0.24, 0, 1) ** 1.4 * EYE_EDGE
         w_d = np.clip(np.maximum(w_ln, we), 0, 1)
@@ -454,6 +519,7 @@ for sgn in (-1, 1):
         o_[:, 1] = o_[:, 1] * (1 - w_pl) + EYE_ROUGH8 * w_pl
         o_[:, 2] = o_[:, 2] * (1 - w_pl) + EYE_METAL8 * w_pl
         o_[:, 1] = o_[:, 1] * (1 - w_ir) + IRIS_ROUGH8 * w_ir
+        o_[:, 0] *= 1 - 0.5 * w_rg
         orm[er[me], ec[me]] = np.clip(o_, 0, 255).astype(np.uint8)
         log['eyes_paint'].append({'side': int(sgn), 'middle_y_z': [float(yc_), float(zc_)], 'half_height_m': float(hh_), 'half_width_m': float(hw_), 'iris_texels': int((w_ir > 0.5).sum()), 'lid_line_texels': int((w_ln > 0.4).sum())})
 log['eye_ball_triangles'] = int(ball_t.sum())
@@ -590,8 +656,15 @@ bare_log = []
 # the face's baked light: the mouth's and the eyes' corners were baked near black; no texel of the head falls far under the light around it
 hl_t = ((gold['POSITION'][gold['I']][:, :, 1].min(1) > float(g['band_top']) - 0.40) & (gold['POSITION'][gold['I']][:, :, 1].max(1) < float(g['band_top']) - 0.02)
         & (np.abs(gold['POSITION'][gold['I']][:, :, 2] - float(g['cz'])).max(1) < 0.25))
-others_h = occupancy(prims, 'TEXCOORD_1', LRES, skip={0: hl_t})
-hr, hc, hP, _ = raster(gold['TEXCOORD_1'], gold['I'][hl_t], gold['POSITION'].astype(np.float32), LRES, expand=1.5, blocked=others_h)     # slivers thinner than a texel too (the specks at the eye's and the mouth's corner)
+hl_t = head_chart_front_t                                           # round 16: the head's one chart (the head's few triangles left on old islands keep their old light)
+others_h = occupancy(prims, 'TEXCOORD_1', LRES, skip={0: head_chart_t})
+hr, hc, hP, _ = raster(gold['TEXCOORD_1'], gold['I'][hl_t], gold['POSITION'].astype(np.float32), LRES, expand=1.5, blocked=others_h)
+hv_d, hv_nb = cKDTree(head_chart_P).query(hP.astype(np.float64), k=24)        # each texel of the chart takes the old sheets' light at the skin's own points near it
+hv_w = np.exp(-0.5 * (hv_d / 0.035) ** 2) + 1e-9
+hv_w /= hv_w.sum(1, keepdims=True)
+_hm = np.zeros((HCH, HCW), bool)
+_hm[np.clip(hr - HCY, 0, HCH - 1), np.clip(hc - HCX, 0, HCW - 1)] = True
+_hfill = ndi.distance_transform_edt(~_hm, return_distances=False, return_indices=True)     # slivers thinner than a texel too (the specks at the eye's and the mouth's corner)
 # the eyes: each ball held a dark disc in its baked light (the old painted iris stood in a hollow); one even light over each closed lid
 eye = prims[5]
 others_e = occupancy(prims, 'TEXCOORD_1', LRES, skip={5: np.ones(len(eye['I']), bool)})
@@ -668,7 +741,16 @@ for k_, tm_ in col_parts[1:]:                                     # texels (writ
         if own_band:
             stone = COLLAR15_LAPIS if stone == COLLAR_LAPIS else (COLLAR15_RED if stone == COLLAR_RED else COLLAR15_TURQ)
         sp = 1.6 * waves(v_[:, :3].astype(np.float64), 71, n=16, lo=0.004, hi=0.014) + COLLAR_GRAIN / 0.12 * 1.3 * waves(v_[:, :3].astype(np.float64), 73, n=24, lo=0.0060, hi=0.0110)   # round 14 (T-D: a fine grained inlay): grains 3 to 6 mm across, by each texel's place (texel by texel, and finer than the sheet's texels, it drew as streaks where the sheet is stretched)
-        coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(np.array(stone)[None] * (1 + (0.035 * waves(v_[:, :3].astype(np.float64), 75, n=12, lo=0.012, hi=0.030) if own_band else 0.12 * sp))[:, None], 0, 255).astype(np.uint8), (235, COLLAR_STONE_ROUGH8, 0)))
+        if own_band:
+            # round 16 (T-D: fine rows of inlay; his: flat bands of paint): each band is set with small stones side by side round the neck, each
+            # of its own tone, with a thin dark joint between and a fine grain in the stone
+            Pc_ = v_[:, :3].astype(np.float64)
+            t_in = np.arctan2(Pc_[:, 2] - float(g['cz']), Pc_[:, 0] - (_C[0] - 0.03)) / (2 * np.pi) * INLAY_ROUND + 0.37 * (len(coll_jobs) + 1)
+            cell_in, f_in = np.floor(t_in), t_in - np.floor(t_in)
+            h_in = 2 * np.modf(np.abs(np.sin(cell_in * 12.9898 + 78.233 * (len(coll_jobs) + 1)) * 43758.5453))[0] - 1
+            j_in = np.clip(1 - np.minimum(f_in, 1 - f_in) / INLAY_JOINT, 0, 1)
+            tone_in = 1 + INLAY_TONE * h_in + INLAY_GRAIN * sp - INLAY_JOINT_DARK * j_in
+        coll_jobs.append((r_, c2_, np.asarray(ex_, bool), np.clip(np.array(stone)[None] * (tone_in if own_band else 1 + 0.12 * sp)[:, None], 0, 255).astype(np.uint8), (235, COLLAR_STONE_ROUGH8, 0)))
         if d_['POSITION'][d_['I'][tm_ & (tl_ == c_)]][:, :, 1].min() > bt_ - 0.80:        # the collar's own bands (not the robe's)
             tmp_ = np.zeros((RES, RES, 3), np.float32)
             tmp_[r_, c2_] = coll_jobs[-1][3]
@@ -730,7 +812,7 @@ for sh in sheets['sheets']:
         w_e = np.clip(nt_e @ src[:, 3:6].T, 0, 1) ** 3 + 1e-3
         leaf[m_] = (w_e @ s_lin) / w_e.sum(1, keepdims=True)
     rob = (lin[rr, rc][rnb] * rw[..., None]).sum(1)
-    hown = lin[hr, hc]
+    hown = (lin[head_chart_old_px[:, 1], head_chart_old_px[:, 0]][hv_nb] * hv_w[..., None]).sum(1)
     href = (hown[hnb] * hw[..., None]).sum(1)
     hl, hrl = hown.sum(1), href.sum(1)
     low = hl < 0.6 * hrl
@@ -738,6 +820,8 @@ for sh in sheets['sheets']:
     hown = np.maximum(hown, HEAD_LIGHT_FLOOR * np.median(hown, 0)[None])      # the mouth's and the eye sockets' inner walls come out at the corners; they were baked black
     hown = (1 - HEAD_LIGHT_EVEN) * hown + HEAD_LIGHT_EVEN * (hown[hnb2] * hw2[..., None]).sum(1)
     img[hr, hc] = rgbm_encode(hown, meta['range'])
+    _sub = img[HCY:HCY + HCH, HCX:HCX + HCW]
+    img[HCY:HCY + HCH, HCX:HCX + HCW] = _sub[_hfill[0], _hfill[1]]              # the chart's whole place holds light: no bare ground beside the skin's texels
     eown = lin[eyr, eyc]
     for sd in (False, True):
         me = eye_side == sd
