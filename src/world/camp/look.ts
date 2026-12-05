@@ -20,6 +20,20 @@ export const CAMP_LOOK_TOOL_POSE = {
   disc: { at: [0.33, 0.162, -0.09], turn: [-1.08, 0.2, 0] },
 } as const;
 
+/**
+ * Camp look round 7: the camera of `camp.fit` (it stood in `src/core/engine.ts`; the numbers are the camp's own).
+ * Fitted by least squares to S01 on the layout's own places: the open crate's four rim corners (weight 4), the tent's
+ * ridge ends and the table top's four corners (weight 1), the slot (weight 2, across only), the sun's direction and the
+ * horizon (weight 2). With every weight equal the fit lands 7 cm from the layout's camera of `camp.test`: the layout
+ * was placed through that camera, and S01's crate is larger than the inventory's. This one stands low and near level
+ * (1.10 m over the sand, 8.1 degrees down), 2.1 m before the crate.
+ */
+export const CAMP_FIT_CAMERA = {
+  p: [23.671, -0.098, 55.922] as readonly [number, number, number],
+  lookAt: [19.28, -1.504, 47.048] as readonly [number, number, number],
+  vfovDeg: 51.23,
+} as const;
+
 export const CAMP_LOOK = {
   /** Camp sun shadow box (metres, in the light's own frame) and map size. */
   shadow: { halfWidthM: 17, bottomM: -6, topM: 9, nearM: 20, farM: 120, mapSize: 4096, bias: -0.0006, normalBias: 0.03 },

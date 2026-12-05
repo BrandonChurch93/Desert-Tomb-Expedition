@@ -20,7 +20,7 @@ import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type Mechan
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import { CAMP_BOUNDS, CAMP_LIGHT_SPEC, CAMP_OPEN_CRATE } from '../world/camp/spec';
-import { CAMP_LOOK_TOOL_POSE } from '../world/camp/look';
+import { CAMP_FIT_CAMERA, CAMP_LOOK_TOOL_POSE } from '../world/camp/look';
 import {
   WalkSimulation,
   buildFullRouteScript,
@@ -102,11 +102,6 @@ export type CampLookViewName = (typeof CAMP_LOOK_VIEWS)[number];
 export function isCampLookView(view: string): view is CampLookViewName {
   return (CAMP_LOOK_VIEWS as readonly string[]).includes(view);
 }
-export const CAMP_FIT_CAMERA = {
-  p: [23.009, -0.068, 55.087] as readonly [number, number, number],
-  lookAt: [19.454, -1.708, 45.885] as readonly [number, number, number],
-  vfovDeg: 85.14,
-} as const;
 /** Where the walker stands and what it looks at in the three walk stills (x, z from world/layout.json's walk path). */
 export const CAMP_WALK_STILLS = {
   'camp.walk.start': { at: [25.556, 55.011], look: [22.6, -1.0, 52.4] },
