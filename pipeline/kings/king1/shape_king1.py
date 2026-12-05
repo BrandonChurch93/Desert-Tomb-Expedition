@@ -21,14 +21,15 @@ HAND_FILL_MM, HAND_STEPS = 11.0, 6                   # how far the ribbons are f
 HANDLE_GROW = 1.7                                    # the fans' handles, thicker about their own line
 TRIM_STANDOFF = 0.3                                  # how far the rim and the hem band stand off the cloth, of what they did
 CHEST_DEEPER = 1.18                                  # round 10: the chest and arms, front to back (0.33 m deep under shoulders 1.0 m broad: from the hall's side he read slender)
+ROBE_HEM_WIDER = 0.12                               # and how much wider across
 ROBE_HEM_FULLER = 0.24                              # how much fuller front to back the robe is made at its hem than at its top
 ROBE_DEPTH = 1.0                                    # the robe's depth front to back, of what it was
 LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front, about 36 degrees apart (round 10, by code): ten round, five broad ones in front and five behind them in the gaps
 LEAF_HALF_WIDTH = 0.58                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
-LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.30, 1.8            # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
-LEAF_STRAIGHT_TO = 0.30                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
+LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.52, 1.8            # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
+LEAF_STRAIGHT_TO = 0.12                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
 LEAF_LAYER = 0.08                                    # each leaf of the front row stands this share of the ring inside the one that lies over it
-TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.04, 1.26   # T-D (measure_td.py): the crown's width over the head's, at its foot and across its tips
+TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.04, 1.40   # T-D: the crown's width over the head's, at its foot (measure_td.py) and across its outer tips (round 10, read off the sheet by eye: 1.38 of the foot; measure_td.py's 1.26 was taken at the top rows, where the outer leaves' tips are not)
 FEET_GROW = (1.28, 1.16, 1.42)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
 BEAD_GROW = 1.35
 WRIST_AT, ELBOW_AT, ARM_REACH = 0.225, 0.575, 0.85   # metres along the skin from a fist: the wrist, the elbow, and where the arm ends at the shoulder
@@ -108,6 +109,9 @@ def robe_depth_at(y):
 
 
 P[:, 0] = cx + robe_depth_at(P[:, 1]) * (P[:, 0] - cx)
+# and across: T-D's robe is 0.17 of the height across under the arms, 0.20 at the hips and 0.155 at the hem (STATED, read off the sheet by eye);
+# his ran 0.21, 0.19, 0.14: a cone. It is made wider toward the hem.
+P[:, 2] = cz + (robe_depth_at(P[:, 1]) / ROBE_DEPTH - 1) * (ROBE_HEM_WIDER / ROBE_HEM_FULLER) * (P[:, 2] - cz) + P[:, 2] - cz
 G = gold['POSITION']
 first0, wid0 = weld(G)
 lab = components(wid0[gold['I']], len(first0))[wid0]
@@ -127,6 +131,7 @@ G[trim, 2] = (cz + r_new * np.sin(thg))[trim]
 log['trim_standoff_after_mm'] = float((r_new - r_cloth)[trim].max() * 1000)
 gcx = np.polyval(cx_fit, G[:, 1])
 G[:, 0] = G[:, 0] + wg * (robe_depth_at(G[:, 1]) - 1) * (G[:, 0] - gcx)
+G[:, 2] = G[:, 2] + wg * (robe_depth_at(G[:, 1]) / ROBE_DEPTH - 1) * (ROBE_HEM_WIDER / ROBE_HEM_FULLER) * (G[:, 2] - cz)
 log['robe_depth'] = {'factor': ROBE_DEPTH, 'depth_m': float(np.ptp(P[:, 0])), 'width_m': float(np.ptp(P[:, 2])), 'trim_vertices': int(trim.sum()), 'body_vertices_moved': int((wg > 0).sum() - trim.sum())}
 first, wid = weld(P)
 robe['NORMAL'] = smooth_normals(P, robe['I'], wid, len(first))
@@ -747,7 +752,7 @@ ccx = band_mid_x                                                   # the crown s
 for fit_ in range(4):                                              # the ring and the tips' reach are set until the crown's widths over the head's are T-D's
     ring_x = ring_z * band_half_x / BAND_HALF                          # and has the band's own shape in plan
     ax, az = ring_x, ring_z
-    rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=1 - 3 * LEAF_LAYER, h=0.92, off=0.5)]     # the front row (one leaf faces forward), then the row behind it in the gaps
+    rows = [dict(rad=1.0, h=1.0, off=0.0), dict(rad=1 - 3 * LEAF_LAYER, h=0.95, off=0.5)]     # the front row (one leaf faces forward), then the row behind it in the gaps
     leaf_P, leaf_N, leaf_uvw, leaf_I, leaf_id = [], [], [], [], []
     rng_leaf = np.random.default_rng(17)
     nv = 0
