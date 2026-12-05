@@ -8,6 +8,7 @@ import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blender
 import { FixedClock } from './clock';
 import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
+import { applyClayOverrides, createClayMaterials, type ClayMaterials } from './clayMode';
 import { sha256Bytes } from './sha256';
 import { Simulation, type Input, type WorldState } from '../walk/state';
 import { makeTake, momentAt, parseTake, serializeTake, takeHash, type Moment, type Take } from '../capture/take';
@@ -314,6 +315,8 @@ export class Engine {
   private carriedTorchLight: THREE.PointLight | null = null;
   private carriedTorchActive = false;
   private mountedToolsInHands = false;
+  private clayMaterials: ClayMaterials | null = null;
+  private clayDrawActive = false;
   private sessionRig: THREE.Group | null = null;
   private sessionState: SessionRigState | null = null;
   private sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };
@@ -1884,6 +1887,79 @@ export class Engine {
         this.scene.background = prevBg;
         this.scene.fog = prevFog;
       }
+    } else if (this.clayDrawActive) {
+      if (!this.clayMaterials) {
+        this.clayMaterials = createClayMaterials();
+      }
+      this.placeBlockoutCamera();
+      const prevBg = this.scene.background;
+      const prevFog = this.scene.fog;
+      const prevEnv = this.scene.environment;
+      const prevExposure = this.sampler.exposure;
+      const savedLights: Array<{ light: THREE.Light; intensity: number }> = [];
+      this.scene.traverse((obj) => {
+        if ((obj as THREE.Light).isLight) {
+          const light = obj as THREE.Light;
+          savedLights.push({ light, intensity: light.intensity });
+          light.intensity = 0;
+        }
+      });
+
+      const outdoors = cam.position.z > 0;
+      const clayBg = new THREE.Color(outdoors ? 0xdcdcdc : 0x383838);
+      const clayHemi = new THREE.HemisphereLight(0xffffff, 0x707070, 0.95);
+      const clayKey = new THREE.DirectionalLight(0xffffff, 2.2);
+      clayKey.castShadow = false;
+      const camFwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+      const camRight = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+      const camUp = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+      clayKey.target.position.copy(cam.position).addScaledVector(camFwd, 12);
+      clayKey.position
+        .copy(clayKey.target.position)
+        .addScaledVector(camRight, -24)
+        .addScaledVector(camUp, 26)
+        .addScaledVector(camFwd, -18);
+
+      const clayOverride = applyClayOverrides(this.scene, this.clayMaterials);
+      try {
+        this.scene.background = clayBg;
+        this.scene.fog = null;
+        this.scene.environment = null;
+        this.sampler.exposure = 1.0;
+        this.scene.add(clayHemi);
+        this.scene.add(clayKey);
+        this.scene.add(clayKey.target);
+        pixels = this.sampler.draw(
+          this.jitters,
+          (j, target) => {
+            cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
+            this.renderer.setRenderTarget(target);
+            const callsBefore = counts.render.calls;
+            const trisBefore = counts.render.triangles;
+            this.renderer.render(this.scene, cam);
+            if (j.index === 0) {
+              callsASample = counts.render.calls - callsBefore;
+              trisASample = counts.render.triangles - trisBefore;
+            }
+          },
+          true,
+          read,
+        );
+      } finally {
+        this.scene.remove(clayHemi);
+        this.scene.remove(clayKey);
+        this.scene.remove(clayKey.target);
+        clayHemi.dispose();
+        clayKey.dispose();
+        clayOverride.restore();
+        for (const entry of savedLights) {
+          entry.light.intensity = entry.intensity;
+        }
+        this.scene.background = prevBg;
+        this.scene.fog = prevFog;
+        this.scene.environment = prevEnv;
+        this.sampler.exposure = prevExposure;
+      }
     } else {
       pixels = this.sampler.draw(this.jitters, (j, target) => {
         this.placeBlockoutCamera();
@@ -2038,6 +2114,22 @@ export class Engine {
   }
   still(view: string): FrameResult & { view: string } {
     if (this.sceneKind === 'blockout') {
+      if (view.endsWith('.clay')) {
+        const baseView = view.slice(0, -'.clay'.length);
+        this.clayDrawActive = true;
+        try {
+          const r = this.still(baseView);
+          return { ...r, view };
+        } finally {
+          this.clayDrawActive = false;
+        }
+      }
+      if (view === 'camp.fit') {
+        this.setPhase4View('camp.test');
+        this.setCamera([23.671, -0.098, 55.922], [19.28, -1.504, 47.048], 51.23);
+        const r = this.drawBlockoutFrame(true);
+        return { ...r, view };
+      }
       if (view === 'msg-bright' || view === 'msg-dark') {
         this.setReadingTestView(view);
         const r = this.drawBlockoutFrame(true);
