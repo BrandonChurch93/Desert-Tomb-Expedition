@@ -264,12 +264,7 @@ varying vec3 vSandLocalPos;`,
         '#include <begin_vertex>',
         `#include <begin_vertex>
 vSandLocalPos = position;
-// Slide the thin inner sand lip (y < 0.048m) smoothly inward over the unoccluded lit flagstones
-// and float it slightly above y=0 so the feathered alpha apron blends over bright stone
-// while thicker drifts (y >= 0.048m) stay 100% opaque over the dark baked floor shadow.
-float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
-transformed.x -= sign(position.x) * 0.52 * sandLipT;
-transformed.y = max(transformed.y, 0.005 * sandLipT);`,
+// Keep the sculpted 3D sand vertices at their true positions (do not slide thin lips inward over the flagstones).`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -303,12 +298,10 @@ float sandEdgeFbm(vec2 p) {
         '#include <alphamap_fragment>',
         `#include <alphamap_fragment>
 {
-  float sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
-  float sandGrainN = sandValNoise(vSandLocalPos.xz * 28.0);
-  float edgePerturb = (sandDriftN - 0.5) * 0.022 + (sandGrainN - 0.5) * 0.008;
-  float edgeAlpha = smoothstep(0.001, 0.036, vSandLocalPos.y + edgePerturb);
-  // Keep everything above y=0.040m 100% opaque so dark baked floor shadows stay completely covered.
-  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.034, 0.046, vSandLocalPos.y));
+  float sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.0);
+  float edgePerturb = (sandDriftN - 0.5) * 0.010;
+  float edgeAlpha = smoothstep(0.002, 0.022, vSandLocalPos.y + edgePerturb);
+  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.020, 0.032, vSandLocalPos.y));
   diffuseColor.a *= edgeAlpha;
 }`,
       );
@@ -611,14 +604,8 @@ export async function loadGalleryArchitecture(
         maxLight: partName === 'torch' ? ARCH_TORCH_LIGHT_CAP : ARCH_NO_LIGHT_CAP,
         instanced: true,
         decodeRgbmPow4: false,
-        // Remove the 0.00 upright-layout-solid shadow rectangle baked onto plinth_broken and plinth top faces
-        // (pack_0..3, kingsInBake) by bilinearly interpolating each plinth's own surrounding baked firelight.
-        inpaintUv1Rect:
-          partName === 'plinth_broken'
-            ? [0.035, 0.65, 0.255, 0.91]
-            : partName === 'plinth'
-              ? [0.045, 0.645, 0.245, 0.925]
-              : undefined,
+        // Remove the 0.00 upright-layout-solid shadow rectangle baked onto plinth_broken (plinth uses clean 6-tile UV1).
+        inpaintUv1Rect: partName === 'plinth_broken' ? [0.035, 0.65, 0.255, 0.91] : undefined,
       });
       if (partName === 'wall_side' || partName === 'end_wall' || partName === 'floor') {
         // deeper relief: the walls' carved figures and the floor's joints and chips stand out more
