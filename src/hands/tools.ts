@@ -191,10 +191,13 @@ export interface WorldMessagePlacement {
 /** Initial world positions of the tools in world/layout.json. */
 export const INITIAL_TOOL_POSITIONS: Record<ToolId, Vec3> = {
   // Open crate (world/layout.json line 192): centre [22.225, -1.05, 54.381], size [1.1, 0.3, 0.6], turnY 62.2 deg.
-  // Each of the three crate tools lies flat in the straw bed inside the crate's inner boards with zero overlap.
-  torch: [22.3992, -0.935, 54.3937],
-  prybar: [21.9998, -0.955, 54.4544],
-  disc: [22.3035, -0.945, 54.0606],
+  // Camp look round 12 (the lead's ruling A): the three lie as S01 shows them, in the crate as it is drawn
+  // (1.54 x 0.5 x 0.84, its rim 0.32 m over the layout's centre): the torch aslant, its caged head on the left end's
+  // rim and out over it; the pry bar beside it, its hook hanging outside that rim; the sun disc in the straw, tipped
+  // 35 degrees toward the walker. Checked in src/world/camp/crate-tools.test.ts.
+  torch: [21.9591, -0.7355, 54.7636],
+  prybar: [22.0931, -0.7272, 55.0368],
+  disc: [22.2145, -0.68, 54.0363],
   brush: [25.556, -0.35, 55.011],
   key: [-0.6, -2.46, -68.0],
   mask: [0, -2.475, -111.188],
@@ -206,9 +209,9 @@ export const INITIAL_TOOL_POSITIONS: Record<ToolId, Vec3> = {
  */
 const CRATE_YAW_RAD = (62.2 * Math.PI) / 180;
 export const CRATE_TOOL_ROTATIONS: Record<'torch' | 'prybar' | 'disc', readonly [number, number, number]> = {
-  torch: [0, CRATE_YAW_RAD, Math.PI / 2],
-  prybar: [0, CRATE_YAW_RAD, Math.PI / 2],
-  disc: [-Math.PI / 2, CRATE_YAW_RAD, 0],
+  torch: [-1.3779, CRATE_YAW_RAD + 1.3542, 0],
+  prybar: [1.4324, CRATE_YAW_RAD - 1.4711, 0],
+  disc: [-0.9599, CRATE_YAW_RAD + 0.15, 0],
 };
 
 /** Non-overlapping local offsets for start messages at the open crate (elevated cleanly above geometry). */

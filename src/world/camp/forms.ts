@@ -158,10 +158,11 @@ export const CAMP_CLIFF_FACE = {
 export const CAMP_CLIFF_FORM = {
   /** the tall masses of the wall itself */
   massWidthM: [4.5, 10.0] as const,
-  massDepthM: [1.5, 5.6] as const,
+  // round 12: the masses and towers stand out less far and their shoulders are square (they read as organ pipes)
+  massDepthM: [1.0, 3.2] as const,
   /** the lower buttresses and pillars before them */
   towerWidthM: [2.6, 6.0] as const,
-  towerDepthM: [4.8, 8.6] as const,
+  towerDepthM: [2.2, 4.6] as const,
   towerTopM: [3.5, 13.0] as const,
   buttressShare: 0.55,
   /** the open fissures between the masses */
@@ -202,8 +203,9 @@ export const CAMP_CLIFF_FORM = {
   // round 11: the upright forms stand far back behind the level ones (the wall read as smooth upright ribs, like draped
   // cloth: flutes 0.1 -> 0.03, ribs 0.8 -> 0.22)
   fluteEveryM: 1.9,
-  fluteDepthM: 0.03,
-  ribM: 0.22,
+  // round 12: no flutes, no ribs (upright forms gone as shape)
+  fluteDepthM: 0.0,
+  ribM: 0.05,
   /** round 5, broken faces: the wall is broken into flat faces of about this size (along, up), each tilted and set back by its own measure */
   facetM: [2.3, 5.2] as const,
   // round 8: the flat faces barely step (rounded massifs)
@@ -221,8 +223,9 @@ export const CAMP_CLIFF_FORM = {
   // round 7: fewer, wider-set joints (the wall read as cut masonry); the blocks between them barely step
   // round 11: the joints are narrow deep cracks (0.3 m deep over 0.4 m -> 0.55 m over 0.22 m)
   jointEveryM: 3.4,
-  jointCutM: 0.55,
-  jointHalfWidthM: 0.22,
+  // round 12: cracks, not hollows between columns (0.55 m over 0.22 -> 0.3 over 0.12)
+  jointCutM: 0.3,
+  jointHalfWidthM: 0.12,
   bedThickM: [3.5, 9.0] as const,
   partingCutM: 0.0,
   partingHalfM: 0.2,
@@ -230,8 +233,9 @@ export const CAMP_CLIFF_FORM = {
   // round 7 (after the first clay): columns and blocks step far less (flat-fronted piers and a door-like recess read as building)
   // round 11: the columns between cracks break forward and back again (0.16 -> 0.5), the blocks in them a little (0 -> 0.2):
   // breaks that cast shadows; with the level beds over them the wall does not read as piers
-  columnOutM: 0.5,
-  blockOutM: 0.2,
+  // round 12: the columns step less (0.5 -> 0.2), the blocks in the beds more (0.2 -> 0.4): blocky ledges
+  columnOutM: 0.2,
+  blockOutM: 0.4,
   blockTilt: 0.0,
   fallenShare: 0.0,
   fallenBackM: 0.8,
@@ -245,7 +249,7 @@ export const CAMP_CLIFF_FORM = {
   /** right of the slot the wall comes forward over this length (was 5.5: the slot read as a wide smooth hollow) */
   rightWallRampM: 0.8,
   /** how much of a mass's round shoulder is left (1 = round 3's) */
-  shoulderShare: 0.95,
+  shoulderShare: 0.3,
   /**
    * Round 7: fine level strata as shallow form. Level layers of unequal thickness run along the whole wall; each stands
    * out or back by its own small measure, with a soft notch at each parting; now and then a ledge layer stands farther.
@@ -254,16 +258,17 @@ export const CAMP_CLIFF_FORM = {
   // round 9: crisper and deeper (stacked ledges; round 8's read as smeared)
   // round 11: strong level bedding as form (beds step 0.08 -> 0.24 m, partings notch 0.05 -> 0.16 m over 0.1 m, every
   // third bed a ledge that stands up to 0.6 m proud): each bed's top takes the sky, its underside lies in its own shade
-  strataOutM: 0.16,
-  strataNotchM: 0.12,
-  strataBlendM: 0.1,
-  ledgeEvery: 3,
-  ledgeOutM: 0.4,
+  // round 12: stronger still (0.16 -> 0.34, notch 0.12 -> 0.22 over 0.07 m, every second bed a ledge up to 0.75 m)
+  strataOutM: 0.34,
+  strataNotchM: 0.22,
+  strataBlendM: 0.07,
+  ledgeEvery: 2,
+  ledgeOutM: 0.75,
   /** a mass's own weathering (m): two broad noises, a swell, and creases (all value noise in along-the-wall and up) */
   // round 11: swell 1.1 -> 0.5, creases 0.3 -> 0.12 (upright, soft: the draped look)
   bodyNoiseM: [0.3, 0.0] as const,
-  bodySwellM: 0.5,
-  bodyCreaseM: 0.12,
+  bodySwellM: 0.3,
+  bodyCreaseM: 0.04,
   creaseMinM: 2.2,
   /**
    * Round 9: the main upright fissures and the large ledges as form, counted in S01 (by eye, from unmarked crops): the
@@ -274,12 +279,14 @@ export const CAMP_CLIFF_FORM = {
    */
   mainFissuresLeftM: [2.4, 5.4, 10.4, 13.4, 15.8] as const,
   mainFissuresRightM: [5.2, 7.6, 11.1, 13.6, 16.5, 19.7] as const,
-  mainFissureHalfM: [0.45, 0.8] as const,
-  mainFissureDepthM: [1.4, 2.6] as const,
+  // round 12: the main fissures are cracks (0.45..0.8 m wide and 1.4..2.6 deep -> 0.2..0.4 and 0.5..1.1)
+  mainFissureHalfM: [0.2, 0.4] as const,
+  mainFissureDepthM: [0.5, 1.1] as const,
   mainLedgesLeftM: [3.8, 8.3] as const,
   mainLedgesRightM: [4.1, 5.5, 6.6, 7.8, 8.7, 10.1] as const,
   // round 11: 0.4 -> 0.85 (the large ledges break the wall into stacked benches)
-  mainLedgeStepM: 0.85,
+  // round 12: 0.85 -> 1.4
+  mainLedgeStepM: 1.4,
   /** round 9: lower buttresses than this are not built (one stood before the middle rock as a rounded loaf) */
   towerMinTopM: 9,
 } as const;

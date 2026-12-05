@@ -186,7 +186,14 @@ export const CAMP_OPEN_CRATE: BoxSolidSpec = {
  * and turn (its centre kept): 1.54 x 0.36 x 0.84 m against the layout's 1.1 x 0.3 x 0.6 (1.4 x in plan, 1.2 x in
  * height). The layout's box stays what the walk collides with and what the tools' places are measured in.
  */
-export const CAMP_OPEN_CRATE_DRAWN_SIZE: readonly [number, number, number] = [1.54, 0.36, 0.84];
+export const CAMP_OPEN_CRATE_DRAWN_SIZE: readonly [number, number, number] = [1.54, 0.5, 0.84];
+/**
+ * Camp look round 12 (the lead's ruling B: "deepen"): the drawn crate is 0.5 m deep (round 10: 0.36). Its foot stays
+ * where round 10's stood, 0.18 m under the layout's centre; its rim stands 0.32 m over the layout's centre. Its place
+ * and turn stay the layout's: the crate's centre and the walker's stand beside it also stand in other units' files
+ * (src/walk/simulation.ts, src/perform/performer.ts, src/core/engine.ts, tools/walk.mjs) and in kit/sheets/camp.md.
+ */
+export const CAMP_OPEN_CRATE_DRAWN_FOOT_BELOW_CENTRE_M = 0.18;
 
 /** Folding trestle map table from world/layout.json Area 1 solids[8]. */
 export const CAMP_MAP_TABLE: BoxSolidSpec = {

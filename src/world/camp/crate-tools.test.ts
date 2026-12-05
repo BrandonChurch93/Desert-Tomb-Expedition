@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { CAMP_OPEN_CRATE } from './spec';
+import { CAMP_OPEN_CRATE, CAMP_OPEN_CRATE_DRAWN_FOOT_BELOW_CENTRE_M, CAMP_OPEN_CRATE_DRAWN_SIZE } from './spec';
+import { CAMP_LOOK_TOOL_POSE } from './look';
 import { buildCratesAndCansGeometry } from './geometry';
 import { SeededRandom } from '../../core/random';
 import {
@@ -53,70 +54,90 @@ describe('camp foreground open crate tools — single interactive tool per item,
   const worldToCrate = crateToWorld.clone().invert();
   const wallT = 0.032;
 
-  it('places each tool pickup inside the crate footprint with zero tool-tool or tool-board crossings', () => {
-    const builders = [
-      ['torch', buildPitchTorch({ seed: 1922 })],
-      ['prybar', buildPryBar({ seed: 1922 })],
-      ['disc', buildSunDisc({ seed: 1922 })],
-    ] as const;
-
-    // Crate board & corner cleat boxes in crate-local space (matching src/world/camp/geometry.ts)
+  it('lays each tool over the drawn crate as S01 shows it: pick-up place inside the drawn footprint, no tool through a board, no tool through another', () => {
+    // Camp look round 12 (the lead's ruling A): the tools lie aslant over the rim, so the check is made on every
+    // vertex (a slanted tool's upright box would cross the boards it only rests on). The boards are the DRAWN crate's
+    // (1.54 x 0.5 x 0.84, src/world/camp/geometry.ts), in the crate's frame: y from the layout's centre.
+    const [dw, dh, dd] = CAMP_OPEN_CRATE_DRAWN_SIZE;
+    const bot = -CAMP_OPEN_CRATE_DRAWN_FOOT_BELOW_CENTRE_M;
+    const boardTop = bot + dh - 0.011;
+    const wall = 0.014 + 0.034;
     const boardBoxes: Array<[string, THREE.Box3]> = [
-      ['floor', new THREE.Box3(new THREE.Vector3(-w / 2, -h / 2, -d / 2), new THREE.Vector3(w / 2, -h / 2 + 0.03, d / 2))],
-      ['wall_front', new THREE.Box3(new THREE.Vector3(-w / 2, -h / 2, d / 2 - wallT), new THREE.Vector3(w / 2, h / 2, d / 2))],
-      ['wall_back', new THREE.Box3(new THREE.Vector3(-w / 2, -h / 2, -d / 2), new THREE.Vector3(w / 2, h / 2, -d / 2 + wallT))],
-      ['wall_right', new THREE.Box3(new THREE.Vector3(w / 2 - wallT, -h / 2, -d / 2), new THREE.Vector3(w / 2, h / 2, d / 2))],
-      ['wall_left', new THREE.Box3(new THREE.Vector3(-w / 2, -h / 2, -d / 2), new THREE.Vector3(-w / 2 + wallT, h / 2, d / 2))],
+      ['floor', new THREE.Box3(new THREE.Vector3(-dw / 2, bot, -dd / 2), new THREE.Vector3(dw / 2, bot + 0.03, dd / 2))],
+      ['wall_front', new THREE.Box3(new THREE.Vector3(-dw / 2, bot, dd / 2 - wall), new THREE.Vector3(dw / 2, boardTop, dd / 2))],
+      ['wall_back', new THREE.Box3(new THREE.Vector3(-dw / 2, bot, -dd / 2), new THREE.Vector3(dw / 2, boardTop, -dd / 2 + wall))],
+      ['wall_right', new THREE.Box3(new THREE.Vector3(dw / 2 - wall, bot, -dd / 2), new THREE.Vector3(dw / 2, boardTop, dd / 2))],
+      ['wall_left', new THREE.Box3(new THREE.Vector3(-dw / 2, bot, -dd / 2), new THREE.Vector3(-dw / 2 + wall, boardTop, dd / 2))],
     ];
-    for (const xs of [-1, 1]) {
-      for (const zs of [-1, 1]) {
-        const cxC = xs * (w * 0.5 - 0.045);
-        const czC = zs * (d * 0.5 - 0.045);
-        boardBoxes.push([
-          `cleat_${xs}_${zs}`,
-          new THREE.Box3(
-            new THREE.Vector3(cxC - 0.0225, -h / 2, czC - 0.0225),
-            new THREE.Vector3(cxC + 0.0225, h / 2, czC + 0.0225),
-          ),
-        ]);
-      }
-    }
-
-    const toolBoxes: Array<[string, THREE.Box3]> = [];
+    const ids = ['torch', 'prybar', 'disc'] as const;
+    const assets = { torch: buildPitchTorch({ seed: 1922 }), prybar: buildPryBar({ seed: 1922 }), disc: buildSunDisc({ seed: 1922 }) };
+    const points: Record<string, THREE.Vector3[]> = {};
+    const ownBox: Record<string, THREE.Box3> = {};
+    const toOwn: Record<string, THREE.Matrix4> = {};
     try {
-      for (const [id, asset] of builders) {
+      for (const id of ids) {
+        const asset = assets[id];
         const p = INITIAL_TOOL_POSITIONS[id];
         const rot = CRATE_TOOL_ROTATIONS[id];
 
-        // 1. Pickup position lies strictly inside the crate's inner footprint
+        // 1. The pick-up place lies inside the drawn crate's inner footprint, and is the place named in the crate's frame
         const localPos = new THREE.Vector3(p[0], p[1], p[2]).applyMatrix4(worldToCrate);
-        expect(Math.abs(localPos.x), `${id} pickup X must be inside crate`).toBeLessThan(w / 2 - wallT);
-        expect(Math.abs(localPos.z), `${id} pickup Z must be inside crate`).toBeLessThan(d / 2 - wallT);
+        expect(Math.abs(localPos.x), `${id} pickup X must be inside crate`).toBeLessThan(dw / 2 - wall);
+        expect(Math.abs(localPos.z), `${id} pickup Z must be inside crate`).toBeLessThan(dd / 2 - wall);
+        const lay = CAMP_LOOK_TOOL_POSE[id];
+        expect(localPos.distanceTo(new THREE.Vector3(lay.at[0], lay.at[1], lay.at[2])), `${id}: world place = crate-frame place`).toBeLessThan(0.002);
+        expect(rot[0]).toBeCloseTo(lay.turn[0], 3);
+        expect(rot[1]).toBeCloseTo(lay.turn[1] + CAMP_OPEN_CRATE.turnYDeg * DEG2RAD, 3);
+        expect(rot[2]).toBeCloseTo(lay.turn[2], 3);
 
-        // 2. Transform interactive tool to its resting pose inside the crate
+        // its own box, unturned (the tools are long along their own axes, so this box is tight)
+        asset.root.position.set(0, 0, 0);
+        asset.root.rotation.set(0, 0, 0);
+        asset.root.updateMatrixWorld(true);
+        ownBox[id] = new THREE.Box3().setFromObject(asset.root);
+
+        // 2. the tool in its resting pose: every vertex in the crate's frame
         asset.root.position.set(p[0], p[1], p[2]);
         asset.root.rotation.set(rot[0], rot[1], rot[2], 'YXZ');
-        const box = crateLocalVertexBox(asset.root, worldToCrate);
-        toolBoxes.push([id, box]);
+        asset.root.updateMatrixWorld(true);
+        toOwn[id] = new THREE.Matrix4().multiplyMatrices(asset.root.matrixWorld.clone().invert(), crateToWorld);
+        points[id] = [];
+        const mat = new THREE.Matrix4();
+        asset.root.traverse((obj) => {
+          if (!(obj instanceof THREE.Mesh) || !obj.visible) return;
+          const pos = obj.geometry.attributes.position;
+          if (!pos) return;
+          mat.multiplyMatrices(worldToCrate, obj.matrixWorld);
+          for (let i = 0; i < pos.count; i++) points[id].push(new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(mat));
+        });
+        expect(points[id].length).toBeGreaterThan(50);
+        // the whole box in the crate's frame (the old check's box), kept for the heights below
+        expect(crateLocalVertexBox(asset.root, worldToCrate).max.y).toBeLessThan(bot + dh + 0.2);
 
-        // 3. No crossing with any crate wall, floor plank, or corner cleat
+        // 3. No vertex inside any board or the floor
         for (const [bName, bBox] of boardBoxes) {
-          expect(box.intersectsBox(bBox), `${id} must not intersect crate ${bName}`).toBe(false);
+          const inside = points[id].filter((q) => bBox.containsPoint(q)).length;
+          expect(inside, `${id} must not pass through crate ${bName}`).toBe(0);
         }
       }
 
-      // 4. Zero pairwise intersections between tools
+      // 4. No vertex of one tool inside another tool's own box
       const crossings: string[] = [];
-      for (let i = 0; i < toolBoxes.length; i++) {
-        for (let j = i + 1; j < toolBoxes.length; j++) {
-          if (toolBoxes[i][1].intersectsBox(toolBoxes[j][1])) {
-            crossings.push(`${toolBoxes[i][0]} <-> ${toolBoxes[j][0]}`);
-          }
+      for (const a of ids) {
+        for (const b of ids) {
+          if (a === b) continue;
+          const n = points[a].filter((q) => ownBox[b].containsPoint(q.clone().applyMatrix4(toOwn[b]))).length;
+          if (n > 0) crossings.push(`${a} -> ${b}: ${n}`);
         }
       }
       expect(crossings).toEqual([]);
+
+      // 5. over the rim: the torch's head and the pry bar's hook stand out past the left end's boards
+      const minX = (id: string) => Math.min(...points[id].map((q) => q.x));
+      expect(minX('torch')).toBeLessThan(-dw / 2 - 0.1);
+      expect(minX('prybar')).toBeLessThan(-dw / 2 - 0.1);
     } finally {
-      for (const [, asset] of builders) asset.dispose();
+      for (const id of ids) assets[id].dispose();
     }
   });
 
@@ -170,7 +191,8 @@ describe('camp foreground open crate tools — single interactive tool per item,
     expect(msgs).toHaveLength(3);
 
     const halfLine = MESSAGE_VISUAL_STYLE.worldLineHeightM * 0.5;
-    const highestToolTopY = CAMP_OPEN_CRATE.centre[1] + 0.19; // -0.86 m
+    // round 12: the tools lie over the rim of the deeper drawn crate; the highest point is the torch's head
+    const highestToolTopY = CAMP_OPEN_CRATE.centre[1] + 0.48; // -0.57 m
     for (const msg of msgs) {
       const msgBottomY = msg.worldPosition[1] - halfLine;
       // Every pick-up message bottom edge must float well above the top of every crate tool

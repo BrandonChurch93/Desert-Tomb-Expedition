@@ -13,17 +13,16 @@ import { CAMP_CLOSED_CRATES, CAMP_MAP_TABLE, CAMP_METAL_CANS, CAMP_OPEN_CRATE, C
  * those same places: the world has one state. These numbers stand here only as the lay proposed to the lead.
  */
 export const CAMP_LOOK_TOOL_POSE = {
-  // round 4: all three lie on top of the straw bed, inside the rim, so that each is seen whole from the walker's stop
-  // the torch along the crate, its caged head toward the left end and lifted on the straw
-  // round 10, as S01 has them in the larger drawn crate (1.54 x 0.36 x 0.84): the torch lies aslant, its caged head
-  // resting on the left end's rim and standing out over it
-  torch: { at: [-0.485, 0.179, -0.057], turn: [-1.331, 1.354, 0] },
-  // beside the torch, nearer the walker, its hooked end toward the left end
-  // round 10: the bar rests on the left end's rim, its hook hanging down outside it
-  prybar: { at: [-0.663, 0.184, 0.189], turn: [1.374, -1.471, 0] },
-  // lying tilted in the straw, its face up and toward the walker, its far edge against the far boards
-  // round 10: the disc lies in the straw, face up, tipped 15 degrees toward the walker
-  disc: { at: [0.27, 0.168, -0.05], turn: [-1.31, 0.15, 0] },
+  // round 12 (the lead's ruling A): this is the walk's lay too. The world's numbers stand in src/hands/tools.ts
+  // (INITIAL_TOOL_POSITIONS, CRATE_TOOL_ROTATIONS); these are the same places in the crate's own frame (x along the
+  // crate, -x the left end in view; y up from the layout's centre; z toward the walker; turn = Euler 'YXZ').
+  // src/world/camp/crate-tools.test.ts holds the two together.
+  // the torch aslant, its caged head resting on the left end's rim and standing out over it
+  torch: { at: [-0.4624, 0.3145, -0.0567], turn: [-1.3779, 1.3542, 0] },
+  // the bar beside it, nearer the walker, resting on the left end's rim, its hook hanging down outside it
+  prybar: { at: [-0.6416, 0.3228, 0.1892], turn: [1.4324, -1.4711, 0] },
+  // the disc in the straw on a heap, face up, tipped 35 degrees toward the walker
+  disc: { at: [0.3, 0.37, -0.17], turn: [-0.9599, 0.15, 0] },
 } as const;
 
 export { CAMP_FIT_CAMERA } from './spec';

@@ -716,7 +716,11 @@ export function buildCratesAndCansGeometry(
     const [cx, cy, cz] = CAMP_OPEN_CRATE.centre;
     // round 10: drawn 1.4 x the layout's box in plan, 1.2 x in height, about the layout's centre
     const [w, h, d] = CAMP_OPEN_CRATE_DRAWN_SIZE;
-    const m = makeTransform(cx, cy, cz, 0, CAMP_OPEN_CRATE.turnYDeg * DEG2RAD, 0);
+    // round 12 (the lead's ruling B): a deep box. Its foot stays where round 10's stood (0.18 m under the layout's
+    // centre); the boards rise from there, so this frame's middle lies `rise / 2` over the layout's centre.
+    const rise = h - 0.36;
+    const sUp = rise / 2;
+    const m = makeTransform(cx, cy + sUp, cz, 0, CAMP_OPEN_CRATE.turnYDeg * DEG2RAD, 0);
     const toWorld = (local: THREE.Matrix4) => new THREE.Matrix4().multiplyMatrices(m, local);
 
     // Camp look round 3: thick boards with open gaps between them, cleats nailed upright at the corners, a rim that
@@ -788,7 +792,16 @@ export function buildCratesAndCansGeometry(
         }
       }
     }
-    // round 11: no iron fittings over the open crate's corners (S01's crate has none)
+    // round 12 (the lead): iron angle fittings over the open crate's corners as shape, at the foot and under the rim
+    for (const xSign of [-1, 1]) {
+      for (const zSign of [-1, 1]) {
+        for (const ySign of [-1, 1]) {
+          const fy = ySign * (h / 2 - 0.05);
+          ironParts.push({ geometry: new THREE.BoxGeometry(0.1, 0.07, 0.006), matrix: toWorld(makeTransform(xSign * (w * 0.5 - 0.048), fy, zSign * (d * 0.5 + 0.003))) });
+          ironParts.push({ geometry: new THREE.BoxGeometry(0.006, 0.07, 0.09), matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.003), fy, zSign * (d * 0.5 - 0.043))) });
+        }
+      }
+    }
     // nails along the long boards (into the floor's bearers)
     for (const zSign of [-1, 1]) {
       for (const fx of [-0.17, 0.17]) {
@@ -804,13 +817,19 @@ export function buildCratesAndCansGeometry(
     const inD = d - 2 * (inset + wallT) - 0.01;
     strawParts.push({
       geometry: new THREE.BoxGeometry(inW, 0.19, inD),
-      matrix: toWorld(makeTransform(0, -0.037, 0)),
+      matrix: toWorld(makeTransform(0, -0.037 + sUp, 0)),
     });
     // the bed: low under the tools, heaped toward the boards up to the rim
     const bedTop = (ux: number, uz: number): number => {
       const edge = Math.pow(Math.max(Math.abs(ux), Math.abs(uz)), 2.6);
       // round 9: a matted, lumpy bed (soft heaps), not a smooth sheet
-      return 0.088 + 0.05 * edge + 0.011 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1) + 0.009 * Math.sin(ux * 23.0 + 1.7) * Math.sin(uz * 17.0 + 0.6) + 0.006 * Math.sin(ux * 41.0 - uz * 29.0);
+      // round 12: a heap under the sun disc, which lies tipped 35 degrees toward the walker (its place and turn stand
+      // in src/hands/tools.ts); the heap's top lies just under the disc's back
+      const hx = (ux * inW) / 2;
+      const hz = (uz * inD) / 2;
+      const hr = Math.hypot((hx - 0.3) / 0.19, (hz + 0.17) / 0.17);
+      const heap = hr < 1 ? (0.3 + (-0.17 - hz) * 0.7 - 0.05 - (0.088 + 0.05 * edge)) * (1 - hr * hr) : 0;
+      return sUp + Math.max(0, heap) + 0.088 + 0.05 * edge + 0.011 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1) + 0.009 * Math.sin(ux * 23.0 + 1.7) * Math.sin(uz * 17.0 + 0.6) + 0.006 * Math.sin(ux * 41.0 - uz * 29.0);
     };
     {
       const nx = 44;
