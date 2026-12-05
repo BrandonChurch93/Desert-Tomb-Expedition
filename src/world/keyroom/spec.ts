@@ -96,7 +96,8 @@ export const KEYROOM_SPIKED_CEILING = {
   // world/layout.json, world/inventory.json and the sheet: about 45, 9 by 5 across 2.8 by 2.3 m (the lead's
   // ruling, look round 2: 45, not 60; S07's dense read comes from stout spikes seen nearly edge-on).
   // look round 10 (the lead: closely set, about three rows deep, long needles; sides cut, not the count): 13 by 6
-  spikeGridCols: 13,
+  // look round 13 (the lead: a dense block with no gaps between runs): 16 by 6
+  spikeGridCols: 16,
   spikeGridRows: 6,
   // look round 7 (S07: one tight block of rows): the field drawn closer, inside world/layout.json's block of 2.8 by 2.3
   spikeFieldSize: [2.5, 1.7] as const,
@@ -106,7 +107,8 @@ export const KEYROOM_SPIKED_CEILING = {
   // world/layout.json: "0.5 to 0.7 long", mean 0.60
   // look round 10 (the lead: lengthen them): the short end raised; the longest, and so the lowest point, stays 0.7
   // look round 11 (S07: of uneven lengths): the short end lower again; the longest stays 0.7
-  spikeMinLength: 0.48,
+  // look round 13 (the lead: long): the short end raised; the longest stays 0.7
+  spikeMinLength: 0.58,
   spikeMaxLength: 0.7,
 } as const;
 

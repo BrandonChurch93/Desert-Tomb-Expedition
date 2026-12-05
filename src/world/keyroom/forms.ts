@@ -37,7 +37,14 @@ export const KEYROOM_FORMS = {
   // look round 9 (the lead: thin cones with no roots; S07: thick spikes with a collar at the root)
   // look round 11 (the lead: short wide thorns; S07: long thin spikes): a thirteenth of the mean length
   // look round 12 (the lead: thin, sparse; S07: long thick dark spikes in a dense block): an eighth of the mean length
-  spikeRootM: 0.075,
+  // look round 13 (the lead: long, thick and dark, a dense block): a sixth of the mean length
+  spikeRootM: 0.1,
+  /**
+   * Look round 13: the lane through the spikes, in plan (x, z): from the kit's keyroom.test camera (world/layout.json,
+   * picture P07, p -0.081, -65.749) to the far wall's flame (-1.49, -69.9). Spikes are drawn apart by halfM at the
+   * line, fading over fadeM (the line crosses the bank at the spikes' middles, where they are slender).
+   */
+  spikeLane: { from: [-0.081, -65.749] as readonly [number, number], to: [-1.49, -69.9] as readonly [number, number], halfM: 0.06, fadeM: 0.2 },
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
   spikeCollarShare: 1.4,
   spikeCollarM: 0.05,
@@ -62,15 +69,16 @@ export const KEYROOM_FORMS = {
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
     edgeWanderM: 0.003,
     /** Width of the worn band along a block's edges, least and most (m). */
-    bevelM: [0.016, 0.036] as readonly [number, number],
+    // look round 13 (the lead: less stylised; S07: large blocks, thin joints, worn edges): the worn band narrower
+    bevelM: [0.008, 0.02] as readonly [number, number],
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
-    biteM: 0.075,
+    biteM: 0.032,
     /** How far a block's face wanders (m). */
     wanderM: 0.004,
     /** Courses are of unequal height: shares of the mean, taken in turn. */
     courseShares: [1.0, 0.82, 1.16, 0.9, 1.12, 0.86, 1.14] as readonly number[],
     /** Radius of a knocked-off corner, most (m). */
-    chipM: 0.11,
+    chipM: 0.045,
     /** Size of one facet of a block's face (m). */
     cellM: 0.5,
     /** Where the dark bottom of the joints lies before the wall (m); a block's rim dips behind it. */
@@ -104,7 +112,7 @@ export const KEYROOM_FORMS = {
    */
   // look round 12 (the lead: bright and even; S07: the niche wall in shade, warm light on what faces a flame): the far
   // wall's small torch throws less on the niche wall, the right wall's large torch more
-  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 0.6] as readonly number[], lightShare: [2.5, 0.95] as readonly number[] },
+  torch: { sizeShare: [0.55, 1.0] as readonly number[], flameShare: [0.6, 1.0] as readonly number[], lightShare: [2.5, 0.95] as readonly number[] },
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its
@@ -172,8 +180,10 @@ export const KEYROOM_FORMS = {
     // look round 12: seen from the way in, the recess's near jamb hides all that lies nearer than z -68.79 at the
     // large gear's depth (by the fit camera's line past the jamb). The large gear stands farther in, so its hub and
     // upper half show over the small one; the small one stands whole inside the opening.
-    largeCenter: [-2.9, -2.0, -68.98] as readonly [number, number, number],
-    smallCenter: [-2.73, -2.27, -69.06] as readonly [number, number, number],
+    // look round 13 (S07: two big gears side by side in the recess): from the doorway the small gear stood before
+    // the large one's middle; the large one stands further along the wall and higher, the small one nearer and lower
+    largeCenter: [-2.92, -1.93, -69.16] as readonly [number, number, number],
+    smallCenter: [-2.73, -2.26, -68.8] as readonly [number, number, number],
     /** The chain hangs before the gears (x, m): before the small gear's face. */
     chainX: -2.64,
   },

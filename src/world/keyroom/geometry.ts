@@ -187,6 +187,7 @@ function appendChainParts(
   linkRadius: number,
   tubeRadius: number,
   radialSegments: number,
+  tubeSegments = 5,
 ): void {
   const span = Math.max(0.05, yTop - yBottom);
   const count = Math.max(2, Math.floor(span / linkPitch));
@@ -194,7 +195,7 @@ function appendChainParts(
     const y = yTop - (i + 0.5) * (span / count);
     const rotY = (i % 2) * (Math.PI / 2);
     parts.push({
-      geometry: new THREE.TorusGeometry(linkRadius, tubeRadius, 5, radialSegments),
+      geometry: new THREE.TorusGeometry(linkRadius, tubeRadius, tubeSegments, radialSegments),
       matrix: makeTransform(x, y, z, 0, rotY, 0, 0.72, 1.18, 0.72),
     });
   }
@@ -718,11 +719,13 @@ export function buildKeyroomGeometry(
       // rough-hewn: broken lower edges and uneven faces; the underside stays flat where the spikes are set
       geometry: createHewnBlockGeometry(slabW, slabH + KEYROOM_FORMS.slabGrowUpM, slabD, {
         seed: 6113,
-        segments: [14, 6, 12],
-        wanderM: 0.05,
+        // look round 13 (the lead: the slab's front, its relief and wear as S07 shows): finer facets, the face
+        // wanders further
+        segments: [26, 9, 12],
+        wanderM: 0.075,
         chipM: 0.2,
         chipBandM: 0.22,
-        freq: 2.6,
+        freq: 3.3,
         soft: false,
         flatTop: true,
         flatBottom: true,
@@ -826,7 +829,21 @@ export function buildKeyroomGeometry(
       // spikes are set), so lanes run through the field on the slant: the kit's line of sight from the way in
       // to the far wall's torch runs down one of them (keyroom.test.ts holds it)
       const aside = KEYROOM_FORMS.spikeRowsAsideM[r] ?? (r % 2 === 0 ? -1 : 1) * KEYROOM_FORMS.spikeRowAsideM;
-      const m = makeTransform(vx * fieldW + aside + jx, 0, vz * fieldD + jz, tiltX, yaw, tiltZ, 1, len, 1);
+      // look round 13 (a dense block): the rows stand close, and the one lane the kit's line of sight needs (from
+      // its keyroom.test camera to the far wall's flame; keyroom.test.ts holds it) is opened by drawing the
+      // spikes on either side of that line apart, most at the line, fading with distance: no spike is left out
+      let px = vx * fieldW + aside + jx;
+      const pz = vz * fieldD + jz;
+      {
+        const lane = KEYROOM_FORMS.spikeLane;
+        const wz = KEYROOM_SPIKED_CEILING.centerZ + pz;
+        const t = (wz - lane.from[1]) / (lane.to[1] - lane.from[1]);
+        const lineX = lane.from[0] + (lane.to[0] - lane.from[0]) * t - KEYROOM_SPIKED_CEILING.centerX;
+        const d = px - lineX;
+        px += (d >= 0 ? 1 : -1) * lane.halfM * Math.exp(-Math.abs(d) / lane.fadeM);
+        px = Math.min(fieldW / 2 + 0.06, Math.max(-fieldW / 2 - 0.06, px));
+      }
+      const m = makeTransform(px, 0, pz, tiltX, yaw, tiltZ, 1, len, 1);
       spikesInstanced.setMatrixAt(spikeIdx++, m);
     }
   }
@@ -918,7 +935,9 @@ export function buildKeyroomGeometry(
       0.032,
       0.009,
       // these four hang inside the opening over the slab, out of every view: few sides
-      Math.min(6, tierCfg.chainLinkSegments),
+      // look round 13: fewer still (a link of 24 triangles), the triangles go to the spikes and the slab's front
+      4,
+      3,
     );
   }
   // (No guide rods: S07 shows none. The counterweights hang on the mechanism layer's chain.)
