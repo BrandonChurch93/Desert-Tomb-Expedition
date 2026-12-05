@@ -97,7 +97,7 @@ MOUTH_SMALL18, MOUTH_CORNER_UP18, MOUTH_CORNER_EASE18, BALL_FORWARD18, BALL_DOME
 LID_DROP18, LID_LOWER_UP18 = 0.0, 0.0
 MOUTH_MID_UP18, LOWER_LIP_FORWARD18 = 0.0040, 0.0045
 JAW_RISE18 = 0.030
-LIP_LINE_NORMALS19 = True                            # round 19: the lips' line takes one normal, straight out of the face
+LIP_LINE_NORMALS19 = False                           # round 19: the lips' line takes one normal, straight out of the face
 MOUTH_SHUT_KEEP19 = 0.10                             # round 19: share of its height the opening between the lips keeps
 MOUTH_SHUT_DEPTH19 = 0.0022                          # round 19: metres
 LIP_PART_FILL19 = 0.0                                # round 19: metres the lips' parting is brought forward
