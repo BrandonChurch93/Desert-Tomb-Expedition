@@ -435,9 +435,9 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     # Near-neutral dark grey-black forged iron (cool-neutral so warm torchlight NEVER turns the hook orange, T-B!)
     iron_ramp = nt.nodes.new("ShaderNodeValToRGB")
     iron_ramp.color_ramp.elements[0].position = 0.22
-    iron_ramp.color_ramp.elements[0].color = (0.0045, 0.0050, 0.0060, 1.0)
+    iron_ramp.color_ramp.elements[0].color = (0.022, 0.024, 0.027, 1.0)
     iron_ramp.color_ramp.elements[1].position = 0.80
-    iron_ramp.color_ramp.elements[1].color = (0.0135, 0.0148, 0.0172, 1.0)
+    iron_ramp.color_ramp.elements[1].color = (0.052, 0.056, 0.062, 1.0)
     nt.links.new(noise.outputs["Fac"], iron_ramp.inputs["Fac"])
 
     # Sparse rust patches (~12-16% of surface area, T-B — NOT a full orange wash!)
@@ -492,17 +492,17 @@ def make_worn_metal_edge_mat(name="mat_worn_steel_edge"):
     noise.inputs["Detail"].default_value = 8.0
     nt.links.new(pos, noise.inputs["Vector"])
 
-    # Cool silver-grey worn steel so torchlight glints silver-warm instead of orange copper
+    # Cool silver-grey worn steel so torchlight glints silver-warm instead of orange copper or harsh white stripes
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.30
-    ramp.color_ramp.elements[0].color = (0.14, 0.155, 0.185, 1.0)
+    ramp.color_ramp.elements[0].color = (0.085, 0.092, 0.105, 1.0)
     ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (0.48, 0.52, 0.58, 1.0)
+    ramp.color_ramp.elements[1].color = (0.175, 0.190, 0.215, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.88
-    bsdf.inputs["Roughness"].default_value = 0.36
+    bsdf.inputs["Metallic"].default_value = 0.78
+    bsdf.inputs["Roughness"].default_value = 0.40
 
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.14

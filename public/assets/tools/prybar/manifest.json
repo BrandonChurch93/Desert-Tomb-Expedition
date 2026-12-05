@@ -17,8 +17,8 @@
     "drawCalls": 1,
     "emissive": false,
     "aoMean": 0.596,
-    "roughnessMean": 0.492,
-    "metallicMean": 0.184
+    "roughnessMean": 0.494,
+    "metallicMean": 0.179
   },
   "bboxMeters": {
     "min": [

@@ -151,9 +151,13 @@ describe('near-light knee for hands and held tools', () => {
       { name: 'prybar_gooseneck', role: 'tool', share: TOOLS_BESIDE_FLAME_SHARE, distM: 0.58 },
       { name: 'right_hand', role: 'hand', share: HANDS_UNDER_BASKET_SHARE, distM: 0.62 },
     ];
-    const distance = 22;
-    const decay = 1.45;
-    for (const intensity of [18, 28, 40]) {
+    const regimes = [
+      { intensity: 2.4, distance: 6.5, decay: 2.0 },
+      { intensity: 18, distance: 22, decay: 1.45 },
+      { intensity: 28, distance: 22, decay: 1.45 },
+      { intensity: 40, distance: 22, decay: 1.45 },
+    ];
+    for (const { intensity, distance, decay } of regimes) {
       for (const part of parts) {
         // Three.js physically-correct point light attenuation: (1 / d^decay) * clamp(1 - (d/distance)^4, 0, 1)^2
         const rangeWindow = Math.pow(Math.max(0, 1 - Math.pow(part.distM / distance, 4)), 2);
