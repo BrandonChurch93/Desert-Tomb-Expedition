@@ -209,10 +209,10 @@ function createFootDustTexture(): THREE.DataTexture {
           g = Math.round(255 * (0.18 + 0.09 * shade));
           b = Math.round(255 * (0.13 + 0.07 * shade));
         } else {
-          // Warm pale desert-sand billow calibrated to S09 foot dust (h ~ 53 deg, C* ~ 29)
-          r = Math.round(255 * (0.58 + 0.22 * shade));
-          g = Math.round(255 * (0.41 + 0.17 * shade));
-          b = Math.round(255 * (0.31 + 0.14 * shade));
+          // Warm pale desert-sand billow calibrated to S09 foot dust (h ~ 53 deg, C* ~ 29, L* ~ 38-40)
+          r = Math.round(255 * (0.64 + 0.24 * shade));
+          g = Math.round(255 * (0.48 + 0.19 * shade));
+          b = Math.round(255 * (0.37 + 0.15 * shade));
         }
       }
       const idx = (y * width + x) * 4;
@@ -245,9 +245,9 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
 
   // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)
   const bodyOvals: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-    [0.0,   0.04, 1.85, 1.70, 0.024, 0.72], // grounded core shadow under crouched body
-    [-2.35, 1.75, 1.20, 0.90, 0.026, 0.34], // left claw shade
-    [ 2.35, 1.75, 1.20, 0.90, 0.026, 0.34], // right claw shade
+    [0.0,   0.04, 1.85, 1.70, 0.024, 0.54], // grounded core shadow under crouched body
+    [-2.35, 1.75, 1.20, 0.90, 0.026, 0.30], // left claw shade
+    [ 2.35, 1.75, 1.20, 0.90, 0.026, 0.30], // right claw shade
   ];
   const shadowOvals: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
     ...bodyOvals,
@@ -314,10 +314,10 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     const sideSign = fx < 0 ? -1 : 1;
     const specs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
       // (dx, dz, halfW, height, yawRad, alpha) — soft billowing clouds rising gently around each planted foot
-      [sideSign * 0.14,  0.16, 0.92, 1.12,  sideSign * 0.14, 0.68],
-      [sideSign * 0.38, -0.08, 0.84, 0.96, -sideSign * 0.42, 0.60],
-      [-sideSign * 0.12,  0.06, 0.78, 0.88,  sideSign * 0.34, 0.56],
-      [sideSign * 0.24,  0.26, 0.74, 1.24,  sideSign * 0.70, 0.48],
+      [sideSign * 0.14,  0.16, 0.96, 1.16,  sideSign * 0.14, 0.78],
+      [sideSign * 0.38, -0.08, 0.88, 1.00, -sideSign * 0.42, 0.68],
+      [-sideSign * 0.12,  0.06, 0.82, 0.92,  sideSign * 0.34, 0.64],
+      [sideSign * 0.24,  0.26, 0.78, 1.28,  sideSign * 0.70, 0.56],
     ];
     for (let k = 0; k < specs.length; k++) {
       const [dx, dz, halfW, h, yaw, alpha] = specs[k];
@@ -484,31 +484,32 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive Round 17 obsidian-black chitin with crisp satin gloss, pale dusty upward faces, and sharp orange fire rims:
+  // Zero-emissive Round 17 obsidian-black chitin with cool satin gloss, pale dusty upward faces, and tight orange fire rims:
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
-    color: new THREE.Color(0xffffff),
+    color: new THREE.Color(0xc4cad4),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.82, 0.82),
+    normalScale: new THREE.Vector2(0.84, 0.84),
     aoMap: orm,
-    aoMapIntensity: 0.72,
+    aoMapIntensity: 0.56,
     roughnessMap: orm,
-    roughness: 0.88,
+    roughness: 0.86,
     metalnessMap: orm,
     metalness: 0.0,
-    ior: 1.56,
-    clearcoat: 0.18,
-    clearcoatRoughness: 0.28,
+    ior: 1.52,
+    clearcoat: 0.12,
+    clearcoatRoughness: 0.30,
     sheen: 0.0,
-    specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xffffff),
-    envMapIntensity: 1.18,
+    specularIntensity: 0.92,
+    specularColor: new THREE.Color(0xeef2f8),
+    envMapIntensity: 0.76,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
   // Dedicated obsidian-black satin firelit equirectangular envMap (Round 17):
+  // Cool-neutral overhead satin gloss so chitin reads black (not bronze), with tight grazing orange fire rims on edges/ridges.
   const buildWarmFirelitEnvTexture = (): THREE.DataTexture => {
     const w = 128;
     const h = 64;
@@ -522,16 +523,16 @@ export async function loadScorpionHeroIntoRig(
       power: number;
       rgb: readonly [number, number, number];
     }> = [
-      // Satin overhead-front vault specular highlight
-      { dx:  0.00, dy:  0.90, dz:  0.44, power: 9.0, rgb: [2.55, 2.30, 2.00] },
-      // Crisp warm-orange flank fire washes (glowing orange rim along ridges of claws, arms, legs & carapace flanks)
-      { dx: -0.95, dy:  0.22, dz:  0.22, power: 14.0, rgb: [5.35, 2.20, 0.70] },
-      { dx: -0.92, dy:  0.26, dz: -0.29, power: 14.0, rgb: [4.80, 1.98, 0.62] },
-      { dx:  0.95, dy:  0.22, dz:  0.22, power: 14.0, rgb: [5.35, 2.20, 0.70] },
-      { dx:  0.92, dy:  0.26, dz: -0.29, power: 14.0, rgb: [4.80, 1.98, 0.62] },
-      // Warm upper-rear rim washes (catches tail ridges, dome plate edges & knees)
-      { dx: -0.52, dy:  0.54, dz: -0.66, power: 13.0, rgb: [4.60, 2.05, 0.74] },
-      { dx:  0.52, dy:  0.54, dz: -0.66, power: 13.0, rgb: [4.60, 2.05, 0.74] },
+      // Cool-neutral satin overhead-front vault highlight (gives black chitin satin sheen without bronze wash)
+      { dx:  0.00, dy:  0.90, dz:  0.44, power: 12.0, rgb: [1.42, 1.46, 1.58] },
+      // Tight grazing warm-orange flank fire rims (catches edges & ridges of claws, arms, legs & flanks only)
+      { dx: -0.97, dy:  0.14, dz:  0.20, power: 28.0, rgb: [2.85, 1.05, 0.25] },
+      { dx: -0.95, dy:  0.18, dz: -0.25, power: 28.0, rgb: [2.55, 0.92, 0.22] },
+      { dx:  0.97, dy:  0.14, dz:  0.20, power: 28.0, rgb: [2.85, 1.05, 0.25] },
+      { dx:  0.95, dy:  0.18, dz: -0.25, power: 28.0, rgb: [2.55, 0.92, 0.22] },
+      // Tight upper-rear warm rim (catches tail ridges, dome plate edges & knees)
+      { dx: -0.52, dy:  0.54, dz: -0.66, power: 24.0, rgb: [1.95, 0.85, 0.32] },
+      { dx:  0.52, dy:  0.54, dz: -0.66, power: 24.0, rgb: [1.95, 0.85, 0.32] },
     ];
 
     for (let y = 0; y < h; y++) {
@@ -547,9 +548,9 @@ export async function loadScorpionHeroIntoRig(
         const dz = sinPhi * Math.cos(theta);
 
         const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
-        let r = 0.068 * (1 - floorT) + 0.110 * floorT;
-        let g = 0.062 * (1 - floorT) + 0.078 * floorT;
-        let b = 0.058 * (1 - floorT) + 0.052 * floorT;
+        let r = 0.082 * (1 - floorT) + 0.095 * floorT;
+        let g = 0.084 * (1 - floorT) + 0.082 * floorT;
+        let b = 0.092 * (1 - floorT) + 0.072 * floorT;
 
         for (let i = 0; i < lobes.length; i++) {
           const lb = lobes[i];
