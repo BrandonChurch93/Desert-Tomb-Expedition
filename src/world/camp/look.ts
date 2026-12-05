@@ -53,7 +53,7 @@ export const CAMP_LOOK = {
     // round 11: deeper (S01's shade beside the crate measures 23.9 light, ours 35.1; under the table 47.2 against 59.7)
     // (less warm: S01's shade keeps half the chroma of ours at the same lightness)
     // round 12: a little less red still (under the table our shade keeps chroma 39.6 against S01's 27.8)
-    shadeTint: [0.2, 0.26, 0.37] as const,
+    shadeTint: [0.17, 0.24, 0.38] as const,
     /**
      * round 10: how the sun's shadows lie on the sand. S01's shadows are short, soft-ended and warm brown, with a low
      * sun; a true shadow of that sun is six times its thing's height long. So on the sand a thing's shadow is drawn
@@ -66,7 +66,8 @@ export const CAMP_LOOK = {
     // 0.3..0.9) and keep less of the sun (0.09 -> 0.07). First trial (tent to 3.2 m, crate to 2.8 m): the whole lower
     // left lay in shade, where S01's sand is lit.
     // round 12: the open crate's shade dies out half a metre from its foot (S01's sand before the crate is lit: 60.6)
-    shadow: { sunKept: 0.07, openKept: 0.22, tentReachM: [0.3, 1.2], crateReachM: [0.05, 0.42], tableReachM: [1.5, 4.2], smallReachM: [0.3, 0.9] },
+    shadow: { sunKept: 0.07, openKept: 0.22, tentReachM: [0.3, 1.2], crateReachM: [0.04, 0.3], tableReachM: [1.5, 4.2], smallReachM: [0.3, 0.9],
+      crateEndShade: { offsetM: [-0.85, 0.95], sizeM: [1.0, 0.9], reachM: [0.15, 0.6] } },
   },
   /** Layered red sandstone: colours of the beds, bed height, fissure spacing. */
   redRock: {
@@ -139,8 +140,9 @@ export const CAMP_LOOK = {
     textureSize: 1024,
     printDepthM: 0.006,
     churnM: 0.008,
-    // round 12: deeper prints and scuffs that read under the low sun (1.2, 0.22)
-    slopeScale: 2.2,
+    // round 12: deeper prints and scuffs that read under the low sun (1.2, 0.22). At 2.2 the map's own 2 cm cells drew
+    // as black square blots near the eye: 1.4.
+    slopeScale: 1.2,
     darkening: 0.3,
     /** round 6: a path is walked many times: passes of prints side by side, a churned band under them, the wind's ripples trodden out */
     passes: 7,
@@ -297,6 +299,14 @@ function campShadowCasterUniforms(): Record<string, { value: unknown }> {
   };
   add(CAMP_TENT.centre, CAMP_TENT.size[0], CAMP_TENT.size[2], CAMP_TENT.turnYDeg, k.tentReachM);
   add(CAMP_OPEN_CRATE.centre, CAMP_OPEN_CRATE_DRAWN_SIZE[0], CAMP_OPEN_CRATE_DRAWN_SIZE[2], CAMP_OPEN_CRATE.turnYDeg, k.crateReachM);
+  {
+    // (round 12) the open crate's shade holds whole before its tools' end and dies toward its other end (S01: deep
+    // shade at the tools' end, lit sand before the rest of the box). The same sun's shadow, kept longer on one side.
+    const t = (CAMP_OPEN_CRATE.turnYDeg * Math.PI) / 180;
+    const [lx, lz] = k.crateEndShade.offsetM;
+    const c = [CAMP_OPEN_CRATE.centre[0] + Math.cos(t) * lx + Math.sin(t) * lz, 0, CAMP_OPEN_CRATE.centre[2] - Math.sin(t) * lx + Math.cos(t) * lz];
+    add(c, k.crateEndShade.sizeM[0], k.crateEndShade.sizeM[1], CAMP_OPEN_CRATE.turnYDeg, k.crateEndShade.reachM);
+  }
   add(CAMP_MAP_TABLE.centre, CAMP_MAP_TABLE.size[0], CAMP_MAP_TABLE.size[2], CAMP_MAP_TABLE.turnYDeg, k.tableReachM);
   for (const c of CAMP_CLOSED_CRATES) add(c.centre, c.size[0], c.size[2], c.turnYDeg, k.smallReachM);
   add(CAMP_METAL_CANS.centre, CAMP_METAL_CANS.size[0], CAMP_METAL_CANS.size[2], CAMP_METAL_CANS.turnYDeg, k.smallReachM);
@@ -387,18 +397,26 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
             normal = normalize(mix(nonPerturbedNormal, normal, 0.16 + 0.84 * campField));
             float campRs = (cos(campPh) + 0.45 * cos(2.0 * campPh + 0.6)) * 0.3 * (0.35 + 0.65 * campSN(vCampSandXZ * 2.3 + 11.0)) * campField * campRf * (1.0 - campTrodIn * smoothstep(0.05, 0.4, campTrod.r));
             normal = normalize(normal - (viewMatrix * vec4(campWd.x * campRs, 0.0, campWd.y * campRs, 0.0)).xyz);
-            vec2 campSlope = (campTrod.gb - 0.5) * 2.0 * uCampTrodRect.w * campTrodIn;
+            // (round 12) the map's slopes are read over four neighbours: under the low sun its own 2 cm cells drew as
+            // black square blots wherever the trodden sand lies in the sun
+            vec2 campTd = vec2(1.6 / ${CAMP_LOOK.trodden.textureSize.toFixed(1)}, 0.0);
+            vec2 campTgb = 0.25 * (texture2D(uCampTrod, campTrodUv + campTd.xy).gb + texture2D(uCampTrod, campTrodUv - campTd.xy).gb
+              + texture2D(uCampTrod, campTrodUv + campTd.yx).gb + texture2D(uCampTrod, campTrodUv - campTd.yx).gb);
+            vec2 campSlope = (campTgb - 0.5) * 2.0 * uCampTrodRect.w * campTrodIn;
             normal = normalize(normal - (viewMatrix * vec4(campSlope.x, 0.0, campSlope.y, 0.0)).xyz);
             {
               // (round 12) near the eye the sand's surface is broken (S01): grit, scuffs a hand to a foot across, and
               // small stones, each a low dome. Under the low sun every one of them has a lit and a shaded side.
               float campNr = 1.0 - smoothstep(3.0, 11.0, length(vViewPosition));
-              vec2 campGrit = (vec2(campSN(vCampSandXZ * 70.0), campSN(vCampSandXZ * 70.0 + 31.0)) - 0.5) * 0.32
+              vec2 campGrit = (vec2(campSN(vCampSandXZ * 70.0), campSN(vCampSandXZ * 70.0 + 31.0)) - 0.5) * 0.4
                 + (vec2(campSN(vCampSandXZ * 24.0 + 5.0), campSN(vCampSandXZ * 24.0 + 57.0)) - 0.5) * 0.11
                 + (vec2(campSN(vCampSandXZ * 7.5 + 3.0), campSN(vCampSandXZ * 7.5 + 47.0)) - 0.5) * 0.04;
               vec2 campSt = campStone(vCampSandXZ).xy;
               normal = normalize(normal + (viewMatrix * vec4(campGrit.x + campSt.x, 0.0, campGrit.y + campSt.y, 0.0)).xyz * campNr);
             }
+            // (round 12) the dark flat streaks in the middle distance are the low dune crests' own shade: faces turned
+            // from the low sun. Far off the dusty air lights them: their normal leans back toward the level sand.
+            normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), 0.6 * smoothstep(8.0, 20.0, length(vViewPosition))));
           }`,
         )
         .replace(
@@ -426,7 +444,7 @@ export function createCampSandMaterial(tex: CampSandTextures, trodden: CampTrodd
         )
         .replace('#include <lights_fragment_begin>', campSandLightsBegin());
     };
-    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v14';
+    m.customProgramCacheKey = () => 'camp_look_sand_trodden_v16';
   }
   return m;
 }

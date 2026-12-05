@@ -1274,11 +1274,12 @@ export function buildMapTableAndPropsGeometry(
   // round 7: larger again, inside the bulbed glass
   // round 8: a small flame inside the glass (the large one drew as a cone of yellow light)
   // round 12: a flame that reads from the camp (the lamp read as a pale bottle): taller and wider, still inside the glass
-  const flameCore = new THREE.ConeGeometry(0.013, 0.058, 8);
-  const flameOuter = new THREE.ConeGeometry(0.021, 0.084, 8);
+  // (second) a small bright flame over the burner, inside the smoked glass (the tall one drew as a yellow cone)
+  const flameCore = new THREE.ConeGeometry(0.009, 0.04, 8);
+  const flameOuter = new THREE.ConeGeometry(0.015, 0.06, 8);
   // the flame's tip stands at the lamp's top (the layout's fire point); its body burns inside the glass
-  flameCore.translate(0, -0.061, 0);
-  flameOuter.translate(0, -0.059, 0);
+  flameCore.translate(0, -0.073, 0);
+  flameOuter.translate(0, -0.066, 0);
 
   return {
     tableWood: mergeGeometryParts(woodParts),

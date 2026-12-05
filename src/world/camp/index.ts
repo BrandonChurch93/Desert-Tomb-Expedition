@@ -172,7 +172,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 9) weathered grey-tan canvas (round 8's drew as clean bright cream)
   // (round 10) khaki (round 9's drew as clean cream)
   // (round 11) lighter and greyer khaki (S01's roof measures 54 light at chroma 20; ours stood at 47 and 29)
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.72, 0.66, 0.58));
+  // (round 12) lighter, greyer ground under darker stains
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.84, 0.8, 0.74));
   // (round 12) stains and seams by map (the cloth read as clean smooth cream): blotches and rain runs down the cloth,
   // a dusty hem, and the upright seams of the wall's widths, all from the cloth's own place in the world
   {
@@ -191,19 +192,19 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
           /* glsl */ `#include <map_fragment>
           {
             vec2 campTq = vec2(vCampTentW.x * 0.78 + vCampTentW.z * 0.62, vCampTentW.y);
-            float campBlot = smoothstep(0.52, 0.72, campTF(campTq * 1.3 + 3.0));
-            float campRun = smoothstep(0.55, 0.8, campTN(vec2(campTq.x * 6.0, campTq.y * 0.45 + 7.0))) * smoothstep(0.35, 0.6, campTF(campTq * 0.8 + 21.0));
+            float campBlot = smoothstep(0.42, 0.62, campTF(campTq * 1.3 + 3.0));
+            float campRun = smoothstep(0.45, 0.72, campTN(vec2(campTq.x * 6.0, campTq.y * 0.45 + 7.0))) * smoothstep(0.3, 0.55, campTF(campTq * 0.8 + 21.0));
             float campHem = 1.0 - smoothstep(0.05, 0.75, vCampTentW.y - (${hemY}));
             float campSeam = 1.0 - smoothstep(0.006, 0.02, abs(fract(campTq.x / 0.92) - 0.5) * 0.92);
             float campStain = clamp(0.6 * campBlot + 0.55 * campRun + 0.6 * campHem * (0.5 + 0.5 * campTN(campTq * 3.1)) + 0.5 * campSeam, 0.0, 0.8);
-            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.5, 0.42, 0.32), campStain);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.5, 0.45, 0.39), campStain);
           }`,
         );
     };
-    materials.tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_stains_v2';
+    materials.tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_stains_v3';
   }
   // (round 12) old dark brass (the lamp read as a pale yellow bottle: 0xd9ac56)
-  materials.brassLamp.color.setHex(0x553a16);
+  materials.brassLamp.color.setHex(0x3c2a12);
   materials.brassLamp.roughness = 0.42;
   // the flame burns inside the glass over the burner: the lamp's own body is not lit by it as by a bare point a hand away
   // (the camp's lamp light stands 5 cm from the brass and drew it bright yellow)
@@ -211,11 +212,21 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <lights_fragment_end>',
       /* glsl */ `#include <lights_fragment_end>
-      reflectedLight.directDiffuse *= 0.2;
-      reflectedLight.directSpecular *= 0.35;`,
+      reflectedLight.directDiffuse = min(reflectedLight.directDiffuse, diffuseColor.rgb * 0.9);
+      reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.22, 0.17, 0.09));
+      reflectedLight.indirectSpecular *= 0.45;`,
     );
   };
-  materials.brassLamp.customProgramCacheKey = () => 'camp_brass_lamp_own_light_v1';
+  materials.brassLamp.customProgramCacheKey = () => 'camp_brass_lamp_own_light_v2';
+  materials.lampGlass.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_fragment_end>',
+      /* glsl */ `#include <lights_fragment_end>
+      reflectedLight.directDiffuse = min(reflectedLight.directDiffuse, diffuseColor.rgb * 0.8);
+      reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.3, 0.24, 0.14));`,
+    );
+  };
+  materials.lampGlass.customProgramCacheKey = () => 'camp_lamp_glass_own_light_v1';
   // (round 5) dull grey metal: the cans stand in their own shade and drew as dark blocks
   // (round 7) grey steel fuel cans (with the sky capture they mirrored the bright sky and drew white): below the
   // capture's threshold for metals (0.2), so they take the scene's own light only
@@ -674,6 +685,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   /** The camp's look on: the low sun and its sky from `CAMP_LIGHT_SPEC.look`, glare and blowing sand shown. Off: the walk's lights. */
   let formsKept = false;
   const lampGlassOpacity = materials.lampGlass.opacity;
+  const lampGlassBase = materials.lampGlass.color.clone();
   const flameCoreBase = materials.flameCore.color.clone();
   const flameOuterBase = materials.flameOuter.color.clone();
   const walkSunColor = new THREE.Color(CAMP_LIGHT_SPEC.sun.color);
@@ -729,13 +741,17 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.lampGlass.emissive.setHex(on ? 0xff8a30 : 0x000000);
     // (round 6) the glass is clear enough for the flame itself to be seen through it
     // (round 12) clear glass with a faint glow: the flame is seen, not a lit yellow bulb (0.35, 0.22)
-    materials.lampGlass.emissiveIntensity = on ? 0.1 : 1;
-    materials.lampGlass.opacity = on ? 0.12 : lampGlassOpacity;
+    // (round 12, second) smoked amber glass, darker than the pale sand behind it, the flame bright inside it: the glass
+    // itself is not lit as a yellow bulb by the lamp's own light a finger away (see the glass's own patch)
+    materials.lampGlass.emissiveIntensity = on ? 0.05 : 1;
+    materials.lampGlass.opacity = on ? 0.5 : lampGlassOpacity;
+    if (on) materials.lampGlass.color.setRGB(0.36, 0.23, 0.11);
+    else materials.lampGlass.color.copy(lampGlassBase);
     // the flame is brighter than the sunlit sand behind it
     if (on) {
       // (round 12) a deeper orange flame (it drew pale yellow)
-      materials.flameCore.color.setRGB(1.9, 1.15, 0.3);
-      materials.flameOuter.color.setRGB(1.6, 0.5, 0.05);
+      materials.flameCore.color.setRGB(3.2, 2.5, 1.2);
+      materials.flameOuter.color.setRGB(2.2, 0.85, 0.1);
     } else {
       materials.flameCore.color.copy(flameCoreBase);
       materials.flameOuter.color.copy(flameOuterBase);
