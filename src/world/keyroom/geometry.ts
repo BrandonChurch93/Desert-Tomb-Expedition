@@ -670,11 +670,24 @@ export function buildKeyroomGeometry(
   );
   spikedCeiling.add(slabMesh);
 
-  // Verdigris-patinated bronze spikes, 10 x 6 (InstancedMesh = 1 draw call)
+  // Verdigris-patinated bronze spikes, 9 x 5 (InstancedMesh = 1 draw call)
   const spikeStream = rng.stream('keyroom.spikes');
   // Long thin spikes in rows as S07 shows them: a short plain socket, a long shank and a drawn point
   const spikeUnitParts: GeometryPart[] = createThinSpikeParts(Math.min(8, tierCfg.spikeRadialSegments));
   const spikeGeo = mergeGeometryParts(spikeUnitParts);
+  // cast, not turned: the round wanders a little (the same casting, turned differently on each spike)
+  {
+    const sp = spikeGeo.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < sp.count; i++) {
+      const x = sp.getX(i);
+      const z = sp.getZ(i);
+      const y = sp.getY(i);
+      const a = Math.atan2(z, x);
+      const k = 1 + 0.07 * keyroomNoise3(Math.cos(a) * 1.7, y * 4.3, Math.sin(a) * 1.7, 55);
+      sp.setXYZ(i, x * k, y, z * k);
+    }
+    spikeGeo.computeVertexNormals();
+  }
   // bronze gone green: brown metal at the socket and where the crust is worn, verdigris down the shank, pale streaks
   {
     const sp = spikeGeo.getAttribute('position');
@@ -700,7 +713,7 @@ export function buildKeyroomGeometry(
   );
   spikesInstanced.name = 'keyroom_bronze_spikes';
   tagObject(spikesInstanced, {
-    solidName: 'Bronze spikes under the slab (about 45)', // the solid's name in world/layout.json; 60 are drawn
+    solidName: 'Bronze spikes under the slab (about 45)', // the solid's name in world/layout.json; 45 are drawn
     kind: 'prop',
     moves: true,
     spikeCount: totalSpikes,
@@ -714,14 +727,24 @@ export function buildKeyroomGeometry(
     const vz = rows > 1 ? r / (rows - 1) - 0.5 : 0;
     for (let c = 0; c < cols; c++) {
       const vx = cols > 1 ? c / (cols - 1) - 0.5 : 0;
-      const jx = spikeStream.range(-KEYROOM_FORMS.spikeJitterM, KEYROOM_FORMS.spikeJitterM);
-      const jz = spikeStream.range(-KEYROOM_FORMS.spikeJitterM, KEYROOM_FORMS.spikeJitterM);
+      // uneven, not a lattice: each stands up to spikeJitterM off its place (those at the field's edge only inward,
+      // so every root stays under the slab) and leans up to spikeTiltRad from plumb
+      const jit = KEYROOM_FORMS.spikeJitterM / Math.SQRT2;
+      let jx = spikeStream.range(-jit, jit);
+      let jz = spikeStream.range(-jit, jit);
+      if (c === 0) jx = Math.abs(jx);
+      if (c === cols - 1) jx = -Math.abs(jx);
+      if (r === 0) jz = Math.abs(jz);
+      if (r === rows - 1) jz = -Math.abs(jz);
+      const lean = KEYROOM_FORMS.spikeTiltRad / Math.SQRT2;
+      const tiltX = spikeStream.range(-lean, lean);
+      const tiltZ = spikeStream.range(-lean, lean);
       const len = spikeStream.range(
         KEYROOM_SPIKED_CEILING.spikeMinLength,
         KEYROOM_SPIKED_CEILING.spikeMaxLength,
       );
       const yaw = spikeStream.range(0, Math.PI * 2);
-      const m = makeTransform(vx * fieldW + jx, 0, vz * fieldD + jz, 0, yaw, 0, 1, len, 1);
+      const m = makeTransform(vx * fieldW + jx, 0, vz * fieldD + jz, tiltX, yaw, tiltZ, 1, len, 1);
       spikesInstanced.setMatrixAt(spikeIdx++, m);
     }
   }

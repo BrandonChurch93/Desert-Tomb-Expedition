@@ -13,12 +13,16 @@ export const KEYROOM_FORMS = {
    * Spikes under the slab. world/layout.json names them "about 45" (ESTIMATED) and settles no spacing; S07
    * shows about ten across and six deep, close as a comb. The picture is followed: 10 x 6.
    */
-  spikesAcross: 10,
-  spikesDeep: 6,
+  spikesAcross: 9,
+  spikesDeep: 5,
   /** world/layout.json: "Spikes 0.5 to 0.7 long". S07's are long: the upper end of that range. */
-  spikeLengthM: [0.62, 0.7] as readonly [number, number],
+  spikeLengthM: [0.5, 0.7] as readonly [number, number],
   /** How far a spike may stand off its place in the row (m): rows stay rows. */
-  spikeJitterM: 0.012,
+  spikeJitterM: 0.05,
+  /** How far a spike may lean from plumb (radians): 2 degrees at most. */
+  spikeTiltRad: 0.0349,
+  /** A spike's root across (m): about one eighth of its mean length of 0.60 m (S07). */
+  spikeRootM: 0.075,
   /** The walls' facing blocks. */
   wall: {
     courseM: 0.6,
@@ -26,15 +30,17 @@ export const KEYROOM_FORMS = {
     /** How far a block's face stands before the bottom of its joints (m). */
     proudM: 0.055,
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
-    tiltM: 0.016,
+    tiltM: 0.004,
     /** Half the width of a joint, least and most (m): joints are uneven. */
-    jointHalfM: [0.004, 0.011] as readonly [number, number],
+    jointHalfM: [0.003, 0.007] as readonly [number, number],
     /** How far a block's edge wanders in and out along its length (m): no joint is ruled. */
-    edgeWanderM: 0.014,
+    edgeWanderM: 0.006,
     /** Width of the worn band along a block's edges, least and most (m). */
     bevelM: [0.006, 0.018] as readonly [number, number],
     /** How far a block's face wanders (m). */
-    wanderM: 0.012,
+    wanderM: 0.003,
+    /** Courses are of unequal height: shares of the mean, taken in turn. */
+    courseShares: [1, 0.74, 1.2, 0.86, 1.12] as readonly number[],
     /** Radius of a knocked-off corner, most (m). */
     chipM: 0.14,
     /** Size of one facet of a block's face (m). */
@@ -255,10 +261,12 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
     const ys = [...breaks].sort((a, b) => a - b);
     for (let b = 0; b + 1 < ys.length; b++) {
       const n = Math.max(1, Math.round((ys[b + 1] - ys[b]) / courseM));
-      const ch = (ys[b + 1] - ys[b]) / n;
+      const shares = Array.from({ length: n }, (_, c) => f.courseShares[(c + b * 2 + wall.seed) % f.courseShares.length]);
+      const shareSum = shares.reduce((a, v) => a + v, 0);
+      let c1 = ys[b];
       for (let c = 0; c < n; c++) {
-        const c0 = ys[b] + c * ch;
-        const c1 = c0 + ch;
+        const c0 = c1;
+        c1 = c === n - 1 ? ys[b + 1] : c0 + ((ys[b + 1] - ys[b]) * shares[c]) / shareSum;
         // what is left of the wall's length in this course
         let spans: Array<[number, number]> = [[0, wall.lengthM]];
         for (const h of wall.holes) {
@@ -458,10 +466,13 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
 export function createThinSpikeParts(radialSegments: number): Array<{ geometry: THREE.BufferGeometry; matrix: THREE.Matrix4 }> {
   const seg = Math.max(6, radialSegments);
   const at = (y: number): THREE.Matrix4 => new THREE.Matrix4().makeTranslation(0, y, 0);
+  // a stout cast spike (the lead's ruling, look round 2): a short flanged collar at the root, then one straight
+  // taper from the root (spikeRootM across, an eighth of the mean length) to a sharp tip
+  const root = KEYROOM_FORMS.spikeRootM / 2;
   return [
-    { geometry: new THREE.CylinderGeometry(0.033, 0.031, 0.07, seg, 1), matrix: at(-0.035) },
-    { geometry: new THREE.CylinderGeometry(0.027, 0.018, 0.5, seg, 1, true), matrix: at(-0.32) },
-    { geometry: new THREE.CylinderGeometry(0.018, 0.001, 0.43, seg, 1, true), matrix: at(-0.785) },
+    { geometry: new THREE.CylinderGeometry(root * 1.5, root * 1.5, 0.022, seg, 1), matrix: at(-0.011) },
+    { geometry: new THREE.CylinderGeometry(root * 1.26, root * 1.17, 0.07, seg, 1), matrix: at(-0.057) },
+    { geometry: new THREE.CylinderGeometry(root, 0.0006, 0.908, seg, 3, true), matrix: at(-0.546) },
   ];
 }
 
