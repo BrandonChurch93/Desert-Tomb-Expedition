@@ -33,6 +33,50 @@ function sstep(a: number, b: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/**
+ * Round 8: the normals of a surface given as a lattice of points (columns, then rows): at each point the cross of
+ * the surface's two directions, taken over its neighbours. `sign` turns them to the surface's outside. With these a
+ * small step in the surface shades as a soft band; with a normal for each face every quad of the lattice drew as a
+ * square of its own tone, and rows and columns of such squares as a plaid.
+ */
+function latticeNormals(pts: readonly (readonly number[][])[], sign: number): number[][][] {
+  const out: number[][][] = [];
+  for (let i = 0; i < pts.length; i++) {
+    out.push([]);
+    const il = Math.max(0, i - 1);
+    const ir = Math.min(pts.length - 1, i + 1);
+    for (let j = 0; j < pts[i].length; j++) {
+      const jl = Math.max(0, j - 1);
+      const jr = Math.min(pts[i].length - 1, j + 1);
+      const a = pts[ir][j];
+      const b = pts[il][j];
+      const c = pts[i][jr];
+      const d = pts[i][jl];
+      const sx = a[0] - b[0];
+      const sy = a[1] - b[1];
+      const sz = a[2] - b[2];
+      let hx = c[0] - d[0];
+      let hy = c[1] - d[1];
+      let hz = c[2] - d[2];
+      // where the rows are clamped to a top line the up direction is lost: take straight up
+      if (hx * hx + hy * hy + hz * hz < 1e-10) {
+        hx = 0;
+        hy = 1;
+        hz = 0;
+      }
+      let nx = sy * hz - sz * hy;
+      let ny = sz * hx - sx * hz;
+      let nz = sx * hy - sy * hx;
+      const l = Math.hypot(nx, ny, nz) || 1;
+      nx = (sign * nx) / l;
+      ny = (sign * ny) / l;
+      nz = (sign * nz) / l;
+      out[i].push([nx, ny, nz]);
+    }
+  }
+  return out;
+}
+
 /** Collects flat-shaded triangles (position, normal, colour) into one geometry. */
 class TriSoup {
   readonly pos: number[] = [];
@@ -128,7 +172,8 @@ export const CAMP_CLIFF_FORM = {
   benchesEach: [1, 3] as const,
   benchBackM: [0.5, 1.8] as const,
   overhangM: [0.2, 0.7] as const,
-  alcoveShare: 0.5,
+  // round 8: no hollows at the feet (one drew as a squared opening beside the slot; the layout has no opening there)
+  alcoveShare: 0,
   talusHeightM: 2.6,
   /** from here outward of the gap's middle the walls stand (the gap is 2.5 m wide: 1.25 each side stays clear) */
   gapWallLeftM: 1.3,
@@ -159,9 +204,10 @@ export const CAMP_CLIFF_FORM = {
   ribM: 1.0,
   /** round 5, broken faces: the wall is broken into flat faces of about this size (along, up), each tilted and set back by its own measure */
   facetM: [2.3, 5.2] as const,
-  facetStepM: 0.4,
-  facetTiltAlong: 0.3,
-  facetTiltUp: 0.16,
+  // round 8: the flat faces barely step (rounded massifs)
+  facetStepM: 0.14,
+  facetTiltAlong: 0.1,
+  facetTiltUp: 0.06,
   /** round 5: loose rock heaped at the walls' feet */
   screeStones: 520,
   screeOutM: [-1.6, 3.4] as const,
@@ -172,16 +218,16 @@ export const CAMP_CLIFF_FORM = {
    */
   // round 7: fewer, wider-set joints (the wall read as cut masonry); the blocks between them barely step
   jointEveryM: 3.4,
-  jointCutM: 0.32,
-  jointHalfWidthM: 0.3,
+  jointCutM: 0.2,
+  jointHalfWidthM: 0.5,
   bedThickM: [3.5, 9.0] as const,
   partingCutM: 0.0,
   partingHalfM: 0.2,
   /** a whole column between two joints stands out or back by up to half of this; a block in it by half of blockOutM */
   // round 7 (after the first clay): columns and blocks step far less (flat-fronted piers and a door-like recess read as building)
-  columnOutM: 0.3,
-  blockOutM: 0.04,
-  blockTilt: 0.06,
+  columnOutM: 0.16,
+  blockOutM: 0.03,
+  blockTilt: 0.03,
   fallenShare: 0.0,
   fallenBackM: 0.8,
   /** the rough skin of the broken rock (m, at two sizes) */
@@ -200,10 +246,14 @@ export const CAMP_CLIFF_FORM = {
    * out or back by its own small measure, with a soft notch at each parting; now and then a ledge layer stands farther.
    */
   strataM: [0.22, 0.95] as const,
-  strataOutM: 0.07,
-  strataNotchM: 0.035,
+  strataOutM: 0.05,
+  strataNotchM: 0.03,
   ledgeEvery: 8,
   ledgeOutM: 0.16,
+  /** a mass's own weathering (m): two broad noises, a swell, and creases (all value noise in along-the-wall and up) */
+  bodyNoiseM: [0.4, 0.2] as const,
+  bodySwellM: 1.1,
+  bodyCreaseM: 0.4,
 } as const;
 
 /**
@@ -499,9 +549,9 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
           }
           body -= fis;
           // weathering: upright flutes, broken blocks of the mass's own size, small roughness
-          body += 0.4 * (vnoise(sAbs * 0.55 + side * 13, hy * 0.11, seed + 31) - 0.5) + 0.2 * (vnoise(sAbs * 1.1 + 7.1, hy * 0.2 + 3.3, seed + 36) - 0.5);
-          body += 1.1 * (fbm(sAbs * 0.24 + t.id * 0.7, hy * 0.12, seed + 49) - 0.5);
-          body -= 0.4 * Math.abs(fbm(sAbs / t.cw, hy / (t.ch * 2.5), seed + 53) - 0.5) * 2;
+          body += C.bodyNoiseM[0] * (vnoise(sAbs * 0.55 + side * 13, hy * 0.11, seed + 31) - 0.5) + C.bodyNoiseM[1] * (vnoise(sAbs * 1.1 + 7.1, hy * 0.2 + 3.3, seed + 36) - 0.5);
+          body += C.bodySwellM * (fbm(sAbs * 0.24 + t.id * 0.7, hy * 0.12, seed + 49) - 0.5);
+          body -= C.bodyCreaseM * Math.abs(fbm(sAbs / t.cw, hy / (t.ch * 2.5), seed + 53) - 0.5) * 2;
           // round 5, upright weathering: narrow flutes that wander a little as they fall, broad ribs between them
           const fl = vnoise(sAbs / C.fluteEveryM + 0.5 * (vnoise(hy * 0.11, t.id * 3.1, seed + 81) - 0.5), hy * 0.03 + t.id, seed + 83);
           body -= C.fluteDepthM * Math.pow(1 - Math.abs(2 * fl - 1), 3) * (0.35 + 0.65 * vnoise(sAbs * 0.3, hy * 0.09 + t.id, seed + 84));
@@ -572,6 +622,8 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         tns[i].push(r.tone);
       }
     }
+    // round 8: smooth normals over the lattice (see latticeNormals)
+    const nrm = latticeNormals(pts, side > 0 ? 1 : -1);
     for (let i = 0; i + 1 < cols.length; i++) {
       const topHere = Math.max(tops[i], tops[i + 1]);
       if (topHere <= 0.01) continue;
@@ -588,10 +640,9 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         const turnSplit = side > 0 ? shortAC : !shortAC;
         soup.tone = tns[i][j];
         const order = side > 0 ? (turnSplit ? [A, D, Cc, B] : [B, A, D, Cc]) : turnSplit ? [B, Cc, D, A] : [A, B, Cc, D];
-        // round 6: every face is flat, so that the broken rock keeps crisp edges
         const o = order.map(([x, y]) => pts[x][y]);
         const c = order.map(([x, y]) => opn[x][y]);
-        soup.quad(o[0], o[1], o[2], o[3], c[0], c[1], c[2], c[3]);
+        soup.quadN(o, order.map(([x, y]) => nrm[x][y]), c);
       }
     }
     // Round 5: scree. Loose stones lie heaped at the walls' feet, on the aprons' slopes and out on the sand before them.
@@ -676,13 +727,14 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         tns[i].push(Math.min(1, Math.max(0, 0.45 + 0.45 * (brkTone - 0.5))));
       }
     }
+    const nrmFar = latticeNormals(pts, 1);
     for (let i = 0; i + 1 < cols.length; i++) {
       const topHere = Math.max(topAt(cols[i]), topAt(cols[i + 1]));
       if (topHere <= 0.01) continue;
       for (let j = 0; j + 1 < rows.length; j++) {
         if (rows[j] > topHere + 4.2) break;
         soup.tone = tns[i][j];
-        soup.quad(pts[i][j], pts[i][j + 1], pts[i + 1][j + 1], pts[i + 1][j], opn[i][j], opn[i][j + 1], opn[i + 1][j + 1], opn[i + 1][j]);
+        soup.quadN([pts[i][j], pts[i][j + 1], pts[i + 1][j + 1], pts[i + 1][j]], [nrmFar[i][j], nrmFar[i][j + 1], nrmFar[i + 1][j + 1], nrmFar[i + 1][j]], [opn[i][j], opn[i][j + 1], opn[i + 1][j + 1], opn[i + 1][j]]);
       }
     }
   }
