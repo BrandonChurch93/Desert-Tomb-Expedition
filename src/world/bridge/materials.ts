@@ -135,8 +135,8 @@ export function createBridgeMaterials(
     normalMap: atlas.hammeredGold.normalMap,
     normalScale: new THREE.Vector2(0.30, 0.30),
     color: 0xd0be92,
-    roughness: 0.60,
-    metalness: 0.40,
+    roughness: 0.68,
+    metalness: 0.36,
     vertexColors: true,
     envMap,
     envMapIntensity: 0,
@@ -177,9 +177,9 @@ export function createBridgeMaterials(
     roughnessMap: atlas.bladeBronze.roughnessMap,
     normalMap: atlas.bladeBronze.normalMap,
     normalScale: new THREE.Vector2(0.95, 0.95),
-    color: 0xddd4c8,
+    color: 0xd8cfc4,
     roughness: 0.80,
-    metalness: 0.56,
+    metalness: 0.54,
     envMap,
     envMapIntensity: 0,
   });
@@ -257,10 +257,10 @@ export function createBridgeMaterials(
             float dist = abs(x) / max(0.04, halfW);
             float core = exp(-dist * dist * 3.0) * smoothstep(0.0, 0.08, y) * smoothstep(0.56, 0.14, y);
             if (core < 0.015) discard;
-            vec3 hotWhiteYellow = vec3(2.15, 1.62, 0.58);
-            vec3 brightGold = vec3(1.88, 0.82, 0.10);
+            vec3 hotWhiteYellow = vec3(1.95, 1.48, 0.54);
+            vec3 brightGold = vec3(1.75, 0.78, 0.10);
             vec3 col = mix(brightGold, hotWhiteYellow, smoothstep(0.26, 0.76, core) * smoothstep(0.48, 0.05, y));
-            gl_FragColor = vec4(col * core * 0.74, core * 0.74);
+            gl_FragColor = vec4(col * core * 0.66, core * 0.66);
           }
         `
         : /* glsl */ `
