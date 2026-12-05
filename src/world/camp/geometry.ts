@@ -673,10 +673,18 @@ function appendClosedCrate(
         nailParts.push({ geometry: nailHead(), matrix: toWorld(makeTransform(xSign * (w / 2 - bw / 2 + jit(0.012)), y, zSign * (d / 2 + 0.0005), 0, zSign > 0 ? 0 : Math.PI, 0)) });
       }
     }
-    // Rope carry handles on left & right ends
+    // round 9: iron angle fittings over the corners, top and bottom (S01)
+    for (const zSign of [-1, 1]) {
+      for (const ySign of [-1, 1]) {
+        const fy = ySign * (h / 2 - 0.034);
+        nailParts.push({ geometry: new THREE.BoxGeometry(0.082, 0.058, 0.003), matrix: toWorld(makeTransform(xSign * (w / 2 - 0.04), fy, zSign * (d / 2 + 0.0018))) });
+        nailParts.push({ geometry: new THREE.BoxGeometry(0.003, 0.058, 0.07), matrix: toWorld(makeTransform(xSign * (w / 2 + 0.0018), fy, zSign * (d / 2 - 0.034))) });
+      }
+    }
+    // Rope carry handles on left & right ends (round 9: a thick loop that hangs from two holes)
     ropeParts.push({
-      geometry: new THREE.TorusGeometry(0.055, 0.01, 5, 8, Math.PI),
-      matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.005), 0.02, 0, Math.PI, Math.PI / 2, 0)),
+      geometry: new THREE.TorusGeometry(0.075, 0.013, 6, 12, Math.PI),
+      matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.012), 0.05, 0, Math.PI, Math.PI / 2, 0)),
     });
   }
 }
@@ -779,9 +787,19 @@ export function buildCratesAndCansGeometry(
         for (let k = 0; k < 2; k++) {
           const sy = boardsBot + bh / 2 + k * (bh + seam);
           for (const ny of [-0.034, 0.034]) {
-            canParts.push({ geometry: nailHead(0.0065), matrix: toWorld(makeTransform(xSign * (w * 0.5 - postW / 2 + jit(0.012)), sy + ny + jit(0.006), zSign * (d * 0.5 + 0.0005), 0, zSign > 0 ? 0 : Math.PI, 0)) });
+            ironParts.push({ geometry: nailHead(0.0065), matrix: toWorld(makeTransform(xSign * (w * 0.5 - postW / 2 + jit(0.012)), sy + ny + jit(0.006), zSign * (d * 0.5 + 0.0005), 0, zSign > 0 ? 0 : Math.PI, 0)) });
           }
-          canParts.push({ geometry: nailHead(0.0065), matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.0005), sy + jit(0.02), zSign * (d * 0.5 - inset - 0.026 + jit(0.008)), 0, xSign > 0 ? Math.PI / 2 : -Math.PI / 2, 0)) });
+          ironParts.push({ geometry: nailHead(0.0065), matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.0005), sy + jit(0.02), zSign * (d * 0.5 - inset - 0.026 + jit(0.008)), 0, xSign > 0 ? Math.PI / 2 : -Math.PI / 2, 0)) });
+        }
+      }
+    }
+    // round 9: iron angle fittings over the open crate's corners, at the foot and under the rim (S01)
+    for (const xSign of [-1, 1]) {
+      for (const zSign of [-1, 1]) {
+        for (const ySign of [-1, 1]) {
+          const fy = ySign * (h / 2 - 0.036);
+          ironParts.push({ geometry: new THREE.BoxGeometry(0.08, 0.056, 0.003), matrix: toWorld(makeTransform(xSign * (w * 0.5 - 0.039), fy, zSign * (d * 0.5 + 0.0018))) });
+          ironParts.push({ geometry: new THREE.BoxGeometry(0.003, 0.056, 0.07), matrix: toWorld(makeTransform(xSign * (w * 0.5 + 0.0018), fy, zSign * (d * 0.5 - 0.034))) });
         }
       }
     }
@@ -789,7 +807,7 @@ export function buildCratesAndCansGeometry(
     for (const zSign of [-1, 1]) {
       for (const fx of [-0.17, 0.17]) {
         for (let k = 0; k < 2; k++) {
-          canParts.push({ geometry: nailHead(0.0055), matrix: toWorld(makeTransform(fx * w + jit(0.01), boardsBot + bh / 2 + k * (bh + seam) + jit(0.03), zSign * (d * 0.5 - inset + 0.0005), 0, zSign > 0 ? 0 : Math.PI, 0)) });
+          ironParts.push({ geometry: nailHead(0.0055), matrix: toWorld(makeTransform(fx * w + jit(0.01), boardsBot + bh / 2 + k * (bh + seam) + jit(0.03), zSign * (d * 0.5 - inset + 0.0005), 0, zSign > 0 ? 0 : Math.PI, 0)) });
         }
       }
     }
@@ -805,11 +823,12 @@ export function buildCratesAndCansGeometry(
     // the bed: low under the tools, heaped toward the boards up to the rim
     const bedTop = (ux: number, uz: number): number => {
       const edge = Math.pow(Math.max(Math.abs(ux), Math.abs(uz)), 2.6);
-      return 0.088 + 0.05 * edge + 0.011 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1);
+      // round 9: a matted, lumpy bed (soft heaps), not a smooth sheet
+      return 0.088 + 0.05 * edge + 0.011 * Math.sin(ux * 9.1 + uz * 5.3) * Math.cos(uz * 7.7 - ux * 3.1) + 0.009 * Math.sin(ux * 23.0 + 1.7) * Math.sin(uz * 17.0 + 0.6) + 0.006 * Math.sin(ux * 41.0 - uz * 29.0);
     };
     {
-      const nx = 22;
-      const nz = 12;
+      const nx = 44;
+      const nz = 24;
       const bed = new THREE.PlaneGeometry(inW, inD, nx, nz);
       bed.rotateX(-Math.PI / 2);
       const bp = bed.getAttribute('position');
@@ -819,20 +838,29 @@ export function buildCratesAndCansGeometry(
     }
     // round 4: fine strands, many and thin, lying every way in a tangle over the bed (three-sided, 2 to 3 mm thick)
     const strand = (len: number, thick: number): THREE.BufferGeometry => {
-      const g = new THREE.CylinderGeometry(thick, thick, len, 3, 1, true);
+      // round 9: matted and soft (S01): each stalk is a flat blade, twice as wide as thick, bent along its length
+      const g = new THREE.CylinderGeometry(thick * 1.7, thick * 1.7, len, 3, 3, true);
       g.rotateZ(Math.PI / 2);
+      const sp = g.getAttribute('position');
+      const bendY = stream.range(-0.22, 0.05) * len;
+      const bendZ = stream.range(-0.3, 0.3) * len;
+      for (let i = 0; i < sp.count; i++) {
+        const q = (sp.getX(i) / (len * 0.5)) ** 2;
+        sp.setXYZ(i, sp.getX(i), sp.getY(i) * 0.45 + bendY * (q - 0.35), sp.getZ(i) + bendZ * (q - 0.35));
+      }
+      g.computeVertexNormals();
       return g;
     };
     // round 7, to S01: golden straw in clumps. Each clump is a sheaf of stalks lying nearly one way, thicker than
     // round 6's hairs; the clumps lie every way over the bed, under and between the tools.
-    for (let c = 0; c < 84; c++) {
+    for (let c = 0; c < 56; c++) {
       const cxs = stream.range(-1, 1);
       const czs = stream.range(-1, 1);
       const yaw0 = stream.range(0, Math.PI);
       const n = 7 + Math.floor(stream.range(0, 8));
       const edge = Math.pow(Math.max(Math.abs(cxs), Math.abs(czs)), 2.6);
       for (let i = 0; i < n; i++) {
-        const len = stream.range(0.11, 0.27);
+        const len = stream.range(0.07, 0.19);
         // round 8: tangled (the stalks of a clump lay nearly one way and read as straight needles)
         const yaw = yaw0 + stream.range(-1.3, 1.3);
         const off = stream.range(-0.035, 0.035);
@@ -919,9 +947,9 @@ export function buildCratesAndCansGeometry(
         baseMat,
         makeTransform(-0.08, 0.225, -0.01, 0, -0.06, 0),
       );
-      appendClosedCrate(woodParts, ropeParts, leftBottom, 0.78, 0.45, 0.5, canParts, crateRand);
-      appendClosedCrate(woodParts, ropeParts, rightBottom, 0.78, 0.45, 0.5, canParts, crateRand);
-      appendClosedCrate(woodParts, ropeParts, topCrate, 0.78, 0.45, 0.5, canParts, crateRand);
+      appendClosedCrate(woodParts, ropeParts, leftBottom, 0.78, 0.45, 0.5, ironParts, crateRand);
+      appendClosedCrate(woodParts, ropeParts, rightBottom, 0.78, 0.45, 0.5, ironParts, crateRand);
+      appendClosedCrate(woodParts, ropeParts, topCrate, 0.78, 0.45, 0.5, ironParts, crateRand);
     } else {
       appendClosedCrate(
         woodParts,
@@ -930,7 +958,7 @@ export function buildCratesAndCansGeometry(
         groupSpec.size[0],
         groupSpec.size[1],
         groupSpec.size[2],
-        canParts,
+        ironParts,
         crateRand,
       );
     }
@@ -962,8 +990,22 @@ export function buildCratesAndCansGeometry(
         matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.155, 0)),
       });
       canParts.push({
-        geometry: new THREE.CylinderGeometry(0.012, 0.018, 0.075, 8),
-        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0.06, 0.135, 0, 0, 0, -0.55)),
+        // round 9: a spout that is seen (S01): a tapered tube standing out from the shoulder, with a collar at its foot
+        geometry: new THREE.CylinderGeometry(0.011, 0.019, 0.17, 8),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0.112, 0.165, 0, 0, 0, -0.82)),
+      });
+      canParts.push({
+        geometry: new THREE.CylinderGeometry(0.024, 0.028, 0.022, 8),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0.058, 0.118, 0, 0, 0, -0.82)),
+      });
+      // round 9: rolled rims at the foot and the shoulder (a soldered can, not a smooth tube)
+      canParts.push({
+        geometry: new THREE.TorusGeometry(0.111, 0.006, 5, segs),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, -0.168, 0, Math.PI / 2, 0, 0)),
+      });
+      canParts.push({
+        geometry: new THREE.TorusGeometry(0.107, 0.005, 5, segs),
+        matrix: new THREE.Matrix4().multiplyMatrices(cm, makeTransform(0, 0.085, 0, Math.PI / 2, 0, 0)),
       });
       // Top carry handle
       canParts.push({
@@ -1057,23 +1099,23 @@ export function buildMapTableAndPropsGeometry(
     const lx = xSign * (feetAlongM * 0.5);
     // round 8: flat boards, 75 mm wide, lying side by side where they cross (square 48 mm sticks read as straight legs)
     woodParts.push({
-      geometry: new THREE.BoxGeometry(0.026, legLen, 0.075),
-      matrix: toTableWorld(makeTransform(lx - xSign * 0.014, -0.018, 0, legTilt, 0, 0)),
+      geometry: new THREE.BoxGeometry(0.042, legLen, 0.1),
+      matrix: toTableWorld(makeTransform(lx - xSign * 0.022, -0.018, 0, legTilt, 0, 0)),
     });
     woodParts.push({
-      geometry: new THREE.BoxGeometry(0.026, legLen, 0.075),
-      matrix: toTableWorld(makeTransform(lx + xSign * 0.014, -0.018, 0, -legTilt, 0, 0)),
+      geometry: new THREE.BoxGeometry(0.042, legLen, 0.1),
+      matrix: toTableWorld(makeTransform(lx + xSign * 0.022, -0.018, 0, -legTilt, 0, 0)),
     });
     // the bolt the two boards turn on
     woodParts.push({
-      geometry: new THREE.CylinderGeometry(0.012, 0.012, 0.07, 6).rotateZ(Math.PI / 2),
+      geometry: new THREE.CylinderGeometry(0.014, 0.014, 0.1, 6).rotateZ(Math.PI / 2),
       matrix: toTableWorld(makeTransform(lx, -0.018, 0)),
     });
   }
   // Longitudinal bottom stretcher bars
   for (const zSign of [-1, 1]) {
     woodParts.push({
-      geometry: new THREE.BoxGeometry(feetAlongM + 0.06, 0.05, 0.022),
+      geometry: new THREE.BoxGeometry(feetAlongM + 0.1, 0.07, 0.034),
       matrix: toTableWorld(makeTransform(0, -th * 0.4, zSign * (feetAcrossM * 0.43))),
     });
   }
@@ -1105,11 +1147,17 @@ export function buildMapTableAndPropsGeometry(
     const ruv = roll.getAttribute('uv');
     for (let i = 0; i < ruv.count; i++) ruv.setXY(i, 0.3 + 0.012 * ruv.getX(i), 0.62 + 0.012 * ruv.getY(i)); // round 8: a small plain place of the sheet (a wide one drew the map's lines as spots)
     parchmentParts.push({ geometry: roll, matrix: toTableWorld(makeTransform(x, th * 0.5 + radius * 1.02, z, 0, yaw, 0)) });
+    // round 9: a rolled sheet, not a bar: the open ends show the dark hollow of the roll
+    for (const end of [-1, 1]) {
+      const hollow = new THREE.CylinderGeometry(radius * 0.62, radius * 0.62, 0.004, 14);
+      hollow.rotateZ(Math.PI / 2);
+      leatherParts.push({ geometry: hollow, matrix: toTableWorld(new THREE.Matrix4().multiplyMatrices(makeTransform(x, th * 0.5 + radius * 1.02, z, 0, yaw, 0), makeTransform(end * (len * 0.5 + 0.0015), 0, 0))) });
+    }
   };
   // (the walker's eye is low: a roll at the table's front would hide the map behind it)
   // round 8: thicker and longer rolls (S01's are about a hand thick)
-  rollAlong(0.6, 0.052, -0.4, -0.2, 0.12);
-  rollAlong(0.56, 0.05, 0.56, 0.05, -0.55);
+  rollAlong(0.6, 0.06, -0.4, -0.2, 0.12);
+  rollAlong(0.56, 0.058, 0.56, 0.05, -0.55);
 
   // 2 Smooth grey stones holding the map down (camp.stones-holding-the-map-down)
   stoneParts.push({

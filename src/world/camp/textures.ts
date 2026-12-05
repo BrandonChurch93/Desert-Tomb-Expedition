@@ -255,8 +255,10 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
     const knot = Math.exp(-knotD * knotD);
     const bend = fbmTiled(seed, hp, u, v * 2, 4) - 0.5 + 0.9 * Math.exp(-knotD * knotD * 0.12) * Math.sign(dv || 1);
     // round 7: long fibres (short ones drew as speckle on the boards)
-    const grain = tiledNoise2D(seed, hp ^ 0x77, u * 0.03125, v + bend * 0.014, 128);
-    const grain2 = tiledNoise2D(seed, hp ^ 0x3d, u * 0.015625, v * 2 + bend * 0.02, 128);
+    // round 9: long grain: the fibres run the board's whole length (4 changes to a tile drew as short streaks laid
+    // like tiles); only a faint part changes along the board
+    const grain = 0.8 * tiledNoise2D(seed, hp ^ 0x77, u * 0.0078125, v + bend * 0.014, 128) + 0.2 * tiledNoise2D(seed, hp ^ 0x77, u * 0.015625, v + bend * 0.014, 128);
+    const grain2 = 0.8 * tiledNoise2D(seed, hp ^ 0x3d, u * 0.0078125, v * 2 + bend * 0.02, 128) + 0.2 * tiledNoise2D(seed, hp ^ 0x3d, u * 0.015625, v * 2 + bend * 0.02, 128);
     const crack = grain < 0.13 && tiledNoise2D(seed, hp ^ 0x19, u, v, 6) > 0.52 ? 1 : 0;
     const silver = fbmTiled(seed, hWood ^ 0x99, u, v, 4);
     // nail heads: two near each end of the board

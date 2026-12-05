@@ -123,22 +123,29 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // (round 6) a little deeper and greyer (S01's cloth in shade measures chroma 15): the door's gable drew as bright cream
   // (round 7) heavy khaki canvas (round 6's cloth read as a pale sheet)
   // (round 8) a little lighter: S01's sunlit tent wall measures lighter than ours did
-  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.78, 0.69, 0.56));
+  // (round 9) weathered grey-tan canvas (round 8's drew as clean bright cream)
+  materials.tentCanvas.color.multiply(new THREE.Color().setRGB(0.72, 0.63, 0.5));
   // (round 5) dull grey metal: the cans stand in their own shade and drew as dark blocks
   // (round 7) grey steel fuel cans (with the sky capture they mirrored the bright sky and drew white): below the
   // capture's threshold for metals (0.2), so they take the scene's own light only
   // (round 8) pale galvanised steel, as S01's cans (they drew near black)
-  materials.metalCan.color.setHex(0xb4b8b6);
+  // (round 9) dull galvanised metal: darker and rough (round 8's drew white and unlit-looking)
+  // (round 9) dark iron for the crates' fittings and nails (they drew pale grey in the low sun)
+  materials.ironTool.color.setHex(0x34302c);
+  materials.ironTool.roughness = 0.78;
+  materials.ironTool.metalness = 0.22;
+  materials.metalCan.color.setHex(0x7d8280);
   materials.metalCan.metalness = 0.18;
-  materials.metalCan.roughness = 0.5;
+  materials.metalCan.roughness = 0.74;
 
   // Straw: dry and pale in the crate's own shade (round 6: paler; it was 0.27, 0.27, 0.3).
   // (round 7) golden: S01's straw in the low light measures about (200, 150, 70)
   // (round 8) pale dry tan (the golden straw drew bright orange in the low sun)
-  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.4, 0.4, 0.4));
+  // (round 9) matted straw: a little deeper and warmer, so that the bed and the stalks read as one soft mass
+  materials.strawBed.color.multiply(new THREE.Color().setRGB(0.4, 0.37, 0.33));
   // (round 6) the map and the rolls: tan paper, as in S01 (they drew near white in the sun)
   // (round 8) a little deeper and less yellow
-  materials.parchmentMap.color.setRGB(0.68, 0.58, 0.47);
+  materials.parchmentMap.color.setRGB(0.62, 0.52, 0.4);
 
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);
