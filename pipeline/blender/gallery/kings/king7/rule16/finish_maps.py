@@ -49,6 +49,12 @@ if os.path.exists(HM):  # take 5: the face keeps soft planes: its creases take l
     cg = cg * (1 - float(os.environ.get("K7_FACE_SOFT", "0.35")) * hm)
     print("head mask applied", int((hm > 0.5).sum()))
 gold = gold * (1 + 0.06 * near[..., None])
+# pass G, after the third take: T-E's rims are thin and dim beside the black (gold 11.9 % of the robe's field); the rims' gold is
+# drawn down where enamel lies on both sides of it (near_t: the plain gold's borders keep theirs)
+_rd = float(os.environ.get("K7_RIM_DIM", "0"))
+near_t = np.clip((np.asarray(en_img.filter(ImageFilter.GaussianBlur(3))).astype(np.float64) / 255.0 - 0.5) / 0.3, 0, 1)
+if _rd > 0:
+    gold = gold * (1 - _rd * near_t[..., None])
 # work goes on: aged gold, not one even tone: (a) a warm amber veil where the figure is in broad shade (under the arms, the
 # folds, the neck, round the mound), (b) a soft mottle over the plain gold, (c) the exposed ridges worn brighter and smoother
 AMBER = np.array([172.0, 108.0, 40.0])
@@ -86,6 +92,8 @@ _er = float(os.environ.get("K7_ENAMEL_ROUGH", "0.58"))  # pass F: the enamel glo
 re = np.clip(_er + (rs - 0.5) * 0.04, _er - 0.03, _er + 0.04) * (1 - redw) + 0.30 * redw
 R2 = rg * g + re * (1 - g)
 M2 = np.where(m > 0.5, 1.0, m * 0.5)
+if os.environ.get("K7_RIM_SOLID", "0") == "1":  # a rim's half covered texels stay metal (a dimmer gold), so the line does not break into beads
+    M2 = np.where(m > 0.5, 1.0, np.clip((m - 0.2) / 0.3, 0, 1))
 # pass G: the hall's look multiplies the room's mirror on non-metal inlay (config/look.json, stoneEnvScale); on black glass that
 # reads brown. The occlusion value of the black cells is lowered (the red drops keep theirs), which scales that mirror down.
 _eao = float(os.environ.get("K7_ENAMEL_AO", "1.0"))

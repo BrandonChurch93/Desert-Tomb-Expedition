@@ -224,7 +224,7 @@ def shape_human(basemesh):
         ("head/head-oval", 0.60), ("head/head-age-incr", AGE), ("head/head-fat-decr", 0.30), ("head/head-scale-vert-incr", 0.25),
         ("forehead/forehead-temple-decr", 0.30), ("eyebrows/eyebrows-trans-forward", BROW_FWD), ("eyebrows/eyebrows-trans-up", BROW_UP),
         ("nose/nose-scale-horiz-decr", 0.50), ("nose/nose-width2-decr", 0.60), ("nose/nose-width3-decr", 0.60), ("nose/nose-point-down", 0.30),
-        ("nose/nose-trans-up", 1.00), ("nose/nose-scale-vert-decr", float(os.environ.get("K7_NOSE_SHORT", "0.0"))), ("nose/nose-greek-incr", 0.40),
+        ("nose/nose-trans-up", float(os.environ.get("K7_NOSE_UP", "1.0"))), ("nose/nose-scale-vert-decr", float(os.environ.get("K7_NOSE_SHORT", "0.0"))), ("nose/nose-greek-incr", 0.40),
         ("mouth/mouth-scale-horiz-decr", 0.25), ("mouth/mouth-trans-down", 0.80), ("mouth/mouth-angles-down", float(os.environ.get("K7_MOUTH_ANG", "0.40"))),
         ("mouth/mouth-philtrum-volume-incr", 0.3), ("mouth/mouth-upperlip-volume-incr", 0.30 * float(os.environ.get("K7_LIP", "1"))), ("mouth/mouth-lowerlip-volume-incr", 0.25 * float(os.environ.get("K7_LIP", "1"))), ("mouth/mouth-upperlip-height-incr", 0.20), ("mouth/mouth-lowerlip-height-incr", 0.20), ("mouth/mouth-cupidsbow-incr", 0.4), ("mouth/mouth-laugh-lines-in", LAUGH),  # round 8: the lines beside the nose ("mouth/mouth-scale-depth-decr", 0.60),
         ("chin/chin-bones-incr", 0.50), ("chin/chin-prominent-incr", 0.45),
@@ -1172,6 +1172,16 @@ def build():
             return best
         NOSE_WIDE, TEAR = float(os.environ.get("K7_NOSE_WIDE", "0")), float(os.environ.get("K7_TEAR", "0"))
         NOSE_FWD = float(os.environ.get("K7_NOSE_FWD", "0"))
+        BRIDGE = float(os.environ.get("K7_BRIDGE", "0"))
+        NOSE_DROP = float(os.environ.get("K7_NOSE_DROP", "0"))
+        if NOSE_DROP > 0.0:  # pass G: the nose's tip and wings drawn down toward the lip (T-E's nose is long), the ridge above stretched with them
+            ys_ = [v.co.y for v in bm.verts if abs(v.co.x) < 0.02 * H and zN * H < v.co.z < (zN + 0.012) * H]
+            y_f = min(ys_)
+            for v in bm.verts:
+                a_, z_ = abs(v.co.x) / H, v.co.z / H
+                if a_ < 0.024 and zM < z_ < zB and v.co.y < y_f + 0.05 * H and not (v[L_ALM] > 0.0 or v[L_EYE] > 0.0 or v[L_LW] > 0.0):
+                    v.co.z -= NOSE_DROP * H * (1.0 - sm_(0.013, 0.024, a_)) * math.exp(-((z_ - (zN + 0.003)) / 0.010) ** 2)
+            zN -= NOSE_DROP * 0.9
         nl = [(0.0125 * (1.0 + NOSE_WIDE), zN + 0.0065), (0.0200, zN - 0.0030), (0.0240, zM + 0.0060), (0.0252, zM + 0.0015)]
         tear = [(0.0115, zL - 0.0100), (0.0210, zL - 0.0190), (0.0320, zL - 0.0330)]
         mar = [(0.0175, zM - 0.0030), (0.0200, zM - 0.0110), (0.0212, zC + 0.0050)]
@@ -1190,6 +1200,8 @@ def build():
             dy = 0.0
             if NOSE_FWD > 0.0:  # the nose stands further before the face, most at its lower third
                 dy -= NOSE_FWD * (1.0 - sm_(0.008, 0.019, a_)) * sm_(zN - 0.004, zN + 0.004, z_) * (1.0 - sm_(zN + 0.010, zB - 0.004, z_))
+            if BRIDGE > 0.0:  # pass G: the nose's ridge stands before the face from the tip up to the brow (T-E's nose is long, with a clear ridge)
+                dy -= BRIDGE * (math.exp(-(a_ / 0.0050) ** 2) - 0.35 * math.exp(-((a_ - 0.0125) / 0.0040) ** 2)) * sm_(zN + 0.002, zN + 0.010, z_) * (1.0 - sm_(zB - 0.008, zB + 0.003, z_))
             if TEAR > 0.0:
                 d_, off = line_d(a_, z_, tear)
                 dy += TEAR * FOLD * math.exp(-(d_ / 0.0024) ** 2)
