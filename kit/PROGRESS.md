@@ -2439,6 +2439,7 @@ none
   - 4:08 AM MT: audit's final, Tasks 66 to 70 (HL; 4:05 AM MT): finds of 67 to 69 lie mended on units' branches; 70 needs Task 63 on main; Tasks 71 to 73 sent 4:07 AM MT.
   - 4:08 AM MT: King 1 round 16's first clays (HM; 4:06 AM MT; 7bcb311f): six stills kept, sha256 matched, unopened; head's baked light in 196 islands at 14.5 mm a texel, by its builder; triangles 74,542.
   - 4:08 AM MT: the hundred-and-twenty-sixth status: within its 30 minutes; Task 66 merged onto main, three pictures opened, seven notes and two rounds sent; one memory cut (card read first); builders supplied; clock ticked; no manager mail.
+  - 4:18 AM MT: compaction, the hundred-and-thirty-seventh; the picture check passed. Cut ~4:14 AM MT, by turn-126.txt's last write, after Status 126's tick and push; its files and the status went out before the card: a fault; 1 mail waited.
 
 ## From planning (Dec 1, 2026)
 
