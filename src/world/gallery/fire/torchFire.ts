@@ -412,7 +412,7 @@ export function createGalleryTorchFires(
   const lickGeo = createSculptedFlameGeometry(0.086, 1.04, 18, 18);
   const lick2Geo = createSculptedFlameGeometry(0.082, 0.92, 18, 16);
   // round 32A: a bright heart that fills the flame's lower two thirds
-  const coreGeo = createSculptedFlameGeometry(0.1, 1.0, 20, 18);
+  const coreGeo = createSculptedFlameGeometry(0.062, 1.0, 20, 18);
   const glowGeo = new THREE.SphereGeometry(0.54, 16, 12);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
@@ -426,49 +426,49 @@ export function createGalleryTorchFires(
       geo: outerGeo,
       height: 1.02,
       wobble: 0.115,
-      base: 0xffb23a,
-      mid: 0xff7a1c,
-      tip: 0xe04a08,
+      base: 0xffc840,
+      mid: 0xff9028,
+      tip: 0xf05a10,
       opacity: 3.0,
       offset: [-0.035, 0, 0.012] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.05,
+      intensityScale: 2.8,
     },
     {
       geo: midGeo,
       height: 0.94,
       wobble: 0.095,
-      base: 0xffb43c,
-      mid: 0xff7c1e,
-      tip: 0xe04c0a,
+      base: 0xffca42,
+      mid: 0xff922a,
+      tip: 0xf05c12,
       opacity: 3.0,
       offset: [0.048, 0.016, -0.02] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.07,
+      intensityScale: 2.85,
     },
     {
       geo: lickGeo,
       height: 1.08,
       wobble: 0.135,
-      base: 0xffaa34,
-      mid: 0xff761a,
-      tip: 0xdc4808,
+      base: 0xffc03a,
+      mid: 0xff8c24,
+      tip: 0xec580e,
       opacity: 2.8,
       offset: [-0.06, 0.02, -0.03] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.05,
+      intensityScale: 2.3,
     },
     {
       geo: lick2Geo,
       height: 0.98,
       wobble: 0.128,
-      base: 0xffa832,
-      mid: 0xff7418,
-      tip: 0xda4608,
+      base: 0xffbe38,
+      mid: 0xff8a22,
+      tip: 0xea560c,
       opacity: 2.8,
       offset: [0.06, 0.01, 0.03] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.02,
+      intensityScale: 2.7,
     },
     {
       geo: coreGeo,
@@ -476,13 +476,13 @@ export function createGalleryTorchFires(
       height: 1.0,
       wobble: 0.052,
       // round 31A: a white heart low in the bowl
-      base: 0xffeeb4,
-      mid: 0xffd878,
-      tip: 0xffa030,
-      opacity: 2.2,
+      base: 0xffe890,
+      mid: 0xffcc50,
+      tip: 0xff9820,
+      opacity: 1.7,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.1,
+      intensityScale: 0.8,
     },
   ];
 
@@ -780,7 +780,7 @@ export function createGalleryTorchFires(
       // round 30A: 1.8 -> 1.72, wider (1.35 -> 1.5) and pale further up each tongue (by the stricter rule, foot at the
       // bowl's rim: LOOK 0.92 of the holder, ours 0.58; body first, then height)
       // round 32A (the lead: small, pale and yellow; LOOK's are larger and orange round a bright heart)
-      const heightScale = st.stretchY * 1.02;
+      const heightScale = st.stretchY * 0.98;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];

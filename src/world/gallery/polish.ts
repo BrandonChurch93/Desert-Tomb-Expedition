@@ -314,7 +314,7 @@ export function applyGalleryGrounding(
         // live light at 1.5 of its measure (0.9 before): in hands.test the floor at 3 m read 32 and reads 42 (LOOK's
         // paving near its camera 43.3); the look frame's mid strip rose 0.5. The carried light itself stays 16 cd
         float galleryLiveSide = 0.8 * smoothstep( 1.5, 2.9, abs( vGalleryPoolPos.x ) );
-        float galleryLive = mix( mix( uPoolShape.w, 0.26, galleryLiveSide ), 1.5, smoothstep( 75.6, 78.6, - vGalleryPoolPos.z ) ) * galleryContact * galleryCorner;
+        float galleryLive = mix( mix( uPoolShape.w, 0.26, galleryLiveSide ), 1.5, smoothstep( 73.4, 81.4, - vGalleryPoolPos.z ) ) * galleryContact * galleryCorner;
         // round 20: past the lit bays the floor falls away towards the dark end
         galleryGround *= galleryContact * galleryFore * mix( 1.0, 0.5, smoothstep( 77.5, 83.0, - vGalleryPoolPos.z ) );`;
     const plinthBlock = `
@@ -339,7 +339,10 @@ export function applyGalleryGrounding(
         // round 30A (the front corners over LOOK's): the tops of the two plinths by the entrance, and their faces towards it, keep less
         float galleryFaceZ = smoothstep( 0.3, 0.8, inverseTransformDirection( normal, viewMatrix ).z );
         // round 32A (the dark: LOOK's front left plinth stands black towards the eye, L* 3 to 6; ours 18 to 24)
-        float galleryFirstTop = mix( 1.0, 0.8, galleryTop * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) ) * mix( 1.0, vGalleryPoolPos.x < 0.0 ? 0.12 : 0.45, galleryFaceZ * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) );
+        float galleryFirstTop = mix( 1.0, 1.0, galleryTop * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) ) * mix( 1.0, vGalleryPoolPos.x < 0.0 ? 0.3 : 0.62, galleryFaceZ * smoothstep( -76.6, -76.2, vGalleryPoolPos.z ) );
+        // round 32A (the lead: the plinths' tops take no light, where LOOK's are lit from above; LOOK's plinths past
+        // the first pair stand a light grey in the fires' light): the tops keep more, and the plinths past the first pair too
+        galleryFirstTop *= mix( 1.0, 1.7, galleryTop ) * mix( 1.0, 2.3, smoothstep( 76.4, 77.4, - vGalleryPoolPos.z ) );
         galleryLive *= galleryFirstTop;
         galleryGround *= galleryFirstTop;
         float gallerySide = 0.0;`;
@@ -1145,7 +1148,7 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       // round 32A: the fire's own light does not reach round the shaft as LOOK's bright side does (its aisle-side 40 percent
       // stands at L* 72 to 98 at the fire's height, ours 28 to 56 beside a narrow peak): a deep gold skirt beside the
       // streak, strongest at the fire's height, and a dim rim on the wall side (LOOK's 26 to 32 there)
-      outgoingLight += diffuseColor.rgb * ( ( vec3( 1.0, 0.52, 0.14 ) * 0.42 * exp( - pow( - gpsN.x * gpsSide + 0.3, 2.0 ) / 0.12 ) + vec3( 1.0, 0.3, 0.035 ) * 3.6 * exp( - gpsStreakD / 0.18 ) * exp( - pow( vGalleryUp.y + 0.33, 2.0 ) / 1.4 ) ) * gpsOwnK * smoothstep( 0.9, 0.5, vGalleryUp.y ) * smoothstep( -2.1, -1.9, vGalleryUp.y ) );
+      outgoingLight += diffuseColor.rgb * ( ( vec3( 1.0, 0.52, 0.14 ) * 0.42 * exp( - pow( - gpsN.x * gpsSide + 0.3, 2.0 ) / 0.12 ) + vec3( 1.0, 0.3, 0.035 ) * 4.0 * exp( - gpsStreakD / 0.2 ) * exp( - pow( vGalleryUp.y, 2.0 ) / 1.3 ) ) * gpsOwnK * smoothstep( 0.9, 0.5, vGalleryUp.y ) * smoothstep( -2.1, -1.9, vGalleryUp.y ) );
       // the heart of the streak is hot by the flame and cools up and down the shaft
       outgoingLight *= 1.0 + 0.5 * gpsCore * exp( - pow( vGalleryUp.y + 0.75, 2.0 ) / ( vGalleryUp.y > -0.75 ? 0.9 : 0.2 ) ) * gpsOwnK;
       // (the dark of the round is LOOK's olive gold, not a deeper orange)
@@ -1411,7 +1414,9 @@ const WEB_FRAG = /* glsl */ `
     float line = 0.05 + 0.5 * sag * ( 0.75 + 0.25 * gHash( vec2( seed, 3.0 ) ) ) + 0.04 * ( gNoise( vec2( u * 8.0 + seed, 2.0 ) ) - 0.5 )
       + 0.08 * ( u - 0.5 ) * ( gHash( vec2( seed, 6.0 ) ) - 0.3 );
     float d = v - line;
-    float depth = 0.27 + 0.24 * gNoise( vec2( u * 3.1 + seed, 7.0 ) ) + 0.27 * ( 1.0 - sag );
+    // round 32A (the lead: heavy pale garlands from pillar to pillar, 0.373 percent of the look view against LOOK's
+    // 0.143): a thin sagging thread with a few short wisps under it, deepest by the capitals; no veil
+    float depth = 0.5 * ( 0.27 + 0.24 * gNoise( vec2( u * 3.1 + seed, 7.0 ) ) + 0.27 * ( 1.0 - sag ) ) * ( 0.25 + 0.75 * ( 1.0 - sag ) );
     float fringe = 0.1 * gNoise( vec2( u * 41.0 + seed, 1.0 ) ) + 0.04 * gNoise( vec2( u * 120.0, seed ) );
     float body = smoothstep( - 0.012, 0.02, d ) * ( 1.0 - smoothstep( depth - 0.12, depth, d + fringe ) );
     float t = clamp( d / max( depth, 0.05 ), 0.0, 1.0 );
@@ -1423,7 +1428,7 @@ const WEB_FRAG = /* glsl */ `
     float lace = smoothstep( 0.26, 0.44, gFbm( vec2( u * 34.0 + seed, v * 26.0 + seed ) ) + 0.1 );
     float hem = exp( - pow( d / 0.016, 2.0 ) ) * smoothstep( 0.3, 0.5, gNoise( vec2( u * 7.0 + seed, 9.0 ) ) + 0.15 );
     float gap = smoothstep( 0.02, 0.2, gNoise( vec2( u * 2.6 + seed * 1.7, seed ) ) );
-    return ( 0.9 * body * holes * ( 0.3 + 0.7 * lace ) * fibre * weave * fold * ( 1.0 - 0.4 * t ) + 0.1 * hem ) * gap * smoothstep( 0.0, 0.03, u ) * smoothstep( 1.0, 0.97, u )
+    return ( 0.5 * body * holes * lace * fibre * weave * fold * ( 1.0 - 0.6 * t ) + 0.3 * hem ) * gap * smoothstep( 0.0, 0.03, u ) * smoothstep( 1.0, 0.97, u )
       * ( 1.0 - smoothstep( 0.9, 0.99, v ) );
   }
   void main() {
@@ -1432,7 +1437,7 @@ const WEB_FRAG = /* glsl */ `
     if ( vKind > 3.5 ) {
       a = gFestoon( vUv.x, 1.0 - vUv.y, seed );
     } else if ( vKind > 1.5 ) {
-      a = mix( 0.74, 0.5, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
+      a = mix( 0.74, 0.3, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
     } else if ( vKind < 0.5 ) {
       // strands hung from capital to capital, each with its own sag, a few short filaments between them
       float u = vUv.x;
