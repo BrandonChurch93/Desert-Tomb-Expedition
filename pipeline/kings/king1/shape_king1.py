@@ -28,8 +28,8 @@ ROBE_HEM_FULLER = 0.24                              # how much fuller front to b
 ROBE_DEPTH = 1.0                                    # the robe's depth front to back, of what it was
 LEAVES_PER_ROW = 5                                   # T-D: five tips show across the front, about 36 degrees apart (round 10, by code): ten round, five broad ones in front and five behind them in the gaps
 LEAF_HALF_WIDTH = 0.57                              # of a row's pitch: T-D's front leaf is about three quarters of the crown's foot across (48 degrees each side), so the front row's leaves lie over one another
-LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.52, 1.85           # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
-LEAF_STRAIGHT_TO = 0.24                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
+LEAF_HALF_WIDTH_BEHIND, LEAF_ARCH = 0.52, 1.70           # the row behind is slimmer, and the arch closes faster than a round one: T-D's notches between the tips reach a quarter of the crown's height down
+LEAF_STRAIGHT_TO = 0.12                              # T-D: a leaf's sides run straight to a little over half its height, then close as a pointed arch
 LEAF_LAYER = 0.095                                   # each leaf of the front row stands this share of the ring inside the one that lies over it
 TD_CROWN_FOOT_OVER_HEAD, TD_CROWN_TOP_OVER_HEAD = 1.04, 1.40   # T-D: the crown's width over the head's, at its foot (measure_td.py) and across its outer tips (round 10, read off the sheet by eye: 1.38 of the foot; measure_td.py's 1.26 was taken at the top rows, where the outer leaves' tips are not)
 FEET_GROW = (1.32, 1.42, 1.44)                       # T-D: broad, deep feet that fill the hem's width (along his facing, up, across)
@@ -67,7 +67,8 @@ HAND_TURN_SHARE = 0.85                                # how much of the handle's
 COLLAR_TOP_DOWN = 0.47                               # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
 COLLAR_START_SINK = 0.05                              # metres the collar's inner edge may lie under that level where the shoulder's own skin is lower
 COLLAR_STEEPER_BEHIND = 18.0                          # degrees more it may fall over the shoulders' edge and the back (it stood off the shoulder's fall as a lip)
-COLLAR_TUCK = 0.004                                    # metres the skin lies under the collar's stones at the least
+COLLAR_TUCK = 0.007                                    # metres the skin lies under the collar's stones at the least
+COLLAR_GOLD_PROUD, COLLAR_STONE_RELIEF = 0.0035, 0.10    # round 12: metres the gold between the bands stands over the stones; how much of the stones' own relief is kept
 COLLAR_RELIEF = 0.22                                  # round 11: how much of the bands' own relief is kept (it stood off the chest as a plate with a thick edge and tubes in the outer band)
 COLLAR_LIFT, COLLAR_FLATTEST, COLLAR_STEEPEST = 0.006, 2.0, 68.0   # metres it clears the skin by; its slope's limits in degrees under the level
 COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.25, 0.0, 0.75   # T-D (round 10): a round collar, the same breadth all round: to 0.11 of the height at the shoulders and 0.335 of the height down at the front; no V
@@ -453,7 +454,14 @@ for k, (stick_c, disc_c, a_old) in enumerate(fan_parts):
     u_dir /= np.linalg.norm(u_dir)
     C_ = S_ + HAND_LENGTH * u_dir
     dirn2 = (D2 - C_) / np.linalg.norm(D2 - C_)
-    new_hands.append((k, C_, dirn2, S_, float(np.median(np.linalg.norm(Pw[ring] - S_, axis=1)))))
+    # round 12 (T-D: a band at each wrist): the forearm's own line and its skin's reach about that line, for a band laid round it above the wrist's end
+    am_ = mainw & (arm_of == k) & (dgeo > HAND_CUT - 0.01) & (dgeo < HAND_CUT + 0.20)
+    ta_ = -(Pw[am_] - S_) @ f_
+    ra_ = np.linalg.norm((Pw[am_] - S_) + ta_[:, None] * f_, axis=1)
+    tb_ = np.arange(0.0, 0.13, 0.01)
+    rb_ = np.array([np.percentile(ra_[np.abs(ta_ - v_) < 0.012], 92) if (np.abs(ta_ - v_) < 0.012).sum() > 4 else np.nan for v_ in tb_])
+    rb_ = np.interp(tb_, tb_[~np.isnan(rb_)], rb_[~np.isnan(rb_)])
+    new_hands.append((k, C_, dirn2, S_, float(np.median(np.linalg.norm(Pw[ring] - S_, axis=1))), f_.copy(), tb_, rb_))
     Lnew = np.linalg.norm(D2 - C_) - 0.93 * Rd
     al2 = np.where(al > 0, al * Lnew / al.max(), al * WAND_FOOT / max(-al.min(), 1e-6))
     G[ms] = C_ + al2[:, None] * dirn2 + perp @ rot_to(a_old, dirn2).T
@@ -492,7 +500,7 @@ log['fans']['new_discs'] = {'count': len(new_discs), 'across_m': float(2 * new_d
 # round 11: the fists are built anew. The delivered hands' fingers lay nearly straight round the handles, as stacked rolls, and no filling closed them.
 # Each fist is a closed hand by code: the back of the hand from the wrist to the knuckles, four fingers curled round the wand side by side, the thumb laid
 # over the first finger. The old hand's triangles beyond the wrist go; the new hand stands over the wrist's end.
-def _tube(cen, rad, helper, ns=10):
+def _tube(cen, rad, helper, ns=10, caps=True):
     """A round tube along a line of middles with rounded ends: points, triangles and the middle each point belongs to."""
     cen, rad = np.asarray(cen, float), np.asarray(rad, float)
     tg = np.gradient(cen, axis=0)
@@ -501,6 +509,8 @@ def _tube(cen, rad, helper, ns=10):
     c2 = [cen[0] - tg[0] * rad[0] * q_ for q_ in q[::-1]] + list(cen) + [cen[-1] + tg[-1] * rad[-1] * q_ for q_ in q]
     r2 = [rad[0] * np.sqrt(1 - q_ * q_) for q_ in q[::-1]] + list(rad) + [rad[-1] * np.sqrt(1 - q_ * q_) for q_ in q]
     t2 = [tg[0]] * 3 + list(tg) + [tg[-1]] * 3
+    if not caps:
+        c2, r2, t2 = list(cen), list(rad), list(tg)
     X, M = [], []
     for c_, r_, t_ in zip(c2, r2, t2):
         b1 = helper - (helper @ t_) * t_
@@ -531,7 +541,7 @@ def _block(mid, axes, half, e1=0.55, e2=0.55, nu=20, nv=12, taper=(0.0, 0.0)):
     return X, tri, np.tile(mid, (len(X), 1))
 
 
-def build_fist(F, a, S, stump_r):
+def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
     """F: the fist's middle, where the wand passes; a: the wand's line (toward its disc); S: the middle of the wrist's end; stump_r: the wrist's radius there."""
     w = S - F
     Lw = float(np.linalg.norm(w))
@@ -547,14 +557,14 @@ def build_fist(F, a, S, stump_r):
     parts = []
     half_n = FIST_THICK / 2
     # the back of the hand and the palm: from just past the wand to over the wrist's end, as thick there as the wrist
-    mid = F + w * (0.5 * (Lw + 0.035 + 0.004)) + n * 0.002          # round 12: it ends at the knuckles (it reached past the wand, and the fingers stood on it as rings)
-    parts.append(_block(mid, [w, a, n], [0.5 * (Lw + 0.035 - 0.004), 2.0 * FINGER_PITCH + 0.004, half_n * 1.02], 0.80, 0.62, taper=(0.08, -max((stump_r + 0.005) / half_n - 1, 0.0))))
+    mid = F + w * (0.5 * (Lw + 0.014 + 0.004)) + n * 0.002          # round 12: it ends at the knuckles (it reached past the wand, and the fingers stood on it as rings)
+    parts.append(_block(mid, [w, a, n], [0.5 * (Lw + 0.014 - 0.004), 2.0 * FINGER_PITCH + 0.004, half_n * 1.02], 0.80, 0.62, taper=(0.08, -max((stump_r + 0.005) / half_n - 1, 0.0))))
     # the wrist: a short cuff over the forearm's cut end (T-D has a cuff line at the wrist)
-    # round 12 (T-D: a band at each wrist): a flat band round the wrist with a raised edge at each end
-    rb_ = stump_r * 1.10 + 0.006
-    bx_ = np.array([-0.046, -0.040, -0.034, -0.029, -0.010, 0.012, 0.031, 0.036, 0.042, 0.048])
-    br_ = rb_ + np.array([0.0035, 0.0065, 0.0065, 0.0015, 0.0015, 0.0015, 0.0015, 0.0065, 0.0065, 0.0035])
-    parts.append(_tube(S + w * bx_[:, None], br_, a, ns=20))
+    # round 12 (T-D: a band at each wrist): a flat band round the forearm above the wrist's end, on the forearm's own line and standing just off its skin,
+    # with a raised edge at each end (as a cuff on the hand's line it cut through the forearm's skin in ragged patches)
+    bx_ = np.array([0.000, 0.004, 0.010, 0.016, 0.021, 0.040, 0.058, 0.063, 0.069, 0.075, 0.079])
+    br_ = np.interp(bx_, tb_arm, rb_arm) + 0.0035 + np.array([-0.012, 0.003, 0.0065, 0.0065, 0.002, 0.002, 0.002, 0.0065, 0.0065, 0.003, -0.012])
+    parts.append(_tube(S - f_arm * bx_[:, None], br_, a, ns=24, caps=False))
     # round 12 (T-D: fists with separate fingers round the wands): each finger leaves its knuckle at the hand's back, runs out past the wand, turns down
     # before it and comes back under it to the palm: three straight joints with rounded turns (each stood as a ring round the wand: a roll with a bead)
     for i_, (sz, ln) in enumerate(((0.97, 0.96), (1.0, 1.0), (0.96, 0.97), (0.84, 0.84))):
@@ -592,9 +602,9 @@ Pw = G[first0].copy()
 hand_cut = np.zeros(len(gold['I']), bool)
 tw_ = wid0[gold['I']]
 log['fists'] = []
-for k, F2, dirn, S, stump_r in new_hands:
+for k, F2, dirn, S, stump_r, f_arm, tb_arm, rb_arm in new_hands:
     hand_cut |= (mainw[tw_] & (arm_of[tw_] == k) & (dgeo[tw_] < HAND_CUT)).all(1)
-    Xf, tri, Mf = build_fist(F2, dirn, S, stump_r)
+    Xf, tri, Mf = build_fist(F2, dirn, S, stump_r, f_arm, tb_arm, rb_arm)
     nf_ = Xf - Mf
     nf_ /= np.maximum(np.linalg.norm(nf_, axis=1, keepdims=True), 1e-9)
     uvw = np.stack([np.arctan2(nf_[:, 2], nf_[:, 0]) / np.pi * 0.95, 0.38 + 0.5 * (0.5 + 0.5 * nf_[:, 1]), np.ones(len(Xf))], 1)
@@ -986,8 +996,15 @@ def along(v):
 
 t_r, t_y = along(dRs), along(dYs)
 t_n = np.maximum(np.hypot(t_r, t_y), 1e-9)
-new_ro = along(RHOs) + COLLAR_RELIEF * off * -t_y / t_n
-new_y = along(Ys) + COLLAR_RELIEF * off * t_r / t_n
+# round 12 (T-D: stones set in gold, each band's edge raised): the gold between the bands stands proud of the stones (they lay at one height and cut one
+# another in a toothed line: the bands' edges read as knitted cloth)
+n_cg_ = int(coll[3][1].sum())
+is_g_ = np.zeros(len(CQ))
+is_g_[len(CQ) - n_cg_:] = 1.0
+rel_ = (COLLAR_RELIEF * off) * is_g_ + COLLAR_GOLD_PROUD * is_g_ + (COLLAR_STONE_RELIEF * off) * (1 - is_g_)
+new_ro = along(RHOs) + rel_ * -t_y / t_n
+new_y = along(Ys) + rel_ * t_r / t_n
+log['collar_gold_proud'] = {'gold_vertices': n_cg_, 'proud_m': COLLAR_GOLD_PROUD, 'stone_relief': COLLAR_STONE_RELIEF}
 CQ2 = np.stack([xa + new_ro * np.cos(c_th), new_y, cz + new_ro * np.sin(c_th)], 1)
 at = 0
 for d, m in coll:
