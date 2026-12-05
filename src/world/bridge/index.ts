@@ -313,15 +313,20 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
       const s = spec.flameScale;
       const isBowl = spec.kind === 'fireBowl';
-      const yLift = isBowl ? 0.54 : spec.kind === 'oilGutter' ? 0.14 : 0;
-      const widthMul = isBowl ? 0.88 : 1.0;
-      const heightMul = isBowl ? 1.42 : 1.0;
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift + 0.04 * s, spec.firePoint[2]);
-      tmpScale.set((1.0 + n2 * 0.08) * s * widthMul, flicker * s * heightMul, (1.0 - n2 * 0.06) * s * widthMul);
+      const yLift = isBowl ? 0.08 : spec.kind === 'oilGutter' ? 0.14 : 0;
+      const widthMul = isBowl ? 0.78 : 1.0;
+      const heightMul = isBowl ? 1.08 : 1.0;
+      const coreBoost = isBowl ? 1.18 : 1.0;
+      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift + 0.02 * s, spec.firePoint[2]);
+      tmpScale.set(
+        (1.0 + n2 * 0.08) * s * widthMul * coreBoost,
+        flicker * s * heightMul * coreBoost,
+        (1.0 - n2 * 0.06) * s * widthMul * coreBoost,
+      );
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       geom.flameCores.setMatrixAt(i, dummyMat);
 
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift + 0.10 * s, spec.firePoint[2]);
+      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + yLift + 0.06 * s, spec.firePoint[2]);
       tmpScale.set((1.0 + n1 * 0.12) * s * widthMul, (1.0 + n1 * 0.2) * s * heightMul, (1.0 + n2 * 0.1) * s * widthMul);
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       geom.flameOuters.setMatrixAt(i, dummyMat);
@@ -473,13 +478,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           : vy <= -7.50
                             ? 0.04
                             : 0.04 + 0.96 * Math.pow((vy - -7.50) / 4.0, 1.75);
-                      // Upper walls fall off cleanly to dark toward the ceiling (y > -0.20, matching S06)
+                      // Upper walls fall off cleanly to dark toward the ceiling (y > 0.45, matching S06)
                       const topFactor =
-                        vy <= -0.20
+                        vy <= 0.45
                           ? 1.0
-                          : vy >= 3.80
-                            ? 0.22
-                            : 0.22 + 0.78 * Math.pow((3.80 - vy) / 4.0, 1.45);
+                          : vy >= 4.20
+                            ? 0.40
+                            : 0.40 + 0.60 * Math.pow((4.20 - vy) / 3.75, 1.35);
                       // Subtle soot falling toward the shaft along lower wall courses (y in [-3.9, -2.5])
                       const sootBand =
                         vy < -2.5 && vy > -4.2 ? 1.0 - 0.18 * Math.exp(-Math.pow((vy + 3.45) / 0.55, 2)) : 1.0;
@@ -488,8 +493,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         vz <= -58.0
                           ? 1.0
                           : vz >= -54.0
-                            ? 0.42
-                            : 0.42 + 0.58 * (( -54.0 - vz) / 4.0);
+                            ? 0.58
+                            : 0.58 + 0.42 * ((-54.0 - vz) / 4.0);
                       const f = pitFactor * topFactor * sootBand * nearFactor;
                       const rawR = existing ? existing.getX(i) : 1.0;
                       const rawG = existing ? existing.getY(i) : 1.0;
