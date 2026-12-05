@@ -1066,15 +1066,25 @@ export function buildKing3Rubble(): THREE.Mesh {
       const dx = bigPos.getX(v);
       const dy = bigPos.getY(v);
       const dz = bigPos.getZ(v);
-      // subtle corner/edge chip jitter while preserving flat ashlar faces
-      const onEdge = (Math.abs(dx) > 0.99 ? 1 : 0) + (Math.abs(dy) > 0.99 ? 1 : 0) + (Math.abs(dz) > 0.99 ? 1 : 0);
-      const chip = onEdge >= 2 ? 0.92 + 0.08 * rubbleHash(q3(dx), q3(dy), q3(dz), R.seed + bi) : 1.0;
-      const scale = chip * (1 + R.pit * (rubbleHash(q3(dx), q3(dy), q3(dz), R.seed + bi) * 2 - 1));
+      // round 22B: weathered, hand-broken limestone edges and rounded corners matching S08
+      const ax = Math.abs(dx);
+      const ay = Math.abs(dy);
+      const az = Math.abs(dz);
+      const onEdge = (ax > 0.94 ? 1 : 0) + (ay > 0.94 ? 1 : 0) + (az > 0.94 ? 1 : 0);
+      const h1 = rubbleHash(q3(dx), q3(dy), q3(dz), R.seed + bi);
+      const h2 = rubbleHash(q3(dz), q3(dx), q3(dy), R.seed + bi + 97);
+      // Pull corners (onEdge===3) inward 14-26% and edges (onEdge===2) inward 9-17% irregularly
+      const edgeWear =
+        onEdge >= 3 ? 0.74 + 0.12 * h1 : onEdge === 2 ? 0.83 + 0.08 * h1 : 0.97 + 0.06 * h1;
+      const microPits = 1 + (R.pit * 1.15) * (h2 * 2 - 1);
+      const scale = edgeWear * microPits;
       const w = world[v].set(dx * scale, dy * scale, dz * scale);
-      const over1 = w.dot(cut) - cutAt;
-      if (over1 > 0) w.addScaledVector(cut, -over1 * 0.96);
-      const over2 = w.dot(cut2) - cutAt2;
-      if (over2 > 0) w.addScaledVector(cut2, -over2 * 0.94);
+      // Irregular weathered cleavage planes instead of laser-straight cuts
+      const cutJitter = 0.065 * (h2 * 2 - 1);
+      const over1 = w.dot(cut) - (cutAt + cutJitter);
+      if (over1 > 0) w.addScaledVector(cut, -over1 * 0.88);
+      const over2 = w.dot(cut2) - (cutAt2 - cutJitter);
+      if (over2 > 0) w.addScaledVector(cut2, -over2 * 0.86);
       w.applyMatrix4(m);
     }
     acc.fill(0);
@@ -1091,8 +1101,8 @@ export function buildKing3Rubble(): THREE.Mesh {
       faceN.copy(e1.copy(world[v + 1]).sub(world[v])).cross(e2.copy(world[v + 2]).sub(world[v])).normalize();
       for (let k = 0; k < 3; k++) {
         const id = ids[v + k];
-        // round 19B: crisp flat-faceted broken masonry normals (92% planar face normal, 8% corner blend)
-        nrm.set(acc[id * 3], acc[id * 3 + 1], acc[id * 3 + 2]).normalize().multiplyScalar(0.08).add(faceN).normalize();
+        // round 22B: weathered limestone normals (66% planar face normal, 34% smoothed edge rounding)
+        nrm.set(acc[id * 3], acc[id * 3 + 1], acc[id * 3 + 2]).normalize().multiplyScalar(0.34).addScaledVector(faceN, 0.66).normalize();
         paint(
           world[v + k],
           nrm,
