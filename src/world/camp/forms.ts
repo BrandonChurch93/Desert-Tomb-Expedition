@@ -224,8 +224,8 @@ export const CAMP_CLIFF_FORM = {
   // round 11: the joints are narrow deep cracks (0.3 m deep over 0.4 m -> 0.55 m over 0.22 m)
   // round 13 (the lead: "like a layer cake ... no upright cracks"): closer upright cracks, wider and deeper, open over most of
   // the wall's height; the columns between them step forward and back (blocky buttresses)
-  // round 15 (the lead: "stacks of thin slabs ... no tall faces"): broader columns between the cracks (2.6 -> 3.4)
-  jointEveryM: 3.4,
+  // round 15 (the lead: "stacks of thin slabs ... no tall faces"): broader columns between the cracks (2.6 -> 4.6)
+  jointEveryM: 4.6,
   // round 12: cracks, not hollows between columns (0.55 m over 0.22 -> 0.3 over 0.12)
   jointCutM: 0.7,
   jointHalfWidthM: 0.17,
@@ -521,7 +521,8 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
           : thinShare * C.strataOutM * (h2(k, 23, seed + 134) - 0.5) * 2 * (0.45 + 0.8 * h2(ci * 71 + k, 24, seed + 135)) +
             (h2(k, 22, seed + 133) < 1 / C.ledgeEvery ? thinShare * C.ledgeOutM * Math.max(0, 2.2 * vnoise(sAbs * 0.2, k * 1.3, seed + 136) - 0.6) * (0.5 + 0.9 * h2(ci * 37 + k, 25, seed + 136)) : 0);
       const e = Math.min(0.5, C.strataBlendM / (l1 - l0));
-      let lv = layer(li) + (massive ? 0.45 : 0);
+      // round 15: a massive column stands 0.2 m proud (was 0.45: lit and shaded columns drew by turns, orange and grey)
+      let lv = layer(li) + (massive ? 0.2 : 0);
       if (f < e && li > 0) lv += (0.5 * (layer(li - 1) + lv) - lv) * (1 - sstep(0, e, f));
       else if (f > 1 - e) lv += (0.5 * (layer(li + 1) + lv) - lv) * (1 - sstep(0, e, 1 - f));
       out += lv;
@@ -1360,9 +1361,11 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
     for (let i = from; i < to; i++) {
       // S01's roof measures about (155, 124, 98) in its shade: greyer and a little lighter than the walls' khaki
       // round 13: the cloth's own tint is 0.83 of round 12's (index.ts): the roof keeps its lightness
-      col[i * 3] *= 1.08 * 1.2;
-      col[i * 3 + 1] *= 1.24 * 1.2;
-      col[i * 3 + 2] *= 1.6 * 1.2;
+      // round 15: the cloth's own tint is (1.233, 1.195, 1.109) of round 14's (index.ts): the roof keeps its colour
+      // (and 1.09 lighter: under the stronger stains the roof stood 3.5 L* under S01's)
+      col[i * 3] *= (1.09 * 1.08 * 1.2) / 1.233;
+      col[i * 3 + 1] *= (1.09 * 1.24 * 1.2) / 1.195;
+      col[i * 3 + 2] *= (1.09 * 1.6 * 1.2) / 1.109;
     }
   }
   for (const [from, to] of seamRanges) {

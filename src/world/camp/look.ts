@@ -111,7 +111,8 @@ export const CAMP_LOOK = {
   // round 14: the shafts' sheet is wider (260 -> 340 m): it ended before the tent's cloth
   // round 15 (the lead: "orange streaks fan out ... over the whole upper frame, with a large white bloom; washed and
   // flat"): the shafts are pale gold, not orange ('#ff8c40' -> '#ffbe88'), and under half as strong (1.1 -> 0.45)
-  glare: { distanceM: 150, radiusM: 170, rayRadiusM: 340, color: '#ffbe88', strength: 1.0, rayCount: 44, rayStrength: 0.45, veil: 0.07, hazeColor: '#b08856', hazeDistanceM: 80 },
+  // (the glow keeps a warm gold: with '#ffbe88' the upper half stood 3.3 C* under S01's and the air round the sun 8.7 under)
+  glare: { distanceM: 150, radiusM: 170, rayRadiusM: 340, color: '#ffa55c', strength: 1.0, rayCount: 44, rayStrength: 0.45, veil: 0.07, hazeColor: '#b08856', hazeDistanceM: 80 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   // round 9: wider (softer shadow edges; S01's are soft)
   // round 11: clearer shadow edges (4.0 -> 2.2)
@@ -670,23 +671,23 @@ export function createCampRedRockMaterial(
             float campBedB = campN(vec2(campBedY * 2.7, 67.0));
             // (round 15, the lead: "a checked, wavy banding, like piled cardboard") the drawn strata and the upright weather
             // streaks are faint: broad beds as soft tone, a few thin bedding lines, cracks; the face is one tall mass
-            rock *= 1.0 + lamFace * (0.2 * (campBedA - 0.5) + 0.08 * (campBedB - 0.5));
+            rock *= 1.0 + lamFace * (0.24 * (campBedA - 0.5) + 0.14 * (campBedB - 0.5));
             // (round 12) each bed has its own tone, with a crisp level edge to the next (beds half a metre and two metres
             // high), and the bedding lines are wide enough to be seen from the camp (they were under a pixel)
             float campStepA = campN(vec2(floor(campBedY * 1.9) * 7.31, 83.0));
             float campStepB = campN(vec2(floor(campBedY * 0.47 + 0.3) * 5.17, 89.0));
             rock *= 1.0 + lamFace * (0.06 * (campStepA - 0.5) + 0.2 * (campStepB - 0.5));
             float campBedEdge = 1.0 - smoothstep(0.0, 0.16, 1.0 - abs(fract(campBedY * 1.9) - 0.5) * 2.0);
-            rock *= 1.0 - 0.08 * lamFace * campBedEdge * (0.35 + 0.65 * campN(vec2(along * 0.31, floor(campBedY * 1.9) * 3.7)));
+            rock *= 1.0 - 0.14 * lamFace * campBedEdge * (0.35 + 0.65 * campN(vec2(along * 0.31, floor(campBedY * 1.9) * 3.7)));
             float campBedLine = 1.0 - smoothstep(0.0, 0.08, abs(fract(campBedY * 0.8 + campBedA * 1.5) - 0.5));
             // (round 10) crisp edges (S01's rock is crisp, with level strata and deep fissures): a second, finer set of thin
             // bedding lines, and thin dark fissures that run down the faces and wander a little
             float campBedLine2 = 1.0 - smoothstep(0.0, 0.09, abs(fract(campBedY * 2.3 + campBedB * 0.8) - 0.5));
-            rock *= 1.0 - 0.1 * campBedLine2 * lamFace * smoothstep(0.3, 0.55, campN(vec2(along * 0.23, campBedY * 1.1 + 9.0)));
+            rock *= 1.0 - 0.14 * campBedLine2 * lamFace * smoothstep(0.3, 0.55, campN(vec2(along * 0.23, campBedY * 1.1 + 9.0)));
             float campFisN = campN(vec2(along * 0.8 + 0.06 * campN(vec2(p.y * 0.35, 3.0)), 7.0 + floor(p.y * 0.11 + campN(vec2(along * 0.3, 1.0))) * 3.1));
             float campFissure = (1.0 - smoothstep(0.0, 0.022, abs(campFisN - 0.5))) * smoothstep(0.35, 0.65, campF(vec2(along * 0.13, p.y * 0.05 + 41.0)));
             rock *= 1.0 - 0.6 * campFissure * lamFace;
-            rock *= 1.0 - 0.3 * campBedLine * lamFace * (0.4 + 0.6 * campN(vec2(along * 0.4, campBedY * 0.7)));
+            rock *= 1.0 - 0.32 * campBedLine * lamFace * (0.4 + 0.6 * campN(vec2(along * 0.4, campBedY * 0.7)));
             {
               // (round 13, the lead: "like a layer cake ... no upright cracks") upright cracks as colour over the built
               // ones: thin dark cracks that wander a little and break off along their height, and narrow upright weather
@@ -703,7 +704,8 @@ export function createCampRedRockMaterial(
             }
             rock *= 1.0 - 0.14 * lamFace * smoothstep(0.5, 0.78, campF(vec2(along * 1.7, p.y * 0.035 + 29.0)));
             rock *= 1.0 - 0.12 * lamFace * smoothstep(0.52, 0.8, campF(vec2(along * 0.8, p.y * 0.06 + 13.0)));
-            rock *= 0.9 + 0.2 * campF(vec2(along * 1.9, p.y * 2.7));
+            // (round 15) the faces' fine step comes from grain, not from level lines
+            rock *= 0.82 + 0.36 * campF(vec2(along * 2.3, p.y * 2.7));
           }
           float ledge = smoothstep(0.35, 0.8, vCampWorldN.y) * (0.5 + 0.5 * campN(p.xz * 0.9));
           rock = mix(rock, uRockPale, (0.55 - 0.33 * uRockOpen) * ledge);
@@ -735,7 +737,9 @@ export function createCampRedRockMaterial(
           rock = mix(rock, vec3(0.66, 0.4, 0.25), max(0.04 * uRockOpen, 0.06 * uRockDeep * (1.0 - uRockOpen)));
           // (round 8) held to S01's measured rock: red-brown, not orange (chroma about 20 to 30): a third toward its own grey, a little lighter
           // (round 13) the masses keep more of their red-orange (a warm grey, and less of it: they read pink-mauve)
-          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * mix(vec3(1.05, 0.98, 0.95), vec3(1.2, 0.92, 0.76), uRockOpen), mix(0.6, 0.5, uRockOpen)) * 1.6;
+          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * mix(vec3(1.05, 0.98, 0.95), vec3(1.34, 0.9, 0.7), uRockOpen), mix(0.6, 0.42, uRockOpen)) * 1.6;
+          // (round 15) with the orange rays off the masses the middle massif stood 3.7 C* under S01's: the masses keep more of
+          // their own red-brown (0.5 -> 0.36 toward grey) and stand a little lighter
           // behind the mouth face, inside the canyon: deep shade, brown-violet (metres behind the face, along its normal)
           float campBehind = -dot(p.xz - uRockGap.xy, vec2(0.5736, 0.8192));
           // (the loaded cliff closes the gap about a metre behind the face: that wall lies in the slot's dark)
@@ -795,7 +799,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v61' : 'camp_look_red_rock_v61');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v64' : 'camp_look_red_rock_v64');
   return m;
 }
 
@@ -892,7 +896,7 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
           // below the sun is half as strong (the dunes at right middle stood 13.9 over S01's)
           // (round 14) 1.6 -> 1.9 close by the sun (the rock beside it is less lit now; its edge must stay veiled)
           // (round 15) a smaller bloom (the lead: "a large white bloom"): 1.9 -> 1.3 close by, 0.25 -> 0.16 farther out
-          + (1.3 * exp(-rb * rb * 170.0) + 0.16 * exp(-rb * 10.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
+          + (1.45 * exp(-rb * rb * 200.0) + 0.12 * exp(-rb * 10.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
           + 0.3 * exp(-rb * 9.5) * smoothstep(0.3, 0.9, down) * smoothstep(0.03, 0.1, rb);
         // (round 8) where rock hides the sun no bright disc lies over the rock: the near air's glow is ring-shaped there
         // (the sun's own core and halo are drawn behind the rock and show only in open sky)
