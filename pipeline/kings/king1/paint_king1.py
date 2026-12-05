@@ -36,10 +36,10 @@ LEAF_ROUGHER8 = 12                                    # the leaves, discs and fi
 DISC_HAMMER, LEAF_HAMMER_SHARE = 0.10, 0.75          # round 12: the hammer's blows on the discs' polished faces, and on the leaves and the fists, of the body's depth
 LEAF_MOTTLE = 0.03                                   # the share the leaves', the discs' and the fists' gold changes in tone, slowly, as the body's does
 COLLAR_LAPIS, COLLAR_RED, COLLAR_TURQ = (32, 40, 126), (128, 36, 44), (36, 122, 142)   # sRGB8, after T-D's collar
-EYE_PALE_SRGB8, EYE_PALE, EYE_METAL8, EYE_ROUGH8 = (236, 204, 132), 0.40, 110, 150   # round 12: the ball under the lids is a paler, matt gold (as a mirror in its socket it showed the dark hall and read as a hole)
+EYE_PALE_SRGB8, EYE_PALE, EYE_METAL8, EYE_ROUGH8 = (236, 204, 132), 0.18, 215, 120   # round 12: the ball under the lids is a paler, matt gold (as a mirror in its socket it showed the dark hall and read as a hole)
 IRIS_R, IRIS_DOWN, IRIS_SRGB8, IRIS_ROUGH8 = 0.92, 0.0, (58, 34, 16), 70     # round 12: the iris: its radius and how far under the eye's middle it sits, of the eye's half height; its dark bronze; its polish
 LID_AT, LID_EDGE_LINE = 1.60, 0.72                    # the upper lid's edge over the ball, of its half height above the middle (shape_king1.py: LID_LINE_AT); how dark the line along it
-IRIS_DARK, ARM_EVEN, ARM_FLAT = 0.30, 0.25, 0.85   # round 13 (T-D: the eyes are the face's gold, large and lidded, with no dark iris): how much of the dark iris is laid; the near upper arm's streaks: how much of the old map's change of tone is kept on the upper arms, and how much of the old normal map's relief is laid flat there
+IRIS_DARK, ARM_EVEN, ARM_FLAT = 0.10, 0.25, 0.85   # round 13 (T-D: the eyes are the face's gold, large and lidded, with no dark iris): how much of the dark iris is laid; the near upper arm's streaks: how much of the old map's change of tone is kept on the upper arms, and how much of the old normal map's relief is laid flat there
 BROW_LINE, EYE_EDGE = 0.22, 0.72    # round 11: how brown the cut under the brow and the eye's edge under its lids go
 LID_LINE = 0.0                       # the closed lids' meeting line, how brown
 UPPER_BODY_FROM_Y, UPPER_BODY_LIGHT_REACH = -1.30, 0.07   # the skin that moved in the new pose (above this height), and how far its baked light is evened, metres
@@ -48,12 +48,13 @@ INLAY_ROUND, INLAY_JOINT, INLAY_TONE, INLAY_GRAIN, INLAY_JOINT_DARK = 132, 0.14,
 # round 15 (T-D: a deep polished gold: clear soft reflections, a darker bronze shade in the hollows, fine pits; no brush streaks or smudges)
 HOLLOW_PROBE, HOLLOW_R, HOLLOW_DARK, HOLLOW_ROUGH = 0.060, 0.050, 0.40, 0.05   # metres off the skin where other skin is looked for, within what radius; how bronze a hollow goes; how much rougher
 BRONZE_SRGB8 = (96.0, 56.0, 22.0)
-PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.026, 0.0042, 0.00080, 0.20, 0.14, 0.4   # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
+PIT_CELL, PIT_R, PIT_DEPTH, PIT_DARK, PIT_ROUGH, PIT_ON_FACE = 0.026, 0.0042, 0.00065, 0.20, 0.14, 0.3   # fine pits, a fingertip's breadth on a figure twice life size: one per cell at most, radius, depth, tone, roughness
 HOLLOW_AO, COLLAR_GOLD_ROUGH_ADD8 = 0.30, 40       # how much less of the hall's even light a hollow takes; the collar's thin gold lines a little rougher than the body's gold (polished, they mirrored the dark hall and stood as brown lines; T-D's are bright)
 COLLAR15_LAPIS, COLLAR15_RED, COLLAR15_TURQ = (78, 106, 212), (146, 112, 118), (106, 188, 236)    # the collar's own bands, after T-D's measured stripes (the robe's stripes stay as left)
 HEAD_EVEN, HEAD_FLAT = 0.25, 0.92          # round 14: how much of the old map's own tone and roughness the head keeps; how much of its old relief is laid flat
 HEAD_LIGHT_REACH, HEAD_LIGHT_EVEN = 0.050, 1.0   # round 14: metres, share
-IRIS_RING = 0.55                       # round 16: how dark the iris's cut outline is laid
+PUPIL_DARK = 0.62                      # round 16: how dark the pupil's drilled dot is laid
+IRIS_RING = 0.70                       # round 16: how dark the iris's cut outline is laid
 HEAD_CHART_BEHIND = 0.35               # round 16: metres behind the head's middle from where the chart is seen
 HEAD_CHART_REACH = 2.0                 # round 16: radians from straight ahead: islands whose middle lies within it join the head's one chart of baked light
 HEAD_LIGHT_FLOOR = 0.35              # no texel of the head holds less than this share of the head's median baked light
@@ -97,8 +98,14 @@ def empty_rect(occ):
 # ---- where the leaves go on the sheets ----
 occ0 = ndi.binary_dilation(occupancy(prims, 'TEXCOORD_0', 1024), iterations=2)
 x, y, w, h = empty_rect(occ0)
+EW = 32                                                        # round 16: the eyes' place is the leaves' island's last 32 columns (of 1024)
+assert w > 3 * EW and h >= 56, 'no room on the albedo sheet for the eyes'
+w -= EW
+EX, EY, EH = x + w, y, h
 log['leaf_island_albedo_px'] = [int(v * 4) for v in (x, y, w, h)]
 u0, v0, du, dv = (x + 1) / 1024, (y + 1) / 1024, (w - 2) / 1024, (h - 2) / 1024
+# round 16: the eyes' balls take a place of their own on the albedo sheet (each ball held some 1,400 stretched texels: an iris drew as stripes)
+log['eye_island_albedo_px'] = [int(v * 4) for v in (EX, EY, EW, EH)]
 occ1 = ndi.binary_dilation(occupancy(prims, 'TEXCOORD_1', LRES), iterations=2)
 cells = []
 o = occ1.copy()
@@ -404,7 +411,7 @@ Tg /= np.maximum(np.linalg.norm(Tg, axis=1, keepdims=True), 1e-9)
 Bg = np.cross(Ng, Tg) * np.sign(val[:, 10:11].astype(np.float64))
 eps_h = 0.0015
 h0 = dish(Pg)
-k_h = HAMMER_DEPTH / eps_h * np.where(head_t, HAMMER_ON_FACE, 1.0)
+k_h = HAMMER_DEPTH / eps_h * np.where(head_t | neck_t, HAMMER_ON_FACE, 1.0)      # round 16: the neck is planished as fine as the face (the blows stood on it as knots)
 sT, sB = k_h * (dish(Pg + eps_h * Tg) - h0), k_h * (dish(Pg + eps_h * Bg) - h0)      # a dish is a hollow: its floor lies lower, so the normal leans toward the blow's middle
 nb = nrm[rows, cols].astype(np.float64) / 127.5 - 1
 nb[:, :2] *= (1 - ARM_FLAT * arm_w)[:, None]
@@ -426,7 +433,7 @@ tree_p = cKDTree(pits_at)
 def pit(Q):
     return np.clip(1 - (tree_p.query(Q)[0] / PIT_R) ** 2, 0, 1)
 p0 = pit(Pg)
-k_p = PIT_DEPTH / eps_h * np.where(head_t, PIT_ON_FACE, 1.0)
+k_p = PIT_DEPTH / eps_h * np.where(head_t | neck_t, PIT_ON_FACE, 1.0)
 nb2 = nrm[rows, cols].astype(np.float64) / 127.5 - 1
 nb2[:, 0] += k_p * (pit(Pg + eps_h * Tg) - p0)
 nb2[:, 1] += k_p * (pit(Pg + eps_h * Bg) - p0)
@@ -477,7 +484,20 @@ for sgn in (-1, 1):
     for l_ in np.unique(tlab[near_e]):
         if (tlab == l_).sum() < 400 and near_e[tlab == l_].all():
             ball_t |= tlab == l_
-blr, blc, blv, _ = raster(gold['TEXCOORD_0'], gold['I'][ball_t], G.astype(np.float32), RES, expand=1.0)
+_ex, _ey, _ew, _eh = [v * 4 + (8 if i < 2 else -16) for i, v in enumerate((EX, EY, EW, EH))]
+_side_by = _ew > 2.5 * _eh
+_bw, _bh = (_ew // 2, _eh) if _side_by else (_ew, _eh // 2)
+log['eye_island'] = []
+for _k, sgn in enumerate((-1, 1)):
+    _bt = ball_t & (np.sign(G[gold['I']][:, :, 2].mean(1) - float(g['cz'])) == sgn)
+    _bv = np.unique(gold['I'][_bt])
+    assert not np.isin(_bv, gold['I'][~ball_t]).any(), 'an eye ball shares corners with the skin'
+    _z0, _z1, _y0, _y1 = G[_bv, 2].min(), G[_bv, 2].max(), G[_bv, 1].min(), G[_bv, 1].max()
+    _s = min((_bw - 12) / (_z1 - _z0), (_bh - 12) / (_y1 - _y0), 2600.0)                     # texels a metre, the same both ways
+    _bx, _by = _ex + (_k * _bw if _side_by else 0), _ey + (0 if _side_by else _k * _bh)
+    gold['TEXCOORD_0'][_bv] = np.stack([(_bx + 6 + (G[_bv, 2] - _z0) * _s) / RES, (_by + 6 + (_y1 - G[_bv, 1]) * _s) / RES], 1).astype(gold['TEXCOORD_0'].dtype)
+    log['eye_island'].append({'side': int(sgn), 'corners': int(len(_bv)), 'mm_a_texel': float(1000 / _s), 'box_px': [int(_bx), int(_by), int(_bw), int(_bh)]})
+blr, blc, blv, _ = raster(gold['TEXCOORD_0'], gold['I'][ball_t], G.astype(np.float32), RES, expand=2.0)
 er, ec, ev = np.concatenate([er, blr]), np.concatenate([ec, blc]), np.concatenate([ev[:, :3], blv[:, :3]])
 alb[er, ec] = np.clip(gold_srgb * np.array(GOLD_TINT), 0, 255).astype(np.uint8)
 orm[er, ec] = np.clip(np.median(o[metal], 0) + np.array([0, GOLD_ROUGH_ADD8 + EYE_ROUGHER8, 0]), 0, 255).astype(np.uint8)
@@ -501,14 +521,14 @@ for sgn in (-1, 1):
         el_ = np.hypot(vy_, (ev[me, 2] - zc_) / hw_)
         r_ir = np.hypot(ev[me, 1] - (yc_ + IRIS_DOWN * hh_), ev[me, 2] - zc_) / (IRIS_R * hh_)
         under = 1 - np.clip((vy_ - (LID_AT - 0.06)) / 0.06, 0, 1)
-        w_ir = np.clip((1.0 - r_ir) / 0.14, 0, 1) * under * IRIS_DARK
-        w_pu = np.clip((0.45 - r_ir) / 0.12, 0, 1) * under * IRIS_DARK
+        w_ir = np.clip((1.0 - r_ir) / 0.08, 0, 1) * under * IRIS_DARK
+        w_pu = np.clip((0.36 - r_ir) / 0.06, 0, 1) * under * PUPIL_DARK
         c_ = alb[er[me], ec[me]].astype(np.float64)
         w_pl = EYE_PALE * under * np.clip((1.0 - el_) / 0.2, 0, 1)
         c_ = c_ * (1 - w_pl[:, None]) + np.array(EYE_PALE_SRGB8)[None] * w_pl[:, None]
         c_ = c_ * (1 - w_ir[:, None]) + np.array(IRIS_SRGB8)[None] * w_ir[:, None]
-        c_ = c_ * (1 - 0.62 * w_pu[:, None])
-        w_rg = IRIS_RING * under * np.exp(-0.5 * ((r_ir - 1.0) / 0.22) ** 2)      # round 16 (T-D: a carved iris): the iris's cut outline
+        c_ = c_ * (1 - w_pu[:, None]) + brown[None] * 0.30 * w_pu[:, None]
+        w_rg = IRIS_RING * under * np.exp(-0.5 * ((r_ir - 1.0) / 0.075) ** 2)      # round 16 (T-D: a carved iris): the iris's cut outline
         c_ = c_ * (1 - w_rg[:, None]) + brown[None] * 0.40 * w_rg[:, None]
         w_ln = np.exp(-0.5 * ((vy_ - LID_AT) / 0.09) ** 2) * LID_EDGE_LINE
         we = np.clip((el_ - 0.76) / 0.24, 0, 1) ** 1.4 * EYE_EDGE

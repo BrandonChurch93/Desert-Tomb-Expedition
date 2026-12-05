@@ -79,12 +79,13 @@ WRIST_SLIM, WRIST_SLIM_REACH = 0.16, 0.24           # round 15: how much slimmer
 SHOULDER_ROUND_STEPS = 14                            # round 15: pairs of easing and filling steps on the shoulders and upper arms (rounder, no hard edges; the breadth is kept)
 BASE_HANDS = False                                   # round 15 trial: the MPFB base's own hands (filled out in 3c), no built fists
 BASE_HEAD_W, BASE_JAW_W, BASE_JAW_Y = 1.005, 1.075, -0.10   # the head across, of the base's; the jaw across at the mouth's level over that; where (the base's own y)
-EYE_SQUASH, EYE_WIDER, EYE_SQ_REACH, EYE_DOME_FROM, EYE_DOME_KEEP, EYE_BACK = 0.96, 1.50, (0.040, 0.075), 0.020, 0.55, -0.002
-MOUTH_NARROW, NOSE_NARROW, LIPS_FULLER, LIPS_FORWARD = 0.86, 0.90, 0.45, 0.006
-CHIN_ROUND, CHIN_FORWARD, MOUTH_CORNER_UP, JAW_CORNER_ROUND = 0.30, 0.010, 0.0045, 0.28   # the face's lower third: narrower toward a small round chin, the chin forward under the lips, the mouth's corners a little up, the jaw's lower corners eased (T-D: a small round chin, a mouth at rest with lifted corners)
+EYE_SQUASH, EYE_WIDER, EYE_SQ_REACH, EYE_DOME_FROM, EYE_DOME_KEEP, EYE_BACK = 0.80, 1.50, (0.040, 0.075), 0.020, 0.55, -0.002
+MOUTH_NARROW, NOSE_NARROW, LIPS_FULLER, LIPS_FORWARD = 0.86, 0.865, 0.45, 0.002
+CHIN_ROUND, CHIN_FORWARD, MOUTH_CORNER_UP, JAW_CORNER_ROUND = 0.30, 0.017, 0.0045, 0.28   # the face's lower third: narrower toward a small round chin, the chin forward under the lips, the mouth's corners a little up, the jaw's lower corners eased (T-D: a small round chin, a mouth at rest with lifted corners)
 # round 16 (T-D: a young smooth oval face, almond eyes with lids, a narrow nose, a small full mouth, a smooth neck; his: the eyes lay 38 mm behind the brow, the nose's root in a notch)
 EYE_REGION_FORWARD, BROW_BACK, NOSE_ROOT_FORWARD, FACE_SMOOTH_STEPS, NECK_SMOOTH_STEPS = 0.012, 0.005, 0.011, 10, 40
 BALL_FILL, LIPS_SHUT_REACH, LIP_UPPER_FULL, LIP_LOWER_FULL, LIP_LINE_IN16 = 1.22, 0.034, 0.0055, 0.0070, 0.0026
+MUZZLE_BACK16 = 0.011                                # metres the mouth's region is set back
 LIP_CORNER_UP16, LIP_BOW_DOWN16, CHIN_ARC16 = 0.0035, 0.0018, 0.026   # metres: the lips' corners up, the middle of their line down, the chin's sides up into an arc   # the eye's ball grown across and up so that it fills the lids' opening; metres over which the parted lips are brought together; the upper and the lower lip forward; the line between them pressed in   # metres the eyes with their lids come forward; the brow over them goes back; the nose's bridge comes forward at its root; pairs of easing and filling steps on the cheeks, the brow and the temples; on the neck
 BASE_ROWS_TD = (0.300, 0.079, -0.002, -0.067, -0.120, -0.151, -0.199)        # T-D's rows (round 13, by code): under the crown, the brow's top, the lower lid's foot, the nose's foot, the lips' line, the crease, the chin's edge
 COLLAR_TOP_DOWN = 0.47                               # metres under the bead band's top where the collar begins on the neck (T-D: 0.30 of the height down from the tips)
@@ -1163,6 +1164,8 @@ else:
     G[:, 1] += CHIN_ARC16 * _fz * np.clip(np.abs(_dz) / 0.12, 0, 1) ** 2 * np.exp(-0.5 * ((G[:, 1] - FACE_ROWS_TD[-1]) / 0.034) ** 2)
     log['mouth_r16'] = {'parting_before_m': _gap_up - _gap_lo, 'line_y': _yc}
     LIP_LINE_Y = _yc
+    # the mouth's whole region a little back (from the side the lips stood out ahead of the brow and the chin as a muzzle)
+    G[:, 0] -= MUZZLE_BACK16 * _fz * np.exp(-0.5 * (((G[:, 1] - (_yc + 0.012)) / 0.036) ** 2 + (_dz / 0.085) ** 2))
     _tn = np.clip((_eye_y + 0.050 - G[:, 1]) / (_eye_y + 0.050 - FACE_ROWS_TD[3]), 0, 1)           # 0 between the brows, 1 at the nose's foot
     G[:, 0] += NOSE_ROOT_FORWARD * _fz * ss(0.0, 0.18, _tn) * (1 - ss(0.45, 0.95, _tn)) * np.exp(-0.5 * (_dz / (0.013 + 0.006 * _tn)) ** 2)
     _ws = (main & head_sel & ~ear_v) * ss(front_x - 0.24, front_x - 0.17, G[:, 0]) * ss(FACE_ROWS_TD[-1] - 0.03, FACE_ROWS_TD[-1], G[:, 1])
