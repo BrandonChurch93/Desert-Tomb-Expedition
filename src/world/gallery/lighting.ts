@@ -403,6 +403,12 @@ export interface GalleryEnvCapture {
    * torches at tick 0 and nothing of the frame in hand) and with false after it (back to the frame in hand).
    */
   readonly setCanonicalHook: (hook: ((on: boolean) => void) | null) => void;
+  /**
+   * Each gold's own capture is taken of the frame in hand, but with every fire whole: called with true before those
+   * captures and with false after them. Without it they held the fires' shares of whatever eye was drawn last, so
+   * one view came out two ways by what was drawn before it (round 29A, `tools/still-fresh.test.mjs`).
+   */
+  readonly setWholeFiresHook: (hook: ((on: boolean) => void) | null) => void;
   /** A loader's sum of its light sheets, made again before and after a capture so it follows the hook. */
   readonly registerFlush: (flush: (renderer: THREE.WebGLRenderer) => void) => void;
   readonly setTier: (tier: string) => void;
@@ -515,6 +521,7 @@ export function createGalleryEnvCapture(
   let perGoldCaptureCount = 0;
 
   let canonicalHook: ((on: boolean) => void) | null = null;
+  let wholeFiresHook: ((on: boolean) => void) | null = null;
   let fireSeed = 0;
   let fireTick = 0;
   let firePositions: readonly (readonly [number, number, number])[] = [];
@@ -706,6 +713,9 @@ export function createGalleryEnvCapture(
           for (const mat of target.materials) applyEnv(mat, zoneEnvTarget.texture, mirror);
         }
 
+        wholeFiresHook?.(true);
+        for (const flush of flushes) flush(renderer);
+
         for (const target of goldTargets.values()) {
           const dx = target.position[0] - camPos.x;
           const dy = target.position[1] - camPos.y;
@@ -732,6 +742,10 @@ export function createGalleryEnvCapture(
             target.object.visible = wasVisible;
           }
         }
+
+        wholeFiresHook?.(false);
+        for (const flush of flushes) flush(renderer);
+        scene.updateMatrixWorld(true);
       } else if (zoneEnvTarget) {
         for (const target of goldTargets.values()) {
           if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
@@ -790,6 +804,9 @@ export function createGalleryEnvCapture(
     },
     setCanonicalHook: (hook) => {
       canonicalHook = hook;
+    },
+    setWholeFiresHook: (hook) => {
+      wholeFiresHook = hook;
     },
     registerFlush: (flush) => {
       flushes.push(flush);
