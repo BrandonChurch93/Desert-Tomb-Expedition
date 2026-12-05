@@ -76,7 +76,7 @@ export const GALLERY_POLISH = {
   foreFillReachM: 9.0,
   /** Side fills: the bays' firelight thrown back on the near floor, plinth fronts and columns left and right. */
   sideFillAt: [3.3, -2.5, -72.6] as readonly [number, number, number],
-  sideFillStrength: 2.3,
+  sideFillStrength: 1.9,
   sideFillReachM: 7.5,
   /** The right side fill's share of the left's (the right mid cell measured too bright and too warm in both views). */
   sideFillRightShare: 0.8,
@@ -904,7 +904,8 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
       outgoingLight *= mix( vec3( 1.0 ), ( 0.2 + 1.5 * gcPool ) * vec3( 1.1, 0.9, 0.58 ), gcSide );
       // round 22A: the starry band down the middle is a dark navy with dim stars, not a bright blue with crisp ones
       float gcL = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
-      vec3 gcNavy = mix( vec3( gcL ), outgoingLight, 0.5 ) * vec3( 0.86, 0.9, 1.0 ) * 0.92;
+      // (and it fades to black down the hall sooner than the stone beside it)
+      vec3 gcNavy = mix( vec3( gcL ), outgoingLight, 0.5 ) * vec3( 0.86, 0.9, 1.0 ) * 1.15 * ( 0.22 + 0.78 * smoothstep( -84.0, -73.0, vGalleryCeil.z ) );
       gcNavy *= mix( 1.0, 0.5, smoothstep( 0.1, 0.4, gcL ) );
       outgoingLight = mix( gcNavy, outgoingLight, gcSide );
     }`,
@@ -1082,7 +1083,9 @@ const STREAM_FRAG = /* glsl */ `
     float strands = smoothstep( 0.35, 0.78, gNoise( vec2( d * 20.0 + 5.0, down * 8.0 - uTimeS * 1.6 ) ) );
     float gaps = smoothstep( 0.28, 0.68, gFbm( vec2( d * 6.0, down * 13.0 - uTimeS * 2.3 ) ) );
     float powder = 0.50 + 0.50 * gFbm( vec2( d * 9.0 + 9.0, down * 24.0 - uTimeS * 3.4 ) );
-    float trickle = body * ( 0.45 + 0.55 * strands * gaps ) * powder * 0.17 + exp( - d * d / ( 9.0 * w * w ) ) * 0.095 * powder;
+    // round 22A: fine falling grains, not an upright streak: the even body is thin, the grains in it carry the light
+    float grains = smoothstep( 0.7, 0.9, gNoise( vec2( d * 75.0 + 3.0, down * 130.0 - uTimeS * 7.0 ) ) );
+    float trickle = body * ( 0.1 + 0.4 * strands * gaps + 1.1 * grains * ( 0.4 + 0.6 * gaps ) ) * powder * 0.13 + exp( - d * d / ( 9.0 * w * w ) ) * 0.035 * powder;
     // wide dusty bloom fanning out low down where it meets the low cone
     float low = smoothstep( 0.55, 1.0, down );
     float fw = 0.28 + 1.05 * low * low;
@@ -1120,12 +1123,12 @@ const WEB_FRAG = /* glsl */ `
     float lenB = gNoise( vec2( u * 11.0 + seed * 2.9, seed + 4.0 ) );
     // between capitals the cloth hangs in clumps by the capitals and thins to a swag in the middle
     // between two capitals the cloth hangs longest by the capitals and is drawn up to a ragged swag in the middle
-    float len = mix( ( 0.16 + 0.82 * lenA * lenA * ( 0.4 + 0.6 * lenB ) ) * mix( 1.0, 0.45, sag ), ( 0.98 - top ) * ( 0.55 + 0.45 * lenB ), full );
+    float len = mix( ( 0.2 + 0.78 * lenA * ( 0.4 + 0.6 * lenB ) ) * mix( 1.0, 0.45, sag ), ( 0.98 - top ) * ( 0.55 + 0.45 * lenB ), full );
     float fringe = 0.1 * gNoise( vec2( u * 47.0 + seed, 1.0 ) ) + 0.04 * gNoise( vec2( u * 130.0, seed ) );
     float bot = top + len;
     float body = smoothstep( top - 0.012, top + 0.025, v ) * ( 1.0 - smoothstep( bot - 0.1, bot, v + fringe ) ) * mix( smoothstep( 0.02, 0.12, len ), 1.0, full );
     float t = clamp( ( v - top ) / max( len, 0.05 ), 0.0, 1.0 );
-    float holes = smoothstep( 0.36 + 0.2 * t + 0.08 * full, 0.56 + 0.2 * t + 0.08 * full, gFbm( vec2( u * 8.0 + seed * 3.0, v * 5.0 + seed ) ) + 0.12 );
+    float holes = smoothstep( 0.33 + 0.2 * t + 0.11 * full, 0.53 + 0.2 * t + 0.11 * full, gFbm( vec2( u * 8.0 + seed * 3.0, v * 5.0 + seed ) ) + 0.12 );
     // no ruled side: the cloth is eaten away unevenly at both ends
     holes *= smoothstep( 0.0, 0.05 + 0.14 * gNoise( vec2( v * 9.0, seed ) ), u ) * smoothstep( 1.0, 0.93 - 0.16 * gNoise( vec2( v * 7.0 + 3.0, seed ) ), u );
     float fibre = mix( 0.6 + 0.4 * gNoise( vec2( u * 70.0 + seed, v * 6.0 ) ), 0.2 + 0.8 * pow( gNoise( vec2( u * 110.0 + seed, v * 5.0 ) ), 1.6 ), full );
@@ -1142,7 +1145,7 @@ const WEB_FRAG = /* glsl */ `
     float a = 0.0;
     float seed = floor( vWorld.z * 0.31 ) + step( 0.0, vWorld.x ) * 17.0;
     if ( vKind > 1.5 ) {
-      a = mix( 0.5, 0.8, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
+      a = mix( 0.62, 0.8, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
     } else if ( vKind < 0.5 ) {
       // strands hung from capital to capital, each with its own sag, a few short filaments between them
       float u = vUv.x;
@@ -1206,7 +1209,7 @@ const WEB_FRAG = /* glsl */ `
     }
     // round 22A: a web is lit where a fire reaches it and dark where none does
     float gwCloth = step( 1.5, vKind );
-    float lightHere = uShare * min( back * ( 1.0 - 0.6 * gwCloth ) + mix( 0.85, 1.25, gwCloth ) * min( gwNear, 1.2 ), 1.0 );
+    float lightHere = uShare * min( back * ( 1.0 - 0.6 * gwCloth ) + mix( 0.85, 1.4, gwCloth ) * min( gwNear, 1.2 ), 1.0 );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
     // close to the eye a thread is hair-fine and near unseen: no bright scratch across a close view of a king
     fade *= smoothstep( 1.0, 4.5, vDepth );

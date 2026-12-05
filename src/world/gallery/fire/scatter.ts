@@ -34,7 +34,7 @@ export const GALLERY_SCATTER = {
   low: 0.13,
   lowHeightM: 0.5,
   mound: 0.03,
-  fall: 0.3,
+  fall: 0.15,
   /** How strongly the dust scatters forward (0 even, towards 1 forward only). */
   forward: 0.3,
   /** The share of a flame's light that leaves as rays slanting down and in towards the aisle (0 even). */
@@ -210,7 +210,12 @@ const FRAG = /* glsl */ `
       // a few soft, wide rays, slanting down to the floor of the aisle and spent before its middle
       float shaft = fan * (0.55 + 0.45 * s1) * max(0.0, 1.0 - r2 * ir / uRay.y);
       // round 20: close round a flame the air is lit all round (the glow round a fire is dust, not bloom)
-      float rim = (1.0 - uShape.z) + uShape.z * (uRay.x * shaft + 1.5 * exp(-r2 / 0.4));
+      // round 22A: no round flat disc about a flame: the lit dust by a fire is uneven, drawn up over the flame with
+      // its heat and gone within a hand's reach to the sides
+      float hy = d.y - 0.3;
+      float hr2 = d.x * d.x + d.z * d.z + 0.4 * hy * hy;
+      float halo = 1.6 * exp(-hr2 / 0.16) * (0.25 + 1.5 * n * n2);
+      float rim = (1.0 - uShape.z) + uShape.z * (uRay.x * shaft + halo);
       // forward scatter: brightest where the eye looks towards the flame through the dust
       float x = gg - 2.0 * g * dot(l, v);
       float phase = (1.0 - g * g) * inversesqrt(x) / x;
