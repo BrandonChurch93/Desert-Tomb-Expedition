@@ -492,7 +492,7 @@ export async function loadScorpionHeroIntoRig(
     normalMap: normal,
     normalScale: new THREE.Vector2(0.84, 0.84),
     aoMap: orm,
-    aoMapIntensity: 0.42,
+    aoMapIntensity: 0.44,
     roughnessMap: orm,
     roughness: 0.85,
     metalnessMap: orm,
@@ -524,7 +524,7 @@ export async function loadScorpionHeroIntoRig(
       rgb: readonly [number, number, number];
     }> = [
       // Cool-neutral satin overhead-front vault highlight (gives black chitin satin sheen without bronze wash)
-      { dx:  0.00, dy:  0.86, dz:  0.51, power: 8.5, rgb: [2.25, 2.28, 2.40] },
+      { dx:  0.00, dy:  0.86, dz:  0.51, power: 8.5, rgb: [2.55, 2.58, 2.70] },
       // Tight grazing warm-orange flank fire rims (catches edges & ridges of claws, arms, legs & flanks only)
       { dx: -0.96, dy:  0.18, dz:  0.22, power: 18.0, rgb: [3.80, 1.50, 0.42] },
       { dx: -0.94, dy:  0.22, dz: -0.26, power: 18.0, rgb: [3.40, 1.35, 0.38] },
@@ -548,9 +548,9 @@ export async function loadScorpionHeroIntoRig(
         const dz = sinPhi * Math.cos(theta);
 
         const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
-        let r = 0.200 * (1 - floorT) + 0.225 * floorT;
-        let g = 0.206 * (1 - floorT) + 0.200 * floorT;
-        let b = 0.222 * (1 - floorT) + 0.178 * floorT;
+        let r = 0.190 * (1 - floorT) + 0.212 * floorT;
+        let g = 0.196 * (1 - floorT) + 0.188 * floorT;
+        let b = 0.212 * (1 - floorT) + 0.168 * floorT;
 
         for (let i = 0; i < lobes.length; i++) {
           const lb = lobes[i];
