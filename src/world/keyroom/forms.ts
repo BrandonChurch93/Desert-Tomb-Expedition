@@ -26,10 +26,11 @@ export const KEYROOM_FORMS = {
   spikeRootM: 0.075,
   /** The walls' facing blocks. */
   wall: {
-    courseM: 0.6,
-    blockM: [0.8, 1.45] as readonly [number, number],
+    /** Look round 3: S07's blocks are smaller than round 2's (courses about 0.45 m, blocks 0.5 to 1 m long). */
+    courseM: 0.47,
+    blockM: [0.5, 1.0] as readonly [number, number],
     /** How far a block's face stands before the bottom of its joints (m). */
-    proudM: 0.034,
+    proudM: 0.042,
     /** How far one side of a block may stand before the other (m): the faces are not in one plane. */
     tiltM: 0.004,
     /** Half the width of a joint, least and most (m): joints are uneven. */
@@ -39,7 +40,7 @@ export const KEYROOM_FORMS = {
     /** Width of the worn band along a block's edges, least and most (m). */
     bevelM: [0.004, 0.011] as readonly [number, number],
     /** Look round 3: where an edge is broken away, how far the break reaches into the face at most (m). */
-    biteM: 0.06,
+    biteM: 0.07,
     /** How far a block's face wanders (m). */
     wanderM: 0.003,
     /** Courses are of unequal height: shares of the mean, taken in turn. */
@@ -47,7 +48,7 @@ export const KEYROOM_FORMS = {
     /** Radius of a knocked-off corner, most (m). */
     chipM: 0.14,
     /** Size of one facet of a block's face (m). */
-    cellM: 0.22,
+    cellM: 0.5,
     /** Where the dark bottom of the joints lies before the wall (m); a block's rim dips behind it. */
     jointDepthM: 0.005,
   },

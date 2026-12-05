@@ -557,10 +557,10 @@ export function buildKeyroomGeometry(
         seed: 6071,
         // look round 3: a weathered block, its edges worn round and its faces uneven (S07); no sharp chips
         segments: [14, 17, 14],
-        wanderM: 0.016,
-        chipM: 0.085,
-        chipBandM: 0.17,
-        freq: 3.1,
+        wanderM: 0.034,
+        chipM: 0.12,
+        chipBandM: 0.2,
+        freq: 4.3,
         soft: true,
         flatTop: true,
         flatBottom: true,
@@ -651,9 +651,14 @@ export function buildKeyroomGeometry(
     { solidName: 'Key on the pedestal', kind: 'prop', moves: true },
   );
   keyMesh.add(keyRaysMesh);
-  // The key lies flat on the pedestal's top (look round 2, on the lead's word)
+  // Look round 3: the key stands on the tips of its rays and on its bit, leaning back a little, as S07 shows it
+  // (round 2 laid it flat on the lead's word; the lead's round 3 note names flat as the fault). keyLeanRad 0 lays it flat.
   keyMesh.rotation.x = KEYROOM_LOOK.keyLeanRad;
-  keyMesh.position.set(0, 1.006 + 0.078 * Math.sin(KEYROOM_LOOK.keyLeanRad), 0);
+  keyMesh.position.set(
+    0,
+    1.006 + KEYROOM_FORMS.keyRays.tipM * Math.sin(KEYROOM_LOOK.keyLeanRad) - 0.018 * (1 - Math.cos(KEYROOM_LOOK.keyLeanRad)),
+    0,
+  );
   keyPedestal.add(keyMesh);
 
   // ---------------------------------------------------------------------------
@@ -1141,8 +1146,10 @@ export function buildKeyroomGeometry(
     const fire = new THREE.Vector3(rightTorch.flamePos[0], rightTorch.flamePos[1], rightTorch.flamePos[2]);
     const pos: number[] = [];
     const col: number[] = [];
-    const alongProfile = [0, 0.85, 1, 0.7, 0.35, 0];
-    const acrossProfile = [0, 1, 1, 0];
+    // look round 3: one soft dusty shaft (S07), not five hard ribbons: sheets turned about the shaft's own
+    // line, each faint and fading to nothing at its edges, so the shaft has no edge the eye can find
+    const alongProfile = [0, 0.55, 0.9, 1, 0.7, 0.3, 0];
+    const acrossProfile = [0, 0.18, 0.62, 1, 0.62, 0.18, 0];
     const view = new THREE.Vector3(-0.26, -0.06, -0.96);
     for (const [tx, ty, tz, w] of KEYROOM_LOOK.shaftTargets) {
       const end = new THREE.Vector3(tx, ty, tz);
@@ -1150,12 +1157,15 @@ export function buildKeyroomGeometry(
       const start = fire.clone().addScaledVector(dir, 0.3);
       const w1 = new THREE.Vector3().crossVectors(dir, view).normalize();
       const w2 = new THREE.Vector3().crossVectors(dir, w1).normalize();
-      for (const wAxis of [w1, w2]) {
+      const turns = KEYROOM_LOOK.shaftSheets;
+      for (let ti = 0; ti < turns; ti++) {
+        const ang = (ti / turns) * Math.PI;
+        const wAxis = w1.clone().multiplyScalar(Math.cos(ang)).addScaledVector(w2, Math.sin(ang));
         const grid: THREE.Vector3[][] = [];
         for (let a = 0; a < alongProfile.length; a++) {
           const tt = a / (alongProfile.length - 1);
           const centre = start.clone().lerp(end, tt);
-          const half = (0.03 + (w - 0.03) * tt) / 2;
+          const half = (0.1 + (w - 0.1) * tt) / 2;
           grid.push(acrossProfile.map((_, b) => centre.clone().addScaledVector(wAxis, half * ((b / (acrossProfile.length - 1)) * 2 - 1))));
         }
         for (let a = 0; a + 1 < alongProfile.length; a++) {

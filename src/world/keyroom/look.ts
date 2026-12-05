@@ -79,15 +79,11 @@ export const KEYROOM_LOOK = {
    */
   wallBounceShare: 0.6,
   /** Shafts of the right torch's light in the hanging dust: where each ends and how wide it is there (m). */
-  shaftTargets: [
-    [-1.3, -2.55, -69.7, 0.26],
-    [-0.5, -2.95, -69.35, 0.2],
-    [-1.9, -2.15, -69.85, 0.3],
-    [-0.95, -3.25, -68.75, 0.18],
-    [-2.3, -1.85, -69.2, 0.3],
-  ] as ReadonlyArray<readonly [number, number, number, number]>,
-  shaftColorLinear: [0.9, 0.78, 0.58] as readonly [number, number, number],
-  shaftOpacity: 0.06,
+  shaftTargets: [[-1.25, -2.75, -69.6, 0.95]] as ReadonlyArray<readonly [number, number, number, number]>,
+  /** Sheets the one shaft is made of, turned about its line. */
+  shaftSheets: 6,
+  shaftColorLinear: [0.8, 0.62, 0.4] as readonly [number, number, number],
+  shaftOpacity: 0.024,
   /** The spikes' bronze (linear RGB over the bronze sheet): bare brown metal, verdigris crust, pale streaks. */
   spikeBronzeLinear: [0.3, 0.2, 0.09] as readonly [number, number, number],
   spikeVerdigrisLinear: [0.11, 0.3, 0.23] as readonly [number, number, number],
@@ -105,8 +101,8 @@ export const KEYROOM_LOOK = {
   hewnPit: 0.34,
   fireLightOutM: 0.12,
   fireLightUpM: 0.02,
-  /** The key lies flat on the pedestal's top (look round 2, the lead's word; round 1 leaned it at 0.95). Radians from flat. */
-  keyLeanRad: 0,
+  /** Round 3: the key stands on its ray tips and bit, leaning back (S07). Round 2 laid it flat (0) on the lead's word. Radians from flat. */
+  keyLeanRad: 1.3,
   /**
    * The far wall's face toward the gallery (the gallery unit has no wall at this end: from its aisle the eye saw
    * past the room to the sky, and the raised far door hung in the open). Set false to leave it out.
