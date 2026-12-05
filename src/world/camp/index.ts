@@ -177,7 +177,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             // every 0.4 m along a board and drew as a patchwork of oblongs once the stripes were off. Darker grey-brown.
             // (round 16, the lead: "pale, new, clean") greyer and darker in itself, with stronger weathering patches
             float campLum = mix(dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)), 0.07, 0.8);
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(campLum) * vec3(1.16, 0.9, 0.68), 0.94);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(campLum) * vec3(1.16, 0.88, 0.7), 0.94);
             // (round 16) darker, browner, with stronger weather patches (the wood drew pale cream)
             diffuseColor.rgb *= 0.5 + 0.72 * campWb;
             // (round 14) the grain: fine dark lines along the boards (S01's boards step 3 to 5 L* finely, ours 1.2 to 1.5)
@@ -226,7 +226,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
         );
     };
   }
-  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v24';
+  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v25';
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
@@ -284,9 +284,15 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               diffuseColor.rgb *= 1.0 + campPin * (mix(-0.3, 0.12, step(0.5, campTH(campPi + 7.0))) - 0.38 * smoothstep(0.82, 0.9, campPm));
             }
           }`,
+        )
+        .replace(
+          '#include <lights_fragment_end>',
+          /* glsl */ `#include <lights_fragment_end>
+          // (round 16) the lit sand's warm light on the walls (they stood 7.5 L* and 6.6 C* under S01's; at 0.9 they stood 7.5 L* over); none on the roof
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.7, 0.4) * 0.42 * (1.0 - smoothstep(0.85, 1.5, vCampTentW.y - (${hemY})));`,
         );
     };
-    materials.tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_stains_v10';
+    materials.tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_stains_v12';
   }
   // (round 12) old dark brass (the lamp read as a pale yellow bottle: 0xd9ac56)
   // (round 13) browner brass (the lamp's hue stood 12.8 toward yellow of S01's)

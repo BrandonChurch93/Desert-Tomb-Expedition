@@ -741,7 +741,7 @@ export function createCampRedRockMaterial(
           rock = mix(rock, vec3(0.66, 0.4, 0.25), max(0.04 * uRockOpen, 0.06 * uRockDeep * (1.0 - uRockOpen)));
           // (round 8) held to S01's measured rock: red-brown, not orange (chroma about 20 to 30): a third toward its own grey, a little lighter
           // (round 13) the masses keep more of their red-orange (a warm grey, and less of it: they read pink-mauve)
-          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * mix(vec3(1.05, 0.98, 0.95), vec3(1.34, 0.9, 0.7), uRockOpen), mix(0.6, 0.42, uRockOpen)) * mix(1.6, 1.45, uRockOpen);
+          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * mix(vec3(1.05, 0.98, 0.95), vec3(1.34, 0.9, 0.7), uRockOpen), mix(0.6, 0.42, uRockOpen)) * mix(1.6, 1.3, uRockOpen);
           // (round 15) with the orange rays off the masses the middle massif stood 3.7 C* under S01's: the masses keep more of
           // their own red-brown (0.5 -> 0.36 toward grey) and stand a little lighter
           // behind the mouth face, inside the canyon: deep shade, brown-violet (metres behind the face, along its normal)
@@ -761,10 +761,10 @@ export function createCampRedRockMaterial(
           // (round 14) duller still (the left massif's chroma stood 9.3 over S01's, the right one's 8.1): 0.3 -> 0.74
           // (round 16) the masses' faces are broad and plain now: in shade they are deep red-brown (they drew pale mauve-grey:
           // the middle cliff's dark tenth stood 13 L* over S01's), less dulled (0.74 -> 0.5) and darker by a quarter
-          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.12, 0.94, 0.86), 0.58 * uRockOpen * (1.0 - campLit));
+          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.12, 0.94, 0.86), 0.66 * uRockOpen * (1.0 - campLit));
           rock *= 1.0 - uRockOpen * mix(0.38, 0.16, campLit);
           // the flanks the sun strikes: orange-red, not pure orange (they stood far over S01's chroma)
-          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.2, 0.93, 0.8), 0.45 * uRockOpen * campLit);
+          rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.2, 0.93, 0.8), 0.55 * uRockOpen * campLit);
           {
             // (round 6, staged in the material) the left massif stands in the shade of the right one, darker and duller
             // (S01); faces that hang over are not lit from the sand below
@@ -772,7 +772,7 @@ export function createCampRedRockMaterial(
             float campLeftShade = uRockOpen * (1.0 - smoothstep(-22.0, -3.0, campS));
             // (round 13) deeper and duller (the left cliff's lit rock stood 8.3 over S01's, its chroma 4 over)
             rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * vec3(1.05, 0.96, 0.92), 0.88 * campLeftShade);
-            rock *= 1.0 - 0.42 * campLeftShade;
+            rock *= 1.0 - 0.2 * campLeftShade;
             float campFarLeft = uRockOpen * (1.0 - smoothstep(-27.0, -13.0, campS));
             rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))), 0.12 * campFarLeft) * (1.0 - 0.16 * campFarLeft);
             rock *= 1.0 - 0.3 * uRockOpen * (1.0 - smoothstep(-0.5, 0.05, normalize(vCampWorldN).y));
@@ -808,7 +808,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v67' : 'camp_look_red_rock_v67');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v68' : 'camp_look_red_rock_v68');
   return m;
 }
 
@@ -910,7 +910,7 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
           // (round 15) a smaller bloom (the lead: "a large white bloom"): 1.9 -> 1.3 close by, 0.25 -> 0.16 farther out
           // (round 16) the core is wider (the ring where the bloom falls under L 90 lay at 50 px, S01's at 80) and the
           // warm glow round it stronger (chroma round the sun fell in round 15)
-          + (1.6 * exp(-rb * rb * 72.0) + 0.15 * exp(-rb * 11.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
+          + (1.7 * exp(-rb * rb * 64.0) + 0.095 * exp(-rb * 13.5)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
           + 0.3 * exp(-rb * 9.5) * smoothstep(0.3, 0.9, down) * smoothstep(0.03, 0.1, rb);
         // (round 8) where rock hides the sun no bright disc lies over the rock: the near air's glow is ring-shaped there
         // (the sun's own core and halo are drawn behind the rock and show only in open sky)
