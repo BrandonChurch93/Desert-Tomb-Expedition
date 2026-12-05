@@ -19,3 +19,4 @@ narrower, hem and block in one run. Not reached: the band's raised top stood ove
 and rims die away under the collar, K7_N_BAND_TOP0/1); collar plate dull; gold mottled (-> K7_MOTTLE 0.04, K7_FACE_ROUGH 0.10,
 K7_VEIL 0.25, K7_BASE_DARK 0.12); jaw a V (-> 0.015 / 0.085, a U as T-E's).
 Maps N2 (goldmaps.py): albedo median 189,135,64 (pass M 178,125,59); roughness 0.235 (0.29); occlusion 0.50 (0.41).
+04:47 N3: gates (2nd run of npm test, the 1st ended 1 on a vitest worker time-out with 544/544 tests green), assets 995fafd7; front film N3 beside T-E and N2: band's tab over the collar gone, gold smoother; neck still thick, collar plate dark.
