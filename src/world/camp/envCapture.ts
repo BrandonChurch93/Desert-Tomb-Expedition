@@ -58,6 +58,10 @@ export function createCampEnvCapture(lightKey: () => string): CampEnvCapture {
 
   const hookGeom = new THREE.BufferGeometry();
   hookGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+  // round 8: the hook carries a normal. The clay view draws every thing with one shared material, and this hook is drawn
+  // first; three.js turns flat shading on for a lit material whose geometry has no normal, so without this line the whole
+  // clay was shaded by each triangle's own face (the cliffs' lattice drew as squares of flat tone, a plaid).
+  hookGeom.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
   const hookMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false, fog: false });
   hookMat.name = 'camp_look_env_capture_hook';
   const hook = new THREE.Mesh(hookGeom, hookMat);
