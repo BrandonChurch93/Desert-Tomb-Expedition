@@ -62,8 +62,8 @@ export const KEYROOM_LOOK = {
     // look round 11 (top L 52.6 against 73.5): paler by a quarter
     // look round 14 (the block's front, the floor's middle patch: L 29.5 against S07's 33.8): [0.19, 0.145, 0.095] before
     // look round 16 (the block's front, the floor's middle patch: L 45.0 against S07's 33.8 once the blotches were evened): [0.225, 0.172, 0.112] before; the top keeps its pale (`pedestalTopLift`)
-    pedestal: [0.175, 0.134, 0.087],
-    door: [0.12, 0.09, 0.058], // look round 16 (the frame's middle L 30.4 against 46.2): [0.075, 0.056, 0.036] before // look round 15 (the lead: a pale back wall; S07: the door a dark slab): [0.2, 0.15, 0.1] before
+    pedestal: [0.158, 0.121, 0.079],
+    door: [0.17, 0.128, 0.083], // second pass (the frame's middle right L 34.7 against 48.4): [0.12, 0.09, 0.058] // look round 16 (the frame's middle L 30.4 against 46.2): [0.075, 0.056, 0.036] before // look round 15 (the lead: a pale back wall; S07: the door a dark slab): [0.2, 0.15, 0.1] before
   } as Readonly<Record<'wall' | 'floor' | 'shelf' | 'slab' | 'pedestal' | 'door', readonly [number, number, number]>>,
   /** The bottom of the joints between the walls' facing blocks: dark. */
   /** Look round 6 (joints as form, not as drawn lines): the stone's own colour in shade, not ink (round 5: 0x130f0b; 0x5c452c drew as orange lines by the fires: the joints take no shade). */
@@ -232,7 +232,7 @@ export const KEYROOM_LOOK = {
   // look round 11 (the lead: pale streaks across the frame): fainter
   // look round 13 (the lead: S07 has streams of falling sand at the slab's ends; ours hardly show): 0.9 before
   // look round 15 (the lead: no falling sand): 1.6 before
-  sandStreamGain: 4.5, // look round 16 (the left streams drew as a flat grey sheet before the recess): 6.0 before
+  sandStreamGain: 2.8, // second pass 4.5 (the near left stream still stood as a pale panel before the recess's post) // look round 16 (the left streams drew as a flat grey sheet before the recess): 6.0 before
   /** The spikes' bronze (linear RGB over the bronze sheet): bare brown metal, verdigris crust, pale streaks. */
   /** Round 4: dark aged bronze, almost black-green, matt; dull pale verdigris in streaks only (S07). */
   spikeBronzeLinear: [0.075, 0.055, 0.032] as readonly [number, number, number],
@@ -330,7 +330,7 @@ export const KEYROOM_LOOK = {
   hewnDust: 0.7,
   hewnDustLift: 8.6,
   /** Look round 15 (the lead: a bright floor of clean tiles; S07: a dark worn floor): the share of that dust that lies on the floor's flags (the pedestal's and the sill's tops keep theirs). */
-  floorDustShare: 0.3, // second pass 0.4 (floor's middle L 44.6 against 33.8) // look round 16 (in drifts now; the floor's middle L 42.7 against 33.8 at 0.5)
+  floorDustShare: 0.42, // third pass 0.3 (floor's left L 33.9 against 39.3); second pass 0.4 (floor's middle L 44.6 against 33.8) // look round 16 (in drifts now; the floor's middle L 42.7 against 33.8 at 0.5)
   /** Look round 15 (the lead: a pale back wall; back wall L 64 against S07's 48, the wall right of the door 78 against 40): the back wall's stone darker, as a share of its colour left. Colour, not light: it stays when the fires are out. */
   backWallShare: 0.5, // look round 16: 0.58 before // (0.72 tried: the wall right of the door stayed at L 71 to 74)
   /**
@@ -376,7 +376,7 @@ export const KEYROOM_LOOK = {
    */
   slabUnderRight: { fromX: -0.5, toX: 0.6, share: 0.5 },
   // look round 15 (the lead: a dark flat ceiling plane, its front face does not show; S07: a pale lit front face over a dark underside): lift 2.2, edgeShare 0.65, runShare 0.5, patchShare 0.42, underShare 0.5 before
-  slabFront: { lift: 2.5, edgeM: 0.11, edgeShare: 0.25, runShare: 0.38, patchShare: 0.3, pitShare: 0, reliefGain: 2.2, underShare: 0.8, underRelief: 0.15 }, // look round 14: no pits (0.28 before); the underside in its own shade (new)
+  slabFront: { lift: 3.0, edgeM: 0.11, edgeShare: 0.25, runShare: 0.38, patchShare: 0.3, pitShare: 0, reliefGain: 2.2, underShare: 0.8, underRelief: 0.15 }, // look round 14: no pits (0.28 before); the underside in its own shade (new)
   /** Look round 12 (S07: a rough-hewn pitted block): pits in the pedestal's own stone only (round 10: none on the walls), as a share of colour taken. */
   // look round 13 (the lead: black sponge-like speckles): 0.6 before
   /** Look round 16 (the lead: a smooth box; S07: a rough block with a pale worn top): the pedestal's stone worked rougher (the hewn slope times this), its top's colour lifted (colour, not light: a named approximation). */
@@ -921,7 +921,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn115';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn117';
   material.needsUpdate = true;
 }
 
