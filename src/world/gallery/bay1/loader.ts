@@ -334,6 +334,9 @@ export async function loadGalleryBay1(
     group.add(gltf.scene);
 
     if (options.envCapture) {
+      if (usingMultiSheets) {
+        options.envCapture.registerFlush((renderer) => sumKing1Layers(renderer));
+      }
       options.envCapture.registerGoldTarget({
         id: 'king_left1',
         object: gltf.scene,
