@@ -30,15 +30,15 @@ export const CAMP_LOOK = {
     rippleScaleM: 0.14,
     rippleHeightM: 0.006,
     crestTurnDeg: 62,
-    // round 5: golden sand (round 4's '#c4a68c' / '#aa8e78' read pale pink-beige beside S01)
-    colorLight: '#d6a468',
-    colorDark: '#b27f48',
+    // round 5: more golden than round 4's '#c4a68c' / '#aa8e78' (pale pink-beige beside S01), held to S01's measured sand
+    colorLight: '#cca57c',
+    colorDark: '#ae8762',
     roughness: 0.92,
     normalScale: 1.5,
   },
   /** Layered red sandstone: colours of the beds, bed height, fissure spacing. */
   redRock: {
-    colorLight: '#8e5540',
+    colorLight: '#96604c',
     colorDark: '#33201c',
     colorPale: '#a2714f',
     bedHeightM: 1.15,
@@ -52,8 +52,8 @@ export const CAMP_LOOK = {
     colorCleft: '#3a2630',
     /** the standing masses: deep red-orange sandstone */
     // round 5: deeper and redder (round 4's '#a46e56' / '#4c322b' / '#c8704a' read pale and pinkish beside S01)
-    massColorLight: '#b65a30',
-    massColorDark: '#4a2417',
+    massColorLight: '#b8684a',
+    massColorDark: '#4e2a20',
     colorSunlit: '#e07c3c',
     /** The canyon gap (x, z from world/layout.json, Area 1 openings[0]) and how far and how much the rock round it is darkened. */
     gapAt: [4.589, 28.553] as const,
@@ -63,15 +63,15 @@ export const CAMP_LOOK = {
   },
   /** Sun glare and ray fan in the dusty air, drawn round the sun's own direction only. */
   // round 5: a softer glow that does not burn out, fewer and wider uneven rays that fall toward the sand, less veil before the rock
-  glare: { distanceM: 150, radiusM: 120, color: '#ffb866', strength: 1.0, rayCount: 13, rayStrength: 1.0, veil: 0.09 },
+  glare: { distanceM: 150, radiusM: 120, color: '#ffb866', strength: 1.0, rayCount: 13, rayStrength: 1.6, veil: 0.09 },
   /** The sun's disc as the shadows see it, widened by the dust: its half-angle. Each sample of a still takes its own point on it. */
   sunSoftDeg: 1.4,
   /** Blowing sand low over the ground and dust at the foot of the cliffs. */
   blowingSand: {
     color: '#f0b46c',
     streamerCount: 54,
-    streamerOpacity: 0.4,
-    streamerHeightM: [0.3, 1.0] as const,
+    streamerOpacity: 0.27,
+    streamerHeightM: [0.25, 0.7] as const,
     streamerLengthM: [3.0, 8.0] as const,
     cliffFootCount: 16,
     cliffFootOpacity: 0.15,
@@ -93,8 +93,8 @@ export const CAMP_LOOK = {
     centre: [21.2, 51.3] as const,
     sizeM: 21,
     textureSize: 1024,
-    printDepthM: 0.017,
-    churnM: 0.005,
+    printDepthM: 0.011,
+    churnM: 0.008,
     slopeScale: 1.2,
     darkening: 0.05,
   },
@@ -407,9 +407,9 @@ export function createCampRedRockMaterial(
           float lamY = p.y + 0.22 * campN(vec2(along * 0.11, 2.0));
           float lam = campN(vec2(lamY * 3.1, 41.0));
           float lamFace = uRockOpen * (1.0 - smoothstep(0.5, 0.85, abs(vCampWorldN.y)));
-          rock *= 1.0 + lamFace * (0.42 * lam - 0.22);
+          rock *= 1.0 + lamFace * (0.24 * lam - 0.12);
           float lamLine = 1.0 - smoothstep(0.0, 0.08, abs(fract(lamY * 1.35 + lam * 0.8) - 0.5));
-          rock *= 1.0 - 0.46 * lamLine * lamFace * (0.35 + 0.65 * campN(vec2(along * 0.5, lamY * 0.9)));
+          rock *= 1.0 - 0.16 * lamLine * lamFace * (0.35 + 0.65 * campN(vec2(along * 0.5, lamY * 0.9)));
           // upright joints: thin dark lines down the masses' faces, unevenly spaced, broken along their height
           float vjN = along * 0.42 + 0.5 * campN(vec2(p.y * 0.09, along * 0.06));
           float vj = (1.0 - smoothstep(0.0, 0.045, abs(fract(vjN) - 0.5))) * smoothstep(0.3, 0.6, campN(vec2(floor(vjN) * 7.3, p.y * 0.16)));
@@ -420,9 +420,9 @@ export function createCampRedRockMaterial(
           float bkFy = fract(bkRowY);
           float bkKeep = smoothstep(0.42, 0.6, campN(vec2(along * 0.37 + 3.0, floor(bkRowY) * 3.7)));
           float bkCrack = (1.0 - smoothstep(0.015, 0.06, min(bkFy, 1.0 - bkFy))) * bkKeep;
-          rock *= 1.0 - 0.62 * bkCrack * lamFace;
+          rock *= 1.0 - 0.3 * bkCrack * lamFace;
           float flute = campF(vec2(along * 1.45 + 0.6 * campN(vec2(p.y * 0.21, 5.0)), p.y * 0.09 + 21.0));
-          rock *= 1.0 + lamFace * 0.5 * (flute - 0.5);
+          rock *= 1.0 + lamFace * 0.8 * (flute - 0.5);
           rock *= 1.0 - 0.3 * lamFace * (1.0 - smoothstep(0.0, 0.05, abs(flute - 0.5)));
           // high on the walls the low sun still rakes the faces in patches: warmer and lighter there
           float campHigh = smoothstep(4.0, 16.0, p.y) * smoothstep(0.34, 0.56, campF(vec2(along * 0.11, p.y * 0.06 + 3.0)));
@@ -468,6 +468,9 @@ export function createCampRedRockMaterial(
           rock = mix(rock, uRockCleft * 0.3, 0.85 * campSlot * max(uRockOpen, uRockDeep));
           // the camp's look: dusty sandstone, greyer than the paint
           rock = mix(rock, vec3(dot(rock, vec3(0.3, 0.5, 0.2))) * mix(vec3(1.08, 0.94, 0.86), vec3(1.04, 0.95, 0.93), uRockOpen), mix(0.46 * uRockDeep, 0.44, uRockOpen));
+          // loose stones on the sand and scree at the walls' feet: sand-brown, dusted (third colour channel = 1 - loose)
+          float campLoose = (1.0 - diffuseColor.b) * uRockOpen;
+          rock = mix(rock, mix(vec3(0.36, 0.2, 0.11), vec3(0.6, 0.38, 0.2), campTone) * (0.8 + 0.4 * campF(p.xz * 9.0)), campLoose);
           diffuseColor.rgb = rock;
         }`,
       )
@@ -484,7 +487,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v31' : 'camp_look_red_rock_v31');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v32' : 'camp_look_red_rock_v32');
   return m;
 }
 
@@ -522,8 +525,8 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         float a = atan(d.y, d.x);
         float fall = (1.0 - r) * (1.0 - r);
         // no drawn disc and no star: a broad bloom that falls off evenly, and a few wide soft shafts through the dust
-        float core = 0.55 * exp(-r * r * 90.0) + 0.75 * exp(-r * 13.0);
-        float halo = 0.7 * exp(-r * 5.5) + 0.05 * fall;
+        float core = 0.8 * exp(-r * r * 90.0) + 1.0 * exp(-r * 13.0);
+        float halo = 0.9 * exp(-r * 5.5) + 0.06 * fall;
         float turn = a / 6.2832 + 0.5;
         float fine = floor(uRays * 2.3 + 0.5);
         // (round 5) wide soft shafts of unequal strength, each uneven along its length; they fall toward the sand and

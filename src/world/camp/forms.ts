@@ -41,6 +41,8 @@ class TriSoup {
   readonly uv: number[] = [];
   /** written to the colour's second channel of the triangles that follow */
   tone = 0.5;
+  /** 1 for loose stones lying on the sand, 0 for standing rock (the colour's third channel carries 1 - loose) */
+  loose = 0;
   private readonly a = new THREE.Vector3();
   private readonly b = new THREE.Vector3();
   private readonly n = new THREE.Vector3();
@@ -60,7 +62,8 @@ class TriSoup {
     this.n.normalize();
     this.pos.push(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2]);
     for (let k = 0; k < 3; k++) this.nor.push(this.n.x, this.n.y, this.n.z);
-    this.col.push(c0, this.tone, 1, c1, this.tone, 1, c2, this.tone, 1);
+    const l = 1 - this.loose;
+    this.col.push(c0, this.tone, l, c1, this.tone, l, c2, this.tone, l);
     this.uv.push(0, 0, 0, 0, 0, 0);
   }
   /** a triangle with its corners' own normals (a smooth surface); `flip` turns its winding only */
@@ -72,7 +75,7 @@ class TriSoup {
     for (let k = 0; k < 3; k++) {
       this.pos.push(ps[k][0], ps[k][1], ps[k][2]);
       this.nor.push(ns[k][0], ns[k][1], ns[k][2]);
-      this.col.push(ds[k], this.tone, 1);
+      this.col.push(ds[k], this.tone, 1 - this.loose);
       this.uv.push(0, 0);
     }
   }
@@ -542,6 +545,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     }
     // Round 5: scree. Loose stones lie heaped at the walls' feet, on the aprons' slopes and out on the sand before them.
     soup.flip = false;
+    soup.loose = 0.55;
     {
       const ico = new THREE.IcosahedronGeometry(1, 0).toNonIndexed();
       const ip = ico.getAttribute('position');
@@ -576,6 +580,7 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       }
       ico.dispose();
     }
+    soup.loose = 0;
     soup.flip = true;
   }
 
@@ -614,7 +619,8 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
   // Round 5: small stones lying on the camp's sand
   {
     const G = CAMP_GROUND_STONES;
-    const ico = new THREE.IcosahedronGeometry(1, 0).toNonIndexed();
+    soup.loose = 1;
+    const ico = new THREE.IcosahedronGeometry(1, 1).toNonIndexed();
     const ip = ico.getAttribute('position');
     const m4 = new THREE.Matrix4();
     const w = new THREE.Vector3();
@@ -628,18 +634,25 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         new THREE.Quaternion().setFromEuler(new THREE.Euler(h2(i, 5, seed + 211) - 0.5, 6.28 * h2(i, 6, seed + 211), h2(i, 7, seed + 211) - 0.5)),
         new THREE.Vector3(size * (0.9 + 0.7 * h2(i, 8, seed + 211)), size * (0.45 + 0.4 * h2(i, 9, seed + 211)), size * (0.8 + 0.5 * h2(i, 10, seed + 211))),
       );
+      // a rounded pebble: each corner pushed in or out by its own measure, its normal the way out from the middle
+      const centre = new THREE.Vector3().setFromMatrixPosition(m4);
       const tri: number[][] = [];
+      const nrm: number[][] = [];
       for (let k = 0; k < ip.count; k++) {
         w.fromBufferAttribute(ip, k);
         const key = Math.round(w.x * 7) * 31 + Math.round(w.y * 7) * 17 + Math.round(w.z * 7);
-        w.multiplyScalar(0.75 + 0.45 * h2(key, i, seed + 213)).applyMatrix4(m4);
+        w.multiplyScalar(0.8 + 0.35 * h2(key, i, seed + 213)).applyMatrix4(m4);
         tri.push([w.x, w.y, w.z]);
+        w.sub(centre).normalize();
+        nrm.push([w.x, w.y, w.z]);
         if (tri.length === 3) {
-          soup.tri(tri[0], tri[1], tri[2], 0.9, 0.9, 0.9);
+          soup.triN(tri[0], tri[1], tri[2], nrm[0], nrm[1], nrm[2], 0.9, 0.9, 0.9);
           tri.length = 0;
+          nrm.length = 0;
         }
       }
     }
+    soup.loose = 0;
     ico.dispose();
   }
   return soup.build();
@@ -704,10 +717,10 @@ export const CAMP_DUNES: readonly (readonly [number, number, number, number, num
 
 /** Round 5: small stones lying on the camp's sand: how many, the ground they lie on (x, z from, to), their size. */
 export const CAMP_GROUND_STONES = {
-  count: 170,
+  count: 150,
   x: [15.5, 27.5] as const,
   z: [43.5, 56.6] as const,
-  sizeM: [0.025, 0.11] as const,
+  sizeM: [0.012, 0.055] as const,
 } as const;
 
 /**

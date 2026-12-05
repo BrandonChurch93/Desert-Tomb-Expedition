@@ -157,6 +157,9 @@ export function lowerExteriorHorizonAtSunGap(geometry: THREE.BufferGeometry): nu
     r[1] = y;
     return r;
   };
+  /** for each band's plane: the baked wall's edges that lie on it */
+  const profiles: [number[], number[]][][] = [];
+  const steps: { planeAt: number; toward: number; at: number[][]; y: number[] }[] = [];
   let cut = 0;
   for (let t = 0; t < triCount; t++) {
     const ia = src ? src.getX(t * 3) : t * 3;
@@ -196,27 +199,73 @@ export function lowerExteriorHorizonAtSunGap(geometry: THREE.BufferGeometry): nu
         const plane = nb < k ? sides[k - 1] : sides[k];
         const topNb = tops[nb];
         if (!(topNb > top)) continue;
+        const planeAt = nb < k ? k - 1 : k;
         for (let e = 0; e < piece.length; e++) {
           const p = piece[e];
           const q = piece[(e + 1) % piece.length];
           if (Math.abs(plane(p)) > 1e-4 || Math.abs(plane(q)) > 1e-4) continue;
+          // the baked wall where it meets this plane: what rock it shows at each height (read below, once all are known)
+          if (Math.abs(p[1] - q[1]) > 1e-6) (profiles[planeAt] ??= []).push([p, q]);
           // the edge in runs between the heights where it crosses the two tops
           const stops = [0, 1];
-          for (const h of [top, topNb]) {
-            if (h !== Infinity && (p[1] - h) * (q[1] - h) < 0) stops.push((h - p[1]) / (q[1] - p[1]));
-          }
+          for (const h of [top, topNb]) if (h !== Infinity && (p[1] - h) * (q[1] - h) < 0) stops.push((h - p[1]) / (q[1] - p[1]));
           stops.sort((x, y) => x - y);
           for (let m = 0; m + 1 < stops.length; m++) {
             const u = mix(p, q, stops[m]);
             const w = mix(p, q, stops[m + 1]);
             if (u[1] <= top + 1e-6 && w[1] <= top + 1e-6) continue;
-            const quad = [withY(u, Math.min(u[1], top)), withY(w, Math.min(w[1], top)), withY(w, Math.min(w[1], topNb)), withY(u, Math.min(u[1], topNb))];
-            emit(quad);
-            emit(quad.slice().reverse());
+            steps.push({ planeAt, toward: nb < k ? 1 : -1, at: [u, w, w, u], y: [Math.min(u[1], top), Math.min(w[1], top), Math.min(w[1], topNb), Math.min(u[1], topNb)] });
           }
         }
       }
     }
+  }
+  // the steps' upright faces. Each corner shows the rock the baked wall has at that corner's height where it meets the
+  // step's plane (the nearest such place to S01's camera), so a face's drawn layers depend on height alone: level.
+  const normalAt = (() => {
+    let at = 3;
+    for (const a of others) {
+      if (a === geometry.getAttribute('normal')) return at;
+      at += a.itemSize;
+    }
+    return -1;
+  })();
+  const rockAt = (planeAt: number, h: number): number[] | null => {
+    const list = profiles[planeAt];
+    if (!list) return null;
+    let best: number[] | null = null;
+    let bestKey = Infinity;
+    for (const [p, q] of list) {
+      const t = Math.min(1, Math.max(0, (h - p[1]) / (q[1] - p[1])));
+      const r = mix(p, q, t);
+      // first the height's own miss (an edge that reaches the height wins), then the distance from the camera
+      const key = Math.abs(r[1] - h) * 1e4 + Math.hypot(r[0] - g.fromXZ[0], r[2] - g.fromXZ[1]);
+      if (key < bestKey) {
+        bestKey = key;
+        best = r;
+      }
+    }
+    return best;
+  };
+  for (const st of steps) {
+    const deg = planes[st.planeAt];
+    const nx = Math.cos((deg * Math.PI) / 180) * st.toward;
+    const nz = -Math.sin((deg * Math.PI) / 180) * st.toward;
+    const quad = st.at.map((v, c) => {
+      const r = (rockAt(st.planeAt, st.y[c]) ?? v).slice();
+      r[0] = v[0];
+      r[1] = st.y[c];
+      r[2] = v[2];
+      if (normalAt >= 0) {
+        r[normalAt] = nx;
+        r[normalAt + 1] = 0;
+        r[normalAt + 2] = nz;
+      }
+      return r;
+    });
+    emit(quad);
+    // (the same four records, the other way round: the step is seen from either side)
+    emit(quad.slice().reverse());
   }
   if (cut === 0) return 0;
   // the attributes again, with the new vertices behind the baked ones
