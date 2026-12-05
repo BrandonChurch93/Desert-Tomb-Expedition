@@ -940,7 +940,7 @@ export class ScorpionRig {
 
   private syncBodyTransform(): void {
     const bodyY = Math.max(
-      GALLERY_FLOOR_Y + 0.18,
+      GALLERY_FLOOR_Y + 0.20,
       GALLERY_FLOOR_Y + SCORPION_HIP_HEIGHT_M + this.bodyHeightOffset,
     );
     this.bodyGroup.position.set(this.posX, bodyY, this.posZ);
