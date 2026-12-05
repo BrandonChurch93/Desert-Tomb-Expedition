@@ -791,6 +791,43 @@ def k7_displace_robe(obj, me):
             v.co.x += FDIR * FEET * swell * pz * fr
             v.co.x -= FDIR * 0.6 * FEET * sm(0.045, 0.064, zl) * (1.0 - sm(0.072, 0.089, zl)) * fr  # the insteps: a shallow hollow under the hem (it ends before the block's top, so no step is left there; the first take left one, a dark band in the film close I3)
         print("[king7] pass I: feet suggested in the block", FEET)
+    # pass K: the foot block's lowest 0.06 m rounded in (0.072 m at the front, measured in the glb), an undercut over the plinth
+    # that read as a block hanging above it. Under K7_BLOCK_SEAT (metres over the sole) each vertex is drawn out from the
+    # block's middle to the outline the block has at that height, so its side stands square on the plinth's top.
+    SEAT = float(os.environ.get("K7_BLOCK_SEAT", "0"))
+    if SEAT > 0.0:
+        ring = [v for v in bm.verts if SEAT <= v.co.z + 2.8 < SEAT + 0.03]
+        low = [v for v in bm.verts if v.co.z + 2.8 < SEAT]
+        if ring and low:
+            mx = 0.5 * (min(v.co.x for v in ring) + max(v.co.x for v in ring))
+            my = 0.5 * (min(v.co.y for v in ring) + max(v.co.y for v in ring))
+            NB = 72
+            def bin_(v):
+                return int((math.atan2(v.co.y - my, v.co.x - mx) + math.pi) / (2.0 * math.pi) * NB) % NB
+            def rad_(v):
+                return math.hypot(v.co.x - mx, v.co.y - my)
+            R = [0.0] * NB
+            for v in ring:
+                R[bin_(v)] = max(R[bin_(v)], rad_(v))
+            for k_ in range(NB):
+                if R[k_] == 0.0:
+                    R[k_] = max(R[k_ - 1], R[(k_ + 1) % NB])
+            R = [max(R[k_ - 1], R[k_], R[(k_ + 1) % NB]) for k_ in range(NB)]
+            lev = {}
+            for v in low:
+                key = (int(round((v.co.z + 2.8) / 0.004)), bin_(v))
+                lev[key] = max(lev.get(key, 0.0), rad_(v))
+            far = 0.0
+            for v in low:
+                zk, bk = int(round((v.co.z + 2.8) / 0.004)), bin_(v)
+                rl = max(lev.get((zk, bk + d_ if bk + d_ < NB else bk + d_ - NB), 0.0) for d_ in (-1, 0, 1))
+                if rl <= 1e-6:
+                    continue
+                k_ = min(1.6, max(1.0, R[bk] / rl))
+                dx, dy = (v.co.x - mx) * (k_ - 1.0), (v.co.y - my) * (k_ - 1.0)
+                v.co.x += dx; v.co.y += dy
+                far = max(far, math.hypot(dx, dy))
+            print("[king7] pass K: foot block seated: its lowest", SEAT, "m drawn out to its own outline;", len(low), "vertices, farthest", round(far, 4), "m")
     # pass J, point 1 (the lead: "a smooth young mannequin"; T-E is gaunt and old). Large planes first, then the lines, as form:
     # the lower face is eased first (the lumps beside the mouth and on his left cheek, the crooked slit of the mouth), then on it
     # a brow ridge, cheekbones, the hollow under them, a square chin; then the lines from the nose's wings past the mouth's
@@ -1007,6 +1044,58 @@ def k7_displace_robe(obj, me):
             bmesh.ops.beautify_fill(bm, faces=fs, edges=es, method="ANGLE")
             bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
             print("[king7] pass J: face: diagonals laid anew on", len(fs), "faces")
+        # pass K, point 1: T-E's face is gaunt and narrow under a wider cap (across at the eyes 0.100 H, at the mouth 0.077 H;
+        # ours 0.119 and 0.101, measured from the two pictures). The head under the band is drawn in sideways by NA_E at the
+        # eyes and NA_J at the jaw; the nose and the mouth keep their breadth; the ears keep standing out (EAR_OUT times
+        # their own reach past the head's side) and are shortened toward their top (EAR_K).
+        NA_E, NA_J = ev("K7_FJ_NARROW_E", "0"), ev("K7_FJ_NARROW_J", "0")
+        if NA_E > 0.0 or NA_J > 0.0:
+            EAR_L0, EAR_OUT, EAR_K, EAR_TOP = ev("K7_FJ_EAR_L0", "0.056"), ev("K7_FJ_EAR_OUT", "1.3"), ev("K7_FJ_EAR_K", "0.85"), ev("K7_FJ_EAR_TOP", "0.884")
+            NA_C = ev("K7_FJ_NARROW_C", str(NA_J))
+            EAR_TUCK = ev("K7_FJ_EAR_TUCK", "0")
+            nn = 0
+            for v in bm.verts:
+                zl = (v.co.z + 2.8) / H
+                if not (0.798 < zl < 0.906):
+                    continue
+                d_ = v.co.y - cy
+                lat = abs(d_) / H
+                if lat > 0.082:
+                    continue
+                na_j = NA_J + (NA_C - NA_J) * (1.0 - sm(0.808, 0.835, zl))  # the jaw tapers on to a narrow chin
+                a_ = NA_E * (1.0 - sm(0.884, 0.906, zl)) * sm(0.845, 0.875, zl) + na_j * (1.0 - sm(0.845, 0.875, zl)) * sm(0.797, 0.806, zl)
+                keep = (1.0 - sm(0.862, 0.870, zl)) * (1.0 - sm(0.010, 0.024, lat))  # the nose and the mouth keep their breadth
+                a_ *= 1.0 - keep
+                ear = sm(0.818, 0.826, zl) * (1.0 - sm(0.888, 0.894, zl))
+                if lat > 0.044:  # the ear and its lobe, shortened toward the ear's middle (the lobe's inner part with it)
+                    v.co.z += (EAR_TOP - zl) * (1.0 - EAR_K) * ear * sm(0.044, 0.054, lat) * H
+                l0 = EAR_L0 if ear > 0.0 else 1.0
+                if lat <= l0:
+                    lat2 = lat * (1.0 - a_)
+                else:
+                    lat2 = l0 * (1.0 - a_) + (lat - l0) * (1.0 + (EAR_OUT - 1.0) * ear) * (1.0 - EAR_TUCK * (1.0 - sm(0.832, 0.854, zl)))  # the lobe runs into the jaw
+                v.co.y = cy + math.copysign(lat2 * H, d_)
+                nn += 1
+            print("[king7] pass K: face: drawn in sideways", nn, NA_E, NA_J)
+            EE = int(ev("K7_FJ_EAR_EASE", "0"))  # the ears' outline rounded (their tops stood as points)
+            if EE > 0:
+                ears = [v for v in bm.verts if 0.826 < (v.co.z + 2.8) / H < 0.900 and 0.046 < abs(v.co.y - cy) / H < 0.090]
+                we = {v.index: sm(0.046, 0.054, abs(v.co.y - cy) / H) for v in ears}
+                for _ in range(EE):
+                    new = {}
+                    for v in ears:
+                        nb = [e.other_vert(v).co for e in v.link_edges]
+                        if nb:
+                            new[v.index] = v.co.lerp(sum(nb, Vector()) / len(nb), 0.5 * we[v.index])
+                    for v in ears:
+                        if v.index in new:
+                            v.co = new[v.index]
+                print("[king7] pass K: face: ears eased", len(ears), EE)
+        if ev("K7_FJ_EASE_N", "0") > 0.0:  # the nose's base (its nostrils stood ragged)
+            def w_nose(v):
+                zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
+                return (1.0 - sm(0.014, 0.020, lat)) * sm(0.826, 0.831, zl) * (1.0 - sm(0.842, 0.848, zl)) * front.get(v.index, 0.0)
+            print("[king7] pass K: face: nose's base eased", ease(int(ev("K7_FJ_EASE_N", "0")), w_nose))
         print("[king7] pass J: face: eased", n1, "mouth", n2, "moved", n3, "depth", dmin, dmax)
     if HEAD_K != 1.0 or SH_K != 1.0 or CHIN_DN != 0.0:
         hd = [v for v in bm.verts if 0.80 < (v.co.z + 2.8) / H < 0.83 and abs(v.co.y - cy) < 0.05 * H]

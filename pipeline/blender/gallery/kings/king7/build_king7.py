@@ -695,6 +695,46 @@ def build():
                 v.co += v.normal * (KNUCKLE * H * k)
                 moved = max(moved, KNUCKLE * H * k)
             rise.append(round(moved, 4))
+        # pass K, point 2: T-E's fists show the back of the hand as a broad fan: a ridge runs from the wrist to each knuckle.
+        TENDON = float(os.environ.get("K7_TENDON", "0"))
+        if TENDON > 0.0 and f"hand_{side}_head" in lm:
+            wr_ = lm[f"hand_{side}_head"]
+            for fn in fingers:
+                kn = lm[f"{fn}_01_{side}_head"]
+                ab = kn - wr_
+                for v in bm_h.verts:
+                    if w(v, [f"hand_{side}"]) <= 0.3:
+                        continue
+                    t = (v.co - wr_).dot(ab) / ab.length_squared
+                    if t < 0.15 or t > 1.0:
+                        continue
+                    q = wr_ + ab * t
+                    dv = v.co - q
+                    if dv.dot(v.normal) <= 0.0:
+                        continue
+                    da = dv.dot(across)
+                    v.co += v.normal * (TENDON * H * math.exp(-(da / (0.26 * pitch)) ** 2) * min(1.0, (t - 0.15) / 0.35))
+        # pass K, point 2: the fist and the forearm measured as they show from the front (shares of H): the fist along the
+        # knuckle line and from the wrist joint to the fingers' front; the forearm across its axis at its middle and near the wrist
+        try:
+            hn = [g_ for g_ in vg if g_.endswith(f"_{side}") and (g_.startswith("hand") or any(g_.startswith(f_) for f_ in fingers))]
+            fv = [v for v in bm_h.verts if w(v, hn) > 0.5]
+            wr_, el_ = lm[f"hand_{side}_head"], lm[f"lowerarm_{side}_head"]
+            ax_ = (wr_ - el_)
+            axf = Vector((ax_.x, 0.0, ax_.z)).normalized()
+            acf = Vector((across.x, 0.0, across.z)).normalized()
+            hs = [(v.co - wr_).dot(acf) for v in fv]
+            ls = [(v.co - wr_).dot(axf) for v in fv]
+            nf = Vector((-axf.z, 0.0, axf.x))
+            ln = [g_ for g_ in vg if g_.endswith(f"_{side}") and g_.startswith("lowerarm")]
+            th = {}
+            for nm_, t0, t1 in (("middle", 0.45, 0.55), ("near the wrist", 0.80, 0.90)):
+                ps = [(v.co - el_).dot(nf) for v in bm_h.verts if w(v, ln) > 0.5 and t0 <= (v.co - el_).dot(ax_) / ax_.length_squared <= t1]
+                th[nm_] = round((max(ps) - min(ps)) / H, 4) if ps else None
+            fl_ = Vector((ax_.x, 0.0, ax_.z)).length
+            print(f"[king7] pass K: MEASURE {side}: fist along the knuckle line {(max(hs) - min(hs)) / H:.4f} H, wrist to fingers' front {(max(ls) - min(ls)) / H:.4f} H; forearm across: {th}; forearm elbow to wrist as seen from the front {fl_ / H:.4f} H")
+        except Exception as e_:
+            print("[king7] pass K: MEASURE failed", e_)
         return {"gaps between the fingers' skins at the first joint (m), before": g0, "after": gaps(), "knuckles raised by (m)": rise, "finger pitch (m)": round(pitch, 4)}
 
     hand_m = {side: shape_hand(side) for side in ("l", "r")}
