@@ -36,6 +36,7 @@ import {
   type GalleryLightUniforms,
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
+import { buildGalleryHolders, galleryHolderTriangles } from '../fire/holder';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
 /** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
@@ -569,7 +570,24 @@ export async function loadGalleryArchitecture(
         if (!geometry && child instanceof THREE.Mesh) geometry = child.geometry as THREE.BufferGeometry;
       });
       if (!geometry) throw new Error(`gallery architecture: ${def.glb} holds no mesh`);
-      const geom = geometry as THREE.BufferGeometry;
+      const loadedGeom = geometry as THREE.BufferGeometry;
+      // round 29A (ruled): the gallery's wall-torch holder is made by code; the shared prop's file is untouched and
+      // only its maps and its baked light's chart are taken from it. One instanced draw, as before.
+      // (The right-hand row's holders are mirrored front to back, so all sixteen are one geometry in the hall's
+      // space, drawn once through an instanced mesh of one placing.)
+      const holdersByCode = partName === 'torch';
+      const geom = holdersByCode
+        ? buildGalleryHolders(
+            loadedGeom,
+            placings.map((p) => ({
+              matrix: placementMatrix(p),
+              mirror: p.position[0] > 0,
+              lightmapRect: p.lightmapRect,
+              uvOffset: p.uvOffset ?? [0, 0],
+            })),
+          )
+        : loadedGeom;
+      if (geom !== loadedGeom) disposables.push(loadedGeom);
       disposables.push(geom);
 
       const material = new THREE.MeshStandardMaterial({
@@ -656,17 +674,21 @@ export async function loadGalleryArchitecture(
       }
       disposables.push(material);
 
-      const mesh = new THREE.InstancedMesh(geom, drawMaterial, placings.length);
+      const mesh = new THREE.InstancedMesh(geom, drawMaterial, holdersByCode ? 1 : placings.length);
       mesh.name = `arch_${partName}`;
-      const rects = new Float32Array(placings.length * 4);
-      const offs = new Float32Array(placings.length * 2);
-      placings.forEach((p, i) => {
-        mesh.setMatrixAt(i, placementMatrix(p));
-        rects.set(p.lightmapRect, i * 4);
-        offs.set(p.uvOffset ?? [0, 0], i * 2);
-      });
-      geom.setAttribute('aLmRect', new THREE.InstancedBufferAttribute(rects, 4));
-      geom.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(offs, 2));
+      if (holdersByCode) {
+        mesh.setMatrixAt(0, new THREE.Matrix4());
+      } else {
+        const rects = new Float32Array(placings.length * 4);
+        const offs = new Float32Array(placings.length * 2);
+        placings.forEach((p, i) => {
+          mesh.setMatrixAt(i, placementMatrix(p));
+          rects.set(p.lightmapRect, i * 4);
+          offs.set(p.uvOffset ?? [0, 0], i * 2);
+        });
+        geom.setAttribute('aLmRect', new THREE.InstancedBufferAttribute(rects, 4));
+        geom.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(offs, 2));
+      }
       mesh.instanceMatrix.needsUpdate = true;
       mesh.frustumCulled = false;
       mesh.castShadow = false;
@@ -687,7 +709,7 @@ export async function loadGalleryArchitecture(
         partId: archPartId,
         placings: placings.map((p) => p.id),
       };
-      triangles += def.triangles * placings.length;
+      triangles += holdersByCode ? galleryHolderTriangles(geom) : def.triangles * placings.length;
       meshes.push(mesh);
       group.add(mesh);
     }
