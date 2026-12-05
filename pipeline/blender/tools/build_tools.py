@@ -622,44 +622,44 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     nt.links.new(rust_ramp.outputs["Color"], mix_rust.inputs["Factor"])
     nt.links.new(mix_pits.outputs["Result"], mix_rust.inputs["A"])
 
-    # Tight scraped bare-steel highlights strictly on sharp forged edges & claw bevels
+    # Tight scraped bare-steel highlights strictly on the sharpest forged arrises (Round 17 item 4: dark forged iron on faces, <15% > L* 60)
     geom = nt.nodes.new("ShaderNodeNewGeometry")
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.62
+    edge_ramp.color_ramp.elements[0].position = 0.68
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.74
+    edge_ramp.color_ramp.elements[1].position = 0.78
     edge_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(geom.outputs["Pointiness"], edge_ramp.inputs["Fac"])
 
     mix_edge = nt.nodes.new("ShaderNodeMix")
     mix_edge.data_type = "RGBA"
-    mix_edge.inputs["B"].default_value = (0.58, 0.62, 0.68, 1.0)
+    mix_edge.inputs["B"].default_value = (0.42, 0.44, 0.48, 1.0)
     nt.links.new(edge_ramp.outputs["Color"], mix_edge.inputs["Factor"])
     nt.links.new(mix_rust.outputs["Result"], mix_edge.inputs["A"])
     nt.links.new(mix_edge.outputs["Result"], bsdf.inputs["Base Color"])
 
-    # Dark forged iron = 0.80 metallic; rust = 0.0; scraped bare steel = 0.96
+    # Dark forged iron = 0.78 metallic; rust = 0.0; scraped bare steel = 0.92
     met_scale = nt.nodes.new("ShaderNodeMix")
     met_scale.data_type = "FLOAT"
-    met_scale.inputs["A"].default_value = 0.80
+    met_scale.inputs["A"].default_value = 0.78
     met_scale.inputs["B"].default_value = 0.0
     nt.links.new(rust_ramp.outputs["Color"], met_scale.inputs["Factor"])
 
     met_final = nt.nodes.new("ShaderNodeMix")
     met_final.data_type = "FLOAT"
-    met_final.inputs["B"].default_value = 0.96
+    met_final.inputs["B"].default_value = 0.92
     nt.links.new(edge_ramp.outputs["Color"], met_final.inputs["Factor"])
     nt.links.new(met_scale.outputs["Result"], met_final.inputs["A"])
     nt.links.new(met_final.outputs["Result"], bsdf.inputs["Metallic"])
 
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.36
-    r_map.inputs["To Max"].default_value = 0.68
+    r_map.inputs["To Min"].default_value = 0.44
+    r_map.inputs["To Max"].default_value = 0.72
     nt.links.new(rust_noise.outputs["Fac"], r_map.inputs["Value"])
 
     r_final = nt.nodes.new("ShaderNodeMix")
     r_final.data_type = "FLOAT"
-    r_final.inputs["B"].default_value = 0.16
+    r_final.inputs["B"].default_value = 0.26
     nt.links.new(edge_ramp.outputs["Color"], r_final.inputs["Factor"])
     nt.links.new(r_map.outputs["Result"], r_final.inputs["A"])
     nt.links.new(r_final.outputs["Result"], bsdf.inputs["Roughness"])
@@ -688,24 +688,24 @@ def make_worn_metal_edge_mat(name="mat_worn_steel_edge"):
     noise.inputs["Roughness"].default_value = 0.65
     nt.links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
 
-    # Mix dark forged charcoal iron (0.12, 0.13, 0.15) into bright scraped bare steel (0.76, 0.79, 0.84) so edges catch firelight in a dark hall (T-B)
+    # Thin worn steel glint along dark forged iron arrises (Round 17 item 4: never pale silver/chrome faces!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.26
-    ramp.color_ramp.elements[0].color = (0.14, 0.15, 0.18, 1.0)
-    e_mid = ramp.color_ramp.elements.new(0.50)
-    e_mid.color = (0.42, 0.45, 0.49, 1.0)
-    ramp.color_ramp.elements[2].position = 0.74
-    ramp.color_ramp.elements[2].color = (0.76, 0.79, 0.84, 1.0)
+    ramp.color_ramp.elements[0].position = 0.32
+    ramp.color_ramp.elements[0].color = (0.07, 0.075, 0.085, 1.0)
+    e_mid = ramp.color_ramp.elements.new(0.58)
+    e_mid.color = (0.24, 0.255, 0.28, 1.0)
+    ramp.color_ramp.elements[2].position = 0.82
+    ramp.color_ramp.elements[2].color = (0.50, 0.52, 0.56, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.96
+    bsdf.inputs["Metallic"].default_value = 0.90
 
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["From Min"].default_value = 0.26
-    r_map.inputs["From Max"].default_value = 0.74
-    r_map.inputs["To Min"].default_value = 0.36
-    r_map.inputs["To Max"].default_value = 0.14
+    r_map.inputs["From Min"].default_value = 0.32
+    r_map.inputs["From Max"].default_value = 0.82
+    r_map.inputs["To Min"].default_value = 0.48
+    r_map.inputs["To Max"].default_value = 0.24
     nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
@@ -1408,11 +1408,11 @@ def build_prybar_mesh():
                 sn = (s + 1) % n_sides
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
                 if m_idx == 99:
-                    # Bright scraped bare-steel bevel along outer gooseneck crest AND flame-facing (-X) bevels (T-B)
-                    f.material_index = 1 if s in (1, 2, 3, 4, 5, 6) else 0
+                    # Thin scraped bare-steel edge lines ONLY on the two narrow bevel strips (dark forged iron on all faces, R17 item 4)
+                    f.material_index = 1 if s in (2, 5) else 0
                 elif m_idx == 97:
-                    # Bright scraped bare-steel bevel along claw prong edges & flame-facing bevels (T-B)
-                    f.material_index = 1 if s in (1, 2, 3, 4, 5, 6) else 0
+                    # Thin scraped bare-steel edge lines ONLY on the narrow claw prong edges (dark forged iron on all faces, R17 item 4)
+                    f.material_index = 1 if s in (2, 5) else 0
                 elif m_idx == 98:
                     f.material_index = 0
                 else:

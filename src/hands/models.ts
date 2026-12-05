@@ -341,18 +341,27 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     for (let i = 0; i < pos.count; i++) {
       const h = Math.max(0, Math.min(1, (pos.getY(i) + height * 0.5) / height));
       const ang = Math.atan2(pos.getZ(i), pos.getX(i));
-      // Ragged, slender, parting silhouette: tucked into wrap's top, flaring raggedly, drawing into leaning wisps (T-A)
-      const baseSwell = Math.pow(Math.sin(Math.pow(h, 0.52) * Math.PI), 0.85);
-      const taper = Math.pow(1.0 - h, 0.82);
+      // Round 17 item 2 flame silhouette: narrow foot seated inside the head, rounded belly around h=0.28..0.44,
+      // and tapering tongues that part organically at the top — zero straight sides or boxy curtain!
+      const footPinch = 0.22 + 0.78 * Math.pow(Math.min(1, h / 0.28), 0.72);
+      const belly = Math.pow(Math.sin(Math.pow(h, 0.78) * Math.PI), 0.92);
+      const tipTaper = Math.pow(1.0 - h, 1.28);
       const lobe =
         1.0 +
-        0.34 * Math.cos(ang * 3.0 + h * 4.4 + phase) * Math.sin(h * Math.PI) +
-        0.22 * Math.sin(ang * 5.0 - h * 6.2 + phase * 1.7) * Math.pow(h, 0.55);
-      const r = Math.max(0.0005, radius * baseSwell * (0.30 + 0.74 * taper) * lobe);
+        0.30 * Math.cos(ang * 3.0 + h * 4.6 + phase) * Math.sin(h * Math.PI) +
+        0.20 * Math.sin(ang * 5.0 - h * 6.0 + phase * 1.7) * Math.pow(h, 0.60);
+      const r = Math.max(0.0004, radius * footPinch * belly * (0.22 + 0.88 * tipTaper) * lobe);
       const aTwist = ang + twist * h * h;
-      const swayX = leanX * Math.pow(h, 1.38) + 0.0095 * Math.sin(h * 6.2 + phase) * Math.pow(h, 0.85);
-      const swayZ = leanZ * Math.pow(h, 1.38) + 0.0065 * Math.cos(h * 5.4 + phase * 0.9) * Math.pow(h, 0.85);
-      pos.setXYZ(i, offsetX + r * Math.cos(aTwist) + swayX, h * height - 0.024, offsetZ + r * Math.sin(aTwist) + swayZ);
+      // Converge all tongues into a single narrow foot seated inside the torch mouth, then part them above the belly
+      const partScale = Math.pow(Math.min(1, h / 0.34), 1.35);
+      const swayX = leanX * Math.pow(h, 1.48) + 0.011 * Math.sin(h * 5.8 + phase) * Math.pow(h, 0.90);
+      const swayZ = leanZ * Math.pow(h, 1.48) + 0.007 * Math.cos(h * 5.1 + phase * 0.9) * Math.pow(h, 0.90);
+      pos.setXYZ(
+        i,
+        offsetX * partScale + r * Math.cos(aTwist) + swayX,
+        h * height - 0.016,
+        offsetZ * partScale + r * Math.sin(aTwist) + swayZ,
+      );
       uv.setXY(i, phase, h);
     }
     uv.needsUpdate = true;
@@ -360,14 +369,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // Fuller flame with bright core, about the torch head's height (~0.24 m tall), rising cleanly from the mouth (T-A)
+  // Narrow-footed teardrop belly with distinct parting upper tongues (R17 item 2, no straight sides)
   const outerSpecs: Array<[number, number, number, number, number, number, number, number]> = [
     // [radius, height, ox, oz, leanX, leanZ, phase, twist]
-    [0.0255, 0.258, 0.000, 0.000, -0.024, 0.006, 0.0, 0.80],   // full tall central flame body
-    [0.0185, 0.228, -0.010, 0.006, -0.036, 0.009, 1.6, -1.05], // fuller left lick
-    [0.0175, 0.214, 0.010, 0.005, -0.010, -0.004, 3.1, 1.05],  // fuller right lick
-    [0.0168, 0.236, 0.002, -0.009, -0.020, -0.006, 4.6, -0.90],// rear flame plume
-    [0.0145, 0.192, -0.005, 0.011, -0.016, 0.008, 5.8, 0.95],  // front flame lick
+    [0.0295, 0.255, 0.000, 0.000, -0.016, 0.005, 0.0, 0.85],   // central rounded belly & main tapering tongue
+    [0.0165, 0.215, -0.011, 0.004, -0.044, 0.008, 1.7, -1.15], // parting left tongue curving outward
+    [0.0155, 0.205, 0.011, 0.003, 0.024, -0.005, 3.2, 1.15],   // parting right tongue curving outward
+    [0.0150, 0.232, 0.001, -0.008, -0.024, -0.014, 4.7, -0.95],// tall rear wisp parting back-left
   ];
   const outerTongues = outerSpecs.map((s) =>
     createLickingTongue(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]),

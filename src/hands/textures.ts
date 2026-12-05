@@ -479,54 +479,35 @@ export function createExplorerSkinTextures(seed: number, size = 128): PbrTexture
 
 /** Dusty, worn, uneven-weave weathered canvas sleeves with dirt at cuffs/folds and frayed hem threads (Round 16 item 6). */
 export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSet {
-  const salt = hashInts(seed, hashString('hands.cuff.r16'));
+  const salt = hashInts(seed, hashString('hands.cuff.r17'));
   const gDust = coarseGrid(seed, salt, 6);
   const gGrime = coarseGrid(seed, salt ^ 0x2b71, 10);
   const gSlub = coarseGrid(seed, salt ^ 0x41c3, 18);
-  const gWarp = coarseGrid(seed, salt ^ 0x73e9, 5);
+  const gFib = coarseGrid(seed, salt ^ 0x73e9, 24);
   const albedo = new Uint8Array(size * size * 4);
   const rough = new Uint8Array(size * size * 4);
   const height = new Float32Array(size * size);
-  const threadsU = 22;
-  const threadsV = 19;
 
   for (let y = 0; y < size; y++) {
     const v = y / size;
-    // Soft irregular transverse cloth folds (darker grime settled inside troughs)
+    // Soft irregular transverse cloth folds (darker grime settled inside troughs, ZERO periodic grid!)
     const foldWave =
       0.5 +
-      0.32 * Math.sin(v * Math.PI * 5.0 + 0.6) +
-      0.18 * Math.cos(v * Math.PI * 11.0 - 0.9);
+      0.30 * Math.sin(v * Math.PI * 4.7 + 0.6) +
+      0.16 * Math.cos(v * Math.PI * 10.3 - 0.9);
     const hemBand = v < 0.14 ? 1.0 : 0.0;
-    const hemSeam = Math.abs(v - 0.14) < 0.015 ? 1.0 : 0.0;
+    const hemSeam = Math.abs(v - 0.14) < 0.014 ? 1.0 : 0.0;
     // Darker wear & dirt band near the cuff rim (v = 0..0.24)
     const cuffWear = Math.max(0, 1.0 - v / 0.26);
     for (let x = 0; x < size; x++) {
       const u = x / size;
-      // Organic cloth warp/weft drift so the weave NEVER reads as a rigid machine grid
-      const driftU = (sampleGrid(gWarp, 5, u, v) - 0.5) * 0.055;
-      const driftV = (sampleGrid(gWarp, 5, u + 0.37, v + 0.21) - 0.5) * 0.055;
-      const fx = ((u + driftU + 1) % 1) * threadsU;
-      const fy = ((v + driftV + 1) % 1) * threadsV;
-      const ix = Math.floor(fx);
-      const iy = Math.floor(fy);
-      const tx = fx - ix;
-      const ty = fy - iy;
-
-      // Per-thread slub irregularity (uneven hand-loomed yarns)
-      const warpSlub = 0.72 + 0.56 * pixelHash(ix, 3, salt);
-      const weftSlub = 0.72 + 0.56 * pixelHash(7, iy, salt ^ 0x19d);
-      const warpOver = ((ix + iy) & 1) === 0;
-      const warpProf = Math.sin(tx * Math.PI) * warpSlub;
-      const weftProf = Math.sin(ty * Math.PI) * weftSlub;
-      const weave = warpOver
-        ? warpProf * 0.70 + weftProf * 0.30
-        : weftProf * 0.70 + warpProf * 0.30;
-
+      // Purely organic non-periodic linen slub & felted canvas grain (no checkerboard warp/weft grid!)
       const dust = sampleGrid(gDust, 6, u, v);
       const grime = sampleGrid(gGrime, 10, u, v);
       const slub = sampleGrid(gSlub, 18, u, v);
+      const streak = sampleGrid(gFib, 24, (u * 0.45 + v * 0.12) % 1, v);
       const grit = pixelHash(x, y, salt ^ 0x55a1);
+      const clothGrain = slub * 0.42 + streak * 0.36 + grit * 0.22;
 
       // Frayed stray threads along the cuff hem edge (v < 0.048)
       const frayMask =
@@ -536,33 +517,33 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
           ? 1.0
           : 0.0;
       const hemEdgeShadow = v < 0.022 && frayMask < 0.5 ? 1.0 : 0.0;
-      const stitchDash = Math.abs(v - 0.115) < 0.007 && ((Math.floor(u * 26) & 1) === 0) ? 1.0 : 0.0;
+      const stitchDash = Math.abs(v - 0.115) < 0.006 && ((Math.floor(u * 23) & 1) === 0) ? 1.0 : 0.0;
 
-      let h = weave * 0.42 + foldWave * 0.28 + slub * 0.16 + dust * 0.08 + grit * 0.06;
-      if (hemBand > 0.5) h += 0.10;
-      if (hemSeam > 0.5) h -= 0.30;
-      if (hemEdgeShadow > 0.5) h -= 0.28;
-      if (stitchDash > 0.5) h += 0.18;
-      if (frayMask > 0.5) h += 0.24;
+      let h = foldWave * 0.42 + clothGrain * 0.36 + dust * 0.14 + grit * 0.08;
+      if (hemBand > 0.5) h += 0.08;
+      if (hemSeam > 0.5) h -= 0.26;
+      if (hemEdgeShadow > 0.5) h -= 0.24;
+      if (stitchDash > 0.5) h += 0.14;
+      if (frayMask > 0.5) h += 0.20;
       height[y * size + x] = Math.max(0, Math.min(1, h));
 
-      // Darker dirt & sweat wear at cuffs and inside fold troughs, chalky limestone dust on high ridges
-      const foldDark = 0.72 + 0.28 * foldWave;
-      const cuffDark = 1.0 - cuffWear * (0.28 + 0.16 * grime);
-      let k = (0.58 + 0.14 * weave + 0.12 * slub + 0.10 * dust - 0.10 * grime) * foldDark * cuffDark;
-      if (hemSeam > 0.5 || hemEdgeShadow > 0.5) k *= 0.58;
-      if (stitchDash > 0.5) k *= 0.74;
-      if (frayMask > 0.5) k = Math.min(1.0, k * 1.24);
+      // Darker dirt & sweat wear at cuffs and inside fold troughs, dusty limestone on high ridges
+      const foldDark = 0.74 + 0.26 * foldWave;
+      const cuffDark = 1.0 - cuffWear * (0.26 + 0.16 * grime);
+      let k = (0.60 + 0.16 * clothGrain + 0.12 * dust - 0.12 * grime) * foldDark * cuffDark;
+      if (hemSeam > 0.5 || hemEdgeShadow > 0.5) k *= 0.60;
+      if (stitchDash > 0.5) k *= 0.76;
+      if (frayMask > 0.5) k = Math.min(1.0, k * 1.20);
 
-      // Desaturated dusty weathered stone-khaki base (avoids turning saturated orange under warm firelight!)
-      const dustLift = Math.max(0, dust - 0.52) * 32.0 * foldWave;
+      // Cool weathered slate-sage / stone-grey canvas so under warm #ff9838 firelight sleeve hue stays >= 15 deg from skin & lower saturation (R17 item 5)
+      const dustLift = Math.max(0, dust - 0.52) * 26.0 * foldWave;
       const o = (y * size + x) * 4;
-      albedo[o] = clampByte(124 * k + dustLift);
-      albedo[o + 1] = clampByte(119 * k + dustLift * 0.98);
-      albedo[o + 2] = clampByte(107 * k + dustLift * 0.92);
+      albedo[o] = clampByte(92 * k + dustLift * 0.85);
+      albedo[o + 1] = clampByte(116 * k + dustLift * 0.96);
+      albedo[o + 2] = clampByte(138 * k + dustLift * 1.06);
       albedo[o + 3] = 255;
 
-      const rVal = clampByte((0.88 + (1 - weave) * 0.09 + grime * 0.03) * 255);
+      const rVal = clampByte((0.90 + (1 - clothGrain) * 0.07 + grime * 0.03) * 255);
       rough[o] = rVal;
       rough[o + 1] = rVal;
       rough[o + 2] = rVal;

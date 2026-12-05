@@ -135,19 +135,19 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Cool neutral-slate tint offsets #ff9838 firelight so weathered skin reads less saturated with clear knuckles, tendons, nails & dark inter-finger creases
-        color: new THREE.Color('#7092c2'),
+        // Cool slate-teal tint offsets #ff9838 firelight so skin a* lands in +20..+24 with crisp knuckles, tendons & paler nails (R17 item 3)
+        color: new THREE.Color('#5a98b8'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.35, 1.35),
+        normalScale: new THREE.Vector2(2.25, 2.25),
         aoMap: orm,
-        aoMapIntensity: 1.65,
+        aoMapIntensity: 2.25,
         roughnessMap: orm,
         roughness: 0.90,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.34,
-        envMapIntensity: 0.32,
+        specularIntensity: 0.32,
+        envMapIntensity: 0.30,
         sheen: 0.0,
       });
       // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form;
@@ -170,14 +170,15 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       }
       const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
-        color: new THREE.Color('#86847c'),
+        // Cool dusty slate-sage tint so under #ff9838 firelight sleeves stay >= 15 deg from skin hue & lower saturation (R17 item 5)
+        color: new THREE.Color('#5c7e9e'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(0.50, 0.50),
+        normalScale: new THREE.Vector2(0.45, 0.45),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.96,
         metalness: 0.0,
-        specularIntensity: 0.06,
+        specularIntensity: 0.05,
         envMapIntensity: 0.22,
       });
       applyNearLightKnee(canvasCuffMaterial, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');

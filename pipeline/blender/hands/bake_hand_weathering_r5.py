@@ -419,68 +419,68 @@ def composite_maps(ao_arr: np.ndarray, cav_arr: np.ndarray, nail_arr: np.ndarray
     cool_n = rng.uniform(0.0, 1.0, size=(h_sz // 32, w_sz // 32, 1)).astype(np.float32)
     cool_n = box_blur_2d(np.repeat(np.repeat(cool_n, 32, axis=0), 32, axis=1), 12)[:h_sz, :w_sz, 0]
 
-    # Natural living weathered skin base (anchored around sRGB [0.54, 0.39, 0.31], subtle blend with warped MPFB texture)
-    base_tone = np.array([0.55, 0.40, 0.32], dtype=np.float32)[None, None, :]
+    # Natural weathered explorer skin base (cooler/less red so under #ff9838 firelight a* lands in +20..+24, R17 item 3)
+    base_tone = np.array([0.49, 0.42, 0.36], dtype=np.float32)[None, None, :]
     albedo_lum = albedo[:, :, 0] * 0.299 + albedo[:, :, 1] * 0.587 + albedo[:, :, 2] * 0.114
     albedo_detail = np.clip(albedo_lum / np.maximum(box_blur_2d(albedo_lum[:, :, None], 16)[:, :, 0], 0.08), 0.88, 1.12)
     skin = base_tone * albedo_detail[:, :, None]
 
-    # Soft organic mottling: warm freckle/capillary patches + subtle cool subcutaneous undertone (no flat glove!)
+    # Soft organic mottling: subtle sun-weathering + cool subcutaneous undertone (no flat orange wax!)
     mottle_warm = (coarse_n * 0.55 + med_n * 0.30 + fine_n * 0.15) - 0.5
     mottle_cool = (macro_n * 0.60 + cool_n * 0.40) - 0.5
-    skin[:, :, 0] *= (1.0 + 0.14 * mottle_warm - 0.06 * mottle_cool)
-    skin[:, :, 1] *= (1.0 + 0.09 * mottle_warm + 0.02 * mottle_cool)
-    skin[:, :, 2] *= (1.0 + 0.04 * mottle_warm + 0.09 * mottle_cool)
+    skin[:, :, 0] *= (1.0 + 0.10 * mottle_warm - 0.06 * mottle_cool)
+    skin[:, :, 1] *= (1.0 + 0.08 * mottle_warm + 0.02 * mottle_cool)
+    skin[:, :, 2] *= (1.0 + 0.05 * mottle_warm + 0.08 * mottle_cool)
 
-    # 2. Redder knuckles & fingertips (living vascular blood tint so knuckle a* > adjacent skin!), darker creases & gaps
+    # 2. High-contrast knuckles & extensor tendon ridges vs deep shadowed valleys/creases (R17 item 3)
     crease = np.clip((0.49 - cav_arr) / 0.18, 0.0, 1.0)
     ridge = np.clip((cav_arr - 0.52) / 0.20, 0.0, 1.0)
-    deep_fold = np.clip((0.84 - ao_arr) / 0.40, 0.0, 1.0)
+    deep_fold = np.clip((0.86 - ao_arr) / 0.38, 0.0, 1.0)
     kc_knuckle = np.clip(kc_arr[:, :, 0], 0.0, 1.0) * valid
     kc_crease = np.clip(kc_arr[:, :, 1], 0.0, 1.0) * valid
     kc_gap = np.clip(kc_arr[:, :, 2], 0.0, 1.0) * valid
 
-    # Living vascular blush on MCP/PIP/DIP knuckles & fingertips (redder, slightly deeper warm rose-terracotta)
-    blush_w = np.clip((kc_knuckle * 0.88 + ridge * 0.32) * (1.0 - 0.65 * kc_crease), 0.0, 0.85) * valid
-    blush_col = np.array([0.62, 0.32, 0.24], dtype=np.float32)
-    skin = skin * (1.0 - blush_w[:, :, None] * 0.62) + blush_col[None, None, :] * (blush_w[:, :, None] * 0.62)
+    # Taut paler skin over bone on MCP/PIP/DIP knuckle domes & dorsal extensor tendon ridges
+    ridge_w = np.clip((kc_knuckle * 0.92 + ridge * 0.55) * (1.0 - 0.72 * kc_crease), 0.0, 0.92) * valid
+    ridge_col = np.array([0.65, 0.58, 0.51], dtype=np.float32)
+    skin = skin * (1.0 - ridge_w[:, :, None] * 0.62) + ridge_col[None, None, :] * (ridge_w[:, :, None] * 0.62)
 
-    # Deep warm-umber crease & inter-finger gap darkening (knuckle wrinkles, finger webs, tendon troughs)
-    gap_w = np.clip(deep_fold * 0.66 + kc_gap * 0.88, 0.0, 0.94)
-    crease_w = np.clip(crease * 0.56 + kc_crease * 0.88, 0.0, 0.94)
-    shadow_r = np.clip(gap_w * 0.72 + crease_w * 0.52, 0.0, 0.82)
-    shadow_g = np.clip(gap_w * 0.78 + crease_w * 0.60, 0.0, 0.86)
-    shadow_b = np.clip(gap_w * 0.82 + crease_w * 0.66, 0.0, 0.88)
+    # Deep shadowed valleys between tendons, around knuckles, joint creases & inter-finger webs
+    gap_w = np.clip(deep_fold * 0.78 + kc_gap * 0.95, 0.0, 0.96)
+    crease_w = np.clip(crease * 0.70 + kc_crease * 0.95, 0.0, 0.96)
+    shadow_r = np.clip(gap_w * 0.76 + crease_w * 0.64, 0.0, 0.88)
+    shadow_g = np.clip(gap_w * 0.78 + crease_w * 0.66, 0.0, 0.89)
+    shadow_b = np.clip(gap_w * 0.80 + crease_w * 0.68, 0.0, 0.90)
     skin[:, :, 0] *= (1.0 - shadow_r)
     skin[:, :, 1] *= (1.0 - shadow_g)
     skin[:, :, 2] *= (1.0 - shadow_b)
 
     # Subtle dry desert limestone dust settled strictly inside recessed creases (never chalky)
-    dust_mask = np.clip((crease * 0.34 + kc_crease * 0.26) * (0.60 + 0.40 * med_n) * np.clip((ao_arr - 0.38) / 0.35, 0.0, 1.0), 0.0, 0.24) * valid
-    dust_col = np.array([0.52, 0.46, 0.38], dtype=np.float32)
+    dust_mask = np.clip((crease * 0.30 + kc_crease * 0.22) * (0.60 + 0.40 * med_n) * np.clip((ao_arr - 0.38) / 0.35, 0.0, 1.0), 0.0, 0.20) * valid
+    dust_col = np.array([0.48, 0.45, 0.40], dtype=np.float32)
     skin = skin * (1.0 - dust_mask[:, :, None]) + dust_col[None, None, :] * dust_mask[:, :, None]
 
-    # 3. Living keratin fingernails: darker recessed nail folds, rosy-pale nail bed, ivory tip, subtle grit under edge
+    # 3. Pale keratin fingernails: dark recessed cuticle fold, distinctly pale ivory-beige nail plate (R17 item 3)
     nail_plate = np.clip(nail_arr[:, :, 0], 0.0, 1.0) * valid
     nail_groove = np.clip(nail_arr[:, :, 1], 0.0, 1.0) * valid
     nail_grit = np.clip(nail_arr[:, :, 2], 0.0, 1.0) * valid
 
-    # Darker recessed nail fold / cuticle border
-    skin[:, :, 0] *= (1.0 - 0.68 * nail_groove)
-    skin[:, :, 1] *= (1.0 - 0.76 * nail_groove)
-    skin[:, :, 2] *= (1.0 - 0.80 * nail_groove)
-    # Translucent rosy-pale keratin nail bed (distinct from surrounding skin without glowing white)
-    nail_col = np.array([0.72, 0.56, 0.49], dtype=np.float32)
-    skin = skin * (1.0 - 0.92 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.92 * nail_plate[:, :, None])
+    # Darker recessed nail fold / cuticle border so nail silhouette reads cleanly at hands.test
+    skin[:, :, 0] *= (1.0 - 0.76 * nail_groove)
+    skin[:, :, 1] *= (1.0 - 0.80 * nail_groove)
+    skin[:, :, 2] *= (1.0 - 0.82 * nail_groove)
+    # Pale keratin nail bed (visibly paler and less red than surrounding finger skin in film)
+    nail_col = np.array([0.84, 0.80, 0.73], dtype=np.float32)
+    skin = skin * (1.0 - 0.96 * nail_plate[:, :, None]) + nail_col[None, None, :] * (0.96 * nail_plate[:, :, None])
     # Subtle dark tomb grit & dust tucked under the nail free edge
-    grit_col = np.array([0.14, 0.11, 0.08], dtype=np.float32)
-    skin = skin * (1.0 - 0.80 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.80 * nail_grit[:, :, None])
+    grit_col = np.array([0.14, 0.11, 0.09], dtype=np.float32)
+    skin = skin * (1.0 - 0.82 * nail_grit[:, :, None]) + grit_col[None, None, :] * (0.82 * nail_grit[:, :, None])
 
-    out_albedo = np.array([0.36, 0.26, 0.21], dtype=np.float32)[None, None, :] * (1.0 - valid[:, :, None]) + np.clip(skin, 0.0, 1.0) * valid[:, :, None]
+    out_albedo = np.array([0.34, 0.28, 0.24], dtype=np.float32)[None, None, :] * (1.0 - valid[:, :, None]) + np.clip(skin, 0.0, 1.0) * valid[:, :, None]
 
-    # 4. Update ORM: strong sculpted AO + crease/gap AO in R; natural skin roughness (0.58..0.78), smoother knuckles (0.46) & keratin nails (0.20) in G
+    # 4. Update ORM: strong sculpted AO + deep crease/tendon-trough AO in R; skin roughness & smooth keratin nails in G
     out_orm = np.zeros_like(orm)
-    out_orm[:, :, 0] = np.clip(ao_arr * (1.0 - 0.48 * kc_gap - 0.36 * kc_crease), 0.04, 1.0)
+    out_orm[:, :, 0] = np.clip(ao_arr * (1.0 - 0.56 * kc_gap - 0.48 * kc_crease), 0.02, 1.0)
     rough_breakup = (fine_n - 0.5) * 0.09 + (coarse_n - 0.5) * 0.07
     base_rough = np.clip(0.68 + dust_mask * 0.16 - kc_knuckle * 0.18 + rough_breakup, 0.44, 0.88)
     out_orm[:, :, 1] = np.clip(base_rough * (1.0 - nail_plate) + 0.20 * nail_plate, 0.20, 0.88)
