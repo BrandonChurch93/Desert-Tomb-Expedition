@@ -278,19 +278,19 @@ def make_tan_leather_mat(name="mat_tan_leather"):
     fine.inputs["Detail"].default_value = 5.0
     nt.links.new(pos, fine.inputs["Vector"])
 
-    # Warm oiled saddle-brown leather matching T-B (R23 Step E — fixes pitch-black keeper collar in hands.test)
+    # Dark oiled chestnut/mahogany-brown leather matching T-B (R24 Step 1)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[0].color = (0.055, 0.024, 0.009, 1.0)
+    ramp.color_ramp.elements[0].color = (0.026, 0.011, 0.004, 1.0)
     ramp.color_ramp.elements[1].position = 0.82
-    ramp.color_ramp.elements[1].color = (0.165, 0.072, 0.028, 1.0)
+    ramp.color_ramp.elements[1].color = (0.095, 0.038, 0.013, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
     bsdf.inputs["Metallic"].default_value = 0.0
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.44
-    r_map.inputs["To Max"].default_value = 0.66
+    r_map.inputs["To Min"].default_value = 0.38
+    r_map.inputs["To Max"].default_value = 0.62
     nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
@@ -599,12 +599,12 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     noise.inputs["Roughness"].default_value = 0.68
     nt.links.new(pos, noise.inputs["Vector"])
 
-    # Dark charcoal hammered forged iron base (T-B: dark forged iron with flats & scale, NOT smooth pale grey tube!)
+    # Dark charcoal hammered forged iron base (R24 Step 1: dark forged steel matching T-B, bright ONLY on scraped edges)
     iron_ramp = nt.nodes.new("ShaderNodeValToRGB")
     iron_ramp.color_ramp.elements[0].position = 0.22
-    iron_ramp.color_ramp.elements[0].color = (0.016, 0.017, 0.020, 1.0)
+    iron_ramp.color_ramp.elements[0].color = (0.011, 0.012, 0.014, 1.0)
     iron_ramp.color_ramp.elements[1].position = 0.80
-    iron_ramp.color_ramp.elements[1].color = (0.044, 0.047, 0.054, 1.0)
+    iron_ramp.color_ramp.elements[1].color = (0.030, 0.032, 0.036, 1.0)
     nt.links.new(noise.outputs["Fac"], iron_ramp.inputs["Fac"])
 
     # Darken hammer pits into forged iron base
@@ -635,44 +635,44 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     nt.links.new(rust_ramp.outputs["Color"], mix_rust.inputs["Factor"])
     nt.links.new(mix_pits.outputs["Result"], mix_rust.inputs["A"])
 
-    # Tight scraped bare-steel highlights strictly on the sharpest forged arrises (Round 17 item 4: dark forged iron on faces, <15% > L* 60)
+    # Tight scraped bare-steel highlights strictly on the sharpest forged arrises (R24 Step 1: bright only along edges)
     geom = nt.nodes.new("ShaderNodeNewGeometry")
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.68
+    edge_ramp.color_ramp.elements[0].position = 0.72
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.78
+    edge_ramp.color_ramp.elements[1].position = 0.81
     edge_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(geom.outputs["Pointiness"], edge_ramp.inputs["Fac"])
 
     mix_edge = nt.nodes.new("ShaderNodeMix")
     mix_edge.data_type = "RGBA"
-    mix_edge.inputs["B"].default_value = (0.42, 0.44, 0.48, 1.0)
+    mix_edge.inputs["B"].default_value = (0.36, 0.38, 0.42, 1.0)
     nt.links.new(edge_ramp.outputs["Color"], mix_edge.inputs["Factor"])
     nt.links.new(mix_rust.outputs["Result"], mix_edge.inputs["A"])
     nt.links.new(mix_edge.outputs["Result"], bsdf.inputs["Base Color"])
 
-    # Dark forged iron = 0.56 metallic; rust = 0.0; scraped bare steel = 0.68 (avoids turning mirror-yellow under flame!)
+    # Dark forged iron = 0.52 metallic; rust = 0.0; scraped bare steel = 0.78
     met_scale = nt.nodes.new("ShaderNodeMix")
     met_scale.data_type = "FLOAT"
-    met_scale.inputs["A"].default_value = 0.56
+    met_scale.inputs["A"].default_value = 0.52
     met_scale.inputs["B"].default_value = 0.0
     nt.links.new(rust_ramp.outputs["Color"], met_scale.inputs["Factor"])
 
     met_final = nt.nodes.new("ShaderNodeMix")
     met_final.data_type = "FLOAT"
-    met_final.inputs["B"].default_value = 0.68
+    met_final.inputs["B"].default_value = 0.78
     nt.links.new(edge_ramp.outputs["Color"], met_final.inputs["Factor"])
     nt.links.new(met_scale.outputs["Result"], met_final.inputs["A"])
     nt.links.new(met_final.outputs["Result"], bsdf.inputs["Metallic"])
 
     r_map = nt.nodes.new("ShaderNodeMapRange")
-    r_map.inputs["To Min"].default_value = 0.48
-    r_map.inputs["To Max"].default_value = 0.72
+    r_map.inputs["To Min"].default_value = 0.54
+    r_map.inputs["To Max"].default_value = 0.78
     nt.links.new(rust_noise.outputs["Fac"], r_map.inputs["Value"])
 
     r_final = nt.nodes.new("ShaderNodeMix")
     r_final.data_type = "FLOAT"
-    r_final.inputs["B"].default_value = 0.36
+    r_final.inputs["B"].default_value = 0.30
     nt.links.new(edge_ramp.outputs["Color"], r_final.inputs["Factor"])
     nt.links.new(r_map.outputs["Result"], r_final.inputs["A"])
     nt.links.new(r_final.outputs["Result"], bsdf.inputs["Roughness"])
@@ -1408,39 +1408,39 @@ def build_prybar_mesh():
     # Material indices:
     # 0 = dark_forged_iron_bar, 1 = worn_steel_edge, 2 = dark_cord, 3 = leather, 4 = aged_brass
 
-    # 1. Thick forged OCTAGONAL iron bar (~1:1 depth-to-width) + tight stout forged gooseneck + short stout split V-claw + stout flared nicked chisel (T-B)
+    # 1. Stout forged OCTAGONAL iron bar (~2.28 cm across flats) + bold forged gooseneck + broad stout split V-claw + flared nicked chisel (T-B, R24 Step 1)
     shaft_pts = [
-        (0.0, 0.010, -0.236),   # thick flared forged chisel edge with nick (T-B)
-        (0.0, 0.005, -0.214),   # flared stout chisel bevel
-        (0.0, 0.001, -0.192),   # stout chisel shoulder
+        (0.0, 0.012, -0.236),   # thick flared forged chisel edge with nick (T-B)
+        (0.0, 0.006, -0.214),   # flared stout chisel bevel
+        (0.0, 0.001, -0.190),   # stout chisel shoulder
         (0.0, 0.0, -0.155),     # lower stout forged bar
         (0.0, 0.0, -0.050),     # mid grip shaft
         (0.0, 0.0, 0.050),      # upper grip shaft
         (0.0, 0.0, 0.128),      # leather strap zone
-        (0.0, 0.0, 0.168),      # gooseneck bend start
+        (0.0, 0.0, 0.166),      # gooseneck bend start
     ]
-    sx = [0.0168, 0.0146, 0.0106, 0.0102, 0.0102, 0.0102, 0.0102, 0.0102]
-    sy = [0.0036, 0.0062, 0.0098, 0.0102, 0.0102, 0.0102, 0.0102, 0.0102]
-    # 98 = dark forged iron on octagonal flats, worn steel on narrow diagonal bevels; 99 = also worn steel on outer bend crest (s==1)
+    sx = [0.0185, 0.0160, 0.0120, 0.0114, 0.0114, 0.0114, 0.0114, 0.0114]
+    sy = [0.0040, 0.0068, 0.0108, 0.0112, 0.0112, 0.0112, 0.0112, 0.0112]
+    # 98 = dark forged iron on octagonal flats; 99 = worn steel strictly on narrow outer crest edge
     mat_map = [98, 98, 98, 98, 98, 98, 98]
 
-    # Smooth high-resolution forged gooseneck hook (36 segments, zero flat polygonal kinks!)
+    # Bold high-resolution forged gooseneck hook (36 segments, muscular forged curve matching T-B)
     n_arc = 36
-    arc_cy = -0.025
-    arc_cz = 0.178
-    arc_ry = 0.025
-    arc_rz = 0.027
+    arc_cy = -0.031
+    arc_cz = 0.175
+    arc_ry = 0.031
+    arc_rz = 0.033
     for i in range(1, n_arc + 1):
         t = i / float(n_arc)
-        ang = t * (math.pi * 1.06)
+        ang = t * (math.pi * 1.07)
         py = arc_cy + math.cos(ang) * arc_ry
         pz = arc_cz + math.sin(ang) * arc_rz
         shaft_pts.append((0.0, py, pz))
-        taper = max(0.0, (t - 0.55) / 0.45)
-        sx.append(0.0102 + 0.0034 * (taper ** 1.1))
-        sy.append(0.0102 - 0.0044 * (taper ** 1.1))
-        # Worn bright scraped steel along gooseneck crest & flame-facing bevels (t in 0.12..0.88)
-        mat_map.append(99 if 0.12 <= t <= 0.88 else 98)
+        taper = max(0.0, (t - 0.50) / 0.50)
+        sx.append(0.0114 + 0.0046 * (taper ** 1.05))
+        sy.append(0.0112 - 0.0052 * (taper ** 1.05))
+        # Dark forged iron across gooseneck body; narrow scraped steel only on outer crest edge (t in 0.25..0.82)
+        mat_map.append(99 if 0.25 <= t <= 0.82 else 98)
 
     # Crisp 8-sided forged octagon (45-deg corners > 36-deg auto-smooth so forged flats read cleanly like T-B,
     # NEVER a smooth pale grey cylinder!)
@@ -1483,11 +1483,11 @@ def build_prybar_mesh():
                 sn = (s + 1) % n_sides
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
                 if m_idx == 99:
-                    # Narrow worn steel edge ONLY on the side chamfer facet (dark forged iron on top & flats, T-B!)
-                    f.material_index = 1 if s in (1,) else 0
+                    # Narrow worn steel scrape strictly on one outer crest bevel (dark forged iron everywhere else)
+                    f.material_index = 1 if s == 1 else 0
                 elif m_idx == 97:
-                    # Worn steel tips on claw prongs
-                    f.material_index = 1 if s in (1, 2) else 0
+                    # Worn bare steel strictly on inner beveled edge of claw tips (never pale whole prongs!)
+                    f.material_index = 1 if s == 1 else 0
                 elif m_idx == 98:
                     f.material_index = 0
                 else:
@@ -1499,14 +1499,16 @@ def build_prybar_mesh():
 
     add_forged_oct_spine(shaft_pts, sx, sy, mat_map, nick_chisel=True)
 
-    # 2. Smoothly curved split forged claw of TWO TAPERING PRONGS (10 interpolated steps, zero facets!)
+    # 2. Broad, stout beveled split forged claw prongs seamlessly continuing the gooseneck curve (T-B)
+    # Gooseneck end at t=1.0 (ang = 1.07*pi): py = -0.031 + cos(1.07*pi)*0.031 = -0.0612, pz = 0.175 + sin(1.07*pi)*0.033 = 0.1678
+    # Tangent at end points toward (-0.218, -0.976) in (Y, Z), sx = 0.0160, sy = 0.0060
     for side in (-1.0, 1.0):
         ctrl_p = [
-            (side * 0.0042, -0.0492, 0.181, 0.0066, 0.0054),
-            (side * 0.0068, -0.0522, 0.170, 0.0056, 0.0044),
-            (side * 0.0086, -0.0558, 0.158, 0.0044, 0.0033),
-            (side * 0.0094, -0.0598, 0.146, 0.0032, 0.0022),
-            (side * 0.0096, -0.0642, 0.135, 0.0018, 0.0010),
+            (side * 0.0074, -0.0595, 0.1745, 0.0086, 0.0062),
+            (side * 0.0080, -0.0628, 0.1615, 0.0078, 0.0052),
+            (side * 0.0086, -0.0668, 0.1480, 0.0068, 0.0040),
+            (side * 0.0092, -0.0715, 0.1355, 0.0058, 0.0028),
+            (side * 0.0096, -0.0768, 0.1245, 0.0048, 0.0014),
         ]
         prong_pts, psx, psy, pm = [], [], [], []
         for ci in range(len(ctrl_p) - 1):
@@ -1516,7 +1518,7 @@ def build_prybar_mesh():
                 prong_pts.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u))
                 psx.append(a[3] + (b[3] - a[3]) * u)
                 psy.append(a[4] + (b[4] - a[4]) * u)
-                pm.append(97 if (ci >= len(ctrl_p) - 3) else 98)
+                pm.append(97 if (ci >= len(ctrl_p) - 2) else 98)
         prong_pts.append((ctrl_p[-1][0], ctrl_p[-1][1], ctrl_p[-1][2]))
         psx.append(ctrl_p[-1][3])
         psy.append(ctrl_p[-1][4])
@@ -1546,23 +1548,25 @@ def build_prybar_mesh():
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
                 f.material_index = 3
 
-    # Snug thick leather collar wrapping the octagonal bar
+    # Snug thick oiled leather collar wrapping the stouter octagonal bar (R24 Step 1, T-B)
     collar_xy = []
     for k in range(18):
         ang = (k / 18.0) * math.pi * 2.0
         ca, sa = math.cos(ang), math.sin(ang)
-        r_oct = 0.0124
+        r_oct = 0.0138
         collar_xy.append((ca * r_oct, sa * r_oct))
-    add_thick_leather_collar(collar_xy, z_center=0.114, half_h=0.0155, half_t=0.0030)
+    add_thick_leather_collar(collar_xy, z_center=0.114, half_h=0.0150, half_t=0.0028)
 
-    # Tall, thick folded brown leather belt-loop extending above (+Y) and below (-Y) the bar (matching T-B!)
+    # Sleek continuous folded saddle-leather belt-loop ears extending above (+Y) and below (-Y) the bar (T-B: pinched waist near bar, open rounded loop ear, zero stubby square pegs!)
     def add_folded_leather_tab(y_sign: float):
-        n_p = 20
+        n_p = 24
         pts_xy = []
         for k in range(n_p):
             ang = (k / float(n_p)) * math.pi * 2.0
-            py = y_sign * (0.0295 + 0.0175 * math.cos(ang))
-            px = 0.0064 * math.sin(ang) * (1.0 + 0.25 * math.cos(ang))
+            # Pinched tightly near the bar (|py| ~ 0.014..0.028) and gently open rounded loop at the outer fold (|py| ~ 0.044)
+            py = y_sign * (0.0290 + 0.0165 * math.cos(ang))
+            waist = 0.72 + 0.48 * max(0.0, math.cos(ang))
+            px = 0.0056 * math.sin(ang) * waist
             pts_xy.append((px, py))
         rib_rings = []
         for k, (px, py) in enumerate(pts_xy):
@@ -1571,9 +1575,9 @@ def build_prybar_mesh():
             p_next = Vector((pts_xy[(k + 1) % n_p][0], pts_xy[(k + 1) % n_p][1], 0.114))
             tang = (p_next - p_prev).normalized()
             n_out = Vector((-tang.y, tang.x, 0.0)).normalized()
-            out_t = max(0.0, (abs(py) - 0.012) / 0.036)
-            local_h = 0.0152 * (1.0 - 0.16 * (out_t ** 1.6))
-            ring = [bm.verts.new(pvec + n_out * (ct * 0.0028) + Vector((0, 0, ch * local_h))) for ct, ch in CROSS_6]
+            out_t = max(0.0, (abs(py) - 0.014) / 0.034)
+            local_h = 0.0148 * (1.0 - 0.12 * (out_t ** 1.5))
+            ring = [bm.verts.new(pvec + n_out * (ct * 0.0026) + Vector((0, 0, ch * local_h))) for ct, ch in CROSS_6]
             rib_rings.append(ring)
         for k in range(n_p):
             r0, r1 = rib_rings[k], rib_rings[(k + 1) % n_p]
@@ -1585,47 +1589,40 @@ def build_prybar_mesh():
     add_folded_leather_tab(1.0)
     add_folded_leather_tab(-1.0)
 
-    # TWO LARGE DOME-HEAD BRASS RIVETS pinching the upper (+Y) and lower (-Y) folded loops (T-B!)
-    for ry in (-0.0265, 0.0265):
+    # TWO PROMINENT DOME-HEAD BRASS RIVETS pinching the upper (+Y) and lower (-Y) folded loops (T-B!)
+    for ry in (-0.0260, 0.0260):
         for sx_dir in (-1.0, 1.0):
-            rivet_m = Matrix.Translation((sx_dir * 0.0086, ry, 0.114)) @ Matrix.Diagonal((0.55, 1.0, 1.0, 1.0))
-            add_uv_sphere(bm, 0.0052, 10, 6, rivet_m, mat_idx=4)
+            rivet_m = Matrix.Translation((sx_dir * 0.0074, ry, 0.114)) @ Matrix.Diagonal((0.52, 1.0, 1.0, 1.0))
+            add_uv_sphere(bm, 0.0052, 12, 8, rivet_m, mat_idx=4)
 
-    # Fine saddle-stitched edges along upper & lower borders of the leather belt-loop tabs (T-B!)
-    for y_sign in (-1.0, 1.0):
-        for z_st in (0.114 - 0.0128, 0.114 + 0.0128):
-            for k in range(6):
-                py = y_sign * (0.016 + k * 0.0048)
-                for sx_dir in (-1.0, 1.0):
-                    add_box(bm, (0.0010, 0.0026, 0.0010), Matrix.Translation((sx_dir * 0.0086, py, z_st)), mat_idx=5)
-
-    # 4. Dark brown-black fine tightly-wound cord grip wrap (Z = -0.092 to +0.072, 50 fine tight turns, T-B!)
-    n_turns = 50
-    n_c_sides = 12
+    # 4. Dark charcoal-soot tightly-wound helical twisted cord grip wrap (Z = -0.092 to +0.072, 40 helical turns, T-B!)
+    n_turns = 40
+    n_c_sides = 14
     z_start, z_end = -0.092, 0.072
     dz = (z_end - z_start) / float(n_turns)
     cord_rings = []
-    # Start taper cap ring
-    cord_rings.append([bm.verts.new((math.cos(s / n_c_sides * math.pi * 2.0) * 0.0098, math.sin(s / n_c_sides * math.pi * 2.0) * 0.0098, z_start - 0.0018)) for s in range(n_c_sides)])
+    # Start taper cap ring snug onto stouter octagonal bar
+    cord_rings.append([bm.verts.new((math.cos(s / n_c_sides * math.pi * 2.0) * 0.0110, math.sin(s / n_c_sides * math.pi * 2.0) * 0.0110, z_start - 0.0020)) for s in range(n_c_sides)])
     for i in range(n_turns):
         t_mid = (i + 0.5) / float(n_turns)
-        # Fine tight hand-wound turns (subtle organic variation, NEVER thick ridged hose!)
-        end_tuck = 0.00028 if (i < 2 or i >= n_turns - 2) else 0.0
-        r_jitter = 0.00016 * math.sin(i * 2.1 + 0.3) + 0.00010 * math.cos(i * 4.3 + 1.1)
-        r_base = 0.0122 + 0.00035 * math.sin(t_mid * math.pi) + r_jitter + end_tuck
-        z_jitter = 0.00018 * math.sin(i * 2.7 + 0.5)
-        tilt_z = 0.00032 * math.sin(i * 1.6 + 0.9)
+        # Organic hand-wound hemp cord turns with true helical progression (matching T-B, keeping Ø ~2.58-2.64cm for R23 fist contact)
+        end_tuck = 0.00032 if (i < 2 or i >= n_turns - 2) else 0.0
+        r_jitter = 0.00022 * math.sin(i * 2.1 + 0.3) + 0.00014 * math.cos(i * 4.3 + 1.1)
+        r_base = 0.0127 + 0.00038 * math.sin(t_mid * math.pi) + r_jitter + end_tuck
+        z_jitter = 0.00022 * math.sin(i * 2.7 + 0.5)
+        tilt_z = 0.00042 * math.sin(i * 1.5 + 0.8)
         z0 = z_start + i * dz + z_jitter
-        # Valley ring & crest ring per turn with subtle helical slant
-        for sub_r, sub_z in ((-0.00030, 0.0), (0.00026, dz * 0.52)):
+        # Deeper rounded valley & crest per turn with helical pitch slant
+        for sub_r, sub_z in ((-0.00052, 0.0), (0.00044, dz * 0.50)):
             ring = []
             for s in range(n_c_sides):
-                ang = (s / float(n_c_sides)) * math.pi * 2.0
-                r_ang = r_base + sub_r + 0.00010 * math.sin(2.0 * ang + i * 1.4)
-                z_ang = z0 + sub_z + tilt_z * math.cos(ang + i * 0.7)
+                frac = s / float(n_c_sides)
+                ang = frac * math.pi * 2.0
+                r_ang = r_base + sub_r + 0.00014 * math.sin(2.0 * ang + i * 1.4)
+                z_ang = z0 + sub_z + dz * 0.55 * math.sin(ang * 0.5) + tilt_z * math.cos(ang + i * 0.7)
                 ring.append(bm.verts.new((math.cos(ang) * r_ang, math.sin(ang) * r_ang, z_ang)))
             cord_rings.append(ring)
-    cord_rings.append([bm.verts.new((math.cos(s / n_c_sides * math.pi * 2.0) * 0.0098, math.sin(s / n_c_sides * math.pi * 2.0) * 0.0098, z_end + 0.0022)) for s in range(n_c_sides)])
+    cord_rings.append([bm.verts.new((math.cos(s / n_c_sides * math.pi * 2.0) * 0.0110, math.sin(s / n_c_sides * math.pi * 2.0) * 0.0110, z_end + 0.0022)) for s in range(n_c_sides)])
     for ri in range(len(cord_rings) - 1):
         r0, r1 = cord_rings[ri], cord_rings[ri + 1]
         for s in range(n_c_sides):
