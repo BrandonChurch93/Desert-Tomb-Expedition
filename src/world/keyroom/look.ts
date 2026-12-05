@@ -255,12 +255,14 @@ export const KEYROOM_LOOK = {
   // second pass ([0.06, 0.27, 0.45], [0.22, 0.52, 0.66]: the bank's green share fell to 4.6 % against S07's 14.0)
   // third pass (the back rows drew black, lit half L 30.7 against S07's 59.1): greyer and fuller, less blue; the metal's share back down
   // look round 16 (the lead: bright green toys; S07: dark teal under the warm light, pale streaks): bluer and darker
-  spikeVerdigrisLinear: [0.07, 0.33, 0.56] as readonly [number, number, number],
-  spikeStreakLinear: [0.2, 0.55, 0.78] as readonly [number, number, number],
+  // second pass (green pixels' mean sRGB 53, 73, 35 against S07's 58, 72, 44: too yellow a green under the warm light): [0.07, 0.33, 0.56] and [0.2, 0.55, 0.78] before
+  spikeVerdigrisLinear: [0.085, 0.27, 0.72] as readonly [number, number, number],
+  spikeStreakLinear: [0.24, 0.5, 0.95] as readonly [number, number, number],
   /** Look round 15: the gears' and the other made bronze's crust and streaks, apart from the spikes' (they shared them, and the niche's near-black share rose from 45.4 to 69.2 % when the spikes went dark; S07's gears: L 32.2, green 3.0 % of the niche's box): greyer, paler. */
   // look round 16 (the lead: green; S07: brown iron under a dull green crust, green 3.0 % of the niche box against our 11.9)
-  gearVerdigrisLinear: [0.42, 0.5, 0.44] as readonly [number, number, number],
-  gearStreakLinear: [0.7, 0.82, 0.7] as readonly [number, number, number],
+  // second pass (green pixels' mean sRGB 74, 86, 32 against S07's 65, 74, 47; L 41.3 against 32.2): duller, darker, bluer under the warm light ([0.42, 0.5, 0.44] and [0.7, 0.82, 0.7] before)
+  gearVerdigrisLinear: [0.28, 0.32, 0.72] as readonly [number, number, number],
+  gearStreakLinear: [0.5, 0.58, 0.9] as readonly [number, number, number],
   /** Look round 13 (the lead: rusty streaks and pale sharp tips, as S07 shows): the rust and the point's colour (over the bronze sheet). */
   spikeRustLinear: [0.34, 0.15, 0.05] as readonly [number, number, number],
   spikeTipLinear: [0.3, 0.55, 0.7] as readonly [number, number, number],
@@ -310,8 +312,8 @@ export const KEYROOM_LOOK = {
   // look round 11 (the lead: smooth tan card; S07: rough, pitted blocks): deeper working and pocks in the height (no speckle in the colour)
   // look round 12 (S07: weathered faces): deeper still (0.014 before)
   // look round 13 (the lead: less stylised; fine contrast 6.5 and 9.3 against S07's 2.7 and 5.2): shallower (0.026 before)
-  hewnDepthM: 0.07, // look round 16 (smooth; S07: rough): 0.048 before // look round 14 (the lead: smooth; S07: rough): 0.024 before
-  hewnBlotch: 0.7,
+  hewnDepthM: 0.085, // second pass 0.07 // look round 16 (smooth; S07: rough): 0.048 before // look round 14 (the lead: smooth; S07: rough): 0.024 before
+  hewnBlotch: 0.7, // look round 16 (the lead: pale and foggy): 0.5 tried (the darks went: whole L 34.1 against S07's 32.2, the walls paler); kept at 0.7, the blotches half as broad (shader)
   // look round 10 (the lead: the same leopard speckle on every block; S07: no repeated speckle, large soft stains): no pits, no pocks, a faint grain
   // look round 13 (S07: mottled faces; ours stood as clean cards between ruled joints): 0.16 before
   hewnGrain: 0.38, // look round 14 (the lead: smooth; S07: rough): 0.2 before
@@ -319,15 +321,15 @@ export const KEYROOM_LOOK = {
   // look round 12 (the lead: clean beige blocks; S07: weathered, stained): fine pits again, in broad soft patches, a quarter of round 9's share
   hewnPit: 0.03, // look round 14 (the lead: black speckles): 0.1 before
   /** Round 4: beds of the stone lying level (strata) and stains running down: shares of colour. */
-  hewnStrata: 0.1,
+  hewnStrata: 0.2, // look round 16 (S07: level beds and chisel lines show in the blocks): 0.1 before
   hewnStain: 0.66,
   /** Look round 4: dust on what faces up (the pedestal's top, the shelf, ledges, the flags): its most, and its lift. */
   hewnDust: 0.7,
   hewnDustLift: 8.6,
   /** Look round 15 (the lead: a bright floor of clean tiles; S07: a dark worn floor): the share of that dust that lies on the floor's flags (the pedestal's and the sill's tops keep theirs). */
-  floorDustShare: 0.5,
+  floorDustShare: 0.3, // second pass 0.4 (floor's middle L 44.6 against 33.8) // look round 16 (in drifts now; the floor's middle L 42.7 against 33.8 at 0.5)
   /** Look round 15 (the lead: a pale back wall; back wall L 64 against S07's 48, the wall right of the door 78 against 40): the back wall's stone darker, as a share of its colour left. Colour, not light: it stays when the fires are out. */
-  backWallShare: 0.42, // look round 16: 0.58 before // (0.72 tried: the wall right of the door stayed at L 71 to 74)
+  backWallShare: 0.5, // look round 16: 0.58 before // (0.72 tried: the wall right of the door stayed at L 71 to 74)
   /**
    * Look round 5: the soot stain on the ledge under the gears (S07), made in the stone's shader so it has no edge:
    * its middle and half sizes on the ledge's top (m; the ledge is KEYROOM_FORMS.shelf, top at y -2.68), and the
@@ -337,14 +339,15 @@ export const KEYROOM_LOOK = {
   /** Round 4: soot and grime inside the gear recess (share of the stone's colour left). */
   recessSoot: 0.11,
   /** Look round 6 (S07, the kit): soot on the stone above each fire: the share of the stone's colour it takes at its darkest, how high it reaches and how wide it is (m). */
-  fireSoot: { share: 0.88, reachM: 1.6, halfM: 0.8 },
+  // look round 16 (the frame's top right L 14.6 against S07's 35.0: S07's wall over the right torch is lit, not black): 0.88 and 1.6 m before
+  fireSoot: { share: 0.5, reachM: 1.0, halfM: 0.8 },
   /** Look round 6 (S07: dark corners): grime where two faces of the room meet (its corners, the foot of its walls, under its ceiling): the share of the stone's colour it takes at its darkest and how far it reaches (m). It only darkens. */
-  cornerGrime: { share: 0.5, reachM: 0.9 }, // look round 14 (the floor's far left L 19.7 against 33.6): 0.8 before
+  cornerGrime: { share: 0.62, reachM: 1.15 }, // look round 16 (the frame's bottom right L 40.8 against S07's 17.8; S07: deep brown at the walls' feet): 0.5 and 0.9 m before // // look round 14 (the floor's far left L 19.7 against 33.6): 0.8 before
   /** Look round 12 (S07: sooty stone, dark overhead): soot on the walls' upper courses, ragged, from this height up to that (m), as a share taken off. It is a stain: it stays when the fires are out. */
   // look round 14 (the top quarter L 30.5 against S07's 24.8; its far left 15.7 against 8.1, its far right 42.8 against 35.0): 0.74 before
-  wallSoot: { share: 0.86, fromY: -2.05, toY: -1.2 }, // look round 14: a little higher up (from -2.3 before): the walls' middle L 41 to 43 against S07's 46 to 48
+  wallSoot: { share: 0.7, fromY: -2.05, toY: -1.2 }, // look round 14: a little higher up (from -2.3 before): the walls' middle L 41 to 43 against S07's 46 to 48
   /** Look round 13 (S07: the recess's wall stands darker and greyer than the others; ours L 30.7 against 22.0 by the way in): soot and grime on the left wall's own face, ragged, as a share taken off. A stain: it stays when the fires are out. */
-  leftWallSoot: 0.05,
+  leftWallSoot: 0.5, // second pass 0.3 // look round 16 (the left wall's middle L 31.3 against S07's 22.0): 0.05 before
   /** Look round 13: the colour of soot over the stone's own (only darkens; most where the stone is darkest). */
   sootCool: [0.74, 0.9, 1.0] as readonly [number, number, number],
   /**
@@ -370,11 +373,11 @@ export const KEYROOM_LOOK = {
    */
   slabUnderRight: { fromX: -0.5, toX: 0.6, share: 0.5 },
   // look round 15 (the lead: a dark flat ceiling plane, its front face does not show; S07: a pale lit front face over a dark underside): lift 2.2, edgeShare 0.65, runShare 0.5, patchShare 0.42, underShare 0.5 before
-  slabFront: { lift: 2.4, edgeM: 0.11, edgeShare: 0.25, runShare: 0.38, patchShare: 0.3, pitShare: 0, reliefGain: 3.0, underShare: 0.8, underRelief: 0.15 }, // look round 14: no pits (0.28 before); the underside in its own shade (new)
+  slabFront: { lift: 2.5, edgeM: 0.11, edgeShare: 0.25, runShare: 0.38, patchShare: 0.3, pitShare: 0, reliefGain: 2.6, underShare: 0.8, underRelief: 0.15 }, // look round 14: no pits (0.28 before); the underside in its own shade (new)
   /** Look round 12 (S07: a rough-hewn pitted block): pits in the pedestal's own stone only (round 10: none on the walls), as a share of colour taken. */
   // look round 13 (the lead: black sponge-like speckles): 0.6 before
   /** Look round 16 (the lead: a smooth box; S07: a rough block with a pale worn top): the pedestal's stone worked rougher (the hewn slope times this), its top's colour lifted (colour, not light: a named approximation). */
-  pedestalRelief: 1.5,
+  pedestalRelief: 1.25,
   pedestalTopLift: 1.35,
   pedestalPit: 0, // look round 14 (the lead: the speckles gone): 0.28 before
   /** Look round 7 (S07: dark overhead): soot on what faces down (the ceiling, the slab's underside), as a share taken off. */
@@ -397,7 +400,7 @@ export const KEYROOM_LOOK = {
   galleryFaceWall: true,
   /** Cobweb threads: opacity in the still. */
   // look round 12 (S07: cobwebs in the corners and the recess): 0.06 before
-  cobwebOpacity: 0.16, // look round 14 (the lead: cobwebs, as S07's): 0.11 before
+  cobwebOpacity: 0.26, // look round 16 (S07: cobwebs over the gears and in the corners): 0.16 before // look round 14 (the lead: cobwebs, as S07's): 0.11 before
 } as const;
 
 function hash3(ix: number, iy: number, iz: number, seed: number): number {
@@ -795,7 +798,7 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 		krP += 0.12 * vec3(krNoise(krP * 2.0), krNoise(krP * 2.0 + 17.0), krNoise(krP * 2.0 + 31.0));
 		// look round 14 (the lead: smooth, like tiles; S07: rough mottled blocks): both taken to their ends (the sums
 		// of soft noise lay near their middle, so a face drew as one colour), and a finer grain with them
-		float krBlotch = smoothstep(0.28, 0.72, 0.65 * krNoise(krP * 1.1 + 11.0) + 0.35 * krNoise(krP * 2.6 + 4.0));
+		float krBlotch = smoothstep(0.28, 0.72, 0.6 * krNoise(krP * 2.1 + 11.0) + 0.4 * krNoise(krP * 5.2 + 4.0));
 		float krGrain = smoothstep(0.3, 0.7, 0.45 * krNoise(krP * 4.2 + 3.0) + 0.3 * krNoise(krP * 9.5 + 8.0) + 0.25 * krNoise(krP * 23.0 + 15.0));
 		float krPit = smoothstep(0.62, 0.82, krNoise(krP * 70.0 + 5.0)) * smoothstep(0.3, 0.8, krNoise(krP * 4.6 + 2.0)); // look round 9: pits small, in broad soft patches (they stood as blots a hand wide)
 		krPit = max(krPit, 0.4 * krPock(mat3(0.36, 0.48, -0.8, -0.8, 0.6, 0.0, 0.48, 0.64, 0.6) * vKrWorld)); // look round 9: the pocks' colour fainter (blots)
@@ -811,7 +814,7 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 		diffuseColor.rgb *= mix(1.0, ${KEYROOM_LOOK.backWallShare.toFixed(2)}, step(vKrWorld.z, ${(KEYROOM_BOUNDS.min[2] + 0.45).toFixed(3)}) * (1.0 - smoothstep(0.4, 0.7, krUp)));
 		// look round 10: none on the small ledges of the walls' own blocks (they drew as pale dashes along every joint): only on what stands clear of the room's walls
 		float krOffWall = min(min(vKrWorld.x - ${KEYROOM_BOUNDS.min[0].toFixed(3)}, ${KEYROOM_BOUNDS.max[0].toFixed(3)} - vKrWorld.x), min(vKrWorld.z - ${KEYROOM_BOUNDS.min[2].toFixed(3)}, ${KEYROOM_BOUNDS.max[2].toFixed(3)} - vKrWorld.z));
-		float krDust = smoothstep(0.75, 0.95, krUp) * (0.45 + 0.55 * krNoise(vKrWorld * 2.7 + 40.0)) * ${KEYROOM_LOOK.hewnDust.toFixed(2)} * smoothstep(0.03, 0.09, krOffWall) * mix(1.0, ${KEYROOM_LOOK.floorDustShare.toFixed(2)}, step(vKrWorld.y, ${(KEYROOM_BOUNDS.floorLevel + 0.15).toFixed(3)}));
+		float krDust = smoothstep(0.75, 0.95, krUp) * (0.45 + 0.55 * krNoise(vKrWorld * 2.7 + 40.0)) * ${KEYROOM_LOOK.hewnDust.toFixed(2)} * smoothstep(0.03, 0.09, krOffWall) * mix(1.0, ${KEYROOM_LOOK.floorDustShare.toFixed(2)} * (0.3 + 1.7 * smoothstep(0.35, 0.8, krNoise(vec3(vKrWorld.x * 1.3, 0.0, vKrWorld.z * 1.3) + 12.0))), step(vKrWorld.y, ${(KEYROOM_BOUNDS.floorLevel + 0.15).toFixed(3)})); // look round 16 (the lead: a clean floor; S07: sand and dust lying in drifts): the floor's dust in drifts, not even
 		diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3333))) * vec3(1.06, 1.0, 0.8) * ${KEYROOM_LOOK.hewnDustLift.toFixed(2)}, krDust);
 		diffuseColor.rgb *= 1.0 - ${KEYROOM_LOOK.ceilingSoot.toFixed(2)} * smoothstep(0.75, 0.95, -krUp);
 		// look round 5: the soot stain on the ledge under the gears (S07): soft, ragged, running over the ledge's front
@@ -915,7 +918,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn108';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn112';
   material.needsUpdate = true;
 }
 
@@ -1054,6 +1057,6 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_66';
+  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_67';
   material.needsUpdate = true;
 }

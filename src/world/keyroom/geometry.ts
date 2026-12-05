@@ -557,7 +557,15 @@ export function buildKeyroomGeometry(
       g.translate((xBack + xFront) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
       seatParts.push({ geometry: g });
     };
-    block(xNear, yFoot, rc.topY, rc.openingZMax, rc.openingZMax + fr.postWidthM, [1, 5, 2], 6301);
+    // look round 16 (the near post drew as one flat pale panel; S07's post is three stacked blocks with dark joints):
+    // three blocks of uneven height with a seam between them, in this mesh still
+    {
+      const span = rc.topY - yFoot;
+      const cuts = [0, 0.4, 0.72, 1];
+      for (let i = 0; i < 3; i += 1) {
+        block(xNear - (i === 1 ? 0.012 : 0), yFoot + span * cuts[i]! + (i > 0 ? 0.009 : 0), yFoot + span * cuts[i + 1]! - (i < 2 ? 0.009 : 0), rc.openingZMax, rc.openingZMax + fr.postWidthM - (i === 1 ? 0.02 : 0), [1, 2, 2], 6301 + i);
+      }
+    }
     block(xFar, yFoot, rc.topY, rc.openingZMin - fr.postWidthM, rc.openingZMin, [1, 5, 2], 6311);
     block(xFar, rc.topY, rc.topY + fr.lintelHeightM, rc.openingZMin - fr.postWidthM - 0.05, rc.openingZMax + fr.postWidthM + 0.05, [1, 2, 6], 6317);
   }
