@@ -599,12 +599,12 @@ def make_patinated_bronze_bar_mat(name="mat_forged_steel_bar"):
     noise.inputs["Roughness"].default_value = 0.68
     nt.links.new(pos, noise.inputs["Vector"])
 
-    # Warm forged charcoal-iron-bronze bar flats (T-B: reads clearly against dark hall with warm forged patina!)
+    # Dark hammered forged iron-bronze bar flats (T-B: rich dark forged steel with subtle warm patina, NEVER pale grey!)
     iron_ramp = nt.nodes.new("ShaderNodeValToRGB")
     iron_ramp.color_ramp.elements[0].position = 0.22
-    iron_ramp.color_ramp.elements[0].color = (0.052, 0.044, 0.038, 1.0)
+    iron_ramp.color_ramp.elements[0].color = (0.022, 0.020, 0.019, 1.0)
     iron_ramp.color_ramp.elements[1].position = 0.80
-    iron_ramp.color_ramp.elements[1].color = (0.135, 0.118, 0.102, 1.0)
+    iron_ramp.color_ramp.elements[1].color = (0.062, 0.056, 0.052, 1.0)
     nt.links.new(noise.outputs["Fac"], iron_ramp.inputs["Fac"])
 
     # Darken hammer pits into forged iron base
@@ -719,24 +719,24 @@ def make_worn_metal_edge_mat(name="mat_worn_steel_edge"):
     noise.inputs["Roughness"].default_value = 0.65
     nt.links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
 
-    # Bright scraped bare-steel bevels on gooseneck crown & claw tine tips (T-B unmistakable bright steel wear patches!)
+    # Crisp scraped bare-steel wear edge strictly along outer bevel & claw tips (T-B: metallic sheen, never pale grey plastic!)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.24
-    ramp.color_ramp.elements[0].color = (0.28, 0.26, 0.24, 1.0)
-    e_mid = ramp.color_ramp.elements.new(0.54)
-    e_mid.color = (0.48, 0.45, 0.42, 1.0)
-    ramp.color_ramp.elements[2].position = 0.82
-    ramp.color_ramp.elements[2].color = (0.68, 0.65, 0.62, 1.0)
+    ramp.color_ramp.elements[0].position = 0.28
+    ramp.color_ramp.elements[0].color = (0.12, 0.115, 0.11, 1.0)
+    e_mid = ramp.color_ramp.elements.new(0.58)
+    e_mid.color = (0.24, 0.23, 0.22, 1.0)
+    ramp.color_ramp.elements[2].position = 0.84
+    ramp.color_ramp.elements[2].color = (0.38, 0.365, 0.35, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
-    bsdf.inputs["Metallic"].default_value = 0.90
+    bsdf.inputs["Metallic"].default_value = 0.86
 
     r_map = nt.nodes.new("ShaderNodeMapRange")
     r_map.inputs["From Min"].default_value = 0.28
     r_map.inputs["From Max"].default_value = 0.82
-    r_map.inputs["To Min"].default_value = 0.34
-    r_map.inputs["To Max"].default_value = 0.20
+    r_map.inputs["To Min"].default_value = 0.36
+    r_map.inputs["To Max"].default_value = 0.22
     nt.links.new(noise.outputs["Fac"], r_map.inputs["Value"])
     nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
 
@@ -1493,7 +1493,7 @@ def build_prybar_mesh():
                 # Smooth low-frequency organic forged swell (ZERO high-frequency per-ring jitter!)
                 u_len = i / float(max(n - 1, 1))
                 swell = 1.0 + 0.008 * math.sin(u_len * math.pi * 4.0 + s * 0.39)
-                v = pvecs[i] + ux * (cx * sx_list[i] * 1.15 * swell) + uy * (cy * sy_list[i] * 1.15 * swell)
+                v = pvecs[i] + ux * (cx * sx_list[i] * swell) + uy * (cy * sy_list[i] * swell)
                 if nick_chisel and i == 0 and s in (0, 7):
                     v.z += 0.0040
                     v.x -= 0.0022
@@ -1506,11 +1506,11 @@ def build_prybar_mesh():
                 sn = (s + 1) % n_sides
                 f = bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
                 if m_idx == 99:
-                    # Bright scraped bare-steel wear along outer gooseneck arch & bevels (T-B!)
-                    f.material_index = 1 if s in (0, 1, 2) else 0
+                    # Scraped bare-steel wear strictly on outer gooseneck crest bevel (T-B!)
+                    f.material_index = 1 if s == 1 else 0
                 elif m_idx == 97:
-                    # Bright scraped bare-steel bevels on claw tips so claw reads cleanly against dark hall (T-B!)
-                    f.material_index = 1 if s in (0, 1, 2) else 0
+                    # Scraped bare-steel bevel strictly on inner claw tip edge (never pale whole prongs!)
+                    f.material_index = 1 if s == 1 else 0
                 elif m_idx == 98:
                     f.material_index = 0
                 else:

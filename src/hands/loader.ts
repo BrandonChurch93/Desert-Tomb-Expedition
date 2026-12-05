@@ -50,10 +50,10 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.0, 0.30, 0.85, 0.50, 0.45],
   },
   prybar: {
-    // Round 26 final: open proximal curl so adult fingers clearly show knuckles & fingernails around prybar cord (never stubs)
-    f01: [0.48, 0.54, 0.52, 0.48],
-    f02: [0.94, 1.00, 0.94, 0.88],
-    f03: [0.80, 0.88, 0.82, 0.74],
+    // Round 26 final: firm adult grip on prybar cord with natural finger length, knuckles & nails visible
+    f01: [0.58, 0.64, 0.60, 0.54],
+    f02: [0.98, 1.04, 0.98, 0.90],
+    f03: [0.84, 0.92, 0.86, 0.78],
     thumb: [-0.20, 0.24, 0.82, 0.32, 0.36],
   },
   disc: {
