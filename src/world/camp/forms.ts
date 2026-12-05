@@ -207,11 +207,14 @@ export const CAMP_CLIFF_FORM = {
   fluteDepthM: 0.0,
   ribM: 0.05,
   /** round 5, broken faces: the wall is broken into flat faces of about this size (along, up), each tilted and set back by its own measure */
-  facetM: [2.3, 5.2] as const,
+  // round 16: larger, upright faces that step and turn (the masses' broken skin)
+  facetM: [4.6, 5.6] as const,
   // round 8: the flat faces barely step (rounded massifs)
-  facetStepM: 0.0,
-  facetTiltAlong: 0.0,
-  facetTiltUp: 0.0,
+  facetStepM: 0.34,
+  /** two faces meet over this share of a face's size */
+  facetEdge: 0.16,
+  facetTiltAlong: 0.12,
+  facetTiltUp: 0.05,
   /** round 5: loose rock heaped at the walls' feet */
   screeStones: 300,
   screeOutM: [-1.6, 3.4] as const,
@@ -291,6 +294,42 @@ export const CAMP_CLIFF_FORM = {
    * Ledges: metres over the sand (S01's level breaks cast the same way). Beds stand back and proud by turns: above one
    * ledge the rock steps back (a lit shelf), above the next it steps out (an overhang with its shade).
    */
+  /**
+   * Round 16: the large form anew. A few large masses of unequal breadth; metres from the gap's middle along the face
+   * where one mass ends and the next begins at the sand (read from S01: right of the slot one broad massive front and a
+   * lesser mass beyond its lit rib; left of it a narrow shaded mass at the slot, a broad one behind the tent, lesser ones
+   * beyond), and how far each stands out of the wall.
+   */
+  wallBoundsLeftM: [0.2, 5.6, 14.0, 20.5, 28.0, 34.5] as const,
+  wallDepthLeftM: [2.4, 4.6, 3.1, 4.9, 3.3] as const,
+  wallBoundsRightM: [0.2, 13.2, 24.0, 34.5] as const,
+  wallDepthRightM: [4.8, 2.9, 3.5] as const,
+  /** an edge between two masses leans by up to this (m along the wall per m of height) and wanders by this much (m) */
+  wallEdgeLean: 0.07,
+  wallEdgeWanderM: 0.9,
+  /** the radius of a mass's round shoulder (m) */
+  wallShoulderM: [0.6, 1.5] as const,
+  /** a face stands farther out toward its foot: m per m below `wallBatterToM` */
+  wallBatter: [0.02, 0.06] as const,
+  wallBatterToM: 20,
+  wallButtressLean: [0.12, 0.3] as const,
+  wallButtressHalfM: [1.3, 2.5] as const,
+  wallButtressOutM: [1.0, 2.2] as const,
+  wallButtressTopM: [7, 20] as const,
+  wallFissureEveryM: 7,
+  wallFissureHalfM: [0.28, 0.6] as const,
+  wallFissureDeepM: [0.5, 1.5] as const,
+  /** ledges: metres from one to the next, how far the rock steps back above one, over what rise, and how far its height differs from mass to mass */
+  wallLedgeEveryM: [2.6, 6.5] as const,
+  wallLedgeBackM: [0.12, 0.4] as const,
+  wallLedgeRiseM: 0.35,
+  wallLedgeLiftM: 1.6,
+  wallSwellM: 0.5,
+  wallSkinM: 0.1,
+  wallHollowM: 0.15,
+  wallMinM: 0.3,
+  /** fallen rock lies higher in the clefts between the masses (share of `talusHeightM`) */
+  wallCleftTalus: 0.9,
   mainFissuresLeftM: [2.4, 5.4, 10.4, 13.4, 15.8] as const,
   mainFissuresRightM: [5.2, 7.6, 11.1, 13.6, 16.5, 19.7] as const,
   // round 12: the main fissures are cracks (0.45..0.8 m wide and 1.4..2.6 deep -> 0.2..0.4 and 0.5..1.1)
@@ -391,6 +430,32 @@ export function campCliffTopAt(side: number, sAbs: number): number {
   return 0;
 }
 
+interface WallButtress {
+  readonly a: number;
+  readonly lean: number;
+  readonly halfM: number;
+  readonly outM: number;
+  readonly topM: number;
+}
+interface WallFissure {
+  readonly a: number;
+  readonly lean: number;
+  readonly halfM: number;
+  readonly deepM: number;
+  readonly h0: number;
+  readonly len: number;
+  readonly ph: number;
+}
+interface WallMass {
+  readonly slant: number;
+  readonly batter: number;
+  readonly eL: number;
+  readonly eR: number;
+  readonly tone: number;
+  readonly dip: number;
+  readonly buts: readonly WallButtress[];
+  readonly fis: readonly WallFissure[];
+}
 interface Bench {
   readonly h: number;
   readonly back: number;
@@ -542,7 +607,9 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
     const ix = Math.floor(fx);
     const iy = Math.floor(fy);
     let bestD = Infinity;
+    let secD = Infinity;
     let out = 0;
+    let sec = 0;
     for (let dx = -1; dx <= 1; dx++) {
       for (let dy = -1; dy <= 1; dy++) {
         const cx = ix + dx;
@@ -550,15 +617,25 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         const px = cx + h2(cx, cy, seed + 91 + salt);
         const py = cy + h2(cx, cy, seed + 92 + salt);
         const d = (fx - px) * (fx - px) + (fy - py) * (fy - py);
+        if (d >= secD) continue;
+        const o =
+          C.facetStepM * (h2(cx, cy, seed + 93 + salt) - 0.5) +
+          C.facetTiltAlong * (h2(cx, cy, seed + 94 + salt) - 0.5) * (fx - px) * C.facetM[0] +
+          C.facetTiltUp * (h2(cx, cy, seed + 95 + salt) - 0.5) * (fy - py) * C.facetM[1];
         if (d < bestD) {
+          secD = bestD;
+          sec = out;
           bestD = d;
-          out =
-            C.facetStepM * (h2(cx, cy, seed + 93 + salt) - 0.5) +
-            C.facetTiltAlong * (h2(cx, cy, seed + 94 + salt) - 0.5) * (fx - px) * C.facetM[0] +
-            C.facetTiltUp * (h2(cx, cy, seed + 95 + salt) - 0.5) * (fy - py) * C.facetM[1];
+          out = o;
+        } else {
+          secD = d;
+          sec = o;
         }
       }
     }
+    // round 16: two faces run into each other over a rounded edge (a hard step between them, sampled by the surface's own
+    // rows and columns, drew as a row of teeth)
+    if (secD < Infinity) out += (0.5 * (out + sec) - out) * (1 - sstep(0, C.facetEdge, Math.sqrt(secD) - Math.sqrt(bestD)));
     return out;
   };
 
@@ -568,151 +645,107 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
   // the faces look out of the cliff, toward the camp
   soup.flip = true;
   for (const side of [-1, 1] as const) {
-    const rank = (widthM: readonly [number, number], depthM: readonly [number, number], topM: readonly [number, number], share: number, idBase: number): Buttress[] => {
-      const list: Buttress[] = [];
-      let s = idBase > 0 ? F.halfGapM + range(3.5, 6.5) : side < 0 ? C.gapWallLeftM : C.gapWallRightM;
-      let id = idBase + (side > 0 ? 100 : 0);
-      let k = 0;
-      while (s < sEnd) {
-        const w = Math.min(range(widthM[0], widthM[1]), sEnd - s + 0.5);
-        const top = range(topM[0], topM[1]);
-        // deep and shallow by turns, so that the face goes in and out
-        const deep = idBase > 0 ? rnd() : k % 2 === (side < 0 ? 0 : 1) ? 0.62 + 0.38 * rnd() : 0.35 * rnd();
-        const p = depthM[0] + (depthM[1] - depthM[0]) * deep;
-        const benches: Bench[] = [];
-        let bh = range(2.2, 6.5);
-        const nb = Math.round(range(C.benchesEach[0], C.benchesEach[1]));
-        for (let b = 0; b < nb && bh < top - 1.2; b++) {
-          const u0 = rnd() < 0.5 ? 0 : range(0.1, 0.5);
-          benches.push({ h: bh, back: range(C.benchBackM[0], C.benchBackM[1]), lip: rnd() < 0.5 ? range(C.overhangM[0], C.overhangM[1]) : 0, u0, u1: Math.min(1, u0 + range(0.45, 0.95)), tilt: range(-0.22, 0.22) });
-          bh += range(3.0, 9.5);
-        }
-        const fissures: Fissure[] = [];
-        const nf = Math.round(range(0.6, 2.4));
-        for (let f = 0; f < nf; f++) {
-          const h0 = rnd() < 0.5 ? -1 : range(1, 7);
-          fissures.push({ u: range(0.15, 0.85), w: range(C.fissureWidthM[0], C.fissureWidthM[1]), d: range(C.fissureDepthM[0], C.fissureDepthM[1]), h0, h1: h0 + range(5, 26), ph: range(0, 6.28) });
-        }
-        const alcove: [number, number, number, number, number] | null = rnd() < C.alcoveShare ? [range(0.2, 0.9), range(1.9, 3.6), range(0.6, 1.5), range(0, 0.4), range(0.6, 1)] : null;
-        if (rnd() < share && (idBase === 0 || top >= C.towerMinTopM)) {
-          list.push({ a: s, w, p, top, id, round: range(0.26, 0.5), lean: range(-0.03, 0.03), slant: range(-0.3, 0.3), tone: rnd(), benches, fissures, alcove, cw: range(0.9, 2.1), ch: range(1.4, 3.8) });
-        }
-        id++;
-        k++;
-        s += w + range(C.cleftWidthM[0], C.cleftWidthM[1]) * (share < 1 ? 2.5 : 1);
+    // Round 16 (the lead: "rows of upright blocks, like organ pipes, with flat stepped tops and level dark undercuts ...
+    // Build the large form anew in clay: no repeating column, no level ring round a mass"). The wall is a few large
+    // masses of unequal breadth (CAMP_CLIFF_FORM.wallBounds*: read from S01, from the slot outward). Their edges lean and
+    // wander as they rise, so a mass grows broader or narrower with height and the clefts between them slant; each has
+    // round shoulders of its own radius, a face that is turned a little and battered, one or two buttresses that lean
+    // against it (broad and proud at the foot, running out upward along a slanting line), narrow fissures over a part
+    // of its height, and ledges: the rock steps back above a ledge, but each ledge holds only over stretches of the
+    // wall, at its own height and dip in each mass, with a soft rise. No column, bed, block or joint lattice.
+    const bounds = side < 0 ? C.wallBoundsLeftM : C.wallBoundsRightM;
+    const depths = side < 0 ? C.wallDepthLeftM : C.wallDepthRightM;
+    const walls: WallMass[] = [];
+    for (let k = 0; k + 1 < bounds.length; k++) {
+      const w = bounds[k + 1] - bounds[k];
+      const buts: WallButtress[] = [];
+      const nbt = w > 7 ? 1 + (rnd() < 0.55 ? 1 : 0) : rnd() < 0.5 ? 1 : 0;
+      for (let b = 0; b < nbt; b++) {
+        buts.push({
+          a: bounds[k] + w * (nbt > 1 ? (b === 0 ? range(0.14, 0.4) : range(0.6, 0.86)) : range(0.25, 0.75)),
+          lean: (rnd() < 0.5 ? -1 : 1) * range(C.wallButtressLean[0], C.wallButtressLean[1]),
+          halfM: range(C.wallButtressHalfM[0], C.wallButtressHalfM[1]),
+          outM: range(C.wallButtressOutM[0], C.wallButtressOutM[1]),
+          topM: range(C.wallButtressTopM[0], C.wallButtressTopM[1]),
+        });
       }
-      return list;
-    };
-    const ranks = [rank(C.massWidthM, C.massDepthM, [40, 40], 1, 0), rank(C.towerWidthM, C.towerDepthM, C.towerTopM, C.buttressShare, 40)];
+      const fis: WallFissure[] = [];
+      const nf = Math.max(1, Math.round(w / C.wallFissureEveryM + range(-0.6, 0.6)));
+      for (let f = 0; f < nf; f++) {
+        const h0 = rnd() < 0.4 ? -1 : range(1, 9);
+        fis.push({ a: bounds[k] + (w * (f + range(0.2, 0.8))) / nf, lean: range(-0.06, 0.06), halfM: range(C.wallFissureHalfM[0], C.wallFissureHalfM[1]), deepM: range(C.wallFissureDeepM[0], C.wallFissureDeepM[1]), h0, len: range(6, 22), ph: range(0, 6.28) });
+      }
+      walls.push({ slant: range(-0.32, 0.32), batter: range(C.wallBatter[0], C.wallBatter[1]), eL: range(C.wallShoulderM[0], C.wallShoulderM[1]), eR: range(C.wallShoulderM[0], C.wallShoulderM[1]), tone: rnd(), dip: range(-0.09, 0.09), buts, fis });
+    }
+    const edgeLean = bounds.map((_, k) => (k === 0 ? 0.02 : (h2(k, side + 3, seed + 301) - 0.5) * 2 * C.wallEdgeLean));
+    const edgeAt = (k: number, hy: number): number => bounds[k] + edgeLean[k] * hy + (k === 0 ? 0.3 : 1) * C.wallEdgeWanderM * 2 * (fbm(hy * 0.13 + k * 3.1, side * 2.3, seed + 302) - 0.5);
+    const ledges: number[] = [];
+    for (let y = range(2.6, 4.4); y < F.heightM; y += range(C.wallLedgeEveryM[0], C.wallLedgeEveryM[1])) ledges.push(y);
     const shape = (sAbs: number, hy: number): { p: number; open: number; tone: number } => {
-      let best = 0;
-      let bestOpen = 0;
-      let tone = 0.35;
-      const [brkOut, brkTone, inJoint, brkCol] = breakup(sAbs, hy, side > 0 ? 5 : 0);
-      const blockTone = 0.45 * (brkTone - 0.5);
-      for (const list of ranks) {
-        for (const t of list) {
-          // the edges wander and lean as they rise
-          const sw = sAbs + t.lean * hy + 0.7 * (fbm(hy * 0.22 + t.id * 1.7, t.id * 0.31, seed + 33) - 0.5);
-          if (sw < t.a || sw > t.a + t.w) continue;
-          const u = (sw - t.a) / t.w;
-          const e = Math.max(0.45 / t.w, t.round * C.shoulderShare);
-          const q = Math.sqrt(sstep(0, e, u) * sstep(0, e, 1 - u));
-          let body = t.p * (1 + t.slant * (u - 0.5));
-          // benches: the rock steps back above each; just under it the rock hangs out over what lies below
-          for (const b of t.benches) {
-            const along = sstep(b.u0 - 0.06, b.u0 + 0.02, u) * (1 - sstep(b.u1 - 0.02, b.u1 + 0.06, u));
-            if (along <= 0) continue;
-            const hb = b.h + b.tilt * (u - 0.5) * t.w + 1.3 * (vnoise(sAbs * 0.4, t.id + b.h, seed + 35) - 0.5);
-            body -= b.back * along * sstep(hb, hb + 0.5, hy);
-            body += b.lip * along * sstep(hb - 1.5, hb - 0.2, hy) * (1 - sstep(hb - 0.05, hb + 0.25, hy));
-          }
-          if (t.alcove) {
-            const [h0, h1, dep, u0, u1] = t.alcove;
-            const along = sstep(u0 - 0.08, u0 + 0.08, u) * (1 - sstep(u1 - 0.08, u1 + 0.08, u));
-            body -= dep * along * sstep(h0 - 0.3, h0 + 0.5, hy) * (1 - sstep(h1 - 0.9, h1, hy + 0.5 * (vnoise(sAbs * 0.8, t.id, seed + 45) - 0.5)));
-          }
-          // upright fissures that wander, each over a part of the height
-          let fis = 0;
-          for (const f of t.fissures) {
-            const sf = t.a + f.u * t.w + 0.3 * Math.sin(hy * 0.33 + f.ph) + 0.3 * (vnoise(hy * 0.3, t.id + f.ph, seed + 47) - 0.5);
-            const dd = Math.abs(sAbs - sf);
-            if (dd > f.w) continue;
-            fis = Math.max(fis, f.d * (1 - sstep(0.08 * f.w, f.w, dd)) * sstep(f.h0, f.h0 + 1.2, hy) * (1 - sstep(f.h1 - 2.5, f.h1, hy)));
-          }
-          body -= fis;
-          // weathering: upright flutes, broken blocks of the mass's own size, small roughness
-          // round 8: every upright form changes as it rises (before, flutes, ribs and these noises ran the wall's whole height
-          // nearly unchanged; crossed by the level strata they drew a plaid)
-          body += C.bodyNoiseM[0] * (vnoise(sAbs * 0.55 + side * 13, hy * 0.3, seed + 31) - 0.5) + C.bodyNoiseM[1] * (vnoise(sAbs * 1.1 + 7.1, hy * 0.45 + 3.3, seed + 36) - 0.5);
-          body += C.bodySwellM * (fbm(sAbs * 0.24 + t.id * 0.7, hy * 0.12, seed + 49) - 0.5);
-          // round 8: one broad noise, no finer than `creaseMinM` along the wall, its fold rounded. (Before: three octaves down to
-          // 0.22 m along the wall, as fine as the surface's own columns of 0.2 m and metres long upward: each column took
-          // its own depth, and the columns drew as upright stripes of the lattice's width.)
-          const crs = vnoise(sAbs / Math.max(C.creaseMinM, 2 * t.cw), hy / (t.ch * 2.5), seed + 53) - 0.5;
-          body -= C.bodyCreaseM * Math.sqrt(crs * crs + 0.004) * 2;
-          // round 5, upright weathering: narrow flutes that wander a little as they fall, broad ribs between them
-          const fl = vnoise(sAbs / C.fluteEveryM + 1.3 * (vnoise(hy * 0.11, t.id * 3.1, seed + 81) - 0.5), hy * 0.2 + t.id, seed + 83);
-          body -= C.fluteDepthM * Math.pow(1 - Math.abs(2 * fl - 1), 1.6) * (0.35 + 0.65 * vnoise(sAbs * 0.3, hy * 0.09 + t.id, seed + 84));
-          body += C.ribM * (vnoise(sAbs * 0.42 + 3.3, hy * 0.15 + t.id * 0.7, seed + 85) - 0.5);
-          // the lower buttresses end in broken, sloping tops
-          const tp = t.top + 1.6 * (fbm(sAbs * 0.5, t.id, seed + 39) - 0.5) - 1.2 * Math.abs(u - 0.5);
-          const topped = 1 - sstep(tp - 1.3, tp, hy);
-          body = Math.max(0, body) * q * topped;
-          if (body > best) {
-            best = body;
-            bestOpen = Math.min(1, q * 1.2) * (0.3 + 0.7 * sstep(0.15, 1.5, body)) * (1 - 0.8 * sstep(0.1, 0.7, fis)) * (1 - 0.7 * inJoint);
-            tone = Math.min(1, Math.max(0, 0.25 + 0.5 * t.tone + blockTone));
-          }
-        }
+      let k = 0;
+      while (k + 2 < bounds.length && sAbs >= edgeAt(k + 1, hy)) k++;
+      const t = walls[k];
+      const e0 = edgeAt(k, hy);
+      const e1 = edgeAt(k + 1, hy);
+      const dl = sAbs - e0;
+      const dr = e1 - sAbs;
+      const w = Math.max(0.5, e1 - e0);
+      const u = Math.min(1, Math.max(0, dl / w));
+      // round shoulders: the face falls away to the cleft over the shoulder's radius
+      const q = Math.sqrt(sstep(0, t.eL, dl) * sstep(0, t.eR, dr));
+      let body = depths[k] * (1 + t.slant * (u - 0.5)) + t.batter * Math.max(0, C.wallBatterToM - hy);
+      // ledges: broken along the wall, at their own height and dip in each mass
+      for (let j = 0; j < ledges.length; j++) {
+        const mask = sstep(0.58, 0.66, vnoise(sAbs * 0.24 + j * 5.1, side * 1.7 + j * 0.9, seed + 305));
+        if (mask <= 0) continue;
+        const H = ledges[j] + C.wallLedgeLiftM * 2 * (h2(k * 17 + j, side + 5, seed + 303) - 0.5) + t.dip * (dl - 0.5 * w) + 1.2 * (vnoise(sAbs * 0.11, j * 3.3 + side, seed + 304) - 0.5);
+        const back = C.wallLedgeBackM[0] + (C.wallLedgeBackM[1] - C.wallLedgeBackM[0]) * h2(k * 23 + j, side + 6, seed + 306);
+        body -= back * mask * sstep(H, H + C.wallLedgeRiseM, hy);
       }
+      // buttresses that lean against the face
+      for (const b of t.buts) {
+        if (hy >= b.topM) continue;
+        const f = 1 - Math.max(0, hy) / b.topM;
+        const half = b.halfM * (0.45 + 0.55 * f);
+        const dd = Math.abs(sAbs - (b.a + b.lean * hy));
+        if (dd >= half) continue;
+        // two flat flanks that meet in an arris (its tip rounded over 0.15 m)
+        body += b.outM * sstep(0, 0.85, f) * Math.max(0, 1 - Math.sqrt(dd * dd + 0.0225) / half);
+      }
+      // narrow fissures that wander, each over a part of the height
+      let fis = 0;
+      for (const f of t.fis) {
+        const sf = f.a + f.lean * hy + 0.3 * Math.sin(hy * 0.3 + f.ph) + 0.4 * (vnoise(hy * 0.28, f.ph, seed + 307) - 0.5);
+        const dd = Math.abs(sAbs - sf);
+        if (dd >= f.halfM) continue;
+        fis = Math.max(fis, f.deepM * (1 - sstep(0.1 * f.halfM, f.halfM, dd)) * sstep(f.h0, f.h0 + 1.5, hy) * (1 - sstep(f.h0 + f.len - 3, f.h0 + f.len, hy)));
+      }
+      body -= fis;
+      // wind and weather: broad swells, a soft skin, a few shallow hollows
+      body += C.wallSwellM * 2 * (fbm(sAbs * 0.2 + side * 13, hy * 0.15, seed + 308) - 0.5) + C.wallSkinM * 2 * (vnoise(sAbs * 0.62 + 3.1, hy * 0.48, seed + 309) - 0.5);
+      body -= C.wallHollowM * Math.pow(Math.max(0, (vnoise(sAbs * 0.31 + 9.7, hy * 0.42, seed + 310) - 0.64) / 0.36), 1.5);
+      // broken flat faces of unequal size, each turned a little and set out or back by its own measure
+      body += facet(sAbs, hy, side > 0 ? 7 : 0);
+      const rock = Math.max(C.wallMinM, body) * q;
       // the wall left of the gap comes forward at once; the wall right of it draws back into the slot behind it
       // (round 6: the two massifs stand close at the slot; their edges are broken, block by block)
       const edgeBack = 0.25 * vnoise(hy * 0.45, side * 3.7, seed + 121) + 1.0 * Math.pow(h2(Math.floor(hy / 1.9 + 3 * vnoise(hy * 0.1, 8.8, seed + 122)), side + 5, seed + 123), 2.2);
       const clear = side < 0 ? sstep(C.gapWallLeftM + edgeBack, C.gapWallLeftM + edgeBack + 0.55, sAbs) : sstep(C.gapWallRightM + 0.6 * edgeBack, C.gapWallRightM + 0.6 * edgeBack + C.rightWallRampM, sAbs);
-      // the break-up is whole at once beside the slot (it does not fade with the wall's drawing back)
       const broken = sstep((side < 0 ? C.gapWallLeftM : C.gapWallRightM) + 0.6 * edgeBack, (side < 0 ? C.gapWallLeftM : C.gapWallRightM) + 0.6 * edgeBack + 0.25, sAbs);
-      // aprons of fallen rock, heaped highest under the fissures between the masses
-      const apron = C.talusHeightM * (0.12 + 1.5 * Math.pow(fbm(sAbs * 0.19 + side * 5, 1.7, seed + 51), 1.6)) * (0.5 + 0.5 * clear);
+      // aprons of fallen rock, heaped highest under the clefts between the masses
+      const apron = C.talusHeightM * (0.12 + 1.5 * Math.pow(fbm(sAbs * 0.19 + side * 5, 1.7, seed + 51), 1.6) + C.wallCleftTalus * (1 - q)) * (0.5 + 0.5 * clear);
       const lumps = 0.55 * (vnoise(sAbs * 0.9, hy * 1.3, seed + 59) - 0.5) + 0.3 * (vnoise(sAbs * 2.1, hy * 2.6, seed + 61) - 0.5);
       const talus = (apron - hy) * 1.25 + (hy < apron ? lumps : 0);
-      // round 6: the whole wall is broken rock (joints, uneven beds, blocks, broken faces); the masses stand out of it.
-      // (Before, a mass's own depth was held at 0 or more and the wall between masses was level: both read as smooth slabs.)
-      // round 9: the large ledges (beds stand back and proud by turns) and the main upright fissures (see CAMP_CLIFF_FORM)
-      let led = 0;
-      const ML = side < 0 ? C.mainLedgesLeftM : C.mainLedgesRightM;
-      for (let k = 0; k < ML.length; k++) {
-        const H = ML[k] + 0.55 * (vnoise(sAbs * 0.16, k * 3.3 + side, seed + 205) - 0.5);
-        // round 14: a large ledge is broken at the cracks: each column takes its own share of the step (0.15 to 1.25) and its
-        // own height (up to 0.5 m higher or lower), so that no ledge runs the wall's length as one shelf
-        const Hc = H + 1.0 * (h2(brkCol * 13 + k, side + 9, seed + 207) - 0.5);
-        led += (k % 2 === 0 ? -1 : 1) * C.mainLedgeStepM * (0.6 + 0.8 * h2(k, side + 7, seed + 206)) * (0.15 + 1.1 * h2(brkCol * 29 + k, side + 8, seed + 208)) * sstep(Hc, Hc + 0.1, hy);
-      }
-      let cut = 0;
-      const MF = side < 0 ? C.mainFissuresLeftM : C.mainFissuresRightM;
-      for (let k = 0; k < MF.length; k++) {
-        const ph = k * 2.39 + (side > 0 ? 1.1 : 0);
-        const sf = MF[k] + 0.45 * Math.sin(hy * 0.19 + ph) + 0.5 * (vnoise(hy * 0.3, ph, seed + 201) - 0.5);
-        const hw = C.mainFissureHalfM[0] + (C.mainFissureHalfM[1] - C.mainFissureHalfM[0]) * h2(k, side + 3, seed + 202);
-        const dd = Math.abs(sAbs - sf);
-        if (dd >= hw) continue;
-        const dep = (C.mainFissureDepthM[0] + (C.mainFissureDepthM[1] - C.mainFissureDepthM[0]) * h2(k, side + 4, seed + 203)) * (0.6 + 0.4 * vnoise(hy * 0.12, ph * 1.7, seed + 204));
-        cut = Math.max(cut, dep * (1 - sstep(0.12 * hw, hw, dd)));
-      }
-      const rockWhole = best + 0.9 * brkOut + facet(sAbs, hy, side > 0 ? 7 : 0) + led;
-      // a fissure cuts no deeper than the rock that stands before the loaded cliff
-      cut = Math.min(cut, Math.max(0, rockWhole));
-      const rock = rockWhole - cut;
       const front = Math.max(rock, talus);
       let p = C.slotEdgeM + (C.standOutM - C.slotEdgeM) * clear + front * broken;
-      let open = 0.22 + 0.78 * Math.min(1, talus > rock ? 0.9 : best > 0 ? bestOpen : 0.55 * (1 - 0.7 * inJoint));
-      // a main fissure lies in shade
-      if (talus <= rock) open *= 1 - 0.75 * sstep(0.1, 0.9, cut);
+      // how open a point is: a cleft's floor and a fissure lie in shade
+      const open = 0.22 + 0.78 * Math.min(1, talus > rock ? 0.9 : Math.min(1, q * 1.25) * (1 - 0.8 * sstep(0.1, 0.7, fis)));
+      const tone = Math.min(1, Math.max(0, 0.25 + 0.5 * t.tone));
       // toward the right cliff's drawn end
       if (side > 0 && sAbs > CAMP_CLIFF_END.shallowFromM[0]) {
         // toward its end the rock stands less deep, so that its edge lies where the picture has it
         const sh = sstep(CAMP_CLIFF_END.shallowFromM[0], CAMP_CLIFF_END.shallowFromM[1], sAbs);
-        const frontEnd = front + (Math.min(front, CAMP_CLIFF_END.shallowDepthM + 0.35 * (front - best)) - front) * sh;
+        const frontEnd = front + (Math.min(front, CAMP_CLIFF_END.shallowDepthM + 0.35 * (front - rock)) - front) * sh;
         p = C.slotEdgeM + (C.standOutM - C.slotEdgeM) * clear + frontEnd * broken;
       }
       return { p, open, tone };
@@ -738,7 +771,10 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
         const hy = Math.min(rows[j], top);
         const r = shape(cols[i], hy);
         const sx = side * cols[i];
-        if (rows[j] > top) {
+        // round 16: the rock's crown is rounded (it draws back over its last 1.4 m), and the first row over the top line
+        // stands on that line itself (before, the front edge ended at the last row under it: a stair of level treads)
+        if (ends) r.p -= 0.8 * sstep(top - 1.4, top, hy) ** 2;
+        if (rows[j] > top && j > 0 && rows[j - 1] > top) {
           r.p = Math.max(-C.endFoldBackM, r.p - 0.25 - (rows[j] - top) * 1.6);
           r.open = Math.max(r.open, 0.85);
         }
