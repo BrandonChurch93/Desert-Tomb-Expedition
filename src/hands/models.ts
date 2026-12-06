@@ -107,7 +107,7 @@ export interface ExplorerHandAsset extends BaseBuiltAsset {
     ring: FingerJointRig;
     pinky: FingerJointRig;
   };
-  setGrip: (pose: HandGripPose) => void;
+  setGrip: (pose: HandGripPose, curlBias?: number) => void;
   readonly mpfbReady?: Promise<void>;
 }
 
@@ -1578,6 +1578,7 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
 
   let currentPose: HandGripPose = options.initialPose ?? 'relaxed';
   let loadedMpfb: LoadedMpfbHand | null = null;
+  let currentCurlBias = 0;
   let disposed = false;
 
   // Collect procedural stand-in meshes so browser mode can hide them once the MPFB GLB loads.
@@ -1586,8 +1587,9 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
     if (obj instanceof THREE.Mesh) standInMeshes.push(obj);
   });
 
-  const setGrip = (pose: HandGripPose): void => {
+  const setGrip = (pose: HandGripPose, curlBias = 0): void => {
     currentPose = pose;
+    currentCurlBias = curlBias;
     const preset = GRIP_PRESETS[pose];
     const list = [index, middle, ring, pinky];
     for (let i = 0; i < list.length; i++) {
@@ -1605,7 +1607,7 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
     // (head does not lean nearer camera than grip) while sleeve cuff stays anchored at bottom-left edge (Round 17 items 1–2)
     forearm.rotation.x = pose === 'torch' ? -0.24 : 0;
     forearm.position.set(0, 0, 0);
-    loadedMpfb?.applyPose(pose);
+    loadedMpfb?.applyPose(pose, currentCurlBias);
   };
 
   setGrip(currentPose);
@@ -1620,7 +1622,7 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
           return;
         }
         loadedMpfb = mpfb;
-        mpfb.applyPose(currentPose);
+        mpfb.applyPose(currentPose, currentCurlBias);
         forearm.add(mpfb.group);
         for (const m of standInMeshes) {
           m.visible = false;

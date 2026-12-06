@@ -87,7 +87,7 @@ export interface LoadedMpfbHand {
   readonly side: HandSide;
   readonly group: THREE.Group;
   readonly bones: ReadonlyMap<string, THREE.Bone>;
-  readonly applyPose: (pose: HandGripPose) => void;
+  readonly applyPose: (pose: HandGripPose, curlBias?: number) => void;
   readonly dispose: () => void;
 }
 
@@ -271,7 +271,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
     bone.quaternion.copy(rest).multiply(tmpQuat);
   };
 
-  const applyPose = (pose: HandGripPose): void => {
+  const applyPose = (pose: HandGripPose, curlBias = 0): void => {
     // A torch or a pry bar stands upright in the fist. The MPFB hand rests palm down, so for these two grips the
     // hand is rolled about the forearm until the palm faces inward and the thumb is on top, and turned a little
     // toward the eye: the curled fingers and the thumb then wrap the handle on the side the player sees. The
@@ -313,11 +313,13 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
     const spec = MPFB_GRIP_SPECS[pose];
     // Distinct natural finger parting on torch & prybar shafts so each finger silhouette separates cleanly
     const splay = pose === 'torch' ? [0.095, 0.025, -0.025, -0.090] : pose === 'prybar' ? [0.068, 0.014, -0.018, -0.052] : [0.04, 0.01, -0.015, -0.04];
+    const prybarCurlWeights = [0.55, 1.0, 0.90, 0.35] as const;
     for (let i = 0; i < FINGER_NAMES.length; i++) {
       const f = FINGER_NAMES[i];
-      setBoneDelta(`${f}_01_${suffix}`, spec.f01[i], 0, sgn * splay[i]);
-      setBoneDelta(`${f}_02_${suffix}`, spec.f02[i], 0, 0);
-      setBoneDelta(`${f}_03_${suffix}`, spec.f03[i], 0, 0);
+      const fingerBias = pose === 'prybar' ? curlBias * prybarCurlWeights[i] : 0;
+      setBoneDelta(`${f}_01_${suffix}`, spec.f01[i] + fingerBias * 0.7, 0, sgn * splay[i]);
+      setBoneDelta(`${f}_02_${suffix}`, spec.f02[i] + fingerBias, 0, 0);
+      setBoneDelta(`${f}_03_${suffix}`, spec.f03[i] + fingerBias * 0.8, 0, 0);
     }
     const [t1x, t1y, t1z, t2x, t3x] = spec.thumb;
     setBoneDelta(`thumb_01_${suffix}`, t1x, sgn * t1y, sgn * t1z);

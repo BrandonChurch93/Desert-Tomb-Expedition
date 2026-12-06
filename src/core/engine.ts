@@ -531,7 +531,7 @@ export class Engine {
     handsPair.left.root.visible = leftTool !== null;
     handsPair.right.root.visible = rightTool !== null;
     handsPair.left.setGrip(gripFor(leftTool));
-    handsPair.right.setGrip(gripFor(rightTool));
+    handsPair.right.setGrip(gripFor(rightTool), rightTool === 'prybar' ? 0.2 : 0);
 
     const mountDesktopTool = (toolId: ToolId, hand: 'left' | 'right') => {
       const obj = toolMeshes.get(toolId);
@@ -541,13 +541,13 @@ export class Engine {
         toolId === 'torch'
           ? new THREE.Vector3(0, -0.02, 0)
           : toolId === 'prybar'
-            ? new THREE.Vector3(-0.018, 0.025, 0)
+            ? new THREE.Vector3(-0.0004, -0.0015, -0.0095)
             : new THREE.Vector3(0, 0, 0);
       const restQuat = new THREE.Quaternion().setFromEuler(
         toolId === 'torch'
           ? new THREE.Euler(-0.2, 0.0, 0.08, 'XYZ')
           : toolId === 'prybar'
-            ? new THREE.Euler(-0.24, -0.35, -0.1, 'XYZ')
+            ? new THREE.Euler(-0.14, -0.35, 0.18, 'XYZ')
             : new THREE.Euler(0, 0, 0, 'XYZ'),
       );
       if (obj.parent !== mount) mount.add(obj);
