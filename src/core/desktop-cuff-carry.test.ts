@@ -158,3 +158,101 @@ describe('Minimal desktop carry and folded forearm sleeve continuation (R15)', (
     expect(film.right.continuation.visible).toBe(false);
   });
 });
+
+describe('Carried torch flame live animation time isolation (R17)', () => {
+  function makeVisualSyncMock(mode: 'live' | 'autopilot' | 'capture', xrPresenting = false) {
+    const base = makeMockEngine(mode, xrPresenting);
+    const torchUpdates: Array<{ t: number; lit: boolean }> = [];
+    const blockout = base.engine.blockout as Record<string, unknown>;
+    blockout.simTimeS = 0;
+    blockout.syncFromMechanisms = () => {};
+    blockout.torchAsset = {
+      update: (t: number, lit = true) => {
+        torchUpdates.push({ t, lit });
+      },
+    };
+    blockout.syncTools = (tools: { inventory: { torch: { lit?: boolean } } }) => {
+      // Mirrors BlockoutScene.syncTools calling torchAsset.update(this.simTimeS, lastTorchLit)
+      torchUpdates.push({ t: blockout.simTimeS as number, lit: Boolean(tools.inventory.torch.lit) });
+    };
+    const walkState = (base.engine.walkSim as { state: Record<string, unknown> }).state;
+    walkState.walker = { z: 54 };
+    walkState.mechanisms = {};
+    walkState.tools = {
+      inventory: base.inventory,
+      activeMessages: [],
+      doorSealMessages: [],
+    };
+    base.engine.readingTestView = null;
+    base.engine.readingTestMessages = [];
+    return { ...base, torchUpdates, walkState, blockout };
+  }
+
+  it('keeps unlit carried torch dark (SP14), advances lit carried flame time without touching world simTimeS, pauses cleanly, and survives drop + re-pickup', () => {
+    const { engine, inventory, torchUpdates, walkState, blockout } = makeVisualSyncMock('live');
+    const syncVisuals = () => (engine as unknown as { syncBlockoutVisuals: () => void }).syncBlockoutVisuals();
+
+    // 1. Unlit control: carried torch before oil lamp stays lit=false
+    inventory.torch.location = 'other_hand';
+    inventory.torch.lit = false;
+    walkState.elapsedSeconds = 0.5;
+    torchUpdates.length = 0;
+    syncVisuals();
+    expect(torchUpdates.at(-1)).toEqual({ t: 0, lit: false });
+    expect(blockout.simTimeS).toBe(0);
+
+    // 2. Lit at oil lamp: carried flame time tracks elapsedSeconds while world simTimeS stays 0
+    inventory.torch.lit = true;
+    walkState.elapsedSeconds = 1.25;
+    torchUpdates.length = 0;
+    syncVisuals();
+    expect(torchUpdates.at(-1)).toEqual({ t: 1.25, lit: true });
+    expect(blockout.simTimeS).toBe(0);
+
+    // 3. Later live tick while turning: advances monotonically
+    walkState.elapsedSeconds = 2.75;
+    torchUpdates.length = 0;
+    syncVisuals();
+    expect(torchUpdates.at(-1)).toEqual({ t: 2.75, lit: true });
+    expect(blockout.simTimeS).toBe(0);
+
+    // 4. Paused control: elapsedSeconds unchanged -> deterministic constant flame time
+    torchUpdates.length = 0;
+    syncVisuals();
+    expect(torchUpdates.at(-1)).toEqual({ t: 2.75, lit: true });
+
+    // 5. Drop lit torch -> no longer carried, only syncTools runs (world clock untouched)
+    inventory.torch.location = 'ground';
+    walkState.elapsedSeconds = 3.1;
+    torchUpdates.length = 0;
+    syncVisuals();
+    expect(torchUpdates.at(-1)).toEqual({ t: 0, lit: true });
+
+    // 6. Retrieve lit torch -> immediately resumes carried flame time at elapsedSeconds
+    inventory.torch.location = 'other_hand';
+    walkState.elapsedSeconds = 3.45;
+    torchUpdates.length = 0;
+    syncVisuals();
+    expect(torchUpdates.at(-1)).toEqual({ t: 3.45, lit: true });
+    expect(blockout.simTimeS).toBe(0);
+  });
+
+  it('does not override flame time in capture mode, XR, performer clip, or custom camera', () => {
+    for (const cfg of [
+      { mode: 'capture' as const, xr: false, custom: false, perf: false },
+      { mode: 'live' as const, xr: true, custom: false, perf: false },
+      { mode: 'live' as const, xr: false, custom: true, perf: false },
+      { mode: 'live' as const, xr: false, custom: false, perf: true },
+    ]) {
+      const { engine, inventory, torchUpdates, walkState } = makeVisualSyncMock(cfg.mode, cfg.xr);
+      inventory.torch.location = 'other_hand';
+      inventory.torch.lit = true;
+      walkState.elapsedSeconds = 4.2;
+      if (cfg.custom) engine.customCamera = { pos: [24, 0.2, 56], lookAt: [22, -1, 54], vfovDeg: 50 };
+      if (cfg.perf) engine.performerClip = { clipName: 'camp-motion' };
+      torchUpdates.length = 0;
+      (engine as unknown as { syncBlockoutVisuals: () => void }).syncBlockoutVisuals();
+      expect(torchUpdates.at(-1)).toEqual({ t: 0, lit: true });
+    }
+  });
+});

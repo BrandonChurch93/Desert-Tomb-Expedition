@@ -577,6 +577,16 @@ export class Engine {
     this.syncDesktopHeldHands();
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
     this.blockout.syncTools(s.tools);
+    if (
+      this.carriedTorchActive &&
+      this.mountedToolsInHands &&
+      !this.inSession &&
+      !this.performerClip &&
+      !this.readingTestCamera &&
+      !this.customCamera
+    ) {
+      this.blockout.torchAsset.update(s.elapsedSeconds, true);
+    }
     if (!this.readingTestView) {
       const outside = s.walker.z > 0;
       const bg = this.scene.background;
