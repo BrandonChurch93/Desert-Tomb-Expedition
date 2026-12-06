@@ -28,6 +28,12 @@
  * controls: cold against previously walked, an earlier drawing or seek, an earlier hands inspection, and the
  * holder and the hands after a reset. The mask and the carried torch that no hand shows stay a separate, open
  * issue: no inspection light and no mount is put on to cover them, and the tests say so.
+ *
+ * Round 31: the stand-in light at the eye is a staged view's own light (26 stills ask for it, at a camera set for
+ * them, with no hand drawn). It was carried into ordinary play: a film frame after such a still held it at the
+ * walker's eye beside the holder's flame, two lights for the one torch. The tests below trace the real ways out of
+ * an inspection (the film's frame, a mount taken off at the walker's own eye, a camera set by hand afterwards, the
+ * reset) and the fresh walk into holder use, and hold the inspection views themselves as they were.
  */
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
@@ -36,7 +42,7 @@ import { BlockoutScene } from '../../scenes/blockout';
 import { Engine } from '../../core/engine';
 import { ALL_TOOL_IDS, IRON_TORCH_HOLDERS } from '../../hands/tools';
 import { recordEscapeWalkTake } from '../../walk/simulation';
-import { CARRIED_TORCH_COLOR, CARRIED_TORCH_DECAY, CARRIED_TORCH_DISTANCE } from '../../scene/carriedTorchByPlace';
+import { CARRIED_TORCH_COLOR, CARRIED_TORCH_DECAY, CARRIED_TORCH_DISTANCE, evaluateCarriedTorchIntensity } from '../../scene/carriedTorchByPlace';
 
 // The SDK's World is only asked for in Engine.init(), which is the GPU boundary and is not called.
 vi.mock('@iwsdk/core', () => ({ World: class {} }));
@@ -71,6 +77,12 @@ interface Seen {
   /** From the torch to its flame light, world metres: the light is where the torch is. */
   flameToTorchM: number;
   standInLightOn: boolean;
+  /** The stand-in light as it burns (null while it is out or was never made): strength, colour, range, decay, metres from the eye. */
+  standIn: { intensity: number; color: string; rangeM: number; decay: number; eyeToLightM: number } | null;
+  /** A camera set for a view or by hand holds the eye (true), or the eye is the walker's own (false). */
+  stagedCamera: boolean;
+  /** How many lights burn for the one torch: its own flame light and the stand-in at the eye. */
+  lightsForTheTorch: number;
   maskMeshDrawn: boolean;
   holderMeshDrawn: boolean;
 }
@@ -147,6 +159,8 @@ function look(engine: Engine): Seen {
   flame.getWorldPosition(flameWorld);
   const standIn: THREE.PointLight | null = e.carriedTorchLight;
   const holderMesh = scene.root.getObjectByName('holder_sarcophagus')!;
+  const flameOn = drawn(engine, flame) && flame.intensity > 0;
+  const standInOn = Boolean(standIn && drawn(engine, standIn) && standIn.intensity > 0);
   return {
     tick: s.tick,
     areaId: s.areaId,
@@ -166,13 +180,18 @@ function look(engine: Engine): Seen {
     torchWorld: [torchWorld.x, torchWorld.y, torchWorld.z],
     eyeToTorchM: eye.distanceTo(torchWorld),
     torchToHolderM: torchWorld.distanceTo(holder),
-    flameLightOn: drawn(engine, flame) && flame.intensity > 0,
+    flameLightOn: flameOn,
     flameLightIntensity: flame.intensity,
     flameColor: `#${flame.color.getHexString()}`,
     flameRangeM: flame.distance,
     flameDecay: flame.decay,
     flameToTorchM: flameWorld.distanceTo(torchWorld),
-    standInLightOn: Boolean(standIn && drawn(engine, standIn) && standIn.intensity > 0),
+    standInLightOn: standInOn,
+    standIn: standInOn && standIn
+      ? { intensity: standIn.intensity, color: `#${standIn.color.getHexString()}`, rangeM: standIn.distance, decay: standIn.decay, eyeToLightM: eye.distanceTo(standIn.getWorldPosition(new THREE.Vector3())) }
+      : null,
+    stagedCamera: e.customCamera !== null,
+    lightsForTheTorch: (flameOn ? 1 : 0) + (standInOn ? 1 : 0),
     maskMeshDrawn: drawn(engine, scene.toolMeshes.get('mask')!),
     holderMeshDrawn: drawn(engine, holderMesh),
   };
@@ -394,15 +413,17 @@ describe('deliberate inspection, apart from normal film playback (Round 29)', ()
     expect(page.gpuDraws()).toBe(0);
   });
 
-  it('recorded as it stands: an inspection still drawn earlier on the page leaves its own light or mount in a later take frame', () => {
-    // a Phase 3 inspection still (the gallery's LOOK camera) leaves the stand-in carried light burning at the eye
+  it('an inspection still drawn earlier on the page: its stand-in light does not follow into a take frame (Round 31); recorded as it stands, the hands still\'s mount does', () => {
+    // (Round 29 recorded the gallery still's stand-in light burning at the eye in the later take frame.)
     page.engine.still('gallery.look');
+    expect(page.last().standInLightOn).toBe(true);
     page.engine.frame(KEY_RETURN_FRAME);
     const afterLook = page.last();
     expect(afterLook.inAHand).toEqual(['mask:main_hand']);
     expect(afterLook.torchHolderId).toBe('holder_sarcophagus');
     expect(afterLook.mounted).toBe(false);
-    expect(afterLook.standInLightOn).toBe(true);
+    expect(afterLook.standInLightOn).toBe(false);
+    expect(afterLook.lightsForTheTorch).toBe(1);
     // the hands inspection still leaves its mount: the take frame then keeps the torch in the hand
     page.engine.still('hands.test');
     page.engine.frame(KEY_RETURN_FRAME);
@@ -517,9 +538,9 @@ describe('Round 30: the holder torch\'s flame light comes from who holds the tor
     expect(page.last()).toMatchObject({ mounted: true, flameLightOn: true, ...FLAME_AS_CARRIED });
     page.engine.setHandsMounted(false);
     page.engine.frame(KEY_RETURN_FRAME);
-    // The holder's own light is as on a cold page. Recorded as it stands and not part of this fix: the still's
-    // stand-in light at the eye stays switched on (the leak Round 29 recorded); it is the one reading that differs.
-    expect(page.last()).toEqual({ ...coldReturn, standInLightOn: true });
+    // The holder's own light is as on a cold page, and (Round 31) the still's stand-in light at the eye is out:
+    // the frame reads as on a cold page in every field.
+    expect(page.last()).toEqual(coldReturn);
     expect(page.last()).toMatchObject({ flameLightOn: true, ...FLAME_AS_BUILT });
     expect(page.gpuDraws()).toBe(0);
   });
@@ -564,4 +585,173 @@ describe('Round 30: the holder torch\'s flame light comes from who holds the tor
     expect(page.last()).toEqual(coldReturn);
     expect(page.gpuDraws()).toBe(0);
   });
+});
+
+/** Every still that asks for the stand-in light at its own camera (MEASURED through still(), Round 31). */
+const STAND_IN_STILLS = [
+  'gallery.look', 'gallery.test', 'scorpion.test', 'scorpion.fit', 'burial.mask.close', 'burial.mummy.close',
+  'gallery.king1.close', 'gallery.king2.close', 'gallery.king2.face', 'gallery.king3.close', 'gallery.king3.feet',
+  'gallery.king4.close', 'gallery.king5.close', 'gallery.king6.close', 'gallery.king7.close', 'gallery.king7.front',
+  'gallery.king8.close', 'mechanisms.keyroom', 'pillars.s04', 'treasury.s05', 'corridors.pillars', 'corridors.gallery',
+];
+/** Stills that ask for no stand-in light. */
+const PLAIN_STILLS = ['keyroom.test', 'burial.test', 'exterior.camp', 'ramp.s03', 'escape.s12'];
+const STAND_IN_AS_ASKED = { color: `#${new THREE.Color(CARRIED_TORCH_COLOR).getHexString()}`, rangeM: CARRIED_TORCH_DISTANCE, decay: CARRIED_TORCH_DECAY };
+const IDLE = { forward: 0, right: 0, turn: 0, run: false };
+const LAST_FRAME = 1768;
+
+describe('Round 31: the stand-in light at the eye is a staged view\'s own; it does not pass into ordinary play, and one torch has one light', () => {
+  const cold = headlessEngine();
+  cold.engine.loadTake('escape.walk');
+  const coldFrames = [AFTER_LIFT_FRAME, KEY_RETURN_FRAME, LAST_FRAME].map((i) => { cold.engine.frame(i); return cold.last(); });
+  const page = headlessEngine();
+  page.engine.loadTake('escape.walk');
+  afterAll(() => { cold.engine.blockout?.dispose(); page.engine.blockout?.dispose(); });
+  /**
+   * What the picture can show of the torch's own light: while that light is out, the colour, range and decay last
+   * written to it draw nothing (they are written again whenever it is lit), so they are left out of a comparison.
+   */
+  const shown = (r: Seen): Seen | Record<string, unknown> => (r.flameLightOn ? r : { ...r, flameColor: null, flameRangeM: null, flameDecay: null });
+  /** The view's tick, where every still stands. */
+  const stillIntensity = (tick: number): number => evaluateCarriedTorchIntensity(tick / cfg.clock.tickHz);
+
+  it('inside the view, as asked: each still that asks for it holds the stand-in at its own camera, as config/look.json gives it, and it is the only light of the torch', () => {
+    for (const view of STAND_IN_STILLS) {
+      page.engine.still(view);
+      const r = page.last();
+      expect(r.stagedCamera, view).toBe(true);
+      expect(r.standIn, view).toMatchObject(STAND_IN_AS_ASKED);
+      expect(r.standIn!.intensity, view).toBeCloseTo(stillIntensity(r.tick), 10);
+      // at the flame of a torch held by a walker standing at the camera's place in plan (kit/04-LOOK.md): near the eye
+      expect(r.standIn!.eyeToLightM, view).toBeLessThan(2.5);
+      // the staged state keeps the torch unlit in its crate at the camp: the stand-in is the one light
+      expect(r.inventory.torch, view).toBe('camp_crate');
+      expect(r.flameLightOn, view).toBe(false);
+      expect(r.lightsForTheTorch, view).toBe(1);
+      expect(r.mounted, view).toBe(false);
+    }
+    for (const view of PLAIN_STILLS) {
+      page.engine.still(view);
+      expect(page.last().lightsForTheTorch, view).toBe(0);
+    }
+    // the hands inspection: the mounted torch's own light with the carried look, the stand-in out
+    page.engine.still('hands.test');
+    expect(page.last()).toMatchObject({ mounted: true, torchParent: 'left hand mount', flameLightOn: true, standIn: null, lightsForTheTorch: 1, ...FLAME_AS_CARRIED });
+    expect(page.last().flameLightIntensity).toBeCloseTo(stillIntensity(page.last().tick), 10);
+    expect(page.gpuDraws()).toBe(0);
+  });
+
+  it('out of the view into the film: after every such still the take\'s frames read as on a cold page, the holder\'s flame alone', () => {
+    for (const view of [...STAND_IN_STILLS, 'hands.test']) {
+      page.engine.still(view);
+      if (view === 'hands.test') page.engine.setHandsMounted(false);
+      [AFTER_LIFT_FRAME, KEY_RETURN_FRAME, LAST_FRAME].forEach((i, k) => {
+        page.engine.frame(i);
+        expect(page.last(), `${view}, frame ${i}`).toEqual(coldFrames[k]);
+      });
+    }
+    for (const r of coldFrames) {
+      expect(r.stagedCamera).toBe(false);
+      expect(r).toMatchObject({ torchHolderId: 'holder_sarcophagus', flameLightOn: true, standIn: null, lightsForTheTorch: 1, ...FLAME_AS_BUILT });
+    }
+    expect(page.gpuDraws()).toBe(0);
+  });
+
+  it('a film frame, then a camera set by hand beside the holder: no stand-in comes back from a still drawn before', () => {
+    const beside: [number, number, number] = [-0.6, -1.4, -110.25];
+    const at: [number, number, number] = [-1.85, -1.5, -110.25];
+    cold.engine.frame(AFTER_LIFT_FRAME); cold.engine.setCamera(beside, at, 50); cold.engine.drawLive(true);
+    page.engine.still('gallery.look'); page.engine.frame(AFTER_LIFT_FRAME); page.engine.setCamera(beside, at, 50); page.engine.drawLive(true);
+    expect(page.last()).toEqual(cold.last());
+    expect(page.last()).toMatchObject({ stagedCamera: true, flameLightOn: true, standIn: null, lightsForTheTorch: 1 });
+    expect(page.last().eyeToTorchM).toBeLessThan(1.5);
+  });
+
+  it('the deliberate inspection stays: the stand-ins audit\'s own sequence (a still, hands off and on, a camera set) holds one light each time', () => {
+    const eye: [number, number, number] = [-2.2, -1.85, -73.0];
+    const holderGallery: [number, number, number] = [-3.3, -2.0, -73.0];
+    page.engine.still('gallery.look');
+    page.engine.setHandsMounted(false); page.engine.setCamera(eye, holderGallery, 50); page.engine.drawLive(true);
+    expect(page.last().standIn).toMatchObject(STAND_IN_AS_ASKED);
+    expect(page.last().standIn!.eyeToLightM).toBeLessThan(1.1);
+    expect(page.last()).toMatchObject({ mounted: false, flameLightOn: false, lightsForTheTorch: 1 });
+    page.engine.setHandsMounted(true, 1.0); page.engine.setCamera(eye, holderGallery, 50); page.engine.drawLive(true);
+    expect(page.last()).toMatchObject({ mounted: true, flameLightOn: true, standIn: null, lightsForTheTorch: 1, ...FLAME_AS_CARRIED });
+    page.engine.setHandsMounted(false); page.engine.setCamera(eye, holderGallery, 50); page.engine.drawLive(true);
+    expect(page.last().standIn).toMatchObject(STAND_IN_AS_ASKED);
+    expect(page.last().lightsForTheTorch).toBe(1);
+    // and the mount asked for in the film stays in the film's frame, with the torch's own light and no stand-in
+    page.engine.still('hands.test'); page.engine.frame(AFTER_LIFT_FRAME);
+    expect(page.last()).toMatchObject({ mounted: true, torchParent: 'left hand mount', flameLightOn: true, standIn: null, lightsForTheTorch: 1, ...FLAME_AS_CARRIED });
+    page.engine.setHandsMounted(false);
+  });
+
+  it('a mount taken off at the walker\'s own eye leaves no lamp there: the page that drew a view before reads as the cold page', () => {
+    const mountOnOff = (h: Headless): Seen[] => {
+      h.engine.reset(); h.engine.drawLive(true); const before = h.last();
+      h.engine.setHandsMounted(true); h.engine.drawLive(true); const on = h.last();
+      h.engine.setHandsMounted(false); h.engine.stepBlockoutLive(IDLE, 1); h.engine.drawLive(true); const off = h.last();
+      return [before, on, off];
+    };
+    page.engine.still('gallery.look');
+    const used = mountOnOff(page);
+    const fresh = mountOnOff(cold);
+    expect(used.map(shown)).toEqual(fresh.map(shown));
+    expect(used[1]).toMatchObject({ stagedCamera: false, mounted: true, flameLightOn: true, standIn: null, lightsForTheTorch: 1, ...FLAME_AS_CARRIED });
+    // the torch lies unlit in its crate: no light burns for it
+    expect(used[2]).toMatchObject({ stagedCamera: false, mounted: false, torchLit: false, lightsForTheTorch: 0 });
+    expect(used[2].inventory.torch).toBe('camp_crate');
+  });
+
+  it('from a fresh walk into holder use, and the same walk after a view and a reset: never two lights, one in each holder, and both pages read alike', () => {
+    const walk = (h: Headless): Seen[] => {
+      const out: Seen[] = [];
+      const st = () => h.engine.walkSim!.state;
+      let was = '';
+      while (st().tick < 20700) {
+        h.engine.step(1);
+        const t = st().tools;
+        const now = `${t.inventory.torch.location}/${t.inventory.torch.lit}/${t.torchHolderId}`;
+        if (now !== was || st().tick % 1500 === 0) { was = now; h.engine.drawLive(true); out.push(h.last()); }
+      }
+      return out;
+    };
+    cold.engine.reset();
+    const fresh = walk(cold);
+    page.engine.still('gallery.look'); page.engine.reset();
+    const used = walk(page);
+    expect(used.map(shown)).toEqual(fresh.map(shown));
+    const holders = new Set<string>();
+    for (const r of fresh) {
+      expect(r.stagedCamera).toBe(false);
+      expect(r.standIn).toBeNull();
+      expect(r.lightsForTheTorch).toBeLessThanOrEqual(1);
+      if (r.torchHolderId !== null && r.torchLit) {
+        holders.add(r.torchHolderId);
+        expect(r).toMatchObject({ flameLightOn: true, lightsForTheTorch: 1, ...FLAME_AS_BUILT });
+        expect(r.flameToTorchM).toBeLessThan(0.5);
+      } else {
+        // carried with no mount (the open hand-mount issue) or still in its crate: no light, and none is put on here
+        expect(r.lightsForTheTorch).toBe(0);
+      }
+    }
+    expect([...holders].sort()).toEqual(['holder_door_seal', 'holder_sarcophagus']);
+    expect(page.gpuDraws()).toBe(0);
+  }, 30000);
+
+  it('recorded as it stands: a staged view held while the walk runs on unseen keeps its own lamp when the unseen torch is set in a holder far off', () => {
+    // (the page with view=gallery.look and mode=autopilot: the camera stays the view's, so the view is not left)
+    page.engine.still('gallery.look');
+    const st = () => page.engine.walkSim!.state;
+    while (st().tools.torchHolderId === null && st().tick < 6000) page.engine.step(1);
+    page.engine.drawLive(true);
+    const r = page.last();
+    expect(r.stagedCamera).toBe(true);
+    expect(r.torchHolderId).toBe('holder_door_seal');
+    expect(r.standIn).toMatchObject(STAND_IN_AS_ASKED);
+    expect(r.flameLightOn).toBe(true);
+    // the two lights stand further apart than both ranges together: no surface is lit by both
+    expect(r.eyeToTorchM).toBeGreaterThan(FLAME_AS_BUILT.flameRangeM + CARRIED_TORCH_DISTANCE);
+    page.engine.reset();
+  }, 30000);
 });
