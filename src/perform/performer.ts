@@ -1394,7 +1394,10 @@ export function buildBurialIgnitionClip(seed: number = showcaseConfig.seed): Bur
   const ignitionContactTick = reachStartTick + contactOffsetTicks;
   const reachEndTick = reachStartTick + reachTicks - 1;
 
-  const waitToContactS = pauseBeforeS + contactOffsetTicks / tickHz;
+  // Align WalkSimulation's light_burial_oil command to the exact performer ignitionContactTick
+  // (WalkSimulation's move_to cruises at walkSpeedMps without the performer's 0.25 s ease ramp).
+  const simWalkTicks = Math.max(1, Math.ceil((distToAnchor / showcaseConfig.walk.walkSpeedMps) * tickHz));
+  const waitToContactS = Math.max(0.1, (ignitionContactTick - simWalkTicks) / tickHz);
   const waitAfterContactS = Math.max(0.1, (reachTicks - contactOffsetTicks) / tickHz + postHoldS);
 
   const walkCommands: WalkScriptCommand[] = [

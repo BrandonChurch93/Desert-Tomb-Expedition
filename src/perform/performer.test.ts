@@ -224,5 +224,20 @@ describe('human-motion performer (Phase 2, step 6)', () => {
     expect(atContact.cageRimY).toBeGreaterThan(-3.207 + 0.03); // iron cage clears oil surface
     expect(atWithdrawal.minSegDist).toBeGreaterThan(0.9);
     expect(BURIAL_IGNITION_LEFT_POSE.anchorWorld).toEqual([-0.25, -3.5, -105.375]);
+
+    // Verify WalkSimulation triggers burial_lit on the exact performer ignitionContactTick.
+    const sim = new WalkSimulation(1);
+    sim.state.walker.x = clip.startPos[0];
+    sim.state.walker.y = clip.startPos[1];
+    sim.state.walker.z = clip.startPos[2];
+    sim.state.walker.eyeY = clip.startPos[1] + 1.67;
+    sim.state.areaId = '8';
+    sim.state.tools.inventory.torch.location = 'other_hand';
+    sim.state.tools.inventory.torch.lit = true;
+    sim.state.mechanisms.burialOilLit = false;
+    sim.runScript(clip.walkCommands);
+    const litEvents = sim.state.events.filter((e) => e.detail.includes('burial_lit'));
+    expect(litEvents).toHaveLength(1);
+    expect(litEvents[0].tick).toBe(clip.ignitionContactTick);
   });
 });
