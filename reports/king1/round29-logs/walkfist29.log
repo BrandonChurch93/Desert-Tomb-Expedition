@@ -1,0 +1,4 @@
+C    20 frames: fist L* 10/50/90 mean 35.4 47.3 58.6, hue 64.7, chroma 43.4 | wrist 16.6 61.9 79.1, hue 71.1 | fist L50 minus wrist L50: mean -14.6, least -15.3, most -14.0 | fist px mean 798, wrist px mean 640
+W    20 frames: fist L* 10/50/90 mean 34.9 45.9 57.6, hue 64.3, chroma 43.4 | wrist 16.6 61.9 79.1, hue 71.1 | fist L50 minus wrist L50: mean -16.0, least -16.9, most -14.7 | fist px mean 798, wrist px mean 640
+W+A  20 frames: fist L* 10/50/90 mean 33.1 44.8 57.8, hue 63.7, chroma 42.2 | wrist 16.6 61.9 79.1, hue 71.1 | fist L50 minus wrist L50: mean -17.1, least -17.9, most -15.7 | fist px mean 798, wrist px mean 640
+W+B  20 frames: fist L* 10/50/90 mean 40.3 53.4 66.4, hue 67.8, chroma 45.6 | wrist 16.6 61.9 79.1, hue 71.1 | fist L50 minus wrist L50: mean -8.5, least -9.4, most -7.1 | fist px mean 798, wrist px mean 640

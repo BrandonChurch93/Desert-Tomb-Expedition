@@ -35,3 +35,9 @@
 04:52:00 look WB2 started: free 1042 MB, peak allowed 15 MB, left at the worst 1027 MB (reserve 900 MB)
 04:55:04 look WB2 ended: free 1036 MB
 04:55:04 walk WB2 started: free 1036 MB, peak allowed 45 MB, left at the worst 991 MB (reserve 900 MB)
+05:06:22 walk WB2 ended: free 1002 MB
+05:06:22 eye WB2 started: free 1002 MB, peak allowed 5 MB, left at the worst 997 MB (reserve 900 MB)
+05:07:56 eye WB2 ended: free 994 MB
+05:08:19 look WAB started: free 994 MB, peak allowed 15 MB, left at the worst 979 MB (reserve 900 MB)
+05:11:28 look WAB ended: free 989 MB
+05:11:28 still WAB (front) started: free 989 MB, peak allowed 30 MB, left at the worst 959 MB (reserve 900 MB)
