@@ -1,0 +1,638 @@
+{
+  "codeHash": "91d797408683e200fd0eb3da418d8b691d5dbbb8d7b60ceef8d85257232c80b6",
+  "mode": "live_unbroken_camp_to_bridge_ordinary_controls",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "clockManipulated": false,
+  "inventoryImported": false,
+  "teleported": false,
+  "events": [
+    {
+      "step": "reach_camp_crate",
+      "reached": true,
+      "dist": 0.4941,
+      "pos": [
+        23.48413234477816,
+        54.95264643202483
+      ],
+      "tick": 104
+    },
+    {
+      "step": "camp_pickups",
+      "tick": 136,
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": "main_hand",
+        "disc": "rides_at",
+        "brush": "rides_at"
+      }
+    },
+    {
+      "step": "camp_light_torch",
+      "tick": 274,
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": "main_hand",
+        "disc": "rides_at",
+        "brush": "rides_at"
+      },
+      "pos": [
+        24.35958779406463,
+        53.61737014548252
+      ]
+    },
+    {
+      "step": "leave_camp",
+      "reached": true,
+      "stalled": false,
+      "pos": [
+        18.717534550433676,
+        47.043668054386025
+      ],
+      "areaId": "1",
+      "tick": 548
+    },
+    {
+      "step": "canyon_approach",
+      "reached": true,
+      "stalled": false,
+      "pos": [
+        10.82923584136128,
+        36.963355275314356
+      ],
+      "areaId": "1",
+      "tick": 844
+    },
+    {
+      "step": "canyon_entry",
+      "reached": true,
+      "stalled": false,
+      "pos": [
+        5.058837052219743,
+        29.16482476247552
+      ],
+      "areaId": "1",
+      "tick": 1068
+    },
+    {
+      "step": "canyon_mid1",
+      "reached": true,
+      "stalled": false,
+      "pos": [
+        0.6754484533970369,
+        22.94106993948096
+      ],
+      "areaId": "2",
+      "tick": 1244
+    },
+    {
+      "step": "canyon_mid2",
+      "reached": true,
+      "stalled": false,
+      "pos": [
+        0.04257064866204134,
+        10.891867169356852
+      ],
+      "areaId": "2",
+      "tick": 1548
+    },
+    {
+      "step": "tomb_front_door",
+      "reached": true,
+      "stalled": false,
+      "pos": [
+        0.010302787570124572,
+        2.369481184229544
+      ],
+      "areaId": "2",
+      "tick": 1745
+    },
+    {
+      "step": "door_seal_interact",
+      "tick": 1757,
+      "mech": {
+        "doorBrushed": true,
+        "discFitted": true,
+        "discTurned": true,
+        "tombDoor": 0.008333333333333333,
+        "mirrors": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeam": false,
+        "pillarsFarDoor": 0,
+        "bridgeChain": false,
+        "bridgeSwing": 0,
+        "oilLit": false,
+        "farLit": false
+      },
+      "lastDoorCheck": {
+        "allowed": true,
+        "missingTools": [],
+        "messages": [],
+        "worldMessages": []
+      }
+    },
+    {
+      "step": "ramp_top",
+      "reached": true,
+      "stalled": false,
+      "pos": [
+        0.001422140978813516,
+        -1.3955584545894493
+      ],
+      "areaId": "3",
+      "tick": 2310,
+      "sb": 0
+    },
+    {
+      "step": "ramp_past_dart",
+      "reached": true,
+      "stalled": false,
+      "pos": [
+        -1.0580655913801758,
+        -7.497580270213781
+      ],
+      "areaId": "3",
+      "tick": 2453,
+      "sb": 0
+    },
+    {
+      "step": "ramp_mid",
+      "reached": true,
+      "stalled": false,
+      "pos": [
+        -0.6165012412755925,
+        -17.05598667562434
+      ],
+      "areaId": "3",
+      "tick": 2682,
+      "sb": 0
+    },
+    {
+      "step": "pillars_entry",
+      "reached": true,
+      "stalled": false,
+      "pos": [
+        -0.05481398491772007,
+        -27.94840521479883
+      ],
+      "areaId": "3",
+      "tick": 2946,
+      "sb": 0
+    },
+    {
+      "step": "mirror_1_near_right",
+      "pos": [
+        0.9913695796316528,
+        -31.520633232568557
+      ],
+      "tick": 3059,
+      "mirrors": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "sunBeam": false
+    },
+    {
+      "step": "mirror_2_left",
+      "pos": [
+        -0.9591278919419155,
+        -37.57004709091478
+      ],
+      "tick": 3234,
+      "mirrors": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "sunBeam": false
+    },
+    {
+      "step": "mirror_3_far_right",
+      "pos": [
+        0.6620916168281481,
+        -38.17336511945751
+      ],
+      "tick": 3336,
+      "mirrors": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "sunBeam": false
+    },
+    {
+      "step": "mirror_4_small_far",
+      "pos": [
+        1.1874738978333528,
+        -44.33918597536265
+      ],
+      "tick": 3531,
+      "mirrors": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "sunBeam": false
+    },
+    {
+      "step": "pillars_far_door_push_test",
+      "tick": 3794,
+      "areaId": "4",
+      "pos": [
+        0.0918094056647129,
+        -3.5,
+        -52.8
+      ],
+      "mirrors": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "sunBeam": false,
+      "pillarsFarDoor": 0
+    }
+  ],
+  "stills": [
+    {
+      "file": "camp-01-start-area1.png",
+      "note": "Unbroken live start at Area 1 dig camp (tick near 0, real rAF clock)",
+      "sha256": "d46d36578c1f4c3149ee688cf82594896639124fabef62ac8045276e2a489d71",
+      "tick": 52,
+      "areaId": "1",
+      "clockStepped": false,
+      "walker": {
+        "x": 25.556,
+        "y": -1.2,
+        "z": 55.011,
+        "yaw": 1.3839,
+        "pitch": -0.1
+      },
+      "setBackCount": 0,
+      "lastSetBack": null,
+      "inv": {
+        "torch": {
+          "loc": "camp_crate",
+          "lit": false
+        },
+        "prybar": "camp_crate",
+        "disc": "camp_crate",
+        "brush": "rides_at"
+      },
+      "mech": {
+        "doorBrushed": false,
+        "discFitted": false,
+        "discTurned": false,
+        "tombDoor": 0,
+        "mirrors": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeam": false,
+        "pillarsFarDoor": 0,
+        "bridgeChain": false,
+        "bridgeSwing": 0,
+        "oilLit": false,
+        "farLit": false
+      }
+    },
+    {
+      "file": "camp-02-tools-and-lit-torch.png",
+      "note": "Area 1 camp after picking up tools and lighting torch with ordinary KeyE",
+      "sha256": "6969a2c187f996e19178fbcaac75726e87a6885ac6d3d4051c6a9ff06f3c6505",
+      "tick": 285,
+      "areaId": "1",
+      "clockStepped": false,
+      "walker": {
+        "x": 24.3596,
+        "y": -1.2,
+        "z": 53.6174,
+        "yaw": -0.6058,
+        "pitch": -0.1
+      },
+      "setBackCount": 0,
+      "lastSetBack": null,
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": "main_hand",
+        "disc": "rides_at",
+        "brush": "rides_at"
+      },
+      "mech": {
+        "doorBrushed": false,
+        "discFitted": false,
+        "discTurned": false,
+        "tombDoor": 0,
+        "mirrors": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeam": false,
+        "pillarsFarDoor": 0,
+        "bridgeChain": false,
+        "bridgeSwing": 0,
+        "oilLit": false,
+        "farLit": false
+      }
+    },
+    {
+      "file": "camp-03-tomb-front-shut.png",
+      "note": "Arrived at Area 2 tomb front with real controls before pressing KeyE",
+      "sha256": "671ac0b3ed4ab32b01b57f7b85ff9aa39fe7c21e64202a3eea9655a03d8f2cc5",
+      "tick": 1753,
+      "areaId": "2",
+      "clockStepped": false,
+      "walker": {
+        "x": 0.0103,
+        "y": -0.4062,
+        "z": 2.3695,
+        "yaw": -0.056,
+        "pitch": -0.1
+      },
+      "setBackCount": 0,
+      "lastSetBack": null,
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": "main_hand",
+        "disc": "rides_at",
+        "brush": "rides_at"
+      },
+      "mech": {
+        "doorBrushed": false,
+        "discFitted": false,
+        "discTurned": false,
+        "tombDoor": 0,
+        "mirrors": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeam": false,
+        "pillarsFarDoor": 0,
+        "bridgeChain": false,
+        "bridgeSwing": 0,
+        "oilLit": false,
+        "farLit": false
+      }
+    },
+    {
+      "file": "camp-04-tomb-door-open.png",
+      "note": "Area 2 tomb door opened after ordinary KeyE interaction",
+      "sha256": "671ac0b3ed4ab32b01b57f7b85ff9aa39fe7c21e64202a3eea9655a03d8f2cc5",
+      "tick": 2223,
+      "areaId": "2",
+      "clockStepped": false,
+      "walker": {
+        "x": 0.0103,
+        "y": -0.4062,
+        "z": 2.3695,
+        "yaw": -0.056,
+        "pitch": -0.1
+      },
+      "setBackCount": 0,
+      "lastSetBack": null,
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": "main_hand",
+        "disc": "rides_at",
+        "brush": "rides_at"
+      },
+      "mech": {
+        "doorBrushed": true,
+        "discFitted": true,
+        "discTurned": true,
+        "tombDoor": 0.9791666666666639,
+        "mirrors": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeam": false,
+        "pillarsFarDoor": 0,
+        "bridgeChain": false,
+        "bridgeSwing": 0,
+        "oilLit": false,
+        "farLit": false
+      }
+    },
+    {
+      "file": "camp-05-ramp-descent.png",
+      "note": "Descending Area 3 entry ramp under real controls",
+      "sha256": "3910dc1d4629dde3a878583613b9a691bfe633356b874fb4b4c51cc50a34fb82",
+      "tick": 2694,
+      "areaId": "3",
+      "clockStepped": false,
+      "walker": {
+        "x": -0.6165,
+        "y": -2.132,
+        "z": -17.056,
+        "yaw": -0.1346,
+        "pitch": -0.1
+      },
+      "setBackCount": 0,
+      "lastSetBack": null,
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": "main_hand",
+        "disc": "rides_at",
+        "brush": "rides_at"
+      },
+      "mech": {
+        "doorBrushed": true,
+        "discFitted": true,
+        "discTurned": true,
+        "tombDoor": 1,
+        "mirrors": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeam": false,
+        "pillarsFarDoor": 0,
+        "bridgeChain": false,
+        "bridgeSwing": 0,
+        "oilLit": false,
+        "farLit": false
+      }
+    },
+    {
+      "file": "camp-06-pillars-entry.png",
+      "note": "Entered Area 4 Hall of Pillars via ordinary walk/run",
+      "sha256": "cb5aa4384d819ab5ad49b2d8105cfdb9e599e66150973b6afb799e2c40ff89f7",
+      "tick": 2957,
+      "areaId": "3",
+      "clockStepped": false,
+      "walker": {
+        "x": -0.0548,
+        "y": -3.4936,
+        "z": -27.9484,
+        "yaw": 0.0487,
+        "pitch": -0.1
+      },
+      "setBackCount": 0,
+      "lastSetBack": null,
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": "main_hand",
+        "disc": "rides_at",
+        "brush": "rides_at"
+      },
+      "mech": {
+        "doorBrushed": true,
+        "discFitted": true,
+        "discTurned": true,
+        "tombDoor": 1,
+        "mirrors": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeam": false,
+        "pillarsFarDoor": 0,
+        "bridgeChain": false,
+        "bridgeSwing": 0,
+        "oilLit": false,
+        "farLit": false
+      }
+    },
+    {
+      "file": "camp-07-pillars-far-door-blocked.png",
+      "note": "First failure: blocked at shut Area 4 far door (no live mirror-align interaction in interactLive)",
+      "sha256": "f3a16a9402ce0e2508889c8c5b4906147d41369ba996b60d2f2d0ea6d093b160",
+      "tick": 3806,
+      "areaId": "4",
+      "clockStepped": false,
+      "walker": {
+        "x": 0.0918,
+        "y": -3.5,
+        "z": -52.8,
+        "yaw": 0.0225,
+        "pitch": -0.1
+      },
+      "setBackCount": 0,
+      "lastSetBack": null,
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": "main_hand",
+        "disc": "rides_at",
+        "brush": "rides_at"
+      },
+      "mech": {
+        "doorBrushed": true,
+        "discFitted": true,
+        "discTurned": true,
+        "tombDoor": 1,
+        "mirrors": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "sunBeam": false,
+        "pillarsFarDoor": 0,
+        "bridgeChain": false,
+        "bridgeSwing": 0,
+        "oilLit": false,
+        "farLit": false
+      }
+    }
+  ],
+  "firstFailure": {
+    "areaId": "4",
+    "place": "Area 4 Hall of Pillars far door (z = -53.125 leaf face)",
+    "reason": "Ordinary KeyE at all 4 bronze mirrors and at the far door produces no action in src/walk/live-step.ts (interactLive has no mirror-alignment or sun-seal trigger on main + R10 small collision correction), so mirrorsAligned stays [false,false,false,false], sunBeamHitsSeal stays false, pillarsFarDoorOpenProgress stays 0, and the active far door leaf colliders block passage into Area 5.",
+    "pos": [
+      0.0918,
+      -3.5,
+      -52.8
+    ],
+    "tick": 3794
+  },
+  "lastReachedPlace": {
+    "areaId": "4",
+    "pos": [
+      0.0918,
+      -3.5,
+      -52.8
+    ],
+    "tick": 3806,
+    "inv": {
+      "torch": {
+        "loc": "other_hand",
+        "lit": true
+      },
+      "prybar": "main_hand",
+      "disc": "rides_at",
+      "brush": "rides_at"
+    },
+    "mech": {
+      "doorBrushed": true,
+      "discFitted": true,
+      "discTurned": true,
+      "tombDoor": 1,
+      "mirrors": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "sunBeam": false,
+      "pillarsFarDoor": 0,
+      "bridgeChain": false,
+      "bridgeSwing": 0,
+      "oilLit": false,
+      "farLit": false
+    }
+  },
+  "runnerRate": {
+    "wallSeconds": 460.69,
+    "rafFrames": 1002,
+    "fps": 2.18,
+    "simTicks": 3806,
+    "ticksPerSec": 8.26,
+    "realTimePct": 13.8
+  }
+}
