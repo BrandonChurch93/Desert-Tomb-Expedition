@@ -1,0 +1,10 @@
+11:00:13 TL started: free 605 MB, need 4 MB (trial adds 1328801 bytes, twice), left at the worst 601 MB (reserve 600 MB)
+11:03:57 TL started: free 987 MB, need 9 MB (trial adds 1328801 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:09:22 TL ended: free 987 MB
+11:09:22 FL started: free 987 MB, need 9 MB (trial adds 1329194 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:15:06 FL ended: free 987 MB
+11:15:06 FNM started: free 987 MB, need 9 MB (trial adds 1274125 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:18:34 FNM ended: free 987 MB
+11:18:34 FO started: free 987 MB, need 9 MB (trial adds 1316171 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:21:40 FO ended: free 987 MB
+11:21:40 FA started: free 987 MB, need 9 MB (trial adds 1340382 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)

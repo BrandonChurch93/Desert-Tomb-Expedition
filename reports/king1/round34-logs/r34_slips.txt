@@ -1,0 +1,9 @@
+10:58 MT, MY SLIP (round 34): at 10:53 I ran git fetch/merge/branch WITHOUT turning git's automatic housekeeping off. Git began packing loose objects in the background
+(.git/objects/pack/tmp_pack_KK7Xa1, 633958400 bytes, last written 10:56) and the disk fell from 605 MB free to 1 MB free (read 10:57:36); one file write of mine failed ("storage is full").
+No git process was running when I looked; no gc.pid, no gc.log. I removed that one temp pack (git's own unfinished temp, nothing refers to it) at 10:58: free 605 MB again.
+Read back after: loose objects 7390 (equal to before), packs 32, garbage 0; HEAD, agent/king1-round33, agent/king1-proofs, origin/main resolve to the hashes they had.
+Set for this checkout only: git config gc.auto 0, maintenance.auto false (so it cannot recur). No render was running; nothing of mine was lost but the failed write (made again).
+11:02:39 MT, SECOND SLIP (round 34): first render job (TL). I had counted 4 MB for it (the trial's files standing in public/ and dist/); the drawing itself took more disk for a moment
+(the browser's own temporary files): free fell to 597 MB, 3 MB under my 600 MB reserve. The watcher (floor 600) stopped the job at once; public/assets restored from git; no still was written.
+Remedy (11:04): dist/ (383 MB, the build's output, remade by every job and by `npm run build`) is kept in memory (/dev/shm) for the length of the tests, through a link named dist;
+the disk then holds about 985 MB free while a job runs. At the round's end the link is removed and dist/ is built on disk again.
