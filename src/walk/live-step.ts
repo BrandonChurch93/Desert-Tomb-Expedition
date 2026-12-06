@@ -3,6 +3,7 @@
 // No wall clock and no chance: the state changes from the inputs alone.
 import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, LAYOUT_AREAS, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
+import { BRIDGE_BOUNDS, BRIDGE_SOLIDS } from '../world/bridge/spec';
 import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
@@ -79,6 +80,14 @@ export const TREASURY_CHEST_INTERACT_POS: Vec3 = [
 export const TREASURY_CHEST_DESKTOP_REACH_M = 1.8;
 /** Maximum 3D reach from a tracked hand to the hero chest rim/jewel centre (0.25 m half-depth + 0.35 m HAND_REACH_M). */
 export const TREASURY_CHEST_HAND_REACH_M = 0.6;
+/** Reach from the walker's position on the Area 5 near ledge to the oil basin. */
+export const BRIDGE_OIL_BASIN_DESKTOP_REACH_M = 1.8;
+/** Maximum 3D reach from a tracked hand holding the torch to the Area 5 oil basin (0.25 m radius + 0.40 m reach). */
+export const BRIDGE_OIL_BASIN_HAND_REACH_M = 0.65;
+/** Reach from the walker's position on the Area 5 near ledge to the bridge pull chain. */
+export const BRIDGE_PULL_CHAIN_DESKTOP_REACH_M = 1.8;
+/** Maximum 3D reach from a tracked hand to the Area 5 pull chain vertical span. */
+export const BRIDGE_PULL_CHAIN_HAND_REACH_M = 0.6;
 
 function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
   const w = sim.state.walker;
@@ -246,6 +255,64 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
     if (!m.treasuryJewelTaken && (!by || !by.useOnly)) {
       m.treasuryJewelTaken = true;
       return { action: 'take_treasury_jewel', detail: 'Took gold scorpion jewel' };
+    }
+  }
+
+  // 5. Area 5 Blade Bridge near ledge:
+  //    - Oil basin [-2.3, -3.3, -55.2]: requires standing inside Area 5 bounds, within reach, and holding a lit torch.
+  //    - Pull chain [2.2, -2.0, -55.6]: requires standing inside Area 5 bounds and within reach; swings bridge over 6.0 s.
+  const insideBridgeRoom = pos.every((v, axis) => v >= BRIDGE_BOUNDS.min[axis] && v <= BRIDGE_BOUNDS.max[axis]);
+  if (insideBridgeRoom) {
+    const m = s.mechanisms;
+
+    if (!m.bridgeOilBasinLit) {
+      const basin = BRIDGE_SOLIDS.oilBasin.centre;
+      const basinDist = by
+        ? Math.hypot(basin[0] - by.at[0], basin[1] - by.at[1], basin[2] - by.at[2])
+        : Math.hypot(basin[0] - pos[0], basin[2] - pos[2]);
+      const basinReach = by ? BRIDGE_OIL_BASIN_HAND_REACH_M : BRIDGE_OIL_BASIN_DESKTOP_REACH_M;
+      if (basinDist <= basinReach) {
+        const expectedHandSlot = by ? (by.hand === 'main' ? 'main_hand' : 'other_hand') : null;
+        const holdingLitTorch =
+          s.tools.inventory.torch.lit &&
+          (expectedHandSlot
+            ? torchLoc === expectedHandSlot
+            : torchLoc === 'main_hand' || torchLoc === 'other_hand');
+        if (!holdingLitTorch) {
+          return {
+            action: 'bridge_oil_blocked',
+            detail: 'Requires a lit torch in hand to light the bridge oil basin',
+          };
+        }
+        m.bridgeOilBasinLit = true;
+        m.bridgeFarBowlsLit = true;
+        if (!m.bridgeChainPulled) s.stateId = 'bridge_lit';
+        return {
+          action: 'light_bridge_oil',
+          detail: 'Lit bridge oil basin — fire runs along the left wall to the far bowls',
+        };
+      }
+    }
+
+    if (!m.bridgeChainPulled) {
+      const chain = BRIDGE_SOLIDS.pullChain;
+      const chainHalfH = chain.size[1] * 0.5;
+      const chainDist = by
+        ? Math.hypot(
+            chain.centre[0] - by.at[0],
+            Math.max(chain.centre[1] - chainHalfH, Math.min(chain.centre[1] + chainHalfH, by.at[1])) - by.at[1],
+            chain.centre[2] - by.at[2],
+          )
+        : Math.hypot(chain.centre[0] - pos[0], chain.centre[2] - pos[2]);
+      const chainReach = by ? BRIDGE_PULL_CHAIN_HAND_REACH_M : BRIDGE_PULL_CHAIN_DESKTOP_REACH_M;
+      if (chainDist <= chainReach) {
+        m.bridgeChainPulled = true;
+        s.stateId = 'bridge_extended';
+        return {
+          action: 'pull_bridge_chain',
+          detail: 'Pulled bridge chain — stone bridge swinging into place',
+        };
+      }
     }
   }
 
