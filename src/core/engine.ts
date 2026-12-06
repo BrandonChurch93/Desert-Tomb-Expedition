@@ -340,6 +340,7 @@ export class Engine {
   private customCamera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg?: number } | null = null;
   private carriedTorchLight: THREE.PointLight | null = null;
   private carriedTorchActive = false;
+  private carriedTorchColorOverride: number | null = null;
   private mountedToolsInHands = false;
   private clayMaterials: ClayMaterials | null = null;
   private clayDrawActive = false;
@@ -443,6 +444,7 @@ export class Engine {
     this.readingTestCamera = null;
     this.customCamera = null;
     this.carriedTorchActive = false;
+    this.carriedTorchColorOverride = null;
     this.handsMotionPhaseS = 0;
     if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
     this.unmountToolsFromHands();
@@ -1240,9 +1242,10 @@ export class Engine {
     const torchInWorldHolder =
       this.walkSim?.state.tools.inventory.torch.location === 'door_seal_holder';
 
+    const torchColor = this.carriedTorchColorOverride ?? CARRIED_TORCH_COLOR;
     if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
       // Single-source mutual exclusion: hands flame light burns at config/look.json strength; stand-in is OFF.
-      handsLight.color.setHex(CARRIED_TORCH_COLOR);
+      handsLight.color.setHex(torchColor);
       handsLight.intensity = torchIntensity;
       handsLight.distance = CARRIED_TORCH_DISTANCE;
       handsLight.decay = CARRIED_TORCH_DECAY;
@@ -1254,7 +1257,7 @@ export class Engine {
       setCarriedFlameBurning(torchIntensity > 0);
     } else if (this.carriedTorchActive && this.carriedTorchLight) {
       computeStandInTorchPosition(this.camera, this.carriedTorchLight.position);
-      this.carriedTorchLight.color.setHex(CARRIED_TORCH_COLOR);
+      this.carriedTorchLight.color.setHex(torchColor);
       this.carriedTorchLight.intensity = torchIntensity;
       this.carriedTorchLight.distance = CARRIED_TORCH_DISTANCE;
       this.carriedTorchLight.decay = CARRIED_TORCH_DECAY;
@@ -2250,10 +2253,11 @@ export class Engine {
           s.mechanisms.scorpionDefeated = true;
           s.mechanisms.galleryTorchesLit = s.mechanisms.galleryTorchesLit.map(() => true);
           this.blockout?.setReadingTestLighting('dark');
-          this.scene.background = new THREE.Color(0x090d16);
-          this.scene.fog = new THREE.FogExp2(0x1f140a, 0.014);
+          this.scene.background = new THREE.Color(0x111318);
+          this.scene.fog = new THREE.FogExp2(0x131418, 0.018);
           this.sampler.exposure = 1.25;
           this.ensureCarriedTorchLight();
+          this.carriedTorchColorOverride = 0xe8d8c4;
           this.carriedTorchActive = true;
           this.syncBlockoutVisuals();
           this.blockout?.keyroomUnit?.setTorchesLit(true);
