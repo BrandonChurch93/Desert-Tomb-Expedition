@@ -1,0 +1,75 @@
+import { describe, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
+import { writeFileSync } from 'node:fs';
+import cfg from '../../../config/showcase.json';
+import { BlockoutScene } from '../../scenes/blockout';
+import { Engine } from '../../core/engine';
+
+// Round 33 probe b: what the camp's sun and sky stand at in ordinary play and in the approved test view of the key room.
+// No GPU: Engine.init() is not called; the renderer and the sampler draw nothing.
+vi.mock('@iwsdk/core', () => ({ World: class {} }));
+
+function hex(c: THREE.Color): string { return '#' + c.getHexString(); }
+
+function read(engine: Engine): string[] {
+  const e = engine as any;
+  const out: string[] = [];
+  const lights: THREE.Light[] = [];
+  engine.scene.traverse((o) => { if ((o as THREE.Light).isLight) lights.push(o as THREE.Light); });
+  for (const l of lights) {
+    if (l instanceof THREE.DirectionalLight || l instanceof THREE.HemisphereLight) {
+      out.push(`  ${l.name} (${l.type}) intensity ${l.intensity} colour ${hex(l.color)} visible ${l.visible}`);
+    }
+  }
+  const drawn = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) { if (!p.visible) return false; } return true; };
+  const lit = lights.filter((l) => l instanceof THREE.PointLight && /key|wall_torch|walltorch/i.test(l.name) && l.intensity > 0 && drawn(l));
+  out.push(`  key room point lights on: ${lit.map((l) => `${l.name} ${l.intensity.toFixed(3)}`).join(' / ') || 'none'}`);
+  const bg = engine.scene.background as any;
+  out.push(`  background ${bg === null ? 'null' : bg.isColor === true ? 'plain colour ' + hex(bg) : 'a sky picture (' + (bg?.constructor?.name ?? typeof bg) + ')'}`);
+  const fog = engine.scene.fog as any;
+  out.push(`  fog ${fog ? `${fog.constructor.name} ${hex(fog.color)} ${fog.density !== undefined ? 'density ' + fog.density : 'near ' + fog.near + ' far ' + fog.far}` : 'none'}`);
+  out.push(`  exposure ${e.sampler.exposure}`);
+  out.push(`  camera vertical lens ${engine.camera.fov.toFixed(2)} at ${engine.camera.position.toArray().map((v: number) => v.toFixed(3)).join(', ')}`);
+  return out;
+}
+
+describe('round 33 probe b', () => {
+  it('reads the camp lights in play and in the test view', () => {
+    const engine = new Engine(cfg as any, { seed: 1922, preset: 'escape.walk', mode: 'capture', tier: 'rough', scene: 'blockout' } as any);
+    const e = engine as any;
+    let gpuDraws = 0;
+    e.renderer = {
+      info: { autoReset: true, render: { calls: 0, triangles: 0 } },
+      shadowMap: { enabled: false },
+      domElement: { style: {} },
+      setSize: () => undefined,
+      setRenderTarget: () => undefined,
+      render: () => { gpuDraws += 1; },
+    };
+    e.sampler = { exposure: 1, setSize: () => undefined, draw: () => new Uint8Array(0) };
+    const scene = new BlockoutScene(1922, 'rough');
+    engine.blockout = scene as any;
+    engine.scene.background = new THREE.Color(0xdca56c);
+    engine.scene.add(scene.root);
+    engine.setTier('rough');
+    engine.setFormat(engine.format.width, engine.format.height, engine.format.fps);
+    engine.reset();
+    const lines: string[] = [];
+    lines.push('Round 33 probe b. Node, real handlers, no picture made. Camp lights and air as they stand on the scene.');
+    lines.push('');
+    lines.push('Ordinary play, after Engine.reset() (the state every walk starts from; nothing in the walk changes these):');
+    lines.push(...read(engine));
+    lines.push('');
+    lines.push("Approved test view, after Engine.setUnitTestView('keyroom.test') (the view compared with S07):");
+    engine.setUnitTestView('keyroom.test');
+    lines.push(...read(engine));
+    lines.push('');
+    lines.push('Ordinary play again, after Engine.reset():');
+    engine.reset();
+    lines.push(...read(engine));
+    lines.push('');
+    lines.push(`GPU draws: ${gpuDraws}`);
+    writeFileSync(process.env.PROBE_OUT!, lines.join('\n') + '\n');
+    expect(gpuDraws).toBe(0);
+  }, 240000);
+});

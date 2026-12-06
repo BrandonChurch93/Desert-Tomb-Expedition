@@ -1,0 +1,33 @@
+Round 33 probe b. Node, real handlers, no picture made. Camp lights and air as they stand on the scene.
+
+Ordinary play, after Engine.reset() (the state every walk starts from; nothing in the walk changes these):
+  camp_sunset_sun (DirectionalLight) intensity 2.6 colour #ffd299 visible true
+  camp_open_sky (HemisphereLight) intensity 1.05 colour #ffe4be visible true
+  escape_night_moon (DirectionalLight) intensity 0.85 colour #b8cceb visible false
+  key room point lights on: none
+  background plain colour #d6a674
+  fog Fog #dca56c near 58 far 215
+  exposure 1
+  camera vertical lens 43.00 at 0.000, 0.000, 0.000
+
+Approved test view, after Engine.setUnitTestView('keyroom.test') (the view compared with S07):
+  camp_sunset_sun (DirectionalLight) intensity 0.04 colour #ffd299 visible true
+  camp_open_sky (HemisphereLight) intensity 0.06 colour #ffe4be visible true
+  escape_night_moon (DirectionalLight) intensity 0.85 colour #b8cceb visible false
+  key room point lights on: none
+  background plain colour #d6a674
+  fog FogExp2 #07090f density 0.016
+  exposure 1.12
+  camera vertical lens 48.59 at -0.081, -1.973, -65.749
+
+Ordinary play again, after Engine.reset():
+  camp_sunset_sun (DirectionalLight) intensity 2.6 colour #ffd299 visible true
+  camp_open_sky (HemisphereLight) intensity 1.05 colour #ffe4be visible true
+  escape_night_moon (DirectionalLight) intensity 0.85 colour #b8cceb visible false
+  key room point lights on: none
+  background plain colour #d6a674
+  fog Fog #dca56c near 58 far 215
+  exposure 1
+  camera vertical lens 43.00 at -0.081, -1.973, -65.749
+
+GPU draws: 0

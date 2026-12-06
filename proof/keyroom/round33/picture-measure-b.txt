@@ -1,0 +1,10 @@
+Round 33, existing pictures only, nothing drawn on them. 8-bit luma (0.2126 R + 0.7152 G + 0.0722 B), whole frame.
+The round 18 fit picture was made in the test view (camp sun 0.04, camp sky 0.06, exposure 1.12, dark haze): see probe-test-view.txt.
+The round 21 pictures were made in ordinary play from another camera (close to the far wall torch): not a matched view of S07, listed only to show that.
+
+S07 (approved target)  2720x1530  sha256 4e7c0154122c232e3361e5a06c20de399add2f492cb4e5c5cf517011d827afcb
+  mean 75.7 / darkest 5% below 12.5 / darkest 10% below 20.0 / quarter below 38.6 / half below 66.8 / 90% below 140.5 / lower third mean 76.9
+round 18 fit, doorway camera, test view  2720x1530  sha256 9c75d6d0bc8f714a93855556c12c98c3efe3d3a529db010c3ae805504f5ae221
+  mean 71.9 / darkest 5% below 11.5 / darkest 10% below 18.5 / quarter below 33.2 / half below 58.6 / 90% below 149.3 / lower third mean 72.8
+round 21 trial 3d2a114a shut walk, ordinary play, other camera  2720x1530  sha256 0484a1625949923324484ae12c5ab1c009b62c77c997e3b7bb4f40bb362e9710
+  mean 73.4 / darkest 5% below 8.1 / darkest 10% below 14.3 / quarter below 31.1 / half below 68.3 / 90% below 136.8 / lower third mean 86.3
