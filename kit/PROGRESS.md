@@ -16,12 +16,12 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Status 170 originals accounted for. Check the bridge with only rib direction changed, scorpion against main, normal-speed mask reveal, actual grasp and live dust. Older blind comparisons, King 6 and pass F remain.
+  - (1) Check the bridge hub, scorpion on sloping sand, burial turn, tool grasp and live dust. Older blind comparisons, King 6 and pass F remain.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Status 171 due by 6:55 AM MT. Reports after the Dec 6, 6:25:59 AM MT tick belong to 171; send no second copy of Status 170’s originals.
+  - (11) Status 172 was due 7:23 AM MT from the 6:53:56 AM MT reading. Use later reports; do not repeat the 171 tick or delivery.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -588,18 +588,25 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
   - S09 Scorpion Encounter Reference (35ce112a9b181335); T-G Scorpion Shape Reference (0f91eebd1471e846); T-H Scorpion Detail Reference (12fc138c7d55be2b); T-D King Sheet DS K1 (53c19947bab9c748); S07 Key Room Reference (4e7c0154122c232e); S02 Tomb Front Reference (f33dfd62b5033e33); S01 Dig Camp Reference (a2afe43eee485e27); T-A Torch Sheet DS T1 (5a2ac249fc2d6068); T-B Pry Bar Sheet DS P1 (bb84647b2bf8ec40); S12 Escape Inside Reference (6733699eceacc212); S13 Falling Tomb Front Reference (19703bfc7b41b6e8); PREVIEW Preview 03 - Unified Nine-Area World Walk (7f1bad2652e10782).
   - 359 original records, 278 distinct ID/content pairs and blobs. All covered: 168 current acknowledgements (148 PNG, 20 MP4) and 110 other pairs acknowledged earlier. New numbers 3304–3457, thirteen references and Preview 03. Original and delivery ledger SHA-256: orig170.json `1b20c217a5927b8805e52a11d9cf5499ab3222ca6479c443df3ad5d7ce46719a`; status170-files.json `9a15ccfe4ce7fb98c9b90a66ff1b1395a995461a8d9bebd334a63402157d63d7`; acks-170.jsonl `00aeb4820fce0cd8a301d440b21f470b93f53aeba6bb2e56d3fac80735a674f1`.
 
+- Dec 6, 2026, 6:53:56 AM MT (Status 171). Blade Bridge: watch 3459 outward and 3460 returning. In 3464, the bronze ribs radiate from the hub instead of crossing it. Compare the earlier crossings 3472–3473; 3470 shows rejected hub mapping, not the selected change.
+  - Gallery: 3485 is the unchanged film view; 3486 is the playable sand trial, not an update to film or the hosted walk. In 3478, 3488 and 3491 the front-right sand edge still has an angular cut. The separate Look Pick and approved Gallery of Kings reference are targets, not build pictures.
+  - Hands: 3504 shows both tools picked up and carried; 3505 shows looking away. Compare main 3494–3495 and the failed flat folds 3496–3497. The torch cup remains dark. The folded sleeves are not installed.
+  - Burial: 3506 and 3508–3513 are film views of the reveal, not a live traversal. 3507 is an earlier look-away in camp. Recovered motion and later live burial evidence belong to Status 172.
+  - Other originals: 3514–3552 gallery walks and cheaper failures; 3553–3587 scorpion head and pincer; 3588–3592 first king’s fingers; 3593–3601 live gallery time; 3602–3621 bridge chains; 3622–3630 canyon; 3631 return doorway; 3632–3644 sleeves; 3645–3702 treasury jars and linen. These are comparison materials, not additional installations.
+  - Work in Progress 3458–3702, separate reference originals and Preview 03. The earlier full nine-area walk predates the bridge correction. The frozen delivery mapping and receipts cover this set together with earlier unchanged originals. No second upload, full render or deployment.
+
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 6, 2026, 6:25 AM MT
-- Quality hours: 31.76 used of 36, 4.24 left until review. The clock is running: the quality team is working. The graphics review is a checkpoint, not a deadline. Only Brandon can extend the review interval.
+Quality clock of Desert Tomb Expedition, Dec 6, 2026, 6:53 AM MT
+- Quality hours: 32.22 used of 36, 3.78 left until review. The clock is running: the quality team is working. The graphics review is a checkpoint, not a deadline. Only Brandon can extend the review interval.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 65.91 h.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 66.38 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 26.5 minutes to the quality clock and 26.5 minutes to the build time.
+- This tick added 27.9 minutes to the quality clock and 27.9 minutes to the build time.
 ```
 
 ## Phases
@@ -1098,7 +1105,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; about 7 MB free at 6:47 AM MT. Fetch main only. Preserve originals, notes, kept stills, Blender tools and unpushed work. No large local builds or King 7 bake.
+- The lead's disk: fetch main only. Preserve originals, tools, notes and unpushed work. No large local build or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1133,20 +1140,20 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder`: R58B: compare the lighter walking geometry with sand fitted against both near bases; keep the two parents, film and adjacent bay as controls. Limit 8:40 AM MT.
+- `/root/gallery_bay1_blender_builder`: R60B, angular cut at the first right base; compare both sides walking. Limit 9:23 AM MT.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
-- `/root/ruling_audit_and_gate_builder`: Hands R15: isolate the cuff correction from earlier pickup work. Check native desktop pickup, carry and a free turn against main. Limit 8:43 AM MT.
+- `/root/ruling_audit_and_gate_builder`: Hands R18, actual pickup, light, free turn, drop and repick. Limit 9:23 AM MT.
 - `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
-- `/root/treasury_unit_builder`: Treasury R15: refine the room against its approved reference at walking height. Check the neighbouring hall independently; leave pickup and shorter wall-light controls intact.
-- `/root/king2_mpfb_figure_builder`: Doorway R24: verify the stone visible during the return through the key room under the existing lights. Keep matched crossings and the earlier light diagnostics separate. Limit 8:30 AM MT.
-- `/root/king6_mpfb_figure_builder`: Canyon R3: check the inward seam and outward orange band in motion; keep court, camp, profile and wall-contact controls. Next report by 7:04, limit 8:12 AM MT.
-- `/root/king3_mpfb_figure_builder`: First king R31: separate the clay fingers around the rods on the same side during the walk. Hold the face, rods and gold finish fixed. Limit 8:43 AM MT.
-- `/root/gallery_architecture_builder`: R40A: check ordinary gallery flame and dust time, paused and resumed, separately from recording and escape. Dust artwork and any clock correction stay separate.
+- `/root/treasury_unit_builder`: Treasury R16, linen during the moving jar pass. Keep room and hall controls. Limit 9:23 AM MT.
+- `/root/king2_mpfb_figure_builder`: Key-room return under existing lights; check doorposts, hand and tool during the crossing. Limit 8:30 AM MT.
+- `/root/king6_mpfb_figure_builder`: Canyon R4, matched court views and keyboard passage in both directions. Next report 7:46 AM MT; limit 8:56 AM MT.
+- `/root/king3_mpfb_figure_builder`: First king, fingers and rods seen at walking height; hold face and finish fixed. Limit 8:43 AM MT.
+- `/root/gallery_architecture_builder`: R40A: check ordinary gallery effects and real-time autopilot separately from recording, reused-page captures and headset. Keep dust artwork separate.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
-- `/root/king8_mpfb_figure_builder`: Scorpion R39: check foot weight against main, with free turns on each flank and a look away and back. Keep pincer glare separate. Limit 8:42 AM MT.
-- `/root/king4_mpfb_figure_builder`: Burial R4 evidence return pending. Check the original and both film turns at normal speed, then the live player looking away. No second render.
-- `/root/escape_unit_builder`: Blade Bridge R3: compare changes on both crossings. Keep originals and failed trials; check the sunburst’s direction separately from its bronze finish and the chain.
+- `/root/king8_mpfb_figure_builder`: Scorpion R40, feet on the actual sloping sand; preserve free turns and both flanks. Limit 9:23 AM MT.
+- `/root/king4_mpfb_figure_builder`: Burial R6, jackals at the gallery threshold; check the player crossing and looking away. Limit 9:23 AM MT.
+- `/root/escape_unit_builder`: Bridge R5, notch at the hub during both crossings. Keep original bronze, rib direction and chain fixed. Limit 9:23 AM MT.
 
 ## Rounds
 
@@ -1201,6 +1208,7 @@ none
 - Dec 6, 2026: `45132084`, treasury wall torch and tests, to `main`. Remote head verified. Earlier omissions remain under open step 9.
 - Dec 6, 2026: `4a7719c4` on `main`, open-side film camera and moved-lid regression only. Remote verified. No change to the private playable copy. Previous status text: `de24d5d3`.
 - Dec 6, 2026: Status 169 text `6e0acc63` and subsequent picture-check record `a4468e49` reached main. Status 170 concerns trial pictures and reports only; no new graphics code or deployment.
+- Dec 6, 2026: Status 170 at `f6f4c38a` and final picture check at `a1322716` reached main. For 171, select only rib direction and its regression test from `agent/bridge-r3` (`0113c5a3`, proofs `8ee0ec4c`). No hub mapping, chain, material or deployment change.
 
 ## Session log
 
@@ -3162,6 +3170,40 @@ none
   - 6:47 AM MT: For Status 171 only: scorpion R39, hands R15 and first king R31 continue with the same builders. Canyon’s inward seam and outward band await motion checks. No report here establishes an installation.
   - 6:48 AM MT: compaction, the two-hundred-and-ninety-sixth; the picture check passed.
   - 6:49 AM MT: compaction, the two-hundred-and-ninety-seventh; the picture check passed.
+  - 6:52 AM MT: compaction, the two-hundred-and-ninety-eighth; the picture check passed.
+  - 6:53 AM MT: compaction, the two-hundred-and-ninety-ninth; the picture check passed. The reading began at call two; the retry ended after call one. Pictures were opened before a complete retry.
+  - 6:55 AM MT: compaction, the three-hundredth; the picture check passed. The reading began at call two; the separate retry stopped after Part A. It was not a complete three-call pass.
+  - 6:56 AM MT: compaction, the three-hundred-and-first; the picture check passed. Only calls two and three ran together. The later Part A read was isolated; the entry claiming a complete retry was wrong.
+  - 6:57 AM MT: compaction, the three-hundred-and-second; the picture check passed. Calls two and three ran; the later Part A read was isolated. The entry claiming a full retry at 6:58 was wrong.
+  - 6:58 AM MT: compaction, the three-hundred-and-third; the picture check passed. Calls two and three ran, followed later by an isolated Part A read. The earlier full-retry claim and fetch marked 302 were incorrect.
+  - 6:59 AM MT: compaction, the three-hundred-and-fourth; the picture check passed. Calls two and three ran; the later Part A read was isolated. The fetch recorded 303 and the 7:01 full-retry claim was wrong.
+  - 7:01 AM MT: compaction, the three-hundred-and-fifth; the picture check passed. Only calls two and three ran together. Backed up PROGRESS, corrected 303, wrongly credited 304, fetched as 304 and resupplied burial. The later Part A read stood alone.
+  - 7:02 AM MT: compaction, the three-hundred-and-sixth; the picture check passed. Only calls two and three ran together. Backed up PROGRESS, corrected 304, wrongly credited 305, fetched as 305. The later Part A read stood alone.
+  - 7:03 AM MT: compaction, the three-hundred-and-seventh; the picture check passed. Calls two and three ran together; corrected 305, incorrectly credited 306 and fetched as 306. The 7:04 Part A read stood alone.
+  - 7:05 AM MT: compaction, the three-hundred-and-eighth; the picture check passed. Calls two and three ran first; corrected 305–306, incorrectly credited 307 and fetched as 307. The retry stopped after calls one and two.
+  - 7:07 AM MT: compaction, the three-hundred-and-ninth; no fresh picture check. The old tail contained the previous pass. Corrected 307, wrongly credited 308, fetched as 308, supplied hands R17 and started transfer preparation. Later Part A stood alone.
+  - 7:08 AM MT: compaction, the three-hundred-and-tenth; the picture check passed. Calls two and three ran; corrected 307–308, wrongly credited 309 and fetched as 309. Polled the manifest and started transfer. Later Part A stood alone.
+  - 7:09 AM MT: compaction, the three-hundred-and-eleventh; the picture check passed. Calls two and three ran first; corrected 309, wrongly credited 310, fetched as 310 and checked transfers and workers. Later Part A stood alone.
+  - 7:10 AM MT: compaction, the three-hundred-and-twelfth; the picture check passed. Calls two and three ran first; corrected 310, wrongly credited 311 and fetched as 311. The later retry began before the cut; its remaining output arrived afterward.
+  - 7:13 AM MT: compaction, the three-hundred-and-thirteenth; the fresh picture check passed. Polled the previous retry first and fetched as 312. Then ran all three prescribed calls from Part A; the display truncated their combined output. No second tick.
+  - 7:14 AM MT: compaction, the three-hundred-and-fourteenth; the picture check passed. Log correction and fetch as 313 preceded the reading. All three calls then ran in order; the display truncated their combined output. No repeat clock tick.
+  - 7:16 AM MT: compaction, the three-hundred-and-fifteenth; the picture check passed. The log update, fetch as 314 and disk inspection preceded the three-call reading. All outputs were emitted; the combined display truncated the middle. No repeat tick.
+  - 7:18 AM MT: compaction, the three-hundred-and-sixteenth; the picture check passed. The 7:16 check belonged to 315. This check followed the 315 log and disk inspection; all three outputs were emitted in order. No repeat clock tick.
+  - 7:19 AM MT: compaction, the three-hundred-and-seventeenth; the picture check passed. Logging 316, fetching main, reclaiming duplicate blocks and restarting the transfer preceded the three calls. No repeat tick.
+  - 7:20 AM MT: compaction, the three-hundred-and-eighteenth; the picture check passed. The 317 log, fetch, filename restoration, transfer poll and brief checks preceded all three sequential calls. The display truncated their combined output. No repeat tick.
+  - Duplicate repeat-test frames: free space rose from 94,208 to 1,482,752 bytes, recovering 1,388,544 bytes. Restored all four run-again names as hardlinks to unchanged originals; the delivery-test movie was untouched.
+  - 7:22 AM MT: compaction, the three-hundred-and-nineteenth; the fresh picture check passed. The 318 log, fetch and final transfer poll preceded this reading. All three outputs were emitted in order; their combined display truncated the middle. No repeat tick.
+  - 7:24 AM MT: compaction, the three-hundred-and-twentieth; the picture check passed. All three calls ran in order. The 319 log, main fetch and six follow-up briefs were already complete. No second upload or clock tick.
+  - 7:25 AM MT: compaction, the three-hundred-and-twenty-first; the picture check passed. The 320 entry, fetch, receipt reconciliation and four worker checks preceded the three-call reading. No repeat tick.
+  - 7:27 AM MT: compaction, the three-hundred-and-twenty-second; the picture check passed. The 321 log and fetch, status preparation and burial proof lookup preceded the three calls. No repeat clock tick or upload.
+  - 7:28 AM MT: compaction, the three-hundred-and-twenty-third; the picture check passed. The 322 log, main fetch and status preparation preceded this reading. All three calls ran in order. No repeat clock tick or upload.
+  - 7:30 AM MT: compaction, the three-hundred-and-twenty-fourth; the picture check passed. The 323 log and fetch, status preparation and an unsuccessful edit preceded the three calls. No repeat tick or transfer.
+  - Status 171 uses the 6:53:56 AM MT reading: 32.22 hours used, 3.78 to graphics review. An out-of-space error interrupted the transfer; it resumed from existing receipts. No second tick or upload.
+  - The former bronze rib angle failed the endpoint test. With only direction corrected, all seven bridge tests passed. The hub, chains and bronze finish stayed unchanged.
+  - The 171 pictures and previous identical originals are accounted for. The late report explains the delay. Later evidence, including burial motion and live-player tests, belongs to Status 172.
+  - At 7:23 AM MT six existing builders received new rounds; four others continued. Keep graphics moving across the build. No new deployment, full render or sound call.
+  - 7:32 AM MT: compaction, the three-hundred-and-twenty-fifth; the picture check passed. The 324 log, main fetch, status edits and handoff preceded the reading. All three calls ran in order. No repeat tick or transfer.
+  - 7:34 AM MT: compaction, the three-hundred-and-twenty-sixth; the picture check passed. The 325 log, fetch, bridge test retries and staging preceded this reading. All three shell calls ran in order. No repeat tick or transfer.
 
 ## From planning (Dec 1, 2026)
 
