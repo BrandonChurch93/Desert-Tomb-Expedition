@@ -81,7 +81,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const group = new THREE.Group();
   // ROUND 22 DIAGNOSTIC (work branch agent/keyroom-diag-r22 only, never merged): what the page holds, read from the
   // key room's own group upward. Nothing is drawn or changed. Asked by out/work/keyroom_r22 tools through the page.
-  (globalThis as unknown as { __KR_DIAG__?: unknown }).__KR_DIAG__ = (pixels?: Array<[number, number]>, w = 128, h = 72) => {
+  (globalThis as unknown as { __KR_DIAG__?: unknown }).__KR_DIAG__ = (pixels?: Array<[number, number]>, w = 128, h = 72, eye?: { p: [number, number, number]; at: [number, number, number]; vfov: number }) => {
     let root: THREE.Object3D = group;
     while (root.parent) root = root.parent;
     const path = (o: THREE.Object3D): string => {
@@ -115,9 +115,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     mirrors.sort((a, b) => a.picture - b.picture);
     const picks: unknown[] = [];
     if (pixels && pixels.length) {
-      const cam = new THREE.PerspectiveCamera(61.84, w / h, 0.05, 400);
-      cam.position.set(0.0, -2.014, -71.277);
-      cam.lookAt(0.0, -0.918, -81.217);
+      const cam = new THREE.PerspectiveCamera(eye ? eye.vfov : 61.84, w / h, 0.05, 400);
+      cam.position.set(...(eye ? eye.p : ([0.0, -2.014, -71.277] as [number, number, number])));
+      cam.lookAt(...(eye ? eye.at : ([0.0, -0.918, -81.217] as [number, number, number])));
       cam.updateMatrixWorld(true);
       const ray = new THREE.Raycaster();
       for (const [x, y] of pixels) {
