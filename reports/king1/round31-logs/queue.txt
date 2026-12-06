@@ -1,0 +1,11 @@
+WHclay out/work/king1/shape31/WH/king_left1.glb out/work/king1/clay_maps walk,close,front
+WH2zmclay out/work/king1/shape31/WH2zm/king_left1.glb out/work/king1/clay_maps walk,close,front
+WclayP out/work/king1/shape28/W/king_left1.glb out/work/king1/clay_maps pass18
+WH3bclay out/work/king1/shape31/WH3b/king_left1.glb out/work/king1/clay_maps walk,close,front
+WH3bclayP out/work/king1/shape31/WH3b/king_left1.glb out/work/king1/clay_maps pass18
+WH3bM2 out/work/king1/shape31/WH3bM2/king_left1.glb out/work/king1/maps30/M2_205 walk,front
+WH3bclayP out/work/king1/shape31/WH3b/king_left1.glb out/work/king1/clay_maps pass18
+WH3eclay out/work/king1/shape31/WH3e/king_left1.glb out/work/king1/clay_maps walk,close,front
+WH3eclayP out/work/king1/shape31/WH3e/king_left1.glb out/work/king1/clay_maps pass18
+WH3eM2 out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps30/M2_205 walk,front
+END
