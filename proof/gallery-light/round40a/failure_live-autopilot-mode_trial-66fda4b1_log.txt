@@ -1,0 +1,30 @@
+trial-66fda4b1-autopilot ready after s 3.3 ?mode=autopilot&tier=rough&scene=blockout&view=gallery.look
+trial-66fda4b1-autopilot settled after s 42.5 programs 124
+trial-66fda4b1-autopilot idle     real   0.0 tick 151 z 54.47 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot idle     real   4.1 tick 167 z 54.19 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot idle     real   5.1 tick 171 z 54.12 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot idle     real   6.1 tick 175 z 54.05 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot idle     real   7.2 tick 179 z 53.98 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot idle     real  11.8 tick 195 z 53.70 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot idle     real  12.8 tick 199 z 53.63 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot idle     real  13.8 tick 203 z 53.56 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot idle     real  14.8 tick 207 z 53.49 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot keysW    real  19.2 tick 227 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot keysW    real  20.2 tick 231 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot keysW    real  21.2 tick 235 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot keysW    real  22.2 tick 239 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot idle2    real  26.6 tick 251 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot idle2    real  27.6 tick 259 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot prefreeze real  27.6 tick 259 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot held     real  36.3 tick 275 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot held     real  37.3 tick 275 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot animation frames withheld for 6 s and more (as a hidden tab); callbacks kept and released: 1
+trial-66fda4b1-autopilot resumed  real  37.4 tick 279 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot resumed  real  41.5 tick 294 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot resumed  real  42.5 tick 294 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot resumed  real  43.5 tick 302 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot resumed  real  48.0 tick 318 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot resumed  real  49.0 tick 322 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot resumed  real  50.0 tick 326 z 53.29 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+trial-66fda4b1-autopilot console lines of concern 0 []
+LIVE_DONE trial-66fda4b1-autopilot 2026-12-06T14:31:01.866Z

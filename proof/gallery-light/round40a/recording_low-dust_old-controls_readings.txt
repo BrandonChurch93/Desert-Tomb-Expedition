@@ -1,0 +1,6 @@
+OLD pair, frozen: dust-visible main-bc11f3d0 - hidden hid-3deaafe9: frames 108; px differing min 0 median 3198 max 35937; identical frames 3; lower-half L* difference median +0.173 max +1.966
+TODAY, clock fed: main-4a7719c4 - sand stream hidden (the old control's definition): frames 54; px differing min 0 median 1647 max 20475; identical frames 14; lower-half L* difference median +0.079 max +1.021
+TODAY, clock fed: main-4a7719c4 - all low dust hidden: frames 108; px differing min 584 median 6353 max 35022; identical frames 0; lower-half L* difference median +0.491 max +2.120
+today main-4a7719c4 (clock fed) - old dust-visible main-bc11f3d0 (frozen): frames 108; px differing min 0 median 10579 max 24404; identical frames 1; lower-half L* difference median -0.055 max +0.923
+today sand stream hidden (clock fed) - old hidden hid-3deaafe9 (frozen): frames 54; px differing min 985 median 11944 max 44464; identical frames 0; lower-half L* difference median +0.080 max +1.800
+index 0 (time 0): today main == old dust-visible: True | today stream-hidden == old hidden: False px 985

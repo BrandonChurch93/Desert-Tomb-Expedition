@@ -1,0 +1,30 @@
+main-4a7719c4-own-eye ready after s 3.4 ?mode=live&tier=rough&scene=blockout
+main-4a7719c4-own-eye settled after s 29.0 programs 100
+main-4a7719c4-own-eye idle     real   0.0 tick 148 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye idle     real   1.4 tick 180 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye idle     real   2.4 tick 204 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye idle     real   3.4 tick 220 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye idle     real   4.4 tick 244 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye idle     real   6.0 tick 280 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye idle     real   7.0 tick 301 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye idle     real   8.0 tick 325 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye idle     real   9.0 tick 349 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye keysW    real  10.6 tick 381 z 54.93 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye keysW    real  11.6 tick 401 z 54.85 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye keysW    real  12.6 tick 413 z 54.80 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye keysW    real  13.6 tick 441 z 54.69 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye idle2    real  15.3 tick 478 z 54.64 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye idle2    real  16.3 tick 498 z 54.64 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye prefreeze real  16.3 tick 498 z 54.64 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye held     real  21.7 tick 514 z 54.64 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye held     real  22.7 tick 514 z 54.64 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye animation frames withheld for 6 s and more (as a hidden tab); callbacks kept and released: 1
+main-4a7719c4-own-eye resumed  real  22.8 tick 518 z 54.64 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye resumed  real  24.5 tick 551 z 54.64 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye resumed  real  25.5 tick 571 z 54.64 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye resumed  real  26.5 tick 596 z 54.64 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye resumed  real  28.3 tick 632 z 54.64 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye resumed  real  29.3 tick 657 z 54.64 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye resumed  real  30.3 tick 677 z 54.64 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 7 moving 0
+main-4a7719c4-own-eye console lines of concern 0 []
+LIVE_DONE main-4a7719c4-own-eye 2026-12-06T14:34:23.738Z

@@ -1,0 +1,30 @@
+trial-66fda4b1-own-eye ready after s 3.4 ?mode=live&tier=rough&scene=blockout
+trial-66fda4b1-own-eye settled after s 27.9 programs 100
+trial-66fda4b1-own-eye idle     real   0.0 tick 155 z 55.01 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye idle     real   1.6 tick 187 z 55.01 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye idle     real   2.6 tick 211 z 55.01 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye idle     real   3.6 tick 235 z 55.01 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye idle     real   4.6 tick 259 z 55.01 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye idle     real   6.2 tick 295 z 55.01 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye idle     real   7.3 tick 315 z 55.01 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye idle     real   8.3 tick 339 z 55.01 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye idle     real   9.3 tick 359 z 55.01 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye keysW    real  10.9 tick 391 z 54.93 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye keysW    real  11.9 tick 411 z 54.85 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye keysW    real  12.9 tick 431 z 54.77 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye keysW    real  13.9 tick 455 z 54.67 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye idle2    real  15.3 tick 487 z 54.62 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye idle2    real  16.3 tick 508 z 54.62 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye prefreeze real  16.3 tick 512 z 54.62 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye held     real  22.0 tick 529 z 54.62 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye held     real  23.0 tick 529 z 54.62 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye animation frames withheld for 6 s and more (as a hidden tab); callbacks kept and released: 1
+trial-66fda4b1-own-eye resumed  real  23.1 tick 533 z 54.62 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye resumed  real  24.6 tick 563 z 54.62 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye resumed  real  25.6 tick 583 z 54.62 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye resumed  real  26.6 tick 611 z 54.62 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye resumed  real  28.2 tick 648 z 54.62 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye resumed  real  29.2 tick 672 z 54.62 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye resumed  real  30.2 tick 701 z 54.62 | gallery time uniforms: 1 programs; last values 0.133 ; uploads max 2 | all time uniforms 7 moving 5
+trial-66fda4b1-own-eye console lines of concern 0 []
+LIVE_DONE trial-66fda4b1-own-eye 2026-12-06T14:32:41.618Z

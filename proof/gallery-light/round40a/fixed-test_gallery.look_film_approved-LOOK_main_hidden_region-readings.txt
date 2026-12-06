@@ -1,0 +1,15 @@
+approved_LOOK_scaled_1360x765.png
+   flags near     mean L*  33.50   fine detail  3.40
+   flags by heap  mean L*  53.07   fine detail  3.31
+   right low      mean L*  29.23   fine detail  7.67
+   left low       mean L*  51.22   fine detail  1.05
+fixed-test_gallery.look_main-4a7719c4_film_1360x765.png
+   flags near     mean L*  43.90   fine detail  2.59
+   flags by heap  mean L*  63.76   fine detail  6.57
+   right low      mean L*  43.40   fine detail  4.10
+   left low       mean L*  44.63   fine detail  4.74
+fixed-test_gallery.look_hid-all-4a7719c4_film_1360x765.png
+   flags near     mean L*  43.88   fine detail  2.59
+   flags by heap  mean L*  62.14   fine detail  7.23
+   right low      mean L*  34.82   fine detail  4.91
+   left low       mean L*  37.22   fine detail  5.64

@@ -1,0 +1,8 @@
+['clip', 'main-4a7719c4', 'fixed-test_gallery.look_main-4a7719c4_film_1360x765.png'] vs ['hid-all-4a7719c4', 'fixed-test_gallery.look_hid-all-4a7719c4_film_1360x765.png']
+  flags near       control  43.88  trial  43.90  diff +0.02
+  flags by heap    control  62.14  trial  63.76  diff +1.62
+  right low        control  34.82  trial  43.40  diff +8.59
+  left low         control  37.22  trial  44.63  diff +7.41
+  far pillars air  control   1.01  trial   3.45  diff +2.43
+  over heap        control   0.84  trial   6.83  diff +6.00
+  px by 8+ (of 1360x765): 20332  brighter 20332  darker 0  L* added (thousands) 232.9  taken 0.0  largest step up 53.7  down -0.2
