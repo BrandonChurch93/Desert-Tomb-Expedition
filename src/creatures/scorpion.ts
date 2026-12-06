@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import showcaseConfig from '../../config/showcase.json';
+import { ScorpionGroundIndex, type ScorpionGroundIndexStats } from './scorpionGroundIndex';
 import { hashInts, hashString, SeededRandom, smoothNoise } from '../core/random';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, SCORPION_TRIGGER_Z } from '../scenes/mechanisms';
 import {
@@ -318,6 +319,17 @@ export class ScorpionRig {
   private readonly tmpV2 = new THREE.Vector3();
   private readonly tmpV3 = new THREE.Vector3();
 
+  // Exact spatial triangle ground sampler (gallery arch_floor + instanced arch_sand) & curved-sole cache
+  private groundSampler: ((x: number, z: number) => number) | null = null;
+  private groundIndex: ScorpionGroundIndex | null = null;
+  private groundGridParent: THREE.Object3D | null = null;
+  private groundGridParentChildCount = -1;
+  private groundGridKey = '';
+  private groundGridMeshNames: string[] = [];
+  private groundGridBuildCount = 0;
+  private tibiaSoleGeoRef: THREE.BufferGeometry | null = null;
+  private tibiaSolePoints: Array<readonly [number, number, number]> = [];
+
   constructor(seed: number = showcaseConfig.seed, tickHz: number = showcaseConfig.clock.tickHz) {
     this.seed = seed >>> 0;
     this.tickHz = tickHz;
@@ -468,6 +480,7 @@ export class ScorpionRig {
     // Shared procedural leg geometries across all 8 legs to keep memory tight while each leg articulates independently.
     const sharedFemurGeo = buildLegFemurGeometry(SCORPION_FEMUR_LENGTH_M);
     const sharedTibiaGeo = buildLegTibiaGeometry(SCORPION_TIBIA_LENGTH_M);
+    sharedTibiaGeo.userData.proceduralStandIn = true;
     this.disposables.push(sharedFemurGeo, sharedTibiaGeo);
 
     const hipZ = [0.76, 0.32, -0.14, -0.60];
@@ -949,7 +962,175 @@ export class ScorpionRig {
     );
     this.bodyGroup.position.set(this.posX, bodyY, this.posZ);
     this.bodyGroup.rotation.set(this.bodyPitch, this.yawRad, this.bodyRoll, 'YXZ');
+    const floorFx = this.root.getObjectByName('scorpion_foot_dust_fx');
+    if (floorFx) {
+      floorFx.position.set(this.posX, GALLERY_FLOOR_Y, this.posZ);
+      floorFx.rotation.set(0, this.yawRad, 0);
+    }
     this.bodyGroup.updateMatrixWorld(true);
+  }
+
+  /** Optional external ground height sampler override (world XZ -> world Y). */
+  setGroundSampler(fn: ((x: number, z: number) => number) | null): void {
+    this.groundSampler = fn;
+  }
+
+  /** Read-only status of the lazy spatial triangle ground index. */
+  getGroundGridStatus(): {
+    active: boolean;
+    meshNames: string[];
+    buildCount: number;
+    key: string;
+    stats: ScorpionGroundIndexStats | null;
+  } {
+    this.ensureGroundGrid();
+    return {
+      active: this.groundIndex !== null,
+      meshNames: [...this.groundGridMeshNames],
+      buildCount: this.groundGridBuildCount,
+      key: this.groundGridKey,
+      stats: this.groundIndex ? this.groundIndex.stats : null,
+    };
+  }
+
+  /** Public read-only query of the runtime foot-height sampler at world (x, z). */
+  sampleRuntimeGroundY(x: number, z: number): number {
+    return this.sampleGroundY(x, z);
+  }
+
+  /** Public read-only per-leg stance/swing & ground state for independent foot audits. */
+  getLegFootStates(): Array<{
+    id: string;
+    inSwing: boolean;
+    swingU: number;
+    plantedWorld: [number, number, number];
+    groundY: number;
+    liftM: number;
+    jointPastLimitDeg: number;
+  }> {
+    return this.legs.map((leg) => {
+      const groundY = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
+      return {
+        id: leg.id,
+        inSwing: leg.inSwing,
+        swingU: leg.inSwing ? clamp(leg.swingElapsedS / Math.max(1e-4, leg.swingDurationS), 0, 1) : 0,
+        plantedWorld: [leg.plantedWorld.x, leg.plantedWorld.y, leg.plantedWorld.z],
+        groundY,
+        liftM: Math.max(0, leg.plantedWorld.y - groundY),
+        jointPastLimitDeg: leg.jointPastLimitDeg,
+      };
+    });
+  }
+
+  private ensureGroundGrid(): void {
+    if (this.groundSampler) return;
+    const directParent = this.root.parent;
+    if (!directParent) {
+      if (this.groundIndex !== null || this.groundGridKey !== '') {
+        this.groundIndex = null;
+        this.groundGridParent = null;
+        this.groundGridParentChildCount = -1;
+        this.groundGridKey = '';
+        this.groundGridMeshNames = [];
+      }
+      return;
+    }
+    let parent: THREE.Object3D = directParent;
+    while (parent.parent) {
+      parent = parent.parent;
+    }
+    const childCount = parent.children.length;
+    if (
+      this.groundGridParent === parent &&
+      this.groundGridParentChildCount === childCount &&
+      this.groundIndex !== null &&
+      this.groundGridMeshNames.length >= 2
+    ) {
+      return;
+    }
+    this.groundGridParent = parent;
+    this.groundGridParentChildCount = childCount;
+
+    const groundMeshes: THREE.Mesh[] = [];
+    parent.traverse((obj) => {
+      if (obj instanceof THREE.Mesh && (obj.name === 'arch_sand' || obj.name === 'arch_floor')) {
+        groundMeshes.push(obj);
+      }
+    });
+    if (groundMeshes.length === 0) {
+      this.groundIndex = null;
+      this.groundGridKey = '';
+      this.groundGridMeshNames = [];
+      return;
+    }
+    const key = `${parent.uuid}|${groundMeshes.map((m) => `${m.name}:${m.uuid}`).sort().join(',')}`;
+    if (key === this.groundGridKey && this.groundIndex !== null) {
+      return;
+    }
+    parent.updateMatrixWorld(true);
+    this.groundIndex = ScorpionGroundIndex.buildFromMeshes(groundMeshes, 0.5);
+    this.groundGridKey = key;
+    this.groundGridMeshNames = groundMeshes.map((m) => m.name).sort();
+    this.groundGridBuildCount += 1;
+  }
+
+  private sampleGroundY(x: number, z: number): number {
+    if (this.groundSampler) {
+      return clamp(this.groundSampler(x, z), GALLERY_FLOOR_Y, GALLERY_FLOOR_Y + 0.80);
+    }
+    this.ensureGroundGrid();
+    const idx = this.groundIndex;
+    if (!idx) return GALLERY_FLOOR_Y;
+    return clamp(idx.sampleY(x, z, GALLERY_FLOOR_Y), GALLERY_FLOOR_Y, GALLERY_FLOOR_Y + 0.80);
+  }
+
+  /**
+   * Extract unique distal curved-sole vertices from the active Blender tibia mesh
+   * (dynamic threshold `maxX - 0.017 m`, compatible with both 1.30 m main and 1.8788 m refined tibias;
+   * skips procedural stand-in geometry tagged `proceduralStandIn = true`).
+   */
+  private refreshTibiaSolePoints(): void {
+    const firstLeg = this.legs[0];
+    if (!firstLeg) return;
+    let tibiaMesh: THREE.Mesh | null = null;
+    for (const child of firstLeg.tibiaGroup.children) {
+      if (child instanceof THREE.Mesh) {
+        tibiaMesh = child;
+        break;
+      }
+    }
+    if (!tibiaMesh) return;
+    const geo = tibiaMesh.geometry;
+    if (geo === this.tibiaSoleGeoRef) return;
+    this.tibiaSoleGeoRef = geo;
+    if (geo.userData?.proceduralStandIn) {
+      this.tibiaSolePoints = [];
+      return;
+    }
+    const pos = geo.getAttribute('position');
+    if (!pos || pos.count === 0) {
+      this.tibiaSolePoints = [];
+      return;
+    }
+    let maxX = -Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      const lx = pos.getX(i);
+      if (lx > maxX) maxX = lx;
+    }
+    const soleMinX = maxX - 0.017;
+    const seen = new Set<string>();
+    const pts: Array<readonly [number, number, number]> = [];
+    for (let i = 0; i < pos.count; i++) {
+      const lx = pos.getX(i);
+      if (lx < soleMinX) continue;
+      const ly = pos.getY(i);
+      const lz = pos.getZ(i);
+      const key = `${Math.round(lx * 10000)},${Math.round(ly * 10000)},${Math.round(lz * 10000)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      pts.push([lx, ly, lz]);
+    }
+    this.tibiaSolePoints = pts;
   }
 
   private computeIdealFootWorld(
@@ -964,7 +1145,7 @@ export class ScorpionRig {
     const lz = leg.restFootOffsetLocal.z;
     const wx = this.posX + lx * cosY + lz * sinY + leadX;
     const wz = this.posZ - lx * sinY + lz * cosY + leadZ;
-    out.set(wx, GALLERY_FLOOR_Y, wz);
+    out.set(wx, this.sampleGroundY(wx, wz), wz);
     return out;
   }
 
@@ -989,18 +1170,20 @@ export class ScorpionRig {
         const u = clamp(leg.swingElapsedS / leg.swingDurationS, 0, 1);
         const smooth = u * u * (3 - 2 * u);
         leg.plantedWorld.lerpVectors(leg.swingStartWorld, leg.swingEndWorld, smooth);
+        const groundY = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
         const lift = Math.sin(Math.PI * u) * 0.24;
-        leg.plantedWorld.y = GALLERY_FLOOR_Y + lift;
+        leg.plantedWorld.y = Math.max(groundY, leg.plantedWorld.y) + lift;
 
         if (u >= 1) {
           leg.plantedWorld.copy(leg.swingEndWorld);
-          leg.plantedWorld.y = GALLERY_FLOOR_Y;
+          leg.plantedWorld.y = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
           leg.inSwing = false;
           leg.swingElapsedS = 0;
           leg.replantCooldownS = 0.08;
         }
       } else {
-        // Stance leg: NEVER move plantedWorld while in stance (0.000 mm slide!).
+        // Stance leg: NEVER move plantedWorld XZ while in stance (0.000 mm slide!).
+        leg.plantedWorld.y = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
         const ideal = this.computeIdealFootWorld(leg, this.velX * leadTime, this.velZ * leadTime, this.tmpV1);
         const errXZ = Math.hypot(ideal.x - leg.plantedWorld.x, ideal.z - leg.plantedWorld.z);
         const otherGroup = (1 - leg.gaitGroup) as 0 | 1;
@@ -1022,11 +1205,13 @@ export class ScorpionRig {
           leg.swingElapsedS = 0;
           leg.swingDurationS = wantIdleReplant ? 0.20 : 0.15 + (leg.phaseOffsetTicks % 3) * 0.012;
           leg.swingStartWorld.copy(leg.plantedWorld);
-          leg.swingStartWorld.y = GALLERY_FLOOR_Y;
+          leg.swingStartWorld.y = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
           if (wantIdleReplant) {
             const jitterX = smoothNoise(this.seed, this.streamId, 20 + leg.index, this.elapsedSeconds) * 0.05;
             const jitterZ = smoothNoise(this.seed, this.streamId, 30 + leg.index, this.elapsedSeconds) * 0.05;
-            leg.swingEndWorld.set(ideal.x + jitterX, GALLERY_FLOOR_Y, ideal.z + jitterZ);
+            const ex = ideal.x + jitterX;
+            const ez = ideal.z + jitterZ;
+            leg.swingEndWorld.set(ex, this.sampleGroundY(ex, ez), ez);
           } else {
             leg.swingEndWorld.copy(ideal);
           }
@@ -1038,7 +1223,8 @@ export class ScorpionRig {
 
   /**
    * Analytic 2-bone IK in bodyGroup's local frame.
-   * Places footTip at the exact local transform of `leg.plantedWorld` with knee arching upward.
+   * Places the actual curved sole of `scorpion_leg_tibia_mesh` tangent to stone & steep sand
+   * along world Y (0.000 mm XZ slide, 0.000 mm step jump), then updates depth-tested contact shadows.
    */
   private solveAllLegsIK(): void {
     const L1 = SCORPION_FEMUR_LENGTH_M;
@@ -1046,14 +1232,12 @@ export class ScorpionRig {
     const minDist = Math.abs(L1 - L2) + 0.04;
     const maxDist = L1 + L2 - 0.02;
 
-    for (const leg of this.legs) {
-      const footLocal = this.tmpV2.copy(leg.plantedWorld);
-      this.bodyGroup.worldToLocal(footLocal);
+    this.refreshTibiaSolePoints();
+    const solePts = this.tibiaSolePoints;
+    const hasSolePts = solePts.length > 0;
+    const bm = this.bodyGroup.matrixWorld.elements;
 
-      const dx = footLocal.x - leg.hipLocal.x;
-      const dy = footLocal.y - leg.hipLocal.y;
-      const dz = footLocal.z - leg.hipLocal.z;
-
+    const solveTwoBone = (dx: number, dy: number, dz: number) => {
       const r = Math.hypot(dx, dz);
       const rawDist = Math.hypot(r, dy);
       const dist = clamp(rawDist, minDist, maxDist);
@@ -1078,14 +1262,133 @@ export class ScorpionRig {
         Math.abs(rawFemurPitch - femurPitch) +
         Math.abs(rawKneePitch - kneePitch);
 
-      leg.coxaYawRad = coxaYaw;
-      leg.femurPitchRad = femurPitch;
-      leg.kneePitchRad = kneePitch;
-      leg.jointPastLimitDeg = (pastRad * 180) / Math.PI;
+      return { coxaYaw, femurPitch, kneePitch, pastRad };
+    };
 
-      leg.coxaGroup.rotation.set(0, coxaYaw, 0);
-      leg.femurGroup.rotation.set(0, 0, femurPitch);
-      leg.tibiaGroup.rotation.set(0, 0, kneePitch);
+    for (const leg of this.legs) {
+      const footLocal = this.tmpV2.copy(leg.plantedWorld);
+      this.bodyGroup.worldToLocal(footLocal);
+
+      let solved = solveTwoBone(
+        footLocal.x - leg.hipLocal.x,
+        footLocal.y - leg.hipLocal.y,
+        footLocal.z - leg.hipLocal.z,
+      );
+
+      const groundYCenter = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
+      const liftM = Math.max(0, leg.plantedWorld.y - groundYCenter);
+      const soleWeight = clamp(1 - liftM / 0.05, 0, 1);
+
+      if (hasSolePts && soleWeight > 0) {
+        const cy = Math.cos(solved.coxaYaw);
+        const sy = Math.sin(solved.coxaYaw);
+        const cf = Math.cos(solved.femurPitch);
+        const sf = Math.sin(solved.femurPitch);
+        const fk = solved.femurPitch + solved.kneePitch;
+        const cfk = Math.cos(fk);
+        const sfk = Math.sin(fk);
+        const hx = leg.hipLocal.x;
+        const hy = leg.hipLocal.y;
+        const hz = leg.hipLocal.z;
+        const kx = L1 * cf;
+        const ky = L1 * sf;
+
+        let minClearance = Infinity;
+        for (let i = 0; i < solePts.length; i++) {
+          const pt = solePts[i];
+          const lx = pt[0];
+          const ly = pt[1];
+          const lz = pt[2];
+
+          const fx = kx + lx * cfk - ly * sfk;
+          const fy = ky + lx * sfk + ly * cfk;
+          const fz = lz;
+
+          const bx = hx + fx * cy + fz * sy;
+          const by = hy + fy;
+          const bz = hz - fx * sy + fz * cy;
+
+          const wx = bm[0] * bx + bm[4] * by + bm[8] * bz + bm[12];
+          const wy = bm[1] * bx + bm[5] * by + bm[9] * bz + bm[13];
+          const wz = bm[2] * bx + bm[6] * by + bm[10] * bz + bm[14];
+
+          const clearance = wy - this.sampleGroundY(wx, wz);
+          if (clearance < minClearance) minClearance = clearance;
+        }
+
+        if (Number.isFinite(minClearance) && Math.abs(minClearance) > 0.00005) {
+          const shiftWorldY = clamp(-minClearance * soleWeight, -0.075, 0.075);
+          footLocal.set(leg.plantedWorld.x, leg.plantedWorld.y + shiftWorldY, leg.plantedWorld.z);
+          this.bodyGroup.worldToLocal(footLocal);
+          solved = solveTwoBone(
+            footLocal.x - leg.hipLocal.x,
+            footLocal.y - leg.hipLocal.y,
+            footLocal.z - leg.hipLocal.z,
+          );
+        }
+      }
+
+      leg.coxaYawRad = solved.coxaYaw;
+      leg.femurPitchRad = solved.femurPitch;
+      leg.kneePitchRad = solved.kneePitch;
+      leg.jointPastLimitDeg = (solved.pastRad * 180) / Math.PI;
+
+      leg.coxaGroup.rotation.set(0, solved.coxaYaw, 0);
+      leg.femurGroup.rotation.set(0, 0, solved.femurPitch);
+      leg.tibiaGroup.rotation.set(0, 0, solved.kneePitch);
+    }
+
+    const floorFx = this.root.getObjectByName('scorpion_foot_dust_fx');
+    const updater = floorFx?.userData?.updateFootShadows as
+      | ((
+          feet: ReadonlyArray<readonly [number, number]>,
+          timeSec?: number,
+          footKickBoosts?: ReadonlyArray<number>,
+          footLifts?: ReadonlyArray<number>,
+          footGroundOffsets?: ReadonlyArray<number>,
+          sampleGroundOffsetAtLocalXZ?: (lx: number, lz: number) => number,
+        ) => void)
+      | undefined;
+    if (updater) {
+      const cosY = Math.cos(this.yawRad);
+      const sinY = Math.sin(this.yawRad);
+      const feetLocal: Array<[number, number]> = [];
+      const kickBoosts: number[] = [];
+      const footLifts: number[] = [];
+      const footGroundOffsets: number[] = [];
+      const movingAction =
+        this.action === 'walk' ||
+        this.action === 'emerge' ||
+        this.action === 'back_away' ||
+        this.action === 'strike' ||
+        this.action === 'flinch';
+      for (const leg of this.legs) {
+        const dx = leg.plantedWorld.x - this.posX;
+        const dz = leg.plantedWorld.z - this.posZ;
+        const lx = dx * cosY - dz * sinY;
+        const lz = dx * sinY + dz * cosY;
+        feetLocal.push([lx, lz]);
+        const groundY = this.sampleGroundY(leg.plantedWorld.x, leg.plantedWorld.z);
+        footLifts.push(Math.max(0, leg.plantedWorld.y - groundY));
+        footGroundOffsets.push(Math.max(0, groundY - GALLERY_FLOOR_Y));
+        let dustBoost = 0;
+        if (leg.inSwing) {
+          const p = Math.max(0, Math.min(1, leg.swingElapsedS / Math.max(0.01, leg.swingDurationS)));
+          dustBoost = 0.35 + 0.65 * Math.sin(p * Math.PI);
+        } else if (leg.replantCooldownS > 0) {
+          dustBoost = Math.max(0, Math.min(1, leg.replantCooldownS / 0.25)) * 0.85;
+        } else if (movingAction && this.action === 'strike') {
+          const brace = Math.sin(Math.min(1, this.actionElapsedS / 0.45) * Math.PI);
+          dustBoost = Math.max(0, brace) * 0.35;
+        }
+        kickBoosts.push(dustBoost);
+      }
+      const sampleLocalGroundOffset = (lx: number, lz: number): number => {
+        const wx = this.posX + lx * cosY + lz * sinY;
+        const wz = this.posZ - lx * sinY + lz * cosY;
+        return Math.max(0, this.sampleGroundY(wx, wz) - GALLERY_FLOOR_Y);
+      };
+      updater(feetLocal, this.elapsedSeconds, kickBoosts, footLifts, footGroundOffsets, sampleLocalGroundOffset);
     }
   }
 
