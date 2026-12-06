@@ -1,0 +1,193 @@
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import {
+  CAMP_GROUND_COURT_VEIL,
+  CAMP_GROUND_COURT_VEIL_MESH,
+  VEIL_FULL_TO,
+  VEIL_LAST_Z,
+  VEIL_NONE_FROM,
+  VEIL_PALE_TONE,
+  buildCourtVeilGeometry,
+  buildCourtVeilMesh,
+  veilPaleness,
+  veilRimCover,
+  veilTone,
+} from './groundVeil';
+
+// stand-ins for the front unit's floor, made by its own rule: boxes 0.3 m thick whose tops are at y -1.2; the court
+// slab 7 by 22 m in 8 by 16, its inner top points moved a little; the bent slab 2.5 by 9.6 m turned 35 degrees
+function courtSlab(): THREE.Mesh {
+  const g = new THREE.BoxGeometry(7, 0.3, 22, 8, 1, 16);
+  const p = g.getAttribute('position');
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i);
+    const z = p.getZ(i);
+    if (p.getY(i) > 0 && Math.abs(x) < 3.2 && Math.abs(z) < 10.6) {
+      p.setY(i, p.getY(i) + Math.sin(z * 0.85 + 0.4) * 0.035 + Math.cos(x * 1.1 + z * 0.4 + 1.9) * 0.02);
+    }
+  }
+  g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xe3b17e, roughness: 0.9 }));
+  mesh.position.set(0, -1.35, 11);
+  mesh.name = 'floor_stand_in';
+  return mesh;
+}
+function bentSlab(): THREE.Mesh {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.3, 9.6, 4, 1, 8), new THREE.MeshStandardMaterial());
+  mesh.position.set(2.065, -1.35, 24.949);
+  mesh.rotation.y = (35 * Math.PI) / 180;
+  return mesh;
+}
+
+/** The stand-in slab's top at a place, from its own upward triangles. */
+function topHeight(floor: THREE.Mesh, x: number, z: number): number | null {
+  const pos = floor.geometry.getAttribute('position');
+  const idx = floor.geometry.getIndex()!;
+  floor.updateMatrixWorld(true);
+  const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let t = 0; t < idx.count / 3; t++) {
+    for (let c = 0; c < 3; c++) v[c].fromBufferAttribute(pos, idx.getX(t * 3 + c)).applyMatrix4(floor.matrixWorld);
+    if (Math.min(v[0].y, v[1].y, v[2].y) < -1.3) continue;
+    const d = (v[1].z - v[2].z) * (v[0].x - v[2].x) + (v[2].x - v[1].x) * (v[0].z - v[2].z);
+    if (Math.abs(d) < 1e-12) continue;
+    const a = ((v[1].z - v[2].z) * (x - v[2].x) + (v[2].x - v[1].x) * (z - v[2].z)) / d;
+    const b = ((v[2].z - v[0].z) * (x - v[2].x) + (v[0].x - v[2].x) * (z - v[2].z)) / d;
+    const c = 1 - a - b;
+    if (a < -1e-6 || b < -1e-6 || c < -1e-6) continue;
+    return a * v[0].y + b * v[1].y + c * v[2].y;
+  }
+  return null;
+}
+
+describe('camp ground round 5: the court floor between the drifts (trial)', () => {
+  it('is a trial strength between off and the whole way', () => {
+    expect(CAMP_GROUND_COURT_VEIL).toBeGreaterThanOrEqual(0);
+    expect(CAMP_GROUND_COURT_VEIL).toBeLessThanOrEqual(1);
+  });
+
+  it('lies on the floor’s own top, point for point, and nowhere else', () => {
+    const floor = courtSlab();
+    const g = buildCourtVeilGeometry(floor, 1);
+    const pos = g.getAttribute('position');
+    expect(pos.count).toBeGreaterThan(1000);
+    let worst = 0;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      expect(Math.abs(x)).toBeLessThanOrEqual(3.5 + 1e-4);
+      expect(z).toBeGreaterThanOrEqual(-1e-4);
+      expect(z).toBeLessThanOrEqual(VEIL_LAST_Z);
+      const y = topHeight(floor, x, z);
+      expect(y).not.toBeNull();
+      worst = Math.max(worst, Math.abs(pos.getY(i) - (y as number)));
+    }
+    // at the floor's height within a hundredth of a millimetre: not over it, not under it
+    expect(worst).toBeLessThan(1e-5);
+    // 8 by 15 rows of the slab's top (the 16th reaches z 22), two triangles each, each cut in 36
+    expect(g.getIndex()!.count / 3).toBe(8 * 15 * 2 * 36);
+    // facing up, carrying the floor's own mapping
+    const nor = g.getAttribute('normal');
+    for (let i = 0; i < nor.count; i += 97) expect(nor.getY(i)).toBeGreaterThan(0.9);
+    expect(g.getAttribute('uv').count).toBe(pos.count);
+  });
+
+  it('takes nothing of the bent leg', () => {
+    expect(buildCourtVeilGeometry(bentSlab(), 1).getIndex()!.count).toBe(0);
+  });
+
+  it('is pale where the drifts lie and the floor’s own colour past their end, with no edge of its own', () => {
+    for (const x of [-3.5, -1.2, 0, 2.2, 3.5]) {
+      for (let z = 0; z <= VEIL_FULL_TO - 0.5; z += 0.7) {
+        expect(veilPaleness(x, z)).toBe(1);
+        expect(veilTone(x, z, 1)).toEqual([VEIL_PALE_TONE[0], VEIL_PALE_TONE[1], VEIL_PALE_TONE[2]]);
+      }
+      for (let z = VEIL_NONE_FROM + 0.5; z <= 30; z += 0.7) {
+        expect(veilPaleness(x, z)).toBe(0);
+        expect(veilTone(x, z, 1)).toEqual([1, 1, 1]);
+      }
+    }
+    // the sheet's far edge, and every point within 0.4 m of it, is the floor's colour exactly
+    const g = buildCourtVeilGeometry(courtSlab(), 1);
+    const pos = g.getAttribute('position');
+    const col = g.getAttribute('color');
+    let far = 0;
+    for (let i = 0; i < pos.count; i++) {
+      if (pos.getZ(i) < VEIL_LAST_Z - 0.48) continue;
+      far++;
+      expect([col.getX(i), col.getY(i), col.getZ(i)]).toEqual([1, 1, 1]);
+    }
+    expect(far).toBeGreaterThan(50);
+    // uneven in between: at one distance along, some places have turned further than others
+    const mid = [-3, -2, -1, 0, 1, 2, 3].map((x) => veilPaleness(x, 18.7));
+    expect(Math.max(...mid) - Math.min(...mid)).toBeGreaterThan(0.15);
+  });
+
+  it('is weaker at half strength and nothing at none', () => {
+    const half = veilTone(0, 10, 0.5);
+    expect(half[2]).toBeCloseTo(1 + (VEIL_PALE_TONE[2] - 1) / 2, 6);
+    expect(veilTone(0, 10, 0)).toEqual([1, 1, 1]);
+  });
+
+  it('is not the whole ground: about three quarters of the two slabs’ top, none of it in the canyon past the drift', () => {
+    // the floor the walker's eye passes over: the court slab's 7 by 22 m and the bent slab's 2.5 by 9.6 m
+    let tinted = 0;
+    const step = 0.1;
+    for (let z = step / 2; z < 22; z += step) for (let x = -3.5 + step / 2; x < 3.5; x += step) tinted += veilPaleness(x, z) > 0 ? 1 : 0;
+    const share = (tinted * step * step) / (7 * 22 + 2.5 * 9.6);
+    expect(share).toBeGreaterThan(0.6);
+    expect(share).toBeLessThan(0.8);
+    // in the canyon's own 2.5 m (the straight leg, z 10 to 22) the tint ends within 2.3 m of the drift's end
+    for (let z = 20.3; z < 22; z += 0.1) for (let x = -1.25; x <= 1.25; x += 0.25) expect(veilPaleness(x, z)).toBe(0);
+  });
+
+  it('gives the court’s sand beside the slab the same paleness at the rim', () => {
+    expect(veilRimCover(-1, 5)).toBe(CAMP_GROUND_COURT_VEIL);
+    expect(veilRimCover(1, 12)).toBe(CAMP_GROUND_COURT_VEIL);
+    expect(veilRimCover(1, 21)).toBe(0);
+  });
+
+  it('is empty until the floor is seen, then takes its look, and never writes the floor', () => {
+    const floor = courtSlab();
+    floor.name = 'front_canyon_court_ground';
+    const map = new THREE.DataTexture(new Uint8Array([200, 120, 60, 255]), 1, 1);
+    const fm = floor.material as THREE.MeshStandardMaterial;
+    fm.map = map;
+    const before = Array.from(floor.geometry.getAttribute('position').array);
+    const colourBefore = fm.color.getHex();
+    const scene = new THREE.Scene();
+    const veil = buildCourtVeilMesh('front_canyon_court_ground', 1);
+    scene.add(veil);
+    expect(veil.name).toBe(CAMP_GROUND_COURT_VEIL_MESH);
+    expect(veil.geometry.getAttribute('position')).toBeUndefined();
+    expect(veil.frustumCulled).toBe(false);
+    const draw = (): void =>
+      veil.onBeforeRender(
+        null as unknown as THREE.WebGLRenderer,
+        scene,
+        null as unknown as THREE.Camera,
+        veil.geometry,
+        veil.material as THREE.Material,
+        null as unknown as THREE.Group,
+      );
+    draw(); // no floor yet
+    expect(veil.userData.veilBuilt).toBeUndefined();
+    scene.add(floor);
+    for (let i = 0; i < 25; i++) draw();
+    expect(veil.userData.veilBuilt).toBe(8 * 15 * 2 * 36);
+    expect(veil.frustumCulled).toBe(true);
+    const vm = veil.material as THREE.MeshStandardMaterial;
+    expect(vm).not.toBe(fm);
+    expect(vm.map).toBe(map);
+    expect(vm.vertexColors).toBe(true);
+    expect(vm.polygonOffset).toBe(true);
+    expect(vm.polygonOffsetFactor).toBeLessThan(0);
+    expect(vm.color.getHex()).toBe(colourBefore);
+    // the floor: same points, same material, no colours of its own, still its own colour
+    expect(Array.from(floor.geometry.getAttribute('position').array)).toEqual(before);
+    expect(floor.material).toBe(fm);
+    expect(fm.vertexColors).toBe(false);
+    expect(fm.color.getHex()).toBe(colourBefore);
+    expect(floor.geometry.getAttribute('color')).toBeUndefined();
+    expect(fm.polygonOffset).toBe(false);
+  });
+});

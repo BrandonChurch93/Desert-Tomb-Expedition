@@ -1,0 +1,100 @@
+diff --git a/src/world/camp/groundSurface.ts b/src/world/camp/groundSurface.ts
+index b7ed184c..0ac16b2e 100644
+--- a/src/world/camp/groundSurface.ts
++++ b/src/world/camp/groundSurface.ts
+@@ -244,7 +244,7 @@ export function recolourCourtGround(geometry: THREE.BufferGeometry, rim: RimCove
+ }
+ 
+ /** Makes the court's ground look for the front unit's drift when drawn, a bounded number of times, and follow it. */
+-export function followFrontDrift(court: THREE.Mesh): void {
++export function followFrontDrift(court: THREE.Mesh, also?: RimCover): void {
+   const before = court.onBeforeRender;
+   let tries = 0;
+   let done = false;
+@@ -254,7 +254,10 @@ export function followFrontDrift(court: THREE.Mesh): void {
+     if (tries++ % 20 !== 0) return;
+     const drift = scene.getObjectByName(FRONT_DRIFT_MESH);
+     if (!(drift instanceof THREE.Mesh)) return;
+-    court.userData.rimFollowed = recolourCourtGround(court.geometry, driftRimCover(drift));
++    const cover = driftRimCover(drift);
++    // round 5: where the floor itself has been made pale (`also`), the sand beside it is pale as beside a drift
++    const rim: RimCover = also ? (side, z) => Math.max(cover(side, z), also(side, z)) : cover;
++    court.userData.rimFollowed = recolourCourtGround(court.geometry, rim);
+     done = true;
+   };
+ }
+@@ -508,7 +511,11 @@ export interface CampGroundRound2 {
+  * Round 2's meshes for the camp, by the switches: the court's ground (A), and the apron with the strip's surface (B;
+  * the caller then leaves round 1's sand out). `matte` is the camp's own baked material, worn by A when B is off.
+  */
+-export function buildCampGroundRound2(matte: THREE.Material, campSandMesh: THREE.Mesh | null): CampGroundRound2 {
++export function buildCampGroundRound2(
++  matte: THREE.Material,
++  campSandMesh: THREE.Mesh | null,
++  alsoRim?: RimCover,
++): CampGroundRound2 {
+   const meshes: THREE.Mesh[] = [];
+   const surface = CAMP_GROUND_SURFACE ? createCampGroundSurfaceMaterial() : null;
+   if (surface) {
+@@ -524,7 +531,7 @@ export function buildCampGroundRound2(matte: THREE.Material, campSandMesh: THREE
+     const court = new THREE.Mesh(buildCampCourtGround(surface !== null), surface ?? matte);
+     court.name = CAMP_GROUND_COURT_MESH;
+     if (surface) adoptStripLook(court, surface);
+-    if (surface && CAMP_GROUND_COURT_FOLLOWS_DRIFT) followFrontDrift(court);
++    if (surface && CAMP_GROUND_COURT_FOLLOWS_DRIFT) followFrontDrift(court, alsoRim);
+     meshes.push(court);
+   }
+   for (const mesh of meshes) {
+diff --git a/src/world/camp/loader.ts b/src/world/camp/loader.ts
+index 4e359e59..0e55337b 100644
+--- a/src/world/camp/loader.ts
++++ b/src/world/camp/loader.ts
+@@ -9,7 +9,14 @@ import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
+ import { CAMP_ROUTE_CLIFF_MESH, CAMP_ROUTE_OPEN, openCanyonRoute } from './route';
+ import { CAMP_GROUND_APRON, CAMP_GROUND_SAND_PART, buildCampGroundApron } from './ground';
+ import { CAMP_GROUND_BEND_FILL, buildCampBendFillMesh } from './groundBendFill';
+-import { CAMP_GROUND_COURT, CAMP_GROUND_SURFACE, CAMP_GROUND_SURFACE_MESH, buildCampGroundRound2 } from './groundSurface';
++import {
++  CAMP_GROUND_COURT,
++  CAMP_GROUND_SURFACE,
++  CAMP_GROUND_SURFACE_MESH,
++  FRONT_FLOOR_MESH,
++  buildCampGroundRound2,
++} from './groundSurface';
++import { CAMP_GROUND_COURT_VEIL, buildCourtVeilMesh, veilRimCover } from './groundVeil';
+ 
+ export type CampAssetUnit = 'camp' | 'front' | 'ramp';
+ 
+@@ -187,8 +194,20 @@ export async function loadCampAreaHero(
+   // pass above so they keep their own material
+   let disposeGround = (): void => {};
+   if (CAMP_GROUND_APRON && unit === 'camp' && (CAMP_GROUND_COURT || CAMP_GROUND_SURFACE)) {
+-    const round2 = buildCampGroundRound2(matteMat, meshesByName.get('camp_sand_terrain_hero') ?? null);
++    // round 5 (groundVeil.ts): the court floor between the drifts goes pale, and the court's sand beside it with it
++    const veilOn = CAMP_GROUND_SURFACE && CAMP_GROUND_COURT_VEIL > 0;
++    const round2 = buildCampGroundRound2(
++      matteMat,
++      meshesByName.get('camp_sand_terrain_hero') ?? null,
++      veilOn ? veilRimCover : undefined,
++    );
+     const ground = [...round2.meshes];
++    const veil = veilOn ? buildCourtVeilMesh(FRONT_FLOOR_MESH) : null;
++    if (veil) {
++      veil.castShadow = false;
++      veil.receiveShadow = true;
++      ground.push(veil);
++    }
+     // round 3 (groundBendFill.ts): the fill of the trough at the court slab's end, in the apron's own material
+     const apronMesh = round2.meshes.find((m) => m.name === CAMP_GROUND_SURFACE_MESH);
+     const fill = CAMP_GROUND_BEND_FILL && apronMesh ? buildCampBendFillMesh(apronMesh.material as THREE.Material) : null;
+@@ -202,6 +221,10 @@ export async function loadCampAreaHero(
+     }
+     disposeGround = () => {
+       fill?.geometry.dispose();
++      if (veil) {
++        veil.geometry.dispose();
++        (veil.material as THREE.Material).dispose();
++      }
+       round2.dispose();
+     };
+   }

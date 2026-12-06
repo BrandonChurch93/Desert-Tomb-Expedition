@@ -1,4 +1,13 @@
 # ground round 5: every file of this round on agent/front-quality-r1-proof: sha256, bytes, path
+1d5571f47a748da61406a56f9e1d027b24ff484f9bc63ff2755380655f886572     394146  proof/ground_r5/controls/control_fullveil_run14_out_16list.png
+c4f719e78bfa90ea58bdc8063937ada93fb11bc7111099619a468703509a5f70     656987  proof/ground_r5/controls/control_fullveil_run4_out_16list.png
+10322fa913e89d9c762766e0979e572d3fc230db4aef480e675a09973fdc378d     118840  proof/ground_r5/controls/oldermain_1f795b53_run10_out_16list.png
+e6bbfee3021e9f54be5e19b5a9863baf8665d4d6a7f1408f2759d3ea7eb8228c     966213  proof/ground_r5/controls/poor_control_fullveil_fit_S02_wrong_state_16list.png
+6bcb392d181a33bcd1f5059ef87997992e298784fa61298f6a68511a48fce115     955855  proof/ground_r5/controls/poor_oldermain_fit_S02_wrong_state_16list.png
 3ad8192ac1ddcb1960ec2ad8a2a18ce020ef0a4ce1e230b1f3dba37fdb26c651     407623  proof/ground_r5/first_look/run10_out_r5_full_build64a501a0.png
 f08ae103188ecc9e18ab6eb56ac8af2348f6baead56c86f2c886fcdabbd7f3cd     394142  proof/ground_r5/first_look/run14_out_r5_full_build64a501a0.png
 e02edd325630b69bb9a21b2b21a2f2a2c04832b4203717ea92ea28f6854d7245       2252  proof/ground_r5/records/brief-ground_r5-01.md.txt
+3400ab5e09649e48a342ebabce4e075d59d6c4284198d6bef8f91a04d9cbc310       1484  proof/ground_r5/records/brief-ground_r5-02.md.txt
+7d02801d2e82bccd4be6cef2a9f290422b6680b5d159f9dd623d308b63d4a8d9       8622  proof/ground_r5/records/control-veil-groundVeil.test.ts.txt
+c1ea1b9229ca448ab819204e5292830dc1ca72b571a0a49105660272a0b6fb62       9043  proof/ground_r5/records/control-veil-groundVeil.ts.txt
+6d057216aa53cf5e4a01009b9f7456ef414bb140261820fb01117c62e5f0d946       4995  proof/ground_r5/records/control-veil-wiring.patch.txt

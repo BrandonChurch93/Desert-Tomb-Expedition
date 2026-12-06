@@ -1,0 +1,192 @@
+// Camp / canyon ground, round 5 (trial): the court floor between the pale drifts.
+//
+// The front unit's floor (`front_canyon_court_ground`) is a deep orange sand; its own drift, lying on it in streaks
+// from z 7.5 to 18, is pale. Walking out, the floor between the streaks reads as an orange band across the court.
+//
+// This is a thin sheet of the camp's own, laid exactly on that floor's top where the drift lies (the court and the
+// straight leg as far as the drift's end), wearing the floor's own pictures at the floor's own mapping, coloured per
+// point: pale between the drifts, turning back to the floor's own colour unevenly over about two metres past the
+// drift's end. Where its colour is the floor's it cannot be told from the floor, so it has no edge to see.
+//
+// It is made from the floor's own triangles as the page holds them, cut finer, each point on its triangle's plane: it
+// is at the floor's height, not over it, and wins the draw by a depth bias alone. The front unit's mesh, material and
+// files are read, never written. No collider, cliff point, fog, light, camera or walker is changed, and nothing of the
+// canyon's floor past the drift, of the bent leg or of the apron is tinted. Strength 0: nothing is built.
+
+import * as THREE from 'three';
+import { groundNoise, type RimCover } from './groundSurface';
+
+/**
+ * How far the floor between the drifts goes to the pale tone: 0 off (round 4's ground), 0.5 the weak trial, 1 the
+ * whole way.
+ */
+export const CAMP_GROUND_COURT_VEIL: number = 1;
+
+export const CAMP_GROUND_COURT_VEIL_MESH = 'camp_sand_court_veil';
+export const CAMP_GROUND_COURT_VEIL_MATERIAL = 'camp_ground_court_veil_sand';
+
+const STRAIGHT_HALF = 3.5;
+/** Wholly pale up to here (the drift's last streak ends at z 18). */
+export const VEIL_FULL_TO = 17.6;
+/** The floor's own colour from here on. */
+export const VEIL_NONE_FROM = 19.8;
+const VEIL_UNEVEN = 0.45;
+/** No triangle of the floor that reaches past this is taken (the next row of the court slab ends at 20.625). */
+export const VEIL_LAST_Z = 20.7;
+/** Each triangle of the floor is cut into this many along each side. */
+const VEIL_CUT = 6;
+
+/** The pale tone, as a multiple of the floor's own colour (linear light), fitted to the drift beside it. */
+export const VEIL_PALE_TONE: readonly [number, number, number] = [1.396, 3.346, 9.86];
+
+const smooth = (a: number, b: number, v: number): number => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** How pale a place of the court slab is, before the strength: 1 where the drifts lie, 0 past their end. */
+export function veilPaleness(x: number, z: number): number {
+  return 1 - smooth(VEIL_FULL_TO, VEIL_NONE_FROM, z + VEIL_UNEVEN * groundNoise(x * 1.3 + 1, z * 1.3 - 4));
+}
+
+/** The colour multiple at a place of the sheet. */
+export function veilTone(x: number, z: number, strength: number = CAMP_GROUND_COURT_VEIL): [number, number, number] {
+  const t = strength * veilPaleness(x, z);
+  return [
+    1 + (VEIL_PALE_TONE[0] - 1) * t,
+    1 + (VEIL_PALE_TONE[1] - 1) * t,
+    1 + (VEIL_PALE_TONE[2] - 1) * t,
+  ];
+}
+
+/** For the court's sand beside the slab (round 4's rule): how pale the floor's own rim has been made beside a place. */
+export const veilRimCover: RimCover = (side, z) => CAMP_GROUND_COURT_VEIL * veilPaleness(side * STRAIGHT_HALF, z);
+
+/**
+ * The sheet's geometry, from the floor's own mesh (read only): every upward triangle of the court slab that ends
+ * before `VEIL_LAST_Z`, cut finer in its own plane, carrying the floor's own mapping and normals.
+ */
+export function buildCourtVeilGeometry(floor: THREE.Mesh, strength: number = CAMP_GROUND_COURT_VEIL): THREE.BufferGeometry {
+  const src = floor.geometry;
+  const pos = src.getAttribute('position');
+  const nor = src.getAttribute('normal');
+  const uv = src.getAttribute('uv');
+  const idx = src.getIndex();
+  floor.updateMatrixWorld(true);
+  const m = floor.matrixWorld;
+  const nm = new THREE.Matrix3().getNormalMatrix(m);
+  const count = idx ? idx.count / 3 : pos.count / 3;
+  const corner = (t: number, c: number): number => (idx ? idx.getX(t * 3 + c) : t * 3 + c);
+  const P = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const N = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const U = [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()];
+  const face = new THREE.Vector3();
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const colors: number[] = [];
+  const index: number[] = [];
+  const n = VEIL_CUT;
+  for (let t = 0; t < count; t++) {
+    let inside = true;
+    for (let c = 0; c < 3; c++) {
+      const i = corner(t, c);
+      P[c].fromBufferAttribute(pos, i).applyMatrix4(m);
+      if (nor) N[c].fromBufferAttribute(nor, i).applyMatrix3(nm).normalize();
+      else N[c].set(0, 1, 0);
+      if (uv) U[c].set(uv.getX(i), uv.getY(i));
+      if (Math.abs(P[c].x) > STRAIGHT_HALF + 1e-4 || P[c].z > VEIL_LAST_Z || P[c].z < -1e-4) inside = false;
+    }
+    if (!inside) continue;
+    face.crossVectors(e1.subVectors(P[1], P[0]), e2.subVectors(P[2], P[0]));
+    const area2 = face.length();
+    if (area2 < 1e-9 || face.y / area2 < 0.5) continue; // the slab's sides, ends and underside
+    const base = positions.length / 3;
+    // points of the cut triangle, row by row: weights (a, b, c) = (n - i - j, i, j) / n
+    const at = (i: number, j: number): number => base + (i * (2 * n - i + 3)) / 2 + j;
+    for (let i = 0; i <= n; i++) {
+      for (let j = 0; j <= n - i; j++) {
+        const b = i / n;
+        const c = j / n;
+        const a = 1 - b - c;
+        const x = a * P[0].x + b * P[1].x + c * P[2].x;
+        const y = a * P[0].y + b * P[1].y + c * P[2].y;
+        const z = a * P[0].z + b * P[1].z + c * P[2].z;
+        positions.push(x, y, z);
+        const nx = a * N[0].x + b * N[1].x + c * N[2].x;
+        const ny = a * N[0].y + b * N[1].y + c * N[2].y;
+        const nz = a * N[0].z + b * N[1].z + c * N[2].z;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        normals.push(nx / nl, ny / nl, nz / nl);
+        uvs.push(a * U[0].x + b * U[1].x + c * U[2].x, a * U[0].y + b * U[1].y + c * U[2].y);
+        const tone = veilTone(x, z, strength);
+        colors.push(tone[0], tone[1], tone[2]);
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n - i; j++) {
+        index.push(at(i, j), at(i + 1, j), at(i, j + 1));
+        if (j < n - i - 1) index.push(at(i + 1, j), at(i + 1, j + 1), at(i, j + 1));
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(normals), 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uvs), 2));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(colors), 3));
+  g.setIndex(index);
+  g.computeBoundingBox();
+  g.computeBoundingSphere();
+  return g;
+}
+
+/** The sheet's own material: the floor's look once adopted (as the apron's), drawn just before the floor in depth. */
+export function createCourtVeilMaterial(): THREE.MeshStandardMaterial {
+  const material = new THREE.MeshStandardMaterial({
+    name: CAMP_GROUND_COURT_VEIL_MATERIAL,
+    roughness: 0.9,
+    metalness: 0,
+    vertexColors: true,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+  material.color.setRGB(0.4184, 0.1249, 0.0242);
+  return material;
+}
+
+/**
+ * The sheet's mesh, empty and never culled until the front unit's floor has been seen in the scene it is drawn in
+ * (looked for a bounded number of times); then it takes that floor's look and its own geometry, once.
+ */
+export function buildCourtVeilMesh(floorName: string, strength: number = CAMP_GROUND_COURT_VEIL): THREE.Mesh {
+  const material = createCourtVeilMaterial();
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
+  mesh.name = CAMP_GROUND_COURT_VEIL_MESH;
+  mesh.frustumCulled = false;
+  let tries = 0;
+  mesh.onBeforeRender = (_renderer, scene) => {
+    if (mesh.userData.veilBuilt || tries > 4000) return;
+    if (tries++ % 20 !== 0) return;
+    const floor = scene.getObjectByName(floorName);
+    const src = floor instanceof THREE.Mesh ? floor.material : null;
+    if (!(floor instanceof THREE.Mesh) || !(src instanceof THREE.MeshStandardMaterial) || !src.map) return;
+    material.map = src.map;
+    material.bumpMap = src.bumpMap;
+    material.bumpScale = src.bumpScale;
+    material.roughnessMap = src.roughnessMap;
+    material.roughness = src.roughness;
+    material.metalness = src.metalness;
+    material.color.copy(src.color);
+    material.needsUpdate = true;
+    const empty = mesh.geometry;
+    mesh.geometry = buildCourtVeilGeometry(floor, strength);
+    empty.dispose();
+    mesh.frustumCulled = true;
+    mesh.userData.veilBuilt = mesh.geometry.getIndex()!.count / 3;
+  };
+  return mesh;
+}
