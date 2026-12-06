@@ -162,7 +162,7 @@ FACE22 = True
 # round 23: the face as one smooth relief (see the round-23 block). Metres, the base's frame: y up, the lips' line near -0.117, the eyes at 0.058
 FACE23 = not os.environ.get('K1_NO23')
 JAW23_FROM, JAW23_TO, JAW23_IN, JAW23_POWER, JAW23_NECK = -0.06, -0.235, 0.20, 2.6, (-0.30, -0.225)   # the lower face drawn in to an oval: from this height to this, by this share at the most; faded out down the neck
-JAW23_WIDTHS = ((-0.32, 1.0), (-0.29, 1.0), (-0.26, 0.93), (-0.24, 0.943), (-0.22, 0.95), (-0.20, 0.95), (-0.18, 0.98), (-0.16, 1.04), (-0.14, 1.08), (-0.12, 1.07), (-0.10, 1.10), (-0.085, 1.03), (-0.06, 1.0), (0.2, 1.0))   # height, and the factor on the head's width there (T-D's width over round 23's first)
+JAW23_WIDTHS = ((-0.32, 1.0), (-0.29, 1.0), (-0.26, 0.93), (-0.24, 0.943), (-0.22, 0.95), (-0.20, 0.96), (-0.18, 1.02), (-0.16, 1.08), (-0.14, 1.12), (-0.12, 1.10), (-0.10, 1.12), (-0.085, 1.03), (-0.06, 1.0), (0.2, 1.0))   # height, and the factor on the head's width there (T-D's width over round 23's first)
 GROUND23_SIGMA = 0.030                                # the reach over which the ground is evened
 NOSE23_ROOT_Y, NOSE23_TIP_Y, NOSE23_ROOT_H, NOSE23_TIP_H, NOSE23_UNDER = 0.085, -0.042, 0.003, 0.046, 0.019
 NOSE23_HALF, NOSE23_SQUARE, NOSE23_BALL, NOSE23_WING, NOSE23_WING_AT, NOSE23_NOSTRIL = (0.0115, 0.0240), 2.4, 0.004, 0.015, 0.034, 0.004
@@ -182,7 +182,9 @@ FACE23_TOP = (0.120, 0.146)
 EYE23_ANALYTIC = not os.environ.get('K1_NOEYE23')
 HAND24_CLOSE = None if os.environ.get('K1_NOHAND24') else (1.02, 0.10, 2.6)   # round 24: the fingers' width of their spacing; the end joints fuller by this share; how flat their sides lie
 LIPS24_EVEN = 0.0                                          # round 24, tried and left off (0): at 4.8 mm from the parting each lip's first row folded more skin onto the line, and the parting ran in larger teeth
-NECK24_LOW = ((-0.290, 1.0), (-0.272, 0.88), (-0.256, 0.71), (-0.240, 0.70), (-0.226, 0.91), (-0.212, 1.0))   # round 24: the low neck's width, of what it was, by height
+NECK24_LOW = None   # round 24, first try, left off: the low neck's width scaled by height, ((-0.290, 1.0), (-0.272, 0.88), (-0.256, 0.71), (-0.240, 0.70), (-0.226, 0.91), (-0.212, 1.0)). MEASURED by level cuts through the triangles: still 0.340 m at -0.24 (T-D 0.291), the widest point 0.23 m behind the face (the neck's sides running out to the shoulders), while the throat in front was drawn thin
+NECK24_COLUMN = ((-0.205, 0.30), (-0.215, 0.150), (-0.25, 0.146), (-0.26, 0.150), (-0.27, 0.160), (-0.28, 0.175), (-0.29, 0.215), (-0.30, 0.30))   # round 24: the neck as a column: height, and the half width no point of the neck's skin passes (T-D: 0.289 m wide at -0.20, 0.291 at -0.24, 0.349 at -0.28); the throat in front keeps its own width
+JAW24 = (0.036, 0.040, 0.005)                             # round 24 (the lead: the broad cheek-to-jaw transition): the chin's swell across (was 0.042), the jaw line's rise by 0.10 m from the middle (was 0.028: a wide U), the lower cheeks' added fullness (was 0.010)
 NOSE24_RIDGE, NOSE24_UNDER, NOSE24_LIP = 0.6, 2.6, (0.010, 0.036, 0.018, 0.040)   # round 24 (the lead: the nose pointed in profile). MEASURED on the middle line: the ridge lay flat from the brow to 0.00 and then rose 26 mm in 30 mm to a ball set on its end (a hollow ridge, an upturned point), and the skin under it lay 47 mm behind the tip, 20 mm behind the lips. The ridge's rise by height now runs with this power (under 1: straight in profile, no hollow), the ball is nearly gone, the tip's underside falls with this roundness (2: a slope; more: a round end), and the skin between nose and lip is filled: metres, its height over the lips' line, its reach in height and across
 NOSE24_DIMPLE = (0.0055, 0.0055, 0.0070)                  # each nostril as a soft dimple: metres deep, its half height and half width
 NOSE24_SPREAD = 0 if os.environ.get('K1_NOSPREAD24') else 4   # round 24: the skin under the nose laid out evenly (rounds), in place of one pole at each nostril
@@ -1810,6 +1812,11 @@ if FACE23:
         G[:, 2] = np.where(_hs, cz + (G[:, 2] - cz) * _k23n, G[:, 2])
     if NECK24_LOW:                                                         # round 24 (the lead: narrow the low neck): MEASURED 0.395 m wide at -0.24 where T-D's is 0.291: the column runs on straight to the collar, the slope to the shoulders only under it
         G[:, 2] = np.where(_hs & ~ear_v, cz + (G[:, 2] - cz) * np.interp(G[:, 1], [h_ for h_, _ in NECK24_LOW], [f_ for _, f_ in NECK24_LOW]), G[:, 2])
+    if NECK24_COLUMN:
+        _hw24 = np.interp(G[:, 1], [h_ for h_, _ in NECK24_COLUMN][::-1], [f_ for _, f_ in NECK24_COLUMN][::-1])
+        _a24 = np.abs(G[:, 2] - cz)
+        _c24 = np.where(_a24 > 0.75 * _hw24, _hw24 * (0.75 + 0.25 * np.tanh((_a24 - 0.75 * _hw24) / (0.25 * _hw24))), _a24)
+        G[:, 2] = np.where(_hs & ~ear_v & (G[:, 1] < -0.205) & (G[:, 1] > -0.30), cz + np.sign(G[:, 2] - cz) * _c24, G[:, 2])
     # the lower cheeks (the lead: bring the mass back to the lower cheeks): in plan the face ran back from the mouth to the jaw's corners as a wedge;
     # the skin between comes forward, so that the section there is a full round
     _lc = _hs & ~ear_v
@@ -1871,10 +1878,10 @@ if FACE23:
         F_ += LIPS23[0] * np.minimum(hu_ / LIPS23[2], 1) ** 0.5 * np.sin(np.pi * qu_ ** 0.8) ** LIPS23[5] + LIPS23[1] * np.minimum(hl_ / LIPS23[3], 1) ** 0.5 * np.sin(np.pi * ql_ ** 0.9) ** LIPS23[5]
         F_ -= MOUTH23_LINE[0] * np.clip(1 - (Aq / (1.07 * MOUTH23_HALF)) ** 2, 0, 1) ** 0.5 * np.exp(-0.5 * ((Yq - yp_) / MOUTH23_LINE[1]) ** 2)
         F_ -= 0.0018 * _g(Yq - (_ym + 0.030), 0.012, Aq, 0.007) + 0.0025 * _g(Yq - (_ym + 0.004), 0.008, Aq - 1.07 * MOUTH23_HALF, 0.008) + MOUTH23_UNDER * _g(Yq - (_ym - 0.034), 0.009, Aq, 0.030)
-        F_ += CHIN23[0] * _g(Yq - CHIN23[1], 0.028, Aq, 0.042) + CHEEK23[0] * _g(Yq - CHEEK23[1], 0.045, Aq - CHEEK23[2], 0.040)
+        F_ += CHIN23[0] * _g(Yq - CHIN23[1], 0.028, Aq, JAW24[0]) + CHEEK23[0] * _g(Yq - CHEEK23[1], 0.045, Aq - CHEEK23[2], 0.040)
         F_ -= SOCKET23 * _g(Yq - _ey, 0.028, Aq - _ea, 0.045)
-        F_ += CHEEK23_LOW[0] * _g(Yq - CHEEK23_LOW[1], 0.050, Aq - CHEEK23_LOW[2], 0.042)
-        F_ -= JAWLINE23[0] * ss(0.0, JAWLINE23[3], JAWLINE23[1] + JAWLINE23[2] * (np.clip(Aq, 0, 0.17) / 0.10) ** 2 - Yq) * ss(0.025, 0.075, Aq)   # under the jaw's line (lowest at the chin, rising toward the ears) the front falls back to the neck: the chin a round U
+        F_ += JAW24[2] * _g(Yq - CHEEK23_LOW[1], 0.050, Aq - CHEEK23_LOW[2], 0.042)
+        F_ -= JAWLINE23[0] * ss(0.0, JAWLINE23[3], JAWLINE23[1] + JAW24[1] * (np.clip(Aq, 0, 0.17) / 0.10) ** 2 - Yq) * ss(0.025, 0.075, Aq)   # under the jaw's line (lowest at the chin, rising toward the ears) the front falls back to the neck: the chin a round U
         return B_ + F_ - ROUND23 * ss(0.06, 0.18, Aq) ** 2
 
     # the pockets: the mouth's is laid shut along the lips' line; each nostril's is drawn to one point of the skin; the sockets' backs keep their depth
