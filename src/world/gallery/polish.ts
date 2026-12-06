@@ -62,6 +62,9 @@ export const GALLERY_POLISH = {
   ceilingBounce: 0.55,
   ceilingBounceZ: -77.0,
   ceilingBounceSpreadM: 5.4,
+  /** Round 37A, change B: the vault's answer to one burning torch: its gain, and the rise from flame to vault (m). */
+  ceilingLocalGain: 0.36,
+  ceilingLocalRiseM: 4.0,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
   foreFillStrength: 2.6,
@@ -754,6 +757,7 @@ function wrapWorldPos(
   varying: string,
   fragment: string,
   uniforms?: Record<string, { value: unknown }>,
+  declare = '',
 ): void {
   const prev = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey() : '';
@@ -773,7 +777,7 @@ function wrapWorldPos(
         ${varying} = ( modelMatrix * ${varying}W ).xyz;`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 ${varying};\nuniform float uBounce;`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 ${varying};\nuniform float uBounce;\n${declare}`)
       .replace('#include <opaque_fragment>', `${fragment}\n#include <opaque_fragment>`);
   };
   material.needsUpdate = true;
@@ -791,15 +795,28 @@ export function applyGalleryUpperShade(material: THREE.MeshStandardMaterial): vo
   );
 }
 
-/** The torches' warm light thrown up onto the starry ceiling: strongest over the lit bays, none at the far end. */
+/**
+ * The torches' warm light thrown up onto the starry ceiling (round 37A, change B): each burning torch warms the vault
+ * above itself and no other part of it. The share from one torch falls with the distance along the ceiling from the
+ * point over its flame, as light from a small fire under a flat vault does (steeper, since capitals and beams stand in
+ * the way). No torch burning: nothing. Away from the burning torches the vault and its stars go down into the dark.
+ */
 export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, uniforms: GalleryPolishUniforms): void {
   const P = GALLERY_POLISH;
   wrapWorldPos(
     material,
-    'ceilbounce',
+    'ceillocal',
     'vGalleryCeil',
-    `outgoingLight += diffuseColor.rgb * vec3( 0.9, 0.84, 0.76 ) * ( uBounce * ${P.ceilingBounce.toFixed(3)} * ( exp( - pow( max( 0.0, ( ${P.ceilingBounceZ.toFixed(3)} ) - vGalleryCeil.z ) / ${P.ceilingBounceSpreadM.toFixed(3)}, 2.0 ) ) + 0.55 * exp( - ( pow( vGalleryCeil.x - ( ${GALLERY_SAND_CONE.centre[0].toFixed(3)} ), 2.0 ) + pow( vGalleryCeil.z - ( ${GALLERY_SAND_CONE.centre[2].toFixed(3)} ), 2.0 ) ) / 5.5 ) ) );`,
-    { uBounce: uniforms.uBounce },
+    `{
+      float gcNear = 0.0;
+      for ( int i = 0; i < 16; i ++ ) {
+        vec2 gcd = vGalleryCeil.xz - uUpTorch[ i ].xy;
+        gcNear += uUpTorch[ i ].z * pow( 1.0 + dot( gcd, gcd ) / ${(P.ceilingLocalRiseM * P.ceilingLocalRiseM).toFixed(3)}, -2.5 );
+      }
+      outgoingLight += diffuseColor.rgb * vec3( 0.9, 0.84, 0.76 ) * ( ${P.ceilingLocalGain.toFixed(3)} * gcNear );
+    }`,
+    { uBounce: uniforms.uBounce, uUpTorch: uniforms.uPoolTorch },
+    'uniform vec3 uUpTorch[ 16 ];',
   );
 }
 
