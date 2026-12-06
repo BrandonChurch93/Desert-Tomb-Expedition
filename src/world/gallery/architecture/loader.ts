@@ -34,10 +34,9 @@ import {
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
 import {
+  buildDeformedBay1SandGeometry,
   buildMergedAllPlinthsGeometry,
-  buildNearBaseSandTonguesGeometry,
   createSandSurfaceSampler,
-  mergeSandWithNearTonguesGeometry,
 } from './nearBaseContact';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
@@ -743,18 +742,9 @@ export async function loadGalleryArchitecture(
     sandPlacement &&
     !Array.isArray(plinthMesh.material)
   ) {
-    const sandSampler = createSandSurfaceSampler(baseSand, sandPlacement.position);
-
-    // 1. Rough-tier merged sand geometry (sand.glb + lean Bay 1 tongues in 1 draw call)
-    const roughTonguesGeom = buildNearBaseSandTonguesGeometry(
-      sandSampler,
-      sandPlacement.position,
-      undefined,
-      1.0,
-      'rough',
-    );
-    sandRoughMergedGeom = mergeSandWithNearTonguesGeometry(baseSand, roughTonguesGeom);
-    roughTonguesGeom.dispose();
+    // 1. Rough-tier single-surface deformed Bay 1 sand geometry (deforms sand.glb in-place:
+    // zero overlay patches, zero depthWrite=false overdraw seam, 0 extra draw calls, 0 extra tris)
+    sandRoughMergedGeom = buildDeformedBay1SandGeometry(baseSand, sandPlacement.position, 1.0);
     sandRoughMergedGeom.setAttribute(
       'aLmRect',
       new THREE.InstancedBufferAttribute(new Float32Array(sandPlacement.lightmapRect), 4),
@@ -765,11 +755,14 @@ export async function loadGalleryArchitecture(
     );
     disposables.push(sandRoughMergedGeom);
 
+    // Sample the deformed sand surface so Bay 1 plinth wear tracks the actual settled sand seam
+    const deformedSandSampler = createSandSurfaceSampler(sandRoughMergedGeom, sandPlacement.position);
+
     // 2. Rough-tier merged plinth mesh (all 15 plinths: 13 untouched Bays 2-8 + 2 lean worn Bay 1 in 1 draw call)
     const roughPlinthGeom = buildMergedAllPlinthsGeometry(
       basePlinth,
       plinthAllPlacings,
-      sandSampler,
+      deformedSandSampler,
       'rough',
       1.0,
     );

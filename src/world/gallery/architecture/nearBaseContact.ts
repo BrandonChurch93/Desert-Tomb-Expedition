@@ -227,6 +227,7 @@ export function buildWornNearPlinthGeometry(
   sandSampler: SandSurfaceSampler,
   chipScale = 1.0,
   detail: NearBaseContactDetail = 'film',
+  turnYDeg = 0,
 ): THREE.BufferGeometry {
   const srcPos = basePlinthGeom.getAttribute('position');
   const srcUv0 = basePlinthGeom.getAttribute('uv');
@@ -282,14 +283,20 @@ export function buildWornNearPlinthGeometry(
   const [px, py, pz] = plinthPos;
   const chips = side === 'left' ? LEFT1_CHIPS : RIGHT1_CHIPS;
   const aisleSign = side === 'left' ? 1 : -1; // Left 1 aisle face is +x (+0.80); Right 1 aisle face is -x (-0.80)
+  const rad = (turnYDeg * Math.PI) / 180;
+  const cosY = Math.cos(rad);
+  const sinY = Math.sin(rad);
 
   const displace = (v: Vtx): Vtx => {
     // Protect upper stone & top face completely (king feet & top silhouette unchanged)
     if (v.y > 0.14) return v;
 
-    const wx = px + v.x;
+    // World-oriented offset around plinth center (accounts for Right 1's turnYDeg = 180)
+    const rx = v.x * cosY + v.z * sinY;
+    const rz = -v.x * sinY + v.z * cosY;
+    const wx = px + rx;
     const wy = py + v.y;
-    const wz = pz + v.z;
+    const wz = pz + rz;
     const sandH = sandSampler ? sandSampler.sample(wx, wz).y : py - 0.28;
     const aboveSand = wy - sandH;
 
@@ -299,23 +306,23 @@ export function buildWornNearPlinthGeometry(
     if (bandWeight <= 1e-4) return v;
 
     // Leave the shaded outer/wall side (facing the gallery wall) untouched where R54B already grounds it
-    const isWallSide = side === 'left' ? v.x < -0.62 : v.x > 0.62;
+    const isWallSide = side === 'left' ? rx < -0.62 : rx > 0.62;
     if (isWallSide) return v;
 
-    // Outward horizontal normal direction of this stone perimeter vertex
-    const onFront = v.z > 0.50;
-    const onRear = v.z < -0.50;
-    const onAisle = aisleSign * v.x > 0.68;
+    // Outward horizontal normal direction of this stone perimeter vertex in world orientation
+    const onFront = rz > 0.50;
+    const onRear = rz < -0.50;
+    const onAisle = aisleSign * rx > 0.68;
     if (!onFront && !onRear && !onAisle) return v;
 
-    let nx = 0;
-    let nz = 0;
-    if (onAisle) nx = aisleSign;
-    if (onFront) nz = 1;
-    else if (onRear) nz = -1;
-    const nLen = Math.hypot(nx, nz) || 1;
-    nx /= nLen;
-    nz /= nLen;
+    let nxW = 0;
+    let nzW = 0;
+    if (onAisle) nxW = aisleSign;
+    if (onFront) nzW = 1;
+    else if (onRear) nzW = -1;
+    const nLen = Math.hypot(nxW, nzW) || 1;
+    nxW /= nLen;
+    nzW /= nLen;
 
     // 1. Subtle organic worn-edge erosion along the lower stone-to-sand seam (breaks dead-straight CAD line)
     const n1 = noise2(wx * 5.8 + 3.1, wz * 5.8 + wy * 6.5);
@@ -326,8 +333,8 @@ export function buildWornNearPlinthGeometry(
     let chipInward = 0;
     for (let i = 0; i < chips.length; i++) {
       const ch = chips[i];
-      const dx = v.x - ch.x;
-      const dz = v.z - ch.z;
+      const dx = rx - ch.x;
+      const dz = rz - ch.z;
       const dHoriz = Math.hypot(dx, dz) / ch.rx;
       const dVert = (aboveSand - ch.dyAboveSand) / ch.ry;
       const r2 = dHoriz * dHoriz + dVert * dVert;
@@ -339,11 +346,21 @@ export function buildWornNearPlinthGeometry(
       }
     }
 
-    const totalInward = Math.min(0.055 * chipScale, wearInward + chipInward);
+    // 3. Soften the exposed sharp front-aisle lower corner on Right 1 where sand.glb dips to its trough
+    let cornerSoften = 0;
+    if (side === 'right' && onFront && onAisle) {
+      const cornerT = smoothstep(-0.06, 0.02, aboveSand) * (1 - smoothstep(0.06, 0.15, aboveSand));
+      cornerSoften = 0.024 * cornerT * chipScale;
+    }
+
+    const totalInward = Math.min(0.055 * chipScale, wearInward + chipInward + cornerSoften);
+    // Rotate world inward normal back into plinth-local space (inverse Y rotation)
+    const nxL = nxW * cosY - nzW * sinY;
+    const nzL = nxW * sinY + nzW * cosY;
     return {
       ...v,
-      x: v.x - nx * totalInward,
-      z: v.z - nz * totalInward,
+      x: v.x - nxL * totalInward,
+      z: v.z - nzL * totalInward,
       // Slight downward chamfer bevel on deeply chipped lower edges
       y: v.y - chipInward * 0.18,
     };
@@ -463,19 +480,20 @@ export const BAY1_SAND_TONGUE_SPECS: readonly SandTongueSpec[] = [
     tuckInM: 0.11,
   },
   // Right 1 (x in [+2.65, +4.25], z in [-76.00, -74.80]):
-  // R1: Low graceful windward sweep wrapping the very-low front-aisle corner (+2.65, -74.80),
-  // kept within the opaque sand bank (reachM=0.42) so zero edge shows on bare flagstones
+  // R1: Broad, low windward drift filling sand.glb's deep trough (-3.385 m) right at the
+  // front-aisle corner (+2.65, -74.80) so the exposed lower corner no longer hangs in a sharp
+  // V-cut, while staying within the opaque sand bank (reachM=0.56 -> x>=2.28)
   {
     id: 'R1_front_aisle_sweep',
-    anchorX: 2.65,
-    anchorZ: -74.80,
-    outX: -0.58,
-    outZ: 0.81,
-    spanM: 0.94,
-    reachM: 0.42,
-    peakRiseM: 0.114,
-    windSkewM: 0.10,
-    tuckInM: 0.16,
+    anchorX: 2.66,
+    anchorZ: -74.81,
+    outX: -0.68,
+    outZ: 0.73,
+    spanM: 1.28,
+    reachM: 0.56,
+    peakRiseM: 0.195,
+    windSkewM: 0.02,
+    tuckInM: 0.22,
   },
   // R2: Asymmetric front-outer-mid drift (offset vs Left 1), leaving inner-mid front
   // open for worn stone chips
@@ -491,19 +509,19 @@ export const BAY1_SAND_TONGUE_SPECS: readonly SandTongueSpec[] = [
     windSkewM: -0.09,
     tuckInM: 0.12,
   },
-  // R3: Asymmetric aisle-side mid pocket (offset forward at z=-75.26 vs Left 1's L3 at z=-75.54),
-  // breaking Right 1's straight aisle corner while keeping the rear-aisle worn stone exposed
+  // R3: Asymmetric aisle-side mid pocket (offset forward at z=-75.22 vs Left 1's L3 at z=-75.54),
+  // bridging softly from R1 while keeping the rear-aisle worn stone exposed
   {
     id: 'R3_aisle_mid_pocket',
     anchorX: 2.65,
-    anchorZ: -75.26,
+    anchorZ: -75.22,
     outX: -0.96,
     outZ: 0.28,
-    spanM: 0.66,
-    reachM: 0.34,
-    peakRiseM: 0.068,
-    windSkewM: -0.08,
-    tuckInM: 0.11,
+    spanM: 0.74,
+    reachM: 0.38,
+    peakRiseM: 0.095,
+    windSkewM: -0.06,
+    tuckInM: 0.12,
   },
 ];
 
@@ -525,6 +543,9 @@ export function buildNearBaseSandTonguesGeometry(
   const uv0s: number[] = [];
   const uv1s: number[] = [];
   const indices: number[] = [];
+  // Track world XZ and perimeter blend weight so perimeter vertex normals smoothly match
+  // sand.glb's exact surface normal (eliminates the hard dark shadow crease along tongue skirts).
+  const worldXZ: Array<[number, number, number]> = [];
   let vertexOffset = 0;
 
   for (let sIdx = 0; sIdx < specs.length; sIdx++) {
@@ -576,6 +597,7 @@ export function buildNearBaseSandTonguesGeometry(
         positions.push(wx - ox, wy - oy, wz - oz);
         uv0s.push(base.u0, base.v0);
         uv1s.push(base.u1, base.v1);
+        worldXZ.push([wx, wz, smoothstep(0.05, 0.48, outerFade)]);
       }
     }
 
@@ -598,6 +620,103 @@ export function buildNearBaseSandTonguesGeometry(
   geom.setAttribute('uv', new THREE.Float32BufferAttribute(uv0s, 2));
   geom.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1s, 2));
   geom.setIndex(indices);
+  geom.computeVertexNormals();
+  // Blend outer-skirt vertex normals into sand.glb's finite-difference surface normal so
+  // the tongue merges smoothly into the sand floor with zero grazing-light shadow step.
+  const normAttr = geom.getAttribute('normal') as THREE.BufferAttribute;
+  const eps = 0.06;
+  for (let i = 0; i < worldXZ.length; i++) {
+    const [wx, wz, keepTongueNormal] = worldXZ[i];
+    if (keepTongueNormal >= 0.999) continue;
+    const hL = sandSampler.sample(wx - eps, wz).y;
+    const hR = sandSampler.sample(wx + eps, wz).y;
+    const hD = sandSampler.sample(wx, wz - eps).y;
+    const hU = sandSampler.sample(wx, wz + eps).y;
+    let snx = -(hR - hL) / (2 * eps);
+    let sny = 1.0;
+    let snz = -(hU - hD) / (2 * eps);
+    const sLen = Math.hypot(snx, sny, snz) || 1;
+    snx /= sLen;
+    sny /= sLen;
+    snz /= sLen;
+
+    const t = keepTongueNormal;
+    let bx = normAttr.getX(i) * t + snx * (1 - t);
+    let by = normAttr.getY(i) * t + sny * (1 - t);
+    let bz = normAttr.getZ(i) * t + snz * (1 - t);
+    const bLen = Math.hypot(bx, by, bz) || 1;
+    normAttr.setXYZ(i, bx / bLen, by / bLen, bz / bLen);
+  }
+  normAttr.needsUpdate = true;
+  return geom;
+}
+
+/**
+ * Directly deforms `sand.glb`'s own Bay 1 vertices in-place (zero overlay patches) so
+ * `arch_sand` (`transparent: true, depthWrite: false`) stays a single continuous surface
+ * with zero double-drawn skirt seam, lifting the deep trough at Right 1's front-aisle
+ * corner `(2.65, -74.80)` while keeping the feathered flagstone lip (`localY < 0.032`)
+ * and Bays 2-8 (`z < -76.5`) 100% untouched.
+ */
+export function buildDeformedBay1SandGeometry(
+  sandBaseGeom: THREE.BufferGeometry,
+  sandOffset: readonly [number, number, number],
+  riseScale = 1.0,
+): THREE.BufferGeometry {
+  const geom = sandBaseGeom.clone();
+  const posAttr = geom.getAttribute('position') as THREE.BufferAttribute;
+  const [ox, oy, oz] = sandOffset;
+
+  // Asymmetric Bay 1 drift lobes in world XZ:
+  // Primary lobe fills sand.glb's deep trough right at Right 1's front-aisle corner (2.65, -74.80);
+  // secondary lobes add subtle organic asymmetry without creating a uniform collar or pushing onto flagstones.
+  const lobes = [
+    // Right 1 front-aisle corner trough fill (raises -3.46..-3.38 up to a natural soft drift)
+    { cx: 2.74, cz: -74.76, rx: 0.62, rz: 0.56, rise: 0.165 },
+    // Right 1 front-outer gentle shoulder
+    { cx: 3.58, cz: -74.74, rx: 0.58, rz: 0.44, rise: 0.068 },
+    // Right 1 aisle-mid soft pocket
+    { cx: 2.68, cz: -75.28, rx: 0.46, rz: 0.44, rise: 0.065 },
+    // Left 1 asymmetric front-aisle drift (gentler, offset vs Right 1)
+    { cx: -2.72, cz: -74.78, rx: 0.54, rz: 0.48, rise: 0.088 },
+    // Left 1 front-outer shoulder
+    { cx: -3.56, cz: -74.76, rx: 0.52, rz: 0.42, rise: 0.055 },
+  ];
+
+  for (let i = 0; i < posAttr.count; i++) {
+    const lx = posAttr.getX(i);
+    const ly = posAttr.getY(i);
+    const lz = posAttr.getZ(i);
+    const wx = ox + lx;
+    const wz = oz + lz;
+
+    // Strict Bay 1 bounding box: Bays 2-8 (wz < -76.4) and center aisle (|wx| < 1.95) are untouched
+    if (wz < -76.4 || wz > -73.6 || Math.abs(wx) < 1.95) continue;
+
+    // Never lift the feathered inner flagstone lip (|wx| <= 2.12 or ly <= 0.008) so the alpha edge stays soft on flagstones,
+    // while allowing Right 1's deep corner trough vertex (2.583, ly=0.0383, -74.61) to receive the full smooth drift fill.
+    const lipGuard = smoothstep(0.008, 0.030, ly) * smoothstep(2.12, 2.42, Math.abs(wx));
+    if (lipGuard <= 1e-4) continue;
+
+    let addY = 0;
+    for (let k = 0; k < lobes.length; k++) {
+      const l = lobes[k];
+      const dx = (wx - l.cx) / l.rx;
+      const dz = (wz - l.cz) / l.rz;
+      const r2 = dx * dx + dz * dz;
+      if (r2 < 1.0) {
+        const w = (1 - r2) * (1 - r2);
+        addY = Math.max(addY, l.rise * riseScale * w);
+      }
+    }
+
+    if (addY > 1e-5) {
+      const ripple = (noise2(wx * 3.8 + 1.7, wz * 3.8 + 4.3) - 0.5) * 0.012;
+      posAttr.setY(i, ly + (addY + ripple * Math.min(1, addY * 8)) * lipGuard);
+    }
+  }
+
+  posAttr.needsUpdate = true;
   geom.computeVertexNormals();
   return geom;
 }
@@ -696,7 +815,15 @@ export function buildMergedAllPlinthsGeometry(
     const isNear = isBay1NearPlinth(p);
     const side: 'left' | 'right' = p.position[0] < 0 ? 'left' : 'right';
     const srcGeom = isNear
-      ? buildWornNearPlinthGeometry(basePlinthGeom, p.position, side, sandSampler, chipScale, detail)
+      ? buildWornNearPlinthGeometry(
+          basePlinthGeom,
+          p.position,
+          side,
+          sandSampler,
+          chipScale,
+          detail,
+          p.turnYDeg,
+        )
       : basePlinthGeom;
 
     q.setFromAxisAngle(yAxis, (p.turnYDeg * Math.PI) / 180);
