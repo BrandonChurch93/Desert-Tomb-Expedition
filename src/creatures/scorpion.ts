@@ -471,8 +471,8 @@ export class ScorpionRig {
     this.disposables.push(sharedFemurGeo, sharedTibiaGeo);
 
     const hipZ = [0.76, 0.32, -0.14, -0.60];
-    const restFootZ = [1.22, 0.50, -0.22, -0.96];
-    const restFootXMag = [1.26, 1.38, 1.38, 1.24];
+    const restFootZ = [1.32, 0.52, -0.26, -1.06];
+    const restFootXMag = [1.94, 2.14, 2.14, 1.88];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
@@ -770,6 +770,27 @@ export class ScorpionRig {
     const aT = this.actionElapsedS;
     const speed = Math.hypot(this.velX, this.velZ);
 
+    // Ground-coupled stance support balance from actually planted feet (kit/03-METHOD.md)
+    let stanceLeft = 0;
+    let stanceRight = 0;
+    let stanceFront = 0;
+    let stanceRear = 0;
+    let swingCount = 0;
+    for (const leg of this.legs) {
+      if (leg.inSwing) {
+        swingCount += 1;
+      } else {
+        if (leg.sideSign < 0) stanceLeft += 1;
+        else stanceRight += 1;
+        if (leg.index <= 1) stanceFront += 1;
+        else stanceRear += 1;
+      }
+    }
+    const latImbalance = (stanceRight - stanceLeft) / 4;
+    const foreImbalance = (stanceFront - stanceRear) / 4;
+    const strideDip = -(swingCount / 8) * 0.048;
+    const moveBlend = clamp(speed / 1.2 + (swingCount > 0 ? 0.35 : 0), 0, 1);
+
     // Subtle organic breathing & tremor even in held/resting poses (kit/03-METHOD.md rule 2)
     const breathe = Math.sin(t * 2.1) * 0.018 + smoothNoise(this.seed, this.streamId, 1, t * 1.4) * 0.012;
     const microRoll = smoothNoise(this.seed, this.streamId, 2, t * 1.8) * 0.025;
@@ -794,10 +815,10 @@ export class ScorpionRig {
 
       case 'emerge':
       case 'walk':
-        targetHeight = Math.sin(t * 7.5) * 0.022 + breathe * 0.5;
-        targetPitch = 0.03;
-        targetRoll = Math.sin(t * 3.75) * 0.045;
-        targetTailCurl = 0.86 + Math.sin(t * 3.75 - 0.6) * 0.06;
+        targetHeight = strideDip + breathe * 0.65;
+        targetPitch = 0.025 * moveBlend + foreImbalance * 0.025;
+        targetRoll = microRoll * 0.5 + latImbalance * 0.055;
+        targetTailCurl = 0.86 + Math.sin(t * 3.75 - 0.6) * 0.05 * moveBlend;
         targetClawSpread = 0.68;
         targetClawLift = 0.22;
         break;
@@ -860,9 +881,9 @@ export class ScorpionRig {
       }
 
       case 'back_away':
-        targetHeight = 0.03 + Math.sin(t * 6.2) * 0.02;
-        targetPitch = -0.11;
-        targetRoll = Math.sin(t * 3.1) * 0.04;
+        targetHeight = 0.025 + strideDip + breathe * 0.6;
+        targetPitch = -0.10 + foreImbalance * 0.025;
+        targetRoll = microRoll * 0.5 + latImbalance * 0.05;
         targetTailCurl = 0.88;
         targetClawSpread = 0.76;
         targetClawLift = 0.44;
