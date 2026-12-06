@@ -11,7 +11,7 @@ What landed:
 Attached:
 - Pillar hall: start with Work in Progress 2268, fully open, then 2269, half open. Original is left; installed is right. In 2270 the door is shut, and 2271 shows it from across the hall. The plain space through the opening is where the next room would be; only this hall was loaded. The Pillar Hall Reference is attached separately.
 - Gallery: 2277 shows the Look Pick, unchanged hall and latest dust trial from left to right. The straight fall has softened, but the dust still sits in a small patch instead of drifting across the floor. In 2058, look at the chipped statue bases; the separate Look Pick shows how much darker they should feel against the sand.
-- Cloth: compare 2215, 2207 and 2222 as the torch lowers: original sleeve, longer repair, then shorter hem. Both repairs cover the hollow cuff, but leave a dark, round end. In 2229 the robe over the treasury figure’s knee loses its striped folds, but looks too smooth.
+- Cloth: 2215, 2207 and 2222 show the same diagnostic pose: original sleeve, longer repair, then shorter hem. Both repairs cover the hollow cuff but leave a dark, round end in this test; it isn’t the normal player camera. In 2229 the striped folds over the treasury figure’s knee are gone, but the cloth looks too smooth.
 - Preview 03 — Unified Nine-Area World Walk remains the latest full preview. It predates the doorway; the attached room views, walking clips and trials are not a replacement for it.
 
 Phases remaining:
@@ -25,7 +25,7 @@ Phases remaining:
 | 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus the review page and live experience. |
 
 Open items:
-- Check the installed doorway from both directions in the full walk. The local whole-world capture closed before saving a frame.
+- Verify the doorway and return in the full walk. At this update’s cutoff, the local capture had closed before saving a frame.
 - At the canyon bend the view opens, but ground is missing beside the path. The treasury wall still has an abrupt bright corner.
 - Keep refining the kings, scorpion, torch hand and gallery. The latest trials are not approvals; the weathered columns are not installed.
 - Completion date: UNKNOWN. The final render waits for your review and choice of render host. Next status due by 3:47 AM MT.
