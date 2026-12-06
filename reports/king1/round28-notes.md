@@ -51,3 +51,14 @@ Branch `agent/king1-round28` (from round 27's `agent/king1-robe-crown` at `b34c8
 - The place's brightest L* runs 69.5 to 83.5 over the walk in S and the same in U; its change from frame to frame is 1.90 L* on average, 5.10 at the most, in S and the same in U. Strongest row step, average 28.6 (S), 28.8 (U); largest 33.6, 34.0.
 - STATED: the flicker and the walk move the lip's light by far more (14 L* over the walk, up to 5 a frame) than U differs from S (2 pixels of a frame over 12 levels). In my own enlargement of the frames I cannot tell the two apart.
 - The gate: the upper-lip change is NOT visible at the intended viewing distance (STATED from the stills and frames; the numbers above MEASURED). It is not pursued further. The thin light line on the upper lip's rim stays in C, S and U alike.
+
+## Upper lip, S against U: stills by this round's tree (MEASURED, `round28-logs/stills28_SU.log`; they replace the first reading above and agree with it)
+- S by round 27's tree against S by this tree, the mouth's place at the gallery camera: at most 2 levels.
+- Gallery camera, upper lip (83 pixels): 41 pixels over 4 levels, 15 over 12, largest 30 levels (10.4 L*); brightest 72.3 in both; 99th 67.6 (S), 69.6 (U); strongest row step 30.1 in both. Outside the mouth: no pixel over 4.
+- Head camera, upper lip (1,069 pixels): 661 over 4, 362 over 12, largest 49; brightest 90.3 (S), 92.4 (U); strongest row step 26.3 (S), 33.9 (U). Under the parting 5 pixels differ.
+- For scale, C against S (round 27's lower-lip change) at the gallery camera, under the parting: 100 pixels over 12 levels, largest 20.9 L*; brightest 88.4 (C), 85.3 (S); strongest row step 39.0 (C), 30.1 (S). U changes neither of those two numbers.
+
+## The walk under flicker with the control: C, S, U (MEASURED, `walkan28.log`; the same 20 frames, clock and path for each)
+- Upper lip, pixels a frame differing by over 12 levels (mean): C against S 4.5, C against U 6.8, S against U 1.9. Whole mouth: C against S 8.3, S against U 1.9.
+- Brightest L* in the mouth over the walk: C 76.2 to 85.3; S and U 75.4 to 83.5. Strongest row step (mean, largest): C 33.6, 40.3; S 28.6, 33.6; U 28.8, 34.0.
+- STATED: what measures in the walk is round 27's lower-lip change (the step falls by about 5 of 34). The upper-lip change adds nothing that measures there. The gate stands: not pursued.

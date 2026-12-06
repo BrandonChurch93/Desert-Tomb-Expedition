@@ -1,0 +1,12 @@
+C_vs_S_upper           px 12..21  mm/px 9.9..7.7  over4: mean 11.6 max 16  over12: mean 4.5 max 10  largest 39  dL* max: mean 8.89 max 13.53  outside over12: max 6
+C_vs_U_upper           px 12..21  mm/px 9.9..7.7  over4: mean 16.6 max 23  over12: mean 6.8 max 14  largest 39  dL* max: mean 8.97 max 13.53  outside over12: max 6
+S_vs_U_upper           px 12..21  mm/px 9.9..7.7  over4: mean 4.8 max 8  over12: mean 1.9 max 4  largest 26  dL* max: mean 5.78 max 8.93  outside over12: max 2
+C_vs_S_mouth           px 32..60  mm/px 9.9..7.7  over4: mean 23.1 max 32  over12: mean 8.3 max 14  largest 39  dL* max: mean 9.46 max 13.53  outside over12: max 2
+C_vs_U_mouth           px 32..60  mm/px 9.9..7.7  over4: mean 28.2 max 40  over12: mean 10.6 max 18  largest 39  dL* max: mean 9.46 max 13.53  outside over12: max 0
+S_vs_U_mouth           px 31..59  mm/px 9.9..7.7  over4: mean 4.8 max 8  over12: mean 1.9 max 4  largest 26  dL* max: mean 5.78 max 8.93  outside over12: max 2
+C        upper  brightest L*: 69.0..85.3, frame to frame: mean 1.42, largest 5.70; strongest row step: mean 33.6, largest 40.3
+S        upper  brightest L*: 69.5..83.5, frame to frame: mean 1.90, largest 5.10; strongest row step: mean 28.6, largest 33.6
+U        upper  brightest L*: 69.5..83.5, frame to frame: mean 1.90, largest 5.10; strongest row step: mean 28.8, largest 34.0
+C        mouth  brightest L*: 76.2..85.3, frame to frame: mean 1.05, largest 4.70; strongest row step: mean 33.6, largest 40.3
+S        mouth  brightest L*: 75.4..83.5, frame to frame: mean 1.15, largest 3.00; strongest row step: mean 28.6, largest 33.6
+U        mouth  brightest L*: 75.4..83.5, frame to frame: mean 1.15, largest 3.00; strongest row step: mean 28.8, largest 34.0
