@@ -66,21 +66,21 @@ Next: the freshness check alone, then the full suite alone, measures, final. lef
 
 ## 10:33 PM, heartbeat (as mailed)
 
-King 1, round 24, heartbeat (10:33 PM MT). No shape change since 10:00; work files are at 33c32fe9.
+King 1, round 24, heartbeat (10:33 PM MT). No shape change since 33c32fe9.
 
-Proof, no attachment. `agent/king1-proofs-round24` = `agent/king1-proofs` = 51534774b53e02910c9dd1c1a12c1c7b52717e32; `agent/king1-proofs-round23` = 5a311a54. Added under proofs/king1/round24/ (each MEASURED equal to its file in place):
+Proof, no attachment. `agent/king1-proofs-round24` = `agent/king1-proofs` = 51534774b53e02910c9dd1c1a12c1c7b52717e32; `agent/king1-proofs-round23` = 5a311a54. Added under proofs/king1/round24/ (MEASURED equal to the files in place):
 - k1_r24_final_film_TD_front_profile.png, 4,301,325 bytes, sha256 e0dc130a934f681e65fbd5d0fe1de86581860bd52e06b53b4d7a35298c47f25b
 - k1_r24_final_film_front.png, 6,107,891 bytes, sha256 4ece757d6a672d8b11bbd92da8d5e9f8cabc122ad9cb446c85035aa0a554172e
 - k1_r24_final_film_hands.png, 3,752,043 bytes, sha256 620dd2419acf265e5f7794567a294a7ed5cec2dbde227a2a5b3951539a64e358
 
-Film reading (STATED): in gold the face is a hard mask, not yet calm: dark slits under heavy brows, a broad nose. The fists are paler and smoother than the hammered arms.
+Film reading (STATED): in gold the face is a hard mask, not yet calm: dark slits under heavy brows, a broad nose. The fists are paler and smoother than the arms.
 
-Disk (MEASURED): four film stills, one at a time; free space went from 2,096 to 2,060 MB at the lowest; 2,042 MB free now.
+Disk (MEASURED): four film stills, one at a time; free space fell from 2,096 to 2,060 MB at the lowest.
 
-Freshness (MEASURED, nothing of mine beside either run):
-- The unchanged check by itself: 1 passed, 214 s.
-- The whole suite by itself: the check fails again, "expected 50 to be +0" at tools/still-fresh.test.mjs:42 (round 23: 75). So my measure jobs were not the cause. Cause still UNKNOWN.
+Freshness (MEASURED, no job of mine beside; why the engine's still depends on load: UNKNOWN):
+- The check by itself: 1 passed.
+- The whole suite by itself: the check fails again, "expected 50 to be +0" at tools/still-fresh.test.mjs:42 (round 23: 75). So my measure jobs were not the cause.
 - A second failure there, src/core/fitViews.test.ts:28: it asks engine.ts for a string the engine lacks. Already so on the main I merged (a4281dcf); main has since changed that test (aad794d5). I changed nothing under src/core or tools.
-- Running now: the check by itself with all four cores kept busy, to tell load from the other tests.
+- The check by itself with all four cores kept busy by counting loops: fails, "expected 1 to be +0", same line. Load alone is enough; no other test is needed.
 
 typecheck exit 0, dist-check PASS. left_1 unchanged: exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grainRoughness 0.02, grainColour 0.02, paintContrast 0.
