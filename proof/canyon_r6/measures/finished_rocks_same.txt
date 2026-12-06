@@ -1,0 +1,2 @@
+my branch build 57d1f4d48d94 tier rough (front_loose_rocks_hero) against scan_rcfilm_finished.json: build 57d1f4d48d94 tier film, finished shown True, mesh front_loose_rocks_hero: points 39776, differing 0, largest difference 0 mm
+my branch build 57d1f4d48d94 tier rough (front_loose_rocks_hero) against scan_main_finished.json: build 787af9e4252e tier rough, finished shown True, mesh front_loose_rocks_hero: points 39776, differing 0, largest difference 0 mm

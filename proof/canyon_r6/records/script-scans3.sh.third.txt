@@ -1,0 +1,6 @@
+#!/bin/bash
+# scans3.sh: beside the lanes (one render at a time here): the finished rocks at film tier on my branch's build, then the finished rocks on older main's build
+cd /home/user/workspace/dte; G=out/work/canyon_r6
+TIER=film node $G/rock6.mjs out/work/ground_r5/dist_rc rcfilm scan > $G/scan_rcfilm.log 2>&1; echo "exit $?" >> $G/scan_rcfilm.log
+node $G/rock6.mjs out/work/route_r1/dist_rr0 main scan > $G/scan_main.log 2>&1; echo "exit $?" >> $G/scan_main.log
+touch $G/mark_scans

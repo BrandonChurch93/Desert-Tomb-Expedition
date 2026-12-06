@@ -1,0 +1,9 @@
+#!/bin/bash
+# lanes3.sh: third writing. The lanes by keys on my branch's build (rc); beside it the two ground views drawn again in the
+# page's first capture state (candidate, then round 4); then, alone, a short set of lanes on older main's build.
+cd /home/user/workspace/dte; G=out/work/canyon_r6
+(node $G/rock6.mjs out/work/ground_r5/dist_rc rc lanes > $G/lanes_rc.log 2>&1; echo "exit $?" >> $G/lanes_rc.log; touch $G/mark_rc) &
+(node out/work/ground_r5/gprobe5.mjs out/work/ground_r5/dist_rc rcday own:16:in,own:4:out > $G/art_rcday.log 2>&1; echo "exit $?" >> $G/art_rcday.log
+ node out/work/ground_r5/gprobe5.mjs out/work/ground_r4/dist_rg r4day own:16:in,own:4:out > $G/art_r4day.log 2>&1; echo "exit $?" >> $G/art_r4day.log; touch $G/mark_art
+ LANES=-0.4,-0.2,0,0.5 RUNLANES= node $G/rock6.mjs out/work/route_r1/dist_rr0 main lanes > $G/lanes_main.log 2>&1; echo "exit $?" >> $G/lanes_main.log) &
+wait; touch $G/mark_lanes

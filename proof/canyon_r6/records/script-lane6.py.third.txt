@@ -1,0 +1,29 @@
+# lane6.py <lanes json> [scan json of the finished rocks] : canyon round 6. For each keyboard lane: did the walker pass;
+# if not, which layout box it stands against (distance from its centre to the box; 0.20 m = touching) and the air
+# between the round body (radius 0.2 m) and the nearest drawn finished rock in the walker's band. Nothing is drawn.
+import sys, json, math, numpy as np
+from scipy import ndimage as ndi
+D=json.load(open(sys.argv[1])); S=json.load(open(sys.argv[2] if len(sys.argv)>2 else 'out/work/canyon_r6/scan_rc_finished.json')); T=S['tops']
+nx,nz,cell,box=T['nx'],T['nz'],T['cell'],T['box']
+L=json.load(open('world/layout.json')); A=[a for a in L['areas'] if any('Loose rock' in s['name'] for s in a['solids'])][0]
+rocks=[s for s in A['solids'] if 'Loose rock' in s['name']]
+FLOOR=-1.2; R=0.2; BAND=FLOOR+0.15
+m=[s for s in T['smalls'] if 'loose_rocks' in s['name']][0]; top=np.array(m['map'],dtype=float).reshape(nz,nx)/1000.0
+f=2; c=cell/f; top=np.kron(top,np.ones((f,f)))[:(nz-1)*f+1,:(nx-1)*f+1]
+NZ,NX=top.shape; d_draw=ndi.distance_transform_edt(~(top>=BAND))*c
+def air(x,z):
+    i=int(round((x-box[0])/c)); j=int(round((z-box[2])/c))
+    if not (0<=i<NX and 0<=j<NZ): return None
+    return d_draw[j,i]-R
+def dbox(s,x,z):
+    cc=s['centre']; h=s['size']; dx=max(abs(x-cc[0])-h[0]/2,0); dz=max(abs(z-cc[2])-h[2]/2,0); return math.hypot(dx,dz)
+def wall(x): return min(abs(x-1.25),abs(x+1.25))
+print('# %s: build %s, tier %s, drawn mesh %s (scan %s); side key as assumed: %s'%(sys.argv[1],D.get('build'),D.get('tier'),m['name'],S.get('build'),json.dumps(D.get('sideKey'))))
+print('lane x | way | gait | start ok, yaw | result | end x, z | sideways drift | nearest box: distance | air to the drawn rock | picture')
+for r in D['lanes']:
+    x,z=r['end']; ds=sorted((dbox(s,x,z),s['name'].replace(' at the canyon mouth','')) for s in rocks); d,n=ds[0]
+    a=air(x,z); res='passed' if r['passed'] else ('stopped' if r['stoppedShort'] else 'ran out of ticks')
+    tr=r.get('trace') or []; drift=max(abs(p[1]-r['from'][0]) for p in tr) if tr else 0
+    w=wall(x) if z>=10 else None
+    print('%5.1f | %-3s | %-4s | %s, %.2f | %-7s | %.2f, %.2f | %.2f | %s: %.2f%s | %s | %s'%(r['x'],r['way'],r['gait'],r['okStart'],r['yaw'],res,x,z,drift,
+          n,d,(' (slot wall %.2f)'%w if (w is not None and w<0.25) else ''),('%.2f'%a if (a is not None and not r['passed']) else '-'),r.get('shot') or '-'))

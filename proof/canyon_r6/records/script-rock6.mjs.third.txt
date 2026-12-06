@@ -1,0 +1,101 @@
+// rock6.mjs <dist dir> <tag> <scan|lanes> : canyon round 6 (second writing; the first is kept in keep/first_try_wrong_facing:
+//   it turned the walker again before the page had taken the first turn, and faced the wrong way).
+// The page in live mode (tier rough unless TIER is set), nothing of it changed.
+//   scan   waits until the page shows its finished rocks (a mesh named front_loose_rocks_hero), then: every shown mesh
+//          that meets the court's mouth (x -4.5..4.5, z 6..13, under y 1.5), and the highest drawn surface of each mesh
+//          whose name has loose_rocks, and of everything else under y -0.2, on a net 0.04 m apart. No walking.
+//   lanes  the walker is run by the browser's own keys from the camp's start to the bend and into the slot; then, for
+//          each lane (a line of constant x), each way and gait, it is steered to the lane's start, faced straight along
+//          the lane, and W alone is held (no steering): where it ends, and whether it stopped short, is written down,
+//          with two unmarked pictures where it stopped short: what the walker sees, and the same with the mouse drawn
+//          down to look at its feet.
+import { launch } from '../../../tools/lib/browser.mjs';
+import { serveDist } from '../../../tools/lib/serve.mjs';
+import { join } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+const [distDir, tag, mode] = process.argv.slice(2);
+const ROOT = process.cwd(), GD = join(ROOT, 'out/work/canyon_r6'); const W = 960, H = 540;
+const server = await serveDist({ dir: join(ROOT, distDir), ensureFresh: false, code: 'x' });
+const b = await launch({ width: W, height: H }); const page = b.page;
+await page.addInitScript(readFileSync(join(ROOT, 'out/work/ground_r3/gray.js'), 'utf8'));
+await page.addInitScript(readFileSync(join(GD, 'r6.js'), 'utf8'));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); const t0 = Date.now(); const secs = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s';
+const rec = { dist: distDir, tag, mode, tier: process.env.TIER ?? 'rough', build: JSON.parse(readFileSync(join(ROOT, distDir, 'build-record.json'), 'utf8')).codeHash?.slice(0, 12) ?? null };
+await page.goto(`${server.url}?mode=live&tier=${rec.tier}`); await page.evaluate(() => window.__DTE__.ready);
+const BOX = [-4.5, 4.5, 6, 13, 1.5];
+const st = () => page.evaluate(() => { const s = window.__DTE__.state(); return { x: s.walker.x, y: s.walker.y, z: s.walker.z, eyeY: s.walker.eyeY, yaw: s.walker.yaw, pitch: s.walker.pitch ?? null, tick: s.tick, area: s.areaId }; });
+const scan = async (name) => { const t = await page.evaluate(([bx]) => window.__R6__.tops(bx, 0.04, 'loose_rocks', -0.2), [BOX]); const l = await page.evaluate(([bx]) => window.__R6__.list(bx), [BOX]); writeFileSync(join(GD, `scan_${tag}_${name}.json`), JSON.stringify({ ...rec, walker: await st(), list: l, tops: t })); console.log('scan', name, l.length, 'meshes;', t.smalls.map((m) => m.name).join(', ')); for (const m of l) console.log('  ', m.name, m.parents, m.material, m.tris, JSON.stringify(m.box)); };
+const finished = async () => { for (let i = 0; i < 120; i++) { const l = await page.evaluate(([bx]) => window.__R6__.list(bx).map((m) => m.name), [BOX]); if (l.includes('front_loose_rocks_hero')) return true; await sleep(500); } return false; };
+if (mode === 'scan') { rec.finishedShown = await finished(); console.log('finished rocks shown', rec.finishedShown, secs()); await sleep(1000); await scan('finished'); }
+else {
+  const mouse = (dx, dy) => page.evaluate(([x, y]) => window.dispatchEvent(new MouseEvent('mousemove', { movementX: x, movementY: y })), [dx, dy]);
+  const ticksOn = async (n) => { const a = (await st()).tick; for (;;) { const q = await st(); if (q.tick - a >= n) return q; await sleep(12); } };
+  const turnBy = async (dyaw) => { await mouse(-dyaw / 0.0025, 0); };
+  await page.mouse.move(W / 2, H / 2); await page.mouse.down();
+  let s = await st(); rec.start = { ...s }; let running = false;
+  const gait = async (run) => { if (run && !running) await page.keyboard.down('ShiftLeft'); if (!run && running) await page.keyboard.up('ShiftLeft'); running = run; await ticksOn(2); };
+  const still = async () => { let p = await st(); for (let i = 0; i < 60; i++) { const q = await ticksOn(3); if (Math.hypot(q.x - p.x, q.z - p.z) < 1e-4 && Math.abs(q.yaw - p.yaw) < 1e-5) return q; p = q; } return p; };
+  async function go(target, reach = 0.25, maxTicks = 3000) {
+    let best = Infinity, bestTick = s.tick, lastTick = -1, reached = false; const tick0 = s.tick;
+    const l0 = Math.hypot(target[0] - s.x, target[1] - s.z) || 1, d0 = [(target[0] - s.x) / l0, (target[1] - s.z) / l0];
+    await page.keyboard.down('KeyW');
+    for (;;) { s = await st();
+      if (s.tick !== lastTick) { lastTick = s.tick; const dx = target[0] - s.x, dz = target[1] - s.z, dist = Math.hypot(dx, dz);
+        if (dist < reach || (dx * d0[0] + dz * d0[1] <= 0 && dist < 0.6)) { reached = true; break; }
+        if (dist < best - 0.02) { best = dist; bestTick = s.tick; }
+        if (s.tick - bestTick > 150 || s.tick - tick0 > maxTicks) break;
+        const want = Math.atan2(-dx, -dz); const d = Math.atan2(Math.sin(want - s.yaw), Math.cos(want - s.yaw)); if (Math.abs(d) > 0.002) await turnBy(d); }
+      await sleep(30); }
+    await page.keyboard.up('KeyW'); s = await still(); return reached;
+  }
+  // each turn is sent once the page has taken the one before (the yaw is read after ticks have gone by and it holds)
+  async function face(yawWant) { for (let i = 0; i < 6; i++) { s = await still(); const d = Math.atan2(Math.sin(yawWant - s.yaw), Math.cos(yawWant - s.yaw)); const n = Math.round(d / 0.0025); if (n === 0) return true; await mouse(-n, 0); await ticksOn(3); } s = await still(); return false; }  // third writing: whole mouse steps only (a step is 0.0025 rad), so the yaw is right to 0.00125 rad
+  // to an exact start by short presses (walking): A and D sideways, W and S along, the yaw held
+  async function settle(x, z, yawWant) { await gait(false);
+    for (let i = 0; i < 8; i++) { await face(yawWant); const ex = x - s.x, ez = z - s.z; if (Math.abs(ex) < 0.05 && Math.abs(ez) < 0.1) return true;  /* third writing: one tick of a key carries the walker about 0.09 m, so the start is taken within 0.05 m and the true start is written down */
+      const f = -ex * Math.sin(yawWant) - ez * Math.cos(yawWant), r = ex * Math.cos(yawWant) - ez * Math.sin(yawWant);
+      const [key, amt] = Math.abs(r) >= 0.05 ? [r > 0 ? 'KeyD' : 'KeyA', Math.abs(r)] : [f > 0 ? 'KeyW' : 'KeyS', Math.abs(f)];
+      const n = Math.max(1, Math.min(12, Math.floor(amt / 0.09))); const before = { ...s };
+      await page.keyboard.down(key); await ticksOn(n); await page.keyboard.up(key); s = await still();
+      // if a sideways key carried the walker the other way, or turned it, say so and give up (the lane is then run from where it stands)
+      if (i === 0 && (key === 'KeyD' || key === 'KeyA')) { const moved = (s.x - before.x) * Math.cos(yawWant) - (s.z - before.z) * Math.sin(yawWant); rec.sideKey = rec.sideKey ?? { key, wanted: +r.toFixed(3), movedRight: +moved.toFixed(4), yawChange: +(s.yaw - before.yaw).toFixed(4) }; } }
+    return false; }
+  await gait(true);
+  const Bd = [0, 22], DIR = [Math.sin(35 * Math.PI / 180), Math.cos(35 * Math.PI / 180)]; const P = (d) => [Bd[0] + d * DIR[0], Bd[1] + d * DIR[1]];
+  const mouth = P(8), out10 = [mouth[0] + 10 * 0.6378, mouth[1] + 10 * 0.7701];
+  rec.approach = []; for (const [n, t] of [['camp_1', [26.3, 53.0]], ['camp_2', [25.5, 50.0]], ['to_10m_outside_mouth', out10], ['in_mouth', mouth], ['in_bent_5m', P(5)], ['in_bent_2m', P(2)], ['in_bend', [0, 22]], ['in_z18', [0, 18]], ['in_z14', [0, 14]]]) { const r = await go(t); rec.approach.push({ name: n, reached: r, x: +s.x.toFixed(3), z: +s.z.toFixed(3), tick: s.tick }); console.log(n, r, s.x.toFixed(2), s.z.toFixed(2), secs()); }
+  rec.finishedShown = await finished(); await scan('at_z14');
+  const lanes = (process.env.LANES ?? '-0.8,-0.6,-0.4,-0.3,-0.2,-0.1,0,0.3,0.5,0.8').split(',').map(Number);
+  const runLanes = (process.env.RUNLANES ?? '-0.3,0,0.5').split(',').filter((v) => v !== '').map(Number);
+  const Z_CANYON = 12.6, Z_COURT = 9.6; rec.lanes = []; let passX = null;
+  const save = () => writeFileSync(join(GD, `lanes_${tag}.json`), JSON.stringify(rec));
+  async function lane(x, inward, run) {
+    const z0 = inward ? Z_CANYON : Z_COURT, z1 = inward ? Z_COURT - 0.6 : Z_CANYON + 0.6, yaw = inward ? 0 : Math.PI;
+    await gait(false); await go([x, z0], 0.15); const okStart = await settle(x, z0, yaw); const faced = await face(yaw); const from = await still();
+    await gait(run); const trace = []; let lastMove = from.tick, prev = from, stuck = false, done = false;
+    await page.keyboard.down('KeyW');
+    for (;;) { const q = await st(); if (q.tick === prev.tick) { await sleep(10); continue; }
+      if (Math.hypot(q.x - prev.x, q.z - prev.z) > 0.0015 * (q.tick - prev.tick)) lastMove = q.tick; prev = q;
+      if (trace.length === 0 || q.tick - trace[trace.length - 1][0] >= 5) trace.push([q.tick, +q.x.toFixed(4), +q.z.toFixed(4)]);
+      if (inward ? q.z <= z1 : q.z >= z1) { done = true; break; }
+      if (q.tick - lastMove > 45) { stuck = true; break; } if (q.tick - from.tick > 1500) break; await sleep(10); }
+    let shot = null, shotDown = null, pitch = null;
+    if (stuck) { const base = `${tag}_stopped_${inward ? 'in' : 'out'}_${run ? 'run' : 'walk'}_x${x}`; shot = base + '.png'; await page.screenshot({ path: join(GD, 'frames', shot) });
+      await page.keyboard.up('KeyW'); await mouse(0, 320); await ticksOn(4); const q = await still(); pitch = q.pitch; shotDown = base + '_looking_down.png'; await page.screenshot({ path: join(GD, 'frames', shotDown) }); await mouse(0, -320); await ticksOn(4); }
+    await page.keyboard.up('KeyW'); await gait(false); s = await still();
+    const r = { x, way: inward ? 'in' : 'out', gait: run ? 'run' : 'walk', okStart, faced, from: [+from.x.toFixed(4), +from.z.toFixed(4)], yaw: +from.yaw.toFixed(4), end: [+s.x.toFixed(4), +s.z.toFixed(4)], ticks: s.tick - from.tick, passed: done, stoppedShort: stuck, shot, shotDown, pitchDown: pitch, trace };
+    rec.lanes.push(r); console.log(JSON.stringify({ ...r, trace: undefined }), secs());
+    if (stuck) { await page.keyboard.down('KeyS'); await ticksOn(30); await page.keyboard.up('KeyS'); s = await still(); }
+    save(); return r;
+  }
+  const enterCourt = async () => { const x = passX ?? 0.1; await gait(false); await go([x, 12.4], 0.1); await go([x, 10.0], 0.1); await go([x, 9.3], 0.1); };
+  for (const run of [false, true]) {
+    const set = run ? runLanes : lanes; const pending = [];
+    if (s.z < 11.5) { await go([passX ?? 0.1, 10.0], 0.1); await go([passX ?? 0.1, 12.4], 0.1); await go([passX ?? 0.1, 13.2], 0.1); }
+    for (const x of set) { const r = await lane(x, true, run); if (r.passed) { if (passX === null || Math.abs(x - 0.1) < Math.abs(passX - 0.1)) passX = x; await lane(x, false, run); if (s.z < 11.5) { await enterCourt(); await go([passX, 10.0], 0.1); await go([passX, 12.4], 0.1); await go([passX, 13.2], 0.1); } } else pending.push(x); }
+    if (pending.length) { await enterCourt(); for (const x of pending) { await lane(x, false, run); if (s.z > 11.5) await enterCourt(); } }
+  }
+  rec.endState = await st(); save();
+}
+rec.wallSeconds = (Date.now() - t0) / 1000;
+console.log('done', rec.wallSeconds.toFixed(0), 's'); await b.close?.(); await server.close?.(); process.exit(0);

@@ -1,0 +1,5 @@
+S02 (approved)            whole picture: mean colour [75. 49. 38.], luminance 54, darker than 40: 63 %, brighter than 180: 9 % | lowest third: mean colour [57. 36. 31.], luminance 40, darker than 40: 65 %
+round 4 inward (run 16)   whole picture: mean colour [153.  92.  37.], luminance 101, darker than 40: 21 %, brighter than 180: 2 % | lowest third: mean colour [152.  80.  26.], luminance 92, darker than 40: 23 %
+candidate inward (run 16) whole picture: mean colour [153.  92.  37.], luminance 101, darker than 40: 21 %, brighter than 180: 2 % | lowest third: mean colour [152.  80.  26.], luminance 92, darker than 40: 23 %
+round 4 return (run 4)    whole picture: mean colour [122.  64.  24.], luminance 73, darker than 40: 48 %, brighter than 180: 0 % | lowest third: mean colour [175. 113.  47.], luminance 122, darker than 40: 10 %
+candidate return (run 4)  whole picture: mean colour [122.  64.  24.], luminance 73, darker than 40: 48 %, brighter than 180: 0 % | lowest third: mean colour [176. 114.  48.], luminance 122, darker than 40: 10 %

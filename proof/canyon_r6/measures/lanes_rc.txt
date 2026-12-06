@@ -1,0 +1,28 @@
+# out/work/canyon_r6/lanes_rc.json: build 57d1f4d48d94, tier rough, drawn mesh front_loose_rocks_hero (scan 57d1f4d48d94); side key as assumed: {"key": "KeyA", "wanted": -0.067, "movedRight": -0.0867, "yawChange": 0}
+lane x | way | gait | start ok, yaw | result | end x, z | sideways drift | nearest box: distance | air to the drawn rock | picture
+ -0.8 | in  | walk | True, -0.00 | stopped | -0.67, 11.80 | 0.15 | Loose rock 6: 0.20 | 0.04 | rc_stopped_in_walk_x-0.8.png
+ -0.6 | in  | walk | True, -0.00 | stopped | -0.62, 11.80 | 0.00 | Loose rock 6: 0.20 | 0.06 | rc_stopped_in_walk_x-0.6.png
+ -0.4 | in  | walk | True, -0.00 | passed  | -0.20, 8.96 | 0.19 | Loose rock 5: 1.56 | - | -
+ -0.4 | out | walk | True, 3.14 | passed  | -0.20, 13.25 | 0.18 | Loose rock 6: 1.66 | - | -
+ -0.3 | in  | walk | True, -0.00 | passed  | -0.20, 8.98 | 0.09 | Loose rock 5: 1.54 | - | -
+ -0.3 | out | walk | True, 3.14 | passed  | -0.20, 13.26 | 0.08 | Loose rock 8: 1.67 | - | -
+ -0.2 | in  | walk | True, 6.28 | passed  | -0.20, 8.97 | 0.00 | Loose rock 5: 1.56 | - | -
+ -0.2 | out | walk | True, 3.14 | passed  | -0.20, 13.26 | 0.00 | Loose rock 8: 1.67 | - | -
+ -0.1 | in  | walk | True, 6.28 | passed  | -0.12, 8.93 | 0.00 | Loose rock 5: 1.62 | - | -
+ -0.1 | out | walk | True, 3.14 | passed  | -0.10, 13.28 | 0.00 | Loose rock 6: 1.71 | - | -
+  0.0 | in  | walk | True, 6.28 | passed  | -0.03, 8.93 | 0.00 | Loose rock 5: 1.65 | - | -
+  0.0 | out | walk | True, 3.14 | passed  | -0.01, 13.25 | 0.00 | Loose rock 6: 1.69 | - | -
+  0.3 | in  | walk | True, 6.28 | passed  | 0.25, 8.95 | 0.00 | Loose rock 4: 1.46 | - | -
+  0.3 | out | walk | True, 3.14 | passed  | 0.29, 13.26 | 0.00 | Loose rock 6: 1.80 | - | -
+  0.5 | in  | walk | True, 6.28 | passed  | 0.45, 8.92 | 0.03 | Loose rock 4: 1.27 | - | -
+  0.5 | out | walk | True, 3.14 | passed  | 0.45, 13.23 | 0.04 | Loose rock 6: 1.84 | - | -
+  0.8 | in  | walk | True, 6.28 | stopped | 0.83, 11.20 | 0.00 | Loose rock 7: 0.20 | 0.02 | rc_stopped_in_walk_x0.8.png
+ -0.8 | out | walk | True, 9.42 | stopped | -0.76, 10.24 | 0.00 | Loose rock 5: 0.20 | 0.04 | rc_stopped_out_walk_x-0.8.png
+ -0.6 | out | walk | True, 9.42 | stopped | -0.50, 10.60 | 0.10 | Loose rock 6: 0.20 | 0.02 | rc_stopped_out_walk_x-0.6.png
+  0.8 | out | walk | True, 9.42 | stopped | 0.81, 10.40 | 0.00 | Loose rock 7: 0.20 | 0.02 | rc_stopped_out_walk_x0.8.png
+ -0.3 | in  | run  | True, 6.28 | passed  | -0.20, 8.99 | 0.13 | Loose rock 5: 1.54 | - | -
+ -0.3 | out | run  | True, 9.42 | passed  | -0.20, 13.32 | 0.09 | Loose rock 8: 1.72 | - | -
+  0.0 | in  | run  | True, 12.57 | passed  | -0.04, 8.96 | 0.00 | Loose rock 5: 1.62 | - | -
+  0.0 | out | run  | True, 9.42 | passed  | -0.01, 13.21 | 0.00 | Loose rock 6: 1.66 | - | -
+  0.5 | in  | run  | True, 12.57 | passed  | 0.45, 8.86 | 0.07 | Loose rock 4: 1.29 | - | -
+  0.5 | out | run  | True, 9.42 | passed  | 0.45, 13.24 | 0.04 | Loose rock 6: 1.85 | - | -
