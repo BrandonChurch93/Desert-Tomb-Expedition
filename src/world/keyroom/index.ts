@@ -65,6 +65,8 @@ export interface KeyroomUnitResult {
   readonly getBudgetStats: () => KeyroomBudgetStats;
   readonly setTorchesLit: (lit: boolean) => void;
   readonly setDoorsShut: (entryShut: boolean, exitShut: boolean) => void;
+  /** Each door slab at its place in its travel: 0 up, 1 shut (the walk's `keyRoomDoorDropProgress`). */
+  readonly setDoorDrop: (entryProgress: number, exitProgress: number) => void;
   readonly setKeyTaken: (taken: boolean) => void;
   /** What the stone's shader is given of the two fires each frame (place, strength); strength 0 for a fire that is out. */
   readonly fireShade: KeyroomSlabShade;
@@ -399,14 +401,19 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     syncSlabShade();
   };
 
-  const setDoorsShut = (entryShut: boolean, exitShut: boolean): void => {
-    built.entryDoorMesh.position.y = entryShut
-      ? KEYROOM_DOORS.entry.shutCenterY
-      : KEYROOM_DOORS.entry.openCenterY;
-    built.exitDoorMesh.position.y = exitShut
-      ? KEYROOM_DOORS.exit.shutCenterY
-      : KEYROOM_DOORS.exit.openCenterY;
+  // Look round 19 (the lead: the visible slab against the walk's solid): each door slab at its place in its travel,
+  // 0 up and 1 shut, on the line the walk's solid goes down by (src/scenes/colliders.ts, keyRoomSlabCentreY). Until
+  // this round the unit knew only up and shut, so a slab drew at one end while its solid was on its way.
+  const setDoorDrop = (entryProgress: number, exitProgress: number): void => {
+    const at = (d: { openCenterY: number; shutCenterY: number }, progress: number): number =>
+      d.openCenterY + (d.shutCenterY - d.openCenterY) * Math.min(1, Math.max(0, progress));
+    built.entryDoorMesh.position.y = at(KEYROOM_DOORS.entry, entryProgress);
+    built.exitDoorMesh.position.y = at(KEYROOM_DOORS.exit, exitProgress);
     keepLook();
+  };
+
+  const setDoorsShut = (entryShut: boolean, exitShut: boolean): void => {
+    setDoorDrop(entryShut ? 1 : 0, exitShut ? 1 : 0);
   };
 
   const setKeyTaken = (taken: boolean): void => {
@@ -612,6 +619,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     getBudgetStats: () => ({ ...budgetStats }),
     setTorchesLit,
     setDoorsShut,
+    setDoorDrop,
     setKeyTaken,
     fireShade: slabShade,
   };

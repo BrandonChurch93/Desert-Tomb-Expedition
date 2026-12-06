@@ -16,6 +16,7 @@ import {
   type KeyroomTier,
 } from './index';
 import { addBronzeShade, addSlabShade, KEYROOM_LOOK } from './look';
+import { KEY_ROOM_SLABS, keyRoomSlabCentreY } from '../../scenes/colliders';
 
 interface LayoutAreaJson {
   id: string;
@@ -163,6 +164,18 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     unit.setDoorsShut(true, true);
     expect(entryDoor.position.y).toBeCloseTo(KEYROOM_DOORS.entry.shutCenterY, 4);
     expect(exitDoor.position.y).toBeCloseTo(KEYROOM_DOORS.exit.shutCenterY, 4);
+
+    // look round 19: a slab is drawn where the walk's solid stands, through its whole travel
+    for (const progress of [0, 0.2, 0.35, 0.36, 0.675, 1]) {
+      unit.setDoorDrop(progress, progress);
+      const [entrySolid, farSolid] = KEY_ROOM_SLABS;
+      expect(entryDoor.position.y).toBeCloseTo(keyRoomSlabCentreY(entrySolid, progress), 4);
+      expect(exitDoor.position.y).toBeCloseTo(keyRoomSlabCentreY(farSolid, progress), 4);
+    }
+    unit.setDoorDrop(-1, 2);
+    expect(entryDoor.position.y).toBeCloseTo(KEYROOM_DOORS.entry.openCenterY, 4);
+    expect(exitDoor.position.y).toBeCloseTo(KEYROOM_DOORS.exit.shutCenterY, 4);
+    unit.setDoorsShut(true, true);
 
     // Flickering wall torches animate via update(t) and extinguish cleanly for SP5 dark start
     const intensities: number[] = [];
