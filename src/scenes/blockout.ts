@@ -1294,8 +1294,7 @@ export class BlockoutScene {
     this.keyroomUnit.setCeilingHeight(
       KEYROOM_SPIKED_CEILING.restUndersideY - m.keyRoomCeilingDropM,
     );
-    const keyDoorsShut = m.keyRoomDoorDropProgress > 0.35;
-    this.keyroomUnit.setDoorsShut(keyDoorsShut, keyDoorsShut);
+    this.keyroomUnit.setDoorDrop(m.keyRoomDoorDropProgress, m.keyRoomDoorDropProgress);
     this.keyroomUnit.setKeyTaken(m.keyTaken);
     this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
     this.mechanismsSync();
