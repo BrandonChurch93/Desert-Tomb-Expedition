@@ -7,7 +7,7 @@ STATED, the second shape
 - The dust's own light lowered to about a quarter of the flags': a brown veil over lit flags, dim before the dark far end.
 
 MEASURED, fixed LOOK eye, rough, clock fed, against A
-- Layer alone: 2,172 px by 8 or more (first shape 816), all in the bottom third; L* taken 17.8 thousand, added 1.9.
+- Layer alone: 2,172 px by 8 or more (first shape 816), 2,168 in the bottom third; L* taken 17.8 thousand, added 1.9.
 - Px of the layer changing over 1 s: 873 (first shape 54; A's own dust 282; 38A drift 451). Over 4 s: 2,756.
 - Clip means, A then trial: flags near 43.45, 43.24; flags by heap 63.0, 62.3; right box 45.9, 46.0; left box 47.0, 46.5; air between far pillars 7.33, 7.33.
 - Rejected, kept: a first try of this shape lifted the side boxes 5 L*.
