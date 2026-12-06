@@ -293,6 +293,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let gearsTuned = false;
   let keyTuned = false;
   let keyCarrier: THREE.Group | null = null;
+  const shadedExitStones = new WeakSet<THREE.Material>();
   const keepLook = (): void => {
     for (const door of [built.entryDoorMesh, built.exitDoorMesh]) {
       let leafFound = false;
@@ -304,6 +305,16 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
         if (child.name.startsWith('hero_door_keyroom')) {
           if (door === built.exitDoorMesh && isInstalledCarvedExit(child)) {
             carvedExitInstalled = true;
+            // the installed slab's own two stones (exitSlab.ts, untouched) stand in the room's light as every other
+            // stone of the room does: the slab's shadow, the lining's and the fires' own bodies (addSlabShade). Left
+            // without it the far torch, 0.6 m off in its slot, burned the carved face white.
+            const stones = (child as THREE.Mesh).material;
+            for (const stone of Array.isArray(stones) ? stones : [stones]) {
+              if (!shadedExitStones.has(stone)) {
+                shadedExitStones.add(stone);
+                addSlabShade(stone, slabShade);
+              }
+            }
             continue;
           }
           leafFound = true;
