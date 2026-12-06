@@ -10,6 +10,7 @@
   "torchLiveSpecularScale": 0.14,
   "torchLiveDistanceM": 14.5,
   "torchLiveDecay": 1.65,
+  "stoneLiveSpecularScale": 1.2,
   "left2LightShiftM": [
    0.5,
    0.0,
@@ -156,6 +157,14 @@
         "max": 0.05434
        },
        "shareOfSeenSkinOverOneHundredth": 0.037,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00293,
+        "p90": 0.00378,
+        "max": 0.14802
+       },
+       "ownCaptureScaleMean": 0.389,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.061,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.04,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.02017,
@@ -174,6 +183,11 @@
          "mean": 0.00011,
          "p90": 2e-05,
          "max": 0.01261
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00067,
+         "p90": 0.00012,
+         "max": 0.0728
         },
         "bakedMatchingAlone": {
          "mean": 0.00844,
@@ -199,6 +213,14 @@
         "max": 0.1011
        },
        "shareOfSeenSkinOverOneHundredth": 0.04,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00365,
+        "p90": 0.00374,
+        "max": 0.2728
+       },
+       "ownCaptureScaleMean": 0.39,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.054,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.048,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.01874,
@@ -217,6 +239,11 @@
          "mean": 0.00019,
          "p90": 2e-05,
          "max": 0.03736
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00109,
+         "p90": 0.00012,
+         "max": 0.21224
         },
         "bakedMatchingAlone": {
          "mean": 0.00681,
@@ -242,6 +269,14 @@
         "max": 0.0803
        },
        "shareOfSeenSkinOverOneHundredth": 0.034,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00623,
+        "p90": 0.01323,
+        "max": 1.2367
+       },
+       "ownCaptureScaleMean": 0.391,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.112,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.056,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.02897,
@@ -260,6 +295,11 @@
          "mean": 0.0011,
          "p90": 0.00018,
          "max": 0.51793
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00483,
+         "p90": 0.00106,
+         "max": 1.89649
         },
         "bakedMatchingAlone": {
          "mean": 0.0188,
@@ -329,6 +369,14 @@
         "max": 0.01761
        },
        "shareOfSeenSkinOverOneHundredth": 0.028,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.0014,
+        "p90": 0.00019,
+        "max": 0.14655
+       },
+       "ownCaptureScaleMean": 0.389,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.032,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.041,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00259,
@@ -347,6 +395,11 @@
          "mean": 4e-05,
          "p90": 0.0,
          "max": 0.01259
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00026,
+         "p90": 0.0,
+         "max": 0.07154
         },
         "bakedMatchingAlone": {
          "mean": 0.00021,
@@ -372,6 +425,14 @@
         "max": 0.05156
        },
        "shareOfSeenSkinOverOneHundredth": 0.03,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00254,
+        "p90": 0.0,
+        "max": 0.1398
+       },
+       "ownCaptureScaleMean": 0.39,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.032,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.039,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00248,
@@ -390,6 +451,11 @@
          "mean": 0.00014,
          "p90": 0.0,
          "max": 0.0115
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00081,
+         "p90": 0.0,
+         "max": 0.06587
         },
         "bakedMatchingAlone": {
          "mean": 0.00019,
@@ -415,6 +481,14 @@
         "max": 0.08496
        },
        "shareOfSeenSkinOverOneHundredth": 0.009,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00242,
+        "p90": 0.0016,
+        "max": 0.2294
+       },
+       "ownCaptureScaleMean": 0.391,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.053,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.066,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00346,
@@ -433,6 +507,11 @@
          "mean": 0.00015,
          "p90": 0.0,
          "max": 0.02756
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00085,
+         "p90": 3e-05,
+         "max": 0.15672
         },
         "bakedMatchingAlone": {
          "mean": 0.00045,
@@ -502,6 +581,14 @@
         "max": 0.00971
        },
        "shareOfSeenSkinOverOneHundredth": 0.001,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00058,
+        "p90": 6e-05,
+        "max": 0.05636
+       },
+       "ownCaptureScaleMean": 0.389,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.028,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.06,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00016,
@@ -520,6 +607,11 @@
          "mean": 1e-05,
          "p90": 0.0,
          "max": 0.00236
+        },
+        "liveAloneOwnCapture": {
+         "mean": 6e-05,
+         "p90": 0.0,
+         "max": 0.01344
         },
         "bakedMatchingAlone": {
          "mean": 0.0,
@@ -545,6 +637,14 @@
         "max": 0.02335
        },
        "shareOfSeenSkinOverOneHundredth": 0.006,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00096,
+        "p90": 0.0,
+        "max": 0.0633
+       },
+       "ownCaptureScaleMean": 0.39,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.03,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.055,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00016,
@@ -563,6 +663,11 @@
          "mean": 3e-05,
          "p90": 0.0,
          "max": 0.00287
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00016,
+         "p90": 0.0,
+         "max": 0.01646
         },
         "bakedMatchingAlone": {
          "mean": 0.0,
@@ -588,6 +693,14 @@
         "max": 0.02806
        },
        "shareOfSeenSkinOverOneHundredth": 0.008,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00085,
+        "p90": 0.00053,
+        "max": 0.07582
+       },
+       "ownCaptureScaleMean": 0.391,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.009,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.092,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00022,
@@ -606,6 +719,11 @@
          "mean": 3e-05,
          "p90": 0.0,
          "max": 0.00396
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00015,
+         "p90": 0.0,
+         "max": 0.02258
         },
         "bakedMatchingAlone": {
          "mean": 0.0,
@@ -675,6 +793,14 @@
         "max": 0.05355
        },
        "shareOfSeenSkinOverOneHundredth": 0.041,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00471,
+        "p90": 0.00315,
+        "max": 0.14449
+       },
+       "ownCaptureScaleMean": 0.389,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.068,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.05,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.01136,
@@ -693,6 +819,11 @@
          "mean": 0.00026,
          "p90": 2e-05,
          "max": 0.01228
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.0015,
+         "p90": 9e-05,
+         "max": 0.06979
         },
         "bakedMatchingAlone": {
          "mean": 0.00124,
@@ -718,6 +849,14 @@
         "max": 0.06528
        },
        "shareOfSeenSkinOverOneHundredth": 0.041,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00525,
+        "p90": 0.00632,
+        "max": 0.17615
+       },
+       "ownCaptureScaleMean": 0.39,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.072,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.048,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.01141,
@@ -736,6 +875,11 @@
          "mean": 0.00032,
          "p90": 5e-05,
          "max": 0.01738
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00184,
+         "p90": 0.00029,
+         "max": 0.09871
         },
         "bakedMatchingAlone": {
          "mean": 0.00125,
@@ -761,6 +905,14 @@
         "max": 0.02009
        },
        "shareOfSeenSkinOverOneHundredth": 0.013,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00138,
+        "p90": 0.00179,
+        "max": 0.05466
+       },
+       "ownCaptureScaleMean": 0.391,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.032,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.019,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.01095,
@@ -779,6 +931,11 @@
          "mean": 3e-05,
          "p90": 1e-05,
          "max": 0.00221
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00017,
+         "p90": 3e-05,
+         "max": 0.01274
         },
         "bakedMatchingAlone": {
          "mean": 0.00121,
@@ -848,6 +1005,14 @@
         "max": 0.00419
        },
        "shareOfSeenSkinOverOneHundredth": 0.0,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00042,
+        "p90": 0.00054,
+        "max": 0.02369
+       },
+       "ownCaptureScaleMean": 0.389,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.007,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.029,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00179,
@@ -866,6 +1031,11 @@
          "mean": 0.0,
          "p90": 0.0,
          "max": 0.00052
+        },
+        "liveAloneOwnCapture": {
+         "mean": 2e-05,
+         "p90": 0.0,
+         "max": 0.00295
         },
         "bakedMatchingAlone": {
          "mean": 5e-05,
@@ -891,6 +1061,14 @@
         "max": 0.00738
        },
        "shareOfSeenSkinOverOneHundredth": 0.004,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.0011,
+        "p90": 0.00102,
+        "max": 0.11777
+       },
+       "ownCaptureScaleMean": 0.39,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.021,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.037,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00179,
@@ -909,6 +1087,11 @@
          "mean": 4e-05,
          "p90": 0.0,
          "max": 0.00855
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00023,
+         "p90": 1e-05,
+         "max": 0.0488
         },
         "bakedMatchingAlone": {
          "mean": 5e-05,
@@ -934,6 +1117,14 @@
         "max": 0.00485
        },
        "shareOfSeenSkinOverOneHundredth": 0.0,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00028,
+        "p90": 0.00036,
+        "max": 0.01319
+       },
+       "ownCaptureScaleMean": 0.391,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.009,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.024,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00182,
@@ -952,6 +1143,11 @@
          "mean": 0.0,
          "p90": 0.0,
          "max": 0.00018
+        },
+        "liveAloneOwnCapture": {
+         "mean": 1e-05,
+         "p90": 0.0,
+         "max": 0.00106
         },
         "bakedMatchingAlone": {
          "mean": 6e-05,
@@ -1058,6 +1254,14 @@
         "max": 0.55273
        },
        "shareOfSeenSkinOverOneHundredth": 0.093,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.02652,
+        "p90": 0.02026,
+        "max": 1.50558
+       },
+       "ownCaptureScaleMean": 0.417,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.176,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.322,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00451,
@@ -1076,6 +1280,11 @@
          "mean": 0.00739,
          "p90": 0.00035,
          "max": 0.69696
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.02831,
+         "p90": 0.00224,
+         "max": 2.1905
         },
         "bakedMatchingAlone": {
          "mean": 0.00048,
@@ -1101,6 +1310,14 @@
         "max": 0.49273
        },
        "shareOfSeenSkinOverOneHundredth": 0.097,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.02346,
+        "p90": 0.0295,
+        "max": 1.32958
+       },
+       "ownCaptureScaleMean": 0.418,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.228,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.317,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00464,
@@ -1119,6 +1336,11 @@
          "mean": 0.00472,
          "p90": 0.00064,
          "max": 0.58212
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.02094,
+         "p90": 0.00433,
+         "max": 2.01115
         },
         "bakedMatchingAlone": {
          "mean": 0.00052,
@@ -1144,6 +1366,14 @@
         "max": 0.46664
        },
        "shareOfSeenSkinOverOneHundredth": 0.244,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.06241,
+        "p90": 0.13198,
+        "max": 1.25918
+       },
+       "ownCaptureScaleMean": 0.408,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.333,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.397,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.006,
@@ -1162,6 +1392,11 @@
          "mean": 0.01335,
          "p90": 0.00925,
          "max": 0.53333
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.06525,
+         "p90": 0.05956,
+         "max": 1.92554
         },
         "bakedMatchingAlone": {
          "mean": 0.00068,
@@ -1231,6 +1466,14 @@
         "max": 0.00138
        },
        "shareOfSeenSkinOverOneHundredth": 0.041,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.0112,
+        "p90": 0.00505,
+        "max": 0.50509
+       },
+       "ownCaptureScaleMean": 0.417,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.071,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.324,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00067,
@@ -1249,6 +1492,11 @@
          "mean": 0.00172,
          "p90": 3e-05,
          "max": 0.10979
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00952,
+         "p90": 0.0002,
+         "max": 0.6055
         },
         "bakedMatchingAlone": {
          "mean": 2e-05,
@@ -1274,6 +1522,14 @@
         "max": 0.00086
        },
        "shareOfSeenSkinOverOneHundredth": 0.087,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.01515,
+        "p90": 0.01791,
+        "max": 0.61897
+       },
+       "ownCaptureScaleMean": 0.418,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.113,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.336,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00066,
@@ -1292,6 +1548,11 @@
          "mean": 0.0019,
          "p90": 0.00026,
          "max": 0.1567
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.01055,
+         "p90": 0.00181,
+         "max": 0.82646
         },
         "bakedMatchingAlone": {
          "mean": 2e-05,
@@ -1317,6 +1578,14 @@
         "max": 0.00013
        },
        "shareOfSeenSkinOverOneHundredth": 0.044,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00734,
+        "p90": 0.01963,
+        "max": 0.27315
+       },
+       "ownCaptureScaleMean": 0.408,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.173,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.442,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00069,
@@ -1335,6 +1604,11 @@
          "mean": 0.00032,
          "p90": 0.0003,
          "max": 0.03704
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00214,
+         "p90": 0.00212,
+         "max": 0.21271
         },
         "bakedMatchingAlone": {
          "mean": 2e-05,
@@ -1404,6 +1678,14 @@
         "max": 0.00034
        },
        "shareOfSeenSkinOverOneHundredth": 0.035,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00409,
+        "p90": 0.00192,
+        "max": 0.16724
+       },
+       "ownCaptureScaleMean": 0.417,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.054,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.473,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 4e-05,
@@ -1422,6 +1704,11 @@
          "mean": 0.00027,
          "p90": 1e-05,
          "max": 0.01587
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00154,
+         "p90": 4e-05,
+         "max": 0.09014
         },
         "bakedMatchingAlone": {
          "mean": 0.0,
@@ -1447,6 +1734,14 @@
         "max": 0.00022
        },
        "shareOfSeenSkinOverOneHundredth": 0.058,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00547,
+        "p90": 0.00515,
+        "max": 0.19314
+       },
+       "ownCaptureScaleMean": 0.418,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.083,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.422,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 4e-05,
@@ -1465,6 +1760,11 @@
          "mean": 0.0003,
          "p90": 4e-05,
          "max": 0.02041
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.0017,
+         "p90": 0.0002,
+         "max": 0.11598
         },
         "bakedMatchingAlone": {
          "mean": 0.0,
@@ -1490,6 +1790,14 @@
         "max": 4e-05
        },
        "shareOfSeenSkinOverOneHundredth": 0.023,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.0025,
+        "p90": 0.00718,
+        "max": 0.074
+       },
+       "ownCaptureScaleMean": 0.408,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.058,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.523,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 4e-05,
@@ -1508,6 +1816,11 @@
          "mean": 5e-05,
          "p90": 4e-05,
          "max": 0.00377
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00032,
+         "p90": 0.00036,
+         "max": 0.02164
         },
         "bakedMatchingAlone": {
          "mean": 0.0,
@@ -1577,6 +1890,14 @@
         "max": 0.01786
        },
        "shareOfSeenSkinOverOneHundredth": 0.002,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.0004,
+        "p90": 0.00062,
+        "max": 0.0482
+       },
+       "ownCaptureScaleMean": 0.417,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.005,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.12,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.0106,
@@ -1595,6 +1916,11 @@
          "mean": 1e-05,
          "p90": 0.0,
          "max": 0.0018
+        },
+        "liveAloneOwnCapture": {
+         "mean": 3e-05,
+         "p90": 0.0,
+         "max": 0.01022
         },
         "bakedMatchingAlone": {
          "mean": 0.00131,
@@ -1620,6 +1946,14 @@
         "max": 0.01036
        },
        "shareOfSeenSkinOverOneHundredth": 0.002,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.0004,
+        "p90": 0.00071,
+        "max": 0.02795
+       },
+       "ownCaptureScaleMean": 0.418,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.007,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.122,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.0103,
@@ -1638,6 +1972,11 @@
          "mean": 0.0,
          "p90": 0.0,
          "max": 0.00069
+        },
+        "liveAloneOwnCapture": {
+         "mean": 2e-05,
+         "p90": 1e-05,
+         "max": 0.00394
         },
         "bakedMatchingAlone": {
          "mean": 0.00133,
@@ -1663,6 +2002,14 @@
         "max": 0.01725
        },
        "shareOfSeenSkinOverOneHundredth": 0.003,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00071,
+        "p90": 0.00108,
+        "max": 0.04655
+       },
+       "ownCaptureScaleMean": 0.408,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.016,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.135,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.01077,
@@ -1681,6 +2028,11 @@
          "mean": 1e-05,
          "p90": 0.0,
          "max": 0.00169
+        },
+        "liveAloneOwnCapture": {
+         "mean": 5e-05,
+         "p90": 1e-05,
+         "max": 0.00962
         },
         "bakedMatchingAlone": {
          "mean": 0.00127,
@@ -1750,6 +2102,14 @@
         "max": 0.00965
        },
        "shareOfSeenSkinOverOneHundredth": 0.0,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00034,
+        "p90": 0.00078,
+        "max": 0.02605
+       },
+       "ownCaptureScaleMean": 0.417,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.002,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.161,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00168,
@@ -1768,6 +2128,11 @@
          "mean": 0.0,
          "p90": 0.0,
          "max": 0.00061
+        },
+        "liveAloneOwnCapture": {
+         "mean": 1e-05,
+         "p90": 1e-05,
+         "max": 0.00348
         },
         "bakedMatchingAlone": {
          "mean": 6e-05,
@@ -1793,6 +2158,14 @@
         "max": 0.03009
        },
        "shareOfSeenSkinOverOneHundredth": 0.003,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00055,
+        "p90": 0.00084,
+        "max": 0.0812
+       },
+       "ownCaptureScaleMean": 0.418,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.005,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.169,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00164,
@@ -1811,6 +2184,11 @@
          "mean": 1e-05,
          "p90": 0.0,
          "max": 0.00448
+        },
+        "liveAloneOwnCapture": {
+         "mean": 7e-05,
+         "p90": 1e-05,
+         "max": 0.02546
         },
         "bakedMatchingAlone": {
          "mean": 6e-05,
@@ -1836,6 +2214,14 @@
         "max": 0.01783
        },
        "shareOfSeenSkinOverOneHundredth": 0.01,
+       "liveSpecularUnderOwnCapture": {
+        "mean": 0.00167,
+        "p90": 0.00333,
+        "max": 0.0481
+       },
+       "ownCaptureScaleMean": 0.408,
+       "shareOfSeenSkinOverOneHundredthOwnCapture": 0.04,
+       "shareOfSeenSkinLiveOverBakedMatching": 0.197,
        "bakedMatching": {
         "mirrorFillPlusDiffuse": {
          "mean": 0.00173,
@@ -1854,6 +2240,11 @@
          "mean": 3e-05,
          "p90": 1e-05,
          "max": 0.00179
+        },
+        "liveAloneOwnCapture": {
+         "mean": 0.00017,
+         "p90": 0.0001,
+         "max": 0.01018
         },
         "bakedMatchingAlone": {
          "mean": 6e-05,

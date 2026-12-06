@@ -139,7 +139,7 @@ def wpct(x, w, q):
     if w.sum() <= 0: return 0.0
     o = np.argsort(x); c = np.cumsum(w[o]) / w.sum(); return float(x[o][min(np.searchsorted(c, q), len(x) - 1)])
 out = dict(what=__doc__.split('\n\n')[0], model=dict(sha256=hashlib.sha256(data).hexdigest(), bytes=len(data), trianglesAsOccluders=int(len(TRI))),
-           numbers=dict(torchLiveStrength=look['torchLiveStrength'], torchLiveSpecularScale=look['torchLiveSpecularScale'], torchLiveDistanceM=look['torchLiveDistanceM'], torchLiveDecay=look['torchLiveDecay'],
+           numbers=dict(torchLiveStrength=look['torchLiveStrength'], torchLiveSpecularScale=look['torchLiveSpecularScale'], torchLiveDistanceM=look['torchLiveDistanceM'], torchLiveDecay=look['torchLiveDecay'], stoneLiveSpecularScale=look['stoneLiveSpecularScale'],
                         left2LightShiftM=shift, left2LightDecay=2.1, lightColourLinearTimesStrength=[round(float(v), 4) for v in LIGHT_RGB], gain=GAIN, glow=look['glow'], goldGlowScale=look['goldGlowScale'], envKnee=look['envKnee'],
                         bakeTint=[round(float(v), 4) for v in TINT], king=dict((k, (v.tolist() if hasattr(v, 'tolist') else v)) for k, v in SAT.items())),
            cameras={k: v.tolist() for k, v in CAMS.items()}, hands={})
@@ -182,8 +182,10 @@ for hname, h in hands.items():
             Hh = L2 + V; Hh = Hh / np.linalg.norm(Hh, axis=1)[:, None]; nh = np.clip((N * Hh).sum(1), 0, 1); vh = np.clip((V * Hh).sum(1), 0, 1)
             F = spec + (1 - spec) * ((1 - vh) ** 5)[:, None]; a2 = alpha ** 2
             Vis = 0.5 / np.maximum(nl2 * np.sqrt(a2 + (1 - a2) * nv ** 2) + nv * np.sqrt(a2 + (1 - a2) * nl2 ** 2), 1e-6); D = a2 / (math.pi * (nh ** 2 * (a2 - 1) + 1) ** 2)
-            live = (LIGHT_RGB[None] * (atten(d2, decay) * nl2 * Vis * D)[:, None] * F * look['torchLiveSpecularScale']).max(axis=1)      # as drawn: no shadow
+            live = (LIGHT_RGB[None] * (atten(d2, decay) * nl2 * Vis * D)[:, None] * F * look['torchLiveSpecularScale']).max(axis=1)      # as drawn under the room capture: no shadow
             live_shadowed = live * clear2                                                                                              # what a true line of sight would leave
+            own_scale = look['stoneLiveSpecularScale'] + (look['torchLiveSpecularScale'] - look['stoneLiveSpecularScale']) * metal     # lighting.ts: mix(stone, torch, metalness) under the king's own capture
+            live_own = live * own_scale / look['torchLiveSpecularScale']
             fa, fb = dfg(rough, nv); env_brdf = spec * fa[:, None] + fb[:, None]
             so = np.clip((nv + orm[:, 0]) ** (2 ** (-16 * rough - 1)) - 1 + orm[:, 0], 0, 1)                                              # three's specular occlusion from the AO map
             fill = (SAT['mirrorFill'] * gl * GAIN * SAT['mirrorFillGain'] * env_brdf * so[:, None]).max(axis=1)                          # the baked light's share of the mirror (surface.ts)
@@ -194,8 +196,10 @@ for hname, h in hands.items():
             env_weight_zone = (gl @ np.array([0.3, 0.5, 0.2])) / ((gl @ np.array([0.3, 0.5, 0.2])) + look['envKnee'])
             fd['cameras'][cname] = dict(
                 liveSpecularAsDrawn=row(live), liveSpecularIfShadowed=row(live_shadowed), shareOfSeenSkinOverOneHundredth=round(wmean((live > 0.01).astype(float), ws), 3),
+                liveSpecularUnderOwnCapture=row(live_own), ownCaptureScaleMean=round(wmean(own_scale, ws), 3), shareOfSeenSkinOverOneHundredthOwnCapture=round(wmean((live_own > 0.01).astype(float), ws), 3),
+                shareOfSeenSkinLiveOverBakedMatching=round(wmean((live > baked).astype(float), ws), 3),
                 bakedMatching=dict(mirrorFillPlusDiffuse=row(baked), glowUnderRoomCapture=row(glow_zone), roomMirrorWeightUnderRoomCapture=round(wmean(env_weight_zone, ws), 3)),
-                afterKingCurve=dict(liveAlone=row(king_curve(live)), bakedMatchingAlone=row(king_curve(baked)), bakedMatchingPlusLive=row(king_curve(baked + live))))
+                afterKingCurve=dict(liveAlone=row(king_curve(live)), liveAloneOwnCapture=row(king_curve(live_own)), bakedMatchingAlone=row(king_curve(baked)), bakedMatchingPlusLive=row(king_curve(baked + live))))
         hd['fires'][fid] = fd
     out['hands'][hname] = hd
 out['fallbackKnows'] = dict(sheet='fires_left2_king1.png', fire='left_2', range=notes['range'], otherFiresBakedLight=0.0,
