@@ -1,5 +1,7 @@
 final
 
+(This report's whole text is `reports/king7/passU-final.md`, and the details file is `reports/king7/passU-details.md`, both in commit `f6550eb2` on `agent/king7-mpfb`, pushed 21:08 MST before this mail. Sent 21:10 MST, 31 minutes before the limit. All attachments are copies from the git-ignored folder `out/work/king7_U/attach/final/`.)
+
 KING 7, PASS U: in work; rows stay `stand-in`. It is still a stand-in. The face's light is back to pass S's range, not to T-E's; the head is still not T-E's. All tables and the full not-reached list are in the attached details file.
 
 Stills, unmarked, 2720x1530; sha256 taken in place (the attached copies are equal):
@@ -36,11 +38,11 @@ Where my reading differs from your words (mine hold, as you said): the cause is 
 
 Gates (each alone, no render running), on the tree of `388df58a`: typecheck exit 0. `npm test` exit 1: 550 of 551; RED `tools/still-fresh.test.mjs`, pushed as it is, nothing mended. Proof of the tune exit 0: 16 slots equal, 0 differ. Fresh build and dist check before every still.
 
-Commits: asset branch `712a285b` (merge of main `f0fcff70`), `388df58a` (nine asset files); scripts and reports on `agent/king7-mpfb`: this report is `reports/king7/passU-final.md` (its commit is named in the mail); the clay mail's text is `reports/king7/passU-clay1.md` in `eb85f56b`. Nothing on `main`. Sheets 0, takes 0, paid calls 0.
+Commits: asset branch `712a285b` (merge of main `f0fcff70`), `388df58a` (nine asset files); scripts and reports on `agent/king7-mpfb`: this report is `reports/king7/passU-final.md` (its commit is named in the mail: `f6550eb2`); the clay mail's text is `reports/king7/passU-clay1.md` in `eb85f56b`. Nothing on `main`. Sheets 0, takes 0, paid calls 0.
 
 One clay take after the films (U18; clay only, NOT in the films or the nine files; attached): dome's foot 0.88 to 0.78 with exponent 0.75, jaw and chin less narrow. MEASURED, T-E | films' head | U18: cap across at 0.950 H 0.061 | 0.080 | 0.066, at 0.940 0.088 | 0.097 | 0.085; dome's edge at 0.040 / 0.050 H beside the mid line 0.9438 / 0.9306 | 0.9500 / 0.9375 | 0.9430 / 0.9349; lower face at 0.830 H 0.088 | 0.080 | 0.086. No chain or film of it fitted before the limit; the values lie ready on the scripts branch (`xb_U18.txt`, `xs_U18.txt`).
 
-Disclosed: at 20:22:39 to 20:22:47 three render processes ran for about 8 seconds (rule: two); one was killed at once. At about 20:51 the disk ran full; clay take U17 was lost and is not used; I freed space by deleting my own old git-ignored work files (old blends, stills never sent). The look film was taken while the disk was full; it reads whole and equals the still in place.
+Disclosed: at 20:22:39 to 20:22:47 three render processes ran for about 8 seconds (rule: two); one was killed at once. At about 20:51 the disk ran full; clay take U17 was lost and is not used; I freed space by deleting my own old git-ignored work files (old blends, stills never sent). The look film was taken while the disk was full; it reads whole and equals the still in place. The disk still has under 0.6 GB free.
 
 Not reached, plainly:
 - Face's light: median 44.7 against T-E's 53.3; the band still stands above the face (1.06 against 0.73).
@@ -54,3 +56,5 @@ Not reached, plainly:
 - Collar: a dark square plate with a thick ring; T-E's bright crescent with thin rim lines is not built.
 - Gold: the hall's chroma is not nearer S09's than in pass T; arms and block are far darker than T-E's in the front film (arms' median L* 54.0 against 72.6).
 - UNKNOWN: how the head reads at the hall's other views.
+
+(Note added after sending: the text above is the mail as sent at 21:10 MST. Commit `f6550eb2` holds the report as written before the mail; the mail added the first bracketed paragraph, the commit's name in the line on commits, and the last sentence on the disk. Nothing else differs.)
