@@ -35,6 +35,7 @@ import {
 } from '../lighting';
 import { KING_NORMAL_SCALE, applyKingSatinGold, kingTuneForSlot } from './surface';
 import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3RubbleBlocks } from './spec';
+import { createRoughKingLodController } from './roughLod';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
 import { torchFlicker } from '../architecture/loader';
 
@@ -424,6 +425,7 @@ export interface LoadedGalleryKings {
   readonly group: THREE.Group;
   readonly kings: readonly LoadedGalleryKing[];
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
+  readonly updateRoughLod: (cameraPos: THREE.Vector3, tier: string) => void;
   readonly dispose: () => void;
 }
 
@@ -1181,11 +1183,24 @@ export async function loadGalleryKings(
     }
   };
 
+  const roughLod = createRoughKingLodController(
+    kings.map((k) => ({
+      id: k.spec.id,
+      slot: k.spec.slot,
+      root: k.root,
+      centerXZ: [k.spec.captureCenter[0], k.spec.captureCenter[2]] as readonly [number, number],
+    })),
+  );
+
   return {
     group,
     kings,
     setLitTorches,
+    updateRoughLod: (cameraPos: THREE.Vector3, tier: string) => {
+      roughLod.update(cameraPos, tier);
+    },
     dispose: () => {
+      roughLod.dispose();
       for (const k of kings) k.dispose();
       if (king3Rubble) {
         king3Rubble.geometry.dispose();
