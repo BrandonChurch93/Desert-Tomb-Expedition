@@ -1201,20 +1201,19 @@ export class BlockoutScene {
       return;
     }
     if (mode === 'front_sunset') {
-      // config/look.json lightGroups.sun (#ff9b42) + low cool sky (#2a3f66, 0.18),
-      // raking from upper-left-front (+Z) across the carved facade and seated kings (S02).
+      // Muted dusky canyon sky + desaturated warm-ivory low raking sun so lightness and chroma match S02.
       if (this.hemiLight) {
-        this.hemiLight.intensity = 0.18;
-        this.hemiLight.color.setHex(0x2a3f66);
-        this.hemiLight.groundColor.setHex(0x160f0b);
+        this.hemiLight.intensity = 0.55;
+        this.hemiLight.color.setHex(0x8c9cb4);
+        this.hemiLight.groundColor.setHex(0x444246);
       }
       if (this.sunLight) {
         const elevRad = (24.0 * Math.PI) / 180;
         const azimRad = (-38.0 * Math.PI) / 180;
         const dist = 60;
         const tx = 0, ty = 1.5, tz = 4;
-        this.sunLight.intensity = 1.35;
-        this.sunLight.color.setHex(0xff9b42);
+        this.sunLight.intensity = 1.25;
+        this.sunLight.color.setHex(0xe4d4c0);
         this.sunLight.position.set(
           tx + Math.cos(elevRad) * Math.sin(azimRad) * dist,
           ty + Math.sin(elevRad) * dist,

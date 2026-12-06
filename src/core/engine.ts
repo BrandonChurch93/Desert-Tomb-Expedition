@@ -517,9 +517,9 @@ export class Engine {
         this.sampler.exposure = 1.08;
       } else if (outside && s.areaId === '2') {
         this.blockout.setReadingTestLighting('front_sunset');
-        this.scene.background = new THREE.Color(0x211612);
-        this.scene.fog = new THREE.FogExp2(0x211612, 0.012);
-        this.sampler.exposure = 0.85;
+        this.scene.background = new THREE.Color(0x322d2c);
+        this.scene.fog = new THREE.FogExp2(0x322d2c, 0.018);
+        this.sampler.exposure = 1.0;
       } else {
         const bg = this.scene.background;
         if (bg instanceof THREE.Color) bg.setHex(outside ? 0xd6a674 : 0x0a0908);
