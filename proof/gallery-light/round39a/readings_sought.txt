@@ -1,0 +1,4 @@
+Round 39A, forward against sought, the 39A recorder (t/clip.mjs forward, t/sought.mjs sought: a fresh page, all ticks in one step, eye set, hook, one draw), build bdbd8bf8, rough 640x360:
+SOUGHT D3-bdbd8bf8 fixed index 36 time 3.000 sought 500a8a7362c9b1ff733b5b0744d068b4895dc87a40bca0c1a5b63fc4ee0f3e09 forward 500a8a7362c9b1ff733b5b0744d068b4895dc87a40bca0c1a5b63fc4ee0f3e09 EQUAL
+SOUGHT D3-bdbd8bf8 walk index 60 time 5.000 sought 6a16c2843acc456cb0c71e1bbff7c5cdaf1c3a701a53babf4802be685943d57b forward 6a16c2843acc456cb0c71e1bbff7c5cdaf1c3a701a53babf4802be685943d57b EQUAL
+38A's clock-fed A frames (hook alone, no capture step between frames) against 39A's layer-hidden frames (5 ticks stepped before each): no frame equal; 0 to 58 px by 8+ of 230,400 (the carried torch follows the capture tick; STATED from the code).

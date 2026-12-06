@@ -1,0 +1,68 @@
+Round 39A readings at the LOOK eye, the regular film still (time 0), 1360x765 (approved brought to 1360x765); mean L* and 90th percentile per region. Order: approved, main bc11f3d0, A 0465229b, 38A drift bed1355a, 39A trial bdbd8bf8, all dust hidden (38A's hid-3deaafe9).
+boxes (x0,y0,x1,y1 px at 1360x765): {"fall": [674, 291, 686, 481], "over heap": [623, 414, 737, 495], "right low": [736, 499, 813, 532], "left low": [547, 499, 624, 532], "right bay": [797, 494, 863, 534]}
+Desert Tomb Expedition - R2 1B - 2720x1530.png {"fall": [1.2, 2.95], "over heap": [8.53, 23.49], "right low": [29.23, 50.59], "left low": [51.22, 60.84], "right bay": [24.37, 41.66]}
+gallery.look_main-bc11f3d0_film_1360x765.png {"fall": [14.22, 29.27], "over heap": [6.83, 25.13], "right low": [43.4, 63.16], "left low": [44.63, 65.55], "right bay": [42.5, 58.68]}
+gallery.look_Afit-0465229b_film_1360x765.png {"fall": [4.01, 9.2], "over heap": [7.79, 21.31], "right low": [43.59, 62.91], "left low": [45.11, 64.73], "right bay": [42.5, 58.68]}
+gallery.look_T5-bed1355a_film_1360x765.png {"fall": [0.42, 0.55], "over heap": [3.15, 13.3], "right low": [44.95, 63.05], "left low": [44.29, 64.72], "right bay": [46.67, 59.58]}
+gallery.look_D3-bdbd8bf8_film_1360x765.png {"fall": [4.01, 9.2], "over heap": [7.79, 21.31], "right low": [46.37, 65.25], "left low": [47.9, 65.9], "right bay": [43.34, 61.42]}
+gallery.look_hid-3deaafe9_film_1360x765.png {"fall": [0.38, 0.33], "over heap": [2.7, 10.04], "right low": [42.62, 62.87], "left low": [44.29, 64.72], "right bay": [42.5, 58.68]}
+Desert Tomb Expedition - R2 1B - 2720x1530.png
+Desert Tomb Expedition - R2 1B - 2720x1530.png
+{"ceiling_near": {"px": 1872, "mean": 18.78, "median": 14.65, "p99": 58.68, "dots": 44.03}, "ceiling_mid": {"px": 45770, "mean": 11.4, "median": 12.22, "p99": 43.03, "dots": 30.8}, "ceiling_far": {"px": 9696, "mean": 0.76, "median": 0.73, "p99": 1.53, "dots": 0.8}, "fall_line_excess": {"mean": -0.96, "max": 5.69, "rows": 56}, "far_aisle_floor": {"px": 2366, "mean": 36.12}, "far_air": {"box": [624, 367, 734, 501], "mean": 6.8, "p90": 24.01}, "changed_vs_baseline": {"px": 995907, "max_step": 254, "box": [0, 0, 1359, 764], "top_quarter_px": 256360, "outside_middle_third_px": 685779}}
+gallery.look_main-bc11f3d0_film_1360x765.png
+gallery.look_main-bc11f3d0_film_1360x765.png
+{"ceiling_near": {"px": 1872, "mean": 15.35, "median": 14.96, "p99": 41.03, "dots": 26.07}, "ceiling_mid": {"px": 45770, "mean": 15.97, "median": 13.29, "p99": 76.08, "dots": 62.79}, "ceiling_far": {"px": 9696, "mean": 2.38, "median": 0.78, "p99": 20.24, "dots": 19.45}, "fall_line_excess": {"mean": 14.54, "max": 33.78, "rows": 56}, "far_aisle_floor": {"px": 2366, "mean": 37.87}, "far_air": {"box": [624, 367, 734, 501], "mean": 6.49, "p90": 25.55}, "changed_vs_baseline": {"px": 0, "max_step": 0, "box": null, "top_quarter_px": 0, "outside_middle_third_px": 0}}
+gallery.look_Afit-0465229b_film_1360x765.png
+gallery.look_Afit-0465229b_film_1360x765.png
+{"ceiling_near": {"px": 1872, "mean": 15.34, "median": 14.96, "p99": 41.03, "dots": 26.07}, "ceiling_mid": {"px": 45770, "mean": 15.94, "median": 13.27, "p99": 75.88, "dots": 62.61}, "ceiling_far": {"px": 9696, "mean": 1.25, "median": 0.68, "p99": 14.29, "dots": 13.61}, "fall_line_excess": {"mean": 1.8, "max": 13.02, "rows": 56}, "far_aisle_floor": {"px": 2366, "mean": 36.17}, "far_air": {"box": [624, 367, 734, 501], "mean": 7.43, "p90": 22.32}, "changed_vs_baseline": {"px": 19037, "max_step": 101, "box": [582, 230, 773, 538], "top_quarter_px": 0, "outside_middle_third_px": 0}}
+gallery.look_T5-bed1355a_film_1360x765.png
+gallery.look_T5-bed1355a_film_1360x765.png
+{"ceiling_near": {"px": 1872, "mean": 15.34, "median": 14.96, "p99": 41.03, "dots": 26.07}, "ceiling_mid": {"px": 45770, "mean": 15.94, "median": 13.27, "p99": 75.88, "dots": 62.61}, "ceiling_far": {"px": 9696, "mean": 1.19, "median": 0.66, "p99": 14.29, "dots": 13.63}, "fall_line_excess": {"mean": -0.24, "max": 1.82, "rows": 56}, "far_aisle_floor": {"px": 2366, "mean": 31.79}, "far_air": {"box": [624, 367, 734, 501], "mean": 3.38, "p90": 13.9}, "changed_vs_baseline": {"px": 15244, "max_step": 126, "box": [309, 230, 1050, 551], "top_quarter_px": 0, "outside_middle_third_px": 4}}
+gallery.look_D3-bdbd8bf8_film_1360x765.png
+gallery.look_D3-bdbd8bf8_film_1360x765.png
+{"ceiling_near": {"px": 1872, "mean": 15.33, "median": 14.95, "p99": 41.0, "dots": 26.04}, "ceiling_mid": {"px": 45770, "mean": 15.93, "median": 13.26, "p99": 75.88, "dots": 62.62}, "ceiling_far": {"px": 9696, "mean": 1.25, "median": 0.68, "p99": 14.29, "dots": 13.6}, "fall_line_excess": {"mean": 1.8, "max": 13.02, "rows": 56}, "far_aisle_floor": {"px": 2366, "mean": 35.84}, "far_air": {"box": [624, 367, 734, 501], "mean": 7.42, "p90": 22.32}, "changed_vs_baseline": {"px": 21812, "max_step": 101, "box": [309, 230, 1050, 560], "top_quarter_px": 0, "outside_middle_third_px": 4}}
+-- t/cal.py: trial film against A film (38A's), time 0
+['r39', 'proof', 'gallery.look_D3-bdbd8bf8_film_1360x765.png'] vs ['proof', 'gallery.look_Afit-0465229b_film_1360x765.png']
+  flags near       control  43.88  trial  43.88  diff -0.01
+  flags by heap    control  63.48  trial  63.83  diff +0.35
+  right low        control  43.59  trial  46.37  diff +2.78
+  left low         control  45.11  trial  47.90  diff +2.79
+  far pillars air  control   4.76  trial   4.76  diff -0.00
+  over heap        control   7.79  trial   7.79  diff -0.00
+  px by 8+ (of 1360x765): 3559  brighter 3544  darker 15  L* added (thousands) 24.7  taken 6.5  largest step up 14.8  down -3.0
+-- t/cal.py: trial film against all dust hidden
+['r39', 'proof', 'gallery.look_D3-bdbd8bf8_film_1360x765.png'] vs ['proof', 'gallery.look_hid-3deaafe9_film_1360x765.png']
+  flags near       control  43.88  trial  43.88  diff -0.01
+  flags by heap    control  63.48  trial  63.83  diff +0.35
+  right low        control  42.62  trial  46.37  diff +3.75
+  left low         control  44.29  trial  47.90  diff +3.60
+  far pillars air  control   1.46  trial   4.76  diff +3.30
+  over heap        control   2.70  trial   7.79  diff +5.09
+  px by 8+ (of 1360x765): 17913  brighter 17913  darker 0  L* added (thousands) 116.1  taken 5.5  largest step up 21.4  down -1.5
+-- t/cal.py: A film against all dust hidden
+['r38', 'proof', 'gallery.look_Afit-0465229b_film_1360x765.png'] vs ['proof', 'gallery.look_hid-3deaafe9_film_1360x765.png']
+  flags near       control  43.88  trial  43.88  diff +0.00
+  flags by heap    control  63.48  trial  63.48  diff +0.00
+  right low        control  42.62  trial  43.59  diff +0.97
+  left low         control  44.29  trial  45.11  diff +0.81
+  far pillars air  control   1.46  trial   4.76  diff +3.30
+  over heap        control   2.70  trial   7.79  diff +5.09
+  px by 8+ (of 1360x765): 14542  brighter 14542  darker 0  L* added (thousands) 92.4  taken 0.0  largest step up 21.4  down -0.3
+-- t/cal.py: 38A drift film against all dust hidden
+['r38', 'proof', 'gallery.look_T5-bed1355a_film_1360x765.png'] vs ['proof', 'gallery.look_hid-3deaafe9_film_1360x765.png']
+  flags near       control  43.88  trial  43.88  diff +0.00
+  flags by heap    control  63.48  trial  63.74  diff +0.26
+  right low        control  42.62  trial  44.95  diff +2.33
+  left low         control  44.29  trial  44.29  diff +0.00
+  far pillars air  control   1.46  trial   1.95  diff +0.49
+  over heap        control   2.70  trial   3.15  diff +0.46
+  px by 8+ (of 1360x765): 6012  brighter 6012  darker 0  L* added (thousands) 50.7  taken 0.0  largest step up 25.9  down -0.3
+-- t/cal.py: approved against main
+['references', 'approved', 'Desert Tomb Expedition - R2 1B - 2720x1530.png'] vs ['proof', 'gallery.look_main-bc11f3d0_film_1360x765.png']
+  flags near       control  43.90  trial  33.50  diff -10.41
+  flags by heap    control  63.76  trial  53.07  diff -10.69
+  right low        control  43.40  trial  29.23  diff -14.17
+  left low         control  44.63  trial  51.22  diff +6.59
+  far pillars air  control   3.45  trial   9.06  diff +5.61
+  over heap        control   6.83  trial   8.53  diff +1.70
+  px by 8+ (of 1360x765): 995907  brighter 405739  darker 590168  L* added (thousands) 6831.9  taken 10667.8  largest step up 97.4  down -90.3
