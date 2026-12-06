@@ -189,11 +189,13 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
     const exitBox = new THREE.Box3().setFromObject(exitDoor);
     const exitCenter = exitBox.getCenter(new THREE.Vector3());
     // Centered cleanly on X=0, seals the 1.0 m [-0.50, +0.50] opening with no side gap,
-    // and stays recessed behind the inner Key Room doorframe plane at z = -70.00
+    // stays recessed behind the inner Key Room doorframe plane at z = -70.00,
+    // AND stays strictly inside the z = -70.20 Gallery south wall face (never protruding into Bay 1)
     expect(exitCenter.x).toBeCloseTo(0, 3);
     expect(exitBox.min.x).toBeLessThanOrEqual(-0.5);
     expect(exitBox.max.x).toBeGreaterThanOrEqual(0.5);
     expect(exitBox.max.z).toBeLessThan(-70.05);
+    expect(exitBox.min.z).toBeGreaterThan(-70.20);
 
     const entryDoor = keyroom.group.getObjectByName('hero_door_keyroom_entry')!;
     expect(entryDoor).toBeTruthy();
@@ -220,6 +222,7 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
       const box = new THREE.Box3().setFromObject(mesh);
       expect(box.min.y).toBeCloseTo(-1.5 - 2*p,5);
       expect(box.max.z).toBeCloseTo(exitBox.max.z,5);
+      expect(box.min.z).toBeGreaterThan(-70.20);
       expect(box.min.x).toBeLessThanOrEqual(-0.5);
       expect(box.max.x).toBeGreaterThanOrEqual(0.5);
       expect(entryDoor.parent!.position.y).toBeCloseTo(-2.4);

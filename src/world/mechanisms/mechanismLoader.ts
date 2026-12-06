@@ -197,6 +197,11 @@ function mountGildedDoors(
 
     const KEYROOM_PANEL_SEAL_FACTOR = 1.02;
     const KEYROOM_DEPTH_CLEARANCE = 0.88;
+    // Key room far wall (world/layout.json Area 6) spans z in [-70.20, -70.00] (0.20 m thick).
+    // Keep the exit drop slab strictly inside that wall envelope (z in [-70.19, -70.07]) so it
+    // stays recessed behind the Key Room doorframe (z = -70.00) AND concealed inside the wall
+    // behind the Gallery south wall (z = -70.20) when raised open, rather than protruding into Bay 1.
+    const KEYROOM_EXIT_SLAB_DEPTH = 0.12;
     const keyDoorConfigs = [
       {
         meshName: 'keyroom_door_entry',
@@ -208,7 +213,7 @@ function mountGildedDoors(
         meshName: 'keyroom_door_exit',
         spec: KEYROOM_DOORS.exit,
         tag: 'hero_door_keyroom_exit',
-        zRecess: -0.08, // recess into south wall (-Z) behind exit doorframe at z = -70.00
+        zRecess: 0.02, // world center z = -70.15 + 0.02 = -70.13 -> z in [-70.19, -70.07]
       },
     ] as const;
 
@@ -216,12 +221,12 @@ function mountGildedDoors(
       const standIn = targets.keyroomRoot.getObjectByName(cfg.meshName);
       if (standIn instanceof THREE.Mesh) {
         if (cfg.meshName === 'keyroom_door_exit') {
-          // Keep the existing transform, depth recess, panel seal and travel. Only the visible leaf changes.
+          // Keep the existing transform, panel seal and travel; fit depth inside the 0.20 m divider wall.
           const previous = {
             material: standIn.material, castShadow: standIn.castShadow, receiveShadow: standIn.receiveShadow,
           };
           const slab = createExitSlab(cfg.spec.width * KEYROOM_PANEL_SEAL_FACTOR, cfg.spec.height,
-            cfg.spec.depth * KEYROOM_DEPTH_CLEARANCE);
+            KEYROOM_EXIT_SLAB_DEPTH);
           makeMeshNonDrawingProxy(standIn, disposables.materials);
           slab.mesh.name = cfg.tag;
           slab.mesh.position.z = cfg.zRecess;
