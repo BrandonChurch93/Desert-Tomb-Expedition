@@ -1,6 +1,7 @@
 // The engine of the scaffold: one renderer (the SDK's, with its own loop stopped and stepped by hand), one scene,
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
+import { applyTorchLeftHandMount } from '../hands/loader';
 import layoutData from '../../world/layout.json';
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
@@ -1128,8 +1129,7 @@ export class Engine {
     const torchRoot = torchAsset.root;
     handsPair.left.toolMount.add(torchRoot);
     torchRoot.visible = true;
-    torchRoot.position.set(0, -0.08, 0);
-    torchRoot.rotation.set(-0.20, 0.0, 0.08);
+    applyTorchLeftHandMount(torchRoot, 'carried');
     torchAsset.update(timeS, true);
 
     const prybarRoot = toolMeshes.get('prybar');
@@ -1429,8 +1429,7 @@ export class Engine {
     if (torchHeld && torchAsset.root.parent !== handsPair.left.toolMount) {
       handsPair.left.setGrip('torch');
       handsPair.left.toolMount.add(torchAsset.root);
-      torchAsset.root.position.set(0, -0.02, 0);
-      torchAsset.root.rotation.set(-0.2, 0.0, 0.08);
+      applyTorchLeftHandMount(torchAsset.root, 'pickup');
     } else if (!torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {
       handsPair.left.setGrip('relaxed');
       toolsGroup.add(torchAsset.root);
@@ -2385,8 +2384,7 @@ export class Engine {
           const torchRoot = torchAsset.root;
           handsPair.left.toolMount.add(torchRoot);
           torchRoot.visible = true;
-          torchRoot.position.set(0, -0.02, 0);
-          torchRoot.rotation.set(-0.20, 0.0, 0.08);
+          applyTorchLeftHandMount(torchRoot, 'pickup');
           torchAsset.update(0, true);
           const brushRoot = toolMeshes.get('brush');
           if (brushRoot) {

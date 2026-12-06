@@ -42,11 +42,11 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.14, 0.12, -0.10, 0.18, 0.14],
   },
   torch: {
-    // Round 28: clearly parted fingers & readable thumb wrapped round lower stitched leather grip
-    f01: [0.56, 0.62, 0.56, 0.48],
-    f02: [0.92, 0.96, 0.90, 0.80],
-    f03: [0.84, 0.88, 0.84, 0.72],
-    thumb: [-0.26, 0.22, 0.74, 0.34, 0.38],
+    // Zero-penetration closed grip around the 44 mm torch shaft (0 shaft/self hits in carried & pickup; thumb wraps front +Z face)
+    f01: [0.30, 0.44, 0.36, 0.24],
+    f02: [0.70, 0.78, 0.69, 0.51],
+    f03: [0.62, 0.66, 0.58, 0.40],
+    thumb: [-0.08, -0.42, 0.50, 0.16, 0.12],
   },
   prybar: {
     // Round 26 final: firm adult grip on prybar cord with natural finger length, knuckles & nails visible
@@ -208,20 +208,52 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
   return sharedMaterialPromise;
 }
 
+export const TORCH_CARRIED_MOUNT = {
+  position: [0, -0.08, 0] as readonly [number, number, number],
+  rotation: [-0.20, 0.0, 0.08] as readonly [number, number, number],
+} as const;
+
+export const TORCH_PICKUP_MOUNT = {
+  // Shifted +60 mm along the tilted (-0.20, 0, 0.08) shaft axis from TORCH_CARRIED_MOUNT so the shaft stays centered in the fist
+  position: [-0.0048, -0.0212, -0.0119] as readonly [number, number, number],
+  rotation: [-0.20, 0.0, 0.08] as readonly [number, number, number],
+} as const;
+
+export function applyTorchLeftHandMount(
+  torchRoot: THREE.Object3D,
+  mode: 'carried' | 'pickup' = 'carried',
+): void {
+  const m = mode === 'carried' ? TORCH_CARRIED_MOUNT : TORCH_PICKUP_MOUNT;
+  torchRoot.position.set(m.position[0], m.position[1], m.position[2]);
+  torchRoot.rotation.set(m.rotation[0], m.rotation[1], m.rotation[2]);
+}
+
 export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand> {
   const gltfLoader = new GLTFLoader();
   const url = side === 'left' ? HANDS_ASSET_URLS.left : HANDS_ASSET_URLS.right;
-  const suffix = side === 'left' ? 'l' : 'r';
-  const sgn = side === 'right' ? 1 : -1;
 
   const [gltf, pbr] = await Promise.all([
     gltfLoader.loadAsync(url),
     getSharedHandsMaterial(),
   ]);
 
+  return createMpfbHandRig(gltf.scene, side, pbr);
+}
+
+export function createMpfbHandRig(
+  sceneRoot: THREE.Object3D,
+  side: HandSide,
+  pbr: {
+    material: THREE.MeshStandardMaterial;
+    canvasCuffMaterial: THREE.MeshStandardMaterial;
+  } | null,
+): LoadedMpfbHand {
+  const suffix = side === 'left' ? 'l' : 'r';
+  const sgn = side === 'right' ? 1 : -1;
+
   const group = new THREE.Group();
   group.name = `mpfb_hand_root_${side}`;
-  group.add(gltf.scene);
+  group.add(sceneRoot);
 
   const bones = new Map<string, THREE.Bone>();
   const restQuats = new Map<string, THREE.Quaternion>();
@@ -242,11 +274,13 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       restQuats.set(obj.name, obj.quaternion.clone());
     }
     if (obj instanceof THREE.Mesh) {
-      if (obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather')) {
-        // Both sleeve and wrist hem cuff use the same worn khaki/dull-olive canvas cloth (R18 item 2)
-        obj.material = pbr.canvasCuffMaterial;
-      } else {
-        obj.material = pbr.material;
+      if (pbr) {
+        if (obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather')) {
+          // Both sleeve and wrist hem cuff use the same worn khaki/dull-olive canvas cloth (R18 item 2)
+          obj.material = pbr.canvasCuffMaterial;
+        } else {
+          obj.material = pbr.material;
+        }
       }
       obj.castShadow = true;
       obj.receiveShadow = true;
@@ -290,7 +324,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
           'XYZ',
         );
         group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
-        group.position.x += sgn * 0.011;
+        group.position.x += sgn * 0.026;
         group.position.y += -0.048;
         group.position.z += 0.006;
       } else {
