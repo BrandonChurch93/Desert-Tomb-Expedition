@@ -55,6 +55,8 @@ export interface KeyroomUnitResult {
   readonly getBudgetStats: () => KeyroomBudgetStats;
   readonly setTorchesLit: (lit: boolean) => void;
   readonly setDoorsShut: (entryShut: boolean, exitShut: boolean) => void;
+  /** 0 is open, 1 is shut; both slab centres follow the walk's continuous travel. */
+  readonly setDoorDrop: (entryProgress: number, exitProgress: number) => void;
   readonly setKeyTaken: (taken: boolean) => void;
   /**
    * Settles once the Blender-made parts (public/assets/bridge_keyroom) are on: true if they were put on,
@@ -242,14 +244,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     applyTorchState(lastTime);
   };
 
-  const setDoorsShut = (entryShut: boolean, exitShut: boolean): void => {
-    built.entryDoorMesh.position.y = entryShut
-      ? KEYROOM_DOORS.entry.shutCenterY
-      : KEYROOM_DOORS.entry.openCenterY;
-    built.exitDoorMesh.position.y = exitShut
-      ? KEYROOM_DOORS.exit.shutCenterY
-      : KEYROOM_DOORS.exit.openCenterY;
+  const setDoorDrop = (entryProgress: number, exitProgress: number): void => {
+    const { entry, exit } = KEYROOM_DOORS;
+    built.entryDoorMesh.position.y = THREE.MathUtils.lerp(entry.openCenterY, entry.shutCenterY, THREE.MathUtils.clamp(entryProgress, 0, 1));
+    built.exitDoorMesh.position.y = THREE.MathUtils.lerp(exit.openCenterY, exit.shutCenterY, THREE.MathUtils.clamp(exitProgress, 0, 1));
   };
+  const setDoorsShut = (entryShut: boolean, exitShut: boolean): void =>
+    setDoorDrop(entryShut ? 1 : 0, exitShut ? 1 : 0);
 
   const setKeyTaken = (taken: boolean): void => {
     built.keyMesh.visible = !taken;
@@ -295,6 +296,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     getBudgetStats: () => ({ ...budgetStats }),
     setTorchesLit,
     setDoorsShut,
+    setDoorDrop,
     setKeyTaken,
   };
 }
