@@ -58,6 +58,8 @@ export interface PillarsGeometryBuild {
   readonly flameSeeds: readonly FlameInstanceSeed[];
   readonly sunShaftMesh: THREE.Mesh;
   readonly mirrorBeamMesh: THREE.Mesh;
+  readonly daylightFloorPoolMesh: THREE.Mesh;
+  readonly sealHitGlowMesh: THREE.Mesh;
   readonly dustMotesMesh: THREE.InstancedMesh;
   readonly dustMoteSeeds: readonly DustMoteSeed[];
   readonly disposables: Array<{ dispose(): void }>;
@@ -775,13 +777,13 @@ export function buildPillarsGeometry(
       matrix: makeTransform(col.x + dir * 0.95, PILLARS_BOUNDS.floorLevel + 0.06, col.z + (stream.next() - 0.5) * 1.1, 0, stream.next() * Math.PI, 0, 1.3, 1.0, 1.6),
     });
   }
-  // Sand banks along base of far door and trough edges
+  // Sand banks along base of plinths (kept low and tight against column plinths so no bright lanes form)
   for (let i = 0; i < 6; i++) {
-    const sx = (i % 2 === 0 ? -1 : 1) * (2.15 + stream.next() * 0.25);
-    const sz = -30.5 - i * 3.8;
+    const sx = (i % 2 === 0 ? -1 : 1) * (2.68 + stream.next() * 0.14);
+    const sz = -30.8 - i * 3.7;
     sandParts.push({
-      geometry: new THREE.ConeGeometry(0.65 + stream.next() * 0.3, 0.12 + stream.next() * 0.08, 7),
-      matrix: makeTransform(sx, PILLARS_BOUNDS.floorLevel + 0.04, sz, 0, stream.next() * Math.PI, 0, 0.9, 1.0, 2.2),
+      geometry: new THREE.ConeGeometry(0.38 + stream.next() * 0.16, 0.06 + stream.next() * 0.04, 7),
+      matrix: makeTransform(sx, PILLARS_BOUNDS.floorLevel + 0.02, sz, 0, stream.next() * Math.PI, 0, 0.7, 1.0, 1.4),
     });
   }
   const sandGeom = mergeGeometryParts(sandParts);
@@ -888,9 +890,9 @@ export function buildPillarsGeometry(
     });
   }
 
-  // Upright cards for the plume shader (softFx.ts); each foot sits where the old flame's foot sat
-  const flameCoreGeom = createPlumeCardGeometry(0.34, 1.1, 0.42, 0.05);
-  const flameOuterGeom = createPlumeCardGeometry(0.56, 1.7, 0.72, 0.14);
+  // Upright cards for the plume shader (softFx.ts); crisp licking flame tongues along the troughs
+  const flameCoreGeom = createPlumeCardGeometry(0.28, 0.95, 0.44, 0.04);
+  const flameOuterGeom = createPlumeCardGeometry(0.46, 1.38, 0.68, 0.10);
   disposables.push(flameCoreGeom, flameOuterGeom);
 
   const flameCoreMesh = new THREE.InstancedMesh(flameCoreGeom, materials.flameCore, flameSeeds.length);
@@ -901,28 +903,86 @@ export function buildPillarsGeometry(
   );
 
   // -------------------------------------------------------------------------
-  // 11. Volumetric sun shaft from roof hole + pale-gold mirror-to-seal light beams
+  // 11. Roof sky opening, volumetric sun shaft, floor daylight pool & mirror beams
   // -------------------------------------------------------------------------
+  // Bright sunlit sky backing plate tucked inside the ragged 1.5 x 1.5 m roof hole
+  const roofSkyGeom = mergeGeometryParts([
+    {
+      geometry: new THREE.PlaneGeometry(1.75, 1.75),
+      matrix: makeTransform(
+        PILLARS_OPENINGS.roofHole.centre[0],
+        PILLARS_BOUNDS.ceilingLevel + 0.22,
+        PILLARS_OPENINGS.roofHole.centre[2],
+        Math.PI / 2,
+        0,
+        0,
+      ),
+    },
+  ]);
+  disposables.push(roofSkyGeom);
+  meshes.push(tagMesh(new THREE.Mesh(roofSkyGeom, materials.roofSkyOpening), 'pillars_roof_sky_opening', 'opening'));
+
+  // Soft oval daylight pool on the flagstones where the sun shaft spills past the near-right mirror
+  const floorPoolGeom = mergeGeometryParts([
+    {
+      geometry: new THREE.PlaneGeometry(2.6, 2.1),
+      matrix: makeTransform(1.38, PILLARS_BOUNDS.floorLevel + 0.008, -31.85, -Math.PI / 2, 0.18, 0),
+    },
+    {
+      geometry: new THREE.PlaneGeometry(1.6, 1.3),
+      matrix: makeTransform(0.35, PILLARS_BOUNDS.floorLevel + 0.009, -37.6, -Math.PI / 2, -0.1, 0),
+    },
+  ]);
+  disposables.push(floorPoolGeom);
+  const daylightFloorPoolMesh = tagMesh(
+    new THREE.Mesh(floorPoolGeom, materials.daylightFloorPool),
+    'pillars_daylight_floor_pool',
+    'effect',
+    true,
+  );
+  meshes.push(daylightFloorPoolMesh);
+
+  // Soft sunlit glow halo centered on the far-door gold sun seal when struck by the mirror beams
+  const sealGlowGeom = mergeGeometryParts([
+    {
+      geometry: new THREE.PlaneGeometry(1.75, 1.75),
+      matrix: makeTransform(
+        PILLARS_FAR_DOOR.sealCentre[0],
+        PILLARS_FAR_DOOR.sealCentre[1],
+        PILLARS_FAR_DOOR.sealCentre[2] + 0.06,
+      ),
+    },
+  ]);
+  disposables.push(sealGlowGeom);
+  const sealHitGlowMesh = tagMesh(
+    new THREE.Mesh(sealGlowGeom, materials.sealHitGlow),
+    'pillars_seal_hit_glow',
+    'effect',
+    true,
+  );
+  meshes.push(sealHitGlowMesh);
+
   const sunShaftGeom = mergeGeometryParts([
-    makeBeamPart(PILLARS_LIGHTING.roofShaft.origin, PILLARS_LIGHTING.roofShaft.target, 0.68, 1.08, 16),
-    makeBeamPart(PILLARS_LIGHTING.roofShaft.origin, PILLARS_LIGHTING.roofShaft.target, 0.34, 0.52, 12),
+    makeBeamPart(PILLARS_LIGHTING.roofShaft.origin, PILLARS_LIGHTING.roofShaft.target, 0.72, 1.28, 16),
+    makeBeamPart(PILLARS_LIGHTING.roofShaft.origin, PILLARS_LIGHTING.roofShaft.target, 0.36, 0.62, 12),
+    makeBeamPart(PILLARS_LIGHTING.roofShaft.origin, [1.45, -3.45, -31.95], 0.56, 1.15, 14),
   ]);
   disposables.push(sunShaftGeom);
   const sunShaftMesh = tagMesh(new THREE.Mesh(sunShaftGeom, materials.sunShaft), 'pillars_sun_shaft', 'effect', true);
   meshes.push(sunShaftMesh);
 
-  // Mirror-to-mirror pale gold beam path landing on the far door gold sun seal
-  const m0Head: readonly [number, number, number] = [2.0, -2.05, -32.337];
-  const m1Head: readonly [number, number, number] = [-1.867, -2.07, -37.996];
-  const m2Head: readonly [number, number, number] = [2.0, -2.09, -38.382];
-  const m3Head: readonly [number, number, number] = [2.0, -2.14, -44.993];
-  const sealHit: readonly [number, number, number] = [0.0, -1.65, -52.92];
+  // Mirror-to-mirror pale gold beam path converging onto the far door gold sun seal
+  const m0Head: readonly [number, number, number] = [2.0, -2.02, -32.337];
+  const m1Head: readonly [number, number, number] = [-1.867, -2.04, -37.996];
+  const m2Head: readonly [number, number, number] = [2.0, -2.06, -38.382];
+  const m3Head: readonly [number, number, number] = [2.0, -2.12, -44.993];
+  const sealHit: readonly [number, number, number] = [0.0, -1.65, -52.90];
 
   const mirrorBeamGeom = mergeGeometryParts([
-    makeBeamPart(m0Head, m1Head, 0.14, 0.16, 10),
-    makeBeamPart(m1Head, m2Head, 0.14, 0.15, 10),
-    makeBeamPart(m2Head, m3Head, 0.13, 0.15, 10),
-    makeBeamPart(m3Head, sealHit, 0.13, 0.24, 10),
+    makeBeamPart(m0Head, m1Head, 0.14, 0.18, 10),
+    makeBeamPart(m1Head, sealHit, 0.16, 0.34, 12),
+    makeBeamPart(m2Head, sealHit, 0.15, 0.30, 12),
+    makeBeamPart(m3Head, sealHit, 0.14, 0.28, 10),
   ]);
   disposables.push(mirrorBeamGeom);
   const mirrorBeamMesh = tagMesh(new THREE.Mesh(mirrorBeamGeom, materials.mirrorBeam), 'pillars_mirror_beams', 'effect', true);
@@ -953,7 +1013,7 @@ export function buildPillarsGeometry(
       baseZ: mz,
       phase: stream.next() * Math.PI * 2,
       speed: 0.35 + stream.next() * 0.65,
-      size: 0.014 + stream.next() * 0.022,
+      size: 0.008 + stream.next() * 0.011,
     });
   }
 
@@ -972,6 +1032,8 @@ export function buildPillarsGeometry(
     flameSeeds,
     sunShaftMesh,
     mirrorBeamMesh,
+    daylightFloorPoolMesh,
+    sealHitGlowMesh,
     dustMotesMesh,
     dustMoteSeeds,
     disposables,

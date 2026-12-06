@@ -19,6 +19,9 @@ export interface PillarsMaterials {
   readonly darkOilBed: THREE.MeshStandardMaterial;
   readonly sandDrift: THREE.MeshStandardMaterial;
   readonly cobweb: THREE.MeshStandardMaterial;
+  readonly roofSkyOpening: THREE.MeshBasicMaterial;
+  readonly daylightFloorPool: THREE.MeshBasicMaterial;
+  readonly sealHitGlow: THREE.MeshBasicMaterial;
   readonly flameCore: THREE.ShaderMaterial;
   readonly flameOuter: THREE.ShaderMaterial;
   readonly sunShaft: THREE.ShaderMaterial;
@@ -53,10 +56,10 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.sandstoneFloor.map,
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.04,
-    color: 0xa69072,
-    roughness: 0.88,
-    metalness: 0.03,
+    bumpScale: 0.045,
+    color: 0xc2a882,
+    roughness: 0.86,
+    metalness: 0.02,
   });
 
   const ceilingStone = new THREE.MeshStandardMaterial({
@@ -65,7 +68,8 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     roughnessMap: atlas.ceilingStone.roughnessMap,
     bumpMap: atlas.ceilingStone.bumpMap,
     bumpScale: 0.055,
-    roughness: 0.92,
+    color: 0xb69c78,
+    roughness: 0.9,
     metalness: 0.02,
   });
 
@@ -75,8 +79,8 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     roughnessMap: atlas.gildedColumn.roughnessMap,
     bumpMap: atlas.gildedColumn.bumpMap,
     bumpScale: 0.05,
-    roughness: 0.42,
-    metalness: 0.72,
+    roughness: 0.36,
+    metalness: 0.54,
   });
 
   // Sun seal gold: rich hammered gold with beam-driven emissive modulation (starts 0 in dark state)
@@ -85,11 +89,11 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.03,
-    color: 0xf4c450,
-    roughness: 0.2,
-    metalness: 0.95,
-    emissive: new THREE.Color(0xffbe42),
+    bumpScale: 0.032,
+    color: 0xf7cb54,
+    roughness: 0.24,
+    metalness: 0.65,
+    emissive: new THREE.Color(0xffc84a),
     emissiveIntensity: 0.0,
   });
 
@@ -98,25 +102,28 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.patinatedBronze.map,
     roughnessMap: atlas.patinatedBronze.roughnessMap,
     bumpMap: atlas.patinatedBronze.bumpMap,
-    bumpScale: 0.028,
-    roughness: 0.42,
-    metalness: 0.74,
+    bumpScale: 0.03,
+    color: 0x628268,
+    roughness: 0.44,
+    metalness: 0.36,
   });
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
-    color: 0xebd197,
-    roughness: 0.14,
-    metalness: 0.94,
+    color: 0xf8e5b2,
+    roughness: 0.16,
+    metalness: 0.42,
+    emissive: new THREE.Color(0xffe9b5),
+    emissiveIntensity: 0.0,
   });
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'pillars_forged_iron',
-    color: 0x262422,
-    roughness: 0.56,
-    metalness: 0.84,
+    color: 0x36322d,
+    roughness: 0.54,
+    metalness: 0.72,
   });
 
   const darkOilBed = new THREE.MeshStandardMaterial({
@@ -128,57 +135,112 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
 
   const sandDrift = new THREE.MeshStandardMaterial({
     name: 'pillars_sand_drift',
-    color: 0xc9a675,
+    color: 0xae926b,
     roughness: 0.94,
     metalness: 0.0,
   });
 
   const cobweb = new THREE.MeshStandardMaterial({
     name: 'pillars_cobweb',
-    color: 0xcdc4b4,
+    color: 0xd6cebf,
     roughness: 0.95,
     metalness: 0.0,
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.22,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
 
-  // Soft fire plumes (no cone): a hot pale core inside a wider amber body, both drawn by the plume shader
+  // Sunlit desert sky opening visible straight up through the ragged roof hole (switches to night sky in escape)
+  const roofSkyOpening = new THREE.MeshBasicMaterial({
+    name: 'pillars_roof_sky_opening',
+    color: 0xfff8e6,
+    side: THREE.DoubleSide,
+  });
+
+  // Soft radial daylight pool on the flagstones under the roof hole sun shaft
+  const makeRadialGlowTex = (inner: string, mid: string): THREE.DataTexture => {
+    const sz = 64;
+    const data = new Uint8Array(sz * sz * 4);
+    const cIn = new THREE.Color(inner);
+    const cMid = new THREE.Color(mid);
+    for (let y = 0; y < sz; y++) {
+      for (let x = 0; x < sz; x++) {
+        const dx = (x + 0.5) / sz * 2 - 1;
+        const dy = (y + 0.5) / sz * 2 - 1;
+        const r = Math.min(1, Math.hypot(dx, dy));
+        const a = Math.pow(1 - r, 2.2);
+        const col = cMid.clone().lerp(cIn, Math.pow(1 - r, 1.5));
+        const o = (y * sz + x) * 4;
+        data[o] = Math.round(col.r * 255);
+        data[o + 1] = Math.round(col.g * 255);
+        data[o + 2] = Math.round(col.b * 255);
+        data[o + 3] = Math.round(a * 255);
+      }
+    }
+    const tex = new THREE.DataTexture(data, sz, sz, THREE.RGBAFormat);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  };
+  const floorPoolTex = makeRadialGlowTex('#fff6dc', '#e8c488');
+  const sealGlowTex = makeRadialGlowTex('#fff4cf', '#ffbd48');
+
+  const daylightFloorPool = new THREE.MeshBasicMaterial({
+    name: 'pillars_daylight_floor_pool',
+    map: floorPoolTex,
+    transparent: true,
+    opacity: 0.42,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+
+  const sealHitGlow = new THREE.MeshBasicMaterial({
+    name: 'pillars_seal_hit_glow',
+    map: sealGlowTex,
+    transparent: true,
+    opacity: 0.65,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+
+  // Soft fire plumes (no cone): crisp bright tongues along the oil troughs
   const flameCore = createPlumeMaterial({
     name: 'pillars_flame_core',
-    core: 0xfff0c4,
-    mid: 0xffb040,
-    tip: 0xff6a12,
-    opacity: 0.5,
-    tongues: 2.2,
+    core: 0xfff8dc,
+    mid: 0xffc852,
+    tip: 0xff7818,
+    opacity: 0.62,
+    tongues: 3.1,
   });
 
   const flameOuter = createPlumeMaterial({
     name: 'pillars_flame_outer',
-    core: 0xffa032,
-    mid: 0xf2590c,
-    tip: 0x8a1c02,
-    opacity: 0.5,
-    tongues: 3.0,
+    core: 0xffb43c,
+    mid: 0xf05e0c,
+    tip: 0x7c1802,
+    opacity: 0.44,
+    tongues: 3.8,
   });
 
   // Light in dusty air: fades to nothing at the rim, so no tube edge is drawn
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
-    color: 0xffe8c8,
-    opacity: 0.17,
-    rimPower: 2.6,
-    fadeLowY: -3.4,
-    fadeHighY: 5.2,
-    lowLevel: 0.3,
+    color: 0xfff0d4,
+    opacity: 0.25,
+    rimPower: 2.1,
+    fadeLowY: -3.45,
+    fadeHighY: 5.35,
+    lowLevel: 0.38,
   });
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
-    color: 0xf8df9c,
-    opacity: 0.16,
-    rimPower: 3.0,
+    color: 0xffe6a8,
+    opacity: 0.22,
+    rimPower: 2.2,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
@@ -187,9 +249,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'pillars_dust_mote',
-      color: 0xf5d69e,
+      color: 0xf7dca6,
       transparent: true,
-      opacity: 0.56,
+      opacity: 0.36,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     }),
@@ -208,6 +270,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     darkOilBed,
     sandDrift,
     cobweb,
+    roofSkyOpening,
+    daylightFloorPool,
+    sealHitGlow,
     flameCore,
     flameOuter,
     sunShaft,
@@ -228,12 +293,17 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     darkOilBed,
     sandDrift,
     cobweb,
+    roofSkyOpening,
+    daylightFloorPool,
+    sealHitGlow,
     flameCore,
     flameOuter,
     sunShaft,
     mirrorBeam,
     dustMote,
     dispose: () => {
+      floorPoolTex.dispose();
+      sealGlowTex.dispose();
       for (const m of all) m.dispose();
     },
   };
