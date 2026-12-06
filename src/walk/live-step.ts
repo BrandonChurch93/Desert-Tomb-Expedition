@@ -16,6 +16,7 @@ import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import { PILLARS_BOUNDS, PILLARS_MIRRORS } from '../world/pillars/spec';
 import { areAllMirrorsAligned } from '../scenes/mechanisms';
 import { BRIDGE_BOUNDS, BRIDGE_SOLIDS } from '../world/bridge/spec';
+import { KEYROOM_BOUNDS, KEYROOM_GEAR_RECESS } from '../world/keyroom/spec';
 import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
@@ -104,6 +105,10 @@ export const BRIDGE_OIL_BASIN_HAND_REACH_M = 0.65;
 export const BRIDGE_PULL_CHAIN_DESKTOP_REACH_M = 1.8;
 /** Maximum 3D reach from a tracked hand to the Area 5 pull chain vertical span. */
 export const BRIDGE_PULL_CHAIN_HAND_REACH_M = 0.6;
+/** Reach from the walker's position inside Area 6 (Key Room) to the left-wall bronze gear recess. */
+export const KEYROOM_GEARS_DESKTOP_REACH_M = 1.5;
+/** Maximum 3D reach from a tracked hand to the Area 6 left-wall bronze gear recess. */
+export const KEYROOM_GEARS_HAND_REACH_M = 0.65;
 
 function checkBridgeBladeStrike(sim: WalkSimulation, n: LiveNumbers): boolean {
   const m = sim.state.mechanisms;
@@ -209,6 +214,8 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
   const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
   const isBright = isBrightArea(s.areaId);
 
+  const insideKeyRoom = pos.every((v, axis) => v >= KEYROOM_BOUNDS.min[axis] && v <= KEYROOM_BOUNDS.max[axis]);
+
   // 1. Nearest pickable tool: within 3.2 m of the walker, or within a hand's reach of the hand
   if (!by || !by.useOnly) {
     let bestId: ToolId | null = null;
@@ -219,6 +226,8 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
       // A hand also takes a thing back from where it rides: the belt, the satchel, an iron holder.
       const riding = Boolean(by) && (t.location === 'rides_at' || t.location === 'door_seal_holder');
       if (!lying && !riding) continue;
+      // Do not allow snatching the Area 6 pedestal key from outside Area 6 (e.g. Area 5 far ledge).
+      if (id === 'key' && t.location === 'pedestal' && !insideKeyRoom) continue;
       const tp = s.tools.positions[id];
       const d = by
         ? Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2])
@@ -227,8 +236,16 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
     }
     if (bestId) {
       const wasInHolder = bestId === 'torch' && (s.tools.torchHolderId !== null || s.tools.inventory.torch.location === 'door_seal_holder');
+      const wasKeyOnPedestal = bestId === 'key' && s.tools.inventory.key.location === 'pedestal';
       if (by && wasInHolder) takeTorchFromHolder(s.tools, by.hand);
       else pickUpTool(s.tools, bestId, by ? by.hand : undefined);
+      if (wasKeyOnPedestal) {
+        if (!by) holsterTool(s.tools, 'key');
+        s.mechanisms.keyTaken = true;
+        s.mechanisms.keyRoomTrapActive = true;
+        s.mechanisms.keyRoomDoorsDropped = true;
+        s.stateId = 'keyroom_trap_active';
+      }
       s.tools.doorSealMessages = [];
       stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
       return { action: 'pickup', detail: `Picked up ${bestId}` };
@@ -394,6 +411,37 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
           detail: 'Pulled bridge chain — stone bridge swinging into place',
         };
       }
+    }
+  }
+
+  // 6. Area 6 Key Room: jam the left-wall bronze gears with the prybar while the spiked ceiling trap is active.
+  //    Stops the ceiling where it is and reopens both entry and far door slabs over 3.0 s (SP16).
+  if (insideKeyRoom && s.mechanisms.keyRoomTrapActive && !s.mechanisms.keyRoomGearsJammed) {
+    const gearFace: Vec3 = [
+      KEYROOM_GEAR_RECESS.innerWallX,
+      (KEYROOM_GEAR_RECESS.sillY + KEYROOM_GEAR_RECESS.topY) * 0.5,
+      KEYROOM_GEAR_RECESS.chainZ,
+    ];
+    const gearDist = by
+      ? Math.hypot(gearFace[0] - by.at[0], gearFace[1] - by.at[1], gearFace[2] - by.at[2])
+      : Math.hypot(gearFace[0] - pos[0], gearFace[2] - pos[2]);
+    const gearReach = by ? KEYROOM_GEARS_HAND_REACH_M : KEYROOM_GEARS_DESKTOP_REACH_M;
+    if (gearDist <= gearReach) {
+      const req = checkTransitionTools('keyroom_trap_active', 'jam_gears_with_prybar', s.tools.inventory, false);
+      if (!req.allowed) {
+        return {
+          action: 'jam_gears_blocked',
+          detail: `Missing: ${req.missingTools.join(', ')}`,
+        };
+      }
+      s.mechanisms.keyRoomGearsJammed = true;
+      s.mechanisms.keyRoomTrapActive = false;
+      s.mechanisms.keyRoomDoorsLockedOpen = true;
+      s.stateId = 'keyroom_unlocked';
+      return {
+        action: 'jam_gears',
+        detail: 'Jammed bronze gears with pry bar — ceiling stopped and both door slabs reopening',
+      };
     }
   }
 
