@@ -541,13 +541,13 @@ export class Engine {
         toolId === 'torch'
           ? new THREE.Vector3(0, -0.02, 0)
           : toolId === 'prybar'
-            ? new THREE.Vector3(-0.0004, -0.0015, -0.0095)
+            ? new THREE.Vector3(-0.0005, 0.0008, 0.002)
             : new THREE.Vector3(0, 0, 0);
       const restQuat = new THREE.Quaternion().setFromEuler(
         toolId === 'torch'
           ? new THREE.Euler(-0.2, 0.0, 0.08, 'XYZ')
           : toolId === 'prybar'
-            ? new THREE.Euler(-0.14, -0.35, 0.18, 'XYZ')
+            ? new THREE.Euler(-0.1926, -0.3573, 0.1118, 'XYZ')
             : new THREE.Euler(0, 0, 0, 'XYZ'),
       );
       if (obj.parent !== mount) mount.add(obj);
