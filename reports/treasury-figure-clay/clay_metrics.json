@@ -1,0 +1,30 @@
+{
+  "mesh_name": "treasury_fallen_figure_clay",
+  "vertices": 12789,
+  "triangles": 24842,
+  "materials": 1,
+  "bounds_m": {
+    "x": [
+      -0.2118,
+      0.2118
+    ],
+    "y": [
+      -0.2769,
+      0.1348
+    ],
+    "z": [
+      0.0,
+      1.6
+    ]
+  },
+  "size_m": [
+    0.4236,
+    0.4118,
+    1.6
+  ],
+  "glb_path": "public/assets/pillars_treasury/treasury_statue_clay.glb",
+  "glb_bytes": 730228,
+  "mpfb_version": "2.0.18",
+  "mpfb_tarball_sha256": "2909fdf3de140d7ba13b024f3316e8c9862b312d80b39469dfeaba25af30d1c8",
+  "external_makehuman_packs": "none"
+}
