@@ -1,0 +1,8 @@
+start 06:13:59 head afb738d52d8b2960f658b396d3aa0b3b4cac4e72 branch agent/keyroom-integ-r23b-jamb
+GATE typecheck exit 0
+GATE build exit 0 06:14:31
+GATE dist-check exit 0
+?? pipeline/blender/gallery/
+pre-done
+GATE test exit 1 06:19:36
+GATE test run 2 exit 1 06:24:57 head afb738d52d8b2960f658b396d3aa0b3b4cac4e72
