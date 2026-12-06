@@ -1,0 +1,15 @@
+import sys; sys.path.insert(0,'/home/user/workspace/dte/out/work/ground_r1'); import gan, collections, json
+tag=sys.argv[1]; r=json.load(open(gan.G+'g_%s_%s.json'%(tag,sys.argv[2])))
+for part in ['stations','feet','still','path']:
+    vs=[v for v in r['views'] if v['part']==part]
+    if not vs: continue
+    for way in ([True,False] if part!='feet' else [None]):
+        ws=[v for v in vs if way is None or v.get('inward')==way]
+        if not ws or 'rays' not in ws[0]: continue
+        z=collections.Counter()
+        for v in ws:
+            for b in v['bad']: z[b['kind'],gan.zone(b['floor'])]+=1
+        print(part,{True:'in',False:'out',None:''}[way],'views',len(ws),'rays',sum(v['rays'] for v in ws),'nothing',sum(v['nothing'] for v in ws),'under',sum(v['under'] for v in ws),'within',sum(v['within'] for v in ws),dict(z))
+        if part=='path':
+            bad=[(v['run'],v['nothing']) for v in ws if v['nothing']]; print('   runs with nothing:',bad[:60])
+print('console',r.get('console'),'build',r.get('build'))

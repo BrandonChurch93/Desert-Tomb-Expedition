@@ -1,0 +1,14 @@
+import sys; sys.path.insert(0,'/home/user/workspace/dte/out/work/ground_r1'); import gan, json
+R={t:json.load(open(gan.G+f)) for t,f in [('main','g_rr0_stations.json'),('route','g_rr1_stations.json'),('ground','g_rg2_stations+still-22-out+path.json')]}
+V={t:{v['name']:v for v in r['views']} for t,r in R.items()}
+names=[('z 11 (run 11)',11),('z 18 (run 18)',18),('z 20 (run 20)',20),('bend (run 22)',22),('bent 2 m (run 24)',24),('bent 5 m (run 27)',27),('mouth (run 30)',30)]
+print('| station | way | main: nothing / under / behind rock | route alone | route + ground |'); print('|---|---|---|---|---|')
+for label,run in names:
+    for way in ['in','out']:
+        c=[]
+        for t in ['main','route','ground']:
+            v=V[t]['run%d_%s'%(run,way)]; c.append('%d / %d / %d'%(v['nothing'],v['under'],v['within']))
+        print('| %s | %s | %s | %s | %s |'%(label,way,*c))
+for t in ['main','route','ground']:
+    st=[v for v in R[t]['views'] if v['part']=='stations']; ft=[v for v in R[t]['views'] if v['part']=='feet']
+    print(t,'stations rays',sum(v['rays'] for v in st),'nothing',sum(v['nothing'] for v in st),'under',sum(v['under'] for v in st),'within',sum(v['within'] for v in st),'| feet nothing',sum(v['nothing'] for v in ft),'under',sum(v['under'] for v in ft),'within',sum(v['within'] for v in ft))
