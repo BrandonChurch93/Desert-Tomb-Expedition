@@ -60,3 +60,22 @@ def ray_hits(O, D, A, B, C, chunk=256, eps=1e-9):
         hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-6)
         for r in range(hit.shape[0]): res.append(np.sort(t[r][hit[r]]))
     return res
+def raster(V, tid, eye, centre, fpx, half, skip=()):
+    """Nearest surface along each sight line of a square window looking at `centre`: depth along the line of sight (m) and the triangle's name. Numbers only, no picture."""
+    import math
+    f = centre - eye; f = f / np.linalg.norm(f); r = np.cross(f, [0, 1.0, 0]); r /= np.linalg.norm(r); u = np.cross(r, f)
+    W = 2 * half + 1; depth = np.full((W, W), np.inf); name = np.zeros((W, W), np.int8)
+    rel = V - eye; z = rel @ f; x = (rel @ r) / z * fpx + half; y = -(rel @ u) / z * fpx + half
+    for k in range(len(V)):
+        if tid[k] in skip: continue
+        xs, ys, zs = x[k], y[k], z[k]
+        x0 = max(int(math.floor(xs.min())), 0); x1 = min(int(math.ceil(xs.max())), W - 1); y0 = max(int(math.floor(ys.min())), 0); y1 = min(int(math.ceil(ys.max())), W - 1)
+        if x0 > x1 or y0 > y1: continue
+        den = (ys[1] - ys[2]) * (xs[0] - xs[2]) + (xs[2] - xs[1]) * (ys[0] - ys[2])
+        if abs(den) < 1e-12: continue
+        gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + 0.0, np.arange(y0, y1 + 1) + 0.0)
+        a = ((ys[1] - ys[2]) * (gx - xs[2]) + (xs[2] - xs[1]) * (gy - ys[2])) / den; b = ((ys[2] - ys[0]) * (gx - xs[2]) + (xs[0] - xs[2]) * (gy - ys[2])) / den; c = 1 - a - b
+        m = (a >= 0) & (b >= 0) & (c >= 0)
+        if not m.any(): continue
+        d = 1.0 / (a / zs[0] + b / zs[1] + c / zs[2]); sub = depth[y0:y1 + 1, x0:x1 + 1]; nm = name[y0:y1 + 1, x0:x1 + 1]; w = m & (d < sub); sub[w] = d[w]; nm[w] = tid[k]
+    return depth, name
