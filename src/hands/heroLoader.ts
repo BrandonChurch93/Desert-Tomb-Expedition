@@ -245,10 +245,10 @@ export async function loadHeroTool(
       obj.material = material;
       obj.castShadow = true;
       obj.receiveShadow = true;
-      const toolPartMap: Record<string, string> = {
+      const toolPartMap: Record<HeroToolId, string> & Record<string, string> = {
         torch: 'hands.in-the-hand-torch',
         prybar: 'hands.in-the-hand-pry-bar',
-        sundisc: 'hands.in-the-hand-bronze-sun-disc',
+        disc: 'hands.in-the-hand-bronze-sun-disc',
         key: 'hands.in-the-hand-key',
         mask: 'hands.in-the-hand-gold-burial-mask',
         brush: 'hands.in-the-hand-brush',

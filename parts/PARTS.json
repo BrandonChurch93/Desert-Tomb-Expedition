@@ -3002,19 +3002,19 @@
           "files": [
             {
               "path": "public/assets/gallery/architecture/beam.glb",
-              "sha256": "7f9b7ff13ecb4ef70a6e38596ae0c4f6cdbdffd0854cd56c59f20b466fc390e7"
+              "sha256": "7484d4c7c7c69efffef7ed3155a9425e4985a749f803511c24d7bb29546d6d19"
             },
             {
               "path": "public/assets/gallery/architecture/maps/beam_albedo.png",
-              "sha256": "d3c7f17e5de95abf9032f8150040ddee0fdcd8d246c29ae424e66969e4c886d4"
+              "sha256": "9ec2a9439e4322b5aaf8b8354774bba0e76411d006ffd0162f7d1a8fbe63d922"
             },
             {
               "path": "public/assets/gallery/architecture/maps/beam_normal.png",
-              "sha256": "a2250ea23ae4f7561c1948a961548c69bb8f5fae87755af77fd979238fcf343e"
+              "sha256": "ab1c26c3da34ef6ad3c06356d9eab0ecd304e7f51b8f842f82ca8bb48f07ca0d"
             },
             {
               "path": "public/assets/gallery/architecture/maps/beam_orm.png",
-              "sha256": "8fdc7fbf9f865377de8de184d024573aced8ea75c60349cb14a6ff805075c648"
+              "sha256": "368c6faf33f9ab38df6b6724acc757bbada90998b9ec4e97685c93b1a74d1f2e"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -3043,9 +3043,9 @@
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
             "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
           },
-          "note": "Built in Blender 4.5.17 (beam.glb + PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts",
-          "sourceBranch": "agent/gallery-architecture",
-          "sourceCommit": "1f4563c3"
+          "note": "Beam and three maps from the separate 45B beam export. The four light packs and two placements are unchanged. Reproduction: reports/gallery-floor/45b-beams-RECIPE.md.",
+          "sourceBranch": "agent/gallery-r45b-beam",
+          "sourceCommit": "a43b791b6b5a72c2d0ea58a228ab2d5725692ba6"
         }
       ]
     },

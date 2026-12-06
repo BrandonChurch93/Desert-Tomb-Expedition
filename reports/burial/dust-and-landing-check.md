@@ -1,0 +1,11 @@
+# Burial chamber: dust installed, stone and fire still on trial
+
+The shared build takes only the dust scale, colour and opacity from `agent/burial-look-r2` at `8ba839e493c14f72f4c6ec376f303af7905eee0a`. In `src/world/burial/geometry.ts` the seeded scale range changes from 0.006–0.015 to 0.0028–0.0065. In `materials.ts` the dust colour changes from `0xf4d49c` to `0xe8be78` and opacity from 0.48 to 0.24. Particle count, seed sequence, movement, fire switching and walk controls do not change. No exported mesh, texture, camera, interaction or part state lands with this edit. The unit stays a stand-in.
+
+The unmarked test and walker comparisons are on `agent/burial-proofs-r2` at `730c65d15165e08dc9a9e1e3afbbd9db960405f1`, in `proofs/burial/r2/`. They compare the shared base `e4d96928` on the left with the **full candidate** on the right, not with this dust-only installation. The same lintel obscures most of both high-camera frames. At walker height the candidate has visible front ends on the fire channels and an arched vault; the central dais is still regular, with bright seams across the dark wall. The installed effect's isolated appearance is not yet proved by a matched still.
+
+## What must not land by accident
+
+- Both candidate sarcophagus meshes use `burial_granite`; the base also uses `burial_trim`. The chamber shell uses **both**. The materials are named in the GLB JSON primitives. All six granite and trim map blobs differ between the shared base and the candidate. Taking the sarcophagus and its maps would recolour or resurface the shell as well. Split or alias the materials and prove the shell unchanged, or judge a deliberate whole-room install.
+- The candidate's shorter, sloped front fire and oil strips must stay with their stone channels. Before installing, verify that the walker at the existing light-trough position can physically reach visible oil. Do not shift the interaction, change the layout or add a second threshold to make the picture work.
+- The original generator is preserved on `agent/burial-blender-r1-scripts` at `d2d571f0c5a25aa1237215905df2b5ed78d05710`. Its `pipeline/blender/burial/build_burial_r1.py` hashes to `d14805797983b915df85c4707794c8e0596f2d59684a4edb105fb783871df1f2`. This branch is never merged. No generator script was imported.

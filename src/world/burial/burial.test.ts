@@ -26,6 +26,36 @@ const area8 = (layoutData.areas as unknown as LayoutAreaJson[]).find(
 )!;
 
 describe('src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus)', () => {
+  it('keeps drifting dust fine and fire-dependent without reducing the film particle count', () => {
+    const unit = buildBurialUnit({ seed: 8080, tier: 'film', firesLit: false });
+    try {
+      const mesh = unit.group.getObjectByName('burial_dust_motes');
+      expect(mesh).toBeInstanceOf(THREE.InstancedMesh);
+      if (!(mesh instanceof THREE.InstancedMesh)) throw new Error('Missing dust instances');
+      expect(mesh.count).toBe(84);
+      expect(mesh.visible).toBe(false);
+      unit.setFiresLit(true);
+      unit.update(1.25);
+      expect(mesh.visible).toBe(true);
+      expect(mesh.material).toBeInstanceOf(THREE.MeshBasicMaterial);
+      expect((mesh.material as THREE.MeshBasicMaterial).opacity).toBeCloseTo(0.24);
+      const matrix = new THREE.Matrix4();
+      const scale = new THREE.Vector3();
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, matrix);
+        scale.setFromMatrixScale(matrix);
+        for (const axis of scale.toArray()) {
+          expect(axis).toBeGreaterThanOrEqual(0.0028 - 1e-8);
+          expect(axis).toBeLessThanOrEqual(0.0065 + 1e-8);
+        }
+      }
+      unit.setFiresLit(false);
+      expect(mesh.visible).toBe(false);
+    } finally {
+      unit.dispose();
+    }
+  });
+
   it('builds deterministically for the same seed and tier with identical geometry, lights, and update(t)', () => {
     const a = buildBurialUnit({ seed: 8080, tier: 'rough' });
     const b = buildBurialUnit({ seed: 8080, tier: 'rough' });
