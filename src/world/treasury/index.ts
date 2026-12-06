@@ -5,9 +5,10 @@ import * as THREE from 'three';
 import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import {
-  attachTreasuryFigureClayTrial,
-  type LoadedTreasuryFigureClay,
-} from './figureClayTrial';
+  attachTreasuryFigureR2Trial,
+  type LoadedTreasuryFigureR2,
+  type TreasuryFigureR2Variant,
+} from './figureR2Trial';
 import { buildTreasuryGeometry, countGeometryTriangles, makeTransform } from './geometry';
 import { createTreasuryMaterials } from './materials';
 import {
@@ -64,6 +65,7 @@ export interface TreasuryUnitResult {
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
   readonly blenderReady: Promise<boolean>;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
+  readonly setFigureVariant: (variant: TreasuryFigureR2Variant) => void;
 }
 
 /**
@@ -256,16 +258,18 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
 
   let blenderAsset: LoadedBlenderAsset | null = null;
-  let figureClayTrial: LoadedTreasuryFigureClay | null = null;
+  let figureR2Trial: LoadedTreasuryFigureR2 | null = null;
+  let pendingVariant: TreasuryFigureR2Variant = 'clay_r2';
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
   const figureTrialPromise =
     options.blenderAssets === false
       ? Promise.resolve(null)
-      : attachTreasuryFigureClayTrial(group).then((fig) => {
+      : attachTreasuryFigureR2Trial(group, atlas).then((fig) => {
           if (fig && disposed) fig.dispose();
-          figureClayTrial = disposed ? null : fig;
-          return figureClayTrial !== null;
+          figureR2Trial = disposed ? null : fig;
+          if (figureR2Trial) figureR2Trial.setVariant(pendingVariant);
+          return figureR2Trial !== null;
         });
   const blenderReady = Promise.all([
     attachBlenderAsset(group, TREASURY_ASSET, blenderIo).then((asset) => {
@@ -276,12 +280,17 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     figureTrialPromise,
   ]).then(([mainLoaded]) => mainLoaded);
 
+  const setFigureVariant = (variant: TreasuryFigureR2Variant): void => {
+    pendingVariant = variant;
+    figureR2Trial?.setVariant(variant);
+  };
+
   const dispose = (): void => {
     disposed = true;
     blenderAsset?.dispose();
     blenderAsset = null;
-    figureClayTrial?.dispose();
-    figureClayTrial = null;
+    figureR2Trial?.dispose();
+    figureR2Trial = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -299,6 +308,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setWallBrushed,
     blenderReady,
     getBlenderAsset: () => blenderAsset,
+    setFigureVariant,
   };
 }
 

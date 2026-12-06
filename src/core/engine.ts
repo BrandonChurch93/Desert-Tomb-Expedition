@@ -2203,10 +2203,30 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
-      if (view === 'pillars.s04' || view === 'treasury.s05') {
-        // Still views of the two approved pictures through the layout's own cameras (P04, P05). The oil troughs
-        // run lit and the mirror beam stands on the seal, as SR1 04 shows; no light value is changed here.
-        const spec = PILLARS_TREASURY_STILL_CAMERAS[view];
+      if (
+        view === 'pillars.s04' ||
+        view === 'treasury.s05' ||
+        view === 'treasury.s05.baseline' ||
+        view === 'treasury.s05.gold' ||
+        view === 'treasury.walker' ||
+        view === 'treasury.walker.baseline' ||
+        view === 'treasury.walker.gold'
+      ) {
+        // Still views through the layout's own cameras (P04, P05, and Area 4a walker eye height).
+        // Uses ONLY the existing room light — no compensating light or exposure change.
+        const camKey = view.startsWith('treasury.walker')
+          ? 'treasury.walker'
+          : view.startsWith('treasury.s05')
+            ? 'treasury.s05'
+            : 'pillars.s04';
+        const spec = PILLARS_TREASURY_STILL_CAMERAS[camKey];
+        if (view.endsWith('.baseline')) {
+          this.blockout?.treasuryUnit?.setFigureVariant('baseline');
+        } else if (view.endsWith('.gold')) {
+          this.blockout?.treasuryUnit?.setFigureVariant('satin_gold');
+        } else if (view.startsWith('treasury.')) {
+          this.blockout?.treasuryUnit?.setFigureVariant('clay_r2');
+        }
         this.setPhase3View('gallery.look');
         const m = this.walkSim!.state.mechanisms;
         this.walkSim!.state.areaId = spec.areaId;

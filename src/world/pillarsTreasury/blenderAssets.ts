@@ -58,6 +58,7 @@ export const TREASURY_ASSET: BlenderAssetDef = def('treasury', 'treasury', '4a',
 export const PILLARS_TREASURY_STILL_CAMERAS = {
   'pillars.s04': { areaId: '4', p: [-0.003, -2.114, -27.067], lookAt: [0.016, -1.109, -37.017], vfovDeg: 53.27 },
   'treasury.s05': { areaId: '4a', p: [6.0, -2.124, -38.004], lookAt: [13.868, -2.733, -44.146], vfovDeg: 50.0 },
+  'treasury.walker': { areaId: '4a', p: [7.6, -1.85, -39.75], lookAt: [9.25, -2.72, -41.80], vfovDeg: 50.0 },
 } as const satisfies Record<
   string,
   { areaId: string; p: readonly [number, number, number]; lookAt: readonly [number, number, number]; vfovDeg: number }
