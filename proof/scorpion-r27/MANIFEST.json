@@ -1,0 +1,101 @@
+{
+  "round": "R27",
+  "base_r26_runtime": "559981c9d6f981a0c8d36c488e43be2e18221d9f",
+  "base_r26_proof": "f01fd0bfd91911b89d44e950b26229622f4623b7",
+  "runtime_branch": "agent/scorpion-runtime-r27",
+  "runtime_commits": {
+    "1_ground_query_exact_index": "49fb40e36cee8b5da75dd2daa4f7579fb744e3d8",
+    "2_planted_pose_vertical_swing": "7788391d8f989fc62bb0e34216b784f79ea38f1b",
+    "3_contact_shadow_slope_conforming": "d9c7302154cee30317fd0ef42a67c708efb2e17f",
+    "4_independent_audit_tool": "9747746659da1957ad59aab392f0c94ecf757247",
+    "5_held_out_sand_cap_fix": "8ba5d5a7199769fc6105471fdcf1403709574cad"
+  },
+  "file_count": 17,
+  "files": [
+    {
+      "path": "proof/scorpion-r27/after_r27/after_r27_low_side_approach_640x360_20fps.mp4",
+      "bytes": 305407,
+      "sha256": "7bf5cdb68e4a18f4ae27aaee02555c2871797fbd1391f869526f6ef37f69d8e9"
+    },
+    {
+      "path": "proof/scorpion-r27/after_r27/after_r27_low_side_approach_t116_1280x720.png",
+      "bytes": 871180,
+      "sha256": "f2ad940e7a035c5556e7d339e77df0768c24fe53cd8a8ecac262c5989dbc7514"
+    },
+    {
+      "path": "proof/scorpion-r27/after_r27/after_r27_low_side_retreat_640x360_20fps.mp4",
+      "bytes": 285295,
+      "sha256": "872062be05e533af4c069e45b45e3ed6635ecdbb1a56e45e4b9699cb37a98c8f"
+    },
+    {
+      "path": "proof/scorpion-r27/after_r27/after_r27_low_side_retreat_t19_1280x720.png",
+      "bytes": 848434,
+      "sha256": "465d230706f0efe7f726a3634ffe68d3b55bef9fb1e03f865936af1dc1e987ac"
+    },
+    {
+      "path": "proof/scorpion-r27/after_r27/after_r27_player_cam_640x360_20fps.mp4",
+      "bytes": 262249,
+      "sha256": "2446bad407073ccc95724a8365ed0e4245b473cbf2e903a2d4597bf5b0de472f"
+    },
+    {
+      "path": "proof/scorpion-r27/before_r26/before_r26_low_side_approach_640x360_20fps.mp4",
+      "bytes": 303997,
+      "sha256": "02321c29221e91b2679c999cc29aabec550c08a51f3a5ce3237887503414cf1b"
+    },
+    {
+      "path": "proof/scorpion-r27/before_r26/before_r26_low_side_approach_t116_1280x720.png",
+      "bytes": 874522,
+      "sha256": "6031c3b7200454f370df6f16deb480e4211dc52f2b054d0e352282df80c05012"
+    },
+    {
+      "path": "proof/scorpion-r27/before_r26/before_r26_low_side_retreat_640x360_20fps.mp4",
+      "bytes": 282056,
+      "sha256": "e5bba1bd934d50262b99d9bf77b6d1f96ad900a18417ad5ff0bc7295db012965"
+    },
+    {
+      "path": "proof/scorpion-r27/before_r26/before_r26_low_side_retreat_t19_1280x720.png",
+      "bytes": 853598,
+      "sha256": "a8525a421fec5cb0ab420d149e3996252b2c6728f026ff816cbf982d30d28c5a"
+    },
+    {
+      "path": "proof/scorpion-r27/before_r26/before_r26_player_cam_640x360_20fps.mp4",
+      "bytes": 263340,
+      "sha256": "d0838932ca3ecd260c004ae533d72ab5ca4970851fce0a9189ff691f22c6eb1d"
+    },
+    {
+      "path": "proof/scorpion-r27/comparisons/r27_compare_low_side_approach_t116.png",
+      "bytes": 690186,
+      "sha256": "cba411a0291568cd7abe01ac5a074627929e864cbd2b1b58a223e48a8d6c311f"
+    },
+    {
+      "path": "proof/scorpion-r27/comparisons/r27_compare_low_side_retreat_t19.png",
+      "bytes": 826163,
+      "sha256": "42aaa5d5e8dd76a06ea038f6b6f6de0cb2e985ee95149519c104ef524ec0d1b1"
+    },
+    {
+      "path": "proof/scorpion-r27/data/r27_foot_audit.json",
+      "bytes": 5164,
+      "sha256": "1d8a36d005fd868c4a779c549e5bb3eaa9cc86ed3ccdd7b6b64a97dce2fdaf09"
+    },
+    {
+      "path": "proof/scorpion-r27/data/r27_lead_clearance_probe.json",
+      "bytes": 983,
+      "sha256": "571eeaefbe59cbfa253747f3276634a05c3e974cf98760644acc426ae873454c"
+    },
+    {
+      "path": "proof/scorpion-r27/motion/r27_compare_low_side_approach_before_vs_after_1280x360_20fps.mp4",
+      "bytes": 566920,
+      "sha256": "a64963baa17cea8ec005d8cb75b53d02e4eb531043aede6d403911a8984a557d"
+    },
+    {
+      "path": "proof/scorpion-r27/motion/r27_compare_low_side_retreat_before_vs_after_1280x360_20fps.mp4",
+      "bytes": 540855,
+      "sha256": "96eb8e7ea473f8ed32f1659c82617e9fff69e9475a51ba0f95043fda7a433f27"
+    },
+    {
+      "path": "proof/scorpion-r27/motion/r27_compare_player_cam_before_vs_after_1280x360_20fps.mp4",
+      "bytes": 489608,
+      "sha256": "04ff51057ca9e9b383ad8d0e1e575310c8199b77a13713f8a71dd47c19c88c58"
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "audit": "scorpion_r27_moving_foot_fidelity_and_cpu",
+  "sinkGuard": -124705,
+  "groundQueryComparison": {
+    "r26LegacyGrid025m": {
+      "oneTimeRoomLoadBuildMs": 171.92,
+      "warmed40QueriesPerFrameUs": {
+        "median": 2.51,
+        "p99": 11.42
+      },
+      "maxErrorVsRaycasterMm": 90
+    },
+    "r27ExactTriangleIndex050m": {
+      "stats": {
+        "triangleCount": 1724,
+        "cellSizeM": 0.5,
+        "nx": 18,
+        "nz": 69,
+        "maxTrisPerCell": 27,
+        "avgTrisPerOccupiedCell": 7.04,
+        "buildTimeMs": 5.671
+      },
+      "oneTimeRoomLoadBuildMs": 5.671,
+      "warmed40QueriesPerFrameUs": {
+        "median": 4.68,
+        "p99": 8.47
+      },
+      "maxErrorVsRaycasterMm": 3.1402
+    }
+  },
+  "lifecycleReentry": {
+    "passed": true,
+    "buildCounts": [
+      0,
+      0,
+      1,
+      2,
+      2,
+      3
+    ],
+    "probeErrMmAfterLoad": 0.0002,
+    "probeErrMmAfterReentry": 0.0002
+  },
+  "routes": {
+    "primary": {
+      "label": "primary_seed_1922",
+      "seed": 1922,
+      "trueStanceSamples": 2417,
+      "swingSamples": 1903,
+      "maxSamplerErrMm": 0.0006,
+      "trueStanceMaxPenCombinedMm": 1.2,
+      "trueStanceMaxPenStoneMm": 0.64,
+      "trueStancePenOver5Mm": 0,
+      "trueStanceMaxHoverMm": 5.9,
+      "trueStanceMaxTipSlideMm": 0,
+      "trueStanceMaxVertFlipMm": 8.25,
+      "lowLiftSwingMaxTipSlideMm": 0,
+      "maxStepTransitionJumpMm": 0,
+      "worstPen": {
+        "phase": "retreat",
+        "tick": 142,
+        "leg": "R3",
+        "penMm": 1.2,
+        "x": 2.432,
+        "z": -102.216
+      },
+      "worstHover": {
+        "phase": "approach",
+        "tick": 126,
+        "leg": "R2",
+        "hoverMm": 5.9,
+        "x": 2.339,
+        "z": -103.494
+      },
+      "byFoot": {
+        "L0": {
+          "maxPenMm": 0,
+          "maxHoverMm": 3.39,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 4.48
+        },
+        "L1": {
+          "maxPenMm": 0,
+          "maxHoverMm": 3.32,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 3.84
+        },
+        "L2": {
+          "maxPenMm": 0.11,
+          "maxHoverMm": 5.26,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 3.7
+        },
+        "L3": {
+          "maxPenMm": 0.79,
+          "maxHoverMm": 4.91,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 3.83
+        },
+        "R0": {
+          "maxPenMm": 0,
+          "maxHoverMm": 3.22,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 8.25
+        },
+        "R1": {
+          "maxPenMm": 0,
+          "maxHoverMm": 3.91,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 3.8
+        },
+        "R2": {
+          "maxPenMm": 0.78,
+          "maxHoverMm": 5.9,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 3.83
+        },
+        "R3": {
+          "maxPenMm": 1.2,
+          "maxHoverMm": 5.54,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 3.81
+        }
+      },
+      "warmedRigStepUs": {
+        "median": 59.8,
+        "p95": 128.6,
+        "p99": 139.7
+      }
+    },
+    "heldOut": {
+      "label": "held_out_seed_4207_lateral_sand_route",
+      "seed": 4207,
+      "trueStanceSamples": 2183,
+      "swingSamples": 2137,
+      "maxSamplerErrMm": 0.0007,
+      "trueStanceMaxPenCombinedMm": 1.96,
+      "trueStanceMaxPenStoneMm": 0.64,
+      "trueStancePenOver5Mm": 0,
+      "trueStanceMaxHoverMm": 7,
+      "trueStanceMaxTipSlideMm": 0,
+      "trueStanceMaxVertFlipMm": 11.41,
+      "lowLiftSwingMaxTipSlideMm": 0,
+      "maxStepTransitionJumpMm": 0,
+      "worstPen": {
+        "phase": "retreat",
+        "tick": 22,
+        "leg": "R3",
+        "penMm": 1.96,
+        "x": 3.211,
+        "z": -99.504
+      },
+      "worstHover": {
+        "phase": "approach",
+        "tick": 174,
+        "leg": "R0",
+        "hoverMm": 7,
+        "x": 2.674,
+        "z": -100.746
+      },
+      "byFoot": {
+        "L0": {
+          "maxPenMm": 0,
+          "maxHoverMm": 2.74,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 11.41
+        },
+        "L1": {
+          "maxPenMm": 0,
+          "maxHoverMm": 2.5,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 3.82
+        },
+        "L2": {
+          "maxPenMm": 0.15,
+          "maxHoverMm": 3.26,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 3.74
+        },
+        "L3": {
+          "maxPenMm": 0.64,
+          "maxHoverMm": 3.7,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 3.71
+        },
+        "R0": {
+          "maxPenMm": 0.22,
+          "maxHoverMm": 7,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 4.49
+        },
+        "R1": {
+          "maxPenMm": 0.82,
+          "maxHoverMm": 6.11,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 3.75
+        },
+        "R2": {
+          "maxPenMm": 1.39,
+          "maxHoverMm": 4.78,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 3.71
+        },
+        "R3": {
+          "maxPenMm": 1.96,
+          "maxHoverMm": 2.82,
+          "maxTipSlideMm": 0,
+          "maxVertFlipMm": 3.71
+        }
+      },
+      "warmedRigStepUs": {
+        "median": 45.2,
+        "p95": 96.9,
+        "p99": 111.5
+      }
+    }
+  }
+}
