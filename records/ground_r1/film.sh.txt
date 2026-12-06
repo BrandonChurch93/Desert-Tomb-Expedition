@@ -1,0 +1,7 @@
+#!/bin/bash
+# film.sh: the matched moving comparison, three panels side by side, unmarked, no sound:
+# left unchanged main, middle route alone, right route + ground; the same camera in each, in then out, 8 pictures a second
+cd /home/user/workspace/dte/out/work/ground_r1
+ffmpeg -y -loglevel error -framerate 8 -i path_rr0/rr0_%04d.png -framerate 8 -i path_rr1/rr1_%04d.png -framerate 8 -i path_rg2/rg2_%04d.png \
+  -filter_complex "[0:v]pad=652:360:0:0:black[a];[1:v]pad=652:360:0:0:black[b];[a][b][2:v]hstack=inputs=3[v]" -map "[v]" -an -c:v libx264 -crf 17 -preset medium -pix_fmt yuv420p -movflags +faststart ev/ground_r1_main_route_ground.mp4
+ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,nb_frames,codec_type -of default=nw=1 ev/ground_r1_main_route_ground.mp4

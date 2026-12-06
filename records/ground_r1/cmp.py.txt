@@ -1,0 +1,10 @@
+import sys, numpy as np, hashlib
+from PIL import Image
+a,b=sys.argv[1:3]
+A=np.asarray(Image.open(a).convert('RGB')).astype(int); B=np.asarray(Image.open(b).convert('RGB')).astype(int)
+d=np.abs(A-B).max(2); n=(d>0).sum(); tot=d.size
+if n==0: print('SAME pixels',a,b); sys.exit()
+ys,xs=np.nonzero(d>0); n8=(d>8).sum()
+print('%s vs %s: %d pixels differ (%.2f %%), x %d-%d, y %d-%d; by more than 8 levels: %d (%.2f %%); largest %d'%(a.split('/')[-1],b.split('/')[-1],n,100*n/tot,xs.min(),xs.max(),ys.min(),ys.max(),n8,100*n8/tot,d.max()))
+if n8:
+    ys,xs=np.nonzero(d>8); print('   >8 box x %d-%d y %d-%d'%(xs.min(),xs.max(),ys.min(),ys.max()))
