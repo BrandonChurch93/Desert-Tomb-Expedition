@@ -1,0 +1,10 @@
+# Round 45B Sill Proof Pack (immutable proof-only orphan branch)
+# Candidate branch: agent/gallery-r45b-sill @ 4a662be0f95b8796dcf41291a4de0c26c800067e
+# Integrated branch: agent/gallery-weathering-r20 @ f1c27634
+# Camera: scorpion.test (all 16 gallery torches lit) + setCamera([0.0,-2.05,-101.8],[0.0,-3.50,-104.75],50)
+# Changed px (>=8): 22,894; max_diff: 159; BEFORE mean RGB [131.9,49.8,7.3] -> AFTER [149.4,55.9,4.2]
+# Clearances: X [-1.10,+1.10], Y [-3.545,-3.500], Z [-104.998,-104.502] (2.00 mm both ends, 0 coincident top faces)
+
+d23592fde251651ce4a6a0b248d6346cfc888ee66752690aa107d0f278329641      808640  proofs/r45b-sill/sill_before_main_close.png
+0b00654e5f9a147478877be20e616730606be04d1571fc7b7917801827e98d98      801739  proofs/r45b-sill/sill_after_4a662be0_close.png
+4c80c0806d2203792681cac51a67e4cffb5af236d3ba911d0075cf8655d358c1      794167  proofs/r45b-sill/sill_before_after_main_vs_4a662be0.png
