@@ -1,8 +1,12 @@
 # canyon round 6: every file of this round on agent/front-quality-r1-proof: sha256, bytes, path
+17a30097776ae24d10a3cc7c6bed783218b142ed89ce9740b9c7e3ec2f17f953       1975  proof/canyon_r6/measures/footprint_rc_finished.txt
 be1f1d3745227f7db1b8e18e08c5e243db0f56451a7163fcd10171a2b922d3de       1970  proof/canyon_r6/measures/footprint_rc_start.txt
+2b31fbd702dd6aa856bbb50417f0301dfe41c821f8c9e6ba01bf3c56e0449a07       1809  proof/canyon_r6/measures/walker_zone_rc_finished.txt
 063d5cdfc0197e2075713089359d101bf67347011cf6d79e87cae1b2275ab995       1771  proof/canyon_r6/measures/walker_zone_rc_start.txt
 62e5048016786b446d319a8cfd03946e3b48024a5ae70dd7fb7d707bf4d5a796       1658  proof/canyon_r6/records/brief-canyon_r6-01.md.txt
+ffcd74449eb64e197bc672d82ff5fbf224b9c656dcbf00d4a8fc3d3d9d413782       1479  proof/canyon_r6/records/lanes_rc_one_lane_second_try.json
 586a9aa95b34dfb3b43c6bbabe318fe74db847448d90bd3719b604a87e3ca593     515417  proof/canyon_r6/records/scan_main_start.json
+c6e3d62a181161981378e4fc88b9af3c0462640030f6e2dd518cc6ed5cc639d0     514196  proof/canyon_r6/records/scan_rc_finished.json
 baba200322a39a85949606b36ee6f332fea40e2823bfa4e957aa3017aed1d8c7     515415  proof/canyon_r6/records/scan_rc_start.json
 b6c869d1bc6f33648115d8c6ee1c176fb70a60c862c7a393d477dad29aa94e8b       3992  proof/canyon_r6/records/script-foot6.py.txt
 a4b4d78d1859ecc41e48d06dd08089c3eb8630d266f942f6af6b4b5d8b12d812       6411  proof/canyon_r6/records/script-gray.js.txt
