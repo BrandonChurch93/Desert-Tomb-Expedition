@@ -1,0 +1,128 @@
+{
+  "free_walk_far": {
+    "changedPx": 13079,
+    "maxDiff": 150,
+    "meanDiff": 19.46,
+    "bbox": [
+      568,
+      255,
+      739,
+      366
+    ],
+    "meanRgbBefore": [
+      50.0,
+      38.5,
+      29.3
+    ],
+    "meanRgbAfter": [
+      30.9,
+      23.3,
+      16.6
+    ]
+  },
+  "free_face_away": {
+    "changedPx": 18651,
+    "maxDiff": 150,
+    "meanDiff": 20.07,
+    "bbox": [
+      382,
+      252,
+      587,
+      382
+    ],
+    "meanRgbBefore": [
+      50.7,
+      38.2,
+      28.6
+    ],
+    "meanRgbAfter": [
+      31.1,
+      22.9,
+      16.1
+    ]
+  },
+  "free_walk_mid": {
+    "changedPx": 37249,
+    "maxDiff": 150,
+    "meanDiff": 21.83,
+    "bbox": [
+      504,
+      225,
+      791,
+      411
+    ],
+    "meanRgbBefore": [
+      55.2,
+      39.4,
+      28.1
+    ],
+    "meanRgbAfter": [
+      33.9,
+      23.6,
+      15.9
+    ]
+  },
+  "free_close_hiss": {
+    "changedPx": 93140,
+    "maxDiff": 156,
+    "meanDiff": 17.53,
+    "bbox": [
+      414,
+      173,
+      877,
+      523
+    ],
+    "meanRgbBefore": [
+      54.5,
+      34.6,
+      21.1
+    ],
+    "meanRgbAfter": [
+      37.8,
+      23.0,
+      12.8
+    ]
+  },
+  "free_close_strike": {
+    "changedPx": 94273,
+    "maxDiff": 147,
+    "meanDiff": 24.12,
+    "bbox": [
+      414,
+      78,
+      881,
+      369
+    ],
+    "meanRgbBefore": [
+      65.2,
+      44.5,
+      30.0
+    ],
+    "meanRgbAfter": [
+      41.5,
+      27.4,
+      17.8
+    ]
+  },
+  "s09ref_hiss": {
+    "changedPx": 13090,
+    "maxDiff": 158,
+    "meanDiff": 16.78,
+    "bbox": [
+      555,
+      312,
+      730,
+      440
+    ],
+    "meanRgbBefore": [
+      46.7,
+      33.9,
+      23.6
+    ],
+    "meanRgbAfter": [
+      30.7,
+      21.6,
+      13.8
+    ]
+  }
+}

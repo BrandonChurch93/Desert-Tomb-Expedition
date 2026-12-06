@@ -1,0 +1,148 @@
+{
+  "setupInfo": {
+    "provenance": {
+      "customCameraIsNull": true,
+      "filmRunnerBuilt": false,
+      "filmRunnerNote": "the film runner is not built yet (Phase 6); there are no shots",
+      "litGalleryTorchesCount": 6,
+      "litGalleryTorchIndices": [
+        0,
+        2,
+        4,
+        9,
+        11,
+        13
+      ],
+      "startWalker": [
+        0,
+        -3.5,
+        -89.5,
+        -1.85,
+        0,
+        -0.1
+      ],
+      "playerNormalVfovDeg": 43,
+      "handsMounted": true,
+      "handsLight": {
+        "visible": true,
+        "color": "ff9838",
+        "intensity": 17.42,
+        "distance": 11.5,
+        "decay": 2
+      },
+      "toneMappingExposure": 1,
+      "emissiveHex": 0,
+      "emissiveIntensity": 0,
+      "uniformsPresent": {
+        "uR33": true,
+        "uR34": true,
+        "uR35": true,
+        "uR36": true,
+        "uR37": true
+      }
+    }
+  },
+  "trace": [
+    {
+      "label": "walk_far",
+      "f": 10,
+      "t": 0.5,
+      "customCameraIsNull": true,
+      "walker": [
+        0,
+        -1.85,
+        -90.215
+      ],
+      "yawDeg": 0,
+      "pitchDeg": -5.7,
+      "scPos": [
+        0.082,
+        -2.802,
+        -102.42
+      ],
+      "distM": 12.21,
+      "action": "emerge"
+    },
+    {
+      "label": "face_away",
+      "f": 25,
+      "t": 1.25,
+      "customCameraIsNull": true,
+      "walker": [
+        0,
+        -1.85,
+        -90.54
+      ],
+      "yawDeg": -10.1,
+      "pitchDeg": -5.7,
+      "scPos": [
+        0.066,
+        -2.791,
+        -101.197
+      ],
+      "distM": 10.66,
+      "action": "emerge"
+    },
+    {
+      "label": "walk_mid",
+      "f": 48,
+      "t": 2.4,
+      "customCameraIsNull": true,
+      "walker": [
+        0,
+        -1.85,
+        -91.515
+      ],
+      "yawDeg": 0,
+      "pitchDeg": -6.8,
+      "scPos": [
+        0.042,
+        -2.764,
+        -99.3
+      ],
+      "distM": 7.79,
+      "action": "emerge"
+    },
+    {
+      "label": "close_hiss",
+      "f": 88,
+      "t": 4.4,
+      "customCameraIsNull": true,
+      "walker": [
+        0,
+        -1.85,
+        -93.14
+      ],
+      "yawDeg": 0,
+      "pitchDeg": -10.2,
+      "scPos": [
+        0.021,
+        -2.77,
+        -98.4
+      ],
+      "distM": 5.26,
+      "action": "hiss"
+    },
+    {
+      "label": "close_strike",
+      "f": 114,
+      "t": 5.7,
+      "customCameraIsNull": true,
+      "walker": [
+        0,
+        -1.85,
+        -93.14
+      ],
+      "yawDeg": 0,
+      "pitchDeg": -12.6,
+      "scPos": [
+        0.021,
+        -2.727,
+        -98.4
+      ],
+      "distM": 5.26,
+      "action": "strike"
+    }
+  ],
+  "consoleErrors": []
+}

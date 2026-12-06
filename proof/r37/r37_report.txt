@@ -1,0 +1,127 @@
+ROUND 37 — CAMERA/EVENT PROVENANCE AUDIT & ISOLATED HEAD/SNOUT GOLD-ORANGE DIAGNOSIS + FIX
+==========================================================================================
+Date: 2026-12-06 UTC
+Worker: Scorpion look-dev continuation (reused machine & branch worktrees; R34, R35, R36 preserved untouched)
+Code branch:  agent/scorpion-r37-head (commit 76e37a4955aa0a7c7164e437374a3b2c533cd0e2)
+Proof branch: agent/scorpion-look-proof-r37 (files under proof/r37/)
+Preserved immutable branches (untouched):
+  - agent/scorpion-r36-encounter    @ 1aa92da06d371f90cdae0cf63ae10df25a7a2e22
+  - agent/scorpion-look-proof-r36   @ 4cca4bf6957666d6597f53b58a1f10783f7542ad
+  - agent/scorpion-r35-expedition   @ b15b9af3b4ed510d4593785b84c5af50b76c815a
+  - agent/scorpion-look-proof-r35   @ 2d427e84ce292bbdb6dbebb99e34a508c57b009f
+  - origin/main                     (never pushed; no deployment, no paid calls, no sound, no bpy merge)
+
+1. REVERIFIED APPROVED REFERENCE HASHES (UNMODIFIED)
+----------------------------------------------------
+- S09.png:        35ce112a9b18133522676bb019fbb0b5c35d3315cee56292dfd475fe860f63e8 (MATCH config/showcase.json)
+- T-G.png:        0f91eebd1471e84656bb673eaafd8ef3d538ef0de403ae964d79b646660d281f (MATCH config/showcase.json)
+- T-H.png:        12fc138c7d55be2b0675108db92aeb9316b1b85df7bbbcc9041ee81e658550c5 (MATCH config/showcase.json)
+- kit/04-LOOK.md: 5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d (MATCH saved look-note hash)
+
+2. CAMERA TRANSFORMS & EVENT PROVENANCE AUDIT (R36 vs CODEBASE)
+---------------------------------------------------------------
+Four distinct camera/event paths were audited directly in src/core/engine.ts, src/capture/interface.ts,
+src/capture/filmShots.ts, src/walk/live-step.ts, and out/work/scorpion_r36/eval_r36_encounter.mjs:
+
+  A. Real free player's ordinary approach (USED IN R37):
+     - Code path: src/core/engine.ts `placeBlockoutCamera()` (lines 1831-1835) when `customCamera === null`
+       and `readingTestCamera === null`: reads ONLY `walkSim.state.walker` (`position = [w.x, w.eyeY, w.z]`,
+       `rotation = [w.pitch, w.yaw, 0]` YXZ, `vfov = verticalFovFromHorizontal(70, 16/9) = 42.98 deg`),
+       stepped by `stepBlockoutLive(input, ticks)` (`src/walk/live-step.ts`).
+     - Free player walks down the ordinary 6-torch Gallery aisle (`[0, 2, 4, 9, 11, 13]`) from `z = -89.5`
+       to `z = -93.14` at native walking speed, glances away (`yaw = -10.1 deg` toward the right king statue
+       & wall torch at `f=25`, `dist = 10.66 m`) and turns back into the emerging scorpion encounter.
+     - Mounted explorer hands & Hero Torch (`#ff9838`, intensity `17.42`, distance `11.5`, decay `2.0`),
+       `toneMappingExposure = 1.0`, `emissive = 0`, 0 console errors.
+
+  B. Scripted camera placed at player height (WHAT R36 `player_eye` ACTUALLY WAS):
+     - R36 `eval_r36_encounter.mjs` teleported `walkSim.state.walker` to `[0, -3.5, -96.0]` and called
+       `dte.setCamera([camX, camY, camZ], [scPos.x, -2.28, scPos.z], 43.0)` with synthetic sine breathing
+       locked onto `scPos`. That was a normal 6-torch event with a scripted camera placed at player height
+       (an event check, NOT a real free player who walks in and can face away).
+
+  C. S09 reference camera (`src/capture/filmShots.ts` `S09` / `scorpionFitCamera()`):
+     - Exact transform: `startPos = [0, -1.85, -86.5] -> endPos = [0, -1.85, -88.5]`,
+       `lookAt = [0, -2.25, -96.0]`, `vfovDeg = 52.0`, unmounted (`handsMounted = false`, `carriedTorchActive = false`).
+     - R36 `film_eye_s09` used this exact S09 reference camera path over the 6-torch encounter.
+     - R37 also captures `still_s09ref_hiss_{ctrl,r37}.png` at `t = 1` (`[0, -1.85, -88.5]`) at the exact hiss tick.
+
+  D. Actual production film camera / Phase 6 film runner:
+     - NOT BUILT YET in this repository. `src/capture/interface.ts` lines 62-63 explicitly return:
+       `film(): { built: false, frames: 0, fps: 24, shots: [], note: 'the film runner is not built yet (Phase 6); there are no shots' }`.
+     - No duplicate renderer or second walk was created; R37 uses the existing capture pipeline (`?mode=capture&scene=blockout`).
+
+3. VISUAL DIAGNOSIS: WHY THE HEAD/NOSE LOOKED GOLD-ORANGE CLOSE TO THE CAMERA
+-----------------------------------------------------------------------------
+Comparing the untreated head/snout and collar at native speed against approved references S09, T-G, and T-H:
+- In S09, T-G, and T-H, the anterior head, brow, nose/snout, and chelicera jaws are JET-BLACK OBSIDIAN CHITIN.
+  Warm orange-gold in S09 and T-G is ONLY a crisp directional firelight specular reflection on flame-facing
+  lateral flanks/bevels (e.g., left flank of T-G, left shoulder of S09) — NEVER painted-on orange on the nose
+  or fangs, and NEVER a blown-out circular gold-orange hotspot in the center of the snout.
+- In our untreated runtime (`src/creatures/scorpionLoader.ts`), TWO specific material defects caused the
+  gold-orange nose and copper fangs close to the camera:
+    1. PAINTED-ON WARM ORANGE/BROWN DIFFUSE:
+       - `r33Mouth` (line 988) literally painted warm copper-orange (`vec3(0.125, 0.078, 0.048)`, R:B = 2.6:1)
+         onto the chelicera jaws, turning both fangs into bright copper cones.
+       - `r33Forehead` (`smooth(0.52, 0.92, vz) * smooth(0.06, 0.24, vy)`) dropped out on the lower nose/snout
+         rim (`vy < 0.24`), exposing raw warm brown `scorpion_albedo.png` + `scorpDorsalTint = vec3(0.165, 0.128, 0.092)`.
+       - `scorpBrowTint` (`vec3(0.118, 0.088, 0.064)`) and `r34Brow` (`vec3(0.115, 0.104, 0.092)`) added warm
+         tan/amber directly into the brow diffuse.
+    2. HEAD-ON HERO TORCH SPECULAR BLOWOUT ON AN OVER-SMOOTHED NOSE DOME:
+       - `r33NormSoft = 0.42` smoothed the baked normal map on the snout into a convex mirror, while
+         `roughness = 0.19..0.27` + `clearcoat = 0.42..0.68` (`clearcoatRoughness = 0.16..0.28`) + `specularIntensity = 0.90`
+         turned the close-range carried Hero Torch into a bright circular gold-orange spotlight blob dead-center
+         on the nose/snout during hiss and strike.
+
+4. ONE ISOLATED MATERIAL CHANGE ON HEAD/SNOUT (`uR37HeadSnout`, ORIGINAL REAR FINISH FIRST)
+-------------------------------------------------------------------------------------------
+- Implementation (`src/creatures/scorpionLoader.ts`, commit `76e37a4955aa0a7c7164e437374a3b2c533cd0e2`):
+  Reversible single uniform `uR37HeadSnout` (`0.0` = exact R36/R34C control, `1.0` = R37 head/snout fix),
+  isolated via `aScorpHeadSnout` (`x = snoutFrontW`: carapace `z >= 0.72, y >= -0.24, |x| <= 1.18`;
+  `y = jawW`: chelicera jaws only). Zero bleed to eyes, collar seam, rear shell, pincers, legs, or tail;
+  exact face/pincer silhouette preserved; zero changes to lights, exposure, hands, timing, or camera.
+- Tested SEPARATELY from the R35/R36 rear-shell trial, with the ORIGINAL REAR FINISH FIRST
+  (`uR35RearPlate = 0.0, uR36RearBreakup = 0.0`) for all primary before/after stills and the 6.0 s clip.
+  One additional sanity still (`still_free_close_hiss_r37_plus_r36.png`) confirms R36 + R37 coexist cleanly.
+- What `uR37HeadSnout` does:
+    1. Replaces painted copper-orange jaw diffuse and warm-brown lower-snout/brow diffuse with true neutral
+       dark obsidian (`vec3(0.007, 0.008, 0.010)`..`vec3(0.015, 0.015, 0.018)`, subtle neutral ridge `0.036`).
+    2. Raises snout/jaw roughness to broken satin-matte obsidian (`0.36..0.54` snout, `0.28..0.42` jaws),
+       keeps normal-map micro-relief (`r33NormSoft` reduced from `0.42` to `0.14`), and damps front-facing
+       clearcoat (`-72%`, `clearcoatRoughness -> 0.42`) & head-on `specularColor` (`-46%`) while leaving
+       lateral flame-facing reflections intact.
+- Tests: `npx tsc --noEmit` (0 errors), `npx vitest run src/creatures/` (11/11 passed).
+
+5. VISIBILITY AT WALKING DISTANCE & QUANTITATIVE MEASUREMENTS (ORIGINAL REAR FINISH)
+------------------------------------------------------------------------------------
+Measured between `ctrl (uR35=0, uR36=0, uR37=0)` and `r37 (uR35=0, uR36=0, uR37=1)` at 1280x720:
+- `free_walk_far`  (`12.21 m`, `f=10`, `yaw=0 deg`):   13,079 px, maxDiff=150, meanRGB [50.0,38.5,29.3] -> [30.9,23.3,16.6]
+- `free_face_away` (`10.66 m`, `f=25`, `yaw=-10.1 deg`): 18,651 px, maxDiff=150, meanRGB [50.7,38.2,28.6] -> [31.1,22.9,16.1]
+- `free_walk_mid`  (`7.79 m`,  `f=48`, `yaw=0 deg`):   37,249 px, maxDiff=150, meanRGB [55.2,39.4,28.1] -> [33.9,23.6,15.9]
+- `free_close_hiss`(`5.26 m`,  `f=88`, `yaw=0 deg`):   93,140 px, maxDiff=156, meanRGB [54.5,34.6,21.1] -> [37.8,23.0,12.8]
+- `free_close_strike`(`5.26 m`,`f=114`,`yaw=0 deg`):   94,273 px, maxDiff=147, meanRGB [65.2,44.5,30.0] -> [41.5,27.4,17.8]
+- `s09ref_hiss`    (`S09 ref`, `z=-88.5`):             13,090 px, maxDiff=158, meanRGB [46.7,33.9,23.6] -> [30.7,21.6,13.8]
+
+Honest visual verdict:
+- Close encounter (`5.26 m`, hiss & strike): VERY CLEARLY VISIBLE — removes the glaring circular gold-orange
+  nose hotspot, the glowing orange lower-nose lip smear, and the copper-orange fangs, leaving dark obsidian
+  chitin with restrained warm lateral flank reflections.
+- Walking distance (`7.79 m`, `free_walk_mid`): CLEARLY VISIBLE — the bright orange-gold nose/fang patch
+  on the left is noticeably removed on the right.
+- Far walking / glancing away (`10.66-12.21 m`) and `S09` reference camera (`z = -88.5`): SUBTLE but
+  visible on close inspection (darkens the small warm nose spot/cheek highlight without altering the silhouette
+  or surrounding scene).
+
+6. PROOF FILES ON agent/scorpion-look-proof-r37 (under proof/r37/, see MANIFEST.txt for exact bytes & sha256)
+-------------------------------------------------------------------------------------------------------------
+- Report & manifest: `r37_report.txt`, `MANIFEST.txt`, `r37_capture.json`, `r37_pixel_metrics.json`
+- Unmarked before/after SBS views (LEFT=ctrl_orig_rear, RIGHT=r37_head_orig_rear, 1280x360):
+    `sbs_free_walk_far_ctrl_vs_r37.png`, `sbs_free_face_away_ctrl_vs_r37.png`,
+    `sbs_free_walk_mid_ctrl_vs_r37.png`, `sbs_free_close_hiss_ctrl_vs_r37.png`,
+    `sbs_free_close_strike_ctrl_vs_r37.png`, `sbs_s09ref_hiss_ctrl_vs_r37.png`
+- Preserved full-size 1280x720 unmarked originals (every original kept, including far/subtle views):
+    `still_free_walk_far_{ctrl,r37}.png`, `still_free_face_away_{ctrl,r37}.png`,
+    `still_free_walk_mid_{ctrl,r37}.png`, `still_free_close_hiss_{ctrl,r37,r37_plus_r36}.png`,
+    `still_free_close_strike_{ctrl,r37}.png`, `still_s09ref_hiss_{ctrl,r37}.png`
+- Short silent native-speed clip (6.0 s, 20 fps, 1280x360, video-only H.264):
+    `r37_free_player_ctrl_vs_r37_head_orig_rear.mp4`
