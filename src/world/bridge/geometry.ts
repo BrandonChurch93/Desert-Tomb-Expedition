@@ -313,11 +313,58 @@ function buildSingleBladeGeometry(
     matrix: makeTransform(0, topY + 0.045, 0),
   });
 
+  // True beveled semicircular sun-hub half-disc boss tucked flush under the straight top spine bar
+  // (spine bar #1 underside is topY - 0.0425; boss top bevel ends at topY - 0.028, well below the
+  // spine top at topY + 0.0725 so nothing ever protrudes above the spine bar as a central notch).
+  const buildSunHalfDiscBoss = (): THREE.BufferGeometry => {
+    const rBoss = 0.206;
+    const bossShape = new THREE.Shape();
+    bossShape.moveTo(-rBoss, 0);
+    bossShape.lineTo(rBoss, 0);
+    const segs = 12;
+    for (let i = 1; i <= segs; i++) {
+      const a = (i / segs) * Math.PI;
+      bossShape.lineTo(Math.cos(a) * rBoss, -Math.sin(a) * rBoss);
+    }
+    bossShape.closePath();
+
+    const bossGeo = new THREE.ExtrudeGeometry(bossShape, {
+      depth: 0.022,
+      bevelEnabled: true,
+      bevelThickness: 0.015,
+      bevelSize: 0.014,
+      bevelSegments: 1,
+      curveSegments: segs,
+    });
+    bossGeo.translate(0, 0, -0.011);
+
+    // Map planar (x, y) smoothly across bladeBronze's worked isSunHub half-disc (rad < 0.24, dy >= 0)
+    const bPos = bossGeo.getAttribute('position');
+    const bUv = bossGeo.getAttribute('uv');
+    if (bPos && bUv) {
+      const rMax = rBoss + 0.014;
+      for (let i = 0; i < bPos.count; i++) {
+        let nx = bPos.getX(i) / rMax;
+        let ny = Math.max(0, -bPos.getY(i) / rMax);
+        const r = Math.hypot(nx, ny);
+        if (r > 1) {
+          nx /= r;
+          ny /= r;
+        }
+        const u = 0.5 + (nx * 0.222) / 1.75;
+        const vTex = 0.06 + (0.008 + ny * 0.214) / 1.05;
+        bUv.setXY(i, u, 1 - vTex);
+      }
+      bUv.needsUpdate = true;
+    }
+    return bossGeo;
+  };
+
   // Raised central sunburst half-disc boss & 13 sculpted radial bronze relief rays on both faces
   for (const face of [-1, 1]) {
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.19, 0.22, 0.052, 12),
-      matrix: makeTransform(0, topY - 0.10, face * (thick * 0.44), Math.PI * 0.5, 0, 0),
+      geometry: buildSunHalfDiscBoss(),
+      matrix: makeTransform(0, topY - 0.042, face * (thick * 0.44)),
     });
 
     const ribCount = 13;
