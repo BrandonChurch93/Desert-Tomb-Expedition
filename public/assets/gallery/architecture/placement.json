@@ -1,1334 +1,1334 @@
 {
-  "what": "Every placing of the hall of Area 7 (made by build_hall.py from world/layout.json). lightmapRect: x, y, w, h of the placing in the sheet of baked light, v up.",
-  "lightmapScaleUnitsPerM": 0.014744,
-  "parts": {
-    "pillar": {
-      "glb": "pillar.glb",
-      "triangles": 4980,
-      "maps": [
-        1024,
-        2048
-      ],
-      "wrap": false,
-      "mapsOf": "pillar",
-      "lightmapChartM": [
-        3.142,
-        6.132
-      ],
-      "alpha": false
-    },
-    "plinth": {
-      "glb": "plinth.glb",
-      "triangles": 848,
-      "maps": [
-        1024,
-        1024
-      ],
-      "wrap": false,
-      "mapsOf": "plinth",
-      "lightmapChartM": [
-        2.9,
-        2.9
-      ],
-      "alpha": false
-    },
-    "plinth_broken": {
-      "glb": "plinth_broken.glb",
-      "triangles": 2020,
-      "maps": [
-        1024,
-        1024
-      ],
-      "wrap": false,
-      "mapsOf": "plinth",
-      "lightmapChartM": [
-        4.7,
-        4.7
-      ],
-      "alpha": false
-    },
-    "torch": {
-      "glb": "torch.glb",
-      "triangles": 584,
-      "maps": [
-        512,
-        512
-      ],
-      "wrap": false,
-      "mapsOf": "torch",
-      "lightmapChartM": [
-        1.2,
-        1.2
-      ],
-      "alpha": false
-    },
-    "wall_side": {
-      "glb": "wall_side.glb",
-      "triangles": 2,
-      "maps": [
-        1024,
-        2048
-      ],
-      "wrap": true,
-      "mapsOf": "wall_side",
-      "lightmapChartM": [
-        34.3,
-        5.5
-      ],
-      "alpha": false
-    },
-    "floor": {
-      "glb": "floor.glb",
-      "triangles": 20160,
-      "maps": [
-        2048,
-        1024
-      ],
-      "wrap": true,
-      "mapsOf": "floor",
-      "lightmapChartM": [
-        34.3,
-        8.8
-      ],
-      "alpha": false
-    },
-    "ceiling": {
-      "glb": "ceiling.glb",
-      "triangles": 2,
-      "maps": [
-        1024,
-        1024
-      ],
-      "wrap": true,
-      "mapsOf": "ceiling",
-      "lightmapChartM": [
-        34.3,
-        4.0
-      ],
-      "alpha": false
-    },
-    "ceiling_crack": {
-      "glb": "ceiling_crack.glb",
-      "triangles": 28,
-      "maps": [
-        64,
-        64
-      ],
-      "wrap": false,
-      "mapsOf": "ceiling_crack",
-      "lightmapChartM": [
-        11.5,
-        0.4
-      ],
-      "alpha": false
-    },
-    "beam": {
-      "glb": "beam.glb",
-      "triangles": 120,
-      "maps": [
-        1024,
-        1024
-      ],
-      "wrap": true,
-      "mapsOf": "beam",
-      "lightmapChartM": [
-        34.3,
-        3.5
-      ],
-      "alpha": false
-    },
-    "end_wall": {
-      "glb": "end_wall.glb",
-      "triangles": 14,
-      "maps": [
-        1024,
-        768
-      ],
-      "wrap": false,
-      "mapsOf": "end_wall",
-      "lightmapChartM": [
-        8.8,
-        6.5
-      ],
-      "alpha": false
-    },
-    "torch_holder": {
-      "glb": "torch_holder.glb",
-      "triangles": 290,
-      "maps": [
-        256,
-        256
-      ],
-      "wrap": false,
-      "mapsOf": "torch_holder",
-      "lightmapChartM": [
-        0.7,
-        0.7
-      ],
-      "alpha": false
-    },
-    "sand": {
-      "glb": "sand.glb",
-      "triangles": 25840,
-      "maps": [
-        1024,
-        1024
-      ],
-      "wrap": true,
-      "mapsOf": "sand",
-      "lightmapChartM": [
-        4.4,
-        34.3
-      ],
-      "alpha": false
-    },
-    "cobweb": {
-      "glb": "cobweb.glb",
-      "triangles": 96,
-      "maps": [
-        1024,
-        512
-      ],
-      "wrap": false,
-      "mapsOf": "cobweb",
-      "lightmapChartM": null,
-      "alpha": true
-    }
+ "what": "Every placing of the hall of Area 7 (made by build_hall.py from world/layout.json). lightmapRect: x, y, w, h of the placing in the sheet of baked light, v up.",
+ "lightmapScaleUnitsPerM": 0.014744,
+ "parts": {
+  "pillar": {
+   "glb": "pillar.glb",
+   "triangles": 3040,
+   "maps": [
+    1024,
+    2048
+   ],
+   "wrap": false,
+   "mapsOf": "pillar",
+   "lightmapChartM": [
+    3.142,
+    6.132
+   ],
+   "alpha": false
   },
-  "placements": [
-    {
-      "id": "Painted gilded pillar, left 1",
-      "part": "pillar",
-      "position": [
-        -3.95,
-        -3.5,
-        -73.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.714354,
-        0.002,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, left 2",
-      "part": "pillar",
-      "position": [
-        -3.95,
-        -3.5,
-        -77.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.764675,
-        0.002,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, left 3",
-      "part": "pillar",
-      "position": [
-        -3.95,
-        -3.5,
-        -80.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.814995,
-        0.002,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, left 4",
-      "part": "pillar",
-      "position": [
-        -3.95,
-        -3.5,
-        -84.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.865316,
-        0.002,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, left 5",
-      "part": "pillar",
-      "position": [
-        -3.95,
-        -3.5,
-        -87.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.915636,
-        0.002,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, left 6",
-      "part": "pillar",
-      "position": [
-        -3.95,
-        -3.5,
-        -91.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.002,
-        0.511729,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, left 7",
-      "part": "pillar",
-      "position": [
-        -3.95,
-        -3.5,
-        -94.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.052321,
-        0.511729,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, left 8",
-      "part": "pillar",
-      "position": [
-        -3.95,
-        -3.5,
-        -98.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.102641,
-        0.511729,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, left 9",
-      "part": "pillar",
-      "position": [
-        -3.95,
-        -3.5,
-        -101.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.152962,
-        0.511729,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, right 1",
-      "part": "pillar",
-      "position": [
-        3.95,
-        -3.5,
-        -73.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.203282,
-        0.511729,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, right 2",
-      "part": "pillar",
-      "position": [
-        3.95,
-        -3.5,
-        -77.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.253603,
-        0.511729,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, right 3",
-      "part": "pillar",
-      "position": [
-        3.95,
-        -3.5,
-        -80.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.303923,
-        0.511729,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, right 4",
-      "part": "pillar",
-      "position": [
-        3.95,
-        -3.5,
-        -84.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.354244,
-        0.511729,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, right 5",
-      "part": "pillar",
-      "position": [
-        3.95,
-        -3.5,
-        -87.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.404565,
-        0.511729,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, right 6",
-      "part": "pillar",
-      "position": [
-        3.95,
-        -3.5,
-        -91.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.454885,
-        0.511729,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, right 7",
-      "part": "pillar",
-      "position": [
-        3.95,
-        -3.5,
-        -94.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.505206,
-        0.511729,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, right 8",
-      "part": "pillar",
-      "position": [
-        3.95,
-        -3.5,
-        -98.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.555526,
-        0.511729,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Painted gilded pillar, right 9",
-      "part": "pillar",
-      "position": [
-        3.95,
-        -3.5,
-        -101.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.605847,
-        0.511729,
-        0.046321,
-        0.090407
-      ]
-    },
-    {
-      "id": "Plinth, left 1",
-      "part": "plinth",
-      "position": [
-        -3.45,
-        -3.15,
-        -75.4
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.511729,
-        0.894906,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, left 2",
-      "part": "plinth",
-      "position": [
-        -3.45,
-        -3.15,
-        -78.9
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.558488,
-        0.894906,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, left 3",
-      "part": "plinth_broken",
-      "position": [
-        -3.45,
-        -3.15,
-        -82.4
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.511729,
-        0.69123,
-        0.069298,
-        0.069298
-      ]
-    },
-    {
-      "id": "Plinth, left 4",
-      "part": "plinth",
-      "position": [
-        -3.45,
-        -3.15,
-        -85.9
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.605246,
-        0.894906,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, left 5",
-      "part": "plinth",
-      "position": [
-        -3.45,
-        -3.15,
-        -89.4
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.652005,
-        0.894906,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, left 6",
-      "part": "plinth",
-      "position": [
-        -3.45,
-        -3.15,
-        -92.9
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.698763,
-        0.894906,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, left 7",
-      "part": "plinth",
-      "position": [
-        -3.45,
-        -3.15,
-        -96.4
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.745522,
-        0.894906,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, left 8",
-      "part": "plinth",
-      "position": [
-        -3.45,
-        -3.15,
-        -99.9
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.79228,
-        0.894906,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, right 1",
-      "part": "plinth",
-      "position": [
-        3.45,
-        -3.15,
-        -75.4
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.839039,
-        0.894906,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, right 2",
-      "part": "plinth",
-      "position": [
-        3.45,
-        -3.15,
-        -78.9
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.885797,
-        0.894906,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, right 3",
-      "part": "plinth",
-      "position": [
-        3.45,
-        -3.15,
-        -82.4
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.932556,
-        0.894906,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, right 4",
-      "part": "plinth",
-      "position": [
-        3.45,
-        -3.15,
-        -85.9
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.002,
-        0.950511,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, right 5",
-      "part": "plinth",
-      "position": [
-        3.45,
-        -3.15,
-        -89.4
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.048758,
-        0.950511,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, right 6",
-      "part": "plinth",
-      "position": [
-        3.45,
-        -3.15,
-        -92.9
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.095517,
-        0.950511,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, right 7",
-      "part": "plinth",
-      "position": [
-        3.45,
-        -3.15,
-        -96.4
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.142275,
-        0.950511,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Plinth, right 8",
-      "part": "plinth",
-      "position": [
-        3.45,
-        -3.15,
-        -99.9
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.189034,
-        0.950511,
-        0.042758,
-        0.042758
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, left 2",
-      "part": "torch",
-      "position": [
-        -3.4,
-        -1.5,
-        -77.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.235792,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, left 3",
-      "part": "torch",
-      "position": [
-        -3.4,
-        -1.5,
-        -80.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.257485,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, left 4",
-      "part": "torch",
-      "position": [
-        -3.4,
-        -1.5,
-        -84.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.279179,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, left 5",
-      "part": "torch",
-      "position": [
-        -3.4,
-        -1.5,
-        -87.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.300872,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, left 6",
-      "part": "torch",
-      "position": [
-        -3.4,
-        -1.5,
-        -91.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.322565,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, left 7",
-      "part": "torch",
-      "position": [
-        -3.4,
-        -1.5,
-        -94.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.344258,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, left 8",
-      "part": "torch",
-      "position": [
-        -3.4,
-        -1.5,
-        -98.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.365951,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, left 9",
-      "part": "torch",
-      "position": [
-        -3.4,
-        -1.5,
-        -101.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.387644,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, right 2",
-      "part": "torch",
-      "position": [
-        3.4,
-        -1.5,
-        -77.35
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.409338,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, right 3",
-      "part": "torch",
-      "position": [
-        3.4,
-        -1.5,
-        -80.85
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.431031,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, right 4",
-      "part": "torch",
-      "position": [
-        3.4,
-        -1.5,
-        -84.35
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.452724,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, right 5",
-      "part": "torch",
-      "position": [
-        3.4,
-        -1.5,
-        -87.85
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.474417,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, right 6",
-      "part": "torch",
-      "position": [
-        3.4,
-        -1.5,
-        -91.35
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.49611,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, right 7",
-      "part": "torch",
-      "position": [
-        3.4,
-        -1.5,
-        -94.85
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.517803,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, right 8",
-      "part": "torch",
-      "position": [
-        3.4,
-        -1.5,
-        -98.35
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.539497,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Wall torch on pillar, right 9",
-      "part": "torch",
-      "position": [
-        3.4,
-        -1.5,
-        -101.85
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.56119,
-        0.950511,
-        0.017693,
-        0.017693
-      ]
-    },
-    {
-      "id": "Gallery left wall",
-      "part": "wall_side",
-      "position": [
-        -4.4,
-        -3.5,
-        -87.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.002,
-        0.606136,
-        0.505729,
-        0.081094
-      ]
-    },
-    {
-      "id": "Gallery right wall",
-      "part": "wall_side",
-      "position": [
-        4.4,
-        -3.5,
-        -87.35
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.002,
-        0.69123,
-        0.505729,
-        0.081094
-      ],
-      "uvOffset": [
-        0.285714,
-        0.0
-      ]
-    },
-    {
-      "id": "Gallery floor",
-      "part": "floor",
-      "position": [
-        0,
-        -3.5,
-        -87.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.070875,
-        0.002,
-        0.505729,
-        0.12975
-      ]
-    },
-    {
-      "id": "Star ceiling between the beams",
-      "part": "ceiling",
-      "position": [
-        0,
-        3.0,
-        -87.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.002,
-        0.776324,
-        0.505729,
-        0.058977
-      ]
-    },
-    {
-      "id": "The long crack in the star ceiling",
-      "part": "ceiling_crack",
-      "position": [
-        0,
-        3.0,
-        -87.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.597204,
-        0.950511,
-        0.169559,
-        0.005898
-      ]
-    },
-    {
-      "id": "Beam along the left side",
-      "part": "beam",
-      "position": [
-        -3.2,
-        2.0,
-        -87.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.002,
-        0.839301,
-        0.505729,
-        0.051605
-      ]
-    },
-    {
-      "id": "Beam along the right side",
-      "part": "beam",
-      "position": [
-        3.2,
-        2.0,
-        -87.35
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.002,
-        0.894906,
-        0.505729,
-        0.051605
-      ]
-    },
-    {
-      "id": "Gallery end wall round the doorway to the burial chamber",
-      "part": "end_wall",
-      "position": [
-        0,
-        -3.5,
-        -104.5
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.580604,
-        0.002,
-        0.12975,
-        0.095838
-      ]
-    },
-    {
-      "id": "Iron wall holder for the walker's torch, gallery, left wall by the key-room door",
-      "part": "torch_holder",
-      "position": [
-        -4.4,
-        -2.15,
-        -72.0
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.582883,
-        0.950511,
-        0.010321,
-        0.010321
-      ]
-    },
-    {
-      "id": "Sand in drifts along both sides and the cone under the crack",
-      "part": "sand",
-      "position": [
-        0,
-        -3.5,
-        -87.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.002,
-        0.002,
-        0.064875,
-        0.505729
-      ]
-    },
-    {
-      "id": "Cobwebs at pillar, left 2",
-      "part": "cobweb",
-      "position": [
-        -3.95,
-        -3.5,
-        -77.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.764675,
-        0.002,
-        0.046321,
-        0.090407
-      ],
-      "lightFrom": "pillar"
-    },
-    {
-      "id": "Cobwebs at pillar, left 3",
-      "part": "cobweb",
-      "position": [
-        -3.95,
-        -3.5,
-        -80.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.814995,
-        0.002,
-        0.046321,
-        0.090407
-      ],
-      "lightFrom": "pillar"
-    },
-    {
-      "id": "Cobwebs at pillar, left 4",
-      "part": "cobweb",
-      "position": [
-        -3.95,
-        -3.5,
-        -84.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.865316,
-        0.002,
-        0.046321,
-        0.090407
-      ],
-      "lightFrom": "pillar"
-    },
-    {
-      "id": "Cobwebs at pillar, left 6",
-      "part": "cobweb",
-      "position": [
-        -3.95,
-        -3.5,
-        -91.35
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.002,
-        0.511729,
-        0.046321,
-        0.090407
-      ],
-      "lightFrom": "pillar"
-    },
-    {
-      "id": "Cobwebs at pillar, left 7",
-      "part": "cobweb",
-      "position": [
-        -3.95,
-        -3.5,
-        -94.85
-      ],
-      "turnYDeg": 0,
-      "lightmapRect": [
-        0.052321,
-        0.511729,
-        0.046321,
-        0.090407
-      ],
-      "lightFrom": "pillar"
-    },
-    {
-      "id": "Cobwebs at pillar, right 2",
-      "part": "cobweb",
-      "position": [
-        3.95,
-        -3.5,
-        -77.35
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.253603,
-        0.511729,
-        0.046321,
-        0.090407
-      ],
-      "lightFrom": "pillar"
-    },
-    {
-      "id": "Cobwebs at pillar, right 3",
-      "part": "cobweb",
-      "position": [
-        3.95,
-        -3.5,
-        -80.85
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.303923,
-        0.511729,
-        0.046321,
-        0.090407
-      ],
-      "lightFrom": "pillar"
-    },
-    {
-      "id": "Cobwebs at pillar, right 5",
-      "part": "cobweb",
-      "position": [
-        3.95,
-        -3.5,
-        -87.85
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.404565,
-        0.511729,
-        0.046321,
-        0.090407
-      ],
-      "lightFrom": "pillar"
-    },
-    {
-      "id": "Cobwebs at pillar, right 6",
-      "part": "cobweb",
-      "position": [
-        3.95,
-        -3.5,
-        -91.35
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.454885,
-        0.511729,
-        0.046321,
-        0.090407
-      ],
-      "lightFrom": "pillar"
-    },
-    {
-      "id": "Cobwebs at pillar, right 8",
-      "part": "cobweb",
-      "position": [
-        3.95,
-        -3.5,
-        -98.35
-      ],
-      "turnYDeg": 180,
-      "lightmapRect": [
-        0.555526,
-        0.511729,
-        0.046321,
-        0.090407
-      ],
-      "lightFrom": "pillar"
-    }
-  ]
+  "plinth": {
+   "glb": "plinth.glb",
+   "triangles": 30,
+   "maps": [
+    1024,
+    1024
+   ],
+   "wrap": false,
+   "mapsOf": "plinth",
+   "lightmapChartM": [
+    2.9,
+    2.9
+   ],
+   "alpha": false
+  },
+  "plinth_broken": {
+   "glb": "plinth_broken.glb",
+   "triangles": 2020,
+   "maps": [
+    1024,
+    1024
+   ],
+   "wrap": false,
+   "mapsOf": "plinth",
+   "lightmapChartM": [
+    4.7,
+    4.7
+   ],
+   "alpha": false
+  },
+  "torch": {
+   "glb": "torch.glb",
+   "triangles": 584,
+   "maps": [
+    512,
+    512
+   ],
+   "wrap": false,
+   "mapsOf": "torch",
+   "lightmapChartM": [
+    1.2,
+    1.2
+   ],
+   "alpha": false
+  },
+  "wall_side": {
+   "glb": "wall_side.glb",
+   "triangles": 2,
+   "maps": [
+    1024,
+    2048
+   ],
+   "wrap": true,
+   "mapsOf": "wall_side",
+   "lightmapChartM": [
+    34.3,
+    5.5
+   ],
+   "alpha": false
+  },
+  "floor": {
+   "glb": "floor.glb",
+   "triangles": 2,
+   "maps": [
+    2048,
+    1024
+   ],
+   "wrap": true,
+   "mapsOf": "floor",
+   "lightmapChartM": [
+    34.3,
+    8.8
+   ],
+   "alpha": false
+  },
+  "ceiling": {
+   "glb": "ceiling.glb",
+   "triangles": 2,
+   "maps": [
+    1024,
+    1024
+   ],
+   "wrap": true,
+   "mapsOf": "ceiling",
+   "lightmapChartM": [
+    34.3,
+    4.0
+   ],
+   "alpha": false
+  },
+  "ceiling_crack": {
+   "glb": "ceiling_crack.glb",
+   "triangles": 28,
+   "maps": [
+    64,
+    64
+   ],
+   "wrap": false,
+   "mapsOf": "ceiling_crack",
+   "lightmapChartM": [
+    11.5,
+    0.4
+   ],
+   "alpha": false
+  },
+  "beam": {
+   "glb": "beam.glb",
+   "triangles": 8708,
+   "maps": [
+    1024,
+    1024
+   ],
+   "wrap": true,
+   "mapsOf": "beam",
+   "lightmapChartM": [
+    34.3,
+    3.5
+   ],
+   "alpha": false
+  },
+  "end_wall": {
+   "glb": "end_wall.glb",
+   "triangles": 14,
+   "maps": [
+    1024,
+    768
+   ],
+   "wrap": false,
+   "mapsOf": "end_wall",
+   "lightmapChartM": [
+    8.8,
+    6.5
+   ],
+   "alpha": false
+  },
+  "torch_holder": {
+   "glb": "torch_holder.glb",
+   "triangles": 290,
+   "maps": [
+    256,
+    256
+   ],
+   "wrap": false,
+   "mapsOf": "torch_holder",
+   "lightmapChartM": [
+    0.7,
+    0.7
+   ],
+   "alpha": false
+  },
+  "sand": {
+   "glb": "sand.glb",
+   "triangles": 1722,
+   "maps": [
+    1024,
+    1024
+   ],
+   "wrap": true,
+   "mapsOf": "sand",
+   "lightmapChartM": [
+    4.4,
+    34.3
+   ],
+   "alpha": false
+  },
+  "cobweb": {
+   "glb": "cobweb.glb",
+   "triangles": 96,
+   "maps": [
+    1024,
+    512
+   ],
+   "wrap": false,
+   "mapsOf": "cobweb",
+   "lightmapChartM": null,
+   "alpha": true
+  }
+ },
+ "placements": [
+  {
+   "id": "Painted gilded pillar, left 1",
+   "part": "pillar",
+   "position": [
+    -3.95,
+    -3.5,
+    -73.85
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.714354,
+    0.002,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, left 2",
+   "part": "pillar",
+   "position": [
+    -3.95,
+    -3.5,
+    -77.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.764675,
+    0.002,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, left 3",
+   "part": "pillar",
+   "position": [
+    -3.95,
+    -3.5,
+    -80.85
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.814995,
+    0.002,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, left 4",
+   "part": "pillar",
+   "position": [
+    -3.95,
+    -3.5,
+    -84.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.865316,
+    0.002,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, left 5",
+   "part": "pillar",
+   "position": [
+    -3.95,
+    -3.5,
+    -87.85
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.915636,
+    0.002,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, left 6",
+   "part": "pillar",
+   "position": [
+    -3.95,
+    -3.5,
+    -91.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.002,
+    0.511729,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, left 7",
+   "part": "pillar",
+   "position": [
+    -3.95,
+    -3.5,
+    -94.85
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.052321,
+    0.511729,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, left 8",
+   "part": "pillar",
+   "position": [
+    -3.95,
+    -3.5,
+    -98.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.102641,
+    0.511729,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, left 9",
+   "part": "pillar",
+   "position": [
+    -3.95,
+    -3.5,
+    -101.85
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.152962,
+    0.511729,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, right 1",
+   "part": "pillar",
+   "position": [
+    3.95,
+    -3.5,
+    -73.85
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.203282,
+    0.511729,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, right 2",
+   "part": "pillar",
+   "position": [
+    3.95,
+    -3.5,
+    -77.35
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.253603,
+    0.511729,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, right 3",
+   "part": "pillar",
+   "position": [
+    3.95,
+    -3.5,
+    -80.85
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.303923,
+    0.511729,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, right 4",
+   "part": "pillar",
+   "position": [
+    3.95,
+    -3.5,
+    -84.35
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.354244,
+    0.511729,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, right 5",
+   "part": "pillar",
+   "position": [
+    3.95,
+    -3.5,
+    -87.85
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.404565,
+    0.511729,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, right 6",
+   "part": "pillar",
+   "position": [
+    3.95,
+    -3.5,
+    -91.35
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.454885,
+    0.511729,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, right 7",
+   "part": "pillar",
+   "position": [
+    3.95,
+    -3.5,
+    -94.85
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.505206,
+    0.511729,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, right 8",
+   "part": "pillar",
+   "position": [
+    3.95,
+    -3.5,
+    -98.35
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.555526,
+    0.511729,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Painted gilded pillar, right 9",
+   "part": "pillar",
+   "position": [
+    3.95,
+    -3.5,
+    -101.85
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.605847,
+    0.511729,
+    0.046321,
+    0.090407
+   ]
+  },
+  {
+   "id": "Plinth, left 1",
+   "part": "plinth",
+   "position": [
+    -3.45,
+    -3.15,
+    -75.4
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.511729,
+    0.894906,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, left 2",
+   "part": "plinth",
+   "position": [
+    -3.45,
+    -3.15,
+    -78.9
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.558488,
+    0.894906,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, left 3",
+   "part": "plinth_broken",
+   "position": [
+    -3.45,
+    -3.15,
+    -82.4
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.511729,
+    0.69123,
+    0.069298,
+    0.069298
+   ]
+  },
+  {
+   "id": "Plinth, left 4",
+   "part": "plinth",
+   "position": [
+    -3.45,
+    -3.15,
+    -85.9
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.605246,
+    0.894906,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, left 5",
+   "part": "plinth",
+   "position": [
+    -3.45,
+    -3.15,
+    -89.4
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.652005,
+    0.894906,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, left 6",
+   "part": "plinth",
+   "position": [
+    -3.45,
+    -3.15,
+    -92.9
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.698763,
+    0.894906,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, left 7",
+   "part": "plinth",
+   "position": [
+    -3.45,
+    -3.15,
+    -96.4
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.745522,
+    0.894906,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, left 8",
+   "part": "plinth",
+   "position": [
+    -3.45,
+    -3.15,
+    -99.9
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.79228,
+    0.894906,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, right 1",
+   "part": "plinth",
+   "position": [
+    3.45,
+    -3.15,
+    -75.4
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.839039,
+    0.894906,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, right 2",
+   "part": "plinth",
+   "position": [
+    3.45,
+    -3.15,
+    -78.9
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.885797,
+    0.894906,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, right 3",
+   "part": "plinth",
+   "position": [
+    3.45,
+    -3.15,
+    -82.4
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.932556,
+    0.894906,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, right 4",
+   "part": "plinth",
+   "position": [
+    3.45,
+    -3.15,
+    -85.9
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.002,
+    0.950511,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, right 5",
+   "part": "plinth",
+   "position": [
+    3.45,
+    -3.15,
+    -89.4
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.048758,
+    0.950511,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, right 6",
+   "part": "plinth",
+   "position": [
+    3.45,
+    -3.15,
+    -92.9
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.095517,
+    0.950511,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, right 7",
+   "part": "plinth",
+   "position": [
+    3.45,
+    -3.15,
+    -96.4
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.142275,
+    0.950511,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Plinth, right 8",
+   "part": "plinth",
+   "position": [
+    3.45,
+    -3.15,
+    -99.9
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.189034,
+    0.950511,
+    0.042758,
+    0.042758
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, left 2",
+   "part": "torch",
+   "position": [
+    -3.4,
+    -1.5,
+    -77.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.235792,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, left 3",
+   "part": "torch",
+   "position": [
+    -3.4,
+    -1.5,
+    -80.85
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.257485,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, left 4",
+   "part": "torch",
+   "position": [
+    -3.4,
+    -1.5,
+    -84.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.279179,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, left 5",
+   "part": "torch",
+   "position": [
+    -3.4,
+    -1.5,
+    -87.85
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.300872,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, left 6",
+   "part": "torch",
+   "position": [
+    -3.4,
+    -1.5,
+    -91.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.322565,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, left 7",
+   "part": "torch",
+   "position": [
+    -3.4,
+    -1.5,
+    -94.85
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.344258,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, left 8",
+   "part": "torch",
+   "position": [
+    -3.4,
+    -1.5,
+    -98.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.365951,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, left 9",
+   "part": "torch",
+   "position": [
+    -3.4,
+    -1.5,
+    -101.85
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.387644,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, right 2",
+   "part": "torch",
+   "position": [
+    3.4,
+    -1.5,
+    -77.35
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.409338,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, right 3",
+   "part": "torch",
+   "position": [
+    3.4,
+    -1.5,
+    -80.85
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.431031,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, right 4",
+   "part": "torch",
+   "position": [
+    3.4,
+    -1.5,
+    -84.35
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.452724,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, right 5",
+   "part": "torch",
+   "position": [
+    3.4,
+    -1.5,
+    -87.85
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.474417,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, right 6",
+   "part": "torch",
+   "position": [
+    3.4,
+    -1.5,
+    -91.35
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.49611,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, right 7",
+   "part": "torch",
+   "position": [
+    3.4,
+    -1.5,
+    -94.85
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.517803,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, right 8",
+   "part": "torch",
+   "position": [
+    3.4,
+    -1.5,
+    -98.35
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.539497,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Wall torch on pillar, right 9",
+   "part": "torch",
+   "position": [
+    3.4,
+    -1.5,
+    -101.85
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.56119,
+    0.950511,
+    0.017693,
+    0.017693
+   ]
+  },
+  {
+   "id": "Gallery left wall",
+   "part": "wall_side",
+   "position": [
+    -4.4,
+    -3.5,
+    -87.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.002,
+    0.606136,
+    0.505729,
+    0.081094
+   ]
+  },
+  {
+   "id": "Gallery right wall",
+   "part": "wall_side",
+   "position": [
+    4.4,
+    -3.5,
+    -87.35
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.002,
+    0.69123,
+    0.505729,
+    0.081094
+   ],
+   "uvOffset": [
+    0.285714,
+    0.0
+   ]
+  },
+  {
+   "id": "Gallery floor",
+   "part": "floor",
+   "position": [
+    0,
+    -3.5,
+    -87.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.070875,
+    0.002,
+    0.505729,
+    0.12975
+   ]
+  },
+  {
+   "id": "Star ceiling between the beams",
+   "part": "ceiling",
+   "position": [
+    0,
+    3.0,
+    -87.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.002,
+    0.776324,
+    0.505729,
+    0.058977
+   ]
+  },
+  {
+   "id": "The long crack in the star ceiling",
+   "part": "ceiling_crack",
+   "position": [
+    0,
+    3.0,
+    -87.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.597204,
+    0.950511,
+    0.169559,
+    0.005898
+   ]
+  },
+  {
+   "id": "Beam along the left side",
+   "part": "beam",
+   "position": [
+    -3.2,
+    2.0,
+    -87.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.002,
+    0.839301,
+    0.505729,
+    0.051605
+   ]
+  },
+  {
+   "id": "Beam along the right side",
+   "part": "beam",
+   "position": [
+    3.2,
+    2.0,
+    -87.35
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.002,
+    0.894906,
+    0.505729,
+    0.051605
+   ]
+  },
+  {
+   "id": "Gallery end wall round the doorway to the burial chamber",
+   "part": "end_wall",
+   "position": [
+    0,
+    -3.5,
+    -104.5
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.580604,
+    0.002,
+    0.12975,
+    0.095838
+   ]
+  },
+  {
+   "id": "Iron wall holder for the walker's torch, gallery, left wall by the key-room door",
+   "part": "torch_holder",
+   "position": [
+    -4.4,
+    -2.15,
+    -72.0
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.582883,
+    0.950511,
+    0.010321,
+    0.010321
+   ]
+  },
+  {
+   "id": "Sand in drifts along both sides and the cone under the crack",
+   "part": "sand",
+   "position": [
+    0,
+    -3.5,
+    -87.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.002,
+    0.002,
+    0.064875,
+    0.505729
+   ]
+  },
+  {
+   "id": "Cobwebs at pillar, left 2",
+   "part": "cobweb",
+   "position": [
+    -3.95,
+    -3.5,
+    -77.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.764675,
+    0.002,
+    0.046321,
+    0.090407
+   ],
+   "lightFrom": "pillar"
+  },
+  {
+   "id": "Cobwebs at pillar, left 3",
+   "part": "cobweb",
+   "position": [
+    -3.95,
+    -3.5,
+    -80.85
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.814995,
+    0.002,
+    0.046321,
+    0.090407
+   ],
+   "lightFrom": "pillar"
+  },
+  {
+   "id": "Cobwebs at pillar, left 4",
+   "part": "cobweb",
+   "position": [
+    -3.95,
+    -3.5,
+    -84.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.865316,
+    0.002,
+    0.046321,
+    0.090407
+   ],
+   "lightFrom": "pillar"
+  },
+  {
+   "id": "Cobwebs at pillar, left 6",
+   "part": "cobweb",
+   "position": [
+    -3.95,
+    -3.5,
+    -91.35
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.002,
+    0.511729,
+    0.046321,
+    0.090407
+   ],
+   "lightFrom": "pillar"
+  },
+  {
+   "id": "Cobwebs at pillar, left 7",
+   "part": "cobweb",
+   "position": [
+    -3.95,
+    -3.5,
+    -94.85
+   ],
+   "turnYDeg": 0,
+   "lightmapRect": [
+    0.052321,
+    0.511729,
+    0.046321,
+    0.090407
+   ],
+   "lightFrom": "pillar"
+  },
+  {
+   "id": "Cobwebs at pillar, right 2",
+   "part": "cobweb",
+   "position": [
+    3.95,
+    -3.5,
+    -77.35
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.253603,
+    0.511729,
+    0.046321,
+    0.090407
+   ],
+   "lightFrom": "pillar"
+  },
+  {
+   "id": "Cobwebs at pillar, right 3",
+   "part": "cobweb",
+   "position": [
+    3.95,
+    -3.5,
+    -80.85
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.303923,
+    0.511729,
+    0.046321,
+    0.090407
+   ],
+   "lightFrom": "pillar"
+  },
+  {
+   "id": "Cobwebs at pillar, right 5",
+   "part": "cobweb",
+   "position": [
+    3.95,
+    -3.5,
+    -87.85
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.404565,
+    0.511729,
+    0.046321,
+    0.090407
+   ],
+   "lightFrom": "pillar"
+  },
+  {
+   "id": "Cobwebs at pillar, right 6",
+   "part": "cobweb",
+   "position": [
+    3.95,
+    -3.5,
+    -91.35
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.454885,
+    0.511729,
+    0.046321,
+    0.090407
+   ],
+   "lightFrom": "pillar"
+  },
+  {
+   "id": "Cobwebs at pillar, right 8",
+   "part": "cobweb",
+   "position": [
+    3.95,
+    -3.5,
+    -98.35
+   ],
+   "turnYDeg": 180,
+   "lightmapRect": [
+    0.555526,
+    0.511729,
+    0.046321,
+    0.090407
+   ],
+   "lightFrom": "pillar"
+  }
+ ]
 }

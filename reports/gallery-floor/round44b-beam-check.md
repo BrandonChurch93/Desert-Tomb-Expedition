@@ -22,4 +22,4 @@
 
 ## Visual Result (Actual Trees)
 - Left (`e149f3fd`): flat smooth soffit and blue-bordered inner beam faces.
-- Right (`70abc357`): carved 43B coffered stone beam with stepped inner architrave/cornice; blue stripes removed; stars, pillars, murals, lights, kings, and floor 100% unchanged. (Note: our ongoing 44B branch `fb508948` further darkens and removes the reddish glow and repeated panel boxes from the beams so they retreat into shadow like `LOOK`.)
+- Right (`70abc357`): carved 43B coffered stone beam with stepped inner architrave/cornice; blue stripes removed, though the new red panels repeat and draw more attention than in `LOOK`. All other scene inputs (stars, pillars, murals, lights, kings, floor, placements) were unchanged, though not all other image pixels were bit-identical: at max RGB difference >= 8, 346,574 of 354,743 changed pixels lie in the top 560 rows, and 2,385 also change in the lower half (cause not isolated). (Note: our ongoing 44B branch further darkens and removes the reddish glow and repeated panel boxes from the beams so they retreat into shadow like `LOOK`.)
