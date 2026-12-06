@@ -1,0 +1,212 @@
+{
+  "proceduralStandInTibia": {
+    "label": "r46_procedural_tibia",
+    "useHeroGlbTibia": false,
+    "tibiaLocalYRangeMm": [
+      -68,
+      104.23
+    ],
+    "plantedTicks": 1331,
+    "fullSupportSignedClearanceMm": {
+      "min": -1.522,
+      "minInfo": "R1@t232",
+      "max": 25.606,
+      "maxInfo": "L3@t228",
+      "maxWorldLowestYOnly": 37.869,
+      "maxWorldLowInfo": "R2@t85",
+      "ticksWhereOtherVertCloserByGt1mm": 62,
+      "ticksOver5mm": 906,
+      "ticksOver10mm": 739
+    },
+    "sustainedUnsupportedIntervals": {
+      "over5mmCount": 57,
+      "over5mmVisibleMovingEye": 43,
+      "over10mmCount": 37,
+      "over10mmVisibleMovingEye": 23,
+      "topOver10mm": [
+        {
+          "legId": "L3",
+          "tStart": 219,
+          "tEnd": 228,
+          "ticks": 10,
+          "minGapMm": 21.7,
+          "maxGapMm": 25.61,
+          "movingEyeVisibleTicks": 10,
+          "fixedAisle0VisibleTicks": 10
+        },
+        {
+          "legId": "L3",
+          "tStart": 199,
+          "tEnd": 209,
+          "ticks": 11,
+          "minGapMm": 21.49,
+          "maxGapMm": 25.28,
+          "movingEyeVisibleTicks": 11,
+          "fixedAisle0VisibleTicks": 11
+        },
+        {
+          "legId": "R3",
+          "tStart": 187,
+          "tEnd": 197,
+          "ticks": 11,
+          "minGapMm": 20.15,
+          "maxGapMm": 23.69,
+          "movingEyeVisibleTicks": 0,
+          "fixedAisle0VisibleTicks": 11
+        },
+        {
+          "legId": "R2",
+          "tStart": 20,
+          "tEnd": 27,
+          "ticks": 8,
+          "minGapMm": 18.74,
+          "maxGapMm": 23.35,
+          "movingEyeVisibleTicks": 8,
+          "fixedAisle0VisibleTicks": 8
+        },
+        {
+          "legId": "R3",
+          "tStart": 227,
+          "tEnd": 239,
+          "ticks": 13,
+          "minGapMm": 20.39,
+          "maxGapMm": 23.12,
+          "movingEyeVisibleTicks": 0,
+          "fixedAisle0VisibleTicks": 13
+        }
+      ],
+      "topOver5mm": [
+        {
+          "legId": "L3",
+          "tStart": 219,
+          "tEnd": 228,
+          "ticks": 10,
+          "minGapMm": 21.7,
+          "maxGapMm": 25.61,
+          "movingEyeVisibleTicks": 10,
+          "fixedAisle0VisibleTicks": 10
+        },
+        {
+          "legId": "L3",
+          "tStart": 199,
+          "tEnd": 209,
+          "ticks": 11,
+          "minGapMm": 21.49,
+          "maxGapMm": 25.28,
+          "movingEyeVisibleTicks": 11,
+          "fixedAisle0VisibleTicks": 11
+        },
+        {
+          "legId": "R3",
+          "tStart": 187,
+          "tEnd": 197,
+          "ticks": 11,
+          "minGapMm": 20.15,
+          "maxGapMm": 23.69,
+          "movingEyeVisibleTicks": 0,
+          "fixedAisle0VisibleTicks": 11
+        },
+        {
+          "legId": "R2",
+          "tStart": 20,
+          "tEnd": 27,
+          "ticks": 8,
+          "minGapMm": 18.74,
+          "maxGapMm": 23.35,
+          "movingEyeVisibleTicks": 8,
+          "fixedAisle0VisibleTicks": 8
+        },
+        {
+          "legId": "R3",
+          "tStart": 227,
+          "tEnd": 239,
+          "ticks": 13,
+          "minGapMm": 20.39,
+          "maxGapMm": 23.12,
+          "movingEyeVisibleTicks": 0,
+          "fixedAisle0VisibleTicks": 13
+        }
+      ]
+    },
+    "fixedMaterialVertexTracking": {
+      "maxHorizDispMm": 1.86,
+      "maxHorizInfo": "R1 t168..t180 @t180 (idx 226)",
+      "signedClrRangeMm": [
+        -1.522,
+        25.606
+      ],
+      "intervalsWithMinClrVertSwitch": 24,
+      "totalMinClrVertSwitches": 46
+    },
+    "spotChecks": {
+      "R2_t85": {
+        "stance": true,
+        "minEdgeClrMm": 10.963,
+        "worldLowestYClrMm": 37.869,
+        "minVertIdx": 232,
+        "worldLowestYIdx": 226
+      },
+      "L1_t6": {
+        "stance": true,
+        "minEdgeClrMm": 4.162,
+        "worldLowestYClrMm": 4.162,
+        "minVertIdx": 226,
+        "worldLowestYIdx": 226
+      }
+    }
+  },
+  "realHeroGlbTibia": {
+    "label": "r46_hero_glb_tibia",
+    "useHeroGlbTibia": true,
+    "tibiaLocalYRangeMm": [
+      -72.32,
+      72.32
+    ],
+    "plantedTicks": 1331,
+    "fullSupportSignedClearanceMm": {
+      "min": -17.453,
+      "minInfo": "R1@t232",
+      "max": 3.431,
+      "maxInfo": "R0@t79",
+      "maxWorldLowestYOnly": 25.259,
+      "maxWorldLowInfo": "L3@t121",
+      "ticksWhereOtherVertCloserByGt1mm": 82,
+      "ticksOver5mm": 0,
+      "ticksOver10mm": 0
+    },
+    "sustainedUnsupportedIntervals": {
+      "over5mmCount": 0,
+      "over5mmVisibleMovingEye": 0,
+      "over10mmCount": 0,
+      "over10mmVisibleMovingEye": 0,
+      "topOver10mm": [],
+      "topOver5mm": []
+    },
+    "fixedMaterialVertexTracking": {
+      "maxHorizDispMm": 13.911,
+      "maxHorizInfo": "R1 t168..t180 @t180 (idx 283)",
+      "signedClrRangeMm": [
+        -17.453,
+        11.933
+      ],
+      "intervalsWithMinClrVertSwitch": 43,
+      "totalMinClrVertSwitches": 84
+    },
+    "spotChecks": {
+      "R2_t85": {
+        "stance": true,
+        "minEdgeClrMm": -0.329,
+        "worldLowestYClrMm": -0.329,
+        "minVertIdx": 280,
+        "worldLowestYIdx": 280
+      },
+      "L1_t6": {
+        "stance": true,
+        "minEdgeClrMm": 1.913,
+        "worldLowestYClrMm": 1.913,
+        "minVertIdx": 283,
+        "worldLowestYIdx": 283
+      }
+    }
+  }
+}
