@@ -114,7 +114,7 @@ export function report(clock, config, now) {
     running: c.quality.running && !c.waitingForBrandon,
     waitingForBrandon: c.waitingForBrandon,
     usedUp: used >= limit,
-    // Rule 9: no more than half before the build team has finished.
+    // Historical rule-9 counters: retained for compatibility, not a stop condition.
     halfHours: half,
     leftBeforeBuildDoneHours: c.quality.buildTeamDone ? null : Math.max(0, half - used),
     halfReached: !c.quality.buildTeamDone && used >= half,
@@ -122,6 +122,16 @@ export function report(clock, config, now) {
     check: c.quality.check,
     minutesSinceStatus: c.lastStatusAt === null ? null : (now - Date.parse(c.lastStatusAt)) / 60000,
   };
+}
+
+// Owner-facing wording for both the clock and the status. The Dec 4, 2:25 PM MT
+// decision in PROGRESS records Brandon's review point, not an automatic pause or extension.
+export function formatQualityHours(r) {
+  const state = !r.started ? 'not started'
+    : r.waitingForBrandon ? 'standing: the build waits for Brandon'
+    : r.running ? 'running: the quality team is working' : 'standing: the quality team is not working';
+  const review = r.usedUp ? 'Graphics review due now.' : 'The graphics review is a checkpoint, not a deadline.';
+  return `Quality hours: ${r.usedHours.toFixed(2)} used of ${r.limitHours}, ${r.leftHours.toFixed(2)} left until review. The clock is ${state}. ${review} Only Brandon can extend the review interval.`;
 }
 
 // Reads the Units table of kit/PROGRESS.md: the project's score is the lowest (rule 3).
