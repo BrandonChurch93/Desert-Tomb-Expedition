@@ -164,6 +164,12 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     unit.setDoorsShut(true, true);
     expect(entryDoor.position.y).toBeCloseTo(KEYROOM_DOORS.entry.shutCenterY, 4);
     expect(exitDoor.position.y).toBeCloseTo(KEYROOM_DOORS.exit.shutCenterY, 4);
+    unit.setDoorDrop(-1, 2);
+    expect(entryDoor.position.y).toBeCloseTo(KEYROOM_DOORS.entry.openCenterY, 4);
+    expect(exitDoor.position.y).toBeCloseTo(KEYROOM_DOORS.exit.shutCenterY, 4);
+    unit.setDoorsShut(false, true);
+    expect(entryDoor.position.y).toBeCloseTo(KEYROOM_DOORS.entry.openCenterY, 4);
+    expect(exitDoor.position.y).toBeCloseTo(KEYROOM_DOORS.exit.shutCenterY, 4);
 
     // look round 19: a slab is drawn where the walk's solid stands, through its whole travel
     for (const progress of [0, 0.2, 0.35, 0.36, 0.675, 1]) {

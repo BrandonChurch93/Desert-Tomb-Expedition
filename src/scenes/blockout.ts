@@ -623,6 +623,10 @@ export class BlockoutScene {
 
       holder.root.name = h.id;
       holder.root.position.set(h.position[0], h.position[1], h.position[2]);
+      if (variant === 'wall') {
+        // Wall backplate faces +Z in local space; orient left-side holders (+X into walkway) and right-side holders (-X)
+        holder.root.rotation.y = h.position[0] < 0 ? Math.PI / 2 : -Math.PI / 2;
+      }
       markBuiltTree(holder.root, {
         areaId: h.areaId,
         unit: 'hands',
@@ -702,9 +706,11 @@ export class BlockoutScene {
         return dressed;
       });
 
-    // Mount 360° Blender desert valley horizon & distant stratified mesas in browser environments
+    // The distant mesas belong to the exterior. Cull their meshes through the camp
+    // group when indoors; the sky seen through the roof remains the scene background.
+    const horizonParent = this.areas.get(CULL_ROOM_AREA_ID.camp)?.group ?? this.root;
     (this as { exteriorHorizonReady: Promise<LoadedExteriorHorizonAsset | null> }).exteriorHorizonReady =
-      mountExteriorHorizonInBrowser(this.root).then((loaded) => {
+      mountExteriorHorizonInBrowser(horizonParent).then((loaded) => {
         if (loaded) {
           if (this.disposed) {
             loaded.dispose();
@@ -1294,8 +1300,7 @@ export class BlockoutScene {
     this.keyroomUnit.setCeilingHeight(
       KEYROOM_SPIKED_CEILING.restUndersideY - m.keyRoomCeilingDropM,
     );
-    const keyDoorsShut = m.keyRoomDoorDropProgress > 0.35;
-    this.keyroomUnit.setDoorsShut(keyDoorsShut, keyDoorsShut);
+    this.keyroomUnit.setDoorDrop(m.keyRoomDoorDropProgress, m.keyRoomDoorDropProgress);
     this.keyroomUnit.setKeyTaken(m.keyTaken);
     this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
     this.mechanismsSync();

@@ -124,7 +124,7 @@
   },
   "beam": {
    "glb": "beam.glb",
-   "triangles": 3114,
+   "triangles": 8708,
    "maps": [
     1024,
     1024
@@ -139,7 +139,7 @@
   },
   "end_wall": {
    "glb": "end_wall.glb",
-   "triangles": 14,
+   "triangles": 20,
    "maps": [
     1024,
     768
