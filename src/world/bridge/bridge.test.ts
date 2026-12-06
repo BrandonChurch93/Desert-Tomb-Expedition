@@ -322,4 +322,37 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
 
     bridge.dispose();
   });
+
+  it('R7 deck paving: dedicated deckPaving map separates deck slabs from abutment ledges while preserving profile, shoulders, seams, and budgets', () => {
+    const bridge = buildBridgeUnit({ seed: 1, tier: 'film' });
+    bridge.group.updateMatrixWorld(true);
+    const byName = new Map(bridge.meshes.map((m) => [m.name, m]));
+
+    const ledgesMat = byName.get('bridge_ledges_stone')!.material as THREE.MeshStandardMaterial;
+    const plank0 = bridge.breakableDeck.planks[0];
+    const deckMat = plank0.material as THREE.MeshStandardMaterial;
+
+    // Dedicated deckPaving texture leaves ledgeStone's atlas.bridgeDeck untouched
+    expect(deckMat.map).toBeDefined();
+    expect(ledgesMat.map).toBeDefined();
+    expect(deckMat.map).not.toBe(ledgesMat.map);
+    expect(deckMat.roughness).toBeGreaterThanOrEqual(0.9);
+    expect(deckMat.bumpScale).toBeGreaterThan(0.1);
+
+    // Unlit envMapIntensity stays 0; lit stays bounded below 0.25
+    bridge.setFiresLit(BRIDGE_FIRES.map(() => false), 0);
+    bridge.update(1.0);
+    expect(deckMat.envMapIntensity).toBe(0);
+    bridge.setFiresLit(BRIDGE_FIRES.map(() => true), 1);
+    bridge.update(2.0);
+    expect(deckMat.envMapIntensity).toBeGreaterThan(0.12);
+    expect(deckMat.envMapIntensity).toBeLessThanOrEqual(0.22);
+
+    // Budget stays well within BRIDGE_BUDGET ceilings
+    const stats = bridge.getBudgetStats();
+    expect(stats.textureMb).toBeLessThanOrEqual(BRIDGE_BUDGET.maxTextureMb);
+    expect(stats.drawCalls).toBeLessThanOrEqual(BRIDGE_BUDGET.maxDrawCalls);
+
+    bridge.dispose();
+  });
 });

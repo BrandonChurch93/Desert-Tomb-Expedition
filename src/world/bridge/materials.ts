@@ -97,12 +97,12 @@ export function createBridgeMaterials(
 
   const bridgeDeck = new THREE.MeshStandardMaterial({
     name: 'bridge_deck_stone',
-    map: atlas.bridgeDeck.map,
-    roughnessMap: atlas.bridgeDeck.roughnessMap,
-    bumpMap: atlas.bridgeDeck.bumpMap,
-    bumpScale: 0.056,
-    color: 0xd0c8ba,
-    roughness: 0.86,
+    map: atlas.deckPaving.map,
+    roughnessMap: atlas.deckPaving.roughnessMap,
+    bumpMap: atlas.deckPaving.bumpMap,
+    bumpScale: 0.14,
+    color: 0xb6aea2,
+    roughness: 0.94,
     metalness: 0.02,
     envMap,
     envMapIntensity: 0,
@@ -242,7 +242,7 @@ export function createBridgeMaterials(
     chasmArch.envMapIntensity = 0.04 * f;
     ceilingStone.envMapIntensity = 0.03 * f;
     ledgeStone.envMapIntensity = 0.08 * f;
-    bridgeDeck.envMapIntensity = 0.28 * f;
+    bridgeDeck.envMapIntensity = 0.16 * f;
     farWallStone.envMapIntensity = 0.05 * f;
     oilGutterStone.envMapIntensity = 0.04 * f;
     paintedPillar.envMapIntensity = 0.24 * f;
