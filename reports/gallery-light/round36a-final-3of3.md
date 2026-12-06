@@ -14,7 +14,7 @@ MEASURED against main, same views, frames, order
 STATED
 - Sprites take colour only from lights already there; no light added, lit-fire count untouched, zero when the escape is off.
 - In the walk: pale veils under the five openings, low dust at falling pieces, near kings unchanged, far statues softer.
-- In fixed S12 it is almost unseen: no fire is lit there. Scorpion and flat floor untouched.
+- In fixed S12 it is almost unseen: no fire is lit there.
 - Frames 301-417: main's own far end shows pale open sky.
 
 UNKNOWN
