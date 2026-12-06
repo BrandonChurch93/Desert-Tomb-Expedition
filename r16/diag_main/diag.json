@@ -1,0 +1,269 @@
+{
+  "actions": {
+    "rPickupTorch": {
+      "action": "pickup",
+      "detail": "Picked up torch"
+    },
+    "rLight": {
+      "action": "light_torch",
+      "detail": "Lit torch at camp oil lamp"
+    },
+    "rDropTorch": {
+      "action": "drop",
+      "detail": "Dropped torch"
+    },
+    "rRepickTorch": {
+      "action": "pickup",
+      "detail": "Picked up torch"
+    },
+    "rPrybar": {
+      "action": "pickup",
+      "detail": "Picked up prybar"
+    }
+  },
+  "log": [
+    {
+      "label": "01_at_crate_before_pickup",
+      "tick": 0,
+      "elapsedS": 0,
+      "walkerPos": [
+        23.327,
+        -1.2,
+        55.102
+      ],
+      "torchLoc": "camp_crate",
+      "torchLit": false,
+      "prybarLoc": "camp_crate",
+      "torchParent": "hands-tools",
+      "prybarParent": "hands-tools",
+      "handsRootVisible": false,
+      "mountedToolsInHands": false,
+      "carriedTorchActive": false,
+      "flameGroupVisible": false,
+      "flameScaleY": 0.001,
+      "outerFlameVisible": false,
+      "flameUTimeS": 0,
+      "handsLightVisible": false,
+      "handsLightIntensity": 0,
+      "carriedStandInVisible": false,
+      "carriedStandInIntensity": 0,
+      "blockoutSimTimeS": 0
+    },
+    {
+      "label": "02_first_carried_tick_unlit",
+      "tick": 0,
+      "elapsedS": 0,
+      "walkerPos": [
+        23.327,
+        -1.2,
+        55.102
+      ],
+      "torchLoc": "other_hand",
+      "torchLit": false,
+      "prybarLoc": "camp_crate",
+      "torchParent": "hands-tools",
+      "prybarParent": "hands-tools",
+      "handsRootVisible": false,
+      "mountedToolsInHands": false,
+      "carriedTorchActive": false,
+      "flameGroupVisible": false,
+      "flameScaleY": 0.001,
+      "outerFlameVisible": false,
+      "flameUTimeS": 0,
+      "handsLightVisible": false,
+      "handsLightIntensity": 0,
+      "carriedStandInVisible": false,
+      "carriedStandInIntensity": 0,
+      "blockoutSimTimeS": 0
+    },
+    {
+      "label": "03_after_15_ticks_unlit",
+      "tick": 15,
+      "elapsedS": 0.25,
+      "walkerPos": [
+        23.327,
+        -1.2,
+        55.102
+      ],
+      "torchLoc": "other_hand",
+      "torchLit": false,
+      "prybarLoc": "camp_crate",
+      "torchParent": "hands-tools",
+      "prybarParent": "hands-tools",
+      "handsRootVisible": false,
+      "mountedToolsInHands": false,
+      "carriedTorchActive": false,
+      "flameGroupVisible": false,
+      "flameScaleY": 0.001,
+      "outerFlameVisible": false,
+      "flameUTimeS": 0,
+      "handsLightVisible": false,
+      "handsLightIntensity": 0,
+      "carriedStandInVisible": false,
+      "carriedStandInIntensity": 0,
+      "blockoutSimTimeS": 0
+    },
+    {
+      "label": "04_first_lit_tick_at_lamp",
+      "tick": 18,
+      "elapsedS": 0.3,
+      "walkerPos": [
+        24.6,
+        -1.2,
+        51.2
+      ],
+      "torchLoc": "other_hand",
+      "torchLit": true,
+      "prybarLoc": "camp_crate",
+      "torchParent": "hands-tools",
+      "prybarParent": "hands-tools",
+      "handsRootVisible": false,
+      "mountedToolsInHands": false,
+      "carriedTorchActive": false,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "outerFlameVisible": true,
+      "flameUTimeS": 0,
+      "handsLightVisible": false,
+      "handsLightIntensity": 0,
+      "carriedStandInVisible": false,
+      "carriedStandInIntensity": 0,
+      "blockoutSimTimeS": 0
+    },
+    {
+      "label": "05_lit_after_30_ticks_turning",
+      "tick": 48,
+      "elapsedS": 0.8,
+      "walkerPos": [
+        24.6,
+        -1.2,
+        51.2
+      ],
+      "torchLoc": "other_hand",
+      "torchLit": true,
+      "prybarLoc": "camp_crate",
+      "torchParent": "hands-tools",
+      "prybarParent": "hands-tools",
+      "handsRootVisible": false,
+      "mountedToolsInHands": false,
+      "carriedTorchActive": false,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "outerFlameVisible": true,
+      "flameUTimeS": 0,
+      "handsLightVisible": false,
+      "handsLightIntensity": 0,
+      "carriedStandInVisible": false,
+      "carriedStandInIntensity": 0,
+      "blockoutSimTimeS": 0
+    },
+    {
+      "label": "06_lit_after_90_ticks_turning",
+      "tick": 108,
+      "elapsedS": 1.8,
+      "walkerPos": [
+        24.6,
+        -1.2,
+        51.2
+      ],
+      "torchLoc": "other_hand",
+      "torchLit": true,
+      "prybarLoc": "camp_crate",
+      "torchParent": "hands-tools",
+      "prybarParent": "hands-tools",
+      "handsRootVisible": false,
+      "mountedToolsInHands": false,
+      "carriedTorchActive": false,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "outerFlameVisible": true,
+      "flameUTimeS": 0,
+      "handsLightVisible": false,
+      "handsLightIntensity": 0,
+      "carriedStandInVisible": false,
+      "carriedStandInIntensity": 0,
+      "blockoutSimTimeS": 0
+    },
+    {
+      "label": "07_after_drop_lit_torch",
+      "tick": 108,
+      "elapsedS": 1.8,
+      "walkerPos": [
+        24.6,
+        -1.2,
+        51.2
+      ],
+      "torchLoc": "ground",
+      "torchLit": true,
+      "prybarLoc": "camp_crate",
+      "torchParent": "hands-tools",
+      "prybarParent": "hands-tools",
+      "handsRootVisible": false,
+      "mountedToolsInHands": false,
+      "carriedTorchActive": false,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "outerFlameVisible": true,
+      "flameUTimeS": 0,
+      "handsLightVisible": false,
+      "handsLightIntensity": 0,
+      "carriedStandInVisible": false,
+      "carriedStandInIntensity": 0,
+      "blockoutSimTimeS": 0
+    },
+    {
+      "label": "08_after_repickup_lit_torch",
+      "tick": 118,
+      "elapsedS": 1.9667,
+      "walkerPos": [
+        24.6,
+        -1.2,
+        51.2
+      ],
+      "torchLoc": "other_hand",
+      "torchLit": true,
+      "prybarLoc": "camp_crate",
+      "torchParent": "hands-tools",
+      "prybarParent": "hands-tools",
+      "handsRootVisible": false,
+      "mountedToolsInHands": false,
+      "carriedTorchActive": false,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "outerFlameVisible": true,
+      "flameUTimeS": 0,
+      "handsLightVisible": false,
+      "handsLightIntensity": 0,
+      "carriedStandInVisible": false,
+      "carriedStandInIntensity": 0,
+      "blockoutSimTimeS": 0
+    },
+    {
+      "label": "09_lit_torch_plus_prybar",
+      "tick": 123,
+      "elapsedS": 2.05,
+      "walkerPos": [
+        22.72,
+        -1.2,
+        54.92
+      ],
+      "torchLoc": "other_hand",
+      "torchLit": true,
+      "prybarLoc": "main_hand",
+      "torchParent": "hands-tools",
+      "prybarParent": "hands-tools",
+      "handsRootVisible": false,
+      "mountedToolsInHands": false,
+      "carriedTorchActive": false,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "outerFlameVisible": true,
+      "flameUTimeS": 0,
+      "handsLightVisible": false,
+      "handsLightIntensity": 0,
+      "carriedStandInVisible": false,
+      "carriedStandInIntensity": 0,
+      "blockoutSimTimeS": 0
+    }
+  ]
+}

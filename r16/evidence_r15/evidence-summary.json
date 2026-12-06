@@ -1,0 +1,180 @@
+{
+  "actions": {
+    "pickupTorch": {
+      "action": "pickup",
+      "detail": "Picked up torch"
+    },
+    "lightTorch": {
+      "action": "light_torch",
+      "detail": "Lit torch at camp oil lamp"
+    },
+    "dropLitTorch": {
+      "action": "drop",
+      "detail": "Dropped torch"
+    },
+    "repickLitTorch": {
+      "action": "pickup",
+      "detail": "Picked up torch"
+    },
+    "pickupPrybar": {
+      "action": "pickup",
+      "detail": "Picked up prybar"
+    }
+  },
+  "keyFrames": [
+    {
+      "frame": 4,
+      "tick": 15,
+      "elapsedS": 0.25,
+      "torchLoc": "other_hand",
+      "torchLit": false,
+      "prybarLoc": "camp_crate",
+      "carriedTorchActive": false,
+      "flameGroupVisible": false,
+      "flameScaleY": 0.001,
+      "flameUTimeS": 2.25,
+      "handsLightVisible": false,
+      "handsLightIntensity": 0
+    },
+    {
+      "frame": 6,
+      "tick": 20,
+      "elapsedS": 0.3333,
+      "torchLoc": "other_hand",
+      "torchLit": false,
+      "prybarLoc": "camp_crate",
+      "carriedTorchActive": false,
+      "flameGroupVisible": false,
+      "flameScaleY": 0.001,
+      "flameUTimeS": 2.3333,
+      "handsLightVisible": false,
+      "handsLightIntensity": 0
+    },
+    {
+      "frame": 18,
+      "tick": 50,
+      "elapsedS": 0.8333,
+      "torchLoc": "other_hand",
+      "torchLit": true,
+      "prybarLoc": "camp_crate",
+      "carriedTorchActive": true,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "flameUTimeS": 0,
+      "handsLightVisible": true,
+      "handsLightIntensity": 15.4728
+    },
+    {
+      "frame": 24,
+      "tick": 65,
+      "elapsedS": 1.0833,
+      "torchLoc": "other_hand",
+      "torchLit": true,
+      "prybarLoc": "camp_crate",
+      "carriedTorchActive": true,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "flameUTimeS": 0,
+      "handsLightVisible": true,
+      "handsLightIntensity": 16.1986
+    },
+    {
+      "frame": 36,
+      "tick": 95,
+      "elapsedS": 1.5833,
+      "torchLoc": "other_hand",
+      "torchLit": true,
+      "prybarLoc": "camp_crate",
+      "carriedTorchActive": true,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "flameUTimeS": 0,
+      "handsLightVisible": true,
+      "handsLightIntensity": 17.1403
+    },
+    {
+      "frame": 50,
+      "tick": 130,
+      "elapsedS": 2.1667,
+      "torchLoc": "ground",
+      "torchLit": true,
+      "prybarLoc": "camp_crate",
+      "carriedTorchActive": false,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "flameUTimeS": 0,
+      "handsLightVisible": false,
+      "handsLightIntensity": 0
+    },
+    {
+      "frame": 52,
+      "tick": 135,
+      "elapsedS": 2.25,
+      "torchLoc": "ground",
+      "torchLit": true,
+      "prybarLoc": "camp_crate",
+      "carriedTorchActive": false,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "flameUTimeS": 0,
+      "handsLightVisible": false,
+      "handsLightIntensity": 0
+    },
+    {
+      "frame": 60,
+      "tick": 155,
+      "elapsedS": 2.5833,
+      "torchLoc": "other_hand",
+      "torchLit": true,
+      "prybarLoc": "camp_crate",
+      "carriedTorchActive": true,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "flameUTimeS": 0,
+      "handsLightVisible": true,
+      "handsLightIntensity": 16.1739
+    },
+    {
+      "frame": 62,
+      "tick": 160,
+      "elapsedS": 2.6667,
+      "torchLoc": "other_hand",
+      "torchLit": true,
+      "prybarLoc": "camp_crate",
+      "carriedTorchActive": true,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "flameUTimeS": 0,
+      "handsLightVisible": true,
+      "handsLightIntensity": 16.4966
+    },
+    {
+      "frame": 74,
+      "tick": 190,
+      "elapsedS": 3.1667,
+      "torchLoc": "other_hand",
+      "torchLit": true,
+      "prybarLoc": "main_hand",
+      "carriedTorchActive": true,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "flameUTimeS": 0,
+      "handsLightVisible": true,
+      "handsLightIntensity": 15.2862
+    },
+    {
+      "frame": 82,
+      "tick": 210,
+      "elapsedS": 3.5,
+      "torchLoc": "other_hand",
+      "torchLit": true,
+      "prybarLoc": "main_hand",
+      "carriedTorchActive": true,
+      "flameGroupVisible": true,
+      "flameScaleY": 0.9443,
+      "flameUTimeS": 0,
+      "handsLightVisible": true,
+      "handsLightIntensity": 17.297
+    }
+  ]
+}
