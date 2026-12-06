@@ -1,0 +1,116 @@
+{
+ "picks": {
+  "eye ball z- front (piece 13532)": 15154,
+  "eye ball z- off axis (piece 13532)": 15140,
+  "eye ball z+ front (piece 13533)": 14959,
+  "eye ball z+ off axis (piece 13533)": 14974,
+  "skin cheek": 5068,
+  "skin forehead": 371,
+  "skin between brows": 222,
+  "skin nose ridge": 223,
+  "skin lower lip": 755,
+  "skin chin": 5151,
+  "skin temple": 413,
+  "skin lid over eye": 4,
+  "skin neck": 1064
+ },
+ "positions": {
+  "eye ball z- front (piece 13532)": [
+   -3.5691,
+   0.0628,
+   -75.4289
+  ],
+  "eye ball z- off axis (piece 13532)": [
+   -3.6045,
+   0.0628,
+   -75.4931
+  ],
+  "eye ball z+ front (piece 13533)": [
+   -3.5691,
+   0.0628,
+   -75.3711
+  ],
+  "eye ball z+ off axis (piece 13533)": [
+   -3.6045,
+   0.0628,
+   -75.3069
+  ],
+  "skin cheek": [
+   -3.5915,
+   -0.0303,
+   -75.3217
+  ],
+  "skin forehead": [
+   -3.5442,
+   0.1355,
+   -75.4002
+  ],
+  "skin between brows": [
+   -3.5538,
+   0.0838,
+   -75.3977
+  ],
+  "skin nose ridge": [
+   -3.5417,
+   0.0217,
+   -75.4005
+  ],
+  "skin lower lip": [
+   -3.5443,
+   -0.1238,
+   -75.4001
+  ],
+  "skin chin": [
+   -3.5555,
+   -0.1838,
+   -75.4
+  ],
+  "skin temple": [
+   -3.6451,
+   0.0733,
+   -75.2565
+  ],
+  "skin lid over eye": [
+   -3.5962,
+   0.0786,
+   -75.3147
+  ],
+  "skin neck": [
+   -3.6817,
+   -0.3359,
+   -75.3999
+  ]
+ },
+ "notes": {
+  "pieces in the eye box that are not skin": [
+   [
+    13532,
+    182,
+    [
+     -3.643,
+     0.047,
+     -75.522
+    ],
+    [
+     -3.569,
+     0.079,
+     -75.419
+    ]
+   ],
+   [
+    13533,
+    182,
+    [
+     -3.643,
+     0.047,
+     -75.381
+    ],
+    [
+     -3.569,
+     0.079,
+     -75.278
+    ]
+   ]
+  ]
+ }
+}

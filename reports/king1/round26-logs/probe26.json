@@ -1,0 +1,784 @@
+{
+ "codeHash": "55835488e64d5ada3e7facc014ce67a7c351d333c84fafafa6aa8ea9c2c40379",
+ "still": {
+  "width": 2720,
+  "height": 1530,
+  "tier": "film",
+  "diagnostic": null,
+  "time": 120,
+  "samples": 16,
+  "sha256": "4f2a90beed79e58e4cd967e506defc096613b938df048854750441b504f478ff",
+  "drawCalls": 7414,
+  "drawCallsASample": 63,
+  "trianglesASample": 237926,
+  "view": "gallery.king1.close"
+ },
+ "kings in scene": 1,
+ "scenes seen": 20,
+ "renderers seen": 1,
+ "king shown to root": true,
+ "parent chain": [
+  "Group:gallery_bay_left_1_built:shown",
+  "Group:area_7_gallery:shown",
+  "Group:desert-tomb-blockout:shown",
+  "Scene:-:shown"
+ ],
+ "meshes": [
+  {
+   "part": 0,
+   "loaded vertices": "36061 x 3 Float32Array",
+   "loaded index count": 174288,
+   "file vertices": 36061,
+   "file index count": 174288,
+   "positions byte for byte as the file": true,
+   "shown": true,
+   "matrixWorld identity": true,
+   "material": "2001f59c",
+   "partId": "gallery.gold-kings-eight-designs",
+   "standin": true
+  },
+  {
+   "part": 1,
+   "loaded vertices": "2121 x 3 Float32Array",
+   "loaded index count": 9720,
+   "file vertices": 2121,
+   "file index count": 9720,
+   "positions byte for byte as the file": true,
+   "shown": true,
+   "matrixWorld identity": true,
+   "material": "2001f59c",
+   "partId": "gallery.gold-kings-eight-designs",
+   "standin": true
+  },
+  {
+   "part": 2,
+   "loaded vertices": "3541 x 3 Float32Array",
+   "loaded index count": 11376,
+   "file vertices": 3541,
+   "file index count": 11376,
+   "positions byte for byte as the file": true,
+   "shown": true,
+   "matrixWorld identity": true,
+   "material": "2001f59c",
+   "partId": "gallery.gold-kings-eight-designs",
+   "standin": true
+  },
+  {
+   "part": 3,
+   "loaded vertices": "248 x 3 Float32Array",
+   "loaded index count": 672,
+   "file vertices": 248,
+   "file index count": 672,
+   "positions byte for byte as the file": true,
+   "shown": true,
+   "matrixWorld identity": true,
+   "material": "2001f59c",
+   "partId": "gallery.gold-kings-eight-designs",
+   "standin": true
+  },
+  {
+   "part": 4,
+   "loaded vertices": "794 x 3 Float32Array",
+   "loaded index count": 2688,
+   "file vertices": 794,
+   "file index count": 2688,
+   "positions byte for byte as the file": true,
+   "shown": true,
+   "matrixWorld identity": true,
+   "material": "2001f59c",
+   "partId": "gallery.gold-kings-eight-designs",
+   "standin": true
+  },
+  {
+   "part": 5,
+   "loaded vertices": "158 x 3 Float32Array",
+   "loaded index count": 624,
+   "file vertices": 158,
+   "file index count": 624,
+   "positions byte for byte as the file": true,
+   "shown": true,
+   "matrixWorld identity": true,
+   "material": "2001f59c",
+   "partId": "gallery.gold-kings-eight-designs",
+   "standin": true
+  }
+ ],
+ "parts in file": 6,
+ "glb sha256": "314eb5e40f0553b2bed1f6b814ea43939e1e4934d8ab089eba4ceec15cc3c30a",
+ "other meshes inside his volume (finite bounds)": [],
+ "meshes with empty bounds the volume test also lists (not in his volume)": [
+  "camp_crate_iron_tools",
+  "camp_bronze_sun_disc",
+  "camp_sun_disc_gold_boss"
+ ],
+ "materials on his meshes": [
+  {
+   "name": "bay1_king_left1_mat",
+   "type": "MeshStandardMaterial",
+   "color": "ffffff",
+   "roughness": 1,
+   "metalness": 1,
+   "aoMapIntensity": 1,
+   "envMapIntensity": 1.45,
+   "normalScale": [
+    0.595,
+    0.595
+   ],
+   "hasEnvMap": true,
+   "hasLightMap": false,
+   "defines": {
+    "STANDARD": ""
+   },
+   "userDataKeys": [
+    "kingSatin",
+    "kingTune"
+   ],
+   "kingSatin": {
+    "metalness": 0.86,
+    "roughnessFloor": 0.32,
+    "mirrorFill": 0.68,
+    "mirrorFillGain": 0.32,
+    "warmTint": [
+     0.92,
+     1.28,
+     2.2
+    ],
+    "kneeStart": 0.33,
+    "kneeCeiling": 2.6,
+    "cavityFloor": 0.6,
+    "cavityRoughness": 0.3,
+    "ridgeGain": 1.08,
+    "grainCells": [
+     240,
+     900
+    ],
+    "grainRoughness": 0.02,
+    "grainColour": 0.02,
+    "outSaturation": 0.9,
+    "lapisLift": [
+     0.55,
+     1,
+     2.8
+    ],
+    "paintContrast": 0
+   },
+   "kingTune": {
+    "exposure": 0.94,
+    "enamelSaturation": 0.8,
+    "enamelGain": 1.98,
+    "enamelRoughnessCap": 0.5,
+    "contrast": 1.75,
+    "blueLift": 0.5,
+    "saturation": 1,
+    "finish": {
+     "roughnessFloor": 0.32,
+     "mirrorFill": 0.68,
+     "kneeStart": 0.33,
+     "kneeCeiling": 2.6,
+     "cavityFloor": 0.6,
+     "grainRoughness": 0.02,
+     "grainColour": 0.02,
+     "paintContrast": 0
+    }
+   },
+   "programCacheKey": "gallery_fire_light_v2_single_lin_std_king_gold_v3_0.94_0.8_1.98_0.5_1.75_0.5_1_roughnessFloor_0.32_mirrorFill_0.68_kneeStart_0.33_kneeCeiling_2.6_cavityFloor_0.6_grainRoughness_0.02_grainColour_0.02_paintContrast_0_r8",
+   "sameTextureFor": {
+    "aoMap = roughnessMap = metalnessMap": true
+   },
+   "maps": {
+    "map": "/assets/gallery/bay1/maps/king_left1_albedo.png 4096x4096 srgb not flipped",
+    "normalMap": "/assets/gallery/bay1/maps/king_left1_normal.png 4096x4096 no colour space not flipped",
+    "aoMap": "/assets/gallery/bay1/maps/king_left1_orm.png 4096x4096 no colour space not flipped",
+    "roughnessMap": "/assets/gallery/bay1/maps/king_left1_orm.png 4096x4096 no colour space not flipped",
+    "metalnessMap": "/assets/gallery/bay1/maps/king_left1_orm.png 4096x4096 no colour space not flipped"
+   },
+   "sheets": {
+    "albedo": {
+     "loaded pixels equal the file on disk": true,
+     "file sha256": "a0848a6836a1c4ff84784f1c5fb3f13f0a0fb9dcae6a0581a80ab87488647685",
+     "at": {
+      "eye ball z- front (piece 13532)": {
+       "loaded": [
+        183,
+        154,
+        82
+       ],
+       "file": [
+        183,
+        154,
+        82
+       ]
+      },
+      "eye ball z- off axis (piece 13532)": {
+       "loaded": [
+        183,
+        154,
+        82
+       ],
+       "file": [
+        183,
+        154,
+        82
+       ]
+      },
+      "eye ball z+ front (piece 13533)": {
+       "loaded": [
+        183,
+        154,
+        82
+       ],
+       "file": [
+        183,
+        154,
+        82
+       ]
+      },
+      "eye ball z+ off axis (piece 13533)": {
+       "loaded": [
+        183,
+        154,
+        82
+       ],
+       "file": [
+        183,
+        154,
+        82
+       ]
+      },
+      "skin cheek": {
+       "loaded": [
+        193,
+        163,
+        87
+       ],
+       "file": [
+        193,
+        163,
+        87
+       ]
+      },
+      "skin forehead": {
+       "loaded": [
+        207,
+        174,
+        93
+       ],
+       "file": [
+        207,
+        174,
+        93
+       ]
+      },
+      "skin between brows": {
+       "loaded": [
+        188,
+        158,
+        85
+       ],
+       "file": [
+        188,
+        158,
+        85
+       ]
+      },
+      "skin nose ridge": {
+       "loaded": [
+        199,
+        168,
+        90
+       ],
+       "file": [
+        199,
+        168,
+        90
+       ]
+      },
+      "skin lower lip": {
+       "loaded": [
+        197,
+        166,
+        89
+       ],
+       "file": [
+        197,
+        166,
+        89
+       ]
+      },
+      "skin chin": {
+       "loaded": [
+        202,
+        171,
+        91
+       ],
+       "file": [
+        202,
+        171,
+        91
+       ]
+      },
+      "skin temple": {
+       "loaded": [
+        186,
+        157,
+        84
+       ],
+       "file": [
+        186,
+        157,
+        84
+       ]
+      },
+      "skin lid over eye": {
+       "loaded": [
+        177,
+        147,
+        77
+       ],
+       "file": [
+        177,
+        147,
+        77
+       ]
+      },
+      "skin neck": {
+       "loaded": [
+        128,
+        100,
+        49
+       ],
+       "file": [
+        128,
+        100,
+        49
+       ]
+      }
+     }
+    },
+    "normal": {
+     "loaded pixels equal the file on disk": true,
+     "file sha256": "f115a538230f7cadf7147ea3f7c95ee53fd5c937c23858f7eec80fcc9b29e8dc",
+     "at": {
+      "eye ball z- front (piece 13532)": {
+       "loaded": [
+        128,
+        128,
+        255
+       ],
+       "file": [
+        128,
+        128,
+        255
+       ]
+      },
+      "eye ball z- off axis (piece 13532)": {
+       "loaded": [
+        128,
+        128,
+        255
+       ],
+       "file": [
+        128,
+        128,
+        255
+       ]
+      },
+      "eye ball z+ front (piece 13533)": {
+       "loaded": [
+        128,
+        128,
+        255
+       ],
+       "file": [
+        128,
+        128,
+        255
+       ]
+      },
+      "eye ball z+ off axis (piece 13533)": {
+       "loaded": [
+        128,
+        128,
+        255
+       ],
+       "file": [
+        128,
+        128,
+        255
+       ]
+      },
+      "skin cheek": {
+       "loaded": [
+        121,
+        124,
+        254
+       ],
+       "file": [
+        121,
+        124,
+        254
+       ]
+      },
+      "skin forehead": {
+       "loaded": [
+        129,
+        131,
+        254
+       ],
+       "file": [
+        129,
+        131,
+        254
+       ]
+      },
+      "skin between brows": {
+       "loaded": [
+        125,
+        125,
+        254
+       ],
+       "file": [
+        125,
+        125,
+        254
+       ]
+      },
+      "skin nose ridge": {
+       "loaded": [
+        125,
+        125,
+        254
+       ],
+       "file": [
+        125,
+        125,
+        254
+       ]
+      },
+      "skin lower lip": {
+       "loaded": [
+        125,
+        125,
+        254
+       ],
+       "file": [
+        125,
+        125,
+        254
+       ]
+      },
+      "skin chin": {
+       "loaded": [
+        126,
+        123,
+        254
+       ],
+       "file": [
+        126,
+        123,
+        254
+       ]
+      },
+      "skin temple": {
+       "loaded": [
+        125,
+        125,
+        254
+       ],
+       "file": [
+        125,
+        125,
+        254
+       ]
+      },
+      "skin lid over eye": {
+       "loaded": [
+        131,
+        125,
+        254
+       ],
+       "file": [
+        131,
+        125,
+        254
+       ]
+      },
+      "skin neck": {
+       "loaded": [
+        121,
+        137,
+        254
+       ],
+       "file": [
+        121,
+        137,
+        254
+       ]
+      }
+     }
+    },
+    "orm": {
+     "loaded pixels equal the file on disk": true,
+     "file sha256": "4751237252aafaba9ddf6cbd71cf55e43bd0834e909d3b2596666d14c1d1025f",
+     "at": {
+      "eye ball z- front (piece 13532)": {
+       "loaded": [
+        205,
+        88,
+        230
+       ],
+       "file": [
+        205,
+        88,
+        230
+       ]
+      },
+      "eye ball z- off axis (piece 13532)": {
+       "loaded": [
+        205,
+        88,
+        230
+       ],
+       "file": [
+        205,
+        88,
+        230
+       ]
+      },
+      "eye ball z+ front (piece 13533)": {
+       "loaded": [
+        205,
+        88,
+        230
+       ],
+       "file": [
+        205,
+        88,
+        230
+       ]
+      },
+      "eye ball z+ off axis (piece 13533)": {
+       "loaded": [
+        205,
+        88,
+        230
+       ],
+       "file": [
+        205,
+        88,
+        230
+       ]
+      },
+      "skin cheek": {
+       "loaded": [
+        238,
+        73,
+        230
+       ],
+       "file": [
+        238,
+        73,
+        230
+       ]
+      },
+      "skin forehead": {
+       "loaded": [
+        237,
+        78,
+        194
+       ],
+       "file": [
+        237,
+        78,
+        194
+       ]
+      },
+      "skin between brows": {
+       "loaded": [
+        236,
+        84,
+        230
+       ],
+       "file": [
+        236,
+        84,
+        230
+       ]
+      },
+      "skin nose ridge": {
+       "loaded": [
+        238,
+        67,
+        230
+       ],
+       "file": [
+        238,
+        67,
+        230
+       ]
+      },
+      "skin lower lip": {
+       "loaded": [
+        235,
+        51,
+        230
+       ],
+       "file": [
+        235,
+        51,
+        230
+       ]
+      },
+      "skin chin": {
+       "loaded": [
+        238,
+        54,
+        230
+       ],
+       "file": [
+        238,
+        54,
+        230
+       ]
+      },
+      "skin temple": {
+       "loaded": [
+        238,
+        78,
+        230
+       ],
+       "file": [
+        238,
+        78,
+        230
+       ]
+      },
+      "skin lid over eye": {
+       "loaded": [
+        214,
+        77,
+        230
+       ],
+       "file": [
+        214,
+        77,
+        230
+       ]
+      },
+      "skin neck": {
+       "loaded": [
+        63,
+        98,
+        230
+       ],
+       "file": [
+        63,
+        98,
+        230
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "programs with the king key": [
+  {
+   "name": "king7_mat",
+   "usedTimes": 11,
+   "cacheKeyLength": 321,
+   "kingPart": "std_king_gold_v3_1_1.2_0.9_0.5_1_0.5_1_r8_king2clamp"
+  },
+  {
+   "name": "king2_mat",
+   "usedTimes": 1,
+   "cacheKeyLength": 332,
+   "kingPart": "std_king_gold_v3_1_1_0.55_0.5_1_1_1_0.28_0.55_0.8_r8_king2clamp"
+  },
+  {
+   "name": "king8_mat",
+   "usedTimes": 1,
+   "cacheKeyLength": 329,
+   "kingPart": "std_king_gold_v3_0.48_2.4_0.4_0.2_1.25_0.7_1.2_r8_king2clamp"
+  },
+  {
+   "name": "king6_mat",
+   "usedTimes": 1,
+   "cacheKeyLength": 328,
+   "kingPart": "std_king_gold_v3_0.36_2.2_1.25_0.3_1.45_1_1.4_r8_king2clamp"
+  },
+  {
+   "name": "king3_mat",
+   "usedTimes": 1,
+   "cacheKeyLength": 331,
+   "kingPart": "std_king_gold_v3_0.42_1.4_0.85_0.45_1.3_0.5_1.25_r8_king2clamp"
+  },
+  {
+   "name": "bay1_king_left1_mat",
+   "usedTimes": 1,
+   "cacheKeyLength": 453,
+   "kingPart": "std_king_gold_v3_0.94_0.8_1.98_0.5_1.75_0.5_1_roughnessFloor_0.32_mirrorFill_0.68_kneeStart_0.33_kneeCeiling_2.6_cavityFloor_0.6_grainRoughness_0.02_grainColour_0.02_paintContrast_0_r8"
+  },
+  {
+   "name": "king6_mat",
+   "usedTimes": 1,
+   "cacheKeyLength": 330,
+   "kingPart": "std_king_gold_v3_0.36_2.2_1.25_0.3_1.45_1_1.4_r8_king2clamp"
+  },
+  {
+   "name": "king3_mat",
+   "usedTimes": 1,
+   "cacheKeyLength": 333,
+   "kingPart": "std_king_gold_v3_0.42_1.4_0.85_0.45_1.3_0.5_1.25_r8_king2clamp"
+  },
+  {
+   "name": "bay1_king_left1_mat",
+   "usedTimes": 1,
+   "cacheKeyLength": 455,
+   "kingPart": "std_king_gold_v3_0.94_0.8_1.98_0.5_1.75_0.5_1_roughnessFloor_0.32_mirrorFill_0.68_kneeStart_0.33_kneeCeiling_2.6_cavityFloor_0.6_grainRoughness_0.02_grainColour_0.02_paintContrast_0_r8"
+  },
+  {
+   "name": "king2_mat",
+   "usedTimes": 1,
+   "cacheKeyLength": 334,
+   "kingPart": "std_king_gold_v3_1_1_0.55_0.5_1_1_1_0.28_0.55_0.8_r8_king2clamp"
+  },
+  {
+   "name": "king4_mat",
+   "usedTimes": 11,
+   "cacheKeyLength": 323,
+   "kingPart": "std_king_gold_v3_1_1.2_0.9_0.5_1_0.5_1_r8_king2clamp"
+  },
+  {
+   "name": "king8_mat",
+   "usedTimes": 1,
+   "cacheKeyLength": 331,
+   "kingPart": "std_king_gold_v3_0.48_2.4_0.4_0.2_1.25_0.7_1.2_r8_king2clamp"
+  }
+ ],
+ "renderer": [
+  {
+   "programs": 140,
+   "geometries": 213,
+   "textures": 245,
+   "toneMapping": 0,
+   "toneMappingExposure": 1,
+   "outputColorSpace": "srgb"
+  }
+ ],
+ "picks position as loaded equals the file": {
+  "eye ball z- front (piece 13532)": true,
+  "eye ball z- off axis (piece 13532)": true,
+  "eye ball z+ front (piece 13533)": true,
+  "eye ball z+ off axis (piece 13533)": true,
+  "skin cheek": true,
+  "skin forehead": true,
+  "skin between brows": true,
+  "skin nose ridge": true,
+  "skin lower lip": true,
+  "skin chin": true,
+  "skin temple": true,
+  "skin lid over eye": true,
+  "skin neck": true
+ }
+}

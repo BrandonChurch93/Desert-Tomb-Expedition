@@ -1,0 +1,40 @@
+between the brows (2640 pixels)
+  state            L* spread   edge  hard%  moved
+  clay           51.3   12.6   0.56   0.00       
+  gold           59.6   51.6   2.74   7.80       
+  S45            58.5   37.9   1.59   0.00   0.53
+along the nose (9834 pixels)
+  state            L* spread   edge  hard%  moved
+  clay           51.5   11.4   0.66   0.00       
+  gold           50.2   48.0   3.06  14.07       
+  S45            51.0   42.0   2.36   5.63   0.29
+under the mouth (6840 pixels)
+  state            L* spread   edge  hard%  moved
+  clay           56.8    7.6   0.27   0.00       
+  gold           70.9   40.4   1.88   2.62       
+  S45            70.5   29.4   1.25   0.18   0.39
+lips (4896 pixels)
+  state            L* spread   edge  hard%  moved
+  clay           52.0   18.2   0.95   0.31       
+  gold           53.0   58.3   4.13  25.27       
+  S45            53.5   57.2   3.75  21.79   0.12
+temples (lifted) (8184 pixels)
+  state            L* spread   edge  hard%  moved
+  clay           54.0   13.0   0.30   0.00       
+  gold           49.9   54.4   1.52   6.56       
+  S45            49.2   46.5   1.18   4.14   0.28
+chin (lifted) (7920 pixels)
+  state            L* spread   edge  hard%  moved
+  clay           55.3   10.1   0.35   0.00       
+  gold           64.5   57.7   2.06   2.61       
+  S45            64.6   53.2   1.60   0.44   0.27
+forehead (not lifted) (8184 pixels)
+  state            L* spread   edge  hard%  moved
+  clay           53.1    9.9   0.26   0.00       
+  gold           60.7   40.4   1.71   5.29       
+  S45            61.0   37.7   1.67   5.29   0.03
+cheek to jaw (not lifted) (32736 pixels)
+  state            L* spread   edge  hard%  moved
+  clay           54.2   34.6   0.49   1.33       
+  gold           53.8   64.7   1.35   1.74       
+  S45            53.7   61.8   1.33   1.63   0.02

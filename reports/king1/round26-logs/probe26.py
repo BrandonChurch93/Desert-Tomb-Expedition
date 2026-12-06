@@ -31,6 +31,7 @@ if sys.argv[1] == 'picks':
     json.dump({'picks': picks, 'positions': {k: P[v].round(4).tolist() for k, v in picks.items()}, 'notes': notes}, open(R + 'out/work/king1/r24/picks26.json', 'w'), indent=1)
     print(json.dumps(picks)); print(notes)
 else:
+    MAPS = sys.argv[3] if len(sys.argv) > 3 else B + 'maps/'      # the sheets as committed (while another session has trial sheets swapped in, a copy taken from git is named here)
     rec = json.load(open(sys.argv[2])); D = rec['dump']; out = {'codeHash': rec['codeHash'], 'still': rec['still'], 'kings in scene': len(D['kings']), 'scenes seen': D['scenes'], 'renderers seen': D['renderers']}
     k = D['kings'][0]; out['king shown to root'] = k['shownToRoot']; out['parent chain'] = k['parentChain']
     rows = []
@@ -38,7 +39,8 @@ else:
         raw = prims[i]['POSITION'].astype('<f4').tobytes(); rows.append({'part': i, 'loaded vertices': m['attributes'].get('position'), 'loaded index count': m['indexCount'], 'file vertices': len(prims[i]['POSITION']), 'file index count': int(prims[i]['I'].size),
                      'positions byte for byte as the file': hashlib.sha256(raw).hexdigest() == m['positionSha256'], 'shown': m['shownToRoot'], 'matrixWorld identity': m['matrixWorldIsIdentity'], 'material': m['materialUuid'][:8], 'partId': m['userData'].get('partId'), 'standin': m['userData'].get('standin')})
     out['meshes'] = rows; out['parts in file'] = len(prims); out['glb sha256'] = hashlib.sha256(open(B + 'king_left1.glb', 'rb').read()).hexdigest()
-    out['other meshes inside his volume'] = D['othersInVolume']
+    out['other meshes inside his volume (finite bounds)'] = [o for o in D['othersInVolume'] if all(v is not None for v in o['box']['min'] + o['box']['max'])]
+    out['meshes with empty bounds the volume test also lists (not in his volume)'] = [o['name'] for o in D['othersInVolume'] if any(v is None for v in o['box']['min'] + o['box']['max'])]
     mats = []
     for mt in D['materials']:
         r = {x: mt[x] for x in ('name', 'type', 'color', 'roughness', 'metalness', 'aoMapIntensity', 'envMapIntensity', 'normalScale', 'hasEnvMap', 'hasLightMap', 'defines', 'userDataKeys', 'kingSatin', 'kingTune', 'programCacheKey', 'sameTextureFor')}
@@ -46,8 +48,8 @@ else:
         r['sheets'] = {}
         for n, f in (('map', 'albedo'), ('normalMap', 'normal'), ('roughnessMap', 'orm')):
             if n not in mt['sheets']: continue
-            im = np.asarray(Image.open(B + 'maps/king_left1_%s.png' % f).convert('RGBA')); s = mt['sheets'][n]
-            r['sheets'][f] = {'loaded pixels equal the file on disk': hashlib.sha256(im.tobytes()).hexdigest() == s['rgbaSha256'], 'file sha256': hashlib.sha256(open(B + 'maps/king_left1_%s.png' % f, 'rb').read()).hexdigest(),
+            im = np.asarray(Image.open(MAPS + 'king_left1_%s.png' % f).convert('RGBA')); s = mt['sheets'][n]
+            r['sheets'][f] = {'loaded pixels equal the file on disk': hashlib.sha256(im.tobytes()).hexdigest() == s['rgbaSha256'], 'file sha256': hashlib.sha256(open(MAPS + 'king_left1_%s.png' % f, 'rb').read()).hexdigest(),
                               'at': {nm: {'loaded': v['rgb'], 'file': im[v['row'], v['col'], :3].tolist()} for nm, v in s['at'].items()}}
         mats.append(r)
     out['materials on his meshes'] = mats; out['programs with the king key'] = D['programs']; out['renderer'] = D['rendererInfo']
