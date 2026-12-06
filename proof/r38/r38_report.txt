@@ -1,0 +1,90 @@
+ROUND 38 — ORIGIN/MAIN HEAD/SNOUT BASELINE AUDIT & MINIMAL PRODUCTION CANDIDATE
+===============================================================================
+Date: 2026-12-06 UTC
+Base commit: origin/main @ a4468e49 (Record the picture check before the next graphics pass)
+Code branch:  agent/scorpion-r38-main-head (candidate trial preserved in history; HEAD reverts to exact origin/main — original preserved)
+Proof branch: agent/scorpion-look-proof-r38 (files under proof/r38/, separate branch from code)
+Preserved prior branches (untouched):
+  - agent/scorpion-r37-head         @ 76e37a4955aa0a7c7164e437374a3b2c533cd0e2
+  - agent/scorpion-look-proof-r37   @ 38f3c129303efa781d0bc3f92eca2d5e7c388730
+  - agent/scorpion-r36-encounter    @ 1aa92da06d371f90cdae0cf63ae10df25a7a2e22
+  - agent/scorpion-look-proof-r36   @ 4cca4bf6957666d6597f53b58a1f10783f7542ad
+  - origin/main                     (never pushed; no deployment, no sound, no new funding)
+
+1. VERIFIED APPROVED REFERENCES & LOOK SPECIFICATION (UNMODIFIED)
+-----------------------------------------------------------------
+- S09.png:        35ce112a9b18133522676bb019fbb0b5c35d3315cee56292dfd475fe860f63e8
+- T-G.png:        0f91eebd1471e84656bb673eaafd8ef3d538ef0de403ae964d79b646660d281f
+- T-H.png:        12fc138c7d55be2b0675108db92aeb9316b1b85df7bbbcc9041ee81e658550c5
+- kit/04-LOOK.md: 5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d
+  (Line 39: "The scorpion is a real animal made huge: glossy black armour that reflects the flames
+   as orange streaks, fine hairs on the legs, dust thrown up at its feet. It keeps to the dark (T-G, T-H).")
+
+2. VERDICT: DOES A CENTRAL GOLD-ORANGE HEAD/NOSE HOTSPOT EXIST ON ORIGIN/MAIN?
+------------------------------------------------------------------------------
+NO. There is NO central gold-orange head/snout hotspot on `origin/main` (`a4468e49`) as it ships.
+
+- Why R36/R37 showed a gold-orange nose hotspot while `origin/main` does NOT:
+  The older R33–R37 trial stack had diverged from `origin/main` by 1,273 lines in
+  `src/creatures/scorpionLoader.ts` (plus a different GLB and textures), adding painted copper-orange
+  `r33Mouth` (`vec3(0.125, 0.078, 0.048)`), warm brown `r33Forehead` dropout on the lower snout,
+  warm brow tints, and an over-smoothed snout normal dome (`r33NormSoft = 0.42`).
+- By contrast, `origin/main` (`a4468e49`) ships a clean 216-line `src/creatures/scorpionLoader.ts`
+  with a single dark glossy obsidian `MeshPhysicalMaterial` (`scorpion_hero_chitin_pbr`:
+  `clearcoat: 1.0`, `clearcoatRoughness: 0.07`, `sheen: 0.12` `#ff9a3c`, `specularColor: #ffd2a0`,
+  `emissive: 0`).
+- Assets-loaded verified in capture (`?mode=capture&scene=blockout`, awaiting `window.__DTE__.ready`,
+  which awaits `scorpionRig.heroReady`, `handsPair.handsReady`, `heroToolsReady`, `galleryUnit.bay1Ready`):
+  34 scorpion hero meshes loaded (`meshInventory()` confirms `scorpion.giant-scorpion`, `meshCount: 34`,
+  `visibleCount: 34`, total scene `242,382 tris`, `483 meshes`, `50.755 MB` textures, 0 console errors).
+- Across all tested views on unmodified `origin/main` (12.0 m far approach, 10.6 m turned away ~12 deg
+  right, 7.5 m walking distance, 5.2 m close head-on, 4.2 m very close head-on, 4.75 m left-side view,
+  4.75 m right-side view, and the `S09` reference pose — explicitly a reference pose, NOT the production
+  film, which is unbuilt per `window.__DTE__.film()`):
+    * Head/snout and chelicerae are ALREADY jet-black glossy obsidian chitin with crisp orange flame
+      rim streaks (mean RGB on head/snout region: `[34.3, 10.3, 1.6]` at 7.5 m, `[37.6, 9.8, 1.6]` at
+      5.2 m, `[45.3, 10.3, 1.5]` at 4.2 m).
+    * The bright orange-red close-range reflection visible at 4.2 m and from the right side
+      (`still_very_close_4p2m.png`, `still_side_right.png`) is on the LEFT PINCER CLAW sitting < 1.0 m
+      from the carried Hero Torch — NOT a central hotspot on the head/snout.
+
+3. ORIGINAL (`origin/main`) VS APPROVED S09, T-G, AND T-H (HEAD-ON & SIDE)
+--------------------------------------------------------------------------
+Unmarked side-by-side comparisons preserved in `proof/r38/`:
+- `sbs_orig_s09ref_vs_S09.png`: `S09` reference pose camera vs `S09.png` (note: reference pose, not production film).
+- `sbs_orig_close_vs_TH.png`: `origin/main` head-on (`5.2 m`) vs `T-H.png`.
+- `sbs_orig_side_left_vs_TG.png` & `sbs_orig_side_right_vs_TG.png`: `origin/main` left & right side views
+  (`4.75 m`) in the same torchlight vs `T-G.png`.
+Observation: On `origin/main`, the head/snout matches the dark obsidian tone of `S09`/`T-G`/`T-H` without
+any painted-on orange or central nose hotspot. The real remaining visual gap between `origin/main` and
+`S09`/`T-G`/`T-H` is whole-body geometry/silhouette (stacked cylindrical carapace segments) and close-range
+mirror-lacquer red-orange glare on the pincer claws — neither of which is a head/snout hotspot.
+
+4. MINIMAL HEAD/SNOUT-ONLY PRODUCTION CANDIDATE (`cand_head`) & WHY ORIGINAL IS PRESERVED
+-----------------------------------------------------------------------------------------
+Candidate tested directly on `origin/main` (zero new player controls; preserves camera, light, route,
+timing, walk, silhouette, and all rear/pincer/leg/tail/eye materials):
+- Cloned `jawMaterial` for `scorpion_chelicera_jaw_L`/`R` (`clearcoat: 0.45`, `clearcoatRoughness: 0.24`,
+  `sheen: 0.0`, `specularColor: #f2e6da`) and masked anterior snout of `scorpion_carapace`
+  (`vScorpSnoutW = smoothstep(-0.55, -0.92, position.y)`) after `#include <lights_physical_fragment>`.
+- Failure recorded cleanly: first compile attempt placed the hook before `#include <clearcoat_normal_fragment_begin>`
+  where `material` was undeclared (1 WebGL shader console error); moving after `#include <lights_physical_fragment>`
+  resolved cleanly to 0 console errors and 6/6 creature tests passing.
+- Measured pixel diff (`origin/main` vs `cand_head`, 1280x720, threshold >= 3/255):
+    * `walk_far`        (12.0 m):   242 px, maxDiff= 89, orig=[37.3, 12.6, 2.8] -> cand=[29.9, 10.8, 2.5]
+    * `face_away`       (10.6 m):   403 px, maxDiff=125, orig=[35.4, 11.2, 1.9] -> cand=[28.5,  9.5, 1.6]
+    * `walk_mid_7p5m`   ( 7.5 m): 1,208 px, maxDiff=184, orig=[34.3, 10.3, 1.6] -> cand=[28.1,  9.5, 1.4]
+    * `close_5p2m`      ( 5.2 m): 3,397 px, maxDiff=197, orig=[37.6,  9.8, 1.6] -> cand=[27.4,  9.8, 1.6]
+    * `very_close_4p2m` ( 4.2 m): 6,164 px, maxDiff=187, orig=[45.3, 10.3, 1.5] -> cand=[29.2, 10.3, 1.7]
+    * `side_left`       (4.75 m): 1,446 px, maxDiff= 58, orig=[27.4,  5.9, 1.3] -> cand=[16.6,  5.5, 1.3]
+    * `side_right`      (4.75 m): 3,837 px, maxDiff=213, orig=[43.4, 11.1, 1.6] -> cand=[30.4, 11.0, 1.7]
+    * `s09ref_pose`     (10.3 m):   256 px, maxDiff= 70, orig=[36.1, 12.2, 2.5] -> cand=[28.1, 10.4, 2.3]
+
+Decision: PRESERVE ORIGINAL `origin/main`.
+- At walking distance (7.5 m), `cand_head` changes only 1,208 px (visually imperceptible).
+- Even at 5.2 m and 4.2 m, `origin/main` already has jet-black obsidian head/snout chitin with no central
+  hotspot, and `cand_head` slightly dulls the crisp glossy-black flame glints called for by `kit/04-LOOK.md`
+  while adding 2 cloned materials + a custom shader cache key for no real visual benefit.
+- Both the `cand_head` trial commit and the clean revert preserving exact `origin/main` are recorded on
+  `agent/scorpion-r38-main-head`, and all originals + unmarked SBS comparisons are preserved on
+  `agent/scorpion-look-proof-r38` (`proof/r38/MANIFEST.txt`).

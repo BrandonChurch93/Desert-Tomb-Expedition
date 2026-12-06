@@ -1,0 +1,188 @@
+{
+  "label": "main_orig",
+  "assetCheck": {
+    "scorpInventoryCount": 3,
+    "scorpInventorySample": [
+      {
+        "unit": "scorpion",
+        "resolvedPartId": "scorpion.giant-scorpion",
+        "rawLabel": "scorpion.giant-scorpion",
+        "parentName": "scorpion_body",
+        "isStandIn": true,
+        "meshCount": 34,
+        "visibleCount": 34
+      },
+      {
+        "unit": "treasury",
+        "resolvedPartId": "hands.in-the-hand-gold-scorpion-jewel",
+        "rawLabel": "hands.in-the-hand-gold-scorpion-jewel",
+        "parentName": "area_4a_treasury",
+        "isStandIn": true,
+        "meshCount": 2,
+        "visibleCount": 2
+      },
+      {
+        "unit": "treasury",
+        "resolvedPartId": "treasury.small-scorpions",
+        "rawLabel": "treasury.small-scorpions",
+        "parentName": "area_4a_treasury",
+        "isStandIn": true,
+        "meshCount": 1,
+        "visibleCount": 1
+      }
+    ],
+    "stats": {
+      "triangles": 242382,
+      "meshes": 483,
+      "textureMb": 50.755,
+      "lights": 42
+    }
+  },
+  "consoleErrors": [],
+  "shots": [
+    {
+      "name": "walk_far",
+      "desc": "Player eye far approach (12.0 m)",
+      "distM": 12,
+      "pos": [
+        0,
+        -1.85,
+        -86.8
+      ],
+      "lookAt": [
+        0,
+        -2.25,
+        -98.8
+      ],
+      "vfov": 42.98,
+      "hands": true,
+      "file": "still_walk_far.png"
+    },
+    {
+      "name": "face_away",
+      "desc": "Player eye turned away right (~12 deg, 10.6 m)",
+      "distM": 10.6,
+      "pos": [
+        0,
+        -1.85,
+        -88.2
+      ],
+      "lookAt": [
+        2.2,
+        -2.1,
+        -98.8
+      ],
+      "vfov": 42.98,
+      "hands": true,
+      "file": "still_face_away.png"
+    },
+    {
+      "name": "walk_mid_7p5m",
+      "desc": "Player eye walking distance (7.5 m)",
+      "distM": 7.5,
+      "pos": [
+        0,
+        -1.85,
+        -91.3
+      ],
+      "lookAt": [
+        0,
+        -2.3,
+        -98.8
+      ],
+      "vfov": 42.98,
+      "hands": true,
+      "file": "still_walk_mid_7p5m.png"
+    },
+    {
+      "name": "close_5p2m",
+      "desc": "Player eye close head-on (5.2 m)",
+      "distM": 5.2,
+      "pos": [
+        0,
+        -1.85,
+        -93.6
+      ],
+      "lookAt": [
+        0,
+        -2.35,
+        -98.8
+      ],
+      "vfov": 42.98,
+      "hands": true,
+      "file": "still_close_5p2m.png"
+    },
+    {
+      "name": "very_close_4p2m",
+      "desc": "Player eye very close head-on (4.2 m)",
+      "distM": 4.2,
+      "pos": [
+        0,
+        -1.85,
+        -94.6
+      ],
+      "lookAt": [
+        0,
+        -2.4,
+        -98.8
+      ],
+      "vfov": 42.98,
+      "hands": true,
+      "file": "still_very_close_4p2m.png"
+    },
+    {
+      "name": "side_left",
+      "desc": "Player eye left-side view in same torchlight (4.75 m)",
+      "distM": 4.75,
+      "pos": [
+        -3.1,
+        -1.85,
+        -95.2
+      ],
+      "lookAt": [
+        0,
+        -2.35,
+        -98.8
+      ],
+      "vfov": 42.98,
+      "hands": true,
+      "file": "still_side_left.png"
+    },
+    {
+      "name": "side_right",
+      "desc": "Player eye right-side view in same torchlight (4.75 m)",
+      "distM": 4.75,
+      "pos": [
+        3.1,
+        -1.85,
+        -95.2
+      ],
+      "lookAt": [
+        0,
+        -2.35,
+        -98.8
+      ],
+      "vfov": 42.98,
+      "hands": true,
+      "file": "still_side_right.png"
+    },
+    {
+      "name": "s09ref_pose",
+      "desc": "S09 reference pose camera (unmounted, NOT production film)",
+      "distM": 10.3,
+      "pos": [
+        0,
+        -1.85,
+        -88.5
+      ],
+      "lookAt": [
+        0,
+        -2.25,
+        -98.8
+      ],
+      "vfov": 52,
+      "hands": false,
+      "file": "still_s09ref_pose.png"
+    }
+  ]
+}
