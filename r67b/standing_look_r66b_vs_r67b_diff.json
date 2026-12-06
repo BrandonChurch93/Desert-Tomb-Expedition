@@ -1,0 +1,8 @@
+{
+  "beforeLook": "/dev/shm/gallery_south_wall_r66b/south_wall_v1/cam_01_standing_look_film.png",
+  "afterLook": "/dev/shm/gallery_r67b/after/after_standing_look_film.png",
+  "changedPixels": 36682,
+  "changedPct": 3.9803,
+  "maxChannelDiff": 30,
+  "meanAbsChannelDiff": 0.0356
+}

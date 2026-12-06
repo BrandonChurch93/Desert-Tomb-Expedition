@@ -1,0 +1,126 @@
+{
+  "ok": true,
+  "errors": [],
+  "audit": {
+    "openExitSlab": {
+      "name": "hero_door_keyroom_exit",
+      "visible": true,
+      "min": [
+        -0.51,
+        -1.5,
+        -70.19
+      ],
+      "max": [
+        0.51,
+        0.5,
+        -70.07
+      ]
+    },
+    "shutExitSlab": {
+      "name": "hero_door_keyroom_exit",
+      "visible": true,
+      "min": [
+        -0.51,
+        -3.5,
+        -70.19
+      ],
+      "max": [
+        0.51,
+        -1.5,
+        -70.07
+      ]
+    },
+    "arch_south_wall": {
+      "name": "arch_south_wall",
+      "visible": true,
+      "min": [
+        -4.4,
+        -3.5,
+        -70.2
+      ],
+      "max": [
+        4.4,
+        3,
+        -70
+      ]
+    },
+    "bk_keyroom_doorframes": {
+      "name": "bk_keyroom_doorframes",
+      "visible": true,
+      "min": [
+        -0.9814,
+        -3.5,
+        -70.0001
+      ],
+      "max": [
+        0.9811,
+        -0.8773,
+        -66
+      ]
+    },
+    "lightingHooks": {
+      "arch_end_wall": {
+        "matName": "arch_end_wall_mat",
+        "cacheKey": "gallery_fire_light_v2_inst_lin_std_upper",
+        "hasEnvMap": true,
+        "hasMap": true,
+        "hasNormalMap": true,
+        "hasAoMap": true,
+        "normalScale": [
+          1.9,
+          1.9
+        ]
+      },
+      "arch_south_wall": {
+        "matName": "arch_south_wall_mat",
+        "cacheKey": "onBeforeCompile(){}_upper",
+        "hasEnvMap": true,
+        "hasMap": true,
+        "hasNormalMap": true,
+        "hasAoMap": true,
+        "normalScale": [
+          1.9,
+          1.9
+        ]
+      }
+    }
+  },
+  "captures": [
+    {
+      "file": "after_standing_look_film.png",
+      "triangles": 1138736,
+      "calls": 252,
+      "sha256": "995f5f44850372317f5b3156ed4eeec5174a58c5cd5c4279e76924fcbcc8b857"
+    },
+    {
+      "file": "after_open_south_center.png",
+      "triangles": 356307,
+      "calls": 132,
+      "sha256": "55f5a6190a8999decd14df57c13173b06fd95f7d48fe36f200d3e5ce2be7a571"
+    },
+    {
+      "file": "after_open_south_closeup.png",
+      "triangles": 209523,
+      "calls": 114,
+      "sha256": "3b5efa380546809a76763e82295a8c23dbd000c73530dd45877ad302d6d53c19"
+    },
+    {
+      "file": "after_open_keyroom_side.png",
+      "triangles": 1149938,
+      "calls": 270,
+      "sha256": "02f4d803bf3e2cf6df5a5784cb499d613d5172abd8a182fe499779ce1e289f3f"
+    },
+    {
+      "file": "after_shut_gallery_side.png",
+      "triangles": 209619,
+      "calls": 116,
+      "sha256": "6360123c683d8dc7d630685d85979284abe990fdfcf8832292b374a2880c1de2"
+    },
+    {
+      "file": "after_shut_keyroom_side.png",
+      "triangles": 1150112,
+      "calls": 292,
+      "sha256": "5a707ad40734bef078a643a908e4b0ae0fb83239af0d82154e5dc88a94a1341b"
+    }
+  ]
+}
