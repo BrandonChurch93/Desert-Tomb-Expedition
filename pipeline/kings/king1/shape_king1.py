@@ -181,6 +181,10 @@ ROUND23, BALL23_WIDER, BALL23_OUT = 0.030, 1.10, 0.003   # metres the face's fro
 FACE23_TOP = (0.120, 0.146)
 EYE23_ANALYTIC = not os.environ.get('K1_NOEYE23')
 HAND24_CLOSE = None if os.environ.get('K1_NOHAND24') else (1.02, 0.10, 2.6)   # round 24: the fingers' width of their spacing; the end joints fuller by this share; how flat their sides lie
+NORMALS25 = None if os.environ.get('K1_NONORMALS25') else (-0.33,)   # round 25 (the lead: a jagged split at the mouth; forehead, nose and fists stamped; one controlled local face-normal trial). MEASURED: the skin's shading normals were summed over the triangle list as it stood before the face was shaped (line 415), which still holds the mouth's and the nostrils' pockets and every triangle taken out since; the shipped upper lip's shading normals stood up to 83 degrees off their own triangles. On the head (above this height) each point's shading normal is now summed over the triangles that ship, weighted by area. No point moves
+LIPS25 = None if os.environ.get('K1_NOLIPS25') else (0.0022, 0.0045, 0.25, 0.37, 0.7)   # round 25 (the lead: the mouth has a jagged split; a softer, closed parting). MEASURED on the shipped mesh: each lip's relief fell to nothing at the parting and the line lay 3 mm under the ground, so the lips stood as two ridges with a slot between them 10 to 12 mm deep within 4 mm of the line (one row of triangles each side, own normals up to 82 degrees apart across an edge). Now each lip stays full from its crest to the parting (it falls by this share of its height: the upper's, the lower's) and the two meet in one shallow crease: metres deep under the lower-standing lip, metres its reach each side; and toward the corners each lip's height runs out with this power (it ended in an upright edge at each corner of the lower lip)
+CHEEK25 = None if os.environ.get('K1_NOCHEEK25') else (0.007, 0.080, 0.050)   # round 25 (the lead: the cheek's turn into the jaw). MEASURED in plan at -0.10: the skin's turn from straight ahead fell from 27 degrees at 40 mm to 9 at 60 to 70 mm (a flat front on the cheek) and then ran to 44 at 100 mm: a plate with an edge. The cheek's swell: metres (0.012 before), metres from the middle line (0.090), its reach across (0.040)
+JAW25 = None if os.environ.get('K1_NOJAW25') else (0.014, 0.055)             # round 25: the front's fall under the jaw's line begins this far over the line and takes this reach (0 and 0.030 before: at 0.08 m from the middle the skin turned from 32 to 72 degrees within 20 mm, a hard line under the cheek)
 LIPS24_EVEN = 0.0                                          # round 24, tried and left off (0): at 4.8 mm from the parting each lip's first row folded more skin onto the line, and the parting ran in larger teeth
 NECK24_LOW = None   # round 24, first try, left off: the low neck's width scaled by height, ((-0.290, 1.0), (-0.272, 0.88), (-0.256, 0.71), (-0.240, 0.70), (-0.226, 0.91), (-0.212, 1.0)). MEASURED by level cuts through the triangles: still 0.340 m at -0.24 (T-D 0.291), the widest point 0.23 m behind the face (the neck's sides running out to the shoulders), while the throat in front was drawn thin
 NECK24_COLUMN = ((-0.205, 0.30), (-0.215, 0.150), (-0.25, 0.146), (-0.26, 0.150), (-0.27, 0.160), (-0.28, 0.175), (-0.29, 0.215), (-0.30, 0.30))   # round 24: the neck as a column: height, and the half width no point of the neck's skin passes (T-D: 0.289 m wide at -0.20, 0.291 at -0.24, 0.349 at -0.28); the throat in front keeps its own width
@@ -1875,13 +1879,25 @@ if FACE23:
         hu_ = LIPS23[2] * np.clip(1 - (Aq / MOUTH23_HALF) ** 2, 0, 1) ** 0.6 * (1 - LIPS23[4] * np.exp(-(Aq / 0.009) ** 2))     # the upper lip's height, with its bow
         hl_ = LIPS23[3] * np.clip(1 - (Aq / (0.90 * MOUTH23_HALF)) ** 2, 0, 1) ** 0.6
         qu_, ql_ = np.clip((Yq - yp_) / np.maximum(hu_, 1e-6), 0, 1), np.clip((yp_ - Yq) / np.maximum(hl_, 1e-6), 0, 1)
-        F_ += LIPS23[0] * np.minimum(hu_ / LIPS23[2], 1) ** 0.5 * np.sin(np.pi * qu_ ** 0.8) ** LIPS23[5] + LIPS23[1] * np.minimum(hl_ / LIPS23[3], 1) ** 0.5 * np.sin(np.pi * ql_ ** 0.9) ** LIPS23[5]
-        F_ -= MOUTH23_LINE[0] * np.clip(1 - (Aq / (1.07 * MOUTH23_HALF)) ** 2, 0, 1) ** 0.5 * np.exp(-0.5 * ((Yq - yp_) / MOUTH23_LINE[1]) ** 2)
+        if LIPS25:
+            _Lu, _Ll = LIPS23[0] * np.minimum(hu_ / LIPS23[2], 1) ** 0.5, LIPS23[1] * np.minimum(hl_ / LIPS23[3], 1) ** 0.5      # each lip's height over the ground at its crest
+            _Lu, _Ll = _Lu * np.clip(1 - (Aq / MOUTH23_HALF) ** 2, 0, 1) ** LIPS25[4], _Ll * np.clip(1 - (Aq / (0.90 * MOUTH23_HALF)) ** 2, 0, 1) ** LIPS25[4]
+            _qu0, _ql0 = 0.5 ** (1 / 0.8), 0.5 ** (1 / 0.9)                                                                    # where each crest lies, of the lip's height from the parting
+            _pu = np.where(qu_ >= _qu0, np.sin(np.pi * qu_ ** 0.8) ** LIPS23[5], 1 - LIPS25[2] * (1 - qu_ / _qu0) ** 2)        # from the crest to the parting the lip stays full
+            _pl = np.where(ql_ >= _ql0, np.sin(np.pi * ql_ ** 0.9) ** LIPS23[5], 1 - LIPS25[3] * (1 - ql_ / _ql0) ** 2)
+            _hu0, _hl0 = _Lu * (1 - LIPS25[2]), _Ll * (1 - LIPS25[3])                                                           # each lip's height at the parting
+            _bot = np.minimum(_hu0, _hl0) - LIPS25[0] * np.clip(1 - (Aq / (1.07 * MOUTH23_HALF)) ** 2, 0, 1) ** 0.5             # the crease's bottom
+            _t = Yq - yp_
+            _roll = np.clip(1 - np.abs(_t) / LIPS25[1], 0, 1) ** 2
+            F_ += np.where(_t >= 0, _Lu * _pu - (_hu0 - _bot) * _roll, _Ll * _pl - (_hl0 - _bot) * _roll)
+        else:
+            F_ += LIPS23[0] * np.minimum(hu_ / LIPS23[2], 1) ** 0.5 * np.sin(np.pi * qu_ ** 0.8) ** LIPS23[5] + LIPS23[1] * np.minimum(hl_ / LIPS23[3], 1) ** 0.5 * np.sin(np.pi * ql_ ** 0.9) ** LIPS23[5]
+            F_ -= MOUTH23_LINE[0] * np.clip(1 - (Aq / (1.07 * MOUTH23_HALF)) ** 2, 0, 1) ** 0.5 * np.exp(-0.5 * ((Yq - yp_) / MOUTH23_LINE[1]) ** 2)
         F_ -= 0.0018 * _g(Yq - (_ym + 0.030), 0.012, Aq, 0.007) + 0.0025 * _g(Yq - (_ym + 0.004), 0.008, Aq - 1.07 * MOUTH23_HALF, 0.008) + MOUTH23_UNDER * _g(Yq - (_ym - 0.034), 0.009, Aq, 0.030)
-        F_ += CHIN23[0] * _g(Yq - CHIN23[1], 0.028, Aq, JAW24[0]) + CHEEK23[0] * _g(Yq - CHEEK23[1], 0.045, Aq - CHEEK23[2], 0.040)
+        F_ += CHIN23[0] * _g(Yq - CHIN23[1], 0.028, Aq, JAW24[0]) + (CHEEK25[0] * _g(Yq - CHEEK23[1], 0.045, Aq - CHEEK25[1], CHEEK25[2]) if CHEEK25 else CHEEK23[0] * _g(Yq - CHEEK23[1], 0.045, Aq - CHEEK23[2], 0.040))
         F_ -= SOCKET23 * _g(Yq - _ey, 0.028, Aq - _ea, 0.045)
         F_ += JAW24[2] * _g(Yq - CHEEK23_LOW[1], 0.050, Aq - CHEEK23_LOW[2], 0.042)
-        F_ -= JAWLINE23[0] * ss(0.0, JAWLINE23[3], JAWLINE23[1] + JAW24[1] * (np.clip(Aq, 0, 0.17) / 0.10) ** 2 - Yq) * ss(0.025, 0.075, Aq)   # under the jaw's line (lowest at the chin, rising toward the ears) the front falls back to the neck: the chin a round U
+        F_ -= JAWLINE23[0] * ss(-JAW25[0] if JAW25 else 0.0, JAW25[1] if JAW25 else JAWLINE23[3], JAWLINE23[1] + JAW24[1] * (np.clip(Aq, 0, 0.17) / 0.10) ** 2 - Yq) * ss(0.025, 0.075, Aq)   # under the jaw's line (lowest at the chin, rising toward the ears) the front falls back to the neck: the chin a round U
         return B_ + F_ - ROUND23 * ss(0.06, 0.18, Aq) ** 2
 
     # the pockets: the mouth's is laid shut along the lips' line; each nostril's is drawn to one point of the skin; the sockets' backs keep their depth
@@ -2605,6 +2621,21 @@ log['robe_top']['bared_vertices'] = int((bare_w > 0.5).sum())
 # normals of the body that moved
 moved = main | head_sel
 _Nw18 = wnormals(G[first0])
+if NORMALS25:                                          # round 25: the head's shading normals from the triangles that ship (see NORMALS25)
+    _Wt25 = wid0[gold['I']]
+    _Q25 = G[first0]
+    _fn25 = np.cross(_Q25[_Wt25[:, 1]] - _Q25[_Wt25[:, 0]], _Q25[_Wt25[:, 2]] - _Q25[_Wt25[:, 0]])
+    _N25 = np.zeros_like(_Q25)
+    for _k25 in range(3):
+        np.add.at(_N25, _Wt25[:, _k25], _fn25)
+    _l25 = np.linalg.norm(_N25, axis=1)
+    _hw25 = np.zeros(len(_Q25), bool); _hw25[wid0[head_sel & (G[:, 1] > NORMALS25[0])]] = True
+    _use25 = _hw25 & (_l25 > 1e-12)
+    log['normals_r25'] = {'head_points': int(_hw25.sum()), 'taken_from_shipped_triangles': int(_use25.sum()), 'triangles_then': int(len(Wt)), 'triangles_shipped': int(len(_Wt25)),
+                          'turned_over_5_deg': int((np.degrees(np.arccos(np.clip((_N25[_use25] / _l25[_use25, None] * _Nw18[_use25]).sum(1), -1, 1))) > 5).sum()),
+                          'turned_over_30_deg': int((np.degrees(np.arccos(np.clip((_N25[_use25] / _l25[_use25, None] * _Nw18[_use25]).sum(1), -1, 1))) > 30).sum())}
+    print('normals r25', log['normals_r25'])
+    _Nw18[_use25] = _N25[_use25] / _l25[_use25, None]
 # round 18 (the polished gold mirrors every small wave of the skin: the face and the chest stood rippled): the moved skin's normals are evened with
 # their neighbours' (the form itself stays)
 _Ns18 = _Nw18.copy()
@@ -2624,7 +2655,7 @@ if BASE_FACE and not LIP_LINE_NORMALS19: _ml = _ml & False      # round 19: on f
 _nl = np.stack([np.full(_ml.sum(), 0.93), np.full(_ml.sum(), -0.12), 0.35 * (G[_ml, 2] - cz) / 0.075], 1)
 gold['NORMAL'][_ml] = _nl / np.linalg.norm(_nl, axis=1, keepdims=True)
 log['lip_line_normals'] = int(_ml.sum())
-if FACE23:                                             # round 23: the lips' shut line looks straight out of the face (the shut pocket's slivers lie on it)
+if FACE23 and not NORMALS25:                           # round 23: the lips' shut line looks straight out of the face (the shut pocket's slivers lie on it); round 25: not needed, the line takes its triangles' own normal
     _nl = np.stack([np.full(len(_line23), 0.93), np.full(len(_line23), -0.12), 0.35 * (G[_line23, 2] - cz) / 0.075], 1)
     gold['NORMAL'][_line23] = _nl / np.linalg.norm(_nl, axis=1, keepdims=True)
 tg = np.cross(up, gold['NORMAL'][moved])
