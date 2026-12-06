@@ -5,7 +5,7 @@
   "madeBy": "pipeline/blender/gallery/architecture/",
   "placings": 70,
   "triangles": 86978,
-  "bytes": 41850314,
+  "bytes": 41858708,
   "files": [
     {
       "path": "public/assets/gallery/architecture/beam.glb",
@@ -279,8 +279,8 @@
     },
     {
       "path": "public/assets/gallery/architecture/maps/plinth_near_albedo.png",
-      "bytes": 478322,
-      "sha256": "87c3178992cede16dd3a792f50bffe00d4732ac2b4675ed8f412bcc4aa1aa3f5"
+      "bytes": 486716,
+      "sha256": "8fd9504dc2e45cf96c5fbac4aef1d3cb881011ef7a701ff07bc6c97e70391894"
     },
     {
       "path": "public/assets/gallery/architecture/maps/plinth_near_normal.png",
