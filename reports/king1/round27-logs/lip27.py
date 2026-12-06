@@ -9,7 +9,7 @@ from scipy import ndimage
 sys.path.insert(0, '/home/user/workspace/dte/pipeline/kings/king1')
 from k1lib import load_glb, weld, components
 R = '/home/user/workspace/dte/'; S = R + 'out/work/stills/'; CZ = -75.4
-INST = R + 'public/assets/gallery/bay1/king_left1.glb'
+INST = R + 'out/work/king1/shape27/C/king_left1.glb'   # the installed file, taken from git (the chain swaps the one under public/ while it renders)
 LOOK = {'pos': [0, -2.014, -71.277], 'lookAt': [0, -0.918, -81.217], 'vfovDeg': 61.84}
 Y0, Y1, A = -0.160, -0.1155, 0.036
 

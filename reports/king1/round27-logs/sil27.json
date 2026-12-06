@@ -1,0 +1,27 @@
+{
+ "gallery.look": {
+  "figure_pixels_at_2x": 1078995,
+  "differ_at_2x": 0,
+  "box_at_still_scale": null
+ },
+ "head": {
+  "figure_pixels_at_2x": 3392180,
+  "differ_at_2x": 0,
+  "box_at_still_scale": null
+ },
+ "head34": {
+  "figure_pixels_at_2x": 3257850,
+  "differ_at_2x": 0,
+  "box_at_still_scale": null
+ },
+ "headside": {
+  "figure_pixels_at_2x": 3023514,
+  "differ_at_2x": 145,
+  "box_at_still_scale": [
+   1507.5,
+   1049.5,
+   1518.5,
+   1096.0
+  ]
+ }
+}

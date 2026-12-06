@@ -6,6 +6,7 @@ What it does (numpy only, no bpy): on the skin's own piece, below the lips' part
 field (millimetres) that is a function of its height below the parting line and its distance from the face's middle line. The field was designed on the
 middle line's profile (out/work/king1/lip1d27.py, kept beside the round's logs) so that the lower lip's turn is spread over four rows of the mesh
 instead of two: MEASURED before, 45 and 39 degrees at two neighbouring rows 4.7 mm apart (11.0 degrees per mm between them).
+The parting line is read from the upper lip's lower edge; the lower lip's contact row under it (0.9 mm) is held, so the closed parting stays closed.
 Kept as they are: the parting line itself and everything above it, the mouth's width and corners, the chin's point and all below, the mouth's
 inner pocket, every other piece (eyes, crown, fists), all triangles, all UVs, the one material. Shading normals are re-made only for the points moved
 and their neighbours (area-weighted, keeping each point's own split, as the built file has them); tangents are squared to the new normals.
@@ -17,8 +18,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from k1lib import load_glb, save_glb, weld, components
 
 CZ = -75.4                                   # the figure's middle line (world z)
-# height below the parting (m) -> (forward +x, up +y) in metres, on the middle line. From lip1d27.py (weights 0.6, 1.0).
-KNOTS = np.array([[0.0, 0.0, 0.0], [0.0005, 1.07, -0.75], [0.0041, -1.14, -0.48], [0.0088, -0.86, -0.52], [0.0177, 1.58, -0.34], [0.0292, 0.72, -0.22], [0.0402, -0.40, 0.04], [0.0457, 0.0, 0.0]])
+# height below the parting (m) -> (forward +x, up +y) in millimetres, on the middle line. From lip1d27.py (weights 0.6, 1.0; the parting and the contact row held).
+KNOTS = np.array([[0.0, 0.0, 0.0], [0.0009, 0.0, 0.0], [0.0041, -1.43, -0.22], [0.0088, -0.88, -0.71], [0.0177, 1.83, -0.33], [0.0292, 0.79, -0.25], [0.0402, -0.38, 0.06], [0.0457, 0.0, 0.0]])
+T_HOLD = 0.0009                              # the lower lip's contact row (within 0.9 mm under the parting line) stays: a first trial moved it 0.7 mm down and the parting opened as a black line
 Z_FULL, Z_END = [float(v) for v in os.environ.get('K1_LIP_Z', '0.030,0.041').split(',')]   # full strength within Z_FULL of the middle line, none beyond Z_END (the mouth's corners lie at 43 mm)
 T_NARROW = float(os.environ.get('K1_LIP_NARROW', '0'))   # how much shorter the lip is taken to stand toward the corners (0 = the middle line's heights everywhere)
 X_BACK = -3.585                              # behind this lies the mouth's inner pocket: untouched
@@ -60,21 +62,20 @@ def main():
     dz = P[:, 2] - CZ; az = np.abs(dz)
     nose = int(np.argmax(np.where((az < 0.01) & (P[:, 1] > -0.06) & (P[:, 1] < -0.02), P[:, 0], -99)))
     skin = lab == lab[nose]
-    # the parting line: points of the skin in the mouth's box that stand within 0.4 mm of another whose normal looks the other way (the built file's own closed crease)
-    box = skin & (az < 0.046) & (P[:, 1] > -0.122) & (P[:, 1] < -0.104) & (P[:, 0] > X_BACK)
+    # the parting line: the upper lip's lower edge (front skin in the mouth's box whose normal looks down by over 30 degrees), its lowest points along the mouth
+    # (the two lips' edges lie on one line but do not share points, so the line is read from the upper lip, which this trial never moves)
+    box = skin & (az < 0.046) & (P[:, 1] > -0.122) & (P[:, 1] < -0.104) & (P[:, 0] > X_BACK) & (N[:, 1] < -0.5)
     idx = np.nonzero(box)[0]
-    dd = np.linalg.norm(P[idx][:, None] - P[idx][None], axis=2)
-    up, dn = N[idx, 1] > 0.25, N[idx, 1] < -0.25
-    part = idx[up & ((dd < 0.0004) & dn[None]).any(1)]                        # the lower lip's side of the line (its normal looks up; the upper lip's copy looks down)
+    low = np.array([P[i, 1] <= P[idx, 1][np.abs(dz[idx] - dz[i]) < 0.003].min() + 0.0003 for i in idx])
+    part = idx[low]
     po = np.argsort(dz[part]); pz, py = dz[part][po], P[part][po][:, 1]
     ypart = np.interp(dz, pz, py)
     t = (ypart - P[:, 1]) / (1 - T_NARROW * ss(0.010, 0.040, az))
     w = (1 - ss(Z_FULL, Z_END, az)) * k
-    reg = skin & (P[:, 0] > X_BACK) & (N[:, 0] > 0) & (t > 1e-5) & (t < KNOTS[-1, 0]) & (az < Z_END) & ~((t < 0.003) & (N[:, 1] < 0))
-    reg[np.isin(wid, wid[part])] = False                                    # the parting's own points stay
+    reg = skin & (P[:, 0] > X_BACK) & (N[:, 0] > 0) & (t > T_HOLD) & (t < KNOTS[-1, 0]) & (az < Z_END) & ~((t < 0.003) & (N[:, 1] < 0))
     # a point stands at one place under several UVs: all its copies move as one
     wreg = np.zeros(nw, bool); wreg[wid[reg]] = True
-    reg = wreg[wid] & skin & ~np.isin(wid, wid[part])
+    reg = wreg[wid] & skin
     dxm = np.interp(t, KNOTS[:, 0], KNOTS[:, 1]) * 1e-3 * w
     dym = np.interp(t, KNOTS[:, 0], KNOTS[:, 2]) * 1e-3 * w
     P2 = P.copy()
@@ -107,7 +108,7 @@ def main():
     log = {
         'what': 'round 27 TRIAL, not installed', 'in': src, 'in_sha256': hashlib.sha256(open(src, 'rb').read()).hexdigest(), 'strength': k, 'z_full_end_m': [Z_FULL, Z_END], 't_narrow': T_NARROW,
         'parting_points': int(len(part)), 'parting_y_middle_m': float(np.interp(0, pz, py)), 'parting_y_ends_m': [float(py[0]), float(py[-1])], 'parting_z_ends_m': [float(pz[0]), float(pz[-1])],
-        'points_moved': int((moved > 0).sum()), 'places_moved': int(len(np.unique(wid[moved > 0]))), 'points_of_skin': int(skin.sum()),
+        'held_under_parting_m': T_HOLD, 'moved_nearest_to_parting_mm': float(t[moved > 0].min() * 1e3) if (moved > 0).any() else None, 'points_moved': int((moved > 0).sum()), 'places_moved': int(len(np.unique(wid[moved > 0]))), 'points_of_skin': int(skin.sum()),
         'move_mm': {'max': float(moved.max() * 1e3), 'mean_of_moved': float(moved[moved > 0].mean() * 1e3), 'p95': float(np.percentile(moved[moved > 0], 95) * 1e3)},
         'moved_box_m': {'y': [float(P[moved > 0, 1].min()), float(P[moved > 0, 1].max())], 'z_off_middle': [float(dz[moved > 0].min()), float(dz[moved > 0].max())], 'x': [float(P[moved > 0, 0].min()), float(P[moved > 0, 0].max())]},
         'normals_remade': int(touch.sum()), 'stored_vs_remade_before_deg': {'median': float(np.median(agree)), 'p95': float(np.percentile(agree, 95)), 'max': float(agree.max())},

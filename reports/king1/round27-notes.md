@@ -11,21 +11,30 @@ States compared: **C** untouched (installed), **S** shape alone, **SS** shape + 
 Rows of the mesh under the parting (height y, front x, shading normal's pitch): -0.1150 parting; -0.1155 +55.1 deg; -0.1191 +33.9; -0.1238 -17.6; -0.1327 -29.2; -0.1442 -14.4 (groove); -0.1552 +5.5 (chin).
 Between the rows at -0.1191 and -0.1238 the normal turns 51.5 deg in 4.7 mm (11.0 deg per mm); the next steps turn 1 to 4 deg per mm. The two folds there are 45 and 39 deg (largest edge 47.3 deg). The light rim measured in round 26 (height -0.1188 clay, -0.1206 gold) lies on this turn: the lower lip's top rim, not the groove above the chin.
 
-## The trial (MEASURED by the script; logs `round27-logs/shape_S.json`, first field `shape_S0_first_field.json`)
-Two fields were built. The first (S0) had full strength within 14 mm of the middle line and none beyond 36 mm. MEASURED on round 26's gallery still: the gallery camera's brightest stripe under the mouth lies 30 mm off the middle line on the near side (height -0.124 to -0.139), where S0 had 0.18 of its strength. So S0 was stopped after two stills (kept as `k1_r27_S0_head`, `k1_r27_S0_head34`) and the field widened: **S = full strength within 30 mm, none beyond 41 mm** (the mouth's corners lie at 43 mm).
+## The trial (MEASURED by the script; logs `round27-logs/shape_S.json`, earlier fields `shape_S0_first_field.json`, `shape_S1_second_field.json`)
+Three fields were built; only the third (S) is compared. All are kept (`out/work/king1/shape27/S0`, `S1`, `S`; stills `k1_r27_S0_*`, `k1_r27_S1_*`).
+- **S0** (full strength within 14 mm of the middle line, none beyond 36 mm): stopped after two stills. MEASURED on round 26's gallery still: the gallery camera's brightest stripe under the mouth lies 30 mm off the middle line on the near side (height -0.124 to -0.139), where S0 had 0.18 of its strength.
+- **S1** (full within 30 mm, none beyond 41 mm): stopped after two stills. MEASURED at the head camera: a thin black line along the parting (lowest L* 10.7 where the untouched has 33.5). Cause MEASURED: the two lips' edges lie on one line but share no points; the script had found the line from 3 points only and moved the lower lip's contact row 0.7 mm down, so the closed parting opened. S0 had the same fault, weaker.
+- **S** (as S1 in width; the parting line read from the upper lip's lower edge, 19 points; the lower lip's contact row within 0.9 mm under it held; the field designed anew with that row fixed): the nearest moved point lies 1.35 mm under the parting.
 
 S, against the installed mesh:
-- 75 places (152 points of 14,279 in the skin) moved; largest move 1.62 mm, mean 0.76 mm.
-- Largest fold under the parting 47.3 -> 28.8 deg; edges over 40 deg 4 -> 0, over 30 deg 6 -> 0, over 20 deg 23 -> 11.
-- By distance off the middle line (largest fold; steepest turn of the shading normal along an edge, deg per mm): 0-8 mm 46.3 -> 28.8, 10.8 -> 6.5; 8-16 mm 47.3 -> 26.7, 5.1 -> 3.8; 16-24 mm 34.5 -> 18.7, 5.8 -> 3.2; 24-32 mm 23.3 -> 13.5, 6.0 -> 4.6; 32-40 mm 26.1 -> 19.7, 7.1 -> 6.0; 40-48 mm 17.5 -> 16.5, 4.1 -> 3.8.
-- Middle line after: -0.1163 +46.5; -0.1196 +24.5; -0.1244 -6.9; -0.1330 -25.7; -0.1444 -19.4; -0.1551 +4.1. The lip's front stands 0.9 mm further back (x -3.5452, was -3.5443); below its crest the lip is up to 1.6 mm fuller.
-- The parting's own points did not move; the upper lip, chin point and the mouth's inner pocket did not move.
-- Other five pieces (eyes, crown and the rest) equal array for array; triangles 58,096 and both UV sets equal; the file's JSON equal but for bounds. 190 shading normals re-made (the method reproduces the stored ones to 0.05 deg before the move); tangents squared to them.
-- Trial glb S sha256 `2f8d56f29c54f3c0d50548de269fdb253f5302f326681d360898f569f74a6fb8` (S0: `270e2952cff94f102170163a97962938f17e1b297f3be51118e47fd2e43a540a`). Satin 0.45 sheet made on S: orm sha256 `a4db8c222918c997aa6635ec0ee60065660b117b8a889bfa4d8ee890754d453e`.
+- 66 places (141 points of 14,279 in the skin) moved; largest move 1.85 mm, mean 0.83 mm.
+- Largest fold under the parting 47.3 -> 29.8 deg; edges over 40 deg 4 -> 0, over 30 deg 6 -> 0, over 20 deg 23 -> 13.
+- By distance off the middle line (largest fold; steepest turn of the shading normal along an edge, deg per mm): 0-8 mm 46.3 -> 29.8, 10.8 -> 6.1; 8-16 mm 47.3 -> 27.4, 5.1 -> 3.7; 16-24 mm 34.5 -> 19.7, 5.8 -> 2.8; 24-32 mm 23.3 -> 14.2, 6.0 -> 3.2; 32-40 mm 26.1 -> 18.3, 7.1 -> 6.5; 40-48 mm 17.5 -> 16.3, 4.1 -> 3.8.
+- Middle line (height, shading normal's pitch) after: -0.1155 +46.5 (held); -0.1193 +27.6; -0.1245 -4.8; -0.1330 -25.1; -0.1445 -19.9; -0.1551 +3.7. Steepest turn 6.1 deg per mm (was 11.0). The lip's front stands 0.9 mm further back (x -3.5452, was -3.5443) and 0.7 mm lower; below its crest the lip is up to 1.8 mm fuller.
+- The parting line, the upper lip, the lower lip's contact row, the chin's point and the mouth's inner pocket did not move.
+- Other five pieces (eyes, crown and the rest) equal array for array; triangles 58,096 and both UV sets equal; the file's JSON equal but for bounds. 191 shading normals re-made (the method reproduces the stored ones to 0.05 deg before the move); tangents squared to them.
+- Outline by code (`sil27.py`, every triangle of both files laid through each camera at twice the still's size): gallery camera 0 pixels differ of 1,078,995; head 0; three-quarter 0; profile 145 (the lip's own profile, columns 1507-1518, rows 1049-1096 of the still).
+- Trial glb S sha256 `46469161a4cee7c5fb5ea3e9104f171910cdb082eb943eca30a371675b2f60a3`. Satin 0.45 sheet made on S: orm sha256 `d023f24f7ec72a74cfd14ac4b06af9cc21d989ddf57f867a27b72441e4095865`.
 
 ## What the head camera shows (MEASURED, middle column, straight ahead, L*)
 Gold, untouched: a dark band over the upper lip (L* 18-30), a light rim on the upper lip's lower edge (73.8 at height -0.111), the dark parting (28), then a step up onto the lower lip's crest (38.8 -> 73.8 in 4 rows of 0.9 mm). Clay at the same rows: 54, 41, 55.
-S0: that step runs 40.2 -> 78.0 over 6 rows and the light band on the lip is about 7 mm tall (was 4.5): wider and softer, not gone.
+S0 (first field): that step runs 40.2 -> 78.0 over 6 rows and the light band on the lip is about 7 mm tall (was 4.5): wider and softer, not gone.
+S (third field), middle column: the parting's dark stays as it was (lowest L* per column along the parting 25-39 where the untouched has 23-35: no black line); the step onto the lip runs 39.5 -> 77.6 over 6 rows (was 38.8 -> 73.8 over 4) and the lip's light band is about 8 mm tall (was 4.5). 25 mm off the middle line: 44 -> 76 over 10 rows (was 38 -> 73 over 6).
+The mouth's place (the changed skin laid through the camera; step = L* per pixel, 99th percentile; hard = share of pixels over 6 L* per pixel):
+- head camera: clay 2.5; gold untouched 15.0, hard 12.5%; S 11.8, 11.7%; round 26's satin alone 13.7, 7.7%. Brightest point's L* unchanged (94.3).
+- three-quarter camera: clay 2.7; gold untouched 12.2, hard 11.7%; S 10.0, 10.2%.
+STATED from the stills: the lip's upper rim is rounder and its light broader; the hard step is less, not gone; two small dark pits under the lip, 31 mm either side of the middle line, are in the untouched too.
 The rim ABOVE the parting (the upper lip's lower edge) is outside this round's brief and is not touched.
 
 ## Disk

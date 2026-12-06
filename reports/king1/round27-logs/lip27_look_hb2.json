@@ -1,0 +1,65 @@
+{
+ "view": "look",
+ "states": {
+  "Cclay": {
+   "pixels": 182,
+   "mm_per_px": 3.37,
+   "L_med": 24.9,
+   "L_p99": 33.7,
+   "L_max": 36.6,
+   "step_p99": 8.54,
+   "step_max": 8.66,
+   "hard_pct": 6.04,
+   "step_p99_per_mm": 2.53,
+   "hot_y": -0.1167,
+   "hot_z": 0.0272,
+   "hot_y_spread_mm": 1.5,
+   "still": "k1_r26g_original_look_clay"
+  },
+  "C": {
+   "pixels": 182,
+   "mm_per_px": 3.37,
+   "L_med": 56.4,
+   "L_p99": 87.6,
+   "L_max": 87.8,
+   "step_p99": 22.99,
+   "step_max": 26.05,
+   "hard_pct": 42.86,
+   "step_p99_per_mm": 6.82,
+   "hot_y": -0.1264,
+   "hot_z": 0.0289,
+   "hot_y_spread_mm": 1.4,
+   "still": "k1_r26g_original_look"
+  },
+  "S": {
+   "pixels": 178,
+   "mm_per_px": 3.37,
+   "L_med": 57.1,
+   "L_p99": 84.1,
+   "L_max": 85.3,
+   "step_p99": 17.4,
+   "step_max": 19.79,
+   "hard_pct": 42.13,
+   "step_p99_per_mm": 5.17,
+   "hot_y": -0.1313,
+   "hot_z": 0.0287,
+   "hot_y_spread_mm": 1.8,
+   "still": "k1_r27_S_look"
+  },
+  "C_satin26": {
+   "pixels": 182,
+   "mm_per_px": 3.37,
+   "L_med": 56.2,
+   "L_p99": 82.3,
+   "L_max": 82.9,
+   "step_p99": 21.0,
+   "step_max": 23.58,
+   "hard_pct": 33.52,
+   "step_p99_per_mm": 6.23,
+   "hot_y": -0.1268,
+   "hot_z": 0.0288,
+   "hot_y_spread_mm": 1.4,
+   "still": "k1_r26g_S45_look"
+  }
+ }
+}
