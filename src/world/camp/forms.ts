@@ -401,7 +401,7 @@ export const CAMP_CLIFF_FORM = {
   wallBlockOutM: 0.035,
   wallBlockTurn: 0.05,
   wallBlockLean: 0.06,
-  wallBedRecessShare: 0.03,
+  wallBedRecessShare: 0.012,
   wallBlockBreakShare: 0.12,
   wallJointM: 0.07,
   wallCrackEveryM: [2.4, 6.5] as const,
@@ -1435,7 +1435,7 @@ export const CAMP_TENT_CLOTH = {
   // deeper between the poles (0.34, 0.14, 0.185)
   ridgeSagM: 0.15,
   // round 16 (the lead on the clay: "no sag and no folds"): the eaves and the roof hang deeper (0.21, 0.25)
-  eaveSagM: 0.36,
+  eaveSagM: 0.3,
   roofBellyM: 0.33,
   foldDepthM: 0.006,
   // round 16: deeper folds down the walls (0.05)
@@ -1692,9 +1692,9 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
       // round 16: the cloth's own tint is (1.289, 1.226, 1.053) of round 15's (index.ts): the roof keeps its colour
       // (and 0.86 of it: without its ribs the roof stood 3.2 L* over S01's)
       // (round 17: 0.86 -> 0.8; the roof stood 2.4 L* over S01's)
-      col[i * 3] *= (0.72 * 1.09 * 1.08 * 1.2) / (1.233 * 1.289);
-      col[i * 3 + 1] *= (0.72 * 1.09 * 1.24 * 1.2) / (1.195 * 1.226);
-      col[i * 3 + 2] *= (0.72 * 1.09 * 1.6 * 1.2) / (1.109 * 1.053);
+      col[i * 3] *= (0.64 * 1.09 * 1.08 * 1.2) / (1.233 * 1.289);
+      col[i * 3 + 1] *= (0.64 * 1.09 * 1.24 * 1.2) / (1.195 * 1.226);
+      col[i * 3 + 2] *= (0.64 * 1.09 * 1.6 * 1.2) / (1.109 * 1.053);
     }
   }
   for (const [from, to] of seamRanges) {

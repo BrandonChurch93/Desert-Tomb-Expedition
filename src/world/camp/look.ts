@@ -720,12 +720,14 @@ export function createCampRedRockMaterial(
             // its grain's size goes by the distance (a grain a few pixels across near and far, in two blended octaves): at
             // one size it ran together at the slot's walls, where a pixel is a hand's breadth
             float campMpp = max(length(dFdx(p)), length(dFdy(p)));
-            float campGl = log2(clamp(0.2 / max(campMpp, 1e-4), 0.5, 24.0));
+            float campGl = log2(clamp(0.28 / max(campMpp, 1e-4), 0.5, 32.0));
             float campG0 = exp2(floor(campGl));
             vec2 campGq = vec2(along, p.y * 0.93);
             float campGrit = mix(campN(campGq * campG0 + 7.0), campN(campGq * campG0 * 2.0 + 7.0), fract(campGl));
             float campPock = mix(campN(campGq * campG0 * 0.6 + 23.0), campN(campGq * campG0 * 1.2 + 23.0), fract(campGl));
-            rock *= 0.72 + 0.56 * campGrit;
+            rock *= 0.68 + 0.64 * campGrit;
+            // an upright grain of the same size (the faces' fine steps ran level more than upright)
+            rock *= 0.86 + 0.28 * mix(campN(vec2(along * campG0 * 1.4, p.y * campG0 * 0.22) + 41.0), campN(vec2(along * campG0 * 2.8, p.y * campG0 * 0.44) + 41.0), fract(campGl));
             rock *= 1.0 - 0.26 * smoothstep(0.56, 0.7, campPock);
             rock *= 1.0 + 0.16 * smoothstep(0.6, 0.74, campN(vec2(along * 2.9, p.y * 3.1) + 57.0));
             rock = mix(vec3(dot(rock, vec3(0.3, 0.59, 0.11))), rock, 0.88);
@@ -827,7 +829,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v73' : 'camp_look_red_rock_v73');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v74' : 'camp_look_red_rock_v74');
   return m;
 }
 
@@ -915,7 +917,7 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
         // (weaker over the cliffs by the sun, stronger out over the tent: the middle cliff's lit rock stood 9.0 over S01's)
         // (round 15) they thin out away from the sun (S01's shafts are clearest on the rock beside the sun and are
         // gone before the tent): 0.7..1.6 outward -> 1.0..0.35
-        sh *= 0.31 * mix(1.0, 0.35, smoothstep(0.23, 0.57, r)) * (1.0 - smoothstep(0.8, 0.99, r)) * smoothstep(0.03, 0.12, rb);
+        sh *= 0.4 * mix(1.0, 0.35, smoothstep(0.23, 0.57, r)) * (1.0 - smoothstep(0.8, 0.99, r)) * smoothstep(0.03, 0.12, rb);
         // the fan of shafts through the dust, and the lit dust between them (a veil that thins away from the sun)
         // (round 14) the fan keeps its size on the wider sheet: rq is r as round 13's sheet had it
         float rq = min(1.0, r * 1.3077);
@@ -933,7 +935,7 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
           // (round 16) the core is wider (the ring where the bloom falls under L 90 lay at 50 px, S01's at 80) and the
           // warm glow round it stronger (chroma round the sun fell in round 15)
           // (round 17) a wider core that still falls off evenly (no flat top: that drew as a pale disc), a stronger warm glow
-          + (2.45 * exp(-rb * rb * 115.0) + 0.095 * exp(-rb * 12.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
+          + (2.45 * exp(-rb * rb * 135.0) + 0.095 * exp(-rb * 12.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
           + 0.3 * exp(-rb * 9.5) * smoothstep(0.3, 0.9, down) * smoothstep(0.03, 0.1, rb);
         // (round 8) where rock hides the sun no bright disc lies over the rock: the near air's glow is ring-shaped there
         // (the sun's own core and halo are drawn behind the rock and show only in open sky)
