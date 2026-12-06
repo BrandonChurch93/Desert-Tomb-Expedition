@@ -16,6 +16,21 @@
    "hot_y_spread_mm": 1.5,
    "still": "k1_r26g_original_look_clay"
   },
+  "Sclay": {
+   "pixels": 178,
+   "mm_per_px": 3.37,
+   "L_med": 24.9,
+   "L_p99": 33.3,
+   "L_max": 33.6,
+   "step_p99": 5.17,
+   "step_max": 5.53,
+   "hard_pct": 0.0,
+   "step_p99_per_mm": 1.54,
+   "hot_y": -0.1184,
+   "hot_z": 0.0178,
+   "hot_y_spread_mm": 1.1,
+   "still": "k1_r27_S_look_clay"
+  },
   "C": {
    "pixels": 182,
    "mm_per_px": 3.37,
@@ -45,6 +60,21 @@
    "hot_z": 0.0287,
    "hot_y_spread_mm": 1.8,
    "still": "k1_r27_S_look"
+  },
+  "SS": {
+   "pixels": 178,
+   "mm_per_px": 3.37,
+   "L_med": 56.7,
+   "L_p99": 79.8,
+   "L_max": 80.7,
+   "step_p99": 15.67,
+   "step_max": 19.68,
+   "hard_pct": 30.34,
+   "step_p99_per_mm": 4.66,
+   "hot_y": -0.1309,
+   "hot_z": 0.0282,
+   "hot_y_spread_mm": 1.4,
+   "still": "k1_r27_SS_look"
   },
   "C_satin26": {
    "pixels": 182,

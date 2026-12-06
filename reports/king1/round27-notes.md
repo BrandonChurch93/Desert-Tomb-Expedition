@@ -39,8 +39,55 @@ The rim ABOVE the parting (the upper lip's lower edge) is outside this round's b
 
 ## What is left at the mouth after S (MEASURED; outside this round's brief, not touched)
 - The upper lip's lower rim, ABOVE the parting (`round27-logs/upper27.py`, installed mesh, middle line; height, shading normal's pitch): -0.1047 +36.2; -0.1094 +8.4; -0.1127 -28.2: a turn of 36.6 degrees in 3.4 mm (10.9 degrees per mm), as steep as the lower lip's rim was before the trial (11.0) and steeper than anything left under the parting in S (6.1).
-- At the head camera that rim is the light line at height -0.111 (L* 73.8 over a parting of 28); at the gallery camera, in clay and in gold, it is the light line over the dark parting in all states. STATED: after S it is the stronger of the two lines at the mouth.
+- At the head camera that rim is the light line at height -0.111 (L* 73.8 over a parting of 28); at the gallery camera, in clay and in gold, it is the light line over the dark parting in all states. CORRECTION to heartbeat 3 (which said this rim is "now the stronger line" at the gallery camera): MEASURED by `prof27.py` (below) the lower lip's light is still the brightest thing at the mouth; the upper rim is the thinner line, the lower light is now a band.
 - Clay at the fixed cameras: this round's clay stills (C and S alike) are the grey maps with `left_1`'s own tune; rounds 25 and 26 used the shared default tune, so round 26's clay stills are not compared with this round's. C's clay was rendered anew at all three fixed cameras for that reason. The gallery camera's clay is the engine's own view (`gallery.look.clay`) in both rounds.
+
+## C against S against SS, all four cameras (MEASURED; whole table `round27-logs/meas27.log`)
+The mouth's place (the changed skin laid through each camera). step = L* per pixel between neighbours, 99th percentile; hard = share of pixels over 6 L* per pixel; bright = 99th percentile of L*.
+| Camera | | C | S (shape) | SS (shape + satin 0.45) | round 26's satin alone |
+|---|---|---|---|---|---|
+| Gallery (3.4 mm a pixel) | gold step | 23.0 | 17.4 | 15.7 | 21.0 |
+| | gold hard | 42.9% | 42.1% | 30.3% | 33.5% |
+| | gold bright | 87.6 | 84.1 | 79.8 | 82.3 |
+| | clay step | 8.5 | 5.2 | (as S) | (as C) |
+| Head (0.9 mm) | gold step | 15.0 | 11.8 | 11.6 | 13.7 |
+| | gold hard | 12.5% | 11.7% | 7.0% | 7.7% |
+| | gold bright | 93.4 | 93.6 | 88.4 | 88.4 |
+| | the line under the mouth, strongest step | 9.4 | 7.5 | 6.8 | 8.5 |
+| | clay step | 1.15 | 0.78 | | |
+| Three-quarter (0.9 mm) | gold step | 12.2 | 10.0 | 9.1 | |
+| | gold hard | 11.7% | 10.2% | 5.5% | |
+| | clay step | 1.32 | 0.90 | | |
+| Profile (1.0 mm) | gold step | 9.9 | 8.9 | 8.6 | |
+| | gold hard | 6.9% | 3.3% | 3.1% | |
+| | clay step | 6.1 | 5.8 | | |
+- C's head still of this round equals round 26's pixel for pixel (largest difference 0, same pixel sha256), so round 26's stills of C stand for C at the head, three-quarter and gallery cameras.
+- Outside the mouth's place, C to S: gallery camera, gold 7 pixels of 4.16 million over 12 levels, clay none over 4; head camera clay none over 4. The satin (SS) changes the face beyond the mouth, as in round 26 (gallery camera, S to SS: 1,740 pixels over 12 levels, all within columns 219 to 322, rows 247 to 378: the face).
+- Clay at the head and three-quarter cameras is pale this round (see the note on clay above).
+
+## The gallery camera's own reading down the mouth (MEASURED; `round27-logs/prof27.py`, `prof27.txt`)
+L* under the skin's own points on a strip 26 to 34 mm off the middle line on the near side (where the gallery camera's stripe lies), by height; gold C, S, SS; clay C, S:
+```
+height band (m)             C       S      SS   Cclay   Sclay
+-0.098 to -0.102       28.5    28.5    29.0    39.9    39.9
+-0.102 to -0.106       54.8    54.8    49.2    27.5    27.5
+-0.106 to -0.110       60.0    60.0    54.1    20.6    20.6
+-0.110 to -0.114       36.7    38.6    39.7    43.3    37.4
+-0.114 to -0.118       53.1    45.1    43.3    31.0    30.6
+-0.118 to -0.122       71.3    58.5    56.0    26.4    28.9
+-0.122 to -0.126       87.8    76.7    72.9    23.5    26.2
+-0.126 to -0.130          -       -       -       -       -
+-0.130 to -0.134       84.1    85.3    80.3    24.9    24.9
+-0.134 to -0.138          -       -       -       -       -
+-0.138 to -0.142       75.6    82.5    74.3    26.7    25.3
+-0.142 to -0.146          -       -       -       -       -
+-0.146 to -0.150       54.1    58.1    60.5    28.0    28.0
+(the parting lies at about -0.112 on this strip; rows over it are the upper lip, rows under it the lower lip, then the groove near -0.144)
+```
+- Over the parting (the upper lip's lower rim, -0.102 to -0.110): 55 to 60 in C and in S (untouched), 49 to 54 with the satin.
+- Under the parting, C: 36.7 at the parting to 87.8 within 12 mm: the stripe. S: 38.6 to 76.7 at 12 mm and 85.3 at 20 mm: the same light, begun more slowly and standing lower on the lip. SS: 39.7 to 72.9 at 12 mm and 80.3 at 20 mm.
+- So shape alone does not take the light off the lower lip (its brightest falls from 87.8 to 85.3); it turns a stripe hard under the parting into a broader band on the lip's front. With the satin 0.45 the band is 80.3.
+- STATED: a full lower lip in polished gold under a torch carries a highlight on its front in T-D too; what the trial changes is how suddenly it begins.
 
 ## Is the fold intentional? (the cause is MEASURED in my own script; the reading is STATED)
 - MEASURED in `pipeline/kings/king1/shape_king1.py`, `LIPS25` (round 25, written for "a softer, closed parting" after a jagged split): each lip is held full from its crest to the parting (the lower lip keeps 63% of its height there) and the two meet in one shallow crease 2.2 mm deep with a reach of 4.5 mm each side. Before it the lips stood as two ridges with a slot 10 to 12 mm deep.

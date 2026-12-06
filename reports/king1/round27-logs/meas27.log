@@ -1,0 +1,56 @@
+view head
+state          pixels  mm_per_px      L_med      L_p99      L_max   step_p99   step_max   hard_pct step_p99_p      hot_y      hot_z hot_y_spre
+Cclay            2728        0.9       66.2       69.0       69.1       1.15       1.62        0.0       1.28    -0.1303     0.0251        5.7
+Sclay            2713        0.9       66.2       69.0       69.4       0.78       0.98        0.0       0.87     -0.132      0.026        3.6
+C                2728        0.9       63.2       93.4       94.3      14.98      25.16      12.48      16.65    -0.1339     0.0259        6.5
+S                2713        0.9       65.1       93.6       94.3      11.83      26.22      11.73      13.15    -0.1389     0.0269        5.8
+SS               2713        0.9       66.2       88.4       89.4      11.56      25.71       7.01      12.85    -0.1294     0.0208        6.1
+C_this_build       2728        0.9       63.2       93.4       94.3      14.98      25.16      12.48      16.65    -0.1339     0.0259        6.5
+{"view": "head", "A": "k1_r26o_head", "B": "k1_r27_S_head", "place_pixels": 4270, "inside_over4": 3053, "inside_over12": 1922, "inside_max": 129, "outside_over4": 606, "outside_over12": 226, "outside_max": 58, "outside_pixels": 4157330, "outside_over12_box": [1308, 1067, 1405, 1106]}
+{"view": "head", "A": "k1_r26o_head", "B": "k1_r27_SS_head", "place_pixels": 4270, "inside_over4": 3511, "inside_over12": 2178, "inside_max": 123, "outside_over4": 37816, "outside_over12": 14003, "outside_max": 79, "outside_pixels": 4157330, "outside_over12_box": [1207, 798, 1507, 1208]}
+{"view": "head", "A": "k1_r27_C_clay_head", "B": "k1_r27_S_clay_head", "place_pixels": 4270, "inside_over4": 98, "inside_over12": 0, "inside_max": 8, "outside_over4": 0, "outside_over12": 0, "outside_max": 3, "outside_pixels": 4157330, "outside_over12_box": null}
+view head34
+state          pixels  mm_per_px      L_med      L_p99      L_max   step_p99   step_max   hard_pct step_p99_p      hot_y      hot_z hot_y_spre
+Cclay            2133       0.91       66.6       68.4       68.6       1.32       1.62        0.0       1.46    -0.1226     0.0239        8.2
+Sclay            2129       0.91       66.6       68.6       68.6        0.9       1.07        0.0       0.99    -0.1254     0.0247        1.0
+C                2133       0.91       62.6       89.8       90.3      12.16      19.18      11.73      13.39    -0.1388     0.0279        5.5
+S                2129       0.91       63.7       90.3       90.6      10.04      15.19      10.18      11.06    -0.1428     0.0281        6.4
+SS               2129       0.91       65.0       84.5       86.3       9.08      18.56       5.45       10.0     -0.127     0.0202        9.7
+{"view": "head34", "A": "k1_r26o_head34", "B": "k1_r27_S_head34", "place_pixels": 3525, "inside_over4": 1961, "inside_over12": 1021, "inside_max": 81, "outside_over4": 264, "outside_over12": 121, "outside_max": 42, "outside_pixels": 4158075, "outside_over12_box": [1495, 1063, 1506, 1090]}
+{"view": "head34", "A": "k1_r26o_head34", "B": "k1_r27_SS_head34", "place_pixels": 3525, "inside_over4": 2807, "inside_over12": 1726, "inside_max": 74, "outside_over4": 39106, "outside_over12": 19442, "outside_max": 68, "outside_pixels": 4158075, "outside_over12_box": [1291, 795, 1617, 1195]}
+{"view": "head34", "A": "k1_r27_C_clay_head34", "B": "k1_r27_S_clay_head34", "place_pixels": 3525, "inside_over4": 99, "inside_over12": 0, "inside_max": 8, "outside_over4": 0, "outside_over12": 0, "outside_max": 3, "outside_pixels": 4158075, "outside_over12_box": null}
+view headside
+state          pixels  mm_per_px      L_med      L_p99      L_max   step_p99   step_max   hard_pct step_p99_p      hot_y      hot_z hot_y_spre
+Cclay             769       0.96       74.5       79.0       79.3       6.09       7.38        1.1       6.37    -0.1342     0.0088        1.6
+Sclay             767       0.96       74.3       78.7       79.2        5.8       8.12       0.94       6.07    -0.1356     0.0111        1.4
+C                 769       0.96       62.4       83.6       85.0       9.88       15.2       6.91      10.33    -0.1336     0.0089        1.7
+S                 767       0.96       61.4       82.1       84.1        8.9      14.65       3.28       9.31    -0.1356     0.0099        1.5
+SS                767       0.96       60.4       81.0       82.0       8.58      14.77       3.12       8.97     -0.135     0.0088        1.5
+{"view": "headside", "A": "k1_r27_C_headside", "B": "k1_r27_S_headside", "place_pixels": 1841, "inside_over4": 798, "inside_over12": 333, "inside_max": 90, "outside_over4": 68, "outside_over12": 6, "outside_max": 18, "outside_pixels": 4159759, "outside_over12_box": [1485, 1050, 1488, 1051]}
+{"view": "headside", "A": "k1_r27_C_headside", "B": "k1_r27_SS_headside", "place_pixels": 1841, "inside_over4": 992, "inside_over12": 371, "inside_max": 84, "outside_over4": 28744, "outside_over12": 15335, "outside_max": 54, "outside_pixels": 4159759, "outside_over12_box": [1276, 794, 1526, 1170]}
+{"view": "headside", "A": "k1_r27_C_clay_headside", "B": "k1_r27_S_clay_headside", "place_pixels": 1841, "inside_over4": 434, "inside_over12": 78, "inside_max": 87, "outside_over4": 6, "outside_over12": 0, "outside_max": 7, "outside_pixels": 4159759, "outside_over12_box": null}
+{"view": "head", "A": "k1_r26o_head", "B": "k1_r27_C_head", "place_pixels": 4304, "inside_over4": 0, "inside_over12": 0, "inside_max": 0, "outside_over4": 0, "outside_over12": 0, "outside_max": 0, "outside_pixels": 4157296, "outside_over12_box": null}
+view look
+state          pixels  mm_per_px      L_med      L_p99      L_max   step_p99   step_max   hard_pct step_p99_p      hot_y      hot_z hot_y_spre
+Cclay             182       3.37       24.9       33.7       36.6       8.54       8.66       6.04       2.53    -0.1167     0.0272        1.5
+Sclay             178       3.37       24.9       33.3       33.6       5.17       5.53        0.0       1.54    -0.1184     0.0178        1.1
+C                 182       3.37       56.4       87.6       87.8      22.99      26.05      42.86       6.82    -0.1264     0.0289        1.4
+S                 178       3.37       57.1       84.1       85.3       17.4      19.79      42.13       5.17    -0.1313     0.0287        1.8
+SS                178       3.37       56.7       79.8       80.7      15.67      19.68      30.34       4.66    -0.1309     0.0282        1.4
+C_satin26         182       3.37       56.2       82.3       82.9       21.0      23.58      33.52       6.23    -0.1268     0.0288        1.4
+{"view": "look", "A": "k1_r26g_original_look", "B": "k1_r27_S_look", "place_pixels": 648, "inside_over4": 212, "inside_over12": 118, "inside_max": 62, "outside_over4": 25, "outside_over12": 7, "outside_max": 21, "outside_pixels": 4160952, "outside_over12_box": [286, 338, 2100, 801]}
+{"view": "look", "A": "k1_r26g_original_look", "B": "k1_r27_SS_look", "place_pixels": 648, "inside_over4": 365, "inside_over12": 190, "inside_max": 65, "outside_over4": 3881, "outside_over12": 1746, "outside_max": 53, "outside_pixels": 4160952, "outside_over12_box": [219, 247, 2100, 801]}
+{"view": "look", "A": "k1_r26g_original_look_clay", "B": "k1_r27_S_look_clay", "place_pixels": 648, "inside_over4": 67, "inside_over12": 3, "inside_max": 16, "outside_over4": 0, "outside_over12": 0, "outside_max": 1, "outside_pixels": 4160952, "outside_over12_box": null}
+--- round 26's measure of the line under the mouth (head camera: strongest up-down step per column in the box under the parting)
+view head: box rows 1072..1182 cols 1299..1421, 0.90 mm to the pixel
+state                    height  spread    peak     p90   width   hard%   sign L above L below
+Cclay                   -0.1179    2.03    0.75    1.26    4.50     0.0   0.89    65.3    66.0
+Sclay                   -0.2069    2.39    0.53    0.62    8.99     0.0   1.00    63.2    67.3
+C                       -0.1206    2.42    9.41   15.76    2.70    71.3   0.82    46.7    70.2
+S                       -0.1215    2.80    7.49   12.38    3.60    67.2   0.80    48.4    73.9
+SS                      -0.1206    2.50    6.78   12.31    3.60    58.2   0.84    53.2    71.1
+C_satin26               -0.1197    2.30    8.49   15.49    2.70    68.0   0.83    51.0    71.3
+  (height: of the line, metres; spread: how far the columns disagree on its height, mm; peak: mean over columns of the strongest step, L* per pixel; width: mm at half strength; sign: share of columns lighter below)
+up-down step profile by height, r against Cclay: Sclay 0.96 C 0.53 S 0.42 SS 0.58 C_satin26 0.65
+middle strip (20 mm either side), per 4 mm of height: front x; shading normal pitch (deg up from level); flat triangle pitch; mirror direction from this camera (deg up from level)
+  y -0.104  x -3.5529  shading  +31.8  flat  +32.9  mirror  +60.6  (12 triangles)
