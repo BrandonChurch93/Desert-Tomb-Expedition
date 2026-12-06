@@ -1,6 +1,6 @@
 """Round 30 TRIAL M (not installed, no acceptance): King 1's two fists given map space of their own, filled with the forearm's gold, on a copy of a built glb.
 
-    python3 pipeline/kings/king1/fistmaps_king1.py <glb in> <glb out> <folder of the installed maps> <folder for the trial maps> [occlusion level 0..255, default 205]
+    python3 pipeline/kings/king1/fistmaps_king1.py <glb in> <glb out> <folder of the installed maps> <folder for the trial maps> [occlusion level 0..255, default 205] [space|square]
 
 Why (MEASURED on the installed glb and maps): each fist's eight own pieces (four fingers, thumb, three blocks of palm and back) are unwrapped on top of one
 another into one patch of about 58 x 58 texels (their triangles' map area adds up to 17 times the patch), where occlusion is a flat 205 and roughness about
@@ -10,6 +10,8 @@ What it does (numpy only, no bpy; loader, material, room and the figure's shape 
      and at the forearm's own texel size (240 texels a metre), into squares of the 4096 map that no triangle of the figure uses;
   2. those squares are filled with the forearm's own gold: a square of the arm's skin next to the wrist (albedo, normal, roughness, metal as they are),
      mirrored to tile; the occlusion there is one level (the command line's) plus the arm's own pits (its occlusion less its broad shade).
+     'square' (the first try, kept as a control): the arm's square as it is; drawn, its broad patches of wear stepped in tone at the charts' seams.
+     'space' (default): the square's grain only, and the broad wear (same strength as the square's, MEASURED) laid as one smooth field in space.
      NOTHING of the hand is drawn into the maps: no finger line, no crease, no knuckle, no edge of a piece. The map does not know where a finger is.
   3. points of the fist on a chart seam are doubled (same position, normal, second UV set); tangents of the fist's points are made anew from the new charts.
 The second UV set (the room's baked light), positions, normals, triangles' shapes and every other piece stay as they are.
@@ -21,10 +23,11 @@ from scipy.spatial import cKDTree
 from PIL import Image, ImageDraw, ImageFilter
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from k1lib import load_glb, save_glb, weld, components, occupancy
+from k1lib import load_glb, save_glb, weld, components, occupancy, raster, waves
 from fistgold_king1 import fist_pieces
 Image.MAX_IMAGE_PIXELS = None
 R, DENS, SQ, PAD, SRC = 4096, 240.0, 256, 3, 128      # map size; texels a metre; free square; texels between charts; the arm's source square
+GRAIN, WAVES = 5.0, (0.05, 0.22)                       # texels: finer than this is grain, broader is wear; the wear field's wavelengths in space (m)
 
 
 def hand_frame(P, lab, cen, size, mid, a, core):
@@ -36,7 +39,7 @@ def hand_frame(P, lab, cen, size, mid, a, core):
 
 
 def main():
-    src, dst, mapin, mapout = sys.argv[1:5]; base = float(sys.argv[5]) if len(sys.argv) > 5 else 205.0
+    src, dst, mapin, mapout = sys.argv[1:5]; base = float(sys.argv[5]) if len(sys.argv) > 5 else 205.0; broad = sys.argv[6] if len(sys.argv) > 6 else 'space'
     j, prims = load_glb(src); d = prims[0]
     P, I, N = d['POSITION'].astype(np.float64), d['I'], d['NORMAL'].astype(np.float64); UV = d['TEXCOORD_0'].astype(np.float64); T = d['TANGENT'].astype(np.float64)
     first, wid = weld(P); nw = int(wid.max()) + 1; lab = components(wid[I], nw)[wid]; labs, cnt = np.unique(lab, return_counts=True); cen = {l: P[lab == l].mean(0) for l in labs}
@@ -79,7 +82,14 @@ def main():
         return np.concatenate([np.concatenate([a_, b], 1), np.concatenate([c, e], 1)], 0)
 
     s_orm = maps['orm'][sl].astype(np.float64); pits = s_orm[..., 0] - gaussian_filter(s_orm[..., 0], 8.0, mode='reflect')
-    s_orm[..., 0] = np.clip(base + pits, 0, 255); til = {'albedo': tile(maps['albedo'][sl]), 'normal': tile(maps['normal'][sl], 0, 1), 'orm': tile(np.round(s_orm).astype(np.uint8))}
+    s_orm[..., 0] = np.clip(base + pits, 0, 255); s_alb = maps['albedo'][sl].astype(np.float64); wear = None
+    if broad == 'space':
+        # the arm's square keeps its grain only; its broad patches of wear (which would step at every chart seam) are taken out here and given back below
+        # as one field in space, so a patch of wear runs across the seams of the charts as it runs across the arm
+        lowa = np.stack([gaussian_filter(s_alb[..., k_], GRAIN, mode='reflect') for k_ in range(3)], -1); lowr = gaussian_filter(s_orm[..., 1], GRAIN, mode='reflect')
+        lum = lowa @ [0.2126, 0.7152, 0.0722]; wear = {'albedo_share_sd': float(lum.std() / lum.mean()), 'roughness_sd': float(lowr.std())}
+        s_alb = np.clip(s_alb - lowa + lowa.mean((0, 1)), 0, 255); s_orm[..., 1] = np.clip(s_orm[..., 1] - lowr + lowr.mean(), 0, 255)
+    til = {'albedo': tile(np.round(s_alb).astype(np.uint8)), 'normal': tile(maps['normal'][sl], 0, 1), 'orm': tile(np.round(s_orm).astype(np.uint8))}
     src_stats = {'square_xy': [sx, sy], 'size': SRC, 'albedo_mean': maps['albedo'][sl].reshape(-1, 3).mean(0).round(1).tolist(), 'occlusion_q10_50_90_as_it_is': np.percentile(maps['orm'][sl][..., 0], [10, 50, 90]).round(0).tolist(),
                  'pits_sd': round(float(pits.std()), 2), 'roughness_q10_50_90': np.percentile(maps['orm'][sl][..., 1], [10, 50, 90]).round(0).tolist(), 'metal_q10_50_90': np.percentile(maps['orm'][sl][..., 2], [10, 50, 90]).round(0).tolist()}
     # the fists' own charts
@@ -124,6 +134,13 @@ def main():
     for ni, uv in uvn.items(): UV0[ni] = uv; T2[ni] = newT[ni]
     for (x, y) in squares:
         for kname in maps: maps[kname][y:y + SQ, x:x + SQ] = til[kname]
+    fistT0 = np.nonzero(np.isin(lab[I[:, 0]], np.concatenate([fist_pieces(P, lab, labs, cnt, cen, s)[2] for s in (1, -1)])))[0]
+    if broad == 'space':
+        rows, cols, pos, _ = raster(UV0, I2[fistT0], P2, R, expand=PAD)
+        fld = waves(pos.astype(np.float64), 30, n=14, lo=WAVES[0], hi=WAVES[1]); fsd = float(fld.std())
+        al = maps['albedo'][rows, cols].astype(np.float64) * (1.0 + wear['albedo_share_sd'] / fsd * fld)[:, None]; maps['albedo'][rows, cols] = np.clip(np.round(al), 0, 255).astype(np.uint8)
+        ro = maps['orm'][rows, cols, 1].astype(np.float64) - wear['roughness_sd'] / fsd * fld; maps['orm'][rows, cols, 1] = np.clip(np.round(ro), 0, 255).astype(np.uint8)
+        wear.update({'field_texels': int(len(rows)), 'field_sd': round(fsd, 3), 'wavelengths_m': list(WAVES)})
     # checks: no texel of the fists' new charts is under two triangles' insides; the figure's shape is as it was
     chk = np.zeros((R, R), np.uint8); fistT = np.nonzero((I2 != I).any(1) | np.isin(lab[I[:, 0]], np.concatenate([fist_pieces(P, lab, labs, cnt, cen, s)[2] for s in (1, -1)])))[0]
     lay = Image.new('I', (R, R), 0); over = 0; cov = np.zeros((R, R), np.int32)
@@ -144,7 +161,7 @@ def main():
         f = os.path.join(mapout, 'king_left1_%s.png' % kname); Image.fromarray(maps[kname]).save(f, optimize=False, compress_level=6); sh[kname] = hashlib.sha256(open(f, 'rb').read()).hexdigest()
         Image.fromarray(til[kname]).save(os.path.join(mapout, 'local', 'fist_gold_%s.png' % kname))
     n0 = len(P)
-    log = {'what': 'round 30 TRIAL M, not installed', 'in': src, 'in_sha256': hashlib.sha256(open(src, 'rb').read()).hexdigest(), 'occlusion_level': base, 'texels_a_metre': DENS,
+    log = {'what': 'round 30 TRIAL M, not installed', 'in': src, 'in_sha256': hashlib.sha256(open(src, 'rb').read()).hexdigest(), 'occlusion_level': base, 'broad_wear': broad, 'broad_wear_measures': wear, 'texels_a_metre': DENS,
            'file_tangent_rule': {'tangent_along_u_cosine_median': round(cu, 3), 'bitangent_along_v_cosine_median': round(cv, 3)}, 'arm_gold_source': src_stats, 'hands': hands,
            'squares_filled_xy': squares, 'square_size': SQ, 'points_before': n0, 'points_after': int(len(P2)), 'points_doubled_on_seams': int(len(P2) - n0), 'fist_points_with_new_uv0': len(uvn),
            'texels_under_fist_triangles': int((cov > 0).sum()), 'texels_under_more_than_one_triangle_inside': int((cov > 1).sum()), 'fist_texels_outside_the_filled_squares': int(((cov > 0) & ~inside_sq).sum()),

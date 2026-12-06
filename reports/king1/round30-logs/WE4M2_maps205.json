@@ -1,0 +1,180 @@
+{
+ "what": "round 30 TRIAL M, not installed",
+ "in": "out/work/king1/shape30/WE4/king_left1.glb",
+ "in_sha256": "2f8018ee24dc137fe3298c9088093ae13b421f17b9f53fc1285bc0a87d424c53",
+ "occlusion_level": 205.0,
+ "broad_wear": "space",
+ "broad_wear_measures": {
+  "albedo_share_sd": 0.08437130873884506,
+  "roughness_sd": 7.801662775909507,
+  "field_texels": 128856,
+  "field_sd": 0.62,
+  "wavelengths_m": [
+   0.05,
+   0.22
+  ]
+ },
+ "texels_a_metre": 240.0,
+ "file_tangent_rule": {
+  "tangent_along_u_cosine_median": -0.911,
+  "bitangent_along_v_cosine_median": 0.9
+ },
+ "arm_gold_source": {
+  "square_xy": [
+   419,
+   3862
+  ],
+  "size": 128,
+  "albedo_mean": [
+   173.8,
+   143.8,
+   75.1
+  ],
+  "occlusion_q10_50_90_as_it_is": [
+   67.0,
+   82.0,
+   91.0
+  ],
+  "pits_sd": 3.45,
+  "roughness_q10_50_90": [
+   71.0,
+   82.0,
+   98.0
+  ],
+  "metal_q10_50_90": [
+   208.0,
+   230.0,
+   230.0
+  ]
+ },
+ "hands": [
+  {
+   "side_z": 1,
+   "triangles": 6092,
+   "charts": 247,
+   "area_m2": 0.576,
+   "squares_xy": [
+    [
+     1992,
+     168
+    ],
+    [
+     3240,
+     232
+    ]
+   ],
+   "frame_stack_out_front": [
+    [
+     -0.1334,
+     0.9654,
+     0.2242
+    ],
+    [
+     0.4193,
+     -0.15,
+     0.8954
+    ],
+    [
+     0.898,
+     0.2134,
+     -0.3847
+    ]
+   ],
+   "triangles_by_side": {
+    "stack+": 1169,
+    "stack-": 1364,
+    "out+": 675,
+    "out-": 857,
+    "front+": 1019,
+    "front-": 1008
+   }
+  },
+  {
+   "side_z": -1,
+   "triangles": 6092,
+   "charts": 226,
+   "area_m2": 0.5717,
+   "squares_xy": [
+    [
+     3752,
+     392
+    ],
+    [
+     1544,
+     1608
+    ]
+   ],
+   "frame_stack_out_front": [
+    [
+     -0.4788,
+     0.8274,
+     -0.2935
+    ],
+    [
+     0.6447,
+     0.1044,
+     -0.7573
+    ],
+    [
+     0.596,
+     0.5518,
+     0.5834
+    ]
+   ],
+   "triangles_by_side": {
+    "stack+": 1241,
+    "stack-": 1389,
+    "out+": 672,
+    "out-": 838,
+    "front+": 918,
+    "front-": 1034
+   }
+  }
+ ],
+ "squares_filled_xy": [
+  [
+   1992,
+   168
+  ],
+  [
+   3240,
+   232
+  ],
+  [
+   3752,
+   392
+  ],
+  [
+   1544,
+   1608
+  ]
+ ],
+ "square_size": 256,
+ "points_before": 36061,
+ "points_after": 39925,
+ "points_doubled_on_seams": 3864,
+ "fist_points_with_new_uv0": 10240,
+ "texels_under_fist_triangles": 50540,
+ "texels_under_more_than_one_triangle_inside": 8,
+ "fist_texels_outside_the_filled_squares": 0,
+ "map_texels_a_metre_of_fist_triangles_q10_50_90": [
+  201.5,
+  224.0,
+  238.6
+ ],
+ "triangle_positions_equal": true,
+ "triangle_normals_equal": true,
+ "triangle_uv1_equal": true,
+ "first_points_unchanged_outside_fists": true,
+ "other_pieces_equal": true,
+ "maps_changed_only_in_squares": true,
+ "trial_maps_sha256": {
+  "albedo": "dea097224e6fbf5bdf71738fc43112d835a2436fb7805ec2049bf6b70abab87e",
+  "normal": "941a65cf5ce4de3bfc16add53133e94206f8c04c13d69a61e7b6a6d89aaef70c",
+  "orm": "c174f951cb4835339d0ef85699265762561124b212204993fb1310f0356fdeba"
+ },
+ "out": "out/work/king1/shape30/WE4M2/king_left1.glb",
+ "out_sha256": "5001ba69b1f509ef7545fa0767627ca21f5960d12f54a366acd22c3df4dce5c2",
+ "out_bytes": 3025296,
+ "in_bytes": 2808912
+}
