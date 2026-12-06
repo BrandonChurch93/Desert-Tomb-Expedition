@@ -14,6 +14,7 @@ import { dropHeldLive, interactLive, liveNumbers, stepLiveTicks } from '../../wa
 import { DROPPED_THING_REACH, pickUpTool, type ToolId } from '../../hands/tools';
 import { CUT_LEG_M, CUT_ROCK_NAME } from './rockContact';
 import { clipRockFootprint } from './rockFootprint';
+import { DESK_LANDING_CLEAR_M } from './deskLanding';
 
 vi.mock('../../scenes/colliders', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../scenes/colliders')>();
@@ -315,7 +316,7 @@ describe('canyon mouth, round 9: carrying, letting go and taking back at rock 6 
         let boxInTheWay = false;
         for (let d = ahead[0] + 0.01; d <= ahead[1] + 1e-9; d += 0.01) {
           const [x, z] = [stand[0] - Math.sin(yaw) * d, stand[1] - Math.cos(yaw) * d];
-          if (barTouches(installed, x, z, 0.05).includes(CUT_ROCK_NAME)) boxInTheWay = true;
+          if (barTouches(installed, x, z, DESK_LANDING_CLEAR_M).includes(CUT_ROCK_NAME)) boxInTheWay = true;
           expect(barTouches(outlined, x, z, 0)).toEqual([]);
         }
         expect(boxInTheWay).toBe(true);

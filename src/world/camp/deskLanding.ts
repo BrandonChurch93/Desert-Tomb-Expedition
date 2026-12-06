@@ -19,10 +19,11 @@ export const LIES_OVER_FLOOR_M = 0.08;
 export const DESK_LANDING_STEP_M = 0.01;
 /**
  * Where it lies, the thing's edge keeps this far from the loose rocks of the canyon mouth. MEASURED
- * (deskLanding.test.ts): the drawn loose rocks stand out up to 0.046 m past their solids; with 0.05 m the thing's edge
- * crosses no drawn rock there. Walls, cliffs and doors are kept clear by the thing's own width only.
+ * (deskLanding.test.ts): the drawn loose rocks stand out up to 0.058 m past their solids (0.046 m at rocks 5 to 8);
+ * with 0.06 m the thing's edge crosses no drawn loose rock. Walls, cliffs and doors are kept clear by the thing's own
+ * width only.
  */
-export const DESK_LANDING_CLEAR_M = 0.05;
+export const DESK_LANDING_CLEAR_M = 0.06;
 /** The solids the clearance is kept from, by their names in world/layout.json. */
 export const DESK_LANDING_CLEAR_OF = /^Loose rock \d+ at the canyon mouth$/;
 /** The resolver counts a solid from this far above the feet it is given (src/scenes/colliders.ts). */

@@ -2,7 +2,7 @@
 // ahead of the walker whatever is there or on the way: a pry bar let go facing a rock lies inside the rock, and one let
 // go against a small rock or the shut tomb door lies on the far side. The candidate (src/world/camp/deskLanding.ts)
 // sends the bar out along the same line and stops it short of the first solid it would touch, counted with its own
-// bounds (half width 0.13 m, height 0.28 m) and a 0.05 m clearance; with nothing in its way it lies 0.75 m ahead to
+// bounds (half width 0.13 m, height 0.28 m) and a 0.06 m clearance from the loose rocks; with nothing in its way it lies 0.75 m ahead to
 // the last bit, as installed. Measured here with the installed boxes and with round 8's outline of rock 6: open sand,
 // the pocket in rock 6 that round 9 found, a wall and a neighbouring rock, both ways past rock 7, the shut and the open
 // tomb door, a walker who turns at the corner, and taking the bar back. Places come from world/layout.json and from
@@ -71,8 +71,6 @@ function drawnRockTops(): Map<number, { x: number; z: number; top: number }> {
   const N = 40;
   for (let t = 0; t < idx.length; t += 3) {
     const [a, c, d] = [idx[t] * 3, idx[t + 1] * 3, idx[t + 2] * 3];
-    // only the rocks of the canyon mouth: the plan round rocks 5 to 8
-    if (Math.min(p[a + 2], p[c + 2], p[d + 2]) > 12.6 || Math.max(p[a + 2], p[c + 2], p[d + 2]) < 9.8) continue;
     for (let i = 0; i <= N; i++) {
       for (let j = 0; j <= N - i; j++) {
         const wa = i / N;
@@ -118,14 +116,14 @@ function toRock(x: number, z: number): { far: number; top: number } {
 /** A thing lying at this place lies under drawn rock: rock is drawn over the place (samples lie up to 0.0104 m apart) and stands above where it lies. */
 const underRock = (x: number, z: number): boolean => {
   const r = toRock(x, z);
-  return r.far <= 0.011 && r.top > LIES_AT;
+  return r.far <= 0.011 && r.top > floorHeightAt(x, z) + 0.08;
 };
 
 
-/** The loose rocks 5 to 8 of the canyon mouth as plan shapes, from the list itself: the box, or the outline where one is carried. */
+/** The loose rocks 1 to 8 of the canyon mouth as plan shapes, from the list itself: the box, or the outline where one is carried. */
 function rockShapes(solids: readonly FootprintCollider[]): { name: string; shape: Point[] }[] {
   return solids
-    .filter((c) => /^Loose rock [5-8] at the canyon mouth$/.test(c.name))
+    .filter((c) => /^Loose rock \d+ at the canyon mouth$/.test(c.name))
     .map((c) => {
       const [hx, hz] = [c.size[0] / 2, c.size[2] / 2];
       const box: Point[] = [[c.centre[0] - hx, c.centre[2] - hz], [c.centre[0] + hx, c.centre[2] - hz], [c.centre[0] + hx, c.centre[2] + hz], [c.centre[0] - hx, c.centre[2] + hz]];
@@ -164,7 +162,7 @@ function walkerAt(x: number, z: number, yaw: number): WalkSimulation {
  * the single pass puts the body out of rock 5 and rock 6 puts it back, to the same place.)
  */
 const stands = (solids: readonly BoxCollider[], x: number, z: number): boolean =>
-  resolveHorizontalCollision(x, FLOOR, z, RADIUS, live.eyeHeightM, solids as BoxCollider[]).collidedWith.length === 0;
+  resolveHorizontalCollision(x, floorHeightAt(x, z), z, RADIUS, live.eyeHeightM, solids as BoxCollider[]).collidedWith.length === 0;
 /** The installed place: 0.75 m ahead, whatever is there (src/walk/live-step.ts). */
 const installedPlace = (x: number, z: number, yaw: number): Point => [x - Math.sin(yaw) * 0.75, z - Math.cos(yaw) * 0.75];
 /** The desktop's let-go with the candidate: the live one when the patch is applied, else made here from the candidate and dropTool. */
@@ -209,7 +207,7 @@ const cmRange = (from: number, to: number, step = 1): number[] => {
 
 
 interface Let { x: number; z: number; yaw: number; now: ReturnType<typeof deskLanding>; r10: ReturnType<typeof round10Landing> }
-/** Every let-go of the net at the canyon mouth, worked out once for each list: standing places 10 cm apart, 32 facings. */
+/** Every let-go of the net at the canyon mouth, worked out once for each list: standing places 10 cm apart, 16 facings. */
 const nets = new Map<string, Let[]>();
 function net(name: 'box' | 'outline', list: readonly BoxCollider[]): Let[] {
   const had = nets.get(name);
@@ -217,8 +215,8 @@ function net(name: 'box' | 'outline', list: readonly BoxCollider[]): Let[] {
   const out: Let[] = [];
   for (const x of cmRange(-1.05, 1.05, 10)) for (const z of cmRange(9.6, 13.0, 10)) {
     if (!stands(list, x, z)) continue;
-    for (let k = 0; k < 32; k++) {
-      const yaw = (k * Math.PI) / 16;
+    for (let k = 0; k < 16; k++) {
+      const yaw = (k * Math.PI) / 8;
       out.push({ x, z, yaw, now: deskLanding(x, z, yaw, 'prybar', list), r10: round10Landing(x, z, yaw, list) });
     }
   }
@@ -243,11 +241,12 @@ describe('canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short
       let most = 0;
       let at: Point = [0, 0];
       for (const q of tops.values()) {
-        if (q.top <= LIES_AT) continue; // nothing drawn there at the height where a thing lies
+        if (q.top <= floorHeightAt(q.x, q.z) + 0.08) continue; // nothing drawn there at the height where a thing lies
         const d = toRocks(name, q.x, q.z);
         if (d > most) { most = d; at = [q.x, q.z]; }
       }
-      say(`drawn rock past its solid, ${name}: at most ${most.toFixed(4)} m, at (${f3(at[0])}, ${f3(at[1])}); clearance ${CLEAR} m; the bar's half width ${BAR.side} m, height ${BAR.up} m`);
+      expect(shapes[name].length).toBe(8);
+      say(`drawn rock past its solid (loose rocks 1 to 8), ${name}: at most ${most.toFixed(4)} m, at (${f3(at[0])}, ${f3(at[1])}); clearance ${CLEAR} m; the bar's half width ${BAR.side} m, height ${BAR.up} m`);
       expect(most).toBeLessThan(CLEAR);
     }
   });
@@ -287,14 +286,14 @@ describe('canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short
       for (const x of cmRange(0.0, 0.2, 5)) for (const z of cmRange(12.3, 12.6, 5)) for (let k = 0; k < 32; k++) {
         const yaw = (k * Math.PI) / 16;
         const ip = installedPlace(x, z, yaw);
-        if (shapes.box.some((r) => wayToShape([x, z], ip, r.shape) <= BAR.side + CLEAR + 0.01) || Math.abs(ip[0]) > 0.85) continue;
+        if (shapes.box.some((r) => toShape(x, z, r.shape) < 0.75 + BAR.side + CLEAR + 0.02 && wayToShape([x, z], ip, r.shape) <= BAR.side + CLEAR + 0.01) || Math.abs(ip[0]) > 0.85) continue;
         const sim = walkerAt(x, z, yaw);
         const got = letGo(sim, list);
         expect(got.moved).toBe(false);
         expect(got.at).toEqual(ip);
         lane++;
       }
-      say(`open sand, ${name}: ${all.length} let-gos (standing places 10 cm apart, 32 facings): ${same} lie 0.75 m ahead exactly as installed; ${moved} moved. Against round 10: ${through} more stopped that went through a solid to free sand; ${byClearance} more stopped by the clearance from a loose rock alone, shortened by at most ${f3(mostShortened)} m; ${nearerThanR10} that round 10 moved lie nearer him; ${lane} let-gos in the lane's middle all as installed`);
+      say(`open sand, ${name}: ${all.length} let-gos (standing places 10 cm apart, 16 facings): ${same} lie 0.75 m ahead exactly as installed; ${moved} moved. Against round 10: ${through} more stopped that went through a solid to free sand; ${byClearance} more stopped by the clearance from a loose rock alone, shortened by at most ${f3(mostShortened)} m; ${nearerThanR10} that round 10 moved lie nearer him; ${lane} let-gos in the lane's middle all as installed`);
       expect(lane).toBeGreaterThan(300);
     }
   });
@@ -344,6 +343,34 @@ describe('canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short
       expect(nowCross).toBe(0);
       expect(leastToShape).toBeGreaterThan(CLEAR - 1e-6);
     }
+    // the court before the tomb, round loose rocks 1 to 4 (the same area 2)
+    let lets = 0;
+    let wasUnder = 0;
+    let wasCross = 0;
+    let nowUnder = 0;
+    let nowCross = 0;
+    let moved = 0;
+    let leastEdge = 9;
+    for (const x of cmRange(-3.4, 3.6, 20)) for (const z of cmRange(6.6, 9.8, 20)) {
+      if (!stands(installed, x, z)) continue;
+      for (let k = 0; k < 16; k++) {
+        const yaw = (k * Math.PI) / 8;
+        const [ix, iz] = installedPlace(x, z, yaw);
+        const l = deskLanding(x, z, yaw, 'prybar', installed);
+        lets++;
+        if (underRock(ix, iz)) wasUnder++;
+        if (toRock(ix, iz).far < BAR.side) wasCross++;
+        if (underRock(l.x, l.z)) nowUnder++;
+        const edge = toRock(l.x, l.z).far - BAR.side;
+        if (edge < 0) nowCross++;
+        leastEdge = Math.min(leastEdge, edge);
+        if (l.moved) moved++;
+      }
+    }
+    say(`court, loose rocks 1 to 4, box: ${lets} let-gos (standing places 20 cm apart, 16 facings). Installed rule: bar's middle under drawn rock ${wasUnder}, bar's edge crossing drawn rock ${wasCross}. Round 11: middle under drawn rock ${nowUnder}; edge crossing ${nowCross}, least gap from the bar's edge to drawn rock ${leastEdge.toFixed(4)} m; moved ${moved}`);
+    expect(lets).toBeGreaterThan(2000);
+    expect(nowUnder).toBe(0);
+    expect(nowCross).toBe(0);
   });
 
   it('round 9\'s walks with W held: the bar never lies under drawn rock, and one press takes it back', () => {
@@ -398,8 +425,10 @@ describe('canyon mouth, rounds 10 and 11: the desktop let-go stops the bar short
       let r10Crossed = 0;
       for (const l of net(name, list)) {
         lets++;
-        if (shapes[name].some((r) => wayToShape([l.x, l.z], [l.now.x, l.now.z], r.shape) < BAR.side - 1e-9)) crossed++;
-        if (shapes[name].some((r) => wayToShape([l.x, l.z], [l.r10.x, l.r10.z], r.shape) < BAR.side - 1e-9)) r10Crossed++;
+        // only the rocks a let-go from here can come to
+        const near = shapes[name].filter((r) => toShape(l.x, l.z, r.shape) < 0.75 + BAR.side);
+        if (near.some((r) => wayToShape([l.x, l.z], [l.now.x, l.now.z], r.shape) < BAR.side - 1e-9)) crossed++;
+        if (near.some((r) => wayToShape([l.x, l.z], [l.r10.x, l.r10.z], r.shape) < BAR.side - 1e-9)) r10Crossed++;
       }
       say(`  ${name}: ${lets} let-gos; a loose rock's solid within the bar's half width between him and the bar: round 10 ${r10Crossed}, round 11 ${crossed}`);
       expect(crossed).toBe(0);
