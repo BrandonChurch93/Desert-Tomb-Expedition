@@ -81,15 +81,18 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
     part.geometry.dispose();
   }
 
+  const hasColor = prepared.some((g) => Boolean(g.attributes.color));
   const positions = new Float32Array(totalVertices * 3);
   const normals = new Float32Array(totalVertices * 3);
   const uvs = new Float32Array(totalVertices * 2);
+  const colors = hasColor ? new Float32Array(totalVertices * 3) : null;
 
   let offset = 0;
   for (const g of prepared) {
     const pos = g.attributes.position as THREE.BufferAttribute;
     const norm = g.attributes.normal as THREE.BufferAttribute;
     const uv = g.attributes.uv as THREE.BufferAttribute;
+    const col = g.attributes.color as THREE.BufferAttribute | undefined;
     const count = pos.count;
 
     for (let i = 0; i < count; i++) {
@@ -103,6 +106,17 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
       normals[o3 + 2] = norm.getZ(i);
       uvs[o2] = uv.getX(i);
       uvs[o2 + 1] = uv.getY(i);
+      if (colors) {
+        if (col) {
+          colors[o3] = col.getX(i);
+          colors[o3 + 1] = col.getY(i);
+          colors[o3 + 2] = col.getZ(i);
+        } else {
+          colors[o3] = 1;
+          colors[o3 + 1] = 1;
+          colors[o3 + 2] = 1;
+        }
+      }
     }
 
     offset += count;
@@ -113,6 +127,9 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
   merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  if (colors) {
+    merged.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
   merged.computeBoundingBox();
   merged.computeBoundingSphere();
   return merged;
@@ -1232,6 +1249,7 @@ export function buildTreasuryGeometry(
 
     const positions: number[] = [];
     const uvs: number[] = [];
+    const colors: number[] = [];
     const indices: number[] = [];
 
     for (let j = 0; j <= rings; j++) {
@@ -1240,37 +1258,47 @@ export function buildTreasuryGeometry(
         const u = i / radSeg;
         const theta = u * Math.PI * 2;
         const foldA = Math.sin(theta * pleatCountA + phaseA);
-        const foldB = Math.cos(theta * pleatCountB + phaseB) * 0.45;
-        const asym = Math.sin(theta * 2 + phaseA * 0.7) * 0.25;
+        const foldB = Math.cos(theta * pleatCountB + phaseB) * 0.48;
+        const asym = Math.sin(theta * 2 + phaseA * 0.7) * 0.28;
         const wave = foldA + foldB + asym;
 
         let r: number;
         let y: number;
+        let shade = 1.0;
         if (t <= 0.35) {
-          // Crown pulled taut over jar mouth with slight central dip and subtle gather wrinkles
+          // Crown pulled taut over jar mouth with slight central dip and gather wrinkles
           const k = t / 0.35;
-          r = k * (rimR + 0.012);
-          const sag = (1 - k * k) * -0.012;
-          const rimRoll = Math.sin(k * Math.PI) * 0.008;
-          y = topY + 0.016 + sag + rimRoll + wave * 0.0025 * k;
+          r = k * (rimR + 0.014);
+          const sag = (1 - k * k) * -0.015;
+          const rimRoll = Math.sin(k * Math.PI) * 0.01;
+          y = topY + 0.018 + sag + rimRoll + wave * 0.003 * k;
+          shade = 0.88 + k * 0.10 + wave * 0.04;
         } else if (t <= 0.54) {
-          // Drawn tight down into the rope-cinched neck waist
+          // Drawn tight down into the rope-cinched neck waist with deep cinch AO
           const k = (t - 0.35) / 0.19;
           const s = k * k * (3 - 2 * k);
-          r = (rimR + 0.012) * (1 - s) + (neckR + 0.009) * s + wave * 0.003 * (1 - s * 0.5);
-          y = (topY + 0.014) * (1 - s) + neckY * s;
+          r = (rimR + 0.014) * (1 - s) + (neckR + 0.008) * s + wave * 0.004 * (1 - s * 0.5);
+          y = (topY + 0.015) * (1 - s) + neckY * s;
+          shade = 0.92 - s * 0.36 + wave * 0.05;
         } else {
-          // Flared ruffled cloth skirt draping over the jar shoulder in irregular folds
+          // Deeply pleated weathered linen skirt draping cleanly over the jar shoulder (S05, zero shoulder poke-through)
           const k = (t - 0.54) / 0.46;
-          const flare = Math.pow(k, 0.82);
-          const baseRadius = neckR + 0.01 + flare * 0.125;
-          const pleatRad = wave * 0.019 * flare;
-          const pleatDrop = (foldA * 0.022 + foldB * 0.014 + asym * 0.018) * k;
+          const flare = Math.pow(k, 0.70);
+          const baseRadius = neckR + 0.009 + flare * 0.178;
+          const pleatRad = wave * 0.015 * flare;
+          const pleatDrop = (foldA * 0.024 + foldB * 0.014 + asym * 0.018) * k;
           r = baseRadius + pleatRad;
-          y = neckY - flare * 0.145 - pleatDrop;
+          y = neckY - flare * 0.155 - pleatDrop;
+          // Deep crease shadowing inside pleats + dark neck-cinch & lower-hem dust shading
+          const neckAO = 0.62 + Math.min(1, k * 2.2) * 0.32;
+          const foldShade = 0.86 + wave * 0.15;
+          const hemAO = 1.0 - k * 0.14;
+          shade = neckAO * foldShade * hemAO;
         }
+        const sClamped = Math.max(0.42, Math.min(1.05, shade));
         positions.push(Math.cos(theta) * r, y, Math.sin(theta) * r);
-        uvs.push(u * 2, t);
+        uvs.push(u * 3, t * 2);
+        colors.push(sClamped, sClamped * 0.97, sClamped * 0.92);
       }
     }
     const stride = radSeg + 1;
@@ -1286,6 +1314,7 @@ export function buildTreasuryGeometry(
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     g.setIndex(indices);
     g.computeVertexNormals();
     return g;
@@ -1300,9 +1329,13 @@ export function buildTreasuryGeometry(
     const pts = prof.map(([pr, py]) => new THREE.Vector2(pr, py));
 
     const lathe = new THREE.LatheGeometry(pts, jarSeg);
-    // Subtle deterministic hand-thrown clay asymmetry & slight wheel-ribbed wobble
+    // Hand-thrown clay irregularity, subtle wheel-throwing ribs, and shoulder/base contact AO
     const posAttr = lathe.attributes.position as THREE.BufferAttribute;
+    const jarCols = new Float32Array(posAttr.count * 3);
     const pPhase = jarIdx * 2.13 + 0.7;
+    const tintR = jarIdx === 0 ? 0.96 : jarIdx === 1 ? 1.04 : 0.88;
+    const tintG = jarIdx === 0 ? 0.94 : jarIdx === 1 ? 0.92 : 0.86;
+    const tintB = jarIdx === 0 ? 0.90 : jarIdx === 1 ? 0.81 : 0.83;
     for (let vi = 0; vi < posAttr.count; vi++) {
       const vx = posAttr.getX(vi);
       const vy = posAttr.getY(vi);
@@ -1311,13 +1344,22 @@ export function buildTreasuryGeometry(
       if (vr > 0.02 && vy > 0.02) {
         const ang = Math.atan2(vz, vx);
         const wobble =
-          (Math.sin(ang * 2 + vy * 5.5 + pPhase) * 0.0045 +
-            Math.cos(ang * 3 - vy * 8.0 + pPhase * 1.4) * 0.0025) *
+          (Math.sin(ang * 2 + vy * 5.5 + pPhase) * 0.0065 +
+            Math.cos(ang * 3 - vy * 8.0 + pPhase * 1.4) * 0.0038 +
+            Math.sin(vy * 36 + pPhase) * 0.0024) *
           Math.sin(Math.min(1, vy / 0.85) * Math.PI);
         const scale = (vr + wobble) / vr;
         posAttr.setXYZ(vi, vx * scale, vy, vz * scale);
       }
+      // Subtle contact darkening under cloth skirt (vy ~ 0.66..0.78) and floor foot (vy < 0.14)
+      const footAO = vy < 0.16 ? 0.76 + (vy / 0.16) * 0.24 : 1.0;
+      const skirtAO = vy > 0.62 && vy < 0.82 ? 0.74 + Math.abs(vy - 0.72) * 2.2 : 1.0;
+      const shade = Math.max(0.68, Math.min(1.0, footAO * skirtAO));
+      jarCols[vi * 3] = shade * tintR;
+      jarCols[vi * 3 + 1] = shade * tintG;
+      jarCols[vi * 3 + 2] = shade * tintB;
     }
+    lathe.setAttribute('color', new THREE.BufferAttribute(jarCols, 3));
     lathe.computeVertexNormals();
 
     amphoraParts.push({
@@ -1344,7 +1386,7 @@ export function buildTreasuryGeometry(
       }
     }
 
-    // Ruffled draped linen cloth cover + multi-turn hemp cord tied around the neck
+    // Ruffled draped weathered linen cloth cover + dark brown multi-turn hemp cord tied around the neck
     const rimR = prof[12][0];
     const neckR = prof[10][0];
     const neckY = prof[10][1];
@@ -1353,15 +1395,24 @@ export function buildTreasuryGeometry(
       geometry: buildDrapedJarCloth(rimR, neckR, neckY, topY, jarIdx),
       matrix: makeTransform(ax, baseY, az, 0, ry, 0),
     });
-    // 2 turns of cinched cord around the gathered cloth waist
-    for (let turn = 0; turn < 2; turn++) {
+    // 3 warm braided hemp twine turns visibly cinching the gathered cloth waist (0 extra draw calls)
+    for (let turn = 0; turn < 3; turn++) {
+      const cordGeom = new THREE.TorusGeometry(neckR + 0.022, 0.0095, 6, jarSeg);
+      const cCount = cordGeom.attributes.position.count;
+      const cordCols = new Float32Array(cCount * 3);
+      for (let ci = 0; ci < cCount; ci++) {
+        cordCols[ci * 3] = 0.46;
+        cordCols[ci * 3 + 1] = 0.34;
+        cordCols[ci * 3 + 2] = 0.21;
+      }
+      cordGeom.setAttribute('color', new THREE.BufferAttribute(cordCols, 3));
       clothParts.push({
-        geometry: new THREE.TorusGeometry(neckR + 0.015, 0.0085, 6, jarSeg),
+        geometry: cordGeom,
         matrix: makeTransform(
           ax,
-          baseY + neckY + (turn === 0 ? 0.007 : -0.009),
+          baseY + neckY + (turn - 1) * 0.011,
           az,
-          Math.PI / 2 + (turn === 0 ? 0.03 : -0.03),
+          Math.PI / 2 + (turn - 1) * 0.035,
           0,
           ry,
         ),

@@ -23,6 +23,7 @@ export interface TreasuryTextureAtlas {
   readonly hammeredGold: PbrTextureSet;
   readonly patinatedBronze: PbrTextureSet;
   readonly chestCloth: PbrTextureSet;
+  readonly jarLinen: PbrTextureSet;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -337,58 +338,65 @@ export function createTreasuryTextureAtlas(
     return { roughness: 0.84 + dust * 0.1, height: 0.45 + grain * 0.35 };
   });
 
-  // 5. Hand-made weathered ochre/terracotta clay amphorae with fine hairline cracks & shoulder dust (S05)
+  // 5. Hand-made weathered ochre/terracotta clay amphorae with bold branching cracks, kiln mottling & gritty rings (S05)
   const clayAmphora = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const nBroad = fbmTiled(seed, hClay, u, v, 4);
     const nMed = fbmTiled(seed, hClay ^ 0x1234, u, v, 10);
-    const nFine = tiledNoise2D(seed, hClay ^ 0x2468, u, v, 24);
-    // Subtle hand-thrown potter's wheel horizontal striations
-    const wheelRing = Math.sin(v * Math.PI * 36 + nBroad * 2.2) * 0.5 + 0.5;
-    // Localized kiln-fired warm sienna / soot mottling on belly
-    const kilnBlush = Math.max(0, Math.min(1, (nBroad - 0.42) * 2.1)) * (1 - Math.abs(v - 0.48) * 1.4);
-    const sootPatch = Math.max(0, (fbmTiled(seed, hClay ^ 0x6789, u, v, 3) - 0.62) * 2.2);
-    // Powdery pale desert dust settled on upper shoulders and creases
-    const shoulderDust = Math.max(0, (v - 0.56) * 2.2) * (0.55 + nMed * 0.45);
-    const footDust = Math.max(0, (0.16 - v) * 4.0) * (0.5 + nFine * 0.5);
+    const nFine = tiledNoise2D(seed, hClay ^ 0x2468, u, v, 28);
+    // Pronounced hand-thrown potter's wheel horizontal striations + gritty clay inclusions
+    const wheelRing = Math.sin(v * Math.PI * 42 + nBroad * 3.0) * 0.5 + 0.5;
+    // Rich kiln-fired warm burnt-ochre / terracotta blush + dark mineral/soot patches matching S05 foreground jars
+    const kilnBlush = Math.max(0, Math.min(1, (nBroad - 0.36) * 2.4)) * (1 - Math.abs(v - 0.46) * 1.25);
+    const sootPatch = Math.max(0, (fbmTiled(seed, hClay ^ 0x6789, u, v, 4) - 0.52) * 2.5);
+    const baseGrime = Math.max(0, (0.24 - v) * 3.2) * (0.55 + nMed * 0.45);
+    // Powdery pale sandstone/limestone dust settled on upper shoulders and pitted crevices
+    const shoulderDust = Math.max(0, (v - 0.58) * 2.2) * (0.45 + nMed * 0.55);
 
-    // Fine branching hairline cracks restricted to weathered belly patches (no thick cartoon black lines)
-    const crackMask = Math.max(0, (fbmTiled(seed, hClay ^ 0x9999, u, v, 3) - 0.46) * 3.0);
-    const warpU = u + (nMed - 0.5) * 0.04;
-    const warpV = v + (nBroad - 0.5) * 0.04;
-    const c1 = Math.abs(fbmTiled(seed, hClay ^ 0x5555, warpU, warpV, 9) - 0.5);
-    const c2 = Math.abs(fbmTiled(seed, hClay ^ 0x55aa, warpU + 0.37, warpV + 0.19, 14) - 0.5);
+    // Natural branching weathered crack network across belly & lower body (softened to avoid pixel aliasing, S05)
+    const crackMask = Math.max(0, (fbmTiled(seed, hClay ^ 0x9999, u, v, 3) - 0.38) * 2.5);
+    const warpU = u + (nMed - 0.5) * 0.055;
+    const warpV = v + (nBroad - 0.5) * 0.055;
+    const c1 = Math.abs(fbmTiled(seed, hClay ^ 0x5555, warpU, warpV, 6) - 0.5);
+    const c2 = Math.abs(fbmTiled(seed, hClay ^ 0x55aa, warpU + 0.37, warpV + 0.19, 10) - 0.5);
     const crackLine = Math.min(c1, c2 * 1.15);
-    const crackStrength = crackMask > 0.05 ? Math.max(0, 1 - crackLine / 0.0055) * Math.min(1, crackMask) : 0;
+    const crackCore = crackMask > 0.05 ? Math.max(0, 1 - crackLine / 0.0095) * Math.min(1, crackMask) : 0;
+    const crackHalo = crackMask > 0.05 ? Math.max(0, 1 - crackLine / 0.024) * Math.min(1, crackMask) * 0.32 : 0;
 
-    // Base weathered buff-ochre earthen clay (muted so warm sconce light reads natural, never neon orange)
-    let r = 134 + nBroad * 22 + nMed * 12 + wheelRing * 5 + kilnBlush * 22 - sootPatch * 32;
-    let g = 109 + nBroad * 18 + nMed * 10 + wheelRing * 4 + kilnBlush * 8 - sootPatch * 28;
-    let b = 82 + nBroad * 14 + nMed * 8 + wheelRing * 3 - kilnBlush * 4 - sootPatch * 22;
+    // Dusty weathered sandstone-ochre desert clay base (muted natural warmth matching S05)
+    let r = 138 + nBroad * 28 + nMed * 16 + (wheelRing - 0.5) * 12 + kilnBlush * 22 - sootPatch * 34 - baseGrime * 30;
+    let g = 116 + nBroad * 22 + nMed * 13 + (wheelRing - 0.5) * 10 + kilnBlush * 9 - sootPatch * 30 - baseGrime * 26;
+    let b = 88 + nBroad * 16 + nMed * 10 + (wheelRing - 0.5) * 7 - kilnBlush * 2 - sootPatch * 22 - baseGrime * 20;
 
-    // Blend pale dusty shoulder & floor-contact grit
-    const dustMix = Math.min(0.65, shoulderDust * 0.55 + footDust * 0.45);
-    r = r * (1 - dustMix) + 168 * dustMix;
-    g = g * (1 - dustMix) + 150 * dustMix;
-    b = b * (1 - dustMix) + 124 * dustMix;
+    // Powdery mineral dust mottling across upper shoulders & weathered crevices
+    const dustMix = Math.min(0.55, shoulderDust * 0.52 + (1 - kilnBlush) * 0.12);
+    r = r * (1 - dustMix) + 162 * dustMix;
+    g = g * (1 - dustMix) + 146 * dustMix;
+    b = b * (1 - dustMix) + 122 * dustMix;
 
-    // Blend fine dark-umber hairline cracks
-    if (crackStrength > 0.01) {
-      const cm = Math.min(0.88, crackStrength);
-      r = r * (1 - cm) + 52 * cm;
-      g = g * (1 - cm) + 40 * cm;
-      b = b * (1 - cm) + 30 * cm;
+    // Darken chipped crack halo and weathered umber crack fissure
+    if (crackHalo > 0.01) {
+      r *= 1 - crackHalo * 0.32;
+      g *= 1 - crackHalo * 0.34;
+      b *= 1 - crackHalo * 0.36;
+    }
+    if (crackCore > 0.01) {
+      const cm = Math.min(0.76, crackCore);
+      r = r * (1 - cm) + 50 * cm;
+      g = g * (1 - cm) + 39 * cm;
+      b = b * (1 - cm) + 29 * cm;
     }
 
     out[0] = r;
     out[1] = g;
     out[2] = b;
     const height =
-      0.5 +
-      nMed * 0.18 +
-      nFine * 0.08 +
-      (wheelRing - 0.5) * 0.09 -
-      crackStrength * 0.36;
-    const roughness = Math.min(0.98, 0.85 + nMed * 0.08 + dustMix * 0.06 + crackStrength * 0.06);
+      0.52 +
+      nMed * 0.22 +
+      (nFine - 0.5) * 0.14 +
+      (wheelRing - 0.5) * 0.16 -
+      crackHalo * 0.18 -
+      crackCore * 0.48;
+    const roughness = Math.min(0.99, 0.88 + nMed * 0.08 + dustMix * 0.05 + crackCore * 0.06);
     return { roughness, height };
   });
 
@@ -439,6 +447,25 @@ export function createTreasuryTextureAtlas(
     };
   });
 
+  // 9. Weathered dusty taupe-grey woven linen for amphora covers (S05)
+  const jarLinen = buildPbrSet(size, size, 1, 1, (u, v, out) => {
+    const warp = Math.sin(u * Math.PI * 52) * 0.5 + 0.5;
+    const weft = Math.sin(v * Math.PI * 52) * 0.5 + 0.5;
+    const weave = (warp * 0.55 + weft * 0.45) * 0.72 + (warp * weft) * 0.28;
+    const stain = fbmTiled(seed, hCloth ^ 0x3377, u, v, 4);
+    const fine = tiledNoise2D(seed, hCloth ^ 0x55aa, u, v, 28);
+    // Medium-warm dusty weathered taupe-buff linen (RGB ~145..175) so pleats & dark hemp cord read clearly
+    const dust = Math.max(0, (stain - 0.48) * 1.8);
+    const grime = Math.max(0, (0.45 - stain) * 1.9);
+    out[0] = 152 + weave * 20 + (fine - 0.5) * 14 + dust * 20 - grime * 34;
+    out[1] = 138 + weave * 18 + (fine - 0.5) * 12 + dust * 18 - grime * 32;
+    out[2] = 114 + weave * 14 + (fine - 0.5) * 10 + dust * 15 - grime * 26;
+    return {
+      roughness: Math.min(0.99, 0.90 + fine * 0.06 + grime * 0.04),
+      height: 0.40 + weave * 0.40 + fine * 0.14 - grime * 0.10,
+    };
+  });
+
   const sets = [
     limestoneFloor,
     carvedReliefWall,
@@ -448,6 +475,7 @@ export function createTreasuryTextureAtlas(
     hammeredGold,
     patinatedBronze,
     chestCloth,
+    jarLinen,
   ];
   const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0);
 
@@ -460,6 +488,7 @@ export function createTreasuryTextureAtlas(
     hammeredGold,
     patinatedBronze,
     chestCloth,
+    jarLinen,
     totalBytes,
     dispose: () => {
       for (const s of sets) {
