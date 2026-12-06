@@ -1,0 +1,30 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | out/work/front_r5/bentFix.test.ts > front round 5: the turn of the two bent canyon cliffs read as drawn, and of no other solid > scope: two solids differ; every other solid, the camp and any creature among them, is the same object
+FIX scope: 264 colliders, 225 solids the walker meets; 2 differ (Cliff, left of the bent canyon, out to the face at the mouth | Cliff, right of the bent canyon, out to the face at the mouth); 262 are the same object in both lists, 13 of them in area 1 (the camp), 12 of those solid; colliders named for a creature in the layout list: 1
+
+stdout | out/work/front_r5/bentFix.test.ts > front round 5: the turn of the two bent canyon cliffs read as drawn, and of no other solid > seeded points over the whole outside: the answer changes only where one of the two bent cliffs is met
+FIX points: 60000 seeded points over x -35..40, z -2..60 at the floor: the answer changes at 12702 (each meets a bent cliff under one list or the other) and is the same at 47298; 7306 of the points lie in the camp's ground (x > 12, z > 40): none changes
+
+stdout | out/work/front_r5/bentFix.test.ts > front round 5: the turn of the two bent canyon cliffs read as drawn, and of no other solid > the bent faces: the body stops one radius off the drawn face at each metre, walking and running
+FIX press left bent face walking, 1..7 m from the bend: centre off the drawn face with the fix 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2 m (radius 0.2); without -2.374, -2.844, -3.314, -2.974, -2.303, -1.632, -0.961 m (negative: inside the drawn rock)
+FIX press right bent face walking, 1..7 m from the bend: centre off the drawn face with the fix 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2 m (radius 0.2); without -3.147, -3.476, -3.795, -3.466, -3, -2, -1 m (negative: inside the drawn rock)
+FIX press left bent face running, 1..7 m from the bend: centre off the drawn face with the fix 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2 m (radius 0.2); without -1.933, -1.262, -0.591, -0.436, -0.436, -0.436, -0.858 m (negative: inside the drawn rock)
+FIX press right bent face running, 1..7 m from the bend: centre off the drawn face with the fix 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2 m (radius 0.2); without -1.399, -1.07, -0.741, -0.412, -0.083, 0.172, 0.173 m (negative: inside the drawn rock)
+
+stdout | out/work/front_r5/bentFix.test.ts > front round 5: the turn of the two bent canyon cliffs read as drawn, and of no other solid > control: from the camp start down the middle to the door and back, walking and running: tick for tick the same
+FIX control walking in (camp start to the court mouth): 2458 ticks without, 2458 with; the two differ by at most 0 m; with the fix the body's edge comes no nearer the drawn bent faces than 1.05 m (left) and 1.047 m (right)
+FIX control walking back (the same line): 2458 ticks without, 2458 with; the two differ by at most 0 m; with the fix the body's edge comes no nearer the drawn bent faces than 1.051 m (left) and 1.043 m (right)
+FIX control running in (camp start to the court mouth): 1229 ticks without, 1229 with; the two differ by at most 0 m; with the fix the body's edge comes no nearer the drawn bent faces than 1.05 m (left) and 1.036 m (right)
+FIX control running back (the same line): 1229 ticks without, 1229 with; the two differ by at most 0 m; with the fix the body's edge comes no nearer the drawn bent faces than 1.051 m (left) and 1.032 m (right)
+
+ ✓ out/work/front_r5/bentFix.test.ts (4 tests) 1416ms
+   ✓ front round 5: the turn of the two bent canyon cliffs read as drawn, and of no other solid > seeded points over the whole outside: the answer changes only where one of the two bent cliffs is met  1179ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  08:01:47
+   Duration  2.31s (transform 359ms, setup 0ms, collect 499ms, tests 1.42s, environment 0ms, prepare 81ms)
+
+exit 0
