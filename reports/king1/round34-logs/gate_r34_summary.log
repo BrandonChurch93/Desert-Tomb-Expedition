@@ -1,0 +1,9 @@
+tree e305e565ab0756cef884d3b1f73bc20327a94e04 start 12:02:26
+git status public src pipeline before: 0 changed files
+build (dist from the committed tree, installed king) exit 0
+typecheck exit 0
+dist-check exit 0
+still-fresh exit 0
+git status public src pipeline after: 0 changed files; free disk 969 MB
+end 12:06:31
+dist link removed 12:06:39: no dist/ on disk; free disk 969 MB

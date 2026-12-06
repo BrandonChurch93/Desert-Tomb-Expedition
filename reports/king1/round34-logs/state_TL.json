@@ -1,0 +1,64 @@
+{
+ "what": "round 34 TEST ONLY, not a candidate, not installed",
+ "name": "TL",
+ "flags": "L",
+ "src": "out/work/king1/shape31/WH3eM2/king_left1.glb",
+ "src_sha256": "45168bb8e760689f53d44bf051cd78129bb12aeb6d0692f987c10a0724ff4c6e",
+ "maps_in": "out/work/king1/maps32/Td",
+ "glb_sha256": "2059d2411135e1bceeeedd37ecccfdf20ffcaeba61f53083727ec62729a1fe3c",
+ "glb_bytes": 2982796,
+ "points_before": 39166,
+ "points_after": 39166,
+ "far_fist_triangles": 6092,
+ "far_fist_points_own": 4686,
+ "shared_points_copied": 0,
+ "positions_of_all_corners_equal": true,
+ "corners_outside_far_fist_equal_every_attribute": true,
+ "far_fist_corners_equal_but": [
+  "TEXCOORD_1"
+ ],
+ "other_pieces_equal": true,
+ "far_footprint_texels": 42978,
+ "far_footprint_touching_near_fist_texels": 0,
+ "far_footprint_touching_other_triangles_texels": 0,
+ "albedo": {
+  "in": "/home/user/workspace/dte/out/work/king1/maps30/M2_205/king_left1_albedo.png",
+  "in_bytes": 4257736,
+  "in_sha256": "d537520c25ea55e2676d7c850689acc1020d8e36f8102a4c0d219443200869d5",
+  "out_bytes": 4211810,
+  "out_sha256": "67550b5df88b7272f8f6cfff83ebaeb656674a7388dfe0af18e37dcaaaa855b3",
+  "pixels_read_back_equal_to_intended": true,
+  "texels_differing_from_input": 0,
+  "texels_differing_outside_far_footprint": 0
+ },
+ "normal": {
+  "in": "/home/user/workspace/dte/out/work/king1/maps30/M2_205/king_left1_normal.png",
+  "in_bytes": 3127677,
+  "in_sha256": "941a65cf5ce4de3bfc16add53133e94206f8c04c13d69a61e7b6a6d89aaef70c",
+  "out_bytes": 3084547,
+  "out_sha256": "cda9096cd06f56b1818165f96022c8044895c435e2c0326b5dec7fcb99249c4f",
+  "pixels_read_back_equal_to_intended": true,
+  "texels_differing_from_input": 0,
+  "texels_differing_outside_far_footprint": 0
+ },
+ "orm": {
+  "in": "/home/user/workspace/dte/out/work/king1/maps32/Td/king_left1_orm.png",
+  "in_bytes": 3432466,
+  "in_sha256": "585862990a9d74b359c832f9999a553714a62329801b2896452718038b5eba9e",
+  "out_bytes": 3381289,
+  "out_sha256": "3941179b24a87b87c20916e56db680db0d65f362121710bd7bdb932f1a0ec9c5",
+  "pixels_read_back_equal_to_intended": true,
+  "texels_differing_from_input": 0,
+  "texels_differing_outside_far_footprint": 0,
+  "occlusion_in_far_footprint_in_q10_50_90": [
+   45,
+   203,
+   208
+  ],
+  "occlusion_in_far_footprint_out_q10_50_90": [
+   45,
+   203,
+   208
+  ]
+ }
+}

@@ -7,3 +7,5 @@ Set for this checkout only: git config gc.auto 0, maintenance.auto false (so it 
 (the browser's own temporary files): free fell to 597 MB, 3 MB under my 600 MB reserve. The watcher (floor 600) stopped the job at once; public/assets restored from git; no still was written.
 Remedy (11:04): dist/ (383 MB, the build's output, remade by every job and by `npm run build`) is kept in memory (/dev/shm) for the length of the tests, through a link named dist;
 the disk then holds about 985 MB free while a job runs. At the round's end the link is removed and dist/ is built on disk again.
+12:03 MT, CLOSE: dist/ is NOT built on disk again (against the 11:04 line above): a build on disk dips under the 600 MB reserve, and this round's proofs and commits took about 18 MB of git objects. Gates run with dist/ in memory; then the link and the memory copy are removed. npm run build remakes it.
+12:07 MT: gates exit 0 (12:02:26-12:06:31, dist/ in memory); the link dist and the memory copy removed; no dist/ on disk now; free 969 MB.

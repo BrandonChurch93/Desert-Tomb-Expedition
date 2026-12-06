@@ -23,3 +23,4 @@ TNM 55.1/54.5 (+16.9/+7.4).
 sheet34.py (whole footprints): colour linear Y q50 R25 far fist 0.272, near 0.279, forearm ring 0.348; R32/F far fist 0.286, near 0.300, forearm ring 0.341/0.353; map hue equal (35.4-36.4 deg everywhere): the map is darker under the fists, not browner; so it is in the approved sheet too.
 TA 48.3/57.5 (+10.1/+10.4). FN 56.0/54.2; FM 40.2/49.7 (0.0/-0.2): the stored normals, not the relief map.
 TLENM 58.5/55.4 (fist - forearm -5.8/-8.2). FEA, TEA queued 11:55 (even occlusion and the forearm's colour together: the two map-side causes).
+FEA 57.1/66.2 (+16.9/+16.3; fist - forearm -7.2/+2.6); TEA 54.7/62.3 (+16.5/+15.2; -9.6/-1.3): the two map-side causes together. Queue ended 12:02:07, lowest free 958 MB; public/assets restored (git status clean but for the dist link).

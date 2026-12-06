@@ -1,0 +1,35 @@
+== 11:07:47 staged for: King 1 round 34 checkpoint 1: slips, tests queued, first numbers
+A 1470 reports/king1/round34-hb1.md
+pushed 15d758e2; remote 15d758e2; main 9cb5c2e9 11:07:52
+== 11:23:09 staged for: King 1 round 34 checkpoint 2: identical-light, normal and occlusion tests measured
+A 1441 reports/king1/round34-hb2.md
+A 1172 reports/king1/round34-logs/budget_r34.log
+A 165 reports/king1/round34-logs/disk_r34.log
+A 23674 reports/king1/round34-logs/r34_cause.json
+A 43427 reports/king1/round34-logs/r34_fist.json
+A 3808 reports/king1/round34-logs/r34_norm.json
+A 885 reports/king1/round34-logs/r34_ref.json
+A 1559 reports/king1/round34-logs/r34_slips.txt
+pushed 819e37f6; remote 819e37f6; main 9cb5c2e9 11:23:14
+== 11:36:11 staged for: King 1 round 34 checkpoint 3: control, occlusion against R25, four causes measured
+A 1414 reports/king1/round34-hb3.md
+M 2264 reports/king1/round34-logs/budget_r34.log
+M 59232 reports/king1/round34-logs/r34_fist.json
+A 2186 reports/king1/round34-logs/working-notes.md
+pushed 074e4d51; remote 074e4d51; main 9cb5c2e9 11:36:15
+== 11:46:24 staged for: King 1 round 34 checkpoint 4: three named causes leave a remainder the colour map closes
+A 1381 reports/king1/round34-hb4.md
+M 3144 reports/king1/round34-logs/budget_r34.log
+M 211 reports/king1/round34-logs/disk_r34.log
+A 1652 reports/king1/round34-logs/proofs34_raw.txt
+M 71880 reports/king1/round34-logs/r34_fist.json
+M 2556 reports/king1/round34-logs/working-notes.md
+pushed b9bfdc07; remote b9bfdc07; main 9cb5c2e9 11:46:28
+== 11:57:38 staged for: King 1 round 34 checkpoint 5: R32's three causes, stored normals against relief, the colour map by footprint
+A 1388 reports/king1/round34-hb5.md
+M 4015 reports/king1/round34-logs/budget_r34.log
+M 257 reports/king1/round34-logs/disk_r34.log
+M 84526 reports/king1/round34-logs/r34_fist.json
+A 3143 reports/king1/round34-logs/r34_sheet.json
+M 3095 reports/king1/round34-logs/working-notes.md
+pushed e305e565; remote e305e565; main 9cb5c2e9 11:57:42

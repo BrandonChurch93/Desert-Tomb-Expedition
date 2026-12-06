@@ -1,0 +1,37 @@
+{
+  "what": "out/work/king1/cams33.mjs",
+  "view": "p2",
+  "tier": "film",
+  "codeHash": "e6948f90528c2f9d4e19328c3920b80f3baab375e6b601f92b57735b5239745d",
+  "position": [
+    0,
+    -1.85,
+    -71.3
+  ],
+  "lookAt": [
+    0,
+    -1.85,
+    -81.3
+  ],
+  "vfov": 61.84,
+  "camera": {
+    "pos": [
+      0,
+      -1.85,
+      -71.3
+    ],
+    "lookAt": [
+      0,
+      -1.85,
+      -81.3
+    ],
+    "vfovDeg": 61.84
+  },
+  "samples": 16,
+  "firstStillSeconds": 50.0655968170031,
+  "drawSeconds": 42.98223549500108,
+  "file": "/dev/shm/k1r34/stills/k1_r34_TLENM_p2.png",
+  "bytes": 1534024,
+  "fileSha256": "6f67a6c43b8cd0d9f4a8a9b7c1cd22a1054929b4e2d86edaae16d27d92d01a67",
+  "pixelsSha256": "40fef0b6d400031f1125c35dd5d310cab284344d77f094562efb66a32be8793a"
+}
