@@ -1,0 +1,14 @@
+05:04:56 rs stations exit 0
+05:13:43 rs path exit 0
+05:16:23 rs stills exit 0
+05:21:49 rc stations exit 0
+05:30:40 rc path exit 0
+05:39:42 passage exit 0
+05:41:06 rc stills exit 0
+05:43:13 rp stills exit 0
+05:44:35 rx stills exit 0
+05:45:08 rr0 views exit 0
+05:45:42 rr1 views exit 0
+05:45:42 rx stations stopped by chain3, not run
+05:45:42 rx stations exit 143
+05:46:51 rl looks exit 0
