@@ -1,7 +1,7 @@
 Decision needed: None
 The build keeps running.
 
-Status 170 · Dec 6, 2026, 6:49 AM MT. Phase 3 graphics work continues. At the 6:25:59 AM MT clock reading, 4.24 measured hours remained until your 36-hour review, not until project completion. Checking and sending the originals delayed this update past 6:29 AM MT. None of these trials changed the private playable version.
+Status 170 · Dec 6, 2026, 6:50 AM MT. Phase 3 graphics work continues. At the 6:25:59 AM MT clock reading, 4.24 measured hours remained until your 36-hour review, not until project completion. Checking and sending the originals delayed this update past 6:29 AM MT. None of these trials changed the private playable version.
 
 What landed:
 - MEASURED: The bronze ribs cross near the bridge’s centre on both crossings. The darker trial fans them out but changes the finish too.

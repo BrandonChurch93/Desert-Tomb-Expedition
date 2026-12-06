@@ -3161,6 +3161,7 @@ none
   - 6:47 AM MT: Before cut 295’s reading, one unused Look Pick upload copy moved from out/work/status to shared memory, byte-checked. Root free: 8,192 to 7,233,536 bytes; 7,225,344 freed. Approved original hash verified; originals and kept renders untouched.
   - 6:47 AM MT: For Status 171 only: scorpion R39, hands R15 and first king R31 continue with the same builders. Canyon’s inward seam and outward band await motion checks. No report here establishes an installation.
   - 6:48 AM MT: compaction, the two-hundred-and-ninety-sixth; the picture check passed.
+  - 6:49 AM MT: compaction, the two-hundred-and-ninety-seventh; the picture check passed.
 
 ## From planning (Dec 1, 2026)
 
