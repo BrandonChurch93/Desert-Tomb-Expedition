@@ -1,0 +1,23 @@
+{
+  "branch": "agent/hands-r26-fingertip-pose-fit-proofs",
+  "r25_commit": "0d6edb52209c00282a5b2dadeb4b3e8d74f7107f",
+  "r26_commit": "72074b5cc08133d4c376485611b19c9d42d6d61d",
+  "origin_main_audited": "a1b436a35f793bcec802e45eb71f2e1cb3a56ad8",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4033,
+      "sha256": "09e7e2aea01b3df10c3cfc0f99c82b69ae2d24c64f138efbd2f1aa08389601c2"
+    },
+    {
+      "path": "r26_surface_and_main_audit.json",
+      "bytes": 4711,
+      "sha256": "f4394e08e4b842685869f8efa0ce81838b0f4a7fd55661725e6531d3b34f626e"
+    },
+    {
+      "path": "verify-r26-surface-and-neighbors.mjs",
+      "bytes": 12641,
+      "sha256": "c46a4536dc9329c276d03297896c46fd2f9cbf28c582ddb7cd3f797c9b530972"
+    }
+  ]
+}

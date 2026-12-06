@@ -1,0 +1,207 @@
+{
+  "r25Weights": [
+    0.55,
+    1,
+    0.9,
+    0.35
+  ],
+  "r26Weights": [
+    0.55,
+    1,
+    0.9,
+    0.25
+  ],
+  "worstR25Fingertip": {
+    "bone": "pinky_03_r",
+    "before": {
+      "minClearanceMm": -1.17,
+      "intersectVerts": 16,
+      "within1mmVerts": 28,
+      "within2mmVerts": 44,
+      "deepestPtPryMm": [
+        -12.4,
+        -22.4,
+        1
+      ]
+    },
+    "after": {
+      "minClearanceMm": 0.01,
+      "intersectVerts": 0,
+      "within1mmVerts": 15,
+      "within2mmVerts": 27,
+      "deepestPtPryMm": [
+        -13.6,
+        -22.4,
+        0.6
+      ]
+    }
+  },
+  "before": {
+    "totalIntersect": 33,
+    "byRegion": {
+      "index": {
+        "minClearanceMm": 0.39,
+        "intersectVerts": 0,
+        "within1mmVerts": 5,
+        "within2mmVerts": 21,
+        "deepestPtPryMm": [
+          1.3,
+          34.3,
+          -14.3
+        ]
+      },
+      "palm": {
+        "minClearanceMm": -0.6,
+        "intersectVerts": 9,
+        "within1mmVerts": 28,
+        "within2mmVerts": 48,
+        "deepestPtPryMm": [
+          11.6,
+          23,
+          -5.6
+        ]
+      },
+      "middle": {
+        "minClearanceMm": 0.91,
+        "intersectVerts": 0,
+        "within1mmVerts": 2,
+        "within2mmVerts": 10,
+        "deepestPtPryMm": [
+          -8.1,
+          -4.9,
+          12
+        ]
+      },
+      "ring": {
+        "minClearanceMm": -1.13,
+        "intersectVerts": 8,
+        "within1mmVerts": 11,
+        "within2mmVerts": 23,
+        "deepestPtPryMm": [
+          -11.1,
+          -17.4,
+          6.8
+        ]
+      },
+      "pinky": {
+        "minClearanceMm": -1.17,
+        "intersectVerts": 16,
+        "within1mmVerts": 28,
+        "within2mmVerts": 44,
+        "deepestPtPryMm": [
+          -12.4,
+          -22.4,
+          1
+        ]
+      },
+      "thumb": {
+        "minClearanceMm": 0.09,
+        "intersectVerts": 0,
+        "within1mmVerts": 14,
+        "within2mmVerts": 39,
+        "deepestPtPryMm": [
+          3.5,
+          33,
+          -13.6
+        ]
+      }
+    }
+  },
+  "after": {
+    "totalIntersect": 17,
+    "byRegion": {
+      "index": {
+        "minClearanceMm": 0.39,
+        "intersectVerts": 0,
+        "within1mmVerts": 5,
+        "within2mmVerts": 21,
+        "deepestPtPryMm": [
+          1.3,
+          34.3,
+          -14.3
+        ]
+      },
+      "palm": {
+        "minClearanceMm": -0.6,
+        "intersectVerts": 9,
+        "within1mmVerts": 28,
+        "within2mmVerts": 48,
+        "deepestPtPryMm": [
+          11.6,
+          23,
+          -5.6
+        ]
+      },
+      "middle": {
+        "minClearanceMm": 0.91,
+        "intersectVerts": 0,
+        "within1mmVerts": 2,
+        "within2mmVerts": 10,
+        "deepestPtPryMm": [
+          -8.1,
+          -4.9,
+          12
+        ]
+      },
+      "ring": {
+        "minClearanceMm": -1.13,
+        "intersectVerts": 8,
+        "within1mmVerts": 11,
+        "within2mmVerts": 23,
+        "deepestPtPryMm": [
+          -11.1,
+          -17.4,
+          6.8
+        ]
+      },
+      "pinky": {
+        "minClearanceMm": 0.01,
+        "intersectVerts": 0,
+        "within1mmVerts": 15,
+        "within2mmVerts": 27,
+        "deepestPtPryMm": [
+          -13.6,
+          -22.4,
+          0.6
+        ]
+      },
+      "thumb": {
+        "minClearanceMm": 0.09,
+        "intersectVerts": 0,
+        "within1mmVerts": 14,
+        "within2mmVerts": 39,
+        "deepestPtPryMm": [
+          3.5,
+          33,
+          -13.6
+        ]
+      }
+    }
+  },
+  "neighborPoseInvariance": {
+    "torch (neighbouring upright grip)": {
+      "maxVertexDeltaMm": 0
+    },
+    "disc (neighbouring spec pose)": {
+      "maxVertexDeltaMm": 0
+    },
+    "brush (neighbouring tool grip)": {
+      "maxVertexDeltaMm": 0
+    },
+    "relaxed (neighbouring idle pose)": {
+      "maxVertexDeltaMm": 0
+    },
+    "prybar_xr_performer (curlBias=0)": {
+      "maxVertexDeltaMm": 0
+    }
+  },
+  "originMainDesktopPathAudit": {
+    "originMainCommit": "a1b436a35f793bcec802e45eb71f2e1cb3a56ad8",
+    "exposesHeldHandRenderingOnOrdinaryDesktopPlay": false,
+    "evidence": [
+      "src/scenes/blockout.ts:685 initializes handsPair.root.visible = false",
+      "src/core/engine.ts:480-496 syncBlockoutVisuals() only calls syncFromMechanisms() and syncTools(); syncDesktopHeldHands() does not exist on origin/main",
+      "handsPair.root.visible = true on origin/main only occurs in WebXR stepSession (lines 731-768), performer clip applyPerformerFrame (lines 1427-1464), capture API setHandsMounted -> mountToolsInHands (lines 1124-1146, 1289-1296, src/capture/interface.ts:57), and hardcoded look/prop capture views gallery.look (line 1624) and props.brush (lines 2384-2402)"
+    ]
+  }
+}
