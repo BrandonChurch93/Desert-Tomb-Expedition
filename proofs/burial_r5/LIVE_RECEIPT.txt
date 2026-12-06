@@ -1,0 +1,87 @@
+BURIAL R5 — ORDINARY DESKTOP LIVE WALK-BACK RECEIPT
+===================================================
+Date (UTC): 2026-12-06
+Branch: agent/burial-r5-live-proof
+Entry URL: http://127.0.0.1:4174/?mode=live&tier=rough&scene=blockout&seed=1922&liveStart=burial_open
+Entry Classification: TEST-ONLY LIVE ENGINE INITIALIZER (clearly identified)
+  - Code path: src/main.ts (?liveStart=burial_open in mode=live & scene=blockout)
+    -> Engine.initLiveBurialOpenForTest() in src/core/engine.ts
+  - Initializes real WalkSimulation state (areaId='8', pos=[-1.312, -3.0, -110.25],
+    eyeY=-1.35, yaw=-0.95 rad, pitch=-0.58 rad, burialOilLit=true,
+    sarcophagusUnlocked=true, sarcophagusLidOpenProgress=1.0, maskLifted=false)
+    and synchronizes blockout.burialUnit.setLidSlide(1) + syncBlockoutVisuals().
+  - Not a mutated post-hoc state snapshot; all subsequent ticks run through the
+    ordinary desktop requestAnimationFrame -> stepBlockoutLive() -> stepLiveTicks() loop.
+Camera Code: UNCHANGED from agent/burial-r4-gaze-timing (8c503597)
+Burial Mask / Sarcophagus Finish: UNCHANGED
+
+STAGE-BY-STAGE TELEMETRY
+------------------------
+
+Stage 1 — Initial Live Frame Beside Open Sarcophagus (live_01_beside_open_sarcophagus.png)
+  tick:             4
+  areaId:           8 (Burial Chamber)
+  position (m):     [-1.3120, -3.0000, -110.2500]
+  eyeY (m):         -1.3500
+  yaw:              -0.950000 rad (-54.431 deg)
+  pitch:            -0.580000 rad (-33.232 deg)
+  lidOpen:          1.0
+  burialOilLit:     true
+  maskLifted:       false
+
+Stage 2 — Hold Beside Open Sarcophagus With Zero Input (live_02_hold_zero_input.png)
+  tick:             21 (+17 live ticks over 1000ms wall-clock hold)
+  areaId:           8
+  position (m):     [-1.3120, -3.0000, -110.2500]
+  eyeY (m):         -1.3500
+  yaw:              -0.950000 rad (-54.431 deg)
+  pitch:            -0.580000 rad (-33.232 deg)
+  driftYawRad:      0.000000
+  driftPitchRad:    0.000000
+  driftPosM:        0.000000
+  Result:           ZERO forced gaze or camera drift while standing beside open sarcophagus.
+
+Stage 3 — Deliberate Desktop Mouse Drag Turning Away (live_03_deliberate_turn_away.png)
+  tick:             164 (+143 live ticks)
+  areaId:           8
+  position (m):     [-1.3120, -3.0000, -110.2500]
+  eyeY (m):         -1.3500
+  yaw:              -2.800000 rad (-160.428 deg)  [facing Area 8 exit doorway]
+  pitch:            -0.100000 rad (-5.730 deg)
+  Mouse-Input Accounting (real desktop canvas drag: (100, 380) -> (840, 188), 30 steps):
+    draggingMouseMoveEvents: 30
+    sumMovementX (px):       +740
+    sumMovementY (px):       -192
+    sensitivity (rad/px):    0.0025 (src/main.ts desktop pointer drag)
+    expectedYawDeltaRad:     -1.850000  (-740 * 0.0025)
+    actualYawDeltaRad:       -1.850000  (-2.800000 - (-0.950000))
+    yawMatchErrorRad:        0.000000
+    expectedPitchDeltaRad:   +0.480000  (-(-192) * 0.0025)
+    actualPitchDeltaRad:     +0.480000  (-0.100000 - (-0.580000))
+    pitchMatchErrorRad:      0.000000
+  Result:           EXACT 1:1 mouse-to-camera accounting (0.000000 rad error).
+
+Stage 4 — Hold Turned Away With Zero Input (live_04_hold_turned_away.png)
+  tick:             176 (+12 live ticks over 1000ms wall-clock hold)
+  areaId:           8
+  position (m):     [-1.3120, -3.0000, -110.2500]
+  eyeY (m):         -1.3500
+  yaw:              -2.800000 rad (-160.428 deg)
+  pitch:            -0.100000 rad (-5.730 deg)
+  pullBackYawRad:   0.000000
+  pullBackPitchRad: 0.000000
+  Result:           ZERO pull-back toward the burial mask or sarcophagus.
+
+Stage 5 — Walk Back Away From Sarcophagus With Desktop KeyW (live_05_walk_back_away.png)
+  tick:             232 (+56 live ticks over 15000ms wall-clock KeyW hold under SwiftShader)
+  areaId:           8
+  position (m):     [-0.9926, -3.0000, -109.3517]
+  eyeY (m):         -1.3500
+  yaw:              -2.800000 rad (-160.428 deg)
+  pitch:            -0.100000 rad (-5.730 deg)
+  walkDeltaPos (m): [+0.3194, 0.0000, +0.8983]
+  walkDistanceM:    0.9534
+  yawDriftDuringWalkRad:   0.000000
+  pitchDriftDuringWalkRad: 0.000000
+  Result:           Player walked 0.9534 m away from the open sarcophagus toward the
+                    burial doorway with zero collision stall and zero gaze pull-back.

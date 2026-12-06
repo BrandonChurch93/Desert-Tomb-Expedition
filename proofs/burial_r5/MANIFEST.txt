@@ -1,0 +1,15 @@
+BURIAL R5 PROOF MANIFEST
+========================
+Branch: agent/burial-r5-live-proof
+
+## R5 Proof Artifacts (SHA-256 + bytes)
+736db30b41158fd46d126bfe3bcdbce09748f1a3cebbdb14e5d62f9cf6bfe38a        4262  proofs/burial_r5/LIVE_RECEIPT.txt
+5756a6d915dd5cf76af6928d99889dab036e9aab00f26ba93d376b5747ed5254        4697  proofs/burial_r5/REPORT.md
+ee52898213615970935c229fe9feceeb323ee06de207edc13762d2145d09ead7      788158  proofs/burial_r5/stills/live_01_beside_open_sarcophagus.png
+ee52898213615970935c229fe9feceeb323ee06de207edc13762d2145d09ead7      788158  proofs/burial_r5/stills/live_02_hold_zero_input.png
+ac35c93945ef589e72a120b95e54fc966ea6e5fd10ebc1d05eca506ecf42d931      659212  proofs/burial_r5/stills/live_03_deliberate_turn_away.png
+ac35c93945ef589e72a120b95e54fc966ea6e5fd10ebc1d05eca506ecf42d931      659212  proofs/burial_r5/stills/live_04_hold_turned_away.png
+b597cf75d05879c4e21e6ed8ea10a554ccb3746648618a1d93ae51b18e06db7f      666561  proofs/burial_r5/stills/live_05_walk_back_away.png
+
+## Immutable Reference Verification (SHA-256 + bytes)
+5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d       29620  kit/04-LOOK.md

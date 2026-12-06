@@ -111,6 +111,11 @@ async function start() {
   }
   // cull=off draws every room, as before the room culler (for before/after counts)
   if (q.get('cull') === 'off') engine.roomCullingEnabled = false;
+  // Test-only live entry: initializes real engine/walkSim state beside the open sarcophagus in Area 8
+  // so ordinary desktop live mouse/WASD controls can be verified without mutating a snapshot.
+  if (mode === 'live' && sceneKind === 'blockout' && q.get('liveStart') === 'burial_open') {
+    engine.initLiveBurialOpenForTest();
+  }
   const api = frameInterface(engine);
 
   if (mode === 'capture' || mode === 'probe') {

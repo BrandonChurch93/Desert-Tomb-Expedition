@@ -493,6 +493,29 @@ export class Engine {
     }
   }
 
+  /**
+   * Test-only live entry: initializes the real walkSim and blockout world state in Area 8
+   * beside the open sarcophagus so ordinary desktop live mouse/WASD control can be tested
+   * directly without a mutated state snapshot or any camera/finish change.
+   */
+  initLiveBurialOpenForTest(): void {
+    if (!this.walkSim || !this.blockout) return;
+    const s = this.walkSim.state;
+    s.areaId = '8';
+    s.walker.x = -1.312;
+    s.walker.y = -3.0;
+    s.walker.z = -110.25;
+    s.walker.eyeY = s.walker.y + this.config.walk.eyeHeightM;
+    s.walker.yaw = -0.95;
+    s.walker.pitch = -0.58;
+    s.mechanisms.burialOilLit = true;
+    s.mechanisms.sarcophagusUnlocked = true;
+    s.mechanisms.sarcophagusLidOpenProgress = 1.0;
+    s.mechanisms.maskLifted = false;
+    this.blockout.burialUnit?.setLidSlide(1);
+    this.syncBlockoutVisuals();
+  }
+
   /** Apply whole deterministic live ticks of one input in blockout mode: the keys and mouse, or a session's frame. */
   stepBlockoutLive(input: LiveMoveInput, ticks = 1): void {
     if (!this.walkSim || !this.blockout) return;
