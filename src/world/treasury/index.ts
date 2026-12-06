@@ -18,6 +18,7 @@ import {
   type TreasuryTier,
 } from './spec';
 import { createTreasuryTextureAtlas } from './textures';
+import { applyTreasuryShellArt } from './shellArt';
 import {
   attachBlenderAsset,
   defaultBlenderAssetIo,
@@ -267,6 +268,13 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const shellReady = attachBlenderAsset(group, TREASURY_ASSET, blenderIo, { tier }).then((asset) => {
     if (asset && disposed) { group.remove(asset.object); asset.dispose(); }
     blenderAsset = disposed ? null : asset;
+    if (blenderAsset) {
+      // R10 Trial A: localized rear carved stone dark-to-light falloff & corner occlusion (zero global light or Hall impact)
+      applyTreasuryShellArt(blenderAsset.material, {
+        rearCornerOcclusion: true,
+        dustedFloorAndContact: false,
+      });
+    }
     if (blenderAsset && tier === 'rough') {
       // Collect every texture still referenced by any visible mesh before releasing replaced fallback maps.
       const stillUsed = new Set<THREE.Texture>();
