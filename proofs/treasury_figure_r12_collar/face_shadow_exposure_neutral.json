@@ -1,0 +1,80 @@
+{
+  "approach": {
+    "installed_rough": {
+      "face_mean_luma": 82.98,
+      "face_p15_shadow_luma": 58.43,
+      "face_p90_highlight_luma": 118.82,
+      "wall_ref_mean_luma": 116.59,
+      "face_to_wall_ratio": 0.712,
+      "shadow_to_wall_ratio": 0.501
+    },
+    "r11_rough": {
+      "face_mean_luma": 80.23,
+      "face_p15_shadow_luma": 52.0,
+      "face_p90_highlight_luma": 117.62,
+      "wall_ref_mean_luma": 116.59,
+      "face_to_wall_ratio": 0.688,
+      "shadow_to_wall_ratio": 0.446
+    },
+    "r12_rough": {
+      "face_mean_luma": 78.78,
+      "face_p15_shadow_luma": 51.21,
+      "face_p90_highlight_luma": 113.57,
+      "wall_ref_mean_luma": 116.59,
+      "face_to_wall_ratio": 0.676,
+      "shadow_to_wall_ratio": 0.439
+    }
+  },
+  "pass": {
+    "installed_rough": {
+      "face_mean_luma": 112.06,
+      "face_p15_shadow_luma": 75.79,
+      "face_p90_highlight_luma": 148.35,
+      "wall_ref_mean_luma": 108.79,
+      "face_to_wall_ratio": 1.03,
+      "shadow_to_wall_ratio": 0.697
+    },
+    "r11_rough": {
+      "face_mean_luma": 110.74,
+      "face_p15_shadow_luma": 77.95,
+      "face_p90_highlight_luma": 152.25,
+      "wall_ref_mean_luma": 108.79,
+      "face_to_wall_ratio": 1.018,
+      "shadow_to_wall_ratio": 0.717
+    },
+    "r12_rough": {
+      "face_mean_luma": 106.07,
+      "face_p15_shadow_luma": 71.18,
+      "face_p90_highlight_luma": 135.12,
+      "wall_ref_mean_luma": 108.79,
+      "face_to_wall_ratio": 0.975,
+      "shadow_to_wall_ratio": 0.654
+    }
+  },
+  "lookback": {
+    "installed_rough": {
+      "face_mean_luma": 90.66,
+      "face_p15_shadow_luma": 67.16,
+      "face_p90_highlight_luma": 127.27,
+      "wall_ref_mean_luma": 134.97,
+      "face_to_wall_ratio": 0.672,
+      "shadow_to_wall_ratio": 0.498
+    },
+    "r11_rough": {
+      "face_mean_luma": 91.37,
+      "face_p15_shadow_luma": 68.06,
+      "face_p90_highlight_luma": 128.73,
+      "wall_ref_mean_luma": 134.97,
+      "face_to_wall_ratio": 0.677,
+      "shadow_to_wall_ratio": 0.504
+    },
+    "r12_rough": {
+      "face_mean_luma": 95.13,
+      "face_p15_shadow_luma": 66.83,
+      "face_p90_highlight_luma": 143.27,
+      "wall_ref_mean_luma": 134.97,
+      "face_to_wall_ratio": 0.705,
+      "shadow_to_wall_ratio": 0.495
+    }
+  }
+}

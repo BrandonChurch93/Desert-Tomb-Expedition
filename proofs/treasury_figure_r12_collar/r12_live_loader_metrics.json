@@ -1,0 +1,85 @@
+{
+  "installed_rough": {
+    "triangles": 13000,
+    "room": {
+      "triangles": 30951,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.083,
+    "soleVerts_le_3mm": 25,
+    "backGap_mm": 0.051,
+    "wallVerts_le_3mm": 24,
+    "crownClearance_top10cm_cm": 10.095,
+    "nearestWheelVertex_cm": 3.938,
+    "chest": null
+  },
+  "r11_rough": {
+    "triangles": 12999,
+    "room": {
+      "triangles": 30950,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "backGap_mm": 0.081,
+    "wallVerts_le_3mm": 5,
+    "crownClearance_top10cm_cm": 17.271,
+    "nearestWheelVertex_cm": 12.24,
+    "chest": null
+  },
+  "r12_rough": {
+    "triangles": 12999,
+    "room": {
+      "triangles": 30950,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "backGap_mm": 0.079,
+    "wallVerts_le_3mm": 14,
+    "crownClearance_top10cm_cm": 17.575,
+    "nearestWheelVertex_cm": 12.222,
+    "chest": [
+      {
+        "action": "none",
+        "open": false,
+        "taken": false,
+        "roomTris": 30950
+      },
+      {
+        "action": "pry_treasury_chest",
+        "open": true,
+        "taken": false,
+        "roomTris": 30950
+      },
+      {
+        "action": "take_treasury_jewel",
+        "open": true,
+        "taken": true,
+        "roomTris": 28890
+      }
+    ]
+  },
+  "r12_film": {
+    "triangles": 33086,
+    "room": {
+      "triangles": 51037,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "backGap_mm": 0.079,
+    "wallVerts_le_3mm": 14,
+    "crownClearance_top10cm_cm": 17.34,
+    "nearestWheelVertex_cm": 12.222,
+    "chest": null
+  }
+}
