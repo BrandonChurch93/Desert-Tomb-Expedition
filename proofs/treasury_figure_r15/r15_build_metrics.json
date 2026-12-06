@@ -1,0 +1,90 @@
+{
+  "film": {
+    "world_rot_intrinsic_xyz_rad": [
+      -0.34,
+      -0.09,
+      0.34
+    ],
+    "world_rot_intrinsic_xyz_deg": [
+      -19.48,
+      -5.16,
+      19.48
+    ],
+    "world_translation_m": [
+      9.82,
+      -3.53108,
+      -41.77866
+    ],
+    "triangles": 33086,
+    "vertices": 17165,
+    "bvh_shell_overlaps": 0,
+    "floor_gap_mm": 0.08,
+    "floor_verts_le_3mm": 13,
+    "wall_gap_mm": 0.08,
+    "wall_verts_le_3mm": 7,
+    "crown_band_wall_gap_cm": 5.349,
+    "crown_top10cm_wall_gap_cm": 10.999,
+    "wheel_clearance_cm": 13.798,
+    "crown_top_world_y_m": -2.0383,
+    "file": "out/work/treasury_figure_r15/trials/treasury_fallen_figure_r15_hem_film.glb",
+    "bytes": 1166924,
+    "sha256": "ea5e8c3a5b9bead5792e98b299aafe15e46b4a20e97ccfe81cd6a5d6821593f9",
+    "right_foot_gap_mm": 0.08,
+    "left_foot_gap_mm": 1.771,
+    "shoulder_band_wall_gap_mm": 0.08,
+    "aabb_min_m": [
+      9.1709,
+      -3.4999,
+      -42.2499
+    ],
+    "aabb_max_m": [
+      10.0772,
+      -2.0383,
+      -41.5278
+    ],
+    "hem_adjustment": {
+      "hem_z_min_local_m": 0.1005,
+      "hem_band_m": 0.22,
+      "verts_adjusted": 427,
+      "max_displacement_mm": 18.95
+    },
+    "variant": "r15_hem_film"
+  },
+  "rough": {
+    "variant": "r15_hem_rough_13k",
+    "source_tris": 33086,
+    "triangles": 12998,
+    "vertices": 7033,
+    "sharp_shoulder_edges_split": 71,
+    "projected_loaded_room_tris": 30949,
+    "headroom_vs_35k": 4051,
+    "file": "out/work/treasury_figure_r15/trials/treasury_fallen_figure_r15_hem_rough_13k.glb",
+    "bytes": 564588,
+    "sha256": "9ef38aa151324139b84c051d891d613b51dc283ec00ae82b14d8ce76cbc0710a",
+    "hem_adjustment": {
+      "hem_z_min_local_m": 0.1005,
+      "hem_band_m": 0.22,
+      "verts_adjusted": 427,
+      "max_displacement_mm": 18.95
+    },
+    "floor_gap_mm": 0.041,
+    "floor_verts_le_3mm": 6,
+    "right_foot_gap_mm": 0.041,
+    "left_foot_gap_mm": 1.331,
+    "wall_gap_mm": -0.126,
+    "wall_verts_le_3mm": 2,
+    "shoulder_band_wall_gap_mm": -0.126,
+    "crown_top10cm_wall_gap_cm": 10.999,
+    "wheel_clearance_cm": 13.805,
+    "aabb_min_m": [
+      9.1709,
+      -3.5,
+      -42.2501
+    ],
+    "aabb_max_m": [
+      10.0771,
+      -2.0383,
+      -41.5275
+    ]
+  }
+}

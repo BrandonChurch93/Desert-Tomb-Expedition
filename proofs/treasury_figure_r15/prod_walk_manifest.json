@@ -1,0 +1,764 @@
+{
+  "installed": [
+    {
+      "key": "00_doorway",
+      "note": "Doorway threshold into treasury",
+      "tick": 9242,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        5.3,
+        -1.85,
+        -39.75
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.5707963267948966,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/installed-00_doorway.png",
+      "bytes": 663549,
+      "fileSha256": "685fa7a3667cbf9fe6fe95b668753809e44e825e1ace129a0e3ae6adf93c1194",
+      "pixelsSha256": "c4f9d433466f9ccfcb10914632bd46fc7b6a796f1a8862092e6f0c7d9bc22486"
+    },
+    {
+      "key": "01_just_in",
+      "note": "Just inside doorway, full figure + hem visible",
+      "tick": 9260,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        5.68851016149257,
+        -1.85,
+        -39.78405663543292
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540321356,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/installed-01_just_in.png",
+      "bytes": 658579,
+      "fileSha256": "5be0142e31f5cb6eb065c9ff3ab6ce2426e27467b5d7cb1079c1cf61430e1bf5",
+      "pixelsSha256": "6b2f1d37aa4c797222a792fb603e8a8c325314cd392761943ec3f4849abd533d"
+    },
+    {
+      "key": "01_enter",
+      "note": "Entering treasury from doorway",
+      "tick": 9280,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        6.120188118706538,
+        -1.85,
+        -39.821897341469494
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.483360254032121,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/installed-01_enter.png",
+      "bytes": 652366,
+      "fileSha256": "4a82e737821cdde2221a5047ef8034a5e00054cfbb3d6f1c337cd7e674acef25",
+      "pixelsSha256": "78df2b1f7f5552acd5522ba6fe6c3035b220df93cd54dd0bd9f32776c7b815c2"
+    },
+    {
+      "key": "02_approach",
+      "note": "Walking past figure toward hero chest",
+      "tick": 9340,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        7.4152219903484395,
+        -1.85,
+        -39.93541945957937
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540321027,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/installed-02_approach.png",
+      "bytes": 622103,
+      "fileSha256": "0e0f5a39928c825de370edfe80fffe49ec01cd860a18dc15caf6cbada0545450",
+      "pixelsSha256": "3575b09f11855f1fffcec18b2c58fe10946b38adfd2d43ed30d152fd22eaef75"
+    },
+    {
+      "key": "03_chest_pry",
+      "note": "Real chest interaction: pry_treasury_chest",
+      "tick": 9461,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        10,
+        -1.85,
+        -40.162
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540320263,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/installed-03_chest_pry.png",
+      "bytes": 472379,
+      "fileSha256": "f8a20690f4c4f9449ee1fdf287dd45620d33d2502abe97a0534f7f5c1c7524a1",
+      "pixelsSha256": "dd794ab6b68a546c1f1b650e4ae7d8cc7c9862758e52da38318a6f360e4d73e5"
+    },
+    {
+      "key": "04_chest_jewel",
+      "note": "Real chest interaction: take_treasury_jewel",
+      "tick": 9762,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        10,
+        -1.85,
+        -40.162
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540320263,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/installed-04_chest_jewel.png",
+      "bytes": 473066,
+      "fileSha256": "316f07d5bfd584f58bbb9de4bae2c65bfbcdc27e3ab2ffc00c13119374e6a2b0",
+      "pixelsSha256": "f9ae3c25ae335a6165bed4c3f88914503f5cc4352d33dfe8392a57d02e6a15db"
+    },
+    {
+      "key": "05_pass_return",
+      "note": "Turning NW past figure toward carved wall",
+      "tick": 10150,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        9.446356385802188,
+        -1.85,
+        -40.459122072952844
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        1.0782474375800497,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/installed-05_pass_return.png",
+      "bytes": 611386,
+      "fileSha256": "fa53c39621307975b7133fccf9518105c2bd2bd7e64ed01f27515f2488fb5921",
+      "pixelsSha256": "92e7c467ea97ce7d606ba1d6e000babc1b777b2bb4b832e20b63b029a4c54802"
+    },
+    {
+      "key": "06_pass_close",
+      "note": "Passing close to figure toward carved wall",
+      "tick": 10190,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        8.682710021391413,
+        -1.85,
+        -40.86894562185332
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        1.0782474375800732,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/installed-06_pass_close.png",
+      "bytes": 541551,
+      "fileSha256": "7b2545495b5a19c626391707343a1cb3481435b8c23e058e18bd7897a988a8f2",
+      "pixelsSha256": "4299cf20cd73b5af30f86251b3c075d1033fcdb48b1bb6b2e38225d693cf7a46"
+    },
+    {
+      "key": "07_exit",
+      "note": "Exiting treasury back toward doorway",
+      "tick": 10660,
+      "areaId": "4a",
+      "stateId": "treasury_wall_cleared",
+      "cameraPos": [
+        6.693961547281285,
+        -1.85,
+        -40.780319404512234
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        2.20730454258284,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": true,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/installed-07_exit.png",
+      "bytes": 587508,
+      "fileSha256": "e91038a28b10831683fa62d40b20c09a04e1030b5c827927213badf8a6f26d48",
+      "pixelsSha256": "e07226185cc89bb6dd3d461104a6afd2439c3d625bba6b3aac7cf17c53fa04b5"
+    }
+  ],
+  "r14": [
+    {
+      "key": "00_doorway",
+      "note": "Doorway threshold into treasury",
+      "tick": 9242,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        5.3,
+        -1.85,
+        -39.75
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.5707963267948966,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r14-00_doorway.png",
+      "bytes": 659610,
+      "fileSha256": "5246900612af3ef16297a3558b0c67a78d984a9c4aaff5d296b68f7dac262b1f",
+      "pixelsSha256": "fb0c46a274caec7deda746d8a27173a90534dcd620d9b3195af6d98621f8b586"
+    },
+    {
+      "key": "01_just_in",
+      "note": "Just inside doorway, full figure + hem visible",
+      "tick": 9260,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        5.68851016149257,
+        -1.85,
+        -39.78405663543292
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540321356,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r14-01_just_in.png",
+      "bytes": 657263,
+      "fileSha256": "2030c67ba6083a57505c3823eef5c986b65ad6fd2ffcacbda774ff46b2edb069",
+      "pixelsSha256": "55d4537f847c96571b137a55db12902fbbf571e3a295d5f4bf8cc526a821f277"
+    },
+    {
+      "key": "01_enter",
+      "note": "Entering treasury from doorway",
+      "tick": 9280,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        6.120188118706538,
+        -1.85,
+        -39.821897341469494
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.483360254032121,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r14-01_enter.png",
+      "bytes": 648468,
+      "fileSha256": "6aed060d1ca30afd5a260c9d0c8827f2e2f260304c07184dd42b9e031f8e5774",
+      "pixelsSha256": "b69774770f7361eec4a49752d5c3dcf4d4cbdfc32bceb5929fb717e0c8baa9da"
+    },
+    {
+      "key": "02_approach",
+      "note": "Walking past figure toward hero chest",
+      "tick": 9340,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        7.4152219903484395,
+        -1.85,
+        -39.93541945957937
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540321027,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r14-02_approach.png",
+      "bytes": 623106,
+      "fileSha256": "785b21c9469c71290ca24bdfd7a7a8534c6d98f854e7147c71ada3dc25c5b99f",
+      "pixelsSha256": "263ad57a4994af4223a0c48f8f91bdeaf90550d2edafe13a7e46927d233e4666"
+    },
+    {
+      "key": "03_chest_pry",
+      "note": "Real chest interaction: pry_treasury_chest",
+      "tick": 9461,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        10,
+        -1.85,
+        -40.162
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540320263,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r14-03_chest_pry.png",
+      "bytes": 472379,
+      "fileSha256": "f8a20690f4c4f9449ee1fdf287dd45620d33d2502abe97a0534f7f5c1c7524a1",
+      "pixelsSha256": "dd794ab6b68a546c1f1b650e4ae7d8cc7c9862758e52da38318a6f360e4d73e5"
+    },
+    {
+      "key": "04_chest_jewel",
+      "note": "Real chest interaction: take_treasury_jewel",
+      "tick": 9762,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        10,
+        -1.85,
+        -40.162
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540320263,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r14-04_chest_jewel.png",
+      "bytes": 473066,
+      "fileSha256": "316f07d5bfd584f58bbb9de4bae2c65bfbcdc27e3ab2ffc00c13119374e6a2b0",
+      "pixelsSha256": "f9ae3c25ae335a6165bed4c3f88914503f5cc4352d33dfe8392a57d02e6a15db"
+    },
+    {
+      "key": "05_pass_return",
+      "note": "Turning NW past figure toward carved wall",
+      "tick": 10150,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        9.446356385802188,
+        -1.85,
+        -40.459122072952844
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        1.0782474375800497,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r14-05_pass_return.png",
+      "bytes": 611386,
+      "fileSha256": "fa53c39621307975b7133fccf9518105c2bd2bd7e64ed01f27515f2488fb5921",
+      "pixelsSha256": "92e7c467ea97ce7d606ba1d6e000babc1b777b2bb4b832e20b63b029a4c54802"
+    },
+    {
+      "key": "06_pass_close",
+      "note": "Passing close to figure toward carved wall",
+      "tick": 10190,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        8.682710021391413,
+        -1.85,
+        -40.86894562185332
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        1.0782474375800732,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r14-06_pass_close.png",
+      "bytes": 541551,
+      "fileSha256": "7b2545495b5a19c626391707343a1cb3481435b8c23e058e18bd7897a988a8f2",
+      "pixelsSha256": "4299cf20cd73b5af30f86251b3c075d1033fcdb48b1bb6b2e38225d693cf7a46"
+    },
+    {
+      "key": "07_exit",
+      "note": "Exiting treasury back toward doorway",
+      "tick": 10660,
+      "areaId": "4a",
+      "stateId": "treasury_wall_cleared",
+      "cameraPos": [
+        6.693961547281285,
+        -1.85,
+        -40.780319404512234
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        2.20730454258284,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": true,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r14-07_exit.png",
+      "bytes": 587508,
+      "fileSha256": "e91038a28b10831683fa62d40b20c09a04e1030b5c827927213badf8a6f26d48",
+      "pixelsSha256": "e07226185cc89bb6dd3d461104a6afd2439c3d625bba6b3aac7cf17c53fa04b5"
+    }
+  ],
+  "r15_hem": [
+    {
+      "key": "00_doorway",
+      "note": "Doorway threshold into treasury",
+      "tick": 9242,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        5.3,
+        -1.85,
+        -39.75
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.5707963267948966,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r15_hem-00_doorway.png",
+      "bytes": 660842,
+      "fileSha256": "b2396cb33a52ededfabc450f806b959425889b30c4e48a3ae5da3dedaa7a73d1",
+      "pixelsSha256": "afbdf5c5af32e606b4162c0a0e990a19ff54fcab2671ff78e074943ee2873309"
+    },
+    {
+      "key": "01_just_in",
+      "note": "Just inside doorway, full figure + hem visible",
+      "tick": 9260,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        5.68851016149257,
+        -1.85,
+        -39.78405663543292
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540321356,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r15_hem-01_just_in.png",
+      "bytes": 657919,
+      "fileSha256": "3dcd6a0640b90c6c8e6275b985632523754f7dc101ae436880aeb4f431c19da3",
+      "pixelsSha256": "25c33e80e8f833f03de5943b61e36d5458087bcdc203cdd6575b16f841bc052c"
+    },
+    {
+      "key": "01_enter",
+      "note": "Entering treasury from doorway",
+      "tick": 9280,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        6.120188118706538,
+        -1.85,
+        -39.821897341469494
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.483360254032121,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r15_hem-01_enter.png",
+      "bytes": 650347,
+      "fileSha256": "ea2acf9a757778f254f3ce6c32af542c6dd923bb348b2e79cced778aa5394aa4",
+      "pixelsSha256": "c9a9f27f77536fd9a98c8ea5e961427aaabba0077c8595544e1a9d3d367c80b7"
+    },
+    {
+      "key": "02_approach",
+      "note": "Walking past figure toward hero chest",
+      "tick": 9340,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        7.4152219903484395,
+        -1.85,
+        -39.93541945957937
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540321027,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r15_hem-02_approach.png",
+      "bytes": 623473,
+      "fileSha256": "c18c27f2dfd8e59e250f740c5c985348dc566cc5b6ae03ab32f9f1eeca9201c6",
+      "pixelsSha256": "4561f202f60f896c5ebf933ad9235b4c771d5a490dcc4f32874d93cf8dd70575"
+    },
+    {
+      "key": "03_chest_pry",
+      "note": "Real chest interaction: pry_treasury_chest",
+      "tick": 9461,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        10,
+        -1.85,
+        -40.162
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540320263,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r15_hem-03_chest_pry.png",
+      "bytes": 472379,
+      "fileSha256": "f8a20690f4c4f9449ee1fdf287dd45620d33d2502abe97a0534f7f5c1c7524a1",
+      "pixelsSha256": "dd794ab6b68a546c1f1b650e4ae7d8cc7c9862758e52da38318a6f360e4d73e5"
+    },
+    {
+      "key": "04_chest_jewel",
+      "note": "Real chest interaction: take_treasury_jewel",
+      "tick": 9762,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        10,
+        -1.85,
+        -40.162
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540320263,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r15_hem-04_chest_jewel.png",
+      "bytes": 473066,
+      "fileSha256": "316f07d5bfd584f58bbb9de4bae2c65bfbcdc27e3ab2ffc00c13119374e6a2b0",
+      "pixelsSha256": "f9ae3c25ae335a6165bed4c3f88914503f5cc4352d33dfe8392a57d02e6a15db"
+    },
+    {
+      "key": "05_pass_return",
+      "note": "Turning NW past figure toward carved wall",
+      "tick": 10150,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        9.446356385802188,
+        -1.85,
+        -40.459122072952844
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        1.0782474375800497,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r15_hem-05_pass_return.png",
+      "bytes": 611386,
+      "fileSha256": "fa53c39621307975b7133fccf9518105c2bd2bd7e64ed01f27515f2488fb5921",
+      "pixelsSha256": "92e7c467ea97ce7d606ba1d6e000babc1b777b2bb4b832e20b63b029a4c54802"
+    },
+    {
+      "key": "06_pass_close",
+      "note": "Passing close to figure toward carved wall",
+      "tick": 10190,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        8.682710021391413,
+        -1.85,
+        -40.86894562185332
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        1.0782474375800732,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r15_hem-06_pass_close.png",
+      "bytes": 541551,
+      "fileSha256": "7b2545495b5a19c626391707343a1cb3481435b8c23e058e18bd7897a988a8f2",
+      "pixelsSha256": "4299cf20cd73b5af30f86251b3c075d1033fcdb48b1bb6b2e38225d693cf7a46"
+    },
+    {
+      "key": "07_exit",
+      "note": "Exiting treasury back toward doorway",
+      "tick": 10660,
+      "areaId": "4a",
+      "stateId": "treasury_wall_cleared",
+      "cameraPos": [
+        6.693961547281285,
+        -1.85,
+        -40.780319404512234
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        2.20730454258284,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": true,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r15/prod_walk/r15_hem-07_exit.png",
+      "bytes": 587508,
+      "fileSha256": "e91038a28b10831683fa62d40b20c09a04e1030b5c827927213badf8a6f26d48",
+      "pixelsSha256": "e07226185cc89bb6dd3d461104a6afd2439c3d625bba6b3aac7cf17c53fa04b5"
+    }
+  ]
+}
