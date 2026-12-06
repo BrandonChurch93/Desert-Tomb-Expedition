@@ -1,0 +1,55 @@
+{
+  "camPos": [
+    0,
+    -1.85,
+    -72.6
+  ],
+  "camLook": [
+    0,
+    -2.05,
+    -70.3
+  ],
+  "vfov": 55,
+  "roomCullingEnabled": true,
+  "handsMounted": true,
+  "dropProgress": 1,
+  "materials": [
+    {
+      "name": "keyroom_worn_slab_edges",
+      "map": null,
+      "bumpMap": null,
+      "roughness": 0.93
+    },
+    {
+      "name": "keyroom_carved_exit_face",
+      "map": "keyroom_far_door_relief",
+      "bumpMap": null,
+      "roughness": 0.93
+    },
+    {
+      "name": "keyroom_reverse_stone_face",
+      "map": "keyroom_reverse_stone_albedo",
+      "bumpMap": "keyroom_reverse_stone_bump",
+      "roughness": 0.93
+    }
+  ],
+  "groups": [
+    {
+      "start": 0,
+      "count": 6,
+      "materialIndex": 2
+    },
+    {
+      "start": 6,
+      "count": 72,
+      "materialIndex": 0
+    },
+    {
+      "start": 78,
+      "count": 6,
+      "materialIndex": 1
+    }
+  ],
+  "bytes": 548284,
+  "pageErrors": []
+}
