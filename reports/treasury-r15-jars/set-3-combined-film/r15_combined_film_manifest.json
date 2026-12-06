@@ -1,0 +1,77 @@
+{
+  "prefix": "r15_combined_film",
+  "tier": "film",
+  "views": {
+    "hall_control": {
+      "file": "r15_combined_film_hall_control.png",
+      "bytes": 633513,
+      "sha256": "fa1a6b68597f4aab7844d744c23d97ac9b7324f2e4351155b195473adbc2bbed",
+      "view": "pillars.s04"
+    },
+    "s05": {
+      "file": "r15_combined_film_s05.png",
+      "bytes": 858578,
+      "sha256": "52ad5d41159777d0049d938a729e08742282f677e6d97878025d16829d98f7de",
+      "view": "treasury.s05"
+    },
+    "entry": {
+      "file": "r15_combined_film_entry.png",
+      "bytes": 1099876,
+      "sha256": "c6487423f6b974772b3757ad9977844e417218e6aba1d8c847497ebff30023ed",
+      "tick": 9246,
+      "x": 5.386,
+      "z": -39.758,
+      "yaw": -1.483
+    },
+    "pass_first": {
+      "file": "r15_combined_film_pass_first.png",
+      "bytes": 1072601,
+      "sha256": "4e055b9baa22ec0e2de58bde924f8dc7cd1f1da1e2ba0409f916d2e5f0c505bf",
+      "tick": 9296,
+      "x": 6.466,
+      "z": -39.852,
+      "yaw": -1.483
+    },
+    "turn_away": {
+      "file": "r15_combined_film_turn_away.png",
+      "bytes": 1232009,
+      "sha256": "b1a829a00fd1e0f419ce7e2ace381cc9b1740c6c8d703425341bb2b658611aa2",
+      "tick": 10196,
+      "x": 8.568,
+      "z": -40.93,
+      "yaw": 1.078
+    },
+    "approach_look": {
+      "file": "r15_combined_film_approach_look.png",
+      "bytes": 1168944,
+      "sha256": "7b5ad96783cee1a9c03cc0dd5bd0ef6b8666e72bcf8c1cfcc5196c7fa7053ed3",
+      "tick": 9332,
+      "walkerX": 7.243,
+      "walkerZ": -39.92
+    },
+    "near_jars": {
+      "file": "r15_combined_film_near_jars.png",
+      "bytes": 1096167,
+      "sha256": "918fad67d0f0b72426710fb8fa29b81a372bdc76c18dcaf53f87a7761b347ca2",
+      "tick": 9352,
+      "walkerX": 7.674,
+      "walkerZ": -39.958
+    },
+    "chest_revealed": {
+      "file": "r15_combined_film_chest_revealed.png",
+      "bytes": 980010,
+      "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227",
+      "tick": 9464,
+      "opened": true,
+      "jewelTaken": false
+    },
+    "chest_empty": {
+      "file": "r15_combined_film_chest_empty.png",
+      "bytes": 969462,
+      "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3",
+      "tick": 9764,
+      "opened": true,
+      "jewelTaken": true
+    }
+  }
+}

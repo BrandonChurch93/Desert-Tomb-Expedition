@@ -1,0 +1,651 @@
+{
+  "round": "Treasury R15",
+  "lockedMainBase": "a4468e49b4bc790e9e4477708dc44c3e2182414e",
+  "codeBranch": {
+    "name": "agent/treasury-r15-jars-code",
+    "commit": "11690b1a5d29f415391130ad9f95e7fe8d87c6ea"
+  },
+  "proofBranch": "agent/treasury-r15-jars-proofs",
+  "references": {
+    "s05": {
+      "file": "Treasury-reference.png",
+      "sha256": "12e265ee3aa920b6f2beb6c162be66a9c7701579450b0d3688117ed499661ef6"
+    },
+    "look": {
+      "file": "04-LOOK.md",
+      "sha256": "5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d"
+    }
+  },
+  "bitIdenticalControlsAcrossAllFourSets": {
+    "rough": {
+      "hall_control": "e543256137a1",
+      "turn_away": "93a023594fd7",
+      "chest_revealed": "358e18f3068c",
+      "chest_empty": "b018008309bc"
+    },
+    "film": {
+      "hall_control": "fa1a6b68597f",
+      "turn_away": "b1a829a00fd1",
+      "chest_revealed": "f77102329c06",
+      "chest_empty": "d081e29e9fe6"
+    }
+  },
+  "sets": {
+    "set-0-untouched-rough": {
+      "tier": "rough",
+      "prefix": "r15_untouched_rough",
+      "views": {
+        "hall_control": {
+          "file": "r15_untouched_rough_hall_control.png",
+          "bytes": 640332,
+          "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r15_untouched_rough_s05.png",
+          "bytes": 761503,
+          "sha256": "0a06ab5fdbca6b5a145e387581c1bfd6dd0a358c70ef32cd7fb40ee5e203c3d3",
+          "view": "treasury.s05"
+        },
+        "entry": {
+          "file": "r15_untouched_rough_entry.png",
+          "bytes": 994983,
+          "sha256": "22ab1ced3131fec915e57dc907abbcb0e5441212447d93828715b00d34d21686",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_first": {
+          "file": "r15_untouched_rough_pass_first.png",
+          "bytes": 953651,
+          "sha256": "3ab34e86f7e8da83aa1422df73951913d53b91c38289fbf23e8d85ac2fdc7146",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "turn_away": {
+          "file": "r15_untouched_rough_turn_away.png",
+          "bytes": 607961,
+          "sha256": "93a023594fd7f3fd13d2471d0a7d476a84f57552b765654fb0546da61de4e220",
+          "tick": 10196,
+          "x": 8.568,
+          "z": -40.93,
+          "yaw": 1.078
+        },
+        "approach_look": {
+          "file": "r15_untouched_rough_approach_look.png",
+          "bytes": 1009674,
+          "sha256": "afa28cbcab2f1ca69272ae17f1f53fa7c593c6ec9a08ef52a444745f93b6b711",
+          "tick": 9332,
+          "walkerX": 7.243,
+          "walkerZ": -39.92
+        },
+        "near_jars": {
+          "file": "r15_untouched_rough_near_jars.png",
+          "bytes": 862048,
+          "sha256": "0c99fb968d322d2f64c9b2a81efe9bc0e57d0175c6c0b4a5d7c28e74b0f997db",
+          "tick": 9352,
+          "walkerX": 7.674,
+          "walkerZ": -39.958
+        },
+        "chest_revealed": {
+          "file": "r15_untouched_rough_chest_revealed.png",
+          "bytes": 829979,
+          "sha256": "358e18f3068c192157b553f5c9a1c297bd729df3d00be8b9cfe0717c2ee2a098",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r15_untouched_rough_chest_empty.png",
+          "bytes": 822639,
+          "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "set-0-untouched-film": {
+      "tier": "film",
+      "prefix": "r15_untouched_film",
+      "views": {
+        "hall_control": {
+          "file": "r15_untouched_film_hall_control.png",
+          "bytes": 633513,
+          "sha256": "fa1a6b68597f4aab7844d744c23d97ac9b7324f2e4351155b195473adbc2bbed",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r15_untouched_film_s05.png",
+          "bytes": 858124,
+          "sha256": "13e91bad1ed63eab02a31a5d01640ec61d85760f0ec94e0e60f5e10e1a679484",
+          "view": "treasury.s05"
+        },
+        "entry": {
+          "file": "r15_untouched_film_entry.png",
+          "bytes": 1087626,
+          "sha256": "0cde7f8e99c609fe81e09a4a1e81653289b527d75469a6dc72837e2ba9a78efe",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_first": {
+          "file": "r15_untouched_film_pass_first.png",
+          "bytes": 1055829,
+          "sha256": "dd3f17a134dd6442c04965e062173230d00288165ead625c29d4cad148588504",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "turn_away": {
+          "file": "r15_untouched_film_turn_away.png",
+          "bytes": 1232009,
+          "sha256": "b1a829a00fd1e0f419ce7e2ace381cc9b1740c6c8d703425341bb2b658611aa2",
+          "tick": 10196,
+          "x": 8.568,
+          "z": -40.93,
+          "yaw": 1.078
+        },
+        "approach_look": {
+          "file": "r15_untouched_film_approach_look.png",
+          "bytes": 1158270,
+          "sha256": "1e0d0887d74bea79a5dcff13c25590f630dca753c2ce1ad7faed09fdd2535825",
+          "tick": 9332,
+          "walkerX": 7.243,
+          "walkerZ": -39.92
+        },
+        "near_jars": {
+          "file": "r15_untouched_film_near_jars.png",
+          "bytes": 1064869,
+          "sha256": "19d1a3ba74574c989664eaca1356f60ce65aa4513d654cde4270e7e95d172fe9",
+          "tick": 9352,
+          "walkerX": 7.674,
+          "walkerZ": -39.958
+        },
+        "chest_revealed": {
+          "file": "r15_untouched_film_chest_revealed.png",
+          "bytes": 980010,
+          "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r15_untouched_film_chest_empty.png",
+          "bytes": 969462,
+          "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "set-1-vessel-only-rough": {
+      "tier": "rough",
+      "prefix": "r15_vessel_rough",
+      "views": {
+        "hall_control": {
+          "file": "r15_vessel_rough_hall_control.png",
+          "bytes": 640332,
+          "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r15_vessel_rough_s05.png",
+          "bytes": 761137,
+          "sha256": "eafb3108c188c9d54013ea1eb869aebfa446672322808a451cde8eafc6380902",
+          "view": "treasury.s05"
+        },
+        "entry": {
+          "file": "r15_vessel_rough_entry.png",
+          "bytes": 1001137,
+          "sha256": "0949bfae2c555b0c88612dc046c493126fffa9104d680fa3b3cfc5262bf62d12",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_first": {
+          "file": "r15_vessel_rough_pass_first.png",
+          "bytes": 957602,
+          "sha256": "6cb3e7e2047c04ebde3b4d06e52715dc66205161a4f5b2690014d5fa9ec0ff5e",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "turn_away": {
+          "file": "r15_vessel_rough_turn_away.png",
+          "bytes": 607961,
+          "sha256": "93a023594fd7f3fd13d2471d0a7d476a84f57552b765654fb0546da61de4e220",
+          "tick": 10196,
+          "x": 8.568,
+          "z": -40.93,
+          "yaw": 1.078
+        },
+        "approach_look": {
+          "file": "r15_vessel_rough_approach_look.png",
+          "bytes": 1013662,
+          "sha256": "8c8c1d11cd57a2e0e7a771f1e76c5662733338c29f6165ef58c0dd51b46569ea",
+          "tick": 9332,
+          "walkerX": 7.243,
+          "walkerZ": -39.92
+        },
+        "near_jars": {
+          "file": "r15_vessel_rough_near_jars.png",
+          "bytes": 867851,
+          "sha256": "63fe6b5bbde8ad1dde970354e64dd2245645ed33470354173b598faf40dfc571",
+          "tick": 9352,
+          "walkerX": 7.674,
+          "walkerZ": -39.958
+        },
+        "chest_revealed": {
+          "file": "r15_vessel_rough_chest_revealed.png",
+          "bytes": 829979,
+          "sha256": "358e18f3068c192157b553f5c9a1c297bd729df3d00be8b9cfe0717c2ee2a098",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r15_vessel_rough_chest_empty.png",
+          "bytes": 822639,
+          "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "set-1-vessel-only-film": {
+      "tier": "film",
+      "prefix": "r15_vessel_film",
+      "views": {
+        "hall_control": {
+          "file": "r15_vessel_film_hall_control.png",
+          "bytes": 633513,
+          "sha256": "fa1a6b68597f4aab7844d744c23d97ac9b7324f2e4351155b195473adbc2bbed",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r15_vessel_film_s05.png",
+          "bytes": 857938,
+          "sha256": "3eb718ca0b83877c70d6e1937c167f281311a1f3dbb6137eafad1b74e0361882",
+          "view": "treasury.s05"
+        },
+        "entry": {
+          "file": "r15_vessel_film_entry.png",
+          "bytes": 1092936,
+          "sha256": "df588ce904ccdf99f21882e9d7e9439f41b02c58075f74bb8342ddf51f696297",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_first": {
+          "file": "r15_vessel_film_pass_first.png",
+          "bytes": 1059966,
+          "sha256": "f26fb13cfcfdca15cb1ad37873ab397b3e6c4fe53011c4614b5aaae0fef847f7",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "turn_away": {
+          "file": "r15_vessel_film_turn_away.png",
+          "bytes": 1232009,
+          "sha256": "b1a829a00fd1e0f419ce7e2ace381cc9b1740c6c8d703425341bb2b658611aa2",
+          "tick": 10196,
+          "x": 8.568,
+          "z": -40.93,
+          "yaw": 1.078
+        },
+        "approach_look": {
+          "file": "r15_vessel_film_approach_look.png",
+          "bytes": 1161637,
+          "sha256": "8083824177c979adbff246877f1e3af511f4d4a3b3c4ca960e2fabd5aa1382a8",
+          "tick": 9332,
+          "walkerX": 7.243,
+          "walkerZ": -39.92
+        },
+        "near_jars": {
+          "file": "r15_vessel_film_near_jars.png",
+          "bytes": 1070301,
+          "sha256": "c8ce0c037a149b710ee581e35fe5d1a5c9012d86c3dccdefcc52f338ac576a5a",
+          "tick": 9352,
+          "walkerX": 7.674,
+          "walkerZ": -39.958
+        },
+        "chest_revealed": {
+          "file": "r15_vessel_film_chest_revealed.png",
+          "bytes": 980010,
+          "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r15_vessel_film_chest_empty.png",
+          "bytes": 969462,
+          "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "set-2-cloth-only-rough": {
+      "tier": "rough",
+      "prefix": "r15_cloth_rough",
+      "views": {
+        "hall_control": {
+          "file": "r15_cloth_rough_hall_control.png",
+          "bytes": 640332,
+          "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r15_cloth_rough_s05.png",
+          "bytes": 761942,
+          "sha256": "094c6bc5fd5c1344f1249a34b12f17ab14682dc47d6d027c58320cfa73d63ed9",
+          "view": "treasury.s05"
+        },
+        "entry": {
+          "file": "r15_cloth_rough_entry.png",
+          "bytes": 1003628,
+          "sha256": "6b9a96f012eb44090d0dbd1774ccb88a9bfb48bf48c183a2bfb74437017f653f",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_first": {
+          "file": "r15_cloth_rough_pass_first.png",
+          "bytes": 971067,
+          "sha256": "69396c3c9eea8cba1664d2549135cd42c18dbf6f93d549d8500f1a6e30b8d748",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "turn_away": {
+          "file": "r15_cloth_rough_turn_away.png",
+          "bytes": 607961,
+          "sha256": "93a023594fd7f3fd13d2471d0a7d476a84f57552b765654fb0546da61de4e220",
+          "tick": 10196,
+          "x": 8.568,
+          "z": -40.93,
+          "yaw": 1.078
+        },
+        "approach_look": {
+          "file": "r15_cloth_rough_approach_look.png",
+          "bytes": 1019583,
+          "sha256": "f7768e7ccd5d4cbb9a856f53ad71af25eb871e0d84fd044f39c2c41b493f5072",
+          "tick": 9332,
+          "walkerX": 7.243,
+          "walkerZ": -39.92
+        },
+        "near_jars": {
+          "file": "r15_cloth_rough_near_jars.png",
+          "bytes": 891664,
+          "sha256": "21ace3eb4c0951777f369b93e22d6b68e8cc703165ee65677e91dec8547ecbac",
+          "tick": 9352,
+          "walkerX": 7.674,
+          "walkerZ": -39.958
+        },
+        "chest_revealed": {
+          "file": "r15_cloth_rough_chest_revealed.png",
+          "bytes": 829979,
+          "sha256": "358e18f3068c192157b553f5c9a1c297bd729df3d00be8b9cfe0717c2ee2a098",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r15_cloth_rough_chest_empty.png",
+          "bytes": 822639,
+          "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "set-2-cloth-only-film": {
+      "tier": "film",
+      "prefix": "r15_cloth_film",
+      "views": {
+        "hall_control": {
+          "file": "r15_cloth_film_hall_control.png",
+          "bytes": 633513,
+          "sha256": "fa1a6b68597f4aab7844d744c23d97ac9b7324f2e4351155b195473adbc2bbed",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r15_cloth_film_s05.png",
+          "bytes": 858074,
+          "sha256": "63edf8c15950c7d2070889c78aba4aaf44a2d1142fcf057d0d2ed7b58fba31ee",
+          "view": "treasury.s05"
+        },
+        "entry": {
+          "file": "r15_cloth_film_entry.png",
+          "bytes": 1094999,
+          "sha256": "25e9a06770f61d5d12a5260c17be78ec2dfefe1f9a2ba2fd193f37d8b33b2ace",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_first": {
+          "file": "r15_cloth_film_pass_first.png",
+          "bytes": 1070646,
+          "sha256": "25e7f5a98e639a249f310c2dea0e858c55f4acf1cbaa96ae9efbbc612fddda13",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "turn_away": {
+          "file": "r15_cloth_film_turn_away.png",
+          "bytes": 1232009,
+          "sha256": "b1a829a00fd1e0f419ce7e2ace381cc9b1740c6c8d703425341bb2b658611aa2",
+          "tick": 10196,
+          "x": 8.568,
+          "z": -40.93,
+          "yaw": 1.078
+        },
+        "approach_look": {
+          "file": "r15_cloth_film_approach_look.png",
+          "bytes": 1166789,
+          "sha256": "5816958e5df0907637f50c0e5e2b1414fc3dd3e7c763fc97a87a189b6eb03063",
+          "tick": 9332,
+          "walkerX": 7.243,
+          "walkerZ": -39.92
+        },
+        "near_jars": {
+          "file": "r15_cloth_film_near_jars.png",
+          "bytes": 1091534,
+          "sha256": "c3881ccd0e0709aa2c5a34d4c467d88fd07d954aa6b9500b7f06cc5c4b5b0b13",
+          "tick": 9352,
+          "walkerX": 7.674,
+          "walkerZ": -39.958
+        },
+        "chest_revealed": {
+          "file": "r15_cloth_film_chest_revealed.png",
+          "bytes": 980010,
+          "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r15_cloth_film_chest_empty.png",
+          "bytes": 969462,
+          "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "set-3-combined-rough": {
+      "tier": "rough",
+      "prefix": "r15_combined_rough",
+      "views": {
+        "hall_control": {
+          "file": "r15_combined_rough_hall_control.png",
+          "bytes": 640332,
+          "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r15_combined_rough_s05.png",
+          "bytes": 762407,
+          "sha256": "9e867cc7569989a50f73a2fbe637cf6131aa1a272a82452722518e8798b5d314",
+          "view": "treasury.s05"
+        },
+        "entry": {
+          "file": "r15_combined_rough_entry.png",
+          "bytes": 1009539,
+          "sha256": "90960847a2f4a067f9166ad54d7fefd007955aac9c208938f4f3168f49959fa7",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_first": {
+          "file": "r15_combined_rough_pass_first.png",
+          "bytes": 973326,
+          "sha256": "27dff640a371b64165134f46f6c37fc41c7942e6614d32ecf5e563869c402827",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "turn_away": {
+          "file": "r15_combined_rough_turn_away.png",
+          "bytes": 607961,
+          "sha256": "93a023594fd7f3fd13d2471d0a7d476a84f57552b765654fb0546da61de4e220",
+          "tick": 10196,
+          "x": 8.568,
+          "z": -40.93,
+          "yaw": 1.078
+        },
+        "approach_look": {
+          "file": "r15_combined_rough_approach_look.png",
+          "bytes": 1022874,
+          "sha256": "ac1a0d893fbd4b8d98d5187f64f6a1a8e6e0ffa99d436b9297302e60326a5fae",
+          "tick": 9332,
+          "walkerX": 7.243,
+          "walkerZ": -39.92
+        },
+        "near_jars": {
+          "file": "r15_combined_rough_near_jars.png",
+          "bytes": 898810,
+          "sha256": "e5b9c2b48049636c20120e5ccc3220585984274fa7b719d0d0a6a6a412a222ea",
+          "tick": 9352,
+          "walkerX": 7.674,
+          "walkerZ": -39.958
+        },
+        "chest_revealed": {
+          "file": "r15_combined_rough_chest_revealed.png",
+          "bytes": 829979,
+          "sha256": "358e18f3068c192157b553f5c9a1c297bd729df3d00be8b9cfe0717c2ee2a098",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r15_combined_rough_chest_empty.png",
+          "bytes": 822639,
+          "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    },
+    "set-3-combined-film": {
+      "tier": "film",
+      "prefix": "r15_combined_film",
+      "views": {
+        "hall_control": {
+          "file": "r15_combined_film_hall_control.png",
+          "bytes": 633513,
+          "sha256": "fa1a6b68597f4aab7844d744c23d97ac9b7324f2e4351155b195473adbc2bbed",
+          "view": "pillars.s04"
+        },
+        "s05": {
+          "file": "r15_combined_film_s05.png",
+          "bytes": 858578,
+          "sha256": "52ad5d41159777d0049d938a729e08742282f677e6d97878025d16829d98f7de",
+          "view": "treasury.s05"
+        },
+        "entry": {
+          "file": "r15_combined_film_entry.png",
+          "bytes": 1099876,
+          "sha256": "c6487423f6b974772b3757ad9977844e417218e6aba1d8c847497ebff30023ed",
+          "tick": 9246,
+          "x": 5.386,
+          "z": -39.758,
+          "yaw": -1.483
+        },
+        "pass_first": {
+          "file": "r15_combined_film_pass_first.png",
+          "bytes": 1072601,
+          "sha256": "4e055b9baa22ec0e2de58bde924f8dc7cd1f1da1e2ba0409f916d2e5f0c505bf",
+          "tick": 9296,
+          "x": 6.466,
+          "z": -39.852,
+          "yaw": -1.483
+        },
+        "turn_away": {
+          "file": "r15_combined_film_turn_away.png",
+          "bytes": 1232009,
+          "sha256": "b1a829a00fd1e0f419ce7e2ace381cc9b1740c6c8d703425341bb2b658611aa2",
+          "tick": 10196,
+          "x": 8.568,
+          "z": -40.93,
+          "yaw": 1.078
+        },
+        "approach_look": {
+          "file": "r15_combined_film_approach_look.png",
+          "bytes": 1168944,
+          "sha256": "7b5ad96783cee1a9c03cc0dd5bd0ef6b8666e72bcf8c1cfcc5196c7fa7053ed3",
+          "tick": 9332,
+          "walkerX": 7.243,
+          "walkerZ": -39.92
+        },
+        "near_jars": {
+          "file": "r15_combined_film_near_jars.png",
+          "bytes": 1096167,
+          "sha256": "918fad67d0f0b72426710fb8fa29b81a372bdc76c18dcaf53f87a7761b347ca2",
+          "tick": 9352,
+          "walkerX": 7.674,
+          "walkerZ": -39.958
+        },
+        "chest_revealed": {
+          "file": "r15_combined_film_chest_revealed.png",
+          "bytes": 980010,
+          "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227",
+          "tick": 9464,
+          "opened": true,
+          "jewelTaken": false
+        },
+        "chest_empty": {
+          "file": "r15_combined_film_chest_empty.png",
+          "bytes": 969462,
+          "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3",
+          "tick": 9764,
+          "opened": true,
+          "jewelTaken": true
+        }
+      }
+    }
+  }
+}
