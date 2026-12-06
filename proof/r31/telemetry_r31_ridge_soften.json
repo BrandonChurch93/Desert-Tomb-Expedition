@@ -1,0 +1,129 @@
+{
+  "tag": "r31_ridge_soften",
+  "loadedModel": {
+    "path": "public/assets/creatures/scorpion/scorpion.glb",
+    "bytes": 487896,
+    "sha256": "c68f17462f8f877f04a945f8ea587609a294de8f47b3297146e82cbe631cda64",
+    "tick": 270,
+    "action": "hiss",
+    "bodyPosition": [
+      0.0015,
+      -2.7653,
+      -98.4
+    ],
+    "bodyYawRad": -0.0076,
+    "meshCount": 34,
+    "visibleMeshCount": 34,
+    "standInVisible": 0,
+    "totalTris": 20016,
+    "partTris": {
+      "scorpion_carapace": 5804,
+      "scorpion_eyes": 752,
+      "scorpion_chelicera_jaw_L": 138,
+      "scorpion_chelicera_jaw_R": 138,
+      "scorpion_claw_upper_mesh_L": 506,
+      "scorpion_claw_forearm_mesh_L": 506,
+      "scorpion_claw_palm_mesh_L": 414,
+      "scorpion_claw_movable_mesh_L": 186,
+      "scorpion_claw_upper_mesh_R": 506,
+      "scorpion_claw_forearm_mesh_R": 506,
+      "scorpion_claw_palm_mesh_R": 414,
+      "scorpion_claw_movable_mesh_R": 186
+    }
+  },
+  "cameras": {
+    "close_3q_t270": {
+      "pos": [
+        2.85,
+        -1.55,
+        -92.1
+      ],
+      "target": [
+        0,
+        -2.45,
+        -98
+      ],
+      "fov": 40
+    },
+    "walking_7p5m_t270": {
+      "pos": [
+        0,
+        -1.85,
+        -90.5
+      ],
+      "target": [
+        0,
+        -2.35,
+        -98
+      ],
+      "fov": 42
+    },
+    "torch_sweep_right_t270": {
+      "pos": [
+        0,
+        -1.85,
+        -90.5
+      ],
+      "target": [
+        0,
+        -2.35,
+        -98
+      ],
+      "torch": [
+        2.55,
+        -1.55,
+        -94.2
+      ],
+      "fov": 42
+    },
+    "torch_sweep_left_t270": {
+      "pos": [
+        0,
+        -1.85,
+        -90.5
+      ],
+      "target": [
+        0,
+        -2.35,
+        -98
+      ],
+      "torch": [
+        -2.55,
+        -1.55,
+        -94.2
+      ],
+      "fov": 42
+    }
+  },
+  "contactAudit": {
+    "stanceSamples": 466,
+    "sandStanceSamples": 289,
+    "worstPenMm": 10.079,
+    "worstHoverMm": 42.478,
+    "worstSandPenMm": 10.079,
+    "worstSandHoverMm": 42.478,
+    "stepAvgUs": 245,
+    "stepP95Us": 400,
+    "gridStatus": {
+      "active": true,
+      "meshNames": [
+        "arch_floor",
+        "arch_sand"
+      ],
+      "buildCount": 1,
+      "key": "a1f78a1e-bf4d-486d-9123-2480b0656233|arch_floor:74bd9241-d9c0-4385-b26d-7b85c2dd5ab2,arch_sand:452caf15-f079-4cfd-ad48-98c1814de8bc",
+      "stats": {
+        "triangleCount": 1724,
+        "cellSizeM": 0.5,
+        "nx": 18,
+        "nz": 69,
+        "maxTrisPerCell": 27,
+        "avgTrisPerOccupiedCell": 7.56,
+        "buildTimeMs": 3.8
+      }
+    },
+    "dustMemoryBytes": 154244,
+    "dustDepthTest": true,
+    "dustRenderOrder": 3
+  }
+}

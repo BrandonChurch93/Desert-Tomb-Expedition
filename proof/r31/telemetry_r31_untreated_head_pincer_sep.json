@@ -1,0 +1,99 @@
+{
+  "tag": "r31_untreated_head_pincer_sep",
+  "loadedModel": {
+    "path": "public/assets/creatures/scorpion/scorpion.glb",
+    "bytes": 487896,
+    "sha256": "03d668e4e8a4bd81447c85016e689b8018053acc924d033c0b00bdef1060e3b7",
+    "tick": 270,
+    "action": "hiss",
+    "bodyPosition": [
+      0.0015,
+      -2.7653,
+      -98.4
+    ],
+    "bodyYawRad": -0.0076,
+    "meshCount": 34,
+    "visibleMeshCount": 34,
+    "standInVisible": 0,
+    "totalTris": 20016,
+    "partTris": {
+      "scorpion_carapace": 5804,
+      "scorpion_eyes": 752,
+      "scorpion_chelicera_jaw_L": 138,
+      "scorpion_chelicera_jaw_R": 138,
+      "scorpion_claw_upper_mesh_L": 506,
+      "scorpion_claw_forearm_mesh_L": 506,
+      "scorpion_claw_palm_mesh_L": 414,
+      "scorpion_claw_movable_mesh_L": 186,
+      "scorpion_claw_upper_mesh_R": 506,
+      "scorpion_claw_forearm_mesh_R": 506,
+      "scorpion_claw_palm_mesh_R": 414,
+      "scorpion_claw_movable_mesh_R": 186
+    }
+  },
+  "cameras": {
+    "close_3q_t270": {
+      "pos": [
+        2.85,
+        -1.55,
+        -92.1
+      ],
+      "target": [
+        0,
+        -2.45,
+        -98
+      ],
+      "fov": 40
+    },
+    "walking_7p5m_t270": {
+      "pos": [
+        0,
+        -1.85,
+        -90.5
+      ],
+      "target": [
+        0,
+        -2.35,
+        -98
+      ],
+      "fov": 42
+    },
+    "torch_sweep_right_t270": {
+      "pos": [
+        0,
+        -1.85,
+        -90.5
+      ],
+      "target": [
+        0,
+        -2.35,
+        -98
+      ],
+      "torch": [
+        2.55,
+        -1.55,
+        -94.2
+      ],
+      "fov": 42
+    },
+    "torch_sweep_left_t270": {
+      "pos": [
+        0,
+        -1.85,
+        -90.5
+      ],
+      "target": [
+        0,
+        -2.35,
+        -98
+      ],
+      "torch": [
+        -2.55,
+        -1.55,
+        -94.2
+      ],
+      "fov": 42
+    }
+  },
+  "contactAudit": null
+}

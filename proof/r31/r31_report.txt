@@ -1,0 +1,40 @@
+Round 31 Final Report — Head & Claw Junction Geometry + Isolated Untreated-Head Pincer Separation
+
+Branches (all preserved, no main push, all merged with origin/main @ b80da819):
+- R31 head/claw junction geometry + untreated-head pincer separation: agent/scorpion-r31-head-geom @ 4d59e18ea6546601cd31116dfaf5e39a9c901ed3
+- Immutable R31 proof archive (stills, silent clips, telemetry JSONs, SHA256SUMS.txt, this report under proof/r31/): agent/scorpion-look-proof-r31
+- Preserved untouched: origin/main, agent/scorpion-runtime-r29 (1de393bc), agent/scorpion-look-proof-r29 (0a5321dd), agent/scorpion-r30-port (505f9b50), agent/scorpion-r30-head-junction (b5c8cde1), agent/scorpion-look-proof-r30 (d933307f)
+
+Original Reference Hashes Verified vs config/showcase.json:
+- S09 (references/approved/Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png): 35ce112a9b18133522676bb019fbb0b5c35d3315cee56292dfd475fe860f63e8 (MATCH)
+- T-G (references/approved/Desert Tomb Expedition - DS S1 - 2720x1530.png): 0f91eebd1471e84656bb673eaafd8ef3d538ef0de403ae964d79b646660d281f (MATCH)
+- T-H (references/approved/Desert Tomb Expedition - DS S3 - 2720x1530.png): 12fc138c7d55be2b0675108db92aeb9316b1b85df7bbbcc9041ee81e658550c5 (MATCH)
+
+1. PROVEN SURFACE FOR THE TWO PROUD DIAGONAL FOREHEAD RIDGES
+- Inspected all 20 canonical meshes and connected-component islands in public/assets/creatures/scorpion/scorpion.glb (487,896 B, original SHA-256 03d668e4e8a4bd81447c85016e689b8018053acc924d033c0b00bdef1060e3b7).
+- Proven surface: mesh scorpion_carapace, connected components #32 (left, 74 verts / 60 tris, (-0.173, 0.720, 1.265) -> (-0.643, 0.505, 1.452)) and #34 (right, mirror +X, 74 verts / 60 tris). Both are separate 60-triangle diagonal cylindrical bar islands protruding up to +217.7 mm local (~84 mm world) above the dorsal prosoma dome (#0/#29).
+
+2. ISOLATED EXPERIMENT 1 — LOCAL GEOMETRY SOFTENING OF #32 & #34 (r31_ridge_soften)
+- Loaded model: public/assets/creatures/scorpion/scorpion.glb (487,896 B, SHA-256 c68f17462f8f877f04a945f8ea587609a294de8f47b3297146e82cbe631cda64), 34 visible meshes, 0 stand-ins, 20,016 tris (unchanged).
+- Pose: tick 270 (emerge 240 + hiss 30), bodyPosition [0.0015, -2.7653, -98.4], bodyYawRad -0.0076.
+- Result vs R30 control & T-G/T-H/S09: Softening ONLY the 148 vertices of #32/#34 locally removed the two proud diagonal forehead bars at both close 3/4 and 7.5 m walking distance, leaving two tiny outer nubs and exposing the next visible anatomical mismatches on the head: oversized boxy median ocular turret (#30/#31/#33) and scattered proud lateral eye beads (scorpion_eyes #2..#9).
+
+3. ISOLATED EXPERIMENT 2 — EYE/PINCER SEPARATION ON AN UNTREATED HEAD AT WALKER'S EYE UNDER MOVING TORCH (r31_untreated_head_pincer_sep)
+- Loaded model: untouched public/assets/creatures/scorpion/scorpion.glb (487,896 B, SHA-256 03d668e4e8a4bd81447c85016e689b8018053acc924d033c0b00bdef1060e3b7).
+- Change: headW = 0.0 in src/creatures/scorpionLoader.ts (100% untreated head), keeping ONLY armJuncW (matte weathered-sandstone dorsal crest on claw_forearm & claw_upper).
+- Result at 7.5 m walker's eye (y = -1.85) under moving torch (stills + silent passing/turn clip): Gives a clear, readable silhouette separation between the two giant glossy pincers and the head/shoulders while avoiding the beige freckle/bevel wash that R30's headW painted onto the lateral eye beads and brow ridges.
+
+4. COMBINED ANATOMICAL HEAD/CLAW JUNCTION PASS (r31_head_anat_final on agent/scorpion-r31-head-geom)
+- Both isolated trials showed a readable benefit at normal walking distance (7.5 m), so we combined them and addressed the exposed head-junction anatomical mismatches in local GLB geometry only (zero leg/tibia/tail/claw/contact changes, identical 487,896 B size and 20,016 tris):
+  * scorpion_carapace #32/#34: flush-recessed into prosoma dome (zero outer nubs).
+  * scorpion_carapace #30/#31/#33 + scorpion_eyes #0/#1: lowered, compact, smooth dorsal ocular dimple matching S09/T-G/T-H.
+  * scorpion_eyes #2..#9: shrunk ~48% and tucked into anterior-lateral rim (no proud cheek studs).
+  * scorpion_chelicera_jaw_L/R: compact & tucked under overhanging anterior visor (1.04x, +0.015 Y, +0.020 Z; dialed back from Trial 3's overly proud 1.35x beak).
+  * src/creatures/scorpionLoader.ts: untreated head (headW = 0.0) + matte sandstone pincer-arm separation (armJuncW).
+- Final loaded model: public/assets/creatures/scorpion/scorpion.glb (487,896 B, SHA-256 f62167e07cb747f4ab8912445b9c4c5965429d3627deb1021f0f943d0d552b1f), 34 visible meshes, 0 stand-ins, 20,016 tris.
+- Cost & depth/contact (420-tick real-gallery encounter, contact port 100% untouched):
+  * ScorpionGroundIndex: 1,724 tris (18x69 @ 0.50 m), 3.1 ms build.
+  * scorpion_foot_dust_fx: 154,244 B, depthTest: true, renderOrder: 3.
+  * ScorpionRig.step(): 252.1 us avg / 400.0 us p95.
+  * Real-gallery contact audit on R29-based scorpion.ts: worstPenMm 10.079 mm / worstHoverMm 42.478 mm — bit-identical across Trial 1, Trial 3, and Final (confirming zero contact/leg regression); standalone contact port agent/scorpion-r30-port (505f9b50) preserved untouched at 1.244 mm pen / 0.869 mm hover.
+- Tests: npm run typecheck && npx vitest run src/creatures/ -> 2 files, 7/7 pass.
