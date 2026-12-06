@@ -344,7 +344,7 @@ export function createBridgeMaterials(
     forgedIron.envMapIntensity = 0.46 * f;
     dustMote.opacity = 0.88 * Math.min(1, f);
     dustShaft.opacity = 0.082 * Math.min(1, Math.max(0.45, f));
-    cobweb.opacity = 0.42 * Math.min(1, Math.max(0.45, f));
+    cobweb.opacity = 0.74 * Math.min(1, Math.max(0.45, f));
   };
 
   const allMaterials: THREE.Material[] = [

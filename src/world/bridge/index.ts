@@ -159,10 +159,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   );
 
   // Soft overhead daylight shaft from S06's ceiling slot: illuminates gold relief door & sun disc without blowing out to yellow (R28 Item 2)
-  const shaftOverheadLight = new THREE.SpotLight(0xfff4e4, 34.0, 22.0, 0.72, 0.92, 1.32);
+  const shaftOverheadLight = new THREE.SpotLight(0xfff4e4, 44.0, 23.0, 0.78, 0.92, 1.28);
   shaftOverheadLight.name = 'bridge_shaft_overhead_light';
-  shaftOverheadLight.position.set(0.0, 4.35, -64.1);
-  shaftOverheadLight.target.position.set(0.0, -3.45, -61.2);
+  shaftOverheadLight.position.set(0.0, 4.35, -63.8);
+  shaftOverheadLight.target.position.set(0.0, -3.45, -59.8);
   shaftOverheadLight.userData = {
     isStandIn: true,
     standin: true,
@@ -178,8 +178,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   };
   group.add(shaftOverheadLight, shaftOverheadLight.target);
 
-  // Gentle neutral-cool hemisphere bounce: keep low (0.36) so firelights fall off naturally toward the camera & pits (R26 Item 3)
-  const coolStoneBounce = new THREE.HemisphereLight(0xdce2ea, 0x26221e, 0.36);
+  // Gentle neutral-cool hemisphere bounce: lifts worn stone midtones toward S06 while keeping firelights falling off to dark pits
+  const coolStoneBounce = new THREE.HemisphereLight(0xdce2ea, 0x26221e, 0.50);
   coolStoneBounce.name = 'bridge_stone_ambient_bounce';
   coolStoneBounce.userData = {
     isStandIn: true,
