@@ -537,6 +537,7 @@ export class Engine {
       this.readingTestCamera ||
       this.customCamera
     ) {
+      this.setDesktopForearmContinuationVisible(false);
       return;
     }
     const { handsPair, toolMeshes, toolsGroup } = this.blockout;
@@ -588,6 +589,7 @@ export class Engine {
     if (!leftTool && !rightTool) {
       this.mountedToolsInHands = false;
       this.desktopGrasps = {};
+      this.setDesktopForearmContinuationVisible(false);
       handsPair.left.setGrip('relaxed');
       handsPair.right.setGrip('relaxed');
       handsPair.root.visible = false;
@@ -691,6 +693,7 @@ export class Engine {
     else handsPair.right.setGrip('relaxed');
 
     this.mountedToolsInHands = true;
+    this.setDesktopForearmContinuationVisible(true);
     this.carriedTorchActive = inv.torch.lit && (leftTool === 'torch' || rightTool === 'torch');
     this.applyHandsMotionPose(nowS);
     handsPair.root.visible = true;
@@ -1367,7 +1370,17 @@ export class Engine {
     this.applyHandsMotionPose(this.handsMotionPhaseS);
   }
 
+  private setDesktopForearmContinuationVisible(visible: boolean): void {
+    const pair = this.blockout?.handsPair;
+    if (!pair) return;
+    const leftExt = pair.left.root.getObjectByName('explorer_forearm_continuation_left');
+    if (leftExt) leftExt.visible = visible;
+    const rightExt = pair.right.root.getObjectByName('explorer_forearm_continuation_right');
+    if (rightExt) rightExt.visible = visible;
+  }
+
   private unmountToolsFromHands(): void {
+    this.setDesktopForearmContinuationVisible(false);
     if (!this.blockout) return;
     const { handsPair, torchAsset, toolMeshes, toolsGroup } = this.blockout;
     if (this.mountedToolsInHands) {

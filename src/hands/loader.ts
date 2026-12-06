@@ -258,6 +258,84 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
     }
   });
 
+  // Desktop-only forearm sleeve continuation (hidden by default so capture, XR, and performer remain untouched).
+  // Nests cleanly inside the rear rim of explorer_cuff_canvas_${side} (z=0.195..0.72 m) with subtle cloth folds
+  // and a closed rear cap so deep crate reaches show a continuous sleeve off the bottom edge of frame.
+  const buildForearmContinuation = (): THREE.Mesh => {
+    const segU = 22;
+    const segV = 18;
+    const zStart = 0.175;
+    const zEnd = 0.96;
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+
+    for (let iv = 0; iv <= segV; iv++) {
+      const v = iv / segV;
+      const z = zStart + (zEnd - zStart) * v;
+      // Match measured rear rim center (cx=+/-0.0185, cy=-0.002) and follow natural forearm axis to shoulder
+      const cx = -sgn * (0.0185 + 0.032 * v);
+      const cy = -0.002 - 0.022 * v;
+      // Start tucked inside cuff (0.049m) matching rear rim diameter with zero gap, widening smoothly along forearm
+      const baseR = v < 0.08 ? 0.049 + (0.052 - 0.049) * (v / 0.08) : 0.052 + (0.072 - 0.052) * ((v - 0.08) / 0.92);
+      for (let iu = 0; iu <= segU; iu++) {
+        const u = iu / segU;
+        const theta = u * Math.PI * 2;
+        const fold =
+          0.0024 * Math.sin(theta * 5 + v * 2.4 + (side === 'left' ? 0.4 : 2.1)) +
+          0.0014 * Math.cos(theta * 3 - v * 3.8);
+        const r = baseR + fold * Math.min(1, v * 5);
+        positions.push(cx + Math.cos(theta) * r, cy + Math.sin(theta) * r * 0.97, z);
+        // Stay inside v=[0.34..0.92] of canvasCuffMaterial so the cuff-hem band (v<0.26) never repeats as stripes
+        uvs.push(u * 1.5, 0.34 + 0.58 * v);
+      }
+    }
+
+    const rowStride = segU + 1;
+    for (let iv = 0; iv < segV; iv++) {
+      for (let iu = 0; iu < segU; iu++) {
+        const a = iv * rowStride + iu;
+        const b = a + 1;
+        const c = a + rowStride;
+        const d = c + 1;
+        indices.push(a, c, b, b, c, d);
+      }
+    }
+
+    // Closed rear cap at z = zEnd so no hollow tube interior is ever visible
+    const capCenterIdx = positions.length / 3;
+    positions.push(-sgn * (0.0185 + 0.032), -0.002 - 0.022, zEnd);
+    uvs.push(0.5, 0.92);
+    const lastRowStart = segV * rowStride;
+    for (let iu = 0; iu < segU; iu++) {
+      indices.push(lastRowStart + iu, capCenterIdx, lastRowStart + iu + 1);
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setAttribute('uv1', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+
+    const mesh = new THREE.Mesh(geo, pbr.canvasCuffMaterial);
+    mesh.name = `explorer_forearm_continuation_${side}`;
+    mesh.visible = false;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    mesh.userData = {
+      unit: 'hands',
+      partId: 'hands.walker-hands',
+      side,
+      isStandIn: handStandIn,
+      standin: handStandIn,
+      desktopOnlyForearmContinuation: true,
+    };
+    return mesh;
+  };
+  gltf.scene.add(buildForearmContinuation());
+
   const tmpEuler = new THREE.Euler();
   const tmpVec = new THREE.Vector3();
   const tmpQuat = new THREE.Quaternion();

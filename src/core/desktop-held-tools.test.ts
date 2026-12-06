@@ -53,9 +53,13 @@ function makeMockEngine(mode: 'live' | 'autopilot' | 'capture', xrPresenting = f
     const toolMount = new THREE.Group();
     toolMount.name = `explorer_tool_mount_${side}`;
     toolMount.position.set(0, 0.02, -0.05);
+    const forearmExt = new THREE.Mesh();
+    forearmExt.name = `explorer_forearm_continuation_${side}`;
+    forearmExt.visible = false;
     palm.add(toolMount);
     wrist.add(palm);
     root.add(wrist);
+    root.add(forearmExt);
     handsRoot.add(root);
     const rig = {
       side,
@@ -63,6 +67,7 @@ function makeMockEngine(mode: 'live' | 'autopilot' | 'capture', xrPresenting = f
       wrist,
       palm,
       toolMount,
+      forearmExt,
       fingerJoints: [],
       grip: 'relaxed',
       setGrip(g: string) {
@@ -233,17 +238,43 @@ describe('R11 desktop localized finger-to-shaft grasp (reach -> close -> lift)',
     expect(prybar.position.x).toBeCloseTo(22.9, 3);
   });
 
-  it('leaves capture mode and presenting XR completely untouched', () => {
+  it('leaves capture mode, presenting XR, and performer clip completely untouched (including forearm continuation)', () => {
     const cap = makeMockEngine('capture', false);
     cap.state.tools.inventory.torch.location = 'other_hand';
     cap.mock.syncDesktopHeldHands();
     expect(cap.handsRoot.visible).toBe(false);
     expect(cap.torch.parent).toBe(cap.toolsGroup);
+    expect(cap.left.forearmExt.visible).toBe(false);
+    expect(cap.right.forearmExt.visible).toBe(false);
 
     const xr = makeMockEngine('live', true);
     xr.state.tools.inventory.torch.location = 'other_hand';
     xr.mock.syncDesktopHeldHands();
     expect(xr.handsRoot.visible).toBe(false);
     expect(xr.torch.parent).toBe(xr.toolsGroup);
+    expect(xr.left.forearmExt.visible).toBe(false);
+
+    const perf = makeMockEngine('live', false);
+    (perf.mock as unknown as Record<string, unknown>).performerClip = { name: 'camp-motion' };
+    perf.state.tools.inventory.torch.location = 'other_hand';
+    perf.mock.syncDesktopHeldHands();
+    expect(perf.handsRoot.visible).toBe(false);
+    expect(perf.left.forearmExt.visible).toBe(false);
+  });
+
+  it('enables forearm continuation only during active desktop grasp/carry and hides it on drop', () => {
+    const { mock, state, left, right } = makeMockEngine('live');
+    mock.syncDesktopHeldHands();
+    expect(left.forearmExt.visible).toBe(false);
+    expect(right.forearmExt.visible).toBe(false);
+
+    state.tools.inventory.torch.location = 'other_hand';
+    mock.syncDesktopHeldHands();
+    expect(left.forearmExt.visible).toBe(true);
+
+    state.tools.inventory.torch.location = 'ground';
+    mock.syncDesktopHeldHands();
+    expect(left.forearmExt.visible).toBe(false);
+    expect(right.forearmExt.visible).toBe(false);
   });
 });
