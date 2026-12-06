@@ -858,7 +858,7 @@ def k7_displace_robe(obj, me):
                 if v.index in new:
                     v.co = new[v.index]
         print("[king7] pass N: shoulders' sections rounded, vertices", nr_, "eased rounds", NE_, "on", len(act_))
-    if float(os.environ.get("K7_M_SHOULDER", "0")) > 0.0:
+    def _lay_shoulders():  # pass U: as a function, so it can run once more after the arms are eased (K7_U_ARM_REFIT)
         TE_Z = [0.54, 0.55, 0.56, 0.58, 0.60, 0.62, 0.64, 0.66, 0.68, 0.70, 0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78]
         TE_O = [0.281, 0.285, 0.287, 0.289, 0.288, 0.284, 0.280, 0.278, 0.279, 0.278, 0.273, 0.267, 0.256, 0.242, 0.231, float(os.environ.get("K7_M_SH76", "0.212")), float(os.environ.get("K7_M_SH77", "0.190")), 0.176]
         # pass N, point 1 (the lead: "narrow shoulders ... T-E: broad square shoulders"): the rows 0.70-0.75 H are raised by K7_N_SH
@@ -899,6 +899,8 @@ def k7_displace_robe(obj, me):
             v.co.y = cy + math.copysign(lat2 * H, d_)
             n_ += 1
         print("[king7] pass M: shoulders and upper arms laid on T-E's outer edge, vertices", n_, "outer before", [round(x, 3) for x in om[::4]])
+    if float(os.environ.get("K7_M_SHOULDER", "0")) > 0.0:
+        _lay_shoulders()
     if HIP_K != 1.0:
         for v in bm.verts:
             zl = (v.co.z + 2.8) / H
@@ -979,6 +981,10 @@ def k7_displace_robe(obj, me):
                 if v.index in _new:
                     v.co = _new[v.index]
         print("[king7] pass T: shoulder's cap and upper arm eased,", T_AE, "rounds on", len(_act), "vertices")
+    # pass U, point 4 (the lead: "the upper arms back to T-E's breadth: figure across 0.267 at 0.72 H against your 0.237"): the easing
+    # drew the arms in; K7_U_ARM_REFIT 1 lays the shoulders' and upper arms' outer edge on T-E's rows once more after it.
+    if os.environ.get("K7_U_ARM_REFIT", "0") == "1":
+        _lay_shoulders()
     HEAD_K, SH_K, CHIN_DN = float(os.environ.get("K7_HEAD_K", "1.0")), float(os.environ.get("K7_SH_K", "1.0")), float(os.environ.get("K7_CHIN_DN", "0.0")) * H
     # pass I (lead's note, 8:17 PM): T-E's foot block is rounded with the feet suggested in it; ours stood as a plain drum. On the
     # block's front two low swells (the feet, K7_FEET share of H forward, each 0.042 H off the mid line) with a shallow cleft
@@ -1625,6 +1631,42 @@ def k7_displace_robe(obj, me):
                     v.co.y = cy + (v.co.y - cy) * (1.0 - T_NN * wn_)
             print("[king7] pass T (13:36 note): chin's taper", T_CHT, "lid slit", T_SLIT, "lower lid", T_LOWLID, "nose's foot narrowed", T_NN)
             print("[king7] pass T: face's planes: turned back toward the sides", T_ROUND, "eye sockets", T_SOCK, "temples", T_TEMP, "on", nt_, "vertices")
+        # pass U (the lead, Dec 5 2026 evening: "the jaw's lower edge rising to the ear ... the lower face less square; from the side
+        # a full skull behind the ear, no plate before a column"). All off at default; shares of H.
+        # K7_U_UNDERJAW: the neck's front and the planes under the jaw are set back under a jaw line that rises from the chin
+        #   (K7_U_JAW_Z0 at K7_U_JAW_L0 beside the mid line) by K7_U_JAW_RISE to K7_U_JAW_L1 beside it: the chin and the jaw then
+        #   stand before the neck, and the jaw's lower edge rises toward the ear.
+        # K7_U_OCCIPUT: the skull's back, behind the ears, swells backward about K7_U_OCC_Z; K7_U_NAPE: under it the nape comes
+        #   forward about K7_U_NAPE_Z (the head then overhangs the neck behind as the chin does in front). The cap's back goes with
+        #   the skull.
+        U_UJ, U_OCC, U_NAPE = ev("K7_U_UNDERJAW", "0"), ev("K7_U_OCCIPUT", "0"), ev("K7_U_NAPE", "0")
+        if U_UJ > 0.0 or U_OCC > 0.0 or U_NAPE > 0.0:
+            tipu = max((v.co.x - axx) * FDIR for v in bm.verts if abs(v.co.y - cy) / H < 0.004 and 0.836 < (v.co.z + 2.8) / H < 0.866)
+            UZ0, URISE, UL0, UL1, UW_ = ev("K7_U_JAW_Z0", "0.811"), ev("K7_U_JAW_RISE", "0.024"), ev("K7_U_JAW_L0", "0.008"), ev("K7_U_JAW_L1", "0.046"), ev("K7_U_JAW_W", "0.007")
+            UOZ, UOS, UNZ, UNS = ev("K7_U_OCC_Z", "0.880"), ev("K7_U_OCC_S", "0.030"), ev("K7_U_NAPE_Z", "0.815"), ev("K7_U_NAPE_S", "0.018")
+            UR0, UR1 = ev("K7_U_REAR0", "0.060"), ev("K7_U_REAR1", "0.095")
+            nu1 = nu2 = 0
+            for v in bm.verts:
+                zl = (v.co.z + 2.8) / H
+                if not (0.770 < zl < 0.970):
+                    continue
+                lat = abs(v.co.y - cy) / H
+                if lat > 0.085:
+                    continue
+                dep = (tipu - (v.co.x - axx) * FDIR) / H
+                if U_UJ > 0.0 and zl < 0.852 and lat < 0.054 and dep < 0.090:
+                    zj = UZ0 + URISE * (min(1.0, max(0.0, (lat - UL0) / (UL1 - UL0))) ** ev("K7_U_JAW_P", "0.75") if ev("K7_U_JAW_P", "0.75") > 0.0 else sm(UL0, UL1, lat))
+                    w_ = (1.0 - sm(zj - UW_, zj, zl)) * sm(0.776, 0.794, zl) * (1.0 - sm(0.046, 0.054, lat)) * (1.0 - sm(0.035, 0.090, dep))
+                    if w_ > 0.0:
+                        v.co.x -= FDIR * U_UJ * w_ * H
+                        nu1 += 1
+                if (U_OCC > 0.0 or U_NAPE > 0.0) and dep > UR0 and dep < 0.20:
+                    wr_ = sm(UR0, UR1, dep) * math.exp(-(lat / ev("K7_U_REAR_SL", "0.055")) ** 2)
+                    mvb = U_OCC * math.exp(-((zl - UOZ) / UOS) ** 2) - U_NAPE * math.exp(-((zl - UNZ) / UNS) ** 2)
+                    if mvb != 0.0 and wr_ > 0.0:
+                        v.co.x -= FDIR * mvb * wr_ * H
+                        nu2 += 1
+            print("[king7] pass U: under the jaw set back", U_UJ, "on", nu1, "vertices; skull's back", U_OCC, "nape", U_NAPE, "on", nu2)
         if ev("K7_FJ_EASE_N", "0") > 0.0:  # the nose's base (its nostrils stood ragged)
             def w_nose(v):
                 zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H

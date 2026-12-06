@@ -1767,7 +1767,16 @@ def build():
     ring_out = 0.5 * TW["crown at base (ring)"] * H
     temple = max(abs(v.co.x) for v in head_v if ring_b - 0.02 <= v.co.z <= ring_b + 0.02 and ear_w[v.index] < 0.5)
     ring_add = 0.014
-    base_r = [max(skull_r(2 * math.pi * i / NCAP, ring_b - 0.03, ring_t + 0.02), 0.05) for i in range(NCAP)]
+    # pass U, point 3 (the lead: "the band to T-E's height, rising to the front; the dome lower at the sides"). T-E's band stands
+    # with its lower edge near 0.918 H at the front and 0.895 to 0.900 H at the sides (by code on te_k7). K7_U_CAP_DROP (share of
+    # H): the band, its studs and the dome's foot are lowered by so much at the sides and by K7_U_CAP_BACK times that at the back,
+    # nothing at the front (the scorpion stays); the drop fades out toward the dome's top. K7_U_DOME_P: the dome's exponent
+    # (0.5 = a round arc; more = lower shoulders). K7_U_DOME_SIDE: the dome's foot narrower at the sides by this share.
+    U_DROP, U_BACK = float(os.environ.get("K7_U_CAP_DROP", "0")) * H, float(os.environ.get("K7_U_CAP_BACK", "1.3"))
+    U_DOME_P, U_DOME_SIDE = float(os.environ.get("K7_U_DOME_P", "0.5")), float(os.environ.get("K7_U_DOME_SIDE", "0"))
+    def cap_drop(ang):  # the front is -Y (ang = -pi/2)
+        return U_DROP * min(U_BACK, 1.0 + math.sin(ang))
+    base_r = [max(skull_r(2 * math.pi * i / NCAP, ring_b - cap_drop(2 * math.pi * i / NCAP) - 0.03, ring_t - cap_drop(2 * math.pi * i / NCAP) + 0.02), 0.05) for i in range(NCAP)]
     base_r = [(base_r[i - 1] + 2 * base_r[i] + base_r[(i + 1) % NCAP]) / 4 for i in range(NCAP)]
     # pass P, point 5 (the lead: "mend the seam in the cap's band"). The band's radius follows the skull's by 48 turns; where the
     # skull's radius jumps from one turn to the next (beside the ears) the band stepped. K7_P_BAND_SMOOTH: so many more passes of
@@ -1801,7 +1810,8 @@ def build():
             if kind == "cap":
                 # the sheet's dome springs inside the band (0.098 H wide at its foot against the band's 0.123 H) and is round
                 u = min(1.0, max(0.0, (z - ring_t) / (dome_top - ring_t)))
-                r = max(skull_r(ang, z - 0.01, z + 0.05) + DOME_CLEAR, DOME_K * (base_r[i] + ring_add) * math.sqrt(max(0.0, 1 - u * u)))
+                zt_ = z - cap_drop(ang) * (1.0 - u)
+                r = max(skull_r(ang, zt_ - 0.01, zt_ + 0.05) + DOME_CLEAR, DOME_K * (1.0 - U_DOME_SIDE * math.cos(ang) ** 2) * (base_r[i] + ring_add) * max(0.0, 1 - u * u) ** U_DOME_P)
             else:
                 r = base_r[i] + add
             ring.append(Vector((hc.x + r * math.cos(ang), hc.y + r * math.sin(ang), z)))
@@ -1821,11 +1831,17 @@ def build():
             f_[L_PART] = 4.0
             for v_ in f_.verts:
                 v_[L_GP] = (v_.co.z - ring_b) / (ring_t - ring_b)
+    if U_DROP > 0.0:  # pass U: the drop is laid on after the band is numbered (its rows are read level)
+        for row_ in crv:
+            for i, v_ in enumerate(row_):
+                u_ = min(1.0, max(0.0, (v_.co.z - ring_t) / (dome_top - ring_t)))
+                v_.co.z -= cap_drop(2 * math.pi * i / NCAP) * (1.0 - u_)
+        print("[king7] pass U: cap lowered at the sides by %.4f H, at the back by %.4f H" % (U_DROP / H, U_DROP * U_BACK / H))
     apex = bm.verts.new(Vector((hc.x, hc.y, dome_top)))
     for i in range(NCAP):
         bm.faces.new((crv[-1][i], crv[-1][(i + 1) % NCAP], apex)).material_index = MAT_GOLD
     # the rim's underside: closes the shape against the head
-    under = [bm.verts.new(Vector((hc.x + (base_r[i] - 0.02) * math.cos(2 * math.pi * i / NCAP), hc.y + (base_r[i] - 0.02) * math.sin(2 * math.pi * i / NCAP), ring_b + 0.006))) for i in range(NCAP)]
+    under = [bm.verts.new(Vector((hc.x + (base_r[i] - 0.02) * math.cos(2 * math.pi * i / NCAP), hc.y + (base_r[i] - 0.02) * math.sin(2 * math.pi * i / NCAP), ring_b + 0.006 - cap_drop(2 * math.pi * i / NCAP)))) for i in range(NCAP)]
     for i in range(NCAP):
         j = (i + 1) % NCAP
         bm.faces.new((under[i], under[j], crv[0][j], crv[0][i])).material_index = MAT_GOLD
@@ -1837,6 +1853,7 @@ def build():
         ang = -math.pi / 2 + 2 * math.pi * k / NSTUD
         i = int(round(ang / (2 * math.pi) * NCAP)) % NCAP
         r = base_r[i] + ring_add + 0.0005  # take 5: a round gold rivet standing on the band
+        zr = 0.5 * (ring_b + ring_t) - cap_drop(ang)  # pass U: the studs go with the band
         if STUD_STONE:  # pass J, point 4: T-E's band carries large round dark stones, each in a gold seat
             ca_, sa_ = math.cos(ang), math.sin(ang)
             def stud_(rad_, deep_, mat_, lift_):
