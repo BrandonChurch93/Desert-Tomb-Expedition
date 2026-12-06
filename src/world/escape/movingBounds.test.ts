@@ -19,6 +19,19 @@ describe('bounds used for escape culling and transparent draw order', () => {
           // Use the renderer's public frustum path. It trusts an existing object sphere.
           frustum.intersectsObject(mesh);
           const observed = numbers(mesh.boundingSphere!);
+          // Box3.setFromObject() is a real consumer of the instance-level box.
+          // An old non-null box is otherwise reused on the next animation frame.
+          const cachedBox = new THREE.Box3().setFromObject(mesh);
+          const actualBox = new THREE.Box3();
+          const transform = new THREE.Matrix4();
+          mesh.geometry.computeBoundingBox();
+          for (let i = 0; i < mesh.count; i++) {
+            mesh.getMatrixAt(i, transform);
+            actualBox.union(mesh.geometry.boundingBox!.clone().applyMatrix4(transform));
+          }
+          actualBox.applyMatrix4(mesh.matrixWorld);
+          expect(cachedBox.min.toArray(), `stale minimum at frame ${frame}`).toEqual(actualBox.min.toArray());
+          expect(cachedBox.max.toArray(), `stale maximum at frame ${frame}`).toEqual(actualBox.max.toArray());
           // Independent of the cached value: rebuild from this frame's instance matrices.
           mesh.computeBoundingSphere();
           expect(observed, `stale bound at frame ${frame}`).toEqual(numbers(mesh.boundingSphere!));

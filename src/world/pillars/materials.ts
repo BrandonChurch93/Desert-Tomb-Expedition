@@ -89,9 +89,24 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     color: 0xf4c450,
     roughness: 0.2,
     metalness: 0.95,
-    emissive: new THREE.Color(0xffbe42),
+    emissive: new THREE.Color(0xffd68c),
+    emissiveMap: atlas.hammeredGold.map,
     emissiveIntensity: 0.0,
   });
+
+  // The reflected shaft is a visible volume, not another scene light. Approximate
+  // its incident light on the struck relief only: the boss turns through the
+  // highlight and the ray flanks remain darker than their crests.
+  sunSealGold.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+      #include <emissivemap_fragment>
+      vec3 toMirror = normalize(mat3(viewMatrix) * vec3(2.0, -0.49, 7.93));
+      vec3 halfway = normalize(toMirror + normalize(vViewPosition));
+      float incidence = max(dot(normal, toMirror), 0.0);
+      float glint = pow(max(dot(normal, halfway), 0.0), 22.0);
+      totalEmissiveRadiance *= 0.055 + 0.34 * incidence + 1.65 * glint;
+    `);
+  };
 
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_patinated_bronze',
