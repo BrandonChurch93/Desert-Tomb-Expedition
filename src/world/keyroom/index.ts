@@ -103,6 +103,16 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const codeSlabGeometry = (built.meshes.find((m) => m.name === 'keyroom_spiked_slab') as THREE.Mesh).geometry;
 
   const group = new THREE.Group();
+  // ROUND 23 DIAGNOSTIC (work branch agent/keyroom-diag-r23 only, never merged): the reach of the key room's two torch
+  // lights, set from the page for one drawing and put back by the same call. Asked by out/work/keyroom_r23/play23e.mjs.
+  (globalThis as unknown as { __KR_DIAG_REACH__?: unknown }).__KR_DIAG_REACH__ = (reach?: number[]) => {
+    const before = lights.map((l) => l.distance);
+    if (reach) lights.forEach((l, i) => { l.distance = reach[i] ?? l.distance; });
+    return lights.map((l, i) => {
+      const p = l.getWorldPosition(new THREE.Vector3());
+      return { name: l.name, shown: l.visible, intensity: l.intensity, decay: l.decay, before: before[i], now: l.distance, p: [p.x, p.y, p.z] };
+    });
+  };
   // ROUND 22 DIAGNOSTIC (work branch agent/keyroom-diag-r22 only, never merged): what the page holds, read from the
   // key room's own group upward. Nothing is drawn or changed. Asked by out/work/keyroom_r22 tools through the page.
   (globalThis as unknown as { __KR_DIAG__?: unknown }).__KR_DIAG__ = (pixels?: Array<[number, number]>, w = 128, h = 72, eye?: { p: [number, number, number]; at: [number, number, number]; vfov: number }) => {
