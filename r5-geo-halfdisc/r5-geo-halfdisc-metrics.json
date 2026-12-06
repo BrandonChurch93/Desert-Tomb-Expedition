@@ -1,0 +1,153 @@
+{
+  "tag": "r5-geo-halfdisc",
+  "timestampUtc": "2026-12-06T14:29:12.014Z",
+  "resolution": [
+    1280,
+    720
+  ],
+  "playerEyeViews": {
+    "entry-dark": {
+      "kind": "player-eye",
+      "name": "entry-dark",
+      "file": "r5-geo-halfdisc-player-entry-dark.png",
+      "tick": 13629,
+      "simTimeS": 227.15,
+      "walkerPos": [
+        0,
+        -3.5,
+        -54.6683
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "4",
+      "escapeActive": false,
+      "drawCalls": 662,
+      "bytes": 701066,
+      "sha256": "886dc6805934ce2730947738a6c707c685d7e425bbbd557095a82999205e3dce"
+    },
+    "entry-lit": {
+      "kind": "player-eye",
+      "name": "entry-lit",
+      "file": "r5-geo-halfdisc-player-entry-lit.png",
+      "tick": 15060,
+      "simTimeS": 251,
+      "walkerPos": [
+        0.0323,
+        -3.5,
+        -55.9892
+      ],
+      "eyeY": -1.85,
+      "yaw": 1.249,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 48,
+      "bytes": 930565,
+      "sha256": "521de1b1f838e29b96f38f4db092289c8df770ec787a69f706f3e7b299fb1b4a"
+    },
+    "mid-span-front": {
+      "kind": "player-eye",
+      "name": "mid-span-front",
+      "file": "r5-geo-halfdisc-player-mid-span-front.png",
+      "tick": 15245,
+      "simTimeS": 254.0833,
+      "walkerPos": [
+        0,
+        -3.5,
+        -59
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 185,
+      "bytes": 1079913,
+      "sha256": "236e1976dc9dbfd156684e7264ce063cca39b182995f402000c97d1ca788a3b4"
+    },
+    "crossing": {
+      "kind": "player-eye",
+      "name": "crossing",
+      "file": "r5-geo-halfdisc-player-crossing.png",
+      "tick": 15420,
+      "simTimeS": 257,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.145
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 180,
+      "bytes": 800427,
+      "sha256": "7b09abae6a7ee0e1ecee94b51d4f3e31276c13882209621cc11006a20ecd17f8"
+    },
+    "return-back": {
+      "kind": "player-eye",
+      "name": "return-back",
+      "file": "r5-geo-halfdisc-player-return-back.png",
+      "tick": 22240,
+      "simTimeS": 370.6667,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.8333
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "areaId": "9",
+      "escapeActive": true,
+      "drawCalls": 1088,
+      "bytes": 1020623,
+      "sha256": "9544651c20738543e18e17700c9aad9e251670de0eca184fabaa9ab5387a77d0"
+    }
+  },
+  "filmShot": {
+    "kind": "film-camera-bridge.test",
+    "file": "r5-geo-halfdisc-film-s06.png",
+    "drawCalls": 207,
+    "bytes": 1138491,
+    "sha256": "6f61c7e716c0b4dc2bba6f9844da7730dfd577817c4d98e28bf224c1b24ca3d3"
+  },
+  "passes": {
+    "pass-return-1x": {
+      "passName": "pass-return-1x",
+      "file": "r5-geo-halfdisc-pass-return-1x.mp4",
+      "frames": 20,
+      "fps": 10,
+      "ticksPerFrame": 6,
+      "playbackSpeed": 1,
+      "durationS": 2,
+      "zRange": [
+        -61.833,
+        -56.9
+      ],
+      "tickRange": [
+        22240,
+        22354
+      ],
+      "bytes": 854246,
+      "sha256": "8511bf27a44e931256e1ecc3c56fe710a5bf9aacd5835552aaf049f569858553"
+    },
+    "pass-crossing-1x": {
+      "passName": "pass-crossing-1x",
+      "file": "r5-geo-halfdisc-pass-crossing-1x.mp4",
+      "frames": 40,
+      "fps": 10,
+      "ticksPerFrame": 6,
+      "playbackSpeed": 1,
+      "durationS": 4,
+      "zRange": [
+        -56.13,
+        -59
+      ],
+      "tickRange": [
+        15060,
+        15294
+      ],
+      "bytes": 1119899,
+      "sha256": "582789f6150c3916bd9ead54feef78989f4bad5a4e3499ce206d900b16efd7a9"
+    }
+  },
+  "errors": []
+}

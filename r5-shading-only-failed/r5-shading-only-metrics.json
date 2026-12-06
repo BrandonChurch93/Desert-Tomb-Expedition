@@ -1,0 +1,114 @@
+{
+  "tag": "r5-shading-only",
+  "timestampUtc": "2026-12-06T14:25:35.447Z",
+  "resolution": [
+    1280,
+    720
+  ],
+  "playerEyeViews": {
+    "entry-dark": {
+      "kind": "player-eye",
+      "name": "entry-dark",
+      "file": "r5-shading-only-player-entry-dark.png",
+      "tick": 13629,
+      "simTimeS": 227.15,
+      "walkerPos": [
+        0,
+        -3.5,
+        -54.9283
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "4",
+      "escapeActive": false,
+      "drawCalls": 661,
+      "bytes": 705768,
+      "sha256": "17022cffa0dd4296353513903a286528e91c9db855babec825926b39e7867524"
+    },
+    "entry-lit": {
+      "kind": "player-eye",
+      "name": "entry-lit",
+      "file": "r5-shading-only-player-entry-lit.png",
+      "tick": 15060,
+      "simTimeS": 251,
+      "walkerPos": [
+        0,
+        -3.5,
+        -56.2167
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 190,
+      "bytes": 1079797,
+      "sha256": "30a1d0a34c3d380f290c4029b2c308d26eddeffe0ca585b4192a08773066cfe3"
+    },
+    "mid-span-front": {
+      "kind": "player-eye",
+      "name": "mid-span-front",
+      "file": "r5-shading-only-player-mid-span-front.png",
+      "tick": 15245,
+      "simTimeS": 254.0833,
+      "walkerPos": [
+        0,
+        -3.5,
+        -59
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 185,
+      "bytes": 1082301,
+      "sha256": "286c9d294fd8d62f132634030a78e416e4e59709c53df8f5d2cce1d1d375edd0"
+    },
+    "crossing": {
+      "kind": "player-eye",
+      "name": "crossing",
+      "file": "r5-shading-only-player-crossing.png",
+      "tick": 15420,
+      "simTimeS": 257,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.405
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 179,
+      "bytes": 780573,
+      "sha256": "537f68bd6119ae7c23f91c360beced06e11f264e7bdfd1ecab70c7c4fa53ebd7"
+    },
+    "return-back": {
+      "kind": "player-eye",
+      "name": "return-back",
+      "file": "r5-shading-only-player-return-back.png",
+      "tick": 22240,
+      "simTimeS": 370.6667,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.3133
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "areaId": "9",
+      "escapeActive": true,
+      "drawCalls": 1086,
+      "bytes": 1028174,
+      "sha256": "9549aa99ed8735eb988c81768f06d64200053422e4305e0b9359c2933a837b25"
+    }
+  },
+  "filmShot": {
+    "kind": "film-camera-bridge.test",
+    "file": "r5-shading-only-film-s06.png",
+    "drawCalls": 207,
+    "bytes": 1145149,
+    "sha256": "09af6d63e072dbd9e092deb68c63a8f6cc335be84ecf34b8e8369be940440142"
+  },
+  "passes": {},
+  "errors": []
+}
