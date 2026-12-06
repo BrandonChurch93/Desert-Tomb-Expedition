@@ -1,0 +1,4 @@
+Burial R8 Failed Trial 4 (live desktop browser run, 16:33-16:50 UTC):
+- Reached default Area 1 spawn -> Area 1 tools/torch -> Area 2 tomb door -> Area 3 -> Area 4 far door -> Area 5 blade bridge -> Area 6 normal bronze key acquisition -> Area 7 scorpion defeat -> Area 8 threshold entry lit (r8_03a_burial_entry_lit_player_height.png at z=-105.6683, eyeY=-1.85) -> Area 8 dais sarcophagus unlocked and lid opened (r8_03b_burial_open_dais_player_height.png at z=-108.4923, eyeY=-1.35, setBacks=0).
+- Failure mode: Merging origin/main (9cb5c2e9, which modified src/world/bridge/geometry.ts) while Trial 4 was mid-run triggered a Vite HMR full-page reload on port 4177 at tick 6110, throwing TypeError on window.__DTE__.state() before the look-away and escape return phase.
+- Preserved local stills under out/work/burial_r8/trial4_hmr_reload_interrupted/.

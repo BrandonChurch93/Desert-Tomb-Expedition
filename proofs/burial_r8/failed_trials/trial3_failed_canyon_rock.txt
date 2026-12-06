@@ -1,0 +1,4 @@
+Burial R8 Failed Trial 3 (live desktop browser run, 16:15-16:20 UTC):
+- Reached Area 1 tools + torchLit=true and walked through Area 2 canyon to z=11.8.
+- Failure mode: Relaxing turnToYaw tolerance to 0.14 rad during Area 2 transit allowed yaw=+0.075 rad drift to x=-0.6673, z=11.8014, snagging on a west canyon rock collider.
+- Fix for Trial 4: Keep turnToYaw tolerance tight (0.06 rad) during transit (0.14 rad during recorded Area 8 escape turn) and add a brief KeyA/KeyD sidestep toward x=0 if position stalls for 2 seconds.

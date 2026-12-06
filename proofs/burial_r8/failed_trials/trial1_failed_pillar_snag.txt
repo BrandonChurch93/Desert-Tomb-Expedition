@@ -1,0 +1,9 @@
+Burial R8 Failed Trial 1 (live desktop browser run, 15:51-16:02 UTC):
+- URL: http://127.0.0.1:4177/?mode=live&tier=rough&scene=blockout&seed=1922
+- Reached milestones via real keyboard input from Area 1 default spawn:
+  1. start_area1_default_spawn: tick 4, area 1, eye [25.556, 0.45, 55.011]
+  2. area1_tools_ready: tick 302, area 1, eye [24.2501, 0.45, 53.2356], torchLit=true
+  3. area2_door_open: tick 2288, area 2, eye [-0.1639, 1.2784, 2.1677], tombDoor=0.992
+  4. area4_far_door_open: tick 3723, area 4, eye [2.05, -1.85, -31.987], pillarsDoor=1
+- Failure mode: Scripted steering sent a single long segment from Area 2 (z=2.17) straight to (0.0, -52.0) without centerline waypoints. Yaw tolerance (+/- 0.22 rad) allowed drift to x=+2.05 where the player snagged against an Area 4 east pillar (z=-32) and timed out before reaching the Area 5 bridge ledge.
+- Fix for Trial 2: Tighten steering tolerance to 0.08 rad, add centerline waypoints (0, -10), (0, -24), (0, -38), (0, -52), and log live coordinates every 10s so no silent hang can occur.
