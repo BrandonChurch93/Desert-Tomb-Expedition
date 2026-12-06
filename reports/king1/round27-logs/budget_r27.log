@@ -19,3 +19,6 @@
 01:59:07 torch S started: free 1419 MB, peak allowed 30 MB, left at the worst 1389 MB (reserve 1300 MB)
 02:06:33 torch S ended: free 1400 MB
 02:06:33 S clay, default tune, head and three-quarter started: free 1400 MB, peak allowed 30 MB, left at the worst 1370 MB (reserve 1300 MB)
+02:10:01 S clay (default tune) ended: free 1394 MB
+02:10:01 torch SS started: free 1394 MB, peak allowed 30 MB, left at the worst 1364 MB (reserve 1300 MB)
+02:17:36 torch SS ended: free 1362 MB

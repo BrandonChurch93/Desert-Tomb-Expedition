@@ -1,9 +1,12 @@
-frame 2 rows from the middle -24..+30 (step 2): C then S
-C 22 25 29 34 41 52 65 68 70 57 42 41 49 61 65 66 66 67 68 68 68 68 67 66 65 64 62 61 | largest row-to-row step 10.0 at row -7; brightest 69.8 at row -8
-S 22 25 29 34 41 52 65 68 70 56 41 37 41 44 50 55 59 62 64 65 66 66 66 65 65 64 63 62 | largest row-to-row step 10.4 at row -7; brightest 69.8 at row -8
-frame 8 rows from the middle -24..+30 (step 2): C then S
-C 23 27 32 38 49 64 82 83 72 55 38 44 56 72 79 81 83 84 85 85 85 86 86 86 85 84 83 80 | largest row-to-row step 20.5 at row -6; brightest 85.9 at row +21
-S 23 27 32 38 49 64 82 83 72 55 35 38 43 49 53 59 66 72 78 82 84 85 86 85 85 84 84 83 | largest row-to-row step 22.0 at row -6; brightest 85.6 at row +20
-frame 14 rows from the middle -24..+30 (step 2): C then S
-C 22 26 30 35 44 61 76 70 63 49 39 41 53 70 75 74 72 70 68 66 64 62 61 61 61 62 63 65 | largest row-to-row step 9.4 at row +0; brightest 76.1 at row -12
-S 22 26 30 35 44 61 76 70 63 49 38 37 42 48 57 64 71 74 74 71 68 66 65 64 63 62 62 62 | largest row-to-row step 9.2 at row -14; brightest 76.1 at row -12
+frame 2 rows from the middle -24..+30 (every second row)
+k1_r27t_C    22 25 29 34 41 52 65 68 70 57 42 41 49 61 65 66 66 67 68 68 68 68 67 66 65 64 62 61 | largest row-to-row step 10.0 at row -7; upper rim 69.8; parting 39.2 at row -3; rows from the parting back to 72 L*: None
+k1_r27t_S    22 25 29 34 41 52 65 68 70 56 41 37 41 44 50 55 59 62 64 65 66 66 66 65 65 64 63 62 | largest row-to-row step 10.4 at row -7; upper rim 69.8; parting 37.1 at row -2; rows from the parting back to 72 L*: None
+k1_r27t_SS   21 24 28 34 42 53 65 69 70 56 41 37 41 45 51 56 60 63 65 66 67 67 67 66 66 65 64 64 | largest row-to-row step 10.6 at row -7; upper rim 69.9; parting 37.2 at row -2; rows from the parting back to 72 L*: None
+frame 8 rows from the middle -24..+30 (every second row)
+k1_r27t_C    23 27 32 38 49 64 82 83 72 55 38 44 56 72 79 81 83 84 85 85 85 86 86 86 85 84 83 80 | largest row-to-row step 20.5 at row -6; upper rim 84.6; parting 34.3 at row -5; rows from the parting back to 72 L*: 8
+k1_r27t_S    23 27 32 38 49 64 82 83 72 55 35 38 43 49 53 59 66 72 78 82 84 85 86 85 85 84 84 83 | largest row-to-row step 22.0 at row -6; upper rim 84.6; parting 32.5 at row -5; rows from the parting back to 72 L*: 16
+k1_r27t_SS   22 26 32 38 49 65 82 83 73 55 35 38 43 49 54 61 67 73 78 82 84 85 86 86 85 85 84 84 | largest row-to-row step 22.6 at row -6; upper rim 84.3; parting 32.5 at row -5; rows from the parting back to 72 L*: 15
+frame 14 rows from the middle -24..+30 (every second row)
+k1_r27t_C    22 26 30 35 44 61 76 70 63 49 39 41 53 70 75 74 72 70 68 66 64 62 61 61 61 62 63 65 | largest row-to-row step 9.4 at row +0; upper rim 76.1; parting 38.0 at row -3; rows from the parting back to 72 L*: 6
+k1_r27t_S    22 26 30 35 44 61 76 70 63 49 38 37 42 48 57 64 71 74 74 71 68 66 65 64 63 62 62 62 | largest row-to-row step 9.2 at row -14; upper rim 76.1; parting 36.4 at row -3; rows from the parting back to 72 L*: 12
+k1_r27t_SS   21 24 29 35 45 62 76 71 64 50 38 37 42 49 57 65 71 74 74 72 70 68 67 66 66 65 65 65 | largest row-to-row step 9.2 at row -7; upper rim 75.5; parting 36.4 at row -3; rows from the parting back to 72 L*: 12

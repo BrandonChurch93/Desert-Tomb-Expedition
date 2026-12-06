@@ -89,13 +89,22 @@ height band (m)             C       S      SS   Cclay   Sclay
 - So shape alone does not take the light off the lower lip (its brightest falls from 87.8 to 85.3); it turns a stripe hard under the parting into a broader band on the lip's front. With the satin 0.45 the band is 80.3.
 - STATED: a full lower lip in polished gold under a torch carries a highlight on its front in T-D too; what the trial changes is how suddenly it begins.
 
-## The moving torch pass, C and S (MEASURED; `round27-logs/torch27_CS.log`, `torchcol27.txt`; SS follows)
-- What it is: `torch27.mjs`, 17 frames of 1360 x 765. The camera goes 4 m down the hall's middle line past King 1 (x 0, eye height -2.014, z -73.4 to -77.4, 0.25 m a frame), looking at the mouth with a narrow lens (7 degrees); the carried torch goes with it, as the engine places it. The flame's flicker is held still, so only the torch's movement moves the light.
-- Highlight's place on the changed skin (middle of the brightest 2%): it glides 30 mm along the lip as the torch passes, a steady 2 mm a frame. Largest frame-to-frame move: C 2.8 mm, S 2.2 mm (median 2.0 and 1.9). No jump in either.
-- Strongest steps on the changed skin (L* per pixel, 99th percentile), mean and worst of 17 frames: C 10.1 and 11.2; S 7.9 and 8.7. Share over 6 L* per pixel: C 5.7% mean, 7.3% worst; S 3.1%, 5.3%.
-- Brightness (99th percentile) sits at the tone curve's top, 90.9 L*, in every frame of both, so brightness itself cannot show a jump here; place and step do.
-- Down the picture's middle column, frame 8 (torch level with the king), L* row by row (0.73 mm a row): above the parting the upper lip's rim reads 83 in C and in S (untouched); the parting 38 and 35; under it C climbs back to 72 in 6 rows (about 4 mm) and S in 14 rows (about 10 mm). The largest row-to-row step in both (20.5 and 22.0) is the edge between the upper lip's rim and the parting, not under the mouth.
-- STATED: from below, by torch, the thin bright line at the mouth is the upper lip's lower rim, which this round was not asked to touch and did not; it stays in S as it is in C. Under the parting, S turns C's quick return to light into a slow one.
+## Clay as rounds 25 and 26 made it (grey maps and the shared default tune), C beside S (MEASURED; `round27-logs/mouthline27_clayd.txt`)
+- C is round 26's own clay still (`k1_r26o_clay_head`, `k1_r26o_clay_head34`); S is rendered this round the same way (`k1_r27_Sd_clay_*`; the tune line is changed for the build only and put back by `git checkout`).
+- Mouth's place, strongest step (L* per pixel, 99th percentile): head 2.52 to 1.94; three-quarter 2.70 to 1.93. No pixel over 6 in either.
+- The line under the mouth at the head camera: strongest step 1.70 to 1.19; width at half strength 4.5 to 5.4 mm.
+- STATED from an enlargement: the fold under the parting is still there in S and is softer; mouth, corners and chin read the same.
+
+## The moving torch pass, C, S and SS (logs `round27-logs/torch27.log`, `torchcol27.txt`)
+- What it is: `torch27.mjs`, 17 frames of 1360 x 765 a state (C, S, SS). The camera goes 4 m down the hall's middle line past King 1 (x 0, eye height -2.014, z -73.4 to -77.4, 0.25 m a frame), looking at the mouth ([-3.55, -0.12, -75.4]) with a narrow lens (7 degrees); the carried torch goes with it, placed as the engine places it (`computeStandInTorchPosition`). The flame's flicker is held still (no tick is stepped), so only the torch's movement moves the light.
+- MEASURED, the highlight's place on the changed skin (middle of the brightest 2%): it glides about 30 mm along the lip as the torch passes, a steady 2 mm a frame. Largest frame-to-frame move: C 2.8 mm, S 2.2 mm, SS 2.3 mm (median 2.0, 1.9, 1.9). No jump in any of the three.
+- MEASURED, strongest steps on the changed skin (L* per pixel, 99th percentile), mean and worst of 17 frames: C 10.1 and 11.2; S 7.9 and 8.7; SS 6.8 and 7.5. Share of pixels over 6 L* per pixel, mean and worst: C 5.7% and 7.3%; S 3.1% and 5.3%; SS 1.8% and 3.0%.
+- MEASURED, brightness (99th percentile): C and S sit at the tone curve's top, 90.9 L*, in every frame (S 90.6 in three), so brightness itself cannot show a jump there; SS reads 89.4 to 90.3, largest frame-to-frame change 0.3.
+- MEASURED, down the picture's middle column, frame 8 (torch level with the king), every row (0.73 mm a row; `torchcol27.py`): the upper lip's rim above the parting reads 84.6, 84.6, 84.3 (C, S, SS); the parting 34.3, 32.5, 32.5; under it the light is back at 72 L* in 8 rows (about 6 mm) in C, 16 rows (about 12 mm) in S, 15 rows in SS. The largest row-to-row step of the column (20.5, 22.0, 22.6) is the edge between the upper lip's rim and the parting, not under the mouth.
+- STATED: seen from below by torch, the thin bright line at the mouth is the upper lip's lower rim. This round was not asked to touch it and did not; it is the same in all three. Under the parting, S turns C's quick return to light into a slow one, and SS a little further.
+- STATED: two small dark marks under the ends of the lower lip show in C and in S in these frames and do not show in SS. Cause UNKNOWN (not measured).
+- Picture: `proofs/king1/round27/r27_torch_C_S_SS.png` (rows C, S, SS; frames 0, 3, 6, 8, 10, 13; each cell the native middle of its frame; no marks). The earlier `r27_torch_C_S.png` is kept.
+- Heartbeat 5 gave the middle column as 83, 38 and 35, about 4 mm and about 10 mm, read from every second row; the numbers above are every row.
 
 ## Is the fold intentional? (the cause is MEASURED in my own script; the reading is STATED)
 - MEASURED in `pipeline/kings/king1/shape_king1.py`, `LIPS25` (round 25, written for "a softer, closed parting" after a jagged split): each lip is held full from its crest to the parting (the lower lip keeps 63% of its height there) and the two meet in one shallow crease 2.2 mm deep with a reach of 4.5 mm each side. Before it the lips stood as two ridges with a slot 10 to 12 mm deep.
