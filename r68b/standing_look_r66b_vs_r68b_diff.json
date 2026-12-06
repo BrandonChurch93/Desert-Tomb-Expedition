@@ -1,0 +1,7 @@
+{
+  "baseline": "r66b/cam_01_standing_look_film.png",
+  "candidate": "r68b/r68b_standing_look_film.png",
+  "meanAbsChannelDiff": 0.1541,
+  "maxAbsChannelDiff": 46,
+  "pctPixelsGt1": 3.7166
+}

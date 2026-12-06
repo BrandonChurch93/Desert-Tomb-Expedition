@@ -1,0 +1,268 @@
+{
+  "ok": true,
+  "errors": [],
+  "audit": {
+    "openExitSlab": {
+      "name": "hero_door_keyroom_exit",
+      "visible": true,
+      "min": [
+        -0.51,
+        -1.5,
+        -70.36
+      ],
+      "max": [
+        0.51,
+        0.5,
+        -70.06
+      ],
+      "size": [
+        1.02,
+        2,
+        0.3
+      ]
+    },
+    "midExitSlab": {
+      "name": "hero_door_keyroom_exit",
+      "visible": true,
+      "min": [
+        -0.51,
+        -2.5,
+        -70.36
+      ],
+      "max": [
+        0.51,
+        -0.5,
+        -70.06
+      ],
+      "size": [
+        1.02,
+        2,
+        0.3
+      ]
+    },
+    "shutExitSlab": {
+      "name": "hero_door_keyroom_exit",
+      "visible": true,
+      "min": [
+        -0.51,
+        -3.5,
+        -70.36
+      ],
+      "max": [
+        0.51,
+        -1.5,
+        -70.06
+      ],
+      "size": [
+        1.02,
+        2,
+        0.3
+      ]
+    },
+    "arch_south_wall": {
+      "name": "arch_south_wall",
+      "visible": true,
+      "min": [
+        -4.4,
+        -3.5,
+        -70.4
+      ],
+      "max": [
+        4.4,
+        3,
+        -70
+      ],
+      "size": [
+        8.8,
+        6.5,
+        0.4
+      ]
+    },
+    "bk_keyroom_doorframes": {
+      "name": "bk_keyroom_doorframes",
+      "visible": true,
+      "min": [
+        -0.9814,
+        -3.5,
+        -70.0001
+      ],
+      "max": [
+        0.9811,
+        -0.8773,
+        -66
+      ],
+      "size": [
+        1.9625,
+        2.6227,
+        4.0001
+      ]
+    },
+    "bk_keyroom_shell": {
+      "name": "bk_keyroom_shell",
+      "visible": true
+    }
+  },
+  "captures": [
+    {
+      "file": "r68b_standing_look_film.png",
+      "tier": "film",
+      "view": "gallery.look",
+      "dropProgress": 0,
+      "triangles": 1138758,
+      "calls": 252,
+      "sha256": "cf86713fe60028463ce09164dda1a9f9761d40d0da307df8aa342836988acf37"
+    },
+    {
+      "file": "r68b_open_gallery_wide.png",
+      "tier": "rough",
+      "dropProgress": 0,
+      "pos": [
+        0,
+        -1.85,
+        -76.5
+      ],
+      "lookAt": [
+        0,
+        -1.35,
+        -70.2
+      ],
+      "vfov": 62,
+      "triangles": 356329,
+      "calls": 132,
+      "sha256": "937594fe5cece6e7f2b4ccf10488aa7c6e01b02fe9dd809bd176ffed33069f82"
+    },
+    {
+      "file": "r68b_open_gallery_closeup.png",
+      "tier": "rough",
+      "dropProgress": 0,
+      "pos": [
+        0,
+        -1.85,
+        -72
+      ],
+      "lookAt": [
+        0,
+        -1.65,
+        -70.1
+      ],
+      "vfov": 60,
+      "triangles": 209545,
+      "calls": 114,
+      "sha256": "e256c6f2fc5841d293fccd8721c40a3517ffccbea63789a252c6e2221fa33a85"
+    },
+    {
+      "file": "r68b_open_oblique_stone_join.png",
+      "tier": "rough",
+      "dropProgress": 0,
+      "pos": [
+        1.4,
+        -1.85,
+        -73
+      ],
+      "lookAt": [
+        0,
+        -1.4,
+        -70.3
+      ],
+      "vfov": 60,
+      "triangles": 209545,
+      "calls": 114,
+      "sha256": "c66af3f6c762558584e585d50a7cefbae8f9ca1d6fa1a9a9bedba43af2af1c91"
+    },
+    {
+      "file": "r68b_open_keyroom_side.png",
+      "tier": "rough",
+      "dropProgress": 0,
+      "pos": [
+        -0.55,
+        -1.85,
+        -67.6
+      ],
+      "lookAt": [
+        0,
+        -2.1,
+        -70.1
+      ],
+      "vfov": 58,
+      "triangles": 1149960,
+      "calls": 270,
+      "sha256": "981dbba1204a34734443331f50026fbe76b3baf02b9bca9545d9980638675fff"
+    },
+    {
+      "file": "r68b_mid_gallery_side.png",
+      "tier": "rough",
+      "dropProgress": 0.5,
+      "pos": [
+        0,
+        -1.85,
+        -72.5
+      ],
+      "lookAt": [
+        0,
+        -2,
+        -70.1
+      ],
+      "vfov": 60,
+      "triangles": 209641,
+      "calls": 116,
+      "sha256": "b3fc95ab10c73fe45ba7189091261912bfa10fdcf501705e698127d188a5b1e4"
+    },
+    {
+      "file": "r68b_mid_keyroom_side.png",
+      "tier": "rough",
+      "dropProgress": 0.5,
+      "pos": [
+        -0.55,
+        -1.85,
+        -67.6
+      ],
+      "lookAt": [
+        0,
+        -2,
+        -70.1
+      ],
+      "vfov": 58,
+      "triangles": 1149504,
+      "calls": 269,
+      "sha256": "5b9d9bf6e78307e04097b020d8dcb103f3949f21bba6cf96c5765c2a6259490e"
+    },
+    {
+      "file": "r68b_shut_gallery_side.png",
+      "tier": "rough",
+      "dropProgress": 1,
+      "pos": [
+        0,
+        -1.85,
+        -72.5
+      ],
+      "lookAt": [
+        0,
+        -2.2,
+        -70.1
+      ],
+      "vfov": 60,
+      "triangles": 209641,
+      "calls": 116,
+      "sha256": "0a145543daad876577b41d9044838d5948e94a1b5813b2c085ed5f3991a0e31a"
+    },
+    {
+      "file": "r68b_shut_keyroom_side.png",
+      "tier": "rough",
+      "dropProgress": 1,
+      "pos": [
+        -0.55,
+        -1.85,
+        -67.6
+      ],
+      "lookAt": [
+        0,
+        -2.2,
+        -70.1
+      ],
+      "vfov": 58,
+      "triangles": 1150092,
+      "calls": 271,
+      "sha256": "74847686469471392f62f15bfcab437ddca91585097ed03190cb924d68644895"
+    }
+  ]
+}
