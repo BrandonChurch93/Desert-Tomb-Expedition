@@ -1,0 +1,88 @@
+{
+  "branch": "agent/hands-r23-rendered-transitions-proofs",
+  "candidate_r22": "827b62da15b705a7ea6b5e87d988c47b9cb93ede",
+  "baseline_r21": "6659e82809828354ac409b28671c6bb456325db5",
+  "emulator": "iwer@2.9.2 metaQuest3 stereoEnabled=true (software WebXR emulator, not headset hardware)",
+  "files": [
+    {
+      "path": "r21_before_fix/t1_01_live_single_tool.png",
+      "bytes": 570523,
+      "sha256": "b44340411bfa2695ae1dcfa7ea62d4c3cbb3fa6c8fba9a2f5384c6a9896c3938"
+    },
+    {
+      "path": "r21_before_fix/t1_02_film_hands_test.png",
+      "bytes": 258079,
+      "sha256": "200d7a0d3577da20b8d691734764d4669cecd4cef45b385f43eabe1dd0be4d5f"
+    },
+    {
+      "path": "r21_before_fix/t1_03_film_performer_clip.png",
+      "bytes": 191369,
+      "sha256": "b1d782152f32ede691c23a76217c5c17abf04c4916ebff87c8a7abbdbe22a5c2"
+    },
+    {
+      "path": "r21_before_fix/t2_01_live_lit_torch.png",
+      "bytes": 524788,
+      "sha256": "b87304eceb4a7c599e8512fd7575235f24489e4e83b705755a93eaf432d65886"
+    },
+    {
+      "path": "r21_before_fix/t2_02_emulator_in_session.png",
+      "bytes": 670734,
+      "sha256": "d3313e4755764b59e433dcdbd4e7371be0e52226f6cc4f1e995c2255a63704c4"
+    },
+    {
+      "path": "r21_before_fix/t2_03_back_to_desktop.png",
+      "bytes": 533614,
+      "sha256": "384e2763555e41d078d8627da98e692984bdd784701b2a077fa8b705ddf798be"
+    },
+    {
+      "path": "r21_before_fix/validation.json",
+      "bytes": 6854,
+      "sha256": "5c1435e2ae2cf710a0bc4a15a9151694e4a2bc3189cf1a3a477eac471a371a92"
+    },
+    {
+      "path": "r22_after_fix/t1_01_live_single_tool.png",
+      "bytes": 572239,
+      "sha256": "b9d9af92cec8e78573f10770c5877e6e96c862d7e75e1af0bc423252730d0114"
+    },
+    {
+      "path": "r22_after_fix/t1_02_film_hands_test.png",
+      "bytes": 246741,
+      "sha256": "2d47720bc5b767aff06f0b8fe132ea7357725f2244a03883aa06b481a67c79c9"
+    },
+    {
+      "path": "r22_after_fix/t1_03_film_performer_clip.png",
+      "bytes": 191369,
+      "sha256": "b1d782152f32ede691c23a76217c5c17abf04c4916ebff87c8a7abbdbe22a5c2"
+    },
+    {
+      "path": "r22_after_fix/t2_01_live_lit_torch.png",
+      "bytes": 534417,
+      "sha256": "229c90d41e81f6f2ea6d0a07497304015fcc04c0076731ecbc502ad3e8288655"
+    },
+    {
+      "path": "r22_after_fix/t2_02_emulator_in_session.png",
+      "bytes": 672625,
+      "sha256": "e347413a044eeb96e30f0edd7188dcfbd63e42cf24efb70e139866e8d3659762"
+    },
+    {
+      "path": "r22_after_fix/t2_03_back_to_desktop.png",
+      "bytes": 540301,
+      "sha256": "df9e8fc55ece110d549720ce1541d19a82b7db35773b82fb037cd50c4906c8df"
+    },
+    {
+      "path": "r22_after_fix/validation.json",
+      "bytes": 6855,
+      "sha256": "6a7ccd772932870e1093a08d3531350fc456fc2f8003dce229c99fc73fc1c429"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6038,
+      "sha256": "c05d924213d0cb6e5746c7accc5e9189fca28702e385057f631500ef9528d9af"
+    },
+    {
+      "path": "validate-r23.mjs",
+      "bytes": 8995,
+      "sha256": "d11068208c7887d373846e3ae173ad0efbe0f502516b9c89e247d21a1b1629e9"
+    }
+  ]
+}

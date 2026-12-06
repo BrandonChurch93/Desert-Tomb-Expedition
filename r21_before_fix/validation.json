@@ -1,0 +1,284 @@
+{
+  "url": "http://127.0.0.1:4182/?mode=live&tier=high&stats=0",
+  "transition1": {
+    "live_single_tool": {
+      "name": "t1_01_live_single_tool.png",
+      "tick": 106,
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      },
+      "probe": {
+        "mode": "live",
+        "inSession": false,
+        "xrPresenting": false,
+        "carriedTorchActive": false,
+        "mountedToolsInHands": true,
+        "hands": {
+          "rootVisible": true,
+          "leftVisible": true,
+          "rightVisible": false,
+          "leftChildren": 1,
+          "rightChildren": 0
+        },
+        "parents": {
+          "torch": "explorer_tool_mount_left",
+          "torchVisible": true,
+          "prybar": "hands-tools",
+          "prybarVisible": true
+        },
+        "lights": {
+          "torchAssetLight": {
+            "visible": false,
+            "intensity": 0
+          },
+          "standInCarriedLight": null,
+          "scenePointLights": {
+            "total": 43,
+            "active": 3
+          }
+        }
+      }
+    },
+    "film_hands_test": {
+      "name": "t1_02_film_hands_test.png",
+      "tick": 141,
+      "inv": {
+        "torch": {
+          "loc": "camp_crate",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      },
+      "probe": {
+        "mode": "live",
+        "inSession": false,
+        "xrPresenting": false,
+        "carriedTorchActive": true,
+        "mountedToolsInHands": true,
+        "hands": {
+          "rootVisible": true,
+          "leftVisible": true,
+          "rightVisible": false,
+          "leftChildren": 1,
+          "rightChildren": 1
+        },
+        "parents": {
+          "torch": "explorer_tool_mount_left",
+          "torchVisible": true,
+          "prybar": "explorer_tool_mount_right",
+          "prybarVisible": true
+        },
+        "lights": {
+          "torchAssetLight": {
+            "visible": true,
+            "intensity": 15.08
+          },
+          "standInCarriedLight": {
+            "visible": false,
+            "intensity": 0
+          },
+          "scenePointLights": {
+            "total": 44,
+            "active": 4
+          }
+        }
+      }
+    },
+    "film_performer_clip": {
+      "name": "t1_03_film_performer_clip.png",
+      "tick": 84,
+      "inv": {
+        "torch": {
+          "loc": "camp_crate",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      },
+      "probe": {
+        "mode": "live",
+        "inSession": false,
+        "xrPresenting": false,
+        "carriedTorchActive": false,
+        "mountedToolsInHands": false,
+        "hands": {
+          "rootVisible": true,
+          "leftVisible": true,
+          "rightVisible": false,
+          "leftChildren": 0,
+          "rightChildren": 0
+        },
+        "parents": {
+          "torch": "hands-tools",
+          "torchVisible": true,
+          "prybar": "hands-tools",
+          "prybarVisible": true
+        },
+        "lights": {
+          "torchAssetLight": {
+            "visible": false,
+            "intensity": 0
+          },
+          "standInCarriedLight": {
+            "visible": false,
+            "intensity": 0
+          },
+          "scenePointLights": {
+            "total": 44,
+            "active": 3
+          }
+        }
+      }
+    }
+  },
+  "transition2": {
+    "live_lit_torch": {
+      "name": "t2_01_live_lit_torch.png",
+      "tick": 220,
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      },
+      "probe": {
+        "mode": "live",
+        "inSession": false,
+        "xrPresenting": false,
+        "carriedTorchActive": true,
+        "mountedToolsInHands": true,
+        "hands": {
+          "rootVisible": true,
+          "leftVisible": true,
+          "rightVisible": true,
+          "leftChildren": 1,
+          "rightChildren": 1
+        },
+        "parents": {
+          "torch": "explorer_tool_mount_left",
+          "torchVisible": true,
+          "prybar": "explorer_tool_mount_right",
+          "prybarVisible": true
+        },
+        "lights": {
+          "torchAssetLight": {
+            "visible": true,
+            "intensity": 15.36
+          },
+          "standInCarriedLight": null,
+          "scenePointLights": {
+            "total": 43,
+            "active": 4
+          }
+        }
+      }
+    },
+    "emulator_in_session": {
+      "name": "t2_02_emulator_in_session.png",
+      "tick": 268,
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      },
+      "probe": {
+        "mode": "live",
+        "inSession": true,
+        "xrPresenting": true,
+        "carriedTorchActive": true,
+        "mountedToolsInHands": false,
+        "hands": {
+          "rootVisible": true,
+          "leftVisible": true,
+          "rightVisible": true,
+          "leftChildren": 1,
+          "rightChildren": 1
+        },
+        "parents": {
+          "torch": "explorer_tool_mount_left",
+          "torchVisible": true,
+          "prybar": "explorer_tool_mount_right",
+          "prybarVisible": true
+        },
+        "lights": {
+          "torchAssetLight": {
+            "visible": true,
+            "intensity": 10.026
+          },
+          "standInCarriedLight": null,
+          "scenePointLights": {
+            "total": 43,
+            "active": 4
+          }
+        }
+      },
+      "sessionReport": {
+        "inSession": true,
+        "presenting": true,
+        "eyes": 2,
+        "frames": 3
+      }
+    },
+    "back_to_desktop": {
+      "name": "t2_03_back_to_desktop.png",
+      "tick": 296,
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      },
+      "probe": {
+        "mode": "live",
+        "inSession": false,
+        "xrPresenting": false,
+        "carriedTorchActive": true,
+        "mountedToolsInHands": true,
+        "hands": {
+          "rootVisible": true,
+          "leftVisible": true,
+          "rightVisible": true,
+          "leftChildren": 1,
+          "rightChildren": 1
+        },
+        "parents": {
+          "torch": "explorer_tool_mount_left",
+          "torchVisible": true,
+          "prybar": "explorer_tool_mount_right",
+          "prybarVisible": true
+        },
+        "lights": {
+          "torchAssetLight": {
+            "visible": true,
+            "intensity": 15.817
+          },
+          "standInCarriedLight": null,
+          "scenePointLights": {
+            "total": 43,
+            "active": 4
+          }
+        }
+      }
+    }
+  },
+  "errors": []
+}
