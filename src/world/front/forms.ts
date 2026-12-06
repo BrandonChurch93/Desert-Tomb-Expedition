@@ -1259,18 +1259,35 @@ function lintelChip(x: number, y: number, seed: number): number {
   for (let i = i0 - 1; i <= i0 + 1; i++) {
     if (hash3(i, 31, 7, seed) < 0.4) continue;
     const cx = (i + 0.2 + 0.6 * hash3(i, 32, 7, seed)) * CELL;
-    const cy = hash3(i, 33, 7, seed) < 0.62 ? TOP_Y + 0.05 : FRONT_LINTEL_TOP - 0.02;
+    const cy = TOP_Y + 0.05; // the lower arris; the upper one is broken in lengths (lintelTop)
     // long along the arris and shallow up the face: the edge is broken off, the face is not dented
     const r = 0.05 + 0.07 * hash3(i, 34, 7, seed);
     const q = Math.hypot((x - cx) * 0.42, (y - cy) * 1.0) / r;
     // a spall: flat-bottomed, its edge broken off short (a quarter of its radius), not a worn dent
     if (q < 1) c = Math.max(c, (0.06 + 0.07 * hash3(i, 35, 7, seed)) * (q < 0.76 ? 1 : (1 - q) / 0.24));
   }
-  for (const [ex, ey, er] of [[-1.92, TOP_Y + 0.02, 0.36], [1.98, FRONT_LINTEL_TOP, 0.44], [0.55, FRONT_LINTEL_TOP + 0.02, 0.3]] as const) {
-    const q = Math.hypot(x - ex, (y - ey) * 1.1) / er;
-    if (q < 1) c = Math.max(c, 0.15 * (q < 0.72 ? 1 : (1 - q) / 0.28));
-  }
   return Math.min(0.17, c);
+}
+
+/**
+ * The lintel course's upper edge: lengths of it are broken away (0.07 to 0.24 m lower, their ends short and steep),
+ * and its right corner is lost. A broken outline, where trial c had dents in the face.
+ */
+function lintelTop(x: number, seed: number): number {
+  const LEN = 0.55;
+  const [ci, c0, c1] = cellOf(x / LEN, 61, seed, 0.35);
+  const f = (x / LEN - c0) / (c1 - c0);
+  const dEnd = Math.min(f, 1 - f) * (c1 - c0) * LEN;
+  // a break runs aslant, deepest at one end of its length: not a square notch
+  const slant = 0.3 + 0.7 * (hash3(ci, 64, 0, seed) > 0.5 ? f : 1 - f);
+  const notch = hash3(ci, 62, 0, seed) > 0.58 ? (0.07 + 0.17 * hash3(ci, 63, 0, seed)) * slant * sstep(0, 0.04, dEnd) : 0;
+  const corner = 0.36 * sstep(1.52, 1.62, x) + 0.12 * sstep(-1.75, -1.86, x);
+  return FRONT_LINTEL_TOP - Math.max(notch, corner);
+}
+
+/** Round 5: the two joints of the cliff over the lintel, by height: where each stands (the shader draws them dark). */
+export function frontCliffJointX(k: number, y: number): number {
+  return (k === 1 ? -0.95 + (y - 5) * 0.07 : 1.2 - (y - 5) * 0.05) + 0.05 * Math.sin(y * 2.1 + k * 1.7);
 }
 
 /**
@@ -1290,14 +1307,13 @@ function cliffOverLintel(x: number, y: number, seed: number): readonly [number, 
   const lip = 0.035 * sstep(0.1, 0.0, (1 - bf) * thick);
   const under = hash3(bi, 7, 0, seed) > 0.45 ? 0.05 * sstep(0.14, 0.0, bf * thick) : 0;
   let joint = 0;
-  for (const [jx, k] of [[-0.95, 1], [1.2, 2]] as const) {
-    const at = jx + (y - 5) * (k === 1 ? 0.07 : -0.05) + (hash3(bi, 30 + k, 0, seed) - 0.5) * 0.22;
-    joint = Math.max(joint, (0.05 + 0.05 * hash3(bi, 33 + k, 0, seed)) * sstep(0.07, 0.0, Math.abs(x - at)));
+  for (const k of [1, 2]) {
+    joint = Math.max(joint, (0.05 + 0.05 * hash3(bi, 33 + k, 0, seed)) * sstep(0.08, 0.0, Math.abs(x - frontCliffJointX(k, y))));
   }
   const [mi, m0, m1] = cellOf(x / 1.1, 9, seed, 0.3);
   const mf = (x / 1.1 - m0) / (m1 - m0);
   const ease = sstep(0, 0.2, Math.min(mf, 1 - mf) * (m1 - m0) * 1.1) * sstep(0, 0.1, Math.min(bf, 1 - bf) * thick);
-  const lost = hash3(bi, 8, mi, seed) > 0.78 ? (0.06 + 0.07 * hash3(bi, 9, mi, seed)) * ease : 0;
+  const lost = hash3(bi, 8, mi, seed) > 0.86 ? (0.06 + 0.07 * hash3(bi, 9, mi, seed)) * ease : 0;
   const swell = (0.5 + 0.5 * fbm(x * 0.5, y * 0.3, 0.7, seed + 3, 3)) * 0.05;
   const fine = (0.5 + 0.5 * fbm(x * 2.3, y * 3.6, 4.2, seed + 13, 3)) * 0.014;
   return [Math.min(0.3, step + lip + under + lost) + joint + swell + fine, hash3(bi, 21, 0, seed)];
@@ -1464,7 +1480,7 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
   const xsBack = lines([-FLANK_IN_X - 0.5, FLANK_IN_X + 0.5, FRONT_R5_FORM ? fineStep * 0.5 : fineStep]);
   // round 5: finer rows through the lintel course and the first metre of cliff over it
   const ysBack = FRONT_R5_FORM
-    ? lines([TOP_Y, TOP_Y + 0.06, 0.03], [TOP_Y + 0.06, FRONT_LINTEL_TOP - 0.06, fineStep * 0.5], [FRONT_LINTEL_TOP - 0.06, FRONT_LINTEL_TOP + 0.06, 0.03], [FRONT_LINTEL_TOP + 0.06, 5.6, fineStep * 0.5]).concat(ys.filter((y) => y > 5.6 + fineStep * 0.4))
+    ? lines([TOP_Y, TOP_Y + 0.06, 0.03], [TOP_Y + 0.06, FRONT_LINTEL_TOP - 0.4, fineStep * 0.5], [FRONT_LINTEL_TOP - 0.4, FRONT_LINTEL_TOP + 0.06, 0.03], [FRONT_LINTEL_TOP + 0.06, 5.6, fineStep * 0.5]).concat(ys.filter((y) => y > 5.6 + fineStep * 0.4))
     : ys.filter((y) => y >= TOP_Y - 1e-6);
   parts.push(
     grid(
@@ -1477,7 +1493,8 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
           const flat = sstep(1.9, 1.3, Math.abs(x)); // no relief at the two ends, where it runs into the flanks
           const span = sstep(2.3, 1.95, Math.abs(x));
           const rise = sstep(TOP_Y, TOP_Y + 0.05, y);
-          const course = sstep(FRONT_LINTEL_TOP + 0.03, FRONT_LINTEL_TOP - 0.03, y);
+          const top = lintelTop(x, seed + 16);
+          const course = sstep(top + 0.02, top - 0.02, y);
           const bed = cliffOverLintel(x, y, seed + 12);
           const lintel = 0.24 + (FRONT_LINTEL_PROUD - 0.14 - lintelChip(x, y, seed + 14)) * span + fbm(x * 3.1, y * 3.1, 0.4, seed + 15, 2) * 0.006;
           const cliff = 0.24 - (0.07 + bed[0]) * flat;

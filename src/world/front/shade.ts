@@ -236,6 +236,20 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
     ${r5 && rock ? '// round 5: the pale stone over the entrance shows its beds, but not as red bands\n    k *= mix(1.0, 0.3, frontPale(vFrontWorld));' : ''}
     diffuseColor.rgb *= 1.0 + k * (mix(-0.3, 0.16, st.x) - 0.3 * st.y);
     diffuseColor.gb *= 1.0 - k * 0.1 * (1.0 - st.x);
+    ${
+      r5 && rock
+        ? `// round 5: the two joints of the cliff over the lintel (forms.ts, frontCliffJointX): thin, dark, coming and going
+    {
+      vec3 q = vFrontWorld;
+      float on = frontPale(q) * smoothstep(4.0, 4.2, q.y) * (1.0 - smoothstep(0.74, 0.8, q.z));
+      float j1 = -0.95 + (q.y - 5.0) * 0.07 + 0.05 * sin(q.y * 2.1 + 1.7);
+      float j2 = 1.2 - (q.y - 5.0) * 0.05 + 0.05 * sin(q.y * 2.1 + 3.4);
+      float l1 = (1.0 - smoothstep(0.006, 0.026, abs(q.x - j1))) * smoothstep(0.15, 0.5, 0.5 + 0.5 * sin(q.y * 1.3 + 2.0));
+      float l2 = (1.0 - smoothstep(0.006, 0.026, abs(q.x - j2))) * smoothstep(0.15, 0.5, 0.5 + 0.5 * sin(q.y * 1.3 + 4.0));
+      diffuseColor.rgb *= 1.0 - 0.5 * on * max(l1, l2);
+    }`
+        : ''
+    }
     // round 4: where stone meets sand the stone is dusted with it, most at the foot, uneven, gone by knee height
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.36, 0.2), frontDust(vFrontWorld));
   }`
