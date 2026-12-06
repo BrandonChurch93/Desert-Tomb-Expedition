@@ -1,0 +1,15 @@
+r24j ret_far walker x -0.035 z -72.992: 7480 lines; posts first on 441 lines, behind a see-through thing on 536 (escape_dust_sheets,escape_dust_sheets+escape_dust_sheets)
+   orig         post at -x: L 77.5 (+0.0) rgb 229 185 103 n 495 ; post at +x: L 85.7 (+0.0) rgb 241 211 150 n 482 ; whole frame L mean 48.9, pixels moved 0.0 %
+   off_krfar    post at -x: L 75.8 (-1.7) rgb 227 179 94 n 495 ; post at +x: L 64.6 (-21.1) rgb 211 142 62 n 482 ; whole frame L mean 44.8, pixels moved 29.7 %
+   off_krright  post at -x: L 71.6 (-5.8) rgb 221 166 72 n 495 ; post at +x: L 84.2 (-1.6) rgb 239 206 138 n 482 ; whole frame L mean 47.1, pixels moved 28.1 %
+   off_carried  post at -x: L 74.0 (-3.5) rgb 219 175 101 n 495 ; post at +x: L 83.9 (-1.9) rgb 237 205 148 n 482 ; whole frame L mean 39.8, pixels moved 69.1 %
+   off_gallery  post at -x: L 76.6 (-0.8) rgb 227 182 102 n 495 ; post at +x: L 85.1 (-0.6) rgb 240 209 148 n 482 ; whole frame L mean 45.6, pixels moved 48.6 %
+   off_bridge   post at -x: L 76.3 (-1.2) rgb 228 181 99 n 495 ; post at +x: L 85.2 (-0.6) rgb 241 209 147 n 482 ; whole frame L mean 48.6, pixels moved 4.2 %
+   off_escape   post at -x: L 76.9 (-0.6) rgb 228 183 98 n 495 ; post at +x: L 85.7 (+0.0) rgb 241 211 150 n 482 ; whole frame L mean 48.8, pixels moved 6.5 %
+   off_camp     post at -x: L 65.4 (-12.0) rgb 212 145 73 n 495 ; post at +x: L 84.9 (-0.8) rgb 240 208 147 n 482 ; whole frame L mean 45.1, pixels moved 60.5 %
+   hide_dust    post at -x: L 77.5 (+0.0) rgb 229 185 103 n 495 ; post at +x: L 85.7 (+0.0) rgb 241 211 150 n 482 ; whole frame L mean 47.4, pixels moved 28.9 %
+   hide_haze    post at -x: L 77.5 (+0.0) rgb 229 185 103 n 495 ; post at +x: L 85.7 (+0.0) rgb 241 211 150 n 482 ; whole frame L mean 48.4, pixels moved 10.5 %
+r24j ret_thr walker x -0.007 z -70.565: 7480 lines; posts first on 0 lines, behind a see-through thing on 0 ()
+   posts not in view
+r24j ret_back walker x 0.000 z -69.480 (set camera turned back): 7480 lines; posts first on 0 lines, behind a see-through thing on 0 ()
+   posts not in view
