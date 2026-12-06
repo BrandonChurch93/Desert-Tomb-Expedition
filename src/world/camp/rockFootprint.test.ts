@@ -428,6 +428,22 @@ describe('canyon mouth, rock 6 as one collider with a convex outline', () => {
     console.info(`[rock-footprint] places reached from the middle: installed ${count.before}, outlined ${count.after}; gained and newly open ${count.gainedNew}; gained but open before ${count.gainedOld}; lost ${count.lost}; pressed from ${sides / 2} free sides of 32`);
   });
 
+  it('the rule for a thing let go reads the outline as it reads a box: in the cut corner the hand is in free air, inside the outline it is in a solid', () => {
+    // src/walk/live-step.ts, dropHeldLive: the walker's own test in a band no taller than the hand; a point inside a
+    // solid is pushed further than the body's radius
+    const pushed = (x: number, z: number, solids: readonly BoxCollider[]): number => {
+      const r = resolveHorizontalCollision(x, rock6.centre[1] - 0.15, z, RADIUS, 0.15, solids as BoxCollider[]);
+      return Math.hypot(r.x - x, r.z - z);
+    };
+    // a hand's place in the corner that was cut, 0.05 m in from each of the box's two sides
+    const inCorner: Point = [rock6.centre[0] + rock6.size[0] / 2 - 0.05, rock6.centre[2] + rock6.size[2] / 2 - 0.05];
+    expect(pushed(inCorner[0], inCorner[1], installed)).toBeGreaterThan(RADIUS);
+    expect(pushed(inCorner[0], inCorner[1], outlined)).toBeLessThan(RADIUS);
+    // the rock's middle: in a solid both ways, and pushed alike
+    expect(pushed(rock6.centre[0], rock6.centre[2] + 0.1, outlined)).toBeGreaterThan(RADIUS);
+    expect(pushed(rock6.centre[0], rock6.centre[2] + 0.1, outlined)).toBeCloseTo(pushed(rock6.centre[0], rock6.centre[2] + 0.1, installed), 9);
+  });
+
   it('the shape to draw for it in the colliders view stands where the box stands, less the corner', () => {
     const geometry = footprintPrismGeometry(mine);
     const box = geometry.boundingBox!;

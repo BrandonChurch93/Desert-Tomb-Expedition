@@ -1,0 +1,73 @@
+diff --git a/src/scenes/blockout.ts b/src/scenes/blockout.ts
+index a5e3cd1f..2fa99945 100644
+--- a/src/scenes/blockout.ts
++++ b/src/scenes/blockout.ts
+@@ -57,6 +57,8 @@ import {
+   type WorldMessagePlacement,
+ } from '../hands';
+ import { buildCampUnit, type CampUnitResult } from '../world/camp';
++import { clipRockFootprint } from '../world/camp/rockFootprint';
++import { footprintPrismGeometry } from '../world/camp/rockFootprintHelper';
+ import { buildFrontUnit, type FrontUnitResult } from '../world/front';
+ import { buildRampUnit, type RampUnitResult } from '../world/ramp';
+ import { hideCorridorsStaging, loadCorridors, type LoadedCorridors } from '../world/corridors/corridorsLoader';
+@@ -258,7 +260,8 @@ export class BlockoutScene {
+   constructor(seed = 1, private readonly figureTier: 'rough' | 'preview' | 'film' = 'rough') {
+     this.seed = seed >>> 0;
+     this.root.name = 'desert-tomb-blockout';
+-    this.colliders = buildLayoutColliders();
++    // Rock 6 at the canyon mouth is stopped at its outline, the box less the one corner that holds no drawn rock.
++    this.colliders = clipRockFootprint(buildLayoutColliders());
+     this.handsMaterials = new HandsMaterialLibrary(this.seed, 128);
+     this.disposables.push(this.handsMaterials);
+ 
+@@ -768,7 +771,7 @@ export class BlockoutScene {
+     this.disposables.push(wallMat);
+     for (const c of this.colliders) {
+       if (c.category !== 'wall' && c.category !== 'obstacle') continue;
+-      const geom = new THREE.BoxGeometry(c.size[0], c.size[1], c.size[2]);
++      const geom = c.footprint ? footprintPrismGeometry(c) : new THREE.BoxGeometry(c.size[0], c.size[1], c.size[2]);
+       this.disposables.push(geom);
+       const mesh = new THREE.Mesh(geom, wallMat);
+       mesh.position.set(c.centre[0], c.centre[1], c.centre[2]);
+diff --git a/src/scenes/colliders.ts b/src/scenes/colliders.ts
+index dfbaf620..3efbaeb2 100644
+--- a/src/scenes/colliders.ts
++++ b/src/scenes/colliders.ts
+@@ -3,6 +3,7 @@
+ 
+ import layout from '../../world/layout.json';
+ import type { Vec3 } from '../walk/state-table';
++import { pushOutOfFootprint } from '../world/camp/rockFootprint';
+ 
+ export interface LayoutSolid {
+   name: string;
+@@ -57,6 +58,11 @@ export interface BoxCollider {
+   turnYRad: number;
+   /** Use the rendered Three.js Y rotation for contact with the two outdoor canyon banks. */
+   canyonDrawnYaw?: boolean;
++  /**
++   * A convex outline seen from above (world x and z, corners in order round it) that stands for the box where the
++   * walker is stopped. The box stays as world/layout.json gives it for everything else that reads it.
++   */
++  footprint?: readonly (readonly [number, number])[];
+   tiltXRad: number;
+   tiltZRad: number;
+   moves: boolean;
+@@ -265,6 +271,16 @@ export function resolveHorizontalCollision(
+     const cMaxY = c.centre[1] + c.size[1] / 2;
+     if (cMaxY < yMin || cMinY > yMax) continue;
+ 
++    if (c.footprint) {
++      const put = pushOutOfFootprint(rx, rz, bodyRadius, c.footprint);
++      if (put.hit) {
++        collidedWith.push(c.name);
++        rx = put.x;
++        rz = put.z;
++      }
++      continue;
++    }
++
+     // Transform walker XZ into collider local space
+     const dx = rx - c.centre[0];
+     const dz = rz - c.centre[2];
