@@ -30,7 +30,13 @@ import {
   keyRoomSlabCentreY,
   syncBridgeBladeColliders,
 } from './colliders';
-import type { EscapeRoomId, MechanismState } from './mechanisms';
+import {
+  SCORPION_EMERGE_HISS_TICK,
+  SCORPION_FIGHT_POS,
+  SCORPION_REST_POS,
+  type EscapeRoomId,
+  type MechanismState,
+} from './mechanisms';
 import type { FullWalkState } from '../walk/simulation';
 import {
   ALL_TOOL_IDS,
@@ -1195,6 +1201,62 @@ export class BlockoutScene {
     }
   }
 
+  /**
+   * Single code path giving ScorpionRig ownership of bodyGroup transform on the simulation's
+   * scorpionEmergeTicks clock (rest -> emerge -> hiss at SCORPION_EMERGE_HISS_TICK) with no double-step.
+   */
+  private syncScorpionRig(m: MechanismState): void {
+    if (!this.refs.scorpionMesh) return;
+    const tel = this.scorpionRig.readTelemetry();
+
+    if (!m.scorpionEmerged) {
+      if (tel.tick !== 0 || tel.action !== 'rest') {
+        this.scorpionRig.resetToRest();
+      }
+      // Preserve standalone unit tests (e.g. gallery.test.ts) that place scorpionPosition while un-emerged.
+      const isAtRestPos =
+        m.scorpionPosition[0] === SCORPION_REST_POS[0] &&
+        m.scorpionPosition[1] === SCORPION_REST_POS[1] &&
+        m.scorpionPosition[2] === SCORPION_REST_POS[2];
+      if (!isAtRestPos) {
+        this.refs.scorpionMesh.position.set(
+          m.scorpionPosition[0],
+          m.scorpionPosition[1],
+          m.scorpionPosition[2],
+        );
+      }
+      this.refs.scorpionMesh.rotation.z = m.scorpionDefeated ? Math.PI : 0;
+      return;
+    }
+
+    const targetTicks = Math.max(0, Math.floor(m.scorpionEmergeTicks));
+    let rigTick = tel.tick;
+    if (targetTicks < rigTick) {
+      this.scorpionRig.resetToRest();
+      rigTick = 0;
+    }
+    while (rigTick < targetTicks) {
+      if (rigTick === 0) {
+        this.scorpionRig.setAction({
+          action: 'emerge',
+          targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]],
+        });
+      } else if (rigTick === SCORPION_EMERGE_HISS_TICK) {
+        this.scorpionRig.setAction({ action: 'hiss' });
+      }
+      this.scorpionRig.step();
+      rigTick += 1;
+    }
+
+    const p = this.scorpionRig.bodyGroup.position;
+    m.scorpionPosition[0] = p.x;
+    m.scorpionPosition[1] = p.y;
+    m.scorpionPosition[2] = p.z;
+    if (m.scorpionDefeated) {
+      this.refs.scorpionMesh.rotation.z = Math.PI;
+    }
+  }
+
   /** Advance deterministic time-based animation on all 10 world units and carried torch. */
   step(tick: number, dt = 1 / 60): void {
     const t = Number.isFinite(tick) && Number.isFinite(dt) ? tick * dt : 0;
@@ -1319,16 +1381,9 @@ export class BlockoutScene {
     this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
     this.mechanismsSync();
 
-    // Area 7 (gallery + scorpion): wall torches and articulated scorpion position & defeated tilt
+    // Area 7 (gallery + scorpion): wall torches and single-owner ScorpionRig driven by m.scorpionEmergeTicks
     this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);
-    if (this.refs.scorpionMesh) {
-      this.refs.scorpionMesh.position.set(
-        m.scorpionPosition[0],
-        m.scorpionPosition[1],
-        m.scorpionPosition[2],
-      );
-      this.refs.scorpionMesh.rotation.z = m.scorpionDefeated ? Math.PI : 0;
-    }
+    this.syncScorpionRig(m);
 
     // Area 8 (burial): sarcophagus lid slide, gold burial mask visibility, and oil troughs
     this.burialUnit.setLidSlide(m.sarcophagusLidOpenProgress);

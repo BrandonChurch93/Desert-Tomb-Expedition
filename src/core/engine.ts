@@ -25,7 +25,12 @@ import {
   evaluateCarriedTorchIntensity,
 } from '../scene/carriedTorchByPlace';
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
-import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type MechanismState } from '../scenes/mechanisms';
+import {
+  SCORPION_EMERGE_HISS_TICK,
+  SCORPION_REST_POS,
+  cloneMechanismState,
+  type MechanismState,
+} from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { BRIDGE_FIT_CAMERA } from '../world/bridge/spec';
 import { KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
@@ -1637,16 +1642,10 @@ export class Engine {
     // Light all 16 gallery wall torches so the far end bay and hero scorpion stand whole in warm torchlight
     s.mechanisms.galleryTorchesLit = LOOK_SAMPLE_TORCHES_LIT.map(() => true);
     s.mechanisms.scorpionEmerged = true;
-    s.mechanisms.scorpionPosition = [...SCORPION_FIGHT_POS];
-    this.syncBlockoutVisuals();
-
-    // Deterministically step ScorpionRig out of rest bay into threat pose facing +Z
+    s.mechanisms.scorpionEmergeTicks = SCORPION_EMERGE_HISS_TICK + 60;
     const rig = this.blockout.scorpionRig;
     rig.resetToRest();
-    rig.setAction({ action: 'emerge', targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]] });
-    for (let i = 0; i < 240; i++) rig.step();
-    rig.setAction({ action: 'hiss' });
-    for (let i = 0; i < 60; i++) rig.step();
+    this.syncBlockoutVisuals();
 
     const scPos = rig.bodyGroup.position;
     // Frame at walk.eyeHeightM (-1.85) on aisle centerline, 7.5 m in front of the scorpion looking down-aisle
@@ -1746,6 +1745,7 @@ export class Engine {
     // pillars view: the scorpion rests; gallery view: it has come out to its fighting place, which lies behind the camera
     s.mechanisms.scorpionDefeated = false;
     s.mechanisms.scorpionEmerged = false;
+    s.mechanisms.scorpionEmergeTicks = 0;
     s.mechanisms.scorpionPosition = [...SCORPION_REST_POS];
     if (view === 'corridors.pillars') {
       s.mechanisms.rampBrazierLit = true;
@@ -1755,7 +1755,7 @@ export class Engine {
       s.mechanisms.galleryTorchesLit = s.mechanisms.galleryTorchesLit.map(() => true);
       s.mechanisms.burialOilLit = true;
       s.mechanisms.scorpionEmerged = true;
-      s.mechanisms.scorpionPosition = [...SCORPION_FIGHT_POS];
+      s.mechanisms.scorpionEmergeTicks = SCORPION_EMERGE_HISS_TICK;
     }
 
     this.blockout.setReadingTestLighting('dark');
@@ -1763,13 +1763,8 @@ export class Engine {
     this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
     this.sampler.exposure = 1.12;
     this.unmountToolsFromHands();
+    this.blockout.scorpionRig.resetToRest();
     this.syncBlockoutVisuals();
-    const rig = this.blockout.scorpionRig;
-    rig.resetToRest();
-    if (view === 'corridors.gallery') {
-      rig.setAction({ action: 'emerge', targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]] });
-      for (let i = 0; i < 240; i++) rig.step();
-    }
     // the walker's own torch, as in the gallery views: without it the carving over the doors stands in the dark
     this.ensureCarriedTorchLight();
     this.carriedTorchActive = true;

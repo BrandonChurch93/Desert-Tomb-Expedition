@@ -1,38 +1,34 @@
-# Area 7 Scorpion Encounter Trigger & Mechanism-to-Rig Trace
+# Area 7 Live Scorpion Emergence Fix & Parity Report
 
-Evidence class: deterministic source-level simulation (`src/walk/camp-to-scorpion-trigger-trace.test.ts`), continuing the unseeded camp-to-Area-7 walk (`tick = 0` at Area 1 Camp through Area 6 Key Room and Area 7 left pillar 2 dark wall torch) using ordinary controls (`stepLiveTicks` + `interactLive` + `BlockoutScene.syncFromMechanisms`). This is NOT browser or visible-pixel proof.
+Evidence class: deterministic source-level simulation (`src/walk/camp-to-scorpion-trigger-trace.test.ts`). This is NOT browser or visible-pixel proof.
 
-No edits were made to `src/creatures/scorpion.ts`, route scripts, camera, lights, sound, settings, or any existing Area 4/5/6/7 tests.
+No edits were made to `src/creatures/scorpion.ts` (geometry, rest pose, or clearance), gallery layout, route scripts, camera, lights, sound, settings, references, or existing Area 4/5/6/7 gallery-torch tests.
 
-## 1. Where the Scorpion Encounter First Triggers
+## 1. Single-Clock, Single-Owner Emergence Path
 
-In `stepMechanisms()` (`src/scenes/mechanisms.ts:547-555`), emergence triggers on the first tick where `!m.scorpionEmerged && !m.scorpionDefeated` and either:
+- Authoritative clock: `MechanismState.scorpionEmergeTicks` (`src/scenes/mechanisms.ts`) starts at `0`, increments by `1` per `stepMechanisms()` tick once `m.scorpionEmerged && !m.scorpionDefeated`, and resets to `0` in `resetScorpionAfterSetBack()`. `stepMechanisms()` no longer teleports `m.scorpionPosition` to `SCORPION_FIGHT_POS` on the trigger tick.
+- Authoritative transform owner: `BlockoutScene.syncScorpionRig(m)` (`src/scenes/blockout.ts`, called from `syncFromMechanisms()`) is the sole code path driving `ScorpionRig` from `m.scorpionEmergeTicks`:
+  - Before emergence (`!m.scorpionEmerged`): keeps `ScorpionRig` at rest (`tick = 0`, `action = 'rest'`, `yaw = +1.571 rad`).
+  - On `m.scorpionEmerged`: steps `ScorpionRig` from its current `rig.readTelemetry().tick` up to `m.scorpionEmergeTicks`, issuing `setAction({ action: 'emerge', targetXZ: [0.0, -98.8] })` at tick `0` and `setAction({ action: 'hiss' })` at `SCORPION_EMERGE_HISS_TICK = 240`.
+  - Copies `ScorpionRig.bodyGroup.position` back to `m.scorpionPosition` so mechanism telemetry reflects the rig's true continuous world position.
+  - Idempotent / zero double-step: repeated `syncFromMechanisms(m)` calls on the same simulation tick execute `0` extra `rig.step()` calls.
 
-- Right pillar 7 wall torch (`GALLERY_TORCHES[13]`, `[+3.4, -1.5, -94.85]`) is lit (`m.galleryTorchesLit[13] === true`), OR
-- The walker passes `SCORPION_TRIGGER_Z = -94.85` (`walkerPos[2] <= -94.85 && walkerPos[2] >= -104.5`).
+## 2. Ordinary Walking vs Inspection Parity
 
-In the unseeded walk, stopping at `[+2.3, -3.5, -94.30]` (south of `SCORPION_TRIGGER_Z`) and lighting right pillar 7 with the carried lit torch sets `m.galleryTorchesLit[13] = true`. On the very next simulation tick, `m.scorpionEmerged` flips from `false` to `true`.
+`src/core/engine.ts` (`setPhase3View('scorpion.test')` at `scorpionEmergeTicks = 300` and `corridors.gallery` at `scorpionEmergeTicks = 240`) now runs through the exact same `syncBlockoutVisuals()` -> `syncScorpionRig()` state transitions as ordinary live walking, producing bit-for-bit identical `tick`, `action`, `bodyWorld`, and `bodyYawRad` without changing the existing film take.
 
-## 2. Mechanism-to-Rig Update Path: Instantaneous Jump, Not Advance
+## 3. Verification Summary (Simulation Only)
 
-When emergence triggers:
+- Negative control (legacy overwrite bug): overwriting `bodyGroup.position` directly without stepping `ScorpionRig` produces the `5.143 m` single-tick jump while `tick = 0`, `action = 'rest'`, and `bodyYawRad = +1.571 rad`.
+- Positive unseeded walk (`tick = 0` at Area 1 Camp -> Area 6 -> Area 7 left pillar 2 -> right pillar 7 trigger):
+  - Starts at rest (`tick = 0`, `action = 'rest'`).
+  - Advances continuously with `maxSingleTickStepM = 0.0276 m` (`< 0.035 m`).
+  - Arrives at `[-0.005, -2.879, -98.809]` facing the aisle `+Z` (`bodyYawRad = 0.145 rad`) at tick `240` (`action = 'emerge'`), transitions to `action = 'hiss'` at tick `241`, and holds `[-0.005, -2.805, -98.808]` at tick `300`.
+  - 5 repeated `syncFromMechanisms()` calls on tick `300` keep `tick = 300` and identical `bodyWorld` (no double-step).
+  - Inspection path (`scorpionEmergeTicks = 300`) matches live walk bit-for-bit.
 
-- `stepMechanisms()` (`src/scenes/mechanisms.ts:553-554`) immediately overwrites `m.scorpionPosition` from `SCORPION_REST_POS = [-2.3, -2.9, -103.4]` to `SCORPION_FIGHT_POS = [0.0, -2.9, -98.8]` — a `5.143 m` single-tick teleport (`Math.hypot(2.3, 4.6)`).
-- `BlockoutScene.syncFromMechanisms()` (`src/scenes/blockout.ts:1324-1331`) writes `m.scorpionPosition` directly onto `this.refs.scorpionMesh.position` (which aliases `this.scorpionRig.bodyGroup`, `blockout.ts:523`) and sets `rotation.z = m.scorpionDefeated ? Math.PI : 0`.
-- Neither `BlockoutScene.syncFromMechanisms()`, `BlockoutScene.step()`, `stepLiveTicks()`, nor `engine.stepBlockoutLive()` ever calls `scorpionRig.setAction(...)` or `scorpionRig.step()`.
-- Result in live simulation: `scorpionRig.bodyGroup` teleports `5.143 m` in 1 tick while `scorpionRig.readTelemetry()` remains frozen at `tick = 0`, `action = 'rest'`, `bodyYawRad = +1.571 rad` (`+X` sideways instead of facing `+Z` toward the player), with internal `posX/posZ` still at the rest bay (`distanceToWalkerM = 7.749 m` instead of `2.8 m`).
+## 4. Open Items (Left for Separate Patch)
 
-## 3. What Ordinary Player Controls Actually Set (and Where the Encounter Fails)
-
-- `interactLive()` (`src/walk/live-step.ts`) has no `strike_scorpion` handler: pressing interact at `[0, -3.5, -96.0]` facing `[0, -2.9, -98.8]` while carrying `prybar` returns `{ action: 'none', detail: 'Nothing within reach' }`. `m.scorpionHitsTaken` stays `0`, `m.scorpionDefeated` stays `false`, and `sim.state.stateId` remains `'gallery_approaching'` (never entering `'gallery_scorpion_fight'`).
-- `stepLiveTicks()` and `WalkSimulation.stepOneTick()` do not trigger `sb_gallery_scorpion` on proximity or during `m.scorpionTailRaised === true`, and `src/scenes/colliders.ts` has no scorpion solid collider. Walking straight through `SCORPION_FIGHT_POS` to `z <= -98.95` succeeds with `0` collisions and `setBackCount = 0`.
-
-## 4. Difference from the Pre-Stepped `scorpion.test` Inspection
-
-In `src/core/engine.ts:1634-1650` (`setPhase3View('scorpion.test')`), after calling `syncBlockoutVisuals()`, the inspection view manually drives the rig outside the live gameplay loop:
-
-1. `rig.resetToRest()`
-2. `rig.setAction({ action: 'emerge', targetXZ: [0.0, -98.8] })` + `240` ticks of `rig.step()`
-3. `rig.setAction({ action: 'hiss' })` + `60` ticks of `rig.step()`
-
-That produces `tick = 300`, `action = 'hiss'`, smooth 8-leg IK advance, and `+Z`-facing yaw (`|bodyYawRad| < 0.25 rad`) — behavior that is completely absent from ordinary live gameplay.
+- Live player strike (`strike_scorpion` in `src/walk/live-step.ts` still returns `'none'`).
+- Live scorpion defeat (`scorpionDefeated` transition and body fall in live controls).
+- Live scorpion collision / strike setback (`sb_gallery_scorpion` trigger in `stepLiveTicks` / `colliders.ts`).

@@ -68,6 +68,7 @@ export interface MechanismState {
   /** 16 wall torches (8 left, 8 right), each lit by touch (SP18). */
   galleryTorchesLit: boolean[];
   scorpionEmerged: boolean;
+  scorpionEmergeTicks: number;
   scorpionDefeated: boolean;
   scorpionHitsTaken: number;
   scorpionHitsRequired: number;
@@ -348,6 +349,8 @@ export function findFallingPieceWalkerHits(
 export const SCORPION_TRIGGER_Z = -94.85;
 export const SCORPION_REST_POS: Vec3 = [-2.3, -2.9, -103.4];
 export const SCORPION_FIGHT_POS: Vec3 = [0.0, -2.9, -98.8];
+/** Fixed 60 Hz tick count after emergence when ScorpionRig finishes 'emerge' at SCORPION_FIGHT_POS facing +Z and enters 'hiss'. */
+export const SCORPION_EMERGE_HISS_TICK = 240;
 
 /** Escape room entry Z thresholds going outward (+z direction). */
 export const ESCAPE_ROOM_THRESHOLDS: Record<Exclude<EscapeRoomId, 'burial'>, number> = {
@@ -433,6 +436,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
 
     galleryTorchesLit: new Array(16).fill(false),
     scorpionEmerged: false,
+    scorpionEmergeTicks: 0,
     scorpionDefeated: false,
     scorpionHitsTaken: 0,
     scorpionHitsRequired: hitsRequired,
@@ -551,9 +555,10 @@ export function stepMechanisms(
     (m.galleryTorchesLit[rightPillar7Index] || (walkerPos[2] <= SCORPION_TRIGGER_Z && walkerPos[2] >= -104.5))
   ) {
     m.scorpionEmerged = true;
-    m.scorpionPosition = [...SCORPION_FIGHT_POS];
+    m.scorpionEmergeTicks = 0;
   }
   if (m.scorpionEmerged && !m.scorpionDefeated) {
+    m.scorpionEmergeTicks += 1;
     m.scorpionStrikeCooldownS = Math.max(0, m.scorpionStrikeCooldownS - dtSeconds);
     // Deterministic telegraph: tail lifts periodically before striking
     const cycle = elapsedSeconds % 3.0;
@@ -666,6 +671,7 @@ export function resetKeyRoomAfterCeilingSetBack(m: MechanismState): void {
 /** Reset scorpion after strike set-back (whole again in dark end bay, hits reset; lit torches stay lit). */
 export function resetScorpionAfterSetBack(m: MechanismState): void {
   m.scorpionEmerged = false;
+  m.scorpionEmergeTicks = 0;
   m.scorpionDefeated = false;
   m.scorpionHitsTaken = 0;
   m.scorpionPosition = [...SCORPION_REST_POS];

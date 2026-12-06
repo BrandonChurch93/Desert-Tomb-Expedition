@@ -1,19 +1,26 @@
-// Unseeded camp-to-Area-7 scorpion encounter trigger & mechanism-to-rig failure trace.
+// Area 7 live scorpion emergence proof + 5.143 m single-tick jump negative control.
 // Preserves all existing Area 4/5/6/7 gallery-torch tests untouched and makes ZERO edits
-// to the scorpion rig, route, camera, lights, sound, or settings.
+// to ScorpionRig geometry/rest pose/clearance, gallery layout, route, camera, lights, sound, or settings.
 //
 // Evidence classification:
-// - Source-level deterministic simulation ONLY (NOT browser or visible-pixel proof).
-// - Continues from tick 0 at Area 1 Camp through Area 6 and Area 7's first dark wall torch
-//   (left pillar 2, index 0) using ordinary controls (stepLiveTicks + interactLive +
-//   BlockoutScene.syncFromMechanisms), then advances to the scorpion emergence boundary
-//   (right pillar 7 torch index 13 / SCORPION_TRIGGER_Z = -94.85) and preserves the exact
-//   live mechanism-to-rig failures vs the pre-stepped scorpion.test inspection.
+// - Deterministic source-level simulation ONLY (NOT browser or visible-pixel proof).
+// - Test 1 (Negative Control): reproduces the legacy 5.143 m single-tick bodyGroup jump when
+//   bodyGroup.position is overwritten directly without stepping ScorpionRig (tick=0, action='rest', yaw=+pi/2).
+// - Test 2 (Positive Test): continues the unseeded camp walk from tick 0 through Area 6 and Area 7's
+//   first dark wall torch to right pillar 7, triggers emergence via ordinary controls, proves continuous
+//   advancement (rest -> emerge -> faces +Z aisle -> hiss), zero double-step on repeated sync calls,
+//   bit-for-bit parity with the inspection state transition, and documents strike/defeat/setbacks as open.
 
 import { describe, expect, it } from 'vitest';
 import showcaseConfig from '../../config/showcase.json';
 import { BlockoutScene } from '../scenes/blockout';
-import { SCORPION_FIGHT_POS, SCORPION_REST_POS, SCORPION_TRIGGER_Z } from '../scenes/mechanisms';
+import {
+  SCORPION_EMERGE_HISS_TICK,
+  SCORPION_FIGHT_POS,
+  SCORPION_REST_POS,
+  SCORPION_TRIGGER_Z,
+  createInitialMechanismState,
+} from '../scenes/mechanisms';
 import { bridgeBladeWorldCentre } from '../scenes/colliders';
 import { WalkSimulation } from './simulation';
 import { interactLive, liveNumbers, stepLiveTicks, type LiveMoveInput } from './live-step';
@@ -90,8 +97,33 @@ function waitForBladeClear(
   return false;
 }
 
-describe('Area 7 scorpion encounter trigger & mechanism-to-rig failure trace (simulation only)', () => {
-  it('traces where the scorpion triggers and fails under ordinary controls vs pre-stepped ScorpionRig inspection', () => {
+describe('Area 7 live scorpion emergence (simulation only)', () => {
+  it('negative control: overwriting bodyGroup.position without stepping ScorpionRig causes a 5.143 m single-tick jump and frozen rest pose', () => {
+    const scene = new BlockoutScene(1);
+    try {
+      const rig = scene.scorpionRig;
+      const before = rig.readTelemetry();
+      expect(before.tick).toBe(0);
+      expect(before.action).toBe('rest');
+      expect(before.bodyYawRad).toBeCloseTo(Math.PI * 0.5, 5);
+
+      // Simulate the legacy two-owner overwrite bug (teleporting bodyGroup directly to SCORPION_FIGHT_POS)
+      rig.bodyGroup.position.set(SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[1], SCORPION_FIGHT_POS[2]);
+      const after = rig.readTelemetry();
+      const jumpM = Math.hypot(
+        after.bodyWorld[0] - before.bodyWorld[0],
+        after.bodyWorld[2] - before.bodyWorld[2],
+      );
+      expect(jumpM).toBeCloseTo(Math.hypot(2.3, 4.6), 3); // 5.143 m single-tick jump
+      expect(after.tick).toBe(0);
+      expect(after.action).toBe('rest');
+      expect(after.bodyYawRad).toBeCloseTo(Math.PI * 0.5, 5); // still sideways +X
+    } finally {
+      scene.dispose();
+    }
+  });
+
+  it('positive: unseeded camp walk triggers continuous rest -> emerge -> aisle-facing -> hiss with one clock, no double-step, and inspection parity', () => {
     const sim = new WalkSimulation(1, LIVE.tickHz);
     const scene = new BlockoutScene(1);
     try {
@@ -158,83 +190,94 @@ describe('Area 7 scorpion encounter trigger & mechanism-to-rig failure trace (si
       expect(turnLiveToFace(sim, scene, torch0.x, torch0.z)).toBe(true);
       expect(interactLive(sim, LIVE).action).toBe('light_gallery_torch');
       scene.syncFromMechanisms(sim.state.mechanisms);
-      expect(sim.state.mechanisms.scorpionEmerged).toBe(false);
 
-      // 2. Walk down Area 7 to right pillar 7 (z = -94.85 = SCORPION_TRIGGER_Z), stopping just before z = -94.85
-      const rightPillar7 = GALLERY_TORCHES[13]; // right pillar 7: [+3.4, -1.5, -94.85]
-      expect(rightPillar7.side).toBe('right');
-      expect(rightPillar7.pillarNumber).toBe(7);
-      expect(rightPillar7.z).toBe(SCORPION_TRIGGER_Z);
-
+      // 2. Walk to right pillar 7 (south of SCORPION_TRIGGER_Z) and verify scorpion is still at rest
+      const rightPillar7 = GALLERY_TORCHES[13];
       expect(walkLiveTo(sim, scene, 2.3, SCORPION_TRIGGER_Z + 0.55, 0.15, true)).toBe(true);
-      expect(sim.state.walker.z).toBeGreaterThan(SCORPION_TRIGGER_Z);
       expect(sim.state.mechanisms.scorpionEmerged).toBe(false);
-      expect(sim.state.mechanisms.scorpionPosition).toEqual(SCORPION_REST_POS);
-      const beforePos = scene.scorpionRig.bodyGroup.position.clone();
-      expect([beforePos.x, beforePos.y, beforePos.z]).toEqual(SCORPION_REST_POS);
+      expect(sim.state.mechanisms.scorpionEmergeTicks).toBe(0);
+      const restTel = scene.scorpionRig.readTelemetry();
+      expect(restTel.tick).toBe(0);
+      expect(restTel.action).toBe('rest');
+      expect(restTel.bodyYawRad).toBeCloseTo(Math.PI * 0.5, 5);
 
-      // 3. Light right pillar 7 torch (index 13) with actual carried lit torch -> triggers scorpion on next tick
+      // 3. Light right pillar 7 torch -> triggers emergence on next tick and advances continuously for 300 ticks
       expect(turnLiveToFace(sim, scene, rightPillar7.x, rightPillar7.z)).toBe(true);
-      const litR7 = interactLive(sim, LIVE);
-      expect(litR7.action).toBe('light_gallery_torch');
-      expect(sim.state.mechanisms.galleryTorchesLit[13]).toBe(true);
-      // Emergence hasn't fired yet until stepMechanisms runs on the next tick
-      expect(sim.state.mechanisms.scorpionEmerged).toBe(false);
+      expect(interactLive(sim, LIVE).action).toBe('light_gallery_torch');
 
-      // Single tick after lighting right pillar 7: scorpion emerges via 1-tick 5.143 m TELEPORT JUMP
-      stepLiveTicks(sim, scene.colliders, LIVE, STILL, 1);
-      scene.syncFromMechanisms(sim.state.mechanisms);
-      const emergeTick = sim.state.tick;
-      expect(sim.state.mechanisms.scorpionEmerged).toBe(true);
-      expect(sim.state.mechanisms.scorpionPosition).toEqual(SCORPION_FIGHT_POS);
+      let prevPos = restTel.bodyWorld;
+      let maxSingleTickStepM = 0;
+      let tick240Tel = restTel;
+      for (let i = 1; i <= SCORPION_EMERGE_HISS_TICK + 60; i++) {
+        stepLiveTicks(sim, scene.colliders, LIVE, STILL, 1);
+        scene.syncFromMechanisms(sim.state.mechanisms);
+        const tel = scene.scorpionRig.readTelemetry();
+        expect(tel.tick).toBe(i);
+        expect(sim.state.mechanisms.scorpionEmergeTicks).toBe(i);
+        const stepM = Math.hypot(
+          tel.bodyWorld[0] - prevPos[0],
+          tel.bodyWorld[1] - prevPos[1],
+          tel.bodyWorld[2] - prevPos[2],
+        );
+        if (stepM > maxSingleTickStepM) maxSingleTickStepM = stepM;
+        prevPos = tel.bodyWorld;
 
-      const afterPos = scene.scorpionRig.bodyGroup.position.clone();
-      const singleTickJumpM = beforePos.distanceTo(afterPos);
-      expect(singleTickJumpM).toBeCloseTo(Math.hypot(2.3, 4.6), 4); // 5.143 m in 1 tick (NOT smooth advance)
+        if (i === 1) {
+          expect(tel.action).toBe('emerge');
+          expect(stepM).toBeLessThan(0.05); // continuous start, NOT 5.143 m jump
+        } else if (i === SCORPION_EMERGE_HISS_TICK) {
+          tick240Tel = tel;
+          expect(tel.action).toBe('emerge');
+          expect(Math.hypot(tel.bodyWorld[0] - SCORPION_FIGHT_POS[0], tel.bodyWorld[2] - SCORPION_FIGHT_POS[2])).toBeLessThan(0.05);
+          expect(Math.abs(tel.bodyYawRad)).toBeLessThan(0.25); // facing +Z aisle
+        } else if (i === SCORPION_EMERGE_HISS_TICK + 1) {
+          expect(tel.action).toBe('hiss');
+        }
+      }
 
-      // FAILURE 1: ScorpionRig was NEVER given setAction('emerge') or step(); remains frozen in 'rest' facing +X
-      const liveTel = scene.scorpionRig.readTelemetry();
-      expect(liveTel.tick).toBe(0);
-      expect(liveTel.action).toBe('rest');
-      expect(liveTel.bodyYawRad).toBeCloseTo(Math.PI * 0.5, 5); // still facing +X sideways
-      expect(liveTel.bodyWorld).toEqual(SCORPION_FIGHT_POS); // overwritten externally by syncFromMechanisms
-      // Internal posX/posZ still at rest bay -> distanceToWalkerM reflects rest bay (~7.749 m), not fight pos (2.8 m)
-      expect(liveTel.distanceToWalkerM).toBeCloseTo(Math.hypot(-2.3 - 0, -103.4 - -96.0), 3);
+      const finalLiveTel = scene.scorpionRig.readTelemetry();
+      expect(maxSingleTickStepM).toBeLessThan(0.035);
+      expect(finalLiveTel.tick).toBe(300);
+      expect(finalLiveTel.action).toBe('hiss');
+      expect(Math.abs(finalLiveTel.bodyYawRad)).toBeLessThan(0.25);
 
-      // FAILURE 2: Ordinary interactLive() in front of emerged scorpion with carried prybar cannot fight it
+      // 4. No double-step: repeated syncFromMechanisms on the same simulation tick advances 0 extra ticks
+      for (let extra = 0; extra < 5; extra++) {
+        scene.syncFromMechanisms(sim.state.mechanisms);
+      }
+      const afterRepeatedSync = scene.scorpionRig.readTelemetry();
+      expect(afterRepeatedSync.tick).toBe(300);
+      expect(afterRepeatedSync.action).toBe('hiss');
+      expect(afterRepeatedSync.bodyWorld).toEqual(finalLiveTel.bodyWorld);
+
+      // 5. Inspection parity: same mechanism state transition produces bit-for-bit identical pose
+      const inspectScene = new BlockoutScene(1);
+      try {
+        const inspectMech = createInitialMechanismState(1);
+        inspectMech.scorpionEmerged = true;
+        inspectMech.scorpionEmergeTicks = SCORPION_EMERGE_HISS_TICK + 60;
+        inspectScene.syncFromMechanisms(inspectMech);
+        const inspectTel = inspectScene.scorpionRig.readTelemetry();
+        expect(inspectTel.tick).toBe(finalLiveTel.tick);
+        expect(inspectTel.action).toBe(finalLiveTel.action);
+        expect(inspectTel.bodyWorld).toEqual(finalLiveTel.bodyWorld);
+        expect(inspectTel.bodyYawRad).toBe(finalLiveTel.bodyYawRad);
+      } finally {
+        inspectScene.dispose();
+      }
+
+      // 6. Documented open items (separate patch): strike, defeat, and setbacks remain unimplemented in live controls
       expect(walkLiveTo(sim, scene, 0, -96.0, 0.25, true)).toBe(true);
       expect(turnLiveToFace(sim, scene, SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2])).toBe(true);
-      expect(sim.state.tools.inventory.prybar.location).toBe('rides_at');
-      const fightAttempt = interactLive(sim, LIVE);
-      expect(fightAttempt.action).toBe('none');
-      expect(sim.state.mechanisms.scorpionHitsTaken).toBe(0);
+      expect(interactLive(sim, LIVE).action).toBe('none');
       expect(sim.state.mechanisms.scorpionDefeated).toBe(false);
-      // stateId never transitions to gallery_scorpion_fight under ordinary controls
-      expect(sim.state.stateId).toBe('gallery_approaching');
-
-      // FAILURE 3: Walking directly through SCORPION_FIGHT_POS ([0, -2.9, -98.8]) causes 0 collision & 0 setbacks
-      expect(walkLiveTo(sim, scene, 0, -99.2, 0.25, true)).toBe(true);
-      expect(sim.state.walker.z).toBeLessThanOrEqual(-98.95);
       expect(sim.state.danger.setBackCount).toBe(0);
 
-      // Contrast with pre-stepped inspection (engine.ts:1645-1649): manual setAction + 300 rig.step() ticks
-      const rig = scene.scorpionRig;
-      rig.resetToRest();
-      rig.setAction({ action: 'emerge', targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]] });
-      for (let i = 0; i < 240; i++) rig.step();
-      rig.setAction({ action: 'hiss' });
-      for (let i = 0; i < 60; i++) rig.step();
-      const preSteppedTel = rig.readTelemetry();
-      expect(preSteppedTel.tick).toBe(300);
-      expect(preSteppedTel.action).toBe('hiss');
-      // Facing +Z toward walker (yaw ~ 0 rad) rather than +X (pi/2)
-      expect(Math.abs(preSteppedTel.bodyYawRad)).toBeLessThan(0.25);
-
       console.log(
-        `AREA7_SCORPION_TRACE emergeTick=${emergeTick} singleTickJumpM=${singleTickJumpM.toFixed(3)} ` +
-          `liveRigTick=${liveTel.tick} liveRigAction=${liveTel.action} liveYawRad=${liveTel.bodyYawRad.toFixed(3)} ` +
-          `fightAction=${fightAttempt.action} passThroughZ=${sim.state.walker.z.toFixed(3)} setBacks=${sim.state.danger.setBackCount} ` +
-          `preSteppedTick=${preSteppedTel.tick} preSteppedAction=${preSteppedTel.action} preSteppedYawRad=${preSteppedTel.bodyYawRad.toFixed(3)}`,
+        `AREA7_SCORPION_EMERGE_PROOF maxSingleTickStepM=${maxSingleTickStepM.toFixed(4)} ` +
+          `tick240Pos=[${tick240Tel.bodyWorld.map((n) => n.toFixed(3)).join(',')}] tick240Yaw=${tick240Tel.bodyYawRad.toFixed(3)} ` +
+          `tick300Action=${finalLiveTel.action} tick300Pos=[${finalLiveTel.bodyWorld.map((n) => n.toFixed(3)).join(',')}] ` +
+          `repeatedSyncTick=${afterRepeatedSync.tick}`,
       );
     } finally {
       scene.dispose();
