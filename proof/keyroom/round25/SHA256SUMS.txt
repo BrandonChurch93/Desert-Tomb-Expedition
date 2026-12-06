@@ -37,3 +37,12 @@ a630b311685ac369cb7626443dd4df9bc305816a171ca28661cfa64694029ea5  pairs/near-liv
 c8010522408ee29eb1ae466caa130ce2e64bee9911bc4251501a343ab15d8be5  logs/diff_r25e.json
 6ff14cd0feb7809286a4413c2fa933a907800481493c5323cd8770372561cffc  logs/diff_r25g.json
 69529a30ca452288666bcfbbf6ec9fef7dde3de3a30903b7cf2a863555abe41a  logs/diff_r25f.json
+9543d24ef3eac238eefa0f703a7228caf64ecb7ffa77d0a727d84f92fedd1b50  approach-off-centre-set-camera/x-plus-0.9-original.png
+5fff275be9a25f3404a391cf4717183f7ba34a1f8bc8ac53d7b2a34a061661bb  approach-off-centre-set-camera/x-plus-0.9-material.png
+f8b5067a3c7379a907a69b522d7753a0185eba07bb044ab1892244d98d824da4  approach-off-centre-set-camera/x-minus-0.9-original.png
+72d9a69d1165f4823f0c8e69fc1b14faa657b844f4d9820184fde8c37295ad41  approach-off-centre-set-camera/x-minus-0.9-material.png
+39e208edaf862062dfd93e7d90a1db84dba9602eebfc507a593c5aea08dbef3d  pairs/set-camera-x-plus-0.9-original-material.png
+e57aec3c476b44a05bd99f2d7d014b3eb55e200e7f9deec249ac7cd645c1d1f7  pairs/set-camera-x-minus-0.9-original-material.png
+5a339b14386f3ac48bdab8f96da03487c4f57c9ba38f5aea42a674b3e076ce1c  measured.txt
+a6dff1c1a416ca72ad5ee9950febbadef4ad43df14e62c7d343cf8c044d720e4  logs/run_h.log
+1bfa2d1f41245e405d7b06d6126bb7055f2f4b0e4ad1f317041fd25876493783  logs/diff_r25h.json

@@ -22,3 +22,13 @@ out_back SET CAMERA tick 16718 walker x -1.022 z -73.010: pixels moved over 4 of
 rest LIVE tick 15631 walker x 0.000 z -66.000: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on 0; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None
 leave LIVE tick 16308 walker x -1.188 z -69.062: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on not drawn twice here; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None
 atdoor LIVE tick 16340 walker x -0.538 z -69.302: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on not drawn twice here; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None
+== r25h (SET cameras off the centre line, tick 21963, eye x +0.9 and -0.9, z -72.992, turned to each post)
+ret_far_px SET CAMERA tick 21963 walker x -0.035 z -72.992: pixels moved over 4 of 255: 38990 of 1040400 (3.748 %); twice-drawn original differs on not drawn twice here; moved pixels L 84.0 to 59.9; first solid thing on 610 sampled moved lines: {"escape_hero_doorway_frame": 584, "keyroom_far_wall_gallery_face": 7, "gallery_rolling_floor_dust_2": 19}; box of moved pixels [577, 0, 832, 764]
+   moved pixels in the left half of the picture: 1431, L mean 69.8 to 63.7, brightest tenth 83.6 to 81.4
+   moved pixels in the right half: 37559, L mean 84.6 to 59.7, brightest tenth 87.8 to 82.6
+   moved pixels with a channel at 250 or over: original 0, material 0
+ret_far_nx SET CAMERA tick 21963 walker x -0.035 z -72.992: pixels moved over 4 of 255: 39544 of 1040400 (3.801 %); twice-drawn original differs on not drawn twice here; moved pixels L 82.2 to 68.4; first solid thing on 609 sampled moved lines: {"escape_hero_doorway_frame": 574, "keyroom_far_wall_gallery_face": 8, "gallery_rolling_floor_dust_2": 27}; box of moved pixels [525, 0, 782, 764]
+   moved pixels in the left half of the picture: 38128, L mean 81.8 to 68.9, brightest tenth 98.2 to 72.4
+   moved pixels in the right half: 1416, L mean 92.3 to 56.1, brightest tenth 97.6 to 78.7
+   moved pixels with a channel at 250 or over: original 6464, material 0
+== pixels with a channel at 250 or over, whole frame, original to material: far approach 10043 to 8052; approach 43225 to 37999; set camera at x +0.9: 1853 to 1853; set camera at x -0.9: 27170 to 20706. Outside the moved pixels the counts are equal.

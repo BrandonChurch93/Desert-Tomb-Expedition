@@ -1,0 +1,62 @@
+[
+ {
+  "pose": "ret_far_px",
+  "kind": "set",
+  "movedBox": [
+   577,
+   0,
+   832,
+   764
+  ],
+  "tick": 21963,
+  "walker": [
+   -0.034517672052004664,
+   -72.99153157784063
+  ],
+  "pixels": 1040400,
+  "moved": 38990,
+  "movedPct": 3.748,
+  "noise": "not drawn twice here",
+  "movedL": [
+   84,
+   59.9
+  ],
+  "sampled": 610,
+  "names": {
+   "escape_hero_doorway_frame": 584,
+   "keyroom_far_wall_gallery_face": 7,
+   "gallery_rolling_floor_dust_2": 19
+  },
+  "postLines": 0
+ },
+ {
+  "pose": "ret_far_nx",
+  "kind": "set",
+  "movedBox": [
+   525,
+   0,
+   782,
+   764
+  ],
+  "tick": 21963,
+  "walker": [
+   -0.034517672052004664,
+   -72.99153157784063
+  ],
+  "pixels": 1040400,
+  "moved": 39544,
+  "movedPct": 3.801,
+  "noise": "not drawn twice here",
+  "movedL": [
+   82.2,
+   68.4
+  ],
+  "sampled": 609,
+  "names": {
+   "escape_hero_doorway_frame": 574,
+   "keyroom_far_wall_gallery_face": 8,
+   "gallery_rolling_floor_dust_2": 27
+  },
+  "postLines": 0
+ }
+]
