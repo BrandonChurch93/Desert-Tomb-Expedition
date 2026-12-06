@@ -1,0 +1,27 @@
+# R49B Incremental Proofs Manifest (Heartbeat #2 — 2026-12-06 01:43 AM MST)
+# Base commit: 016fa8c5 | Treatment A (Material/UV only) commit: ffc9c2cf
+# Format: <sha256>  <bytes>  <path>
+4aee1acc088b2a9508b9735ebdce7fa783d489f1e928569a45a4c43ac4314938     1327563  base/f_0000.png
+d5a03c0752de96d69b387069f8b83e5ab2dbeb976ccd72993ffd28cae8e8ee64     1329286  base/f_0023.png
+a9c23f017404524c1b85ee33c869cba7eaa76a3459b715bbe6965b43890f3fb9     1366482  base/f_0047.png
+84ce2f1e8cc0f0c364039b77dfc7c28d81defe8483e0fc853c29f8e72fc1cc40     1440972  base/r49b_base_look.png
+bba5566cbac265edffe3b80469a7cfdc024bbda817d1decb888dbbbd1a4d1e1f     1363270  base/r49b_base_plinth_left_1.png
+294eb2cc2abd71422dc3ccc5918c745bd232483b1aedcce733166c8b7b0e50b5     1318233  base/r49b_base_plinth_right_1.png
+39f8e21ce281fe239bac7ac2db02dc518e580ec82dc30a2a12c69e58562fac0a     1345269  base/r49b_base_plinth_right_2.png
+02bafac5c79a735b59083f8a84145c849fc719f52f31afc186160e6a3c15a3e2     1411412  base/r49b_base_test.png
+e0e00eccbea338207c9547db7b6bd5e5bff8edf83a459f6df39c845eac01633a     1749648  base/r49b_base_traverse.mp4
+cfcfb1acfbd160dce1884fbdc59264a598fcc92e42e8c03d2f6efca149518c79     1938519  comparisons/r49b_cmp_base_vs_treatA_look.png
+6fa22cebbc99ca4a241c9a2709e9d8d22e08bc8c3d6a19e31b3ae98bf5e642e3     1948911  comparisons/r49b_cmp_base_vs_treatA_plinth_left_1.png
+bfc98f977f664ffe7d68b7d73dc9cd6d94c9dfd4b5143a47836d1d96d06ca00e     1916264  comparisons/r49b_cmp_base_vs_treatA_plinth_right_1.png
+ad4b879e1c824ea15a53bc517b0ac88c9689ecba576b84876d8d8ff32ea632ff     1965617  comparisons/r49b_cmp_base_vs_treatA_plinth_right_2.png
+f07ce73460d72cfcb18d4af1f307728edf0929339d98c900823a5503a59ac4a3     1960364  comparisons/r49b_cmp_base_vs_treatA_test.png
+8183ea9dbfea748cca846c5b3cbb9bf5a4b1377927bd3dd0e2c2680cf91254b9     1913997  comparisons/r49b_cmp_base_vs_treatA_traverse_mid.png
+afc06cec5f78ac3a54a47bdfe9f48546dc1c51140e1c8c5d59be5ccf2118ea9c     1322003  treatA/f_0000.png
+1c0ca4c154694e0652c65fef36919e730739ee5864e2991c87b430da2fd677af     1335914  treatA/f_0023.png
+ff1a67f8d0365eddc1fbf07f499dabc604c15ea91fbfaa414a91d7085d1d907d     1360315  treatA/f_0047.png
+35da2bf6c55190363846085c6b19dd44b3c14c8711bc3b067621e3c1e81e5a3f     1437551  treatA/r49b_treatA_look.png
+da8749f9d9a670ab3ba1d0a1449e3d2b2108ab8e01eda7b53db213b12906836d     1357139  treatA/r49b_treatA_plinth_left_1.png
+d01406782b994c151d5140f5b0b53e1ac2a05cfd357fd031429a9a4323297203     1312286  treatA/r49b_treatA_plinth_right_1.png
+7361df28dcd8b468bf7955b0afd97dcf9bc6c9a4927cd018c2c1c65af8362049     1347105  treatA/r49b_treatA_plinth_right_2.png
+91f5e020b2f0cc8bcb69762f9f19a78e44f473f89619d11dd45f787a9162ff20     1404776  treatA/r49b_treatA_test.png
+65da548cd2de31266fd038e7c3519df7c8a8b4987680c8e318ba7d025d64d043     1740403  treatA/r49b_treatA_traverse.mp4
