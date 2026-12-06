@@ -1,0 +1,8 @@
+#!/bin/bash
+# after.sh: once the control's passage has ended: the fitted camera held still, four draws, candidate and whole control (two renders); then the gates, alone.
+cd /home/user/workspace/dte; G=out/work/ground_r5
+until [ -f $G/mark_done ]; do sleep 3; done
+until ! pgrep -f "gprobe5.mjs|probe2.mjs" > /dev/null; do sleep 3; done
+bash $G/step.sh fitseq $G/dist_rc rc fitseq:4 & bash $G/step.sh fitseq $G/dist_rv1 rv1 fitseq:4 & wait
+touch $G/mark_fitseq
+bash $G/gates.sh

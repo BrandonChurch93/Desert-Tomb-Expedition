@@ -1,0 +1,10 @@
+#!/bin/bash
+# gates.sh: round 5's gates on the candidate tree, one after another, nothing else running. Logs with exit codes in gates/.
+cd /home/user/workspace/dte; G=out/work/ground_r5
+git rev-parse HEAD > $G/gates/tree.txt; git status --short >> $G/gates/tree.txt; sha256sum src/world/camp/groundSurface.ts src/world/camp/groundSurface.test.ts >> $G/gates/tree.txt
+npm run typecheck > $G/gates/typecheck.log 2>&1; echo "exit $?" >> $G/gates/typecheck.log
+npx vitest run > $G/gates/vitest.log 2>&1; echo "exit $?" >> $G/gates/vitest.log
+bash $G/build.sh gate > $G/gates/build.log 2>&1; cat $G/build_gate.log >> $G/gates/build.log
+npm run dist-check > $G/gates/dist-check.log 2>&1; echo "exit $?" >> $G/gates/dist-check.log
+echo "$(TZ=America/Boise date +%H:%M:%S) gates: typecheck $(tail -1 $G/gates/typecheck.log), vitest $(tail -1 $G/gates/vitest.log), build $(grep -h 'build exit' $G/gates/build.log | head -1), dist-check $(tail -1 $G/gates/dist-check.log)" >> $G/progress.txt
+touch $G/mark_gates

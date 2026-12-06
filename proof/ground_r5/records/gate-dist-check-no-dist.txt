@@ -1,0 +1,6 @@
+
+> desert-tomb-expedition@0.0.0 dist-check
+> node tools/dist-check.mjs
+
+dist-check: no built site at /home/user/workspace/dte/dist (run npm run build first)
+exit 2

@@ -1,0 +1,21 @@
+# speck5.py <tag>=<record>=<dir>=<prefix> ...: round 5, flicker of two surfaces in one plane shows as specks or stripes
+# of one sand's colour inside the other's. For every moving picture of the court legs (lower 45 % of the picture): the
+# share of picture points that are orange with at least 20 of their 24 neighbours (5x5) pale, plus the share that are
+# pale with at least 20 of 24 neighbours orange. Per build: mean and largest share, and the picture with the most.
+# orange = red > 120 and green < 0.66 red; pale = red > 150, green > 0.70 red, blue < 0.62 red. Nothing is drawn.
+import sys, json, os, numpy as np
+from PIL import Image
+from scipy.ndimage import uniform_filter
+legs=['run_in_z20','run_in_z18','run_in_z11','run_court_z7','run_out_z11','run_out_z18','run_out_z20','run_out_bend','walk_in_z20','walk_in_z18','walk_in_z11','walk_court_z7','walk_out_z11','walk_out_z18','walk_out_z20','walk_out_bend']
+for a in sys.argv[1:]:
+    tag,rec,d,pre=a.split('='); r=json.load(open(rec)); rows=[]
+    for f in r['moving']:
+        if f['leg'] not in legs: continue
+        p=os.path.join(d,'%s_%s.png'%(pre,f['n']))
+        if not os.path.exists(p): continue
+        im=np.asarray(Image.open(p).convert('RGB')).astype(float); im=im[int(im.shape[0]*0.55):]
+        R,G,B=im[...,0],im[...,1],im[...,2]; o=((R>120)&(G<0.66*R)).astype(float); pl=((R>150)&(G>0.70*R)&(B<0.62*R)).astype(float)
+        no=uniform_filter(o,5,mode='nearest')*25-o; npl=uniform_filter(pl,5,mode='nearest')*25-pl
+        s=float(((o>0)&(npl>=19.5)).mean()+((pl>0)&(no>=19.5)).mean()); rows.append((s,f['n'],f['leg'],f['z']))
+    v=np.array([x[0] for x in rows]); w=max(rows)
+    print('%s: %d pictures; specks, share of the lower picture: mean %.6f, largest %.6f (picture %s, leg %s, z %.2f); pictures with any: %d'%(tag,len(rows),v.mean(),w[0],w[1],w[2],w[3],int((v>0).sum())))

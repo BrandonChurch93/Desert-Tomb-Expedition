@@ -1,0 +1,28 @@
+# time5.py <tag>=<record>=<dir>=<prefix> ... : round 5, an orange band or flicker over time in the passage by keys.
+# For every moving picture of the legs that cross the court, in the order travelled: the share of the picture's lower
+# 45 % that is orange (red > 120 and green < 0.66 red) and that is pale sand (red > 150, green > 0.70 red, blue < 0.62 red).
+# Per build: the range, and the largest change of the orange share between one picture and the next within a leg
+# (a flicker shows as changes back and forth; a steady walk changes one way). Nothing is drawn.
+import sys, json, os, numpy as np
+from PIL import Image
+legs=['run_in_z20','run_in_z18','run_in_z11','run_court_z7','run_out_z11','run_out_z18','run_out_z20','run_out_bend','walk_in_z20','walk_in_z18','walk_in_z11','walk_court_z7','walk_out_z11','walk_out_z18','walk_out_z20','walk_out_bend']
+for a in sys.argv[1:]:
+    tag,rec,d,pre=a.split('='); r=json.load(open(rec)); rows=[]
+    for f in r['moving']:
+        if f['leg'] not in legs: continue
+        p=os.path.join(d,'%s_%s.png'%(pre,f['n']))
+        if not os.path.exists(p): continue
+        im=np.asarray(Image.open(p).convert('RGB')).astype(float); im=im[int(im.shape[0]*0.55):]
+        R,Gc,B=im[...,0],im[...,1],im[...,2]
+        rows.append((f['leg'],f['n'],f['z'],((R>120)&(Gc<0.66*R)).mean(),((R>150)&(Gc>0.70*R)&(B<0.62*R)).mean()))
+    print('== %s build %s: %d pictures in the court legs'%(tag,r.get('build'),len(rows)))
+    for way in ('in','out'):
+        for gait in ('run','walk'):
+            sel=[x for x in rows if x[0].startswith(gait+'_'+way) or (way=='in' and x[0]==gait+'_court_z7')]
+            if not sel: continue
+            o=np.array([x[3] for x in sel]); d1=np.diff(o); flips=int(((d1[1:]*d1[:-1])<0).sum()) if len(d1)>1 else 0
+            big=int((np.abs(d1)>0.05).sum()) if len(d1) else 0
+            print('  %s %s: %d pictures, z %.1f to %.1f; orange share of the lower picture %.3f to %.3f (mean %.3f); pale %.3f mean; largest step picture to picture %.3f; steps over 0.05: %d; changes of direction: %d of %d'%(gait,way,len(sel),sel[0][2],sel[-1][2],o.min(),o.max(),o.mean(),np.mean([x[4] for x in sel]),np.abs(d1).max() if len(d1) else 0,big,flips,max(0,len(d1)-1)))
+    with open('/home/user/workspace/dte/out/work/ground_r5/ev/time_%s.txt'%tag,'w') as fo:
+        fo.write('# leg | picture | z | orange share of the lower 45 %% | pale share; build %s\n'%r.get('build'))
+        for x in rows: fo.write('%s | %s | %.2f | %.4f | %.4f\n'%x)

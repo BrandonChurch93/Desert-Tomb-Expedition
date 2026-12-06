@@ -1,0 +1,3 @@
+r4: 171 pictures; specks, share of the lower picture: mean 0.000013, largest 0.000051 (picture 0200, leg walk_out_z11, z 8.32); pictures with any: 102
+candidate: 173 pictures; specks, share of the lower picture: mean 0.000013, largest 0.000077 (picture 0161, leg walk_in_z11, z 15.89); pictures with any: 105
+control_wholeveil: 169 pictures; specks, share of the lower picture: mean 0.000000, largest 0.000017 (picture 0164, leg walk_in_z11, z 14.80); pictures with any: 11

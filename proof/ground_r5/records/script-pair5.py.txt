@@ -1,0 +1,35 @@
+# pair5.py <name> <record a> <dir a> <prefix a> <record b> <dir b> <prefix b> [<record c> <dir c> <prefix c>]
+# The passage by keys in two or three builds, joined side by side for a clip, unmarked. For each recorded moment of
+# build a in the legs that cross the court (running and walking, in and out, in the order travelled), each other build's
+# moment of the same leg nearest in place is put beside it (ticks differ a little run to run). 960x540 each, thin black gap.
+# Writes tmp/pairs_<name>/<part>_%04d.png and ev/passage_pairs_<name>.txt. Nothing is drawn on a picture.
+import json, sys, os
+from PIL import Image
+G='/home/user/workspace/dte/out/work/ground_r5/'
+name=sys.argv[1]; trip=[sys.argv[i:i+3] for i in range(2,len(sys.argv),3)]
+recs=[json.load(open(t[0])) for t in trip]
+want={'in':['run_in_z20','run_in_z18','run_in_z11','run_court_z7','walk_in_z20','walk_in_z18','walk_in_z11','walk_court_z7'],'out':['run_out_z11','run_out_z18','run_out_z20','run_out_bend','walk_out_z11','walk_out_z18','walk_out_z20','walk_out_bend']}
+os.makedirs(G+'tmp/pairs_'+name,exist_ok=True); rows=[]; worst=0
+for part,ls in want.items():
+    k=0
+    for f in recs[0]['moving']:
+        if f['leg'] not in ls: continue
+        pics=[os.path.join(trip[0][1],'%s_%s.png'%(trip[0][2],f['n']))]; note=['%s %.2f'%(f['n'],f['z'])]; ok=True
+        for r,t in zip(recs[1:],trip[1:]):
+            cand=[g for g in r['moving'] if g['leg']==f['leg']]
+            if not cand: ok=False; break
+            g=min(cand,key=lambda g:(g['z']-f['z'])**2+(g.get('x',0)-f.get('x',0))**2)
+            pics.append(os.path.join(t[1],'%s_%s.png'%(t[2],g['n']))); note.append('%s %.2f'%(g['n'],g['z'])); worst=max(worst,abs(g['z']-f['z']))
+        if not ok or not all(os.path.exists(p) for p in pics): continue
+        if os.environ.get('LISTS'):  # no joined pictures on disk: one list of pictures per build, joined by the film tool
+            for i,pp in enumerate(pics): open(G+'tmp/pairs_%s/list_%d.txt'%(name,i),'a').write("file '%s'\n"%os.path.abspath(pp))
+        else:
+            ims=[Image.open(p).convert('RGB') for p in pics]; w=ims[0].width; o=Image.new('RGB',(w*len(ims)+6*(len(ims)-1),ims[0].height))
+            for i,im in enumerate(ims): o.paste(im,(i*(w+6),0))
+            o.save(G+'tmp/pairs_%s/%s_%04d.png'%(name,part,k))
+        rows.append('%s | %04d | %s | %s'%(part,k,f['leg'],' | '.join(note))); k+=1
+    print(part,k,'joined pictures')
+with open(G+'ev/passage_pairs_%s.txt'%name,'w') as f:
+    f.write('# part | number | leg | per build, left to right: picture number and z there\n# builds: %s\n'%' ; '.join('%s (%s)'%(t[2],r.get('build')) for r,t in zip(recs,trip)))
+    f.write('\n'.join(rows)+'\n')
+print('largest z gap within a joined picture: %.2f m'%worst)

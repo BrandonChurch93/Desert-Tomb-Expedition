@@ -1,0 +1,43 @@
+# band.py <tag>=<record> ... : round 5. For each view and each build: the court slab's top between the drift's streaks
+# (first surface met is the front floor or the sheet on it, lower than 0.25 m over the floor, z 7 to 18), the drift
+# (first surface met is the front's drift, same z), and the floor past the drift's end (z 18 to 22): picture points on
+# the 136x77 ray net, mean colour there (5x5 pixels each), the share that is orange (red > 120, green < 0.66 red), and
+# the distance between the floor's and the drift's mean colours (root of summed squares, 0 to 441). Nothing is drawn.
+import sys, json, numpy as np
+from PIL import Image
+G='/home/user/workspace/dte/out/work/ground_r5/'
+tags=[a.split('=') for a in sys.argv[1:]]
+recs={t:json.load(open(r)) for t,r in tags}
+order=[v['name'] for v in recs[tags[0][0]]['views']]
+def stats(tag,name):
+    d=recs[tag]; v=[x for x in d['views'] if x['name']==name]
+    if not v: return None
+    v=v[0]; names=d['names']
+    im=np.asarray(Image.open(G+'frames/%s_own_%s.png'%(tag,name)).convert('RGB')).astype(float); H,W=im.shape[:2]; nx,ny,m=v['net']
+    g={'between':[], 'drift':[], 'past':[]}
+    for i,j,mi,dist,hy,hx,hz in v['rays']:
+        if mi<0 or hy is None or hy>-0.95: 
+            if mi<0 or names[mi]!='front_sand_drifts_hero': continue
+        nm=names[mi]
+        px=min(W-3,max(2,int((1+(-m+2*m*i/(nx-1)))/2*W))); py=min(H-3,max(2,int((1-(-m+2*m*j/(ny-1)))/2*H)))
+        c=im[py-2:py+3,px-2:px+3].reshape(-1,3).mean(0)
+        if nm=='front_sand_drifts_hero' and 7<=hz<=18: g['drift'].append(c)
+        elif nm in ('front_canyon_court_ground','camp_sand_court_veil') and abs(hx)<=3.5:
+            if 7<=hz<18: g['between'].append(c)
+            elif 18<=hz<=22: g['past'].append(c)
+    out={}
+    for k,a in g.items():
+        a=np.array(a) if a else np.zeros((0,3))
+        out[k]=(len(a), a.mean(0) if len(a) else None, float(((a[:,0]>120)&(a[:,1]<0.66*a[:,0])).mean()) if len(a) else None)
+    return out,d.get('build')
+print('builds: '+', '.join('%s = %s'%(t,recs[t].get('build')) for t,_ in tags)+'\n')
+for name in order:
+    print('## %s'%name)
+    print('| build | floor between the drifts: points | mean colour | orange share | drift: points | mean colour | floor to drift colour distance | floor past the drift (z 18-22): points | mean colour | orange share |\n|---|---|---|---|---|---|---|---|---|---|')
+    for t,_ in tags:
+        r=stats(t,name)
+        if not r: continue
+        o,_b=r; f=lambda c: '-' if c is None else str(np.round(c).astype(int).tolist()); pc=lambda x: '-' if x is None else '%.0f %%'%(100*x)
+        dist='-' if o['between'][1] is None or o['drift'][1] is None else '%.0f'%float(np.linalg.norm(o['between'][1]-o['drift'][1]))
+        print('| %s | %d | %s | %s | %d | %s | %s | %d | %s | %s |'%(t,o['between'][0],f(o['between'][1]),pc(o['between'][2]),o['drift'][0],f(o['drift'][1]),dist,o['past'][0],f(o['past'][1]),pc(o['past'][2])))
+    print()

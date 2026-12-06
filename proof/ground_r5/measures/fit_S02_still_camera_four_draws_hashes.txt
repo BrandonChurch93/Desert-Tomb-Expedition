@@ -1,0 +1,11 @@
+# the fitted S02 camera held still, four draws one after another in front.test's own light; sha256, bytes, file
+4528b8afb01777788249e5fd6c14b5b57a7f92504c011d2b572cc0ea7f15ce56  936422  rc_fitseq_0.png
+4528b8afb01777788249e5fd6c14b5b57a7f92504c011d2b572cc0ea7f15ce56  936422  rc_fitseq_1.png
+4528b8afb01777788249e5fd6c14b5b57a7f92504c011d2b572cc0ea7f15ce56  936422  rc_fitseq_2.png
+4528b8afb01777788249e5fd6c14b5b57a7f92504c011d2b572cc0ea7f15ce56  936422  rc_fitseq_3.png
+27fe8c5a4952db8cbfc0f0f33de6f0fa1e5ef32b5ab316db3809be68b7851448  944446  rv1_fitseq_0.png
+27fe8c5a4952db8cbfc0f0f33de6f0fa1e5ef32b5ab316db3809be68b7851448  944446  rv1_fitseq_1.png
+27fe8c5a4952db8cbfc0f0f33de6f0fa1e5ef32b5ab316db3809be68b7851448  944446  rv1_fitseq_2.png
+27fe8c5a4952db8cbfc0f0f33de6f0fa1e5ef32b5ab316db3809be68b7851448  944446  rv1_fitseq_3.png
+# rc = candidate build 57d1f4d48d94; rv1 = control, whole sheet, build 0dc3c19c2173
+# the 17-draw list's fitted picture: r4 4528b8af...ce56, candidate 4528b8af...ce56, whole control 27fe8c5a...1448

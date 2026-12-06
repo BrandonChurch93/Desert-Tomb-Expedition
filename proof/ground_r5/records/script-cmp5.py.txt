@@ -1,0 +1,45 @@
+# cmp5.py (round 5) <own record a> <tag a> <own record b> <tag b> [<record a2> ...]: the same views of two builds, whole picture, no marks.
+# For each view both records hold: bytes and sha256 of each picture, how many picture points differ (any channel by more
+# than 2) and the box they lie in, the whole picture's orange share (every pixel; orange = red > 120 and green < 0.66 red),
+# and, from the ray net, the ground's orange by owner (ground = first hit lower than 0.25 m over the floor).
+import json, sys, hashlib, os, collections, numpy as np
+from PIL import Image
+G='/home/user/workspace/dte/out/work/ground_r5/'
+def load(recs):
+    views={}
+    for r in recs:
+        d=json.load(open(r))
+        for v in d['views']: views[v['name']]=(v,d['names'],d.get('build'))
+    return views
+args=sys.argv[1:]; ta=args[1]; tb=args[3]
+VEIL=True  # round 5: the sheet lies exactly on the front floor's top, so a ray meets either at the same distance; the two are counted as one surface
+A=load([args[0]]+[x for x in args[4:] if '_'+ta+'_' in x]); B=load([args[2]]+[x for x in args[4:] if '_'+tb+'_' in x])
+def orange(im): return (im[...,0]>120)&(im[...,1]<0.66*im[...,0])
+def owners(v,names,im):
+    H,W=im.shape[:2]; nx,ny,m=v['net']; by=collections.Counter(); tot=0
+    for i,j,mi,d,hy,hx,hz in v['rays']:
+        px=min(W-3,max(2,int((1+(-m+2*m*i/(nx-1)))/2*W))); py=min(H-3,max(2,int((1-(-m+2*m*j/(ny-1)))/2*H)))
+        c=im[py-2:py+3,px-2:px+3].reshape(-1,3).mean(0)
+        if mi<0 or hy>-1.2+0.25 or not (c[0]>120 and c[1]<0.66*c[0]): continue
+        nm=names[mi]; nm='front_canyon_court_ground (with the sheet on it, round 5)' if nm in ('camp_sand_court_veil','front_canyon_court_ground') and VEIL else nm
+        by[nm]+=1; tot+=1
+    return by,tot,len(v['rays'])
+for name in A:
+    if name not in B: continue
+    pa=G+'frames/%s_own_%s.png'%(ta,name); pb=G+'frames/%s_own_%s.png'%(tb,name)
+    ba=open(pa,'rb').read(); bb=open(pb,'rb').read()
+    ia=np.asarray(Image.open(pa).convert('RGB')).astype(float); ib=np.asarray(Image.open(pb).convert('RGB')).astype(float)
+    H,W=ia.shape[:2]; diff=(np.abs(ia-ib).max(2)>2)
+    print('## %s  (eye %s; builds %s, %s)'%(name,A[name][0]['eye'],A[name][2],B[name][2]))
+    print('- %s: %d bytes, sha256 %s'%(os.path.basename(pa),len(ba),hashlib.sha256(ba).hexdigest()))
+    print('- %s: %d bytes, sha256 %s'%(os.path.basename(pb),len(bb),hashlib.sha256(bb).hexdigest()))
+    if ba==bb: print('- the same file, byte for byte')
+    elif not diff.any(): print('- not the same bytes; no picture point differs by more than 2 of 255')
+    else:
+        ys,xs=np.nonzero(diff); print('- picture points that differ: %d of %d (%.2f %% of the picture), within x %d..%d, y %d..%d of %dx%d; there, mean colour %s -> %s'%(diff.sum(),H*W,100*diff.mean(),xs.min(),xs.max(),ys.min(),ys.max(),W,H,np.round(ia[diff].mean(0)).astype(int).tolist(),np.round(ib[diff].mean(0)).astype(int).tolist()))
+    oa=orange(ia); ob=orange(ib); lo=slice(int(H*0.5),H)
+    print('- orange, every pixel: whole picture %.2f %% -> %.2f %%; lower half %.2f %% -> %.2f %%'%(100*oa.mean(),100*ob.mean(),100*oa[lo].mean(),100*ob[lo].mean()))
+    wa,ta_,n=owners(A[name][0],A[name][1],ia); wb,tb_,_=owners(B[name][0],B[name][1],ib)
+    print('- the ground\'s orange on the ray net: %d -> %d points of %d'%(ta_,tb_,n))
+    for k in sorted(set(wa)|set(wb),key=lambda k:-wa[k]): print('  - %s: %d -> %d'%(k,wa[k],wb[k]))
+    print()

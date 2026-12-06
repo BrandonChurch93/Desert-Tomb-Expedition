@@ -1,0 +1,16 @@
+# cover5.py <record a> <tag a> <record b> <tag b>: round 3's coverage at the stations (run 10 to 33, both ways, and the feet views):
+# rays that meet nothing below the horizon, rays that land under the floor, rays that start inside the cliffs. Per build
+# the totals and every view where the two builds differ. Nothing is drawn.
+import json, sys
+a=json.load(open(sys.argv[1])); b=json.load(open(sys.argv[3])); ta,tb=sys.argv[2],sys.argv[4]
+va={v['name']:v for v in a['views']}; vb={v['name']:v for v in b['views']}
+print('builds: %s = %s, %s = %s; views %d and %d'%(ta,a.get('build'),tb,b.get('build'),len(va),len(vb)))
+for t,v in ((ta,va),(tb,vb)):
+    print('%s: rays %d; nothing %d; under %d; within %d; sky %d'%(t,sum(x['rays'] for x in v.values()),sum(x['nothing'] for x in v.values()),sum(x['under'] for x in v.values()),sum(x['within'] for x in v.values()),sum(x['sky'] for x in v.values())))
+d=0
+for n in va:
+    if n not in vb: print('only in',ta,n); continue
+    x,y=va[n],vb[n]
+    if (x['nothing'],x['under'],x['within'],x['sky'])!=(y['nothing'],y['under'],y['within'],y['sky']) or x['firsts']!=y['firsts']:
+        d+=1; print('differs: %s: nothing %d -> %d, under %d -> %d, within %d -> %d; first meshes %s -> %s'%(n,x['nothing'],y['nothing'],x['under'],y['under'],x['within'],y['within'],{k:(x['firsts'].get(k,0),y['firsts'].get(k,0)) for k in set(x['firsts'])|set(y['firsts']) if x['firsts'].get(k,0)!=y['firsts'].get(k,0)},''))
+print('views that differ in any count or first mesh: %d of %d'%(d,len(va)))

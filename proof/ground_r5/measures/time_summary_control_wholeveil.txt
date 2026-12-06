@@ -1,0 +1,5 @@
+== control_wholeveil build None: 169 pictures in the court legs
+  run in: 29 pictures, z 22.1 to 7.6; orange share of the lower picture 0.000 to 0.302 (mean 0.146); pale 0.694 mean; largest step picture to picture 0.037; steps over 0.05: 0; changes of direction: 7 of 27
+  walk in: 56 pictures, z 21.8 to 7.4; orange share of the lower picture 0.000 to 0.284 (mean 0.143); pale 0.697 mean; largest step picture to picture 0.026; steps over 0.05: 0; changes of direction: 7 of 54
+  run out: 28 pictures, z 7.1 to 21.3; orange share of the lower picture 0.165 to 0.702 (mean 0.477); pale 0.185 mean; largest step picture to picture 0.100; steps over 0.05: 7; changes of direction: 5 of 26
+  walk out: 56 pictures, z 7.2 to 21.8; orange share of the lower picture 0.161 to 0.701 (mean 0.483); pale 0.175 mean; largest step picture to picture 0.050; steps over 0.05: 0; changes of direction: 5 of 54

@@ -1,0 +1,6 @@
+#!/bin/bash
+# step.sh <name> <dist> <tag> <parts>: one probe of round 5 with its own log and record, and a line in the progress file
+cd /home/user/workspace/dte; G=out/work/ground_r5
+name=$1; dist=$2; tag=$3; parts=$4
+OUT_NAME=$name node $G/gprobe5.mjs $dist $tag $parts > $G/g_${tag}_$name.log 2>&1; echo "exit $?" >> $G/g_${tag}_$name.log
+echo "$(TZ=America/Boise date +%H:%M:%S) $tag $name $(tail -1 $G/g_${tag}_$name.log)" >> $G/progress.txt
