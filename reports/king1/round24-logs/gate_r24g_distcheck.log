@@ -1,0 +1,21 @@
+
+> desert-tomb-expedition@0.0.0 dist-check
+> node tools/dist-check.mjs
+
+dist-check: read 378 files of dist/ (97 text, 281 binary, 396890232 bytes)
+forbidden strings (perplexity.ai, liftedWords, capWords, approvedWords, e3024a60, api.elevenlabs.io): none found
+addresses whose host is not allowed: none
+addresses whose host is allowed: 1614, on 9 hosts, each written by a shipped package:
+  [${}] (1; name; zod): its IPv6 check builds http://[<the text>] and hands it to new URL() to see if it parses; never requested
+  api.dicebear.com (1; named, never fetched; the headset SDK's panel kit): the default picture of its avatar part; the test scene makes no panel (spatialUI: false)
+  cdn.jsdelivr.net (1; named, never fetched; the headset SDK's controller input): the default place for the models of the controllers; asked for only when a headset session shows them, and the test scene makes its world with xr: false
+  iwsdk.dev (2; name; the headset SDK (@iwsdk/core)): the "$id" of its scene schema, and the page a deprecation warning points to; neither is loaded
+  iwsdk.local (2; name; the headset SDK (@iwsdk/core)): a made-up base given to new URL() to read a path when there is no page address; never requested
+  jcgt.org (1; name; three): a note inside a shader, naming the paper its GGX sampling comes from
+  json-schema.org (4; name; zod and the headset SDK): the "$schema" name of a JSON schema draft; a name, not a file
+  unpkg.com (1; named, never fetched; the headset SDK's model loader): the default place for its Draco and KTX2 decoders; the gallery's model files go through three's own loader and need no decoder (tools/network-hosts.test.mjs; MEASURED by tools/network-hosts.mjs: 0 requests leave the site)
+  www.w3.org (1601; name; three and the headset SDK): the names of the XHTML, SVG and XLink namespaces given to createElementNS; a name, not a file
+the build record that ships (build-record.json) names the machine that built it: no
+shipped third-party notices (THIRD-PARTY-NOTICES.txt): present and valid (82039 bytes)
+dist-check: PASS
+exit 0
