@@ -1,0 +1,146 @@
+{
+  "branch": "origin/main",
+  "autopilot": {
+    "unlock": {
+      "file": "orig_unlock_t20450.png",
+      "tick": 20450,
+      "areaId": "8",
+      "eyePos": [
+        0,
+        -1.35,
+        -108.438
+      ],
+      "yawDeg": 0,
+      "pitchDeg": -5.73,
+      "lidOpen": 0,
+      "maskLifted": false,
+      "sightline": {
+        "status": "lid_hiding_mask",
+        "maskInFrustum": true,
+        "offAxisDeg": 16.52,
+        "lidBlocksCenter": true
+      }
+    },
+    "moving_lid": {
+      "file": "orig_moving_lid_t20752.png",
+      "tick": 20752,
+      "areaId": "8",
+      "eyePos": [
+        -1.312,
+        -1.35,
+        -110.25
+      ],
+      "yawDeg": 35.91,
+      "pitchDeg": -5.73,
+      "lidOpen": 0.4517,
+      "maskLifted": false,
+      "sightline": {
+        "status": "camera_facing_stone",
+        "maskInFrustum": false,
+        "offAxisDeg": 87.01,
+        "lidBlocksCenter": true
+      }
+    },
+    "first_resolve": {
+      "file": "orig_first_resolve_t20800.png",
+      "tick": 20800,
+      "areaId": "8",
+      "eyePos": [
+        -1.312,
+        -1.35,
+        -110.25
+      ],
+      "yawDeg": 35.91,
+      "pitchDeg": -5.73,
+      "lidOpen": 0.585,
+      "maskLifted": false,
+      "sightline": {
+        "status": "camera_facing_stone",
+        "maskInFrustum": false,
+        "offAxisDeg": 87.01,
+        "lidBlocksCenter": true
+      }
+    },
+    "first_unobstructed": {
+      "file": "orig_first_unobstructed_t20900.png",
+      "tick": 20900,
+      "areaId": "8",
+      "eyePos": [
+        -1.312,
+        -1.35,
+        -110.25
+      ],
+      "yawDeg": 35.91,
+      "pitchDeg": -5.73,
+      "lidOpen": 0.8628,
+      "maskLifted": false,
+      "sightline": {
+        "status": "camera_facing_stone",
+        "maskInFrustum": false,
+        "offAxisDeg": 87.01,
+        "lidBlocksCenter": false
+      }
+    },
+    "grab_lid_open": {
+      "file": "orig_grab_lid_open_t20956.png",
+      "tick": 20956,
+      "areaId": "8",
+      "eyePos": [
+        -1.312,
+        -1.35,
+        -110.293
+      ],
+      "yawDeg": 0,
+      "pitchDeg": -5.73,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "sightline": {
+        "status": "camera_facing_stone",
+        "maskInFrustum": false,
+        "offAxisDeg": 58.99,
+        "lidBlocksCenter": false
+      }
+    },
+    "grab_approach": {
+      "file": "orig_grab_approach_t20972.png",
+      "tick": 20972,
+      "areaId": "8",
+      "eyePos": [
+        -1.312,
+        -1.35,
+        -110.64
+      ],
+      "yawDeg": 0,
+      "pitchDeg": -5.73,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "sightline": {
+        "status": "camera_facing_stone",
+        "maskInFrustum": false,
+        "offAxisDeg": 68.73,
+        "lidBlocksCenter": false
+      }
+    },
+    "lift": {
+      "file": "orig_lift_t20996.png",
+      "tick": 20996,
+      "areaId": "9",
+      "eyePos": [
+        -1.312,
+        -1.35,
+        -111.125
+      ],
+      "yawDeg": 0,
+      "pitchDeg": -5.73,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "sightline": {
+        "status": "mask_lifted",
+        "maskInFrustum": false,
+        "offAxisDeg": 0,
+        "lidBlocksCenter": false
+      }
+    }
+  },
+  "s11End": "orig_s11_end.png"
+}
