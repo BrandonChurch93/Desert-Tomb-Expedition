@@ -178,6 +178,18 @@ describe('src/world/treasury (Phase 4 · Area 4a Side Treasury)', () => {
     expect(lidPivot.rotation.z).toBeCloseTo((-100 * Math.PI) / 180, 5);
     expect(dustVeil.visible).toBe(false);
 
+    // SP8 scorpion jewel taken state hides both gold body and lapis inlay cleanly
+    const jewelGold = unit.group.getObjectByName('treasury_gold_scorpion_jewel')!;
+    const jewelLapis = unit.group.getObjectByName('treasury_gold_scorpion_jewel_lapis')!;
+    expect(jewelGold.visible).toBe(true);
+    expect(jewelLapis.visible).toBe(true);
+    unit.setJewelTaken(true);
+    expect(jewelGold.visible).toBe(false);
+    expect(jewelLapis.visible).toBe(false);
+    unit.setJewelTaken(false);
+    expect(jewelGold.visible).toBe(true);
+    expect(jewelLapis.visible).toBe(true);
+
     unit.dispose();
   });
 });

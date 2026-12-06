@@ -56,6 +56,7 @@ export interface TreasuryUnitResult {
   readonly getBudgetStats: () => TreasuryBudgetStats;
   readonly setSconceLit: (lit: boolean) => void;
   readonly setChestOpen: (openProgress: number) => void;
+  readonly setJewelTaken: (taken: boolean) => void;
   readonly setWallBrushed: (brushed: boolean) => void;
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
   readonly blenderReady: Promise<boolean>;
@@ -247,6 +248,11 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     built.heroChestLidPivot.rotation.z = -clamped * 100 * DEG2RAD;
   };
 
+  const setJewelTaken = (taken: boolean): void => {
+    built.jewelGoldMesh.visible = !taken;
+    built.jewelLapisMesh.visible = !taken;
+  };
+
   const setWallBrushed = (brushed: boolean): void => {
     built.wallDustVeilMesh.visible = !brushed;
   };
@@ -278,6 +284,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     getBudgetStats: () => ({ ...budgetStats }),
     setSconceLit,
     setChestOpen,
+    setJewelTaken,
     setWallBrushed,
     blenderReady,
     getBlenderAsset: () => blenderAsset,

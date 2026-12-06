@@ -150,6 +150,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['treasury_bronze_artifacts', 'treasury.gold-bowls-and-vessels'],
   ['treasury_lapis_inlays', 'treasury.gold-bowls-and-vessels'],
   ['treasury_gold_scorpion_jewel', 'hands.in-the-hand-gold-scorpion-jewel'],
+  ['treasury_gold_scorpion_jewel_lapis', 'hands.in-the-hand-gold-scorpion-jewel'],
   ['treasury_sand_drifts', 'front.sand-drifts-heaps-and-cones'],
   ['treasury_scarabs', 'treasury.scarabs'],
   ['treasury_small_scorpions', 'treasury.small-scorpions'],
