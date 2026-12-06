@@ -1,36 +1,40 @@
 Decision needed: None
 The build keeps running.
 
-Status 172 · Dec 6, 2026 · Phase 3: graphics refinement. At 7:38:43 AM MT, **3.03 measured hours remained until your 36-hour graphics review**. You can extend that checkpoint; it is not a completion deadline. I missed the 7:23 AM MT report while recovering the original pictures and making room to deliver them.
+Status 173 · Dec 6, 2026 · Phase 3: graphics refinement. The bridge now has fine cracks in the limestone paving instead of long scratches. At the 9:45:17 AM MT reading, **3.03 measured hours remained until your graphics review**, not until project completion. I missed the 10:15 AM MT update while recovering disk space for delivery.
 
-What landed:
-- MEASURED: Nothing new was installed by the cutoff. Afterward, I fitted a half-disc below the bridge blade’s top edge to remove the bump.
-- The ribs, bronze finish and chains are unchanged. The fix is in the build source, not the private playable copy.
+## What landed
 
-Attached:
-- Blade Bridge — Reference and Reshaped Hub (3715): compare the upper edge first. Watch Reshaped Hub, Outward Crossing (3716) and Return Crossing (3717) against the original crossings (3718–3719). The bronze still looks brighter and flatter than the reference.
-- Gallery — Standing View, Film Control (3703), Standing View, Playable Trial (3704) and Walking Past the Statues and Looking Back (3705). Passing the First Right Base (3706) shows the angular sand edge; Doorway on the Look Back (3707) shows the glare. Rejected Detail Reduction at Entry (3708) shows a torn torchlit figure.
-- Burial — Original Mask Discovery, Revised Gaze at the Mask and Revised Timing of the Mask Reveal (3732–3734) compare the film takes. Free Turn and Short Walk (3738) shows stills from a 0.95 m walk away from an open sarcophagus. It starts inside the room; it does not prove the route from camp.
-- Preview 03 — Unified Nine-Area World Walk is the latest full preview and predates the fix. Look Pick, Gallery of Kings Reference, Blade Bridge Reference, Burial Chamber Reference and King Sheet DS K1 are separate targets, not build pictures.
+- I selected the fine cracks because they read as worn stone at walking height. From farther away, the original and selected paving look similar.
+- Only the paving changed in the build source. The blade, ledges and collision stayed the same; the private playable version has not been updated.
+- MEASURED: TypeScript passed. The test runner ran out of disk space before collecting any tests, so there is no regression-test result.
 
-Phases remaining:
+## Attached
+
+- **Bridge paving:** Compare Original Paving (3741), Rejected Scratched Paving (3742) and Selected Paving (3743). First Blade with Original and Selected Paving (3744–3745) and Paused Run (3746) show where both attempts stopped. Midspan with Original and Selected Paving (3747–3748) began separately; neither proves a crossing.
+- **Gallery:** Standing View of the Trial Bases (3749) shows the aisle. Passing the First Right Base (3750) shows the angular edge where stone meets sand. This trial was not installed.
+- **Burial:** Sand Setback on the Walk from Camp (3751) shows the failed return after the lid opened. Return to the Gallery from a Seeded Start (3752) is an 18.53-second clip on modified code: it starts in the adjoining gallery and returns there. It does not prove a round trip from camp.
+
+## Phases remaining
 
 | Phase | Work remaining | What you receive |
 | --- | --- | --- |
-| 3 · Look sample | Refine the gallery, statues, hands and scorpion at walking height. | Reference comparisons, a gallery clip and a human-motion clip for visual review. |
-| 4 · Rooms and props | Refine the other rooms and test their entrances and returns. | Each scene shown beside its reference. |
-| 5 · Sound | Stopped unless you reopen it; graphics work continues. | Sound samples and a credit count if work resumes. |
-| 6 · Full walk | Check the complete expedition in play and on film. | A full preview and private playable walk for review. |
+| 3 · Look sample | Refine the gallery, statues, hands and scorpion at walking height. | Reference comparisons, a gallery clip and a human-motion clip for review. |
+| 4 · Rooms and props | Refine the remaining rooms, then check entrances and returns. | Each scene beside its reference. |
+| 5 · Sound | Paused unless you reopen it; graphics work continues. | Sound samples and a credit count if resumed. |
+| 6 · Full walk | Check the expedition from camp through escape, in play and on film. | A full preview and a private playable walk for review. |
 | 7 · Delivery | Confirm the render host with you before the final render. | Both 4K cuts, with and without the prompt, plus the portfolio package and live experience. |
 
-Open items:
-- Check the first king’s grip on both rods, visible hands and tools in play, scorpion claws on sloping sand and the burial approach from camp.
-- Refine gallery dust and sand, treasury linen, canyon ground and the key-room return. The statues remain unapproved. Final completion ETA: UNKNOWN.
+## Open items
+
+- Prove a continuous bridge crossing and a return from burial after starting at camp. What stopped the burial return is UNKNOWN.
+- Check the first king’s grip, carried hands and tools in play, and scorpion claws on sloping sand. The statues remain unapproved.
+- Refine the gallery sand and dust, treasury linen, canyon ground and key-room return. Final completion ETA: UNKNOWN.
 
 Quality: project score UNKNOWN; lowest-scoring scene UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon. The gallery is staging in code; it, the hands and the scorpion still use stand-ins. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 32.97 of 36 used at the cutoff; 3.03 remained. This interval added 44.8 minutes. Measured build time: Phase 0, 3.47 hours; Phase 2, 1.07; Phase 3, 67.13.
+Quality hours: MEASURED 32.97 of 36 used. The clock excluded a 127-minute gap and added no time. Measured build hours: Phase 0, 3.47; Phase 2, 1.07; Phase 3, 67.13.
 
-Renders / ElevenLabs credits: stills and short motion trials only; no new full render or deployment. Last recorded spend: 2,085 of 3,000 credits, zero since your stop. No audio prompts or settings changed.
+Renders / ElevenLabs credits: no new full render or deployment. Last recorded spend: 2,085 of 3,000 credits, zero since your stop. No audio prompts or settings changed.
 
 Links: [Build record and picture guide](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review page — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
