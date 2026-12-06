@@ -1,0 +1,4 @@
+# ground round 5: every file of this round on agent/front-quality-r1-proof: sha256, bytes, path
+3ad8192ac1ddcb1960ec2ad8a2a18ce020ef0a4ce1e230b1f3dba37fdb26c651     407623  proof/ground_r5/first_look/run10_out_r5_full_build64a501a0.png
+f08ae103188ecc9e18ab6eb56ac8af2348f6baead56c86f2c886fcdabbd7f3cd     394142  proof/ground_r5/first_look/run14_out_r5_full_build64a501a0.png
+e02edd325630b69bb9a21b2b21a2f2a2c04832b4203717ea92ea28f6854d7245       2252  proof/ground_r5/records/brief-ground_r5-01.md.txt
