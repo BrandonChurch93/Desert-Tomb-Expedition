@@ -105,8 +105,11 @@ export const KEYROOM_LOOK = {
    * Look round 11 (the lead: a pale cross-shaped peg; S07: an iron bracket holding a tall wrapped torch, in dark
    * iron): bracket, shaft and bound head are one mesh, one material; these are its colours by part (linear).
    */
-  torchIronLinear: [0.05, 0.043, 0.038] as readonly [number, number, number],
-  torchWoodLinear: [0.16, 0.095, 0.05] as readonly [number, number, number],
+  // look round 19 (the right-edge holder: at 0.05 the wall plate drew pale lilac and at 0.16 the shaft bright tan, a hand's width
+  // from their own fire; S07: a dark iron bracket, a dark brown cone): iron 0.05, 0.043, 0.038 and wood 0.16, 0.095, 0.05 before
+  // (tried at preview size: iron 0.016, 0.014, 0.012 left the plate mid grey; wood 0.055, 0.03, 0.015 a shade light)
+  torchIronLinear: [0.006, 0.0055, 0.005] as readonly [number, number, number],
+  torchWoodLinear: [0.042, 0.022, 0.011] as readonly [number, number, number],
   torchClothLinear: [0.42, 0.33, 0.22] as readonly [number, number, number],
   // look round 11 (the fit camera stands 1.6 m from the right torch; its flame measured 33.9% of the frame's height against S07's 17.0%)
   flameScale: 1.2,
