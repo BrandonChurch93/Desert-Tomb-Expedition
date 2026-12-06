@@ -1,0 +1,196 @@
+{
+  "tag": "r13-reject",
+  "resolution": "1280x720",
+  "tier": "rough",
+  "views": {
+    "inward-entry": {
+      "name": "inward-entry",
+      "file": "r13-reject-inward-entry.png",
+      "tick": 8720,
+      "simTimeS": 145.3333,
+      "walkerPos": [
+        -1.1027,
+        -3.5,
+        -33.8594
+      ],
+      "eyeY": -1.85,
+      "yaw": -0.1851,
+      "areaId": "4",
+      "oilLit": true,
+      "beamActive": false,
+      "escapeActive": false,
+      "doorOpenProgress": 0,
+      "drawCalls": 599,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "pillars"
+        ],
+        "visible": [
+          "front",
+          "ramp",
+          "pillars",
+          "treasury",
+          "bridge"
+        ]
+      },
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchHolderId": null,
+        "torchWorldPos": [
+          -1.353,
+          -2.35,
+          -34.159
+        ],
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 1017716,
+      "sha256": "744c107440d543215aa6b2b06c6c3011be1d6d078b99fac82ef4c70f1bdc454f"
+    },
+    "solved-mid-hall": {
+      "name": "solved-mid-hall",
+      "file": "r13-reject-solved-mid-hall.png",
+      "tick": 12850,
+      "simTimeS": 214.1667,
+      "walkerPos": [
+        0.9773,
+        -3.5,
+        -42.1333
+      ],
+      "eyeY": -1.85,
+      "yaw": 0.104,
+      "areaId": "4a",
+      "oilLit": true,
+      "beamActive": false,
+      "escapeActive": false,
+      "doorOpenProgress": 0,
+      "drawCalls": 76,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "pillars"
+        ],
+        "visible": [
+          "front",
+          "ramp",
+          "pillars",
+          "treasury",
+          "bridge"
+        ]
+      },
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchHolderId": null,
+        "torchWorldPos": [
+          0.727,
+          -2.35,
+          -42.433
+        ],
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 976635,
+      "sha256": "baf16c3519e7775a9b1986a05caba166693940b1dd0ec6ae6199432cc51c94ac"
+    },
+    "solved-door-opening": {
+      "name": "solved-door-opening",
+      "file": "r13-reject-solved-door-opening.png",
+      "tick": 13330,
+      "simTimeS": 222.1667,
+      "walkerPos": [
+        0,
+        -3.5,
+        -51.5
+      ],
+      "eyeY": -1.85,
+      "yaw": 0.104,
+      "areaId": "4",
+      "oilLit": true,
+      "beamActive": false,
+      "escapeActive": false,
+      "doorOpenProgress": 0.25,
+      "drawCalls": 209,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "pillars"
+        ],
+        "visible": [
+          "front",
+          "ramp",
+          "pillars",
+          "treasury",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchHolderId": null,
+        "torchWorldPos": [
+          -0.25,
+          -2.35,
+          -51.8
+        ],
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 801456,
+      "sha256": "1d43447811f1c7209e4ef70efce5d7d840bbe656ff0f885426149396a87beaab"
+    },
+    "return-escape": {
+      "name": "return-escape",
+      "file": "r13-reject-return-escape.png",
+      "tick": 22380,
+      "simTimeS": 373,
+      "walkerPos": [
+        0,
+        -3.5,
+        -55.08
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "areaId": "9",
+      "oilLit": true,
+      "beamActive": false,
+      "escapeActive": true,
+      "doorOpenProgress": 1,
+      "drawCalls": 1118,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "bridge"
+        ],
+        "visible": [
+          "ramp",
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "equipment": {
+        "torchLocation": "rides_at",
+        "torchLit": true,
+        "torchHolderId": "holder_sarcophagus",
+        "torchWorldPos": [
+          -1.85,
+          -1.8,
+          -110.25
+        ],
+        "torchDistToWalkerM": 55.201
+      },
+      "bytes": 896472,
+      "sha256": "89e3d6ae2a8041b3cb4846d1265556fc9ba76fc9d0b6804803c584b4a281aa0c"
+    }
+  },
+  "passes": {},
+  "consoleLines": [
+    "[log]                                                  \n▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ \n▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  \n  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    \n  ██     ██ ██ ██   ▀████▄   ██    ██  █████    \n  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  \n▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ \n▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                \n===============================================\nImmersive Web SDK v1.1.0\nThree.js r185\nEliCS v3.4.2"
+  ],
+  "errors": []
+}
