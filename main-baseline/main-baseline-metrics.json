@@ -1,0 +1,153 @@
+{
+  "tag": "main-baseline",
+  "timestampUtc": "2026-12-06T13:33:27.033Z",
+  "resolution": [
+    1280,
+    720
+  ],
+  "playerEyeViews": {
+    "entry-dark": {
+      "kind": "player-eye",
+      "name": "entry-dark",
+      "file": "main-baseline-player-entry-dark.png",
+      "tick": 13629,
+      "simTimeS": 227.15,
+      "walkerPos": [
+        0,
+        -3.5,
+        -54.6683
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "4",
+      "escapeActive": false,
+      "drawCalls": 662,
+      "bytes": 696451,
+      "sha256": "91c62029a106f7a1ce0b3eb6b4e3bbc0f293780a0d9f563e8b05bc0902b17848"
+    },
+    "entry-lit": {
+      "kind": "player-eye",
+      "name": "entry-lit",
+      "file": "main-baseline-player-entry-lit.png",
+      "tick": 15060,
+      "simTimeS": 251,
+      "walkerPos": [
+        0.0323,
+        -3.5,
+        -55.9892
+      ],
+      "eyeY": -1.85,
+      "yaw": 1.249,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 48,
+      "bytes": 935936,
+      "sha256": "1cfd677103ee139660438a500b0bf344ed9efd2bb07c819df074fa8ac62f9179"
+    },
+    "mid-span-front": {
+      "kind": "player-eye",
+      "name": "mid-span-front",
+      "file": "main-baseline-player-mid-span-front.png",
+      "tick": 15245,
+      "simTimeS": 254.0833,
+      "walkerPos": [
+        0,
+        -3.5,
+        -59
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 185,
+      "bytes": 1084258,
+      "sha256": "6eb3a38a96605efcfd4d0f545f9317fef1f9beccff3f62d712cdb8fc501fc03b"
+    },
+    "crossing": {
+      "kind": "player-eye",
+      "name": "crossing",
+      "file": "main-baseline-player-crossing.png",
+      "tick": 15420,
+      "simTimeS": 257,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.145
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 180,
+      "bytes": 800427,
+      "sha256": "7b09abae6a7ee0e1ecee94b51d4f3e31276c13882209621cc11006a20ecd17f8"
+    },
+    "return-back": {
+      "kind": "player-eye",
+      "name": "return-back",
+      "file": "main-baseline-player-return-back.png",
+      "tick": 22240,
+      "simTimeS": 370.6667,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.8333
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "areaId": "9",
+      "escapeActive": true,
+      "drawCalls": 1088,
+      "bytes": 1012895,
+      "sha256": "3c6432b1d33d9fc0a71613172b1be21dd5ec2128b3ebeca518925ae194d8daec"
+    }
+  },
+  "filmShot": {
+    "kind": "film-camera-bridge.test",
+    "file": "main-baseline-film-s06.png",
+    "drawCalls": 207,
+    "bytes": 1140163,
+    "sha256": "541501c3e015f08510f1369279b505bc37823a20adc30dc26d7f763739684ac8"
+  },
+  "passes": {
+    "pass-return-1x": {
+      "passName": "pass-return-1x",
+      "file": "main-baseline-pass-return-1x.mp4",
+      "frames": 20,
+      "fps": 10,
+      "ticksPerFrame": 6,
+      "playbackSpeed": 1,
+      "durationS": 2,
+      "zRange": [
+        -61.833,
+        -56.9
+      ],
+      "tickRange": [
+        22240,
+        22354
+      ],
+      "bytes": 848186,
+      "sha256": "f860f1075642700a03f5f7309c6209cf3879048dfe2c7a61fbb389053542b7bd"
+    },
+    "pass-crossing-1x": {
+      "passName": "pass-crossing-1x",
+      "file": "main-baseline-pass-crossing-1x.mp4",
+      "frames": 40,
+      "fps": 10,
+      "ticksPerFrame": 6,
+      "playbackSpeed": 1,
+      "durationS": 4,
+      "zRange": [
+        -55.962,
+        -59
+      ],
+      "tickRange": [
+        15060,
+        15294
+      ],
+      "bytes": 1218631,
+      "sha256": "a007e2f87ae33aed19b6f3c61f08e44c7d588f939734561a961a56a1f34e4ddd"
+    }
+  },
+  "errors": []
+}
