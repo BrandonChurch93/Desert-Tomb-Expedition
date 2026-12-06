@@ -1,0 +1,22 @@
+build exit 0 07:39:05
+free disk: 0.1 GB; work.freeDiskGb asks 10 GB -- SHORT
+start tick 0 area 1 code 1b97a2aa86d346000e71d904eef9a8908db4ef454338ceaa9a47ddf72bdc0334
+POSE rest tick 15631 area 5 walker 0.000, -3.500, -66.000 keyTaken false trap false jammed false lockedOpen false doorProgress 0.0000 ceilingDrop 0.0000 torches true,true
+  hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r24m_rest_walkhand.png 1360x765 preview samples 4 39.9 s sha256 002e0635247e9a6512f23a5660d93b401ee88d2c83ceb397932935ade51f49ed
+key taken at tick 15693
+jam at tick 15973
+open at tick 16153
+POSE leave tick 16308 area 6 walker -1.188, -3.500, -69.062 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r24m_leave_walkhand.png 1360x765 preview samples 4 6.8 s sha256 ad26028707fb652653d1d2f5798bfe3d6738e916203815cdbd551ae9423e42ad
+POSE atdoor tick 16340 area 6 walker -0.538, -3.500, -69.302 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r24m_atdoor_walkhand.png 1360x765 preview samples 4 6.4 s sha256 447093824ed6d77d4a0efe47efcaa1abbc592f761bd0e5f26fdbfd23e95fd897
+POSE ret_far tick 21963 area 9 walker -0.035, -3.500, -72.992 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  WALKER {"x":-0.034517672052004664,"y":-3.5,"z":-72.99153157784063,"yaw":-3.1300547040723345,"pitch":-0.1,"eyeY":-1.85,"moving":true,"running":true,"speedScale":1,"movingTowardExit":true}
+  SOLID ret_far: 3740 lines read with the dust sheets and the haze left out of the read
+POSE ret_thr tick 22019 area 9 walker -0.007, -3.500, -70.565 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+POSE ret_back tick 22045 area 9 walker 0.000, -3.500, -69.480 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+events tail: [{"tick":15692,"type":"state","detail":"keyroom_trap_active (area 6: keyroom)"},{"tick":19182,"type":"state","detail":"gallery_scorpion_defeated (area 7: gallery)"},{"tick":19621,"type":"state","detail":"burial_lit (area 8: burial)"},{"tick":20246,"type":"state","detail":"burial_unlocked (area 8: burial)"},{"tick":20593,"type":"state","detail":"burial_lid_open (area 8: burial)"},{"tick":20995,"type":"state","detail":"escape_burial_start (area 9: escape)"}]
+exit 0 07:40:30

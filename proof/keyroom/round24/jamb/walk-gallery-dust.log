@@ -1,0 +1,16 @@
+build exit 0 07:43:01
+free disk: 0.1 GB; work.freeDiskGb asks 10 GB -- SHORT
+start tick 0 area 1 code 96f835c9014219306ce1fe6067eff8a75635d78e24b643b9d37c9784c92f5423
+key taken at tick 15693
+jam at tick 15973
+open at tick 16153
+POSE leave tick 16308 area 6 walker -1.188, -3.500, -69.062 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+POSE ret_far tick 21963 area 9 walker -0.035, -3.500, -72.992 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  WALKER {"x":-0.034517672052004664,"y":-3.5,"z":-72.99153157784063,"yaw":-3.1300547040723345,"pitch":-0.1,"eyeY":-1.85,"moving":true,"running":true,"speedScale":1,"movingTowardExit":true}
+  RAYS ret_far: read before in this same walk (1387 lines meet the escape unit's doorway frame)
+  hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r24j_ret_far_hide_x.png 1360x765 preview samples 4 80.3 s sha256 afcc4270982fa224109ae3ccfdd95a5e8d1658e5bebf8dda8cb1593fa4cb2190 / off: none / hidden: [{"name":"gallery_lit_air_and_dust","was":true},{"name":"gallery_rolling_floor_dust_0","was":true},{"name":"gallery_rolling_floor_dust_1","was":true},{"name":"gallery_rolling_floor_dust_2","was":true}] at draw [{"name":"gallery_lit_air_and_dust","visible":false},{"name":"gallery_rolling_floor_dust_0","visible":false},{"name":"gallery_rolling_floor_dust_1","visible":false},{"name":"gallery_rolling_floor_dust_2","visible":false}] / strengths read at draw: ramp_fire_ramp_torch_right_1 0.00 at 2.15 0.20 -20.18; torch_far_wall_light 141.27 at -1.45 -1.93 -69.40; torch_right_wall_light 72.89 at 0.80 -1.68 -67.40; torch_carried_light 16.55 at 0.24 -1.86 -72.33
+POSE ret_thr tick 22019 area 9 walker -0.007, -3.500, -70.565 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+POSE ret_back tick 22045 area 9 walker 0.000, -3.500, -69.480 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+events tail: [{"tick":15692,"type":"state","detail":"keyroom_trap_active (area 6: keyroom)"},{"tick":19182,"type":"state","detail":"gallery_scorpion_defeated (area 7: gallery)"},{"tick":19621,"type":"state","detail":"burial_lit (area 8: burial)"},{"tick":20246,"type":"state","detail":"burial_unlocked (area 8: burial)"},{"tick":20593,"type":"state","detail":"burial_lid_open (area 8: burial)"},{"tick":20995,"type":"state","detail":"escape_burial_start (area 9: escape)"}]
+exit 0 07:44:38

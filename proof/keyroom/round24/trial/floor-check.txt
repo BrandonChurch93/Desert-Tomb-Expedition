@@ -1,0 +1,6 @@
+Round 24, the trial's unsuccessful part: the key room's own floor inside the far doorway (keyroom_floor_flags), return approach, 1360x765 preview.
+46 of 46 lines of sight whose first solid thing is the floor (picture x 530..834, y 697..731): lightness jamb 91.5 / trial 67.6 / main 65.7 (main's room is another build).
+Jamb, same lines, with one thing changed (MEASURED): far wall torch dark 75.1 / right wall torch dark 90.1 / escape dust sheets not drawn 91.5 / my door haze not drawn 91.4 / the gallery's lit air and floor dust not drawn 91.5 (whole frame moved 0.01 %).
+The trial's material check on the reader branch agent/keyroom-diag-r24-posts 1b70be1e (run_p_mat.log): the floor's material (MeshStandardMaterial bk_sandstone_slab) has the add-back laid on, placed right after the renderer's own lights and before the room's own shading, and is handed 137.53 (far wall torch) and 69.46 (right wall torch); the renderer's lights then stand at 3.74 and 3.43. The wall blocks carry the same and did not move (126 of 126 lines the same).
+So by the code the floor should draw as on the jamb; by the picture it does not. Cause: UNKNOWN.
+Controls that did NOT explain it: dust sheets, door haze, gallery dust (each not drawn: no change on these lines).

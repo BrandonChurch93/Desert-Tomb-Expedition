@@ -1,0 +1,10 @@
+Round 24, main (reader branch agent/keyroom-diag-r24-main, 0f955631 = main a4468e49 + reader), return approach, walker z -72.992, tick 21963, 1360x765 preview.
+Read of the first thing on each line of sight, dust sheets left out of the read: 3740 lines.
+207 lines at picture x 2..234 (beside the post at +x) meet NO thing at all.
+Their lightness (MEASURED): original 75.9 / every light dark 75.7 / far wall torch alone 75.7 / camp sun alone 75.7 / carried torch alone 75.7 / dust sheet not drawn 75.9.
+Reading: on main the pale band beside the post at +x is not a lit surface: no wall stands there on the gallery side and the background shows, the same with every light dark.
+On the jamb the same lines meet keyroom_far_wall_gallery_face (the far wall's face toward the gallery).
+Other things on main at x < 330 or x > 1030 (lines, original / every light dark / far wall torch alone / camp sun alone / carried torch alone):
+  escape_hero_doorway_frame 675: 58.6 / 0.3 / 5.6 / 22.5 / 36.3
+  bk_keyroom_shell_1 501: 52.3 / 8.8 / 15.2 / 30.4 / 19.2
+  gallery_rolling_floor_dust_2 227: 29.3 / 6.4 / 8.9 / 13.1 / 20.4
