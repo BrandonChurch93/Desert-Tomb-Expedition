@@ -75,12 +75,10 @@ Proof, no attachment. `agent/king1-proofs-round24` = `agent/king1-proofs` = 5153
 
 Film reading (STATED): in gold the face is a hard mask, not yet calm: dark slits under heavy brows, a broad nose. The fists are paler and smoother than the arms.
 
-Disk (MEASURED): four film stills, one at a time; free space fell from 2,096 to 2,060 MB at the lowest.
-
 Freshness (MEASURED, no job of mine beside; why the engine's still depends on load: UNKNOWN):
 - The check by itself: 1 passed.
 - The whole suite by itself: the check fails again, "expected 50 to be +0" at tools/still-fresh.test.mjs:42 (round 23: 75). So my measure jobs were not the cause.
 - A second failure there, src/core/fitViews.test.ts:28: it asks engine.ts for a string the engine lacks. Already so on the main I merged (a4281dcf); main has since changed that test (aad794d5). I changed nothing under src/core or tools.
-- The check by itself with all four cores kept busy by counting loops: fails, "expected 1 to be +0", same line. Load alone is enough; no other test is needed.
+- The check by itself with all four cores kept busy by counting loops: fails, "expected 1 to be +0", same line. One run; no other test beside.
 
 typecheck exit 0, dist-check PASS. left_1 unchanged: exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grainRoughness 0.02, grainColour 0.02, paintContrast 0.
