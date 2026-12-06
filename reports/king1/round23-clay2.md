@@ -1,7 +1,7 @@
-King 1, round 23, clay checkpoint 2 (8:44 PM Mountain Time). Stills from 9236992b on agent/king1-robe-crown; head now cf7eda57. Your 8:21 PM note is followed: eye and jaw work only, no gold or camera pass.
+King 1, round 23, clay checkpoint 2 (8:44 PM Mountain Time). Stills from 9236992b on agent/king1-robe-crown; head now cf7eda57. Your 8:21 PM note is followed: no gold or camera pass.
 
 MEASURED:
-- Cause of the triangle, found in plan: the face's front lay flat to 0.10 m from the middle, then fell back at a corner, 0.06 m behind a round section. The side skin now comes forward to an ellipse of the head's width at each height (figures in the details file).
+- Cause of the triangle, found in plan: the face's front lay flat to 0.10 m from the middle, then fell back at a corner, 0.06 m behind a round section. The side skin now comes forward to an ellipse of the head's width at each height (details file).
 - Head widths by height set from T-D's sheet.
 - Ears 0.62 of their height, turned 16 degrees, not 28.
 - Eyes: almond opening, lid edge, crease, arched brow, domed ball.
