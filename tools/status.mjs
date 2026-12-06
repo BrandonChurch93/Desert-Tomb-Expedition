@@ -46,7 +46,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync,
 import { spawnSync } from 'node:child_process';
 import { basename, extname, join } from 'node:path';
 import { ROOT, clip, git, mountainTime, phasesTable, pictureCheck, progressSection, readConfig, readText, sectionBullets, sectionIsNone, sha256, shortRecord, statusLine } from './lib/checks.mjs';
-import { report, scoresFromProgress } from './lib/clock-core.mjs';
+import { report, formatQualityHours, scoresFromProgress } from './lib/clock-core.mjs';
 
 const args = process.argv.slice(2);
 const has = (f) => args.includes(f);
@@ -66,7 +66,6 @@ const progress = readText(ROOT, 'kit/PROGRESS.md');
 const now = Date.now();
 const notes = []; // what the lead should know of this run; printed, and kept in status.json
 const n = (x) => Number(x).toLocaleString('en-US');
-const h2 = (x) => Number(x).toFixed(2);
 
 // ---------------------------------------------------------------------------------------------
 // The pictures and the preview.
@@ -213,15 +212,7 @@ try {
   const lastTick = clock.lastTickAt ? Date.parse(clock.lastTickAt) : null;
   // The report is taken at the moment of the last tick: time since then is not on the clock yet.
   const r = report(clock, config, lastTick ?? now);
-  let state;
-  if (!r.started) state = 'not started: it starts when the first unit has no stand-in left in it';
-  else if (r.usedUp) state = 'used up';
-  else if (r.waitingForBrandon) state = 'standing: the build waits for Brandon';
-  else state = r.running ? 'running: the quality team is working' : 'standing: the quality team is not working';
-  const half = r.leftBeforeBuildDoneHours !== null
-    ? ` Half is held back for the finished film: ${h2(r.leftBeforeBuildDoneHours)} of ${h2(r.halfHours)} hours are left until the build team has finished${r.halfReached ? '; that half is used, so quality work rests until then' : ''}.`
-    : ' The build team has finished: the half held back is in use for the finished film.';
-  clockLines = `Quality hours: ${h2(r.usedHours)} used of ${r.limitHours}, ${h2(r.leftHours)} left. The clock is ${state}.${half} (kit/CLOCK.json, last tick ${lastTick === null ? 'none' : mountainTime(new Date(lastTick))})`;
+  clockLines = `${formatQualityHours(r)} (kit/CLOCK.json, last tick ${lastTick === null ? 'none' : mountainTime(new Date(lastTick))})`;
   clockFacts = { usedHours: r.usedHours, limitHours: r.limitHours, leftHours: r.leftHours, started: r.started, running: r.running, halfHours: r.halfHours, leftBeforeBuildDoneHours: r.leftBeforeBuildDoneHours, lastTick: lastTick === null ? null : mountainTime(new Date(lastTick)) };
   const block = progressSection(progress, 'Clock');
   const stamp = block === null ? null : /Quality clock of .*?, ([A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M MT)/.exec(block);

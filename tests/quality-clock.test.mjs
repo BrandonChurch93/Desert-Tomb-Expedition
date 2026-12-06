@@ -7,7 +7,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { tick, report, normalise, maxGapSeconds, limitHours } from '../tools/lib/clock-core.mjs';
+import { tick, report, formatQualityHours, normalise, maxGapSeconds, limitHours } from '../tools/lib/clock-core.mjs';
 
 const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const config = JSON.parse(read('config/showcase.json'));
@@ -277,6 +277,32 @@ describe('rule 9: no more than half of the hours before the build team has finis
     const a = started();
     const more = tick(a, config, T0 + STEP * 1000, BOOT_A, { addHours: 6, words: WORDS }).clock;
     expect(report(more, config, T0 + STEP * 1000).halfHours).toBe((config.quality.hours + 6) / 2);
+  });
+});
+
+describe('the Dec 4 graphics review: the review time and the running state are independent', () => {
+  const hours = config.quality.hours;
+  for (const used of [hours / 2, hours, hours + 1]) {
+    it(`reports the actual state at ${used} hours without stopping work or adding time`, () => {
+      const { clock, now } = run(started({ quality: 'on' }), T0, used * HOUR);
+      const before = structuredClone(clock);
+      const label = formatQualityHours(report(clock, config, now));
+      expect(label).toContain(`${used.toFixed(2)} used of ${hours}, ${Math.max(0, hours - used).toFixed(2)} left until review`);
+      expect(label).toContain('clock is running');
+      expect(label.includes('review due now')).toBe(used >= hours);
+      expect(label).toContain('Only Brandon can extend');
+      expect(label).not.toMatch(/rests|held back|clock is used up/i);
+      expect(clock).toEqual(before);
+    });
+  }
+  it('distinguishes an actual wait or idle clock even when review is due', () => {
+    const { clock, now } = run(started({ quality: 'on' }), T0, hours * HOUR);
+    const waiting = tick(clock, config, now, BOOT_A, { waiting: 'on' }).clock;
+    expect(formatQualityHours(report(waiting, config, now))).toContain('the build waits for Brandon. Graphics review due now.');
+    const idle = tick(clock, config, now, BOOT_A, { quality: 'off' }).clock;
+    expect(formatQualityHours(report(idle, config, now))).toContain('the quality team is not working. Graphics review due now.');
+    const later = tick(clock, config, now, BOOT_A, { addHours: 6, words: WORDS }).clock;
+    expect(formatQualityHours(report(later, config, now))).toContain(`${hours.toFixed(2)} used of ${hours + 6}, 6.00 left until review`);
   });
 });
 
