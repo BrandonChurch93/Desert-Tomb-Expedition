@@ -1098,12 +1098,12 @@ export class ScorpionRig {
   /** Sample exact floor/sand triangle height at world (x, z), falling back to GALLERY_FLOOR_Y. */
   private sampleGroundY(x: number, z: number): number {
     if (this.groundSampler) {
-      return clamp(this.groundSampler(x, z), GALLERY_FLOOR_Y, GALLERY_FLOOR_Y + 0.35);
+      return clamp(this.groundSampler(x, z), GALLERY_FLOOR_Y, GALLERY_FLOOR_Y + 0.80);
     }
     this.ensureGroundGrid();
     const idx = this.groundIndex;
     if (!idx) return GALLERY_FLOOR_Y;
-    return clamp(idx.sampleY(x, z, GALLERY_FLOOR_Y), GALLERY_FLOOR_Y, GALLERY_FLOOR_Y + 0.35);
+    return clamp(idx.sampleY(x, z, GALLERY_FLOOR_Y), GALLERY_FLOOR_Y, GALLERY_FLOOR_Y + 0.80);
   }
 
   private computeIdealFootWorld(
