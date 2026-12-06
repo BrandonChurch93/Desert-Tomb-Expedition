@@ -4,6 +4,7 @@
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
+import { PILLARS_MIRRORS, PILLARS_BRAZIERS } from './spec';
 import layoutData from '../../../world/layout.json';
 import showcaseConfig from '../../../config/showcase.json';
 import {
@@ -180,6 +181,31 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
       unit.setEscapeNight(true); expect(halves[1].material.emissiveIntensity).toBe(0);
       unit.setEscapeNight(false); unit.setBeamActive(false); expect(halves[0].material.emissiveIntensity).toBe(0);
     } finally { unit.dispose(); }
+  });
+
+  it('keeps four independently turning mirror heads at their authored sizes and the two far lights at the bowls', () => {
+    const u = buildPillarsUnit({ seed: 7, tier: 'rough' });
+    try {
+      const batches = ['pillars_mirror_bezels', 'pillars_mirror_faces'].map(n => u.group.getObjectByName(n) as THREE.InstancedMesh);
+      expect(batches.map(b => b.count)).toEqual([4, 4]);
+      const heads = PILLARS_MIRRORS.map(m => u.group.getObjectByName('pillars_' + m.id + '_pivot')!);
+      expect(heads.map(h => h.scale.x)).toEqual([1, 0.96, 0.92, 0.82]);
+      heads.forEach((head, i) => {
+        u.setMirrorAngle(i, i * 0.23 + 0.1);
+        const versions = batches.map(b => b.instanceMatrix.version);
+        u.setMirrorAngle(i, head.rotation.y);
+        expect(batches.map(b => b.instanceMatrix.version)).toEqual(versions);
+      });
+      heads.forEach((head, i) => batches.forEach((batch, k) => {
+        const actual = new THREE.Matrix4();batch.getMatrixAt(i, actual);
+        const s=head.scale.x, expected=new THREE.Matrix4().compose(head.position, head.quaternion, new THREE.Vector3(s,s,k===0?s:1));
+        actual.elements.forEach((x,j)=>expect(x).toBeCloseTo(expected.elements[j],5));
+        expect(head.rotation.y).toBeCloseTo(i * 0.23 + 0.1);
+      }));
+      for (const b of PILLARS_BRAZIERS) expect(u.lights.some(l=>l.position.distanceTo(new THREE.Vector3(...b.flamePos))<1e-6)).toBe(true);
+      u.setEscapeNight(true);u.setTroughsLit(false);
+      for (const l of u.lights.slice(1)) expect(l.visible).toBe(false);
+    } finally { u.dispose(); }
   });
 
   it('animates trough fire flicker via update(t) and supports SP5/SP17 interactive controls and dispose()', () => {
