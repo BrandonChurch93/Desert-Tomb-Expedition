@@ -48,11 +48,21 @@ export interface DustMoteSeed {
   readonly size: number;
 }
 
+export interface MirrorInstanceBase {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly scale: number;
+}
+
 export interface PillarsGeometryBuild {
   readonly meshes: THREE.Mesh[];
   readonly farDoorLeftPivot: THREE.Group;
   readonly farDoorRightPivot: THREE.Group;
   readonly mirrorHeadPivots: THREE.Group[];
+  readonly mirrorBezelsMesh: THREE.InstancedMesh;
+  readonly mirrorFacesMesh: THREE.InstancedMesh;
+  readonly mirrorInstanceBases: readonly MirrorInstanceBase[];
   readonly flameCoreMesh: THREE.InstancedMesh;
   readonly flameOuterMesh: THREE.InstancedMesh;
   readonly flameSeeds: readonly FlameInstanceSeed[];
@@ -658,6 +668,7 @@ export function buildPillarsGeometry(
   const bronzeStaticParts: GeometryPart[] = [];
   const ironParts: GeometryPart[] = [];
   const mirrorHeadPivots: THREE.Group[] = [];
+  const mirrorInstanceBases: MirrorInstanceBase[] = [];
 
   for (let i = 0; i < PILLARS_MIRRORS.length; i++) {
     const m = PILLARS_MIRRORS[i];
@@ -684,59 +695,73 @@ export function buildPillarsGeometry(
       matrix: makeTransform(mx, floorY + 0.23 + 0.88 * sc, mz),
     });
 
-    // Pivotable mirror head (yoke + oval bronze bezel + polished reflective bronze face)
+    // Pivotable mirror head transform (kept for tests/pickers; geometry drawn via 2 shared InstancedMeshes)
     const pivotY = floorY + 0.27 + 0.88 * sc;
     const headPivot = new THREE.Group();
     headPivot.name = `pillars_${m.id}_pivot`;
     headPivot.position.set(mx, pivotY, mz);
     headPivot.rotation.y = m.initialYawDeg * DEG2RAD;
     headPivot.userData = { isStandIn: true, standin: true, unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID };
-
-    const bezelParts: GeometryPart[] = [];
-    // Forked yoke arms
-    bezelParts.push({
-      geometry: new THREE.BoxGeometry(0.36 * sc, 0.05, 0.06),
-      matrix: makeTransform(0, 0.04, 0),
-    });
-    for (const s of [-1, 1]) {
-      bezelParts.push({
-        geometry: new THREE.BoxGeometry(0.045, 0.44 * sc, 0.06),
-        matrix: makeTransform(s * 0.28 * sc, 0.26 * sc, 0),
-      });
-    }
-    // Slimmer double-bevelled burnished bronze oval bezel ring + inner lip
-    bezelParts.push({
-      geometry: new THREE.TorusGeometry(0.312 * sc, 0.026 * sc, 10, cfg.mirrorRadialSegments),
-      matrix: makeTransform(0, 0.46 * sc, 0, 0, 0, 0, 0.92, 1.38, 1.0),
-    });
-    bezelParts.push({
-      geometry: new THREE.TorusGeometry(0.286 * sc, 0.014 * sc, 8, cfg.mirrorRadialSegments),
-      matrix: makeTransform(0, 0.46 * sc, 0.014 * sc, 0, 0, 0, 0.92, 1.38, 1.0),
-    });
-    // Backing plate
-    bezelParts.push({
-      geometry: new THREE.CylinderGeometry(0.285 * sc, 0.285 * sc, 0.026, cfg.mirrorRadialSegments),
-      matrix: makeTransform(0, 0.46 * sc, -0.014, Math.PI / 2, 0, 0, 0.92, 1.0, 1.36),
-    });
-
-    const bezelGeom = mergeGeometryParts(bezelParts);
-    disposables.push(bezelGeom);
-    const bezelMesh = tagMesh(new THREE.Mesh(bezelGeom, materials.burnishedMirrorRim), `pillars_${m.id}_bezel`, 'prop', true);
-    headPivot.add(bezelMesh);
-
-    const faceGeom = mergeGeometryParts([
-      {
-        geometry: new THREE.CylinderGeometry(0.278 * sc, 0.286 * sc, 0.032 * sc, cfg.mirrorRadialSegments),
-        matrix: makeTransform(0, 0.46 * sc, 0.012, Math.PI / 2, 0, 0, 0.91, 1.0, 1.36),
-      },
-    ]);
-    disposables.push(faceGeom);
-    const faceMesh = tagMesh(new THREE.Mesh(faceGeom, materials.polishedMirrorBronze), `pillars_${m.id}_face`, 'prop', true);
-    headPivot.add(faceMesh);
-
     mirrorHeadPivots.push(headPivot);
-    meshes.push(bezelMesh, faceMesh);
+    mirrorInstanceBases.push({ x: mx, y: pivotY, z: mz, scale: sc });
   }
+
+  // Canonical unit-scale mirror bezel + face geometries shared across all 4 stands via InstancedMesh
+  const bezelParts: GeometryPart[] = [];
+  bezelParts.push({
+    geometry: new THREE.BoxGeometry(0.36, 0.05, 0.06),
+    matrix: makeTransform(0, 0.04, 0),
+  });
+  for (const s of [-1, 1]) {
+    bezelParts.push({
+      geometry: new THREE.BoxGeometry(0.045, 0.44, 0.06),
+      matrix: makeTransform(s * 0.28, 0.26, 0),
+    });
+  }
+  // Slimmer double-bevelled burnished bronze oval bezel ring + inner lip
+  bezelParts.push({
+    geometry: new THREE.TorusGeometry(0.312, 0.026, 10, cfg.mirrorRadialSegments),
+    matrix: makeTransform(0, 0.46, 0, 0, 0, 0, 0.92, 1.38, 1.0),
+  });
+  bezelParts.push({
+    geometry: new THREE.TorusGeometry(0.286, 0.014, 8, cfg.mirrorRadialSegments),
+    matrix: makeTransform(0, 0.46, 0.014, 0, 0, 0, 0.92, 1.38, 1.0),
+  });
+  // Backing plate
+  bezelParts.push({
+    geometry: new THREE.CylinderGeometry(0.285, 0.285, 0.026, cfg.mirrorRadialSegments),
+    matrix: makeTransform(0, 0.46, -0.014, Math.PI / 2, 0, 0, 0.92, 1.0, 1.36),
+  });
+
+  const bezelGeom = mergeGeometryParts(bezelParts);
+  disposables.push(bezelGeom);
+  const mirrorBezelsMesh = new THREE.InstancedMesh(bezelGeom, materials.burnishedMirrorRim, PILLARS_MIRRORS.length);
+  tagMesh(mirrorBezelsMesh, 'pillars_mirror_bezels', 'prop', true);
+
+  const faceGeom = mergeGeometryParts([
+    {
+      geometry: new THREE.CylinderGeometry(0.278, 0.286, 0.032, cfg.mirrorRadialSegments),
+      matrix: makeTransform(0, 0.46, 0.012, Math.PI / 2, 0, 0, 0.91, 1.0, 1.36),
+    },
+  ]);
+  disposables.push(faceGeom);
+  const mirrorFacesMesh = new THREE.InstancedMesh(faceGeom, materials.polishedMirrorBronze, PILLARS_MIRRORS.length);
+  tagMesh(mirrorFacesMesh, 'pillars_mirror_faces', 'prop', true);
+
+  for (let i = 0; i < PILLARS_MIRRORS.length; i++) {
+    const b = mirrorInstanceBases[i];
+    const yaw = PILLARS_MIRRORS[i].initialYawDeg * DEG2RAD;
+    const mat = makeTransform(b.x, b.y, b.z, 0, yaw, 0, b.scale, b.scale, b.scale);
+    mirrorBezelsMesh.setMatrixAt(i, mat);
+    mirrorFacesMesh.setMatrixAt(i, mat);
+  }
+  mirrorBezelsMesh.instanceMatrix.needsUpdate = true;
+  mirrorFacesMesh.instanceMatrix.needsUpdate = true;
+  mirrorBezelsMesh.computeBoundingSphere();
+  mirrorBezelsMesh.computeBoundingBox();
+  mirrorFacesMesh.computeBoundingSphere();
+  mirrorFacesMesh.computeBoundingBox();
+  meshes.push(mirrorBezelsMesh, mirrorFacesMesh);
 
   // 2 ceremonial tripod braziers flanking the far door (separate mesh so hero GLB replaces cleanly)
   const brazierStandInParts: GeometryPart[] = [];
@@ -993,6 +1018,9 @@ export function buildPillarsGeometry(
     farDoorLeftPivot,
     farDoorRightPivot,
     mirrorHeadPivots,
+    mirrorBezelsMesh,
+    mirrorFacesMesh,
+    mirrorInstanceBases,
     flameCoreMesh,
     flameOuterMesh,
     flameSeeds,

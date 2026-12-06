@@ -177,7 +177,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     opacity: 0.62,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
   });
 
   const forgedIron = new THREE.MeshStandardMaterial({

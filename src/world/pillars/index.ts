@@ -281,6 +281,18 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     if (pivot) {
       pivot.rotation.y = yawRad;
     }
+    const base = built.mirrorInstanceBases[index];
+    if (base) {
+      tmpMatrix.copy(makeTransform(base.x, base.y, base.z, 0, yawRad, 0, base.scale, base.scale, base.scale));
+      built.mirrorBezelsMesh.setMatrixAt(index, tmpMatrix);
+      built.mirrorFacesMesh.setMatrixAt(index, tmpMatrix);
+      built.mirrorBezelsMesh.instanceMatrix.needsUpdate = true;
+      built.mirrorFacesMesh.instanceMatrix.needsUpdate = true;
+      built.mirrorBezelsMesh.boundingSphere = null;
+      built.mirrorBezelsMesh.boundingBox = null;
+      built.mirrorFacesMesh.boundingSphere = null;
+      built.mirrorFacesMesh.boundingBox = null;
+    }
   };
 
   const setEscapeNight = (isNight: boolean): void => {

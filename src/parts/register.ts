@@ -130,6 +130,9 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['pillars_mirror_near_right_face', 'pillars.bronze-mirrors-on-stands'],
   ['pillars_mirror_small_far_bezel', 'pillars.bronze-mirrors-on-stands'],
   ['pillars_mirror_small_far_face', 'pillars.bronze-mirrors-on-stands'],
+  ['pillars_mirror_bezels', 'pillars.bronze-mirrors-on-stands'],
+  ['pillars_mirror_faces', 'pillars.bronze-mirrors-on-stands'],
+  ['pillars_seal_hit_glow', 'pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame'],
   ['pillars_oil_beds', 'pillars.oil-troughs'],
   ['pillars_sun_shaft', 'pillars.hole-in-the-roof-with-its-sun-shaft'],
 

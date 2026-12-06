@@ -204,14 +204,16 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
     const sealLeft = unit.group.getObjectByName('pillars_sun_seal_left') as THREE.Mesh;
     const sealRight = unit.group.getObjectByName('pillars_sun_seal_right') as THREE.Mesh;
     const sealGlow = unit.group.getObjectByName('pillars_seal_hit_glow') as THREE.Mesh;
-    const mirrorBezel = unit.group.getObjectByName('pillars_mirror_near_right_bezel') as THREE.Mesh;
-    const mirrorFace = unit.group.getObjectByName('pillars_mirror_near_right_face') as THREE.Mesh;
+    const mirrorBezel = unit.group.getObjectByName('pillars_mirror_bezels') as THREE.InstancedMesh;
+    const mirrorFace = unit.group.getObjectByName('pillars_mirror_faces') as THREE.InstancedMesh;
 
     expect(sealLeft).toBeTruthy();
     expect(sealRight).toBeTruthy();
     expect(sealGlow).toBeTruthy();
     expect(mirrorBezel).toBeTruthy();
     expect(mirrorFace).toBeTruthy();
+    expect(mirrorBezel.count).toBe(4);
+    expect(mirrorFace.count).toBe(4);
 
     const sealMat = sealLeft.material as THREE.MeshStandardMaterial;
     const rimMat = mirrorBezel.material as THREE.MeshStandardMaterial;
