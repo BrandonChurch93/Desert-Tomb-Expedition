@@ -1,0 +1,84 @@
+{
+ "what": "pipeline/kings/king1/satin_king1.py",
+ "peak_roughness": 0.45,
+ "face_median_roughness8": 79.0,
+ "lift8_at_peak": 35.75,
+ "skin_piece_vertices": 14279,
+ "head_triangles_laid": 7828,
+ "head_texels_laid": 140911,
+ "texels_changed": 37981,
+ "changed_per_channel_R_G_B": [
+  0,
+  37981,
+  0
+ ],
+ "largest_change8": 36,
+ "not_metal_texels_in_the_places (left alone)": 121,
+ "changed_texels_on_another_part (must be 0)": 0,
+ "places": {
+  "temples": {
+   "texels over half weight": 5919,
+   "texels touched": 9771,
+   "roughness before median / p5 / p95": [
+    0.302,
+    0.271,
+    0.435
+   ],
+   "roughness after median / p5 / p95": [
+    0.431,
+    0.376,
+    0.569
+   ]
+  },
+  "nose bridge": {
+   "texels over half weight": 4473,
+   "texels touched": 7994,
+   "roughness before median / p5 / p95": [
+    0.369,
+    0.267,
+    0.533
+   ],
+   "roughness after median / p5 / p95": [
+    0.486,
+    0.38,
+    0.667
+   ]
+  },
+  "lips": {
+   "texels over half weight": 7826,
+   "texels touched": 11956,
+   "roughness before median / p5 / p95": [
+    0.29,
+    0.212,
+    0.439
+   ],
+   "roughness after median / p5 / p95": [
+    0.416,
+    0.349,
+    0.573
+   ]
+  },
+  "chin": {
+   "texels over half weight": 10730,
+   "texels touched": 15844,
+   "roughness before median / p5 / p95": [
+    0.294,
+    0.227,
+    0.459
+   ],
+   "roughness after median / p5 / p95": [
+    0.427,
+    0.357,
+    0.584
+   ]
+  }
+ },
+ "sha256": {
+  "glb before": "314eb5e40f0553b2bed1f6b814ea43939e1e4934d8ab089eba4ceec15cc3c30a",
+  "glb after": "314eb5e40f0553b2bed1f6b814ea43939e1e4934d8ab089eba4ceec15cc3c30a",
+  "orm in": "4751237252aafaba9ddf6cbd71cf55e43bd0834e909d3b2596666d14c1d1025f",
+  "orm out": "3194db8346900212e1f693d1448d9d2f6c2325ab4bf5b263f5220760100854b4",
+  "albedo out": "a0848a6836a1c4ff84784f1c5fb3f13f0a0fb9dcae6a0581a80ab87488647685",
+  "normal out": "f115a538230f7cadf7147ea3f7c95ee53fd5c937c23858f7eec80fcc9b29e8dc"
+ }
+}
