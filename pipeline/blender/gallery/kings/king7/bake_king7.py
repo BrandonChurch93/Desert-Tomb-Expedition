@@ -1667,6 +1667,27 @@ def k7_displace_robe(obj, me):
                         v.co.x -= FDIR * mvb * wr_ * H
                         nu2 += 1
             print("[king7] pass U: under the jaw set back", U_UJ, "on", nu1, "vertices; skull's back", U_OCC, "nape", U_NAPE, "on", nu2)
+        # pass U, point 1 (the face's light): by code the face leaned (forehead and brow before, the mouth and the chin behind:
+        # two thirds of the cheeks' surface faced down, away from the hall's light). K7_U_UPRIGHT (share of H): the face's front
+        # under the eyes is brought forward, most at the mouth and the chin, nothing at the brow, fading out toward the ears and
+        # into the neck, so the face stands upright as T-E's does and the chin overhangs the neck.
+        U_UP = ev("K7_U_UPRIGHT", "0")
+        if U_UP != 0.0:
+            tipu = max((v.co.x - axx) * FDIR for v in bm.verts if abs(v.co.y - cy) / H < 0.004 and 0.836 < (v.co.z + 2.8) / H < 0.866)
+            nup = 0
+            for v in bm.verts:
+                zl = (v.co.z + 2.8) / H
+                if not (0.786 < zl < 0.892):
+                    continue
+                lat = abs(v.co.y - cy) / H
+                dep = (tipu - (v.co.x - axx) * FDIR) / H
+                if lat > 0.066 or dep > 0.085:
+                    continue
+                w_ = (1.0 - sm(ev("K7_U_UP_Z0", "0.836"), ev("K7_U_UP_Z1", "0.890"), zl)) * sm(0.788, ev("K7_U_UP_ZN", "0.804"), zl) * (1.0 - sm(ev("K7_U_UP_L0", "0.036"), 0.066, lat)) * (1.0 - sm(0.040, 0.085, dep))
+                if w_ > 0.0:
+                    v.co.x += FDIR * U_UP * w_ * H
+                    nup += 1
+            print("[king7] pass U: face stood upright", U_UP, "on", nup, "vertices")
         if ev("K7_FJ_EASE_N", "0") > 0.0:  # the nose's base (its nostrils stood ragged)
             def w_nose(v):
                 zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
