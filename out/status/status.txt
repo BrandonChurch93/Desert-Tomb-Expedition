@@ -1,7 +1,7 @@
 Decision needed: None
 The build keeps running.
 
-Status 161 (Dec 6, 2026, 2:28 AM MT): The block-and-cone stand-in beside the treasury wheel is gone. A crowned, robed figure now leans against the wall in the shared build. We’re still in Phase 3 graphics refinement; the private playable copy has not been redeployed.
+Status 161 (Dec 6, 2026, 2:28 AM MT): The block-and-cone stand-in beside the treasury wheel is gone. A crowned, robed figure now leans against the wall in the shared build. We’re still in Phase 3 graphics refinement; the private playable copy has not been redeployed. The clock tick was on time; checking and attaching the stills and clips carried delivery past 2:31 AM MT.
 
 What landed:
 - MEASURED: the playable figure uses 13,000 triangles; the film figure uses 31,822. Both wear the same pleated robe and dusted gold finish.
