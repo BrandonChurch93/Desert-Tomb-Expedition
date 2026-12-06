@@ -1,0 +1,18 @@
+#!/bin/bash
+# chain.sh: every probe of round 2, one after another (one render process at a time); each step has its own log and record
+cd /home/user/workspace/dte; G=out/work/ground_r2
+step() { local name=$1; shift; local dist=$1 tag=$2 parts=$3; OUT_NAME=$name node $G/gprobe2.mjs $dist $tag $parts > $G/g_${tag}_$name.log 2>&1; echo "exit $?" >> $G/g_${tag}_$name.log; echo "$(TZ=America/Boise date +%H:%M:%S) $tag $name $(tail -1 $G/g_${tag}_$name.log)" >> $G/chain.progress; }
+step stations $G/dist_rs rs stations
+step path     $G/dist_rs rs path
+step stills   $G/dist_rs rs still:22:out,still:11:in,still:27:out,view:front.test,view:camp.test,view:exterior.camp
+step stations $G/dist_rc rc stations
+step path     $G/dist_rc rc path
+rm -rf dist; cp -al $G/dist_rs dist
+RAYS=1 node out/work/route_r1/probe2.mjs dist full rs_full $G/full_rs 10 > $G/full_rs.log 2>&1; echo "exit $?" >> $G/full_rs.log; echo "$(TZ=America/Boise date +%H:%M:%S) passage $(tail -1 $G/full_rs.log)" >> $G/chain.progress
+step stills   $G/dist_rc rc still:11:in,view:front.test
+step stills   $G/dist_rp rp still:11:in,still:27:out,view:front.test,view:camp.test,view:exterior.camp
+step stills   $G/dist_rx rx still:27:out,look:22:out,look:29:out,view:camp.test
+step views    out/work/route_r1/dist_rr0 rr0 view:front.test
+step views    out/work/route_r1/dist_rr1 rr1 view:front.test
+step stations $G/dist_rx rx stations
+echo done > $G/chain.done

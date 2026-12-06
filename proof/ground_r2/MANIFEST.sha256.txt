@@ -1,0 +1,20 @@
+# ground round 2: every file of this round on agent/front-quality-r1-proof: sha256, bytes, path
+49389c88588c9cd38dea58befe8b5f98b8b4498996b257ac48c52c27adf8035a     951736  proof/ground_r2/trials/s1_ledge_at_mouth/s1_look_run11_in.png
+bc2256f72294c4ab9e98d7e6f832930035f4c03a63c57b89b4104707106287a1     843391  proof/ground_r2/trials/s1_ledge_at_mouth/s1_look_run16_in.png
+d9b0e32af2dc4e19943d121072f80341c4dbcf227d9014a45d3c02fcc8e689d2     526057  proof/ground_r2/trials/s1_ledge_at_mouth/s1_look_run22_out.png
+22bac50e5608ccb62ed2e30bc803a0ee1e990199fb96f5b022cd3fb11a8d7ebd     625083  proof/ground_r2/trials/s1_ledge_at_mouth/s1_look_run26_in.png
+ac6e23ae291ed76f9197ea71d40e83bfe60ab8bbd0b6dbf7f40cf6d2e03d67f1     586760  proof/ground_r2/trials/s1_ledge_at_mouth/s1_look_run27_out.png
+4edb2c05395e6e34743de4102040908d9257bf3c5ffe9495d91ec6e7a9264c88     393492  proof/ground_r2/trials/s1_ledge_at_mouth/s1_look_run30_out.png
+a6fe85ea791d7d15dc8699183d582f44347aeaa660da04afe58f48d161af98fa     915663  proof/ground_r2/trials/s2_short_feather/s2_look_run10_in.png
+60b5bc4ef4d4ed2e7ea36381318ab3a09d9468a365a406959294e4a0b9433be6     513891  proof/ground_r2/trials/s2_short_feather/s2_look_run20_out.png
+273abe87e1e0c42a723185039930202ad5802754927c9db6c29b48184ccd89bd     522492  proof/ground_r2/trials/s2_short_feather/s2_look_run22_out.png
+a99ad0ce19d562414f7926a0cb2197ca0528981b8dc43192fa1946c729007b17     597695  proof/ground_r2/trials/s2_short_feather/s2_look_run24_in.png
+590be29a4f9921c1fdc56cd9d81261ea9aad0efff2656a45fef445c2416279e6     593579  proof/ground_r2/trials/s2_short_feather/s2_look_run27_out.png
+4edb2c05395e6e34743de4102040908d9257bf3c5ffe9495d91ec6e7a9264c88     393492  proof/ground_r2/trials/s2_short_feather/s2_look_run30_out.png
+6016dfea2b56f5dd7eb9b74372661c387d28653678aaa9c9d7751ef8d4ca65aa     527875  proof/ground_r2/trials/s3_long_feather_mottled/s3_look_run22_out.png
+82ea513eab8085fea6a1913a517cb68ae32d016c5a4e50907989147e322b4b70     661624  proof/ground_r2/trials/s3_long_feather_mottled/s3_look_run27_out.png
+4108f3929bbf99e14b541b8ab250501cb6147d8529f681924f25cb08ba3a5ad4     623920  proof/ground_r2/trials/s3_long_feather_mottled/s3_look_run29_out.png
+03e70d5bce7c50a8418cd7d5f0d75e89d99d84eb14d84e0c69910fd724deae01     556693  proof/ground_r2/trials/s3_long_feather_mottled/s3_look_run33_in.png
+f5866caa5bc02f3b2fd44f52bace39704ec2dd32cd4caa38934f56e90a6f0770        917  records/ground_r2/build.sh.txt
+2863a2ba46ad369ff63d1d254644a2994efb856150ce81d2fa57d15d469ff492       1424  records/ground_r2/chain.sh.txt
+be0cc1b69f6efbef5c599cae7aef523623b2f60b5cb2f641f65044641b4afaaa       9005  records/ground_r2/gprobe2.mjs.txt

@@ -1,0 +1,106 @@
+// gprobe.mjs <dist dir> <tag> <parts> : parts is a comma list of
+//   stations  the page in capture mode (blockout scene, film tier); the camera set at the walker's eye height on the
+//             route's middle every metre from run 10 (the court's mouth) to run 33 (3 m outside the canyon's mouth),
+//             facing in and facing out with the walking camera's pitch and field; and the two wall-foot views of the
+//             route repair's count at runs 11, 13, 15, 23, 29. Rays over each view; no picture.
+//   path      the same camera carried along the route's middle, in (run 34 to 10) and out again, every 0.25 m; a
+//             640x360 picture of each, unmarked, and rays over each.
+//   still:<run>:<in|out>  one picture at the page's native 2720x1530, unmarked.
+// Every ray that meets nothing, or first meets a surface lower than 0.4 m under the floor, or first meets the back of
+// the cliffs' skin, is written down with the place where it crosses the floor's level.
+import { launch } from '../../../tools/lib/browser.mjs';
+import { serveDist } from '../../../tools/lib/serve.mjs';
+import { writePng } from '../../../tools/lib/session.mjs';
+import { join } from 'node:path';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+const [distDir, tag, partsArg] = process.argv.slice(2);
+const parts = (partsArg ?? 'stations').split(',');
+const ROOT = process.cwd(); const GD = join(ROOT, 'out/work/ground_r2');
+const server = await serveDist({ dir: join(ROOT, distDir), ensureFresh: false, code: 'x' });
+const b = await launch({ width: 960, height: 540 });
+const page = b.page; const errors = [];
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
+await page.addInitScript(readFileSync(join(GD, 'gray.js'), 'utf8'));
+const t0 = Date.now();
+const rec = { dist: distDir, tag, build: JSON.parse(readFileSync(join(ROOT, distDir, 'build-record.json'), 'utf8')).codeHash?.slice(0, 12) ?? null, views: [] };
+await page.goto(`${server.url}?mode=capture&tier=film&scene=blockout`);
+await page.evaluate(() => window.__DTE__.ready);
+const T = 35 * Math.PI / 180, FLOOR = -1.2, EYE = 0.45, PITCH = -0.1, VFOV = 43;
+const at = (run) => run <= 22 ? [0, run] : [(run - 22) * Math.sin(T), 22 + (run - 22) * Math.cos(T)];
+const coords = (x, z) => { if (z <= 22 || (x * Math.sin(T) + (z - 22) * Math.cos(T)) <= 0) return { run: z, lat: x }; const r = x * Math.sin(T) + (z - 22) * Math.cos(T); return { run: 22 + r, lat: x * Math.cos(T) - (z - 22) * Math.sin(T) }; };
+// heading along the route at a run, turning evenly over 1 m each side of the bend; inward = toward the court
+const heading = (run, inward) => { const k = Math.min(1, Math.max(0, (run - 21) / 2)); const a = k * T; const d = [Math.sin(a), Math.cos(a)]; return inward ? [-d[0], -d[1]] : d; };
+const setView = async (run, inward, size) => {
+  const p = at(run), h = heading(run, inward); const pos = [p[0], EYE, p[1]];
+  const look = [pos[0] + h[0] * Math.cos(PITCH) * 10, pos[1] + Math.sin(PITCH) * 10, pos[2] + h[1] * Math.cos(PITCH) * 10];
+  await page.evaluate(([pp, ll, f]) => { window.__DTE__.setCamera(pp, ll, f); window.__DTE__.draw(); }, [pos, look, VFOV]);
+  return { pos, look };
+};
+const savePicture = async (file) => { const chunk = 6 * 1024 * 1024; let from = 0; const bufs = []; let length = Infinity, w_ = 0, h_ = 0; while (from < length) { const k = await page.evaluate(([f, c]) => window.__DTE__.pixels(f, c), [from, chunk]); length = k.length; w_ = k.width; h_ = k.height; bufs.push(Buffer.from(k.base64, 'base64')); from = k.to; } writePng(file, { width: w_, height: h_, data: Buffer.concat(bufs) }); return [w_, h_]; };
+let names = null;
+const read = async (nx, ny, margin) => {
+  const g = await page.evaluate(([a, b_, c]) => { const r = window.__G__.grid(a, b_, c); return { ...r, names: window.__G__.names() }; }, [nx, ny, margin]);
+  names = g.names; const o = g.origin; const q = { rays: g.rays.length, nothing: 0, under: 0, within: 0, sky: 0, firsts: {}, bad: [] };
+  for (const [i, j, dx, dy, dz, m, d, fe] of g.rays) {
+    const name = m < 0 ? null : names[m];
+    const cross = dy < -0.02 ? (() => { const s = (FLOOR - o[1]) / dy; const x = o[0] + dx * s, z = o[2] + dz * s; const c = coords(x, z); return { x: +x.toFixed(2), z: +z.toFixed(2), run: +c.run.toFixed(2), lat: +c.lat.toFixed(2), far: +s.toFixed(2) }; })() : null;
+    if (m < 0) { if (!cross) { q.sky++; continue; } q.nothing++; q.bad.push({ kind: 'nothing', i, j, dir: [dx, dy, dz], floor: cross }); continue; }
+    q.firsts[name] = (q.firsts[name] || 0) + 1;
+    const hy = o[1] + dy * d;
+    if (/camp_canyon_cliffs_hero/.test(name) && !fe) { q.within++; q.bad.push({ kind: 'within', i, j, dir: [dx, dy, dz], d, floor: cross }); }
+    else if (hy < FLOOR - 0.4) { q.under++; q.bad.push({ kind: 'under', i, j, dir: [dx, dy, dz], d, mesh: name, hitY: +hy.toFixed(2), floor: cross }); }
+  }
+  return q;
+};
+for (const part of parts) {
+  if (part === 'stations') {
+    await page.evaluate(() => window.__DTE__.setFormat(960, 540));
+    for (let run = 10; run <= 33; run++) for (const inward of [true, false]) {
+      const v = await setView(run, inward); const q = await read(24, 14, 0.96);
+      rec.views.push({ part, name: `run${run}_${inward ? 'in' : 'out'}`, run, inward, eye: v.pos, ...q }); console.log(`run${run}_${inward ? 'in' : 'out'}`, q.nothing, q.under, q.within);
+    }
+    const at2 = (run, lat) => run <= 22 ? [lat, run] : [(run - 22) * Math.sin(T) + lat * Math.cos(T), 22 + (run - 22) * Math.cos(T) - lat * Math.sin(T)];
+    for (const run of [11, 13, 15, 23, 29]) for (const side of [-1, 1]) {
+      const e = at2(run, 0), t = at2(run - 1.2, side * 1.7);
+      await page.evaluate(([pp, ll]) => { window.__DTE__.setCamera(pp, ll, 60); window.__DTE__.draw(); }, [[e[0], EYE, e[1]], [t[0], FLOOR, t[1]]]);
+      const q = await read(12, 8, 0.95);
+      rec.views.push({ part: 'feet', name: `feet_run${run}_${side < 0 ? 'left' : 'right'}`, run, eye: [e[0], EYE, e[1]], ...q }); console.log(`feet_run${run}_${side < 0 ? 'left' : 'right'}`, q.nothing, q.under, q.within);
+    }
+  } else if (part === 'path') {
+    await page.evaluate(() => window.__DTE__.setFormat(640, 360));
+    const dir = join(GD, 'path_' + tag); mkdirSync(dir, { recursive: true }); let n = 0;
+    const NORAYS = process.env.PATH_RAYS === '0';
+    for (const inward of [true, false]) for (let k = 0; k <= 96; k++) {
+      const run = inward ? 34 - k * 0.25 : 10 + k * 0.25;
+      const v = await setView(run, inward); const q = NORAYS ? {} : await read(16, 9, 0.96);
+      await savePicture(join(dir, `${tag}_${String(n).padStart(4, '0')}.png`));
+      rec.views.push({ part, name: `path_${String(n).padStart(4, '0')}`, run: +run.toFixed(2), inward, eye: v.pos, ...q }); n++;
+    }
+    console.log('path frames', n);
+  } else if (part.startsWith('view:')) {
+    // view:<name>  one of the page's own named views (the camera of a key picture), unmarked, 1360x765, with rays
+    const name = part.slice(5);
+    await page.evaluate(() => window.__DTE__.setFormat(1360, 765));
+    await page.evaluate((v) => window.__DTE__.still(v), name);
+    const q = await read(48, 27, 0.98);
+    const file = join(GD, 'frames', `${tag}_view_${name.replace(/\./g, '_')}.png`); const size = await savePicture(file);
+    rec.views.push({ part: 'view', name: `view_${name}`, size, ...q }); console.log('view', name, size, q.nothing, q.under, q.within);
+  } else if (part.startsWith('look:')) {
+    // look:<run>:<in|out>  one unmarked picture at 1360x765, no rays
+    const [, run, way] = part.split(':');
+    await page.evaluate(() => window.__DTE__.setFormat(1360, 765));
+    const v = await setView(Number(run), way === 'in');
+    const file = join(GD, 'frames', `${tag}_look_run${run}_${way}.png`); const size = await savePicture(file);
+    rec.views.push({ part: 'look', name: `look_run${run}_${way}`, run: Number(run), inward: way === 'in', eye: v.pos, size }); console.log('look', run, way, size);
+  } else if (part.startsWith('still:')) {
+    const [, run, way] = part.split(':');
+    await page.evaluate(() => window.__DTE__.setFormat(2720, 1530));
+    const v = await setView(Number(run), way === 'in'); const q = await read(48, 27, 0.98);
+    const file = join(GD, 'frames', `${tag}_still_run${run}_${way}.png`); const size = await savePicture(file);
+    rec.views.push({ part: 'still', name: `still_run${run}_${way}`, run: Number(run), inward: way === 'in', eye: v.pos, size, ...q }); console.log('still', run, way, size, q.nothing, q.under, q.within);
+  }
+}
+rec.names = names; rec.soup = await page.evaluate(() => { const s = window.__G__.build(); return { meshes: s.meshes, triangles: s.triangles }; }); rec.console = errors; rec.wallSeconds = (Date.now() - t0) / 1000;
+writeFileSync(join(GD, `g_${tag}_${(process.env.OUT_NAME ?? parts.map((p) => p.replace(/:/g, '-')).join('+'))}.json`), JSON.stringify(rec));
+console.log('exit-ok', rec.wallSeconds);
+await b.close?.(); await server.close?.(); process.exit(0);
