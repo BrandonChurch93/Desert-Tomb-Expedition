@@ -398,9 +398,11 @@ const GRAIN_VERT = /* glsl */ `
       // it rolls: each cloud lifts on the way (to between shin and hip) and comes down again; the crest is what
       // shows, standing before the dark of the far end
       p.y -= aDrift.w * smoothstep( 0.0, 0.75, t ) - ( 0.25 + 0.55 * aDrift.z ) * sin( 3.1416 * f ) * ( 1.0 - 0.5 * f );
-      // it comes in gusts: what left the heap in a slack moment stays thin all the way
-      float leftD = uTimeS - t / aGrain.y;
-      float gust = 0.4 + 0.6 * smoothstep( -0.4, 0.6, sin( leftD * 0.45 ) + 0.6 * sin( leftD * 0.19 + 1.3 ) );
+      // it comes in gusts: fronts that lie across the drift and travel along it, away from the heap, so that
+      // neighbouring clouds thin and thicken together (a cloud's own departure would wash out in the sum)
+      float w1 = 0.5 + 0.5 * sin( 6.2832 * ( 2.5 * f - uTimeS / 3.6 ) + 1.2 * ( aDrift.z - 0.5 ) );
+      float w2 = 0.5 + 0.5 * sin( 6.2832 * ( 1.3 * f - uTimeS / 6.1 ) );
+      float gust = 0.25 + 0.75 * w1 * ( 0.6 + 0.4 * w2 );
       seen = smoothstep( 0.0, 0.12, t ) * ( 1.0 - smoothstep( 0.62, 1.0, t ) ) * gust;
       vSoft = 1.0;
     }
