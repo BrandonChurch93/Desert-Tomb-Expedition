@@ -1,0 +1,17 @@
+ret_far (first thing on the line that is not a dust sheet or the haze; hands and tools are not in the scene read and count under what lies behind them)
+    577 of   693 lines moved, L 82.9 -> 63.4 : escape_hero_doorway_frame < area_9_escape / 588:escape_hero_doorway_frame_pbr
+    189 of   399 lines moved, L 90.1 -> 70.7 : keyroom_light_shafts < area_6_keyroom / 190:keyroom_light_shaft
+     46 of    46 lines moved, L 91.5 -> 67.6 : keyroom_floor_flags < area_6_keyroom / 698:bk_sandstone_slab
+     43 of  2361 lines moved, L 28.5 -> 21.4 : keyroom_far_wall_gallery_face < area_6_keyroom / 694:bk_sandstone_blocks
+     30 of    34 lines moved, L 86.0 -> 47.0 : corridors_portals_minor < corridors_built / 865:corridors_portals_minor
+      1 of     3 lines moved, L 75.4 -> 72.2 : bridge_far_door_gilded < area_5_bridge / 154:bridge_hammered_gold
+  not moved at all: bridge_flame_outers, exterior_desert_horizon, keyroom_entry_gilt_lining, keyroom_wall_blocks, keyroom_wall_joints
+ret_thr (first thing on the line that is not a dust sheet or the haze; hands and tools are not in the scene read and count under what lies behind them)
+    362 of  1638 lines moved, L 65.4 -> 50.1 : keyroom_light_shafts < area_6_keyroom / 190:keyroom_light_shaft
+     60 of    60 lines moved, L 85.1 -> 48.0 : corridors_portals_minor < corridors_built / 865:corridors_portals_minor
+     39 of  1522 lines moved, L 29.5 -> 22.1 : keyroom_wall_blocks < area_6_keyroom / 697:bk_sandstone_slab
+     29 of   369 lines moved, L 67.0 -> 59.3 : exterior_desert_horizon < area_1_camp / 683:mat_desert_horizon_baked
+      6 of     8 lines moved, L 62.1 -> 47.6 : bk_bridge_shell_2 < bk_bridge_shell / 688:bk_sandstone_slab
+      3 of     6 lines moved, L 45.0 -> 35.7 : bridge_far_door_gilded < area_5_bridge / 154:bridge_hammered_gold
+      1 of    64 lines moved, L 22.4 -> 18.3 : keyroom_wall_joints < area_6_keyroom / 188:keyroom_wall_joint
+  not moved at all: bridge_flame_outers, escape_debris_sparks, keyroom_chains_iron, keyroom_cobwebs, keyroom_entry_gilt_lining, keyroom_torch_brackets_iron, keyroom_web_sheets
