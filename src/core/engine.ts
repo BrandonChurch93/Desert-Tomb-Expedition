@@ -343,6 +343,7 @@ export class Engine {
   private handsMotionPhaseS = 0;
   private autopilotQueue: WalkScriptCommand[] = [];
   private autopilotWaitTicks = 0;
+  private autopilotBurialGaze: { yaw: number; pitch: number } | null = null;
   private performerClip: CampMotionClipBundle | null = null;
   private performerTick = 0;
   private jitters: SampleJitter[] = [];
@@ -510,6 +511,7 @@ export class Engine {
         this.autopilotWaitTicks -= 1;
         this.walkSim.stepOneTick();
         this.clock.advance(1);
+        this.applyAutopilotBurialGaze(dt);
         continue;
       }
       const cmd = this.autopilotQueue[0];
@@ -553,8 +555,52 @@ export class Engine {
         this.walkSim.stepOneTick();
         this.clock.advance(1);
       }
+      this.applyAutopilotBurialGaze(dt);
     }
     this.syncBlockoutVisuals();
+  }
+
+  /**
+   * Scripted autopilot-only gaze in Area 8 (burial chamber): smoothly turns the autopilot head
+   * toward the open sarcophagus interior and burial mask during lid opening and pickup, then
+   * eases pitch back to level (-0.1 rad) as the escape begins. Never called in live or XR mode.
+   */
+  private applyAutopilotBurialGaze(dt: number): void {
+    if (!this.walkSim) return;
+    const s = this.walkSim.state;
+    const w = s.walker;
+    const m = s.mechanisms;
+    const maxStep = (42 * Math.PI / 180) * dt;
+    const stepAngle = (cur: number, target: number, maxRad: number): number => {
+      let diff = target - cur;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) <= maxRad) return target;
+      return cur + Math.sign(diff) * maxRad;
+    };
+
+    if (s.areaId === '8' && m.sarcophagusLidOpenProgress > 0 && !m.maskLifted) {
+      if (!this.autopilotBurialGaze) {
+        this.autopilotBurialGaze = { yaw: w.yaw, pitch: w.pitch };
+      }
+      const dx = 0.0 - w.x;
+      const dy = -2.475 - w.eyeY;
+      const dz = -111.188 - w.z;
+      const targetYaw = Math.atan2(-dx, -dz);
+      const targetPitch = Math.atan2(dy, Math.hypot(dx, dz));
+      this.autopilotBurialGaze.yaw = stepAngle(this.autopilotBurialGaze.yaw, targetYaw, maxStep);
+      this.autopilotBurialGaze.pitch = stepAngle(this.autopilotBurialGaze.pitch, targetPitch, maxStep);
+      w.yaw = this.autopilotBurialGaze.yaw;
+      w.pitch = this.autopilotBurialGaze.pitch;
+    } else if (this.autopilotBurialGaze) {
+      const nextPitch = stepAngle(this.autopilotBurialGaze.pitch, -0.1, (48 * Math.PI / 180) * dt);
+      this.autopilotBurialGaze.pitch = nextPitch;
+      w.pitch = nextPitch;
+      if (Math.abs(nextPitch - (-0.1)) < 0.005) {
+        w.pitch = -0.1;
+        this.autopilotBurialGaze = null;
+      }
+    }
   }
 
   /** Interactive E / click pick-up, camp lamp light, or door-seal check in blockout mode. A session gives the hand. */
