@@ -1,48 +1,37 @@
 Decision needed: None
 The build keeps running.
 
-Status 174 · December 6, 2026, 12:47 PM MT · Phase 3: graphics refinement. The bridge trial reached both ledges, but it started at the bridge, not at camp. Nothing from this round was installed or deployed.
+Status 175 · December 6, 1:09 PM MT · Phase 3: The look sample, in progress. MEASURED: 33.34 of 36 quality hours used; 2.66 hours remain until the graphics review, not until project completion.
 
-## What landed
+What landed:
+- MEASURED: Using ordinary desktop controls, the player lit the torch at camp, opened the tomb entrance and descended to the Hall of Pillars.
+- MEASURED: Desktop controls could not turn the four mirrors. The seal stayed dark, the far door stayed shut, and the walk stopped before the bridge.
+- MEASURED: All 50 test rays cleared the trial gallery doorway. The first king’s fists occupy separate surfaces; their brightness in play remains UNKNOWN.
+- STATED: Six simulated burial-room checks passed with a drag guard. The fix is unverified in a browser. No trial went into the playable build.
 
-- MEASURED: Starting with the bridge deployed, fires lit and torch carried, the timed crossing reached the far ledge and returned without a setback.
-- MEASURED: In an already-open burial room, dragging to look no longer took the mask. A deliberate click or the E key still started the escape.
-- MEASURED: A keyboard walk from the Key Room covered 15.43 m. The two-second clip is a separate camera sweep, not footage of that walk.
-- STATED: The gallery builder reports the sand notch is gone. Looking back still exposes the missing south wall in both versions.
+Attached:
+- Dig Camp — Start of the Walk; Dig Camp — After Lighting the Torch. The torch is lit in the run record but not visible in the picture.
+- Tomb Front — Before and After Opening the Door. The views look identical even though the recorded door state changed.
+- Entry Ramp — Descent from Camp; Hall of Pillars — View from the Ramp; Hall of Pillars — Where the Walk Stops. The last view is obstructed; the run record identifies the far door.
 
-## Attached
-
-| Work in progress | What to look for |
-| --- | --- |
-| Gallery 3753–3756 and the separate Look Pick | Standing film control and trial, then play control and trial. The trial shows more bright floor and less depth than the approved look. |
-| Gallery 3757–3760 | Looking back past the first right base; a two-second pass; the missing wall before and after the sand change. The Key Room stands alone against the beige background. |
-| Blade Bridge 3761–3763 | Failed crossing control, far ledge, then near ledge on return. The timed trial began at the deployed bridge. |
-| Burial 3764–3766 | Accidental pickup, guarded look-away, deliberate pickup. The first two pictures face the fire; the game records, not the pictures alone, distinguish their outcomes. |
-| First King 3767 | Round 34 fist comparison, not a new render. The later lighting study used a different model and different light maps; it does not justify brightening the installed fist. |
-
-## Phases remaining
-
-| Phase | Work remaining | What you receive |
+Phases:
+| Phase | State | What you receive |
 | --- | --- | --- |
-| 3 · Look sample | Refine the gallery, statues, hands and scorpion at walking height. | Reference comparisons, gallery clip and human-motion clip for review. |
-| 4 · Rooms and props | Finish the remaining rooms and check their return routes. | Each scene beside its reference. |
-| 5 · Sound | Paused at your request; graphics continue. | Sound samples and a credit count if you reopen it. |
-| 6 · Full expedition | Prove the route from camp through escape. | Whole-film preview and private playable walk for review. |
-| 7 · Final delivery | Confirm the render host with you before rendering. | Both 4K cuts, with and without the prompt, plus the portfolio package and live experience. |
+| 0 · Setup | Done | Look pick and baseline scene still. |
+| 1 · Route | Done | Rough cut of the planned expedition. |
+| 2 · Blockout | Done | Playable route on stand-ins, walk preview and first motion test. |
+| 3 · Look sample | In progress | Gallery stills beside the references, a gallery clip and a human-motion test for review. |
+| 4 · Remaining places, creature and tools | Pending | Each unit beside its reference or look target. |
+| 5 · Sound | Paused at your request | Sound samplers and credit totals after you approve further audio work. |
+| 6 · Whole-film preview | Pending | Full preview, playable build and reference comparisons before the final render. |
+| 7 · Final delivery | Pending | After render-host confirmation: both 4K cuts, review page, portfolio package and playable build. |
 
-## Open items
+Open items:
+- Next: Verify the mirror interaction and visible door movement, then prove both bridge crossings and the burial return from camp.
+- Next: Walk through the gallery doorway and back. Check the carried hands and torch and the brightness of the first king’s fists in play.
+- MEASURED: 0 clear, 0 parked, 0 Accepted by Brandon. The gallery, hands and scorpion still show stand-ins.
+- UNKNOWN: Project score, lowest-scoring scene and completion date. The target is 9; the minimum is 7.
 
-- Prove the bridge and burial return in continuous play from camp. The burial attempt timed out 9.4 cm short; an obstruction is not established.
-- Fix the gallery’s missing wall without blocking its doorway. Check the canyon’s off-centre stops and the key-room escape without visible hands or carried light.
-- Check the first king’s fist lighting on the installed model, hand contact with the cord, and three scorpion claw samples over 15 mm.
-- UNKNOWN: completion date, project score and lowest-scoring scene. The gallery, hands and scorpion still use stand-ins; the statues have not been approved.
+Renders / ElevenLabs credits: MEASURED: 960×540 route stills; no new video, production bake or final render. STATED: 2,085 of 3,000 credits last recorded; zero spent since your stop.
 
-Quality: target 9, minimum 7. No unit judged: 0 clear, 0 parked, 0 Accepted by Brandon.
-
-Quality clock — MEASURED: 32.97 of 36 hours used; 3.03 hours until your graphics review, not until completion. I missed the 10:15 AM MT update while recovering the prior delivery and checking this evidence. The clock excluded the 182-minute gap and added zero. Measured build hours: Phase 0, 3.47; Phase 2, 1.07; Phase 3, 67.13.
-
-Checks: 23 of 23 approved references matched. The last lead TypeScript check passed; both attempts to run regression tests ran out of disk space before collection. No lead regression tests ran.
-
-Renders / ElevenLabs: no new full render or deployment. Last recorded spend: 2,085 of 3,000 credits; zero since your stop. No audio prompts, settings or music changed.
-
-Links: [Build record and picture guide](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private working review — unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Camp walk and stopping point](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/709f3d44f94373b07a64e8b82be7e34b5d9c93c5/reports/bridge/round10-camp-to-bridge.md) · [Gallery wall trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/662f5610ca57237a108edcf68c48cc077e2591e5) · [First king’s fists](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/c6131746965b15079923d52cd57350e771b2d73f/reports/king1/round37-final.md) · [Burial input trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/f5015d8047fb062db9b87d810b59bd348cbae86b) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
