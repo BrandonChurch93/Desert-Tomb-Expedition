@@ -2,3 +2,5 @@ Round 39A, forward against sought, the 39A recorder (t/clip.mjs forward, t/sough
 SOUGHT D3-bdbd8bf8 fixed index 36 time 3.000 sought 500a8a7362c9b1ff733b5b0744d068b4895dc87a40bca0c1a5b63fc4ee0f3e09 forward 500a8a7362c9b1ff733b5b0744d068b4895dc87a40bca0c1a5b63fc4ee0f3e09 EQUAL
 SOUGHT D3-bdbd8bf8 walk index 60 time 5.000 sought 6a16c2843acc456cb0c71e1bbff7c5cdaf1c3a701a53babf4802be685943d57b forward 6a16c2843acc456cb0c71e1bbff7c5cdaf1c3a701a53babf4802be685943d57b EQUAL
 38A's clock-fed A frames (hook alone, no capture step between frames) against 39A's layer-hidden frames (5 ticks stepped before each): no frame equal; 0 to 58 px by 8+ of 230,400 (the carried torch follows the capture tick; STATED from the code).
+SOUGHT D5-6d723abb fixed index 36 time 3.000 sought 1744b392ea36f5e9a5c6111ca21d4c363b0a607792117ce4b354b773140656c4 forward 1744b392ea36f5e9a5c6111ca21d4c363b0a607792117ce4b354b773140656c4 EQUAL
+SOUGHT D5-6d723abb walk index 60 time 5.000 sought f475ee079047a81dbf6bd415551865baf48612df373ef94e3d64d4c94c5c9218 forward f475ee079047a81dbf6bd415551865baf48612df373ef94e3d64d4c94c5c9218 EQUAL

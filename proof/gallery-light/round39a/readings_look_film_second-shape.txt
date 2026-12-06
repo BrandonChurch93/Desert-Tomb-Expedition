@@ -1,0 +1,39 @@
+Round 39A readings at the LOOK eye, the regular film still (time 0), 1360x765 (approved brought to 1360x765). Order: approved, main bc11f3d0, A 0465229b, 38A drift bed1355a, 39A first shape bdbd8bf8, 39A second shape 6d723abb, all dust hidden (38A's hid-3deaafe9).
+boxes (x0,y0,x1,y1 px at 1360x765): {"fall": [674, 291, 686, 481], "over heap": [623, 414, 737, 495], "right low": [736, 499, 813, 532], "left low": [547, 499, 624, 532], "right bay": [797, 494, 863, 534]}
+Desert Tomb Expedition - R2 1B - 2720x1530.png {"fall": [1.2, 2.95], "over heap": [8.53, 23.49], "right low": [29.23, 50.59], "left low": [51.22, 60.84], "right bay": [24.37, 41.66]}
+gallery.look_main-bc11f3d0_film_1360x765.png {"fall": [14.22, 29.27], "over heap": [6.83, 25.13], "right low": [43.4, 63.16], "left low": [44.63, 65.55], "right bay": [42.5, 58.68]}
+gallery.look_Afit-0465229b_film_1360x765.png {"fall": [4.01, 9.2], "over heap": [7.79, 21.31], "right low": [43.59, 62.91], "left low": [45.11, 64.73], "right bay": [42.5, 58.68]}
+gallery.look_T5-bed1355a_film_1360x765.png {"fall": [0.42, 0.55], "over heap": [3.15, 13.3], "right low": [44.95, 63.05], "left low": [44.29, 64.72], "right bay": [46.67, 59.58]}
+gallery.look_D3-bdbd8bf8_film_1360x765.png {"fall": [4.01, 9.2], "over heap": [7.79, 21.31], "right low": [46.37, 65.25], "left low": [47.9, 65.9], "right bay": [43.34, 61.42]}
+gallery.look_D5-6d723abb_film_1360x765.png {"fall": [4.01, 9.2], "over heap": [7.79, 21.31], "right low": [43.7, 61.31], "left low": [44.38, 62.98], "right bay": [42.55, 57.82]}
+gallery.look_hid-3deaafe9_film_1360x765.png {"fall": [0.38, 0.33], "over heap": [2.7, 10.04], "right low": [42.62, 62.87], "left low": [44.29, 64.72], "right bay": [42.5, 58.68]}
+gallery.look_D5-6d723abb_film_1360x765.png
+gallery.look_D5-6d723abb_film_1360x765.png
+{"ceiling_near": {"px": 1872, "mean": 15.32, "median": 14.93, "p99": 41.0, "dots": 26.07}, "ceiling_mid": {"px": 45770, "mean": 15.92, "median": 13.26, "p99": 75.88, "dots": 62.62}, "ceiling_far": {"px": 9696, "mean": 1.25, "median": 0.68, "p99": 14.29, "dots": 13.6}, "fall_line_excess": {"mean": 1.8, "max": 13.02, "rows": 56}, "far_aisle_floor": {"px": 2366, "mean": 35.97}, "far_air": {"box": [624, 367, 734, 501], "mean": 7.43, "p90": 22.32}, "changed_vs_baseline": {"px": 29721, "max_step": 101, "box": [383, 56, 1137, 656], "top_quarter_px": 2, "outside_middle_third_px": 709}}
+-- t/cal.py: second shape film against A film (38A's), time 0
+['r39', 'proof', 'gallery.look_D5-6d723abb_film_1360x765.png'] vs ['proof', 'gallery.look_Afit-0465229b_film_1360x765.png']
+  flags near       control  43.88  trial  43.68  diff -0.20
+  flags by heap    control  63.48  trial  61.97  diff -1.50
+  right low        control  43.59  trial  43.70  diff +0.11
+  left low         control  45.11  trial  44.38  diff -0.72
+  far pillars air  control   4.76  trial   4.76  diff -0.00
+  over heap        control   7.79  trial   7.79  diff -0.00
+  px by 8+ (of 1360x765): 10588  brighter 889  darker 9699  L* added (thousands) 9.0  taken 91.2  largest step up 24.5  down -18.2
+-- t/cal.py: second shape film against all dust hidden
+['r39', 'proof', 'gallery.look_D5-6d723abb_film_1360x765.png'] vs ['proof', 'gallery.look_hid-3deaafe9_film_1360x765.png']
+  flags near       control  43.88  trial  43.68  diff -0.20
+  flags by heap    control  63.48  trial  61.97  diff -1.50
+  right low        control  42.62  trial  43.70  diff +1.08
+  left low         control  44.29  trial  44.38  diff +0.09
+  far pillars air  control   1.46  trial   4.76  diff +3.30
+  over heap        control   2.70  trial   7.79  diff +5.09
+  px by 8+ (of 1360x765): 25008  brighter 15323  darker 9685  L* added (thousands) 100.3  taken 90.1  largest step up 24.5  down -18.2
+-- t/cal.py: second shape film against main
+['r39', 'proof', 'gallery.look_D5-6d723abb_film_1360x765.png'] vs ['proof', 'gallery.look_main-bc11f3d0_film_1360x765.png']
+  flags near       control  43.90  trial  43.68  diff -0.22
+  flags by heap    control  63.76  trial  61.97  diff -1.79
+  right low        control  43.40  trial  43.70  diff +0.30
+  left low         control  44.63  trial  44.38  diff -0.24
+  far pillars air  control   3.45  trial   4.76  diff +1.32
+  over heap        control   6.83  trial   7.79  diff +0.95
+  px by 8+ (of 1360x765): 29721  brighter 12288  darker 17433  L* added (thousands) 71.8  taken 166.4  largest step up 24.5  down -35.5

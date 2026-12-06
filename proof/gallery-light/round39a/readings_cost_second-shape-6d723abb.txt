@@ -1,0 +1,9 @@
+  1360x765 film (16 samples) drawn in 85.89 s; load 5.62 s
+73863a69ca3fe957
+  640x360 rough (1 samples) drawn in 28.29 s; load 5.68 s
+05660fde0292d096
+cost-D5-6d723abb state1 area 7 tick 660 lit [true,true,true,false,false,false,false,false,true,true,true,false,false,false,false,false]
+cost-D5-6d723abb frames 108 mean draw ms 880
+QCOST_DONE D5-6d723abb 06:14:49
+
+Compare, same recipe (out/work/r38/qcost.sh), one render alone, in round 38A: main bc11f3d0 film 85.20 s, rough 26.91 s, walk 836 ms a frame; 38A shape 3409ab06 film 83.78 s, rough 27.18 s, walk 858 ms. One run each; the run-to-run spread is not measured. The film still's sha256 here (73863a69ca3fe957...) equals the proof still gallery.look_D5-6d723abb_film_1360x765.png.
