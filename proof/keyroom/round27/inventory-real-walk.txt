@@ -1,0 +1,11 @@
+torch change 1 area 1 z 54.99 escape false camp_crate/false holder null
+torch change 679 area 1 z 54.95 escape false other_hand/false holder null
+torch change 1348 area 1 z 52.95 escape false other_hand/true holder null
+torch change 4388 area 2 z 1.10 escape false door_seal_holder/true holder holder_door_seal
+torch change 5532 area 2 z 1.10 escape false other_hand/true holder null
+torch change 17954 area 8 z -110.25 escape false rides_at/true holder holder_sarcophagus
+control {"tick":12946,"area":"6","x":0,"z":-65.022,"escape":false,"torch":"other_hand/lit true","torchHolderId":null,"torchPos":[-0.25,-2.35,-65.322],"mask":"sarcophagus","maskPos":[0,-2.475,-111.188],"prybar":"main_hand","key":"pedestal","disc":"door_slab_embedded"}
+controlGallery {"tick":13943,"area":"7","x":-0.007,"z":-70.22,"escape":false,"torch":"other_hand/lit true","torchHolderId":null,"torchPos":[-0.257,-2.35,-70.52],"mask":"sarcophagus","maskPos":[0,-2.475,-111.188],"prybar":"main_hand","key":"rides_at","disc":"door_slab_embedded"}
+escapeStart {"tick":18358,"area":"9","x":-1.312,"z":-111.125,"escape":true,"torch":"rides_at/lit true","torchHolderId":"holder_sarcophagus","torchPos":[-1.85,-1.8,-110.25],"mask":"main_hand","maskPos":[-1.062,-1.85,-111.425],"prybar":"rides_at","key":"rides_at","disc":"door_slab_embedded"}
+keyReturn {"tick":19258,"area":"9","x":-0.068,"z":-75.895,"escape":true,"torch":"rides_at/lit true","torchHolderId":"holder_sarcophagus","torchPos":[-1.85,-1.8,-110.25],"mask":"main_hand","maskPos":[0.182,-2.35,-76.195],"prybar":"rides_at","key":"rides_at","disc":"door_slab_embedded"}
+keyReturnClose {"tick":19335,"area":"9","x":-0.03,"z":-72.558,"escape":true,"torch":"rides_at/lit true","torchHolderId":"holder_sarcophagus","torchPos":[-1.85,-1.8,-110.25],"mask":"main_hand","maskPos":[0.22,-2.35,-72.858],"prybar":"rides_at","key":"rides_at","disc":"door_slab_embedded"}

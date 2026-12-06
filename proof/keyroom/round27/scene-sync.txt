@@ -1,0 +1,14 @@
+control {"tick":12946,"area":"6","eye":[0,-1.85,-65.022],"torchInv":"other_hand","lit":true,"holder":null,"torchMeshDrawn":false,"torchParent":"hands-tools","torchAt":[-0.25,-2.35,-65.322],"eyeToTorchM":0.63,"torchRangeM":11.5,"flameLight":{"intensity":10.026,"visible":true,"drawn":false},"maskDrawn":false,"prybarDrawn":false,"handsDrawn":false,"roomsDrawn":["ramp","pillars","bridge","keyroom","gallery","burial"],"toolsGroupVisible":true,"handsGroupVisible":true}
+keyReturn-real {"tick":19258,"area":"9","eye":[-0.068,-1.85,-75.895],"torchInv":"rides_at","lit":true,"holder":"holder_sarcophagus","torchMeshDrawn":true,"torchParent":"hands-tools","torchAt":[-1.85,-1.8,-110.25],"eyeToTorchM":34.4,"torchRangeM":11.5,"flameLight":{"intensity":10.026,"visible":true,"drawn":true},"maskDrawn":false,"prybarDrawn":false,"handsDrawn":false,"roomsDrawn":["ramp","pillars","bridge","keyroom","gallery","burial"],"toolsGroupVisible":true,"handsGroupVisible":true}
+keyReturn-take-pin {"tick":19258,"area":"9","eye":[-0.068,-1.85,-75.895],"torchInv":"other_hand","lit":true,"holder":"holder_sarcophagus","torchMeshDrawn":false,"torchParent":"hands-tools","torchAt":[-1.85,-1.8,-110.25],"eyeToTorchM":34.4,"torchRangeM":11.5,"flameLight":{"intensity":10.026,"visible":true,"drawn":false},"maskDrawn":false,"prybarDrawn":false,"handsDrawn":false,"roomsDrawn":["ramp","pillars","bridge","keyroom","gallery","burial"],"toolsGroupVisible":true,"handsGroupVisible":true}
+engine.ts:1124 private mountToolsInHands(timeS: number): void {   <- in private mountToolsInHands(timeS: number): void { (line 1124)
+engine.ts:1291 this.carriedTorchActive = true;   <- in setHandsMounted(mounted: boolean, phaseS = 0): { mounted: bo (line 1289)
+engine.ts:1292 this.mountToolsInHands(Number.isFinite(phaseS) ? phaseS : 0);   <- in setHandsMounted(mounted: boolean, phaseS = 0): { mounted: bo (line 1289)
+engine.ts:1429 const torchHeld = inv.torch.location === 'main_hand' || inv.torch.location === 'other_hand';   <- in private applyPerformerFrame(frameIdx: number): void { (line 1396)
+engine.ts:1600 this.carriedTorchActive = true;   <- in setUnitTestView(view: UnitTestViewName): { (line 1508)
+engine.ts:1623 this.carriedTorchActive = true;   <- in setUnitTestView(view: UnitTestViewName): { (line 1508)
+engine.ts:1624 this.mountToolsInHands(timeS);   <- in setUnitTestView(view: UnitTestViewName): { (line 1508)
+engine.ts:1655 this.carriedTorchActive = true;   <- in setUnitTestView(view: UnitTestViewName): { (line 1508)
+engine.ts:1775 this.carriedTorchActive = true;   <- in setCorridorsView(view: CorridorsViewName): { (line 1727)
+engine.ts:2127 inv.torch.location = 'other_hand';   <- in frame(index: number): FrameResult & { index: number; tick: n (line 2101)
+engine.ts:2134 this.blockout.step(snap.tick, 1 / this.config.clock.tickHz);   <- in frame(index: number): FrameResult & { index: number; tick: n (line 2101)
