@@ -1,0 +1,19 @@
+# ripple.py <picture> <run> <in|out> <along,side[,y]> ... : the strongest stripe pattern in a window of the picture round each ground place
+# (2-D Fourier transform of brightness, window 96x48 pixels, mean taken off, Hann taper, patterns longer than 24 px left out): its period in pixels, its direction, its strength
+# (share of the window's variance in the peak's 3x3 neighbourhood) and the brightness spread. Nothing is drawn.
+import sys, math, numpy as np
+from PIL import Image
+sys.path.insert(0,'/home/user/workspace/dte/out/work/ground_r2'); from colour import project, S, C
+im=np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(float); H,W=im.shape[:2]; L=im@[0.2126,0.7152,0.0722]
+run=float(sys.argv[2]); inward=sys.argv[3]=='in'
+for a in sys.argv[4:]:
+    v=[float(q) for q in a.split(',')]; al,si=v[0],v[1]; y=v[2] if len(v)>2 else -1.2
+    q=project(run,inward,(al*S+si*C,y,22+al*C-si*S),W,H)
+    if q is None: print(a,'not in the picture'); continue
+    x0=int(q[0])-48; y0=int(q[1])-24
+    if x0<0 or y0<0 or x0+96>W or y0+48>H: print(a,'window leaves the picture'); continue
+    w=L[y0:y0+48,x0:x0+96]; sd=w.std(); w=(w-w.mean())*np.outer(np.hanning(48),np.hanning(96)); F=np.abs(np.fft.fftshift(np.fft.fft2(w)))**2
+    KY,KX=np.meshgrid((np.arange(48)-24)/48,(np.arange(96)-48)/96,indexing='ij'); F[np.hypot(KX,KY)<1/24]=0
+    fy,fx=np.unravel_index(np.argmax(F),F.shape); ky=(fy-24)/48; kx=(fx-48)/96; k=math.hypot(kx,ky)
+    share=F[max(0,fy-1):fy+2,max(0,fx-1):fx+2].sum()*2/F.sum()
+    print('%s: brightness spread %.1f; strongest stripes every %.1f px, crests %.0f deg from level, share %.2f'%(a,sd,1/k if k else 0,(math.degrees(math.atan2(ky,kx))+90)%180,min(share,1)))

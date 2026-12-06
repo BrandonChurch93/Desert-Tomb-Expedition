@@ -1,15 +1,20 @@
 # ground round 2: every file of this round on agent/front-quality-r1-proof: sha256, bytes, path
 521e2898c2f43893f0bd75c866d65cf82d290a9a64e4af1c41badf87c6afa7fc    2043530  proof/ground_r2/compare/S02_better_surface_front_then_route_alone_front_better_surface_run27_out.png
+ea05b1b75b6b4c6a3a472c696b9c9337a35baef55edf5a7295124d152360991a     265332  proof/ground_r2/compare/camp_mouth_from_camp_test_enlarged_prior_apron_over_better_surface.png
+6dec821c656373f358e7df055b66798aae1d4dd2c2f18c8952b332b13eed4ec2     792984  proof/ground_r2/compare/camp_test_and_exterior_camp_prior_apron_then_better_surface.png
 88dac124ea2a726b5622d1b0aaefbc4db58047e19e4553bf2bb59a2083f03702     521353  proof/ground_r2/compare/moving_in_main_route_apron_better_runs33_29_25.png
 144c7b9acbd829daaa79899a2dcd12f7d521c8e26f9b14b743ff04052aff050c     487315  proof/ground_r2/compare/moving_out_route_apron_better_runs11_18_23_31.png
 89b242c327f2caeae016595bf5b63638c337c8f06ee034436f65378071f02c9b     343527  proof/ground_r2/compare/run22_out_prior_apron_then_better_surface.png
-b1135ddb9f2b166ff91297048741062b2ff4e307c78d02aa1248024c48c77be2       4047  proof/ground_r2/records/an2.py.txt
+07fb0fc2087475ae2b70c3e0b20d3bef9190f6f862264c37be3a602087f356ea       4089  proof/ground_r2/records/an2.py.txt
 1c53c0cec1c698674c5f4dff94a45df3a1cc700b2a397e3563b646d93c4fb6bf        693  proof/ground_r2/records/chain2.sh.txt
 02fecd559d5f840556685e61a620c9d1644177b572032799d04a8f83025a9854       1856  proof/ground_r2/records/colour.py.txt
 b2a4324ff7edb4a630e3fe32bc30165463db8543551f45a4877990706ef68d59       2232  proof/ground_r2/records/counts-0507.md
+87313afd92043580a1a1a55ba8af7764eb3f6862d86eac3adff45d07720f98e7       2629  proof/ground_r2/records/counts-0522.md
+1655a168e62e71347728b17434353cc904ca4f87be1e0d5305dc189f8c4f8272      27263  proof/ground_r2/records/g_rc_stations.json
 67e7097b4e3f1c4ac55de901b53e711b501f62b6c659e5aaede24ffe61a1f845      75552  proof/ground_r2/records/g_rs_path.json
 9c973f0561297f0d770dd6909a5144ef659f9b7affcfde311c32806d10f49306      27345  proof/ground_r2/records/g_rs_stations.json
 1f9276213fff9aa34e2f3117d1bbe09c970f82ace7cb8c7924858be5307db09e       9789  proof/ground_r2/records/g_rs_stills.json
+dd9a082ab3e225ffa5ab35ed4a0594a8122cafdd0c2d4c14a5e38629aae5a6d8       1697  proof/ground_r2/records/ripple.py.txt
 c2e292accaa1c8389a50f0f2c765ba000767a07d652e86d0a778ddbcce79d54f       2374  proof/ground_r2/records/trial_edge_lap.diff.txt
 1a2e11653a72b08b46c592e42ebd1b054b6dca567c9b8b930ed4da0865697eb5       1167  proof/ground_r2/records/unproj.py.txt
 caf105eb6596cd1b8e5830daae5bad86fd23c503243e7e1104670b23659d6b77    2979267  proof/ground_r2/stills/rs_still_run11_in.png

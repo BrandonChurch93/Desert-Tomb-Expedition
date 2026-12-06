@@ -1,7 +1,7 @@
 # an2.py: the counts of round 2, from the probe's records. No picture is read or made.
 import json, sys, collections, os, re
 G1='/home/user/workspace/dte/out/work/ground_r1/'; G2='/home/user/workspace/dte/out/work/ground_r2/'
-SRC={'main':[G1+'g_rr0_stations.json'],'route alone':[G1+'g_rr1_stations.json'],'prior apron':[G1+'g_rg2_stations+still-22-out+path.json'],
+SRC={'main':[G1+'g_rr0_stations.json',G1+'g_rr0_path.json'],'route alone':[G1+'g_rr1_stations.json',G1+'g_rr1_path.json'],'prior apron':[G1+'g_rg2_stations+still-22-out+path.json'],
      'court alone':[G2+'g_rc_stations.json',G2+'g_rc_path.json'],'better surface':[G2+'g_rs_stations.json',G2+'g_rs_path.json'],'rejected control':[G2+'g_rx_stations.json']}
 GROUND=['front_canyon_court_ground','front_sand_drifts_hero','camp_sand_terrain_hero','camp_sand_terrain_apron','camp_sand_terrain_court','exterior_desert_horizon']
 def views(t):
