@@ -19,17 +19,19 @@ export interface BurialTrenchFireRow {
   readonly radius: readonly [number, number];
 }
 
-/** The three fires of the layout: the channel along the back wall and the two short troughs by the step. */
+/** The fires of the layout: back wall channel, two raked short troughs, and their low floor feed tongues. */
 export const BURIAL_TRENCH_FIRE_ROWS: readonly BurialTrenchFireRow[] = [
-  { id: 'back', from: [-2.95, -3.19, -112.25], to: [2.95, -3.19, -112.25], perMetre: 10, height: [0.42, 0.78], radius: [0.085, 0.135] },
-  { id: 'left', from: [-0.812, -3.19, -107.38], to: [-0.812, -3.19, -105.62], perMetre: 11, height: [0.36, 0.64], radius: [0.07, 0.11] },
-  { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 11, height: [0.36, 0.64], radius: [0.07, 0.11] },
+  { id: 'back', from: [-2.95, -3.10, -112.25], to: [2.95, -3.10, -112.25], perMetre: 14, height: [0.55, 0.84], radius: [0.092, 0.145] },
+  { id: 'left', from: [-0.812, -3.05, -107.44], to: [-0.812, -3.44, -106.64], perMetre: 14, height: [0.28, 0.50], radius: [0.056, 0.086] },
+  { id: 'left_feed', from: [-0.812, -3.44, -106.58], to: [-0.812, -3.45, -105.56], perMetre: 11, height: [0.22, 0.36], radius: [0.048, 0.072] },
+  { id: 'right', from: [0.812, -3.05, -107.44], to: [0.812, -3.44, -106.64], perMetre: 14, height: [0.28, 0.50], radius: [0.056, 0.086] },
+  { id: 'right_feed', from: [0.812, -3.44, -106.58], to: [0.812, -3.45, -105.56], perMetre: 11, height: [0.22, 0.36], radius: [0.048, 0.072] },
 ];
 
-/** CHOSEN: the haze sheets' heights (under the ceiling at +0.7) and their greatest strength. */
+/** CHOSEN: the haze sheets' heights (under the vaulted ceiling peaking at +0.7) and their greatest strength. */
 export const BURIAL_HAZE_LEVELS: readonly { readonly y: number; readonly strength: number }[] = [
-  { y: 0.32, strength: 0.38 },
-  { y: -0.12, strength: 0.24 },
+  { y: 0.20, strength: 0.42 },
+  { y: -0.22, strength: 0.24 },
 ];
 
 /** A sculpted tongue one metre high and one metre in greatest radius (scaled per tongue); never a flat card. */
@@ -176,6 +178,7 @@ export function layOutBurialTrenchFire(seed: number): {
   const out: { position: [number, number, number]; radius: number; height: number; turn: number; seed: number }[] = [];
   BURIAL_TRENCH_FIRE_ROWS.forEach((row, ri) => {
     const dx = row.to[0] - row.from[0];
+    const dy = row.to[1] - row.from[1];
     const dz = row.to[2] - row.from[2];
     const len = Math.hypot(dx, dz);
     const n = Math.max(2, Math.round(len * row.perMetre));
@@ -186,10 +189,14 @@ export function layOutBurialTrenchFire(seed: number): {
       const u4 = hash01(seed, ri * 131 + i, 53);
       const f = (i + 0.5 + (u1 - 0.5) * 0.6) / n;
       // across the trough: a little to either side, so the row has body
-      const across = (u2 - 0.5) * 0.09;
+      const across = (u2 - 0.5) * 0.065;
       const ends = Math.sin(Math.min(1, Math.max(0, f)) * Math.PI); // lower at the row's ends
       out.push({
-        position: [row.from[0] + dx * f + (dz / len) * across, row.from[1], row.from[2] + dz * f - (dx / len) * across],
+        position: [
+          row.from[0] + dx * f + (dz / len) * across,
+          row.from[1] + dy * f,
+          row.from[2] + dz * f - (dx / len) * across,
+        ],
         radius: row.radius[0] + (row.radius[1] - row.radius[0]) * u3,
         height: (row.height[0] + (row.height[1] - row.height[0]) * u4) * (0.72 + 0.28 * ends),
         turn: u1 * Math.PI * 2,
@@ -256,8 +263,8 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     group.add(mesh);
   }
 
-  // soft haze under the ceiling (in place of the staging's flat smoke sheets)
-  const hazeGeometry = new THREE.PlaneGeometry(6.1, 7.3);
+  // soft haze under the vaulted ceiling, held 1.5 m back from the doorway (z = -105.0)
+  const hazeGeometry = new THREE.PlaneGeometry(4.6, 5.8);
   hazeGeometry.rotateX(Math.PI / 2); // level, facing down
   const hazeMaterials: THREE.ShaderMaterial[] = [];
   for (const level of BURIAL_HAZE_LEVELS) {
@@ -267,7 +274,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
       uniforms: {
         uPhase: { value: 0 },
         uStrength: { value: level.strength },
-        uColor: { value: new THREE.Color(0.16, 0.172, 0.21) },
+        uColor: { value: new THREE.Color(0.28, 0.34, 0.46) },
       },
       transparent: true,
       depthWrite: false,
@@ -276,7 +283,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     hazeMaterials.push(mat);
     const mesh = new THREE.Mesh(hazeGeometry, mat);
     mesh.name = 'burial_chamber_haze';
-    mesh.position.set(0, level.y, -108.75);
+    mesh.position.set(0, level.y, -109.4);
     mesh.renderOrder = 5;
     mesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
     group.add(mesh);
