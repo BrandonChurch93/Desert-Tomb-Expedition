@@ -10,7 +10,7 @@ Escape note, reproduced before any change:
 - So the black follows the escape unit being active, not the ceiling bounce near z=-77 or the upper shade alone. Which part of that unit (its two lights or its meshes): UNKNOWN, probe running.
 - STATED: nothing changed for it yet; the decision follows that probe.
 
-Recipe: unchanged since heartbeat 1. 2720 before, after and unmarked pair are drawn (sha256 in heartbeat 1's files); proof branch for 34A not yet pushed; gates not yet run.
+Recipe: unchanged since heartbeat 1. 2720 before, after and unmarked pair are drawn (sha256 to come with the 34A proof branch, not yet pushed); gates not yet run.
 
 Corner mark: note sent to `/root/gallery_bay1_blender_builder`; UNKNOWN whether that is the floor owner's path.
 
