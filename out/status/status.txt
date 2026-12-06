@@ -1,21 +1,20 @@
 Decision needed: None
 The build keeps running.
 
-Status 151 (Dec 5, 2026, 10:41 PM MT): The darker gallery beams are in the shared build. The biggest visible gain is still a trial: correcting the escape sand brings back the statues and painted walls without changing the ordinary gallery. Phases 0–2 are complete; graphics work continues in Phases 3 and 4.
+Status 152 (Dec 5, 2026, 11:06 PM MT): The gallery doorway repair is in the shared build. The burial torch now reads as the cause of the fire in the close-up, but the wider view is too dark before ignition. Phases 0–2 are complete; the graphics pass continues in Phases 3 and 4.
 
 What landed:
-- MEASURED: The darker carved beams are installed. The thin bright seams above the first pillars are gone; the pillars and ceiling lights stayed unchanged.
-- The installed sand repair changes the piles, not the blackout. Fixing how the sand reflects light brings the escape gallery’s statues back into view.
-- MEASURED: The new gallery trial uses 177,961 triangles for its architecture, down from 295,631 in the previous trial. That excludes the statues.
-- The pry-bar trial closes the player’s right fingertips around the wrapped handle at the same camera. It is not installed.
+- Installed a flush sandstone threshold at the gallery exit. It closes the bright slit without changing the beams, floor height or walking route.
+- MEASURED: The scorpion trial cleared all 16 statue boxes and all 16 plinth boxes through 876 animation ticks, including both strikes and the fall.
+- Corrected the torch trial so brass brightens only when carried and lit. The unlit collar stays dark; the change is not installed.
+- The burial trial now shows the left torch dipping to the oil as the fire starts. Previously, only the room’s lighting state changed.
 
 Attached:
-- Escape: start with 630, the same camera before and after the sand material correction. MEASURED: the nearly black area falls from 99.37% to 53.78% of the upper quarter; the Escape Inside Reference is 0.44%. Pictures 579–584 separate the pile repair from the earlier reflection trial; 629 shows the new correction alone. The ordinary gallery is identical in 631–632.
-- Gallery: 572–576 show the installed beam change at both corners. Pictures 633–636 show the separate floor and sand trial beside the Look Pick. The slabs are less regular, but the aisle is too orange, the pillar paint too bright and the distant hall too dark.
-- Scorpion and burial: 595–604 show the encounter, shell and consecutive footfalls beside the Scorpion Encounter Reference. The trial claw still intersects a statue during the sampled fight. In 535 and 585–594, the lower oil feed looks longer, but the neutral torch is now 1.34 m away instead of 1.10 m. Neither is a filmed ignition. Picture 590 shows the obstructed high camera.
-- Kings and hands: 605–607 show King 1 in gold, including the face and crossed hands. Pictures 614–622 show King 7’s earlier, revised and alternate clay heads from the same three angles; the inner eyelid is still ragged. Compare both statue references. Picture 538 and 623–628 show the player’s original and revised grip beside the torch and pry-bar references.
-- Pillar hall and entrance: 608–610 show a clearer shaft across the pillar aisle, but the far doorway is missing. Pictures 611–613 show the seated figures from near and far; the entrance bank is still flatter and more evenly lit than the Tomb Front Reference. The Pillar Hall Reference is separate.
-- Preview 03 — Unified Nine-Area World Walk remains the latest finished whole-walk preview. It predates these fixes; the private experience is unchanged.
+- Gallery: start with 658 for the matched doorway comparison; 656 and 657 are the separate views. Picture 633 and the Look Pick show what remains: the aisle is too orange, the pillar paint too bright and the distant hall too dark.
+- Burial: 688 shows the torch and oil up close; 690 shows the same action at walker height. Compare 671–694 with the Burial Chamber Reference: the lit room reveals the sarcophagus, but the fire channels are much more uniform than the target. The stills show poses, not smooth motion.
+- Hands: compare 637 and 641 against the Torch Sheet. Dark iron now frames warm cloth above the brass collar. Pictures 638–640 show the two material trials; 538 is the earlier shared view. The black capture in 695 and incomplete capture in 696 are diagnostics, not a valid before-and-after.
+- Rooms: 642–643 and 659–670 show the entrance, obstructed approach clay and unchanged control views. The sand lacks the Tomb Front Reference’s shadow. In 644–651 the key-room wheels are hard to read; in 652–653 the pillar-hall doorway becomes visible, but the stone paving still looks square-cut. Both room references are attached.
+- King 1: 654–655 show the same mouth in clay and gold beside the separate statue reference. These are starting pictures, not evidence that the lips are fixed. Preview 03 — Unified Nine-Area World Walk remains the latest finished whole walk; it predates these fixes.
 
 Phases remaining:
 
@@ -28,15 +27,15 @@ Phases remaining:
 | 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus the review page and live experience. |
 
 Open items:
-- Fix the scorpion’s route past the statues, show its feet meeting the floor, and animate the left hand reaching the burial oil.
-- Keep the escape surface correction separate until repeated frames agree. The far end still needs depth, falling sand and airborne debris.
-- Soften King 1’s mouth and cheeks; check King 7’s eyelid in gold. Keep the entrance bank outside the walk and restore the pillar-hall doorway.
-- The key room, treasury, mask and remaining rooms still need visual work. Completion date: UNKNOWN. Next status by 11:11 PM MT.
+- Check burial contact in the shared room. Keep enough light before ignition to see the hand, and bring shadow back after ignition.
+- Check scorpion footfalls and shadows in motion. Get a clean matched torch comparison before installing either trial.
+- Work continues on both kings, the treasury and the remaining rooms. King 7’s gold comparison needs more disk space; neither attempted machine qualified.
+- The 4K render waits for your visual review and choice of render host. Completion date: UNKNOWN. Next status by 11:36 PM MT.
 
-Score: no scene has been judged, so there is no project score or lowest-scoring scene. No unit is marked clear, parked or Accepted by Brandon. The gallery, hands and scorpion remain stand-ins. Target: 9; minimum: 7.
+Score: no scene has been judged, so the project score and lowest-scoring scene are UNKNOWN. No unit is marked clear, parked or Accepted by Brandon. The gallery, hands and scorpion remain stand-ins. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 24.02 used of 36; 11.98 left to your review point. About 2.9 earlier hours are ESTIMATED and excluded. The 36-hour mark is a review, not a deadline.
+Quality hours: MEASURED 24.43 used of 36; 11.57 left to your review point. About 2.9 earlier hours are ESTIMATED and excluded. The 36-hour mark is a review, not a deadline.
 
 Renders / ElevenLabs credits: no new whole-walk preview or final render. MEASURED: 2,085 of 3,000 credits used; none spent this turn. Sound remains stopped.
 
-Links: [Installed gallery beams](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/af2b7412) · [Scorpion and torch measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/2157960e) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/04df7f56) · [Working experience — private](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review page — private](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Installed gallery threshold](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/683b1393) · [Scorpion clearance check](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/2efd2d95) · [Torch material trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/8e691215) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/2bdaa336) · [Working experience — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
