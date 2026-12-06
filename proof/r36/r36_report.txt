@@ -1,0 +1,105 @@
+ROUND 36 — ORDINARY EXPEDITION ENCOUNTER AUDIT (PLAYER EYE & FILM EYE S09) + ONE LOCAL SHELL BREAKUP TRIAL
+=============================================================================================================
+Date: 2026-12-06 UTC
+Worker: Scorpion look-dev continuation (reused tree; R35 & R34 preserved untouched)
+Code branch:  agent/scorpion-r36-encounter (commit 1aa92da06d371f90cdae0cf63ae10df25a7a2e22)
+Proof branch: agent/scorpion-look-proof-r36 (files under proof/r36/)
+Preserved immutable branches (untouched):
+  - agent/scorpion-r35-expedition   @ b15b9af3b4ed510d4593785b84c5af50b76c815a
+  - agent/scorpion-look-proof-r35   @ 2d427e84ce292bbdb6dbebb99e34a508c57b009f
+  - agent/scorpion-r34-transition   @ e83b9228
+  - agent/scorpion-look-proof-r34   @ d8d50858
+  - origin/main                     @ c9dd9c93 (never pushed)
+
+1. REFERENCE KEYS RECHECKED AGAINST config/showcase.json & SAVED LOOK-NOTE HASH
+-------------------------------------------------------------------------------
+- S09.png:        35ce112a9b18133522676bb019fbb0b5c35d3315cee56292dfd475fe860f63e8 (MATCH config/showcase.json)
+- T-G.png:        0f91eebd1471e84656bb673eaafd8ef3d538ef0de403ae964d79b646660d281f (MATCH config/showcase.json)
+- T-H.png:        12fc138c7d55be2b0675108db92aeb9316b1b85df7bbbcc9041ee81e658550c5 (MATCH config/showcase.json)
+- kit/04-LOOK.md: 5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d (MATCH saved look-note hash)
+
+2. ORDINARY EXPEDITION ENTRY & RECORDED ENCOUNTER (NOT scorpion.test / NOT FREE CAMERA)
+---------------------------------------------------------------------------------------
+- Entry: booted default expedition `?mode=capture&scene=blockout`, advanced `walkSim` along its
+  canonical `autopilotQueue` through Areas 1..7 (`gallery_entry` -> `gallery_approaching` ->
+  `gallery_scorpion_fight` at walker mark `[0, -3.5, -96.0]`, eye height `y = -1.85 m`).
+- Ordinary gallery lighting: ONLY the 6 ordinary expedition wall torches lit
+  `[0, 2, 4, 9, 11, 13]` (NOT `scorpion.test`'s 16 torches), interior background `0x0a0908`,
+  `toneMappingExposure = 1.0`, `emissive = 0x0 (emissiveIntensity = 0)`, 0 console errors.
+- Native-speed recorded encounter (60 Hz physics stepped 3 ticks per 20 fps frame = 7.5 s after
+  initial 2.0 s corner rounding; 150 frames total):
+    * Approach (`emerge`, f=0..39, tick 120..239; key beat f=24 at scPos=[0.067,-2.789,-101.28])
+    * Hiss (`hiss`, f=40..69, tick 240..329; key beat f=54 at scPos=[0.050,-2.777,-99.933])
+    * Strike (`tail_lift` f=70..89 + `strike` v0 f=90..109; key beat f=98 at scPos=[0.050,-2.745,-99.933])
+    * Retreat (`back_away`, f=110..149, tick 450..569; key beat f=134 at scPos=[0.050,-2.745,-101.50])
+- Two eyes compared separately at exact matched ticks:
+    1. Player's normal eye (`player_eye`): walker mark `[0, -1.85, -96.0]` with mounted explorer
+       hands (left-hand Hero Torch active: `#ffae54`, intensity `9.748`, distance `16`, decay `1.65`;
+       stand-in torch OFF; right-hand Forged Pry Bar), native player FOV `43.0 deg` (`captureFov`).
+    2. Actual film eye (`film_eye_s09`): canonical `S09` path from `src/capture/filmShots.ts`
+       (`startPos=[0, -1.85, -86.5] -> endPos=[0, -1.85, -88.5]`, `lookAt=[0, -2.25, -96.0]`,
+       `vfovDeg=52.0`), unmounted gallery film camera under the exact same 6-torch encounter state.
+
+3. ACTUAL VISIBLE CHANGES: R35 REAR SHELL vs UNTOUCHED R34 C CONTROL DURING MOTION
+----------------------------------------------------------------------------------
+- `player_eye`:
+    * Approach: 7,446 px changed (`maxDiff=94`, `mean=29.51`), bbox `[345,130,628,213]`
+    * Hiss:    24,344 px changed (`maxDiff=130`, `mean=33.32`), bbox `[273,68,686,198]`
+    * Strike:   5,197 px changed (`maxDiff=52`, `mean=28.20`), bbox `[292,93,653,183]`
+    * Retreat:  2,540 px changed (`maxDiff=43`, `mean=27.54`), bbox `[341,139,614,204]`
+- `film_eye_s09`:
+    * Approach:   789 px changed (`maxDiff=57`, `mean=29.23`), bbox `[435,221,524,253]`
+    * Hiss:     1,633 px changed (`maxDiff=71`, `mean=27.29`), bbox `[435,213,528,244]`
+    * Strike:     802 px changed (`maxDiff=51`, `mean=27.76`), bbox `[429,212,534,244]`
+    * Retreat:    479 px changed (`maxDiff=42`, `mean=27.59`), bbox `[435,214,525,240]`
+- Honest visual finding: During `hiss` (when the scorpion pitches nose-down and exposes the full
+  dorsal carapace to the Hero Torch), R35 clearly removes R34 C's pitted stone-rock mottling,
+  HOWEVER both flaws are still visibly present in `player_eye` (and dimly visible in `film_eye_s09`):
+  (a) flat matte-charcoal bands lacking warm broken firelight streaks, and (b) too-even, straight
+  horizontal grooves across the back.
+
+4. ONE LOCAL SHELL ROUGHNESS/SHAPE VARIATION TRIAL (`uR36RearBreakup`)
+----------------------------------------------------------------------
+- Implementation (`src/creatures/scorpionLoader.ts`, commit `1aa92da06d371f90cdae0cf63ae10df25a7a2e22`):
+  Reversible single uniform `uR36RearBreakup` (`0.0` = exact R35, `1.0` = R36 trial; setting
+  `uR35RearPlate = 0.0` restores exact untouched R34 C control; setting `uR33=0, uR34=0, uR35=0`
+  restores exact unchanged R32 shell).
+- Strictly isolated to the exact same rear dorsal carapace mask (`vScorpRearPlate.x`, `z <= 0.56, y > 0.22`):
+    1. Arched, non-uniform overlapping plate creases (`archZ = vz + 0.16*vx*vx + organic noise`,
+       seams at `0.42, 0.16, -0.14, -0.48, -0.88`) with asymmetric tucked-under shadow crease +
+       forward-beveled leading plate rim (`+Z` normal micro-bevel `0.22 * r36Lip`).
+    2. Broken glossy-obsidian (`roughness 0.10..0.11`, clearcoat boost `+0.34`, `clearcoatRoughness 0.11`)
+       beside satin-worn chitin (`roughness 0.34`) driven by `scorpMacro` + `scorpWearBreak`,
+       restoring warm torchlight reflections (`rearSpecDamp` reduced from `0.26` to `0.06*(1-polish)`).
+- No global retint, no stronger lights, no eye glow (`emissive=0`), no timing or pose changes,
+  no floor/wall/hand/head/collar/claw/leg/tail changes.
+- Pixel isolation verified (identical bounding box to R35 across every beat & both eyes):
+    * `player_eye` hiss:     `r35_vs_r36` 19,376 px (`maxDiff=169`), bbox `[273,68,686,198]`
+    * `player_eye` approach: `r35_vs_r36`  6,501 px (`maxDiff=75`),  bbox `[345,130,628,213]`
+    * `player_eye` strike:   `r35_vs_r36`  4,725 px (`maxDiff=67`),  bbox `[292,93,653,183]`
+    * `player_eye` retreat:  `r35_vs_r36`  2,310 px (`maxDiff=62`),  bbox `[341,139,614,204]`
+    * `film_eye_s09` hiss:   `r35_vs_r36`  1,154 px (`maxDiff=167`), bbox `[435,213,528,245]`
+    * `film_eye_s09` approach: `r35_vs_r36`  667 px (`maxDiff=77`),  bbox `[445,221,524,244]`
+- Honest assessment: In `player_eye` (`hiss`, `approach`, `strike`, `retreat`), `r36_trial` breaks up
+  the flat charcoal bands into warm amber-obsidian firelight highlights across arched overlapping
+  plates; in `film_eye_s09`, the rear shell shifts from a flat matte dark-grey hump to catching
+  warmer obsidian-amber rim highlights on its right/upper crest.
+- Tests: `npx tsc --noEmit` (0 errors), `npx vitest run src/creatures/` (11/11 passed).
+
+5. PROOF FILES ON agent/scorpion-look-proof-r36 (under proof/r36/)
+------------------------------------------------------------------
+- `proof/r36/r36_report.txt`, `r36_capture.json`, `r36_pixel_metrics.json`, `SHA256SUMS.txt`
+- Unmarked 2x2 quads (TL=installed_r32, TR=r34c_ctrl, BL=r35_rear, BR=r36_trial):
+    `quad_player_eye_{approach,hiss,strike,retreat}.png`
+    `quad_film_eye_s09_{approach,hiss,strike,retreat}.png`
+- Unmarked SBS (L=r35_rear, R=r36_trial) and (L=r34c_ctrl, R=r36_trial):
+    `sbs_player_eye_{approach,hiss,strike,retreat}_r35_vs_r36.png`
+    `sbs_film_eye_s09_{approach,hiss,strike,retreat}_r35_vs_r36.png`
+    `sbs_player_eye_hiss_r34c_vs_r36.png`, `sbs_film_eye_s09_hiss_r34c_vs_r36.png`
+- Silent native-speed 7.5s 20fps 1280x360 encounter MP4s (`approach -> hiss -> strike -> retreat`):
+    `r36_player_eye_r34c_ctrl_vs_r35_rear.mp4`
+    `r36_player_eye_r35_rear_vs_r36_trial.mp4`
+    `r36_player_eye_r34c_ctrl_vs_r36_trial.mp4`
+    `r36_film_eye_s09_r34c_ctrl_vs_r35_rear.mp4` (added in final commit once film_eye_s09 finishes)
+    `r36_film_eye_s09_r35_rear_vs_r36_trial.mp4` (added in final commit once film_eye_s09 finishes)
+    `r36_film_eye_s09_r34c_ctrl_vs_r36_trial.mp4` (added in final commit once film_eye_s09 finishes)

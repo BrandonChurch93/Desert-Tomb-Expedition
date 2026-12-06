@@ -1,0 +1,54 @@
+{
+  "setupInfo": {
+    "entryType": "ordinary_expedition_blockout_gallery_scorpion_fight",
+    "litGalleryTorchesCount": 6,
+    "litGalleryTorchIndices": [
+      0,
+      2,
+      4,
+      9,
+      11,
+      13
+    ],
+    "walkerPos": [
+      0,
+      -3.5,
+      -96
+    ],
+    "walkerEyeY": -1.85,
+    "playerNormalVfovDeg": 43,
+    "filmEyeS09Spec": {
+      "startPos": [
+        0,
+        -1.85,
+        -86.5
+      ],
+      "endPos": [
+        0,
+        -1.85,
+        -88.5
+      ],
+      "lookAt": [
+        0,
+        -2.25,
+        -96
+      ],
+      "vfovDeg": 52
+    },
+    "handsMounted": true,
+    "handsLight": {
+      "visible": true,
+      "color": "ffae54",
+      "intensity": 9.748,
+      "distance": 16,
+      "decay": 1.65
+    },
+    "standInTorchVisible": false,
+    "toneMappingExposure": 1,
+    "emissiveHex": 0,
+    "emissiveIntensity": 0,
+    "hasR35Uniform": true,
+    "hasR36Uniform": true
+  },
+  "consoleErrors": []
+}

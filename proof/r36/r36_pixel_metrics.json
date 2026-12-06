@@ -1,0 +1,286 @@
+{
+  "player_eye": {
+    "approach": {
+      "r34c_vs_r35": {
+        "changedPx": 7446,
+        "maxDiff": 94,
+        "meanChangedDiff": 29.51,
+        "bbox": [
+          345,
+          130,
+          628,
+          213
+        ]
+      },
+      "r35_vs_r36": {
+        "changedPx": 6501,
+        "maxDiff": 75,
+        "meanChangedDiff": 12.98,
+        "bbox": [
+          345,
+          130,
+          628,
+          213
+        ]
+      },
+      "r34c_vs_r36": {
+        "changedPx": 7446,
+        "maxDiff": 114,
+        "meanChangedDiff": 26.25,
+        "bbox": [
+          345,
+          130,
+          628,
+          213
+        ]
+      }
+    },
+    "hiss": {
+      "r34c_vs_r35": {
+        "changedPx": 24344,
+        "maxDiff": 130,
+        "meanChangedDiff": 33.32,
+        "bbox": [
+          273,
+          68,
+          686,
+          198
+        ]
+      },
+      "r35_vs_r36": {
+        "changedPx": 19376,
+        "maxDiff": 169,
+        "meanChangedDiff": 11.93,
+        "bbox": [
+          273,
+          68,
+          686,
+          198
+        ]
+      },
+      "r34c_vs_r36": {
+        "changedPx": 24366,
+        "maxDiff": 171,
+        "meanChangedDiff": 31.38,
+        "bbox": [
+          273,
+          68,
+          686,
+          198
+        ]
+      }
+    },
+    "strike": {
+      "r34c_vs_r35": {
+        "changedPx": 5197,
+        "maxDiff": 52,
+        "meanChangedDiff": 28.2,
+        "bbox": [
+          292,
+          93,
+          653,
+          183
+        ]
+      },
+      "r35_vs_r36": {
+        "changedPx": 4725,
+        "maxDiff": 67,
+        "meanChangedDiff": 15.99,
+        "bbox": [
+          292,
+          93,
+          653,
+          183
+        ]
+      },
+      "r34c_vs_r36": {
+        "changedPx": 5197,
+        "maxDiff": 96,
+        "meanChangedDiff": 28.76,
+        "bbox": [
+          292,
+          93,
+          653,
+          183
+        ]
+      }
+    },
+    "retreat": {
+      "r34c_vs_r35": {
+        "changedPx": 2540,
+        "maxDiff": 43,
+        "meanChangedDiff": 27.54,
+        "bbox": [
+          341,
+          139,
+          614,
+          204
+        ]
+      },
+      "r35_vs_r36": {
+        "changedPx": 2310,
+        "maxDiff": 62,
+        "meanChangedDiff": 15.75,
+        "bbox": [
+          341,
+          139,
+          614,
+          204
+        ]
+      },
+      "r34c_vs_r36": {
+        "changedPx": 2540,
+        "maxDiff": 90,
+        "meanChangedDiff": 28.41,
+        "bbox": [
+          341,
+          139,
+          614,
+          204
+        ]
+      }
+    }
+  },
+  "film_eye_s09": {
+    "approach": {
+      "r34c_vs_r35": {
+        "changedPx": 789,
+        "maxDiff": 57,
+        "meanChangedDiff": 29.23,
+        "bbox": [
+          435,
+          221,
+          524,
+          253
+        ]
+      },
+      "r35_vs_r36": {
+        "changedPx": 667,
+        "maxDiff": 77,
+        "meanChangedDiff": 12.16,
+        "bbox": [
+          445,
+          221,
+          524,
+          244
+        ]
+      },
+      "r34c_vs_r36": {
+        "changedPx": 789,
+        "maxDiff": 109,
+        "meanChangedDiff": 25.06,
+        "bbox": [
+          435,
+          221,
+          524,
+          253
+        ]
+      }
+    },
+    "hiss": {
+      "r34c_vs_r35": {
+        "changedPx": 1633,
+        "maxDiff": 71,
+        "meanChangedDiff": 27.29,
+        "bbox": [
+          435,
+          213,
+          528,
+          244
+        ]
+      },
+      "r35_vs_r36": {
+        "changedPx": 1154,
+        "maxDiff": 167,
+        "meanChangedDiff": 12.04,
+        "bbox": [
+          435,
+          213,
+          528,
+          245
+        ]
+      },
+      "r34c_vs_r36": {
+        "changedPx": 1640,
+        "maxDiff": 155,
+        "meanChangedDiff": 25.58,
+        "bbox": [
+          435,
+          213,
+          528,
+          245
+        ]
+      }
+    },
+    "strike": {
+      "r34c_vs_r35": {
+        "changedPx": 802,
+        "maxDiff": 51,
+        "meanChangedDiff": 27.76,
+        "bbox": [
+          429,
+          212,
+          534,
+          244
+        ]
+      },
+      "r35_vs_r36": {
+        "changedPx": 706,
+        "maxDiff": 54,
+        "meanChangedDiff": 12.96,
+        "bbox": [
+          429,
+          212,
+          534,
+          244
+        ]
+      },
+      "r34c_vs_r36": {
+        "changedPx": 802,
+        "maxDiff": 92,
+        "meanChangedDiff": 24.08,
+        "bbox": [
+          429,
+          212,
+          534,
+          244
+        ]
+      }
+    },
+    "retreat": {
+      "r34c_vs_r35": {
+        "changedPx": 479,
+        "maxDiff": 42,
+        "meanChangedDiff": 27.59,
+        "bbox": [
+          435,
+          214,
+          525,
+          240
+        ]
+      },
+      "r35_vs_r36": {
+        "changedPx": 433,
+        "maxDiff": 49,
+        "meanChangedDiff": 13.47,
+        "bbox": [
+          436,
+          214,
+          525,
+          238
+        ]
+      },
+      "r34c_vs_r36": {
+        "changedPx": 479,
+        "maxDiff": 85,
+        "meanChangedDiff": 24.94,
+        "bbox": [
+          435,
+          214,
+          525,
+          240
+        ]
+      }
+    }
+  }
+}
