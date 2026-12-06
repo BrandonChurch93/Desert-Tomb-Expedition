@@ -982,7 +982,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; 0 MiB free. Active stock Blender data in temporary memory, verified archive on disk. Keep media and notes. No large local builds, captures or King 7 bake.
+- The lead's disk: 20 GB; 232 MiB free. Stock Blender libraries and data archived, active in memory. Keep originals; no large local captures, builds or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1022,7 +1022,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/ruling_audit_and_gate_builder`: verify the moving left grip through the burial dip. Distinguish poor light, shaft intersections and apparently hollow fingertips in matched reverse/player views before changing the mesh.
 - `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
-- `/root/treasury_unit_builder`: R3: separate the live pry and take without changing the scripted route length, gating the optional exit or adding a pickup message. R2 cloth, jars and metal are art only.
+- `/root/treasury_unit_builder`: R4: test R3 live opening and separate pickup with the R2 jewel and cloth, on the shared base. Verify manual interaction, unchanged route and recognisable scorpion at walker size.
 - `/root/king2_mpfb_figure_builder`: R20: finish the far door against S07 at actual jam and reopening. Keep free-play key/jam analysis separate; never delay the trap to obtain a still.
 - `/root/king6_mpfb_figure_builder`: entrance R4: verify walked-body clearance through the bends. Improve the red slot walls and shadow continuity without reversing the shared sun. R3 court and approach retained.
 - `/root/king3_mpfb_figure_builder`: King 1 R26: balance satin highlights on the frozen face and fists. Same lights, shape, reference and cameras. R25 controls are finish diagnostics, not installed.
@@ -1030,7 +1030,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: R27: lower planted hover and sand penetration on loaded ground. Compare exact or adaptive local queries on held-out motion, including live cost and room re-entry.
 - `/root/king4_mpfb_figure_builder`: treasury figure R2: refine collar, arms and cloth in clay; verify support beside the wheel, then test restrained gold in existing room light. R1 source, loader and proofs stay separate.
-- `/root/escape_unit_builder`: pillar hall R3: measure actual submitted draws with doors open and shut. Preserve R2 art separately; horizon culling installed alone. Improve the hall without dropping visible detail.
+- `/root/escape_unit_builder`: pillar R4: separate proof of unnecessary room drawing through moving doors from mirror, fire and floor art. Preserve the active puzzle, camera and all visible geometry.
 
 ## Rounds
 
@@ -2817,6 +2817,8 @@ none
   - 12:15 AM MT: compaction, the hundred-and-ninety-eighth; the picture check passed. Two corrections pushed; treasury, scorpion and key room rebriefed; stock data packed, pictures reviewed, terrain replayed, clock ticked. Progress edit failed before saving; corrected record and status pushed.
   - 12:19 AM MT: Status 155: all 109 attachments acknowledged. Compared decoded pictures and movie frames before releasing reproducible copies; summed free-space change 260,276,224 bytes. Originals kept. No publication.
   - 12:19 AM MT: After tick: pillar batching, bent-wall sweeps, treasury figure clay and full frame-order comparisons arrived. The entrance trial affects other solids. Treasury figure resupplied; left-grip follow-up requested after hollow-looking fingertips appeared in reverse.
+  - 12:24 AM MT: Packed verified stock Blender libraries; recovered 262,647,808 disk bytes at replacement. Regenerated two truncated bytecode caches from stock sources. Startup imports passed without tracebacks. No project assets removed.
+  - 12:24 AM MT: After tick: treasury interaction and pillar art returned. Compared their walk views with S05 and S04, then supplied both builders. In isolation the chest still shows a squared-off jewel; pillar mirror and fire need work.
 
 ## From planning (Dec 1, 2026)
 
