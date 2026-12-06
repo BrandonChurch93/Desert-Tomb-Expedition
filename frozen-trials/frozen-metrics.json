@@ -1,0 +1,50 @@
+{
+  "00.baseline": {
+    "reverse": {
+      "meanLuma": 47.35,
+      "nearBlackPct": 36.55,
+      "maxLuma": 172.6
+    },
+    "player": {
+      "meanLuma": 14.29,
+      "nearBlackPct": 50.84,
+      "maxLuma": 94.5
+    }
+  },
+  "01.failed-normal-clamp": {
+    "reverse": {
+      "meanLuma": 47.1,
+      "nearBlackPct": 36.49,
+      "maxLuma": 172.6
+    },
+    "player": {
+      "meanLuma": 14.3,
+      "nearBlackPct": 50.84,
+      "maxLuma": 94.5
+    }
+  },
+  "02.pre-knee-rolloff": {
+    "reverse": {
+      "meanLuma": 44.89,
+      "nearBlackPct": 32.5,
+      "maxLuma": 172.6
+    },
+    "player": {
+      "meanLuma": 14.21,
+      "nearBlackPct": 50.88,
+      "maxLuma": 94.5
+    }
+  },
+  "03.post-knee-cyl-wrap": {
+    "reverse": {
+      "meanLuma": 42.43,
+      "nearBlackPct": 30.47,
+      "maxLuma": 172.6
+    },
+    "player": {
+      "meanLuma": 14.28,
+      "nearBlackPct": 50.81,
+      "maxLuma": 94.5
+    }
+  }
+}
