@@ -1,0 +1,37 @@
+free disk: 0.1 GB; work.freeDiskGb asks 10 GB -- SHORT
+start tick 0 area 1 code 819ae8abfc12605cc21f518bb28e11e14628e56248675436c4a7b48b14deb9b9
+POSE rest tick 15631 area 5 walker 0.000, -3.500, -66.000 keyTaken false trap false jammed false lockedOpen false doorProgress 0.0000 ceilingDrop 0.0000 torches true,true
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r24p_rest_walk.png 1360x765 preview samples 4 53.2 s sha256 d40315c811d8304d914be2fde9f832c0f3ed52616683b324cccea0b9d66ffd87
+POSE rest tick 15631 area 5 walker 0.000, -3.500, -66.000 keyTaken false trap false jammed false lockedOpen false doorProgress 0.0000 ceilingDrop 0.0000 torches true,true
+  hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r24p_rest_walkhand.png 1360x765 preview samples 4 42.5 s sha256 a6c800edfe939374897d46d5f2479511badcc76804b37efc888b8debc86cbb8a
+key taken at tick 15693
+jam at tick 15973
+open at tick 16153
+POSE leave tick 16308 area 6 walker -1.188, -3.500, -69.062 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r24p_leave_walk.png 1360x765 preview samples 4 14.9 s sha256 95cc5810f10b07384fdc3871fcb674d7b9214d31af63b749da7ef3b8fa7c8ba1
+POSE leave tick 16308 area 6 walker -1.188, -3.500, -69.062 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r24p_leave_walkhand.png 1360x765 preview samples 4 15.9 s sha256 3cc51f25401d034e138d729e84ed10e3a3d453e1ec2aad1f8f4555abad641061
+POSE atdoor tick 16340 area 6 walker -0.538, -3.500, -69.302 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r24p_atdoor_walk.png 1360x765 preview samples 4 12.5 s sha256 9ef939a91525496678a7f5d7c9fb53813d62b483cf7578f025ae4792c0a18cfa
+POSE atdoor tick 16340 area 6 walker -0.538, -3.500, -69.302 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r24p_atdoor_walkhand.png 1360x765 preview samples 4 13.9 s sha256 da7eb87e7225ef8bf99b1106ddffddfecf0e78d340a403476c1d6777754fbdbe
+POSE ret_far tick 21963 area 9 walker -0.035, -3.500, -72.992 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  WALKER {"x":-0.034517672052004664,"y":-3.5,"z":-72.99153157784063,"yaw":-3.1300547040723345,"pitch":-0.1,"eyeY":-1.85,"moving":true,"running":true,"speedScale":1,"movingTowardExit":true}
+  RAYS ret_far: read before in this same walk (1387 lines meet the escape unit's doorway frame)
+  hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r24p_ret_far_orig.png 1360x765 preview samples 4 82.7 s sha256 eeb2465beea0fd3999f84bb3fb86d25ec135eca4730caca20fc703fe3f01e877 / off: none / hidden: [] at draw [] / strengths read at draw: ramp_fire_ramp_torch_right_1 0.00 at 2.15 0.20 -20.18; torch_far_wall_light 3.74 at -1.45 -1.93 -69.40; torch_right_wall_light 3.43 at 0.80 -1.68 -67.40; torch_carried_light 16.55 at 0.24 -1.86 -72.33
+POSE ret_thr tick 22019 area 9 walker -0.007, -3.500, -70.565 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  WALKER {"x":-0.006519535771238761,"y":-3.5,"z":-70.56502643350744,"yaw":-3.1300547040723354,"pitch":-0.1,"eyeY":-1.85,"moving":true,"running":true,"speedScale":1,"movingTowardExit":true}
+  RAYS ret_thr: read before in this same walk (0 lines meet the escape unit's doorway frame)
+  hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r24p_ret_thr_orig.png 1360x765 preview samples 4 33.3 s sha256 3df38d49b3eeda4adae85c6863951da7143d5eb0cbb322194317aff72577d274 / off: none / hidden: [] at draw [] / strengths read at draw: ramp_fire_ramp_torch_right_1 0.00 at 2.15 0.20 -20.18; torch_far_wall_light 3.74 at -1.45 -1.93 -69.40; torch_right_wall_light 3.43 at 0.80 -1.68 -67.40; torch_carried_light 16.84 at 0.27 -1.86 -69.90
+POSE ret_back tick 22045 area 9 walker 0.000, -3.500, -69.480 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  WALKER {"x":0,"y":-3.5,"z":-69.47999999999996,"yaw":-3.141592653589793,"pitch":-0.1,"eyeY":-1.85,"moving":true,"running":true,"speedScale":1,"movingTowardExit":true}
+  RAYS ret_back: read before in this same walk (0 lines meet the escape unit's doorway frame)
+  hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r24p_ret_back_orig.png 1360x765 preview samples 4 26.6 s sha256 95a151048067b2b5b86824dfa2bd936df9c7b948cefa26cc4ec033c521dda4e3 / off: none / hidden: [] at draw [] / strengths read at draw: ramp_fire_ramp_torch_right_1 0.00 at 2.15 0.20 -20.18; torch_far_wall_light 3.74 at -1.45 -1.93 -69.40; torch_right_wall_light 3.43 at 0.80 -1.68 -67.40; torch_carried_light 16.60 at -0.27 -1.79 -70.14
+events tail: [{"tick":15692,"type":"state","detail":"keyroom_trap_active (area 6: keyroom)"},{"tick":19182,"type":"state","detail":"gallery_scorpion_defeated (area 7: gallery)"},{"tick":19621,"type":"state","detail":"burial_lit (area 8: burial)"},{"tick":20246,"type":"state","detail":"burial_unlocked (area 8: burial)"},{"tick":20593,"type":"state","detail":"burial_lid_open (area 8: burial)"},{"tick":20995,"type":"state","detail":"escape_burial_start (area 9: escape)"}]
+exit 0 07:16:10

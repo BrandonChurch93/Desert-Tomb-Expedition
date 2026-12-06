@@ -1,0 +1,13 @@
+rest      walk      pixels moved (over 4 of 255) 2.44 %, over 16: 1.39 %; whole frame L 33.3 -> 33.1; moved pixels lie in x 566..795 y 463..672, their L 53.9 -> 47.1
+rest      walkhand  pixels moved (over 4 of 255) 8.00 %, over 16: 4.48 %; whole frame L 33.0 -> 32.3; moved pixels lie in x 0..1359 y 295..764, their L 38.6 -> 29.4
+leave     walk      pixels moved (over 4 of 255) 0.41 %, over 16: 0.16 %; whole frame L 24.2 -> 24.2; moved pixels lie in x 428..452 y 109..764, their L 24.5 -> 20.1
+leave     walkhand  pixels moved (over 4 of 255) 7.56 %, over 16: 6.47 %; whole frame L 26.8 -> 25.0; moved pixels lie in x 0..1359 y 110..764, their L 40.2 -> 17.1
+atdoor    walk      pixels moved (over 4 of 255) 9.36 %, over 16: 3.88 %; whole frame L 21.5 -> 21.0; moved pixels lie in x 0..329 y 4..764, their L 27.9 -> 22.6
+atdoor    walkhand  pixels moved (over 4 of 255) 16.98 %, over 16: 11.81 %; whole frame L 31.5 -> 29.3; moved pixels lie in x 0..1359 y 4..764, their L 32.6 -> 19.7
+ret_far   orig      pixels moved (over 4 of 255) 23.06 %, over 16: 21.84 %; whole frame L 48.9 -> 44.5; moved pixels lie in x 0..1359 y 0..764, their L 80.7 -> 61.9
+      post at -x: L 77.5 -> 70.8
+      post at +x: L 85.7 -> 57.6
+ret_thr   orig      pixels moved (over 4 of 255) 14.06 %, over 16: 11.77 %; whole frame L 43.7 -> 41.3; moved pixels lie in x 0..1359 y 165..764, their L 63.5 -> 46.8
+      posts not in view
+ret_back  orig      pixels moved (over 4 of 255) 21.10 %, over 16: 7.87 %; whole frame L 46.9 -> 45.4; moved pixels lie in x 0..1359 y 0..764, their L 50.3 -> 43.6
+      posts not in view
