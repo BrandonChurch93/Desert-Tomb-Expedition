@@ -38,6 +38,7 @@ export interface FrontUnitResult {
   readonly group: THREE.Group;
   readonly entrySlab: THREE.Mesh;
   readonly sealSocket: THREE.Mesh;
+  readonly syncDoorSlab: () => void;
   readonly update: (t: number) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => FrontBudgetStats;
@@ -143,11 +144,15 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
           })
       : Promise.resolve(null);
 
-  const update = (t: number): void => {
-    const time = Number.isFinite(t) ? t : 0;
+  const syncDoorSlab = (): void => {
     if (heroDoorSlab) {
       heroDoorSlab.position.y = built.entrySlab.position.y;
     }
+  };
+
+  const update = (t: number): void => {
+    const time = Number.isFinite(t) ? t : 0;
+    syncDoorSlab();
     for (const w of built.sandWisps) {
       // Pure deterministic function of t (modulo 1 cycle) so any timestamp reproduces exact transforms
       const raw = (w.phase + time * w.speed) % 1;
@@ -169,6 +174,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     group,
     entrySlab: built.entrySlab,
     sealSocket: built.sealSocket,
+    syncDoorSlab,
     update,
     dispose: () => {
       disposed = true;

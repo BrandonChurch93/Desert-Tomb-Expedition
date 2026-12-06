@@ -1256,10 +1256,11 @@ export class BlockoutScene {
 
   /** Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state. */
   syncFromMechanisms(m: MechanismState, messages: readonly WorldMessagePlacement[] = []): void {
-    // Area 2 (front): tomb door slab (and parented sealSocket) grinds 3.2 m down into floor
+    // Area 2 (front): tomb door slab (and parented sealSocket + mounted hero slab) grinds 3.2 m down into floor
     if (this.refs.tombDoorSlab) {
       this.refs.tombDoorSlab.position.y = this.refs.tombDoorBaseY - m.tombDoorOpenProgress * 3.2;
     }
+    this.frontUnit.syncDoorSlab();
 
     // Area 3 (ramp): brazier + wall torches, trap stone, and doorway daylight
     this.rampUnit.setFiresLit(

@@ -3,6 +3,8 @@
 // No wall clock and no chance: the state changes from the inputs alone.
 import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, LAYOUT_AREAS, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
+import { PILLARS_BOUNDS, PILLARS_MIRRORS } from '../world/pillars/spec';
+import { areAllMirrorsAligned } from '../scenes/mechanisms';
 import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
@@ -79,6 +81,10 @@ export const TREASURY_CHEST_INTERACT_POS: Vec3 = [
 export const TREASURY_CHEST_DESKTOP_REACH_M = 1.8;
 /** Maximum 3D reach from a tracked hand to the hero chest rim/jewel centre (0.25 m half-depth + 0.35 m HAND_REACH_M). */
 export const TREASURY_CHEST_HAND_REACH_M = 0.6;
+/** Reach from the walker's carry height to a bronze mirror stand in Area 4 (Hall of Pillars). */
+export const PILLARS_MIRROR_DESKTOP_REACH_M = 1.8;
+/** Maximum 3D reach from a tracked hand to a bronze mirror stand (0.30 m half-width + 0.35 m HAND_REACH_M). */
+export const PILLARS_MIRROR_HAND_REACH_M = 0.65;
 
 function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
   const w = sim.state.walker;
@@ -246,6 +252,44 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
     if (!m.treasuryJewelTaken && (!by || !by.useOnly)) {
       m.treasuryJewelTaken = true;
       return { action: 'take_treasury_jewel', detail: 'Took gold scorpion jewel' };
+    }
+  }
+
+  // 4b. Area 4 Hall of Pillars: align the 4 bronze mirrors in canonical optical order (0 -> 1 -> 2 -> 3) within reach.
+  //     Requires standing inside Area 4 bounds (never through a wall) and within mirror reach; sets sunBeamHitsSeal
+  //     only once all 4 mirrors are aligned, letting stepMechanisms() slide the far door open over 3.0 s.
+  const insidePillarsRoom = pos.every((v, axis) => v >= PILLARS_BOUNDS.min[axis] && v <= PILLARS_BOUNDS.max[axis]);
+  if (insidePillarsRoom && !s.mechanisms.sunBeamHitsSeal) {
+    const m = s.mechanisms;
+    const nextIdx = m.mirrorsAligned.findIndex((aligned) => !aligned);
+    if (nextIdx >= 0 && nextIdx < PILLARS_MIRRORS.length) {
+      const mirror = PILLARS_MIRRORS[nextIdx];
+      const mirrorDist = by
+        ? Math.hypot(
+            mirror.centre[0] - by.at[0],
+            mirror.centre[1] - by.at[1],
+            mirror.centre[2] - by.at[2],
+          )
+        : Math.hypot(
+            mirror.centre[0] - pos[0],
+            mirror.centre[2] - pos[2],
+          );
+      const mirrorReach = by ? PILLARS_MIRROR_HAND_REACH_M : PILLARS_MIRROR_DESKTOP_REACH_M;
+      if (mirrorDist <= mirrorReach) {
+        m.mirrorsAligned[nextIdx] = true;
+        if (areAllMirrorsAligned(m)) {
+          m.sunBeamHitsSeal = true;
+          s.stateId = 'pillars_mirrors_aligned';
+          return {
+            action: 'align_mirror',
+            detail: `Aligned mirror ${nextIdx + 1}/4 (${mirror.id}) — sun beam hits far door seal`,
+          };
+        }
+        return {
+          action: 'align_mirror',
+          detail: `Aligned mirror ${nextIdx + 1}/4 (${mirror.id})`,
+        };
+      }
     }
   }
 
