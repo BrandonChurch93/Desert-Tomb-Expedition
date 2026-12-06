@@ -177,10 +177,16 @@ export function createExitSlab(
   pushSlabQuad(positions, normals, uvs, indices, [-hw, -hh, -hd], [hw, -hh, -hd], [hw, -hh, hd], [-hw, -hh, hd], [0, -1, 0]);
 
   // 6-9. Key Room (+Z) load-bearing perimeter rim at z = +hd (coincides with collision face)
+  const rimStartVertex = positions.length / 3;
   pushSlabQuad(positions, normals, uvs, indices, [-hw, -hh, hd], [-ix, -hh, hd], [-ix, hh, hd], [-hw, hh, hd], [0, 0, 1]);
   pushSlabQuad(positions, normals, uvs, indices, [ix, -hh, hd], [hw, -hh, hd], [hw, hh, hd], [ix, hh, hd], [0, 0, 1]);
   pushSlabQuad(positions, normals, uvs, indices, [-ix, iy, hd], [ix, iy, hd], [ix, hh, hd], [-ix, hh, hd], [0, 0, 1]);
   pushSlabQuad(positions, normals, uvs, indices, [-ix, -hh, hd], [ix, -hh, hd], [ix, -iy, hd], [-ix, -iy, hd], [0, 0, 1]);
+  const rimVertexCount = positions.length / 3 - rimStartVertex;
+  const rimBaseY = new Float32Array(rimVertexCount);
+  for (let i = 0; i < rimVertexCount; i++) {
+    rimBaseY[i] = positions[(rimStartVertex + i) * 3 + 1];
+  }
 
   // 10-13. Recessed stone reveal cheeks connecting rim (+hd) to carved panel (zp)
   pushSlabQuad(positions, normals, uvs, indices, [-ix, -iy, zp], [-ix, -iy, hd], [-ix, iy, hd], [-ix, iy, zp], [1, 0, 0]);
@@ -201,6 +207,8 @@ export function createExitSlab(
   geo.clearGroups();
   geo.addGroup(0, edgeIndexCount, 0);
   geo.addGroup(edgeIndexCount, 6, 1);
+  geo.userData.rimStartVertex = rimStartVertex;
+  geo.userData.rimBaseY = rimBaseY;
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
 
@@ -208,18 +216,10 @@ export function createExitSlab(
   const stone = new THREE.MeshStandardMaterial({
     name: 'keyroom_worn_slab_edges', color: new THREE.Color().setRGB(...FAR_DOOR.baseLinear),
     roughness: 0.93, metalness: 0,
-    // Keep the structural rim at canonical z = -70.000 while letting bk_keyroom_shell
-    // win the depth test where they share z = -70.000 above y = -1.50 (open/half).
-    polygonOffset: true,
-    polygonOffsetFactor: 2,
-    polygonOffsetUnits: 2,
   });
   const face = stone.clone();
   face.name = 'keyroom_carved_exit_face';
   face.map = map;
-  face.polygonOffset = false;
-  face.polygonOffsetFactor = 0;
-  face.polygonOffsetUnits = 0;
   const mesh = new THREE.Mesh(geo, [stone, face]);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -229,4 +229,34 @@ export function createExitSlab(
     face.dispose();
     map.dispose();
   } };
+}
+
+/**
+ * Clamp the +Z load-bearing rim quads so they never extend above the doorway lintel
+ * (y = lintelY) where bk_keyroom_shell sits at z = -70.000. Preserves the full 30 cm
+ * canonical slab body while eliminating coplanar double faces above the lintel in
+ * open and half states.
+ */
+export function syncExitSlabRimToLintel(
+  mesh: THREE.Mesh,
+  slabCenterY: number,
+  lintelY: number,
+): void {
+  const geo = mesh.geometry;
+  const start = geo.userData.rimStartVertex as number | undefined;
+  const baseY = geo.userData.rimBaseY as Float32Array | undefined;
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute | undefined;
+  if (start === undefined || !baseY || !pos) return;
+  const maxLocalY = lintelY - slabCenterY;
+  let changed = false;
+  for (let i = 0; i < baseY.length; i++) {
+    const targetY = Math.min(baseY[i], maxLocalY);
+    if (Math.abs(pos.getY(start + i) - targetY) > 1e-6) {
+      pos.setY(start + i, targetY);
+      changed = true;
+    }
+  }
+  if (changed) {
+    pos.needsUpdate = true;
+  }
 }

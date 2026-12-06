@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BRIDGE_SOLIDS } from '../bridge/spec';
 import { KEYROOM_DOORS, KEYROOM_GEAR_RECESS } from '../keyroom/spec';
-import { createExitSlab } from '../keyroom/exitSlab';
+import { createExitSlab, syncExitSlabRimToLintel } from '../keyroom/exitSlab';
 import { PILLARS_BRAZIERS, PILLARS_FAR_DOOR } from '../pillars/spec';
 
 export type MechanismAssetId =
@@ -137,8 +137,9 @@ function mountGildedDoors(
   doorTemplate: THREE.Object3D,
   targets: MechanismMountTargets,
   disposables: { objects: THREE.Object3D[]; materials: THREE.Material[]; cleanups: (() => void)[] },
-): number {
+): { count: number; sync: () => void } {
   let count = 0;
+  let exitRimSync: () => void = () => {};
 
   // 1. Pillars monumental double far door (sliding left/right pivots)
   if (targets.pillarsRoot) {
@@ -224,6 +225,17 @@ function mountGildedDoors(
             material: standIn.material, castShadow: standIn.castShadow, receiveShadow: standIn.receiveShadow,
           };
           const slab = createExitSlab(cfg.spec.width, cfg.spec.height, cfg.spec.depth);
+          const lintelY = cfg.spec.openCenterY - cfg.spec.height / 2;
+          const syncRim = (): void => {
+            syncExitSlabRimToLintel(slab.mesh, standIn.position.y, lintelY);
+          };
+          const prevOnBeforeRender = slab.mesh.onBeforeRender;
+          slab.mesh.onBeforeRender = (renderer, scene, camera, geometry, material, group) => {
+            syncRim();
+            prevOnBeforeRender.call(slab.mesh, renderer, scene, camera, geometry, material, group);
+          };
+          syncRim();
+          exitRimSync = syncRim;
           makeMeshNonDrawingProxy(standIn, disposables.materials);
           slab.mesh.name = cfg.tag;
           slab.mesh.position.z = cfg.zRecess;
@@ -259,7 +271,7 @@ function mountGildedDoors(
     }
   }
 
-  return count;
+  return { count, sync: exitRimSync };
 }
 
 function mountKeyroomGears(
@@ -449,9 +461,12 @@ export async function loadAndAttachHeroMechanisms(
     loaded.push(item.id);
 
     switch (item.id) {
-      case 'gilded_tomb_door':
-        mountedCount += mountGildedDoors(item.scene, targets, disposables);
+      case 'gilded_tomb_door': {
+        const res = mountGildedDoors(item.scene, targets, disposables);
+        mountedCount += res.count;
+        syncCallbacks.push(res.sync);
         break;
+      }
       case 'keyroom_gears': {
         const res = mountKeyroomGears(item.scene, targets, disposables);
         mountedCount += res.count;

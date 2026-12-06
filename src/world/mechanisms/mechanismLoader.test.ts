@@ -232,8 +232,11 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
     expect(face.name).toBe('keyroom_carved_exit_face');
     expect(face.map?.name).toBe('keyroom_far_door_relief');
     expect(mesh.geometry.groups.map((g) => g.count)).toEqual([78, 6]);
+    const rimStart = mesh.geometry.userData.rimStartVertex as number;
+    const rimCount = (mesh.geometry.userData.rimBaseY as Float32Array).length;
     for (const p of [0,0.2,0.4,0.5167,0.6,0.8,1,0.8,0.4,0.2,0]) {
       keyroom.setDoorDrop(1,p);
+      result.sync();
       keyroom.group.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(mesh);
       expect(box.min.y).toBeCloseTo(-1.5 - 2*p,5);
@@ -241,6 +244,11 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
       expect(box.min.x).toBeLessThanOrEqual(-0.5);
       expect(box.max.x).toBeGreaterThanOrEqual(0.5);
       expect(entryDoor.parent!.position.y).toBeCloseTo(-2.4);
+      // +Z load-bearing rim never rises above the doorway lintel (y = -1.50) into bk_keyroom_shell
+      for (let i = 0; i < rimCount; i++) {
+        tmpV.fromBufferAttribute(posAttr, rimStart + i).applyMatrix4(mesh.matrixWorld);
+        expect(tmpV.y).toBeLessThanOrEqual(-1.5 + 1e-5);
+      }
     }
     let disposed = 0;
     for (const resource of [mesh.geometry,edge,face,face.map!]) {
