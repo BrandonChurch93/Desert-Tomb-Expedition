@@ -1,0 +1,30 @@
+main-4a7719c4 ready after s 3.5 ?mode=live&tier=rough&scene=blockout&view=gallery.look
+main-4a7719c4 settled after s 38.6 programs 137
+main-4a7719c4 idle     real   0.0 tick 156 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real  11.3 tick 168 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real  12.3 tick 176 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real  13.4 tick 176 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real  14.4 tick 184 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real  19.1 tick 204 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real  20.1 tick 208 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real  21.2 tick 212 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real  22.2 tick 216 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 keysW    real  26.9 tick 232 z 54.99 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 keysW    real  27.9 tick 236 z 54.98 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 keysW    real  28.9 tick 240 z 54.96 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 keysW    real  29.9 tick 244 z 54.95 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle2    real  34.5 tick 260 z 54.90 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle2    real  35.5 tick 264 z 54.90 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 prefreeze real  35.5 tick 264 z 54.90 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 held     real  44.1 tick 280 z 54.90 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 held     real  45.1 tick 280 z 54.90 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 animation frames withheld for 6 s and more (as a hidden tab); callbacks kept and released: 1
+main-4a7719c4 resumed  real  45.2 tick 284 z 54.90 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 resumed  real  51.1 tick 301 z 54.90 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 resumed  real  52.1 tick 305 z 54.90 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 resumed  real  53.1 tick 309 z 54.90 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 resumed  real  57.6 tick 325 z 54.90 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 resumed  real  58.6 tick 329 z 54.90 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 resumed  real  59.6 tick 333 z 54.90 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 console lines of concern 0 []
+LIVE_DONE main-4a7719c4 2026-12-06T13:27:17.518Z

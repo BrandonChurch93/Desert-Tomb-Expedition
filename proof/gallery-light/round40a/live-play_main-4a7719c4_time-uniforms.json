@@ -1,0 +1,112 @@
+[
+ {
+  "pid": 8,
+  "name": "uTimeS",
+  "uploads": 1,
+  "first": 0,
+  "last": 0,
+  "min": 0,
+  "max": 0,
+  "sig": "uFlicker uOpacity uSeed uTimeS"
+ },
+ {
+  "pid": 9,
+  "name": "uTimeS",
+  "uploads": 1,
+  "first": 0,
+  "last": 0,
+  "min": 0,
+  "max": 0,
+  "sig": "uLayerPhase uMode uOpacity uSeed uTimeS uTorchInt[0] uTorchPos[0]"
+ },
+ {
+  "pid": 10,
+  "name": "uTimeS",
+  "uploads": 1,
+  "first": 0,
+  "last": 0,
+  "min": 0,
+  "max": 0,
+  "sig": "uFlicker[0] uSeed uTimeS"
+ },
+ {
+  "pid": 13,
+  "name": "uTimeS",
+  "uploads": 1,
+  "first": 0,
+  "last": 0,
+  "min": 0,
+  "max": 0,
+  "sig": "uFireGain uSeed uTimeS"
+ },
+ {
+  "pid": 16,
+  "name": "uTimeS",
+  "uploads": 1,
+  "first": 0,
+  "last": 0,
+  "min": 0,
+  "max": 0,
+  "sig": "uFlicker[0] uLit[0] uSeed uTimeS"
+ },
+ {
+  "pid": 22,
+  "name": "uTime",
+  "uploads": 1,
+  "first": 0,
+  "last": 0,
+  "min": 0,
+  "max": 0,
+  "sig": "uColor uFadeHighY uFadeLowY uLowLevel uOpacity uRimPower uTime"
+ },
+ {
+  "pid": 94,
+  "name": "uTimeS",
+  "uploads": 1,
+  "first": 0,
+  "last": 0,
+  "min": 0,
+  "max": 0,
+  "sig": "uSeed uShare uTimeS"
+ },
+ {
+  "pid": 95,
+  "name": "uTimeS",
+  "uploads": 1,
+  "first": 0,
+  "last": 0,
+  "min": 0,
+  "max": 0,
+  "sig": "uSeed uShare uTimeS"
+ },
+ {
+  "pid": 96,
+  "name": "uTimeS",
+  "uploads": 1,
+  "first": 0,
+  "last": 0,
+  "min": 0,
+  "max": 0,
+  "sig": "uMid uSeed uShare uTimeS"
+ },
+ {
+  "pid": 97,
+  "name": "uTimeS",
+  "uploads": 1,
+  "first": 0,
+  "last": 0,
+  "min": 0,
+  "max": 0,
+  "sig": "uShare uTimeS"
+ },
+ {
+  "pid": 98,
+  "name": "uTimeS",
+  "uploads": 1,
+  "first": 0,
+  "last": 0,
+  "min": 0,
+  "max": 0,
+  "sig": "uDrop uShare uTimeS"
+ }
+]

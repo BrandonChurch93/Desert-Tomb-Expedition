@@ -1,0 +1,28 @@
+main-4a7719c4 ready after s 3.4 ?mode=live&tier=rough&scene=blockout&view=gallery.look
+main-4a7719c4 settled after s 33.3 programs 106
+main-4a7719c4 idle     real   0.0 tick 141 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real   4.4 tick 161 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real   5.5 tick 165 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real   6.5 tick 169 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real   7.5 tick 173 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real  12.1 tick 189 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real  13.1 tick 197 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real  14.1 tick 197 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real  15.1 tick 205 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 keysW    real  19.9 tick 225 z 54.99 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 keysW    real  20.9 tick 229 z 54.98 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 keysW    real  21.9 tick 233 z 54.96 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 keysW    real  22.9 tick 237 z 54.95 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle2    real  27.7 tick 257 z 54.88 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle2    real  28.8 tick 261 z 54.88 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 prefreeze real  28.8 tick 261 z 54.88 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 freeze 5 s: ok
+main-4a7719c4 resumed  real  37.5 tick 297 z 54.88 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 resumed  real  42.2 tick 317 z 54.88 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 resumed  real  43.2 tick 321 z 54.88 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 resumed  real  44.2 tick 325 z 54.88 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 resumed  real  48.8 tick 345 z 54.88 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 resumed  real  49.8 tick 349 z 54.88 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 resumed  real  50.8 tick 353 z 54.88 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 console lines of concern 0 []
+LIVE_DONE main-4a7719c4 2026-12-06T13:24:23.778Z

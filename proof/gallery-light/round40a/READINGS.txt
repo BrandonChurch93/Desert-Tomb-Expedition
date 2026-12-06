@@ -1,0 +1,14 @@
+Round 40A readings (gallery clock). Which pictures show what:
+- live-play_*  = the REAL APP in ordinary play (?mode=live&tier=rough&scene=blockout&view=gallery.look, 640x360, software
+  rendering in a headless browser on this machine, keys sent as real key events). NOT the recorder. Unmarked page screenshots.
+- fixed-test_* = stills drawn by the repo's still tool (deterministic, tick fixed by the view).
+- recording_*  = frames or clips drawn by the stepped recorder (deterministic capture).
+- failure_*    = kept failures of mine.
+
+Heartbeat 1 (06:38 Boise), unmodified shared main 4a7719c4, ordinary play at the approved LOOK eye:
+- 11 time uniforms in 11 programs (gallery flame, lit air, sparks, bay flame, opening programs); each uploaded once with 0 and
+  never again through 8 s idle, 4 s of W held, 2 s idle, 6 s of withheld frames, 6 s after. Walk tick went 156 -> 333 meanwhile.
+- nine screenshots: the picture changes by at most 8 levels a pixel; by 20-px blocks at most 1.84 levels, strongest at the
+  lower right (block row 15, column 28) - where the carried light falls; mean signed change within 0.32 levels.
+- withheld frames (requestAnimationFrame callbacks kept, as a hidden tab): tick 280 held for 6 s, 284 at release (4-tick cap).
+- run 1 kept as a failure: the browser's page-freeze command did not stop the loop here; the log is failure_*_run1_*.
