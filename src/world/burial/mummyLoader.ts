@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { isPartStandIn } from '../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { applyMummyLinenReliefShader } from './mummyLinenRelief';
 import { BURIAL_BOUNDS, BURIAL_DAIS, BURIAL_SARCOPHAGUS, type Vec3 } from './spec';
 
 export const BURIAL_MUMMY_BASE_URL = '/assets/burial/mummy';
@@ -142,7 +143,7 @@ export interface BurialPropMaps {
 
 /** One material per model: linen, gold and stone come from the maps alone; nothing glows. */
 export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({
+  const mat = new THREE.MeshStandardMaterial({
     name: `burial_${id}_mat`,
     map: maps.albedo,
     normalMap: maps.normal,
@@ -156,6 +157,10 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
     emissive: new THREE.Color(0, 0, 0),
     emissiveIntensity: 0,
   });
+  if (id === 'mummy') {
+    applyMummyLinenReliefShader(mat);
+  }
+  return mat;
 }
 
 /**
