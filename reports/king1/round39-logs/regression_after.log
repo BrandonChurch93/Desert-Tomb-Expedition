@@ -1,0 +1,17 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+ ✓ src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > refuses the maps of a sheets file at the bay's own address that was baked on a different model 88ms
+ ✓ src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > takes the bay's five sheets when its sheets file names the model the bay loads 33ms
+ ✓ src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > takes a sheets file that states no model digest, as before 16ms
+ ✓ src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > takes the sheets file as before when the model's digest cannot be told 4ms
+ ✓ src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > with no sheets file of its own, refuses the architecture folder's file for another commit and lights from one sheet 6ms
+ ✓ src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > with no sheets file of its own, takes the architecture folder's sheets for the commit the loader names 13ms
+ ✓ src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > lights from one sheet when the bay's sheets file is missing, unanswered, not JSON, or one of its pictures is missing 33ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  20:23:01
+   Duration  1.43s (transform 456ms, setup 0ms, collect 653ms, tests 197ms, environment 10ms, prepare 146ms)
+
+exit 0

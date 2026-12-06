@@ -1,0 +1,15 @@
+camp exit [camp,front,ramp]: meshes 281 -> 88, triangles 157236 -> 37979, draw calls 281 -> 88
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > matches world/layout.json Area 9 bounds across Areas 8..2/1 exit  505ms
+   ✓ loadAndAttachHeroMechanisms runtime integration > keeps the asymmetric gilded entry and the carved stone exit sealed and recessed through travel  594ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 98 passed (99)
+      Tests  1 failed | 656 passed (657)
+   Duration  302.16s (transform 8.93s, setup 0ms, collect 49.00s, tests 639.48s, environment 20ms, prepare 11.21s)
+exit 1
+469:⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+470-
+471- FAIL  tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+472-Error: Test timed out in 300000ms.
+473-If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+474- ❯ tools/still-fresh.test.mjs:18:5
+475-     16| 

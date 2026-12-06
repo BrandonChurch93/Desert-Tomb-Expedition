@@ -1,0 +1,60 @@
+diff --git a/src/world/gallery/bay1/loader.ts b/src/world/gallery/bay1/loader.ts
+index 02156b1d..8c4ae1e1 100644
+--- a/src/world/gallery/bay1/loader.ts
++++ b/src/world/gallery/bay1/loader.ts
+@@ -100,6 +100,22 @@ function loadTexture(
+   });
+ }
+ 
++/**
++ * sha256 (lower-case hex) of the bytes at `url`, or null when it cannot be told here: the request fails,
++ * or this context has no Web Crypto (a page that is not served securely).
++ */
++async function sha256OfUrl(url: string): Promise<string | null> {
++  try {
++    if (!globalThis.crypto?.subtle) return null;
++    const res = await fetch(url);
++    if (!res.ok) return null;
++    const hash = await globalThis.crypto.subtle.digest('SHA-256', await res.arrayBuffer());
++    return Array.from(new Uint8Array(hash), (v) => v.toString(16).padStart(2, '0')).join('');
++  } catch {
++    return null;
++  }
++}
++
+ /**
+  * Loads the built Blender Bay Left 1 assets (.glb models, PBR PNG maps, and Phase 0
+  * RGBM-power-4 lightmaps in group 'fires') from the site's own local public/ folder.
+@@ -131,6 +147,10 @@ export async function loadGalleryBay1(
+   const KING1_MODEL_COMMIT = 'e3f9fe8';
+   let multiSheets: Array<{ torchIndex: number; range: number; tex: THREE.Texture }> | null = null;
+   let multiLampColor: readonly [number, number, number] = [1.0, 0.6, 0.27];
++  // Identity: a sheets file that states the sha256 of the model it was baked on is taken only for that model.
++  // The digest of the model this bay loads is worked out once, and only if a sheets file states one.
++  const king1GlbUrl = BAY1_PARTS[0]!.glb.replace(BAY1_BASE_URL, baseUrl);
++  let king1ModelSha256: Promise<string | null> | null = null;
+   for (const [sheetsBase, requireCommit] of [
+     [baseUrl, false] as const,
+     [KING1_MULTI_SHEETS_BASE_URL, true] as const,
+@@ -141,12 +161,20 @@ export async function loadGalleryBay1(
+       if (sheetsRes.ok) {
+         const sheetsDoc = (await sheetsRes.json()) as {
+           model?: string;
++          modelSha256?: string;
+           lightColor?: [number, number, number];
+           sheets: Array<{ file: string; torchIndex: number; range: number }>;
+         };
+         const modelMatches =
+           !requireCommit || (typeof sheetsDoc.model === 'string' && sheetsDoc.model.includes(KING1_MODEL_COMMIT));
+-        if (modelMatches && Array.isArray(sheetsDoc.sheets) && sheetsDoc.sheets.length > 0) {
++        let sameModel = true;
++        if (modelMatches && typeof sheetsDoc.modelSha256 === 'string') {
++          king1ModelSha256 ??= sha256OfUrl(king1GlbUrl);
++          const loadedSha256 = await king1ModelSha256;
++          // Not told (null): taken as before. Told and different: these maps lie on another model's surface.
++          sameModel = loadedSha256 === null || loadedSha256 === sheetsDoc.modelSha256.toLowerCase();
++        }
++        if (modelMatches && sameModel && Array.isArray(sheetsDoc.sheets) && sheetsDoc.sheets.length > 0) {
+           if (Array.isArray(sheetsDoc.lightColor) && sheetsDoc.lightColor.length === 3) {
+             multiLampColor = sheetsDoc.lightColor;
+           }

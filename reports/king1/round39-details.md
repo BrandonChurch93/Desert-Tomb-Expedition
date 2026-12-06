@@ -1,0 +1,17 @@
+# King 1, round 39, details
+
+sha256 of each file of this round (branch `agent/king1-round34`). Main's loader blob stays 02156b1db478; this branch's is 8c4ae1e1fae71dfb8c7c4172422841535a360c3b.
+
+```
+cb7f869278080060f7fcbd342a3e763dcd004cb9a62c1f095535f1849bc423f5  src/world/gallery/bay1/loader.ts
+844a0491510a3c71c88fb2d15620fc0115d991afb6c632f75c35275672cb8dbc  src/world/gallery/bay1/loaderIdentity.test.ts
+66ce609a77e9ec0d4c259cceea5d825f020a756675380c69273f60262fedf04f  reports/king1/round39-notes.md
+f8f510311212bfef3529382816a9d4334747c485666512537a69462aa1b0083d  reports/king1/round39-hb1.md
+9a3705ebd31d5d4df19885c42a05f3d5720c684f8010deba08c0eaff78669bb9  reports/king1/round39-logs/full_suite_summary.log
+a4a3af9107b351c937a0bed597240f4a663b992fb81f7a47d153fcabf3d25e2d  reports/king1/round39-logs/loader.diff
+f26025fb61a70f97f6be139412405757e73c1a0a0701fdfe383ad7b3c6198d29  reports/king1/round39-logs/loader_decisions_after.json
+14e46673ec4c401a6af75fd8454eacdb292e530dc4180caa422e725a32b64971  reports/king1/round39-logs/r38_harness_on_changed_loader.log
+49e277ed1c1a5a7441da0c00c510f36561f3599d969e1866587ede59ff074880  reports/king1/round39-logs/regression_after.log
+00cb7d277b012a29365aafd0feac46a1f468d440f4dc5a4a0d403a2206e92ff3  reports/king1/round39-logs/regression_before.log
+b95d28d299c5052b64b914fa0bf2caa1bd9e36a1d6109469db5df59ae4215d76  reports/king1/round39-logs/typecheck_after.log
+```

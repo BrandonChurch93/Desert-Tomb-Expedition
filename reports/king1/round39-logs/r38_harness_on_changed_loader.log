@@ -1,0 +1,190 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | reports/king1/round38-loader/loader_decisions.r38.ts > Round 38: the first bay loader, asked versus taken
+{
+ "ref": "origin/main",
+ "refCommit": "d6b3f532a12dea68cb89bbe89dac971ded7242d8",
+ "loaderIsTheTrees": false,
+ "brief": [
+  {
+   "case": "1 primary answers correctly",
+   "loader": "returned",
+   "path": "several sheets, summed into one target",
+   "taken": [
+    "bay1/fires_left2_king1.png",
+    "bay1/fires_left3_king1.png",
+    "bay1/fires_left4_king1.png",
+    "bay1/fires_right2_king1.png",
+    "bay1/fires_right3_king1.png"
+   ],
+   "architectureSheetsAsked": false,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": true
+  },
+  {
+   "case": "2 primary sheets.json answers 404",
+   "loader": "returned",
+   "path": "one sheet, read by the material itself",
+   "taken": [
+    "bay1/fires_left2_king1.png"
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": "no digest in that paper"
+  },
+  {
+   "case": "3 primary sheets.json request fails outright",
+   "loader": "returned",
+   "path": "one sheet, read by the material itself",
+   "taken": [
+    "bay1/fires_left2_king1.png"
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": "no digest in that paper"
+  },
+  {
+   "case": "4 primary sheets.json answers 200 with a web page",
+   "loader": "returned",
+   "path": "one sheet, read by the material itself",
+   "taken": [
+    "bay1/fires_left2_king1.png"
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": "no digest in that paper"
+  },
+  {
+   "case": "5 primary sheets.json fine, one of its pictures fails",
+   "loader": "returned",
+   "path": "one sheet, read by the material itself",
+   "taken": [
+    "bay1/fires_left2_king1.png"
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": "no digest in that paper"
+  },
+  {
+   "case": "6 primary 404, architecture paper made to name e3f9fe8",
+   "loader": "returned",
+   "path": "one sheet, read by the material itself",
+   "taken": [
+    "bay1/fires_left2_king1.png"
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": "no digest in that paper"
+  },
+  {
+   "case": "7 architecture-shaped paper at the primary address",
+   "loader": "returned",
+   "path": "one sheet, read by the material itself",
+   "taken": [
+    "bay1/fires_left2_king1.png"
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": "no digest in that paper"
+  },
+  {
+   "case": "8 bay-shaped paper at the architecture address, primary 404",
+   "loader": "returned",
+   "path": "one sheet, read by the material itself",
+   "taken": [
+    "bay1/fires_left2_king1.png"
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": "no digest in that paper"
+  },
+  {
+   "case": "9 fires_left2_king1.json answers 404",
+   "loader": "threw",
+   "path": "Failed to load King 1 lightmap metadata: 404",
+   "taken": [],
+   "architectureSheetsAsked": false,
+   "architecturePicturesAsked": 0
+  }
+ ]
+}
+
+ ❯ reports/king1/round38-loader/loader_decisions.r38.ts (10 tests | 3 failed) 1277ms
+   × Round 38: the first bay loader, asked versus taken > runs the loader of the tree, unchanged 14ms
+     → expected '8c4ae1e1fae71dfb8c7c4172422841535a360…' to be '02156b1db47806df697e01af71897c06bf03a…' // Object.is equality
+   ✓ Round 38: the first bay loader, asked versus taken > 1. primary answers correctly: the bay's own five sheets are taken and the architecture folder is never asked  732ms
+   ✓ Round 38: the first bay loader, asked versus taken > 2 primary sheets.json answers 404: the architecture paper is asked, refused, and one bay sheet is taken 90ms
+   ✓ Round 38: the first bay loader, asked versus taken > 3 primary sheets.json request fails outright: the architecture paper is asked, refused, and one bay sheet is taken 45ms
+   ✓ Round 38: the first bay loader, asked versus taken > 4 primary sheets.json answers 200 with a web page: the architecture paper is asked, refused, and one bay sheet is taken 69ms
+   ✓ Round 38: the first bay loader, asked versus taken > 5 primary sheets.json fine, one of its pictures fails: the architecture paper is asked, refused, and one bay sheet is taken 73ms
+   × Round 38: the first bay loader, asked versus taken > 6. primary fails and the architecture paper named the wanted commit (made-up paper): the architecture pictures are taken, on a model they were not baked for 64ms
+     → expected [ Array(1) ] to deeply equal [ …(5) ]
+   × Round 38: the first bay loader, asked versus taken > 7. the architecture shape of paper put at the primary address: taken without any check of its model 36ms
+     → expected 'one sheet, read by the material itself' to match /^several/
+   ✓ Round 38: the first bay loader, asked versus taken > 8. the bay shape of paper put at the architecture address, primary failing: refused, though its digest is the model's 34ms
+   ✓ Round 38: the first bay loader, asked versus taken > 9. the first notes file fails: the loader throws and takes nothing 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  reports/king1/round38-loader/loader_decisions.r38.ts > Round 38: the first bay loader, asked versus taken > runs the loader of the tree, unchanged
+AssertionError: expected '8c4ae1e1fae71dfb8c7c4172422841535a360…' to be '02156b1db47806df697e01af71897c06bf03a…' // Object.is equality
+
+Expected: [32m"02156b1db47806df697e01af71897c06bf03a06a"[39m
+Received: [31m"8c4ae1e1fae71dfb8c7c4172422841535a360c3b"[39m
+
+ ❯ reports/king1/round38-loader/loader_decisions.r38.ts:198:34
+    196| 
+    197|   it('runs the loader of the tree, unchanged', () => {
+    198|     expect(record.loaderBlobRun).toBe(record.loaderBlobInTree);
+       |                                  ^
+    199|   });
+    200| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  reports/king1/round38-loader/loader_decisions.r38.ts > Round 38: the first bay loader, asked versus taken > 6. primary fails and the architecture paper named the wanted commit (made-up paper): the architecture pictures are taken, on a model they were not baked for
+AssertionError: expected [ Array(1) ] to deeply equal [ …(5) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "/assets/gallery/architecture/king1/fires_left2_king1.png",[39m
+[32m-   "/assets/gallery/architecture/king1/fires_left3_king1.png",[39m
+[32m-   "/assets/gallery/architecture/king1/fires_left4_king1.png",[39m
+[32m-   "/assets/gallery/architecture/king1/fires_right2_king1.png",[39m
+[32m-   "/assets/gallery/architecture/king1/fires_right3_king1.png",[39m
+[31m+   "/assets/gallery/bay1/fires_left2_king1.png",[39m
+[2m  ][22m
+
+ ❯ reports/king1/round38-loader/loader_decisions.r38.ts:239:47
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  reports/king1/round38-loader/loader_decisions.r38.ts > Round 38: the first bay loader, asked versus taken > 7. the architecture shape of paper put at the primary address: taken without any check of its model
+AssertionError: expected 'one sheet, read by the material itself' to match /^several/
+
+[32m- Expected:[39m 
+/^several/
+
+[31m+ Received:[39m 
+"one sheet, read by the material itself"
+
+ ❯ reports/king1/round38-loader/loader_decisions.r38.ts:247:25
+    245|       [[`${B}/sheets.json`, { kind: 'from', url: `${A}/sheets.json` }]…
+    246|     record.cases.push(c);
+    247|     expect(c.lightPath).toMatch(/^several/);
+       |                         ^
+    248|     expect(c.selected.every((s: any) => s.url.startsWith(`${B}/`))).to…
+    249|     expect(c.architectureSheetsAsked).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 7 passed (10)
+   Start at  20:19:29
+   Duration  2.02s (transform 229ms, setup 0ms, collect 377ms, tests 1.28s, environment 0ms, prepare 87ms)
+
