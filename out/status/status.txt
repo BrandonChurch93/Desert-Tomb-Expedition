@@ -1,17 +1,17 @@
 Decision needed: None
 The build keeps running.
 
-Status 164 (Dec 6, 2026, 3:42 AM MT): The installed pillar-hall doorway now passes a walking test in both directions. We’re still in Phase 3 graphics refinement, before the first visual review. None of this round’s art trials is installed in the shared build or the private playable copy.
+Status 165 (Dec 6, 2026, 4:07 AM MT): We’re in Phase 3, refining the graphics. The nearest left statue base still looks raised from the side, but the measurements show no reason to lower it. This round’s art trials are not installed in the shared build or the private playable copy.
 
 What landed:
-- MEASURED: the simulated player cleared both open door panels on entry and escape. With the panels shut, the same clearance check detected the obstruction.
-- MEASURED: the walk reached the canyon mouth. The recorded approach stops 5.8 metres before the doorway, so it does not prove visual continuity.
+- MEASURED: All 288 samples around the installed and chipped bases met the floor within one millimetre. The test also caught a partly unsupported base.
+- MEASURED: The clock now shows time until your graphics review. The wording fix changed neither the hours recorded nor the review interval.
 
 Attached:
-- Pillar hall: Work in Progress 2400 is the 4.5-second approach. Watch the gold panels withdraw into the lit stone. In 2374 the next room is visible through the open door; 2379 is a separate view looking back, not a continuation of the clip.
-- Gallery: start with 2458, your Look Pick on the left and the latest bay trial on the right. The chipped edges on the near statue base are clearer in 2456, but the dust still falls in a narrow strip rather than spreading across the aisle. The Look Pick and Work in Progress 2446 are attached separately; 2451 shows the trial in motion.
-- Treasury and hands: in 2459 the collar has distinct layers up close, but the change is subtle on the walk. In 2461 the sand under the jar still forms a pale ring. Compare 2347 with 2558: the sleeve reaches sideways across the crate. Both show the actual pickup from outside, not ordinary first-person carry.
-- Preview 03 — Unified Nine-Area World Walk remains the latest full preview. It predates the installed doorway.
+- Gallery: start with Work in Progress 2608. Your Look Pick is on the left and the current trial is on the right; both are attached separately as Look Pick and 2604. The dark lower edge is visible in 2610. In the separate dust trial, 2636, the dust still falls in a narrow column instead of spreading across the aisle.
+- Statues: compare the first king’s fists in 2365, then watch the whole figure in 2635. The shorter fists expose more of the rods, but the fingers still form parallel ridges. In 2570 the treasury figure’s lean is clearer from the side; in 2658 the carried torch hides part of the robe on entry.
+- Hands and doorway: in 2597 the hand falls short of the torch shaft; by 2598 it is holding the torch. Watch the pickup in 2603. For the pillar hall, compare the installed threshold in 2578 with the striped sill in 2583 and the jointed stone sill in 2588.
+- Preview 03 — Unified Nine-Area World Walk is attached. It remains the latest full preview and predates these trials.
 
 Phases remaining:
 
@@ -24,15 +24,15 @@ Phases remaining:
 | 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus the review page and live experience. |
 
 Open items:
-- Record an uninterrupted crossing in each direction with both rooms visible. The route passes the test; the transition still needs to look right.
-- Fill the missing ground at the canyon bend in 2342. In 2282, the scorpion’s claws read more clearly at walking distance than its face.
-- Keep refining the kings. Test the chipped bases on unchanged paving, the wider dust spread separately, and the hand’s grasp above the crate straw.
-- Completion date: UNKNOWN. The final render waits for your review and choice of render host. Next status due by 4:12 AM MT.
+- Test the shading under both near bases without moving them. Spread the dust across the floor without brightening the whole hall.
+- Vary how the king’s fingers wrap around each rod. Check the treasury figure and the scorpion at walking distance under moving torchlight.
+- Get the hand onto the torch before it lifts. Check the pillar doorway in both directions and the ground at the canyon bend.
+- Completion date: UNKNOWN. The final render waits for your review and choice of render host. Next status due by 4:37 AM MT.
 
-Quality: project score and lowest-scoring scene UNKNOWN. No unit has been judged: zero clear, parked or Accepted by Brandon. The pillar hall is staging in code; the gallery, hands and scorpion still contain stand-ins. Target: 9; minimum: 7.
+Quality: project score and lowest-scoring scene UNKNOWN. No unit has been judged: zero clear, parked or Accepted by Brandon. The gallery is staging in code; the gallery, hands and scorpion still contain stand-ins. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 29.03 used of 36; 6.97 left until your graphics review. STATED: that is a review point, not a deadline. About 2.9 earlier hours are ESTIMATED and excluded.
+Quality hours: MEASURED 29.44 used of 36; 6.56 left until your graphics review. STATED: this is a review point, not a deadline. About 2.9 earlier hours are ESTIMATED and excluded.
 
-Renders / ElevenLabs credits: room stills and short trials only; no new full preview or final render. MEASURED: 2,085 of 3,000 sound credits used, none this turn. Sound remains stopped.
+Renders / ElevenLabs credits: stills and short motion trials; no new full preview or final render. MEASURED: 2,085 of 3,000 sound credits used, none this turn. Sound remains stopped.
 
-Links: [Two-way doorway test and what the clip shows](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/345f4aa10627e55727f132492c4ec096e93b68f8) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/6bc3b843b23b87f403a3137cdd5ec9621da14666) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Statue-base measurements and clock correction](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/6f74da5c8804016d506cd7a62b4e7da6aba4137f) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/82aceffa83d4344806f712636a81cf009ff713d7) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
