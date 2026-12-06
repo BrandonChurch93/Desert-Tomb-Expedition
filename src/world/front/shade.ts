@@ -59,10 +59,18 @@ export function frontRimShadow(x: number, y: number, z: number): number {
   const t = Math.max(0, (RIM_X - x) / A[0]);
   const qy = y + A[1] * t;
   const qz = z + A[2] * t;
-  const edge = Math.min(RIM_Z_MAX, RIM_Z0 + RIM_LEAN * qy);
-  const w = 0.004 + 0.006 * t;
+  const edge = Math.min(RIM_Z_MAX, RIM_Z0 + RIM_LEAN * qy) + rimUneven(qy);
+  const w = RIM_SOFT0 + RIM_SOFT * t;
   return sstep(-w, w, qz - edge);
 }
+
+/** Round 4: the rim is a rock edge, not a ruled one: it wanders a few centimetres with height. */
+function rimUneven(qy: number): number {
+  return 0.07 * Math.sin(qy * 1.7 + 0.6) + 0.035 * Math.sin(qy * 4.3 + 2.1) + 0.015 * Math.sin(qy * 11.0);
+}
+/** Round 4: the shadow edge's half breadth: this at the rim, and this more for each metre the sun's ray has run. */
+const RIM_SOFT0 = 0.01;
+const RIM_SOFT = 0.015;
 
 /** The whole drawn shadow at a point (0 lit .. 1 in shadow): the same sum the shader does. */
 export function frontSunShadow(x: number, y: number, z: number): number {
@@ -113,12 +121,25 @@ function shaderFunctions(): string {
     if (b >= 0.0 || cc <= 0.0) return 0.0;
     return smoothstep(0.0, 0.05, b * b / dot(d, d) - cc);
   }
-  float frontRimShadow(vec3 p) {
+  // how far inside the rim's shadow a point lies (metres at the rim; negative: in the sun), and the edge's half breadth
+  vec2 frontRimDepth(vec3 p) {
     float t = max(0.0, (${f(RIM_X)} - p.x) / FRONT_SUN.x);
     vec3 q = p + FRONT_SUN * t;
-    float edge = min(${f(RIM_Z_MAX)}, ${f(RIM_Z0)} + (${f(RIM_LEAN)}) * q.y);
-    float w = 0.004 + 0.006 * t;
-    return smoothstep(-w, w, q.z - edge);
+    float edge = min(${f(RIM_Z_MAX)}, ${f(RIM_Z0)} + (${f(RIM_LEAN)}) * q.y)
+      + 0.07 * sin(q.y * 1.7 + 0.6) + 0.035 * sin(q.y * 4.3 + 2.1) + 0.015 * sin(q.y * 11.0);
+    return vec2(q.z - edge, ${f(RIM_SOFT0)} + ${f(RIM_SOFT)} * t);
+  }
+  float frontRimShadow(vec3 p) {
+    vec2 d = frontRimDepth(p);
+    return smoothstep(-d.y, d.y, d.x);
+  }
+  // the walker's floor under a point (src/scenes/colliders.ts, floorHeightAt, areas 1 and 2)
+  float frontFloorY(float z) { return -1.2 + 1.2 * clamp((7.0 - z) / 7.0, 0.0, 1.0); }
+  // round 4: how much sand dust lies on stone at a point: most at the foot, uneven along the wall, gone by knee height, thin in the slot
+  float frontDust(vec3 p) {
+    float h = p.y - frontFloorY(p.z);
+    float run = p.x + p.z * 0.83;
+    return (1.0 - smoothstep(0.04, 0.36 + 0.12 * sin(run * 1.3) + 0.06 * sin(run * 4.1 + 1.0), h)) * 0.42 * (1.0 - 0.6 * smoothstep(9.7, 11.5, p.z));
   }
   float frontSunShadow(vec3 p, float rim) {
     float s = rim;
@@ -175,6 +196,10 @@ export interface FrontShadeOptions {
  */
 export function applyFrontShade(material: THREE.MeshStandardMaterial, options: FrontShadeOptions): void {
   const strata = options.strata;
+  // what the sky gives in the shade, by material; how full the slot's own fill is; what the sunlit sand throws back
+  const tint = strata >= 1 ? 'vec3(0.78, 1.25, 1.7)' : strata > 0 ? 'vec3(0.92, 1.02, 1.12)' : 'vec3(0.97, 0.94, 0.9)';
+  const deepFill = strata >= 1 ? 1.8 : 0.9;
+  const bounce = strata >= 1 ? 'vec3(1.5, 1.3, 1.05)' : strata > 0 ? 'vec3(1.5, 1.38, 1.2)' : 'vec3(1.3, 1.24, 1.14)';
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vFrontWorld;')
@@ -192,6 +217,8 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
     float k = ${f(strata)} * mix(1.0, 0.4, dressed);
     diffuseColor.rgb *= 1.0 + k * (mix(-0.3, 0.16, st.x) - 0.3 * st.y);
     diffuseColor.gb *= 1.0 - k * 0.1 * (1.0 - st.x);
+    // round 4: where stone meets sand the stone is dusted with it, most at the foot, uneven, gone by knee height
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.36, 0.2), frontDust(vFrontWorld));
   }`
           : '#include <color_fragment>',
       )
@@ -199,15 +226,35 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
   {
-    float rim = frontRimShadow(vFrontWorld);
+    vec2 rimD = frontRimDepth(vFrontWorld);
+    float rim = smoothstep(-rimD.y, rimD.y, rimD.x);
     float sh = frontSunShadow(vFrontWorld, rim);
     reflectedLight.directDiffuse *= 1.0 - sh;
     reflectedLight.directSpecular *= 1.0 - sh;
     // under the rim and in the slot less of the sky is open
     float deep = smoothstep(9.7, 11.5, vFrontWorld.z);
-    // and what comes is the cool sky's own (sheet: slot rock reads #3A1F18..#542E23, a red-brown, not a pure red)
     float closed = max(rim, deep);
-    reflectedLight.indirectDiffuse *= mix(1.0, 0.62, rim) * mix(1.0, 0.9, deep) * mix(vec3(1.0), ${strata >= 1 ? 'vec3(0.78, 1.25, 1.7)' : strata > 0 ? 'vec3(0.92, 1.02, 1.12)' : 'vec3(0.97, 0.94, 0.9)'}, closed);
+    vec3 ind = reflectedLight.indirectDiffuse * mix(1.0, 0.62, rim) * mix(1.0, ${f(deepFill)}, deep) * mix(vec3(1.0), ${tint}, closed);
+    // round 4: a face turned from the sun is in shade as well (it has only the sky and what the sand throws back)
+    vec3 frontN = inverseTransformDirection(normal, viewMatrix);
+    float away = 1.0 - smoothstep(-0.05, 0.3, dot(frontN, FRONT_SUN));
+    float shade = max(max(sh, deep), 0.45 * away);
+    // round 4: the sunlit sand throws warm light into the shade beside it: strongest at the shadow's edge and at
+    // the foot, gone 2.4 m into the shadow, 3.2 m up, and in the slot
+    float footH = vFrontWorld.y - frontFloorY(vFrontWorld.z);
+    float nearLit = (1.0 - smoothstep(0.0, 2.4, rimD.x)) * (1.0 - smoothstep(0.2, 3.2, footH)) * (1.0 - deep);
+    ind *= mix(vec3(1.0), ${bounce}, nearLit * shade);
+    ${
+      strata >= 1
+        ? `// round 4: rock in shade reads red-brown, not pure red (sheet: #3A1F18..#542E23): its light is drawn
+    // toward neutral, and in the slot the sky's share is raised; dusted stone at the foot keeps the sand's warmth
+    ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.1, 1.0, 0.9), 0.5 * closed);
+    // a face that is only turned from the sun, in the open court, keeps more of the warm light off the sand
+    ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.2, 0.97, 0.75), 0.25 * shade * (1.0 - closed));
+    ind *= mix(vec3(1.0), vec3(1.15, 0.9, 0.68), frontDust(vFrontWorld) * 2.0 * closed);`
+        : ''
+    }
+    reflectedLight.indirectDiffuse = ind;
   }`,
       );
   };
