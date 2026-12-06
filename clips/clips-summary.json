@@ -1,0 +1,301 @@
+{
+  "verification": {
+    "stowReturn": {
+      "heldState": {
+        "inLeftMount": true,
+        "visible": true,
+        "contact": {
+          "intersectingTriPairs": 0,
+          "thumbSelfIntersections": 0,
+          "globalMinVertexToToolMm": 0.59,
+          "maxFaceMinMm": 2.73
+        },
+        "prybarParent": "hands-tools",
+        "brushParent": "hands-tools"
+      },
+      "stowedState": {
+        "inLeftMount": false,
+        "visible": false,
+        "parentName": "hands-tools"
+      },
+      "returnedState": {
+        "inLeftMount": true,
+        "visible": true,
+        "contact": {
+          "intersectingTriPairs": 0,
+          "thumbSelfIntersections": 0,
+          "globalMinVertexToToolMm": 0.59,
+          "maxFaceMinMm": 2.73
+        }
+      },
+      "treasuryMeshes": 45
+    },
+    "burialUnlitBest": {
+      "meanLuma": 1.84,
+      "nearBlackPct": 99.11,
+      "maxLuma": 85.2
+    }
+  },
+  "clips": {
+    "best.player-normal": {
+      "mp4Name": "moving.best.player-normal.silent.1280x720.mp4",
+      "bytes": 1030117,
+      "sha256": "c60fbcadd99ad5f85051921708fba26f1146b97a6069ece07813c8418c347f3a",
+      "frames": 72,
+      "fps": 24,
+      "checks": [
+        {
+          "frame": 0,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.35,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 14.42,
+            "nearBlackPct": 51.93,
+            "maxLuma": 255
+          }
+        },
+        {
+          "frame": 24,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.36,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 14.98,
+            "nearBlackPct": 50.99,
+            "maxLuma": 255
+          }
+        },
+        {
+          "frame": 48,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.35,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 18.74,
+            "nearBlackPct": 38.57,
+            "maxLuma": 255
+          }
+        },
+        {
+          "frame": 71,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.35,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 15.91,
+            "nearBlackPct": 51.01,
+            "maxLuma": 255
+          }
+        }
+      ]
+    },
+    "failed.player-normal": {
+      "mp4Name": "moving.failed.player-normal.silent.1280x720.mp4",
+      "bytes": 1034639,
+      "sha256": "4283a0bb24ffb22b3e023a9094a5eb93f5ac6e1af9847725abef901bd5028e13",
+      "frames": 72,
+      "fps": 24,
+      "checks": [
+        {
+          "frame": 0,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.35,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 14.69,
+            "nearBlackPct": 52.25,
+            "maxLuma": 255
+          }
+        },
+        {
+          "frame": 24,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.36,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 15.22,
+            "nearBlackPct": 51.49,
+            "maxLuma": 255
+          }
+        },
+        {
+          "frame": 48,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.35,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 18.91,
+            "nearBlackPct": 39.08,
+            "maxLuma": 255
+          }
+        },
+        {
+          "frame": 71,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.35,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 16.11,
+            "nearBlackPct": 51.58,
+            "maxLuma": 255
+          }
+        }
+      ]
+    },
+    "best.reverse-close": {
+      "mp4Name": "moving.best.reverse-close.silent.1280x720.mp4",
+      "bytes": 978274,
+      "sha256": "3b9b44da9e812f1a49bd143a3229220ecb79b25acfb57d2b41538419aa5e66df",
+      "frames": 72,
+      "fps": 24,
+      "checks": [
+        {
+          "frame": 0,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.35,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 37.44,
+            "nearBlackPct": 30.32,
+            "maxLuma": 123.2
+          }
+        },
+        {
+          "frame": 24,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.36,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 38.71,
+            "nearBlackPct": 28.4,
+            "maxLuma": 123.2
+          }
+        },
+        {
+          "frame": 48,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.35,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 43.59,
+            "nearBlackPct": 21.91,
+            "maxLuma": 132
+          }
+        },
+        {
+          "frame": 71,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.35,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 40.65,
+            "nearBlackPct": 25.41,
+            "maxLuma": 190.5
+          }
+        }
+      ]
+    },
+    "failed.reverse-close": {
+      "mp4Name": "moving.failed.reverse-close.silent.1280x720.mp4",
+      "bytes": 998642,
+      "sha256": "98a5902c10d0faba9311a32e2c3bbc86ce03dcd86f0b8c0afa984060cef02b59",
+      "frames": 72,
+      "fps": 24,
+      "checks": [
+        {
+          "frame": 0,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.35,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 41.3,
+            "nearBlackPct": 36.19,
+            "maxLuma": 122.3
+          }
+        },
+        {
+          "frame": 24,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.36,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 42.56,
+            "nearBlackPct": 34.18,
+            "maxLuma": 122.3
+          }
+        },
+        {
+          "frame": 48,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.35,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 47.74,
+            "nearBlackPct": 25.97,
+            "maxLuma": 132
+          }
+        },
+        {
+          "frame": 71,
+          "contact": {
+            "intersectingTriPairs": 0,
+            "thumbSelfIntersections": 0,
+            "globalMinVertexToToolMm": 0.35,
+            "maxFaceMinMm": 2.35
+          },
+          "luma": {
+            "meanLuma": 44.64,
+            "nearBlackPct": 31.01,
+            "maxLuma": 190.5
+          }
+        }
+      ]
+    }
+  }
+}
