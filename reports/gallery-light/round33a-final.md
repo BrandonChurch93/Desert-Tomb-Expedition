@@ -4,7 +4,7 @@ The whole text as mailed to the lead in seven parts. Rows stay `stand-in`.
 
 final 1/7. GALLERY LIGHT AND AIR, ROUND 33A, in work. Rows stay `stand-in`.
 
-Heads: light `f2369fc7` on `agent/gallery-lighting-r20` (main `f0fcff70` merged first, no rebase; later commits hold only this report); floor's newest, joined: `20f39f29`; camera `da291807`.
+Heads: light `f2369fc7` on `agent/gallery-lighting-r20` (main `f0fcff70` merged first, no rebase; later commits hold only this report); floor's head joined: `20f39f29`; camera `da291807`.
 
 Stills, unmarked copies from `out/work/r33/send/`, sha256 of the copies in place:
 - D, LOOK beside the look view on the floor's `20f39f29`, 5440x1530: `pair_LOOK-left_gallery.look-right_light-f2369fc7_floor-20f39f29_unmarked.png` `e7030129b8ce53199cdcecfc5d61ec03e4a0d66090f10ca4d936e475fb403803`
@@ -12,9 +12,9 @@ Stills, unmarked copies from `out/work/r33/send/`, sha256 of the copies in place
 - A, the same light on the floor's `f66a0ba8`, 23 minutes older: `pair_LOOK-left_gallery.look-right_light-f2369fc7_floor-f66a0ba8_unmarked.png` `4e83fe9fce54e36533137289b1c6044151706aef490cd8bb94469524b924dcea`
 - C, light `0e589e08` on the floor's `5bbd016a`, 34 minutes older: `pair_LOOK-left_gallery.look-right_light-0e589e08_floor-5bbd016a_unmarked.png` `7fbd3aa95e93de9f078e1e62e8849539972f368e15e2c0406c1c44e0ee0fd013`
 
-Parts 2 to 6 were written on A, before the floor pushed again; part 7 gives D's numbers.
+Parts 2 to 6 read A; part 7 reads D. Not joined, not drawn: the floor's `3f10d0c3`, pushed 21:13 while D drew (right pillars turned 180 degrees in `placement.json`).
 
-Why C: MEASURED, the floor's `f66a0ba8` darkened the paving and the beams while my code for the floor stood still. Front paving 44.2 in C, 29.5 in A, 26.4 in D (LOOK 43.3). In its maps: `floor_orm` occlusion, linear mean 0.80 to 0.20; `floor_albedo` red 0.39 to 0.28; `beam_albedo` red 0.048 to 0.011. I did not light against the paving. The soffits I retuned, the third time this round.
+Why C: MEASURED, the floor's `f66a0ba8` darkened the paving and the beams while my code for the floor stood still. Front paving 44.2 in C, 29.5 in A, 26.4 in D (LOOK 43.3). In its maps: `floor_orm` occlusion, linear mean 0.80 to 0.20; `floor_albedo` red 0.39 to 0.28; `beam_albedo` red 0.048 to 0.011. I did not light against the paving.
 
 SEEN in C, A and D, cause UNKNOWN: a thin straight white line at each top corner beside the first capitals, since the floor's `5bbd016a`. STATED: my code does not draw it.
 
