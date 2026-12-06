@@ -77,6 +77,27 @@ describe('src/scenes/blockout.ts', () => {
     blockout.dispose();
   });
 
+  it('keeps both drawn key-room doors on their moving solids, lowering and reopening', () => {
+    const scene = new BlockoutScene(1);
+    try {
+      const state = createInitialMechanismState(1);
+      const pairs = [
+        ['keyroom_door_entry', /^Entry door slab/i],
+        ['keyroom_door_exit', /^Far door slab/i],
+      ] as const;
+      for (const progress of [0, 0.2, 0.35, 0.36, 0.675, 1, 0.8, 0.4, 0.1, 0]) {
+        state.keyRoomDoorDropProgress = progress;
+        scene.syncFromMechanisms(state);
+        for (const [meshName, solidName] of pairs) {
+          const mesh = scene.keyroomUnit.group.getObjectByName(meshName)!;
+          const solid = scene.colliders.find(c => c.areaId === '6' && solidName.test(c.name))!;
+          expect(mesh.visible).toBe(true);
+          expect(mesh.position.y).toBeCloseTo(solid.centre[1], 6);
+        }
+      }
+    } finally { scene.dispose(); }
+  });
+
   it('builds deterministically for the same seed', () => {
     const a = new BlockoutScene(42);
     const b = new BlockoutScene(42);
