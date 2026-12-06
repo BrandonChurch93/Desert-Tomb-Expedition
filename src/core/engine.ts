@@ -561,42 +561,66 @@ export class Engine {
   }
 
   /**
-   * Scripted autopilot-only gaze in Area 8 (burial chamber): smoothly turns the autopilot head
-   * toward the open sarcophagus interior and burial mask during lid opening and pickup, then
-   * eases pitch back to level (-0.1 rad) as the escape begins. Never called in live or XR mode.
+   * Scripted autopilot-only gaze in Area 8 (burial chamber): smoothly leads the autopilot head
+   * from the mummy's enamel collar band up toward the burial mask as the lid clears (avoiding
+   * rigid 0-degree centre-lock), then smoothly recovers BOTH yaw and pitch into the escape
+   * heading after mask lift with zero single-frame snap. Never called in live or XR mode.
    */
   private applyAutopilotBurialGaze(dt: number): void {
     if (!this.walkSim) return;
     const s = this.walkSim.state;
     const w = s.walker;
     const m = s.mechanisms;
-    const maxStep = (42 * Math.PI / 180) * dt;
-    const stepAngle = (cur: number, target: number, maxRad: number): number => {
-      let diff = target - cur;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      if (Math.abs(diff) <= maxRad) return target;
-      return cur + Math.sign(diff) * maxRad;
+    const wrapRad = (d: number): number => {
+      let x = d;
+      while (x > Math.PI) x -= Math.PI * 2;
+      while (x < -Math.PI) x += Math.PI * 2;
+      return x;
+    };
+    const easeAngle = (cur: number, target: number, rateHz: number, maxDegPerSec: number): number => {
+      const diff = wrapRad(target - cur);
+      const maxStep = (maxDegPerSec * Math.PI / 180) * dt;
+      const desired = diff * (1 - Math.exp(-rateHz * dt));
+      if (Math.abs(diff) <= 0.0005) return target;
+      const clamped = Math.max(-maxStep, Math.min(maxStep, desired));
+      return wrapRad(cur + clamped);
     };
 
     if (s.areaId === '8' && m.sarcophagusLidOpenProgress > 0 && !m.maskLifted) {
       if (!this.autopilotBurialGaze) {
         this.autopilotBurialGaze = { yaw: w.yaw, pitch: w.pitch };
       }
-      const dx = 0.0 - w.x;
-      const dy = -2.475 - w.eyeY;
-      const dz = -111.188 - w.z;
+      // Smoothly shift gaze from the polychrome enamel collar/chest band (z=-110.55)
+      // up to a naturally framed offset on the mask (z=-111.02) as the lid clears,
+      // keeping both the wrapped mummy + enamel bands and mask legible without 0-deg centre-lock.
+      const tRaw = Math.max(0, Math.min(1, (m.sarcophagusLidOpenProgress - 0.15) / 0.65));
+      const u = tRaw * tRaw * (3 - 2 * tRaw);
+      const aimX = 0.0;
+      const aimY = -2.42 + (-2.44 - (-2.42)) * u;
+      const aimZ = -110.55 + (-111.02 - (-110.55)) * u;
+      const dx = aimX - w.x;
+      const dy = aimY - w.eyeY;
+      const dz = aimZ - w.z;
       const targetYaw = Math.atan2(-dx, -dz);
       const targetPitch = Math.atan2(dy, Math.hypot(dx, dz));
-      this.autopilotBurialGaze.yaw = stepAngle(this.autopilotBurialGaze.yaw, targetYaw, maxStep);
-      this.autopilotBurialGaze.pitch = stepAngle(this.autopilotBurialGaze.pitch, targetPitch, maxStep);
+      this.autopilotBurialGaze.yaw = easeAngle(this.autopilotBurialGaze.yaw, targetYaw, 3.2, 55);
+      this.autopilotBurialGaze.pitch = easeAngle(this.autopilotBurialGaze.pitch, targetPitch, 3.2, 55);
       w.yaw = this.autopilotBurialGaze.yaw;
       w.pitch = this.autopilotBurialGaze.pitch;
     } else if (this.autopilotBurialGaze) {
-      const nextPitch = stepAngle(this.autopilotBurialGaze.pitch, -0.1, (48 * Math.PI / 180) * dt);
+      // Recover BOTH yaw and pitch smoothly toward the upcoming escape heading so lift -> escape never snaps.
+      const nextMove = this.autopilotQueue.find((c) => c.kind === 'move_to' && c.to);
+      const recoveryYaw = nextMove && nextMove.to
+        ? Math.atan2(-(nextMove.to[0] - w.x), -(nextMove.to[2] - w.z))
+        : w.yaw;
+      const nextYaw = easeAngle(this.autopilotBurialGaze.yaw, recoveryYaw, 4.5, 95);
+      const nextPitch = easeAngle(this.autopilotBurialGaze.pitch, -0.1, 4.5, 60);
+      this.autopilotBurialGaze.yaw = nextYaw;
       this.autopilotBurialGaze.pitch = nextPitch;
+      w.yaw = nextYaw;
       w.pitch = nextPitch;
-      if (Math.abs(nextPitch - (-0.1)) < 0.005) {
+      if (Math.abs(wrapRad(recoveryYaw - nextYaw)) < 0.015 && Math.abs(nextPitch - (-0.1)) < 0.01) {
+        w.yaw = recoveryYaw;
         w.pitch = -0.1;
         this.autopilotBurialGaze = null;
       }

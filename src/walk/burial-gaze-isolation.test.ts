@@ -47,6 +47,31 @@ describe('Burial R3 slice 2 — film-only burial gaze & untouched human camera c
     );
     expect(sim.state.walker.yaw).toBeCloseTo(startYaw + 0.15, 6);
     expect(sim.state.walker.pitch).toBeCloseTo(startPitch - 0.08, 6);
+
+    // Deliberate look-away from the open sarcophagus (+1.8 rad yaw, +0.35 rad pitch) and hold 3s -> zero pull-back
+    const beforeLookAwayYaw = sim.state.walker.yaw;
+    const beforeLookAwayPitch = sim.state.walker.pitch;
+    stepLiveTicks(
+      sim,
+      colliders,
+      nums,
+      { forward: 0, right: 0, turn: 0, run: false, yawDelta: 1.8, pitchDelta: 0.35 },
+      1,
+    );
+    const lookedAwayYaw = sim.state.walker.yaw;
+    const lookedAwayPitch = sim.state.walker.pitch;
+    expect(lookedAwayYaw).toBeCloseTo(beforeLookAwayYaw + 1.8, 6);
+    expect(lookedAwayPitch).toBeCloseTo(beforeLookAwayPitch + 0.35, 6);
+
+    stepLiveTicks(
+      sim,
+      colliders,
+      nums,
+      { forward: 0, right: 0, turn: 0, run: false, yawDelta: 0, pitchDelta: 0 },
+      180,
+    );
+    expect(sim.state.walker.yaw).toBe(lookedAwayYaw);
+    expect(sim.state.walker.pitch).toBe(lookedAwayPitch);
   });
 
   it('isolates applyAutopilotBurialGaze strictly to stepBlockoutAutopilot and never stepBlockoutLive', () => {

@@ -263,7 +263,7 @@ export const FILM_SHOTS: readonly FilmShotSpec[] = [
     vfovDeg: 48.0,
     minClearanceM: 0.2,
     escapeState: false,
-    adjustmentNote: 'Moved from +x (occluded by slid-open lid at x in [0, 1.50]) to the genuinely open -x side of the sarcophagus, framing the whole face and collar of the life-size gold mask at [0, -2.475, -111.188].',
+    adjustmentNote: 'Approach from the open side of the sarcophagus: the lid slides toward +x. The lens and mask target are unchanged.',
   },
   {
     id: 'S12',
