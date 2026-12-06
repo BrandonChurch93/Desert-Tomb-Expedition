@@ -1,0 +1,13 @@
+09:56:33 budget counted before the queue: free 669 MB, reserve 600. Stills 1360 x 765 have cost about 1.7 MB each; counted 2 MB a still + 2 a job. Planned: gold p1,p2,t1,t2 and clay p2,t1 for three states = 18 stills, 36 MB counted; a trial dist is about 11 MB larger than the installed one; proof composites about 5 MB each are pushed and their local copies removed after read-back.
+09:57:00 views C (p1,p2,t1,t2) started: free 669 MB, peak allowed 10 MB, left at the worst 659 MB (reserve 600 MB)
+10:00:31 views C (p1,p2,t1,t2) ended: free 660 MB
+10:00:56 views Td (p1,p2,t1,t2) started: free 657 MB, peak allowed 10 MB, left at the worst 647 MB (reserve 600 MB)
+10:04:26 views Td (p1,p2,t1,t2) ended: free 642 MB
+10:04:50 views Cclay (p2,t1) started: free 662 MB, peak allowed 6 MB, left at the worst 656 MB (reserve 600 MB)
+10:07:16 views Cclay (p2,t1) ended: free 652 MB
+10:07:46 views Tdclay (p2,t1) started: free 651 MB, peak allowed 6 MB, left at the worst 645 MB (reserve 600 MB)
+10:07:56 queue: added Fplain (the candidate's shape under the untreated fist sheet maps30/M2_205, p2,t1 = 2 stills, counted 6 MB) to tell how much of the far fist's darkness in gold comes from the gap treatment; END withheld
+10:10:05 views Tdclay (p2,t1) ended: free 648 MB
+10:10:33 views F (p1,p2,t1,t2) started: free 628 MB, peak allowed 10 MB, left at the worst 618 MB (reserve 600 MB)
+10:14:11 views F (p1,p2,t1,t2) ended: free 618 MB
+10:14:38 views Fclay (p2,t1) started: free 639 MB, peak allowed 6 MB, left at the worst 633 MB (reserve 600 MB)

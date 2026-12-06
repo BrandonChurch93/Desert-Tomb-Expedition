@@ -1,0 +1,193 @@
+{
+ "shape33/F3/king_left1.glb | passing z -69.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 691.9,
+   "seen px": 393.3,
+   "hidden share": 0.432,
+   "hidden by": {
+    "skin (arms, chest, head)": 190.9,
+    "other pieces of the king": 107.6
+   },
+   "along its outline (share)": {
+    "not the king": 0.534,
+    "far rod and disc": 0.02,
+    "skin (arms, chest, head)": 0.171,
+    "other pieces of the king": 0.275
+   },
+   "box w x h px": [
+    29.8,
+    28.0
+   ],
+   "centre in frame px": [
+    334.4,
+    260.4
+   ]
+  },
+  "near fist z+": {
+   "free px": 557.3,
+   "seen px": 385.5,
+   "hidden share": 0.308,
+   "hidden by": {
+    "skin (arms, chest, head)": 169.8,
+    "other pieces of the king": 2.0
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.033,
+    "skin (arms, chest, head)": 0.905,
+    "other pieces of the king": 0.062
+   },
+   "box w x h px": [
+    21.2,
+    26.7
+   ],
+   "centre in frame px": [
+    294.5,
+    255.4
+   ]
+  }
+ },
+ "shape33/F3/king_left1.glb | passing z -71.3": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1620.0,
+   "seen px": 1002.4,
+   "hidden share": 0.381,
+   "hidden by": {
+    "skin (arms, chest, head)": 325.1,
+    "other pieces of the king": 292.5
+   },
+   "along its outline (share)": {
+    "not the king": 0.363,
+    "far rod and disc": 0.019,
+    "skin (arms, chest, head)": 0.366,
+    "other pieces of the king": 0.252
+   },
+   "box w x h px": [
+    48.7,
+    41.2
+   ],
+   "centre in frame px": [
+    178.6,
+    206.7
+   ]
+  },
+  "near fist z+": {
+   "free px": 1428.8,
+   "seen px": 1025.0,
+   "hidden share": 0.283,
+   "hidden by": {
+    "skin (arms, chest, head)": 396.4,
+    "other pieces of the king": 7.3
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.033,
+    "skin (arms, chest, head)": 0.922,
+    "other pieces of the king": 0.045
+   },
+   "box w x h px": [
+    39.2,
+    39.0
+   ],
+   "centre in frame px": [
+    109.0,
+    193.3
+   ]
+  }
+ },
+ "shape33/F3/king_left1.glb | turned to the king z -73.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1391.5,
+   "seen px": 1024.7,
+   "hidden share": 0.264,
+   "hidden by": {
+    "skin (arms, chest, head)": 84.2,
+    "other pieces of the king": 282.6
+   },
+   "along its outline (share)": {
+    "not the king": 0.015,
+    "far rod and disc": 0.018,
+    "skin (arms, chest, head)": 0.711,
+    "other pieces of the king": 0.256
+   },
+   "box w x h px": [
+    39.7,
+    48.3
+   ],
+   "centre in frame px": [
+    716.4,
+    196.0
+   ]
+  },
+  "near fist z+": {
+   "free px": 1113.7,
+   "seen px": 747.9,
+   "hidden share": 0.328,
+   "hidden by": {
+    "skin (arms, chest, head)": 365.4,
+    "other pieces of the king": 0.4
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.026,
+    "skin (arms, chest, head)": 0.971,
+    "other pieces of the king": 0.004
+   },
+   "box w x h px": [
+    32.7,
+    37.5
+   ],
+   "centre in frame px": [
+    660.6,
+    193.0
+   ]
+  }
+ },
+ "shape33/F3/king_left1.glb | turned to the king z -75.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1787.6,
+   "seen px": 1567.9,
+   "hidden share": 0.123,
+   "hidden by": {
+    "skin (arms, chest, head)": 5.1,
+    "other pieces of the king": 214.6
+   },
+   "along its outline (share)": {
+    "far rod and disc": 0.018,
+    "skin (arms, chest, head)": 0.708,
+    "other pieces of the king": 0.273
+   },
+   "box w x h px": [
+    43.8,
+    61.7
+   ],
+   "centre in frame px": [
+    706.4,
+    163.0
+   ]
+  },
+  "near fist z+": {
+   "free px": 1483.6,
+   "seen px": 684.8,
+   "hidden share": 0.538,
+   "hidden by": {
+    "skin (arms, chest, head)": 751.8,
+    "other pieces of the king": 46.9
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.024,
+    "skin (arms, chest, head)": 0.908,
+    "other pieces of the king": 0.068
+   },
+   "box w x h px": [
+    36.5,
+    36.3
+   ],
+   "centre in frame px": [
+    653.1,
+    163.6
+   ]
+  }
+ }
+}

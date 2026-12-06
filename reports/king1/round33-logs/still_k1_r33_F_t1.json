@@ -1,0 +1,37 @@
+{
+  "what": "out/work/king1/cams33.mjs",
+  "view": "t1",
+  "tier": "film",
+  "codeHash": "10459124c5180b93cdc04ffe84cd3e75490bf0e3dd6eafe33ebb50f50eebcb01",
+  "position": [
+    0,
+    -1.85,
+    -73.4
+  ],
+  "lookAt": [
+    -3.55,
+    -1.85,
+    -75.4
+  ],
+  "vfov": 61.84,
+  "camera": {
+    "pos": [
+      0,
+      -1.85,
+      -73.4
+    ],
+    "lookAt": [
+      -3.55,
+      -1.85,
+      -75.4
+    ],
+    "vfovDeg": 61.84
+  },
+  "samples": 16,
+  "firstStillSeconds": 59.55042068299372,
+  "drawSeconds": 32.60482626600424,
+  "file": "/home/user/workspace/dte/out/work/stills/k1_r33_F_t1.png",
+  "bytes": 1795045,
+  "fileSha256": "df4ae9dc7bd575c1a1357d87a99f34f50fee69761fd2b88b38943c12dfd32129",
+  "pixelsSha256": "9dcde4b3f6b22e73561cf2ae3c45bfdbe79df9bc12e9438741727a3b79798688"
+}

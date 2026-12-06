@@ -47,6 +47,9 @@ PRM = {
     'back_slab': 0, 'back_n': (-0.030, 0.089), 'back_far': 0.0, 'back_round': (0.30, 0.40), 'back_narrow_at_wrist': 0.10,
     # round 33 (far hand only, off at 0): the slab of the hand's back made thicker toward the knuckles and thinner toward the wrist by this share, so the back rises from the wrist to the knuckle row
     'back_rise': 0.0,
+    # round 33 (far hand only; these defaults are H3e's own numbers): how much each finger swells at its knuckle, and how much thinner the tube is where it starts under the hand's back
+    # (growing to full thickness at the knuckle), so a finger carried back over the hand reads as a knuckle with a low ridge behind it, not as a longer finger
+    'knuckle_bulge': 0.14, 'root_thin': 0.0,
 }
 
 
@@ -130,7 +133,8 @@ def main():
             for ang, ln in prm['joints']:
                 pts.append(pts[-1] + prm['long'][i] * ln * np.array([np.cos(np.radians(ang)), np.sin(np.radians(ang))]))
             path, f, fj = resample(pts, 30, prm['smooth']); kn.append((np.array(pts[1:]) * 1e3).round(1).tolist())
-            r_in = prm['r_in'] * prm['thick'][i] * (1 - 0.22 * ss(fj[1], 1.0, f)) * (1 + 0.14 * g(f - fj[1], 0.05) + 0.10 * g(f - fj[2], 0.045) + 0.05 * g(f - fj[3], 0.04))
+            r_in = prm['r_in'] * prm['thick'][i] * (1 - 0.22 * ss(fj[1], 1.0, f)) * (1 + prm['knuckle_bulge'] * g(f - fj[1], 0.05) + 0.10 * g(f - fj[2], 0.045) + 0.05 * g(f - fj[3], 0.04))
+            if prm['root_thin']: r_in = r_in * (1 - prm['root_thin'] * (1 - ss(0.0, fj[1], f)))
             r_b = 0.5 * p * prm['wide'] * (1 - 0.14 * ss(fj[2], 1.0, f)) * (1.0 if i < 3 else 0.94)
             c3 = back(np.concatenate([path, np.full((30, 1), bi[i])], 1))
             X = lay(l, tube(c3, r_in, r_b, b, 14, prm['square'], False))

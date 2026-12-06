@@ -1,0 +1,79 @@
+{
+ "a": "out/work/king1/shape31/WH3eM2/king_left1.glb",
+ "a_sha256": "45168bb8e760689f53d44bf051cd78129bb12aeb6d0692f987c10a0724ff4c6e",
+ "b": "out/work/king1/shape33/F3M2/king_left1.glb",
+ "b_sha256": "aaa580dc5215b656db0fefc34f050c692960be1698b5f8c23dd6c26fbef495a9",
+ "pieces": [
+  {
+   "mesh": "king_left1",
+   "POSITION_differ": 4272,
+   "points": 39166,
+   "differ_box_min": [
+    -3.437,
+    -0.804,
+    -75.649
+   ],
+   "differ_box_max": [
+    -3.21,
+    -0.572,
+    -75.418
+   ],
+   "most_moved_m": 0.047,
+   "NORMAL_differ": 4188,
+   "TEXCOORD_0_differ": 0,
+   "TEXCOORD_1_differ": 0,
+   "TANGENT_differ": 4188,
+   "triangles_equal": true
+  },
+  {
+   "mesh": "king_left1",
+   "POSITION_differ": 0,
+   "points": 2121,
+   "NORMAL_differ": 0,
+   "TEXCOORD_0_differ": 0,
+   "TEXCOORD_1_differ": 0,
+   "TANGENT_differ": 0,
+   "triangles_equal": true
+  },
+  {
+   "mesh": "king_left1",
+   "POSITION_differ": 0,
+   "points": 3541,
+   "NORMAL_differ": 0,
+   "TEXCOORD_0_differ": 0,
+   "TEXCOORD_1_differ": 0,
+   "TANGENT_differ": 0,
+   "triangles_equal": true
+  },
+  {
+   "mesh": "king_left1",
+   "POSITION_differ": 0,
+   "points": 248,
+   "NORMAL_differ": 0,
+   "TEXCOORD_0_differ": 0,
+   "TEXCOORD_1_differ": 0,
+   "TANGENT_differ": 0,
+   "triangles_equal": true
+  },
+  {
+   "mesh": "king_left1",
+   "POSITION_differ": 0,
+   "points": 794,
+   "NORMAL_differ": 0,
+   "TEXCOORD_0_differ": 0,
+   "TEXCOORD_1_differ": 0,
+   "TANGENT_differ": 0,
+   "triangles_equal": true
+  },
+  {
+   "mesh": "king_left1",
+   "POSITION_differ": 0,
+   "points": 158,
+   "NORMAL_differ": 0,
+   "TEXCOORD_0_differ": 0,
+   "TEXCOORD_1_differ": 0,
+   "TANGENT_differ": 0,
+   "triangles_equal": true
+  }
+ ]
+}

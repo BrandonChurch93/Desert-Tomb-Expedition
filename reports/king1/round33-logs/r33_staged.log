@@ -1,0 +1,7 @@
+== 10:01:40 staged for: King 1 round 33: checkpoint 1; handbuild_king1.py gains back_rise (off by default, H3e reproduced byte for byte)
+M 19426 pipeline/kings/king1/handbuild_king1.py
+A 1478 reports/king1/round33-hb1.md
+pushed c001394d; remote c001394d; main 9cb5c2e9 10:01:45
+== 10:01:57 staged for: King 1 round 33: checkpoint 1 shortened under 250 words
+M 1417 reports/king1/round33-hb1.md
+pushed 81c57ec7; remote 81c57ec7; main 9cb5c2e9 10:02:01
