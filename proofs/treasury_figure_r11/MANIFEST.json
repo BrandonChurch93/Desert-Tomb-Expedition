@@ -1,0 +1,59 @@
+{
+  "schema": "treasury-fallen-figure-r11-manifest/v1",
+  "variant": "r11_broad_folds",
+  "preserves": ["main (R5)", "agent/treasury-figure-r8-*", "agent/treasury-figure-r9-*", "agent/treasury-figure-r10-*"],
+  "shared_build_loader_transform": {
+    "base_commit": "30b4333f",
+    "loader_file": "src/world/treasury/fallenFigureAsset.ts",
+    "footPivot_m": [9.76, -3.4629, -41.8606],
+    "rotationOrder": "XYZ",
+    "rotRad_intrinsic_xyz": [-0.22, -0.12, 0.32],
+    "baked_world_translation_m": [9.82, -3.52604, -41.77054],
+    "baked_world_rot_intrinsic_xyz_rad": [-0.34, -0.09, 0.34],
+    "loader_changes_required": "none"
+  },
+  "art_branch": "agent/treasury-figure-r11-art",
+  "art_script": "pipeline/blender/treasury/build_treasury_figure_r11.py",
+  "proofs_branch": "agent/treasury-figure-r11-proofs",
+  "in_place_proof_files": {
+    "treasury_fallen_figure_r11_broad_folds_film.glb": {
+      "install_as": "public/assets/pillars_treasury/treasury_fallen_figure.glb",
+      "triangles": 32158,
+      "bytes": 1135124,
+      "sha256": "cff3c1c8141e95e15e620bfeb99245ecfbd187504573a0ab88c2440d8dd9d4f4"
+    },
+    "treasury_fallen_figure_r11_broad_folds_rough_13k.glb": {
+      "install_as": "public/assets/pillars_treasury/treasury_fallen_figure_rough.glb",
+      "triangles": 12999,
+      "room_triangles": 30950,
+      "bytes": 547576,
+      "sha256": "3eecd8f4dd6d9b47e93301144fd370d586c15c3f2e939df2c04ee4fad197339a"
+    },
+    "01_walk_frames_r9_r10_r11.png": {
+      "bytes": 812008,
+      "sha256": "25a6d6c29b5fa7903a792310a3b57249e2ad2ae4c39af507748db640abc69e98"
+    },
+    "02_r11_rough_vs_film_and_contact.png": {
+      "bytes": 728460,
+      "sha256": "c504a329d4b33519465838f439c1a7d5b48ca5e7a1e9b4b649c5e296e4aba83b"
+    },
+    "03_r11_knee_sole_wheel_compare.png": {
+      "bytes": 836094,
+      "sha256": "691f7d7467ccbd2f0c983b0a37a1e4d8c0d69923714fc92eac533b37c87f7e86"
+    },
+    "r11_build_metrics.json": {
+      "bytes": 1485,
+      "sha256": "ead89ffe2981ee0ad243c02826659a6c34eb82151bc74716145721dc953d6ff7"
+    },
+    "r11_live_loader_metrics.json": {
+      "bytes": 3512,
+      "sha256": "6132741cfe6b5f22870180586d13d993af04deb60118c947189c1ca7b5c5e54b"
+    }
+  },
+  "reference_verification": {
+    "attached_s05_sha256": "12e265ee3aa920b6f2beb6c162be66a9c7701579450b0d3688117ed499661ef6",
+    "config_keys_s05_sha256": "12e265ee3aa920b6f2beb6c162be66a9c7701579450b0d3688117ed499661ef6",
+    "match": true,
+    "look_guide": "attached 04-LOOK.md"
+  }
+}

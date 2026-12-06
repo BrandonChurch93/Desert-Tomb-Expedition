@@ -1,0 +1,177 @@
+{
+  "r9_rough": {
+    "triangles": 12999,
+    "room": {
+      "triangles": 30950,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "backGap_mm": 0.079,
+    "wallVerts_le_3mm": 14,
+    "crownClearance_top10cm_cm": 17.136,
+    "nearestWheelVertex_cm": 12.245,
+    "chest": null,
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 41725
+      },
+      "walk_mid": {
+        "calls": 23,
+        "drawnTris": 40059
+      },
+      "walk_pass": {
+        "calls": 27,
+        "drawnTris": 42025
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 44665
+      }
+    }
+  },
+  "r10_rough": {
+    "triangles": 12999,
+    "room": {
+      "triangles": 30950,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "backGap_mm": 0.081,
+    "wallVerts_le_3mm": 5,
+    "crownClearance_top10cm_cm": 17.238,
+    "nearestWheelVertex_cm": 12.24,
+    "chest": null,
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 41725
+      },
+      "walk_mid": {
+        "calls": 23,
+        "drawnTris": 40059
+      },
+      "walk_pass": {
+        "calls": 27,
+        "drawnTris": 42025
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 44665
+      },
+      "knee": {
+        "calls": 32,
+        "drawnTris": 43187
+      }
+    }
+  },
+  "r11_rough": {
+    "triangles": 12999,
+    "room": {
+      "triangles": 30950,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "backGap_mm": 0.081,
+    "wallVerts_le_3mm": 5,
+    "crownClearance_top10cm_cm": 17.271,
+    "nearestWheelVertex_cm": 12.24,
+    "chest": [
+      {
+        "action": "none",
+        "open": false,
+        "taken": false,
+        "roomTris": 30950
+      },
+      {
+        "action": "pry_treasury_chest",
+        "open": true,
+        "taken": false,
+        "roomTris": 30950
+      },
+      {
+        "action": "take_treasury_jewel",
+        "open": true,
+        "taken": true,
+        "roomTris": 28890
+      }
+    ],
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 41725
+      },
+      "walk_mid": {
+        "calls": 23,
+        "drawnTris": 40059
+      },
+      "walk_pass": {
+        "calls": 27,
+        "drawnTris": 42025
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 44665
+      },
+      "knee": {
+        "calls": 32,
+        "drawnTris": 43187
+      },
+      "sole": {
+        "calls": 28,
+        "drawnTris": 41635
+      },
+      "fixed": {
+        "calls": 36,
+        "drawnTris": 50273
+      }
+    }
+  },
+  "r11_film": {
+    "triangles": 32158,
+    "room": {
+      "triangles": 50109,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "backGap_mm": 0.081,
+    "wallVerts_le_3mm": 5,
+    "crownClearance_top10cm_cm": 17.442,
+    "nearestWheelVertex_cm": 12.22,
+    "chest": null,
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 60884
+      },
+      "walk_mid": {
+        "calls": 23,
+        "drawnTris": 59218
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 63824
+      },
+      "knee": {
+        "calls": 32,
+        "drawnTris": 62346
+      },
+      "sole": {
+        "calls": 28,
+        "drawnTris": 60794
+      }
+    }
+  }
+}
