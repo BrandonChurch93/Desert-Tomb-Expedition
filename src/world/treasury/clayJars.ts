@@ -16,10 +16,13 @@ import { hashInts, hashString, toUnit } from '../../core/random';
 import { TREASURY_TIER_CONFIG, type AmphoraSpec, type TreasuryTier } from './spec';
 import type { PbrTextureSet } from './textures';
 
-export type ClayJarTreatment = 'hand_turned_ovoid' | 'lugged_amphora_limewash';
+export type ClayJarTreatment =
+  | 'hand_turned_ovoid'
+  | 'lugged_amphora_limewash'
+  | 'hand_turned_ovoid_r7';
 
-/** Selected treatment for the integrated treasury offering jars (toggled during A/B comparison). */
-export const ACTIVE_CLAY_JAR_TREATMENT: ClayJarTreatment = 'hand_turned_ovoid';
+/** Selected treatment for the integrated treasury offering jars (R6 variants preserved as independent controls). */
+export const ACTIVE_CLAY_JAR_TREATMENT: ClayJarTreatment = 'hand_turned_ovoid_r7';
 
 export interface ClayJarBuildOptions {
   readonly specs: readonly AmphoraSpec[];
@@ -320,8 +323,9 @@ export function createClayJarTextures(
   readonly dispose: () => void;
 } {
   const size = TREASURY_TIER_CONFIG[tier].textureSize;
-  const hClay = hashString(`r6_clay_${treatment}`);
-  const hLinen = hashString(`r6_linen_${treatment}`);
+  const isR7 = treatment === 'hand_turned_ovoid_r7';
+  const hClay = hashString(`r6_clay_${isR7 ? 'hand_turned_ovoid' : treatment}`);
+  const hLinen = hashString(`r6_linen_${isR7 ? 'hand_turned_ovoid' : treatment}`);
 
   const clay = buildPbrSet(size, (u, v) => {
     const mottle = fbmTiled(seed, hClay, u, v, 5);
@@ -360,7 +364,7 @@ export function createClayJarTextures(
     let g: number;
     let b: number;
 
-    if (treatment === 'hand_turned_ovoid') {
+    if (treatment === 'hand_turned_ovoid' || treatment === 'hand_turned_ovoid_r7') {
       // Authentic dusty desert ochre-buff & weathered aged terracotta (matching S05, never bright orange)
       const clayTone = 0.5 + (mottle - 0.5) * 0.58 + (kilnPatch - 0.5) * 0.42;
       r = 158 + clayTone * 32 + wheelBand * 30 + (fineGrit - 0.5) * 16 + temperSpeck;
@@ -389,8 +393,8 @@ export function createClayJarTextures(
       b = lerp(rawB, slipB, slipMask);
     }
 
-    // Darken base foot contact & crisp recessed hairline cracks
-    const grimeFactor = 1 - footGrime * 0.30;
+    // Darken base foot contact & crisp recessed hairline cracks (R7 softens foot edge to prevent dark solid rim)
+    const grimeFactor = 1 - footGrime * (isR7 ? 0.12 : 0.30);
     const crackFactor = 1 - crack * 0.62;
     r = r * grimeFactor * crackFactor;
     g = g * grimeFactor * crackFactor;
@@ -440,13 +444,20 @@ export function createClayJarTextures(
     for (let x = 0; x < shSize; x++) {
       const dx = (x + 0.5) / shSize * 2 - 1;
       const dist = Math.hypot(dx, dy);
-      // Darkest right under and around the ring foot (dist <= 0.56), fading smoothly to 0 by dist = 1.0
-      const core = 1 - smoothstep(0.45, 0.98, dist);
-      const alpha = core * core * 0.62;
+      let alpha: number;
+      if (isR7) {
+        // R7: softer, subtler Gaussian ambient contact shadow (no dark solid ring around feet)
+        const falloff = 1 - smoothstep(0.32, 0.96, dist);
+        alpha = Math.exp(-2.6 * dist * dist) * falloff * 0.30;
+      } else {
+        // R6 control preserved verbatim
+        const core = 1 - smoothstep(0.45, 0.98, dist);
+        alpha = core * core * 0.62;
+      }
       const idx = (y * shSize + x) * 4;
-      shData[idx] = 28;
-      shData[idx + 1] = 21;
-      shData[idx + 2] = 14;
+      shData[idx] = 34;
+      shData[idx + 1] = 26;
+      shData[idx + 2] = 17;
       shData[idx + 3] = clampByte(alpha * 255);
     }
   }
@@ -561,7 +572,23 @@ function evalBaseProfileRadius(
           [0.98, 0.61 * neckScale], // rolled mouth lip outer
           [1.0, 0.54 * neckScale], // mouth rim top
         ]
-      : [
+      : treatment === 'hand_turned_ovoid_r7'
+        ? [
+            [0.0, 0.54], // flat trimmed ring foot resting flush on floor
+            [0.025, 0.555], // gentle foot-ring lip
+            [0.055, 0.535], // soft foot transition
+            [0.14, 0.67], // lower belly flare
+            [0.28, 0.85], // mid-lower wall
+            [0.44 + bellyBias, 0.99], // full ovoid belly
+            [0.58 + bellyBias * 0.7, 1.0], // upper belly
+            [0.72, 0.87], // rounded shoulder
+            [0.82, 0.62 * neckScale], // soft shoulder-to-neck curve
+            [0.88, 0.505 * neckScale], // concave neck waist where cord cinches
+            [0.94, 0.525 * neckScale], // gentle upper neck
+            [0.978, 0.552 * neckScale], // modest rounded clay lip (avoids mushroom hat!)
+            [1.0, 0.515 * neckScale], // soft rounded mouth rim top
+          ]
+        : [
           [0.0, 0.58], // flared pedestal ring foot
           [0.03, 0.59], // pedestal edge
           [0.065, 0.50], // narrow pedestal waist
@@ -616,7 +643,7 @@ function evalJarSurface(
     Math.sin(theta + v * 7.5 + ph) * 0.017 +
     Math.cos(theta * 4 - v * 11.0 + ph * 0.7) * 0.010;
   // 3. Visibly irregular horizontal potter's wheel ribs (uneven pitch & amplitude)
-  const ribAmp = treatment === 'hand_turned_ovoid' ? 0.014 : 0.018;
+  const ribAmp = treatment === 'lugged_amphora_limewash' ? 0.018 : 0.014;
   const rib =
     (Math.sin(v * Math.PI * 22 + ph + Math.sin(theta + ph) * 0.35) * 0.6 +
       Math.sin(v * Math.PI * 39 + ph * 1.7) * 0.4) *
@@ -706,7 +733,10 @@ function buildSingleClayJar(
       // Per-jar firing blush, foot-contact AO, and neck-under-cloth shadow baked into vertex colors
       const blushSide = clamp01(0.5 + 0.5 * Math.cos(theta - profile.phase - 0.8));
       const blushAmt = blushSide * smoothstep(0.18, 0.65, v) * (1 - smoothstep(0.75, 0.92, v)) * 0.42;
-      const footAO = lerp(0.52, 1.0, smoothstep(0.0, 0.14, v));
+      const footAO =
+        treatment === 'hand_turned_ovoid_r7'
+          ? lerp(0.88, 1.0, smoothstep(0.0, 0.10, v))
+          : lerp(0.52, 1.0, smoothstep(0.0, 0.14, v));
       const neckShadow = lerp(1.0, 0.66, smoothstep(0.76, 0.90, v));
       const ribShade = 1.0 + pt.rib * 3.8;
       const ao = footAO * neckShadow * ribShade;
@@ -728,13 +758,32 @@ function buildSingleClayJar(
     }
   }
 
-  // Flat bottom base closure disc seated cleanly at y = floorLevel
-  const centerIdx = positions.length / 3;
-  positions.push(cx, floorLevel, cz);
-  uvs.push(0.5, 0.0);
-  colors.push(0.35, 0.28, 0.22);
-  for (let col = 0; col < cols; col++) {
-    indices.push(centerIdx, col, col + 1);
+  // Flat bottom base closure disc seated cleanly at y = floorLevel.
+  // In R7, duplicate the bottom ring vertices so the downward-facing base disc does NOT
+  // pull the outer foot wall's smooth vertex normals downward into a dark solid edge.
+  if (treatment === 'hand_turned_ovoid_r7') {
+    const centerIdx = positions.length / 3;
+    positions.push(cx, floorLevel, cz);
+    uvs.push(0.5, 0.0);
+    colors.push(0.45, 0.36, 0.28);
+    const ringStart = positions.length / 3;
+    for (let col = 0; col <= cols; col++) {
+      const src = col * 3;
+      positions.push(positions[src], positions[src + 1], positions[src + 2]);
+      uvs.push(uvs[col * 2], uvs[col * 2 + 1]);
+      colors.push(colors[src], colors[src + 1], colors[src + 2]);
+    }
+    for (let col = 0; col < cols; col++) {
+      indices.push(centerIdx, ringStart + col, ringStart + col + 1);
+    }
+  } else {
+    const centerIdx = positions.length / 3;
+    positions.push(cx, floorLevel, cz);
+    uvs.push(0.5, 0.0);
+    colors.push(0.35, 0.28, 0.22);
+    for (let col = 0; col < cols; col++) {
+      indices.push(centerIdx, col, col + 1);
+    }
   }
 
   const jarGeom = new THREE.BufferGeometry();
@@ -1104,17 +1153,349 @@ function mergeColorParts(parts: readonly JarPart[]): THREE.BufferGeometry {
 }
 
 /**
+ * R7 cloth mouth & modest twine fastening builder:
+ * - Eliminates the flat-topped drum hat by rounding thin linen smoothly over the clay rim
+ *   with a gentle hollow mouth sag and crisp radial tension creases.
+ * - Makes cord pressure legible via a tight neck pinch + soft fabric gathers immediately above/below.
+ * - Softens the neck-to-shoulder drop into a gravity-hugging drape with thin visible perimeter.
+ * - Breaks repeated hems with distinct per-jar asymmetric corner angles & unequal drop lengths.
+ * - Keeps the twine and knot a modest, compact fastening with short gravity-drooping ends.
+ * - Scales invisible tiny thread subdivisions down on 'rough' tier while preserving silhouette & draw count.
+ */
+function buildTiedJarClothAndCordR7(
+  spec: AmphoraSpec,
+  jarIndex: number,
+  floorLevel: number,
+  height: number,
+  maxR: number,
+  profile: JarIndividualProfile,
+  radialSegs: number,
+  tier: TreasuryTier,
+): { readonly parts: JarPart[]; readonly minClearanceMm: number } {
+  const [cx, , cz] = spec.centre;
+  const yawRad = (spec.turnYDeg * Math.PI) / 180;
+  const cosY = Math.cos(yawRad);
+  const sinY = Math.sin(yawRad);
+  const toWorld = (lx: number, ly: number, lz: number): [number, number, number] => [
+    cx + lx * cosY + lz * sinY,
+    floorLevel + ly,
+    cz - lx * sinY + lz * cosY,
+  ];
+
+  const isRough = tier === 'rough';
+  const cols = isRough ? 20 : Math.max(28, radialSegs * 2);
+  const capRows = isRough ? 4 : 7;
+  const neckRows = isRough ? 2 : 4;
+  const skirtRows = isRough ? 5 : 9;
+  const totalRows = capRows + neckRows + skirtRows;
+
+  const ph = profile.phase + jarIndex * 1.19;
+  const vCord = 0.878;
+
+  // Distinct per-jar asymmetric corner angles & drop weights so no two hems repeat
+  const hemConfigs: ReadonlyArray<{
+    readonly angles: readonly [number, number, number, number];
+    readonly drops: readonly [number, number, number, number];
+    readonly tuckAngle: number;
+    readonly baseDrop: number;
+  }> = [
+    {
+      // amphora_fg: skewed square linen with one long front-left corner and a tucked rear edge
+      angles: [0.32, 1.88, 3.55, 5.02],
+      drops: [0.195, 0.135, 0.175, 0.118],
+      tuckAngle: 2.65,
+      baseDrop: 0.082,
+    },
+    {
+      // amphora_mid: higher draped front corner, longer right-side hang, softer diagonal bias
+      angles: [0.88, 2.38, 3.92, 5.58],
+      drops: [0.128, 0.205, 0.145, 0.180],
+      tuckAngle: 0.18,
+      baseDrop: 0.074,
+    },
+    {
+      // amphora_rear: slightly shorter overall cloth with irregular folded corner
+      angles: [0.55, 2.15, 3.68, 5.24],
+      drops: [0.165, 0.115, 0.190, 0.132],
+      tuckAngle: 4.45,
+      baseDrop: 0.078,
+    },
+  ];
+  const hem = hemConfigs[jarIndex % hemConfigs.length];
+
+  const evalHemDropV = (theta: number): number => {
+    let drop = hem.baseDrop;
+    for (let k = 0; k < 4; k++) {
+      let d = theta - hem.angles[k];
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      const lobe = Math.exp(-d * d * 2.8);
+      drop += (hem.drops[k] - hem.baseDrop) * lobe;
+    }
+    // Irregular tucked-up pinch on one side breaks periodic symmetry
+    let dt = theta - hem.tuckAngle;
+    dt = Math.atan2(Math.sin(dt), Math.cos(dt));
+    drop -= Math.exp(-dt * dt * 5.2) * 0.026;
+    // Fine organic linen hem ripple
+    drop += Math.sin(theta * 5 + ph) * 0.008 + Math.cos(theta * 9 - ph * 1.4) * 0.005;
+    return Math.max(0.064, drop);
+  };
+
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+  let minClearanceM = Number.POSITIVE_INFINITY;
+
+  for (let row = 0; row <= totalRows; row++) {
+    const s = row / totalRows;
+    for (let col = 0; col <= cols; col++) {
+      const u = col / cols;
+      const theta = u * Math.PI * 2;
+
+      // Natural irregular radial gathers caused by cinching thin linen around a narrow neck
+      const p1 = Math.sin(theta * 9 + ph * 1.2);
+      const p2 = Math.sin(theta * 15 - ph * 1.9 + 0.7) * 0.52;
+      const p3 = Math.cos(theta * 6 + ph * 0.4) * 0.36;
+      const pleat = p1 * 0.52 + p2 * 0.30 + p3 * 0.18;
+
+      let lx: number;
+      let ly: number;
+      let lz: number;
+      let creaseAO: number;
+
+      if (row <= capRows) {
+        // Continuous rounded mouth-to-neck rollover with concave central gravity sag:
+        // - Inside the hollow jar mouth (r < innerMouthR), thin linen sags gently downward (-12 mm).
+        // - Over the clay rim (v = 0.978..1.00), the cloth crests cleanly +5 mm ABOVE the clay lip
+        //   and rolls smoothly around a rounded arc OUTSIDE the lip (+4 mm radial clearance)
+        //   down into v = 0.946 — ZERO clay poke-through, ZERO dark rim ring, NO flat-topped hat!
+        const t = row / capRows;
+        const rimPt = evalJarSurface(theta, 0.978, height, maxR, profile, 'hand_turned_ovoid_r7', jarIndex);
+        const topOffX = rimPt.x - Math.cos(theta) * rimPt.r;
+        const topOffZ = rimPt.z - Math.sin(theta) * rimPt.r;
+        const lipOuterR = rimPt.r + 0.0042; // thin ~4 mm fabric outside clay lip
+        const rollRadius = 0.016; // smooth rounded lip rollover centered safely inside the clay lip
+        const rollVertScale = 1.15;
+        const arcCenterR = Math.max(0.02, lipOuterR - rollRadius);
+        const arcCenterY = height + 0.005 - rollRadius * rollVertScale; // exact C0 match at f=0 (+5 mm above clay top!)
+
+        let rCap: number;
+        let yCap: number;
+        if (t <= 0.48) {
+          // Concave gravity sag inside the open hollow mouth, rising smoothly to the rounded lip crest
+          const f = t / 0.48;
+          rCap = arcCenterR * f;
+          const sag = -(1 - f * f) * 0.013; // 13 mm hollow mouth sag inside open neck
+          const radialFlute = f * (1 - f * 0.25) * pleat * 0.0020;
+          yCap = height + 0.005 + sag + radialFlute;
+          creaseAO = lerp(0.84, 0.99, smoothstep(0.0, 0.85, f)) + pleat * 0.03;
+        } else {
+          // Smooth rounded rollover over the clay rim down into upper neck (0° -> 108°)
+          const f = (t - 0.48) / 0.52;
+          const arcAngle = f * (Math.PI * 0.60);
+          rCap = arcCenterR + Math.sin(arcAngle) * rollRadius + f * Math.max(0, pleat) * 0.0022;
+          yCap = arcCenterY + Math.cos(arcAngle) * rollRadius * rollVertScale + pleat * 0.0014 * f;
+          // Warmly lit over the rounded lip crest, easing smoothly toward neck cinch shadow
+          creaseAO = lerp(0.99, 0.90, smoothstep(0.35, 1.0, f)) + pleat * 0.05;
+        }
+
+        lx = topOffX + Math.cos(theta) * rCap;
+        lz = topOffZ + Math.sin(theta) * rCap;
+        ly = yCap;
+      } else if (row <= capRows + neckRows) {
+        // Upper neck gather tapering smoothly inward from the rollover bottom into the tight cord waist
+        const nt = (row - capRows) / neckRows;
+        const vJar = lerp(0.972, vCord, nt);
+        const jarPt = evalJarSurface(theta, vJar, height, maxR, profile, 'hand_turned_ovoid_r7', jarIndex);
+        const jOffX = jarPt.x - Math.cos(theta) * jarPt.r;
+        const jOffZ = jarPt.z - Math.sin(theta) * jarPt.r;
+        // Soft gather fullness just above the cord, then tight inward pinch directly under the twine
+        const aboveCordGather = Math.sin(nt * Math.PI) * 0.0032;
+        const cinchClearance =
+          lerp(0.0038, 0.0022, nt) + aboveCordGather + Math.max(0, pleat) * lerp(0.0042, 0.0020, nt);
+        const rCloth = jarPt.r + cinchClearance;
+        lx = jOffX + Math.cos(theta) * rCloth;
+        lz = jOffZ + Math.sin(theta) * rCloth;
+        ly = jarPt.y;
+        // Legible cord-cinch crease AO right under the twine
+        creaseAO = lerp(0.90, 0.56, nt * nt) + pleat * 0.10;
+      } else {
+        // Softened gravity-hugging neck-to-shoulder drape with thin visible perimeter & broken hem
+        const st = (row - capRows - neckRows) / skirtRows;
+        const maxDropV = evalHemDropV(theta);
+        const vJar = vCord - st * maxDropV;
+        const jarPt = evalJarSurface(theta, vJar, height, maxR, profile, 'hand_turned_ovoid_r7', jarIndex);
+        const jOffX = jarPt.x - Math.cos(theta) * jarPt.r;
+        const jOffZ = jarPt.z - Math.sin(theta) * jarPt.r;
+
+        // Thin fabric hugs the curved shoulder closely under gravity:
+        // gentle release gather right below the cord, then settling tightly against the clay
+        // and tapering thinly toward the perimeter hem (2.2..5.5 mm total clearance)
+        const belowCordRelease = Math.sin(Math.min(1, st * 2.4) * Math.PI) * 0.0034;
+        const hemTaper = 1 - smoothstep(0.68, 1.0, st) * 0.42;
+        const baseClearance = (0.0024 + belowCordRelease + st * 0.0014) * hemTaper;
+        const foldAmp = (0.0022 + st * 0.0044) * hemTaper * (0.78 + 0.22 * (maxDropV / 0.18));
+        const clearance = baseClearance + (pleat * 0.5 + 0.5) * foldAmp;
+
+        if (clearance < minClearanceM) minClearanceM = clearance;
+
+        const rCloth = jarPt.r + clearance;
+        lx = jOffX + Math.cos(theta) * rCloth;
+        lz = jOffZ + Math.sin(theta) * rCloth;
+        // Delicate gravity ripple along the thin hem edge
+        ly = jarPt.y + Math.sin(st * Math.PI) * pleat * 0.0022;
+
+        const underCordAO = lerp(0.58, 0.96, smoothstep(0.0, 0.30, st));
+        const hemSoftness = lerp(1.0, 0.91, smoothstep(0.76, 1.0, st));
+        creaseAO = underCordAO * hemSoftness * (0.92 + pleat * 0.12);
+      }
+
+      const [wx, wy, wz] = toWorld(lx, ly, lz);
+      positions.push(wx, wy, wz);
+      const uvRad = s * 0.95;
+      uvs.push(0.5 + Math.cos(theta) * uvRad * 0.5, 0.5 + Math.sin(theta) * uvRad * 0.5);
+
+      const shade = clamp01(creaseAO);
+      colors.push(
+        clamp01(profile.clothTintRgb[0] * shade),
+        clamp01(profile.clothTintRgb[1] * shade),
+        clamp01(profile.clothTintRgb[2] * shade),
+      );
+    }
+  }
+
+  for (let row = 0; row < totalRows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const a = row * (cols + 1) + col;
+      const b = a + 1;
+      const c = a + (cols + 1);
+      const d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+
+  const clothGeom = new THREE.BufferGeometry();
+  clothGeom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  clothGeom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  clothGeom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  clothGeom.setIndex(indices);
+  clothGeom.computeVertexNormals();
+
+  const parts: JarPart[] = [{ geometry: clothGeom }];
+
+  // Modest slim hemp twine binding (2 crisp tight turns) + compact fastening knot + short drooping ends
+  const cordTurns = 2;
+  const cordRadius = 0.0054;
+  const cordBaseRgb: readonly [number, number, number] = [0.54, 0.39, 0.24];
+  const cordTubularSegs = isRough ? 16 : 28;
+  const cordRadialSegs = isRough ? 4 : 6;
+
+  for (let turn = 0; turn < cordTurns; turn++) {
+    const turnFrac = turn / (cordTurns - 1) - 0.5;
+    const vTurn = vCord + turnFrac * 0.015;
+    const loopPts: THREE.Vector3[] = [];
+    const loopSteps = isRough ? 14 : 24;
+    for (let k = 0; k < loopSteps; k++) {
+      const theta = (k / loopSteps) * Math.PI * 2;
+      const jarPt = evalJarSurface(theta, vTurn, height, maxR, profile, 'hand_turned_ovoid_r7', jarIndex);
+      const jOffX = jarPt.x - Math.cos(theta) * jarPt.r;
+      const jOffZ = jarPt.z - Math.sin(theta) * jarPt.r;
+      // Snug cord seated tightly into the cloth pinch groove
+      const rCord = jarPt.r + 0.0072 + Math.sin(theta * 5 + turn * 2.1 + ph) * 0.0010;
+      const yJitter = Math.sin(theta * 3 + turn * 1.7) * 0.0018;
+      const [wx, wy, wz] = toWorld(
+        jOffX + Math.cos(theta) * rCord,
+        jarPt.y + yJitter,
+        jOffZ + Math.sin(theta) * rCord,
+      );
+      loopPts.push(new THREE.Vector3(wx, wy, wz));
+    }
+    const cordCurve = new THREE.CatmullRomCurve3(loopPts, true);
+    const tube = new THREE.TubeGeometry(cordCurve, cordTubularSegs, cordRadius, cordRadialSegs, true);
+    const tPos = tube.attributes.position;
+    const tCol = new Float32Array(tPos.count * 3);
+    for (let i = 0; i < tPos.count; i++) {
+      const strand = 0.84 + 0.20 * Math.sin(i * 1.35 + turn * 2.0);
+      tCol[i * 3] = clamp01(cordBaseRgb[0] * strand);
+      tCol[i * 3 + 1] = clamp01(cordBaseRgb[1] * strand);
+      tCol[i * 3 + 2] = clamp01(cordBaseRgb[2] * strand);
+    }
+    tube.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
+    parts.push({ geometry: tube });
+  }
+
+  // Modest compact fastening knot + short gravity-drooping twine ends
+  const knotTheta = Math.PI * 1.12 - yawRad + (jarIndex - 1) * 0.22;
+  const knotJarPt = evalJarSurface(knotTheta, vCord, height, maxR, profile, 'hand_turned_ovoid_r7', jarIndex);
+  const kOffX = knotJarPt.x - Math.cos(knotTheta) * knotJarPt.r;
+  const kOffZ = knotJarPt.z - Math.sin(knotTheta) * knotJarPt.r;
+  const knotR = knotJarPt.r + 0.0115;
+  const [kx, ky, kz] = toWorld(
+    kOffX + Math.cos(knotTheta) * knotR,
+    knotJarPt.y,
+    kOffZ + Math.sin(knotTheta) * knotR,
+  );
+
+  // Single compact modest knot tie
+  const knotGeom = new THREE.SphereGeometry(cordRadius * 1.35, isRough ? 5 : 7, isRough ? 4 : 6);
+  knotGeom.scale(1.25, 0.82, 0.90);
+  knotGeom.translate(kx, ky, kz);
+  const kCount = knotGeom.attributes.position.count;
+  const kCol = new Float32Array(kCount * 3);
+  for (let i = 0; i < kCount; i++) {
+    kCol[i * 3] = clamp01(cordBaseRgb[0] * 0.90);
+    kCol[i * 3 + 1] = clamp01(cordBaseRgb[1] * 0.90);
+    kCol[i * 3 + 2] = clamp01(cordBaseRgb[2] * 0.90);
+  }
+  knotGeom.setAttribute('color', new THREE.BufferAttribute(kCol, 3));
+  parts.push({ geometry: knotGeom });
+
+  // Two short modest twine ends resting softly down against the pleated cloth
+  for (const side of [-1, 1]) {
+    const tailLen = side < 0 ? 0.056 : 0.044;
+    const tailSpread = side * 0.095;
+    const tPts: THREE.Vector3[] = [];
+    for (let step = 0; step <= 3; step++) {
+      const f = step / 3;
+      const tTheta = knotTheta + tailSpread * f;
+      const vTail = vCord - (tailLen * f) / height;
+      const jPt = evalJarSurface(tTheta, vTail, height, maxR, profile, 'hand_turned_ovoid_r7', jarIndex);
+      const jOX = jPt.x - Math.cos(tTheta) * jPt.r;
+      const jOZ = jPt.z - Math.sin(tTheta) * jPt.r;
+      const tR = jPt.r + 0.0135 + Math.sin(f * Math.PI) * 0.006 + f * 0.005;
+      const [wx, wy, wz] = toWorld(jOX + Math.cos(tTheta) * tR, jPt.y, jOZ + Math.sin(tTheta) * tR);
+      tPts.push(new THREE.Vector3(wx, wy, wz));
+    }
+    tPts[0].set(kx, ky, kz);
+    const tailCurve = new THREE.CatmullRomCurve3(tPts);
+    const tailGeom = new THREE.TubeGeometry(tailCurve, isRough ? 4 : 6, cordRadius * 0.68, isRough ? 4 : 5, false);
+    const tcCount = tailGeom.attributes.position.count;
+    const tcCol = new Float32Array(tcCount * 3);
+    for (let i = 0; i < tcCount; i++) {
+      tcCol[i * 3] = clamp01(cordBaseRgb[0] * 0.86);
+      tcCol[i * 3 + 1] = clamp01(cordBaseRgb[1] * 0.86);
+      tcCol[i * 3 + 2] = clamp01(cordBaseRgb[2] * 0.86);
+    }
+    tailGeom.setAttribute('color', new THREE.BufferAttribute(tcCol, 3));
+    parts.push({ geometry: tailGeom });
+  }
+
+  return { parts, minClearanceMm: minClearanceM * 1000 };
+}
+
+/**
  * Builds the merged clay jars geometry and tied linen+cord geometry for all requested specs.
  * Returns exact foot-contact metrics, cloth-to-shoulder clearance, and triangle/vertex counts.
  */
 export function buildClayOfferingJars(options: ClayJarBuildOptions): ClayJarGeometryBundle {
   const { specs, floorLevel, tier, treatment } = options;
   const seg = TREASURY_TIER_CONFIG[tier].radialSegments;
-  // Smooth silhouette while staying well inside unit triangle budget
-  const radialSegs = Math.max(18, Math.round(seg * 1.55));
-  const verticalSegs = tier === 'rough' ? 18 : tier === 'preview' ? 24 : 30;
+  const isR7 = treatment === 'hand_turned_ovoid_r7';
+  // R7 trims invisible tiny subdivisions on 'rough' tier while keeping preview/film smooth
+  const radialSegs = isR7 && tier === 'rough' ? 14 : Math.max(18, Math.round(seg * 1.55));
+  const verticalSegs = isR7 && tier === 'rough' ? 14 : tier === 'rough' ? 18 : tier === 'preview' ? 24 : 30;
 
-  const profiles = treatment === 'hand_turned_ovoid' ? OVOID_PROFILES : LUGGED_PROFILES;
+  const profiles = treatment === 'lugged_amphora_limewash' ? LUGGED_PROFILES : OVOID_PROFILES;
   const jarParts: JarPart[] = [];
   const clothParts: JarPart[] = [];
   const shadowParts: JarPart[] = [];
@@ -1137,22 +1518,34 @@ export function buildClayOfferingJars(options: ClayJarBuildOptions): ClayJarGeom
     footContacts.push(builtJar.contact);
 
     // Soft-feathered floor contact shadow plane directly beneath each jar foot
-    const shadowHalf = builtJar.contact.footRadiusMax * 1.95;
+    // R7 tightens radius (1.42x) and height (+0.0008 m) so contact edge never floats or touches nearby chests/jars
+    const shadowHalf = builtJar.contact.footRadiusMax * (isR7 ? 1.42 : 1.95);
     const shPlane = new THREE.PlaneGeometry(shadowHalf * 2, shadowHalf * 2, 1, 1);
     shPlane.rotateX(-Math.PI / 2);
-    shPlane.translate(spec.centre[0], floorLevel + 0.002, spec.centre[2]);
+    shPlane.translate(spec.centre[0], floorLevel + (isR7 ? 0.0008 : 0.002), spec.centre[2]);
     shadowParts.push({ geometry: shPlane });
 
-    const builtCloth = buildTiedJarClothAndCord(
-      spec,
-      i,
-      floorLevel,
-      builtJar.height,
-      builtJar.maxR,
-      profile,
-      treatment,
-      radialSegs,
-    );
+    const builtCloth = isR7
+      ? buildTiedJarClothAndCordR7(
+          spec,
+          i,
+          floorLevel,
+          builtJar.height,
+          builtJar.maxR,
+          profile,
+          radialSegs,
+          tier,
+        )
+      : buildTiedJarClothAndCord(
+          spec,
+          i,
+          floorLevel,
+          builtJar.height,
+          builtJar.maxR,
+          profile,
+          treatment,
+          radialSegs,
+        );
     clothParts.push(...builtCloth.parts);
     if (builtCloth.minClearanceMm < minClothClearanceMm) {
       minClothClearanceMm = builtCloth.minClearanceMm;
