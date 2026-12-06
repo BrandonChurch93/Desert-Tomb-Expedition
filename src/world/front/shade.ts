@@ -135,12 +135,16 @@ function shaderFunctions(): string {
   }
   // the walker's floor under a point (src/scenes/colliders.ts, floorHeightAt, areas 1 and 2)
   float frontFloorY(float z) { return -1.2 + 1.2 * clamp((7.0 - z) / 7.0, 0.0, 1.0); }
-  // round 4: how much sand dust lies on stone at a point: most at the foot, uneven along the wall, gone by knee height, thin in the slot
-  float frontDust(vec3 p) {
+  // round 4: the stone's foot, where sand dust lies on it: 1 at the floor, uneven along the wall, 0 by knee height
+  float frontFoot(vec3 p) {
     float h = p.y - frontFloorY(p.z);
     float run = p.x + p.z * 0.83;
-    return (1.0 - smoothstep(0.04, 0.36 + 0.12 * sin(run * 1.3) + 0.06 * sin(run * 4.1 + 1.0), h)) * 0.42 * (1.0 - 0.6 * smoothstep(9.7, 11.5, p.z));
+    return 1.0 - smoothstep(0.04, 0.36 + 0.12 * sin(run * 1.3) + 0.06 * sin(run * 4.1 + 1.0), h);
   }
+  // how much of the stone's colour the dust takes: thin in the slot
+  float frontDust(vec3 p) { return frontFoot(p) * 0.42 * (1.0 - 0.6 * smoothstep(9.7, 11.5, p.z)); }
+  // the flanks' dressed stone (inside the recess, under 4.5 m): 1 on it
+  float frontDressed(vec3 p) { return step(p.z, 1.12) * step(abs(p.x), 3.32) * (1.0 - smoothstep(4.2, 4.7, p.y)); }
   float frontSunShadow(vec3 p, float rim) {
     float s = rim;
     if (p.z < ${f(FACE_Z)} && p.x < ${f(SPLAY_X - 0.02)}) {
@@ -188,6 +192,11 @@ function shaderFunctions(): string {
 export interface FrontShadeOptions {
   /** Strength of the laminae in the colour: 1 on the rock, a trace on the carved face, 0 on the sand. */
   readonly strata: number;
+  /**
+   * Round 4: a loose rock, whose own colour is darker and less red than the walls': in the shade it is drawn part of
+   * the way the walls are, so it neither stays pure red beside them nor turns grey.
+   */
+  readonly boulder?: boolean;
 }
 
 /**
@@ -197,9 +206,11 @@ export interface FrontShadeOptions {
 export function applyFrontShade(material: THREE.MeshStandardMaterial, options: FrontShadeOptions): void {
   const strata = options.strata;
   // what the sky gives in the shade, by material; how full the slot's own fill is; what the sunlit sand throws back
-  const tint = strata >= 1 ? 'vec3(0.78, 1.25, 1.7)' : strata > 0 ? 'vec3(0.92, 1.02, 1.12)' : 'vec3(0.97, 0.94, 0.9)';
-  const deepFill = strata >= 1 ? 1.8 : 0.9;
-  const bounce = strata >= 1 ? 'vec3(1.5, 1.3, 1.05)' : strata > 0 ? 'vec3(1.5, 1.38, 1.2)' : 'vec3(1.3, 1.24, 1.14)';
+  const rock = strata >= 1;
+  const boulder = options.boulder === true;
+  const tint = rock ? 'vec3(0.78, 1.25, 1.7)' : boulder ? 'vec3(0.9, 1.08, 1.25)' : strata > 0 ? 'vec3(0.92, 1.02, 1.12)' : 'vec3(0.97, 0.94, 0.9)';
+  const deepFill = rock ? 1.8 : boulder ? 1.25 : 0.9;
+  const bounce = rock ? 'vec3(1.5, 1.3, 1.05)' : strata > 0 ? 'vec3(1.5, 1.38, 1.2)' : 'vec3(1.3, 1.24, 1.14)';
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vFrontWorld;')
@@ -213,8 +224,7 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
   {
     vec2 st = frontStrata(vFrontWorld);
     // the flanks' dressed stone (inside the recess, under 4.5 m) shows its beds only faintly
-    float dressed = step(vFrontWorld.z, 1.12) * step(abs(vFrontWorld.x), 3.32) * (1.0 - smoothstep(4.2, 4.7, vFrontWorld.y));
-    float k = ${f(strata)} * mix(1.0, 0.4, dressed);
+    float k = ${f(strata)} * mix(1.0, 0.4, frontDressed(vFrontWorld));
     diffuseColor.rgb *= 1.0 + k * (mix(-0.3, 0.16, st.x) - 0.3 * st.y);
     diffuseColor.gb *= 1.0 - k * 0.1 * (1.0 - st.x);
     // round 4: where stone meets sand the stone is dusted with it, most at the foot, uneven, gone by knee height
@@ -245,19 +255,23 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
     float nearLit = (1.0 - smoothstep(0.0, 2.4, rimD.x)) * (1.0 - smoothstep(0.2, 3.2, footH)) * (1.0 - deep);
     ind *= mix(vec3(1.0), ${bounce}, nearLit * shade);
     ${
-      strata >= 1
-        ? `// round 4: rock in shade reads red-brown, not pure red (sheet: #3A1F18..#542E23): its light is drawn
-    // toward neutral, and in the slot the sky's share is raised; dusted stone at the foot keeps the sand's warmth
-    ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.1, 1.0, 0.9), 0.5 * closed);
+      rock
+        ? `// round 4: rock in shade reads red-brown, not pure red (sheet: #3A1F18..#542E23): under the rim and in the
+    // slot its light is drawn toward neutral (the dressed flanks by the door keep theirs)
+    float raw = 1.0 - frontDressed(vFrontWorld);
+    ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.1, 1.0, 0.9), 0.5 * closed * raw);
     // a face that is only turned from the sun, in the open court, keeps more of the warm light off the sand
-    ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.2, 0.97, 0.75), 0.25 * shade * (1.0 - closed));
-    ind *= mix(vec3(1.0), vec3(1.15, 0.9, 0.68), frontDust(vFrontWorld) * 2.0 * closed);`
-        : ''
+    ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.2, 0.97, 0.75), 0.25 * shade * (1.0 - closed) * raw);
+    // the dusted foot in the slot stays under the sand beside it: less of the slot's fill, and warmer
+    ind *= mix(vec3(1.0), vec3(0.6, 0.5, 0.4), frontFoot(vFrontWorld) * deep);`
+        : boulder
+          ? 'ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.15, 0.98, 0.82), 0.3 * closed);'
+          : ''
     }
     reflectedLight.indirectDiffuse = ind;
   }`,
       );
   };
-  material.customProgramCacheKey = () => `front-shade-${strata}`;
+  material.customProgramCacheKey = () => `front-shade-${strata}-${boulder ? 1 : 0}`;
   material.needsUpdate = true;
 }

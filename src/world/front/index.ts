@@ -181,10 +181,11 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             }
             // round 3: the loose rocks take the forms' drawn shadow (their own copy of the material; the figures and
             // the door keep theirs untouched)
+            // round 4: and the rock's light in the shade, so they do not stay pure red beside the slot walls
             const looseRocks = hero.meshesByName.get('front_loose_rocks_hero');
             if (looseRocks && looseRocks.material instanceof THREE.MeshStandardMaterial) {
               const shaded = looseRocks.material.clone();
-              applyFrontShade(shaded, { strata: 0 });
+              applyFrontShade(shaded, { strata: 0, boulder: true });
               looseRocks.material = shaded;
               heroShadeMaterial = shaded;
             }
