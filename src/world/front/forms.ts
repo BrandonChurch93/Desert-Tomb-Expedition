@@ -1323,7 +1323,7 @@ function cliffOverLintel(x: number, y: number, seed: number): readonly [number, 
  * Blocks lost from the slot's rim at the court's mouth: by height, in courses of uneven thickness, the corner stands
  * back by this much (never forward of the wall's own line), most at the mouth and back at the line a block's length in.
  */
-function rimBreak(side: number, a: number, y: number, seed: number): number {
+export function rimBreak(side: number, a: number, y: number, seed: number): number {
   const k = side > 0 ? 1 : 2;
   const [ci] = cellOf((y + 1.5) / 0.85, 40 + k, seed, 0.36);
   if (hash3(ci, 44, k, seed) < 0.36) return 0;
@@ -1351,12 +1351,14 @@ function footLedge(run: number, h: number, seed: number): number {
 /** Sand banked against the walls' feet: its rise over the drawn sand, by the distance `d` inside the wall's line. */
 function sandBank(run: number, d: number, side: number, seed: number): number {
   const amp = 0.03 + 0.09 * (0.5 + 0.5 * fbm(run * 0.8, side * 3.1, 2.7, seed + 57, 2));
-  const wide = 0.26 + 0.2 * (0.5 + 0.5 * fbm(run * 0.55, side * 5.3, 0.9, seed + 59, 2));
-  return amp * sstep(wide, -0.05, d);
+  // it starts inside the reach of the body's edge only (the body's centre comes no nearer a wall's line than its
+  // radius, 0.2 m): where a walker's centre can stand, the sand is the walker's floor as before
+  const wide = 0.1 + 0.1 * (0.5 + 0.5 * fbm(run * 0.55, side * 5.3, 0.9, seed + 59, 2));
+  return amp * sstep(wide, -0.22, d);
 }
 
 /** The banked sand's rise at a place (round 5; 0 with the form off). */
-function frontSandBank(x: number, z: number, seed: number): number {
+export function frontSandBank(x: number, z: number, seed: number): number {
   if (!FRONT_R5_FORM) return 0;
   const s = x < 0 ? -1 : 1;
   if (z < 10) {
@@ -1371,7 +1373,7 @@ function frontSandBank(x: number, z: number, seed: number): number {
 
 /**
  * Rubble at the walls' feet: worn stones of several sizes, half sunk in the banked sand, in loose groups; each lies
- * against the wall's own line (at most a hand's breadth of a stone stands inside it).
+ * against the wall's own line (no part of a stone further than 0.18 m inside it).
  */
 function buildRubble(seed: number): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
@@ -1397,7 +1399,9 @@ function buildRubble(seed: number): THREE.BufferGeometry[] {
     const n = 1 + Math.floor(r.range(0, 3.99));
     for (let i = 0; i < n; i++) {
       const rad = i === 0 ? r.range(0.09, 0.2) : r.range(0.04, 0.1);
-      const p = place(run + (i === 0 ? 0 : r.range(-0.45, 0.45)), rad * r.range(0.1, 0.6) - r.range(0, 0.12));
+      // a stone's far edge lies at most 0.18 m inside the wall's line (its longest half is 1.6 rad): within the
+      // reach of the body's edge, never where the body's centre can stand
+      const p = place(run + (i === 0 ? 0 : r.range(-0.45, 0.45)), 0.18 - rad * 1.6 - r.range(0, 0.1));
       stone(p[0], p[1], rad, shade);
     }
   };
