@@ -157,12 +157,12 @@
         "thumbSelfIntersections": 0,
         "intersectingByBone": {},
         "contactFaces": {
-          "hand_l": 999,
-          "index_03_l": 999,
-          "middle_03_l": 999,
-          "ring_03_l": 999,
-          "pinky_03_l": 999,
-          "thumb_03_l": 999
+          "hand_l": 0.93,
+          "index_03_l": 0.59,
+          "middle_03_l": 2.73,
+          "ring_03_l": 2.08,
+          "pinky_03_l": 0.9,
+          "thumb_03_l": 1.3
         }
       }
     },
@@ -308,8 +308,8 @@
   ],
   "clip": {
     "name": "moving.after.left-torch-grip.silent.1280x720.mp4",
-    "bytes": 955191,
-    "sha256": "080e14f1a2c133a4081570418ef5db1fe2c6882fc93b241beacc0c6a4d4913da",
+    "bytes": 951465,
+    "sha256": "bd88b8ceac553a64ce11e2d32adda1b0f260edec88ab83b52dc6300352bfaecd",
     "frames": 96,
     "fps": 24,
     "checks": [
@@ -358,9 +358,9 @@
         "contactFaces": {
           "hand_l": 2.35,
           "index_03_l": 1.25,
-          "middle_03_l": 1.36,
-          "ring_03_l": 1.52,
-          "pinky_03_l": 0.35,
+          "middle_03_l": 1.37,
+          "ring_03_l": 1.53,
+          "pinky_03_l": 0.36,
           "thumb_03_l": 0.64
         }
       },
@@ -374,9 +374,9 @@
         "intersectingByBone": {},
         "contactFaces": {
           "hand_l": 2.35,
-          "index_03_l": 1.26,
+          "index_03_l": 1.25,
           "middle_03_l": 1.36,
-          "ring_03_l": 1.52,
+          "ring_03_l": 1.53,
           "pinky_03_l": 0.35,
           "thumb_03_l": 0.64
         }
@@ -393,7 +393,7 @@
           "hand_l": 2.35,
           "index_03_l": 1.25,
           "middle_03_l": 1.36,
-          "ring_03_l": 1.52,
+          "ring_03_l": 1.53,
           "pinky_03_l": 0.35,
           "thumb_03_l": 0.64
         }
