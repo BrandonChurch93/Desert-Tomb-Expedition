@@ -8,6 +8,7 @@
 // No wall clock, no Math.random — pure function of seed, fixed tickHz (60 Hz), and motion/action state.
 
 import * as THREE from 'three';
+import { ScorpionGroundIndex, type ScorpionGroundIndexStats } from './scorpionGroundIndex';
 import showcaseConfig from '../../config/showcase.json';
 import { hashInts, hashString, SeededRandom, smoothNoise } from '../core/random';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, SCORPION_TRIGGER_Z } from '../scenes/mechanisms';
@@ -302,16 +303,9 @@ export class ScorpionRig {
   private velZ = 0;
   private yawVel = 0;
 
-  // Optional / cached ground-height sampler (stone floor + uneven sand drifts in gallery corridor)
+  // Optional / cached exact-surface ground-height index (stone floor + uneven sand drifts in gallery)
   private groundSampler: ((x: number, z: number) => number) | null = null;
-  private groundGrid: {
-    xMin: number;
-    zMin: number;
-    step: number;
-    nx: number;
-    nz: number;
-    heights: Float32Array;
-  } | null = null;
+  private groundIndex: ScorpionGroundIndex | null = null;
   private groundGridParent: THREE.Object3D | null = null;
   private groundGridParentChildCount = -1;
   private groundGridKey = '';
@@ -996,21 +990,28 @@ export class ScorpionRig {
   /** Optional external ground height sampler (e.g. for deterministic floor/sand triangle audits). */
   setGroundHeightSampler(fn: ((x: number, z: number) => number) | null): void {
     this.groundSampler = fn;
-    this.groundGrid = null;
+    this.groundIndex = null;
     this.groundGridParent = null;
     this.groundGridParentChildCount = -1;
     this.groundGridKey = '';
     this.groundGridMeshNames = [];
   }
 
-  /** Read-only diagnostic state for runtime ground-height grid audits. */
-  getGroundGridStatus(): { active: boolean; meshNames: string[]; buildCount: number; key: string } {
+  /** Read-only diagnostic state for runtime ground-height index audits. */
+  getGroundGridStatus(): {
+    active: boolean;
+    meshNames: string[];
+    buildCount: number;
+    key: string;
+    stats: ScorpionGroundIndexStats | null;
+  } {
     this.ensureGroundGrid();
     return {
-      active: this.groundGrid !== null,
+      active: this.groundIndex !== null,
       meshNames: [...this.groundGridMeshNames],
       buildCount: this.groundGridBuildCount,
       key: this.groundGridKey,
+      stats: this.groundIndex ? this.groundIndex.stats : null,
     };
   }
 
@@ -1020,16 +1021,16 @@ export class ScorpionRig {
   }
 
   /**
-   * Lazily build and automatically refresh a 0.25 m bilinear height grid from gallery
-   * arch_floor + arch_sand meshes whenever the room mounts after rig creation, async
-   * sand/floor meshes finish loading, or the rig leaves and re-enters the room.
+   * Lazily build and automatically refresh a lightweight 0.50 m spatial triangle index
+   * over the actual gallery arch_floor + arch_sand meshes whenever the room mounts after
+   * rig creation, async sand/floor meshes finish loading, or the rig leaves and re-enters.
    */
   private ensureGroundGrid(): void {
     if (this.groundSampler) return;
     const parent = this.root.parent;
     if (!parent) {
-      if (this.groundGrid !== null || this.groundGridKey !== '') {
-        this.groundGrid = null;
+      if (this.groundIndex !== null || this.groundGridKey !== '') {
+        this.groundIndex = null;
         this.groundGridParent = null;
         this.groundGridParentChildCount = -1;
         this.groundGridKey = '';
@@ -1054,67 +1055,31 @@ export class ScorpionRig {
       }
     });
     if (groundMeshes.length === 0) {
-      this.groundGrid = null;
+      this.groundIndex = null;
       this.groundGridKey = '';
       this.groundGridMeshNames = [];
       return;
     }
     const key = `${parent.uuid}|${groundMeshes.map((m) => `${m.name}:${m.uuid}`).sort().join(',')}`;
-    if (key === this.groundGridKey && this.groundGrid !== null) {
+    if (key === this.groundGridKey && this.groundIndex !== null) {
       return;
     }
     parent.updateMatrixWorld(true);
-    const xMin = -3.25;
-    const zMin = -106.5;
-    const step = 0.25;
-    const nx = 27; // [-3.25 .. +3.25]
-    const nz = 49; // [-106.5 .. -94.5]
-    const heights = new Float32Array(nx * nz);
-    const ray = new THREE.Raycaster();
-    const origin = new THREE.Vector3();
-    const down = new THREE.Vector3(0, -1, 0);
-    for (let iz = 0; iz < nz; iz++) {
-      const wz = zMin + iz * step;
-      for (let ix = 0; ix < nx; ix++) {
-        const wx = xMin + ix * step;
-        origin.set(wx, GALLERY_FLOOR_Y + 2.0, wz);
-        ray.set(origin, down);
-        const hits = ray.intersectObjects(groundMeshes, false);
-        let bestY = GALLERY_FLOOR_Y;
-        for (const h of hits) {
-          if (h.point.y > bestY) bestY = h.point.y;
-        }
-        heights[iz * nx + ix] = clamp(bestY, GALLERY_FLOOR_Y, GALLERY_FLOOR_Y + 0.26);
-      }
-    }
-    this.groundGrid = { xMin, zMin, step, nx, nz, heights };
+    this.groundIndex = ScorpionGroundIndex.buildFromMeshes(groundMeshes, 0.5);
     this.groundGridKey = key;
     this.groundGridMeshNames = groundMeshes.map((m) => m.name).sort();
     this.groundGridBuildCount += 1;
   }
 
-  /** Sample actual floor/sand triangle height at world (x, z), falling back to GALLERY_FLOOR_Y. */
+  /** Sample exact floor/sand triangle height at world (x, z), falling back to GALLERY_FLOOR_Y. */
   private sampleGroundY(x: number, z: number): number {
     if (this.groundSampler) {
-      return clamp(this.groundSampler(x, z), GALLERY_FLOOR_Y, GALLERY_FLOOR_Y + 0.26);
+      return clamp(this.groundSampler(x, z), GALLERY_FLOOR_Y, GALLERY_FLOOR_Y + 0.35);
     }
     this.ensureGroundGrid();
-    const g = this.groundGrid;
-    if (!g) return GALLERY_FLOOR_Y;
-    const fx = (x - g.xMin) / g.step;
-    const fz = (z - g.zMin) / g.step;
-    if (fx < 0 || fz < 0 || fx > g.nx - 1 || fz > g.nz - 1) return GALLERY_FLOOR_Y;
-    const ix0 = Math.min(g.nx - 2, Math.max(0, Math.floor(fx)));
-    const iz0 = Math.min(g.nz - 2, Math.max(0, Math.floor(fz)));
-    const tx = fx - ix0;
-    const tz = fz - iz0;
-    const h00 = g.heights[iz0 * g.nx + ix0];
-    const h10 = g.heights[iz0 * g.nx + ix0 + 1];
-    const h01 = g.heights[(iz0 + 1) * g.nx + ix0];
-    const h11 = g.heights[(iz0 + 1) * g.nx + ix0 + 1];
-    const h0 = h00 + (h10 - h00) * tx;
-    const h1 = h01 + (h11 - h01) * tx;
-    return h0 + (h1 - h0) * tz;
+    const idx = this.groundIndex;
+    if (!idx) return GALLERY_FLOOR_Y;
+    return clamp(idx.sampleY(x, z, GALLERY_FLOOR_Y), GALLERY_FLOOR_Y, GALLERY_FLOOR_Y + 0.35);
   }
 
   private computeIdealFootWorld(
