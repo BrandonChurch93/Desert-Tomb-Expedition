@@ -354,10 +354,14 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       await archReady;
       await builtArch?.preloadAllLayers();
     },
-    markEnvDirty: () => envCapture?.markDirty(),
+    markEnvDirty: () => {
+      builtArch?.restoreFullInstances();
+      envCapture?.markDirty();
+    },
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
       builtKings?.updateRoughLod(camera.position, currentTier);
       envCapture?.update(renderer, scene, camera);
+      builtArch?.updateRoughFrustum(camera, currentTier);
     },
     dispose: () => {
       disposed = true;

@@ -38,6 +38,7 @@ import {
   buildMergedAllPlinthsGeometry,
   createSandSurfaceSampler,
 } from './nearBaseContact';
+import { createGalleryRoughFrustumController } from './roughFrustum';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
 /** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
@@ -234,6 +235,10 @@ export interface LoadedGalleryArchitecture {
   readonly preloadAllLayers: () => Promise<void>;
   /** Switches local near-base contact between zero-extra-draw-call rough tier and full film control. */
   readonly setTier: (tier: string) => void;
+  /** Per-instance frustum culling for distributed architecture InstancedMeshes in rough tier only. */
+  readonly updateRoughFrustum: (camera: THREE.Camera, tier: string) => void;
+  /** Restore all architecture instances before 360-degree room env-capture refreshes. */
+  readonly restoreFullInstances: () => void;
   readonly dispose: () => void;
 }
 
@@ -780,8 +785,10 @@ export async function loadGalleryArchitecture(
     group.add(mergedPlinthMesh);
   }
 
+  const roughFrustum = createGalleryRoughFrustumController(meshes);
   const applyArchTier = (tier: string): void => {
     const isFilm = tier === 'film';
+    if (isFilm) roughFrustum.restoreAll();
     if (plinthMesh) plinthMesh.visible = isFilm;
     if (roughPlinthMesh) roughPlinthMesh.visible = !isFilm;
     if (sandMesh && baseSand && sandRoughMergedGeom) {
@@ -821,6 +828,7 @@ export async function loadGalleryArchitecture(
     const key = layers.map((layer) => (litFlags[layer.torchIndex] ? '1' : '0')).join('');
     if (key !== litKey) {
       litKey = key;
+      roughFrustum.restoreAll();
       envCapture.markDirty();
     }
     layers.forEach((layer, i) => {
@@ -862,6 +870,8 @@ export async function loadGalleryArchitecture(
     triangles,
     setLitTorches: setLit,
     setTier: applyArchTier,
+    updateRoughFrustum: (camera: THREE.Camera, tier: string) => roughFrustum.update(camera, tier),
+    restoreFullInstances: () => roughFrustum.restoreAll(),
     preloadAllLayers: async () => {
       await Promise.all(layers.map((_, i) => fetchLayer(i)));
     },
