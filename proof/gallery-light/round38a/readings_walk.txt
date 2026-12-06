@@ -1,0 +1,20 @@
+T4-3409ab06 vs main-bc11f3d0 far aisle frames 50 changed px min/median/max 3202 8594 35904 of 230400; mean level step -1.139
+T4-3409ab06 vs main-bc11f3d0 left near wall frames 17 changed px min/median/max 0 39 2457 of 230400; mean level step -0.044
+T4-3409ab06 vs main-bc11f3d0 right near wall frames 17 changed px min/median/max 7757 8464 20346 of 230400; mean level step 0.322
+T4-3409ab06 vs main-bc11f3d0 turning frames 24 changed px min/median/max 5505 12637 38245 of 230400; mean level step -0.79
+T4-3409ab06 draw ms mean 1569 median 1449 | main-bc11f3d0 mean 1544 median 1318 | calls None None triangles None None
+T4-3409ab06 vs Afit-0465229b far aisle frames 50 changed px min/median/max 3746 9080 32606 of 230400; mean level step -0.98
+T4-3409ab06 vs Afit-0465229b left near wall frames 17 changed px min/median/max 0 0 4117 of 230400; mean level step -0.035
+T4-3409ab06 vs Afit-0465229b right near wall frames 17 changed px min/median/max 6553 6686 18186 of 230400; mean level step 0.31
+T4-3409ab06 vs hid-3deaafe9 far aisle frames 50 changed px min/median/max 111 1319 5144 of 230400; mean level step 0.137
+T4-3409ab06 vs hid-3deaafe9 left near wall frames 17 changed px min/median/max 0 0 0 of 230400; mean level step 0.0
+T4-3409ab06 vs hid-3deaafe9 right near wall frames 17 changed px min/median/max 5635 7002 7613 of 230400; mean level step 0.529
+Afit-0465229b vs main-bc11f3d0 far aisle frames 50 changed px min/median/max 4012 9335 54573 of 230400; mean level step -0.159
+Afit-0465229b vs main-bc11f3d0 left near wall frames 17 changed px min/median/max 0 39 5931 of 230400; mean level step -0.009
+Afit-0465229b vs main-bc11f3d0 right near wall frames 17 changed px min/median/max 1138 3000 23462 of 230400; mean level step 0.013
+Afit-0465229b vs hid-3deaafe9 far aisle frames 50 changed px min/median/max 3000 6509 32765 of 230400; mean level step 1.117
+Afit-0465229b vs hid-3deaafe9 left near wall frames 17 changed px min/median/max 0 0 4117 of 230400; mean level step 0.035
+Afit-0465229b vs hid-3deaafe9 right near wall frames 17 changed px min/median/max 415 1235 13658 of 230400; mean level step 0.22
+hid-3deaafe9 vs main-bc11f3d0 far aisle frames 50 changed px min/median/max 2039 5161 35937 of 230400; mean level step -1.277
+hid-3deaafe9 vs main-bc11f3d0 left near wall frames 17 changed px min/median/max 0 39 2457 of 230400; mean level step -0.044
+hid-3deaafe9 vs main-bc11f3d0 right near wall frames 17 changed px min/median/max 748 1819 14270 of 230400; mean level step -0.207

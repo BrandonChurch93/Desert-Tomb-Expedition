@@ -6,3 +6,6 @@ T3-3deaafe9
   all       vs main   14375 px by 8+ (left third 2, middle 14371, right 2; largest step 126)
   dust      vs hidden 5061 px by 8+ (left third 2, middle 5057, right 2; largest step 59)
 hidden vs main (elsewhere: heap reshaped, old column undrawn) 9505 px by 8+ (left third 0, middle 9505, right 0; largest step 126)
+T4-3409ab06
+  all       vs main   15428 px by 8+ (left third 0, middle 15428, right 0; largest step 126)
+  dust      vs hidden 6125 px by 8+ (left third 0, middle 6125, right 0; largest step 65)
