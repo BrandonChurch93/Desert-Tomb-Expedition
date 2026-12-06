@@ -350,7 +350,7 @@ function buildSingleBladeGeometry(
   return mergeGeometryParts(parts);
 }
 
-/** Builds two heavy forged iron link chains per blade (chunky interlocking oval links, never thin stretched wires). */
+/** Builds two slender forged iron oval-link chains per blade (smooth 8-segment interlocking oval links matching S06). */
 function buildBladeChainsGeometry(
   spec: PendulumBladeSpec,
   linkCountPerChain: number,
@@ -359,11 +359,11 @@ function buildBladeChainsGeometry(
   const topAnchorY = -0.05;
   const bottomLugY = -(spec.chainLength - spec.depth * 0.5 - 0.14);
   const totalLen = Math.abs(bottomLugY - topAnchorY);
-  // Authentic heavy forged oval chain links (~1.65:1 aspect ratio, ~0.15 m pitch -> ~44 chunky links per 6.8 m chain)
-  const linkRadius = 0.048;
-  const linkTube = 0.019;
-  const stretchY = 1.65;
-  const effectiveLinks = Math.max(linkCountPerChain, Math.round(totalLen / (linkRadius * stretchY * 1.92)));
+  // Slender forged oval iron links (~7.2 cm wide x 13.9 cm tall, 1.56 cm bar, ~60 interlocking links per 6.96 m chain)
+  const linkRadius = 0.028;
+  const linkTube = 0.0078;
+  const stretchY = 2.20;
+  const effectiveLinks = Math.max(linkCountPerChain, Math.round(totalLen / (linkRadius * stretchY * 1.88)));
 
   for (const side of [-1, 1]) {
     const topX = side * 0.62;
@@ -377,7 +377,7 @@ function buildBladeChainsGeometry(
       const alternateYaw = (i & 1) === 0 ? 0 : Math.PI * 0.5;
 
       parts.push({
-        geometry: new THREE.TorusGeometry(linkRadius, linkTube, 4, 6),
+        geometry: new THREE.TorusGeometry(linkRadius, linkTube, 3, 8),
         matrix: makeTransform(lx, ly, 0, 0, alternateYaw, tiltZ, 1.0, stretchY, 1.0),
       });
     }

@@ -421,13 +421,13 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
   const forgedIron = buildPbrSet(size, size, 1, 4, (u, v, out) => {
     const scale = fbmTiled(seed, hIron, u, v, 10);
     const pit = tiledNoise2D(seed, hIron ^ 0x62f1, u, v, 32);
-    const rust = scale > 0.72 ? (scale - 0.72) * 1.2 : 0;
+    const rust = scale > 0.72 ? (scale - 0.72) * 1.1 : 0;
 
-    out[0] = 42 + scale * 22 + rust * 48;
-    out[1] = 38 + scale * 18 + rust * 24;
-    out[2] = 35 + scale * 15;
+    out[0] = 68 + scale * 26 + rust * 44;
+    out[1] = 60 + scale * 22 + rust * 22;
+    out[2] = 54 + scale * 18;
     return {
-      roughness: 0.52 + (1 - pit) * 0.28 + rust * 0.2,
+      roughness: 0.58 + (1 - pit) * 0.26 + rust * 0.16,
       height: 0.45 + scale * 0.3 + pit * 0.15,
     };
   });

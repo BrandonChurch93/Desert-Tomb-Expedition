@@ -194,10 +194,10 @@ export function createBridgeMaterials(
     map: atlas.forgedIron.map,
     roughnessMap: atlas.forgedIron.roughnessMap,
     bumpMap: atlas.forgedIron.bumpMap,
-    bumpScale: 0.035,
-    color: 0x544b42,
-    roughness: 0.44,
-    metalness: 0.82,
+    bumpScale: 0.032,
+    color: 0x7a6e62,
+    roughness: 0.62,
+    metalness: 0.78,
     envMap,
     envMapIntensity: 0,
   });
@@ -249,7 +249,7 @@ export function createBridgeMaterials(
     hammeredGold.envMapIntensity = 1.45 * f;
     bladeBronze.envMapIntensity = 2.25 * f;
     fireBowlBronze.envMapIntensity = 1.45 * f;
-    forgedIron.envMapIntensity = 1.20 * f;
+    forgedIron.envMapIntensity = 0.85 * f;
     dustMote.opacity = 0.40 * Math.min(1, f);
     cobweb.opacity = 0.36 * Math.min(1, f);
   };
