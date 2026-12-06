@@ -21,6 +21,7 @@ import { buildGalleryTorches } from './torches';
 import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
 import { createGalleryFireAndAir } from './fire';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
+import { galleryFireTrialAllLit, galleryFireTrialFlags } from './fireTrial';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
 import { hideArchitectureStaging, hideBay1Architecture } from './architecture/hideStaging';
 export { GALLERY_BUILT_ASSETS } from './assetManifest';
@@ -310,7 +311,9 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     return b;
   });
 
-  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+  const setLitTorches = (stateFlags: readonly boolean[], timeS = 0): void => {
+    // Capture-only trial (fireTrial.ts): a tool may ask a capture page to show every fire burning. Off everywhere else.
+    const litFlags = galleryFireTrialFlags(stateFlags, galleryFireTrialAllLit());
     lastLit = litFlags;
     lastTimeS = timeS;
     const tick = Math.round(timeS * 60);
