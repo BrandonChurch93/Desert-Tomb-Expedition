@@ -1245,9 +1245,31 @@ export function buildKeyroomGeometry(
     entryDoorMesh.add(leavesMesh);
   }
 
+  // Look round 20 (the lead's ruling: a dark aged face, no stamped bright outline): the far slab's knocked-back
+  // edges left a gap of up to 35 mm between its face and the doorway, and the pale wall behind drew through it as a
+  // bright line round the door. Its rim now stands on the box's own sides and front (the layout's 1.0 x 2.0 x 0.3,
+  // unchanged); the worn edge is in the face's shade (look.ts, createFarDoorReliefTexture).
+  const exitDoorGeo = buildDoorGeo(KEYROOM_DOORS.exit.width, KEYROOM_DOORS.exit.height, KEYROOM_DOORS.exit.depth, 6113);
+  {
+    const p = exitDoorGeo.getAttribute('position') as THREE.BufferAttribute;
+    const hw = KEYROOM_DOORS.exit.width / 2;
+    const hh = KEYROOM_DOORS.exit.height / 2;
+    const rim = KEYROOM_LOOK.farDoor.rimSnapM;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      const y = p.getY(i);
+      const onRim = hw - Math.abs(x) < rim || hh - Math.abs(y) < rim;
+      if (hw - Math.abs(x) < rim) p.setX(i, Math.sign(x) * hw);
+      if (hh - Math.abs(y) < rim) p.setY(i, Math.sign(y) * hh);
+      // the room's side of the rim stands in the wall's plane: no wedge for the pale wall behind to show in
+      if (onRim && p.getZ(i) > 0) p.setZ(i, KEYROOM_DOORS.exit.depth / 2);
+    }
+    p.needsUpdate = true;
+    exitDoorGeo.computeVertexNormals();
+  }
   const exitDoorMesh = registerMesh(
     'keyroom_door_exit',
-    buildDoorGeo(KEYROOM_DOORS.exit.width, KEYROOM_DOORS.exit.height, KEYROOM_DOORS.exit.depth, 6113),
+    exitDoorGeo,
     materials.dropDoor,
     { solidName: 'Far door slab (way on)', kind: 'wall', moves: true },
   );

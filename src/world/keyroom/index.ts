@@ -27,6 +27,7 @@ import {
   addSlabShade,
   applyPatinaLookUnder,
   createSlabShade,
+  createFarDoorReliefTexture,
   addBronzeShade,
   KEYROOM_LOOK,
   KEYROOM_LOOK_FIRE_LINEAR,
@@ -280,6 +281,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   // pillars on them; here the leaf is put out of sight and the slab draws again. The green bronze parts that
   // layer brings (gears, key) get the room's patina look, since the room has no reflection capture.
   let slabDoorMaterial: THREE.Material = materials.dropDoor;
+  // look round 20: the far door's own face (dark aged stone, a faint relief); null: the slab stone as before
+  let farDoorMaterial: THREE.Material | null = null;
   let gearsTuned = false;
   let keyTuned = false;
   let keyCarrier: THREE.Group | null = null;
@@ -292,8 +295,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           if (child.visible) child.visible = false;
         }
       }
-      if ((leafFound || door.material === materials.dropDoor) && door.material !== slabDoorMaterial) {
-        door.material = slabDoorMaterial;
+      const wanted = door === built.exitDoorMesh && farDoorMaterial ? farDoorMaterial : slabDoorMaterial;
+      if ((leafFound || door.material === materials.dropDoor || door.material === slabDoorMaterial) && door.material !== wanted) {
+        door.material = wanted;
       }
     }
     if (!gearsTuned) {
@@ -572,6 +576,25 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     undoList.push(() => {
       slabDoorMaterial = materials.dropDoor;
     });
+    // look round 20 (the lead's ruling, S07): the far door alone is dark aged stone with a faint shallow relief, a
+    // picture of shade over the slab's own face; the way in keeps the slab stone (its gilding faces the bridge)
+    {
+      const far = source('bk_sandstone_slab', false).clone();
+      const relief = createFarDoorReliefTexture();
+      if (far instanceof THREE.MeshStandardMaterial) {
+        far.name = 'keyroom_far_door_face';
+        far.color.setRGB(KEYROOM_LOOK.farDoor.baseLinear[0], KEYROOM_LOOK.farDoor.baseLinear[1], KEYROOM_LOOK.farDoor.baseLinear[2]);
+        far.map = relief;
+      }
+      addSlabShade(far, slabShade);
+      made.push(far);
+      farDoorMaterial = far;
+      undoList.push(() => {
+        if (built.exitDoorMesh.material === far) built.exitDoorMesh.material = slabDoorMaterial;
+        farDoorMaterial = null;
+        relief.dispose();
+      });
+    }
     keepLook();
 
     return () => {
