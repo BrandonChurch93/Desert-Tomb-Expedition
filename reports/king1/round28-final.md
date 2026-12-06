@@ -1,4 +1,4 @@
-King 1 round 28, final, 3:59 AM Mountain Time. Rows stay `stand-in`; trials only, nothing installed.
+King 1 round 28, final, 4:00 AM Mountain Time. Rows stay `stand-in`; trials only, nothing installed.
 
 Upper lip (U) against the lower-lip-only trial (S): original finish, engine's flicker, identical walk, gallery camera.
 - MEASURED: in the walk the upper lip is 12 to 21 pixels; 1.9 pixels a frame differ by over 12 levels; brightest L* and strongest step equal.
@@ -9,7 +9,7 @@ Whole king beside the sheet: fists chosen (STATED). W = C with the fists 0.66 as
 - STATED: W's fists read as hands, nearer the sheet; finger ridges closer together, fists still pale. Round 23 enlarged them at your word: yours to judge.
 - UNKNOWN: frame rate in a live player.
 
-Gates on tree `a0f22f12` (main `345f4aa1` merged), nothing rendering: typecheck, dist-check, freshness exit 0.
+Gates on tree `a0f22f12` (main `345f4aa1`), nothing rendering: typecheck, dist-check, freshness exit 0; main's later merge ungated.
 
 Refs:
 - Branch `agent/king1-round28`, commit below.
