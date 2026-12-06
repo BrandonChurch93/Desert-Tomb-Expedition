@@ -255,7 +255,7 @@ export class BlockoutScene {
   private simTimeS = 0;
   private lastTorchLit = false;
 
-  constructor(seed = 1) {
+  constructor(seed = 1, private readonly figureTier: 'rough' | 'preview' | 'film' = 'rough') {
     this.seed = seed >>> 0;
     this.root.name = 'desert-tomb-blockout';
     this.colliders = buildLayoutColliders();
@@ -438,7 +438,7 @@ export class BlockoutScene {
     // Area 4a: Treasury
     {
       const area = areaById.get('4a')!;
-      const treasury = buildTreasuryUnit({ seed: this.seed });
+      const treasury = buildTreasuryUnit({ seed: this.seed, figureTier: this.figureTier });
       (this as { treasuryUnit: TreasuryUnitResult }).treasuryUnit = treasury;
       this.disposables.push(treasury);
 
