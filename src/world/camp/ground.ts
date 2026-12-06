@@ -81,8 +81,8 @@ const smooth = (a: number, b: number, v: number): number => {
   return t * t * (3 - 2 * t);
 };
 
-/** Height of the apron at a place: just under the slabs, banked up toward the walls, sunk under the camp's sand. */
-export function campGroundHeight(x: number, z: number): number {
+/** Height of the apron at a place before it is sunk at the mouth: just under the slabs, banked up toward the walls. */
+export function campGroundLocalHeight(x: number, z: number): number {
   const p = campGroundPlace(x, z);
   const bank = RISE * (1 - Math.exp(-p.off / RISE_REACH));
   // wind ripples and a slow swell, none on the slabs' edge, growing with the bank
@@ -92,8 +92,13 @@ export function campGroundHeight(x: number, z: number): number {
     (0.022 * Math.sin(2.9 * x + 1.7 * z + 0.6 * Math.sin(0.9 * z)) +
       0.035 * Math.sin(0.83 * x - 0.57 * z + 1.3) +
       0.012 * Math.sin(5.3 * z - 1.1 * x));
-  const local = FLOOR_Y - UNDER + bank + ripple;
-  const k = smooth(MOUTH_FROM, MOUTH_TO, p.along);
+  return FLOOR_Y - UNDER + bank + ripple;
+}
+
+/** Height of the apron at a place: just under the slabs, banked up toward the walls, sunk under the camp's sand. */
+export function campGroundHeight(x: number, z: number): number {
+  const local = campGroundLocalHeight(x, z);
+  const k = smooth(MOUTH_FROM, MOUTH_TO, campGroundPlace(x, z).along);
   return local * (1 - k) + MOUTH_Y * k;
 }
 
