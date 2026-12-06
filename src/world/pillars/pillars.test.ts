@@ -227,4 +227,49 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
 
     unit.dispose();
   });
+
+  it('batches the four bronze mirrors and switches baked hall reflections cleanly across dark, lit, escape, and dispose()', () => {
+    const unit = buildPillarsUnit({ seed: 42, tier: 'rough', troughsLit: false, beamActive: false });
+    const bezels = unit.group.getObjectByName('pillars_mirror_bezels') as THREE.InstancedMesh;
+    const faces = unit.group.getObjectByName('pillars_mirror_faces') as THREE.InstancedMesh;
+    expect(bezels).toBeInstanceOf(THREE.InstancedMesh);
+    expect(faces).toBeInstanceOf(THREE.InstancedMesh);
+    expect(bezels.count).toBe(4);
+    expect(faces.count).toBe(4);
+
+    const faceMat = faces.material as THREE.MeshStandardMaterial;
+    expect(faceMat.metalness).toBeGreaterThanOrEqual(0.9);
+    expect(faceMat.roughness).toBeLessThanOrEqual(0.12);
+    expect(faceMat.emissive.getHex()).toBe(0);
+
+    const darkEnv = faceMat.envMap;
+    expect(darkEnv).toBeInstanceOf(THREE.CubeTexture);
+
+    // Advance to lit troughs -> distinct lit cubemap
+    unit.setTroughsLit(true);
+    const litEnv = faceMat.envMap;
+    expect(litEnv).toBeInstanceOf(THREE.CubeTexture);
+    expect(litEnv).not.toBe(darkEnv);
+
+    // Advance to escape night -> distinct escape cubemap
+    unit.setEscapeNight(true);
+    const escapeEnv = faceMat.envMap;
+    expect(escapeEnv).toBeInstanceOf(THREE.CubeTexture);
+    expect(escapeEnv).not.toBe(litEnv);
+    expect(escapeEnv).not.toBe(darkEnv);
+
+    // Rewind back to dark start -> restores exact darkEnv cleanly
+    unit.setEscapeNight(false);
+    unit.setTroughsLit(false);
+    expect(faceMat.envMap).toBe(darkEnv);
+
+    // Turning a mirror invalidates instance bounds cleanly
+    unit.setMirrorAngle(1, 0.5);
+    expect(faces.boundingSphere).toBeNull();
+    expect(bezels.boundingSphere).toBeNull();
+
+    // Disposing detaches envMap cleanly (no dangling probe texture)
+    unit.dispose();
+    expect(faceMat.envMap).toBeNull();
+  });
 });

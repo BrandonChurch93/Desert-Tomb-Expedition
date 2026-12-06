@@ -122,9 +122,12 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     name: 'pillars_polished_mirror_bronze',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
-    color: 0xebd197,
-    roughness: 0.14,
-    metalness: 0.94,
+    bumpMap: atlas.hammeredGold.bumpMap,
+    bumpScale: 0.004,
+    color: 0xdcb064,
+    roughness: 0.08,
+    metalness: 0.95,
+    envMapIntensity: 1.75,
   });
 
   const forgedIron = new THREE.MeshStandardMaterial({

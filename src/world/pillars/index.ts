@@ -153,6 +153,20 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   let isEscapeNight = options.escapeNight ?? false;
   let lastTime = 0;
   let farDoorOffset = 0;
+  let disposed = false;
+
+  const syncMirrorEnvMap = (): void => {
+    const nextEnv = isEscapeNight
+      ? atlas.mirrorEnvEscape
+      : isTroughsLit
+        ? atlas.mirrorEnvLit
+        : atlas.mirrorEnvDark;
+    if (materials.polishedMirrorBronze.envMap !== nextEnv) {
+      materials.polishedMirrorBronze.envMap = nextEnv;
+      materials.polishedMirrorBronze.needsUpdate = true;
+    }
+  };
+  syncMirrorEnvMap();
   const updateSealLight = (t: number): void => {
     // The beam at the closed door is 0.24 m in radius. Once the two
     // meeting edges move beyond that footprint, no gold intercepts its light.
@@ -262,6 +276,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
 
   const setTroughsLit = (lit: boolean): void => {
     isTroughsLit = lit;
+    syncMirrorEnvMap();
     applyLightingAndEffects(lastTime);
   };
 
@@ -298,11 +313,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
 
   const setEscapeNight = (isNight: boolean): void => {
     isEscapeNight = isNight;
+    syncMirrorEnvMap();
     applyLightingAndEffects(lastTime);
   };
 
   let blenderAsset: LoadedBlenderAsset | null = null;
-  let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
   const blenderReady = attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo).then((asset) => {
     if (asset && disposed) asset.dispose();
@@ -314,6 +329,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     disposed = true;
     blenderAsset?.dispose();
     blenderAsset = null;
+    materials.polishedMirrorBronze.envMap = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();

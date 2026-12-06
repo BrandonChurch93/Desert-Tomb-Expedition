@@ -21,8 +21,133 @@ export interface PillarsTextureAtlas {
   readonly gildedColumn: PbrTextureSet;
   readonly hammeredGold: PbrTextureSet;
   readonly patinatedBronze: PbrTextureSet;
+  readonly mirrorEnvLit: THREE.CubeTexture;
+  readonly mirrorEnvDark: THREE.CubeTexture;
+  readonly mirrorEnvEscape: THREE.CubeTexture;
   readonly totalBytes: number;
   readonly dispose: () => void;
+}
+
+/**
+ * Deterministic procedural 64x64x6 Hall of Pillars CubeTexture for bronze mirror reflections.
+ * Zero GPU capture passes, zero frame hitches, zero recursion risk.
+ */
+function buildHallMirrorEnvCube(seed: number, lit: boolean, escapeNight: boolean): THREE.CubeTexture {
+  const faceSize = 64;
+  const hEnv = hashString(`pillars.mirrorEnv.${lit ? 'lit' : 'dark'}.${escapeNight ? 'night' : 'day'}`);
+  // CubeTexture face order: [+X, -X, +Y, -Y, +Z, -Z]
+  const faces: THREE.DataTexture[] = [];
+
+  for (let face = 0; face < 6; face++) {
+    const data = new Uint8Array(faceSize * faceSize * 4);
+    for (let py = 0; py < faceSize; py++) {
+      const v = (py + 0.5) / faceSize; // 0 = top, 1 = bottom
+      for (let px = 0; px < faceSize; px++) {
+        const u = (px + 0.5) / faceSize;
+        const n = tiledNoise2D(seed, hEnv + face * 31, u, v, 8);
+        let r = 14;
+        let g = 10;
+        let b = 7;
+
+        if (face === 0 || face === 1) {
+          // +X / -X: high-contrast dark vaulted wall + 4 gilded/painted column silhouettes + glowing fire trough strip
+          const colWave = Math.sin(u * Math.PI * 8);
+          const colMask = Math.max(0, Math.min(1, (colWave - 0.1) * 3.5));
+          const fireFactor = lit ? Math.exp(-Math.pow((v - 0.74) / 0.1, 2)) : 0;
+          const warmAmbient = lit ? 0.92 : escapeNight ? 0.16 : 0.42;
+          // Deep tomb wall shadow between columns
+          const wallR = (22 + n * 12) * warmAmbient;
+          const wallG = (13 + n * 8) * warmAmbient;
+          const wallB = (7 + n * 5) * warmAmbient;
+          // High-contrast gilded & painted column shafts
+          let colR = (185 + n * 38) * warmAmbient;
+          let colG = (118 + n * 24) * warmAmbient;
+          let colB = (40 + n * 14) * warmAmbient;
+          if (v > 0.64) {
+            const band = Math.floor(u * 20) % 2;
+            colR = (band === 0 ? 150 : 28) * warmAmbient;
+            colG = (band === 0 ? 36 : 74) * warmAmbient;
+            colB = (band === 0 ? 18 : 34) * warmAmbient;
+          } else if (v < 0.22) {
+            // Dark shadowy ceiling transition at top of columns
+            colR *= 0.35;
+            colG *= 0.35;
+            colB *= 0.35;
+          }
+          r = wallR * (1 - colMask) + colR * colMask;
+          g = wallG * (1 - colMask) + colG * colMask;
+          b = wallB * (1 - colMask) + colB * colMask;
+          // Crisp fiery amber oil-trough band along lower nave
+          r += fireFactor * (235 + n * 20);
+          g += fireFactor * (112 + n * 28);
+          b += fireFactor * (18 + n * 12);
+          // Warm wall sconce pinpoints between columns
+          if (lit) {
+            for (const su of [0.25, 0.75]) {
+              const sd = Math.hypot((u - su) * 2.6, (v - 0.44) * 3.4);
+              const sconce = Math.exp(-sd * sd * 18);
+              r += sconce * 205;
+              g += sconce * 102;
+              b += sconce * 24;
+            }
+          }
+        } else if (face === 2) {
+          // +Y: pitch-dark tomb ceiling with crisp sunlit roof-shaft opening
+          const d = Math.hypot((u - 0.5) * 2.8, (v - 0.46) * 2.8);
+          const hole = Math.exp(-d * d * 7.5);
+          if (escapeNight) {
+            r = 6 + hole * 115;
+            g = 8 + hole * 138;
+            b = 14 + hole * 180;
+          } else {
+            r = (lit ? 14 : 8) + hole * 245;
+            g = (lit ? 9 : 6) + hole * 218;
+            b = (lit ? 6 : 4) + hole * 172;
+          }
+        } else if (face === 3) {
+          // -Y: warm sandstone nave floor with crisp firelit side edges
+          const sideGlow = lit ? Math.exp(-Math.pow((Math.abs(u - 0.5) - 0.38) / 0.11, 2)) : 0;
+          const base = lit ? 0.85 : escapeNight ? 0.16 : 0.36;
+          r = (92 + n * 20) * base + sideGlow * 155;
+          g = (52 + n * 14) * base + sideGlow * 72;
+          b = (24 + n * 8) * base + sideGlow * 16;
+        } else {
+          // +Z / -Z: deep dark vaulted nave ends with subtle portal frame & far seal glint
+          const centerDist = Math.hypot((u - 0.5) * 2.2, (v - 0.55) * 2.2);
+          const base = lit ? 0.65 : escapeNight ? 0.14 : 0.32;
+          r = (36 + n * 14) * base * Math.max(0.18, 1 - centerDist * 0.65);
+          g = (22 + n * 9) * base * Math.max(0.18, 1 - centerDist * 0.65);
+          b = (11 + n * 6) * base * Math.max(0.18, 1 - centerDist * 0.65);
+          if (face === 5 && lit) {
+            // Far sun-seal glint & flanking braziers at -Z
+            const sealD = Math.hypot((u - 0.5) * 6.0, (v - 0.56) * 6.0);
+            const seal = Math.exp(-sealD * sealD * 4.5);
+            r += seal * 215;
+            g += seal * 155;
+            b += seal * 48;
+          }
+        }
+
+        const idx = (py * faceSize + px) * 4;
+        data[idx] = clampByte(r);
+        data[idx + 1] = clampByte(g);
+        data[idx + 2] = clampByte(b);
+        data[idx + 3] = 255;
+      }
+    }
+    const dt = new THREE.DataTexture(data, faceSize, faceSize, THREE.RGBAFormat);
+    dt.colorSpace = THREE.SRGBColorSpace;
+    dt.needsUpdate = true;
+    faces.push(dt);
+  }
+
+  const cube = new THREE.CubeTexture(faces);
+  cube.colorSpace = THREE.SRGBColorSpace;
+  cube.generateMipmaps = true;
+  cube.minFilter = THREE.LinearMipmapLinearFilter;
+  cube.magFilter = THREE.LinearFilter;
+  cube.needsUpdate = true;
+  return cube;
 }
 
 function clampByte(v: number): number {
@@ -458,6 +583,11 @@ export function createPillarsTextureAtlas(
     return { roughness: 0.34 + patina * 0.32, height: 0.5 + n * 0.28 };
   });
 
+  const mirrorEnvLit = buildHallMirrorEnvCube(seed, true, false);
+  const mirrorEnvDark = buildHallMirrorEnvCube(seed, false, false);
+  const mirrorEnvEscape = buildHallMirrorEnvCube(seed, false, true);
+  const envBytes = 3 * 6 * 64 * 64 * 4; // ~295 KB total for all 3 baked states
+
   const allSets = [
     sandstoneFloor,
     sandstoneWallRelief,
@@ -466,7 +596,7 @@ export function createPillarsTextureAtlas(
     hammeredGold,
     patinatedBronze,
   ];
-  const totalBytes = allSets.reduce((sum, s) => sum + s.byteSize, 0);
+  const totalBytes = allSets.reduce((sum, s) => sum + s.byteSize, 0) + envBytes;
 
   return {
     sandstoneFloor,
@@ -475,6 +605,9 @@ export function createPillarsTextureAtlas(
     gildedColumn,
     hammeredGold,
     patinatedBronze,
+    mirrorEnvLit,
+    mirrorEnvDark,
+    mirrorEnvEscape,
     totalBytes,
     dispose: () => {
       for (const s of allSets) {
@@ -482,6 +615,9 @@ export function createPillarsTextureAtlas(
         s.roughnessMap.dispose();
         s.bumpMap.dispose();
       }
+      mirrorEnvLit.dispose();
+      mirrorEnvDark.dispose();
+      mirrorEnvEscape.dispose();
     },
   };
 }
