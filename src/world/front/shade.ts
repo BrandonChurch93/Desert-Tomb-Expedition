@@ -294,9 +294,12 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
         ? `// round 5: the slot's rim stands in the light the sunlit court throws back: warm, most on faces turned to
     // the court and low down, gone a metre and a half into the slot (drawn, like the shadow; it is not the sun)
     float rimIn = smoothstep(9.6, 9.95, vFrontWorld.z) * (1.0 - smoothstep(10.0, 11.2, vFrontWorld.z));
-    float toCourt = clamp(0.45 - 0.75 * frontN.z, 0.0, 1.0);
+    float toCourt = clamp(0.45 - 0.75 * frontN.z, 0.0, 0.6);
     float rimLow = 1.0 - 0.75 * smoothstep(1.5, 8.0, footH);
-    ind += mix(diffuseColor.rgb, vec3(0.62, 0.42, 0.26), 0.6) * vec3(1.9, 1.4, 0.85) * RECIPROCAL_PI * rimIn * toCourt * rimLow;`
+    // only the rim itself: the court's wall either side of the slot faces the door, away from the sun, and stays in
+    // shade (seen on the walk back out; neither matched camera looks that way)
+    float rimNear = 1.0 - smoothstep(1.6, 2.0, abs(vFrontWorld.x));
+    ind += mix(diffuseColor.rgb, vec3(0.62, 0.42, 0.26), 0.6) * vec3(1.9, 1.4, 0.85) * RECIPROCAL_PI * rimIn * toCourt * rimLow * rimNear;`
         : ''
     }`
         : boulder
