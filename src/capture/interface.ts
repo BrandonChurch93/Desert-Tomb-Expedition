@@ -33,6 +33,7 @@ export function frameInterface(engine: Engine) {
     /** What the room culler applied at the last drawing (null before the first). */
     roomVisibility: () => engine.lastRoomVisibility,
     step: (ticks: number) => engine.step(ticks),
+    releaseClock: () => { engine.clock.release(); return !engine.clock.stepped; },
     state: () => (engine.sceneKind === 'blockout' ? engine.walkSim?.snapshot() ?? null : engine.sim.snapshot()),
     inputs: (list: Input[]) => {
       if (engine.sceneKind !== 'heavy-test') return engine.walkSim?.state.tick ?? 0;

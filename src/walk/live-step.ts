@@ -163,7 +163,11 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
     let bestDist = by ? HAND_REACH_M : 3.2;
     for (const id of ALL_TOOL_IDS) {
       const t = s.tools.inventory[id];
-      const lying = t.location === 'camp_crate' || t.location === 'ground' || t.location === 'pedestal' || t.location === 'sarcophagus';
+      const lying =
+        t.location === 'camp_crate' ||
+        t.location === 'ground' ||
+        t.location === 'pedestal' ||
+        (t.location === 'sarcophagus' && id !== 'mask');
       // A hand also takes a thing back from where it rides: the belt, the satchel, an iron holder.
       const riding = Boolean(by) && (t.location === 'rides_at' || t.location === 'door_seal_holder');
       if (!lying && !riding) continue;
@@ -246,6 +250,48 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
     if (!m.treasuryJewelTaken && (!by || !by.useOnly)) {
       m.treasuryJewelTaken = true;
       return { action: 'take_treasury_jewel', detail: 'Took gold scorpion jewel' };
+    }
+  }
+
+  // 5. Area 8 burial chamber puzzle and escape state (oil channel -> unlock with key -> push lid -> lift mask / escape)
+  if (s.areaId === '8') {
+    const m = s.mechanisms;
+    const reach = by ? HAND_REACH_M + 1.2 : 3.0;
+    if (!m.burialOilLit) {
+      if (!s.tools.inventory.torch.lit) {
+        return { action: 'light_burial_oil_blocked', detail: 'Torch must be lit to ignite the burial oil channel' };
+      }
+      m.burialOilLit = true;
+      s.stateId = 'burial_lit';
+      return { action: 'light_burial_oil', detail: 'Lit burial oil channel and fire troughs' };
+    }
+    const lockDist = Math.hypot(0 - pos[0], -108.85 - pos[2]);
+    if (!m.sarcophagusUnlocked && lockDist <= reach) {
+      const req = checkTransitionTools('burial_lit', 'unlock_sarcophagus', s.tools.inventory, false);
+      if (!req.allowed) {
+        return { action: 'unlock_sarcophagus_blocked', detail: `Missing: ${req.missingTools.join(', ')}` };
+      }
+      m.sarcophagusUnlocked = true;
+      s.stateId = 'burial_unlocked';
+      return { action: 'unlock_sarcophagus', detail: 'Unlocked sarcophagus with bronze key' };
+    }
+    const sarcDist = Math.hypot(0 - pos[0], -110.25 - pos[2]);
+    if (m.sarcophagusUnlocked && m.sarcophagusLidOpenProgress === 0 && sarcDist <= reach) {
+      m.sarcophagusLidOpenProgress = 0.01;
+      s.stateId = 'burial_lid_open';
+      return { action: 'push_sarcophagus_lid', detail: 'Pushed granite sarcophagus lid open' };
+    }
+    const maskDist = Math.hypot(0 - pos[0], -111.188 - pos[2]);
+    if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted && maskDist <= reach) {
+      m.maskLifted = true;
+      m.escapeActive = true;
+      m.escapeFurthestRoom = 'burial';
+      m.escapeRoomEntrySandM.burial = 0;
+      s.stateId = 'escape_burial_start';
+      holsterTool(s.tools, 'prybar');
+      pickUpTool(s.tools, 'mask', by ? by.hand : 'main');
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      return { action: 'lift_mask', detail: 'Lifted gold burial mask and started escape' };
     }
   }
 
