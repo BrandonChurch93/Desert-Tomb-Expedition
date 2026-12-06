@@ -749,9 +749,9 @@ export class Engine {
         if (!obj) continue;
         if (id === heldId) {
           if (obj.parent !== side.model.toolMount) side.model.toolMount.add(obj);
-          obj.position.set(0, id === 'torch' ? -0.02 : 0, 0);
+          obj.position.set(0, id === 'torch' ? -0.02 : id === 'prybar' ? -0.025 : 0, 0);
           if (id === 'torch') obj.rotation.set(-0.2, 0, 0.08);
-          else if (id === 'prybar') obj.rotation.set(-0.24, -0.35, -0.1);
+          else if (id === 'prybar') obj.rotation.set(-0.08, -0.35, -0.04);
           else obj.rotation.set(0, 0, 0);
           obj.visible = side.hand !== null;
         } else if (obj.parent === side.model.toolMount) {
@@ -1136,8 +1136,8 @@ export class Engine {
     if (prybarRoot) {
       handsPair.right.toolMount.add(prybarRoot);
       prybarRoot.visible = true;
-      prybarRoot.position.set(0, -0.06, 0);
-      prybarRoot.rotation.set(-0.24, -0.35, -0.10);
+      prybarRoot.position.set(0, -0.025, 0);
+      prybarRoot.rotation.set(-0.08, -0.35, -0.04);
     }
 
     handsPair.root.visible = true;
@@ -1441,8 +1441,8 @@ export class Engine {
       if (prybarHeld && prybarRoot.parent !== handsPair.right.toolMount) {
         handsPair.right.setGrip('prybar');
         handsPair.right.toolMount.add(prybarRoot);
-        prybarRoot.position.set(0, 0, 0);
-        prybarRoot.rotation.set(-0.24, -0.35, -0.1);
+        prybarRoot.position.set(0, -0.025, 0);
+        prybarRoot.rotation.set(-0.08, -0.35, -0.04);
       } else if (!prybarHeld && prybarRoot.parent === handsPair.right.toolMount) {
         handsPair.right.setGrip('relaxed');
         toolsGroup.add(prybarRoot);
