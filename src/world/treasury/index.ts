@@ -4,6 +4,10 @@
 import * as THREE from 'three';
 import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
+import {
+  attachTreasuryFigureClayTrial,
+  type LoadedTreasuryFigureClay,
+} from './figureClayTrial';
 import { buildTreasuryGeometry, countGeometryTriangles, makeTransform } from './geometry';
 import { createTreasuryMaterials } from './materials';
 import {
@@ -252,18 +256,32 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
 
   let blenderAsset: LoadedBlenderAsset | null = null;
+  let figureClayTrial: LoadedTreasuryFigureClay | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
-  const blenderReady = attachBlenderAsset(group, TREASURY_ASSET, blenderIo).then((asset) => {
-    if (asset && disposed) asset.dispose();
-    blenderAsset = disposed ? null : asset;
-    return blenderAsset !== null;
-  });
+  const figureTrialPromise =
+    options.blenderAssets === false
+      ? Promise.resolve(null)
+      : attachTreasuryFigureClayTrial(group).then((fig) => {
+          if (fig && disposed) fig.dispose();
+          figureClayTrial = disposed ? null : fig;
+          return figureClayTrial !== null;
+        });
+  const blenderReady = Promise.all([
+    attachBlenderAsset(group, TREASURY_ASSET, blenderIo).then((asset) => {
+      if (asset && disposed) asset.dispose();
+      blenderAsset = disposed ? null : asset;
+      return blenderAsset !== null;
+    }),
+    figureTrialPromise,
+  ]).then(([mainLoaded]) => mainLoaded);
 
   const dispose = (): void => {
     disposed = true;
     blenderAsset?.dispose();
     blenderAsset = null;
+    figureClayTrial?.dispose();
+    figureClayTrial = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
