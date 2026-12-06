@@ -14,7 +14,7 @@ Rows stay `stand-in`. Trials only: nothing installed, no acceptance asked, no sc
 | Silhouettes and gaps at walking height and on a real passing view at normal speed | `sil31.py` through the stills' cameras; 18-frame pass at walking height and walk speed for W and WH3b, whole frames, silent film at 12 frames a second | MEASURED; WH3e's pass not drawn (disk reserve) |
 | A crop may diagnose but cannot stand in | Proofs are whole unmarked frames; readings from my own enlargements are named as such | STATED |
 | Keep face, rod shape, hand placement, forearm material | Forearm skin points moved 0; rods, discs, cuffs, wrist blocks, face untouched; fists stay inside W's outer box | MEASURED |
-| If the change only reads enlarged, report it and keep the baseline | Reads at the front still's own size, weakly in the passing view, only enlarged at the walk still; baseline W kept | STATED reading; baseline kept is MEASURED |
+| If the change only reads enlarged, report it and keep the baseline | Reads at the front still's own size, weakly in the passing view, only enlarged at the walk still; nothing installed, W stays the baseline for comparison | STATED reading; nothing installed is MEASURED |
 | Existing MPFB geometry and branch, scoped kit rules; free space before writing; no expensive bake; references untouched | Numpy only on the built glb; every job counted against a 600 MB reserve; no bake; references read only (hashes below) | MEASURED |
 | Keep failed attempts and originals unmarked | All ten takes and every still kept; nothing drawn on any picture | MEASURED |
 | Push progress text and newest proofs every 20 minutes | Heartbeats 06:58, 07:19, 07:36 and the final; proof ref moved six times | MEASURED |
@@ -48,7 +48,7 @@ The commit that carries the notes, this file and the final report is named in th
 
 ## Notes as written through the round
 
-Unit stays `stand-in`. Nothing is installed: `public/assets/gallery/bay1/` is as on `main`; every state below is a trial drawn from a copy and restored. `left_1` in `surface.ts` is unchanged (exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grainRoughness 0.02, grainColour 0.02, paintContrast 0). Round 30's shapes and gold maps are untouched; no map was made or changed and no bake was run. Words: MEASURED = read by code from the mesh, the scene or a still; STATED = my own reading of a picture or of a cause; UNKNOWN = not established.
+Unit stays `stand-in`. Nothing is installed this round: `public/assets/gallery/bay1/` is as my round-30 branch left it (MEASURED: no difference under `public` or `src/world/gallery` between `agent/king1-round30` and this branch; the installed `king_left1.glb` is still round 25's, sha256 314eb5e4...). Every state below is a trial drawn from a copy and restored. W is the trial shape of round 28 that rounds 29 and 30 built on (sha256 795e0d41...); it is the baseline for comparison and was never installed. Correction: these notes first said `bay1` is "as on `main`" (round 30's notes say the same) and heartbeat 3 said the branch "shows baseline W"; both were wrong: `main`'s `bay1` was last changed at d15ac655 (round 10) and this branch's at 482707b3 (round 25), and the installed king is not W. `left_1` in `surface.ts` is unchanged (exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grainRoughness 0.02, grainColour 0.02, paintContrast 0). Round 30's shapes and gold maps are untouched; no map was made or changed and no bake was run. Words: MEASURED = read by code from the mesh, the scene or a still; STATED = my own reading of a picture or of a cause; UNKNOWN = not established.
 
 ## 1. What the fists of W are (MEASURED on `shape28/W/king_left1.glb`, each hand's own frame)
 
@@ -86,7 +86,7 @@ The whole model is drawn by depth through each still's own camera; areas in pixe
 
 ## 5. Answer to the brief's test
 
-The change does not read only enlarged: at the front still's own size it reads without enlargement. In the passing view it reads weakly (outline and flatness, not fingers), and at the walk still it reads only enlarged. By the brief's rule the baseline W is kept: nothing is installed and no acceptance is asked. WH3e (clay and gold stills) and WH3b (with the passing view) are offered for the lead's eye.
+The change does not read only enlarged: at the front still's own size it reads without enlargement. In the passing view it reads weakly (outline and flatness, not fingers), and at the walk still it reads only enlarged. By the brief's rule the baseline is kept: nothing is installed, W stays the shape to compare against, and no acceptance is asked. WH3e (clay and gold stills) and WH3b (with the passing view) are offered for the lead's eye.
 
 ## 6. Disk and budget (MEASURED, `round31-logs/budget_r31.log`, `room.log`)
 
