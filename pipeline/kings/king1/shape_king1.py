@@ -162,11 +162,16 @@ FACE22 = True
 # round 23: the face as one smooth relief (see the round-23 block). Metres, the base's frame: y up, the lips' line near -0.117, the eyes at 0.058
 FACE23 = not os.environ.get('K1_NO23')
 JAW23_FROM, JAW23_TO, JAW23_IN, JAW23_POWER, JAW23_NECK = -0.06, -0.235, 0.20, 2.6, (-0.30, -0.225)   # the lower face drawn in to an oval: from this height to this, by this share at the most; faded out down the neck
+JAW23_WIDTHS = ((-0.32, 1.0), (-0.29, 1.0), (-0.26, 0.93), (-0.24, 0.943), (-0.22, 0.95), (-0.20, 0.96), (-0.18, 1.02), (-0.16, 1.10), (-0.14, 1.14), (-0.12, 1.11), (-0.10, 1.13), (-0.085, 1.03), (-0.06, 1.0), (0.2, 1.0))   # height, and the factor on the head's width there (T-D's width over round 23's first)
 GROUND23_SIGMA = 0.030                                # the reach over which the ground is evened
 NOSE23_ROOT_Y, NOSE23_TIP_Y, NOSE23_ROOT_H, NOSE23_TIP_H, NOSE23_UNDER = 0.085, -0.042, 0.003, 0.046, 0.012
 NOSE23_HALF, NOSE23_SQUARE, NOSE23_BALL, NOSE23_WING, NOSE23_WING_AT, NOSE23_NOSTRIL = (0.0115, 0.0240), 2.4, 0.010, 0.015, 0.034, 0.004
 MOUTH23_Y, MOUTH23_HALF, MOUTH23_CORNER_UP, MOUTH23_MUZZLE, MOUTH23_UNDER = -0.115, 0.060, 0.002, 0.013, 0.0035
 LIPS23, MOUTH23_LINE = (0.0090, 0.0105, 0.020, 0.027, 0.20, 0.75), (0.0030, 0.0030)   # the upper and lower lip: metres proud, their heights at the middle, the bow's dip, how round they swell; the line: its depth and half height
+ROUNDPLAN23 = (0.19, 0.045, -0.215, 0.060)                  # the head's section in plan as an ellipse: its depth in metres, the front's ground from front_x, the fill's lowest height (at the chin) and its rise by 0.15 m from the middle (the jaw's line)
+LOWCHEEK23 = (0.0, -0.140, 0.120, 0.050, 0.045)          # the lower cheeks forward: metres, its height, metres from the middle line, its reach in height and across
+JAWLINE23 = (0.030, -0.215, 0.028, 0.030)                  # the jaw's line: metres the front falls back under it, its height at the chin, its rise by 0.10 m from the middle, the fall's reach
+CHEEK23_LOW = (0.010, -0.125, 0.105)                        # the lower cheeks' fullness: metres, its height, metres from the middle line
 CHIN23, CHEEK23, SOCKET23, EYE23_RELIEF = (0.022, -0.180), (0.012, -0.05, 0.090), 0.004, 1.25
 EYE23_ZONE = (0.010, 0.047, 0.060)                      # the eyes' fine relief is kept within this oval: metres over the eye's middle, its half height and half width
 FACE23_EDGE_EASE = 60
@@ -178,7 +183,7 @@ EYE23_UPPER = 1.35                                        # the upper lid's edge
 EYE23_AT = (0.003, 0.081)                                  # each eye's middle: metres over the old eyes' row, metres from the face's middle line
 EYE23_ALMOND, EYE23_TILT_DEG = (0.046, 0.0130, 0.0092), 4.0   # each eye's opening as an almond: half its width, its height over and under the corners' line; the outer corner this much higher
 EYE23_LID, EYE23_BALL = (0.0048, 0.0065), (0.0038, 0.0080)   # the lids' edge: metres proud, its half width; the ball: metres set back at the lids, its dome's height
-EYE23_CREASE, EYE23_BROW = (0.0045, 0.0145, 0.0050), (0.0055, 0.040, 0.013, 0.0075)   # the upper lid's crease: depth, metres over the lid's edge, half width; the brow: proud, over the eye's middle, its fall toward the temple, half width
+EYE23_CREASE, EYE23_BROW = (0.0045, 0.0145, 0.0050), (0.0075, 0.040, 0.013, 0.0075)   # the upper lid's crease: depth, metres over the lid's edge, half width; the brow: proud, over the eye's middle, its fall toward the temple, half width
 BAND22_SEAT, BAND22_SEAT_REACH, BAND22_OUTER = 0.972, 0.060, (-3.796, 0.273, 0.211)        # round 22: the skull under the band's rim, of the band's own half widths; metres under the rim over which that fades
 WAIST22_OUT, WAIST22_UNDER, WAIST22_FALL = True, 0.002, 0.30   # round 22: the body runs out to the cloth's top edge: metres under the cloth it stays, and how fast it falls away above the edge (metres in per metre up)
 RIM22_INSIDE = 0.035                                # round 22: metres the wrap's top rim lies inside the cloth (0: it stands on it as before)
@@ -194,7 +199,7 @@ SOCKET22_FILL, BALL22_DOME, BALL22_BACK = 0.007, 0.0045, 0.0005
 EYE22_OPEN = (0.0125, 0.038)                          # round 23: 0.016 high before (T-D: the lids half lowered)
 LID22_EDGE, LID22_TALL, LID22_PROUD, CREASE22_IN, LOWER_LID22_PROUD = 0.55, 1.25, 0.0050, 0.0035, 0.0012   # the lid's edge over the ball's middle, in half heights; the lid's height in half heights; metres proud; the crease; the lower rim
 BROW22_OVER, BROW22_FALL, BROW22_HALF, BROW22_PROUD, BROW22_UNDER = 0.044, 0.012, 0.0055, 0.0050, 0.0025   # metres over the eye's middle; the arc's fall toward the temple; the band's half height; proud; the line cut under it
-EAR22_ROOT, EAR22_TURN_DEG, EAR22_DEPTH, EAR22_TALL, EAR22_UP = 0.200, 28.0, 0.80, 0.92, 0.030
+EAR22_ROOT, EAR22_TURN_DEG, EAR22_DEPTH, EAR22_TALL, EAR22_UP = 0.200, 16.0, 0.80, 0.62, 0.012   # round 23 (T-D: the ear stands about 0.034 m off the head, MEASURED on its sheet): turned 28 degrees before
 HEAD21_NARROW = 0.90                                 # round 21: the head and its crown across, of what they were (T-D over the height: the face 0.096, the head with its ears 0.112, the band 0.117, the tips 0.159; his 0.104, 0.130, 0.127, 0.175)
 HEAD21_JAW = (0.0, -0.13, 0.07)                       # round 21: the lower face narrower still by this share, about this height (the lips' line is at -0.11, the chin at -0.21), over this spread in metres
 HEAD21_FROM_Y, HEAD21_NECK_Y, HEAD21_NEAR = -0.10, (-0.34, -0.20), (0.24, 0.27)   # metres: over this height all of it; the fade down the neck; under that height only what lies this near the middle line (the discs stand further out)
@@ -1782,7 +1787,23 @@ if FACE23:
     _hs = main & head_sel
     _t23 = np.clip((JAW23_FROM - G[:, 1]) / (JAW23_FROM - JAW23_TO), 0, 1.15)
     _k23 = 1 - JAW23_IN * _t23 ** JAW23_POWER * ss(JAW23_NECK[0], JAW23_NECK[1], G[:, 1])
+    if JAW23_WIDTHS:                                                       # the lead (round 23's note): the mass back to the lower cheeks. The head's width by height, set to T-D's own (MEASURED on its sheet by code)
+        _k23 = np.interp(G[:, 1], [h_ for h_, _ in JAW23_WIDTHS], [f_ for _, f_ in JAW23_WIDTHS])
     G[:, 2] = np.where(_hs, cz + (G[:, 2] - cz) * _k23, G[:, 2])
+    # the lower cheeks (the lead: bring the mass back to the lower cheeks): in plan the face ran back from the mouth to the jaw's corners as a wedge;
+    # the skin between comes forward, so that the section there is a full round
+    _lc = _hs & ~ear_v
+    G[:, 0] += LOWCHEEK23[0] * _lc * np.exp(-0.5 * (((G[:, 1] - LOWCHEEK23[1]) / LOWCHEEK23[3]) ** 2 + ((np.abs(G[:, 2] - cz) - LOWCHEEK23[2]) / LOWCHEEK23[4]) ** 2)) * ss(-0.26, -0.12, G[:, 0] - front_x) * ss(-0.245, -0.205, G[:, 1])
+    if ROUNDPLAN23:                                                        # the lead (round 23's note): the rounded oval, and the diagonal softened in three-quarter. MEASURED in plan: the front lay flat to 0.10 m
+        _D, _xc, _ylo, _rise = ROUNDPLAN23                                 # from the middle and fell back at a corner, 0.06 m behind a round section at the sides; the side skin comes forward to an ellipse of the head's own width at each height
+        _a23 = np.abs(G[:, 2] - cz)
+        _yb = np.arange(-0.24, 0.08, 0.01)
+        _wb = np.array([(_a23[_lc & (np.abs(G[:, 1] - _y) < 0.008)].max() if (_lc & (np.abs(G[:, 1] - _y) < 0.008)).any() else 0.16) for _y in _yb])
+        _wb = np.convolve(np.pad(_wb, 2, mode='edge'), np.ones(5) / 5, mode='valid')
+        _W = np.interp(G[:, 1], _yb, _wb)
+        _xt = front_x + _xc - _D * (1 - np.sqrt(np.clip(1 - (_a23 / _W) ** 2, 0, 1)))
+        _w = _lc * ss(-0.25, -0.17, G[:, 0] - front_x) * (1 - ss(-0.03, 0.04, G[:, 1])) * ss(-0.010, 0.030, G[:, 1] - (_ylo + _rise * (np.clip(_a23, 0, 0.16) / 0.15) ** 2)) * ss(0.05, 0.09, _a23)
+        G[:, 0] += _w * np.clip(_xt - G[:, 0], 0, None)
     _f23 = _hs & ~ear_v & (G[:, 0] - front_x > -0.14)
     _i23 = np.nonzero(_f23)[0]
     Y_, S_, X_ = G[_i23, 1].copy(), G[_i23, 2] - cz, G[_i23, 0] - front_x
@@ -1830,6 +1851,8 @@ if FACE23:
         F_ -= 0.0018 * _g(Yq - (_ym + 0.030), 0.012, Aq, 0.007) + 0.0025 * _g(Yq - (_ym + 0.004), 0.008, Aq - 1.07 * MOUTH23_HALF, 0.008) + MOUTH23_UNDER * _g(Yq - (_ym - 0.034), 0.009, Aq, 0.030)
         F_ += CHIN23[0] * _g(Yq - CHIN23[1], 0.028, Aq, 0.042) + CHEEK23[0] * _g(Yq - CHEEK23[1], 0.045, Aq - CHEEK23[2], 0.040)
         F_ -= SOCKET23 * _g(Yq - _ey, 0.028, Aq - _ea, 0.045)
+        F_ += CHEEK23_LOW[0] * _g(Yq - CHEEK23_LOW[1], 0.050, Aq - CHEEK23_LOW[2], 0.042)
+        F_ -= JAWLINE23[0] * ss(0.0, JAWLINE23[3], JAWLINE23[1] + JAWLINE23[2] * (np.clip(Aq, 0, 0.17) / 0.10) ** 2 - Yq) * ss(0.025, 0.075, Aq)   # under the jaw's line (lowest at the chin, rising toward the ears) the front falls back to the neck: the chin a round U
         return B_ + F_ - ROUND23 * ss(0.06, 0.18, Aq) ** 2
 
     # the pockets: the mouth's is laid shut along the lips' line; each nostril's is drawn to one point of the skin; the sockets' backs keep their depth
