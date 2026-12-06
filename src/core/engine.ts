@@ -470,6 +470,7 @@ export class Engine {
     } else {
       this.renderer.shadowMap.enabled = false;
       void this.blockout?.treasuryUnit?.setFigureTier(t);
+      void this.blockout?.treasuryUnit?.setShellTier(t);
     }
     return t;
   }
