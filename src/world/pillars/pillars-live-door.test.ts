@@ -198,10 +198,6 @@ describe('Area 4 live mirror/sun-seal puzzle and door visual-collider sync', () 
   it('leaves neighbouring areas (Area 3 ramp, Area 4a treasury, Area 5 bridge) completely unchanged', () => {
     const { sim, scene } = makeSeededArea4(1.3, PILLARS_MIRRORS[0].centre[2]);
     try {
-      const bladeCentresBefore = scene.colliders
-        .filter((c) => c.areaId === '5' && /Bronze blade/i.test(c.name))
-        .map((c) => [...c.centre]);
-
       for (const m of PILLARS_MIRRORS) {
         sim.state.walker.x = m.centre[0] > 0 ? m.centre[0] - 0.8 : m.centre[0] + 0.8;
         sim.state.walker.z = m.centre[2];
@@ -217,14 +213,11 @@ describe('Area 4 live mirror/sun-seal puzzle and door visual-collider sync', () 
       expect(sim.state.mechanisms.treasuryChestOpened).toBe(false);
       expect(sim.state.mechanisms.treasuryJewelTaken).toBe(false);
       expect(sim.state.mechanisms.treasuryWallBrushed).toBe(false);
-      // Area 5 bridge untouched (no bridge collision or Area 5 live logic in this patch)
+      // Area 5 bridge state untouched (chain, deck, oil basin, fallen blades)
       expect(sim.state.mechanisms.bridgeChainPulled).toBe(false);
       expect(sim.state.mechanisms.bridgeSwingProgress).toBe(0);
       expect(sim.state.mechanisms.bridgeOilBasinLit).toBe(false);
-      const bladeCentresAfter = scene.colliders
-        .filter((c) => c.areaId === '5' && /Bronze blade/i.test(c.name))
-        .map((c) => [...c.centre]);
-      expect(bladeCentresAfter).toEqual(bladeCentresBefore);
+      expect(sim.state.mechanisms.bladeFallen).toEqual([false, false, false, false]);
     } finally {
       scene.dispose();
     }

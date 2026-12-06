@@ -1,7 +1,9 @@
 // Single unbroken simulated walk from tick 0 at Area 1 Dig Camp through:
 //   Area 1 Camp -> Area 2 Tomb Front -> Area 3 Entry Ramp -> Area 4 Hall of Pillars
 //   -> Area 5 Blade Bridge near ledge (oil basin + pull chain + 6.0 s deck swing)
-//   -> attempt past first moving blade (Bronze blade 1, z = -57.4) toward far ledge & return ledge.
+//   -> deliberate contact/setback on swinging Blade 1 (sb_bridge_blade -> [0, -3.5, -55.0])
+//   -> clean timed forward crossing past all 4 moving blades to far ledge (z <= -63.8)
+//   -> clean timed return crossing past all 4 moving blades back to near ledge (z >= -55.2).
 //
 // Strictly ordinary live controls: stepLiveTicks() + interactLive() + BlockoutScene.syncFromMechanisms().
 // Zero teleports, zero seeded state, zero inventory imports, zero clock changes.
@@ -10,7 +12,7 @@
 import { describe, expect, it } from 'vitest';
 import showcaseConfig from '../../config/showcase.json';
 import { BlockoutScene } from '../scenes/blockout';
-import { fallsIntoBridgeShaft, onBridgeDeck, resolveHorizontalCollision } from '../scenes/colliders';
+import { bridgeBladeWorldCentre, fallsIntoBridgeShaft, onBridgeDeck } from '../scenes/colliders';
 import { WalkSimulation } from './simulation';
 import { interactLive, liveNumbers, stepLiveTicks, type LiveMoveInput } from './live-step';
 import { PILLARS_MIRRORS } from '../world/pillars/spec';
@@ -43,13 +45,31 @@ function walkLiveTo(
     const forward = Math.abs(diff) < 0.35 ? 1 : 0;
     stepLiveTicks(sim, scene.colliders, LIVE, { forward, right: 0, turn, run }, 1);
     scene.syncFromMechanisms(sim.state.mechanisms);
-    scene.bridgeUnit.update(sim.state.tick / LIVE.tickHz);
   }
   return false;
 }
 
-describe('Integrated single unbroken simulated walk from camp (Area 4 + Area 5 oil/chain)', () => {
-  it('reaches Area 5 near ledge, lights oil basin, deploys bridge, and records exact first block at Bronze blade 1', () => {
+function waitForBladeWindow(
+  sim: WalkSimulation,
+  scene: BlockoutScene,
+  bladeIdx: number,
+  wantClear: boolean,
+  maxTicks = 600,
+): boolean {
+  let prevX = bridgeBladeWorldCentre(bladeIdx, sim.state.mechanisms.bladeAnglesRad[bladeIdx])[0];
+  for (let t = 0; t < maxTicks; t++) {
+    const [bx] = bridgeBladeWorldCentre(bladeIdx, sim.state.mechanisms.bladeAnglesRad[bladeIdx]);
+    const movingAway = t > 0 && bx * (bx - prevX) >= 0;
+    if (wantClear ? Math.abs(bx) > 1.25 && movingAway : Math.abs(bx) < 0.25) return true;
+    prevX = bx;
+    stepLiveTicks(sim, scene.colliders, LIVE, STILL, 1);
+    scene.syncFromMechanisms(sim.state.mechanisms);
+  }
+  return false;
+}
+
+describe('Integrated single unbroken simulated walk from camp (Area 4 + Area 5 oil/chain + R10 moving blades)', () => {
+  it('reaches Area 5 from unseeded camp, demonstrates deliberate Blade 1 setback, then crosses cleanly to far ledge and back to near ledge', () => {
     const sim = new WalkSimulation(1, LIVE.tickHz);
     const scene = new BlockoutScene(1);
     try {
@@ -95,79 +115,95 @@ describe('Integrated single unbroken simulated walk from camp (Area 4 + Area 5 o
       scene.syncFromMechanisms(sim.state.mechanisms);
       expect(sim.state.mechanisms.pillarsFarDoorOpenProgress).toBe(1);
 
-      // 5. Cross Area 4 far door onto Area 5 near ledge
+      // 5. Cross Area 4 far door onto Area 5 near ledge, light oil basin, pull chain, wait 6.0 s
       expect(walkLiveTo(sim, scene, 0, -55.0, 0.45)).toBe(true);
       expect(sim.state.areaId).toBe('5');
 
-      // 5a. Walk to oil basin [-1.75, -55.2], light with carried lit torch
       expect(walkLiveTo(sim, scene, -1.75, -55.2, 0.45)).toBe(true);
       expect(interactLive(sim, LIVE).action).toBe('light_bridge_oil');
       expect(sim.state.mechanisms.bridgeOilBasinLit).toBe(true);
       expect(sim.state.mechanisms.bridgeFarBowlsLit).toBe(true);
       scene.syncFromMechanisms(sim.state.mechanisms);
 
-      // 5b. Walk to pull chain [1.8, -55.4], pull chain, wait 361 ticks (6.0 s) for bridge deck to level
       expect(walkLiveTo(sim, scene, 1.8, -55.4, 0.45)).toBe(true);
       expect(interactLive(sim, LIVE).action).toBe('pull_bridge_chain');
       expect(sim.state.mechanisms.bridgeChainPulled).toBe(true);
       stepLiveTicks(sim, scene.colliders, LIVE, STILL, 361);
       scene.syncFromMechanisms(sim.state.mechanisms);
-      scene.bridgeUnit.update(sim.state.tick / LIVE.tickHz);
       expect(sim.state.mechanisms.bridgeSwingProgress).toBe(1);
       expect(scene.bridgeUnit.breakableDeck.group.rotation.x).toBeCloseTo(0, 5);
       expect(onBridgeDeck(0, -57.0, 1)).toBe(true);
       expect(fallsIntoBridgeShaft(0, -57.0, 1)).toBe(false);
 
-      // 5c. Line up at start of bridge [0, -55.8] and walk onto the deployed span toward Blade 1 (z = -57.4)
-      expect(walkLiveTo(sim, scene, 0, -55.8, 0.35)).toBe(true);
-      const blade1 = scene.bridgeUnit.blades[0];
-      const blade1Collider = scene.colliders.find((c) => c.areaId === '5' && /^Bronze blade 1$/i.test(c.name))!;
-      expect(blade1Collider).toBeDefined();
-
-      // Advance in normal live ticks across a full Blade 1 swing cycle (~4.7 s = 285 ticks)
-      // while trying to walk straight forward across Blade 1 toward the far ledge (z = -64.0).
-      let maxBlade1LateralM = 0;
-      for (let t = 0; t < 285; t++) {
+      // 6. Deliberate contact/setback on Blade 1 (z = -57.4):
+      //    Walk onto the span just before Blade 1, wait until Blade 1 sweeps across centre, step into it.
+      expect(walkLiveTo(sim, scene, 0, -56.4, 0.25, false)).toBe(true);
+      expect(sim.state.danger.setBackCount).toBe(0);
+      expect(waitForBladeWindow(sim, scene, 0, false)).toBe(true);
+      const beforeStrikeTick = sim.state.tick;
+      for (let t = 0; t < 180 && sim.state.danger.setBackCount === 0; t++) {
         const w = sim.state.walker;
-        const desiredYaw = Math.atan2(-w.x, -(-64.0 - w.z));
+        const desiredYaw = Math.atan2(-w.x, -(-57.4 - w.z));
         const diff = normAngle(desiredYaw - w.yaw);
         const turn = Math.abs(diff) > 0.04 ? (diff < 0 ? 1 : -1) : 0;
         const forward = Math.abs(diff) < 0.35 ? 1 : 0;
-        stepLiveTicks(sim, scene.colliders, LIVE, { forward, right: 0, turn, run: false }, 1);
+        stepLiveTicks(sim, scene.colliders, LIVE, { forward, right: 0, turn, run: true }, 1);
         scene.syncFromMechanisms(sim.state.mechanisms);
-        scene.bridgeUnit.update(sim.state.tick / LIVE.tickHz);
-        const lateralM = Math.abs(Math.sin(blade1.getAngleRad()) * BRIDGE_BLADES[0].chainLength);
-        if (lateralM > maxBlade1LateralM) maxBlade1LateralM = lateralM;
       }
+      expect(sim.state.danger.setBackCount).toBe(1);
+      const strikeTick = sim.state.tick;
+      expect(strikeTick).toBeGreaterThan(beforeStrikeTick);
+      expect(sim.state.walker.x).toBeCloseTo(0, 3);
+      expect(sim.state.walker.z).toBeCloseTo(-55.0, 3);
+      // Persisted state after setback: oil basin & far bowls stay lit, bridge stays extended
+      expect(sim.state.mechanisms.bridgeOilBasinLit).toBe(true);
+      expect(sim.state.mechanisms.bridgeFarBowlsLit).toBe(true);
+      expect(sim.state.mechanisms.bridgeChainPulled).toBe(true);
+      expect(sim.state.mechanisms.bridgeSwingProgress).toBe(1);
 
-      // Measure exact collision vs drawn state at Blade 1:
-      // On main + Area 4 + Area 5 oil/chain (without Bridge R10 blade collider sync),
-      // Bronze blade 1's static layout collider remains pinned at rest x = 0, z = -57.4,
-      // blocking the walker on the span (~z = -57.04) even while the drawn blade swings >1.4 m clear,
-      // so the far ledge (z = -64.0) and return crossing are blocked at Bronze blade 1.
-      expect(maxBlade1LateralM).toBeGreaterThan(1.4);
-      expect(blade1Collider.centre[0]).toBe(0);
-      expect(blade1Collider.centre[2]).toBeCloseTo(-57.4, 3);
-      const probe = resolveHorizontalCollision(
-        0,
-        sim.state.walker.y,
-        -57.4,
-        LIVE.bodyWidthM * 0.5,
-        LIVE.eyeHeightM,
-        scene.colliders,
-      );
-      expect(probe.collidedWith).toContain('Bronze blade 1');
-      // Walker stepped onto the deployed bridge span (z < -56.0) with 0 setbacks, stopped at Blade 1's rest collider
-      expect(sim.state.walker.z).toBeLessThan(-56.5);
-      expect(sim.state.walker.z).toBeGreaterThan(-57.4);
-      expect(sim.state.danger.setBackCount).toBe(0);
+      // 7. Clean timed forward crossing: near ledge -> past Blades 0, 1, 2, 3 -> far ledge (z <= -63.8)
+      const forwardStops: readonly [number, number][] = [
+        [0, -56.85], // before blade 0 (-57.4)
+        [1, -58.35], // before blade 1 (-58.9)
+        [2, -59.85], // before blade 2 (-60.4)
+        [3, -61.35], // before blade 3 (-61.9)
+      ];
+      for (const [bladeIdx, waitZ] of forwardStops) {
+        expect(walkLiveTo(sim, scene, 0, waitZ, 0.12, true)).toBe(true);
+        expect(waitForBladeWindow(sim, scene, bladeIdx, true)).toBe(true);
+        const clearZ = BRIDGE_BLADES[bladeIdx].z - 0.55;
+        expect(walkLiveTo(sim, scene, 0, clearZ, 0.12, true)).toBe(true);
+      }
+      expect(walkLiveTo(sim, scene, 0, -64.0, 0.25, true)).toBe(true);
+      expect(sim.state.walker.z).toBeLessThanOrEqual(-63.75);
+      expect(sim.state.areaId).toBe('5');
+      expect(sim.state.danger.setBackCount).toBe(1);
+      const farLedgeTick = sim.state.tick;
+      const farLedgeZ = sim.state.walker.z;
 
-      // Log exact reached telemetry for reproducible audit
+      // 8. Clean timed return crossing: far ledge -> past Blades 3, 2, 1, 0 -> near ledge (z >= -55.2)
+      const returnStops: readonly [number, number][] = [
+        [3, -62.45], // south of blade 3 (-61.9)
+        [2, -60.95], // south of blade 2 (-60.4)
+        [1, -59.45], // south of blade 1 (-58.9)
+        [0, -57.95], // south of blade 0 (-57.4)
+      ];
+      for (const [bladeIdx, waitZ] of returnStops) {
+        expect(walkLiveTo(sim, scene, 0, waitZ, 0.12, true)).toBe(true);
+        expect(waitForBladeWindow(sim, scene, bladeIdx, true)).toBe(true);
+        const clearZ = BRIDGE_BLADES[bladeIdx].z + 0.55;
+        expect(walkLiveTo(sim, scene, 0, clearZ, 0.12, true)).toBe(true);
+      }
+      expect(walkLiveTo(sim, scene, 0, -55.0, 0.25, true)).toBe(true);
+      expect(sim.state.walker.z).toBeGreaterThanOrEqual(-55.25);
+      expect(sim.state.areaId).toBe('5');
+      expect(sim.state.danger.setBackCount).toBe(1);
+
       console.log(
-        `INTEGRATION_WALK_TELEMETRY tick=${sim.state.tick} elapsedS=${(sim.state.tick / LIVE.tickHz).toFixed(2)} ` +
-          `pos=[${sim.state.walker.x.toFixed(3)},${sim.state.walker.y.toFixed(3)},${sim.state.walker.z.toFixed(3)}] ` +
-          `area=${sim.state.areaId} stateId=${sim.state.stateId} setBacks=${sim.state.danger.setBackCount} ` +
-          `blade1Collider=[${blade1Collider.centre.join(',')}] blade1AngleRad=${blade1.getAngleRad().toFixed(3)}`,
+        `INTEGRATION_R10_WALK_TELEMETRY strikeTick=${strikeTick} farLedgeTick=${farLedgeTick} ` +
+          `farLedgeZ=${farLedgeZ.toFixed(3)} returnTick=${sim.state.tick} ` +
+          `returnPos=[${sim.state.walker.x.toFixed(3)},${sim.state.walker.y.toFixed(3)},${sim.state.walker.z.toFixed(3)}] ` +
+          `setBacks=${sim.state.danger.setBackCount}`,
       );
     } finally {
       scene.dispose();

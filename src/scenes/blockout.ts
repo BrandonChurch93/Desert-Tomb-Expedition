@@ -28,6 +28,7 @@ import {
   type LayoutArea,
   KEY_ROOM_SLABS,
   keyRoomSlabCentreY,
+  syncBridgeBladeColliders,
 } from './colliders';
 import type { EscapeRoomId, MechanismState } from './mechanisms';
 import type { FullWalkState } from '../walk/simulation';
@@ -1298,6 +1299,9 @@ export class BlockoutScene {
     }
     for (let i = 0; i < this.bridgeUnit.blades.length; i++) {
       this.bridgeUnit.blades[i].setDropped(m.bladeFallen[i] ? 1 : 0);
+      if (!m.bladeFallen[i] && Number.isFinite(m.bladeAnglesRad[i])) {
+        this.bridgeUnit.blades[i].setAngleRad(m.bladeAnglesRad[i]);
+      }
     }
     const basinLit = m.bridgeOilBasinLit;
     const farLit = m.bridgeFarBowlsLit;
@@ -1375,6 +1379,8 @@ export class BlockoutScene {
         c.active = true;
       }
     }
+    // Keep Area 5 bronze blade colliders synced with exact rendered pendulum angles and fallen state
+    syncBridgeBladeColliders(this.colliders, m.bladeAnglesRad, m.bladeFallen);
 
     // Sync floating world-space messages (cache sprites by key so live mode does not re-upload textures every frame).
     // Show at most ONE prompt at a time: for 'take' prompts with a known walker distance, gate to within 2.5 m reach
