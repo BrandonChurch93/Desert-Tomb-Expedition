@@ -1,0 +1,193 @@
+{
+ "torch_left_2": [
+  -3.4,
+  -1.0,
+  -77.35
+ ],
+ "R25 installed": {
+  "far fist, up-tilted": {
+   "points": 1092,
+   "centre": [
+    -3.356,
+    -0.629,
+    -75.57
+   ],
+   "distance_to_torch_m": 1.81,
+   "share_turned_away": 0.67,
+   "cosine_median": -0.27,
+   "direct_term_median": 0.0,
+   "baked_median": 0.815,
+   "baked_median_where_facing": 0.841,
+   "baked_median_where_turned_away": 0.689
+  },
+  "far fist, rest": {
+   "points": 2096,
+   "centre": [
+    -3.361,
+    -0.685,
+    -75.57
+   ],
+   "distance_to_torch_m": 1.81,
+   "share_turned_away": 0.49,
+   "cosine_median": 0.01,
+   "direct_term_median": 0.002,
+   "baked_median": 1.344,
+   "baked_median_where_facing": 1.422,
+   "baked_median_where_turned_away": 1.158
+  },
+  "near fist, up-tilted": {
+   "points": 865,
+   "centre": [
+    -3.556,
+    -0.604,
+    -75.221
+   ],
+   "distance_to_torch_m": 2.18,
+   "share_turned_away": 0.6,
+   "cosine_median": -0.12,
+   "direct_term_median": 0.0,
+   "baked_median": 1.979,
+   "baked_median_where_facing": 2.046,
+   "baked_median_where_turned_away": 1.712
+  },
+  "near fist, rest": {
+   "points": 2323,
+   "centre": [
+    -3.557,
+    -0.673,
+    -75.232
+   ],
+   "distance_to_torch_m": 2.16,
+   "share_turned_away": 0.4,
+   "cosine_median": 0.13,
+   "direct_term_median": 0.028,
+   "baked_median": 0.849,
+   "baked_median_where_facing": 0.911,
+   "baked_median_where_turned_away": 0.816
+  }
+ },
+ "R32": {
+  "far fist, up-tilted": {
+   "points": 1720,
+   "centre": [
+    -3.329,
+    -0.675,
+    -75.536
+   ],
+   "distance_to_torch_m": 1.84,
+   "share_turned_away": 0.69,
+   "cosine_median": -0.26,
+   "direct_term_median": 0.0,
+   "baked_median": 0.74,
+   "baked_median_where_facing": 0.841,
+   "baked_median_where_turned_away": 0.689
+  },
+  "far fist, rest": {
+   "points": 2966,
+   "centre": [
+    -3.339,
+    -0.713,
+    -75.535
+   ],
+   "distance_to_torch_m": 1.83,
+   "share_turned_away": 0.46,
+   "cosine_median": 0.12,
+   "direct_term_median": 0.035,
+   "baked_median": 1.343,
+   "baked_median_where_facing": 1.395,
+   "baked_median_where_turned_away": 1.17
+  },
+  "near fist, up-tilted": {
+   "points": 1474,
+   "centre": [
+    -3.54,
+    -0.661,
+    -75.248
+   ],
+   "distance_to_torch_m": 2.14,
+   "share_turned_away": 0.5,
+   "cosine_median": -0.0,
+   "direct_term_median": 0.0,
+   "baked_median": 1.954,
+   "baked_median_where_facing": 2.009,
+   "baked_median_where_turned_away": 1.712
+  },
+  "near fist, rest": {
+   "points": 3321,
+   "centre": [
+    -3.545,
+    -0.705,
+    -75.256
+   ],
+   "distance_to_torch_m": 2.13,
+   "share_turned_away": 0.44,
+   "cosine_median": 0.12,
+   "direct_term_median": 0.026,
+   "baked_median": 0.837,
+   "baked_median_where_facing": 0.849,
+   "baked_median_where_turned_away": 0.837
+  }
+ },
+ "F": {
+  "far fist, up-tilted": {
+   "points": 1725,
+   "centre": [
+    -3.319,
+    -0.671,
+    -75.545
+   ],
+   "distance_to_torch_m": 1.83,
+   "share_turned_away": 0.71,
+   "cosine_median": -0.3,
+   "direct_term_median": 0.0,
+   "baked_median": 0.718,
+   "baked_median_where_facing": 0.841,
+   "baked_median_where_turned_away": 0.689
+  },
+  "far fist, rest": {
+   "points": 2961,
+   "centre": [
+    -3.331,
+    -0.71,
+    -75.543
+   ],
+   "distance_to_torch_m": 1.83,
+   "share_turned_away": 0.45,
+   "cosine_median": 0.12,
+   "direct_term_median": 0.036,
+   "baked_median": 1.344,
+   "baked_median_where_facing": 1.432,
+   "baked_median_where_turned_away": 1.156
+  },
+  "near fist, up-tilted": {
+   "points": 1474,
+   "centre": [
+    -3.54,
+    -0.661,
+    -75.248
+   ],
+   "distance_to_torch_m": 2.14,
+   "share_turned_away": 0.5,
+   "cosine_median": -0.0,
+   "direct_term_median": 0.0,
+   "baked_median": 1.954,
+   "baked_median_where_facing": 2.009,
+   "baked_median_where_turned_away": 1.712
+  },
+  "near fist, rest": {
+   "points": 3321,
+   "centre": [
+    -3.545,
+    -0.705,
+    -75.256
+   ],
+   "distance_to_torch_m": 2.13,
+   "share_turned_away": 0.44,
+   "cosine_median": 0.12,
+   "direct_term_median": 0.026,
+   "baked_median": 0.837,
+   "baked_median_where_facing": 0.849,
+   "baked_median_where_turned_away": 0.837
+  }
+ }
+}

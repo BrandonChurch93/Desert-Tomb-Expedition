@@ -1,0 +1,296 @@
+{
+ "C": {
+  "p2": {
+   "far fist": {
+    "px": 1633,
+    "baked_light_median": 0.772,
+    "thirds_bounds": [
+     0.659,
+     0.909
+    ],
+    "L50_low_third": 35.2,
+    "L50_middle_third": 42.7,
+    "L50_high_third": 56.8,
+    "rank_correlation": 0.67
+   },
+   "near fist": {
+    "px": 1636,
+    "baked_light_median": 0.925,
+    "thirds_bounds": [
+     0.85,
+     1.158
+    ],
+    "L50_low_third": 45.9,
+    "L50_middle_third": 51.0,
+    "L50_high_third": 57.7,
+    "rank_correlation": 0.51
+   }
+  },
+  "t1": {
+   "far fist": {
+    "px": 1611,
+    "baked_light_median": 0.867,
+    "thirds_bounds": [
+     0.778,
+     0.981
+    ],
+    "L50_low_third": 38.9,
+    "L50_middle_third": 53.1,
+    "L50_high_third": 58.7,
+    "rank_correlation": 0.63
+   },
+   "near fist": {
+    "px": 1460,
+    "baked_light_median": 0.887,
+    "thirds_bounds": [
+     0.826,
+     1.131
+    ],
+    "L50_low_third": 49.4,
+    "L50_middle_third": 53.6,
+    "L50_high_third": 58.5,
+    "rank_correlation": 0.24
+   }
+  },
+  "t2": {
+   "far fist": {
+    "px": 2411,
+    "baked_light_median": 0.958,
+    "thirds_bounds": [
+     0.859,
+     1.134
+    ],
+    "L50_low_third": 43.6,
+    "L50_middle_third": 61.8,
+    "L50_high_third": 61.5,
+    "rank_correlation": 0.54
+   },
+   "near fist": {
+    "px": 1663,
+    "baked_light_median": 0.891,
+    "thirds_bounds": [
+     0.825,
+     1.116
+    ],
+    "L50_low_third": 52.9,
+    "L50_middle_third": 54.2,
+    "L50_high_third": 59.2,
+    "rank_correlation": 0.19
+   }
+  }
+ },
+ "Fplain": {
+  "p2": {
+   "far fist": {
+    "px": 1053,
+    "baked_light_median": 0.836,
+    "thirds_bounds": [
+     0.72,
+     0.929
+    ],
+    "L50_low_third": 36.2,
+    "L50_middle_third": 46.3,
+    "L50_high_third": 58.5,
+    "rank_correlation": 0.5
+   },
+   "near fist": {
+    "px": 884,
+    "baked_light_median": 0.972,
+    "thirds_bounds": [
+     0.844,
+     1.187
+    ],
+    "L50_low_third": 57.0,
+    "L50_middle_third": 69.4,
+    "L50_high_third": 70.7,
+    "rank_correlation": 0.39
+   }
+  },
+  "t1": {
+   "far fist": {
+    "px": 1066,
+    "baked_light_median": 0.898,
+    "thirds_bounds": [
+     0.821,
+     1.04
+    ],
+    "L50_low_third": 41.7,
+    "L50_middle_third": 57.6,
+    "L50_high_third": 63.3,
+    "rank_correlation": 0.44
+   },
+   "near fist": {
+    "px": 770,
+    "baked_light_median": 0.92,
+    "thirds_bounds": [
+     0.852,
+     1.166
+    ],
+    "L50_low_third": 61.8,
+    "L50_middle_third": 66.7,
+    "L50_high_third": 67.9,
+    "rank_correlation": 0.18
+   }
+  }
+ },
+ "F": {
+  "p2": {
+   "far fist": {
+    "px": 1053,
+    "baked_light_median": 0.836,
+    "thirds_bounds": [
+     0.72,
+     0.929
+    ],
+    "L50_low_third": 34.5,
+    "L50_middle_third": 41.8,
+    "L50_high_third": 55.6,
+    "rank_correlation": 0.46
+   },
+   "near fist": {
+    "px": 884,
+    "baked_light_median": 0.972,
+    "thirds_bounds": [
+     0.844,
+     1.187
+    ],
+    "L50_low_third": 53.1,
+    "L50_middle_third": 67.3,
+    "L50_high_third": 66.5,
+    "rank_correlation": 0.32
+   }
+  },
+  "t1": {
+   "far fist": {
+    "px": 1066,
+    "baked_light_median": 0.898,
+    "thirds_bounds": [
+     0.821,
+     1.04
+    ],
+    "L50_low_third": 38.1,
+    "L50_middle_third": 53.5,
+    "L50_high_third": 60.8,
+    "rank_correlation": 0.46
+   },
+   "near fist": {
+    "px": 770,
+    "baked_light_median": 0.92,
+    "thirds_bounds": [
+     0.852,
+     1.166
+    ],
+    "L50_low_third": 56.0,
+    "L50_middle_third": 63.8,
+    "L50_high_third": 63.2,
+    "rank_correlation": 0.13
+   }
+  },
+  "t2": {
+   "far fist": {
+    "px": 1621,
+    "baked_light_median": 1.041,
+    "thirds_bounds": [
+     0.93,
+     1.18
+    ],
+    "L50_low_third": 45.8,
+    "L50_middle_third": 63.3,
+    "L50_high_third": 64.5,
+    "rank_correlation": 0.38
+   },
+   "near fist": {
+    "px": 699,
+    "baked_light_median": 1.044,
+    "thirds_bounds": [
+     0.869,
+     1.226
+    ],
+    "L50_low_third": 60.8,
+    "L50_middle_third": 63.4,
+    "L50_high_third": 68.2,
+    "rank_correlation": 0.17
+   }
+  }
+ },
+ "Td": {
+  "p2": {
+   "far fist": {
+    "px": 834,
+    "baked_light_median": 0.82,
+    "thirds_bounds": [
+     0.685,
+     0.918
+    ],
+    "L50_low_third": 33.6,
+    "L50_middle_third": 41.2,
+    "L50_high_third": 56.0,
+    "rank_correlation": 0.55
+   },
+   "near fist": {
+    "px": 884,
+    "baked_light_median": 0.972,
+    "thirds_bounds": [
+     0.844,
+     1.187
+    ],
+    "L50_low_third": 53.0,
+    "L50_middle_third": 67.2,
+    "L50_high_third": 66.5,
+    "rank_correlation": 0.32
+   }
+  },
+  "t1": {
+   "far fist": {
+    "px": 860,
+    "baked_light_median": 0.851,
+    "thirds_bounds": [
+     0.776,
+     0.981
+    ],
+    "L50_low_third": 36.6,
+    "L50_middle_third": 55.0,
+    "L50_high_third": 60.3,
+    "rank_correlation": 0.5
+   },
+   "near fist": {
+    "px": 770,
+    "baked_light_median": 0.92,
+    "thirds_bounds": [
+     0.852,
+     1.166
+    ],
+    "L50_low_third": 56.0,
+    "L50_middle_third": 63.8,
+    "L50_high_third": 63.2,
+    "rank_correlation": 0.13
+   }
+  },
+  "t2": {
+   "far fist": {
+    "px": 1422,
+    "baked_light_median": 0.957,
+    "thirds_bounds": [
+     0.851,
+     1.148
+    ],
+    "L50_low_third": 42.7,
+    "L50_middle_third": 62.1,
+    "L50_high_third": 65.4,
+    "rank_correlation": 0.45
+   },
+   "near fist": {
+    "px": 699,
+    "baked_light_median": 1.044,
+    "thirds_bounds": [
+     0.869,
+     1.226
+    ],
+    "L50_low_third": 60.8,
+    "L50_middle_third": 63.4,
+    "L50_high_third": 68.2,
+    "rank_correlation": 0.17
+   }
+  }
+ }
+}

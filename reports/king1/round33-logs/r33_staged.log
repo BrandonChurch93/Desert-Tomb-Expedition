@@ -69,3 +69,38 @@ A 783 reports/king1/round33-logs/still_k1_r33_Tdclay_p2.json
 A 791 reports/king1/round33-logs/still_k1_r33_Tdclay_t1.json
 A 3347 reports/king1/round33-logs/tool_Fd.log
 pushed 076561b2; remote 076561b2; main 9cb5c2e9 10:16:35
+== 10:28:14 staged for: King 1 round 33 checkpoint 3: all views drawn, notes, measures of the far hand's darkness in gold, logs
+A 1384 reports/king1/round33-hb3.md
+A 2612 reports/king1/round33-logs/above33.py
+A 2635 reports/king1/round33-logs/asked33.md
+A 3249 reports/king1/round33-logs/azim33.py
+M 1832 reports/king1/round33-logs/budget_r33.log
+A 884 reports/king1/round33-logs/cells33.py
+A 4009 reports/king1/round33-logs/facing33.py
+M 975 reports/king1/round33-logs/gates33.sh
+M 1629 reports/king1/round33-logs/logs33.sh
+A 2444 reports/king1/round33-logs/orm33.py
+A 2000 reports/king1/round33-logs/proofs33_raw.txt
+A 1675 reports/king1/round33-logs/r33_above.json
+A 6444 reports/king1/round33-logs/r33_azim.json
+A 1272 reports/king1/round33-logs/r33_cells.log
+A 13824 reports/king1/round33-logs/r33_facing_Fplain_C.json
+A 16574 reports/king1/round33-logs/r33_facing_Td_F.json
+A 6137 reports/king1/round33-logs/r33_fist_F.json
+A 3100 reports/king1/round33-logs/r33_fist_Fplain.json
+A 3079 reports/king1/round33-logs/r33_fist_clayC.json
+A 3083 reports/king1/round33-logs/r33_fist_clayF.json
+A 3087 reports/king1/round33-logs/r33_fist_clayTd.json
+A 857 reports/king1/round33-logs/r33_handsize.json
+A 338 reports/king1/round33-logs/r33_hide_F3.log
+A 338 reports/king1/round33-logs/r33_hide_R32.log
+A 36 reports/king1/round33-logs/r33_maps_TdFd.json
+A 4895 reports/king1/round33-logs/r33_orm.json
+M 645 reports/king1/round33-logs/r33_queue.txt
+M 3040 reports/king1/round33-logs/r33_room.log
+M 3750 reports/king1/round33-logs/r33_staged.log
+A 790 reports/king1/round33-logs/still_k1_r33_Fclay_t1.json
+A 782 reports/king1/round33-logs/still_k1_r33_Fplain_p2.json
+A 791 reports/king1/round33-logs/still_k1_r33_Fplain_t1.json
+A 9655 reports/king1/round33-notes.md
+pushed bfcc2dc5; remote bfcc2dc5; main 9cb5c2e9 10:28:19
