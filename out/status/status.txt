@@ -1,16 +1,16 @@
 Decision needed: None
 The build keeps running.
 
-Status 180 · December 6, 3:10 PM MT · Phase 3: Look sample. MEASURED: 35.36 of 36 quality hours used. At cutoff, about 38 minutes remained until the graphics review, not until project completion. Next status due by 3:40 PM MT.
+Status 181 · December 6, 3:37 PM MT · Phase 3: Look sample. The desktop walk reached camp with the mask, but the escape never started. MEASURED: 35.80 of 36 quality hours used; at cutoff, about 12 minutes remained until the graphics review, not project completion. Next status due by 4:07 PM MT.
 
 ## What landed
 
-- MEASURED: I traced the E key and mouse click in the version tested. Neither can light a gallery torch or register a scorpion hit.
-- STATED: The second torch stayed dark from 1.3 metres away. The scorpion emerged, but no hit registered at 3.3 or 2.1 metres.
-- STATED: In the matched door views, weathering adds patches of colour and a darker edge. The gallery side still looks flat and uncarved.
-- STATED: Lowering the scorpion’s tail clears the doorway in both staged poses. Its glossy legs still make the head hard to see.
+- MEASURED: Pressing E from 3.05 metres away put the mask in inventory through a locked lid. The before-and-after pictures are identical.
+- MEASURED: The player returned to camp without a setback. The oil and gallery torches stayed unlit, the scorpion remained undefeated, and no sand rose.
+- MEASURED: The return crossed all four blades using their simulated angles. It did not test whether a player can time them by eye.
+- STATED: The lid stays shut beneath the gold sunburst in both burial pictures. No carried mask is visible. The camp view faces sunlit rock.
 
-Attached: Work in Progress 3817–3818 — Gallery Door: Plain Reverse / Weathered Reverse; 3819–3820 — Scorpion: Lowered Tail After Defeat / Lowered Tail on Return. Neither art change is installed; the pictures do not show a player winning the encounter.
+Attached: Desert Tomb Expedition - Work in Progress 3821 - Burial - Before the Mask Pickup - 1280x720.png; Desert Tomb Expedition - Work in Progress 3822 - Burial - After the Mask Pickup - 1280x720.png; Desert Tomb Expedition - Work in Progress 3823 - Blade Bridge - Back at the Near Ledge - 1280x720.png; Desert Tomb Expedition - Work in Progress 3824 - Dig Camp - Return Without Escape - 1280x720.png
 
 ## Phases remaining
 
@@ -22,16 +22,16 @@ Attached: Work in Progress 3817–3818 — Gallery Door: Plain Reverse / Weather
 | 3 · Look sample | In progress | Gallery stills beside their references, a gallery clip and a human-motion test for review. |
 | 4 · Remaining places, creature and tools | Pending | Each finished unit beside its reference. |
 | 5 · Sound | Paused at your request | Sound samples and credit totals after you approve further audio work. |
-| 6 · Whole-film preview | Pending | A full preview, the playable build and reference comparisons before the final render. |
+| 6 · Whole-film preview | Pending | The full preview, playable build and reference comparisons. |
 | 7 · Final delivery | Pending | After you confirm the render host: both 4K cuts, the review page, portfolio package and playable build. |
 
 ## Open items
 
-- STATED: The controls repair is underway. It needs to show torch lighting and a scorpion hit in play, including pry-bar recovery after the jam.
-- STATED: The walk continued toward burial. UNKNOWN: deliberate mask pickup, the return crossing and escape using ordinary controls.
-- UNKNOWN: Blade timing by eye, deliberate use at the third mirror, carrying and dropping both tools, and play in a physical headset.
-- MEASURED: 0 clear, 0 parked, 0 Accepted by Brandon. Stand-ins remain. UNKNOWN: project score, lowest scene and completion date. Target 9; minimum 7.
+- STATED: Block pickup until the oil is lit and the lid unlocked and open. One deliberate mask lift must start the escape exactly once.
+- MEASURED: The gallery controls repair passed 52 of 53 independent checks. The scorpion cooldown and defeat check timed out. The repair is not installed.
+- UNKNOWN: Normal-speed blade timing by eye, reliable use and dropping of both tools, and play in a physical headset.
+- MEASURED: 0 clear, 0 parked, 0 Accepted by Brandon. Stand-ins remain. UNKNOWN: project score, lowest scene and completion date. Aim 9; minimum 7.
 
-Renders / ElevenLabs credits: MEASURED: 720p door stills and 540p scorpion stills; no new clip, production render or deployment. STATED: 2,085 of 3,000 credits last recorded; zero spent since your audio stop.
+Renders / ElevenLabs credits: MEASURED: 720p walk stills; no new clip, production render or deployment. STATED: 2,085 of 3,000 credits last recorded; zero spent since your audio stop.
 
-Links: [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Version tested](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/e33bd2e090c053ef0b5bc886282248d0f14cdec9) · [Door comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/d50931f09fbfaae192d0a20c2343d7eb3f7cc7dd) · [Tail comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/5d46b2a2122da1f52b91ac44ff694cd7bde71532) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private review page](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Walk report and pictures](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private review page](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)

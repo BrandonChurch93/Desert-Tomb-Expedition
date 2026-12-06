@@ -16,12 +16,12 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Continue the existing desktop walk toward burial, the return crossing and escape. No restart. Verify blade timing by eye on a graphics card; keep the older blind comparisons, King 6 and pass F open.
+  - (1) Prepare the 36-hour graphics review. Normal-speed blade timing by eye, older blind comparisons, King 6 and pass F remain open. The completed return to camp is not an escape.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Test ordinary gallery torch use and scorpion hits, including pry-bar availability after the jam. Verify drag versus use at the mirror and mask, both grips and drop. Compare the dark aisle, defeated silhouette and slab to their targets.
+  - (11) Verify the separate gallery and burial repairs before installation. Require oil, key, open lid and a deliberate lift that starts escape once. Preserve the drag guard; check grips, drop, dark aisle, defeated silhouette and slab.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -647,18 +647,23 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
   - 3819–3820: Scorpion, Lowered Tail After Defeat and Lowered Tail on Return (960×540). The tail clears the doorway in both staged poses. Glossy legs crowd the foreground; the head is hard to distinguish. Proofs 5d46b2a2.
   - Neither art trial is installed. No picture in this delivery shows a player lighting a gallery torch, defeating the scorpion, taking the mask, returning or escaping on the current ordinary-input walk.
 
+- Dec 6, Status 181: WIP 3821–3824, 1280×720. The originals in walk checkpoint 616a05bd were verified against their Git blobs and SHA-256 values; the ignored delivery copies match. These are pictures from the walk, not a staged escape.
+  - 3821–3822: Burial before and after pressing E. The original PNGs are byte-identical. The lid is shut in both; there is no visible mask in hand. Inventory alone changed at tick 8075.
+  - 3823: Blade Bridge, back at the near ledge. The bridge is intact and lit. The driver read blade angles to choose when to cross; no human timing claim.
+  - 3824: Dig Camp on return. The view looks out over daylit sand and rock. The event log, not a landmark in the picture, identifies the camp. No new clip or deployment.
+
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 6, 2026, 3:10 PM MT
-- Quality hours: 35.36 used of 36, 0.64 left until review. The clock is running. This is the graphics review checkpoint, not a completion deadline.
+Quality clock of Desert Tomb Expedition, Dec 6, 2026, 3:37 PM MT
+- Quality hours: 35.80 used of 36, 0.20 left until review. The clock is running. This is the graphics review checkpoint, not a completion deadline.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 69.52 h.
-- Status 180 cutoff: 3:10:47 PM MT. Next status due by 3:40 PM MT.
-- This tick added 22.8 minutes. The earlier unmeasured gap remains excluded; no hours backfilled.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 69.96 h.
+- Status 181 cutoff: 3:37:17 PM MT. Next status due by 4:07 PM MT.
+- This tick added 26.5 minutes. The earlier unmeasured gap remains excluded; no hours backfilled.
 ```
 
 ## Phases
@@ -1195,7 +1200,6 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/gallery_bay1_blender_builder`: R73B surface candidate 3098f24e and matched views d50931f0 retained for the gallery-facing slab decision. Not installed. No repeat captures.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
 - `/root/ruling_audit_and_gate_builder`: Camp capture driver; verify actual ignition, both grips and drop before saving pictures. Do not retry on the unchanged machine.
-- `/root/walk_cue_rows_builder`: Sole ordinary desktop walk on e33bd2e0; last reported moving toward burial. Continue through return and escape, or report the obstruction by 4:24 PM MT. No restart or cue-row changes.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
 - `/root/treasury_unit_builder`: Treasury R20 audit complete; retain for review, do not repeat or reassign R20. The worker reports no R19-only change applies directly to main.
 - `/root/king2_mpfb_figure_builder`: R33 final ba15e64a retained for a matched key-room comparison on a suitable host. The test view dims the camp sun and sky; play does not. No rendered comparison or lighting change.
@@ -1205,7 +1209,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: R50 completed its front and side projections. Keep the candidate for a player-height comparison on a suitable machine; no visual acceptance.
 - `/root/king4_mpfb_figure_builder`: Retained for burial R20. Original and shorter mask-reveal timing await a matched film comparison on an eligible machine. Do not retry on the unchanged worker.
-- `/root/escape_unit_builder`: Confirmed sole owner of gallery-use repair and tests on a separate branch from e33bd2e0. Return by 5:09 PM MT; 20-minute reports. No browser walk, captures, lighting or rig changes.
+- `/root/escape_unit_builder`: Separate burial repair: oil, key, lid, lift, start escape once; preserve hand/drop and main’s drag guard. Gallery candidate b7f745f3 is not installed. Independent check: 52 passed, one timeout. No duplicate work.
 
 ## Rounds
 
@@ -1225,7 +1229,7 @@ none
 
 ## Last report block
 
-Status 180: `out/status/status.txt`. Gallery torch and hit inputs missing on the walked revision. Door and lowered-tail comparisons attached; neither installed. Private playable unchanged. Next cutoff by 3:40 PM MT.
+Status 181: `out/status/status.txt`. One desktop walk reached camp with the mask through a locked lid. Escape never started. WIP 3821–3824 show burial, bridge and return. No repair installed or deployed. Next cutoff by 4:07 PM MT.
 
 ## Push log
 
@@ -3687,6 +3691,31 @@ Status 180: `out/status/status.txt`. Gallery torch and hit inputs missing on the
   - 3:14 PM MT: compaction, the five-hundred-and-eighty-eighth; picture check passed, four lines, none failing. Earlier: update, 587 log/sync, fetch/tip, report and notes edits; sync submitted. Exits 0/0/0; 38,846 folded; 22,820/24,000.
 
   - 3:16 PM MT: compaction, the five-hundred-and-eighty-ninth; picture check passed, four lines, none failing. Earlier: 588 log/sync, fetch/tip, sync failure retrieved, archive/notes repaired, Key Room final received, controls/status checked. Exits 0/0/0; 38,811 folded; 22,785/24,000.
+
+  - 3:19 PM MT: compaction, the five-hundred-and-ninetieth; picture check passed, four lines, none failing. Earlier: update, R33/589 log, sync/fetch, stage checks, commit/merge/push/verify, Status 180 delivered, inventory and gallery repair report. Exits 0/0/0; 38,909 folded; 22,883/24,000.
+
+  - 3:21 PM MT: compaction, the five-hundred-and-ninety-first; picture check passed, four lines, none failing. Earlier: update, 590 log/sync, main fetch, candidate/parent and input inspection, isolated test run submitted, context inventory. Exits 0/0/0; 38,931 folded; 22,905/24,000.
+
+  - 3:33 PM MT (logged): compaction, the five-hundred-and-ninety-second; Part A recovered, fresh picture result UNKNOWN. Saved check belonged to 591. Earlier: update, 591 log/sync, main fetch, existing test and inspection polls, timeout and context inventory.
+
+  - 3:32 PM MT: compaction, the five-hundred-and-ninety-third; saved check passed, four lines, none failing; 22,946/24,000 bytes. Earlier: 592 reading recovery, walker heartbeat and context inventory. Shell responses were lost; saved output verified directly, without relying on the old reading.
+
+  - 3:24 PM MT, walker report: burial at tick 7910; oil and lock did not respond. E at three metres moved the mask into the main hand through the shut lid at tick 8075. Neither mask-lift nor escape flag changed.
+  - Walker reports returning past the undefeated scorpion, crossing all four blades using state-angle waits, then reaching the ramp at tick 11151 without setback. This is not an escape or by-eye timing proof. Stills and event evidence pending.
+  - Gallery candidate b7f745f3 directly follows the walked revision. Its nine added tests arrange state; they are not a playthrough. Independent log showed a failure marker without a final summary; do not report the builder’s 53/53 as independently verified.
+
+  - Independent gallery verification completed: 52/53 passed. Scorpion cooldown, defeat and persistence timed out at 120 seconds; runner also reported an onTaskUpdate timeout. No failed gameplay assertion shown; not a clean pass. No tests restarted.
+  - 3:33 PM MT: compaction, the five-hundred-and-ninety-fourth; picture check passed, four lines, none failing. Earlier: polls, saved reading, walk record and test summary recovered. Three shell exits zero; 38,793 folded; 22,767/24,000. Auxiliary log append failed: no space.
+
+  - 3:35 PM MT: compaction, the five-hundred-and-ninety-fifth; picture check passed, four lines, none failing. Prescribed reading first; exits 0/0/0; 38,793 folded bytes; 22,767/24,000. Auxiliary log append failed: no space.
+
+  - 3:36 PM MT: compaction, the five-hundred-and-ninety-sixth; picture check passed, four lines, none failing. Exits 0/0/0; 38,726 folded bytes; 22,700/24,000. Earlier: 595 logged, fetch, start check, walk mail and transfers begun. Auxiliary log append failed: no space.
+
+  - Walk checkpoint 616a05bd on agent/mirror-walk-proof-e33bd2e: camp at 3:30:26 PM MT, tick 13477. Zero setbacks; mask in hand, lid locked, oil unlit, all six sand levels zero. Browser and server stopped. No second walk.
+  - Status 181 cutoff 3:37:17 PM MT: one tick, 35.80/36 quality hours, 0.20 left before graphics review. Four unmarked walk stills verified. No render, installation, deployment, paid call or suite restart.
+  - 3:37 PM MT: compaction, the five-hundred-and-ninety-seventh; four picture checks passed. Exits 0/0/0; 38,713 folded bytes; 22,687/24,000. Reading followed the 596 edit, sync, fetch, polls, Status 181 tick and walk-picture checks. Auxiliary log full.
+
+  - 3:39 PM MT: compaction, the five-hundred-and-ninety-eighth; four picture checks passed, none blocked. Exits 0/0/0; 38,716 folded bytes; 22,690/24,000. The 597 entry, fetch and Status 181 draft preceded this reading. Auxiliary log full.
 
 ## From planning (Dec 1, 2026)
 
