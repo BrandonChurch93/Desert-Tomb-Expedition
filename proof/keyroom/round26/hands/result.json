@@ -1,0 +1,1467 @@
+{
+ "tag": "hands",
+ "post": "on",
+ "startTick": 19258,
+ "chromium": "159.0.8154.6",
+ "flags": [
+  "--use-angle=swiftshader",
+  "--use-gl=angle",
+  "--enable-unsafe-swiftshader",
+  "--ignore-gpu-blocklist",
+  "--force-color-profile=srgb",
+  "--force-device-scale-factor=1",
+  "--disable-gpu-vsync",
+  "--disable-background-timer-throttling",
+  "--disable-renderer-backgrounding",
+  "--disable-backgrounding-occluded-windows",
+  "--hide-scrollbars",
+  "--mute-audio"
+ ],
+ "fresh": {
+  "tick": 12,
+  "area": "1",
+  "walker": {
+   "x": 25.556,
+   "z": 55.011,
+   "yaw": 1.383871891315091,
+   "pitch": -0.1,
+   "eyeY": 0.44999999999999996
+  },
+  "clock": {
+   "stepped": false,
+   "tick": 12,
+   "tickHz": 60,
+   "maxCatchUp": 4
+  },
+  "tier": "rough",
+  "format": [
+   1360,
+   765
+  ],
+  "carriedTorchActive": false,
+  "mountedToolsInHands": false,
+  "handsMesh": {
+   "rootVisible": false,
+   "shown": false
+  },
+  "torchMesh": {
+   "visible": true,
+   "shown": true,
+   "parent": "hands-tools"
+  },
+  "handsFlameLight": {
+   "visible": false,
+   "shown": false,
+   "intensity": 0
+  },
+  "standInLight": null,
+  "inventory": {
+   "torch": "camp_crate",
+   "prybar": "camp_crate",
+   "disc": "camp_crate",
+   "brush": "rides_at",
+   "key": "pedestal",
+   "mask": "sarcophagus"
+  },
+  "escapeActive": false,
+  "post": {
+   "on": 1,
+   "gapTop": -1.5,
+   "a": [
+    -1.45,
+    -1.93,
+    -69.4,
+    0
+   ],
+   "b": [
+    0.8,
+    -1.68,
+    -67.4,
+    0
+   ],
+   "laid": []
+  },
+  "lightsOn": [
+   "camp_sunset_sun 2.600 @ 70.96,35.15,72.69",
+   "camp_open_sky 1.050 @ 0.00,1.00,0.00",
+   "camp_oil_lamp_light 0.936 @ 24.36,-0.20,52.15",
+   "ramp_daylight_opening 0.280 @ 0.00,2.35,-0.25",
+   "pillars_roof_hole_light 3.400 @ 0.00,4.85,-40.00",
+   "treasury_wall_sconce_light 9.266 @ 6.02,-1.72,-38.60"
+  ]
+ },
+ "freshFps": 0,
+ "take": {
+  "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+  "ticks": 3536,
+  "frames": 1769,
+  "preset": "escape.walk",
+  "seed": 1922
+ },
+ "snapInfo": {
+  "count": 3537,
+  "first": 18358,
+  "last": 21894,
+  "pick": 900,
+  "pickTick": 19258
+ },
+ "takeFrame": {
+  "index": 450,
+  "tick": 900,
+  "width": 1360,
+  "height": 765,
+  "tier": "rough"
+ },
+ "held": {
+  "tick": 19258,
+  "area": "9",
+  "walker": {
+   "x": -0.06801544224506517,
+   "z": -75.89467166123927,
+   "yaw": -3.1300547040723345,
+   "pitch": -0.1,
+   "eyeY": -1.85
+  },
+  "clock": {
+   "stepped": true,
+   "tick": 12,
+   "tickHz": 60,
+   "maxCatchUp": 4
+  },
+  "tier": "rough",
+  "format": [
+   1360,
+   765
+  ],
+  "carriedTorchActive": false,
+  "mountedToolsInHands": false,
+  "handsMesh": {
+   "rootVisible": false,
+   "shown": false
+  },
+  "torchMesh": {
+   "visible": false,
+   "shown": false,
+   "parent": "hands-tools"
+  },
+  "handsFlameLight": {
+   "visible": false,
+   "shown": false,
+   "intensity": 0
+  },
+  "standInLight": null,
+  "inventory": {
+   "torch": "other_hand lit",
+   "prybar": "rides_at",
+   "disc": "door_slab_embedded",
+   "brush": "rides_at",
+   "key": "sarcophagus",
+   "mask": "main_hand"
+  },
+  "escapeActive": true,
+  "post": {
+   "on": 1,
+   "gapTop": -1.5,
+   "a": [
+    -1.45,
+    -1.93,
+    -69.4,
+    1
+   ],
+   "b": [
+    0.8,
+    -1.68,
+    -67.4,
+    1
+   ],
+   "laid": []
+  },
+  "lightsOn": [
+   "camp_sunset_sun 2.600 @ 70.96,35.15,72.69",
+   "camp_open_sky 1.050 @ 0.00,1.00,0.00",
+   "camp_oil_lamp_light 0.953 @ 24.36,-0.20,52.15",
+   "pillars_roof_hole_light 0.420 @ 0.00,4.85,-40.00",
+   "trough_light_left_near 4.901 @ -2.55,-2.35,-34.50",
+   "trough_light_left_far 4.821 @ -2.15,-2.28,-51.60",
+   "trough_light_right_near 4.247 @ 2.55,-2.35,-34.00",
+   "trough_light_right_far 4.028 @ 2.15,-2.28,-51.60",
+   "treasury_wall_sconce_light 9.917 @ 6.02,-1.72,-38.60",
+   "bridge_light_oil_basin_near 2.802 @ -2.30,-3.05,-55.20",
+   "bridge_light_oil_gutter_left 2.404 @ -2.65,-3.45,-59.75",
+   "bridge_light_fire_bowl_left 11.637 @ -2.10,-2.85,-64.20",
+   "bridge_light_fire_bowl_right 10.808 @ 2.10,-2.85,-64.20",
+   "torch_far_wall_light 146.381 @ -1.45,-1.93,-69.40",
+   "torch_right_wall_light 71.838 @ 0.80,-1.68,-67.40",
+   "gallery_torch_light_left_2 2.861 @ -2.90,-1.00,-77.00",
+   "gallery_torch_light_left_4 3.027 @ -3.40,-1.00,-84.35",
+   "gallery_torch_light_left_6 3.137 @ -3.40,-1.00,-91.35",
+   "gallery_torch_light_left_8 3.053 @ -3.40,-1.00,-98.35",
+   "gallery_torch_light_right_3 3.144 @ 3.40,-1.00,-80.85",
+   "gallery_torch_light_right_5 3.240 @ 3.40,-1.00,-87.85",
+   "gallery_torch_light_right_7 2.941 @ 3.40,-1.00,-94.85",
+   "gallery_torch_light_right_9 2.751 @ 3.40,-1.00,-101.85",
+   "gallery_foreground_bounce_fill 2.600 @ 0.00,-0.20,-73.40",
+   "gallery_side_bounce_fill_left 5.000 @ -3.00,-1.40,-71.90",
+   "gallery_side_bounce_fill_right 1.500 @ 3.00,-1.40,-71.90",
+   "gallery_foot_amber_glow 2.400 @ 0.00,-2.70,-73.00",
+   "burial_fire_back_left 5.077 @ -1.55,-2.78,-112.00",
+   "burial_fire_back_right 4.905 @ 1.55,-2.78,-112.00",
+   "burial_fire_trough_left 3.404 @ -0.81,-2.86,-106.50",
+   "burial_fire_trough_right 3.358 @ 0.81,-2.86,-106.50",
+   "escape_canyon_daylight_rescue 2.432 @ 4.20,8.20,27.60",
+   "escape_night_moon 0.850 @ 3.20,13.00,14.00"
+  ]
+ },
+ "nudge": {
+  "on": 1,
+  "gapTop": -1.5,
+  "a": [
+   -1.45,
+   -1.93,
+   -69.4,
+   1
+  ],
+  "b": [
+   0.8,
+   -1.68,
+   -67.4,
+   1
+  ],
+  "laid": [
+   "escape_hero_doorway_frame / escape_hero_doorway_frame_pbr / MeshStandardMaterial"
+  ]
+ },
+ "liveFirst": {
+  "tick": 19274,
+  "area": "9",
+  "walker": {
+   "x": -0.06801544224506517,
+   "z": -75.89467166123927,
+   "yaw": -3.1300547040723345,
+   "pitch": -0.1,
+   "eyeY": -1.85
+  },
+  "clock": {
+   "stepped": false,
+   "tick": 28,
+   "tickHz": 60,
+   "maxCatchUp": 4
+  },
+  "tier": "rough",
+  "format": [
+   1360,
+   765
+  ],
+  "carriedTorchActive": false,
+  "mountedToolsInHands": false,
+  "handsMesh": {
+   "rootVisible": false,
+   "shown": false
+  },
+  "torchMesh": {
+   "visible": false,
+   "shown": false,
+   "parent": "hands-tools"
+  },
+  "handsFlameLight": {
+   "visible": false,
+   "shown": false,
+   "intensity": 0
+  },
+  "standInLight": null,
+  "inventory": {
+   "torch": "other_hand lit",
+   "prybar": "rides_at",
+   "disc": "door_slab_embedded",
+   "brush": "rides_at",
+   "key": "sarcophagus",
+   "mask": "main_hand"
+  },
+  "escapeActive": true,
+  "post": {
+   "on": 1,
+   "gapTop": -1.5,
+   "a": [
+    -1.45,
+    -1.93,
+    -69.4,
+    1
+   ],
+   "b": [
+    0.8,
+    -1.68,
+    -67.4,
+    1
+   ],
+   "laid": [
+    "escape_hero_doorway_frame / escape_hero_doorway_frame_pbr / MeshStandardMaterial"
+   ]
+  },
+  "lightsOn": [
+   "camp_sunset_sun 2.600 @ 70.96,35.15,72.69",
+   "camp_open_sky 1.050 @ 0.00,1.00,0.00",
+   "camp_oil_lamp_light 0.953 @ 24.36,-0.20,52.15",
+   "pillars_roof_hole_light 0.420 @ 0.00,4.85,-40.00",
+   "trough_light_left_near 4.901 @ -2.55,-2.35,-34.50",
+   "trough_light_left_far 4.821 @ -2.15,-2.28,-51.60",
+   "trough_light_right_near 4.247 @ 2.55,-2.35,-34.00",
+   "trough_light_right_far 4.028 @ 2.15,-2.28,-51.60",
+   "treasury_wall_sconce_light 9.917 @ 6.02,-1.72,-38.60",
+   "bridge_light_oil_basin_near 2.802 @ -2.30,-3.05,-55.20",
+   "bridge_light_oil_gutter_left 2.404 @ -2.65,-3.45,-59.75",
+   "bridge_light_fire_bowl_left 11.637 @ -2.10,-2.85,-64.20",
+   "bridge_light_fire_bowl_right 10.808 @ 2.10,-2.85,-64.20",
+   "torch_far_wall_light 146.381 @ -1.45,-1.93,-69.40",
+   "torch_right_wall_light 71.838 @ 0.80,-1.68,-67.40",
+   "gallery_torch_light_left_2 2.861 @ -2.90,-1.00,-77.00",
+   "gallery_torch_light_left_4 3.027 @ -3.40,-1.00,-84.35",
+   "gallery_torch_light_left_6 3.137 @ -3.40,-1.00,-91.35",
+   "gallery_torch_light_left_8 3.053 @ -3.40,-1.00,-98.35",
+   "gallery_torch_light_right_3 3.144 @ 3.40,-1.00,-80.85",
+   "gallery_torch_light_right_5 3.240 @ 3.40,-1.00,-87.85",
+   "gallery_torch_light_right_7 2.941 @ 3.40,-1.00,-94.85",
+   "gallery_torch_light_right_9 2.751 @ 3.40,-1.00,-101.85",
+   "gallery_foreground_bounce_fill 2.600 @ 0.00,-0.20,-73.40",
+   "gallery_side_bounce_fill_left 5.000 @ -3.00,-1.40,-71.90",
+   "gallery_side_bounce_fill_right 1.500 @ 3.00,-1.40,-71.90",
+   "gallery_foot_amber_glow 2.400 @ 0.00,-2.70,-73.00",
+   "burial_fire_back_left 5.077 @ -1.55,-2.78,-112.00",
+   "burial_fire_back_right 4.905 @ 1.55,-2.78,-112.00",
+   "burial_fire_trough_left 3.404 @ -0.81,-2.86,-106.50",
+   "burial_fire_trough_right 3.358 @ 0.81,-2.86,-106.50",
+   "escape_canyon_daylight_rescue 2.510 @ 4.20,8.20,27.60",
+   "escape_night_moon 0.850 @ 3.20,13.00,14.00"
+  ]
+ },
+ "hands": [
+  {
+   "name": "posts-flag-on/live-as-played",
+   "frame": 13,
+   "tick": 19310,
+   "z": -75.89467166123927,
+   "yaw": -3.1300547040723345,
+   "state": {
+    "carriedTorchActive": false,
+    "mounted": false,
+    "handsMesh": {
+     "rootVisible": false,
+     "shown": false
+    },
+    "torchMesh": {
+     "visible": false,
+     "shown": false,
+     "parent": "hands-tools"
+    },
+    "handsFlameLight": {
+     "visible": false,
+     "shown": false,
+     "intensity": 0
+    },
+    "standInLight": null
+   }
+  },
+  {
+   "name": "posts-flag-on/canned-mount-light-and-mesh",
+   "frame": 23,
+   "tick": 19350,
+   "z": -75.89467166123927,
+   "yaw": -3.1300547040723345,
+   "state": {
+    "carriedTorchActive": true,
+    "mounted": true,
+    "handsMesh": {
+     "rootVisible": true,
+     "shown": true
+    },
+    "torchMesh": {
+     "visible": true,
+     "shown": true,
+     "parent": "explorer_tool_mount_left"
+    },
+    "handsFlameLight": {
+     "visible": true,
+     "shown": true,
+     "intensity": 17.59709659866284
+    },
+    "standInLight": null
+   }
+  },
+  {
+   "name": "posts-flag-on/canned-mount-light-only-meshes-hidden-by-harness",
+   "frame": 33,
+   "tick": 19390,
+   "z": -75.89467166123927,
+   "yaw": -3.1300547040723345,
+   "state": {
+    "carriedTorchActive": true,
+    "mounted": true,
+    "handsMesh": {
+     "rootVisible": true,
+     "shown": true
+    },
+    "torchMesh": {
+     "visible": true,
+     "shown": true,
+     "parent": "explorer_tool_mount_left"
+    },
+    "handsFlameLight": {
+     "visible": true,
+     "shown": true,
+     "intensity": 17.15160692747063
+    },
+    "standInLight": null
+   }
+  },
+  {
+   "name": "posts-flag-on/canned-mount-mesh-only-light-zeroed-by-harness",
+   "frame": 43,
+   "tick": 19430,
+   "z": -75.89467166123927,
+   "yaw": -3.1300547040723345,
+   "state": {
+    "carriedTorchActive": true,
+    "mounted": true,
+    "handsMesh": {
+     "rootVisible": true,
+     "shown": true
+    },
+    "torchMesh": {
+     "visible": true,
+     "shown": true,
+     "parent": "explorer_tool_mount_left"
+    },
+    "handsFlameLight": {
+     "visible": true,
+     "shown": true,
+     "intensity": 0
+    },
+    "standInLight": null
+   }
+  },
+  {
+   "name": "posts-flag-on/after-unmount",
+   "frame": 53,
+   "tick": 19470,
+   "z": -75.89467166123927,
+   "yaw": -3.1300547040723345,
+   "state": {
+    "carriedTorchActive": true,
+    "mounted": false,
+    "handsMesh": {
+     "rootVisible": false,
+     "shown": false
+    },
+    "torchMesh": {
+     "visible": false,
+     "shown": false,
+     "parent": "hands-tools"
+    },
+    "handsFlameLight": {
+     "visible": false,
+     "shown": false,
+     "intensity": 0
+    },
+    "standInLight": null
+   }
+  },
+  {
+   "name": "posts-flag-off/live-as-played",
+   "frame": 66,
+   "tick": 19522,
+   "z": -75.89467166123927,
+   "yaw": -3.1300547040723345,
+   "state": {
+    "carriedTorchActive": true,
+    "mounted": false,
+    "handsMesh": {
+     "rootVisible": false,
+     "shown": false
+    },
+    "torchMesh": {
+     "visible": false,
+     "shown": false,
+     "parent": "hands-tools"
+    },
+    "handsFlameLight": {
+     "visible": false,
+     "shown": false,
+     "intensity": 0
+    },
+    "standInLight": null
+   }
+  },
+  {
+   "name": "posts-flag-off/canned-mount-light-and-mesh",
+   "frame": 76,
+   "tick": 19562,
+   "z": -75.89467166123927,
+   "yaw": -3.1300547040723345,
+   "state": {
+    "carriedTorchActive": true,
+    "mounted": true,
+    "handsMesh": {
+     "rootVisible": true,
+     "shown": true
+    },
+    "torchMesh": {
+     "visible": true,
+     "shown": true,
+     "parent": "explorer_tool_mount_left"
+    },
+    "handsFlameLight": {
+     "visible": true,
+     "shown": true,
+     "intensity": 15.705517960851017
+    },
+    "standInLight": null
+   }
+  }
+ ],
+ "liveEnd": {
+  "tick": 19574,
+  "area": "9",
+  "walker": {
+   "x": -0.06801544224506517,
+   "z": -75.89467166123927,
+   "yaw": -3.1300547040723345,
+   "pitch": -0.1,
+   "eyeY": -1.85
+  },
+  "clock": {
+   "stepped": false,
+   "tick": 328,
+   "tickHz": 60,
+   "maxCatchUp": 4
+  },
+  "tier": "rough",
+  "format": [
+   1360,
+   765
+  ],
+  "carriedTorchActive": true,
+  "mountedToolsInHands": false,
+  "handsMesh": {
+   "rootVisible": false,
+   "shown": false
+  },
+  "torchMesh": {
+   "visible": false,
+   "shown": false,
+   "parent": "hands-tools"
+  },
+  "handsFlameLight": {
+   "visible": false,
+   "shown": false,
+   "intensity": 0
+  },
+  "standInLight": null,
+  "inventory": {
+   "torch": "other_hand lit",
+   "prybar": "rides_at",
+   "disc": "door_slab_embedded",
+   "brush": "rides_at",
+   "key": "sarcophagus",
+   "mask": "main_hand"
+  },
+  "escapeActive": true,
+  "post": {
+   "on": 1,
+   "gapTop": -1.5,
+   "a": [
+    -1.45,
+    -1.93,
+    -69.4,
+    1
+   ],
+   "b": [
+    0.8,
+    -1.68,
+    -67.4,
+    1
+   ],
+   "laid": [
+    "escape_hero_doorway_frame / escape_hero_doorway_frame_pbr / MeshStandardMaterial"
+   ]
+  },
+  "lightsOn": [
+   "camp_sunset_sun 2.600 @ 70.96,35.15,72.69",
+   "camp_open_sky 1.050 @ 0.00,1.00,0.00",
+   "camp_oil_lamp_light 0.953 @ 24.36,-0.20,52.15",
+   "pillars_roof_hole_light 0.420 @ 0.00,4.85,-40.00",
+   "trough_light_left_near 4.901 @ -2.55,-2.35,-34.50",
+   "trough_light_left_far 4.821 @ -2.15,-2.28,-51.60",
+   "trough_light_right_near 4.247 @ 2.55,-2.35,-34.00",
+   "trough_light_right_far 4.028 @ 2.15,-2.28,-51.60",
+   "treasury_wall_sconce_light 9.917 @ 6.02,-1.72,-38.60",
+   "bridge_light_oil_basin_near 2.802 @ -2.30,-3.05,-55.20",
+   "bridge_light_oil_gutter_left 2.404 @ -2.65,-3.45,-59.75",
+   "bridge_light_fire_bowl_left 11.637 @ -2.10,-2.85,-64.20",
+   "bridge_light_fire_bowl_right 10.808 @ 2.10,-2.85,-64.20",
+   "torch_far_wall_light 146.381 @ -1.45,-1.93,-69.40",
+   "torch_right_wall_light 71.838 @ 0.80,-1.68,-67.40",
+   "gallery_torch_light_left_2 2.861 @ -2.90,-1.00,-77.00",
+   "gallery_torch_light_left_4 3.027 @ -3.40,-1.00,-84.35",
+   "gallery_torch_light_left_6 3.137 @ -3.40,-1.00,-91.35",
+   "gallery_torch_light_left_8 3.053 @ -3.40,-1.00,-98.35",
+   "gallery_torch_light_right_3 3.144 @ 3.40,-1.00,-80.85",
+   "gallery_torch_light_right_5 3.240 @ 3.40,-1.00,-87.85",
+   "gallery_torch_light_right_7 2.941 @ 3.40,-1.00,-94.85",
+   "gallery_torch_light_right_9 2.751 @ 3.40,-1.00,-101.85",
+   "gallery_foreground_bounce_fill 2.600 @ 0.00,-0.20,-73.40",
+   "gallery_side_bounce_fill_left 5.000 @ -3.00,-1.40,-71.90",
+   "gallery_side_bounce_fill_right 1.500 @ 3.00,-1.40,-71.90",
+   "gallery_foot_amber_glow 2.400 @ 0.00,-2.70,-73.00",
+   "burial_fire_back_left 5.077 @ -1.55,-2.78,-112.00",
+   "burial_fire_back_right 4.905 @ 1.55,-2.78,-112.00",
+   "burial_fire_trough_left 3.404 @ -0.81,-2.86,-106.50",
+   "burial_fire_trough_right 3.358 @ 0.81,-2.86,-106.50",
+   "escape_canyon_daylight_rescue 3.814 @ 4.20,8.20,27.60",
+   "escape_night_moon 0.850 @ 3.20,13.00,14.00"
+  ]
+ },
+ "marks": [
+  {
+   "what": "leg 1: W held, clock given back",
+   "n": 0,
+   "tick": 19258,
+   "x": -0.06801544224506517,
+   "z": -75.89467166123927,
+   "yaw": -3.1300547040723345
+  }
+ ],
+ "frames": [
+  [
+   0,
+   19258,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   91215
+  ],
+  [
+   1,
+   19262,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   101692
+  ],
+  [
+   2,
+   19266,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   107578
+  ],
+  [
+   3,
+   19270,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   113127
+  ],
+  [
+   4,
+   19274,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   118854
+  ],
+  [
+   5,
+   19278,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   124550
+  ],
+  [
+   6,
+   19282,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   130183
+  ],
+  [
+   7,
+   19286,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   135982
+  ],
+  [
+   8,
+   19290,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   141591
+  ],
+  [
+   9,
+   19294,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   147133
+  ],
+  [
+   10,
+   19298,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   152805
+  ],
+  [
+   11,
+   19302,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   158480
+  ],
+  [
+   12,
+   19306,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   164056
+  ],
+  [
+   13,
+   19310,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   169797
+  ],
+  [
+   14,
+   19314,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   175522
+  ],
+  [
+   15,
+   19318,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   181210
+  ],
+  [
+   16,
+   19322,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   206962
+  ],
+  [
+   17,
+   19326,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   218502
+  ],
+  [
+   18,
+   19330,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   224943
+  ],
+  [
+   19,
+   19334,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   231257
+  ],
+  [
+   20,
+   19338,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   237522
+  ],
+  [
+   21,
+   19342,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   243633
+  ],
+  [
+   22,
+   19346,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   249861
+  ],
+  [
+   23,
+   19350,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   256276
+  ],
+  [
+   24,
+   19354,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   262604
+  ],
+  [
+   25,
+   19358,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   268788
+  ],
+  [
+   26,
+   19362,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   274988
+  ],
+  [
+   27,
+   19366,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   280929
+  ],
+  [
+   28,
+   19370,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   286817
+  ],
+  [
+   29,
+   19374,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   292507
+  ],
+  [
+   30,
+   19378,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   298459
+  ],
+  [
+   31,
+   19382,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   304182
+  ],
+  [
+   32,
+   19386,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   309884
+  ],
+  [
+   33,
+   19390,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   315865
+  ],
+  [
+   34,
+   19394,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   321811
+  ],
+  [
+   35,
+   19398,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   327516
+  ],
+  [
+   36,
+   19402,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   333202
+  ],
+  [
+   37,
+   19406,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   339403
+  ],
+  [
+   38,
+   19410,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   345640
+  ],
+  [
+   39,
+   19414,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   351790
+  ],
+  [
+   40,
+   19418,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   358099
+  ],
+  [
+   41,
+   19422,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   364207
+  ],
+  [
+   42,
+   19426,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   370231
+  ],
+  [
+   43,
+   19430,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   376604
+  ],
+  [
+   44,
+   19434,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   382964
+  ],
+  [
+   45,
+   19438,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   389237
+  ],
+  [
+   46,
+   19442,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   395385
+  ],
+  [
+   47,
+   19446,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   401102
+  ],
+  [
+   48,
+   19450,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   406681
+  ],
+  [
+   49,
+   19454,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   412319
+  ],
+  [
+   50,
+   19458,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   418057
+  ],
+  [
+   51,
+   19462,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   423923
+  ],
+  [
+   52,
+   19466,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   430015
+  ],
+  [
+   53,
+   19470,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   436035
+  ],
+  [
+   54,
+   19474,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   441960
+  ],
+  [
+   55,
+   19478,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   448276
+  ],
+  [
+   56,
+   19482,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   454968
+  ],
+  [
+   57,
+   19486,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   461453
+  ],
+  [
+   58,
+   19490,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   468314
+  ],
+  [
+   59,
+   19494,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   474703
+  ],
+  [
+   60,
+   19498,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   480875
+  ],
+  [
+   61,
+   19502,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   487102
+  ],
+  [
+   62,
+   19506,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   493104
+  ],
+  [
+   63,
+   19510,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   499373
+  ],
+  [
+   64,
+   19514,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   505598
+  ],
+  [
+   65,
+   19518,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   511968
+  ],
+  [
+   66,
+   19522,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   518373
+  ],
+  [
+   67,
+   19526,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   524395
+  ],
+  [
+   68,
+   19530,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   530163
+  ],
+  [
+   69,
+   19534,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   535963
+  ],
+  [
+   70,
+   19538,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   542194
+  ],
+  [
+   71,
+   19542,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   548371
+  ],
+  [
+   72,
+   19546,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   554720
+  ],
+  [
+   73,
+   19550,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   560863
+  ],
+  [
+   74,
+   19554,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   567111
+  ],
+  [
+   75,
+   19558,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   573422
+  ],
+  [
+   76,
+   19562,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   579922
+  ],
+  [
+   77,
+   19566,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   586162
+  ],
+  [
+   78,
+   19570,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   592411
+  ],
+  [
+   79,
+   19574,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   598656
+  ],
+  [
+   80,
+   19578,
+   -0.068,
+   -75.8947,
+   -3.1301,
+   -0.1,
+   604388
+  ]
+ ],
+ "interacts": [],
+ "sameRedraw": null,
+ "afterMouseUp": {
+  "tick": 19586,
+  "area": "9",
+  "walker": {
+   "x": -0.06801544224506517,
+   "z": -75.89467166123927,
+   "yaw": -3.1300547040723345,
+   "pitch": -0.1,
+   "eyeY": -1.85
+  },
+  "clock": {
+   "stepped": false,
+   "tick": 340,
+   "tickHz": 60,
+   "maxCatchUp": 4
+  },
+  "tier": "rough",
+  "format": [
+   1360,
+   765
+  ],
+  "carriedTorchActive": true,
+  "mountedToolsInHands": false,
+  "handsMesh": {
+   "rootVisible": false,
+   "shown": false
+  },
+  "torchMesh": {
+   "visible": false,
+   "shown": false,
+   "parent": "hands-tools"
+  },
+  "handsFlameLight": {
+   "visible": false,
+   "shown": false,
+   "intensity": 0
+  },
+  "standInLight": null,
+  "inventory": {
+   "torch": "other_hand lit",
+   "prybar": "rides_at",
+   "disc": "door_slab_embedded",
+   "brush": "rides_at",
+   "key": "sarcophagus",
+   "mask": "main_hand"
+  },
+  "escapeActive": true,
+  "post": {
+   "on": 1,
+   "gapTop": -1.5,
+   "a": [
+    -1.45,
+    -1.93,
+    -69.4,
+    1
+   ],
+   "b": [
+    0.8,
+    -1.68,
+    -67.4,
+    1
+   ],
+   "laid": [
+    "escape_hero_doorway_frame / escape_hero_doorway_frame_pbr / MeshStandardMaterial"
+   ]
+  },
+  "lightsOn": [
+   "camp_sunset_sun 2.600 @ 70.96,35.15,72.69",
+   "camp_open_sky 1.050 @ 0.00,1.00,0.00",
+   "camp_oil_lamp_light 0.953 @ 24.36,-0.20,52.15",
+   "pillars_roof_hole_light 0.420 @ 0.00,4.85,-40.00",
+   "trough_light_left_near 4.901 @ -2.55,-2.35,-34.50",
+   "trough_light_left_far 4.821 @ -2.15,-2.28,-51.60",
+   "trough_light_right_near 4.247 @ 2.55,-2.35,-34.00",
+   "trough_light_right_far 4.028 @ 2.15,-2.28,-51.60",
+   "treasury_wall_sconce_light 9.917 @ 6.02,-1.72,-38.60",
+   "bridge_light_oil_basin_near 2.802 @ -2.30,-3.05,-55.20",
+   "bridge_light_oil_gutter_left 2.404 @ -2.65,-3.45,-59.75",
+   "bridge_light_fire_bowl_left 11.637 @ -2.10,-2.85,-64.20",
+   "bridge_light_fire_bowl_right 10.808 @ 2.10,-2.85,-64.20",
+   "torch_far_wall_light 146.381 @ -1.45,-1.93,-69.40",
+   "torch_right_wall_light 71.838 @ 0.80,-1.68,-67.40",
+   "gallery_torch_light_left_2 2.861 @ -2.90,-1.00,-77.00",
+   "gallery_torch_light_left_4 3.027 @ -3.40,-1.00,-84.35",
+   "gallery_torch_light_left_6 3.137 @ -3.40,-1.00,-91.35",
+   "gallery_torch_light_left_8 3.053 @ -3.40,-1.00,-98.35",
+   "gallery_torch_light_right_3 3.144 @ 3.40,-1.00,-80.85",
+   "gallery_torch_light_right_5 3.240 @ 3.40,-1.00,-87.85",
+   "gallery_torch_light_right_7 2.941 @ 3.40,-1.00,-94.85",
+   "gallery_torch_light_right_9 2.751 @ 3.40,-1.00,-101.85",
+   "gallery_foreground_bounce_fill 2.600 @ 0.00,-0.20,-73.40",
+   "gallery_side_bounce_fill_left 5.000 @ -3.00,-1.40,-71.90",
+   "gallery_side_bounce_fill_right 1.500 @ 3.00,-1.40,-71.90",
+   "gallery_foot_amber_glow 2.400 @ 0.00,-2.70,-73.00",
+   "burial_fire_back_left 5.077 @ -1.55,-2.78,-112.00",
+   "burial_fire_back_right 4.905 @ 1.55,-2.78,-112.00",
+   "burial_fire_trough_left 3.404 @ -0.81,-2.86,-106.50",
+   "burial_fire_trough_right 3.358 @ 0.81,-2.86,-106.50",
+   "escape_canyon_daylight_rescue 3.861 @ 4.20,8.20,27.60",
+   "escape_night_moon 0.850 @ 3.20,13.00,14.00"
+  ]
+ }
+}
