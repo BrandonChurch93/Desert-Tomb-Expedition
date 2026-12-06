@@ -1,0 +1,24 @@
+r24m ret_far walker x -0.035 z -72.992: 7480 lines; posts first on 441 lines, behind a see-through thing on 536 (escape_dust_sheets,escape_dust_sheets+escape_dust_sheets)
+   orig         post at -x: L 70.5 (+0.0) rgb 219 162 68 n 495 ; post at +x: L 57.6 (+0.0) rgb 203 117 31 n 482 ; whole frame L mean 54.7, pixels moved 0.0 %
+   off_krfar    post at -x: L 70.5 (+0.0) rgb 219 162 68 n 495 ; post at +x: L 55.6 (-1.9) rgb 197 112 30 n 482 ; whole frame L mean 53.5, pixels moved 35.8 %
+   off_krright  post at -x: L 70.2 (-0.3) rgb 218 161 68 n 495 ; post at +x: L 57.4 (-0.1) rgb 202 117 31 n 482 ; whole frame L mean 53.7, pixels moved 18.5 %
+   off_carried  post at -x: L 63.6 (-6.9) rgb 198 144 65 n 495 ; post at +x: L 42.1 (-15.4) rgb 153 80 26 n 482 ; whole frame L mean 48.9, pixels moved 65.1 %
+   off_gallery  post at -x: L 69.3 (-1.2) rgb 216 159 66 n 495 ; post at +x: L 53.6 (-4.0) rgb 194 104 24 n 482 ; whole frame L mean 53.0, pixels moved 36.0 %
+   off_bridge   post at -x: L 69.0 (-1.5) rgb 217 157 62 n 495 ; post at +x: L 54.7 (-2.9) rgb 198 107 23 n 482 ; whole frame L mean 51.9, pixels moved 51.1 %
+   off_escape   post at -x: L 69.7 (-0.8) rgb 218 159 61 n 495 ; post at +x: L 57.6 (+0.0) rgb 203 117 31 n 482 ; whole frame L mean 54.0, pixels moved 31.3 %
+   off_camp     post at -x: L 50.9 (-19.6) rgb 187 96 26 n 495 ; post at +x: L 53.4 (-4.2) rgb 196 102 21 n 482 ; whole frame L mean 44.4, pixels moved 81.2 %
+   hide_dust    post at -x: L 70.5 (+0.0) rgb 219 162 68 n 495 ; post at +x: L 57.6 (+0.0) rgb 203 117 31 n 482 ; whole frame L mean 53.6, pixels moved 24.0 %
+   only_none    post at -x: L 0.0 (-70.5) rgb 0 0 0 n 495 ; post at +x: L 0.0 (-57.6) rgb 0 0 0 n 482 ; whole frame L mean 10.8, pixels moved 91.1 %
+   only_krfar   post at -x: L 0.0 (-70.5) rgb 0 0 0 n 495 ; post at +x: L 10.3 (-47.2) rgb 59 11 0 n 482 ; whole frame L mean 16.7, pixels moved 91.0 %
+   only_krright post at -x: L 2.2 (-68.3) rgb 23 3 0 n 495 ; post at +x: L 0.4 (-57.2) rgb 3 1 0 n 482 ; whole frame L mean 14.9, pixels moved 91.1 %
+   only_carried post at -x: L 40.0 (-30.5) rgb 163 62 3 n 495 ; post at +x: L 41.1 (-16.4) rgb 167 64 3 n 482 ; whole frame L mean 27.1, pixels moved 88.2 %
+   only_gallery post at -x: L 10.5 (-60.0) rgb 55 16 2 n 495 ; post at +x: L 17.6 (-40.0) rgb 76 29 6 n 482 ; whole frame L mean 17.6, pixels moved 88.3 %
+   only_bridge  post at -x: L 11.1 (-59.4) rgb 47 24 7 n 495 ; post at +x: L 11.3 (-46.3) rgb 48 24 7 n 482 ; whole frame L mean 21.3, pixels moved 90.7 %
+   only_escape  post at -x: L 3.4 (-67.1) rgb 14 12 8 n 495 ; post at +x: L 0.0 (-57.6) rgb 0 0 0 n 482 ; whole frame L mean 14.5, pixels moved 91.1 %
+   only_campsun post at -x: L 51.8 (-18.7) rgb 169 111 40 n 495 ; post at +x: L 0.0 (-57.6) rgb 0 0 0 n 482 ; whole frame L mean 24.5, pixels moved 91.0 %
+   only_campsky post at -x: L 17.4 (-53.1) rgb 66 35 9 n 495 ; post at +x: L 16.5 (-41.1) rgb 64 33 9 n 482 ; whole frame L mean 29.1, pixels moved 90.1 %
+   only_rest    post at -x: L 0.0 (-70.5) rgb 0 0 0 n 495 ; post at +x: L 0.0 (-57.6) rgb 0 0 0 n 482 ; whole frame L mean 10.8, pixels moved 91.1 %
+r24m ret_thr walker x -0.007 z -70.565: 7480 lines; posts first on 0 lines, behind a see-through thing on 0 ()
+   posts not in view
+r24m ret_back walker x 0.000 z -69.480 (set camera turned back): 1870 lines; posts first on 0 lines, behind a see-through thing on 0 ()
+   posts not in view
