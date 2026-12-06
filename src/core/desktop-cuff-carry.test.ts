@@ -117,12 +117,14 @@ describe('Minimal desktop carry and folded forearm sleeve continuation (R15)', (
     expect(right.continuation.visible).toBe(false);
     expect(toolMeshes.get('torch')?.parent).toBe(left.toolMount);
 
-    // Pick up prybar (both hands held)
+    // Pick up prybar (both hands held) and verify calibrated grip seats match mountToolsInHands
     inventory.prybar.location = 'main_hand';
     engine.syncDesktopHeldHands();
     expect(left.continuation.visible).toBe(true);
     expect(right.continuation.visible).toBe(true);
     expect(toolMeshes.get('prybar')?.parent).toBe(right.toolMount);
+    expect(toolMeshes.get('torch')?.position.y).toBeCloseTo(-0.08, 5);
+    expect(toolMeshes.get('prybar')?.position.y).toBeCloseTo(-0.06, 5);
 
     // Drop prybar -> unmounts to toolsGroup and hides right continuation
     inventory.prybar.location = 'ground';
