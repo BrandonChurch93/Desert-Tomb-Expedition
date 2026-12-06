@@ -1,11 +1,12 @@
-// King 1's baked light and the model it was baked on (round 39).
+// King 1's baked light and the model it was baked on (rounds 39 and 40).
 //
 // The first bay asks for `sheets.json` at its own address first. A sheets file that is there, but was baked
-// on a different model, lays its light on the wrong surface. These tests run the real loader with its
-// network calls answered from made-up files held in memory; no picture is decoded and nothing is drawn.
+// on a different model, lays its light on the wrong surface. These tests run the real loader, and the real
+// GLTFLoader with its own file request, with every network call answered from made-up files held in memory;
+// no picture is decoded and nothing is drawn. Round 40: the model is asked for once, and the bytes its
+// parser is handed are the ones that tell which sheets belong to it.
 import { createHash } from 'node:crypto';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BAY1_BASE_URL, KING1_MULTI_SHEETS_BASE_URL, loadGalleryBay1 } from './loader';
 
@@ -13,8 +14,27 @@ const B = BAY1_BASE_URL;
 const A = KING1_MULTI_SHEETS_BASE_URL;
 const sha = (b: Uint8Array | string): string => createHash('sha256').update(b).digest('hex');
 
-const MODEL = Buffer.from('the model this bay loads');
-const OTHER_MODEL = Buffer.from('a different model');
+/** A whole, small binary glTF file: one triangle whose second corner lies at `x`. */
+function glb(x: number): Buffer {
+  const bin = Buffer.from(new Float32Array([0, 0, 0, x, 0, 0, 0, 1, 0]).buffer);
+  const doc = {
+    asset: { version: '2.0' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
+    accessors: [{ bufferView: 0, componentType: 5126, count: 3, type: 'VEC3', min: [0, 0, 0], max: [x, 1, 0] }],
+    bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: bin.length }], buffers: [{ byteLength: bin.length }],
+  };
+  let json = JSON.stringify(doc);
+  json += ' '.repeat((4 - (json.length % 4)) % 4);
+  const head = Buffer.alloc(20);
+  head.writeUInt32LE(0x46546c67, 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(28 + json.length + bin.length, 8);
+  head.writeUInt32LE(json.length, 12); head.writeUInt32LE(0x4e4f534a, 16);
+  const binHead = Buffer.alloc(8);
+  binHead.writeUInt32LE(bin.length, 0); binHead.writeUInt32LE(0x004e4942, 4);
+  return Buffer.concat([head, Buffer.from(json), binHead, bin]);
+}
+const MODEL = glb(1);
+const OTHER_MODEL = glb(2);
+const MODEL_URL = `${BAY1_BASE_URL}/king_left1.glb`;
 const FIRES = ['left2', 'left3', 'left4', 'right2', 'right3'];
 const sheetList = FIRES.map((n, i) => ({ file: `fires_${n}_king1.png`, fireId: n, torchIndex: [0, 1, 2, 8, 9][i]!, range: 1 + i }));
 const NOTES = { group: 'fires', fireId: 'left_2', fireIndex: 0, target: 'king_left1', encoding: 'rgbm_pow4', power: 4, range: 8.5, lightColor: [1, 0.6, 0.27] };
@@ -54,15 +74,17 @@ function site(extra: Record<string, File>): void {
 }
 
 /** Runs the real loader and reads back which light maps it handed to the renderer. */
-async function taken(): Promise<{ maps: string[]; summed: boolean; asked: string[] }> {
+async function taken(): Promise<{ maps: string[]; summed: boolean; asked: string[]; range: number; triangleX: number }> {
   asked = [];
   let flush: ((renderer: unknown) => void) | null = null;
-  let gold: { uniforms: { uGalleryLight: { value: THREE.Texture } } } | null = null;
+  let gold: { uniforms: { uGalleryLight: { value: THREE.Texture }; uGalleryRange: { value: number } } } | null = null;
   const envCapture = {
     registerFlush: (f: (renderer: unknown) => void) => { flush = f; },
     registerGoldTarget: (t: typeof gold) => { gold = t; },
   };
   const loaded = await loadGalleryBay1({ seed: 1, envCapture: envCapture as never });
+  // Whatever the road, a run of the loader that ends well has asked for the model once and no more.
+  expect(asked.filter((u) => u === MODEL_URL).length).toBe(1);
   loaded.setLitTorches(new Array(16).fill(true), 0);
   const layers: string[] = [];
   const renderer = {
@@ -77,9 +99,13 @@ async function taken(): Promise<{ maps: string[]; summed: boolean; asked: string
   };
   if (flush) (flush as (renderer: unknown) => void)(renderer);
   const one = gold!.uniforms.uGalleryLight.value.userData?.url as string | undefined;
+  const range = gold!.uniforms.uGalleryRange.value;
+  const triangleX = loaded.meshes[0]!.geometry.getAttribute('position').getX(1);
   loaded.dispose();
-  return { maps: one ? [one] : layers, summed: !one, asked: asked.slice() };
+  return { maps: one ? [one] : layers, summed: !one, asked: asked.slice(), range, triangleX };
 }
+/** How often the model was asked for, by any road. */
+const modelAsked = (list: string[] = asked): number => list.filter((u) => u === MODEL_URL).length;
 
 const bayFive = FIRES.map((n) => `${B}/fires_${n}_king1.png`);
 const architectureFive = FIRES.map((n) => `${A}/fires_${n}_king1.png`);
@@ -90,8 +116,11 @@ const furtherAsked = (r: { asked: string[] }, base: string): number =>
 
 describe('Gallery Bay Left 1: King 1\'s light sheets and the model they were baked on', () => {
   beforeEach(() => {
+    // three's FileLoader wraps its address in a Request; node refuses one without a host, so a plain holder stands in.
+    vi.stubGlobal('Request', class { constructor(readonly url: string) {} });
+    vi.stubGlobal('ProgressEvent', class { constructor(readonly type: string) {} });
     vi.stubGlobal('fetch', async (input: unknown) => {
-      const url = String(input);
+      const url = typeof input === 'string' ? input : (input as { url: string }).url;
       asked.push(url);
       const a = answer(url);
       if (a.fails) throw new TypeError('fetch failed');
@@ -105,14 +134,6 @@ describe('Gallery Bay Left 1: King 1\'s light sheets and the model they were bak
       void Promise.resolve().then(() => (a.ok ? onLoad?.(t) : onError?.(new Error(`HTTP ${a.status}`))));
       return t;
     } as never);
-    vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockImplementation(async (url: string) => {
-      asked.push(url);
-      const scene = new THREE.Group();
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
-      scene.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial()));
-      return { scene } as never;
-    });
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -126,6 +147,41 @@ describe('Gallery Bay Left 1: King 1\'s light sheets and the model they were bak
     expect(r.summed).toBe(false);
     expect(r.maps).toEqual(bayOne);
     expect(furtherAsked(r, B)).toBe(0);
+    expect(modelAsked(r.asked)).toBe(1);
+    expect(r.triangleX).toBe(1);
+  });
+
+  // ---- round 40: one request for the model, and what happens when it fails ---------------------------------
+  it('asks for the model once when the sheets match it, and takes the five from the bytes its parser was handed', async () => {
+    site({ [`${B}/sheets.json`]: { body: JSON.stringify(bayPaper(MODEL)) } });
+    const r = await taken();
+    expect(r.maps).toEqual(bayFive);
+    expect(modelAsked(r.asked)).toBe(1);
+    expect(r.triangleX).toBe(1);
+  });
+
+  it('throws, as before, when the model does not arrive: one request, and nothing is handed on', async () => {
+    for (const broken of [{ status: 404 }, 'no answer'] as File[]) {
+      site({ [`${B}/sheets.json`]: { body: JSON.stringify(bayPaper(MODEL)) }, [MODEL_URL]: broken });
+      await expect(taken()).rejects.toBeDefined();
+      expect(modelAsked()).toBe(1);
+    }
+  });
+
+  it('keeps the first one-light fallback: no sheets file anywhere, one sheet, its range from the notes file', async () => {
+    site({});
+    const r = await taken();
+    expect(r.summed).toBe(false);
+    expect(r.maps).toEqual(bayOne);
+    expect(r.range).toBe(NOTES.range);
+    expect(r.asked).toContain(`${A}/sheets.json`);
+    expect(modelAsked(r.asked)).toBe(1);
+  });
+
+  it('asks for nothing more when the notes file is missing: it throws before the model is asked for', async () => {
+    site({ [`${B}/fires_left2_king1.json`]: { status: 404 } });
+    await expect(taken()).rejects.toThrow(/lightmap metadata/);
+    expect(asked).toEqual([`${B}/fires_left2_king1.json`]);
   });
 
   // ---- what must stay as it was ---------------------------------------------------------------------------

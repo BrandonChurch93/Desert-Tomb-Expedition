@@ -101,15 +101,13 @@ function loadTexture(
 }
 
 /**
- * sha256 (lower-case hex) of the bytes at `url`, or null when it cannot be told here: the request fails,
- * or this context has no Web Crypto (a page that is not served securely).
+ * sha256 (lower-case hex) of `bytes`, or null when it cannot be told here: this context has no Web Crypto
+ * (a page that is not served securely).
  */
-async function sha256OfUrl(url: string): Promise<string | null> {
+async function sha256OfBytes(bytes: ArrayBuffer): Promise<string | null> {
   try {
     if (!globalThis.crypto?.subtle) return null;
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const hash = await globalThis.crypto.subtle.digest('SHA-256', await res.arrayBuffer());
+    const hash = await globalThis.crypto.subtle.digest('SHA-256', bytes);
     return Array.from(new Uint8Array(hash), (v) => v.toString(16).padStart(2, '0')).join('');
   } catch {
     return null;
@@ -148,9 +146,25 @@ export async function loadGalleryBay1(
   let multiSheets: Array<{ torchIndex: number; range: number; tex: THREE.Texture }> | null = null;
   let multiLampColor: readonly [number, number, number] = [1.0, 0.6, 0.27];
   // Identity: a sheets file that states the sha256 of the model it was baked on is taken only for that model.
-  // The digest of the model this bay loads is worked out once, and only if a sheets file states one.
+  // King 1's model is asked for once, here. GLTFLoader hands its parser the whole file as it arrived, so the
+  // digest is taken from those same bytes; no second request is made to verify it.
   const king1GlbUrl = BAY1_PARTS[0]!.glb.replace(BAY1_BASE_URL, baseUrl);
-  let king1ModelSha256: Promise<string | null> | null = null;
+  let tellKing1Sha256: (sha256: Promise<string | null> | null) => void = () => undefined;
+  const king1ModelSha256 = new Promise<string | null>((resolve) => {
+    tellKing1Sha256 = resolve;
+  });
+  const king1GltfLoader = new GLTFLoader();
+  const parseKing1 = king1GltfLoader.parse.bind(king1GltfLoader);
+  king1GltfLoader.parse = (data, path, onLoad, onError) => {
+    tellKing1Sha256(typeof data === 'string' ? null : sha256OfBytes(data));
+    parseKing1(data, path, onLoad, onError);
+  };
+  const king1Gltf = king1GltfLoader.loadAsync(king1GlbUrl);
+  // No bytes reached the parser (the request failed): the digest is not told. The failure is thrown below, as before.
+  king1Gltf.then(
+    () => tellKing1Sha256(null),
+    () => tellKing1Sha256(null),
+  );
   for (const [sheetsBase, requireCommit] of [
     [baseUrl, false] as const,
     [KING1_MULTI_SHEETS_BASE_URL, true] as const,
@@ -169,7 +183,6 @@ export async function loadGalleryBay1(
           !requireCommit || (typeof sheetsDoc.model === 'string' && sheetsDoc.model.includes(KING1_MODEL_COMMIT));
         let sameModel = true;
         if (modelMatches && typeof sheetsDoc.modelSha256 === 'string') {
-          king1ModelSha256 ??= sha256OfUrl(king1GlbUrl);
           const loadedSha256 = await king1ModelSha256;
           // Not told (null): taken as before. Told and different: these maps lie on another model's surface.
           sameModel = loadedSha256 === null || loadedSha256 === sheetsDoc.modelSha256.toLowerCase();
@@ -302,7 +315,7 @@ export async function loadGalleryBay1(
     const ormUrl = part.orm.replace(BAY1_BASE_URL, baseUrl);
 
     const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
-      gltfLoader.loadAsync(glbUrl),
+      glbUrl === king1GlbUrl ? king1Gltf : gltfLoader.loadAsync(glbUrl),
       loadTexture(texLoader, albUrl, THREE.SRGBColorSpace, false),
       loadTexture(texLoader, norUrl, THREE.NoColorSpace, false),
       loadTexture(texLoader, ormUrl, THREE.NoColorSpace, false),

@@ -1,0 +1,149 @@
+
+ RUN  v3.2.4 <tree>
+
+ × src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > refuses the maps of a sheets file at the bay's own address that was baked on a different model 128ms
+   → expected 2 to be 1 // Object.is equality
+ × src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > asks for the model once when the sheets match it, and takes the five from the bytes its parser was handed 56ms
+   → expected 2 to be 1 // Object.is equality
+ × src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > throws, as before, when the model does not arrive: one request, and nothing is handed on 6ms
+   → expected 2 to be 1 // Object.is equality
+ ✓ src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > keeps the first one-light fallback: no sheets file anywhere, one sheet, its range from the notes file 8ms
+ ✓ src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > asks for nothing more when the notes file is missing: it throws before the model is asked for 2ms
+ × src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > takes the bay's five sheets when its sheets file names the model the bay loads 12ms
+   → expected 2 to be 1 // Object.is equality
+ ✓ src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > takes a sheets file that states no model digest, as before 7ms
+ ✓ src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > takes the sheets file as before when the model's digest cannot be told 6ms
+ ✓ src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > with no sheets file of its own, refuses the architecture folder's file for another commit and lights from one sheet 6ms
+ × src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > with no sheets file of its own, takes the architecture folder's sheets for the commit the loader names 8ms
+   → expected 2 to be 1 // Object.is equality
+ × src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > lights from one sheet when the bay's sheets file is missing, unanswered, not JSON, or one of its pictures is missing 13ms
+   → expected 2 to be 1 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > refuses the maps of a sheets file at the bay's own address that was baked on a different model
+AssertionError: expected 2 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+ ❯ taken src/world/gallery/bay1/loaderIdentity.test.ts:87:55
+     85|   const loaded = await loadGalleryBay1({ seed: 1, envCapture: envCaptu…
+     86|   // Whatever the road, a run of the loader that ends well has asked f…
+     87|   expect(asked.filter((u) => u === MODEL_URL).length).toBe(1);
+       |                                                       ^
+     88|   loaded.setLitTorches(new Array(16).fill(true), 0);
+     89|   const layers: string[] = [];
+ ❯ src/world/gallery/bay1/loaderIdentity.test.ts:146:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > asks for the model once when the sheets match it, and takes the five from the bytes its parser was handed
+AssertionError: expected 2 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+ ❯ taken src/world/gallery/bay1/loaderIdentity.test.ts:87:55
+     85|   const loaded = await loadGalleryBay1({ seed: 1, envCapture: envCaptu…
+     86|   // Whatever the road, a run of the loader that ends well has asked f…
+     87|   expect(asked.filter((u) => u === MODEL_URL).length).toBe(1);
+       |                                                       ^
+     88|   loaded.setLitTorches(new Array(16).fill(true), 0);
+     89|   const layers: string[] = [];
+ ❯ src/world/gallery/bay1/loaderIdentity.test.ts:157:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > throws, as before, when the model does not arrive: one request, and nothing is handed on
+AssertionError: expected 2 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+ ❯ src/world/gallery/bay1/loaderIdentity.test.ts:167:28
+    165|       site({ [`${B}/sheets.json`]: { body: JSON.stringify(bayPaper(MOD…
+    166|       await expect(taken()).rejects.toBeDefined();
+    167|       expect(modelAsked()).toBe(1);
+       |                            ^
+    168|     }
+    169|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > takes the bay's five sheets when its sheets file names the model the bay loads
+AssertionError: expected 2 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+ ❯ taken src/world/gallery/bay1/loaderIdentity.test.ts:87:55
+     85|   const loaded = await loadGalleryBay1({ seed: 1, envCapture: envCaptu…
+     86|   // Whatever the road, a run of the loader that ends well has asked f…
+     87|   expect(asked.filter((u) => u === MODEL_URL).length).toBe(1);
+       |                                                       ^
+     88|   loaded.setLitTorches(new Array(16).fill(true), 0);
+     89|   const layers: string[] = [];
+ ❯ src/world/gallery/bay1/loaderIdentity.test.ts:190:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > with no sheets file of its own, takes the architecture folder's sheets for the commit the loader names
+AssertionError: expected 2 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+ ❯ taken src/world/gallery/bay1/loaderIdentity.test.ts:87:55
+     85|   const loaded = await loadGalleryBay1({ seed: 1, envCapture: envCaptu…
+     86|   // Whatever the road, a run of the loader that ends well has asked f…
+     87|   expect(asked.filter((u) => u === MODEL_URL).length).toBe(1);
+       |                                                       ^
+     88|   loaded.setLitTorches(new Array(16).fill(true), 0);
+     89|   const layers: string[] = [];
+ ❯ src/world/gallery/bay1/loaderIdentity.test.ts:218:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > lights from one sheet when the bay's sheets file is missing, unanswered, not JSON, or one of its pictures is missing
+AssertionError: expected 2 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+ ❯ taken src/world/gallery/bay1/loaderIdentity.test.ts:87:55
+     85|   const loaded = await loadGalleryBay1({ seed: 1, envCapture: envCaptu…
+     86|   // Whatever the road, a run of the loader that ends well has asked f…
+     87|   expect(asked.filter((u) => u === MODEL_URL).length).toBe(1);
+       |                                                       ^
+     88|   loaded.setLitTorches(new Array(16).fill(true), 0);
+     89|   const layers: string[] = [];
+ ❯ src/world/gallery/bay1/loaderIdentity.test.ts:229:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 5 passed (11)
+   Start at  20:30:06
+   Duration  1.00s (transform 288ms, setup 0ms, collect 388ms, tests 260ms, environment 0ms, prepare 78ms)
+
+exit 1
