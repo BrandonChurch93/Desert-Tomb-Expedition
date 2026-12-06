@@ -1,0 +1,10 @@
+Round 37A escape controls repeated on main 6081cefe (a second fresh build and page), rough 640x360: main against main
+escape.s12: size 640 x 360 differ 0 of 230400 max 0 >=8: 0
+escape.s13a: size 640 x 360 differ 0 of 230400 max 0 >=8: 0
+escape.walk f0141: size 640 x 360 differ 0 of 230400 max 0 >=8: 0
+escape.walk f0177: size 640 x 360 differ 0 of 230400 max 0 >=8: 0
+escape.walk f0213: size 640 x 360 differ 0 of 230400 max 0 >=8: 0
+escape.walk f0249: size 640 x 360 differ 0 of 230400 max 0 >=8: 0
+A third commit a2bc406b against main:
+escape.s12: size 640 x 360 differ 0 of 230400 max 0 >=8: 0
+escape.s13a: size 640 x 360 differ 0 of 230400 max 0 >=8: 0
