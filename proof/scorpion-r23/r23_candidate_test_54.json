@@ -1,0 +1,70 @@
+{
+  "project": "Desert Tomb Expedition",
+  "madeAtMountainTime": "Dec 5, 2026, 10:57:04 PM MST",
+  "commit": "7075ca036bb2a2d220e7041c41e873f7dcf71488",
+  "branch": "agent/scorpion-runtime-r23",
+  "workingTreeClean": true,
+  "codeHash": "1efd4933d96a43a678ba2ba48e5e0054d018238f444fca9ff5fb2b05c0097eb1",
+  "machine": {
+    "hostname": "space-sandbox",
+    "platform": "linux",
+    "arch": "x64",
+    "release": "6.1.155",
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+    "memGb": 7.8,
+    "node": "v20.20.2"
+  },
+  "what": "npm run still",
+  "commandLine": "npm run still -- --view scorpion.test --tier film --size 2720x1530 --name r23_candidate_test_54",
+  "view": "scorpion.test",
+  "tier": "film",
+  "samples": 16,
+  "seed": 1922,
+  "preset": "heavy-test",
+  "format": {
+    "width": 2720,
+    "height": 1530
+  },
+  "diagnostic": null,
+  "file": "out/work/stills/r23_candidate_test_54.png",
+  "bytes": 4313084,
+  "fileSha256": "2ab009e4d2f9f26035a4aaadac118110d73bb512d915f70a0f9e405a9448c14b",
+  "pixelsSha256": "9ba5bf3540f2413d51576016f8b1bde7e4b11d3678110a500f3f873279af2683",
+  "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+  "pagePixelsSha256": "9ba5bf3540f2413d51576016f8b1bde7e4b11d3678110a500f3f873279af2683",
+  "drawSeconds": 268.65,
+  "loadSeconds": 7.83,
+  "browser": {
+    "executablePath": "/home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+    "revision": "1255",
+    "kind": "chromium headless shell",
+    "version": "Google Chrome for Testing 159.0.8154.6",
+    "browserVersion": "159.0.8154.6",
+    "flags": [
+      "--use-angle=swiftshader",
+      "--use-gl=angle",
+      "--enable-unsafe-swiftshader",
+      "--ignore-gpu-blocklist",
+      "--force-color-profile=srgb",
+      "--force-device-scale-factor=1",
+      "--disable-gpu-vsync",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      "--hide-scrollbars",
+      "--mute-audio"
+    ]
+  },
+  "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "extensionsUsed": [
+    "EXT_color_buffer_float"
+  ],
+  "disk": {
+    "freeGb": 0.8,
+    "wantGb": 10,
+    "short": true,
+    "line": "free disk: 0.8 GB; work.freeDiskGb asks 10 GB -- SHORT"
+  },
+  "standins": "every part: the heavy test scene is plain test pieces"
+}

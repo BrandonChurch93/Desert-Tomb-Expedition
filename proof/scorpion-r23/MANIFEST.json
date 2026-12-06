@@ -1,0 +1,75 @@
+{
+  "round": 23,
+  "baseline_commit": "778e1d02",
+  "candidate_branch": "agent/scorpion-runtime-r23",
+  "candidate_commit": "7075ca03",
+  "source_branch": "agent/scorpion-look",
+  "source_commit": "737bda22",
+  "files": [
+    {
+      "path": "proof/scorpion-r23/lead_clearance_result.json",
+      "bytes": 983,
+      "sha256": "49315f29c90cc6591d038602b9763785e68cfa95fc476640bbcb0c2be521f8f0"
+    },
+    {
+      "path": "proof/scorpion-r23/r23_baseline_main_fit_52.json",
+      "bytes": 2468,
+      "sha256": "c2712b60c9e44d9387f4585789f8548cfeb69810844a40ef5cc353fa5458be64"
+    },
+    {
+      "path": "proof/scorpion-r23/r23_baseline_main_fit_52.png",
+      "bytes": 5280037,
+      "sha256": "dee3b11a82b0861c12b9407c13aa309cee756903fd2cedf8c4fda91e9ca3c496"
+    },
+    {
+      "path": "proof/scorpion-r23/r23_baseline_vs_candidate_fit_52.png",
+      "bytes": 1992967,
+      "sha256": "fc1c633470d9c5535bc796065701f53b1a096bcb7a5545baf53e5800ff4675b5"
+    },
+    {
+      "path": "proof/scorpion-r23/r23_candidate_fit_52.json",
+      "bytes": 2483,
+      "sha256": "bb3402625385559464845f8c660981aef6322cccbf7e89317a232bb45505b121"
+    },
+    {
+      "path": "proof/scorpion-r23/r23_candidate_fit_52.png",
+      "bytes": 5230959,
+      "sha256": "d61934e36a29f0b94fb4ed342621af694a67dd6da26da23e90138dd97c0b45b0"
+    },
+    {
+      "path": "proof/scorpion-r23/r23_candidate_test_54.json",
+      "bytes": 2487,
+      "sha256": "1098dc85a99946d30c93d79e854215db1c0cf989a9d4aae4bc13cb9a5a588746"
+    },
+    {
+      "path": "proof/scorpion-r23/r23_candidate_test_54.png",
+      "bytes": 4313084,
+      "sha256": "2ab009e4d2f9f26035a4aaadac118110d73bb512d915f70a0f9e405a9448c14b"
+    },
+    {
+      "path": "proof/scorpion-r23/r23_s09_vs_candidate_fit_52.png",
+      "bytes": 3282726,
+      "sha256": "281198abef36adee5f1754d360c231d8b0e4773bf9c6b82915549f9b6d5eb66a"
+    },
+    {
+      "path": "proof/scorpion-r23/r23_tg_vs_candidate_test_54.png",
+      "bytes": 2994750,
+      "sha256": "a51734afe472cbbbce2d38c60324f0edf9299963f0917cda372209a097cd7df4"
+    },
+    {
+      "path": "proof/scorpion-r23/r23_th_vs_candidate_fit_52.png",
+      "bytes": 2963588,
+      "sha256": "d392c4408f23df4ab340f11542a3259d4911457a402174f4a5beaa62c6a9b82a"
+    },
+    {
+      "path": "proof/scorpion-r23/triangle_audit.json",
+      "bytes": 3325,
+      "sha256": "26faf432072ab4d71cbbb8ae055af3dc3ffea9550162655715fbd8618be747ed"
+    },
+    {
+      "path": "proof/scorpion-r23/triangle_audit_r22_prefixed.json",
+      "bytes": 15076,
+      "sha256": "43eda6c0ef375a65b06659fe741ae9d540420f35cb17bd5d2e011aa6e40af707"
+    }
+  ]
+}

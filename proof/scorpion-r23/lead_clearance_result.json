@@ -1,0 +1,44 @@
+{
+  "seed": 1922,
+  "meshes": 34,
+  "layoutBoxes": 32,
+  "scope": "Transformed GLB triangles versus all 16 gallery plinth and 16 statue collision boxes. No test of floor, pillars, torch bowls or rendered shadows.",
+  "phases": [
+    {
+      "phase": "approach",
+      "ticks": 240,
+      "overlappingBoundsTested": 556,
+      "intersections": {}
+    },
+    {
+      "phase": "hiss",
+      "ticks": 90,
+      "overlappingBoundsTested": 1013,
+      "intersections": {}
+    },
+    {
+      "phase": "tail lift",
+      "ticks": 90,
+      "overlappingBoundsTested": 672,
+      "intersections": {}
+    },
+    {
+      "phase": "overhead strike",
+      "ticks": 60,
+      "overlappingBoundsTested": 434,
+      "intersections": {}
+    },
+    {
+      "phase": "sweep strike",
+      "ticks": 60,
+      "overlappingBoundsTested": 413,
+      "intersections": {}
+    },
+    {
+      "phase": "back away",
+      "ticks": 90,
+      "overlappingBoundsTested": 341,
+      "intersections": {}
+    }
+  ]
+}

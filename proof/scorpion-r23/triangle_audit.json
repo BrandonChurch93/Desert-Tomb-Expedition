@@ -1,0 +1,125 @@
+[
+  {
+    "phase": "emerge_240",
+    "ticksChecked": 240,
+    "broadLayoutHits": 3,
+    "realLayoutTriHits": 0,
+    "broadStatueGlbHits": 10,
+    "realStatueGlbTriHits": 0,
+    "earliestBroadLayout": {
+      "tick": 66,
+      "part": "scorpion_claw_palm_mesh_L",
+      "target": "Gold king, right 8: king 8 on the right (design not determined)"
+    },
+    "earliestRealLayoutTri": null,
+    "earliestBroadStatueGlb": {
+      "tick": 65,
+      "part": "scorpion_claw_palm_mesh_L",
+      "target": "king3_right8"
+    },
+    "earliestRealStatueGlbTri": null,
+    "affectedPartsLayoutTri": {},
+    "affectedPartsStatueGlbTri": {}
+  },
+  {
+    "phase": "hiss_60",
+    "ticksChecked": 60,
+    "broadLayoutHits": 0,
+    "realLayoutTriHits": 0,
+    "broadStatueGlbHits": 40,
+    "realStatueGlbTriHits": 0,
+    "earliestBroadLayout": null,
+    "earliestRealLayoutTri": null,
+    "earliestBroadStatueGlb": {
+      "tick": 20,
+      "part": "scorpion_claw_palm_mesh_L",
+      "target": "king3_left7"
+    },
+    "earliestRealStatueGlbTri": null,
+    "affectedPartsLayoutTri": {},
+    "affectedPartsStatueGlbTri": {}
+  },
+  {
+    "phase": "tail_lift_60",
+    "ticksChecked": 60,
+    "broadLayoutHits": 0,
+    "realLayoutTriHits": 0,
+    "broadStatueGlbHits": 40,
+    "realStatueGlbTriHits": 0,
+    "earliestBroadLayout": null,
+    "earliestRealLayoutTri": null,
+    "earliestBroadStatueGlb": {
+      "tick": 0,
+      "part": "scorpion_claw_palm_mesh_L",
+      "target": "king3_left7"
+    },
+    "earliestRealStatueGlbTri": null,
+    "affectedPartsLayoutTri": {},
+    "affectedPartsStatueGlbTri": {}
+  },
+  {
+    "phase": "strike0_60",
+    "ticksChecked": 60,
+    "broadLayoutHits": 0,
+    "realLayoutTriHits": 0,
+    "broadStatueGlbHits": 2,
+    "realStatueGlbTriHits": 0,
+    "earliestBroadLayout": null,
+    "earliestRealLayoutTri": null,
+    "earliestBroadStatueGlb": {
+      "tick": 0,
+      "part": "scorpion_claw_palm_mesh_L",
+      "target": "king3_left7"
+    },
+    "earliestRealStatueGlbTri": null,
+    "affectedPartsLayoutTri": {},
+    "affectedPartsStatueGlbTri": {}
+  },
+  {
+    "phase": "strike1_60",
+    "ticksChecked": 60,
+    "broadLayoutHits": 0,
+    "re
+Saved out/work/scorpion_r23/triangle_audit.json
+,
+    "realStatueGlbTriHits": 0,
+    "earliestBroadLayout": null,
+    "earliestRealLayoutTri": null,
+    "earliestBroadStatueGlb": {
+      "tick": 4,
+      "part": "scorpion_claw_palm_mesh_L",
+      "target": "king3_left7"
+    },
+    "earliestRealStatueGlbTri": null,
+    "affectedPartsLayoutTri": {},
+    "affectedPartsStatueGlbTri": {}
+  },
+  {
+    "phase": "back_away_180",
+    "ticksChecked": 180,
+    "broadLayoutHits": 0,
+    "realLayoutTriHits": 0,
+    "broadStatueGlbHits": 0,
+    "realStatueGlbTriHits": 0,
+    "earliestBroadLayout": null,
+    "earliestRealLayoutTri": null,
+    "earliestBroadStatueGlb": null,
+    "earliestRealStatueGlbTri": null,
+    "affectedPartsLayoutTri": {},
+    "affectedPartsStatueGlbTri": {}
+  },
+  {
+    "phase": "fall_120",
+    "ticksChecked": 120,
+    "broadLayoutHits": 0,
+    "realLayoutTriHits": 0,
+    "broadStatueGlbHits": 0,
+    "realStatueGlbTriHits": 0,
+    "earliestBroadLayout": null,
+    "earliestRealLayoutTri": null,
+    "earliestBroadStatueGlb": null,
+    "earliestRealStatueGlbTri": null,
+    "affectedPartsLayoutTri": {},
+    "affectedPartsStatueGlbTri": {}
+  }
+]
