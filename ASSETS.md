@@ -413,3 +413,9 @@ Status 163, Work in Progress 2277, full-frame from left: approved `LOOK`, unchan
 ## Pillar hall doorway and independently rotating mirrors
 
 The doorway uses stepped, UV-mapped stone piers and a cornice around the existing moving gilt leaves. The existing far lights follow the flame positions of the two bowls. The four head sizes share one instanced face and one instanced bezel. Geometry, render recipes, omissions and isolated measurements: `reports/pillars/door-pockets-and-mirror-heads.md`. Ported from `agent/pillars-r7` at `bb66725b` and `3ebf2db2`; no reflected-bronze finish or new texture. Before/after proof strips place unchanged same-camera renders side by side, without annotation. Approved reference files are untouched.
+
+## Gallery reflection diagnostic pictures
+
+Status 167, Work in Progress 2915–2923: these are lossless views of renderer pixels, not new artwork or a visual grade. The original `*.rgba` members and their records remain unaltered in `proof/keyroom/round22/diag/{diag-runs-r22,late-r22}.tar.gz` at `a865b832d5d416316b86a940d5c30046e801d44e`. The ordinary runs are 128 × 72; the two late runs are 1280 × 720.
+
+To reproduce a view, take the member bytes in order, confirm their SHA-256 against the companion `record.json`, and require exactly width × height × 4 bytes. Open as unsigned 8-bit RGBA with Pillow `Image.frombytes("RGBA", (width, height), raw)`, then save as PNG with `compress_level=4`. No flip, resizing, color change, overlay, or extra processing. Reopen the PNG and compare its RGBA bytes with the original member. Identical readbacks share a picture; differing ones are kept, including both large runs.
