@@ -1,0 +1,6 @@
+Round 39A, fixed LOOK eye, rough, clock fed, 30 frames at 6 a second (t/lag.py): the layer alone (trial less the layer-hidden build = A) and, for scale, A's and the 38A drift's dust alone (less the build with all dust hidden).
+D3-bdbd8bf8 less nolayer: px by 8+ median 816; changed over a lag, px by 8+ (by 4+): 0.17 s: 22 (53); 0.50 s: 36 (99); 1.00 s: 54 (213); 2.00 s: 110 (416); 4.00 s: 199 (654)
+D5-6d723abb less nolayer: px by 8+ median 2172; changed over a lag, px by 8+ (by 4+): 0.17 s: 20 (283); 0.50 s: 403 (1226); 1.00 s: 873 (2413); 2.00 s: 1628 (3977); 4.00 s: 2756 (5595)
+nolayer less hid: px by 8+ median 3454; changed over a lag, px by 8+ (by 4+): 0.17 s: 86 (226); 0.50 s: 199 (456); 1.00 s: 282 (990); 2.00 s: 683 (1959); 4.00 s: 1476 (3030)
+drift-bed1355a less hid: px by 8+ median 1310; changed over a lag, px by 8+ (by 4+): 0.17 s: 52 (138); 0.50 s: 166 (661); 1.00 s: 451 (1119); 2.00 s: 707 (1348); 4.00 s: 563 (1138)
+(nolayer = A 0465229b; D3 = first shape bdbd8bf8; D5 = second shape 6d723abb. Sparks alone, first shape less sparks hidden: 2,976 px change frame to frame.)
