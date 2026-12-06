@@ -1,0 +1,296 @@
+{
+  "label": "D_r63b",
+  "loadMs": 21264.3,
+  "startState": {
+    "mode": "live",
+    "tier": "rough",
+    "clockStepped": false,
+    "format": {
+      "width": 1280,
+      "height": 720,
+      "fps": 30
+    },
+    "roomCullingEnabled": true,
+    "walker": {
+      "x": 0,
+      "z": -68.8,
+      "yaw": 0,
+      "areaId": "6"
+    }
+  },
+  "walkWallMs": 328581.8,
+  "totalFrames": 218,
+  "distanceWalkedM": 16.03,
+  "ticksStepped": 856,
+  "overall": {
+    "rafDeltaMs": {
+      "n": 217,
+      "min": 5.5,
+      "median": 1682.4,
+      "p95": 1822.8,
+      "mean": 1503.9,
+      "max": 5634
+    },
+    "drawLiveMs": {
+      "n": 218,
+      "min": 2.3,
+      "median": 4.1,
+      "p95": 10.1,
+      "mean": 58.04,
+      "max": 4026.3
+    },
+    "triangles": {
+      "n": 218,
+      "min": 146328,
+      "median": 554866,
+      "p95": 650913,
+      "mean": 450336.83,
+      "max": 653953
+    },
+    "calls": {
+      "n": 218,
+      "min": 42,
+      "median": 131,
+      "p95": 151,
+      "mean": 127.12,
+      "max": 154
+    }
+  },
+  "legs": {
+    "leg1_keyroom_to_gallery": {
+      "frames": 37,
+      "rafDeltaMs": {
+        "n": 36,
+        "min": 5.5,
+        "median": 1701.9,
+        "p95": 5356.3,
+        "mean": 1729.88,
+        "max": 5634
+      },
+      "drawLiveMs": {
+        "n": 37,
+        "min": 3.7,
+        "median": 5.2,
+        "p95": 3680.1,
+        "mean": 213.87,
+        "max": 4026.3
+      },
+      "triangles": {
+        "n": 37,
+        "min": 554101,
+        "median": 632205,
+        "p95": 651423,
+        "mean": 606368.19,
+        "max": 651423
+      },
+      "calls": {
+        "n": 37,
+        "min": 133,
+        "median": 149,
+        "p95": 153,
+        "mean": 145.22,
+        "max": 154
+      },
+      "startPose": {
+        "x": 0,
+        "z": -68.887,
+        "yaw": 0,
+        "areaId": "6"
+      },
+      "endPose": {
+        "x": 0,
+        "z": -71.833,
+        "yaw": 0,
+        "areaId": "7"
+      }
+    },
+    "leg2_pass_left1_base": {
+      "frames": 47,
+      "rafDeltaMs": {
+        "n": 47,
+        "min": 1630.3,
+        "median": 1725.9,
+        "p95": 1789,
+        "mean": 1720.2,
+        "max": 1803.2
+      },
+      "drawLiveMs": {
+        "n": 47,
+        "min": 3.6,
+        "median": 4.3,
+        "p95": 8.1,
+        "mean": 5.01,
+        "max": 8.4
+      },
+      "triangles": {
+        "n": 47,
+        "min": 516026,
+        "median": 558490,
+        "p95": 629165,
+        "mean": 569047.26,
+        "max": 629165
+      },
+      "calls": {
+        "n": 47,
+        "min": 130,
+        "median": 132,
+        "p95": 134,
+        "mean": 132.32,
+        "max": 134
+      },
+      "startPose": {
+        "x": -0.061,
+        "z": -71.895,
+        "yaw": 0,
+        "areaId": "7"
+      },
+      "endPose": {
+        "x": -1.042,
+        "z": -75.475,
+        "yaw": 0,
+        "areaId": "7"
+      }
+    },
+    "leg3_pass_right1_base": {
+      "frames": 49,
+      "rafDeltaMs": {
+        "n": 49,
+        "min": 1665,
+        "median": 1737.3,
+        "p95": 1848.8,
+        "mean": 1747.82,
+        "max": 1901.6
+      },
+      "drawLiveMs": {
+        "n": 49,
+        "min": 3.2,
+        "median": 3.8,
+        "p95": 5.6,
+        "mean": 4.3,
+        "max": 13.3
+      },
+      "triangles": {
+        "n": 49,
+        "min": 506666,
+        "median": 558490,
+        "p95": 653761,
+        "mean": 581594.55,
+        "max": 653953
+      },
+      "calls": {
+        "n": 49,
+        "min": 128,
+        "median": 130,
+        "p95": 131,
+        "mean": 129.67,
+        "max": 131
+      },
+      "startPose": {
+        "x": -0.981,
+        "z": -75.536,
+        "yaw": 0,
+        "areaId": "7"
+      },
+      "endPose": {
+        "x": 0.123,
+        "z": -78.478,
+        "yaw": 0,
+        "areaId": "7"
+      }
+    },
+    "leg4_turn_to_doorway": {
+      "frames": 30,
+      "rafDeltaMs": {
+        "n": 30,
+        "min": 25.7,
+        "median": 1277.2,
+        "p95": 2526,
+        "mean": 1246.99,
+        "max": 3383.2
+      },
+      "drawLiveMs": {
+        "n": 30,
+        "min": 2.3,
+        "median": 3.3,
+        "p95": 1301.6,
+        "mean": 135.26,
+        "max": 2531.8
+      },
+      "triangles": {
+        "n": 30,
+        "min": 203605,
+        "median": 268875,
+        "p95": 608257,
+        "mean": 321405.87,
+        "max": 647097
+      },
+      "calls": {
+        "n": 30,
+        "min": 42,
+        "median": 70,
+        "p95": 137,
+        "mean": 83.83,
+        "max": 137
+      },
+      "startPose": {
+        "x": 0.123,
+        "z": -78.478,
+        "yaw": -0.1047,
+        "areaId": "7"
+      },
+      "endPose": {
+        "x": 0.123,
+        "z": -78.478,
+        "yaw": -3.0369,
+        "areaId": "7"
+      }
+    },
+    "leg5_lookback_walk": {
+      "frames": 55,
+      "rafDeltaMs": {
+        "n": 55,
+        "min": 919,
+        "median": 1078.5,
+        "p95": 1288.5,
+        "mean": 1093.96,
+        "max": 1359.1
+      },
+      "drawLiveMs": {
+        "n": 55,
+        "min": 3.5,
+        "median": 4.1,
+        "p95": 6.3,
+        "mean": 4.27,
+        "max": 8
+      },
+      "triangles": {
+        "n": 55,
+        "min": 146328,
+        "median": 149448,
+        "p95": 261446,
+        "mean": 197314.11,
+        "max": 261448
+      },
+      "calls": {
+        "n": 55,
+        "min": 127,
+        "median": 131,
+        "p95": 135,
+        "mean": 131.85,
+        "max": 136
+      },
+      "startPose": {
+        "x": 0.132,
+        "z": -78.392,
+        "yaw": -3.0369,
+        "areaId": "7"
+      },
+      "endPose": {
+        "x": 0.621,
+        "z": -73.737,
+        "yaw": -3.0369,
+        "areaId": "7"
+      }
+    }
+  }
+}

@@ -1,0 +1,3622 @@
+{
+  "label": "D_r63b",
+  "poses": [
+    {
+      "poseId": "01_keyroom_approach",
+      "pose": {
+        "id": "01_keyroom_approach",
+        "x": 0,
+        "z": -68.2,
+        "yaw": 0,
+        "pitch": -0.04
+      },
+      "rendererInfo": {
+        "triangles": 556725,
+        "calls": 155
+      },
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "keyroom"
+        ],
+        "visible": [
+          "ramp",
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "byUnit": {
+        "ramp": {
+          "triangles": 96,
+          "meshes": 1
+        },
+        "pillars": {
+          "triangles": 14648,
+          "meshes": 8
+        },
+        "bridge": {
+          "triangles": 5296,
+          "meshes": 4
+        },
+        "keyroom": {
+          "triangles": 19288,
+          "meshes": 10
+        },
+        "bridge_keyroom": {
+          "triangles": 752,
+          "meshes": 3
+        },
+        "gallery": {
+          "triangles": 433792,
+          "meshes": 105
+        },
+        "scorpion": {
+          "triangles": 15996,
+          "meshes": 34
+        },
+        "burial": {
+          "triangles": 45382,
+          "meshes": 21
+        },
+        "hands": {
+          "triangles": 876,
+          "meshes": 2
+        },
+        "props": {
+          "triangles": 9284,
+          "meshes": 4
+        },
+        "corridors": {
+          "triangles": 1380,
+          "meshes": 1
+        }
+      },
+      "topMeshes": [
+        {
+          "unit": "gallery",
+          "name": "king7",
+          "parent": "gallery_built_king7",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 108906,
+          "minDistM": 7.43,
+          "centerZ": -75.4,
+          "boxMin": [
+            3.22,
+            -2.8,
+            -75.91
+          ],
+          "boxMax": [
+            4.13,
+            0.7,
+            -74.89
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_pillar",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 54720,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "king6",
+          "parent": "gallery_built_king6",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 48200,
+          "minDistM": 10.72,
+          "centerZ": -78.9,
+          "boxMin": [
+            -4.06,
+            -2.8,
+            -79.43
+          ],
+          "boxMax": [
+            -3.39,
+            0.7,
+            -78.37
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king_right2",
+          "parent": "gallery_built_king2",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 42464,
+          "minDistM": 10.59,
+          "centerZ": -78.92,
+          "boxMin": [
+            3.19,
+            -2.8,
+            -79.54
+          ],
+          "boxMax": [
+            4.24,
+            0.71,
+            -78.3
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king_left1_1",
+          "parent": "king_left1",
+          "grandparent": "bay1_king_left1",
+          "triangles": 37248,
+          "minDistM": 7.53,
+          "centerZ": -75.4,
+          "boxMin": [
+            -4.11,
+            -2.8,
+            -75.86
+          ],
+          "boxMax": [
+            -3.36,
+            0.7,
+            -74.94
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 18674,
+          "minDistM": 12.9,
+          "centerZ": -81.97,
+          "boxMin": [
+            -3.66,
+            -2.98,
+            -82.95
+          ],
+          "boxMax": [
+            -1.64,
+            0.83,
+            -81
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_mask",
+          "parent": "burial_hero_gold_mask_loaded",
+          "grandparent": "burial_hero_gold_mask",
+          "triangles": 18338,
+          "minDistM": 42.77,
+          "centerZ": -111.19,
+          "boxMin": [
+            -0.18,
+            -2.61,
+            -111.41
+          ],
+          "boxMax": [
+            0.18,
+            -2.34,
+            -110.97
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_beam",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 17416,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_king3_rubble",
+          "parent": "gallery_in_work_kings",
+          "grandparent": "area_7_gallery",
+          "triangles": 11120,
+          "minDistM": 11.95,
+          "centerZ": -81.68,
+          "boxMin": [
+            -3.59,
+            -3.75,
+            -83.28
+          ],
+          "boxMax": [
+            -0.96,
+            -2.69,
+            -80.08
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_mummy",
+          "parent": "burial_mummy_loaded",
+          "grandparent": "area_8_burial",
+          "triangles": 10410,
+          "minDistM": 41.31,
+          "centerZ": -110.45,
+          "boxMin": [
+            -0.31,
+            -2.86,
+            -111.38
+          ],
+          "boxMax": [
+            0.31,
+            -2.3,
+            -109.51
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king8",
+          "parent": "gallery_built_king8",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 9965,
+          "minDistM": 14.11,
+          "centerZ": -82.4,
+          "boxMin": [
+            3.39,
+            -2.8,
+            -82.9
+          ],
+          "boxMax": [
+            4.12,
+            0.7,
+            -81.9
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_torch",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 9344,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_sand_mound",
+          "parent": "gallery_ceiling_opening",
+          "grandparent": "gallery_architecture",
+          "triangles": 7680,
+          "minDistM": 13.95,
+          "centerZ": -84.51,
+          "boxMin": [
+            -1.96,
+            -3.49,
+            -86.91
+          ],
+          "boxMax": [
+            2.78,
+            -2.85,
+            -82.11
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_treasure_piles",
+          "parent": "burial_treasure_piles_loaded",
+          "grandparent": "area_8_burial",
+          "triangles": 7324,
+          "minDistM": 41.34,
+          "centerZ": -110.31,
+          "boxMin": [
+            -2.97,
+            -3.54,
+            -111.08
+          ],
+          "boxMax": [
+            3,
+            -2.59,
+            -109.54
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king_right2",
+          "parent": "gallery_built_king2_right6",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6950,
+          "minDistM": 24.31,
+          "centerZ": -92.92,
+          "boxMin": [
+            3.19,
+            -2.79,
+            -93.53
+          ],
+          "boxMax": [
+            4.23,
+            0.71,
+            -92.3
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_bronze_spikes",
+          "parent": "keyroom_spiked_ceiling",
+          "grandparent": "area_6_keyroom",
+          "triangles": 6300,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3_left7",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6001,
+          "minDistM": 27.75,
+          "centerZ": -96.41,
+          "boxMin": [
+            -4.19,
+            -2.8,
+            -97.06
+          ],
+          "boxMax": [
+            -3.21,
+            0.7,
+            -95.76
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3_right8",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6001,
+          "minDistM": 31.21,
+          "centerZ": -99.89,
+          "boxMin": [
+            3.21,
+            -2.8,
+            -100.54
+          ],
+          "boxMax": [
+            4.19,
+            0.7,
+            -99.24
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_sand_mound_core",
+          "parent": "gallery_ceiling_opening",
+          "grandparent": "gallery_architecture",
+          "triangles": 5184,
+          "minDistM": 15.35,
+          "centerZ": -84.83,
+          "boxMin": [
+            -1.19,
+            -3.52,
+            -86.16
+          ],
+          "boxMax": [
+            1.44,
+            -2.86,
+            -83.51
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king7",
+          "parent": "gallery_built_king7_right5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 5054,
+          "minDistM": 20.95,
+          "centerZ": -89.4,
+          "boxMin": [
+            3.23,
+            -2.8,
+            -89.91
+          ],
+          "boxMax": [
+            4.12,
+            0.7,
+            -88.9
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king4",
+          "parent": "gallery_built_king4",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 4424,
+          "minDistM": 17.54,
+          "centerZ": -85.9,
+          "boxMin": [
+            -4.09,
+            -2.8,
+            -86.38
+          ],
+          "boxMax": [
+            -3.32,
+            0.7,
+            -85.42
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king4",
+          "parent": "gallery_built_king4_left8",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 4424,
+          "minDistM": 31.4,
+          "centerZ": -99.9,
+          "boxMin": [
+            -4.09,
+            -2.8,
+            -100.38
+          ],
+          "boxMax": [
+            -3.32,
+            0.7,
+            -99.42
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_chains_iron",
+          "parent": "area_6_keyroom",
+          "grandparent": "desert-tomb-blockout",
+          "triangles": 4396,
+          "minDistM": 0,
+          "centerZ": -68.11,
+          "boxMin": [
+            -2.89,
+            -3.47,
+            -69.7
+          ],
+          "boxMax": [
+            0.79,
+            -0.04,
+            -66.53
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king5",
+          "parent": "gallery_built_king5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 3954,
+          "minDistM": 17.53,
+          "centerZ": -85.9,
+          "boxMin": [
+            3.47,
+            -2.8,
+            -86.42
+          ],
+          "boxMax": [
+            4.17,
+            0.7,
+            -85.38
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king5",
+          "parent": "gallery_built_king5_left6",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 3954,
+          "minDistM": 24.43,
+          "centerZ": -92.9,
+          "boxMin": [
+            -4.17,
+            -2.8,
+            -93.42
+          ],
+          "boxMax": [
+            -3.47,
+            0.7,
+            -92.38
+          ]
+        }
+      ]
+    },
+    {
+      "poseId": "02_gallery_entry",
+      "pose": {
+        "id": "02_gallery_entry",
+        "x": 0,
+        "z": -72,
+        "yaw": 0,
+        "pitch": -0.04
+      },
+      "rendererInfo": {
+        "triangles": 622885,
+        "calls": 133
+      },
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "gallery"
+        ],
+        "visible": [
+          "ramp",
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "byUnit": {
+        "ramp": {
+          "triangles": 96,
+          "meshes": 1
+        },
+        "pillars": {
+          "triangles": 14648,
+          "meshes": 8
+        },
+        "bridge": {
+          "triangles": 5296,
+          "meshes": 4
+        },
+        "keyroom": {
+          "triangles": 14636,
+          "meshes": 4
+        },
+        "gallery": {
+          "triangles": 370520,
+          "meshes": 98
+        },
+        "scorpion": {
+          "triangles": 15996,
+          "meshes": 34
+        },
+        "burial": {
+          "triangles": 45382,
+          "meshes": 21
+        },
+        "hands": {
+          "triangles": 368,
+          "meshes": 1
+        },
+        "props": {
+          "triangles": 9284,
+          "meshes": 4
+        },
+        "corridors": {
+          "triangles": 1380,
+          "meshes": 1
+        }
+      },
+      "topMeshes": [
+        {
+          "unit": "gallery",
+          "name": "king8",
+          "parent": "gallery_built_king8",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 57592,
+          "minDistM": 10.46,
+          "centerZ": -82.4,
+          "boxMin": [
+            3.38,
+            -2.8,
+            -82.9
+          ],
+          "boxMax": [
+            4.12,
+            0.7,
+            -81.9
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_pillar",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 48640,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "king6",
+          "parent": "gallery_built_king6",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 48200,
+          "minDistM": 7.22,
+          "centerZ": -78.9,
+          "boxMin": [
+            -4.06,
+            -2.8,
+            -79.43
+          ],
+          "boxMax": [
+            -3.39,
+            0.7,
+            -78.37
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 44130,
+          "minDistM": 9.15,
+          "centerZ": -81.97,
+          "boxMin": [
+            -3.66,
+            -2.98,
+            -82.95
+          ],
+          "boxMax": [
+            -1.63,
+            0.83,
+            -81
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king_right2",
+          "parent": "gallery_built_king2",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 42464,
+          "minDistM": 7.06,
+          "centerZ": -78.92,
+          "boxMin": [
+            3.19,
+            -2.8,
+            -79.54
+          ],
+          "boxMax": [
+            4.24,
+            0.71,
+            -78.3
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_mask",
+          "parent": "burial_hero_gold_mask_loaded",
+          "grandparent": "burial_hero_gold_mask",
+          "triangles": 18338,
+          "minDistM": 38.97,
+          "centerZ": -111.19,
+          "boxMin": [
+            -0.18,
+            -2.61,
+            -111.41
+          ],
+          "boxMax": [
+            0.18,
+            -2.34,
+            -110.97
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king4",
+          "parent": "gallery_built_king4",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 17490,
+          "minDistM": 13.82,
+          "centerZ": -85.9,
+          "boxMin": [
+            -4.09,
+            -2.8,
+            -86.38
+          ],
+          "boxMax": [
+            -3.32,
+            0.7,
+            -85.42
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_beam",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 17416,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "king5",
+          "parent": "gallery_built_king5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 15127,
+          "minDistM": 13.81,
+          "centerZ": -85.9,
+          "boxMin": [
+            3.46,
+            -2.8,
+            -86.43
+          ],
+          "boxMax": [
+            4.17,
+            0.7,
+            -85.37
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_king3_rubble",
+          "parent": "gallery_in_work_kings",
+          "grandparent": "area_7_gallery",
+          "triangles": 11120,
+          "minDistM": 8.18,
+          "centerZ": -81.68,
+          "boxMin": [
+            -3.59,
+            -3.75,
+            -83.28
+          ],
+          "boxMax": [
+            -0.96,
+            -2.69,
+            -80.08
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_mummy",
+          "parent": "burial_mummy_loaded",
+          "grandparent": "area_8_burial",
+          "triangles": 10410,
+          "minDistM": 37.51,
+          "centerZ": -110.45,
+          "boxMin": [
+            -0.31,
+            -2.86,
+            -111.38
+          ],
+          "boxMax": [
+            0.31,
+            -2.3,
+            -109.51
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_torch",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 9344,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_sand_mound",
+          "parent": "gallery_ceiling_opening",
+          "grandparent": "gallery_architecture",
+          "triangles": 7680,
+          "minDistM": 10.16,
+          "centerZ": -84.51,
+          "boxMin": [
+            -1.96,
+            -3.49,
+            -86.91
+          ],
+          "boxMax": [
+            2.78,
+            -2.85,
+            -82.11
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_treasure_piles",
+          "parent": "burial_treasure_piles_loaded",
+          "grandparent": "area_8_burial",
+          "triangles": 7324,
+          "minDistM": 37.54,
+          "centerZ": -110.31,
+          "boxMin": [
+            -2.97,
+            -3.54,
+            -111.08
+          ],
+          "boxMax": [
+            3,
+            -2.59,
+            -109.54
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king_right2",
+          "parent": "gallery_built_king2_right6",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6950,
+          "minDistM": 20.55,
+          "centerZ": -92.92,
+          "boxMin": [
+            3.19,
+            -2.79,
+            -93.53
+          ],
+          "boxMax": [
+            4.23,
+            0.71,
+            -92.3
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_bronze_spikes",
+          "parent": "keyroom_spiked_ceiling",
+          "grandparent": "area_6_keyroom",
+          "triangles": 6300,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3_left7",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6001,
+          "minDistM": 23.98,
+          "centerZ": -96.41,
+          "boxMin": [
+            -4.19,
+            -2.8,
+            -97.06
+          ],
+          "boxMax": [
+            -3.21,
+            0.7,
+            -95.76
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3_right8",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6001,
+          "minDistM": 27.43,
+          "centerZ": -99.89,
+          "boxMin": [
+            3.21,
+            -2.8,
+            -100.54
+          ],
+          "boxMax": [
+            4.19,
+            0.7,
+            -99.24
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_sand_mound_core",
+          "parent": "gallery_ceiling_opening",
+          "grandparent": "gallery_architecture",
+          "triangles": 5184,
+          "minDistM": 11.56,
+          "centerZ": -84.83,
+          "boxMin": [
+            -1.19,
+            -3.52,
+            -86.16
+          ],
+          "boxMax": [
+            1.44,
+            -2.86,
+            -83.51
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king7",
+          "parent": "gallery_built_king7_right5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 5054,
+          "minDistM": 17.2,
+          "centerZ": -89.4,
+          "boxMin": [
+            3.23,
+            -2.8,
+            -89.91
+          ],
+          "boxMax": [
+            4.12,
+            0.7,
+            -88.9
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king4",
+          "parent": "gallery_built_king4_left8",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 4424,
+          "minDistM": 27.62,
+          "centerZ": -99.9,
+          "boxMin": [
+            -4.09,
+            -2.8,
+            -100.38
+          ],
+          "boxMax": [
+            -3.32,
+            0.7,
+            -99.42
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king5",
+          "parent": "gallery_built_king5_left6",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 3954,
+          "minDistM": 20.67,
+          "centerZ": -92.9,
+          "boxMin": [
+            -4.17,
+            -2.8,
+            -93.42
+          ],
+          "boxMax": [
+            -3.47,
+            0.7,
+            -92.38
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_gears",
+          "parent": "keyroom_gears_rig",
+          "grandparent": "hero_keyroom_gears_assembly",
+          "triangles": 3668,
+          "minDistM": 3.65,
+          "centerZ": -69.03,
+          "boxMin": [
+            -2.98,
+            -3.07,
+            -69.59
+          ],
+          "boxMax": [
+            -2.74,
+            -1.62,
+            -68.48
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king6",
+          "parent": "gallery_built_king6_left5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 3523,
+          "minDistM": 17.21,
+          "centerZ": -89.4,
+          "boxMin": [
+            -4.06,
+            -2.8,
+            -89.93
+          ],
+          "boxMax": [
+            -3.4,
+            0.7,
+            -88.87
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "gilded_tomb_door",
+          "parent": "hero_gilded_tomb_door_pillars_left",
+          "grandparent": "pillars_far_door_left_pivot",
+          "triangles": 3188,
+          "minDistM": 18.72,
+          "centerZ": -53.13,
+          "boxMin": [
+            -2.84,
+            -3.5,
+            -53.32
+          ],
+          "boxMax": [
+            -1.23,
+            1.4,
+            -52.93
+          ]
+        }
+      ]
+    },
+    {
+      "poseId": "03_pass_left1_base",
+      "pose": {
+        "id": "03_pass_left1_base",
+        "x": -1.15,
+        "z": -74.5,
+        "yaw": 0.22,
+        "pitch": -0.14
+      },
+      "rendererInfo": {
+        "triangles": 549458,
+        "calls": 131
+      },
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "gallery"
+        ],
+        "visible": [
+          "ramp",
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "byUnit": {
+        "ramp": {
+          "triangles": 96,
+          "meshes": 1
+        },
+        "pillars": {
+          "triangles": 14648,
+          "meshes": 8
+        },
+        "bridge": {
+          "triangles": 5296,
+          "meshes": 4
+        },
+        "keyroom": {
+          "triangles": 14636,
+          "meshes": 4
+        },
+        "gallery": {
+          "triangles": 348259,
+          "meshes": 92
+        },
+        "scorpion": {
+          "triangles": 15996,
+          "meshes": 34
+        },
+        "burial": {
+          "triangles": 45382,
+          "meshes": 21
+        },
+        "hands": {
+          "triangles": 368,
+          "meshes": 1
+        },
+        "props": {
+          "triangles": 9284,
+          "meshes": 4
+        },
+        "corridors": {
+          "triangles": 1380,
+          "meshes": 1
+        }
+      },
+      "topMeshes": [
+        {
+          "unit": "gallery",
+          "name": "king4",
+          "parent": "gallery_built_king4",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 54544,
+          "minDistM": 11.13,
+          "centerZ": -85.9,
+          "boxMin": [
+            -4.09,
+            -2.8,
+            -86.38
+          ],
+          "boxMax": [
+            -3.32,
+            0.7,
+            -85.42
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king6",
+          "parent": "gallery_built_king6",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 48200,
+          "minDistM": 4.48,
+          "centerZ": -78.9,
+          "boxMin": [
+            -4.06,
+            -2.8,
+            -79.43
+          ],
+          "boxMax": [
+            -3.39,
+            0.7,
+            -78.37
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 44130,
+          "minDistM": 6.52,
+          "centerZ": -81.97,
+          "boxMin": [
+            -3.66,
+            -2.98,
+            -82.95
+          ],
+          "boxMax": [
+            -1.63,
+            0.83,
+            -81
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_pillar",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 42560,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "king5",
+          "parent": "gallery_built_king5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 39816,
+          "minDistM": 11.81,
+          "centerZ": -85.9,
+          "boxMin": [
+            3.46,
+            -2.8,
+            -86.43
+          ],
+          "boxMax": [
+            4.17,
+            0.7,
+            -85.37
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king7",
+          "parent": "gallery_built_king7_right5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 22165,
+          "minDistM": 15.04,
+          "centerZ": -89.4,
+          "boxMin": [
+            3.23,
+            -2.8,
+            -89.91
+          ],
+          "boxMax": [
+            4.13,
+            0.7,
+            -88.89
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_mask",
+          "parent": "burial_hero_gold_mask_loaded",
+          "grandparent": "burial_hero_gold_mask",
+          "triangles": 18338,
+          "minDistM": 36.49,
+          "centerZ": -111.19,
+          "boxMin": [
+            -0.18,
+            -2.61,
+            -111.41
+          ],
+          "boxMax": [
+            0.18,
+            -2.34,
+            -110.97
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_beam",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 17416,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_king3_rubble",
+          "parent": "gallery_in_work_kings",
+          "grandparent": "area_7_gallery",
+          "triangles": 11120,
+          "minDistM": 5.64,
+          "centerZ": -81.68,
+          "boxMin": [
+            -3.59,
+            -3.75,
+            -83.28
+          ],
+          "boxMax": [
+            -0.96,
+            -2.69,
+            -80.08
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king6",
+          "parent": "gallery_built_king6_left5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 10436,
+          "minDistM": 14.55,
+          "centerZ": -89.4,
+          "boxMin": [
+            -4.06,
+            -2.8,
+            -89.93
+          ],
+          "boxMax": [
+            -3.39,
+            0.7,
+            -88.87
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_mummy",
+          "parent": "burial_mummy_loaded",
+          "grandparent": "area_8_burial",
+          "triangles": 10410,
+          "minDistM": 35.02,
+          "centerZ": -110.45,
+          "boxMin": [
+            -0.31,
+            -2.86,
+            -111.38
+          ],
+          "boxMax": [
+            0.31,
+            -2.3,
+            -109.51
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_torch",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 8176,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_sand_mound",
+          "parent": "gallery_ceiling_opening",
+          "grandparent": "gallery_architecture",
+          "triangles": 7680,
+          "minDistM": 7.68,
+          "centerZ": -84.51,
+          "boxMin": [
+            -1.96,
+            -3.49,
+            -86.91
+          ],
+          "boxMax": [
+            2.78,
+            -2.85,
+            -82.11
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_treasure_piles",
+          "parent": "burial_treasure_piles_loaded",
+          "grandparent": "area_8_burial",
+          "triangles": 7324,
+          "minDistM": 35.05,
+          "centerZ": -110.31,
+          "boxMin": [
+            -2.97,
+            -3.54,
+            -111.08
+          ],
+          "boxMax": [
+            3,
+            -2.59,
+            -109.54
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king_right2",
+          "parent": "gallery_built_king2_right6",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6950,
+          "minDistM": 18.32,
+          "centerZ": -92.92,
+          "boxMin": [
+            3.19,
+            -2.79,
+            -93.53
+          ],
+          "boxMax": [
+            4.23,
+            0.71,
+            -92.3
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_bronze_spikes",
+          "parent": "keyroom_spiked_ceiling",
+          "grandparent": "area_6_keyroom",
+          "triangles": 6300,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3_left7",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6001,
+          "minDistM": 21.36,
+          "centerZ": -96.41,
+          "boxMin": [
+            -4.19,
+            -2.8,
+            -97.06
+          ],
+          "boxMax": [
+            -3.21,
+            0.7,
+            -95.76
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3_right8",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6001,
+          "minDistM": 25.12,
+          "centerZ": -99.89,
+          "boxMin": [
+            3.21,
+            -2.8,
+            -100.54
+          ],
+          "boxMax": [
+            4.19,
+            0.7,
+            -99.24
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_sand_mound_core",
+          "parent": "gallery_ceiling_opening",
+          "grandparent": "gallery_architecture",
+          "triangles": 5184,
+          "minDistM": 9.07,
+          "centerZ": -84.83,
+          "boxMin": [
+            -1.19,
+            -3.52,
+            -86.16
+          ],
+          "boxMax": [
+            1.44,
+            -2.86,
+            -83.51
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king4",
+          "parent": "gallery_built_king4_left8",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 4424,
+          "minDistM": 25.02,
+          "centerZ": -99.9,
+          "boxMin": [
+            -4.09,
+            -2.8,
+            -100.38
+          ],
+          "boxMax": [
+            -3.32,
+            0.7,
+            -99.42
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king5",
+          "parent": "gallery_built_king5_left6",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 3954,
+          "minDistM": 18.03,
+          "centerZ": -92.9,
+          "boxMin": [
+            -4.17,
+            -2.8,
+            -93.42
+          ],
+          "boxMax": [
+            -3.47,
+            0.7,
+            -92.38
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_gears",
+          "parent": "keyroom_gears_rig",
+          "grandparent": "hero_keyroom_gears_assembly",
+          "triangles": 3668,
+          "minDistM": 5.17,
+          "centerZ": -69.03,
+          "boxMin": [
+            -2.98,
+            -3.07,
+            -69.59
+          ],
+          "boxMax": [
+            -2.74,
+            -1.62,
+            -68.48
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "gilded_tomb_door",
+          "parent": "hero_gilded_tomb_door_pillars_left",
+          "grandparent": "pillars_far_door_left_pivot",
+          "triangles": 3188,
+          "minDistM": 21.18,
+          "centerZ": -53.13,
+          "boxMin": [
+            -2.84,
+            -3.5,
+            -53.32
+          ],
+          "boxMax": [
+            -1.23,
+            1.4,
+            -52.93
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "gilded_tomb_door",
+          "parent": "hero_gilded_tomb_door_pillars_right",
+          "grandparent": "pillars_far_door_right_pivot",
+          "triangles": 3188,
+          "minDistM": 21.32,
+          "centerZ": -53.13,
+          "boxMin": [
+            1.23,
+            -3.5,
+            -53.32
+          ],
+          "boxMax": [
+            2.84,
+            1.4,
+            -52.93
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "gilded_tomb_door",
+          "parent": "hero_door_keyroom_entry",
+          "grandparent": "keyroom_door_entry",
+          "triangles": 3188,
+          "minDistM": 8.63,
+          "centerZ": -65.77,
+          "boxMin": [
+            -0.71,
+            -1.3,
+            -65.9
+          ],
+          "boxMax": [
+            0.71,
+            0.9,
+            -65.64
+          ]
+        }
+      ]
+    },
+    {
+      "poseId": "04_pass_right1_base",
+      "pose": {
+        "id": "04_pass_right1_base",
+        "x": 1.15,
+        "z": -74.8,
+        "yaw": -0.22,
+        "pitch": -0.14
+      },
+      "rendererInfo": {
+        "triangles": 615380,
+        "calls": 131
+      },
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "gallery"
+        ],
+        "visible": [
+          "ramp",
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "byUnit": {
+        "ramp": {
+          "triangles": 96,
+          "meshes": 1
+        },
+        "pillars": {
+          "triangles": 14648,
+          "meshes": 8
+        },
+        "bridge": {
+          "triangles": 5296,
+          "meshes": 4
+        },
+        "keyroom": {
+          "triangles": 14636,
+          "meshes": 4
+        },
+        "gallery": {
+          "triangles": 400111,
+          "meshes": 91
+        },
+        "scorpion": {
+          "triangles": 15996,
+          "meshes": 34
+        },
+        "burial": {
+          "triangles": 45382,
+          "meshes": 21
+        },
+        "hands": {
+          "triangles": 368,
+          "meshes": 1
+        },
+        "props": {
+          "triangles": 9284,
+          "meshes": 4
+        },
+        "corridors": {
+          "triangles": 1380,
+          "meshes": 1
+        }
+      },
+      "topMeshes": [
+        {
+          "unit": "gallery",
+          "name": "king8",
+          "parent": "gallery_built_king8",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 57592,
+          "minDistM": 7.44,
+          "centerZ": -82.4,
+          "boxMin": [
+            3.38,
+            -2.8,
+            -82.9
+          ],
+          "boxMax": [
+            4.12,
+            0.7,
+            -81.9
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king4",
+          "parent": "gallery_built_king4",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 54544,
+          "minDistM": 11.52,
+          "centerZ": -85.9,
+          "boxMin": [
+            -4.09,
+            -2.8,
+            -86.38
+          ],
+          "boxMax": [
+            -3.32,
+            0.7,
+            -85.42
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 44130,
+          "minDistM": 6.79,
+          "centerZ": -81.97,
+          "boxMin": [
+            -3.66,
+            -2.98,
+            -82.95
+          ],
+          "boxMax": [
+            -1.63,
+            0.83,
+            -81
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_pillar",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 42560,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "king_right2",
+          "parent": "gallery_built_king2",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 42464,
+          "minDistM": 4.05,
+          "centerZ": -78.92,
+          "boxMin": [
+            3.19,
+            -2.8,
+            -79.54
+          ],
+          "boxMax": [
+            4.24,
+            0.71,
+            -78.3
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king5",
+          "parent": "gallery_built_king5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 39816,
+          "minDistM": 10.82,
+          "centerZ": -85.9,
+          "boxMin": [
+            3.46,
+            -2.8,
+            -86.43
+          ],
+          "boxMax": [
+            4.17,
+            0.7,
+            -85.37
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king7",
+          "parent": "gallery_built_king7_right5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 22165,
+          "minDistM": 14.24,
+          "centerZ": -89.4,
+          "boxMin": [
+            3.23,
+            -2.8,
+            -89.91
+          ],
+          "boxMax": [
+            4.13,
+            0.7,
+            -88.89
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_mask",
+          "parent": "burial_hero_gold_mask_loaded",
+          "grandparent": "burial_hero_gold_mask",
+          "triangles": 18338,
+          "minDistM": 36.19,
+          "centerZ": -111.19,
+          "boxMin": [
+            -0.18,
+            -2.61,
+            -111.41
+          ],
+          "boxMax": [
+            0.18,
+            -2.34,
+            -110.97
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_beam",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 17416,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_king3_rubble",
+          "parent": "gallery_in_work_kings",
+          "grandparent": "area_7_gallery",
+          "triangles": 11120,
+          "minDistM": 5.75,
+          "centerZ": -81.68,
+          "boxMin": [
+            -3.59,
+            -3.75,
+            -83.28
+          ],
+          "boxMax": [
+            -0.96,
+            -2.69,
+            -80.08
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king6",
+          "parent": "gallery_built_king6_left5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 10436,
+          "minDistM": 14.79,
+          "centerZ": -89.4,
+          "boxMin": [
+            -4.06,
+            -2.8,
+            -89.93
+          ],
+          "boxMax": [
+            -3.39,
+            0.7,
+            -88.87
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_mummy",
+          "parent": "burial_mummy_loaded",
+          "grandparent": "area_8_burial",
+          "triangles": 10410,
+          "minDistM": 34.72,
+          "centerZ": -110.45,
+          "boxMin": [
+            -0.31,
+            -2.86,
+            -111.38
+          ],
+          "boxMax": [
+            0.31,
+            -2.3,
+            -109.51
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_torch",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 8176,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_sand_mound",
+          "parent": "gallery_ceiling_opening",
+          "grandparent": "gallery_architecture",
+          "triangles": 7680,
+          "minDistM": 7.38,
+          "centerZ": -84.51,
+          "boxMin": [
+            -1.96,
+            -3.49,
+            -86.91
+          ],
+          "boxMax": [
+            2.78,
+            -2.85,
+            -82.11
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_treasure_piles",
+          "parent": "burial_treasure_piles_loaded",
+          "grandparent": "area_8_burial",
+          "triangles": 7324,
+          "minDistM": 34.75,
+          "centerZ": -110.31,
+          "boxMin": [
+            -2.97,
+            -3.54,
+            -111.08
+          ],
+          "boxMax": [
+            3,
+            -2.59,
+            -109.54
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king_right2",
+          "parent": "gallery_built_king2_right6",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6950,
+          "minDistM": 17.62,
+          "centerZ": -92.92,
+          "boxMin": [
+            3.19,
+            -2.79,
+            -93.53
+          ],
+          "boxMax": [
+            4.23,
+            0.71,
+            -92.3
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_bronze_spikes",
+          "parent": "keyroom_spiked_ceiling",
+          "grandparent": "area_6_keyroom",
+          "triangles": 6300,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3_left7",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6001,
+          "minDistM": 21.41,
+          "centerZ": -96.41,
+          "boxMin": [
+            -4.19,
+            -2.8,
+            -97.06
+          ],
+          "boxMax": [
+            -3.21,
+            0.7,
+            -95.76
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3_right8",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6001,
+          "minDistM": 24.53,
+          "centerZ": -99.89,
+          "boxMin": [
+            3.21,
+            -2.8,
+            -100.54
+          ],
+          "boxMax": [
+            4.19,
+            0.7,
+            -99.24
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_sand_mound_core",
+          "parent": "gallery_ceiling_opening",
+          "grandparent": "gallery_architecture",
+          "triangles": 5184,
+          "minDistM": 8.77,
+          "centerZ": -84.83,
+          "boxMin": [
+            -1.19,
+            -3.52,
+            -86.16
+          ],
+          "boxMax": [
+            1.44,
+            -2.86,
+            -83.51
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king4",
+          "parent": "gallery_built_king4_left8",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 4424,
+          "minDistM": 25.03,
+          "centerZ": -99.9,
+          "boxMin": [
+            -4.09,
+            -2.8,
+            -100.38
+          ],
+          "boxMax": [
+            -3.32,
+            0.7,
+            -99.42
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king5",
+          "parent": "gallery_built_king5_left6",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 3954,
+          "minDistM": 18.18,
+          "centerZ": -92.9,
+          "boxMin": [
+            -4.17,
+            -2.8,
+            -93.42
+          ],
+          "boxMax": [
+            -3.47,
+            0.7,
+            -92.38
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_gears",
+          "parent": "keyroom_gears_rig",
+          "grandparent": "hero_keyroom_gears_assembly",
+          "triangles": 3668,
+          "minDistM": 6.51,
+          "centerZ": -69.03,
+          "boxMin": [
+            -2.98,
+            -3.07,
+            -69.59
+          ],
+          "boxMax": [
+            -2.74,
+            -1.62,
+            -68.48
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "gilded_tomb_door",
+          "parent": "hero_gilded_tomb_door_pillars_left",
+          "grandparent": "pillars_far_door_left_pivot",
+          "triangles": 3188,
+          "minDistM": 21.61,
+          "centerZ": -53.13,
+          "boxMin": [
+            -2.84,
+            -3.5,
+            -53.32
+          ],
+          "boxMax": [
+            -1.23,
+            1.4,
+            -52.93
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "gilded_tomb_door",
+          "parent": "hero_gilded_tomb_door_pillars_right",
+          "grandparent": "pillars_far_door_right_pivot",
+          "triangles": 3188,
+          "minDistM": 21.48,
+          "centerZ": -53.13,
+          "boxMin": [
+            1.23,
+            -3.5,
+            -53.32
+          ],
+          "boxMax": [
+            2.84,
+            1.4,
+            -52.93
+          ]
+        }
+      ]
+    },
+    {
+      "poseId": "05_mid_hall_north",
+      "pose": {
+        "id": "05_mid_hall_north",
+        "x": 0,
+        "z": -80,
+        "yaw": 0,
+        "pitch": -0.04
+      },
+      "rendererInfo": {
+        "triangles": 604631,
+        "calls": 127
+      },
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "gallery"
+        ],
+        "visible": [
+          "ramp",
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "byUnit": {
+        "ramp": {
+          "triangles": 96,
+          "meshes": 1
+        },
+        "pillars": {
+          "triangles": 14648,
+          "meshes": 8
+        },
+        "bridge": {
+          "triangles": 5296,
+          "meshes": 4
+        },
+        "keyroom": {
+          "triangles": 14636,
+          "meshes": 4
+        },
+        "gallery": {
+          "triangles": 440748,
+          "meshes": 75
+        },
+        "scorpion": {
+          "triangles": 15996,
+          "meshes": 34
+        },
+        "burial": {
+          "triangles": 45382,
+          "meshes": 21
+        },
+        "hands": {
+          "triangles": 368,
+          "meshes": 1
+        },
+        "props": {
+          "triangles": 9284,
+          "meshes": 4
+        },
+        "corridors": {
+          "triangles": 1380,
+          "meshes": 1
+        }
+      },
+      "topMeshes": [
+        {
+          "unit": "gallery",
+          "name": "king7",
+          "parent": "gallery_built_king7_right5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 108906,
+          "minDistM": 9.46,
+          "centerZ": -89.4,
+          "boxMin": [
+            3.22,
+            -2.8,
+            -89.91
+          ],
+          "boxMax": [
+            4.13,
+            0.7,
+            -88.89
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king4",
+          "parent": "gallery_built_king4",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 54544,
+          "minDistM": 6.35,
+          "centerZ": -85.9,
+          "boxMin": [
+            -4.09,
+            -2.8,
+            -86.38
+          ],
+          "boxMax": [
+            -3.32,
+            0.7,
+            -85.42
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king6",
+          "parent": "gallery_built_king6_left5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 48200,
+          "minDistM": 9.5,
+          "centerZ": -89.4,
+          "boxMin": [
+            -4.06,
+            -2.8,
+            -89.93
+          ],
+          "boxMax": [
+            -3.39,
+            0.7,
+            -88.87
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 44130,
+          "minDistM": 1.91,
+          "centerZ": -81.97,
+          "boxMin": [
+            -3.66,
+            -2.98,
+            -82.95
+          ],
+          "boxMax": [
+            -1.63,
+            0.83,
+            -81
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king5",
+          "parent": "gallery_built_king5",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 39816,
+          "minDistM": 6.39,
+          "centerZ": -85.9,
+          "boxMin": [
+            3.46,
+            -2.8,
+            -86.43
+          ],
+          "boxMax": [
+            4.17,
+            0.7,
+            -85.37
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_pillar",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 36480,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "king_right2",
+          "parent": "gallery_built_king2_right6",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 19337,
+          "minDistM": 12.7,
+          "centerZ": -92.92,
+          "boxMin": [
+            3.19,
+            -2.8,
+            -93.53
+          ],
+          "boxMax": [
+            4.24,
+            0.71,
+            -92.3
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_mask",
+          "parent": "burial_hero_gold_mask_loaded",
+          "grandparent": "burial_hero_gold_mask",
+          "triangles": 18338,
+          "minDistM": 30.97,
+          "centerZ": -111.19,
+          "boxMin": [
+            -0.18,
+            -2.61,
+            -111.41
+          ],
+          "boxMax": [
+            0.18,
+            -2.34,
+            -110.97
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_beam",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 17416,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "king5",
+          "parent": "gallery_built_king5_left6",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 15127,
+          "minDistM": 12.85,
+          "centerZ": -92.9,
+          "boxMin": [
+            -4.17,
+            -2.8,
+            -93.43
+          ],
+          "boxMax": [
+            -3.46,
+            0.7,
+            -92.37
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_king3_rubble",
+          "parent": "gallery_in_work_kings",
+          "grandparent": "area_7_gallery",
+          "triangles": 11120,
+          "minDistM": 1.28,
+          "centerZ": -81.68,
+          "boxMin": [
+            -3.59,
+            -3.75,
+            -83.28
+          ],
+          "boxMax": [
+            -0.96,
+            -2.69,
+            -80.08
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_mummy",
+          "parent": "burial_mummy_loaded",
+          "grandparent": "area_8_burial",
+          "triangles": 10410,
+          "minDistM": 29.51,
+          "centerZ": -110.45,
+          "boxMin": [
+            -0.31,
+            -2.86,
+            -111.38
+          ],
+          "boxMax": [
+            0.31,
+            -2.3,
+            -109.51
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_sand_mound",
+          "parent": "gallery_ceiling_opening",
+          "grandparent": "gallery_architecture",
+          "triangles": 7680,
+          "minDistM": 2.33,
+          "centerZ": -84.51,
+          "boxMin": [
+            -1.96,
+            -3.49,
+            -86.91
+          ],
+          "boxMax": [
+            2.78,
+            -2.85,
+            -82.11
+          ]
+        },
+        {
+          "unit": "burial",
+          "name": "burial_treasure_piles",
+          "parent": "burial_treasure_piles_loaded",
+          "grandparent": "area_8_burial",
+          "triangles": 7324,
+          "minDistM": 29.55,
+          "centerZ": -110.31,
+          "boxMin": [
+            -2.97,
+            -3.54,
+            -111.08
+          ],
+          "boxMax": [
+            3,
+            -2.59,
+            -109.54
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_torch",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 7008,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_bronze_spikes",
+          "parent": "keyroom_spiked_ceiling",
+          "grandparent": "area_6_keyroom",
+          "triangles": 6300,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3_left7",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6001,
+          "minDistM": 16.08,
+          "centerZ": -96.41,
+          "boxMin": [
+            -4.19,
+            -2.8,
+            -97.06
+          ],
+          "boxMax": [
+            -3.21,
+            0.7,
+            -95.76
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king3_form",
+          "parent": "gallery_built_king3_right8",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 6001,
+          "minDistM": 19.51,
+          "centerZ": -99.89,
+          "boxMin": [
+            3.21,
+            -2.8,
+            -100.54
+          ],
+          "boxMax": [
+            4.19,
+            0.7,
+            -99.24
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "gallery_sand_mound_core",
+          "parent": "gallery_ceiling_opening",
+          "grandparent": "gallery_architecture",
+          "triangles": 5184,
+          "minDistM": 3.66,
+          "centerZ": -84.83,
+          "boxMin": [
+            -1.19,
+            -3.52,
+            -86.16
+          ],
+          "boxMax": [
+            1.44,
+            -2.86,
+            -83.51
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king4",
+          "parent": "gallery_built_king4_left8",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 4424,
+          "minDistM": 19.71,
+          "centerZ": -99.9,
+          "boxMin": [
+            -4.09,
+            -2.8,
+            -100.38
+          ],
+          "boxMax": [
+            -3.32,
+            0.7,
+            -99.42
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_gears",
+          "parent": "keyroom_gears_rig",
+          "grandparent": "hero_keyroom_gears_assembly",
+          "triangles": 3668,
+          "minDistM": 10.77,
+          "centerZ": -69.03,
+          "boxMin": [
+            -2.98,
+            -3.07,
+            -69.59
+          ],
+          "boxMax": [
+            -2.74,
+            -1.62,
+            -68.48
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "gilded_tomb_door",
+          "parent": "hero_gilded_tomb_door_pillars_left",
+          "grandparent": "pillars_far_door_left_pivot",
+          "triangles": 3188,
+          "minDistM": 26.71,
+          "centerZ": -53.13,
+          "boxMin": [
+            -2.84,
+            -3.5,
+            -53.32
+          ],
+          "boxMax": [
+            -1.23,
+            1.4,
+            -52.93
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "gilded_tomb_door",
+          "parent": "hero_gilded_tomb_door_pillars_right",
+          "grandparent": "pillars_far_door_right_pivot",
+          "triangles": 3188,
+          "minDistM": 26.71,
+          "centerZ": -53.13,
+          "boxMin": [
+            1.23,
+            -3.5,
+            -53.32
+          ],
+          "boxMax": [
+            2.84,
+            1.4,
+            -52.93
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "gilded_tomb_door",
+          "parent": "hero_door_keyroom_entry",
+          "grandparent": "keyroom_door_entry",
+          "triangles": 3188,
+          "minDistM": 14.11,
+          "centerZ": -65.77,
+          "boxMin": [
+            -0.71,
+            -1.3,
+            -65.9
+          ],
+          "boxMax": [
+            0.71,
+            0.9,
+            -65.64
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king8",
+          "parent": "gallery_built_king8_right7",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 3148,
+          "minDistM": 16.26,
+          "centerZ": -96.4,
+          "boxMin": [
+            3.39,
+            -2.8,
+            -96.9
+          ],
+          "boxMax": [
+            4.12,
+            0.7,
+            -95.9
+          ]
+        }
+      ]
+    },
+    {
+      "poseId": "06_turn_doorway_mid",
+      "pose": {
+        "id": "06_turn_doorway_mid",
+        "x": 0,
+        "z": -80,
+        "yaw": 3.141592653589793,
+        "pitch": -0.02
+      },
+      "rendererInfo": {
+        "triangles": 313214,
+        "calls": 142
+      },
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "gallery"
+        ],
+        "visible": [
+          "ramp",
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "byUnit": {
+        "ramp": {
+          "triangles": 2104,
+          "meshes": 12
+        },
+        "pillars": {
+          "triangles": 32950,
+          "meshes": 21
+        },
+        "bridge": {
+          "triangles": 31468,
+          "meshes": 27
+        },
+        "bridge_keyroom": {
+          "triangles": 2914,
+          "meshes": 7
+        },
+        "keyroom": {
+          "triangles": 22720,
+          "meshes": 16
+        },
+        "gallery": {
+          "triangles": 181318,
+          "meshes": 30
+        },
+        "hands": {
+          "triangles": 18484,
+          "meshes": 11
+        },
+        "props": {
+          "triangles": 8420,
+          "meshes": 4
+        },
+        "corridors": {
+          "triangles": 4639,
+          "meshes": 2
+        }
+      },
+      "topMeshes": [
+        {
+          "unit": "gallery",
+          "name": "king7",
+          "parent": "gallery_built_king7",
+          "grandparent": "gallery_in_work_kings",
+          "triangles": 108906,
+          "minDistM": 5.21,
+          "centerZ": -75.4,
+          "boxMin": [
+            3.22,
+            -2.8,
+            -75.91
+          ],
+          "boxMax": [
+            4.13,
+            0.7,
+            -74.89
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "king_left1_1",
+          "parent": "king_left1",
+          "grandparent": "bay1_king_left1",
+          "triangles": 37248,
+          "minDistM": 5.33,
+          "centerZ": -75.4,
+          "boxMin": [
+            -4.11,
+            -2.8,
+            -75.86
+          ],
+          "boxMax": [
+            -3.36,
+            0.7,
+            -74.94
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_beam",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 17416,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "pillars",
+          "name": "hall_pillars",
+          "parent": "blender_asset_hall_pillars",
+          "grandparent": "area_4_pillars",
+          "triangles": 13730,
+          "minDistM": 27,
+          "centerZ": -40.5,
+          "boxMin": [
+            -5.18,
+            -3.48,
+            -53
+          ],
+          "boxMax": [
+            5.18,
+            5.5,
+            -28
+          ]
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_pillar",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 12160,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_bronze_spikes",
+          "parent": "keyroom_spiked_ceiling",
+          "grandparent": "area_6_keyroom",
+          "triangles": 6300,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "hands",
+          "name": "hero_torch",
+          "parent": "hero_tool_torch",
+          "grandparent": "tool_torch",
+          "triangles": 5800,
+          "minDistM": 135.91,
+          "centerZ": 54.38,
+          "boxMin": [
+            22.22,
+            -0.98,
+            54.08
+          ],
+          "boxMax": [
+            22.59,
+            -0.89,
+            54.68
+          ]
+        },
+        {
+          "unit": "hands",
+          "name": "hero_disc",
+          "parent": "hero_tool_disc",
+          "grandparent": "tool_disc",
+          "triangles": 4640,
+          "minDistM": 135.67,
+          "centerZ": 54.06,
+          "boxMin": [
+            22.1,
+            -0.99,
+            53.86
+          ],
+          "boxMax": [
+            22.51,
+            -0.87,
+            54.26
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_chains_iron",
+          "parent": "area_6_keyroom",
+          "grandparent": "desert-tomb-blockout",
+          "triangles": 4396,
+          "minDistM": 10.3,
+          "centerZ": -68.11,
+          "boxMin": [
+            -2.89,
+            -3.47,
+            -69.7
+          ],
+          "boxMax": [
+            0.79,
+            -0.04,
+            -66.53
+          ]
+        },
+        {
+          "unit": "bridge",
+          "name": "bridge_pendulum_chains_0",
+          "parent": "bridge_pendulum_0_pivot",
+          "grandparent": "area_5_bridge",
+          "triangles": 4320,
+          "minDistM": 22.53,
+          "centerZ": -57.4,
+          "boxMin": [
+            -2.31,
+            -2.45,
+            -57.47
+          ],
+          "boxMax": [
+            0.66,
+            4.63,
+            -57.33
+          ]
+        },
+        {
+          "unit": "bridge",
+          "name": "bridge_pendulum_chains_1",
+          "parent": "bridge_pendulum_1_pivot",
+          "grandparent": "area_5_bridge",
+          "triangles": 4320,
+          "minDistM": 21.03,
+          "centerZ": -58.9,
+          "boxMin": [
+            -0.66,
+            -2.45,
+            -58.97
+          ],
+          "boxMax": [
+            2.31,
+            4.63,
+            -58.83
+          ]
+        },
+        {
+          "unit": "bridge",
+          "name": "bridge_pendulum_chains_2",
+          "parent": "bridge_pendulum_2_pivot",
+          "grandparent": "area_5_bridge",
+          "triangles": 4320,
+          "minDistM": 19.53,
+          "centerZ": -60.4,
+          "boxMin": [
+            -0.68,
+            -2.5,
+            -60.47
+          ],
+          "boxMax": [
+            0.98,
+            4.5,
+            -60.33
+          ]
+        },
+        {
+          "unit": "bridge",
+          "name": "bridge_pendulum_chains_3",
+          "parent": "bridge_pendulum_3_pivot",
+          "grandparent": "area_5_bridge",
+          "triangles": 4320,
+          "minDistM": 18.03,
+          "centerZ": -61.9,
+          "boxMin": [
+            -0.68,
+            -2.51,
+            -61.97
+          ],
+          "boxMax": [
+            1.05,
+            4.5,
+            -61.83
+          ]
+        },
+        {
+          "unit": "hands",
+          "name": "hero_prybar",
+          "parent": "hero_tool_prybar",
+          "grandparent": "tool_prybar",
+          "triangles": 4176,
+          "minDistM": 135.99,
+          "centerZ": 54.45,
+          "boxMin": [
+            21.85,
+            -0.97,
+            54.22
+          ],
+          "boxMax": [
+            22.18,
+            -0.94,
+            54.68
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_gears",
+          "parent": "keyroom_gears_rig",
+          "grandparent": "hero_keyroom_gears_assembly",
+          "triangles": 3668,
+          "minDistM": 10.77,
+          "centerZ": -69.03,
+          "boxMin": [
+            -2.98,
+            -3.07,
+            -69.59
+          ],
+          "boxMax": [
+            -2.74,
+            -1.62,
+            -68.48
+          ]
+        },
+        {
+          "unit": "corridors",
+          "name": "corridors_portals_major",
+          "parent": "corridors_built",
+          "grandparent": "desert-tomb-blockout",
+          "triangles": 3259,
+          "minDistM": 25.65,
+          "centerZ": -40.92,
+          "boxMin": [
+            -2.84,
+            -3.52,
+            -54.35
+          ],
+          "boxMax": [
+            2.84,
+            2.37,
+            -27.5
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "gilded_tomb_door",
+          "parent": "hero_gilded_tomb_door_pillars_left",
+          "grandparent": "pillars_far_door_left_pivot",
+          "triangles": 3188,
+          "minDistM": 26.71,
+          "centerZ": -53.13,
+          "boxMin": [
+            -2.84,
+            -3.5,
+            -53.32
+          ],
+          "boxMax": [
+            -1.23,
+            1.4,
+            -52.93
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "gilded_tomb_door",
+          "parent": "hero_gilded_tomb_door_pillars_right",
+          "grandparent": "pillars_far_door_right_pivot",
+          "triangles": 3188,
+          "minDistM": 26.71,
+          "centerZ": -53.13,
+          "boxMin": [
+            1.23,
+            -3.5,
+            -53.32
+          ],
+          "boxMax": [
+            2.84,
+            1.4,
+            -52.93
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "gilded_tomb_door",
+          "parent": "hero_door_keyroom_entry",
+          "grandparent": "keyroom_door_entry",
+          "triangles": 3188,
+          "minDistM": 14.11,
+          "centerZ": -65.77,
+          "boxMin": [
+            -0.71,
+            -1.3,
+            -65.9
+          ],
+          "boxMax": [
+            0.71,
+            0.9,
+            -65.64
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "standing_brazier",
+          "parent": "hero_brazier_brazier_far_left",
+          "grandparent": "area_4_pillars",
+          "triangles": 2632,
+          "minDistM": 28.07,
+          "centerZ": -51.6,
+          "boxMin": [
+            -2.54,
+            -3.5,
+            -51.99
+          ],
+          "boxMax": [
+            -1.76,
+            -2.37,
+            -51.21
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "standing_brazier",
+          "parent": "hero_brazier_brazier_far_right",
+          "grandparent": "area_4_pillars",
+          "triangles": 2632,
+          "minDistM": 28.07,
+          "centerZ": -51.6,
+          "boxMin": [
+            1.76,
+            -3.5,
+            -51.99
+          ],
+          "boxMax": [
+            2.54,
+            -2.37,
+            -51.21
+          ]
+        },
+        {
+          "unit": "bridge",
+          "name": "standing_brazier",
+          "parent": "hero_brazier_bridge_left",
+          "grandparent": "area_5_bridge",
+          "triangles": 2632,
+          "minDistM": 15.43,
+          "centerZ": -64.2,
+          "boxMin": [
+            -2.58,
+            -3.5,
+            -64.68
+          ],
+          "boxMax": [
+            -1.62,
+            -2.87,
+            -63.72
+          ]
+        },
+        {
+          "unit": "bridge",
+          "name": "standing_brazier",
+          "parent": "hero_brazier_bridge_right",
+          "grandparent": "area_5_bridge",
+          "triangles": 2632,
+          "minDistM": 15.43,
+          "centerZ": -64.2,
+          "boxMin": [
+            1.62,
+            -3.5,
+            -64.68
+          ],
+          "boxMax": [
+            2.58,
+            -2.87,
+            -63.72
+          ]
+        },
+        {
+          "unit": "props",
+          "name": "scarab_relic",
+          "parent": "Scene",
+          "grandparent": "treasury_pedestal_scarab",
+          "triangles": 2152,
+          "minDistM": 42.63,
+          "centerZ": -37.95,
+          "boxMin": [
+            7.57,
+            -2.56,
+            -38.05
+          ],
+          "boxMax": [
+            7.74,
+            -2.5,
+            -37.86
+          ]
+        },
+        {
+          "unit": "props",
+          "name": "urn_terracotta",
+          "parent": "Scene",
+          "grandparent": "treasury_floor_urn_terracotta",
+          "triangles": 2124,
+          "minDistM": 42.64,
+          "centerZ": -38.45,
+          "boxMin": [
+            10.34,
+            -3.5,
+            -38.65
+          ],
+          "boxMax": [
+            10.76,
+            -3.03,
+            -38.25
+          ]
+        }
+      ]
+    },
+    {
+      "poseId": "07_lookback_bases",
+      "pose": {
+        "id": "07_lookback_bases",
+        "x": 0,
+        "z": -76.5,
+        "yaw": 3.141592653589793,
+        "pitch": -0.08
+      },
+      "rendererInfo": {
+        "triangles": 152538,
+        "calls": 133
+      },
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "gallery"
+        ],
+        "visible": [
+          "ramp",
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "byUnit": {
+        "ramp": {
+          "triangles": 2104,
+          "meshes": 12
+        },
+        "pillars": {
+          "triangles": 32950,
+          "meshes": 21
+        },
+        "bridge": {
+          "triangles": 31468,
+          "meshes": 27
+        },
+        "bridge_keyroom": {
+          "triangles": 2914,
+          "meshes": 7
+        },
+        "keyroom": {
+          "triangles": 22720,
+          "meshes": 16
+        },
+        "gallery": {
+          "triangles": 29060,
+          "meshes": 16
+        },
+        "hands": {
+          "triangles": 17976,
+          "meshes": 10
+        },
+        "props": {
+          "triangles": 8420,
+          "meshes": 4
+        },
+        "corridors": {
+          "triangles": 4639,
+          "meshes": 2
+        }
+      },
+      "topMeshes": [
+        {
+          "unit": "gallery",
+          "name": "arch_beam",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 17416,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "pillars",
+          "name": "hall_pillars",
+          "parent": "blender_asset_hall_pillars",
+          "grandparent": "area_4_pillars",
+          "triangles": 13730,
+          "minDistM": 23.5,
+          "centerZ": -40.5,
+          "boxMin": [
+            -5.18,
+            -3.48,
+            -53
+          ],
+          "boxMax": [
+            5.18,
+            5.5,
+            -28
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_bronze_spikes",
+          "parent": "keyroom_spiked_ceiling",
+          "grandparent": "area_6_keyroom",
+          "triangles": 6300,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "gallery",
+          "name": "arch_pillar",
+          "parent": "gallery_architecture",
+          "grandparent": "area_7_gallery",
+          "triangles": 6080,
+          "minDistM": 0,
+          "centerZ": 0,
+          "boxMin": null,
+          "boxMax": null
+        },
+        {
+          "unit": "hands",
+          "name": "hero_torch",
+          "parent": "hero_tool_torch",
+          "grandparent": "tool_torch",
+          "triangles": 5800,
+          "minDistM": 132.46,
+          "centerZ": 54.38,
+          "boxMin": [
+            22.22,
+            -0.98,
+            54.08
+          ],
+          "boxMax": [
+            22.59,
+            -0.89,
+            54.68
+          ]
+        },
+        {
+          "unit": "hands",
+          "name": "hero_disc",
+          "parent": "hero_tool_disc",
+          "grandparent": "tool_disc",
+          "triangles": 4640,
+          "minDistM": 132.22,
+          "centerZ": 54.06,
+          "boxMin": [
+            22.1,
+            -0.99,
+            53.86
+          ],
+          "boxMax": [
+            22.51,
+            -0.87,
+            54.26
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_chains_iron",
+          "parent": "area_6_keyroom",
+          "grandparent": "desert-tomb-blockout",
+          "triangles": 4396,
+          "minDistM": 6.8,
+          "centerZ": -68.11,
+          "boxMin": [
+            -2.89,
+            -3.47,
+            -69.7
+          ],
+          "boxMax": [
+            0.79,
+            -0.04,
+            -66.53
+          ]
+        },
+        {
+          "unit": "bridge",
+          "name": "bridge_pendulum_chains_0",
+          "parent": "bridge_pendulum_0_pivot",
+          "grandparent": "area_5_bridge",
+          "triangles": 4320,
+          "minDistM": 19.03,
+          "centerZ": -57.4,
+          "boxMin": [
+            -2.31,
+            -2.45,
+            -57.47
+          ],
+          "boxMax": [
+            0.66,
+            4.63,
+            -57.33
+          ]
+        },
+        {
+          "unit": "bridge",
+          "name": "bridge_pendulum_chains_1",
+          "parent": "bridge_pendulum_1_pivot",
+          "grandparent": "area_5_bridge",
+          "triangles": 4320,
+          "minDistM": 17.53,
+          "centerZ": -58.9,
+          "boxMin": [
+            -0.66,
+            -2.45,
+            -58.97
+          ],
+          "boxMax": [
+            2.31,
+            4.63,
+            -58.83
+          ]
+        },
+        {
+          "unit": "bridge",
+          "name": "bridge_pendulum_chains_2",
+          "parent": "bridge_pendulum_2_pivot",
+          "grandparent": "area_5_bridge",
+          "triangles": 4320,
+          "minDistM": 16.03,
+          "centerZ": -60.4,
+          "boxMin": [
+            -0.68,
+            -2.5,
+            -60.47
+          ],
+          "boxMax": [
+            0.98,
+            4.5,
+            -60.33
+          ]
+        },
+        {
+          "unit": "bridge",
+          "name": "bridge_pendulum_chains_3",
+          "parent": "bridge_pendulum_3_pivot",
+          "grandparent": "area_5_bridge",
+          "triangles": 4320,
+          "minDistM": 14.53,
+          "centerZ": -61.9,
+          "boxMin": [
+            -0.68,
+            -2.51,
+            -61.97
+          ],
+          "boxMax": [
+            1.05,
+            4.5,
+            -61.83
+          ]
+        },
+        {
+          "unit": "hands",
+          "name": "hero_prybar",
+          "parent": "hero_tool_prybar",
+          "grandparent": "tool_prybar",
+          "triangles": 4176,
+          "minDistM": 132.54,
+          "centerZ": 54.45,
+          "boxMin": [
+            21.85,
+            -0.97,
+            54.22
+          ],
+          "boxMax": [
+            22.18,
+            -0.94,
+            54.68
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "keyroom_gears",
+          "parent": "keyroom_gears_rig",
+          "grandparent": "hero_keyroom_gears_assembly",
+          "triangles": 3668,
+          "minDistM": 7.44,
+          "centerZ": -69.03,
+          "boxMin": [
+            -2.98,
+            -3.07,
+            -69.59
+          ],
+          "boxMax": [
+            -2.74,
+            -1.62,
+            -68.48
+          ]
+        },
+        {
+          "unit": "corridors",
+          "name": "corridors_portals_major",
+          "parent": "corridors_built",
+          "grandparent": "desert-tomb-blockout",
+          "triangles": 3259,
+          "minDistM": 22.15,
+          "centerZ": -40.92,
+          "boxMin": [
+            -2.84,
+            -3.52,
+            -54.35
+          ],
+          "boxMax": [
+            2.84,
+            2.37,
+            -27.5
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "gilded_tomb_door",
+          "parent": "hero_gilded_tomb_door_pillars_left",
+          "grandparent": "pillars_far_door_left_pivot",
+          "triangles": 3188,
+          "minDistM": 23.21,
+          "centerZ": -53.13,
+          "boxMin": [
+            -2.84,
+            -3.5,
+            -53.32
+          ],
+          "boxMax": [
+            -1.23,
+            1.4,
+            -52.93
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "gilded_tomb_door",
+          "parent": "hero_gilded_tomb_door_pillars_right",
+          "grandparent": "pillars_far_door_right_pivot",
+          "triangles": 3188,
+          "minDistM": 23.21,
+          "centerZ": -53.13,
+          "boxMin": [
+            1.23,
+            -3.5,
+            -53.32
+          ],
+          "boxMax": [
+            2.84,
+            1.4,
+            -52.93
+          ]
+        },
+        {
+          "unit": "keyroom",
+          "name": "gilded_tomb_door",
+          "parent": "hero_door_keyroom_entry",
+          "grandparent": "keyroom_door_entry",
+          "triangles": 3188,
+          "minDistM": 10.61,
+          "centerZ": -65.77,
+          "boxMin": [
+            -0.71,
+            -1.3,
+            -65.9
+          ],
+          "boxMax": [
+            0.71,
+            0.9,
+            -65.64
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "standing_brazier",
+          "parent": "hero_brazier_brazier_far_left",
+          "grandparent": "area_4_pillars",
+          "triangles": 2632,
+          "minDistM": 24.58,
+          "centerZ": -51.6,
+          "boxMin": [
+            -2.54,
+            -3.5,
+            -51.99
+          ],
+          "boxMax": [
+            -1.76,
+            -2.37,
+            -51.21
+          ]
+        },
+        {
+          "unit": "pillars",
+          "name": "standing_brazier",
+          "parent": "hero_brazier_brazier_far_right",
+          "grandparent": "area_4_pillars",
+          "triangles": 2632,
+          "minDistM": 24.58,
+          "centerZ": -51.6,
+          "boxMin": [
+            1.76,
+            -3.5,
+            -51.99
+          ],
+          "boxMax": [
+            2.54,
+            -2.37,
+            -51.21
+          ]
+        },
+        {
+          "unit": "bridge",
+          "name": "standing_brazier",
+          "parent": "hero_brazier_bridge_left",
+          "grandparent": "area_5_bridge",
+          "triangles": 2632,
+          "minDistM": 11.97,
+          "centerZ": -64.2,
+          "boxMin": [
+            -2.58,
+            -3.5,
+            -64.68
+          ],
+          "boxMax": [
+            -1.62,
+            -2.87,
+            -63.72
+          ]
+        },
+        {
+          "unit": "bridge",
+          "name": "standing_brazier",
+          "parent": "hero_brazier_bridge_right",
+          "grandparent": "area_5_bridge",
+          "triangles": 2632,
+          "minDistM": 11.97,
+          "centerZ": -64.2,
+          "boxMin": [
+            1.62,
+            -3.5,
+            -64.68
+          ],
+          "boxMax": [
+            2.58,
+            -2.87,
+            -63.72
+          ]
+        },
+        {
+          "unit": "props",
+          "name": "scarab_relic",
+          "parent": "Scene",
+          "grandparent": "treasury_pedestal_scarab",
+          "triangles": 2152,
+          "minDistM": 39.19,
+          "centerZ": -37.95,
+          "boxMin": [
+            7.57,
+            -2.56,
+            -38.05
+          ],
+          "boxMax": [
+            7.74,
+            -2.5,
+            -37.86
+          ]
+        },
+        {
+          "unit": "props",
+          "name": "urn_terracotta",
+          "parent": "Scene",
+          "grandparent": "treasury_floor_urn_terracotta",
+          "triangles": 2124,
+          "minDistM": 39.25,
+          "centerZ": -38.45,
+          "boxMin": [
+            10.34,
+            -3.5,
+            -38.65
+          ],
+          "boxMax": [
+            10.76,
+            -3.03,
+            -38.25
+          ]
+        },
+        {
+          "unit": "props",
+          "name": "offering_bowl",
+          "parent": "Scene",
+          "grandparent": "treasury_floor_offering_bowl",
+          "triangles": 2112,
+          "minDistM": 38.34,
+          "centerZ": -38.82,
+          "boxMin": [
+            7.8,
+            -3.5,
+            -39
+          ],
+          "boxMax": [
+            8.16,
+            -3.38,
+            -38.64
+          ]
+        },
+        {
+          "unit": "bridge",
+          "name": "bridge_pull_chain",
+          "parent": "bridge_pull_chain_group",
+          "grandparent": "area_5_bridge",
+          "triangles": 2064,
+          "minDistM": 20.94,
+          "centerZ": -55.6,
+          "boxMin": [
+            2.07,
+            -3.71,
+            -55.66
+          ],
+          "boxMax": [
+            2.33,
+            -0.47,
+            -55.54
+          ]
+        }
+      ]
+    }
+  ]
+}

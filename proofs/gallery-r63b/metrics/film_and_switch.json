@@ -1,0 +1,19 @@
+{
+  "filmControl": {
+    "fileSha256": "960e89e21a2ed2ea9d6ec70c99ecf566dd4f9a85eab78b2cbe991b87178d9a57",
+    "pixelsSha256": "b5a656f10d3c630e39eea52ebf936632c4da12277198eb46ba3b9937a3b4a484",
+    "diffVsMainFilm": {
+      "mean": 0.000014,
+      "max": 11
+    }
+  },
+  "tierSwitchLookback": {
+    "roughBefore": {},
+    "filmMiddle": {},
+    "roughAfter": {},
+    "roundTripDiff": {
+      "mean": 0,
+      "max": 0
+    }
+  }
+}
