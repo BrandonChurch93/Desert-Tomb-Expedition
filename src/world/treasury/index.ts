@@ -25,6 +25,7 @@ import {
   type BlenderAssetIo,
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
+import { attachTreasuryFallenFigure, type LoadedTreasuryFallenFigure } from './fallenFigureAsset';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -36,6 +37,8 @@ export interface TreasuryBuildOptions {
   readonly sconceLit?: boolean;
   /** Reads for the Blender-built doorway, chests, vessels, table and sconce; false keeps the code-built unit. Default: the browser's own. */
   readonly blenderAssets?: BlenderAssetIo | false;
+  /** Select just the figure detail. The other room assets keep their own tier. False is the comparison control. */
+  readonly figureTier?: TreasuryTier | false;
 }
 
 export interface TreasuryBudgetStats {
@@ -61,6 +64,8 @@ export interface TreasuryUnitResult {
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
   readonly blenderReady: Promise<boolean>;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
+  readonly getFallenFigureAsset: () => LoadedTreasuryFallenFigure | null;
+  readonly setFigureTier: (tier: TreasuryTier) => Promise<boolean>;
 }
 
 /**
@@ -259,8 +264,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   let blenderAsset: LoadedBlenderAsset | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
-  const blenderReady = attachBlenderAsset(group, TREASURY_ASSET, blenderIo, { tier }).then((asset) => {
-    if (asset && disposed) asset.dispose();
+  const shellReady = attachBlenderAsset(group, TREASURY_ASSET, blenderIo, { tier }).then((asset) => {
+    if (asset && disposed) { group.remove(asset.object); asset.dispose(); }
     blenderAsset = disposed ? null : asset;
     if (blenderAsset && tier === 'rough') {
       // Collect every texture still referenced by any visible mesh before releasing replaced fallback maps.
@@ -285,9 +290,31 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     return blenderAsset !== null;
   });
 
+  let figure: LoadedTreasuryFallenFigure | null = null;
+  let detail: 'rough' | 'film' | undefined, revision = 0;
+  let figureReady: Promise<boolean> = Promise.resolve(false);
+  const setFigureTier = (t: TreasuryTier): Promise<boolean> => {
+    if (disposed || options.figureTier === false) return Promise.resolve(false);
+    const target = t === 'rough' ? 'rough' : 'film';
+    if (detail === target) return figureReady;
+    detail = target;
+    const id = ++revision;
+    figure?.dispose(); figure = null;
+    const current = () => !disposed && id === revision;
+    figureReady = attachTreasuryFallenFigure(group, atlas, blenderIo, t, current).then(f => {
+      if (!current()) { f?.dispose(); return false; }
+      figure = f;
+      return f !== null;
+    });
+    return figureReady;
+  };
+  if (options.figureTier !== false) void setFigureTier(options.figureTier ?? tier);
+
   const dispose = (): void => {
+    if (disposed) return;
     disposed = true;
-    blenderAsset?.dispose();
+    figure?.dispose(); figure = null;
+    if (blenderAsset) { group.remove(blenderAsset.object); blenderAsset.dispose(); }
     blenderAsset = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
@@ -305,8 +332,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setChestOpen,
     setJewelTaken,
     setWallBrushed,
-    blenderReady,
+    get blenderReady() { return Promise.all([shellReady, figureReady]).then(([shell]) => shell); },
     getBlenderAsset: () => blenderAsset,
+    getFallenFigureAsset: () => figure,
+    setFigureTier,
   };
 }
 
