@@ -6,7 +6,7 @@
   "meshes": {
     "burial_chamber": {
       "glb": "burial_chamber.glb",
-      "triangles": 6342,
+      "triangles": 6514,
       "moves": false
     },
     "burial_sarcophagus_base": {
@@ -85,7 +85,7 @@
   "light": {
     "file": "burial_light_fires.png",
     "uvSet": 1,
-    "scale": 7.72956,
+    "scale": 9.26886,
     "width": 1024,
     "height": 1024,
     "fires": [
@@ -110,24 +110,24 @@
     "bytesMax": 15728640
   },
   "totals": {
-    "triangles": 6584,
-    "bytes": 8270287,
-    "megabytes": 7.887
+    "triangles": 6756,
+    "bytes": 8185440,
+    "megabytes": 7.806
   },
   "files": [
     {
       "path": "public/assets/burial/chamber/burial_chamber.glb",
       "kind": "model",
-      "bytes": 485580,
-      "sha256": "6126582a33fd2fb4f4f6249b4090c25c684a8f0ba73b7e919de700b75b023a58",
+      "bytes": 497452,
+      "sha256": "b2b6df2fea543936cff35186dbeec8a6b76b59c96580b9ad23c01d74562399da",
       "mesh": "burial_chamber",
-      "triangles": 6342
+      "triangles": 6514
     },
     {
       "path": "public/assets/burial/chamber/burial_sarcophagus_base.glb",
       "kind": "model",
-      "bytes": 17032,
-      "sha256": "115eba0e577b5060733e7a67f7f5e7de083c0e8d8f3d6bb13b4ea5774aa8024f",
+      "bytes": 17352,
+      "sha256": "356024033f1d7f8be00051e129cb7466dff5bf8473d09ebd51424c7f3995e6f7",
       "mesh": "burial_sarcophagus_base",
       "triangles": 182
     },
@@ -135,7 +135,7 @@
       "path": "public/assets/burial/chamber/burial_sarcophagus_lid.glb",
       "kind": "model",
       "bytes": 6168,
-      "sha256": "884dd1af45dca4be2c452a0f176c687f8aac6d01f7ed227d8f82f32061da75ca",
+      "sha256": "364942b8114dbb0bbb4a7e8dff192c861e1422b31b9d7999b98b7ff0b78eefca",
       "mesh": "burial_sarcophagus_lid",
       "triangles": 60
     },
@@ -268,8 +268,8 @@
     {
       "path": "public/assets/burial/chamber/burial_light_fires.png",
       "kind": "lightmap",
-      "bytes": 382740,
-      "sha256": "ef9c0bd1edba96ac97a37bb9962adb6e9c7457b6b3c4de6fee3be703072deb88"
+      "bytes": 285701,
+      "sha256": "27fb3de0e6054c41425057d3726b83a7b16a0e9f1521c9098042d94634f2db42"
     }
   ]
 }

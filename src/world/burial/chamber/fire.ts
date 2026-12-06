@@ -261,8 +261,8 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     group.add(mesh);
   }
 
-  // soft haze under the vaulted ceiling (in place of the staging's flat smoke sheets)
-  const hazeGeometry = new THREE.PlaneGeometry(4.8, 7.1);
+  // soft haze under the vaulted ceiling, held 1.5 m back from the doorway (z = -105.0)
+  const hazeGeometry = new THREE.PlaneGeometry(4.6, 5.8);
   hazeGeometry.rotateX(Math.PI / 2); // level, facing down
   const hazeMaterials: THREE.ShaderMaterial[] = [];
   for (const level of BURIAL_HAZE_LEVELS) {
@@ -281,7 +281,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     hazeMaterials.push(mat);
     const mesh = new THREE.Mesh(hazeGeometry, mat);
     mesh.name = 'burial_chamber_haze';
-    mesh.position.set(0, level.y, -108.75);
+    mesh.position.set(0, level.y, -109.4);
     mesh.renderOrder = 5;
     mesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
     group.add(mesh);
