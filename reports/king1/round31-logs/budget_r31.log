@@ -1,0 +1,16 @@
+06:55:26 views WHclay (walk,close,front) started: free 743 MB, peak allowed 19 MB, left at the worst 724 MB (reserve 600 MB)
+06:59:47 views WHclay (walk,close,front) ended: free 720 MB
+07:00:10 views WH2zmclay (walk,close,front) started: free 720 MB, peak allowed 19 MB, left at the worst 701 MB (reserve 600 MB)
+07:04:29 views WH2zmclay (walk,close,front) ended: free 693 MB
+07:04:50 pass WclayP started: free 693 MB, peak allowed 42 MB, left at the worst 651 MB (reserve 600 MB)
+07:11:58 pass WclayP ended: free 657 MB
+07:12:19 views WH3bclay (walk,close,front) started: free 657 MB, peak allowed 19 MB, left at the worst 638 MB (reserve 600 MB)
+07:16:30 views WH3bclay (walk,close,front) ended: free 646 MB
+07:16:52 pass WH3bclayP NOT STARTED: free 641 MB, peak 42 MB, reserve 600 MB
+07:17:12 views WH3bM2 (walk,front) started: free 617 MB, peak allowed 11 MB, left at the worst 606 MB (reserve 600 MB)
+07:19:50 views WH3bM2 (walk,front) ended: free 653 MB
+07:20:11 pass WH3bclayP started: free 671 MB, peak allowed 42 MB, left at the worst 629 MB (reserve 600 MB)
+07:27:28 pass WH3bclayP ended: free 651 MB
+07:27:48 views WH3eclay (walk,close,front) started: free 647 MB, peak allowed 19 MB, left at the worst 628 MB (reserve 600 MB)
+07:32:00 views WH3eclay (walk,close,front) ended: free 620 MB
+07:32:20 pass WH3eclayP NOT STARTED: free 616 MB, peak 42 MB, reserve 600 MB

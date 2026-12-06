@@ -1,10 +1,11 @@
 """sil31.py <glb> ...: each fist's outline and gaps as a walker's eye gets them, measured from the scene by code (no picture is written or marked).
 
 For each eye (the walk still's eye, four eyes of the passing view at walking height, the close and the front still's) the whole model is drawn by depth
-into a window about each fist at 8 cells to a still's pixel (still 1360 x 765; the stills' own lenses), every cell keeping the nearest piece. Printed per hand:
-  px      the fist's seen area in the still's own pixels (all eight pieces), and the window's width and height in pixels
+into a window about each fist at 8 cells to a pixel of a 1360 x 765 frame (the walk still and the pass frames are that size; the close and front stills are 2720 x 1530, so
+in their own pixels the areas are four times the px printed here), through the stills' own lenses, every cell keeping the nearest piece. Printed per hand:
+  px      the fist's seen area in pixels of a 1360 x 765 frame (all eight pieces), and its width and height in those pixels
   solid   seen area over the area of its convex outline (1 = a plain lump; lower = an outline with steps and notches)
-  holes   cells inside the fist's outline where something farther shows through (a gap between its pieces), in still pixels
+  holes   cells inside the fist's outline where something farther shows through (a gap between its pieces), in those pixels
   share   which part of the seen fist is the back, the four fingers (first to little), the thumb, the palm block, the wrist block (per cent)
   fingers how many fingers show more than 2 % of the fist each
   rod     of the rod's own cells in the fist's window: seen, hidden behind a finger, behind the thumb, behind the back/palm/wrist blocks (per cent)

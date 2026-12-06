@@ -1,0 +1,3 @@
+shape31/WH3d/king_left1.glb
+   z+ {"seen_cells": 38892, "disc_mm": 60.0, "share_over_1mm": 0.369, "share_over_3mm": 0.252, "depth_mm_median_of_grooved": 5.28, "q90": 11.32, "deepest": 138.11, "eye_distance_m": 5.44}
+   z- {"seen_cells": 44467, "disc_mm": 60.0, "share_over_1mm": 0.267, "share_over_3mm": 0.179, "depth_mm_median_of_grooved": 4.87, "q90": 7.13, "deepest": 157.75, "eye_distance_m": 5.7}
