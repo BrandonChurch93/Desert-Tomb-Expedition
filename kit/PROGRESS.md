@@ -1017,7 +1017,8 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
 - `/root/ruling_audit_and_gate_builder`: right pry-bar grip 1b3c0907, six views ad497658; grip closes but shaft test approximates its surface. Separate torch basket under way. No hand trial installed.
 - `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
-- `/root/king7_mpfb_figure_builder`: King 7: exact U18 handoff received. V21 lid exposes back-facing eye geometry; no new sculpt. Safe existing-finish diagnostic or 15 GB worker needed for gold. Never merge agent/king7-mpfb.
+- `/root/king7_mpfb_figure_builder`: preservation round handed off; no duplicate job. Retained for eye assessment after actual same-finish gold proof. Never merge agent/king7-mpfb.
+- `/root/bake_timer`: King 7 gold comparison, one transferred slot. Verify exact packet, spare space and unchanged finish; gated sequential proof only. No sculpt, publication or main edits.
 - `/root/king2_mpfb_figure_builder`: key room 18: stripe traced in code to the right-hand torch holder. Check actual slab travel, wheel contrast and rear lining from final film before deciding.
 - `/root/king6_mpfb_figure_builder`: entrance R2b: both lenses and near clay opened; asymmetry, safer off-path sand, bent-wall clearance and longer shadows still needed. Do not move route or camera.
 - `/root/king3_mpfb_figure_builder`: King 1: R24 gold in 51534774 opened; R25 lip parting, cheeks and local normals under fixed finish. Shared pose, rods, neck and costume stay.
@@ -2765,6 +2766,8 @@ none
   - 10:41 PM MT: Kings: R24 gold front, face and hands opened; round 25 targets lip and cheek. King 7 original scene and handoff verified; revised eye exposes back-facing geometry. Gold proof not reached.
   - 10:41 PM MT: Storage: preserved original models and stills. Losslessly archived unused Blender interface translations, verified the archive and RAM copy, then linked the live folder; 49,127,424 bytes freed on disk.
   - 10:41 PM MT: the hundred-and-fifty-first status: tick at 10:41 PM MT; next by 11:11 PM MT. Beam installed. Collision, reach and material trials remain separate. No score, approval, paid sound, new deployment or finished whole-film render.
+  - 10:47 PM MT: Status 151: all 76 attachments acknowledged. Compared decoded images and video frames before releasing reproducible copies; summed free-space change 247,459,840 bytes. Originals kept. No publication.
+  - 10:47 PM MT: After tick: King 7 preservation round handed off to one existing Blender worker. Exact source packet supplied; setup and space checks precede any bake. No gold picture yet.
 
 ## From planning (Dec 1, 2026)
 
