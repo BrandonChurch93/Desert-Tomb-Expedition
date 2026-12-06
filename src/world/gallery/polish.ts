@@ -45,7 +45,8 @@ export const GALLERY_POLISH = {
   kingInsetM: 0.3,
   /** Foreground: share of the floor's light left nearest the entrance, and the z span over which it comes back. */
   // round 28A: 0.42 -> 0.39; round 32A: 0.52 on the floor's e3995786, whose paving is darker (front strip 31.2 against LOOK's 36.1)
-  foreKeep: 0.52,
+  // round 33A (the lead: LOOK is not dark at the front; the dark front in our stills was this darkening): taken out
+  foreKeep: 1.0,
   /** Round 23A: the glow of a burning torch on the rim of its own bowl (linear, added). */
   // round 28A: 0.5 -> 0.3, on the rim only: LOOK's holder reads dark against its lit shaft
   bowlGlow: 0.3,
@@ -114,13 +115,16 @@ export const GALLERY_POLISH = {
   /** Round 27A: the broad warm wash a fire lays on its own shaft all round (most on the side that faces it), as a
    *  share of the shaft's own colour: it keeps firelight on the far shafts, where the lamps' own reach thins. */
   pillarWashGain: 3.2,
+  /** Round 33A: the fires' light on a pillar's upper painted bands and flaring top, as a share of the paint's own colour. */
+  capitalFireGain: 2.3,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
   king2ClampRadiusM: 1.25,
   king2ClampKnee: 1.25,
   /** The sand stream under the crack: share of the grains in it and its radius (m). */
   sandStreamShare: 0.8,
-  sandStreamRadiusM: 0.22,
+  // round 33A: 0.22 -> 0.09 (the grains keep to the line of the fall: a line, not a cloud of sparkles)
+  sandStreamRadiusM: 0.09,
   /** The far void's curtain: where it hangs (z) and the distances over which it closes (m from the eye). */
   voidCurtainZ: -96.0,
   voidCurtainFromM: 16.0,
@@ -335,8 +339,9 @@ export function applyGalleryGrounding(
         // round 31A: on the floor's 9c8d664a the plinths' stone is darker again (left 5.7, right 11.2): the share is doubled
         // (on the floor's 923e1953 the plinths are a lighter grey: left 24.3, right 27.5 at the doubled share; halved again)
         float galleryRightK = mix( 1.0, 1.67, step( 0.0, vGalleryPoolPos.x ) );
-        float galleryLive = galleryGround * 0.47 * galleryRightK * mix( 1.0, 3.6, galleryFirstLeft );
-        galleryGround *= 0.46 * galleryRightK * mix( 1.0, 3.6, galleryFirstLeft );
+        // round 33A: on the floor's f9fe83d0 the left plinth reads 24.7 against LOOK's 15.5: 3.6 -> 2.3
+        float galleryLive = galleryGround * 0.47 * galleryRightK * mix( 1.0, 2.3, galleryFirstLeft );
+        galleryGround *= 0.46 * galleryRightK * mix( 1.0, 2.3, galleryFirstLeft );
         // round 30A (the front corners over LOOK's): the tops of the two plinths by the entrance, and their faces towards it, keep less
         float galleryFaceZ = smoothstep( 0.3, 0.8, inverseTransformDirection( normal, viewMatrix ).z );
         // round 32A (the dark: LOOK's front left plinth stands black towards the eye, L* 3 to 6; ours 18 to 24)
@@ -982,7 +987,7 @@ export function applyGalleryUpperShade(
       outgoingLight *= mix( 1.0, 0.75, smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * guEntr * smoothstep( -0.6, 0.9, vGalleryUp.y ) );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '( 1.9 + 0.1 * guEntr + 0.8 ) * ( vGalleryUp.x < 0.0 ? 3.4 : 4.15 )' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '( 1.9 + 0.1 * guEntr + 0.8 ) * ( vGalleryUp.x < 0.0 ? 2.55 : 3.0 )' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
       // round 28A (the lead: LOOK has cool navy in the shadows and on the walls): a side wall out of its own fires'
       // light keeps what the hall throws back, a cool grey-blue; abreast of a fire it keeps the fire's colour
       ${soffit ? '' : `{
@@ -1154,6 +1159,23 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       outgoingLight *= 1.0 + 0.5 * gpsCore * exp( - pow( vGalleryUp.y + 0.75, 2.0 ) / ( vGalleryUp.y > -0.75 ? 0.9 : 0.2 ) ) * gpsOwnK;
       // (the dark of the round is LOOK's olive gold, not a deeper orange)
       outgoingLight = mix( outgoingLight, dot( outgoingLight, vec3( 0.3, 0.6, 0.1 ) ) * vec3( 1.4, 0.88, 0.34 ), 0.4 * ( 1.0 - gpsStreak ) * gpsOwnK );
+      // round 33A (the lead: capitals and upper shafts near black, where LOOK's flaring tops are lit from the fires
+      // below and show their painted colours; the floor's builder: the streak and the wash end between 0.7 and 1.25 m,
+      // where the upper painted band begins, which is so: gpsShaft above). The fires that burn light the upper bands
+      // and the flaring tops from below: by each fire's distance and by how the surface is turned to it, in the
+      // paint's own colour. No fire burning, no light.
+      {
+        float gpsTopK = smoothstep( 0.6, 1.2, vGalleryUp.y );
+        vec3 gpsNw3 = inverseTransformDirection( normal, viewMatrix );
+        float gpsCapLit = 0.0;
+        for ( int i = 0; i < 16; i ++ ) {
+          if ( uUpTorch[ i ].z <= 0.0 ) continue;
+          vec3 gpsCL = vec3( uUpTorch[ i ].x / ${P.poolInsetShare.toFixed(3)}, -0.75, uUpTorch[ i ].y ) - vGalleryUp;
+          float gpsCd = dot( gpsCL, gpsCL );
+          gpsCapLit += uUpTorch[ i ].z * pow( 0.4 + 0.6 * max( dot( gpsNw3, gpsCL * inversesqrt( gpsCd ) ), -0.4 ), 1.6 ) / ( 1.0 + gpsCd / 4.0 );
+        }
+        outgoingLight += diffuseColor.rgb * vec3( 1.0, 0.62, 0.28 ) * ( ${P.capitalFireGain.toFixed(3)} * min( gpsCapLit, 1.2 ) * gpsTopK * mix( 0.25, 1.0, smoothstep( -89.5, -79.0, vGalleryUp.z ) ) );
+      }
     }
     #include <opaque_fragment>`,
     );
@@ -1179,7 +1201,8 @@ export function applyGalleryBowlGlow(material: THREE.MeshStandardMaterial, unifo
       }
       float gbRim = smoothstep( -1.3, -1.08, vGalleryBowl.y ) * ( 1.0 - smoothstep( -0.95, -0.8, vGalleryBowl.y ) );
       // round 28A: the cup and its stem are dark metal: they keep a third of the light that falls on them
-      outgoingLight *= vec3( 0.36, 0.31, 0.27 );
+      // round 33A (the lead: an iron bowl on its arm, as LOOK's; ours stood a pale brown): dark iron
+      outgoingLight *= vec3( 0.2, 0.17, 0.15 );
       // round 29A: the gallery's own bowl is wide and its wall stands in the old cup's baked light: under its rim it
       // is dark iron, and the fire's glow lies on the rim alone
       float gbTop = smoothstep( -1.085, -1.05, vGalleryBowl.y ) * ( 1.0 - smoothstep( -0.95, -0.8, vGalleryBowl.y ) );
@@ -1234,6 +1257,14 @@ export function applyGalleryKingClamp(material: THREE.MeshStandardMaterial): voi
       }
       gkFacing /= max( gkReach, 0.0001 );
       outgoingLight *= mix( vec3( 1.0 ), mix( vec3( 0.4, 0.32, 0.28 ), vec3( 1.45, 1.32, 1.12 ), gkFacing ), smoothstep( 0.04, 0.3, gkReach ) );
+      // round 33A (my finding of round 32A: on four statues the side turned to the wall read lighter than the side
+      // turned to the aisle, the reverse of LOOK): the fires burn on the aisle's side of the rows, so a king's side
+      // towards the aisle keeps its light and the side towards the wall falls to shade. No light is added from nowhere.
+      // (by the surface's turn alone the halves did not part: measured, the wall half still read 3 to 16 L* over the
+      // aisle half. So by place too: across a king's breadth the light falls from its aisle edge to its wall edge.)
+      float gkAisle = - gkNw.x * sign( vGalleryK2.x );
+      float gkWall = smoothstep( -0.3, 0.3, abs( vGalleryK2.x ) - 3.8 );
+      outgoingLight *= mix( 1.0, mix( 0.8, 1.08, smoothstep( -0.45, 0.5, gkAisle ) ) * mix( 1.2, 0.45, gkWall ), smoothstep( 0.04, 0.3, gkReach ) );
     }`,
     { uBounce: { value: 0 }, uKingFire: KING_FIRES },
     'uniform vec3 uKingFire[ 16 ];',
@@ -1350,15 +1381,20 @@ const STREAM_FRAG = /* glsl */ `
     float powder = 0.50 + 0.50 * gFbm( vec2( d * 9.0 + 9.0, down * 24.0 - uTimeS * 3.4 ) );
     // round 22A: fine falling grains, not an upright streak: the even body is thin, the grains in it carry the light
     float grains = smoothstep( 0.7, 0.9, gNoise( vec2( d * 75.0 + 3.0, down * 130.0 - uTimeS * 7.0 ) ) );
-    float trickle = body * ( 0.1 + 0.4 * strands * gaps + 2.0 * grains * ( 0.4 + 0.6 * gaps ) ) * powder * 0.27 + exp( - d * d / ( 9.0 * w * w ) ) * 0.045 * powder;
+    float trickle = body * ( 0.1 + 0.4 * strands * gaps + 0.9 * grains * ( 0.4 + 0.6 * gaps ) ) * powder * 0.27 + exp( - d * d / ( 9.0 * w * w ) ) * 0.045 * powder;
     // wide dusty bloom fanning out low down where it meets the low cone
     float low = smoothstep( 0.55, 1.0, down );
     float fw = 0.28 + 1.05 * low * low;
     float fan = exp( - off * off / ( fw * fw ) ) * low * ( 0.35 + 0.65 * gFbm( vec2( off * 2.8 + uTimeS * 0.03, down * 22.0 - uTimeS * 0.2 ) ) ) * 0.26;
     float ends = smoothstep( 0.0, 0.05, down ) * smoothstep( 1.0, 0.985, down ) * ( 1.0 - smoothstep( 0.3, 0.92, abs( vUv.x - 0.5 ) * 2.0 ) );
-    float a = ( trickle + fan ) * ends * uShare;
+    // round 33A (the lead: LOOK shows a thin bright line of falling sand from the crack down to the mound; ours
+    // shows sparkles): one thin thread of sand down the stream's middle, a thumb wide, never ruled: it wavers with
+    // the stream, thins and thickens as it falls, and frays where it meets the mound
+    float coreW = mix( 0.014, 0.03, down ) * ( 0.75 + 0.5 * gNoise( vec2( down * 30.0 - uTimeS * 2.0, 5.0 ) ) );
+    float core = exp( - d * d / ( coreW * coreW ) ) * ( 0.55 + 0.45 * gNoise( vec2( down * 60.0 - uTimeS * 5.0, 9.0 ) ) ) * ( 1.0 - 0.6 * smoothstep( 0.9, 1.0, down ) );
+    float a = ( trickle + fan + 0.85 * core ) * ends * uShare;
     if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 1.0, 0.68, 0.32 ) * a, a );
+    gl_FragColor = vec4( mix( vec3( 1.0, 0.68, 0.32 ), vec3( 1.0, 0.8, 0.5 ), clamp( core, 0.0, 1.0 ) ) * a, a );
   }
 `;
 
@@ -1435,7 +1471,29 @@ const WEB_FRAG = /* glsl */ `
   void main() {
     float a = 0.0;
     float seed = floor( vWorld.z * 0.31 ) + step( 0.0, vWorld.x ) * 17.0;
-    if ( vKind > 3.5 ) {
+    if ( vKind > 4.5 ) {
+      // round 33A (the lead: none shows; bring fine single threads back): single hair-fine threads, each with its
+      // own sag, broken in places, a short wisp hanging from one here and there; nothing between them
+      float u = vUv.x;
+      float v = 1.0 - vUv.y;
+      float sag = 4.0 * u * ( 1.0 - u );
+      float pv = max( fwidth( v ), 1e-5 );
+      float s5 = fract( vKind ) * 100.0 + step( 0.0, vWorld.x ) * 17.0;
+      for ( int j = 0; j < 3; j ++ ) {
+        float fj = float( j );
+        float h = gHash( vec2( fj * 7.0 + 1.0, s5 ) );
+        float vj = 0.06 + 0.22 * fj + 0.1 * h + ( 0.08 + 0.3 * h ) * sag + 0.008 * sin( u * 23.0 + h * 30.0 );
+        float d = abs( v - vj ) / pv;
+        float broken = smoothstep( 0.2, 0.36, gNoise( vec2( u * 4.0 + h * 50.0, fj * 3.0 + s5 ) ) );
+        a += 0.8 * exp( - d * d * 0.55 ) * broken * ( 0.55 + 0.45 * h );
+      }
+      float cell = floor( u * 40.0 );
+      float gate = step( 0.8, gHash( vec2( cell, s5 + 3.0 ) ) );
+      float top5 = 0.06 + 0.1 * gHash( vec2( 1.0, s5 ) ) + ( 0.08 + 0.3 * gHash( vec2( 1.0, s5 ) ) ) * sag;
+      float low5 = top5 + 0.1 + 0.35 * gHash( vec2( cell, s5 + 5.0 ) );
+      a += gate * gThread( ( u + 0.006 * sin( v * 29.0 + cell * 1.7 ) ) * 40.0, 1.0 ) * step( top5, v ) * ( 1.0 - smoothstep( low5 - 0.1, low5, v ) ) * 0.4;
+      a *= smoothstep( 0.0, 0.04, u ) * smoothstep( 1.0, 0.96, u );
+    } else if ( vKind > 3.5 ) {
       a = gFestoon( vUv.x, 1.0 - vUv.y, seed );
     } else if ( vKind > 1.5 ) {
       a = mix( 0.74, 0.3, step( 2.5, vKind ) ) * gCloth( vUv.x, 1.0 - vUv.y, seed + vKind * 5.0, step( 2.5, vKind ) );
@@ -1572,6 +1630,30 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       pos.push(xs, 1.18, zs, xs, (b < 2 ? 0.35 : 0.8) + 0.25 * h, zs, xr, 1.25 + 0.2 * h, zr, xs, 1.18, zs, xr, 1.25 + 0.2 * h, zr, xr, 1.9, zr);
       uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
       kind.push(3, 3, 3, 3, 3, 3);
+      sheets++;
+    }
+    // round 33A (the lead: none shows; fine single threads and small webs at the crowns and between pillars and
+    // walls, never as bunting): in the gap between one capital and the next, behind the row, where the dark wall
+    // stands behind them: three hair threads to a span, each with its own sag, all above the kings' crowns (the
+    // lowest at y 1.05, a crown's top at 0.7); and a small torn fan of threads from the flare of the third and the
+    // fourth capital towards the entrance, in the same plane. Nothing hangs before a king.
+    for (let b = 1; b < 3; b++) {
+      const h = hash01(seed, b + (side > 0 ? 30 : 0), 97);
+      const k5 = 5 + 0.01 * (b + (side > 0 ? 10 : 0));
+      const xt = side * (3.74 + 0.06 * h);
+      const zA = pillarZ[b] - 0.5;
+      const zB = pillarZ[b + 1] + 0.62;
+      const yT = 1.95 - 0.05 * h;
+      const yB = 1.05;
+      pos.push(xt, yT, zA, xt, yB, zA, xt, yB, zB, xt, yT, zA, xt, yB, zB, xt, yT, zB);
+      uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
+      kind.push(k5, k5, k5, k5, k5, k5);
+      sheets++;
+      // the small web: its corner at the next capital's flare, its far edge a pace towards the entrance
+      const pz = pillarZ[b + 1];
+      pos.push(side * 3.8, 1.55 + 0.1 * h, pz + 0.72, side * 3.8, 1.97, pz + 1.75 + 0.2 * h, side * 3.8, 1.02 + 0.1 * h, pz + 1.6);
+      uv.push(0, 0.5, 1, 0, 1, 1);
+      kind.push(1, 1, 1);
       sheets++;
     }
     // round 22A: a torn sheet from the Bay 1 king's side (the side away from the entrance) down to its plinth and

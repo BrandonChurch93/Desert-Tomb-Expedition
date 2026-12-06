@@ -82,7 +82,7 @@ const FLAME_VERT = /* glsl */ `
     float ph = uPhase + uSeed * 1.37;
     float cX = sin(h * 6.4 - ph * 1.4142) * 0.58 + cos(h * 12.1 - ph * 2.2361) * 0.42;
     float cZ = cos(h * 5.7 - ph * 1.7321) * 0.58 + sin(h * 10.9 - ph * 2.6458) * 0.42;
-    float tongue = ( 1.0 + 0.46 * sin(h * 9.5 - ph * 2.1 + vAngle * 3.0) * smoothstep(0.10, 0.85, h) ) * mix(1.0, 0.74, smoothstep(0.35, 1.0, h));
+    float tongue = ( 1.0 + 0.46 * sin(h * 9.5 - ph * 2.1 + vAngle * 3.0) * smoothstep(0.10, 0.85, h) ) * mix(1.0, 0.5, smoothstep(0.3, 1.0, h));
     float tipBend = pow(h, 1.38);
 
     // round 31A (the lead: large smooth teardrops beside LOOK's small ragged fires): the outline is drawn in and out
@@ -101,7 +101,8 @@ const FLAME_VERT = /* glsl */ `
 `;
 
 /** Round 26A: the soft bloom round a flame's pale core (the halo's strength at a whole fire). */
-const GLOW_OPACITY = 0.38;
+// round 33A: 0.38 -> 0.22 (the halo lay as a pale veil over the shaft and the king beside the fire)
+const GLOW_OPACITY = 0.22;
 
 const FLAME_FRAG = /* glsl */ `
   uniform float uPhase;
@@ -153,8 +154,13 @@ const FLAME_FRAG = /* glsl */ `
     // the heat falls off up the tongue, so the tips keep their orange-red and never add up to white
     col *= mix(1.0, 0.97, smoothstep(0.34, 0.9, vH));
     col *= (0.88 + 0.24 * uHeat) * (0.8 + 0.3 * tongue) * uIntensityScale;
+    // round 33A (the lead: a white-yellow heart with licking tongues; ours flat yellow shapes): the heart is pale only
+    // low in the flame and where a tongue is seen through its middle; up a tongue and towards its rim the body is a
+    // deep orange, so each tongue shows its own form
+    float heart = smoothstep(0.5, 0.95, ndv) * (1.0 - smoothstep(0.18, 0.62, vH + (0.5 - wisp) * 0.2));
+    col = mix(col * mix(vec3(1.0, 0.7, 0.46), vec3(1.0), heart), vec3(1.0, 0.95, 0.7) * (1.25 * uIntensityScale), 0.55 * heart);
     // the rim of every tongue burns orange and amber; only the heart of the flame is pale
-    col = mix(vec3(1.0, 0.42, 0.06) * (0.75 + 0.45 * wisp), col, smoothstep(0.22, 0.85, ndv));
+    col = mix(vec3(1.0, 0.36, 0.04) * (0.6 + 0.45 * wisp), col, smoothstep(0.22, 0.85, ndv));
 
     // Carved flame-tongue tips so individual licking flames separate cleanly into soft luminous wisps
     // a ragged crown: uneven tongues round the flame, each with its own reach, shifting as it burns
@@ -412,7 +418,7 @@ export function createGalleryTorchFires(
   const lickGeo = createSculptedFlameGeometry(0.086, 1.04, 18, 18);
   const lick2Geo = createSculptedFlameGeometry(0.082, 0.92, 18, 16);
   // round 32A: a bright heart that fills the flame's lower two thirds
-  const coreGeo = createSculptedFlameGeometry(0.062, 1.0, 20, 18);
+  const coreGeo = createSculptedFlameGeometry(0.08, 0.78, 20, 18);
   const glowGeo = new THREE.SphereGeometry(0.54, 16, 12);
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
@@ -427,62 +433,63 @@ export function createGalleryTorchFires(
       height: 1.02,
       wobble: 0.115,
       base: 0xffc840,
-      mid: 0xff9028,
-      tip: 0xf05a10,
+      mid: 0xff8420,
+      tip: 0xe04a0c,
       opacity: 3.0,
       offset: [-0.035, 0, 0.012] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 2.1,
+      intensityScale: 1.55,
     },
     {
       geo: midGeo,
       height: 0.94,
       wobble: 0.095,
       base: 0xffca42,
-      mid: 0xff922a,
-      tip: 0xf05c12,
+      mid: 0xff8622,
+      tip: 0xe04c0e,
       opacity: 3.0,
       offset: [0.048, 0.016, -0.02] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 2.15,
+      intensityScale: 1.6,
     },
     {
       geo: lickGeo,
       height: 1.08,
       wobble: 0.135,
       base: 0xffc03a,
-      mid: 0xff8c24,
-      tip: 0xec580e,
+      mid: 0xff801e,
+      tip: 0xdc480a,
       opacity: 2.8,
       offset: [-0.06, 0.02, -0.03] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.75,
+      intensityScale: 1.35,
     },
     {
       geo: lick2Geo,
       height: 0.98,
       wobble: 0.128,
       base: 0xffbe38,
-      mid: 0xff8a22,
-      tip: 0xea560c,
+      mid: 0xff7e1c,
+      tip: 0xda4608,
       opacity: 2.8,
       offset: [0.06, 0.01, 0.03] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 2.0,
+      intensityScale: 1.45,
     },
     {
       geo: coreGeo,
       // round 31A: the heart is measured over its own height, so its tip is torn and cut as the tongues' are
-      height: 1.0,
+      height: 0.78,
       wobble: 0.052,
       // round 31A: a white heart low in the bowl
-      base: 0xfff0b0,
-      mid: 0xffcc50,
-      tip: 0xff9820,
-      opacity: 1.7,
+      // round 33A: wider, lower, whiter
+      base: 0xfff8dc,
+      mid: 0xffe080,
+      tip: 0xffa030,
+      opacity: 2.3,
       offset: [0.002, 0.020, 0.002] as const,
       blending: THREE.AdditiveBlending,
-      intensityScale: 1.0,
+      intensityScale: 1.5,
     },
   ];
 
@@ -780,7 +787,8 @@ export function createGalleryTorchFires(
       // round 30A: 1.8 -> 1.72, wider (1.35 -> 1.5) and pale further up each tongue (by the stricter rule, foot at the
       // bowl's rim: LOOK 0.92 of the holder, ours 0.58; body first, then height)
       // round 32A (the lead: small, pale and yellow; LOOK's are larger and orange round a bright heart)
-      const heightScale = st.stretchY * 0.82;
+      // round 33A: 0.82 -> 1.0, the tongues drawn to points (LOOK's flame 0.92 of its holder's height, ours 0.44)
+      const heightScale = st.stretchY * 1.0;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];
