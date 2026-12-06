@@ -713,10 +713,46 @@ export function buildTreasuryGeometry(
 
   // Sculpted rumpled dark burlap/linen cushion tucked softly inside the hero chest rim (S05)
   const heroChest = TREASURY_CHESTS.find((c) => c.isHeroOpenable)!;
-  const clothW = 0.45;
-  const clothD = 0.92;
-  const clothSegX = 16;
-  const clothSegZ = 24;
+
+  // Visible thick wooden inner rim & bevelled chest wall collar (stays visible with treasury.glb)
+  const rimParts: GeometryPart[] = [];
+  const rimCx = 10.865;
+  const rimCz = heroChest.centre[2];
+  const rimOuterX = 0.54;
+  const rimOuterZ = 1.05;
+  const rimThick = 0.048;
+  const rimH = 0.052;
+  const rimY = -2.705;
+  // Front (-x) & back (+x) thick cedar rim walls
+  rimParts.push(
+    {
+      geometry: new THREE.BoxGeometry(rimThick, rimH, rimOuterZ),
+      matrix: makeTransform(rimCx - rimOuterX / 2 + rimThick / 2, rimY, rimCz),
+    },
+    {
+      geometry: new THREE.BoxGeometry(rimThick, rimH, rimOuterZ),
+      matrix: makeTransform(rimCx + rimOuterX / 2 - rimThick / 2, rimY, rimCz),
+    },
+    // Left (-z) & right (+z) thick cedar rim walls
+    {
+      geometry: new THREE.BoxGeometry(rimOuterX - rimThick * 2, rimH, rimThick),
+      matrix: makeTransform(rimCx, rimY, rimCz - rimOuterZ / 2 + rimThick / 2),
+    },
+    {
+      geometry: new THREE.BoxGeometry(rimOuterX - rimThick * 2, rimH, rimThick),
+      matrix: makeTransform(rimCx, rimY, rimCz + rimOuterZ / 2 - rimThick / 2),
+    },
+  );
+  const rimGeom = mergeGeometryParts(rimParts);
+  disposables.push(rimGeom);
+  meshes.push(
+    tagMesh(new THREE.Mesh(rimGeom, materials.chestWood), 'treasury_hero_chest_rim_wood', 'prop'),
+  );
+
+  const clothW = 0.44;
+  const clothD = 0.91;
+  const clothSegX = 18;
+  const clothSegZ = 26;
   const clothGeom = new THREE.PlaneGeometry(clothW, clothD, clothSegX, clothSegZ);
   clothGeom.rotateX(-Math.PI / 2);
   const cPos = clothGeom.attributes.position as THREE.BufferAttribute;
@@ -736,23 +772,26 @@ export function buildTreasuryGeometry(
     const edgeDist = Math.max(Math.abs(nx), Math.abs(nz));
     const edgeFall = Math.max(0, 1 - nx * nx * 0.86) * Math.max(0, 1 - nz * nz * 0.80);
     const pillow = Math.pow(edgeFall, 0.72) * 0.088;
+    const rCenter = Math.hypot(lx / 0.155, lz / 0.235);
+    const angCenter = Math.atan2(lz, lx);
+    const radialGather = Math.sin(angCenter * 7 + rCenter * 5.2) * 0.0085 * Math.min(1, rCenter * 1.4) * edgeFall;
     const folds =
-      (Math.sin(lx * 26 + lz * 10.5) * 0.016 +
-        Math.cos(lz * 19 - lx * 15) * 0.012 +
-        Math.sin((lx - lz) * 34) * 0.006) *
-      (0.25 + 0.75 * edgeFall);
-    // Gentle concave nest under the scorpion + soft drop into the chest cavity around the rim
-    const rCenter = Math.hypot(lx / 0.16, lz / 0.24);
-    const nestDip = Math.exp(-rCenter * rCenter * 1.4) * -0.014;
-    const rimTuck = edgeDist > 0.76 ? -Math.pow((edgeDist - 0.76) / 0.24, 1.5) * 0.055 : 0;
+      (Math.sin(lx * 26 + lz * 10.5) * 0.014 +
+        Math.cos(lz * 19 - lx * 15) * 0.011 +
+        Math.sin((lx - lz) * 34) * 0.0055) *
+        (0.25 + 0.75 * edgeFall) +
+      radialGather;
+    // Soft concave depression in the linen where the scorpion rests (stays clearly legible when empty)
+    const nestDip = Math.exp(-rCenter * rCenter * 1.55) * -0.026;
+    const rimTuck = edgeDist > 0.74 ? -Math.pow((edgeDist - 0.74) / 0.26, 1.5) * 0.062 : 0;
     const yVal = pillow + folds + nestDip + rimTuck;
     cPos.setY(i, yVal);
 
-    // Vertex-colored crease AO & dark contact shadow pool under the scorpion for strong jewel separation
-    const creaseShade = Math.max(0.55, Math.min(1.0, 0.86 + folds * 8.0));
-    const pocketAO = 1.0 - Math.exp(-rCenter * rCenter * 1.25) * 0.44;
-    const rimAO = edgeDist > 0.78 ? 1.0 - ((edgeDist - 0.78) / 0.22) * 0.35 : 1.0;
-    const shade = Math.max(0.32, Math.min(1.0, creaseShade * pocketAO * rimAO));
+    // Vertex-colored crease AO & soft recessed shadow pool inside the linen depression
+    const creaseShade = Math.max(0.55, Math.min(1.0, 0.86 + folds * 8.5));
+    const pocketAO = 1.0 - Math.exp(-rCenter * rCenter * 1.45) * 0.50;
+    const rimAO = edgeDist > 0.76 ? 1.0 - ((edgeDist - 0.76) / 0.24) * 0.38 : 1.0;
+    const shade = Math.max(0.28, Math.min(1.0, creaseShade * pocketAO * rimAO));
     cColors[i * 3] = shade;
     cColors[i * 3 + 1] = shade * 0.97;
     cColors[i * 3 + 2] = shade * 0.92;
@@ -768,15 +807,15 @@ export function buildTreasuryGeometry(
   clothMesh.position.set(10.86, -2.696, heroChest.centre[2]);
   meshes.push(clothMesh);
 
-  // Sculpted hero gold scorpion jewel (~0.38 m long) with bold lapis-blue dorsal inlay resting atop dark cloth (S05)
+  // Sculpted hero gold scorpion jewel (~0.38 m long) with curled tail, two open claws & lapis-blue dorsal inlay (S05)
   const jewelGoldParts: GeometryPart[] = [];
   const jewelLapisParts: GeometryPart[] = [];
   const lapisParts: GeometryPart[] = [];
-  const jx = 10.875;
-  const jy = -2.616;
+  const jx = 10.880;
+  const jy = -2.636;
   const jz = heroChest.centre[2];
-  const jYaw = -0.34; // 3/4 presentation toward treasury.s05 and walker cameras
-  const jScale = 1.12;
+  const jYaw = -0.64; // 3/4 silhouette so curled tail & both open pincer claws read cleanly at walker scale and S05
+  const jScale = 0.98;
   const jewelRootMat = makeTransform(jx, jy, jz, 0, jYaw, 0, jScale, jScale, jScale);
   const jTransform = (
     x: number,
@@ -812,17 +851,17 @@ export function buildTreasuryGeometry(
     });
   }
 
-  // 5-segment arching metasoma (tail) curving upward & forward over the back (max y <= jy + 0.105 = -2.487, clears closed lid!)
+  // 5-segment arching metasoma (curled tail) curving upward & forward over the back (clears closed vaulted lid!)
   const tailArc: Array<[number, number, number, number]> = [
-    [0.12, 0.028, 0.024, -0.45],
-    [0.145, 0.05, 0.021, -0.95],
-    [0.152, 0.078, 0.019, -1.55],
-    [0.132, 0.098, 0.017, -2.25],
-    [0.098, 0.104, 0.015, -2.85],
+    [0.122, 0.032, 0.025, -0.42],
+    [0.152, 0.058, 0.022, -0.92],
+    [0.160, 0.090, 0.020, -1.52],
+    [0.138, 0.114, 0.018, -2.22],
+    [0.100, 0.118, 0.016, -2.85],
   ];
   for (const [tx, ty, tr, rotZ] of tailArc) {
     jewelGoldParts.push({
-      geometry: new THREE.CylinderGeometry(tr * 0.85, tr, 0.036, 8),
+      geometry: new THREE.CylinderGeometry(tr * 0.85, tr, 0.038, 8),
       matrix: jTransform(tx, ty, 0, 0, 0, rotZ),
     });
     jewelLapisParts.push({
@@ -830,39 +869,39 @@ export function buildTreasuryGeometry(
       matrix: jTransform(tx, ty + 0.008, 0),
     });
   }
-  // Curved gold telson (stinger bulb + sharp curved point)
+  // Curved gold telson (stinger bulb + sharp curved stinger tip pointing forward)
   jewelGoldParts.push(
     {
-      geometry: new THREE.SphereGeometry(0.018, 8, 6),
-      matrix: jTransform(0.072, 0.1, 0, 0, 0, 0, 1.25, 0.95, 0.95),
+      geometry: new THREE.SphereGeometry(0.019, 8, 6),
+      matrix: jTransform(0.070, 0.112, 0, 0, 0, 0, 1.3, 0.98, 0.98),
     },
     {
-      geometry: new THREE.ConeGeometry(0.009, 0.034, 6),
-      matrix: jTransform(0.048, 0.092, 0, 0, 0, 1.95),
+      geometry: new THREE.ConeGeometry(0.0095, 0.040, 6),
+      matrix: jTransform(0.042, 0.100, 0, 0, 0, 2.02),
     },
   );
 
-  // Twin articulated pedipalps (upper arms + curved open pincer claws in front, -x)
+  // Twin articulated pedipalps (upper arms + wide crescent-curved open pincer claws in front, -x)
   for (const side of [-1, 1]) {
-    // Upper arm
+    // Upper arm sweeping outward
     jewelGoldParts.push({
-      geometry: new THREE.CylinderGeometry(0.012, 0.015, 0.072, 7),
-      matrix: jTransform(-0.102, 0.016, side * 0.056, side * 0.45, 0, Math.PI / 2 - 0.35),
+      geometry: new THREE.CylinderGeometry(0.013, 0.016, 0.078, 7),
+      matrix: jTransform(-0.104, 0.018, side * 0.062, side * 0.52, 0, Math.PI / 2 - 0.35),
     });
     // Forearm + swollen claw palm
     jewelGoldParts.push({
-      geometry: new THREE.SphereGeometry(0.024, 8, 6),
-      matrix: jTransform(-0.148, 0.018, side * 0.078, 0, side * 0.35, 0, 1.45, 0.72, 0.92),
+      geometry: new THREE.SphereGeometry(0.026, 8, 6),
+      matrix: jTransform(-0.154, 0.020, side * 0.090, 0, side * 0.38, 0, 1.50, 0.72, 0.95),
     });
-    // Outer & inner pincer fingers
+    // Arched outer & inner crescent pincer fingers with clear open gap
     jewelGoldParts.push(
       {
-        geometry: new THREE.ConeGeometry(0.009, 0.052, 6),
-        matrix: jTransform(-0.184, 0.016, side * 0.074, 0, side * 0.25, Math.PI / 2),
+        geometry: new THREE.ConeGeometry(0.010, 0.064, 6),
+        matrix: jTransform(-0.194, 0.018, side * 0.098, 0, side * 0.42, Math.PI / 2),
       },
       {
-        geometry: new THREE.ConeGeometry(0.007, 0.044, 6),
-        matrix: jTransform(-0.178, 0.015, side * 0.056, 0, -side * 0.28, Math.PI / 2),
+        geometry: new THREE.ConeGeometry(0.008, 0.054, 6),
+        matrix: jTransform(-0.186, 0.017, side * 0.068, 0, -side * 0.32, Math.PI / 2),
       },
     );
   }
