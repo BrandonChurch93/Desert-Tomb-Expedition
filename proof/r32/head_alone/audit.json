@@ -1,0 +1,190 @@
+{
+  "label": "head_alone",
+  "glbDiskBytes": 487896,
+  "glbDiskSha256": "f62167e07cb747f4ab8912445b9c4c5965429d3627deb1021f0f943d0d552b1f",
+  "servedGlbInfo": {
+    "status": 200,
+    "bytes": 487896,
+    "sha256": "f62167e07cb747f4ab8912445b9c4c5965429d3627deb1021f0f943d0d552b1f"
+  },
+  "glbMatch": true,
+  "consoleErrors": [],
+  "totalTris": 20422,
+  "visibleMeshes": 35,
+  "standInVisible": 35,
+  "tibiaMaxX": 1.8788,
+  "footDustInfo": {
+    "present": true,
+    "depthTest": true,
+    "depthWrite": false,
+    "polygonOffset": true,
+    "renderOrder": 3
+  },
+  "groundGridStatus": {
+    "active": true,
+    "meshNames": [
+      "arch_floor",
+      "arch_sand"
+    ],
+    "buildCount": 1,
+    "key": "1f2d6855-20e1-4ba1-80d4-697c7b7c0d4b|arch_floor:be401b69-7fe9-4078-9e40-d96f25e1b137,arch_sand:92226684-9ee2-43a8-bbc1-abe9812881b0",
+    "stats": {
+      "triangleCount": 1724,
+      "cellSizeM": 0.5,
+      "nx": 18,
+      "nz": 69,
+      "maxTrisPerCell": 27,
+      "avgTrisPerOccupiedCell": 7.56,
+      "buildTimeMs": 4.2
+    }
+  },
+  "approachArriveTick": -1,
+  "minStanceFeet": 0,
+  "minDistToWalkerM": 2.4,
+  "hissSizeMetrics": {
+    "fullWidthM": 6.524,
+    "fullHeightAboveFloorM": 4.699,
+    "fullLengthM": 4.969,
+    "bodyLengthM": 3.233,
+    "clawSpanM": 6.524,
+    "singleClawLenM": 2.824,
+    "stingHeightAboveFloorM": 4.699,
+    "bodyPosXZ": [
+      0,
+      -98.4
+    ]
+  },
+  "cost": {
+    "stepAvgUs": 330.56,
+    "stepP95Us": 500,
+    "stepMaxUs": 29400
+  },
+  "contact": {
+    "stanceLegFrames": 4778,
+    "badFramesGt2Mm": 0,
+    "badFramesGt5Mm": 0,
+    "badLegFramesGt2Mm": 0,
+    "badLegFramesGt5Mm": 0,
+    "penP50Mm": 0.006,
+    "penP90Mm": 0.013,
+    "penP95Mm": 0.019,
+    "penP99Mm": 0.038,
+    "penMaxMm": 0.281,
+    "hoverP50Mm": 0,
+    "hoverP90Mm": 0.001,
+    "hoverP95Mm": 0.004,
+    "hoverP99Mm": 0.013,
+    "hoverMaxMm": 0.048,
+    "worstPen": {
+      "mm": 0.281,
+      "tick": 112,
+      "phase": "turn_emerge",
+      "legId": "R0",
+      "posXZ": [
+        2.023,
+        -104.497
+      ]
+    },
+    "worstHover": {
+      "mm": 0.048,
+      "tick": 269,
+      "phase": "approach",
+      "legId": "L0",
+      "posXZ": [
+        -1.774,
+        -97.063
+      ]
+    }
+  },
+  "perFoot": {
+    "L0": {
+      "count": 557,
+      "maxPenMm": 0.048,
+      "maxHoverMm": 0.048,
+      "worstTick": 291,
+      "worstPhase": "approach"
+    },
+    "L1": {
+      "count": 617,
+      "maxPenMm": 0.05,
+      "maxHoverMm": 0.031,
+      "worstTick": 382,
+      "worstPhase": "approach"
+    },
+    "L2": {
+      "count": 557,
+      "maxPenMm": 0.053,
+      "maxHoverMm": 0.009,
+      "worstTick": 878,
+      "worstPhase": "retreat"
+    },
+    "L3": {
+      "count": 635,
+      "maxPenMm": 0.034,
+      "maxHoverMm": 0.023,
+      "worstTick": 845,
+      "worstPhase": "retreat"
+    },
+    "R0": {
+      "count": 612,
+      "maxPenMm": 0.281,
+      "maxHoverMm": 0.047,
+      "worstTick": 112,
+      "worstPhase": "turn_emerge"
+    },
+    "R1": {
+      "count": 594,
+      "maxPenMm": 0.037,
+      "maxHoverMm": 0.036,
+      "worstTick": 63,
+      "worstPhase": "turn_emerge"
+    },
+    "R2": {
+      "count": 612,
+      "maxPenMm": 0.03,
+      "maxHoverMm": 0.048,
+      "worstTick": 633,
+      "worstPhase": "retreat"
+    },
+    "R3": {
+      "count": 594,
+      "maxPenMm": 0.028,
+      "maxHoverMm": 0.016,
+      "worstTick": 621,
+      "worstPhase": "retreat"
+    }
+  },
+  "perPhase": {
+    "rest": {
+      "count": 120,
+      "maxPenMm": 0.033,
+      "maxHoverMm": 0.045,
+      "badGt2": 0
+    },
+    "turn_emerge": {
+      "count": 391,
+      "maxPenMm": 0.281,
+      "maxHoverMm": 0.039,
+      "badGt2": 0
+    },
+    "approach": {
+      "count": 2048,
+      "maxPenMm": 0.05,
+      "maxHoverMm": 0.048,
+      "badGt2": 0
+    },
+    "hiss": {
+      "count": 863,
+      "maxPenMm": 0.043,
+      "maxHoverMm": 0.045,
+      "badGt2": 0
+    },
+    "retreat": {
+      "count": 1356,
+      "maxPenMm": 0.053,
+      "maxHoverMm": 0.048,
+      "badGt2": 0
+    }
+  },
+  "plinthCount": 97
+}

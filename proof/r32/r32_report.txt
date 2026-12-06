@@ -1,0 +1,59 @@
+R32 FINAL REPORT — COMBINED TESTABLE SCORPION CANDIDATE
+Date: 2026-12-06 UTC
+Candidate branch: agent/scorpion-r32-candidate @ 9eed4c63
+Proof branch: agent/scorpion-look-proof-r32
+Base: origin/main @ b80da81923d1c781cdaba3547cfc3c9b18d3a171 (never written; no Blender branch merged; all earlier branches and trials preserved)
+
+1. VERDICT
+TESTABLE CANDIDATE READY — keeps BOTH the R31 forehead/pincer geometry+shader work AND the independently measured R30 ground contact + plinth depth occlusion with zero regression on any pose across the real gallery encounter (planted turn, approach, hiss, retreat).
+
+2. IMMUTABLE SOURCE ATTRIBUTIONS
+- agent/scorpion-r31-head-geom @ 4d59e18ea6546601cd31116dfaf5e39a9c901ed3:
+  - public/assets/creatures/scorpion/{scorpion.glb,scorpion_albedo.png,scorpion_normal.png,scorpion_orm.png,manifest.json}
+    (487,896 B, SHA-256 f62167e07cb747f4ab8912445b9c4c5965429d3627deb1021f0f943d0d552b1f; flush #32/#34 brow ridges, lowered #30/#31/#33 ocular tubercle, recessed #2..#9 lateral eyes, compact tucked chelicerae)
+  - src/creatures/scorpionLoader.ts (untreated forehead headW=0.0, matte sandstone pincer-arm crest armJuncW, depthTest:true 3x3 sand-conformed foot shadows, renderOrder=3)
+  - src/creatures/scorpion.ts skeleton/stance layout & src/creatures/scorpion.test.ts
+- agent/scorpion-r30-port @ 505f9b501d9a1ebfd0b2fdb6fad5fd76e986a493:
+  - src/creatures/scorpionGroundIndex.ts (2D spatial triangle heightfield over arch_floor + instanced GPU-displaced arch_sand)
+  - src/creatures/scorpion.ts 2-pass curved-sole IK settle (+/-0.09 m world-Y clamp, dynamic soleMinX = maxX - 0.017)
+  - src/creatures/scorpionContact.test.ts + buildFootDustMesh().memoryBytes export
+
+3. PRESERVED INVARIANTS & REFERENCE CHECK
+- Supplied keys verified against config/showcase.json (all SHA-256 MATCH):
+  - S09: 35ce112a9b18133522676bb019fbb0b5c35d3315cee56292dfd475fe860f63e8
+  - T-G: 0f91eebd1471e84656bb673eaafd8ef3d538ef0de403ae964d79b646660d281f
+  - T-H: 12fc138c7d55be2b0675108db92aeb9316b1b85df7bbbcc9041ee81e658550c5
+  - 04-LOOK.md matches kit/04-LOOK.md
+- Preserved: origin/main locomotion speeds (1.65 m/s emerge/walk, 1.35 m/s back_away), WALKER_BODY_RADIUS_M (minDistToWalkerM = 2.400 m, final bodyPosXZ = [0, -98.4] identical to main), gallery lighting, existing camera, material response outside treatment, licences, no sound, no paid calls, no deployment.
+- Unit & contract tests on agent/scorpion-r32-candidate: tsc --noEmit (0 errors), vitest src/creatures/ (11/11 passed: scorpionLoader 1/1, scorpionContact 4/4, scorpion 6/6).
+
+4. 4-WAY REAL-GALLERY COMPARISON (900 ticks: rest -> planted turn -> approach -> hiss -> retreat)
+Oracle: independent world-space triangle sampler over real gallery arch_floor + instanced GPU-displaced arch_sand (matching applyArchSandLipDisplacement in gallery/architecture/loader.ts).
+
+Condition          | GLB bytes / sha12     | tibiaMaxX | Grid / depthTest | penP95 / penMax mm | hovP95 / hovMax mm | Bad >2mm / >5mm | stepAvg us | ClawSpan / BodyLen / StingH
+-------------------|-----------------------|-----------|------------------|--------------------|--------------------|-----------------|------------|----------------------------
+main_unchanged     | 423,352 / 9271b7daecd1| 1.3000 m  | false / none     | 234.230 / 412.992  | 0.000 / 0.000      | 876 / 876       | 120.2 us   | 3.364 / 0.631* / 2.534 m
+contact_alone      | 423,352 / 9271b7daecd1| 1.3000 m  | true  / true     |   0.012 /   1.270  | 0.288 / 0.913      |   0 /   0       | 261.1 us   | 3.364 / 0.631* / 2.534 m
+head_alone (R31)** | 487,896 / f62167e07cb7| 1.8788 m  | true  / true     |   0.019 /   0.281  | 0.004 / 0.048      |   0 /   0       | 330.6 us   | 6.524 / 3.233  / 4.699 m
+r32_together       | 487,896 / f62167e07cb7| 1.8788 m  | true  / true     |   0.018 /   0.048  | 0.008 / 0.050      |   0 /   0       | 362.2 us   | 6.524 / 3.233  / 4.699 m
+
+* v1 GLB has separate body mesh naming; fullLengthM = 4.608 m, clawSpanM = 3.364 m (undersized vs kit/sheets/scorpion.md 6.0-7.0 m threat spread).
+** Note on head_alone (4d59e18e): R31 carried the R29 single-pass (+/-0.04 m, hardcoded 1.862) leg settle and altered locomotion speeds (2.45/1.65 m/s); its R31-era audit had measured against undisplaced sand (10.079/42.478 mm). Measured against the true GPU-displaced sand oracle here, head_alone peaks at 0.281 mm pen (R0 tick 112 turn_emerge); r32_together upgrades it with R30's 2-pass (+/-0.09 m, dynamic maxX - 0.017) settle, cutting max pen 5.85x to 0.048 mm while restoring origin/main 1.65/1.35 m/s timings and adding scorpionContact.test.ts.
+
+5. PER-FOOT & PER-PHASE DISTRIBUTION ON r32_together (4,794 stance leg-frames, 0 bad >2mm / >5mm)
+- Phases:
+  - rest (120):        maxPen 0.033 mm, maxHover 0.045 mm
+  - turn_emerge (499): maxPen 0.048 mm, maxHover 0.049 mm  [worst pen: R1 tick 148 at (2.111, -103.790)]
+  - approach (1,938):  maxPen 0.042 mm, maxHover 0.050 mm  [worst hover: L1 tick 320 at (-2.145, -97.979)]
+  - hiss (908):        maxPen 0.016 mm, maxHover 0.000 mm
+  - retreat (1,329):   maxPen 0.047 mm, maxHover 0.048 mm
+- All 8 feet (maxPen / maxHover mm):
+  - L0: 0.047 / 0.048 | L1: 0.047 / 0.050 | L2: 0.046 / 0.031 | L3: 0.041 / 0.010
+  - R0: 0.041 / 0.047 | R1: 0.048 / 0.050 | R2: 0.040 / 0.038 | R3: 0.035 / 0.020
+- Depth occlusion behind plinth: footDust depthTest=true, depthWrite=false, polygonOffset=true, renderOrder=3; scorpion meshes renderOrder=4; verified in scorpionContact.test.ts AND visually in view2_oblique.png (foreground right stone plinth cleanly occludes rear right foot and contact shadow with zero bleed-through).
+
+6. SIZE, SILHOUETTE, SHEEN & COST
+- Size vs kit/sheets/scorpion.md (body ~3.0 m, threat claw spread 6.0-7.0 m, sting ~3.0+ m):
+  bodyLength 3.233 m, clawSpan 6.524 m, fullLength 4.969 m, stingHeight 4.699 m.
+- Silhouette & sheen: view1_walking.png (7.5 m straight-on) and view2_oblique.png (oblique passing angle) confirm flush rounded forehead with zero diagonal brow bars, compact lowered ocular tubercle and recessed lateral eyes, matte sandstone pincer-arm crest separating claws from dark obsidian body, and grounded feet on both stone and sand.
+- Cost & budgets: 20,422 tris (<= 25,000), 35 visible meshes (<= 35), ScorpionGroundIndex 111.5 KB (2.9 ms one-time build, 1,724 tris), footDust 166.9 KB, step avg 362.2 us (p95 600 us), 0 console errors.

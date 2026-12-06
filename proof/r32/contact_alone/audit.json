@@ -1,0 +1,191 @@
+{
+  "label": "contact_alone",
+  "glbDiskBytes": 423352,
+  "glbDiskSha256": "9271b7daecd1cd89485c83a8eb1481fdc589cea91db91df8dcbcd9f3e85c15c8",
+  "servedGlbInfo": {
+    "status": 200,
+    "bytes": 423352,
+    "sha256": "9271b7daecd1cd89485c83a8eb1481fdc589cea91db91df8dcbcd9f3e85c15c8"
+  },
+  "glbMatch": true,
+  "consoleErrors": [],
+  "totalTris": 16402,
+  "visibleMeshes": 35,
+  "standInVisible": 35,
+  "tibiaMaxX": 1.3,
+  "footDustInfo": {
+    "present": true,
+    "depthTest": true,
+    "depthWrite": false,
+    "polygonOffset": true,
+    "renderOrder": 3
+  },
+  "groundGridStatus": {
+    "active": true,
+    "meshNames": [
+      "arch_floor",
+      "arch_sand"
+    ],
+    "buildCount": 1,
+    "key": "6aa3346b-ff85-4bf1-92c4-4eb9e2b425c8|arch_floor:706d545f-fbf3-44d6-82fe-713e2ffc6466,arch_sand:79ac8999-8908-4276-893e-079bd6dad671",
+    "stats": {
+      "triangleCount": 1724,
+      "cellSizeM": 0.5,
+      "nx": 18,
+      "nz": 69,
+      "maxTrisPerCell": 27,
+      "avgTrisPerOccupiedCell": 7.56,
+      "buildTimeMs": 3.4,
+      "memoryBytes": 111480
+    }
+  },
+  "approachArriveTick": -1,
+  "minStanceFeet": 1,
+  "minDistToWalkerM": 2.4,
+  "hissSizeMetrics": {
+    "fullWidthM": 3.364,
+    "fullHeightAboveFloorM": 2.534,
+    "fullLengthM": 4.608,
+    "bodyLengthM": 0.631,
+    "clawSpanM": 3.364,
+    "singleClawLenM": 2.325,
+    "stingHeightAboveFloorM": 2.534,
+    "bodyPosXZ": [
+      0,
+      -98.4
+    ]
+  },
+  "cost": {
+    "stepAvgUs": 261.11,
+    "stepP95Us": 400,
+    "stepMaxUs": 4300
+  },
+  "contact": {
+    "stanceLegFrames": 5189,
+    "badFramesGt2Mm": 0,
+    "badFramesGt5Mm": 0,
+    "badLegFramesGt2Mm": 0,
+    "badLegFramesGt5Mm": 0,
+    "penP50Mm": 0,
+    "penP90Mm": 0.001,
+    "penP95Mm": 0.012,
+    "penP99Mm": 0.222,
+    "penMaxMm": 1.27,
+    "hoverP50Mm": 0.001,
+    "hoverP90Mm": 0.235,
+    "hoverP95Mm": 0.288,
+    "hoverP99Mm": 0.493,
+    "hoverMaxMm": 0.913,
+    "worstPen": {
+      "mm": 1.27,
+      "tick": 55,
+      "phase": "turn_emerge",
+      "legId": "R3",
+      "posXZ": [
+        -2.156,
+        -104.487
+      ]
+    },
+    "worstHover": {
+      "mm": 0.913,
+      "tick": 177,
+      "phase": "approach",
+      "legId": "L3",
+      "posXZ": [
+        -2.376,
+        -100.275
+      ]
+    }
+  },
+  "perFoot": {
+    "L0": {
+      "count": 607,
+      "maxPenMm": 0.002,
+      "maxHoverMm": 0.725,
+      "worstTick": 346,
+      "worstPhase": "approach"
+    },
+    "L1": {
+      "count": 662,
+      "maxPenMm": 0,
+      "maxHoverMm": 0.611,
+      "worstTick": 152,
+      "worstPhase": "approach"
+    },
+    "L2": {
+      "count": 612,
+      "maxPenMm": 0.187,
+      "maxHoverMm": 0.816,
+      "worstTick": 899,
+      "worstPhase": "retreat"
+    },
+    "L3": {
+      "count": 680,
+      "maxPenMm": 0.534,
+      "maxHoverMm": 0.913,
+      "worstTick": 899,
+      "worstPhase": "retreat"
+    },
+    "R0": {
+      "count": 639,
+      "maxPenMm": 0.077,
+      "maxHoverMm": 0.087,
+      "worstTick": 868,
+      "worstPhase": "retreat"
+    },
+    "R1": {
+      "count": 657,
+      "maxPenMm": 0.083,
+      "maxHoverMm": 0.047,
+      "worstTick": 628,
+      "worstPhase": "retreat"
+    },
+    "R2": {
+      "count": 666,
+      "maxPenMm": 0.061,
+      "maxHoverMm": 0.233,
+      "worstTick": 723,
+      "worstPhase": "retreat"
+    },
+    "R3": {
+      "count": 666,
+      "maxPenMm": 1.27,
+      "maxHoverMm": 0.354,
+      "worstTick": 55,
+      "worstPhase": "turn_emerge"
+    }
+  },
+  "perPhase": {
+    "rest": {
+      "count": 120,
+      "maxPenMm": 0.047,
+      "maxHoverMm": 0.002,
+      "badGt2": 0
+    },
+    "turn_emerge": {
+      "count": 545,
+      "maxPenMm": 1.27,
+      "maxHoverMm": 0.725,
+      "badGt2": 0
+    },
+    "approach": {
+      "count": 2155,
+      "maxPenMm": 0.073,
+      "maxHoverMm": 0.913,
+      "badGt2": 0
+    },
+    "hiss": {
+      "count": 878,
+      "maxPenMm": 0.001,
+      "maxHoverMm": 0.354,
+      "badGt2": 0
+    },
+    "retreat": {
+      "count": 1491,
+      "maxPenMm": 0.534,
+      "maxHoverMm": 0.816,
+      "badGt2": 0
+    }
+  },
+  "plinthCount": 102
+}
