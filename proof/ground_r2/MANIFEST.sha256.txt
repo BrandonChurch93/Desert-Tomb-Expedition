@@ -1,4 +1,9 @@
 # ground round 2: every file of this round on agent/front-quality-r1-proof: sha256, bytes, path
+88dac124ea2a726b5622d1b0aaefbc4db58047e19e4553bf2bb59a2083f03702     521353  proof/ground_r2/compare/moving_in_main_route_apron_better_runs33_29_25.png
+b1135ddb9f2b166ff91297048741062b2ff4e307c78d02aa1248024c48c77be2       4047  proof/ground_r2/records/an2.py.txt
+02fecd559d5f840556685e61a620c9d1644177b572032799d04a8f83025a9854       1856  proof/ground_r2/records/colour.py.txt
+b2a4324ff7edb4a630e3fe32bc30165463db8543551f45a4877990706ef68d59       2232  proof/ground_r2/records/counts-0507.md
+9c973f0561297f0d770dd6909a5144ef659f9b7affcfde311c32806d10f49306      27345  proof/ground_r2/records/g_rs_stations.json
 49389c88588c9cd38dea58befe8b5f98b8b4498996b257ac48c52c27adf8035a     951736  proof/ground_r2/trials/s1_ledge_at_mouth/s1_look_run11_in.png
 bc2256f72294c4ab9e98d7e6f832930035f4c03a63c57b89b4104707106287a1     843391  proof/ground_r2/trials/s1_ledge_at_mouth/s1_look_run16_in.png
 d9b0e32af2dc4e19943d121072f80341c4dbcf227d9014a45d3c02fcc8e689d2     526057  proof/ground_r2/trials/s1_ledge_at_mouth/s1_look_run22_out.png

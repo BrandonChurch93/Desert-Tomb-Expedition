@@ -1,0 +1,61 @@
+# an2.py: the counts of round 2, from the probe's records. No picture is read or made.
+import json, sys, collections, os, re
+G1='/home/user/workspace/dte/out/work/ground_r1/'; G2='/home/user/workspace/dte/out/work/ground_r2/'
+SRC={'main':[G1+'g_rr0_stations.json'],'route alone':[G1+'g_rr1_stations.json'],'prior apron':[G1+'g_rg2_stations+still-22-out+path.json'],
+     'court alone':[G2+'g_rc_stations.json',G2+'g_rc_path.json'],'better surface':[G2+'g_rs_stations.json',G2+'g_rs_path.json'],'rejected control':[G2+'g_rx_stations.json']}
+GROUND=['front_canyon_court_ground','front_sand_drifts_hero','camp_sand_terrain_hero','camp_sand_terrain_apron','camp_sand_terrain_court','exterior_desert_horizon']
+def views(t):
+    out=[]
+    for f in SRC[t]:
+        if os.path.exists(f): out+=json.load(open(f))['views']
+    return out
+def short(n): return n.split(' / ')[-1] if n else n
+def tot(vs):
+    c=collections.Counter()
+    for v in vs:
+        if 'rays' not in v: continue
+        for k in ['rays','nothing','under','within','sky']: c[k]+=v.get(k,0)
+        for n,k in v.get('firsts',{}).items(): c['first:'+short(n)]+=k
+    return c
+lines=[]
+P=lambda *a: lines.append(' '.join(str(x) for x in a))
+P('## totals: rays / nothing / under (first surface lower than 0.4 m under the floor) / behind rock'); P('')
+P('| build | stations facing in | stations facing out | wall feet | moving in | moving out |'); P('|---|---|---|---|---|---|')
+ALL={}
+for t in SRC:
+    vs=views(t); ALL[t]=vs
+    if not vs: continue
+    cells=[]
+    for part,way in [('stations',True),('stations',False),('feet',None),('path',True),('path',False)]:
+        ws=[v for v in vs if v['part']==part and (way is None or v.get('inward')==way) and 'rays' in v]
+        if not ws: cells.append('not run'); continue
+        c=tot(ws); cells.append('%d / %d / %d / %d'%(c['rays'],c['nothing'],c['under'],c['within']))
+    P('| %s | %s |'%(t,' | '.join(cells)))
+P(''); P('## reported stations: nothing / under / behind rock'); P('')
+names=[('z 11',11),('z 18',18),('z 20',20),('bend',22),('bent 2 m',24),('bent 5 m',27),('mouth',30)]
+have=[t for t in SRC if any(v['part']=='stations' for v in ALL[t])]
+P('| station | way | '+' | '.join(have)+' |'); P('|---|---|'+'---|'*len(have))
+for label,run in names:
+    for way in ['in','out']:
+        c=[]
+        for t in have:
+            v=[v for v in ALL[t] if v['name']=='run%d_%s'%(run,way)][0]; c.append('%d / %d / %d'%(v['nothing'],v['under'],v['within']))
+        P('| %s | %s | %s |'%(label,way,' | '.join(c)))
+P(''); P('## which surface a ray meets first (stations, both ways and feet together; ground meshes only)'); P('')
+P('| build | '+' | '.join(GROUND)+' |'); P('|---|'+'---|'*len(GROUND))
+for t in have:
+    c=tot([v for v in ALL[t] if v['part'] in ('stations','feet')]); P('| %s | %s |'%(t,' | '.join(str(c['first:'+g]) for g in GROUND)))
+P('')
+for t in ['court alone','better surface','rejected control']:
+    vs=[v for v in ALL[t] if 'bad' in v]
+    if not vs: continue
+    bad=[(v['name'],v['eye'],b) for v in vs for b in v['bad']]
+    P('## every remaining ray, %s: %d'%(t,len(bad)))
+    z=collections.Counter((b['kind'],short(b.get('mesh','-'))) for _,_,b in bad); P(dict(z))
+    with open(G2+'ev/remaining_rays_%s.txt'%t.replace(' ','_'),'w') as f:
+        f.write('# %s: every ray that meets nothing, or first meets a surface lower than 0.4 m under the floor, or starts behind the cliffs\' skin\n# view | eye x,y,z | kind | direction x,y,z | where it crosses the floor level: x, z | first surface if any, its height\n'%t)
+        for n,e,b in bad:
+            fl=b.get('floor'); f.write('%s | %s | %s | %s | %s | %s\n'%(n,','.join('%.2f'%x for x in e),b['kind'],','.join('%.4f'%x for x in b['dir']),('%.2f, %.2f'%(fl['x'],fl['z']) if fl else '-'),('%s %.2f'%(short(b.get('mesh')),b.get('hitY')) if b.get('mesh') else '-')))
+    for n,e,b in bad[:12]: P('  ',n,b['kind'],short(b.get('mesh','-')),b.get('hitY'),b.get('floor'))
+    P('')
+open(G2+'ev/counts.md','w').write('\n'.join(lines)+'\n'); print('\n'.join(lines))

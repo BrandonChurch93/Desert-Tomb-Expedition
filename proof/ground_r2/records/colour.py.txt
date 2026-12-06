@@ -1,0 +1,23 @@
+# colour.py <picture> <run> <in|out> <along,side> ... : mean colour of a small window of the picture round each ground place
+# (metres past the bend along the bent leg, metres right of its middle; floor level). The camera is the probe's own:
+# eye 0.45 on the route's middle, pitch -0.1, field 43 degrees. Nothing is drawn on any picture.
+import sys, math, numpy as np
+from PIL import Image
+T=math.radians(35); S,C=math.sin(T),math.cos(T)
+def at(run): return (0,run) if run<=22 else ((run-22)*S, 22+(run-22)*C)
+def heading(run,inward):
+    k=min(1,max(0,(run-21)/2)); a=k*T; d=(math.sin(a),math.cos(a)); return (-d[0],-d[1]) if inward else d
+def project(run,inward,p,W,H,vfov=43,pitch=-0.1):
+    e=at(run); h=heading(run,inward); eye=np.array([e[0],0.45,e[1]]); f=np.array([h[0]*math.cos(pitch),math.sin(pitch),h[1]*math.cos(pitch)]); f/=np.linalg.norm(f)
+    r=np.cross(f,[0,1,0]); r/=np.linalg.norm(r); u=np.cross(r,f); d=np.array(p)-eye; z=d@f
+    if z<=0.1: return None
+    t=math.tan(math.radians(vfov)/2); x=(d@r)/z/(t*W/H); y=(d@u)/z/t
+    return (W/2*(1+x), H/2*(1-y), z)
+if __name__=='__main__':
+    im=np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(float); H,W=im.shape[:2]; run=float(sys.argv[2]); inward=sys.argv[3]=='in'
+    for a in sys.argv[4:]:
+        al,si=[float(v) for v in a.split(',')[:2]]; y=float(a.split(',')[2]) if a.count(',')>1 else -1.2
+        w=(al*S+si*C, y, 22+al*C-si*S); q=project(run,inward,w,W,H)
+        if q is None or not (0<=q[0]<W and 0<=q[1]<H): print(a,'not in the picture'); continue
+        hw=max(4,int(W*0.012)); hh=max(3,int(H*0.008)); x0,x1=int(max(0,q[0]-hw)),int(min(W,q[0]+hw)); y0,y1=int(max(0,q[1]-hh)),int(min(H,q[1]+hh))
+        m=im[y0:y1,x0:x1].reshape(-1,3); print('%s -> pixel %.0f,%.0f, %.1f m away: mean %s, spread %s'%(a,q[0],q[1],q[2],np.round(m.mean(0),1),np.round(m.std(0),1)))
