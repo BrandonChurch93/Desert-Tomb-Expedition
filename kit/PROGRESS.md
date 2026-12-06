@@ -990,7 +990,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; 14 MiB free. Preserve originals, notes and stock Blender archive. No large local builds or King 7 bake.
+- The lead's disk: 20 GB; 26 MiB free. Preserve originals, notes and stock Blender archive. No large local builds or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1027,18 +1027,18 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 - `/root/gallery_bay1_blender_builder`: R50B: verify the chipped near plinths in film and motion. Test the lower sand lap alone before combining; keep the low-detail plinth for play.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
-- `/root/ruling_audit_and_gate_builder`: R4 sleeve repairs cover the hollow cuff. Check the dark wrist silhouette and apparent floating hand in the actual dip, not only from behind.
+- `/root/ruling_audit_and_gate_builder`: R5: test shoulder pitch during the deepest real crate reach, with hand-to-handle contact preserved. Separate ordinary first-person carry from diagnostic poses.
 - `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
 - `/root/treasury_unit_builder`: R11: isolate contact between the jars and floor. Keep the trial rear wall, installed figure, film maps and torch positions out of that comparison.
 - `/root/king2_mpfb_figure_builder`: R21 return doorway remains a trial. Isolate the mismatched gallery repeat on unchanged builds before any doorway port; leave trap timing alone.
-- `/root/king6_mpfb_figure_builder`: Canyon: confirm the reopened walk and contact at both walls. Try a separate ground apron at the bend; keep the stacked rock art separate.
+- `/root/king6_mpfb_figure_builder`: Canyon: fit ground beneath the reopened path. Recheck both travel directions and the camp entrance against unchanged and route-only controls. Keep wall contact and surface weathering separate.
 - `/root/king3_mpfb_figure_builder`: R28: the upper-lip still offers no clear fix under gallery light. Test flicker and a visible change to the fist separately.
 - `/root/gallery_architecture_builder`: R38A: fit the dust-only trial to current main, compare low sideways drift and settling in the walk. Keep the ceiling separate. Recheck escape with and without visible dust.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: R31: isolate brow and pincer shapes at walking distance. Keep contact shadows, shell finish and foot motion separate; check against encounter and detail references.
-- `/root/king4_mpfb_figure_builder`: R11: compare broad robe folds against the installed figure during the actual approach, pass and look-back. Verify footing, shoulder, interaction and silhouette without changing the room.
-- `/root/escape_unit_builder`: R8: verify the installed doorway through the actual forward and return walk. Weathered columns and floor trough are separate from the door and from each other.
+- `/root/king4_mpfb_figure_builder`: R12: test the treasury figure’s collar and shoulder in the real walk. Keep the broader robe folds as a separate trial; the figure and room on main stay unchanged.
+- `/root/escape_unit_builder`: R8: separate the floor trough, stone lip and mounts from weathered columns. Full-world doorway evidence awaits the lead’s comparison; no whole-film claim.
 
 ## Rounds
 
@@ -2917,6 +2917,8 @@ none
   - 3:23 AM MT: Gallery dust is less vertical but still too concentrated. The short sleeve covers the hollow wrist yet ends in a dark round shape. Smoother treasury folds need weight at walking distance.
   - 3:23 AM MT: The command cache is retained at its relocated path and the original path resolves to it. Earlier handoff records 22,556,672 bytes restored; before-and-after free space not independently remeasured.
   - 3:23 AM MT: Before this card the unmarked gallery comparison was assembled from existing pictures. Originals remained unchanged. No paid call or publication.
+  - 3:29 AM MT: compaction, the two-hundred-and-eighteenth; the picture check passed. Pillar doorway and status record pushed. Delivering checked pictures; no second clock tick.
+  - 3:30 AM MT: Status 163: all 227 attachments acknowledged; 495 original records verified. Scratch free-space changes totaled 269,312,000 bytes. Moved 103 verified packed duplicates (27,267,072 allocated); free space rose 26,427,392 bytes. Copies retained. No publication.
 
 ## From planning (Dec 1, 2026)
 
