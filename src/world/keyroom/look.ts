@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GALLERY_LIGHTING_CONFIG } from '../gallery/lighting';
 import { GALLERY_POLISH } from '../gallery/polish';
-import { KEYROOM_BOUNDS, KEYROOM_GEAR_RECESS, KEYROOM_INNER_BACK_Z, KEYROOM_LINING, KEYROOM_PEDESTAL, KEYROOM_TORCHES } from './spec';
+import { KEYROOM_BOUNDS, KEYROOM_DOORS, KEYROOM_GEAR_RECESS, KEYROOM_INNER_BACK_Z, KEYROOM_LINING, KEYROOM_PEDESTAL, KEYROOM_TORCHES } from './spec';
 
 /** The gallery's fire colour (linear RGB), taken as it stands for the two wall torches of the key room. */
 export const KEYROOM_LOOK_FIRE_LINEAR: readonly [number, number, number] = GALLERY_LIGHTING_CONFIG.flameColorLinear;
@@ -450,6 +450,32 @@ export const KEYROOM_LOOK = {
     rimSnapM: 0.05,
     size: [256, 512] as readonly [number, number],
   },
+  /**
+   * Look round 21 (a trial; the lead's brief: the far doorway's own inner stone faces wash out as the walker leaves by
+   * torchlight, and the stone meets the carved face abruptly). Only the doorway's two reveals and its head are
+   * touched: x within the opening, y under its head, z from `roomZ` (the carved surround's room-side face) to
+   * `galleryZ` (the far wall's gallery side); the floor and every other face are left as they were. Two things:
+   *  - their stone: the reveals in the far wall's thickness carried the gallery's pale block stone (the mesh is
+   *    `keyroom_far_wall_gallery_face`), unshaded. They take the room's wall stone (`stoneBase.wall`, the block
+   *    stone's own joints kept), aged, darker toward the carved face: the colour's share falls from the tall recess's
+   *    own (`recessShare`) at `roomZ` to `deepShare` at `faceZ` (the installed carved exit's face: the door's z, less
+   *    the loader's 0.08 m recess, plus half its 0.88 depth) and stays there behind it;
+   *  - the far wall torch's light: the scene draws no shadow maps, and that torch lights the right reveal squarely
+   *    through the solid lining between its slot and the tall recess, as it lights the recess's own right side.
+   *    `farTorchShare` is the share of it kept on those faces, a named approximation standing in for the light the
+   *    lining would let round it (MEASURED at the walker's eye, half size: whole, the reveal drew L 56 to 69, paler
+   *    than the recess's side beside it; taken wholly away it drew black, L 6 to 12; at 0.3 it draws L 30 to 33 by
+   *    the wall torches, the recess's side beside it within a tenth).
+   * No light is added; the far room's fires, the right wall torch, the carried torch and the exposure are untouched.
+   */
+  farJamb: {
+    on: true,
+    roomZ: -69.9,
+    faceZ: KEYROOM_DOORS.exit.z - 0.08 + (KEYROOM_DOORS.exit.depth * 0.88) / 2,
+    galleryZ: KEYROOM_DOORS.exit.z - 0.05,
+    deepShare: 0.40,
+    farTorchShare: 0.3,
+  },
 } as const;
 
 function hash3(ix: number, iy: number, iz: number, seed: number): number {
@@ -764,6 +790,89 @@ export function createSlabShade(): KeyroomSlabShade {
 }
 
 /**
+ * Look round 21 (a trial), GLSL shared by addSlabShade and addFarJambShade. `krFarJamb`: 1 on the far doorway's own
+ * reveals and head (inside the opening, through the wall's thickness), 0 elsewhere; `face` is the surface's own
+ * normal toward the eye. `krFarJambShare`: the colour's share there, by depth into the doorway.
+ */
+const FAR_JAMB_GLSL = (): string => `
+float krFarJamb(vec3 p, vec3 face) {
+  float inside = step(abs(p.x - ${KEYROOM_DOORS.exit.x.toFixed(3)}), ${(KEYROOM_DOORS.exit.width / 2 + 0.012).toFixed(3)}) * step(p.y, ${(KEYROOM_BOUNDS.floorLevel + KEYROOM_DOORS.exit.height + 0.012).toFixed(3)}) * step(p.z, ${(KEYROOM_LOOK.farJamb.roomZ + 0.004).toFixed(3)}) * step(${(KEYROOM_LOOK.farJamb.galleryZ - 0.004).toFixed(3)}, p.z);
+  return inside * max(smoothstep(0.5, 0.8, abs(face.x)), smoothstep(0.5, 0.8, -face.y));
+}
+float krFarJambShare(vec3 p) {
+  float t = clamp((${KEYROOM_LOOK.farJamb.roomZ.toFixed(3)} - p.z) / ${(KEYROOM_LOOK.farJamb.roomZ - KEYROOM_LOOK.farJamb.faceZ).toFixed(3)}, 0.0, 1.0);
+  return mix(${KEYROOM_LOOK.recessShare.toFixed(2)}, ${KEYROOM_LOOK.farJamb.deepShare.toFixed(2)}, t * t * (3.0 - 2.0 * t));
+}
+// 1 for the far wall's torch (x ${KEYROOM_TORCHES[0].flamePos[0].toFixed(2)}), 0 for the right wall's (x ${KEYROOM_TORCHES[1].flamePos[0].toFixed(2)})
+float krIsFarTorch(vec4 fire) {
+  return 1.0 - step(0.5, fire.x);
+}
+`;
+
+/**
+ * Look round 21 (a trial): the far doorway's reveals on a stone that does not carry the room's shade (the far
+ * wall's face toward the gallery: its two doorway sides and its head lie in the key room's doorway). On those faces
+ * only (krFarJamb) the stone becomes the room's wall stone, aged (krFarJambShare; the stone's own picture keeps its
+ * joints), and the far wall torch's own light is taken away (it would have to pass through the lining). Elsewhere
+ * the material draws as before.
+ */
+export function addFarJambShade(material: THREE.Material, u: KeyroomSlabShade): void {
+  if (!KEYROOM_LOOK.farJamb.on || !(material instanceof THREE.MeshStandardMaterial)) return;
+  const before = material.onBeforeCompile;
+  const beforeKey = material.customProgramCacheKey;
+  material.onBeforeCompile = (shader, renderer): void => {
+    before.call(material, shader, renderer);
+    shader.uniforms.krFireA = u.krFireA;
+    shader.uniforms.krFireB = u.krFireB;
+    shader.uniforms.krFireColor = u.krFireColor;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vKrJambW;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n\tvKrJambW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vKrJambW;
+uniform vec4 krFireA;
+uniform vec4 krFireB;
+uniform vec3 krFireColor;
+${FAR_JAMB_GLSL()}
+float krJambFire(vec4 fire, vec3 nW) {
+  vec3 l = fire.xyz - vKrJambW;
+  float d = sqrt(max(dot(l, l), 1e-6));
+  float fall = 1.0 / max(pow(d, ${KEYROOM_LOOK.fireDecay.toFixed(3)}), 0.01);
+  float edge = clamp(1.0 - pow(d / ${KEYROOM_LOOK.fireReachM.toFixed(3)}, 4.0), 0.0, 1.0);
+  return ${(1 - KEYROOM_LOOK.farJamb.farTorchShare).toFixed(2)} * krIsFarTorch(fire) * fire.w * clamp(dot(nW, l) / d, 0.0, 1.0) * fall * edge * edge;
+}`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+	{
+		// this wall's own back (toward the room, behind the shell) is room-side stone as well: it shows as a sliver round the opening
+		float krJ = max(krFarJamb(vKrJambW, normalize(cross(dFdx(vKrJambW), dFdy(vKrJambW)))), step(${(KEYROOM_LOOK.farJamb.galleryZ + 0.002).toFixed(3)}, vKrJambW.z));
+		float krJointed = clamp(dot(diffuseColor.rgb, vec3(0.3333)) / max(dot(diffuse, vec3(0.3333)), 1e-4), 0.0, 1.2);
+		diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${KEYROOM_LOOK.stoneBase.wall.map((v) => v.toFixed(4)).join(', ')}) * krJointed * krFarJambShare(vKrJambW), krJ);
+	}`,
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+	{
+		float krJ = krFarJamb(vKrJambW, normalize(cross(dFdx(vKrJambW), dFdy(vKrJambW))));
+		vec3 krNw = inverseTransformDirection(normal, viewMatrix);
+		vec3 krGone = krFireColor * krJ * (krJambFire(krFireA, krNw) + krJambFire(krFireB, krNw)) * BRDF_Lambert(material.diffuseColor);
+		float krAll = dot(reflectedLight.directDiffuse, vec3(0.3333));
+		reflectedLight.directSpecular *= 1.0 - clamp(dot(krGone, vec3(0.3333)) / max(krAll, 1e-5), 0.0, 1.0);
+		reflectedLight.directDiffuse = max(reflectedLight.directDiffuse - krGone, vec3(0.0));
+	}`,
+      );
+  };
+  material.customProgramCacheKey = (): string => `${beforeKey.call(material)}|keyroom_far_jamb_1`;
+  material.needsUpdate = true;
+}
+
+/**
  * The shadow the hanging slab casts in the two wall torches' light, worked out in the surface's own shader
  * (the scene draws no shadow maps): the way from a point to each fire is tested against the slab's box, and the
  * two fires' own light falls by the share of it that the slab stops. No light is added; with both fires out
@@ -901,6 +1010,7 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
 }
 // one fire's light on this point as the renderer works it out (a point light: strength, slope, distance), and
 // in keep the share of it that arrives: what the slab does not stop, less near the fire's own body
+${KEYROOM_LOOK.farJamb.on ? FAR_JAMB_GLSL() : ''}
 float krFireLight(vec4 fire, vec3 nW, out float keep) {
   vec3 l = fire.xyz - vKrWorld;
   float d2 = max(dot(l, l), 1e-6);
@@ -910,6 +1020,8 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
   keep = (1.0 - smoothstep(0.0, 0.3, krInSlab(vKrWorld, fire.xyz))) * (pow(d2, 0.5 * KR_FIRE_DECAY) / (pow(d2, 0.5 * KR_FIRE_DECAY) + pow(KR_FIRE_BODY2, 0.5 * KR_FIRE_DECAY))) * krRecess(vKrWorld, fire.xyz) * krBank(vKrWorld, fire.xyz);
   // look round 7: the torch's own bowl stands under its flame and shades what lies below it (a cone under the fire)
   keep *= mix(1.0, smoothstep(${KEYROOM_LOOK.bowlShade[0].toFixed(2)}, ${KEYROOM_LOOK.bowlShade[1].toFixed(2)}, -l.y / d), step(0.5, fire.x)); // the right wall's torch (x 1.3) alone
+  ${KEYROOM_LOOK.farJamb.on && KEYROOM_LOOK.farJamb.farTorchShare < 1 ? `// look round 21 (a trial): the share of the far wall's torch kept on the far doorway's reveals (the lining stands between)
+  keep *= 1.0 - ${(1 - KEYROOM_LOOK.farJamb.farTorchShare).toFixed(2)} * krIsFarTorch(fire) * krFarJamb(vKrWorld, normalize(cross(dFdx(vKrWorld), dFdy(vKrWorld))));` : ''}
   return fire.w * clamp(dot(nW, l) / d, 0.0, 1.0) * fall * edge * edge;
 }`,
       )
@@ -941,6 +1053,8 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 		diffuseColor.rgb *= mix(1.0, mix(1.0, ${KEYROOM_LOOK.rightWallShare.share.toFixed(2)}, smoothstep(${KEYROOM_LOOK.rightWallShare.nearM.toFixed(2)}, ${KEYROOM_LOOK.rightWallShare.farM.toFixed(2)}, distance(vKrWorld, vec3(${KR_RIGHT_FLAME.map((v) => v.toFixed(3)).join(', ')})))), step(${(KEYROOM_BOUNDS.max[0] - 0.2).toFixed(3)}, vKrWorld.x) * (1.0 - smoothstep(0.4, 0.7, krUp)));
 		// look round 17 (the lining, a trial): the stone inside the tall recess stands in the lining's shade (colour)
 		diffuseColor.rgb *= mix(1.0, ${KEYROOM_LOOK.recessShare.toFixed(2)}, step(vKrWorld.z, ${(KEYROOM_INNER_BACK_Z - 0.04).toFixed(3)}) * step(abs(vKrWorld.x), 1.0) * step(${KEYROOM_BOUNDS.min[2].toFixed(3)} - 0.05, vKrWorld.z));
+		// look round 21 (a trial): the far doorway's own reveals and head, aged stone, darker toward the carved face (colour; in place of the recess's share there)
+		${KEYROOM_LOOK.farJamb.on ? `diffuseColor.rgb *= mix(1.0, krFarJambShare(vKrWorld) / mix(1.0, ${KEYROOM_LOOK.recessShare.toFixed(2)}, step(vKrWorld.z, ${(KEYROOM_INNER_BACK_Z - 0.04).toFixed(3)}) * step(abs(vKrWorld.x), 1.0) * step(${KEYROOM_BOUNDS.min[2].toFixed(3)} - 0.05, vKrWorld.z)), krFarJamb(vKrWorld, krFace));` : ''}
 		// look round 10: none on the small ledges of the walls' own blocks (they drew as pale dashes along every joint): only on what stands clear of the room's walls
 		float krOffWall = min(min(vKrWorld.x - ${KEYROOM_BOUNDS.min[0].toFixed(3)}, ${KEYROOM_BOUNDS.max[0].toFixed(3)} - vKrWorld.x), min(vKrWorld.z - ${KEYROOM_INNER_BACK_Z.toFixed(3)}, ${KEYROOM_BOUNDS.max[2].toFixed(3)} - vKrWorld.z));
 		float krDust = smoothstep(0.75, 0.95, krUp) * (0.45 + 0.55 * krNoise(vKrWorld * 2.7 + 40.0)) * ${KEYROOM_LOOK.hewnDust.toFixed(2)} * smoothstep(0.03, 0.09, krOffWall) * mix(1.0, ${KEYROOM_LOOK.floorDustShare.toFixed(2)} * (0.3 + 1.7 * smoothstep(0.35, 0.8, krNoise(vec3(vKrWorld.x * 1.3, 0.0, vKrWorld.z * 1.3) + 12.0))), step(vKrWorld.y, ${(KEYROOM_BOUNDS.floorLevel + 0.15).toFixed(3)})); // look round 16 (the lead: a clean floor; S07: sand and dust lying in drifts): the floor's dust in drifts, not even
@@ -1047,7 +1161,7 @@ ${KEYROOM_TORCHES.map(
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn117';
+  material.customProgramCacheKey = (): string => 'keyroom_slab_shade_hewn118';
   material.needsUpdate = true;
 }
 
