@@ -152,6 +152,14 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   let isBeamActive = options.beamActive ?? true;
   let isEscapeNight = options.escapeNight ?? false;
   let lastTime = 0;
+  let farDoorOffset = 0;
+  const updateSealLight = (t: number): void => {
+    // The beam at the closed door is 0.24 m in radius. Once the two
+    // meeting edges move beyond that footprint, no gold intercepts its light.
+    const contact = 1 - THREE.MathUtils.smoothstep(farDoorOffset, 0, 0.24);
+    materials.sunSealGold.emissiveIntensity = isBeamActive && !isEscapeNight
+      ? contact * (0.95 + Math.sin(t * 2.4) * 0.035) : 0;
+  };
 
   const tmpMatrix = new THREE.Matrix4();
 
@@ -172,8 +180,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     // Reflected mirror beam & gold sun seal highlight (only active when daylight is present and beamActive)
     const showBeam = isBeamActive && !isEscapeNight;
     built.mirrorBeamMesh.visible = showBeam;
-    const sealPulse = showBeam ? 0.55 + Math.sin(t * 2.4) * 0.08 : 0.0;
-    materials.sunSealGold.emissiveIntensity = sealPulse;
+    updateSealLight(t);
 
     // Oil trough, sconce, and brazier fires
     built.flameCoreMesh.visible = isTroughsLit;
@@ -266,14 +273,26 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   const setFarDoorOpen = (progress: number): void => {
     const clamped = Math.max(0, Math.min(1, progress));
     const offset = clamped * PILLARS_FAR_DOOR.slideDistanceM;
+    farDoorOffset = offset;
+    updateSealLight(lastTime);
     built.farDoorLeftPivot.position.x = PILLARS_FAR_DOOR.leafLeftCentre[0] - offset;
     built.farDoorRightPivot.position.x = PILLARS_FAR_DOOR.leafRightCentre[0] + offset;
   };
 
   const setMirrorAngle = (index: number, yawRad: number): void => {
     const pivot = built.mirrorHeadPivots[index];
-    if (pivot) {
+    if (pivot && pivot.rotation.y !== yawRad) {
       pivot.rotation.y = yawRad;
+      const sc = pivot.scale.x;
+      pivot.updateMatrix();
+      built.mirrorBezelsMesh.setMatrixAt(index, pivot.matrix);
+      built.mirrorFacesMesh.setMatrixAt(index, makeTransform(pivot.position.x, pivot.position.y, pivot.position.z, 0, yawRad, 0, sc, sc, 1));
+      built.mirrorBezelsMesh.instanceMatrix.needsUpdate = true;
+      built.mirrorFacesMesh.instanceMatrix.needsUpdate = true;
+      built.mirrorBezelsMesh.boundingBox = null;
+      built.mirrorBezelsMesh.boundingSphere = null;
+      built.mirrorFacesMesh.boundingBox = null;
+      built.mirrorFacesMesh.boundingSphere = null;
     }
   };
 

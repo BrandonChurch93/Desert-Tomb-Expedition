@@ -4,14 +4,14 @@
     "hours": 36,
     "pickedOn": "Brandon, Dec 2, 2026, 10:50 AM MT: \"Awesome, yeah everything you just said sounds great to me. Let's get the models to work on this as soon as you're done with the plan.\" It answers the manager's reply of about 10:47 AM MT to his message of 10:42 AM MT, which reads, whole, in its three paragraphs: \"For the sound on 11 labs, don't forget on model v4 were able to put brackets and explain the sounds like [this]\" \"I think I'm OK with a 15,000 budget each. But I think we need to have a sound test upfront probably wants the first like a couple thousand tokens are spent. They can put together videos of the sound effects and I can listen to them before proving more budget spend so I think we need like a beginning cap of like two or 3000 and then once that sounds good and as approved then they get access to the full 15,000 to finish the project.\" \"I noticed that the chats aren't actually working? Is that because you're still riding the plan?\" By the manager's own account of that reply, which is not kept word for word past its opening, it listed three numbers as still his: 36 hours of quality time each, one 4K film each, and three review stops each. He named no number of hours himself: 36 is the manager's recommendation of Dec 1, 2026, and his answer is his yes to it. The manager's read-back to him, 10:50 to 10:53 AM MT, the manager's own words: \"36 hours of quality time each, one 4K film each, three review stops each.\" He has not answered the read-back, and silence is not his yes. So the opener he pastes names the number (kit/10-KICKOFF.md, Start the build: Quality clock: 36 hours), and his paste is his word for it.",
     "added": [],
-    "usedHours": 26.61881833333334,
+    "usedHours": 29.81751666666667,
     "startedAt": "2026-12-04T21:21:29.034Z",
     "running": true,
     "buildTeamDone": false,
     "check": "not reached"
   },
-  "lastTickAt": "2026-12-06T08:17:37.221Z",
-  "lastStatusAt": "2026-12-06T08:17:37.221Z",
+  "lastTickAt": "2026-12-06T11:29:32.535Z",
+  "lastStatusAt": "2026-12-06T11:29:32.535Z",
   "log": [
     {
       "at": "2026-12-03T00:50:04.081Z",
@@ -49,7 +49,7 @@
     "hoursByPhase": {
       "0": 3.4658802777777775,
       "2": 1.0691352777777778,
-      "3": 60.77354888888889
+      "3": 63.97224722222223
     }
   }
 }

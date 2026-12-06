@@ -19,12 +19,14 @@ import {
 } from './spec';
 import { createTreasuryTextureAtlas } from './textures';
 import {
-  attachBlenderAsset,
+  installBlenderAsset, loadBlenderAsset,
   defaultBlenderAssetIo,
   TREASURY_ASSET,
+  TREASURY_PLAY_ASSET,
   type BlenderAssetIo,
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
+import { attachTreasuryFallenFigure, type LoadedTreasuryFallenFigure } from './fallenFigureAsset';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -36,6 +38,10 @@ export interface TreasuryBuildOptions {
   readonly sconceLit?: boolean;
   /** Reads for the Blender-built doorway, chests, vessels, table and sconce; false keeps the code-built unit. Default: the browser's own. */
   readonly blenderAssets?: BlenderAssetIo | false;
+  /** Select just the figure detail. The other room assets keep their own tier. False is the comparison control. */
+  readonly figureTier?: TreasuryTier | false;
+  /** Shell maps only. Geometry, interactive props and the backup room stay unchanged. */
+  readonly shellTier?: TreasuryTier;
 }
 
 export interface TreasuryBudgetStats {
@@ -61,6 +67,9 @@ export interface TreasuryUnitResult {
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
   readonly blenderReady: Promise<boolean>;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
+  readonly getFallenFigureAsset: () => LoadedTreasuryFallenFigure | null;
+  readonly setFigureTier: (tier: TreasuryTier) => Promise<boolean>;
+  readonly setShellTier: (tier: TreasuryTier) => Promise<boolean>;
 }
 
 /**
@@ -259,15 +268,60 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   let blenderAsset: LoadedBlenderAsset | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
-  const blenderReady = attachBlenderAsset(group, TREASURY_ASSET, blenderIo).then((asset) => {
-    if (asset && disposed) asset.dispose();
-    blenderAsset = disposed ? null : asset;
-    return blenderAsset !== null;
-  });
+  let requested: 'play' | 'full' | undefined;
+  let shellRevision = 0, shellReady = Promise.resolve(false);
+  const setShellTier = (t: TreasuryTier): Promise<boolean> => {
+    if (disposed || !blenderIo) return Promise.resolve(false);
+    const target = t === 'rough' ? 'play' : 'full';
+    if (requested === target) return shellReady;
+    requested = target;
+    const revision = ++shellRevision, current = () => !disposed && revision === shellRevision;
+    const def = target === 'play' ? TREASURY_PLAY_ASSET : TREASURY_ASSET;
+    if (blenderAsset?.mapSource() === def) return shellReady = Promise.resolve(true);
+    shellReady = (async () => {
+      try {
+        if (blenderAsset) {
+          if (!await blenderAsset.replaceMaps(def, current)) return false;
+        } else {
+          const asset = await loadBlenderAsset(def, blenderIo);
+          if (!current()) { asset.dispose(); return false; }
+          blenderAsset = installBlenderAsset(group, asset);
+        }
+        return current();
+      } catch (e) {
+        if (current()) { requested = undefined; console.warn('[treasury] Shell read failed; leaving the visible room intact.', e); }
+        return false;
+      }
+    })();
+    return shellReady;
+  };
+  void setShellTier(options.shellTier ?? tier);
+
+  let figure: LoadedTreasuryFallenFigure | null = null;
+  let detail: 'rough' | 'film' | undefined, revision = 0;
+  let figureReady: Promise<boolean> = Promise.resolve(false);
+  const setFigureTier = (t: TreasuryTier): Promise<boolean> => {
+    if (disposed || options.figureTier === false) return Promise.resolve(false);
+    const target = t === 'rough' ? 'rough' : 'film';
+    if (detail === target) return figureReady;
+    detail = target;
+    const id = ++revision;
+    figure?.dispose(); figure = null;
+    const current = () => !disposed && id === revision;
+    figureReady = attachTreasuryFallenFigure(group, atlas, blenderIo, t, current).then(f => {
+      if (!current()) { f?.dispose(); return false; }
+      figure = f;
+      return f !== null;
+    });
+    return figureReady;
+  };
+  if (options.figureTier !== false) void setFigureTier(options.figureTier ?? tier);
 
   const dispose = (): void => {
+    if (disposed) return;
     disposed = true;
-    blenderAsset?.dispose();
+    figure?.dispose(); figure = null;
+    if (blenderAsset) { group.remove(blenderAsset.object); blenderAsset.dispose(); }
     blenderAsset = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
@@ -285,8 +339,11 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setChestOpen,
     setJewelTaken,
     setWallBrushed,
-    blenderReady,
+    get blenderReady() { return Promise.all([shellReady, figureReady]).then(([shell]) => shell); },
     getBlenderAsset: () => blenderAsset,
+    getFallenFigureAsset: () => figure,
+    setFigureTier,
+    setShellTier,
   };
 }
 

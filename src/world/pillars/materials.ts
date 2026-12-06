@@ -10,6 +10,7 @@ export interface PillarsMaterials {
   readonly sandstoneFloor: THREE.MeshStandardMaterial;
   readonly sandstoneWallRelief: THREE.MeshStandardMaterial;
   readonly carvedSandstone: THREE.MeshStandardMaterial;
+  readonly farDoorSurround: THREE.MeshStandardMaterial;
   readonly ceilingStone: THREE.MeshStandardMaterial;
   readonly gildedColumn: THREE.MeshStandardMaterial;
   readonly sunSealGold: THREE.MeshStandardMaterial;
@@ -59,6 +60,18 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.03,
   });
 
+  // Dedicated pale carved limestone for the monumental far door surround (zero emissive; catches existing fire & torch light)
+  const farDoorSurround = new THREE.MeshStandardMaterial({
+    name: 'pillars_far_door_surround_mat',
+    map: atlas.sandstoneFloor.map,
+    roughnessMap: atlas.sandstoneFloor.roughnessMap,
+    bumpMap: atlas.sandstoneFloor.bumpMap,
+    bumpScale: 0.055,
+    color: 0xe8cfa2,
+    roughness: 0.76,
+    metalness: 0.04,
+  });
+
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'pillars_ceiling_stone',
     map: atlas.ceilingStone.map,
@@ -89,9 +102,24 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     color: 0xf4c450,
     roughness: 0.2,
     metalness: 0.95,
-    emissive: new THREE.Color(0xffbe42),
+    emissive: new THREE.Color(0xffd68c),
+    emissiveMap: atlas.hammeredGold.map,
     emissiveIntensity: 0.0,
   });
+
+  // The reflected shaft is a visible volume, not another scene light. Approximate
+  // its incident light on the struck relief only: the boss turns through the
+  // highlight and the ray flanks remain darker than their crests.
+  sunSealGold.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+      #include <emissivemap_fragment>
+      vec3 toMirror = normalize(mat3(viewMatrix) * vec3(2.0, -0.49, 7.93));
+      vec3 halfway = normalize(toMirror + normalize(vViewPosition));
+      float incidence = max(dot(normal, toMirror), 0.0);
+      float glint = pow(max(dot(normal, halfway), 0.0), 22.0);
+      totalEmissiveRadiance *= 0.055 + 0.34 * incidence + 1.65 * glint;
+    `);
+  };
 
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_patinated_bronze',
@@ -199,6 +227,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     sandstoneFloor,
     sandstoneWallRelief,
     carvedSandstone,
+    farDoorSurround,
     ceilingStone,
     gildedColumn,
     sunSealGold,
@@ -219,6 +248,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     sandstoneFloor,
     sandstoneWallRelief,
     carvedSandstone,
+    farDoorSurround,
     ceilingStone,
     gildedColumn,
     sunSealGold,

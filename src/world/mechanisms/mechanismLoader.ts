@@ -147,7 +147,7 @@ function mountGildedDoors(
 
     if (leftPivot) {
       for (const child of leftPivot.children) {
-        if (child.name === 'pillars_far_door_left_leaf' || child.name.includes('seal') || child.name.includes('door')) {
+        if (child.name === 'pillars_far_door_left_leaf' || child.name === 'hero_gilded_tomb_door_pillars_left') {
           child.visible = false;
         }
       }
@@ -163,7 +163,7 @@ function mountGildedDoors(
 
     if (rightPivot) {
       for (const child of rightPivot.children) {
-        if (child.name === 'pillars_far_door_right_leaf' || child.name.includes('seal') || child.name.includes('door')) {
+        if (child.name === 'pillars_far_door_right_leaf' || child.name === 'hero_gilded_tomb_door_pillars_right') {
           child.visible = false;
         }
       }

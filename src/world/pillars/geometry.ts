@@ -53,6 +53,8 @@ export interface PillarsGeometryBuild {
   readonly farDoorLeftPivot: THREE.Group;
   readonly farDoorRightPivot: THREE.Group;
   readonly mirrorHeadPivots: THREE.Group[];
+  readonly mirrorBezelsMesh: THREE.InstancedMesh;
+  readonly mirrorFacesMesh: THREE.InstancedMesh;
   readonly flameCoreMesh: THREE.InstancedMesh;
   readonly flameOuterMesh: THREE.InstancedMesh;
   readonly flameSeeds: readonly FlameInstanceSeed[];
@@ -230,37 +232,46 @@ function buildSunSealHalfParts(side: -1 | 1): GeometryPart[] {
   const parts: GeometryPart[] = [];
   const radius = PILLARS_FAR_DOOR.sealDiameter * 0.5;
 
-  // Half central sun disc dome
-  const disc = new THREE.CylinderGeometry(
-    radius * 0.42,
-    radius * 0.46,
-    0.07,
-    12,
-    1,
-    false,
-    side === 1 ? 0 : Math.PI,
-    Math.PI,
-  );
+  // Turned gold boss: a narrow undercut, a rolled shoulder, and a domed face.
+  // Lathe Y is depth toward the approaching player; no vertex crosses the seam.
+  const profile = [
+    [0, 0.012], [radius * 0.38, 0.012], [radius * 0.40, 0.026],
+    [radius * 0.37, 0.037], [radius * 0.35, 0.055], [radius * 0.29, 0.079],
+    [radius * 0.19, 0.096], [radius * 0.09, 0.105], [0, 0.108],
+  ].map(([r, z]) => new THREE.Vector2(r, z));
+  const disc = new THREE.LatheGeometry(profile, 18, side === 1 ? 0 : Math.PI, Math.PI);
   parts.push({
     geometry: disc,
-    matrix: makeTransform(0, 0, 0.035, Math.PI / 2, 0, 0),
+    matrix: makeTransform(0, 0, 0, Math.PI / 2, 0, 0),
   });
 
-  // 8 sculpted sun rays per half (16 total around the sun disc)
-  const rayCount = 8;
+  // Close the exposed cut face of the boss when the leaves slide apart.
+  const cut = new THREE.Shape();
+  cut.moveTo(side * profile[0].y, 0);
+  for (const q of profile.slice(1)) cut.lineTo(side * q.y, q.x);
+  for (const q of profile.slice(1, -1).reverse()) cut.lineTo(side * q.y, -q.x);
+  cut.closePath();
+  parts.push({ geometry: new THREE.ShapeGeometry(cut), matrix: makeTransform(0, 0, 0, 0, -side * Math.PI / 2, 0) });
+  parts.push({
+    geometry: new THREE.TorusGeometry(radius * 0.415, 0.014, 6, 18, Math.PI),
+    matrix: makeTransform(0, 0, 0.032, 0, 0, -side * Math.PI / 2),
+  });
+
+  // The R5 24-ray design, fitted to the layout's diameter rather than enlarged.
+  const rayCount = 12;
   for (let i = 0; i < rayCount; i++) {
     const frac = (i + 0.5) / rayCount;
     const angle = (side === 1 ? -Math.PI / 2 : Math.PI / 2) + frac * Math.PI;
     const isLong = i % 2 === 0;
-    const rayLen = isLong ? radius * 0.76 : radius * 0.54;
-    const rayW = isLong ? 0.055 : 0.04;
-    const dist = radius * 0.44 + rayLen * 0.5;
+    const rayLen = radius * (isLong ? 0.60 : 0.44);
+    const rayW = isLong ? 0.024 : 0.019;
+    const dist = radius * 0.40 + rayLen * 0.5;
     const rx = Math.cos(angle) * dist;
     const ry = Math.sin(angle) * dist;
 
     parts.push({
       geometry: new THREE.ConeGeometry(rayW, rayLen, 4),
-      matrix: makeTransform(rx, ry, 0.03, 0, 0, angle - Math.PI / 2),
+      matrix: makeTransform(rx, ry, 0.028, 0, 0, angle - Math.PI / 2, 1, 1, 0.52),
     });
   }
 
@@ -449,48 +460,76 @@ export function buildPillarsGeometry(
     });
   }
 
-  // Far door monumental carved frame (4.0 x 6.0 m) + projecting cavetto cornice
-  stoneParts.push({
-    geometry: new THREE.BoxGeometry(
-      PILLARS_FAR_DOOR.frameJambLeft.size[0],
-      PILLARS_FAR_DOOR.frameJambLeft.size[1],
-      PILLARS_FAR_DOOR.frameJambLeft.size[2],
-    ),
-    matrix: makeTransform(
-      PILLARS_FAR_DOOR.frameJambLeft.centre[0],
-      PILLARS_FAR_DOOR.frameJambLeft.centre[1],
-      PILLARS_FAR_DOOR.frameJambLeft.centre[2],
-    ),
-  });
-  stoneParts.push({
-    geometry: new THREE.BoxGeometry(
-      PILLARS_FAR_DOOR.frameJambRight.size[0],
-      PILLARS_FAR_DOOR.frameJambRight.size[1],
-      PILLARS_FAR_DOOR.frameJambRight.size[2],
-    ),
-    matrix: makeTransform(
-      PILLARS_FAR_DOOR.frameJambRight.centre[0],
-      PILLARS_FAR_DOOR.frameJambRight.centre[1],
-      PILLARS_FAR_DOOR.frameJambRight.centre[2],
-    ),
-  });
-  stoneParts.push({
-    geometry: new THREE.BoxGeometry(
-      PILLARS_FAR_DOOR.frameLintel.size[0],
-      PILLARS_FAR_DOOR.frameLintel.size[1],
-      PILLARS_FAR_DOOR.frameLintel.size[2],
-    ),
-    matrix: makeTransform(
-      PILLARS_FAR_DOOR.frameLintel.centre[0],
-      PILLARS_FAR_DOOR.frameLintel.centre[1],
-      PILLARS_FAR_DOOR.frameLintel.centre[2],
-    ),
-  });
-  // Cavetto cornice overhang atop the far door lintel
-  stoneParts.push({
-    geometry: new THREE.BoxGeometry(4.45, 0.38, 0.52),
-    matrix: makeTransform(0.0, 2.68, -52.8),
-  });
+  // Far door monumental carved surround (4.0 x 6.0 m) + stepped reveals, torus moulding & angled cavetto cornice
+  const farSurroundParts: GeometryPart[] = [
+    {
+      geometry: new THREE.BoxGeometry(
+        PILLARS_FAR_DOOR.frameJambLeft.size[0],
+        PILLARS_FAR_DOOR.frameJambLeft.size[1],
+        PILLARS_FAR_DOOR.frameJambLeft.size[2],
+      ),
+      matrix: makeTransform(
+        PILLARS_FAR_DOOR.frameJambLeft.centre[0],
+        PILLARS_FAR_DOOR.frameJambLeft.centre[1],
+        PILLARS_FAR_DOOR.frameJambLeft.centre[2],
+      ),
+    },
+    {
+      geometry: new THREE.BoxGeometry(
+        PILLARS_FAR_DOOR.frameJambRight.size[0],
+        PILLARS_FAR_DOOR.frameJambRight.size[1],
+        PILLARS_FAR_DOOR.frameJambRight.size[2],
+      ),
+      matrix: makeTransform(
+        PILLARS_FAR_DOOR.frameJambRight.centre[0],
+        PILLARS_FAR_DOOR.frameJambRight.centre[1],
+        PILLARS_FAR_DOOR.frameJambRight.centre[2],
+      ),
+    },
+    {
+      geometry: new THREE.BoxGeometry(
+        PILLARS_FAR_DOOR.frameLintel.size[0],
+        PILLARS_FAR_DOOR.frameLintel.size[1],
+        PILLARS_FAR_DOOR.frameLintel.size[2],
+      ),
+      matrix: makeTransform(
+        PILLARS_FAR_DOOR.frameLintel.centre[0],
+        PILLARS_FAR_DOOR.frameLintel.centre[1],
+        PILLARS_FAR_DOOR.frameLintel.centre[2],
+      ),
+    },
+    // Wide monumental Egyptian pylon pocket piers housing the sliding door leaves cleanly when open
+    { geometry: new THREE.BoxGeometry(1.38, 6.0, 0.26), matrix: makeTransform(-2.17, -0.5, -52.86) },
+    { geometry: new THREE.BoxGeometry(1.38, 6.0, 0.26), matrix: makeTransform(2.17, -0.5, -52.86) },
+    // Stepped inner reveal pilasters flanking the gilded doors (catches grazing aisle fire & torch light)
+    { geometry: new THREE.BoxGeometry(0.22, 5.1, 0.3), matrix: makeTransform(-1.51, -0.95, -52.82) },
+    { geometry: new THREE.BoxGeometry(0.22, 5.1, 0.3), matrix: makeTransform(1.51, -0.95, -52.82) },
+    // Grounding base plinth blocks at foot of both pylon piers
+    { geometry: new THREE.BoxGeometry(1.52, 0.44, 0.34), matrix: makeTransform(-2.14, -3.28, -52.82) },
+    { geometry: new THREE.BoxGeometry(1.52, 0.44, 0.34), matrix: makeTransform(2.14, -3.28, -52.82) },
+    // Stepped architrave band across the full pylon lintel face
+    { geometry: new THREE.BoxGeometry(5.84, 0.28, 0.3), matrix: makeTransform(0.0, 1.54, -52.8) },
+    // Egyptian torus roll moulding beneath the cavetto cornice
+    {
+      geometry: new THREE.CylinderGeometry(0.095, 0.095, 5.96, 10),
+      matrix: makeTransform(0.0, 2.46, -52.72, 0, 0, Math.PI / 2),
+    },
+    // Cavetto cornice overhang atop the far door pylon lintel
+    { geometry: new THREE.BoxGeometry(6.2, 0.38, 0.54), matrix: makeTransform(0.0, 2.68, -52.76) },
+    // Angled downward-facing cavetto bevel lip catching warm uplight from existing braziers & oil troughs
+    { geometry: new THREE.BoxGeometry(6.16, 0.26, 0.38), matrix: makeTransform(0.0, 2.54, -52.64, -0.46, 0, 0) },
+  ];
+  const farSurroundGeom = mergeGeometryParts(farSurroundParts);
+  // Scale UVs so the shared floor sandstone repeat (tiled for a 25 m floor) reads as monumental ashlar blocks on the pylon piers
+  const surroundUv = farSurroundGeom.getAttribute('uv');
+  if (surroundUv) {
+    for (let i = 0; i < surroundUv.count; i++) {
+      surroundUv.setXY(i, surroundUv.getX(i) * 0.25, surroundUv.getY(i) * 0.25);
+    }
+    surroundUv.needsUpdate = true;
+  }
+  disposables.push(farSurroundGeom);
+  meshes.push(tagMesh(new THREE.Mesh(farSurroundGeom, materials.farDoorSurround), 'pillars_far_door_surround', 'architecture'));
 
   // Treasury doorway carved surround on right wall (x = 5.0, z = -39.75)
   stoneParts.push({
@@ -606,10 +645,12 @@ export function buildPillarsGeometry(
   disposables.push(sealLeftGeom, sealRightGeom);
 
   const sealLeftMesh = tagMesh(new THREE.Mesh(sealLeftGeom, materials.sunSealGold), 'pillars_sun_seal_left', 'prop', true);
+  sealLeftMesh.castShadow = sealLeftMesh.receiveShadow = true;
   sealLeftMesh.position.set(PILLARS_FAR_DOOR.leafSize[0] * 0.5, sealRelY, sealRelZ);
   farDoorLeftPivot.add(sealLeftMesh);
 
   const sealRightMesh = tagMesh(new THREE.Mesh(sealRightGeom, materials.sunSealGold), 'pillars_sun_seal_right', 'prop', true);
+  sealRightMesh.castShadow = sealRightMesh.receiveShadow = true;
   sealRightMesh.position.set(-PILLARS_FAR_DOOR.leafSize[0] * 0.5, sealRelY, sealRelZ);
   farDoorRightPivot.add(sealRightMesh);
   meshes.push(sealLeftMesh, sealRightMesh);
@@ -662,55 +703,64 @@ export function buildPillarsGeometry(
       matrix: makeTransform(mx, floorY + 0.23 + 0.88 * sc, mz),
     });
 
-    // Pivotable mirror head (yoke + oval bronze bezel + polished reflective bronze face)
+    // Pivotable mirror head transform node (keeps per-mirror yaw for setMirrorAngle & tests)
     const pivotY = floorY + 0.27 + 0.88 * sc;
     const headPivot = new THREE.Group();
     headPivot.name = `pillars_${m.id}_pivot`;
     headPivot.position.set(mx, pivotY, mz);
     headPivot.rotation.y = m.initialYawDeg * DEG2RAD;
+    headPivot.scale.setScalar(sc);
     headPivot.userData = { isStandIn: true, standin: true, unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID };
-
-    const bezelParts: GeometryPart[] = [];
-    // Forked yoke arms
-    bezelParts.push({
-      geometry: new THREE.BoxGeometry(0.36 * sc, 0.05, 0.06),
-      matrix: makeTransform(0, 0.04, 0),
-    });
-    for (const s of [-1, 1]) {
-      bezelParts.push({
-        geometry: new THREE.BoxGeometry(0.045, 0.44 * sc, 0.06),
-        matrix: makeTransform(s * 0.28 * sc, 0.26 * sc, 0),
-      });
-    }
-    // Oval bezel ring (scaled torus)
-    bezelParts.push({
-      geometry: new THREE.TorusGeometry(0.3 * sc, 0.036 * sc, 8, cfg.mirrorRadialSegments),
-      matrix: makeTransform(0, 0.46 * sc, 0, 0, 0, 0, 0.92, 1.38, 1.0),
-    });
-    // Backing plate
-    bezelParts.push({
-      geometry: new THREE.CylinderGeometry(0.28 * sc, 0.28 * sc, 0.03, cfg.mirrorRadialSegments),
-      matrix: makeTransform(0, 0.46 * sc, -0.015, Math.PI / 2, 0, 0, 0.92, 1.0, 1.36),
-    });
-
-    const bezelGeom = mergeGeometryParts(bezelParts);
-    disposables.push(bezelGeom);
-    const bezelMesh = tagMesh(new THREE.Mesh(bezelGeom, materials.patinatedBronze), `pillars_${m.id}_bezel`, 'prop', true);
-    headPivot.add(bezelMesh);
-
-    const faceGeom = mergeGeometryParts([
-      {
-        geometry: new THREE.CylinderGeometry(0.265 * sc, 0.265 * sc, 0.014, cfg.mirrorRadialSegments),
-        matrix: makeTransform(0, 0.46 * sc, 0.008, Math.PI / 2, 0, 0, 0.9, 1.0, 1.34),
-      },
-    ]);
-    disposables.push(faceGeom);
-    const faceMesh = tagMesh(new THREE.Mesh(faceGeom, materials.polishedMirrorBronze), `pillars_${m.id}_face`, 'prop', true);
-    headPivot.add(faceMesh);
-
     mirrorHeadPivots.push(headPivot);
-    meshes.push(bezelMesh, faceMesh);
   }
+
+  // Four sizes use the same head profile; only the outer rim and fork scale in depth.
+  const bezelParts: GeometryPart[] = [
+    // Forked yoke arms
+    { geometry: new THREE.BoxGeometry(0.36, 0.05, 0.06), matrix: makeTransform(0, 0.04, 0) },
+    { geometry: new THREE.BoxGeometry(0.045, 0.44, 0.06), matrix: makeTransform(-0.28, 0.26, 0) },
+    { geometry: new THREE.BoxGeometry(0.045, 0.44, 0.06), matrix: makeTransform(0.28, 0.26, 0) },
+    // Oval bezel ring (scaled torus)
+    {
+      geometry: new THREE.TorusGeometry(0.3, 0.036, 8, cfg.mirrorRadialSegments),
+      matrix: makeTransform(0, 0.46, 0, 0, 0, 0, 0.92, 1.38, 1.0),
+    },
+    // Backing plate
+    {
+      geometry: new THREE.CylinderGeometry(0.28, 0.28, 0.03, cfg.mirrorRadialSegments),
+      matrix: makeTransform(0, 0.46, -0.015, Math.PI / 2, 0, 0, 0.92, 1.0, 1.36),
+    },
+  ];
+  const bezelGeom = mergeGeometryParts(bezelParts);
+  disposables.push(bezelGeom);
+  const mirrorBezelsMesh = new THREE.InstancedMesh(bezelGeom, materials.patinatedBronze, PILLARS_MIRRORS.length);
+  tagMesh(mirrorBezelsMesh, 'pillars_mirror_bezels', 'prop', true);
+
+  const faceGeom = mergeGeometryParts([
+    {
+      geometry: new THREE.CylinderGeometry(0.265, 0.265, 0.014, cfg.mirrorRadialSegments),
+      matrix: makeTransform(0, 0.46, 0.008, Math.PI / 2, 0, 0, 0.9, 1.0, 1.34),
+    },
+  ]);
+  disposables.push(faceGeom);
+  const mirrorFacesMesh = new THREE.InstancedMesh(faceGeom, materials.polishedMirrorBronze, PILLARS_MIRRORS.length);
+  tagMesh(mirrorFacesMesh, 'pillars_mirror_faces', 'prop', true);
+
+  for (let i = 0; i < PILLARS_MIRRORS.length; i++) {
+    const p = mirrorHeadPivots[i];
+    p.updateMatrix();
+    mirrorBezelsMesh.setMatrixAt(i, p.matrix);
+    // The original face plate had a fixed axial thickness and offset at all sizes.
+    mirrorFacesMesh.setMatrixAt(i, makeTransform(p.position.x, p.position.y, p.position.z, 0, p.rotation.y, 0, p.scale.x, p.scale.y, 1));
+  }
+  mirrorBezelsMesh.instanceMatrix.needsUpdate = true;
+  mirrorFacesMesh.instanceMatrix.needsUpdate = true;
+  mirrorBezelsMesh.computeBoundingBox();
+  mirrorBezelsMesh.computeBoundingSphere();
+  mirrorFacesMesh.computeBoundingBox();
+  mirrorFacesMesh.computeBoundingSphere();
+  meshes.push(mirrorBezelsMesh, mirrorFacesMesh);
+  disposables.push(mirrorBezelsMesh, mirrorFacesMesh);
 
   // 2 ceremonial tripod braziers flanking the far door (separate mesh so hero GLB replaces cleanly)
   const brazierStandInParts: GeometryPart[] = [];
@@ -967,6 +1017,8 @@ export function buildPillarsGeometry(
     farDoorLeftPivot,
     farDoorRightPivot,
     mirrorHeadPivots,
+    mirrorBezelsMesh,
+    mirrorFacesMesh,
     flameCoreMesh,
     flameOuterMesh,
     flameSeeds,

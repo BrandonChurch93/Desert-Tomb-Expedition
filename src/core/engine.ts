@@ -380,7 +380,7 @@ export class Engine {
       this.sampler.exposure = this.place.exposure;
     } else {
       this.scene.background = new THREE.Color(0xdca56c);
-      this.blockout = new BlockoutScene(this.seed);
+      this.blockout = new BlockoutScene(this.seed, this.tier);
       this.scene.add(this.blockout.root);
       // Rooms that cannot be seen from where the eye stands are left out of the drawing (lights stay).
       // Track nested renders (e.g. a CubeCamera capture fired mid-frame) so the outer camera's culling is restored
@@ -469,6 +469,8 @@ export class Engine {
       this.place.setTier(t, this.renderer);
     } else {
       this.renderer.shadowMap.enabled = false;
+      void this.blockout?.treasuryUnit?.setFigureTier(t);
+      void this.blockout?.treasuryUnit?.setShellTier(t);
     }
     return t;
   }
@@ -1200,8 +1202,9 @@ export class Engine {
       this.handsMotionPhaseS;
     const torchIntensity = evaluateCarriedTorchIntensity(simTimeS);
     const handsLight = this.blockout?.torchAsset.light ?? null;
-    const torchInWorldHolder =
-      this.walkSim?.state.tools.inventory.torch.location === 'door_seal_holder';
+    const tools = this.walkSim?.state.tools;
+    const torchInWorldHolder = tools?.inventory.torch.location === 'door_seal_holder' ||
+      (tools?.inventory.torch.location === 'rides_at' && tools.torchHolderId !== null);
 
     if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
       // Single-source mutual exclusion: hands flame light burns at config/look.json strength; stand-in is OFF.
