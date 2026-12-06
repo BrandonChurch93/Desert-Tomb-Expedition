@@ -1,0 +1,3023 @@
+{
+  "torchCueStart": 248,
+  "torchCueEnd": 360,
+  "firstHeldTick": 234,
+  "crateMeshes": [
+    {
+      "name": "camp_open_crate_straw",
+      "parentName": "area_1_camp",
+      "matName": "camp_straw_bed",
+      "bbox": {
+        "count": 684,
+        "min": [
+          21.7639,
+          -1.154,
+          53.8154
+        ],
+        "max": [
+          22.6861,
+          -0.9438,
+          54.9466
+        ]
+      },
+      "nearGraspY": [
+        -0.9838,
+        -0.9438
+      ]
+    },
+    {
+      "name": "camp_crate_straw_hero",
+      "parentName": "Scene",
+      "matName": "camp_baked_matte",
+      "bbox": {
+        "count": 1128,
+        "min": [
+          21.7823,
+          -1.15,
+          53.838
+        ],
+        "max": [
+          22.6677,
+          -1.0322,
+          54.924
+        ]
+      },
+      "nearGraspY": [
+        -1.0819,
+        -1.0327
+      ]
+    },
+    {
+      "name": "torch_wood_shaft",
+      "parentName": "tool_torch",
+      "matName": "hands_charred_wood",
+      "bbox": {
+        "count": 163,
+        "min": [
+          22.2823,
+          -0.9573,
+          54.2352
+        ],
+        "max": [
+          22.4938,
+          -0.9127,
+          54.5894
+        ]
+      },
+      "nearGraspY": [
+        -0.9529,
+        -0.9171
+      ]
+    },
+    {
+      "name": "torch_leather_grip",
+      "parentName": "tool_torch",
+      "matName": "hands_leather",
+      "bbox": {
+        "count": 840,
+        "min": [
+          22.372,
+          -0.9602,
+          54.1976
+        ],
+        "max": [
+          22.521,
+          -0.9098,
+          54.4192
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "torch_brass_collars",
+      "parentName": "tool_torch",
+      "matName": "hands_aged_brass",
+      "bbox": {
+        "count": 1368,
+        "min": [
+          22.2595,
+          -0.9675,
+          54.2219
+        ],
+        "max": [
+          22.4966,
+          -0.9025,
+          54.6213
+        ]
+      },
+      "nearGraspY": [
+        -0.965,
+        -0.905
+      ]
+    },
+    {
+      "name": "torch_oil_linen_head",
+      "parentName": "tool_torch",
+      "matName": "hands_oil_linen",
+      "bbox": {
+        "count": 168,
+        "min": [
+          22.1756,
+          -0.988,
+          54.5877
+        ],
+        "max": [
+          22.3192,
+          -0.8812,
+          54.7507
+        ]
+      },
+      "nearGraspY": [
+        -0.9733,
+        -0.9005
+      ]
+    },
+    {
+      "name": "torch_iron_cage",
+      "parentName": "tool_torch",
+      "matName": "hands_forged_iron",
+      "bbox": {
+        "count": 5076,
+        "min": [
+          22.1718,
+          -0.998,
+          54.5778
+        ],
+        "max": [
+          22.3401,
+          -0.872,
+          54.7503
+        ]
+      },
+      "nearGraspY": [
+        -0.9884,
+        -0.8816
+      ]
+    },
+    {
+      "name": "torch_ember_bed",
+      "parentName": "tool_torch",
+      "matName": "hands_ember_glow",
+      "bbox": {
+        "count": 63,
+        "min": [
+          22.2677,
+          -0.949,
+          54.6026
+        ],
+        "max": [
+          22.2957,
+          -0.921,
+          54.6306
+        ]
+      },
+      "nearGraspY": [
+        -0.9449,
+        -0.9251
+      ]
+    },
+    {
+      "name": "torch_flame_outer",
+      "parentName": "torch_flame_group",
+      "matName": "torch_flame_outer_shader",
+      "bbox": {
+        "count": 841,
+        "min": [
+          22.2722,
+          -0.9351,
+          54.6343
+        ],
+        "max": [
+          22.2724,
+          -0.935,
+          54.6345
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "torch_flame_core",
+      "parentName": "torch_flame_group",
+      "matName": "torch_flame_core_shader",
+      "bbox": {
+        "count": 575,
+        "min": [
+          22.2723,
+          -0.935,
+          54.6343
+        ],
+        "max": [
+          22.2724,
+          -0.935,
+          54.6344
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "torch_smoke_plume",
+      "parentName": "torch_flame_group",
+      "matName": "torch_smoke_plume_shader",
+      "bbox": {
+        "count": 5808,
+        "min": [
+          22.2722,
+          -0.935,
+          54.6343
+        ],
+        "max": [
+          22.2723,
+          -0.935,
+          54.6345
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "",
+      "parentName": "torch_sparks",
+      "matName": "",
+      "bbox": {
+        "count": 42,
+        "min": [
+          22.2723,
+          -0.935,
+          54.6344
+        ],
+        "max": [
+          22.2723,
+          -0.935,
+          54.6344
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "",
+      "parentName": "torch_sparks",
+      "matName": "",
+      "bbox": {
+        "count": 42,
+        "min": [
+          22.2723,
+          -0.935,
+          54.6344
+        ],
+        "max": [
+          22.2723,
+          -0.935,
+          54.6344
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "",
+      "parentName": "torch_sparks",
+      "matName": "",
+      "bbox": {
+        "count": 42,
+        "min": [
+          22.2723,
+          -0.935,
+          54.6344
+        ],
+        "max": [
+          22.2723,
+          -0.935,
+          54.6344
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "",
+      "parentName": "torch_sparks",
+      "matName": "",
+      "bbox": {
+        "count": 42,
+        "min": [
+          22.2723,
+          -0.935,
+          54.6345
+        ],
+        "max": [
+          22.2723,
+          -0.935,
+          54.6345
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "",
+      "parentName": "torch_sparks",
+      "matName": "",
+      "bbox": {
+        "count": 42,
+        "min": [
+          22.2722,
+          -0.9351,
+          54.6345
+        ],
+        "max": [
+          22.2722,
+          -0.9351,
+          54.6345
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "",
+      "parentName": "torch_sparks",
+      "matName": "",
+      "bbox": {
+        "count": 42,
+        "min": [
+          22.2723,
+          -0.935,
+          54.6345
+        ],
+        "max": [
+          22.2723,
+          -0.935,
+          54.6345
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "",
+      "parentName": "torch_sparks",
+      "matName": "",
+      "bbox": {
+        "count": 42,
+        "min": [
+          22.2722,
+          -0.935,
+          54.6345
+        ],
+        "max": [
+          22.2722,
+          -0.935,
+          54.6345
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "",
+      "parentName": "torch_sparks",
+      "matName": "",
+      "bbox": {
+        "count": 42,
+        "min": [
+          22.2722,
+          -0.9351,
+          54.6345
+        ],
+        "max": [
+          22.2723,
+          -0.9351,
+          54.6345
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "hero_torch",
+      "parentName": "hero_tool_torch",
+      "matName": "hero_tool_torch_pbr",
+      "bbox": {
+        "count": 7309,
+        "min": [
+          22.229,
+          -0.9822,
+          54.1033
+        ],
+        "max": [
+          22.5561,
+          -0.8885,
+          54.6656
+        ]
+      },
+      "nearGraspY": [
+        -0.9822,
+        -0.8909
+      ]
+    },
+    {
+      "name": "prybar_forged_iron",
+      "parentName": "tool_prybar",
+      "matName": "hands_forged_iron",
+      "bbox": {
+        "count": 1032,
+        "min": [
+          21.8908,
+          -0.9699,
+          54.2359
+        ],
+        "max": [
+          22.1096,
+          -0.9402,
+          54.7311
+        ]
+      },
+      "nearGraspY": [
+        -0.9699,
+        -0.9402
+      ]
+    },
+    {
+      "name": "prybar_worn_edges",
+      "parentName": "tool_prybar",
+      "matName": "hands_worn_steel",
+      "bbox": {
+        "count": 144,
+        "min": [
+          21.8873,
+          -0.9676,
+          54.2207
+        ],
+        "max": [
+          22.1083,
+          -0.9424,
+          54.7043
+        ]
+      },
+      "nearGraspY": [
+        -0.9676,
+        -0.9424
+      ]
+    },
+    {
+      "name": "prybar_cord_wrap",
+      "parentName": "tool_prybar",
+      "matName": "hands_dark_cord",
+      "bbox": {
+        "count": 167,
+        "min": [
+          21.9548,
+          -0.971,
+          54.3603
+        ],
+        "max": [
+          22.0588,
+          -0.939,
+          54.5217
+        ]
+      },
+      "nearGraspY": [
+        -0.971,
+        -0.939
+      ]
+    },
+    {
+      "name": "prybar_belt_loop",
+      "parentName": "tool_prybar",
+      "matName": "hands_leather",
+      "bbox": {
+        "count": 504,
+        "min": [
+          21.9232,
+          -0.9814,
+          54.5379
+        ],
+        "max": [
+          21.9692,
+          -0.9286,
+          54.5743
+        ]
+      },
+      "nearGraspY": [
+        -0.9814,
+        -0.9286
+      ]
+    },
+    {
+      "name": "hero_prybar",
+      "parentName": "hero_tool_prybar",
+      "matName": "hero_tool_prybar_pbr",
+      "bbox": {
+        "count": 4627,
+        "min": [
+          21.9001,
+          -0.9736,
+          54.2392
+        ],
+        "max": [
+          22.1032,
+          -0.9386,
+          54.6676
+        ]
+      },
+      "nearGraspY": [
+        -0.9736,
+        -0.9386
+      ]
+    },
+    {
+      "name": "sundisc_verdigris_body",
+      "parentName": "tool_disc",
+      "matName": "hands_verdigris_bronze",
+      "bbox": {
+        "count": 864,
+        "min": [
+          22.1533,
+          -0.9752,
+          53.9098
+        ],
+        "max": [
+          22.4534,
+          -0.8847,
+          54.2112
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "sundisc_burnished_rays",
+      "parentName": "tool_disc",
+      "matName": "hands_burnished_bronze",
+      "bbox": {
+        "count": 8256,
+        "min": [
+          22.1614,
+          -0.9783,
+          53.918
+        ],
+        "max": [
+          22.4456,
+          -0.8817,
+          54.2032
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "sundisc_gold_studs",
+      "parentName": "tool_disc",
+      "matName": "hands_hammered_gold",
+      "bbox": {
+        "count": 216,
+        "min": [
+          22.1834,
+          -0.9416,
+          53.9399
+        ],
+        "max": [
+          22.43,
+          -0.8841,
+          54.1847
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "sundisc_turquoise_studs",
+      "parentName": "tool_disc",
+      "matName": "hands_turquoise_inlay",
+      "bbox": {
+        "count": 108,
+        "min": [
+          22.2116,
+          -0.9353,
+          53.9729
+        ],
+        "max": [
+          22.4284,
+          -0.8841,
+          54.1873
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "sundisc_carnelian_studs",
+      "parentName": "tool_disc",
+      "matName": "hands_carnelian_inlay",
+      "bbox": {
+        "count": 108,
+        "min": [
+          22.185,
+          -0.9416,
+          53.9373
+        ],
+        "max": [
+          22.4018,
+          -0.8905,
+          54.1517
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "hero_disc",
+      "parentName": "hero_tool_disc",
+      "matName": "hero_tool_disc_pbr",
+      "bbox": {
+        "count": 5464,
+        "min": [
+          22.1539,
+          -0.9773,
+          53.9102
+        ],
+        "max": [
+          22.4531,
+          -0.8827,
+          54.211
+        ]
+      },
+      "nearGraspY": null
+    },
+    {
+      "name": "col_1:7:Open crate lined with straw (holds the torch, the pry bar and the sun disc)",
+      "parentName": "blockout-colliders",
+      "matName": "",
+      "bbox": {
+        "count": 24,
+        "min": [
+          21.7031,
+          -1.2,
+          53.7546
+        ],
+        "max": [
+          22.7469,
+          -0.9,
+          55.0074
+        ]
+      },
+      "nearGraspY": null
+    }
+  ],
+  "timeline": {
+    "234": {
+      "cue": "human_motion_look_around_camp",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.5562,
+        -0.0106,
+        54.8407
+      ],
+      "eyePosition": [
+        22.987,
+        0.4466,
+        54.946
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.5191,
+        -0.0704,
+        54.8109
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.3478,
+          -0.3784,
+          54.6875
+        ],
+        "max": [
+          22.6251,
+          0.2998,
+          54.8776
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.3478,
+          -0.3784,
+          54.6875
+        ],
+        "max": [
+          23.0747,
+          0.2998,
+          55.5533
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.5486,
+          -0.1204,
+          54.9115
+        ],
+        "max": [
+          22.7195,
+          0.0083,
+          55.0808
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.6007,
+          -0.1017,
+          54.9598
+        ],
+        "max": [
+          23.0747,
+          0.0788,
+          55.5533
+        ]
+      },
+      "pivotY": -0.0694,
+      "torchParts": [
+        {
+          "name": "torch_wood_shaft",
+          "bbox": {
+            "count": 163,
+            "min": [
+              22.4332,
+              -0.2358,
+              54.7537
+            ],
+            "max": [
+              22.5873,
+              0.1337,
+              54.8557
+            ]
+          }
+        },
+        {
+          "name": "torch_leather_grip",
+          "bbox": {
+            "count": 840,
+            "min": [
+              22.4936,
+              -0.2774,
+              54.7869
+            ],
+            "max": [
+              22.6108,
+              -0.0466,
+              54.8748
+            ]
+          }
+        },
+        {
+          "name": "torch_brass_collars",
+          "bbox": {
+            "count": 1368,
+            "min": [
+              22.4151,
+              -0.2514,
+              54.7399
+            ],
+            "max": [
+              22.5854,
+              0.166,
+              54.853
+            ]
+          }
+        },
+        {
+          "name": "torch_oil_linen_head",
+          "bbox": {
+            "count": 168,
+            "min": [
+              22.3541,
+              0.1397,
+              54.6954
+            ],
+            "max": [
+              22.4808,
+              0.2998,
+              54.8067
+            ]
+          }
+        },
+        {
+          "name": "torch_iron_cage",
+          "bbox": {
+            "count": 5076,
+            "min": [
+              22.3478,
+              0.1334,
+              54.6875
+            ],
+            "max": [
+              22.5,
+              0.2984,
+              54.83
+            ]
+          }
+        },
+        {
+          "name": "torch_ember_bed",
+          "bbox": {
+            "count": 63,
+            "min": [
+              22.428,
+              0.152,
+              54.7556
+            ],
+            "max": [
+              22.4553,
+              0.1795,
+              54.783
+            ]
+          }
+        },
+        {
+          "name": "torch_flame_outer",
+          "bbox": {
+            "count": 841,
+            "min": [
+              22.4354,
+              0.1845,
+              54.7659
+            ],
+            "max": [
+              22.4355,
+              0.1847,
+              54.766
+            ]
+          }
+        },
+        {
+          "name": "torch_flame_core",
+          "bbox": {
+            "count": 575,
+            "min": [
+              22.4354,
+              0.1845,
+              54.766
+            ],
+            "max": [
+              22.4355,
+              0.1846,
+              54.766
+            ]
+          }
+        },
+        {
+          "name": "torch_smoke_plume",
+          "bbox": {
+            "count": 5808,
+            "min": [
+              22.4354,
+              0.1845,
+              54.7659
+            ],
+            "max": [
+              22.4355,
+              0.1847,
+              54.766
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4354,
+              0.1846,
+              54.766
+            ],
+            "max": [
+              22.4354,
+              0.1846,
+              54.766
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4354,
+              0.1846,
+              54.766
+            ],
+            "max": [
+              22.4355,
+              0.1846,
+              54.766
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4354,
+              0.1846,
+              54.766
+            ],
+            "max": [
+              22.4354,
+              0.1846,
+              54.766
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4354,
+              0.1847,
+              54.766
+            ],
+            "max": [
+              22.4354,
+              0.1847,
+              54.766
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4354,
+              0.1847,
+              54.766
+            ],
+            "max": [
+              22.4354,
+              0.1847,
+              54.766
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4354,
+              0.1847,
+              54.766
+            ],
+            "max": [
+              22.4354,
+              0.1847,
+              54.766
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4354,
+              0.1847,
+              54.766
+            ],
+            "max": [
+              22.4354,
+              0.1847,
+              54.766
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4354,
+              0.1847,
+              54.766
+            ],
+            "max": [
+              22.4354,
+              0.1847,
+              54.766
+            ]
+          }
+        },
+        {
+          "name": "hero_torch",
+          "bbox": {
+            "count": 7309,
+            "min": [
+              22.392,
+              -0.3784,
+              54.7217
+            ],
+            "max": [
+              22.6251,
+              0.2117,
+              54.8776
+            ]
+          }
+        }
+      ]
+    },
+    "235": {
+      "cue": "human_motion_look_around_camp",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.5584,
+        -0.0107,
+        54.8321
+      ],
+      "eyePosition": [
+        22.987,
+        0.4466,
+        54.946
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.5217,
+        -0.0704,
+        54.8016
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.3523,
+          -0.3787,
+          54.6761
+        ],
+        "max": [
+          22.6259,
+          0.3,
+          54.87
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.3523,
+          -0.3787,
+          54.6761
+        ],
+        "max": [
+          23.0643,
+          0.3,
+          55.5535
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.548,
+          -0.1206,
+          54.9043
+        ],
+        "max": [
+          22.7181,
+          0.0078,
+          55.0739
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.5992,
+          -0.102,
+          54.9534
+        ],
+        "max": [
+          23.0643,
+          0.0774,
+          55.5535
+        ]
+      },
+      "pivotY": -0.0697,
+      "torchParts": null
+    },
+    "236": {
+      "cue": "human_motion_look_around_camp",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.5608,
+        -0.0108,
+        54.8235
+      ],
+      "eyePosition": [
+        22.987,
+        0.4467,
+        54.946
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.5245,
+        -0.0704,
+        54.7923
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.3571,
+          -0.3789,
+          54.6649
+        ],
+        "max": [
+          22.6269,
+          0.3002,
+          54.8625
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.3571,
+          -0.3789,
+          54.6649
+        ],
+        "max": [
+          23.054,
+          0.3002,
+          55.5534
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.5476,
+          -0.1208,
+          54.8972
+        ],
+        "max": [
+          22.7168,
+          0.0074,
+          55.0669
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.5979,
+          -0.1024,
+          54.947
+        ],
+        "max": [
+          23.054,
+          0.0761,
+          55.5534
+        ]
+      },
+      "pivotY": -0.07,
+      "torchParts": null
+    },
+    "240": {
+      "cue": "human_motion_look_around_camp",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.5718,
+        -0.0111,
+        54.7902
+      ],
+      "eyePosition": [
+        22.987,
+        0.447,
+        54.946
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.5374,
+        -0.0703,
+        54.7563
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.3781,
+          -0.38,
+          54.6219
+        ],
+        "max": [
+          22.6321,
+          0.3011,
+          54.8331
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.3781,
+          -0.38,
+          54.6219
+        ],
+        "max": [
+          23.013,
+          0.3011,
+          55.551
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.5474,
+          -0.1217,
+          54.8692
+        ],
+        "max": [
+          22.7133,
+          0.0058,
+          55.039
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.5941,
+          -0.1035,
+          54.9219
+        ],
+        "max": [
+          23.013,
+          0.0712,
+          55.551
+        ]
+      },
+      "pivotY": -0.071,
+      "torchParts": [
+        {
+          "name": "torch_wood_shaft",
+          "bbox": {
+            "count": 163,
+            "min": [
+              22.4587,
+              -0.2364,
+              54.6921
+            ],
+            "max": [
+              22.5997,
+              0.1346,
+              54.8066
+            ]
+          }
+        },
+        {
+          "name": "torch_leather_grip",
+          "bbox": {
+            "count": 840,
+            "min": [
+              22.512,
+              -0.2783,
+              54.7318
+            ],
+            "max": [
+              22.6218,
+              -0.0467,
+              54.8269
+            ]
+          }
+        },
+        {
+          "name": "torch_brass_collars",
+          "bbox": {
+            "count": 1368,
+            "min": [
+              22.4419,
+              -0.2521,
+              54.677
+            ],
+            "max": [
+              22.5962,
+              0.1669,
+              54.8029
+            ]
+          }
+        },
+        {
+          "name": "torch_oil_linen_head",
+          "bbox": {
+            "count": 168,
+            "min": [
+              22.3856,
+              0.1415,
+              54.6277
+            ],
+            "max": [
+              22.5069,
+              0.3011,
+              54.7431
+            ]
+          }
+        },
+        {
+          "name": "torch_iron_cage",
+          "bbox": {
+            "count": 5076,
+            "min": [
+              22.3781,
+              0.1353,
+              54.6219
+            ],
+            "max": [
+              22.5293,
+              0.2995,
+              54.766
+            ]
+          }
+        },
+        {
+          "name": "torch_ember_bed",
+          "bbox": {
+            "count": 63,
+            "min": [
+              22.4558,
+              0.1533,
+              54.6923
+            ],
+            "max": [
+              22.4829,
+              0.1808,
+              54.7197
+            ]
+          }
+        },
+        {
+          "name": "torch_flame_outer",
+          "bbox": {
+            "count": 841,
+            "min": [
+              22.4638,
+              0.1859,
+              54.702
+            ],
+            "max": [
+              22.464,
+              0.1861,
+              54.7021
+            ]
+          }
+        },
+        {
+          "name": "torch_flame_core",
+          "bbox": {
+            "count": 575,
+            "min": [
+              22.4639,
+              0.1859,
+              54.702
+            ],
+            "max": [
+              22.464,
+              0.186,
+              54.702
+            ]
+          }
+        },
+        {
+          "name": "torch_smoke_plume",
+          "bbox": {
+            "count": 5808,
+            "min": [
+              22.4639,
+              0.1859,
+              54.7019
+            ],
+            "max": [
+              22.464,
+              0.1861,
+              54.702
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4639,
+              0.186,
+              54.702
+            ],
+            "max": [
+              22.4639,
+              0.186,
+              54.702
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4639,
+              0.186,
+              54.702
+            ],
+            "max": [
+              22.4639,
+              0.186,
+              54.702
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4639,
+              0.186,
+              54.702
+            ],
+            "max": [
+              22.4639,
+              0.186,
+              54.702
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4639,
+              0.186,
+              54.702
+            ],
+            "max": [
+              22.4639,
+              0.186,
+              54.702
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4638,
+              0.186,
+              54.702
+            ],
+            "max": [
+              22.4638,
+              0.186,
+              54.702
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4639,
+              0.1861,
+              54.702
+            ],
+            "max": [
+              22.4639,
+              0.1861,
+              54.702
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4639,
+              0.1861,
+              54.702
+            ],
+            "max": [
+              22.4639,
+              0.1861,
+              54.702
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              22.4638,
+              0.1861,
+              54.702
+            ],
+            "max": [
+              22.4639,
+              0.1861,
+              54.702
+            ]
+          }
+        },
+        {
+          "name": "hero_torch",
+          "bbox": {
+            "count": 7309,
+            "min": [
+              22.421,
+              -0.38,
+              54.6578
+            ],
+            "max": [
+              22.6321,
+              0.2127,
+              54.8331
+            ]
+          }
+        }
+      ]
+    },
+    "248": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.5985,
+        -0.0119,
+        54.7296
+      ],
+      "eyePosition": [
+        22.9867,
+        0.447,
+        54.9458
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.5683,
+        -0.0704,
+        54.6908
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.4261,
+          -0.3818,
+          54.5442
+        ],
+        "max": [
+          22.6472,
+          0.3022,
+          54.7782
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.4261,
+          -0.3818,
+          54.5442
+        ],
+        "max": [
+          22.9341,
+          0.3022,
+          55.5361
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.5519,
+          -0.1231,
+          54.8171
+        ],
+        "max": [
+          22.7102,
+          0.0031,
+          54.9841
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.5924,
+          -0.1054,
+          54.8742
+        ],
+        "max": [
+          22.9341,
+          0.0635,
+          55.5361
+        ]
+      },
+      "pivotY": -0.0727,
+      "torchParts": null
+    },
+    "249": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.5988,
+        -0.0123,
+        54.7216
+      ],
+      "eyePosition": [
+        22.9856,
+        0.4451,
+        54.9453
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.5692,
+        -0.0708,
+        54.6823
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.4292,
+          -0.3823,
+          54.5342
+        ],
+        "max": [
+          22.6462,
+          0.302,
+          54.7708
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.4292,
+          -0.3823,
+          54.5342
+        ],
+        "max": [
+          22.9213,
+          0.302,
+          55.5323
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.5497,
+          -0.1236,
+          54.8099
+        ],
+        "max": [
+          22.7068,
+          0.0025,
+          54.9764
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.5893,
+          -0.1059,
+          54.8675
+        ],
+        "max": [
+          22.9213,
+          0.0624,
+          55.5323
+        ]
+      },
+      "pivotY": -0.0732,
+      "torchParts": null
+    },
+    "250": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.5969,
+        -0.0131,
+        54.7131
+      ],
+      "eyePosition": [
+        22.984,
+        0.4419,
+        54.9444
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.5678,
+        -0.0715,
+        54.6732
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.43,
+          -0.3832,
+          54.5238
+        ],
+        "max": [
+          22.6429,
+          0.3014,
+          54.7627
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.43,
+          -0.3832,
+          54.5238
+        ],
+        "max": [
+          22.9065,
+          0.3014,
+          55.5277
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.5452,
+          -0.1244,
+          54.8022
+        ],
+        "max": [
+          22.7012,
+          0.0015,
+          54.9681
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.5841,
+          -0.1068,
+          54.8602
+        ],
+        "max": [
+          22.9065,
+          0.061,
+          55.5277
+        ]
+      },
+      "pivotY": -0.0741,
+      "torchParts": null
+    },
+    "255": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.5567,
+        -0.0309,
+        54.6645
+      ],
+      "eyePosition": [
+        22.9668,
+        0.4089,
+        54.9353
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.5302,
+        -0.089,
+        54.6225
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.4032,
+          -0.4014,
+          54.4674
+        ],
+        "max": [
+          22.5964,
+          0.2844,
+          54.7161
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.4032,
+          -0.4014,
+          54.4674
+        ],
+        "max": [
+          22.8055,
+          0.2844,
+          55.4942
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.4936,
+          -0.1423,
+          54.7571
+        ],
+        "max": [
+          22.6436,
+          -0.0169,
+          54.9195
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.5286,
+          -0.1248,
+          54.8168
+        ],
+        "max": [
+          22.8055,
+          0.0408,
+          55.4942
+        ]
+      },
+      "pivotY": -0.0921,
+      "torchParts": null
+    },
+    "260": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.4768,
+        -0.0959,
+        54.6124
+      ],
+      "eyePosition": [
+        22.9376,
+        0.3524,
+        54.9197
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.4526,
+        -0.1537,
+        54.5687
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.3348,
+          -0.4666,
+          54.4101
+        ],
+        "max": [
+          22.5118,
+          0.22,
+          54.665
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.3348,
+          -0.4666,
+          54.4101
+        ],
+        "max": [
+          22.6753,
+          0.22,
+          55.4505
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.4047,
+          -0.2074,
+          54.7068
+        ],
+        "max": [
+          22.5492,
+          -0.0823,
+          54.8662
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.4364,
+          -0.19,
+          54.7681
+        ],
+        "max": [
+          22.6753,
+          -0.0257,
+          55.4505
+        ]
+      },
+      "pivotY": -0.1571,
+      "torchParts": null
+    },
+    "265": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.376,
+        -0.2261,
+        54.5645
+      ],
+      "eyePosition": [
+        22.8996,
+        0.2789,
+        54.8995
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.3533,
+        -0.2838,
+        54.5199
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.2421,
+          -0.5969,
+          54.3593
+        ],
+        "max": [
+          22.4085,
+          0.0902,
+          54.6177
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.2421,
+          -0.5969,
+          54.3593
+        ],
+        "max": [
+          22.5398,
+          0.0902,
+          55.4064
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.2979,
+          -0.3375,
+          54.6595
+        ],
+        "max": [
+          22.4383,
+          -0.2127,
+          54.8169
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.3273,
+          -0.3202,
+          54.7222
+        ],
+        "max": [
+          22.5398,
+          -0.1566,
+          55.4064
+        ]
+      },
+      "pivotY": -0.2872,
+      "torchParts": null
+    },
+    "270": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.2742,
+        -0.4065,
+        54.5265
+      ],
+      "eyePosition": [
+        22.8565,
+        0.1952,
+        54.8766
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.2523,
+        -0.4641,
+        54.4814
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.1442,
+          -0.7774,
+          54.32
+        ],
+        "max": [
+          22.3057,
+          -0.0901,
+          54.5798
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.1442,
+          -0.7774,
+          54.32
+        ],
+        "max": [
+          22.4165,
+          -0.0901,
+          55.3686
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.1967,
+          -0.5204,
+          54.6221
+        ],
+        "max": [
+          22.3275,
+          -0.3889,
+          54.7753
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.2211,
+          -0.5002,
+          54.6862
+        ],
+        "max": [
+          22.3715,
+          -0.2975,
+          55.3686
+        ]
+      },
+      "pivotY": -0.4676,
+      "torchParts": null
+    },
+    "272": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.2373,
+        -0.4843,
+        54.5145
+      ],
+      "eyePosition": [
+        22.8385,
+        0.1603,
+        54.867
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.2154,
+        -0.5419,
+        54.4694
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.1075,
+          -0.8553,
+          54.308
+        ],
+        "max": [
+          22.2688,
+          -0.1679,
+          54.5679
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.1075,
+          -0.8553,
+          54.308
+        ],
+        "max": [
+          22.3792,
+          -0.1679,
+          55.3502
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.1637,
+          -0.6006,
+          54.6108
+        ],
+        "max": [
+          22.287,
+          -0.4623,
+          54.7627
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.1529,
+          -0.5775,
+          54.6733
+        ],
+        "max": [
+          22.2984,
+          -0.3338,
+          55.3502
+        ]
+      },
+      "pivotY": -0.5455,
+      "torchParts": null
+    },
+    "275": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.1886,
+        -0.5985,
+        54.5
+      ],
+      "eyePosition": [
+        22.8115,
+        0.1079,
+        54.8526
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.1665,
+        -0.6561,
+        54.4549
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.058,
+          -0.9694,
+          54.2937
+        ],
+        "max": [
+          22.2203,
+          -0.2821,
+          54.5533
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.0063,
+          -0.9694,
+          54.2937
+        ],
+        "max": [
+          22.3315,
+          -0.2821,
+          55.3112
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.1203,
+          -0.7177,
+          54.591
+        ],
+        "max": [
+          22.2405,
+          -0.5701,
+          54.7517
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.0063,
+          -0.6902,
+          54.6531
+        ],
+        "max": [
+          22.2312,
+          -0.3866,
+          55.3112
+        ]
+      },
+      "pivotY": -0.6596,
+      "torchParts": null
+    },
+    "278": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.1492,
+        -0.7024,
+        54.4891
+      ],
+      "eyePosition": [
+        22.785,
+        0.0567,
+        54.8386
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.1267,
+        -0.76,
+        54.4443
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.0163,
+          -1.0733,
+          54.2835
+        ],
+        "max": [
+          22.1815,
+          -0.3861,
+          54.5423
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          21.8935,
+          -1.0733,
+          54.2835
+        ],
+        "max": [
+          22.2949,
+          -0.3861,
+          55.2681
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.0756,
+          -0.8246,
+          54.5763
+        ],
+        "max": [
+          22.2073,
+          -0.67,
+          54.743
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          21.8935,
+          -0.793,
+          54.6366
+        ],
+        "max": [
+          22.1893,
+          -0.4511,
+          55.2681
+        ]
+      },
+      "pivotY": -0.7635,
+      "torchParts": null
+    },
+    "290": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.0794,
+        -0.9451,
+        54.4666
+      ],
+      "eyePosition": [
+        22.6999,
+        -0.1083,
+        54.7933
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.0533,
+        -1.0031,
+        54.4243
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          21.9276,
+          -1.3156,
+          54.2687
+        ],
+        "max": [
+          22.1184,
+          -0.6297,
+          54.5183
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          21.8135,
+          -1.3156,
+          54.2687
+        ],
+        "max": [
+          22.2483,
+          -0.6297,
+          55.2249
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.0218,
+          -1.0695,
+          54.5537
+        ],
+        "max": [
+          22.1568,
+          -0.91,
+          54.7201
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          21.8135,
+          -1.0346,
+          54.6105
+        ],
+        "max": [
+          22.1368,
+          -0.6703,
+          55.2249
+        ]
+      },
+      "pivotY": -1.0062,
+      "torchParts": null
+    },
+    "300": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.075,
+        -0.9819,
+        54.461
+      ],
+      "eyePosition": [
+        22.6782,
+        -0.1496,
+        54.7818
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.0448,
+        -1.0404,
+        54.4223
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          21.9023,
+          -1.3517,
+          54.2757
+        ],
+        "max": [
+          22.1238,
+          -0.6677,
+          54.5096
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          21.8997,
+          -1.3517,
+          54.2757
+        ],
+        "max": [
+          22.2698,
+          -0.6677,
+          55.248
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.0466,
+          -1.1043,
+          54.5489
+        ],
+        "max": [
+          22.1707,
+          -0.9479,
+          54.7105
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          21.8997,
+          -1.0715,
+          54.6063
+        ],
+        "max": [
+          22.1553,
+          -0.7289,
+          55.248
+        ]
+      },
+      "pivotY": -1.0427,
+      "torchParts": null
+    },
+    "305": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.075,
+        -0.9852,
+        54.461
+      ],
+      "eyePosition": [
+        22.6782,
+        -0.1492,
+        54.7818
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.0428,
+        -1.044,
+        54.4243
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          21.8923,
+          -1.3546,
+          54.2832
+        ],
+        "max": [
+          22.1291,
+          -0.6719,
+          54.5073
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          21.8923,
+          -1.3546,
+          54.2832
+        ],
+        "max": [
+          22.2823,
+          -0.6719,
+          55.2702
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.061,
+          -1.1033,
+          54.5485
+        ],
+        "max": [
+          22.1802,
+          -0.9549,
+          54.7071
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          21.9482,
+          -1.0758,
+          54.6093
+        ],
+        "max": [
+          22.1693,
+          -0.7811,
+          55.2702
+        ]
+      },
+      "pivotY": -1.0457,
+      "torchParts": [
+        {
+          "name": "torch_wood_shaft",
+          "bbox": {
+            "count": 163,
+            "min": [
+              21.9697,
+              -1.2104,
+              54.3562
+            ],
+            "max": [
+              22.1006,
+              -0.8386,
+              54.4779
+            ]
+          }
+        },
+        {
+          "name": "torch_leather_grip",
+          "bbox": {
+            "count": 840,
+            "min": [
+              22.0177,
+              -1.2525,
+              54.3998
+            ],
+            "max": [
+              22.1217,
+              -1.0205,
+              54.4993
+            ]
+          }
+        },
+        {
+          "name": "torch_brass_collars",
+          "bbox": {
+            "count": 1368,
+            "min": [
+              21.9538,
+              -1.2263,
+              54.3403
+            ],
+            "max": [
+              22.096,
+              -0.8063,
+              54.4746
+            ]
+          }
+        },
+        {
+          "name": "torch_oil_linen_head",
+          "bbox": {
+            "count": 168,
+            "min": [
+              21.9012,
+              -0.8311,
+              54.2884
+            ],
+            "max": [
+              22.0185,
+              -0.6719,
+              54.4059
+            ]
+          }
+        },
+        {
+          "name": "torch_iron_cage",
+          "bbox": {
+            "count": 5076,
+            "min": [
+              21.8923,
+              -0.8372,
+              54.2832
+            ],
+            "max": [
+              22.0423,
+              -0.6735,
+              54.4279
+            ]
+          }
+        },
+        {
+          "name": "torch_ember_bed",
+          "bbox": {
+            "count": 63,
+            "min": [
+              21.9682,
+              -0.8196,
+              54.3553
+            ],
+            "max": [
+              21.9952,
+              -0.7922,
+              54.3825
+            ]
+          }
+        },
+        {
+          "name": "torch_flame_outer",
+          "bbox": {
+            "count": 841,
+            "min": [
+              21.9768,
+              -0.787,
+              54.3644
+            ],
+            "max": [
+              21.9769,
+              -0.7868,
+              54.3645
+            ]
+          }
+        },
+        {
+          "name": "torch_flame_core",
+          "bbox": {
+            "count": 575,
+            "min": [
+              21.9768,
+              -0.787,
+              54.3645
+            ],
+            "max": [
+              21.9769,
+              -0.7869,
+              54.3645
+            ]
+          }
+        },
+        {
+          "name": "torch_smoke_plume",
+          "bbox": {
+            "count": 5808,
+            "min": [
+              21.9768,
+              -0.787,
+              54.3644
+            ],
+            "max": [
+              21.9769,
+              -0.7868,
+              54.3645
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              21.9768,
+              -0.7869,
+              54.3645
+            ],
+            "max": [
+              21.9768,
+              -0.7869,
+              54.3645
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              21.9768,
+              -0.7869,
+              54.3645
+            ],
+            "max": [
+              21.9768,
+              -0.7869,
+              54.3645
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              21.9768,
+              -0.7869,
+              54.3645
+            ],
+            "max": [
+              21.9768,
+              -0.7869,
+              54.3645
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              21.9768,
+              -0.7868,
+              54.3645
+            ],
+            "max": [
+              21.9768,
+              -0.7868,
+              54.3645
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              21.9768,
+              -0.7868,
+              54.3645
+            ],
+            "max": [
+              21.9768,
+              -0.7868,
+              54.3645
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              21.9768,
+              -0.7868,
+              54.3645
+            ],
+            "max": [
+              21.9768,
+              -0.7868,
+              54.3645
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              21.9768,
+              -0.7868,
+              54.3645
+            ],
+            "max": [
+              21.9768,
+              -0.7868,
+              54.3645
+            ]
+          }
+        },
+        {
+          "name": "",
+          "bbox": {
+            "count": 42,
+            "min": [
+              21.9768,
+              -0.7868,
+              54.3645
+            ],
+            "max": [
+              21.9768,
+              -0.7868,
+              54.3645
+            ]
+          }
+        },
+        {
+          "name": "hero_torch",
+          "bbox": {
+            "count": 7309,
+            "min": [
+              21.9338,
+              -1.3546,
+              54.3196
+            ],
+            "max": [
+              22.1291,
+              -0.7604,
+              54.5073
+            ]
+          }
+        }
+      ]
+    },
+    "315": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.0752,
+        -0.9797,
+        54.4619
+      ],
+      "eyePosition": [
+        22.6782,
+        -0.1485,
+        54.7818
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.0396,
+        -1.0392,
+        54.4296
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          21.8753,
+          -1.3481,
+          54.2993
+        ],
+        "max": [
+          22.1391,
+          -0.6682,
+          54.5025
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          21.8753,
+          -1.3481,
+          54.2993
+        ],
+        "max": [
+          22.3039,
+          -0.6682,
+          55.2912
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.0778,
+          -1.0912,
+          54.548
+        ],
+        "max": [
+          22.1997,
+          -0.9579,
+          54.6973
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.0518,
+          -1.0709,
+          54.6124
+        ],
+        "max": [
+          22.2072,
+          -0.8675,
+          55.2912
+        ]
+      },
+      "pivotY": -1.0392,
+      "torchParts": null
+    },
+    "332": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.1299,
+        -0.7977,
+        54.5833
+      ],
+      "eyePosition": [
+        22.7571,
+        0.0061,
+        54.8238
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.0906,
+        -0.8581,
+        54.5578
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          21.908,
+          -1.1644,
+          54.4468
+        ],
+        "max": [
+          22.2059,
+          -0.4892,
+          54.6141
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          21.908,
+          -1.1644,
+          54.4468
+        ],
+        "max": [
+          22.3933,
+          -0.4892,
+          55.3987
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.1516,
+          -0.905,
+          54.6519
+        ],
+        "max": [
+          22.2918,
+          -0.7775,
+          54.8095
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.183,
+          -0.8871,
+          54.7144
+        ],
+        "max": [
+          22.3933,
+          -0.7178,
+          55.3987
+        ]
+      },
+      "pivotY": -0.8552,
+      "torchParts": null
+    },
+    "358": {
+      "cue": "human_motion_take_torch",
+      "hasTorch": true,
+      "torchLoc": "other_hand",
+      "leftHandWorld": [
+        22.5351,
+        -0.0148,
+        54.9613
+      ],
+      "eyePosition": [
+        22.9828,
+        0.4458,
+        54.9437
+      ],
+      "torchParent": "explorer_tool_mount_left",
+      "torchWorldPos": [
+        22.4935,
+        -0.0762,
+        54.9429
+      ],
+      "torchBB": {
+        "count": 22547,
+        "min": [
+          22.2976,
+          -0.3796,
+          54.8547
+        ],
+        "max": [
+          22.6215,
+          0.2905,
+          54.986
+        ]
+      },
+      "handBB": {
+        "count": 37777,
+        "min": [
+          22.2976,
+          -0.3796,
+          54.8525
+        ],
+        "max": [
+          23.2129,
+          0.2905,
+          55.5199
+        ]
+      },
+      "cuffBB": {
+        "count": 2177,
+        "min": [
+          22.5671,
+          -0.1217,
+          55.0085
+        ],
+        "max": [
+          22.7426,
+          0.0103,
+          55.167
+        ]
+      },
+      "sleeveBB": {
+        "count": 364,
+        "min": [
+          22.6299,
+          -0.1016,
+          55.0433
+        ],
+        "max": [
+          23.2129,
+          0.0966,
+          55.5199
+        ]
+      },
+      "pivotY": -0.0697,
+      "torchParts": null
+    }
+  }
+}

@@ -1,0 +1,38 @@
+R6 Higher-Grasp Trial Report
+============================
+Branch: agent/hands-r6-higher-grasp @ c171589b33950055161fcc1a1b8711eef36b4baa (1 file changed: src/perform/performer.ts, +10/-3)
+Base (untouched): agent/hands-r5b-crouch-wrist @ d5b83cbdf5b5942f0d0955a835028e13431b1989
+Preserved untouched: R4b (3cc94dcc), R4c (cb7abb5c), R5b crouch-only (1c1bfb1f), R5b crouch-wrist (d5b83cbd), main (345f4aa1)
+
+Verified References (SHA-256):
+  S10.png:    05bcbb30c773e383530938b451daf0611aa96e46b0db5ab9b1cf84cb6f142764 (match)
+  T-A.png:    5a2ac249fc2d60682c2ab25777758d61dae9f1a808847c21b5e91b14adcb8755 (match)
+  04-LOOK.md: 5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d (match)
+
+Live Rendered Scene Geometry (earned from Three.js meshes, not tool origin):
+  camp_open_crate_straw top surface (actual rendered yellow filling): -0.9438 m (near grasp: [-0.9838, -0.9438])
+  Open crate wooden rim top:                                          -0.9000 m
+  Left hand bare skin lowest vertex offset below leftHandWorld.y:     -0.1435 m
+  Left rolled cuff lowest vertex offset below leftHandWorld.y:        -0.1181 m
+  Left wrist pivot offset below leftHandWorld.y:                      -0.0605 m
+  Minimum targetWorld.y for 100% hand above straw (-0.9438+0.1435):   -0.8003 m -> Candidate 1 grip-straw = -0.78 m
+  Minimum targetWorld.y for 100% hand above rim   (-0.9000+0.1435):   -0.7565 m -> Candidate 2 grip-rim   = -0.74 m (CHOSEN)
+
+Deepest Grasp (tick 305) Side-by-Side Comparison:
+  Trial       | targetY | LHandY  | hand->Straw | hand->Rim  | aboveStraw | aboveRim | cuff->Straw | cuff->Rim | wrist->Straw | finger->Shaft | sh->LHand | capInFrust | shaftUpDot | maxStepJump
+  control     | -0.98 m | -0.9852 | -0.1849 m | -0.2287 m | 1.7% | 0.0% | -0.1595 m | -0.2033 m | -0.1019 m | 0.0011 m | 0.854 m | 9 | 0.9449 (19.1d) | 0.0503 m
+  grip-straw  | -0.78 m | -0.7852 | +0.0151 m | -0.0287 m | 100.0% | 86.6% | +0.0449 m | +0.0011 m | +0.0981 m | 0.0011 m | 0.724 m | 0 | 0.9449 (19.1d) | 0.0434 m
+  grip-rim    | -0.74 m | -0.7452 | +0.0551 m | +0.0113 m | 100.0% | 100.0% | +0.0863 m | +0.0425 m | +0.1381 m | 0.0011 m | 0.701 m | 0 | 0.9449 (19.1d) | 0.0421 m
+
+Uninterrupted Sequence & Controls Verification (grip-rim @ -0.74 m):
+  01_fp_approach (t=278):      hand->Straw=+0.2743 m, finger->Shaft=0.0011 m, cap=0
+  02_fp_pre_deepest (t=292):   hand->Straw=+0.08 m, hand->Rim=+0.0362 m, finger->Shaft=0.0011 m, cap=0
+  03_fp_deepest_grasp (t=305): hand->Straw=+0.0551 m, hand->Rim=+0.0113 m, finger->Shaft=0.0011 m, cap=0
+  04_fp_weight_dip (t=332):    hand->Straw=+0.1735 m, hand->Rim=+0.1297 m, finger->Shaft=0.0011 m, cap=0
+  05_fp_recovery (t=358):      hand->Straw=+0.7801 m, finger->Shaft=0.0011 m, cap=0
+  06_ext_diag_deepest_grasp (t=305, OUTSIDE DIAGNOSTIC CAMERA): full palm, fingers, rolled cuff, and forearm sleeve clearly above straw and crate rim
+  07_fp_prybar_control (t=396): 100% unchanged (eyePosition & rightWristPivotPitchDeg=-35.4 deg identical to control)
+  08_fp_ordinary_carry:        100% unchanged (wristPivot=0 deg, mountToTorchM=0.08 m, cap=0)
+  Camera & stance invariance:  eyePosition at t=305 = [22.6782, -0.1492, 54.7818] (bit-for-bit identical to control via crouchRefY=-0.98)
+  Continuity:                  maxStepTorchJumpM = 0.0421 m (smoother than control 0.0503 m), zero pop or gap
+  Tests:                       npx tsc --noEmit && npx vitest run src/perform/ src/hands/ -> 27/27 PASS

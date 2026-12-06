@@ -1,0 +1,273 @@
+{
+  "round": "R6",
+  "branch": "agent/hands-r6-higher-grasp",
+  "commit": "c171589b33950055161fcc1a1b8711eef36b4baa",
+  "controlCommit": "d5b83cbdf5b5942f0d0955a835028e13431b1989",
+  "chosenCandidate": "grip-rim (-0.74 m)",
+  "files": [
+    {
+      "path": "control/01_fp_approach.png",
+      "bytes": 409316,
+      "sha256": "5f11d04c44620503d2f731eebaf99313228f95769f36eb69628763ac461b08c1",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "control/02_fp_pre_deepest.png",
+      "bytes": 413621,
+      "sha256": "365a806f1916800d4b6236eecdaf3fd15f858c74d7188313066c3cad18910026",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "control/03_fp_deepest_grasp.png",
+      "bytes": 426635,
+      "sha256": "b509d26c0656ba3729be2d656233afa91d1e3f286c220c71fc10c137b5d51f65",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "control/04_fp_weight_dip.png",
+      "bytes": 340984,
+      "sha256": "d6948abad228e698d46b29fc4230a0b46009a46a761f4aceb9ba0fd84e2beff5",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "control/05_fp_recovery.png",
+      "bytes": 319691,
+      "sha256": "aa215c7328077267f68a710f0ad512bd4d53968745b4d7616ea49cc9cd36bc58",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "control/06_ext_diag_deepest_grasp.png",
+      "bytes": 283129,
+      "sha256": "9a8a84a5a0a366b3f9726c41f8552624e5db7cde2b75f7092f01d58e30858955",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "control/07_fp_prybar_control.png",
+      "bytes": 417098,
+      "sha256": "364e9cfe3966cae7f32e9f308344ae0665107122b2a4c62f5f399b2135af690e",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "control/08_fp_ordinary_carry.png",
+      "bytes": 795296,
+      "sha256": "bdf75b9c39271166340dfe42bfc2c1c3f580c9c452ba21dbdbcd5dbda4c014f3",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "control/control_fp_pickup_sequence.mp4",
+      "bytes": 532374,
+      "sha256": "bb1e5f4d4f2b027dc3cdf128fe244f01f88ed8f5469f4d321cc4a7cbc9aae449",
+      "dimensions": null
+    },
+    {
+      "path": "control/summary.json",
+      "bytes": 9535,
+      "sha256": "7a50ec7fc70fba471af0e7a3373e3cf3ecb7582bf221d5326862deabdc5e7d6f",
+      "dimensions": null
+    },
+    {
+      "path": "grip-straw/01_fp_approach.png",
+      "bytes": 427723,
+      "sha256": "a7de2124696796ce6df73bf8cc4a616c946819454289f0587516acd3f6f4df97",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-straw/02_fp_pre_deepest.png",
+      "bytes": 434331,
+      "sha256": "4417f999882bda621f2c3f3d1f856cf7eaee621d44ce0f7d71b7a24fbcccbc6f",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-straw/03_fp_deepest_grasp.png",
+      "bytes": 441238,
+      "sha256": "f0c64ae4b221b655068e970250ecd04de2d76d875b05fa2b297392d15a4451d0",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-straw/04_fp_weight_dip.png",
+      "bytes": 340331,
+      "sha256": "0314217ad3e17a80484a0a3ff6246b2d0b425448551027965b517de0a2c4440e",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-straw/05_fp_recovery.png",
+      "bytes": 319627,
+      "sha256": "eaa81283a4e394143bb7bd8bc5eaa7e136a64d5657162825ff191d1bf466a13d",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-straw/06_ext_diag_deepest_grasp.png",
+      "bytes": 285431,
+      "sha256": "7f9d64c241fb24c6ae4971e45b35fa105ed74a4a7eede9c19974e550109e5efe",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-straw/07_fp_prybar_control.png",
+      "bytes": 417098,
+      "sha256": "364e9cfe3966cae7f32e9f308344ae0665107122b2a4c62f5f399b2135af690e",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-straw/08_fp_ordinary_carry.png",
+      "bytes": 795296,
+      "sha256": "bdf75b9c39271166340dfe42bfc2c1c3f580c9c452ba21dbdbcd5dbda4c014f3",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-straw/grip-straw_fp_pickup_sequence.mp4",
+      "bytes": 531387,
+      "sha256": "3fa1f838402db47bf5463cb30c97dcf43e141863be4bb7935ace942263cfcfea",
+      "dimensions": null
+    },
+    {
+      "path": "grip-straw/summary.json",
+      "bytes": 9505,
+      "sha256": "3db0eb26ead1e904742ba2a8e6cc7b55f0f34cfdc63043bf9c50e000676258df",
+      "dimensions": null
+    },
+    {
+      "path": "grip-rim/01_fp_approach.png",
+      "bytes": 432981,
+      "sha256": "7cd288e8aea4978fbc126913c29b2332dc10809292ac35b5cdf55386989e07d2",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-rim/02_fp_pre_deepest.png",
+      "bytes": 439349,
+      "sha256": "0a9f391d8c383c3d46b684d3a77ab2a6c984dcb5780021ea7f27619c414f9df6",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-rim/03_fp_deepest_grasp.png",
+      "bytes": 442116,
+      "sha256": "98a9e6fb2a83172d4b5a3fd86548ee20a3001282fbbddab3edba7384de54c7c9",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-rim/04_fp_weight_dip.png",
+      "bytes": 339704,
+      "sha256": "7b4059627271c086d2b54b1a6e0ee370d9aa2d238173d1d43e3108a71cc1a546",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-rim/05_fp_recovery.png",
+      "bytes": 319395,
+      "sha256": "48aa209ef2d602e8a30b4da7c4e070e5776cfed318fb627d4af53de000c2f315",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-rim/06_ext_diag_deepest_grasp.png",
+      "bytes": 285982,
+      "sha256": "39ffc33d32f486049d020f3093be14347b4701a02a50b4ad04361639e380681b",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-rim/07_fp_prybar_control.png",
+      "bytes": 417098,
+      "sha256": "364e9cfe3966cae7f32e9f308344ae0665107122b2a4c62f5f399b2135af690e",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-rim/08_fp_ordinary_carry.png",
+      "bytes": 795296,
+      "sha256": "bdf75b9c39271166340dfe42bfc2c1c3f580c9c452ba21dbdbcd5dbda4c014f3",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "grip-rim/grip-rim_fp_pickup_sequence.mp4",
+      "bytes": 533500,
+      "sha256": "8e1dc6d7620f6a4f020ae0b7f728ac3c2e100a1c9dffc1cc0eca04e67060be49",
+      "dimensions": null
+    },
+    {
+      "path": "grip-rim/summary.json",
+      "bytes": 9481,
+      "sha256": "cc8e42d50369a4eac377d1cae540afc2b319d40c906bbb49a1657e22d744cb3e",
+      "dimensions": null
+    },
+    {
+      "path": "r6-higher-grasp-report.txt",
+      "bytes": 3449,
+      "sha256": "da7da0d3a5342d00985384cfa98cea3ed718add2324b58fdf8f2d9aebd475b6d",
+      "dimensions": null
+    },
+    {
+      "path": "scene-geometry-probe.json",
+      "bytes": 55519,
+      "sha256": "322bc1e9b57b29c3992e6f3b7af7794898bbf594b4244556f29ab5babf0a3d99",
+      "dimensions": null
+    }
+  ]
+}
