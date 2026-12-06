@@ -980,7 +980,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; preserve original scenes, films and notes. RAM proof tree holds verified individual blobs and temporary delivery copies. Measure real space before a render; no full clone or King 7 bake here.
+- The lead's disk: 20 GB; 69 MiB free at last check. Preserve originals, films and notes. Use verified individual blobs and bounded delivery batches. No large local render, clone or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1026,7 +1026,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/king3_mpfb_figure_builder`: King 1: lip normal trial is clearer in clay. Hold mesh, light and camera fixed to isolate the gold finish at brows, nose and mouth.
 - `/root/gallery_architecture_builder`: 35A: isolated escape material reveals kings and pillars. Compare across independent runs; black foreground remains. Keep camera, fog and geometry separate from the material.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
-- `/root/king8_mpfb_figure_builder`: R24: compare actual feet on uneven sand and fading lift shadows in continuous motion. R23 clearance measured; R24 numbers reported, not yet independently checked here. No shared creature installation.
+- `/root/king8_mpfb_figure_builder`: R25 shell finish only, with R24 motion and room light frozen. R24 proof 4afa56f9, two silent clips and footfall frames, waits for Status 154.
 - `/root/king4_mpfb_figure_builder`: burial R5: improve visibility before oil ignition and deepen lit-room shadows. Preserve R4b contact and tool-visibility checkpoints separately. Check camp and neighboring views.
 - `/root/escape_unit_builder`: pillar hall: prove horizon culling at tomb entrance, roof, and escape return; keep culling separate from paving and fire-trough art. No shared installation.
 
@@ -2790,6 +2790,8 @@ none
   - 11:25 PM MT: Rooms: pillar-hall horizon trial changes 67,660 pixels at the fitted view; four other views match exactly. Burial still loses the hand before ignition. Separate exterior, hand and chamber checks supplied.
   - 11:25 PM MT: Creature: R23 is larger in the encounter than the baseline, but the shell reads nearly black. R24 ground-contact and yaw measurements are from the builder; independent motion review remains.
   - 11:25 PM MT: the hundred-and-fifty-third status: tick at 11:25 PM MT; next by 11:55 PM MT. Continuous doors, treasury stand-in visibility and torch material installed separately. No new score, audio, deployment or finished whole-film render.
+  - 11:28 PM MT: Status 153: all 112 attachments acknowledged. Compared decoded pictures and video frames before releasing reproducible copies; summed free-space change 260,734,976 bytes. Originals kept. No publication.
+  - 11:28 PM MT: After tick: King 1’s next clay/gold comparisons and both R24 scorpion clips queued for Status 154. Shell-finish round supplied; key-room builder has the installed caller for mid-travel film.
 
 ## From planning (Dec 1, 2026)
 
