@@ -252,6 +252,11 @@ export class BlockoutScene {
   private sunLight: THREE.DirectionalLight | null = null;
   private hemiBaseIntensity = 0.65;
   private sunBaseIntensity = 1.15;
+  private hemiBaseColor = new THREE.Color(0xffe4be);
+  private hemiBaseGroundColor = new THREE.Color(0x9e6e42);
+  private sunBaseColor = new THREE.Color(0xffd299);
+  private sunBasePosition = new THREE.Vector3(38, 28, 32);
+  private sunBaseTarget = new THREE.Vector3(22, 0, 56);
   private simTimeS = 0;
   private lastTorchLit = false;
 
@@ -340,9 +345,14 @@ export class BlockoutScene {
         if (l instanceof THREE.HemisphereLight) {
           this.hemiLight = l;
           this.hemiBaseIntensity = l.intensity;
+          this.hemiBaseColor.copy(l.color);
+          this.hemiBaseGroundColor.copy(l.groundColor);
         } else if (l instanceof THREE.DirectionalLight) {
           this.sunLight = l;
           this.sunBaseIntensity = l.intensity;
+          this.sunBaseColor.copy(l.color);
+          this.sunBasePosition.copy(l.position);
+          this.sunBaseTarget.copy(l.target.position);
         }
       }
 
@@ -1175,8 +1185,60 @@ export class BlockoutScene {
     return { totalVisibleMeshes, parts };
   }
 
-  /** Switch lighting for the message reading test (bright sunlit camp vs dark unlit tomb entry). */
-  setReadingTestLighting(mode: 'default' | 'bright' | 'dark'): void {
+  /** Switch exterior sun/sky lighting across daytime, dark interior, night escape, and sunset front. */
+  setReadingTestLighting(mode: 'default' | 'bright' | 'dark' | 'night' | 'front_sunset'): void {
+    if (mode === 'night') {
+      // config/look.json lightGroups.night.outside: zero sun, cool starlight fill (0.08, #182848)
+      if (this.hemiLight) {
+        this.hemiLight.intensity = 0.08;
+        this.hemiLight.color.setHex(0x182848);
+        this.hemiLight.groundColor.setHex(0x090d16);
+      }
+      if (this.sunLight) {
+        this.sunLight.intensity = 0.0;
+        this.sunLight.color.copy(this.sunBaseColor);
+        this.sunLight.position.copy(this.sunBasePosition);
+        this.sunLight.target.position.copy(this.sunBaseTarget);
+        this.sunLight.target.updateMatrixWorld();
+      }
+      this.rampUnit.setDaylightStrength(0.0);
+      return;
+    }
+    if (mode === 'front_sunset') {
+      // Muted dusky canyon sky + desaturated warm-ivory low raking sun so lightness and chroma match S02.
+      if (this.hemiLight) {
+        this.hemiLight.intensity = 0.55;
+        this.hemiLight.color.setHex(0x8c9cb4);
+        this.hemiLight.groundColor.setHex(0x444246);
+      }
+      if (this.sunLight) {
+        const elevRad = (24.0 * Math.PI) / 180;
+        const azimRad = (-38.0 * Math.PI) / 180;
+        const dist = 60;
+        const tx = 0, ty = 1.5, tz = 4;
+        this.sunLight.intensity = 1.25;
+        this.sunLight.color.setHex(0xe4d4c0);
+        this.sunLight.position.set(
+          tx + Math.cos(elevRad) * Math.sin(azimRad) * dist,
+          ty + Math.sin(elevRad) * dist,
+          tz + Math.cos(elevRad) * Math.cos(azimRad) * dist,
+        );
+        this.sunLight.target.position.set(tx, ty, tz);
+        this.sunLight.target.updateMatrixWorld();
+      }
+      this.rampUnit.setDaylightStrength(1.0);
+      return;
+    }
+    if (this.hemiLight) {
+      this.hemiLight.color.copy(this.hemiBaseColor);
+      this.hemiLight.groundColor.copy(this.hemiBaseGroundColor);
+    }
+    if (this.sunLight) {
+      this.sunLight.color.copy(this.sunBaseColor);
+      this.sunLight.position.copy(this.sunBasePosition);
+      this.sunLight.target.position.copy(this.sunBaseTarget);
+      this.sunLight.target.updateMatrixWorld();
+    }
     if (mode === 'bright') {
       if (this.hemiLight) this.hemiLight.intensity = this.hemiBaseIntensity * 1.4;
       if (this.sunLight) this.sunLight.intensity = this.sunBaseIntensity * 1.35;

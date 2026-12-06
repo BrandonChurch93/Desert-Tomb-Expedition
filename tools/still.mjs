@@ -1,7 +1,7 @@
 // npm run still -- [--view heavy-test.fixed] [--tier film] [--size 2720x1530] [--seed N] [--diagnostic name] [--name "file name"]
 // Draws one still of a view and writes it as a PNG in out/work/stills/, with its record beside it.
 import { join } from 'node:path';
-import { openSession, writePng, args, parseSize, nowS } from './lib/session.mjs';
+import { openSession, writePng, assertNotBlackFrame, args, parseSize, nowS } from './lib/session.mjs';
 import { baseRecord, writeJson, OUT } from './lib/record.mjs';
 
 const a = args();
@@ -17,6 +17,13 @@ try {
   const r = await s.call('still', view);
   const drawSeconds = nowS() - t0;
   const px = await s.pixels();
+  const glStatus = await s.glStatus();
+  assertNotBlackFrame(px, {
+    view,
+    diagnostic: a.diagnostic || null,
+    glStatus,
+    consoleLines: s.consoleLines,
+  });
   const name = a.name || `${view}.${tier}.${size.width}x${size.height}${a.diagnostic ? '.' + a.diagnostic : ''}`;
   const file = join(OUT, 'stills', name.endsWith('.png') ? name : name + '.png');
   const png = writePng(file, px);

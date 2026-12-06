@@ -260,11 +260,11 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     }
     geom.debrisSparksMesh.instanceMatrix.needsUpdate = true;
 
-    // 8. Blinding warm canyon-mouth daylight rescue shaft intensifies toward exit rescue
+    // 8. Pale cool canyon-mouth moonlight threshold intensifies toward exit
     const shimmer = 0.92 + 0.08 * smoothNoise(seed, SHIMMER_STREAM, 0, t * 2.4);
     const rescueStrength = (0.22 + 0.78 * Math.pow(progress, 0.8)) * shimmer;
-    materials.daylightShaftOuter.opacity = 0.34 * rescueStrength;
-    materials.daylightShaftCore.opacity = 0.56 * rescueStrength;
+    materials.daylightShaftOuter.opacity = 0.05 * rescueStrength;
+    materials.daylightShaftCore.opacity = 0.09 * rescueStrength;
     rescueSpotLight.intensity = ESCAPE_LIGHTING.rescueDaylight.maxIntensity * rescueStrength;
   };
 

@@ -19,6 +19,7 @@
     "determinism": "node tools/determinism.mjs",
     "stress": "node tools/stress.mjs",
     "look": "node tools/look.mjs",
+    "look:meas": "node tools/look-meas.mjs",
     "phase0-report": "node tools/phase0-report.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

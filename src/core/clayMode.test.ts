@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { applyClayOverrides, createClayMaterials, meshHasNormals } from './clayMode';
+import { buildGalleryLookSample, LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery';
 
 describe('src/core/clayMode.ts (Task 63 smooth grey clay view)', () => {
   it('routes normal-bearing meshes to smooth clay, normal-less meshes to flat clay, and hides point clouds regardless of order', () => {
@@ -61,5 +64,37 @@ describe('src/core/clayMode.ts (Task 63 smooth grey clay view)', () => {
     // Calling restore() twice is a safe no-op
     handle.restore();
     expect(smoothMesh.material).toBe(origSmoothMat);
+  });
+
+  it('resyncs gallery torch lights and clayDraw state after a clay pass (Task 86)', () => {
+    const gallery = buildGalleryLookSample({ seed: 1, initialTorchesLit: LOOK_SAMPLE_TORCHES_LIT });
+    const fresh = buildGalleryLookSample({ seed: 1, initialTorchesLit: LOOK_SAMPLE_TORCHES_LIT });
+    try {
+      gallery.setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 2.0);
+      fresh.setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 2.0);
+
+      // Simulate a clay pass zeroing/hiding torch lights while rendering
+      for (const l of gallery.lights) {
+        l.intensity = 0;
+        l.visible = false;
+      }
+
+      // Gallery exposes resyncTorches() and restores every torch light to match a fresh build
+      expect(typeof (gallery as { resyncTorches?: unknown }).resyncTorches).toBe('function');
+      (gallery as { resyncTorches: () => void }).resyncTorches();
+
+      for (let i = 0; i < gallery.lights.length; i++) {
+        expect(gallery.lights[i].visible).toBe(fresh.lights[i].visible);
+        expect(gallery.lights[i].intensity).toBe(fresh.lights[i].intensity);
+      }
+
+      // Engine clay pass marks scene.userData.clayDraw during render and calls resyncTorches() on restore
+      const engineSrc = readFileSync(resolve(process.cwd(), 'src/core/engine.ts'), 'utf8');
+      expect(engineSrc).toContain('this.scene.userData.clayDraw = true');
+      expect(engineSrc).toContain('this.blockout?.galleryUnit?.resyncTorches()');
+    } finally {
+      gallery.dispose();
+      fresh.dispose();
+    }
   });
 });

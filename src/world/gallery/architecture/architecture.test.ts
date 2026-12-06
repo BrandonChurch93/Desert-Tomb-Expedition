@@ -5,6 +5,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+// @ts-expect-error pngjs ships without bundled TypeScript declarations
+import { PNG } from 'pngjs';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
@@ -186,6 +188,41 @@ describe('gallery architecture: files', () => {
       seen.add(layer.torchIndex);
     }
     for (const lit of [0, 1, 2, 8, 9, 10]) expect(seen.has(lit)).toBe(true);
+  });
+
+  it('keeps all four packed4_pow4 channels non-saturated and non-empty in every baked light sheet', () => {
+    const light = JSON.parse(readFileSync(resolve(PUBLIC_DIR, 'lightmaps/lightmaps.json'), 'utf8')) as ArchLightFile & {
+      sheets?: readonly string[];
+    };
+    if (light.encoding !== 'packed4_pow4') return;
+    const sheetNames =
+      light.sheets && light.sheets.length > 0
+        ? [...light.sheets]
+        : [...new Set(light.layers.map((l) => l.file))];
+    expect(sheetNames.length).toBeGreaterThan(0);
+    for (const sheet of sheetNames) {
+      const png = PNG.sync.read(readFileSync(resolve(PUBLIC_DIR, 'lightmaps', sheet)));
+      const min = [255, 255, 255, 255];
+      const max = [0, 0, 0, 0];
+      const sum = [0, 0, 0, 0];
+      const pixels = png.width * png.height;
+      for (let i = 0; i < png.data.length; i += 4) {
+        for (let c = 0; c < 4; c++) {
+          const v = png.data[i + c]!;
+          if (v < min[c]!) min[c] = v;
+          if (v > max[c]!) max[c] = v;
+          sum[c] = sum[c]! + v;
+        }
+      }
+      const means = sum.map((s) => s / pixels);
+      const meanSummary = means.map((m) => m.toFixed(2)).join(', ');
+      for (let c = 0; c < 4; c++) {
+        const label = `${sheet} channel ${c} (means=[${meanSummary}])`;
+        expect(min[c], label).toBeLessThan(255);
+        expect(means[c], label).toBeLessThan(250);
+        expect(max[c], label).toBeGreaterThan(0);
+      }
+    }
   });
 
   it('keeps plinth bases free of scattered low-poly rubble pebbles (gallery-7)', () => {

@@ -29,8 +29,9 @@ import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type Mechan
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { BRIDGE_FIT_CAMERA } from '../world/bridge/spec';
 import { KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
-import { scorpionFitCamera } from '../capture/filmShots';
-import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
+import { isWalkFitView, WALK_FIT_CAMERAS } from './walkFitViews';
+import { FILM_SHOTS, scorpionFitCamera } from '../capture/filmShots';
+import { applyExteriorAtmosphere, applyNightExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import {
   WalkSimulation,
   buildFullRouteScript,
@@ -69,6 +70,28 @@ declare const __DTE_VERSIONS__: Record<string, string>;
 
 export type SceneKind = 'blockout' | 'heavy-test';
 export type ReadingTestView = 'msg-bright' | 'msg-dark';
+
+/** Task 95: still views show no floating world-space prompts (only msg-bright / msg-dark test reading them). */
+export function shouldHidePromptsForStill(view: string): boolean {
+  const base = view.endsWith('.clay') ? view.slice(0, -'.clay'.length) : view;
+  return base !== 'msg-bright' && base !== 'msg-dark';
+}
+
+/** Task 95: temporarily hide a prompt group for a still draw and restore its visibility in finally. */
+export function withStillPromptsHidden<T>(
+  group: { visible: boolean } | null | undefined,
+  hide: boolean,
+  fn: () => T,
+): T {
+  if (!hide || !group) return fn();
+  const prev = group.visible;
+  group.visible = false;
+  try {
+    return fn();
+  } finally {
+    group.visible = prev;
+  }
+}
 export type Phase3ViewName = 'gallery.look' | 'gallery.test' | 'hands.test' | 'scorpion.test';
 export type Phase4ViewName = 'camp.test' | 'front.test' | 'ramp.test';
 
@@ -317,9 +340,11 @@ export class Engine {
   private customCamera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg?: number } | null = null;
   private carriedTorchLight: THREE.PointLight | null = null;
   private carriedTorchActive = false;
+  private carriedTorchColorOverride: number | null = null;
   private mountedToolsInHands = false;
   private clayMaterials: ClayMaterials | null = null;
   private clayDrawActive = false;
+  private suppressPromptsForStill = false;
   private sessionRig: THREE.Group | null = null;
   private sessionState: SessionRigState | null = null;
   private sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };
@@ -419,11 +444,13 @@ export class Engine {
     this.readingTestCamera = null;
     this.customCamera = null;
     this.carriedTorchActive = false;
+    this.carriedTorchColorOverride = null;
     this.handsMotionPhaseS = 0;
     if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
     this.unmountToolsFromHands();
     applyExteriorAtmosphere(this.scene);
     this.sampler.exposure = 1.0;
+    this.renderer.shadowMap.enabled = false;
     this.walkSim = new WalkSimulation(this.seed, this.config.clock.tickHz);
     // Start at Area 1 (camp_arrival) facing the open crate with the three start messages
     const w = this.walkSim.state.walker;
@@ -481,12 +508,24 @@ export class Engine {
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
-    this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
+    const activeMechanisms = mechanisms ?? s.mechanisms;
+    this.blockout.syncFromMechanisms(activeMechanisms, msgs);
     this.blockout.syncTools(s.tools);
     if (!this.readingTestView) {
       const outside = s.walker.z > 0;
-      const bg = this.scene.background;
-      if (bg instanceof THREE.Color) bg.setHex(outside ? 0xd6a674 : 0x0a0908);
+      if (outside && activeMechanisms.escapeActive) {
+        this.blockout.setReadingTestLighting('night');
+        applyNightExteriorAtmosphere(this.scene);
+        this.sampler.exposure = 1.08;
+      } else if (outside && s.areaId === '2') {
+        this.blockout.setReadingTestLighting('front_sunset');
+        this.scene.background = new THREE.Color(0x322d2c);
+        this.scene.fog = new THREE.FogExp2(0x322d2c, 0.018);
+        this.sampler.exposure = 1.0;
+      } else {
+        const bg = this.scene.background;
+        if (bg instanceof THREE.Color) bg.setHex(outside ? 0xd6a674 : 0x0a0908);
+      }
     }
   }
 
@@ -1203,9 +1242,10 @@ export class Engine {
     const torchInWorldHolder =
       this.walkSim?.state.tools.inventory.torch.location === 'door_seal_holder';
 
+    const torchColor = this.carriedTorchColorOverride ?? CARRIED_TORCH_COLOR;
     if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
       // Single-source mutual exclusion: hands flame light burns at config/look.json strength; stand-in is OFF.
-      handsLight.color.setHex(CARRIED_TORCH_COLOR);
+      handsLight.color.setHex(torchColor);
       handsLight.intensity = torchIntensity;
       handsLight.distance = CARRIED_TORCH_DISTANCE;
       handsLight.decay = CARRIED_TORCH_DECAY;
@@ -1217,7 +1257,7 @@ export class Engine {
       setCarriedFlameBurning(torchIntensity > 0);
     } else if (this.carriedTorchActive && this.carriedTorchLight) {
       computeStandInTorchPosition(this.camera, this.carriedTorchLight.position);
-      this.carriedTorchLight.color.setHex(CARRIED_TORCH_COLOR);
+      this.carriedTorchLight.color.setHex(torchColor);
       this.carriedTorchLight.intensity = torchIntensity;
       this.carriedTorchLight.distance = CARRIED_TORCH_DISTANCE;
       this.carriedTorchLight.decay = CARRIED_TORCH_DECAY;
@@ -1690,11 +1730,9 @@ export class Engine {
       this.syncBlockoutVisuals();
     } else if (view === 'front.test') {
       s.areaId = '2';
+      s.walker.x = camSpec.p[0];
+      s.walker.z = camSpec.p[2];
       s.mechanisms.tombDoorOpenProgress = 0;
-      this.blockout.setReadingTestLighting('bright');
-      this.scene.background = new THREE.Color(0xc9966e);
-      this.scene.fog = new THREE.FogExp2(0xc48f67, 0.0085);
-      this.sampler.exposure = 1.02;
       this.syncBlockoutVisuals();
       if (this.blockout.frontUnit) {
         this.blockout.frontUnit.entrySlab.position.y = 1.6;
@@ -1797,8 +1835,8 @@ export class Engine {
     s.mechanisms.burialOilLit = true;
 
     this.blockout.setReadingTestLighting('dark');
-    this.scene.background = new THREE.Color(0x050507);
-    this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
+    this.scene.background = new THREE.Color(0x141313);
+    this.scene.fog = new THREE.FogExp2(0x141313, 0.016);
     this.sampler.exposure = 1.12;
     this.unmountToolsFromHands();
     this.syncBlockoutVisuals();
@@ -1868,7 +1906,11 @@ export class Engine {
 
     this.placeBlockoutCamera();
     const isStandIns = this.blockout?.isStandInsDiagnosticActive() === true;
-    let pixels: Uint8Array;
+    const pixels: Uint8Array = withStillPromptsHidden(
+      this.blockout?.messagesGroup,
+      this.suppressPromptsForStill,
+      () => {
+        let drawn: Uint8Array;
     if (isStandIns) {
       const prevBg = this.scene.background;
       const prevFog = this.scene.fog;
@@ -1887,7 +1929,7 @@ export class Engine {
         this.scene.userData.skipEnvCapture = true;
         this.scene.background = blackBg;
         this.scene.fog = null;
-        pixels = this.sampler.draw(
+        drawn = this.sampler.draw(
           singleJitter,
           (_j, target) => {
             this.placeBlockoutCamera();
@@ -1917,11 +1959,12 @@ export class Engine {
       const prevEnv = this.scene.environment;
       const prevExposure = this.sampler.exposure;
       const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;
-      const savedLights: Array<{ light: THREE.Light; intensity: number }> = [];
+      const prevClayDraw = this.scene.userData.clayDraw;
+      const savedLights: Array<{ light: THREE.Light; intensity: number; visible: boolean }> = [];
       this.scene.traverse((obj) => {
         if ((obj as THREE.Light).isLight) {
           const light = obj as THREE.Light;
-          savedLights.push({ light, intensity: light.intensity });
+          savedLights.push({ light, intensity: light.intensity, visible: light.visible });
           light.intensity = 0;
         }
       });
@@ -1944,6 +1987,7 @@ export class Engine {
       const clayOverride = applyClayOverrides(this.scene, this.clayMaterials);
       try {
         this.scene.userData.skipEnvCapture = true;
+        this.scene.userData.clayDraw = true;
         this.scene.background = clayBg;
         this.scene.fog = null;
         this.scene.environment = null;
@@ -1951,7 +1995,7 @@ export class Engine {
         this.scene.add(clayHemi);
         this.scene.add(clayKey);
         this.scene.add(clayKey.target);
-        pixels = this.sampler.draw(
+        drawn = this.sampler.draw(
           this.jitters,
           (j, target) => {
             cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
@@ -1969,6 +2013,7 @@ export class Engine {
         );
       } finally {
         this.scene.userData.skipEnvCapture = prevSkipEnvCapture;
+        this.scene.userData.clayDraw = prevClayDraw;
         this.scene.remove(clayHemi);
         this.scene.remove(clayKey);
         this.scene.remove(clayKey.target);
@@ -1977,14 +2022,16 @@ export class Engine {
         clayOverride.restore();
         for (const entry of savedLights) {
           entry.light.intensity = entry.intensity;
+          entry.light.visible = entry.visible;
         }
+        this.blockout?.galleryUnit?.resyncTorches();
         this.scene.background = prevBg;
         this.scene.fog = prevFog;
         this.scene.environment = prevEnv;
         this.sampler.exposure = prevExposure;
       }
     } else {
-      pixels = this.sampler.draw(this.jitters, (j, target) => {
+      drawn = this.sampler.draw(this.jitters, (j, target) => {
         this.placeBlockoutCamera();
         cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
         this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);
@@ -1998,6 +2045,9 @@ export class Engine {
         }
       }, true, read);
     }
+        return drawn;
+      },
+    );
 
     const time = this.walkSim ? this.walkSim.state.tick : 0;
     this.lastPixels = pixels;
@@ -2138,6 +2188,9 @@ export class Engine {
   }
   still(view: string): FrameResult & { view: string } {
     if (this.sceneKind === 'blockout') {
+      const prevSuppressPrompts = this.suppressPromptsForStill;
+      this.suppressPromptsForStill = shouldHidePromptsForStill(view);
+      try {
       if (!this.clayDrawActive) {
         this.reset();
       }
@@ -2151,9 +2204,86 @@ export class Engine {
           this.clayDrawActive = false;
         }
       }
-      if (view === 'camp.fit') {
-        this.setPhase4View('camp.test');
-        this.setCamera([23.671, -0.098, 55.922], [19.28, -1.504, 47.048], 51.23);
+      if (isWalkFitView(view)) {
+        const spec = WALK_FIT_CAMERAS[view];
+        if (view === 'camp.fit') {
+          this.setPhase4View('camp.test');
+        } else if (view === 'front.fit') {
+          this.setPhase4View('front.test');
+        } else if (view === 'ramp.fit') {
+          this.setPhase4View('ramp.test');
+        } else if (view === 'pillars.fit' || view === 'treasury.fit') {
+          this.setPhase3View('gallery.look');
+          const m = this.walkSim!.state.mechanisms;
+          this.walkSim!.state.areaId = spec.areaId;
+          m.pillarsOilLit = true;
+          m.pillarsOilFireProgress = 1;
+          m.mirrorsAligned = [true, true, true, true];
+          m.sunBeamHitsSeal = true;
+          m.treasuryChestOpened = true;
+          this.syncBlockoutVisuals();
+          if (view === 'pillars.fit') {
+            // Cool dusty slate haze (0x10131a, 0.018) and exposure (1.02) to keep chroma near S04.
+            this.scene.background = new THREE.Color(0x10131a);
+            this.scene.fog = new THREE.FogExp2(0x10131a, 0.018);
+            this.sampler.exposure = 1.02;
+          }
+        } else if (view === 'gallery.s08.fit') {
+          this.blockout?.galleryUnit?.setTier(this.tier);
+          this.setPhase3View('gallery.test');
+        } else if (view === 'gallery.look.fit') {
+          this.blockout?.galleryUnit?.setTier(this.tier);
+          this.setPhase3View('gallery.look');
+        } else if (view === 'burial.fit') {
+          this.setBurialTestView(false);
+        } else if (view === 'mask.fit') {
+          this.setBurialTestView(false);
+          if (this.walkSim) {
+            this.walkSim.state.mechanisms.sarcophagusLidOpenProgress = 1;
+            this.walkSim.state.mechanisms.maskLifted = false;
+          }
+          this.blockout?.burialUnit?.setLidSlide(1);
+        } else if (view === 'escape.s12.fit') {
+          this.blockout?.galleryUnit?.setTier(this.tier);
+          const s = this.walkSim!.state;
+          s.areaId = '7';
+          s.walker.x = spec.p[0];
+          s.walker.z = spec.p[2];
+          s.mechanisms.escapeActive = true;
+          s.mechanisms.scorpionDefeated = true;
+          s.mechanisms.galleryTorchesLit = s.mechanisms.galleryTorchesLit.map(() => true);
+          this.blockout?.setReadingTestLighting('dark');
+          this.scene.background = new THREE.Color(0x111318);
+          this.scene.fog = new THREE.FogExp2(0x131418, 0.018);
+          this.sampler.exposure = 1.25;
+          this.ensureCarriedTorchLight();
+          this.carriedTorchColorOverride = 0xe8d8c4;
+          this.carriedTorchActive = true;
+          this.syncBlockoutVisuals();
+          this.blockout?.keyroomUnit?.setTorchesLit(true);
+          this.blockout?.escapeUnit?.setActive(true);
+          this.blockout?.escapeUnit?.setEscapeProgress(0.55);
+          this.blockout?.escapeUnit?.update(2.4);
+        } else if (view === 'escape.s13a.fit') {
+          this.walkSim!.state.areaId = '9';
+          this.walkSim!.state.walker.x = spec.p[0];
+          this.walkSim!.state.walker.z = spec.p[2];
+          this.walkSim!.state.mechanisms.escapeActive = true;
+          this.syncBlockoutVisuals();
+          this.blockout?.escapeUnit?.setActive(true);
+          this.blockout?.escapeUnit?.setEscapeProgress(0.92);
+          this.blockout?.escapeUnit?.update(4.2);
+        } else if (view === 'escape.s13b.fit') {
+          this.walkSim!.state.areaId = '9';
+          this.walkSim!.state.walker.x = spec.p[0];
+          this.walkSim!.state.walker.z = spec.p[2];
+          this.walkSim!.state.mechanisms.escapeActive = true;
+          this.syncBlockoutVisuals();
+          this.blockout?.escapeUnit?.setActive(true);
+          this.blockout?.escapeUnit?.setEscapeProgress(1.0);
+          this.blockout?.escapeUnit?.update(5.0);
+        }
+        this.setCamera([...spec.p], [...spec.lookAt], spec.vfovDeg);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
@@ -2463,6 +2593,9 @@ export class Engine {
       throw new Error(
         `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${RAMP_S03_VIEW}, ${[...PHASE3_VIEWS, ...UNIT_TEST_VIEWS].join(', ')}, ${PHASE4_VIEWS.join(', ')}, ${Object.keys(CORRIDORS_VIEWS).join(', ')}, ${BURIAL_TEST_VIEW}, ${BURIAL_WALKER_VIEW}`,
       );
+      } finally {
+        this.suppressPromptsForStill = prevSuppressPrompts;
+      }
     }
     if (view !== HEAVY_VIEW) throw new Error(`no view named "${view}" is built yet; Phase 0 builds one: ${HEAVY_VIEW}. The views of config views are built with their units.`);
     const m = heavyViewMoment(this.config, this.place.hall);

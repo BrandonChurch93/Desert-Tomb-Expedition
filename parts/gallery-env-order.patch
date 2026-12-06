@@ -1,0 +1,83 @@
+# Task 89 patch for src/world/gallery/lighting.ts and src/world/gallery/kings/loader.ts
+# (Not applied on agent/still-fresh per brief: passed to lead for the light's and kings' files.)
+#
+# 1) src/world/gallery/lighting.ts (lines 606-631):
+#    Split per-gold cubemap capture (pass 1) from applyEnv() assignment (pass 2) so each
+#    target captures the scene with the same zone envMap on all other gold targets rather
+#    than seeing earlier targets' newly written per-gold cubemaps.
+# 2) src/world/gallery/kings/loader.ts (lines 1148-1168):
+#    Buffer gold-target registrations inside loadSingleKing() or register them in fixed
+#    IN_WORK_KINGS order after Promise.all resolves rather than in HTTP fetch-completion order.
+
+diff --git a/src/world/gallery/lighting.ts b/src/world/gallery/lighting.ts
+--- a/src/world/gallery/lighting.ts
++++ b/src/world/gallery/lighting.ts
+@@ -603,6 +603,7 @@ export function createGalleryEnvCapture(
+           for (const mat of target.materials) applyEnv(mat, zoneEnvTarget.texture, mirror);
+         }
+ 
++        const pendingGold: Array<{ target: GoldCaptureTarget; nextGold: THREE.WebGLRenderTarget }> = [];
+         for (const target of goldTargets.values()) {
+           const dx = target.position[0] - camPos.x;
+           const dy = target.position[1] - camPos.y;
+@@ -619,16 +620,19 @@ export function createGalleryEnvCapture(
+             goldCubeCamera.position.set(target.position[0], target.position[1], target.position[2]);
+             goldCubeCamera.update(renderer, scene);
+             const nextGold = pmrem.fromCubemap(goldCubeTarget.texture);
+-            if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 1.0;
+-            for (const mat of target.materials) applyEnv(mat, nextGold.texture, goldMirror);
+-            perGoldEnvTargets.get(target.id)?.dispose();
+-            perGoldEnvTargets.set(target.id, nextGold);
++            pendingGold.push({ target, nextGold });
+             capturedGold += 1;
+             perGoldCaptureCount += 1;
+           } finally {
+             target.object.visible = wasVisible;
+           }
+         }
++        for (const { target, nextGold } of pendingGold) {
++          if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 1.0;
++          for (const mat of target.materials) applyEnv(mat, nextGold.texture, goldMirror);
++          perGoldEnvTargets.get(target.id)?.dispose();
++          perGoldEnvTargets.set(target.id, nextGold);
++        }
+       } else if (zoneEnvTarget) {
+         for (const target of goldTargets.values()) {
+           if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
+
+diff --git a/src/world/gallery/kings/loader.ts b/src/world/gallery/kings/loader.ts
+--- a/src/world/gallery/kings/loader.ts
++++ b/src/world/gallery/kings/loader.ts
+@@ -1145,15 +1145,27 @@ export async function loadGalleryKings(
+   group.name = 'gallery_in_work_kings';
+   group.userData = { standin: true, areaId: '7', unit: 'gallery', status: 'in work' };
+ 
++  const perKingGoldTargets = new Map<string, GoldCaptureTarget[]>();
+   const loaded = await Promise.all(
+-    IN_WORK_KINGS.map((spec) =>
+-      loadSingleKing(spec, baseUrl, gltfLoader, texLoader, options.envCapture).catch((err) => {
++    IN_WORK_KINGS.map((spec) => {
++      const bufferedEnv: GalleryEnvCapture | undefined = options.envCapture
++        ? {
++            ...options.envCapture,
++            registerGoldTarget: (t) => {
++              const list = perKingGoldTargets.get(spec.id) ?? [];
++              list.push(t);
++              perKingGoldTargets.set(spec.id, list);
++            },
++          }
++        : undefined;
++      return loadSingleKing(spec, baseUrl, gltfLoader, texLoader, bufferedEnv).catch((err) => {
+         console.warn(`[gallery.kings] failed to load ${spec.id}:`, err);
+         return null;
+-      }),
+-    ),
++      });
++    }),
+   );
+ 
+   const primaryKings = loaded.filter((k): k is LoadedPrimaryKing => k !== null);
++  for (const k of primaryKings) {
++    for (const t of perKingGoldTargets.get(k.spec.id) ?? []) options.envCapture?.registerGoldTarget(t);
++  }
+   const byId = new Map<string, LoadedPrimaryKing>(primaryKings.map((k) => [k.spec.id, k]));
