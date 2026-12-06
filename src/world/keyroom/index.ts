@@ -105,6 +105,114 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const codeSlabGeometry = (built.meshes.find((m) => m.name === 'keyroom_spiked_slab') as THREE.Mesh).geometry;
 
   const group = new THREE.Group();
+  // ROUND 23 DIAGNOSTIC (work branch agent/keyroom-diag-r23 only, never merged): the reach of the key room's two torch
+  // lights, set from the page for one drawing and put back by the same call. Asked by out/work/keyroom_r23/play23e.mjs.
+  (globalThis as unknown as { __KR_DIAG_REACH__?: unknown }).__KR_DIAG_REACH__ = (reach?: number[]) => {
+    const before = lights.map((l) => l.distance);
+    if (reach) lights.forEach((l, i) => { l.distance = reach[i] ?? l.distance; });
+    return lights.map((l, i) => {
+      const p = l.getWorldPosition(new THREE.Vector3());
+      return { name: l.name, shown: l.visible, intensity: l.intensity, decay: l.decay, before: before[i], now: l.distance, p: [p.x, p.y, p.z] };
+    });
+  };
+  // ROUND 24 DIAGNOSTIC (work branch only, never merged): for ONE drawing, lights whose name fits a pattern give no light
+  // (their strength reads 0 whatever the engine writes), and things whose name fits a pattern are not drawn. The next
+  // call puts everything back first. Asked by out/work/keyroom_r24/play24.mjs.
+  (globalThis as unknown as { __KR_DIAG_CTL__?: unknown }).__KR_DIAG_CTL__ = (off?: string | null, hide?: string | null, peek?: boolean) => {
+    let root: THREE.Object3D = group;
+    while (root.parent) root = root.parent;
+    const g = globalThis as unknown as { __KR_DIAG_CTL_STORE__?: { lights: Array<[THREE.Light, number]>; hidden: Array<[THREE.Object3D, boolean]> } };
+    const store = (g.__KR_DIAG_CTL_STORE__ ??= { lights: [], hidden: [] });
+    if (!peek) {
+      for (const [l, v] of store.lights) Object.defineProperty(l, 'intensity', { value: v, writable: true, enumerable: true, configurable: true });
+      for (const [o, v] of store.hidden) o.visible = v;
+      store.lights = [];
+      store.hidden = [];
+    }
+    const out: { lights: unknown[]; hidden: unknown[] } = { lights: [], hidden: [] };
+    const shown = (o: THREE.Object3D): boolean => { let q: THREE.Object3D | null = o; while (q) { if (!q.visible) return false; q = q.parent; } return true; };
+    root.traverse((o) => {
+      const l = o as THREE.Light;
+      if (l.isLight) {
+        const hit = !peek && !!off && new RegExp(off).test(l.name);
+        const p = l.getWorldPosition(new THREE.Vector3());
+        out.lights.push({ name: l.name, type: l.type, shown: shown(l), intensity: l.intensity, distance: (l as THREE.PointLight).distance ?? null, off: hit, p: [p.x, p.y, p.z] });
+        if (hit) {
+          store.lights.push([l, l.intensity]);
+          Object.defineProperty(l, 'intensity', { get: () => 0, set: () => undefined, enumerable: true, configurable: true });
+        }
+      } else if (hide && o.name && new RegExp(hide).test(o.name)) {
+        if (peek) out.hidden.push({ name: o.name, visible: o.visible });
+        else { store.hidden.push([o, o.visible]); out.hidden.push({ name: o.name, was: o.visible }); o.visible = false; }
+      }
+    });
+    return out;
+  };
+  // ROUND 22 DIAGNOSTIC (work branch agent/keyroom-diag-r22 only, never merged): what the page holds, read from the
+  // key room's own group upward. Nothing is drawn or changed. Asked by out/work/keyroom_r22 tools through the page.
+  (globalThis as unknown as { __KR_DIAG__?: unknown }).__KR_DIAG__ = (pixels?: Array<[number, number]>, w = 128, h = 72, eye?: { p: [number, number, number]; at: [number, number, number]; vfov: number }) => {
+    let root: THREE.Object3D = group;
+    while (root.parent) root = root.parent;
+    const path = (o: THREE.Object3D): string => {
+      const names: string[] = [];
+      let q: THREE.Object3D | null = o;
+      while (q && names.length < 4) { names.push(q.name || q.type); q = q.parent; }
+      return names.join(' < ');
+    };
+    const shown = (o: THREE.Object3D): boolean => { let q: THREE.Object3D | null = o; while (q) { if (!q.visible) return false; q = q.parent; } return true; };
+    const lightsOrder: unknown[] = [];
+    let objects = 0;
+    let meshes = 0;
+    const idOrder: number[] = [];
+    root.traverse((o) => {
+      objects++;
+      if ((o as THREE.Mesh).isMesh) meshes++;
+      if (objects <= 4000) idOrder.push(o.id);
+      const l = o as THREE.Light;
+      if (l.isLight) lightsOrder.push({ type: l.type, path: path(l), id: l.id, shown: shown(l), intensity: l.intensity, color: l.color.getHex(), distance: (l as THREE.PointLight).distance ?? null, p: [l.position.x, l.position.y, l.position.z] });
+    });
+    const rootChildren = root.children.map((c) => `${c.id}:${c.name || c.type}`);
+    // the gold things' mirrors: each material's reflection picture, by its number (numbers rise in the order the pictures were made)
+    const mirrorsSeen = new Set<number>();
+    const mirrors: Array<{ path: string; picture: number; share: number }> = [];
+    root.traverse((o) => {
+      const m = (o as THREE.Mesh).material as unknown as { id: number; envMap?: { id: number } | null; envMapIntensity?: number } | undefined;
+      if (!(o as THREE.Mesh).isMesh || !m || Array.isArray(m) || !m.envMap || mirrorsSeen.has(m.id)) return;
+      mirrorsSeen.add(m.id);
+      mirrors.push({ path: path(o), picture: m.envMap.id, share: m.envMapIntensity ?? 0 });
+    });
+    mirrors.sort((a, b) => a.picture - b.picture);
+    const picks: unknown[] = [];
+    if (pixels && pixels.length) {
+      const cam = new THREE.PerspectiveCamera(eye ? eye.vfov : 61.84, w / h, 0.05, 400);
+      cam.position.set(...(eye ? eye.p : ([0.0, -2.014, -71.277] as [number, number, number])));
+      cam.lookAt(...(eye ? eye.at : ([0.0, -0.918, -81.217] as [number, number, number])));
+      cam.updateMatrixWorld(true);
+      const ray = new THREE.Raycaster();
+      for (const [x, y] of pixels) {
+        ray.setFromCamera(new THREE.Vector2(((x + 0.5) / w) * 2 - 1, 1 - ((y + 0.5) / h) * 2), cam);
+        const hits = ray.intersectObject(root, true).filter((i) => shown(i.object) && (i.object as THREE.Mesh).isMesh).slice(0, 3);
+        picks.push({ x, y, hits: hits.map((i) => ({ path: path(i.object), id: i.object.id, material: Array.isArray((i.object as THREE.Mesh).material) ? 'many' : `${((i.object as THREE.Mesh).material as unknown as { id: number })?.id}:${((i.object as THREE.Mesh).material as THREE.Material)?.name}`, renderOrder: i.object.renderOrder, d: i.distance, p: [i.point.x, i.point.y, i.point.z] })) });
+      }
+    }
+    // what is drawn after the solid things (see-through), with what decides its turn: renderOrder, depth of its own origin in the gallery.look camera, then its number
+    const lookCam = new THREE.PerspectiveCamera(61.84, w / h, 0.05, 400);
+    lookCam.position.set(0.0, -2.014, -71.277);
+    lookCam.lookAt(0.0, -0.918, -81.217);
+    lookCam.updateMatrixWorld(true);
+    const viewProj = new THREE.Matrix4().multiplyMatrices(lookCam.projectionMatrix, lookCam.matrixWorldInverse);
+    const seeThrough: unknown[] = [];
+    const solidTurn: unknown[] = [];
+    root.traverse((o) => {
+      const m = (o as THREE.Mesh).material as unknown as { id: number; name: string; transparent: boolean; blending: number; depthWrite: boolean; visible: boolean } | undefined;
+      if (!m || Array.isArray(m) || !shown(o) || !o.name.length || o.name.indexOf('gallery') < 0 && path(o).indexOf('gallery') < 0) return;
+      const z = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).applyMatrix4(viewProj).z;
+      const row = { path: path(o), id: o.id, material: m.id, materialShown: m.visible, renderOrder: o.renderOrder, z, blending: m.blending, depthWrite: m.depthWrite };
+      if (m.transparent) seeThrough.push(row);
+      else solidTurn.push(row);
+    });
+    return { objects, meshes, rootChildren, lightsOrder, idOrder, picks, mirrors, seeThrough, solidTurn };
+  };
   group.name = `area_${KEYROOM_AREA_ID}_${KEYROOM_UNIT}`;
   group.userData = {
     isStandIn: true,
