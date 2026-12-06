@@ -1,0 +1,864 @@
+{
+  "r6_slump": {
+    "variant": "r6_slump",
+    "solved_metrics": {
+      "world_rot_xyz_rad": [
+        -0.33,
+        -0.1,
+        0.48
+      ],
+      "world_rot_xyz_deg": [
+        -18.91,
+        -5.73,
+        27.5
+      ],
+      "world_translation_m": [
+        9.9,
+        -3.48016,
+        -41.79273
+      ],
+      "triangles": 31822,
+      "vertices": 16533,
+      "bvh_shell_overlaps": 0,
+      "floor_gap_mm": 0.08,
+      "floor_verts_le_3mm": 16,
+      "wall_gap_mm": 0.08,
+      "wall_verts_le_3mm": 9,
+      "upper_back_wall_gap_mm": 0.08,
+      "crown_wall_gap_cm": 3.04,
+      "wheel_clearance_cm": 9.979,
+      "shoulder_world_y_m": -2.3244,
+      "pelvis_world_z_m": -41.9612,
+      "crown_top_world_y_m": -2.0504
+    },
+    "groups": {
+      "PART_basemesh": {
+        "verts": 11799,
+        "wall_min_mm": 42.74,
+        "wall_nearest_xyz": [
+          9.3935,
+          -2.5262,
+          -42.2073
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 0.08,
+        "floor_nearest_xyz": [
+          9.7693,
+          -3.4999,
+          -41.8109
+        ],
+        "floor_le_3mm": {
+          "n": 13,
+          "dx_cm": 1.33,
+          "dz_cm": 3.65,
+          "x_range": [
+            9.7651,
+            9.7784
+          ],
+          "z_range": [
+            -41.8268,
+            -41.7903
+          ]
+        },
+        "floor_le_10mm": {
+          "n": 42,
+          "dx_cm": 3.24,
+          "dz_cm": 12.86,
+          "x_range": [
+            9.7601,
+            9.7925
+          ],
+          "z_range": [
+            -41.8357,
+            -41.7071
+          ]
+        }
+      },
+      "PART_beard": {
+        "verts": 120,
+        "wall_min_mm": 201.31,
+        "wall_nearest_xyz": [
+          9.3653,
+          -2.3527,
+          -42.0487
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 1091.19,
+        "floor_nearest_xyz": [
+          9.3871,
+          -2.4088,
+          -42.0203
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "PART_crown": {
+        "verts": 734,
+        "wall_min_mm": 30.4,
+        "wall_nearest_xyz": [
+          9.3251,
+          -2.2706,
+          -42.2196
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 1180.55,
+        "floor_nearest_xyz": [
+          9.2679,
+          -2.3195,
+          -42.1447
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "PART_robe_and_collar": {
+        "verts": 3880,
+        "wall_min_mm": 0.08,
+        "wall_nearest_xyz": [
+          9.4558,
+          -2.5083,
+          -42.2499
+        ],
+        "wall_le_3mm": {
+          "n": 9,
+          "dx_cm": 5.12,
+          "dy_cm": 5.05,
+          "x_range": [
+            9.4296,
+            9.4808
+          ],
+          "y_range": [
+            -2.5311,
+            -2.4806
+          ]
+        },
+        "wall_le_10mm": {
+          "n": 29,
+          "dx_cm": 11.98,
+          "dy_cm": 8.81,
+          "x_range": [
+            9.3973,
+            9.5171
+          ],
+          "y_range": [
+            -2.5505,
+            -2.4624
+          ]
+        },
+        "wall_le_20mm": {
+          "n": 71,
+          "dx_cm": 16.69,
+          "dy_cm": 13.24,
+          "x_range": [
+            9.3675,
+            9.5345
+          ],
+          "y_range": [
+            -2.5676,
+            -2.4352
+          ]
+        },
+        "floor_min_mm": 1.95,
+        "floor_nearest_xyz": [
+          9.6878,
+          -3.4981,
+          -41.844
+        ],
+        "floor_le_3mm": {
+          "n": 3,
+          "dx_cm": 0.6,
+          "dz_cm": 0.86,
+          "x_range": [
+            9.6874,
+            9.6933
+          ],
+          "z_range": [
+            -41.8526,
+            -41.844
+          ]
+        },
+        "floor_le_10mm": {
+          "n": 17,
+          "dx_cm": 4.74,
+          "dz_cm": 6.47,
+          "x_range": [
+            9.6691,
+            9.7165
+          ],
+          "z_range": [
+            -41.8626,
+            -41.7979
+          ]
+        }
+      },
+      "REG_body_feet": {
+        "verts": 2165,
+        "wall_min_mm": 405.38,
+        "wall_nearest_xyz": [
+          9.7802,
+          -3.473,
+          -41.8446
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 0.08,
+        "floor_nearest_xyz": [
+          9.7693,
+          -3.4999,
+          -41.8109
+        ],
+        "floor_le_3mm": {
+          "n": 13,
+          "dx_cm": 1.33,
+          "dz_cm": 3.65,
+          "x_range": [
+            9.7651,
+            9.7784
+          ],
+          "z_range": [
+            -41.8268,
+            -41.7903
+          ]
+        },
+        "floor_le_10mm": {
+          "n": 42,
+          "dx_cm": 3.24,
+          "dz_cm": 12.86,
+          "x_range": [
+            9.7601,
+            9.7925
+          ],
+          "z_range": [
+            -41.8357,
+            -41.7071
+          ]
+        }
+      },
+      "REG_body_head": {
+        "verts": 4563,
+        "wall_min_mm": 46.62,
+        "wall_nearest_xyz": [
+          9.3343,
+          -2.2864,
+          -42.2034
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 1019.08,
+        "floor_nearest_xyz": [
+          9.3152,
+          -2.4809,
+          -42.1608
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "REG_body_upper_back_shoulder": {
+        "verts": 842,
+        "wall_min_mm": 42.74,
+        "wall_nearest_xyz": [
+          9.3935,
+          -2.5262,
+          -42.2073
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 803.19,
+        "floor_nearest_xyz": [
+          9.3558,
+          -2.6968,
+          -42.1017
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "REG_crown_band": {
+        "verts": 692,
+        "wall_min_mm": 30.4,
+        "wall_nearest_xyz": [
+          9.3251,
+          -2.2706,
+          -42.2196
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 1180.55,
+        "floor_nearest_xyz": [
+          9.2679,
+          -2.3195,
+          -42.1447
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "REG_crown_rays": {
+        "verts": 42,
+        "wall_min_mm": 127.03,
+        "wall_nearest_xyz": [
+          9.1877,
+          -2.2247,
+          -42.123
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 1275.29,
+        "floor_nearest_xyz": [
+          9.1877,
+          -2.2247,
+          -42.123
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "REG_robe_lower_hem": {
+        "verts": 480,
+        "wall_min_mm": 299.93,
+        "wall_nearest_xyz": [
+          9.8126,
+          -3.3614,
+          -41.9501
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 1.95,
+        "floor_nearest_xyz": [
+          9.6878,
+          -3.4981,
+          -41.844
+        ],
+        "floor_le_3mm": {
+          "n": 3,
+          "dx_cm": 0.6,
+          "dz_cm": 0.86,
+          "x_range": [
+            9.6874,
+            9.6933
+          ],
+          "z_range": [
+            -41.8526,
+            -41.844
+          ]
+        },
+        "floor_le_10mm": {
+          "n": 17,
+          "dx_cm": 4.74,
+          "dz_cm": 6.47,
+          "x_range": [
+            9.6691,
+            9.7165
+          ],
+          "z_range": [
+            -41.8626,
+            -41.7979
+          ]
+        }
+      },
+      "REG_robe_mid_torso": {
+        "verts": 1616,
+        "wall_min_mm": 89.32,
+        "wall_nearest_xyz": [
+          9.5234,
+          -2.6721,
+          -42.1607
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 168.36,
+        "floor_nearest_xyz": [
+          9.6423,
+          -3.3316,
+          -41.8867
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "REG_robe_upper_back_collar": {
+        "verts": 1784,
+        "wall_min_mm": 0.08,
+        "wall_nearest_xyz": [
+          9.4558,
+          -2.5083,
+          -42.2499
+        ],
+        "wall_le_3mm": {
+          "n": 9,
+          "dx_cm": 5.12,
+          "dy_cm": 5.05,
+          "x_range": [
+            9.4296,
+            9.4808
+          ],
+          "y_range": [
+            -2.5311,
+            -2.4806
+          ]
+        },
+        "wall_le_10mm": {
+          "n": 29,
+          "dx_cm": 11.98,
+          "dy_cm": 8.81,
+          "x_range": [
+            9.3973,
+            9.5171
+          ],
+          "y_range": [
+            -2.5505,
+            -2.4624
+          ]
+        },
+        "wall_le_20mm": {
+          "n": 71,
+          "dx_cm": 16.69,
+          "dy_cm": 13.24,
+          "x_range": [
+            9.3675,
+            9.5345
+          ],
+          "y_range": [
+            -2.5676,
+            -2.4352
+          ]
+        },
+        "floor_min_mm": 802.74,
+        "floor_nearest_xyz": [
+          9.3422,
+          -2.6973,
+          -42.1174
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      }
+    }
+  },
+  "r6_twist": {
+    "variant": "r6_twist",
+    "solved_metrics": {
+      "world_rot_xyz_rad": [
+        -0.295,
+        -0.06,
+        0.44
+      ],
+      "world_rot_xyz_deg": [
+        -16.9,
+        -3.44,
+        25.21
+      ],
+      "world_translation_m": [
+        9.86,
+        -3.46088,
+        -41.81954
+      ],
+      "triangles": 31822,
+      "vertices": 16533,
+      "bvh_shell_overlaps": 0,
+      "floor_gap_mm": 0.08,
+      "floor_verts_le_3mm": 16,
+      "wall_gap_mm": 0.08,
+      "wall_verts_le_3mm": 12,
+      "upper_back_wall_gap_mm": 0.08,
+      "crown_wall_gap_cm": 3.067,
+      "wheel_clearance_cm": 7.317,
+      "shoulder_world_y_m": -2.2912,
+      "pelvis_world_z_m": -41.971,
+      "crown_top_world_y_m": -2.0153
+    },
+    "groups": {
+      "PART_basemesh": {
+        "verts": 11799,
+        "wall_min_mm": 40.72,
+        "wall_nearest_xyz": [
+          9.4806,
+          -2.4404,
+          -42.2093
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 0.08,
+        "floor_nearest_xyz": [
+          9.7044,
+          -3.4999,
+          -41.8464
+        ],
+        "floor_le_3mm": {
+          "n": 16,
+          "dx_cm": 1.71,
+          "dz_cm": 3.65,
+          "x_range": [
+            9.7006,
+            9.7177
+          ],
+          "z_range": [
+            -41.8625,
+            -41.826
+          ]
+        },
+        "floor_le_10mm": {
+          "n": 44,
+          "dx_cm": 3.19,
+          "dz_cm": 12.81,
+          "x_range": [
+            9.6956,
+            9.7275
+          ],
+          "z_range": [
+            -41.8714,
+            -41.7433
+          ]
+        }
+      },
+      "PART_beard": {
+        "verts": 120,
+        "wall_min_mm": 201.76,
+        "wall_nearest_xyz": [
+          9.355,
+          -2.3179,
+          -42.0482
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 1126.42,
+        "floor_nearest_xyz": [
+          9.3762,
+          -2.3736,
+          -42.0225
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "PART_crown": {
+        "verts": 734,
+        "wall_min_mm": 30.67,
+        "wall_nearest_xyz": [
+          9.3048,
+          -2.2435,
+          -42.2193
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 1216.4,
+        "floor_nearest_xyz": [
+          9.256,
+          -2.2836,
+          -42.1547
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "PART_robe_and_collar": {
+        "verts": 3880,
+        "wall_min_mm": 0.08,
+        "wall_nearest_xyz": [
+          9.4371,
+          -2.4797,
+          -42.2499
+        ],
+        "wall_le_3mm": {
+          "n": 12,
+          "dx_cm": 7.23,
+          "dy_cm": 5.47,
+          "x_range": [
+            9.4099,
+            9.4822
+          ],
+          "y_range": [
+            -2.5008,
+            -2.446
+          ]
+        },
+        "wall_le_10mm": {
+          "n": 28,
+          "dx_cm": 12.47,
+          "dy_cm": 8.07,
+          "x_range": [
+            9.3758,
+            9.5005
+          ],
+          "y_range": [
+            -2.5192,
+            -2.4385
+          ]
+        },
+        "wall_le_20mm": {
+          "n": 73,
+          "dx_cm": 17.51,
+          "dy_cm": 12.4,
+          "x_range": [
+            9.3595,
+            9.5346
+          ],
+          "y_range": [
+            -2.5347,
+            -2.4107
+          ]
+        },
+        "floor_min_mm": 6.89,
+        "floor_nearest_xyz": [
+          9.6225,
+          -3.4931,
+          -41.8768
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": {
+          "n": 8,
+          "dx_cm": 1.71,
+          "dz_cm": 2.5,
+          "x_range": [
+            9.6221,
+            9.6392
+          ],
+          "z_range": [
+            -41.8914,
+            -41.8664
+          ]
+        }
+      },
+      "REG_body_feet": {
+        "verts": 2177,
+        "wall_min_mm": 369.52,
+        "wall_nearest_xyz": [
+          9.7159,
+          -3.474,
+          -41.8805
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 0.08,
+        "floor_nearest_xyz": [
+          9.7044,
+          -3.4999,
+          -41.8464
+        ],
+        "floor_le_3mm": {
+          "n": 16,
+          "dx_cm": 1.71,
+          "dz_cm": 3.65,
+          "x_range": [
+            9.7006,
+            9.7177
+          ],
+          "z_range": [
+            -41.8625,
+            -41.826
+          ]
+        },
+        "floor_le_10mm": {
+          "n": 44,
+          "dx_cm": 3.19,
+          "dz_cm": 12.81,
+          "x_range": [
+            9.6956,
+            9.7275
+          ],
+          "z_range": [
+            -41.8714,
+            -41.7433
+          ]
+        }
+      },
+      "REG_body_head": {
+        "verts": 4554,
+        "wall_min_mm": 46.98,
+        "wall_nearest_xyz": [
+          9.3142,
+          -2.2591,
+          -42.203
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 1056.53,
+        "floor_nearest_xyz": [
+          9.2909,
+          -2.4435,
+          -42.1491
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "REG_body_upper_back_shoulder": {
+        "verts": 846,
+        "wall_min_mm": 40.72,
+        "wall_nearest_xyz": [
+          9.4806,
+          -2.4404,
+          -42.2093
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 839.91,
+        "floor_nearest_xyz": [
+          9.3156,
+          -2.6601,
+          -42.077
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "REG_crown_band": {
+        "verts": 685,
+        "wall_min_mm": 30.67,
+        "wall_nearest_xyz": [
+          9.3048,
+          -2.2435,
+          -42.2193
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 1216.4,
+        "floor_nearest_xyz": [
+          9.256,
+          -2.2836,
+          -42.1547
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "REG_crown_rays": {
+        "verts": 49,
+        "wall_min_mm": 127.09,
+        "wall_nearest_xyz": [
+          9.2763,
+          -2.1501,
+          -42.1229
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 1288.04,
+        "floor_nearest_xyz": [
+          9.1158,
+          -2.212,
+          -42.1036
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "REG_robe_lower_hem": {
+        "verts": 480,
+        "wall_min_mm": 263.19,
+        "wall_nearest_xyz": [
+          9.7486,
+          -3.3628,
+          -41.9868
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 6.89,
+        "floor_nearest_xyz": [
+          9.6225,
+          -3.4931,
+          -41.8768
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": {
+          "n": 8,
+          "dx_cm": 1.71,
+          "dz_cm": 2.5,
+          "x_range": [
+            9.6221,
+            9.6392
+          ],
+          "z_range": [
+            -41.8914,
+            -41.8664
+          ]
+        }
+      },
+      "REG_robe_mid_torso": {
+        "verts": 1616,
+        "wall_min_mm": 88.23,
+        "wall_nearest_xyz": [
+          9.5347,
+          -2.6567,
+          -42.1618
+        ],
+        "wall_le_3mm": null,
+        "wall_le_10mm": null,
+        "wall_le_20mm": null,
+        "floor_min_mm": 174.11,
+        "floor_nearest_xyz": [
+          9.5882,
+          -3.3259,
+          -41.9234
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      },
+      "REG_robe_upper_back_collar": {
+        "verts": 1784,
+        "wall_min_mm": 0.08,
+        "wall_nearest_xyz": [
+          9.4371,
+          -2.4797,
+          -42.2499
+        ],
+        "wall_le_3mm": {
+          "n": 12,
+          "dx_cm": 7.23,
+          "dy_cm": 5.47,
+          "x_range": [
+            9.4099,
+            9.4822
+          ],
+          "y_range": [
+            -2.5008,
+            -2.446
+          ]
+        },
+        "wall_le_10mm": {
+          "n": 28,
+          "dx_cm": 12.47,
+          "dy_cm": 8.07,
+          "x_range": [
+            9.3758,
+            9.5005
+          ],
+          "y_range": [
+            -2.5192,
+            -2.4385
+          ]
+        },
+        "wall_le_20mm": {
+          "n": 73,
+          "dx_cm": 17.51,
+          "dy_cm": 12.4,
+          "x_range": [
+            9.3595,
+            9.5346
+          ],
+          "y_range": [
+            -2.5347,
+            -2.4107
+          ]
+        },
+        "floor_min_mm": 828.65,
+        "floor_nearest_xyz": [
+          9.2966,
+          -2.6714,
+          -42.1043
+        ],
+        "floor_le_3mm": null,
+        "floor_le_10mm": null
+      }
+    }
+  }
+}
