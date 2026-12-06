@@ -395,8 +395,9 @@ const GRAIN_VERT = /* glsl */ `
       float f = 1.0 - pow( 1.0 - t, 2.2 );
       p.x += aDrift.x * f + 0.08 * f * sin( uTimeS * 0.21 + aDrift.z * 6.28 );
       p.z += aDrift.y * f + 0.12 * f * cos( uTimeS * 0.17 + aDrift.z * 4.1 );
-      // it rolls: each cloud lifts a little on the way (a hand to two hands high) and comes down again
-      p.y -= aDrift.w * smoothstep( 0.0, 0.75, t ) - ( 0.1 + 0.25 * aDrift.z ) * sin( 3.1416 * f ) * ( 1.0 - 0.5 * f );
+      // it rolls: each cloud lifts on the way (to between shin and hip) and comes down again; the crest is what
+      // shows, standing before the dark of the far end
+      p.y -= aDrift.w * smoothstep( 0.0, 0.75, t ) - ( 0.25 + 0.55 * aDrift.z ) * sin( 3.1416 * f ) * ( 1.0 - 0.5 * f );
       // it comes in gusts: what left the heap in a slack moment stays thin all the way
       float leftD = uTimeS - t / aGrain.y;
       float gust = 0.4 + 0.6 * smoothstep( -0.4, 0.6, sin( leftD * 0.45 ) + 0.6 * sin( leftD * 0.19 + 1.3 ) );
