@@ -47,3 +47,11 @@ At 04:38 free space had fallen to 954 MB against writes still to come of about 1
 
 ## Eye height
 The gallery look camera of `world/layout.json` stands at y -2.014, 1.486 m over the gallery floor (-3.5). `config/showcase.json` `walk.eyeHeightM` is 1.65 (y -1.85). The gallery stills and the walk use the look camera's height, as round 28's did; `eye29.mjs` adds one frame a state from 1.65 m at the look camera's standing place, looking at the king's chest.
+
+## W+B (175) at the gallery camera, and the walker's-eye frames (04:55)
+
+- MEASURED, gallery look camera (`fistdist29.py`, both hands pooled, L* at the 10th, 50th, 90th hundredth, span, hue): wrist 14.1, 60.7, 78.4, span 64.3, hue 71.2. Fist W 35.8, 49.5, 62.8, span 27.0, hue 66.1. Fist W+B 37.2, 53.9, 69.9, span 32.7, hue 68.5. Per hand, mean L* of fist minus wrist (`fistlum29.py`): W −8.5 and −8.5; W+B −3.1 and −4.1. The wrist's own pixels are the same in both stills.
+- STATED: at the gallery camera W+B's fists sit nearer the arms' gold than W's, but they still read smoother than the arms: the arms carry a fine speckle from their own place in the maps, the fists do not, and B as written cannot give it to them.
+- W+B gallery still: draw 175.7 s, load 5.08 s (W 177.3 and 6.92; W+A 174.0 and 5.14). One still each, so the load figures are single readings, not a comparison.
+- Walker's eye (1.65 m; `eye29.mjs`, one 1360×765 frame a state, camera [0, −1.85, −71.277] looking at [−3.55, −1.0, −75.4]): MEASURED, C, W and W+A differ from one another only inside x 656..723, y 319..367 (about 1,100 pixels over 12 levels). Fist L* 10th, 50th, 90th: C 35.0, 47.2, 58.4; W 34.8, 45.8, 57.5; W+A 32.7, 45.0, 57.8; wrist 16.4, 62.0, 81.0. STATED: from the walker's own height and that spot the fists are about 45 pixels wide; A does not read there.
+- A correction to my own tool: `fistlum29.py` first took the eye frame's aim from the gallery camera's, so its masks fell on the wall (hue −25); set to the frame's own aim before any eye number was reported.

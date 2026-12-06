@@ -12,7 +12,7 @@ from fistgold_king1 import fist_pieces
 def cam_of(c):
     if c == 'look': return [0.0, -2.014, -71.277], [0.0, -0.918, -81.217], 61.84
     if c == 'front': return [1.5, -1.035, -75.4], [-3.85, -1.035, -75.4], 42.3
-    if c.startswith('eye'): return [0.0, -1.85, -71.277], [0.0, -0.918, -81.217], 61.84
+    if c.startswith('eye'): return [0.0, -1.85, -71.277], [-3.55, -1.0, -75.4], 61.84
     i = int(c.split(':')[1]); return [0.0, -2.014, -70.4 - 0.1083 * i], [-3.55, -1.0, -75.4], 61.84
 def lin(v): v = v / 255.0; return np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
 def Lstar(Y): return np.where(Y > 0.008856, 116 * np.cbrt(Y) - 16, 903.3 * Y)

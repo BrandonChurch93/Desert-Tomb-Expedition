@@ -24,3 +24,14 @@
 04:44:07 still WA16 (front) started: free 1061 MB, peak allowed 30 MB, left at the worst 1031 MB (reserve 900 MB)
 04:44:25 chosen for W+B by the three front probes: open faces at 175 (fist against wrist: median L* 57.3 against 57.1, hue 69.8 against 70.6); its front still is the probe's own (same glb). Queued: WB look, walk, eye (about 40 MB); WAB look, front, eye (about 14 MB)
 04:44:36 the W+B state is drawn under the name WB2 (stills k1_r29_WB2_*, k1_r29w_WB2_*): the names k1_r29_WB_* are the withdrawn first try's and are kept
+04:46:12 still WA16 (front) ended: free 1048 MB
+04:46:36 eye C started: free 1047 MB, peak allowed 5 MB, left at the worst 1042 MB (reserve 900 MB)
+04:46:45 queued Bt145 look (the deeper level of B at the gallery camera, beside 175; about 6 MB)
+04:48:05 eye C ended: free 1046 MB
+04:48:25 eye W started: free 1045 MB, peak allowed 5 MB, left at the worst 1040 MB (reserve 900 MB)
+04:49:53 eye W ended: free 1044 MB
+04:50:13 eye WA started: free 1044 MB, peak allowed 5 MB, left at the worst 1039 MB (reserve 900 MB)
+04:51:41 eye WA ended: free 1042 MB
+04:52:00 look WB2 started: free 1042 MB, peak allowed 15 MB, left at the worst 1027 MB (reserve 900 MB)
+04:55:04 look WB2 ended: free 1036 MB
+04:55:04 walk WB2 started: free 1036 MB, peak allowed 45 MB, left at the worst 991 MB (reserve 900 MB)
