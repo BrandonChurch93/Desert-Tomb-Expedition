@@ -1,0 +1,30 @@
+trial-66fda4b1 ready after s 3.4 ?mode=live&tier=rough&scene=blockout&view=gallery.look
+trial-66fda4b1 settled after s 150.2 programs 106
+trial-66fda4b1 idle     real   0.0 tick 592 z 55.01 | gallery time uniforms: 1 programs; last values 9.867 ; uploads max 119 | all time uniforms 11 moving 11
+trial-66fda4b1 idle     real   4.5 tick 608 z 55.01 | gallery time uniforms: 1 programs; last values 10.133 ; uploads max 123 | all time uniforms 11 moving 11
+trial-66fda4b1 idle     real   5.5 tick 612 z 55.01 | gallery time uniforms: 1 programs; last values 10.2 ; uploads max 124 | all time uniforms 11 moving 11
+trial-66fda4b1 idle     real   6.5 tick 616 z 55.01 | gallery time uniforms: 1 programs; last values 10.267 ; uploads max 125 | all time uniforms 11 moving 11
+trial-66fda4b1 idle     real   7.5 tick 620 z 55.01 | gallery time uniforms: 1 programs; last values 10.333 ; uploads max 126 | all time uniforms 11 moving 11
+trial-66fda4b1 idle     real  12.6 tick 640 z 55.01 | gallery time uniforms: 1 programs; last values 10.667 ; uploads max 131 | all time uniforms 11 moving 11
+trial-66fda4b1 idle     real  13.6 tick 644 z 55.01 | gallery time uniforms: 1 programs; last values 10.733 ; uploads max 132 | all time uniforms 11 moving 11
+trial-66fda4b1 idle     real  14.6 tick 644 z 55.01 | gallery time uniforms: 1 programs; last values 10.733 ; uploads max 132 | all time uniforms 11 moving 11
+trial-66fda4b1 idle     real  15.6 tick 648 z 55.01 | gallery time uniforms: 1 programs; last values 10.8 ; uploads max 133 | all time uniforms 11 moving 11
+trial-66fda4b1 keysW    real  20.5 tick 664 z 54.99 | gallery time uniforms: 1 programs; last values 11.067 ; uploads max 137 | all time uniforms 11 moving 11
+trial-66fda4b1 keysW    real  21.5 tick 668 z 54.98 | gallery time uniforms: 1 programs; last values 11.133 ; uploads max 138 | all time uniforms 11 moving 11
+trial-66fda4b1 keysW    real  22.5 tick 672 z 54.96 | gallery time uniforms: 1 programs; last values 11.2 ; uploads max 139 | all time uniforms 11 moving 11
+trial-66fda4b1 keysW    real  23.5 tick 676 z 54.95 | gallery time uniforms: 1 programs; last values 11.267 ; uploads max 140 | all time uniforms 11 moving 11
+trial-66fda4b1 idle2    real  28.6 tick 692 z 54.90 | gallery time uniforms: 1 programs; last values 11.533 ; uploads max 144 | all time uniforms 11 moving 11
+trial-66fda4b1 idle2    real  29.6 tick 696 z 54.90 | gallery time uniforms: 1 programs; last values 11.6 ; uploads max 145 | all time uniforms 11 moving 11
+trial-66fda4b1 prefreeze real  29.6 tick 696 z 54.90 | gallery time uniforms: 1 programs; last values 11.6 ; uploads max 145 | all time uniforms 11 moving 11
+trial-66fda4b1 held     real  38.5 tick 712 z 54.90 | gallery time uniforms: 1 programs; last values 11.867 ; uploads max 149 | all time uniforms 11 moving 11
+trial-66fda4b1 held     real  39.6 tick 712 z 54.90 | gallery time uniforms: 1 programs; last values 11.867 ; uploads max 149 | all time uniforms 11 moving 11
+trial-66fda4b1 animation frames withheld for 6 s and more (as a hidden tab); callbacks kept and released: 1
+trial-66fda4b1 resumed  real  39.6 tick 716 z 54.90 | gallery time uniforms: 1 programs; last values 11.933 ; uploads max 150 | all time uniforms 11 moving 11
+trial-66fda4b1 resumed  real  42.6 tick 728 z 54.90 | gallery time uniforms: 1 programs; last values 12.133 ; uploads max 153 | all time uniforms 11 moving 11
+trial-66fda4b1 resumed  real  43.6 tick 728 z 54.90 | gallery time uniforms: 1 programs; last values 12.133 ; uploads max 153 | all time uniforms 11 moving 11
+trial-66fda4b1 resumed  real  44.6 tick 736 z 54.90 | gallery time uniforms: 1 programs; last values 12.267 ; uploads max 155 | all time uniforms 11 moving 11
+trial-66fda4b1 resumed  real  49.6 tick 756 z 54.90 | gallery time uniforms: 1 programs; last values 12.6 ; uploads max 160 | all time uniforms 11 moving 11
+trial-66fda4b1 resumed  real  50.6 tick 760 z 54.90 | gallery time uniforms: 1 programs; last values 12.667 ; uploads max 161 | all time uniforms 11 moving 11
+trial-66fda4b1 resumed  real  51.6 tick 764 z 54.90 | gallery time uniforms: 1 programs; last values 12.733 ; uploads max 162 | all time uniforms 11 moving 11
+trial-66fda4b1 console lines of concern 0 []
+LIVE_DONE trial-66fda4b1 2026-12-06T13:47:41.950Z

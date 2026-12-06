@@ -12,3 +12,18 @@ Heartbeat 1 (06:38 Boise), unmodified shared main 4a7719c4, ordinary play at the
   lower right (block row 15, column 28) - where the carried light falls; mean signed change within 0.32 levels.
 - withheld frames (requestAnimationFrame callbacks kept, as a hidden tab): tick 280 held for 6 s, 284 at release (4-tick cap).
 - run 1 kept as a failure: the browser's page-freeze command did not stop the loop here; the log is failure_*_run1_*.
+
+Heartbeat 2 (06:56 Boise). Trial 66fda4b1 (engine.ts +4 lines in Engine.stepBlockoutLive; on agent/gallery-clock-r40a-work, head ac1094dc
+after merging main a4468e49, which moved only kit and status notes).
+LIVE PLAY, trial build, same phases as main: gallery time uniform == walk tick / 60 at all 26 samples (592 -> 9.867 ... 764 -> 12.733);
+  all 11 time uniforms upload each drawn frame. Frames withheld 6 s: tick 712 and time 11.867 at both samples inside; 716 at release.
+  Ticks per real second: trial 3.33 (592->764 in 51.6 s), main 2.97 (156->333 in 59.6 s): no slower here.
+  Consecutive fixed-eye screenshots: trial 3,730 to 8,033 px change by 8+ levels (blocks of 20 px up to 27 levels);
+  main 0 to 69 px (blocks up to 2.45).
+  failure_live-play_trial_run1_*: first trial run shared the machine with the test suite and began before the room had loaded; kept.
+FIXED TESTS and RECORDINGS, main build against trial build, rough 640x360, pixel hashes (controls_*_pixel-hashes.txt):
+  still gallery.look equal; recorded walk frames 0..12 (no time fed) equal, 13 of 13; escape take frames 141 and 249 equal;
+  frame 249 sought on a fresh page equal between builds (and in BOTH builds it differs from frame 249 reached after 141).
+  still escape.s12 differs in ONE pixel (x 460, y 65, 30 levels). Not yet repeated on one build: cause unknown.
+Whole test suite on the trial: 644 of 645; tools/still-fresh.test.mjs timed out at 300 s while a live run shared the machine;
+  run alone on the trial it holds in 204 s. Typecheck clean.

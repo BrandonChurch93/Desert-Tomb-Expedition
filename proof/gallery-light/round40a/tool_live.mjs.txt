@@ -52,7 +52,7 @@ console.log(label, 'ready after s', ((Date.now() - t00) / 1000).toFixed(1), url.
 const cdp = await page.context().newCDPSession(page);
 // settle: wait until no new program has appeared for 6 s (the gallery's parts load after the page is ready), at least 14 s
 let lastN = -1, stable = 0; const tS = Date.now();
-while (Date.now() - tS < 90000) { const n = await page.evaluate(() => window.__R40__.progs.size); if (n === lastN) stable++; else { stable = 0; lastN = n; } if (stable >= 6 && Date.now() - tS > 14000) break; await page.waitForTimeout(1000); }
+while (Date.now() - tS < 150000) { const n = await page.evaluate(() => window.__R40__.progs.size); if (n === lastN) stable++; else { stable = 0; lastN = n; } if (stable >= 6 && Date.now() - tS > 14000 && n >= 120) break; /* n >= 120: the gallery's programs are there (run 'trial' run 1 settled early at 38 under machine load) */ await page.waitForTimeout(1000); }
 console.log(label, 'settled after s', ((Date.now() - tS) / 1000).toFixed(1), 'programs', lastN);
 await page.keyboard.press('KeyZ'); // an unmapped key: the app takes its opening note down on the first key
 await page.waitForTimeout(1500);

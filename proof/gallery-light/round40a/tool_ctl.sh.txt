@@ -1,0 +1,23 @@
+#!/bin/bash
+# ctl.sh <label>: unchanged controls from the build that stands, two lanes at most. Deterministic paths only:
+# lane A = rough stills gallery.look and escape.s12 (640x360), escape take frames 141,249 in order, then frame 249 sought on a fresh page;
+# lane B = the recorded walk's first 13 frames (the 38A walk, no time fed). Pixel hashes are gathered in out/work/r40/ctl/<label>.txt.
+cd /home/user/workspace/dte; L=$1; O=out/work/r40/ctl/$L; mkdir -p $O; rm -rf out/work/r38/mov/r40-$L out/work/r38/esc/r40-$L out/work/r38/esc/r40-$L-sought
+( for V in gallery.look escape.s12; do npm run still -- --view $V --tier rough --size 640x360 --scene blockout --name "r40ctl_${V}_$L" 2>&1 | grep -E "rror|rebuilt"; mv out/work/stills/r40ctl_${V}_$L.png $O/fixed-test_${V}_${L}_rough_640x360.png; done
+  node out/work/r38/t/emov.mjs r40-$L 141,249 > $O/emov.out 2>&1; node out/work/r38/t/emov.mjs r40-$L-sought 249 > $O/emov_sought.out 2>&1 ) &
+( node out/work/r38/t/walk.mjs r40-$L 13 rough 640x360 0 1 > $O/walk.out 2>&1 ) &
+wait
+{ echo "controls $L $(TZ=America/Boise date +%T) HEAD $(git rev-parse --short=8 HEAD) build $(grep -o '"code"[^,]*' dist/build-record.json | head -1)"
+  python3 - "$L" <<'P'
+import sys, json, hashlib
+from PIL import Image
+L=sys.argv[1]; O='out/work/r40/ctl/'+L
+for v in ('gallery.look','escape.s12'):
+    im=Image.open(f'{O}/fixed-test_{v}_{L}_rough_640x360.png').convert('RGBA'); print('still', v, hashlib.sha256(im.tobytes()).hexdigest()[:16])
+for d,tag in ((f'out/work/r38/esc/r40-{L}','escape forward'),(f'out/work/r38/esc/r40-{L}-sought','escape sought'),(f'out/work/r38/mov/r40-{L}','walk')):
+    try:
+        for ln in open(d+'/records.jsonl'):
+            r=json.loads(ln); print(tag, r.get('frame', r.get('i')), str(r.get('pixelsSha256'))[:16])
+    except Exception as e: print(tag,'MISSING',e)
+P
+} > out/work/r40/ctl/$L.txt; cat out/work/r40/ctl/$L.txt; echo CTL_DONE $L

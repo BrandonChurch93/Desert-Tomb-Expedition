@@ -1,0 +1,30 @@
+trial ready after s 5.2 ?mode=live&tier=rough&scene=blockout&view=gallery.look
+trial settled after s 14.8 programs 38
+trial idle     real  36.0 tick 128 z 55.01 | gallery time uniforms: 1 programs; last values 2.133 ; uploads max 3 | all time uniforms 11 moving 6
+trial idle     real  56.3 tick 146 z 55.01 | gallery time uniforms: 1 programs; last values 2.433 ; uploads max 8 | all time uniforms 11 moving 11
+trial idle     real  57.3 tick 146 z 55.01 | gallery time uniforms: 1 programs; last values 2.433 ; uploads max 8 | all time uniforms 11 moving 11
+trial idle     real  58.3 tick 146 z 55.01 | gallery time uniforms: 1 programs; last values 2.433 ; uploads max 8 | all time uniforms 11 moving 11
+trial idle     real  59.3 tick 150 z 55.01 | gallery time uniforms: 1 programs; last values 2.5 ; uploads max 9 | all time uniforms 11 moving 11
+trial idle     real  73.9 tick 162 z 55.01 | gallery time uniforms: 1 programs; last values 2.7 ; uploads max 12 | all time uniforms 11 moving 11
+trial idle     real  74.9 tick 162 z 55.01 | gallery time uniforms: 1 programs; last values 2.7 ; uploads max 12 | all time uniforms 11 moving 11
+trial idle     real  75.9 tick 166 z 55.01 | gallery time uniforms: 1 programs; last values 2.767 ; uploads max 13 | all time uniforms 11 moving 11
+trial idle     real  76.9 tick 166 z 55.01 | gallery time uniforms: 1 programs; last values 2.767 ; uploads max 13 | all time uniforms 11 moving 11
+trial keysW    real  91.7 tick 179 z 55.01 | gallery time uniforms: 1 programs; last values 2.983 ; uploads max 17 | all time uniforms 11 moving 11
+trial keysW    real  92.7 tick 179 z 55.01 | gallery time uniforms: 1 programs; last values 2.983 ; uploads max 17 | all time uniforms 11 moving 11
+trial keysW    real  93.7 tick 183 z 54.99 | gallery time uniforms: 1 programs; last values 3.05 ; uploads max 18 | all time uniforms 11 moving 11
+trial keysW    real  94.7 tick 183 z 54.99 | gallery time uniforms: 1 programs; last values 3.05 ; uploads max 18 | all time uniforms 11 moving 11
+trial idle2    real 106.9 tick 195 z 54.95 | gallery time uniforms: 1 programs; last values 3.25 ; uploads max 21 | all time uniforms 11 moving 11
+trial idle2    real 107.9 tick 195 z 54.95 | gallery time uniforms: 1 programs; last values 3.25 ; uploads max 21 | all time uniforms 11 moving 11
+trial prefreeze real 107.9 tick 195 z 54.95 | gallery time uniforms: 1 programs; last values 3.25 ; uploads max 21 | all time uniforms 11 moving 11
+trial held     real 124.0 tick 212 z 54.95 | gallery time uniforms: 1 programs; last values 3.533 ; uploads max 26 | all time uniforms 11 moving 11
+trial held     real 125.0 tick 212 z 54.95 | gallery time uniforms: 1 programs; last values 3.533 ; uploads max 26 | all time uniforms 11 moving 11
+trial animation frames withheld for 6 s and more (as a hidden tab); callbacks kept and released: 1
+trial resumed  real 128.5 tick 216 z 54.95 | gallery time uniforms: 1 programs; last values 3.6 ; uploads max 27 | all time uniforms 11 moving 11
+trial resumed  real 137.2 tick 233 z 54.95 | gallery time uniforms: 1 programs; last values 3.883 ; uploads max 32 | all time uniforms 11 moving 11
+trial resumed  real 138.2 tick 237 z 54.95 | gallery time uniforms: 1 programs; last values 3.95 ; uploads max 33 | all time uniforms 11 moving 11
+trial resumed  real 139.2 tick 237 z 54.95 | gallery time uniforms: 1 programs; last values 3.95 ; uploads max 33 | all time uniforms 11 moving 11
+trial resumed  real 147.5 tick 249 z 54.95 | gallery time uniforms: 1 programs; last values 4.15 ; uploads max 36 | all time uniforms 11 moving 11
+trial resumed  real 148.5 tick 253 z 54.95 | gallery time uniforms: 1 programs; last values 4.217 ; uploads max 37 | all time uniforms 11 moving 11
+trial resumed  real 149.5 tick 253 z 54.95 | gallery time uniforms: 1 programs; last values 4.217 ; uploads max 37 | all time uniforms 11 moving 11
+trial console lines of concern 0 []
+LIVE_DONE trial 2026-12-06T13:38:44.240Z
