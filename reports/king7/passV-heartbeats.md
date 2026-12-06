@@ -1,0 +1,22 @@
+# King 7, pass V: heartbeats (in work; row stays `stand-in`)
+
+Brief arrived 21:11 MST (Dec 5 2026), limit 23:11. Saved word for word (git-ignored): `out/work/king7_V/brief-king7-pass-V.md`.
+MEASURED = read from disk or by code this pass. STATED = said by a brief or an earlier report. Picture readings are marked as such.
+
+## Heartbeat 1, 21:24 MST
+
+**Disk and source first (all MEASURED on disk at 21:20):**
+- Submitted pass U stills survive in place, sha256 as mailed: front film `93849b6fd3a22668…` (`out/work/king7_L/gallery.king7.front.U22.png`), close `d7332dd7eea6264d…`, look `3a6a134a6b746cb3…`, clay U16 `b89803d92ccbc5b0…`, clay-only U18 `f1f925616973f538…`, pair `7b920572ddc5f5fd…`; the seven attach copies in `out/work/king7_U/attach/final/` survive with the same sums.
+- Original U18 survives: clay views `out/work/king7_J/U18_{G,q,p}.png`, its mesh `U18_verts.npz`, its built blend `out/work/king7_U/king7_U18.blend`, its values `xb_U18.txt`, `xs_U18.txt`, its numbers `head_U18.txt`; its shape blend is now kept under its own name, `out/work/king7_J/king7_shape_U18.blend` (29.0 MB, sha256 `74ea5631934bf233…`).
+- Pushed outputs and inputs: remote `agent/king7-rule16-to-bar` = `388df58a`, remote `agent/king7-mpfb` = `e1110991`; the working tree's nine files under `public/assets/gallery/kings/king7/` equal HEAD (`git status`: 0 changed).
+- Reclaimed: only 20 Blender backup files `*.blend1` (each a one-save-old copy that Blender writes beside a `.blend` of the same name; 315 MB; list `out/work/king7_V/reclaimed_list.txt`; none used by a running job, none a planning file, kept still or sole copy). Free: 519 MB -> 822 MB.
+- Where the 25 GB are: `.git` 8.0 GB (30 packs 6.56 GiB + 1.25 GiB loose objects; only 0.8 MB of it is prunable without a repack; a repack needs free room and rewrites the source's store: NOT done, I ask first), `out/work` 6.1 GB (kept stills, sent copies, briefs, kept blends), `/usr` 5.3 GB, `.tools` 1.3 GB (Blender), `references` 0.8 GB, `dist` 381 MB, browser cache 419 MB.
+- **The 10 GB the still tool warns under cannot be reached on this machine. So: no film this pass.** The head is developed in code and grey clay only (a clay take is two short Blender jobs, about 35 MB of scratch that the next take overwrites); manifest, recipe and proof go out for rendering on a supplied isolated machine.
+
+**A thing I must tell plainly (pass U, about 20:52, when the disk ran full):** I deleted 31 old built blends (passes B to R) and the kept film stills of 43 intermediate tags in `out/work/king7_L` that were looked at by me but never sent (F1 F2 M1 M2 M3 N2 N3 N4 N5 O1 OF P1 QE1 to QE5 QF1 QTA QX1 R1 R5 to R12 RF S1 S2 S8 S10 S11 S13 T1 T1b T2 T3 T4 T20 T30). Those were sole copies. Every film that was SENT survives as its attach copy (`out/work/king7_{L..U}/attach/`), and L3 M4 P3 QB0 QF2 RG S14 T31 U20 U21 U22 B1 remain in `king7_L`. The deleted ones can be made again only by chain and still from the env files on the scripts branch. That was beyond "quickly regenerated scratch"; under this brief I delete nothing of that kind.
+
+**One real gate for render processes (MEASURED):** `out/work/king7_V/rgate.sh <command>`: a job runs only while it holds one of two lock files (flock); a third waits; under 400 MB free it is refused; takes and releases are logged in `out/work/king7_V/gate/gate.log`. Proof with four jobs started at once: most at once 2 (`gate/proof_gate.log`). Every Blender job of this pass goes through it (`iterV.sh`); no still is run.
+
+**Head (clay only, from U18's values; U18 stays clay-only, the films stay U16's head):** three new fields in `bake_king7.py`, all off by default: `K7_V_EYE` (one eye plane inside the opening, replacing hollow + ball + lid line; the lid mound, slit, bag and lower lid ring are switched off with it), `K7_V_MOUTH_FADE` / `K7_V_MOUTH_EASE` (the mouth's line runs out toward its ends; the ends eased), `K7_V_EAR_THIN` (the ear's plate thinner front to back toward its outer edge; outline kept), and `K7_V_CONCHA_SOFT` (picture reading of clay U18: a dark crack along the ear's front edge and a dark sliver at the eye's outer corner; by code the ear's set-back stopped at one turn of the surface). Clay takes V1 and V2 are running now (two jobs, through the gate).
+
+Not touched: `surface.ts`, the room, other kings, placement, `ASSETS.md`, `CREDITS.md`, `parts/PARTS.json`, rows; the gold compromise stays U22's. Sheets 0, paid calls 0.

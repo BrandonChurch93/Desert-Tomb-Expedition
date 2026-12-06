@@ -1317,7 +1317,7 @@ def k7_displace_robe(obj, me):
             mv -= NL * math.exp(-(seg_d(lat, zl, NL_P) / ev("K7_FJ_NL_W", "0.0027")) ** 2)
             mv -= CL * math.exp(-(seg_d(lat, zl, CL_P) / 0.0032) ** 2)
             zm = MZ - MDN * (lat / MW_) ** 2  # the mouth's line, its corners down
-            mw = 1.0 - sm(MW_ - 0.0025, MW_ + 0.0025, lat)
+            mw = 1.0 - sm(MW_ - ev("K7_V_MOUTH_FADE", "0.0025"), MW_ + 0.0025, lat)  # pass V: K7_V_MOUTH_FADE (share of H): from how far inside its end the mouth's line runs out (soft corners)
             mv -= ML * g(zl, zm, 0.0017) * mw
             mv += ev("K7_FJ_ULIP", "0.8") * ML * g(zl, zm + 0.0036, 0.0026) * mw * (1.0 - sm(0.013 * MW_ / 0.0235, 0.023 * MW_ / 0.0235, lat))  # the upper lip stands over the lower
             mv += ev("K7_FJ_LLIP", "0.5") * ML * g(zl, zm - 0.0048, 0.0030) * mw * (1.0 - sm(0.010 * MW_ / 0.0235, 0.021 * MW_ / 0.0235, lat))  # a firm lower lip
@@ -1365,6 +1365,7 @@ def k7_displace_robe(obj, me):
             EA, EB, EL_, EZ_ = ev("K7_O_EYE_A", "0.0135"), ev("K7_O_EYE_B", "0.0046"), ev("K7_FJ_EYE_L", "0.0215"), ev("K7_FJ_EYE_Z", "0.8755")
             E_LID = ev("K7_O_EYE_LID", "0.0015")
             Q_BALL, Q_BALL_R, Q_FWD = ev("K7_Q_EYE_BALL", "0"), ev("K7_Q_EYE_BALL_R", "0.85"), ev("K7_Q_EYE_FWD", "0")
+            V_EYE = ev("K7_V_EYE", "0")
             def e_r(lat, zl):
                 return abs(zl - EZ_) / EB + ((lat - EL_) / EA) ** 2
             neye = 0
@@ -1395,6 +1396,16 @@ def k7_displace_robe(obj, me):
                             _u2 = min(1.0, ((lat - EL_) / EA) ** 2)
                             _dl = (zl - (EZ_ - ev("K7_S_LIDLINE_Z", "0.5") * EB * (1.0 - _u2))) / ev("K7_S_LIDLINE_S", "0.0008")
                             fw2 -= ev("K7_S_LIDLINE", "0") * H * math.exp(-_dl * _dl) * (1.0 - sm(0.75, 1.0, r_))
+                        # pass V (the lead, Dec 5 2026, 21:11: "shape one open eye plane instead of stacked rings"): K7_V_EYE (share of
+                        # H) replaces the hollow, the ball and the lid line inside the opening by ONE plane: the eye's own surface, set
+                        # back from the skin's plane by K7_V_EYE under the upper lid and by K7_V_EYE_LOW times that over the lower lid,
+                        # gently full across (K7_V_EYE_BALL), meeting the lids in one step (from K7_V_EYE_EDGE of the outline outward).
+                        if V_EYE > 0.0:
+                            _u = (lat - EL_) / EA
+                            _t = max(-1.0, min(1.0, (zl - EZ_) / max(1e-6, EB * (1.0 - _u * _u))))
+                            _edge = 1.0 - sm(ev("K7_V_EYE_EDGE", "0.70"), 1.0, r_)
+                            _low = ev("K7_V_EYE_LOW", "0.45")
+                            fw2 = min(fw, fsk) * _edge + fw * (1.0 - _edge) - V_EYE * H * _edge * (_low + (1.0 - _low) * 0.5 * (_t + 1.0)) + ev("K7_V_EYE_BALL", "0") * H * _edge * (1.0 - _u * _u) * (1.0 - 0.5 * _t * _t)
                     else:
                         fw2 = fw + E_LID * H * (1.0 - sm(1.0, 1.6, r_)) * (1.0 if zl > EZ_ else 0.35)
                         # pass S: T-E's lid has a crease above it: one shallow groove round the upper outline, K7_S_LIDCREASE of H deep
@@ -1526,8 +1537,11 @@ def k7_displace_robe(obj, me):
             _nc = 0
             for v in bm.verts:
                 zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
-                if 0.838 < zl < 0.890 and 0.046 < lat < 0.072 and v.normal.x * FDIR > 0.15:
-                    _wz = sm(0.840, 0.848, zl) * (1.0 - sm(0.878, 0.888, zl))
+                # pass V: with K7_V_CONCHA_SOFT 1 the set-back fades with the surface's turn (it stopped at one turn and tore a dark crack
+                # along the ear's front edge) and toward the cheek
+                _vs = ev("K7_V_CONCHA_SOFT", "0") > 0.0
+                if 0.838 < zl < 0.890 and 0.046 < lat < 0.072 and v.normal.x * FDIR > (-0.05 if _vs else 0.15):
+                    _wz = sm(0.840, 0.848, zl) * (1.0 - sm(0.878, 0.888, zl)) * ((sm(-0.05, 0.45, v.normal.x * FDIR) * sm(0.046, 0.052, lat)) if _vs else 1.0)
                     v.co.x -= FDIR * ev("K7_S_CONCHA", "0") * H * _wz * math.exp(-((lat - ev("K7_S_CONCHA_L", "0.056")) / ev("K7_S_CONCHA_S", "0.0045")) ** 2)
                     _nc += 1
             print("[king7] pass S: ears' inner part set back on", _nc, "vertices")
@@ -1688,6 +1702,36 @@ def k7_displace_robe(obj, me):
                     v.co.x += FDIR * U_UP * w_ * H
                     nup += 1
             print("[king7] pass U: face stood upright", U_UP, "on", nup, "vertices")
+        # pass V (the lead, 21:11: "soften the mouth corners"): the mouth's two ends are eased K7_V_MOUTH_EASE times after all the
+        # face's fields (they stood as the cut ends of a bar with a pit beside each)
+        if ev("K7_V_MOUTH_EASE", "0") > 0.0:
+            _mw = ev("K7_FJ_MOUTH_W", "0.0235")
+            def w_mc(v):
+                zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
+                return sm(_mw - ev("K7_V_MOUTH_EASE_IN", "0.007"), _mw - 0.002, lat) * (1.0 - sm(_mw + 0.007, _mw + 0.013, lat)) * sm(0.814, 0.820, zl) * (1.0 - sm(0.838, 0.844, zl))
+            print("[king7] pass V: mouth's corners eased", ease(int(ev("K7_V_MOUTH_EASE", "0")), w_mc))
+        # pass V (the lead, 21:11: "thin the outer ear rim"): the ear's plate is made thinner front to back toward its outer edge:
+        # each ear vertex beyond K7_V_EAR_THIN_L0 beside the mid line is drawn toward the plate's own middle (the mean depth of the
+        # ear's vertices near it in height and breadth) by K7_V_EAR_THIN (share; whole at K7_V_EAR_THIN_L1). Outline and height stay.
+        V_ET = ev("K7_V_EAR_THIN", "0")
+        if V_ET > 0.0:
+            _el0, _el1, _es = ev("K7_V_EAR_THIN_L0", "0.052"), ev("K7_V_EAR_THIN_L1", "0.060"), ev("K7_V_EAR_THIN_S", "0.0035")
+            _tipv = max((v.co.x - axx) * FDIR for v in bm.verts if abs(v.co.y - cy) / H < 0.004 and 0.836 < (v.co.z + 2.8) / H < 0.866)
+            net = 0
+            for sgn in (-1.0, 1.0):
+                ear_ = [v for v in bm.verts if (v.co.y - cy) * sgn > 0.048 * H and abs(v.co.y - cy) < 0.095 * H and 0.824 < (v.co.z + 2.8) / H < 0.902 and 0.050 < (_tipv - (v.co.x - axx) * FDIR) / H < 0.100]
+                if len(ear_) < 8:
+                    continue
+                A_ = np.array([[(v.co.z + 2.8) / H, abs(v.co.y - cy) / H, v.co.x] for v in ear_])
+                d2_ = (A_[:, None, 0] - A_[None, :, 0]) ** 2 + (A_[:, None, 1] - A_[None, :, 1]) ** 2
+                Wt_ = np.exp(-d2_ / (2.0 * _es * _es))
+                xm_ = (Wt_ @ A_[:, 2]) / Wt_.sum(1)
+                for v, a_, m_ in zip(ear_, A_, xm_):
+                    w_ = V_ET * sm(_el0, _el1, a_[1]) * sm(0.826, 0.836, a_[0]) * (1.0 - sm(0.892, 0.900, a_[0]))
+                    if w_ > 0.0:
+                        v.co.x = float(m_ + (v.co.x - m_) * (1.0 - w_))
+                        net += 1
+            print("[king7] pass V: ears' outer rim thinned", V_ET, "on", net, "vertices")
         if ev("K7_FJ_EASE_N", "0") > 0.0:  # the nose's base (its nostrils stood ragged)
             def w_nose(v):
                 zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
