@@ -1,43 +1,41 @@
 Decision needed: None
 The build keeps running.
 
-Status 147 (Dec 5, 2026, 9:15 PM MT): Graphics quality work continues in Phase 3, with rooms and props underway in Phase 4. Phases 0–2 are complete. Picture 462 shows what changed in the shared gallery; the other unit revisions are still trials.
+Status 148 (Dec 5, 2026, 9:34 PM MT): Graphics work continues in Phases 3 and 4; Phases 0–2 are complete. STATED: A cleanup deleted 31 older editable King 7 scenes. The corrected inventory lists 53 missing film stills from 40 trial versions on that machine. It also lists 33 previously recorded scenes as missing; which 31 were deleted is UNKNOWN. I verified that the latest delivered King 7 pictures are intact and stopped further cleanup there.
 
 What landed:
-- Matched gallery frames show carved recesses where the blue borders were. The new overhead stone still looks redder and more repetitive than the reference.
-- MEASURED: The corrected scorpion camera matches seven landmarks within 0.001 pixel. Its pincers still span less of the picture than in the reference.
-- At walker height, the burial trial shows floor before the fire channels and a curved blue vault. The high test camera hits the lintel.
-- King 7’s crossed arms and patterned robe read clearly in gold. His newer head is shown in clay only, not in the film stills.
+- MEASURED: Burial dust is smaller and half as opaque. It still disappears when the fires go out. The new vault and channels remain trials.
+- Picture 487 pairs the gallery reference with the lighting trial. Its paving is darker, its column stripes brighter, and the distant slanting rays absent.
+- King 1’s recovered gallery view and close-ups show a clear crown and blue robe bands. The eyelids and mouth look harder than the reference.
+- The key is readable beneath the spike canopy. The oversized gold wheels and bright rear opening draw attention away from it.
 
 Attached:
-- Gallery: 462 Beams Before and After; 460 Installed Carved Beams; 461 Before Carved Beams; separate Look Pick.
-- Scorpion: 485–486 Corrected Camera Clay and Side; 458–459 Earlier Clay Comparison and Side. Look targets: what this was made from.
-- Camp: 463–466 Fitted Film, Fitted Clay, Test View and Crate at Walker Height; separate Dig Camp Reference.
-- Bridge: 467–469 Reference Comparison, Fitted Film and Blade Detail; 470–473 Door Shut, Low, High and Open. These are spaced samples.
-- King 7: 474–477 Front, Reference Comparison, Gallery View and Close; 478 Film-Version Clay Head; 479 Later Clay Head Only.
-- Burial: 480–481 Film and Clay beside the Reference; 482 Walker Before and After; 483 Lid Closed and Open; 484 Obstructed Test Camera.
-- Preview 03 — Unified Nine-Area World Walk. This is the last finished whole-walk preview, unchanged; it predates these stills.
+- Gallery: 487 Latest Lighting and Reference; 488 Latest Lighting Alone; 489–490 Earlier Lighting Comparisons; separate Look Pick. Picture 460 shows the installed gallery, not these lighting trials.
+- King 1: 491 Reference, Film and Clay; 492 Front; 493 Head; 494–495 Gold and Clay Head Comparisons; 496–497 Clay Front and Hands; 498 Gallery View; separate King Sheet.
+- Key room: 499–503 Fitted Film, Clay and Test Comparisons; 504–505 Slab at Rest and Partly Lowered; 506–507 Forced-Shut Door and Detail; separate Key Room Reference. The forced door is not normal gameplay.
+- Burial: 508 Full Trial at Walker Height; 509 Full Trial at the Obstructed Camera; separate Burial Chamber Reference. The lintel blocks both high views. Neither comparison isolates the installed dust change.
+- Preview 03 — Unified Nine-Area World Walk. This is the latest finished whole-walk preview, unchanged; it predates these stills.
 
 Phases remaining:
 
 | Phase | Work | What you receive |
 | --- | --- | --- |
 | 3 · Look sample | Refine the gallery, hands and scorpion stand-ins. | Two stills and two clips for your first visual review. |
-| 4 · Rooms and props | Refine the remaining rooms alongside Phase 3. | Each scene beside its reference. |
+| 4 · Rooms and props | Refine the remaining rooms alongside Phase 3. | Each scene shown beside its reference. |
 | 5 · Sound | Stopped unless you reopen it. | Samplers and a credit count if work resumes. |
 | 6 · Full walk | Assemble and check the whole walk. | Full preview and private working experience. |
 | 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus the review page and live experience. |
 
 Open items:
-- Bridge: widen visible stone from 1.12 to 1.60 metres without changing walkable width. The door samples show positions, not smooth motion.
-- King 7’s eyelids still look stacked. The installed hands need a film check; the scorpion needs a low view of its feet in motion.
-- Camp: break up the rock bands, weather the crate and revisit the small disc. A dedicated tomb entrance pass has started.
-- Ramp, pillar hall, treasury, mask and escape finish still need work. Completion time: UNKNOWN. Next status by 9:45 PM MT.
+- King 7: preserve the surviving originals and check prior deliveries. Any recreation will be labelled as such, not counted as an original recovered.
+- Burial: prove the walker can reach visible oil. The chamber and sarcophagus share textures, so changing one can alter both.
+- Gallery lighting, hands, scorpion foot contact, entrance, bridge motion and the key room’s full slab travel still need matched checks.
+- Camp, ramp, pillar hall, treasury, mask and escape still need polish. Completion time: UNKNOWN. Next status by 10:04 PM MT.
 
 Score: no scene has been judged, so there is no project score or lowest-scoring scene. No unit is marked clear, parked or Accepted by Brandon. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 22.59 used of 36; 13.41 left to your review point. About 2.9 earlier hours are ESTIMATED and excluded. The 36-hour mark is a review, not a deadline.
+Quality hours: MEASURED 22.89 used of 36; 13.11 left to your review point. About 2.9 earlier hours are ESTIMATED and excluded. The 36-hour mark is a review, not a deadline.
 
-Renders / ElevenLabs credits: no new whole-film preview or final render. MEASURED: 2,085 of 3,000 credits used; none spent this turn. Sound remains stopped.
+Renders / ElevenLabs credits: no new whole-walk preview or final render. MEASURED: 2,085 of 3,000 credits used; none spent this turn. Sound remains stopped.
 
-Links: [Gallery comparison and camera check](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/e4d96928) · [Shared build record (b564eb75)](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/b564eb75) · [Working experience — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review page — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Burial dust change and texture check](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/36cddee3) · [King 7 recovery inventory](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/7702998d) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/a291d579) · [Working experience — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review page — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
