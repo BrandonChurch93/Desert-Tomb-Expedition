@@ -1,0 +1,31 @@
+Scorpion R45 Measurement Method & Compact Numeric Baseline Results (R44 code 235c37616386d9175c1f0aa2f41bd4461d581c46)
+Date: 2026-12-06 UTC
+
+1. MEASUREMENT METHOD (reproducible via proof/scorpion-r46/measure_geometry.ts)
+- World solids: all 76 non-scorpion Area 7 solids from world/layout.json (walls, 18 pillars, 16 plinths, 16 kings, 16 torches) plus exact room bounds x in [-4.4, +4.4], z >= -104.5 (except burial doorway x in [-1.1, +1.1]).
+- Whole-body mesh test: every visible vertex of ScorpionRig (15,214 vertices) transformed to world space at each tick and tested for exact 3D interior penetration depth (mm) against every non-floor/ceiling solid.
+- Sampled landmarks test (reported separately from whole-body): 8 landmarks (body, clawL, clawR, stinger, foot_L0, foot_R0, foot_L3, foot_R3) tested for interior solid hits and camera raycast occlusion.
+- Camera regimes compared separately (analytic 3D raycast & frustum only — NO claim about visible pixels):
+  1) movingExpEye: tick-by-tick WalkSimulation walker from buildWholeTakeFallback() starting at right-pillar-7 trigger tick (29288, [2.6, -1.85, -94.85], yaw=0, moving to [0, -1.85, -96.0] at tick 29602 with residual yaw=+1.1544 rad).
+  2) fixedFightEyeResidualYaw: fixed [0, -1.85, -96.0], yaw=+1.1544 rad.
+  3) fixedFightEyeAisleYaw0: fixed [0, -1.85, -96.0], yaw=0.0 rad.
+  4) s09EndCam: fitted S09 end camera [0, -1.85, -88.5] -> [0, -2.25, -96.0], vfov=52.0 deg.
+
+2. COMPACT BASELINE RESULTS (r45_baseline_r44_code, emerge ticks 0..300)
+- Whole-body vs landmarks clipping:
+  - Whole-body mesh clip ticks: 202 / 301 (startPenVerts = 1,820 / 15,214 at rest t=0).
+  - 8 sampled landmarks clip ticks: 93 / 301.
+- Worst whole-body penetration by solid:
+  - Gallery end wall (z < -104.5): 1,164.7 mm (R3 tibia 1,164.7, R1/R2 tibias 1,047.0, R0 tibia 644.2, R0..R3 femurs 374.5..494.5 mm).
+  - Painted gilded pillar, left 9: 398.3 mm (L3 tibia).
+  - Plinth, left 8: 329.2 mm (L2 tibia 329.2, L1 tibia 312.3, L0 tibia 141.7 mm).
+  - Gallery end wall, part left of opening 1: 249.9 mm.
+- Camera raycast & frustum trace (first..last tick):
+  - movingExpEye: bodyClear 0..300 | all8Clear 202..300 | bodyInFrustum&Clear 0..192 (walker turns away at tick 193 with yaw=+1.1544 rad before all 8 landmarks clear Plinth left 8 at tick 202).
+  - fixedFightEyeResidualYaw: bodyClear 0..300 | all8Clear 202..300 | bodyInFrustum&Clear NONE (-1).
+  - fixedFightEyeAisleYaw0: bodyClear 0..300 | all8Clear 202..300 | bodyInFrustum&Clear 0..300.
+  - s09EndCam: bodyClear 0..300 | all8Clear 202..300 | bodyInFrustum&Clear 0..300.
+- Centerline retreat (back_away default -100.6 & R44 -101.6): 0 / 181 whole-body clip ticks, 0 mm penetration.
+- Expedition integration gaps (separate from creature geometry):
+  1) Residual expedition yaw (+1.1544 rad) at fight station [0, -1.85, -96.0] aims away from the scorpion.
+  2) src/scenes/blockout.ts:1326-1333 teleports bodyGroup.position to m.scorpionPosition without stepping scorpionRig.

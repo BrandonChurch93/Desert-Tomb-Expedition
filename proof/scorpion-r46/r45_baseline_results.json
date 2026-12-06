@@ -1,0 +1,433 @@
+{
+  "label": "r45_baseline_r44_code",
+  "method": {
+    "solidsSource": "world/layout.json Area 7 (76 non-scorpion solids: walls, 18 pillars, 16 plinths, 16 kings, 16 torches)",
+    "wholeBodyCheck": "Every visible mesh vertex of ScorpionRig transformed to world space tested for interior penetration depth (mm) against all non-floor/ceiling Area 7 solids and room bounds x in [-4.4, +4.4], z >= -104.5 (except burial doorway x in [-1.1, +1.1]).",
+    "landmarkCheck": "8 sampled landmarks (body, clawL, clawR, stinger, foot_L0, foot_R0, foot_L3, foot_R3) tested separately for interior solid hits and camera raycast occlusion.",
+    "camerasCompared": [
+      "movingExpEye: tick-by-tick WalkSimulation walker from buildWholeTakeFallback() starting at right-pillar-7 trigger tick",
+      "fixedFightEyeResidualYaw: fixed [0, -1.85, -96.0], yaw=+1.1544 rad (residual expedition arrival yaw)",
+      "fixedFightEyeAisleYaw0: fixed [0, -1.85, -96.0], yaw=0.0 rad (looking straight down aisle)",
+      "s09EndCam: fitted S09 end camera [0, -1.85, -88.5] -> [0, -2.25, -96.0], vfov=52.0 deg"
+    ],
+    "pixelClaim": "NONE — purely analytic 3D solid-geometry, raycast, and frustum measurements."
+  },
+  "expeditionTrigger": {
+    "firstPass": {
+      "emergedTick": 21153,
+      "fightStartTick": 21726,
+      "triggerPose": {
+        "tick": 21153,
+        "x": -2.6,
+        "eyeY": -1.85,
+        "z": -91.35,
+        "yaw": 0.9784,
+        "pitch": 0,
+        "stateId": "gallery_approaching"
+      }
+    },
+    "fallback": {
+      "emergedTick": 29288,
+      "fightStartTick": 29602,
+      "triggerPose": {
+        "tick": 29288,
+        "x": 2.6,
+        "eyeY": -1.85,
+        "z": -94.85,
+        "yaw": 0,
+        "pitch": 0,
+        "stateId": "gallery_approaching"
+      }
+    }
+  },
+  "emerge": {
+    "seqName": "emerge_to_fight",
+    "ticks": 301,
+    "wholeBodyClipTicks": 202,
+    "landmarkClipTicks": 93,
+    "wbMaxPenBySolid": {
+      "Gallery end wall, part left of opening 1": 249.9,
+      "Gallery end wall (z < -104.5)": 1164.7,
+      "Painted gilded pillar, left 9": 398.3,
+      "Plinth, left 8": 329.2
+    },
+    "wbMaxPenByPart": {
+      "scorpion_leg_R0_femur_mesh": {
+        "solid": "Gallery end wall (z < -104.5)",
+        "depthMm": 374.5
+      },
+      "scorpion_leg_R0_tibia_mesh": {
+        "solid": "Gallery end wall (z < -104.5)",
+        "depthMm": 644.2
+      },
+      "scorpion_leg_R1_femur_mesh": {
+        "solid": "Gallery end wall (z < -104.5)",
+        "depthMm": 449.8
+      },
+      "scorpion_leg_R1_tibia_mesh": {
+        "solid": "Gallery end wall (z < -104.5)",
+        "depthMm": 1047
+      },
+      "scorpion_leg_R2_femur_mesh": {
+        "solid": "Gallery end wall (z < -104.5)",
+        "depthMm": 453.8
+      },
+      "scorpion_leg_R2_tibia_mesh": {
+        "solid": "Gallery end wall (z < -104.5)",
+        "depthMm": 1047
+      },
+      "scorpion_leg_R3_femur_mesh": {
+        "solid": "Gallery end wall (z < -104.5)",
+        "depthMm": 494.5
+      },
+      "scorpion_leg_R3_tibia_mesh": {
+        "solid": "Gallery end wall (z < -104.5)",
+        "depthMm": 1164.7
+      },
+      "scorpion_leg_L3_tibia_mesh": {
+        "solid": "Painted gilded pillar, left 9",
+        "depthMm": 398.3
+      },
+      "scorpion_leg_L2_tibia_mesh": {
+        "solid": "Plinth, left 8",
+        "depthMm": 329.2
+      },
+      "scorpion_leg_L0_tibia_mesh": {
+        "solid": "Plinth, left 8",
+        "depthMm": 141.7
+      },
+      "scorpion_leg_L1_tibia_mesh": {
+        "solid": "Plinth, left 8",
+        "depthMm": 312.3
+      }
+    },
+    "kneeBoundsDeg": {
+      "L0": [
+        66.9,
+        85.5
+      ],
+      "L1": [
+        74,
+        91.4
+      ],
+      "L2": [
+        82.5,
+        94.3
+      ],
+      "L3": [
+        97.3,
+        114.5
+      ],
+      "R0": [
+        74.9,
+        95.6
+      ],
+      "R1": [
+        85.9,
+        98.2
+      ],
+      "R2": [
+        85,
+        94.1
+      ],
+      "R3": [
+        90.5,
+        112.9
+      ]
+    },
+    "camStats": {
+      "movingExpEye": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 300,
+        "firstAll8Clear": 202,
+        "lastAll8Clear": 300,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 192
+      },
+      "fixedFightEyeResidualYaw": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 300,
+        "firstAll8Clear": 202,
+        "lastAll8Clear": 300,
+        "firstInFrustBody": -1,
+        "lastInFrustBody": -1
+      },
+      "fixedFightEyeAisleYaw0": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 300,
+        "firstAll8Clear": 202,
+        "lastAll8Clear": 300,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 300
+      },
+      "s09EndCam": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 300,
+        "firstAll8Clear": 202,
+        "lastAll8Clear": 300,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 300
+      }
+    },
+    "startBbox": {
+      "min": [
+        -3.799,
+        -3.505,
+        -105.586
+      ],
+      "max": [
+        0.848,
+        -0.513,
+        -101.214
+      ]
+    },
+    "endBbox": {
+      "min": [
+        -2.283,
+        -3.505,
+        -100.328
+      ],
+      "max": [
+        2.366,
+        -0.567,
+        -96.06
+      ]
+    },
+    "startBody": [
+      -2.3,
+      -2.88,
+      -103.4
+    ],
+    "endBody": [
+      -0.005,
+      -2.884,
+      -98.809
+    ],
+    "startPenVerts": 1820,
+    "totalVerts": 15214
+  },
+  "retreatDefault": {
+    "seqName": "back_away_default",
+    "ticks": 181,
+    "wholeBodyClipTicks": 0,
+    "landmarkClipTicks": 0,
+    "wbMaxPenBySolid": {},
+    "wbMaxPenByPart": {},
+    "kneeBoundsDeg": {
+      "L0": [
+        80.1,
+        95.2
+      ],
+      "L1": [
+        88.5,
+        96.5
+      ],
+      "L2": [
+        86.4,
+        91.2
+      ],
+      "L3": [
+        91.2,
+        100.8
+      ],
+      "R0": [
+        83.7,
+        99.7
+      ],
+      "R1": [
+        88.6,
+        97.9
+      ],
+      "R2": [
+        86.4,
+        91.5
+      ],
+      "R3": [
+        90.9,
+        101
+      ]
+    },
+    "camStats": {
+      "movingExpEye": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 180
+      },
+      "fixedFightEyeResidualYaw": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": -1,
+        "lastInFrustBody": -1
+      },
+      "fixedFightEyeAisleYaw0": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 180
+      },
+      "s09EndCam": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 180
+      }
+    },
+    "startBbox": {
+      "min": [
+        -2.283,
+        -3.505,
+        -100.328
+      ],
+      "max": [
+        2.366,
+        -0.567,
+        -96.06
+      ]
+    },
+    "endBbox": {
+      "min": [
+        -2.446,
+        -3.505,
+        -102.215
+      ],
+      "max": [
+        2.464,
+        -0.627,
+        -98.248
+      ]
+    },
+    "startBody": [
+      -0.005,
+      -2.884,
+      -98.809
+    ],
+    "endBody": [
+      -0.005,
+      -2.866,
+      -100.599
+    ],
+    "startPenVerts": 0,
+    "totalVerts": 15214
+  },
+  "retreatR44": {
+    "seqName": "back_away_r44_-101.6",
+    "ticks": 181,
+    "wholeBodyClipTicks": 0,
+    "landmarkClipTicks": 0,
+    "wbMaxPenBySolid": {},
+    "wbMaxPenByPart": {},
+    "kneeBoundsDeg": {
+      "L0": [
+        80.1,
+        95.4
+      ],
+      "L1": [
+        88.5,
+        96.7
+      ],
+      "L2": [
+        86.4,
+        91.3
+      ],
+      "L3": [
+        91.2,
+        100.5
+      ],
+      "R0": [
+        83.7,
+        99.6
+      ],
+      "R1": [
+        88.6,
+        97.8
+      ],
+      "R2": [
+        86.4,
+        91.4
+      ],
+      "R3": [
+        90.8,
+        100.6
+      ]
+    },
+    "camStats": {
+      "movingExpEye": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 180
+      },
+      "fixedFightEyeResidualYaw": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": -1,
+        "lastInFrustBody": -1
+      },
+      "fixedFightEyeAisleYaw0": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 180
+      },
+      "s09EndCam": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 180
+      }
+    },
+    "startBbox": {
+      "min": [
+        -2.283,
+        -3.505,
+        -100.328
+      ],
+      "max": [
+        2.366,
+        -0.567,
+        -96.06
+      ]
+    },
+    "endBbox": {
+      "min": [
+        -2.441,
+        -3.505,
+        -103.207
+      ],
+      "max": [
+        2.469,
+        -0.626,
+        -99.24
+      ]
+    },
+    "startBody": [
+      -0.005,
+      -2.884,
+      -98.809
+    ],
+    "endBody": [
+      0,
+      -2.866,
+      -101.59
+    ],
+    "startPenVerts": 0,
+    "totalVerts": 15214
+  }
+}
