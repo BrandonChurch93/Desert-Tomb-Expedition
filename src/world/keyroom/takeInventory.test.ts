@@ -20,8 +20,10 @@
 // main hand ... the torch may be carried, but the fires already lit light the way"): no cue of the escape
 // requires the torch to be taken back. `kit/04-LOOK.md`, 3. The light: "One flame, carried in the hand or set
 // in an iron holder, and it lights from where it is."
+//
+// The engine's own side (`Engine.frame()`) is held by behaviour in `takeFrameHandler.test.ts` (Round 29): the real
+// handler run in node with nothing drawn. The Round 28 test that matched the handler's source text is gone.
 
-import { readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { BlockoutScene } from '../../scenes/blockout';
@@ -230,26 +232,5 @@ describe('the recorded film walk reproduces the recorded torch and holder invent
     expect(filmReturn.z).toBeCloseTo(keyReturn.z, 6);
     expect(filmReturn.tools).toEqual(keyReturn.tools);
     for (const s of filmEscape) expect(toolsInAHand(s.tools)).toEqual(['mask:main_hand']);
-  });
-
-  it('Engine.frame() writes the snapshot\'s tools; only a deliberate hands mount still puts the torch in a hand', () => {
-    const source = readFileSync('src/core/engine.ts', 'utf8');
-    const from = source.indexOf('  frame(index: number)');
-    const to = source.indexOf('  still(view: string)');
-    expect(from).toBeGreaterThan(0);
-    expect(to).toBeGreaterThan(from);
-    const frameBody = source.slice(from, to);
-    const apply = frameBody.indexOf('applyTakeSnapshotTools(this.walkSim.state.tools, snap);');
-    expect(apply).toBeGreaterThan(0);
-    // the inspection's block: directly after the record is written, and under the mount's own flag
-    const mount = /\n      if \(this\.mountedToolsInHands\) \{\n[\s\S]*?\n      \}\n/.exec(frameBody);
-    expect(mount).not.toBeNull();
-    expect(mount!.index).toBeGreaterThan(apply);
-    expect(mount![0]).toContain("tools.inventory.torch.location = 'other_hand';");
-    // outside that block no line of frame() sets a tool's place, its flame or the torch's holder
-    const rest = frameBody.replace(mount![0], '\n');
-    expect(rest).not.toMatch(/\.location\s*=[^=]/);
-    expect(rest).not.toMatch(/\.lit\s*=[^=]/);
-    expect(rest).not.toMatch(/torchHolderId\s*=[^=]/);
   });
 });
