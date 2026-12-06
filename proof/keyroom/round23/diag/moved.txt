@@ -1,0 +1,17 @@
+treatment tip on main 0c0f506d against the same merged onto main de24d5d3
+   ret_far: pixels differing by over 2 levels 0.055 %, by over 12 levels 0.004 %, largest difference 90
+   ret_mid: pixels differing by over 2 levels 0.073 %, by over 12 levels 0.003 %, largest difference 99
+   ret_near: pixels differing by over 2 levels 0.097 %, by over 12 levels 0.004 %, largest difference 79
+   walker path, ticks 151 and 151, equal: True
+main 0c0f506d against main de24d5d3
+   ret_far: pixels differing by over 2 levels 0.075 %, by over 12 levels 0.004 %, largest difference 93
+   ret_mid: pixels differing by over 2 levels 0.087 %, by over 12 levels 0.003 %, largest difference 102
+   ret_near: pixels differing by over 2 levels 0.111 %, by over 12 levels 0.004 %, largest difference 82
+   walker path, ticks 151 and 151, equal: True
+where the differing pixels (over 2 levels) lie, of 1360x765:
+   r23v r23w ret_far 568 pixels, x 627 to 747 , y 236 to 328
+   r23v r23w ret_mid 763 pixels, x 625 to 749 , y 229 to 332
+   r23v r23w ret_near 1010 pixels, x 620 to 751 , y 221 to 333
+   r23m r23n ret_far 783 pixels, x 627 to 747 , y 230 to 331
+   r23m r23n ret_mid 902 pixels, x 624 to 749 , y 222 to 334
+   r23m r23n ret_near 1159 pixels, x 620 to 751 , y 212 to 334

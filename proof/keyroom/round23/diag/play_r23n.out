@@ -1,0 +1,42 @@
+free disk: 0.2 GB; work.freeDiskGb asks 10 GB -- SHORT
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+start tick 0 area 1 code 26f1f36b754e024278f3cbe176941f66e1ca9cf108f8d1f90e7291c447da7c54
+POSE rest tick 15631 area 5 walker 0.000, -3.500, -66.000 keyTaken false trap false jammed false lockedOpen false doorProgress 0.0000 ceilingDrop 0.0000 torches true,true
+key taken at tick 15693
+POSE half tick 15723 area 6 walker -0.500, -3.500, -67.200 keyTaken true trap true jammed false lockedOpen false doorProgress 0.5167 ceilingDrop 0.0194 torches true,true
+POSE shut tick 15752 area 6 walker -0.500, -3.500, -67.200 keyTaken true trap true jammed false lockedOpen false doorProgress 1.0000 ceilingDrop 0.0375 torches true,true
+POSE togear tick 15923 area 6 walker -1.213, -3.500, -68.015 keyTaken true trap true jammed false lockedOpen false doorProgress 1.0000 ceilingDrop 0.1444 torches true,true
+jam at tick 15973, 280 ticks after the key
+POSE jam0 tick 15973 area 6 walker -1.900, -3.500, -68.800 keyTaken true trap false jammed true lockedOpen true doorProgress 0.9944 ceilingDrop 0.1750 torches true,true
+POSE reopen tick 16060 area 6 walker -1.900, -3.500, -68.800 keyTaken true trap false jammed true lockedOpen true doorProgress 0.5111 ceilingDrop 0.1750 torches true,true
+POSE flip tick 16090 area 6 walker -1.900, -3.500, -68.800 keyTaken true trap false jammed true lockedOpen true doorProgress 0.3444 ceilingDrop 0.1750 torches true,true
+POSE open tick 16153 area 6 walker -1.900, -3.500, -68.800 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+POSE leave tick 16308 area 6 walker -1.188, -3.500, -69.062 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+POSE atdoor tick 16340 area 6 walker -0.538, -3.500, -69.302 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+POSE thru tick 16552 area 6 walker 0.000, -3.500, -69.608 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+WALKER {"x":-0.069015375683664,"y":-3.5,"z":-75.98133255925117,"yaw":-3.1300547040723345,"pitch":-0.1,"eyeY":-1.85,"moving":true,"running":true,"speedScale":1,"movingTowardExit":true}
+POSE ret_far tick 21963 area 9 walker -0.035, -3.500, -72.992 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  WALKER {"x":-0.034517672052004664,"y":-3.5,"z":-72.99153157784063,"yaw":-3.1300547040723345,"pitch":-0.1,"eyeY":-1.85,"moving":true,"running":true,"speedScale":1,"movingTowardExit":true}
+  hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r23n_ret_far_walkhand.png 1360x765 preview samples 4 60.6 s sha256 bf4f713d5b4771bb87f0a746862565dd4e29958b8efff01aac27b41a1b385644
+POSE ret_mid tick 21986 area 9 walker -0.023, -3.500, -71.995 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  WALKER {"x":-0.023018437508118474,"y":-3.5,"z":-71.99493125070379,"yaw":-3.130054704072335,"pitch":-0.1,"eyeY":-1.85,"moving":true,"running":true,"speedScale":1,"movingTowardExit":true}
+  hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r23n_ret_mid_walkhand.png 1360x765 preview samples 4 20.1 s sha256 7fc19442f9cfa98bcfe85199f6f2453858b3ab449ed13587564d791a7bceed85
+POSE ret_near tick 22007 area 9 walker -0.013, -3.500, -71.085 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  WALKER {"x":-0.012519136402831288,"y":-3.5,"z":-71.08499182157884,"yaw":-3.130054704072335,"pitch":-0.1,"eyeY":-1.85,"moving":true,"running":true,"speedScale":1,"movingTowardExit":true}
+  hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r23n_ret_near_walkhand.png 1360x765 preview samples 4 20.3 s sha256 309c404f25cc89167f80fec203dd42711fdbb496f3806cdf1d3586dec92da224
+events tail: [{"tick":15692,"type":"state","detail":"keyroom_trap_active (area 6: keyroom)"},{"tick":19182,"type":"state","detail":"gallery_scorpion_defeated (area 7: gallery)"},{"tick":19621,"type":"state","detail":"burial_lit (area 8: burial)"},{"tick":20246,"type":"state","detail":"burial_unlocked (area 8: burial)"},{"tick":20593,"type":"state","detail":"burial_lid_open (area 8: burial)"},{"tick":20995,"type":"state","detail":"escape_burial_start (area 9: escape)"}]
+exit 0 06:13:52
