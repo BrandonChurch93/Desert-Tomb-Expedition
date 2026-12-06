@@ -484,7 +484,7 @@ export class Engine {
       ? this.readingTestMessages
       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
-    this.syncDesktopHeldTorch();
+    this.syncDesktopHeldTools();
     this.blockout.syncTools(s.tools);
     if (!this.readingTestView) {
       const outside = s.walker.z > 0;
@@ -1205,10 +1205,10 @@ export class Engine {
   }
 
   /**
-   * Minimal desktop live inventory-to-draw wiring for the held torch only.
-   * Right-hand tool mounting (prybar/brush) remains separate scope.
+   * Minimal desktop live inventory-to-draw wiring for held torch (left/other)
+   * and held pry bar (right/main). Other main-hand tools remain separate scope.
    */
-  private syncDesktopHeldTorch(): void {
+  private syncDesktopHeldTools(): void {
     if (
       !this.blockout ||
       !this.walkSim ||
@@ -1223,9 +1223,11 @@ export class Engine {
     }
     const inv = this.walkSim.state.tools.inventory;
     const torchHeld = inv.torch.location === 'other_hand' || inv.torch.location === 'main_hand';
-    const { handsPair, torchAsset } = this.blockout;
+    const prybarHeld = inv.prybar.location === 'main_hand' || inv.prybar.location === 'other_hand';
+    const { handsPair, torchAsset, toolMeshes, toolsGroup } = this.blockout;
+    const prybarRoot = toolMeshes.get('prybar') ?? null;
 
-    if (!torchHeld) {
+    if (!torchHeld && !prybarHeld) {
       if (this.mountedToolsInHands) {
         this.unmountToolsFromHands();
       }
@@ -1233,22 +1235,62 @@ export class Engine {
       return;
     }
 
-    const targetMount =
-      inv.torch.location === 'main_hand'
-        ? handsPair.right.toolMount
-        : handsPair.left.toolMount;
-    if (torchAsset.root.parent !== targetMount) {
-      targetMount.add(torchAsset.root);
-      torchAsset.root.position.set(0, -0.02, 0);
-      torchAsset.root.rotation.set(-0.2, 0, 0.08);
+    let leftHasTool = false;
+    let rightHasTool = false;
+
+    if (torchHeld) {
+      const torchInRight = inv.torch.location === 'main_hand';
+      const targetMount = torchInRight ? handsPair.right.toolMount : handsPair.left.toolMount;
+      if (torchAsset.root.parent !== targetMount) {
+        targetMount.add(torchAsset.root);
+        torchAsset.root.position.set(0, -0.02, 0);
+        torchAsset.root.rotation.set(-0.2, 0, 0.08);
+      }
+      if (torchInRight) {
+        handsPair.right.setGrip('torch');
+        rightHasTool = true;
+      } else {
+        handsPair.left.setGrip('torch');
+        leftHasTool = true;
+      }
+    } else if (
+      torchAsset.root.parent === handsPair.left.toolMount ||
+      torchAsset.root.parent === handsPair.right.toolMount
+    ) {
+      toolsGroup.add(torchAsset.root);
+      torchAsset.root.rotation.set(0, 0, 0);
     }
-    handsPair.left.setGrip(inv.torch.location === 'other_hand' ? 'torch' : 'relaxed');
-    handsPair.right.setGrip(inv.torch.location === 'main_hand' ? 'torch' : 'relaxed');
-    handsPair.left.root.visible = inv.torch.location === 'other_hand';
-    handsPair.right.root.visible = inv.torch.location === 'main_hand';
+
+    if (prybarHeld && prybarRoot) {
+      const prybarInLeft = inv.prybar.location === 'other_hand';
+      const targetMount = prybarInLeft ? handsPair.left.toolMount : handsPair.right.toolMount;
+      if (prybarRoot.parent !== targetMount) {
+        targetMount.add(prybarRoot);
+        prybarRoot.position.set(0, 0, 0);
+        prybarRoot.rotation.set(-0.24, -0.35, -0.1, 'XYZ');
+      }
+      if (prybarInLeft) {
+        handsPair.left.setGrip('prybar');
+        leftHasTool = true;
+      } else {
+        handsPair.right.setGrip('prybar');
+        rightHasTool = true;
+      }
+    } else if (
+      prybarRoot &&
+      (prybarRoot.parent === handsPair.right.toolMount || prybarRoot.parent === handsPair.left.toolMount)
+    ) {
+      toolsGroup.add(prybarRoot);
+      prybarRoot.rotation.set(0, 0, 0);
+    }
+
+    if (!leftHasTool) handsPair.left.setGrip('relaxed');
+    if (!rightHasTool) handsPair.right.setGrip('relaxed');
+    handsPair.left.root.visible = leftHasTool;
+    handsPair.right.root.visible = rightHasTool;
     handsPair.root.visible = true;
     this.mountedToolsInHands = true;
-    this.carriedTorchActive = inv.torch.lit;
+    this.carriedTorchActive = torchHeld && inv.torch.lit;
     this.applyHandsMotionPose(this.walkSim.state.tick / this.config.clock.tickHz);
   }
 
