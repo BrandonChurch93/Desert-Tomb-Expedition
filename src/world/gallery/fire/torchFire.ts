@@ -157,8 +157,8 @@ const FLAME_FRAG = /* glsl */ `
     // round 33A (the lead: a white-yellow heart with licking tongues; ours flat yellow shapes): the heart is pale only
     // low in the flame and where a tongue is seen through its middle; up a tongue and towards its rim the body is a
     // deep orange, so each tongue shows its own form
-    float heart = smoothstep(0.5, 0.95, ndv) * (1.0 - smoothstep(0.18, 0.62, vH + (0.5 - wisp) * 0.2));
-    col = mix(col * mix(vec3(1.0, 0.7, 0.46), vec3(1.0), heart), vec3(1.0, 0.95, 0.7) * (1.25 * uIntensityScale), 0.55 * heart);
+    float heart = smoothstep(0.5, 0.95, ndv) * (1.0 - smoothstep(0.1, 0.42, vH + (0.5 - wisp) * 0.2));
+    col = mix(col * mix(vec3(0.95, 0.68, 0.3), vec3(1.0), heart), vec3(1.0, 0.97, 0.72) * (1.25 * uIntensityScale), 0.7 * heart);
     // the rim of every tongue burns orange and amber; only the heart of the flame is pale
     col = mix(vec3(1.0, 0.36, 0.04) * (0.6 + 0.45 * wisp), col, smoothstep(0.22, 0.85, ndv));
 
@@ -433,53 +433,53 @@ export function createGalleryTorchFires(
       height: 1.02,
       wobble: 0.115,
       base: 0xffc840,
-      mid: 0xff8420,
+      mid: 0xff9828,
       tip: 0xe04a0c,
       opacity: 3.0,
       offset: [-0.035, 0, 0.012] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.55,
+      intensityScale: 1.8,
     },
     {
       geo: midGeo,
       height: 0.94,
       wobble: 0.095,
       base: 0xffca42,
-      mid: 0xff8622,
+      mid: 0xff9a2a,
       tip: 0xe04c0e,
       opacity: 3.0,
       offset: [0.048, 0.016, -0.02] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.6,
+      intensityScale: 1.85,
     },
     {
       geo: lickGeo,
       height: 1.08,
       wobble: 0.135,
       base: 0xffc03a,
-      mid: 0xff801e,
+      mid: 0xff9626,
       tip: 0xdc480a,
       opacity: 2.8,
       offset: [-0.06, 0.02, -0.03] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.35,
+      intensityScale: 1.55,
     },
     {
       geo: lick2Geo,
       height: 0.98,
       wobble: 0.128,
       base: 0xffbe38,
-      mid: 0xff7e1c,
+      mid: 0xff9424,
       tip: 0xda4608,
       opacity: 2.8,
       offset: [0.06, 0.01, 0.03] as const,
       blending: THREE.CustomBlending,
-      intensityScale: 1.45,
+      intensityScale: 1.65,
     },
     {
       geo: coreGeo,
       // round 31A: the heart is measured over its own height, so its tip is torn and cut as the tongues' are
-      height: 0.78,
+      height: 0.55,
       wobble: 0.052,
       // round 31A: a white heart low in the bowl
       // round 33A: wider, lower, whiter
@@ -788,7 +788,7 @@ export function createGalleryTorchFires(
       // bowl's rim: LOOK 0.92 of the holder, ours 0.58; body first, then height)
       // round 32A (the lead: small, pale and yellow; LOOK's are larger and orange round a bright heart)
       // round 33A: 0.82 -> 1.0, the tongues drawn to points (LOOK's flame 0.92 of its holder's height, ours 0.44)
-      const heightScale = st.stretchY * 1.0;
+      const heightScale = st.stretchY * 1.3;
 
       for (let li = 0; li < node.flameMats.length; li++) {
         const m = node.flameMats[li];

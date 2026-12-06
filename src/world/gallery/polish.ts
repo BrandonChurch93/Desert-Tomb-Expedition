@@ -116,7 +116,7 @@ export const GALLERY_POLISH = {
    *  share of the shaft's own colour: it keeps firelight on the far shafts, where the lamps' own reach thins. */
   pillarWashGain: 3.2,
   /** Round 33A: the fires' light on a pillar's upper painted bands and flaring top, as a share of the paint's own colour. */
-  capitalFireGain: 2.3,
+  capitalFireGain: 0.8,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
   king2ClampRadiusM: 1.25,
@@ -987,7 +987,7 @@ export function applyGalleryUpperShade(
       outgoingLight *= mix( 1.0, 0.75, smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * guEntr * smoothstep( -0.6, 0.9, vGalleryUp.y ) );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '( 1.9 + 0.1 * guEntr + 0.8 ) * ( vGalleryUp.x < 0.0 ? 2.55 : 3.0 )' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '( 1.9 + 0.1 * guEntr + 0.8 ) * ( vGalleryUp.x < 0.0 ? 0.62 : 0.56 )' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
       // round 28A (the lead: LOOK has cool navy in the shadows and on the walls): a side wall out of its own fires'
       // light keeps what the hall throws back, a cool grey-blue; abreast of a fire it keeps the fire's colour
       ${soffit ? '' : `{
@@ -1154,11 +1154,19 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       // round 32A: the fire's own light does not reach round the shaft as LOOK's bright side does (its aisle-side 40 percent
       // stands at L* 72 to 98 at the fire's height, ours 28 to 56 beside a narrow peak): a deep gold skirt beside the
       // streak, strongest at the fire's height, and a dim rim on the wall side (LOOK's 26 to 32 there)
-      outgoingLight += diffuseColor.rgb * ( ( vec3( 1.0, 0.52, 0.14 ) * 0.42 * exp( - pow( - gpsN.x * gpsSide + 0.3, 2.0 ) / 0.12 ) + vec3( 1.0, 0.3, 0.035 ) * 3.3 * exp( - gpsStreakD / 0.2 ) * exp( - pow( vGalleryUp.y, 2.0 ) / 0.9 ) ) * gpsOwnK * smoothstep( 0.9, 0.5, vGalleryUp.y ) * smoothstep( -2.1, -1.9, vGalleryUp.y ) );
+      outgoingLight += diffuseColor.rgb * ( ( vec3( 1.0, 0.52, 0.14 ) * 0.42 * exp( - pow( - gpsN.x * gpsSide + 0.3, 2.0 ) / 0.12 ) + vec3( 1.0, 0.3, 0.035 ) * 3.6 * exp( - gpsStreakD / 0.17 ) * exp( - pow( vGalleryUp.y + 0.45, 2.0 ) / 0.8 ) ) * gpsOwnK * smoothstep( 0.9, 0.5, vGalleryUp.y ) * smoothstep( -2.1, -1.9, vGalleryUp.y ) );
       // the heart of the streak is hot by the flame and cools up and down the shaft
-      outgoingLight *= 1.0 + 0.5 * gpsCore * exp( - pow( vGalleryUp.y + 0.75, 2.0 ) / ( vGalleryUp.y > -0.75 ? 0.9 : 0.2 ) ) * gpsOwnK;
+      outgoingLight *= 1.0 + 0.8 * gpsCore * exp( - pow( vGalleryUp.y + 0.75, 2.0 ) / ( vGalleryUp.y > -0.75 ? 0.9 : 0.2 ) ) * gpsOwnK;
       // (the dark of the round is LOOK's olive gold, not a deeper orange)
       outgoingLight = mix( outgoingLight, dot( outgoingLight, vec3( 0.3, 0.6, 0.1 ) ) * vec3( 1.4, 0.88, 0.34 ), 0.4 * ( 1.0 - gpsStreak ) * gpsOwnK );
+      // round 33A (the lead: the hall reads as evenly lit; LOOK has hot bright patches on the pillars beside each fire
+      // and deep shade between and above them): on a shaft whose own fire burns the light stands at the fire's height
+      // and falls off up the shaft, less down it (LOOK's foot to fire 42.1, ours 40.9)
+      {
+        float gpsFy = vGalleryUp.y + 0.6;
+        float gpsFb = mix( 0.85, 0.6, step( 0.0, gpsFy ) );
+        outgoingLight *= mix( 1.0, gpsFb + ( 1.2 - gpsFb ) * exp( - gpsFy * gpsFy / 0.5 ), gpsOwnK );
+      }
       // round 33A (the lead: capitals and upper shafts near black, where LOOK's flaring tops are lit from the fires
       // below and show their painted colours; the floor's builder: the streak and the wash end between 0.7 and 1.25 m,
       // where the upper painted band begins, which is so: gpsShaft above). The fires that burn light the upper bands
@@ -1264,7 +1272,7 @@ export function applyGalleryKingClamp(material: THREE.MeshStandardMaterial): voi
       // aisle half. So by place too: across a king's breadth the light falls from its aisle edge to its wall edge.)
       float gkAisle = - gkNw.x * sign( vGalleryK2.x );
       float gkWall = smoothstep( -0.3, 0.3, abs( vGalleryK2.x ) - 3.8 );
-      outgoingLight *= mix( 1.0, mix( 0.8, 1.08, smoothstep( -0.45, 0.5, gkAisle ) ) * mix( 1.2, 0.45, gkWall ), smoothstep( 0.04, 0.3, gkReach ) );
+      outgoingLight *= mix( 1.0, mix( 0.75, 1.1, smoothstep( -0.45, 0.5, gkAisle ) ) * mix( 1.3, 0.3, gkWall ), smoothstep( 0.04, 0.3, gkReach ) );
     }`,
     { uBounce: { value: 0 }, uKingFire: KING_FIRES },
     'uniform vec3 uKingFire[ 16 ];',
@@ -1484,14 +1492,14 @@ const WEB_FRAG = /* glsl */ `
         float h = gHash( vec2( fj * 7.0 + 1.0, s5 ) );
         float vj = 0.06 + 0.22 * fj + 0.1 * h + ( 0.08 + 0.3 * h ) * sag + 0.008 * sin( u * 23.0 + h * 30.0 );
         float d = abs( v - vj ) / pv;
-        float broken = smoothstep( 0.2, 0.36, gNoise( vec2( u * 4.0 + h * 50.0, fj * 3.0 + s5 ) ) );
-        a += 0.8 * exp( - d * d * 0.55 ) * broken * ( 0.55 + 0.45 * h );
+        float broken = smoothstep( 0.08, 0.22, gNoise( vec2( u * 2.5 + h * 50.0, fj * 3.0 + s5 ) ) );
+        a += 0.5 * exp( - d * d * 0.3 ) * broken * ( 0.55 + 0.45 * h );
       }
       float cell = floor( u * 40.0 );
-      float gate = step( 0.8, gHash( vec2( cell, s5 + 3.0 ) ) );
+      float gate = step( 0.9, gHash( vec2( cell, s5 + 3.0 ) ) );
       float top5 = 0.06 + 0.1 * gHash( vec2( 1.0, s5 ) ) + ( 0.08 + 0.3 * gHash( vec2( 1.0, s5 ) ) ) * sag;
       float low5 = top5 + 0.1 + 0.35 * gHash( vec2( cell, s5 + 5.0 ) );
-      a += gate * gThread( ( u + 0.006 * sin( v * 29.0 + cell * 1.7 ) ) * 40.0, 1.0 ) * step( top5, v ) * ( 1.0 - smoothstep( low5 - 0.1, low5, v ) ) * 0.4;
+      a += gate * gThread( ( u + 0.006 * sin( v * 29.0 + cell * 1.7 ) ) * 40.0, 1.0 ) * step( top5, v ) * ( 1.0 - smoothstep( low5 - 0.1, low5, v ) ) * 0.22;
       a *= smoothstep( 0.0, 0.04, u ) * smoothstep( 1.0, 0.96, u );
     } else if ( vKind > 3.5 ) {
       a = gFestoon( vUv.x, 1.0 - vUv.y, seed );
@@ -1649,12 +1657,14 @@ export function createGalleryAir(seed: number): GalleryAirRig {
       uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
       kind.push(k5, k5, k5, k5, k5, k5);
       sheets++;
-      // the small web: its corner at the next capital's flare, its far edge a pace towards the entrance
-      const pz = pillarZ[b + 1];
-      pos.push(side * 3.8, 1.55 + 0.1 * h, pz + 0.72, side * 3.8, 1.97, pz + 1.75 + 0.2 * h, side * 3.8, 1.02 + 0.1 * h, pz + 1.6);
-      uv.push(0, 0.5, 1, 0, 1, 1);
-      kind.push(1, 1, 1);
-      sheets++;
+      if (b === 1) {
+        // the small web: its corner at the next capital's flare, its far edge a pace towards the entrance
+        const pz = pillarZ[b + 1];
+        pos.push(side * 3.8, 1.55 + 0.1 * h, pz + 0.72, side * 3.8, 1.97, pz + 1.75 + 0.2 * h, side * 3.8, 1.02 + 0.1 * h, pz + 1.6);
+        uv.push(0, 0.5, 1, 0, 1, 1);
+        kind.push(1, 1, 1);
+        sheets++;
+      }
     }
     // round 22A: a torn sheet from the Bay 1 king's side (the side away from the entrance) down to its plinth and
     // on to the shaft of the column behind. It hangs behind and beside the king, never across one

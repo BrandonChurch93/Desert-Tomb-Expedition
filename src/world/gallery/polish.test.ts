@@ -118,7 +118,7 @@ describe('gallery light and air polish (in work)', () => {
     for (const name of ['gallery_floor_mist_0', 'gallery_floor_billow_0', 'gallery_floor_bank_0', 'gallery_sand_mound_dust']) {
       expect(air.group.getObjectByName(name)).toBeUndefined();
     }
-    expect(air.webSheets).toBe(18); // a side: 2 festoons from capital to capital in the row's plane (round 24A: none in Bay 1), 4 sheets from capital to shaft, 2 fans, 1 sheet from the Bay 1 king to its plinth
+    expect(air.webSheets).toBe(24); // (round 33A: and to a side 2 spans of single threads between capitals and 1 small web at a capital) a side: 2 festoons from capital to capital in the row's plane (round 24A: none in Bay 1), 4 sheets from capital to shaft, 2 fans, 1 sheet from the Bay 1 king to its plinth
     const webs = air.group.getObjectByName('gallery_cobweb_drapes') as THREE.Mesh;
     expect(webs.visible).toBe(false);
     air.update(0, 1);
