@@ -1,0 +1,42 @@
+# foot6.py <scan json> : canyon round 6. The loose rocks of Area 2 as drawn (mesh front_loose_rocks, its highest surface
+# on a net 0.04 m apart, read from the page's scene) against the boxes the walker really collides with (world/layout.json,
+# Area 2 solids of kind rock named "Loose rock ..."; src/scenes/colliders.ts: an upright box stops the walker's round body,
+# radius 0.2 m, if the box reaches into the band from 0.15 m above the walker's feet to 1.65 m above them).
+# Nothing is drawn. All lengths in metres.
+import sys, json, numpy as np
+from scipy import ndimage as ndi
+S=json.load(open(sys.argv[1])); T=S['tops']; nx,nz,cell,box=T['nx'],T['nz'],T['cell'],T['box']
+L=json.load(open('world/layout.json')); A=[a for a in L['areas'] if any('Loose rock' in s['name'] for s in a['solids'])][0]
+rocks=[s for s in A['solids'] if 'Loose rock' in s['name']]
+FLOOR=-1.2; R=0.2; BAND=FLOOR+0.15
+m=[s for s in T['smalls'] if s['name']=='front_loose_rocks']
+assert len(m)==1; top=np.array(m[0]['map'],dtype=float).reshape(nz,nx)/1000.0; drawn=top>-30
+ground=np.array(T['ground'],dtype=float).reshape(nz,nx)/1000.0
+xs=box[0]+np.arange(nx)*cell; zs=box[2]+np.arange(nz)*cell; X,Z=np.meshgrid(xs,zs)
+lab,n=ndi.label(drawn)
+print('# build %s, tier %s, mesh front_loose_rocks: %d triangles, box x %.3f..%.3f, y %.3f..%.3f, z %.3f..%.3f; %d separate drawn pieces on the net'%(S['build'],S['tier'],m[0]['tris'],*m[0]['box'],n))
+print('# ground drawn under the rocks (highest other surface under y -0.2): %.3f to %.3f where the rocks stand'%(np.nanmin(np.where(drawn&(ground>-30),ground,np.nan)),np.nanmax(np.where(drawn&(ground>-30),ground,np.nan))))
+print('rock | box x | box z | box top above floor | stops the walker | drawn x | drawn z | drawn top above floor | drawn above the band | centre off (x, z) | box area | drawn area | both | box with nothing drawn | drawn outside box | drawn outside box, in the band | furthest drawn point outside box | furthest box point from anything drawn')
+out=[]
+for s in rocks:
+    c=s['centre']; sz=s['size']; assert s.get('turn_y_deg',0)==0
+    bx0,bx1,bz0,bz1=c[0]-sz[0]/2,c[0]+sz[0]/2,c[2]-sz[2]/2,c[2]+sz[2]/2; btop=c[1]+sz[1]/2
+    inbox=(X>=bx0)&(X<=bx1)&(Z>=bz0)&(Z<=bz1)
+    # the drawn piece: the label that covers most of the box, else the nearest
+    ls=lab[inbox]; ls=ls[ls>0]
+    if len(ls): k=np.bincount(ls).argmax()
+    else:
+        d=np.where(drawn,np.hypot(X-c[0],Z-c[2]),1e9); k=lab[np.unravel_index(d.argmin(),d.shape)]
+    piece=lab==k; px=X[piece]; pz=Z[piece]; ptop=top[piece].max()
+    a=cell*cell; both=(piece&inbox).sum()*a
+    # distance of each drawn point outside the box to the box; of each box point to the nearest drawn point
+    dxo=np.maximum(np.maximum(bx0-X,X-bx1),0); dzo=np.maximum(np.maximum(bz0-Z,Z-bz1),0); dout=np.hypot(dxo,dzo)
+    far_drawn=dout[piece].max()
+    dist_to_piece=ndi.distance_transform_edt(~piece)*cell; far_box=dist_to_piece[inbox].max()
+    band=piece&(top>=BAND)
+    cx,cz=px.mean(),pz.mean()
+    r=dict(name=s['name'],box=[bx0,bx1,bz0,bz1],btop=btop-FLOOR,stops=btop>=BAND,drawn=[px.min(),px.max(),pz.min(),pz.max()],dtop=ptop-FLOOR,band_area=band.sum()*a,off=[cx-c[0],cz-c[2]],box_area=inbox.sum()*a,drawn_area=piece.sum()*a,both=both,box_empty=(inbox&~piece).sum()*a,drawn_out=(piece&~inbox).sum()*a,drawn_out_band=(band&~inbox).sum()*a,far_drawn=far_drawn,far_box=far_box)
+    out.append(r)
+    print('%s | %.2f..%.2f | %.2f..%.2f | %.2f | %s | %.2f..%.2f | %.2f..%.2f | %.2f | %.2f m2 | %+.2f, %+.2f | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f'%(s['name'].replace(' at the canyon mouth',''),bx0,bx1,bz0,bz1,r['btop'],'yes' if r['stops'] else 'no',*r['drawn'],r['dtop'],r['band_area'],*r['off'],r['box_area'],r['drawn_area'],both,r['box_empty'],r['drawn_out'],r['drawn_out_band'],far_drawn,far_box))
+json.dump(out,open(sys.argv[1].replace('.json','_foot.json'),'w'),default=float)
+# the lane left to the walker's centre between rocks 6 and 7 in the slot (walls at x -1.25 and 1.25)

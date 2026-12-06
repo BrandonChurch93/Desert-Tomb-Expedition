@@ -1,0 +1,6 @@
+#!/bin/bash
+# lanes.sh: the lanes by keys on my branch's build (rc) and on older main's build (main), two renders, nothing else beside them
+cd /home/user/workspace/dte; G=out/work/canyon_r6
+(node $G/rock6.mjs out/work/ground_r5/dist_rc rc lanes > $G/lanes_rc.log 2>&1; echo "exit $?" >> $G/lanes_rc.log) &
+(node $G/rock6.mjs out/work/route_r1/dist_rr0 main lanes > $G/lanes_main.log 2>&1; echo "exit $?" >> $G/lanes_main.log) &
+wait; touch $G/mark_lanes

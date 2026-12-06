@@ -1,0 +1,46 @@
+// r6.js: run in the page after gray.js (which keeps the scene Three.js announces); changes no source of the page.
+// __R6__.list(box): every shown mesh (instanced ones too, each instance apart) whose world box meets the given
+//   region [x0,x1,z0,z1,y1]: name, material, triangles, box.
+// __R6__.tops(box, cell, small): over an even net of points (cell metres apart) inside the region, the highest drawn
+//   surface of each "small" mesh (box diagonal under `small` metres) and, apart, of all the other meshes' triangles
+//   that lie wholly under yMaxGround. Heights in millimetres; -32768 = nothing there.
+(() => {
+  const shown = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  function gather(box) {
+    const { scene } = window.__G__.cap.last; scene.updateMatrixWorld(true); const out = [];
+    scene.traverse((o) => {
+      if (!(o.isMesh) || !o.geometry || !o.geometry.attributes || !o.geometry.attributes.position || !shown(o)) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material]; if (!mats.some((m) => m && m.visible !== false)) return;
+      const pos = o.geometry.attributes.position, idx = o.geometry.index, n = idx ? idx.count : pos.count;
+      const worlds = [];
+      if (o.isInstancedMesh) { const im = o.instanceMatrix.array, w = o.matrixWorld.elements; for (let k = 0; k < o.count; k++) { const m = im.subarray(k * 16, k * 16 + 16); const r = new Float64Array(16); for (let c = 0; c < 4; c++) for (let rr = 0; rr < 4; rr++) { let s = 0; for (let j = 0; j < 4; j++) s += w[j * 4 + rr] * m[c * 4 + j]; r[c * 4 + rr] = s; } worlds.push(r); } }
+      else worlds.push(o.matrixWorld.elements);
+      worlds.forEach((e, inst) => {
+        const a = new Float32Array(n * 3); let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+        for (let i = 0; i < n; i++) { const k = idx ? idx.getX(i) : i; const x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k); const X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], Z = e[2] * x + e[6] * y + e[10] * z + e[14]; a[i * 3] = X; a[i * 3 + 1] = Y; a[i * 3 + 2] = Z; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; if (Z < z0) z0 = Z; if (Z > z1) z1 = Z; }
+        if (x1 < box[0] || x0 > box[1] || z1 < box[2] || z0 > box[3] || y0 > box[4]) return;
+        let par = ''; for (let p = o.parent, d = 0; p && d < 3; p = p.parent, d++) par += '<' + (p.name || p.type);
+        out.push({ name: (o.name || o.type) + (o.isInstancedMesh ? `#${inst}` : ''), parents: par, material: mats.map((m) => m && (m.name || m.type)).join('|'), tris: n / 3, box: [x0, x1, y0, y1, z0, z1].map((v) => +v.toFixed(3)), a });
+      });
+    });
+    return out;
+  }
+  function list(box) { return gather(box).map(({ a, ...r }) => r); }
+  function tops(box, cell, small, yMaxGround) {
+    const ms = gather(box); const nx = Math.round((box[1] - box[0]) / cell) + 1, nz = Math.round((box[3] - box[2]) / cell) + 1;
+    const mk = () => new Int16Array(nx * nz).fill(-32768);
+    const rast = (map, a, onlyUnder) => { for (let p = 0; p + 8 < a.length; p += 9) {
+      const ax = a[p], ay = a[p + 1], az = a[p + 2], bx = a[p + 3], by = a[p + 4], bz = a[p + 5], cx = a[p + 6], cy = a[p + 7], cz = a[p + 8];
+      if (onlyUnder !== undefined && Math.max(ay, by, cy) > onlyUnder) continue;
+      const i0 = Math.max(0, Math.ceil((Math.min(ax, bx, cx) - box[0]) / cell)), i1 = Math.min(nx - 1, Math.floor((Math.max(ax, bx, cx) - box[0]) / cell));
+      const j0 = Math.max(0, Math.ceil((Math.min(az, bz, cz) - box[2]) / cell)), j1 = Math.min(nz - 1, Math.floor((Math.max(az, bz, cz) - box[2]) / cell));
+      if (i1 < i0 || j1 < j0) continue; const den = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(den) < 1e-12) continue;
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = box[0] + i * cell, z = box[2] + j * cell; const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / den, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / den, w = 1 - u - v; if (u < -1e-6 || v < -1e-6 || w < -1e-6) continue; const y = Math.round((u * ay + v * by + w * cy) * 1000); const k = j * nx + i; if (y > map[k]) map[k] = y; } } };
+    const ground = mk(); const smalls = [];
+    for (const m of ms) { const b = m.box; const diag = Math.hypot(b[1] - b[0], b[3] - b[2], b[5] - b[4]);
+      if (diag < small) { const map = mk(); rast(map, m.a); smalls.push({ name: m.name, parents: m.parents, material: m.material, tris: m.tris, box: m.box, map: Array.from(map) }); }
+      else rast(ground, m.a, yMaxGround); }
+    return { box, cell, nx, nz, ground: Array.from(ground), smalls };
+  }
+  window.__R6__ = { list, tops };
+})();

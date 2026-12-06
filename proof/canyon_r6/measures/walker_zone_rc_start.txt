@@ -1,0 +1,25 @@
+# build 57d1f4d48d94 tier rough; walker radius 0.20; band from 0.15 above the floor
+all eight rocks together: boxes 3.59 m2; drawn (any height) 1.95 m2; drawn in the band 1.92 m2; drawn in the band but outside every box 0.022 m2; box with nothing drawn in the band 1.69 m2
+the centre is kept out of: 7.39 m2 by the boxes; 4.94 m2 by the drawn rocks; kept out by a box while the body would not touch a drawn rock: 2.48 m2; free by the boxes while the body would be in a drawn rock: 0.028 m2
+standing against a box, the air between the body and the nearest drawn rock (band): mean 0.10, median 0.10, largest 0.32 m; share of such places with more than 0.05 m of air: 76 %; with more than 0.15 m: 26 %
+deepest the body can go into a drawn rock where no box stops it: 0.06 m
+per rock, standing against its box: air to the nearest drawn rock, smallest / median / largest
+  Loose rock 1: 0.06 / 0.15 / 0.28
+  Loose rock 2: 0.02 / 0.10 / 0.18
+  Loose rock 3: -0.06 / 0.16 / 0.34
+  Loose rock 4: -0.02 / 0.11 / 0.18
+  Loose rock 5: 0.04 / 0.07 / 0.15
+  Loose rock 6: -0.04 / 0.18 / 0.30
+  Loose rock 7: 0.04 / 0.09 / 0.18
+  Loose rock 8: -0.06 / 0.08 / 0.14
+the lane left to the centre across the slot, by z: by the boxes | by the drawn rocks (walls at x -1.25 and 1.25 in both)
+  z 10.2: -1.04..1.04 (2.08) | -1.04..1.04 (2.08)
+  z 10.4: -0.52..1.04 (1.56) | -0.60..1.04 (1.64)
+  z 10.6: -0.52..0.48 (1.00) | -0.56..0.64 (1.20)
+  z 10.8: -0.20..0.48 (0.68) | -0.52..0.56 (1.08)
+  z 11.0: -0.20..0.48 (0.68) | -0.32..0.58 (0.90)
+  z 11.2: -0.20..1.04 (1.24) | -0.34..1.04 (1.38)
+  z 11.4: -0.20..1.04 (1.24) | -0.36..1.04 (1.40)
+  z 11.6: -0.20..1.04 (1.24) | -0.38..1.04 (1.42)
+  z 11.8: -0.66..1.04 (1.70) | -0.58..1.04 (1.62)
+  z 12.0: -1.04..1.04 (2.08) | -1.04..1.04 (2.08)

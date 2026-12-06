@@ -1,0 +1,44 @@
+# zone6.py <scan json> : canyon round 6. Where the walker's centre may stand (round body, radius 0.2 m) by the real
+# collision (layout boxes of the eight loose rocks and the slot's two walls, src/scenes/colliders.ts) against where it
+# could stand if contact followed the rocks as drawn (mesh front_loose_rocks, the part that reaches the walker's band,
+# 0.15 m above the floor and higher). On the net 0.04 m apart, refined to 0.02 m. Nothing is drawn.
+import sys, json, numpy as np
+from scipy import ndimage as ndi
+S=json.load(open(sys.argv[1])); T=S['tops']; nx,nz,cell,box=T['nx'],T['nz'],T['cell'],T['box']
+L=json.load(open('world/layout.json')); A=[a for a in L['areas'] if any('Loose rock' in s['name'] for s in a['solids'])][0]
+rocks=[s for s in A['solids'] if 'Loose rock' in s['name']]
+FLOOR=-1.2; R=0.2; BAND=FLOOR+0.15
+m=[s for s in T['smalls'] if s['name']=='front_loose_rocks'][0]; top=np.array(m['map'],dtype=float).reshape(nz,nx)/1000.0
+f=2; c=cell/f; top=np.kron(top,np.ones((f,f)))[:(nz-1)*f+1,:(nx-1)*f+1]  # each net point stands for its cell
+NZ,NX=top.shape; xs=box[0]+np.arange(NX)*c; zs=box[2]+np.arange(NZ)*c; X,Z=np.meshgrid(xs,zs)
+drawn_band=top>=BAND; drawn_any=top>-30
+def boxmask(s): cc=s['centre']; z=s['size']; return (X>=cc[0]-z[0]/2)&(X<=cc[0]+z[0]/2)&(Z>=cc[2]-z[2]/2)&(Z<=cc[2]+z[2]/2)
+boxes=np.zeros_like(drawn_band)
+for s in rocks: boxes|=boxmask(s)
+d_box=ndi.distance_transform_edt(~boxes)*c; d_draw=ndi.distance_transform_edt(~drawn_band)*c
+stop_c=d_box<R; stop_d=d_draw<R     # the centre cannot stand here: by the boxes; by the drawn rock
+a=c*c
+print('# build %s tier %s; walker radius %.2f; band from %.2f above the floor'%(S['build'],S['tier'],R,BAND-FLOOR))
+print('all eight rocks together: boxes %.2f m2; drawn (any height) %.2f m2; drawn in the band %.2f m2; drawn in the band but outside every box %.3f m2; box with nothing drawn in the band %.2f m2'%(boxes.sum()*a,drawn_any.sum()*a,drawn_band.sum()*a,(drawn_band&~boxes).sum()*a,(boxes&~drawn_band).sum()*a))
+print('the centre is kept out of: %.2f m2 by the boxes; %.2f m2 by the drawn rocks; kept out by a box while the body would not touch a drawn rock: %.2f m2; free by the boxes while the body would be in a drawn rock: %.3f m2'%(stop_c.sum()*a,stop_d.sum()*a,(stop_c&~stop_d).sum()*a,(stop_d&~stop_c).sum()*a))
+edge=stop_c&~ndi.binary_erosion(stop_c)   # where the walker stands when a box stops it
+gap=d_draw[edge]-R
+print('standing against a box, the air between the body and the nearest drawn rock (band): mean %.2f, median %.2f, largest %.2f m; share of such places with more than 0.05 m of air: %.0f %%; with more than 0.15 m: %.0f %%'%(gap.mean(),np.median(gap),gap.max(),100*(gap>0.05).mean(),100*(gap>0.15).mean()))
+deep=(R-d_draw)[stop_d&~stop_c]
+print('deepest the body can go into a drawn rock where no box stops it: %.2f m'%(deep.max() if deep.size else 0))
+print('per rock, standing against its box: air to the nearest drawn rock, smallest / median / largest')
+for s in rocks:
+    d1=ndi.distance_transform_edt(~boxmask(s))*c; e=(np.abs(d1-R)<c*0.75)&~stop_c|((np.abs(d1-R)<c*0.75)&edge)
+    g=d_draw[e]-R
+    print('  %s: %.2f / %.2f / %.2f'%(s['name'].replace(' at the canyon mouth',''),g.min(),np.median(g),g.max()))
+# the lane between the slot's walls (centre from -1.05 to 1.05; the walls stand from z 10 outward)
+print('the lane left to the centre across the slot, by z: by the boxes | by the drawn rocks (walls at x -1.25 and 1.25 in both)')
+for z in [10.2,10.4,10.6,10.8,11.0,11.2,11.4,11.6,11.8,12.0]:
+    j=int(round((z-box[2])/c)); row=(X[j]>=-1.05)&(X[j]<=1.05)
+    def spans(free):
+        out=[]; on=False
+        for i in np.where(row)[0]:
+            if free[j,i] and not on: on=True; a0=X[j,i]
+            if on and (not free[j,i] or i==np.where(row)[0][-1]): on=False; out.append('%.2f..%.2f (%.2f)'%(a0,X[j,i],X[j,i]-a0))
+        return ', '.join(out) or 'none'
+    print('  z %.1f: %s | %s'%(z,spans(~stop_c),spans(~stop_d)))
