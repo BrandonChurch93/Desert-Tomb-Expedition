@@ -281,8 +281,18 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
 
   const setMirrorAngle = (index: number, yawRad: number): void => {
     const pivot = built.mirrorHeadPivots[index];
-    if (pivot) {
+    if (pivot && pivot.rotation.y !== yawRad) {
       pivot.rotation.y = yawRad;
+      const sc = pivot.scale.x;
+      pivot.updateMatrix();
+      built.mirrorBezelsMesh.setMatrixAt(index, pivot.matrix);
+      built.mirrorFacesMesh.setMatrixAt(index, makeTransform(pivot.position.x, pivot.position.y, pivot.position.z, 0, yawRad, 0, sc, sc, 1));
+      built.mirrorBezelsMesh.instanceMatrix.needsUpdate = true;
+      built.mirrorFacesMesh.instanceMatrix.needsUpdate = true;
+      built.mirrorBezelsMesh.boundingBox = null;
+      built.mirrorBezelsMesh.boundingSphere = null;
+      built.mirrorFacesMesh.boundingBox = null;
+      built.mirrorFacesMesh.boundingSphere = null;
     }
   };
 
