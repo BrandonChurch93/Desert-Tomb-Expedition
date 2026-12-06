@@ -473,8 +473,8 @@ export class ScorpionRig {
     this.disposables.push(sharedFemurGeo, sharedTibiaGeo);
 
     const hipZ = [0.76, 0.32, -0.14, -0.60];
-    const restFootZ = [1.32, 0.52, -0.26, -1.06];
-    const restFootXMag = [1.94, 2.14, 2.14, 1.88];
+    const restFootZ = [1.32, 0.52, -0.26, -1.24];
+    const restFootXMag = [1.94, 2.14, 2.14, 2.18];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
