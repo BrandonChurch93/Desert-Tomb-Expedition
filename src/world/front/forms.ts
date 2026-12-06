@@ -4,6 +4,7 @@
 // Sizes and places are world/layout.json's (Area 2); the walker's floor (src/scenes/colliders.ts) is not changed.
 
 import * as THREE from 'three';
+import { applyFrontShade } from './shade';
 import { SeededRandom } from '../../core/random';
 import type { FrontMaterials } from './materials';
 import type { FrontTextureAtlas } from './textures';
@@ -700,15 +701,14 @@ export function frontWalkFloor(z: number): number {
   return -1.2 + (1.2 * (7 - z)) / 7;
 }
 
-/** The fallen blocks that hold the drift's edge stand in this much of the ground no walker can reach. */
-const KERB = 0.16;
+/** The drift takes this far from the edge of the ground no walker can reach to come to its full slope. */
+const BANK_FEATHER = 0.4;
 
 /**
  * The high drift against the right figure (world/layout.json, Area 2: x 0.75..3.5, z 0.3..3.2, top 0.3), kept to the
  * ground no walker can stand on: the right figure's own box (x 0.55..2.25, z 0.3..1.8) and the right flank's
- * (x 2.2..3.5, z 0..1.1). Returns the rise above the walker's floor: 0 on every point a walker can reach, a step
- * behind the kerb of fallen blocks along that ground's edge, then a bank at half a metre a metre, capped at the
- * layout's top.
+ * (x 2.2..3.5, z 0..1.1). Returns the rise above the walker's floor: 0 on every point a walker can reach, feathered
+ * from 0 at that ground's edge to a bank at half a metre a metre, capped at the layout's top.
  */
 export function frontBankRise(x: number, z: number): number {
   if (x <= 0.75 || x >= 3.5 || z >= 1.8) return 0;
@@ -720,8 +720,10 @@ export function frontBankRise(x: number, z: number): number {
     if (z >= 1.1) return 0;
     d = 1.1 - z;
   }
-  if (d <= KERB * 0.5) return 0;
-  const rise = 0.1 * sstep(KERB * 0.5, KERB, d) + 0.5 * Math.max(0, d - KERB);
+  if (d <= 0) return 0;
+  // round 3: no kerb and no step. The drift feathers out of the floor at the box's edge (rise 0 and slope 0 there)
+  // and climbs to half a metre a metre further in.
+  const rise = 0.5 * d * sstep(0, BANK_FEATHER, d);
   return Math.max(0, Math.min(rise, 0.28 - frontWalkFloor(z)));
 }
 
@@ -905,10 +907,11 @@ const SAND_DEEP: Rgb = [216, 168, 124];
  * a ledge; creases dark, standing edges worn pale, sand lodged on ledges; the flanks' dressed stone pale.
  */
 function rockColour(seed: number) {
-  const PALE: Rgb = [222, 170, 130];
-  const DEEP: Rgb = [176, 114, 84];
-  const CREAM: Rgb = [236, 200, 162];
-  const VARNISH: Rgb = [112, 66, 50];
+  // round 3: the sheet's red layered cliff (#8C4830 to #B56241), a little lifted; the laminae are laid per pixel in
+  // shade.ts, so a bed's own tone moves the colour only a little and no bed stands out as a block
+  const PALE: Rgb = [196, 112, 76];
+  const DEEP: Rgb = [150, 78, 52];
+  const VARNISH: Rgb = [96, 52, 38];
   const DRESSED: Rgb = [226, 178, 136];
   const DRESSED_WARM: Rgb = [212, 156, 114];
   return (
@@ -926,26 +929,27 @@ function rockColour(seed: number) {
     const s = x + z * 0.6;
     let c: Rgb;
     if (tone >= 0) {
-      c = tone > 0.86 ? CREAM : tone < 0.1 ? mix3(DEEP, VARNISH, 0.4) : mix3(DEEP, PALE, (tone - 0.1) / 0.76);
+      c = mix3(DEEP, PALE, 0.3 + 0.45 * tone);
     } else {
       c = mix3(DEEP, PALE, 0.6);
     }
     // water stains running down from breaks
     const run = 0.5 + 0.5 * fbm(s * 2.6, y * 0.22, 3.9, seed + 67, 2);
-    c = mix3(c, VARNISH, 0.22 * sstep(0.62, 0.85, run));
+    c = mix3(c, VARNISH, 0.16 * sstep(0.62, 0.85, run));
     if (dress > 0) {
       const patch = 0.5 + 0.5 * fbm(s * 0.55, y * 0.45, 0.8, seed + 81, 3);
       const d = mix3(mix3(DRESSED, DRESSED_WARM, sstep(0.35, 0.8, patch)), VARNISH, 0.2 * sstep(0.66, 0.88, run) * sstep(0.4, 3.2, y));
       c = mix3(c, d, dress);
     }
-    const m = 1 + 0.07 * fbm(x * 1.4, y * 1.4, z * 1.4, seed + 69, 2);
-    let k = m * (1 - 1.0 * Math.max(0, Math.min(0.42, hollow))) * (1 + 0.5 * Math.max(0, Math.min(0.3, -hollow)));
+    const m = 1 + 0.05 * fbm(x * 1.4, y * 1.4, z * 1.4, seed + 69, 2);
+    let k = m * (1 - 0.55 * Math.max(0, Math.min(0.42, hollow))) * (1 + 0.25 * Math.max(0, Math.min(0.3, -hollow)));
     k *= 1 - 0.14 * sstep(-0.1, -0.7, ny);
     // the slot canyon is 2.5 m wide and 30 m deep: the sun does not reach its walls, so they are painted in shade
-    k *= 1 - 0.5 * shade;
+    // (round 3: the shade itself is drawn per pixel in shade.ts; only a trace is left in the colour)
+    k *= 1 - 0.12 * shade;
     c = [c[0] * k, c[1] * k, c[2] * k];
     // sand lodged on ledges and, thinly, against the foot
-    c = mix3(c, SAND_LIGHT, 0.75 * sstep(0.4, 0.85, ny));
+    c = mix3(c, SAND_LIGHT, 0.5 * sstep(0.6, 0.92, ny));
     c = mix3(c, SAND_LIGHT, 0.3 * sstep(frontWalkFloor(z) + 0.45, frontWalkFloor(z) + 0.05, y));
     return c;
   };
@@ -1109,9 +1113,9 @@ function buildFacade(seed: number, detail: number): GeometryPart[] {
 }
 
 /** Where a flank's dressed stone ends and the rock above it begins: a broken line, by the run `t` across the flank. */
-function flankTop(side: number, t: number, seed: number): number {
-  const notch = hash3(Math.floor(t * 3.2 + 7), side, 4, seed) > 0.62 ? -0.32 : 0;
-  return 4.5 + notch + (hash3(Math.floor(t * 9 + 3), side, 5, seed) - 0.5) * 0.16;
+function flankTop(_side: number, _t: number, _seed: number): number {
+  // round 3: one level cut. Round 2's broken line (notches by cell) stood as teeth where rock met dressed stone.
+  return 4.5;
 }
 
 /** A fallen block: a box by its centre, size, turn and tilt, its corners knocked about; faces flat (see mergePainted). */
@@ -1173,62 +1177,28 @@ function fallenBlock(
  * theirs.
  */
 function buildDebris(seed: number): THREE.BufferGeometry[] {
+  // round 3: no kerb, no chips. Round 2's kerb along the right figure's drift and its chips at the walls' feet were
+  // small boxes and read as cubes. What is left: a few broken stones, rounded and worn, half sunk at each flank's foot
+  // (inside the layout's flank boxes, where no walker can stand).
   const out: THREE.BufferGeometry[] = [];
   const r = new SeededRandom(seed).stream('front.debris');
-  const seat = (x: number, z: number, w: number, h: number, d: number, sink: number, shade: number): void => {
-    const y = frontWalkFloor(z) + 0.01 + frontBankRise(x, z) * 0.65 + h * (0.5 - sink);
-    out.push(fallenBlock(x, y, z, w, h, d, r.range(0, Math.PI), r.range(-0.2, 0.2), seed + out.length * 7, r.range(0.1, 0.7), shade));
-  };
-  // the flanks' feet: between the flank and the flank box's court-side edge (z = 1.1)
   for (const s of [-1, 1]) {
-    for (let i = 0; i < 9; i++) {
-      const ax = r.range(FLANK_IN_X + 0.25, SPLAY_X - 0.2);
+    for (let i = 0; i < 3; i++) {
+      const ax = FLANK_IN_X + 0.3 + (i + r.range(0.1, 0.9)) * ((SPLAY_X - 0.25 - FLANK_IN_X - 0.3) / 3);
       const zf = FLANK_IN_Z + ((ax - FLANK_IN_X) * (FACE_Z - FLANK_IN_Z)) / (SPLAY_X - FLANK_IN_X);
-      const room = 1.06 - zf;
-      const size = Math.min(0.42, room * 0.8) * r.range(0.45, 1);
-      if (size < 0.07) continue;
-      seat(s * ax, zf + size * 0.4 + r.range(0, Math.max(0, room - size)), size * r.range(0.9, 1.6), size * r.range(0.4, 0.8), size, r.range(0.25, 0.45), 0);
-    }
-  }
-  // the kerb: along the edge of the right figure's box (z = 1.8 and x = 2.25) and of the right flank's (z = 1.1)
-  const kerb = (x0: number, z0: number, x1: number, z1: number, n: number): void => {
-    // rubble, not a course: unequal stones at unequal spacing, turned any way, some lying flat, some on edge;
-    // none longer than 0.2 m or deeper than 0.17 m, so that none reaches past the box's edge (0.14 m away)
-    const len = Math.hypot(x1 - x0, z1 - z0);
-    let run = r.range(0, 0.05);
-    for (let i = 0; i < n * 3 && run < len - 0.05; i++) {
-      const w = r.range(0.09, 0.2);
-      const d = r.range(0.08, 0.17);
-      const h = r.range(0.07, 0.3) * (w > 0.15 ? 1 : 0.7);
-      const t = (run + w * 0.5) / len;
-      run += w * r.range(0.8, 1.05);
-      const x = x0 + (x1 - x0) * t;
-      const z = z0 + (z1 - z0) * t;
-      const y = frontWalkFloor(z) + h * (0.5 - r.range(0.2, 0.42));
-      out.push(fallenBlock(x, y, z, w, h, d, r.range(0, Math.PI), r.range(-0.3, 0.3), seed + out.length * 7, r.range(0.25, 0.84), 0));
-    }
-  };
-  const K = 0.14;
-  kerb(0.86, 1.8 - K, 2.2, 1.8 - K, 6);
-  kerb(2.25 - K, 1.72, 2.25 - K, 1.16, 3);
-  kerb(2.3, 1.1 - K, 3.42, 1.1 - K, 5);
-  kerb(0.75 + K, 0.45, 0.75 + K, 1.66, 5);
-  // chips at the foot of the court's walls, beyond the walls' own line (|x| > 3.5), and of the mouth's wall (z > 10)
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 14; i++) {
-      const size = r.range(0.07, 0.2);
-      seat(s * (COURT_X + 0.04 + size * 0.5 + r.range(0, 0.1)), r.range(1.4, 9.7), size * r.range(0.9, 1.6), size * r.range(0.5, 0.9), size, r.range(0.2, 0.4), 0);
-    }
-    for (let i = 0; i < 5; i++) {
-      const size = r.range(0.07, 0.18);
-      seat(s * r.range(1.5, 3.4), 10.03 + size * 0.5, size * r.range(0.9, 1.6), size * r.range(0.5, 0.9), size, r.range(0.2, 0.4), 0);
-    }
-    // the canyon: beyond the walls' own line (1.25 m from the centre line), both legs
-    for (let i = 0; i < 18; i++) {
-      const size = r.range(0.06, 0.2);
-      const a = r.range(10.7, FRONT_BENT_LEG_WALLS ? MOUTH_RUN - 0.4 : BEND_Z - 0.6);
-      const p = canyonPoint(a, s * (1.27 + size * 0.5 + r.range(0, 0.08)));
-      seat(p[0], p[1], size * r.range(1.0, 1.9), size * r.range(0.35, 0.7), size, r.range(0.3, 0.5), sstep(10.15, 11.6, a));
+      const room = 1.04 - zf;
+      const rad = Math.min(0.24, room * 0.42) * r.range(0.6, 1);
+      if (rad < 0.05) continue;
+      const x = s * ax;
+      const z = zf + rad + r.range(0, Math.max(0, room - rad * 2));
+      const ry = rad * r.range(0.5, 0.8);
+      const y = frontWalkFloor(z) + 0.01 + frontBankRise(x, z) * 0.65 + ry * r.range(-0.1, 0.25);
+      const g = blob([0, 0, 0], [rad * r.range(1.0, 1.5), ry, rad], 9);
+      g.rotateY(r.range(0, Math.PI));
+      g.rotateZ(r.range(-0.25, 0.25));
+      g.translate(x, y, z);
+      weather(g, seed + 31 + out.length * 13, rad * 0.22, 5.5, rad * 0.5);
+      out.push(g);
     }
   }
   return out;
@@ -1265,7 +1235,7 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
     const nz = (SPLAY_X - FLANK_IN_X) / flankLen; // the flank's outward lie
     const breaks: Array<[number, number, number, number]> = [];
     const bs = new SeededRandom(seed).stream(`front.flank.breaks.${s}`);
-    for (let i = 0; i < 9; i++) breaks.push([bs.range(0.08, 0.92), bs.range(-0.2, 4.3), bs.range(0.14, 0.42), bs.range(0.04, 0.11)]);
+    for (let i = 0; i < 4; i++) breaks.push([bs.range(0.12, 0.88), bs.range(-0.2, 4.0), bs.range(0.2, 0.5), bs.range(0.015, 0.04)]);
     parts.push(
       grid(
         ts,
@@ -1418,7 +1388,7 @@ export function buildFrontForms(
 
   // paint: the forms' own materials. Colour is laid by vertex (beds, stains, worn edges, creases, lodged sand);
   // the map gives only grain, so nothing reads as coursed masonry.
-  const stone = (name: string, bump: number, set = atlas.weatheredStone): THREE.MeshStandardMaterial => {
+  const stone = (name: string, bump: number, strata: number, set = atlas.weatheredStone): THREE.MeshStandardMaterial => {
     const m = new THREE.MeshStandardMaterial({
       name,
       map: set.map,
@@ -1430,6 +1400,7 @@ export function buildFrontForms(
       metalness: 0,
       vertexColors: true,
     });
+    applyFrontShade(m, { strata });
     disposables.push(m);
     return m;
   };
@@ -1438,6 +1409,7 @@ export function buildFrontForms(
   sandMat.color.set(0xffffff);
   sandMat.map = null;
   sandMat.vertexColors = true;
+  applyFrontShade(sandMat, { strata: 0 });
   disposables.push(sandMat);
 
   let guardians: THREE.Mesh | null = null;
@@ -1466,7 +1438,7 @@ export function buildFrontForms(
   for (const g of facadeParts) paint(g, wallPaint);
   const facadeGeom = mergePainted(facadeParts);
   worldUv(facadeGeom, 1.3);
-  const facade = tag(new THREE.Mesh(facadeGeom, stone('front_forms_carved_face', 0.02)), 'Tomb front, carved face', 'wall');
+  const facade = tag(new THREE.Mesh(facadeGeom, stone('front_forms_carved_face', 0.02, 0.3)), 'Tomb front, carved face', 'wall');
   facade.name = 'front_forms_facade';
 
   const rockPaint = rockColour(seed + 4);
@@ -1474,7 +1446,7 @@ export function buildFrontForms(
   for (const g of cliffParts) paint(g, rockPaint);
   const cliffGeom = mergePainted(cliffParts, 34);
   worldUv(cliffGeom, 2.4);
-  const cliff = tag(new THREE.Mesh(cliffGeom, stone('front_forms_rock', 0.1)), 'Rock round the recess and court walls', 'rock');
+  const cliff = tag(new THREE.Mesh(cliffGeom, stone('front_forms_rock', 0.1, 1)), 'Rock round the recess and court walls', 'rock');
   cliff.name = 'front_forms_cliff';
 
   meshes.push(facade, cliff);
