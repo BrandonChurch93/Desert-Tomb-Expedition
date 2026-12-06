@@ -1,0 +1,9 @@
+shape28/W/king_left1.glb
+   z+ {"seen_cells": 41743, "disc_mm": 60.0, "share_over_1mm": 0.364, "share_over_3mm": 0.266, "depth_mm_median_of_grooved": 5.68, "q90": 10.05, "deepest": 148.9, "eye_distance_m": 5.44}
+   z- {"seen_cells": 57268, "disc_mm": 60.0, "share_over_1mm": 0.236, "share_over_3mm": 0.144, "depth_mm_median_of_grooved": 3.92, "q90": 4.69, "deepest": 86.69, "eye_distance_m": 5.7}
+shape31/WH/king_left1.glb
+   z+ {"seen_cells": 41303, "disc_mm": 60.0, "share_over_1mm": 0.415, "share_over_3mm": 0.287, "depth_mm_median_of_grooved": 5.1, "q90": 10.98, "deepest": 110.04, "eye_distance_m": 5.44}
+   z- {"seen_cells": 47879, "disc_mm": 60.0, "share_over_1mm": 0.285, "share_over_3mm": 0.195, "depth_mm_median_of_grooved": 5.33, "q90": 9.98, "deepest": 115.17, "eye_distance_m": 5.7}
+shape31/WH3b/king_left1.glb
+   z+ {"seen_cells": 39140, "disc_mm": 60.0, "share_over_1mm": 0.406, "share_over_3mm": 0.292, "depth_mm_median_of_grooved": 5.83, "q90": 11.79, "deepest": 138.33, "eye_distance_m": 5.44}
+   z- {"seen_cells": 43719, "disc_mm": 60.0, "share_over_1mm": 0.277, "share_over_3mm": 0.19, "depth_mm_median_of_grooved": 5.18, "q90": 7.9, "deepest": 89.47, "eye_distance_m": 5.7}
