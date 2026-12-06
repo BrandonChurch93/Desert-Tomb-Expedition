@@ -247,31 +247,39 @@ function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
   material.polygonOffsetUnits = -2;
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r9`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r48b`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vSandLocalPos;`,
+varying vec2 vSandWorldXZ;
+varying float vSandLocalY;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-vSandLocalPos = position;
-// Slide the thin inner sand lip (y < 0.048m) smoothly inward over the unoccluded lit flagstones
-// and float it slightly above y=0 so the feathered alpha apron blends over bright stone
-// while thicker drifts (y >= 0.048m) stay 100% opaque over the dark baked floor shadow.
-float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
-transformed.x -= sign(position.x) * 0.52 * sandLipT;
-transformed.y = max(transformed.y, 0.005 * sandLipT);`,
+vSandLocalY = position.y;
+// Organic scalloped inward reach (0.18–0.36m) instead of a ruler-straight 0.52m stretch,
+// preventing horizontal comb-streak UV stretching while keeping thicker drifts (y >= 0.055m)
+// 100% opaque over dark baked floor shadows.
+float sandLipT = smoothstep(0.055, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
+float sideSgn = sign(position.x);
+float organicReach = 0.18
+  + 0.11 * (0.5 + 0.5 * sin(position.z * 0.73 + sideSgn * 1.4))
+  + 0.07 * (0.5 + 0.5 * cos(position.z * 1.91 - sideSgn * 2.1));
+transformed.x -= sideSgn * organicReach * sandLipT;
+transformed.y = max(transformed.y, 0.005 * sandLipT);
+// Pass POST-STRETCH xz so fragment feather noise is isotropic and never comb-streaked.
+vSandWorldXZ = transformed.xz;`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vSandLocalPos;
+varying vec2 vSandWorldXZ;
+varying float vSandLocalY;
 float sandHash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -289,9 +297,9 @@ float sandValNoise(vec2 p) {
 }
 float sandEdgeFbm(vec2 p) {
   float v = 0.0;
-  v += 0.55 * sandValNoise(p);
-  v += 0.30 * sandValNoise(p * 2.7 + vec2(13.1, 7.4));
-  v += 0.15 * sandValNoise(p * 7.9 + vec2(3.7, 19.2));
+  v += 0.50 * sandValNoise(p);
+  v += 0.32 * sandValNoise(p * 2.4 + vec2(13.1, 7.4));
+  v += 0.18 * sandValNoise(p * 6.3 + vec2(3.7, 19.2));
   return v;
 }`,
       )
@@ -299,12 +307,14 @@ float sandEdgeFbm(vec2 p) {
         '#include <alphamap_fragment>',
         `#include <alphamap_fragment>
 {
-  float sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
-  float sandGrainN = sandValNoise(vSandLocalPos.xz * 28.0);
-  float edgePerturb = (sandDriftN - 0.5) * 0.022 + (sandGrainN - 0.5) * 0.008;
-  float edgeAlpha = smoothstep(0.001, 0.036, vSandLocalPos.y + edgePerturb);
-  // Keep everything above y=0.040m 100% opaque so dark baked floor shadows stay completely covered.
-  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.034, 0.046, vSandLocalPos.y));
+  // Isotropic multi-scale wind-blown drift feather in post-stretch world XZ
+  float sandMacroN = sandEdgeFbm(vSandWorldXZ * 0.85);
+  float sandMedN = sandEdgeFbm(vSandWorldXZ * 2.6 + vec2(5.2, 11.7));
+  float sandGrainN = sandValNoise(vSandWorldXZ * 24.0);
+  float edgePerturb = (sandMacroN - 0.5) * 0.044 + (sandMedN - 0.5) * 0.022 + (sandGrainN - 0.5) * 0.008;
+  float edgeAlpha = smoothstep(-0.003, 0.052, vSandLocalY + edgePerturb);
+  // Keep everything above y=0.056m 100% opaque so dark baked floor shadows stay completely covered.
+  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.046, 0.058, vSandLocalY));
   diffuseColor.a *= edgeAlpha;
 }`,
       );
