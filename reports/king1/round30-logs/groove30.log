@@ -13,3 +13,6 @@ shape30/WE4/king_left1.glb
 shape30/WE5/king_left1.glb
    z+ {"seen_cells": 43020, "disc_mm": 60.0, "share_over_1mm": 0.177, "share_over_3mm": 0.103, "depth_mm_median_of_grooved": 3.77, "q90": 3.17, "deepest": 109.99, "eye_distance_m": 5.44}
    z- {"seen_cells": 56118, "disc_mm": 60.0, "share_over_1mm": 0.204, "share_over_3mm": 0.129, "depth_mm_median_of_grooved": 4.24, "q90": 4.36, "deepest": 64.5, "eye_distance_m": 5.7}
+shape30/WE6/king_left1.glb
+   z+ {"seen_cells": 43373, "disc_mm": 60.0, "share_over_1mm": 0.283, "share_over_3mm": 0.175, "depth_mm_median_of_grooved": 4.27, "q90": 6.63, "deepest": 103.34, "eye_distance_m": 5.44}
+   z- {"seen_cells": 57190, "disc_mm": 60.0, "share_over_1mm": 0.195, "share_over_3mm": 0.118, "depth_mm_median_of_grooved": 4.16, "q90": 4.02, "deepest": 106.64, "eye_distance_m": 5.7}

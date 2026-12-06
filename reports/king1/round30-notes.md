@@ -21,6 +21,7 @@ The fist, cuff and nearest forearm rings are taken as one solid, blurred in spac
 - E4 (0.85, 9 mm; points inside a neighbour sent under the form): 3,868 points moved (heartbeat 2 said 3,865; the log says 3,868), median 2.3-2.8 mm, 90th centile about 15 mm, most 18.7 mm. Drawn in clay and gold.
 - E5 (1.0, 13 mm): 3,900 points, median 3.9-4.3 mm, most 22.0 mm. Drawn in clay; gold with M2.
 - E6 (as E4, farthest move 45 mm instead of 22): 5,742 points, most 38.2 mm; groove share no better than E4 (z+ 17.5%, z- 11.8%); not drawn. It was made with one more step of the walk to the surface (24) than the committed script now takes (23).
+Normals of moved points turn by 10.8 degrees on average in E4 (most 66.6), 15.2 in E5 (most 156.4) and 16.9 in E6 (most 163.1): in E5 and E6 some points sent under a neighbour turn right over. The forearm's skin is not moved (0 points); only the fists' sixteen pieces move.
 Rod contact MEASURED: pairs touching kept 30 of 30 (z+) and 31 of 31 (z-) in E4, E5 and E6; the count of rod-surface samples inside pieces changes a little (E4, z+ block3 139 to 130, index 98 to 100; E5, z+ block3 139 to 125).
 
 ## 4. Numbers
@@ -55,6 +56,8 @@ Form from the shape (`round30-logs/groove30.py`, `groove30.log`): the fist seen 
 | W+E5 | 10.3% | 3.2 | 12.9% | 4.4 |
 | W+E6 | 17.5% | 6.6 | 11.8% | 4.0 |
 
+Across the walk (`round30-logs/walk30.log`; eleven of the 20 frames of each walk; W's walk is round 28's, W+E4+M2's was drawn this round at 30.5-31.9 s a frame for its last frames, film tier): fist minus wrist L50 W -14.7 to -16.5, W+E4+M2 -5.8 to -9.0; hue W -6.6 to -7.0, W+E4+M2 -3.6 to -3.9; z+ "line" W 0.21-0.41, W+E4+M2 0.01-0.18. The z+ fist's own L50 rises from 43-47 (W) to 56-58 (W+E4+M2); the z- fist's stays (44-52 in both).
+
 ## 5. Reading (STATED, from the whole frames and my own enlargements of them)
 
 - At close approach every state's fists are as light as the arm (the carried torch lights them); M2 gives them the arm's mottle, so fist and forearm read as one worn gold there. W's fists are smooth beside a mottled arm.
@@ -67,7 +70,11 @@ Form from the shape (`round30-logs/groove30.py`, `groove30.log`): the fist seen 
 
 Free space ran near the 750 MB reserve. To keep the reserve without removing work (`out/work/king1/r30_freed.log`): 23.1 MB of copies in `out/work/king1/attach/` from round 23 were removed, each after its byte-identical twin under `out/work/stills/` was checked by sha256 (the twins stay); 104 MB of byte-identical twins from closed King 1 rounds were joined as hard links (every path keeps its bytes). One pair that was not King 1's was made two files again at once. No original, scene or unpushed work was removed.
 
-## 7. Open and UNKNOWN
+## 7. Gates and what stayed
+
+MEASURED after every render had ended, on tree `1a028d86` (main `a4468e49` merged, no rebase; `dist` re-built first): typecheck exit 0, dist-check exit 0, `tools/still-fresh.test.mjs` exit 0 (`round30-logs/gates30.md`). `public/assets/gallery/bay1/` and `src/world/gallery/kings/surface.ts` differ from round 29's tip `c3db2ca9` by 0 lines: the branch still carries C (glb sha256 `314eb5e4...c30a`), as the comparisons' "current installed figure". Face: every trial logs all points outside the fists and every other piece equal to W's. Earlier takes kept: C, S, U, W, W+A, WA16, W+B at three levels, WB1 (negative control), A+B, and this round's first M and E, E2, E3, E6 (built, not drawn). Refs of rounds 27 to 29 are where they were.
+
+## 8. Open and UNKNOWN
 
 - Live frames a second with any trial: UNKNOWN (not measured this round).
 - Whether E4's fists read as fingers to the lead and to Brandon: UNKNOWN; the reading above is mine.
