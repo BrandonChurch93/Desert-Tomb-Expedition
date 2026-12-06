@@ -1184,19 +1184,23 @@ function buildDebris(seed: number): THREE.BufferGeometry[] {
   }
   // the kerb: along the edge of the right figure's box (z = 1.8 and x = 2.25) and of the right flank's (z = 1.1)
   const kerb = (x0: number, z0: number, x1: number, z1: number, n: number): void => {
-    for (let i = 0; i < n; i++) {
-      const t = (i + 0.5) / n;
-      const len = Math.hypot(x1 - x0, z1 - z0) / n;
-      const w = len * r.range(0.7, 1.35);
-      const h = r.range(0.13, 0.3);
+    // rubble, not a course: unequal stones at unequal spacing, turned any way, some lying flat, some on edge;
+    // none longer than 0.2 m or deeper than 0.17 m, so that none reaches past the box's edge (0.14 m away)
+    const len = Math.hypot(x1 - x0, z1 - z0);
+    let run = r.range(0, 0.05);
+    for (let i = 0; i < n * 3 && run < len - 0.05; i++) {
+      const w = r.range(0.09, 0.2);
+      const d = r.range(0.08, 0.17);
+      const h = r.range(0.07, 0.3) * (w > 0.15 ? 1 : 0.7);
+      const t = (run + w * 0.5) / len;
+      run += w * r.range(0.8, 1.05);
       const x = x0 + (x1 - x0) * t;
       const z = z0 + (z1 - z0) * t;
-      const along = Math.atan2(-(z1 - z0), x1 - x0);
-      const y = frontWalkFloor(z) + h * (0.5 - 0.22);
-      out.push(fallenBlock(x, y, z, w, h, r.range(0.11, 0.17), along + r.range(-0.3, 0.3), r.range(-0.14, 0.14), seed + out.length * 7, r.range(0.3, 0.84), 0));
+      const y = frontWalkFloor(z) + h * (0.5 - r.range(0.2, 0.42));
+      out.push(fallenBlock(x, y, z, w, h, d, r.range(0, Math.PI), r.range(-0.3, 0.3), seed + out.length * 7, r.range(0.25, 0.84), 0));
     }
   };
-  const K = KERB * 0.62;
+  const K = 0.14;
   kerb(0.86, 1.8 - K, 2.2, 1.8 - K, 6);
   kerb(2.25 - K, 1.72, 2.25 - K, 1.16, 3);
   kerb(2.3, 1.1 - K, 3.42, 1.1 - K, 5);
@@ -1253,7 +1257,7 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
     const nz = (SPLAY_X - FLANK_IN_X) / flankLen; // the flank's outward lie
     const breaks: Array<[number, number, number, number]> = [];
     const bs = new SeededRandom(seed).stream(`front.flank.breaks.${s}`);
-    for (let i = 0; i < 7; i++) breaks.push([bs.range(0.08, 0.92), bs.range(-0.2, 4.3), bs.range(0.12, 0.38), bs.range(0.03, 0.09)]);
+    for (let i = 0; i < 10; i++) breaks.push([bs.range(0.08, 0.92), bs.range(-0.2, 4.3), bs.range(0.14, 0.46), bs.range(0.05, 0.15)]);
     parts.push(
       grid(
         ts,
@@ -1292,8 +1296,9 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
       ysBack,
       (x, y) => {
         const out = sstep(TOP_Y, TOP_Y + 0.12, y);
-        const bed = rockBed(x + 300, y, seed + 12, 1.0);
-        return [x, y, WALL_Z - 0.1 + out * (0.3 - bed[0] * 0.7), bed[1]];
+        // beds and strips at about half the cliff's measure here: the panel is only 5 m broad
+        const bed = rockBed(x * 1.9 + 300, y * 1.5, seed + 12, 1.25);
+        return [x, y, WALL_Z - 0.1 + out * (0.24 - Math.min(0.24, bed[0] * 0.8)), bed[1]];
       },
       false,
     ),
