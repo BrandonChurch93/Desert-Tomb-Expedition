@@ -42,13 +42,20 @@ async function main() {
     {key:'approach', action:'emerge', ticks:240}, {key:'hiss', action:'hiss', ticks:90},
     {key:'tail lift', action:'tail_lift', ticks:90}, {key:'overhead strike', action:'strike', ticks:60, strikeVariant:0},
     {key:'sweep strike', action:'strike', ticks:60, strikeVariant:1},
-    {key:'back away', action:'back_away', ticks:90}
+    {key:'back away', action:'back_away', ticks:90},
+    // Continue on the same rig and retained foot targets, as in the authored motion cycle.
+    // Do not initialise a fresh, already aligned rig for the return or the fall.
+    ...(process.argv.includes('--through-fall') ? [
+      {key:'return', action:'walk', ticks:90},
+      {key:'flinch', action:'flinch', ticks:48},
+      {key:'fall', action:'fall', ticks:108},
+    ] as const : [])
   ] as const;
   const out = [];
   for (const phase of phases) {
     const { key, action, ticks } = phase;
     rig.setAction({ action: action as ScorpionAction,
-      ...(action==='emerge'?{targetXZ:[SCORPION_FIGHT_FLOOR_POS[0],SCORPION_FIGHT_FLOOR_POS[2]] as const}:{}),
+      ...(action==='emerge'||action==='walk'?{targetXZ:[SCORPION_FIGHT_FLOOR_POS[0],SCORPION_FIGHT_FLOOR_POS[2]] as const}:{}),
       ...('strikeVariant' in phase?{strikeVariant:phase.strikeVariant}:{}) });
     const hit = new Map<string, { first: number, last: number, ticks: number }>();
     let pairsTested=0;
