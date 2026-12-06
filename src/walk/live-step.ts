@@ -17,7 +17,7 @@ import {
   type ToolId,
   type Vec3,
 } from '../hands/tools';
-import type { HandSlot } from './state-table';
+import { checkTransitionTools, type HandSlot } from './state-table';
 import type { WalkSimulation } from './simulation';
 
 /** The move and turn asked for in a tick. The keys, the mouse, the sticks and the head all fill this one shape. */
@@ -68,6 +68,12 @@ export interface LiveHand {
 export const HAND_REACH_M = 0.35;
 /** Where the things that ride on the walker ride, above the floor under him (src/hands/tools.ts, syncCarriedPositions). */
 const RIDE_HEIGHT_M = 0.9;
+/** Optional Area 4a hero chest interaction centre (world/layout.json Area 4a, SP8: chest [10.85, -2.825, -39.962], jewel top ~ -2.63). */
+export const TREASURY_CHEST_INTERACT_POS: Vec3 = [10.85, -2.63, -39.962];
+/** Maximum horizontal reach for desktop press at the optional treasury chest (walker stop [10.0, -3.5, -40.162] is 0.87 m away). */
+export const TREASURY_CHEST_DESKTOP_REACH_M = 1.8;
+/** Maximum 3D reach from a tracked hand to the hero chest rim/jewel centre (0.25 m half-depth + 0.35 m HAND_REACH_M). */
+export const TREASURY_CHEST_HAND_REACH_M = 0.6;
 
 function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
   const w = sim.state.walker;
@@ -199,6 +205,36 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
       action: check.allowed ? 'door_open' : 'door_blocked',
       detail: check.allowed ? 'Sun disc turned in door seal' : `Missing: ${check.missingTools.join(', ')}`,
     };
+  }
+
+  // 4. Optional Area 4a treasury hero chest (SP8): first nearby press pries open with prybar (jewel stays visible on cloth);
+  //    a subsequent deliberate nearby press takes the gold scorpion jewel. A visitor may leave it and exit freely.
+  const chestDist = by
+    ? Math.hypot(
+        TREASURY_CHEST_INTERACT_POS[0] - by.at[0],
+        TREASURY_CHEST_INTERACT_POS[1] - by.at[1],
+        TREASURY_CHEST_INTERACT_POS[2] - by.at[2],
+      )
+    : Math.hypot(TREASURY_CHEST_INTERACT_POS[0] - pos[0], TREASURY_CHEST_INTERACT_POS[2] - pos[2]);
+  const chestReach = by ? TREASURY_CHEST_HAND_REACH_M : TREASURY_CHEST_DESKTOP_REACH_M;
+  if (chestDist <= chestReach) {
+    const m = s.mechanisms;
+    if (!m.treasuryChestOpened) {
+      const req = checkTransitionTools('treasury_entry', 'pry_treasury_chest', s.tools.inventory, false);
+      if (!req.allowed) {
+        return {
+          action: 'treasury_chest_blocked',
+          detail: `Missing: ${req.missingTools.join(', ')}`,
+        };
+      }
+      m.treasuryChestOpened = true;
+      m.treasurySmallCreaturesScattered = true;
+      return { action: 'pry_treasury_chest', detail: 'Pried open treasury chest' };
+    }
+    if (!m.treasuryJewelTaken && (!by || !by.useOnly)) {
+      m.treasuryJewelTaken = true;
+      return { action: 'take_treasury_jewel', detail: 'Took gold scorpion jewel' };
+    }
   }
 
   return { action: 'none', detail: 'Nothing within reach' };

@@ -42,6 +42,7 @@ export interface DustMoteSeed {
 export interface TreasuryGeometryBuild {
   readonly meshes: THREE.Mesh[];
   readonly heroChestLidPivot: THREE.Group;
+  readonly jewelMeshes: readonly THREE.Mesh[];
   readonly wallDustVeilMesh: THREE.Mesh;
   readonly flameCoreMesh: THREE.Mesh;
   readonly flameOuterMesh: THREE.Mesh;
@@ -667,6 +668,7 @@ export function buildTreasuryGeometry(
 
   // Gold scorpion jewel (~0.3 m long) resting on cloth inside hero chest + lapis inlay
   const jewelGoldParts: GeometryPart[] = [];
+  const jewelLapisParts: GeometryPart[] = [];
   const lapisParts: GeometryPart[] = [];
   const jx = heroChest.centre[0];
   const jy = heroChest.centre[1] - 0.035;
@@ -675,7 +677,7 @@ export function buildTreasuryGeometry(
     geometry: new THREE.BoxGeometry(0.11, 0.032, 0.16),
     matrix: makeTransform(jx, jy, jz),
   });
-  lapisParts.push({
+  jewelLapisParts.push({
     geometry: new THREE.BoxGeometry(0.06, 0.038, 0.1),
     matrix: makeTransform(jx, jy + 0.005, jz),
   });
@@ -691,10 +693,12 @@ export function buildTreasuryGeometry(
     });
   }
   const jewelGeom = mergeGeometryParts(jewelGoldParts);
-  disposables.push(jewelGeom);
-  meshes.push(
-    tagMesh(new THREE.Mesh(jewelGeom, materials.hammeredGold), 'treasury_gold_scorpion_jewel', 'prop'),
-  );
+  const jewelLapisGeom = mergeGeometryParts(jewelLapisParts);
+  disposables.push(jewelGeom, jewelLapisGeom);
+  const jewelGoldMesh = tagMesh(new THREE.Mesh(jewelGeom, materials.hammeredGold), 'treasury_gold_scorpion_jewel', 'prop');
+  const jewelLapisMesh = tagMesh(new THREE.Mesh(jewelLapisGeom, materials.lapisInlay), 'treasury_gold_scorpion_jewel_inlay', 'prop');
+  const jewelMeshes: readonly THREE.Mesh[] = [jewelGoldMesh, jewelLapisMesh];
+  meshes.push(jewelGoldMesh, jewelLapisMesh);
 
   // Add iron wall sconce bracket to chestIronParts
   const [bx, by, bz] = TREASURY_SCONCE.bracketPos;
@@ -1123,6 +1127,7 @@ export function buildTreasuryGeometry(
   return {
     meshes,
     heroChestLidPivot,
+    jewelMeshes,
     wallDustVeilMesh,
     flameCoreMesh,
     flameOuterMesh,
