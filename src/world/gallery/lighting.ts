@@ -198,7 +198,10 @@ export function applyGalleryFireLight(
   const cap = { value: options.maxLight ?? GALLERY_NO_LIGHT_CAP };
   const uniforms = options.uniforms;
 
-  const cacheKey = `gallery_fire_light_v2_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}_${inpaintRect ? 'inp' : 'std'}`;
+  const inpaintKey = inpaintRect
+    ? `inp_${inpaintRect.map((n) => n.toFixed(4)).join('_')}`
+    : 'std';
+  const cacheKey = `gallery_fire_light_v2_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}_${inpaintKey}`;
   material.customProgramCacheKey = () => cacheKey;
 
   material.onBeforeCompile = (shader) => {
