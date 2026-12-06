@@ -1,0 +1,64 @@
+free disk: 1.5 GB; work.freeDiskGb asks 10 GB -- SHORT
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+engine 1: gallery.look pixels 2fecbd34781de3c7 drawn again 2fecbd34781de3c7 samples 16 load+draw 143.3 s
+free disk: 1.5 GB; work.freeDiskGb asks 10 GB -- SHORT
+engine 2: gallery.look pixels 3ebbe2af853cc00f drawn again 3ebbe2af853cc00f samples 16 load+draw 95.0 s
+  engine 1 vs engine 2: 1 differing pixels
+    x 91 y 21: 34,10,3,255 -> 35,11,3,255
+free disk: 1.5 GB; work.freeDiskGb asks 10 GB -- SHORT
+engine 3: gallery.look pixels 9a3c7a385dedf6fc drawn again 9a3c7a385dedf6fc samples 16 load+draw 94.4 s
+  engine 1 vs engine 3: 34 differing pixels
+    x 16 y 24: 108,46,15,255 -> 109,46,15,255
+    x 15 y 27: 161,84,37,255 -> 162,84,37,255
+    x 43 y 46: 220,162,62,255 -> 220,161,61,255
+    x 45 y 46: 239,218,132,255 -> 240,218,132,255
+    x 96 y 48: 71,28,12,255 -> 72,28,12,255
+    x 30 y 49: 79,42,24,255 -> 79,43,24,255
+    x 31 y 49: 87,45,25,255 -> 87,46,25,255
+    x 96 y 49: 147,76,33,255 -> 147,76,34,255
+    x 97 y 49: 97,52,28,255 -> 98,52,28,255
+    x 14 y 53: 113,71,45,255 -> 113,72,45,255
+    x 0 y 54: 50,20,9,255 -> 49,20,9,255
+    x 1 y 54: 49,22,10,255 -> 50,23,10,255
+    x 3 y 54: 58,29,15,255 -> 58,30,15,255
+    x 4 y 54: 65,32,15,255 -> 66,32,16,255
+    x 5 y 54: 82,39,18,255 -> 83,39,18,255
+    x 6 y 54: 99,46,19,255 -> 99,47,19,255
+    x 7 y 54: 107,49,19,255 -> 107,49,20,255
+    x 8 y 54: 101,45,18,255 -> 101,46,18,255
+    x 9 y 54: 95,43,18,255 -> 98,46,20,255
+    x 12 y 54: 79,40,22,255 -> 80,41,22,255
+    x 116 y 54: 151,79,33,255 -> 151,80,33,255
+    x 118 y 54: 181,105,39,255 -> 182,105,39,255
+    x 1 y 55: 60,30,14,255 -> 59,30,14,255
+    x 3 y 55: 72,37,19,255 -> 72,38,20,255
+    x 4 y 55: 76,40,21,255 -> 77,40,22,255
+    x 6 y 55: 80,42,23,255 -> 80,43,23,255
+    x 7 y 55: 78,41,22,255 -> 79,42,22,255
+    x 8 y 55: 80,42,23,255 -> 81,43,23,255
+    x 120 y 55: 87,44,22,255 -> 88,44,23,255
+    x 123 y 55: 106,49,21,255 -> 105,49,21,255
+    x 124 y 55: 100,45,18,255 -> 99,44,18,255
+    x 125 y 55: 96,42,16,255 -> 95,41,15,255
+    x 126 y 55: 91,38,13,255 -> 89,37,12,255
+    x 127 y 55: 76,31,11,255 -> 74,30,10,255
+free disk: 1.5 GB; work.freeDiskGb asks 10 GB -- SHORT
+engine 4: gallery.look pixels 2fecbd34781de3c7 drawn again 2fecbd34781de3c7 samples 16 load+draw 90.9 s
+  engine 1 vs engine 4: 0 differing pixels
+free disk: 1.5 GB; work.freeDiskGb asks 10 GB -- SHORT
+engine 5: gallery.look pixels 2fecbd34781de3c7 drawn again 2fecbd34781de3c7 samples 16 load+draw 88.3 s
+  engine 1 vs engine 5: 0 differing pixels
+states seen: {"2fecbd34781de3c7":3,"3ebbe2af853cc00f":1,"9a3c7a385dedf6fc":1}
+end 2026-12-06T04:51:00.009Z
+exit 0
