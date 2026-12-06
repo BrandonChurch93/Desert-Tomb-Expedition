@@ -1,0 +1,80 @@
+SCORPION R41 REPORT — INDEPENDENT DRAWN-TRIANGLE CHECK & REAR KNEE POSE
+========================================================================
+Date: 2026-12-06
+Code branch: agent/scorpion-r41-toe-knee @ 73324fe733da1dd30005956f7b68531d72435e2b (up to date with origin/main)
+Preserved R40 baseline: agent/scorpion-r40-sand-foot @ 153583d37f52b5e1871f3daadd82a335d1c42aae (untouched)
+Proof branch: agent/scorpion-look-proof-r41
+Render processes used: 2 of 2 (Render 1 = r40_base; Render 2 = r41_cand; each captured both playable Gallery and S09 film view)
+No main push, no old R40 transfer repeated, no audio, no licence changes, no bpy on main.
+
+1. INDEPENDENT DRAWN-TRIANGLE METHODOLOGY (NOT R40'S OWN SAMPLER)
+- Independently extracted all actually drawn world-space triangles of `arch_floor` (2 tris in zone)
+  and `arch_sand` (576 tris in zone, applying exact GPU `sandLipT` vertex shader offset from
+  `src/world/gallery/architecture/loader.ts` lines 264-266 AND evaluating exact GPU fragment shader
+  `sandEdgeFbm` + `edgeAlpha` from lines 273-307) directly from `engine.scene`.
+- Independently scanned EVERY drawn vertex of each `scorpion_leg_${id}_tibia_mesh` in world space
+  to measure both:
+  * distal claw-tip vertex (`distal`, max local X) vs visible drawn surface (`distalToVisibleMm`),
+  * lowest ventral claw vertex (`lowest`, min world Y) vs visible drawn surface (`lowestToVisibleMm`),
+  * plus signed distance to drawn sand (`distalToSandMm`) and drawn stone (`distalToFloorMm`).
+- Classified every planted sample into 3 zones by actual GPU fragment alpha:
+  * `stone` (no sand triangle or `sandAlpha < 0.05`),
+  * `feathered_transition` (`0.05 <= sandAlpha < 0.98`, thin inner sand apron blending over stone),
+  * `outer_drift` (`sandAlpha >= 0.98`, solid opaque sloping sand bank).
+- Evaluated in BOTH:
+  (A) Real playable Gallery (`customCamera === null`, freely turned player eye, both flanks,
+      uncut 8.0 s = 160 frames at native 20 fps, emerge -> hiss -> strike -> back_away, silent MP4),
+  (B) Film view `S09` (`scorpionFitCamera`: pos=[0,-1.85,-88.5], lookAt=[0,-2.25,-96.0], vfov=52 deg)
+      at f=36 (emerge), f=56 (hiss), f=155 (back_away).
+
+2. INDEPENDENT SIGNED DISTANCES — `r40_base` vs `r41_cand`
+A. `r40_base` (preserved R40 baseline):
+- `outer_drift` (497 planted samples, alpha>=0.98):
+  * distal to drawn sand: 0.0..0.0 mm (+35.5..+337.9 mm above drawn floor)
+  * lowest ventral claw vertex to drawn sand: -31.0..-15.3 mm (natural 1.5-3.1 cm claw thickness)
+- `feathered_transition` (229 planted samples, 0.05<=alpha<0.98):
+  * distal to visible surface: 0.0..+20.3 mm (to drawn sand 0.0 mm; to drawn floor +11.0..+34.1 mm)
+  * lowest ventral claw vertex to visible surface: -24.6..+5.8 mm
+  * Failed/compromise case exposed by independent check: at S09 f=56 (hiss), `L1` (alpha=0.458)
+    sits on semi-transparent sand +19.6 mm above stone (lowest vertex +0.8 mm over stone); `R2`
+    (alpha=0.194) sits +15.9 mm above stone (lowest vertex -6.0 mm).
+- `stone` (255 planted samples, alpha<0.05):
+  * distal to visible floor: 0.0..+13.7 mm; lowest ventral vertex -23.3..+3.0 mm.
+  * Failed/compromise case exposed by independent check: at S09 f=56 (hiss), `L0` lands on an
+    invisible `alpha=0.044` sand-lip triangle +13.7 mm above drawn stone (lowest vertex +1.7 mm).
+
+B. `r41_cand` (one local rear-leg pose adjustment):
+- `outer_drift` (434 planted samples, alpha>=0.98):
+  * distal to drawn sand: 0.0..0.0 mm (+32.8..+347.6 mm above drawn floor)
+  * lowest ventral claw vertex to drawn sand: -36.8..-16.4 mm
+- `feathered_transition` (308 planted samples, 0.05<=alpha<0.98):
+  * distal to visible surface: 0.0..+24.0 mm (to drawn sand 0.0 mm; to drawn floor +14.4..+39.7 mm)
+  * lowest ventral claw vertex to visible surface: -29.0..+3.2 mm
+- `stone` (242 planted samples, alpha<0.05):
+  * distal to visible floor: 0.0..+11.4 mm; lowest ventral vertex -30.8..-6.0 mm (0 floating ventral vertices).
+
+3. RAISED REAR KNEE IN MOTION AGAINST S09 / T-G / T-H & ONE LOCAL ADJUSTMENT
+- In `r40_base`, rear legs L3/R3 visibly kinked sharper than S09/T-G/T-H because `restFootXMag[3]=1.88`
+  was narrower than mid legs (`2.14`) despite identical femur/tibia lengths (`L1=1.20, L2=1.30`):
+  * `L3`: interior knee angle 73.8..90.9 deg, max femur pitch +53.2 deg, max knee Y = -1.9798 m.
+  * `R3`: interior knee angle 57.4..86.1 deg, max femur pitch +50.3 deg, max knee Y = -2.0575 m.
+- ONE local leg-pose adjustment in `src/creatures/scorpion.ts` (2 numbers only, ground contact,
+  body, head, claws, camera, and lights fixed):
+  * `restFootZ[3]: -1.06 -> -1.24`, `restFootXMag[3]: 1.88 -> 2.18`.
+- Measured improvement in `r41_cand`:
+  * `L3`: interior knee angle opens to 93.8..105.7 deg (+20.0 deg less acute!), max femur pitch
+    drops to +42.5 deg (-10.7 deg), max knee Y drops to -2.0974 m (-117.6 mm lower).
+  * `R3`: interior knee angle opens to 83.2..111.3 deg (+25.8 deg less acute, eliminating the
+    57.4 deg pinch!), max femur pitch drops to +42.2 deg (-8.1 deg), max knee Y drops to -2.1973 m
+    (-139.8 mm lower).
+  * Joint limits: `maxPastDeg = 0.0 deg` across all 8 legs and 160 frames.
+  * Stationary roll (hiss/strike): `1.72 deg` max (unchanged).
+
+4. COSTS & TESTS
+- Scene costs (identical in `r40_base` and `r41_cand`):
+  * triangles = 242,382 | meshes = 483 | textureMb = 50.755 | lights = 42
+  * Playable drawMs: `r40_base` avg 170.5 ms (p95 48.1 ms) vs `r41_cand` avg 168.0 ms (p95 50.9 ms)
+  * Console errors: 0 in both runs.
+- Automated tests:
+  * `npx tsc --noEmit`: clean (0 errors).
+  * `npx vitest run src/creatures/`: 2 test files passed, 6/6 tests passed.
