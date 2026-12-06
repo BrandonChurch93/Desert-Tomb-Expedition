@@ -1,7 +1,17 @@
 // The live tick of the walk (kit/05-ARCHITECTURE.md, The state): one code path for the desktop's keys and mouse
 // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
 // No wall clock and no chance: the state changes from the inputs alone.
-import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, LAYOUT_AREAS, resolveHorizontalCollision, type BoxCollider } from '../scenes/colliders';
+import {
+  areaIdAtPosition,
+  BRIDGE_SHAFT,
+  fallsIntoBridgeShaft,
+  floorHeightAt,
+  hitBridgeBladeIndex,
+  LAYOUT_AREAS,
+  resolveHorizontalCollision,
+  syncBridgeBladeColliders,
+  type BoxCollider,
+} from '../scenes/colliders';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import {
   ALL_TOOL_IDS,
@@ -80,7 +90,26 @@ export const TREASURY_CHEST_DESKTOP_REACH_M = 1.8;
 /** Maximum 3D reach from a tracked hand to the hero chest rim/jewel centre (0.25 m half-depth + 0.35 m HAND_REACH_M). */
 export const TREASURY_CHEST_HAND_REACH_M = 0.6;
 
-function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
+function checkBridgeBladeStrike(sim: WalkSimulation, n: LiveNumbers): boolean {
+  const m = sim.state.mechanisms;
+  if (m.escapeActive) return false;
+  const w = sim.state.walker;
+  const hitIdx = hitBridgeBladeIndex(
+    w.x,
+    w.y,
+    w.z,
+    n.bodyWidthM * 0.5,
+    n.eyeHeightM,
+    m.bladeAnglesRad,
+    m.bladeFallen,
+  );
+  if (hitIdx < 0) return false;
+  sim.triggerSetBack('sb_bridge_blade');
+  sim.state.areaId = areaIdAtPosition(w.x, w.z);
+  return true;
+}
+
+function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): boolean {
   const w = sim.state.walker;
   const res = resolveHorizontalCollision(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders);
   // The shaft under the blade bridge (world/layout.json, area 5, "Shaft"): a walker who steps off a ledge's edge or
@@ -94,13 +123,14 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
         : `sb_escape_${m.escapeFurthestRoom}`;
     sim.triggerSetBack(m.escapeActive ? escapeSb : 'sb_bridge_fall');
     sim.state.areaId = areaIdAtPosition(w.x, w.z);
-    return;
+    return true;
   }
   w.x = res.x;
   w.z = res.z;
   w.y = floorHeightAt(res.x, res.z);
   w.eyeY = w.y + n.eyeHeightM;
   sim.state.areaId = areaIdAtPosition(w.x, w.z);
+  return checkBridgeBladeStrike(sim, n);
 }
 
 /** Steps `ticks` whole ticks of the live walk from one input. Returns the ticks stepped. */
@@ -115,6 +145,8 @@ export function stepLiveTicks(
   const dt = 1 / n.tickHz;
   const turnRate = (n.smoothDegreesPerSecond * Math.PI) / 180;
 
+  syncBridgeBladeColliders(colliders, s.mechanisms.bladeAnglesRad, s.mechanisms.bladeFallen);
+
   if (input.yawDelta) s.walker.yaw += input.yawDelta;
   if (input.pitchDelta) s.walker.pitch = Math.max(-1.35, Math.min(1.35, s.walker.pitch + input.pitchDelta));
   if (input.headShift && (input.headShift[0] !== 0 || input.headShift[1] !== 0)) {
@@ -125,6 +157,7 @@ export function stepLiveTicks(
   for (let i = 0; i < steps; i++) {
     if (input.turn !== 0) s.walker.yaw -= input.turn * turnRate * dt;
     let moved = false;
+    let setBack = false;
     if (input.forward !== 0 || input.right !== 0) {
       const len = Math.hypot(input.forward, input.right) || 1;
       const f = input.forward / len;
@@ -134,10 +167,14 @@ export function stepLiveTicks(
       const cosY = Math.cos(s.walker.yaw);
       const dx = (-sinY * f + cosY * r) * speed * dt;
       const dz = (-cosY * f - sinY * r) * speed * dt;
-      moveTo(sim, colliders, n, s.walker.x + dx, s.walker.z + dz);
-      moved = true;
+      setBack = moveTo(sim, colliders, n, s.walker.x + dx, s.walker.z + dz);
+      moved = !setBack;
     }
     sim.stepOneTick();
+    syncBridgeBladeColliders(colliders, s.mechanisms.bladeAnglesRad, s.mechanisms.bladeFallen);
+    if (!setBack && checkBridgeBladeStrike(sim, n)) {
+      moved = false;
+    }
     s.walker.moving = moved;
     s.walker.running = moved && input.run;
   }

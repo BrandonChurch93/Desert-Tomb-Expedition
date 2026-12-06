@@ -3,6 +3,7 @@
 
 import { SeededRandom } from '../core/random';
 import type { Vec3 } from '../walk/state-table';
+import { BRIDGE_BLADES } from '../world/bridge/spec';
 
 export type EscapeRoomId = 'burial' | 'gallery' | 'keyroom' | 'bridge' | 'pillars' | 'ramp' | 'outside';
 
@@ -99,14 +100,31 @@ export interface MechanismState {
   escapeTombFrontCollapseProgress: number;
 }
 
-/** Z positions of the four swinging bronze blades in Area 5 (from world/layout.json). */
-export const BLADE_Z_POSITIONS: readonly [number, number, number, number] = [-57.4, -58.9, -60.4, -61.9];
-/** Phase offsets (rad) so the four blades swing out of step. */
-export const BLADE_PHASES_RAD: readonly [number, number, number, number] = [0.0, 1.45, 2.95, 4.4];
-/** Angular frequency of blade pendulums (rad/s) — ~4.5 s full period. */
-export const BLADE_OMEGA_RAD_S = 1.4;
-/** Maximum pendulum swing angle (rad). */
-export const BLADE_MAX_ANGLE_RAD = 0.85;
+/** Z positions of the four swinging bronze blades in Area 5 (from world/layout.json via BRIDGE_BLADES). */
+export const BLADE_Z_POSITIONS: readonly [number, number, number, number] = [
+  BRIDGE_BLADES[0].z,
+  BRIDGE_BLADES[1].z,
+  BRIDGE_BLADES[2].z,
+  BRIDGE_BLADES[3].z,
+];
+/** Phase offsets (rad) matching rendered BRIDGE_BLADES so simulation and visuals stay in lockstep. */
+export const BLADE_PHASES_RAD: readonly [number, number, number, number] = [
+  BRIDGE_BLADES[0].phaseOffsetRad,
+  BRIDGE_BLADES[1].phaseOffsetRad,
+  BRIDGE_BLADES[2].phaseOffsetRad,
+  BRIDGE_BLADES[3].phaseOffsetRad,
+];
+/** Angular frequencies (rad/s) matching rendered BRIDGE_BLADES. */
+export const BLADE_OMEGAS_RAD_S: readonly [number, number, number, number] = [
+  BRIDGE_BLADES[0].angularFreqRadPerSec,
+  BRIDGE_BLADES[1].angularFreqRadPerSec,
+  BRIDGE_BLADES[2].angularFreqRadPerSec,
+  BRIDGE_BLADES[3].angularFreqRadPerSec,
+];
+/** Reference angular frequency of blade 1 (rad/s). */
+export const BLADE_OMEGA_RAD_S = BRIDGE_BLADES[0].angularFreqRadPerSec;
+/** Maximum pendulum swing angle (rad) — asin(1.75 / 7.45) ≈ 0.2371 rad (±1.75 m on 7.45 m chains). */
+export const BLADE_MAX_ANGLE_RAD = BRIDGE_BLADES[0].maxAngleRad;
 
 /** Planning rate for key room spiked ceiling: 0.75 m travel to standing eye height in 20 s. */
 export const CEILING_DROP_SPEED_MPS = 0.75 / 20.0;
@@ -469,7 +487,7 @@ export function cloneMechanismState(m: MechanismState): MechanismState {
 }
 
 /** Returns the horizontal X centre of blade `index` (0..3) at its current swing angle. */
-export function bladeTipX(angleRad: number, chainLengthM = 4.2): number {
+export function bladeTipX(angleRad: number, chainLengthM = BRIDGE_BLADES[0].chainLength): number {
   return Math.sin(angleRad) * chainLengthM;
 }
 
@@ -510,8 +528,9 @@ export function stepMechanisms(
   // Area 5: Four swinging blades oscillate out of step until they fall in the escape
   for (let i = 0; i < 4; i++) {
     if (!m.bladeFallen[i]) {
+      const spec = BRIDGE_BLADES[i];
       m.bladeAnglesRad[i] =
-        Math.sin(elapsedSeconds * BLADE_OMEGA_RAD_S + BLADE_PHASES_RAD[i]) * BLADE_MAX_ANGLE_RAD;
+        spec.maxAngleRad * Math.sin(elapsedSeconds * spec.angularFreqRadPerSec + spec.phaseOffsetRad);
     }
   }
 

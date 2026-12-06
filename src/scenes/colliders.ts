@@ -3,6 +3,7 @@
 
 import layout from '../../world/layout.json';
 import type { Vec3 } from '../walk/state-table';
+import { BRIDGE_BLADES } from '../world/bridge/spec';
 
 export interface LayoutSolid {
   name: string;
@@ -189,6 +190,94 @@ export function fallsIntoBridgeShaft(x: number, z: number, swingProgress: number
   return overBridgeShaft(x, z) && !onBridgeDeck(x, z, swingProgress, segmentsBroken);
 }
 
+const BRIDGE_BLADE_NAME_RE = /^Bronze blade (\d+)$/i;
+
+/** Returns 0..3 for Area 5's four swinging bronze blade colliders, or -1 for any other collider. */
+export function bridgeBladeIndexForCollider(c: Pick<BoxCollider, 'areaId' | 'name'>): number {
+  if (c.areaId !== '5') return -1;
+  const match = BRIDGE_BLADE_NAME_RE.exec(c.name);
+  if (!match) return -1;
+  const idx = Number(match[1]) - 1;
+  return idx >= 0 && idx < BRIDGE_BLADES.length ? idx : -1;
+}
+
+/**
+ * Exact world-space centre [x, y, z] of bridge pendulum blade `index` (0..3) at `angleRad`.
+ * Matches `BridgeUnit.blades[index].getWorldBladeCentre()` bit-for-bit.
+ */
+export function bridgeBladeWorldCentre(index: number, angleRad: number): Vec3 {
+  const spec = BRIDGE_BLADES[index];
+  return [
+    Math.sin(angleRad) * spec.chainLength,
+    spec.pivotY - Math.cos(angleRad) * spec.chainLength,
+    spec.z,
+  ];
+}
+
+/**
+ * Sync the four Area 5 bronze blade BoxColliders to the exact rendered pendulum positions and fallen state.
+ */
+export function syncBridgeBladeColliders(
+  colliders: readonly BoxCollider[],
+  bladeAnglesRad: readonly number[],
+  bladeFallen: readonly boolean[],
+): void {
+  for (const c of colliders) {
+    const idx = bridgeBladeIndexForCollider(c);
+    if (idx < 0) continue;
+    const fallen = Boolean(bladeFallen[idx]);
+    c.active = !fallen;
+    if (!fallen) {
+      const angle = bladeAnglesRad[idx] ?? 0;
+      const [bx, by, bz] = bridgeBladeWorldCentre(idx, angle);
+      c.centre[0] = bx;
+      c.centre[1] = by;
+      c.centre[2] = bz;
+      c.tiltZRad = angle;
+    }
+  }
+}
+
+/**
+ * Returns the index (0..3) of a non-fallen swinging bridge blade overlapping the walker's cylinder,
+ * or -1 if the walker is clear of all four blades.
+ * Uses the exact same circle-vs-box geometry as `resolveHorizontalCollision` at each blade's live world centre.
+ */
+export function hitBridgeBladeIndex(
+  x: number,
+  y: number,
+  z: number,
+  bodyRadius: number,
+  bodyHeight: number,
+  bladeAnglesRad: readonly number[],
+  bladeFallen: readonly boolean[],
+): number {
+  const yMin = y + 0.15;
+  const yMax = y + bodyHeight;
+  for (let i = 0; i < BRIDGE_BLADES.length; i++) {
+    if (bladeFallen[i]) continue;
+    const spec = BRIDGE_BLADES[i];
+    const angle = bladeAnglesRad[i] ?? 0;
+    const [bx, by, bz] = bridgeBladeWorldCentre(i, angle);
+    const cMinY = by - spec.depth * 0.5;
+    const cMaxY = by + spec.depth * 0.5;
+    if (cMaxY < yMin || cMinY > yMax) continue;
+
+    const dx = x - bx;
+    const dz = z - bz;
+    const hx = spec.width * 0.5;
+    const hz = spec.thickness * 0.5;
+    const cx = Math.max(-hx, Math.min(hx, dx));
+    const cz = Math.max(-hz, Math.min(hz, dz));
+    const ex = dx - cx;
+    const ez = dz - cz;
+    if (ex * ex + ez * ez < bodyRadius * bodyRadius) {
+      return i;
+    }
+  }
+  return -1;
+}
+
 /**
  * The key room's two door slabs (world/layout.json, area 6; kit/02-SUBJECT.md line 79: "The entry slab hangs at
  * z -65.85 and travels 2.2 m down. The far door slab hangs at z -70.15 and travels 2.0 m.").
@@ -261,6 +350,9 @@ export function resolveHorizontalCollision(
   for (const c of colliders) {
     if (!c.active) continue;
     if (c.category !== 'wall' && c.category !== 'obstacle') continue;
+    // Swinging bronze blades are lethal timed hazards handled by hitBridgeBladeIndex (sb_bridge_blade),
+    // not static walls that push the walker away.
+    if (bridgeBladeIndexForCollider(c) >= 0) continue;
     const cMinY = c.centre[1] - c.size[1] / 2;
     const cMaxY = c.centre[1] + c.size[1] / 2;
     if (cMaxY < yMin || cMinY > yMax) continue;

@@ -49,6 +49,7 @@ export interface PendulumBladeHandle {
   readonly bladeMesh: THREE.Mesh;
   readonly chainsMesh: THREE.Mesh;
   readonly getAngleRad: () => number;
+  readonly setAngleRad: (angleRad: number) => void;
   readonly getWorldBladeCentre: (out?: THREE.Vector3) => THREE.Vector3;
   readonly setDropped: (dropped01: number) => void;
 }
@@ -239,6 +240,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     bladeMesh: rig.bladeMesh,
     chainsMesh: rig.chainsMesh,
     getAngleRad: () => bladeAngles[rig.spec.index],
+    setAngleRad: (angleRad: number) => {
+      const idx = rig.spec.index;
+      const drop = bladeDrops[idx];
+      bladeAngles[idx] = angleRad;
+      rig.pivotGroup.rotation.z = angleRad * (1 - drop * 0.85);
+    },
     getWorldBladeCentre: (out = new THREE.Vector3()) => {
       const a = bladeAngles[rig.spec.index];
       const drop = bladeDrops[rig.spec.index];
