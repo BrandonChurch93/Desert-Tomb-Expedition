@@ -247,31 +247,39 @@ function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
   material.polygonOffsetUnits = -2;
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r9`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r48b`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vSandLocalPos;`,
+varying vec2 vSandWorldXZ;
+varying float vSandLocalY;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-vSandLocalPos = position;
-// Slide the thin inner sand lip (y < 0.048m) smoothly inward over the unoccluded lit flagstones
-// and float it slightly above y=0 so the feathered alpha apron blends over bright stone
-// while thicker drifts (y >= 0.048m) stay 100% opaque over the dark baked floor shadow.
-float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
-transformed.x -= sign(position.x) * 0.52 * sandLipT;
-transformed.y = max(transformed.y, 0.005 * sandLipT);`,
+vSandLocalY = position.y;
+	// Organic scalloped inward reach (0.24–0.40m) instead of a ruler-straight 0.52m stretch,
+	// preventing horizontal comb-streak UV stretching while keeping thicker drifts (y >= 0.034m)
+	// 100% opaque over dark baked floor shadows.
+	float sandLipT = (1.0 - smoothstep(0.0, 0.044, position.y)) * smoothstep(0.30, 0.85, abs(position.x));
+		float sideSgn = sign(position.x);
+		float organicReach = 0.30
+		  + 0.09 * (0.5 + 0.5 * sin(position.z * 0.73 + sideSgn * 1.4))
+		  + 0.05 * (0.5 + 0.5 * cos(position.z * 1.91 - sideSgn * 2.1));
+		transformed.x -= sideSgn * organicReach * sandLipT;
+	transformed.y = max(transformed.y, 0.005 * sandLipT);
+	// Pass POST-STRETCH xz so fragment feather noise is isotropic and never comb-streaked.
+	vSandWorldXZ = transformed.xz;`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vSandLocalPos;
+varying vec2 vSandWorldXZ;
+varying float vSandLocalY;
 float sandHash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -287,11 +295,10 @@ float sandValNoise(vec2 p) {
   float d = sandHash21(i + vec2(1.0, 1.0));
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
-float sandEdgeFbm(vec2 p) {
-  float v = 0.0;
-  v += 0.55 * sandValNoise(p);
-  v += 0.30 * sandValNoise(p * 2.7 + vec2(13.1, 7.4));
-  v += 0.15 * sandValNoise(p * 7.9 + vec2(3.7, 19.2));
+float sandEdgeFbm(vec2 p, float aa) {
+  float v = 0.55 * sandValNoise(p);
+  v += 0.30 * mix(0.5, sandValNoise(p * 2.1 + vec2(13.1, 7.4)), aa);
+  v += 0.15 * mix(0.5, sandValNoise(p * 4.3 + vec2(3.7, 19.2)), aa * aa);
   return v;
 }`,
       )
@@ -299,12 +306,14 @@ float sandEdgeFbm(vec2 p) {
         '#include <alphamap_fragment>',
         `#include <alphamap_fragment>
 {
-  float sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
-  float sandGrainN = sandValNoise(vSandLocalPos.xz * 28.0);
-  float edgePerturb = (sandDriftN - 0.5) * 0.022 + (sandGrainN - 0.5) * 0.008;
-  float edgeAlpha = smoothstep(0.001, 0.036, vSandLocalPos.y + edgePerturb);
-  // Keep everything above y=0.040m 100% opaque so dark baked floor shadows stay completely covered.
-  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.034, 0.046, vSandLocalPos.y));
+  // Bandlimited isotropic wind-blown drift feather in post-stretch world XZ (zero grazing-angle shimmer)
+  float sandAa = 1.0 - smoothstep(0.015, 0.08, length(fwidth(vSandWorldXZ)));
+  float sandMacroN = sandEdgeFbm(vSandWorldXZ * 0.85, sandAa);
+  float sandMedN = sandEdgeFbm(vSandWorldXZ * 2.2 + vec2(5.2, 11.7), sandAa);
+  float edgePerturb = (sandMacroN - 0.5) * 0.030 + (sandMedN - 0.5) * 0.012 * sandAa;
+  float edgeAlpha = smoothstep(-0.002, 0.034, vSandLocalY + edgePerturb);
+  // Keep everything above y=0.032m 100% opaque so dark baked floor shadows stay completely covered.
+  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.024, 0.034, vSandLocalY));
   diffuseColor.a *= edgeAlpha;
 }`,
       );
