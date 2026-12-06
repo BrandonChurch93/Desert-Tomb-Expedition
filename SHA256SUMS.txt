@@ -1,0 +1,11 @@
+d71789c56d6be7c851266ff01bd815bc651e7db7ba90207b27314fef030ea0aa  pillars-r1-baseline-regular-film.png
+b263ede411c7a4d5356f530b6c935381cd1bf135ac04c3ab0f1a6bb104054f51  pillars-r1-baseline-s04-film.png
+d2e07d26f4e78f69314e1b6cf9fc4bac3ba973f7cf2c2ea967be8dafb08078c2  pillars-r1-compare-regular-unmarked.png
+5cbe18a6ee7fef08d194fbfc1bc001a0eba3aa20dd21015565868cbcad93295f  pillars-r1-compare-s04-unmarked.png
+72177cc5b44cc358b8f42066ff05c1abb7bca1d6bf739d2e72266ea4fa972367  pillars-r1-detail-far-unmarked.png
+de292e33bea647e08660c7ab720c40457e0d5dfdb3251b4419b9da2fd44e4fe8  pillars-r1-final-regular-film.png
+c512641779f332b9e6ebb5033f113bce75536b5e93e540bfb88445195b4837eb  pillars-r1-final-s04-film.png
+0bb42b0a290015320bf82996d58a71713401894f08df55a50e5beab008fa83f0  pillars-r1-pass1-s04-film-1360.png
+13b1e28c541e8413710c12fae75ca6648522b3ddda549efc315ffc60d2cede9a  pillars-r1-pass2-s04-film-1360.png
+f2ceec734e2150047acfb4905ed6dca334d62db138b32f687c00d7076d093f54  pillars-r1-pass3a-s04-film-1360.png
+8a2482c6fa5638c8b14e2d9f9759127b423de870bab3f06c94ab168e4a88e1e3  pillars-r1-pass3b-s04-film-1360.png
