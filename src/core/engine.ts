@@ -1344,6 +1344,7 @@ export class Engine {
       this.walkSim.state.tools.inventory.torch.location = 'other_hand';
       this.walkSim.state.tools.inventory.torch.lit = true;
       this.walkSim.state.mechanisms.burialOilLit = false;
+      this.walkSim.state.mechanisms.scorpionDefeated = true;
     }
     this.autopilotQueue = bundle.walkCommands.map((c) => ({ ...c }));
     this.autopilotWaitTicks = 0;
@@ -1352,8 +1353,8 @@ export class Engine {
     this.scene.fog = null;
     this.sampler.exposure = 1.0;
 
-    this.applyPerformerFrame(0);
     this.syncBlockoutVisuals();
+    this.applyPerformerFrame(0);
 
     return {
       clipName,
@@ -1381,8 +1382,8 @@ export class Engine {
       this.stepBlockoutAutopilot(steps);
       this.performerTick = Math.min(this.performerClip.frames.length - 1, this.performerTick + steps);
     }
-    this.applyPerformerFrame(this.performerTick);
     this.syncBlockoutVisuals();
+    this.applyPerformerFrame(this.performerTick);
 
     const f = this.performerClip.frames[this.performerTick];
     const inv = this.walkSim.state.tools.inventory;
@@ -1445,6 +1446,7 @@ export class Engine {
       torchAsset.root.rotation.set(0, 0, 0);
     }
     if (torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {
+      torchAsset.root.visible = true;
       if (f.leftTorchRotation) {
         torchAsset.root.rotation.set(f.leftTorchRotation[0], f.leftTorchRotation[1], f.leftTorchRotation[2]);
       } else {
