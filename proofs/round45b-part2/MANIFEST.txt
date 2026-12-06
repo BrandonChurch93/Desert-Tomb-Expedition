@@ -1,0 +1,6 @@
+# Round 45B Part 2 Proofs — 7fb65a62 Reduced-Tri (177,961) Floor/Sand Film (Immutable Proof-Only Branch)
+
+proofs/round45b-part2/r45b_floor_crop_7fb65a62.png | 934122 bytes | sha256 3c0ea227c2d5a4daa7edfe594d51b661c9a25957b85ec5cdc86d5c4af0841c5d
+proofs/round45b-part2/r45b_look_vs_own_7fb65a62.png | 3110497 bytes | sha256 08254abfa0fe7986d46ec8b20097c378612a41064bdd8a548aa8e3c1edc331da
+proofs/round45b-part2/r45b_main_vs_own_7fb65a62.png | 2813847 bytes | sha256 a65d91a545860277466c6e6e1f862282e043ea6a895490a26ae4772c93d99b79
+proofs/round45b-part2/r45b_own_full_7fb65a62.png | 4566966 bytes | sha256 e823a51ceab7e6da412ab49053bb9c5dc1dffd71fc2495ceb0be665e855868fd
