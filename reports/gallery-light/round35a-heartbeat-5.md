@@ -10,7 +10,7 @@ Third part, the visual pass, kept apart from the corrective material. MEASURED, 
 - flood fallback alone: 8.28.
 - fallback plus the same fires lit: 23.77; whole 39.8. Upper masonry, the fire rows down the hall and thin sand falls all show.
 
-So the absent masonry is the flood's not-a-number normal spread by the room mirror; the absent fires and sand are the view's state, which lights 0 of 16 fires. That line sits in src/core/engine.ts, not mine.
+So the absent masonry follows the flood material (STATED from its code: a not-a-number normal spread by the room mirror); the absent fires and sand are the view's state, which lights 0 of 16 fires. That line sits in src/core/engine.ts, not mine.
 
 Material normal on the walk frames, MEASURED: the room capture at 177 and 360 holds no non-finite value in 393,216 texels.
 
