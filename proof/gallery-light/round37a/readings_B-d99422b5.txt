@@ -1,0 +1,7 @@
+gallery.look_B-d99422b5_film_1360x765.png
+{"ceiling_near": {"px": 1872, "mean": 15.23, "median": 14.84, "p99": 40.63, "dots": 25.79}, "ceiling_mid": {"px": 45770, "mean": 16.96, "median": 14.12, "p99": 77.63, "dots": 63.52}, "ceiling_far": {"px": 9696, "mean": 2.59, "median": 1.02, "p99": 21.02, "dots": 20.0}, "fall_line_excess": {"mean": 14.53, "max": 33.78, "rows": 56}, "far_aisle_floor": {"px": 2366, "mean": 37.87}, "far_air": {"box": [624, 367, 734, 501], "mean": 6.49, "p90": 25.56}, "changed_vs_baseline": {"px": 24188, "max_step": 43, "box": [68, 39, 1303, 275], "top_quarter_px": 19142, "outside_middle_third_px": 403}}
+B-d99422b5 vs main-6081cefe far aisle frames 50 changed px min/median/max 39 3253 6752 of 230400; mean level step 0.126
+B-d99422b5 vs main-6081cefe left near wall frames 17 changed px min/median/max 0 0 695 of 230400; mean level step 0.011
+B-d99422b5 vs main-6081cefe right near wall frames 17 changed px min/median/max 0 0 95 of 230400; mean level step 0.008
+B-d99422b5 vs main-6081cefe turning frames 24 changed px min/median/max 80 942 5168 of 230400; mean level step 0.089
+B-d99422b5 draw ms mean 826 median 831 | main-6081cefe mean 847 median 847 | calls None None triangles None None

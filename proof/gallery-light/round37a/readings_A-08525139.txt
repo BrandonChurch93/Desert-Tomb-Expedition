@@ -4,3 +4,8 @@ gallery.look_main-6081cefe_film_1360x765.png
 {"ceiling_near": {"px": 1872, "mean": 15.35, "median": 14.96, "p99": 41.03, "dots": 26.07}, "ceiling_mid": {"px": 45770, "mean": 15.97, "median": 13.29, "p99": 76.08, "dots": 62.79}, "ceiling_far": {"px": 9696, "mean": 2.38, "median": 0.78, "p99": 20.24, "dots": 19.45}, "fall_line_excess": {"mean": 14.54, "max": 33.78, "rows": 56}, "far_aisle_floor": {"px": 2366, "mean": 37.87}, "far_air": {"box": [624, 367, 734, 501], "mean": 6.49, "p90": 25.55}}
 gallery.look_A-08525139_film_1360x765.png
 {"ceiling_near": {"px": 1872, "mean": 15.35, "median": 14.96, "p99": 41.03, "dots": 26.07}, "ceiling_mid": {"px": 45770, "mean": 15.96, "median": 13.29, "p99": 76.07, "dots": 62.79}, "ceiling_far": {"px": 9696, "mean": 1.25, "median": 0.66, "p99": 14.53, "dots": 13.86}, "fall_line_excess": {"mean": 2.21, "max": 16.19, "rows": 56}, "far_aisle_floor": {"px": 2366, "mean": 34.03}, "far_air": {"box": [624, 367, 734, 501], "mean": 4.3, "p90": 17.42}, "changed_vs_baseline": {"px": 6569, "max_step": 121, "box": [589, 227, 779, 517], "top_quarter_px": 0, "outside_middle_third_px": 0}}
+A-08525139 vs main-6081cefe far aisle frames 50 changed px min/median/max 1421 3115 27832 of 230400; mean level step -0.424
+A-08525139 vs main-6081cefe left near wall frames 17 changed px min/median/max 0 0 711 of 230400; mean level step -0.013
+A-08525139 vs main-6081cefe right near wall frames 17 changed px min/median/max 68 206 3959 of 230400; mean level step 0.001
+A-08525139 vs main-6081cefe turning frames 24 changed px min/median/max 2174 5114 15201 of 230400; mean level step -0.445
+A-08525139 draw ms mean 823 median 831 | main-6081cefe mean 847 median 847 | calls None None triangles None None

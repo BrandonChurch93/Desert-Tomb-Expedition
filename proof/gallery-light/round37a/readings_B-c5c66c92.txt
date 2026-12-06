@@ -1,0 +1,19 @@
+gallery.look_B-c5c66c92_film_1360x765.png
+{"ceiling_near": {"px": 1872, "mean": 14.94, "median": 14.83, "p99": 24.05, "dots": 9.22}, "ceiling_mid": {"px": 45770, "mean": 14.57, "median": 13.93, "p99": 50.1, "dots": 36.17}, "ceiling_far": {"px": 9696, "mean": 2.03, "median": 0.78, "p99": 17.83, "dots": 17.05}, "fall_line_excess": {"mean": 14.55, "max": 33.78, "rows": 56}, "far_aisle_floor": {"px": 2366, "mean": 37.87}, "far_air": {"box": [624, 367, 734, 501], "mean": 6.49, "p90": 25.55}, "changed_vs_baseline": {"px": 28948, "max_step": 100, "box": [67, 5, 1304, 556], "top_quarter_px": 22074, "outside_middle_third_px": 2036}}
+Desert Tomb Expedition - R2 1B - 2720x15 z-74..-78 px 1872 ground rgb [37. 33. 40.] star rgb [186. 116.  65.] share of px with L*>30: 13.7 %
+Desert Tomb Expedition - R2 1B - 2720x15 z-78..-82 px 34476 ground rgb [31. 27. 34.] star rgb [145.  90.  55.] share of px with L*>30: 3.9 %
+Desert Tomb Expedition - R2 1B - 2720x15 z-82..-86 px 11294 ground rgb [6. 6. 9.] star rgb [23. 21. 26.] share of px with L*>30: 0.0 %
+Desert Tomb Expedition - R2 1B - 2720x15 z-86..-92 px 6492 ground rgb [1. 3. 4.] star rgb [5. 5. 7.] share of px with L*>30: 0.0 %
+gallery.look_main-6081cefe_film_1360x765 z-74..-78 px 1872 ground rgb [36. 27. 66.] star rgb [98. 70. 84.] share of px with L*>30: 1.3 %
+gallery.look_main-6081cefe_film_1360x765 z-78..-82 px 34476 ground rgb [35. 26. 59.] star rgb [222. 180.  82.] share of px with L*>30: 8.2 %
+gallery.look_main-6081cefe_film_1360x765 z-82..-86 px 11294 ground rgb [17. 11. 23.] star rgb [180. 123.  54.] share of px with L*>30: 6.1 %
+gallery.look_main-6081cefe_film_1360x765 z-86..-92 px 6492 ground rgb [4. 2. 2.] star rgb [69. 44. 21.] share of px with L*>30: 0.1 %
+gallery.look_B-c5c66c92_film_1360x765.pn z-74..-78 px 1872 ground rgb [36. 27. 65.] star rgb [70. 48. 72.] share of px with L*>30: 0.7 %
+gallery.look_B-c5c66c92_film_1360x765.pn z-78..-82 px 34476 ground rgb [36. 27. 63.] star rgb [162. 106.  31.] share of px with L*>30: 4.9 %
+gallery.look_B-c5c66c92_film_1360x765.pn z-82..-86 px 11294 ground rgb [18. 11. 26.] star rgb [94. 55. 28.] share of px with L*>30: 0.9 %
+gallery.look_B-c5c66c92_film_1360x765.pn z-86..-92 px 6492 ground rgb [4. 2. 3.] star rgb [55. 39. 23.] share of px with L*>30: 0.0 %
+B-c5c66c92 vs main-6081cefe far aisle frames 50 changed px min/median/max 376 3524 6837 of 230400; mean level step -0.043
+B-c5c66c92 vs main-6081cefe left near wall frames 17 changed px min/median/max 0 0 810 of 230400; mean level step -0.01
+B-c5c66c92 vs main-6081cefe right near wall frames 17 changed px min/median/max 0 0 240 of 230400; mean level step -0.01
+B-c5c66c92 vs main-6081cefe turning frames 24 changed px min/median/max 423 1366 5345 of 230400; mean level step -0.03
+B-c5c66c92 draw ms mean 827 median 837 | main-6081cefe mean 847 median 847 | calls None None triangles None None

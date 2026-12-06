@@ -2,8 +2,9 @@
 # same frame; totals for the far-aisle frames (yaw 0), the left-wall frames (yaw > 45) and the right-wall frames (yaw < -45).
 import sys, json, numpy as np
 from PIL import Image
-L=sys.argv[1]; B=sys.argv[2] if len(sys.argv)>2 else 'main-6081cefe'; d='out/work/r37/mov/'
-def recs(l): return {json.loads(x)['i']:json.loads(x) for x in open(d+l+'/records.jsonl')}
+L=sys.argv[1]; B=sys.argv[2] if len(sys.argv)>2 else 'main-6081cefe'; import os
+d='out/work/r37/walkfull/'
+def recs(l): return {json.loads(x)['i']:json.loads(x) for x in open('out/work/r37/mov/'+l+'/records.jsonl')}
 ra,rb=recs(L),recs(B); grp={'far aisle':[], 'left near wall':[], 'right near wall':[], 'turning':[]}
 import math
 for i in sorted(ra):
