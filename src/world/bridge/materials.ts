@@ -89,9 +89,9 @@ export function createBridgeMaterials(
     map: atlas.bridgeDeck.map,
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
-    normalScale: new THREE.Vector2(0.56, 0.56),
-    color: 0xc2beb8,
-    roughness: 0.92,
+    normalScale: new THREE.Vector2(0.72, 0.72),
+    color: 0x9c9488,
+    roughness: 0.93,
     metalness: 0.0,
     vertexColors: true,
     envMap,
@@ -103,9 +103,9 @@ export function createBridgeMaterials(
     map: atlas.bridgeDeck.map,
     roughnessMap: atlas.bridgeDeck.roughnessMap,
     normalMap: atlas.bridgeDeck.normalMap,
-    normalScale: new THREE.Vector2(0.56, 0.56),
-    color: 0xdad6ce,
-    roughness: 0.92,
+    normalScale: new THREE.Vector2(0.72, 0.72),
+    color: 0xa8a094,
+    roughness: 0.93,
     metalness: 0.0,
     vertexColors: true,
     envMap,
@@ -117,8 +117,8 @@ export function createBridgeMaterials(
     map: atlas.chasmWall.map,
     roughnessMap: atlas.chasmWall.roughnessMap,
     normalMap: atlas.chasmWall.normalMap,
-    normalScale: new THREE.Vector2(0.38, 0.38),
-    color: 0xbcb8b2,
+    normalScale: new THREE.Vector2(0.42, 0.42),
+    color: 0x9a948c,
     roughness: 0.94,
     metalness: 0.0,
     vertexColors: true,
@@ -126,16 +126,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Matt beaten antique gold leaf for far columns & doorway surround (darker toward edges via vertex colors, NO mirror reflections — S06)
+  // Matt beaten antique gold leaf for far columns & doorway surround (reads clearly without blowing out — R28 Item 2, S06)
   const hammeredGold = new THREE.MeshStandardMaterial({
     name: 'bridge_hammered_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     normalMap: atlas.hammeredGold.normalMap,
-    normalScale: new THREE.Vector2(0.30, 0.30),
-    color: 0xe6dcc0,
+    normalScale: new THREE.Vector2(0.36, 0.36),
+    color: 0xcab486,
     roughness: 0.78,
-    metalness: 0.36,
+    metalness: 0.34,
     vertexColors: true,
     envMap,
     envMapIntensity: 0,
@@ -316,13 +316,13 @@ export function createBridgeMaterials(
     { streak: 0.44 },
   );
 
-  // Fine translucent cobweb wisps one mostly sees through (R26 Item 6, S06)
+  // Fine translucent cobweb wisps one mostly sees through in both lower corners by the pits (R28 Item 6, S06)
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'bridge_cobweb',
     map: atlas.cobwebWisp,
-    color: 0xc6baa6,
+    color: 0xd0c4b0,
     transparent: true,
-    opacity: 0.52,
+    opacity: 0.68,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -333,18 +333,18 @@ export function createBridgeMaterials(
     chasmWall.envMapIntensity = 0.04 * f;
     chasmArch.envMapIntensity = 0.03 * f;
     ceilingStone.envMapIntensity = 0.02 * f;
-    ledgeStone.envMapIntensity = 0.16 * f;
-    bridgeDeck.envMapIntensity = 0.28 * f;
-    farWallStone.envMapIntensity = 0.06 * f;
+    ledgeStone.envMapIntensity = 0.14 * f;
+    bridgeDeck.envMapIntensity = 0.22 * f;
+    farWallStone.envMapIntensity = 0.05 * f;
     oilGutterStone.envMapIntensity = 0.04 * f;
     paintedPillar.envMapIntensity = 0.16 * f;
-    hammeredGold.envMapIntensity = 0.56 * f;
+    hammeredGold.envMapIntensity = 0.32 * f;
     bladeBronze.envMapIntensity = 0.20 * f;
     fireBowlBronze.envMapIntensity = 0.85 * f;
     forgedIron.envMapIntensity = 0.46 * f;
     dustMote.opacity = 0.88 * Math.min(1, f);
-    dustShaft.opacity = 0.115 * Math.min(1, Math.max(0.45, f));
-    cobweb.opacity = 0.54 * Math.min(1, Math.max(0.45, f));
+    dustShaft.opacity = 0.068 * Math.min(1, Math.max(0.45, f));
+    cobweb.opacity = 0.72 * Math.min(1, Math.max(0.45, f));
   };
 
   const allMaterials: THREE.Material[] = [

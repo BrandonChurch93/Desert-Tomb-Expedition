@@ -449,27 +449,27 @@ function buildSingleBladeGeometry(
 
   // 2. Dark flat forged bar running along the straight edge with chain rings at its ends (R28 Item 1, S06)
   parts.push({
-    geometry: pinUvs(new THREE.BoxGeometry(barHalfLen * 2.02, 0.056, 0.034), 0.14, 0.22),
+    geometry: pinUvs(new THREE.BoxGeometry(barHalfLen * 2.02, 0.062, 0.050), 0.14, 0.22),
     matrix: makeTransform(0, topY + 0.012, 0),
   });
   // Thin flat clamping lip where the straight bar grips the top of the flat bronze plate
   parts.push({
-    geometry: pinUvs(new THREE.BoxGeometry(barHalfLen * 1.94, 0.022, 0.028), 0.14, 0.22),
+    geometry: pinUvs(new THREE.BoxGeometry(barHalfLen * 1.94, 0.024, 0.036), 0.14, 0.22),
     matrix: makeTransform(0, topY - 0.018, 0),
   });
   // Flat forged end-caps & circular chain rings at both ends of the straight bar (sx = +/-0.56, S06)
   for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: pinUvs(new THREE.BoxGeometry(0.088, 0.068, 0.044), 0.14, 0.22),
+      geometry: pinUvs(new THREE.BoxGeometry(0.092, 0.072, 0.056), 0.14, 0.22),
       matrix: makeTransform(sx, topY + 0.012, 0),
     });
     parts.push({
-      geometry: pinUvs(new THREE.BoxGeometry(0.040, 0.036, 0.036), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.060, 0),
+      geometry: pinUvs(new THREE.BoxGeometry(0.042, 0.038, 0.040), 0.14, 0.22),
+      matrix: makeTransform(sx, topY + 0.062, 0),
     });
     parts.push({
       geometry: pinUvs(new THREE.TorusGeometry(0.058, 0.015, 5, 10), 0.14, 0.22),
-      matrix: makeTransform(sx, topY + 0.114, 0),
+      matrix: makeTransform(sx, topY + 0.116, 0),
     });
   }
 
@@ -515,10 +515,10 @@ function buildSingleBladeGeometry(
     }
     hubShape.closePath();
     const hubGeo = new THREE.ExtrudeGeometry(hubShape, {
-      depth: 0.005,
+      depth: 0.008,
       bevelEnabled: true,
-      bevelThickness: 0.002,
-      bevelSize: 0.003,
+      bevelThickness: 0.0025,
+      bevelSize: 0.0035,
       bevelSegments: 1,
       curveSegments: 18,
     });
@@ -536,16 +536,16 @@ function buildSingleBladeGeometry(
       matrix: makeTransform(
         0,
         topY - 0.022,
-        face > 0 ? innerHalfThick - 0.0005 : -(innerHalfThick + 0.0045),
+        face > 0 ? innerHalfThick - 0.0005 : -(innerHalfThick + 0.0075),
       ),
     });
 
     // Crisp thin dark bronze framing groove around the gold half-disc hub (S06)
-    const collarGeo = new THREE.TorusGeometry(hubRadius + 0.008, 0.0045, 4, 14, Math.PI);
+    const collarGeo = new THREE.TorusGeometry(hubRadius + 0.008, 0.005, 4, 14, Math.PI);
     pinUvs(collarGeo, 0.14, 0.22);
     parts.push({
       geometry: collarGeo,
-      matrix: makeTransform(0, topY - 0.022, face * (innerHalfThick + 0.0008), 0, 0, Math.PI),
+      matrix: makeTransform(0, topY - 0.022, face * (innerHalfThick + 0.0012), 0, 0, Math.PI),
     });
 
     // 15 bold wedge-shaped gold rays fanning from the gold half-disc hub to just inside the narrow ground edge (R28 Item 1, S06)
@@ -554,7 +554,7 @@ function buildSingleBladeGeometry(
       const frac = (rIdx + 0.5) / rayCount;
       const theta = -Math.PI * 0.45 + frac * Math.PI * 0.90;
       const rLen = 0.72 + 0.06 * Math.abs(Math.sin(theta));
-      const rayGeo = buildInlaidRayGeo(hubRadius + 0.010, rLen, 0.036, 0.005, 0.0055);
+      const rayGeo = buildInlaidRayGeo(hubRadius + 0.010, rLen, 0.042, 0.006, 0.008);
       parts.push({
         geometry: rayGeo,
         matrix: makeTransform(
@@ -631,10 +631,9 @@ export function buildBridgeGeometry(
       const box = new THREE.BoxGeometry(size[0], size[1], size[2], 1, 26, 20);
       const pos = box.getAttribute('position');
       const uv = box.getAttribute('uv');
-      // 4 courses per 2.40 m vertical UV tile -> 0.60 m course height (~6 courses on near left wall from ledge to frame top, matching S06)
-      // 3.60 m horizontal UV tile with unequal block joints (0.8 m to 1.8 m long blocks, matching S06)
-      const tileH = 2.40;
-      const tileW = 3.60;
+      // 4 uneven large courses per 3.40 m vertical UV tile (~0.71–0.99 m tall) and 5.20 m horizontal tile (large uneven blocks, R28 Item 3, S06)
+      const tileH = 3.40;
+      const tileW = 5.20;
       if (pos && uv) {
         for (let i = 0; i < pos.count; i++) {
           const ly = pos.getY(i);
@@ -732,13 +731,13 @@ export function buildBridgeGeometry(
         const vx = posAttr.getX(i);
         const vy = posAttr.getY(i);
         const vz = posAttr.getZ(i);
-        // Ashlar wall courses visibly descend into the dark pit, keeping faint lower courses readable in near-black (R27 Item 4, S06)
+        // Pit side walls visibly descend from the lit brink (y = -3.45) and fade smoothly into black by y = -7.80 (R28 Item 4, S06)
         const pitFactor =
-          vy >= -2.60
+          vy >= -3.45
             ? 1.0
-            : vy <= -6.20
-              ? 0.18
-              : 0.18 + 0.82 * Math.pow((vy - -6.20) / 3.60, 1.80);
+            : vy <= -7.80
+              ? 0.02
+              : 0.02 + 0.98 * Math.pow((vy - -7.80) / 4.35, 2.20);
         // Walls fall cleanly to deep shade toward the ceiling (R25 Item 1 & 2, S06)
         const topFactor =
           vy <= -0.50
@@ -746,43 +745,33 @@ export function buildBridgeGeometry(
             : vy >= 2.50
               ? 0.10
               : 0.10 + 0.90 * Math.pow((2.50 - vy) / 3.00, 1.50);
-        // Balanced firelight falloff toward the camera: bright near fires, mid-near walls at S06 L* ~33-37, dark lower courses (R27 Item 1, S06)
-        const nearT = Math.max(0, Math.min(1, (vz + 61.8) / 7.2));
-        const nearFactor = 1.62 * Math.pow(1.0 - nearT * 0.34, 1.05);
+        // Strong firelight falloff toward the eye: bright near the far fire bowls (z ~ -64), falling off into dark toward camera (z ~ -54) (R28 Item 3, S06)
+        const nearT = Math.max(0, Math.min(1, (vz + 63.4) / 9.2));
+        const nearFactor = 1.65 * Math.pow(1.0 - nearT * 0.68, 1.45);
         const farLeftYMask = vy <= -0.46 ? 1.0 : vy >= -0.16 ? 0.0 : (-0.16 - vy) / 0.30;
         const farLeftDamp =
-          vx < -2.40 && vz < -58.0 ? 1.0 - 0.48 * farLeftYMask * Math.min(1, (-58.0 - vz) / 2.2) : 1.0;
-        // Soot & dirt darkening on lower courses near the chasm brink without crushing mid-wall height (R27 Item 1 & 4, S06)
+          vx < -2.40 && vz < -58.0 ? 1.0 - 0.28 * farLeftYMask * Math.min(1, (-58.0 - vz) / 2.2) : 1.0;
+        // Gentle soot darkening on lower near-wall courses while leaving pit brink lit so pit walls read going down (R28 Item 3 & 4, S06)
         const nearLowDark =
-          vy < -1.85 && vy >= -6.20
-            ? 1.0 - 0.54 * Math.min(1, (vz + 63.0) / 7.5) * Math.pow(Math.min(1, (-1.85 - vy) / 2.40), 1.10)
+          vy < -2.20 && vy >= -4.80
+            ? 1.0 - 0.28 * Math.min(1, (vz + 63.0) / 8.0) * Math.pow(Math.min(1, (-2.20 - vy) / 2.40), 1.15)
             : 1.0;
-        // Fire-pool wrap around the two far fire bowls (+/-2.10, -2.42, -64.20)
+        // Warm fire-pool boost on the walls right beside the two far fire bowls (+/-2.10, -2.42, -64.20) (R28 Item 3 & 6, S06)
         const fireX = vx >= 0 ? 2.10 : -2.10;
         const dFire = Math.hypot(vx - fireX, (vy - -2.42) * 0.95, vz - -64.20);
         const firePool =
-          Math.abs(vx) > 2.40 && dFire < 3.60
-            ? 0.34 + 0.66 * Math.pow(Math.max(0, dFire / 3.60), 0.78)
+          Math.abs(vx) > 2.40 && dFire < 3.80
+            ? 0.64 + 0.36 * Math.pow(Math.max(0, dFire / 3.80), 0.72)
             : 1.0;
         // Dark soot plume rising directly above each fire bowl (R25 Item 2, S06)
         const dzFire = Math.abs(vz - -64.1);
         const sootPlume =
-          Math.abs(vx) > 2.40 && vy > -1.6 && vy < 2.6 && dzFire < 1.80
-            ? 1.0 - 0.32 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.6) / 4.2) * Math.PI)
+          Math.abs(vx) > 2.40 && vy > -1.4 && vy < 2.6 && dzFire < 1.80
+            ? 1.0 - 0.34 * Math.exp(-dzFire * dzFire * 1.1) * Math.sin(((vy + 1.4) / 4.0) * Math.PI)
             : 1.0;
         // Dark rough stone facing on the near doorway jambs (R18: strictly at |x| >= 1.400 m)
-        const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.24 : 1.0;
-        // Balanced left/right mid-near stone illumination matching S06 Wall_L_above (~37) & Wall_R_mid (~33) while holding W_far_R ~48 (R27 Item 1)
-        const upperLeftLift = vx < -2.40 && vy > -0.85 && vz > -61.0 ? 1.88 : 1.0;
-        const rightWallLift =
-          vx > 2.40 && vz > -61.0
-            ? vy > -1.95
-              ? 2.15
-              : 1.25
-            : vx > 2.40 && vz <= -61.0
-              ? 0.86
-              : 1.0;
-        const f = pitFactor * topFactor * nearFactor * farLeftDamp * nearLowDark * firePool * sootPlume * nearJambDark * upperLeftLift * rightWallLift;
+        const nearJambDark = vz > -54.20 && Math.abs(vx) < 1.55 ? 0.22 : 1.0;
+        const f = pitFactor * topFactor * nearFactor * farLeftDamp * nearLowDark * firePool * sootPlume * nearJambDark;
         // Warm-neutral dusty stone shading matching S06 C* ~23-26, h ~55 deg (R27 Item 1, S06)
         const rMul = 0.96;
         const gMul = 0.97;
@@ -907,23 +896,22 @@ export function buildBridgeGeometry(
     // Transverse rough dark rock cliff walls under far ledge (z = -63.48) and near ledge (z = -56.02)
     buildRoughPitFace(5.48, 12.0, 0.08, 12, 10, 1, 0, -9.55, -63.48, 'z', 1);
     buildRoughPitFace(5.48, 12.0, 0.08, 12, 10, 1, 0, -9.55, -56.02, 'z', -1);
-    // Lower side abyss rock liners below y = -6.00 plunging into black so ashlar wall courses descend visibly into the pit (R24 Item 5)
-    buildRoughPitFace(0.08, 10.3, 7.5, 1, 10, 12, -2.72, -11.15, -59.75, 'x', 1);
-    buildRoughPitFace(0.08, 10.3, 7.5, 1, 10, 12, 2.72, -11.15, -59.75, 'x', -1);
+    // Lower side abyss rock liners below y = -7.60 plunging into black so ashlar pit walls descend visibly without a seam (R28 Item 4, S06)
+    buildRoughPitFace(0.08, 8.7, 7.5, 1, 8, 10, -2.72, -11.95, -59.75, 'x', 1);
+    buildRoughPitFace(0.08, 8.7, 7.5, 1, 8, 10, 2.72, -11.95, -59.75, 'x', -1);
 
     const geo = mergeGeometryParts(parts);
-    // Rough dark stone faces under the ledges & along pit sides fading smoothly into black with depth (Item 7, S06)
+    // Rough dark stone faces under the ledges & along pit sides lit softly at the brink and fading smoothly into black (R28 Item 4, S06)
     const pPos = geo.getAttribute('position');
     if (pPos) {
       const pCol = new Float32Array(pPos.count * 3);
       for (let i = 0; i < pPos.count; i++) {
         const py = pPos.getY(i);
-        // Ashlar courses under the far ledge & pit walls descend into near-black (~L* 3.5-4.6, NOT dead 0.0) so stone reads faintly in the dark (R27 Item 4, S06)
-        const depthT = Math.max(0, Math.min(1, (-3.48 - py) / 3.40));
-        const f = 0.155 + 0.52 * Math.pow(1.0 - depthT, 2.15);
-        pCol[i * 3] = f * 0.90;
-        pCol[i * 3 + 1] = f * 0.92;
-        pCol[i * 3 + 2] = f * 1.02;
+        const depthT = Math.max(0, Math.min(1, (-3.48 - py) / 4.80));
+        const f = 0.015 + 0.56 * Math.pow(1.0 - depthT, 2.35);
+        pCol[i * 3] = f * 0.94;
+        pCol[i * 3 + 1] = f * 0.90;
+        pCol[i * 3 + 2] = f * 0.86;
       }
       geo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
     }
@@ -1046,11 +1034,11 @@ export function buildBridgeGeometry(
             ? 1.0 - 0.64 * Math.min(1, Math.abs(vx) / 2.5)
             : 1.0 - 0.20 * Math.min(1, Math.abs(vx) / 2.5)
           : 1.0;
-        const f = inGap ? 0.14 : isNear ? 1.24 * cornerDark : 0.98;
-        // Dusty low-chroma neutral-sand stone front ledge matching S06 (L* ~35.8, C* ~13.7, h ~53 deg — R27 Item 2)
-        lCol[i * 3] = f * (isNear ? 0.84 : 1.00);
-        lCol[i * 3 + 1] = f * (isNear ? 0.97 : 0.96);
-        lCol[i * 3 + 2] = f * (isNear ? 1.26 : 0.88);
+        const f = inGap ? 0.10 : isNear ? 0.92 * cornerDark : 0.88;
+        // Darker worn dusty stone near ledge with chipped edges & dark crevices (R28 Item 5, S06)
+        lCol[i * 3] = f * (isNear ? 0.94 : 1.00);
+        lCol[i * 3 + 1] = f * (isNear ? 0.93 : 0.95);
+        lCol[i * 3 + 2] = f * (isNear ? 0.94 : 0.88);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
     }
@@ -1543,12 +1531,14 @@ export function buildBridgeGeometry(
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      // Lower-left and lower-right wall-to-near-ledge corner cobwebs visible in BRIDGE_FIT_R25_CAMERA (R26 Item 6, S06)
-      { pos: [-1.42, -3.14, -55.45], rot: [0.08, 0.52, -0.14], size: [0.98, 0.82] },
-      { pos: [1.42, -3.14, -55.45], rot: [0.08, -0.52, 0.14], size: [0.98, 0.82] },
-      { pos: [-1.85, -3.02, -56.10], rot: [0.10, 0.64, -0.20], size: [1.06, 0.86] },
-      { pos: [1.85, -3.02, -56.10], rot: [0.10, -0.64, 0.20], size: [1.06, 0.86] },
-      // Fine cobweb wisps anchored on the near blade chains & side wall corners (R26 Item 6, S06)
+      // Lower-left and lower-right corner cobwebs by the pits, clearly visible in BRIDGE_FIT_R25_CAMERA (R28 Item 6, S06)
+      { pos: [-1.42, -3.22, -55.75], rot: [0.10, 0.50, -0.16], size: [1.06, 0.88] },
+      { pos: [1.42, -3.22, -55.75], rot: [0.10, -0.50, 0.16], size: [1.06, 0.88] },
+      { pos: [-1.82, -3.14, -56.65], rot: [0.12, 0.62, -0.22], size: [1.18, 0.94] },
+      { pos: [1.82, -3.14, -56.65], rot: [0.12, -0.62, 0.22], size: [1.18, 0.94] },
+      { pos: [-2.18, -3.08, -57.85], rot: [0.08, 0.68, -0.18], size: [1.10, 0.90] },
+      { pos: [2.18, -3.08, -57.85], rot: [0.08, -0.68, 0.18], size: [1.10, 0.90] },
+      // Fine cobweb wisps anchored on the near blade chains & side wall corners (S06)
       { pos: [-1.92, -1.62, -57.35], rot: [0.04, 0.42, -0.22], size: [0.76, 0.68] },
       { pos: [1.92, -1.68, -57.35], rot: [0.04, -0.42, 0.22], size: [0.76, 0.68] },
       // Sparse upper far-corner veils near the painted columns
@@ -1651,36 +1641,34 @@ export function buildBridgeGeometry(
     }
     slabGeo.computeVertexNormals();
     parts.push({ geometry: slabGeo, matrix: new THREE.Matrix4() });
-    // Deep dark raised causeway side pier skirt under each plank so the walkway reads as a raised causeway with dark side faces dropping into the wide black pits (R26 Trial 1, S06)
-    addBox(
-      parts,
-      [0, -plank.thickness * 0.5 - 0.55, 0],
-      [plank.width - 0.04, 1.1, plank.length - 0.04],
-    );
+    // Raised causeway side pier walls descending 2.8 m into the pit, lit softly at the brink and fading smoothly into black (R28 Item 4, S06)
+    const pierGeo = new THREE.BoxGeometry(plank.width - 0.04, 2.8, plank.length - 0.04, 1, 6, 1);
+    parts.push({
+      geometry: pierGeo,
+      matrix: makeTransform(0, -plank.thickness * 0.5 - 1.4, 0),
+    });
 
     const geo = mergeGeometryParts(parts);
-    // Natural firelight-to-shade gradient along the bridge slabs (far plank bright near the two fire bowls D2 ~55.8 L, near plank shaded D1 ~40.7 L, S06)
+    // Natural firelight-to-shade gradient along the darker weathered bridge slabs (R28 Item 5, S06)
     const dPos = geo.getAttribute('position');
     if (dPos) {
       const dCol = new Float32Array(dPos.count * 3);
       const tFar = plank.index / Math.max(1, BRIDGE_PLANKS.length - 1); // 0 = near, 1 = far
-      const slabGrad = 1.38 + tFar * 0.90;
-      // Lighter, less saturated dusty sand-coloured worn stone slabs matching S06 (Deck_near L* ~50.7, C* ~18.8, h ~58 deg — R27 Item 2)
-      const rTint = 1.01 + tFar * 0.04;
+      const slabGrad = 1.04 + tFar * 0.76;
+      const rTint = 1.00 + tFar * 0.04;
       const gTint = 0.94 + tFar * 0.02;
-      const bTint = 0.96 - tFar * 0.03;
+      const bTint = 0.90 - tFar * 0.03;
       for (let i = 0; i < dPos.count; i++) {
         const vx = dPos.getX(i);
         const vy = dPos.getY(i);
-        // Dark weathered causeway side faces faintly readable in near-black chasm (R27 Item 4, S06)
+        // Causeway pit side walls lit softly at the top brink and fading smoothly into black going down (R28 Item 4, S06)
         const sideShade =
           vy < -plank.thickness * 0.52
-            ? Math.max(0.18, 0.34 * Math.max(0, 1 - (-vy - 0.2) / 1.45))
+            ? 0.02 + 0.54 * Math.pow(Math.max(0, 1 - (-vy - 0.20) / 2.80), 2.15)
             : vy < 0
-              ? 0.38
+              ? 0.52
               : 1.0 - Math.max(0, Math.abs(vx) - plank.width * 0.34) * 0.24;
         const f = slabGrad * sideShade;
-        // Worn grey-brown stone slabs, darker toward viewer (S06: D1 L~48.5 C~19, D2 L~61.3 C~21.8 — NOT pale cream!)
         dCol[i * 3] = Math.min(2.85, f * rTint);
         dCol[i * 3 + 1] = Math.min(2.85, f * gTint);
         dCol[i * 3 + 2] = Math.min(2.85, f * bTint);

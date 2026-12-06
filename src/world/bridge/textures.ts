@@ -228,11 +228,11 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const stainNoise = fbmTiled(seed, hWall ^ 0x991b, u * 4.0, v * 1.0, 6);
     const crackNoise = Math.abs(fbmTiled(seed, hWall ^ 0x4f71, u * 3.0, v * 3.0, 10) - 0.5);
 
-    // 5 irregular course heights per UV tile so blocks read as mixed-size weathered ashlar, NOT uniform tiles (R25, S06)
-    const rowBounds = [0.0, 0.18, 0.40, 0.57, 0.81, 1.0];
+    // 4 uneven large courses per 3.40 m UV tile (~0.71–0.99 m tall) with irregular block widths & soft weathered joints (R28 Item 3, S06)
+    const rowBounds = [0.0, 0.29, 0.50, 0.78, 1.0];
     let rowIdx = 0;
     let rowV = 0;
-    let rowH = 0.2;
+    let rowH = 0.25;
     for (let r = 0; r < rowBounds.length - 1; r++) {
       const a = rowBounds[r]!;
       const b = rowBounds[r + 1]!;
@@ -244,11 +244,10 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       }
     }
     const rowJoints: readonly (readonly number[])[] = [
-      [0.0, 0.27, 0.66, 0.88, 1.0],
-      [0.0, 0.48, 0.79, 1.0],
-      [0.0, 0.19, 0.54, 0.74, 1.0],
-      [0.0, 0.36, 0.84, 1.0],
-      [0.0, 0.23, 0.59, 0.91, 1.0],
+      [0.0, 0.38, 0.74, 1.0],
+      [0.0, 0.24, 0.68, 1.0],
+      [0.0, 0.45, 0.82, 1.0],
+      [0.0, 0.31, 0.63, 1.0],
     ];
     const joints = rowJoints[rowIdx]!;
     let colIdx = 0;
@@ -258,62 +257,66 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       const b = joints[j + 1]!;
       if (u >= a && u < b) {
         colIdx = j;
-        distV = Math.min(u - a, b - u) * 3.8;
+        distV = Math.min(u - a, b - u) * 3.2;
         break;
       }
     }
 
-    // Weathered ashlar mortar joints with broken/uneven stone edges, heavy chipped corners & fractures (R26 Item 3, S06)
-    const wobble = (grain - 0.5) * 0.018 + (fine - 0.5) * 0.007;
-    const distH = Math.min(rowV, 1 - rowV) * (rowH / 0.20) + wobble;
+    // Soft weathered ashlar joints (NO hard even brickwork grid!), uneven worn edges, chipped corners & vertical stains (R28 Item 3, S06)
+    const wobble = (grain - 0.5) * 0.026 + (fine - 0.5) * 0.009;
+    const distH = Math.min(rowV, 1 - rowV) * (rowH / 0.24) + wobble;
     const distVAdj = distV + wobble;
     const jointDist = Math.min(distH, distVAdj);
-    const jointVis = jointDist < 0.017 ? 1.0 - jointDist / 0.017 : 0;
-    const edgeWear = jointDist < 0.052 ? (1.0 - jointDist / 0.052) * 0.36 * (0.35 + grain * 0.65) : 0;
+    const jointSoftW = 0.026 + grain * 0.012;
+    const jointT = Math.max(0, Math.min(1, 1.0 - jointDist / jointSoftW));
+    const jointVis = jointT * jointT * (3 - 2 * jointT); // soft weathered mortar rolloff
+    const edgeWear = jointDist < 0.070 ? (1.0 - jointDist / 0.070) * 0.34 * (0.30 + grain * 0.70) : 0;
     const cornerChip =
-      distH < 0.088 && distVAdj < 0.092 && grain < 0.64
-        ? (1 - distH / 0.088) * (1 - distVAdj / 0.092) * 0.68
+      distH < 0.105 && distVAdj < 0.110 && grain < 0.66
+        ? (1 - distH / 0.105) * (1 - distVAdj / 0.110) * 0.62
         : 0;
-    const blockCrack = crackNoise < 0.016 && grain < 0.62 ? (1 - crackNoise / 0.016) * 0.54 : 0;
+    const blockCrack = crackNoise < 0.018 && grain < 0.64 ? (1 - crackNoise / 0.018) * 0.52 : 0;
 
-    // Dark weathered stains running downward from the horizontal mortar joints (R25, S06)
+    // Prominent dark weathered vertical runoff stains & soot streaks running down the worn blocks (R28 Item 3, S06)
     const distBelowTopJoint = 1.0 - rowV;
-    const dripStreak = Math.max(0, stainNoise - 0.34) / 0.66;
-    const jointDrip = Math.exp(-distBelowTopJoint * 2.4) * dripStreak * 0.58;
-    const finePit = fine < 0.18 && grain < 0.52 ? (0.18 - fine) * 1.15 : 0;
+    const dripStreak = Math.max(0, stainNoise - 0.30) / 0.70;
+    const jointDrip = Math.exp(-distBelowTopJoint * 1.9) * dripStreak * 0.68;
+    const vertStain = Math.pow(Math.max(0, stainNoise - 0.36) / 0.64, 1.25) * 0.42;
+    const finePit = fine < 0.20 && grain < 0.54 ? (0.20 - fine) * 1.15 : 0;
 
     // Per-block weathered grey-brown limestone tone variation (S06)
     const bHash = toUnit(hashInts(seed, hWall ^ 0x71e3, rowIdx, colIdx));
     const bHash2 = toUnit(hashInts(seed, hWall ^ 0x3c97, rowIdx, colIdx));
-    const bTone = 0.78 + bHash * 0.32;
-    const warmShift = (bHash2 - 0.5) * 0.06;
+    const bTone = 0.74 + bHash * 0.38;
+    const warmShift = (bHash2 - 0.5) * 0.07;
 
     const shade =
       bTone *
       (0.96 +
-        (grain - 0.5) * 0.11 -
+        (grain - 0.5) * 0.14 -
         jointDrip -
-        cornerChip * 0.56 -
-        edgeWear * 0.40 -
-        blockCrack * 0.45 -
+        vertStain -
+        cornerChip * 0.50 -
+        edgeWear * 0.34 -
+        blockCrack * 0.44 -
         finePit * 0.24) *
-      (1.0 - jointVis * 0.64);
+      (1.0 - jointVis * 0.44);
 
-    // Neutral dark grey-brown stone (low chroma so firelights supply warmth ONLY near the fires — R25 Item 1, S06)
-    out[0] = (128 + warmShift * 12) * shade + (fine - 0.5) * 7;
-    out[1] = (120 + warmShift * 8) * shade + (fine - 0.5) * 7;
-    out[2] = (111 - warmShift * 4) * shade + (fine - 0.5) * 6;
+    // Neutral dark grey-brown stone (low chroma so firelights supply warmth ONLY near the fires — R28 Item 3, S06)
+    out[0] = (122 + warmShift * 14) * shade + (fine - 0.5) * 8;
+    out[1] = (114 + warmShift * 9) * shade + (fine - 0.5) * 7;
+    out[2] = (104 - warmShift * 4) * shade + (fine - 0.5) * 6;
     return {
-      roughness: Math.min(0.98, 0.89 + (1 - grain) * 0.06 + jointVis * 0.08 + jointDrip * 0.06),
+      roughness: Math.min(0.98, 0.90 + (1 - grain) * 0.06 + jointVis * 0.06 + jointDrip * 0.06),
       height: Math.max(
         0.26,
         0.82 +
-          (bHash - 0.5) * 0.035 +
-          (fine - 0.5) * 0.016 -
-          cornerChip * 0.42 -
-          edgeWear * 0.22 -
+          (bHash - 0.5) * 0.045 +
+          (fine - 0.5) * 0.020 -
+          cornerChip * 0.38 -
+          edgeWear * 0.20 -
           blockCrack * 0.24 -
-          jointVis * 0.42 -
+          jointVis * 0.28 -
           finePit * 0.18,
       ),
     };
@@ -327,59 +330,59 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const grit = tiledNoise2D(seed, hDeck ^ 0x4b21, u, v, 40);
     const fine = tiledNoise2D(seed, hDeck ^ 0x91d3, u, v, 24);
 
-    // Chipped slab edges & joints with warm desert sand collected in joints and along outer edges (R24, S06)
-    const chipNoise = (grain - 0.5) * 0.026 + (mottling - 0.5) * 0.018;
+    // Chipped slab edges & dark recessed joints with dust and grit settled along cracks (R28 Item 5, S06)
+    const chipNoise = (grain - 0.5) * 0.032 + (mottling - 0.5) * 0.022;
     const edgeDist = Math.min(Math.min(u, 1 - u), Math.min(v, 1 - v)) + chipNoise;
-    const isJoint = edgeDist < 0.022;
-    const sandAccum = edgeDist < 0.11 ? Math.pow(1.0 - Math.max(0, edgeDist) / 0.11, 1.5) * (0.45 + 0.55 * grain) : 0.0;
-    const edgeShadow = edgeDist < 0.065 ? (1.0 - Math.max(0, edgeDist) / 0.065) * 0.32 : 0.0;
+    const isJoint = edgeDist < 0.028;
+    const sandAccum = edgeDist < 0.12 ? Math.pow(1.0 - Math.max(0, edgeDist) / 0.12, 1.45) * (0.40 + 0.60 * grain) : 0.0;
+    const edgeShadow = edgeDist < 0.085 ? (1.0 - Math.max(0, edgeDist) / 0.085) * 0.48 : 0.0;
 
-    // Natural weathered stains, grit pits & branching jagged hairline stone cracks (ZERO sinusoidal squiggles — R24, S06)
-    const stain = stainNoise > 0.48 ? Math.pow((stainNoise - 0.48) / 0.52, 1.15) * 0.30 : 0.0;
-    const darkPatch = mottling < 0.46 ? ((0.46 - mottling) / 0.46) * 0.24 : 0.0;
-    const pitSpeck = grit < 0.24 ? ((0.24 - grit) / 0.24) * 0.26 : 0.0;
+    // Stronger weathered stains, grit pits & branching jagged stone cracks (R28 Item 5, S06)
+    const stain = stainNoise > 0.42 ? Math.pow((stainNoise - 0.42) / 0.58, 1.10) * 0.42 : 0.0;
+    const darkPatch = mottling < 0.48 ? ((0.48 - mottling) / 0.48) * 0.34 : 0.0;
+    const pitSpeck = grit < 0.26 ? ((0.26 - grit) / 0.26) * 0.34 : 0.0;
 
-    // Fine branching stone fractures via ridged fbm
+    // Prominent branching stone fractures via ridged fbm
     const c1 = Math.abs(fbmTiled(seed, hDeck ^ 0x51a7, u * 2.2, v * 2.2, 8) - 0.5);
     const c2 = Math.abs(fbmTiled(seed, hDeck ^ 0x73c9, u * 3.6 + 0.3, v * 3.6 + 0.7, 10) - 0.5);
-    const crack1 = c1 < 0.013 ? (1.0 - c1 / 0.013) * 0.55 : 0.0;
-    const crack2 = c2 < 0.010 && mottling < 0.54 ? (1.0 - c2 / 0.010) * 0.40 : 0.0;
+    const crack1 = c1 < 0.020 ? (1.0 - c1 / 0.020) * 0.78 : 0.0;
+    const crack2 = c2 < 0.015 && mottling < 0.58 ? (1.0 - c2 / 0.015) * 0.58 : 0.0;
     const crackDark = Math.max(crack1, crack2);
 
     if (isJoint) {
-      // Dark crevice with warm sand grains settled inside the joint
-      out[0] = 88 + grit * 26;
-      out[1] = 74 + grit * 22;
-      out[2] = 56 + grit * 14;
-      return { roughness: 0.96, height: 0.26 + grit * 0.06 };
+      // Deep dark shadowed joint crevice between worn slabs (R28 Item 5, S06)
+      out[0] = 36 + grit * 18;
+      out[1] = 31 + grit * 15;
+      out[2] = 26 + grit * 12;
+      return { roughness: 0.97, height: 0.18 + grit * 0.05 };
     }
 
     const base =
-      0.96 +
-      (mottling - 0.5) * 0.26 +
-      (grain - 0.5) * 0.18 -
-      stain * 0.65 -
-      darkPatch * 0.55 -
-      pitSpeck * 0.58 -
-      crackDark * 0.72 -
-      edgeShadow * 0.65;
+      0.94 +
+      (mottling - 0.5) * 0.28 +
+      (grain - 0.5) * 0.20 -
+      stain * 0.80 -
+      darkPatch * 0.66 -
+      pitSpeck * 0.62 -
+      crackDark * 0.84 -
+      edgeShadow * 0.76;
 
-    // Grey worn stone slabs with chipped rounded edges, cracks, dark pitting & subtle dusty sand in joints (R25 Item 4, S06)
-    const stoneR = 114 * base + (fine - 0.5) * 10;
-    const stoneG = 110 * base + (fine - 0.5) * 9;
-    const stoneB = 104 * base + (fine - 0.5) * 8;
-    const dustR = 132 + (grit - 0.5) * 14;
-    const dustG = 122 + (grit - 0.5) * 12;
-    const dustB = 108 + (grit - 0.5) * 10;
-    const sm = Math.min(0.45, sandAccum * 0.55);
+    // Darker worn grey-brown weathered stone slabs with dust & stains (R28 Item 5, S06)
+    const stoneR = 88 * base + (fine - 0.5) * 11;
+    const stoneG = 82 * base + (fine - 0.5) * 10;
+    const stoneB = 75 * base + (fine - 0.5) * 9;
+    const dustR = 104 + (grit - 0.5) * 14;
+    const dustG = 95 + (grit - 0.5) * 12;
+    const dustB = 82 + (grit - 0.5) * 10;
+    const sm = Math.min(0.42, sandAccum * 0.50);
     out[0] = stoneR * (1 - sm) + dustR * sm;
     out[1] = stoneG * (1 - sm) + dustG * sm;
     out[2] = stoneB * (1 - sm) + dustB * sm;
     return {
-      roughness: Math.min(0.98, 0.88 + fine * 0.06 + sm * 0.08 + stain * 0.06),
+      roughness: Math.min(0.98, 0.90 + fine * 0.06 + sm * 0.07 + stain * 0.06),
       height: Math.max(
-        0.24,
-        0.78 + (mottling - 0.5) * 0.08 + (grain - 0.5) * 0.06 - pitSpeck * 0.22 - crackDark * 0.34 - edgeShadow * 0.35 + sm * 0.05,
+        0.18,
+        0.78 + (mottling - 0.5) * 0.09 + (grain - 0.5) * 0.07 - pitSpeck * 0.26 - crackDark * 0.42 - edgeShadow * 0.42 + sm * 0.05,
       ),
     };
   });
