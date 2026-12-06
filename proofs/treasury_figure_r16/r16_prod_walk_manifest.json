@@ -1,0 +1,593 @@
+{
+  "seed": 1922,
+  "firstVisibleTick": 9165,
+  "lastVisibleTick": 9355,
+  "installed_play": [
+    {
+      "key": "00_neg_pre",
+      "note": "Negative control: 5 ticks before first visible tick (9165)",
+      "tier": "rough",
+      "tick": 9160,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        3.5249999999999924,
+        -1.85,
+        -39.75
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.5707963267948966,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/installed_play-00_neg_pre.png",
+      "bytes": 1008405,
+      "fileSha256": "1a53fed4fcdaf5898813c81ca5a3d358711b8475dad13b1a5ffc5078212a65f3",
+      "pixelsSha256": "bedbfd2b84ef8a1e47b505f4bf943d0d6f4628e4e151b03ab56c44deb1966ea4"
+    },
+    {
+      "key": "01_doorway",
+      "note": "Normal production doorway frame (peak doorway visibility)",
+      "tier": "rough",
+      "tick": 9236,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        5.171666666666646,
+        -1.85,
+        -39.75
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.5707963267948966,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/installed_play-01_doorway.png",
+      "bytes": 1067187,
+      "fileSha256": "2c81cb5b8fabeb7d52a1b6265231c9c12e5043bd00a9646e64445e8b12f32eed",
+      "pixelsSha256": "dc7394147a55b9d406667e216c0f1e137ef6865ac10f4f71ea79623c0bbcbf1a"
+    },
+    {
+      "key": "02_entry",
+      "note": "Uncut eye-level entry frame (absolute peak visibility)",
+      "tier": "rough",
+      "tick": 9296,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        6.4655304844777115,
+        -1.85,
+        -39.852169906298755
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.483360254032107,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/installed_play-02_entry.png",
+      "bytes": 1048512,
+      "fileSha256": "5c4871d9a28c5f58af12eb53b5ca31942a5c25e65952ac98af86dd761fa1122d",
+      "pixelsSha256": "8a4a94bbb859bd000e0d8ae365be76433bf7aa591da5ed5611daf938aedca774"
+    },
+    {
+      "key": "03_neg_chest",
+      "note": "Negative control: real chest pry (pry_treasury_chest)",
+      "tier": "rough",
+      "tick": 9461,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        10,
+        -1.85,
+        -40.162
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540320263,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/installed_play-03_neg_chest.png",
+      "bytes": 755039,
+      "fileSha256": "8425a1b8d2dcab3566e4ae51d33bc33c36c940ad39a55591354434cf4b4172fd",
+      "pixelsSha256": "7c704e9b4ef70e6f13d0b6ee81c6b758c9a84c0932ce4be3176863d4a21f06dc"
+    },
+    {
+      "key": "04_neg_return",
+      "note": "Negative control: return pass toward carved wall",
+      "tier": "rough",
+      "tick": 10150,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        9.446356385802188,
+        -1.85,
+        -40.459122072952844
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        1.0782474375800497,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/installed_play-04_neg_return.png",
+      "bytes": 980079,
+      "fileSha256": "cd70c2b6e4c17a915a324782413fc6f8514cb81d420b83c46919f68ee2648db9",
+      "pixelsSha256": "35ce79926965dc6caec9dcbbcb91874c37d2ba5482226d43ada073b0aaf44f12"
+    }
+  ],
+  "r14_play": [
+    {
+      "key": "00_neg_pre",
+      "note": "Negative control: 5 ticks before first visible tick (9165)",
+      "tier": "rough",
+      "tick": 9160,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        3.5249999999999924,
+        -1.85,
+        -39.75
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.5707963267948966,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/r14_play-00_neg_pre.png",
+      "bytes": 1008405,
+      "fileSha256": "1a53fed4fcdaf5898813c81ca5a3d358711b8475dad13b1a5ffc5078212a65f3",
+      "pixelsSha256": "bedbfd2b84ef8a1e47b505f4bf943d0d6f4628e4e151b03ab56c44deb1966ea4"
+    },
+    {
+      "key": "01_doorway",
+      "note": "Normal production doorway frame (peak doorway visibility)",
+      "tier": "rough",
+      "tick": 9236,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        5.171666666666646,
+        -1.85,
+        -39.75
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.5707963267948966,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/r14_play-01_doorway.png",
+      "bytes": 1061381,
+      "fileSha256": "b2e8abb2d71275c3010df55d21c67427bb3aa8120c0ba94f0b820279894a2f6a",
+      "pixelsSha256": "a998c80849c84d6e0f56631c536e4a7b432f300774446ddba08ebdd5a4fe69d2"
+    },
+    {
+      "key": "02_entry",
+      "note": "Uncut eye-level entry frame (absolute peak visibility)",
+      "tier": "rough",
+      "tick": 9296,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        6.4655304844777115,
+        -1.85,
+        -39.852169906298755
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.483360254032107,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/r14_play-02_entry.png",
+      "bytes": 1040828,
+      "fileSha256": "b772da8d0e3e289382f73606e835c05d3d6d4b73aac7a8910daaccbee677f3b6",
+      "pixelsSha256": "1a52ae2eb6d4e28013df7a86ff801ab430edb25756027dad6ceb88de19c4e4c5"
+    },
+    {
+      "key": "03_neg_chest",
+      "note": "Negative control: real chest pry (pry_treasury_chest)",
+      "tier": "rough",
+      "tick": 9461,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        10,
+        -1.85,
+        -40.162
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540320263,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/r14_play-03_neg_chest.png",
+      "bytes": 755039,
+      "fileSha256": "8425a1b8d2dcab3566e4ae51d33bc33c36c940ad39a55591354434cf4b4172fd",
+      "pixelsSha256": "7c704e9b4ef70e6f13d0b6ee81c6b758c9a84c0932ce4be3176863d4a21f06dc"
+    },
+    {
+      "key": "04_neg_return",
+      "note": "Negative control: return pass toward carved wall",
+      "tier": "rough",
+      "tick": 10150,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        9.446356385802188,
+        -1.85,
+        -40.459122072952844
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        1.0782474375800497,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/r14_play-04_neg_return.png",
+      "bytes": 980079,
+      "fileSha256": "cd70c2b6e4c17a915a324782413fc6f8514cb81d420b83c46919f68ee2648db9",
+      "pixelsSha256": "35ce79926965dc6caec9dcbbcb91874c37d2ba5482226d43ada073b0aaf44f12"
+    }
+  ],
+  "installed_film": [
+    {
+      "key": "00_neg_pre",
+      "note": "Negative control: 5 ticks before first visible tick (9165)",
+      "tier": "film",
+      "tick": 9160,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        3.5249999999999924,
+        -1.85,
+        -39.75
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.5707963267948966,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/installed_film-00_neg_pre.png",
+      "bytes": 1000549,
+      "fileSha256": "f20b0ed879dbb53907fba3381850e0499abf2a86aa739eff0d939dde240774a5",
+      "pixelsSha256": "d55669e96899f171f7aa79fcdc84536e3c19116b94cfa1e9a1cf53bf4d4ac897"
+    },
+    {
+      "key": "01_doorway",
+      "note": "Normal production doorway frame (peak doorway visibility)",
+      "tier": "film",
+      "tick": 9236,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        5.171666666666646,
+        -1.85,
+        -39.75
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.5707963267948966,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/installed_film-01_doorway.png",
+      "bytes": 1146412,
+      "fileSha256": "254fd781e8a56d423d8f0fd4e495566eb01a960300b7d61b54be6f068ba6546a",
+      "pixelsSha256": "67cf4fcc906a9b517b2a8cbf71c26e8f3e852c559ec2ef3de90ba9b8d379bf65"
+    },
+    {
+      "key": "02_entry",
+      "note": "Uncut eye-level entry frame (absolute peak visibility)",
+      "tier": "film",
+      "tick": 9296,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        6.4655304844777115,
+        -1.85,
+        -39.852169906298755
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.483360254032107,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/installed_film-02_entry.png",
+      "bytes": 1125965,
+      "fileSha256": "adb744a08c6d45fa5b601bb7079b4530ff5121b1889f91a9382bf716d28e18a9",
+      "pixelsSha256": "bfd7d6ec849229b638a10af25dbe09a3724f67acd29c2d1ddc49fe533f18fb17"
+    },
+    {
+      "key": "03_neg_chest",
+      "note": "Negative control: real chest pry (pry_treasury_chest)",
+      "tier": "film",
+      "tick": 9461,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        10,
+        -1.85,
+        -40.162
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540320263,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/installed_film-03_neg_chest.png",
+      "bytes": 914704,
+      "fileSha256": "f3b60c4f62cc8fa3dadff9ae71f862d98761008a8037faefbc111d2399e5c991",
+      "pixelsSha256": "93908ebd7704e55d3435440b60f39f57e2d9ef151aa51fb901e16f2a2ff4b61a"
+    },
+    {
+      "key": "04_neg_return",
+      "note": "Negative control: return pass toward carved wall",
+      "tier": "film",
+      "tick": 10150,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        9.446356385802188,
+        -1.85,
+        -40.459122072952844
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        1.0782474375800497,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/installed_film-04_neg_return.png",
+      "bytes": 1176881,
+      "fileSha256": "03b21861a3a7369290b7767741ed2fa2c13c6bb074c93bf0b6a95e0fdd7e1ac3",
+      "pixelsSha256": "084b8d65ee68f6d6edb98dd0f1ea7dd4ec8b725f85650c5860ed59c3922d67af"
+    }
+  ],
+  "r14_film": [
+    {
+      "key": "00_neg_pre",
+      "note": "Negative control: 5 ticks before first visible tick (9165)",
+      "tier": "film",
+      "tick": 9160,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        3.5249999999999924,
+        -1.85,
+        -39.75
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.5707963267948966,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/r14_film-00_neg_pre.png",
+      "bytes": 1000549,
+      "fileSha256": "f20b0ed879dbb53907fba3381850e0499abf2a86aa739eff0d939dde240774a5",
+      "pixelsSha256": "d55669e96899f171f7aa79fcdc84536e3c19116b94cfa1e9a1cf53bf4d4ac897"
+    },
+    {
+      "key": "01_doorway",
+      "note": "Normal production doorway frame (peak doorway visibility)",
+      "tier": "film",
+      "tick": 9236,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        5.171666666666646,
+        -1.85,
+        -39.75
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.5707963267948966,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/r14_film-01_doorway.png",
+      "bytes": 1142773,
+      "fileSha256": "5f7ca18dff4952cc2d94170e6b1d4334c8fd617f40a1694ebcfbbf7243cef1d4",
+      "pixelsSha256": "059ce59d34affa9b386abdd536c8baf103db7e0684d3927e1fdc65a279929593"
+    },
+    {
+      "key": "02_entry",
+      "note": "Uncut eye-level entry frame (absolute peak visibility)",
+      "tier": "film",
+      "tick": 9296,
+      "areaId": "4",
+      "stateId": "pillars_lit",
+      "cameraPos": [
+        6.4655304844777115,
+        -1.85,
+        -39.852169906298755
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.483360254032107,
+        0
+      ],
+      "chestOpen": false,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/r14_film-02_entry.png",
+      "bytes": 1123220,
+      "fileSha256": "d1184c5ee66ed7fabeeff26bf5b30bf5c5f2d9e26b426c4318a5bf10814e0b66",
+      "pixelsSha256": "afdca49dd30077951985744da50301003f563c4ed2c42c0b16109238ae416343"
+    },
+    {
+      "key": "03_neg_chest",
+      "note": "Negative control: real chest pry (pry_treasury_chest)",
+      "tier": "film",
+      "tick": 9461,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        10,
+        -1.85,
+        -40.162
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        -1.4833602540320263,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": false,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/r14_film-03_neg_chest.png",
+      "bytes": 914704,
+      "fileSha256": "f3b60c4f62cc8fa3dadff9ae71f862d98761008a8037faefbc111d2399e5c991",
+      "pixelsSha256": "93908ebd7704e55d3435440b60f39f57e2d9ef151aa51fb901e16f2a2ff4b61a"
+    },
+    {
+      "key": "04_neg_return",
+      "note": "Negative control: return pass toward carved wall",
+      "tier": "film",
+      "tick": 10150,
+      "areaId": "4a",
+      "stateId": "treasury_chest_opened",
+      "cameraPos": [
+        9.446356385802188,
+        -1.85,
+        -40.459122072952844
+      ],
+      "cameraRotYXZ": [
+        -0.1,
+        1.0782474375800497,
+        0
+      ],
+      "chestOpen": true,
+      "jewelTaken": true,
+      "wallBrushed": false,
+      "torchLit": true,
+      "torchLoc": "other_hand",
+      "drawCalls": null,
+      "drawTris": null,
+      "file": "/home/user/workspace/repo/out/work/treasury_figure_r16/renders/r14_film-04_neg_return.png",
+      "bytes": 1176881,
+      "fileSha256": "03b21861a3a7369290b7767741ed2fa2c13c6bb074c93bf0b6a95e0fdd7e1ac3",
+      "pixelsSha256": "084b8d65ee68f6d6edb98dd0f1ea7dd4ec8b725f85650c5860ed59c3922d67af"
+    }
+  ]
+}

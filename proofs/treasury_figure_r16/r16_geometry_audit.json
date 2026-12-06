@@ -1,0 +1,198 @@
+{
+  "installed_film": {
+    "name": "installed_film",
+    "bytes": 1136996,
+    "sha256": "4e72a8ec0d697201b0fb9f6f7370dc905db89609044db2bcd186e4b922031f11",
+    "triangles": 31822,
+    "vertices": 23612,
+    "weldedVertices": 16373,
+    "drawCalls": 1,
+    "materials": 1,
+    "textures": 0,
+    "images": 0,
+    "hasVertexColors": true,
+    "floorGapMm": 0.083,
+    "wallGapMm": 0.046,
+    "floorProtrudingVerts": 0,
+    "wallProtrudingVerts": 0,
+    "wheelClearanceCm": 2.047,
+    "rawBoundaryEdges": 14508,
+    "rawNonManifoldEdges": 0,
+    "geometricOpenEdges": 858,
+    "geometricNonManifoldEdges": 0,
+    "degenerateTris": 0,
+    "geometricOpenLocalYRange": [
+      0.082,
+      1.403
+    ],
+    "bands": {
+      "sole": {
+        "verts": 3848,
+        "min_y_above_floor_mm": 0.083,
+        "min_z_from_wall_mm": 226.376
+      },
+      "body_robe": {
+        "verts": 7661,
+        "min_y_above_floor_mm": 114.5,
+        "min_z_from_wall_mm": 93.529
+      },
+      "shoulder_collar": {
+        "verts": 4597,
+        "min_y_above_floor_mm": 814.782,
+        "min_z_from_wall_mm": 0.046
+      },
+      "head_crown": {
+        "verts": 7506,
+        "min_y_above_floor_mm": 1139.206,
+        "min_z_from_wall_mm": 20.274
+      }
+    }
+  },
+  "installed_rough": {
+    "name": "installed_rough",
+    "bytes": 549336,
+    "sha256": "1fb4eb680c9ea9082b14d9392d61357dc0afb806c35ec804d55cdd0347b70b5a",
+    "triangles": 13000,
+    "vertices": 10676,
+    "weldedVertices": 7221,
+    "drawCalls": 1,
+    "materials": 1,
+    "textures": 0,
+    "images": 0,
+    "hasVertexColors": true,
+    "floorGapMm": 0.083,
+    "wallGapMm": 0.051,
+    "floorProtrudingVerts": 0,
+    "wallProtrudingVerts": 0,
+    "wheelClearanceCm": 2.047,
+    "rawBoundaryEdges": 7542,
+    "rawNonManifoldEdges": 0,
+    "geometricOpenEdges": 1356,
+    "geometricNonManifoldEdges": 0,
+    "degenerateTris": 0,
+    "geometricOpenLocalYRange": [
+      0.001,
+      1.403
+    ],
+    "bands": {
+      "sole": {
+        "verts": 1741,
+        "min_y_above_floor_mm": 0.083,
+        "min_z_from_wall_mm": 224.978
+      },
+      "body_robe": {
+        "verts": 3406,
+        "min_y_above_floor_mm": 112.516,
+        "min_z_from_wall_mm": 96.68
+      },
+      "shoulder_collar": {
+        "verts": 2487,
+        "min_y_above_floor_mm": 823.095,
+        "min_z_from_wall_mm": 0.051
+      },
+      "head_crown": {
+        "verts": 3042,
+        "min_y_above_floor_mm": 1138.322,
+        "min_z_from_wall_mm": 20.304
+      }
+    }
+  },
+  "r14_film": {
+    "name": "r14_film",
+    "bytes": 1166528,
+    "sha256": "7a13565537f996cc092cd2f25ed0d7a648190480f6f32c7462210ade98e1cd4d",
+    "triangles": 33086,
+    "vertices": 24160,
+    "weldedVertices": 17098,
+    "drawCalls": 1,
+    "materials": 1,
+    "textures": 0,
+    "images": 0,
+    "hasVertexColors": true,
+    "floorGapMm": 0.08,
+    "wallGapMm": 0.079,
+    "floorProtrudingVerts": 0,
+    "wallProtrudingVerts": 0,
+    "wheelClearanceCm": 13.031,
+    "rawBoundaryEdges": 14308,
+    "rawNonManifoldEdges": 0,
+    "geometricOpenEdges": 1066,
+    "geometricNonManifoldEdges": 0,
+    "degenerateTris": 0,
+    "geometricOpenLocalYRange": [
+      -0.014,
+      1.337
+    ],
+    "bands": {
+      "sole": {
+        "verts": 4272,
+        "min_y_above_floor_mm": 0.08,
+        "min_z_from_wall_mm": 348.932
+      },
+      "body_robe": {
+        "verts": 8582,
+        "min_y_above_floor_mm": 182.897,
+        "min_z_from_wall_mm": 76.794
+      },
+      "shoulder_collar": {
+        "verts": 6831,
+        "min_y_above_floor_mm": 823.765,
+        "min_z_from_wall_mm": 0.079
+      },
+      "head_crown": {
+        "verts": 4475,
+        "min_y_above_floor_mm": 1156.362,
+        "min_z_from_wall_mm": 53.485
+      }
+    }
+  },
+  "r14_rough": {
+    "name": "r14_rough",
+    "bytes": 545064,
+    "sha256": "148c81f94aba91bb8e20e66358077d6c60b8e766f9b1be1632a5e357a1d418fa",
+    "triangles": 12999,
+    "vertices": 10579,
+    "weldedVertices": 6902,
+    "drawCalls": 1,
+    "materials": 1,
+    "textures": 0,
+    "images": 0,
+    "hasVertexColors": true,
+    "floorGapMm": 0.08,
+    "wallGapMm": 0.079,
+    "floorProtrudingVerts": 0,
+    "wallProtrudingVerts": 0,
+    "wheelClearanceCm": 13.104,
+    "rawBoundaryEdges": 7381,
+    "rawNonManifoldEdges": 0,
+    "geometricOpenEdges": 759,
+    "geometricNonManifoldEdges": 0,
+    "degenerateTris": 0,
+    "geometricOpenLocalYRange": [
+      -0.014,
+      1.337
+    ],
+    "bands": {
+      "sole": {
+        "verts": 3945,
+        "min_y_above_floor_mm": 0.08,
+        "min_z_from_wall_mm": 346.717
+      },
+      "body_robe": {
+        "verts": 2426,
+        "min_y_above_floor_mm": 181.478,
+        "min_z_from_wall_mm": 76.472
+      },
+      "shoulder_collar": {
+        "verts": 3004,
+        "min_y_above_floor_mm": 828.46,
+        "min_z_from_wall_mm": 0.079
+      },
+      "head_crown": {
+        "verts": 1204,
+        "min_y_above_floor_mm": 1158.099,
+        "min_z_from_wall_mm": 55.663
+      }
+    }
+  }
+}
