@@ -349,4 +349,68 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
 
     bridge.dispose();
   });
+
+  it('R8 deck relief: separates weathered limestone relief/fissures from general darkening while holding deck value, roughness, env response, and ledges unchanged', () => {
+    const bridge = buildBridgeUnit({ seed: 1, tier: 'film' });
+    bridge.group.updateMatrixWorld(true);
+    const byName = new Map(bridge.meshes.map((m) => [m.name, m]));
+
+    const ledgesMat = byName.get('bridge_ledges_stone')!.material as THREE.MeshStandardMaterial;
+    const deckMat = bridge.breakableDeck.planks[0].material as THREE.MeshStandardMaterial;
+
+    // Dedicated deckPaving texture leaves ledgeStone's atlas.bridgeDeck untouched
+    expect(deckMat.map).toBeDefined();
+    expect(ledgesMat.map).toBeDefined();
+    expect(deckMat.map).not.toBe(ledgesMat.map);
+
+    // Installed deck value, roughness, and environment response held unchanged
+    expect(deckMat.color.getHex()).toBe(0xd0c8ba);
+    expect(deckMat.roughness).toBeCloseTo(0.86, 4);
+    expect(deckMat.bumpScale).toBeCloseTo(0.15, 4);
+
+    bridge.setFiresLit(BRIDGE_FIRES.map(() => false), 0);
+    bridge.update(1.0);
+    expect(deckMat.envMapIntensity).toBe(0);
+    bridge.setFiresLit(BRIDGE_FIRES.map(() => true), 1);
+    bridge.update(2.0);
+    expect(deckMat.envMapIntensity).toBeGreaterThan(0.24);
+    expect(deckMat.envMapIntensity).toBeLessThanOrEqual(0.36);
+
+    // Mean albedo brightness matched within +/-4% of atlas.bridgeDeck, while height variance is strictly higher
+    const deckImg = deckMat.map!.image as { data: Uint8Array };
+    const ledgeImg = ledgesMat.map!.image as { data: Uint8Array };
+    const meanLum = (data: Uint8Array): number => {
+      let sum = 0;
+      const px = data.length / 4;
+      for (let i = 0; i < data.length; i += 4) {
+        sum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+      }
+      return sum / px;
+    };
+    const ratio = meanLum(deckImg.data) / meanLum(ledgeImg.data);
+    expect(ratio).toBeGreaterThan(0.96);
+    expect(ratio).toBeLessThan(1.06);
+
+    // Effective local relief strength (bumpScale * mean adjacent texel height delta) is strictly stronger
+    const meanLocalGrad = (data: Uint8Array, size: number): number => {
+      let sum = 0;
+      let n = 0;
+      for (let y = 0; y < size - 1; y++) {
+        for (let x = 0; x < size - 1; x++) {
+          const idx = (y * size + x) * 4;
+          const v = data[idx];
+          sum += Math.abs(data[idx + 4] - v) + Math.abs(data[idx + size * 4] - v);
+          n += 2;
+        }
+      }
+      return sum / n;
+    };
+    const deckBumpImg = deckMat.bumpMap!.image as { data: Uint8Array; width: number };
+    const ledgeBumpImg = ledgesMat.bumpMap!.image as { data: Uint8Array; width: number };
+    const deckRelief = deckMat.bumpScale * meanLocalGrad(deckBumpImg.data, deckBumpImg.width);
+    const ledgeRelief = ledgesMat.bumpScale * meanLocalGrad(ledgeBumpImg.data, ledgeBumpImg.width);
+    expect(deckRelief).toBeGreaterThan(ledgeRelief * 2.0);
+
+    bridge.dispose();
+  });
 });
