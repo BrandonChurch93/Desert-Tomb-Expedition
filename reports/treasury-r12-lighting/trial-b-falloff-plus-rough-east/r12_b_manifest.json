@@ -1,0 +1,68 @@
+{
+  "prefix": "r12_b",
+  "views": {
+    "hall_control": {
+      "file": "r12_b_hall_control.png",
+      "bytes": 633513,
+      "sha256": "fa1a6b68597f4aab7844d744c23d97ac9b7324f2e4351155b195473adbc2bbed",
+      "view": "pillars.s04"
+    },
+    "s05": {
+      "file": "r12_b_s05.png",
+      "bytes": 788190,
+      "sha256": "e18cf5a49dba20e4cae14a6e977ed0580936daa910e9e041462913e8c1509491",
+      "view": "treasury.s05"
+    },
+    "walk_in": {
+      "file": "r12_b_walk_in.png",
+      "bytes": 823317,
+      "sha256": "7b39e8015c89f2d4c76ce9d712382befda9c0a946eb171ccdff9f8cc9e2ac911",
+      "tick": 9296,
+      "x": 6.466,
+      "z": -39.852,
+      "yaw": -1.483
+    },
+    "motion_relief": {
+      "file": "r12_b_motion_relief.png",
+      "bytes": 1212557,
+      "sha256": "b5a4e3122004626bb81bbaafd86da38caac72bcd0ebdae5dbb6d0c203710327d",
+      "tick": 10200,
+      "x": 8.492,
+      "z": -40.971,
+      "yaw": 1.078
+    },
+    "walk_out": {
+      "file": "r12_b_walk_out.png",
+      "bytes": 1053055,
+      "sha256": "1791bcc0631768d07b6bb9cd15d193cb900e38bfb6c0509d2e8dcf3080736bfd",
+      "tick": 10648,
+      "x": 6.903,
+      "z": -40.935,
+      "yaw": 2.207
+    },
+    "chest_closed": {
+      "file": "r12_b_chest_closed.png",
+      "bytes": 672425,
+      "sha256": "a4b382126c7370722e24311623f4ac7ac58dc785aa831d22c30604bf72b97798",
+      "tick": 9416,
+      "opened": false,
+      "jewelTaken": false
+    },
+    "chest_revealed": {
+      "file": "r12_b_chest_revealed.png",
+      "bytes": 755655,
+      "sha256": "3b56c07d1529a86dd320bed6af758a1f4c7c709723166442f4cfffb664ec86cc",
+      "tick": 9464,
+      "opened": true,
+      "jewelTaken": false
+    },
+    "chest_empty": {
+      "file": "r12_b_chest_empty.png",
+      "bytes": 745750,
+      "sha256": "2ffe2a3469091b9c0a42fb575496f242f2b782138b4ac1c5f61938d6cf8f9417",
+      "tick": 9764,
+      "opened": true,
+      "jewelTaken": true
+    }
+  }
+}
