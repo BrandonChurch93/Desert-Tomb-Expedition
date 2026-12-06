@@ -8,7 +8,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 import { CAMP_ROUTE_CLIFF_MESH, CAMP_ROUTE_OPEN, openCanyonRoute } from './route';
 import { CAMP_GROUND_APRON, CAMP_GROUND_SAND_PART, buildCampGroundApron } from './ground';
-import { CAMP_GROUND_COURT, CAMP_GROUND_SURFACE, buildCampGroundRound2 } from './groundSurface';
+import { CAMP_GROUND_BEND_FILL, buildCampBendFillMesh } from './groundBendFill';
+import { CAMP_GROUND_COURT, CAMP_GROUND_SURFACE, CAMP_GROUND_SURFACE_MESH, buildCampGroundRound2 } from './groundSurface';
 
 export type CampAssetUnit = 'camp' | 'front' | 'ramp';
 
@@ -187,14 +188,22 @@ export async function loadCampAreaHero(
   let disposeGround = (): void => {};
   if (CAMP_GROUND_APRON && unit === 'camp' && (CAMP_GROUND_COURT || CAMP_GROUND_SURFACE)) {
     const round2 = buildCampGroundRound2(matteMat, meshesByName.get('camp_sand_terrain_hero') ?? null);
-    for (const mesh of round2.meshes) {
+    const ground = [...round2.meshes];
+    // round 3 (groundBendFill.ts): the fill of the trough at the court slab's end, in the apron's own material
+    const apronMesh = round2.meshes.find((m) => m.name === CAMP_GROUND_SURFACE_MESH);
+    const fill = CAMP_GROUND_BEND_FILL && apronMesh ? buildCampBendFillMesh(apronMesh.material as THREE.Material) : null;
+    if (fill) ground.push(fill);
+    for (const mesh of ground) {
       ensureUv2(mesh.geometry);
       const standin = isPartStandIn(CAMP_GROUND_SAND_PART);
       mesh.userData = { isStandIn: standin, standin, unit: spec.unit, areaId: spec.areaId, partId: CAMP_GROUND_SAND_PART };
       gltf.scene.add(mesh);
       meshesByName.set(mesh.name, mesh);
     }
-    disposeGround = round2.dispose;
+    disposeGround = () => {
+      fill?.geometry.dispose();
+      round2.dispose();
+    };
   }
 
   group.add(gltf.scene);
