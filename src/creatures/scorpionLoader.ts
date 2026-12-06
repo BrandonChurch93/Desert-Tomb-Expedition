@@ -610,17 +610,41 @@ export async function loadScorpionHeroIntoRig(
         geo.setAttribute('uv1', uv);
       }
       // Tag per-vertex part weights so a single zero-extra-draw-call material separates
-      // firelit foreground pincers, sculpted dorsal armor plates, and darker recessed shoulders/legs.
+      // firelit foreground pincers, sculpted dorsal armor plates, darker recessed shoulders/legs,
+      // and the isolated R30 head/pincer junction response (eyes, chelicerae, anterior brow & dusty forearm crest).
       const posAttr = geo.getAttribute('position');
       if (posAttr) {
         const [pw, dw, rw] = resolvePartWeights(key);
         const partArr = new Float32Array(posAttr.count * 3);
+        const headJuncArr = new Float32Array(posAttr.count * 2);
+        const isEyesOrChelicera =
+          key === 'scorpion_eyes' ||
+          key === 'scorpion_chelicera_jaw_L' ||
+          key === 'scorpion_chelicera_jaw_R';
+        const isCarapace = key === 'scorpion_carapace';
+        const armJuncW = key.includes('claw_forearm')
+          ? 1.0
+          : key.includes('claw_upper')
+            ? 0.55
+            : 0.0;
+        const smooth = (e0: number, e1: number, x: number) => {
+          const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+          return t * t * (3 - 2 * t);
+        };
         for (let i = 0; i < posAttr.count; i++) {
           partArr[i * 3] = pw;
           partArr[i * 3 + 1] = dw;
           partArr[i * 3 + 2] = rw;
+          const headW = isEyesOrChelicera
+            ? 1.0
+            : isCarapace
+              ? smooth(0.85, 1.40, posAttr.getZ(i)) * 0.85
+              : 0.0;
+          headJuncArr[i * 2] = headW;
+          headJuncArr[i * 2 + 1] = armJuncW;
         }
         geo.setAttribute('aScorpPart', new THREE.BufferAttribute(partArr, 3));
+        geo.setAttribute('aScorpHeadJunc', new THREE.BufferAttribute(headJuncArr, 2));
       }
       geo.computeBoundingBox();
       geo.computeBoundingSphere();
@@ -667,17 +691,19 @@ export async function loadScorpionHeroIntoRig(
 
   // Reversible 3D object-space chitin micro-relief (analytical anti-aliased gradient, zero Nyquist sparkle),
   // part-aware pincer/carapace/recess definition, and directional fire-edge bevels under unchanged gallery fires.
-  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r28_v1';
+  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r30_head_junc_v1';
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
 attribute vec3 aScorpPart;
+attribute vec2 aScorpHeadJunc;
 varying vec3 vScorpObjPos;
 varying vec3 vScorpWorldNormal;
 varying vec3 vScorpWorldPos;
 varying vec3 vScorpPart;
+varying vec2 vScorpHeadJunc;
 varying mat3 vScorpNormalMat;`,
       )
       .replace(
@@ -687,6 +713,7 @@ vScorpObjPos = position;
 vScorpWorldNormal = normalize(mat3(modelMatrix) * objectNormal);
 vScorpWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
 vScorpPart = aScorpPart;
+vScorpHeadJunc = aScorpHeadJunc;
 vScorpNormalMat = normalMatrix;`,
       );
 
@@ -698,6 +725,7 @@ varying vec3 vScorpObjPos;
 varying vec3 vScorpWorldNormal;
 varying vec3 vScorpWorldPos;
 varying vec3 vScorpPart;
+varying vec2 vScorpHeadJunc;
 varying mat3 vScorpNormalMat;
 
 float scorpHash31(vec3 p) {
@@ -793,7 +821,24 @@ diffuseColor.rgb = mix(diffuseColor.rgb, scorpPincerTint, scorpPincerBevel * 0.8
 
 // Subtle worn ridge on upper legs only (dampened toward grounded dark tarsus)
 float scorpWornRidge = clamp((scorpCurv * 0.42 + scorpUp * 0.14) * scorpWearBreak, 0.0, 1.0) * scorpRecessW;
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.052, 0.046, 0.042), scorpWornRidge * 0.40);`,
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.052, 0.046, 0.042), scorpWornRidge * 0.40);
+
+// Isolated R30 head/pincer junction response (ZERO whole-creature or room brightness shift, ZERO emissive):
+// 1. Anterior brow, ocular tubercle & chelicerae: clean sculpted jet-obsidian with crisp grazing brow/fang bevels
+float scorpHeadW = vScorpHeadJunc.x;
+float scorpArmJuncW = vScorpHeadJunc.y;
+if (scorpHeadW > 0.001) {
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.022, 0.020, 0.020), 0.65 * scorpHeadW);
+  float scorpHeadEdge = clamp((scorpCurv * 1.25 + scorpRim * 1.10) * smoothstep(-0.08, 0.42, scorpN.y), 0.0, 1.0);
+  vec3 scorpHeadBevelTint = mix(vec3(0.24, 0.20, 0.16), vec3(0.42, 0.34, 0.24), scorpRim);
+  diffuseColor.rgb = mix(diffuseColor.rgb, scorpHeadBevelTint, scorpHeadEdge * 0.80 * scorpHeadW);
+}
+// 2. Flanking upper-arm / forearm dorsal crest (S09 & T-H): matte desert-sand mineral band separating head from glossy pincers
+float scorpArmDust = 0.0;
+if (scorpArmJuncW > 0.001) {
+  scorpArmDust = smoothstep(0.30, 0.76, scorpN.y) * (0.50 + 0.50 * scorpWearBreak) * scorpArmJuncW;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.52, 0.44), scorpArmDust * 0.85);
+}`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
@@ -806,7 +851,10 @@ float scorpPincerRough = mix(0.14, 0.29, scorpNoiseR);
 float scorpRecessRough = mix(0.40, 0.62, scorpNoiseR);
 float scorpPartRough = mix(scorpBaseRough, scorpPincerRough, vScorpPart.x);
 scorpPartRough = mix(scorpPartRough, scorpRecessRough, vScorpPart.z);
-roughnessFactor = clamp(mix(roughnessFactor, scorpPartRough, 0.86), 0.14, 0.64);`,
+// Isolated R30 head/pincer junction roughness: wet obsidian gleam on eyes/chelicerae/brow, dry matte sand on forearm crest
+scorpPartRough = mix(scorpPartRough, mix(0.08, 0.15, scorpNoiseR), vScorpHeadJunc.x * 0.92);
+scorpPartRough = mix(scorpPartRough, mix(0.72, 0.86, scorpNoiseR), scorpArmDust * 0.92);
+roughnessFactor = clamp(mix(roughnessFactor, scorpPartRough, 0.86), 0.08, 0.88);`,
       )
       .replace(
         '#include <normal_fragment_maps>',
@@ -818,6 +866,8 @@ vec3 scorpObjGrad = vec3(
   scorpBumpField(vScorpObjPos + vec3(0.0, scorpEps, 0.0), scorpWBroad, scorpWMed) - scorpH0,
   scorpBumpField(vScorpObjPos + vec3(0.0, 0.0, scorpEps), scorpWBroad, scorpWMed) - scorpH0
 ) / scorpEps;
+// Dampen micro-bump noise on eyes/chelicerae/anterior brow so specular catchlights read cleanly (not orange-speckled)
+scorpObjGrad *= (1.0 - 0.78 * vScorpHeadJunc.x);
 vec3 scorpViewGrad = vScorpNormalMat * scorpObjGrad;
 scorpViewGrad -= normal * dot(scorpViewGrad, normal);
 normal = normalize(normal - scorpViewGrad * 0.024);`,
