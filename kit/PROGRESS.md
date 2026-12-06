@@ -1020,12 +1020,12 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 - `/root/gallery_bay1_blender_builder`: R48B: produce real moving paving and sand-edge views; keep rough and film cost separate, isolate material shimmer and preserve the original floor.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
-- `/root/ruling_audit_and_gate_builder`: verify the moving left grip through the burial dip. Distinguish poor light, shaft intersections and apparently hollow fingertips in matched reverse/player views before changing the mesh.
+- `/root/ruling_audit_and_gate_builder`: separate the moving torch visibility and mount fixes on the shared base; test the jagged dark bands on solid fingertips without changing global light.
 - `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
 - `/root/treasury_unit_builder`: R4: test R3 live opening and separate pickup with the R2 jewel and cloth, on the shared base. Verify manual interaction, unchanged route and recognisable scorpion at walker size.
 - `/root/king2_mpfb_figure_builder`: R20: finish the far door against S07 at actual jam and reopening. Keep free-play key/jam analysis separate; never delay the trap to obtain a still.
-- `/root/king6_mpfb_figure_builder`: entrance R4: verify walked-body clearance through the bends. Improve the red slot walls and shadow continuity without reversing the shared sun. R3 court and approach retained.
+- `/root/king6_mpfb_figure_builder`: entrance R5: give the cliff above the door and slot rim real rock form. Isolate a front-only clearance trial on the walked route; do not install the global rotation patch.
 - `/root/king3_mpfb_figure_builder`: King 1 R26: balance satin highlights on the frozen face and fists. Same lights, shape, reference and cameras. R25 controls are finish diagnostics, not installed.
 - `/root/gallery_architecture_builder`: 35A: compare actual renderer order for bounds, capture reflection and king lighting separately and together. Recheck the installed sand shading; keep the temporary fire-state change out of free play.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
@@ -2828,6 +2828,9 @@ none
   - 12:36 AM MT: Scorpion: replayed both routes on loaded sand and stone; planted penetration peaked at 1.20 and 1.96 mm. The prior height cap sank one foot 30.59 mm. Slight hover and blunt tips remain.
   - 12:36 AM MT: Compared gallery paving at five cameras: the large dark wedges are gone in the trial, but the near sand edge looks combed. Static comparisons are not continuous-motion proof. The lighter floor is not installed.
   - 12:36 AM MT: Compared the canyon with its reference, the fallen clay figure, far-door relief, pillar stonework, torch grip and King 1 finish. The court remains red; fingers, figure folds and lip highlight need work.
+  - 12:39 AM MT: Status 156: all 111 attachments acknowledged. Compared decoded copies with originals before release; summed free-space change 240,525,312 bytes. Confirmed all 139 original records remain. No publication.
+  - 12:39 AM MT: After tick: separate escape draws returned for bounds alone and bounds with reflection. Shared-code controls are running. Inspect the remaining originals and compare the reported capture slowdown before any renderer installation.
+  - 12:40 AM MT: After tick: entrance and torch rounds returned. Opened latest canyon, shadow crossing and three torch views. Both builders resupplied. King 1’s stronger satin trial queued for the next comparison; none installed.
 
 ## From planning (Dec 1, 2026)
 
