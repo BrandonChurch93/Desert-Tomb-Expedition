@@ -10,7 +10,7 @@ MEASURED:
 - Film face, bright/dark tenth, median: 81.4/25.0, 51.6 (T-D 87.2/28.0, 43.8).
 - typecheck 0, dist-check PASS.
 - Disk: four film stills, each budgeted; lowest free 2,060 MB.
-- Freshness check: alone 3 of 3 pass; in the whole suite or beside busy cores 3 of 3 fail (75, 50, 1 pixels), the last two with no job of mine beside. Why: UNKNOWN. Logs and steps: details.
+- Freshness check: alone 3 of 3 pass; in the whole suite or beside busy cores 3 of 3 fail (75, 50, 1 pixels), the last two with no measure job of mine beside. Why: UNKNOWN. Logs and steps: details.
 
 STATED:
 - Clay is calmer: lidded eyes, soft shadow under the nose, column neck, fists closed round the rods; pose and rods untouched.
