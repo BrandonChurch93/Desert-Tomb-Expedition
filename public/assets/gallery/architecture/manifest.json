@@ -5,7 +5,7 @@
   "madeBy": "pipeline/blender/gallery/architecture/",
   "placings": 70,
   "triangles": 147590,
-  "bytes": 41611948,
+  "bytes": 41701252,
   "files": [
     {
       "path": "public/assets/gallery/architecture/beam.glb",
@@ -404,13 +404,13 @@
     },
     {
       "path": "public/assets/gallery/architecture/plinth_near_l.glb",
-      "bytes": 22044,
-      "sha256": "b520516b9ef22456a03e9b272670abdddf628c9072a97f236d8935f3b9831485"
+      "bytes": 66696,
+      "sha256": "0f2b3e79492e7dd595231eaebce77eae811c49f627750fbaca1263c02f1222c9"
     },
     {
       "path": "public/assets/gallery/architecture/plinth_near_r.glb",
-      "bytes": 22044,
-      "sha256": "98d1fb8f517d21c9786de824f6b2ce8d450867a11a5c3bd2c2849f9e187ef33f"
+      "bytes": 66696,
+      "sha256": "ba395766a3f96874fb2b810e2d1b285bc3a4afbfca53be0f9eba5888dd5e0821"
     },
     {
       "path": "public/assets/gallery/architecture/sand.glb",
