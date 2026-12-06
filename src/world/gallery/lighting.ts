@@ -198,7 +198,23 @@ export function applyGalleryFireLight(
   const cap = { value: options.maxLight ?? GALLERY_NO_LIGHT_CAP };
   const uniforms = options.uniforms;
 
-  const cacheKey = `gallery_fire_light_v2_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}_${inpaintRect ? 'inp' : 'std'}`;
+  const inpaintEmitted = inpaintRect
+    ? {
+        u0: inpaintRect[0].toFixed(4),
+        v0: inpaintRect[1].toFixed(4),
+        u1: inpaintRect[2].toFixed(4),
+        v1: inpaintRect[3].toFixed(4),
+        du: (inpaintRect[2] - inpaintRect[0]).toFixed(4),
+        dv: (inpaintRect[3] - inpaintRect[1]).toFixed(4),
+      }
+    : null;
+  const inpaintKey =
+    instanced && inpaintEmitted
+      ? decodeRgbmPow4
+        ? 'inp_var'
+        : `inp_${inpaintEmitted.u0}_${inpaintEmitted.v0}_${inpaintEmitted.u1}_${inpaintEmitted.v1}_${inpaintEmitted.du}_${inpaintEmitted.dv}`
+      : 'std';
+  const cacheKey = `gallery_fire_light_v2_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}_${inpaintKey}`;
   material.customProgramCacheKey = () => cacheKey;
 
   material.onBeforeCompile = (shader) => {
@@ -283,15 +299,15 @@ export function applyGalleryFireLight(
       );
 
     const inpaintBlock =
-      instanced && inpaintRect && !decodeRgbmPow4
+      instanced && inpaintEmitted && !decodeRgbmPow4
         ? `
-        if ( vGalleryRawUv1.x >= ${inpaintRect[0].toFixed(4)} && vGalleryRawUv1.x <= ${inpaintRect[2].toFixed(4)} && vGalleryRawUv1.y >= ${inpaintRect[1].toFixed(4)} && vGalleryRawUv1.y <= ${inpaintRect[3].toFixed(4)} ) {
-          float iu = clamp( ( vGalleryRawUv1.x - ${inpaintRect[0].toFixed(4)} ) / ${(inpaintRect[2] - inpaintRect[0]).toFixed(4)}, 0.0, 1.0 );
-          float iv = clamp( ( vGalleryRawUv1.y - ${inpaintRect[1].toFixed(4)} ) / ${(inpaintRect[3] - inpaintRect[1]).toFixed(4)}, 0.0, 1.0 );
-          vec2 uvL = vec2( vGalleryLmRect.x + ${inpaintRect[0].toFixed(4)} * vGalleryLmRect.z, vGalleryLmUv.y );
-          vec2 uvR = vec2( vGalleryLmRect.x + ${inpaintRect[2].toFixed(4)} * vGalleryLmRect.z, vGalleryLmUv.y );
-          vec2 uvT = vec2( vGalleryLmUv.x, 1.0 - ( vGalleryLmRect.y + ( 1.0 - ${inpaintRect[1].toFixed(4)} ) * vGalleryLmRect.w ) );
-          vec2 uvB = vec2( vGalleryLmUv.x, 1.0 - ( vGalleryLmRect.y + ( 1.0 - ${inpaintRect[3].toFixed(4)} ) * vGalleryLmRect.w ) );
+        if ( vGalleryRawUv1.x >= ${inpaintEmitted.u0} && vGalleryRawUv1.x <= ${inpaintEmitted.u1} && vGalleryRawUv1.y >= ${inpaintEmitted.v0} && vGalleryRawUv1.y <= ${inpaintEmitted.v1} ) {
+          float iu = clamp( ( vGalleryRawUv1.x - ${inpaintEmitted.u0} ) / ${inpaintEmitted.du}, 0.0, 1.0 );
+          float iv = clamp( ( vGalleryRawUv1.y - ${inpaintEmitted.v0} ) / ${inpaintEmitted.dv}, 0.0, 1.0 );
+          vec2 uvL = vec2( vGalleryLmRect.x + ${inpaintEmitted.u0} * vGalleryLmRect.z, vGalleryLmUv.y );
+          vec2 uvR = vec2( vGalleryLmRect.x + ${inpaintEmitted.u1} * vGalleryLmRect.z, vGalleryLmUv.y );
+          vec2 uvT = vec2( vGalleryLmUv.x, 1.0 - ( vGalleryLmRect.y + ( 1.0 - ${inpaintEmitted.v0} ) * vGalleryLmRect.w ) );
+          vec2 uvB = vec2( vGalleryLmUv.x, 1.0 - ( vGalleryLmRect.y + ( 1.0 - ${inpaintEmitted.v1} ) * vGalleryLmRect.w ) );
           vec3 sH = mix( texture2D( uGalleryLight, uvL ).rgb, texture2D( uGalleryLight, uvR ).rgb, iu );
           vec3 sV = mix( texture2D( uGalleryLight, uvT ).rgb, texture2D( uGalleryLight, uvB ).rgb, iv );
           galleryLight = 0.5 * ( sH + sV ) * uGalleryTint * uGalleryIntensity;

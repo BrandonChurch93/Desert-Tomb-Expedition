@@ -1271,7 +1271,7 @@ export function buildBurialGeometry(
       baseX: moteStream.range(-2.4, 2.4),
       baseY: moteStream.range(-3.1, -0.4),
       baseZ: moteStream.range(-112.0, -105.6),
-      size: moteStream.range(0.006, 0.015),
+      size: moteStream.range(0.0028, 0.0065),
       phase: moteStream.range(0, Math.PI * 2),
       speed: moteStream.range(0.35, 0.95),
     });
