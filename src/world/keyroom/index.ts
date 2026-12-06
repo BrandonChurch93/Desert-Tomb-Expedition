@@ -320,6 +320,26 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       for (const one of Array.isArray(of) ? of : [of]) addReturnPostShade(one, postShade);
     });
   };
+  // READER ONLY (round 25, never merged into a work branch): the posts' wall shadow off or on for one drawing, and
+  // what it is laid on, so the original and the material are drawn from the same walked state.
+  (globalThis as unknown as { __KR_DIAG_POST__?: unknown }).__KR_DIAG_POST__ = (on?: boolean | null): unknown => {
+    if (on === true || on === false) postShade.krPostGap.value.y = on ? 1 : 0;
+    const laid: string[] = [];
+    let top: THREE.Object3D = group;
+    while (top.parent) top = top.parent;
+    top.traverse((o) => {
+      const of = (o as THREE.Mesh).material;
+      if (!(o as THREE.Mesh).isMesh || !of) return;
+      for (const one of Array.isArray(of) ? of : [of]) if (one.userData.krPostShade !== undefined) laid.push(`${o.name} / ${one.name} / ${one.type}`);
+    });
+    return {
+      on: postShade.krPostGap.value.y,
+      gapTop: postShade.krPostGap.value.x,
+      a: postShade.krPostA.value.toArray(),
+      b: postShade.krPostB.value.toArray(),
+      laid,
+    };
+  };
   let lastTime = 0;
   const tmpMatrix = new THREE.Matrix4();
 
