@@ -233,21 +233,35 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
     expect(face.map?.name).toBe('keyroom_far_door_relief');
     expect(mesh.geometry.groups.map((g) => g.count)).toEqual([78, 6]);
     const rimStart = mesh.geometry.userData.rimStartVertex as number;
-    const rimCount = (mesh.geometry.userData.rimBaseY as Float32Array).length;
+    const rimBaseY = mesh.geometry.userData.rimBaseY as Float32Array;
+    const rimCount = rimBaseY.length;
+    const initGeoUuid = mesh.geometry.uuid;
+    mesh.geometry.computeBoundingBox();
+    mesh.geometry.computeBoundingSphere();
+    const initBBox = mesh.geometry.boundingBox!.clone().expandByScalar(1e-5);
+    const initBSphere = mesh.geometry.boundingSphere!.clone();
+    initBSphere.radius += 1e-5;
     for (const p of [0,0.2,0.4,0.5167,0.6,0.8,1,0.8,0.4,0.2,0]) {
       keyroom.setDoorDrop(1,p);
       result.sync();
       keyroom.group.updateMatrixWorld(true);
+      expect(mesh.geometry.uuid).toBe(initGeoUuid);
+      expect(mesh.geometry.getAttribute('position')).toBe(posAttr);
       const box = new THREE.Box3().setFromObject(mesh);
       expect(box.min.y).toBeCloseTo(-1.5 - 2*p,5);
       expect(box.max.z).toBeCloseTo(exitBox.max.z,5);
       expect(box.min.x).toBeLessThanOrEqual(-0.5);
       expect(box.max.x).toBeGreaterThanOrEqual(0.5);
       expect(entryDoor.parent!.position.y).toBeCloseTo(-2.4);
-      // +Z load-bearing rim never rises above the doorway lintel (y = -1.50) into bk_keyroom_shell
+      // +Z load-bearing rim never rises above the doorway lintel (y = -1.50), stays inside culling bounds, and restores cleanly
       for (let i = 0; i < rimCount; i++) {
-        tmpV.fromBufferAttribute(posAttr, rimStart + i).applyMatrix4(mesh.matrixWorld);
+        tmpV.fromBufferAttribute(posAttr, rimStart + i);
+        expect(initBBox.containsPoint(tmpV)).toBe(true);
+        expect(initBSphere.containsPoint(tmpV)).toBe(true);
+        if (p === 1) expect(tmpV.y).toBeCloseTo(rimBaseY[i], 5);
+        tmpV.applyMatrix4(mesh.matrixWorld);
         expect(tmpV.y).toBeLessThanOrEqual(-1.5 + 1e-5);
+        if (p === 0) expect(tmpV.y).toBeCloseTo(-1.5, 5);
       }
     }
     let disposed = 0;
