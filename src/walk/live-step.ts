@@ -17,6 +17,7 @@ import { PILLARS_BOUNDS, PILLARS_MIRRORS } from '../world/pillars/spec';
 import { areAllMirrorsAligned } from '../scenes/mechanisms';
 import { BRIDGE_BOUNDS, BRIDGE_SOLIDS } from '../world/bridge/spec';
 import { KEYROOM_BOUNDS, KEYROOM_GEAR_RECESS } from '../world/keyroom/spec';
+import { GALLERY_BOUNDS, GALLERY_TORCHES } from '../world/gallery/spec';
 import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
@@ -109,6 +110,12 @@ export const BRIDGE_PULL_CHAIN_HAND_REACH_M = 0.6;
 export const KEYROOM_GEARS_DESKTOP_REACH_M = 1.5;
 /** Maximum 3D reach from a tracked hand to the Area 6 left-wall bronze gear recess. */
 export const KEYROOM_GEARS_HAND_REACH_M = 0.65;
+/** Horizontal reach from the walker inside Area 7 (Gallery of Kings) to a wall torch sconce. */
+export const GALLERY_TORCH_DESKTOP_REACH_M = 1.6;
+/** Maximum 3D reach from a tracked hand to an Area 7 wall torch fire point. */
+export const GALLERY_TORCH_HAND_REACH_M = 0.65;
+/** Minimum cos(angle) between desktop walker facing direction and vector to an Area 7 wall torch (~60 deg cone). */
+export const GALLERY_TORCH_MIN_FACING_COS = 0.5;
 
 function checkBridgeBladeStrike(sim: WalkSimulation, n: LiveNumbers): boolean {
   const m = sim.state.mechanisms;
@@ -441,6 +448,66 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
       return {
         action: 'jam_gears',
         detail: 'Jammed bronze gears with pry bar — ceiling stopped and both door slabs reopening',
+      };
+    }
+  }
+
+  // 7. Area 7 Gallery of Kings: light a previously dark wall torch sconce (pillars 2..9 left/right, SP18).
+  //    Requires standing inside GALLERY_BOUNDS, within reach, facing the sconce on desktop (or tracked hand
+  //    within 3D reach of firePoint), and holding a lit torch.
+  const insideGallery = pos.every((v, axis) => v >= GALLERY_BOUNDS.min[axis] && v <= GALLERY_BOUNDS.max[axis]);
+  if (insideGallery) {
+    const m = s.mechanisms;
+    const reach = by ? GALLERY_TORCH_HAND_REACH_M : GALLERY_TORCH_DESKTOP_REACH_M;
+    const fwdX = -Math.sin(s.walker.yaw);
+    const fwdZ = -Math.cos(s.walker.yaw);
+    let bestTorch: (typeof GALLERY_TORCHES)[number] | null = null;
+    let bestTorchDist = reach;
+
+    for (const t of GALLERY_TORCHES) {
+      if (m.galleryTorchesLit[t.index]) continue;
+      if (by) {
+        const d = Math.hypot(
+          t.firePoint[0] - by.at[0],
+          t.firePoint[1] - by.at[1],
+          t.firePoint[2] - by.at[2],
+        );
+        if (d <= bestTorchDist) {
+          bestTorchDist = d;
+          bestTorch = t;
+        }
+      } else {
+        const dx = t.x - pos[0];
+        const dz = t.z - pos[2];
+        const d = Math.hypot(dx, dz);
+        if (d > bestTorchDist) continue;
+        const facingCos = d > 1e-6 ? (fwdX * dx + fwdZ * dz) / d : 1;
+        if (facingCos < GALLERY_TORCH_MIN_FACING_COS) continue;
+        bestTorchDist = d;
+        bestTorch = t;
+      }
+    }
+
+    if (bestTorch) {
+      const expectedHandSlot = by ? (by.hand === 'main' ? 'main_hand' : 'other_hand') : null;
+      const holdingLitTorch =
+        s.tools.inventory.torch.lit &&
+        (expectedHandSlot
+          ? torchLoc === expectedHandSlot
+          : torchLoc === 'main_hand' || torchLoc === 'other_hand');
+      if (!holdingLitTorch) {
+        return {
+          action: 'gallery_torch_blocked',
+          detail: `Requires a lit torch in hand to light gallery torch (${bestTorch.side} pillar ${bestTorch.pillarNumber})`,
+        };
+      }
+      m.galleryTorchesLit[bestTorch.index] = true;
+      if (s.stateId === 'keyroom_unlocked' || s.stateId === 'gallery_entry') {
+        s.stateId = 'gallery_approaching';
+      }
+      return {
+        action: 'light_gallery_torch',
+        detail: `Lit gallery wall torch (${bestTorch.side} pillar ${bestTorch.pillarNumber}, index ${bestTorch.index})`,
       };
     }
   }
