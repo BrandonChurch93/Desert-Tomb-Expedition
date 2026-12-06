@@ -17,7 +17,7 @@ Work branch `agent/king1-robe-crown` (my own; never merged into `main` by me):
 - `5deec747` shape script, first form of this round's steps
 - `9e33d26c` trial B installed: the one controlled face-normal trial (head shading normals from the shipped triangles; no point moved)
 - `482707b3` step C installed: facial planes (lips to a soft closed parting, cheek's turn into the jaw); the mesh the finish trial froze
-- notes and reports: `1ab8b5c7`, `2a44dbf0`, `3516e24f`, `176fb961`, `1704bbc1`, `f889a9d3`, and this file's own commit
+- notes and reports: `1ab8b5c7`, `2a44dbf0`, `3516e24f`, `176fb961`, `1704bbc1`, `f889a9d3`, `08a47851`, and this file's own commit
 Before state for every comparison: the installed files of `33c32fe9` (round 24), rendered after the merge.
 The finish-only local trial installed nothing: no commit changes a map, the mesh or `left_1` for it.
 Proof refs (pictures only, never merged): `agent/king1-proofs-round25`; earlier rounds' refs untouched (`agent/king1-proofs-round23` = `5a311a54`, `agent/king1-proofs-round24` = `51534774`).
@@ -217,6 +217,8 @@ between the brows (2640 pixels)
   H45 roughness held at 0.45       59.1   39.4   1.69   0.38     0.64     0.83   0.48
   H roughness held at 0.60         53.9   24.4   0.97   0.00     0.70     0.51   0.81
   T default finish, whole statue   58.1   24.0   1.59   1.70     0.69     0.69   0.52
+  K left_1 contrast 1 (for 1.75)   59.4   34.8   1.80   1.17     0.39     0.96   0.43
+  M left_1 mirror fill 0.2 (for 0.68)   64.0   54.9   3.32  14.73     0.68     0.82  -0.27
 along the nose (9834 pixels)
   state                              L* spread   edge  hard%   r clay   r gold  moved
   clay                             51.4   11.4   0.66   0.00     1.00                
@@ -228,6 +230,8 @@ along the nose (9834 pixels)
   H45 roughness held at 0.45       51.1   40.5   2.10   3.35     0.69     0.89   0.39
   H roughness held at 0.60         48.9   27.6   1.27   0.17     0.60     0.59   0.74
   T default finish, whole statue   53.3   29.1   2.03   3.80     0.71     0.75   0.42
+  K left_1 contrast 1 (for 1.75)   53.6   29.4   1.91   3.48     0.57     0.98   0.47
+  M left_1 mirror fill 0.2 (for 0.68)   54.7   56.7   3.97  24.83     0.74     0.86  -0.39
 under the mouth (6840 pixels)
   state                              L* spread   edge  hard%   r clay   r gold  moved
   clay                             56.7    7.6   0.27   0.00     1.00                
@@ -239,6 +243,8 @@ under the mouth (6840 pixels)
   H45 roughness held at 0.45       69.4   27.1   0.97   0.00     0.53     0.86   0.57
   H roughness held at 0.60         61.3   13.6   0.53   0.00     0.49     0.50   0.84
   T default finish, whole statue   64.0   16.6   0.82   0.00     0.56     0.76   0.66
+  K left_1 contrast 1 (for 1.75)   66.9   31.5   1.36   0.23     0.49     0.94   0.32
+  M left_1 mirror fill 0.2 (for 0.68)   77.7   36.4   1.75   3.01     0.56     0.89   0.08
 forehead (8184 pixels)
   state                              L* spread   edge  hard%   r clay   r gold  moved
   clay                             53.1    9.9   0.26   0.00     1.00                
@@ -250,6 +256,8 @@ forehead (8184 pixels)
   H45 roughness held at 0.45       62.6   30.0   1.54   5.52     0.90     0.97   0.12
   H roughness held at 0.60         60.8   23.8   1.23   4.20     0.87     0.93   0.33
   T default finish, whole statue   59.5   16.4   0.74   1.72     0.91     0.95   0.67
+  K left_1 contrast 1 (for 1.75)   59.4   25.6   1.09   2.25     0.86     0.99   0.43
+  M left_1 mirror fill 0.2 (for 0.68)   69.1   37.0   1.71   5.57     0.93     0.97   0.00
 lips (4896 pixels)
   state                              L* spread   edge  hard%   r clay   r gold  moved
   clay                             52.0   17.7   0.94   0.20     1.00                
@@ -261,6 +269,8 @@ lips (4896 pixels)
   H45 roughness held at 0.45       53.8   54.1   3.23  16.12     0.74     0.90   0.28
   H roughness held at 0.60         50.1   48.9   2.48   4.88     0.74     0.65   0.51
   T default finish, whole statue   54.1   36.0   2.67  12.07     0.78     0.83   0.45
+  K left_1 contrast 1 (for 1.75)   55.3   36.2   2.63  10.36     0.54     0.99   0.47
+  M left_1 mirror fill 0.2 (for 0.68)   57.4   66.9   4.91  30.21     0.73     0.91  -0.26
 cheek to jaw (32736 pixels)
   state                              L* spread   edge  hard%   r clay   r gold  moved
   clay                             54.1   34.6   0.49   1.34     1.00                
@@ -272,18 +282,21 @@ cheek to jaw (32736 pixels)
   H45 roughness held at 0.45       54.9   58.0   1.09   1.26     0.79     0.89   0.30
   H roughness held at 0.60         52.0   44.8   0.88   1.19     0.83     0.77   0.55
   T default finish, whole statue   53.1   44.0   0.82   1.13     0.91     0.83   0.62
+  K left_1 contrast 1 (for 1.75)   55.4   54.2   1.00   1.32     0.90     0.92   0.41
+  M left_1 mirror fill 0.2 (for 0.68)   55.7   66.9   1.36   1.53     0.51     0.85  -0.01
 ```
 
 Reading (MEASURED unless marked), for the three marks named in the note: between the brows / along the nose / under the mouth.
 - Which marks move with the finish: all three, and only with the roughness level. Held at 0.45 the face loses 0.48 / 0.39 / 0.57 of the gold's edge excess over clay; held at 0.60, 0.81 / 0.74 / 0.84. Hard edges (over 6 L* per pixel) go from 7.8 / 14.3 / 2.6 percent to 0.4 / 3.4 / 0.0 at 0.45 and 0.0 / 0.2 / 0.0 at 0.60.
 - Which parts of the finish do not move them: the normal map's relief (0.00 / 0.01 / 0.06), the roughness map's variation (-0.07 / -0.05 / 0.00), the cavity term and the painted recess-brown (-0.01 / 0.03 / -0.01), and all three together (-0.08 / 0.00 / 0.05). With all three off the marks lie where they lay (edge maps r 0.94 / 0.95 / 0.89 against the unchanged gold). So the marks are not painted and not in the normal map.
-- T, a diagnostic only (the whole statue under the shared default finish: contrast 1 for 1.75, mirror fill 0.2 for 0.68, knee ceiling 0.58 for 2.6, roughness floor 0.31 for 0.32): 0.52 / 0.42 / 0.66. `left_1`'s own values carry about half of the marks' strength; contrast, mirror fill and knee were not told apart.
+- T, a diagnostic only (the whole statue under the shared default finish: contrast 1 for 1.75, mirror fill 0.2 for 0.68, knee ceiling 0.58 for 2.6, roughness floor 0.31 for 0.32): 0.52 / 0.42 / 0.66. `left_1`'s own values carry about half of the marks' strength.
+- K and M, diagnostics only, `left_1` with one value changed on the whole statue: contrast 1 for 1.75 takes away 0.43 / 0.47 / 0.32; mirror fill 0.2 for 0.68 makes the marks stronger (-0.27 / -0.39 / 0.08; hard edges along the nose 14.3 to 24.8 percent). So within `left_1` it is the contrast that steepens the marks, and the mirror fill of 0.68 already softens them. The knee alone, and a mirror fill above 0.68, were not tried.
 - Which marks remain in clay: faint ones in the same places. Clay's edge strength is 0.55 / 0.66 / 0.27 with no hard pixel in any of the three; the unchanged gold's is 2.73 / 3.04 / 1.88 (5.0, 4.6 and 7.0 times). At 0.60 what is left in gold (0.97 / 1.27 / 0.53) lies more where clay's lies (r with clay 0.70 / 0.60 / 0.49, against 0.47 / 0.62 / 0.51 unchanged).
 - The lips: recess-brown off takes 0.13, roughness at 0.45 takes 0.28, at 0.60 takes 0.51; hard edges 24.9 percent to 16.1 and 4.9. The gold's finer teeth along the parting are mostly reflection, a little paint.
 - The forehead moves least with roughness (0.12 at 0.45, 0.33 at 0.60) and most under the default finish (0.67): there the mark is `left_1`'s contrast on a broad highlight, not a small turn.
 - Cause, as far as this shows: smooth gold (roughness 0.31 on the face) mirrors the gallery's lights, and `left_1`'s contrast steepens it; a turn of a few degrees that clay shades softly becomes a hard-edged highlight. The mesh under two of the marks does turn more sharply than the cheek or forehead, as a brow and a nose must (own normals across shared edges, 90th percentile: 31 degrees between the brows, 28 along the nose, 17 under the mouth, against 9 on the cheek and 20 on the forehead; table below), and its triangles are large (edges of 9 to 12 mm, 24 mm on the forehead). Whether a finer mesh there would also soften the gold's marks was not tried.
 - STATED, from my own unmarked crops: at 0.45 the face reads as satin gold and still belongs to the body; at 0.60 it reads duller than the neck and crown, like brass. In both the trial's own border shows under the chin and at the temples, because only the face was changed: an installed form would have to carry the level over the neck and head or fade wider. Left after 0.60: small dark ticks at the mouth's corners and at one outer eye corner, and the lids' lines; those are shape or shading, not finish.
-- The next decision this isolates: by this trial the three marks answer to the finish, and moving points is not what they ask for first. They call for a choice of roughness level on the face (by my maps, the gold's base colour untouched) and, apart from that, of `left_1`'s contrast and mirror fill. Nothing of either was installed; `left_1` is unchanged.
+- The next decision this isolates: by this trial the three marks answer to the finish, and moving points is not what they ask for first. They call for a choice of roughness level on the face (by my maps, the gold's base colour untouched) and, apart from that, of `left_1`'s contrast (which is the statue's whole look, and which this round was told not to change globally). Nothing of either was installed; `left_1` is unchanged.
 
 The shape under each mark, from the shipped mesh (`creases25.py`):
 ```
@@ -343,12 +356,16 @@ Rule used: free disk less 100 MB for each still must stay over a 1,500 MB reserv
 23:43:12 H45 ended: free 1755 MB
 23:43:42 H45 started (front): free 1754 MB, peak allowed 100 MB x 1 stills, left at the worst 1654 MB (reserve 1500 MB)
 23:46:09 H45 ended: free 1740 MB
+23:55:13 K started (head): free 1729 MB, peak allowed 100 MB x 1 stills, left at the worst 1629 MB (reserve 1500 MB)
+23:57:30 K ended: free 1725 MB
+23:57:30 M started (head): free 1725 MB, peak allowed 100 MB x 1 stills, left at the worst 1625 MB (reserve 1500 MB)
+23:59:45 M ended: free 1721 MB
 ```
-MEASURED: 31 film stills this round (2720x1530, 130 MB together), 56 MB of trial maps kept under `out/work/` (not in git), one render job at a time. The watchers' lowest reading of free disk in any session was 1,729 MB (the reserve is 1,500 MB; the self-stop at 1,000 MB was never reached). Once the guard refused a session: four gold stills of step C at once would have left 1,482 MB at the worst by the rule, 18 MB under the reserve; they were run as three and, later, one, each counted again. Nothing was removed to make room: no original, scene, earlier take or still.
+MEASURED: 33 film stills this round (2720x1530, 138 MB together), 56 MB of trial maps kept under `out/work/` (not in git), one render job at a time. The watchers' lowest reading of free disk in any session was 1,715 MB (the reserve is 1,500 MB; the self-stop at 1,000 MB was never reached). Once the guard refused a session: four gold stills of step C at once would have left 1,482 MB at the worst by the rule, 18 MB under the reserve; they were run as three and, later, one, each counted again. Nothing was removed to make room: no original, scene, earlier take or still.
 
 ## Proof pictures (native, unmarked; branch `agent/king1-proofs-round25`, pictures only, never merged)
 
-Ref `agent/king1-proofs-round25` = `e82172bd89640a95093a20a58de880528866141b` (also the tip of `agent/king1-proofs`). Each line: path, bytes, sha256 read back from git at that commit, and what the four strips are (each 680 native columns of a 2720x1530 film still, full height, no scaling, no marks).
+Ref `agent/king1-proofs-round25` = `0c9759e858fbcbe307a6a20bd01a8b9e22b27cb1` (also the tip of `agent/king1-proofs`). Each line: path, bytes, sha256 read back from git at that commit, and what the four strips are (each 680 native columns of a 2720x1530 film still, full height, no scaling, no marks).
 
 ```
 proofs/king1/round25/k1_r25_AB_head_clay_gold.png  1525103 bytes  680b6a4754e6c0b3479acdb7e4360cf20c63dd040e53e4b16cf3ecd87d5f60ad
@@ -362,18 +379,20 @@ proofs/king1/round25/k1_r25_finish_front_clay_before_gold_H45.png  1828121 bytes
 proofs/king1/round25/k1_r25_finish_head34_clay_before_gold_H45.png  1978913 bytes  ae794e0f74ab66fd3fd711438ac4886baca85775cb2281909b2a90074bb809f4
 proofs/king1/round25/k1_r25_finish_head_clay_gold_A_H.png  1798084 bytes  a80ee7d97b1b278c694cc9aee9cdf2bc4510d8cdb48c8efe8150af4795e908cc
 proofs/king1/round25/k1_r25_finish_head_gold_H45_H_T.png  2149107 bytes  f95016add41c1f29c116f58862a9f64339f261da61fc1f24fc3b3633ff4a8f8a
+proofs/king1/round25/k1_r25_finish_head_gold_K_M_T.png  3237363 bytes  0d5f2c3fcf9f9f58eacdc712fed6ec465a6f7afe29b6e3dfa0e147c8070fc94e
 ```
 - `k1_r25_before_clay_head.png`, `k1_r25_before_gold_head.png`: whole native stills, head, before (the files of 33c32fe9).
 - `k1_r25_AB_head_clay_gold.png`: head; clay before, clay B, gold before, gold B.
 - `k1_r25_AC_head_clay_gold.png`, `k1_r25_AC_head34_clay_gold.png`, `k1_r25_AC_headside_clay_gold.png`, `k1_r25_AC_front_clay_gold.png`: front of the head, three-quarter, profile, full bay; clay before, clay C, gold before, gold C.
 - `k1_r25_finish_head_clay_gold_A_H.png`: head, mesh C; clay, gold unchanged, A (face normal relief, roughness variation, cavity and recess-brown off), H (face roughness held at 0.60).
 - `k1_r25_finish_head_gold_H45_H_T.png`: head, mesh C; gold unchanged, face roughness held at 0.45, at 0.60, T (whole statue under the default finish; diagnostic).
+- `k1_r25_finish_head_gold_K_M_T.png`: head, mesh C, diagnostics on the whole statue; gold unchanged, `left_1` with contrast 1, `left_1` with mirror fill 0.2, the default finish.
 - `k1_r25_finish_head34_clay_before_gold_H45.png`, `k1_r25_finish_front_clay_before_gold_H45.png`: three-quarter and full bay; clay C, gold before, gold C unchanged, face roughness held at 0.45.
 The trial pictures show states that are not installed. No picture carries a grid, cell, number, ruler or line.
 
 ## Gates
 
-Run at f889a9d3 on the installed files (step C; the finish trial left nothing behind: `git status` clean before each), after the last still, nothing else running. Logs in `reports/king1/round25-logs/`.
+Run at f889a9d3 on the installed files (step C; the finish trial left nothing behind: `git status` clean before each), after the last local-trial still, nothing else running. The two `left_1` diagnostics (K, M) were rendered after the gates and put back; `git status` was clean after them, so the gated files are the files at the tip. Logs in `reports/king1/round25-logs/`.
 
 | gate | result (MEASURED) | log |
 |---|---|---|
@@ -390,7 +409,7 @@ exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.
 
 ## Open and UNKNOWN
 
-- Which part of the finish stamps the planes: answered for the face by the finish-only local trial above (roughness level; and `left_1`'s contrast, mirror fill and knee, which were not told apart from one another: UNKNOWN which of those three carries most). Not tried: the fists (no finish trial there), and a level between 0.32 and 0.45.
+- Which part of the finish stamps the planes: answered for the face by the finish-only local trial above (roughness level; and, within `left_1`, the contrast; the knee alone and a mirror fill above 0.68 are UNKNOWN). Not tried: the fists (no finish trial there), and a level between 0.32 and 0.45.
 - The trial changed the face only, and only for single stills. How a duller face reads in the film's moving camera and against the other kings is UNKNOWN; the full-bay still at 0.45 is one view.
 - Whether the faint clay marks (edge 0.55 / 0.66 / 0.27, no hard pixel) would still read in gold after a finish choice is UNKNOWN until one is installed; at 0.60 the gold's edges there are 0.97 / 1.27 / 0.53.
 - Whether a finer mesh between the brows and along the nose (triangle edges of 9 to 12 mm now) would soften the gold's marks without any finish change: UNKNOWN, not tried; the note asked for the finish to be told apart before points are moved.

@@ -1,6 +1,7 @@
 """marks25.py: round 25, the finish-only local trial read by numbers only (no picture is drawn on, none is shown).
 One mesh (482707b3), one camera (head), one light. States: clay (plain grey maps, shared default finish), gold unchanged (installed maps, left_1),
-and gold with one part of the finish held off on the face only: N normal relief, R roughness variation, C cavity and recess-brown, A all three.
+and gold with one part of the finish held off on the face only: N normal relief, R roughness variation, C cavity and recess-brown, A all three; H, H45 the face's roughness level held at 0.60, 0.45.
+Diagnostics on the whole statue, not local and not proposals: T the shared default finish in place of left_1; K left_1 with contrast 1; M left_1 with mirror fill 0.2.
 Regions are boxes in the world (height; metres off the middle line) laid into the picture through the still's own camera record.
 Per region and state: L* spread (95th less 5th percentile), edge = mean L* step per pixel, hard% = share of pixels over 6 L* per pixel.
 'moved' = the share of the unchanged gold's edge excess over clay that a trial takes away: (gold - trial) / (gold - clay).
@@ -25,7 +26,7 @@ for rn, bs in REG.items():
         if n not in ('clay', 'gold'):
             res[rn][n]['moved'] = round((eg - res[rn][n]['edge']) / max(eg - ecm, 1e-9), 2)
             res[rn][n]['r_gold'] = round(float(np.corrcoef(g(E['gold']), g(E[n]))[0, 1]), 2)
-names = {'H': 'H roughness held at 0.60', 'H8': 'H8 roughness held at 0.80', 'H45': 'H45 roughness held at 0.45', 'H50': 'H50 roughness held at 0.50', 'H40': 'H40 roughness held at 0.40', 'T': 'T default finish, whole statue', 'clay': 'clay', 'gold': 'gold unchanged', 'N': 'N normal relief off', 'R': 'R roughness variation off', 'C': 'C cavity and recess-brown off', 'A': 'A all three off'}
+names = {'K': 'K left_1 contrast 1 (for 1.75)', 'M': 'M left_1 mirror fill 0.2 (for 0.68)', 'H': 'H roughness held at 0.60', 'H8': 'H8 roughness held at 0.80', 'H45': 'H45 roughness held at 0.45', 'H50': 'H50 roughness held at 0.50', 'H40': 'H40 roughness held at 0.40', 'T': 'T default finish, whole statue', 'clay': 'clay', 'gold': 'gold unchanged', 'N': 'N normal relief off', 'R': 'R roughness variation off', 'C': 'C cavity and recess-brown off', 'A': 'A all three off'}
 for rn in REG:
     print('%s (%d pixels)' % (rn, res[rn]['clay']['pixels'])); print('  %-30s %6s %6s %6s %6s %8s %8s %6s' % ('state', 'L*', 'spread', 'edge', 'hard%', 'r clay', 'r gold', 'moved'))
     for n in L:
