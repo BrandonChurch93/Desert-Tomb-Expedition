@@ -1,6 +1,7 @@
 // The engine of the scaffold: one renderer (the SDK's, with its own loop stopped and stepped by hand), one scene,
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
+import { applyPrybarRightHandMount, computeHandsMotionPose } from '../hands/loader';
 import layoutData from '../../world/layout.json';
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
@@ -749,10 +750,15 @@ export class Engine {
         if (!obj) continue;
         if (id === heldId) {
           if (obj.parent !== side.model.toolMount) side.model.toolMount.add(obj);
-          obj.position.set(0, id === 'torch' ? -0.02 : id === 'prybar' ? -0.025 : 0, 0);
-          if (id === 'torch') obj.rotation.set(-0.2, 0, 0.08);
-          else if (id === 'prybar') obj.rotation.set(-0.08, -0.35, -0.04);
-          else obj.rotation.set(0, 0, 0);
+          if (id === 'torch') {
+            obj.position.set(0, -0.02, 0);
+            obj.rotation.set(-0.2, 0, 0.08);
+          } else if (id === 'prybar') {
+            applyPrybarRightHandMount(obj);
+          } else {
+            obj.position.set(0, 0, 0);
+            obj.rotation.set(0, 0, 0);
+          }
           obj.visible = side.hand !== null;
         } else if (obj.parent === side.model.toolMount) {
           toolsGroup.add(obj);
@@ -1136,8 +1142,7 @@ export class Engine {
     if (prybarRoot) {
       handsPair.right.toolMount.add(prybarRoot);
       prybarRoot.visible = true;
-      prybarRoot.position.set(0, -0.025, 0);
-      prybarRoot.rotation.set(-0.08, -0.35, -0.04);
+      applyPrybarRightHandMount(prybarRoot);
     }
 
     handsPair.root.visible = true;
@@ -1174,23 +1179,12 @@ export class Engine {
   private applyHandsMotionPose(phaseS: number): void {
     if (!this.blockout || !this.mountedToolsInHands) return;
     const { handsPair, torchAsset } = this.blockout;
-    const strideHz = 1.85;
-    const w = phaseS * Math.PI * 2 * strideHz;
-    // Natural walking stride bob (double frequency vertical) + gentle lateral & wrist sway
-    const bob = Math.abs(Math.sin(w * 0.5)) * 0.018;
-    const swayX = Math.sin(w * 0.5) * 0.012;
-    const wristPitchL = Math.sin(w * 0.5 + 0.4) * 0.045;
-    const wristRollL = Math.cos(w * 0.5) * 0.032;
-    const wristPitchR = Math.sin(w * 0.5 + Math.PI + 0.2) * 0.055;
-    const wristRollR = Math.cos(w * 0.5 + Math.PI) * 0.038;
-
+    const motion = computeHandsMotionPose(phaseS);
     // Frame both hands, full lit torch (grip through flame), and forged pry bar cleanly inside 16:9
-    handsPair.left.root.position.set(-0.22 + swayX, -0.11 + bob * 0.85, -0.54);
-    handsPair.left.root.rotation.set(0.14 + wristPitchL, 0.24, -0.12 + wristRollL);
-
-    handsPair.right.root.position.set(0.22 + swayX, -0.11 + bob, -0.52);
-    handsPair.right.root.rotation.set(0.14 + wristPitchR, -0.24, 0.12 + wristRollR);
-
+    handsPair.left.root.position.set(motion.leftPosition[0], motion.leftPosition[1], motion.leftPosition[2]);
+    handsPair.left.root.rotation.set(motion.leftRotation[0], motion.leftRotation[1], motion.leftRotation[2]);
+    handsPair.right.root.position.set(motion.rightPosition[0], motion.rightPosition[1], motion.rightPosition[2]);
+    handsPair.right.root.rotation.set(motion.rightRotation[0], motion.rightRotation[1], motion.rightRotation[2]);
     torchAsset.update(PHASE3_STILL_TICK / this.config.clock.tickHz + phaseS, true);
   }
 
@@ -1441,8 +1435,7 @@ export class Engine {
       if (prybarHeld && prybarRoot.parent !== handsPair.right.toolMount) {
         handsPair.right.setGrip('prybar');
         handsPair.right.toolMount.add(prybarRoot);
-        prybarRoot.position.set(0, -0.025, 0);
-        prybarRoot.rotation.set(-0.08, -0.35, -0.04);
+        applyPrybarRightHandMount(prybarRoot);
       } else if (!prybarHeld && prybarRoot.parent === handsPair.right.toolMount) {
         handsPair.right.setGrip('relaxed');
         toolsGroup.add(prybarRoot);

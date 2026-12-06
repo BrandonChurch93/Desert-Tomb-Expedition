@@ -53,7 +53,7 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     f01: [0.70, 0.75, 0.65, 0.52],
     f02: [1.00, 1.05, 0.90, 0.45],
     f03: [0.75, 1.15, 0.75, 0.40],
-    thumb: [-0.02, 0.28, 0.78, 0.40, 0.30],
+    thumb: [-0.05, -0.10, 0.55, 0.28, 0.20],
   },
   disc: {
     f01: [0.46, 0.52, 0.56, 0.62],
@@ -208,20 +208,53 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
   return sharedMaterialPromise;
 }
 
-export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand> {
-  const gltfLoader = new GLTFLoader();
-  const url = side === 'left' ? HANDS_ASSET_URLS.left : HANDS_ASSET_URLS.right;
+export const PRYBAR_RIGHT_HAND_MOUNT = {
+  position: [0, -0.025, 0] as readonly [number, number, number],
+  rotation: [-0.08, -0.35, -0.04] as readonly [number, number, number],
+} as const;
+
+export function applyPrybarRightHandMount(prybarRoot: THREE.Object3D): void {
+  const [px, py, pz] = PRYBAR_RIGHT_HAND_MOUNT.position;
+  const [rx, ry, rz] = PRYBAR_RIGHT_HAND_MOUNT.rotation;
+  prybarRoot.position.set(px, py, pz);
+  prybarRoot.rotation.set(rx, ry, rz);
+}
+
+export interface HandsMotionPoseSample {
+  readonly leftPosition: readonly [number, number, number];
+  readonly leftRotation: readonly [number, number, number];
+  readonly rightPosition: readonly [number, number, number];
+  readonly rightRotation: readonly [number, number, number];
+}
+
+export function computeHandsMotionPose(phaseS: number): HandsMotionPoseSample {
+  const strideHz = 1.85;
+  const w = phaseS * Math.PI * 2 * strideHz;
+  const bob = Math.abs(Math.sin(w * 0.5)) * 0.018;
+  const swayX = Math.sin(w * 0.5) * 0.012;
+  const wristPitchL = Math.sin(w * 0.5 + 0.4) * 0.045;
+  const wristRollL = Math.cos(w * 0.5) * 0.032;
+  const wristPitchR = Math.sin(w * 0.5 + Math.PI + 0.2) * 0.055;
+  const wristRollR = Math.cos(w * 0.5 + Math.PI) * 0.038;
+  return {
+    leftPosition: [-0.22 + swayX, -0.11 + bob * 0.85, -0.54],
+    leftRotation: [0.14 + wristPitchL, 0.24, -0.12 + wristRollL],
+    rightPosition: [0.22 + swayX, -0.11 + bob, -0.52],
+    rightRotation: [0.14 + wristPitchR, -0.24, 0.12 + wristRollR],
+  };
+}
+
+export function createMpfbHandRig(
+  gltfScene: THREE.Group,
+  side: HandSide,
+  pbr: SharedHandsPbrBundle | null = null,
+): LoadedMpfbHand {
   const suffix = side === 'left' ? 'l' : 'r';
   const sgn = side === 'right' ? 1 : -1;
 
-  const [gltf, pbr] = await Promise.all([
-    gltfLoader.loadAsync(url),
-    getSharedHandsMaterial(),
-  ]);
-
   const group = new THREE.Group();
   group.name = `mpfb_hand_root_${side}`;
-  group.add(gltf.scene);
+  group.add(gltfScene);
 
   const bones = new Map<string, THREE.Bone>();
   const restQuats = new Map<string, THREE.Quaternion>();
@@ -242,11 +275,13 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       restQuats.set(obj.name, obj.quaternion.clone());
     }
     if (obj instanceof THREE.Mesh) {
-      if (obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather')) {
-        // Both sleeve and wrist hem cuff use the same worn khaki/dull-olive canvas cloth (R18 item 2)
-        obj.material = pbr.canvasCuffMaterial;
-      } else {
-        obj.material = pbr.material;
+      if (pbr) {
+        if (obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather')) {
+          // Both sleeve and wrist hem cuff use the same worn khaki/dull-olive canvas cloth (R18 item 2)
+          obj.material = pbr.canvasCuffMaterial;
+        } else {
+          obj.material = pbr.material;
+        }
       }
       obj.castShadow = true;
       obj.receiveShadow = true;
@@ -338,4 +373,14 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       });
     },
   };
+}
+
+export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand> {
+  const gltfLoader = new GLTFLoader();
+  const url = side === 'left' ? HANDS_ASSET_URLS.left : HANDS_ASSET_URLS.right;
+  const [gltf, pbr] = await Promise.all([
+    gltfLoader.loadAsync(url),
+    getSharedHandsMaterial(),
+  ]);
+  return createMpfbHandRig(gltf.scene, side, pbr);
 }
