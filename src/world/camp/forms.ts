@@ -1417,11 +1417,11 @@ export const CAMP_TENT_CLOTH = {
   // deeper between the poles (0.34, 0.14, 0.185)
   ridgeSagM: 0.15,
   // round 16 (the lead on the clay: "no sag and no folds"): the eaves and the roof hang deeper (0.21, 0.25)
-  eaveSagM: 0.3,
+  eaveSagM: 0.36,
   roofBellyM: 0.33,
   foldDepthM: 0.006,
   // round 16: deeper folds down the walls (0.05)
-  wallFoldM: 0.14,
+  wallFoldM: 0.18,
   wallHeightM: 1.1,
   /** the roof is sewn from this many panels; a seam's width and how far the doubled cloth stands proud */
   // round 16 (the lead: "a ribbed roof"): the roof is one cloth with a seam along each eave (the three seams from
@@ -1673,9 +1673,10 @@ export function buildCampTentCloth(seed: number): THREE.BufferGeometry {
       // (and 1.09 lighter: under the stronger stains the roof stood 3.5 L* under S01's)
       // round 16: the cloth's own tint is (1.289, 1.226, 1.053) of round 15's (index.ts): the roof keeps its colour
       // (and 0.86 of it: without its ribs the roof stood 3.2 L* over S01's)
-      col[i * 3] *= (0.86 * 1.09 * 1.08 * 1.2) / (1.233 * 1.289);
-      col[i * 3 + 1] *= (0.86 * 1.09 * 1.24 * 1.2) / (1.195 * 1.226);
-      col[i * 3 + 2] *= (0.86 * 1.09 * 1.6 * 1.2) / (1.109 * 1.053);
+      // (round 17: 0.86 -> 0.8; the roof stood 2.4 L* over S01's)
+      col[i * 3] *= (0.8 * 1.09 * 1.08 * 1.2) / (1.233 * 1.289);
+      col[i * 3 + 1] *= (0.8 * 1.09 * 1.24 * 1.2) / (1.195 * 1.226);
+      col[i * 3 + 2] *= (0.8 * 1.09 * 1.6 * 1.2) / (1.109 * 1.053);
     }
   }
   for (const [from, to] of seamRanges) {
@@ -1706,7 +1707,8 @@ export const CAMP_SAND_BANKS = {
   // round 15: the drawn crate's foot stands 0.11 m over the level sand (spec.ts): the drift lies 0.14 m high against
   // the boards, even all round, and runs out farther
   // round 16: sand heaped against the foot (0.14 -> 0.19 m, less even along the boards)
-  crate: { heightM: 0.19, reachM: 1.6, underM: 0.45, even: 0.8 },
+  // round 17 (the lead: "the sand bank at the crate's foot"): higher and uneven, so that it stands up the lower board in places
+  crate: { heightM: 0.25, reachM: 1.9, underM: 0.45, even: 0.5 },
   /** round 17: the drift along the cliffs' feet (its height varies along the wall between 0.3 and 1.7 of this) */
   cliff: { heightM: 0.45, reachM: 3.2, underM: 0.9 },
   /** the tent's door: no bank across the opening (tent's own frame, x across the gable) */
