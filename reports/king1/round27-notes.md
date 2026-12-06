@@ -37,5 +37,19 @@ The mouth's place (the changed skin laid through the camera; step = L* per pixel
 STATED from the stills: the lip's upper rim is rounder and its light broader; the hard step is less, not gone; two small dark pits under the lip, 31 mm either side of the middle line, are in the untouched too.
 The rim ABOVE the parting (the upper lip's lower edge) is outside this round's brief and is not touched.
 
+## What is left at the mouth after S (MEASURED; outside this round's brief, not touched)
+- The upper lip's lower rim, ABOVE the parting (`round27-logs/upper27.py`, installed mesh, middle line; height, shading normal's pitch): -0.1047 +36.2; -0.1094 +8.4; -0.1127 -28.2: a turn of 36.6 degrees in 3.4 mm (10.9 degrees per mm), as steep as the lower lip's rim was before the trial (11.0) and steeper than anything left under the parting in S (6.1).
+- At the head camera that rim is the light line at height -0.111 (L* 73.8 over a parting of 28); at the gallery camera, in clay and in gold, it is the light line over the dark parting in all states. STATED: after S it is the stronger of the two lines at the mouth.
+- Clay at the fixed cameras: this round's clay stills (C and S alike) are the grey maps with `left_1`'s own tune; rounds 25 and 26 used the shared default tune, so round 26's clay stills are not compared with this round's. C's clay was rendered anew at all three fixed cameras for that reason. The gallery camera's clay is the engine's own view (`gallery.look.clay`) in both rounds.
+
+## Is the fold intentional? (the cause is MEASURED in my own script; the reading is STATED)
+- MEASURED in `pipeline/kings/king1/shape_king1.py`, `LIPS25` (round 25, written for "a softer, closed parting" after a jagged split): each lip is held full from its crest to the parting (the lower lip keeps 63% of its height there) and the two meet in one shallow crease 2.2 mm deep with a reach of 4.5 mm each side. Before it the lips stood as two ridges with a slot 10 to 12 mm deep.
+- So the lip's fullness at the parting is intended (mine, round 25). The hard rim is not: the whole roll from the lip's front into the crease was given 4.5 mm, which this mesh carries on one row of triangles (51.5 degrees in 4.7 mm; folds of 45 and 39 degrees). No brief asked for a sharp rim there and none of the approved keys shows one. STATED: T-D's lower lip is full with a soft roll and a soft shade under it.
+- The groove between lip and chin (`DIP20`, round 20: eased and filled) is not the cause: it turns under 2 degrees per mm.
+
+## Does the trial lose character? (MEASURED, then STATED)
+- MEASURED: the mouth's width, corners, parting line, the upper lip and its bow, the chin's point, the jaw, the eyes, the crown, the fists and every other piece are point for point the installed mesh. The outline is equal pixel for pixel at the gallery, front and three-quarter cameras; in profile the lip's own outline moves by 36 pixels of the still (the lip's front 0.9 mm back and 0.7 mm lower; under its crest up to 1.8 mm fuller).
+- STATED: the lower lip reads a little rounder and softer at its top, as a lip rather than a cut edge; the mouth keeps its set and its width. What it gives up is a crisp light line that made the mouth read from far off; whether that line is wanted is the lead's to say. No score and no acceptance is asked.
+
 ## Disk
 Free 1,650 MB at the start (after `git prune-packed`). Twenty film stills at 15 MB a still (round 26 measured 11 to 15) do not fit over round 26's 1,500 MB reserve, so this round's reserve is 1,300 MB (watcher stop at 1,000 MB). Log: `round27-logs/budget_r27.log`.

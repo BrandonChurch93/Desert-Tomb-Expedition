@@ -1,0 +1,7 @@
+middle z -75.4
+y -0.0999  x -3.5561  pitch  +48.3
+y -0.1047  x -3.5497  pitch  +36.2   turn  12.1 deg in  8.0 mm =  1.5 deg per mm
+y -0.1094  x -3.5476  pitch   +8.4   turn  27.8 deg in  5.1 mm =  5.4 deg per mm
+y -0.1127  x -3.5485  pitch  -28.2   turn  36.6 deg in  3.4 mm = 10.9 deg per mm
+y -0.1150  x -3.5511  pitch  +66.7   turn  94.9 deg in  3.5 mm = 26.9 deg per mm
+y -0.1155  x -3.5499  pitch  +55.1   turn  11.6 deg in  1.3 mm =  8.6 deg per mm
