@@ -37,13 +37,40 @@ sim.state.areaId='4a';pickUpTool(sim.state.tools,'prybar','main');holsterTool(si
 const cam=new THREE.PerspectiveCamera(55,960/540,0.02,65);
 cam.position.set(sim.state.walker.x,sim.state.walker.eyeY,sim.state.walker.z);
 cam.lookAt(10.85,-2.62,-39.962);
+// Count the complete visible room, not just meshes inside the current camera.
+// The memory figure is reachable unique RGBA8 images at base level, not driver memory.
+function roomCost(){
+ const images=new Set();let triangles=0,batches=0,baseTextureBytes=0;
+ treasury.group.traverseVisible(o=>{
+  if(!o.isMesh)return;const geo=o.geometry,mat=Array.isArray(o.material)?o.material:[o.material];
+  if(!mat.some(m=>m.visible))return;
+  triangles+=((geo.index?.count??geo.getAttribute('position').count)/3)*(o.isInstancedMesh?o.count:1);
+  batches+=Array.isArray(o.material)?geo.groups.filter(g=>mat[g.materialIndex]?.visible).length:1;
+  for(const m of mat)for(const t of Object.values(m)){
+   if(!t?.isTexture||images.has(t.source))continue;
+   const img=t.source.data;images.add(t.source);baseTextureBytes+=img.width*img.height*4;
+  }
+ });
+ return {triangles,batches,images:images.size,baseTextureBytes};
+}
 window.exhibitFrame=press=>{
  const action=press?interactLive(sim,live).action:'none';
  const m=sim.state.mechanisms;
  treasury.setChestOpen(m.treasuryChestOpened?1:0);treasury.setJewelTaken(m.treasuryJewelTaken);
  treasury.update(1);renderer.render(scene,cam);
  return {action,open:m.treasuryChestOpened,taken:m.treasuryJewelTaken,shell:loaded,
-   calls:renderer.info.render.calls,png:renderer.domElement.toDataURL('image/png').split(',')[1]};
+   calls:renderer.info.render.calls,room:roomCost(),png:renderer.domElement.toDataURL('image/png').split(',')[1]};
+};
+// Same production shell, lamp and seed for each comparison. These are inspection views, not the film camera.
+window.jarFrame=view=>{
+ const shots={walk:[[8,-1.85,-40.3],[9.34,-2.95,-38.22]],close:[[8.82,-2.15,-39.62],[8.894,-2.92,-38.575]],
+   base:[[9.45,-3.14,-39.60],[9.40,-3.30,-38.38]]};
+ const [eye,target]=shots[view];cam.position.fromArray(eye);cam.lookAt(...target);
+ treasury.update(1);renderer.render(scene,cam);
+ const parts={};treasury.group.traverseVisible(o=>{if(o.isMesh&&/amphora/.test(o.name))
+   parts[o.name]=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3;});
+ return {view,eye,target,shell:loaded,parts,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+   png:renderer.domElement.toDataURL('image/png').split(',')[1]};
 };`;
 const {outputFiles} = await build({stdin:{contents:entry,resolveDir:root,loader:'ts'},bundle:true,format:'esm',target:'es2022',loader:{'.woff2':'dataurl'},write:false,logLevel:'silent'});
 const misses=[];
@@ -70,6 +97,16 @@ try {
     assert.deepEqual([state.shell,state.open,state.taken],[true,open,taken]);assert(state.calls>1);
     await writeFile(join(output,stage+'.png'),Buffer.from(png,'base64'));
     records.push({stage,...state});
+  }
+  if(process.argv.includes('--jars')){
+    const jars=[];
+    for(const view of ['walk','close','base']){
+      const {png,...state}=await b.page.evaluate(v=>window.jarFrame(v),view);
+      assert(state.shell&&state.parts.treasury_clay_amphorae>0&&state.parts.treasury_amphora_cloths>0);
+      await writeFile(join(output,'jars-'+view+'.png'),Buffer.from(png,'base64'));jars.push(state);
+    }
+    await writeFile(join(output,'jars.json'),JSON.stringify(jars,null,2)+'\n');
+    console.log(jars);
   }
   assert.deepEqual(misses,[]);assert.deepEqual(errors,[]);
   await writeFile(join(output,'records.json'),JSON.stringify(records,null,2)+'\n');
