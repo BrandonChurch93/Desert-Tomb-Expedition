@@ -3721,6 +3721,8 @@ Status 181: `out/status/status.txt`. Walk reached camp through a broken mask pic
 
   - 3:42 PM MT: compaction, the six-hundredth; picture check passed, four lines, none blocked. Exits 0/0/0; 38,636 folded bytes; 22,610/24,000. Status 181 push verified; burial candidate reported separately. Auxiliary log append failed: no space.
 
+  - 3:43 PM MT: compaction, the six-hundred-and-first; four picture checks passed, none blocked. Exits 0/0/0; 38,429 folded bytes; 22,403/24,000. The 600 entry, records push and attachment requests preceded reading. Auxiliary log append failed: no space.
+
 ## From planning (Dec 1, 2026)
 
 Written by the planner, and brought up to date by the manager on Dec 2, 2026, when the kit was made final. The Builder does not edit this section. What the Builder measures itself goes in the sections above and wins over a line here.
