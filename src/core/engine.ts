@@ -1344,8 +1344,8 @@ export class Engine {
     this.scene.fog = null;
     this.sampler.exposure = 1.0;
 
-    this.applyPerformerFrame(0);
     this.syncBlockoutVisuals();
+    this.applyPerformerFrame(0);
 
     return {
       clipName,
@@ -1373,8 +1373,8 @@ export class Engine {
       this.stepBlockoutAutopilot(steps);
       this.performerTick = Math.min(this.performerClip.frames.length - 1, this.performerTick + steps);
     }
-    this.applyPerformerFrame(this.performerTick);
     this.syncBlockoutVisuals();
+    this.applyPerformerFrame(this.performerTick);
 
     const f = this.performerClip.frames[this.performerTick];
     const inv = this.walkSim.state.tools.inventory;
@@ -1426,15 +1426,19 @@ export class Engine {
     const torchHeld = inv.torch.location === 'main_hand' || inv.torch.location === 'other_hand';
     const prybarHeld = inv.prybar.location === 'main_hand' || inv.prybar.location === 'other_hand';
 
-    if (torchHeld && torchAsset.root.parent !== handsPair.left.toolMount) {
-      handsPair.left.setGrip('torch');
-      handsPair.left.toolMount.add(torchAsset.root);
-      torchAsset.root.position.set(0, -0.02, 0);
-      torchAsset.root.rotation.set(-0.2, 0.0, 0.08);
+    if (torchHeld) {
+      if (torchAsset.root.parent !== handsPair.left.toolMount) {
+        handsPair.left.setGrip('torch');
+        handsPair.left.toolMount.add(torchAsset.root);
+        torchAsset.root.position.set(0, -0.02, 0);
+        torchAsset.root.rotation.set(-0.2, 0.0, 0.08);
+      }
+      torchAsset.root.visible = true;
     } else if (!torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {
       handsPair.left.setGrip('relaxed');
       toolsGroup.add(torchAsset.root);
       torchAsset.root.rotation.set(0, 0, 0);
+      this.blockout.syncTools(this.walkSim.state.tools);
     }
     const prybarRoot = toolMeshes.get('prybar');
     if (prybarRoot) {
