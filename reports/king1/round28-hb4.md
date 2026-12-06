@@ -5,7 +5,7 @@ Upper lip, now with the control and every state drawn by one tree (MEASURED):
 - Walk under flicker, C, S, U (same 20 frames): pixels over 12 levels a frame in the upper lip: C against S 4.5, S against U 1.9. Strongest step across the mouth: C 33.6, S 28.6, U 28.8. Brightest L*: C 76.2 to 85.3; S and U 75.4 to 83.5.
 - STATED: what measures in the walk is round 27's lower-lip change; the upper-lip change adds nothing there. The gate stands: not pursued.
 
-W (fists shorter along their rods, from C alone, lips untouched): C's whole-figure still drawn; W's gallery still is rendering; whole figure, head and walk follow, about 3:46. Then the held merge of main (`30b4333f`), build and gates with nothing rendering.
+W (fists shorter along their rods, from C alone, lips untouched): C's whole-figure still drawn; W's gallery still is rendering; whole figure, head and walk follow, about 3:46. Then the held merge of main (now `85b93670`), build and gates with nothing rendering.
 
 Looks, unmarked: `agent/king1-proofs-round28` = `4a530c02` (gallery C, S, U; head S, U; walk head enlarged four times C, S, U, silent mp4).
 
