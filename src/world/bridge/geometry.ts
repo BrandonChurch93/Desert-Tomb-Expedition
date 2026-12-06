@@ -925,13 +925,19 @@ export function buildBridgeGeometry(
   };
 
   const deckPlanks: BreakablePlankRig[] = [];
+  const pavingW = BRIDGE_DECK_SPEC.pavingWidth; // 1.12 m central worn paving (x in [-0.56, +0.56])
+  const shoulderW = BRIDGE_DECK_SPEC.shoulderWidth; // 0.24 m integral stone shoulder each side
+  const shoulderStepY = BRIDGE_DECK_SPEC.shoulderStepY; // 0.02 m recessed curb step
+  const shoulderCentreX = pavingW * 0.5 + shoulderW * 0.5; // 0.68 m
+  const shoulderH = BRIDGE_DECK_SPEC.thickness - shoulderStepY; // 0.38 m
   for (const plank of BRIDGE_PLANKS) {
     const parts: GeometryPart[] = [];
-    // Thick, rough-hewn level stone slab with 0.08 m gap over the black pit (within layout bounds, never reads as steps)
+    // Central 1.12 m worn stone paving slab flush at exact y = +0.20 (world y = -3.500 m)
     const slabLen = plank.length - 0.08;
-    addBox(parts, [0, -0.02, 0], [plank.width, plank.thickness - 0.04, slabLen]);
-    // Slightly narrower chamfered top tread flush at exact y = +0.20 (world y = -3.500 m) to soften the front edge
-    addBox(parts, [0, plank.thickness * 0.5 - 0.02, 0], [plank.width - 0.04, 0.04, slabLen - 0.05]);
+    addBox(parts, [0, 0, 0], [pavingW, plank.thickness, slabLen]);
+    // Two integral 0.24 m stone shoulders (x in [-0.80, -0.56] and [+0.56, +0.80], recessed 2 cm at world y = -3.52 m)
+    addBox(parts, [-shoulderCentreX, -shoulderStepY * 0.5, 0], [shoulderW, shoulderH, slabLen]);
+    addBox(parts, [shoulderCentreX, -shoulderStepY * 0.5, 0], [shoulderW, shoulderH, slabLen]);
     // Recessed underside stone keel rib for architectural weight
     addBox(parts, [0, -plank.thickness * 0.5 - 0.06, 0], [plank.width * 0.72, 0.12, plank.length - 0.18]);
 

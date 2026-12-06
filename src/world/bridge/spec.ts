@@ -140,6 +140,9 @@ export const BRIDGE_SOLIDS = {
 
 export const BRIDGE_DECK_SPEC = {
   width: 1.6,
+  pavingWidth: 1.12,
+  shoulderWidth: 0.24,
+  shoulderStepY: 0.02,
   thickness: 0.4,
   totalLength: 7.5,
   plankCount: 5,
