@@ -14,6 +14,7 @@ export interface PillarsMaterials {
   readonly gildedColumn: THREE.MeshStandardMaterial;
   readonly sunSealGold: THREE.MeshStandardMaterial;
   readonly patinatedBronze: THREE.MeshStandardMaterial;
+  readonly burnishedMirrorRim: THREE.MeshStandardMaterial;
   readonly polishedMirrorBronze: THREE.MeshStandardMaterial;
   readonly forgedIron: THREE.MeshStandardMaterial;
   readonly darkOilBed: THREE.MeshStandardMaterial;
@@ -57,8 +58,8 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
     bumpScale: 0.045,
-    color: 0xc2a882,
-    roughness: 0.86,
+    color: 0xd8c3a2,
+    roughness: 0.88,
     metalness: 0.02,
   });
 
@@ -83,18 +84,19 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.54,
   });
 
-  // Sun seal gold: rich hammered gold with beam-driven emissive modulation (starts 0 in dark state)
+  // Sun seal gold: rich hammered gold with beam-driven emissive modulation (fog:false so far seal cuts through hall haze like S04)
   const sunSealGold = new THREE.MeshStandardMaterial({
     name: 'pillars_sun_seal_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
     bumpScale: 0.032,
-    color: 0xf7cb54,
+    color: 0xf8cf5a,
     roughness: 0.24,
-    metalness: 0.65,
-    emissive: new THREE.Color(0xffc84a),
+    metalness: 0.42,
+    emissive: new THREE.Color(0xffc94d),
     emissiveIntensity: 0.0,
+    fog: false,
   });
 
   const patinatedBronze = new THREE.MeshStandardMaterial({
@@ -103,19 +105,61 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     roughnessMap: atlas.patinatedBronze.roughnessMap,
     bumpMap: atlas.patinatedBronze.bumpMap,
     bumpScale: 0.03,
-    color: 0x628268,
-    roughness: 0.44,
-    metalness: 0.36,
+    color: 0xdce8dc,
+    roughness: 0.5,
+    metalness: 0.22,
+    emissive: new THREE.Color(0x1b2c21),
+    emissiveIntensity: 0.24,
   });
+
+  // Warm burnished bronze-gold oval mirror frame catching shaft & firelight (matching S04 rims)
+  const burnishedMirrorRim = new THREE.MeshStandardMaterial({
+    name: 'pillars_burnished_mirror_rim',
+    map: atlas.hammeredGold.map,
+    roughnessMap: atlas.hammeredGold.roughnessMap,
+    color: 0xe6be72,
+    roughness: 0.28,
+    metalness: 0.36,
+    emissive: new THREE.Color(0x4a3416),
+    emissiveIntensity: 0.34,
+  });
+
+  // Soft radial specular sheen for reflective mirror glass/bronze faces
+  const makeMirrorFaceTex = (): THREE.DataTexture => {
+    const sz = 64;
+    const data = new Uint8Array(sz * sz * 4);
+    const cCore = new THREE.Color('#fff9e8');
+    const cEdge = new THREE.Color('#c8a468');
+    for (let y = 0; y < sz; y++) {
+      for (let x = 0; x < sz; x++) {
+        const dx = ((x + 0.5) / sz) * 2 - 1;
+        const dy = ((y + 0.5) / sz) * 2 - 1;
+        const r = Math.min(1, Math.hypot(dx, dy));
+        const t = Math.pow(1 - r, 0.72);
+        const col = cEdge.clone().lerp(cCore, t);
+        const o = (y * sz + x) * 4;
+        data[o] = Math.round(col.r * 255);
+        data[o + 1] = Math.round(col.g * 255);
+        data[o + 2] = Math.round(col.b * 255);
+        data[o + 3] = 255;
+      }
+    }
+    const tex = new THREE.DataTexture(data, sz, sz, THREE.RGBAFormat);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  };
+  const mirrorFaceTex = makeMirrorFaceTex();
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
-    map: atlas.hammeredGold.map,
+    map: mirrorFaceTex,
     roughnessMap: atlas.hammeredGold.roughnessMap,
-    color: 0xf8e5b2,
-    roughness: 0.16,
-    metalness: 0.42,
+    color: 0xfff0cc,
+    roughness: 0.14,
+    metalness: 0.32,
     emissive: new THREE.Color(0xffe9b5),
+    emissiveMap: mirrorFaceTex,
     emissiveIntensity: 0.0,
   });
 
@@ -190,7 +234,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     name: 'pillars_daylight_floor_pool',
     map: floorPoolTex,
     transparent: true,
-    opacity: 0.42,
+    opacity: 0.56,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
@@ -200,29 +244,30 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     name: 'pillars_seal_hit_glow',
     map: sealGlowTex,
     transparent: true,
-    opacity: 0.65,
+    opacity: 0.52,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
+    fog: false,
   });
 
-  // Soft fire plumes (no cone): crisp bright tongues along the oil troughs
+  // Soft fire plumes (no cone): distinct flickering tongues along the oil troughs
   const flameCore = createPlumeMaterial({
     name: 'pillars_flame_core',
     core: 0xfff8dc,
-    mid: 0xffc852,
-    tip: 0xff7818,
-    opacity: 0.62,
-    tongues: 3.1,
+    mid: 0xffc64e,
+    tip: 0xff7416,
+    opacity: 0.54,
+    tongues: 4.2,
   });
 
   const flameOuter = createPlumeMaterial({
     name: 'pillars_flame_outer',
-    core: 0xffb43c,
-    mid: 0xf05e0c,
-    tip: 0x7c1802,
-    opacity: 0.44,
-    tongues: 3.8,
+    core: 0xffb038,
+    mid: 0xe85a0c,
+    tip: 0x741602,
+    opacity: 0.36,
+    tongues: 5.0,
   });
 
   // Light in dusty air: fades to nothing at the rim, so no tube edge is drawn
@@ -238,9 +283,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
-    color: 0xffe6a8,
-    opacity: 0.22,
-    rimPower: 2.2,
+    color: 0xffebc0,
+    opacity: 0.28,
+    rimPower: 2.1,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
@@ -265,6 +310,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     gildedColumn,
     sunSealGold,
     patinatedBronze,
+    burnishedMirrorRim,
     polishedMirrorBronze,
     forgedIron,
     darkOilBed,
@@ -288,6 +334,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     gildedColumn,
     sunSealGold,
     patinatedBronze,
+    burnishedMirrorRim,
     polishedMirrorBronze,
     forgedIron,
     darkOilBed,
@@ -304,6 +351,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     dispose: () => {
       floorPoolTex.dispose();
       sealGlowTex.dispose();
+      mirrorFaceTex.dispose();
       for (const m of all) m.dispose();
     },
   };

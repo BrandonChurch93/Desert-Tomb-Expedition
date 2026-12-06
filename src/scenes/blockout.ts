@@ -754,7 +754,18 @@ export class BlockoutScene {
       const area = this.areas.get(CULL_ROOM_AREA_ID[id]);
       if (area) groups[id] = area.group;
     }
-    return applyRoomVisibility(groups, eye, enabled, gates);
+    const vis = applyRoomVisibility(groups, eye, enabled, gates);
+    const horizon = this.root.getObjectByName('exterior_desert_horizon');
+    if (horizon) {
+      // Keep the 360° exterior mesa horizon visible outdoors and near the top of the entry ramp,
+      // but hide it once deep underground (z <= -22) where its distant mesa geometry intersects Area 4.
+      horizon.visible =
+        !enabled ||
+        vis.room === 'camp' ||
+        vis.room === 'front' ||
+        (vis.room === 'ramp' && eye[2] > -22);
+    }
+    return vis;
   }
 
   syncHeroMechanisms(): void {

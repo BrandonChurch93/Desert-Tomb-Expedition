@@ -177,9 +177,9 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     const showBeam = isBeamActive && !isEscapeNight;
     built.mirrorBeamMesh.visible = showBeam;
     built.sealHitGlowMesh.visible = showBeam;
-    const sealPulse = showBeam ? 1.25 + Math.sin(t * 2.4) * 0.08 : 0.0;
+    const sealPulse = showBeam ? 1.48 + Math.sin(t * 2.4) * 0.08 : 0.0;
     materials.sunSealGold.emissiveIntensity = sealPulse;
-    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 0.92 : 0.0;
+    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 0.68 : 0.0;
 
     // Oil trough, sconce, and brazier fires
     built.flameCoreMesh.visible = isTroughsLit;

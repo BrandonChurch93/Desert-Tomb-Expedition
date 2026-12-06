@@ -227,17 +227,41 @@ function makeColumnGeometry(shaftRadius: number, shaftHeight: number, radialSegm
   return lathe;
 }
 
-/** Builds half of the 1.0 m rayed gold sun seal mounted on either far door leaf. */
-function buildSunSealHalfParts(side: -1 | 1): GeometryPart[] {
-  const parts: GeometryPart[] = [];
-  const radius = PILLARS_FAR_DOOR.sealDiameter * 0.5;
+/** BoxGeometry with world-scale UVs so long troughs, lintels and jambs show crisp sandstone blocks instead of stretched streaks. */
+function makeWorldUvBox(w: number, h: number, d: number, tileSize = 1.55): THREE.BoxGeometry {
+  const geom = new THREE.BoxGeometry(w, h, d);
+  const uv = geom.attributes.uv as THREE.BufferAttribute;
+  // BoxGeometry vertex order: 4 verts per face (+X, -X, +Y, -Y, +Z, -Z)
+  const scales: readonly [number, number][] = [
+    [d / tileSize, h / tileSize],
+    [d / tileSize, h / tileSize],
+    [w / tileSize, d / tileSize],
+    [w / tileSize, d / tileSize],
+    [w / tileSize, h / tileSize],
+    [w / tileSize, h / tileSize],
+  ];
+  for (let face = 0; face < 6; face++) {
+    const [su, sv] = scales[face];
+    for (let v = 0; v < 4; v++) {
+      const idx = face * 4 + v;
+      uv.setXY(idx, uv.getX(idx) * su, uv.getY(idx) * sv);
+    }
+  }
+  uv.needsUpdate = true;
+  return geom;
+}
 
-  // Half central sun disc dome
+/** Builds half of the rayed gold sun seal mounted on either far door leaf (24 alternating sharp rays matching S04). */
+function buildSunSealHalfParts(side: -1 | 1, scale = 1.0): GeometryPart[] {
+  const parts: GeometryPart[] = [];
+  const radius = PILLARS_FAR_DOOR.sealDiameter * 0.5 * scale;
+
+  // Half central sculpted sun disc dome
   const disc = new THREE.CylinderGeometry(
+    radius * 0.36,
     radius * 0.42,
-    radius * 0.46,
-    0.07,
-    12,
+    0.085,
+    14,
     1,
     false,
     side === 1 ? 0 : Math.PI,
@@ -245,24 +269,24 @@ function buildSunSealHalfParts(side: -1 | 1): GeometryPart[] {
   );
   parts.push({
     geometry: disc,
-    matrix: makeTransform(0, 0, 0.035, Math.PI / 2, 0, 0),
+    matrix: makeTransform(0, 0, 0.042, Math.PI / 2, 0, 0),
   });
 
-  // 8 sculpted sun rays per half (16 total around the sun disc)
-  const rayCount = 8;
+  // 12 sculpted alternating long/short sun rays per half (24 total around the sun disc, matching S04)
+  const rayCount = 12;
   for (let i = 0; i < rayCount; i++) {
     const frac = (i + 0.5) / rayCount;
     const angle = (side === 1 ? -Math.PI / 2 : Math.PI / 2) + frac * Math.PI;
     const isLong = i % 2 === 0;
-    const rayLen = isLong ? radius * 0.76 : radius * 0.54;
-    const rayW = isLong ? 0.055 : 0.04;
-    const dist = radius * 0.44 + rayLen * 0.5;
+    const rayLen = isLong ? radius * 0.88 : radius * 0.58;
+    const rayW = isLong ? 0.048 * scale : 0.034 * scale;
+    const dist = radius * 0.38 + rayLen * 0.5;
     const rx = Math.cos(angle) * dist;
     const ry = Math.sin(angle) * dist;
 
     parts.push({
       geometry: new THREE.ConeGeometry(rayW, rayLen, 4),
-      matrix: makeTransform(rx, ry, 0.03, 0, 0, angle - Math.PI / 2),
+      matrix: makeTransform(rx, ry, 0.036, 0, 0, angle - Math.PI / 2),
     });
   }
 
@@ -451,9 +475,9 @@ export function buildPillarsGeometry(
     });
   }
 
-  // Far door monumental carved frame (4.0 x 6.0 m) + projecting cavetto cornice
+  // Far door monumental carved frame (4.0 x 6.0 m) + projecting cavetto cornice (world-scale UVs, zero stretching)
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(
+    geometry: makeWorldUvBox(
       PILLARS_FAR_DOOR.frameJambLeft.size[0],
       PILLARS_FAR_DOOR.frameJambLeft.size[1],
       PILLARS_FAR_DOOR.frameJambLeft.size[2],
@@ -465,7 +489,7 @@ export function buildPillarsGeometry(
     ),
   });
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(
+    geometry: makeWorldUvBox(
       PILLARS_FAR_DOOR.frameJambRight.size[0],
       PILLARS_FAR_DOOR.frameJambRight.size[1],
       PILLARS_FAR_DOOR.frameJambRight.size[2],
@@ -477,7 +501,7 @@ export function buildPillarsGeometry(
     ),
   });
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(
+    geometry: makeWorldUvBox(
       PILLARS_FAR_DOOR.frameLintel.size[0],
       PILLARS_FAR_DOOR.frameLintel.size[1],
       PILLARS_FAR_DOOR.frameLintel.size[2],
@@ -490,51 +514,51 @@ export function buildPillarsGeometry(
   });
   // Cavetto cornice overhang atop the far door lintel
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(4.45, 0.38, 0.52),
+    geometry: makeWorldUvBox(4.45, 0.38, 0.52),
     matrix: makeTransform(0.0, 2.68, -52.8),
   });
 
   // Treasury doorway carved surround on right wall (x = 5.0, z = -39.75)
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(0.18, 2.25, 0.22),
+    geometry: makeWorldUvBox(0.18, 2.25, 0.22),
     matrix: makeTransform(4.92, -2.375, -40.46),
   });
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(0.18, 2.25, 0.22),
+    geometry: makeWorldUvBox(0.18, 2.25, 0.22),
     matrix: makeTransform(4.92, -2.375, -39.04),
   });
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(0.24, 0.34, 1.72),
+    geometry: makeWorldUvBox(0.24, 0.34, 1.72),
     matrix: makeTransform(4.9, -1.33, -39.75),
   });
 
-  // Carved sandstone oil trough walls + coping rims (hollow top channel)
+  // Carved sandstone oil trough walls + coping rims (world-scale UVs so 23m curbs show crisp stone blocks)
   for (const trough of PILLARS_OIL_TROUGHS) {
     const [tx, ty, tz] = trough.centre;
     const [tw, th, tl] = trough.size;
     // Lower solid sandstone trough base
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw, th * 0.78, tl),
+      geometry: makeWorldUvBox(tw, th * 0.78, tl, 1.45),
       matrix: makeTransform(tx, ty - th * 0.11, tz),
     });
     // Left & right raised coping curbs forming the recessed oil channel
-    const curbW = 0.11;
+    const curbW = 0.12;
     const curbH = th * 0.24;
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(curbW, curbH, tl),
+      geometry: makeWorldUvBox(curbW, curbH, tl, 1.45),
       matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
     });
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(curbW, curbH, tl),
+      geometry: makeWorldUvBox(curbW, curbH, tl, 1.45),
       matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
     });
     // End caps
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw, curbH, 0.12),
+      geometry: makeWorldUvBox(tw, curbH, 0.12, 1.45),
       matrix: makeTransform(tx, ty + th * 0.38, tz - tl * 0.5 + 0.06),
     });
     stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw, curbH, 0.12),
+      geometry: makeWorldUvBox(tw, curbH, 0.12, 1.45),
       matrix: makeTransform(tx, ty + th * 0.38, tz + tl * 0.5 - 0.06),
     });
   }
@@ -616,6 +640,30 @@ export function buildPillarsGeometry(
   farDoorRightPivot.add(sealRightMesh);
   meshes.push(sealLeftMesh, sealRightMesh);
 
+  // Hero 24-ray gilded solar medallion mounted 5 cm proud of the hero door leaf (z = -52.88) so it stays visible over gilded_tomb_door.glb and splits cleanly with the sliding door pivots
+  const medallionLeftGeom = mergeGeometryParts(buildSunSealHalfParts(-1, 1.38));
+  const medallionRightGeom = mergeGeometryParts(buildSunSealHalfParts(1, 1.38));
+  disposables.push(medallionLeftGeom, medallionRightGeom);
+  const medallionRelZ = -52.88 - PILLARS_FAR_DOOR.leafLeftCentre[2];
+  const medallionLeftMesh = tagMesh(
+    new THREE.Mesh(medallionLeftGeom, materials.sunSealGold),
+    'pillars_solar_medallion_left',
+    'prop',
+    true,
+  );
+  medallionLeftMesh.position.set(PILLARS_FAR_DOOR.leafSize[0] * 0.5, sealRelY, medallionRelZ);
+  farDoorLeftPivot.add(medallionLeftMesh);
+
+  const medallionRightMesh = tagMesh(
+    new THREE.Mesh(medallionRightGeom, materials.sunSealGold),
+    'pillars_solar_medallion_right',
+    'prop',
+    true,
+  );
+  medallionRightMesh.position.set(-PILLARS_FAR_DOOR.leafSize[0] * 0.5, sealRelY, medallionRelZ);
+  farDoorRightPivot.add(medallionRightMesh);
+  meshes.push(medallionLeftMesh, medallionRightMesh);
+
   // -------------------------------------------------------------------------
   // 7. Recessed dark oil beds inside the troughs
   // -------------------------------------------------------------------------
@@ -684,10 +732,10 @@ export function buildPillarsGeometry(
         matrix: makeTransform(s * 0.28 * sc, 0.26 * sc, 0),
       });
     }
-    // Oval bezel ring (scaled torus)
+    // Warm burnished bronze-gold oval bezel ring (scaled torus, thicker bevel matching S04)
     bezelParts.push({
-      geometry: new THREE.TorusGeometry(0.3 * sc, 0.036 * sc, 8, cfg.mirrorRadialSegments),
-      matrix: makeTransform(0, 0.46 * sc, 0, 0, 0, 0, 0.92, 1.38, 1.0),
+      geometry: new THREE.TorusGeometry(0.302 * sc, 0.044 * sc, 10, cfg.mirrorRadialSegments),
+      matrix: makeTransform(0, 0.46 * sc, 0.004, 0, 0, 0, 0.92, 1.38, 1.0),
     });
     // Backing plate
     bezelParts.push({
@@ -697,7 +745,7 @@ export function buildPillarsGeometry(
 
     const bezelGeom = mergeGeometryParts(bezelParts);
     disposables.push(bezelGeom);
-    const bezelMesh = tagMesh(new THREE.Mesh(bezelGeom, materials.patinatedBronze), `pillars_${m.id}_bezel`, 'prop', true);
+    const bezelMesh = tagMesh(new THREE.Mesh(bezelGeom, materials.burnishedMirrorRim), `pillars_${m.id}_bezel`, 'prop', true);
     headPivot.add(bezelMesh);
 
     const faceGeom = mergeGeometryParts([
@@ -890,9 +938,9 @@ export function buildPillarsGeometry(
     });
   }
 
-  // Upright cards for the plume shader (softFx.ts); crisp licking flame tongues along the troughs
-  const flameCoreGeom = createPlumeCardGeometry(0.28, 0.95, 0.44, 0.04);
-  const flameOuterGeom = createPlumeCardGeometry(0.46, 1.38, 0.68, 0.10);
+  // Upright cards for the plume shader (softFx.ts); lower, distinct flickering tongues tucked inside the stone troughs
+  const flameCoreGeom = createPlumeCardGeometry(0.22, 0.72, 0.34, 0.06);
+  const flameOuterGeom = createPlumeCardGeometry(0.36, 1.06, 0.54, 0.10);
   disposables.push(flameCoreGeom, flameOuterGeom);
 
   const flameCoreMesh = new THREE.InstancedMesh(flameCoreGeom, materials.flameCore, flameSeeds.length);
@@ -922,15 +970,15 @@ export function buildPillarsGeometry(
   disposables.push(roofSkyGeom);
   meshes.push(tagMesh(new THREE.Mesh(roofSkyGeom, materials.roofSkyOpening), 'pillars_roof_sky_opening', 'opening'));
 
-  // Soft oval daylight pool on the flagstones where the sun shaft spills past the near-right mirror
+  // Soft oval daylight pool on the flagstones where the sun shaft spills beside the near-right mirror (matching S04)
   const floorPoolGeom = mergeGeometryParts([
     {
-      geometry: new THREE.PlaneGeometry(2.6, 2.1),
-      matrix: makeTransform(1.38, PILLARS_BOUNDS.floorLevel + 0.008, -31.85, -Math.PI / 2, 0.18, 0),
+      geometry: new THREE.PlaneGeometry(1.85, 1.25),
+      matrix: makeTransform(1.22, PILLARS_BOUNDS.floorLevel + 0.012, -31.85, -Math.PI / 2, 0.16, 0),
     },
     {
-      geometry: new THREE.PlaneGeometry(1.6, 1.3),
-      matrix: makeTransform(0.35, PILLARS_BOUNDS.floorLevel + 0.009, -37.6, -Math.PI / 2, -0.1, 0),
+      geometry: new THREE.PlaneGeometry(1.35, 0.95),
+      matrix: makeTransform(0.45, PILLARS_BOUNDS.floorLevel + 0.012, -37.2, -Math.PI / 2, -0.08, 0),
     },
   ]);
   disposables.push(floorPoolGeom);
@@ -945,11 +993,11 @@ export function buildPillarsGeometry(
   // Soft sunlit glow halo centered on the far-door gold sun seal when struck by the mirror beams
   const sealGlowGeom = mergeGeometryParts([
     {
-      geometry: new THREE.PlaneGeometry(1.75, 1.75),
+      geometry: new THREE.PlaneGeometry(1.65, 1.65),
       matrix: makeTransform(
         PILLARS_FAR_DOOR.sealCentre[0],
         PILLARS_FAR_DOOR.sealCentre[1],
-        PILLARS_FAR_DOOR.sealCentre[2] + 0.06,
+        -52.82,
       ),
     },
   ]);

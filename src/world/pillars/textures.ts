@@ -447,15 +447,15 @@ export function createPillarsTextureAtlas(
     return { roughness: 0.18 + fine * 0.14, height: 0.56 + n * 0.28 };
   });
 
-  // 6. Green-patinated aged bronze (mirror stands, frames, braziers, sconces)
+  // 6. Green-patinated aged bronze (mirror stands, yokes, braziers, sconces — readable verdigris like S04)
   const patinatedBronze = buildPbrSet(size, size, 2, 2, (u, v, out) => {
     const n = fbmTiled(seed, hBronze, u, v, 8);
-    const patina = Math.max(0, Math.min(1, (n - 0.38) * 1.9));
-    // Blend dark bronze (#6e5434) with verdigris patina (#3e6452)
-    out[0] = 110 * (1 - patina) + 62 * patina;
-    out[1] = 84 * (1 - patina) + 102 * patina;
-    out[2] = 52 * (1 - patina) + 82 * patina;
-    return { roughness: 0.34 + patina * 0.32, height: 0.5 + n * 0.28 };
+    const patina = Math.max(0, Math.min(1, (n - 0.30) * 1.8));
+    // Blend warm aged bronze (#9e8258) with weathered sage-verdigris patina (#628e76)
+    out[0] = 158 * (1 - patina) + 98 * patina;
+    out[1] = 130 * (1 - patina) + 142 * patina;
+    out[2] = 88 * (1 - patina) + 118 * patina;
+    return { roughness: 0.38 + patina * 0.28, height: 0.5 + n * 0.28 };
   });
 
   const allSets = [
