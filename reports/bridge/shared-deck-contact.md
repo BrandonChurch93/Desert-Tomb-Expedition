@@ -1,0 +1,7 @@
+# Bridge deck: contact on the shared build
+
+Source: the paving-only port in `agent/bridge-r29-port` at `48201849`. Its separate door change at `3de796f9` is not part of this installation. The eight Round 29 pictures at `proof/bridge-r29-stills` (`7f989943`) show the full trial, not this installation.
+
+The shared deck was already 1.60 m wide overall. The new treatment distinguishes the 1.12 m worn central paving from the two 0.24 m outer stones. It does not widen the walkable area. The port recessed the outer stones by 0.02 m, leaving the feet above the visible support even though its bounding box matched the collider. Our additional test failed at −3.520000 m against a walking height of −3.500000 m. On the shared version all three surfaces now sit at the walking height. Each side samples a different strip of the existing stone map; the centre and sides remain part of the same falling slab.
+
+Verification: vertical rays through the actual triangles at seven positions across each of five planks, in both rough and film geometry (70 samples); support just inside and outside both edges; and a broken plank dropping away with its shoulders. Eighteen bridge and out-of-reach tests, TypeScript, and all 43 deterministic walk checks passed. The cameras, blade timing, collisions, and route are unchanged. Direct comparison pictures of the installed surface are still owed. The bridge remains a stand-in.
