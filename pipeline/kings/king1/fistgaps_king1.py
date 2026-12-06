@@ -49,8 +49,7 @@ def main():
         own = np.isin(labB, core); F = I[own[I].all(1)]
         rows, cols, val, inside = raster(UV, F, np.concatenate([P, N], 1), R)
         rows, cols, val = rows[inside], cols[inside], val[inside]; X = val[:, :3].astype(np.float64); XN = val[:, 3:6].astype(np.float64); XN /= np.maximum(np.linalg.norm(XN, axis=1, keepdims=True), 1e-12)
-        tl = labB[cKDTree(P[own]).query(X)[1]] if False else None
-        # which piece a texel lies on: the piece of the nearest triangle corner in the map is not safe; take it from a raster of the labels themselves
+        # which piece a texel lies on: from a raster of the pieces' own numbers (every triangle of a piece carries one number, so nothing is blended)
         r2, c2, lv, in2 = raster(UV, F, labB[:, None].astype(np.float64), R); lm = np.full((R, R), -1.0); lm[r2[in2], c2[in2]] = lv[in2, 0]; tl = np.rint(lm[rows, cols]).astype(int)
         g = np.full(len(X), np.inf); sin_e = np.sin(np.radians(prm['elev']))
         for l in core:
@@ -76,7 +75,7 @@ def main():
         dist, (iy, ix) = distance_transform_edt(~covered, return_indices=True); near = (~covered) & (dist <= prm['spread'] + 1e-6)
         fac = new[iy[near], ix[near]] / np.maximum(occ0[iy[near], ix[near]], 1.0); new[near] = np.minimum(occ0[near], occ0[near] * fac)
     out = orm.copy(); out[..., 0] = np.clip(np.rint(new), 0, 255).astype(np.uint8); changed = out[..., 0] != orm[..., 0]
-    mj = charted.replace('WH3eM2', 'WM2'); sq = None
+    sq = None                                                          # the four squares trial M filled, from its own log, to check nothing outside them changed
     for cand in (os.path.join(os.path.dirname(charted), 'king_left1.maps.json'), 'out/work/king1/shape30/WM2/king_left1.maps.json'):
         if os.path.exists(cand): sq = json.load(open(cand))['squares_filled_xy']; break
     insq = np.zeros((R, R), bool)

@@ -5,3 +5,7 @@ Ta out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Ta walk
 Tb out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Tb walk
 WH3eclayP out/work/king1/shape31/WH3e/king_left1.glb out/work/king1/clay_maps pass18
 WH3eM2P out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps30/M2_205 pass18
+Taclay out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Taclay walk
+TaF out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Ta front
+TaP out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Ta pass18
+TaclayP out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Taclay pass18

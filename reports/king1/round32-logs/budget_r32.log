@@ -1,3 +1,11 @@
 07:52:52 views C (walk,front) started: free 875 MB, peak allowed 11 MB, left at the worst 864 MB (reserve 600 MB)
 07:55:27 views C (walk,front) ended: free 868 MB
 07:55:47 pass CP started: free 868 MB, peak allowed 42 MB, left at the worst 826 MB (reserve 600 MB)
+08:03:12 pass CP ended: free 825 MB
+08:03:34 views T1 (walk) started: free 822 MB, peak allowed 3 MB, left at the worst 819 MB (reserve 600 MB)
+08:05:04 views T1 (walk) ended: free 820 MB
+08:05:26 views Ta (walk) started: free 820 MB, peak allowed 3 MB, left at the worst 817 MB (reserve 600 MB)
+08:06:54 views Ta (walk) ended: free 818 MB
+08:07:16 views Tb (walk) started: free 818 MB, peak allowed 3 MB, left at the worst 815 MB (reserve 600 MB)
+08:08:44 views Tb (walk) ended: free 817 MB
+08:09:05 pass WH3eclayP started: free 837 MB, peak allowed 42 MB, left at the worst 795 MB (reserve 600 MB)

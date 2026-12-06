@@ -1,4 +1,4 @@
-"""diff32.py <cam: eye|front|walk:<i>> <glb for the masks> <untreated png> <treated png>: where two stills of the same camera differ, by code (nothing drawn).
+"""diff32.py <cam: eye|front|pass:<frame>> <glb for the masks> <untreated png> <treated png>: where two stills of the same camera differ, by code (nothing drawn).
 Hidden masks from the model's own triangles through the still's camera (fistlum29): each fist's own pieces; the forearm skin next to each wrist.
 Printed: inside each fist the L* spread before and after, the mean change, the share of its pixels more than 3 and 8 L* darker or lighter;
 in the wrists and in the rest of the frame (fists widened by 4 px left out) the mean and largest change and the share of pixels changed by more than 1 L*."""
@@ -8,6 +8,11 @@ from scipy.ndimage import binary_dilation
 sys.dont_write_bytecode = True
 sys.path.insert(0, '/home/user/workspace/dte/out/work/king1')
 import fist30, fistlum29
+_c = fistlum29.cam_of
+def _cam(c):
+    if c.startswith('pass:'): return [0.0, -1.85, -74.0 - 1.3 * 5 / 60 * int(c.split(':')[1])], [-3.55, -1.0, -75.4], 61.84   # walk32.mjs --z0 -74.0 --y -1.85
+    return _c(c)
+fistlum29.cam_of = _cam
 from fistdist29 import lab
 cam, glb, p0, p1 = sys.argv[1:5]
 A0 = np.asarray(Image.open(p0).convert('RGB')).astype(np.float64); A1 = np.asarray(Image.open(p1).convert('RGB')).astype(np.float64); H, W = A0.shape[:2]
