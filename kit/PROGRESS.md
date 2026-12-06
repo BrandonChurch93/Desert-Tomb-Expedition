@@ -21,7 +21,7 @@ The Builder's memory. Read it at the start of every task and after every compact
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Status 176: verify the mirror and entrance-door repair, gallery walk, fallback lighting, hand visibility and grip. Use reports after 1:09:31 PM MT. Do not repeat 175’s clock, camp test or attachments.
+  - (11) Prove the mirrors, bridge and Key Room from camp in a browser. Check the full-thickness slab, first dark wall torch, recorded scorpion encounter and carried tools. Do not repeat Status 176’s attachments or tick.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -621,18 +621,25 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
   - 3768 Dig Camp — Start of the Walk; 3769 Dig Camp — After Lighting the Torch (torch not visible); 3770 Tomb Front — Before and After Opening the Door (identical views despite different recorded states).
   - 3771 Entry Ramp — Descent from Camp; 3772 Hall of Pillars — View from the Ramp; 3773 Hall of Pillars — Where the Walk Stops (obstructed; the trace identifies the far door).
 
+- Dec 6, 2026, Status 176: WIP 3774–3786 attached as ignored copies. The gallery and scorpion pictures are local inspections, not an unbroken walk from camp. No Look Pick reattachment, production render or deployment.
+  - 3774 Turning Back toward the Key Room; 3775 Walking through the Doorway and Back: keyboard walk starting inside the Key Room. 3776 Doorway from Both Sides: separately aimed. 3777 Standing View down the Hall.
+  - 3778 Emerging over Sloped Sand; 3779 Emerging Seen from the Left; 3780 Hiss Seen Head-On; 3781 Hiss Seen from the Right; 3782 Retreat Seen from the Left; 3783 Retreat over the Sand. Local inspection camera.
+  - 3784 Emergence, Hiss and Retreat: silent 8.0 s, 160 frames, 1280×720. The creature is already in sight at the start and still visible at the end. Feet are difficult to judge.
+  - 3785 Raised Slab before and after the Recess: matched top pair; bottom left keyboard walk, bottom right separately aimed. 3786 Recessed Slab Open and Shut: matched open views above, shut from opposite rooms below.
+  - No brown rectangle in the corrected opening. Closed, the gallery face is plain, the Key Room face carved. R67B thins the specified slab and is not installed.
+
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 6, 2026, 1:09:31 PM MT
-- Quality hours: 33.34 used of 36, 2.66 left until review. The clock is running: the quality team is working. The graphics review is a checkpoint, not a deadline. Only Brandon can extend the review interval.
+Quality clock of Desert Tomb Expedition, Dec 6, 2026, 1:37:20 PM MT
+- Quality hours: 33.80 used of 36, 2.20 left until review. The clock is running: the quality team is working. The graphics review is a checkpoint, not a deadline. Only Brandon can extend the review interval.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 67.49 h.
-- Status 175 cutoff: 1:09:31 PM MT. Next status due by 1:39 PM MT.
-- This tick added 22.2 minutes. The earlier 182-minute gap remains excluded; no hours backfilled.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 67.96 h.
+- Status 176 cutoff: 1:37:20 PM MT. Next status due by 2:07 PM MT.
+- This tick added 27.8 minutes. The earlier 182-minute gap remains excluded; no hours backfilled.
 ```
 
 ## Phases
@@ -1166,20 +1173,20 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder`: Preserve R66B’s finished local walk and sweep on a proof branch. Four incoming panels failed delivery; no repeat walk or render. The lead has not seen them.
+- `/root/gallery_bay1_blender_builder`: R68B: recess the full-thickness slab. Check both rooms open, halfway and shut. Preserve the 0.30 m slab and 0.20 m wall.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
-- `/root/ruling_audit_and_gate_builder`: R28: isolate the remaining palm/cord intersections, measure crossing depth and check a minimal local fix against grip and other tools. Preserve the R27 finger pose.
-- `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
+- `/root/ruling_audit_and_gate_builder`: R32 originals reported on agent/hands-r32-desktop-visual-proofs at 095d5139. Retained for ordinary desktop carry proof. Lit torch, held pry bar and drop transition remain unverified in pixels.
+- `/root/walk_cue_rows_builder`: ordinary desktop mirror walk from camp on the integrated branch. Keep the cue-row branch and its ten open points untouched.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
 - `/root/treasury_unit_builder`: Treasury R20 audit complete; retain for review, do not repeat or reassign R20. The worker reports no R19-only change applies directly to main.
-- `/root/king2_mpfb_figure_builder`: Trace missing carried hands, torch and light in ordinary desktop play before judging the return posts. Keep seeded comparisons separate.
-- `/root/king6_mpfb_figure_builder`: Canyon: check off-centre stops on the built route. A blockout measurement does not establish a clear keyboard lane.
-- `/root/king3_mpfb_figure_builder`: R39: test rejecting another model’s light maps at the primary address without changing correct inputs or lighting. Branch only; no bake or render.
+- `/root/king2_mpfb_figure_builder`: R29: exercise the film frame handler without a renderer; check the torch in the holder after the mask lift and on return. Keep inspection overrides separate.
+- `/root/king6_mpfb_figure_builder`: R8: test a convex footprint for the canyon rock without breaking the one-collider-per-solid rule. No render or full build.
+- `/root/king3_mpfb_figure_builder`: R41: measure how each existing lamp reaches both fists of the installed first king with fallback lighting. No bake or render.
 - `/root/gallery_architecture_builder`: Gallery R41A: machine unavailable, work 68274d3b and proof af83d65d retained. Fault recorded. Do not start a duplicate render.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
-- `/root/king8_mpfb_figure_builder`: R44: isolate the three remaining claw-height outliers on sloping sand; check other contacts and unchanged poses. No production render.
-- `/root/king4_mpfb_figure_builder`: R14: trace the linen trial through the real mummy loader and shader. Compare transforms and material reuse against the offline measurements; no render, bake or remeasurement.
-- `/root/escape_unit_builder`: Join the separate hall and near-ledge branches and test the continuous route from camp. Record the first unreached step; no seeded start, storage recovery or main installation.
+- `/root/king8_mpfb_figure_builder`: R47: measure planted-foot drift and continuity as the tucked scorpion steps into the aisle; compare the preserved R44. No rendering, path changes or live integration.
+- `/root/king4_mpfb_figure_builder`: Retained for burial R20. Original and shorter mask-reveal timing await a matched film comparison on an eligible machine. Do not retry on the unchanged worker.
+- `/root/escape_unit_builder`: Fix the scorpion's jump on live emergence; one clock drives the existing rig. Keep attack and setback handling separate. No art, film or main change.
 
 ## Rounds
 
@@ -3469,6 +3476,64 @@ none
   - After cutoff for 176, worker reports only: king R38 final `228e3d83`; key room R27 checkpoint `6cab8ffd` distinguishes a torch left in burial from a forced inventory flag. Hosted behavior unknown.
   - Hands R27 `c9142b08`, proof `1d40ab9f`: worker reports ring contact corrected; palm still intersects. R28 checks the palm. King R39 checks model identity. No installation or new capture.
   - For 176 only: worker reports 12.39 m gallery return from Key Room, not camp; four panels failed delivery. Bridge near-ledge `52d4518d` tests start seeded. Proof branch and unbroken route requested; neither verified here.
+  - 1:17 PM MT: compaction, the five-hundred-and-fourteenth; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,320 folded bytes; 21,459 + 1,835 = 23,294/24,000. No overlength lines.
+  - Before 514’s reading: Status 175 report, worker follow-ups and push completed, remote confirmed, then Status 175 sent. Reading was late; no media reopened, clock tick, release or spending. Do not replay that delivery.
+  - 1:18 PM MT: compaction, the five-hundred-and-fifteenth; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,354 folded bytes; 21,493 + 1,835 = 23,328/24,000. No overlength lines.
+  - Before 515’s reading: update, 514 log, guarded installation of that text, main fetch, polls and branch code/report reads. No picture opened, media transferred, clock tick, release or spending.
+  - 1:20 PM MT: compaction, the five-hundred-and-sixteenth; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,354 folded bytes; 21,493 + 1,835 = 23,328/24,000. No overlength lines.
+  - Before 516’s reading: progress update, 515 log, main fetch, gallery geometry output, burial R15 assignment and code/report reads. No media opened or transferred, clock tick, deployment or spending.
+  - 1:21 PM MT: compaction, the five-hundred-and-seventeenth; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,354 folded bytes; 21,493 + 1,835 = 23,328/24,000. No overlength lines.
+  - Before 517’s reading: progress update, 516 log, main fetch, polls, proof and code reads, gallery and hands assignments, and start check launched. No picture opened, media transferred, clock tick, release or spending.
+  - 1:22 PM MT: compaction, the five-hundred-and-eighteenth; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,354 folded bytes; 21,493 + 1,835 = 23,328/24,000. No overlength lines.
+  - Before 518’s reading: progress update, 517 log, main fetch, blade assignment, start-check receipt, code checks and new-gallery transfers initiated after raw transport failed. No picture opened or shared, clock tick, installation, deployment or spending.
+  - 1:24 PM MT: compaction, the five-hundred-and-nineteenth; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,354 folded bytes; 21,493 + 1,835 = 23,328/24,000. No overlength lines.
+  - Before 519’s reading: update, 518 log, main fetch, polls, code and status reads. Four new gallery copies opened and shared; all four receipts persisted. No previous delivery reopened; no clock tick, release or spending.
+  - 1:25 PM MT: compaction, the five-hundred-and-twentieth; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,354 folded bytes; 21,493 + 1,835 = 23,328/24,000. No overlength lines.
+  - Before 520’s reading: progress update, 519 log, main fetch, job collection, two assignments and code/record reads. No picture opened or shared, clock tick, spending, render or deployment.
+  - 1:26 PM MT: compaction, the five-hundred-and-twenty-first; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,354 folded bytes; 21,493 + 1,835 = 23,328/24,000. No overlength lines.
+  - Between readings: 520 logged; main fetched; bridge update received; Key Room boundary assigned; prior job collected; code and branch metadata read; independent test setup launched. No picture reopened, media transfer, clock tick, spending, render or deployment.
+  - 1:28 PM MT: compaction, the five-hundred-and-twenty-second; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,354 folded bytes; 21,493 + 1,835 = 23,328/24,000. No overlength lines.
+  - Before 522’s reading: 521 logged, main fetched; gallery checks passed; missing parts register supplied for bridge retry; new king and hands reports acknowledged and assigned follow-ups. No lead picture reopened, transfer, clock tick, render or deployment.
+  - 1:30 PM MT: compaction, the five-hundred-and-twenty-third; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,354 folded bytes; 21,493 + 1,835 = 23,328/24,000. No overlength lines.
+  - Between readings: 522 logged; main fetched. Bridge tests passed. Scorpion manifest and summary read; original transfer started, R45 assigned. Burial R16 received. No lead picture reopened, clock tick, spending, render or deployment.
+  - 1:31 PM MT: compaction, the five-hundred-and-twenty-fourth; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,354 folded bytes; 21,493 + 1,835 = 23,328/24,000. No overlength lines.
+  - Before 524: 523 logged; main fetched. Seven scorpion originals and copies verified; six stills and clip samples inspected. Burial R17 assigned. Gallery slab report and camera clarification received. No clock tick, production render or deployment.
+  - 1:33 PM MT: compaction, the five-hundred-and-twenty-fifth; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,354 folded bytes; 21,493 + 1,835 = 23,328/24,000. No overlength lines.
+  - Before 525: 524 logged; main fetched. Seven scorpion receipts persisted. Gallery pocket, first wall torch and king lighting assigned. Area 6, king loader and hands reports received. New gallery panel transfer started. No clock tick, spending, production render or deployment.
+  - 1:34 PM MT: compaction, the five-hundred-and-twenty-sixth; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,354 folded bytes; 21,493 + 1,835 = 23,328/24,000. No overlength lines.
+  - Before 526: 525 logged; main fetched. Slab panels transferred, camera origins confirmed and both inspected. Attachment delivery and Key Room check started. Canyon and burial reports received; canyon, burial and right-hand follow-ups assigned. No tick, spending, production render or deployment.
+  - 1:36 PM MT: compaction, the five-hundred-and-twenty-seventh; picture check passed (ok=true, blocked=false, four lines, none failing). Shell exits 0/0/0; 39,354 folded bytes; 21,493 + 1,835 = 23,328/24,000. No overlength lines.
+  - Before 527: cut 526 logged and main fetched; last slab receipts persisted. Key Room check passed after correcting the runner path. Scorpion clearance trial assigned. A scratch record patch did not apply; no tick, spending, production render or deployment.
+  - Status 176: start check 14 PASS, 0 FAIL, 1 NOTE; all 23 picture keys matched. No new task or clock tick on a cut.
+  - Lead ran the unseeded bridge simulation: 32/32 checks passed. Strike 4619, far ledge 5113 at z −63.784, return 5616 at z −55.218. One deliberate setback. Blade position drives timed inputs; no browser pictures.
+  - Lead ran Area 6 tests: camp → key 5058 → jam 5182 → Area 7 at 5511, zero setbacks. Second test uses seeded boundary poses. Simulated inputs are not a recorded desktop walk. Branch e33bd2e0, not installed.
+  - Gallery R66B: local keyboard walk from the Key Room and back; reported 12.39 m/198 frames, six fires prelit. Lead geometry 2/2. Light changes sharply on the turn; the exit wall looks flatter than the decorated hall.
+  - Gallery R67B: 0.12 m slab hides the brown projection, but the specified slab is 0.30 m. No install. R68B tests a pocket preserving dimensions. All gallery and scorpion copies delivered; do not repeat.
+  - Scorpion R44: lead read gaps 23.9/23.6/23.2 mm → 0.6/0.8/0.9 mm at three chosen foot contacts; 984 planted samples logged. Clip starts 55 ticks into the motion. There is no matched before picture.
+  - R45 worker reports camera facing away, end-wall penetration and contacts with the last plinth; fixed and moving camera outcomes need separate confirmation. R46 assigned. Nothing installed; no proof that an ordinary player saw the encounter.
+  - Hands R30: worker projects all 900 left finger vertices inside the frame; some flame tips cross its edge. No rendered pixels. R31 checks right-hand mounting. King R40 rejects wrong-model maps in fixtures; R41 checks the actual lamp locations.
+  - Canyon R7: worker reports stopping 18.6 cm short of the left rock. Three-box correction not installed; R8 preserves one collider per solid. Whole-project gate invalid after disk filled; no picture or live keyboard run.
+  - Burial R17: worker reports an unobstructed view of the forehead wrapping for 0.333 s after lifting the mask. R18 tests a film hold. Key Room R28 worker reports matching all 3,537 inventory snapshots; the torch stays in burial on return.
+  - 1:37 PM MT: compaction, the five-hundred-and-twenty-eighth; picture check passed (ok=true, blocked=false, four lines, none failing). Exits 0/0/0; 39,354 folded bytes, 21,493 + 1,835 = 23,328/24,000, no overlength. Auxiliary log append lacked space; this entry preserves the result.
+  - Before 528’s reading: 527 logged; main fetched. Progress and the next checks updated; Status 176 tick at 1:37:20 PM MT added 27.8 minutes (33.80/36; 2.20 left). No media opened, purchases or deployment. Do not repeat this tick.
+  - After cutoff, for 177, worker reports only: first dark gallery sconce lit at tick 5996; other fifteen stayed off. Burial R18 extends the forehead view from 10 to 24 frames but leaves a 30.33° turn at walking start.
+  - After cutoff, for 177: hands R31 reports the right pry bar can drop and return while the left torch stays put. Its lower end projects outside the frame. No rendered check. No gameplay trial installed.
+  - 1:39 PM MT: compaction, the five-hundred-and-twenty-ninth; picture check passed (ok=true, blocked=false, four lines, none failing). Exits 0/0/0; 39,435 folded bytes; 21,566 + 1,843 = 23,409/24,000. No overlength. Auxiliary log append lacked space.
+  - Before 529's late reading: recorded 528, fetched main, checked text, updated the report and notes, and launched the guarded Status 176 save. The clock recorded in that save was the existing 1:37:20 PM tick, not another tick.
+  - 1:41 PM MT: compaction, the five-hundred-and-thirtieth; picture check passed (ok=true, blocked=false, four lines, none failing). Exits 0/0/0; 39,435 folded bytes; 21,566 + 1,843 = 23,409/24,000. No overlength. Auxiliary log append lacked space.
+  - Before 530's reading: drafted 529's line, fetched main, confirmed the Status 176 push, read the saved report, and assigned desktop hand and burial comparisons. No pictures reopened, spending, gameplay install or second clock tick.
+  - After cutoff, for 177: burial worker reports ten versus sixteen unobstructed frames at the mask lift, with a brisker initial turn. No pixels: worker reports 8 MiB free. Both film timings retained; no change installed.
+  - After cutoff, for 177: simulation worker reports a 5.143 m scorpion jump on emergence, a resting rig, and no response to the pry bar in ordinary controls. The inspection camera steps the rig separately. No browser proof.
+  - 1:42 PM MT: compaction, the five-hundred-and-thirty-first; picture check passed (ok=true, blocked=false, four lines, none failing). Exits 0/0/0; 39,623 folded bytes; 21,754 + 1,843 = 23,597/24,000. No overlength. Auxiliary log append lacked space.
+  - Before 531’s reading: the first scratch patch failed; recorded the earlier checks and new reports, fetched main, assigned live scorpion emergence, and started saving the log. No media or clock repeated.
+  - After cutoff, for 177: film worker reports 368 frames now show the torch at the sarcophagus. Deliberate hand inspections remain separate. No browser check or installation. R29 tests the frame handler directly if possible without rendering.
+  - 1:44 PM MT: compaction, the five-hundred-and-thirty-second; picture check passed (ok=true, blocked=false, four lines, none failing). Exits 0/0/0; 39,633 folded bytes; 21,764 + 1,843 = 23,607/24,000. No overlength. Auxiliary log append lacked space.
+  - Before 532's reading: logged 531, verified the earlier push, checked the saved report, assigned the film-inventory test and started a progress-only save. No clock or media repeated.
+  - After cutoff, for 177: creature worker reports wall or plinth intersections on 202 of 301 emergence ticks before, none after. Geometry only; the recorded camera still looks away. The creature trial was not installed.
+  - After cutoff, for 177: hands worker reports both desktop captures show the unlit left torch and pry bar still in its crate. Neither attachment arrived. Requested the originals on a proof branch, without another capture.
+  - 1:45 PM MT: compaction, the five-hundred-and-thirty-third; picture check passed (ok=true, blocked=false, four lines, none failing). Exits 0/0/0; 39,562 folded bytes; 21,693 + 1,843 = 23,536/24,000. No overlength. Auxiliary log append lacked space.
+  - Before 533's reading: logged 532, confirmed the previous push, assigned preservation of the hands captures and a separate foot-slip measurement, then started the progress-only save. No clock or media repeated.
+  - For 177: hands worker reports the original desktop captures preserved on its proof branch, without rerendering. Mirror walker reports setup at the integrated revision; no browser result yet.
 
 ## From planning (Dec 1, 2026)
 
