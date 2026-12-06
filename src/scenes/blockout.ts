@@ -707,8 +707,13 @@ export class BlockoutScene {
       });
 
     // Mount 360° Blender desert valley horizon & distant stratified mesas in browser environments
+    // under the existing 'camp' room group (Area 1) so roomCulling.ts's existing 'camp' room &
+    // tombDoorShut gate draws it outdoors / at the open ramp threshold and culls it underground
+    // (pillars, treasury, etc.) without ever hiding exterior sky (scene.background) seen through
+    // the ramp doorway or roof opening.
+    const horizonParent = this.areas.get(CULL_ROOM_AREA_ID.camp)?.group ?? this.root;
     (this as { exteriorHorizonReady: Promise<LoadedExteriorHorizonAsset | null> }).exteriorHorizonReady =
-      mountExteriorHorizonInBrowser(this.root).then((loaded) => {
+      mountExteriorHorizonInBrowser(horizonParent).then((loaded) => {
         if (loaded) {
           if (this.disposed) {
             loaded.dispose();
