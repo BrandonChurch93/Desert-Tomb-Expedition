@@ -1137,18 +1137,20 @@ export function buildBurialGeometry(
     const bc = BURIAL_FIRE_TROUGHS.backChannel;
     const lt = BURIAL_FIRE_TROUGHS.leftShort;
     const rt = BURIAL_FIRE_TROUGHS.rightShort;
+    // Sloped oil ribbons sitting flush inside the raked stone troughs (z=-107.48..-106.62)
+    const troughSlopeRad = Math.atan2(-2.975 - -3.41, 0.9);
     const oilParts: GeometryPart[] = [
       {
         geometry: new THREE.BoxGeometry(bc.size[0] - 0.1, 0.05, bc.size[2] - 0.18),
         matrix: makeTransform(bc.centre[0], bc.centre[1] + 0.08, bc.centre[2]),
       },
       {
-        geometry: new THREE.BoxGeometry(lt.size[0] - 0.18, 0.05, lt.size[2] - 0.18),
-        matrix: makeTransform(lt.centre[0], lt.centre[1] + 0.08, lt.centre[2]),
+        geometry: new THREE.BoxGeometry(0.13, 0.03, 0.84),
+        matrix: makeTransform(lt.centre[0], -3.26, -107.05, troughSlopeRad, 0, 0),
       },
       {
-        geometry: new THREE.BoxGeometry(rt.size[0] - 0.18, 0.05, rt.size[2] - 0.18),
-        matrix: makeTransform(rt.centre[0], rt.centre[1] + 0.08, rt.centre[2]),
+        geometry: new THREE.BoxGeometry(0.13, 0.03, 0.84),
+        matrix: makeTransform(rt.centre[0], -3.26, -107.05, troughSlopeRad, 0, 0),
       },
     ];
     registerMesh(mergeGeometryParts(oilParts), materials.oilBasin, 'burial_oil_basins', {
