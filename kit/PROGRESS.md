@@ -16,7 +16,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: active every 15 minutes on its original schedule; confirmed during Status 148. No duplicate build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Open-and-show through QJ. Queue QM–QO after tick for 149; earlier audit, King 6, blind reviews and pass F remain. Prove installed hands and dust in isolation. Keep beam generators. Check prior King 7 deliveries.
+  - (1) Open-and-show through QJ. Queue QM–QR after tick; earlier audit, King 6, blind reviews and pass F remain. Prove installed hands and dust. Keep beam generators. Read next-turn notes; prior King 7 copies checked.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
@@ -1020,7 +1020,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/king3_mpfb_figure_builder`: King 1 round 24. Round 23 full look and seven detail pictures verified. Calmer lids, mouth and grips; keep camera and loader. Stand-in.
 - `/root/gallery_architecture_builder`: 34A. All 33A originals verified; compare latest D to LOOK. Isolate light from floor. Dark paving, bright pillar bands and missing far rays remain. Stand-in.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
-- `/root/king8_mpfb_figure_builder`: scorpion round 21, corrected 52° clay opened. Seven returned landmarks pass projection check; film, low foot-contact frames and moving dust pending. No move or scale change. agent/scorpion-look holds bpy, never merged.
+- `/root/king8_mpfb_figure_builder`: scorpion 22. R21 film proof d065c741 after tick; compare for 149. Isolate portable landing, measure actual plinth clearances through motion; adjacent foot plant/lift and idle dust. agent/scorpion-look holds bpy, never merged.
 - `/root/king4_mpfb_figure_builder`: burial 2. Source archived; dust-only change installed. Separate shared stone maps; prove trough reach, improve dais and vault, retain one threshold. Two full-trial pairs opened. Stand-in.
 - `/root/escape_unit_builder`: bridge 29 final d49a897b, proof 7f989943, after tick. Verify shoulders and door on shared base; then entry ramp R1 against S03. Keep walk, collisions, trap, camera and original assets. Stand-in.
 
@@ -2724,6 +2724,9 @@ none
   - 9:34 PM MT: space: released eight retired reviewer scratch copies after exact independent-original checks. room148.py restore recreates them. Recovered 50,049,024 bytes. New proof pictures travel by git; no local production render.
   - 9:34 PM MT: the hundred-and-forty-eighth status: tick at 9:34 PM MT; next by 10:04 PM MT. Shared dust separated from room and lighting trials. No new score, approval, sound purchase, deployment or finished whole-film render.
   - 9:37 PM MT: King 7 correction before delivery: inventory 7702998d lists 53 missing films from 40 tags, not 43. Of 38 documented scenes, 33 absent. Builder recalled deleting 31; exact identities unknown. Inventory matches git.
+  - 9:41 PM MT: King 7: independently scanned 1,565 local project and named incoming PNGs, 5,455,523,085 bytes, against the 53 missing original hashes. None matched. Last submitted six pictures intact. Other machines and differently named incoming files not exhausted.
+  - 9:42 PM MT: compaction, the hundred-and-eighty-seventh; the picture check passed. Gate and delivery checks, scorpion brief and fetch, recovery update, edits and staging preceded the card; 1 mail waited.
+  - 9:43 PM MT: Status 148: all 29 distinct deliveries acknowledged. After decoded comparison, released only temporary copies recreated by pictures148.py. Summed free-space change 163,741,696 bytes. Originals remain; no new publication.
 
 ## From planning (Dec 1, 2026)
 
