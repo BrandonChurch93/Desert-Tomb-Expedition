@@ -229,9 +229,11 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
     expect(unit.group.getObjectByName('pillars_mirror_env_camera')).toBeTruthy();
     expect(sealGlow.visible).toBe(false);
 
-    // Solved state (far door shut): seal illuminates, mirrors stay physical reflective bronze (not self-lit lamps), glow visible
+    // Solved state (far door shut): seal warms under beam without flattening hammered relief, mirrors stay physical reflective bronze, glow visible
     unit.setBeamActive(true);
-    expect(sealMat.emissiveIntensity).toBeGreaterThan(0.5);
+    expect(sealMat.emissiveIntensity).toBeGreaterThan(0.3);
+    expect(sealMat.emissiveIntensity).toBeLessThan(0.6);
+    expect(sealMat.metalness).toBeGreaterThanOrEqual(0.9);
     expect(rimMat.emissiveIntensity).toBe(0);
     expect(faceMat.emissiveIntensity).toBeLessThanOrEqual(0.1);
     expect(sealGlow.visible).toBe(true);

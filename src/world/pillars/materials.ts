@@ -116,17 +116,18 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.72,
   });
 
-  // Sun seal gold: rich hammered gold with beam-driven emissive modulation (starts 0 in dark state)
+  // Sun seal gold: sculpted hammered gold reflecting the room + torch, with restrained beam warmth (0 emissive in dark state)
   const sunSealGold = new THREE.MeshStandardMaterial({
     name: 'pillars_sun_seal_gold',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.032,
-    color: 0xf6cf62,
-    roughness: 0.18,
-    metalness: 0.86,
-    emissive: new THREE.Color(0xffd058),
+    bumpScale: 0.045,
+    color: 0xf4c450,
+    roughness: 0.2,
+    metalness: 0.94,
+    envMapIntensity: 1.75,
+    emissive: new THREE.Color(0xe8a428),
     emissiveIntensity: 0.0,
   });
 
@@ -177,7 +178,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: sealGlowTex,
     color: 0xffe49c,
     transparent: true,
-    opacity: 0.62,
+    opacity: 0.42,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.FrontSide,

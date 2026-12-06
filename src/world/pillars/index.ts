@@ -177,8 +177,10 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       envCamera.update(renderer, scene);
       materials.polishedMirrorBronze.envMap = envRenderTarget.texture;
       materials.burnishedMirrorRim.envMap = envRenderTarget.texture;
+      materials.sunSealGold.envMap = envRenderTarget.texture;
       materials.polishedMirrorBronze.needsUpdate = true;
       materials.burnishedMirrorRim.needsUpdate = true;
+      materials.sunSealGold.needsUpdate = true;
       envDirty = false;
     } finally {
       built.mirrorFacesMesh.visible = prevFacesVis;
@@ -207,7 +209,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     const showBeam = isBeamActive && !isEscapeNight;
     built.mirrorBeamMesh.visible = showBeam;
     built.sealHitGlowMesh.visible = showBeam && farDoorOpenProgress < 0.05;
-    const sealPulse = showBeam ? 0.95 + Math.sin(t * 2.4) * 0.06 : 0.0;
+    const sealPulse = showBeam ? 0.38 + Math.sin(t * 2.4) * 0.04 : 0.0;
     materials.sunSealGold.emissiveIntensity = sealPulse;
     // Mirrors read as physical polished bronze reflecting the room + sun glint (never self-lit white lamps)
     materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 0.06 : 0.0;
