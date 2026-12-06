@@ -197,6 +197,10 @@ describe('Blender-built Hall of Pillars + Treasury assets', () => {
     expect(await treasury.blenderReady).toBe(true);
     for (const n of HALL_PILLARS_ASSET.replaces) expect(pillars.group.getObjectByName(n)!.visible).toBe(false);
     for (const n of TREASURY_ASSET.replaces) expect(treasury.group.getObjectByName(n)!.visible).toBe(false);
+    const figure = treasury.group.getObjectByName('treasury_toppled_statue')!;
+    expect(figure.visible).toBe(true);
+    expect(figure.userData.standin).toBe(true);
+    expect(figure.userData.replacedByBlenderAsset).toBeUndefined();
     expect(pillars.group.getObjectByName('blender_asset_hall_pillars')).toBeDefined();
     expect(treasury.group.getObjectByName('blender_asset_treasury')).toBeDefined();
     // the moving parts and the fire stay the code-built unit's

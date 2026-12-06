@@ -162,6 +162,12 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     unit.setDoorsShut(true, true);
     expect(entryDoor.position.y).toBeCloseTo(KEYROOM_DOORS.entry.shutCenterY, 4);
     expect(exitDoor.position.y).toBeCloseTo(KEYROOM_DOORS.exit.shutCenterY, 4);
+    unit.setDoorDrop(-1, 2);
+    expect(entryDoor.position.y).toBeCloseTo(KEYROOM_DOORS.entry.openCenterY, 4);
+    expect(exitDoor.position.y).toBeCloseTo(KEYROOM_DOORS.exit.shutCenterY, 4);
+    unit.setDoorsShut(false, true);
+    expect(entryDoor.position.y).toBeCloseTo(KEYROOM_DOORS.entry.openCenterY, 4);
+    expect(exitDoor.position.y).toBeCloseTo(KEYROOM_DOORS.exit.shutCenterY, 4);
 
     // Flickering wall torches animate via update(t) and extinguish cleanly for SP5 dark start
     const intensities: number[] = [];

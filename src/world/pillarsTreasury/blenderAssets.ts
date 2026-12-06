@@ -50,7 +50,7 @@ export const TREASURY_ASSET: BlenderAssetDef = def('treasury', 'treasury', '4a',
   'treasury_walls_limestone',
   'treasury_wall_carved',
   'treasury_ceiling_rock',
-  'treasury_toppled_statue',
+  // The shell has no figure here. Leave the labelled stand-in visible until its own model arrives.
   'treasury_sand_drifts',
 ]);
 

@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
+import * as exterior from '../world/exterior/horizonLoader';
 import {
   applyRoomVisibility,
   computeRoomVisibility,
@@ -373,6 +374,29 @@ function countDrawn(root: THREE.Object3D): { meshes: number; triangles: number; 
 }
 
 describe('room culling: counts before and after (code-built scene)', () => {
+  it('mounts the distant terrain outside and restores its draw layer on the open return ramp', async () => {
+    const terrain = new THREE.Mesh();
+    const mount = vi.spyOn(exterior, 'mountExteriorHorizonInBrowser').mockImplementation(async (parent) => {
+      parent.add(terrain);
+      return null;
+    });
+    const scene = new BlockoutScene(1);
+    try {
+      await scene.exteriorHorizonReady;
+      expect(mount).toHaveBeenCalledOnce();
+      expect(terrain.parent).toBe(scene.areas.get(CULL_ROOM_AREA_ID.camp)?.group);
+      for (const [room, drawn] of [['front', true], ['pillars', false], ['treasury', false], ['ramp', true]] as const) {
+        scene.applyRoomCulling(centreOf(room), true, { tombDoorShut: false });
+        expect(terrain.layers.isEnabled(0)).toBe(drawn);
+      }
+    } finally {
+      mount.mockRestore();
+      terrain.geometry.dispose();
+      (terrain.material as THREE.Material).dispose();
+      scene.dispose();
+    }
+  });
+
   const shut: CullGates = { tombDoorShut: true, pillarsFarDoorShut: true };
   const places: Array<{ name: string; eye: CullVec3; mustDrop: boolean; gates?: CullGates }> = [
     { name: 'camp exit', eye: [21.5, 0.4, 51.0], mustDrop: true },
