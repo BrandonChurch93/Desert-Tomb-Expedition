@@ -166,8 +166,9 @@ JAW23_WIDTHS = ((-0.32, 1.0), (-0.29, 1.0), (-0.26, 0.93), (-0.24, 0.943), (-0.2
 GROUND23_SIGMA = 0.030                                # the reach over which the ground is evened
 NOSE23_ROOT_Y, NOSE23_TIP_Y, NOSE23_ROOT_H, NOSE23_TIP_H, NOSE23_UNDER = 0.085, -0.042, 0.003, 0.046, 0.012
 NOSE23_HALF, NOSE23_SQUARE, NOSE23_BALL, NOSE23_WING, NOSE23_WING_AT, NOSE23_NOSTRIL = (0.0115, 0.0240), 2.4, 0.010, 0.015, 0.034, 0.004
-MOUTH23_Y, MOUTH23_HALF, MOUTH23_CORNER_UP, MOUTH23_MUZZLE, MOUTH23_UNDER = -0.115, 0.060, 0.002, 0.013, 0.0035
+MOUTH23_Y, MOUTH23_HALF, MOUTH23_CORNER_UP, MOUTH23_MUZZLE, MOUTH23_UNDER = -0.115, 0.060, 0.006, 0.013, 0.0035
 LIPS23, MOUTH23_LINE = (0.0090, 0.0105, 0.020, 0.027, 0.20, 0.75), (0.0030, 0.0030)   # the upper and lower lip: metres proud, their heights at the middle, the bow's dip, how round they swell; the line: its depth and half height
+NECK23_WIDER = (0.40, -0.31, -0.185)                       # the neck's front part wider: by this share, from this height (rising over 0.05 m) up to this height (falling over 0.03 m)
 ROUNDPLAN23 = (0.19, 0.045, -0.215, 0.060)                  # the head's section in plan as an ellipse: its depth in metres, the front's ground from front_x, the fill's lowest height (at the chin) and its rise by 0.15 m from the middle (the jaw's line)
 LOWCHEEK23 = (0.0, -0.140, 0.120, 0.050, 0.045)          # the lower cheeks forward: metres, its height, metres from the middle line, its reach in height and across
 JAWLINE23 = (0.030, -0.215, 0.028, 0.030)                  # the jaw's line: metres the front falls back under it, its height at the chin, its rise by 0.10 m from the middle, the fall's reach
@@ -1790,6 +1791,9 @@ if FACE23:
     if JAW23_WIDTHS:                                                       # the lead (round 23's note): the mass back to the lower cheeks. The head's width by height, set to T-D's own (MEASURED on its sheet by code)
         _k23 = np.interp(G[:, 1], [h_ for h_, _ in JAW23_WIDTHS], [f_ for _, f_ in JAW23_WIDTHS])
     G[:, 2] = np.where(_hs, cz + (G[:, 2] - cz) * _k23, G[:, 2])
+    if NECK23_WIDER:                                                       # T-D's neck is a thick column, 0.29 m wide under a 0.29 m chin; his was 0.20 m wide in its front part (MEASURED), the head a block on a thin neck
+        _k23n = 1 + NECK23_WIDER[0] * ss(NECK23_WIDER[1], NECK23_WIDER[1] + 0.05, G[:, 1]) * (1 - ss(NECK23_WIDER[2] - 0.03, NECK23_WIDER[2], G[:, 1])) * ss(-0.30, -0.22, G[:, 0] - front_x)
+        G[:, 2] = np.where(_hs, cz + (G[:, 2] - cz) * _k23n, G[:, 2])
     # the lower cheeks (the lead: bring the mass back to the lower cheeks): in plan the face ran back from the mouth to the jaw's corners as a wedge;
     # the skin between comes forward, so that the section there is a full round
     _lc = _hs & ~ear_v
