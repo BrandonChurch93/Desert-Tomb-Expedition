@@ -236,10 +236,10 @@ function createFootDustTexture(): THREE.DataTexture {
 function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat: THREE.MeshBasicMaterial; tex: THREE.DataTexture } {
   // Round 21 S09: Synced to exact Round 21 foot positions inside clear aisle, with grounded dark contact shadows + moving contrast dust
   const footZones: ReadonlyArray<readonly [number, number]> = [
-    [-1.65,  1.05], [1.65,  1.05],
-    [-2.08,  0.36], [2.08,  0.36],
-    [-2.42, -0.18], [2.42, -0.18],
-    [-2.62, -0.42], [2.62, -0.42],
+    [-1.78,  1.20], [1.78,  1.20],
+    [-2.18,  0.50], [2.18,  0.50],
+    [-2.46, -0.05], [2.46, -0.05],
+    [-2.60, -0.35], [2.60, -0.35],
   ];
 
   // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)

@@ -34,7 +34,7 @@ BODY_PITCH_RAD = 0.20
 FEMUR_LENGTH_M = 1.32
 TIBIA_LENGTH_M = 1.88
 TAIL_LENGTHS = [0.80, 0.84, 0.86, 0.82, 0.76, 0.56]
-TAIL_RADII = [0.245, 0.228, 0.212, 0.196, 0.180, 0.30]
+TAIL_RADII = [0.255, 0.242, 0.230, 0.218, 0.205, 0.31]
 CLAW_UPPER_LEN = 0.88
 CLAW_FOREARM_LEN = 0.96
 
@@ -538,8 +538,8 @@ def build_tail_segment(col, mat, idx, length, radius):
     bm = bmesh.new()
     rx = radius * 1.02
     rz = radius * 1.12
-    t_vals =     [-0.08, 0.00, 0.12, 0.30, 0.52, 0.74, 0.88, 0.96, 1.03, 1.08]
-    scale_vals = [ 0.54, 0.80, 0.98, 1.02, 1.00, 1.00, 1.04, 1.08, 0.84, 0.54]
+    t_vals =     [-0.06, 0.00, 0.12, 0.30, 0.52, 0.74, 0.88, 0.96, 1.02, 1.06]
+    scale_vals = [ 0.72, 0.90, 1.00, 1.04, 1.02, 1.02, 1.05, 1.08, 0.92, 0.72]
     centers = []
     radii = []
     for t, sc in zip(t_vals, scale_vals):
@@ -713,9 +713,11 @@ def build_claw_palm(col, mat, side, side_sign):
     ]
     wedge_prof = [
         ( 1.00,  0.06, True ),
-        ( 0.84,  0.64, True ),
-        ( 0.36,  0.98, False),
-        (-0.22,  1.00, True ),
+        ( 0.92,  0.42, False),
+        ( 0.74,  0.74, False),
+        ( 0.42,  0.95, False),
+        ( 0.04,  1.00, False),
+        (-0.34,  0.96, False),
         (-0.74,  0.76, False),
         (-1.00,  0.16, True ),
         (-0.88, -0.46, False),
@@ -864,12 +866,12 @@ def build_leg_femur(col, mat):
 
 
 def build_leg_tibia(col, mat):
-    """Armored lower leg stout at the knee and tapering cleanly through metatarsus/tarsus to a strong pointed foot on the floor (Round 20 S09)."""
+    """Armored lower leg stout at the knee and ankle/metatarsus, tapering cleanly to a zero-penetration planted foot at L (Round 21 S09)."""
     bm = bmesh.new()
     L = TIBIA_LENGTH_M
-    t_vals = [0.00, 0.06, 0.18, 0.36, 0.54, 0.62, 0.70, 0.84, 0.94, 1.00]
-    r_vals = [0.152, 0.172, 0.138, 0.118, 0.098, 0.126, 0.088, 0.064, 0.044, 0.028]
-    y_vals = [0.000, 0.030, 0.068, 0.098, 0.104, 0.096, 0.072, 0.040, 0.016, 0.000]
+    t_vals = [0.00, 0.06, 0.18, 0.36, 0.54, 0.62, 0.72, 0.85, 0.94, 0.9985]
+    r_vals = [0.155, 0.176, 0.144, 0.124, 0.106, 0.132, 0.104, 0.088, 0.072, 0.008]
+    y_vals = [0.000, 0.030, 0.068, 0.098, 0.104, 0.096, 0.074, 0.044, 0.020, 0.000]
     centers = [(L * t, y, 0.0) for t, y in zip(t_vals, y_vals)]
     radii = [(r, r * 1.12) for r in r_vals]
     add_lofted_tube(
@@ -970,11 +972,11 @@ def build_posed_preview(col_preview, parts_by_name):
         mv = make_empty(f"p_mv_{side}", pa, (s * 1.12, -0.26, 0.14), (0.0, 0.0, -s * 0.46))
         attach_mesh(f"scorpion_claw_movable_mesh_{side}", f"p_mv_m_{side}", mv)
 
-    # Legs (Round 21 Clay 2 S09): behind claw elbows, knees below carapace & palms, all 8 feet fanned cleanly inside 6.40m aisle (0 plinth clipping)
+    # Legs (Round 21 Clay 3 S09): behind claw elbows, knees below carapace & palms, stouter clearly visible feet inside 6.40m aisle (0 plinth clipping, >=0 floor y)
     hip_z =       [ 0.36, -0.06, -0.48, -0.90]
     hip_y_off =   [ 0.00,  0.04,  0.08,  0.10]
-    rest_foot_z = [ 1.05,  0.36, -0.18, -0.42]
-    rest_foot_x = [ 1.65,  2.08,  2.42,  2.62]
+    rest_foot_z = [ 1.20,  0.50, -0.05, -0.35]
+    rest_foot_x = [ 1.78,  2.18,  2.46,  2.60]
     L1, L2 = FEMUR_LENGTH_M, TIBIA_LENGTH_M
     body_rot_inv = Euler((-BODY_PITCH_RAD, 0.0, 0.0), "XYZ").to_matrix()
     for side, s in (("L", -1.0), ("R", 1.0)):
@@ -1323,12 +1325,12 @@ def render_clay_views(col_parts, col_preview):
     cam_data = bpy.data.cameras.new("ClayCam")
     cam_data.lens_unit = "FOV"
     cam_data.sensor_fit = "VERTICAL"
-    cam_data.angle = math.radians(54.0)
+    cam_data.angle = math.radians(52.0)
     cam_obj = bpy.data.objects.new("ClayCam", cam_data)
     env_col.objects.link(cam_obj)
     scene.camera = cam_obj
 
-    # Exact scorpion.fit camera (world [0,-1.85,-88.5] -> [0,-2.25,-96.0], vfov=54 deg) relative to SCORPION_FIGHT_POS (0,-3.5,-98.8)
+    # Exact shared S09 / scorpion.fit camera (world [0,-1.85,-88.5] -> [0,-2.25,-96.0], vfov=52.0 deg) relative to SCORPION_FIGHT_POS (0,-3.5,-98.8)
     views = [
         ("fit", (0.0, 1.65, 10.30), (0.0, 1.25, 2.80)),
         ("side", (3.20, 1.95, 7.60), (0.0, 1.45, 2.60)),
@@ -1340,6 +1342,16 @@ def render_clay_views(col_parts, col_preview):
         cam_obj.location = loc_bl
         cam_obj.rotation_euler = (tgt_bl - loc_bl).to_track_quat("-Z", "Y").to_euler()
         if tag == "fit":
+            deps = bpy.context.evaluated_depsgraph_get()
+            rw, rh = scene.render.resolution_x, scene.render.resolution_y
+            proj = cam_obj.calc_matrix_camera(deps, x=rw, y=rh, scale_x=scene.render.pixel_aspect_x, scale_y=scene.render.pixel_aspect_y)
+            act_vfov = math.degrees(2.0 * math.atan(1.0 / proj[1][1]))
+            act_hfov = math.degrees(2.0 * math.atan(1.0 / proj[0][0]))
+            print(
+                f"[clay-proj] sensor_fit={cam_data.sensor_fit} res={rw}x{rh} aspect={rw/rh:.6f} "
+                f"proj[0][0]={proj[0][0]:.6f} proj[1][1]={proj[1][1]:.6f} "
+                f"actual_vfov_deg={act_vfov:.4f} actual_hfov_deg={act_hfov:.4f}"
+            )
             measure_posed_clearance(col_preview, cam_obj=cam_obj)
             if MEASURE_ONLY:
                 return
@@ -1348,7 +1360,7 @@ def render_clay_views(col_parts, col_preview):
         print(
             f"[clay-cam] {tag}: local_pos={loc_three}, local_target={tgt_three}, "
             f"world_pos=({loc_three[0]:.2f}, {loc_three[1] - 3.5:.2f}, {loc_three[2] - 98.8:.2f}), "
-            f"world_target=({tgt_three[0]:.2f}, {tgt_three[1] - 3.5:.2f}, {tgt_three[2] - 98.8:.2f}), hfov_deg=70.0"
+            f"world_target=({tgt_three[0]:.2f}, {tgt_three[1] - 3.5:.2f}, {tgt_three[2] - 98.8:.2f}), vfov_deg=52.0"
         )
         bpy.ops.render.render(write_still=True)
         print(f"[clay] wrote {out_path}")
