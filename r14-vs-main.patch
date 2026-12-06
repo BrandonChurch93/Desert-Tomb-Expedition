@@ -1,0 +1,897 @@
+diff --git a/src/core/desktop-held-tools.test.ts b/src/core/desktop-held-tools.test.ts
+new file mode 100644
+index 00000000..bdc7a911
+--- /dev/null
++++ b/src/core/desktop-held-tools.test.ts
+@@ -0,0 +1,280 @@
++import { describe, expect, it } from 'vitest';
++import * as THREE from 'three';
++import { Engine } from './engine';
++import { ALL_TOOL_IDS, type ToolId } from '../hands/tools';
++
++interface TestableEngine {
++  syncDesktopHeldHands: () => void;
++  syncCarriedTorchAndHands: (dt: number) => void;
++  lastRestingToolPoses: Map<ToolId, { pos: THREE.Vector3; quat: THREE.Quaternion }>;
++  desktopGrasps: Partial<
++    Record<
++      'left' | 'right',
++      {
++        toolId: ToolId;
++        hand: 'left' | 'right';
++        startS: number;
++        reachEndS: number;
++        closeEndS: number;
++        liftEndS: number;
++        restWorldPos: THREE.Vector3;
++        restWorldQuat: THREE.Quaternion;
++        mounted: boolean;
++      }
++    >
++  >;
++  blockout: {
++    handsRoot: THREE.Group;
++    handsPair: {
++      left: { toolMount: THREE.Group; root: THREE.Group; grip: string };
++      right: { toolMount: THREE.Group; root: THREE.Group; grip: string };
++    };
++    toolsGroup: THREE.Group;
++    toolMeshes: Map<ToolId, THREE.Object3D>;
++  };
++}
++
++function makeMockEngine(mode: 'live' | 'autopilot' | 'capture', xrPresenting = false) {
++  const scene = new THREE.Scene();
++  const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.05, 500);
++  camera.position.set(23.3, 0.45, 55.1);
++  camera.updateMatrixWorld(true);
++
++  const handsRoot = new THREE.Group();
++  handsRoot.name = 'explorer-hands';
++  handsRoot.visible = false;
++  scene.add(handsRoot);
++
++  const makeHandRig = (side: 'left' | 'right') => {
++    const root = new THREE.Group();
++    root.name = `explorer_hand_${side}`;
++    const wrist = new THREE.Group();
++    const palm = new THREE.Group();
++    const toolMount = new THREE.Group();
++    toolMount.name = `explorer_tool_mount_${side}`;
++    toolMount.position.set(0, 0.02, -0.05);
++    const forearmExt = new THREE.Mesh();
++    forearmExt.name = `explorer_forearm_continuation_${side}`;
++    forearmExt.visible = false;
++    palm.add(toolMount);
++    wrist.add(palm);
++    root.add(wrist);
++    root.add(forearmExt);
++    handsRoot.add(root);
++    const rig = {
++      side,
++      root,
++      wrist,
++      palm,
++      toolMount,
++      forearmExt,
++      fingerJoints: [],
++      grip: 'relaxed',
++      setGrip(g: string) {
++        rig.grip = g;
++      },
++    };
++    return rig;
++  };
++
++  const left = makeHandRig('left');
++  const right = makeHandRig('right');
++
++  const toolsGroup = new THREE.Group();
++  toolsGroup.name = 'hands-tools';
++  scene.add(toolsGroup);
++
++  const toolMeshes = new Map<ToolId, THREE.Object3D>();
++  const inventory = {} as Record<ToolId, { location: string; lit?: boolean }>;
++  for (const id of ALL_TOOL_IDS) {
++    const obj = new THREE.Group();
++    obj.name = id;
++    toolsGroup.add(obj);
++    toolMeshes.set(id, obj);
++    inventory[id] = { location: 'camp_crate', lit: false };
++  }
++  const torch = toolMeshes.get('torch')!;
++  torch.position.set(22.4, -0.935, 54.39);
++  const prybar = toolMeshes.get('prybar')!;
++  prybar.position.set(22.0, -0.955, 54.45);
++
++  const state = {
++    elapsedSeconds: 1.0,
++    tools: {
++      inventory,
++    },
++  };
++
++  const mock: Record<string, unknown> = {
++    mode,
++    scene,
++    camera,
++    sessionRig: null,
++    readingTestCamera: null,
++    customCamera: null,
++    performerClip: null,
++    lastRestingToolPoses: new Map(),
++    desktopGrasps: {},
++    carriedTorchActive: false,
++    mountedToolsInHands: false,
++    handsMotionPhaseS: 0,
++    config: { clock: { tickHz: 60 } },
++    renderer: { xr: { isPresenting: xrPresenting } },
++    walkSim: { state },
++    blockout: {
++      handsRoot,
++      handsPair: { root: handsRoot, left, right },
++      toolsGroup,
++      toolMeshes,
++      torchAsset: { update: () => {} },
++    },
++  };
++
++  Object.setPrototypeOf(mock, Engine.prototype);
++
++  return {
++    mock: mock as unknown as TestableEngine,
++    state,
++    handsRoot,
++    left,
++    right,
++    toolsGroup,
++    torch,
++    prybar,
++  };
++}
++
++describe('R11 desktop localized finger-to-shaft grasp (reach -> close -> lift)', () => {
++  it('keeps hands hidden at cold start and snapshots resting tool poses', () => {
++    const { mock, handsRoot, torch, toolsGroup } = makeMockEngine('live');
++    mock.syncDesktopHeldHands();
++    expect(handsRoot.visible).toBe(false);
++    expect(torch.parent).toBe(toolsGroup);
++    expect(torch.visible).toBe(true);
++    expect(mock.lastRestingToolPoses.get('torch')?.pos.x).toBeCloseTo(22.4, 3);
++  });
++
++  it('reaches with open fingers, closes on resting torch shaft with zero drift, then lifts attached', () => {
++    const { mock, state, handsRoot, left, right, torch, toolsGroup } = makeMockEngine('live');
++    // Snapshot resting pose before pickup
++    mock.syncDesktopHeldHands();
++    const restPos = torch.position.clone();
++
++    // Pickup torch -> starts reach phase (t = 1.0..1.24s)
++    state.tools.inventory.torch.location = 'other_hand';
++    mock.syncDesktopHeldHands();
++    mock.syncCarriedTorchAndHands(0.016);
++
++    expect(handsRoot.visible).toBe(true);
++    expect(left.root.visible).toBe(true);
++    expect(right.root.visible).toBe(false);
++    expect(left.grip).toBe('relaxed');
++    expect(torch.parent).toBe(toolsGroup);
++    expect(torch.visible).toBe(true);
++    expect(torch.position.distanceTo(restPos)).toBeCloseTo(0, 6);
++
++    // Close phase (t = 1.30s): fingers close on resting shaft, prop stays stationary in crate
++    state.elapsedSeconds = 1.30;
++    mock.syncDesktopHeldHands();
++    mock.syncCarriedTorchAndHands(0.016);
++    expect(left.grip).toBe('torch');
++    expect(torch.parent).toBe(toolsGroup);
++    expect(torch.visible).toBe(true);
++    expect(torch.position.distanceTo(restPos)).toBeCloseTo(0, 6);
++
++    // Lift phase (t = 1.42s): mounts into left.toolMount and lifts smoothly
++    state.elapsedSeconds = 1.42;
++    mock.syncDesktopHeldHands();
++    mock.syncCarriedTorchAndHands(0.016);
++    expect(torch.parent).toBe(left.toolMount);
++    expect(torch.visible).toBe(true);
++
++    // Post-lift carry (t = 1.80s): grasp clears cleanly, torch remains mounted
++    state.elapsedSeconds = 1.80;
++    mock.syncDesktopHeldHands();
++    mock.syncCarriedTorchAndHands(0.016);
++    expect(mock.desktopGrasps.left).toBeUndefined();
++    expect(torch.parent).toBe(left.toolMount);
++  });
++
++  it('runs right-hand reach -> close -> lift for prybar and cleanly handles drop + ground re-pickup', () => {
++    const { mock, state, handsRoot, right, prybar, toolsGroup } = makeMockEngine('live');
++    mock.syncDesktopHeldHands();
++    const cratePos = prybar.position.clone();
++
++    state.tools.inventory.prybar.location = 'main_hand';
++    mock.syncDesktopHeldHands();
++    expect(right.grip).toBe('relaxed');
++    expect(prybar.parent).toBe(toolsGroup);
++    expect(prybar.position.distanceTo(cratePos)).toBeCloseTo(0, 6);
++
++    state.elapsedSeconds = 1.30;
++    mock.syncDesktopHeldHands();
++    expect(right.grip).toBe('prybar');
++    expect(prybar.parent).toBe(toolsGroup);
++
++    state.elapsedSeconds = 1.45;
++    mock.syncDesktopHeldHands();
++    expect(prybar.parent).toBe(right.toolMount);
++
++    // Drop to ground (syncTools places dropped prop at ground world pose while in toolsGroup)
++    state.tools.inventory.prybar.location = 'ground';
++    mock.syncDesktopHeldHands();
++    expect(prybar.parent).toBe(toolsGroup);
++    expect(prybar.visible).toBe(true);
++    expect(handsRoot.visible).toBe(false);
++    expect(mock.desktopGrasps.right).toBeUndefined();
++
++    // Next resting tick snapshots the new ground pose
++    prybar.position.set(22.9, -1.1, 54.8);
++    prybar.updateMatrixWorld(true);
++    mock.syncDesktopHeldHands();
++
++    // Re-pickup from ground starts a fresh reach phase at the ground position
++    state.elapsedSeconds = 2.0;
++    state.tools.inventory.prybar.location = 'main_hand';
++    mock.syncDesktopHeldHands();
++    expect(prybar.parent).toBe(toolsGroup);
++    expect(prybar.position.x).toBeCloseTo(22.9, 3);
++  });
++
++  it('leaves capture mode, presenting XR, and performer clip completely untouched (including forearm continuation)', () => {
++    const cap = makeMockEngine('capture', false);
++    cap.state.tools.inventory.torch.location = 'other_hand';
++    cap.mock.syncDesktopHeldHands();
++    expect(cap.handsRoot.visible).toBe(false);
++    expect(cap.torch.parent).toBe(cap.toolsGroup);
++    expect(cap.left.forearmExt.visible).toBe(false);
++    expect(cap.right.forearmExt.visible).toBe(false);
++
++    const xr = makeMockEngine('live', true);
++    xr.state.tools.inventory.torch.location = 'other_hand';
++    xr.mock.syncDesktopHeldHands();
++    expect(xr.handsRoot.visible).toBe(false);
++    expect(xr.torch.parent).toBe(xr.toolsGroup);
++    expect(xr.left.forearmExt.visible).toBe(false);
++
++    const perf = makeMockEngine('live', false);
++    (perf.mock as unknown as Record<string, unknown>).performerClip = { name: 'camp-motion' };
++    perf.state.tools.inventory.torch.location = 'other_hand';
++    perf.mock.syncDesktopHeldHands();
++    expect(perf.handsRoot.visible).toBe(false);
++    expect(perf.left.forearmExt.visible).toBe(false);
++  });
++
++  it('enables forearm continuation only during active desktop grasp/carry and hides it on drop', () => {
++    const { mock, state, left, right } = makeMockEngine('live');
++    mock.syncDesktopHeldHands();
++    expect(left.forearmExt.visible).toBe(false);
++    expect(right.forearmExt.visible).toBe(false);
++
++    state.tools.inventory.torch.location = 'other_hand';
++    mock.syncDesktopHeldHands();
++    expect(left.forearmExt.visible).toBe(true);
++
++    state.tools.inventory.torch.location = 'ground';
++    mock.syncDesktopHeldHands();
++    expect(left.forearmExt.visible).toBe(false);
++    expect(right.forearmExt.visible).toBe(false);
++  });
++});
+diff --git a/src/core/engine.ts b/src/core/engine.ts
+index f7a3774e..6ca1a69c 100644
+--- a/src/core/engine.ts
++++ b/src/core/engine.ts
+@@ -477,6 +477,228 @@ export class Engine {
+ 
+   // ---- blockout live / autopilot / reading test --------------------------------------------------------------
+ 
++  private lastRestingToolPoses = new Map<ToolId, { pos: THREE.Vector3; quat: THREE.Quaternion }>();
++
++  private desktopGrasps: Partial<
++    Record<
++      'left' | 'right',
++      {
++        toolId: ToolId;
++        hand: 'left' | 'right';
++        startS: number;
++        reachEndS: number;
++        closeEndS: number;
++        liftEndS: number;
++        restWorldPos: THREE.Vector3;
++        restWorldQuat: THREE.Quaternion;
++        restMountPos: THREE.Vector3;
++        restMountQuat: THREE.Quaternion;
++        shaftFlipPi: boolean;
++        mounted: boolean;
++      }
++    >
++  > = {};
++
++  private computeDesktopGraspHandWorld(
++    handRig: { root: THREE.Object3D; toolMount: THREE.Object3D },
++    restWorldPos: THREE.Vector3,
++    restWorldQuat: THREE.Quaternion,
++    restMountPos: THREE.Vector3,
++    restMountQuat: THREE.Quaternion,
++    shaftFlipPi: boolean,
++  ): { pos: THREE.Vector3; quat: THREE.Quaternion } {
++    handRig.root.updateMatrixWorld(true);
++    const invRoot = handRig.root.matrixWorld.clone().invert();
++    const mountInRoot = new THREE.Matrix4().multiplyMatrices(invRoot, handRig.toolMount.matrixWorld);
++    const mountLocal = new THREE.Matrix4().compose(restMountPos, restMountQuat, new THREE.Vector3(1, 1, 1));
++    const toolInRoot = new THREE.Matrix4().multiplyMatrices(mountInRoot, mountLocal);
++    const invToolInRoot = toolInRoot.clone().invert();
++
++    const targetQuat = restWorldQuat.clone();
++    if (shaftFlipPi) {
++      targetQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
++    }
++    const targetWorld = new THREE.Matrix4().compose(restWorldPos, targetQuat, new THREE.Vector3(1, 1, 1));
++    const handRootWorld = new THREE.Matrix4().multiplyMatrices(targetWorld, invToolInRoot);
++    const pos = new THREE.Vector3();
++    const quat = new THREE.Quaternion();
++    const scale = new THREE.Vector3();
++    handRootWorld.decompose(pos, quat, scale);
++    return { pos, quat };
++  }
++
++  private syncDesktopHeldHands(): void {
++    if (!this.blockout || !this.walkSim) return;
++    if (
++      (this.mode !== 'live' && this.mode !== 'autopilot') ||
++      this.inSession ||
++      this.renderer?.xr?.isPresenting ||
++      this.performerClip ||
++      this.readingTestCamera ||
++      this.customCamera
++    ) {
++      this.setDesktopForearmContinuationVisible(false);
++      return;
++    }
++    const { handsPair, toolMeshes, toolsGroup } = this.blockout;
++    const inv = this.walkSim.state.tools.inventory;
++    const nowS = this.walkSim.state.elapsedSeconds;
++
++    // Record exact resting world poses of tools currently visible in toolsGroup so pickup grasps
++    // target the true resting shaft coordinates (camp_crate, ground, holder) without snapping.
++    for (const id of ALL_TOOL_IDS) {
++      const obj = toolMeshes.get(id);
++      if (!obj) continue;
++      const loc = inv[id].location;
++      if (loc !== 'other_hand' && loc !== 'main_hand' && obj.parent === toolsGroup && obj.visible) {
++        obj.updateMatrixWorld(true);
++        const pos = new THREE.Vector3();
++        const quat = new THREE.Quaternion();
++        const scale = new THREE.Vector3();
++        obj.matrixWorld.decompose(pos, quat, scale);
++        this.lastRestingToolPoses.set(id, { pos, quat });
++      }
++    }
++
++    let leftTool: ToolId | null = null;
++    let rightTool: ToolId | null = null;
++    for (const id of ALL_TOOL_IDS) {
++      if (inv[id].location === 'other_hand') leftTool = id;
++      else if (inv[id].location === 'main_hand') rightTool = id;
++    }
++
++    // Unmount any tool that is no longer held so dropped/parked tools return to world coordinates cleanly.
++    for (const id of ALL_TOOL_IDS) {
++      const obj = toolMeshes.get(id);
++      if (!obj) continue;
++      if (obj.parent === handsPair.left.toolMount && id !== leftTool) {
++        toolsGroup.add(obj);
++        obj.rotation.set(0, 0, 0);
++      } else if (obj.parent === handsPair.right.toolMount && id !== rightTool) {
++        toolsGroup.add(obj);
++        obj.rotation.set(0, 0, 0);
++      }
++    }
++    if (this.desktopGrasps.left && this.desktopGrasps.left.toolId !== leftTool) {
++      delete this.desktopGrasps.left;
++    }
++    if (this.desktopGrasps.right && this.desktopGrasps.right.toolId !== rightTool) {
++      delete this.desktopGrasps.right;
++    }
++
++    if (!leftTool && !rightTool) {
++      this.mountedToolsInHands = false;
++      this.desktopGrasps = {};
++      this.setDesktopForearmContinuationVisible(false);
++      handsPair.left.setGrip('relaxed');
++      handsPair.right.setGrip('relaxed');
++      handsPair.root.visible = false;
++      this.carriedTorchActive = false;
++      return;
++    }
++
++    const gripFor = (id: ToolId | null): 'relaxed' | 'torch' | 'prybar' | 'disc' | 'brush' | 'key' | 'mask' =>
++      id === 'torch' || id === 'prybar' || id === 'disc' || id === 'brush' || id === 'key' || id === 'mask'
++        ? id
++        : 'relaxed';
++
++    handsPair.left.root.visible = leftTool !== null;
++    handsPair.right.root.visible = rightTool !== null;
++    handsPair.left.root.getObjectByName('explorer_wrist_sleeve_pivot_left')?.rotation.set(0, 0, 0);
++    handsPair.right.root.getObjectByName('explorer_wrist_sleeve_pivot_right')?.rotation.set(0, 0, 0);
++
++    const mountDesktopTool = (toolId: ToolId, hand: 'left' | 'right') => {
++      const obj = toolMeshes.get(toolId);
++      if (!obj) return;
++      const handRig = hand === 'left' ? handsPair.left : handsPair.right;
++      const mount = handRig.toolMount;
++      const restPos = toolId === 'torch' ? new THREE.Vector3(0, -0.02, 0) : new THREE.Vector3(0, 0, 0);
++      const restQuat = new THREE.Quaternion().setFromEuler(
++        toolId === 'torch'
++          ? new THREE.Euler(-0.2, 0.0, 0.08, 'XYZ')
++          : toolId === 'prybar'
++            ? new THREE.Euler(-0.24, -0.35, -0.1, 'XYZ')
++            : new THREE.Euler(0, 0, 0, 'XYZ'),
++      );
++
++      let grasp = this.desktopGrasps[hand];
++      if (obj.parent !== mount && (!grasp || grasp.toolId !== toolId)) {
++        const resting = this.lastRestingToolPoses.get(toolId);
++        if (resting) {
++          handRig.setGrip(gripFor(toolId));
++          const shoulder = this.camera.position.clone().add(new THREE.Vector3(0, -0.22, 0));
++          const c0 = this.computeDesktopGraspHandWorld(handRig, resting.pos, resting.quat, restPos, restQuat, false);
++          const c1 = this.computeDesktopGraspHandWorld(handRig, resting.pos, resting.quat, restPos, restQuat, true);
++          const cuff0 = new THREE.Vector3(0, 0, 0.24).applyQuaternion(c0.quat).add(c0.pos);
++          const cuff1 = new THREE.Vector3(0, 0, 0.24).applyQuaternion(c1.quat).add(c1.pos);
++          const shaftFlipPi = cuff1.distanceToSquared(shoulder) < cuff0.distanceToSquared(shoulder);
++
++          grasp = {
++            toolId,
++            hand,
++            startS: nowS,
++            reachEndS: nowS + 0.24,
++            closeEndS: nowS + 0.38,
++            liftEndS: nowS + 0.72,
++            restWorldPos: resting.pos.clone(),
++            restWorldQuat: resting.quat.clone(),
++            restMountPos: restPos.clone(),
++            restMountQuat: restQuat.clone(),
++            shaftFlipPi,
++            mounted: false,
++          };
++          this.desktopGrasps[hand] = grasp;
++        }
++      }
++
++      if (grasp && grasp.toolId === toolId) {
++        if (nowS < grasp.reachEndS) {
++          handRig.setGrip('relaxed');
++          if (obj.parent !== toolsGroup) toolsGroup.add(obj);
++          obj.position.copy(grasp.restWorldPos);
++          obj.quaternion.copy(grasp.restWorldQuat);
++          obj.visible = true;
++          return;
++        }
++        if (nowS < grasp.closeEndS) {
++          handRig.setGrip(gripFor(toolId));
++          if (obj.parent !== toolsGroup) toolsGroup.add(obj);
++          obj.position.copy(grasp.restWorldPos);
++          obj.quaternion.copy(grasp.restWorldQuat);
++          obj.visible = true;
++          return;
++        }
++        handRig.setGrip(gripFor(toolId));
++        if (obj.parent !== mount) mount.add(obj);
++        obj.position.copy(restPos);
++        obj.quaternion.copy(restQuat);
++        obj.visible = true;
++        grasp.mounted = true;
++        if (nowS >= grasp.liftEndS) {
++          delete this.desktopGrasps[hand];
++        }
++        return;
++      }
++
++      handRig.setGrip(gripFor(toolId));
++      if (obj.parent !== mount) mount.add(obj);
++      obj.position.copy(restPos);
++      obj.quaternion.copy(restQuat);
++      obj.visible = true;
++    };
++
++    if (leftTool) mountDesktopTool(leftTool, 'left');
++    else handsPair.left.setGrip('relaxed');
++    if (rightTool) mountDesktopTool(rightTool, 'right');
++    else handsPair.right.setGrip('relaxed');
++
++    this.mountedToolsInHands = true;
++    this.setDesktopForearmContinuationVisible(true);
++    this.carriedTorchActive = inv.torch.lit && (leftTool === 'torch' || rightTool === 'torch');
++    this.applyHandsMotionPose(nowS);
++    handsPair.root.visible = true;
++  }
++
+   private syncBlockoutVisuals(mechanisms?: MechanismState): void {
+     if (!this.blockout || !this.walkSim) return;
+     const s = this.walkSim.state;
+@@ -485,6 +707,7 @@ export class Engine {
+       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
+     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
+     this.blockout.syncTools(s.tools);
++    this.syncDesktopHeldHands();
+     if (!this.readingTestView) {
+       const outside = s.walker.z > 0;
+       const bg = this.scene.background;
+@@ -1147,7 +1370,17 @@ export class Engine {
+     this.applyHandsMotionPose(this.handsMotionPhaseS);
+   }
+ 
++  private setDesktopForearmContinuationVisible(visible: boolean): void {
++    const pair = this.blockout?.handsPair;
++    if (!pair) return;
++    const leftExt = pair.left.root.getObjectByName('explorer_forearm_continuation_left');
++    if (leftExt) leftExt.visible = visible;
++    const rightExt = pair.right.root.getObjectByName('explorer_forearm_continuation_right');
++    if (rightExt) rightExt.visible = visible;
++  }
++
+   private unmountToolsFromHands(): void {
++    this.setDesktopForearmContinuationVisible(false);
+     if (!this.blockout) return;
+     const { handsPair, torchAsset, toolMeshes, toolsGroup } = this.blockout;
+     if (this.mountedToolsInHands) {
+@@ -1248,6 +1481,76 @@ export class Engine {
+       handsRoot.position.copy(this.camera.position);
+       handsRoot.quaternion.copy(this.camera.quaternion);
+       handsRoot.updateMatrixWorld(true);
++
++      if (this.walkSim && !this.performerClip && !this.inSession) {
++        const nowS = this.walkSim.state.elapsedSeconds;
++        handsRoot.updateMatrixWorld(true);
++        const invHandsRoot = handsRoot.matrixWorld.clone().invert();
++        const shoulder = this.camera.position.clone().add(new THREE.Vector3(0, -0.22, 0));
++
++        for (const side of ['left', 'right'] as const) {
++          const grasp = this.desktopGrasps[side];
++          if (!grasp) continue;
++          const handRig = side === 'left' ? this.blockout.handsPair.left : this.blockout.handsPair.right;
++          if (nowS < grasp.startS || nowS >= grasp.liftEndS) {
++            delete this.desktopGrasps[side];
++            continue;
++          }
++
++          // Snapshot the normal camera-relative carry world pose before applying grasp placement.
++          handRig.root.updateMatrixWorld(true);
++          const carryWorldPos = new THREE.Vector3();
++          const carryWorldQuat = new THREE.Quaternion();
++          const carryWorldScale = new THREE.Vector3();
++          handRig.root.matrixWorld.decompose(carryWorldPos, carryWorldQuat, carryWorldScale);
++
++          const graspPose = this.computeDesktopGraspHandWorld(
++            handRig,
++            grasp.restWorldPos,
++            grasp.restWorldQuat,
++            grasp.restMountPos,
++            grasp.restMountQuat,
++            grasp.shaftFlipPi,
++          );
++
++          const targetWorldPos = new THREE.Vector3();
++          const targetWorldQuat = new THREE.Quaternion();
++
++          if (nowS < grasp.reachEndS) {
++            // Phase 1 (reach): open hand descends/approaches from shoulder side directly to the resting shaft.
++            const u = Math.max(0, Math.min(1, (nowS - grasp.startS) / (grasp.reachEndS - grasp.startS)));
++            const alpha = u * u * (3 - 2 * u);
++            const towardShoulder = shoulder.clone().sub(graspPose.pos);
++            if (towardShoulder.lengthSq() > 1e-6) towardShoulder.normalize();
++            const approachPos = graspPose.pos
++              .clone()
++              .addScaledVector(towardShoulder, 0.16)
++              .add(new THREE.Vector3(0, 0.11, 0));
++            targetWorldPos.lerpVectors(approachPos, graspPose.pos, alpha);
++            targetWorldQuat.copy(graspPose.quat);
++          } else if (nowS < grasp.closeEndS) {
++            // Phase 2 (close): hand holds at exact shaft contact while fingers close around the shaft.
++            targetWorldPos.copy(graspPose.pos);
++            targetWorldQuat.copy(graspPose.quat);
++          } else {
++            // Phase 3 (lift): hand + locked tool lift smoothly from resting shaft into camera-relative carry.
++            const u = Math.max(0, Math.min(1, (nowS - grasp.closeEndS) / (grasp.liftEndS - grasp.closeEndS)));
++            const alpha = u * u * (3 - 2 * u);
++            targetWorldPos.lerpVectors(graspPose.pos, carryWorldPos, alpha);
++            targetWorldQuat.slerpQuaternions(graspPose.quat, carryWorldQuat, alpha);
++          }
++
++          const targetWorldMat = new THREE.Matrix4().compose(targetWorldPos, targetWorldQuat, new THREE.Vector3(1, 1, 1));
++          const localMat = new THREE.Matrix4().multiplyMatrices(invHandsRoot, targetWorldMat);
++          const lp = new THREE.Vector3();
++          const lq = new THREE.Quaternion();
++          const ls = new THREE.Vector3();
++          localMat.decompose(lp, lq, ls);
++          handRig.root.position.copy(lp);
++          handRig.root.quaternion.copy(lq);
++          handRig.root.updateMatrixWorld(true);
++        }
++      }
+     }
+   }
+ 
+diff --git a/src/hands/loader.ts b/src/hands/loader.ts
+index 1b210278..1622b9fd 100644
+--- a/src/hands/loader.ts
++++ b/src/hands/loader.ts
+@@ -227,6 +227,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
+   const restQuats = new Map<string, THREE.Quaternion>();
+ 
+   const handStandIn = isPartStandIn('hands.walker-hands');
++  let cuffCanvasMesh: THREE.Mesh | null = null;
+   group.traverse((obj) => {
+     obj.userData = {
+       ...obj.userData,
+@@ -242,6 +243,9 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
+       restQuats.set(obj.name, obj.quaternion.clone());
+     }
+     if (obj instanceof THREE.Mesh) {
++      if (obj.name.includes('cuff_canvas')) {
++        cuffCanvasMesh = obj;
++      }
+       if (obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather')) {
+         // Both sleeve and wrist hem cuff use the same worn khaki/dull-olive canvas cloth (R18 item 2)
+         obj.material = pbr.canvasCuffMaterial;
+@@ -258,6 +262,252 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
+     }
+   });
+ 
++  // Extract the exact topological rear boundary loop of explorer_cuff_canvas_${side} (edges shared by 1 triangle)
++  // ordered CCW in XY around its centroid so the sleeve continuation follows every sculpted fold with outward normals.
++  const extractRearCuffLoop = (mesh: THREE.Mesh | null): Array<[number, number, number]> | null => {
++    if (!mesh) return null;
++    const posAttr = mesh.geometry.getAttribute('position');
++    const idxAttr = mesh.geometry.getIndex();
++    if (!posAttr || !idxAttr) return null;
++
++    const keyToCanon = new Map<string, number>();
++    const canonPos: Array<[number, number, number]> = [];
++    const vertToCanon = new Int32Array(posAttr.count);
++    for (let i = 0; i < posAttr.count; i++) {
++      const x = posAttr.getX(i);
++      const y = posAttr.getY(i);
++      const z = posAttr.getZ(i);
++      const key = `${Math.round(x * 1e5)},${Math.round(y * 1e5)},${Math.round(z * 1e5)}`;
++      let c = keyToCanon.get(key);
++      if (c === undefined) {
++        c = canonPos.length;
++        keyToCanon.set(key, c);
++        canonPos.push([x, y, z]);
++      }
++      vertToCanon[i] = c;
++    }
++
++    const edgeCount = new Map<string, number>();
++    const edgeVerts = new Map<string, [number, number]>();
++    for (let t = 0; t < idxAttr.count; t += 3) {
++      const tri = [
++        vertToCanon[idxAttr.getX(t)],
++        vertToCanon[idxAttr.getX(t + 1)],
++        vertToCanon[idxAttr.getX(t + 2)],
++      ];
++      for (let e = 0; e < 3; e++) {
++        const a = tri[e];
++        const b = tri[(e + 1) % 3];
++        if (a === b) continue;
++        const k = a < b ? `${a}_${b}` : `${b}_${a}`;
++        edgeCount.set(k, (edgeCount.get(k) ?? 0) + 1);
++        edgeVerts.set(k, [a, b]);
++      }
++    }
++
++    const adj = new Map<number, number[]>();
++    for (const [k, count] of edgeCount.entries()) {
++      if (count !== 1) continue;
++      const [a, b] = edgeVerts.get(k)!;
++      if (!adj.has(a)) adj.set(a, []);
++      if (!adj.has(b)) adj.set(b, []);
++      adj.get(a)!.push(b);
++      adj.get(b)!.push(a);
++    }
++
++    const visited = new Set<number>();
++    const loops: number[][] = [];
++    for (const start of adj.keys()) {
++      if (visited.has(start)) continue;
++      const loop = [start];
++      visited.add(start);
++      let prev = -1;
++      let curr = start;
++      while (true) {
++        const nexts = adj.get(curr) ?? [];
++        const nxt = nexts.find((n) => n !== prev && !visited.has(n));
++        if (nxt === undefined) break;
++        loop.push(nxt);
++        visited.add(nxt);
++        prev = curr;
++        curr = nxt;
++      }
++      if (loop.length >= 8) loops.push(loop);
++    }
++    if (loops.length === 0) return null;
++
++    // Select the rear-most boundary loop (highest mean Z, z ~ 0.220 m)
++    loops.sort((a, b) => {
++      const za = a.reduce((s, c) => s + canonPos[c][2], 0) / a.length;
++      const zb = b.reduce((s, c) => s + canonPos[c][2], 0) / b.length;
++      return zb - za;
++    });
++    const pts = loops[0].map((c) => canonPos[c]);
++
++    // Ensure CCW ordering in XY around loop centroid so outward tube normals point strictly outward
++    let signedArea = 0;
++    for (let i = 0; i < pts.length; i++) {
++      const p0 = pts[i];
++      const p1 = pts[(i + 1) % pts.length];
++      signedArea += p0[0] * p1[1] - p1[0] * p0[1];
++    }
++    if (signedArea < 0) pts.reverse();
++    return pts;
++  };
++
++  // Desktop-only forearm sleeve continuation (hidden by default so capture, XR, and performer remain untouched).
++  // Lofts with outward-facing normals directly from the exact 64-vertex folded rear boundary loop of
++  // explorer_cuff_canvas_${side} and binds to lowerarm_${suffix} so skeletal motion matches identically.
++  const buildForearmContinuation = (): THREE.Mesh => {
++    const rimLoop = extractRearCuffLoop(cuffCanvasMesh);
++    const segU = rimLoop ? rimLoop.length : 32;
++    const segV = 18;
++    const zEnd = 0.96;
++
++    let rimCx = -sgn * 0.0156;
++    let rimCy = -0.0072;
++    let rimCz = 0.22;
++    if (rimLoop) {
++      rimCx = rimLoop.reduce((s, p) => s + p[0], 0) / rimLoop.length;
++      rimCy = rimLoop.reduce((s, p) => s + p[1], 0) / rimLoop.length;
++      rimCz = rimLoop.reduce((s, p) => s + p[2], 0) / rimLoop.length;
++    }
++
++    // Ring profile: iv=0 tucks 8mm inside the sculpted cuff rim (z=rimCz-0.008) to prevent any grazing seam,
++    // iv=1 matches the exact folded open boundary at z=rimCz, iv=2..segV blend smoothly along the forearm to zEnd.
++    const zLevels: number[] = [rimCz - 0.008, rimCz];
++    for (let k = 1; k <= segV - 1; k++) {
++      const t = k / (segV - 1);
++      zLevels.push(rimCz + (zEnd - rimCz) * t);
++    }
++
++    const positions: number[] = [];
++    const uvs: number[] = [];
++    const indices: number[] = [];
++
++    for (let iv = 0; iv <= segV; iv++) {
++      const z = zLevels[iv];
++      const v = Math.max(0, (z - rimCz) / (zEnd - rimCz));
++      const blend = Math.min(1, v / 0.22);
++      const smoothBlend = blend * blend * (3 - 2 * blend);
++      const cx = rimCx - sgn * (0.032 * v);
++      const cy = rimCy - 0.022 * v;
++      const targetR = 0.052 + (0.072 - 0.052) * v;
++
++      for (let iu = 0; iu <= segU; iu++) {
++        const u = iu / segU;
++        let px: number;
++        let py: number;
++        let pz = z;
++
++        if (rimLoop) {
++          const rp = rimLoop[iu % segU];
++          const dx = rp[0] - rimCx;
++          const dy = rp[1] - rimCy;
++          const theta = Math.atan2(dy, dx);
++          const fold =
++            0.0022 * Math.sin(theta * 5 + v * 2.4 + (side === 'left' ? 0.4 : 2.1)) +
++            0.0012 * Math.cos(theta * 3 - v * 3.8);
++          const tubeX = cx + Math.cos(theta) * (targetR + fold * smoothBlend);
++          const tubeY = cy + Math.sin(theta) * (targetR + fold * smoothBlend) * 0.97;
++
++          if (iv === 0) {
++            // Tucked 1.5% inside the sculpted cuff rim at z = rp[2] - 0.008 so it never pokes through outside
++            px = rimCx + dx * 0.985;
++            py = rimCy + dy * 0.985;
++            pz = rp[2] - 0.008;
++          } else {
++            // Seamlessly match the exact sculpted folded rim at iv=1 (smoothBlend=0) and loft into the forearm sleeve
++            const rimX = rimCx + dx * 0.996;
++            const rimY = rimCy + dy * 0.996;
++            px = rimX + (tubeX - rimX) * smoothBlend;
++            py = rimY + (tubeY - rimY) * smoothBlend;
++            pz = rp[2] + (z - rp[2]) * Math.min(1, v / 0.05 + (iv === 1 ? 0 : 1));
++          }
++        } else {
++          const theta = u * Math.PI * 2;
++          const fold =
++            0.0022 * Math.sin(theta * 5 + v * 2.4 + (side === 'left' ? 0.4 : 2.1)) +
++            0.0012 * Math.cos(theta * 3 - v * 3.8);
++          const r = targetR + fold * smoothBlend;
++          px = cx + Math.cos(theta) * r;
++          py = cy + Math.sin(theta) * r * 0.97;
++        }
++
++        positions.push(px, py, pz);
++        // Stay inside v=[0.34..0.92] of canvasCuffMaterial so the cuff-hem band (v<0.26) never repeats as stripes
++        uvs.push(u * 1.5, 0.34 + 0.58 * v);
++      }
++    }
++
++    const rowStride = segU + 1;
++    for (let iv = 0; iv < segV; iv++) {
++      for (let iu = 0; iu < segU; iu++) {
++        const a = iv * rowStride + iu;
++        const b = a + 1;
++        const c = a + rowStride;
++        const d = c + 1;
++        // Outward-facing CCW winding: (b - a) x (c - a) = (+theta) x (+z) = +radial outward
++        indices.push(a, b, c, b, d, c);
++      }
++    }
++
++    // Closed outward-facing rear cap at z = zEnd so no hollow tube interior is ever visible
++    const capCenterIdx = positions.length / 3;
++    positions.push(rimCx - sgn * 0.032, rimCy - 0.022, zEnd);
++    uvs.push(0.5, 0.92);
++    const lastRowStart = segV * rowStride;
++    for (let iu = 0; iu < segU; iu++) {
++      indices.push(lastRowStart + iu, lastRowStart + iu + 1, capCenterIdx);
++    }
++
++    const geo = new THREE.BufferGeometry();
++    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
++    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
++    geo.setAttribute('uv1', new THREE.Float32BufferAttribute(uvs, 2));
++    geo.setIndex(indices);
++    geo.computeVertexNormals();
++
++    let mesh: THREE.Mesh;
++    const skinnedCuff = cuffCanvasMesh as THREE.SkinnedMesh | null;
++    if (skinnedCuff && skinnedCuff.isSkinnedMesh && skinnedCuff.skeleton) {
++      const lowerBoneName = `lowerarm_${suffix}`;
++      let lowerJointIdx = skinnedCuff.skeleton.bones.findIndex((b) => b.name === lowerBoneName);
++      if (lowerJointIdx < 0) lowerJointIdx = 0;
++      const vertCount = positions.length / 3;
++      const skinIndices = new Uint16Array(vertCount * 4);
++      const skinWeights = new Float32Array(vertCount * 4);
++      for (let i = 0; i < vertCount; i++) {
++        skinIndices[i * 4] = lowerJointIdx;
++        skinWeights[i * 4] = 1;
++      }
++      geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndices, 4));
++      geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeights, 4));
++      const skinned = new THREE.SkinnedMesh(geo, pbr.canvasCuffMaterial);
++      skinned.bind(skinnedCuff.skeleton, skinnedCuff.bindMatrix);
++      mesh = skinned;
++    } else {
++      mesh = new THREE.Mesh(geo, pbr.canvasCuffMaterial);
++    }
++
++    mesh.name = `explorer_forearm_continuation_${side}`;
++    mesh.visible = false;
++    mesh.castShadow = true;
++    mesh.receiveShadow = true;
++    mesh.frustumCulled = false;
++    mesh.userData = {
++      unit: 'hands',
++      partId: 'hands.walker-hands',
++      side,
++      isStandIn: handStandIn,
++      standin: handStandIn,
++      desktopOnlyForearmContinuation: true,
++    };
++    return mesh;
++  };
++  const forearmContinuation = buildForearmContinuation();
++  ((cuffCanvasMesh as THREE.Object3D | null)?.parent ?? gltf.scene).add(forearmContinuation);
++
+   const tmpEuler = new THREE.Euler();
+   const tmpVec = new THREE.Vector3();
+   const tmpQuat = new THREE.Quaternion();
