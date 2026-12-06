@@ -295,7 +295,9 @@ export const KEYROOM_LOOK = {
   /** Bronze behind the left wall's face (the gears in their recess) keeps this share of the fires' light. */
   // look round 11 (the lead: bright gears in a lit recess; S07: dark gears deep in a dark niche): 0.8 before
   // look round 12 (S07: two big bronze gears seen in the recess; ours' green L 16.4 against 32.2)
-  bronzeRecessShare: 0.9,
+  // look round 17, the lead's note of 8:21 PM (larger and nearer, under a stronger far fire, the wheels drew gold: L 53
+  // against S07's 32): 0.9 before
+  bronzeRecessShare: 0.6,
   /**
    * The room's motes and hanging dust are drawn for a walker in or at the room: they fade between these two
    * distances from the eye (m), so none shows as a speck through the doorway from the bridge (the lead's note).

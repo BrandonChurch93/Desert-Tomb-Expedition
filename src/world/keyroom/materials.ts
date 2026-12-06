@@ -34,6 +34,7 @@ export interface KeyroomMaterials {
   readonly fixedCeiling: THREE.MeshStandardMaterial;
   readonly dropDoor: THREE.MeshStandardMaterial;
   readonly entryGilt: THREE.MeshStandardMaterial;
+  readonly entryGiltRelief: THREE.MeshStandardMaterial;
   readonly verdigrisBronze: THREE.MeshStandardMaterial;
   readonly keyBronze: THREE.MeshStandardMaterial;
   readonly forgedIron: THREE.MeshStandardMaterial;
@@ -176,6 +177,11 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
   });
+
+  // look round 17: the entry slab's relief toward the bridge: the same gilt, its recesses darker by vertex shade
+  const entryGiltRelief = entryGilt.clone();
+  entryGiltRelief.name = 'keyroom_entry_gilt_relief';
+  entryGiltRelief.vertexColors = true;
 
   const blackGrease = new THREE.MeshStandardMaterial({
     name: 'keyroom_black_grease',
@@ -388,6 +394,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     fixedCeiling,
     dropDoor,
     entryGilt,
+    entryGiltRelief,
     verdigrisBronze,
     keyBronze,
     forgedIron,
@@ -411,6 +418,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     fixedCeiling,
     dropDoor,
     entryGilt,
+    entryGiltRelief,
     verdigrisBronze,
     keyBronze,
     forgedIron,

@@ -128,7 +128,9 @@ export const KEYROOM_FORMS = {
    * standing 0.26 m out of the left wall (x -2.6), longer than the recess's opening (z -69.5 to -68.5): z -69.95 to -67.85.
    */
   // look round 14 (the lead: a heavy sill): 0.36 m deep (0.24 before), its top where it was
-  shelf: { center: [-2.71, -2.86, -68.775] as readonly [number, number, number], size: [0.74, 0.36, 2.35] as readonly [number, number, number] },
+  // look round 17, the lead's note of 8:21 PM (the niche partly hidden by its long sill): 2.1 m long again, its near end
+  // at z -67.85 (2.35 m and -67.6 before); its top, depth and stand out of the wall as they were
+  shelf: { center: [-2.71, -2.86, -68.9] as readonly [number, number, number], size: [0.74, 0.36, 2.1] as readonly [number, number, number] },
   /**
    * Look round 13 (the lead: S07 shows a deep recess framed by stone posts and a heavy sill; ours showed no recess):
    * two hewn posts beside the opening and a lintel over it, standing on the shelf and before the wall by `proudM`.
@@ -168,6 +170,31 @@ export const KEYROOM_FORMS = {
   // (the corridors kit, public/assets/corridors/corridors_hero.glb, lines this doorway in stone 0.05 m inside the
   // opening at the sides and 0.115 m below its top, and shows a 0.05 m lip at the wall's face: read from the file by
   // code. The gilding stands just inside that lining and over that lip: `kitSideM`, `kitTopM`, `lipProudM`.)
+  /**
+   * The relief on the entry slab's face toward the bridge (look round 17, after S06's far doorway): a gold edge, a
+   * lintel field with the sun disc and its rays over a cornice, two plain leaves in a darker recess. Metres.
+   */
+  entryRelief: {
+    edgeM: 0.06,
+    edgeProudM: 0.026,
+    lintelM: 0.5,
+    fieldProudM: 0.007,
+    corniceM: 0.06,
+    corniceProudM: 0.022,
+    discR: 0.125,
+    discProudM: 0.024,
+    rays: 16,
+    rayLongM: 0.1,
+    rayShortM: 0.07,
+    rayHalfW: 0.026,
+    rayProudM: 0.018,
+    recessTopM: 0.075,
+    recessLineM: 0.04,
+    leafProudM: 0.014,
+    /** the vertex shade: the recess's ground draws at this share, full gold from shadeDepthM proud of it */
+    recessShade: 0.3,
+    shadeDepthM: 0.014,
+  },
   entryGilt: { passageM: 0.7, plateM: 0.014, proudM: 0.014, railM: 0.075, seamM: 0.016, panels: 3, kitSideM: 0.052, kitTopM: 0.125, lipProudM: 0.004 },
   /** Web threads: radius (m). */
   threadRadiusM: 0.0016,
