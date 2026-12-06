@@ -1,0 +1,7089 @@
+{
+  "tag": "r10-patch",
+  "resolution": "1280x720",
+  "tier": "rough",
+  "tickHz": 60,
+  "offlineNote": "Frames captured offline are not real-time performance.",
+  "inward": {
+    "trip": "inward",
+    "fps": 12,
+    "tickStep": 5,
+    "frameCount": 140,
+    "durationSimS": 11.5833,
+    "startFrame": {
+      "frameIndex": 0,
+      "file": "frame_0000.png",
+      "tick": 13125,
+      "simTimeS": 218.75,
+      "wallCaptureMs": 21049.3,
+      "pos": [
+        0.359,
+        -3.5,
+        -48.0595
+      ],
+      "eyeY": -1.85,
+      "yaw": 0.104,
+      "pitch": -0.1,
+      "areaId": "4a",
+      "doorOpenProgress": 0,
+      "escapeActive": false,
+      "torchLocation": "other_hand",
+      "drawCalls": 596,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "pillars"
+        ],
+        "visible": [
+          "front",
+          "ramp",
+          "pillars",
+          "treasury",
+          "bridge"
+        ]
+      },
+      "bytes": 885800,
+      "sha256": "d0ed02b1fdec500cd51c974e35dcaa3f237f07f0bd830baf15942215a09e18e9"
+    },
+    "thresholdFrame": {
+      "frameIndex": 82,
+      "file": "frame_0082.png",
+      "tick": 13535,
+      "simTimeS": 225.5833,
+      "wallCaptureMs": 1843.7,
+      "pos": [
+        0,
+        -3.5,
+        -52.995
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "pitch": -0.1,
+      "areaId": "4",
+      "doorOpenProgress": 1,
+      "escapeActive": false,
+      "torchLocation": "other_hand",
+      "drawCalls": 213,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "pillars"
+        ],
+        "visible": [
+          "front",
+          "ramp",
+          "pillars",
+          "treasury",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "bytes": 830540,
+      "sha256": "4cae9ce2953143692f5b3d836ed2d782f7182db96e7ca2418af8292ca967723d"
+    },
+    "endFrame": {
+      "frameIndex": 139,
+      "file": "frame_0139.png",
+      "tick": 13820,
+      "simTimeS": 230.3333,
+      "wallCaptureMs": 942.9,
+      "pos": [
+        -1.75,
+        -3.5,
+        -55.2
+      ],
+      "eyeY": -1.85,
+      "yaw": 1.457,
+      "pitch": -0.1,
+      "areaId": "5",
+      "doorOpenProgress": 1,
+      "escapeActive": false,
+      "torchLocation": "other_hand",
+      "drawCalls": 63,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "bridge"
+        ],
+        "visible": [
+          "ramp",
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "bytes": 871883,
+      "sha256": "e2a64699b65a6ecd934d14b7b9f76f9f92e3871aacbddbc5fa10073b5c1c586a"
+    },
+    "keyStills": {
+      "start": {
+        "file": "r10-patch-inward-start.png",
+        "frameIndex": 0,
+        "tick": 13125,
+        "simTimeS": 218.75,
+        "pos": [
+          0.359,
+          -3.5,
+          -48.0595
+        ],
+        "sha256": "d0ed02b1fdec500cd51c974e35dcaa3f237f07f0bd830baf15942215a09e18e9"
+      },
+      "before": {
+        "file": "r10-patch-inward-before.png",
+        "frameIndex": 72,
+        "tick": 13485,
+        "simTimeS": 224.75,
+        "pos": [
+          0,
+          -3.5,
+          -51.9117
+        ],
+        "sha256": "3773058cf58fde92ac52b97faede9f1340d78bfcc65ffc27acba53743aba8b3f"
+      },
+      "threshold": {
+        "file": "r10-patch-inward-threshold.png",
+        "frameIndex": 82,
+        "tick": 13535,
+        "simTimeS": 225.5833,
+        "pos": [
+          0,
+          -3.5,
+          -52.995
+        ],
+        "sha256": "4cae9ce2953143692f5b3d836ed2d782f7182db96e7ca2418af8292ca967723d"
+      },
+      "after": {
+        "file": "r10-patch-inward-after.png",
+        "frameIndex": 92,
+        "tick": 13585,
+        "simTimeS": 226.4167,
+        "pos": [
+          0,
+          -3.5,
+          -54.0617
+        ],
+        "sha256": "4a06d99b1b32dec1a43b7a513936e9222597eb60ec9a3fed1e877e0731b4fe01"
+      },
+      "end": {
+        "file": "r10-patch-inward-end.png",
+        "frameIndex": 139,
+        "tick": 13820,
+        "simTimeS": 230.3333,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "sha256": "e2a64699b65a6ecd934d14b7b9f76f9f92e3871aacbddbc5fa10073b5c1c586a"
+      }
+    },
+    "mp4": "r10-patch-inward.mp4",
+    "mp4Bytes": 4194753,
+    "mp4Sha256": "782ff34384225e14a50140498343c058c15cc4c7988bb73d342a9e1e0d31050d",
+    "frames": [
+      {
+        "frameIndex": 0,
+        "file": "frame_0000.png",
+        "tick": 13125,
+        "simTimeS": 218.75,
+        "wallCaptureMs": 21049.3,
+        "pos": [
+          0.359,
+          -3.5,
+          -48.0595
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 596,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 885800,
+        "sha256": "d0ed02b1fdec500cd51c974e35dcaa3f237f07f0bd830baf15942215a09e18e9"
+      },
+      {
+        "frameIndex": 1,
+        "file": "frame_0001.png",
+        "tick": 13130,
+        "simTimeS": 218.8333,
+        "wallCaptureMs": 2075.8,
+        "pos": [
+          0.3477,
+          -3.5,
+          -48.1673
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 83,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 875363,
+        "sha256": "2d05ae619f4c047ecbbfd72460097e0eaa419eb91ad2543414e9c54a2a4bdf4d"
+      },
+      {
+        "frameIndex": 2,
+        "file": "frame_0002.png",
+        "tick": 13135,
+        "simTimeS": 218.9167,
+        "wallCaptureMs": 1772.6,
+        "pos": [
+          0.3365,
+          -3.5,
+          -48.275
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 83,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 874010,
+        "sha256": "f1db44fc5c5b0fdaad6f114ccebf5b838b4b2aa5898695493c0eef35e76e16ce"
+      },
+      {
+        "frameIndex": 3,
+        "file": "frame_0003.png",
+        "tick": 13140,
+        "simTimeS": 219,
+        "wallCaptureMs": 1822.2,
+        "pos": [
+          0.3252,
+          -3.5,
+          -48.3827
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 83,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 860434,
+        "sha256": "f5d4e49e2155f308861b8754a58ed11cda19338fad53a2b618d34b0f64ec1d48"
+      },
+      {
+        "frameIndex": 4,
+        "file": "frame_0004.png",
+        "tick": 13145,
+        "simTimeS": 219.0833,
+        "wallCaptureMs": 1891.6,
+        "pos": [
+          0.314,
+          -3.5,
+          -48.4905
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 83,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 850148,
+        "sha256": "1b024c86d0cab5edfb1265bb0687fcbfbfef5e4faafaf2c76030611c4b66a0a5"
+      },
+      {
+        "frameIndex": 5,
+        "file": "frame_0005.png",
+        "tick": 13150,
+        "simTimeS": 219.1667,
+        "wallCaptureMs": 1813.1,
+        "pos": [
+          0.3028,
+          -3.5,
+          -48.5982
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 81,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 847766,
+        "sha256": "eb4129a7e75e919744104a0810d5d5d6d94783a890c0ec1129465afac3cd6b65"
+      },
+      {
+        "frameIndex": 6,
+        "file": "frame_0006.png",
+        "tick": 13155,
+        "simTimeS": 219.25,
+        "wallCaptureMs": 1801.7,
+        "pos": [
+          0.2915,
+          -3.5,
+          -48.706
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 81,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 832964,
+        "sha256": "c5263d4bdda7dd687f142c196a5e0fcdd82b132ab2fa2c3803ad4a08fe708643"
+      },
+      {
+        "frameIndex": 7,
+        "file": "frame_0007.png",
+        "tick": 13160,
+        "simTimeS": 219.3333,
+        "wallCaptureMs": 1875.1,
+        "pos": [
+          0.2803,
+          -3.5,
+          -48.8137
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 81,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 832105,
+        "sha256": "89f3d30c72e6436e48e8c569b88a47008564379838130ca373060444f5f1721e"
+      },
+      {
+        "frameIndex": 8,
+        "file": "frame_0008.png",
+        "tick": 13165,
+        "simTimeS": 219.4167,
+        "wallCaptureMs": 1908.8,
+        "pos": [
+          0.269,
+          -3.5,
+          -48.9215
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 81,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 825419,
+        "sha256": "d021a3c3feaa318db0f6bc8b8776410a52ba826e087df29e98fda01363c7fb8c"
+      },
+      {
+        "frameIndex": 9,
+        "file": "frame_0009.png",
+        "tick": 13170,
+        "simTimeS": 219.5,
+        "wallCaptureMs": 1865,
+        "pos": [
+          0.2578,
+          -3.5,
+          -49.0292
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 81,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 814749,
+        "sha256": "15d876658ee6d3128fea8c54fe9a2be3c4d3491274a6b89c21d084bc2aef650a"
+      },
+      {
+        "frameIndex": 10,
+        "file": "frame_0010.png",
+        "tick": 13175,
+        "simTimeS": 219.5833,
+        "wallCaptureMs": 1950.2,
+        "pos": [
+          0.2466,
+          -3.5,
+          -49.137
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 81,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 818826,
+        "sha256": "3c27628d380ae6e90512861424b162fb18a97ab7de78c5a9593e54eb9db68889"
+      },
+      {
+        "frameIndex": 11,
+        "file": "frame_0011.png",
+        "tick": 13180,
+        "simTimeS": 219.6667,
+        "wallCaptureMs": 1969.6,
+        "pos": [
+          0.2353,
+          -3.5,
+          -49.2447
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 80,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 808964,
+        "sha256": "f1da178525ed9ace0ab81f4399d7cbbdb46daef01068e1d6838054ba4ebc1082"
+      },
+      {
+        "frameIndex": 12,
+        "file": "frame_0012.png",
+        "tick": 13185,
+        "simTimeS": 219.75,
+        "wallCaptureMs": 1983.8,
+        "pos": [
+          0.2241,
+          -3.5,
+          -49.3525
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 80,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 807170,
+        "sha256": "b287d51bfe655a0468b474cecdb410b7423f87e23f34167a2613ceab0ff470bb"
+      },
+      {
+        "frameIndex": 13,
+        "file": "frame_0013.png",
+        "tick": 13190,
+        "simTimeS": 219.8333,
+        "wallCaptureMs": 2071.1,
+        "pos": [
+          0.2128,
+          -3.5,
+          -49.4602
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 80,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 807789,
+        "sha256": "01537a56b5495476da0ed72ca99c30444456d4a11947ab8e186d4166e64ac4fb"
+      },
+      {
+        "frameIndex": 14,
+        "file": "frame_0014.png",
+        "tick": 13195,
+        "simTimeS": 219.9167,
+        "wallCaptureMs": 1980.9,
+        "pos": [
+          0.2016,
+          -3.5,
+          -49.568
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 80,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 799015,
+        "sha256": "aca6f0f68988433fc7d98850529dbd77ecf8320f206df22043408be109b0f244"
+      },
+      {
+        "frameIndex": 15,
+        "file": "frame_0015.png",
+        "tick": 13200,
+        "simTimeS": 220,
+        "wallCaptureMs": 1990.3,
+        "pos": [
+          0.1903,
+          -3.5,
+          -49.6757
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 80,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 806465,
+        "sha256": "1c256cff2a55682f46a0df12282af2c443cb8fc335c9de729d39a81bdade343b"
+      },
+      {
+        "frameIndex": 16,
+        "file": "frame_0016.png",
+        "tick": 13205,
+        "simTimeS": 220.0833,
+        "wallCaptureMs": 2080.2,
+        "pos": [
+          0.1791,
+          -3.5,
+          -49.7835
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 80,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 802626,
+        "sha256": "e6a9a2b112c715d620685e1e12f15cccdb12268475bb4e1fc6c5f4eda8742d96"
+      },
+      {
+        "frameIndex": 17,
+        "file": "frame_0017.png",
+        "tick": 13210,
+        "simTimeS": 220.1667,
+        "wallCaptureMs": 2105,
+        "pos": [
+          0.1679,
+          -3.5,
+          -49.8912
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 80,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 799320,
+        "sha256": "0aa75b1af3c390914ed660eb6b0e842cd59b87023c4c6d58649b663f9ba3e6d0"
+      },
+      {
+        "frameIndex": 18,
+        "file": "frame_0018.png",
+        "tick": 13215,
+        "simTimeS": 220.25,
+        "wallCaptureMs": 2166.4,
+        "pos": [
+          0.1566,
+          -3.5,
+          -49.999
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 80,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 807114,
+        "sha256": "23a9650e6a81f0d9280777e4c315b6748a07f41166c5676f4b60eef7f3f54e92"
+      },
+      {
+        "frameIndex": 19,
+        "file": "frame_0019.png",
+        "tick": 13220,
+        "simTimeS": 220.3333,
+        "wallCaptureMs": 2201.5,
+        "pos": [
+          0.1454,
+          -3.5,
+          -50.1067
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 80,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 802321,
+        "sha256": "dab4e2d823014c5dfa6be434cb7b6ec71704e44bf1bfea952bfca8c239d6cea5"
+      },
+      {
+        "frameIndex": 20,
+        "file": "frame_0020.png",
+        "tick": 13225,
+        "simTimeS": 220.4167,
+        "wallCaptureMs": 2179.6,
+        "pos": [
+          0.1341,
+          -3.5,
+          -50.2145
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 78,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 811647,
+        "sha256": "a4ceb3f54fac583f8aa8e903d20a7bd11647fa8286316456cd53262054b0e0c6"
+      },
+      {
+        "frameIndex": 21,
+        "file": "frame_0021.png",
+        "tick": 13230,
+        "simTimeS": 220.5,
+        "wallCaptureMs": 2169.3,
+        "pos": [
+          0.1229,
+          -3.5,
+          -50.3222
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 78,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 817246,
+        "sha256": "beab572b991bd48e8bcb390255484f43ca4537c1bf51a119aa9d668801254220"
+      },
+      {
+        "frameIndex": 22,
+        "file": "frame_0022.png",
+        "tick": 13235,
+        "simTimeS": 220.5833,
+        "wallCaptureMs": 2195.7,
+        "pos": [
+          0.1116,
+          -3.5,
+          -50.43
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 78,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 812590,
+        "sha256": "6cd43d4e5cd61e344a1745cc9563eca3adc2653597bab074efcb0fbab3bcf6f3"
+      },
+      {
+        "frameIndex": 23,
+        "file": "frame_0023.png",
+        "tick": 13240,
+        "simTimeS": 220.6667,
+        "wallCaptureMs": 2263.1,
+        "pos": [
+          0.1004,
+          -3.5,
+          -50.5377
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 78,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 824077,
+        "sha256": "6b46df230857a2509cbbfe621d7557d48f06d4a981c492e63afbfa017a0ecd9a"
+      },
+      {
+        "frameIndex": 24,
+        "file": "frame_0024.png",
+        "tick": 13245,
+        "simTimeS": 220.75,
+        "wallCaptureMs": 2246.4,
+        "pos": [
+          0.0892,
+          -3.5,
+          -50.6455
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 78,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 823888,
+        "sha256": "673f268f842d7f6b3af7ec834660f85b17a8b4a1b48b1600c3a5491aafed4c5c"
+      },
+      {
+        "frameIndex": 25,
+        "file": "frame_0025.png",
+        "tick": 13250,
+        "simTimeS": 220.8333,
+        "wallCaptureMs": 2221.1,
+        "pos": [
+          0.0779,
+          -3.5,
+          -50.7532
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 78,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 830314,
+        "sha256": "03c57b1ef881c38010ebc6490b5ead132dcb42b45c1392036df394ec3a105949"
+      },
+      {
+        "frameIndex": 26,
+        "file": "frame_0026.png",
+        "tick": 13255,
+        "simTimeS": 220.9167,
+        "wallCaptureMs": 2326.7,
+        "pos": [
+          0.0667,
+          -3.5,
+          -50.861
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 78,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 842779,
+        "sha256": "25bf80230195161a918f1b1166e08af471c90e336b693a059f3c952be3e63a17"
+      },
+      {
+        "frameIndex": 27,
+        "file": "frame_0027.png",
+        "tick": 13260,
+        "simTimeS": 221,
+        "wallCaptureMs": 2365.9,
+        "pos": [
+          0.0554,
+          -3.5,
+          -50.9687
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 78,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 840681,
+        "sha256": "bc72a96b4ce4e40b3e4eb99b1a387eec55f014592c5bfbf7ebb1ad47bf287f67"
+      },
+      {
+        "frameIndex": 28,
+        "file": "frame_0028.png",
+        "tick": 13265,
+        "simTimeS": 221.0833,
+        "wallCaptureMs": 2259.6,
+        "pos": [
+          0.0442,
+          -3.5,
+          -51.0765
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 78,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 850035,
+        "sha256": "70a1fe8a2f5c884e50d54feb8b26382fc07fc7a97bcf7b1775bda9bd11bc562e"
+      },
+      {
+        "frameIndex": 29,
+        "file": "frame_0029.png",
+        "tick": 13270,
+        "simTimeS": 221.1667,
+        "wallCaptureMs": 2257.1,
+        "pos": [
+          0.0329,
+          -3.5,
+          -51.1842
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 78,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 850899,
+        "sha256": "db12c1637fc65ee0a153d58df7ce7ffd7be5e23999504e4f2a41665247c140ea"
+      },
+      {
+        "frameIndex": 30,
+        "file": "frame_0030.png",
+        "tick": 13275,
+        "simTimeS": 221.25,
+        "wallCaptureMs": 2246.7,
+        "pos": [
+          0.0217,
+          -3.5,
+          -51.292
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 78,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 848340,
+        "sha256": "979333429ac7c97daa1310948739f7e20ccb6b441ac71711733f49694e8f0ed8"
+      },
+      {
+        "frameIndex": 31,
+        "file": "frame_0031.png",
+        "tick": 13280,
+        "simTimeS": 221.3333,
+        "wallCaptureMs": 2179.4,
+        "pos": [
+          0.0105,
+          -3.5,
+          -51.3997
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 78,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 850538,
+        "sha256": "b739d213ad7c53e3908a2c5681182771474f35628c4075844ac1c8960ee4bb7a"
+      },
+      {
+        "frameIndex": 32,
+        "file": "frame_0032.png",
+        "tick": 13285,
+        "simTimeS": 221.4167,
+        "wallCaptureMs": 2136.8,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4a",
+        "doorOpenProgress": 0,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 78,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge"
+          ]
+        },
+        "bytes": 835713,
+        "sha256": "a9d5d62f1aaf20a7aeb3d573ba8ac791a8e1d1d1b539ac25b61b43cc96e8fd40"
+      },
+      {
+        "frameIndex": 33,
+        "file": "frame_0033.png",
+        "tick": 13290,
+        "simTimeS": 221.5,
+        "wallCaptureMs": 5379.7,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.0278,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 874882,
+        "sha256": "e4b584e62b9a7028032c3bf07c5cc2b2299cda4eebf5cf7d1b8ca09f39f91529"
+      },
+      {
+        "frameIndex": 34,
+        "file": "frame_0034.png",
+        "tick": 13295,
+        "simTimeS": 221.5833,
+        "wallCaptureMs": 3043.2,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.0556,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 886713,
+        "sha256": "e1ff2112c3c30be4126f6e0b33905be5511d9f8bc07823f0dde62624cbd3fce0"
+      },
+      {
+        "frameIndex": 35,
+        "file": "frame_0035.png",
+        "tick": 13300,
+        "simTimeS": 221.6667,
+        "wallCaptureMs": 2898.6,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.0833,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 888483,
+        "sha256": "043234190936171c19c732fcfa93f95ec7cf1897a7fbd60fec07844f1156d135"
+      },
+      {
+        "frameIndex": 36,
+        "file": "frame_0036.png",
+        "tick": 13305,
+        "simTimeS": 221.75,
+        "wallCaptureMs": 2687.9,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.1111,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 889741,
+        "sha256": "d3d310571e88e2a4431bc6948e8a6a7a39760184383894677307c6a8bf04ad70"
+      },
+      {
+        "frameIndex": 37,
+        "file": "frame_0037.png",
+        "tick": 13310,
+        "simTimeS": 221.8333,
+        "wallCaptureMs": 2722.4,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.1389,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 881407,
+        "sha256": "2542c619d7f2c87b3db7a9b7aa101ed04b9dfadc1420f2339f7bd88242b65e30"
+      },
+      {
+        "frameIndex": 38,
+        "file": "frame_0038.png",
+        "tick": 13315,
+        "simTimeS": 221.9167,
+        "wallCaptureMs": 2592.7,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.1667,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 876177,
+        "sha256": "448c18ae21af31478aa4437c715561dd038c50a600308b210677e1a1abbba93d"
+      },
+      {
+        "frameIndex": 39,
+        "file": "frame_0039.png",
+        "tick": 13320,
+        "simTimeS": 222,
+        "wallCaptureMs": 2649.8,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.1944,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 885076,
+        "sha256": "ef0c8038ee9356a32a3612642ee9417b84e27dba4a396b3b412b910ce879af36"
+      },
+      {
+        "frameIndex": 40,
+        "file": "frame_0040.png",
+        "tick": 13325,
+        "simTimeS": 222.0833,
+        "wallCaptureMs": 2617.4,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.2222,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 884323,
+        "sha256": "3b7e87ec1f1ddd826a4c2b2e29ae173ed89b5faed5e3680644728a68cca97178"
+      },
+      {
+        "frameIndex": 41,
+        "file": "frame_0041.png",
+        "tick": 13330,
+        "simTimeS": 222.1667,
+        "wallCaptureMs": 2609.8,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.25,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 892862,
+        "sha256": "766718ff7b558df2514e4ebd297779d8bdb6cdf9fce3437bc667a4d70698ff62"
+      },
+      {
+        "frameIndex": 42,
+        "file": "frame_0042.png",
+        "tick": 13335,
+        "simTimeS": 222.25,
+        "wallCaptureMs": 2687.9,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.2778,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 891445,
+        "sha256": "69b50cbb82b41b7711fee2c1940180460114bbb40631fd67d0791f439320326b"
+      },
+      {
+        "frameIndex": 43,
+        "file": "frame_0043.png",
+        "tick": 13340,
+        "simTimeS": 222.3333,
+        "wallCaptureMs": 2607.1,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.3056,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 888457,
+        "sha256": "88222e7ed0990c2c8c31dfe4fe932078e03448e4b7963eeee802f679270ef254"
+      },
+      {
+        "frameIndex": 44,
+        "file": "frame_0044.png",
+        "tick": 13345,
+        "simTimeS": 222.4167,
+        "wallCaptureMs": 2682.1,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.3333,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 890432,
+        "sha256": "9af4bde6d0526f9802f363b08d023d44801b8bbf4bb8d5ebf8a08bbeb2a18312"
+      },
+      {
+        "frameIndex": 45,
+        "file": "frame_0045.png",
+        "tick": 13350,
+        "simTimeS": 222.5,
+        "wallCaptureMs": 2523.6,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.3611,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 885943,
+        "sha256": "1e27a68f456041eb99953f8c34eebdc5e7a403fc0501ea3a7060f1822471bec7"
+      },
+      {
+        "frameIndex": 46,
+        "file": "frame_0046.png",
+        "tick": 13355,
+        "simTimeS": 222.5833,
+        "wallCaptureMs": 2650.5,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.3889,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 882477,
+        "sha256": "5c2f02cb55e7ff543903701270f5ecb0323dc9ab79391403e2ca9d586f5a86a9"
+      },
+      {
+        "frameIndex": 47,
+        "file": "frame_0047.png",
+        "tick": 13360,
+        "simTimeS": 222.6667,
+        "wallCaptureMs": 2486.9,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.4167,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 875996,
+        "sha256": "b66fc3fa7d8584acba5115eca32e6129cc36012f360e20961579dcadbf041916"
+      },
+      {
+        "frameIndex": 48,
+        "file": "frame_0048.png",
+        "tick": 13365,
+        "simTimeS": 222.75,
+        "wallCaptureMs": 2456.1,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.4444,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 870431,
+        "sha256": "f7b4330107aee9b9a1451ae933f0055130ff4a3192120a832d2da63f6018d23b"
+      },
+      {
+        "frameIndex": 49,
+        "file": "frame_0049.png",
+        "tick": 13370,
+        "simTimeS": 222.8333,
+        "wallCaptureMs": 2498.8,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.4722,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 874309,
+        "sha256": "5df250639d2c14d693b1c09e768bc12dc2a2576b79313952f0c6350f7ba99076"
+      },
+      {
+        "frameIndex": 50,
+        "file": "frame_0050.png",
+        "tick": 13375,
+        "simTimeS": 222.9167,
+        "wallCaptureMs": 2456.7,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.5,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 874001,
+        "sha256": "cbbb858b4012480ba0ea449ea1a9f82824c6a36ec61bcdef1e59bddf34fbe130"
+      },
+      {
+        "frameIndex": 51,
+        "file": "frame_0051.png",
+        "tick": 13380,
+        "simTimeS": 223,
+        "wallCaptureMs": 2497.1,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.5278,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 880161,
+        "sha256": "56206fa6a086ab843fd6d1354f03d090300e77a6e514d855e69e853b91b6dea1"
+      },
+      {
+        "frameIndex": 52,
+        "file": "frame_0052.png",
+        "tick": 13385,
+        "simTimeS": 223.0833,
+        "wallCaptureMs": 2370.4,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.5556,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 887772,
+        "sha256": "462853e022a6326ce23060e2f61a20f1c7c08ad6284183f1552381bbbb9a83e4"
+      },
+      {
+        "frameIndex": 53,
+        "file": "frame_0053.png",
+        "tick": 13390,
+        "simTimeS": 223.1667,
+        "wallCaptureMs": 2408.3,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.5833,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 890488,
+        "sha256": "c142f42fba8a3c2d0fc433a982c60255f39e51100a71737b5841b5c09c46801c"
+      },
+      {
+        "frameIndex": 54,
+        "file": "frame_0054.png",
+        "tick": 13395,
+        "simTimeS": 223.25,
+        "wallCaptureMs": 2283.8,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.6111,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 894292,
+        "sha256": "70cae9444868adb2bdd3181af03209a2eb194face9506a692b054ddfd0fb5ee8"
+      },
+      {
+        "frameIndex": 55,
+        "file": "frame_0055.png",
+        "tick": 13400,
+        "simTimeS": 223.3333,
+        "wallCaptureMs": 2378.7,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.6389,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 893427,
+        "sha256": "90c5d841b6db90c1b0ef6420d4b163de9a1dbc77eb9b7c7939d59da69c3e867c"
+      },
+      {
+        "frameIndex": 56,
+        "file": "frame_0056.png",
+        "tick": 13405,
+        "simTimeS": 223.4167,
+        "wallCaptureMs": 2201.3,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.6667,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 893146,
+        "sha256": "1e2a2b6246e2fc946d66370508e4b8863fad5c535e0909e397d3300bd2e0fa69"
+      },
+      {
+        "frameIndex": 57,
+        "file": "frame_0057.png",
+        "tick": 13410,
+        "simTimeS": 223.5,
+        "wallCaptureMs": 2220,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.6944,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 898769,
+        "sha256": "2785a61738b50030f7ef336f49fb5b5f3176e9bd9c3db4df36dde9a6635832c6"
+      },
+      {
+        "frameIndex": 58,
+        "file": "frame_0058.png",
+        "tick": 13415,
+        "simTimeS": 223.5833,
+        "wallCaptureMs": 2238.7,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.7222,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 891850,
+        "sha256": "412d112861f1df3d3b42700d2db8d7058f2c3089dd3232a5df64b4571e3d6ded"
+      },
+      {
+        "frameIndex": 59,
+        "file": "frame_0059.png",
+        "tick": 13420,
+        "simTimeS": 223.6667,
+        "wallCaptureMs": 2276.7,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.75,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 886680,
+        "sha256": "e7b0135d993023888498cf6d6e6071d471150f59f5c2e848d3b63195882af008"
+      },
+      {
+        "frameIndex": 60,
+        "file": "frame_0060.png",
+        "tick": 13425,
+        "simTimeS": 223.75,
+        "wallCaptureMs": 2199.5,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.7778,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 221,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 885799,
+        "sha256": "aa9284cd29e58c7878e4f11de2a6f6b749501fb39789e804128324c0afcc8801"
+      },
+      {
+        "frameIndex": 61,
+        "file": "frame_0061.png",
+        "tick": 13430,
+        "simTimeS": 223.8333,
+        "wallCaptureMs": 2268.6,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.8056,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 220,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 883113,
+        "sha256": "698e195caca5fd82d07a7a06a11c0d897586ca0116ea158003d25ad1e0a0fa2f"
+      },
+      {
+        "frameIndex": 62,
+        "file": "frame_0062.png",
+        "tick": 13435,
+        "simTimeS": 223.9167,
+        "wallCaptureMs": 2200.3,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.8333,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 220,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 889844,
+        "sha256": "2148e1ca5cfbc3d7608f9d86dce30d5fab8351fad729b042e00fd4a7ca26ed59"
+      },
+      {
+        "frameIndex": 63,
+        "file": "frame_0063.png",
+        "tick": 13440,
+        "simTimeS": 224,
+        "wallCaptureMs": 2070.1,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.8611,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 220,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 891393,
+        "sha256": "580296547aad3bc3ad10ca5433df4dab2087d7e6046771f78dd92d8a1d3a68aa"
+      },
+      {
+        "frameIndex": 64,
+        "file": "frame_0064.png",
+        "tick": 13445,
+        "simTimeS": 224.0833,
+        "wallCaptureMs": 2058.6,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.8889,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 220,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 895002,
+        "sha256": "d97fafd90f2dc0e9bf44ab8a8cc568a533987b479b7a29e8a0c652dace313e8a"
+      },
+      {
+        "frameIndex": 65,
+        "file": "frame_0065.png",
+        "tick": 13450,
+        "simTimeS": 224.1667,
+        "wallCaptureMs": 2161.1,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.9167,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 220,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 900473,
+        "sha256": "7a3e200e304ec90eb41c18c2d6b291186c82a341e29f59f8ba87a869fab8357c"
+      },
+      {
+        "frameIndex": 66,
+        "file": "frame_0066.png",
+        "tick": 13455,
+        "simTimeS": 224.25,
+        "wallCaptureMs": 2077.1,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.9444,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 220,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 901417,
+        "sha256": "7576d26145eb02651212e7bf09c7958a5b5a50b6a290d3f7457701e461e95fa2"
+      },
+      {
+        "frameIndex": 67,
+        "file": "frame_0067.png",
+        "tick": 13460,
+        "simTimeS": 224.3333,
+        "wallCaptureMs": 2030.8,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 0.9722,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 220,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 910187,
+        "sha256": "2d5238def41e6441596081170e6e00cf624fa1010dbd2f7debf11cc50ad39efd"
+      },
+      {
+        "frameIndex": 68,
+        "file": "frame_0068.png",
+        "tick": 13465,
+        "simTimeS": 224.4167,
+        "wallCaptureMs": 2098.7,
+        "pos": [
+          0,
+          -3.5,
+          -51.5
+        ],
+        "eyeY": -1.85,
+        "yaw": 0.104,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 220,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 923189,
+        "sha256": "cd09a39e78c70619664bfd4165fd1b285e0aa66821fdfb07fc2f28ee00e40231"
+      },
+      {
+        "frameIndex": 69,
+        "file": "frame_0069.png",
+        "tick": 13470,
+        "simTimeS": 224.5,
+        "wallCaptureMs": 2016.3,
+        "pos": [
+          0,
+          -3.5,
+          -51.5867
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 219,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 923555,
+        "sha256": "7ff8b5237103b94a043d76f2bd2192afc37ed959145ec45f05efc9c9c80550ab"
+      },
+      {
+        "frameIndex": 70,
+        "file": "frame_0070.png",
+        "tick": 13475,
+        "simTimeS": 224.5833,
+        "wallCaptureMs": 2058.8,
+        "pos": [
+          0,
+          -3.5,
+          -51.695
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 218,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 914851,
+        "sha256": "736a43ac7283c12f3a190945fd9b52b2c58f1631b3d389cd524c00a3b97368ff"
+      },
+      {
+        "frameIndex": 71,
+        "file": "frame_0071.png",
+        "tick": 13480,
+        "simTimeS": 224.6667,
+        "wallCaptureMs": 2001.5,
+        "pos": [
+          0,
+          -3.5,
+          -51.8033
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 217,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 904844,
+        "sha256": "924fd34185cd44c8f04c5f60a5ca806e2dfae32240fbcc30054b577e44ad57c0"
+      },
+      {
+        "frameIndex": 72,
+        "file": "frame_0072.png",
+        "tick": 13485,
+        "simTimeS": 224.75,
+        "wallCaptureMs": 1983,
+        "pos": [
+          0,
+          -3.5,
+          -51.9117
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 217,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 898234,
+        "sha256": "3773058cf58fde92ac52b97faede9f1340d78bfcc65ffc27acba53743aba8b3f"
+      },
+      {
+        "frameIndex": 73,
+        "file": "frame_0073.png",
+        "tick": 13490,
+        "simTimeS": 224.8333,
+        "wallCaptureMs": 1889.5,
+        "pos": [
+          0,
+          -3.5,
+          -52.02
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 217,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 890555,
+        "sha256": "0dbca821086dfc7737ffe279e6e5f03460cc1fe9afe8a71c783a9ae78638b770"
+      },
+      {
+        "frameIndex": 74,
+        "file": "frame_0074.png",
+        "tick": 13495,
+        "simTimeS": 224.9167,
+        "wallCaptureMs": 1890.5,
+        "pos": [
+          0,
+          -3.5,
+          -52.1283
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 217,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 879754,
+        "sha256": "a24fc88638c4dcfbac2ba16680c00f383eb84193fbb9a50a4276fcbfdf744473"
+      },
+      {
+        "frameIndex": 75,
+        "file": "frame_0075.png",
+        "tick": 13500,
+        "simTimeS": 225,
+        "wallCaptureMs": 1932.2,
+        "pos": [
+          0,
+          -3.5,
+          -52.2367
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 216,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 877314,
+        "sha256": "4a3604f4503d67b8483cca7ea2a9d33351dbc3e271bacdd0218de9dcbbe838e9"
+      },
+      {
+        "frameIndex": 76,
+        "file": "frame_0076.png",
+        "tick": 13505,
+        "simTimeS": 225.0833,
+        "wallCaptureMs": 1903.6,
+        "pos": [
+          0,
+          -3.5,
+          -52.345
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 215,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 869411,
+        "sha256": "b26cb30da498d68c80439225069340db1550ff188d9a21cef0a6ab749bdd66e6"
+      },
+      {
+        "frameIndex": 77,
+        "file": "frame_0077.png",
+        "tick": 13510,
+        "simTimeS": 225.1667,
+        "wallCaptureMs": 1862.5,
+        "pos": [
+          0,
+          -3.5,
+          -52.4533
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 215,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 859790,
+        "sha256": "56816a5cf77c79e0c8b4247431b480387a938270428fbca9722f458972a3c52a"
+      },
+      {
+        "frameIndex": 78,
+        "file": "frame_0078.png",
+        "tick": 13515,
+        "simTimeS": 225.25,
+        "wallCaptureMs": 1829.9,
+        "pos": [
+          0,
+          -3.5,
+          -52.5617
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 215,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 854127,
+        "sha256": "fc6b31b07f53ede6416688c58b035d319d41e92980b42abacc06aaa670a36a4a"
+      },
+      {
+        "frameIndex": 79,
+        "file": "frame_0079.png",
+        "tick": 13520,
+        "simTimeS": 225.3333,
+        "wallCaptureMs": 1827.4,
+        "pos": [
+          0,
+          -3.5,
+          -52.67
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 215,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 843682,
+        "sha256": "b790aba1af6a7a753128aaf5bc32b377e34cc25030849e8aa0561638a354372f"
+      },
+      {
+        "frameIndex": 80,
+        "file": "frame_0080.png",
+        "tick": 13525,
+        "simTimeS": 225.4167,
+        "wallCaptureMs": 1865.5,
+        "pos": [
+          0,
+          -3.5,
+          -52.7783
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 215,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 836169,
+        "sha256": "6c326f76f8218bccadbf5582271df4de9b68f6e3943b95f4594c2cb80bb8da2c"
+      },
+      {
+        "frameIndex": 81,
+        "file": "frame_0081.png",
+        "tick": 13530,
+        "simTimeS": 225.5,
+        "wallCaptureMs": 1926.9,
+        "pos": [
+          0,
+          -3.5,
+          -52.8867
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 213,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 833323,
+        "sha256": "7f0a6282beecb2acbaa2c14460d01efb3ee0ec92071f5b4a38882112b9d48d16"
+      },
+      {
+        "frameIndex": 82,
+        "file": "frame_0082.png",
+        "tick": 13535,
+        "simTimeS": 225.5833,
+        "wallCaptureMs": 1843.7,
+        "pos": [
+          0,
+          -3.5,
+          -52.995
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 213,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 830540,
+        "sha256": "4cae9ce2953143692f5b3d836ed2d782f7182db96e7ca2418af8292ca967723d"
+      },
+      {
+        "frameIndex": 83,
+        "file": "frame_0083.png",
+        "tick": 13540,
+        "simTimeS": 225.6667,
+        "wallCaptureMs": 1853.4,
+        "pos": [
+          0,
+          -3.5,
+          -53.0867
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 212,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 836135,
+        "sha256": "f0a593b313d476b60e2f7dee5d52621484bded7cfae9f4b7f7a59df586c5f2cb"
+      },
+      {
+        "frameIndex": 84,
+        "file": "frame_0084.png",
+        "tick": 13545,
+        "simTimeS": 225.75,
+        "wallCaptureMs": 1825.6,
+        "pos": [
+          0,
+          -3.5,
+          -53.195
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 211,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 834066,
+        "sha256": "2f7664d3316f5699e65aa94cd0d3975f339e8843baa3dc698b2c60b9d5c18702"
+      },
+      {
+        "frameIndex": 85,
+        "file": "frame_0085.png",
+        "tick": 13550,
+        "simTimeS": 225.8333,
+        "wallCaptureMs": 1993.5,
+        "pos": [
+          0,
+          -3.5,
+          -53.3033
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 210,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 836929,
+        "sha256": "fae3e0318304d2cf547f136e7c319012f8c923d87ccf37a3ab51ba17a1eaa2f4"
+      },
+      {
+        "frameIndex": 86,
+        "file": "frame_0086.png",
+        "tick": 13555,
+        "simTimeS": 225.9167,
+        "wallCaptureMs": 1974.5,
+        "pos": [
+          0,
+          -3.5,
+          -53.4117
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 210,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 840648,
+        "sha256": "c17e9c3d9816426224bce5ab8ec23759cd7105650dc49ff3c0d942bafe3cc85d"
+      },
+      {
+        "frameIndex": 87,
+        "file": "frame_0087.png",
+        "tick": 13560,
+        "simTimeS": 226,
+        "wallCaptureMs": 1904,
+        "pos": [
+          0,
+          -3.5,
+          -53.52
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 209,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 836934,
+        "sha256": "39308016821aa9dd498081d011ae8c9d35f4d53a9f64a490cf28dac097c66699"
+      },
+      {
+        "frameIndex": 88,
+        "file": "frame_0088.png",
+        "tick": 13565,
+        "simTimeS": 226.0833,
+        "wallCaptureMs": 1854.3,
+        "pos": [
+          0,
+          -3.5,
+          -53.6283
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 209,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 840199,
+        "sha256": "8119529b069feb08a428faf20f727fd0637436de0f6fe6758bb7c95d4a1ed547"
+      },
+      {
+        "frameIndex": 89,
+        "file": "frame_0089.png",
+        "tick": 13570,
+        "simTimeS": 226.1667,
+        "wallCaptureMs": 1937.3,
+        "pos": [
+          0,
+          -3.5,
+          -53.7367
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 209,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 837529,
+        "sha256": "a092e2683b37b998876a159177498cb8e0f5886af37bd42ad806b78f175a46c6"
+      },
+      {
+        "frameIndex": 90,
+        "file": "frame_0090.png",
+        "tick": 13575,
+        "simTimeS": 226.25,
+        "wallCaptureMs": 1983.9,
+        "pos": [
+          0,
+          -3.5,
+          -53.845
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 209,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 835321,
+        "sha256": "115e6362bac3f3afb096a112bbe994695168780c05bf362db144fab79db0f79c"
+      },
+      {
+        "frameIndex": 91,
+        "file": "frame_0091.png",
+        "tick": 13580,
+        "simTimeS": 226.3333,
+        "wallCaptureMs": 1905.7,
+        "pos": [
+          0,
+          -3.5,
+          -53.9533
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 209,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 838092,
+        "sha256": "79946f0d13b98b2b4735b38bcaaf56bd7f9c97f04d6e2378adcdbae9a5af9353"
+      },
+      {
+        "frameIndex": 92,
+        "file": "frame_0092.png",
+        "tick": 13585,
+        "simTimeS": 226.4167,
+        "wallCaptureMs": 1923.8,
+        "pos": [
+          0,
+          -3.5,
+          -54.0617
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 209,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 833230,
+        "sha256": "4a06d99b1b32dec1a43b7a513936e9222597eb60ec9a3fed1e877e0731b4fe01"
+      },
+      {
+        "frameIndex": 93,
+        "file": "frame_0093.png",
+        "tick": 13590,
+        "simTimeS": 226.5,
+        "wallCaptureMs": 1936.8,
+        "pos": [
+          0,
+          -3.5,
+          -54.17
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 209,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 838017,
+        "sha256": "3d35c4f31cf6d688cb5f5ae552ab450dfc95ce9f63bbd47b52da296d15c5eb97"
+      },
+      {
+        "frameIndex": 94,
+        "file": "frame_0094.png",
+        "tick": 13595,
+        "simTimeS": 226.5833,
+        "wallCaptureMs": 1976.6,
+        "pos": [
+          0,
+          -3.5,
+          -54.2783
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 209,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 840189,
+        "sha256": "8d557e0db0c0878bc970bed1c22141addf9afd2fa18176c47d8a754eaae849d2"
+      },
+      {
+        "frameIndex": 95,
+        "file": "frame_0095.png",
+        "tick": 13600,
+        "simTimeS": 226.6667,
+        "wallCaptureMs": 2001.8,
+        "pos": [
+          0,
+          -3.5,
+          -54.3867
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 209,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 837998,
+        "sha256": "b0af452f18c74d97d63c904ce34fd0abf7c0f50dc91aa0e6734e206f16f6c9ea"
+      },
+      {
+        "frameIndex": 96,
+        "file": "frame_0096.png",
+        "tick": 13605,
+        "simTimeS": 226.75,
+        "wallCaptureMs": 1933.6,
+        "pos": [
+          0,
+          -3.5,
+          -54.495
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 208,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 842848,
+        "sha256": "1f95b3ce389f531f2716a8693afe919c0b190e481f79fe051441a0212376e87b"
+      },
+      {
+        "frameIndex": 97,
+        "file": "frame_0097.png",
+        "tick": 13610,
+        "simTimeS": 226.8333,
+        "wallCaptureMs": 1967.6,
+        "pos": [
+          0,
+          -3.5,
+          -54.6033
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 208,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 840441,
+        "sha256": "772955379a396a7be9e73cb51eff79e9192f91dc954887435d2f7aaccdb4ddc4"
+      },
+      {
+        "frameIndex": 98,
+        "file": "frame_0098.png",
+        "tick": 13615,
+        "simTimeS": 226.9167,
+        "wallCaptureMs": 1964.1,
+        "pos": [
+          0,
+          -3.5,
+          -54.7117
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 208,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 840022,
+        "sha256": "793c4d35a6dd6457974d8d8f45efcdd97afcc3e78c43391cb9198f12024a4967"
+      },
+      {
+        "frameIndex": 99,
+        "file": "frame_0099.png",
+        "tick": 13620,
+        "simTimeS": 227,
+        "wallCaptureMs": 2053.6,
+        "pos": [
+          0,
+          -3.5,
+          -54.82
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 207,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 845790,
+        "sha256": "835942303c9af7f35711597fba8bd80368c1545248a78fde7cf67f83ec4112c0"
+      },
+      {
+        "frameIndex": 100,
+        "file": "frame_0100.png",
+        "tick": 13625,
+        "simTimeS": 227.0833,
+        "wallCaptureMs": 1995.7,
+        "pos": [
+          0,
+          -3.5,
+          -54.9283
+        ],
+        "eyeY": -1.85,
+        "yaw": 0,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 207,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 841634,
+        "sha256": "6bc3ff7e30a0ba8434c7ef34bd4aae546bf37720cec65d563e4fe5db7ebb003c"
+      },
+      {
+        "frameIndex": 101,
+        "file": "frame_0101.png",
+        "tick": 13630,
+        "simTimeS": 227.1667,
+        "wallCaptureMs": 882.4,
+        "pos": [
+          -0.0215,
+          -3.5,
+          -55.0025
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 68,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 916134,
+        "sha256": "ef6255cf963e41bc84207d814fab8e667c7f5a0a1b1a5e84015bc61d7214fb7b"
+      },
+      {
+        "frameIndex": 102,
+        "file": "frame_0102.png",
+        "tick": 13635,
+        "simTimeS": 227.25,
+        "wallCaptureMs": 839.3,
+        "pos": [
+          -0.1292,
+          -3.5,
+          -55.0148
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 68,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 917176,
+        "sha256": "30f8f67c334ffd197dc584ca9efc82f0b03b7231a555cc88d50499f07983f086"
+      },
+      {
+        "frameIndex": 103,
+        "file": "frame_0103.png",
+        "tick": 13640,
+        "simTimeS": 227.3333,
+        "wallCaptureMs": 835,
+        "pos": [
+          -0.2368,
+          -3.5,
+          -55.0271
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 68,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 925084,
+        "sha256": "45ff9201f17ba8fd74f85caeb09d7d84711c6115627f99be4dd6af99312224ea"
+      },
+      {
+        "frameIndex": 104,
+        "file": "frame_0104.png",
+        "tick": 13645,
+        "simTimeS": 227.4167,
+        "wallCaptureMs": 811,
+        "pos": [
+          -0.3444,
+          -3.5,
+          -55.0394
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 68,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 933313,
+        "sha256": "e3f8c298e05e8b5642f66ccd883fde5efbf9b481ea0241ebce8a3e6999b3ca17"
+      },
+      {
+        "frameIndex": 105,
+        "file": "frame_0105.png",
+        "tick": 13650,
+        "simTimeS": 227.5,
+        "wallCaptureMs": 845,
+        "pos": [
+          -0.4521,
+          -3.5,
+          -55.0517
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 68,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 945111,
+        "sha256": "5de805c3583ace5e21233317bf955ceb0815a474bcddf60ae4c28edb1232b068"
+      },
+      {
+        "frameIndex": 106,
+        "file": "frame_0106.png",
+        "tick": 13655,
+        "simTimeS": 227.5833,
+        "wallCaptureMs": 822,
+        "pos": [
+          -0.5597,
+          -3.5,
+          -55.064
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 67,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 953877,
+        "sha256": "1114e2e6444674972d1161e9fe187112973da8d06b074a44e3a2338e8d56d36d"
+      },
+      {
+        "frameIndex": 107,
+        "file": "frame_0107.png",
+        "tick": 13660,
+        "simTimeS": 227.6667,
+        "wallCaptureMs": 896.3,
+        "pos": [
+          -0.6673,
+          -3.5,
+          -55.0763
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 66,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 964139,
+        "sha256": "7a15cd0f78937184119588c4047ab7e997cd358b7cf35c59395277e4fb197878"
+      },
+      {
+        "frameIndex": 108,
+        "file": "frame_0108.png",
+        "tick": 13665,
+        "simTimeS": 227.75,
+        "wallCaptureMs": 890.7,
+        "pos": [
+          -0.775,
+          -3.5,
+          -55.0886
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 66,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 974702,
+        "sha256": "50ba96841d5484563896b63728a6367742c804ec23ab3970d1709ccf605169b3"
+      },
+      {
+        "frameIndex": 109,
+        "file": "frame_0109.png",
+        "tick": 13670,
+        "simTimeS": 227.8333,
+        "wallCaptureMs": 845.3,
+        "pos": [
+          -0.8826,
+          -3.5,
+          -55.1009
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 65,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 982713,
+        "sha256": "41a637a7a39bda571c3bf7ab52c127fc96b6365154d5754c671a9eaffb358efe"
+      },
+      {
+        "frameIndex": 110,
+        "file": "frame_0110.png",
+        "tick": 13675,
+        "simTimeS": 227.9167,
+        "wallCaptureMs": 845.4,
+        "pos": [
+          -0.9902,
+          -3.5,
+          -55.1132
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 65,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 987335,
+        "sha256": "56dfc96f6c4e7e6856b6c768fa45aecadba57a438885d57b99f1b3b29f0dd4dd"
+      },
+      {
+        "frameIndex": 111,
+        "file": "frame_0111.png",
+        "tick": 13680,
+        "simTimeS": 228,
+        "wallCaptureMs": 828.9,
+        "pos": [
+          -1.0979,
+          -3.5,
+          -55.1255
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 64,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 984419,
+        "sha256": "4b80d0d0b909d9d5f719e34abf803124da33a6310c06c3de9199052c53c84d40"
+      },
+      {
+        "frameIndex": 112,
+        "file": "frame_0112.png",
+        "tick": 13685,
+        "simTimeS": 228.0833,
+        "wallCaptureMs": 903.5,
+        "pos": [
+          -1.2055,
+          -3.5,
+          -55.1378
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 64,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 975104,
+        "sha256": "1253fb1529c759760d42cb528de8959545e9022f737db5ff90d62e8439219278"
+      },
+      {
+        "frameIndex": 113,
+        "file": "frame_0113.png",
+        "tick": 13690,
+        "simTimeS": 228.1667,
+        "wallCaptureMs": 883.3,
+        "pos": [
+          -1.3131,
+          -3.5,
+          -55.1501
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 965634,
+        "sha256": "35c1484d4cb3eff04cb55f25e1c013d5e61ba30e61b5c3954394d10ad9fdf573"
+      },
+      {
+        "frameIndex": 114,
+        "file": "frame_0114.png",
+        "tick": 13695,
+        "simTimeS": 228.25,
+        "wallCaptureMs": 835.6,
+        "pos": [
+          -1.4208,
+          -3.5,
+          -55.1624
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 959692,
+        "sha256": "7912646c36c96fe220ebf078ab8bfea37477c818625840329fa69c3954436cf1"
+      },
+      {
+        "frameIndex": 115,
+        "file": "frame_0115.png",
+        "tick": 13700,
+        "simTimeS": 228.3333,
+        "wallCaptureMs": 800.5,
+        "pos": [
+          -1.5284,
+          -3.5,
+          -55.1747
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 62,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 939634,
+        "sha256": "9084ff8ce1ae4317c166c54ce0c453cb579f23182c8bfe331dc148a125daba54"
+      },
+      {
+        "frameIndex": 116,
+        "file": "frame_0116.png",
+        "tick": 13705,
+        "simTimeS": 228.4167,
+        "wallCaptureMs": 851.6,
+        "pos": [
+          -1.636,
+          -3.5,
+          -55.187
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 62,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 922620,
+        "sha256": "618677a5679646cbae09867f25e59cab72df49372d348f098e13aaae854eb057"
+      },
+      {
+        "frameIndex": 117,
+        "file": "frame_0117.png",
+        "tick": 13710,
+        "simTimeS": 228.5,
+        "wallCaptureMs": 852.8,
+        "pos": [
+          -1.7436,
+          -3.5,
+          -55.1993
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "4",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 62,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 920761,
+        "sha256": "a5738ad76f0fba906d750e88cdd7dfed7b2488912ee045ae6ee278809a5d883d"
+      },
+      {
+        "frameIndex": 118,
+        "file": "frame_0118.png",
+        "tick": 13715,
+        "simTimeS": 228.5833,
+        "wallCaptureMs": 5766.2,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 872622,
+        "sha256": "a6c76bef3032c49d8ea4c85c2ec6003bfd2cac757cb0ec1838433aa17a8fcefd"
+      },
+      {
+        "frameIndex": 119,
+        "file": "frame_0119.png",
+        "tick": 13720,
+        "simTimeS": 228.6667,
+        "wallCaptureMs": 933,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 875105,
+        "sha256": "3d2723f86503551b382435c11c9f04cbe90e91c33f74f0ae0d28db8060f578c2"
+      },
+      {
+        "frameIndex": 120,
+        "file": "frame_0120.png",
+        "tick": 13725,
+        "simTimeS": 228.75,
+        "wallCaptureMs": 1001.3,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 875903,
+        "sha256": "7bdad5d16c499ac63e28b6f7a4d8aa1ae2f9327da0dd7163abe2d902e5d0947e"
+      },
+      {
+        "frameIndex": 121,
+        "file": "frame_0121.png",
+        "tick": 13730,
+        "simTimeS": 228.8333,
+        "wallCaptureMs": 954,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 871775,
+        "sha256": "cfc429f878fbec873a61d7f3334a93cf464d4d15b3c31fc0cb95b6184177e2a1"
+      },
+      {
+        "frameIndex": 122,
+        "file": "frame_0122.png",
+        "tick": 13735,
+        "simTimeS": 228.9167,
+        "wallCaptureMs": 953.5,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 875768,
+        "sha256": "35546a65377a2de3b8385cd328ef5ab6824b450a64ba72ddb131cbb30041ddb4"
+      },
+      {
+        "frameIndex": 123,
+        "file": "frame_0123.png",
+        "tick": 13740,
+        "simTimeS": 229,
+        "wallCaptureMs": 925.3,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 872766,
+        "sha256": "bbfc63f72f8d79797ae84138edb0f64398783aa183152e806b4440822747150c"
+      },
+      {
+        "frameIndex": 124,
+        "file": "frame_0124.png",
+        "tick": 13745,
+        "simTimeS": 229.0833,
+        "wallCaptureMs": 906.7,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 871880,
+        "sha256": "078fcd4be61d37aeae3af2fa3db4e726973d4343048d3c60d312af6df3dc1d04"
+      },
+      {
+        "frameIndex": 125,
+        "file": "frame_0125.png",
+        "tick": 13750,
+        "simTimeS": 229.1667,
+        "wallCaptureMs": 948.6,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 875306,
+        "sha256": "01c5bf0c5b1e804b2f84cd7628795be4d020753a0c5cacefbd4a8e9565afce3e"
+      },
+      {
+        "frameIndex": 126,
+        "file": "frame_0126.png",
+        "tick": 13755,
+        "simTimeS": 229.25,
+        "wallCaptureMs": 934.9,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 869502,
+        "sha256": "2eafaaaf5a59905345ce3f2b744677be90dc9fce38ed39b82c15e2e22f7bc758"
+      },
+      {
+        "frameIndex": 127,
+        "file": "frame_0127.png",
+        "tick": 13760,
+        "simTimeS": 229.3333,
+        "wallCaptureMs": 920.3,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 873461,
+        "sha256": "4cf3440a4a22a49ed9a76c4cd99093c0d3969bd0b205a22e8726f34858c88367"
+      },
+      {
+        "frameIndex": 128,
+        "file": "frame_0128.png",
+        "tick": 13765,
+        "simTimeS": 229.4167,
+        "wallCaptureMs": 965.4,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 874424,
+        "sha256": "f658bf916ce6ec3db64576b4b8351d5bc371ca7404a7de0c63a1020662693b6f"
+      },
+      {
+        "frameIndex": 129,
+        "file": "frame_0129.png",
+        "tick": 13770,
+        "simTimeS": 229.5,
+        "wallCaptureMs": 884,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 871966,
+        "sha256": "6544d60c37de4f7607a9859e24f26644341c7f1c92f4069fdda003b4b3c0f59b"
+      },
+      {
+        "frameIndex": 130,
+        "file": "frame_0130.png",
+        "tick": 13775,
+        "simTimeS": 229.5833,
+        "wallCaptureMs": 957,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 876209,
+        "sha256": "b5be678d2579396d13a1ab2997e65de43091888cfdd98380b8365fe1a060dc51"
+      },
+      {
+        "frameIndex": 131,
+        "file": "frame_0131.png",
+        "tick": 13780,
+        "simTimeS": 229.6667,
+        "wallCaptureMs": 929.7,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 873217,
+        "sha256": "a856b777e1741f2e21e2f1180d4171451bc2ea43d07cfd3be6eef561ba1bac69"
+      },
+      {
+        "frameIndex": 132,
+        "file": "frame_0132.png",
+        "tick": 13785,
+        "simTimeS": 229.75,
+        "wallCaptureMs": 915.7,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 874635,
+        "sha256": "02e2b627e85915c21c472f45204c379c08a9f781ec4374ff4207a7f18b538131"
+      },
+      {
+        "frameIndex": 133,
+        "file": "frame_0133.png",
+        "tick": 13790,
+        "simTimeS": 229.8333,
+        "wallCaptureMs": 1030.8,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 875252,
+        "sha256": "e1aad96200d70c9cf1d05e40e79167caf42576b2b50279d03a9e8a607030e6f7"
+      },
+      {
+        "frameIndex": 134,
+        "file": "frame_0134.png",
+        "tick": 13795,
+        "simTimeS": 229.9167,
+        "wallCaptureMs": 952.8,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 870592,
+        "sha256": "3709fe6455e3768419bb4c55878beaf477424132d6178630c73d4320f8e04651"
+      },
+      {
+        "frameIndex": 135,
+        "file": "frame_0135.png",
+        "tick": 13800,
+        "simTimeS": 230,
+        "wallCaptureMs": 944.5,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 874366,
+        "sha256": "446c5ee593e3c9abbb761c694ae397e81f93bc572778f7dc190b976b3ff00132"
+      },
+      {
+        "frameIndex": 136,
+        "file": "frame_0136.png",
+        "tick": 13805,
+        "simTimeS": 230.0833,
+        "wallCaptureMs": 947.2,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 871763,
+        "sha256": "b1a50cb076ad622a965ac73b92cb456dd0618c3b1fe6aeaaa117fb1b9847227c"
+      },
+      {
+        "frameIndex": 137,
+        "file": "frame_0137.png",
+        "tick": 13810,
+        "simTimeS": 230.1667,
+        "wallCaptureMs": 900.6,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 870621,
+        "sha256": "d611c3c7f743528ba27d00585628828f81e19553a686bb5287ab54cd8c58c6ef"
+      },
+      {
+        "frameIndex": 138,
+        "file": "frame_0138.png",
+        "tick": 13815,
+        "simTimeS": 230.25,
+        "wallCaptureMs": 998.6,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 875301,
+        "sha256": "2598de02859a45bb95d15bd85fb6fbc26ff009f6062141aaa546f25cf834a15f"
+      },
+      {
+        "frameIndex": 139,
+        "file": "frame_0139.png",
+        "tick": 13820,
+        "simTimeS": 230.3333,
+        "wallCaptureMs": 942.9,
+        "pos": [
+          -1.75,
+          -3.5,
+          -55.2
+        ],
+        "eyeY": -1.85,
+        "yaw": 1.457,
+        "pitch": -0.1,
+        "areaId": "5",
+        "doorOpenProgress": 1,
+        "escapeActive": false,
+        "torchLocation": "other_hand",
+        "drawCalls": 63,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 871883,
+        "sha256": "e2a64699b65a6ecd934d14b7b9f76f9f92e3871aacbddbc5fa10073b5c1c586a"
+      }
+    ]
+  },
+  "escape": {
+    "trip": "escape",
+    "fps": 12,
+    "tickStep": 5,
+    "frameCount": 42,
+    "durationSimS": 3.4167,
+    "startFrame": {
+      "frameIndex": 0,
+      "file": "frame_0000.png",
+      "tick": 22340,
+      "simTimeS": 372.3333,
+      "wallCaptureMs": 41974.5,
+      "pos": [
+        0,
+        -3.5,
+        -56.8133
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "pitch": -0.1,
+      "areaId": "9",
+      "doorOpenProgress": 1,
+      "escapeActive": true,
+      "torchLocation": "rides_at",
+      "drawCalls": 1118,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "bridge"
+        ],
+        "visible": [
+          "ramp",
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "bytes": 940232,
+      "sha256": "7c048e05018517dd90ce41cdb5a56aadd0d0b7cf264b7721f9f01a1dff74d996"
+    },
+    "thresholdFrame": {
+      "frameIndex": 18,
+      "file": "frame_0018.png",
+      "tick": 22430,
+      "simTimeS": 373.8333,
+      "wallCaptureMs": 3262.3,
+      "pos": [
+        0,
+        -3.5,
+        -52.9133
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "pitch": -0.1,
+      "areaId": "9",
+      "doorOpenProgress": 1,
+      "escapeActive": true,
+      "torchLocation": "rides_at",
+      "drawCalls": 155,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "pillars"
+        ],
+        "visible": [
+          "front",
+          "ramp",
+          "pillars",
+          "treasury",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "bytes": 1026891,
+      "sha256": "48d16e6f7f9c23c8adbac6213a66b1ee662313b1e01caad1c4f557c3298646fc"
+    },
+    "endFrame": {
+      "frameIndex": 41,
+      "file": "frame_0041.png",
+      "tick": 22545,
+      "simTimeS": 375.75,
+      "wallCaptureMs": 3042.5,
+      "pos": [
+        0,
+        -3.5,
+        -47.93
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "pitch": -0.1,
+      "areaId": "9",
+      "doorOpenProgress": 1,
+      "escapeActive": true,
+      "torchLocation": "rides_at",
+      "drawCalls": 145,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "pillars"
+        ],
+        "visible": [
+          "front",
+          "ramp",
+          "pillars",
+          "treasury",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "bytes": 1019363,
+      "sha256": "3727c593239a85633b862cfa0f2fc448a917c80f30d9831dfcf6f5156050479d"
+    },
+    "keyStills": {
+      "start": {
+        "file": "r10-patch-escape-start.png",
+        "frameIndex": 0,
+        "tick": 22340,
+        "simTimeS": 372.3333,
+        "pos": [
+          0,
+          -3.5,
+          -56.8133
+        ],
+        "sha256": "7c048e05018517dd90ce41cdb5a56aadd0d0b7cf264b7721f9f01a1dff74d996"
+      },
+      "before": {
+        "file": "r10-patch-escape-before.png",
+        "frameIndex": 8,
+        "tick": 22380,
+        "simTimeS": 373,
+        "pos": [
+          0,
+          -3.5,
+          -55.08
+        ],
+        "sha256": "68779fefabbf9caae0db4ac252f037fc2c6d4ab8599c59f0cb28cdd058612d94"
+      },
+      "threshold": {
+        "file": "r10-patch-escape-threshold.png",
+        "frameIndex": 18,
+        "tick": 22430,
+        "simTimeS": 373.8333,
+        "pos": [
+          0,
+          -3.5,
+          -52.9133
+        ],
+        "sha256": "48d16e6f7f9c23c8adbac6213a66b1ee662313b1e01caad1c4f557c3298646fc"
+      },
+      "after": {
+        "file": "r10-patch-escape-after.png",
+        "frameIndex": 28,
+        "tick": 22480,
+        "simTimeS": 374.6667,
+        "pos": [
+          0,
+          -3.5,
+          -50.7467
+        ],
+        "sha256": "94ebd1f2df0b9f0c00d65a7f8f6966efbcd2ec11b0bf74e586d07ec9d36c967c"
+      },
+      "end": {
+        "file": "r10-patch-escape-end.png",
+        "frameIndex": 41,
+        "tick": 22545,
+        "simTimeS": 375.75,
+        "pos": [
+          0,
+          -3.5,
+          -47.93
+        ],
+        "sha256": "3727c593239a85633b862cfa0f2fc448a917c80f30d9831dfcf6f5156050479d"
+      }
+    },
+    "mp4": "r10-patch-escape.mp4",
+    "mp4Bytes": 2231951,
+    "mp4Sha256": "b60bf44a4c44ecb675ae6bb46f0b173e9e9a1ff258e30ecbdb404635e3075b9c",
+    "frames": [
+      {
+        "frameIndex": 0,
+        "file": "frame_0000.png",
+        "tick": 22340,
+        "simTimeS": 372.3333,
+        "wallCaptureMs": 41974.5,
+        "pos": [
+          0,
+          -3.5,
+          -56.8133
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 1118,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 940232,
+        "sha256": "7c048e05018517dd90ce41cdb5a56aadd0d0b7cf264b7721f9f01a1dff74d996"
+      },
+      {
+        "frameIndex": 1,
+        "file": "frame_0001.png",
+        "tick": 22345,
+        "simTimeS": 372.4167,
+        "wallCaptureMs": 5716.9,
+        "pos": [
+          0,
+          -3.5,
+          -56.5967
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 146,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 943860,
+        "sha256": "02bc9285fd6278209d6da39c05cd828e9df176369e31186e2caf796ad5c0ab66"
+      },
+      {
+        "frameIndex": 2,
+        "file": "frame_0002.png",
+        "tick": 22350,
+        "simTimeS": 372.5,
+        "wallCaptureMs": 5508.5,
+        "pos": [
+          0,
+          -3.5,
+          -56.38
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 144,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 932384,
+        "sha256": "601ed7cea4e89494aa8d41a2cb0f324ea73191f013c1efbd5a1c7da1cb6c9526"
+      },
+      {
+        "frameIndex": 3,
+        "file": "frame_0003.png",
+        "tick": 22355,
+        "simTimeS": 372.5833,
+        "wallCaptureMs": 5377.9,
+        "pos": [
+          0,
+          -3.5,
+          -56.1633
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 144,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 925891,
+        "sha256": "3ef67e6f0907ace19346ba79cf2854582ef03eaaf9db961c2100106e452f00be"
+      },
+      {
+        "frameIndex": 4,
+        "file": "frame_0004.png",
+        "tick": 22360,
+        "simTimeS": 372.6667,
+        "wallCaptureMs": 5425.5,
+        "pos": [
+          0,
+          -3.5,
+          -55.9467
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 144,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 929402,
+        "sha256": "c7cb1d4358206f7debad8567ee9a72ef4e6460f33b1f492820e86257471f7103"
+      },
+      {
+        "frameIndex": 5,
+        "file": "frame_0005.png",
+        "tick": 22365,
+        "simTimeS": 372.75,
+        "wallCaptureMs": 5124.1,
+        "pos": [
+          0,
+          -3.5,
+          -55.73
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 143,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 922152,
+        "sha256": "efc1f2a338983236b3aefdc577fc66ac72e32c7bc8b766eea9f1fafc9ba41500"
+      },
+      {
+        "frameIndex": 6,
+        "file": "frame_0006.png",
+        "tick": 22370,
+        "simTimeS": 372.8333,
+        "wallCaptureMs": 4879.9,
+        "pos": [
+          0,
+          -3.5,
+          -55.5133
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 143,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 923506,
+        "sha256": "476bb72add626a9bfc616b5bbd984fdaa0b55e5a67d5ee650c6b979a90a99655"
+      },
+      {
+        "frameIndex": 7,
+        "file": "frame_0007.png",
+        "tick": 22375,
+        "simTimeS": 372.9167,
+        "wallCaptureMs": 4288.8,
+        "pos": [
+          0,
+          -3.5,
+          -55.2967
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 142,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 925376,
+        "sha256": "b1a45e8f4085e8d6fda111a6e9fd9e71854f67f8f3f6af8b3713cb006b0cdf04"
+      },
+      {
+        "frameIndex": 8,
+        "file": "frame_0008.png",
+        "tick": 22380,
+        "simTimeS": 373,
+        "wallCaptureMs": 3738.7,
+        "pos": [
+          0,
+          -3.5,
+          -55.08
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 142,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 930983,
+        "sha256": "68779fefabbf9caae0db4ac252f037fc2c6d4ab8599c59f0cb28cdd058612d94"
+      },
+      {
+        "frameIndex": 9,
+        "file": "frame_0009.png",
+        "tick": 22385,
+        "simTimeS": 373.0833,
+        "wallCaptureMs": 3295.2,
+        "pos": [
+          0,
+          -3.5,
+          -54.8633
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 142,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 959657,
+        "sha256": "fb8c9116083f5554c21daa844846d7dc7621f41421c7db026ef5b9f20dc726b4"
+      },
+      {
+        "frameIndex": 10,
+        "file": "frame_0010.png",
+        "tick": 22390,
+        "simTimeS": 373.1667,
+        "wallCaptureMs": 3171.4,
+        "pos": [
+          0,
+          -3.5,
+          -54.6467
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 142,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1009527,
+        "sha256": "5073cdea7256844ee48ed5e44fdb41e83997aed0315a8a0a2802d68fab8178da"
+      },
+      {
+        "frameIndex": 11,
+        "file": "frame_0011.png",
+        "tick": 22395,
+        "simTimeS": 373.25,
+        "wallCaptureMs": 3113.5,
+        "pos": [
+          0,
+          -3.5,
+          -54.43
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 142,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1014388,
+        "sha256": "b34bf013373e941339dfb73b071d0491a5cb7160ecf8544284f47ad233742e82"
+      },
+      {
+        "frameIndex": 12,
+        "file": "frame_0012.png",
+        "tick": 22400,
+        "simTimeS": 373.3333,
+        "wallCaptureMs": 3074.7,
+        "pos": [
+          0,
+          -3.5,
+          -54.2133
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 138,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "bridge"
+          ],
+          "visible": [
+            "ramp",
+            "pillars",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1021437,
+        "sha256": "00a47615256b0399dee6ef3c409c0deee5a381a0548158b46b67aec576c21533"
+      },
+      {
+        "frameIndex": 13,
+        "file": "frame_0013.png",
+        "tick": 22405,
+        "simTimeS": 373.4167,
+        "wallCaptureMs": 4374.5,
+        "pos": [
+          0,
+          -3.5,
+          -53.9967
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 157,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1023955,
+        "sha256": "6f30476e50e490354a369ac8b1b1f0d7d8ff4d35cc966dc28f0d742412ca8ab8"
+      },
+      {
+        "frameIndex": 14,
+        "file": "frame_0014.png",
+        "tick": 22410,
+        "simTimeS": 373.5,
+        "wallCaptureMs": 3228.6,
+        "pos": [
+          0,
+          -3.5,
+          -53.78
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 157,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1025278,
+        "sha256": "8edc5af2e591370e0af8de1ce7652cc05a71b517ac6898724340695d677c7575"
+      },
+      {
+        "frameIndex": 15,
+        "file": "frame_0015.png",
+        "tick": 22415,
+        "simTimeS": 373.5833,
+        "wallCaptureMs": 3344.7,
+        "pos": [
+          0,
+          -3.5,
+          -53.5633
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 157,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1026794,
+        "sha256": "053dd24de18d2b4ece7885298d0e846168602b13e556137826f437ae32133cd6"
+      },
+      {
+        "frameIndex": 16,
+        "file": "frame_0016.png",
+        "tick": 22420,
+        "simTimeS": 373.6667,
+        "wallCaptureMs": 3233.6,
+        "pos": [
+          0,
+          -3.5,
+          -53.3467
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 156,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1029492,
+        "sha256": "f8251ebdf113147e2359d34c1b027b8b45872288f8d755889a91e2da4fcc7e8f"
+      },
+      {
+        "frameIndex": 17,
+        "file": "frame_0017.png",
+        "tick": 22425,
+        "simTimeS": 373.75,
+        "wallCaptureMs": 3229.8,
+        "pos": [
+          0,
+          -3.5,
+          -53.13
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 155,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars",
+            "bridge"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1029065,
+        "sha256": "baded5709fc296c1b4fa3bcfd3e5e22cdeae7a07f861a2f971cfce03480a2f1f"
+      },
+      {
+        "frameIndex": 18,
+        "file": "frame_0018.png",
+        "tick": 22430,
+        "simTimeS": 373.8333,
+        "wallCaptureMs": 3262.3,
+        "pos": [
+          0,
+          -3.5,
+          -52.9133
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 155,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1026891,
+        "sha256": "48d16e6f7f9c23c8adbac6213a66b1ee662313b1e01caad1c4f557c3298646fc"
+      },
+      {
+        "frameIndex": 19,
+        "file": "frame_0019.png",
+        "tick": 22435,
+        "simTimeS": 373.9167,
+        "wallCaptureMs": 3276.1,
+        "pos": [
+          0,
+          -3.5,
+          -52.6967
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 154,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1020415,
+        "sha256": "f3e0112b005a0dabd10815e23ef5509e064cc575dd9bff4d6293156a2ce6d6de"
+      },
+      {
+        "frameIndex": 20,
+        "file": "frame_0020.png",
+        "tick": 22440,
+        "simTimeS": 374,
+        "wallCaptureMs": 3180.1,
+        "pos": [
+          0,
+          -3.5,
+          -52.48
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 154,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1016575,
+        "sha256": "5fee61ee6fd68aeaec9583e4affac10fdf1f5b08840b9a14e81e0be38f2f522c"
+      },
+      {
+        "frameIndex": 21,
+        "file": "frame_0021.png",
+        "tick": 22445,
+        "simTimeS": 374.0833,
+        "wallCaptureMs": 3136.6,
+        "pos": [
+          0,
+          -3.5,
+          -52.2633
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 153,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1011971,
+        "sha256": "20fb8e078e731981c61f069c8d910f52bb75658c17e3501fed7743cba82681f5"
+      },
+      {
+        "frameIndex": 22,
+        "file": "frame_0022.png",
+        "tick": 22450,
+        "simTimeS": 374.1667,
+        "wallCaptureMs": 3184.9,
+        "pos": [
+          0,
+          -3.5,
+          -52.0467
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 153,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1008117,
+        "sha256": "5fa33b5db84011adae0d3a7d73c424a50a8cb4b4fbc52886cd5bffb7e770b087"
+      },
+      {
+        "frameIndex": 23,
+        "file": "frame_0023.png",
+        "tick": 22455,
+        "simTimeS": 374.25,
+        "wallCaptureMs": 3090.4,
+        "pos": [
+          0,
+          -3.5,
+          -51.83
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 153,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1007048,
+        "sha256": "842b777167d191d8d62e28d893feec9344aca9bb407f5e902cc2467f3d09b618"
+      },
+      {
+        "frameIndex": 24,
+        "file": "frame_0024.png",
+        "tick": 22460,
+        "simTimeS": 374.3333,
+        "wallCaptureMs": 3112.7,
+        "pos": [
+          0,
+          -3.5,
+          -51.6133
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 153,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1004901,
+        "sha256": "bd8f4286765cc81358e53c1309ea37c0efb584d4c2cdcbac20bf4acdce34a426"
+      },
+      {
+        "frameIndex": 25,
+        "file": "frame_0025.png",
+        "tick": 22465,
+        "simTimeS": 374.4167,
+        "wallCaptureMs": 3241.8,
+        "pos": [
+          0,
+          -3.5,
+          -51.3967
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 153,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1008518,
+        "sha256": "e31632e649d76abe91cc3be63d50fb004dbd2c454756d9cb76997496bc33a7d1"
+      },
+      {
+        "frameIndex": 26,
+        "file": "frame_0026.png",
+        "tick": 22470,
+        "simTimeS": 374.5,
+        "wallCaptureMs": 3190.1,
+        "pos": [
+          0,
+          -3.5,
+          -51.18
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 153,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1010354,
+        "sha256": "98565de95ab91fa8b9da762577afa713acfffaf10113f118063d62c6dad2b471"
+      },
+      {
+        "frameIndex": 27,
+        "file": "frame_0027.png",
+        "tick": 22475,
+        "simTimeS": 374.5833,
+        "wallCaptureMs": 3092.6,
+        "pos": [
+          0,
+          -3.5,
+          -50.9633
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 153,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1010740,
+        "sha256": "f1f51ff0aced53b5beb82e89f1b3fc64be9cd1ff5b6823c26d2d055d493bb8de"
+      },
+      {
+        "frameIndex": 28,
+        "file": "frame_0028.png",
+        "tick": 22480,
+        "simTimeS": 374.6667,
+        "wallCaptureMs": 3076.3,
+        "pos": [
+          0,
+          -3.5,
+          -50.7467
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 153,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1009132,
+        "sha256": "94ebd1f2df0b9f0c00d65a7f8f6966efbcd2ec11b0bf74e586d07ec9d36c967c"
+      },
+      {
+        "frameIndex": 29,
+        "file": "frame_0029.png",
+        "tick": 22485,
+        "simTimeS": 374.75,
+        "wallCaptureMs": 3166.5,
+        "pos": [
+          0,
+          -3.5,
+          -50.53
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 152,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1004146,
+        "sha256": "673524990572678e8d98a243732859ca371ca6799bb2114e2ace6d106ecc5eb6"
+      },
+      {
+        "frameIndex": 30,
+        "file": "frame_0030.png",
+        "tick": 22490,
+        "simTimeS": 374.8333,
+        "wallCaptureMs": 3195.2,
+        "pos": [
+          0,
+          -3.5,
+          -50.3133
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 152,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1001381,
+        "sha256": "acac826b4c928941c5c8ab749f7ec8581adc1fec82725de83b7a23ff51f4c86f"
+      },
+      {
+        "frameIndex": 31,
+        "file": "frame_0031.png",
+        "tick": 22495,
+        "simTimeS": 374.9167,
+        "wallCaptureMs": 3129.5,
+        "pos": [
+          0,
+          -3.5,
+          -50.0967
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 150,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1005260,
+        "sha256": "14cf309cccc6e1e6c46d8abefeb7699c11ad8a924a6c5f82c31de81f175918e0"
+      },
+      {
+        "frameIndex": 32,
+        "file": "frame_0032.png",
+        "tick": 22500,
+        "simTimeS": 375,
+        "wallCaptureMs": 3205.1,
+        "pos": [
+          0,
+          -3.5,
+          -49.88
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 149,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1008300,
+        "sha256": "0513e455bde364ed7c8ab925324cf60d665279ebb3f1cd24f68bf69517c22513"
+      },
+      {
+        "frameIndex": 33,
+        "file": "frame_0033.png",
+        "tick": 22505,
+        "simTimeS": 375.0833,
+        "wallCaptureMs": 3228.7,
+        "pos": [
+          0,
+          -3.5,
+          -49.6633
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 148,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1009210,
+        "sha256": "666647050e3ca4eba4f4184d6c501900bcf18a1e2c76d488ae7a5a693bd03767"
+      },
+      {
+        "frameIndex": 34,
+        "file": "frame_0034.png",
+        "tick": 22510,
+        "simTimeS": 375.1667,
+        "wallCaptureMs": 3317.4,
+        "pos": [
+          0,
+          -3.5,
+          -49.4467
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 148,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1008177,
+        "sha256": "9b0fd3c457a31ade72acc437254911aae3cb842fb18d56628dae57d4a3efc4eb"
+      },
+      {
+        "frameIndex": 35,
+        "file": "frame_0035.png",
+        "tick": 22515,
+        "simTimeS": 375.25,
+        "wallCaptureMs": 3287.9,
+        "pos": [
+          0,
+          -3.5,
+          -49.23
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 147,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1012015,
+        "sha256": "b9b8c6ca4a9716249842f26e735bfeeab654091e94b2d8a84cf197d6d1b1f4df"
+      },
+      {
+        "frameIndex": 36,
+        "file": "frame_0036.png",
+        "tick": 22520,
+        "simTimeS": 375.3333,
+        "wallCaptureMs": 3186.8,
+        "pos": [
+          0,
+          -3.5,
+          -49.0133
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 147,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1015863,
+        "sha256": "9735b99c4f57f18f2872e4f6922e46ce1f52ba442f97fd2068a515ba86674414"
+      },
+      {
+        "frameIndex": 37,
+        "file": "frame_0037.png",
+        "tick": 22525,
+        "simTimeS": 375.4167,
+        "wallCaptureMs": 3104,
+        "pos": [
+          0,
+          -3.5,
+          -48.7967
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 147,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1020659,
+        "sha256": "72cd2981be79e585562e1b91e67410761ccc08811672ae3cecec5f0725f92099"
+      },
+      {
+        "frameIndex": 38,
+        "file": "frame_0038.png",
+        "tick": 22530,
+        "simTimeS": 375.5,
+        "wallCaptureMs": 3107.4,
+        "pos": [
+          0,
+          -3.5,
+          -48.58
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 146,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1025750,
+        "sha256": "f16a529a91694265ecfa2030d68b151db7dfb89e38ae118fe734f69639066e3b"
+      },
+      {
+        "frameIndex": 39,
+        "file": "frame_0039.png",
+        "tick": 22535,
+        "simTimeS": 375.5833,
+        "wallCaptureMs": 3126.7,
+        "pos": [
+          0,
+          -3.5,
+          -48.3633
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 145,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1020993,
+        "sha256": "29e5652510bc70ba1b293ccf16fadf4a7568413a164551b41b50f39af407872e"
+      },
+      {
+        "frameIndex": 40,
+        "file": "frame_0040.png",
+        "tick": 22540,
+        "simTimeS": 375.6667,
+        "wallCaptureMs": 3105.1,
+        "pos": [
+          0,
+          -3.5,
+          -48.1467
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 145,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1018502,
+        "sha256": "e86cbfa0379a408a8aa86e7451cc4cca120234e4465e24ad788c8af998ba3a0b"
+      },
+      {
+        "frameIndex": 41,
+        "file": "frame_0041.png",
+        "tick": 22545,
+        "simTimeS": 375.75,
+        "wallCaptureMs": 3042.5,
+        "pos": [
+          0,
+          -3.5,
+          -47.93
+        ],
+        "eyeY": -1.85,
+        "yaw": -3.1416,
+        "pitch": -0.1,
+        "areaId": "9",
+        "doorOpenProgress": 1,
+        "escapeActive": true,
+        "torchLocation": "rides_at",
+        "drawCalls": 145,
+        "roomVisibility": {
+          "zone": "rooms",
+          "standingIn": [
+            "pillars"
+          ],
+          "visible": [
+            "front",
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ]
+        },
+        "bytes": 1019363,
+        "sha256": "3727c593239a85633b862cfa0f2fc448a917c80f30d9831dfcf6f5156050479d"
+      }
+    ]
+  },
+  "consoleLines": [
+    "[log]                                                  \n▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ \n▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  \n  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    \n  ██     ██ ██ ██   ▀████▄   ██    ██  █████    \n  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  \n▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ \n▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                \n===============================================\nImmersive Web SDK v1.1.0\nThree.js r185\nEliCS v3.4.2"
+  ],
+  "errors": []
+}
