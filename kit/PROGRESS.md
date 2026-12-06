@@ -985,7 +985,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; 65 MiB free. Preserve originals, notes and stock Blender archive. No large local builds or King 7 bake.
+- The lead's disk: 20 GB; 46 MiB free. Preserve originals, notes and stock Blender archive. No large local builds or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1022,7 +1022,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 - `/root/gallery_bay1_blender_builder`: R49B: port the exact final floor trial to current main, reproduce the single-pixel discrepancy, then compare how sand and chipped paving meet the two nearest statue bases. New shader check assigned.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
-- `/root/ruling_audit_and_gate_builder`: separate the moving torch visibility and mount fixes on the shared base; test the jagged dark bands on solid fingertips without changing global light.
+- `/root/ruling_audit_and_gate_builder`: check the hand finish through the real key-room exit, gallery and burial torch dip. Compare the shared hand, mount fix and fingertip lighting independently. No room or global light changes.
 - `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
 - `/root/treasury_unit_builder`: R6: refine independent clay offering jars, tied linen mouths and contact with the floor at player height. Preserve chest craft, pickup, reach, adjoining art and lighting.
@@ -2854,6 +2854,8 @@ none
   - 1:19 AM MT: Decoded all 30 separate escape mirror-check frames. The original differed by up to 57,074 pixels; the mirror-only version matched all 15 draws. This does not prove full-film repeatability.
   - 1:19 AM MT: Compared the new canyon cut, lower lip, tapered scorpion toes and moving key-room exit. The walking trial shows the doorway side washing out. No visual acceptance, new publication or sound spending.
   - 1:19 AM MT: After tick: pillar art and portal trials returned separately. Builder supplied with moving-instance and mirror-frame follow-ups. Original pictures queued for Status 159.
+  - 1:21 AM MT: compaction, the two-hundred-and-fourth; the picture check passed. Canyon contacts, treasury craft and carved exit landed and passed matched room tests. Clock ticked; status delivery pending.
+  - 1:22 AM MT: Status 158: all 96 attachments acknowledged. Compared decoded delivery copies before releasing scratch; summed free-space change 251,289,600 bytes. Confirmed all 182 original records remain. No publication.
 
 ## From planning (Dec 1, 2026)
 

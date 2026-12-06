@@ -1204,8 +1204,9 @@ export class Engine {
       this.handsMotionPhaseS;
     const torchIntensity = evaluateCarriedTorchIntensity(simTimeS);
     const handsLight = this.blockout?.torchAsset.light ?? null;
-    const torchInWorldHolder =
-      this.walkSim?.state.tools.inventory.torch.location === 'door_seal_holder';
+    const tools = this.walkSim?.state.tools;
+    const torchInWorldHolder = tools?.inventory.torch.location === 'door_seal_holder' ||
+      (tools?.inventory.torch.location === 'rides_at' && tools.torchHolderId !== null);
 
     if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
       // Single-source mutual exclusion: hands flame light burns at config/look.json strength; stand-in is OFF.
