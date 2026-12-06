@@ -213,29 +213,46 @@ void main() {`,
   if (uTorchBurning > 0.5) {
     vec3 baseAlb = diffuseColor.rgb;
     if (uIsTorchRole > 0.5) {
-      // Physical wrap-diffuse grazing light from the finite-radius flame above the torch cylinder:
-      // lights stained khaki-tan cloth (especially upper turns under the flame, NO self-glow),
-      // rusted iron straps/rivets, wide dull brass collar (with darker rolled rim), charred wood & leather grip.
+      // Physical wrap-diffuse grazing light from the finite-radius flame above the torch cylinder,
+      // separated by PBR metalnessFactor so dark forged iron straps stay black iron with crisp bevel glints,
+      // dielectric oil-soaked linen reads warm khaki-tan inside the cage, and the brass ferrule gleams bright gold.
       vec3 nView = normalize(vNormal);
       vec3 nWorld = normalize(vTorchSelfWorldNormal);
+      vec3 vDir = normalize(vViewPosition);
+      vec3 lFlameV = normalize(vec3(0.08, 0.88, 0.46));
+      vec3 lSideV = normalize(vec3(-0.35, 0.72, 0.60));
+      float metalMask = smoothstep(0.22, 0.52, metalnessFactor);
       float topWrap = clamp(0.38 + 0.62 * nWorld.y, 0.10, 1.0);
       float camShade = clamp(0.30 + 0.70 * max(0.0, nView.z), 0.14, 1.0);
       float headMask = smoothstep(0.156, 0.168, vTorchSelfLocalPos.y);
       float rimMask = smoothstep(0.152, 0.156, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.162, 0.168, vTorchSelfLocalPos.y));
       float collarMask = smoothstep(0.122, 0.128, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.153, 0.159, vTorchSelfLocalPos.y));
       float shaftMask = 1.0 - smoothstep(0.122, 0.128, vTorchSelfLocalPos.y);
-      // Keep the rolled rim darker than the brass ferrule ring (no pale-cream rim blowout under direct flame)
-      outgoingLight *= mix(1.0, 0.34, rimMask);
+      float headIronMask = headMask * metalMask;
+      float headLinenMask = headMask * (1.0 - metalMask);
+      float brassMask = collarMask * metalMask;
+      // Darken forged black-iron cage straps and rolled rim so iron frames the lighter linen instead of reading flat grey
+      outgoingLight *= mix(1.0, 0.24, headIronMask);
+      outgoingLight *= mix(1.0, 0.26, rimMask);
       // Flame-from-above directional falloff: upper turns catch stronger warm flame light, lower turns & folds fall off
       float headFalloff = 0.56 + 1.08 * smoothstep(0.162, 0.280, vTorchSelfLocalPos.y);
-      outgoingLight += baseAlb * headMask * topWrap * camShade * headFalloff * 1.55 * vec3(1.0, 0.68, 0.34);
-      // Brass ferrule collar: warm gold-tinted metallic diffuse + gold-tinted specular glint (R29 Item 6: never pale grey!)
-      vec3 vDir = normalize(vViewPosition);
-      vec3 lFlameV = normalize(vec3(0.10, 0.86, 0.50));
+      // Oil-soaked woven linen (dielectric): warm khaki-tan cloth catching flame light from above
+      outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * 4.6 * vec3(1.15, 0.82, 0.44);
+      // Forged black iron cage (metallic): dark charcoal body with narrow warm-flame bevel & rivet glints (no pale outer Fresnel halo)
+      float ironSpec1 = pow(max(0.0, dot(nView, normalize(vDir + lFlameV))), 32.0);
+      float ironSpec2 = pow(max(0.0, dot(nView, normalize(vDir + lSideV))), 24.0);
+      outgoingLight += headIronMask * headFalloff * (
+        baseAlb * (0.09 * topWrap * camShade) * vec3(0.74, 0.70, 0.66) +
+        (ironSpec1 * 0.34 + ironSpec2 * 0.18) * vec3(1.0, 0.74, 0.44)
+      );
+      // Bright burnished antique brass ferrule collar: deeper antique-bronze sides + champagne-gold cylindrical specular gleam
       vec3 hBrass = normalize(vDir + lFlameV);
-      float brassSpec = pow(max(0.0, dot(nView, hBrass)), 16.0);
-      outgoingLight += baseAlb * collarMask * clamp(0.42 + 0.48 * nWorld.y, 0.22, 0.92) * camShade * 0.82 * vec3(1.0, 0.72, 0.26);
-      outgoingLight += baseAlb * collarMask * brassSpec * 1.45 * vec3(1.18, 0.78, 0.22);
+      float brassBroad = pow(max(0.0, dot(nView, hBrass)), 10.0);
+      float brassSharp = pow(max(0.0, dot(nView, hBrass)), 42.0);
+      float brassSide = pow(max(0.0, dot(nView, normalize(vDir + vec3(-0.28, 0.62, 0.72)))), 18.0);
+      float brassWrap = clamp(0.32 + 0.68 * pow(max(0.0, nView.z), 1.6), 0.14, 1.0);
+      outgoingLight += baseAlb * brassMask * clamp(0.40 + 0.60 * nWorld.y, 0.20, 1.0) * brassWrap * 0.92 * vec3(1.10, 0.84, 0.38);
+      outgoingLight += baseAlb * brassMask * (brassBroad * 1.45 + brassSharp * 2.40 + brassSide * 0.95) * vec3(1.28, 1.04, 0.54);
       // Dark charred wood shaft stays genuinely dark charred wood with visible grain
       outgoingLight += baseAlb * shaftMask * camShade * 0.52 * vec3(1.0, 0.68, 0.36);
     }
@@ -249,21 +266,31 @@ void main() {`,
       float sleeveBounce = max(0.0, normalize(vNormal).z) * 0.72;
       float floorBounce = max(0.0, -normalize(vTorchSelfWorldNormal).y) * 0.45;
       float bounceW = min(1.0, sleeveBounce + floorBounce);
-      outgoingLight += baseAlb * uTorchBounceGain * bounceW * vec3(1.0, 0.86, 0.72);
+      float ironBounceSuppress = uIsTorchRole > 0.5
+        ? smoothstep(0.156, 0.168, vTorchSelfLocalPos.y) * smoothstep(0.22, 0.52, metalnessFactor)
+        : 0.0;
+      outgoingLight += baseAlb * uTorchBounceGain * bounceW * mix(1.0, 0.12, ironBounceSuppress) * vec3(1.0, 0.86, 0.72);
     }
     if (uChromaKeep < 0.999) {
       float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
       float collarPreserve = uIsTorchRole > 0.5
         ? smoothstep(0.122, 0.128, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.153, 0.159, vTorchSelfLocalPos.y))
         : 0.0;
+      float ironDesat = uIsTorchRole > 0.5
+        ? smoothstep(0.156, 0.168, vTorchSelfLocalPos.y) * smoothstep(0.22, 0.52, metalnessFactor)
+        : 0.0;
       float cKeep = uIsHandRole > 0.5
         ? uChromaKeep * mix(0.82, 1.0, smoothstep(0.04, 0.24, lum)) * mix(1.0, 0.86, smoothstep(0.28, 0.65, lum))
-        : mix(uChromaKeep, 1.0, collarPreserve);
+        : mix(mix(uChromaKeep, 1.0, collarPreserve), 0.35, ironDesat);
       outgoingLight = mix(vec3(lum), outgoingLight, cKeep);
     }
   }
   float kneeMax = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b);
-  outgoingLight *= 1.0 / (1.0 + kneeMax / uNearLightKnee);
+  float collarBrassBoost = uIsTorchRole > 0.5
+    ? smoothstep(0.122, 0.128, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.153, 0.159, vTorchSelfLocalPos.y)) * smoothstep(0.22, 0.52, metalnessFactor)
+    : 0.0;
+  float localKnee = mix(uNearLightKnee, 0.78, collarBrassBoost);
+  outgoingLight *= 1.0 / (1.0 + kneeMax / localKnee);
 }
 ${FRAG_MARK}`,
       );
