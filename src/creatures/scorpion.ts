@@ -330,6 +330,7 @@ export class ScorpionRig {
     markHeroPart(this.root, 'scorpion_root');
     markHeroPart(this.bodyGroup, 'scorpion_body');
     this.root.add(this.bodyGroup);
+    (globalThis as { __DTE_SCORPION_RIG__?: ScorpionRig }).__DTE_SCORPION_RIG__ = this;
 
     // Deterministic procedural PBR chitin textures & materials (3.0 MB <= 4 MB, zero emissive)
     this.materials = createScorpionMaterials(this.seed);
