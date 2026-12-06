@@ -1,0 +1,61 @@
+{
+ "state": "baseline",
+ "revision": "357dbee813e400e3d57edef93d620df1c7eea253",
+ "trackedChanges": 0,
+ "errors": [],
+ "url": "/?mode=live&tier=rough&scene=blockout",
+ "loadSeconds": 4.02,
+ "cubeFaceAttachFirst2s": 0,
+ "liveLoop12s": {
+  "cubeFaceAttach": 6,
+  "frames": 0,
+  "meanMs": null,
+  "medianMs": null,
+  "roomCaptures": 1,
+  "tickFrom": 4,
+  "tickTo": 12
+ },
+ "take": {
+  "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+  "ticks": 3536,
+  "frames": 1769,
+  "preset": "escape.walk",
+  "seed": 1922
+ },
+ "draws": [
+  {
+   "frame": 177,
+   "tick": 354,
+   "pixelsSha256": "6a1cf7dd3001e428c0fd3e053df68fdda4e1efefaec16ca93bf8a542f0486471",
+   "ms": 36058,
+   "cubeFaceAttachDuringDraw": 6,
+   "roomCaptures": 1
+  },
+  {
+   "frame": 360,
+   "tick": 720,
+   "pixelsSha256": "a1d0e45dbd8cd7ddb52285aae23c7766a0c0dc603d6ef26d345c9532c962b757",
+   "ms": 5179,
+   "cubeFaceAttachDuringDraw": 6,
+   "roomCaptures": 1
+  },
+  {
+   "frame": 720,
+   "tick": 1440,
+   "pixelsSha256": "d13f5dafa29eefaa6a4038925e182a57cdbe606cb64ac6799128709650513f88",
+   "ms": 2789,
+   "cubeFaceAttachDuringDraw": 0,
+   "roomCaptures": 0
+  },
+  {
+   "frame": 720,
+   "tick": 1440,
+   "pixelsSha256": "d13f5dafa29eefaa6a4038925e182a57cdbe606cb64ac6799128709650513f88",
+   "ms": 894,
+   "cubeFaceAttachDuringDraw": 0,
+   "roomCaptures": 0
+  }
+ ],
+ "cubeFaceAttachBeforeTake": 6,
+ "consoleNotes": []
+}
