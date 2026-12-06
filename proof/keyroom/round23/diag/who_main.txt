@@ -1,0 +1,57 @@
+ret_far walker [-0.035, -72.992, -3.13, -0.1] lines read 5100
+  far doorway, its two sides and head (through the wall, z over -70.19)
+      11 +x  bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x 0.50..0.50 y -3.35..-1.55 z -69.99..-69.94 / main L 61.6
+      11 -x  bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x -0.50..-0.50 y -3.35..-1.55 z -70.00..-69.94 / main L 75.8
+  far wall, gallery face (z -70.20), within 0.6 m of the opening : nothing read
+  entry doorway, in its depth (z -65.99 to -65.3)
+      21 +x  corridors_portals_minor < corridors_built / 842:corridors_portals_minor: x 0.49..0.60 y -3.08..-1.49 z -65.68..-65.46 / main L 46.2
+      17 -x  corridors_portals_minor < corridors_built / 842:corridors_portals_minor: x -0.60..-0.49 y -2.68..-1.49 z -65.68..-65.46 / main L 43.5
+      11 -x  exterior_desert_horizon < area_1_camp / 621:mat_desert_horizon_baked: x -0.53..-0.31 y -3.08..-2.28 z -65.46..-65.31 / main L 61.9
+      10 mid exterior_desert_horizon < area_1_camp / 621:mat_desert_horizon_baked: x -0.28..-0.09 y -3.10..-2.69 z -65.41..-65.30 / main L 67.9
+       4 +x  bk_bridge_shell_2 < bk_bridge_shell / 626:bk_sandstone_slab: x 0.60..0.60 y -3.02..-1.88 z -65.79..-65.69 / main L 45.1
+  entry wall, room face (z about -66), within 0.8 m of the opening
+      83 +x  bk_keyroom_shell_1 < bk_keyroom_shell / 622:bk_sandstone_blocks: x 0.92..1.40 y -2.99..-1.16 z -66.07..-66.00 / main L 54.0
+      77 -x  bk_keyroom_shell_1 < bk_keyroom_shell / 622:bk_sandstone_blocks: x -1.39..-0.92 y -2.62..-1.16 z -66.00..-66.00 / main L 48.3
+      70 +x  bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x 0.31..0.89 y -2.98..-1.17 z -66.10..-66.01 / main L 58.4
+      51 -x  bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x -0.98..-0.60 y -2.61..-1.17 z -66.10..-66.02 / main L 51.8
+       5 mid bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x 0.17..0.28 y -1.17..-1.17 z -66.10..-66.10 / main L 58.1
+ret_mid walker [-0.023, -71.995, -3.13, -0.1] lines read 5100
+  far doorway, its two sides and head (through the wall, z over -70.19)
+      27 +x  bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x 0.50..0.50 y -2.87..-1.54 z -70.00..-69.93 / main L 68.5
+      25 -x  bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x -0.50..-0.50 y -2.85..-1.55 z -70.00..-69.93 / main L 81.0
+  far wall, gallery face (z -70.20), within 0.6 m of the opening : nothing read
+  entry doorway, in its depth (z -65.99 to -65.3)
+      30 +x  corridors_portals_minor < corridors_built / 842:corridors_portals_minor: x 0.49..0.59 y -3.27..-1.54 z -65.68..-65.46 / main L 46.7
+      20 -x  corridors_portals_minor < corridors_built / 842:corridors_portals_minor: x -0.59..-0.50 y -2.57..-1.54 z -65.68..-65.46 / main L 46.2
+      20 mid exterior_desert_horizon < area_1_camp / 621:mat_desert_horizon_baked: x -0.29..-0.02 y -3.30..-2.58 z -65.46..-65.30 / main L 68.8
+      14 -x  exterior_desert_horizon < area_1_camp / 621:mat_desert_horizon_baked: x -0.48..-0.32 y -3.27..-2.23 z -65.51..-65.30 / main L 66.2
+       6 +x  bk_bridge_shell_2 < bk_bridge_shell / 626:bk_sandstone_slab: x 0.60..0.60 y -3.19..-1.55 z -65.84..-65.69 / main L 44.2
+       4 -x  bk_bridge_shell_2 < bk_bridge_shell / 626:bk_sandstone_slab: x -0.60..-0.60 y -2.52..-1.56 z -65.89..-65.78 / main L 51.5
+  entry wall, room face (z about -66), within 0.8 m of the opening
+     124 +x  bk_keyroom_shell_1 < bk_keyroom_shell / 622:bk_sandstone_blocks: x 0.92..1.40 y -3.15..-1.26 z -66.09..-66.00 / main L 57.1
+      96 +x  bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x 0.32..0.90 y -3.14..-1.27 z -66.10..-66.01 / main L 59.5
+      96 -x  bk_keyroom_shell_1 < bk_keyroom_shell / 622:bk_sandstone_blocks: x -1.40..-0.92 y -2.51..-1.26 z -66.00..-66.00 / main L 52.4
+      66 -x  bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x -0.97..-0.60 y -2.50..-1.27 z -66.10..-66.05 / main L 53.6
+       8 mid bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x 0.13..0.29 y -1.27..-1.27 z -66.10..-66.10 / main L 59.8
+       3 +x  bridge_far_door_gilded < area_5_bridge / 154:bridge_hammered_gold: x 0.60..0.92 y -2.19..-1.57 z -66.00..-66.00 / main L 59.2
+ret_near walker [-0.013, -71.085, -3.13, -0.1] lines read 5100
+  far doorway, its two sides and head (through the wall, z over -70.19)
+     104 +x  bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x 0.50..0.50 y -2.42..-1.56 z -70.00..-69.93 / main L 47.6
+     101 -x  bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x -0.50..-0.50 y -2.41..-1.57 z -70.00..-69.93 / main L 90.3
+  far wall, gallery face (z -70.20), within 0.6 m of the opening : nothing read
+  entry doorway, in its depth (z -65.99 to -65.3)
+      53 +x  corridors_portals_minor < corridors_built / 842:corridors_portals_minor: x 0.32..0.60 y -3.07..-1.32 z -65.68..-65.40 / main L 51.8
+      41 -x  corridors_portals_minor < corridors_built / 842:corridors_portals_minor: x -0.60..-0.32 y -2.75..-1.32 z -65.68..-65.46 / main L 47.8
+      28 mid corridors_portals_minor < corridors_built / 842:corridors_portals_minor: x -0.29..0.30 y -1.32..-1.32 z -65.68..-65.68 / main L 50.0
+      23 -x  exterior_desert_horizon < area_1_camp / 621:mat_desert_horizon_baked: x -0.55..-0.32 y -3.08..-2.18 z -65.49..-65.31 / main L 64.4
+      15 mid exterior_desert_horizon < area_1_camp / 621:mat_desert_horizon_baked: x -0.29..-0.08 y -3.10..-2.78 z -65.42..-65.31 / main L 68.8
+       9 +x  bk_bridge_shell_2 < bk_bridge_shell / 626:bk_sandstone_slab: x 0.60..0.60 y -3.26..-1.32 z -65.92..-65.70 / main L 44.7
+       8 -x  bk_bridge_shell_2 < bk_bridge_shell / 626:bk_sandstone_slab: x -0.60..-0.60 y -2.71..-1.34 z -65.98..-65.70 / main L 51.9
+       3 +x  bridge_far_door_gilded < area_5_bridge / 154:bridge_hammered_gold: x 0.60..0.60 y -1.87..-1.34 z -65.97..-65.92 / main L 60.1
+  entry wall, room face (z about -66), within 0.8 m of the opening
+     193 +x  bk_keyroom_shell_1 < bk_keyroom_shell / 622:bk_sandstone_blocks: x 0.92..1.40 y -3.23..-1.09 z -66.10..-66.00 / main L 59.9
+     157 -x  bk_keyroom_shell_1 < bk_keyroom_shell / 622:bk_sandstone_blocks: x -1.40..-0.92 y -2.68..-1.09 z -66.00..-66.00 / main L 55.5
+     136 +x  bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x 0.31..0.90 y -3.21..-1.10 z -66.10..-66.00 / main L 60.7
+      95 -x  bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x -0.97..-0.60 y -2.67..-1.11 z -66.10..-66.02 / main L 55.8
+       8 mid bk_keyroom_doorframes < area_6_keyroom / 623:bk_sandstone_slab: x 0.15..0.29 y -1.11..-1.11 z -66.10..-66.10 / main L 60.7
+       4 -x  bridge_far_door_gilded < area_5_bridge / 154:bridge_hammered_gold: x -0.92..-0.91 y -2.68..-1.35 z -66.00..-66.00 / main L 55.6
