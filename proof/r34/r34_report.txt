@@ -1,0 +1,28 @@
+Round 34 — Scorpion Head-to-First-Shell-Plate Transition (Not a Pass / Not Merged)
+Code branch: agent/scorpion-r34-transition @ e83b9228 (branched from unchanged R33 control agent/scorpion-r33-chitin @ 20435fe5)
+Proof branch: agent/scorpion-look-proof-r34 (branched from origin/main @ b80da819)
+Disk check: 215 MB free before start -> 200 MB free after all captures & cleanup (no second clone; existing jobs untouched).
+
+1. Verified SHA-256 of supplied reference keys (all 4 exact matches):
+   - S09.png: 35ce112a9b18133522676bb019fbb0b5c35d3315cee56292dfd475fe860f63e8
+   - T-G.png: 0f91eebd1471e84656bb673eaafd8ef3d538ef0de403ae964d79b646660d281f
+   - T-H.png: 12fc138c7d55be2b0675108db92aeb9316b1b85df7bbbcc9041ee81e658550c5
+   - 04-LOOK.md: 5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d
+
+2. Controls preserved 100% bit-identically (0 pixels changed outside carapace z in [0.44..1.28]):
+   - Claws, legs, footfalls, timing, ground contacts, stone occlusion, eyes (emissive=0), chelicerae, rear shell (z < 0.44), lighting, camera, and route unchanged.
+   - Expedition moving carried warm torch at player height: floor (-3.40) + walk.eyeHeightM (1.65) = -1.75 m eye, lifted flame -1.55 m, camera offset [-0.26, +0.20, +0.63], 16 cd, 11.5 m range, decay 2.0, #ff9838 with flicker; walking route 8.0 m -> 5.0 m (z=-90.4 -> -93.4).
+   - Typecheck (tsc --noEmit) & vitest src/creatures/: 11/11 passed. Console errors: 0.
+
+3. Three independent trials compared side-by-side against unchanged R33 control (Left = R33, Right = Trial):
+   - Trial A (uR34TransMode=1, UNSUCCESSFUL): narrow diffuse-only darkening in collar seam (z=0.92..1.16).
+     * walk_7p5m: 0.604% px, maxDiff=5; mid_5p4m: maxDiff=6; close_3p9m: maxDiff=9.
+     * Why it failed: MeshPhysicalMaterial clearcoat (0.42) + envMap specular paint right over a diffuse-only shadow, making the seam invisible at ordinary playback.
+   - Trial B (uR34TransMode=2, tight collar seam + leading plate-1 arch only, z >= 0.76):
+     * Suppresses clearcoat (0.98), specular (0.92), and indirectDiffuse/Specular (0.88/0.94) inside the recessed collar seam + subtle satin-obsidian leading arch on plate 1.
+     * walk_7p5m: 0.740% px strictly in x=[0.410..0.589], y=[0.402..0.498], maxDiff=31; mid_5p4m: maxDiff=31; close_3p9m: maxDiff=32.
+     * Ordinary playback visibility: clearly separates the dark collar line behind the head at 7.5 m -> 5.0 m, while leaving the upper half of plate 1 rock-textured.
+   - Trial C (uR34TransMode=3, default on branch — cavity-suppressed collar seam + fading first-plate chitin glaze z=0.44..1.08 + subtle brow/arch framing):
+     * Adds a restrained satin-obsidian glaze across plate 1 only (fading to 0.0 at tergite 1/2 groove z=0.44, zero retint behind z=0.44) plus quiet brow/arch catchlight framing the dark collar seam.
+     * walk_7p5m: 2.045% px strictly in x=[0.406..0.595], y=[0.361..0.530], maxDiff=30 (swayR: maxDiff=33); mid_5p4m: 5.012% px, maxDiff=33; close_3p9m: 14.292% px, maxDiff=34.
+     * Ordinary playback visibility: visibly breaks the head shield away from the rear shell across the entire 8.0 m -> 5.0 m walk under the moving carried warm torch AND removes the abrupt head-to-rock join on plate 1 without broadly retinting the rear shell or altering the eyes.

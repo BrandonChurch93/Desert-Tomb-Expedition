@@ -1,0 +1,20 @@
+{
+  "setupInfo": {
+    "bodyPosXZ": [
+      0,
+      0
+    ],
+    "hasR33Uniform": true,
+    "hasR34Uniform": true,
+    "emissiveHex": 0,
+    "emissiveIntensity": 0,
+    "eyeHeightM": 1.65,
+    "torch": {
+      "color": "ff9838",
+      "intensity": 16,
+      "distance": 11.5,
+      "decay": 2
+    }
+  },
+  "consoleErrors": []
+}
