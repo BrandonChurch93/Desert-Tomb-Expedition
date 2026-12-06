@@ -1,0 +1,20 @@
+z -73.0, posts of the escape unit's doorway frame, L median / median rgb, post at -x then post at +x:
+  main                                     70.9 / 221 163 68 ; 59.8 / 208 124 32
+  last jamb                                78.3 / 230 187 104 ; 85.4 / 241 210 146
+  last jamb, both torch lights cut         70.6 / 220 162 68 ; 58.0 / 203 119 31
+  last jamb, far wall torch light cut      75.4 / 227 178 90 ; 64.8 / 214 143 60
+  last jamb, right wall torch light cut    73.4 / 224 172 80 ; 83.9 / 239 205 136
+ret_mid walker z -71.995, first thing on each of 5100 lines of sight in the walked state:
+   5100 escape_dust_sheets < area_9_escape                   x -1.02..1.02 y -2.55..-1.50 z -70.60..-70.60
+   first and second thing, commonest: [(('escape_dust_sheets', 'keyroom_far_wall_gallery_face'), 3219), (('escape_dust_sheets', 'keyroom_door_haze'), 997), (('escape_dust_sheets', 'escape_dust_sheets'), 582), (('escape_dust_sheets', 'hero_door_keyroom_exit'), 162), (('escape_dust_sheets', 'keyroom_door_exit'), 140)]
+   main post at -x: not in view
+   main post at +x: not in view
+   last jamb post at -x: not in view
+   last jamb post at +x: not in view
+ret_near walker z -71.085, first thing on each of 5100 lines of sight in the walked state:
+   5100 escape_dust_sheets < area_9_escape                   x -0.36..0.35 y -2.09..-1.73 z -70.60..-70.60
+   first and second thing, commonest: [(('escape_dust_sheets', 'keyroom_door_haze'), 1979), (('escape_dust_sheets', 'keyroom_far_wall_gallery_face'), 1701), (('escape_dust_sheets', 'escape_dust_sheets'), 1420)]
+   main post at -x: not in view
+   main post at +x: not in view
+   last jamb post at -x: not in view
+   last jamb post at +x: not in view
