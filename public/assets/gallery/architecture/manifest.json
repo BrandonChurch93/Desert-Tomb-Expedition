@@ -11,7 +11,7 @@
       "path": "public/assets/gallery/architecture/beam.glb",
       "kind": "model",
       "bytes": 239544,
-      "sha256": "0e1dd4917d84d29e2e19bb7ffa8d70d6a996fb6337914f13afa6348df774391c"
+      "sha256": "7484d4c7c7c69efffef7ed3155a9425e4985a749f803511c24d7bb29546d6d19"
     },
     {
       "path": "public/assets/gallery/architecture/ceiling.glb",
@@ -148,20 +148,20 @@
     {
       "path": "public/assets/gallery/architecture/maps/beam_albedo.png",
       "kind": "map albedo",
-      "bytes": 115377,
-      "sha256": "812cb5aba903578a6407a46a4afab0572f51520ee42a82f516578d4507a787cf"
+      "bytes": 76464,
+      "sha256": "9ec2a9439e4322b5aaf8b8354774bba0e76411d006ffd0162f7d1a8fbe63d922"
     },
     {
       "path": "public/assets/gallery/architecture/maps/beam_normal.png",
       "kind": "map normal",
-      "bytes": 196173,
-      "sha256": "227a0d23b6d0cf0b0b92ea23e0fd7bd8e101272c464a0fe96ebf9f5e0ad2ae86"
+      "bytes": 205217,
+      "sha256": "ab1c26c3da34ef6ad3c06356d9eab0ecd304e7f51b8f842f82ca8bb48f07ca0d"
     },
     {
       "path": "public/assets/gallery/architecture/maps/beam_orm.png",
       "kind": "map orm",
-      "bytes": 210362,
-      "sha256": "76dff979b4e5ff358c8f81ecdaf3d3d2c7ee4040ac216701b88f3fa282d9accb"
+      "bytes": 196100,
+      "sha256": "368c6faf33f9ab38df6b6724acc757bbada90998b9ec4e97685c93b1a74d1f2e"
     },
     {
       "path": "public/assets/gallery/architecture/maps/ceiling_albedo.png",
