@@ -43,6 +43,8 @@ export interface PerformerFrame {
 export interface HandReachSpec {
   hand: 'left' | 'right' | 'both';
   targetWorld: Vec3;
+  /** Optional crouch-depth reference Y when grasping higher on an upright shaft without changing stance/camera. */
+  crouchRefY?: number;
   /** Weight factor 0..1 (adds subtle downward inertia dip during lift). */
   weight: number;
   /** Distinct curve seed index so no two reaches share the same arc. */
@@ -273,11 +275,45 @@ export function evaluatePerformerTimeline(
       prevX = posX;
       prevZ = posZ;
 
+      // 1b. Grounded human crouch & forward torso lean for low-target reaches (feet on route stay fixed).
+      // Brings the shoulder within ordinary human arm reach (~0.68-0.75 m) of low crate targets
+      // without changing route position, camera lens, grab point, pickup event, or object mount.
+      let crouchDropY = 0;
+      let torsoLeanX = 0;
+      let torsoLeanZ = 0;
+      if (seg.kind === 'reach' && seg.reach) {
+        const r = seg.reach;
+        const crouchRefY = r.crouchRefY ?? r.targetWorld[1];
+        const lowness = clamp((posY + 0.90 - crouchRefY) / 0.70, 0, 1);
+        if (lowness > 0) {
+          let crouchEnv = 0;
+          if (u < 0.45) {
+            crouchEnv = smoothstep(u / 0.45);
+          } else if (u < 0.62) {
+            crouchEnv = 1;
+          } else {
+            crouchEnv = 1 - smoothstep((u - 0.62) / 0.38);
+          }
+          const c = crouchEnv * lowness;
+          crouchDropY = 0.62 * c;
+          const rdx = r.targetWorld[0] - posX;
+          const rdz = r.targetWorld[2] - posZ;
+          const rHoriz = Math.hypot(rdx, rdz);
+          if (rHoriz > 0.05) {
+            const leanDist = Math.min(0.36, Math.max(0, rHoriz - 0.38)) * c;
+            torsoLeanX = (rdx / rHoriz) * leanDist;
+            torsoLeanZ = (rdz / rHoriz) * leanDist;
+          }
+        }
+      }
+
       // 2. Compute desired look yaw & pitch toward seg.lookAt + subtle organic micro-gaze drift
-      const eyeBaseY = posY + eyeHeightM;
-      const ldx = seg.lookAt[0] - posX;
+      const eyeBaseX = posX + torsoLeanX;
+      const eyeBaseY = posY + eyeHeightM - crouchDropY;
+      const eyeBaseZ = posZ + torsoLeanZ;
+      const ldx = seg.lookAt[0] - eyeBaseX;
       const ldy = seg.lookAt[1] - eyeBaseY;
-      const ldz = seg.lookAt[2] - posZ;
+      const ldz = seg.lookAt[2] - eyeBaseZ;
       const horiz = Math.max(0.05, Math.hypot(ldx, ldz));
 
       const gazeDriftYaw = smoothNoise(seed, streamId, 31, elapsedSeconds * 0.55) * 0.045;
@@ -321,14 +357,32 @@ export function evaluatePerformerTimeline(
       const rightX = Math.cos(bodyYaw);
       const rightZ = -Math.sin(bodyYaw);
       const eyePosition: [number, number, number] = [
-        posX + rightX * strideSway,
+        eyeBaseX + rightX * strideSway,
         eyeBaseY + breatheY + strideBobY,
-        posZ + rightZ * strideSway,
+        eyeBaseZ + rightZ * strideSway,
       ];
 
-      // 6. Hands: rest pose + smooth curved cubic-Bezier reach with weight dip on lift
-      let leftHand = computeHandRestWorld('left', posX, posY, posZ, bodyYaw, stridePhase, currentSpeed, elapsedSeconds);
-      let rightHand = computeHandRestWorld('right', posX, posY, posZ, bodyYaw, stridePhase, currentSpeed, elapsedSeconds);
+      // 6. Hands: rest pose (translating with crouched torso/shoulders) + smooth curved cubic-Bezier reach
+      let leftHand = computeHandRestWorld(
+        'left',
+        posX + torsoLeanX,
+        posY - crouchDropY * 0.72,
+        posZ + torsoLeanZ,
+        bodyYaw,
+        stridePhase,
+        currentSpeed,
+        elapsedSeconds,
+      );
+      let rightHand = computeHandRestWorld(
+        'right',
+        posX + torsoLeanX,
+        posY - crouchDropY * 0.72,
+        posZ + torsoLeanZ,
+        bodyYaw,
+        stridePhase,
+        currentSpeed,
+        elapsedSeconds,
+      );
 
       if (seg.kind === 'reach' && seg.reach) {
         const r = seg.reach;
@@ -611,10 +665,12 @@ export function buildCampMotionClip(seed: number = showcaseConfig.seed): CampMot
       cue: 'take_torch_from_crate',
       kind: 'reach',
       durationSeconds: 2.5,
-      lookAt: [crateCenter[0] - 0.15, -1.02, crateCenter[2] + 0.08],
+      lookAt: [22.4085, -0.96, 54.376],
       reach: {
         hand: 'left',
-        targetWorld: [crateCenter[0] - 0.15, -0.98, crateCenter[2] + 0.08],
+        // Earned from planted resting torch shaft center [22.4085, -0.935, 54.376] + left hand palm/skin clearance above straw (-0.9438 m)
+        targetWorld: [22.441, -0.792, 54.413],
+        crouchRefY: -0.98,
         weight: 0.35,
         curveId: 101,
       },
@@ -732,10 +788,12 @@ export function buildHumanMotionClip(
       cue: 'human_motion_take_torch',
       kind: 'reach',
       durationSeconds: reachTorchS,
-      lookAt: [crateCenter[0] - 0.15, -1.02, crateCenter[2] + 0.08],
+      lookAt: [22.4085, -0.96, 54.376],
       reach: {
         hand: 'left',
-        targetWorld: [crateCenter[0] - 0.15, -0.98, crateCenter[2] + 0.08],
+        // Earned from planted resting torch shaft center [22.4085, -0.935, 54.376] + left hand palm/skin clearance above straw (-0.9438 m)
+        targetWorld: [22.441, -0.792, 54.413],
+        crouchRefY: -0.98,
         weight: 0.35,
         curveId: 201,
       },

@@ -95,6 +95,7 @@ interface SharedHandsPbrBundle {
   material: THREE.MeshStandardMaterial;
   canvasCuffMaterial: THREE.MeshStandardMaterial;
   leatherCuffMaterial: THREE.MeshStandardMaterial;
+  sleeveInteriorMaterial: THREE.MeshStandardMaterial;
   textures: THREE.Texture[];
 }
 
@@ -180,6 +181,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         metalness: 0.0,
         specularIntensity: 0.06,
         envMapIntensity: 0.24,
+        side: THREE.DoubleSide,
       });
       applyNearLightKnee(canvasCuffMaterial, 0.26, 0.34, 'hand', 0.78);
 
@@ -195,17 +197,172 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
         metalness: 0.0,
         specularIntensity: 0.06,
         envMapIntensity: 0.24,
+        side: THREE.DoubleSide,
       });
       applyNearLightKnee(leatherCuffMaterial, 0.26, 0.34, 'hand', 0.78);
+
+      // Recessed dark shaded cloth interior lining inside the rolled cuff opening
+      const sleeveInteriorMaterial = new THREE.MeshPhysicalMaterial({
+        name: 'explorer_cuff_interior_pbr',
+        color: new THREE.Color('#3a3022'),
+        map: canvasTex.map,
+        roughnessMap: canvasTex.roughnessMap,
+        roughness: 0.96,
+        metalness: 0.0,
+        specularIntensity: 0.02,
+        envMapIntensity: 0.14,
+        side: THREE.DoubleSide,
+      });
+      applyNearLightKnee(sleeveInteriorMaterial, 0.22, 0.30, 'hand', 0.72);
 
       const extraTextures: THREE.Texture[] = [
         canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap,
       ].filter((t): t is THREE.DataTexture => Boolean(t));
 
-      return { material, canvasCuffMaterial, leatherCuffMaterial, textures: [albedo, normal, orm, ...extraTextures] };
+      return {
+        material,
+        canvasCuffMaterial,
+        leatherCuffMaterial,
+        sleeveInteriorMaterial,
+        textures: [albedo, normal, orm, ...extraTextures],
+      };
     });
   }
   return sharedMaterialPromise;
+}
+
+/**
+ * Build a physical wrist-to-shoulder woven-linen sleeve continuation matched to
+ * `explorer_cuff_canvas_{left,right}` (which terminates open at z = 0.22 m).
+ * Preserves the exact wrist/mid-forearm tapered profile of R4 tapered-hem
+ * (z = 0.148..0.274 m) with +3 mm skin clearance, then continues naturally up
+ * the forearm toward the shoulder (z = 0.325..0.820 m) with plain woven-linen
+ * UVs (strictly in v = [0.14, 0.42] to avoid decorative cuff-border stripes)
+ * so real simulated downward reaches and weight-dips exit cleanly off the bottom
+ * of the viewport instead of exposing a floating rounded stub over the crate,
+ * while normal first-person views stay identical and exit behind the camera.
+ */
+function buildProximalSleeveContinuation(side: HandSide): THREE.BufferGeometry {
+  const sx = side === 'left' ? 1 : -1;
+  // Physical wrist-to-shoulder cross-sections: [z, cx, cy, rx, ry, foldAmp, drapeY]
+  const rings: ReadonlyArray<[number, number, number, number, number, number, number]> = [
+    [0.148, sx * 0.013, -0.004, 0.0450, 0.0465, 0.0005, 0.0000],
+    [0.176, sx * 0.017, -0.005, 0.0490, 0.0500, 0.0022, -0.0010],
+    [0.208, sx * 0.021, -0.006, 0.0512, 0.0515, 0.0030, -0.0022],
+    [0.242, sx * 0.025, -0.008, 0.0518, 0.0512, 0.0028, -0.0026],
+    [0.274, sx * 0.026, -0.010, 0.0510, 0.0505, 0.0024, -0.0024],
+    [0.340, sx * 0.025, -0.009, 0.0520, 0.0512, 0.0026, -0.0022],
+    [0.430, sx * 0.022, -0.003, 0.0550, 0.0535, 0.0028, -0.0020],
+    [0.540, sx * 0.018,  0.008, 0.0580, 0.0565, 0.0024, -0.0016],
+    [0.670, sx * 0.014,  0.024, 0.0605, 0.0590, 0.0020, -0.0012],
+    [0.800, sx * 0.010,  0.042, 0.0615, 0.0600, 0.0012, -0.0006],
+    [0.820, sx * 0.010,  0.045, 0.0440, 0.0430, 0.0000,  0.0000],
+  ];
+  const radialSegs = 32;
+  const cols = radialSegs + 1;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let r = 0; r < rings.length; r++) {
+    const [z, cx, cy, rx, ry, foldAmp, drapeY] = rings[r]!;
+    // Keep v strictly inside [0.14, 0.42] (plain woven linen band, zero decorative stripe)
+    const v = 0.14 + ((z - 0.148) / 0.672) * 0.28;
+    for (let c = 0; c <= radialSegs; c++) {
+      const u = c / radialSegs;
+      const theta = u * Math.PI * 2;
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
+      // Organic gathered linen creases (3-lobe primary + 4-lobe diagonal + 6-lobe fine gather)
+      const crease =
+        foldAmp *
+        (0.50 * Math.sin(theta * 3 + z * 16.0 + sx * 0.4) +
+          0.32 * Math.cos(theta * 4 - z * 11.0) +
+          0.18 * Math.sin(theta * 6 + z * 22.0));
+      // Soft downward cloth drape along the underside (sinT < 0)
+      const underside = Math.max(0, -sinT);
+      const yDrape = drapeY * underside * underside;
+      const x = cx + (rx + crease) * cosT;
+      const y = cy + (ry + crease) * sinT + yDrape;
+      positions.push(x, y, z);
+      uvs.push(u, v);
+    }
+  }
+
+  for (let r = 0; r < rings.length - 1; r++) {
+    for (let c = 0; c < radialSegs; c++) {
+      const a = r * cols + c;
+      const b = a + 1;
+      const d = (r + 1) * cols + c;
+      const e = d + 1;
+      indices.push(a, d, b);
+      indices.push(b, d, e);
+    }
+  }
+
+  // Watertight proximal cap at z = 0.825 (off-screen / behind camera even at full crate reach)
+  const lastRingStart = (rings.length - 1) * cols;
+  const capCenterIdx = positions.length / 3;
+  positions.push(sx * 0.010, 0.045, 0.825);
+  uvs.push(0.5, 0.42);
+  for (let c = 0; c < radialSegs; c++) {
+    indices.push(lastRingStart + c, capCenterIdx, lastRingStart + c + 1);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('uv1', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Recessed inner cuff lining baffle tapering from the wrist skin (z = 0.095)
+ * into the sleeve wall (z = 0.155) so grazing/reverse views cannot see through
+ * the gap between the rolled canvas cuff and the wrist.
+ */
+function buildCuffInteriorLining(side: HandSide): THREE.BufferGeometry {
+  const sx = side === 'left' ? 1 : -1;
+  const rings: ReadonlyArray<[number, number, number, number, number]> = [
+    [0.095, sx * 0.009, 0.000, 0.0295, 0.0290],
+    [0.125, sx * 0.011, -0.002, 0.0380, 0.0390],
+    [0.155, sx * 0.014, -0.004, 0.0460, 0.0480],
+  ];
+  const radialSegs = 24;
+  const cols = radialSegs + 1;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let r = 0; r < rings.length; r++) {
+    const [z, cx, cy, rx, ry] = rings[r]!;
+    const v = (z - 0.095) / 0.06;
+    for (let c = 0; c <= radialSegs; c++) {
+      const u = c / radialSegs;
+      const theta = u * Math.PI * 2;
+      positions.push(cx + rx * Math.cos(theta), cy + ry * Math.sin(theta), z);
+      uvs.push(u, v);
+    }
+  }
+  for (let r = 0; r < rings.length - 1; r++) {
+    for (let c = 0; c < radialSegs; c++) {
+      const a = r * cols + c;
+      const b = a + 1;
+      const d = (r + 1) * cols + c;
+      const e = d + 1;
+      indices.push(a, b, d);
+      indices.push(b, e, d);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('uv1', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
 }
 
 export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand> {
@@ -222,6 +379,65 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
   const group = new THREE.Group();
   group.name = `mpfb_hand_root_${side}`;
   group.add(gltf.scene);
+
+  // Scoped geometric/cuff remedy: closed proximal sleeve continuation + recessed cuff interior lining,
+  // grouped under an articulated wrist pivot at z = 0.148 m (anatomical wrist crease) so performer
+  // forearm pitch can follow the crouched shoulder while keeping palm, fingers, and tool mount upright.
+  const wristPivotZ = 0.148;
+  const wristPivot = new THREE.Group();
+  wristPivot.name = `explorer_wrist_sleeve_pivot_${side}`;
+  wristPivot.position.set(0, 0, wristPivotZ);
+  gltf.scene.add(wristPivot);
+
+  const sleeveExtMesh = new THREE.Mesh(
+    buildProximalSleeveContinuation(side),
+    pbr.canvasCuffMaterial,
+  );
+  sleeveExtMesh.name = `explorer_cuff_sleeve_ext_${side}`;
+  sleeveExtMesh.position.z = -wristPivotZ;
+  wristPivot.add(sleeveExtMesh);
+
+  const cuffLiningMesh = new THREE.Mesh(
+    buildCuffInteriorLining(side),
+    pbr.sleeveInteriorMaterial,
+  );
+  cuffLiningMesh.name = `explorer_cuff_lining_${side}`;
+  cuffLiningMesh.position.z = -wristPivotZ;
+  wristPivot.add(cuffLiningMesh);
+
+  // Reparent the GLB rolled cuff mesh under wristPivot (preserving exact world rest transform)
+  // and tuck hidden proximal bare-skin stump vertices (z > 0.162, already inside opaque cuff)
+  // to z = 0.162 so articulating the wrist never causes bare skin poke-through.
+  const cuffMeshesToReparent: THREE.Object3D[] = [];
+  gltf.scene.traverse((obj) => {
+    if (obj === wristPivot || obj === sleeveExtMesh || obj === cuffLiningMesh) return;
+    if (obj instanceof THREE.Mesh) {
+      const n = obj.name.toLowerCase();
+      if (n.includes('cuff_canvas') || n.includes('cuff') || n.includes('sleeve')) {
+        cuffMeshesToReparent.push(obj);
+      } else if (obj.geometry) {
+        const pos = obj.geometry.getAttribute('position');
+        if (pos) {
+          let modified = false;
+          for (let i = 0; i < pos.count; i++) {
+            const z = pos.getZ(i);
+            if (z > 0.162) {
+              pos.setZ(i, 0.162);
+              modified = true;
+            }
+          }
+          if (modified) {
+            pos.needsUpdate = true;
+            obj.geometry.computeBoundingSphere();
+          }
+        }
+      }
+    }
+  });
+  for (const cm of cuffMeshesToReparent) {
+    cm.position.z -= wristPivotZ;
+    wristPivot.add(cm);
+  }
 
   const bones = new Map<string, THREE.Bone>();
   const restQuats = new Map<string, THREE.Quaternion>();
@@ -242,8 +458,14 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       restQuats.set(obj.name, obj.quaternion.clone());
     }
     if (obj instanceof THREE.Mesh) {
-      if (obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather')) {
-        // Both sleeve and wrist hem cuff use the same worn khaki/dull-olive canvas cloth (R18 item 2)
+      if (obj.name.includes('cuff_lining')) {
+        obj.material = pbr.sleeveInteriorMaterial;
+      } else if (
+        obj.name.includes('cuff_canvas') ||
+        obj.name.includes('cuff_leather') ||
+        obj.name.includes('cuff_sleeve_ext')
+      ) {
+        // Sleeve, wrist hem cuff, and proximal continuation share the worn khaki-linen cloth
         obj.material = pbr.canvasCuffMaterial;
       } else {
         obj.material = pbr.material;

@@ -45,6 +45,7 @@ import {
 } from '../perform/performer';
 import {
   ALL_TOOL_IDS,
+  CRATE_TOOL_ROTATIONS,
   INITIAL_TOOL_POSITIONS,
   MESSAGE_VISUAL_STYLE,
   pickUpTool,
@@ -1126,6 +1127,8 @@ export class Engine {
     const { handsPair, torchAsset, toolMeshes } = this.blockout;
     handsPair.left.setGrip('torch');
     handsPair.right.setGrip('prybar');
+    handsPair.left.root.getObjectByName('explorer_wrist_sleeve_pivot_left')?.rotation.set(0, 0, 0);
+    handsPair.right.root.getObjectByName('explorer_wrist_sleeve_pivot_right')?.rotation.set(0, 0, 0);
 
     const torchRoot = torchAsset.root;
     handsPair.left.toolMount.add(torchRoot);
@@ -1347,8 +1350,8 @@ export class Engine {
     this.scene.fog = null;
     this.sampler.exposure = 1.0;
 
-    this.applyPerformerFrame(0);
     this.syncBlockoutVisuals();
+    this.applyPerformerFrame(0);
 
     return {
       clipName,
@@ -1376,8 +1379,8 @@ export class Engine {
       this.stepBlockoutAutopilot(steps);
       this.performerTick = Math.min(this.performerClip.frames.length - 1, this.performerTick + steps);
     }
-    this.applyPerformerFrame(this.performerTick);
     this.syncBlockoutVisuals();
+    this.applyPerformerFrame(this.performerTick);
 
     const f = this.performerClip.frames[this.performerTick];
     const inv = this.walkSim.state.tools.inventory;
@@ -1423,22 +1426,105 @@ export class Engine {
     this.camera.updateProjectionMatrix();
     this.placeBlockoutCamera();
 
-    // Show explorer hands at performer's real world hand positions and mount grabbed tools from WalkSimulation inventory
+    // Position hands directly in world space from the performer's evaluated hand trajectories
     const { handsPair, torchAsset, toolMeshes, toolsGroup } = this.blockout;
     const inv = this.walkSim.state.tools.inventory;
     const torchHeld = inv.torch.location === 'main_hand' || inv.torch.location === 'other_hand';
     const prybarHeld = inv.prybar.location === 'main_hand' || inv.prybar.location === 'other_hand';
 
-    if (torchHeld && torchAsset.root.parent !== handsPair.left.toolMount) {
+    handsPair.root.visible = true;
+    handsPair.root.position.set(0, 0, 0);
+    handsPair.root.quaternion.identity();
+    handsPair.left.root.position.set(f.leftHandWorld[0], f.leftHandWorld[1], f.leftHandWorld[2]);
+    handsPair.left.root.rotation.set(0.14, f.bodyYawRad + 0.24, -0.12);
+    handsPair.right.root.position.set(f.rightHandWorld[0], f.rightHandWorld[1], f.rightHandWorld[2]);
+    handsPair.right.root.rotation.set(0.14, f.bodyYawRad - 0.24, 0.12);
+    handsPair.root.updateMatrixWorld(true);
+
+    // Real-contact torch pickup: keep the torch planted in the crate until the reaching left hand
+    // actually arrives at the resting shaft (localU = 0.45), then smoothly transfer weight and right
+    // the shaft into the upright carry mount without snapping or pre-contact summoning.
+    let torchCueStart = -1;
+    let torchCueEnd = -1;
+    for (let i = 0; i < this.performerClip.frames.length; i++) {
+      const cue = this.performerClip.frames[i].activeCue;
+      if (cue === 'human_motion_take_torch' || cue === 'take_torch_from_crate') {
+        if (torchCueStart < 0) torchCueStart = i;
+        torchCueEnd = i;
+      }
+    }
+    const hasTorchPickupCue = torchCueStart >= 0 && torchCueEnd > torchCueStart;
+    const torchContactTick = hasTorchPickupCue
+      ? Math.round(torchCueStart + (torchCueEnd - torchCueStart) * 0.50)
+      : -1;
+    const torchTransferEndTick = hasTorchPickupCue
+      ? Math.round(torchCueStart + (torchCueEnd - torchCueStart) * 0.78)
+      : -1;
+    const torchPos = this.walkSim.state.tools.positions.torch;
+    const crateTorchPos = INITIAL_TOOL_POSITIONS.torch;
+    const distToCrateTorch = Math.hypot(torchPos[0] - crateTorchPos[0], torchPos[2] - crateTorchPos[2]);
+    const inCampCratePickup =
+      hasTorchPickupCue &&
+      !inv.torch.lit &&
+      (inv.torch.location === 'camp_crate' ||
+        (torchHeld && this.walkSim.state.areaId === '1' && distToCrateTorch < 1.5));
+
+    if (inCampCratePickup && idx < torchContactTick) {
+      // Before first skin/shaft contact: keep left hand open and torch 100% planted in the crate.
+      handsPair.left.setGrip('relaxed');
+      if (torchAsset.root.parent !== toolsGroup) {
+        toolsGroup.add(torchAsset.root);
+      }
+      const p = INITIAL_TOOL_POSITIONS.torch;
+      const rot = CRATE_TOOL_ROTATIONS.torch;
+      torchAsset.root.visible = true;
+      torchAsset.root.position.set(p[0], p[1], p[2]);
+      torchAsset.root.rotation.set(rot[0], rot[1], rot[2], 'YXZ');
+    } else if (inCampCratePickup && torchHeld && idx >= torchContactTick && idx < torchTransferEndTick) {
+      // Grasp & weight transfer: fingers close on the shaft and smoothly lift/right into upright carry.
       handsPair.left.setGrip('torch');
-      handsPair.left.toolMount.add(torchAsset.root);
-      torchAsset.root.position.set(0, -0.02, 0);
-      torchAsset.root.rotation.set(-0.2, 0.0, 0.08);
-    } else if (!torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {
+      if (torchAsset.root.parent !== toolsGroup) {
+        toolsGroup.add(torchAsset.root);
+      }
+      torchAsset.root.visible = true;
+      const u = (idx - torchContactTick) / Math.max(1, torchTransferEndTick - torchContactTick);
+      const alpha = u * u * (3 - 2 * u);
+
+      const p = INITIAL_TOOL_POSITIONS.torch;
+      const rot = CRATE_TOOL_ROTATIONS.torch;
+      const plantedPos = new THREE.Vector3(p[0], p[1], p[2]);
+      const plantedQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(rot[0], rot[1], rot[2], 'YXZ'));
+
+      const localCarryMat = new THREE.Matrix4().compose(
+        new THREE.Vector3(0, -0.02, 0),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.2, 0.0, 0.08, 'XYZ')),
+        new THREE.Vector3(1, 1, 1),
+      );
+      const targetWorldMat = new THREE.Matrix4().multiplyMatrices(
+        handsPair.left.toolMount.matrixWorld,
+        localCarryMat,
+      );
+      const carryPos = new THREE.Vector3();
+      const carryQuat = new THREE.Quaternion();
+      const carryScale = new THREE.Vector3();
+      targetWorldMat.decompose(carryPos, carryQuat, carryScale);
+
+      torchAsset.root.position.lerpVectors(plantedPos, carryPos, alpha);
+      torchAsset.root.quaternion.slerpQuaternions(plantedQuat, carryQuat, alpha);
+    } else if (torchHeld) {
+      if (torchAsset.root.parent !== handsPair.left.toolMount) {
+        handsPair.left.setGrip('torch');
+        handsPair.left.toolMount.add(torchAsset.root);
+        torchAsset.root.position.set(0, -0.02, 0);
+        torchAsset.root.rotation.set(-0.2, 0.0, 0.08);
+      }
+      torchAsset.root.visible = true;
+    } else if (torchAsset.root.parent === handsPair.left.toolMount) {
       handsPair.left.setGrip('relaxed');
       toolsGroup.add(torchAsset.root);
       torchAsset.root.rotation.set(0, 0, 0);
     }
+
     const prybarRoot = toolMeshes.get('prybar');
     if (prybarRoot) {
       if (prybarHeld && prybarRoot.parent !== handsPair.right.toolMount) {
@@ -1451,16 +1537,40 @@ export class Engine {
         toolsGroup.add(prybarRoot);
         prybarRoot.rotation.set(0, 0, 0);
       }
+      if (prybarHeld) prybarRoot.visible = true;
     }
 
-    // Position hands directly in world space from the performer's evaluated hand trajectories
-    handsPair.root.visible = true;
-    handsPair.root.position.set(0, 0, 0);
-    handsPair.root.quaternion.identity();
-    handsPair.left.root.position.set(f.leftHandWorld[0], f.leftHandWorld[1], f.leftHandWorld[2]);
-    handsPair.left.root.rotation.set(0.14, f.bodyYawRad + 0.24, -0.12);
-    handsPair.right.root.position.set(f.rightHandWorld[0], f.rightHandWorld[1], f.rightHandWorld[2]);
-    handsPair.right.root.rotation.set(0.14, f.bodyYawRad - 0.24, 0.12);
+    // Articulated wrist: aim ONLY the forearm sleeve pivot toward the crouched anatomical shoulder
+    // during low reaches while keeping palm, fingers, tool mount, and torch shaft upright.
+    const articulateWristToShoulder = (
+      side: 'left' | 'right',
+      handRoot: THREE.Object3D,
+      handWorld: readonly [number, number, number],
+      sideSign: -1 | 1,
+    ): void => {
+      const pivot = handRoot.getObjectByName(`explorer_wrist_sleeve_pivot_${side}`);
+      if (!pivot) return;
+      const shX = eyePos[0] + Math.cos(f.bodyYawRad) * 0.18 * sideSign;
+      const shY = eyePos[1] - 0.22;
+      const shZ = eyePos[2] - Math.sin(f.bodyYawRad) * 0.18 * sideSign;
+      const dy = shY - handWorld[1];
+      if (dy <= 0.30) {
+        pivot.rotation.set(0, 0, 0, 'YXZ');
+        return;
+      }
+      const invHand = new THREE.Matrix4().copy(handRoot.matrixWorld).invert();
+      const localSh = new THREE.Vector3(shX, shY, shZ).applyMatrix4(invHand);
+      const vx = localSh.x;
+      const vy = localSh.y;
+      const vz = Math.max(0.15, localSh.z - 0.148);
+      const t = Math.min(1, (dy - 0.30) / 0.35);
+      const smoothT = t * t * (3 - 2 * t);
+      const targetPitch = Math.max(-0.65, Math.min(0.15, -Math.atan2(vy, Math.hypot(vx, vz))));
+      const targetYaw = Math.max(-0.35, Math.min(0.35, Math.atan2(vx, vz)));
+      pivot.rotation.set(targetPitch * smoothT, targetYaw * smoothT, 0, 'YXZ');
+    };
+    articulateWristToShoulder('left', handsPair.left.root, f.leftHandWorld, -1);
+    articulateWristToShoulder('right', handsPair.right.root, f.rightHandWorld, 1);
     handsPair.root.updateMatrixWorld(true);
     torchAsset.update(f.elapsedSeconds, inv.torch.lit);
   }
