@@ -1,0 +1,16 @@
+| take | glb sha256 | bytes | points moved | forearm skin moved | most mm | UVs and triangles equal | fist box change low/high mm (e, n, b), z+ then z- | pairs touching after (z+, z-) | rod points inside finger pieces before -> after (z+, z-) | drawn |
+|---|---|---|---|---|---|---|---|---|---|---|
+| WH | d03182ac5fb810400379c7787be4b6576a38b04e8885063d126fb7e3a6d8895f | 2808912 | 5336 | 0 | 69.6 | True | [[-9.6, 0.0, 0.0], [-9.2, 0.0, -3.2]]; [[5.0, 0.0, 0.0], [-18.5, 0.0, -0.8]] | 21, 22 | 151 -> 5; 98 -> 11 | clay walk, close, front |
+| WH2 | 866055a2a96b3f92d4af8a1b66f6be622763190333a5213f05fcd30a883fac82 | 2808912 | 5336 | 0 | 69.6 | True | [[-21.0, 0.0, 0.0], [-7.4, 0.0, -2.8]]; [[-6.5, 0.0, 0.0], [-16.6, 0.0, -0.4]] | 21, 22 | 151 -> 0; 98 -> 21 | not drawn |
+| WH2zm | fc727029722373e9aedcf087f8811452b9e63a89a35774cf49e0dec1850429c5 | 2808912 | 2668 | 0 | 62.4 | True | [[-6.5, 0.0, 0.0], [-16.6, 0.0, -0.4]] | 22 | 98 -> 21 | clay walk, close, front (z- only) |
+| WH3 | 3e5ec83f8b8f474b75331626d65e01d9a4fa7b8bf1db5ed3ed4f1718364cc4df | 2808916 | 5856 | 0 | 81.4 | True | [[-34.7, 0.0, 0.0], [-12.4, -11.3, -11.7]]; [[-20.1, 0.0, 0.0], [-21.6, -10.0, -9.4]] | 21, 22 | 151 -> 59; 98 -> 103 | not drawn |
+| WH3b | ef2990a2b523ca4b879563054736bf64915fdc61983c4f32376af408daa6c51f | 2808912 | 5856 | 0 | 75.4 | True | [[-34.7, 0.0, 0.0], [-12.4, -11.3, -11.7]]; [[-20.1, 0.0, 0.0], [-21.6, -10.0, -9.4]] | 21, 22 | 151 -> 59; 98 -> 103 | clay walk, close, front, pass; gold walk, front (as WH3bM2) |
+| WH3bzm | 6dd25ecc5bd78e318e611b0040bd215095cd5d491a74a2c03c4e7f6e38bb15a9 | 2808912 | 2928 | 0 | 72.8 | True | [[-20.1, 0.0, 0.0], [-21.6, -10.0, -9.4]] | 22 | 98 -> 103 | not drawn |
+| WH3c | cabfadc24ed756815a72b4ce16ab956275542b7cfe6bf8c0fe1ea84c14426a00 | 2808912 | 5856 | 0 | 74.4 | True | [[-34.7, 0.0, 0.0], [-12.4, -11.3, -11.7]]; [[-20.1, 0.0, 0.0], [-21.6, -10.0, -9.4]] | 21, 22 | 151 -> 59; 98 -> 103 | not drawn |
+| WH3d0 | e11f33200547a3c24b94be7f8d7e80fc386b86c6d3b4b8cbee29b66e3bcef2e1 | 2808916 | 5856 | 0 | 77.9 | True | [[-46.7, 0.0, 0.0], [-0.4, -11.3, -11.7]]; [[-32.1, 0.0, 0.0], [-9.6, -10.0, -9.4]] | 21, 22 | 151 -> 57; 98 -> 91 | not drawn |
+| WH3d | cfd44e1d0a20797690478c58e68c6834390ac2b973e4743c0ddbef2eca4cbcc7 | 2808916 | 5856 | 0 | 77.9 | True | [[-34.7, 0.0, 0.0], [-24.5, -11.3, -11.5]]; [[-20.1, 0.0, 0.0], [-33.7, -10.0, -9.2]] | 21, 22 | 151 -> 57; 98 -> 91 | not drawn |
+| WH3e | 7d6eef934dd48d3f506b66798e283b41b1fc26e2da9faadc1c1defe1ac1371b1 | 2808916 | 5856 | 0 | 77.9 | True | [[-34.7, 0.0, 0.0], [-24.1, -11.3, -11.5]]; [[-20.1, 0.0, 0.0], [-33.3, -10.0, -9.2]] | 21, 22 | 151 -> 23; 98 -> 0 | clay walk, close, front; gold walk, front (as WH3eM2) |
+
+WH3bM2: shape31/WH3b/king_left1.glb carried onto shape30/WM2/king_left1.glb; sha256 31ed17322417665359bd1b5fd51cbd90941dbfe58ebed214fd08693cb65e60fa, 2982792 bytes; points moved 8644 of 39166; UVs and triangles equal to round 30's state True; unmoved points equal True; other pieces equal True.
+
+WH3eM2: shape31/WH3e/king_left1.glb carried onto shape30/WM2/king_left1.glb; sha256 45168bb8e760689f53d44bf051cd78129bb12aeb6d0692f987c10a0724ff4c6e, 2982796 bytes; points moved 8644 of 39166; UVs and triangles equal to round 30's state True; unmoved points equal True; other pieces equal True.
