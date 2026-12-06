@@ -166,6 +166,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
         .replace(
           '#include <map_fragment>',
           /* glsl */ `#include <map_fragment>
+          // (round 17, the lead: "stacked thin layers at the corners") on a board's narrow faces (its top edge, its ends, a
+          // batten's side) the plank map's whole breadth is squeezed into a finger's width: its grain drew there as thin
+          // layers, nested at the corners. There the map and its relief are held off.
+          float campSq = smoothstep(1.3, 2.4, length(vec2(dFdx(vMapUv.y), dFdy(vMapUv.y))) / max(1e-6, max(length(dFdx(vCampWoodW)), length(dFdy(vCampWoodW)))));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.32, 0.27, 0.22), campSq);
           {
             // weathering by map: grey and dark patches across the boards, dirt and damp at the foot
             vec2 campWq = vec2(vCampWoodW.x + vCampWoodW.z * 0.7, vCampWoodW.y);
@@ -216,6 +221,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             diffuseColor.rgb *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.14, vCampWoodW.y - (${floorY}))) * (0.5 + 0.5 * campWN(campWq * 6.0 + 29.0));
           }`,
         )
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, campSq));')
         .replace(
           '#include <lights_fragment_end>',
           /* glsl */ `#include <lights_fragment_end>
@@ -230,7 +236,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
         );
     };
   }
-  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v26';
+  materials.crateWood.customProgramCacheKey = () => 'camp_crate_wood_sand_light_v27';
   materials.woodPole.color.multiply(new THREE.Color().setRGB(1.5, 1.4, 1.3));
   // Canvas a shade deeper so the sunlit roof does not burn out under the low sun.
   // (round 5) weathered khaki (round 4's cloth read as clean bright cream)
@@ -266,13 +272,15 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             vec2 campTq = vec2(vCampTentW.x * 0.78 + vCampTentW.z * 0.62, vCampTentW.y);
             // (round 16) fewer, clearer stains on lighter cloth (the mottle darkened the whole wall: it stood 14 L* under S01's)
             // (round 17) more stains: larger blots, longer runs, a stronger mottle
-            float campBlot = smoothstep(0.46, 0.62, campTF(campTq * 1.3 + 3.0));
+            float campBlot = smoothstep(0.5, 0.66, campTF(campTq * 1.3 + 3.0));
             float campRun = smoothstep(0.45, 0.72, campTN(vec2(campTq.x * 6.0, campTq.y * 0.45 + 7.0))) * smoothstep(0.3, 0.55, campTF(campTq * 0.8 + 21.0));
             float campHem = 1.0 - smoothstep(0.05, 0.75, vCampTentW.y - (${hemY}));
             float campSeam = 1.0 - smoothstep(0.006, 0.02, abs(fract(campTq.x / 0.92) - 0.5) * 0.92);
             // (round 15, the lead: "clean and smooth, like new cloth") stronger and browner stains, and a fine mottle of dirt
             float campMottle = campTF(campTq * 5.5 + 47.0);
             float campStain = clamp(0.95 * campBlot + 1.0 * campRun + 0.85 * campHem * (0.5 + 0.5 * campTN(campTq * 3.1)) + 0.6 * campSeam + 0.32 * smoothstep(0.42, 0.75, campMottle), 0.0, 0.92);
+            // (round 17) the roof carries under half of the stains (broad blots on it read as smeared shade)
+            campStain *= mix(1.0, 0.4, smoothstep(0.85, 1.5, vCampTentW.y - (${hemY})));
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.46, 0.39, 0.33), campStain);
             // (round 14) sun-bleached, dusty cloth: the weave's colour is held toward grey
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))) * vec3(1.03, 1.0, 0.96), 0.15);
@@ -294,10 +302,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
           '#include <lights_fragment_end>',
           /* glsl */ `#include <lights_fragment_end>
           // (round 16) the lit sand's warm light on the walls (they stood 7.5 L* and 6.6 C* under S01's; at 0.9 they stood 7.5 L* over); none on the roof
-          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.62, 0.27) * 0.45 * (1.0 - smoothstep(0.85, 1.5, vCampTentW.y - (${hemY})));`,
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.62, 0.27) * 0.52 * (1.0 - smoothstep(0.85, 1.5, vCampTentW.y - (${hemY})));`,
         );
     };
-    materials.tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_stains_v13';
+    materials.tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_stains_v14';
   }
   // (round 12) old dark brass (the lamp read as a pale yellow bottle: 0xd9ac56)
   // (round 13) browner brass (the lamp's hue stood 12.8 toward yellow of S01's)

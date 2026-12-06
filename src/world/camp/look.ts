@@ -145,7 +145,7 @@ export const CAMP_LOOK = {
     printLengthM: 0.31,
     printWidthM: 0.125,
     // round 15: 14 -> 6
-    scuffCount: 18,
+    scuffCount: 28,
   },
   /** The trodden map over the camp's own ground (part of the lit sand: its colour and its normal). */
   trodden: {
@@ -160,12 +160,12 @@ export const CAMP_LOOK = {
     // 0.006) with wide soft walls, one pass a way, and ways only between the tent, the crate and the table's near end
     // round 16 (the lead: "prints back, soft, never black"): 0.006 -> 0.0105, the walls as soft as round 15's
     // round 17 (the lead: "S01's share of dark prints"): deeper and darker, with a way before the crate's front again
-    printDepthM: 0.011,
+    printDepthM: 0.013,
     churnM: 0.0025,
     // round 12: deeper prints and scuffs that read under the low sun (1.2, 0.22). At 2.2 the map's own 2 cm cells drew
     // as black square blots near the eye: 1.4.
     slopeScale: 1.2,
-    darkening: 0.36,
+    darkening: 0.42,
     /** round 6: a path is walked many times: passes of prints side by side, a churned band under them, the wind's ripples trodden out */
     passes: 1,
     pathHalfWidthM: 0.5,
@@ -716,7 +716,19 @@ export function createCampRedRockMaterial(
             // (round 15) the faces' fine step comes from grain, not from level lines
             rock *= 0.82 + 0.36 * campF(vec2(along * 2.3, p.y * 2.7));
             // (round 17) a fine grit of grain over all
-            rock *= 0.84 + 0.32 * campN(vec2(along * 11.0, p.y * 9.0) + 7.0);
+            // (second pass) coarser, so that it holds at the cliffs' distance (13 px to the metre), with dark pocks; the rock a little greyer
+            // its grain's size goes by the distance (a grain a few pixels across near and far, in two blended octaves): at
+            // one size it ran together at the slot's walls, where a pixel is a hand's breadth
+            float campMpp = max(length(dFdx(p)), length(dFdy(p)));
+            float campGl = log2(clamp(0.2 / max(campMpp, 1e-4), 0.5, 24.0));
+            float campG0 = exp2(floor(campGl));
+            vec2 campGq = vec2(along, p.y * 0.93);
+            float campGrit = mix(campN(campGq * campG0 + 7.0), campN(campGq * campG0 * 2.0 + 7.0), fract(campGl));
+            float campPock = mix(campN(campGq * campG0 * 0.6 + 23.0), campN(campGq * campG0 * 1.2 + 23.0), fract(campGl));
+            rock *= 0.72 + 0.56 * campGrit;
+            rock *= 1.0 - 0.26 * smoothstep(0.56, 0.7, campPock);
+            rock *= 1.0 + 0.16 * smoothstep(0.6, 0.74, campN(vec2(along * 2.9, p.y * 3.1) + 57.0));
+            rock = mix(vec3(dot(rock, vec3(0.3, 0.59, 0.11))), rock, 0.88);
           }
           float ledge = smoothstep(0.35, 0.8, vCampWorldN.y) * (0.5 + 0.5 * campN(p.xz * 0.9));
           rock = mix(rock, uRockPale, (0.55 - 0.33 * uRockOpen) * ledge);
@@ -815,7 +827,7 @@ export function createCampRedRockMaterial(
       );
   };
   m.userData.campRockUniforms = uniforms;
-  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v70' : 'camp_look_red_rock_v70');
+  m.customProgramCacheKey = () => (masses ? 'camp_look_red_rock_masses_v73' : 'camp_look_red_rock_v73');
   return m;
 }
 
@@ -921,7 +933,7 @@ export function createCampSunGlare(sunDir: THREE.Vector3, centre: THREE.Vector3,
           // (round 16) the core is wider (the ring where the bloom falls under L 90 lay at 50 px, S01's at 80) and the
           // warm glow round it stronger (chroma round the sun fell in round 15)
           // (round 17) a wider core that still falls off evenly (no flat top: that drew as a pale disc), a stronger warm glow
-          + (1.6 * exp(-rb * rb * 60.0) + 0.125 * exp(-rb * 10.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
+          + (2.45 * exp(-rb * rb * 115.0) + 0.095 * exp(-rb * 12.0)) * mix(0.75, 1.5, smoothstep(0.15, 0.8, down))
           + 0.3 * exp(-rb * 9.5) * smoothstep(0.3, 0.9, down) * smoothstep(0.03, 0.1, rb);
         // (round 8) where rock hides the sun no bright disc lies over the rock: the near air's glow is ring-shaped there
         // (the sun's own core and halo are drawn behind the rock and show only in open sky)
