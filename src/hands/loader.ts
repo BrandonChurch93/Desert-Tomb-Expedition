@@ -7,6 +7,7 @@ import { isPartStandIn } from '../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { HandGripPose, HandSide } from './models';
 import { HANDS_UNDER_BASKET_SHARE, NEAR_LIGHT_KNEE_CEILING, applyNearLightKnee } from './nearLightKnee';
+import { createCanvasCuffTextures } from './textures';
 
 export const HANDS_ASSETS_BASE_URL = '/assets/hands';
 
@@ -31,7 +32,7 @@ interface MpfbGripSpec {
 export const UPRIGHT_GRIP_ROLL = 1.25;
 export const UPRIGHT_GRIP_YAW = 0.22;
 export const UPRIGHT_GRIP_PITCH = 0.10;
-export const UPRIGHT_GRIP_CENTRE: readonly [number, number, number] = [-0.004, -0.034, -0.066];
+export const UPRIGHT_GRIP_CENTRE: readonly [number, number, number] = [0.002, -0.028, -0.058];
 
 const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
   relaxed: {
@@ -41,16 +42,18 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.14, 0.12, -0.10, 0.18, 0.14],
   },
   torch: {
-    f01: [0.96, 1.06, 1.14, 1.20],
-    f02: [0.92, 1.00, 1.06, 1.10],
-    f03: [0.54, 0.58, 0.62, 0.66],
-    thumb: [0.36, 0.28, -0.22, 0.42, 0.36],
+    // Round 28: clearly parted fingers & readable thumb wrapped round lower stitched leather grip
+    f01: [0.56, 0.62, 0.56, 0.48],
+    f02: [0.92, 0.96, 0.90, 0.80],
+    f03: [0.84, 0.88, 0.84, 0.72],
+    thumb: [-0.26, 0.22, 0.74, 0.34, 0.38],
   },
   prybar: {
-    f01: [1.08, 1.16, 1.22, 1.28],
-    f02: [1.02, 1.08, 1.12, 1.16],
-    f03: [0.58, 0.62, 0.66, 0.70],
-    thumb: [0.42, 0.32, -0.26, 0.48, 0.40],
+    // Round 26 final: firm adult grip on prybar cord with natural finger length, knuckles & nails visible
+    f01: [0.58, 0.64, 0.60, 0.54],
+    f02: [0.98, 1.04, 0.98, 0.90],
+    f03: [0.84, 0.92, 0.86, 0.78],
+    thumb: [-0.20, 0.24, 0.82, 0.32, 0.36],
   },
   disc: {
     f01: [0.46, 0.52, 0.56, 0.62],
@@ -90,6 +93,8 @@ export interface LoadedMpfbHand {
 
 interface SharedHandsPbrBundle {
   material: THREE.MeshStandardMaterial;
+  canvasCuffMaterial: THREE.MeshStandardMaterial;
+  leatherCuffMaterial: THREE.MeshStandardMaterial;
   textures: THREE.Texture[];
 }
 
@@ -127,22 +132,77 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       loadTexture(texLoader, HANDS_ASSET_URLS.normal, THREE.NoColorSpace, 4),
       loadTexture(texLoader, HANDS_ASSET_URLS.orm, THREE.NoColorSpace, 4),
     ]).then(([albedo, normal, orm]) => {
-      const material = new THREE.MeshStandardMaterial({
+      const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
+        // Natural weathered skin albedo (R29 Item 7: neutral-tan base keeps real skin tone under #ff9838 instead of orange-red rubber glove)
+        color: new THREE.Color('#b6a596'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.0, 1.0),
+        normalScale: new THREE.Vector2(1.35, 1.35),
         aoMap: orm,
-        aoMapIntensity: 0.85,
+        // R29 Item 7: lower aoMapIntensity (1.85 -> 0.42) so low-AO nail/tip pixels in hands_orm.png never crush fingertips to black caps
+        aoMapIntensity: 0.42,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
         metalness: 1.0,
-        envMapIntensity: 0.65,
+        specularIntensity: 0.30,
+        envMapIntensity: 0.24,
+        sheen: 0.03,
+        sheenRoughness: 0.82,
+        sheenColor: new THREE.Color('#c2b2a4'),
       });
-      // held beside the flame: keep the lit skin and cuff under the top of the grade so the fingers keep their form
-      applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE);
-      return { material, textures: [albedo, normal, orm] };
+      // held beside the flame: keep ruled HANDS_UNDER_BASKET_SHARE (0.46) & knee (0.58); moderate chromaKeep (0.64) preserves natural skin tone under #ff9838
+      applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.64);
+
+      // Tailored woven khaki-linen expedition shirt sleeve with crisp sculpted folds & rolled cuff (fine weave, never woolly!)
+      const canvasTex = createCanvasCuffTextures(20261205, 256);
+      for (const t of [canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap]) {
+        if (t) {
+          t.wrapS = THREE.RepeatWrapping;
+          t.wrapT = THREE.RepeatWrapping;
+          t.repeat.set(4, 2);
+          t.generateMipmaps = true;
+          t.minFilter = THREE.LinearMipmapLinearFilter;
+          t.magFilter = THREE.LinearFilter;
+          t.anisotropy = 8;
+          t.needsUpdate = true;
+        }
+      }
+      const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
+        name: 'explorer_cuff_canvas_pbr',
+        color: new THREE.Color('#a6926c'),
+        map: canvasTex.map,
+        normalMap: canvasTex.normalMap,
+        normalScale: new THREE.Vector2(0.85, 0.85),
+        roughnessMap: canvasTex.roughnessMap,
+        roughness: 0.94,
+        metalness: 0.0,
+        specularIntensity: 0.06,
+        envMapIntensity: 0.24,
+      });
+      applyNearLightKnee(canvasCuffMaterial, 0.26, 0.34, 'hand', 0.78);
+
+      // Stitched wrist cuff hem band (slightly lighter sun-faded khaki-linen edge)
+      const leatherCuffMaterial = new THREE.MeshPhysicalMaterial({
+        name: 'explorer_cuff_leather_pbr',
+        color: new THREE.Color('#b4a078'),
+        map: canvasTex.map,
+        normalMap: canvasTex.normalMap,
+        normalScale: new THREE.Vector2(0.75, 0.75),
+        roughnessMap: canvasTex.roughnessMap,
+        roughness: 0.94,
+        metalness: 0.0,
+        specularIntensity: 0.06,
+        envMapIntensity: 0.24,
+      });
+      applyNearLightKnee(leatherCuffMaterial, 0.26, 0.34, 'hand', 0.78);
+
+      const extraTextures: THREE.Texture[] = [
+        canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap,
+      ].filter((t): t is THREE.DataTexture => Boolean(t));
+
+      return { material, canvasCuffMaterial, leatherCuffMaterial, textures: [albedo, normal, orm, ...extraTextures] };
     });
   }
   return sharedMaterialPromise;
@@ -182,7 +242,12 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       restQuats.set(obj.name, obj.quaternion.clone());
     }
     if (obj instanceof THREE.Mesh) {
-      obj.material = pbr.material;
+      if (obj.name.includes('cuff_canvas') || obj.name.includes('cuff_leather')) {
+        // Both sleeve and wrist hem cuff use the same worn khaki/dull-olive canvas cloth (R18 item 2)
+        obj.material = pbr.canvasCuffMaterial;
+      } else {
+        obj.material = pbr.material;
+      }
       obj.castShadow = true;
       obj.receiveShadow = true;
       obj.frustumCulled = false;
@@ -215,14 +280,42 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
       group.rotation.set(UPRIGHT_GRIP_PITCH, sgn * UPRIGHT_GRIP_YAW, -sgn * UPRIGHT_GRIP_ROLL, 'XYZ');
       tmpVec.set(sgn * -UPRIGHT_GRIP_CENTRE[0], UPRIGHT_GRIP_CENTRE[1], UPRIGHT_GRIP_CENTRE[2]);
       group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
+      // Measured contact offset so palm & fingers close onto shaft/bar with zero gap and zero interpenetration
+      if (pose === 'torch') {
+        // Round 28: roll inward so curled fingers & thumb read cleanly round handle; grip lower so dark wood + stitched leather top show above hand
+        group.rotation.set(
+          UPRIGHT_GRIP_PITCH - 0.06,
+          sgn * (UPRIGHT_GRIP_YAW - 0.06),
+          -sgn * (UPRIGHT_GRIP_ROLL + 0.20),
+          'XYZ',
+        );
+        group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
+        group.position.x += sgn * 0.011;
+        group.position.y += -0.048;
+        group.position.z += 0.006;
+      } else {
+        // Round 23 parallel-knuckle closed-fist contact offset on the prybar cord grip (palm +0.6mm, all 4 fingers + thumb in contact, zero air gap)
+        group.rotation.set(
+          UPRIGHT_GRIP_PITCH + 0.017,
+          sgn * (UPRIGHT_GRIP_YAW - 0.027),
+          -sgn * (UPRIGHT_GRIP_ROLL + 0.266),
+          'XYZ',
+        );
+        group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
+        group.position.x += sgn * 0.0031;
+        group.position.y += -0.0040;
+        group.position.z += 0.0066;
+      }
     } else {
       group.rotation.set(0, 0, 0);
       group.position.set(0, 0, 0);
     }
     const spec = MPFB_GRIP_SPECS[pose];
+    // Distinct natural finger parting on torch & prybar shafts so each finger silhouette separates cleanly
+    const splay = pose === 'torch' ? [0.095, 0.025, -0.025, -0.090] : pose === 'prybar' ? [0.068, 0.014, -0.018, -0.052] : [0.04, 0.01, -0.015, -0.04];
     for (let i = 0; i < FINGER_NAMES.length; i++) {
       const f = FINGER_NAMES[i];
-      setBoneDelta(`${f}_01_${suffix}`, spec.f01[i], 0, 0);
+      setBoneDelta(`${f}_01_${suffix}`, spec.f01[i], 0, sgn * splay[i]);
       setBoneDelta(`${f}_02_${suffix}`, spec.f02[i], 0, 0);
       setBoneDelta(`${f}_03_${suffix}`, spec.f03[i], 0, 0);
     }

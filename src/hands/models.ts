@@ -266,54 +266,393 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   ironMesh.name = 'torch_iron_cage';
   root.add(ironMesh);
 
-  // Glowing charred ember crown at top of linen head
-  const emberGeo = new THREE.SphereGeometry(0.048, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55);
-  transformGeometry(emberGeo, [0, 0.362, 0], [0, 0, 0], [1, 0.55, 1]);
-  perturbVerticesSeeded(emberGeo, seed, hashString('torch.ember'), 0.0025);
+  // No flat glowing lid or white disc (DS T1 has an open charred cloth hollow with flame rising directly from the cloth)
+  const emberGeo = new THREE.SphereGeometry(0.014, 8, 6);
   const emberMesh = new THREE.Mesh(emberGeo, materials.emberGlow);
   emberMesh.name = 'torch_ember_bed';
+  emberMesh.position.set(0, 0.252, 0);
+  emberMesh.visible = false;
   root.add(emberMesh);
 
-  // Animated deterministic multi-layer flame (crossed teardrop planes + inner core)
+  // Helper to curve subdivided flame/smoke ribbons into organic wind-curled 3D tongues (never flat boards)
+  const makeCurvedRibbon = (
+    w: number,
+    h: number,
+    segX: number,
+    segY: number,
+    curlX: number,
+    curlZ: number,
+    cupDepth: number,
+    yBase: number,
+    rotY: number,
+  ): THREE.BufferGeometry => {
+    const g = new THREE.PlaneGeometry(w, h, segX, segY);
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    for (let vi = 0; vi < pos.count; vi++) {
+      const px = pos.getX(vi);
+      const py = pos.getY(vi);
+      const t = (py + h * 0.5) / h; // 0 at base, 1 at tip
+      const u = px / (w * 0.5); // -1..1 across width
+      const sCurve = Math.sin(t * Math.PI * 1.15) * 0.45 + t * t * 0.85;
+      const nx = px + curlX * sCurve;
+      const nz = cupDepth * (1 - u * u) * Math.sin(t * Math.PI) + curlZ * sCurve;
+      pos.setXYZ(vi, nx, py + h * 0.5 + yBase, nz);
+    }
+    g.computeVertexNormals();
+    transformGeometry(g, [0, 0, 0], [0, rotY, 0]);
+    return g;
+  };
+
+  // Coherent one-sided lean applied after ribbon rotation so all crossed ribbons + smoke lean together (T-A)
+  const applyCoherentLean = (g: THREE.BufferGeometry, leanX: number, leanZ: number, yRef: number, hSpan: number): THREE.BufferGeometry => {
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    for (let vi = 0; vi < pos.count; vi++) {
+      const y = pos.getY(vi);
+      const t = Math.max(0, Math.min(1.4, (y - yRef) / Math.max(0.01, hSpan)));
+      const bend = Math.pow(t, 1.35);
+      pos.setX(vi, pos.getX(vi) + leanX * bend);
+      pos.setZ(vi, pos.getZ(vi) + leanZ * bend);
+    }
+    pos.needsUpdate = true;
+    return g;
+  };
+
+  // Cohesive volumetric turbulent flame seated on the longer drum head + curling grey smoke (R29 Item 1 matching T-A: NO ribbons, NO blob)
   const flameGroup = new THREE.Group();
   flameGroup.name = 'torch_flame_group';
-  flameGroup.position.set(0, 0.38, 0);
+  flameGroup.position.set(0, 0.272, 0);
 
-  const outerPlanes: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 3; i++) {
-    const p = new THREE.PlaneGeometry(0.115, 0.185);
-    transformGeometry(p, [0, 0.085, 0], [0, (i * Math.PI) / 3, 0]);
-    outerPlanes.push(p);
-  }
-  const outerFlameMesh = new THREE.Mesh(mergeGeometries(outerPlanes), materials.flameOuter);
+  /** Builds one smooth organic leaning flame envelope with phase & normalized height in uv. */
+  const createFlameEnvelope = (
+    radius: number,
+    height: number,
+    leanX: number,
+    leanZ: number,
+    phase: number,
+    twist: number,
+    radialSegs = 28,
+    heightSegs = 28,
+    baseWrap = 0.72,
+  ): THREE.BufferGeometry => {
+    const geo = new THREE.CylinderGeometry(0.0005, 0.0005, height, radialSegs, heightSegs, true);
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const uv = geo.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const h = Math.max(0, Math.min(1, (pos.getY(i) + height * 0.5) / height));
+      const ang = Math.atan2(pos.getZ(i), pos.getX(i));
+      // Full rounded foot hugging the burning cloth lip, tapering organically into one tall leaning turbulent tongue
+      const footWrap = baseWrap + (1.0 - baseWrap) * Math.pow(Math.min(1, h / 0.18), 0.65);
+      const belly = Math.pow(Math.sin(Math.pow(Math.max(0.02, h), 0.64) * Math.PI), 0.72);
+      const tipTaper = Math.pow(1.0 - h, 1.05);
+      const organicFlute =
+        1.0 +
+        0.16 * Math.cos(ang * 2.0 + h * 3.8 + phase) * Math.sin(h * Math.PI) +
+        0.11 * Math.sin(ang * 3.0 - h * 5.2 + phase * 1.4) * Math.pow(h, 0.45);
+      const r = Math.max(0.0004, radius * footWrap * (0.24 + 0.88 * belly) * (0.14 + 0.92 * tipTaper) * organicFlute);
+      const aTwist = ang + twist * h * h;
+      const swayX = leanX * Math.pow(h, 1.32) + 0.011 * Math.sin(h * 5.4 + phase) * Math.pow(h, 0.85);
+      const swayZ = leanZ * Math.pow(h, 1.32) + 0.007 * Math.cos(h * 4.8 + phase * 0.9) * Math.pow(h, 0.85);
+      pos.setXYZ(
+        i,
+        r * Math.cos(aTwist) + swayX,
+        h * height - 0.010,
+        r * Math.sin(aTwist) + swayZ,
+      );
+      uv.setXY(i, phase, h);
+    }
+    uv.needsUpdate = true;
+    geo.computeVertexNormals();
+    return geo;
+  };
+
+  // ONE unified outer turbulent flame body (tall, leaning, torn feathery edges — zero separate straight ribbons!)
+  const outerFlameGeo = createFlameEnvelope(0.044, 0.240, -0.056, 0.008, 0.0, 0.85, 28, 28, 0.78);
+
+  const FLAME_VERT = /* glsl */ `
+    uniform float uTimeS;
+    uniform float uHeightScale;
+    varying float vH;
+    varying float vPhase;
+    varying vec3 vNormalV;
+    varying vec3 vViewPos;
+    varying vec3 vLocalPos;
+    void main() {
+      float aPhase = uv.x;
+      float aHeight = uv.y;
+      vH = aHeight;
+      vPhase = aPhase;
+      vec3 p = position;
+      p.y *= uHeightScale;
+      float lick = pow(max(aHeight, 0.0), 1.30);
+      float spd = 5.4 + fract(aPhase * 0.43) * 3.2;
+      float w1 = sin(aHeight * 6.8 - uTimeS * spd + aPhase * 1.7);
+      float w2 = cos(aHeight * 11.2 - uTimeS * (spd * 1.38) + aPhase * 2.3);
+      p.x += (w1 * 0.0085 + w2 * 0.0038) * lick;
+      p.z += (w2 * 0.0065 - w1 * 0.0032) * lick;
+      p.y += sin(uTimeS * (spd * 1.10) + aPhase * 2.1) * 0.004 * lick;
+      vLocalPos = p;
+      vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+      vViewPos = -mvPos.xyz;
+      vNormalV = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * mvPos;
+    }
+  `;
+
+  const FLAME_FRAG = /* glsl */ `
+    uniform float uTimeS;
+    uniform vec3 uColBase;
+    uniform vec3 uColMid;
+    uniform vec3 uColTip;
+    uniform float uStrength;
+    uniform float uCoreMode;
+    varying float vH;
+    varying float vPhase;
+    varying vec3 vNormalV;
+    varying vec3 vViewPos;
+    varying vec3 vLocalPos;
+
+    float hash31(vec3 p) {
+      p = fract(p * 0.1031);
+      p += dot(p, p.yzx + 33.33);
+      return fract((p.x + p.y) * p.z);
+    }
+
+    float vnoise(vec3 x) {
+      vec3 i = floor(x);
+      vec3 f = fract(x);
+      f = f * f * (3.0 - 2.0 * f);
+      float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
+      float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
+      float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
+      float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
+      float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
+      float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
+      float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
+      float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
+      float nx00 = mix(n000, n100, f.x);
+      float nx10 = mix(n010, n110, f.x);
+      float nx01 = mix(n001, n101, f.x);
+      float nx11 = mix(n011, n111, f.x);
+      float nxy0 = mix(nx00, nx10, f.y);
+      float nxy1 = mix(nx01, nx11, f.y);
+      return mix(nxy0, nxy1, f.z);
+    }
+
+    float fbm(vec3 p) {
+      float v = 0.0;
+      float a = 0.52;
+      for (int i = 0; i < 4; i++) {
+        v += a * vnoise(p);
+        p = p * 2.08 + vec3(1.7, -2.3, 1.1);
+        a *= 0.5;
+      }
+      return v;
+    }
+
+    void main() {
+      vec3 N = normalize(vNormalV);
+      vec3 V = normalize(vViewPos);
+      float ndotv = abs(dot(N, V));
+
+      // Domain-warped 3D FBM turbulence scrolling upward along the flame for torn, billowy edges
+      float tSpd = 2.6 + fract(vPhase * 0.37) * 0.8;
+      vec3 q = vLocalPos * vec3(32.0, 16.0, 32.0) - vec3(0.0, uTimeS * tSpd, 0.0) + vec3(vPhase * 3.1);
+      vec3 warp = vec3(
+        fbm(q + vec3(0.0, 0.0, 0.0)) - 0.5,
+        fbm(q + vec3(5.2, 1.3, 2.8)) - 0.5,
+        fbm(q + vec3(2.1, 4.7, 6.3)) - 0.5
+      );
+      float n = fbm(q + warp * 1.85);
+      float nFine = fbm(q * 2.3 - warp * 1.15);
+      float turbVal = n * 0.64 + nFine * 0.36;
+
+      // Soft torn silhouette: Fresnel edge eroded organically by upward FBM turbulence (no hard blob, no straight ribbons)
+      float edgeErode = smoothstep(
+        mix(0.18, 0.24, uCoreMode) + (1.0 - turbVal) * mix(0.56, 0.34, uCoreMode) * (0.28 + 0.72 * vH),
+        0.95,
+        ndotv
+      );
+      float fresnelSoft = pow(edgeErode, mix(1.55, 1.80, uCoreMode));
+
+      float tornH = vH + (turbVal - 0.48) * (0.38 + 0.38 * vH);
+      float baseFade = smoothstep(0.0, 0.14, vH + (turbVal - 0.45) * 0.08);
+      float tipFade = pow(1.0 - smoothstep(mix(0.32, 0.14, uCoreMode), mix(0.96, 0.70, uCoreMode), tornH), mix(1.35, 1.90, uCoreMode));
+      float wispBreak = smoothstep(0.22 + 0.32 * vH, 0.86, turbVal + (1.0 - vH) * 0.30);
+
+      float alpha = fresnelSoft * baseFade * tipFade * mix(0.14 + 0.86 * wispBreak, 0.40 + 0.60 * wispBreak, uCoreMode);
+      if (alpha < 0.003) discard;
+
+      // Continuous thermal gradient: yellow-white foot -> rich fire-orange mid -> deep orange-amber torn tips
+      float thermal = clamp(vH * 1.16 - (turbVal - 0.50) * 0.38 + (1.0 - fresnelSoft) * 0.42, 0.0, 1.0);
+      vec3 col = mix(uColBase, uColMid, smoothstep(0.05, 0.42, thermal));
+      col = mix(col, uColTip, smoothstep(0.40, 0.86, thermal));
+      gl_FragColor = vec4(col * alpha * uStrength, alpha);
+    }
+  `;
+
+  const outerFlameShaderMat = new THREE.ShaderMaterial({
+    name: 'torch_flame_outer_shader',
+    vertexShader: FLAME_VERT,
+    fragmentShader: FLAME_FRAG,
+    uniforms: {
+      uTimeS: { value: 0 },
+      uHeightScale: { value: 0.62 },
+      uColBase: { value: new THREE.Color('#ffe070') },
+      uColMid: { value: new THREE.Color('#ff6e0c') },
+      uColTip: { value: new THREE.Color('#b82a04') },
+      uStrength: { value: 3.55 },
+      uCoreMode: { value: 0.0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.FrontSide,
+  });
+
+  const outerFlameMesh = new THREE.Mesh(outerFlameGeo, outerFlameShaderMat);
   outerFlameMesh.name = 'torch_flame_outer';
   outerFlameMesh.castShadow = false;
   outerFlameMesh.receiveShadow = false;
   flameGroup.add(outerFlameMesh);
 
-  const corePlanes: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 2; i++) {
-    const p = new THREE.PlaneGeometry(0.062, 0.115);
-    transformGeometry(p, [0, 0.055, 0], [0, (i * Math.PI) / 2 + 0.35, 0]);
-    corePlanes.push(p);
-  }
-  const coreFlameMesh = new THREE.Mesh(mergeGeometries(corePlanes), materials.flameCore);
+  // Soft yellow-white hot foot nested smoothly inside the same leaning flame spine (calibrated strength — NO white blob!)
+  const coreFlameGeo = createFlameEnvelope(0.024, 0.140, -0.032, 0.005, 0.4, 0.60, 24, 22, 0.72);
+
+  const coreFlameShaderMat = new THREE.ShaderMaterial({
+    name: 'torch_flame_core_shader',
+    vertexShader: FLAME_VERT,
+    fragmentShader: FLAME_FRAG,
+    uniforms: {
+      uTimeS: { value: 0 },
+      uHeightScale: { value: 0.60 },
+      uColBase: { value: new THREE.Color('#fffbe4') },
+      uColMid: { value: new THREE.Color('#ffd04e') },
+      uColTip: { value: new THREE.Color('#f0640c') },
+      uStrength: { value: 7.4 },
+      uCoreMode: { value: 1.0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.FrontSide,
+  });
+
+  const coreFlameMesh = new THREE.Mesh(coreFlameGeo, coreFlameShaderMat);
   coreFlameMesh.name = 'torch_flame_core';
+  coreFlameMesh.position.y = 0.012;
   coreFlameMesh.castShadow = false;
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
+
+  // Denser curling smoke wisp rising directly above the leaning flame tip inside the frame (R30 Item 2 matching T-A)
+  const smokeTongues = [
+    createFlameEnvelope(0.048, 0.195, -0.028, 0.008, 0.7, 1.75, 22, 24, 0.56),
+    createFlameEnvelope(0.038, 0.175, 0.014, -0.006, 2.9, -1.90, 20, 22, 0.52),
+  ];
+  for (const sg of smokeTongues) sg.translate(0, 0.058, 0);
+  const smokeGeo = mergeGeometries(smokeTongues);
+  const smokeShaderMat = new THREE.ShaderMaterial({
+    name: 'torch_smoke_plume_shader',
+    vertexShader: FLAME_VERT,
+    fragmentShader: /* glsl */ `
+      uniform float uTimeS;
+      varying float vH;
+      varying float vPhase;
+      varying vec3 vNormalV;
+      varying vec3 vViewPos;
+      varying vec3 vLocalPos;
+      float hash31(vec3 p) {
+        p = fract(p * 0.1031);
+        p += dot(p, p.yzx + 33.33);
+        return fract((p.x + p.y) * p.z);
+      }
+      float vnoise(vec3 x) {
+        vec3 i = floor(x);
+        vec3 f = fract(x);
+        f = f * f * (3.0 - 2.0 * f);
+        float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
+        float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
+        float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
+        float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
+        float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
+        float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
+        float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
+        float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
+        return mix(
+          mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
+          mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
+          f.z
+        );
+      }
+      void main() {
+        float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
+        float edge = pow(smoothstep(0.20, 0.92, ndotv), 1.85);
+        vec3 p = vLocalPos * vec3(32.0, 17.0, 32.0) - vec3(0.0, uTimeS * 1.1, 0.0) + vec3(vPhase * 2.3);
+        float w1 = vnoise(p);
+        float w2 = vnoise(p * 2.3 + vec3(2.4, -1.7, 3.1));
+        float w3 = vnoise(p * 4.5 + vec3(-1.3, 2.8, -0.9));
+        float curl = pow(smoothstep(0.32, 0.78, w1 * 0.48 + w2 * 0.34 + w3 * 0.18), 1.65);
+        float fade = smoothstep(0.06, 0.22, vH) * pow(1.0 - smoothstep(0.40, 0.96, vH), 1.35);
+        float a = edge * curl * fade * 0.34;
+        if (a < 0.003) discard;
+        // Translucent dark-charcoal curling smoke wisp: visible over studio backdrop without turning cotton-white in the dark hall
+        vec3 col = mix(vec3(0.068, 0.064, 0.062), vec3(0.038, 0.040, 0.044), smoothstep(0.0, 0.78, vH));
+        gl_FragColor = vec4(col, a);
+      }
+    `,
+    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 1.12 } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.NormalBlending,
+    side: THREE.DoubleSide,
+  });
+  const smokePlumeMesh = new THREE.Mesh(smokeGeo, smokeShaderMat);
+  smokePlumeMesh.name = 'torch_smoke_plume';
+  smokePlumeMesh.castShadow = false;
+  smokePlumeMesh.receiveShadow = false;
+  flameGroup.add(smokePlumeMesh);
+
+  // Few (8) small, soft glowing orange sparks STRICTLY ABOVE the leaning flame tip
+  const sparksMesh = new THREE.Group();
+  sparksMesh.name = 'torch_sparks';
+  const sparkSalt = hashInts(seed >>> 0, hashString('torch.sparks.r3'));
+  for (let i = 0; i < 8; i++) {
+    const u1 = ((hashInts(sparkSalt, i * 3 + 1) & 0xffff) / 0xffff);
+    const u2 = ((hashInts(sparkSalt, i * 3 + 2) & 0xffff) / 0xffff);
+    const u3 = (i + 0.35) / 8;
+    const ang = u1 * Math.PI * 2;
+    const rad = 0.008 + u2 * 0.024;
+    const sy = 0.115 + u3 * 0.115;
+    const fade = Math.max(0.22, 1 - u3 * 0.78);
+    const sz = (0.0013 + (i % 2) * 0.0004) * (0.55 + 0.45 * fade);
+    const spGeo = new THREE.SphereGeometry(sz, 6, 5);
+    const spMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(0.95 * fade, 0.34 * fade * fade, 0.02),
+      transparent: true,
+      opacity: 0.85 * fade,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const spDot = new THREE.Mesh(spGeo, spMat);
+    spDot.position.set(-0.022 - 0.022 * u3 + Math.cos(ang) * rad, sy, 0.005 + Math.sin(ang) * rad);
+    spDot.scale.set(1, 1.25, 1);
+    spDot.castShadow = false;
+    spDot.receiveShadow = false;
+    sparksMesh.add(spDot);
+  }
+  flameGroup.add(sparksMesh);
 
   root.add(flameGroup);
 
   const flameTipAnchor = new THREE.Object3D();
   flameTipAnchor.name = 'torch_flame_tip';
-  flameTipAnchor.position.set(0, 0.44, 0);
+  flameTipAnchor.position.set(0, 0.305, 0);
   root.add(flameTipAnchor);
 
-  // Carried PointLight helper (light group `torch`, lights a few metres per kit/04-LOOK.md)
-  const light = new THREE.PointLight('#ff9a3c', 3.4, 9.5, 2.0);
+  // Carried PointLight helper: walker's own light in the dark hall (warms hands, tools, floor ahead & nearest statues)
+  const light = new THREE.PointLight('#ffae54', 10.5, 16.0, 1.65);
   light.name = 'torch_carried_light';
-  light.position.set(0, 0.43, 0);
+  light.position.set(0, 0.305, 0);
   light.castShadow = false;
   root.add(light);
 
@@ -321,10 +660,18 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   light.userData.lightGroup = 'torch';
   outerFlameMesh.castShadow = false;
   coreFlameMesh.castShadow = false;
+  smokePlumeMesh.castShadow = false;
+  sparksMesh.castShadow = false;
 
   const flickerStream = hashString('hands.torch.flicker');
   const update = (timeSeconds: number, lit = true): void => {
     flameGroup.visible = lit;
+    if (!lit) flameGroup.scale.setScalar(0.001);
+    else if (flameGroup.scale.y < 0.01) flameGroup.scale.set(1, 1, 1);
+    outerFlameMesh.visible = lit;
+    coreFlameMesh.visible = lit;
+    smokePlumeMesh.visible = lit;
+    sparksMesh.visible = lit;
     if (!lit) {
       light.intensity = 0;
       materials.emberGlow.emissiveIntensity = 0;
@@ -335,12 +682,17 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     const n3 = smoothNoise(seed, flickerStream, 2, timeSeconds * 5.2);
     const scaleY = 1.0 + n1 * 0.14 + n2 * 0.07;
     const scaleXZ = 1.0 - n1 * 0.06 + n3 * 0.05;
+    outerFlameShaderMat.uniforms.uTimeS.value = timeSeconds;
+    coreFlameShaderMat.uniforms.uTimeS.value = timeSeconds;
+    smokeShaderMat.uniforms.uTimeS.value = timeSeconds;
     flameGroup.scale.set(scaleXZ, scaleY, scaleXZ);
-    flameGroup.rotation.set(n2 * 0.09, timeSeconds * 0.45, n3 * 0.09);
+    flameGroup.rotation.set(n2 * 0.06, n3 * 0.14, n3 * 0.06);
+    sparksMesh.position.y = ((timeSeconds * 0.14) % 0.065);
+    sparksMesh.rotation.y = timeSeconds * 0.85;
 
-    light.intensity = 3.25 + n1 * 0.55 + n2 * 0.25;
-    light.position.set(n3 * 0.012, 0.43 + n1 * 0.014, n2 * 0.012);
-    materials.emberGlow.emissiveIntensity = 1.9 + n1 * 0.5;
+    light.intensity = 10.5 + n1 * 1.1 + n2 * 0.45;
+    light.position.set(n3 * 0.010, 0.305 + n1 * 0.012, n2 * 0.010);
+    materials.emberGlow.emissiveIntensity = 0.0;
   };
 
   // Initialize deterministic pose at t = 0
@@ -1249,6 +1601,10 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
       mirror * preset.thumbBase[2],
     );
     thumb.mid.rotation.set(-preset.thumbMid, mirror * 0.25, 0);
+    // Pitch forearm+fist+torch forward by -0.24 rad to cancel engine's +0.24 rad so torch stands vertical
+    // (head does not lean nearer camera than grip) while sleeve cuff stays anchored at bottom-left edge (Round 17 items 1–2)
+    forearm.rotation.x = pose === 'torch' ? -0.24 : 0;
+    forearm.position.set(0, 0, 0);
     loadedMpfb?.applyPose(pose);
   };
 

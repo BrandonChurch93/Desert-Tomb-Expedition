@@ -89,7 +89,8 @@ export interface FilmShotAuditResult {
  *   the Bridge near ledge (z=-54.2 -> -56.2) for full framing of the swinging blades, chasm, and fire bowls.
  * - S08 & S09 (Gallery of Kings & Scorpion): raw P08/P09 at z=-70.308 sits only 8 mm from the Area 6 far
  *   door slab (z=-70.2, face -70.3), risking near-plane clipping. Moved cleanly into the Gallery aisle
- *   (S08: z=-71.0 -> -76.5; S09: z=-86.5 -> -88.5 framing the emerged scorpion at z=-96.0 from 7.5..9.5 m).
+ *   (S08: z=-71.0 -> -76.5; S09: z=-86.5 -> -88.5 aiming at the walker mark, z=-96.0.
+ *   The emerged scorpion's fight origin is 2.8 m beyond that aim, not at it.)
  * - S10 (Burial Chamber): raw P10 at [-0.01, -0.416, -102.839] stands in Area 7 above the -0.90 m doorway
  *   lintel, so the Gallery end wall over the opening directly blocks its center ray at t=1.70 m. Moved inside
  *   Area 8 past the doorway (z=-105.5 -> -106.4, y=-1.65 -> -1.35) for an unobstructed reveal of the gold walls,
@@ -232,7 +233,7 @@ export const FILM_SHOTS: readonly FilmShotSpec[] = [
     vfovDeg: 52.0,
     minClearanceM: 0.25,
     escapeState: false,
-    adjustmentNote: 'Frames emerged giant scorpion at z=-96.0 from 7.5..9.5 m on aisle centerline at walker eye height (-1.85 m), clear of all plinths and pillars.',
+    adjustmentNote: 'Aims at the walker mark z=-96.0 from 7.5..9.5 m on the aisle centerline. The scorpion fight origin at z=-98.8 is 10.3..12.3 m ahead in Z. Camera and action are unchanged.',
   },
   {
     id: 'S10',
@@ -340,6 +341,11 @@ export function sampleFilmShotCamera(shot: FilmShotSpec, t: number): SampledFilm
     ],
     vfovDeg: shot.vfovDeg,
   };
+}
+
+/** The fit used in both the world and the independent sculpt-camera check. Never fit a second lens by eye. */
+export function scorpionFitCamera(): SampledFilmCamera {
+  return sampleFilmShotCamera(getFilmShotById('S09'), 1);
 }
 
 const DEG2RAD = Math.PI / 180;

@@ -29,7 +29,7 @@ import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type Mechan
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { BRIDGE_FIT_CAMERA } from '../world/bridge/spec';
 import { KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
-import { FILM_SHOTS } from '../capture/filmShots';
+import { scorpionFitCamera } from '../capture/filmShots';
 import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import {
   WalkSimulation,
@@ -2171,9 +2171,8 @@ export class Engine {
       }
       if (view === 'scorpion.fit') {
         this.setPhase3View('scorpion.test');
-        const s09 = FILM_SHOTS.find((shot) => shot.id === 'S09');
-        if (!s09) throw new Error('scorpion.fit requires S09 in FILM_SHOTS');
-        this.setCamera(s09.endPos, s09.endLookAt, s09.vfovDeg);
+        const fit = scorpionFitCamera();
+        this.setCamera(fit.pos, fit.lookAt, fit.vfovDeg);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }

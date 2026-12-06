@@ -207,4 +207,61 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
     expect(meshCount).toBeGreaterThanOrEqual(20);
     expect(() => bridge.dispose()).not.toThrow();
   });
+
+  it('R29 portable deck: verifies 1.60 m bounds (1.12 m paving + 2x0.24 m shoulders), rough/film agreement, 4 foot positions, and collapse', async () => {
+    const { BRIDGE_SHAFT, fallsIntoBridgeShaft, onBridgeDeck, overBridgeShaft, floorHeightAt } =
+      await import('../../scenes/colliders');
+    const roughBridge = buildBridgeUnit({ seed: 1, tier: 'rough' });
+    const filmBridge = buildBridgeUnit({ seed: 1, tier: 'film' });
+    roughBridge.group.updateMatrixWorld(true);
+    filmBridge.group.updateMatrixWorld(true);
+
+    const filmDeckBox = new THREE.Box3();
+    for (let i = 0; i < 5; i++) {
+      const rp = roughBridge.group.getObjectByName(`bridge_deck_plank_${i}`)!;
+      const fp = filmBridge.group.getObjectByName(`bridge_deck_plank_${i}`)!;
+      const rb = new THREE.Box3().setFromObject(rp);
+      const fb = new THREE.Box3().setFromObject(fp);
+      expect(rb.min.x).toBeCloseTo(-0.8, 4);
+      expect(rb.max.x).toBeCloseTo(0.8, 4);
+      expect(fb.min.x).toBeCloseTo(-0.8, 4);
+      expect(fb.max.x).toBeCloseTo(0.8, 4);
+      expect(Math.abs(rb.min.x - fb.min.x)).toBeLessThan(1e-4);
+      expect(Math.abs(rb.max.x - fb.max.x)).toBeLessThan(1e-4);
+      // Overall bounds can pass even if the walker's feet float over the strips.
+      // Raycast the actual paving and shoulders of every plank in both tiers.
+      for (const [part, box] of [[rp, rb], [fp, fb]] as const) {
+        const z = box.getCenter(new THREE.Vector3()).z;
+        for (const x of [-0.82, -0.78, -0.60, 0, 0.60, 0.78, 0.82]) {
+          const ray = new THREE.Raycaster(new THREE.Vector3(x, 0, z), new THREE.Vector3(0, -1, 0));
+          const hit = ray.intersectObject(part, false)[0];
+          const supported = onBridgeDeck(x, z, 1);
+          expect(Boolean(hit)).toBe(supported);
+          if (supported) expect(hit!.point.y).toBeCloseTo(floorHeightAt(x, z), 4);
+        }
+      }
+      filmDeckBox.union(fb);
+    }
+    expect(filmDeckBox.min.x).toBeCloseTo(-BRIDGE_SHAFT.deckHalfWidthM, 4);
+    expect(filmDeckBox.max.x).toBeCloseTo(BRIDGE_SHAFT.deckHalfWidthM, 4);
+
+    for (const foot of [
+      { x: -0.78, z: -59.75, supported: true },
+      { x: -0.82, z: -59.75, supported: false },
+      { x: 0.78, z: -59.75, supported: true },
+      { x: 0.82, z: -59.75, supported: false },
+    ]) {
+      expect(foot.x >= filmDeckBox.min.x && foot.x <= filmDeckBox.max.x).toBe(foot.supported);
+      expect(onBridgeDeck(foot.x, foot.z, 1)).toBe(foot.supported);
+      expect(fallsIntoBridgeShaft(foot.x, foot.z, 1)).toBe(!foot.supported);
+      expect(overBridgeShaft(foot.x, foot.z)).toBe(true);
+      if (foot.supported) expect(floorHeightAt(foot.x, foot.z)).toBeCloseTo(-3.5, 4);
+    }
+
+    filmBridge.breakableDeck.breakPlank(2, 1);
+    filmBridge.group.updateMatrixWorld(true);
+    expect(new THREE.Box3().setFromObject(filmBridge.group.getObjectByName('bridge_deck_plank_2')!).max.y).toBeLessThan(-10.0);
+    roughBridge.dispose();
+    filmBridge.dispose();
+  });
 });

@@ -10,6 +10,7 @@ import {
   type FallingPieceSeed,
 } from './geometry';
 import { createEscapeMaterials } from './materials';
+import { setEscapeSandGrowth } from './sandGrowth';
 import {
   ESCAPE_AREA_ID,
   ESCAPE_BOUNDS,
@@ -209,8 +210,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     atlas.desertSand.map.offset.y = (t * 0.08 * (0.2 + progress)) % 1;
 
     // 2. Gallery floor sand cones grow as ceiling sand pours down
-    const coneGrowth = 0.25 + 1.05 * progress;
-    geom.sandConesMesh.scale.set(0.55 + 0.55 * progress, coneGrowth, 0.55 + 0.55 * progress);
+    setEscapeSandGrowth(geom.sandConesMesh, progress);
 
     // 3. Pouring sand curtains scroll vertically and thicken with escapeProgress
     atlas.sandCurtain.offset.y = (t * 0.95) % 1;
