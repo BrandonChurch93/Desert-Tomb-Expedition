@@ -1,0 +1,131 @@
+{
+  "branch": "agent/pillars-r9-doorway",
+  "count": 25,
+  "entries": [
+    {
+      "path": "r9/orig-b80da819-door-closed-165-return-rough.png",
+      "bytes": 829370,
+      "sha256": "5a317244edbebdc110f430354080899811455a42d4fd7534d5e985593d94d9aa"
+    },
+    {
+      "path": "r9/orig-b80da819-door-closed-165-rough.png",
+      "bytes": 716648,
+      "sha256": "8c456e6f8c56171336d7a3fe848d523bc80324e30ea23afda323c11a559fd203"
+    },
+    {
+      "path": "r9/orig-b80da819-door-open-165-approach-rough.png",
+      "bytes": 594103,
+      "sha256": "9b8fa7346515106b4259200857c72f19b09cbe6889546679dfbcb7ea1df3b392"
+    },
+    {
+      "path": "r9/orig-b80da819-door-open-165-passage-rough.png",
+      "bytes": 466933,
+      "sha256": "bfddf8b86a738e77835f617fd100234849a4fe2880bb09f3ef0c4548918a044b"
+    },
+    {
+      "path": "r9/orig-b80da819-door-open-165-return-dark-rough.png",
+      "bytes": 743878,
+      "sha256": "e8e2b3ac4692dd860580650fe60253f5127c8ce7d25d64d2dfa1233cba2b182b"
+    },
+    {
+      "path": "r9/orig-b80da819-door-open-165-return-lit-rough.png",
+      "bytes": 855401,
+      "sha256": "4bf1766c23b51e63dcc20100a05de9b353f58237d62600ae0f957613518c4d47"
+    },
+    {
+      "path": "r9/orig-b80da819-door-open-165-threshold-rough.png",
+      "bytes": 722307,
+      "sha256": "bcc3fa2c9153ff779346ef0ea78fb0c8f00761d183c9a446a6b09c493dca2672"
+    },
+    {
+      "path": "r9/orig-b80da819-metrics.json",
+      "bytes": 7018,
+      "sha256": "3faf33e5aa49a4a88f9f095876c9d3d4e4215ef9f67c1bfcbbf60127d6c1e05f"
+    },
+    {
+      "path": "r9/r9-trial1-door-closed-165-return-rough.png",
+      "bytes": 829370,
+      "sha256": "5a317244edbebdc110f430354080899811455a42d4fd7534d5e985593d94d9aa"
+    },
+    {
+      "path": "r9/r9-trial1-door-closed-165-rough.png",
+      "bytes": 714512,
+      "sha256": "25c19b18a3573bf9de9fc81a3e729948c74f761df08c1acf962791ba8ac3bb0e"
+    },
+    {
+      "path": "r9/r9-trial1-door-open-165-approach-rough.png",
+      "bytes": 590060,
+      "sha256": "194d4620150161f202b0ac620969346c0c0e08ea8c4907f0610704ab16174e00"
+    },
+    {
+      "path": "r9/r9-trial1-door-open-165-passage-rough.png",
+      "bytes": 466933,
+      "sha256": "bfddf8b86a738e77835f617fd100234849a4fe2880bb09f3ef0c4548918a044b"
+    },
+    {
+      "path": "r9/r9-trial1-door-open-165-return-dark-rough.png",
+      "bytes": 743901,
+      "sha256": "9b0a4788f6549981c70a7ac6154cc3e354f11b486354606d20631fb2bbfc4265"
+    },
+    {
+      "path": "r9/r9-trial1-door-open-165-return-lit-rough.png",
+      "bytes": 855418,
+      "sha256": "cb651e5a5d27a3548a276121b08249ec0c0ad574d7269e112cb560080a93d4fa"
+    },
+    {
+      "path": "r9/r9-trial1-door-open-165-threshold-rough.png",
+      "bytes": 710382,
+      "sha256": "5a1ac5cf0292ec35599ee3f129c2852414a79c67a066cbcc6311f506e14a9f49"
+    },
+    {
+      "path": "r9/r9-trial1-metrics.json",
+      "bytes": 7015,
+      "sha256": "ea840c7395680ec1e28e9a263dc8a8e31aa440a922d6e01c46e4c3d1fc4bdf47"
+    },
+    {
+      "path": "r9/r9-trial2-door-closed-165-return-rough.png",
+      "bytes": 829370,
+      "sha256": "5a317244edbebdc110f430354080899811455a42d4fd7534d5e985593d94d9aa"
+    },
+    {
+      "path": "r9/r9-trial2-door-closed-165-rough.png",
+      "bytes": 663974,
+      "sha256": "65ac703932021299687348ea49a087f78b775e55e8040b810145aef0cfa298e6"
+    },
+    {
+      "path": "r9/r9-trial2-door-open-165-approach-rough.png",
+      "bytes": 551762,
+      "sha256": "69528dd7eec3fcaebb107d631369c55cc732a987fd8f9eb202d307696b5de047"
+    },
+    {
+      "path": "r9/r9-trial2-door-open-165-passage-rough.png",
+      "bytes": 466933,
+      "sha256": "bfddf8b86a738e77835f617fd100234849a4fe2880bb09f3ef0c4548918a044b"
+    },
+    {
+      "path": "r9/r9-trial2-door-open-165-return-dark-rough.png",
+      "bytes": 746123,
+      "sha256": "6bd80f883e3e4f0448ab512d7cd5de771b87b9db8b4fd98e0b2f97ecacd3781a"
+    },
+    {
+      "path": "r9/r9-trial2-door-open-165-return-lit-rough.png",
+      "bytes": 857152,
+      "sha256": "e7ecab5d480b547d561df793eb22beb6ad074c74ae8a6a460405bcbabe18eb84"
+    },
+    {
+      "path": "r9/r9-trial2-door-open-165-threshold-rough.png",
+      "bytes": 620703,
+      "sha256": "df32d14c10268b058d756027d78feabbb53eabd69be64e2aab9a7d2b9406b2aa"
+    },
+    {
+      "path": "r9/r9-trial2-metrics.json",
+      "bytes": 7014,
+      "sha256": "cd970c53b656ad76eee25f8f69364a86c00f36e320821b892ce5861ca1446f3b"
+    },
+    {
+      "path": "r9/round9-doorway-transition.md",
+      "bytes": 10328,
+      "sha256": "5372c21a18d90004c862179ac7db7b09d778d295f54547f197728fa1583fd948"
+    }
+  ]
+}

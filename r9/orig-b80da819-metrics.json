@@ -1,0 +1,374 @@
+{
+  "tag": "orig-b80da819",
+  "views": {
+    "door-closed-165": {
+      "firstDrawCalls": 885,
+      "steadyDrawCalls": 61,
+      "firstMs": 5755.67,
+      "steadyMs": 2206.81,
+      "bytes": 716648,
+      "sha256": "8c456e6f8c56171336d7a3fe848d523bc80324e30ea23afda323c11a559fd203"
+    },
+    "door-open-165-approach": {
+      "firstDrawCalls": 341,
+      "steadyDrawCalls": 318,
+      "firstMs": 6711.47,
+      "steadyMs": 2894.9,
+      "bytes": 594103,
+      "sha256": "9b8fa7346515106b4259200857c72f19b09cbe6889546679dfbcb7ea1df3b392"
+    },
+    "door-open-165-threshold": {
+      "firstDrawCalls": 127,
+      "steadyDrawCalls": 127,
+      "firstMs": 1983.08,
+      "steadyMs": 1969.78,
+      "bytes": 722307,
+      "sha256": "bcc3fa2c9153ff779346ef0ea78fb0c8f00761d183c9a446a6b09c493dca2672"
+    },
+    "door-open-165-passage": {
+      "firstDrawCalls": 328,
+      "steadyDrawCalls": 305,
+      "firstMs": 1897.34,
+      "steadyMs": 1701.77,
+      "bytes": 466933,
+      "sha256": "bfddf8b86a738e77835f617fd100234849a4fe2880bb09f3ef0c4548918a044b"
+    },
+    "door-open-165-return-lit": {
+      "firstDrawCalls": 85,
+      "steadyDrawCalls": 85,
+      "firstMs": 4387.36,
+      "steadyMs": 2851.13,
+      "bytes": 855401,
+      "sha256": "4bf1766c23b51e63dcc20100a05de9b353f58237d62600ae0f957613518c4d47"
+    },
+    "door-open-165-return-dark": {
+      "firstDrawCalls": 82,
+      "steadyDrawCalls": 82,
+      "firstMs": 8191.56,
+      "steadyMs": 2465.43,
+      "bytes": 743878,
+      "sha256": "e8e2b3ac4692dd860580650fe60253f5127c8ce7d25d64d2dfa1233cba2b182b"
+    },
+    "door-closed-165-return": {
+      "firstDrawCalls": 68,
+      "steadyDrawCalls": 68,
+      "firstMs": 2523.4,
+      "steadyMs": 2521.13,
+      "bytes": 829370,
+      "sha256": "5a317244edbebdc110f430354080899811455a42d4fd7534d5e985593d94d9aa"
+    }
+  },
+  "frameOrder": [
+    {
+      "index": 0,
+      "name": "door-closed-165",
+      "eye": [
+        0,
+        -1.85,
+        -49.2
+      ],
+      "target": [
+        0,
+        -1.55,
+        -53
+      ],
+      "vfov": 58,
+      "doorOpen": 0,
+      "solved": true,
+      "escapeNight": false
+    },
+    {
+      "index": 1,
+      "name": "door-open-165-approach",
+      "eye": [
+        0,
+        -1.85,
+        -49.2
+      ],
+      "target": [
+        0,
+        -1.85,
+        -56
+      ],
+      "vfov": 58,
+      "doorOpen": 1,
+      "solved": true,
+      "escapeNight": false
+    },
+    {
+      "index": 2,
+      "name": "door-open-165-threshold",
+      "eye": [
+        0,
+        -1.85,
+        -51.4
+      ],
+      "target": [
+        0,
+        -3.55,
+        -53.7
+      ],
+      "vfov": 60,
+      "doorOpen": 1,
+      "solved": true,
+      "escapeNight": false
+    },
+    {
+      "index": 3,
+      "name": "door-open-165-passage",
+      "eye": [
+        0,
+        -1.85,
+        -53.3
+      ],
+      "target": [
+        0,
+        -2.05,
+        -60.5
+      ],
+      "vfov": 60,
+      "doorOpen": 1,
+      "solved": true,
+      "escapeNight": false
+    },
+    {
+      "index": 4,
+      "name": "door-open-165-return-lit",
+      "eye": [
+        0,
+        -1.85,
+        -55.4
+      ],
+      "target": [
+        0,
+        -1.75,
+        -48
+      ],
+      "vfov": 60,
+      "doorOpen": 1,
+      "solved": true,
+      "escapeNight": false
+    },
+    {
+      "index": 5,
+      "name": "door-open-165-return-dark",
+      "eye": [
+        0,
+        -1.85,
+        -55.4
+      ],
+      "target": [
+        0,
+        -1.75,
+        -48
+      ],
+      "vfov": 60,
+      "doorOpen": 1,
+      "solved": false,
+      "escapeNight": true
+    },
+    {
+      "index": 6,
+      "name": "door-closed-165-return",
+      "eye": [
+        0,
+        -1.85,
+        -55.4
+      ],
+      "target": [
+        0,
+        -1.55,
+        -53
+      ],
+      "vfov": 58,
+      "doorOpen": 0,
+      "solved": false,
+      "escapeNight": true
+    }
+  ],
+  "rayChecks": {
+    "forwardClosed": [
+      {
+        "name": "pillars_sun_seal_right",
+        "dist": 2.934,
+        "point": [
+          0,
+          -1.85,
+          -52.934
+        ]
+      }
+    ],
+    "forwardOpen": [],
+    "returnClosed": [
+      {
+        "name": "pillars_sun_seal_right",
+        "dist": 2.466,
+        "point": [
+          0,
+          -1.85,
+          -52.934
+        ]
+      }
+    ],
+    "returnOpen": [],
+    "floorHallNear": [
+      {
+        "name": "hall_pillars",
+        "dist": 1.635,
+        "point": [
+          0,
+          -3.485,
+          -52.5
+        ]
+      },
+      {
+        "name": "hall_pillars",
+        "dist": 1.635,
+        "point": [
+          0,
+          -3.485,
+          -52.5
+        ]
+      },
+      {
+        "name": "hall_pillars",
+        "dist": 1.635,
+        "point": [
+          0,
+          -3.485,
+          -52.5
+        ]
+      },
+      {
+        "name": "hall_pillars",
+        "dist": 1.635,
+        "point": [
+          0,
+          -3.485,
+          -52.5
+        ]
+      },
+      {
+        "name": "hall_pillars",
+        "dist": 1.635,
+        "point": [
+          0,
+          -3.485,
+          -52.5
+        ]
+      },
+      {
+        "name": "hall_pillars",
+        "dist": 1.635,
+        "point": [
+          0,
+          -3.485,
+          -52.5
+        ]
+      }
+    ],
+    "floorThresholdNear": [
+      {
+        "name": "corridors_portals_major",
+        "dist": 1.651,
+        "point": [
+          0,
+          -3.501,
+          -53.15
+        ]
+      }
+    ],
+    "floorThresholdCenter": [
+      {
+        "name": "corridors_portals_major",
+        "dist": 1.666,
+        "point": [
+          0,
+          -3.516,
+          -53.5
+        ]
+      },
+      {
+        "name": "corridors_portals_major",
+        "dist": 1.666,
+        "point": [
+          0,
+          -3.516,
+          -53.5
+        ]
+      }
+    ],
+    "floorThresholdFar": [
+      {
+        "name": "corridors_portals_major",
+        "dist": 1.653,
+        "point": [
+          0,
+          -3.503,
+          -53.85
+        ]
+      }
+    ],
+    "floorBridgeLedge": [
+      {
+        "name": "bk_bridge_shell_1",
+        "dist": 1.65,
+        "point": [
+          0,
+          -3.5,
+          -54.5
+        ]
+      },
+      {
+        "name": "bk_bridge_shell_1",
+        "dist": 1.65,
+        "point": [
+          0,
+          -3.5,
+          -54.5
+        ]
+      }
+    ],
+    "leftRevealOpen": [
+      {
+        "name": "corridors_portals_major",
+        "dist": 1.268,
+        "point": [
+          -1.268,
+          -1.85,
+          -53.5
+        ]
+      },
+      {
+        "name": "pillars_walls_relief",
+        "dist": 1.4,
+        "point": [
+          -1.4,
+          -1.85,
+          -53.5
+        ]
+      }
+    ],
+    "rightRevealOpen": [
+      {
+        "name": "corridors_portals_major",
+        "dist": 1.267,
+        "point": [
+          1.267,
+          -1.85,
+          -53.5
+        ]
+      },
+      {
+        "name": "pillars_walls_relief",
+        "dist": 1.4,
+        "point": [
+          1.4,
+          -1.85,
+          -53.5
+        ]
+      }
+    ]
+  },
+  "errors": []
+}
