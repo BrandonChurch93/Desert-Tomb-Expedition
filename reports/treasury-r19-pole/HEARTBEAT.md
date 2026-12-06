@@ -1,0 +1,3 @@
+# Treasury R19 Heartbeat (`agent/treasury-r19-pole`)
+
+- **18:08 UTC (Checkpoint 1):** Saved R19 brief verbatim to `out/work/brief_round19.md`. Created branch `agent/treasury-r19-pole` off `agent/treasury-r18-cap` (`1e48d45f`). Verified workspace write budget (`5.6G` free) and inspected desktop input handling (`src/main.ts`, `src/walk/live-step.ts`) and cap pole vertex shading (`src/world/treasury/clayJars.ts:1348`). Built genuine-desktop-input live walk probe (`out/work/r19_live_desktop_probe.mjs`) using real keyboard (`WASD`/`Shift`/`E`) and mouse-drag events (`?mode=live`), verified tool pickup + torch lighting in camp, and tuning camp-exit waypoint around camp prop colliders before capturing full `1280x720` `rough` and `film` treasury visibility views.
