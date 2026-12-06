@@ -484,6 +484,7 @@ export class Engine {
       ? this.readingTestMessages
       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
+    this.syncDesktopHeldTorch();
     this.blockout.syncTools(s.tools);
     if (!this.readingTestView) {
       const outside = s.walker.z > 0;
@@ -582,6 +583,11 @@ export class Engine {
   beginSession(): boolean {
     if (!this.blockout || !this.walkSim || this.sessionRig) return false;
     this.unmountToolsFromHands();
+    this.carriedTorchActive = false;
+    if (this.carriedTorchLight) {
+      this.carriedTorchLight.intensity = 0;
+      this.carriedTorchLight.visible = false;
+    }
     const rig = new THREE.Group();
     rig.name = 'session-floor-space';
     this.scene.add(rig);
@@ -1167,6 +1173,8 @@ export class Engine {
       this.mountedToolsInHands = false;
     }
     handsPair.root.visible = false;
+    handsPair.left.root.visible = true;
+    handsPair.right.root.visible = true;
     handsPair.left.root.position.set(-0.24, -0.22, -0.36);
     handsPair.left.root.rotation.set(0.18, 0.22, -0.12);
     handsPair.right.root.position.set(0.24, -0.22, -0.36);
@@ -1196,6 +1204,54 @@ export class Engine {
     torchAsset.update(PHASE3_STILL_TICK / this.config.clock.tickHz + phaseS, true);
   }
 
+  /**
+   * Minimal desktop live inventory-to-draw wiring for the held torch only.
+   * Right-hand tool mounting (prybar/brush) remains separate scope.
+   */
+  private syncDesktopHeldTorch(): void {
+    if (
+      !this.blockout ||
+      !this.walkSim ||
+      this.mode !== 'live' ||
+      this.inSession ||
+      this.renderer?.xr?.isPresenting ||
+      this.performerClip ||
+      this.readingTestCamera ||
+      this.customCamera
+    ) {
+      return;
+    }
+    const inv = this.walkSim.state.tools.inventory;
+    const torchHeld = inv.torch.location === 'other_hand' || inv.torch.location === 'main_hand';
+    const { handsPair, torchAsset } = this.blockout;
+
+    if (!torchHeld) {
+      if (this.mountedToolsInHands) {
+        this.unmountToolsFromHands();
+      }
+      this.carriedTorchActive = false;
+      return;
+    }
+
+    const targetMount =
+      inv.torch.location === 'main_hand'
+        ? handsPair.right.toolMount
+        : handsPair.left.toolMount;
+    if (torchAsset.root.parent !== targetMount) {
+      targetMount.add(torchAsset.root);
+      torchAsset.root.position.set(0, -0.02, 0);
+      torchAsset.root.rotation.set(-0.2, 0, 0.08);
+    }
+    handsPair.left.setGrip(inv.torch.location === 'other_hand' ? 'torch' : 'relaxed');
+    handsPair.right.setGrip(inv.torch.location === 'main_hand' ? 'torch' : 'relaxed');
+    handsPair.left.root.visible = inv.torch.location === 'other_hand';
+    handsPair.right.root.visible = inv.torch.location === 'main_hand';
+    handsPair.root.visible = true;
+    this.mountedToolsInHands = true;
+    this.carriedTorchActive = inv.torch.lit;
+    this.applyHandsMotionPose(this.walkSim.state.tick / this.config.clock.tickHz);
+  }
+
   private syncCarriedTorchAndHands(): void {
     const simTimeS =
       (this.walkSim ? this.walkSim.state.tick : PHASE3_STILL_TICK) / this.config.clock.tickHz +
@@ -1203,8 +1259,9 @@ export class Engine {
     const torchIntensity = evaluateCarriedTorchIntensity(simTimeS);
     const handsLight = this.blockout?.torchAsset.light ?? null;
     const tools = this.walkSim?.state.tools;
-    const torchInWorldHolder = tools?.inventory.torch.location === 'door_seal_holder' ||
-      (tools?.inventory.torch.location === 'rides_at' && tools.torchHolderId !== null);
+    const torchLitInWorld = tools?.inventory.torch.location === 'door_seal_holder' ||
+      (tools?.inventory.torch.location === 'rides_at' && tools.torchHolderId !== null) ||
+      (tools?.inventory.torch.location === 'ground' && tools.inventory.torch.lit);
 
     if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
       // Single-source mutual exclusion: hands flame light burns at config/look.json strength; stand-in is OFF.
@@ -1225,7 +1282,7 @@ export class Engine {
       this.carriedTorchLight.distance = CARRIED_TORCH_DISTANCE;
       this.carriedTorchLight.decay = CARRIED_TORCH_DECAY;
       this.carriedTorchLight.visible = true;
-      if (handsLight && !torchInWorldHolder) {
+      if (handsLight && !torchLitInWorld) {
         handsLight.intensity = 0;
         handsLight.visible = false;
       }
@@ -1235,7 +1292,7 @@ export class Engine {
         this.carriedTorchLight.intensity = 0;
         this.carriedTorchLight.visible = false;
       }
-      if (handsLight && !torchInWorldHolder) {
+      if (handsLight && !torchLitInWorld) {
         handsLight.intensity = 0;
         handsLight.visible = false;
       }
