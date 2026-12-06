@@ -24,7 +24,7 @@ export type ClayJarTreatment =
 export type ClayJarIsolationMode = 'form_only' | 'cloth_only' | 'combined';
 
 /** Active R14 isolation mode: separates vessel silhouette/form from cloth finish. */
-export const ACTIVE_CLAY_JAR_ISOLATION: ClayJarIsolationMode = 'cloth_only';
+export const ACTIVE_CLAY_JAR_ISOLATION: ClayJarIsolationMode = 'combined';
 
 /** Selected treatment for the integrated treasury offering jars (R6 variants preserved as independent controls). */
 export const ACTIVE_CLAY_JAR_TREATMENT: ClayJarTreatment = 'hand_turned_ovoid_r7';
