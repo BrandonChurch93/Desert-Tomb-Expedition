@@ -1,0 +1,447 @@
+{
+  "label": "D_plus_sand_v2",
+  "environmentNote": "Headless Chromium SwiftShader software WebGL (software times, NOT hardware GPU performance)",
+  "ordinaryPlayNote": "Phase 1 uses mode=live, customCamera=null, clock.stepped=false, real DOM keyboard events (KeyW/KeyA/KeyD/ArrowRight)",
+  "loadMs": 9911.8,
+  "startState": {
+    "mode": "live",
+    "tier": "rough",
+    "clockStepped": false,
+    "customCameraActive": false,
+    "format": {
+      "width": 1280,
+      "height": 720,
+      "fps": 30
+    },
+    "roomCullingEnabled": true,
+    "walker": {
+      "x": 0,
+      "y": -3.5,
+      "eyeY": -1.85,
+      "z": -68.8,
+      "yaw": 0,
+      "pitch": -0.05,
+      "areaId": "6"
+    }
+  },
+  "walkWallMs": 556695.8,
+  "totalFrames": 240,
+  "distanceWalkedM": 15.43,
+  "ticksStepped": 928,
+  "walkSnapshots": [
+    {
+      "name": "walk_01_keyroom_start",
+      "x": 0,
+      "eyeY": -1.85,
+      "z": -68.8,
+      "yaw": 0,
+      "pitch": -0.05,
+      "areaId": "6",
+      "tick": 13,
+      "triangles": null,
+      "calls": null
+    },
+    {
+      "name": "walk_02_doorway_enter",
+      "x": 0,
+      "eyeY": -1.85,
+      "z": -71.833,
+      "yaw": 0,
+      "pitch": -0.05,
+      "areaId": "7",
+      "tick": 165,
+      "triangles": 662440,
+      "calls": 268
+    },
+    {
+      "name": "walk_03_pass_left1",
+      "x": -0.981,
+      "eyeY": -1.85,
+      "z": -72.814,
+      "yaw": 0,
+      "pitch": -0.05,
+      "areaId": "7",
+      "tick": 245,
+      "triangles": 553732,
+      "calls": 267
+    },
+    {
+      "name": "walk_04_right1_approach_walk",
+      "x": 0.753,
+      "eyeY": -1.85,
+      "z": -72.814,
+      "yaw": -0.4189,
+      "pitch": -0.05,
+      "areaId": "7",
+      "tick": 353,
+      "triangles": 518148,
+      "calls": 216
+    },
+    {
+      "name": "walk_05_right1_beside_walk",
+      "x": -0.179,
+      "eyeY": -1.85,
+      "z": -75.241,
+      "yaw": -0.4189,
+      "pitch": -0.05,
+      "areaId": "7",
+      "tick": 485,
+      "triangles": 623253,
+      "calls": 225
+    },
+    {
+      "name": "walk_06_right1_cleared_walk",
+      "x": -0.955,
+      "eyeY": -1.85,
+      "z": -77.264,
+      "yaw": -0.4189,
+      "pitch": -0.05,
+      "areaId": "7",
+      "tick": 597,
+      "triangles": 567236,
+      "calls": 230
+    },
+    {
+      "name": "walk_07_turnback_both_bases",
+      "x": -0.955,
+      "eyeY": -1.85,
+      "z": -77.264,
+      "yaw": -3.0369,
+      "pitch": -0.05,
+      "areaId": "7",
+      "tick": 713,
+      "triangles": 190689,
+      "calls": 152
+    },
+    {
+      "name": "walk_08_doorway_return",
+      "x": -0.484,
+      "eyeY": -1.85,
+      "z": -72.782,
+      "yaw": -3.0369,
+      "pitch": -0.05,
+      "areaId": "7",
+      "tick": 933,
+      "triangles": 146717,
+      "calls": 127
+    }
+  ],
+  "overall": {
+    "softwareRafDeltaMs": {
+      "n": 239,
+      "min": 4.4,
+      "median": 2472.8,
+      "p95": 2916.1,
+      "mean": 2315.51,
+      "max": 6072.2
+    },
+    "softwareDrawLiveMs": {
+      "n": 240,
+      "min": 3.2,
+      "median": 5.7,
+      "p95": 12.5,
+      "mean": 40.01,
+      "max": 3809
+    },
+    "triangles": {
+      "n": 240,
+      "min": 146717,
+      "median": 547452,
+      "p95": 686750,
+      "mean": 458134.26,
+      "max": 687014
+    },
+    "calls": {
+      "n": 240,
+      "min": 58,
+      "median": 225,
+      "p95": 287,
+      "mean": 207.01,
+      "max": 289
+    }
+  },
+  "legs": {
+    "warmup": {
+      "frames": 4,
+      "softwareRafDeltaMs": {
+        "n": 3,
+        "min": 6.8,
+        "median": 2854.8,
+        "p95": 6072.2,
+        "mean": 2977.93,
+        "max": 6072.2
+      },
+      "softwareDrawLiveMs": {
+        "n": 4,
+        "min": 5,
+        "median": 7.1,
+        "p95": 8.9,
+        "mean": 6.78,
+        "max": 8.9
+      },
+      "triangles": {
+        "n": 4,
+        "min": 686972,
+        "median": 687014,
+        "p95": 687014,
+        "mean": 687003.5,
+        "max": 687014
+      },
+      "calls": {
+        "n": 4,
+        "min": 268,
+        "median": 289,
+        "p95": 289,
+        "mean": 283.75,
+        "max": 289
+      },
+      "startPose": {
+        "x": 0,
+        "z": -68.8,
+        "yaw": 0,
+        "areaId": "6"
+      },
+      "endPose": {
+        "x": 0,
+        "z": -68.8,
+        "yaw": 0,
+        "areaId": "6"
+      }
+    },
+    "leg1_keyroom_to_gallery": {
+      "frames": 39,
+      "softwareRafDeltaMs": {
+        "n": 39,
+        "min": 2548.1,
+        "median": 2682.7,
+        "p95": 3126.4,
+        "mean": 2713.1,
+        "max": 3156.8
+      },
+      "softwareDrawLiveMs": {
+        "n": 39,
+        "min": 5.1,
+        "median": 7.1,
+        "p95": 13.7,
+        "mean": 8.32,
+        "max": 29.8
+      },
+      "triangles": {
+        "n": 39,
+        "min": 662440,
+        "median": 684690,
+        "p95": 686750,
+        "mean": 677675.54,
+        "max": 687014
+      },
+      "calls": {
+        "n": 39,
+        "min": 268,
+        "median": 283,
+        "p95": 288,
+        "mean": 278.72,
+        "max": 289
+      },
+      "startPose": {
+        "x": 0,
+        "z": -68.887,
+        "yaw": 0,
+        "areaId": "6"
+      },
+      "endPose": {
+        "x": 0,
+        "z": -71.833,
+        "yaw": 0,
+        "areaId": "7"
+      }
+    },
+    "leg2_pass_left1_base": {
+      "frames": 20,
+      "softwareRafDeltaMs": {
+        "n": 20,
+        "min": 7.9,
+        "median": 2717.5,
+        "p95": 5594.6,
+        "mean": 2735.2,
+        "max": 5594.6
+      },
+      "softwareDrawLiveMs": {
+        "n": 20,
+        "min": 4.4,
+        "median": 5.9,
+        "p95": 12.3,
+        "mean": 7.03,
+        "max": 12.3
+      },
+      "triangles": {
+        "n": 20,
+        "min": 553692,
+        "median": 659400,
+        "p95": 662640,
+        "mean": 607374,
+        "max": 662640
+      },
+      "calls": {
+        "n": 20,
+        "min": 247,
+        "median": 268,
+        "p95": 269,
+        "mean": 266.75,
+        "max": 269
+      },
+      "startPose": {
+        "x": -0.061,
+        "z": -71.895,
+        "yaw": 0,
+        "areaId": "7"
+      },
+      "endPose": {
+        "x": -0.981,
+        "z": -72.814,
+        "yaw": 0,
+        "areaId": "7"
+      }
+    },
+    "leg3_pass_right1_base": {
+      "frames": 91,
+      "softwareRafDeltaMs": {
+        "n": 91,
+        "min": 4.4,
+        "median": 2511.3,
+        "p95": 2848.9,
+        "mean": 2534.86,
+        "max": 5148.5
+      },
+      "softwareDrawLiveMs": {
+        "n": 91,
+        "min": 3.5,
+        "median": 5.9,
+        "p95": 12.5,
+        "mean": 6.8,
+        "max": 13.3
+      },
+      "triangles": {
+        "n": 91,
+        "min": 514153,
+        "median": 567236,
+        "p95": 656360,
+        "mean": 574289.74,
+        "max": 656360
+      },
+      "calls": {
+        "n": 91,
+        "min": 202,
+        "median": 225,
+        "p95": 268,
+        "mean": 232.98,
+        "max": 268
+      },
+      "startPose": {
+        "x": -0.894,
+        "z": -72.814,
+        "yaw": 0,
+        "areaId": "7"
+      },
+      "endPose": {
+        "x": -0.955,
+        "z": -77.264,
+        "yaw": -0.4189,
+        "areaId": "7"
+      }
+    },
+    "leg4_turn_to_doorway": {
+      "frames": 30,
+      "softwareRafDeltaMs": {
+        "n": 30,
+        "min": 4.8,
+        "median": 1961.3,
+        "p95": 3912.9,
+        "mean": 1951.89,
+        "max": 5161.2
+      },
+      "softwareDrawLiveMs": {
+        "n": 30,
+        "min": 3.2,
+        "median": 5.1,
+        "p95": 2137.9,
+        "mean": 273.16,
+        "max": 3809
+      },
+      "triangles": {
+        "n": 30,
+        "min": 190683,
+        "median": 258749,
+        "p95": 387618,
+        "mean": 260395.6,
+        "max": 488756
+      },
+      "calls": {
+        "n": 30,
+        "min": 58,
+        "median": 133,
+        "p95": 163,
+        "mean": 115.83,
+        "max": 201
+      },
+      "startPose": {
+        "x": -0.955,
+        "z": -77.264,
+        "yaw": -0.5236,
+        "areaId": "7"
+      },
+      "endPose": {
+        "x": -0.955,
+        "z": -77.264,
+        "yaw": -3.0369,
+        "areaId": "7"
+      }
+    },
+    "leg5_return_to_doorway": {
+      "frames": 56,
+      "softwareRafDeltaMs": {
+        "n": 56,
+        "min": 13.2,
+        "median": 1689.5,
+        "p95": 1803.6,
+        "mean": 1691.57,
+        "max": 3591
+      },
+      "softwareDrawLiveMs": {
+        "n": 56,
+        "min": 3.8,
+        "median": 4.9,
+        "p95": 8.2,
+        "mean": 5.31,
+        "max": 9.9
+      },
+      "triangles": {
+        "n": 56,
+        "min": 146717,
+        "median": 146785,
+        "p95": 190685,
+        "mean": 152770.5,
+        "max": 190685
+      },
+      "calls": {
+        "n": 56,
+        "min": 127,
+        "median": 138,
+        "p95": 150,
+        "mean": 136.91,
+        "max": 150
+      },
+      "startPose": {
+        "x": -0.946,
+        "z": -77.178,
+        "yaw": -3.0369,
+        "areaId": "7"
+      },
+      "endPose": {
+        "x": -0.484,
+        "z": -72.782,
+        "yaw": -3.0369,
+        "areaId": "7"
+      }
+    }
+  }
+}
