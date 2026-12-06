@@ -1,0 +1,102 @@
+{
+ "what": "arch_uv38.py: round 38, read-only, geometry only (no picture is read). If the architecture folder's sheets were ever taken, the hands of the model on main\nwould read them at their own second UV. Those sheets were baked on the model at 9dd1e3a. Where do the round 37 hand vertices' second UV fall on THAT model:\ninside one of its UV triangles at all, and if so on what part of it, how far from the hand?",
+ "oldModel": {
+  "commit": "9dd1e3a",
+  "sha256": "875b58af6cdf586d7878dca840305de0590d00c6988233d63a22e910054ec28e",
+  "primitives": 6,
+  "vertices": 34566,
+  "triangles": 44740,
+  "box": [
+   [
+    -4.111,
+    -2.8,
+    -75.912
+   ],
+   [
+    -3.356,
+    0.7,
+    -74.886
+   ]
+  ]
+ },
+ "mainModel": {
+  "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+  "box": [
+   [
+    -4.105,
+    -2.8,
+    -75.862
+   ],
+   [
+    -3.36,
+    0.7,
+    -74.938
+   ]
+  ]
+ },
+ "shift between the two models' box centres, m": [
+  0.001,
+  0.0,
+  -0.001
+ ],
+ "far hand": {
+  "vertices": 2906,
+  "second UV inside a UV triangle of the old model": 25,
+  "share": 0.009,
+  "inside more than one": 0,
+  "of those inside: distance from the hand vertex to the old model's surface at that UV, m (models set box centre to box centre), q10 q50 q90": [
+   0.433,
+   0.589,
+   0.714
+  ],
+  "share within 5 cm, 20 cm": [
+   0.0,
+   0.0
+  ],
+  "height of the hand vertices, q10 q90": [
+   -0.808,
+   -0.661
+  ],
+  "height of the old model's surface there, q10 q50 q90": [
+   -0.957,
+   -0.942,
+   -0.499
+  ],
+  "distance on the sheet to the old model's nearest UV triangle, texels of 1024: share at 0 (inside), within 2, beyond 2, beyond 6": [
+   0.009,
+   0.11,
+   0.89,
+   0.623
+  ]
+ },
+ "near hand": {
+  "vertices": 2921,
+  "second UV inside a UV triangle of the old model": 142,
+  "share": 0.049,
+  "inside more than one": 0,
+  "of those inside: distance from the hand vertex to the old model's surface at that UV, m (models set box centre to box centre), q10 q50 q90": [
+   0.296,
+   0.968,
+   2.016
+  ],
+  "share within 5 cm, 20 cm": [
+   0.0,
+   0.092
+  ],
+  "height of the hand vertices, q10 q90": [
+   -0.814,
+   -0.667
+  ],
+  "height of the old model's surface there, q10 q50 q90": [
+   -2.756,
+   -0.652,
+   0.136
+  ],
+  "distance on the sheet to the old model's nearest UV triangle, texels of 1024: share at 0 (inside), within 2, beyond 2, beyond 6": [
+   0.049,
+   0.143,
+   0.857,
+   0.556
+  ]
+ }
+}

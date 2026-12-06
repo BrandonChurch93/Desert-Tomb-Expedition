@@ -1,0 +1,15 @@
+ RUN  v3.2.4 /home/user/workspace/dte
+   ✓ Round 38: the first bay loader, asked versus taken > runs the loader of the tree, unchanged 1ms
+   × Round 38: the first bay loader, asked versus taken > 1. primary answers correctly: the bay's own five sheets are taken and the architecture folder is never asked 486ms
+     → expected '314eb5e40f0553b2bed1f6b814ea43939e1e4…' to be 'cf3fb0c01caa720451f59969c950c00b16bd0…' // Object.is equality
+   ✓ Round 38: the first bay loader, asked versus taken > 2 primary sheets.json answers 404: the architecture paper is asked, refused, and one bay sheet is taken 57ms
+   ✓ Round 38: the first bay loader, asked versus taken > 3 primary sheets.json request fails outright: the architecture paper is asked, refused, and one bay sheet is taken 30ms
+   ✓ Round 38: the first bay loader, asked versus taken > 4 primary sheets.json answers 200 with a web page: the architecture paper is asked, refused, and one bay sheet is taken 29ms
+   ✓ Round 38: the first bay loader, asked versus taken > 5 primary sheets.json fine, one of its pictures fails: the architecture paper is asked, refused, and one bay sheet is taken 34ms
+   ✓ Round 38: the first bay loader, asked versus taken > 6. primary fails and the architecture paper named the wanted commit (made-up paper): the architecture pictures are taken, on a model they were not baked for 202ms
+   ✓ Round 38: the first bay loader, asked versus taken > 7. the architecture shape of paper put at the primary address: taken without any check of its model 43ms
+   ✓ Round 38: the first bay loader, asked versus taken > 8. the bay shape of paper put at the architecture address, primary failing: refused, though its digest is the model's 36ms
+   ✓ Round 38: the first bay loader, asked versus taken > 9. the first notes file fails: the loader throws and takes nothing 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
