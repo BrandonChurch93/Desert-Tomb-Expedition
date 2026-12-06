@@ -1,20 +1,20 @@
 Decision needed: None
 The build keeps running.
 
-Status 153 (Dec 5, 2026, 11:25 PM MT): The torch, key-room doors and treasury visibility fixes are in the shared build. Start with pictures 747–748: the torch now reads as iron around cloth rather than one brass-colored basket. We’re still in the graphics pass; none of these changes is visual approval.
+Status 154 (Dec 5, 2026, 11:49 PM MT): The distant mesa no longer cuts across the far doorway in the pillar hall. Start with attached picture 788 for the before and after, then 908 for the separate paving and fire trial. We’re still in the graphics pass; no scene or statue has been approved.
 
 What landed:
-- MEASURED: At 20% closure, the entry slab sat 44 cm too high. Both visible key-room doors now travel continuously with their collision.
-- Restored the fallen treasury statue at its original spot. It remains a stand-in: the loaded room contains no replacement head, shoulders or robe.
-- Installed the carried-torch material after a matched world comparison. The iron is darker, the linen lighter, and the unlit and stowed versions are unchanged.
-- Kept the gallery floor trial out of the shared build. Black wedges appeared beside the near plinths, and the foreground stones look too red.
+- Removed the distant terrain from the pillar hall without changing the sky. All eight comparison views outside the affected doorway matched pixel for pixel.
+- Isolated the gallery floor defect: the broad black patches appear with the sand alone, not with the paving alone. The replacement floor stays separate.
+- The scorpion’s rougher shell reveals ridges lost in the glossy version. This comparison is stills only; the motion clips use the earlier finish.
+- One pry action both opens the treasury chest and takes the jewel. The staged close-up shows what the walker currently misses.
 
 Attached:
-- Treasury and key room: 697 and 700 show the same corner without and with the fallen figure. The Treasury Reference shows the sculpt and open chest still missing. Pictures 715–722 show the key-room walk before the door fix; 749–754 show the separate wheel and holder trials.
-- Hands and King 1: 744–748 are the torch comparison and repeat; the Torch Sheet shows the wear still missing. Compare 710 with 712 for the pry-bar thumb overlap. In 701, the lip seam improves in clay, but gold still picks out the brow, nose and chin.
-- Gallery and scorpion: compare 729 and 731 with the Look Pick for the floor and dark wedges. In 705–708 the creature fills more of the aisle, but its pincers and body lose detail in shadow. Those are still poses, not proof of foot contact.
-- Pillar hall, entrance and escape: 727 compares the hall with its reference; 788 isolates the far doorway. Pictures 742–743 show the entrance shadow crossing the sand. In 739 the escape pillars become visible, but the foreground still lacks the broken stone and dust in the Escape Inside Reference.
-- Burial: 774 shows the last dark frame and first lit frame at two heights. The hand nearly disappears before the oil catches; 776 shows how much brighter the channels are than in the Burial Chamber Reference. Preview 03 — Unified Nine-Area World Walk is unchanged and predates these fixes.
+- Pillar hall and entrance: 788 isolates the doorway; 838 shows the unchanged roof, return and exterior views. In 908, compare the regular curb and low flames with the broken stone and varied fire in the Pillar Hall Reference. Picture 891 shows the entrance shadow at both distances.
+- Gallery and kings: 826 separates the paving from the sand. Compare 832 with the Look Pick for the dark patch still beside the plinth. In 885, the middle gold finish preserves more facial detail than the brightest one. Pictures 903–904 are failed lighting captures, not evidence of a fix.
+- Scorpion: 807 and 808 are the earlier and revised nine-second motion clips. The low views in 790–791 make the footfalls easier to inspect; 892 shows the later shell finish close up. Compare the claws and back plates with the Scorpion Detail Reference.
+- Treasury and key room: 862–865 show the chest closed, the jewel on the cloth and the empty lining after pickup. The Treasury Reference shows the fallen figure still missing in finished form. Picture 853 catches the moving key-room slab halfway down in the actual walk.
+- Hands and burial: 846 shows the left grip from the reverse side; the thumb looks too open. In 880 the nearby oil trough is visible before ignition, but the hand is still hard to follow from the walker’s view. Preview 03 — Unified Nine-Area World Walk is unchanged and predates these fixes.
 
 Phases remaining:
 
@@ -27,15 +27,15 @@ Phases remaining:
 | 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus the review page and live experience. |
 
 Open items:
-- Check the scorpion’s feet and shadows on uneven sand through a strike. Its shell is still too dark to read against the hall.
-- Separate the gallery floor gaps from shadows and King 1’s gold highlights from his face shape. King 7’s matching gold render needs disk space.
-- Make the burial torch readable before ignition. Finish the treasury chest reveal and replace the fallen figure’s stand-in.
-- Completion date: UNKNOWN. The 4K render waits for your review and choice of render host. Next status by 11:55 PM MT.
+- Make the jewel visible between opening and pickup. Replace the fallen treasury figure’s stand-in and verify the left-hand grip during the burial torch dip.
+- Check scorpion feet against the loaded stone and sand. Balance King 1’s face highlights and prove the gallery lighting on a valid render.
+- Verify the repaired floor edges in motion and measure what the rough renderer actually draws before choosing the new paving and flames.
+- Completion date: UNKNOWN. The 4K render waits for your review and choice of render host. Next status due by 12:19 AM MT.
 
 Score: project and lowest-scoring scene UNKNOWN; no scene has been judged. No unit is marked clear, parked or Accepted by Brandon. The gallery, hands and scorpion still contain stand-ins. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 24.75 used of 36; 11.25 left to your review point. About 2.9 earlier hours are ESTIMATED and excluded. The 36-hour mark is a review, not a deadline.
+Quality hours: MEASURED 25.15 used of 36; 10.85 left to your review point, not a hard deadline. About 2.9 earlier hours are ESTIMATED and excluded. The clock ticked on time; checking the failed gallery capture and delivering the originals took additional time.
 
-Renders / ElevenLabs credits: no new whole-walk preview or final render. MEASURED: 2,085 of 3,000 credits used; none spent this turn. Sound remains stopped.
+Renders / ElevenLabs credits: no new full-walk preview or final render. MEASURED: 2,085 of 3,000 credits used; none spent this turn. Sound remains stopped.
 
-Links: [Torch material](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/b80cf357) · [Key-room doors](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/e96b6fb3) · [Treasury visibility](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/4683c02c) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/4b07064f) · [Working experience — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Pillar-hall correction](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/6006e6a8) · [Separate gallery-light trial](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/2ac09f04) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/6821c965) · [Working experience — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
