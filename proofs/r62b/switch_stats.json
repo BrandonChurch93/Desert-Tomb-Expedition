@@ -1,0 +1,18 @@
+{
+  "note": "offlineMs is offline headless capture time, NOT a playable frame rate",
+  "initial_rough": {
+    "tris": 677296,
+    "calls": 251,
+    "offlineMs": 28573.8
+  },
+  "switched_film": {
+    "tris": 1138724,
+    "calls": 251,
+    "offlineMs": 55563.5
+  },
+  "switched_back_rough": {
+    "tris": 677296,
+    "calls": 251,
+    "offlineMs": 5035.5
+  }
+}

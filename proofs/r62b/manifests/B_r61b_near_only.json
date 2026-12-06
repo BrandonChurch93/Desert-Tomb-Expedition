@@ -1,0 +1,259 @@
+{
+  "label": "B_r61b_near_only",
+  "width": 1280,
+  "height": 720,
+  "clockTime": 120,
+  "route": "gallery.look",
+  "frames": {
+    "gallery_look_rough": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "c71755cb254e5f1fb8aa5d8820f02e3aa930984cd9244e5516b22e2122460ec4",
+      "drawCalls": 1075,
+      "drawCallsASample": 251,
+      "trianglesASample": 1139766,
+      "view": "gallery.look",
+      "path": "out/work/gallery_weathering_r62b/B_r61b_near_only/gallery_look_rough.png",
+      "bytes": 1461084,
+      "fileSha256": "48a2d8f32d16e3686a30dfac71bf3b9f2c5d5e7e2d3b526ebb814bded733935c",
+      "offlineDrawMs": 27866.2
+    },
+    "entry_walk": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "e2065780269cd758209461bb5664e2d98c63e53e7d2374eb1676e89176e8f4b7",
+      "drawCalls": 253,
+      "drawCallsASample": 250,
+      "trianglesASample": 1134656,
+      "path": "out/work/gallery_weathering_r62b/B_r61b_near_only/entry_walk.png",
+      "bytes": 1281989,
+      "fileSha256": "aab605c64f1b8bbfc3025b5047fc0e74b6518bd6b8efffd3a585f370c86d8835",
+      "offlineDrawMs": 2759.3,
+      "camera": {
+        "pos": [
+          0,
+          -1.85,
+          -71.2
+        ],
+        "lookAt": [
+          0,
+          -2.62,
+          -75.8
+        ],
+        "fov": 54
+      }
+    },
+    "doorway_turn": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "fae3f5be64a7f1dca58ff1e59e61a827d9454a9d5afafa74e4d1350c30500c0c",
+      "drawCalls": 257,
+      "drawCallsASample": 254,
+      "trianglesASample": 1140816,
+      "path": "out/work/gallery_weathering_r62b/B_r61b_near_only/doorway_turn.png",
+      "bytes": 1403091,
+      "fileSha256": "15e733ce3de741995031cbb13b58a4198954238a02e1594cecaeed7b787cd2d4",
+      "offlineDrawMs": 2702.8,
+      "camera": {
+        "pos": [
+          -0.4,
+          -1.85,
+          -70.6
+        ],
+        "lookAt": [
+          1.25,
+          -2.25,
+          -76.5
+        ],
+        "fov": 54
+      }
+    },
+    "passing_right": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "c2a0f4839440f261b560e898bdfd9ad8036960504259033585091201314ae21c",
+      "drawCalls": 66,
+      "drawCallsASample": 63,
+      "trianglesASample": 324622,
+      "path": "out/work/gallery_weathering_r62b/B_r61b_near_only/passing_right.png",
+      "bytes": 1559612,
+      "fileSha256": "b173035a1b2c0cf2b858d0ab69af297680b7e51c2db048071855279e794dc05a",
+      "offlineDrawMs": 1949,
+      "camera": {
+        "pos": [
+          0.45,
+          -1.85,
+          -74.6
+        ],
+        "lookAt": [
+          2.65,
+          -3.1,
+          -75.65
+        ],
+        "fov": 54
+      }
+    },
+    "side_right": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "96a0c3f8f6c6341831576f7bfd8f4b97559a7b974c6a0667abb2ae0fb90878a9",
+      "drawCalls": 78,
+      "drawCallsASample": 75,
+      "trianglesASample": 488720,
+      "path": "out/work/gallery_weathering_r62b/B_r61b_near_only/side_right.png",
+      "bytes": 1654932,
+      "fileSha256": "e2d132a5231cf65e51d4745a60396ae75b5ac62d42f6a67e9cf390ce9818d94c",
+      "offlineDrawMs": 2152.2,
+      "camera": {
+        "pos": [
+          1.05,
+          -1.85,
+          -73.45
+        ],
+        "lookAt": [
+          3.15,
+          -3.12,
+          -75.25
+        ],
+        "fov": 48
+      }
+    },
+    "passing_left": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "3327d9979cccdb2f7eddfc52fe6fb8dacfac7b0af109dcf8288a753673ccd694",
+      "drawCalls": 70,
+      "drawCallsASample": 67,
+      "trianglesASample": 259602,
+      "path": "out/work/gallery_weathering_r62b/B_r61b_near_only/passing_left.png",
+      "bytes": 1587039,
+      "fileSha256": "7fdf086c3272aac328b25c0bf28f4357f3b5feb0e35856d3ebe48589fa64b9ce",
+      "offlineDrawMs": 1920.3,
+      "camera": {
+        "pos": [
+          -0.45,
+          -1.85,
+          -74.6
+        ],
+        "lookAt": [
+          -2.65,
+          -3.1,
+          -75.65
+        ],
+        "fov": 54
+      }
+    },
+    "reverse_lookback": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "58fd211edec8697d07d28cd827aa170d8919c2b98fb615b35f54d756a10e0722",
+      "drawCalls": 157,
+      "drawCallsASample": 154,
+      "trianglesASample": 361145,
+      "path": "out/work/gallery_weathering_r62b/B_r61b_near_only/reverse_lookback.png",
+      "bytes": 1029877,
+      "fileSha256": "9e42609d8e024f454e133cfda5dc118de80a0f2e27122abdcd3e0b2635cd23fb",
+      "offlineDrawMs": 3235.4,
+      "camera": {
+        "pos": [
+          0,
+          -1.85,
+          -79.4
+        ],
+        "lookAt": [
+          0,
+          -2.75,
+          -75.4
+        ],
+        "fov": 54
+      }
+    },
+    "torchlit_figures_mid": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "4ab50cf47e19f68d80a1fb322baf58b1b131559b92ebc4747b510c879c30c615",
+      "drawCalls": 226,
+      "drawCallsASample": 223,
+      "trianglesASample": 967376,
+      "path": "out/work/gallery_weathering_r62b/B_r61b_near_only/torchlit_figures_mid.png",
+      "bytes": 1351179,
+      "fileSha256": "db2bbee8560b6d37133dbec36f4a7501baca872a132238e3566ca633343bad9c",
+      "offlineDrawMs": 2451,
+      "camera": {
+        "pos": [
+          0,
+          -1.85,
+          -74.8
+        ],
+        "lookAt": [
+          0,
+          -1.65,
+          -83.5
+        ],
+        "fov": 50
+      }
+    },
+    "gallery_look_film": {
+      "width": 1280,
+      "height": 720,
+      "tier": "film",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 16,
+      "sha256": "d74fee0efaeffe491076b290007b9f483c15cac25769c6d2a5d2ea6bd438e20e",
+      "drawCalls": 8950,
+      "drawCallsASample": 251,
+      "trianglesASample": 1138724,
+      "view": "gallery.look",
+      "path": "out/work/gallery_weathering_r62b/B_r61b_near_only/gallery_look_film.png",
+      "bytes": 1389499,
+      "fileSha256": "6b5be1f85bd87609c5b8ed6d8a3d1d97e2af347ec2c8e05d751a9893bfdffc17",
+      "offlineDrawMs": 77826.4
+    }
+  },
+  "timingsMs": {
+    "rough_session_boot": 6440.2,
+    "gallery_look_rough": 27866.2,
+    "entry_walk": 2759.3,
+    "doorway_turn": 2702.8,
+    "passing_right": 1949,
+    "side_right": 2152.2,
+    "passing_left": 1920.3,
+    "reverse_lookback": 3235.4,
+    "torchlit_figures_mid": 2451,
+    "film_session_boot": 7129.1,
+    "gallery_look_film": 77826.4
+  }
+}
