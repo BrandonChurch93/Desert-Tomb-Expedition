@@ -4,6 +4,8 @@ c4f719e78bfa90ea58bdc8063937ada93fb11bc7111099619a468703509a5f70     656987  pro
 10322fa913e89d9c762766e0979e572d3fc230db4aef480e675a09973fdc378d     118840  proof/ground_r5/controls/oldermain_1f795b53_run10_out_16list.png
 e6bbfee3021e9f54be5e19b5a9863baf8665d4d6a7f1408f2759d3ea7eb8228c     966213  proof/ground_r5/controls/poor_control_fullveil_fit_S02_wrong_state_16list.png
 6bcb392d181a33bcd1f5059ef87997992e298784fa61298f6a68511a48fce115     955855  proof/ground_r5/controls/poor_oldermain_fit_S02_wrong_state_16list.png
+b74344cf115634d6086f350cf2f18679f0eac37da0c700d37e3ff16631e4c47a    7921189  proof/ground_r5/films/ground_r5_passage_keys_candidate_uninterrupted.mp4
+4a9b4ed759a0856162a7f0ed383d8a5494185111d08cf8ee0429930d4d1a6a1c    8915539  proof/ground_r5/films/ground_r5_passage_keys_court_r4_then_candidate.mp4
 3ad8192ac1ddcb1960ec2ad8a2a18ce020ef0a4ce1e230b1f3dba37fdb26c651     407623  proof/ground_r5/first_look/run10_out_r5_full_build64a501a0.png
 f08ae103188ecc9e18ab6eb56ac8af2348f6baead56c86f2c886fcdabbd7f3cd     394142  proof/ground_r5/first_look/run14_out_r5_full_build64a501a0.png
 328d366688bf5f89a518dd43234203a3713d8fdc223b1e493e927e185dbb23a3      10501  proof/ground_r5/measures/band_r4_candidate_controls.md
@@ -13,6 +15,7 @@ f08ae103188ecc9e18ab6eb56ac8af2348f6baead56c86f2c886fcdabbd7f3cd     394142  pro
 6821c1982ff0c59d241d204c3dabd43fee2ec9f991dd423509bd955e9d0348ba        238  proof/ground_r5/measures/coverage_r3_candidate.txt
 2440a5cedfc684447a57fc9e289fc9fef3fd7ffcabe0e889a7abef2417201811        238  proof/ground_r5/measures/coverage_r4_candidate.txt
 0a3d9bb8f2d5f5c534d5e5f6168bd6291d5fe69d2b01a24ae762c382a8970051       2818  proof/ground_r5/measures/passage_candidate.txt
+8d4e250c6a6e16584c954405d07bf53e36f04929089916fb4b14f19d8e9dbbc2       8770  proof/ground_r5/measures/passage_pairs_r4_candidate.txt
 a82bcbe09b4885dd8d687693f114ffe6cb8ecbba9127b3ebffd199974f76b5df       7912  proof/ground_r5/measures/time_candidate.txt
 d142effdba5636bf71374d3d00c8d4e7161dbf4ea5458f55eab667fd5877b02d       7823  proof/ground_r5/measures/time_r4.txt
 92c6eee8cb1184667db8f454ca603c921cb75fa485aed94d752d08549543c5c8       1770  proof/ground_r5/measures/time_summary_r4_candidate.txt
