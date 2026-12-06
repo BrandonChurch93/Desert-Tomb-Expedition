@@ -114,10 +114,10 @@ const VERT = /* glsl */ `
       // Veil: fine sand drifting down and outward from the opening, slower than the stream itself
       float u = fract(aSeed.x + uTimeS * mix(0.10, 0.19, aSeed.y));
       float ang = aSeed.z * 6.2831853 + uTimeS * 0.21 * (aSeed.w - 0.5);
-      float spread = mix(aKind.z, aWidthBottom, u) * 0.5 + 1.9 * pow(u, 0.8) * (0.25 + 0.75 * aSeed.w);
+      float spread = mix(aKind.z, aWidthBottom, u) * 0.5 + 1.25 * pow(u, 0.8) * (0.2 + 0.8 * aSeed.w * aSeed.w);
       c = vec3(position.x + cos(ang) * spread, position.y - pow(u, 1.25) * (position.y - uFloorY), position.z + sin(ang) * spread);
-      size = mix(0.4, 1.55, u) * (0.75 + 0.5 * aSeed.y);
-      alpha = 0.2 * smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.82, 1.0, u));
+      size = mix(0.35, 1.25, u) * (0.75 + 0.5 * aSeed.y);
+      alpha = 0.17 * smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.82, 1.0, u));
     } else if (kind < 1.5) {
       // Billow: sand thrown out low where the stream lands
       float v = fract(aSeed.x + uTimeS * mix(0.055, 0.10, aSeed.y));
@@ -173,11 +173,14 @@ const VERT = /* glsl */ `
         irradiance += incident.color * uScatter;
       }
     #endif
+    float reached = dot(irradiance, vec3(0.2126, 0.7152, 0.0722));
+    // Same energy, paler colour: the fires' live stand-in lights are a deeper orange than the light the same
+    // fires lay on the floor and walls (baked); the air is brought most of the way to that pale gold
+    irradiance = mix(irradiance, reached * vec3(1.143, 0.983, 0.754), 0.65);
     vColor = uAlbedo * irradiance * RECIPROCAL_PI;
 
     // Air that no fire reaches is not drawn as dark smoke over a room whose walls carry baked fire light the
     // sprites cannot read: it is seen where light reaches it and thins to almost nothing elsewhere
-    float reached = dot(irradiance, vec3(0.2126, 0.7152, 0.0722));
     alpha *= mix(0.1, 1.0, smoothstep(0.0, 0.12, reached));
 
     vAlpha = alpha;
@@ -218,7 +221,7 @@ const FRAG = /* glsl */ `
     if (r2 >= 1.0) discard;
     float soft = (1.0 - r2) * (1.0 - r2);
     float grain = airNoise(vUv * 2.6 + vGrain) * 0.6 + airNoise(vUv * 6.1 - vGrain) * 0.4;
-    float alpha = vAlpha * soft * (0.5 + 0.9 * grain);
+    float alpha = vAlpha * soft * (0.22 + 1.45 * grain * grain);
     gl_FragColor = vec4(vColor, clamp(alpha, 0.0, 1.0));
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
