@@ -1,10 +1,11 @@
 view head: box rows 1072..1182 cols 1299..1421, 0.90 mm to the pixel
 state                    height  spread    peak     p90   width   hard%   sign L above L below
 clay                    -0.1188    2.18    1.70    2.84    4.50     0.0   0.95    50.6    56.3
-gold                    -0.1206    2.42    9.41   15.76    2.70    71.3   0.82    46.7    70.2
+original                -0.1206    2.42    9.41   15.76    2.70    71.3   0.82    46.7    70.2
 S45                     -0.1197    2.30    8.49   15.49    2.70    68.0   0.83    51.0    71.3
+S52                     -0.1197    2.22    7.23   12.99    3.60    63.9   0.84    51.4    69.5
   (height: of the line, metres; spread: how far the columns disagree on its height, mm; peak: mean over columns of the strongest step, L* per pixel; width: mm at half strength; sign: share of columns lighter below)
-up-down step profile by height, r against clay: gold 0.84 S45 0.91
+up-down step profile by height, r against clay: original 0.84 S45 0.91 S52 0.93
 middle strip (20 mm either side), per 4 mm of height: front x; shading normal pitch (deg up from level); flat triangle pitch; mirror direction from this camera (deg up from level)
   y -0.104  x -3.5529  shading  +31.8  flat  +32.9  mirror  +60.6  (12 triangles)
   y -0.108  x -3.5513  shading   +5.4  flat   +7.8  mirror   +7.8  (12 triangles)

@@ -1,0 +1,4 @@
+front S45: inside the head box (rows 300-475, cols 1270-1450) 10087 pixels differ, largest 63 levels; outside it 127 of 4130100 differ, largest 1, over 2 levels: 0
+front S52: inside the head box (rows 300-475, cols 1270-1450) 10770 pixels differ, largest 82 levels; outside it 273 of 4130100 differ, largest 1, over 2 levels: 0
+head S45: inside the head box (rows 779-1290, cols 1060-1660) 74560 pixels differ, largest 79 levels; outside it 30 of 3855000 differ, largest 1, over 2 levels: 0
+head S52: inside the head box (rows 779-1290, cols 1060-1660) 79157 pixels differ, largest 105 levels; outside it 47 of 3855000 differ, largest 1, over 2 levels: 0

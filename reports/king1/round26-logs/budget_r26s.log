@@ -1,0 +1,6 @@
+00:17:08 probe started: free 1662 MB, peak allowed 40 MB x 1 stills, left at the worst 1622 MB (reserve 1500 MB)
+00:19:26 probe ended: free 1646 MB
+00:19:26 S45 started: free 1646 MB, peak allowed 40 MB x 3 stills, left at the worst 1526 MB (reserve 1500 MB)
+00:24:06 S45 ended: free 1620 MB
+00:24:10 S52 started: free 1620 MB, peak allowed 40 MB x 3 stills, left at the worst 1500 MB (reserve 1500 MB)
+00:28:48 S52 ended: free 1583 MB

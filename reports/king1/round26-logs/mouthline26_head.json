@@ -13,7 +13,7 @@
    "L_below": 56.3,
    "row_of_line": 1075
   },
-  "gold": {
+  "original": {
    "height_m": -0.1206,
    "height_spread_mm": 2.42,
    "peak_L_per_px_mean": 9.41,
@@ -36,11 +36,24 @@
    "L_above": 51.0,
    "L_below": 71.3,
    "row_of_line": 1075
+  },
+  "S52": {
+   "height_m": -0.1197,
+   "height_spread_mm": 2.22,
+   "peak_L_per_px_mean": 7.23,
+   "peak_p90": 12.99,
+   "width_mm_median": 3.6,
+   "columns_hard_pct": 63.9,
+   "lighter_below_share": 0.84,
+   "L_above": 51.4,
+   "L_below": 69.5,
+   "row_of_line": 1075
   }
  },
  "profile_r_against_first": {
-  "gold": 0.842,
-  "S45": 0.914
+  "original": 0.842,
+  "S45": 0.914,
+  "S52": 0.933
  },
  "mesh": {
   "rows y / x / shading pitch / flat pitch / mirror elevation / triangles": [

@@ -38,3 +38,47 @@ One separate run: the built page opened as every helper opens it (capture mode, 
 - MEASURED, material: all six meshes, eyes and skin alike, carry ONE material, `bay1_king_left1_mat` (MeshStandardMaterial, colour ffffff, roughness 1, metalness 1, normal scale 0.595, envMapIntensity 1.45, an env map set, no light map); albedo sRGB 4096², normal and ORM linear 4096², ORM used as ao + roughness + metalness; each loaded sheet pixel for pixel the file on disk. `userData.kingTune` holds `left_1`'s values (exposure 0.94, contrast 1.75, finish roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grainRoughness 0.02, grainColour 0.02, paintContrast 0); the program key ends `…king_gold_v3_0.94_0.8_1.98_0.5_1.75_0.5_1_roughnessFloor_0.32_mirrorFill_0.68_kneeStart_0.33_kneeCeiling_2.6_cavityFloor_0.6_grainRoughness_0.02_grainColour_0.02_paintContrast_0_r8`; two programs of that material were compiled, each used once.
 - MEASURED, eyes: the two eye balls are pieces of the gold part's mesh (182 points each) and draw with the same gold: at their texels albedo (183,154,82), normal flat (128,128,255), ORM (205, 88, 230) = roughness 0.35, metal 0.90; no iris or white is painted on them in the loaded sheet. The lid beside them: roughness 0.30, metal 0.90.
 - MEASURED, skin as loaded: roughness cheek 0.29, between the brows 0.33, nose ridge 0.26, lower lip 0.20, chin 0.21, temple 0.31, neck 0.38; metal 0.90 (forehead point 0.76); the shader's floor (0.32) lifts whatever lies under it.
+
+## 12:24 AM: the candidate (peak 0.45) against the original, same mesh, cameras, lights and `left_1`
+
+MEASURED (`round26-logs/marks26_head.txt`, `metal26_front.txt`, `metal26_head.txt`, `intact26.txt`):
+- Head camera, edge (mean L* step per pixel) clay / original gold / candidate, and the share of the gold's excess over clay taken off: between the brows 0.56 / 2.74 / 1.59 (0.53); along the nose 0.66 / 3.06 / 2.36 (0.29); under the mouth 0.27 / 1.88 / 1.25 (0.39); lips 0.95 / 4.13 / 3.75 (0.12); temples 0.30 / 1.52 / 1.18 (0.28); chin 0.35 / 2.06 / 1.60 (0.27). Not lifted: forehead 0.03, cheek to jaw 0.02.
+- Gallery camera (2.56 mm per pixel), highlight ratio (99th over 50th percentile of linear light): face clay 1.45, original 3.43, candidate 3.14 (keeps 0.85 of the gold's excess over clay); chroma 31.2 / 44.9 / 45.3. Nose bridge alone 3.43 to 2.24 (keeps 0.43). Cheeks, neck and chest, fists and forearms: pixel-equal to the original. Untouched body gold for scale: fists and forearms 3.74, neck and chest 4.66.
+- Outside the head (crown from the band foot up, armour, stripes, hands, hall): the candidate still differs from the original on 127 of 4,130,100 pixels at the gallery camera and 30 of 3,855,000 at the head camera, each by one level, none by more than two. On the sheet: 37,981 texels changed, roughness channel only, none on another part, 121 painted (non-metal) texels inside the regions left as they were.
+- The line under the mouth: strongest step per column clay 1.70, original 9.41, candidate 8.49 L* per pixel; height the same within 1 mm.
+
+STATED (own crops, native strips side by side, unmarked): between the brows, the nose ridge, the chin and the temples lose their hard glints with no border to the untouched gold; cheeks and forehead keep their shine, so the face still reads as the same gold as the body at the head, three-quarter and gallery cameras. The lip rim line, the nose tip and the eye-corner ticks stay.
+
+## 12:29 AM: a stronger comparison (peak 0.52), the same three cameras
+
+Made by the same script with peak 0.52 (sheet sha256 d3f57df7c41b7b1780a12c492ad818b4ba28c9a25340f907049e9380ff569454; 38,405 texels). Comparison only; not a second candidate.
+
+MEASURED (`marks26_head.txt`, `metal26_front.txt`, `mouthline26_head.txt`, `intact26.txt`), original / 0.45 / 0.52:
+- Head camera, share of the gold's edge excess over clay taken off: between the brows 0.53 / 0.69; along the nose 0.29 / 0.44; under the mouth 0.39 / 0.60; lips 0.12 / 0.25; temples 0.28 / 0.42; chin 0.27 / 0.44.
+- Gallery camera, highlight ratio: face 3.43 / 3.14 / 3.08; nose bridge 3.43 / 2.24 / 1.90 (clay 1.33); chin 2.19 / 2.01 / 1.84 (clay 1.27); temples 2.45 / 2.24 / 2.14; lips 3.15 / 2.90 / 2.70. Chroma of the face 44.9 / 45.3 / 45.6.
+- The line under the mouth: strongest step 9.41 / 8.49 / 7.23 L* per pixel (clay 1.70); hard columns 71.3% / 68.0% / 63.9%.
+- Outside the head the 0.52 stills differ from the original on 273 (gallery) and 47 (head camera) pixels, each by one level.
+
+STATED (own crops, three states side by side): at 0.52 the nose bridge and the chin begin to read as a paler, flatter patch beside the shiny cheeks, and at the three-quarter camera the temple shows as a dull upright band next to the eye. At 0.45 the same places are softer but still carry highlights. 0.45 is the most I would offer; 0.52 is past it.
+
+## 12:31 AM: T-D's face by the same numbers (`td_finish26.py`, `td_finish26.txt`)
+
+T-D's first figure against my gallery-camera stills scaled to T-D's 3.15 mm to the pixel. MEASURED:
+- Highlight ratio of the face: T-D 4.32; mine original 3.47, candidate 3.15, 0.52 comparison 3.09, clay 1.45. Nose bridge: T-D 3.34; mine 3.66 / 2.26 / 1.92. Chin: T-D 4.26; mine 2.21 / 2.00 / 1.84.
+- Edge of the whole face: T-D 4.89; mine original 5.02, candidate 4.56. Chroma: T-D 40.1; mine 44.8 / 45.3.
+
+STATED: T-D's face is a brushed, fine-grained gold with broad, soft-edged highlights on round shapes; it has no thin glint lines. `kit/04-LOOK.md` asks for gold that is "hammered and polished ... with hard bright highlights" and never "brown, dull or crinkled like foil". Read together: T-D's face holds more highlight than mine, not less. The candidate takes the thin glints off the brow, nose ridge and chin, and it also takes the face a little further from T-D's highlight (3.47 to 3.15). What T-D has and mine lacks is round shape under the highlight, which is a geometry matter.
+
+UNKNOWN: T-D stands in its own light (a warm key from its left) with its head turned a little, and its boxes are laid by proportion, so these numbers compare the kind of finish, not a target to hit.
+
+## 12:33 AM: what I did with the candidate, and the later geometry work kept apart
+
+- The candidate is NOT installed. The installed maps on `agent/king1-robe-crown` are the originals (roughness sheet sha256 47512372...025f). Reason: the look decision is the lead's and Brandon's, and the T-D reading above argues for holding it as an offer.
+- The candidate sheet is git-addressable: `agent/king1-proofs-round26`, `proofs/king1/round26/candidate_peak045/king_left1_orm.png` (sha256 3194db8346900212e1f693d1448d9d2f6c2325ab4bf5b263f5220760100854b4). It is also remade byte for byte by `python3 pipeline/kings/king1/satin_king1.py public/assets/gallery/bay1/king_left1.glb <installed maps> <out> 0.45` (MEASURED: a second run gave the same sha256).
+- To install it: copy that sheet over `public/assets/gallery/bay1/maps/king_left1_orm.png`, run `python3 pipeline/kings/sync_manifests.py`, commit those two files. To undo: revert that one commit.
+- Later geometry work, none of it done this round (proposals only, each its own commit, each to be shown in clay first):
+  1. The lip rim under the parting: spread the 46 to 47 degree fold at height -0.119 over more edges, so the gold has no single mirror line there.
+  2. The nose tip and the nostril wings: hard marks stay there under the candidate (STATED from the stills; their shape was not measured this round, UNKNOWN).
+  3. The cheek's plane edge that shows at the three-quarter camera (STATED from the stills).
+  4. The forearms and fists: wide flat planes in clay (MEASURED edge 0.10) that the gold turns into banded reflections (0.60).
+  5. The jaw-to-neck line (STATED from the stills).
