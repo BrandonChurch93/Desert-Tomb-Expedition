@@ -106,7 +106,7 @@ export const GALLERY_POLISH = {
   sandFallSourceM: 0.035,
   sandFallSpreadM: 0.42,
   /** Round 37A, dust hanging round the fall: how many clumps and how far out they reach (m). */
-  sandHangDust: 560,
+  sandHangDust: 900,
   sandHangReachM: 1.9,
 } as const;
 
@@ -404,7 +404,7 @@ const GRAIN_FRAG = /* glsl */ `
   varying float vSoft;
   void main() {
     float d = length( gl_PointCoord - 0.5 );
-    float r = mix( 1.0 - smoothstep( 0.3, 0.5, d ), exp( - d * d * 14.0 ) * 0.3, vSoft );
+    float r = mix( 1.0 - smoothstep( 0.3, 0.5, d ), exp( - d * d * 14.0 ) * 0.38, vSoft );
     float a = r * vFade * uShare;
     if ( a < 0.004 ) discard;
     gl_FragColor = vec4( mix( vec3( 1.0, 0.76, 0.46 ), vec3( 1.0, 0.7, 0.4 ), vSoft ) * a, a );
@@ -596,8 +596,10 @@ export function createGalleryCeilingOpening(
 
   // the heap's profile (the grains land on it)
   const moundR = 2.3;
-  // round 12: a heap that stands up, 0.63 m at the crown, a soft cone with a rounded tip and long bell slopes
-  const moundH = (r: number): number => 0.64 * Math.exp(-((r / 0.8) ** 1.3)) + 0.014 * (1 - r / moundR);
+  // round 12: a heap that stands up, a soft cone with long bell slopes
+  // round 37A: no peak. A rounded crown 0.48 m up (the slope is level at the middle), the same long foot; it still
+  // covers the architecture's small cone (0.25 m wide at its foot, 0.3 m up)
+  const moundH = (r: number): number => 0.47 * Math.exp(-((r / 0.95) ** 2)) + 0.014 * (1 - r / moundR);
   // the stream itself (round 37A): grains, not a card. They leave the crack's middle, fall, spread and land on the
   // heap; around them dust hangs and sinks slowly. Nothing here is lit but by the torches (uShare).
   const cone = GALLERY_SAND_CONE.centre;
@@ -691,7 +693,7 @@ export function createGalleryCeilingOpening(
       const edge = Math.min(1, Math.max(0, (rn - (0.57 + 0.04 * Math.sin(5 * th + 0.8))) / 0.39));
       const fade = 1 - edge * edge * (3 - 2 * edge);
       // the crown, where the stream lands in the light from the crack, is the brightest sand
-      const lift = 0.8 + 0.34 * Math.min(1, mp.getY(i) / 0.62);
+      const lift = 0.8 + 0.34 * Math.min(1, mp.getY(i) / 0.47);
       rgba[i * 4] = lift;
       rgba[i * 4 + 1] = lift;
       rgba[i * 4 + 2] = lift;
@@ -768,7 +770,7 @@ export function createGalleryCeilingOpening(
     streamMat.uniforms.uTimeS.value = timeS;
     streamMat.uniforms.uShare.value = s * 0.95;
     // the heap glows a little from the lit dust falling behind it
-    moundMat.emissiveIntensity = 0.12 * s;
+    moundMat.emissiveIntensity = 0.06 * s; // round 37A: the card of light behind it is gone; half the glow went with it
   };
   update(0, 0);
 
