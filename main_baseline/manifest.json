@@ -1,0 +1,277 @@
+{
+  "label": "main_baseline",
+  "width": 1280,
+  "height": 720,
+  "frames": {
+    "standing_look_rough": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "d87170d9add800ab1dbf4976cbb8961cebb26b4fa3450d1eb5e5287f755f3040",
+      "drawCalls": 1075,
+      "drawCallsASample": 251,
+      "trianglesASample": 1138724,
+      "view": "gallery.look",
+      "path": "/home/user/workspace/Desert-Tomb-Expedition/out/work/gallery_weathering_r64b/main_baseline/standing_look_rough.png",
+      "bytes": 1448301,
+      "fileSha256": "0e547b1d7fc7b513515846f65dba297f7c6d9f082639ebc861c327fdccb39516",
+      "pixelsSha256": "d87170d9add800ab1dbf4976cbb8961cebb26b4fa3450d1eb5e5287f755f3040",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 28659.7
+    },
+    "keyroom_threshold": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "e2eb677eafea93d0e5d05561e870d50a9e99aa1f935b297df5a46315e8c0e1f7",
+      "drawCalls": 268,
+      "drawCallsASample": 265,
+      "trianglesASample": 1148554,
+      "path": "/home/user/workspace/Desert-Tomb-Expedition/out/work/gallery_weathering_r64b/main_baseline/keyroom_threshold.png",
+      "bytes": 1091363,
+      "fileSha256": "4876a87f358bc21fd328ba10bba9d05536a861e6a2db65ef8a3425d1dcbee147",
+      "pixelsSha256": "e2eb677eafea93d0e5d05561e870d50a9e99aa1f935b297df5a46315e8c0e1f7",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 3186.7,
+      "camera": {
+        "pos": [
+          0,
+          -1.83,
+          -68.8
+        ],
+        "lookAt": [
+          0,
+          -2.1,
+          -76
+        ],
+        "fov": 54
+      }
+    },
+    "right1_eye_approach": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "4e03092ba7de63ce115ecfa5c999520d0d5e1399ea7d8bc5dc64cc9f09058b15",
+      "drawCalls": 131,
+      "drawCallsASample": 128,
+      "trianglesASample": 655550,
+      "path": "/home/user/workspace/Desert-Tomb-Expedition/out/work/gallery_weathering_r64b/main_baseline/right1_eye_approach.png",
+      "bytes": 1493238,
+      "fileSha256": "3561a7e529f268bcca9982401ca4b16f8570f04cee640e7ab50da8eb1751f932",
+      "pixelsSha256": "4e03092ba7de63ce115ecfa5c999520d0d5e1399ea7d8bc5dc64cc9f09058b15",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 2187.7,
+      "camera": {
+        "pos": [
+          0.45,
+          -1.83,
+          -72.8
+        ],
+        "lookAt": [
+          2.7,
+          -3.1,
+          -75.3
+        ],
+        "fov": 50
+      }
+    },
+    "right1_eye_side": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "6fd99300ed25c175dcb4d605f41fb4cc1e47cabcc69c364fcbfb5ce74debf11e",
+      "drawCalls": 78,
+      "drawCallsASample": 75,
+      "trianglesASample": 487678,
+      "path": "/home/user/workspace/Desert-Tomb-Expedition/out/work/gallery_weathering_r64b/main_baseline/right1_eye_side.png",
+      "bytes": 1646375,
+      "fileSha256": "e27f58f258e0a952fe83932182041dd1724a79afd4a6c435502b0abf3bd8d8a1",
+      "pixelsSha256": "6fd99300ed25c175dcb4d605f41fb4cc1e47cabcc69c364fcbfb5ce74debf11e",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 1981,
+      "camera": {
+        "pos": [
+          1.05,
+          -1.83,
+          -73.45
+        ],
+        "lookAt": [
+          3.15,
+          -3.12,
+          -75.25
+        ],
+        "fov": 48
+      }
+    },
+    "right1_eye_passing": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "eec185a66c5e9657b4b7b4b1000dd05b1a205ea05433a3011f957ef7472d466f",
+      "drawCalls": 66,
+      "drawCallsASample": 63,
+      "trianglesASample": 323580,
+      "path": "/home/user/workspace/Desert-Tomb-Expedition/out/work/gallery_weathering_r64b/main_baseline/right1_eye_passing.png",
+      "bytes": 1551608,
+      "fileSha256": "7b12d2aea420cd7101ff370c969912432dcdd64ac2d485a1cc59db93dab59e68",
+      "pixelsSha256": "eec185a66c5e9657b4b7b4b1000dd05b1a205ea05433a3011f957ef7472d466f",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 2023,
+      "camera": {
+        "pos": [
+          0.45,
+          -1.83,
+          -74.6
+        ],
+        "lookAt": [
+          2.65,
+          -3.1,
+          -75.65
+        ],
+        "fov": 54
+      }
+    },
+    "right1_eye_lookback": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "cdd44175cbf8fb65114a016b0610ad526e8e6d78afafeae0288b28af3f78736c",
+      "drawCalls": 136,
+      "drawCallsASample": 133,
+      "trianglesASample": 315505,
+      "path": "/home/user/workspace/Desert-Tomb-Expedition/out/work/gallery_weathering_r64b/main_baseline/right1_eye_lookback.png",
+      "bytes": 1256618,
+      "fileSha256": "c557aa9926578525f9500c19def10f34ab887fb1c5a53c155c49bee95426d5b9",
+      "pixelsSha256": "cdd44175cbf8fb65114a016b0610ad526e8e6d78afafeae0288b28af3f78736c",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 3215.1,
+      "camera": {
+        "pos": [
+          0.35,
+          -1.83,
+          -77.6
+        ],
+        "lookAt": [
+          2.55,
+          -3.05,
+          -74.8
+        ],
+        "fov": 52
+      }
+    },
+    "left1_eye_side": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "0d56115f72c5611563fe01488c1223c86fb43209affb9b67437cba9b299de6e0",
+      "drawCalls": 78,
+      "drawCallsASample": 75,
+      "trianglesASample": 361316,
+      "path": "/home/user/workspace/Desert-Tomb-Expedition/out/work/gallery_weathering_r64b/main_baseline/left1_eye_side.png",
+      "bytes": 1693220,
+      "fileSha256": "0a92208b0fd0725be88f89250653633fd1f8a0f2b342252f7efde107d874fb37",
+      "pixelsSha256": "0d56115f72c5611563fe01488c1223c86fb43209affb9b67437cba9b299de6e0",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 2077.3,
+      "camera": {
+        "pos": [
+          -1.05,
+          -1.83,
+          -73.45
+        ],
+        "lookAt": [
+          -3.15,
+          -3.12,
+          -75.25
+        ],
+        "fov": 48
+      }
+    },
+    "left1_eye_passing": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "8aadc2f10916b0f06af32df688868adfa2f12b225ab8a14ed9b76f93158307d1",
+      "drawCalls": 70,
+      "drawCallsASample": 67,
+      "trianglesASample": 258560,
+      "path": "/home/user/workspace/Desert-Tomb-Expedition/out/work/gallery_weathering_r64b/main_baseline/left1_eye_passing.png",
+      "bytes": 1581853,
+      "fileSha256": "6c9402dd172160fbbc4cbf609b38ec849ee09c985285caac2c15d1a1d4d605bb",
+      "pixelsSha256": "8aadc2f10916b0f06af32df688868adfa2f12b225ab8a14ed9b76f93158307d1",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 2017.8,
+      "camera": {
+        "pos": [
+          -0.45,
+          -1.83,
+          -74.6
+        ],
+        "lookAt": [
+          -2.65,
+          -3.1,
+          -75.65
+        ],
+        "fov": 54
+      }
+    },
+    "standing_look_film": {
+      "width": 1280,
+      "height": 720,
+      "tier": "film",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 16,
+      "sha256": "d74fee0efaeffe491076b290007b9f483c15cac25769c6d2a5d2ea6bd438e20e",
+      "drawCalls": 8950,
+      "drawCallsASample": 251,
+      "trianglesASample": 1138724,
+      "view": "gallery.look",
+      "path": "/home/user/workspace/Desert-Tomb-Expedition/out/work/gallery_weathering_r64b/main_baseline/standing_look_film.png",
+      "bytes": 1389499,
+      "fileSha256": "6b5be1f85bd87609c5b8ed6d8a3d1d97e2af347ec2c8e05d751a9893bfdffc17",
+      "pixelsSha256": "d74fee0efaeffe491076b290007b9f483c15cac25769c6d2a5d2ea6bd438e20e",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 83696.5
+    }
+  },
+  "timingsMs": {
+    "rough_boot": 10305,
+    "standing_look_rough": 28659.7,
+    "keyroom_threshold": 3186.7,
+    "right1_eye_approach": 2187.7,
+    "right1_eye_side": 1981,
+    "right1_eye_passing": 2023,
+    "right1_eye_lookback": 3215.1,
+    "left1_eye_side": 2077.3,
+    "left1_eye_passing": 2017.8,
+    "film_boot": 6996,
+    "standing_look_film": 83696.5
+  },
+  "clips": {},
+  "errors": []
+}
