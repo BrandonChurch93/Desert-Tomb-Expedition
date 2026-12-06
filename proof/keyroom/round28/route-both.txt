@@ -1,0 +1,10 @@
+
+route with includeTreasury false: 3537 escape ticks; in a hand through the escape: mask main_hand
+  inward       tick 12946, z -65.022: torch other_hand lit, prybar main_hand, disc door_slab_embedded, brush rides_at, key pedestal, mask sarcophagus; torch holder null
+  after lift   tick 18358, z -111.125: torch rides_at lit, prybar rides_at, disc door_slab_embedded, brush rides_at, key rides_at, mask main_hand; torch holder holder_sarcophagus
+  key return   tick 19258, z -75.895: torch rides_at lit, prybar rides_at, disc door_slab_embedded, brush rides_at, key rides_at, mask main_hand; torch holder holder_sarcophagus
+
+route with includeTreasury true: 3537 escape ticks; in a hand through the escape: mask main_hand
+  inward       tick 15584, z -65.022: torch other_hand lit, prybar main_hand, disc door_slab_embedded, brush rides_at, key pedestal, mask sarcophagus; torch holder null
+  after lift   tick 20996, z -111.125: torch rides_at lit, prybar rides_at, disc door_slab_embedded, brush rides_at, key rides_at, mask main_hand; torch holder holder_sarcophagus
+  key return   tick 21896, z -75.895: torch rides_at lit, prybar rides_at, disc door_slab_embedded, brush rides_at, key rides_at, mask main_hand; torch holder holder_sarcophagus
