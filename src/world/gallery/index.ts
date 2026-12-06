@@ -206,6 +206,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   }
   let builtBay1: LoadedGalleryBay1 | null = null;
   let builtArch: LoadedGalleryArchitecture | null = null;
+  let currentTier = 'film';
   let builtKings: LoadedGalleryKings | null = null;
   let disposed = false;
   let lastLit: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT;
@@ -237,6 +238,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             }
             builtArch = loaded;
             hideArchitectureStaging(meshes);
+            loaded.setTier(currentTier);
             loaded.setLitTorches(lastLit, lastTimeS);
             group.add(loaded.group);
             return loaded;
@@ -341,7 +343,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     stats,
     setLitTorches,
     setLookSampleLighting: () => setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
-    setTier: (tier: string) => envCapture?.setTier(tier),
+    setTier: (tier: string) => {
+      currentTier = tier;
+      envCapture?.setTier(tier);
+      builtArch?.setTier(tier);
+    },
     getEnvCaptureStats: () => envCapture?.getStats() ?? null,
     bay1Ready,
     preloadAllLightLayers: async () => {

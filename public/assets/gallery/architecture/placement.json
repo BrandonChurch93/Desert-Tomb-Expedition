@@ -79,7 +79,7 @@
   },
   "floor": {
    "glb": "floor.glb",
-   "triangles": 2,
+   "triangles": 32768,
    "maps": [
     2048,
     1024
@@ -169,7 +169,7 @@
   },
   "sand": {
    "glb": "sand.glb",
-   "triangles": 1722,
+   "triangles": 29568,
    "maps": [
     1024,
     1024
