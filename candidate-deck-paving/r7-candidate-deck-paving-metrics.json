@@ -1,0 +1,153 @@
+{
+  "tag": "r7-candidate-deck-paving",
+  "timestampUtc": "2026-12-06T15:12:12.946Z",
+  "resolution": [
+    1280,
+    720
+  ],
+  "playerEyeViews": {
+    "entry-dark": {
+      "kind": "player-eye",
+      "name": "entry-dark",
+      "file": "r7-candidate-deck-paving-player-entry-dark.png",
+      "tick": 13629,
+      "simTimeS": 227.15,
+      "walkerPos": [
+        0,
+        -3.5,
+        -54.9283
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "4",
+      "escapeActive": false,
+      "drawCalls": 661,
+      "bytes": 713560,
+      "sha256": "45d205e28e275d7c78ced836b40fcf925733cb00569eaab1adc4dfcf35baa1ea"
+    },
+    "entry-lit": {
+      "kind": "player-eye",
+      "name": "entry-lit",
+      "file": "r7-candidate-deck-paving-player-entry-lit.png",
+      "tick": 15060,
+      "simTimeS": 251,
+      "walkerPos": [
+        0,
+        -3.5,
+        -56.2167
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 190,
+      "bytes": 1089517,
+      "sha256": "0c74933e9e916e427abf9b7a53e355884d02bdeee48029a91ca09da902feb39e"
+    },
+    "mid-span-front": {
+      "kind": "player-eye",
+      "name": "mid-span-front",
+      "file": "r7-candidate-deck-paving-player-mid-span-front.png",
+      "tick": 15245,
+      "simTimeS": 254.0833,
+      "walkerPos": [
+        0,
+        -3.5,
+        -59
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 185,
+      "bytes": 1091386,
+      "sha256": "09dac76d54b96df2a331e86f8dc2a97159c01376fe7b9d4c6cef1d4a1b19b2b2"
+    },
+    "crossing": {
+      "kind": "player-eye",
+      "name": "crossing",
+      "file": "r7-candidate-deck-paving-player-crossing.png",
+      "tick": 15420,
+      "simTimeS": 257,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.405
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 179,
+      "bytes": 780573,
+      "sha256": "537f68bd6119ae7c23f91c360beced06e11f264e7bdfd1ecab70c7c4fa53ebd7"
+    },
+    "return-back": {
+      "kind": "player-eye",
+      "name": "return-back",
+      "file": "r7-candidate-deck-paving-player-return-back.png",
+      "tick": 22240,
+      "simTimeS": 370.6667,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.3133
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "areaId": "9",
+      "escapeActive": true,
+      "drawCalls": 1086,
+      "bytes": 1028220,
+      "sha256": "4324142fd7eda402fa94400011172abd633aed0e38933e8f2db2e665b3882707"
+    }
+  },
+  "filmShot": {
+    "kind": "film-camera-bridge.test",
+    "file": "r7-candidate-deck-paving-film-s06.png",
+    "drawCalls": 207,
+    "bytes": 1146576,
+    "sha256": "bdec0b20a4822d7d7134c287c32fc8be1427f8add9cea46d4ac591490ed3658d"
+  },
+  "passes": {
+    "pass-return-1x": {
+      "passName": "pass-return-1x",
+      "file": "r7-candidate-deck-paving-pass-return-1x.mp4",
+      "frames": 20,
+      "fps": 10,
+      "ticksPerFrame": 6,
+      "playbackSpeed": 1,
+      "durationS": 2,
+      "zRange": [
+        -61.313,
+        -56.38
+      ],
+      "tickRange": [
+        22240,
+        22354
+      ],
+      "bytes": 859498,
+      "sha256": "b517ccc0198c4a5b087d66d8099540787d7e74c531c8373955a55c5f9bb00074"
+    },
+    "pass-crossing-1x": {
+      "passName": "pass-crossing-1x",
+      "file": "r7-candidate-deck-paving-pass-crossing-1x.mp4",
+      "frames": 40,
+      "fps": 10,
+      "ticksPerFrame": 6,
+      "playbackSpeed": 1,
+      "durationS": 4,
+      "zRange": [
+        -56.043,
+        -59
+      ],
+      "tickRange": [
+        15060,
+        15294
+      ],
+      "bytes": 1157031,
+      "sha256": "d6439e96d9d93e51df34d5c2f941afcdfe6b5e61efe952aaf8cc98bd203ab72c"
+    }
+  },
+  "errors": []
+}
