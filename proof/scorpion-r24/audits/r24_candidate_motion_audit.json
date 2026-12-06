@@ -1,0 +1,84 @@
+=== GALLERY FLOOR & SAND TRIANGLE HEIGHTS (X in [-2.8,2.8], Z in [-104.5,-95.0]) ===
+{
+  floorStoneY: [ -3.5, -3.5 ],
+  floorStoneVariationMm: 0,
+  sandY: [ -3.5031, -3.1805 ],
+  sandMaxAboveFloorMm: 319.5,
+  combinedY: [ -3.5, -3.1805 ],
+  sandElevatedSampleCount: 109,
+  sampleHighSandSpots: [
+    { x: -2.8, z: -96.5, y: -3.1805, deltaMm: 319.5 },
+    { x: 2.8, z: -100, y: -3.1836, deltaMm: 316.4 },
+    { x: 2.8, z: -103.5, y: -3.1922, deltaMm: 307.8 },
+    { x: -2.8, z: -100, y: -3.2059, deltaMm: 294.1 },
+    { x: -2.8, z: -103.5, y: -3.2123, deltaMm: 287.7 },
+    { x: 2.8, z: -96.5, y: -3.217, deltaMm: 283 },
+    { x: -2.8, z: -97, y: -3.2181, deltaMm: 281.9 },
+    { x: -2.8, z: -104, y: -3.2246, deltaMm: 275.4 }
+  ]
+}
+
+=== R23 MOTION & FLOOR-CONTACT AUDIT (540 TICKS: emerge 240 -> hiss 60 -> strike_0 60 -> back_away 180) ===
+{
+  "maxHoverPlantedStoneMm": 216.81,
+  "maxHoverPlantedCombinedMm": 34.49,
+  "maxFootThroughStoneMm": 1.04,
+  "maxFootThroughCombinedMm": 1.04,
+  "maxPlantedSlidePerTickMm": 8.18,
+  "maxStanceTotalDriftMm": 13.29,
+  "maxYawStepDeg": 1.958,
+  "maxYawStepAt": {
+    "phase": "emerge",
+    "tick": 90,
+    "yawDeg": 63.09,
+    "dYawDeg": 1.958
+  },
+  "maxTailStepDeg": 3.188,
+  "maxTailStepAt": {
+    "phase": "strike_0",
+    "tick": 29,
+    "seg": 4,
+    "dDeg": 3.188
+  },
+  "plantedFootSamples": 2964,
+  "plantedOnSandDriftSamples": 1939,
+  "plantedHoverOver5Mm": 71,
+  "plantedPenetrationOver5Mm": 0,
+  "worstHover": {
+    "phase": "emerge",
+    "tick": 235,
+    "leg": "scorpion_leg_R3_tibia_mesh",
+    "deltaMm": 34.49,
+    "footY": -3.4104,
+    "surfY": -3.4449,
+    "x": 2.434,
+    "z": -99.108
+  },
+  "worstPenetration": {
+    "phase": "emerge",
+    "tick": 97,
+    "leg": "scorpion_leg_L3_tibia_mesh",
+    "deltaMm": -1.04,
+    "footY": -3.501,
+    "surfY": -3.5,
+    "x": -0.866,
+    "z": -101.169
+  },
+  "worstSlide": {
+    "phase": "emerge",
+    "tick": 14,
+    "leg": "scorpion_leg_R0_tibia_mesh",
+    "slideMm": 8.18
+  },
+  "swingFootCount": 1356,
+  "footNames": [
+    "scorpion_leg_L0_tibia_mesh",
+    "scorpion_leg_L1_tibia_mesh",
+    "scorpion_leg_L2_tibia_mesh",
+    "scorpion_leg_L3_tibia_mesh",
+    "scorpion_leg_R0_tibia_mesh",
+    "scorpion_leg_R1_tibia_mesh",
+    "scorpion_leg_R2_tibia_mesh",
+    "scorpion_leg_R3_tibia_mesh"
+  ]
+}

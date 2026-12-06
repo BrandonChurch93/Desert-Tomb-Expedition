@@ -1,0 +1,170 @@
+{
+  "round": "R24",
+  "slot": "scorpion",
+  "status": "no_look_approval",
+  "source_branch": "agent/scorpion-runtime-r24",
+  "source_commit": "4042a96aeac7c96c5229f335e085cdbda3fa9271",
+  "baseline_source_branch": "agent/scorpion-runtime-r23",
+  "baseline_source_commit": "7075ca03",
+  "proof_base_commit": "778e1d02",
+  "sequence": {
+    "camera": "scorpion.fit",
+    "phases": "emerge(240 ticks) -> hiss(60 ticks) -> strike_0(60 ticks) -> back_away(180 ticks)",
+    "total_sim_ticks": 540,
+    "video_frames": 180,
+    "fps": 20,
+    "duration_s": 9.0,
+    "resolution": "640x360",
+    "audio": "silent"
+  },
+  "footfall_samples": {
+    "camera": "low_side (pos [-1.35, -3.14, -95.25], target [0.35, -3.12, -98.85])",
+    "ticks": [
+      154,
+      160,
+      166,
+      172,
+      178
+    ],
+    "resolution": "1280x720"
+  },
+  "exact_reference_originals": {
+    "S09": "references/drafts/scene-round-3/Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png",
+    "T-G": "references/drafts/design-studies/Desert Tomb Expedition - DS S1 - 2720x1530.png",
+    "T-H": "references/drafts/design-studies/Desert Tomb Expedition - DS S3 - 2720x1530.png"
+  },
+  "files": [
+    {
+      "path": "proof/scorpion-r24/audits/r23_baseline_capture_meta.json",
+      "kind": "audit",
+      "bytes": 1171,
+      "sha256": "be178db5d28d3f32054e7fd42e5de0ee0293f0c0f28b7c520d1e2f665aa40873"
+    },
+    {
+      "path": "proof/scorpion-r24/audits/r24_candidate_capture_meta.json",
+      "kind": "audit",
+      "bytes": 1179,
+      "sha256": "3c13e6f319b64cb7e10b1d035eb548df9e8441f8fd0a78713bfbe331899ebaca"
+    },
+    {
+      "path": "proof/scorpion-r24/audits/r24_candidate_motion_audit.json",
+      "kind": "audit",
+      "bytes": 2296,
+      "sha256": "f97f3df75b07755f4a548767e8fbfc2e281185ad259f266c8ce5d236a54430d1"
+    },
+    {
+      "path": "proof/scorpion-r24/comparisons/r24_compare_r23_vs_r24_footfall_t154.png",
+      "kind": "comparison",
+      "bytes": 719122,
+      "sha256": "e21c61599445c725410ca086788d399170f908ff99ece2b16a80e47d21cfb974"
+    },
+    {
+      "path": "proof/scorpion-r24/comparisons/r24_compare_r23_vs_r24_footfall_t166.png",
+      "kind": "comparison",
+      "bytes": 739509,
+      "sha256": "c81ef54625484bc1a8285dbd85a530be822932505dbe6907c5526df66581b3c8"
+    },
+    {
+      "path": "proof/scorpion-r24/comparisons/r24_compare_r24_hiss_vs_S09.png",
+      "kind": "comparison",
+      "bytes": 741055,
+      "sha256": "df208997fbabcd50bf166687e0f1c5807f0b9b853ee20f1f00344c2d8cec09f7"
+    },
+    {
+      "path": "proof/scorpion-r24/comparisons/r24_compare_r24_strike_vs_TG_TH.png",
+      "kind": "comparison",
+      "bytes": 1095976,
+      "sha256": "da3982dfbb5dba870ae24611a72377282fafef2938656d40bb5a146afc32920c"
+    },
+    {
+      "path": "proof/scorpion-r24/frames/footfalls/r23_baseline_low_side_footfall_t154.png",
+      "kind": "frame",
+      "bytes": 959750,
+      "sha256": "0ba8f59790a2fc8d5ffc8b5cb36f486b46d7a23a68832027bab53fdd97cb77d9"
+    },
+    {
+      "path": "proof/scorpion-r24/frames/footfalls/r23_baseline_low_side_footfall_t166.png",
+      "kind": "frame",
+      "bytes": 946993,
+      "sha256": "562e2a9046e570c4ca21afa15d888703039f0a01367fccd381a3fa5d8e15d920"
+    },
+    {
+      "path": "proof/scorpion-r24/frames/footfalls/r24_candidate_low_side_footfall_t154.png",
+      "kind": "frame",
+      "bytes": 964284,
+      "sha256": "36be7b66e79b91fb02c48f69408b25ee73556c85c6e1c8ae24159ce872ef99a6"
+    },
+    {
+      "path": "proof/scorpion-r24/frames/footfalls/r24_candidate_low_side_footfall_t160.png",
+      "kind": "frame",
+      "bytes": 957283,
+      "sha256": "2603f26448e9ab2ee0fe5009ce08b6a9afbc4b138fb19d6c15f8777e9ad8846e"
+    },
+    {
+      "path": "proof/scorpion-r24/frames/footfalls/r24_candidate_low_side_footfall_t166.png",
+      "kind": "frame",
+      "bytes": 950649,
+      "sha256": "48ae1dd6a696c65f328cfce9cfd7aaa773ecc96bf736727c3dacf67539a8b184"
+    },
+    {
+      "path": "proof/scorpion-r24/frames/footfalls/r24_candidate_low_side_footfall_t172.png",
+      "kind": "frame",
+      "bytes": 947049,
+      "sha256": "0e84a1c06fbab2c98ee61225c8e7efe06455f7bf5b235be94c8c6952d83eec42"
+    },
+    {
+      "path": "proof/scorpion-r24/frames/footfalls/r24_candidate_low_side_footfall_t178.png",
+      "kind": "frame",
+      "bytes": 938149,
+      "sha256": "4edd5c207d9ac84d61f274c3b97573ec3a0b939f3bf54f2bbfc3b7b81daabe26"
+    },
+    {
+      "path": "proof/scorpion-r24/frames/motion_keys/r24_candidate_motion_key_t060_emerge.png",
+      "kind": "frame",
+      "bytes": 405274,
+      "sha256": "b45c98aea62165f9fff597b196270462c336fee16b4eee7b386c9bc8c4f098d6"
+    },
+    {
+      "path": "proof/scorpion-r24/frames/motion_keys/r24_candidate_motion_key_t144_emerge.png",
+      "kind": "frame",
+      "bytes": 406398,
+      "sha256": "6c768ded646aa39b8530c5c018384252b40a7316f5891e009c09bba25126ad9e"
+    },
+    {
+      "path": "proof/scorpion-r24/frames/motion_keys/r24_candidate_motion_key_t237_emerge.png",
+      "kind": "frame",
+      "bytes": 406831,
+      "sha256": "04368a4d0e4a732b457658ba7bd631cc76aa5a5c2e334dd61f557a2749f049fe"
+    },
+    {
+      "path": "proof/scorpion-r24/frames/motion_keys/r24_candidate_motion_key_t270_hiss.png",
+      "kind": "frame",
+      "bytes": 404766,
+      "sha256": "d6563b787ba868106362675e96014328f46f3e436ea99358101609e36f3c6a43"
+    },
+    {
+      "path": "proof/scorpion-r24/frames/motion_keys/r24_candidate_motion_key_t327_strike_0.png",
+      "kind": "frame",
+      "bytes": 405816,
+      "sha256": "c5ebf0a49836818dd7d497cd0113156f1e1cfa5f1d5fa2a1c97d9b12582fb287"
+    },
+    {
+      "path": "proof/scorpion-r24/frames/motion_keys/r24_candidate_motion_key_t450_back_away.png",
+      "kind": "frame",
+      "bytes": 406740,
+      "sha256": "9f3c0152c6d4ba8e5c1f8be750de8ab646cbb7eb317913e49e03b2b77ed5f910"
+    },
+    {
+      "path": "proof/scorpion-r24/motion/r23_baseline_approach_hiss_strike_retreat_640x360_20fps.mp4",
+      "kind": "motion",
+      "bytes": 316426,
+      "sha256": "a8b3a899118260dbb4188c7fea0454e644c3f5601f76959f228eb2f1044bd35d"
+    },
+    {
+      "path": "proof/scorpion-r24/motion/r24_candidate_approach_hiss_strike_retreat_640x360_20fps.mp4",
+      "kind": "motion",
+      "bytes": 317114,
+      "sha256": "184ae884f5e9e834387ea991f47d0114cc13b111efc39ea1452dd5d89f6b4690"
+    }
+  ]
+}

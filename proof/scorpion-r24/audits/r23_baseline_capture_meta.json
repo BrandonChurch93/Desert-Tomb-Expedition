@@ -1,0 +1,38 @@
+{
+  "tag": "r23_baseline",
+  "mp4Path": "out/work/scorpion_r24/r23_baseline/r23_baseline_approach_hiss_strike_retreat_640x360_20fps.mp4",
+  "frameCount": 180,
+  "fps": 20,
+  "footfallMeta": [
+    {
+      "tick": 154,
+      "file": "r23_baseline_low_side_footfall_t154.png",
+      "bytes": 959750,
+      "sha256": "0ba8f59790a2fc8d5ffc8b5cb36f486b46d7a23a68832027bab53fdd97cb77d9"
+    },
+    {
+      "tick": 160,
+      "file": "r23_baseline_low_side_footfall_t160.png",
+      "bytes": 959459,
+      "sha256": "5763d9af60722a836374c943f6d1f17ec4f23a13490133df99fbc25fb652c813"
+    },
+    {
+      "tick": 166,
+      "file": "r23_baseline_low_side_footfall_t166.png",
+      "bytes": 946993,
+      "sha256": "562e2a9046e570c4ca21afa15d888703039f0a01367fccd381a3fa5d8e15d920"
+    },
+    {
+      "tick": 172,
+      "file": "r23_baseline_low_side_footfall_t172.png",
+      "bytes": 945886,
+      "sha256": "6f162b2bb8c7aa67280f31d0f4f395a2125d6048c9dade508ae5f2348f9261e1"
+    },
+    {
+      "tick": 178,
+      "file": "r23_baseline_low_side_footfall_t178.png",
+      "bytes": 934465,
+      "sha256": "65bd919acafe1f3cf8189261a2e81a4e77f70b57d2b5bbe8b714511fc4d9ae2b"
+    }
+  ]
+}
