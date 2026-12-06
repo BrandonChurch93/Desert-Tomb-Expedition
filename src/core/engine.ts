@@ -497,6 +497,10 @@ export class Engine {
     if (!this.walkSim || !this.blockout) return;
     const stepped = stepLiveTicks(this.walkSim, this.blockout.colliders, liveNumbers(this.config), input, ticks);
     this.clock.advance(stepped);
+    // Ordinary play (keys and mouse): the time-stepped parts of the world (flames, lit air, dust) are given the walk's
+    // own tick, the one clock the carried torch already follows. Only when whole ticks were stepped, so a frame of no
+    // ticks and a withheld frame change nothing. Takes, stills, the stepped capture path and a session are not touched.
+    if (stepped > 0) this.blockout.step(this.walkSim.state.tick, 1 / this.config.clock.tickHz);
     this.syncBlockoutVisuals();
   }
 
