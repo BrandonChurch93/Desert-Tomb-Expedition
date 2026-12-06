@@ -57,7 +57,7 @@ export function frameInterface(engine: Engine) {
     setHandsMounted: (mounted: boolean, phaseS?: number) => engine.setHandsMounted(mounted, phaseS),
     /** Start a performer-driven clip stepped through real walking, grabbing, and tool simulation. */
     startPerformerClip: (
-      clipName?: 'human-motion' | 'camp-motion',
+      clipName?: 'human-motion' | 'camp-motion' | 'burial-ignition',
       seed?: number | null,
       clipSeconds?: number | null,
     ) => engine.startPerformerClip(clipName, seed, clipSeconds),

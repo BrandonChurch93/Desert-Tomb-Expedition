@@ -34,6 +34,10 @@ export interface PerformerFrame {
   stridePhaseRad: number;
   leftHandWorld: [number, number, number];
   rightHandWorld: [number, number, number];
+  /** Optional action-specific left-hand Euler rotation [rx, ry, rz] (undefined = default rest pose). */
+  leftHandRotation?: [number, number, number];
+  /** Optional action-specific left-hand held-torch Euler rotation [rx, ry, rz] (undefined = default grip tilt). */
+  leftTorchRotation?: [number, number, number];
   headToLeftHandM: number;
   headToRightHandM: number;
   handToHandM: number;
@@ -47,6 +51,10 @@ export interface HandReachSpec {
   weight: number;
   /** Distinct curve seed index so no two reaches share the same arc. */
   curveId: number;
+  /** Optional target left-hand Euler rotation [rx, ry, rz] blended smoothly over reach/contact/withdrawal. */
+  handRotationEuler?: [number, number, number];
+  /** Optional target left-hand held-tool Euler rotation [rx, ry, rz] blended smoothly over reach/contact/withdrawal. */
+  toolRotationEuler?: [number, number, number];
 }
 
 export interface PerformerSegment {
@@ -330,6 +338,9 @@ export function evaluatePerformerTimeline(
       let leftHand = computeHandRestWorld('left', posX, posY, posZ, bodyYaw, stridePhase, currentSpeed, elapsedSeconds);
       let rightHand = computeHandRestWorld('right', posX, posY, posZ, bodyYaw, stridePhase, currentSpeed, elapsedSeconds);
 
+      let leftHandRotation: [number, number, number] | undefined;
+      let leftTorchRotation: [number, number, number] | undefined;
+
       if (seg.kind === 'reach' && seg.reach) {
         const r = seg.reach;
         const applyReachCurve = (
@@ -387,6 +398,31 @@ export function evaluatePerformerTimeline(
 
         if (r.hand === 'left') {
           leftHand = applyReachCurve(leftHand, 'left', 0);
+          if (r.handRotationEuler || r.toolRotationEuler) {
+            const localU = clamp(u, 0, 1);
+            const blend =
+              localU < 0.45
+                ? smoothstep(localU / 0.45)
+                : localU < 0.58
+                  ? 1.0
+                  : 1.0 - smoothstep((localU - 0.58) / 0.42);
+            const restHandRot: [number, number, number] = [0.14, bodyYaw + 0.24, -0.12];
+            const restToolRot: [number, number, number] = [-0.2, 0.0, 0.08];
+            if (r.handRotationEuler) {
+              leftHandRotation = [
+                restHandRot[0] + (r.handRotationEuler[0] - restHandRot[0]) * blend,
+                restHandRot[1] + (r.handRotationEuler[1] - restHandRot[1]) * blend,
+                restHandRot[2] + (r.handRotationEuler[2] - restHandRot[2]) * blend,
+              ];
+            }
+            if (r.toolRotationEuler) {
+              leftTorchRotation = [
+                restToolRot[0] + (r.toolRotationEuler[0] - restToolRot[0]) * blend,
+                restToolRot[1] + (r.toolRotationEuler[1] - restToolRot[1]) * blend,
+                restToolRot[2] + (r.toolRotationEuler[2] - restToolRot[2]) * blend,
+              ];
+            }
+          }
         } else if (r.hand === 'right') {
           rightHand = applyReachCurve(rightHand, 'right', 0);
         } else {
@@ -411,7 +447,7 @@ export function evaluatePerformerTimeline(
       leftHand = enforceClearance(leftHand);
       rightHand = enforceClearance(rightHand);
 
-      frames.push({
+      const frame: PerformerFrame = {
         tick,
         elapsedSeconds,
         position: [posX, posY, posZ],
@@ -427,7 +463,10 @@ export function evaluatePerformerTimeline(
         headToRightHandM: dist3(eyePosition, rightHand),
         handToHandM: dist3(leftHand, rightHand),
         activeCue: seg.cue,
-      });
+      };
+      if (leftHandRotation) frame.leftHandRotation = leftHandRotation;
+      if (leftTorchRotation) frame.leftTorchRotation = leftTorchRotation;
+      frames.push(frame);
     }
   }
 
@@ -1266,5 +1305,134 @@ export function runWholeTakeWithFallback(seed: number = showcaseConfig.seed): Wh
     activePass: 'fallback',
     finalDurationSeconds: fallbackSummary.durationSeconds,
     finalDurationMinutes: fallbackSummary.durationMinutes,
+  };
+}
+
+/**
+ * Isolated action-specific left-hand torch-dip pose for lighting the burial chamber's
+ * left short oil trough from the ruled interaction anchor [-0.25, -3.5, -105.375].
+ * Keeps forearm aligned with the standing left shoulder ([-0.47, -2.08, -105.375], ~0.76 m reach,
+ * hand 0.70 m above floor) while pitching the left wrist and carried torch smoothly downward so
+ * the flame tongue makes direct 3D contact with the triangulated oil surface (y = -3.207)
+ * without clipping the iron cage into oil or stone.
+ */
+export const BURIAL_IGNITION_LEFT_POSE = {
+  anchorWorld: [-0.25, -3.5, -105.375] as Vec3,
+  targetHandWorld: [-0.66, -2.80, -105.57] as Vec3,
+  handRotationEuler: [-1.40, 0.22, 0.18] as [number, number, number],
+  toolRotationEuler: [-0.94, 0.0, 0.08] as [number, number, number],
+  reachDurationSeconds: 2.6,
+  /** Normalized progress within the reach segment where the flame tongue touches oil and ignites it. */
+  ignitionContactU: 0.48,
+} as const;
+
+export interface BurialIgnitionClipBundle extends CampMotionClipBundle {
+  readonly reachStartTick: number;
+  readonly ignitionContactTick: number;
+  readonly reachEndTick: number;
+}
+
+/**
+ * Build an isolated deterministic performer clip for the Area 8 burial oil ignition action.
+ * Uses the exact ruled doorway threshold [0, -3.5, -104.5] and interaction anchor
+ * [-0.25, -3.5, -105.375], keeps the camera, walker path, anchor, gate, right hand,
+ * and fire onset at the true ignition tick untouched, and drives only the left-hand
+ * torch-dip reach, contact, and withdrawal.
+ */
+export function buildBurialIgnitionClip(seed: number = showcaseConfig.seed): BurialIgnitionClipBundle {
+  const tickHz = showcaseConfig.clock.tickHz;
+  const startPos: Vec3 = [0, -3.5, -104.5];
+  const anchorPos: Vec3 = [...BURIAL_IGNITION_LEFT_POSE.anchorWorld];
+  const oilTargetLook: Vec3 = [-0.812, -3.207, -105.68];
+
+  const distToAnchor = Math.hypot(anchorPos[0] - startPos[0], anchorPos[2] - startPos[2]);
+  const walkDurationS = Math.max(0.25, distToAnchor / showcaseConfig.walk.walkSpeedMps + 0.25);
+  const pauseBeforeS = 0.6;
+  const reachDurationS = BURIAL_IGNITION_LEFT_POSE.reachDurationSeconds;
+  const postHoldS = 1.6;
+
+  const timeline: PerformerSegment[] = [
+    {
+      cue: 'burial_walk_to_trough',
+      kind: 'walk',
+      to: anchorPos,
+      lookAt: [-0.812, -3.15, -106.2],
+    },
+    {
+      cue: 'burial_pause_before_ignite',
+      kind: 'pause_look',
+      durationSeconds: pauseBeforeS,
+      lookAt: oilTargetLook,
+    },
+    {
+      cue: 'burial_light_oil_left_dip',
+      kind: 'reach',
+      durationSeconds: reachDurationS,
+      lookAt: oilTargetLook,
+      reach: {
+        hand: 'left',
+        targetWorld: [...BURIAL_IGNITION_LEFT_POSE.targetHandWorld],
+        weight: 0.25,
+        curveId: 801,
+        handRotationEuler: [...BURIAL_IGNITION_LEFT_POSE.handRotationEuler],
+        toolRotationEuler: [...BURIAL_IGNITION_LEFT_POSE.toolRotationEuler],
+      },
+    },
+    {
+      cue: 'burial_post_ignition_watch',
+      kind: 'pause_look',
+      durationSeconds: postHoldS,
+      lookAt: [0, -2.5, -110.25],
+    },
+  ];
+
+  const walkTicks = Math.max(1, Math.round(walkDurationS * tickHz));
+  const pauseTicks = Math.max(1, Math.round(pauseBeforeS * tickHz));
+  const reachTicks = Math.max(1, Math.round(reachDurationS * tickHz));
+  const reachStartTick = walkTicks + pauseTicks;
+  const contactOffsetTicks = Math.round(reachTicks * BURIAL_IGNITION_LEFT_POSE.ignitionContactU);
+  const ignitionContactTick = reachStartTick + contactOffsetTicks;
+  const reachEndTick = reachStartTick + reachTicks - 1;
+
+  // Align WalkSimulation's light_burial_oil command to the exact performer ignitionContactTick
+  // (WalkSimulation's move_to cruises at walkSpeedMps without the performer's 0.25 s ease ramp).
+  const simWalkTicks = Math.max(1, Math.ceil((distToAnchor / showcaseConfig.walk.walkSpeedMps) * tickHz));
+  const waitToContactS = Math.max(0.1, (ignitionContactTick - simWalkTicks) / tickHz);
+  const waitAfterContactS = Math.max(0.1, (reachTicks - contactOffsetTicks) / tickHz + postHoldS);
+
+  const walkCommands: WalkScriptCommand[] = [
+    { kind: 'move_to', to: anchorPos },
+    { kind: 'wait', seconds: waitToContactS },
+    { kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' },
+    { kind: 'wait', seconds: waitAfterContactS },
+  ];
+
+  const frames = evaluatePerformerTimeline(startPos, 0, timeline, seed, tickHz);
+  const checks = runPerformerMotionChecks(frames);
+
+  const sim = new WalkSimulation(seed);
+  sim.state.walker.x = startPos[0];
+  sim.state.walker.y = startPos[1];
+  sim.state.walker.z = startPos[2];
+  sim.state.walker.eyeY = startPos[1] + showcaseConfig.walk.eyeHeightM;
+  sim.state.areaId = '8';
+  sim.state.tools.inventory.torch.location = 'other_hand';
+  sim.state.tools.inventory.torch.lit = true;
+  const walkSummary = sim.runScript(walkCommands);
+
+  return {
+    seed,
+    tickHz,
+    durationSeconds: frames.length / tickHz,
+    totalTicks: frames.length,
+    startPos,
+    timeline,
+    walkCommands,
+    frames,
+    walkSummary,
+    checks,
+    reachStartTick,
+    ignitionContactTick,
+    reachEndTick,
   };
 }

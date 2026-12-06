@@ -39,6 +39,7 @@ import {
   type WalkScriptCommand,
 } from '../walk/simulation';
 import {
+  buildBurialIgnitionClip,
   buildCampMotionClip,
   buildHumanMotionClip,
   type CampMotionClipBundle,
@@ -1299,11 +1300,11 @@ export class Engine {
    * tool simulation (`src/walk/simulation.ts` + `src/hands/tools.ts`).
    */
   startPerformerClip(
-    clipName: 'human-motion' | 'camp-motion' = 'human-motion',
+    clipName: 'human-motion' | 'camp-motion' | 'burial-ignition' = 'human-motion',
     seed?: number | null,
     clipSeconds?: number | null,
   ): {
-    clipName: 'human-motion' | 'camp-motion';
+    clipName: 'human-motion' | 'camp-motion' | 'burial-ignition';
     seed: number;
     tickHz: number;
     durationSeconds: number;
@@ -1321,7 +1322,9 @@ export class Engine {
     const bundle =
       clipName === 'camp-motion'
         ? buildCampMotionClip(useSeed)
-        : buildHumanMotionClip(useSeed, useSeconds);
+        : clipName === 'burial-ignition'
+          ? buildBurialIgnitionClip(useSeed)
+          : buildHumanMotionClip(useSeed, useSeconds);
 
     this.activePhase3View = null;
     this.readingTestView = null;
@@ -1337,6 +1340,12 @@ export class Engine {
     this.walkSim.state.walker.z = bundle.startPos[2];
     this.walkSim.state.walker.eyeY = bundle.startPos[1] + this.config.walk.eyeHeightM;
     this.walkSim.state.areaId = areaIdAtPosition(bundle.startPos[0], bundle.startPos[2]);
+    if (clipName === 'burial-ignition') {
+      this.walkSim.state.tools.inventory.torch.location = 'other_hand';
+      this.walkSim.state.tools.inventory.torch.lit = true;
+      this.walkSim.state.mechanisms.burialOilLit = false;
+      this.walkSim.state.mechanisms.scorpionDefeated = true;
+    }
     this.autopilotQueue = bundle.walkCommands.map((c) => ({ ...c }));
     this.autopilotWaitTicks = 0;
     this.performerClip = bundle;
@@ -1439,7 +1448,11 @@ export class Engine {
     if (torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {
       torchAsset.root.visible = true;
       torchAsset.root.position.set(0, -0.02, 0);
-      torchAsset.root.rotation.set(-0.2, 0.0, 0.08);
+      if (f.leftTorchRotation) {
+        torchAsset.root.rotation.set(f.leftTorchRotation[0], f.leftTorchRotation[1], f.leftTorchRotation[2]);
+      } else {
+        torchAsset.root.rotation.set(-0.2, 0.0, 0.08);
+      }
     }
     const prybarRoot = toolMeshes.get('prybar');
     if (prybarRoot) {
@@ -1467,7 +1480,11 @@ export class Engine {
     handsPair.root.position.set(0, 0, 0);
     handsPair.root.quaternion.identity();
     handsPair.left.root.position.set(f.leftHandWorld[0], f.leftHandWorld[1], f.leftHandWorld[2]);
-    handsPair.left.root.rotation.set(0.14, f.bodyYawRad + 0.24, -0.12);
+    if (f.leftHandRotation) {
+      handsPair.left.root.rotation.set(f.leftHandRotation[0], f.leftHandRotation[1], f.leftHandRotation[2]);
+    } else {
+      handsPair.left.root.rotation.set(0.14, f.bodyYawRad + 0.24, -0.12);
+    }
     handsPair.right.root.position.set(f.rightHandWorld[0], f.rightHandWorld[1], f.rightHandWorld[2]);
     handsPair.right.root.rotation.set(0.14, f.bodyYawRad - 0.24, 0.12);
     handsPair.root.updateMatrixWorld(true);
