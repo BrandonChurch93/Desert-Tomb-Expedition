@@ -1,0 +1,58 @@
+{
+  "entry-solved-torch": {
+    "path": "/home/user/workspace/repo/out/work/r6-mat/step1-entry-solved-torch-rough.png",
+    "bytes": 816854,
+    "fileSha256": "3d2dd77a16f0ca583c92e303831d1a6fc195a4d69522a33694e24a66b8be4d95",
+    "pixelsSha256": "c8da5c94230a5cf7b7fbd501d766b3cf3d9c4dcc150e18fcc194206eedfe5514",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "drawCalls": 99
+  },
+  "entry-dark-torch": {
+    "path": "/home/user/workspace/repo/out/work/r6-mat/step1-entry-dark-torch-rough.png",
+    "bytes": 656784,
+    "fileSha256": "70d8e09d987ab803aebe1349f19d949c432151d3ddbba033fa7187326d65f9c0",
+    "pixelsSha256": "c0140298a28a0b690107ba21fee86339cdd0bf22acf05a1e2af8f296df359daf",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "drawCalls": 95
+  },
+  "mirror1-solved-torch": {
+    "path": "/home/user/workspace/repo/out/work/r6-mat/step1-mirror1-solved-torch-rough.png",
+    "bytes": 820160,
+    "fileSha256": "9c2d3db6a96566d3406c1ed2b3e648f97b476b2f7ad2db0b60ba0d3e6a3cd8e9",
+    "pixelsSha256": "e4bf9d19412aad297ab28caad3d26b7d3ad48cb30ec05411509595ba17f0f1a6",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "drawCalls": 93
+  },
+  "mirror1-moveB-solved-torch": {
+    "path": "/home/user/workspace/repo/out/work/r6-mat/step1-mirror1-moveB-solved-torch-rough.png",
+    "bytes": 854722,
+    "fileSha256": "a570e632f3dc576c0ecbbe13c3f386b4ff747ec3004f466e56f1a20f55ee4a49",
+    "pixelsSha256": "6beae727557a696a9df41e79d789d42d4066be4eda3d95d4e7c4838574b48a6a",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "drawCalls": 56
+  },
+  "mirror1-dark-torch": {
+    "path": "/home/user/workspace/repo/out/work/r6-mat/step1-mirror1-dark-torch-rough.png",
+    "bytes": 729210,
+    "fileSha256": "44ba9c8116ba06d5e440b687d1aa959906b02045e6170dfa09c63f8a7f57bbc5",
+    "pixelsSha256": "7214f76548009f2bffbb06167861a43de138eb5932777dfc34530f62eaab45a0",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "drawCalls": 89
+  },
+  "seal-solved-torch": {
+    "path": "/home/user/workspace/repo/out/work/r6-mat/step1-seal-solved-torch-rough.png",
+    "bytes": 633374,
+    "fileSha256": "8975be3a741ad852e6be5a1e72ffee4ab1bb06ba9195c1dd1adf8f26b08feb11",
+    "pixelsSha256": "c826159a67c66e6b561f0491b3640fcc42b2addecbde30de9f83b07b68f802d9",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "drawCalls": 63
+  },
+  "seal-dark-torch": {
+    "path": "/home/user/workspace/repo/out/work/r6-mat/step1-seal-dark-torch-rough.png",
+    "bytes": 544640,
+    "fileSha256": "b1767f57876aa6b6b35c2b10c790bddd9a8426eeef738ef7e405aaf6343dcdcf",
+    "pixelsSha256": "ad9479045f08bdc4f8f40e2cc0af22df55509c66c0ec7df1a918c5bc20145237",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "drawCalls": 59
+  }
+}

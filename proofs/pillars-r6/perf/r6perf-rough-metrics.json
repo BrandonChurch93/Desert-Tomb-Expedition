@@ -1,0 +1,47 @@
+{
+  "pillars.s04": {
+    "path": "/home/user/workspace/repo/out/work/r5-art/r6perf-pillars.s04-rough.png",
+    "bytes": 825380,
+    "fileSha256": "149e922363729ee68dd1d73470f9dac575f812da3ba6da41fa9da07ad44391f8",
+    "pixelsSha256": "6fee85ab5dc3414f25a1f2d29523ccd736f0a0f13d14367767979930ff1a7b22",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "samples": 1,
+    "drawCalls": 923
+  },
+  "walker-solved": {
+    "path": "/home/user/workspace/repo/out/work/r5-art/r6perf-walker-solved-rough.png",
+    "bytes": 813561,
+    "fileSha256": "786f2be60977e6e1db1ce61886adf0565e0e0e9821002b32bbcb1098db841d0e",
+    "pixelsSha256": "6ea5cda52f51facb3e1be486fa822a992272ee69cf0034884a48ac06ef07b92e",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "drawCalls": 100
+  },
+  "walker-unsolved-dark": {
+    "path": "/home/user/workspace/repo/out/work/r5-art/r6perf-walker-unsolved-dark-rough.png",
+    "bytes": 662664,
+    "fileSha256": "e920a9281d6910c5168826f97ea8afb015be0c60a8ee60aef72f0e3560092e8b",
+    "pixelsSha256": "bfdba73132c4bca21c9e21e68808874af2229f5ab42f7a71cd1f9e3e1fa3095a",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "drawCalls": 96
+  },
+  "darkMaterialCheck": {
+    "pillars_sun_seal_gold": {
+      "emissiveIntensity": 0,
+      "visible": true
+    },
+    "pillars_seal_hit_glow": {
+      "visible": false
+    },
+    "pillars_burnished_mirror_rim": {
+      "emissiveIntensity": 0,
+      "visible": true
+    },
+    "pillars_polished_mirror_bronze": {
+      "emissiveIntensity": 0,
+      "visible": true
+    },
+    "pillars_mirror_beams": {
+      "visible": false
+    }
+  }
+}

@@ -1,0 +1,311 @@
+{
+  "tag": "r5-baseline",
+  "solved": {
+    "label": "walker-solved",
+    "drawCalls": 107,
+    "isolatedCosts": {
+      "rimCost": 4,
+      "faceCost": 4,
+      "sealCost": 2,
+      "glowCost": 2,
+      "sum": 12
+    },
+    "visiblePillarsMeshCount": 30,
+    "visiblePillarsMeshes": [
+      {
+        "name": "pillars_sun_seal_left",
+        "instanced": false,
+        "mat": "pillars_sun_seal_gold"
+      },
+      {
+        "name": "gilded_tomb_door",
+        "instanced": false,
+        "mat": "Mat_gilded_tomb_door_Baked"
+      },
+      {
+        "name": "pillars_sun_seal_right",
+        "instanced": false,
+        "mat": "pillars_sun_seal_gold"
+      },
+      {
+        "name": "gilded_tomb_door",
+        "instanced": false,
+        "mat": "Mat_gilded_tomb_door_Baked"
+      },
+      {
+        "name": "pillars_mirror_near_right_bezel",
+        "instanced": false,
+        "mat": "pillars_burnished_mirror_rim"
+      },
+      {
+        "name": "pillars_mirror_near_right_face",
+        "instanced": false,
+        "mat": "pillars_polished_mirror_bronze"
+      },
+      {
+        "name": "pillars_mirror_left_bezel",
+        "instanced": false,
+        "mat": "pillars_burnished_mirror_rim"
+      },
+      {
+        "name": "pillars_mirror_left_face",
+        "instanced": false,
+        "mat": "pillars_polished_mirror_bronze"
+      },
+      {
+        "name": "pillars_mirror_far_right_bezel",
+        "instanced": false,
+        "mat": "pillars_burnished_mirror_rim"
+      },
+      {
+        "name": "pillars_mirror_far_right_face",
+        "instanced": false,
+        "mat": "pillars_polished_mirror_bronze"
+      },
+      {
+        "name": "pillars_mirror_small_far_bezel",
+        "instanced": false,
+        "mat": "pillars_burnished_mirror_rim"
+      },
+      {
+        "name": "pillars_mirror_small_far_face",
+        "instanced": false,
+        "mat": "pillars_polished_mirror_bronze"
+      },
+      {
+        "name": "pillars_ceiling_stone",
+        "instanced": false,
+        "mat": "pillars_ceiling_stone"
+      },
+      {
+        "name": "pillars_walls_relief",
+        "instanced": false,
+        "mat": "pillars_sandstone_wall_relief"
+      },
+      {
+        "name": "pillars_carved_stonework",
+        "instanced": false,
+        "mat": "pillars_carved_sandstone"
+      },
+      {
+        "name": "pillars_seal_hit_glow",
+        "instanced": false,
+        "mat": "pillars_seal_hit_glow"
+      },
+      {
+        "name": "pillars_oil_beds",
+        "instanced": false,
+        "mat": "pillars_dark_oil_bed"
+      },
+      {
+        "name": "pillars_bronze_stands_and_braziers",
+        "instanced": false,
+        "mat": "pillars_patinated_bronze"
+      },
+      {
+        "name": "pillars_iron_sconces",
+        "instanced": false,
+        "mat": "pillars_forged_iron"
+      },
+      {
+        "name": "pillars_sand_drifts",
+        "instanced": false,
+        "mat": "pillars_sand_drift"
+      },
+      {
+        "name": "pillars_floor_debris",
+        "instanced": true,
+        "mat": "pillars_carved_sandstone"
+      },
+      {
+        "name": "pillars_cobwebs",
+        "instanced": false,
+        "mat": "pillars_cobweb"
+      },
+      {
+        "name": "pillars_flames_core",
+        "instanced": true,
+        "mat": "pillars_flame_core"
+      },
+      {
+        "name": "pillars_flames_outer",
+        "instanced": true,
+        "mat": "pillars_flame_outer"
+      },
+      {
+        "name": "pillars_sun_shaft",
+        "instanced": false,
+        "mat": "pillars_sun_shaft"
+      },
+      {
+        "name": "pillars_mirror_beams",
+        "instanced": false,
+        "mat": "pillars_mirror_beam"
+      },
+      {
+        "name": "pillars_dust_motes",
+        "instanced": true,
+        "mat": "pillars_dust_mote"
+      },
+      {
+        "name": "hall_pillars",
+        "instanced": false,
+        "mat": "hall_pillars_baked_pbr"
+      },
+      {
+        "name": "standing_brazier",
+        "instanced": false,
+        "mat": "Mat_standing_brazier_Baked"
+      },
+      {
+        "name": "standing_brazier",
+        "instanced": false,
+        "mat": "Mat_standing_brazier_Baked"
+      }
+    ]
+  },
+  "unsolved": {
+    "label": "walker-unsolved-dark",
+    "drawCalls": 928,
+    "isolatedCosts": {
+      "rimCost": 830,
+      "faceCost": 830,
+      "sealCost": 828,
+      "glowCost": 826,
+      "sum": 3314
+    },
+    "visiblePillarsMeshCount": 26,
+    "visiblePillarsMeshes": [
+      {
+        "name": "pillars_sun_seal_left",
+        "instanced": false,
+        "mat": "pillars_sun_seal_gold"
+      },
+      {
+        "name": "gilded_tomb_door",
+        "instanced": false,
+        "mat": "Mat_gilded_tomb_door_Baked"
+      },
+      {
+        "name": "pillars_sun_seal_right",
+        "instanced": false,
+        "mat": "pillars_sun_seal_gold"
+      },
+      {
+        "name": "gilded_tomb_door",
+        "instanced": false,
+        "mat": "Mat_gilded_tomb_door_Baked"
+      },
+      {
+        "name": "pillars_mirror_near_right_bezel",
+        "instanced": false,
+        "mat": "pillars_burnished_mirror_rim"
+      },
+      {
+        "name": "pillars_mirror_near_right_face",
+        "instanced": false,
+        "mat": "pillars_polished_mirror_bronze"
+      },
+      {
+        "name": "pillars_mirror_left_bezel",
+        "instanced": false,
+        "mat": "pillars_burnished_mirror_rim"
+      },
+      {
+        "name": "pillars_mirror_left_face",
+        "instanced": false,
+        "mat": "pillars_polished_mirror_bronze"
+      },
+      {
+        "name": "pillars_mirror_far_right_bezel",
+        "instanced": false,
+        "mat": "pillars_burnished_mirror_rim"
+      },
+      {
+        "name": "pillars_mirror_far_right_face",
+        "instanced": false,
+        "mat": "pillars_polished_mirror_bronze"
+      },
+      {
+        "name": "pillars_mirror_small_far_bezel",
+        "instanced": false,
+        "mat": "pillars_burnished_mirror_rim"
+      },
+      {
+        "name": "pillars_mirror_small_far_face",
+        "instanced": false,
+        "mat": "pillars_polished_mirror_bronze"
+      },
+      {
+        "name": "pillars_ceiling_stone",
+        "instanced": false,
+        "mat": "pillars_ceiling_stone"
+      },
+      {
+        "name": "pillars_walls_relief",
+        "instanced": false,
+        "mat": "pillars_sandstone_wall_relief"
+      },
+      {
+        "name": "pillars_carved_stonework",
+        "instanced": false,
+        "mat": "pillars_carved_sandstone"
+      },
+      {
+        "name": "pillars_oil_beds",
+        "instanced": false,
+        "mat": "pillars_dark_oil_bed"
+      },
+      {
+        "name": "pillars_bronze_stands_and_braziers",
+        "instanced": false,
+        "mat": "pillars_patinated_bronze"
+      },
+      {
+        "name": "pillars_iron_sconces",
+        "instanced": false,
+        "mat": "pillars_forged_iron"
+      },
+      {
+        "name": "pillars_sand_drifts",
+        "instanced": false,
+        "mat": "pillars_sand_drift"
+      },
+      {
+        "name": "pillars_floor_debris",
+        "instanced": true,
+        "mat": "pillars_carved_sandstone"
+      },
+      {
+        "name": "pillars_cobwebs",
+        "instanced": false,
+        "mat": "pillars_cobweb"
+      },
+      {
+        "name": "pillars_sun_shaft",
+        "instanced": false,
+        "mat": "pillars_sun_shaft"
+      },
+      {
+        "name": "pillars_dust_motes",
+        "instanced": true,
+        "mat": "pillars_dust_mote"
+      },
+      {
+        "name": "hall_pillars",
+        "instanced": false,
+        "mat": "hall_pillars_baked_pbr"
+      },
+      {
+        "name": "standing_brazier",
+        "instanced": false,
+        "mat": "Mat_standing_brazier_Baked"
+      },
+      {
+        "name": "standing_brazier",
+        "instanced": false,
+        "mat": "Mat_standing_brazier_Baked"
+      }
+    ]
+  }
+}

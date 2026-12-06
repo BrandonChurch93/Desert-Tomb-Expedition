@@ -1,0 +1,19 @@
+{
+  "tag": "r6-instanced",
+  "solved": {
+    "label": "walker-solved",
+    "drawCalls": 100,
+    "rimCost": 1,
+    "faceCost": 1,
+    "sealCost": 2,
+    "glowCost": 1
+  },
+  "unsolved": {
+    "label": "walker-unsolved-dark",
+    "drawCalls": 96,
+    "rimCost": 1,
+    "faceCost": 1,
+    "sealCost": 2,
+    "glowCost": 0
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "tag": "r5-baseline",
+  "solved": {
+    "label": "walker-solved",
+    "drawCalls": 107,
+    "rimCost": 4,
+    "faceCost": 4,
+    "sealCost": 2,
+    "glowCost": 2
+  },
+  "unsolved": {
+    "label": "walker-unsolved-dark",
+    "drawCalls": 102,
+    "rimCost": 4,
+    "faceCost": 4,
+    "sealCost": 2,
+    "glowCost": 0
+  }
+}
