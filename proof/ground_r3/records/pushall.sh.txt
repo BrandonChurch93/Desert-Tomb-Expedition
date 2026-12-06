@@ -1,0 +1,20 @@
+#!/bin/bash
+# pushall.sh: round 3's pictures, film, records and scripts to the proof branch (copies; the manifest lists every file)
+cd /home/user/workspace/dte; G=out/work/ground_r3; R=out/work/ground_r2; P=proof/ground_r3
+python3 $G/push3.py "Ground round 3: best fill at the bend, original and rejected beside it, coverage, passage, film, records" \
+ $P/stills/rf_still_run25_in.png=$G/frames/rf_still_run25_in.png \
+ $P/looks/rf_look_run25_in.png=$G/frames/rf_look_run25_in.png $P/looks/rf_look_run29_in.png=$G/frames/rf_look_run29_in.png $P/looks/rf_look_run22_out.png=$G/frames/rf_look_run22_out.png $P/looks/rf_look_run11_in.png=$G/frames/rf_look_run11_in.png \
+ $P/looks/rs_look_run11_in.png=$G/frames/rs_look_run11_in.png $P/looks/rs_look_run22_out.png=$G/frames/rs_look_run22_out.png $P/looks/rs_look_run25_in.png=$R/frames/rs_look_run25_in.png $P/looks/rs_look_run29_in.png=$R/frames/rs_look_run29_in.png \
+ $P/looks/rl_look_run25_in.png=$R/frames/rl_look_run25_in.png $P/looks/rl_look_run29_in.png=$R/frames/rl_look_run29_in.png \
+ $P/compare/look_run25_in_original_rejected_best.png=$G/tmp/look_run25_in_original_rejected_best.png $P/compare/look_run29_in_original_rejected_best.png=$G/tmp/look_run29_in_original_rejected_best.png \
+ $P/compare/native_cut_run25_in_original_rejected_best.png=$G/tmp/crop_native_run25_in_original_rejected_best.png $P/compare/native_cut_enlarged_3x_run25_in_original_rejected_best.png=$G/tmp/crop3x_native_run25_in_original_rejected_best.png \
+ $P/compare/native_cut_enlarged_3x_run25_in_original_first_fill_best.png=$G/tmp/crop3x_native_run25_in_original_first_fill_best.png $P/compare/cut_enlarged_2x_run29_in_original_rejected_best.png=$G/tmp/crop2x_run29_in_original_rejected_best.png \
+ $P/compare/court_run11_in_original_best.png=$G/tmp/court_run11_in_original_best.png $P/compare/bend_run22_out_original_best.png=$G/tmp/bend_run22_out_original_best.png \
+ $P/film/ground_r3_bend_original_rejected_best.mp4=$G/ev/ground_r3_bend_original_rejected_best.mp4 $P/film/rf_passage.mp4=$G/ev/rf_passage.mp4 \
+ $P/records/counts.md=$G/ev/counts.md $P/records/line.txt=$G/ev/line.txt $P/records/unchanged.txt=$G/ev/unchanged.txt $P/records/walk.txt=$G/ev/walk.txt $P/records/flicker.txt=$G/ev/flicker.txt \
+ $P/records/g_rf_stations.json=$G/g_rf_stations.json $P/records/g_rf_path.json=$G/g_rf_path.json $P/records/g_rf_looks.json=$G/g_rf_looks.json $P/records/g_rs_looks2.json=$G/g_rs_looks2.json \
+ $P/records/probe_rf_full.json=out/work/route_r1/probe_rf_full.json $P/records/full_rf.log.txt=$G/full_rf.log \
+ $P/records/gate_typecheck.log.txt=$G/gate_tc_3.log $P/records/gate_vitest.log.txt=$G/gate_vitest.log $P/records/gate_dist_check.log.txt=$G/gate_dc_2.log $P/records/build_rf.log.txt=$G/build_rf.log \
+ $P/records/an3.py.txt=$G/an3.py $P/records/walk3.py.txt=$G/walk3.py $P/records/win.py.txt=$G/win.py $P/records/same.py.txt=$G/same.py $P/records/film3.sh.txt=$G/film3.sh $P/records/pushall.sh.txt=$G/pushall.sh $P/records/progress.txt=$G/progress.txt \
+ $P/lost/g_rf05_path_stopped.log.txt=$G/lost/g_rf05_path_stopped.log $P/lost/g_rf05_stations_stopped.log.txt=$G/lost/g_rf05_stations_stopped.log
+git ls-remote origin agent/front-quality-r1-proof

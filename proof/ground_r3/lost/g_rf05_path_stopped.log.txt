@@ -1,0 +1,12 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at setView (/home/user/workspace/dte/out/work/ground_r3/gprobe3.mjs:36:14)
+    at /home/user/workspace/dte/out/work/ground_r3/gprobe3.mjs:75:23 {
+  log: []
+}
+
+Node.js v20.20.2
+exit 1

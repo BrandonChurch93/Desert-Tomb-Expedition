@@ -1,0 +1,89 @@
+# the passage by keys: a = original (round 2's better surface, probe_rs_full.json), b = best (fill at the bend, probe_rf_full.json)
+legs 22 22 reached 22 22
+same leg names in the same order: True
+tick at which each leg is reached, b minus a: from -25 to 31; place where it is reached, largest distance apart 0.506 m
+last leg out_camp_start tick 4436 4455
+  run_in_z20             a:    0.000   20.072 tick  1063 | b:    0.002   20.058 tick  1060
+  run_in_z18             a:    0.000   17.949 tick  1140 | b:   -0.001   17.978 tick  1136
+  run_in_z11             a:    0.001   10.929 tick  1331 | b:    0.004   10.698 tick  1332
+  run_court_z7           a:   -0.001    7.116 tick  1452 | b:   -0.001    7.188 tick  1439
+  run_out_z11            a:   -0.001   11.362 tick  1550 | b:    0.002   11.348 tick  1535
+  run_out_z18            a:    0.000   18.166 tick  1739 | b:    0.001   18.108 tick  1723
+  run_out_z20            a:    0.000   20.246 tick  1823 | b:    0.000   20.232 tick  1798
+  run_out_bend           a:    0.001   21.806 tick  1879 | b:    0.000   22.312 tick  1870
+  walk_in_z20            a:    0.001   20.072 tick  1959 | b:    0.000   20.015 tick  1976
+  walk_in_z18            a:    0.000   18.036 tick  2082 | b:    0.000   17.913 tick  2109
+  walk_in_z11            a:    0.000   11.016 tick  2435 | b:    0.000   10.980 tick  2458
+  walk_court_z7          a:   -0.001    7.137 tick  2643 | b:    0.000    7.015 tick  2666
+  walk_out_z11           a:    0.000   11.189 tick  2830 | b:    0.000   11.002 tick  2850
+  walk_out_z18           a:    0.000   17.971 tick  3179 | b:   -0.001   17.957 tick  3195
+  walk_out_z20           a:    0.000   20.094 tick  3303 | b:    0.000   20.080 tick  3334
+  walk_out_bend          a:    0.000   21.936 tick  3420 | b:    0.000   21.900 tick  3442
+  out_bent_2m            a:    1.186   23.696 tick  3469 | b:    1.289   23.853 tick  3500
+  out_bent_5m            a:    3.027   26.322 tick  3543 | b:    2.760   25.944 tick  3563
+  out_mouth              a:    4.518   28.452 tick  3607 | b:    4.576   28.534 tick  3636
+  out_10m_outside_mouth  a:   11.005   36.302 tick  3846 | b:   11.069   36.379 tick  3875
+  out_camp_2             a:   25.619   50.112 tick  4314 | b:   25.691   50.180 tick  4343
+  out_camp_start         a:   25.553   55.225 tick  4436 | b:   25.561   54.858 tick  4455
+walker height at the 12 and 12 stops: a [-1.2], b [-1.2]
+recorded moments 329 333
+a moments with the eye inside a solid: 0 ; nearest drawn surface 2.94 m ; moments whose nearest drawn surface is the fill: 0
+b moments with the eye inside a solid: 0 ; nearest drawn surface 2.56 m ; moments whose nearest drawn surface is the fill: 0
+keys [{'tick': 1879, 'key': 'ShiftLeft up (walking)'}, {'tick': 3420, 'key': 'ShiftLeft down (running)'}] [{'tick': 1870, 'key': 'ShiftLeft up (walking)'}, {'tick': 3442, 'key': 'ShiftLeft down (running)'}]
+start same True
+console 0 0
+
+# the same comparison of two builds measured in round 2: a = original, b = rejected (overlap prototype); shows how far ticks move from run to run
+legs 22 22 reached 22 22
+same leg names in the same order: True
+tick at which each leg is reached, b minus a: from -25 to -1; place where it is reached, largest distance apart 0.440 m
+last leg out_camp_start tick 4436 4419
+walker height at the 12 and 12 stops: a [-1.2], b [-1.2]
+recorded moments 329 328
+a moments with the eye inside a solid: 0 ; nearest drawn surface 2.94 m ; moments whose nearest drawn surface is the fill: 0
+b moments with the eye inside a solid: 0 ; nearest drawn surface 2.86 m ; moments whose nearest drawn surface is the fill: 0
+keys [{'tick': 1879, 'key': 'ShiftLeft up (walking)'}, {'tick': 3420, 'key': 'ShiftLeft down (running)'}] [{'tick': 1858, 'key': 'ShiftLeft up (walking)'}, {'tick': 3405, 'key': 'ShiftLeft down (running)'}]
+start same False
+console 0 0
+
+# an.py on the best
+build None frames 333 wall s 540.936
+frames in the canyon (z<29): 203 | eye inside a mesh: 0 | first drawn surface nearer than 0.6 m: 0
+least first-drawn distance in the canyon: (2.5598, '0137', 'run_out_bend')
+ leg run_in_z20 reached 0.002 20.058 tick 1060
+ leg run_in_z18 reached -0.001 17.978 tick 1136
+ leg run_in_z11 reached 0.004 10.698 tick 1332
+ leg run_court_z7 reached -0.001 7.188 tick 1439
+ leg run_out_z11 reached 0.002 11.348 tick 1535
+ leg run_out_z18 reached 0.001 18.108 tick 1723
+ leg run_out_z20 reached 0 20.232 tick 1798
+ leg run_out_bend reached 0 22.312 tick 1870
+ leg walk_in_z20 reached 0 20.015 tick 1976
+ leg walk_in_z18 reached 0 17.913 tick 2109
+ leg walk_in_z11 reached 0 10.98 tick 2458
+ leg walk_court_z7 reached 0 7.015 tick 2666
+ leg walk_out_z11 reached 0 11.002 tick 2850
+ leg walk_out_z18 reached -0.001 17.957 tick 3195
+ leg walk_out_z20 reached 0 20.08 tick 3334
+ leg walk_out_bend reached 0 21.9 tick 3442
+ leg out_bent_2m reached 1.289 23.853 tick 3500
+ leg out_bent_5m reached 2.76 25.944 tick 3563
+ leg out_mouth reached 4.576 28.534 tick 3636
+ leg out_10m_outside_mouth reached 11.069 36.379 tick 3875
+ leg out_camp_2 reached 25.691 50.18 tick 4343
+ leg out_camp_start reached 25.561 54.858 tick 4455
+ key {'tick': 1870, 'key': 'ShiftLeft up (walking)'}
+ key {'tick': 3442, 'key': 'ShiftLeft down (running)'}
+ station run_in_z20 at 0.002 20.058 eye y 0.44999999999999996 first drawn (13.9884, 'front_sand_drifts_hero') inside []
+ station run_in_z18 at -0.001 17.978 eye y 0.44999999999999996 first drawn (13.1316, 'front_sand_drifts_hero') inside []
+ station run_in_z11 at 0.004 10.698 eye y 0.44999999999999996 first drawn (9.0189, 'front_sand_drifts_hero') inside []
+ station run_out_z11 at 0.002 11.348 eye y 0.44999999999999996 first drawn (13.6901, 'camp_canyon_cliffs_hero') inside []
+ station run_out_z18 at 0.001 18.108 eye y 0.44999999999999996 first drawn (6.8164, 'camp_canyon_cliffs_hero') inside []
+ station run_out_z20 at 0.0 20.232 eye y 0.44999999999999996 first drawn (4.6662, 'camp_canyon_cliffs_hero') inside []
+ station walk_in_z20 at -0.0 20.015 eye y 0.44999999999999996 first drawn (13.9547, 'front_sand_drifts_hero') inside []
+ station walk_in_z18 at 0.0 17.913 eye y 0.44999999999999996 first drawn (13.0942, 'front_sand_drifts_hero') inside []
+ station walk_in_z11 at -0.0 10.98 eye y 0.44999999999999996 first drawn (9.1767, 'front_sand_drifts_hero') inside []
+ station walk_out_z11 at -0.0 11.002 eye y 0.44999999999999996 first drawn (14.0084, 'camp_canyon_cliffs_hero') inside []
+ station walk_out_z18 at -0.001 17.957 eye y 0.44999999999999996 first drawn (6.9832, 'camp_canyon_cliffs_hero') inside []
+ station walk_out_z20 at 0.0 20.08 eye y 0.44999999999999996 first drawn (4.8197, 'camp_canyon_cliffs_hero') inside []
+console errors []

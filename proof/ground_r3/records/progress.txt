@@ -4,3 +4,8 @@
 06:26:24 rf path exit 1
 06:26:24 rf stations exit 1
 06:26:24 rf stations and rf path stopped by me: the fill is changed (0.5 mm under and 2 mm clear -> 0.2 mm and 0.2 mm), they are run again on the new build
+06:29:57 rf looks exit 0
+06:36:13 rf stations exit 0
+06:37:30 rs looks2 exit 0
+06:42:35 rf path exit 0
+06:51:50 rf passage exit 0

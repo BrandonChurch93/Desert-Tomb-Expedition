@@ -1,0 +1,19 @@
+# walk3.py <probe json a> <probe json b>: the passage by keys in two builds, leg by leg (no picture is opened):
+# is each leg reached, where, and at which tick; and the walker's place in each recorded moment.
+import json, sys
+a=json.load(open(sys.argv[1])); b=json.load(open(sys.argv[2]))
+la,lb=a['legs'],b['legs']; print('legs',len(la),len(lb),'reached',sum(1 for l in la if l['reached']),sum(1 for l in lb if l['reached']))
+import math
+dt=[y['tick']-x['tick'] for x,y in zip(la,lb)]; dp=[math.hypot(x['x']-y['x'],x['z']-y['z']) for x,y in zip(la,lb)]
+print('same leg names in the same order:',[x['name'] for x in la]==[y['name'] for y in lb])
+print('tick at which each leg is reached, b minus a: from %d to %d; place where it is reached, largest distance apart %.3f m'%(min(dt),max(dt),max(dp)))
+print('last leg',la[-1]['name'],'tick',la[-1]['tick'],lb[-1]['tick'])
+for x,y in zip(la,lb): print('  %-22s a: %8.3f %8.3f tick %5d | b: %8.3f %8.3f tick %5d'%(x['name'],x['x'],x['z'],x['tick'],y['x'],y['z'],y['tick']))
+sa={s['name']:s['walker'] for s in a.get('stations',[])}; sb={s['name']:s['walker'] for s in b.get('stations',[])}
+print('walker height at the %d and %d stops: a %s, b %s'%(len(sa),len(sb),sorted(set(round(w['y'],4) for w in sa.values())),sorted(set(round(w['y'],4) for w in sb.values()))))
+ma,mb=a['moving'],b['moving']; print('recorded moments',len(ma),len(mb))
+for nm,m in (('a',ma),('b',mb)):
+    ins=[f for f in m if f.get('eyeInside')]; near=min(f['firstDrawnM'] for f in m if f.get('firstDrawnM') is not None)
+    fill=[f for f in m if 'bend_fill' in (f.get('firstDrawnMesh') or '')]
+    print(nm,'moments with the eye inside a solid:',len(ins),'; nearest drawn surface %.2f m'%near,'; moments whose nearest drawn surface is the fill:',len(fill))
+print('keys',a.get('keys'),b.get('keys')); print('start same',a['start']==b['start']); print('console',len(a.get('console',[])),len(b.get('console',[])))

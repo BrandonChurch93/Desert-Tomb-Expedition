@@ -1,0 +1,11 @@
+# same.py <picture a> <picture b>: how far two pictures of one camera differ (a larger one is first brought to the smaller one's size);
+# pixels more than 8 levels apart in any colour, and the box they lie in. Nothing is drawn.
+import sys, numpy as np
+from PIL import Image
+a=Image.open(sys.argv[1]).convert('RGB'); b=Image.open(sys.argv[2]).convert('RGB')
+if a.size!=b.size:
+    s=min(a.size,b.size); a=a.resize(s,Image.LANCZOS) if a.size!=s else a; b=b.resize(s,Image.LANCZOS) if b.size!=s else b; print('brought to',s)
+A=np.asarray(a).astype(int); B=np.asarray(b).astype(int); d=np.abs(A-B).max(2); n=(d>8).sum()
+print('size %s: mean difference %.3f levels, largest %d, pixels more than 8 apart %d (%.3f %%)'%(a.size,np.abs(A-B).mean(),d.max(),n,100*n/d.size))
+if n:
+    ys,xs=np.nonzero(d>8); print('  they lie in x %d..%d, y %d..%d'%(xs.min(),xs.max(),ys.min(),ys.max()))

@@ -1,0 +1,25 @@
+# line.py on the 1360x765 looks: darkest on the court slab's end face against the slab's top 0.15 m behind it (levels; positive = the face is darker)
+## original, 3 m past the bend facing in
+left: darkest on the end face, mean over 9 places 72.3; slab top behind it 96.3; difference 24.1
+right not in the picture
+## original, 7 m past the bend facing in
+left: darkest on the end face, mean over 9 places 72.5; slab top behind it 97.6; difference 25.1
+right: darkest on the end face, mean over 9 places 42.6; slab top behind it 45.3; difference 2.7
+## rejected, 3 m past the bend facing in
+left: darkest on the end face, mean over 9 places 92.4; slab top behind it 96.3; difference 3.9
+right not in the picture
+## rejected, 7 m past the bend facing in
+left: darkest on the end face, mean over 9 places 97.2; slab top behind it 97.7; difference 0.5
+right: darkest on the end face, mean over 9 places 48.9; slab top behind it 45.3; difference -3.6
+## first-fill(0.5mm), 3 m past the bend facing in
+left: darkest on the end face, mean over 9 places 97.3; slab top behind it 96.3; difference -0.9
+right not in the picture
+## first-fill(0.5mm), 7 m past the bend facing in
+left: darkest on the end face, mean over 9 places 98.2; slab top behind it 97.6; difference -0.6
+right: darkest on the end face, mean over 9 places 50.3; slab top behind it 45.3; difference -4.9
+## best, 3 m past the bend facing in
+left: darkest on the end face, mean over 9 places 97.6; slab top behind it 96.3; difference -1.3
+right not in the picture
+## best, 7 m past the bend facing in
+left: darkest on the end face, mean over 9 places 98.4; slab top behind it 97.6; difference -0.9
+right: darkest on the end face, mean over 9 places 50.3; slab top behind it 45.3; difference -5.0

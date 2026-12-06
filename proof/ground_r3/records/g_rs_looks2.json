@@ -1,0 +1,1 @@
+{"dist":"out/work/ground_r2/dist_rs","tag":"rs","build":"3d910262bb78","views":[{"part":"look","name":"look_run11_in","run":11,"inward":true,"eye":[0,0.45,11],"size":[1360,765]},{"part":"look","name":"look_run22_out","run":22,"inward":false,"eye":[0,0.45,22],"size":[1360,765]}],"names":null,"soup":{"meshes":264,"triangles":1225532},"console":[],"wallSeconds":63.342}

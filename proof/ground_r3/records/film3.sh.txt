@@ -1,0 +1,14 @@
+#!/bin/bash
+# film3.sh: the matched moving comparison of round 3, three panels in one row, unmarked, no sound, each 640x360 (the probe's own
+# size) with a thin black gap: original (round 2's better surface) | rejected (overlap prototype) | best (fill at the bend).
+# The same camera in each: walking in on the bent leg and through the bend into the court (pictures 8 to 52,
+# run 32 to 21), then walking out through the bend (pictures 129 to 161, run 18 to 26). 6 pictures a second.
+cd /home/user/workspace/dte; G=out/work/ground_r3; R=out/work/ground_r2
+part() { # <first> <count> <out>
+  ffmpeg -y -loglevel error -framerate 6 -start_number $1 -i $R/path_rs/rs_%04d.png -framerate 6 -start_number $1 -i $R/path_rl/rl_%04d.png -framerate 6 -start_number $1 -i $G/path_rf/rf_%04d.png \
+   -filter_complex "[0:v]pad=646:360:0:0:black[a];[1:v]pad=646:360:0:0:black[b];[a][b][2:v]hstack=inputs=3[v]" -map "[v]" -frames:v $2 -an -c:v libx264 -crf 14 -preset medium -pix_fmt yuv420p $3
+}
+part 8 45 $G/tmp/film_in.mp4; part 129 33 $G/tmp/film_out.mp4
+printf "file 'film_in.mp4'\nfile 'film_out.mp4'\n" > $G/tmp/film_list.txt
+ffmpeg -y -loglevel error -f concat -safe 0 -i $G/tmp/film_list.txt -c copy -movflags +faststart $G/ev/ground_r3_bend_original_rejected_best.mp4
+ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,nb_frames,codec_type -of default=nw=1 $G/ev/ground_r3_bend_original_rejected_best.mp4
