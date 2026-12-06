@@ -8,7 +8,7 @@ Passing view, untreated clay, W beside take H3b, 18 frames at walking height, wa
 - STATED: in the front still at its own pixels (T-D's size, not enlarged) H3b shows a back, a finger row turning away and the thumb on top; W shows loops.
 So it reads at the front still's size, weakly in passing, not at the walk still.
 
-New take H3e (shorter visible fingers, as T-D): MEASURED rod surface points inside finger pieces 23 and 0 (W 151 and 98, H3b 59 and 103), forearm skin moved 0, UVs equal. Clay walk, close, front drawn; its pass was refused by my disk reserve (free 616 MB, needs 642).
+Take H3e (shorter fingers, as T-D): MEASURED rod surface points inside finger pieces 23 and 0 (W 151 and 98, H3b 59 and 103), forearm skin moved 0, UVs equal. Clay walk, close, front drawn; its pass was refused by my disk reserve (free 616 MB, needs 642).
 
 Gold: H3b with round 30's M2 maps, walk and front, no bake.
 
