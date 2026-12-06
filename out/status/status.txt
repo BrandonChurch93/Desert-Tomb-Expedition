@@ -1,19 +1,17 @@
 Decision needed: None
 The build keeps running.
 
-Status 176 · December 6, 1:37 PM MT · Phase 3: The look sample, in progress. MEASURED: 33.80 of 36 quality hours used; 2.20 hours remain until the graphics review, not until project completion.
+Status 177 · December 6 · 2:00 PM MT cutoff · Phase 3: The look sample, in progress. MEASURED: 34.19 of 36 quality hours used; 1.81 hours remain until the graphics review, not until project completion.
 
 What landed:
-- MEASURED: A camp simulation took the key, jammed the gears with the pry bar and entered the Gallery of Kings without a setback.
-- MEASURED: A separate simulation crossed the bridge both ways after a deliberate hit. The last desktop walk from camp still stops at the mirrors.
-- MEASURED: Recessing the raised slab hid the brown block, but cut its thickness from the specified 30 cm to 12 cm. Not installed.
-- MEASURED: At three planted scorpion feet, gaps above the sand fell from 23–24 mm to under 1 mm. The difference is hard to see.
+- MEASURED: In a simulated walk from camp, the scorpion’s largest single-tick movement fell from 5.143 m to 0.0276 m. It faced the aisle and hissed.
+- MEASURED: The 30 cm door cleared the opening when raised and blocked passage halfway and shut. All seven doorway and mechanism checks passed.
+- STATED: A separate trial cleared the open doorframe. Halfway and shut, the player stops 6 cm early on one side and late on the other.
+- STATED: The scorpion’s largest claw-to-sand gap was 3.4 mm. The earlier 37.9 mm reading used a stand-in, not the creature the player sees.
 
 Attached:
-- Gallery — Turning Back toward the Key Room; Walking through the Doorway and Back; Doorway from Both Sides — Camera Inspection; Standing View down the Hall. The walk starts inside the Key Room with the doors open and six fires lit. The inspection views were aimed separately.
-- Scorpion — Emerging over Sloped Sand; Emerging Seen from the Left; Hiss Seen Head-On; Hiss Seen from the Right; Retreat Seen from the Left; Retreat over the Sand. The glossy shell and raised pincers are easier to see than the feet.
-- Scorpion — Emergence, Hiss and Retreat. The silent inspection clip starts after the creature has moved and ends while it is still visible. It does not show what a player approaching from camp would see.
-- Gallery — Raised Slab before and after the Recess; Recessed Slab Open and Shut. Compare the matched upper views for the missing brown block. Shut, the door is plain on the gallery side and carved on the Key Room side.
+- Gallery — Full-Thickness Door Open and Viewed at an Angle; Full-Thickness Door Halfway and Shut; Standing View with the New Doorway. The opening is a bright rectangle. The shut door looks flat and orange from the gallery, but the carvings are visible from the Key Room. The standing view shows the firelit kings and dark aisle, not a walk from camp.
+- Camp — Attempt to Carry a Lit Torch and Pry Bar; Attempt to Drop the Pry Bar. Both pictures show an unlit torch and the bar in the straw, with no right hand visible. Neither shows a successful carry or drop.
 
 Phases:
 | Phase | State | What you receive |
@@ -25,14 +23,14 @@ Phases:
 | 4 · Remaining places, creature and tools | Pending | Each unit beside its reference or look target. |
 | 5 · Sound | Paused at your request | Sound samplers and credit totals after you approve further audio work. |
 | 6 · Whole-film preview | Pending | Full preview, playable build and reference comparisons before the final render. |
-| 7 · Final delivery | Pending | After render-host confirmation: both 4K cuts, review page, portfolio package and playable build. |
+| 7 · Final delivery | Pending | After you confirm the render host: both 4K cuts, review page, portfolio package and playable build. |
 
 Open items:
-- Next: Use ordinary desktop controls from camp to turn the mirrors, light the seal, open the far door and reach the bridge.
-- Next: Recess the full-thickness slab. Check what the player sees when the scorpion emerges and retreats, and whether both carried tools appear.
-- MEASURED: 0 clear, 0 parked, 0 Accepted by Brandon. The gallery, hands and scorpion still show stand-ins. The playable build is unchanged.
+- Next: Record the mirror solve, both bridge crossings and the burial return from camp. At cutoff, the verified desktop walk reached the mirrors.
+- Next: Show the lit torch, right-hand pry bar and drop in play. Check the scorpion’s emergence and whether its claws visibly sink or slide.
+- MEASURED: 0 clear, 0 parked, 0 Accepted by Brandon. The gallery, hands and scorpion still use stand-ins. The playable build is unchanged.
 - UNKNOWN: Project score, lowest-scoring scene and completion date. No scene has been judged. The target is 9; the minimum is 7.
 
-Renders / ElevenLabs credits: MEASURED: 720p inspection stills and an eight-second silent clip; no production or final render. STATED: 2,085 of 3,000 credits last recorded; zero spent since your stop.
+Renders / ElevenLabs credits: MEASURED: 720p work-in-progress stills; no new clip, production render or final render. STATED: 2,085 of 3,000 credits last recorded; zero spent since your audio stop.
 
-Links: [Camp-to-gallery test](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/e33bd2e090c053ef0b5bc886282248d0f14cdec9) · [Bridge crossings](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/e033570bb649b35eeca3d8e01d55fd732c34c18b/src/walk/camp-to-bridge-integration.test.ts) · [Gallery doorway walk](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/78def8a280fdf7044d018d5ff3e1f4aec820bfff/r66b/round66b-final.md) · [Slab comparison](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/3366cdd175a49141a8483a381ac28bfbd6978a25/r67b/round67b-final.md) · [Scorpion foot measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/62984b0f6313daef4caf9a20285a46162f7a2c96/proof/scorpion-r44/r44_summary.json) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Scorpion movement test](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/74e773b400ab710e4d5a3dc1e15ea3315c8c61fc) · [Full-thickness doorway](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/0e7fc8d50f07d1feae18c38ee1b3349adace4c0f) · [Door contact measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/2f39291b25479a0a623b2db511e36c7f9d6d1147) · [Claw measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/39b7907a46f2eeadce292a113e9ea8f84eb0a208) · [Camp tool test](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/8b01fdee3daecdf4e4581f03d8b6bbcfaf8c4dd9) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private review page](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
