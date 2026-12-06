@@ -1,0 +1,1877 @@
+{
+ "what": "Round 35A integration trial: frames 177, 360, 720 of take escape.walk drawn fresh, forward, backward and repeated, one isolated page per process, for four states of the code.",
+ "fixed": {
+  "take": "escape.walk",
+  "tier": "rough",
+  "size": "640x360",
+  "scene": "blockout",
+  "address": "/?mode=capture&tier=rough&scene=blockout",
+  "samples": 1
+ },
+ "cameraNote": "the camera is the take's walker at each frame (same take text in every state); its state as the page reports it is under camera of each draw where recorded",
+ "states": [
+  {
+   "state": "baseline",
+   "what": "shared main as it stands",
+   "revision": "426fe3043fe8673f544aacb968777dd3ba091c2c",
+   "trackedChanges": 0,
+   "processes": [
+    {
+     "kind": "fresh",
+     "order": "177",
+     "ready": true,
+     "loadSeconds": 5.26,
+     "code": "8eab2295c5d0ef0ad9010934b794cfa745349e34ce7bd9d3f4086199fd7d5fae",
+     "rebuilt": false,
+     "offOriginRequests": 0,
+     "errors": [],
+     "consoleNotes": [],
+     "assetReadiness": "ready=true means the page awaited every unit's ready promise in capture mode (src/main.ts) before the first draw",
+     "take": {
+      "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+      "ticks": 3536,
+      "frames": 1769,
+      "preset": "escape.walk",
+      "seed": 1922
+     },
+     "seed": 1922,
+     "hashes": {
+      "codeHash": "8eab2295c5d0ef0ad9010934b794cfa745349e34ce7bd9d3f4086199fd7d5fae",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+     },
+     "draws": [
+      {
+       "draw": 0,
+       "frame": 177,
+       "tick": 354,
+       "ms": 39259,
+       "fileSha256": "f3b571c768ae8d6762fa5dc8e84a66e80c91156661ed01adc2dd36e2f2f140cb",
+       "pixelsSha256": "4350f647430fcb678053bd1832198fe1d824ece4a7f71a56472ccb6821bab925",
+       "bytes": 385600,
+       "camera": null,
+       "file": "baseline_fresh_177_draw0_f177.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fresh",
+     "order": "360",
+     "ready": true,
+     "loadSeconds": 5.17,
+     "code": "8eab2295c5d0ef0ad9010934b794cfa745349e34ce7bd9d3f4086199fd7d5fae",
+     "rebuilt": false,
+     "offOriginRequests": 0,
+     "errors": [],
+     "consoleNotes": [],
+     "assetReadiness": "ready=true means the page awaited every unit's ready promise in capture mode (src/main.ts) before the first draw",
+     "take": {
+      "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+      "ticks": 3536,
+      "frames": 1769,
+      "preset": "escape.walk",
+      "seed": 1922
+     },
+     "seed": 1922,
+     "hashes": {
+      "codeHash": "8eab2295c5d0ef0ad9010934b794cfa745349e34ce7bd9d3f4086199fd7d5fae",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+     },
+     "draws": [
+      {
+       "draw": 0,
+       "frame": 360,
+       "tick": 720,
+       "ms": 36892,
+       "fileSha256": "2c95c17eb4f205fc603b496d0a8e31a6519c388a0dbf8acb2accd8f1b42dd344",
+       "pixelsSha256": "b2871a9cfd0dc04999bdc3a021c217b1f00494846adff95458844abf838e35fb",
+       "bytes": 350508,
+       "camera": null,
+       "file": "baseline_fresh_360_draw0_f360.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fresh",
+     "order": "720",
+     "ready": true,
+     "loadSeconds": 5.1,
+     "code": "8eab2295c5d0ef0ad9010934b794cfa745349e34ce7bd9d3f4086199fd7d5fae",
+     "rebuilt": false,
+     "offOriginRequests": 0,
+     "errors": [],
+     "consoleNotes": [],
+     "assetReadiness": "ready=true means the page awaited every unit's ready promise in capture mode (src/main.ts) before the first draw",
+     "take": {
+      "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+      "ticks": 3536,
+      "frames": 1769,
+      "preset": "escape.walk",
+      "seed": 1922
+     },
+     "seed": 1922,
+     "hashes": {
+      "codeHash": "8eab2295c5d0ef0ad9010934b794cfa745349e34ce7bd9d3f4086199fd7d5fae",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+     },
+     "draws": [
+      {
+       "draw": 0,
+       "frame": 720,
+       "tick": 1440,
+       "ms": 35120,
+       "fileSha256": "522cd0c48f94305dff0a95eb1ce3be7727fec3e3eadd8a6a68f7ae5ea2d81073",
+       "pixelsSha256": "d13f5dafa29eefaa6a4038925e182a57cdbe606cb64ac6799128709650513f88",
+       "bytes": 292884,
+       "camera": null,
+       "file": "baseline_fresh_720_draw0_f720.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      }
+     ]
+    },
+    {
+     "kind": "forward",
+     "order": "177,360,720",
+     "ready": true,
+     "loadSeconds": 5.32,
+     "code": "8eab2295c5d0ef0ad9010934b794cfa745349e34ce7bd9d3f4086199fd7d5fae",
+     "rebuilt": false,
+     "offOriginRequests": 0,
+     "errors": [],
+     "consoleNotes": [],
+     "assetReadiness": "ready=true means the page awaited every unit's ready promise in capture mode (src/main.ts) before the first draw",
+     "take": {
+      "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+      "ticks": 3536,
+      "frames": 1769,
+      "preset": "escape.walk",
+      "seed": 1922
+     },
+     "seed": 1922,
+     "hashes": {
+      "codeHash": "8eab2295c5d0ef0ad9010934b794cfa745349e34ce7bd9d3f4086199fd7d5fae",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+     },
+     "draws": [
+      {
+       "draw": 0,
+       "frame": 177,
+       "tick": 354,
+       "ms": 37952,
+       "fileSha256": "f3b571c768ae8d6762fa5dc8e84a66e80c91156661ed01adc2dd36e2f2f140cb",
+       "pixelsSha256": "4350f647430fcb678053bd1832198fe1d824ece4a7f71a56472ccb6821bab925",
+       "bytes": 385600,
+       "camera": {
+        "tick": 18712,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -1.524559585252547,
+         "y": -3.5,
+         "z": -99.29689119106453,
+         "yaw": -2.785956769289032,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "baseline_forward_177-360-720_draw0_f177.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 1,
+       "frame": 360,
+       "tick": 720,
+       "ms": 1783,
+       "fileSha256": "d191482f39b1358dfc41dbea970de153901e2f4a2f29e522b33b610b6f0811e3",
+       "pixelsSha256": "ef321fa824bf4890503831b880cb6b07e09935b880897c7cca74d1a8c573bacb",
+       "bytes": 350565,
+       "camera": {
+        "tick": 19078,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -0.15800945171896075,
+         "y": -3.5,
+         "z": -83.69415248231024,
+         "yaw": -3.130054704072334,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "baseline_forward_177-360-720_draw1_f360.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 37702,
+        "ofPixels": 230400,
+        "maxLevel": 33,
+        "perChannelPixels": [
+         26196,
+         24251,
+         12523
+        ],
+        "meanSignedRGB": [
+         0.656,
+         0.185,
+         -0.099
+        ],
+        "rows": [
+         0,
+         359
+        ],
+        "cols": [
+         0,
+         639
+        ],
+        "pixelsAtLeast8": 1559
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 37702,
+        "ofPixels": 230400,
+        "maxLevel": 33,
+        "perChannelPixels": [
+         26196,
+         24251,
+         12523
+        ],
+        "meanSignedRGB": [
+         0.656,
+         0.185,
+         -0.099
+        ],
+        "rows": [
+         0,
+         359
+        ],
+        "cols": [
+         0,
+         639
+        ],
+        "pixelsAtLeast8": 1559
+       }
+      },
+      {
+       "draw": 2,
+       "frame": 720,
+       "tick": 1440,
+       "ms": 2591,
+       "fileSha256": "522cd0c48f94305dff0a95eb1ce3be7727fec3e3eadd8a6a68f7ae5ea2d81073",
+       "pixelsSha256": "d13f5dafa29eefaa6a4038925e182a57cdbe606cb64ac6799128709650513f88",
+       "bytes": 292884,
+       "camera": {
+        "tick": 19798,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": 0,
+         "y": -3.5,
+         "z": -52.65333333333331,
+         "yaw": -3.141592653589793,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "baseline_forward_177-360-720_draw2_f720.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      }
+     ]
+    },
+    {
+     "kind": "backward",
+     "order": "720,360,177",
+     "ready": true,
+     "loadSeconds": 5.11,
+     "code": "8eab2295c5d0ef0ad9010934b794cfa745349e34ce7bd9d3f4086199fd7d5fae",
+     "rebuilt": false,
+     "offOriginRequests": 0,
+     "errors": [],
+     "consoleNotes": [],
+     "assetReadiness": "ready=true means the page awaited every unit's ready promise in capture mode (src/main.ts) before the first draw",
+     "take": {
+      "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+      "ticks": 3536,
+      "frames": 1769,
+      "preset": "escape.walk",
+      "seed": 1922
+     },
+     "seed": 1922,
+     "hashes": {
+      "codeHash": "8eab2295c5d0ef0ad9010934b794cfa745349e34ce7bd9d3f4086199fd7d5fae",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+     },
+     "draws": [
+      {
+       "draw": 0,
+       "frame": 720,
+       "tick": 1440,
+       "ms": 35790,
+       "fileSha256": "522cd0c48f94305dff0a95eb1ce3be7727fec3e3eadd8a6a68f7ae5ea2d81073",
+       "pixelsSha256": "d13f5dafa29eefaa6a4038925e182a57cdbe606cb64ac6799128709650513f88",
+       "bytes": 292884,
+       "camera": {
+        "tick": 19798,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": 0,
+         "y": -3.5,
+         "z": -52.65333333333331,
+         "yaw": -3.141592653589793,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "baseline_backward_720-360-177_draw0_f720.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 1,
+       "frame": 360,
+       "tick": 720,
+       "ms": 4365,
+       "fileSha256": "9db67c79048b4c7702c2173658f80dfc184a9fd8ba572cce6c2042f778b1d4b1",
+       "pixelsSha256": "0449d0ab8f415c5978b2523e05b5387b82392774e1b01d3c32b7547122d6e087",
+       "bytes": 350337,
+       "camera": {
+        "tick": 19078,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -0.15800945171896075,
+         "y": -3.5,
+         "z": -83.69415248231024,
+         "yaw": -3.130054704072334,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "baseline_backward_720-360-177_draw1_f360.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 57074,
+        "ofPixels": 230400,
+        "maxLevel": 44,
+        "perChannelPixels": [
+         34361,
+         36603,
+         27709
+        ],
+        "meanSignedRGB": [
+         0.208,
+         -0.362,
+         -0.442
+        ],
+        "rows": [
+         0,
+         359
+        ],
+        "cols": [
+         0,
+         639
+        ],
+        "pixelsAtLeast8": 3048
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 57074,
+        "ofPixels": 230400,
+        "maxLevel": 44,
+        "perChannelPixels": [
+         34361,
+         36603,
+         27709
+        ],
+        "meanSignedRGB": [
+         0.208,
+         -0.362,
+         -0.442
+        ],
+        "rows": [
+         0,
+         359
+        ],
+        "cols": [
+         0,
+         639
+        ],
+        "pixelsAtLeast8": 3048
+       }
+      },
+      {
+       "draw": 2,
+       "frame": 177,
+       "tick": 354,
+       "ms": 2501,
+       "fileSha256": "9ccc5b1f8e137be2a483bcda0f777e2b6897f11a6b9f84cf4638589142348072",
+       "pixelsSha256": "b30139f5006a4e083e5cc56e31582b3d0e944cdebaf4fb64016b88af04c05cd2",
+       "bytes": 385206,
+       "camera": {
+        "tick": 18712,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -1.524559585252547,
+         "y": -3.5,
+         "z": -99.29689119106453,
+         "yaw": -2.785956769289032,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "baseline_backward_720-360-177_draw2_f177.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 50037,
+        "ofPixels": 230400,
+        "maxLevel": 26,
+        "perChannelPixels": [
+         32100,
+         33464,
+         24217
+        ],
+        "meanSignedRGB": [
+         -0.479,
+         -0.674,
+         -0.498
+        ],
+        "rows": [
+         0,
+         359
+        ],
+        "cols": [
+         0,
+         498
+        ],
+        "pixelsAtLeast8": 745
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 50037,
+        "ofPixels": 230400,
+        "maxLevel": 26,
+        "perChannelPixels": [
+         32100,
+         33464,
+         24217
+        ],
+        "meanSignedRGB": [
+         -0.479,
+         -0.674,
+         -0.498
+        ],
+        "rows": [
+         0,
+         359
+        ],
+        "cols": [
+         0,
+         498
+        ],
+        "pixelsAtLeast8": 745
+       }
+      }
+     ]
+    },
+    {
+     "kind": "repeat",
+     "order": "177,177,360,360,720,720",
+     "ready": true,
+     "loadSeconds": 5.12,
+     "code": "8eab2295c5d0ef0ad9010934b794cfa745349e34ce7bd9d3f4086199fd7d5fae",
+     "rebuilt": false,
+     "offOriginRequests": 0,
+     "errors": [],
+     "consoleNotes": [],
+     "assetReadiness": "ready=true means the page awaited every unit's ready promise in capture mode (src/main.ts) before the first draw",
+     "take": {
+      "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+      "ticks": 3536,
+      "frames": 1769,
+      "preset": "escape.walk",
+      "seed": 1922
+     },
+     "seed": 1922,
+     "hashes": {
+      "codeHash": "8eab2295c5d0ef0ad9010934b794cfa745349e34ce7bd9d3f4086199fd7d5fae",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+     },
+     "draws": [
+      {
+       "draw": 0,
+       "frame": 177,
+       "tick": 354,
+       "ms": 38171,
+       "fileSha256": "f3b571c768ae8d6762fa5dc8e84a66e80c91156661ed01adc2dd36e2f2f140cb",
+       "pixelsSha256": "4350f647430fcb678053bd1832198fe1d824ece4a7f71a56472ccb6821bab925",
+       "bytes": 385600,
+       "camera": {
+        "tick": 18712,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -1.524559585252547,
+         "y": -3.5,
+         "z": -99.29689119106453,
+         "yaw": -2.785956769289032,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "baseline_repeat_177-177-360-360-720-720_draw0_f177.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 1,
+       "frame": 177,
+       "tick": 354,
+       "ms": 1899,
+       "fileSha256": "f3b571c768ae8d6762fa5dc8e84a66e80c91156661ed01adc2dd36e2f2f140cb",
+       "pixelsSha256": "4350f647430fcb678053bd1832198fe1d824ece4a7f71a56472ccb6821bab925",
+       "bytes": 385600,
+       "camera": {
+        "tick": 18712,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -1.524559585252547,
+         "y": -3.5,
+         "z": -99.29689119106453,
+         "yaw": -2.785956769289032,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "baseline_repeat_177-177-360-360-720-720_draw1_f177.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 2,
+       "frame": 360,
+       "tick": 720,
+       "ms": 1441,
+       "fileSha256": "d191482f39b1358dfc41dbea970de153901e2f4a2f29e522b33b610b6f0811e3",
+       "pixelsSha256": "ef321fa824bf4890503831b880cb6b07e09935b880897c7cca74d1a8c573bacb",
+       "bytes": 350565,
+       "camera": {
+        "tick": 19078,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -0.15800945171896075,
+         "y": -3.5,
+         "z": -83.69415248231024,
+         "yaw": -3.130054704072334,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "baseline_repeat_177-177-360-360-720-720_draw2_f360.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 37702,
+        "ofPixels": 230400,
+        "maxLevel": 33,
+        "perChannelPixels": [
+         26196,
+         24251,
+         12523
+        ],
+        "meanSignedRGB": [
+         0.656,
+         0.185,
+         -0.099
+        ],
+        "rows": [
+         0,
+         359
+        ],
+        "cols": [
+         0,
+         639
+        ],
+        "pixelsAtLeast8": 1559
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 37702,
+        "ofPixels": 230400,
+        "maxLevel": 33,
+        "perChannelPixels": [
+         26196,
+         24251,
+         12523
+        ],
+        "meanSignedRGB": [
+         0.656,
+         0.185,
+         -0.099
+        ],
+        "rows": [
+         0,
+         359
+        ],
+        "cols": [
+         0,
+         639
+        ],
+        "pixelsAtLeast8": 1559
+       }
+      },
+      {
+       "draw": 3,
+       "frame": 360,
+       "tick": 720,
+       "ms": 1204,
+       "fileSha256": "19537c400e34766fb3925887e352a4cbab12329efd713cf41c59dda21dd19ebe",
+       "pixelsSha256": "61a00d75c34d39b3f73699d8f7f42d11e184c7820e2b0571ef5282463dc137dd",
+       "bytes": 350565,
+       "camera": {
+        "tick": 19078,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -0.15800945171896075,
+         "y": -3.5,
+         "z": -83.69415248231024,
+         "yaw": -3.130054704072334,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "baseline_repeat_177-177-360-360-720-720_draw3_f360.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 37587,
+        "ofPixels": 230400,
+        "maxLevel": 33,
+        "perChannelPixels": [
+         26142,
+         24163,
+         12432
+        ],
+        "meanSignedRGB": [
+         0.657,
+         0.183,
+         -0.102
+        ],
+        "rows": [
+         0,
+         359
+        ],
+        "cols": [
+         0,
+         639
+        ],
+        "pixelsAtLeast8": 1559
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 37587,
+        "ofPixels": 230400,
+        "maxLevel": 33,
+        "perChannelPixels": [
+         26142,
+         24163,
+         12432
+        ],
+        "meanSignedRGB": [
+         0.657,
+         0.183,
+         -0.102
+        ],
+        "rows": [
+         0,
+         359
+        ],
+        "cols": [
+         0,
+         639
+        ],
+        "pixelsAtLeast8": 1559
+       }
+      },
+      {
+       "draw": 4,
+       "frame": 720,
+       "tick": 1440,
+       "ms": 2462,
+       "fileSha256": "522cd0c48f94305dff0a95eb1ce3be7727fec3e3eadd8a6a68f7ae5ea2d81073",
+       "pixelsSha256": "d13f5dafa29eefaa6a4038925e182a57cdbe606cb64ac6799128709650513f88",
+       "bytes": 292884,
+       "camera": {
+        "tick": 19798,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": 0,
+         "y": -3.5,
+         "z": -52.65333333333331,
+         "yaw": -3.141592653589793,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "baseline_repeat_177-177-360-360-720-720_draw4_f720.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 5,
+       "frame": 720,
+       "tick": 1440,
+       "ms": 821,
+       "fileSha256": "522cd0c48f94305dff0a95eb1ce3be7727fec3e3eadd8a6a68f7ae5ea2d81073",
+       "pixelsSha256": "d13f5dafa29eefaa6a4038925e182a57cdbe606cb64ac6799128709650513f88",
+       "bytes": 292884,
+       "camera": {
+        "tick": 19798,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": 0,
+         "y": -3.5,
+         "z": -52.65333333333331,
+         "yaw": -3.141592653589793,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "baseline_repeat_177-177-360-360-720-720_draw5_f720.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "state": "complete",
+   "what": "+ kings' light order (port of lead 2ac09f04)",
+   "revision": "540672f7e5d247539f596dcca8ba77f758ae2ff7",
+   "trackedChanges": 0,
+   "processes": [
+    {
+     "kind": "fresh",
+     "order": "177",
+     "ready": true,
+     "loadSeconds": 4.95,
+     "code": "3f3495c75de56afb025d750270d629622ed2cc2b1c16ed9416583a7cff3ca66f",
+     "rebuilt": false,
+     "offOriginRequests": 0,
+     "errors": [],
+     "consoleNotes": [],
+     "assetReadiness": "ready=true means the page awaited every unit's ready promise in capture mode (src/main.ts) before the first draw",
+     "take": {
+      "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+      "ticks": 3536,
+      "frames": 1769,
+      "preset": "escape.walk",
+      "seed": 1922
+     },
+     "seed": 1922,
+     "hashes": {
+      "codeHash": "3f3495c75de56afb025d750270d629622ed2cc2b1c16ed9416583a7cff3ca66f",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+     },
+     "draws": [
+      {
+       "draw": 0,
+       "frame": 177,
+       "tick": 354,
+       "ms": 37587,
+       "fileSha256": "f3b571c768ae8d6762fa5dc8e84a66e80c91156661ed01adc2dd36e2f2f140cb",
+       "pixelsSha256": "4350f647430fcb678053bd1832198fe1d824ece4a7f71a56472ccb6821bab925",
+       "bytes": 385600,
+       "camera": {
+        "tick": 18712,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -1.524559585252547,
+         "y": -3.5,
+         "z": -99.29689119106453,
+         "yaw": -2.785956769289032,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_fresh_177_draw0_f177.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fresh",
+     "order": "360",
+     "ready": true,
+     "loadSeconds": 5.08,
+     "code": "3f3495c75de56afb025d750270d629622ed2cc2b1c16ed9416583a7cff3ca66f",
+     "rebuilt": false,
+     "offOriginRequests": 0,
+     "errors": [],
+     "consoleNotes": [],
+     "assetReadiness": "ready=true means the page awaited every unit's ready promise in capture mode (src/main.ts) before the first draw",
+     "take": {
+      "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+      "ticks": 3536,
+      "frames": 1769,
+      "preset": "escape.walk",
+      "seed": 1922
+     },
+     "seed": 1922,
+     "hashes": {
+      "codeHash": "3f3495c75de56afb025d750270d629622ed2cc2b1c16ed9416583a7cff3ca66f",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+     },
+     "draws": [
+      {
+       "draw": 0,
+       "frame": 360,
+       "tick": 720,
+       "ms": 37111,
+       "fileSha256": "2c95c17eb4f205fc603b496d0a8e31a6519c388a0dbf8acb2accd8f1b42dd344",
+       "pixelsSha256": "b2871a9cfd0dc04999bdc3a021c217b1f00494846adff95458844abf838e35fb",
+       "bytes": 350508,
+       "camera": {
+        "tick": 19078,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -0.15800945171896075,
+         "y": -3.5,
+         "z": -83.69415248231024,
+         "yaw": -3.130054704072334,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_fresh_360_draw0_f360.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fresh",
+     "order": "720",
+     "ready": true,
+     "loadSeconds": 5.16,
+     "code": "3f3495c75de56afb025d750270d629622ed2cc2b1c16ed9416583a7cff3ca66f",
+     "rebuilt": false,
+     "offOriginRequests": 0,
+     "errors": [],
+     "consoleNotes": [],
+     "assetReadiness": "ready=true means the page awaited every unit's ready promise in capture mode (src/main.ts) before the first draw",
+     "take": {
+      "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+      "ticks": 3536,
+      "frames": 1769,
+      "preset": "escape.walk",
+      "seed": 1922
+     },
+     "seed": 1922,
+     "hashes": {
+      "codeHash": "3f3495c75de56afb025d750270d629622ed2cc2b1c16ed9416583a7cff3ca66f",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+     },
+     "draws": [
+      {
+       "draw": 0,
+       "frame": 720,
+       "tick": 1440,
+       "ms": 37374,
+       "fileSha256": "522cd0c48f94305dff0a95eb1ce3be7727fec3e3eadd8a6a68f7ae5ea2d81073",
+       "pixelsSha256": "d13f5dafa29eefaa6a4038925e182a57cdbe606cb64ac6799128709650513f88",
+       "bytes": 292884,
+       "camera": {
+        "tick": 19798,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": 0,
+         "y": -3.5,
+         "z": -52.65333333333331,
+         "yaw": -3.141592653589793,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_fresh_720_draw0_f720.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      }
+     ]
+    },
+    {
+     "kind": "forward",
+     "order": "177,360,720",
+     "ready": true,
+     "loadSeconds": 5.11,
+     "code": "3f3495c75de56afb025d750270d629622ed2cc2b1c16ed9416583a7cff3ca66f",
+     "rebuilt": false,
+     "offOriginRequests": 0,
+     "errors": [],
+     "consoleNotes": [],
+     "assetReadiness": "ready=true means the page awaited every unit's ready promise in capture mode (src/main.ts) before the first draw",
+     "take": {
+      "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+      "ticks": 3536,
+      "frames": 1769,
+      "preset": "escape.walk",
+      "seed": 1922
+     },
+     "seed": 1922,
+     "hashes": {
+      "codeHash": "3f3495c75de56afb025d750270d629622ed2cc2b1c16ed9416583a7cff3ca66f",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+     },
+     "draws": [
+      {
+       "draw": 0,
+       "frame": 177,
+       "tick": 354,
+       "ms": 37566,
+       "fileSha256": "f3b571c768ae8d6762fa5dc8e84a66e80c91156661ed01adc2dd36e2f2f140cb",
+       "pixelsSha256": "4350f647430fcb678053bd1832198fe1d824ece4a7f71a56472ccb6821bab925",
+       "bytes": 385600,
+       "camera": {
+        "tick": 18712,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -1.524559585252547,
+         "y": -3.5,
+         "z": -99.29689119106453,
+         "yaw": -2.785956769289032,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_forward_177-360-720_draw0_f177.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 1,
+       "frame": 360,
+       "tick": 720,
+       "ms": 5324,
+       "fileSha256": "2c95c17eb4f205fc603b496d0a8e31a6519c388a0dbf8acb2accd8f1b42dd344",
+       "pixelsSha256": "b2871a9cfd0dc04999bdc3a021c217b1f00494846adff95458844abf838e35fb",
+       "bytes": 350508,
+       "camera": {
+        "tick": 19078,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -0.15800945171896075,
+         "y": -3.5,
+         "z": -83.69415248231024,
+         "yaw": -3.130054704072334,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_forward_177-360-720_draw1_f360.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 2,
+       "frame": 720,
+       "tick": 1440,
+       "ms": 6053,
+       "fileSha256": "522cd0c48f94305dff0a95eb1ce3be7727fec3e3eadd8a6a68f7ae5ea2d81073",
+       "pixelsSha256": "d13f5dafa29eefaa6a4038925e182a57cdbe606cb64ac6799128709650513f88",
+       "bytes": 292884,
+       "camera": {
+        "tick": 19798,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": 0,
+         "y": -3.5,
+         "z": -52.65333333333331,
+         "yaw": -3.141592653589793,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_forward_177-360-720_draw2_f720.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      }
+     ]
+    },
+    {
+     "kind": "backward",
+     "order": "720,360,177",
+     "ready": true,
+     "loadSeconds": 5.31,
+     "code": "3f3495c75de56afb025d750270d629622ed2cc2b1c16ed9416583a7cff3ca66f",
+     "rebuilt": false,
+     "offOriginRequests": 0,
+     "errors": [],
+     "consoleNotes": [],
+     "assetReadiness": "ready=true means the page awaited every unit's ready promise in capture mode (src/main.ts) before the first draw",
+     "take": {
+      "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+      "ticks": 3536,
+      "frames": 1769,
+      "preset": "escape.walk",
+      "seed": 1922
+     },
+     "seed": 1922,
+     "hashes": {
+      "codeHash": "3f3495c75de56afb025d750270d629622ed2cc2b1c16ed9416583a7cff3ca66f",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+     },
+     "draws": [
+      {
+       "draw": 0,
+       "frame": 720,
+       "tick": 1440,
+       "ms": 39127,
+       "fileSha256": "522cd0c48f94305dff0a95eb1ce3be7727fec3e3eadd8a6a68f7ae5ea2d81073",
+       "pixelsSha256": "d13f5dafa29eefaa6a4038925e182a57cdbe606cb64ac6799128709650513f88",
+       "bytes": 292884,
+       "camera": {
+        "tick": 19798,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": 0,
+         "y": -3.5,
+         "z": -52.65333333333331,
+         "yaw": -3.141592653589793,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_backward_720-360-177_draw0_f720.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 1,
+       "frame": 360,
+       "tick": 720,
+       "ms": 8417,
+       "fileSha256": "2c95c17eb4f205fc603b496d0a8e31a6519c388a0dbf8acb2accd8f1b42dd344",
+       "pixelsSha256": "b2871a9cfd0dc04999bdc3a021c217b1f00494846adff95458844abf838e35fb",
+       "bytes": 350508,
+       "camera": {
+        "tick": 19078,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -0.15800945171896075,
+         "y": -3.5,
+         "z": -83.69415248231024,
+         "yaw": -3.130054704072334,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_backward_720-360-177_draw1_f360.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 2,
+       "frame": 177,
+       "tick": 354,
+       "ms": 6050,
+       "fileSha256": "f3b571c768ae8d6762fa5dc8e84a66e80c91156661ed01adc2dd36e2f2f140cb",
+       "pixelsSha256": "4350f647430fcb678053bd1832198fe1d824ece4a7f71a56472ccb6821bab925",
+       "bytes": 385600,
+       "camera": {
+        "tick": 18712,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -1.524559585252547,
+         "y": -3.5,
+         "z": -99.29689119106453,
+         "yaw": -2.785956769289032,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_backward_720-360-177_draw2_f177.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      }
+     ]
+    },
+    {
+     "kind": "repeat",
+     "order": "177,177,360,360,720,720",
+     "ready": true,
+     "loadSeconds": 5.48,
+     "code": "3f3495c75de56afb025d750270d629622ed2cc2b1c16ed9416583a7cff3ca66f",
+     "rebuilt": false,
+     "offOriginRequests": 0,
+     "errors": [],
+     "consoleNotes": [],
+     "assetReadiness": "ready=true means the page awaited every unit's ready promise in capture mode (src/main.ts) before the first draw",
+     "take": {
+      "sha256": "31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34",
+      "ticks": 3536,
+      "frames": 1769,
+      "preset": "escape.walk",
+      "seed": 1922
+     },
+     "seed": 1922,
+     "hashes": {
+      "codeHash": "3f3495c75de56afb025d750270d629622ed2cc2b1c16ed9416583a7cff3ca66f",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+     },
+     "draws": [
+      {
+       "draw": 0,
+       "frame": 177,
+       "tick": 354,
+       "ms": 41645,
+       "fileSha256": "f3b571c768ae8d6762fa5dc8e84a66e80c91156661ed01adc2dd36e2f2f140cb",
+       "pixelsSha256": "4350f647430fcb678053bd1832198fe1d824ece4a7f71a56472ccb6821bab925",
+       "bytes": 385600,
+       "camera": {
+        "tick": 18712,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -1.524559585252547,
+         "y": -3.5,
+         "z": -99.29689119106453,
+         "yaw": -2.785956769289032,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_repeat_177-177-360-360-720-720_draw0_f177.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 1,
+       "frame": 177,
+       "tick": 354,
+       "ms": 2261,
+       "fileSha256": "f3b571c768ae8d6762fa5dc8e84a66e80c91156661ed01adc2dd36e2f2f140cb",
+       "pixelsSha256": "4350f647430fcb678053bd1832198fe1d824ece4a7f71a56472ccb6821bab925",
+       "bytes": 385600,
+       "camera": {
+        "tick": 18712,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -1.524559585252547,
+         "y": -3.5,
+         "z": -99.29689119106453,
+         "yaw": -2.785956769289032,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_repeat_177-177-360-360-720-720_draw1_f177.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 2,
+       "frame": 360,
+       "tick": 720,
+       "ms": 5468,
+       "fileSha256": "2c95c17eb4f205fc603b496d0a8e31a6519c388a0dbf8acb2accd8f1b42dd344",
+       "pixelsSha256": "b2871a9cfd0dc04999bdc3a021c217b1f00494846adff95458844abf838e35fb",
+       "bytes": 350508,
+       "camera": {
+        "tick": 19078,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -0.15800945171896075,
+         "y": -3.5,
+         "z": -83.69415248231024,
+         "yaw": -3.130054704072334,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_repeat_177-177-360-360-720-720_draw2_f360.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 3,
+       "frame": 360,
+       "tick": 720,
+       "ms": 1318,
+       "fileSha256": "2c95c17eb4f205fc603b496d0a8e31a6519c388a0dbf8acb2accd8f1b42dd344",
+       "pixelsSha256": "b2871a9cfd0dc04999bdc3a021c217b1f00494846adff95458844abf838e35fb",
+       "bytes": 350508,
+       "camera": {
+        "tick": 19078,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": -0.15800945171896075,
+         "y": -3.5,
+         "z": -83.69415248231024,
+         "yaw": -3.130054704072334,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_repeat_177-177-360-360-720-720_draw3_f360.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 4,
+       "frame": 720,
+       "tick": 1440,
+       "ms": 6102,
+       "fileSha256": "522cd0c48f94305dff0a95eb1ce3be7727fec3e3eadd8a6a68f7ae5ea2d81073",
+       "pixelsSha256": "d13f5dafa29eefaa6a4038925e182a57cdbe606cb64ac6799128709650513f88",
+       "bytes": 292884,
+       "camera": {
+        "tick": 19798,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": 0,
+         "y": -3.5,
+         "z": -52.65333333333331,
+         "yaw": -3.141592653589793,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_repeat_177-177-360-360-720-720_draw4_f720.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      },
+      {
+       "draw": 5,
+       "frame": 720,
+       "tick": 1440,
+       "ms": 779,
+       "fileSha256": "522cd0c48f94305dff0a95eb1ce3be7727fec3e3eadd8a6a68f7ae5ea2d81073",
+       "pixelsSha256": "d13f5dafa29eefaa6a4038925e182a57cdbe606cb64ac6799128709650513f88",
+       "bytes": 292884,
+       "camera": {
+        "tick": 19798,
+        "seed": 1922,
+        "tickHz": 60,
+        "elapsedSeconds": 0,
+        "walker": {
+         "x": 0,
+         "y": -3.5,
+         "z": -52.65333333333331,
+         "yaw": -3.141592653589793,
+         "pitch": -0.1,
+         "eyeY": -1.85,
+         "moving": false,
+         "running": false,
+         "speedScale": 1,
+         "movingTowardExit": false
+        },
+        "events": []
+       },
+       "file": "complete_repeat_177-177-360-360-720-720_draw5_f720.png",
+       "rgbDifferenceFromFreshSameState": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       },
+       "rgbDifferenceFromFreshBaseline": {
+        "pixelsDiffering": 0,
+        "ofPixels": 230400,
+        "maxLevel": 0
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "baseline": {
+   "177": {
+    "draws": 5,
+    "distinctPictures": 2,
+    "equalInEveryOrder": false,
+    "pictures": {
+     "4350f647": [
+      "fresh:177#0",
+      "forward:177,360,720#0",
+      "repeat:177,177,360,360,720,720#0",
+      "repeat:177,177,360,360,720,720#1"
+     ],
+     "b30139f5": [
+      "backward:720,360,177#2"
+     ]
+    },
+    "worstDifferenceFromFresh": {
+     "pixelsDiffering": 50037,
+     "ofPixels": 230400,
+     "maxLevel": 26,
+     "perChannelPixels": [
+      32100,
+      33464,
+      24217
+     ],
+     "meanSignedRGB": [
+      -0.479,
+      -0.674,
+      -0.498
+     ],
+     "rows": [
+      0,
+      359
+     ],
+     "cols": [
+      0,
+      498
+     ],
+     "pixelsAtLeast8": 745
+    }
+   },
+   "360": {
+    "draws": 5,
+    "distinctPictures": 4,
+    "equalInEveryOrder": false,
+    "pictures": {
+     "b2871a9c": [
+      "fresh:360#0"
+     ],
+     "ef321fa8": [
+      "forward:177,360,720#1",
+      "repeat:177,177,360,360,720,720#2"
+     ],
+     "0449d0ab": [
+      "backward:720,360,177#1"
+     ],
+     "61a00d75": [
+      "repeat:177,177,360,360,720,720#3"
+     ]
+    },
+    "worstDifferenceFromFresh": {
+     "pixelsDiffering": 57074,
+     "ofPixels": 230400,
+     "maxLevel": 44,
+     "perChannelPixels": [
+      34361,
+      36603,
+      27709
+     ],
+     "meanSignedRGB": [
+      0.208,
+      -0.362,
+      -0.442
+     ],
+     "rows": [
+      0,
+      359
+     ],
+     "cols": [
+      0,
+      639
+     ],
+     "pixelsAtLeast8": 3048
+    }
+   },
+   "720": {
+    "draws": 5,
+    "distinctPictures": 1,
+    "equalInEveryOrder": true,
+    "pictures": {
+     "d13f5daf": [
+      "fresh:720#0",
+      "forward:177,360,720#2",
+      "backward:720,360,177#0",
+      "repeat:177,177,360,360,720,720#4",
+      "repeat:177,177,360,360,720,720#5"
+     ]
+    },
+    "worstDifferenceFromFresh": {
+     "pixelsDiffering": 0,
+     "ofPixels": 230400,
+     "maxLevel": 0
+    }
+   },
+   "captureCostMs": {
+    "firstDrawOfAPage": [
+     35120,
+     35790,
+     36892,
+     37952,
+     38171,
+     39259
+    ],
+    "laterDrawNewFrame": [
+     1441,
+     1783,
+     2462,
+     2501,
+     2591,
+     4365
+    ],
+    "laterDrawSameFrameAgain": [
+     821,
+     1204,
+     1899
+    ]
+   },
+   "errors": [],
+   "processes": 6
+  },
+  "complete": {
+   "177": {
+    "draws": 5,
+    "distinctPictures": 1,
+    "equalInEveryOrder": true,
+    "pictures": {
+     "4350f647": [
+      "fresh:177#0",
+      "forward:177,360,720#0",
+      "backward:720,360,177#2",
+      "repeat:177,177,360,360,720,720#0",
+      "repeat:177,177,360,360,720,720#1"
+     ]
+    },
+    "worstDifferenceFromFresh": {
+     "pixelsDiffering": 0,
+     "ofPixels": 230400,
+     "maxLevel": 0
+    }
+   },
+   "360": {
+    "draws": 5,
+    "distinctPictures": 1,
+    "equalInEveryOrder": true,
+    "pictures": {
+     "b2871a9c": [
+      "fresh:360#0",
+      "forward:177,360,720#1",
+      "backward:720,360,177#1",
+      "repeat:177,177,360,360,720,720#2",
+      "repeat:177,177,360,360,720,720#3"
+     ]
+    },
+    "worstDifferenceFromFresh": {
+     "pixelsDiffering": 0,
+     "ofPixels": 230400,
+     "maxLevel": 0
+    }
+   },
+   "720": {
+    "draws": 5,
+    "distinctPictures": 1,
+    "equalInEveryOrder": true,
+    "pictures": {
+     "d13f5daf": [
+      "fresh:720#0",
+      "forward:177,360,720#2",
+      "backward:720,360,177#0",
+      "repeat:177,177,360,360,720,720#4",
+      "repeat:177,177,360,360,720,720#5"
+     ]
+    },
+    "worstDifferenceFromFresh": {
+     "pixelsDiffering": 0,
+     "ofPixels": 230400,
+     "maxLevel": 0
+    }
+   },
+   "captureCostMs": {
+    "firstDrawOfAPage": [
+     37111,
+     37374,
+     37566,
+     37587,
+     39127,
+     41645
+    ],
+    "laterDrawNewFrame": [
+     5324,
+     5468,
+     6050,
+     6053,
+     6102,
+     8417
+    ],
+    "laterDrawSameFrameAgain": [
+     779,
+     1318,
+     2261
+    ]
+   },
+   "errors": [],
+   "processes": 6
+  }
+ },
+ "live": {}
+}
