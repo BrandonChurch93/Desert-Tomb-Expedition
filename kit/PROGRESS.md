@@ -13,19 +13,19 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Opener hold: none
 - Quality check: not reached
 - Quality run: the clock runs since Dec 4, 2026, 2:21 PM MT, on Brandon's words of 2:16 PM MT; 36 hours, then a review of everything with him; not a hard budget.
-- Wake-up: active every 15 minutes on its original schedule; the 8:25 PM MT occurrence arrived during Status 145. No second build was started.
+- Wake-up: active every 15 minutes on its original schedule; confirmed during Status 147. No second build was started.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Open-and-show through PT; audit tables, King 6 sheet, blind reviews and pass F. Verify the hands and beam-only installation in film. Recover the exact procedural beam inputs on the script-only branch.
+  - (1) Open-and-show through QB; earlier audit tables, King 6 sheet, blind reviews and pass F remain. Verify installed hands in film; archive beam sources. Beam-only film checked. Camp and burial need portable landing proofs.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) The hundred-and-forty-seventh status is due by 9:21 PM MT, within 30 minutes and no sooner than 10 after the hundred-and-forty-sixth tick.
+  - (11) The hundred-and-forty-eighth status is due by 9:45 PM MT, within 30 minutes and no sooner than 10 after the hundred-and-forty-seventh tick.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. 43B architecture alone measures 325,577 placed. Candidate floor and sand await a matched live representation. Never weaken the test, lower film detail or change room/interaction scope.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
-  - (29) Rulings: outside files, capture cost, tool sizes and void-curtain row. See buildnotes/unopened.txt through PT. Threshold, bridge support, door motion, rear-lining clearance and the original burial camera need evidence.
+  - (29) Rulings: outside files, capture cost, tool sizes and void-curtain row. See buildnotes/unopened.txt through QB. Verify the gallery-owned threshold, visible bridge shoulders, consecutive door travel, rear-lining clearance and burial installation.
   - (30) Clock gaps: about 2.9 hours of earlier active work ESTIMATED, not entered. The clock cannot backfill usage; adding hours changes the allowance. Keep the two figures separate.
 - Extensions: 0
 - Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2`, by the planner. The Builder's own copy in Phase 0: done Dec 2, 2026, 5:41 PM MT, at commit `7921650`: five files unchanged, `PERPLEXITY-FACTS.md` not copied (addendum 001, Part E).
@@ -461,20 +461,21 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
 - Dec 5, 2026, 8:03 PM MT (Status 144): Work in Progress 423 (Round 41B Final Join Gallery Look, the floor's `e3995786` with the light's `5fec30f4`, one round earlier; sha256 begins `1ba22233c9a3c4a7`), 424 and 425 (King 1 Round 21 Front and Head, beside the key, `987549c3` on `agent/king1-robe-crown`; sha256 begin `d78cbbb754d39e3d`, `65352cf5f19a90e7`), 426 (Scorpion Round 19 Clay 2, beside its key, `8de1cb3c`; sha256 begins `f8355962f3281683`), 427 (Key Room Round 16 Clay 2, beside its key, `9c4c3f19`; sha256 begins `bcd9e7c399342bd3`), 428 (Bridge Fit Round 25, beside its key, `655be474` on `agent/bridge-look`; sha256 begins `e7130d4cc2fc2dac`), 429 (Torch Sheet Round 28 Clay, beside its key; sha256 begins `94af2e7b2da3459c`), 430 (Round 42B Final Join Gallery Look, the floor's `9c740e59` with the light's `e323ce2e`: the look view, the newest; sha256 begins `76b9e999fb323d77`), 431 (Scorpion Round 19 Clay 3, beside its key, `d96bd3fb`; sha256 begins `08e851c598f1b7ea`) and 432 (Scorpion Round 20 Clay 1, beside its key, `cf0805c6`; sha256 begins `4cb4979a8b05318f`): stand-in stills, none on `main`; 423 to 429 were made ready for the status before, which was never sent; the Look Pick went with them as a file of its own (addendum 006, rule 16).
 - Dec 5, 2026, 8:28 PM MT (Status 145): Work in Progress 433 Bridge Fit Round 27 (5440x1530, b46d7cafc805802c); 434 Round 43B Joined Gallery Look (2720x1530, 4412712af6376bd7); 435 Hands Test Round 30 (2720x1530, d8b6c0a63c120ce2); 436 Torch Sheet Round 30 (2720x1530, c91c04e6fa274035); 437 Disc on the Camp Crate Round 30 (2720x1530, dc9f452ce616b8fe); 438 Left Hand Close Round 30 (2720x1530, fec2455c732574dc); 439 Bridge Blade Round 28 Clay (5440x1530, 557b2773e5d16a7f); 440 Scorpion Round 20 Clay 2 (2720x1530, 788260298836b585); 441 Key Room Round 17 Lined Clay (2720x765, 576ab58bb1c38f6f); 442 King 1 Round 23 Clay Head (2720x1530, d5ad1227749fc579); 443 King 7 Pass U Clay Head (2720x1530, a3bc566eb2a2b7a6); 444 Camp Round 17 Cliff Clay (2720x1530, b23d80afe850c66a); 445 Round 33A Gallery Lighting Clay (2720x1530, cbe128eed66d0505); 446 Round 43B Gallery Floor Clay (2720x1530, 83324b32dc8ef208). The 43B join is a trial. Hands images are builder captures, not shared-build proof. LOOK travels separately.
 - Dec 5, 2026, 8:51 PM MT (Status 146): Work in Progress 447 Burial Round 1 Baseline Clay (9e75eb2c2782e721); 448 Round 44B Gallery Clay (89766d6370d1d995); 449 Scorpion Fit Round 20 (8763c223ad1f84fa); 450 King 1 Round 23 Second Clay Comparison (583ea895528e5d1b); 451 Scorpion Round 20 Fitted Film View (59abe97165b23a36); 452 Scorpion Round 20 Side View (2e4fbb50de1badb4); 453 Scorpion Round 20 Test View (1ece0d50f39e00f9); 454 King 1 Round 23 Second Clay Front (05f458a69c707e35); 455 King 1 Round 23 Second Clay Three Quarter (e02e7d8f6c0854ac); 456 King 1 Round 23 Second Clay Profile (dfa9b3f09cf041d5); 457 Round 43B Gallery Before Lighting Join (3c17808e9137ab40); 434 Round 43B Joined Gallery Look (4412712af6376bd7). All shown at 2720x1530; 448 is newer grey clay; 434 remains the latest joined film at tick. Both and the separate LOOK are trial comparisons, not shared-build proof.
+- Dec 5, 2026, 9:15 PM MT (Status 147): Work in Progress 458 Scorpion Round 21 Clay Comparison (90fa97e8b04169c1); 459 Scorpion Round 21 Clay Side (79da031964a43394); 460 Gallery Installed Carved Beams (b726e76ca7848494); 461 Gallery Before Carved Beams (592710d0b492eaab); 462 Gallery Beams Before and After (ea9accdd36e06a10); 463 Camp Round 17 Fitted Film (0735dc217ee1ede6); 464 Camp Round 17 Fitted Clay (5ee367b65164e97d); 465 Camp Round 17 Test View (375f821d7e4ce98e); 466 Camp Round 17 Crate at Walker Height (ee6c73d815e25d2b); 467 Bridge Round 28 Reference Comparison (435ec7a584bf6528); 468 Bridge Round 28 Fitted Film (81e9f5dbfe442d41); 469 Bridge Round 28 Blade Detail (5004d0b3b209cf89); 470 Bridge Round 28 Door Shut (f629b7b4df537958); 471 Bridge Round 28 Door Low (1415fff180b7ddc0); 472 Bridge Round 28 Door High (70dc8bf03ea0c6d2); 473 Bridge Round 28 Door Open (881c11c71c74e5ce); 474 King 7 Pass U Front (93849b6fd3a22668); 475 King 7 Pass U Reference Comparison (7b920572ddc5f5fd); 476 King 7 Pass U Gallery View (3a6a134a6b746cb3); 477 King 7 Pass U Close (d7332dd7eea6264d); 478 King 7 U16 Clay Head (b89803d92ccbc5b0); 479 King 7 U18 Clay Head Only (f1f925616973f538); 480 Burial Round 1 Film and Reference (25c9c129baa0d515); 481 Burial Round 1 Clay and Reference (3be9ef3649797de7); 482 Burial Round 1 Walker Before and After (dd37d51b48b019a1); 483 Burial Round 1 Lid Closed and Open (83057869a0186482); 484 Burial Round 1 Obstructed Test Camera (4dd7766016e8b071); 485 Scorpion Round 21 Corrected Camera Clay (4def915f8fde5bcd); 486 Scorpion Round 21 Corrected Camera Side (af374dc3aac39dea); LOOK Look Pick (fc67a056c39a2b07); S01 Dig Camp Reference (a2afe43eee485e27); PREVIEW Preview 03 - Unified Nine-Area World Walk (7f1bad2652e10782). 460 is the installed gallery, 461 its baseline, 462 their native crops. 485 replaces the wider scorpion comparison. 484 is the recovered original camera, not the walker. Preview 03 is unchanged.
 
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 5, 2026, 8:51 PM MT
-- Quality hours: 22.18 used of 36, 13.82 left. The clock is running: the quality team is working.
+Quality clock of Desert Tomb Expedition, Dec 5, 2026, 9:15 PM MT
+- Quality hours: 22.59 used of 36, 13.41 left. The clock is running: the quality team is working.
 - Half is held back for the finished film: until the build team has finished, 18.00 hours may be used, and 0.00 of those are left. That half is used: quality work rests until the build team has finished.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
-- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 56.34 h.
+- Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 56.74 h.
 - Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 23.1 minutes to the quality clock and 23.1 minutes to the build time.
+- This tick added 24.4 minutes to the quality clock and 24.4 minutes to the build time.
 ```
 
 ## Phases
@@ -973,7 +974,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; 60 MiB available after status copies. Planning and original stills preserved. No local production build; integrated captures in independent sandboxes.
+- The lead's disk: 20 GB; 31 MiB available before deliveries. Send copies in batches. Planning, sources and kept stills preserved. No local production build or render.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1008,19 +1009,19 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder`: 44B clay 9f4ebdb8 opened; return floor crop, sill, painted film, archived procedural sources and beam-only main comparison. Beam on main 70abc357. Pillar missing light UV; full 43B exceeds rough check. Stand-in.
+- `/root/gallery_bay1_blender_builder`: 44B floor, soffit, sill and replacement pillar UVs; archive procedural sources. Beam-only film before/after 70abc357 verified. Full trial exceeds rough budget. Stand-in.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
 - `/root/ruling_audit_and_gate_builder`: agent/still-fresh: 55–60, 71–76, 79, 81–87 unmerged; 89–95 kept. 96–99 and independent b5b22b23 build, distribution, complete suite, unchanged freshness test and hands film requested.
 - `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
-- `/root/king7_mpfb_figure_builder`: King 7 pass U, U13 clay inspected. Nearly closed eyes, thick ears; feedback sent. Take 4 on main, F unmerged. agent/king7-mpfb holds bpy, never merged.
+- `/root/king7_mpfb_figure_builder`: King 7 V; U16 films and separate U18 clay opened. Improve lids, mouth and ear; portable output only. No renders with inadequate space, two processes maximum. agent/king7-mpfb holds bpy, never merged.
 - `/root/king2_mpfb_figure_builder`: key room 17, agent/keyroom-look: lined clay opened. Retain the trial pending moving-slab and flame clearance; owns the gold door face. Stand-in.
-- `/root/king6_mpfb_figure_builder`: camp 17, agent/camp-look: clay opened beside S01. Upright broken cliff, but square courses; preserve crate and stand. Stand-in.
+- `/root/king6_mpfb_figure_builder`: camp 17 film opened; split portable camp changes, then tomb-front round 1 against S02. Preserve entrance collision and crate interactions. Stand-in.
 - `/root/king3_mpfb_figure_builder`: King 1 r23 second clay at 9236992b compared with T-D; better oval cheeks, shallow eyes and pinched neck. Note sent. Film at fixed camera owed; owns left_1; loader unchanged.
 - `/root/gallery_architecture_builder`: lighting 33A, agent/gallery-lighting-r20. Clay b59a48c6 opened; film light 091461c5 in trial 43B. Improve beam undersides, haze and fire; stand-in, not merged.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
-- `/root/king8_mpfb_figure_builder`: scorpion round 20 final f26ef043 inspected: small in frame, hooked sting, raised legs, bronze rim. Round 21 supplied. agent/scorpion-look holds bpy, never merged. Do not change fitted lens or walk envelope.
-- `/root/king4_mpfb_figure_builder`: burial round 1, baseline e01c7485 opened. Fix raked troughs, dais and vault; original test camera plus matched walker views. No duplicate sill. agent/hands-look contains bpy, never merged.
-- `/root/escape_unit_builder`: bridge 28, agent/bridge-look: blade rays faint, chain angular. Round 27 shown in Status 145. No integration until walkway support matches stone and shut door travels smoothly.
+- `/root/king8_mpfb_figure_builder`: scorpion round 21, corrected 52° clay opened. Seven returned landmarks pass projection check; film, low foot-contact frames and moving dust pending. No move or scale change. agent/scorpion-look holds bpy, never merged.
+- `/root/king4_mpfb_figure_builder`: burial 2; round 1 walker, lid and blocked original camera inspected. Archive generator separately, prove portable landing, soften dais and vault seams. No second threshold. agent/hands-look contains bpy, never merged.
+- `/root/escape_unit_builder`: bridge 29; show visible stone to the full 1.60 m support and consecutive door frames. Four spaced round 28 positions opened, not motion proof. Key room owns door relief. Stand-in.
 
 ## Rounds
 
@@ -2699,6 +2700,16 @@ none
   - 8:51 PM MT: King 1 second clay opened: rounded cheeks; eyelids shallow, neck narrow, mouth turned down. Newer unpictured sculpt remains unjudged. Hands integration audit still pending at this tick.
   - 8:51 PM MT: the hundred-and-forty-sixth status: tick at 8:51 PM MT; next by 9:21 PM MT. Beam verification is separate from unchanged hosting and trial pictures. No new score, paid call, review approval or final film.
   - 8:52 PM MT: compaction, the hundred-and-eighty-fourth; the picture check passed. Cut after the 8:51 PM tick. The status script, progress commit and saved status draft preceded the card; no pictures had been shared.
+  - 9:11 PM MT: compaction, the hundred-and-eighty-fifth; the picture check passed. Disk checks, matching and releasing delivered copies, keeping two reports and supplying three builders preceded the card; 1 mail waited.
+  - 9:15 PM MT: space recovered only from verified Status 146 and 144 delivered copies: 53,891,072 and 38,772,736 bytes respectively. Originals retained. Status 147 copies use pictures147.py; decoded pictures checked before releasing delivery scratch.
+  - 9:15 PM MT: matched installed gallery frames and native overhead crops checked. Blue borders gone; warm red-brown panels too repetitive for LOOK. Exact inputs and limits of the pixel comparison recorded with the camera check at e4d96928.
+  - 9:15 PM MT: scorpion: old clay used 54°, shared setup 52°. New saved-camera observations pass all seven landmarks; worst error 0.0001233 pixels. Feet overlap and outer pincer span remains narrower than target. Film and contact proof owed.
+  - 9:15 PM MT: 14 selected checks, types and all 43 walk checks passed on the shared scorpion camera change. No camera movement, scale change or appearance approval.
+  - 9:15 PM MT: camp 17 trial opened: readable cliff slot and camp layout, but square rock courses, clean crate, small disc and hard shadows. Portable subset requested; tomb entrance now has a dedicated builder.
+  - 9:15 PM MT: bridge 28 trial opened: radial blade marks visible; door samples spaced, not consecutive. Visible stone 1.12 m versus 1.60 m support. Keep the physics and extend the visible shoulders before installation.
+  - 9:15 PM MT: King 7 U16 film and U18 clay shown separately. Crossed arms and robe read; eyelids stacked, ear rims thick. Preserve source, use a disk gate and at most two render processes. Pass V supplied.
+  - 9:15 PM MT: burial round 1: walker shows trough ends and curved vault; dais still regular. Original lintel-obstructed frame recovered by matching its SHA. Round 2 supplied for isolated installation proof and generator archive. Only one threshold.
+  - 9:15 PM MT: the hundred-and-forty-seventh status: tick at 9:15 PM MT; next by 9:45 PM MT. Shared gallery separated from unit trials. No new score, approval, paid sound, deployment or finished whole-film render.
 
 ## From planning (Dec 1, 2026)
 
