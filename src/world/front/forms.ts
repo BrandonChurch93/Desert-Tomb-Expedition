@@ -17,12 +17,21 @@ import { mergeGeometryParts, type GeometryPart } from './geometry';
  */
 export const FRONT_FIGURE_TRIAL = false;
 
+/**
+ * The bent leg's two rock walls (past z = 22, turned 35 degrees, 8 m to the mouth). Built here to world/layout.json,
+ * and kept off: the walker's own collision test (src/scenes/colliders.ts, resolveHorizontalCollision) turns the two
+ * bent-leg cliff boxes the other way round from the layout, so by that test a walker can stand where these walls
+ * would be (measured, round 2 report). The walker's floor governs; the colliders are not this unit's to move.
+ * The bent leg's sand, which lies on the walker's floor, is drawn either way.
+ */
+export const FRONT_BENT_LEG_WALLS = false;
+
 export interface FrontForms {
   readonly meshes: THREE.Mesh[];
   readonly guardians: THREE.Mesh | null;
   readonly facade: THREE.Mesh;
   readonly cliff: THREE.Mesh;
-  readonly sand: THREE.Mesh;
+  readonly sand: THREE.Mesh | null;
   readonly disposables: Array<{ dispose(): void }>;
 }
 
@@ -545,12 +554,12 @@ function lines(...runs: Array<readonly [number, number, number]>): number[] {
  * `flip` turns the faces round.
  */
 /** Turns a panel to face the court (a point inside it): every panel is drawn from the side it is seen from. */
-function faceCourt(g: THREE.BufferGeometry): THREE.BufferGeometry {
+function faceCourt(g: THREE.BufferGeometry, toward: readonly [number, number, number] = [0, 1.5, 5]): THREE.BufferGeometry {
   const n = g.attributes.normal as THREE.BufferAttribute;
   const p = g.attributes.position as THREE.BufferAttribute;
   let sum = 0;
   for (let i = 0; i < n.count; i++) {
-    sum += n.getX(i) * (0 - p.getX(i)) + n.getY(i) * (1.5 - p.getY(i)) + n.getZ(i) * (5 - p.getZ(i));
+    sum += n.getX(i) * (toward[0] - p.getX(i)) + n.getY(i) * (toward[1] - p.getY(i)) + n.getZ(i) * (toward[2] - p.getZ(i));
   }
   if (sum < 0 && g.index) {
     const idx = g.index.array as Uint16Array | Uint32Array;
@@ -565,20 +574,28 @@ function faceCourt(g: THREE.BufferGeometry): THREE.BufferGeometry {
   return g;
 }
 
+/** A point of a panel: x, y, z, then (when given) the bed's tone 0..1, the shade 0..1, how far it is dressed 0..1. */
+type Placed = readonly number[];
+
 function grid(
   us: readonly number[],
   vs: readonly number[],
-  place: (u: number, v: number) => readonly [number, number, number],
+  place: (u: number, v: number) => Placed,
   flip: boolean,
   keep?: (u: number, v: number) => boolean,
+  toward?: readonly [number, number, number],
 ): THREE.BufferGeometry {
   const nu = us.length;
   const nv = vs.length;
   const pos = new Float32Array(nu * nv * 3);
+  const aux = new Float32Array(nu * nv * 3);
   let o = 0;
   for (let j = 0; j < nv; j++) {
     for (let i = 0; i < nu; i++) {
       const p = place(us[i], vs[j]);
+      aux[o] = p.length > 3 ? p[3] : -1;
+      aux[o + 1] = p.length > 4 ? p[4] : 0;
+      aux[o + 2] = p.length > 5 ? p[5] : 0;
       pos[o++] = p[0];
       pos[o++] = p[1];
       pos[o++] = p[2];
@@ -598,55 +615,71 @@ function grid(
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aux', new THREE.BufferAttribute(aux, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  return faceCourt(g);
+  return faceCourt(g, toward);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // the rock: one function of place, so that faces meeting at an edge agree
 // ---------------------------------------------------------------------------------------------------------------
 
+/** The cell a run falls in when the cells' edges are thrown off the even spacing: its number and its two edges. */
+function cellOf(t: number, a: number, seed: number, jitter: number): readonly [number, number, number] {
+  let i = Math.floor(t);
+  const edge = (k: number): number => k + (hash3(k, a, 17, seed) - 0.5) * 2 * jitter;
+  if (t < edge(i)) i -= 1;
+  else if (t >= edge(i + 1)) i += 1;
+  return [i, edge(i), edge(i + 1)];
+}
+
+/** How far a bed or a strip stands back: a few fixed steps, so neighbours meet at a ledge and not on a slope. */
+const SETBACKS = [0, 0, 0.04, 0.1, 0.18, 0.3] as const;
+
 /**
- * How far a rock face stands back (positive: into the rock) at a point, by the point's height `y` and its run `s`
- * along the face. Massive faces: a broad swell, fine level beds that break at a few upright fractures, a few deep
- * upright cuts. `rough` scales the beds and the breakage (the recess's flanks are rougher than the court's walls).
+ * A rock face at a point, by the point's height `y` and its run `s` along the face: how far it stands back
+ * (positive: into the rock, never less than 0) and the tone (0..1) of the bed the point lies in.
+ * Ledges, not swells: upright fractures cut the face into strips, each its own plane (set back by a step and turned
+ * a little); level beds of uneven thickness, thrown a hand's width at each fracture, each set back by a step, some
+ * undercut at the foot; blocks lost out of a bed, square-edged. The same bed gives the colour (see rockColour).
+ * `rough` scales the steps (the recess's edges are rougher than the court's walls).
  */
+export function rockBed(s: number, y: number, seed: number, rough: number): readonly [number, number] {
+  const STRIP = 2.7;
+  const lean = fbm(s * 0.21, y * 0.07, 3.3, seed + 5, 2) * 0.3; // a fracture is not plumb
+  const sw = (s + lean) / STRIP;
+  const [ci, c0, c1] = cellOf(sw, 1, seed, 0.3);
+  const width = (c1 - c0) * STRIP;
+  const cf = (sw - c0) / (c1 - c0);
+  const dEdge = Math.min(cf, 1 - cf) * width;
+  const near = cf > 0.5 ? ci + 1 : ci;
+  const open = hash3(near, 3, 2, seed);
+  const crack = open > 0.35 ? (0.09 + open * 0.14) * Math.max(0, 1 - dEdge / 0.09) : 0;
+  const stripBack = SETBACKS[Math.floor(hash3(ci, 11, 3, seed) * 6)] * 0.45;
+  const turnRate = (hash3(ci, 12, 3, seed) - 0.5) * 0.12;
+  const turn = turnRate * (cf - 0.5) * width + Math.abs(turnRate) * 0.5 * width;
+
+  // beds
+  const BED = 0.62;
+  const yw = y + s * 0.02 + (hash3(ci, 2, 9, seed) - 0.5) * 0.16 + fbm(s * 0.5, y * 0.2, 1.1, seed + 9, 2) * 0.04;
+  const [bi, b0, b1] = cellOf(yw / BED, 5, seed, 0.38);
+  const bf = (yw / BED - b0) / (b1 - b0);
+  const own = hash3(bi, 5, ci, seed) > 0.84 ? ci : 0; // some beds break their own way in a strip
+  const bedBack = SETBACKS[Math.floor(hash3(bi, 6, own, seed) * 6)];
+  const under = hash3(bi, 7, 0, seed) > 0.55 ? 0.045 * sstep(0.3, 0.0, bf) : 0;
+  const [mi] = cellOf((s + lean) / 0.8, 9, seed, 0.3);
+  const lost = hash3(bi, 8, mi, seed + ci) > 0.9 - rough * 0.05 ? 0.1 + 0.14 * hash3(bi, 9, mi, seed) : 0;
+
+  const swell = (0.5 + 0.5 * fbm(s * 0.16, y * 0.11, 0.7, seed + 3, 3)) * 0.07;
+  const fine = (0.5 + 0.5 * fbm(s * 1.9, y * 3.4, 4.2, seed + 13, 3)) * 0.016;
+  const back = Math.min(0.75, rough * (stripBack + turn + bedBack + lost + under)) + crack + swell + fine;
+  return [back, hash3(bi, 21, 0, seed)];
+}
+
+/** How far a rock face stands back at a point (see rockBed). */
 export function rockRecess(s: number, y: number, seed: number, rough: number): number {
-  // upright fractures: the face between two of them is one strip with its own beds
-  const warp = fbm(s * 0.21, y * 0.1, 3.3, seed + 5, 2) * 0.55;
-  const sw = s + warp;
-  const cell = 2.3;
-  const ci = Math.floor(sw / cell);
-  const cf = sw / cell - ci;
-  const dEdge = Math.min(cf, 1 - cf) * cell; // distance to the nearer fracture
-  const deep = hash3(ci + (cf > 0.5 ? 1 : 0), 3, 2, seed);
-  const crackDepth = deep > 0.5 ? 0.16 + (deep - 0.5) * 0.4 : 0.07;
-  const crackW = 0.16 + crackDepth * 0.4;
-  const crack = crackDepth * Math.max(0, 1 - dEdge / crackW);
-
-  // level beds of uneven thickness; each strip has its own heights and each bed its own standing back
-  const stripSeed = seed + ci * 131;
-  const yw = y + fbm(3.7 + ci * 1.3, y * 0.33, 0.5, seed + 15, 2) * 1.7 + fbm(s * 0.5, y * 0.2, 1.1, seed + 9, 2) * 0.14;
-  const bedH = 0.75 + hash3(ci, 1, 9, seed) * 0.55;
-  const yb = (yw + hash3(ci, 2, 9, seed) * 3) / bedH;
-  const bi = Math.floor(yb);
-  const bf = yb - bi;
-  const stepped = hash3(bi, 4, 0, stripSeed) > 0.4 ? 1 : 0.25;
-  const back = (hash3(bi, 5, 0, stripSeed) - 0.45) * 0.2 * rough * stepped + (hash3(ci, 11, 3, seed) - 0.5) * 0.22 * rough;
-  // the bed's upper edge is worn round, its foot undercut
-  const round = 0.05 * rough * sstep(0.72, 1, bf) * sstep(0.72, 1, bf);
-  const dj = Math.min(bf, 1 - bf) * bedH;
-  const joint = hash3(bi + (bf > 0.5 ? 1 : 0), 6, 0, stripSeed) > 0.5 ? 0.07 * Math.max(0, 1 - dj / 0.13) : 0;
-  // blocks broken out below a bed line, here and there
-  const lost =
-    hash3(bi, 8, Math.floor(sw / 0.9), stripSeed) > 0.88 - rough * 0.14
-      ? 0.09 * rough * sstep(0, 0.2, bf) * sstep(1, 0.6, bf)
-      : 0;
-
-  const swell = fbm(s * 0.16, y * 0.11, 0.7, seed + 3, 3) * 0.3;
-  const fine = fbm(s * 1.9, y * 3.4, 4.2, seed + 13, 3) * 0.03 * (0.6 + rough * 0.4);
-  return crack + back + round + joint + lost + swell * 0.26 + fine;
+  return rockBed(s, y, seed, rough)[0];
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -659,22 +692,67 @@ export function frontWalkFloor(z: number): number {
   return -1.2 + (1.2 * (7 - z)) / 7;
 }
 
-/** The drawn sand's height in the court and the canyon's first metres. */
+/** The fallen blocks that hold the drift's edge stand in this much of the ground no walker can reach. */
+const KERB = 0.16;
+
+/**
+ * The high drift against the right figure (world/layout.json, Area 2: x 0.75..3.5, z 0.3..3.2, top 0.3), kept to the
+ * ground no walker can stand on: the right figure's own box (x 0.55..2.25, z 0.3..1.8) and the right flank's
+ * (x 2.2..3.5, z 0..1.1). Returns the rise above the walker's floor: 0 on every point a walker can reach, a step
+ * behind the kerb of fallen blocks along that ground's edge, then a bank at half a metre a metre, capped at the
+ * layout's top.
+ */
+export function frontBankRise(x: number, z: number): number {
+  if (x <= 0.75 || x >= 3.5 || z >= 1.8) return 0;
+  let d: number;
+  if (x <= 2.25) {
+    d = Math.min(1.8 - z, x - 0.75);
+    d = z > 1.1 ? Math.min(d, 2.25 - x) : Math.min(d, Math.hypot(2.25 - x, 1.1 - z));
+  } else {
+    if (z >= 1.1) return 0;
+    d = 1.1 - z;
+  }
+  if (d <= KERB * 0.5) return 0;
+  const rise = 0.1 * sstep(KERB * 0.5, KERB, d) + 0.5 * Math.max(0, d - KERB);
+  return Math.max(0, Math.min(rise, 0.28 - frontWalkFloor(z)));
+}
+
+/**
+ * The drawn sand's height. On every point a walker can reach it is the walker's floor and the wind's ripples on it
+ * (2 to 18 mm); it rises only on ground no walker can stand on.
+ */
 export function frontSandHeight(x: number, z: number, seed: number): number {
-  let h = frontWalkFloor(z) + 0.05 * sstep(4.5, 7, z); // clear of the level ground slab beyond the drift
-  // low dunes and the wind's ripples (lying across the canyon's draught)
-  h += fbm(x * 0.42, z * 0.42, 0.3, seed + 21, 3) * 0.04;
   const rp = z * 19.5 + x * 4.2 + fbm(x * 0.9, z * 0.9, 2.2, seed + 23, 2) * 5.5;
-  const rAmp = 0.011 * (0.55 + 0.45 * fbm(x * 0.6, z * 0.6, 5.1, seed + 25, 2));
-  h += (Math.sin(rp) * 0.75 + Math.sin(rp * 2 + 0.7) * 0.25) * rAmp;
-  // The drift banks to the right, toward the right figure's lap and the recess's right flank: the layout's high
-  // drift box (x 0.75..3.5, z 0.3..3.2, top 0.3) is its ground. Kept low where a walker can stand.
-  const bank = sstep(0.4, 2.6, x) * sstep(4.2, 1.2, z);
-  h += bank * 0.32;
-  // sand blown against the foot of the court's walls
-  const toWall = 3.5 - Math.abs(x);
-  h += 0.1 * sstep(0.7, 0.0, toWall) * (0.6 + 0.4 * fbm(z * 0.7, 1.3, x, seed + 27, 2)) * sstep(11.5, 9.5, z);
+  const rAmp = 0.004 + 0.004 * (0.5 + 0.5 * fbm(x * 0.6, z * 0.6, 5.1, seed + 25, 2));
+  let h = frontWalkFloor(z) + 0.01 + (Math.sin(rp) * 0.75 + Math.sin(rp * 2 + 0.7) * 0.25) * rAmp;
+  h += frontBankRise(x, z);
+  // sand lodged in the angle of the court's walls: only beyond the walls' own line, where no walker's foot comes
+  if (z < 10) h += 0.07 * sstep(3.5, 3.75, Math.abs(x));
   return h;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// the canyon's run: straight to z = 22, then turned 35 degrees to the mouth (world/layout.json, Area 2)
+// ---------------------------------------------------------------------------------------------------------------
+
+const BEND_Z = 22;
+const BEND_RAD = (35 * Math.PI) / 180;
+const BEND_DIR: readonly [number, number] = [Math.sin(BEND_RAD), Math.cos(BEND_RAD)];
+/** The run at the mouth: 8 m past the bend, at (4.589, 28.553). */
+const MOUTH_RUN = BEND_Z + 8;
+
+/**
+ * A point of the canyon by its run `a` along the centre line (a = z on the straight leg) and its offset `v` to the
+ * right of it. Across the bend the cross direction turns evenly and is lengthened so that a point stays `v` from
+ * its own leg's centre line: the walls meet at the layout's two corners (z 21.606 inside, 22.394 outside).
+ */
+function canyonPoint(a: number, v: number): readonly [number, number] {
+  const theta = BEND_RAD * sstep(BEND_Z - 1, BEND_Z + 1, a);
+  const own = a > BEND_Z ? BEND_RAD : 0;
+  const len = v / Math.cos(theta - own);
+  const cx = a > BEND_Z ? (a - BEND_Z) * BEND_DIR[0] : 0;
+  const cz = a > BEND_Z ? BEND_Z + (a - BEND_Z) * BEND_DIR[1] : a;
+  return [cx + Math.cos(theta) * len, cz - Math.sin(theta) * len];
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -691,8 +769,20 @@ const mix3 = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1]
  */
 function paint(
   g: THREE.BufferGeometry,
-  fn: (x: number, y: number, z: number, nx: number, ny: number, nz: number, hollow: number) => Rgb,
+  fn: (
+    x: number,
+    y: number,
+    z: number,
+    nx: number,
+    ny: number,
+    nz: number,
+    hollow: number,
+    tone: number,
+    shade: number,
+    dress: number,
+  ) => Rgb,
 ): void {
+  const aux = (g.attributes.aux as THREE.BufferAttribute | undefined) ?? null;
   const p = g.attributes.position as THREE.BufferAttribute;
   const n = g.attributes.normal as THREE.BufferAttribute;
   const count = p.count;
@@ -723,7 +813,18 @@ function paint(
     const nz = n.getZ(i);
     let hollow = 0;
     if (sn[i] > 0 && sl[i] > 0) hollow = (sx[i] * nx + sy[i] * ny + sz[i] * nz) / sl[i];
-    const c = fn(p.getX(i), p.getY(i), p.getZ(i), nx, ny, nz, hollow);
+    const c = fn(
+      p.getX(i),
+      p.getY(i),
+      p.getZ(i),
+      nx,
+      ny,
+      nz,
+      hollow,
+      aux ? aux.getX(i) : -1,
+      aux ? aux.getY(i) : 0,
+      aux ? aux.getZ(i) : 0,
+    );
     col[i * 3] = lin(c[0]);
     col[i * 3 + 1] = lin(c[1]);
     col[i * 3 + 2] = lin(c[2]);
@@ -731,8 +832,12 @@ function paint(
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
 }
 
-/** Joins painted solids into one: place, normal, colour; the uv is laid afterwards by `worldUv`. */
-function mergePainted(parts: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {
+/**
+ * Joins painted solids into one: place, normal, colour; the uv is laid afterwards by `worldUv`.
+ * `creaseDeg`: a corner whose face lies further than this from the rounded normal takes its face's own normal, so a
+ * ledge or a broken face shows as an edge and is not shaded round.
+ */
+function mergePainted(parts: readonly THREE.BufferGeometry[], creaseDeg = 0): THREE.BufferGeometry {
   const flat = parts.map((g) => (g.index ? g.toNonIndexed() : g));
   let total = 0;
   for (const g of flat) total += g.attributes.position.count;
@@ -748,6 +853,32 @@ function mergePainted(parts: readonly THREE.BufferGeometry[]): THREE.BufferGeome
     else col.fill(1, o, o + c);
     o += c;
   }
+  if (creaseDeg > 0) {
+    const limit = Math.cos((creaseDeg * Math.PI) / 180);
+    for (let i = 0; i + 8 < total * 3; i += 9) {
+      const ux = pos[i + 3] - pos[i];
+      const uy = pos[i + 4] - pos[i + 1];
+      const uz = pos[i + 5] - pos[i + 2];
+      const vx = pos[i + 6] - pos[i];
+      const vy = pos[i + 7] - pos[i + 1];
+      const vz = pos[i + 8] - pos[i + 2];
+      let fx = uy * vz - uz * vy;
+      let fy = uz * vx - ux * vz;
+      let fz = ux * vy - uy * vx;
+      const fl = Math.hypot(fx, fy, fz);
+      if (fl < 1e-12) continue;
+      fx /= fl;
+      fy /= fl;
+      fz /= fl;
+      for (let k = i; k < i + 9; k += 3) {
+        if (nrm[k] * fx + nrm[k + 1] * fy + nrm[k + 2] * fz < limit) {
+          nrm[k] = fx;
+          nrm[k + 1] = fy;
+          nrm[k + 2] = fz;
+        }
+      }
+    }
+  }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   out.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
@@ -761,32 +892,53 @@ function mergePainted(parts: readonly THREE.BufferGeometry[]): THREE.BufferGeome
 const SAND_LIGHT: Rgb = [238, 200, 158];
 const SAND_DEEP: Rgb = [216, 168, 124];
 
-/** Rock: beds of pale and deeper sandstone, creases dark, standing edges worn pale, sand lodged on ledges. */
+/**
+ * Rock: each bed its own stone (the bed the form itself is cut in: rockBed's tone), so a change of colour falls on
+ * a ledge; creases dark, standing edges worn pale, sand lodged on ledges; the flanks' dressed stone pale.
+ */
 function rockColour(seed: number) {
   const PALE: Rgb = [222, 170, 130];
-  const DEEP: Rgb = [188, 126, 94];
+  const DEEP: Rgb = [176, 114, 84];
   const CREAM: Rgb = [236, 200, 162];
   const VARNISH: Rgb = [112, 66, 50];
-  return (x: number, y: number, z: number, _nx: number, ny: number, _nz: number, hollow: number): Rgb => {
+  const DRESSED: Rgb = [226, 178, 136];
+  const DRESSED_WARM: Rgb = [212, 156, 114];
+  return (
+    x: number,
+    y: number,
+    z: number,
+    _nx: number,
+    ny: number,
+    _nz: number,
+    hollow: number,
+    tone: number,
+    shade: number,
+    dress: number,
+  ): Rgb => {
     const s = x + z * 0.6;
-    const yb = y + fbm(s * 0.22, y * 0.2, 1.3, seed + 61, 2) * 0.5;
-    const band = 0.5 + 0.5 * fbm(s * 0.07, yb * 1.15, 2.2, seed + 63, 3);
-    let c = mix3(DEEP, PALE, sstep(0.25, 0.75, band));
-    const thin = 0.5 + 0.5 * fbm(s * 0.1, yb * 4.2, 5.7, seed + 65, 2);
-    c = mix3(c, CREAM, 0.55 * sstep(0.68, 0.82, thin));
-    c = mix3(c, VARNISH, 0.3 * sstep(0.3, 0.12, thin));
+    let c: Rgb;
+    if (tone >= 0) {
+      c = tone > 0.86 ? CREAM : tone < 0.1 ? mix3(DEEP, VARNISH, 0.4) : mix3(DEEP, PALE, (tone - 0.1) / 0.76);
+    } else {
+      c = mix3(DEEP, PALE, 0.6);
+    }
     // water stains running down from breaks
     const run = 0.5 + 0.5 * fbm(s * 2.6, y * 0.22, 3.9, seed + 67, 2);
-    c = mix3(c, VARNISH, 0.28 * sstep(0.62, 0.85, run));
+    c = mix3(c, VARNISH, 0.22 * sstep(0.62, 0.85, run));
+    if (dress > 0) {
+      const patch = 0.5 + 0.5 * fbm(s * 0.55, y * 0.45, 0.8, seed + 81, 3);
+      const d = mix3(mix3(DRESSED, DRESSED_WARM, sstep(0.35, 0.8, patch)), VARNISH, 0.2 * sstep(0.66, 0.88, run) * sstep(0.4, 3.2, y));
+      c = mix3(c, d, dress);
+    }
     const m = 1 + 0.07 * fbm(x * 1.4, y * 1.4, z * 1.4, seed + 69, 2);
     let k = m * (1 - 1.0 * Math.max(0, Math.min(0.42, hollow))) * (1 + 0.5 * Math.max(0, Math.min(0.3, -hollow)));
     k *= 1 - 0.14 * sstep(-0.1, -0.7, ny);
     // the slot canyon is 2.5 m wide and 30 m deep: the sun does not reach its walls, so they are painted in shade
-    k *= 1 - 0.5 * sstep(10.15, 11.6, z) * sstep(4.0, 1.6, Math.abs(x));
+    k *= 1 - 0.5 * shade;
     c = [c[0] * k, c[1] * k, c[2] * k];
-    // sand lodged on ledges and against the foot
+    // sand lodged on ledges and, thinly, against the foot
     c = mix3(c, SAND_LIGHT, 0.75 * sstep(0.4, 0.85, ny));
-    c = mix3(c, SAND_LIGHT, 0.35 * sstep(frontWalkFloor(z) + 0.9, frontWalkFloor(z) + 0.1, y));
+    c = mix3(c, SAND_LIGHT, 0.3 * sstep(frontWalkFloor(z) + 0.45, frontWalkFloor(z) + 0.05, y));
     return c;
   };
 }
@@ -859,7 +1011,9 @@ function worldUv(g: THREE.BufferGeometry, tile: number): void {
 
 const WALL_Z = 0.46; // the carved face, 16 cm proud of the door slab's face: the doorway reads as cut into it
 const RECESS_X = 2.2;
-const SPLAY_X = 2.78;
+const SPLAY_X = 3.3; // the recess opens to this at the cliff face: flanks 1.45 m broad (round 1: 2.78, 0.96 m)
+const FLANK_IN_X = 2.05; // where a flank meets the carved wall, behind the wall's edge
+const FLANK_IN_Z = WALL_Z - 0.1;
 const FACE_Z = 1.1;
 const TOP_Y = 3.7;
 const LIP = 0; // the rock over the recess is cut back on a slope: this much higher at the face than at the wall
@@ -946,78 +1100,207 @@ function buildFacade(seed: number, detail: number): GeometryPart[] {
   return parts.map((geometry) => ({ geometry }));
 }
 
+/** Where a flank's dressed stone ends and the rock above it begins: a broken line, by the run `t` across the flank. */
+function flankTop(side: number, t: number, seed: number): number {
+  const notch = hash3(Math.floor(t * 3.2 + 7), side, 4, seed) > 0.62 ? -0.32 : 0;
+  return 4.5 + notch + (hash3(Math.floor(t * 9 + 3), side, 5, seed) - 0.5) * 0.16;
+}
+
+/** A fallen block: a box by its centre, size, turn and tilt, its corners knocked about; faces flat (see mergePainted). */
+function fallenBlock(
+  cx: number,
+  cy: number,
+  cz: number,
+  w: number,
+  h: number,
+  d: number,
+  turn: number,
+  tilt: number,
+  seed: number,
+  tone: number,
+  shade: number,
+): THREE.BufferGeometry {
+  const pos = new Float32Array(24);
+  const aux = new Float32Array(24);
+  const ct = Math.cos(turn);
+  const st = Math.sin(turn);
+  for (let i = 0; i < 8; i++) {
+    const sx = i & 1 ? 0.5 : -0.5;
+    const sy = i & 2 ? 0.5 : -0.5;
+    const sz = i & 4 ? 0.5 : -0.5;
+    const j = (k: number): number => (hash3(i, k, 3, seed) - 0.5) * 0.3;
+    const top = sy > 0 ? 0.86 : 1;
+    const lx = (sx + j(1) * 0.5) * w * top;
+    let ly = (sy + j(2) * 0.4) * h;
+    const lz = (sz + j(3) * 0.5) * d * top;
+    ly += lx * tilt;
+    pos[i * 3] = cx + lx * ct + lz * st;
+    pos[i * 3 + 1] = cy + ly;
+    pos[i * 3 + 2] = cz - lx * st + lz * ct;
+    aux[i * 3] = tone;
+    aux[i * 3 + 1] = shade;
+    aux[i * 3 + 2] = 0;
+  }
+  // corners: bit 0 = +x, bit 1 = +y, bit 2 = +z; faces wound outward
+  const idx = [
+    0, 2, 3, 0, 3, 1, // -z
+    4, 5, 7, 4, 7, 6, // +z
+    0, 4, 6, 0, 6, 2, // -x
+    1, 3, 7, 1, 7, 5, // +x
+    2, 6, 7, 2, 7, 3, // +y
+    0, 1, 5, 0, 5, 4, // -y
+  ];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aux', new THREE.BufferAttribute(aux, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/**
+ * Fallen blocks and chips, each seated in the sand, only on ground no walker can stand on: the flanks' feet (the
+ * layout's flank boxes), the kerb that holds the right figure's drift (inside that figure's own box and the right
+ * flank's), the foot of the court's walls beyond the walls' own line, and the foot of the canyon's walls beyond
+ * theirs.
+ */
+function buildDebris(seed: number): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  const r = new SeededRandom(seed).stream('front.debris');
+  const seat = (x: number, z: number, w: number, h: number, d: number, sink: number, shade: number): void => {
+    const y = frontWalkFloor(z) + 0.01 + frontBankRise(x, z) * 0.65 + h * (0.5 - sink);
+    out.push(fallenBlock(x, y, z, w, h, d, r.range(0, Math.PI), r.range(-0.2, 0.2), seed + out.length * 7, r.range(0.1, 0.7), shade));
+  };
+  // the flanks' feet: between the flank and the flank box's court-side edge (z = 1.1)
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 9; i++) {
+      const ax = r.range(FLANK_IN_X + 0.25, SPLAY_X - 0.2);
+      const zf = FLANK_IN_Z + ((ax - FLANK_IN_X) * (FACE_Z - FLANK_IN_Z)) / (SPLAY_X - FLANK_IN_X);
+      const room = 1.06 - zf;
+      const size = Math.min(0.42, room * 0.8) * r.range(0.45, 1);
+      if (size < 0.07) continue;
+      seat(s * ax, zf + size * 0.4 + r.range(0, Math.max(0, room - size)), size * r.range(0.9, 1.6), size * r.range(0.4, 0.8), size, r.range(0.25, 0.45), 0);
+    }
+  }
+  // the kerb: along the edge of the right figure's box (z = 1.8 and x = 2.25) and of the right flank's (z = 1.1)
+  const kerb = (x0: number, z0: number, x1: number, z1: number, n: number): void => {
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n;
+      const len = Math.hypot(x1 - x0, z1 - z0) / n;
+      const w = len * r.range(0.7, 1.35);
+      const h = r.range(0.13, 0.3);
+      const x = x0 + (x1 - x0) * t;
+      const z = z0 + (z1 - z0) * t;
+      const along = Math.atan2(-(z1 - z0), x1 - x0);
+      const y = frontWalkFloor(z) + h * (0.5 - 0.22);
+      out.push(fallenBlock(x, y, z, w, h, r.range(0.11, 0.17), along + r.range(-0.3, 0.3), r.range(-0.14, 0.14), seed + out.length * 7, r.range(0.3, 0.84), 0));
+    }
+  };
+  const K = KERB * 0.62;
+  kerb(0.86, 1.8 - K, 2.2, 1.8 - K, 6);
+  kerb(2.25 - K, 1.72, 2.25 - K, 1.16, 3);
+  kerb(2.3, 1.1 - K, 3.42, 1.1 - K, 5);
+  kerb(0.75 + K, 0.45, 0.75 + K, 1.66, 5);
+  // chips at the foot of the court's walls, beyond the walls' own line (|x| > 3.5), and of the mouth's wall (z > 10)
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 14; i++) {
+      const size = r.range(0.07, 0.2);
+      seat(s * (COURT_X + 0.04 + size * 0.5 + r.range(0, 0.1)), r.range(1.4, 9.7), size * r.range(0.9, 1.6), size * r.range(0.5, 0.9), size, r.range(0.2, 0.4), 0);
+    }
+    for (let i = 0; i < 5; i++) {
+      const size = r.range(0.07, 0.18);
+      seat(s * r.range(1.5, 3.4), 10.03 + size * 0.5, size * r.range(0.9, 1.6), size * r.range(0.5, 0.9), size, r.range(0.2, 0.4), 0);
+    }
+    // the canyon: beyond the walls' own line (1.25 m from the centre line), both legs
+    for (let i = 0; i < 18; i++) {
+      const size = r.range(0.06, 0.2);
+      const a = r.range(10.7, FRONT_BENT_LEG_WALLS ? MOUTH_RUN - 0.4 : BEND_Z - 0.6);
+      const p = canyonPoint(a, s * (1.27 + size * 0.5 + r.range(0, 0.08)));
+      seat(p[0], p[1], size * r.range(1.0, 1.9), size * r.range(0.35, 0.7), size, r.range(0.3, 0.5), sstep(10.15, 11.6, a));
+    }
+  }
+  return out;
+}
+
 function buildCliff(seed: number, detail: number): GeometryPart[] {
   const parts: THREE.BufferGeometry[] = [];
   const fineStep = 0.11 / detail;
   const TOP = 30;
 
-  // The face the recess is cut into (z = 1.1), from wall to wall, with the opening left out below 3.7 m.
-  // Near the opening's edges the face is worn round and stands back; its beds are rougher there.
-  const edgeDist = (x: number, y: number): number => {
-    // distance to the opening's outline (0 on it), outside it
-    void y;
-    return Math.max(0, Math.abs(x) - SPLAY_X);
-  };
-  const faceAt = (x: number, y: number): readonly [number, number, number] => {
-    const d = edgeDist(x, y);
+  // The face the recess is cut into (z = 1.1), from wall to wall, with the opening left out.
+  // Near the opening's edges the rock is rougher; where the flank is dressed the arris is a cut edge.
+  const faceAt = (x: number, y: number): Placed => {
+    const d = Math.max(0, Math.abs(x) - SPLAY_X);
     const rough = 0.6 + 0.9 * sstep(1.4, 0.0, d);
-    let back = rockRecess(x + 40, y, seed, rough);
-    back += 0.1 * sstep(0.32, 0, d) * sstep(0.32, 0, d); // the worn arris
-    // over the recess the rock stands back almost to the carved wall and leans out again higher up: a low lip
-    // over the frieze, not a roof
+    const bed = rockBed(x + 40, y, seed, rough);
+    let back = bed[0];
+    const cut = y < flankTop(Math.sign(x), 0, seed) ? sstep(0.2, 0.03, d) : 0;
+    back = back * (1 - cut) + 0.03 * cut;
     // the foot spreads forward a little under the sand line
     const foot = 0.25 * sstep(0.4, -1.3, y) * sstep(SPLAY_X - 0.2, SPLAY_X + 0.5, Math.abs(x));
-    return [x, y, FACE_Z - back + foot];
+    return [x, y, FACE_Z - back + foot, bed[1], 0, cut];
   };
   const xs = lines([-COURT_X - 1.2, -SPLAY_X, fineStep], [-SPLAY_X, SPLAY_X, fineStep], [SPLAY_X, COURT_X + 1.2, fineStep]);
   const ys = lines([-1.4, TOP_Y + LIP, fineStep], [TOP_Y + LIP, 6.5, fineStep], [6.5, 12, fineStep * 3], [12, TOP, fineStep * 12]);
   parts.push(grid(xs, ys, faceAt, false, (x) => !(Math.abs(x) < SPLAY_X)));
 
-  // the splayed flanks of the recess: from the face's edge in to the carved wall
-  const ysFlank = ys;
-  const ts = range(0, 1, fineStep / 0.95);
+  // The splayed flanks of the recess, from the face's edge in to the carved wall: dressed stone (a cut plane, leaning
+  // back a little, with breaks) up to a broken line near 4.5 m; above it the rock, standing proud of the cut.
+  const flankLen = Math.hypot(SPLAY_X - FLANK_IN_X, FACE_Z - FLANK_IN_Z);
+  const ts = range(0, 1, fineStep / flankLen);
   for (const s of [-1, 1]) {
-    const nx = -s * 0.8;
-    const nz = 0.6; // the flank's outward lie, roughly
+    const nx = (-s * (FACE_Z - FLANK_IN_Z)) / flankLen;
+    const nz = (SPLAY_X - FLANK_IN_X) / flankLen; // the flank's outward lie
+    const breaks: Array<[number, number, number, number]> = [];
+    const bs = new SeededRandom(seed).stream(`front.flank.breaks.${s}`);
+    for (let i = 0; i < 7; i++) breaks.push([bs.range(0.08, 0.92), bs.range(-0.2, 4.3), bs.range(0.12, 0.38), bs.range(0.03, 0.09)]);
     parts.push(
       grid(
         ts,
-        ysFlank,
+        ys,
         (t, y) => {
           const e = faceAt(s * SPLAY_X, y);
-          const ix = s * (RECESS_X - 0.03);
-          const iz = WALL_Z - 0.1;
-          // the foot of the flank spreads toward the door: fallen and worn rock under the sand line
-          const spread = 0.34 * sstep(0.9, -1.3, y) * (s < 0 ? 1 : 0.55);
-          const bx = e[0] + (ix - e[0]) * t - s * spread * Math.sin(t * Math.PI) * 0.9;
-          const bz = e[2] + (iz - e[2]) * t + spread * Math.sin(t * Math.PI) * 0.5;
+          const bx = e[0] + (s * FLANK_IN_X - e[0]) * t;
+          const bz = e[2] + (FLANK_IN_Z - e[2]) * t;
           const fade = Math.sin(t * Math.PI); // agree with the face at one edge and with the wall at the other
-          const back = (rockRecess(t * 0.95 + s * 17 + 90, y, seed + 2, 1.5) - 0.02) * fade;
-          return [bx - nx * back, y, bz - nz * back];
+          const bed = rockBed(t * flankLen + s * 17 + 90, y, seed + 2, 1.2);
+          let back: number;
+          let dress = 0;
+          if (y < flankTop(s, t, seed)) {
+            dress = 1;
+            back = 0.07 * fade + 0.014 * Math.max(0, y) * fade + fbm(t * 3, y * 2.2, s, seed + 73, 2) * 0.008;
+            for (const [bt, by, br, bd] of breaks) {
+              const q = Math.hypot((t - bt) * flankLen, (y - by) * 0.8) / br;
+              if (q < 1) back += bd * (q < 0.72 ? 1 : (1 - q) / 0.28) * fade; // a spalled face: flat-bottomed, square-edged
+            }
+          } else {
+            back = (bed[0] - 0.1) * fade;
+          }
+          return [bx - nx * back, y, bz - nz * back, bed[1], 0, dress];
         },
         s < 0,
       ),
     );
   }
   // the rock over the frieze, at the back of the recess: it starts behind the carved wall's top and leans out
-  // over it by a hand's width, then stands as weathered rock up the cliff. No roof.
-  const xsBack = lines([-RECESS_X - 0.35, RECESS_X + 0.35, fineStep]);
+  // over it by a hand's width, then stands as ledged rock up the cliff. No roof.
+  const xsBack = lines([-FLANK_IN_X - 0.5, FLANK_IN_X + 0.5, fineStep]);
   const ysBack = ys.filter((y) => y >= TOP_Y - 1e-6);
   parts.push(
     grid(
       xsBack,
       ysBack,
       (x, y) => {
-        const out = sstep(TOP_Y, TOP_Y + 0.28, y);
-        const back = rockRecess(x + 300, y, seed + 12, 1.0);
-        return [x, y, WALL_Z - 0.1 + out * (0.26 - back * 0.8)];
+        const out = sstep(TOP_Y, TOP_Y + 0.12, y);
+        const bed = rockBed(x + 300, y, seed + 12, 1.0);
+        return [x, y, WALL_Z - 0.1 + out * (0.3 - bed[0] * 0.7), bed[1]];
       },
       false,
     ),
   );
 
   // the court's two rock walls (x = -3.5 and 3.5), from behind the face to the canyon's mouth, and the mouth's
-  // own wall (z = 10) either side of the slot
+  // own wall (z = 10) either side of the slot. Never inside the walls' own line.
   const zsCourt = lines([FACE_Z - 0.45, 10.4, fineStep]);
   for (const s of [-1, 1]) {
     parts.push(
@@ -1025,9 +1308,9 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
         zsCourt,
         ys,
         (z, y) => {
-          const back = rockRecess(z + (s < 0 ? 0 : 70), y, seed + 4 + (s < 0 ? 0 : 3), 0.75);
+          const bed = rockBed(z + (s < 0 ? 0 : 70), y, seed + 4 + (s < 0 ? 0 : 3), 0.8);
           const lean = 0.012 * Math.max(0, y); // the walls stand a little open toward the sky
-          return [s * (COURT_X + back + lean), y, z];
+          return [s * (COURT_X + bed[0] + lean), y, z, bed[1]];
         },
         s > 0,
       ),
@@ -1038,41 +1321,65 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
         xsMouth,
         ys,
         (x, y) => {
-          const back = rockRecess(x * 1.0 + (s < 0 ? 120 : 150), y, seed + 6, 0.7);
-          return [s * x, y, 10.0 + back * 0.8];
+          const bed = rockBed(x * 1.0 + (s < 0 ? 120 : 150), y, seed + 6, 0.75);
+          return [s * x, y, 10.0 + bed[0] * 0.8, bed[1]];
         },
         s < 0,
       ),
     );
   }
-  // the slot canyon's straight leg (layout: 2.5 wide, z 10 to 22): its two walls, which frame the entrance from
-  // the approach. They start flush with the mouth (x = 1.25) and take their own relief further out.
-  const zsSlot = lines([9.8, 22.2, fineStep * 2.2]);
+  // The slot canyon (layout: 2.5 wide): the straight leg, z 10 to 22, which frames the entrance from the approach,
+  // and the bent leg, turned 35 degrees, 8 m on to the mouth at (4.589, 28.553). The walls start flush with the
+  // court's mouth and take their own relief further out; never inside their own line (1.25 m from the centre line).
   const ysSlot = lines([-1.5, 7.5, fineStep * 1.5], [7.5, 14, fineStep * 4], [14, TOP, fineStep * 12]);
-  for (const s of [-1, 1]) {
-    parts.push(
-      grid(
-        zsSlot,
-        ysSlot,
-        (z, y) => {
-          const free = sstep(10.3, 11.2, z);
-          const back = rockRecess(z + (s < 0 ? 200 : 260), y, seed + 8 + (s < 0 ? 0 : 1), 1.4);
-          const lean = 0.008 * Math.max(0, y);
-          return [s * (1.25 + (0.16 + back * 0.9 + lean) * free), y, z];
-        },
-        s > 0,
-      ),
-    );
+  const legs: Array<[number[], readonly [number, number, number]]> = [[lines([9.8, BEND_Z, fineStep * 2.2]), [0, 1.5, 5]]];
+  if (FRONT_BENT_LEG_WALLS) {
+    legs.push([lines([BEND_Z, MOUTH_RUN, fineStep * 2.2]), [BEND_DIR[0] * 4, 1.5, BEND_Z + BEND_DIR[1] * 4]]);
   }
+  for (const s of [-1, 1]) {
+    for (const [runs, toward] of legs) {
+      parts.push(
+        grid(
+          runs,
+          ysSlot,
+          (a, y) => {
+            const free = sstep(10.3, 11.2, a);
+            const bed = rockBed(a + (s < 0 ? 200 : 260), y, seed + 8 + (s < 0 ? 0 : 1), 1.3);
+            const lean = 0.008 * Math.max(0, y);
+            const p = canyonPoint(a, s * (1.25 + (0.16 + bed[0] * 0.9 + lean) * free));
+            // in shade from just inside the court's mouth; the light comes in again at the far mouth
+            const shade = sstep(10.15, 11.6, a) * (0.45 + 0.55 * sstep(MOUTH_RUN, MOUTH_RUN - 3, a));
+            return [p[0], y, p[1], bed[1], shade];
+          },
+          s > 0,
+          undefined,
+          toward,
+        ),
+      );
+    }
+  }
+  parts.push(...buildDebris(seed + 21));
   return parts.map((geometry) => ({ geometry }));
 }
 
 function buildSand(seed: number, detail: number): GeometryPart[] {
   const step = 0.075 / detail;
+  // the court
   const xs = range(-COURT_X - 0.3, COURT_X + 0.3, step);
-  const zs = lines([0.2, 10.2, step], [10.2, 18.2, step * 2.5]);
-  const g = grid(xs, zs, (x, z) => [x, frontSandHeight(x, z, seed), z], true);
-  return [{ geometry: g }];
+  const court = grid(xs, lines([0.2, 10.2, step]), (x, z) => [x, frontSandHeight(x, z, seed), z], true);
+  // the canyon, both legs, to 1.3 m beyond the mouth; its first row lies a finger under the court's last
+  const runs = lines([10.1, 10.2, 0.1], [10.2, 18.5, step * 1.5], [18.5, MOUTH_RUN + 1.3, step * 3]);
+  const vs = range(-1.95, 1.95, step * 1.5);
+  const canyon = grid(runs, vs, (a, v) => {
+    const p = canyonPoint(a, v);
+    return [p[0], frontSandHeight(p[0], p[1], seed) - (a < 10.15 ? 0.012 : 0), p[1]];
+  }, true);
+  return [{ geometry: court }, { geometry: canyon }];
+}
+
+export interface FrontFormsOptions {
+  /** Off: the carved face and the rock only (the sand and the ground stay as they were). */
+  readonly sand?: boolean;
 }
 
 /**
@@ -1083,6 +1390,7 @@ export function buildFrontForms(
   atlas: FrontTextureAtlas,
   tier: FrontTier,
   rng: SeededRandom,
+  options: FrontFormsOptions = {},
 ): FrontForms {
   const detail = DETAIL[tier];
   const seed = rng.stream('front.forms').int(100000) + 11;
@@ -1145,21 +1453,26 @@ export function buildFrontForms(
   const rockPaint = rockColour(seed + 4);
   const cliffParts = buildCliff(seed + 4, detail).map((p) => p.geometry);
   for (const g of cliffParts) paint(g, rockPaint);
-  const cliffGeom = mergePainted(cliffParts);
+  const cliffGeom = mergePainted(cliffParts, 34);
   worldUv(cliffGeom, 2.4);
-  const cliff = tag(new THREE.Mesh(cliffGeom, stone('front_forms_rock', 0.16, atlas.beddedRock)), 'Rock round the recess and court walls', 'rock');
+  const cliff = tag(new THREE.Mesh(cliffGeom, stone('front_forms_rock', 0.1)), 'Rock round the recess and court walls', 'rock');
   cliff.name = 'front_forms_cliff';
 
-  const sandPaint = sandColour(seed + 5);
-  const sandParts = buildSand(seed + 5, detail).map((p) => p.geometry);
-  for (const g of sandParts) paint(g, sandPaint);
-  const sandGeom = mergePainted(sandParts);
-  worldUv(sandGeom, 3);
-  const sand = tag(new THREE.Mesh(sandGeom, sandMat), 'Sand drift up to the door', 'floor');
-  sand.name = 'front_forms_sand';
-  sand.castShadow = false;
+  meshes.push(facade, cliff);
+  disposables.push(facadeGeom, cliffGeom);
 
-  meshes.push(facade, cliff, sand);
-  disposables.push(facadeGeom, cliffGeom, sandGeom);
+  let sand: THREE.Mesh | null = null;
+  if (options.sand !== false) {
+    const sandPaint = sandColour(seed + 5);
+    const sandParts = buildSand(seed + 5, detail).map((p) => p.geometry);
+    for (const g of sandParts) paint(g, sandPaint);
+    const sandGeom = mergePainted(sandParts);
+    worldUv(sandGeom, 3);
+    sand = tag(new THREE.Mesh(sandGeom, sandMat), 'Sand on the walker\'s floor, court and canyon', 'floor');
+    sand.name = 'front_forms_sand';
+    sand.castShadow = false;
+    meshes.push(sand);
+    disposables.push(sandGeom);
+  }
   return { meshes, guardians, facade, cliff, sand, disposables };
 }

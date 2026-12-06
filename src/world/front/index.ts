@@ -76,7 +76,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     }
   }
 
-  // Quality round 1: the entrance's carved face, the rock round the recess and the sand are staged in code here
+  // Quality rounds 1 and 2: the entrance's carved face, the rock round the recess and the sand are staged in code here
   // and stand in place of the first stand-ins and of the hero file's facade and drift. The figures are a separate
   // override, off: the shared hero figures stay.
   const forms = buildFrontForms(materials, atlas, tier, rng);
@@ -88,6 +88,9 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     'front_pylon_facade',
     'front_star_frieze_and_solar_lintel',
   ]);
+  // Round 2: the forms' sand lies on the walker's floor over the court and both legs of the canyon, so the first
+  // ground (whose ripples stand up to 55 mm above that floor) is not drawn.
+  if (forms.sand) FORMS_REPLACE.add('front_canyon_court_ground');
   // The shared hero figures stay unless the figure trial is switched on (forms.ts, FRONT_FIGURE_TRIAL).
   if (forms.guardians) FORMS_REPLACE.add('front_seated_guardians');
   const HERO_REPLACED_BY_FORMS = ['front_facade_hero', 'front_sand_drifts_hero'];
