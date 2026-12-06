@@ -9,6 +9,7 @@ import {
   createSandSurfaceSampler,
   isBay1NearPlinth,
   mergeSandWithNearTonguesGeometry,
+  subdivideSandRegionConformal,
 } from './nearBaseContact';
 
 function makeFlatSandPlane(y = -3.3): THREE.BufferGeometry {
@@ -187,5 +188,49 @@ describe('nearBaseContact (R56B Bay 1 windward sand tongues + worn stone edges)'
     expect(Math.abs(pos.getY(2) - 0.18)).toBeLessThan(1e-6);
     deformed.dispose();
     geom.dispose();
+  });
+
+  it('locally subdivides Right 1 foot conformally with zero T-junctions while leaving Left 1 untouched', () => {
+    const sandOffset: [number, number, number] = [0, -3.5, -87.35];
+    // Build a small 2-side grid: right side around (2.65, -74.80) and left negative control around (-2.65, -74.80)
+    const verts: number[] = [];
+    const indices: number[] = [];
+    const addQuad = (x0: number, x1: number, z0: number, z1: number) => {
+      const base = verts.length / 3;
+      verts.push(
+        x0, 0.06, z0 - sandOffset[2],
+        x1, 0.06, z0 - sandOffset[2],
+        x1, 0.06, z1 - sandOffset[2],
+        x0, 0.06, z1 - sandOffset[2],
+      );
+      indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    };
+    addQuad(2.4, 3.0, -75.1, -74.5);   // inside Right 1 foot -> RED 1:4 split
+    addQuad(3.0, 3.6, -75.1, -74.5);   // inside Right 1 foot -> RED 1:4 split
+    addQuad(-3.0, -2.4, -75.1, -74.5); // Left 1 negative control -> must stay 2 tris untouched
+
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    g.setIndex(indices);
+
+    const sub = subdivideSandRegionConformal(g, sandOffset, {
+      minX: 2.25,
+      maxX: 3.85,
+      minZ: -75.65,
+      maxZ: -74.40,
+    });
+    const subIdx = sub.getIndex()!;
+    const subPos = sub.getAttribute('position');
+    let leftTris = 0;
+    let rightTris = 0;
+    for (let t = 0; t < subIdx.count; t += 3) {
+      const cx = (subPos.getX(subIdx.getX(t)) + subPos.getX(subIdx.getX(t + 1)) + subPos.getX(subIdx.getX(t + 2))) / 3;
+      if (cx < 0) leftTris++;
+      else rightTris++;
+    }
+    expect(leftTris).toBe(2);
+    expect(rightTris).toBe(16);
+    sub.dispose();
+    g.dispose();
   });
 });

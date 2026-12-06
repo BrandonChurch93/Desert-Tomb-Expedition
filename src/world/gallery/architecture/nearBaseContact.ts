@@ -651,35 +651,194 @@ export function buildNearBaseSandTonguesGeometry(
   return geom;
 }
 
+interface WorldXZBox {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
 /**
- * Directly deforms `sand.glb`'s own Bay 1 vertices in-place (zero overlay patches) so
- * `arch_sand` (`transparent: true, depthWrite: false`) stays a single continuous surface
- * with zero double-drawn skirt seam, lifting the deep trough at Right 1's front-aisle
- * corner `(2.65, -74.80)` while keeping the feathered flagstone lip (`localY < 0.032`)
- * and Bays 2-8 (`z < -76.5`) 100% untouched.
+ * Conformal Red-Green (1:4 + 1:2 / 1:3) local subdivision of an indexed sand mesh strictly
+ * inside `bounds` (world XZ). Produces a 100% watertight manifold with ZERO T-junctions
+ * while leaving all triangles outside the local neighborhood (Left 1, Bays 2-8, outer perimeter)
+ * bit-identical.
+ */
+export function subdivideSandRegionConformal(
+  srcGeom: THREE.BufferGeometry,
+  sandOffset: readonly [number, number, number],
+  bounds: WorldXZBox,
+): THREE.BufferGeometry {
+  const [ox, , oz] = sandOffset;
+  const posAttr = srcGeom.getAttribute('position') as THREE.BufferAttribute;
+  const uv0Attr = srcGeom.getAttribute('uv') as THREE.BufferAttribute | undefined;
+  const uv1Attr = srcGeom.getAttribute('uv1') as THREE.BufferAttribute | undefined;
+  const idxAttr = srcGeom.getIndex();
+
+  const positions: number[] = Array.from(posAttr.array as Float32Array);
+  const uv0s: number[] = uv0Attr ? Array.from(uv0Attr.array as Float32Array) : [];
+  const uv1s: number[] = uv1Attr ? Array.from(uv1Attr.array as Float32Array) : [];
+
+  const srcIndices: number[] = idxAttr
+    ? Array.from(idxAttr.array)
+    : Array.from({ length: posAttr.count }, (_, i) => i);
+
+  const edgeMid = new Map<string, number>();
+  const getOrCreateMid = (i0: number, i1: number): number => {
+    const a = i0 < i1 ? i0 : i1;
+    const b = i0 < i1 ? i1 : i0;
+    const key = `${a}_${b}`;
+    const existing = edgeMid.get(key);
+    if (existing !== undefined) return existing;
+
+    const newIdx = positions.length / 3;
+    positions.push(
+      0.5 * (positions[a * 3] + positions[b * 3]),
+      0.5 * (positions[a * 3 + 1] + positions[b * 3 + 1]),
+      0.5 * (positions[a * 3 + 2] + positions[b * 3 + 2]),
+    );
+    if (uv0Attr) {
+      uv0s.push(
+        0.5 * (uv0s[a * 2] + uv0s[b * 2]),
+        0.5 * (uv0s[a * 2 + 1] + uv0s[b * 2 + 1]),
+      );
+    }
+    if (uv1Attr) {
+      uv1s.push(
+        0.5 * (uv1s[a * 2] + uv1s[b * 2]),
+        0.5 * (uv1s[a * 2 + 1] + uv1s[b * 2 + 1]),
+      );
+    }
+    edgeMid.set(key, newIdx);
+    return newIdx;
+  };
+
+  // Pass A: mark edges of triangles whose centroid lies inside `bounds` (strictly Right 1 foot)
+  for (let t = 0; t < srcIndices.length; t += 3) {
+    const i0 = srcIndices[t];
+    const i1 = srcIndices[t + 1];
+    const i2 = srcIndices[t + 2];
+    const cx = ox + (positions[i0 * 3] + positions[i1 * 3] + positions[i2 * 3]) / 3;
+    const cz = oz + (positions[i0 * 3 + 2] + positions[i1 * 3 + 2] + positions[i2 * 3 + 2]) / 3;
+    if (cx >= bounds.minX && cx <= bounds.maxX && cz >= bounds.minZ && cz <= bounds.maxZ) {
+      getOrCreateMid(i0, i1);
+      getOrCreateMid(i1, i2);
+      getOrCreateMid(i2, i0);
+    }
+  }
+
+  const lookupMid = (i0: number, i1: number): number | undefined => {
+    const a = i0 < i1 ? i0 : i1;
+    const b = i0 < i1 ? i1 : i0;
+    return edgeMid.get(`${a}_${b}`);
+  };
+
+  // Pass B: emit conformal 1:4 (RED), 1:3 / 1:2 (GREEN), or untouched triangles
+  const outIndices: number[] = [];
+  for (let t = 0; t < srcIndices.length; t += 3) {
+    const a = srcIndices[t];
+    const b = srcIndices[t + 1];
+    const c = srcIndices[t + 2];
+    const mab = lookupMid(a, b);
+    const mbc = lookupMid(b, c);
+    const mca = lookupMid(c, a);
+    const count = (mab !== undefined ? 1 : 0) + (mbc !== undefined ? 1 : 0) + (mca !== undefined ? 1 : 0);
+
+    if (count === 0) {
+      outIndices.push(a, b, c);
+    } else if (count === 3) {
+      outIndices.push(
+        a, mab!, mca!,
+        mab!, b, mbc!,
+        mca!, mbc!, c,
+        mab!, mbc!, mca!,
+      );
+    } else if (count === 1) {
+      if (mab !== undefined) {
+        outIndices.push(a, mab, c, mab, b, c);
+      } else if (mbc !== undefined) {
+        outIndices.push(b, mbc, a, mbc, c, a);
+      } else {
+        outIndices.push(c, mca!, b, mca!, a, b);
+      }
+    } else {
+      // count === 2: rotate so the unsplit edge is (c, a) -> split edges are (a,b) and (b,c)
+      let r0 = a;
+      let r1 = b;
+      let r2 = c;
+      let m01 = mab;
+      let m12 = mbc;
+      if (mab === undefined) {
+        // unsplit is (a,b) -> rotate so c is r1: (b, c, a) -> splits (b,c) and (c,a)
+        r0 = b; r1 = c; r2 = a; m01 = mbc; m12 = mca;
+      } else if (mbc === undefined) {
+        // unsplit is (b,c) -> rotate so a is r1: (c, a, b) -> splits (c,a) and (a,b)
+        r0 = c; r1 = a; r2 = b; m01 = mca; m12 = mab;
+      }
+      outIndices.push(
+        r0, m01!, r2,
+        m01!, r1, m12!,
+        m01!, m12!, r2,
+      );
+    }
+  }
+
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  if (uv0Attr) out.setAttribute('uv', new THREE.Float32BufferAttribute(uv0s, 2));
+  if (uv1Attr) out.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1s, 2));
+  out.setIndex(outIndices);
+  out.computeVertexNormals();
+  return out;
+}
+
+/**
+ * Directly deforms `sand.glb`'s own Bay 1 vertices in-place (zero overlay patches) after
+ * applying a bounded two-pass conformal Red-Green local subdivision strictly at the foot
+ * of the first right plinth (`Plinth, right 1`), so `arch_sand` (`transparent: true,
+ * depthWrite: false`) stays a single continuous watertight surface with smooth ~0.11 m
+ * local resolution right at `(2.65, -74.80)` while keeping Left 1 (negative control),
+ * the feathered flagstone lip (`|wx| <= 2.12`), and Bays 2-8 (`wz < -76.4`) untouched.
  */
 export function buildDeformedBay1SandGeometry(
   sandBaseGeom: THREE.BufferGeometry,
   sandOffset: readonly [number, number, number],
   riseScale = 1.0,
 ): THREE.BufferGeometry {
-  const geom = sandBaseGeom.clone();
+  // Two bounded conformal passes strictly at Right 1's foot (zero blanket raise, zero T-junctions)
+  const pass1 = subdivideSandRegionConformal(sandBaseGeom, sandOffset, {
+    minX: 2.25,
+    maxX: 3.85,
+    minZ: -75.65,
+    maxZ: -74.40,
+  });
+  const geom = subdivideSandRegionConformal(pass1, sandOffset, {
+    minX: 2.40,
+    maxX: 3.18,
+    minZ: -75.20,
+    maxZ: -74.52,
+  });
+  pass1.dispose();
+
   const posAttr = geom.getAttribute('position') as THREE.BufferAttribute;
-  const [ox, oy, oz] = sandOffset;
+  const [ox, , oz] = sandOffset;
 
   // Asymmetric Bay 1 drift lobes in world XZ:
   // Primary lobe fills sand.glb's deep trough right at Right 1's front-aisle corner (2.65, -74.80);
-  // secondary lobes add subtle organic asymmetry without creating a uniform collar or pushing onto flagstones.
+  // tight corner fillet uses the locally subdivided foot vertices to remove the small V without
+  // creating a bulbous lump or faceted shelf. Left 1 lobes are unchanged (negative control).
   const lobes = [
     // Right 1 front-aisle corner trough fill (raises -3.46..-3.38 up to a natural soft drift)
     { cx: 2.74, cz: -74.76, rx: 0.62, rz: 0.56, rise: 0.165 },
+    // Right 1 tight corner-foot fillet (resolved by local Red-Green subdivision right at (2.65, -74.80))
+    { cx: 2.68, cz: -74.84, rx: 0.42, rz: 0.42, rise: 0.072 },
     // Right 1 front-outer gentle shoulder
-    { cx: 3.58, cz: -74.74, rx: 0.58, rz: 0.44, rise: 0.068 },
+    { cx: 3.48, cz: -74.76, rx: 0.62, rz: 0.44, rise: 0.072 },
     // Right 1 aisle-mid soft pocket
     { cx: 2.68, cz: -75.28, rx: 0.46, rz: 0.44, rise: 0.065 },
-    // Left 1 asymmetric front-aisle drift (gentler, offset vs Right 1)
+    // Left 1 asymmetric front-aisle drift (unchanged negative control vs R60B)
     { cx: -2.72, cz: -74.78, rx: 0.54, rz: 0.48, rise: 0.088 },
-    // Left 1 front-outer shoulder
+    // Left 1 front-outer shoulder (unchanged negative control vs R60B)
     { cx: -3.56, cz: -74.76, rx: 0.52, rz: 0.42, rise: 0.055 },
   ];
 
@@ -694,7 +853,7 @@ export function buildDeformedBay1SandGeometry(
     if (wz < -76.4 || wz > -73.6 || Math.abs(wx) < 1.95) continue;
 
     // Never lift the feathered inner flagstone lip (|wx| <= 2.12 or ly <= 0.008) so the alpha edge stays soft on flagstones,
-    // while allowing Right 1's deep corner trough vertex (2.583, ly=0.0383, -74.61) to receive the full smooth drift fill.
+    // while allowing Right 1's deep corner trough vertices around (2.58..2.75, -74.61..-74.95) to receive the full smooth drift fill.
     const lipGuard = smoothstep(0.008, 0.030, ly) * smoothstep(2.12, 2.42, Math.abs(wx));
     if (lipGuard <= 1e-4) continue;
 
@@ -706,7 +865,12 @@ export function buildDeformedBay1SandGeometry(
       const r2 = dx * dx + dz * dz;
       if (r2 < 1.0) {
         const w = (1 - r2) * (1 - r2);
-        addY = Math.max(addY, l.rise * riseScale * w);
+        // Additive only for the tight Right 1 corner fillet (k === 1) on top of primary trough fill
+        if (k === 1) {
+          addY += l.rise * riseScale * w;
+        } else {
+          addY = Math.max(addY, l.rise * riseScale * w);
+        }
       }
     }
 
