@@ -6,6 +6,7 @@ import { buildFullRouteScript, WalkSimulation } from './simulation';
 import {
   interactLive,
   liveNumbers,
+  stepLiveTicks,
   TREASURY_CHEST_INTERACT_POS,
 } from './live-step';
 import {
@@ -136,6 +137,81 @@ describe('Area 4a optional treasury chest live & scripted interaction (SP8, R3)'
     stepSessionFrame(sim, [], LIVE, SESSION, rig, makeSample({ rightPos: nearHand, squeeze: 0 }), 1);
     const f8 = stepSessionFrame(sim, [], LIVE, SESSION, rig, makeSample({ rightPos: nearHand, squeeze: 1 }), 1);
     expect(f8.actions.map((a) => a.action)).toEqual(['none']);
+  });
+
+  it('proves real nearby manual walking: out-of-reach, held use press, walk-away/return while open, take, and walk-away/return empty', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    // Start inside Area 4a near the doorway, out of reach of the hero chest (> 4.5 m away)
+    placeAtChest(sim, 6.2, -40.162);
+    sim.state.walker.yaw = -Math.PI / 2; // facing +x toward hero chest at x=10.85
+    pickUpTool(sim.state.tools, 'prybar', 'main');
+    holsterTool(sim.state.tools, 'prybar');
+
+    // 1. Out of reach -> manual press does nothing
+    expect(Math.hypot(sim.state.walker.x - TREASURY_CHEST_INTERACT_POS[0], sim.state.walker.z - TREASURY_CHEST_INTERACT_POS[2])).toBeGreaterThan(2.5);
+    expect(interactLive(sim, LIVE).action).toBe('none');
+    expect(sim.state.mechanisms.treasuryChestOpened).toBe(false);
+
+    // 2. Walk manually forward (+x) using stepLiveTicks until within desktop reach (<= 1.8 m)
+    for (let t = 0; t < 300; t++) {
+      stepLiveTicks(sim, [], LIVE, { forward: 1, right: 0, turn: 0, run: false }, 1);
+      if (Math.hypot(sim.state.walker.x - TREASURY_CHEST_INTERACT_POS[0], sim.state.walker.z - TREASURY_CHEST_INTERACT_POS[2]) <= 1.2) {
+        break;
+      }
+    }
+    const arrivedX = sim.state.walker.x;
+    expect(arrivedX).toBeGreaterThan(9.5);
+
+    // 3. Held use press (session trigger/use held across 6 frames): fires pry ONCE, never takes during hold
+    const rig = newSessionRigState();
+    const nearHand: [number, number, number] = [0, 0.87, -0.85];
+    const pryFrame = stepSessionFrame(sim, [], LIVE, SESSION, rig, makeSample({ rightPos: nearHand, trigger: 1 }), 1);
+    expect(pryFrame.actions.map((a) => a.action)).toEqual(['pry_treasury_chest']);
+    expect(sim.state.mechanisms.treasuryChestOpened).toBe(true);
+    expect(sim.state.mechanisms.treasuryJewelTaken).toBe(false);
+    for (let h = 0; h < 5; h++) {
+      const held = stepSessionFrame(sim, [], LIVE, SESSION, rig, makeSample({ rightPos: nearHand, trigger: 1 }), 1);
+      expect(held.actions).toEqual([]);
+      expect(sim.state.mechanisms.treasuryJewelTaken).toBe(false);
+    }
+    // Release use
+    stepSessionFrame(sim, [], LIVE, SESSION, rig, makeSample({ rightPos: nearHand, trigger: 0 }), 1);
+
+    // 4. Walk manually away (-x back toward doorway) leaving jewel behind -> out of reach blocks take
+    for (let t = 0; t < 180; t++) {
+      stepLiveTicks(sim, [], LIVE, { forward: -1, right: 0, turn: 0, run: false }, 1);
+    }
+    expect(sim.state.walker.x).toBeLessThan(7.5);
+    expect(interactLive(sim, LIVE).action).toBe('none');
+    expect(sim.state.mechanisms.treasuryChestOpened).toBe(true);
+    expect(sim.state.mechanisms.treasuryJewelTaken).toBe(false);
+
+    // 5. Walk manually back into nearby reach -> chest is still open & jewel still present; deliberate press takes it
+    for (let t = 0; t < 240; t++) {
+      stepLiveTicks(sim, [], LIVE, { forward: 1, right: 0, turn: 0, run: false }, 1);
+      if (Math.hypot(sim.state.walker.x - TREASURY_CHEST_INTERACT_POS[0], sim.state.walker.z - TREASURY_CHEST_INTERACT_POS[2]) <= 1.2) {
+        break;
+      }
+    }
+    expect(sim.state.mechanisms.treasuryChestOpened).toBe(true);
+    expect(sim.state.mechanisms.treasuryJewelTaken).toBe(false);
+    expect(interactLive(sim, LIVE).action).toBe('take_treasury_jewel');
+    expect(sim.state.mechanisms.treasuryJewelTaken).toBe(true);
+
+    // 6. Walk manually away and return -> returned-empty state persists cleanly, repeated press is no-op
+    for (let t = 0; t < 180; t++) {
+      stepLiveTicks(sim, [], LIVE, { forward: -1, right: 0, turn: 0, run: false }, 1);
+    }
+    expect(sim.state.walker.x).toBeLessThan(7.5);
+    for (let t = 0; t < 240; t++) {
+      stepLiveTicks(sim, [], LIVE, { forward: 1, right: 0, turn: 0, run: false }, 1);
+      if (Math.hypot(sim.state.walker.x - TREASURY_CHEST_INTERACT_POS[0], sim.state.walker.z - TREASURY_CHEST_INTERACT_POS[2]) <= 1.2) {
+        break;
+      }
+    }
+    expect(sim.state.mechanisms.treasuryChestOpened).toBe(true);
+    expect(sim.state.mechanisms.treasuryJewelTaken).toBe(true);
+    expect(interactLive(sim, LIVE).action).toBe('none');
   });
 
   it('supports optional bypass (skipping treasury) and leaving the jewel behind without blocking completion', () => {
