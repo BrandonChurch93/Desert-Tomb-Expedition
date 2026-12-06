@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { PILLARS_TREASURY_BASE_URL, type BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
+import { isPartStandIn } from '../../parts/register';
 import type { TreasuryTier } from './spec';
 import type { TreasuryTextureAtlas } from './textures';
 
@@ -45,6 +46,27 @@ function triangleCount(g: THREE.BufferGeometry): number {
   return pos ? pos.count / 3 : 0;
 }
 
+/** Fixed world-up dust: a less mirror-like gold on shoulders and upturned pleats.
+ * The existing hammered maps remain shared. No extra light, texture, batch or time input. */
+function dustFallenGold(m: THREE.MeshStandardMaterial): void {
+  m.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vGoldDust;')
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        float upGold = normalize(mat3(modelMatrix) * objectNormal).y;
+        float brokenGold = 0.87 + 0.13 * sin(position.y*26.0 + position.z*19.0) * sin(position.x*31.0 - position.z*13.0);
+        vGoldDust = smoothstep(-0.20, 0.80, upGold) * brokenGold;`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vGoldDust;')
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = min(1.0, max(0.285, roughnessFactor) + 0.25 * vGoldDust);
+        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(0.29,0.225,0.135),0.23 * vGoldDust);`)
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - 0.30 * vGoldDust;');
+  };
+  m.customProgramCacheKey = () => 'treasury-fallen-gold-dust-v1';
+  m.needsUpdate = true;
+}
+
 /**
  * Loads the fallen-figure GLB exactly once via `io.loadGlb` (`treasury_fallen_figure_rough.glb`
  * for `tier === 'rough'` so the loaded Area 4a room stays within `TREASURY_BUDGET.unitMaxTriangles`,
@@ -58,42 +80,38 @@ export async function attachTreasuryFallenFigure(
   atlas: TreasuryTextureAtlas,
   io: BlenderAssetIo | null,
   tier: TreasuryTier = 'film',
+  stillWanted: () => boolean = () => true,
 ): Promise<LoadedTreasuryFallenFigure | null> {
   if (!io) return null;
 
   const preferredUrl = tier === 'rough' ? TREASURY_FALLEN_FIGURE_ROUGH_URL : TREASURY_FALLEN_FIGURE_URL;
-  let loadedUrl = preferredUrl;
+  // A missing rough model keeps the inexpensive stand-in, never the film mesh.
   let root: THREE.Object3D;
   try {
     root = await io.loadGlb(preferredUrl);
   } catch (err) {
-    if (tier === 'rough') {
-      try {
-        loadedUrl = TREASURY_FALLEN_FIGURE_URL;
-        root = await io.loadGlb(TREASURY_FALLEN_FIGURE_URL);
-      } catch (fallbackErr) {
-        console.warn(`[treasury] Fallen figure asset not loaded; stand-in stays visible. ${String(fallbackErr)}`);
-        return null;
-      }
-    } else {
-      console.warn(`[treasury] Fallen figure asset not loaded; stand-in stays visible. ${String(err)}`);
-      return null;
-    }
+    console.warn(`[treasury] Fallen figure asset not loaded; stand-in stays visible. ${String(err)}`);
+    return null;
   }
 
   let hasVertexColors = false;
   let triangles = 0;
   let drawCalls = 0;
-  const geometries: THREE.BufferGeometry[] = [];
+  const geometries = new Set<THREE.BufferGeometry>();
+  const importedMaterials = new Set<THREE.Material>();
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
     if (mesh.geometry.getAttribute('color')) hasVertexColors = true;
     triangles += triangleCount(mesh.geometry);
     drawCalls += 1;
-    geometries.push(mesh.geometry);
+    geometries.add(mesh.geometry);
+    for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) importedMaterials.add(mat);
   });
 
+  // Both source GLBs are untextured; their imported material is not used by the local finish.
+  for (const mat of importedMaterials) mat.dispose();
+  if (!stillWanted()) { for (const g of geometries) g.dispose(); return null; }
   if (drawCalls === 0) {
     console.warn(`[treasury] ${TREASURY_FALLEN_FIGURE_URL} holds no mesh; stand-in stays visible.`);
     return null;
@@ -106,11 +124,13 @@ export async function attachTreasuryFallenFigure(
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
     bumpScale: 0.024,
-    color: new THREE.Color('#f2ff9e'),
-    roughness: 0.48,
-    metalness: 0.56,
+    color: new THREE.Color('#dedcb5'),
+    roughness: 0.65,
+    metalness: 0.62,
     vertexColors: hasVertexColors,
   });
+
+  dustFallenGold(material);
 
   root.name = `blender_asset_${TREASURY_FALLEN_FIGURE_ID}`;
   root.position.set(...TREASURY_FALLEN_FIGURE_POSE.footPivot);
@@ -125,8 +145,8 @@ export async function attachTreasuryFallenFigure(
       kind: 'blender-asset',
       blenderAsset: TREASURY_FALLEN_FIGURE_ID,
       partId: TREASURY_FALLEN_FIGURE_PART_ID,
-      standin: false,
-      isStandIn: false,
+      standin: isPartStandIn(TREASURY_FALLEN_FIGURE_PART_ID),
+      isStandIn: isPartStandIn(TREASURY_FALLEN_FIGURE_PART_ID),
     };
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
@@ -138,7 +158,7 @@ export async function attachTreasuryFallenFigure(
   // Replace ONLY the original treasury-figure stand-in after clean load.
   const hidden: THREE.Object3D[] = [];
   group.traverse((o) => {
-    if (o.name === TREASURY_FALLEN_FIGURE_REPLACES) {
+    if (o.name === TREASURY_FALLEN_FIGURE_REPLACES && o.visible) {
       o.visible = false;
       o.userData = { ...o.userData, replacedByBlenderAsset: TREASURY_FALLEN_FIGURE_ID };
       hidden.push(o);
@@ -152,13 +172,19 @@ export async function attachTreasuryFallenFigure(
     if (disposed) return;
     disposed = true;
     if (root.parent === group) group.remove(root);
+    for (const o of hidden) {
+      if (o.userData.replacedByBlenderAsset === TREASURY_FALLEN_FIGURE_ID) {
+        delete o.userData.replacedByBlenderAsset;
+        o.visible = true;
+      }
+    }
     for (const g of geometries) g.dispose();
     material.dispose();
   };
 
   return {
     id: TREASURY_FALLEN_FIGURE_ID,
-    url: loadedUrl,
+    url: preferredUrl,
     object: root,
     material,
     triangles,

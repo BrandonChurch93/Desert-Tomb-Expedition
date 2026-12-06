@@ -8,6 +8,7 @@ import {
   TREASURY_FALLEN_FIGURE_URL,
   attachTreasuryFallenFigure,
 } from './fallenFigureAsset';
+import { isPartStandIn } from '../../parts/register';
 import { buildTreasuryUnit } from './index';
 import type { BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
 
@@ -52,12 +53,6 @@ function makeTrackingIo(opts: { failFigure?: boolean; failRough?: boolean; empty
       g.add(m);
       return g;
     },
-    async loadJson() {
-      return {
-        bounds_world_m: { min: [5, -3.5, -43], max: [12, 0.5, -36] },
-        objects: [{ name: 'shell_mesh', verts: 24, tris: 12 }],
-      };
-    },
     async loadTexture() {
       return new THREE.Texture();
     },
@@ -82,9 +77,10 @@ describe('treasury fallen figure drop-in', () => {
     expect(loaded!.materials).toBe(1);
     expect(loaded!.triangles).toBeGreaterThan(0);
     expect(loaded!.material.emissive.getHex()).toBe(0);
+    expect(loaded!.material.customProgramCacheKey()).toBe('treasury-fallen-gold-dust-v1');
     expect(loaded!.material.vertexColors).toBe(true);
-    expect(loaded!.object.userData.standin).toBe(false);
-    expect(loaded!.object.userData.isStandIn).toBe(false);
+    expect(loaded!.object.userData.standin).toBe(isPartStandIn(TREASURY_FALLEN_FIGURE_PART_ID));
+    expect(loaded!.object.userData.isStandIn).toBe(isPartStandIn(TREASURY_FALLEN_FIGURE_PART_ID));
     expect(loaded!.object.userData.partId).toBe(TREASURY_FALLEN_FIGURE_PART_ID);
 
     // Only treasury_toppled_statue was hidden by the fallen-figure loader
@@ -147,13 +143,13 @@ describe('treasury fallen figure drop-in', () => {
     warn.mockRestore();
   });
 
-  it('disposes immediately if unit is disposed before async GLB load settles', async () => {
+  it('releases the attached geometry exactly once even when its handle is disposed twice', async () => {
     let resolveGlb!: (o: THREE.Object3D) => void;
     const { root, geom } = makeFakeFigureRoot();
     const geomDispose = vi.spyOn(geom, 'dispose');
     const io: BlenderAssetIo = {
       loadGlb: () => new Promise<THREE.Object3D>((res) => { resolveGlb = res; }),
-      loadJson: async () => ({}),
+      loadTexture: async () => new THREE.Texture(),
     };
     const group = new THREE.Group();
     const pending = attachTreasuryFallenFigure(group, {
@@ -165,6 +161,46 @@ describe('treasury fallen figure drop-in', () => {
     loaded!.dispose();
     loaded!.dispose();
     expect(geomDispose).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not attach a stale high-detail result after a tier switch, or a late result after disposal', async () => {
+    const track = makeTrackingIo(), requests: ((root: THREE.Object3D) => void)[] = [];
+    const io: BlenderAssetIo = { ...track.io,
+      loadGlb: url => url.includes('fallen_figure') ? new Promise(resolve => requests.push(resolve)) : track.io.loadGlb(url) };
+    const t = buildTreasuryUnit({seed: 404, tier:'rough', figureTier:'film', blenderAssets:io});
+    const control = t.group.getObjectByName(TREASURY_FALLEN_FIGURE_REPLACES)!;
+    const originalReady = t.blenderReady, roughReady = t.setFigureTier('rough');
+    const stale = makeFakeFigureRoot(), active = makeFakeFigureRoot();
+    const staleDispose = vi.spyOn(stale.geom,'dispose');
+    requests[1](active.root); expect(await roughReady).toBe(true);
+    requests[0](stale.root); await originalReady;
+    expect(t.getFallenFigureAsset()?.object).toBe(active.root);
+    expect(control.visible).toBe(false); expect(stale.root.parent).toBeNull();
+    expect(staleDispose).toHaveBeenCalledTimes(1);
+    const geometries = vi.spyOn(active.geom,'dispose');
+    const lateReady = t.setFigureTier('preview');
+    const sameDetail = t.setFigureTier('film');
+    expect(requests).toHaveLength(3); expect(control.visible).toBe(true);
+    expect(geometries).toHaveBeenCalledTimes(1);
+    t.dispose(); t.dispose();
+    const late = makeFakeFigureRoot(), lateDispose = vi.spyOn(late.geom,'dispose');
+    requests[2](late.root); expect(await lateReady).toBe(false); expect(await sameDetail).toBe(false);
+    expect(late.root.parent).toBeNull(); expect(lateDispose).toHaveBeenCalledTimes(1);
+    expect(t.getFallenFigureAsset()).toBeNull(); expect(t.getBlenderAsset()).toBeNull();
+    expect(t.group.getObjectByName('blender_asset_treasury')).toBeUndefined();
+  });
+
+  it('can show the separate figure when the room shell fails without hiding fallback walls or the working chest', async () => {
+    const track = makeTrackingIo(), io = {...track.io, loadGlb:(u:string) =>
+      u.endsWith('/treasury.glb') ? Promise.reject(new Error('missing shell')) : track.io.loadGlb(u)};
+    const t=buildTreasuryUnit({seed:404,blenderAssets:io});
+    expect(await t.blenderReady).toBe(false);
+    expect(t.group.getObjectByName('treasury_walls_limestone')!.visible).toBe(true);
+    expect(t.getFallenFigureAsset()?.hidden).toHaveLength(1);
+    t.setChestOpen(1); t.setJewelTaken(false);
+    expect(t.group.getObjectByName('treasury_hero_chest_lid_pivot')!.rotation.z).toBeLessThan(0);
+    expect(t.group.getObjectByName('treasury_gold_scorpion_jewel')!.visible).toBe(true);
+    t.dispose();
   });
 
   it('loads the rough-only GLB on tier rough while keeping film on the full-detail GLB, with safe fallback', async () => {
@@ -182,9 +218,9 @@ describe('treasury fallen figure drop-in', () => {
     expect(await fallbackUnit.blenderReady).toBe(true);
     expect(fallbackTrack.glbCalls.filter((u) => u.includes('fallen_figure'))).toEqual([
       TREASURY_FALLEN_FIGURE_ROUGH_URL,
-      TREASURY_FALLEN_FIGURE_URL,
     ]);
-    expect(fallbackUnit.getFallenFigureAsset()?.url).toBe(TREASURY_FALLEN_FIGURE_URL);
+    expect(fallbackUnit.getFallenFigureAsset()).toBeNull();
+    expect(fallbackUnit.group.getObjectByName(TREASURY_FALLEN_FIGURE_REPLACES)?.visible).toBe(true);
     fallbackUnit.dispose();
 
     const filmTrack = makeTrackingIo();

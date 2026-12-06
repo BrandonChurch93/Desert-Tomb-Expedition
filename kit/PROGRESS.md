@@ -987,7 +987,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; 10 MiB free. Preserve originals, notes and stock Blender archive. No large local builds or King 7 bake.
+- The lead's disk: 20 GB; 62 MiB free. Preserve originals, notes and stock Blender archive. No large local builds or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -2877,6 +2877,9 @@ none
   - 2:01 AM MT: Installed loaded-room close changed 4,932 pixels with the doors shut; the reverse view matched the original and the reclosed image repeated exactly. Fitted view: 31 draws against 29. No mirror or global light change.
   - 2:01 AM MT: Compared the gallery floor walk, both bronze sun trials, leaning treasury figure, thin jar linen, moving hand, key-room doorway and unchanged canyon cameras. Three camp rock obstructions are in the real walking views.
   - 2:01 AM MT: The gallery sand meets the bases less abruptly, but their corners and warm faces still differ from the reference. King 1’s brightest lip band remains on the lower lip. No unit judged.
+  - 2:07 AM MT: After tick: final escape dust comparisons and three moving-torch controls returned. Their pictures are queued for the next update. The lighting builder has the regular gallery ceiling and dust follow-up.
+  - 2:07 AM MT: Relocated three installed test packages with original paths preserved and byte-checked. Browser tooling and typecheck passed before releasing verified duplicates. Disk gained 54,816,768 bytes; no project assets moved.
+  - 2:07 AM MT: Status 160: all 256 attachments acknowledged. Compared decoded delivery copies before releasing scratch; summed free-space change 335,499,264 bytes. Confirmed all 565 original records remain. No publication.
 
 ## From planning (Dec 1, 2026)
 

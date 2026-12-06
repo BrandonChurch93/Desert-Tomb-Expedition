@@ -380,7 +380,7 @@ export class Engine {
       this.sampler.exposure = this.place.exposure;
     } else {
       this.scene.background = new THREE.Color(0xdca56c);
-      this.blockout = new BlockoutScene(this.seed);
+      this.blockout = new BlockoutScene(this.seed, this.tier);
       this.scene.add(this.blockout.root);
       // Rooms that cannot be seen from where the eye stands are left out of the drawing (lights stay).
       // Track nested renders (e.g. a CubeCamera capture fired mid-frame) so the outer camera's culling is restored
@@ -469,6 +469,7 @@ export class Engine {
       this.place.setTier(t, this.renderer);
     } else {
       this.renderer.shadowMap.enabled = false;
+      void this.blockout?.treasuryUnit?.setFigureTier(t);
     }
     return t;
   }
