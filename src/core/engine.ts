@@ -318,6 +318,8 @@ export class Engine {
   private customCamera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg?: number } | null = null;
   private carriedTorchLight: THREE.PointLight | null = null;
   private carriedTorchActive = false;
+  /** The torch's own flame light as the torch was built (colour, range, decay): what it burns with in a holder. */
+  private torchFlameAsBuilt: { color: number; distance: number; decay: number } | null = null;
   private mountedToolsInHands = false;
   private clayMaterials: ClayMaterials | null = null;
   private clayDrawActive = false;
@@ -1206,6 +1208,10 @@ export class Engine {
     const tools = this.walkSim?.state.tools;
     const torchInWorldHolder = tools?.inventory.torch.location === 'door_seal_holder' ||
       (tools?.inventory.torch.location === 'rides_at' && tools.torchHolderId !== null);
+    // Read once, before anything below has written to the light: the flame light as the torch was built.
+    if (handsLight && !this.torchFlameAsBuilt) {
+      this.torchFlameAsBuilt = { color: handsLight.color.getHex(), distance: handsLight.distance, decay: handsLight.decay };
+    }
 
     if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
       // Single-source mutual exclusion: hands flame light burns at config/look.json strength; stand-in is OFF.
@@ -1241,6 +1247,18 @@ export class Engine {
         handsLight.visible = false;
       }
       setCarriedFlameBurning(false);
+    }
+
+    // The torch in a holder owns its flame light: it burns there, as built, while the torch is lit. This is resolved
+    // from who holds the torch now, never from what an earlier drawing left on the light (a carried walk or a still
+    // had hidden it; a hands inspection had left its carried colour, range and decay on it). Its strength is the
+    // torch's own flicker, set where the tools are synced. A mounted carry keeps the light, as above.
+    const mountedCarry = this.carriedTorchActive && this.mountedToolsInHands;
+    if (handsLight && tools && torchInWorldHolder && !mountedCarry && this.torchFlameAsBuilt) {
+      handsLight.color.setHex(this.torchFlameAsBuilt.color);
+      handsLight.distance = this.torchFlameAsBuilt.distance;
+      handsLight.decay = this.torchFlameAsBuilt.decay;
+      handsLight.visible = tools.inventory.torch.lit;
     }
 
     if (this.blockout && this.mountedToolsInHands) {
