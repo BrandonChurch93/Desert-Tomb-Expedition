@@ -1,0 +1,78 @@
+{
+  "branch": "agent/hands-r25-surface-contact-proofs",
+  "r22_commit": "827b62da15b705a7ea6b5e87d988c47b9cb93ede",
+  "r24_commit": "b1958254ba291ad36e629f730a2a67e6079342d1",
+  "r25_commit": "0d6edb52209c00282a5b2dadeb4b3e8d74f7107f",
+  "files": [
+    {
+      "path": "compare_r22/01_pickup_normal_view.png",
+      "bytes": 517479,
+      "sha256": "25d9c20869a89a93f082f025252d984e4a93d8c9bf3e9920fb0836860a5e61de"
+    },
+    {
+      "path": "compare_r22/02_sustained_carry_normal_view.png",
+      "bytes": 515224,
+      "sha256": "42ae069144434e16492cb8d64349be6e7dfee037240dce10bae393c5b1cc1539"
+    },
+    {
+      "path": "compare_r22/03_turn_normal_view.png",
+      "bytes": 650926,
+      "sha256": "ed3f3bd63849b806e6ce25a27db260c8bed15d8f9650d65dbf2364098ac93c63"
+    },
+    {
+      "path": "compare_r22/surface_contact.json",
+      "bytes": 7996,
+      "sha256": "ae0d5c10fdb538012a5cf66815f9f242fc337cf61a51f71e3321a22e8289a280"
+    },
+    {
+      "path": "compare_r24/01_pickup_normal_view.png",
+      "bytes": 518853,
+      "sha256": "824ccf4c1d6ac025fc4456ef53e6b02cbb0b18f1e1d3c414d98e22f9645a9391"
+    },
+    {
+      "path": "compare_r24/02_sustained_carry_normal_view.png",
+      "bytes": 523868,
+      "sha256": "6046ff5ac552f3fac1060c5084193f7dc8d2274bf14d173eab7ccc95e8d323c6"
+    },
+    {
+      "path": "compare_r24/03_turn_normal_view.png",
+      "bytes": 699744,
+      "sha256": "6d0e2a39a7626aa133c0cba9df42ba97daf3ef036c5700dd7cae0f148971443f"
+    },
+    {
+      "path": "compare_r24/surface_contact.json",
+      "bytes": 8365,
+      "sha256": "bdca8ea7ba97821760ba035a7de94ef03e9c3fb2981200fff592f00b4c452320"
+    },
+    {
+      "path": "compare_r25_single_fix/01_pickup_normal_view.png",
+      "bytes": 521301,
+      "sha256": "9756d6c71f5d1badb44870beb2545ea781091bd2d7b2f6224bcc11a9f66bcbd6"
+    },
+    {
+      "path": "compare_r25_single_fix/02_sustained_carry_normal_view.png",
+      "bytes": 523972,
+      "sha256": "f90003d226f740bf9ad89b80fadf324d45ada35f1899bcc4aefb2af38b7d5ccb"
+    },
+    {
+      "path": "compare_r25_single_fix/03_turn_normal_view.png",
+      "bytes": 699820,
+      "sha256": "9fa4ac7509b27be5832d3c7599614cc127d43d0fd44678706a83095d61f4f4fc"
+    },
+    {
+      "path": "compare_r25_single_fix/surface_contact.json",
+      "bytes": 7775,
+      "sha256": "6fb7152caad9821872f09aa6e955c788c86e23552f10002322bc07cc45a92cd2"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3036,
+      "sha256": "3b655da26ffa0350e89a006c8f53b8b8a72f99cb7ecbe904feb39f3ac2188a4f"
+    },
+    {
+      "path": "surface-contact-probe.mjs",
+      "bytes": 13604,
+      "sha256": "5def5aa69616849152205ad94f76515a596121a7dce88239013deb5482ef9a93"
+    }
+  ]
+}

@@ -1,0 +1,405 @@
+{
+  "errors": [],
+  "pickup": {
+    "ready": true,
+    "walker": {
+      "x": 24.178,
+      "z": 53.959,
+      "yaw": -0.0822
+    },
+    "torchVisible": true,
+    "prybarParent": "explorer_tool_mount_right",
+    "prybarLocalPos": [
+      -0.018,
+      0.025,
+      0
+    ],
+    "prybarLocalRot": [
+      -0.2252,
+      -0.3595,
+      -0.0163
+    ],
+    "cordSurface": {
+      "sampledVerts": 2289,
+      "yRangeMm": [
+        -94,
+        74.2
+      ],
+      "radiusRangeMm": [
+        11,
+        14.22
+      ]
+    },
+    "skinnedMeshes": [
+      {
+        "name": "explorer_hand_skin_right",
+        "vertCount": 7834,
+        "boneCount": 17
+      }
+    ],
+    "regions": {
+      "index": {
+        "vertCount": 1256,
+        "minClearanceMm": -8.84,
+        "maxPenetrationMm": 8.84,
+        "intersectVerts": 123,
+        "within2mmVerts": 129,
+        "closestPtPryMm": [
+          -5.2,
+          -16.9,
+          0.4
+        ],
+        "deepestPtPryMm": [
+          -5.2,
+          -16.9,
+          0.4
+        ]
+      },
+      "palm": {
+        "vertCount": 985,
+        "minClearanceMm": 13.88,
+        "maxPenetrationMm": 0,
+        "intersectVerts": 0,
+        "within2mmVerts": 0,
+        "closestPtPryMm": [
+          23.8,
+          11,
+          -14.2
+        ],
+        "deepestPtPryMm": null
+      },
+      "middle": {
+        "vertCount": 1249,
+        "minClearanceMm": -8.86,
+        "maxPenetrationMm": 8.86,
+        "intersectVerts": 87,
+        "within2mmVerts": 75,
+        "closestPtPryMm": [
+          -5,
+          -33.6,
+          1.7
+        ],
+        "deepestPtPryMm": [
+          -5,
+          -33.6,
+          1.7
+        ]
+      },
+      "ring": {
+        "vertCount": 1242,
+        "minClearanceMm": -12.02,
+        "maxPenetrationMm": 12.02,
+        "intersectVerts": 245,
+        "within2mmVerts": 174,
+        "closestPtPryMm": [
+          -1.8,
+          -48.2,
+          -0.9
+        ],
+        "deepestPtPryMm": [
+          -1.8,
+          -48.2,
+          -0.9
+        ]
+      },
+      "pinky": {
+        "vertCount": 1209,
+        "minClearanceMm": -12.4,
+        "maxPenetrationMm": 12.4,
+        "intersectVerts": 289,
+        "within2mmVerts": 56,
+        "closestPtPryMm": [
+          -0.5,
+          -51.9,
+          -1.6
+        ],
+        "deepestPtPryMm": [
+          -0.5,
+          -51.9,
+          -1.6
+        ]
+      },
+      "thumb": {
+        "vertCount": 872,
+        "minClearanceMm": 11.42,
+        "maxPenetrationMm": 0,
+        "intersectVerts": 0,
+        "within2mmVerts": 0,
+        "closestPtPryMm": [
+          11.3,
+          12.3,
+          -22.7
+        ],
+        "deepestPtPryMm": null
+      }
+    }
+  },
+  "carry": {
+    "ready": true,
+    "walker": {
+      "x": 23.796,
+      "z": 53.048,
+      "yaw": 0.232
+    },
+    "torchVisible": true,
+    "prybarParent": "explorer_tool_mount_right",
+    "prybarLocalPos": [
+      -0.018,
+      0.025,
+      0
+    ],
+    "prybarLocalRot": [
+      -0.2252,
+      -0.3595,
+      -0.0163
+    ],
+    "cordSurface": {
+      "sampledVerts": 2289,
+      "yRangeMm": [
+        -94,
+        74.2
+      ],
+      "radiusRangeMm": [
+        11,
+        14.22
+      ]
+    },
+    "skinnedMeshes": [
+      {
+        "name": "explorer_hand_skin_right",
+        "vertCount": 7834,
+        "boneCount": 17
+      }
+    ],
+    "regions": {
+      "index": {
+        "vertCount": 1256,
+        "minClearanceMm": -8.84,
+        "maxPenetrationMm": 8.84,
+        "intersectVerts": 123,
+        "within2mmVerts": 129,
+        "closestPtPryMm": [
+          -5.2,
+          -16.9,
+          0.4
+        ],
+        "deepestPtPryMm": [
+          -5.2,
+          -16.9,
+          0.4
+        ]
+      },
+      "palm": {
+        "vertCount": 985,
+        "minClearanceMm": 13.88,
+        "maxPenetrationMm": 0,
+        "intersectVerts": 0,
+        "within2mmVerts": 0,
+        "closestPtPryMm": [
+          23.8,
+          11,
+          -14.2
+        ],
+        "deepestPtPryMm": null
+      },
+      "middle": {
+        "vertCount": 1249,
+        "minClearanceMm": -8.86,
+        "maxPenetrationMm": 8.86,
+        "intersectVerts": 87,
+        "within2mmVerts": 75,
+        "closestPtPryMm": [
+          -5,
+          -33.6,
+          1.7
+        ],
+        "deepestPtPryMm": [
+          -5,
+          -33.6,
+          1.7
+        ]
+      },
+      "ring": {
+        "vertCount": 1242,
+        "minClearanceMm": -12.02,
+        "maxPenetrationMm": 12.02,
+        "intersectVerts": 245,
+        "within2mmVerts": 174,
+        "closestPtPryMm": [
+          -1.8,
+          -48.2,
+          -0.9
+        ],
+        "deepestPtPryMm": [
+          -1.8,
+          -48.2,
+          -0.9
+        ]
+      },
+      "pinky": {
+        "vertCount": 1209,
+        "minClearanceMm": -12.4,
+        "maxPenetrationMm": 12.4,
+        "intersectVerts": 289,
+        "within2mmVerts": 56,
+        "closestPtPryMm": [
+          -0.5,
+          -51.9,
+          -1.6
+        ],
+        "deepestPtPryMm": [
+          -0.5,
+          -51.9,
+          -1.6
+        ]
+      },
+      "thumb": {
+        "vertCount": 872,
+        "minClearanceMm": 11.42,
+        "maxPenetrationMm": 0,
+        "intersectVerts": 0,
+        "within2mmVerts": 0,
+        "closestPtPryMm": [
+          11.3,
+          12.3,
+          -22.7
+        ],
+        "deepestPtPryMm": null
+      }
+    }
+  },
+  "turn": {
+    "ready": true,
+    "walker": {
+      "x": 23.702,
+      "z": 53.035,
+      "yaw": 0.8603
+    },
+    "torchVisible": true,
+    "prybarParent": "explorer_tool_mount_right",
+    "prybarLocalPos": [
+      -0.018,
+      0.025,
+      0
+    ],
+    "prybarLocalRot": [
+      -0.2252,
+      -0.3595,
+      -0.0163
+    ],
+    "cordSurface": {
+      "sampledVerts": 2289,
+      "yRangeMm": [
+        -94,
+        74.2
+      ],
+      "radiusRangeMm": [
+        11,
+        14.22
+      ]
+    },
+    "skinnedMeshes": [
+      {
+        "name": "explorer_hand_skin_right",
+        "vertCount": 7834,
+        "boneCount": 17
+      }
+    ],
+    "regions": {
+      "index": {
+        "vertCount": 1256,
+        "minClearanceMm": -8.84,
+        "maxPenetrationMm": 8.84,
+        "intersectVerts": 123,
+        "within2mmVerts": 129,
+        "closestPtPryMm": [
+          -5.2,
+          -16.9,
+          0.4
+        ],
+        "deepestPtPryMm": [
+          -5.2,
+          -16.9,
+          0.4
+        ]
+      },
+      "palm": {
+        "vertCount": 985,
+        "minClearanceMm": 13.88,
+        "maxPenetrationMm": 0,
+        "intersectVerts": 0,
+        "within2mmVerts": 0,
+        "closestPtPryMm": [
+          23.8,
+          11,
+          -14.2
+        ],
+        "deepestPtPryMm": null
+      },
+      "middle": {
+        "vertCount": 1249,
+        "minClearanceMm": -8.86,
+        "maxPenetrationMm": 8.86,
+        "intersectVerts": 87,
+        "within2mmVerts": 75,
+        "closestPtPryMm": [
+          -5,
+          -33.6,
+          1.7
+        ],
+        "deepestPtPryMm": [
+          -5,
+          -33.6,
+          1.7
+        ]
+      },
+      "ring": {
+        "vertCount": 1242,
+        "minClearanceMm": -12.02,
+        "maxPenetrationMm": 12.02,
+        "intersectVerts": 245,
+        "within2mmVerts": 174,
+        "closestPtPryMm": [
+          -1.8,
+          -48.2,
+          -0.9
+        ],
+        "deepestPtPryMm": [
+          -1.8,
+          -48.2,
+          -0.9
+        ]
+      },
+      "pinky": {
+        "vertCount": 1209,
+        "minClearanceMm": -12.4,
+        "maxPenetrationMm": 12.4,
+        "intersectVerts": 289,
+        "within2mmVerts": 56,
+        "closestPtPryMm": [
+          -0.5,
+          -51.9,
+          -1.6
+        ],
+        "deepestPtPryMm": [
+          -0.5,
+          -51.9,
+          -1.6
+        ]
+      },
+      "thumb": {
+        "vertCount": 872,
+        "minClearanceMm": 11.42,
+        "maxPenetrationMm": 0,
+        "intersectVerts": 0,
+        "within2mmVerts": 0,
+        "closestPtPryMm": [
+          11.3,
+          12.3,
+          -22.7
+        ],
+        "deepestPtPryMm": null
+      }
+    }
+  }
+}
