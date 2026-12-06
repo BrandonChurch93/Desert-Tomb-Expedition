@@ -33,6 +33,7 @@ import {
   type Vec3,
 } from '../hands/tools';
 import { checkTransitionTools, type HandSlot } from './state-table';
+import { tryInteractGalleryLive } from './gallery-live-interactions';
 import type { WalkSimulation } from './simulation';
 
 /** The move and turn asked for in a tick. The keys, the mouse, the sticks and the head all fill this one shape. */
@@ -438,12 +439,20 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
       s.mechanisms.keyRoomTrapActive = false;
       s.mechanisms.keyRoomDoorsLockedOpen = true;
       s.stateId = 'keyroom_unlocked';
+      // SP16: pry bar comes free once the gears are jammed so the walker carries it in hand into Area 7
+      // (matches WalkSimulation.performAction('jam_gears') in src/walk/simulation.ts).
+      pickUpTool(s.tools, 'prybar', by ? by.hand : 'main');
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
       return {
         action: 'jam_gears',
         detail: 'Jammed bronze gears with pry bar — ceiling stopped and both door slabs reopening',
       };
     }
   }
+
+  // 7. Area 7 Gallery of Kings: wall sconces (lit torch in hand) and giant scorpion (held pry bar).
+  const galleryResult = tryInteractGalleryLive(sim, by);
+  if (galleryResult) return galleryResult;
 
   return { action: 'none', detail: 'Nothing within reach' };
 }
