@@ -65,6 +65,10 @@ export const GALLERY_POLISH = {
   /** Round 37A, change B: the vault's answer to one burning torch: its gain, and the rise from flame to vault (m). */
   ceilingLocalGain: 0.36,
   ceilingLocalRiseM: 4.0,
+  /** Round 37A, change B: the gold-leaf stars: the share of their even light kept, their glint's gain and sharpness. */
+  ceilingStarEvenKeep: 0.2,
+  ceilingStarGlint: 0.3,
+  ceilingStarGlintSharp: 18,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
   foreFillAt: [0, -0.2, -73.4] as readonly [number, number, number],
   foreFillStrength: 2.6,
@@ -814,6 +818,20 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
         gcNear += uUpTorch[ i ].z * pow( 1.0 + dot( gcd, gcd ) / ${(P.ceilingLocalRiseM * P.ceilingLocalRiseM).toFixed(3)}, -2.5 );
       }
       outgoingLight += diffuseColor.rgb * vec3( 0.9, 0.84, 0.76 ) * ( ${P.ceilingLocalGain.toFixed(3)} * gcNear );
+      // the stars are gold leaf, not gold paint: a leaf throws little light back evenly (it mirrors the dark hall) and
+      // glints where a burning torch, the leaf and the eye line up. Found by its colour in the vault's own picture
+      // (ground: red less blue -0.056; star: +0.54; a far star is a mix of the two, so the test starts low).
+      float gcStar = smoothstep( -0.045, 0.02, diffuseColor.r - diffuseColor.b );
+      vec3 gcEye = normalize( cameraPosition - vGalleryCeil );
+      float gcGlint = 0.0;
+      for ( int i = 0; i < 16; i ++ ) {
+        vec3 gcTo = vec3( uUpTorch[ i ].x, ${GALLERY_TORCHES[0].firePoint[1].toFixed(3)}, uUpTorch[ i ].y ) - vGalleryCeil;
+        float gcD2 = dot( gcTo, gcTo );
+        vec3 gcHalf = normalize( gcTo * inversesqrt( gcD2 ) + gcEye );
+        gcGlint += uUpTorch[ i ].z * pow( max( - gcHalf.y, 0.0 ), ${P.ceilingStarGlintSharp.toFixed(1)} ) * ( ${(P.ceilingLocalRiseM * P.ceilingLocalRiseM).toFixed(3)} / gcD2 );
+      }
+      outgoingLight = outgoingLight * mix( 1.0, ${P.ceilingStarEvenKeep.toFixed(3)}, gcStar )
+        + gcStar * diffuseColor.rgb * vec3( 1.0, 0.72, 0.42 ) * ( ${P.ceilingStarGlint.toFixed(3)} * gcGlint );
     }`,
     { uBounce: uniforms.uBounce, uUpTorch: uniforms.uPoolTorch },
     'uniform vec3 uUpTorch[ 16 ];',
