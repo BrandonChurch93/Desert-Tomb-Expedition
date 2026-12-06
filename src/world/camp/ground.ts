@@ -31,9 +31,9 @@ const BENT_TO = 8.4;
 
 // The apron's own measures.
 const X0 = -9.0;
-const X1 = 9.5;
+const X1 = 12.0;
 const Z0 = 20.5;
-const Z1 = 34.0;
+const Z1 = 37.0;
 const STEP = 0.25;
 /** Under the slabs' top by this much where it passes beneath them, so the slabs, not the apron, are walked on. */
 const UNDER = 0.03;
@@ -42,7 +42,7 @@ const RISE_REACH = 2.2; // m over which the bank climbs
 const MOUTH_FROM = 8.4; // past the bend: the bent slab's end
 const MOUTH_TO = 9.5; // past the bend: the camp's own sand begins about here (its edge was measured 9.3 to 9.7)
 const MOUTH_Y = -1.37; // under the camp's sand (its lowest point is -1.35), so that sand is what shows there
-const RUN_END = 10.6; // past the bend: the apron ends here, a metre in under the camp's sand
+const RUN_END = 13.5; // past the bend: the apron ends here, 4 m in under the camp's sand (a low ray slips 2.8 m under its edge)
 
 // Where the camp's sand lies in the camp's pictures: the terrain's own points map so, to 5 parts in a million.
 const sandUv = (x: number, z: number): [number, number] => [

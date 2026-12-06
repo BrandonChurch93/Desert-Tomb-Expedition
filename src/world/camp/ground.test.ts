@@ -63,7 +63,7 @@ describe('camp ground apron (trial)', () => {
     const s = Math.sin((35 * Math.PI) / 180);
     const c = Math.cos((35 * Math.PI) / 180);
     for (let side = -8; side <= 8; side += 0.5) {
-      for (let along = 9.5; along <= 10.6; along += 0.1) {
+      for (let along = 9.5; along <= 13.5; along += 0.1) {
         expect(campGroundHeight(along * s + side * c, 22 + along * c - side * s)).toBeLessThan(terrain.min);
       }
     }
@@ -82,7 +82,7 @@ describe('camp ground apron (trial)', () => {
     let missing = 0;
     for (let i = 0; i < pos.count; i++) {
       const p = campGroundPlace(pos.getX(i), pos.getZ(i));
-      if (p.off > 0.01 && p.along < 10.3 && !used.has(i)) missing++;
+      if (p.off > 0.01 && p.along < 13.2 && !used.has(i)) missing++;
     }
     expect(missing).toBe(0);
   });
