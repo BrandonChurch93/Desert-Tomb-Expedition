@@ -20,7 +20,7 @@ export const TREASURY_FALLEN_FIGURE_PART_ID = 'treasury.small-gold-statue-with-a
  * - Bronze spoked wheel cleared cleanly (+3.93 cm).
  */
 export const TREASURY_FALLEN_FIGURE_POSE = {
-  footPivot: [9.76, -3.463, -41.8606] as const,
+  footPivot: [9.76, -3.4629, -41.8606] as const,
   rotationOrder: 'XYZ' as const,
   rotRad: [-0.22, -0.12, 0.32] as const,
 } as const;
@@ -87,9 +87,9 @@ export async function attachTreasuryFallenFigure(
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.018,
+    bumpScale: 0.024,
     color: new THREE.Color('#f2ff9e'),
-    roughness: 0.42,
+    roughness: 0.48,
     metalness: 0.56,
     vertexColors: hasVertexColors,
   });
