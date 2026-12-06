@@ -1,0 +1,179 @@
+{
+  "tag": "chains-fix",
+  "timestampUtc": "2026-12-06T13:21:00.143Z",
+  "resolution": [
+    1280,
+    720
+  ],
+  "playerEyeViews": {
+    "entry-dark": {
+      "kind": "player-eye",
+      "name": "entry-dark",
+      "file": "chains-fix-player-entry-dark.png",
+      "tick": 13629,
+      "simTimeS": 227.15,
+      "walkerPos": [
+        0,
+        -3.5,
+        -54.755
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "freeLookAt": null,
+      "areaId": "4",
+      "escapeActive": false,
+      "drawCalls": 661,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 709925,
+      "sha256": "2a5dcbe9b186d447a2f9e1a7edd126c19cec387312c54f81d218a09ca1541129"
+    },
+    "entry-lit": {
+      "kind": "player-eye",
+      "name": "entry-lit",
+      "file": "chains-fix-player-entry-lit.png",
+      "tick": 15060,
+      "simTimeS": 251,
+      "walkerPos": [
+        0,
+        -3.5,
+        -56.0433
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "freeLookAt": null,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 190,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 1057664,
+      "sha256": "6ce863d6c92e29b82e5ac881668daa24437a1eeeb39afe7675a8ecc0356bdbee"
+    },
+    "crossing": {
+      "kind": "player-eye",
+      "name": "crossing",
+      "file": "chains-fix-player-crossing.png",
+      "tick": 15420,
+      "simTimeS": 257,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.2317
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "freeLookAt": null,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 179,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 768232,
+      "sha256": "7c66075572158afe97f4fc956c2fceff035a4a271ab7d69215bd4e34f213e1c9"
+    },
+    "return-escape": {
+      "kind": "player-eye",
+      "name": "return-escape",
+      "file": "chains-fix-player-return-escape.png",
+      "tick": 22240,
+      "simTimeS": 370.6667,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.66
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "freeLookAt": null,
+      "areaId": "9",
+      "escapeActive": true,
+      "drawCalls": 1087,
+      "equipment": {
+        "torchLocation": "rides_at",
+        "torchLit": true,
+        "torchDistToWalkerM": 48.625
+      },
+      "bytes": 990482,
+      "sha256": "2c81a5fa41ae31171531a9e80a1407b96d1c5a149b2f66274220f798666f3b5a"
+    },
+    "mid-span-free-up": {
+      "kind": "player-eye-free-orient",
+      "name": "mid-span-free-up",
+      "file": "chains-fix-player-mid-span-free-up.png",
+      "tick": 15245,
+      "simTimeS": 254.0833,
+      "walkerPos": [
+        0,
+        -3.5,
+        -59
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "freeLookAt": [
+        0,
+        1.9,
+        -62.5
+      ],
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 547,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 979270,
+      "sha256": "833be28788e934634025a1d7de80059fc43172c66f4a7ff971ede6772db15c25"
+    }
+  },
+  "filmShot": {
+    "kind": "film-camera-bridge.test",
+    "file": "chains-fix-film-s06.png",
+    "drawCalls": 207,
+    "bytes": 1121100,
+    "sha256": "1caec00256a633616e14c240ed3cd27e98a6127b389cb93f72f1b4115ef1727d"
+  },
+  "passes": {
+    "pass-return": {
+      "passName": "pass-return",
+      "file": "chains-fix-pass-return.mp4",
+      "frames": 12,
+      "zRange": [
+        -61.66,
+        -58.33
+      ],
+      "tickRange": [
+        22240,
+        22317
+      ],
+      "bytes": 742997,
+      "sha256": "eeae40fbcafc79c8a027cf34427fb7397e8473d3381b6ef73c181aab3b4588a0"
+    },
+    "pass-crossing": {
+      "passName": "pass-crossing",
+      "file": "chains-fix-pass-crossing.mp4",
+      "frames": 16,
+      "zRange": [
+        -56.13,
+        -62.618
+      ],
+      "tickRange": [
+        15060,
+        15480
+      ],
+      "bytes": 973031,
+      "sha256": "2faf3efd0576497dbe91b0872672d678a26082ef8ddaedd4e2dca24215b95471"
+    }
+  },
+  "errors": []
+}

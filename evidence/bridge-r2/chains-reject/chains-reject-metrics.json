@@ -1,0 +1,148 @@
+{
+  "tag": "chains-reject",
+  "timestampUtc": "2026-12-06T13:26:24.017Z",
+  "resolution": [
+    1280,
+    720
+  ],
+  "playerEyeViews": {
+    "entry-dark": {
+      "kind": "player-eye",
+      "name": "entry-dark",
+      "file": "chains-reject-player-entry-dark.png",
+      "tick": 13629,
+      "simTimeS": 227.15,
+      "walkerPos": [
+        0,
+        -3.5,
+        -54.9283
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "freeLookAt": null,
+      "areaId": "4",
+      "escapeActive": false,
+      "drawCalls": 661,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 717522,
+      "sha256": "19c0c3a1cb7fac8b4ae65e035db8c3b8665d97a0ca691bbc35916b8104e08a01"
+    },
+    "entry-lit": {
+      "kind": "player-eye",
+      "name": "entry-lit",
+      "file": "chains-reject-player-entry-lit.png",
+      "tick": 15060,
+      "simTimeS": 251,
+      "walkerPos": [
+        0,
+        -3.5,
+        -56.2167
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "freeLookAt": null,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 190,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 1049418,
+      "sha256": "9b427b76b226ce02bcbad2b7b567ea6831128a9575ac0eca92bac1364a483896"
+    },
+    "crossing": {
+      "kind": "player-eye",
+      "name": "crossing",
+      "file": "chains-reject-player-crossing.png",
+      "tick": 15420,
+      "simTimeS": 257,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.405
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "freeLookAt": null,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 179,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 764087,
+      "sha256": "6a44bca071107bb3cd75ef5f9e64f84ebf878bbf09caf902f9945ff38b22c694"
+    },
+    "return-escape": {
+      "kind": "player-eye",
+      "name": "return-escape",
+      "file": "chains-reject-player-return-escape.png",
+      "tick": 22240,
+      "simTimeS": 370.6667,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.3133
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "freeLookAt": null,
+      "areaId": "9",
+      "escapeActive": true,
+      "drawCalls": 1086,
+      "equipment": {
+        "torchLocation": "rides_at",
+        "torchLit": true,
+        "torchDistToWalkerM": 48.972
+      },
+      "bytes": 1006050,
+      "sha256": "ba6e7350758a8e13850647670ccea475a10ba5d6a407994de903a5fde6850478"
+    },
+    "mid-span-free-up": {
+      "kind": "player-eye-free-orient",
+      "name": "mid-span-free-up",
+      "file": "chains-reject-player-mid-span-free-up.png",
+      "tick": 15245,
+      "simTimeS": 254.0833,
+      "walkerPos": [
+        0,
+        -3.5,
+        -59
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "freeLookAt": [
+        0,
+        1.9,
+        -62.5
+      ],
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 547,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 981161,
+      "sha256": "2c03c920df28558bb720b1769fbebd60a144971b12d07d46fcfc9a1c1804fdb4"
+    }
+  },
+  "filmShot": {
+    "kind": "film-camera-bridge.test",
+    "file": "chains-reject-film-s06.png",
+    "drawCalls": 207,
+    "bytes": 1118492,
+    "sha256": "ec5c4a7057ffcada5a0f2df337e1e3d6abbf06f5333d058e758daebd49508b13"
+  },
+  "passes": {},
+  "errors": []
+}
