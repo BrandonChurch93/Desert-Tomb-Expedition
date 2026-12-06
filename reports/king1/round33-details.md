@@ -23,6 +23,7 @@ Rows stay `stand-in`. Trials only: nothing installed, no acceptance asked, no sc
 ## Commits, refs and exact files
 
 Work branch `agent/king1-round33` (never merged into main by me), commits of this round up to the one before the final's:
+- 2bf5963d901dc9b3ceff0411ff961fe8467c4616 King 1 round 33 final: far hand isolated, candidate F beside R25 and R32, cause of its darkness in gold tested, failures kept; details, notes, logs
 - 25f3b1499cf1e0c110cdd963d669164f0e0ce7c9 King 1 round 33 checkpoint 5: light test (test only) on the far hand, gates run again with one still-fresh failure kept, notes, logs
 - 6f74ebc48dcb1a61bce7e633b82677df8c2ef2f2 King 1 round 33 checkpoint 4: where the far hand's darkness sits (baked torch light), notes corrected, logs
 - bfcc2dc5dd4f974e1a59d8f0c8823d2b2c83e6e5 King 1 round 33 checkpoint 3: all views drawn, notes, measures of the far hand's darkness in gold, logs
@@ -32,7 +33,7 @@ Work branch `agent/king1-round33` (never merged into main by me), commits of thi
 - 15b96f8228f19f31d00ed458a6326a43040fd655 Merge remote-tracking branch 'origin/main' into agent/king1-round33
 - 9cb5c2e918a0f2727cfc088f86805d75da88e106 Reshape the bridge blade hub and record Status 172
 
-Proof ref `agent/king1-proofs-round33` =  (earlier commits of the ref are kept under it; never merged).
+Proof ref `agent/king1-proofs-round33` = f61cd8536dc0ce354bfa6709585a342a8e81f810 (earlier commits of the ref are kept under it; never merged).
 
 Earlier refs, unmoved (read from the remote now):
 - agent/king1-round32 = b3e670344be97d1367248f19e8d01673fdf3fe78
@@ -46,7 +47,7 @@ Earlier refs, unmoved (read from the remote now):
 - agent/king1-round28 = e5ba5777725dc5445cdeea793d7f740cd88d337d
 - agent/king1-proofs-round28 = 57da49c9a81de93836b2725bed10479a2e54c2ce
 
-main as merged: 9cb5c2e918a0f2727cfc088f86805d75da88e106 (origin/main as the push script last fetched it, alone, at 10:46:04; it is an ancestor of the work branch: yes)
+main as merged: 9cb5c2e918a0f2727cfc088f86805d75da88e106 (origin/main as the push script last fetched it, alone, at 10:48:32; it is an ancestor of the work branch: yes)
 
 The gates ran first on commit 076561b25e99a55fe57918f4c042dc986b18032f and again, after the last render job, on commit 6f74ebc48dcb1a61bce7e633b82677df8c2ef2f2; between the first and HEAD only files under `reports/king1/` change: 0 other files changed.
 
@@ -141,6 +142,11 @@ STATED, from the native stills side by side and from my own enlargements of them
 - Not drawn: the same test on R32's hand (the glb was made, sha in `Tlit_lit.json`, and removed undrawn: no room). So whether F's form reads better than R32's under equal light is UNKNOWN in gold; in clay it does (STATED above).
 - My slip, logged: free read 599 MB for some seconds while this test's second view was drawn (reserve 600, watcher 500); the job had been counted to leave 601. Afterwards I removed `dist` (383 MB), which then held the test king's build; the gates build it again from the committed tree.
 - Gates, run again after this job on commit 6f74ebc4 (only `reports/king1/` differs from the tree of the first run): build, typecheck, dist-check exit 0 (MEASURED). Failure kept: still-fresh exit 1 at 10:41, ONE pixel differing between its reused and its fresh engine; run alone straight after (10:41:50 to 10:45:24), exit 0, as in the first run at 10:28. Cause UNKNOWN; `tools/still-fresh.test.mjs` is not mine and was not touched.
+
+## Correction on the room, from the disk watcher's own logs (read 10:50)
+
+- MEASURED (`disk_q.log`, `disk_q2.log`): the lowest free room this round was 576 MB at 10:11:36, during my wrong enlargement argument (53 MB of scratch, removed at once): 24 MB under my 600 reserve, over the watcher's 500. The second lowest was 598 MB at 10:37:29, during the light test.
+- My checkpoints 3 and 5 and the Room section above said 595 and 599. Those were my own readings by hand, later than the lowest moments; they understated the slips. The 595 reading was also not written to `r33_room.log` at the time, though the Room section says both slips were logged; it is entered there now, late.
 
 ## States and trial sheets (local, not installed, not committed): sha256, bytes
 
@@ -3782,6 +3788,7 @@ t1 far fist free 1391.5 px, hidden 366.8 px: {"skin": 84.2, "far wrist piece: pi
 10:37:26 MY SLIP: free read 599 MB at 10:37:18 while the Flit test's second view was being drawn (under my 600 reserve by 1 MB, over the watcher's 500); the job had been counted to leave 601. No second light test (R32's shape) is drawn: no room.
 10:38:22 room: removed my diagnosis enlargement pic33/_diag_lit_p2.png (751209 bytes, looked at; re-makable by crop33.py) and dist/ (383 MB; it was the build of the Flit TEST king, stale once public/assets was restored; gates33.sh builds dist again from the committed tree before the gates)
 10:38:47 room: removed local copy pic33/k1_r33_p2_t1_gold_F_light_test.png (2950615 bytes) after its sha256 6d97281c1c8cd94f4416bca03127fd56e9327b430f4bad065f8ace3df49b6e93 was read back equal from the pushed proof ref agent/king1-proofs-round33 f61cd853; re-makable by comp30.py from the stills
+10:49:27 MY SLIPS, ENTERED LATE AND CORRECTED from the disk watcher's own logs (disk_q.log, disk_q2.log; MEASURED): the lowest free room this round was 576 MB at 10:11:36, while my wrong crop33.py argument (line of 10:11:46 above) wrote its 53 MB of scratch: 24 MB under my 600 reserve, over the watcher's 500. That line said only "free after 626 MB" and my checkpoints 3 and 5 said 595 and 599; both understated it. 595 was my own reading by hand at about 10:18 (not written to this log at the time). During the light test the watcher's lowest was 598 MB at 10:37:29 (I had read 599).
 ```
 
 ## Proof pictures (branch `agent/king1-proofs-round33`, never merged; each line: path, sha256 as pushed, sha256 read back, bytes)
@@ -3879,15 +3886,17 @@ f50d0aacf246fff67168c376cb3fbe78181fa0874893e0d3860b70208853b646  budget_r33.log
 74be972161a99e59438fe2dd1cc527a4b2c4c8f083f8b13a36dcbea17ba43200  cells33.py
 c069eba6d28d069fc4437fb570ceb754b5b75ff8494124c3e00f95184663a49e  clay32.py
 9baad5ef17956fad2df0718eda3c9bc11f673706f3431d9a7d789f3cd41033ec  clay_Fd.json
-945193f4b78afe33d24bdbe0828c52c24331d7057d1de2e15236f9ad302b2ae4  commits33.sh
+9606d043a81f1cf949c623d79b2290ce997dc10a833e79f2e868eb6e529cbafd  commits33.sh
 d9eeb56e7756c1537fbefe07c95583af65a3cac94edc6acace2fcc1c86446263  comp30.py
 1262da66bdd1cdfb7aad624d794e3249f55bfdd5d183f590bf10046177338a1d  crop33.py
 de781f51782bdd5fdd92f77baea7e94336c1b0174f4a6fa08b779ef199ee4e14  details33.py
+4f796f3c0514db6b794732e2bfaac9820f0f10837427f8eeb3872ae07a4f84d4  disk_q.log
+cd021a06d95e0d7eb28d5b33a72c7c4e0fc286803409d02f40186bebbaac5480  disk_q2.log
 fab0cf3c8cfe477e9a8590f7396c83930c8eb64868baf193a050afd31ea4d29f  eq33.py
 05e677df36e84917172ae7fb73ef05ae2a376403759d33343545592d7e4c0a34  facing33.py
 990f4c209108d2ce808c8a51e8673da4a9197cdf2dd0e481a44ecb8040b1e1b5  far33.sh
-60e68e3cf77f4c7389916011d08277c75766d8349d62ddb539863e8486c67cc1  final33.sh
-8bbff2fa9e285cb787d9924636967c75561fa1ca6adf93e2f5f5991aff5a49b5  final33_tpl.md
+c8ed20401d028f75bc4f726266af1cbe2c0e1f1c3e851913db321e235c85b945  final33.sh
+8c7477c7988024edfcc4a699c46293d6d1efd4edbd033dcbc60bca26c9124e43  final33_tpl.md
 0f367179a8cbb9aa70163aeb69dba36f548529b519a486b360d54a631f64fd99  fist30.py
 e1b8c8c03c349b4583b1d86dfcd02f62663e31b4ca24d7ee50f081f6e3ba630c  fistgaps_Fd.json
 8587747e177499ea4413b771255cd08aaabd2e028f9f64c72e346a66aadce2f7  gate_r33_fresh_fail.log
@@ -3905,7 +3914,7 @@ f12afda5b3794be811d1ddb6032e5ef10fd025cdc5f838d96ab8a92f89293cac  lit33.py
 6b71b14b313039ccb3d4fe388df4d4da436c143a47016926513c51524a9bfb0a  lm33.py
 b46dd5f46dbd518da5ba4abfde3190137ecac34120c315230bf7f5e00158ff37  lmdir33.py
 b525a773b722bba12d67b160b67e312595a0c326fa5b19b8ff425b39ff237ae4  lmstill33.py
-e68b7c266c23344b56036ede2158fd678f979ae12646f5c1d68148a0fb4a8822  logs33.sh
+c64304426e0e9ce43ebd0ecc829d8e6954ad8d686b2040b96af95bd651742967  logs33.sh
 2f7bfbaccb3bdfa0e2a219141c9c20ba35c1dd71c22989d4f5eae242cced15d4  meas33.py
 3c11da9b5994b77af90d82c75d6db43f61b2ed784af770a57aed7f1fdfbaa023  orm33.py
 8e0b3736e696c04d704a7aff075a6d9dc7b59aaecdaa9044a422c7664538eb55  prev33.py
@@ -3935,9 +3944,9 @@ b61fcd25ff29118842bd417dfb0e86aa0f21f297b83f22f13837bbfa1f954856  r33_maps_TdFd.
 8f0095f05ae7d52966fa55304783baeb464acac31991339abd6f6d22cbee2f9e  r33_orm.json
 408c1d5f833c5f66934fb391b5e53625481c955d64a3228da05dec537ddb2ddc  r33_queue.txt
 43b3569631f0c285810fcd2919e2b6888215c760a1b519297e9ab528e132a959  r33_queue2.txt
-c08d00bbdd3fba4e4872b741ddb12d02092e45c29fd9159a4325909786ab0b45  r33_room.log
+737ccf0d778b129e4ebd86c9d436821d5cc09ec2314dd3bfea84d03f289c6682  r33_room.log
 d5be8167feb1e02e181aa0eabd062e4995fe6480c585588778ecd6006a69c7b8  r33_seen_sweep.json
-75e888c2ebc0e2e97e484b46eab63ccf1484facf3db4cc0745428b44d716ba80  r33_staged.log
+5eed1ddd3b10e5fff70624c6f9a5c36e3995e8afaca595ec86d205570459a9b6  r33_staged.log
 f138ebb68e71d38115bb72550a24a2610ef097d5524db8a6192bee0e5eff37e7  r33chain.sh
 6570a2ea5eb29c04be18bccee802af67b547041220f78892506972cbedbcd01b  r33chain2.sh
 fcd0541c25e7784e8c6c7ae787160ab29c874d8a4104dc36e5804a90a7048a30  seen33.py

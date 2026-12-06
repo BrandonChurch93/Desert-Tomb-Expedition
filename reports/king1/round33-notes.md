@@ -87,3 +87,8 @@ STATED, from the native stills side by side and from my own enlargements of them
 - Not drawn: the same test on R32's hand (the glb was made, sha in `Tlit_lit.json`, and removed undrawn: no room). So whether F's form reads better than R32's under equal light is UNKNOWN in gold; in clay it does (STATED above).
 - My slip, logged: free read 599 MB for some seconds while this test's second view was drawn (reserve 600, watcher 500); the job had been counted to leave 601. Afterwards I removed `dist` (383 MB), which then held the test king's build; the gates build it again from the committed tree.
 - Gates, run again after this job on commit 6f74ebc4 (only `reports/king1/` differs from the tree of the first run): build, typecheck, dist-check exit 0 (MEASURED). Failure kept: still-fresh exit 1 at 10:41, ONE pixel differing between its reused and its fresh engine; run alone straight after (10:41:50 to 10:45:24), exit 0, as in the first run at 10:28. Cause UNKNOWN; `tools/still-fresh.test.mjs` is not mine and was not touched.
+
+## Correction on the room, from the disk watcher's own logs (read 10:50)
+
+- MEASURED (`disk_q.log`, `disk_q2.log`): the lowest free room this round was 576 MB at 10:11:36, during my wrong enlargement argument (53 MB of scratch, removed at once): 24 MB under my 600 reserve, over the watcher's 500. The second lowest was 598 MB at 10:37:29, during the light test.
+- My checkpoints 3 and 5 and the Room section above said 595 and 599. Those were my own readings by hand, later than the lowest moments; they understated the slips. The 595 reading was also not written to `r33_room.log` at the time, though the Room section says both slips were logged; it is entered there now, late.

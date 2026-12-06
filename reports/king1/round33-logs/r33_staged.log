@@ -141,3 +141,15 @@ A 780 reports/king1/round33-logs/still_k1_r33_Flit_p2.json
 A 789 reports/king1/round33-logs/still_k1_r33_Flit_t1.json
 M 15215 reports/king1/round33-notes.md
 pushed 25f3b149; remote 25f3b149; main 9cb5c2e9 10:46:04
+== 10:48:29 staged for: King 1 round 33 final: far hand isolated, candidate F beside R25 and R32, cause of its darkness in gold tested, failures kept; details, notes, logs
+A 111351 reports/king1/round33-details.md
+A 1538 reports/king1/round33-final.md
+M 3261 reports/king1/round33-logs/asked33.md
+M 1690 reports/king1/round33-logs/commits33.sh
+A 1865 reports/king1/round33-logs/final33.sh
+A 1452 reports/king1/round33-logs/final33_tpl.md
+A 1889 reports/king1/round33-logs/gate_r33_fresh_fail.log
+M 2018 reports/king1/round33-logs/logs33.sh
+M 7557 reports/king1/round33-logs/r33_staged.log
+M 15456 reports/king1/round33-notes.md
+pushed 2bf5963d; remote 2bf5963d; main 9cb5c2e9 10:48:32
