@@ -1,0 +1,154 @@
+{
+  "label": "r46_hero_glb",
+  "heroGlb": "public/assets/creatures/scorpion/scorpion.glb (scorpion_leg_tibia_mesh)",
+  "sandMesh": "public/assets/gallery/architecture/sand.glb (1722 tris, placement.json)",
+  "resolution": "1920x1080, 62 deg vFOV, ordinary player eyeY = -1.85 m",
+  "approach": {
+    "worstPenetration": {
+      "legId": "R1",
+      "interval": "t229..t254",
+      "tick": 232,
+      "vertIdx": 280,
+      "signedClrMm": -17.453,
+      "worldPos": [
+        2.0617,
+        -3.4878,
+        -98.6699
+      ],
+      "frontEye": {
+        "distM": 4.932,
+        "losClear": true,
+        "occluder": null,
+        "inFrustum": true,
+        "projPx": 3.35
+      },
+      "sideEye": {
+        "distM": 1.979,
+        "losClear": true,
+        "occluder": null,
+        "inFrustum": false,
+        "projPx": 7.15
+      }
+    },
+    "worstSameMaterialPointSlip": {
+      "legId": "R1",
+      "interval": "t168..t180",
+      "tick": 180,
+      "fixedVertIdx": 283,
+      "horizDispMm": 13.911,
+      "movingContactPatchDispMmAtSameTick": 13.911,
+      "movingContactPatchVertIdx": 283,
+      "frontEye": {
+        "distM": 5.962,
+        "losClear": true,
+        "occluder": null,
+        "inFrustum": true,
+        "projPx": 1.1
+      },
+      "sideEye": {
+        "distM": 2.114,
+        "losClear": true,
+        "occluder": null,
+        "inFrustum": true,
+        "projPx": 6.97
+      }
+    },
+    "worstMovingContactPatchSlip": {
+      "legId": "R1",
+      "interval": "t45..t56",
+      "tick": 56,
+      "startVertIdx": 283,
+      "endVertIdx": 243,
+      "horizDispMm": 98.954,
+      "sameMaterialPointDispMmAtSameTick": 5.999,
+      "frontEye": {
+        "distM": 8.976,
+        "losClear": true,
+        "occluder": null,
+        "inFrustum": true,
+        "projPx": 9.92
+      },
+      "sideEye": {
+        "distM": 4.869,
+        "losClear": true,
+        "occluder": null,
+        "inFrustum": true,
+        "projPx": 30.4
+      }
+    }
+  },
+  "hiss": {
+    "worstPenetration": {
+      "legId": "R0",
+      "interval": "t0..t120",
+      "tick": 67,
+      "vertIdx": 280,
+      "signedClrMm": -1.501,
+      "worldPos": [
+        1.9495,
+        -3.4767,
+        -97.6421
+      ],
+      "frontEye": {
+        "distM": 3.024,
+        "losClear": true,
+        "occluder": null,
+        "inFrustum": true,
+        "projPx": 0.53
+      },
+      "sideEye": {
+        "distM": 2.026,
+        "losClear": true,
+        "occluder": null,
+        "inFrustum": false,
+        "projPx": 0.6
+      }
+    },
+    "worstSameMaterialPointSlip": {
+      "legId": "R0",
+      "interval": "t0..t120",
+      "tick": 58,
+      "fixedVertIdx": 280,
+      "horizDispMm": 2.822,
+      "movingContactPatchDispMmAtSameTick": 2.822,
+      "movingContactPatchVertIdx": 280,
+      "frontEye": {
+        "distM": 3.024,
+        "losClear": true,
+        "occluder": null,
+        "inFrustum": true,
+        "projPx": 1.72
+      },
+      "sideEye": {
+        "distM": 2.026,
+        "losClear": true,
+        "occluder": null,
+        "inFrustum": false,
+        "projPx": 0.9
+      }
+    },
+    "worstMovingContactPatchSlip": {
+      "legId": "R0",
+      "interval": "t0..t120",
+      "tick": 58,
+      "startVertIdx": 280,
+      "endVertIdx": 280,
+      "horizDispMm": 2.822,
+      "sameMaterialPointDispMmAtSameTick": 2.822,
+      "frontEye": {
+        "distM": 3.024,
+        "losClear": true,
+        "occluder": null,
+        "inFrustum": true,
+        "projPx": 1.72
+      },
+      "sideEye": {
+        "distM": 2.026,
+        "losClear": true,
+        "occluder": null,
+        "inFrustum": false,
+        "projPx": 0.9
+      }
+    }
+  }
+}
