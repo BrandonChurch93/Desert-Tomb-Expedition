@@ -153,6 +153,35 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
     unit.dispose();
   });
 
+  it('fits a split one-metre seal to its leaves and drops the solar highlight as the beam loses contact', () => {
+    const unit = buildPillarsUnit({ seed: 7, tier: 'rough' });
+    try {
+      const halves = ['left', 'right'].map(side => unit.group.getObjectByName('pillars_sun_seal_' + side) as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>);
+      const r = PILLARS_FAR_DOOR.sealDiameter / 2;
+      for (const [i, h] of halves.entries()) {
+        const pos = h.geometry.getAttribute('position');
+        let edge = 0;
+        for (let k = 0; k < pos.count; k++) {
+          expect((i ? 1 : -1) * pos.getX(k)).toBeGreaterThanOrEqual(-1e-6);
+          edge = Math.max(edge, Math.hypot(pos.getX(k), pos.getY(k)));
+        }
+        expect(edge).toBeCloseTo(r, 4);
+        expect(h.castShadow && h.receiveShadow).toBe(true);
+      }
+      unit.setBeamActive(true); unit.update(1);
+      const full = halves[0].material.emissiveIntensity;
+      expect(full).toBeGreaterThan(0);
+      unit.setFarDoorOpen(0.08);
+      expect(halves[0].material.emissiveIntensity).toBeGreaterThan(0);
+      expect(halves[0].material.emissiveIntensity).toBeLessThan(full);
+      unit.setFarDoorOpen(0.5);
+      expect(halves[0].material.emissiveIntensity).toBe(0);
+      unit.setFarDoorOpen(0); expect(halves[1].material.emissiveIntensity).toBe(full);
+      unit.setEscapeNight(true); expect(halves[1].material.emissiveIntensity).toBe(0);
+      unit.setEscapeNight(false); unit.setBeamActive(false); expect(halves[0].material.emissiveIntensity).toBe(0);
+    } finally { unit.dispose(); }
+  });
+
   it('animates trough fire flicker via update(t) and supports SP5/SP17 interactive controls and dispose()', () => {
     const unit = buildPillarsUnit({ seed: 7, tier: 'rough', troughsLit: true, beamActive: true });
     const intensities: number[] = [];
