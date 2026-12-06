@@ -1,0 +1,110 @@
+== 08:01:09 staged for: King 1 round 32: trial T tool (finger gaps of trial H told to the occlusion channel in the fists' own map squares) and first logs
+A 9612 pipeline/kings/king1/fistgaps_king1.py
+A 264 reports/king1/round32-logs/budget_r32.log
+A 383 reports/king1/round32-logs/clay_T1.json
+A 383 reports/king1/round32-logs/clay_Ta.json
+A 383 reports/king1/round32-logs/clay_Tb.json
+A 2625 reports/king1/round32-logs/diff32.py
+A 3356 reports/king1/round32-logs/fistgaps_T1.json
+A 3371 reports/king1/round32-logs/fistgaps_Ta.json
+A 3351 reports/king1/round32-logs/fistgaps_Tb.json
+A 515 reports/king1/round32-logs/queue.txt
+A 2967 reports/king1/round32-logs/r32chain.sh
+A 954 reports/king1/round32-logs/room.log
+A 5056 reports/king1/round32-logs/seen32.py
+A 2900 reports/king1/round32-logs/seen_T1.json
+A 2904 reports/king1/round32-logs/seen_Ta.json
+A 2906 reports/king1/round32-logs/seen_Tb.json
+A 3500 reports/king1/round32-logs/sil31_C.log
+A 2433 reports/king1/round32-logs/walk32.mjs
+pushed dab9ff8f; remote dab9ff8f; main f83ab78e 08:01:15
+== 08:09:58 staged for: King 1 round 32: heartbeat 1, tool tidy (same output), logs
+M 9654 pipeline/kings/king1/fistgaps_king1.py
+A 1567 reports/king1/round32-hb1.md
+M 864 reports/king1/round32-logs/budget_r32.log
+M 2865 reports/king1/round32-logs/diff32.py
+M 851 reports/king1/round32-logs/queue.txt
+A 1111 reports/king1/round32-logs/r32_diff_walk_T1.json
+A 1112 reports/king1/round32-logs/r32_diff_walk_Ta.json
+A 1117 reports/king1/round32-logs/r32_diff_walk_Tb.json
+pushed 05c0f42d; remote 05c0f42d; main f83ab78e 08:10:02
+== 08:28:40 staged for: King 1 round 32: heartbeat 2, tool option block_seams (Tc), logs
+M 10393 pipeline/kings/king1/fistgaps_king1.py
+A 1537 reports/king1/round32-hb2.md
+M 1476 reports/king1/round32-logs/budget_r32.log
+A 1115 reports/king1/round32-logs/crop32.py
+A 380 reports/king1/round32-logs/diff32cam.py
+A 1061 reports/king1/round32-logs/film32.sh
+M 929 reports/king1/round32-logs/queue.txt
+A 1112 reports/king1/round32-logs/r32_diff_walk_Tc.json
+A 1120 reports/king1/round32-logs/r32_diff_walk_Tcclay.json
+A 7226 reports/king1/round32-logs/r32_fist_pass_untreated.log
+A 9951 reports/king1/round32-logs/r32_fist_walk.log
+M 1350 reports/king1/round32-logs/room.log
+M 5364 reports/king1/round32-logs/seen32.py
+M 6993 reports/king1/round32-logs/seen_Ta.json
+pushed d368604a; remote d368604a; main f83ab78e 08:28:44
+== 08:43:55 staged for: King 1 round 32, heartbeat 3: Tc's passing and front measures (failures kept), notes so far, logs
+A 1437 reports/king1/round32-hb3.md
+M 1923 reports/king1/round32-logs/budget_r32.log
+A 383 reports/king1/round32-logs/clay_Tc.json
+A 3376 reports/king1/round32-logs/fistgaps_Tc.json
+A 3351 reports/king1/round32-logs/fistgaps_Td.json
+A 1679 reports/king1/round32-logs/passdiff32.sh
+M 1013 reports/king1/round32-logs/queue.txt
+A 1121 reports/king1/round32-logs/r32_diff_front_T1.json
+A 1122 reports/king1/round32-logs/r32_diff_front_Tc.json
+A 1111 reports/king1/round32-logs/r32_diff_pass_gold_00.json
+A 1115 reports/king1/round32-logs/r32_diff_pass_gold_06.json
+A 1115 reports/king1/round32-logs/r32_diff_pass_gold_09.json
+A 1111 reports/king1/round32-logs/r32_diff_pass_gold_12.json
+A 1112 reports/king1/round32-logs/r32_diff_pass_gold_17.json
+A 5141 reports/king1/round32-logs/r32_fist_front.log
+A 3619 reports/king1/round32-logs/r32_fist_pass_gold.log
+A 337 reports/king1/round32-logs/r32_queue_b.txt
+A 3426 reports/king1/round32-logs/r32b.sh
+M 1588 reports/king1/round32-logs/room.log
+A 6990 reports/king1/round32-logs/seen_Tc.json
+A 6972 reports/king1/round32-logs/seen_Td.json
+A 9059 reports/king1/round32-notes.md
+pushed a3fc99e3; remote a3fc99e3; main f83ab78e 08:43:59
+== 09:05:13 staged for: King 1 round 32: notes with Td (the gentler setting) and its frames of the take, clay pass measures, logs and working scripts
+M 2869 reports/king1/round32-logs/budget_r32.log
+A 1985 reports/king1/round32-logs/clay32.py
+A 383 reports/king1/round32-logs/clay_Td.json
+A 766 reports/king1/round32-logs/comp30.py
+A 4025 reports/king1/round32-logs/details32.py
+A 1170 reports/king1/round32-logs/film32b.sh
+A 3328 reports/king1/round32-logs/fist30.py
+A 1729 reports/king1/round32-logs/passdiff32b.sh
+A 1120 reports/king1/round32-logs/r32_diff_front_Td.json
+A 1112 reports/king1/round32-logs/r32_diff_pass_Td_06.json
+A 1112 reports/king1/round32-logs/r32_diff_pass_Td_09.json
+A 1111 reports/king1/round32-logs/r32_diff_pass_Td_12.json
+A 1111 reports/king1/round32-logs/r32_diff_pass_Td_17.json
+A 1121 reports/king1/round32-logs/r32_diff_pass_clay_00.json
+A 1121 reports/king1/round32-logs/r32_diff_pass_clay_06.json
+A 1121 reports/king1/round32-logs/r32_diff_pass_clay_09.json
+A 1120 reports/king1/round32-logs/r32_diff_pass_clay_12.json
+A 1120 reports/king1/round32-logs/r32_diff_pass_clay_17.json
+A 1107 reports/king1/round32-logs/r32_diff_passone_Td.json
+A 1111 reports/king1/round32-logs/r32_diff_walk_Td.json
+A 1118 reports/king1/round32-logs/r32_diff_walk_Tdclay.json
+M 6452 reports/king1/round32-logs/r32_fist_front.log
+A 2403 reports/king1/round32-logs/r32_fist_pass_Td.log
+A 3615 reports/king1/round32-logs/r32_fist_pass_clay.log
+A 2619 reports/king1/round32-logs/r32_fist_passone.log
+M 11251 reports/king1/round32-logs/r32_fist_walk.log
+M 89 reports/king1/round32-logs/r32_queue_b.txt
+A 341 reports/king1/round32-logs/r32_queue_b1.txt
+M 3671 reports/king1/round32-logs/r32b.sh
+M 5980 reports/king1/round32-logs/room.log
+A 3357 reports/king1/round32-logs/tool_T1.log
+A 3372 reports/king1/round32-logs/tool_Ta.log
+A 3352 reports/king1/round32-logs/tool_Tb.log
+A 3377 reports/king1/round32-logs/tool_Tc.log
+A 3352 reports/king1/round32-logs/tool_Td.log
+A 2734 reports/king1/round32-logs/walk32b.mjs
+M 12539 reports/king1/round32-notes.md
+pushed 3e4ffff8; remote a3fc99e3; main f83ab78e 09:05:18
+local 3e4ffff8c4611710feb0d572597f360cbecc20d1 remote 3e4ffff8c4611710feb0d572597f360cbecc20d1 09:05:26

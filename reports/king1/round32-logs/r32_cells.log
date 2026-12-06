@@ -1,0 +1,7 @@
+Pushed native composites read back from proof commit 0b2d877c312a78c69911697e0bc4cae92482f438 and compared with the stills by code:
+k1_r32_walk_gold_C_H3e_H3eTc.png (4104, 765): cells against the stills ['k1_r32_C_walk', 'k1_r31_WH3eM2_walk', 'k1_r32_Tc_walk'] -> equal pixel for pixel
+k1_r32_walk_gold_C_H3e_H3eTa.png (4104, 765): cells against the stills ['k1_r32_C_walk', 'k1_r31_WH3eM2_walk', 'k1_r32_Ta_walk'] -> equal pixel for pixel
+k1_r32_walk_gold_H3e_Td_Tc.png (4104, 765): cells against the stills ['k1_r31_WH3eM2_walk', 'k1_r32_Td_walk', 'k1_r32_Tc_walk'] -> equal pixel for pixel
+k1_r32_walk_clay_C_H3e_H3eTc.png (4104, 765): cells against the stills ['k1_r30_Cclay_walk', 'k1_r31_WH3eclay_walk', 'k1_r32_Tcclay_walk'] -> equal pixel for pixel
+k1_r32_walk_clay_H3e_Td_Tc.png (4104, 765): cells against the stills ['k1_r31_WH3eclay_walk', 'k1_r32_Tdclay_walk', 'k1_r32_Tcclay_walk'] -> equal pixel for pixel
+k1_r32_passpos_gold_one_frame_H3e_Td.png (2732, 765): cells against the stills ['k1_r32q_U9_00', 'k1_r32q_Tdq_00'] -> equal pixel for pixel
