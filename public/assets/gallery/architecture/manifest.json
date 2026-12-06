@@ -405,12 +405,12 @@
     {
       "path": "public/assets/gallery/architecture/plinth_near_l.glb",
       "bytes": 66696,
-      "sha256": "0f2b3e79492e7dd595231eaebce77eae811c49f627750fbaca1263c02f1222c9"
+      "sha256": "89e9c7b07255cf55b8478803ee31b775dd5392b9a1e9132f2bb519dbb10bb06f"
     },
     {
       "path": "public/assets/gallery/architecture/plinth_near_r.glb",
       "bytes": 66696,
-      "sha256": "ba395766a3f96874fb2b810e2d1b285bc3a4afbfca53be0f9eba5888dd5e0821"
+      "sha256": "412b19fbe47b7341f4825df62bf5571e62655e6abb5e0ad2db051cb9a059441a"
     },
     {
       "path": "public/assets/gallery/architecture/sand.glb",
