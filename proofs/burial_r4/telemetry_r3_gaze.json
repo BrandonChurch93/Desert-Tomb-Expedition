@@ -1,0 +1,5386 @@
+{
+  "label": "r3_gaze",
+  "mp4Path": "/home/user/workspace/repo/out/work/burial_r4/r3_gaze_discovery_30fps.mp4",
+  "mp4Bytes": 5339533,
+  "frameCount": 281,
+  "fps": 30,
+  "durationS": 9.37,
+  "startTick": 20580,
+  "endTick": 21140,
+  "stepTicks": 2,
+  "maxAbsDYawPerFrameDeg": 77.853,
+  "maxDYawTick": 21058,
+  "maxAbsDPitchPerFrameDeg": 1.6,
+  "maxDPitchTick": 20998,
+  "liveDeliberateLookAway": {
+    "beforeHold": {
+      "yaw": -0.95,
+      "pitch": -0.55,
+      "tick": 4
+    },
+    "afterHold": {
+      "yaw": 1.383871891315091,
+      "pitch": -0.1,
+      "tick": 4
+    },
+    "afterLookAway": {
+      "yaw": 1.9338718913150903,
+      "pitch": 0.19999999999999998,
+      "tick": 52
+    },
+    "afterHoldAway": {
+      "yaw": 1.9338718913150903,
+      "pitch": 0.19999999999999998,
+      "tick": 60
+    },
+    "holdTicks": 0,
+    "holdDriftYaw": 2.333872,
+    "holdDriftPitch": 0.45,
+    "lookAwayAppliedYawRad": 0.55,
+    "lookAwayAppliedPitchRad": 0.3,
+    "postLookAwayHoldTicks": 8,
+    "postLookAwayDriftYaw": 0,
+    "postLookAwayDriftPitch": 0
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "tick": 20580,
+      "timeS": 0,
+      "pos": [
+        -1.182,
+        -3,
+        -110.07
+      ],
+      "yawDeg": 35.907,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0,
+      "maskLifted": false,
+      "offAxisDeg": 80.58,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 1,
+      "tick": 20582,
+      "timeS": 0.033,
+      "pos": [
+        -1.207,
+        -3,
+        -110.105
+      ],
+      "yawDeg": 35.907,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0,
+      "maskLifted": false,
+      "offAxisDeg": 81.83,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 2,
+      "tick": 20584,
+      "timeS": 0.067,
+      "pos": [
+        -1.233,
+        -3,
+        -110.14
+      ],
+      "yawDeg": 35.907,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0,
+      "maskLifted": false,
+      "offAxisDeg": 83.08,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 3,
+      "tick": 20586,
+      "timeS": 0.1,
+      "pos": [
+        -1.258,
+        -3,
+        -110.175
+      ],
+      "yawDeg": 35.907,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0,
+      "maskLifted": false,
+      "offAxisDeg": 84.33,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 4,
+      "tick": 20588,
+      "timeS": 0.133,
+      "pos": [
+        -1.283,
+        -3,
+        -110.21
+      ],
+      "yawDeg": 35.907,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0,
+      "maskLifted": false,
+      "offAxisDeg": 85.59,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 5,
+      "tick": 20590,
+      "timeS": 0.167,
+      "pos": [
+        -1.309,
+        -3,
+        -110.246
+      ],
+      "yawDeg": 35.907,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0,
+      "maskLifted": false,
+      "offAxisDeg": 86.85,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 6,
+      "tick": 20592,
+      "timeS": 0.2,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 35.907,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0,
+      "maskLifted": false,
+      "offAxisDeg": 87.01,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 7,
+      "tick": 20594,
+      "timeS": 0.233,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 35.207,
+      "pitchDeg": -6.43,
+      "dYawPerFrame": -0.7,
+      "dPitchPerFrame": -0.7,
+      "lidOpen": 0.0128,
+      "maskLifted": false,
+      "offAxisDeg": 86.04,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 8,
+      "tick": 20596,
+      "timeS": 0.267,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 33.807,
+      "pitchDeg": -7.83,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.0183,
+      "maskLifted": false,
+      "offAxisDeg": 84.1,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 9,
+      "tick": 20598,
+      "timeS": 0.3,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 32.407,
+      "pitchDeg": -9.23,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.0239,
+      "maskLifted": false,
+      "offAxisDeg": 82.16,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 10,
+      "tick": 20600,
+      "timeS": 0.333,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 31.007,
+      "pitchDeg": -10.63,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.0294,
+      "maskLifted": false,
+      "offAxisDeg": 80.24,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 11,
+      "tick": 20602,
+      "timeS": 0.367,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 29.607,
+      "pitchDeg": -12.03,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.035,
+      "maskLifted": false,
+      "offAxisDeg": 78.32,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 12,
+      "tick": 20604,
+      "timeS": 0.4,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 28.207,
+      "pitchDeg": -13.43,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.0406,
+      "maskLifted": false,
+      "offAxisDeg": 76.41,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 13,
+      "tick": 20606,
+      "timeS": 0.433,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 26.807,
+      "pitchDeg": -14.83,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.0461,
+      "maskLifted": false,
+      "offAxisDeg": 74.51,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 14,
+      "tick": 20608,
+      "timeS": 0.467,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 25.407,
+      "pitchDeg": -16.23,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.0517,
+      "maskLifted": false,
+      "offAxisDeg": 72.62,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 15,
+      "tick": 20610,
+      "timeS": 0.5,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 24.007,
+      "pitchDeg": -17.63,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.0572,
+      "maskLifted": false,
+      "offAxisDeg": 70.74,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 16,
+      "tick": 20612,
+      "timeS": 0.533,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 22.607,
+      "pitchDeg": -19.03,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.0628,
+      "maskLifted": false,
+      "offAxisDeg": 68.88,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 17,
+      "tick": 20614,
+      "timeS": 0.567,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 21.207,
+      "pitchDeg": -20.43,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.0683,
+      "maskLifted": false,
+      "offAxisDeg": 67.03,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 18,
+      "tick": 20616,
+      "timeS": 0.6,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 19.807,
+      "pitchDeg": -21.83,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.0739,
+      "maskLifted": false,
+      "offAxisDeg": 65.2,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 19,
+      "tick": 20618,
+      "timeS": 0.633,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 18.407,
+      "pitchDeg": -23.23,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.0794,
+      "maskLifted": false,
+      "offAxisDeg": 63.39,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 20,
+      "tick": 20620,
+      "timeS": 0.667,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 17.007,
+      "pitchDeg": -24.63,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.085,
+      "maskLifted": false,
+      "offAxisDeg": 61.6,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 21,
+      "tick": 20622,
+      "timeS": 0.7,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 15.607,
+      "pitchDeg": -26.03,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.0906,
+      "maskLifted": false,
+      "offAxisDeg": 59.83,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 22,
+      "tick": 20624,
+      "timeS": 0.733,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 14.207,
+      "pitchDeg": -27.43,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.0961,
+      "maskLifted": false,
+      "offAxisDeg": 58.09,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 23,
+      "tick": 20626,
+      "timeS": 0.767,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 12.807,
+      "pitchDeg": -28.83,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.1017,
+      "maskLifted": false,
+      "offAxisDeg": 56.37,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 24,
+      "tick": 20628,
+      "timeS": 0.8,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 11.407,
+      "pitchDeg": -30.23,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.1072,
+      "maskLifted": false,
+      "offAxisDeg": 54.69,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 25,
+      "tick": 20630,
+      "timeS": 0.833,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 10.007,
+      "pitchDeg": -31.63,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.1128,
+      "maskLifted": false,
+      "offAxisDeg": 53.04,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 26,
+      "tick": 20632,
+      "timeS": 0.867,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 8.607,
+      "pitchDeg": -33.03,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.1183,
+      "maskLifted": false,
+      "offAxisDeg": 51.42,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 27,
+      "tick": 20634,
+      "timeS": 0.9,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 7.207,
+      "pitchDeg": -34.43,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -1.4,
+      "lidOpen": 0.1239,
+      "maskLifted": false,
+      "offAxisDeg": 49.85,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 28,
+      "tick": 20636,
+      "timeS": 0.933,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 5.807,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.467,
+      "lidOpen": 0.1294,
+      "maskLifted": false,
+      "offAxisDeg": 48.61,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 29,
+      "tick": 20638,
+      "timeS": 0.967,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 4.407,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.135,
+      "maskLifted": false,
+      "offAxisDeg": 47.52,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 30,
+      "tick": 20640,
+      "timeS": 1,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 3.007,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.1406,
+      "maskLifted": false,
+      "offAxisDeg": 46.43,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 31,
+      "tick": 20642,
+      "timeS": 1.033,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 1.607,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.1461,
+      "maskLifted": false,
+      "offAxisDeg": 45.33,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 32,
+      "tick": 20644,
+      "timeS": 1.067,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 0.207,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.1517,
+      "maskLifted": false,
+      "offAxisDeg": 44.23,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 33,
+      "tick": 20646,
+      "timeS": 1.1,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -1.193,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.1572,
+      "maskLifted": false,
+      "offAxisDeg": 43.13,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 34,
+      "tick": 20648,
+      "timeS": 1.133,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -2.593,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.1628,
+      "maskLifted": false,
+      "offAxisDeg": 42.02,
+      "lidBlocksCenter": true,
+      "cause": "camera_facing_stone"
+    },
+    {
+      "frame": 35,
+      "tick": 20650,
+      "timeS": 1.167,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -3.993,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.1683,
+      "maskLifted": false,
+      "offAxisDeg": 40.91,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 36,
+      "tick": 20652,
+      "timeS": 1.2,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -5.393,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.1739,
+      "maskLifted": false,
+      "offAxisDeg": 39.8,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 37,
+      "tick": 20654,
+      "timeS": 1.233,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -6.793,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.1794,
+      "maskLifted": false,
+      "offAxisDeg": 38.69,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 38,
+      "tick": 20656,
+      "timeS": 1.267,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -8.193,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.185,
+      "maskLifted": false,
+      "offAxisDeg": 37.58,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 39,
+      "tick": 20658,
+      "timeS": 1.3,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -9.593,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.1906,
+      "maskLifted": false,
+      "offAxisDeg": 36.46,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 40,
+      "tick": 20660,
+      "timeS": 1.333,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -10.993,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.1961,
+      "maskLifted": false,
+      "offAxisDeg": 35.34,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 41,
+      "tick": 20662,
+      "timeS": 1.367,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -12.393,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2017,
+      "maskLifted": false,
+      "offAxisDeg": 34.22,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 42,
+      "tick": 20664,
+      "timeS": 1.4,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -13.793,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2072,
+      "maskLifted": false,
+      "offAxisDeg": 33.1,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 43,
+      "tick": 20666,
+      "timeS": 1.433,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -15.193,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2128,
+      "maskLifted": false,
+      "offAxisDeg": 31.98,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 44,
+      "tick": 20668,
+      "timeS": 1.467,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -16.593,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2183,
+      "maskLifted": false,
+      "offAxisDeg": 30.85,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 45,
+      "tick": 20670,
+      "timeS": 1.5,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -17.993,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2239,
+      "maskLifted": false,
+      "offAxisDeg": 29.72,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 46,
+      "tick": 20672,
+      "timeS": 1.533,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -19.393,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2294,
+      "maskLifted": false,
+      "offAxisDeg": 28.59,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 47,
+      "tick": 20674,
+      "timeS": 1.567,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -20.793,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.235,
+      "maskLifted": false,
+      "offAxisDeg": 27.46,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 48,
+      "tick": 20676,
+      "timeS": 1.6,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -22.193,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2406,
+      "maskLifted": false,
+      "offAxisDeg": 26.33,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 49,
+      "tick": 20678,
+      "timeS": 1.633,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -23.593,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2461,
+      "maskLifted": false,
+      "offAxisDeg": 25.2,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 50,
+      "tick": 20680,
+      "timeS": 1.667,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -24.993,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2517,
+      "maskLifted": false,
+      "offAxisDeg": 24.06,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 51,
+      "tick": 20682,
+      "timeS": 1.7,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -26.393,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2572,
+      "maskLifted": false,
+      "offAxisDeg": 22.93,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 52,
+      "tick": 20684,
+      "timeS": 1.733,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -27.793,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2628,
+      "maskLifted": false,
+      "offAxisDeg": 21.79,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 53,
+      "tick": 20686,
+      "timeS": 1.767,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -29.193,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2683,
+      "maskLifted": false,
+      "offAxisDeg": 20.65,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 54,
+      "tick": 20688,
+      "timeS": 1.8,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -30.593,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2739,
+      "maskLifted": false,
+      "offAxisDeg": 19.51,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 55,
+      "tick": 20690,
+      "timeS": 1.833,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -31.993,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2794,
+      "maskLifted": false,
+      "offAxisDeg": 18.37,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 56,
+      "tick": 20692,
+      "timeS": 1.867,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -33.393,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.285,
+      "maskLifted": false,
+      "offAxisDeg": 17.23,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 57,
+      "tick": 20694,
+      "timeS": 1.9,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -34.793,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2906,
+      "maskLifted": false,
+      "offAxisDeg": 16.09,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 58,
+      "tick": 20696,
+      "timeS": 1.933,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -36.193,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.2961,
+      "maskLifted": false,
+      "offAxisDeg": 14.94,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 59,
+      "tick": 20698,
+      "timeS": 1.967,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -37.593,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3017,
+      "maskLifted": false,
+      "offAxisDeg": 13.8,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 60,
+      "tick": 20700,
+      "timeS": 2,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -38.993,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3072,
+      "maskLifted": false,
+      "offAxisDeg": 12.65,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 61,
+      "tick": 20702,
+      "timeS": 2.033,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -40.393,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3128,
+      "maskLifted": false,
+      "offAxisDeg": 11.51,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 62,
+      "tick": 20704,
+      "timeS": 2.067,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -41.793,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3183,
+      "maskLifted": false,
+      "offAxisDeg": 10.36,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 63,
+      "tick": 20706,
+      "timeS": 2.1,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -43.193,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3239,
+      "maskLifted": false,
+      "offAxisDeg": 9.22,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 64,
+      "tick": 20708,
+      "timeS": 2.133,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -44.593,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3294,
+      "maskLifted": false,
+      "offAxisDeg": 8.07,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 65,
+      "tick": 20710,
+      "timeS": 2.167,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -45.993,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.335,
+      "maskLifted": false,
+      "offAxisDeg": 6.92,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 66,
+      "tick": 20712,
+      "timeS": 2.2,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -47.393,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3406,
+      "maskLifted": false,
+      "offAxisDeg": 5.78,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 67,
+      "tick": 20714,
+      "timeS": 2.233,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -48.793,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3461,
+      "maskLifted": false,
+      "offAxisDeg": 4.63,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 68,
+      "tick": 20716,
+      "timeS": 2.267,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -50.193,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3517,
+      "maskLifted": false,
+      "offAxisDeg": 3.48,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 69,
+      "tick": 20718,
+      "timeS": 2.3,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -51.593,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3572,
+      "maskLifted": false,
+      "offAxisDeg": 2.33,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 70,
+      "tick": 20720,
+      "timeS": 2.333,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -52.993,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3628,
+      "maskLifted": false,
+      "offAxisDeg": 1.18,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 71,
+      "tick": 20722,
+      "timeS": 2.367,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.393,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3683,
+      "maskLifted": false,
+      "offAxisDeg": 0.04,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 72,
+      "tick": 20724,
+      "timeS": 2.4,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": -0.045,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3739,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 73,
+      "tick": 20726,
+      "timeS": 2.433,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3794,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 74,
+      "tick": 20728,
+      "timeS": 2.467,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.385,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 75,
+      "tick": 20730,
+      "timeS": 2.5,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3906,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 76,
+      "tick": 20732,
+      "timeS": 2.533,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.3961,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 77,
+      "tick": 20734,
+      "timeS": 2.567,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4017,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 78,
+      "tick": 20736,
+      "timeS": 2.6,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4072,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 79,
+      "tick": 20738,
+      "timeS": 2.633,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4128,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 80,
+      "tick": 20740,
+      "timeS": 2.667,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4183,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 81,
+      "tick": 20742,
+      "timeS": 2.7,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4239,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 82,
+      "tick": 20744,
+      "timeS": 2.733,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4294,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 83,
+      "tick": 20746,
+      "timeS": 2.767,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.435,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 84,
+      "tick": 20748,
+      "timeS": 2.8,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4406,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 85,
+      "tick": 20750,
+      "timeS": 2.833,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4461,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 86,
+      "tick": 20752,
+      "timeS": 2.867,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4517,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 87,
+      "tick": 20754,
+      "timeS": 2.9,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4572,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 88,
+      "tick": 20756,
+      "timeS": 2.933,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4628,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 89,
+      "tick": 20758,
+      "timeS": 2.967,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4683,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 90,
+      "tick": 20760,
+      "timeS": 3,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4739,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 91,
+      "tick": 20762,
+      "timeS": 3.033,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4794,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 92,
+      "tick": 20764,
+      "timeS": 3.067,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.485,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 93,
+      "tick": 20766,
+      "timeS": 3.1,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4906,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 94,
+      "tick": 20768,
+      "timeS": 3.133,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.4961,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 95,
+      "tick": 20770,
+      "timeS": 3.167,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5017,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 96,
+      "tick": 20772,
+      "timeS": 3.2,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5072,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 97,
+      "tick": 20774,
+      "timeS": 3.233,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5128,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 98,
+      "tick": 20776,
+      "timeS": 3.267,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5183,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 99,
+      "tick": 20778,
+      "timeS": 3.3,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5239,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 100,
+      "tick": 20780,
+      "timeS": 3.333,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5294,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 101,
+      "tick": 20782,
+      "timeS": 3.367,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.535,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 102,
+      "tick": 20784,
+      "timeS": 3.4,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5406,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 103,
+      "tick": 20786,
+      "timeS": 3.433,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5461,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 104,
+      "tick": 20788,
+      "timeS": 3.467,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5517,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 105,
+      "tick": 20790,
+      "timeS": 3.5,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5572,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 106,
+      "tick": 20792,
+      "timeS": 3.533,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5628,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 107,
+      "tick": 20794,
+      "timeS": 3.567,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5683,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 108,
+      "tick": 20796,
+      "timeS": 3.6,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5739,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 109,
+      "tick": 20798,
+      "timeS": 3.633,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5794,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 110,
+      "tick": 20800,
+      "timeS": 3.667,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.585,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 111,
+      "tick": 20802,
+      "timeS": 3.7,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5906,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 112,
+      "tick": 20804,
+      "timeS": 3.733,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.5961,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 113,
+      "tick": 20806,
+      "timeS": 3.767,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6017,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 114,
+      "tick": 20808,
+      "timeS": 3.8,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6072,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 115,
+      "tick": 20810,
+      "timeS": 3.833,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6128,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 116,
+      "tick": 20812,
+      "timeS": 3.867,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6183,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 117,
+      "tick": 20814,
+      "timeS": 3.9,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6239,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 118,
+      "tick": 20816,
+      "timeS": 3.933,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6294,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 119,
+      "tick": 20818,
+      "timeS": 3.967,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.635,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 120,
+      "tick": 20820,
+      "timeS": 4,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6406,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 121,
+      "tick": 20822,
+      "timeS": 4.033,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6461,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": true,
+      "cause": "lid_hiding_mask"
+    },
+    {
+      "frame": 122,
+      "tick": 20824,
+      "timeS": 4.067,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6517,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 123,
+      "tick": 20826,
+      "timeS": 4.1,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6572,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 124,
+      "tick": 20828,
+      "timeS": 4.133,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6628,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 125,
+      "tick": 20830,
+      "timeS": 4.167,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6683,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 126,
+      "tick": 20832,
+      "timeS": 4.2,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6739,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 127,
+      "tick": 20834,
+      "timeS": 4.233,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6794,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 128,
+      "tick": 20836,
+      "timeS": 4.267,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.685,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 129,
+      "tick": 20838,
+      "timeS": 4.3,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6906,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 130,
+      "tick": 20840,
+      "timeS": 4.333,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.6961,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 131,
+      "tick": 20842,
+      "timeS": 4.367,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7017,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 132,
+      "tick": 20844,
+      "timeS": 4.4,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7072,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 133,
+      "tick": 20846,
+      "timeS": 4.433,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7128,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 134,
+      "tick": 20848,
+      "timeS": 4.467,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7183,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 135,
+      "tick": 20850,
+      "timeS": 4.5,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7239,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 136,
+      "tick": 20852,
+      "timeS": 4.533,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7294,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 137,
+      "tick": 20854,
+      "timeS": 4.567,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.735,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 138,
+      "tick": 20856,
+      "timeS": 4.6,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7406,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 139,
+      "tick": 20858,
+      "timeS": 4.633,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7461,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 140,
+      "tick": 20860,
+      "timeS": 4.667,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7517,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 141,
+      "tick": 20862,
+      "timeS": 4.7,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7572,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 142,
+      "tick": 20864,
+      "timeS": 4.733,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7628,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 143,
+      "tick": 20866,
+      "timeS": 4.767,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7683,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 144,
+      "tick": 20868,
+      "timeS": 4.8,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7739,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 145,
+      "tick": 20870,
+      "timeS": 4.833,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7794,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 146,
+      "tick": 20872,
+      "timeS": 4.867,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.785,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 147,
+      "tick": 20874,
+      "timeS": 4.9,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7906,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 148,
+      "tick": 20876,
+      "timeS": 4.933,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.7961,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 149,
+      "tick": 20878,
+      "timeS": 4.967,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8017,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 150,
+      "tick": 20880,
+      "timeS": 5,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8072,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 151,
+      "tick": 20882,
+      "timeS": 5.033,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8128,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 152,
+      "tick": 20884,
+      "timeS": 5.067,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8183,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 153,
+      "tick": 20886,
+      "timeS": 5.1,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8239,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 154,
+      "tick": 20888,
+      "timeS": 5.133,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8294,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 155,
+      "tick": 20890,
+      "timeS": 5.167,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.835,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 156,
+      "tick": 20892,
+      "timeS": 5.2,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8406,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 157,
+      "tick": 20894,
+      "timeS": 5.233,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8461,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 158,
+      "tick": 20896,
+      "timeS": 5.267,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8517,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 159,
+      "tick": 20898,
+      "timeS": 5.3,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8572,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 160,
+      "tick": 20900,
+      "timeS": 5.333,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8628,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 161,
+      "tick": 20902,
+      "timeS": 5.367,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8683,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 162,
+      "tick": 20904,
+      "timeS": 5.4,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8739,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 163,
+      "tick": 20906,
+      "timeS": 5.433,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8794,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 164,
+      "tick": 20908,
+      "timeS": 5.467,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.885,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 165,
+      "tick": 20910,
+      "timeS": 5.5,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8906,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 166,
+      "tick": 20912,
+      "timeS": 5.533,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.8961,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 167,
+      "tick": 20914,
+      "timeS": 5.567,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9017,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 168,
+      "tick": 20916,
+      "timeS": 5.6,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9072,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 169,
+      "tick": 20918,
+      "timeS": 5.633,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9128,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 170,
+      "tick": 20920,
+      "timeS": 5.667,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9183,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 171,
+      "tick": 20922,
+      "timeS": 5.7,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9239,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 172,
+      "tick": 20924,
+      "timeS": 5.733,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9294,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 173,
+      "tick": 20926,
+      "timeS": 5.767,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.935,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 174,
+      "tick": 20928,
+      "timeS": 5.8,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9406,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 175,
+      "tick": 20930,
+      "timeS": 5.833,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9461,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 176,
+      "tick": 20932,
+      "timeS": 5.867,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9517,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 177,
+      "tick": 20934,
+      "timeS": 5.9,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9572,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 178,
+      "tick": 20936,
+      "timeS": 5.933,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9628,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 179,
+      "tick": 20938,
+      "timeS": 5.967,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9683,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 180,
+      "tick": 20940,
+      "timeS": 6,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9739,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 181,
+      "tick": 20942,
+      "timeS": 6.033,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9794,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 182,
+      "tick": 20944,
+      "timeS": 6.067,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.985,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 183,
+      "tick": 20946,
+      "timeS": 6.1,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9906,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 184,
+      "tick": 20948,
+      "timeS": 6.133,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 0.9961,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 185,
+      "tick": 20950,
+      "timeS": 6.167,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 186,
+      "tick": 20952,
+      "timeS": 6.2,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 187,
+      "tick": 20954,
+      "timeS": 6.233,
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.438,
+      "pitchDeg": -34.897,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 188,
+      "tick": 20956,
+      "timeS": 6.267,
+      "pos": [
+        -1.312,
+        -3,
+        -110.293
+      ],
+      "yawDeg": -55.71,
+      "pitchDeg": -35.315,
+      "dYawPerFrame": -1.272,
+      "dPitchPerFrame": -0.418,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 189,
+      "tick": 20958,
+      "timeS": 6.3,
+      "pos": [
+        -1.312,
+        -3,
+        -110.337
+      ],
+      "yawDeg": -57.021,
+      "pitchDeg": -35.728,
+      "dYawPerFrame": -1.311,
+      "dPitchPerFrame": -0.413,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 190,
+      "tick": 20960,
+      "timeS": 6.333,
+      "pos": [
+        -1.312,
+        -3,
+        -110.38
+      ],
+      "yawDeg": -58.373,
+      "pitchDeg": -36.134,
+      "dYawPerFrame": -1.352,
+      "dPitchPerFrame": -0.406,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 191,
+      "tick": 20962,
+      "timeS": 6.367,
+      "pos": [
+        -1.312,
+        -3,
+        -110.423
+      ],
+      "yawDeg": -59.764,
+      "pitchDeg": -36.532,
+      "dYawPerFrame": -1.391,
+      "dPitchPerFrame": -0.398,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 192,
+      "tick": 20964,
+      "timeS": 6.4,
+      "pos": [
+        -1.312,
+        -3,
+        -110.467
+      ],
+      "yawDeg": -61.164,
+      "pitchDeg": -36.921,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.389,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0.03,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 193,
+      "tick": 20966,
+      "timeS": 6.433,
+      "pos": [
+        -1.312,
+        -3,
+        -110.51
+      ],
+      "yawDeg": -62.564,
+      "pitchDeg": -37.299,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.378,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0.09,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 194,
+      "tick": 20968,
+      "timeS": 6.467,
+      "pos": [
+        -1.312,
+        -3,
+        -110.553
+      ],
+      "yawDeg": -63.964,
+      "pitchDeg": -37.665,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.366,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0.17,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 195,
+      "tick": 20970,
+      "timeS": 6.5,
+      "pos": [
+        -1.312,
+        -3,
+        -110.597
+      ],
+      "yawDeg": -65.364,
+      "pitchDeg": -38.016,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.351,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0.29,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 196,
+      "tick": 20972,
+      "timeS": 6.533,
+      "pos": [
+        -1.312,
+        -3,
+        -110.64
+      ],
+      "yawDeg": -66.764,
+      "pitchDeg": -38.352,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.336,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0.44,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 197,
+      "tick": 20974,
+      "timeS": 6.567,
+      "pos": [
+        -1.312,
+        -3,
+        -110.683
+      ],
+      "yawDeg": -68.164,
+      "pitchDeg": -38.67,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.318,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0.62,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 198,
+      "tick": 20976,
+      "timeS": 6.6,
+      "pos": [
+        -1.312,
+        -3,
+        -110.727
+      ],
+      "yawDeg": -69.564,
+      "pitchDeg": -38.97,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.3,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 0.83,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 199,
+      "tick": 20978,
+      "timeS": 6.633,
+      "pos": [
+        -1.312,
+        -3,
+        -110.77
+      ],
+      "yawDeg": -70.964,
+      "pitchDeg": -39.249,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.279,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 1.06,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 200,
+      "tick": 20980,
+      "timeS": 6.667,
+      "pos": [
+        -1.312,
+        -3,
+        -110.813
+      ],
+      "yawDeg": -72.364,
+      "pitchDeg": -39.506,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.257,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 1.31,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 201,
+      "tick": 20982,
+      "timeS": 6.7,
+      "pos": [
+        -1.312,
+        -3,
+        -110.857
+      ],
+      "yawDeg": -73.764,
+      "pitchDeg": -39.739,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.233,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 1.59,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 202,
+      "tick": 20984,
+      "timeS": 6.733,
+      "pos": [
+        -1.312,
+        -3,
+        -110.9
+      ],
+      "yawDeg": -75.164,
+      "pitchDeg": -39.947,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.208,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 1.88,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 203,
+      "tick": 20986,
+      "timeS": 6.767,
+      "pos": [
+        -1.312,
+        -3,
+        -110.943
+      ],
+      "yawDeg": -76.564,
+      "pitchDeg": -40.129,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.182,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 2.2,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 204,
+      "tick": 20988,
+      "timeS": 6.8,
+      "pos": [
+        -1.312,
+        -3,
+        -110.987
+      ],
+      "yawDeg": -77.964,
+      "pitchDeg": -40.283,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.154,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 2.53,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 205,
+      "tick": 20990,
+      "timeS": 6.833,
+      "pos": [
+        -1.312,
+        -3,
+        -111.03
+      ],
+      "yawDeg": -79.364,
+      "pitchDeg": -40.408,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.125,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 2.87,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 206,
+      "tick": 20992,
+      "timeS": 6.867,
+      "pos": [
+        -1.312,
+        -3,
+        -111.073
+      ],
+      "yawDeg": -80.764,
+      "pitchDeg": -40.504,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.096,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 3.22,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 207,
+      "tick": 20994,
+      "timeS": 6.9,
+      "pos": [
+        -1.312,
+        -3,
+        -111.117
+      ],
+      "yawDeg": -82.164,
+      "pitchDeg": -40.57,
+      "dYawPerFrame": -1.4,
+      "dPitchPerFrame": -0.066,
+      "lidOpen": 1,
+      "maskLifted": false,
+      "offAxisDeg": 3.59,
+      "lidBlocksCenter": false,
+      "cause": "clear"
+    },
+    {
+      "frame": 208,
+      "tick": 20996,
+      "timeS": 6.933,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -39.779,
+      "dYawPerFrame": -0.7,
+      "dPitchPerFrame": 0.791,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 3.45,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 209,
+      "tick": 20998,
+      "timeS": 6.967,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -38.179,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 4.15,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 210,
+      "tick": 21000,
+      "timeS": 7,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -36.579,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 5.27,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 211,
+      "tick": 21002,
+      "timeS": 7.033,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -34.979,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 6.58,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 212,
+      "tick": 21004,
+      "timeS": 7.067,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -33.379,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 8,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 213,
+      "tick": 21006,
+      "timeS": 7.1,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -31.779,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 9.48,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 214,
+      "tick": 21008,
+      "timeS": 7.133,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -30.179,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 10.99,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 215,
+      "tick": 21010,
+      "timeS": 7.167,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -28.579,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 12.53,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 216,
+      "tick": 21012,
+      "timeS": 7.2,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -26.979,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 14.08,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 217,
+      "tick": 21014,
+      "timeS": 7.233,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -25.379,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 15.63,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 218,
+      "tick": 21016,
+      "timeS": 7.267,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -23.779,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 17.2,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 219,
+      "tick": 21018,
+      "timeS": 7.3,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -22.179,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 18.77,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 220,
+      "tick": 21020,
+      "timeS": 7.333,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -20.579,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 20.35,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 221,
+      "tick": 21022,
+      "timeS": 7.367,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -18.979,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 21.93,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 222,
+      "tick": 21024,
+      "timeS": 7.4,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -17.379,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 23.51,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 223,
+      "tick": 21026,
+      "timeS": 7.433,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -15.779,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 25.09,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 224,
+      "tick": 21028,
+      "timeS": 7.467,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -14.179,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 26.68,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 225,
+      "tick": 21030,
+      "timeS": 7.5,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -12.579,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 28.26,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 226,
+      "tick": 21032,
+      "timeS": 7.533,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -10.979,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 29.85,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 227,
+      "tick": 21034,
+      "timeS": 7.567,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -9.379,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 31.44,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 228,
+      "tick": 21036,
+      "timeS": 7.6,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -7.779,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 33.03,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 229,
+      "tick": 21038,
+      "timeS": 7.633,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -6.179,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 1.6,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 34.62,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 230,
+      "tick": 21040,
+      "timeS": 7.667,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0.449,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 35.07,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 231,
+      "tick": 21042,
+      "timeS": 7.7,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 35.07,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 232,
+      "tick": 21044,
+      "timeS": 7.733,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 35.07,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 233,
+      "tick": 21046,
+      "timeS": 7.767,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 35.07,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 234,
+      "tick": 21048,
+      "timeS": 7.8,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 35.07,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 235,
+      "tick": 21050,
+      "timeS": 7.833,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 35.07,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 236,
+      "tick": 21052,
+      "timeS": 7.867,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 35.07,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 237,
+      "tick": 21054,
+      "timeS": 7.9,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 35.07,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 238,
+      "tick": 21056,
+      "timeS": 7.933,
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.864,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 35.07,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 239,
+      "tick": 21058,
+      "timeS": 7.967,
+      "pos": [
+        -1.283,
+        -3,
+        -111.043
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": -77.853,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 76.56,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 240,
+      "tick": 21060,
+      "timeS": 8,
+      "pos": [
+        -1.255,
+        -3,
+        -110.961
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 79.43,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 241,
+      "tick": 21062,
+      "timeS": 8.033,
+      "pos": [
+        -1.226,
+        -3,
+        -110.88
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 82.34,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 242,
+      "tick": 21064,
+      "timeS": 8.067,
+      "pos": [
+        -1.198,
+        -3,
+        -110.798
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 85.27,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 243,
+      "tick": 21066,
+      "timeS": 8.1,
+      "pos": [
+        -1.169,
+        -3,
+        -110.716
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 88.2,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 244,
+      "tick": 21068,
+      "timeS": 8.133,
+      "pos": [
+        -1.14,
+        -3,
+        -110.634
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 91.12,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 245,
+      "tick": 21070,
+      "timeS": 8.167,
+      "pos": [
+        -1.112,
+        -3,
+        -110.552
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 94.02,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 246,
+      "tick": 21072,
+      "timeS": 8.2,
+      "pos": [
+        -1.083,
+        -3,
+        -110.471
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 96.87,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 247,
+      "tick": 21074,
+      "timeS": 8.233,
+      "pos": [
+        -1.054,
+        -3,
+        -110.389
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 99.67,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 248,
+      "tick": 21076,
+      "timeS": 8.267,
+      "pos": [
+        -1.026,
+        -3,
+        -110.307
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 102.41,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 249,
+      "tick": 21078,
+      "timeS": 8.3,
+      "pos": [
+        -0.997,
+        -3,
+        -110.225
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 105.08,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 250,
+      "tick": 21080,
+      "timeS": 8.333,
+      "pos": [
+        -0.969,
+        -3,
+        -110.143
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 107.66,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 251,
+      "tick": 21082,
+      "timeS": 8.367,
+      "pos": [
+        -0.94,
+        -3,
+        -110.062
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 110.15,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 252,
+      "tick": 21084,
+      "timeS": 8.4,
+      "pos": [
+        -0.911,
+        -3,
+        -109.98
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 112.55,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 253,
+      "tick": 21086,
+      "timeS": 8.433,
+      "pos": [
+        -0.883,
+        -3,
+        -109.898
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 114.85,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 254,
+      "tick": 21088,
+      "timeS": 8.467,
+      "pos": [
+        -0.854,
+        -3,
+        -109.816
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 117.05,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 255,
+      "tick": 21090,
+      "timeS": 8.5,
+      "pos": [
+        -0.825,
+        -3,
+        -109.734
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 119.16,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 256,
+      "tick": 21092,
+      "timeS": 8.533,
+      "pos": [
+        -0.797,
+        -3,
+        -109.653
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 121.17,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 257,
+      "tick": 21094,
+      "timeS": 8.567,
+      "pos": [
+        -0.768,
+        -3,
+        -109.571
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 123.08,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 258,
+      "tick": 21096,
+      "timeS": 8.6,
+      "pos": [
+        -0.74,
+        -3,
+        -109.489
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 124.9,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 259,
+      "tick": 21098,
+      "timeS": 8.633,
+      "pos": [
+        -0.711,
+        -3,
+        -109.407
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 126.64,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 260,
+      "tick": 21100,
+      "timeS": 8.667,
+      "pos": [
+        -0.682,
+        -3,
+        -109.325
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 128.28,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 261,
+      "tick": 21102,
+      "timeS": 8.7,
+      "pos": [
+        -0.654,
+        -3,
+        -109.243
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 129.85,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 262,
+      "tick": 21104,
+      "timeS": 8.733,
+      "pos": [
+        -0.625,
+        -3,
+        -109.162
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 131.33,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 263,
+      "tick": 21106,
+      "timeS": 8.767,
+      "pos": [
+        -0.596,
+        -3,
+        -109.08
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 132.74,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 264,
+      "tick": 21108,
+      "timeS": 8.8,
+      "pos": [
+        -0.568,
+        -3,
+        -108.998
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 134.08,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 265,
+      "tick": 21110,
+      "timeS": 8.833,
+      "pos": [
+        -0.539,
+        -3,
+        -108.916
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 135.36,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 266,
+      "tick": 21112,
+      "timeS": 8.867,
+      "pos": [
+        -0.511,
+        -3,
+        -108.834
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 136.57,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 267,
+      "tick": 21114,
+      "timeS": 8.9,
+      "pos": [
+        -0.482,
+        -3,
+        -108.753
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 137.72,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 268,
+      "tick": 21116,
+      "timeS": 8.933,
+      "pos": [
+        -0.453,
+        -3,
+        -108.671
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 138.81,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 269,
+      "tick": 21118,
+      "timeS": 8.967,
+      "pos": [
+        -0.425,
+        -3,
+        -108.589
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 139.85,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 270,
+      "tick": 21120,
+      "timeS": 9,
+      "pos": [
+        -0.396,
+        -3,
+        -108.507
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 140.85,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 271,
+      "tick": 21122,
+      "timeS": 9.033,
+      "pos": [
+        -0.368,
+        -3,
+        -108.425
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 141.79,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 272,
+      "tick": 21124,
+      "timeS": 9.067,
+      "pos": [
+        -0.339,
+        -3,
+        -108.344
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 142.69,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 273,
+      "tick": 21126,
+      "timeS": 9.1,
+      "pos": [
+        -0.31,
+        -3,
+        -108.262
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 143.55,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 274,
+      "tick": 21128,
+      "timeS": 9.133,
+      "pos": [
+        -0.282,
+        -3,
+        -108.18
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 144.37,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 275,
+      "tick": 21130,
+      "timeS": 9.167,
+      "pos": [
+        -0.253,
+        -3,
+        -108.098
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 145.15,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 276,
+      "tick": 21132,
+      "timeS": 9.2,
+      "pos": [
+        -0.224,
+        -3,
+        -108.016
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 145.9,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 277,
+      "tick": 21134,
+      "timeS": 9.233,
+      "pos": [
+        -0.196,
+        -3,
+        -107.935
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 146.61,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 278,
+      "tick": 21136,
+      "timeS": 9.267,
+      "pos": [
+        -0.167,
+        -3,
+        -107.853
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 147.29,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 279,
+      "tick": 21138,
+      "timeS": 9.3,
+      "pos": [
+        -0.139,
+        -3,
+        -107.771
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 147.95,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    },
+    {
+      "frame": 280,
+      "tick": 21140,
+      "timeS": 9.333,
+      "pos": [
+        -0.11,
+        -3,
+        -107.689
+      ],
+      "yawDeg": -160.717,
+      "pitchDeg": -5.73,
+      "dYawPerFrame": 0,
+      "dPitchPerFrame": 0,
+      "lidOpen": 1,
+      "maskLifted": true,
+      "offAxisDeg": 148.58,
+      "lidBlocksCenter": false,
+      "cause": "mask_lifted"
+    }
+  ]
+}

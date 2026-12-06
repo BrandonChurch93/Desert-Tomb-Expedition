@@ -1,0 +1,42 @@
+# Burial R4 Evidence Recovery Manifest
+# Generated: 2026-12-06T14:03Z (no rerender, no second build, existing verified originals only)
+# Camera timing slice branch: agent/burial-r4-gaze-timing @ 8c50359740cea3cdac59983ba0347c8f95d70a7c
+
+## Verified Immutable Reference Targets (Unchanged)
+05bcbb30c773e383530938b451daf0611aa96e46b0db5ab9b1cf84cb6f142764  S10.png
+e8fa662eae1131e116281717ea9debd2c621216736625832aa3c66822fd57c6b  T-F.png
+5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d  kit/04-LOOK.md
+
+## Silent Native-Speed 30fps MP4 Clips (960x540, H.264, 281 frames = 9.366s, ffmpeg -v error -f null DECODE_OK)
+# Format: <bytes>  <sha256>  <status>  <proof_path>  <original_path>
+2692798  399929e6ed3fde672cadd3ec84426f269bc089acc26f89b739414ab75477be8d  DECODE_OK  proofs/burial_r4/clips/orig_discovery_30fps.mp4       out/work/burial_r4/orig_discovery_30fps.mp4
+5339533  83a98985880d183a49b942a3e1feba2755609a7b816c3dcd78417040ae420665  DECODE_OK  proofs/burial_r4/clips/r3_gaze_discovery_30fps.mp4    out/work/burial_r4/r3_gaze_discovery_30fps.mp4
+5990011  bff2ed042e887e86639ed2c544b809361642dd2073ed9f5aa1807020a25ccdcd  DECODE_OK  proofs/burial_r4/clips/r4_timing_discovery_30fps.mp4  out/work/burial_r4/r4_timing_discovery_30fps.mp4
+
+## Five Key Unmarked Film Stills (960x540, PNG, unchanged mask finish, ?mode=autopilot)
+1021654  e90f241c288e0f8df3bee0dc2fe8a4a0c13fb120a5902f8db47d62c1a8db1480  VERIFIED   proofs/burial_r4/stills/orig_t20900.png       out/work/burial_r4/stills/orig_t20900.png
+ 769400  34239fd75f9a77064d75259c8d45bb6f1f9732dd7057e15489f996cb84a40f12  VERIFIED   proofs/burial_r4/stills/r3_gaze_t20900.png    out/work/burial_r4/stills/r3_gaze_t20900.png
+ 744445  85b2a69b9afc15bfed19f90e1215c5f4207306f181fed4fd00e18b4a2d779b6d  VERIFIED   proofs/burial_r4/stills/r4_timing_t20900.png  out/work/burial_r4/stills/r4_timing_t20900.png
+ 937934  09e21032457d3fc28c829f79eb3741a85d99aab5ee38bc097203a503f15026b7  VERIFIED   proofs/burial_r4/stills/r3_gaze_t21056.png    out/work/burial_r4/stills/r3_gaze_t21056.png
+ 723500  8660aa3b5469696f4a3a19d87be220f336f0f0306bffe29075433fae908e6bf4  VERIFIED   proofs/burial_r4/stills/r4_timing_t21056.png  out/work/burial_r4/stills/r4_timing_t21056.png
+
+## Earlier Heartbeat Stills (byte-identical copies of originals above/below)
+# HB1 (13:13 UTC):
+1021654  e90f241c288e0f8df3bee0dc2fe8a4a0c13fb120a5902f8db47d62c1a8db1480  VERIFIED   proofs/burial_r4/stills/orig_t20900.png       out/work/burial_r4/attach/hb1_orig_t20900.png
+ 769400  34239fd75f9a77064d75259c8d45bb6f1f9732dd7057e15489f996cb84a40f12  VERIFIED   proofs/burial_r4/stills/r3_gaze_t20900.png    out/work/burial_r4/attach/hb1_r3_gaze_t20900.png
+# HB2 (13:34 UTC, t=20850 lidOpen=72.4% mummy + enamel legibility):
+ 749865  5b105ad6db6c22a994c33e6e0c3cd1c50e1635a7bdb9c3d166985e13e9684ca6  VERIFIED   proofs/burial_r4/stills/r3_gaze_t20850.png    out/work/burial_r4/attach/hb2_r3_gaze_t20850.png
+ 719787  6fa44f556363725bfafc018acbdc7355b887cd9ff16590aee565065c2a1c68c1  VERIFIED   proofs/burial_r4/stills/r4_timing_t20850.png  out/work/burial_r4/attach/hb2_r4_timing_t20850.png
+
+## Free-Player Live Deliberate Look-Away Stills (R3 and R4 kept strictly separate!)
+# IMPORTANT: Both browser ?mode=live captures below were taken at camp spawn (NOT inside Area 8 beside the sarcophagus)
+# because window.__DTE__.state() returns a clone and did not teleport the live walker. Do NOT equate R3 live demonstration
+# with R4 live proof, and do NOT treat either camp-spawn still as an Area 8 browser screenshot.
+# R4 Area 8 beside-sarcophagus live deliberate look-away is verified by Vitest unit test src/walk/burial-gaze-isolation.test.ts (8/8 passed on 8c503597).
+ 253491  6b8e47366a7e37b1f017b320998043daf057078e552aefbf3d18c687580f56de  R3_LIVE_CAMP_SPAWN_ONLY  proofs/burial_r4/stills/r3_gaze_live_deliberate_lookaway.png    out/work/burial_r4/stills/r3_gaze_live_deliberate_lookaway.png
+ 217317  fb5bb5149eda2ef3ffdf522cc98672cf77c4aef0498c30814d2f67065d86f58a  R4_LIVE_CAMP_SPAWN_ONLY  proofs/burial_r4/stills/r4_timing_live_deliberate_lookaway.png  out/work/burial_r4/stills/r4_timing_live_deliberate_lookaway.png
+
+## Explicit Missing / Failed Items Check
+- Missing native-speed MP4 clips: NONE (all 3 present and DECODE_OK).
+- Failed MP4 encoders/decoders: NONE (all 3 pass ffprobe + ffmpeg full null decode with 0 errors).
+- Missing Area 8 browser free-player screenshot: EXPLICITLY MISSING (live browser captures landed at camp spawn due to state() returning a clone; Area 8 live deliberate look-away for R4 is proved by Vitest unit test only, not a browser Area 8 still).
