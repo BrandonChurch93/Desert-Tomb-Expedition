@@ -82,3 +82,19 @@ UNKNOWN: T-D stands in its own light (a warm key from its left) with its head tu
   3. The cheek's plane edge that shows at the three-quarter camera (STATED from the stills).
   4. The forearms and fists: wide flat planes in clay (MEASURED edge 0.10) that the gold turns into banded reflections (0.60).
   5. The jaw-to-neck line (STATED from the stills).
+
+## 12:35 AM: gates
+
+`npm run typecheck` exit 0; `npm run dist-check` exit 0 (PASS). `npx vitest run tools/still-fresh.test.mjs`: failed at 12:30 AM beside my own measure jobs ("expected 1 to be +0", line 42, one pixel); failed again at 12:33 AM with nothing of mine running (the same line, one pixel); held at 12:35 AM with nothing of mine running (1 passed, 207 s). The machine's load average was near 2.5 of 4 cores throughout. My commits since the merge change no file the engine loads. UNKNOWN whether the load or the merged code causes it; round 24 measured the same one-pixel failure beside a busy machine.
+
+## 12:41 AM: the engine's own gallery camera (`gallery.look`, the look-sample camera of `world/layout.json`), by the shared still tool
+
+Three film stills by `tools/still.mjs`: the engine's clay view (`gallery.look.clay`), the original, and the candidate's maps swapped in (my files put back by `git checkout`). King 1 stands at the picture's left, seen from below at a three-quarter angle, 3.4 mm to the pixel. Regions are his own triangles laid into the picture through the camera by code (`round26-logs/look26.py`, `look26.txt`).
+
+MEASURED, clay / original / candidate:
+- Face: edge 1.52 / 4.54 / 4.21 L* per pixel (the candidate keeps 0.89 of the gold's edge over clay's); hard pixels 4.7% / 24.8% / 21.3%; light spread (95th less 5th percentile of L*) 22.2 / 59.6 / 56.0; highlight ratio 3.71 / 4.17 / 3.94; chroma 0.0 / 45.1 / 45.8.
+- Neck and chest, fists and forearms: the candidate is equal to the original in every number.
+- Candidate against original: 7,198 of the head's 18,025 pixels differ (largest 53 levels, mean 3.3). Outside the head 416 of 4,143,575 pixels differ, 25 of them by more than 2 levels (largest 21), all in thin upright strips far from King 1 (rows 701 to 894; columns 614 to 621, 888 to 890, 1829, 2098 to 2103).
+- In this camera's torch light the clay's own highlight ratio is high (face 3.71, fists 6.93), so that ratio does not tell metal from clay here; edge and light spread do.
+
+STATED (own crops, three states side by side): the candidate's face reads as gold metal at this camera, with the cheek's bright highlight held; against the original the change is slight. UNKNOWN: what the 25 far pixels are. They lie where the wall torches stand in the picture (STATED), and the two stills come from two builds; this may be the same small unsteadiness the freshness check trips on.

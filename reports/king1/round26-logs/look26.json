@@ -1,0 +1,141 @@
+{
+ "face": {
+  "clay": {
+   "L5": 15.16,
+   "L50": 25.32,
+   "L95": 37.41,
+   "L99": 47.99,
+   "highlight": 3.71,
+   "chroma": 0.0,
+   "edge": 1.52,
+   "hard": 4.7
+  },
+  "original": {
+   "L5": 24.55,
+   "L50": 49.43,
+   "L95": 84.15,
+   "L99": 89.31,
+   "highlight": 4.17,
+   "chroma": 45.13,
+   "edge": 4.54,
+   "hard": 24.8
+  },
+  "S45": {
+   "L5": 24.97,
+   "L50": 50.12,
+   "L95": 81.01,
+   "L99": 88.4,
+   "highlight": 3.94,
+   "chroma": 45.82,
+   "edge": 4.21,
+   "hard": 21.27,
+   "edge_kept": 0.89
+  }
+ },
+ "head, band foot to chin": {
+  "clay": {
+   "L5": 15.64,
+   "L50": 28.41,
+   "L95": 56.7,
+   "L99": 62.08,
+   "highlight": 5.43,
+   "chroma": 0.0,
+   "edge": 1.42,
+   "hard": 4.3
+  },
+  "original": {
+   "L5": 17.95,
+   "L50": 38.92,
+   "L95": 75.99,
+   "L99": 87.51,
+   "highlight": 6.7,
+   "chroma": 40.71,
+   "edge": 3.39,
+   "hard": 16.77
+  },
+  "S45": {
+   "L5": 18.06,
+   "L50": 39.97,
+   "L95": 73.52,
+   "L99": 85.61,
+   "highlight": 5.98,
+   "chroma": 41.26,
+   "edge": 3.17,
+   "hard": 14.27,
+   "edge_kept": 0.89
+  }
+ },
+ "neck and chest (not lifted)": {
+  "clay": {
+   "L5": 24.87,
+   "L50": 34.45,
+   "L95": 45.63,
+   "L99": 56.4,
+   "highlight": 2.95,
+   "chroma": 0.01,
+   "edge": 1.13,
+   "hard": 5.14
+  },
+  "original": {
+   "L5": 23.03,
+   "L50": 41.89,
+   "L95": 61.23,
+   "L99": 65.99,
+   "highlight": 2.84,
+   "chroma": 42.65,
+   "edge": 3.99,
+   "hard": 19.53
+  },
+  "S45": {
+   "L5": 23.03,
+   "L50": 41.89,
+   "L95": 61.23,
+   "L99": 65.99,
+   "highlight": 2.84,
+   "chroma": 42.65,
+   "edge": 3.99,
+   "hard": 19.53,
+   "edge_kept": 1.0
+  }
+ },
+ "fists and forearms (not lifted)": {
+  "clay": {
+   "L5": 12.74,
+   "L50": 29.29,
+   "L95": 65.49,
+   "L99": 70.35,
+   "highlight": 6.93,
+   "chroma": 0.0,
+   "edge": 1.46,
+   "hard": 3.27
+  },
+  "original": {
+   "L5": 21.46,
+   "L50": 53.01,
+   "L95": 73.6,
+   "L99": 80.71,
+   "highlight": 2.75,
+   "chroma": 43.4,
+   "edge": 2.39,
+   "hard": 6.15
+  },
+  "S45": {
+   "L5": 21.46,
+   "L50": 53.01,
+   "L95": 73.6,
+   "L99": 80.71,
+   "highlight": 2.75,
+   "chroma": 43.4,
+   "edge": 2.39,
+   "hard": 6.15,
+   "edge_kept": 1.0
+  }
+ },
+ "difference S45": {
+  "inside": 7198,
+  "inside_max": 53,
+  "outside": 416,
+  "outside_max": 21,
+  "outside_over2": 25
+ }
+}

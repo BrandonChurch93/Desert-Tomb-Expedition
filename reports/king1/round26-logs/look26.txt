@@ -1,0 +1,21 @@
+face: 2817 triangles facing the camera, 6314 pixels, rows 252..370 cols 242..332, 4.31 m away, 3.38 mm to the pixel
+  clay         L*  15.2 / 25.3 / 37.4 / 48.0  highlight 3.71  chroma 0.0  edge 1.52  hard%  4.70
+  original     L*  24.6 / 49.4 / 84.2 / 89.3  highlight 4.17  chroma 45.1  edge 4.54  hard% 24.80
+  S45          L*  25.0 / 50.1 / 81.0 / 88.4  highlight 3.94  chroma 45.8  edge 4.21  hard% 21.27
+head, band foot to chin: 4028 triangles facing the camera, 16316 pixels, rows 231..392 cols 180..332, 4.30 m away, 3.37 mm to the pixel
+  clay         L*  15.6 / 28.4 / 56.7 / 62.1  highlight 5.43  chroma 0.0  edge 1.42  hard%  4.30
+  original     L*  18.0 / 38.9 / 76.0 / 87.5  highlight 6.70  chroma 40.7  edge 3.39  hard% 16.77
+  S45          L*  18.1 / 40.0 / 73.5 / 85.6  highlight 5.98  chroma 41.3  edge 3.17  hard% 14.27
+neck and chest (not lifted): 340 triangles facing the camera, 3579 pixels, rows 370..457 cols 228..319, 4.28 m away, 3.35 mm to the pixel
+  clay         L*  24.9 / 34.5 / 45.6 / 56.4  highlight 2.95  chroma 0.0  edge 1.13  hard%  5.14
+  original     L*  23.0 / 41.9 / 61.2 / 66.0  highlight 2.84  chroma 42.7  edge 3.99  hard% 19.53
+  S45          L*  23.0 / 41.9 / 61.2 / 66.0  highlight 2.84  chroma 42.7  edge 3.99  hard% 19.53
+fists and forearms (not lifted): 2089 triangles facing the camera, 14150 pixels, rows 486..618 cols 192..428, 4.28 m away, 3.35 mm to the pixel
+  clay         L*  12.7 / 29.3 / 65.5 / 70.4  highlight 6.93  chroma 0.0  edge 1.46  hard%  3.27
+  original     L*  21.5 / 53.0 / 73.6 / 80.7  highlight 2.75  chroma 43.4  edge 2.39  hard%  6.15
+  S45          L*  21.5 / 53.0 / 73.6 / 80.7  highlight 2.75  chroma 43.4  edge 2.39  hard%  6.15
+face, S45 keeps 0.89 of the original gold's edge over clay's
+head, band foot to chin, S45 keeps 0.89 of the original gold's edge over clay's
+neck and chest (not lifted), S45 keeps 1.00 of the original gold's edge over clay's
+fists and forearms (not lifted), S45 keeps 1.00 of the original gold's edge over clay's
+S45 against original: inside the head's mask (3 pixels wider) 7198 of 18025 pixels differ, largest 53 levels, mean 3.34; outside it 416 of 4143575 differ, largest 21, over 2 levels: 25
