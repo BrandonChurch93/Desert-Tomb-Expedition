@@ -118,6 +118,92 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
   return t;
 }
 
+/**
+ * Uncarved weathered dressed sandstone surface for the Gallery-facing (-Z) reverse side of the
+ * exit slab: mottled sedimentary stone grain, subtle vertical dust streaks, darkened foot,
+ * perimeter joint shadow, and a matching micro-relief bump map. Carries no carved motif.
+ */
+function createReverseSlabStoneTextures(): { map: THREE.DataTexture; bumpMap: THREE.DataTexture } {
+  const f = FAR_DOOR;
+  const [w, h] = f.size;
+  const albedoData = new Uint8Array(w * h * 4);
+  const bumpData = new Uint8Array(w * h * 4);
+
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      const x = (i + 0.5) / w - 0.5; // metres across, -0.5..0.5
+      const y = ((j + 0.5) / h) * 2 - 1; // metres up, -1..1
+
+      // Multi-scale sandstone mottling and horizontal sedimentary bedding (uncarved dressed stone)
+      const broad = 0.5 + 0.5 * keyroomNoise3(x * 2.6 + 6.3, y * 2.4 - 3.8, 1.7, 30011);
+      const mid = 0.5 + 0.5 * keyroomNoise3(x * 7.2 - 2.1, y * 5.8 + 4.9, 5.2, 30029);
+      const fine = 0.5 + 0.5 * keyroomNoise3(x * 16.0 + 1.9, y * 15.0 - 4.3, 3.6, 30037);
+      const bedding = 0.5 + 0.5 * keyroomNoise3(x * 2.1 + 1.1, y * 16.0 - 0.8, 2.4, 30047);
+      const grain = 0.5 + 0.5 * keyroomNoise3(x * 32.0 + 3.7, y * 32.0 - 5.1, 8.3, 30059);
+
+      // Subtle vertical dust/moisture streaks & worn darkened foot
+      const streak =
+        Math.max(0, keyroomNoise3(x * 10.5 - 1.4, y * 0.85 + 2.6, 4.1, 30071)) *
+        (0.4 + 0.6 * Math.max(0, keyroomNoise3(x * 2.9, y * 2.1, 6.5, 30089) + 0.5));
+      const foot = Math.min(1, Math.max(0, (-0.30 - y) / 0.70));
+
+      // Perimeter joint shadow & worn chamfered edge darkening
+      const rimD = Math.min(0.5 - Math.abs(x), 1 - Math.abs(y));
+      const edge = Math.exp(-rimD / 0.055);
+      const joint = Math.exp(-(rimD * rimD) / (0.014 * 0.014));
+
+      // Stone luminance multiplier in linear shade space (preserves base sandstone luminance)
+      const v =
+        (0.76 + 0.30 * broad + 0.16 * mid + 0.08 * fine) *
+        (0.90 + 0.12 * bedding) *
+        (0.93 + 0.10 * grain) *
+        (1 - f.streakShade * Math.min(1, streak * 1.4)) *
+        (1 - f.footShade * foot * foot) *
+        (1 - 0.18 * edge) *
+        (1 - f.jointShade * joint);
+
+      // Slight warm/cool mineral variation across the sandstone blotches
+      const warmTint = 0.95 + 0.10 * broad;
+      const coolTint = 1.05 - 0.10 * broad;
+      const o = (j * w + i) * 4;
+      albedoData[o] = Math.round(255 * Math.min(1, Math.max(0, v * 0.95 * warmTint)));
+      albedoData[o + 1] = Math.round(255 * Math.min(1, Math.max(0, v * 0.93)));
+      albedoData[o + 2] = Math.round(255 * Math.min(1, Math.max(0, v * 0.89 * coolTint)));
+      albedoData[o + 3] = 255;
+
+      // Matching micro-relief heightfield for raking torchlight
+      const hVal = Math.min(
+        1,
+        Math.max(0, 0.35 * mid + 0.25 * fine + 0.20 * bedding + 0.20 * grain - 0.25 * joint),
+      );
+      const hb = Math.round(255 * hVal);
+      bumpData[o] = hb;
+      bumpData[o + 1] = hb;
+      bumpData[o + 2] = hb;
+      bumpData[o + 3] = 255;
+    }
+  }
+
+  const configure = (data: Uint8Array, name: string): THREE.DataTexture => {
+    const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.UnsignedByteType);
+    t.name = name;
+    t.colorSpace = THREE.NoColorSpace;
+    t.wrapS = THREE.ClampToEdgeWrapping;
+    t.wrapT = THREE.ClampToEdgeWrapping;
+    t.magFilter = THREE.LinearFilter;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
+    t.anisotropy = 4;
+    t.needsUpdate = true;
+    return t;
+  };
+
+  return {
+    map: configure(albedoData, 'keyroom_reverse_stone_albedo'),
+    bumpMap: configure(bumpData, 'keyroom_reverse_stone_bump'),
+  };
+}
+
 export const EXIT_SLAB_RIM_WIDTH_M = 0.06;
 export const EXIT_SLAB_PANEL_RECESS_M = 0.06;
 
@@ -205,14 +291,16 @@ export function createExitSlab(
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   geo.clearGroups();
-  geo.addGroup(0, edgeIndexCount, 0);
+  geo.addGroup(6, edgeIndexCount - 6, 0);
   geo.addGroup(edgeIndexCount, 6, 1);
+  geo.addGroup(0, 6, 2);
   geo.userData.rimStartVertex = rimStartVertex;
   geo.userData.rimBaseY = rimBaseY;
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
 
   const map = createFarDoorReliefTexture();
+  const reverseTextures = createReverseSlabStoneTextures();
   const stone = new THREE.MeshStandardMaterial({
     name: 'keyroom_worn_slab_edges', color: new THREE.Color().setRGB(...FAR_DOOR.baseLinear),
     roughness: 0.93, metalness: 0,
@@ -220,7 +308,12 @@ export function createExitSlab(
   const face = stone.clone();
   face.name = 'keyroom_carved_exit_face';
   face.map = map;
-  const mesh = new THREE.Mesh(geo, [stone, face]);
+  const reverse = stone.clone();
+  reverse.name = 'keyroom_reverse_stone_face';
+  reverse.map = reverseTextures.map;
+  reverse.bumpMap = reverseTextures.bumpMap;
+  reverse.bumpScale = 0.015;
+  const mesh = new THREE.Mesh(geo, [stone, face, reverse]);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return { mesh, dispose() {
@@ -228,6 +321,9 @@ export function createExitSlab(
     stone.dispose();
     face.dispose();
     map.dispose();
+    reverse.dispose();
+    reverseTextures.map.dispose();
+    reverseTextures.bumpMap.dispose();
   } };
 }
 

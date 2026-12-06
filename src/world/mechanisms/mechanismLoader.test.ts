@@ -227,11 +227,15 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
     expect(entryDoor.getObjectByName('gilded_tomb_door_mesh')).toBeTruthy();
     expect(exitDoor.parent).toBe(exitPivot);
     expect(exitDoor.getObjectByName('gilded_tomb_door_mesh')).toBeUndefined();
-    const [edge, face] = mesh.material;
+    const [edge, face, reverse] = mesh.material;
     expect(edge.map).toBeNull();
     expect(face.name).toBe('keyroom_carved_exit_face');
     expect(face.map?.name).toBe('keyroom_far_door_relief');
-    expect(mesh.geometry.groups.map((g) => g.count)).toEqual([78, 6]);
+    expect(reverse.name).toBe('keyroom_reverse_stone_face');
+    expect(reverse.map?.name).toBe('keyroom_reverse_stone_albedo');
+    expect(reverse.bumpMap?.name).toBe('keyroom_reverse_stone_bump');
+    expect(reverse.map).not.toBe(face.map);
+    expect(mesh.geometry.groups.map((g) => g.count)).toEqual([72, 6, 6]);
     const rimStart = mesh.geometry.userData.rimStartVertex as number;
     const rimBaseY = mesh.geometry.userData.rimBaseY as Float32Array;
     const rimCount = rimBaseY.length;
@@ -265,11 +269,11 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
       }
     }
     let disposed = 0;
-    for (const resource of [mesh.geometry,edge,face,face.map!]) {
+    for (const resource of [mesh.geometry,edge,face,face.map!,reverse,reverse.map!,reverse.bumpMap!]) {
       resource.addEventListener('dispose',()=>{disposed++;});
     }
     result.dispose();
-    expect(disposed).toBe(4);
+    expect(disposed).toBe(7);
     expect(exitPivot.material).toBe(fallbackMaterial);
     expect(mesh.parent).toBeNull();
     keyroom.dispose();
