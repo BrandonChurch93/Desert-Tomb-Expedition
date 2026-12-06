@@ -9,7 +9,7 @@
 // gives light.
 
 import * as THREE from 'three';
-import { GALLERY_SAND_CONE, GALLERY_TORCHES } from './spec';
+import { GALLERY_PILLAR_X, GALLERY_PILLAR_Z, GALLERY_SAND_CONE, GALLERY_TORCHES } from './spec';
 import { hash01 } from './fire/flicker';
 
 export const GALLERY_POLISH = {
@@ -41,6 +41,16 @@ export const GALLERY_POLISH = {
   upperKeep: 0.74,
   upperFromY: 0.3,
   upperToY: 2.9,
+  /**
+   * Another pillar's fire on a gold shaft (round 34A, from f2369fc7): the face of a shaft that is turned to a lit
+   * fire on another pillar is held up to this much of the shaft's own gold. A floor, not a sum; no light is added
+   * to the scene. Gain, the share each fire loses to the dark between (so a fire reaches about 7 m and the far
+   * end takes none), the cap, and the heights of the plain shaft (the flaring top and the foot take none).
+   */
+  neighbourFireGain: 7.5,
+  neighbourFireDrop: 0.06,
+  neighbourFireCap: 0.28,
+  neighbourFireShaftY: [-2.75, -2.3, 0.7, 1.25] as readonly [number, number, number, number],
   /** The crack as a hairline: half width (m) at its thinnest and widest, and how many side branches. */
   crackHairHalfM: [0.04, 0.17] as readonly [number, number],
   crackBranchShare: 0.36,
@@ -789,6 +799,78 @@ export function applyGalleryUpperShade(material: THREE.MeshStandardMaterial): vo
     `outgoingLight *= mix( 1.0, ${P.upperKeep.toFixed(3)}, smoothstep( ${P.upperFromY.toFixed(3)}, ${P.upperToY.toFixed(3)}, vGalleryUp.y ) );`,
     { uBounce: { value: 0 } },
   );
+}
+
+/**
+ * How strongly the lit fires of other pillars reach a point on a pillar's shaft (0: none). The same sum the shader
+ * of `applyGalleryNeighbourFire` makes: each lit fire but the shaft's own, by how squarely the shaft's face is
+ * turned to it and how near it is, less the drop; then the cap and the plain shaft's heights.
+ */
+export function galleryNeighbourFireAt(x: number, y: number, z: number, lit: readonly boolean[]): number {
+  const P = GALLERY_POLISH;
+  const side = Math.sign(x);
+  const zp = ((((z - GALLERY_PILLAR_Z[0] + 1.75) % 3.5) + 3.5) % 3.5) - 1.75;
+  const nl = Math.hypot(x - side * GALLERY_PILLAR_X, zp) || 1;
+  const n = [(x - side * GALLERY_PILLAR_X) / nl, zp / nl];
+  let sum = 0;
+  GALLERY_TORCHES.slice(0, 16).forEach((t) => {
+    if (!lit[t.index]) return;
+    const [fx, fy, fz] = t.firePoint;
+    if (fx * side > 0 && Math.abs(fz - (z - zp)) <= 0.5) return; // the shaft's own fire
+    const ll = Math.hypot(fx - x, fz - z) || 1;
+    const facing = Math.max((n[0] * (fx - x) + n[1] * (fz - z)) / ll, 0);
+    sum += Math.max(facing / (1 + ((fx - x) ** 2 + (fy - y) ** 2 + (fz - z) ** 2) / 3) - P.neighbourFireDrop, 0);
+  });
+  const [y0, y1, y2, y3] = P.neighbourFireShaftY;
+  const step = (a: number, b: number, v: number): number => {
+    const t = Math.min(Math.max((v - a) / (b - a), 0), 1);
+    return t * t * (3 - 2 * t);
+  };
+  return Math.min(sum, P.neighbourFireCap) * step(y0, y1, y) * step(y3, y2, y);
+}
+
+/**
+ * Another pillar's fire lights the face of a gold shaft that is turned to it (kit/04-LOOK.md: light comes from a
+ * thing; pillars catch it down their height). Rides on `applyGalleryUpperShade`, which ran on this material first.
+ * The gold is held up to a floor in its own colour, so a face the lamps already light as much takes nothing, and
+ * with no fire lit nothing is given. Not a scene light: floor, kings, haze, capitals and exposure are not touched.
+ */
+export function applyGalleryNeighbourFire(material: THREE.MeshStandardMaterial, uniforms: GalleryPolishUniforms): void {
+  const P = GALLERY_POLISH;
+  const [y0, y1, y2, y3] = P.neighbourFireShaftY;
+  const prev = material.onBeforeCompile;
+  const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey() : '';
+  material.customProgramCacheKey = () => `${prevKey}_neighbourfire`;
+  material.onBeforeCompile = (shader, renderer) => {
+    prev.call(material, shader, renderer);
+    shader.uniforms.uNeighbourTorch = uniforms.uPoolTorch;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uNeighbourTorch[ 16 ];')
+      .replace(
+        '#include <opaque_fragment>',
+        `{
+      float gnSide = sign( vGalleryUp.x );
+      float gnZp = mod( vGalleryUp.z - ( ${GALLERY_PILLAR_Z[0].toFixed(3)} ) + 1.75, 3.5 ) - 1.75;
+      vec2 gnN = normalize( vec2( vGalleryUp.x - gnSide * ${GALLERY_PILLAR_X.toFixed(3)}, gnZp ) );
+      float gnSum = 0.0;
+      for ( int i = 0; i < 16; i ++ ) {
+        if ( uNeighbourTorch[ i ].z <= 0.0 ) continue;
+        vec2 gnF = vec2( uNeighbourTorch[ i ].x / ${P.poolInsetShare.toFixed(3)}, uNeighbourTorch[ i ].y );
+        if ( gnF.x * gnSide > 0.0 && abs( gnF.y - ( vGalleryUp.z - gnZp ) ) <= 0.5 ) continue;
+        vec3 gnW = vec3( gnF.x - vGalleryUp.x, ${GALLERY_TORCHES[0].firePoint[1].toFixed(3)} - vGalleryUp.y, gnF.y - vGalleryUp.z );
+        gnSum += uNeighbourTorch[ i ].z * max( max( dot( gnN, normalize( gnW.xz ) ), 0.0 ) / ( 1.0 + dot( gnW, gnW ) / 3.0 ) - ${P.neighbourFireDrop.toFixed(3)}, 0.0 );
+      }
+      float gnShaft = smoothstep( ${y0.toFixed(3)}, ${y1.toFixed(3)}, vGalleryUp.y ) * smoothstep( ${y3.toFixed(3)}, ${y2.toFixed(3)}, vGalleryUp.y );
+      float gnReach = min( gnSum, ${P.neighbourFireCap.toFixed(3)} ) * gnShaft;
+      vec3 gnGold = diffuseColor.rgb * vec3( 1.0, 0.34, 0.08 ) * ( ${P.neighbourFireGain.toFixed(3)} * gnReach );
+      float gnHave = dot( outgoingLight, vec3( 0.3, 0.6, 0.1 ) );
+      float gnNeed = max( dot( gnGold, vec3( 0.3, 0.6, 0.1 ) ), 0.0001 );
+      outgoingLight += gnGold * clamp( 1.0 - gnHave / gnNeed, 0.0, 1.0 );
+    }
+    #include <opaque_fragment>`,
+      );
+  };
+  material.needsUpdate = true;
 }
 
 /** The torches' warm light thrown up onto the starry ceiling: strongest over the lit bays, none at the far end. */

@@ -14,6 +14,7 @@ import {
   applyGalleryGrounding,
   applyGalleryCeilingBounce,
   applyGalleryUpperShade,
+  applyGalleryNeighbourFire,
   createGalleryForeFill,
   createGalleryAir,
   createGalleryCeilingOpening,
@@ -622,6 +623,7 @@ export async function loadGalleryArchitecture(
         applyGalleryCeilingBounce(material, polishUniforms);
       } else if (partName === 'beam' || partName === 'wall_side' || partName === 'end_wall' || partName === 'pillar') {
         applyGalleryUpperShade(material);
+        if (partName === 'pillar') applyGalleryNeighbourFire(material, polishUniforms);
       }
       if (def.alpha) {
         const web = new THREE.MeshBasicMaterial({

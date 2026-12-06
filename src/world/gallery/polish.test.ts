@@ -1,17 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import {
+  applyGalleryNeighbourFire,
+  applyGalleryUpperShade,
   createGalleryAir,
   createGalleryCeilingOpening,
   createGalleryPolishUniforms,
   GALLERY_PLINTH_GRID,
   GALLERY_POLISH,
   galleryCrackStations,
+  galleryNeighbourFireAt,
   galleryPoolGainAt,
   seatKingOnPlinth,
   setGalleryPolishLit,
 } from './polish';
-import { GALLERY_TORCHES, LOOK_SAMPLE_TORCHES_LIT } from './spec';
+import { GALLERY_PILLAR_RADIUS, GALLERY_PILLAR_X, GALLERY_PILLAR_Z, GALLERY_TORCHES, LOOK_SAMPLE_TORCHES_LIT } from './spec';
 
 describe('gallery light and air polish (in work)', () => {
   it('gathers the floor light into pools: high beside a lit torch, low between pools and at the dark far end', () => {
@@ -129,5 +132,42 @@ describe('gallery light and air polish (in work)', () => {
     const fine = make(-G.x, G.z0);
     const res2 = seatKingOnPlinth(fine)!;
     expect(res2.movedM).toEqual([0, 0]);
+  });
+
+  it("lets another pillar's fire reach only the face of a gold shaft that is turned to it (round 34A)", () => {
+    const lit = LOOK_SAMPLE_TORCHES_LIT;
+    const none = GALLERY_TORCHES.map(() => false);
+    const r = GALLERY_PILLAR_RADIUS;
+    // pillar 3 on the left (z = -80.85): its face toward the camera is turned to the fire of pillar 2
+    const z3 = GALLERY_PILLAR_Z[2];
+    const turned = galleryNeighbourFireAt(-GALLERY_PILLAR_X, -1.0, z3 + r, lit);
+    expect(turned).toBeGreaterThan(0.1);
+    expect(turned).toBeLessThanOrEqual(GALLERY_POLISH.neighbourFireCap);
+    // the wall side of the same shaft faces no fire of another pillar: nothing
+    expect(galleryNeighbourFireAt(-GALLERY_PILLAR_X - r, -1.0, z3, lit)).toBe(0);
+    // no fire lit: nothing anywhere (the far end stays black)
+    expect(galleryNeighbourFireAt(-GALLERY_PILLAR_X, -1.0, z3 + r, none)).toBe(0);
+    // the flaring top and the foot take none; the first pillar's face toward the camera (the foreground) takes none
+    expect(galleryNeighbourFireAt(-GALLERY_PILLAR_X, 1.6, z3 + r, lit)).toBe(0);
+    expect(galleryNeighbourFireAt(-GALLERY_PILLAR_X, -3.0, z3 + r, lit)).toBe(0);
+    expect(galleryNeighbourFireAt(-GALLERY_PILLAR_X, -1.0, GALLERY_PILLAR_Z[0] + r, lit)).toBe(0);
+    // a fire reaches the next shaft and little farther: the first unlit pillar's near face takes some, the sixth
+    // next to none, the seventh none
+    expect(galleryNeighbourFireAt(-GALLERY_PILLAR_X, -1.0, GALLERY_PILLAR_Z[4] + r, lit)).toBeGreaterThan(0.1);
+    expect(galleryNeighbourFireAt(-GALLERY_PILLAR_X, -1.0, GALLERY_PILLAR_Z[5] + r, lit)).toBeLessThan(0.01);
+    expect(galleryNeighbourFireAt(-GALLERY_PILLAR_X, -1.0, GALLERY_PILLAR_Z[6] + r, lit)).toBe(0);
+    expect(galleryNeighbourFireAt(-GALLERY_PILLAR_X, -1.0, GALLERY_PILLAR_Z[6] + r, lit)).toBe(0);
+    // the shader is written on the pillar's material and keeps its key apart from the plain one
+    const m = new THREE.MeshStandardMaterial();
+    applyGalleryUpperShade(m);
+    const plain = m.customProgramCacheKey();
+    applyGalleryNeighbourFire(m, createGalleryPolishUniforms([]));
+    expect(m.customProgramCacheKey()).not.toBe(plain);
+    const shader = { uniforms: {} as Record<string, unknown>, vertexShader: '#include <common>\n#include <project_vertex>', fragmentShader: '#include <common>\n#include <opaque_fragment>' };
+    m.onBeforeCompile(shader as never, null as never);
+    expect(shader.fragmentShader).toContain('uniform vec3 uNeighbourTorch[ 16 ];');
+    expect(shader.fragmentShader.match(/#include <opaque_fragment>/g)).toHaveLength(1);
+    expect(shader.uniforms.uNeighbourTorch).toBeDefined();
+    m.dispose();
   });
 });
