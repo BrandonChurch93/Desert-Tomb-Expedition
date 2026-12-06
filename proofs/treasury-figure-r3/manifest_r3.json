@@ -1,0 +1,67 @@
+[
+  {
+    "file": "r3_clay_triptych_unmarked.png",
+    "bytes": 1059534,
+    "sha256": "e1591998109308fce1a33a4ee3d3741cbe5af697825405818b0de3ede94f7ec0"
+  },
+  {
+    "file": "r3_s05_before_after_unmarked.png",
+    "bytes": 947406,
+    "sha256": "055ebf910a25f326f45112b2649d0b6b4e06b04a944e4cbefe73acbc67bac718"
+  },
+  {
+    "file": "r3_support_before_after_unmarked.png",
+    "bytes": 1048946,
+    "sha256": "4296dc06fdfc9acf20802f718426704407597b2540d4c3899323d88e71cb6b10"
+  },
+  {
+    "file": "r3_walker_clay_before_after_unmarked.png",
+    "bytes": 1346282,
+    "sha256": "007f04366e0d4f13b91f5a0da2851258ae87169ba73a8c80cf5718796a6dc334"
+  },
+  {
+    "file": "r3_walker_gold_before_after_unmarked.png",
+    "bytes": 1348646,
+    "sha256": "fe57be4e85a80e4ce979cdd1fe6ab507d07fe99c075e264dab55cf172728017a"
+  },
+  {
+    "file": "treasury_s05_r3_gold_1600x900.png",
+    "bytes": 1377825,
+    "sha256": "34b7fc96d946dca7467b58a721534e6bcb854142cc7a3e912d5da9222a4537a5"
+  },
+  {
+    "file": "treasury_support_r3_clay_1600x900.png",
+    "bytes": 1324160,
+    "sha256": "c6b4c289668c1ef8c3e6ab31d24a9a276bb53a434b096b7de5a2c7271cc55606"
+  },
+  {
+    "file": "treasury_support_r3_gold_1600x900.png",
+    "bytes": 1331985,
+    "sha256": "3f1d13acafef0814f832e49ae67d01d9a6f61ec669e36093575736e8bfc8574d"
+  },
+  {
+    "file": "treasury_walker_r3_gold_1600x900.png",
+    "bytes": 1494979,
+    "sha256": "b16aaa10533e034b0391e49aef1cdd31da83ba6e27dcd49d8a615dc118c2a5af"
+  },
+  {
+    "file": "public/assets/pillars_treasury/treasury_statue_clay_r3.glb",
+    "bytes": 1186496,
+    "sha256": "767aed0a8d647897cca727229c3b4ed358d8f10344a3270e4e4c5c60f78d6898"
+  },
+  {
+    "file": "pipeline/blender/treasury/build_treasury_figure_r3.py",
+    "bytes": 46509,
+    "sha256": "f1830b75c0136d0208b3c4575b814667b4a6af12e7baaa72f25f3fc44443a6d8"
+  },
+  {
+    "file": "pipeline/blender/treasury/solve_r3_contact.py",
+    "bytes": 11054,
+    "sha256": "66aaa797776966357c0733279c187321a54345a19929fd2618253b3e6497ffbf"
+  },
+  {
+    "file": "src/world/treasury/figureR3Trial.ts",
+    "bytes": 7040,
+    "sha256": "f4f06ffad83b1e0e637fa2fe0bc97edb66b0fd1e659ede0cb0b7e546e68d7bae"
+  }
+]
