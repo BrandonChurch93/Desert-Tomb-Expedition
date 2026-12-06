@@ -48,6 +48,7 @@ def build_chitin_material(
     dust_upward=0.0,
     crevice_dust=0.0,
     pale_inner_teeth=False,
+    amber_edge=(0.048, 0.022, 0.009, 1.0),
 ):
     """Round 16 Phase B S09 shell: black satin chitin, fine pitting, pale grey mottled dust on upward faces, crisp rims."""
     mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
@@ -171,23 +172,23 @@ def build_chitin_material(
         nt.links.new(add_pits.outputs["Value"], bump.inputs["Height"])
         nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # True jet-black obsidian chitin base albedo (Round 21 S09 — NO brown base wash!)
+    # Articulated amber-black chitin base albedo (Round 23 S09 / T-G / T-H — warm dark mahogany-obsidian, zero crushed black)
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.0020, 0.0022, 0.0026, 1.0)
-    base_mix.inputs[7].default_value = (0.0042, 0.0042, 0.0048, 1.0)
+    base_mix.inputs[6].default_value = (0.011, 0.0075, 0.0052, 1.0)
+    base_mix.inputs[7].default_value = (0.020, 0.0125, 0.0080, 1.0)
     nt.links.new(noise_macro.outputs["Fac"], base_mix.inputs[0])
 
-    # Crisp neutral obsidian-charcoal plate-lip highlight ONLY on sharpest beveled keels/rims (NO brown/brass wash)
+    # Warm amber-mahogany plate-lip & keel articulation on beveled ridges, tail rings, and pincer crowns
     edge_scale = nt.nodes.new("ShaderNodeMath")
     edge_scale.operation = "MULTIPLY"
     edge_scale.use_clamp = True
     nt.links.new(edge_ramp.outputs["Color"], edge_scale.inputs[0])
-    edge_scale.inputs[1].default_value = 0.42
+    edge_scale.inputs[1].default_value = 0.68
 
     ridge_mix = nt.nodes.new("ShaderNodeMix")
     ridge_mix.data_type = "RGBA"
-    ridge_mix.inputs[7].default_value = (0.024, 0.023, 0.022, 1.0)
+    ridge_mix.inputs[7].default_value = amber_edge
     nt.links.new(edge_scale.outputs["Value"], ridge_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], ridge_mix.inputs[6])
 
@@ -270,7 +271,7 @@ def build_chitin_material(
         dust_mix = nt.nodes.new("ShaderNodeMix")
         dust_mix.data_type = "RGBA"
         # Warm sandy-ochre desert dust in dorsal creases & upward recesses matching T-G, T-H & S09
-        dust_mix.inputs[7].default_value = (0.215, 0.172, 0.118, 1.0)
+        dust_mix.inputs[7].default_value = (0.245, 0.195, 0.132, 1.0)
         nt.links.new(dust_fac_out, dust_mix.inputs[0])
         nt.links.new(final_color_out, dust_mix.inputs[6])
         final_color_out = dust_mix.outputs[2]
@@ -378,8 +379,9 @@ def build_telson_material():
 
     cmix = nt.nodes.new("ShaderNodeMix")
     cmix.data_type = "RGBA"
-    cmix.inputs[6].default_value = (0.007, 0.0075, 0.0085, 1.0)
-    cmix.inputs[7].default_value = (0.005, 0.005, 0.006, 1.0)
+    # Burnished dark amber-mahogany venom bulb tapering to glossy obsidian-amber sting (S09 / T-H)
+    cmix.inputs[6].default_value = (0.068, 0.022, 0.008, 1.0)
+    cmix.inputs[7].default_value = (0.014, 0.006, 0.004, 1.0)
     nt.links.new(grad.outputs["Result"], cmix.inputs[0])
     nt.links.new(cmix.outputs[2], bsdf.inputs["Base Color"])
 
@@ -635,94 +637,106 @@ def main():
 
     part_objs = [o for o in col_parts.objects if o.type == "MESH"]
 
-    # Glossy jet-black chitin with crisp granulation, micro-pits, keels, and dorsal plate-seam ochre dust (Round 22 T-G / T-H / S09)
+    # Articulated amber-black chitin with crisp dorsal plate seams & upward ochre dust (Round 23 T-G / T-H / S09)
     mat_body = build_chitin_material(
         name="sc_chitin_body",
         granule_scale=68.0,
         pit_scale=110.0,
-        bump_strength=0.26,
-        base_rough_min=0.13,
-        base_rough_max=0.20,
-        rim_rough=0.09,
+        bump_strength=0.18,
+        base_rough_min=0.14,
+        base_rough_max=0.22,
+        rim_rough=0.10,
         granule_rows=False,
-        dust_upward=0.16,
-        crevice_dust=0.58,
+        dust_upward=0.34,
+        crevice_dust=0.68,
+        amber_edge=(0.055, 0.026, 0.011, 1.0),
     )
     mat_chelicera = build_chitin_material(
         name="sc_chitin_chelicera",
         granule_scale=64.0,
         pit_scale=104.0,
-        bump_strength=0.18,
+        bump_strength=0.15,
         base_rough_min=0.15,
         base_rough_max=0.23,
         rim_rough=0.11,
         granule_rows=False,
-        dust_upward=0.06,
+        dust_upward=0.08,
         pale_inner_teeth=True,
+        amber_edge=(0.058, 0.026, 0.010, 1.0),
     )
-    # Granulated black chitin pedipalp arms & swollen hands (S09: fine pebbled granules + glossy keels)
+    # Granulated amber-black pedipalp arms & swollen hands (S09 / T-H: warm amber edges + dusty forearm flats)
     mat_claw_arm = build_chitin_material(
         name="sc_chitin_claw_arm",
         granule_scale=50.0,
         pit_scale=96.0,
-        bump_strength=0.26,
+        bump_strength=0.19,
         base_rough_min=0.16,
         base_rough_max=0.24,
         rim_rough=0.11,
         granule_rows=True,
-        dust_upward=0.22,
+        dust_upward=0.32,
+        crevice_dust=0.42,
+        amber_edge=(0.062, 0.028, 0.011, 1.0),
     )
     mat_claw_palm = build_chitin_material(
         name="sc_chitin_claw_palm",
         granule_scale=46.0,
         pit_scale=96.0,
-        bump_strength=0.28,
+        bump_strength=0.20,
         base_rough_min=0.15,
         base_rough_max=0.23,
         rim_rough=0.10,
         granule_rows=True,
-        dust_upward=0.06,
+        dust_upward=0.14,
+        crevice_dust=0.26,
+        amber_edge=(0.076, 0.032, 0.012, 1.0),
     )
     mat_claw_mov = build_chitin_material(
         name="sc_chitin_claw_mov",
         granule_scale=54.0,
         pit_scale=104.0,
-        bump_strength=0.22,
+        bump_strength=0.17,
         base_rough_min=0.15,
         base_rough_max=0.23,
         rim_rough=0.11,
         granule_rows=True,
-        dust_upward=0.04,
+        dust_upward=0.10,
+        amber_edge=(0.082, 0.035, 0.013, 1.0),
     )
     mat_tail = build_chitin_material(
         name="sc_chitin_tail",
         granule_scale=64.0,
         pit_scale=104.0,
-        bump_strength=0.22,
+        bump_strength=0.17,
         base_rough_min=0.14,
         base_rough_max=0.22,
         rim_rough=0.10,
         granule_rows=False,
-        dust_upward=0.06,
+        dust_upward=0.12,
+        crevice_dust=0.32,
+        amber_edge=(0.068, 0.030, 0.012, 1.0),
     )
     mat_leg_femur = build_chitin_material(
         name="sc_chitin_leg_femur",
         granule_scale=64.0,
         pit_scale=104.0,
-        bump_strength=0.20,
+        bump_strength=0.16,
         base_rough_min=0.15,
         base_rough_max=0.23,
         rim_rough=0.11,
         granule_rows=False,
+        dust_upward=0.10,
+        amber_edge=(0.056, 0.025, 0.010, 1.0),
     )
     mat_leg_tibia = build_chitin_material(
         name="sc_chitin_leg_tibia",
         pit_scale=96.0,
         bump_strength=0.14,
-        base_rough_min=0.21,
-        base_rough_max=0.29,
-        rim_rough=0.19,
+        base_rough_min=0.20,
+        base_rough_max=0.28,
+        rim_rough=0.16,
         granule_rows=False,
+        amber_edge=(0.066, 0.029, 0.011, 1.0),
     )
     mat_telson = build_telson_material()
     mat_eye = build_eye_material()
