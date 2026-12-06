@@ -1162,8 +1162,12 @@ export class ScorpionRig {
           }
         }
 
-        // Evaluate sloping ground directly beneath the claw-hook footprint (+/-24 mm lateral prongs)
-        let slopeLiftM = 0;
+        // Evaluate sloping ground directly beneath the ventral claw-hook footprint (+/-24 mm lateral prongs).
+        // Use the signed delta from leg.plantedWorld.y (footTip sits ~48 mm further outward/up-slope) so
+        // the ventral claw hook seats directly onto the sand beneath the hook instead of floating at
+        // footTip's higher up-slope elevation, while clamping so distal footTip stays >= +2 mm above its
+        // own local surface.
+        let dyLiftM = ventralDropM + 0.002;
         if (!leg.inSwing) {
           const cosC = Math.cos(sol.coxaYaw);
           const sinC = Math.sin(sol.coxaYaw);
@@ -1178,16 +1182,18 @@ export class ScorpionRig {
           const latLocalZ = cosC * 0.024;
           const latWX = latLocalX * cosBodyYaw + latLocalZ * sinBodyYaw;
           const latWZ = -latLocalX * sinBodyYaw + latLocalZ * cosBodyYaw;
-          const maxHookSurfaceY = Math.max(
-            leg.plantedWorld.y,
+          const hookSurfaceY = Math.max(
             this.sampleGroundY(hxW, hzW),
             this.sampleGroundY(hxW + latWX, hzW + latWZ),
             this.sampleGroundY(hxW - latWX, hzW - latWZ),
           );
-          slopeLiftM = Math.max(0, maxHookSurfaceY - leg.plantedWorld.y);
+          dyLiftM = Math.max(
+            hookSurfaceY - leg.plantedWorld.y + ventralDropM + 0.002,
+            0.002,
+          );
         }
 
-        dy += ventralDropM + slopeLiftM + 0.002;
+        dy += dyLiftM;
         sol = solveOne(dx, dy, dz);
       }
 
