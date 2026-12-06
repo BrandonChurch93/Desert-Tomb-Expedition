@@ -1,0 +1,375 @@
+{
+  "tier": "medium",
+  "resolution": [
+    960,
+    540
+  ],
+  "tickStates": {
+    "20450": {
+      "tick": 20458,
+      "areaId": "8",
+      "pos": [
+        0,
+        -3,
+        -108.438
+      ],
+      "yawDeg": 0,
+      "pitchDeg": -5.73,
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20596": {
+      "tick": 20604,
+      "areaId": "8",
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": 28.21,
+      "pitchDeg": -13.43,
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20752": {
+      "tick": 20760,
+      "areaId": "8",
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.44,
+      "pitchDeg": -34.9,
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20820": {
+      "tick": 20828,
+      "areaId": "8",
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.44,
+      "pitchDeg": -34.9,
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20860": {
+      "tick": 20868,
+      "areaId": "8",
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.44,
+      "pitchDeg": -34.9,
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20900": {
+      "tick": 20908,
+      "areaId": "8",
+      "pos": [
+        -1.312,
+        -3,
+        -110.25
+      ],
+      "yawDeg": -54.44,
+      "pitchDeg": -34.9,
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20954": {
+      "tick": 20962,
+      "areaId": "8",
+      "pos": [
+        -1.312,
+        -3,
+        -110.423
+      ],
+      "yawDeg": -59.76,
+      "pitchDeg": -36.53,
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20956": {
+      "tick": 20964,
+      "areaId": "8",
+      "pos": [
+        -1.312,
+        -3,
+        -110.467
+      ],
+      "yawDeg": -61.16,
+      "pitchDeg": -36.92,
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20962": {
+      "tick": 20970,
+      "areaId": "8",
+      "pos": [
+        -1.312,
+        -3,
+        -110.597
+      ],
+      "yawDeg": -65.36,
+      "pitchDeg": -38.02,
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20970": {
+      "tick": 20978,
+      "areaId": "8",
+      "pos": [
+        -1.312,
+        -3,
+        -110.77
+      ],
+      "yawDeg": -70.96,
+      "pitchDeg": -39.25,
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "21032": {
+      "tick": 21040,
+      "areaId": "9",
+      "pos": [
+        -1.312,
+        -3,
+        -111.125
+      ],
+      "yawDeg": -82.86,
+      "pitchDeg": -5.73,
+      "lidOpen": 0,
+      "maskLifted": false
+    }
+  },
+  "autopilotRevCoverage": {
+    "20450": {
+      "maskPixels": 0,
+      "coveragePct": 0,
+      "bbox": null,
+      "bboxSize": null,
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20596": {
+      "maskPixels": 385296,
+      "coveragePct": 74.324,
+      "bbox": [
+        0,
+        0,
+        959,
+        539
+      ],
+      "bboxSize": [
+        960,
+        540
+      ],
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20752": {
+      "maskPixels": 38003,
+      "coveragePct": 7.331,
+      "bbox": [
+        237,
+        17,
+        959,
+        539
+      ],
+      "bboxSize": [
+        723,
+        523
+      ],
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20820": {
+      "maskPixels": 33476,
+      "coveragePct": 6.458,
+      "bbox": [
+        281,
+        9,
+        959,
+        478
+      ],
+      "bboxSize": [
+        679,
+        470
+      ],
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20860": {
+      "maskPixels": 32394,
+      "coveragePct": 6.249,
+      "bbox": [
+        305,
+        4,
+        959,
+        442
+      ],
+      "bboxSize": [
+        655,
+        439
+      ],
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20900": {
+      "maskPixels": 31350,
+      "coveragePct": 6.047,
+      "bbox": [
+        327,
+        0,
+        959,
+        410
+      ],
+      "bboxSize": [
+        633,
+        411
+      ],
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20954": {
+      "maskPixels": 258453,
+      "coveragePct": 49.856,
+      "bbox": [
+        0,
+        0,
+        959,
+        539
+      ],
+      "bboxSize": [
+        960,
+        540
+      ],
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20956": {
+      "maskPixels": 259612,
+      "coveragePct": 50.079,
+      "bbox": [
+        0,
+        0,
+        959,
+        539
+      ],
+      "bboxSize": [
+        960,
+        540
+      ],
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20962": {
+      "maskPixels": 262058,
+      "coveragePct": 50.551,
+      "bbox": [
+        0,
+        0,
+        959,
+        539
+      ],
+      "bboxSize": [
+        960,
+        540
+      ],
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "20970": {
+      "maskPixels": 267560,
+      "coveragePct": 51.613,
+      "bbox": [
+        0,
+        0,
+        959,
+        539
+      ],
+      "bboxSize": [
+        960,
+        540
+      ],
+      "lidOpen": 0,
+      "maskLifted": false
+    },
+    "21032": {
+      "maskPixels": 354043,
+      "coveragePct": 68.295,
+      "bbox": [
+        0,
+        0,
+        959,
+        539
+      ],
+      "bboxSize": [
+        960,
+        540
+      ],
+      "lidOpen": 0,
+      "maskLifted": false
+    }
+  },
+  "firstResolve": {
+    "tick": 20596,
+    "secondsFromStart": 343.27,
+    "secondsAfterLidStart": 0.03,
+    "lidOpen": 0,
+    "maskPixels": 385296,
+    "coveragePct": 74.324,
+    "bbox": [
+      0,
+      0,
+      959,
+      539
+    ],
+    "bboxSize": [
+      960,
+      540
+    ]
+  },
+  "pickupTick": 21032,
+  "r1TrialBDiff": {
+    "20956": {
+      "maskPixels": 269792,
+      "coveragePct": 52.043,
+      "bbox": [
+        0,
+        0,
+        959,
+        539
+      ],
+      "bboxSize": [
+        960,
+        540
+      ]
+    },
+    "21032": {
+      "maskPixels": 0,
+      "coveragePct": 0,
+      "bbox": null,
+      "bboxSize": null
+    }
+  },
+  "manualLiveIsolation": {
+    "mode": "live",
+    "ticksElapsed": 4,
+    "posDelta": [
+      0,
+      0,
+      0
+    ],
+    "yawDelta": 0,
+    "pitchDelta": 0,
+    "passed": true
+  }
+}

@@ -1,0 +1,4679 @@
+{
+  "codeHash": "e21f0f29689c5857ad89e5fe134835910be110a5a6ad0c61ad32919606a9b000",
+  "autopilotStates": {
+    "20450": {
+      "tick": 20458,
+      "seed": 1922,
+      "tickHz": 60,
+      "elapsedSeconds": 340.96666666666664,
+      "stateId": "burial_unlocked",
+      "areaId": "8",
+      "unit": "burial",
+      "visitedAreas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "visitedStates": [
+        "camp_arrival",
+        "camp_tools_taken",
+        "camp_torch_lit",
+        "front_seal_cleared",
+        "front_door_open",
+        "ramp_brazier_lit",
+        "pillars_lit",
+        "treasury_chest_opened",
+        "treasury_wall_cleared",
+        "pillars_mirrors_aligned",
+        "bridge_lit",
+        "keyroom_trap_active",
+        "gallery_scorpion_defeated",
+        "burial_lit",
+        "burial_unlocked"
+      ],
+      "walker": {
+        "x": 0,
+        "y": -3,
+        "z": -108.438,
+        "yaw": 0,
+        "pitch": -0.1,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "tools": {
+        "inventory": {
+          "torch": {
+            "id": "torch",
+            "location": "other_hand",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "main_hand",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "brush": {
+            "id": "brush",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "key": {
+            "id": "key",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "mask": {
+            "id": "mask",
+            "location": "sarcophagus",
+            "everPickedUp": false,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          }
+        },
+        "positions": {
+          "torch": [
+            -0.25,
+            -1.85,
+            -108.738
+          ],
+          "prybar": [
+            0.25,
+            -1.85,
+            -108.738
+          ],
+          "disc": [
+            0,
+            0.9,
+            0.32
+          ],
+          "brush": [
+            0,
+            -2.1,
+            -108.438
+          ],
+          "key": [
+            0,
+            -2.1,
+            -108.438
+          ],
+          "mask": [
+            0,
+            -2.475,
+            -111.188
+          ]
+        },
+        "torchHolderId": null,
+        "activeMessages": [],
+        "doorSealMessages": []
+      },
+      "mechanisms": {
+        "campMapRead": true,
+        "campClosedCratesOpened": 0,
+        "doorSealBrushed": true,
+        "doorSunDiscFitted": true,
+        "doorSunDiscTurned": true,
+        "tombDoorOpenProgress": 1,
+        "rampBrazierLit": true,
+        "rampWallTorchesLit": [
+          true,
+          true,
+          true
+        ],
+        "dartStonePressed": true,
+        "dartsFired": true,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 1,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "treasuryChestOpened": true,
+        "treasuryJewelTaken": true,
+        "treasuryWallBrushed": true,
+        "treasurySmallCreaturesScattered": true,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "bridgeChainPulled": true,
+        "bridgeSwingProgress": 1,
+        "bladeAnglesRad": [
+          -0.14275771113650976,
+          0.8146174769056097,
+          0.29970567564115713,
+          -0.753498126767114
+        ],
+        "bladeFallen": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "keyRoomWallTorchesLit": [
+          true,
+          true
+        ],
+        "keyTaken": true,
+        "keyRoomTrapActive": false,
+        "keyRoomDoorsDropped": true,
+        "keyRoomDoorsLockedOpen": true,
+        "keyRoomGearsJammed": true,
+        "keyRoomCeilingDropM": 0.17499999999999902,
+        "keyRoomDoorDropProgress": 0,
+        "galleryTorchesLit": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "scorpionEmerged": true,
+        "scorpionDefeated": true,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionPosition": [
+          0,
+          -2.9,
+          -98.8
+        ],
+        "scorpionTailRaised": false,
+        "scorpionStrikeCooldownS": 0,
+        "burialOilLit": true,
+        "sarcophagusUnlocked": true,
+        "sarcophagusLidOpenProgress": 0,
+        "maskLifted": false,
+        "escapeActive": false,
+        "escapeFurthestRoom": "burial",
+        "escapeSandLevelM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeRoomEntrySandM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeBridgeSegmentsBroken": 0,
+        "escapeBridgeStallS": 0,
+        "escapeKingsToppled": 0,
+        "escapePillarsFallen": 0,
+        "escapeTombFrontCollapseProgress": 0
+      },
+      "danger": {
+        "healthBar": false,
+        "gameOver": false,
+        "flashRemainingSeconds": 0,
+        "lastSetBack": null,
+        "setBackCount": 0,
+        "fallingPieceHits": []
+      },
+      "lastDoorSealCheck": {
+        "allowed": true,
+        "missingTools": [],
+        "messages": [],
+        "worldMessages": []
+      },
+      "events": [
+        {
+          "tick": 1041,
+          "type": "state",
+          "detail": "camp_tools_taken (area 1: camp)"
+        },
+        {
+          "tick": 1347,
+          "type": "state",
+          "detail": "camp_torch_lit (area 1: camp)"
+        },
+        {
+          "tick": 4389,
+          "type": "state",
+          "detail": "front_seal_cleared (area 2: front)"
+        },
+        {
+          "tick": 4750,
+          "type": "gate_opened",
+          "detail": "sun disc turned in door seal"
+        },
+        {
+          "tick": 4750,
+          "type": "state",
+          "detail": "front_door_open (area 2: front)"
+        },
+        {
+          "tick": 5818,
+          "type": "state",
+          "detail": "ramp_brazier_lit (area 3: ramp)"
+        },
+        {
+          "tick": 7919,
+          "type": "state",
+          "detail": "pillars_lit (area 4: pillars)"
+        },
+        {
+          "tick": 9460,
+          "type": "state",
+          "detail": "treasury_chest_opened (area 4a: treasury)"
+        },
+        {
+          "tick": 10247,
+          "type": "state",
+          "detail": "treasury_wall_cleared (area 4a: treasury)"
+        },
+        {
+          "tick": 13285,
+          "type": "state",
+          "detail": "pillars_mirrors_aligned (area 4: pillars)"
+        },
+        {
+          "tick": 13711,
+          "type": "state",
+          "detail": "bridge_lit (area 5: bridge)"
+        },
+        {
+          "tick": 15692,
+          "type": "state",
+          "detail": "keyroom_trap_active (area 6: keyroom)"
+        },
+        {
+          "tick": 19182,
+          "type": "state",
+          "detail": "gallery_scorpion_defeated (area 7: gallery)"
+        },
+        {
+          "tick": 19621,
+          "type": "state",
+          "detail": "burial_lit (area 8: burial)"
+        },
+        {
+          "tick": 20246,
+          "type": "state",
+          "detail": "burial_unlocked (area 8: burial)"
+        }
+      ]
+    },
+    "20596": {
+      "tick": 20604,
+      "seed": 1922,
+      "tickHz": 60,
+      "elapsedSeconds": 343.4,
+      "stateId": "burial_lid_open",
+      "areaId": "8",
+      "unit": "burial",
+      "visitedAreas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "visitedStates": [
+        "camp_arrival",
+        "camp_tools_taken",
+        "camp_torch_lit",
+        "front_seal_cleared",
+        "front_door_open",
+        "ramp_brazier_lit",
+        "pillars_lit",
+        "treasury_chest_opened",
+        "treasury_wall_cleared",
+        "pillars_mirrors_aligned",
+        "bridge_lit",
+        "keyroom_trap_active",
+        "gallery_scorpion_defeated",
+        "burial_lit",
+        "burial_unlocked",
+        "burial_lid_open"
+      ],
+      "walker": {
+        "x": -1.312,
+        "y": -3,
+        "z": -110.25,
+        "yaw": 0.4923026112304476,
+        "pitch": -0.2343903524035633,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "tools": {
+        "inventory": {
+          "torch": {
+            "id": "torch",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "brush": {
+            "id": "brush",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "key": {
+            "id": "key",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "mask": {
+            "id": "mask",
+            "location": "sarcophagus",
+            "everPickedUp": false,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          }
+        },
+        "positions": {
+          "torch": [
+            -1.85,
+            -1.8,
+            -110.25
+          ],
+          "prybar": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "disc": [
+            0,
+            0.9,
+            0.32
+          ],
+          "brush": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "key": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "mask": [
+            0,
+            -2.475,
+            -111.188
+          ]
+        },
+        "torchHolderId": "holder_sarcophagus",
+        "activeMessages": [],
+        "doorSealMessages": []
+      },
+      "mechanisms": {
+        "campMapRead": true,
+        "campClosedCratesOpened": 0,
+        "doorSealBrushed": true,
+        "doorSunDiscFitted": true,
+        "doorSunDiscTurned": true,
+        "tombDoorOpenProgress": 1,
+        "rampBrazierLit": true,
+        "rampWallTorchesLit": [
+          true,
+          true,
+          true
+        ],
+        "dartStonePressed": true,
+        "dartsFired": true,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 1,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "treasuryChestOpened": true,
+        "treasuryJewelTaken": true,
+        "treasuryWallBrushed": true,
+        "treasurySmallCreaturesScattered": true,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "bridgeChainPulled": true,
+        "bridgeSwingProgress": 1,
+        "bladeAnglesRad": [
+          -0.08174884843711155,
+          -0.8497454824376863,
+          -0.08085591565422999,
+          0.8302363351189875
+        ],
+        "bladeFallen": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "keyRoomWallTorchesLit": [
+          true,
+          true
+        ],
+        "keyTaken": true,
+        "keyRoomTrapActive": false,
+        "keyRoomDoorsDropped": true,
+        "keyRoomDoorsLockedOpen": true,
+        "keyRoomGearsJammed": true,
+        "keyRoomCeilingDropM": 0.17499999999999902,
+        "keyRoomDoorDropProgress": 0,
+        "galleryTorchesLit": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "scorpionEmerged": true,
+        "scorpionDefeated": true,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionPosition": [
+          0,
+          -2.9,
+          -98.8
+        ],
+        "scorpionTailRaised": false,
+        "scorpionStrikeCooldownS": 0,
+        "burialOilLit": true,
+        "sarcophagusUnlocked": true,
+        "sarcophagusLidOpenProgress": 0.040555555555555546,
+        "maskLifted": false,
+        "escapeActive": false,
+        "escapeFurthestRoom": "burial",
+        "escapeSandLevelM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeRoomEntrySandM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeBridgeSegmentsBroken": 0,
+        "escapeBridgeStallS": 0,
+        "escapeKingsToppled": 0,
+        "escapePillarsFallen": 0,
+        "escapeTombFrontCollapseProgress": 0
+      },
+      "danger": {
+        "healthBar": false,
+        "gameOver": false,
+        "flashRemainingSeconds": 0,
+        "lastSetBack": null,
+        "setBackCount": 0,
+        "fallingPieceHits": []
+      },
+      "lastDoorSealCheck": {
+        "allowed": true,
+        "missingTools": [],
+        "messages": [],
+        "worldMessages": []
+      },
+      "events": [
+        {
+          "tick": 1041,
+          "type": "state",
+          "detail": "camp_tools_taken (area 1: camp)"
+        },
+        {
+          "tick": 1347,
+          "type": "state",
+          "detail": "camp_torch_lit (area 1: camp)"
+        },
+        {
+          "tick": 4389,
+          "type": "state",
+          "detail": "front_seal_cleared (area 2: front)"
+        },
+        {
+          "tick": 4750,
+          "type": "gate_opened",
+          "detail": "sun disc turned in door seal"
+        },
+        {
+          "tick": 4750,
+          "type": "state",
+          "detail": "front_door_open (area 2: front)"
+        },
+        {
+          "tick": 5818,
+          "type": "state",
+          "detail": "ramp_brazier_lit (area 3: ramp)"
+        },
+        {
+          "tick": 7919,
+          "type": "state",
+          "detail": "pillars_lit (area 4: pillars)"
+        },
+        {
+          "tick": 9460,
+          "type": "state",
+          "detail": "treasury_chest_opened (area 4a: treasury)"
+        },
+        {
+          "tick": 10247,
+          "type": "state",
+          "detail": "treasury_wall_cleared (area 4a: treasury)"
+        },
+        {
+          "tick": 13285,
+          "type": "state",
+          "detail": "pillars_mirrors_aligned (area 4: pillars)"
+        },
+        {
+          "tick": 13711,
+          "type": "state",
+          "detail": "bridge_lit (area 5: bridge)"
+        },
+        {
+          "tick": 15692,
+          "type": "state",
+          "detail": "keyroom_trap_active (area 6: keyroom)"
+        },
+        {
+          "tick": 19182,
+          "type": "state",
+          "detail": "gallery_scorpion_defeated (area 7: gallery)"
+        },
+        {
+          "tick": 19621,
+          "type": "state",
+          "detail": "burial_lit (area 8: burial)"
+        },
+        {
+          "tick": 20246,
+          "type": "state",
+          "detail": "burial_unlocked (area 8: burial)"
+        },
+        {
+          "tick": 20593,
+          "type": "state",
+          "detail": "burial_lid_open (area 8: burial)"
+        }
+      ]
+    },
+    "20652": {
+      "tick": 20660,
+      "seed": 1922,
+      "tickHz": 60,
+      "elapsedSeconds": 344.3333333333333,
+      "stateId": "burial_lid_open",
+      "areaId": "8",
+      "unit": "burial",
+      "visitedAreas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "visitedStates": [
+        "camp_arrival",
+        "camp_tools_taken",
+        "camp_torch_lit",
+        "front_seal_cleared",
+        "front_door_open",
+        "ramp_brazier_lit",
+        "pillars_lit",
+        "treasury_chest_opened",
+        "treasury_wall_cleared",
+        "pillars_mirrors_aligned",
+        "bridge_lit",
+        "keyroom_trap_active",
+        "gallery_scorpion_defeated",
+        "burial_lit",
+        "burial_unlocked",
+        "burial_lid_open"
+      ],
+      "walker": {
+        "x": -1.312,
+        "y": -3,
+        "z": -110.25,
+        "yaw": -0.19186645555132975,
+        "pitch": -0.6090703851017147,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "tools": {
+        "inventory": {
+          "torch": {
+            "id": "torch",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "brush": {
+            "id": "brush",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "key": {
+            "id": "key",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "mask": {
+            "id": "mask",
+            "location": "sarcophagus",
+            "everPickedUp": false,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          }
+        },
+        "positions": {
+          "torch": [
+            -1.85,
+            -1.8,
+            -110.25
+          ],
+          "prybar": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "disc": [
+            0,
+            0.9,
+            0.32
+          ],
+          "brush": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "key": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "mask": [
+            0,
+            -2.475,
+            -111.188
+          ]
+        },
+        "torchHolderId": "holder_sarcophagus",
+        "activeMessages": [],
+        "doorSealMessages": []
+      },
+      "mechanisms": {
+        "campMapRead": true,
+        "campClosedCratesOpened": 0,
+        "doorSealBrushed": true,
+        "doorSunDiscFitted": true,
+        "doorSunDiscTurned": true,
+        "tombDoorOpenProgress": 1,
+        "rampBrazierLit": true,
+        "rampWallTorchesLit": [
+          true,
+          true,
+          true
+        ],
+        "dartStonePressed": true,
+        "dartsFired": true,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 1,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "treasuryChestOpened": true,
+        "treasuryJewelTaken": true,
+        "treasuryWallBrushed": true,
+        "treasurySmallCreaturesScattered": true,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "bridgeChainPulled": true,
+        "bridgeSwingProgress": 1,
+        "bladeAnglesRad": [
+          -0.838060591837424,
+          -0.24192046171846265,
+          0.795692321132438,
+          0.39265903957479154
+        ],
+        "bladeFallen": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "keyRoomWallTorchesLit": [
+          true,
+          true
+        ],
+        "keyTaken": true,
+        "keyRoomTrapActive": false,
+        "keyRoomDoorsDropped": true,
+        "keyRoomDoorsLockedOpen": true,
+        "keyRoomGearsJammed": true,
+        "keyRoomCeilingDropM": 0.17499999999999902,
+        "keyRoomDoorDropProgress": 0,
+        "galleryTorchesLit": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "scorpionEmerged": true,
+        "scorpionDefeated": true,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionPosition": [
+          0,
+          -2.9,
+          -98.8
+        ],
+        "scorpionTailRaised": false,
+        "scorpionStrikeCooldownS": 0,
+        "burialOilLit": true,
+        "sarcophagusUnlocked": true,
+        "sarcophagusLidOpenProgress": 0.19611111111111093,
+        "maskLifted": false,
+        "escapeActive": false,
+        "escapeFurthestRoom": "burial",
+        "escapeSandLevelM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeRoomEntrySandM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeBridgeSegmentsBroken": 0,
+        "escapeBridgeStallS": 0,
+        "escapeKingsToppled": 0,
+        "escapePillarsFallen": 0,
+        "escapeTombFrontCollapseProgress": 0
+      },
+      "danger": {
+        "healthBar": false,
+        "gameOver": false,
+        "flashRemainingSeconds": 0,
+        "lastSetBack": null,
+        "setBackCount": 0,
+        "fallingPieceHits": []
+      },
+      "lastDoorSealCheck": {
+        "allowed": true,
+        "missingTools": [],
+        "messages": [],
+        "worldMessages": []
+      },
+      "events": [
+        {
+          "tick": 1041,
+          "type": "state",
+          "detail": "camp_tools_taken (area 1: camp)"
+        },
+        {
+          "tick": 1347,
+          "type": "state",
+          "detail": "camp_torch_lit (area 1: camp)"
+        },
+        {
+          "tick": 4389,
+          "type": "state",
+          "detail": "front_seal_cleared (area 2: front)"
+        },
+        {
+          "tick": 4750,
+          "type": "gate_opened",
+          "detail": "sun disc turned in door seal"
+        },
+        {
+          "tick": 4750,
+          "type": "state",
+          "detail": "front_door_open (area 2: front)"
+        },
+        {
+          "tick": 5818,
+          "type": "state",
+          "detail": "ramp_brazier_lit (area 3: ramp)"
+        },
+        {
+          "tick": 7919,
+          "type": "state",
+          "detail": "pillars_lit (area 4: pillars)"
+        },
+        {
+          "tick": 9460,
+          "type": "state",
+          "detail": "treasury_chest_opened (area 4a: treasury)"
+        },
+        {
+          "tick": 10247,
+          "type": "state",
+          "detail": "treasury_wall_cleared (area 4a: treasury)"
+        },
+        {
+          "tick": 13285,
+          "type": "state",
+          "detail": "pillars_mirrors_aligned (area 4: pillars)"
+        },
+        {
+          "tick": 13711,
+          "type": "state",
+          "detail": "bridge_lit (area 5: bridge)"
+        },
+        {
+          "tick": 15692,
+          "type": "state",
+          "detail": "keyroom_trap_active (area 6: keyroom)"
+        },
+        {
+          "tick": 19182,
+          "type": "state",
+          "detail": "gallery_scorpion_defeated (area 7: gallery)"
+        },
+        {
+          "tick": 19621,
+          "type": "state",
+          "detail": "burial_lit (area 8: burial)"
+        },
+        {
+          "tick": 20246,
+          "type": "state",
+          "detail": "burial_unlocked (area 8: burial)"
+        },
+        {
+          "tick": 20593,
+          "type": "state",
+          "detail": "burial_lid_open (area 8: burial)"
+        }
+      ]
+    },
+    "20700": {
+      "tick": 20708,
+      "seed": 1922,
+      "tickHz": 60,
+      "elapsedSeconds": 345.1333333333333,
+      "stateId": "burial_lid_open",
+      "areaId": "8",
+      "unit": "burial",
+      "visitedAreas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "visitedStates": [
+        "camp_arrival",
+        "camp_tools_taken",
+        "camp_torch_lit",
+        "front_seal_cleared",
+        "front_door_open",
+        "ramp_brazier_lit",
+        "pillars_lit",
+        "treasury_chest_opened",
+        "treasury_wall_cleared",
+        "pillars_mirrors_aligned",
+        "bridge_lit",
+        "keyroom_trap_active",
+        "gallery_scorpion_defeated",
+        "burial_lit",
+        "burial_unlocked",
+        "burial_lid_open"
+      ],
+      "walker": {
+        "x": -1.312,
+        "y": -3,
+        "z": -110.25,
+        "yaw": -0.7782970842214252,
+        "pitch": -0.6090703851017147,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "tools": {
+        "inventory": {
+          "torch": {
+            "id": "torch",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "brush": {
+            "id": "brush",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "key": {
+            "id": "key",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "mask": {
+            "id": "mask",
+            "location": "sarcophagus",
+            "everPickedUp": false,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          }
+        },
+        "positions": {
+          "torch": [
+            -1.85,
+            -1.8,
+            -110.25
+          ],
+          "prybar": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "disc": [
+            0,
+            0.9,
+            0.32
+          ],
+          "brush": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "key": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "mask": [
+            0,
+            -2.475,
+            -111.188
+          ]
+        },
+        "torchHolderId": "holder_sarcophagus",
+        "activeMessages": [],
+        "doorSealMessages": []
+      },
+      "mechanisms": {
+        "campMapRead": true,
+        "campClosedCratesOpened": 0,
+        "doorSealBrushed": true,
+        "doorSunDiscFitted": true,
+        "doorSunDiscTurned": true,
+        "tombDoorOpenProgress": 1,
+        "rampBrazierLit": true,
+        "rampWallTorchesLit": [
+          true,
+          true,
+          true
+        ],
+        "dartStonePressed": true,
+        "dartsFired": true,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 1,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "treasuryChestOpened": true,
+        "treasuryJewelTaken": true,
+        "treasuryWallBrushed": true,
+        "treasurySmallCreaturesScattered": true,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "bridgeChainPulled": true,
+        "bridgeSwingProgress": 1,
+        "bladeAnglesRad": [
+          -0.49291226279841016,
+          0.6280430150324282,
+          0.6157581597851912,
+          -0.5074834137823938
+        ],
+        "bladeFallen": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "keyRoomWallTorchesLit": [
+          true,
+          true
+        ],
+        "keyTaken": true,
+        "keyRoomTrapActive": false,
+        "keyRoomDoorsDropped": true,
+        "keyRoomDoorsLockedOpen": true,
+        "keyRoomGearsJammed": true,
+        "keyRoomCeilingDropM": 0.17499999999999902,
+        "keyRoomDoorDropProgress": 0,
+        "galleryTorchesLit": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "scorpionEmerged": true,
+        "scorpionDefeated": true,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionPosition": [
+          0,
+          -2.9,
+          -98.8
+        ],
+        "scorpionTailRaised": false,
+        "scorpionStrikeCooldownS": 0,
+        "burialOilLit": true,
+        "sarcophagusUnlocked": true,
+        "sarcophagusLidOpenProgress": 0.3294444444444438,
+        "maskLifted": false,
+        "escapeActive": false,
+        "escapeFurthestRoom": "burial",
+        "escapeSandLevelM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeRoomEntrySandM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeBridgeSegmentsBroken": 0,
+        "escapeBridgeStallS": 0,
+        "escapeKingsToppled": 0,
+        "escapePillarsFallen": 0,
+        "escapeTombFrontCollapseProgress": 0
+      },
+      "danger": {
+        "healthBar": false,
+        "gameOver": false,
+        "flashRemainingSeconds": 0,
+        "lastSetBack": null,
+        "setBackCount": 0,
+        "fallingPieceHits": []
+      },
+      "lastDoorSealCheck": {
+        "allowed": true,
+        "missingTools": [],
+        "messages": [],
+        "worldMessages": []
+      },
+      "events": [
+        {
+          "tick": 1041,
+          "type": "state",
+          "detail": "camp_tools_taken (area 1: camp)"
+        },
+        {
+          "tick": 1347,
+          "type": "state",
+          "detail": "camp_torch_lit (area 1: camp)"
+        },
+        {
+          "tick": 4389,
+          "type": "state",
+          "detail": "front_seal_cleared (area 2: front)"
+        },
+        {
+          "tick": 4750,
+          "type": "gate_opened",
+          "detail": "sun disc turned in door seal"
+        },
+        {
+          "tick": 4750,
+          "type": "state",
+          "detail": "front_door_open (area 2: front)"
+        },
+        {
+          "tick": 5818,
+          "type": "state",
+          "detail": "ramp_brazier_lit (area 3: ramp)"
+        },
+        {
+          "tick": 7919,
+          "type": "state",
+          "detail": "pillars_lit (area 4: pillars)"
+        },
+        {
+          "tick": 9460,
+          "type": "state",
+          "detail": "treasury_chest_opened (area 4a: treasury)"
+        },
+        {
+          "tick": 10247,
+          "type": "state",
+          "detail": "treasury_wall_cleared (area 4a: treasury)"
+        },
+        {
+          "tick": 13285,
+          "type": "state",
+          "detail": "pillars_mirrors_aligned (area 4: pillars)"
+        },
+        {
+          "tick": 13711,
+          "type": "state",
+          "detail": "bridge_lit (area 5: bridge)"
+        },
+        {
+          "tick": 15692,
+          "type": "state",
+          "detail": "keyroom_trap_active (area 6: keyroom)"
+        },
+        {
+          "tick": 19182,
+          "type": "state",
+          "detail": "gallery_scorpion_defeated (area 7: gallery)"
+        },
+        {
+          "tick": 19621,
+          "type": "state",
+          "detail": "burial_lit (area 8: burial)"
+        },
+        {
+          "tick": 20246,
+          "type": "state",
+          "detail": "burial_unlocked (area 8: burial)"
+        },
+        {
+          "tick": 20593,
+          "type": "state",
+          "detail": "burial_lid_open (area 8: burial)"
+        }
+      ]
+    },
+    "20752": {
+      "tick": 20760,
+      "seed": 1922,
+      "tickHz": 60,
+      "elapsedSeconds": 346,
+      "stateId": "burial_lid_open",
+      "areaId": "8",
+      "unit": "burial",
+      "visitedAreas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "visitedStates": [
+        "camp_arrival",
+        "camp_tools_taken",
+        "camp_torch_lit",
+        "front_seal_cleared",
+        "front_door_open",
+        "ramp_brazier_lit",
+        "pillars_lit",
+        "treasury_chest_opened",
+        "treasury_wall_cleared",
+        "pillars_mirrors_aligned",
+        "bridge_lit",
+        "keyroom_trap_active",
+        "gallery_scorpion_defeated",
+        "burial_lit",
+        "burial_unlocked",
+        "burial_lid_open"
+      ],
+      "walker": {
+        "x": -1.312,
+        "y": -3,
+        "z": -110.25,
+        "yaw": -0.9501143772380541,
+        "pitch": -0.6090703851017147,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "tools": {
+        "inventory": {
+          "torch": {
+            "id": "torch",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "brush": {
+            "id": "brush",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "key": {
+            "id": "key",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "mask": {
+            "id": "mask",
+            "location": "sarcophagus",
+            "everPickedUp": false,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          }
+        },
+        "positions": {
+          "torch": [
+            -1.85,
+            -1.8,
+            -110.25
+          ],
+          "prybar": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "disc": [
+            0,
+            0.9,
+            0.32
+          ],
+          "brush": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "key": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "mask": [
+            0,
+            -2.475,
+            -111.188
+          ]
+        },
+        "torchHolderId": "holder_sarcophagus",
+        "activeMessages": [],
+        "doorSealMessages": []
+      },
+      "mechanisms": {
+        "campMapRead": true,
+        "campClosedCratesOpened": 0,
+        "doorSealBrushed": true,
+        "doorSunDiscFitted": true,
+        "doorSunDiscTurned": true,
+        "tombDoorOpenProgress": 1,
+        "rampBrazierLit": true,
+        "rampWallTorchesLit": [
+          true,
+          true,
+          true
+        ],
+        "dartStonePressed": true,
+        "dartsFired": true,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 1,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "treasuryChestOpened": true,
+        "treasuryJewelTaken": true,
+        "treasuryWallBrushed": true,
+        "treasurySmallCreaturesScattered": true,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "bridgeChainPulled": true,
+        "bridgeSwingProgress": 1,
+        "bladeAnglesRad": [
+          0.4762433123621962,
+          0.7563123823462493,
+          -0.3334612454912045,
+          -0.8163446546921651
+        ],
+        "bladeFallen": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "keyRoomWallTorchesLit": [
+          true,
+          true
+        ],
+        "keyTaken": true,
+        "keyRoomTrapActive": false,
+        "keyRoomDoorsDropped": true,
+        "keyRoomDoorsLockedOpen": true,
+        "keyRoomGearsJammed": true,
+        "keyRoomCeilingDropM": 0.17499999999999902,
+        "keyRoomDoorDropProgress": 0,
+        "galleryTorchesLit": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "scorpionEmerged": true,
+        "scorpionDefeated": true,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionPosition": [
+          0,
+          -2.9,
+          -98.8
+        ],
+        "scorpionTailRaised": false,
+        "scorpionStrikeCooldownS": 0,
+        "burialOilLit": true,
+        "sarcophagusUnlocked": true,
+        "sarcophagusLidOpenProgress": 0.47388888888888775,
+        "maskLifted": false,
+        "escapeActive": false,
+        "escapeFurthestRoom": "burial",
+        "escapeSandLevelM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeRoomEntrySandM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeBridgeSegmentsBroken": 0,
+        "escapeBridgeStallS": 0,
+        "escapeKingsToppled": 0,
+        "escapePillarsFallen": 0,
+        "escapeTombFrontCollapseProgress": 0
+      },
+      "danger": {
+        "healthBar": false,
+        "gameOver": false,
+        "flashRemainingSeconds": 0,
+        "lastSetBack": null,
+        "setBackCount": 0,
+        "fallingPieceHits": []
+      },
+      "lastDoorSealCheck": {
+        "allowed": true,
+        "missingTools": [],
+        "messages": [],
+        "worldMessages": []
+      },
+      "events": [
+        {
+          "tick": 1041,
+          "type": "state",
+          "detail": "camp_tools_taken (area 1: camp)"
+        },
+        {
+          "tick": 1347,
+          "type": "state",
+          "detail": "camp_torch_lit (area 1: camp)"
+        },
+        {
+          "tick": 4389,
+          "type": "state",
+          "detail": "front_seal_cleared (area 2: front)"
+        },
+        {
+          "tick": 4750,
+          "type": "gate_opened",
+          "detail": "sun disc turned in door seal"
+        },
+        {
+          "tick": 4750,
+          "type": "state",
+          "detail": "front_door_open (area 2: front)"
+        },
+        {
+          "tick": 5818,
+          "type": "state",
+          "detail": "ramp_brazier_lit (area 3: ramp)"
+        },
+        {
+          "tick": 7919,
+          "type": "state",
+          "detail": "pillars_lit (area 4: pillars)"
+        },
+        {
+          "tick": 9460,
+          "type": "state",
+          "detail": "treasury_chest_opened (area 4a: treasury)"
+        },
+        {
+          "tick": 10247,
+          "type": "state",
+          "detail": "treasury_wall_cleared (area 4a: treasury)"
+        },
+        {
+          "tick": 13285,
+          "type": "state",
+          "detail": "pillars_mirrors_aligned (area 4: pillars)"
+        },
+        {
+          "tick": 13711,
+          "type": "state",
+          "detail": "bridge_lit (area 5: bridge)"
+        },
+        {
+          "tick": 15692,
+          "type": "state",
+          "detail": "keyroom_trap_active (area 6: keyroom)"
+        },
+        {
+          "tick": 19182,
+          "type": "state",
+          "detail": "gallery_scorpion_defeated (area 7: gallery)"
+        },
+        {
+          "tick": 19621,
+          "type": "state",
+          "detail": "burial_lit (area 8: burial)"
+        },
+        {
+          "tick": 20246,
+          "type": "state",
+          "detail": "burial_unlocked (area 8: burial)"
+        },
+        {
+          "tick": 20593,
+          "type": "state",
+          "detail": "burial_lid_open (area 8: burial)"
+        }
+      ]
+    },
+    "20800": {
+      "tick": 20808,
+      "seed": 1922,
+      "tickHz": 60,
+      "elapsedSeconds": 346.8,
+      "stateId": "burial_lid_open",
+      "areaId": "8",
+      "unit": "burial",
+      "visitedAreas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "visitedStates": [
+        "camp_arrival",
+        "camp_tools_taken",
+        "camp_torch_lit",
+        "front_seal_cleared",
+        "front_door_open",
+        "ramp_brazier_lit",
+        "pillars_lit",
+        "treasury_chest_opened",
+        "treasury_wall_cleared",
+        "pillars_mirrors_aligned",
+        "bridge_lit",
+        "keyroom_trap_active",
+        "gallery_scorpion_defeated",
+        "burial_lit",
+        "burial_unlocked",
+        "burial_lid_open"
+      ],
+      "walker": {
+        "x": -1.312,
+        "y": -3,
+        "z": -110.25,
+        "yaw": -0.9501143772380541,
+        "pitch": -0.6090703851017147,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "tools": {
+        "inventory": {
+          "torch": {
+            "id": "torch",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "brush": {
+            "id": "brush",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "key": {
+            "id": "key",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "mask": {
+            "id": "mask",
+            "location": "sarcophagus",
+            "everPickedUp": false,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          }
+        },
+        "positions": {
+          "torch": [
+            -1.85,
+            -1.8,
+            -110.25
+          ],
+          "prybar": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "disc": [
+            0,
+            0.9,
+            0.32
+          ],
+          "brush": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "key": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "mask": [
+            0,
+            -2.475,
+            -111.188
+          ]
+        },
+        "torchHolderId": "holder_sarcophagus",
+        "activeMessages": [],
+        "doorSealMessages": []
+      },
+      "mechanisms": {
+        "campMapRead": true,
+        "campClosedCratesOpened": 0,
+        "doorSealBrushed": true,
+        "doorSunDiscFitted": true,
+        "doorSunDiscTurned": true,
+        "tombDoorOpenProgress": 1,
+        "rampBrazierLit": true,
+        "rampWallTorchesLit": [
+          true,
+          true,
+          true
+        ],
+        "dartStonePressed": true,
+        "dartsFired": true,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 1,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "treasuryChestOpened": true,
+        "treasuryJewelTaken": true,
+        "treasuryWallBrushed": true,
+        "treasurySmallCreaturesScattered": true,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "bridgeChainPulled": true,
+        "bridgeSwingProgress": 1,
+        "bladeAnglesRad": [
+          0.8412103422674458,
+          -0.019666134563170266,
+          -0.8490349014342882,
+          -0.14250963491319188
+        ],
+        "bladeFallen": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "keyRoomWallTorchesLit": [
+          true,
+          true
+        ],
+        "keyTaken": true,
+        "keyRoomTrapActive": false,
+        "keyRoomDoorsDropped": true,
+        "keyRoomDoorsLockedOpen": true,
+        "keyRoomGearsJammed": true,
+        "keyRoomCeilingDropM": 0.17499999999999902,
+        "keyRoomDoorDropProgress": 0,
+        "galleryTorchesLit": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "scorpionEmerged": true,
+        "scorpionDefeated": true,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionPosition": [
+          0,
+          -2.9,
+          -98.8
+        ],
+        "scorpionTailRaised": false,
+        "scorpionStrikeCooldownS": 0,
+        "burialOilLit": true,
+        "sarcophagusUnlocked": true,
+        "sarcophagusLidOpenProgress": 0.6072222222222207,
+        "maskLifted": false,
+        "escapeActive": false,
+        "escapeFurthestRoom": "burial",
+        "escapeSandLevelM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeRoomEntrySandM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeBridgeSegmentsBroken": 0,
+        "escapeBridgeStallS": 0,
+        "escapeKingsToppled": 0,
+        "escapePillarsFallen": 0,
+        "escapeTombFrontCollapseProgress": 0
+      },
+      "danger": {
+        "healthBar": false,
+        "gameOver": false,
+        "flashRemainingSeconds": 0,
+        "lastSetBack": null,
+        "setBackCount": 0,
+        "fallingPieceHits": []
+      },
+      "lastDoorSealCheck": {
+        "allowed": true,
+        "missingTools": [],
+        "messages": [],
+        "worldMessages": []
+      },
+      "events": [
+        {
+          "tick": 1041,
+          "type": "state",
+          "detail": "camp_tools_taken (area 1: camp)"
+        },
+        {
+          "tick": 1347,
+          "type": "state",
+          "detail": "camp_torch_lit (area 1: camp)"
+        },
+        {
+          "tick": 4389,
+          "type": "state",
+          "detail": "front_seal_cleared (area 2: front)"
+        },
+        {
+          "tick": 4750,
+          "type": "gate_opened",
+          "detail": "sun disc turned in door seal"
+        },
+        {
+          "tick": 4750,
+          "type": "state",
+          "detail": "front_door_open (area 2: front)"
+        },
+        {
+          "tick": 5818,
+          "type": "state",
+          "detail": "ramp_brazier_lit (area 3: ramp)"
+        },
+        {
+          "tick": 7919,
+          "type": "state",
+          "detail": "pillars_lit (area 4: pillars)"
+        },
+        {
+          "tick": 9460,
+          "type": "state",
+          "detail": "treasury_chest_opened (area 4a: treasury)"
+        },
+        {
+          "tick": 10247,
+          "type": "state",
+          "detail": "treasury_wall_cleared (area 4a: treasury)"
+        },
+        {
+          "tick": 13285,
+          "type": "state",
+          "detail": "pillars_mirrors_aligned (area 4: pillars)"
+        },
+        {
+          "tick": 13711,
+          "type": "state",
+          "detail": "bridge_lit (area 5: bridge)"
+        },
+        {
+          "tick": 15692,
+          "type": "state",
+          "detail": "keyroom_trap_active (area 6: keyroom)"
+        },
+        {
+          "tick": 19182,
+          "type": "state",
+          "detail": "gallery_scorpion_defeated (area 7: gallery)"
+        },
+        {
+          "tick": 19621,
+          "type": "state",
+          "detail": "burial_lit (area 8: burial)"
+        },
+        {
+          "tick": 20246,
+          "type": "state",
+          "detail": "burial_unlocked (area 8: burial)"
+        },
+        {
+          "tick": 20593,
+          "type": "state",
+          "detail": "burial_lid_open (area 8: burial)"
+        }
+      ]
+    },
+    "20852": {
+      "tick": 20860,
+      "seed": 1922,
+      "tickHz": 60,
+      "elapsedSeconds": 347.6666666666667,
+      "stateId": "burial_lid_open",
+      "areaId": "8",
+      "unit": "burial",
+      "visitedAreas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "visitedStates": [
+        "camp_arrival",
+        "camp_tools_taken",
+        "camp_torch_lit",
+        "front_seal_cleared",
+        "front_door_open",
+        "ramp_brazier_lit",
+        "pillars_lit",
+        "treasury_chest_opened",
+        "treasury_wall_cleared",
+        "pillars_mirrors_aligned",
+        "bridge_lit",
+        "keyroom_trap_active",
+        "gallery_scorpion_defeated",
+        "burial_lit",
+        "burial_unlocked",
+        "burial_lid_open"
+      ],
+      "walker": {
+        "x": -1.312,
+        "y": -3,
+        "z": -110.25,
+        "yaw": -0.9501143772380541,
+        "pitch": -0.6090703851017147,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "tools": {
+        "inventory": {
+          "torch": {
+            "id": "torch",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "brush": {
+            "id": "brush",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "key": {
+            "id": "key",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "mask": {
+            "id": "mask",
+            "location": "sarcophagus",
+            "everPickedUp": false,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          }
+        },
+        "positions": {
+          "torch": [
+            -1.85,
+            -1.8,
+            -110.25
+          ],
+          "prybar": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "disc": [
+            0,
+            0.9,
+            0.32
+          ],
+          "brush": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "key": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "mask": [
+            0,
+            -2.475,
+            -111.188
+          ]
+        },
+        "torchHolderId": "holder_sarcophagus",
+        "activeMessages": [],
+        "doorSealMessages": []
+      },
+      "mechanisms": {
+        "campMapRead": true,
+        "campClosedCratesOpened": 0,
+        "doorSealBrushed": true,
+        "doorSunDiscFitted": true,
+        "doorSunDiscTurned": true,
+        "tombDoorOpenProgress": 1,
+        "rampBrazierLit": true,
+        "rampWallTorchesLit": [
+          true,
+          true,
+          true
+        ],
+        "dartStonePressed": true,
+        "dartsFired": true,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 1,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "treasuryChestOpened": true,
+        "treasuryJewelTaken": true,
+        "treasuryWallBrushed": true,
+        "treasurySmallCreaturesScattered": true,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "bridgeChainPulled": true,
+        "bridgeSwingProgress": 1,
+        "bladeAnglesRad": [
+          0.18012270280613815,
+          -0.8029374068801635,
+          -0.33501018190405724,
+          0.7351343905650833
+        ],
+        "bladeFallen": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "keyRoomWallTorchesLit": [
+          true,
+          true
+        ],
+        "keyTaken": true,
+        "keyRoomTrapActive": false,
+        "keyRoomDoorsDropped": true,
+        "keyRoomDoorsLockedOpen": true,
+        "keyRoomGearsJammed": true,
+        "keyRoomCeilingDropM": 0.17499999999999902,
+        "keyRoomDoorDropProgress": 0,
+        "galleryTorchesLit": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "scorpionEmerged": true,
+        "scorpionDefeated": true,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionPosition": [
+          0,
+          -2.9,
+          -98.8
+        ],
+        "scorpionTailRaised": false,
+        "scorpionStrikeCooldownS": 0,
+        "burialOilLit": true,
+        "sarcophagusUnlocked": true,
+        "sarcophagusLidOpenProgress": 0.7516666666666646,
+        "maskLifted": false,
+        "escapeActive": false,
+        "escapeFurthestRoom": "burial",
+        "escapeSandLevelM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeRoomEntrySandM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeBridgeSegmentsBroken": 0,
+        "escapeBridgeStallS": 0,
+        "escapeKingsToppled": 0,
+        "escapePillarsFallen": 0,
+        "escapeTombFrontCollapseProgress": 0
+      },
+      "danger": {
+        "healthBar": false,
+        "gameOver": false,
+        "flashRemainingSeconds": 0,
+        "lastSetBack": null,
+        "setBackCount": 0,
+        "fallingPieceHits": []
+      },
+      "lastDoorSealCheck": {
+        "allowed": true,
+        "missingTools": [],
+        "messages": [],
+        "worldMessages": []
+      },
+      "events": [
+        {
+          "tick": 1041,
+          "type": "state",
+          "detail": "camp_tools_taken (area 1: camp)"
+        },
+        {
+          "tick": 1347,
+          "type": "state",
+          "detail": "camp_torch_lit (area 1: camp)"
+        },
+        {
+          "tick": 4389,
+          "type": "state",
+          "detail": "front_seal_cleared (area 2: front)"
+        },
+        {
+          "tick": 4750,
+          "type": "gate_opened",
+          "detail": "sun disc turned in door seal"
+        },
+        {
+          "tick": 4750,
+          "type": "state",
+          "detail": "front_door_open (area 2: front)"
+        },
+        {
+          "tick": 5818,
+          "type": "state",
+          "detail": "ramp_brazier_lit (area 3: ramp)"
+        },
+        {
+          "tick": 7919,
+          "type": "state",
+          "detail": "pillars_lit (area 4: pillars)"
+        },
+        {
+          "tick": 9460,
+          "type": "state",
+          "detail": "treasury_chest_opened (area 4a: treasury)"
+        },
+        {
+          "tick": 10247,
+          "type": "state",
+          "detail": "treasury_wall_cleared (area 4a: treasury)"
+        },
+        {
+          "tick": 13285,
+          "type": "state",
+          "detail": "pillars_mirrors_aligned (area 4: pillars)"
+        },
+        {
+          "tick": 13711,
+          "type": "state",
+          "detail": "bridge_lit (area 5: bridge)"
+        },
+        {
+          "tick": 15692,
+          "type": "state",
+          "detail": "keyroom_trap_active (area 6: keyroom)"
+        },
+        {
+          "tick": 19182,
+          "type": "state",
+          "detail": "gallery_scorpion_defeated (area 7: gallery)"
+        },
+        {
+          "tick": 19621,
+          "type": "state",
+          "detail": "burial_lit (area 8: burial)"
+        },
+        {
+          "tick": 20246,
+          "type": "state",
+          "detail": "burial_unlocked (area 8: burial)"
+        },
+        {
+          "tick": 20593,
+          "type": "state",
+          "detail": "burial_lid_open (area 8: burial)"
+        }
+      ]
+    },
+    "20900": {
+      "tick": 20908,
+      "seed": 1922,
+      "tickHz": 60,
+      "elapsedSeconds": 348.46666666666664,
+      "stateId": "burial_lid_open",
+      "areaId": "8",
+      "unit": "burial",
+      "visitedAreas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "visitedStates": [
+        "camp_arrival",
+        "camp_tools_taken",
+        "camp_torch_lit",
+        "front_seal_cleared",
+        "front_door_open",
+        "ramp_brazier_lit",
+        "pillars_lit",
+        "treasury_chest_opened",
+        "treasury_wall_cleared",
+        "pillars_mirrors_aligned",
+        "bridge_lit",
+        "keyroom_trap_active",
+        "gallery_scorpion_defeated",
+        "burial_lit",
+        "burial_unlocked",
+        "burial_lid_open"
+      ],
+      "walker": {
+        "x": -1.312,
+        "y": -3,
+        "z": -110.25,
+        "yaw": -0.9501143772380541,
+        "pitch": -0.6090703851017147,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "tools": {
+        "inventory": {
+          "torch": {
+            "id": "torch",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "brush": {
+            "id": "brush",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "key": {
+            "id": "key",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "mask": {
+            "id": "mask",
+            "location": "sarcophagus",
+            "everPickedUp": false,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          }
+        },
+        "positions": {
+          "torch": [
+            -1.85,
+            -1.8,
+            -110.25
+          ],
+          "prybar": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "disc": [
+            0,
+            0.9,
+            0.32
+          ],
+          "brush": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "key": [
+            -1.312,
+            -2.1,
+            -110.25
+          ],
+          "mask": [
+            0,
+            -2.475,
+            -111.188
+          ]
+        },
+        "torchHolderId": "holder_sarcophagus",
+        "activeMessages": [],
+        "doorSealMessages": []
+      },
+      "mechanisms": {
+        "campMapRead": true,
+        "campClosedCratesOpened": 0,
+        "doorSealBrushed": true,
+        "doorSunDiscFitted": true,
+        "doorSunDiscTurned": true,
+        "tombDoorOpenProgress": 1,
+        "rampBrazierLit": true,
+        "rampWallTorchesLit": [
+          true,
+          true,
+          true
+        ],
+        "dartStonePressed": true,
+        "dartsFired": true,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 1,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "treasuryChestOpened": true,
+        "treasuryJewelTaken": true,
+        "treasuryWallBrushed": true,
+        "treasurySmallCreaturesScattered": true,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "bridgeChainPulled": true,
+        "bridgeSwingProgress": 1,
+        "bladeAnglesRad": [
+          -0.6692335195276116,
+          -0.6008739299786431,
+          0.5571973784097193,
+          0.7043627944005967
+        ],
+        "bladeFallen": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "keyRoomWallTorchesLit": [
+          true,
+          true
+        ],
+        "keyTaken": true,
+        "keyRoomTrapActive": false,
+        "keyRoomDoorsDropped": true,
+        "keyRoomDoorsLockedOpen": true,
+        "keyRoomGearsJammed": true,
+        "keyRoomCeilingDropM": 0.17499999999999902,
+        "keyRoomDoorDropProgress": 0,
+        "galleryTorchesLit": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "scorpionEmerged": true,
+        "scorpionDefeated": true,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionPosition": [
+          0,
+          -2.9,
+          -98.8
+        ],
+        "scorpionTailRaised": false,
+        "scorpionStrikeCooldownS": 0,
+        "burialOilLit": true,
+        "sarcophagusUnlocked": true,
+        "sarcophagusLidOpenProgress": 0.8849999999999975,
+        "maskLifted": false,
+        "escapeActive": false,
+        "escapeFurthestRoom": "burial",
+        "escapeSandLevelM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeRoomEntrySandM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeBridgeSegmentsBroken": 0,
+        "escapeBridgeStallS": 0,
+        "escapeKingsToppled": 0,
+        "escapePillarsFallen": 0,
+        "escapeTombFrontCollapseProgress": 0
+      },
+      "danger": {
+        "healthBar": false,
+        "gameOver": false,
+        "flashRemainingSeconds": 0,
+        "lastSetBack": null,
+        "setBackCount": 0,
+        "fallingPieceHits": []
+      },
+      "lastDoorSealCheck": {
+        "allowed": true,
+        "missingTools": [],
+        "messages": [],
+        "worldMessages": []
+      },
+      "events": [
+        {
+          "tick": 1041,
+          "type": "state",
+          "detail": "camp_tools_taken (area 1: camp)"
+        },
+        {
+          "tick": 1347,
+          "type": "state",
+          "detail": "camp_torch_lit (area 1: camp)"
+        },
+        {
+          "tick": 4389,
+          "type": "state",
+          "detail": "front_seal_cleared (area 2: front)"
+        },
+        {
+          "tick": 4750,
+          "type": "gate_opened",
+          "detail": "sun disc turned in door seal"
+        },
+        {
+          "tick": 4750,
+          "type": "state",
+          "detail": "front_door_open (area 2: front)"
+        },
+        {
+          "tick": 5818,
+          "type": "state",
+          "detail": "ramp_brazier_lit (area 3: ramp)"
+        },
+        {
+          "tick": 7919,
+          "type": "state",
+          "detail": "pillars_lit (area 4: pillars)"
+        },
+        {
+          "tick": 9460,
+          "type": "state",
+          "detail": "treasury_chest_opened (area 4a: treasury)"
+        },
+        {
+          "tick": 10247,
+          "type": "state",
+          "detail": "treasury_wall_cleared (area 4a: treasury)"
+        },
+        {
+          "tick": 13285,
+          "type": "state",
+          "detail": "pillars_mirrors_aligned (area 4: pillars)"
+        },
+        {
+          "tick": 13711,
+          "type": "state",
+          "detail": "bridge_lit (area 5: bridge)"
+        },
+        {
+          "tick": 15692,
+          "type": "state",
+          "detail": "keyroom_trap_active (area 6: keyroom)"
+        },
+        {
+          "tick": 19182,
+          "type": "state",
+          "detail": "gallery_scorpion_defeated (area 7: gallery)"
+        },
+        {
+          "tick": 19621,
+          "type": "state",
+          "detail": "burial_lit (area 8: burial)"
+        },
+        {
+          "tick": 20246,
+          "type": "state",
+          "detail": "burial_unlocked (area 8: burial)"
+        },
+        {
+          "tick": 20593,
+          "type": "state",
+          "detail": "burial_lid_open (area 8: burial)"
+        }
+      ]
+    },
+    "20956": {
+      "tick": 20964,
+      "seed": 1922,
+      "tickHz": 60,
+      "elapsedSeconds": 349.4,
+      "stateId": "burial_lid_open",
+      "areaId": "8",
+      "unit": "burial",
+      "visitedAreas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "visitedStates": [
+        "camp_arrival",
+        "camp_tools_taken",
+        "camp_torch_lit",
+        "front_seal_cleared",
+        "front_door_open",
+        "ramp_brazier_lit",
+        "pillars_lit",
+        "treasury_chest_opened",
+        "treasury_wall_cleared",
+        "pillars_mirrors_aligned",
+        "bridge_lit",
+        "keyroom_trap_active",
+        "gallery_scorpion_defeated",
+        "burial_lit",
+        "burial_unlocked",
+        "burial_lid_open"
+      ],
+      "walker": {
+        "x": -1.312,
+        "y": -3,
+        "z": -110.46666666666661,
+        "yaw": -1.0675145949469433,
+        "pitch": -0.6443919739430816,
+        "eyeY": -1.35,
+        "moving": true,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "tools": {
+        "inventory": {
+          "torch": {
+            "id": "torch",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "brush": {
+            "id": "brush",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "key": {
+            "id": "key",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "mask": {
+            "id": "mask",
+            "location": "sarcophagus",
+            "everPickedUp": false,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          }
+        },
+        "positions": {
+          "torch": [
+            -1.85,
+            -1.8,
+            -110.25
+          ],
+          "prybar": [
+            -1.312,
+            -2.1,
+            -110.46666666666661
+          ],
+          "disc": [
+            0,
+            0.9,
+            0.32
+          ],
+          "brush": [
+            -1.312,
+            -2.1,
+            -110.46666666666661
+          ],
+          "key": [
+            -1.312,
+            -2.1,
+            -110.46666666666661
+          ],
+          "mask": [
+            0,
+            -2.475,
+            -111.188
+          ]
+        },
+        "torchHolderId": "holder_sarcophagus",
+        "activeMessages": [],
+        "doorSealMessages": []
+      },
+      "mechanisms": {
+        "campMapRead": true,
+        "campClosedCratesOpened": 0,
+        "doorSealBrushed": true,
+        "doorSunDiscFitted": true,
+        "doorSunDiscTurned": true,
+        "tombDoorOpenProgress": 1,
+        "rampBrazierLit": true,
+        "rampWallTorchesLit": [
+          true,
+          true,
+          true
+        ],
+        "dartStonePressed": true,
+        "dartsFired": true,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 1,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "treasuryChestOpened": true,
+        "treasuryJewelTaken": true,
+        "treasuryWallBrushed": true,
+        "treasurySmallCreaturesScattered": true,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "bridgeChainPulled": true,
+        "bridgeSwingProgress": 1,
+        "bladeAnglesRad": [
+          -0.6805905017787466,
+          0.4234880426404297,
+          0.7651026374361353,
+          -0.2753990901648268
+        ],
+        "bladeFallen": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "keyRoomWallTorchesLit": [
+          true,
+          true
+        ],
+        "keyTaken": true,
+        "keyRoomTrapActive": false,
+        "keyRoomDoorsDropped": true,
+        "keyRoomDoorsLockedOpen": true,
+        "keyRoomGearsJammed": true,
+        "keyRoomCeilingDropM": 0.17499999999999902,
+        "keyRoomDoorDropProgress": 0,
+        "galleryTorchesLit": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "scorpionEmerged": true,
+        "scorpionDefeated": true,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionPosition": [
+          0,
+          -2.9,
+          -98.8
+        ],
+        "scorpionTailRaised": false,
+        "scorpionStrikeCooldownS": 0,
+        "burialOilLit": true,
+        "sarcophagusUnlocked": true,
+        "sarcophagusLidOpenProgress": 1,
+        "maskLifted": false,
+        "escapeActive": false,
+        "escapeFurthestRoom": "burial",
+        "escapeSandLevelM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeRoomEntrySandM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeBridgeSegmentsBroken": 0,
+        "escapeBridgeStallS": 0,
+        "escapeKingsToppled": 0,
+        "escapePillarsFallen": 0,
+        "escapeTombFrontCollapseProgress": 0
+      },
+      "danger": {
+        "healthBar": false,
+        "gameOver": false,
+        "flashRemainingSeconds": 0,
+        "lastSetBack": null,
+        "setBackCount": 0,
+        "fallingPieceHits": []
+      },
+      "lastDoorSealCheck": {
+        "allowed": true,
+        "missingTools": [],
+        "messages": [],
+        "worldMessages": []
+      },
+      "events": [
+        {
+          "tick": 1041,
+          "type": "state",
+          "detail": "camp_tools_taken (area 1: camp)"
+        },
+        {
+          "tick": 1347,
+          "type": "state",
+          "detail": "camp_torch_lit (area 1: camp)"
+        },
+        {
+          "tick": 4389,
+          "type": "state",
+          "detail": "front_seal_cleared (area 2: front)"
+        },
+        {
+          "tick": 4750,
+          "type": "gate_opened",
+          "detail": "sun disc turned in door seal"
+        },
+        {
+          "tick": 4750,
+          "type": "state",
+          "detail": "front_door_open (area 2: front)"
+        },
+        {
+          "tick": 5818,
+          "type": "state",
+          "detail": "ramp_brazier_lit (area 3: ramp)"
+        },
+        {
+          "tick": 7919,
+          "type": "state",
+          "detail": "pillars_lit (area 4: pillars)"
+        },
+        {
+          "tick": 9460,
+          "type": "state",
+          "detail": "treasury_chest_opened (area 4a: treasury)"
+        },
+        {
+          "tick": 10247,
+          "type": "state",
+          "detail": "treasury_wall_cleared (area 4a: treasury)"
+        },
+        {
+          "tick": 13285,
+          "type": "state",
+          "detail": "pillars_mirrors_aligned (area 4: pillars)"
+        },
+        {
+          "tick": 13711,
+          "type": "state",
+          "detail": "bridge_lit (area 5: bridge)"
+        },
+        {
+          "tick": 15692,
+          "type": "state",
+          "detail": "keyroom_trap_active (area 6: keyroom)"
+        },
+        {
+          "tick": 19182,
+          "type": "state",
+          "detail": "gallery_scorpion_defeated (area 7: gallery)"
+        },
+        {
+          "tick": 19621,
+          "type": "state",
+          "detail": "burial_lit (area 8: burial)"
+        },
+        {
+          "tick": 20246,
+          "type": "state",
+          "detail": "burial_unlocked (area 8: burial)"
+        },
+        {
+          "tick": 20593,
+          "type": "state",
+          "detail": "burial_lid_open (area 8: burial)"
+        }
+      ]
+    },
+    "20988": {
+      "tick": 20996,
+      "seed": 1922,
+      "tickHz": 60,
+      "elapsedSeconds": 349.93333333333334,
+      "stateId": "escape_burial_start",
+      "areaId": "9",
+      "unit": "escape",
+      "visitedAreas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "visitedStates": [
+        "camp_arrival",
+        "camp_tools_taken",
+        "camp_torch_lit",
+        "front_seal_cleared",
+        "front_door_open",
+        "ramp_brazier_lit",
+        "pillars_lit",
+        "treasury_chest_opened",
+        "treasury_wall_cleared",
+        "pillars_mirrors_aligned",
+        "bridge_lit",
+        "keyroom_trap_active",
+        "gallery_scorpion_defeated",
+        "burial_lit",
+        "burial_unlocked",
+        "burial_lid_open",
+        "escape_burial_start"
+      ],
+      "walker": {
+        "x": -1.312,
+        "y": -3,
+        "z": -111.125,
+        "yaw": -1.44625104262971,
+        "pitch": -0.694282930005242,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "tools": {
+        "inventory": {
+          "torch": {
+            "id": "torch",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "brush": {
+            "id": "brush",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "key": {
+            "id": "key",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "mask": {
+            "id": "mask",
+            "location": "main_hand",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          }
+        },
+        "positions": {
+          "torch": [
+            -1.85,
+            -1.8,
+            -110.25
+          ],
+          "prybar": [
+            -1.312,
+            -2.1,
+            -111.125
+          ],
+          "disc": [
+            0,
+            0.9,
+            0.32
+          ],
+          "brush": [
+            -1.312,
+            -2.1,
+            -111.125
+          ],
+          "key": [
+            -1.312,
+            -2.1,
+            -111.125
+          ],
+          "mask": [
+            -1.062,
+            -1.85,
+            -111.425
+          ]
+        },
+        "torchHolderId": "holder_sarcophagus",
+        "activeMessages": [],
+        "doorSealMessages": []
+      },
+      "mechanisms": {
+        "campMapRead": true,
+        "campClosedCratesOpened": 0,
+        "doorSealBrushed": true,
+        "doorSunDiscFitted": true,
+        "doorSunDiscTurned": true,
+        "tombDoorOpenProgress": 1,
+        "rampBrazierLit": true,
+        "rampWallTorchesLit": [
+          true,
+          true,
+          true
+        ],
+        "dartStonePressed": true,
+        "dartsFired": true,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 1,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "treasuryChestOpened": true,
+        "treasuryJewelTaken": true,
+        "treasuryWallBrushed": true,
+        "treasurySmallCreaturesScattered": true,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "bridgeChainPulled": true,
+        "bridgeSwingProgress": 1,
+        "bladeAnglesRad": [
+          -0.1536695482494859,
+          0.8113843211092632,
+          0.3100498907581868,
+          -0.7483057512082436
+        ],
+        "bladeFallen": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "keyRoomWallTorchesLit": [
+          true,
+          true
+        ],
+        "keyTaken": true,
+        "keyRoomTrapActive": false,
+        "keyRoomDoorsDropped": true,
+        "keyRoomDoorsLockedOpen": true,
+        "keyRoomGearsJammed": true,
+        "keyRoomCeilingDropM": 0.17499999999999902,
+        "keyRoomDoorDropProgress": 0,
+        "galleryTorchesLit": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "scorpionEmerged": true,
+        "scorpionDefeated": true,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionPosition": [
+          0,
+          -2.9,
+          -98.8
+        ],
+        "scorpionTailRaised": false,
+        "scorpionStrikeCooldownS": 0,
+        "burialOilLit": true,
+        "sarcophagusUnlocked": true,
+        "sarcophagusLidOpenProgress": 1,
+        "maskLifted": true,
+        "escapeActive": true,
+        "escapeFurthestRoom": "burial",
+        "escapeSandLevelM": {
+          "burial": 0.0014333333333333331,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeRoomEntrySandM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeBridgeSegmentsBroken": 0,
+        "escapeBridgeStallS": 0,
+        "escapeKingsToppled": 0,
+        "escapePillarsFallen": 0,
+        "escapeTombFrontCollapseProgress": 0
+      },
+      "danger": {
+        "healthBar": false,
+        "gameOver": false,
+        "flashRemainingSeconds": 0,
+        "lastSetBack": null,
+        "setBackCount": 0,
+        "fallingPieceHits": []
+      },
+      "lastDoorSealCheck": {
+        "allowed": true,
+        "missingTools": [],
+        "messages": [],
+        "worldMessages": []
+      },
+      "events": [
+        {
+          "tick": 1041,
+          "type": "state",
+          "detail": "camp_tools_taken (area 1: camp)"
+        },
+        {
+          "tick": 1347,
+          "type": "state",
+          "detail": "camp_torch_lit (area 1: camp)"
+        },
+        {
+          "tick": 4389,
+          "type": "state",
+          "detail": "front_seal_cleared (area 2: front)"
+        },
+        {
+          "tick": 4750,
+          "type": "gate_opened",
+          "detail": "sun disc turned in door seal"
+        },
+        {
+          "tick": 4750,
+          "type": "state",
+          "detail": "front_door_open (area 2: front)"
+        },
+        {
+          "tick": 5818,
+          "type": "state",
+          "detail": "ramp_brazier_lit (area 3: ramp)"
+        },
+        {
+          "tick": 7919,
+          "type": "state",
+          "detail": "pillars_lit (area 4: pillars)"
+        },
+        {
+          "tick": 9460,
+          "type": "state",
+          "detail": "treasury_chest_opened (area 4a: treasury)"
+        },
+        {
+          "tick": 10247,
+          "type": "state",
+          "detail": "treasury_wall_cleared (area 4a: treasury)"
+        },
+        {
+          "tick": 13285,
+          "type": "state",
+          "detail": "pillars_mirrors_aligned (area 4: pillars)"
+        },
+        {
+          "tick": 13711,
+          "type": "state",
+          "detail": "bridge_lit (area 5: bridge)"
+        },
+        {
+          "tick": 15692,
+          "type": "state",
+          "detail": "keyroom_trap_active (area 6: keyroom)"
+        },
+        {
+          "tick": 19182,
+          "type": "state",
+          "detail": "gallery_scorpion_defeated (area 7: gallery)"
+        },
+        {
+          "tick": 19621,
+          "type": "state",
+          "detail": "burial_lit (area 8: burial)"
+        },
+        {
+          "tick": 20246,
+          "type": "state",
+          "detail": "burial_unlocked (area 8: burial)"
+        },
+        {
+          "tick": 20593,
+          "type": "state",
+          "detail": "burial_lid_open (area 8: burial)"
+        },
+        {
+          "tick": 20995,
+          "type": "state",
+          "detail": "escape_burial_start (area 9: escape)"
+        }
+      ]
+    },
+    "20992": {
+      "tick": 21000,
+      "seed": 1922,
+      "tickHz": 60,
+      "elapsedSeconds": 350,
+      "stateId": "escape_burial_start",
+      "areaId": "9",
+      "unit": "escape",
+      "visitedAreas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "visitedStates": [
+        "camp_arrival",
+        "camp_tools_taken",
+        "camp_torch_lit",
+        "front_seal_cleared",
+        "front_door_open",
+        "ramp_brazier_lit",
+        "pillars_lit",
+        "treasury_chest_opened",
+        "treasury_wall_cleared",
+        "pillars_mirrors_aligned",
+        "bridge_lit",
+        "keyroom_trap_active",
+        "gallery_scorpion_defeated",
+        "burial_lit",
+        "burial_unlocked",
+        "burial_lid_open",
+        "escape_burial_start"
+      ],
+      "walker": {
+        "x": -1.312,
+        "y": -3,
+        "z": -111.125,
+        "yaw": -1.44625104262971,
+        "pitch": -0.6384323939414234,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "tools": {
+        "inventory": {
+          "torch": {
+            "id": "torch",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "brush": {
+            "id": "brush",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "key": {
+            "id": "key",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "mask": {
+            "id": "mask",
+            "location": "main_hand",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          }
+        },
+        "positions": {
+          "torch": [
+            -1.85,
+            -1.8,
+            -110.25
+          ],
+          "prybar": [
+            -1.312,
+            -2.1,
+            -111.125
+          ],
+          "disc": [
+            0,
+            0.9,
+            0.32
+          ],
+          "brush": [
+            -1.312,
+            -2.1,
+            -111.125
+          ],
+          "key": [
+            -1.312,
+            -2.1,
+            -111.125
+          ],
+          "mask": [
+            -1.062,
+            -1.85,
+            -111.425
+          ]
+        },
+        "torchHolderId": "holder_sarcophagus",
+        "activeMessages": [],
+        "doorSealMessages": []
+      },
+      "mechanisms": {
+        "campMapRead": true,
+        "campClosedCratesOpened": 0,
+        "doorSealBrushed": true,
+        "doorSunDiscFitted": true,
+        "doorSunDiscTurned": true,
+        "tombDoorOpenProgress": 1,
+        "rampBrazierLit": true,
+        "rampWallTorchesLit": [
+          true,
+          true,
+          true
+        ],
+        "dartStonePressed": true,
+        "dartsFired": true,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 1,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "treasuryChestOpened": true,
+        "treasuryJewelTaken": true,
+        "treasuryWallBrushed": true,
+        "treasurySmallCreaturesScattered": true,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "bridgeChainPulled": true,
+        "bridgeSwingProgress": 1,
+        "bladeAnglesRad": [
+          -0.07508786069419461,
+          0.83145888623868,
+          0.234940379538039,
+          -0.7826225488078732
+        ],
+        "bladeFallen": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "keyRoomWallTorchesLit": [
+          true,
+          true
+        ],
+        "keyTaken": true,
+        "keyRoomTrapActive": false,
+        "keyRoomDoorsDropped": true,
+        "keyRoomDoorsLockedOpen": true,
+        "keyRoomGearsJammed": true,
+        "keyRoomCeilingDropM": 0.17499999999999902,
+        "keyRoomDoorDropProgress": 0,
+        "galleryTorchesLit": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "scorpionEmerged": true,
+        "scorpionDefeated": true,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionPosition": [
+          0,
+          -2.9,
+          -98.8
+        ],
+        "scorpionTailRaised": false,
+        "scorpionStrikeCooldownS": 0,
+        "burialOilLit": true,
+        "sarcophagusUnlocked": true,
+        "sarcophagusLidOpenProgress": 1,
+        "maskLifted": true,
+        "escapeActive": true,
+        "escapeFurthestRoom": "burial",
+        "escapeSandLevelM": {
+          "burial": 0.007166666666666666,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeRoomEntrySandM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeBridgeSegmentsBroken": 0,
+        "escapeBridgeStallS": 0,
+        "escapeKingsToppled": 0,
+        "escapePillarsFallen": 0,
+        "escapeTombFrontCollapseProgress": 0
+      },
+      "danger": {
+        "healthBar": false,
+        "gameOver": false,
+        "flashRemainingSeconds": 0,
+        "lastSetBack": null,
+        "setBackCount": 0,
+        "fallingPieceHits": []
+      },
+      "lastDoorSealCheck": {
+        "allowed": true,
+        "missingTools": [],
+        "messages": [],
+        "worldMessages": []
+      },
+      "events": [
+        {
+          "tick": 1041,
+          "type": "state",
+          "detail": "camp_tools_taken (area 1: camp)"
+        },
+        {
+          "tick": 1347,
+          "type": "state",
+          "detail": "camp_torch_lit (area 1: camp)"
+        },
+        {
+          "tick": 4389,
+          "type": "state",
+          "detail": "front_seal_cleared (area 2: front)"
+        },
+        {
+          "tick": 4750,
+          "type": "gate_opened",
+          "detail": "sun disc turned in door seal"
+        },
+        {
+          "tick": 4750,
+          "type": "state",
+          "detail": "front_door_open (area 2: front)"
+        },
+        {
+          "tick": 5818,
+          "type": "state",
+          "detail": "ramp_brazier_lit (area 3: ramp)"
+        },
+        {
+          "tick": 7919,
+          "type": "state",
+          "detail": "pillars_lit (area 4: pillars)"
+        },
+        {
+          "tick": 9460,
+          "type": "state",
+          "detail": "treasury_chest_opened (area 4a: treasury)"
+        },
+        {
+          "tick": 10247,
+          "type": "state",
+          "detail": "treasury_wall_cleared (area 4a: treasury)"
+        },
+        {
+          "tick": 13285,
+          "type": "state",
+          "detail": "pillars_mirrors_aligned (area 4: pillars)"
+        },
+        {
+          "tick": 13711,
+          "type": "state",
+          "detail": "bridge_lit (area 5: bridge)"
+        },
+        {
+          "tick": 15692,
+          "type": "state",
+          "detail": "keyroom_trap_active (area 6: keyroom)"
+        },
+        {
+          "tick": 19182,
+          "type": "state",
+          "detail": "gallery_scorpion_defeated (area 7: gallery)"
+        },
+        {
+          "tick": 19621,
+          "type": "state",
+          "detail": "burial_lit (area 8: burial)"
+        },
+        {
+          "tick": 20246,
+          "type": "state",
+          "detail": "burial_unlocked (area 8: burial)"
+        },
+        {
+          "tick": 20593,
+          "type": "state",
+          "detail": "burial_lid_open (area 8: burial)"
+        },
+        {
+          "tick": 20995,
+          "type": "state",
+          "detail": "escape_burial_start (area 9: escape)"
+        }
+      ]
+    },
+    "21032": {
+      "tick": 21040,
+      "seed": 1922,
+      "tickHz": 60,
+      "elapsedSeconds": 350.6666666666667,
+      "stateId": "escape_burial_start",
+      "areaId": "9",
+      "unit": "escape",
+      "visitedAreas": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "4a",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "visitedStates": [
+        "camp_arrival",
+        "camp_tools_taken",
+        "camp_torch_lit",
+        "front_seal_cleared",
+        "front_door_open",
+        "ramp_brazier_lit",
+        "pillars_lit",
+        "treasury_chest_opened",
+        "treasury_wall_cleared",
+        "pillars_mirrors_aligned",
+        "bridge_lit",
+        "keyroom_trap_active",
+        "gallery_scorpion_defeated",
+        "burial_lit",
+        "burial_unlocked",
+        "burial_lid_open",
+        "escape_burial_start"
+      ],
+      "walker": {
+        "x": -1.312,
+        "y": -3,
+        "z": -111.125,
+        "yaw": -1.44625104262971,
+        "pitch": -0.1,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "tools": {
+        "inventory": {
+          "torch": {
+            "id": "torch",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "brush": {
+            "id": "brush",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "key": {
+            "id": "key",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "mask": {
+            "id": "mask",
+            "location": "main_hand",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          }
+        },
+        "positions": {
+          "torch": [
+            -1.85,
+            -1.8,
+            -110.25
+          ],
+          "prybar": [
+            -1.312,
+            -2.1,
+            -111.125
+          ],
+          "disc": [
+            0,
+            0.9,
+            0.32
+          ],
+          "brush": [
+            -1.312,
+            -2.1,
+            -111.125
+          ],
+          "key": [
+            -1.312,
+            -2.1,
+            -111.125
+          ],
+          "mask": [
+            -1.062,
+            -1.85,
+            -111.425
+          ]
+        },
+        "torchHolderId": "holder_sarcophagus",
+        "activeMessages": [],
+        "doorSealMessages": []
+      },
+      "mechanisms": {
+        "campMapRead": true,
+        "campClosedCratesOpened": 0,
+        "doorSealBrushed": true,
+        "doorSunDiscFitted": true,
+        "doorSunDiscTurned": true,
+        "tombDoorOpenProgress": 1,
+        "rampBrazierLit": true,
+        "rampWallTorchesLit": [
+          true,
+          true,
+          true
+        ],
+        "dartStonePressed": true,
+        "dartsFired": true,
+        "pillarsOilLit": true,
+        "pillarsOilFireProgress": 1,
+        "mirrorsAligned": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "sunBeamHitsSeal": true,
+        "pillarsFarDoorOpenProgress": 1,
+        "treasuryChestOpened": true,
+        "treasuryJewelTaken": true,
+        "treasuryWallBrushed": true,
+        "treasurySmallCreaturesScattered": true,
+        "bridgeOilBasinLit": true,
+        "bridgeFarBowlsLit": true,
+        "bridgeChainPulled": true,
+        "bridgeSwingProgress": 1,
+        "bladeAnglesRad": [
+          0.6357073865806849,
+          0.636741095821941,
+          -0.5166296911007157,
+          -0.7323136066293033
+        ],
+        "bladeFallen": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "keyRoomWallTorchesLit": [
+          true,
+          true
+        ],
+        "keyTaken": true,
+        "keyRoomTrapActive": false,
+        "keyRoomDoorsDropped": true,
+        "keyRoomDoorsLockedOpen": true,
+        "keyRoomGearsJammed": true,
+        "keyRoomCeilingDropM": 0.17499999999999902,
+        "keyRoomDoorDropProgress": 0,
+        "galleryTorchesLit": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true
+        ],
+        "scorpionEmerged": true,
+        "scorpionDefeated": true,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionPosition": [
+          0,
+          -2.9,
+          -98.8
+        ],
+        "scorpionTailRaised": false,
+        "scorpionStrikeCooldownS": 0,
+        "burialOilLit": true,
+        "sarcophagusUnlocked": true,
+        "sarcophagusLidOpenProgress": 1,
+        "maskLifted": true,
+        "escapeActive": true,
+        "escapeFurthestRoom": "burial",
+        "escapeSandLevelM": {
+          "burial": 0.06450000000000002,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeRoomEntrySandM": {
+          "burial": 0,
+          "gallery": 0,
+          "keyroom": 0,
+          "bridge": 0,
+          "pillars": 0,
+          "ramp": 0
+        },
+        "escapeBridgeSegmentsBroken": 0,
+        "escapeBridgeStallS": 0,
+        "escapeKingsToppled": 0,
+        "escapePillarsFallen": 0,
+        "escapeTombFrontCollapseProgress": 0
+      },
+      "danger": {
+        "healthBar": false,
+        "gameOver": false,
+        "flashRemainingSeconds": 0,
+        "lastSetBack": null,
+        "setBackCount": 0,
+        "fallingPieceHits": []
+      },
+      "lastDoorSealCheck": {
+        "allowed": true,
+        "missingTools": [],
+        "messages": [],
+        "worldMessages": []
+      },
+      "events": [
+        {
+          "tick": 1041,
+          "type": "state",
+          "detail": "camp_tools_taken (area 1: camp)"
+        },
+        {
+          "tick": 1347,
+          "type": "state",
+          "detail": "camp_torch_lit (area 1: camp)"
+        },
+        {
+          "tick": 4389,
+          "type": "state",
+          "detail": "front_seal_cleared (area 2: front)"
+        },
+        {
+          "tick": 4750,
+          "type": "gate_opened",
+          "detail": "sun disc turned in door seal"
+        },
+        {
+          "tick": 4750,
+          "type": "state",
+          "detail": "front_door_open (area 2: front)"
+        },
+        {
+          "tick": 5818,
+          "type": "state",
+          "detail": "ramp_brazier_lit (area 3: ramp)"
+        },
+        {
+          "tick": 7919,
+          "type": "state",
+          "detail": "pillars_lit (area 4: pillars)"
+        },
+        {
+          "tick": 9460,
+          "type": "state",
+          "detail": "treasury_chest_opened (area 4a: treasury)"
+        },
+        {
+          "tick": 10247,
+          "type": "state",
+          "detail": "treasury_wall_cleared (area 4a: treasury)"
+        },
+        {
+          "tick": 13285,
+          "type": "state",
+          "detail": "pillars_mirrors_aligned (area 4: pillars)"
+        },
+        {
+          "tick": 13711,
+          "type": "state",
+          "detail": "bridge_lit (area 5: bridge)"
+        },
+        {
+          "tick": 15692,
+          "type": "state",
+          "detail": "keyroom_trap_active (area 6: keyroom)"
+        },
+        {
+          "tick": 19182,
+          "type": "state",
+          "detail": "gallery_scorpion_defeated (area 7: gallery)"
+        },
+        {
+          "tick": 19621,
+          "type": "state",
+          "detail": "burial_lit (area 8: burial)"
+        },
+        {
+          "tick": 20246,
+          "type": "state",
+          "detail": "burial_unlocked (area 8: burial)"
+        },
+        {
+          "tick": 20593,
+          "type": "state",
+          "detail": "burial_lid_open (area 8: burial)"
+        },
+        {
+          "tick": 20995,
+          "type": "state",
+          "detail": "escape_burial_start (area 9: escape)"
+        }
+      ]
+    }
+  },
+  "coverage": {
+    "s11Orig": {
+      "start": {
+        "maskPixels": 0,
+        "coveragePct": 0,
+        "bbox": null
+      },
+      "mid": {
+        "maskPixels": 2,
+        "coveragePct": 0,
+        "bbox": [
+          719,
+          78,
+          870,
+          212
+        ]
+      },
+      "end": {
+        "maskPixels": 151,
+        "coveragePct": 0.029,
+        "bbox": [
+          375,
+          304,
+          407,
+          317
+        ]
+      }
+    },
+    "s11Rev": {
+      "start": {
+        "maskPixels": 4503,
+        "coveragePct": 0.869,
+        "bbox": [
+          429,
+          228,
+          550,
+          332
+        ]
+      },
+      "mid": {
+        "maskPixels": 8557,
+        "coveragePct": 1.651,
+        "bbox": [
+          410,
+          169,
+          889,
+          356
+        ]
+      },
+      "end": {
+        "maskPixels": 21110,
+        "coveragePct": 4.072,
+        "bbox": [
+          374,
+          184,
+          636,
+          402
+        ]
+      }
+    },
+    "autopilotRev": {
+      "20450": {
+        "maskPixels": 0,
+        "coveragePct": 0,
+        "bbox": null
+      },
+      "20596": {
+        "maskPixels": 511339,
+        "coveragePct": 98.638,
+        "bbox": [
+          0,
+          0,
+          959,
+          539
+        ]
+      },
+      "20652": {
+        "maskPixels": 502807,
+        "coveragePct": 96.992,
+        "bbox": [
+          0,
+          0,
+          959,
+          539
+        ]
+      },
+      "20700": {
+        "maskPixels": 493496,
+        "coveragePct": 95.196,
+        "bbox": [
+          0,
+          0,
+          959,
+          539
+        ]
+      },
+      "20752": {
+        "maskPixels": 457931,
+        "coveragePct": 88.335,
+        "bbox": [
+          0,
+          0,
+          959,
+          539
+        ]
+      },
+      "20800": {
+        "maskPixels": 438471,
+        "coveragePct": 84.582,
+        "bbox": [
+          0,
+          0,
+          959,
+          539
+        ]
+      },
+      "20852": {
+        "maskPixels": 39529,
+        "coveragePct": 7.625,
+        "bbox": [
+          302,
+          5,
+          959,
+          447
+        ]
+      },
+      "20900": {
+        "maskPixels": 36871,
+        "coveragePct": 7.112,
+        "bbox": [
+          328,
+          0,
+          959,
+          409
+        ]
+      },
+      "20956": {
+        "maskPixels": 313526,
+        "coveragePct": 60.48,
+        "bbox": [
+          0,
+          0,
+          959,
+          539
+        ]
+      },
+      "20988": {
+        "maskPixels": 432797,
+        "coveragePct": 83.487,
+        "bbox": [
+          0,
+          0,
+          959,
+          539
+        ]
+      },
+      "20992": {
+        "maskPixels": 430731,
+        "coveragePct": 83.089,
+        "bbox": [
+          0,
+          0,
+          959,
+          539
+        ]
+      },
+      "21032": {
+        "maskPixels": 399094,
+        "coveragePct": 76.986,
+        "bbox": [
+          0,
+          0,
+          959,
+          539
+        ]
+      }
+    }
+  },
+  "firstResolve": {
+    "tick": 20596,
+    "seconds": 343.27,
+    "maskPixels": 511339,
+    "coveragePct": 98.638,
+    "bbox": [
+      0,
+      0,
+      959,
+      539
+    ]
+  },
+  "manualLiveIsolation": {
+    "mode": "live",
+    "ticksStepped": 60,
+    "yawDelta": -0.753727,
+    "pitchDelta": 0,
+    "passed": false
+  },
+  "materialDiffs": {
+    "walk_rev_20956": {
+      "maskPixels": 498461,
+      "coveragePct": 96.154,
+      "bbox": [
+        0,
+        0,
+        959,
+        539
+      ]
+    },
+    "walk_rev_20988": {
+      "maskPixels": 505873,
+      "coveragePct": 97.584,
+      "bbox": [
+        0,
+        0,
+        959,
+        539
+      ]
+    }
+  }
+}
