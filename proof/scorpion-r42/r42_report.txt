@@ -1,0 +1,49 @@
+Scorpion R42 Verification Report — Ventral Tarsal Claw Contact on Sloping Sand & Separate Rear-Knee Observation
+Date: 2026-12-06 UTC
+
+1. IMMUTABLE BRANCHES & COMMITS
+- R41 code (immutable baseline): agent/scorpion-r41-toe-knee @ 73324fe733da1dd30005956f7b68531d72435e2b
+- R41 proof (immutable): agent/scorpion-look-proof-r41 @ 6c3a798627a56fced872dca47fd5902a45b121a4
+- R42 code (this round): agent/scorpion-r42-claw-contact @ 8c8a2adff1c14d3ceea2b98e0ba303918e96fe8e
+  - Staged file: src/creatures/scorpion.ts (55439 bytes)
+  - Verification: npx tsc --noEmit (0 errors), npx vitest run src/creatures/ (2 files, 6/6 tests passed)
+- R42 failed take (R41 baseline on R42 harness): proof/scorpion-r42/r41_fail_base/ (heartbeat 1 SHA adfe83026691a2bd4ef6ca4932e5c46b865a1435)
+- R42 fixed take & unmarked SBS comparisons: proof/scorpion-r42/r42_cand/ and proof/scorpion-r42/sbs/
+
+2. ROOT CAUSE & FIX
+- Measured scorpion.glb (scorpion_leg_tibia_mesh, 389 vertices): footTip sits at local (1.3000, 0, 0), whereas the forked ventral tarsal claw hooks extend to local (1.2939, -0.0548, +-0.0240) — 54.8 mm below the tibia centerline. At operational tibia pitches (-30..-80 deg), those ventral hooks protruded -16.0..-37.4 mm below the drawn sloping sand and -6.0..-30.8 mm below flagstones.
+- Fix in src/creatures/scorpion.ts:
+  (a) In ScorpionRig.solveAllLegsIK(), when a real Gallery surface sampler is bound (hasCustomGroundSampler === true), lift the IK footTip target by the exact ventral claw-hook drop at the solved tibia pitch (3 hook offsets covering -30..-80 deg to <0.1 mm) plus local sloping-sand elevation across the +-24 mm lateral claw-prong footprint + 2 mm margin, and perform one exact analytic 2-bone IK refinement. Standalone flat-floor unit tests (hasCustomGroundSampler === false) remain unchanged.
+  (b) In createGallerySandSurfaceSampler(), evaluate the exact loader.ts sandEdgeFbm + sandValNoise fragment alpha and ignore transparent feathered-lip triangles where alpha < 0.50 so claws do not float on invisible sand over flagstones.
+
+3. BEFORE / AFTER CONTACT TELEMETRY (160 PLAYABLE FRAMES @ 20 FPS, 984 PLANTED FOOT SAMPLES)
+Measured independently against drawn arch_sand (with GPU sandLipT + sandEdgeFbm alpha) and drawn arch_floor triangles, checking EVERY drawn vertex of scorpion_leg_*_tibia_mesh:
+
+Zone: outer_drift (sloping sand, n = 424 planted samples)
+- Before (r41_fail_base): min -37.4 mm | p5 -28.3 mm | med -17.7 mm | p95 -13.0 mm | max +4.5 mm | < -2mm: 418/424 | < -5mm: 416/424 | < -10mm: 409/424
+- After  (r42_cand):      min  -2.4 mm | p5  -0.2 mm | med  +5.4 mm | p95 +15.0 mm | max +30.0 mm | < -2mm:   2/424 | < -5mm:   0/424 | < -10mm:   0/424
+
+Zone: feathered_transition (n = 234 planted samples)
+- Before (r41_fail_base): min -27.0 mm | p5 -22.6 mm | med -18.3 mm | p95  +0.8 mm | max  +6.9 mm | < -2mm: 162/234 | < -5mm: 152/234
+- After  (r42_cand):      min  -0.8 mm | p5  -0.1 mm | med  +2.8 mm | p95  +6.3 mm | max +23.3 mm | < -2mm:   0/234 | < -5mm:   0/234
+
+Zone: stone (flagstones, n = 326 planted samples)
+- Before (r41_fail_base): min -30.8 mm | p5 -30.2 mm | med -16.7 mm | p95  +2.0 mm | max  +3.2 mm | < -2mm: 256/326 | < -5mm: 249/326
+- After  (r42_cand):      min  -0.3 mm | p5  +0.1 mm | med  +1.7 mm | p95  +3.5 mm | max  +3.8 mm | < -2mm:   0/326 | < -5mm:   0/326
+
+Total planted samples penetrated < -5 mm across all zones:
+- Before (r41_fail_base): 817 / 984 (83.0%)
+- After  (r42_cand):        0 / 984 ( 0.0%)
+
+4. SEPARATE REAR-KNEE OBSERVATION (NOT ACHIEVED BY BURYING LEGS)
+- L3 rear knee interior angle: 93.8..105.7 deg (r41_fail_base) -> 93.5..105.2 deg (r42_cand), max femurPitch 43.7 deg, kneeY -2.402..-2.079 m
+- R3 rear knee interior angle: 83.2..111.3 deg (r41_fail_base) -> 83.0..110.5 deg (r42_cand), max femurPitch 43.2 deg, kneeY -2.497..-2.182 m
+- Joint past limit: 0.0 deg (before & after)
+- Stationary body roll (hiss/strike): 1.72 deg (before & after)
+- Mean draw time: 192.7 ms -> 177.1 ms; console errors: 0
+
+5. VISUAL PROOF (UNMARKED SIDE-BY-SIDE: LEFT = r41_fail_base, RIGHT = r42_cand)
+- sbs_closeup_L3_sand_claw_f36.png: L3 ventral claw hooks visibly lifted out of sloping sand (-32.0 mm -> +3.4 mm)
+- sbs_closeup_L3_sand_claw_f56.png: L3 claw in hiss lifted cleanly onto sand (-16.0 mm -> +13.9 mm)
+- sbs_closeup_rear_knees_f56.png: dedicated flank elevation observing all four left knees & rear knees separately — smooth, open, un-kinked while every forked claw rests cleanly on stone and sand
+- sbs_approach_left_flank.png, sbs_hiss_headon_both_flanks.png, sbs_hiss_right_flank.png, sbs_strike_right_flank.png, sbs_retreat_left_flank.png, sbs_film_s09_hiss_f56.png: matched side approaches, player turn, and S09 film view showing zero visual regressions.
