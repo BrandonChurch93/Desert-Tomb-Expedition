@@ -1,0 +1,275 @@
+{
+  "label": "r61b_v2",
+  "width": 1280,
+  "height": 720,
+  "frames": {
+    "gallery_look_rough": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "c854dbe5c835b749e0c8c868ca353089f40cf78130d5d54028707a21d77cd888",
+      "drawCalls": 1075,
+      "drawCallsASample": 251,
+      "trianglesASample": 831852,
+      "view": "gallery.look",
+      "path": "out/work/gallery_weathering_r61b/r61b_v2/gallery_look_rough.png",
+      "bytes": 1461229,
+      "fileSha256": "8afda456c765031b217e377f081172fbe3f48d6754f0a93fc3f535f4e73bd859",
+      "pixelsSha256": "c854dbe5c835b749e0c8c868ca353089f40cf78130d5d54028707a21d77cd888",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 30808.5
+    },
+    "entry_walk": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "4fa045272b77c1f02f32d438f9247b23daa85d1c887851b2774653010deba1f4",
+      "drawCalls": 253,
+      "drawCallsASample": 250,
+      "trianglesASample": 826742,
+      "path": "out/work/gallery_weathering_r61b/r61b_v2/entry_walk.png",
+      "bytes": 1282204,
+      "fileSha256": "e1bb65f0db0baf2c503568595e0aa6889d9d6792e2ea0e2e7dbeba0654f5317f",
+      "pixelsSha256": "4fa045272b77c1f02f32d438f9247b23daa85d1c887851b2774653010deba1f4",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 2950,
+      "camera": {
+        "pos": [
+          0,
+          -1.85,
+          -71.2
+        ],
+        "lookAt": [
+          0,
+          -2.62,
+          -75.8
+        ],
+        "fov": 54
+      }
+    },
+    "side_left": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "4a263583775e4c8783a72f23cc9ce9b2e4259e6c9e81cab9f6a19a13dfd4e1e3",
+      "drawCalls": 78,
+      "drawCallsASample": 75,
+      "trianglesASample": 324594,
+      "path": "out/work/gallery_weathering_r61b/r61b_v2/side_left.png",
+      "bytes": 1699911,
+      "fileSha256": "3ea34484962459a684503007de91661ab9c41146575bd08a3081e735ea408deb",
+      "pixelsSha256": "4a263583775e4c8783a72f23cc9ce9b2e4259e6c9e81cab9f6a19a13dfd4e1e3",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 2039.2,
+      "camera": {
+        "pos": [
+          -1.05,
+          -1.85,
+          -73.45
+        ],
+        "lookAt": [
+          -3.15,
+          -3.12,
+          -75.25
+        ],
+        "fov": 48
+      }
+    },
+    "side_right": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "f5c30083be2b8c37d151e7d6ca6d6841d94b489a373799ff105c9fc8afca94cb",
+      "drawCalls": 78,
+      "drawCallsASample": 75,
+      "trianglesASample": 401979,
+      "path": "out/work/gallery_weathering_r61b/r61b_v2/side_right.png",
+      "bytes": 1654934,
+      "fileSha256": "9bf110b4ba8b61a74d76d2d17aed296ffe986618991fd3a51aa1f94573a57055",
+      "pixelsSha256": "f5c30083be2b8c37d151e7d6ca6d6841d94b489a373799ff105c9fc8afca94cb",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 2177,
+      "camera": {
+        "pos": [
+          1.05,
+          -1.85,
+          -73.45
+        ],
+        "lookAt": [
+          3.15,
+          -3.12,
+          -75.25
+        ],
+        "fov": 48
+      }
+    },
+    "passing_left": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "c810e3c05c7123954b86b726f7d03cd3ff0d4095fe0d1c5190081ed5aa8f5eb5",
+      "drawCalls": 70,
+      "drawCallsASample": 67,
+      "trianglesASample": 259602,
+      "path": "out/work/gallery_weathering_r61b/r61b_v2/passing_left.png",
+      "bytes": 1587027,
+      "fileSha256": "d7f5ed135435ac72f0aac53f93773888bdb4130e6b9e43119da656abd5fe4498",
+      "pixelsSha256": "c810e3c05c7123954b86b726f7d03cd3ff0d4095fe0d1c5190081ed5aa8f5eb5",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 1857.7,
+      "camera": {
+        "pos": [
+          -0.45,
+          -1.85,
+          -74.6
+        ],
+        "lookAt": [
+          -2.65,
+          -3.1,
+          -75.65
+        ],
+        "fov": 54
+      }
+    },
+    "passing_right": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "78d94341cb4b6e5e077fe7b37033babc91d4ccf8f00427c28885a51d74a79e9f",
+      "drawCalls": 66,
+      "drawCallsASample": 63,
+      "trianglesASample": 324622,
+      "path": "out/work/gallery_weathering_r61b/r61b_v2/passing_right.png",
+      "bytes": 1559617,
+      "fileSha256": "52dd23e0674b85ae55d4ec450eaa9909554ccd502e51cb552bd9b1c65c0996f4",
+      "pixelsSha256": "78d94341cb4b6e5e077fe7b37033babc91d4ccf8f00427c28885a51d74a79e9f",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 1967.1,
+      "camera": {
+        "pos": [
+          0.45,
+          -1.85,
+          -74.6
+        ],
+        "lookAt": [
+          2.65,
+          -3.1,
+          -75.65
+        ],
+        "fov": 54
+      }
+    },
+    "reverse_lookback": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "ab3717a67e98d352c2599f4d9a25a674b8d2321339f49c3fc75df9cc57f8b498",
+      "drawCalls": 157,
+      "drawCallsASample": 154,
+      "trianglesASample": 361145,
+      "path": "out/work/gallery_weathering_r61b/r61b_v2/reverse_lookback.png",
+      "bytes": 1029880,
+      "fileSha256": "6dbd0d1425c62a7e3356183750663e20f13a776832363b3bb74212c6e05d6b60",
+      "pixelsSha256": "ab3717a67e98d352c2599f4d9a25a674b8d2321339f49c3fc75df9cc57f8b498",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 3609.6,
+      "camera": {
+        "pos": [
+          0,
+          -1.85,
+          -79.4
+        ],
+        "lookAt": [
+          0,
+          -2.75,
+          -75.4
+        ],
+        "fov": 54
+      }
+    },
+    "control_bay2_far": {
+      "width": 1280,
+      "height": 720,
+      "tier": "rough",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 1,
+      "sha256": "b644bfc67a0bf0934fb6a91c0bd15986992ba1ff31a98574a413e60c23379bd3",
+      "drawCalls": 226,
+      "drawCallsASample": 223,
+      "trianglesASample": 783967,
+      "path": "out/work/gallery_weathering_r61b/r61b_v2/control_bay2_far.png",
+      "bytes": 1354011,
+      "fileSha256": "b57c4ff6c056347fb87a5e6ecf396b5bf34e9486dd4785e6ffe3736b7ca86049",
+      "pixelsSha256": "b644bfc67a0bf0934fb6a91c0bd15986992ba1ff31a98574a413e60c23379bd3",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 2603.1,
+      "camera": {
+        "pos": [
+          0,
+          -1.85,
+          -76.5
+        ],
+        "lookAt": [
+          0,
+          -2.55,
+          -83.5
+        ],
+        "fov": 54
+      }
+    },
+    "gallery_look_film": {
+      "width": 1280,
+      "height": 720,
+      "tier": "film",
+      "diagnostic": null,
+      "time": 120,
+      "samples": 16,
+      "sha256": "ba059d9e3654cf07b23215e5b8944f558dc951f95b160f6dc53a3a6e7953f587",
+      "drawCalls": 8950,
+      "drawCallsASample": 251,
+      "trianglesASample": 1138724,
+      "view": "gallery.look",
+      "path": "out/work/gallery_weathering_r61b/r61b_v2/gallery_look_film.png",
+      "bytes": 1389494,
+      "fileSha256": "c744dba056eba81b491522093d30dda1ac8d7da229b5de5007ef6065ef355975",
+      "pixelsSha256": "ba059d9e3654cf07b23215e5b8944f558dc951f95b160f6dc53a3a6e7953f587",
+      "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+      "drawMs": 80765.2
+    }
+  },
+  "timingsMs": {
+    "rough_session_boot": 7601.1,
+    "gallery_look_rough": 30808.5,
+    "entry_walk": 2950,
+    "side_left": 2039.2,
+    "side_right": 2177,
+    "passing_left": 1857.7,
+    "passing_right": 1967.1,
+    "reverse_lookback": 3609.6,
+    "control_bay2_far": 2603.1,
+    "film_session_boot": 7421.3,
+    "gallery_look_film": 80765.2
+  }
+}
