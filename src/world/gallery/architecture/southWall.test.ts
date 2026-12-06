@@ -55,8 +55,8 @@ describe('Gallery south wall geometry (world/layout.json anchor and doorway clea
     const mesh = new THREE.Mesh(geom, mat);
     mesh.updateMatrixWorld(true);
 
-    // 17 quads (3 painted faces + 2 deep jambs + 2 soffit lips + 10 portal/pocket faces) = 34 triangles = 102 indices
-    expect(geom.index!.count).toBe(102);
+    // 13 quads (3 painted faces + 2 flush jambs + 2 soffit lips + 6 overhead pocket faces) = 26 triangles = 78 indices
+    expect(geom.index!.count).toBe(78);
 
     const raycaster = new THREE.Raycaster();
 
@@ -69,11 +69,16 @@ describe('Gallery south wall geometry (world/layout.json anchor and doorway clea
       }
     }
 
-    // Rays from inside Gallery (z = -75) looking +Z at painted wings and upper wall MUST hit at z = -70.2
+    // Rays from inside Gallery (z = -75) looking +Z at painted wings, lower shoulders (flush at z = -70.2),
+    // and upper wall above the pocket MUST hit at z = -70.2 (exact match to wall collider)
     const paintedTargets: Array<[number, number]> = [
       [-4.2, -3.0],
       [-3.0, 0.0],
       [-1.0, -2.0],
+      [-0.65, -2.0],
+      [-0.55, -1.85],
+      [0.55, -1.85],
+      [0.65, -2.0],
       [0.0, 2.5],
       [2.5, 0.0],
       [4.2, 2.5],
@@ -81,20 +86,20 @@ describe('Gallery south wall geometry (world/layout.json anchor and doorway clea
     for (const [x, y] of paintedTargets) {
       raycaster.set(new THREE.Vector3(x, y, -75), new THREE.Vector3(0, 0, 1));
       const hits = raycaster.intersectObject(mesh, false);
-      expect(hits.length, `painted wall hit at (${x}, ${y})`).toBe(1);
+      expect(hits.length, `flush wall hit at (${x}, ${y})`).toBe(1);
       expect(hits[0]!.point.z).toBeCloseTo(-70.2, 4);
     }
 
-    // Rays from inside Gallery (z = -75) looking +Z at pilasters and overhead portcullis pocket MUST hit
-    // the stone pocket front at z = -70.40 (hiding the raised 0.30 m slab at z in [-70.36, -70.06])
+    // Rays from inside Gallery (z = -75) looking +Z at the overhead portcullis pocket (y in [-1.50, +0.58])
+    // MUST hit the stone pocket front at z = -70.40 (hiding the raised 0.30 m slab at z in [-70.36, -70.06])
     const pocketTargets: Array<[number, number]> = [
-      [-0.6, -2.0],
-      [0.6, -2.0],
+      [-0.7, -1.0],
       [-0.5, -1.0],
       [0.0, -1.0],
       [0.0, 0.0],
       [0.0, 0.5],
       [0.5, -1.0],
+      [0.7, -1.0],
     ];
     for (const [x, y] of pocketTargets) {
       raycaster.set(new THREE.Vector3(x, y, -75), new THREE.Vector3(0, 0, 1));
