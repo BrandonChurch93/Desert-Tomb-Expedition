@@ -43,7 +43,7 @@ const RETURN_Z = -75.9;
 const SARCOPHAGUS_HOLDER = IRON_TORCH_HOLDERS.find((h) => h.id === 'holder_sarcophagus')!.position;
 
 /** The same walk, recorded tick by tick with the take's own snapshot maker: the inward sample and the truth for the escape. */
-function recordWholeWalk(): { inward: EscapeTakeSnapshot; escape: Map<number, EscapeTakeSnapshot> } {
+function recordWholeWalk(includeTreasury = false): { inward: EscapeTakeSnapshot; escape: Map<number, EscapeTakeSnapshot> } {
   const sim = new WalkSimulation(SEED, TICK_HZ);
   let inward: EscapeTakeSnapshot | null = null;
   const escape = new Map<number, EscapeTakeSnapshot>();
@@ -54,7 +54,7 @@ function recordWholeWalk(): { inward: EscapeTakeSnapshot; escape: Map<number, Es
     }
     escape.set(s.tick, takeSnapshotOf(s));
   };
-  sim.runScript(buildFullRouteScript({ includeTreasury: false, escapeRun: true }));
+  sim.runScript(buildFullRouteScript({ includeTreasury, escapeRun: true }));
   if (!inward) throw new Error('the walk never reached the key room going in');
   return { inward, escape };
 }
@@ -215,6 +215,21 @@ describe('the recorded film walk reproduces the recorded torch and holder invent
     const eye = new THREE.Vector3(keyReturn.x, keyReturn.eyeY, keyReturn.z);
     expect(eye.distanceTo(world)).toBeGreaterThan(2 * CARRIED_TORCH_DISTANCE);
     expect(drawnUnderRoot(scene, scene.handsPair.root)).toBe(false);
+  });
+
+  it('the film autopilot\'s route (with the treasury) holds the same tools at the three samples as the take\'s route', () => {
+    // Engine.reset() queues the route with the treasury for the film's inward frames; the take records it without.
+    const film = recordWholeWalk(true);
+    const filmEscape = [...film.escape.values()];
+    const offset = filmEscape[0].tick - afterMaskLift.tick;
+    expect(filmEscape.length).toBe(take.length);
+    expect(film.inward.z).toBeCloseTo(walk.inward.z, 6);
+    expect(film.inward.tools).toEqual(walk.inward.tools);
+    expect(filmEscape[0].tools).toEqual(afterMaskLift.tools);
+    const filmReturn = film.escape.get(keyReturn.tick + offset)!;
+    expect(filmReturn.z).toBeCloseTo(keyReturn.z, 6);
+    expect(filmReturn.tools).toEqual(keyReturn.tools);
+    for (const s of filmEscape) expect(toolsInAHand(s.tools)).toEqual(['mask:main_hand']);
   });
 
   it('Engine.frame() writes the snapshot\'s tools; only a deliberate hands mount still puts the torch in a hand', () => {
