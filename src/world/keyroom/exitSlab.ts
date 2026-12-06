@@ -118,24 +118,108 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
   return t;
 }
 
-/** The panel facing the player is carved; the four edges and gallery side are not. */
-export function createExitSlab(width: number, height: number, depth: number) {
-  const geo = new THREE.BoxGeometry(width, height, depth);
-  // BoxGeometry emits +X, -X, +Y, -Y, +Z, -Z, with six indices per face.
-  // Move the room-facing (+Z) group to the end so all plain sides draw together.
-  const idx = Array.from(geo.index!.array);
-  geo.setIndex([...idx.slice(0, 24), ...idx.slice(30), ...idx.slice(24, 30)]);
+export const EXIT_SLAB_RIM_WIDTH_M = 0.06;
+export const EXIT_SLAB_PANEL_RECESS_M = 0.06;
+
+function pushSlabQuad(
+  positions: number[],
+  normals: number[],
+  uvs: number[],
+  indices: number[],
+  v0: readonly [number, number, number],
+  v1: readonly [number, number, number],
+  v2: readonly [number, number, number],
+  v3: readonly [number, number, number],
+  normal: readonly [number, number, number],
+): void {
+  const base = positions.length / 3;
+  positions.push(...v0, ...v1, ...v2, ...v3);
+  normals.push(...normal, ...normal, ...normal, ...normal);
+  uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
+  indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+}
+
+/**
+ * Builds the canonical 0.30 m exit slab with a load-bearing structural rim coinciding with the
+ * collision box ([-w/2..+w/2], [-h/2..+h/2], [-d/2..+d/2]) and a carved relief panel recessed
+ * 0.06 m behind the Key Room (+Z) rim so the relief stays behind bk_keyroom_doorframes without
+ * depth fighting or shifting the structural slab off its collider.
+ */
+export function createExitSlab(
+  width: number,
+  height: number,
+  depth: number,
+  rimWidth = EXIT_SLAB_RIM_WIDTH_M,
+  panelRecess = EXIT_SLAB_PANEL_RECESS_M,
+) {
+  const hw = width / 2;
+  const hh = height / 2;
+  const hd = depth / 2;
+  const ix = Math.max(0.05, hw - rimWidth);
+  const iy = Math.max(0.05, hh - rimWidth);
+  const zp = hd - Math.min(panelRecess, depth * 0.45);
+
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  // Group 0 (78 indices = 13 quads): structural stone body, Gallery face, load-bearing Key Room rim & reveal cheeks
+  // 1. Gallery face (-Z at z = -hd)
+  pushSlabQuad(positions, normals, uvs, indices, [hw, -hh, -hd], [-hw, -hh, -hd], [-hw, hh, -hd], [hw, hh, -hd], [0, 0, -1]);
+  // 2. Left outer edge (-X at x = -hw)
+  pushSlabQuad(positions, normals, uvs, indices, [-hw, -hh, -hd], [-hw, -hh, hd], [-hw, hh, hd], [-hw, hh, -hd], [-1, 0, 0]);
+  // 3. Right outer edge (+X at x = +hw)
+  pushSlabQuad(positions, normals, uvs, indices, [hw, -hh, hd], [hw, -hh, -hd], [hw, hh, -hd], [hw, hh, hd], [1, 0, 0]);
+  // 4. Top outer edge (+Y at y = +hh)
+  pushSlabQuad(positions, normals, uvs, indices, [-hw, hh, hd], [hw, hh, hd], [hw, hh, -hd], [-hw, hh, -hd], [0, 1, 0]);
+  // 5. Bottom outer edge (-Y at y = -hh)
+  pushSlabQuad(positions, normals, uvs, indices, [-hw, -hh, -hd], [hw, -hh, -hd], [hw, -hh, hd], [-hw, -hh, hd], [0, -1, 0]);
+
+  // 6-9. Key Room (+Z) load-bearing perimeter rim at z = +hd (coincides with collision face)
+  pushSlabQuad(positions, normals, uvs, indices, [-hw, -hh, hd], [-ix, -hh, hd], [-ix, hh, hd], [-hw, hh, hd], [0, 0, 1]);
+  pushSlabQuad(positions, normals, uvs, indices, [ix, -hh, hd], [hw, -hh, hd], [hw, hh, hd], [ix, hh, hd], [0, 0, 1]);
+  pushSlabQuad(positions, normals, uvs, indices, [-ix, iy, hd], [ix, iy, hd], [ix, hh, hd], [-ix, hh, hd], [0, 0, 1]);
+  pushSlabQuad(positions, normals, uvs, indices, [-ix, -hh, hd], [ix, -hh, hd], [ix, -iy, hd], [-ix, -iy, hd], [0, 0, 1]);
+
+  // 10-13. Recessed stone reveal cheeks connecting rim (+hd) to carved panel (zp)
+  pushSlabQuad(positions, normals, uvs, indices, [-ix, -iy, zp], [-ix, -iy, hd], [-ix, iy, hd], [-ix, iy, zp], [1, 0, 0]);
+  pushSlabQuad(positions, normals, uvs, indices, [ix, -iy, hd], [ix, -iy, zp], [ix, iy, zp], [ix, iy, hd], [-1, 0, 0]);
+  pushSlabQuad(positions, normals, uvs, indices, [-ix, iy, zp], [ix, iy, zp], [ix, iy, hd], [-ix, iy, hd], [0, -1, 0]);
+  pushSlabQuad(positions, normals, uvs, indices, [-ix, -iy, hd], [ix, -iy, hd], [ix, -iy, zp], [-ix, -iy, zp], [0, 1, 0]);
+
+  const edgeIndexCount = indices.length; // 78
+
+  // Group 1 (6 indices = 1 quad): recessed carved relief panel facing Key Room (+Z) at z = zp
+  pushSlabQuad(positions, normals, uvs, indices, [-ix, -iy, zp], [ix, -iy, zp], [ix, iy, zp], [-ix, iy, zp], [0, 0, 1]);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
   geo.clearGroups();
-  geo.addGroup(0, 30, 0);
-  geo.addGroup(30, 6, 1);
+  geo.addGroup(0, edgeIndexCount, 0);
+  geo.addGroup(edgeIndexCount, 6, 1);
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+
   const map = createFarDoorReliefTexture();
   const stone = new THREE.MeshStandardMaterial({
     name: 'keyroom_worn_slab_edges', color: new THREE.Color().setRGB(...FAR_DOOR.baseLinear),
     roughness: 0.93, metalness: 0,
+    // Keep the structural rim at canonical z = -70.000 while letting bk_keyroom_shell
+    // win the depth test where they share z = -70.000 above y = -1.50 (open/half).
+    polygonOffset: true,
+    polygonOffsetFactor: 2,
+    polygonOffsetUnits: 2,
   });
   const face = stone.clone();
   face.name = 'keyroom_carved_exit_face';
   face.map = map;
+  face.polygonOffset = false;
+  face.polygonOffsetFactor = 0;
+  face.polygonOffsetUnits = 0;
   const mesh = new THREE.Mesh(geo, [stone, face]);
   mesh.castShadow = true;
   mesh.receiveShadow = true;

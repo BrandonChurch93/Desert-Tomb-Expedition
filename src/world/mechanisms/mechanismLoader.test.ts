@@ -188,15 +188,31 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
 
     const exitBox = new THREE.Box3().setFromObject(exitDoor);
     const exitCenter = exitBox.getCenter(new THREE.Vector3());
-    // Centered cleanly on X=0, preserves full 0.30 m layout depth, seals the 1.0 m [-0.50, +0.50]
-    // opening with no side gap, stays recessed behind Key Room doorframe (z = -70.00), and fits
-    // strictly inside the Gallery south-wall stone pocket (z in [-70.40, -70.00])
+    // Structural rim coincides with canonical 1.00 x 2.00 x 0.30 m Far door slab collider
+    // (x in [-0.50, +0.50], z in [-70.30, -70.00]) and fits inside the Gallery overhead pocket (z >= -70.34).
     expect(exitCenter.x).toBeCloseTo(0, 3);
-    expect(exitBox.min.x).toBeLessThanOrEqual(-0.5);
-    expect(exitBox.max.x).toBeGreaterThanOrEqual(0.5);
+    expect(exitBox.min.x).toBeCloseTo(-0.5, 4);
+    expect(exitBox.max.x).toBeCloseTo(0.5, 4);
     expect(exitBox.max.z - exitBox.min.z).toBeCloseTo(0.3, 4);
-    expect(exitBox.min.z).toBeGreaterThan(-70.4);
-    expect(exitBox.max.z).toBeLessThan(-70.05);
+    expect(exitBox.min.z).toBeCloseTo(-70.3, 4);
+    expect(exitBox.max.z).toBeCloseTo(-70.0, 4);
+
+    // Measure the recessed carved relief panel (group 1, keyroom_carved_exit_face) separately from the
+    // load-bearing rim: retains the original visual guarantee (max.z < -70.05 behind bk_keyroom_doorframes).
+    const mesh = exitDoor as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial[]>;
+    const carvedGroup = mesh.geometry.groups[1]!;
+    const posAttr = mesh.geometry.getAttribute('position');
+    const idxAttr = mesh.geometry.getIndex()!;
+    const carvedBox = new THREE.Box3();
+    const tmpV = new THREE.Vector3();
+    for (let k = carvedGroup.start; k < carvedGroup.start + carvedGroup.count; k++) {
+      const vi = idxAttr.getX(k);
+      tmpV.fromBufferAttribute(posAttr, vi).applyMatrix4(mesh.matrixWorld);
+      carvedBox.expandByPoint(tmpV);
+    }
+    expect(carvedBox.max.z).toBeLessThan(-70.05);
+    expect(carvedBox.min.z).toBeCloseTo(-70.06, 4);
+    expect(carvedBox.max.z).toBeCloseTo(-70.06, 4);
 
     const entryDoor = keyroom.group.getObjectByName('hero_door_keyroom_entry')!;
     expect(entryDoor).toBeTruthy();
@@ -211,12 +227,11 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
     expect(entryDoor.getObjectByName('gilded_tomb_door_mesh')).toBeTruthy();
     expect(exitDoor.parent).toBe(exitPivot);
     expect(exitDoor.getObjectByName('gilded_tomb_door_mesh')).toBeUndefined();
-    const mesh = exitDoor as THREE.Mesh<THREE.BoxGeometry,THREE.MeshStandardMaterial[]>;
-    const [edge,face] = mesh.material;
+    const [edge, face] = mesh.material;
     expect(edge.map).toBeNull();
     expect(face.name).toBe('keyroom_carved_exit_face');
     expect(face.map?.name).toBe('keyroom_far_door_relief');
-    expect(mesh.geometry.groups.map(g=>g.count)).toEqual([30,6]);
+    expect(mesh.geometry.groups.map((g) => g.count)).toEqual([78, 6]);
     for (const p of [0,0.2,0.4,0.5167,0.6,0.8,1,0.8,0.4,0.2,0]) {
       keyroom.setDoorDrop(1,p);
       keyroom.group.updateMatrixWorld(true);

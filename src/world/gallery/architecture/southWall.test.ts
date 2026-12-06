@@ -55,8 +55,8 @@ describe('Gallery south wall geometry (world/layout.json anchor and doorway clea
     const mesh = new THREE.Mesh(geom, mat);
     mesh.updateMatrixWorld(true);
 
-    // 13 quads (3 painted faces + 2 flush jambs + 2 soffit lips + 6 overhead pocket faces) = 26 triangles = 78 indices
-    expect(geom.index!.count).toBe(78);
+    // 12 quads (3 painted faces + 2 flush jambs + 1 front soffit lip + 6 overhead pocket faces) = 24 triangles = 72 indices
+    expect(geom.index!.count).toBe(72);
 
     const raycaster = new THREE.Raycaster();
 
@@ -91,7 +91,7 @@ describe('Gallery south wall geometry (world/layout.json anchor and doorway clea
     }
 
     // Rays from inside Gallery (z = -75) looking +Z at the overhead portcullis pocket (y in [-1.50, +0.58])
-    // MUST hit the stone pocket front at z = -70.40 (hiding the raised 0.30 m slab at z in [-70.36, -70.06])
+    // MUST hit the stone pocket front at z = -70.34 (hiding the raised canonical 0.30 m slab at z in [-70.30, -70.00])
     const pocketTargets: Array<[number, number]> = [
       [-0.7, -1.0],
       [-0.5, -1.0],
@@ -105,7 +105,7 @@ describe('Gallery south wall geometry (world/layout.json anchor and doorway clea
       raycaster.set(new THREE.Vector3(x, y, -75), new THREE.Vector3(0, 0, 1));
       const hits = raycaster.intersectObject(mesh, false);
       expect(hits.length, `pocket front hit at (${x}, ${y})`).toBeGreaterThanOrEqual(1);
-      expect(hits[0]!.point.z).toBeCloseTo(-70.4, 4);
+      expect(hits[0]!.point.z).toBeCloseTo(-70.34, 4);
     }
 
     // Rays from inside Key Room (z = -68) looking -Z toward Gallery must NOT hit the FrontSide Gallery face

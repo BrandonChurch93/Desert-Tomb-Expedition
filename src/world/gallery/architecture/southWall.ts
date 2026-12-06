@@ -16,14 +16,14 @@ export const GALLERY_SOUTH_WALL_SPEC = {
   doorXMax: 0.5,
   doorYMin: -3.5,
   doorYMax: -1.5,
-  // Projecting overhead portcullis pocket above the walker (y in [-1.50, +0.58], z in [-70.40, -70.20])
-  // hiding the raised 0.30 m Far door slab (z in [-70.36, -70.06], y in [-1.50, +0.50]) while keeping
-  // the lower wall and jambs (y in [-3.50, -1.50]) flush with the layout collider at z = -70.20.
-  zPocketFront: -70.4,
+  // Projecting overhead portcullis pocket above the walker (y in [-1.50, +0.58], z in [-70.34, -70.20])
+  // hiding the raised canonical 0.30 m Far door slab (z in [-70.30, -70.00], y in [-1.50, +0.50]) while
+  // keeping the lower wall and jambs (y in [-3.50, -1.50]) flush with the layout collider at z = -70.20.
+  zPocketFront: -70.34,
   pocketOuterX: 0.8,
   pocketTopY: 0.58,
-  slotZMin: -70.36,
-  slotZMax: -70.06,
+  slotZMin: -70.3,
+  slotZMax: -70.0,
 } as const;
 
 function pushQuad(
@@ -137,8 +137,9 @@ export function buildGallerySouthWallGeometry(): THREE.BufferGeometry {
     [0.42, 0.72],
   );
 
-  // 6. Front & rear doorway lintel soffit lips (y = -1.5, normal -Y) leaving the real 0.30 m portcullis
-  // slot (z in [-70.36, -70.06]) for the Far door slab to sit flush at rest and drop cleanly through.
+  // 6. Front doorway lintel soffit lip (y = -1.5, normal -Y, z in [-70.34, -70.30]) leaving the exact
+  // 0.30 m canonical portcullis slot (z in [-70.30, -70.00]) for the Far door slab to sit flush at rest
+  // and drop cleanly through.
   pushQuad(
     positions,
     normals,
@@ -153,21 +154,6 @@ export function buildGallerySouthWallGeometry(): THREE.BufferGeometry {
     [0.58, 0.94],
     [0.58, 0.88],
     [0.42, 0.88],
-  );
-  pushQuad(
-    positions,
-    normals,
-    uvs,
-    indices,
-    [s.doorXMin, s.doorYMax, s.slotZMax],
-    [s.doorXMax, s.doorYMax, s.slotZMax],
-    [s.doorXMax, s.doorYMax, s.zKeyroomFace],
-    [s.doorXMin, s.doorYMax, s.zKeyroomFace],
-    [0, -1, 0],
-    [0.42, 0.8],
-    [0.58, 0.8],
-    [0.58, 0.72],
-    [0.42, 0.72],
   );
 
   // 7. Projecting overhead portcullis pocket above the walker (x in [-0.8, 0.8], y in [-1.5, 0.58],

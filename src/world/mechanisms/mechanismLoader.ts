@@ -208,10 +208,10 @@ function mountGildedDoors(
         meshName: 'keyroom_door_exit',
         spec: KEYROOM_DOORS.exit,
         tag: 'hero_door_keyroom_exit',
-        // Full 0.30 m layout depth centered at -70.15 - 0.06 = -70.21 -> z in [-70.36, -70.06]:
-        // recessed 0.06 m behind the Key Room doorframe (z = -70.00) and concealed inside the
-        // Gallery south-wall stone lintel/pocket (z in [-70.40, -70.20]) when raised open.
-        zRecess: -0.06,
+        // Canonical 1.00 x 2.00 x 0.30 m slab centered at z = -70.15 -> z in [-70.30, -70.00]:
+        // load-bearing rim coincides with the layout collider while the carved relief panel is
+        // recessed 0.06 m inside the rim at z = -70.06 (< -70.05) behind bk_keyroom_doorframes.
+        zRecess: 0,
       },
     ] as const;
 
@@ -219,12 +219,11 @@ function mountGildedDoors(
       const standIn = targets.keyroomRoot.getObjectByName(cfg.meshName);
       if (standIn instanceof THREE.Mesh) {
         if (cfg.meshName === 'keyroom_door_exit') {
-          // Preserve the full 0.30 m layout slab depth, panel seal and 2.0 m vertical travel.
+          // Preserve canonical 1.00 x 2.00 x 0.30 m layout slab bounds and 2.0 m vertical travel.
           const previous = {
             material: standIn.material, castShadow: standIn.castShadow, receiveShadow: standIn.receiveShadow,
           };
-          const slab = createExitSlab(cfg.spec.width * KEYROOM_PANEL_SEAL_FACTOR, cfg.spec.height,
-            cfg.spec.depth);
+          const slab = createExitSlab(cfg.spec.width, cfg.spec.height, cfg.spec.depth);
           makeMeshNonDrawingProxy(standIn, disposables.materials);
           slab.mesh.name = cfg.tag;
           slab.mesh.position.z = cfg.zRecess;
