@@ -28,15 +28,15 @@ if "--take" in argv:
     if idx + 1 < len(argv):
         TAKE_TAG = argv[idx + 1]
 
-# Synchronized rig dimensions (MUST match src/creatures/scorpion.ts — Round 20 Clay 2 S09 armored anatomy)
-HIP_HEIGHT_M = 0.44
-BODY_PITCH_RAD = 0.06
-FEMUR_LENGTH_M = 1.62
-TIBIA_LENGTH_M = 2.24
+# Synchronized rig dimensions (MUST match src/creatures/scorpion.ts — Round 21 Clay 2 S09 armored anatomy)
+HIP_HEIGHT_M = 0.72
+BODY_PITCH_RAD = 0.20
+FEMUR_LENGTH_M = 1.32
+TIBIA_LENGTH_M = 1.88
 TAIL_LENGTHS = [0.80, 0.84, 0.86, 0.82, 0.76, 0.56]
-TAIL_RADII = [0.185, 0.172, 0.160, 0.148, 0.136, 0.25]
-CLAW_UPPER_LEN = 0.82
-CLAW_FOREARM_LEN = 0.84
+TAIL_RADII = [0.245, 0.228, 0.212, 0.196, 0.180, 0.30]
+CLAW_UPPER_LEN = 0.88
+CLAW_FOREARM_LEN = 0.96
 
 # Exact world/layout.json Area 7 flanking plinths relative to SCORPION_FIGHT_POS [0, -3.5, -98.8]:
 PLINTHS_LOCAL = [
@@ -335,17 +335,17 @@ def build_carapace(col, mat):
 
     def profile_at_z(z):
         u = (z - z_min) / (z_max - z_min)  # 0 at rear, 1 at front
-        # Broad armored shield (~2.76 m across) filling the center between the claws
-        hw = 0.56 + 0.84 * (math.sin(math.pi * (u ** 0.80)) ** 0.54)
+        # Lean armored predator thorax (~2.25 m across) so forward arms, elbows, and outer pincer wedges dominate width
+        hw = 0.42 + 0.64 * (math.sin(math.pi * (u ** 0.80)) ** 0.54)
         if z > 0.78:
             t_f = min(1.0, (z - 0.78) / 0.84)
-            hw = hw * (1.0 - 0.20 * t_f) + 0.80 * 0.20 * t_f
-        # Rises cleanly from scalloped head visor (y~0.52) to tall plated dorsal arch (y~0.98) toward the tail
-        y_top = 0.28 + 0.66 * (math.sin(math.pi * (u ** 0.62)) ** 0.52)
+            hw = hw * (1.0 - 0.20 * t_f) + 0.62 * 0.20 * t_f
+        # Rises cleanly from scalloped head visor (y~0.46) to tall plated dorsal arch (y~0.92) toward the tail
+        y_top = 0.24 + 0.60 * (math.sin(math.pi * (u ** 0.62)) ** 0.52)
         if z < -0.25:
             t_b = min(1.0, (-0.25 - z) / 1.37)
             y_top += 0.14 * (1.0 - t_b * 0.50) * math.sin(math.pi * (1.0 - t_b * 0.42))
-        y_bot = -0.24 * (math.sin(math.pi * (u ** 0.88)) ** 0.68) - 0.04
+        y_bot = -0.20 * (math.sin(math.pi * (u ** 0.88)) ** 0.68) - 0.04
         return hw, y_top, y_bot
 
     rings = []
@@ -392,19 +392,25 @@ def build_carapace(col, mat):
         bm.faces.new((c_back, rings[0][sn], rings[0][s]))
         bm.faces.new((c_front, rings[-1][s], rings[-1][sn]))
 
-    # 2. Seven deeply stepped overlapping keeled tergite plates stepping visibly UP and back toward the tail (Round 20 S09)
+    # 2. Seven deeply stepped overlapping keeled tergite plates stepping visibly UP and back toward the tail (Round 21 Clay 2 S09)
     plate_specs = [
         # (z_front, z_back, hw_f, hw_b, y_f, y_b, rim_lift)
-        ( 1.48,  0.96, 0.90, 1.24, 0.50, 0.72, 0.165),
-        ( 1.06,  0.56, 1.20, 1.40, 0.66, 0.88, 0.185),
-        ( 0.64,  0.14, 1.38, 1.50, 0.80, 1.02, 0.200),
-        ( 0.20, -0.28, 1.48, 1.52, 0.92, 1.12, 0.210),
-        (-0.22, -0.70, 1.44, 1.38, 0.98, 1.12, 0.200),
-        (-0.64, -1.12, 1.34, 1.18, 0.96, 1.04, 0.185),
-        (-1.06, -1.56, 1.12, 0.88, 0.88, 0.88, 0.160),
+        ( 1.46,  0.94, 0.72, 0.98, 0.46, 0.72, 0.210),
+        ( 1.02,  0.52, 0.94, 1.12, 0.62, 0.88, 0.230),
+        ( 0.58,  0.08, 1.08, 1.18, 0.76, 1.02, 0.245),
+        ( 0.14, -0.34, 1.16, 1.18, 0.88, 1.12, 0.255),
+        (-0.28, -0.76, 1.12, 1.08, 0.94, 1.10, 0.240),
+        (-0.70, -1.16, 1.04, 0.92, 0.92, 1.02, 0.220),
+        (-1.10, -1.58, 0.88, 0.70, 0.84, 0.86, 0.190),
     ]
     for zf, zb, hwf, hwb, yf, yb, rl in plate_specs:
-        add_overlapping_plate(bm, zf, zb, hwf, hwb, yf, yb, rl, thickness=0.165, arc_segs=22)
+        add_overlapping_plate(bm, zf, zb, hwf, hwb, yf, yb, rl, thickness=0.185, arc_segs=22)
+        # Raised median & paired lateral armor ridges on each tergite plate so light catches every plate step
+        zc = 0.5 * (zf + zb)
+        yc = 0.5 * (yf + yb) + rl * 0.62
+        add_ellipsoid(bm, (0.0, yc, zc), (0.14, 0.085, 0.22), u_segs=8, v_segs=5)
+        for sx in (-1.0, 1.0):
+            add_ellipsoid(bm, (sx * hwb * 0.42, yc - 0.06, zc - 0.02), (0.11, 0.075, 0.20), u_segs=8, v_segs=5)
 
     # 3. Sculpted prosoma head shield with prominent median ocular mound + frontal brow shield + lateral keels (Round 20 S09)
     add_overlapping_plate(bm, 1.62, 1.16, 0.68, 1.02, 0.36, 0.60, 0.115, thickness=0.12, arc_segs=18)
@@ -688,22 +694,22 @@ def build_claw_palm(col, mat, side, side_sign):
     bm = bmesh.new()
     s = side_sign
 
-    # Heavy deep tall swollen armored palm (px=-0.06..1.24) + stout curved fixed upper finger ~0.5x palm length (px=1.24..1.86, Round 20 Clay 2 S09)
+    # Broad, solid, faceted armored pincer wedge (px=-0.06..1.28) + tapered curved fixed upper finger (px=1.28..1.98, Round 21 S09)
     wedge_sections = [
         # (px, y_top, y_bot, z_front, z_back)
-        (-0.06,  0.30, -0.26,  0.30, -0.28),
-        ( 0.14,  0.48, -0.38,  0.46, -0.38),
-        ( 0.40,  0.58, -0.46,  0.56, -0.44),
-        ( 0.68,  0.60, -0.48,  0.58, -0.45),
-        ( 0.94,  0.56, -0.44,  0.55, -0.42),
-        ( 1.16,  0.50, -0.30,  0.50, -0.34),
-        # Stout, thick fixed upper finger (~half the palm's length, NOT a long sickle!)
-        ( 1.32,  0.46,  0.04,  0.46, -0.16),
-        ( 1.48,  0.42,  0.10,  0.45, -0.02),
-        ( 1.62,  0.34,  0.09,  0.46,  0.12),
-        ( 1.74,  0.22,  0.04,  0.48,  0.22),
-        ( 1.82,  0.10, -0.02,  0.48,  0.32),
-        ( 1.86,  0.02, -0.04,  0.46,  0.38),
+        (-0.06,  0.34, -0.30,  0.34, -0.32),
+        ( 0.16,  0.54, -0.42,  0.52, -0.44),
+        ( 0.44,  0.64, -0.50,  0.64, -0.52),
+        ( 0.74,  0.66, -0.52,  0.66, -0.54),
+        ( 1.02,  0.60, -0.46,  0.60, -0.48),
+        ( 1.24,  0.52, -0.30,  0.54, -0.36),
+        # Tapered curved fixed upper finger opposing the tapered lower finger with a clean V bite gap
+        ( 1.40,  0.46,  0.06,  0.48, -0.14),
+        ( 1.56,  0.40,  0.11,  0.46,  0.00),
+        ( 1.72,  0.31,  0.10,  0.46,  0.14),
+        ( 1.84,  0.20,  0.05,  0.48,  0.24),
+        ( 1.92,  0.09, -0.01,  0.48,  0.34),
+        ( 1.98,  0.01, -0.04,  0.46,  0.40),
     ]
     wedge_prof = [
         ( 1.00,  0.06, True ),
@@ -862,7 +868,7 @@ def build_leg_tibia(col, mat):
     bm = bmesh.new()
     L = TIBIA_LENGTH_M
     t_vals = [0.00, 0.06, 0.18, 0.36, 0.54, 0.62, 0.70, 0.84, 0.94, 1.00]
-    r_vals = [0.152, 0.172, 0.138, 0.118, 0.098, 0.126, 0.086, 0.060, 0.032, 0.012]
+    r_vals = [0.152, 0.172, 0.138, 0.118, 0.098, 0.126, 0.088, 0.064, 0.044, 0.028]
     y_vals = [0.000, 0.030, 0.068, 0.098, 0.104, 0.096, 0.072, 0.040, 0.016, 0.000]
     centers = [(L * t, y, 0.0) for t, y in zip(t_vals, y_vals)]
     radii = [(r, r * 1.12) for r in r_vals]
@@ -953,24 +959,22 @@ def build_posed_preview(col_preview, parts_by_name):
         attach_mesh(mesh_name, f"p_tail_m_{i}", tg)
         parent_tail = tg
 
-    # Claws (Round 20 Clay 2 S09): arms run LOW and nearly LEVEL from body at body height with ONE horizontal forward bend (-s elbowYaw);
-    # heavy deep tall armored palms angled FORWARD & open toward the eye, lifted clear of 0.70m plinths, stout fingers ~half the palm's length!
+    # Claws (Round 21 Clay 2 S09): visible angled forward elbows in front of legs + broad solid outer pincer wedges + tapered lower fingers (span <= 7.0 m)
     for side, s in (("L", -1.0), ("R", 1.0)):
-        sh = make_empty(f"p_sh_{side}", body, (s * 0.94, 0.56, 0.86), (-BODY_PITCH_RAD * 0.4, s * 0.20, s * 0.08))
+        sh = make_empty(f"p_sh_{side}", body, (s * 0.78, 0.30, 0.92), (-BODY_PITCH_RAD * 0.6, s * 0.42, s * 0.14))
         attach_mesh(f"scorpion_claw_upper_mesh_{side}", f"p_up_{side}", sh)
-        fo = make_empty(f"p_fo_{side}", sh, (s * CLAW_UPPER_LEN, 0.0, 0.0), (0.0, -s * 0.95, s * 0.14))
+        fo = make_empty(f"p_fo_{side}", sh, (s * CLAW_UPPER_LEN, 0.0, 0.0), (0.0, -s * 0.94, s * 0.10))
         attach_mesh(f"scorpion_claw_forearm_mesh_{side}", f"p_fo_m_{side}", fo)
-        pa = make_empty(f"p_pa_{side}", fo, (s * CLAW_FOREARM_LEN, 0.0, 0.0), (0.04, -s * 0.16, s * 0.12))
+        pa = make_empty(f"p_pa_{side}", fo, (s * CLAW_FOREARM_LEN, 0.0, 0.0), (0.04, -s * 0.22, s * 0.08))
         attach_mesh(f"scorpion_claw_palm_mesh_{side}", f"p_pa_m_{side}", pa)
-        mv = make_empty(f"p_mv_{side}", pa, (s * 1.04, -0.26, 0.14), (0.0, 0.0, -s * 0.48))
+        mv = make_empty(f"p_mv_{side}", pa, (s * 1.12, -0.26, 0.14), (0.0, 0.0, -s * 0.46))
         attach_mesh(f"scorpion_claw_movable_mesh_{side}", f"p_mv_m_{side}", mv)
 
-    # Legs (Round 20 Note 2 S09): distinct outer knees & spaced feet with clear air between all 4 bent legs,
-    # front legs separating cleanly BELOW the arms, staying clear of plinths!
-    hip_z =       [ 0.56,  0.06, -0.44, -0.94]
-    hip_y_off =   [ 0.02,  0.06,  0.10,  0.12]
-    rest_foot_z = [ 1.65,  0.72, -0.18, -0.95]
-    rest_foot_x = [ 2.10,  3.05,  3.78,  4.22]
+    # Legs (Round 21 Clay 2 S09): behind claw elbows, knees below carapace & palms, all 8 feet fanned cleanly inside 6.40m aisle (0 plinth clipping)
+    hip_z =       [ 0.36, -0.06, -0.48, -0.90]
+    hip_y_off =   [ 0.00,  0.04,  0.08,  0.10]
+    rest_foot_z = [ 1.05,  0.36, -0.18, -0.42]
+    rest_foot_x = [ 1.65,  2.08,  2.42,  2.62]
     L1, L2 = FEMUR_LENGTH_M, TIBIA_LENGTH_M
     body_rot_inv = Euler((-BODY_PITCH_RAD, 0.0, 0.0), "XYZ").to_matrix()
     for side, s in (("L", -1.0), ("R", 1.0)):
@@ -1318,15 +1322,16 @@ def render_clay_views(col_parts, col_preview):
 
     cam_data = bpy.data.cameras.new("ClayCam")
     cam_data.lens_unit = "FOV"
-    cam_data.sensor_fit = "HORIZONTAL"
-    cam_data.angle = math.radians(70.0)
+    cam_data.sensor_fit = "VERTICAL"
+    cam_data.angle = math.radians(54.0)
     cam_obj = bpy.data.objects.new("ClayCam", cam_data)
     env_col.objects.link(cam_obj)
     scene.camera = cam_obj
 
+    # Exact scorpion.fit camera (world [0,-1.85,-88.5] -> [0,-2.25,-96.0], vfov=54 deg) relative to SCORPION_FIGHT_POS (0,-3.5,-98.8)
     views = [
-        ("fit", (0.0, 1.55, 8.35), (0.0, 1.55, 0.0)),
-        ("side", (7.40, 1.55, 0.25), (0.0, 1.55, 0.15)),
+        ("fit", (0.0, 1.65, 10.30), (0.0, 1.25, 2.80)),
+        ("side", (3.20, 1.95, 7.60), (0.0, 1.45, 2.60)),
     ]
 
     for tag, loc_three, tgt_three in views:
