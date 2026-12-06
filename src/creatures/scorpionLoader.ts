@@ -520,34 +520,164 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive Round 23 articulated amber-black chitin (S09 / T-G / T-H / kit/04-LOOK.md):
-  // Warm mahogany-obsidian mass, crisp dorsal plate/tail/pincer articulation under real hall lights, zero uniform rim outline
+  // Zero-emissive Round 25 weathered obsidian-black chitin finish (S09 / T-G / T-H / kit/04-LOOK.md):
+  // Broad broken highlights, smooth anti-aliased pebbled chitin relief, and worn mineral-ash ridges
+  // across head, back plates, and pincers while keeping deep crevices and undersides true dark obsidian.
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.92, 0.92),
+    normalScale: new THREE.Vector2(1.05, 1.05),
     aoMap: orm,
-    aoMapIntensity: 0.88,
+    aoMapIntensity: 0.94,
     roughnessMap: orm,
-    roughness: 0.62,
+    roughness: 1.0,
     metalnessMap: orm,
     metalness: 0.0,
     ior: 1.50,
-    clearcoat: 0.66,
-    clearcoatRoughness: 0.16,
+    clearcoat: 0.42,
+    clearcoatRoughness: 0.28,
     sheen: 0.0,
-    specularIntensity: 0.94,
-    specularColor: new THREE.Color(0xfff4e6),
-    envMapIntensity: 0.64,
+    specularIntensity: 0.90,
+    specularColor: new THREE.Color(0xf0ece4),
+    envMapIntensity: 0.74,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
-  // Dedicated glossy obsidian chitin equirectangular envMap (Round 22 S09 / T-G / T-H / kit/04-LOOK.md):
-  // Deep dark cavern floor & side silhouettes (NO uniform light outline), crisp overhead-front dorsal catchlight
-  // that separates individual overlapping tergite plates, and asymmetric directional orange flame streaks.
+  // Reversible 3D object-space chitin micro-relief (analytical anti-aliased gradient, zero Nyquist sparkle),
+  // broad broken roughness, and worn dorsal/pincer ridges without globally brightening the creature.
+  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r25_v3';
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vScorpObjPos;
+varying vec3 vScorpWorldNormal;
+varying mat3 vScorpNormalMat;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vScorpObjPos = position;
+vScorpWorldNormal = normalize(mat3(modelMatrix) * objectNormal);
+vScorpNormalMat = normalMatrix;`,
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vScorpObjPos;
+varying vec3 vScorpWorldNormal;
+varying mat3 vScorpNormalMat;
+
+float scorpHash31(vec3 p) {
+  p = fract(p * 0.1031);
+  p += dot(p, p.yzx + 33.33);
+  return fract((p.x + p.y) * p.z);
+}
+
+float scorpNoise3(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float n000 = scorpHash31(i + vec3(0.0, 0.0, 0.0));
+  float n100 = scorpHash31(i + vec3(1.0, 0.0, 0.0));
+  float n010 = scorpHash31(i + vec3(0.0, 1.0, 0.0));
+  float n110 = scorpHash31(i + vec3(1.0, 1.0, 0.0));
+  float n001 = scorpHash31(i + vec3(0.0, 0.0, 1.0));
+  float n101 = scorpHash31(i + vec3(1.0, 0.0, 1.0));
+  float n011 = scorpHash31(i + vec3(0.0, 1.0, 1.0));
+  float n111 = scorpHash31(i + vec3(1.0, 1.0, 1.0));
+  float nx00 = mix(n000, n100, f.x);
+  float nx10 = mix(n010, n110, f.x);
+  float nx01 = mix(n001, n101, f.x);
+  float nx11 = mix(n011, n111, f.x);
+  float nxy0 = mix(nx00, nx10, f.y);
+  float nxy1 = mix(nx01, nx11, f.y);
+  return mix(nxy0, nxy1, f.z);
+}
+
+float scorpFbm3(vec3 p) {
+  float sum = 0.0;
+  float amp = 0.55;
+  for (int i = 0; i < 3; i++) {
+    sum += amp * scorpNoise3(p);
+    p = p * 2.05 + vec3(13.7, 7.3, 19.1);
+    amp *= 0.46;
+  }
+  return sum;
+}
+
+float scorpBumpField(vec3 p, float wBroad, float wMed) {
+  float h = 0.0;
+  // Tighter biological chitin granulation + subtle longitudinal ridge striations (not blobby)
+  if (wBroad > 0.001) h += scorpNoise3(p * 11.0) * 0.56 * wBroad;
+  if (wMed > 0.001) h += (scorpNoise3(p * 24.0) * 0.30 + scorpNoise3(p * vec3(9.0, 32.0, 9.0)) * 0.14) * wMed;
+  return h;
+}`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+vec3 scorpN = normalize(vScorpWorldNormal);
+float scorpPx = length(fwidth(vScorpObjPos));
+float scorpWBroad = smoothstep(0.065, 0.012, scorpPx);
+float scorpWMed = smoothstep(0.026, 0.005, scorpPx);
+
+// Smooth broad mottling + medium organic chitin grain (no high-frequency pixel noise)
+float scorpMacro = scorpFbm3(vScorpObjPos * 3.8);
+float scorpGrain = scorpNoise3(vScorpObjPos * 12.0) * 0.62 + scorpNoise3(vScorpObjPos * 24.0) * 0.38 * scorpWMed;
+
+// Worn ridge mask: emphasizes sculpted plate lips, head brow ridges, and pincer crests while keeping
+// deep recessed plate seams and undersides true dark obsidian (no global brightening).
+float scorpUp = pow(clamp(scorpN.y, 0.0, 1.0), 1.65);
+float scorpCurv = smoothstep(0.016, 0.095, length(fwidth(scorpN))) * smoothstep(0.02, 0.34, scorpN.y);
+float scorpWearBreak = smoothstep(0.30, 0.72, scorpMacro * 0.68 + scorpGrain * 0.32);
+float scorpWornRidge = clamp((scorpCurv * 0.68 + scorpUp * 0.44) * scorpWearBreak, 0.0, 1.0);
+
+// Cool obsidian-charcoal shift on upper chitin + weathered slate-ash worn ridges
+float scorpLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(scorpLuma * 0.96, scorpLuma * 0.94, scorpLuma * 0.92), 0.48 * smoothstep(0.0, 0.6, scorpN.y));
+vec3 scorpRidgeTint = mix(vec3(0.052, 0.049, 0.046), vec3(0.102, 0.096, 0.088), scorpMacro * 0.65 + scorpCurv * 0.35);
+diffuseColor.rgb = mix(diffuseColor.rgb, scorpRidgeTint, scorpWornRidge * 0.76);`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+// Broad broken satin roughness (0.24..0.52) so specular highlights spread and break naturally across head, plates & pincers
+float scorpBrokenRough = mix(0.23, 0.48, scorpMacro * 0.68 + scorpGrain * 0.32) + scorpWornRidge * 0.10;
+roughnessFactor = clamp(mix(roughnessFactor, scorpBrokenRough, 0.80), 0.22, 0.58);`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+float scorpEps = 0.012;
+float scorpH0 = scorpBumpField(vScorpObjPos, scorpWBroad, scorpWMed);
+vec3 scorpObjGrad = vec3(
+  scorpBumpField(vScorpObjPos + vec3(scorpEps, 0.0, 0.0), scorpWBroad, scorpWMed) - scorpH0,
+  scorpBumpField(vScorpObjPos + vec3(0.0, scorpEps, 0.0), scorpWBroad, scorpWMed) - scorpH0,
+  scorpBumpField(vScorpObjPos + vec3(0.0, 0.0, scorpEps), scorpWBroad, scorpWMed) - scorpH0
+) / scorpEps;
+vec3 scorpViewGrad = vScorpNormalMat * scorpObjGrad;
+scorpViewGrad -= normal * dot(scorpViewGrad, normal);
+normal = normalize(normal - scorpViewGrad * 0.024);`,
+      )
+      .replace(
+        '#include <clearcoat_normal_fragment_maps>',
+        `#include <clearcoat_normal_fragment_maps>
+vec3 scorpCcGrad = vScorpNormalMat * scorpObjGrad;
+scorpCcGrad -= clearcoatNormal * dot(scorpCcGrad, clearcoatNormal);
+clearcoatNormal = normalize(clearcoatNormal - scorpCcGrad * 0.018);`,
+      );
+  };
+
+  // Dedicated weathered obsidian chitin equirectangular envMap (Round 25 S09 / T-G / T-H / kit/04-LOOK.md):
+  // Deep dark cavern sides & undersides (NO uniform rim outline), broader neutral-cool upper-front vault catchlight
+  // that paints broad broken highlights across head, back plates and pincers, plus directional gallery flame streaks.
   const buildWarmFirelitEnvTexture = (): THREE.DataTexture => {
     const w = 128;
     const h = 64;
@@ -561,15 +691,17 @@ export async function loadScorpionHeroIntoRig(
       power: number;
       rgb: readonly [number, number, number];
     }> = [
-      // Crisp overhead-front catchlight along dorsal spine so every overlapping back plate lip catches light distinctly
-      { dx:  0.00, dy:  0.88, dz:  0.48, power: 18.0, rgb: [2.25, 2.18, 2.15] },
-      // Asymmetric directional gallery torch streaks (orange-gold reflections on flame-facing chitin faces only)
-      { dx: -0.76, dy:  0.44, dz:  0.48, power: 54.0, rgb: [2.35, 1.12, 0.34] },
-      { dx:  0.72, dy:  0.34, dz:  0.60, power: 62.0, rgb: [2.10, 1.00, 0.30] },
+      // Broad upper-front gallery vault lobe so head, back plates and pincer domes read with broken satin highlights
+      { dx:  0.00, dy:  0.74, dz:  0.67, power:  5.0, rgb: [1.35, 1.34, 1.32] },
+      // Overhead dorsal spine catchlight separating overlapping tergite plate lips
+      { dx:  0.00, dy:  0.96, dz:  0.28, power:  6.5, rgb: [1.55, 1.52, 1.48] },
+      // Asymmetric directional gallery torch streaks (orange-gold flame reflections on flame-facing chitin)
+      { dx: -0.76, dy:  0.44, dz:  0.48, power: 26.0, rgb: [1.55, 0.85, 0.34] },
+      { dx:  0.72, dy:  0.34, dz:  0.60, power: 30.0, rgb: [1.38, 0.76, 0.30] },
       // Subtle upper-rear torch streak for curved metasoma tail segments
-      { dx: -0.44, dy:  0.62, dz: -0.65, power: 58.0, rgb: [1.55, 0.80, 0.28] },
+      { dx: -0.44, dy:  0.62, dz: -0.65, power: 30.0, rgb: [1.18, 0.64, 0.25] },
       // Soft low sandstone floor bounce so undersides remain dark obsidian without crushing
-      { dx:  0.00, dy: -0.48, dz:  0.88, power: 16.0, rgb: [0.34, 0.22, 0.12] },
+      { dx:  0.00, dy: -0.48, dz:  0.88, power: 16.0, rgb: [0.22, 0.15, 0.08] },
     ];
 
     for (let y = 0; y < h; y++) {
