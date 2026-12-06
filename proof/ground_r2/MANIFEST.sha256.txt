@@ -1,4 +1,5 @@
 # ground round 2: every file of this round on agent/front-quality-r1-proof: sha256, bytes, path
+521e2898c2f43893f0bd75c866d65cf82d290a9a64e4af1c41badf87c6afa7fc    2043530  proof/ground_r2/compare/S02_better_surface_front_then_route_alone_front_better_surface_run27_out.png
 88dac124ea2a726b5622d1b0aaefbc4db58047e19e4553bf2bb59a2083f03702     521353  proof/ground_r2/compare/moving_in_main_route_apron_better_runs33_29_25.png
 144c7b9acbd829daaa79899a2dcd12f7d521c8e26f9b14b743ff04052aff050c     487315  proof/ground_r2/compare/moving_out_route_apron_better_runs11_18_23_31.png
 89b242c327f2caeae016595bf5b63638c337c8f06ee034436f65378071f02c9b     343527  proof/ground_r2/compare/run22_out_prior_apron_then_better_surface.png
@@ -8,9 +9,12 @@ b1135ddb9f2b166ff91297048741062b2ff4e307c78d02aa1248024c48c77be2       4047  pro
 b2a4324ff7edb4a630e3fe32bc30165463db8543551f45a4877990706ef68d59       2232  proof/ground_r2/records/counts-0507.md
 67e7097b4e3f1c4ac55de901b53e711b501f62b6c659e5aaede24ffe61a1f845      75552  proof/ground_r2/records/g_rs_path.json
 9c973f0561297f0d770dd6909a5144ef659f9b7affcfde311c32806d10f49306      27345  proof/ground_r2/records/g_rs_stations.json
+1f9276213fff9aa34e2f3117d1bbe09c970f82ace7cb8c7924858be5307db09e       9789  proof/ground_r2/records/g_rs_stills.json
 c2e292accaa1c8389a50f0f2c765ba000767a07d652e86d0a778ddbcce79d54f       2374  proof/ground_r2/records/trial_edge_lap.diff.txt
 1a2e11653a72b08b46c592e42ebd1b054b6dca567c9b8b930ed4da0865697eb5       1167  proof/ground_r2/records/unproj.py.txt
+caf105eb6596cd1b8e5830daae5bad86fd23c503243e7e1104670b23659d6b77    2979267  proof/ground_r2/stills/rs_still_run11_in.png
 8593d716d72dd67dc36d6ac79378a51cf3a1ff4bb3adebe895b5b382a8e09bf4    1669540  proof/ground_r2/stills/rs_still_run22_out.png
+9d8d8575a3be44720174ee718d839712cd0390d91119e480f229603779453406    2189358  proof/ground_r2/stills/rs_still_run27_out.png
 49389c88588c9cd38dea58befe8b5f98b8b4498996b257ac48c52c27adf8035a     951736  proof/ground_r2/trials/s1_ledge_at_mouth/s1_look_run11_in.png
 bc2256f72294c4ab9e98d7e6f832930035f4c03a63c57b89b4104707106287a1     843391  proof/ground_r2/trials/s1_ledge_at_mouth/s1_look_run16_in.png
 d9b0e32af2dc4e19943d121072f80341c4dbcf227d9014a45d3c02fcc8e689d2     526057  proof/ground_r2/trials/s1_ledge_at_mouth/s1_look_run22_out.png
@@ -27,6 +31,9 @@ a99ad0ce19d562414f7926a0cb2197ca0528981b8dc43192fa1946c729007b17     597695  pro
 82ea513eab8085fea6a1913a517cb68ae32d016c5a4e50907989147e322b4b70     661624  proof/ground_r2/trials/s3_long_feather_mottled/s3_look_run27_out.png
 4108f3929bbf99e14b541b8ab250501cb6147d8529f681924f25cb08ba3a5ad4     623920  proof/ground_r2/trials/s3_long_feather_mottled/s3_look_run29_out.png
 03e70d5bce7c50a8418cd7d5f0d75e89d99d84eb14d84e0c69910fd724deae01     556693  proof/ground_r2/trials/s3_long_feather_mottled/s3_look_run33_in.png
+c292efc1f59ba009158598cd5b0c3eef8a53d493775a3fdfe378dee9970ca1d8     740609  proof/ground_r2/views/rs_view_camp_test.png
+e1eb30e0cfedaa592b4b2d5bd5407f928b824d66b442fc40d4a543a09626637e     639500  proof/ground_r2/views/rs_view_exterior_camp.png
+eebd66ebc6fc3afc7d5db3c151ca735eb82cef0ee0e7d72f43c04aa027476885     949845  proof/ground_r2/views/rs_view_front_test.png
 f5866caa5bc02f3b2fd44f52bace39704ec2dd32cd4caa38934f56e90a6f0770        917  records/ground_r2/build.sh.txt
 2863a2ba46ad369ff63d1d254644a2994efb856150ce81d2fa57d15d469ff492       1424  records/ground_r2/chain.sh.txt
 be0cc1b69f6efbef5c599cae7aef523623b2f60b5cb2f641f65044641b4afaaa       9005  records/ground_r2/gprobe2.mjs.txt
