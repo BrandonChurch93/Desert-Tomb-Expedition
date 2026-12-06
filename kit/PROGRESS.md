@@ -2752,6 +2752,7 @@ none
   - 10:20 PM MT: Hands: wider trial reported 567 of 568 tests passing; freshness passed. Camera projection matched. Lead repaired disc metadata and replaced obsolete source-string expectation with the real camera path. Right-hand grip round supplied.
   - 10:20 PM MT: Burial torch remains beyond reach in three dimensions. Scorpion claw clearance unresolved; no scale change. Key-room striped edge remains unexplained. No full candidate installation.
   - 10:20 PM MT: the hundred-and-fiftieth status: tick at 10:20 PM MT; next by 10:50 PM MT. Escape sand installed; no isolated after still yet. No score, approval, paid sound, new deployment or finished whole-film render.
+  - 10:22 PM MT: Status 150: all 48 attachments acknowledged. Compared decoded images and video frames before releasing reproducible copies; summed free-space change 199,196,672 bytes. Originals kept. No publication.
 
 ## From planning (Dec 1, 2026)
 
