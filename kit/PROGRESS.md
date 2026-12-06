@@ -979,7 +979,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; preserve source scenes and kept takes. An archived Blender translation folder can be restored. Deliver separate reproducible copies via the ignored RAM worktree; no large local film render.
+- The lead's disk: 20 GB; only about 10 MiB free after incoming attachments. Preserve original scenes, films and notes. Use the existing RAM proof tree; verify space first, no large local render or full clone.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1025,9 +1025,9 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/king3_mpfb_figure_builder`: King 1: baseline gold and clay face opened. Check R25 lips, cheek planes and normals at fixed finish; preserve pose and costume.
 - `/root/gallery_architecture_builder`: 35A: isolate escape sand material, check fixed renders across runs with regular gallery unchanged. Keep light, fog and geometry separate; no installation yet.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
-- `/root/king8_mpfb_figure_builder`: scorpion R23: trial clears 32 statue and plinth boxes through fall. Supply film at fitted and side cameras; check actual feet and contact shadows. Never merge agent/scorpion-look.
+- `/root/king8_mpfb_figure_builder`: R24: silent continuous approach and strike, actual foot contacts, floor shadows, sliding and yaw. R23 visuals 64e6cb15 queued for Status 153. No shared installation.
 - `/root/king4_mpfb_figure_builder`: burial R4b: near-oil flame shown at walker height and low camera. Prove against the current shared basin; isolate prop-visibility change from camp, holder, stow and headset behavior.
-- `/root/escape_unit_builder`: pillar hall: far door visible after excluding exterior terrain, but paving is regular and fire troughs plain. Refine both from fixed cameras; no shared terrain change yet.
+- `/root/escape_unit_builder`: pillar hall R2: isolate culling from art with ramp, roof and neighboring controls. Refine paving and troughs separately. R1 final aa1d6fd queued for Status 153.
 
 ## Rounds
 
@@ -2778,6 +2778,8 @@ none
   - 11:06 PM MT: Rooms: a pillar-hall trial exposes the far door; wheels remain dark in the key room. The entrance court still reads flat and the approach clay is obstructed. Dedicated treasury refinement supplied.
   - 11:06 PM MT: Kings: King 1 baseline lips shown in clay and gold; no corrected shape established. King 7 alternate worker reports 735.5 MiB short after sparse setup; no bake started. Keep the disk gate.
   - 11:06 PM MT: the hundred-and-fifty-second status: tick at 11:06 PM MT; next by 11:36 PM MT. Gallery threshold installed. Torch, scorpion, entrance and burial remain trials. No new score, audio, deployment or finished whole-film render.
+  - 11:10 PM MT: Status 152: all 71 attachments acknowledged. Compared decoded pictures and video frames before releasing reproducible copies; summed free-space change 170,110,976 bytes. Originals kept. No publication.
+  - 11:10 PM MT: After tick: scorpion movement and pillar-hall isolation supplied. Their final stills, the key-room gameplay previews and exact grip pictures are queued for the next report. No new approval.
 
 ## From planning (Dec 1, 2026)
 
