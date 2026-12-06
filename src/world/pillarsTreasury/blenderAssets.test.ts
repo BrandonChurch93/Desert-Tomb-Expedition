@@ -192,7 +192,7 @@ describe('Blender-built Hall of Pillars + Treasury assets', () => {
 
   it('wires into both units: with reads given, the asset stands in the group and its stand-ins are hidden', async () => {
     const pillars = buildPillarsUnit({ seed: 404, blenderAssets: fakeIo() });
-    const treasury = buildTreasuryUnit({ seed: 404, blenderAssets: fakeIo() });
+    const treasury = buildTreasuryUnit({ seed: 404, blenderAssets: fakeIo(), figureTier: false }); // shell only
     expect(await pillars.blenderReady).toBe(true);
     expect(await treasury.blenderReady).toBe(true);
     for (const n of HALL_PILLARS_ASSET.replaces) expect(pillars.group.getObjectByName(n)!.visible).toBe(false);
