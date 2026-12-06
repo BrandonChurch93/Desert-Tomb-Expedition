@@ -1,0 +1,1382 @@
+{
+ "what": "King 1, round 43: pixels by code from each standing eye. No picture made or kept. Rod pixels are counted only along the part of the rod that lies along its fist.",
+ "model": {
+  "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+  "bytes": 2264724
+ },
+ "lookAt": [
+  -3.402,
+  -0.698,
+  -75.388
+ ],
+ "trianglesUsed": 26438,
+ "eyes": {
+  "closest standing place (body against the plinth front, before him)": {
+   "eye": [
+    -2.45,
+    -1.85,
+    -75.4
+   ],
+   "distanceM": 1.495,
+   "still 2720 px wide, near rod": {
+    "pxPerMm": 1.299,
+    "rodPixelsAlongTheFistIfAlone": 2118,
+    "rodPixelsAlongTheFistSeen": 2118,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "nothing": {
+      "pixels": 842,
+      "medianMmBehind": null,
+      "leastMmBehind": null
+     },
+     "near fist": {
+      "pixels": 90,
+      "medianMmBehind": 99.9,
+      "leastMmBehind": 81.4
+     },
+     "other body skin": {
+      "pixels": 1186,
+      "medianMmBehind": 475.6,
+      "leastMmBehind": 444.0
+     }
+    },
+    "outlinePixelPairs": 247,
+    "alongTheOutline": {
+     "nothing": {
+      "pairs": 82,
+      "medianMmBehind": null,
+      "leastMmBehind": null,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 82
+     },
+     "near fist": {
+      "pairs": 29,
+      "medianMmBehind": 94.5,
+      "leastMmBehind": 80.2,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 29
+     },
+     "other body skin": {
+      "pairs": 136,
+      "medianMmBehind": 462.1,
+      "leastMmBehind": 441.8,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 136
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 8.69,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "near fist",
+     "mmBehindTheRodEnd": 88.1
+    }
+   },
+   "still 2720 px wide, far rod": {
+    "pxPerMm": 1.299,
+    "rodPixelsAlongTheFistIfAlone": 2471,
+    "rodPixelsAlongTheFistSeen": 2471,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "far fist": {
+      "pixels": 413,
+      "medianMmBehind": 89.5,
+      "leastMmBehind": 76.7
+     },
+     "other body skin": {
+      "pixels": 1087,
+      "medianMmBehind": 478.8,
+      "leastMmBehind": 459.8
+     },
+     "another piece of the figure": {
+      "pixels": 971,
+      "medianMmBehind": 121.3,
+      "leastMmBehind": 93.4
+     }
+    },
+    "outlinePixelPairs": 284,
+    "alongTheOutline": {
+     "far fist": {
+      "pairs": 66,
+      "medianMmBehind": 84.6,
+      "leastMmBehind": 76.8,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 66
+     },
+     "other body skin": {
+      "pairs": 116,
+      "medianMmBehind": 471.8,
+      "leastMmBehind": 460.1,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 116
+     },
+     "another piece of the figure": {
+      "pairs": 102,
+      "medianMmBehind": 122.6,
+      "leastMmBehind": 92.3,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 102
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 7.78,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "far fist",
+     "mmBehindTheRodEnd": 88.9
+    }
+   },
+   "preview 1280 px wide, near rod": {
+    "pxPerMm": 0.612,
+    "rodPixelsAlongTheFistIfAlone": 470,
+    "rodPixelsAlongTheFistSeen": 470,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "nothing": {
+      "pixels": 186,
+      "medianMmBehind": null,
+      "leastMmBehind": null
+     },
+     "near fist": {
+      "pixels": 23,
+      "medianMmBehind": 99.1,
+      "leastMmBehind": 81.5
+     },
+     "other body skin": {
+      "pixels": 261,
+      "medianMmBehind": 475.9,
+      "leastMmBehind": 447.5
+     }
+    },
+    "outlinePixelPairs": 118,
+    "alongTheOutline": {
+     "nothing": {
+      "pairs": 40,
+      "medianMmBehind": null,
+      "leastMmBehind": null,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 40
+     },
+     "near fist": {
+      "pairs": 12,
+      "medianMmBehind": 93.0,
+      "leastMmBehind": 79.7,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 12
+     },
+     "other body skin": {
+      "pairs": 66,
+      "medianMmBehind": 464.9,
+      "leastMmBehind": 444.4,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 66
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 4.05,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "near fist",
+     "mmBehindTheRodEnd": 87.5
+    }
+   },
+   "preview 1280 px wide, far rod": {
+    "pxPerMm": 0.612,
+    "rodPixelsAlongTheFistIfAlone": 550,
+    "rodPixelsAlongTheFistSeen": 550,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "far fist": {
+      "pixels": 96,
+      "medianMmBehind": 89.7,
+      "leastMmBehind": 76.9
+     },
+     "other body skin": {
+      "pixels": 241,
+      "medianMmBehind": 478.3,
+      "leastMmBehind": 460.1
+     },
+     "another piece of the figure": {
+      "pixels": 213,
+      "medianMmBehind": 121.1,
+      "leastMmBehind": 92.0
+     }
+    },
+    "outlinePixelPairs": 134,
+    "alongTheOutline": {
+     "far fist": {
+      "pairs": 33,
+      "medianMmBehind": 84.7,
+      "leastMmBehind": 77.5,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 33
+     },
+     "other body skin": {
+      "pairs": 56,
+      "medianMmBehind": 472.2,
+      "leastMmBehind": 460.4,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 56
+     },
+     "another piece of the figure": {
+      "pairs": 45,
+      "medianMmBehind": 124.7,
+      "leastMmBehind": 90.8,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 45
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 3.67,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "far fist",
+     "mmBehindTheRodEnd": 89.1
+    }
+   },
+   "finger furrows, near fist": {
+    "fistPixelsInTheStill": 23962,
+    "innerPixelsInTheStill": 18812,
+    "rmsMmFromSmoothedSkin": 9.61,
+    "furrows": [
+     {
+      "areaMm2": 1107.5,
+      "lengthMm": 58.2,
+      "widthMm": 50.1,
+      "deepestMm": 62.6,
+      "widthPxStill": 65.2,
+      "lengthPxStill": 75.6
+     },
+     {
+      "areaMm2": 468.7,
+      "lengthMm": 49.3,
+      "widthMm": 10.6,
+      "deepestMm": 67.1,
+      "widthPxStill": 13.8,
+      "lengthPxStill": 64.1
+     },
+     {
+      "areaMm2": 234.6,
+      "lengthMm": 38.1,
+      "widthMm": 7.8,
+      "deepestMm": 1.3,
+      "widthPxStill": 10.2,
+      "lengthPxStill": 49.5
+     },
+     {
+      "areaMm2": 157.9,
+      "lengthMm": 15.5,
+      "widthMm": 11.2,
+      "deepestMm": 29.4,
+      "widthPxStill": 14.5,
+      "lengthPxStill": 20.2
+     },
+     {
+      "areaMm2": 20.3,
+      "lengthMm": 26.7,
+      "widthMm": 1.3,
+      "deepestMm": 1.8,
+      "widthPxStill": 1.7,
+      "lengthPxStill": 34.7
+     },
+     {
+      "areaMm2": 16.8,
+      "lengthMm": 8.6,
+      "widthMm": 2.1,
+      "deepestMm": 1.0,
+      "widthPxStill": 2.7,
+      "lengthPxStill": 11.2
+     }
+    ],
+    "furrowsCounted": 6,
+    "furrowsAtLeast2PxWideAnd1MmDeep": 5
+   },
+   "finger furrows, far fist": {
+    "fistPixelsInTheStill": 33246,
+    "innerPixelsInTheStill": 27314,
+    "rmsMmFromSmoothedSkin": 9.07,
+    "furrows": [
+     {
+      "areaMm2": 1388.8,
+      "lengthMm": 72.7,
+      "widthMm": 54.7,
+      "deepestMm": 135.3,
+      "widthPxStill": 71.1,
+      "lengthPxStill": 94.5
+     },
+     {
+      "areaMm2": 731.8,
+      "lengthMm": 46.7,
+      "widthMm": 24.9,
+      "deepestMm": 28.7,
+      "widthPxStill": 32.3,
+      "lengthPxStill": 60.7
+     },
+     {
+      "areaMm2": 682.3,
+      "lengthMm": 52.8,
+      "widthMm": 15.3,
+      "deepestMm": 56.8,
+      "widthPxStill": 19.9,
+      "lengthPxStill": 68.7
+     },
+     {
+      "areaMm2": 437.2,
+      "lengthMm": 35.6,
+      "widthMm": 13.5,
+      "deepestMm": 44.1,
+      "widthPxStill": 17.5,
+      "lengthPxStill": 46.3
+     },
+     {
+      "areaMm2": 297.9,
+      "lengthMm": 39.4,
+      "widthMm": 7.9,
+      "deepestMm": 3.1,
+      "widthPxStill": 10.3,
+      "lengthPxStill": 51.3
+     },
+     {
+      "areaMm2": 281.1,
+      "lengthMm": 31.1,
+      "widthMm": 11.1,
+      "deepestMm": 27.4,
+      "widthPxStill": 14.5,
+      "lengthPxStill": 40.4
+     },
+     {
+      "areaMm2": 131.9,
+      "lengthMm": 14.6,
+      "widthMm": 9.9,
+      "deepestMm": 29.5,
+      "widthPxStill": 12.9,
+      "lengthPxStill": 19.0
+     },
+     {
+      "areaMm2": 26.2,
+      "lengthMm": 6.9,
+      "widthMm": 3.7,
+      "deepestMm": 1.1,
+      "widthPxStill": 4.8,
+      "lengthPxStill": 9.0
+     },
+     {
+      "areaMm2": 21.8,
+      "lengthMm": 7.8,
+      "widthMm": 3.0,
+      "deepestMm": 3.3,
+      "widthPxStill": 3.9,
+      "lengthPxStill": 10.1
+     },
+     {
+      "areaMm2": 12.8,
+      "lengthMm": 19.2,
+      "widthMm": 0.7,
+      "deepestMm": 0.9,
+      "widthPxStill": 0.9,
+      "lengthPxStill": 25.0
+     }
+    ],
+    "furrowsCounted": 10,
+    "furrowsAtLeast2PxWideAnd1MmDeep": 9
+   }
+  },
+  "on the walker's path, level with him": {
+   "eye": [
+    -1.555,
+    -1.85,
+    -75.4
+   ],
+   "distanceM": 2.177,
+   "still 2720 px wide, near rod": {
+    "pxPerMm": 0.892,
+    "rodPixelsAlongTheFistIfAlone": 1316,
+    "rodPixelsAlongTheFistSeen": 1316,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "near fist": {
+      "pixels": 392,
+      "medianMmBehind": 90.9,
+      "leastMmBehind": 48.4
+     },
+     "other body skin": {
+      "pixels": 734,
+      "medianMmBehind": 375.9,
+      "leastMmBehind": 335.4
+     },
+     "another piece of the figure": {
+      "pixels": 190,
+      "medianMmBehind": 479.5,
+      "leastMmBehind": 113.4
+     }
+    },
+    "outlinePixelPairs": 226,
+    "alongTheOutline": {
+     "near fist": {
+      "pairs": 75,
+      "medianMmBehind": 76.4,
+      "leastMmBehind": 47.0,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 75
+     },
+     "other body skin": {
+      "pairs": 127,
+      "medianMmBehind": 368.3,
+      "leastMmBehind": 334.5,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 127
+     },
+     "another piece of the figure": {
+      "pairs": 24,
+      "medianMmBehind": 475.7,
+      "leastMmBehind": 109.1,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 24
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 3.73,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "near fist",
+     "mmBehindTheRodEnd": 45.1
+    }
+   },
+   "still 2720 px wide, far rod": {
+    "pxPerMm": 0.892,
+    "rodPixelsAlongTheFistIfAlone": 1474,
+    "rodPixelsAlongTheFistSeen": 1474,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "nothing": {
+      "pixels": 3,
+      "medianMmBehind": null,
+      "leastMmBehind": null
+     },
+     "far fist": {
+      "pixels": 544,
+      "medianMmBehind": 86.5,
+      "leastMmBehind": 37.8
+     },
+     "other body skin": {
+      "pixels": 919,
+      "medianMmBehind": 415.7,
+      "leastMmBehind": 399.5
+     },
+     "another piece of the figure": {
+      "pixels": 8,
+      "medianMmBehind": 502.5,
+      "leastMmBehind": 499.7
+     }
+    },
+    "outlinePixelPairs": 249,
+    "alongTheOutline": {
+     "far fist": {
+      "pairs": 105,
+      "medianMmBehind": 73.6,
+      "leastMmBehind": 37.3,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 105
+     },
+     "other body skin": {
+      "pairs": 143,
+      "medianMmBehind": 406.1,
+      "leastMmBehind": 398.7,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 143
+     },
+     "another piece of the figure": {
+      "pairs": 1,
+      "medianMmBehind": 502.1,
+      "leastMmBehind": 502.1,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 1
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 3.54,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "far fist",
+     "mmBehindTheRodEnd": 52.6
+    }
+   },
+   "preview 1280 px wide, near rod": {
+    "pxPerMm": 0.42,
+    "rodPixelsAlongTheFistIfAlone": 291,
+    "rodPixelsAlongTheFistSeen": 291,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "near fist": {
+      "pixels": 86,
+      "medianMmBehind": 90.9,
+      "leastMmBehind": 54.3
+     },
+     "other body skin": {
+      "pixels": 163,
+      "medianMmBehind": 375.6,
+      "leastMmBehind": 338.3
+     },
+     "another piece of the figure": {
+      "pixels": 42,
+      "medianMmBehind": 480.1,
+      "leastMmBehind": 114.4
+     }
+    },
+    "outlinePixelPairs": 105,
+    "alongTheOutline": {
+     "near fist": {
+      "pairs": 32,
+      "medianMmBehind": 78.7,
+      "leastMmBehind": 51.5,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 32
+     },
+     "other body skin": {
+      "pairs": 60,
+      "medianMmBehind": 370.6,
+      "leastMmBehind": 350.1,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 60
+     },
+     "another piece of the figure": {
+      "pairs": 13,
+      "medianMmBehind": 474.7,
+      "leastMmBehind": 111.4,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 13
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 1.75,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "near fist",
+     "mmBehindTheRodEnd": 44.7
+    }
+   },
+   "preview 1280 px wide, far rod": {
+    "pxPerMm": 0.42,
+    "rodPixelsAlongTheFistIfAlone": 314,
+    "rodPixelsAlongTheFistSeen": 314,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "far fist": {
+      "pixels": 112,
+      "medianMmBehind": 87.1,
+      "leastMmBehind": 40.6
+     },
+     "other body skin": {
+      "pixels": 199,
+      "medianMmBehind": 415.9,
+      "leastMmBehind": 401.7
+     },
+     "another piece of the figure": {
+      "pixels": 3,
+      "medianMmBehind": 505.1,
+      "leastMmBehind": 503.9
+     }
+    },
+    "outlinePixelPairs": 118,
+    "alongTheOutline": {
+     "far fist": {
+      "pairs": 48,
+      "medianMmBehind": 78.2,
+      "leastMmBehind": 39.2,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 48
+     },
+     "other body skin": {
+      "pairs": 69,
+      "medianMmBehind": 409.8,
+      "leastMmBehind": 399.5,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 69
+     },
+     "another piece of the figure": {
+      "pairs": 1,
+      "medianMmBehind": 503.2,
+      "leastMmBehind": 503.2,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 1
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 1.68,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "far fist",
+     "mmBehindTheRodEnd": 54.0
+    }
+   },
+   "finger furrows, near fist": {
+    "fistPixelsInTheStill": 14292,
+    "innerPixelsInTheStill": 10907,
+    "rmsMmFromSmoothedSkin": 7.46,
+    "furrows": [
+     {
+      "areaMm2": 940.9,
+      "lengthMm": 78.3,
+      "widthMm": 12.6,
+      "deepestMm": 40.0,
+      "widthPxStill": 11.2,
+      "lengthPxStill": 69.9
+     },
+     {
+      "areaMm2": 819.1,
+      "lengthMm": 63.5,
+      "widthMm": 38.2,
+      "deepestMm": 35.9,
+      "widthPxStill": 34.0,
+      "lengthPxStill": 56.7
+     },
+     {
+      "areaMm2": 313.9,
+      "lengthMm": 21.8,
+      "widthMm": 14.2,
+      "deepestMm": 47.9,
+      "widthPxStill": 12.7,
+      "lengthPxStill": 19.4
+     },
+     {
+      "areaMm2": 79.5,
+      "lengthMm": 31.8,
+      "widthMm": 3.3,
+      "deepestMm": 2.4,
+      "widthPxStill": 3.0,
+      "lengthPxStill": 28.3
+     },
+     {
+      "areaMm2": 56.1,
+      "lengthMm": 11.9,
+      "widthMm": 6.0,
+      "deepestMm": 46.3,
+      "widthPxStill": 5.4,
+      "lengthPxStill": 10.6
+     },
+     {
+      "areaMm2": 37.9,
+      "lengthMm": 9.5,
+      "widthMm": 4.2,
+      "deepestMm": 0.8,
+      "widthPxStill": 3.7,
+      "lengthPxStill": 8.5
+     },
+     {
+      "areaMm2": 36.1,
+      "lengthMm": 11.2,
+      "widthMm": 5.0,
+      "deepestMm": 3.4,
+      "widthPxStill": 4.5,
+      "lengthPxStill": 10.0
+     },
+     {
+      "areaMm2": 29.3,
+      "lengthMm": 7.7,
+      "widthMm": 4.7,
+      "deepestMm": 1.0,
+      "widthPxStill": 4.2,
+      "lengthPxStill": 6.9
+     },
+     {
+      "areaMm2": 19.6,
+      "lengthMm": 9.3,
+      "widthMm": 2.1,
+      "deepestMm": 5.0,
+      "widthPxStill": 1.9,
+      "lengthPxStill": 8.3
+     },
+     {
+      "areaMm2": 13.3,
+      "lengthMm": 9.7,
+      "widthMm": 2.7,
+      "deepestMm": 2.1,
+      "widthPxStill": 2.4,
+      "lengthPxStill": 8.7
+     }
+    ],
+    "furrowsCounted": 10,
+    "furrowsAtLeast2PxWideAnd1MmDeep": 8
+   },
+   "finger furrows, far fist": {
+    "fistPixelsInTheStill": 17547,
+    "innerPixelsInTheStill": 14018,
+    "rmsMmFromSmoothedSkin": 7.62,
+    "furrows": [
+     {
+      "areaMm2": 1283.2,
+      "lengthMm": 79.4,
+      "widthMm": 47.4,
+      "deepestMm": 31.8,
+      "widthPxStill": 42.3,
+      "lengthPxStill": 70.8
+     },
+     {
+      "areaMm2": 1153.4,
+      "lengthMm": 85.1,
+      "widthMm": 16.5,
+      "deepestMm": 39.1,
+      "widthPxStill": 14.7,
+      "lengthPxStill": 75.9
+     },
+     {
+      "areaMm2": 581.7,
+      "lengthMm": 36.8,
+      "widthMm": 24.2,
+      "deepestMm": 24.6,
+      "widthPxStill": 21.6,
+      "lengthPxStill": 32.8
+     },
+     {
+      "areaMm2": 455.0,
+      "lengthMm": 41.4,
+      "widthMm": 15.3,
+      "deepestMm": 33.6,
+      "widthPxStill": 13.6,
+      "lengthPxStill": 37.0
+     },
+     {
+      "areaMm2": 334.6,
+      "lengthMm": 24.7,
+      "widthMm": 14.0,
+      "deepestMm": 50.3,
+      "widthPxStill": 12.5,
+      "lengthPxStill": 22.0
+     },
+     {
+      "areaMm2": 83.8,
+      "lengthMm": 11.3,
+      "widthMm": 9.0,
+      "deepestMm": 46.1,
+      "widthPxStill": 8.0,
+      "lengthPxStill": 10.1
+     },
+     {
+      "areaMm2": 47.0,
+      "lengthMm": 17.5,
+      "widthMm": 2.7,
+      "deepestMm": 1.6,
+      "widthPxStill": 2.4,
+      "lengthPxStill": 15.6
+     },
+     {
+      "areaMm2": 43.9,
+      "lengthMm": 14.1,
+      "widthMm": 3.3,
+      "deepestMm": 47.1,
+      "widthPxStill": 2.9,
+      "lengthPxStill": 12.5
+     },
+     {
+      "areaMm2": 42.6,
+      "lengthMm": 9.5,
+      "widthMm": 4.6,
+      "deepestMm": 0.8,
+      "widthPxStill": 4.1,
+      "lengthPxStill": 8.5
+     },
+     {
+      "areaMm2": 34.3,
+      "lengthMm": 16.8,
+      "widthMm": 2.2,
+      "deepestMm": 2.5,
+      "widthPxStill": 1.9,
+      "lengthPxStill": 15.0
+     },
+     {
+      "areaMm2": 19.5,
+      "lengthMm": 6.9,
+      "widthMm": 3.1,
+      "deepestMm": 6.4,
+      "widthPxStill": 2.7,
+      "lengthPxStill": 6.1
+     },
+     {
+      "areaMm2": 15.1,
+      "lengthMm": 6.0,
+      "widthMm": 3.1,
+      "deepestMm": 2.4,
+      "widthPxStill": 2.8,
+      "lengthPxStill": 5.3
+     }
+    ],
+    "furrowsCounted": 12,
+    "furrowsAtLeast2PxWideAnd1MmDeep": 10
+   }
+  },
+  "centre of the aisle, level with him": {
+   "eye": [
+    0.0,
+    -1.85,
+    -75.4
+   ],
+   "distanceM": 3.592,
+   "still 2720 px wide, near rod": {
+    "pxPerMm": 0.541,
+    "rodPixelsAlongTheFistIfAlone": 572,
+    "rodPixelsAlongTheFistSeen": 572,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "near fist": {
+      "pixels": 231,
+      "medianMmBehind": 82.0,
+      "leastMmBehind": 38.2
+     },
+     "other body skin": {
+      "pixels": 296,
+      "medianMmBehind": 275.7,
+      "leastMmBehind": 253.5
+     },
+     "another piece of the figure": {
+      "pixels": 45,
+      "medianMmBehind": 107.2,
+      "leastMmBehind": 99.5
+     }
+    },
+    "outlinePixelPairs": 159,
+    "alongTheOutline": {
+     "near fist": {
+      "pairs": 66,
+      "medianMmBehind": 70.4,
+      "leastMmBehind": 36.9,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 66
+     },
+     "other body skin": {
+      "pairs": 79,
+      "medianMmBehind": 269.9,
+      "leastMmBehind": 250.6,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 79
+     },
+     "another piece of the figure": {
+      "pairs": 14,
+      "medianMmBehind": 101.7,
+      "leastMmBehind": 99.0,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 14
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 1.23,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "near fist",
+     "mmBehindTheRodEnd": 43.4
+    }
+   },
+   "still 2720 px wide, far rod": {
+    "pxPerMm": 0.541,
+    "rodPixelsAlongTheFistIfAlone": 607,
+    "rodPixelsAlongTheFistSeen": 607,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "far fist": {
+      "pixels": 279,
+      "medianMmBehind": 73.2,
+      "leastMmBehind": 37.2
+     },
+     "other body skin": {
+      "pixels": 328,
+      "medianMmBehind": 347.3,
+      "leastMmBehind": 310.4
+     }
+    },
+    "outlinePixelPairs": 175,
+    "alongTheOutline": {
+     "far fist": {
+      "pairs": 90,
+      "medianMmBehind": 65.2,
+      "leastMmBehind": 36.3,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 90
+     },
+     "other body skin": {
+      "pairs": 85,
+      "medianMmBehind": 342.8,
+      "leastMmBehind": 308.2,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 85
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 1.1,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "far fist",
+     "mmBehindTheRodEnd": 47.0
+    }
+   },
+   "preview 1280 px wide, near rod": {
+    "pxPerMm": 0.254,
+    "rodPixelsAlongTheFistIfAlone": 126,
+    "rodPixelsAlongTheFistSeen": 126,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "near fist": {
+      "pixels": 51,
+      "medianMmBehind": 81.5,
+      "leastMmBehind": 36.4
+     },
+     "other body skin": {
+      "pixels": 65,
+      "medianMmBehind": 275.8,
+      "leastMmBehind": 254.0
+     },
+     "another piece of the figure": {
+      "pixels": 10,
+      "medianMmBehind": 106.3,
+      "leastMmBehind": 101.5
+     }
+    },
+    "outlinePixelPairs": 74,
+    "alongTheOutline": {
+     "near fist": {
+      "pairs": 32,
+      "medianMmBehind": 73.6,
+      "leastMmBehind": 34.0,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 32
+     },
+     "other body skin": {
+      "pairs": 37,
+      "medianMmBehind": 273.1,
+      "leastMmBehind": 249.4,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 37
+     },
+     "another piece of the figure": {
+      "pairs": 5,
+      "medianMmBehind": 105.1,
+      "leastMmBehind": 100.3,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 5
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 0.58,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "near fist",
+     "mmBehindTheRodEnd": 42.9
+    }
+   },
+   "preview 1280 px wide, far rod": {
+    "pxPerMm": 0.254,
+    "rodPixelsAlongTheFistIfAlone": 135,
+    "rodPixelsAlongTheFistSeen": 135,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "far fist": {
+      "pixels": 61,
+      "medianMmBehind": 73.3,
+      "leastMmBehind": 39.5
+     },
+     "other body skin": {
+      "pixels": 74,
+      "medianMmBehind": 347.6,
+      "leastMmBehind": 312.2
+     }
+    },
+    "outlinePixelPairs": 83,
+    "alongTheOutline": {
+     "far fist": {
+      "pairs": 42,
+      "medianMmBehind": 65.3,
+      "leastMmBehind": 37.7,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 42
+     },
+     "other body skin": {
+      "pairs": 41,
+      "medianMmBehind": 345.3,
+      "leastMmBehind": 307.5,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 41
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 0.52,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "far fist",
+     "mmBehindTheRodEnd": 47.7
+    }
+   }
+  },
+  "on the walker's path, 2 m before him": {
+   "eye": [
+    -0.482,
+    -1.85,
+    -73.4
+   ],
+   "distanceM": 3.716,
+   "still 2720 px wide, near rod": {
+    "pxPerMm": 0.523,
+    "rodPixelsAlongTheFistIfAlone": 634,
+    "rodPixelsAlongTheFistSeen": 634,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "near fist": {
+      "pixels": 348,
+      "medianMmBehind": 56.7,
+      "leastMmBehind": 35.4
+     },
+     "other body skin": {
+      "pixels": 249,
+      "medianMmBehind": 321.7,
+      "leastMmBehind": 302.6
+     },
+     "another piece of the figure": {
+      "pixels": 37,
+      "medianMmBehind": 111.4,
+      "leastMmBehind": 98.2
+     }
+    },
+    "outlinePixelPairs": 176,
+    "alongTheOutline": {
+     "near fist": {
+      "pairs": 90,
+      "medianMmBehind": 54.0,
+      "leastMmBehind": 34.9,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 90
+     },
+     "other body skin": {
+      "pairs": 71,
+      "medianMmBehind": 320.2,
+      "leastMmBehind": 300.0,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 71
+     },
+     "another piece of the figure": {
+      "pairs": 15,
+      "medianMmBehind": 100.0,
+      "leastMmBehind": 95.8,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 15
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 0.8,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "near fist",
+     "mmBehindTheRodEnd": 53.9
+    }
+   },
+   "still 2720 px wide, far rod": {
+    "pxPerMm": 0.523,
+    "rodPixelsAlongTheFistIfAlone": 452,
+    "rodPixelsAlongTheFistSeen": 452,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "nothing": {
+      "pixels": 201,
+      "medianMmBehind": null,
+      "leastMmBehind": null
+     },
+     "far fist": {
+      "pixels": 127,
+      "medianMmBehind": 126.5,
+      "leastMmBehind": 57.9
+     },
+     "other body skin": {
+      "pixels": 124,
+      "medianMmBehind": 436.2,
+      "leastMmBehind": 407.1
+     }
+    },
+    "outlinePixelPairs": 122,
+    "alongTheOutline": {
+     "nothing": {
+      "pairs": 48,
+      "medianMmBehind": null,
+      "leastMmBehind": null,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 48
+     },
+     "far fist": {
+      "pairs": 41,
+      "medianMmBehind": 109.3,
+      "leastMmBehind": 54.7,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 41
+     },
+     "other body skin": {
+      "pairs": 33,
+      "medianMmBehind": 428.7,
+      "leastMmBehind": 405.9,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 33
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 1.78,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "far fist",
+     "mmBehindTheRodEnd": 126.9
+    }
+   },
+   "preview 1280 px wide, near rod": {
+    "pxPerMm": 0.246,
+    "rodPixelsAlongTheFistIfAlone": 140,
+    "rodPixelsAlongTheFistSeen": 140,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "near fist": {
+      "pixels": 77,
+      "medianMmBehind": 56.7,
+      "leastMmBehind": 36.5
+     },
+     "other body skin": {
+      "pixels": 55,
+      "medianMmBehind": 322.0,
+      "leastMmBehind": 305.5
+     },
+     "another piece of the figure": {
+      "pixels": 8,
+      "medianMmBehind": 111.9,
+      "leastMmBehind": 99.7
+     }
+    },
+    "outlinePixelPairs": 82,
+    "alongTheOutline": {
+     "near fist": {
+      "pairs": 39,
+      "medianMmBehind": 57.1,
+      "leastMmBehind": 36.4,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 39
+     },
+     "other body skin": {
+      "pairs": 35,
+      "medianMmBehind": 322.3,
+      "leastMmBehind": 297.8,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 35
+     },
+     "another piece of the figure": {
+      "pairs": 8,
+      "medianMmBehind": 104.3,
+      "leastMmBehind": 97.2,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 8
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 0.38,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "near fist",
+     "mmBehindTheRodEnd": 47.2
+    }
+   },
+   "preview 1280 px wide, far rod": {
+    "pxPerMm": 0.246,
+    "rodPixelsAlongTheFistIfAlone": 99,
+    "rodPixelsAlongTheFistSeen": 99,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "nothing": {
+      "pixels": 45,
+      "medianMmBehind": null,
+      "leastMmBehind": null
+     },
+     "far fist": {
+      "pixels": 28,
+      "medianMmBehind": 127.0,
+      "leastMmBehind": 67.0
+     },
+     "other body skin": {
+      "pixels": 26,
+      "medianMmBehind": 438.2,
+      "leastMmBehind": 419.5
+     }
+    },
+    "outlinePixelPairs": 57,
+    "alongTheOutline": {
+     "nothing": {
+      "pairs": 23,
+      "medianMmBehind": null,
+      "leastMmBehind": null,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 23
+     },
+     "far fist": {
+      "pairs": 20,
+      "medianMmBehind": 113.5,
+      "leastMmBehind": 55.5,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 20
+     },
+     "other body skin": {
+      "pairs": 14,
+      "medianMmBehind": 433.4,
+      "leastMmBehind": 416.8,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 14
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 0.84,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "far fist",
+     "mmBehindTheRodEnd": 126.6
+    }
+   }
+  },
+  "at the torch stop of left pillar 2": {
+   "eye": [
+    -2.6,
+    -1.85,
+    -77.35
+   ],
+   "distanceM": 2.412,
+   "still 2720 px wide, near rod": {
+    "pxPerMm": 0.805,
+    "rodPixelsAlongTheFistIfAlone": 645,
+    "rodPixelsAlongTheFistSeen": 389,
+    "coveredByAFingerPercent": 39.7,
+    "straightBehindTheRod": {
+     "nothing": {
+      "pixels": 389,
+      "medianMmBehind": null,
+      "leastMmBehind": null
+     }
+    },
+    "outlinePixelPairs": 105,
+    "alongTheOutline": {
+     "nothing": {
+      "pairs": 61,
+      "medianMmBehind": null,
+      "leastMmBehind": null,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 61
+     },
+     "far fist": {
+      "pairs": 44,
+      "medianMmBehind": -110.9,
+      "leastMmBehind": -147.0,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 0
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": null,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "nothing",
+     "mmBehindTheRodEnd": null
+    }
+   },
+   "still 2720 px wide, far rod": {
+    "pxPerMm": 0.805,
+    "rodPixelsAlongTheFistIfAlone": 1609,
+    "rodPixelsAlongTheFistSeen": 1609,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "nothing": {
+      "pixels": 765,
+      "medianMmBehind": null,
+      "leastMmBehind": null
+     },
+     "far fist": {
+      "pixels": 29,
+      "medianMmBehind": 65.9,
+      "leastMmBehind": 59.1
+     },
+     "another piece of the figure": {
+      "pixels": 815,
+      "medianMmBehind": 181.7,
+      "leastMmBehind": 115.6
+     }
+    },
+    "outlinePixelPairs": 221,
+    "alongTheOutline": {
+     "nothing": {
+      "pairs": 77,
+      "medianMmBehind": null,
+      "leastMmBehind": null,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 77
+     },
+     "far fist": {
+      "pairs": 20,
+      "medianMmBehind": 60.5,
+      "leastMmBehind": 57.5,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 20
+     },
+     "another piece of the figure": {
+      "pairs": 124,
+      "medianMmBehind": 180.8,
+      "leastMmBehind": 112.7,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 124
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 2.2,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "nothing",
+     "mmBehindTheRodEnd": null
+    }
+   },
+   "preview 1280 px wide, near rod": {
+    "pxPerMm": 0.379,
+    "rodPixelsAlongTheFistIfAlone": 145,
+    "rodPixelsAlongTheFistSeen": 89,
+    "coveredByAFingerPercent": 38.6,
+    "straightBehindTheRod": {
+     "nothing": {
+      "pixels": 89,
+      "medianMmBehind": null,
+      "leastMmBehind": null
+     }
+    },
+    "outlinePixelPairs": 50,
+    "alongTheOutline": {
+     "nothing": {
+      "pairs": 28,
+      "medianMmBehind": null,
+      "leastMmBehind": null,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 28
+     },
+     "far fist": {
+      "pairs": 22,
+      "medianMmBehind": -114.9,
+      "leastMmBehind": -151.3,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 0
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": null,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "nothing",
+     "mmBehindTheRodEnd": null
+    }
+   },
+   "preview 1280 px wide, far rod": {
+    "pxPerMm": 0.379,
+    "rodPixelsAlongTheFistIfAlone": 355,
+    "rodPixelsAlongTheFistSeen": 355,
+    "coveredByAFingerPercent": 0.0,
+    "straightBehindTheRod": {
+     "nothing": {
+      "pixels": 168,
+      "medianMmBehind": null,
+      "leastMmBehind": null
+     },
+     "far fist": {
+      "pixels": 6,
+      "medianMmBehind": 64.9,
+      "leastMmBehind": 60.4
+     },
+     "another piece of the figure": {
+      "pixels": 181,
+      "medianMmBehind": 182.1,
+      "leastMmBehind": 119.2
+     }
+    },
+    "outlinePixelPairs": 103,
+    "alongTheOutline": {
+     "nothing": {
+      "pairs": 38,
+      "medianMmBehind": null,
+      "leastMmBehind": null,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 38
+     },
+     "far fist": {
+      "pairs": 11,
+      "medianMmBehind": 60.2,
+      "leastMmBehind": 54.2,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 11
+     },
+     "another piece of the figure": {
+      "pairs": 54,
+      "medianMmBehind": 187.4,
+      "leastMmBehind": 113.1,
+      "pairsWithin5mm": 0,
+      "pairsMoreThan15mmBehind": 54
+     }
+    },
+    "slideOfFistAgainstRodFor100mmHeadSwayPx": 1.02,
+    "sightLineThroughTheRodsLowerEnd": {
+     "meetsNext": "nothing",
+     "mmBehindTheRodEnd": null
+    }
+   }
+  }
+ }
+}
