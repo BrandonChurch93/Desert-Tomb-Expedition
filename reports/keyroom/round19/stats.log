@@ -1,0 +1,17 @@
+rough 31555 35 keyroom_floor_flags:1770 keyroom_wall_blocks:6508 keyroom_recess_shelf:1704 keyroom_pedestal_stone:2128 keyroom_spiked_slab:1660 keyroom_bronze_spikes:4704 keyroom_gear_large:980 keyroom_chains_iron:2332 keyroom_cobwebs:2288 keyroom_light_shafts:2280 blocks 125
+preview 31999 35 keyroom_floor_flags:1770 keyroom_wall_blocks:6508 keyroom_recess_shelf:1704 keyroom_pedestal_stone:2128 keyroom_spiked_slab:1660 keyroom_bronze_spikes:4704 keyroom_gear_large:1060 keyroom_chains_iron:2592 keyroom_cobwebs:2288 keyroom_light_shafts:2280 blocks 125
+film 32483 35 keyroom_floor_flags:1770 keyroom_wall_blocks:6508 keyroom_recess_shelf:1704 keyroom_pedestal_stone:2128 keyroom_spiked_slab:1660 keyroom_bronze_spikes:4704 keyroom_gear_large:1140 keyroom_gear_small:864 keyroom_chains_iron:2852 keyroom_cobwebs:2288 keyroom_light_shafts:2280 blocks 125
+keyroom_bronze_key -0.930,-2.461,-68.029 | -0.325,-2.204,-67.922
+keyroom_key_rays -0.233,-0.001,-0.112 | -0.009,0.035,0.112
+keyroom_pedestal_stone -1.000,-3.500,-68.700 | 0.070,-2.500,-67.600
+keyroom_spiked_slab -2.100,-0.500,-69.250 | 0.900,0.630,-66.750
+keyroom_bronze_spikes -1.508,-1.196,-68.395 | 0.801,-0.500,-67.265
+keyroom_gear_large -3.146,-2.650,-69.704 | -2.554,-1.350,-68.416
+keyroom_gear_small -2.945,-2.699,-69.149 | -2.535,-1.841,-68.291
+film 32483 35
+ticks 1105 first [ 15607, 0, -65.51999999999987 ] last [ 22137, 0, -65.52999999999982 ]
+ticks in the room 1105
+layout 0.8 x 0.8       x -1.00..-0.20 z -68.40..-67.60: smallest clearance of the walker middle -0.073 m at tick 15902 (-0.914, -67.673); on the escape along x 0: 0.200
+drawn 1.07 x 1.10      x -1.00..0.07 z -68.70..-67.60: smallest clearance of the walker middle -0.073 m at tick 15902 (-0.914, -67.673); on the escape along x 0: -0.070
+round 9 1.28 x 1.28    x -1.24..0.04 z -68.64..-67.36: smallest clearance of the walker middle -0.313 m at tick 15902 (-0.914, -67.673); on the escape along x 0: -0.040
+film 32483 35

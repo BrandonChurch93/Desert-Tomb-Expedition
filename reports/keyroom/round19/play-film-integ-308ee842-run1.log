@@ -1,0 +1,40 @@
+start 23:31:36 head 308ee842 branch agent/keyroom-integ-r19
+GATE typecheck exit 0
+
+> desert-tomb-expedition@0.0.0 build
+> node tools/build.mjs
+
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+built dist/ in 22.2 s (code b83da510ab43)
+GATE build exit 0 23:32:07
+free disk: 1.4 GB; work.freeDiskGb asks 10 GB -- SHORT
+start tick 0 area 1 code b83da510ab4391e37b2aa611cbde5cd8dae45651541e0ea9425be70e8ca2782e
+POSE rest tick 15631 area 5 walker 0.000, -3.500, -66.000 keyTaken false trap false jammed false lockedOpen false doorProgress 0.0000 ceilingDrop 0.0000 torches true,true
+key taken at tick 15693
+POSE half tick 15723 area 6 walker -0.500, -3.500, -67.200 keyTaken true trap true jammed false lockedOpen false doorProgress 0.5167 ceilingDrop 0.0194 torches true,true
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r19g_half_fit.png 2720x1530 film samples 16 300.9 s sha256 08b0fa64a70ca8ef96b1220a6d3c5ea8b340c945482420fad098e4ee2efc09c1
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r19g_half_test.png 2720x1530 film samples 16 276.3 s sha256 3c5ec6704ed69d7a296c46d11419d241d7ec2867a440f5cd6255df80ad0c0cf5
+POSE shut tick 15752 area 6 walker -0.500, -3.500, -67.200 keyTaken true trap true jammed false lockedOpen false doorProgress 1.0000 ceilingDrop 0.0375 torches true,true
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at Object.call (/home/user/workspace/dte/tools/lib/session.mjs:45:32)
+    at shot (/home/user/workspace/dte/out/work/keyroom_r19/play.mjs:31:44)
+    at async file:///home/user/workspace/dte/out/work/keyroom_r19/play.mjs:53:3 {
+  log: []
+}
+
+Node.js v20.20.2

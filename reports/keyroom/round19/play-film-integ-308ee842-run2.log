@@ -1,0 +1,20 @@
+start 23:42:15 head 308ee842 branch agent/keyroom-integ-r19
+free disk: 1.3 GB; work.freeDiskGb asks 10 GB -- SHORT
+start tick 0 area 1 code b83da510ab4391e37b2aa611cbde5cd8dae45651541e0ea9425be70e8ca2782e
+POSE rest tick 15631 area 5 walker 0.000, -3.500, -66.000 keyTaken false trap false jammed false lockedOpen false doorProgress 0.0000 ceilingDrop 0.0000 torches true,true
+key taken at tick 15693
+POSE half tick 15723 area 6 walker -0.500, -3.500, -67.200 keyTaken true trap true jammed false lockedOpen false doorProgress 0.5167 ceilingDrop 0.0194 torches true,true
+POSE shut tick 15752 area 6 walker -0.500, -3.500, -67.200 keyTaken true trap true jammed false lockedOpen false doorProgress 1.0000 ceilingDrop 0.0375 torches true,true
+jam at tick 15973, 280 ticks after the key
+POSE jam0 tick 15973 area 6 walker -1.900, -3.500, -68.800 keyTaken true trap false jammed true lockedOpen true doorProgress 0.9944 ceilingDrop 0.1750 torches true,true
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r19g_jam0_fit.png 2720x1530 film samples 16 301.8 s sha256 0faea8a07c3567b82c507682329bd673b176528677db45b18f18543d17850cee
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r19g_jam0_test.png 2720x1530 film samples 16 276.5 s sha256 6064b313429c2198fd68cdbb51be3a16a724668ccb254cdafff2e5d34dab7b7b
+POSE reopen tick 16060 area 6 walker -1.900, -3.500, -68.800 keyTaken true trap false jammed true lockedOpen true doorProgress 0.5111 ceilingDrop 0.1750 torches true,true
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r19g_reopen_fit.png 2720x1530 film samples 16 264.0 s sha256 5e29b5c078185c34af327adebe4d1f2195445c749a06956d2eb2cbaebb8f042f
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r19g_reopen_test.png 2720x1530 film samples 16 279.7 s sha256 7725b13f16697e773a47e81891fcca994e72f054205c58f1b0fad49ce6e056cc
+POSE flip tick 16090 area 6 walker -1.900, -3.500, -68.800 keyTaken true trap false jammed true lockedOpen true doorProgress 0.3444 ceilingDrop 0.1750 torches true,true
+POSE open tick 16153 area 6 walker -1.900, -3.500, -68.800 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+events tail: [{"tick":7919,"type":"state","detail":"pillars_lit (area 4: pillars)"},{"tick":9460,"type":"state","detail":"treasury_chest_opened (area 4a: treasury)"},{"tick":10247,"type":"state","detail":"treasury_wall_cleared (area 4a: treasury)"},{"tick":13285,"type":"state","detail":"pillars_mirrors_aligned (area 4: pillars)"},{"tick":13711,"type":"state","detail":"bridge_lit (area 5: bridge)"},{"tick":15692,"type":"state","detail":"keyroom_trap_active (area 6: keyroom)"}]
+PLAY exit 0 00:01:13
+VITEST exit 0 00:01:42
+done

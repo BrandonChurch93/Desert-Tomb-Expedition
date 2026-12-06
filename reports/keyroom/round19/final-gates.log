@@ -1,0 +1,16 @@
+1:start 00:01:57 head f690b835
+2:GATE typecheck exit 0
+20:GATE build exit 0 00:02:26
+25:dist-check: read 378 files of dist/ (97 text, 281 binary, 395081787 bytes)
+40:dist-check: PASS
+41:GATE dist-check exit 0
+44:GATE npm test exit 0 00:07:21
+45:end 00:07:21
+ ✓ tools/still-fresh.test.mjs (1 test) 273736ms
+   ✓ Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel  273732ms
+
+ Test Files  77 passed (77)
+      Tests  555 passed (555)
+   Start at  07:02:46
+   Duration  275.00s (transform 3.59s, setup 0ms, collect 21.20s, tests 475.40s, environment 14ms, prepare 6.92s)
+
