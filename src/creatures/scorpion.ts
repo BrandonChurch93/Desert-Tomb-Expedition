@@ -298,6 +298,7 @@ export class ScorpionRig {
   private yawRad: number = Math.PI * 0.5; // Lying along end wall in dark end bay
   private targetX: number = SCORPION_REST_FLOOR_POS[0];
   private targetZ: number = SCORPION_REST_FLOOR_POS[2];
+  private emergeBayCleared = false;
   private velX = 0;
   private velZ = 0;
 
@@ -592,6 +593,7 @@ export class ScorpionRig {
     this.yawRad = Math.PI * 0.5;
     this.targetX = this.posX;
     this.targetZ = this.posZ;
+    this.emergeBayCleared = false;
     this.velX = 0;
     this.velZ = 0;
 
@@ -629,6 +631,8 @@ export class ScorpionRig {
     if (cmd.action === 'emerge') {
       this.targetX = cmd.targetXZ ? cmd.targetXZ[0] : SCORPION_FIGHT_FLOOR_POS[0];
       this.targetZ = cmd.targetXZ ? cmd.targetXZ[1] : SCORPION_FIGHT_FLOOR_POS[2];
+      // Clear the dark left end bay into the open aisle center before advancing +Z past Plinth left 8.
+      this.emergeBayCleared = this.posX >= -0.35;
     } else if (cmd.action === 'walk') {
       this.targetX = cmd.targetXZ ? cmd.targetXZ[0] : SCORPION_FIGHT_FLOOR_POS[0];
       this.targetZ = cmd.targetXZ ? cmd.targetXZ[1] : SCORPION_FIGHT_FLOOR_POS[2];
@@ -716,18 +720,31 @@ export class ScorpionRig {
     }
 
     if (maxSpeed > 0) {
-      const dx = this.targetX - this.posX;
-      const dz = this.targetZ - this.posZ;
+      let navX = this.targetX;
+      let navZ = this.targetZ;
+      if (this.action === 'emerge' && !this.emergeBayCleared) {
+        // Two-segment end-bay clearance: step +X out along the end bay before turning +Z into the aisle.
+        const wpX = 0.0;
+        const wpZ = -102.5;
+        if (this.posX >= -0.35 || Math.hypot(wpX - this.posX, wpZ - this.posZ) < 0.45) {
+          this.emergeBayCleared = true;
+        } else {
+          navX = wpX;
+          navZ = wpZ;
+        }
+      }
+      const dx = navX - this.posX;
+      const dz = navZ - this.posZ;
       const dist = Math.hypot(dx, dz);
 
       if (dist > 0.02) {
         const desiredYaw = reverseWalk ? 0 : Math.atan2(dx, dz);
         const yawDiff = wrapAngle(desiredYaw - this.yawRad);
-        const maxTurnRate = 1.25; // rad/s
+        const maxTurnRate = 1.65; // rad/s
         const turnStep = clamp(yawDiff, -maxTurnRate * dt, maxTurnRate * dt);
         this.yawRad = wrapAngle(this.yawRad + turnStep);
 
-        const alignFactor = reverseWalk ? 1.0 : clamp(1 - Math.abs(yawDiff) / 1.4, 0.25, 1.0);
+        const alignFactor = reverseWalk ? 1.0 : clamp(1 - Math.abs(yawDiff) / 1.4, 0.35, 1.0);
         const desiredSpeed = Math.min(maxSpeed * alignFactor, dist / Math.max(dt, 0.18));
         const desiredVx = (dx / dist) * desiredSpeed;
         const desiredVz = (dz / dist) * desiredSpeed;
@@ -817,14 +834,17 @@ export class ScorpionRig {
         break;
 
       case 'emerge':
-      case 'walk':
+      case 'walk': {
+        const openAisle =
+          clamp((this.posX - -0.9) / 0.9, 0, 1) * clamp((this.posZ - -102.0) / 1.4, 0, 1);
         targetHeight = strideDip + breathe * 0.65;
         targetPitch = 0.025 * moveBlend + foreImbalance * 0.025;
         targetRoll = microRoll * 0.5 + latImbalance * 0.055;
         targetTailCurl = 0.86 + Math.sin(t * 3.75 - 0.6) * 0.05 * moveBlend;
-        targetClawSpread = 0.68;
-        targetClawLift = 0.22;
+        targetClawSpread = 0.22 + 0.46 * openAisle;
+        targetClawLift = 0.10 + 0.12 * openAisle;
         break;
+      }
 
       case 'hiss':
         // Predatory threat stance: claws angled forward & slightly inward, raised high;
@@ -1005,8 +1025,15 @@ export class ScorpionRig {
   ): THREE.Vector3 {
     const cosY = Math.cos(this.yawRad);
     const sinY = Math.sin(this.yawRad);
-    const lx = leg.restFootOffsetLocal.x;
-    const lz = leg.restFootOffsetLocal.z;
+    // In the dark end bay (rest & initial bay exit), fold legs naturally along the body axis so knees
+    // clear the end wall and pillar left 9; open smoothly to full fight stance once clear into the aisle.
+    const xClear = clamp((this.posX - -0.9) / 0.9, 0, 1);
+    const zClear = clamp((this.posZ - -102.0) / 1.4, 0, 1);
+    const bayTuck = this.action === 'rest' ? 1.0 : 1.0 - xClear * zClear;
+    const tuckXMag = [0.78, 0.82, 0.82, 0.76][leg.index];
+    const tuckZ = [1.88, 1.38, -1.24, -1.58][leg.index];
+    const lx = leg.restFootOffsetLocal.x * (1 - bayTuck) + leg.sideSign * tuckXMag * bayTuck;
+    const lz = leg.restFootOffsetLocal.z * (1 - bayTuck) + tuckZ * bayTuck;
     const wx = this.posX + lx * cosY + lz * sinY + leadX;
     const wz = this.posZ - lx * sinY + lz * cosY + leadZ;
     out.set(wx, this.sampleGroundY(wx, wz), wz);
