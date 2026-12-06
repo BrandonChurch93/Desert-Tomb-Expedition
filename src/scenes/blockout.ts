@@ -1363,6 +1363,12 @@ export class BlockoutScene {
         c.active = m.tombDoorOpenProgress < 0.85;
       } else if (c.areaId === '4' && /^Far door leaf/i.test(c.name)) {
         c.active = m.pillarsFarDoorOpenProgress < 0.85;
+      } else if (c.areaId === '5' && /^Bronze blade (\d+)/i.test(c.name)) {
+        const idx = Number(c.name.match(/^Bronze blade (\d+)/i)![1]) - 1;
+        if (idx >= 0 && idx < 4) {
+          c.active = !m.bladeFallen[idx];
+          c.centre[0] = Math.sin(m.bladeAnglesRad[idx]) * 7.45;
+        }
       } else if (
         c.areaId === '6' &&
         (/^Entry door slab/i.test(c.name) || /^Far door slab/i.test(c.name))

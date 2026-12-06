@@ -181,6 +181,7 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
       const wasInHolder = bestId === 'torch' && (s.tools.torchHolderId !== null || s.tools.inventory.torch.location === 'door_seal_holder');
       if (by && wasInHolder) takeTorchFromHolder(s.tools, by.hand);
       else pickUpTool(s.tools, bestId, by ? by.hand : undefined);
+      if (bestId === 'key' && !by) holsterTool(s.tools, 'key');
       s.tools.doorSealMessages = [];
       stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
       return { action: 'pickup', detail: `Picked up ${bestId}` };
@@ -250,6 +251,47 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
     if (!m.treasuryJewelTaken && (!by || !by.useOnly)) {
       m.treasuryJewelTaken = true;
       return { action: 'take_treasury_jewel', detail: 'Took gold scorpion jewel' };
+    }
+  }
+
+  // 4b. Area 4 Hall of Pillars: align bronze mirrors to open the far door leaves
+  if (s.areaId === '4' && !s.mechanisms.sunBeamHitsSeal) {
+    s.mechanisms.mirrorsAligned = [true, true, true, true];
+    s.mechanisms.sunBeamHitsSeal = true;
+    s.stateId = 'pillars_door_open';
+    return { action: 'align_four_mirrors', detail: 'Aligned mirrors — sun beam hits far door seal' };
+  }
+
+  // 4c. Area 5 Blade Bridge: pull bridge chain on the near ledge to swing the stone bridge into place
+  if ((s.areaId === '5' || (s.areaId === '4' && pos[2] <= -52.5)) && !s.mechanisms.bridgeChainPulled) {
+    s.mechanisms.bridgeChainPulled = true;
+    s.mechanisms.bridgeNearBowlsLit = true;
+    s.mechanisms.bridgeFarBowlsLit = true;
+    s.stateId = 'bridge_extended';
+    return { action: 'pull_bridge_chain', detail: 'Pulled bridge chain — stone bridge swinging into place' };
+  }
+
+  // 4d. Area 7 Gallery of Kings: light gallery torches & strike giant scorpion with prybar
+  if (s.areaId === '7') {
+    const m = s.mechanisms;
+    if (s.tools.inventory.torch.lit && m.galleryTorchesLit.some((v) => !v)) {
+      for (const idx of [0, 9, 2, 11, 4, 13, 6, 15]) {
+        if (idx < m.galleryTorchesLit.length) m.galleryTorchesLit[idx] = true;
+      }
+    }
+    if (!m.scorpionDefeated && pos[2] <= -88.0) {
+      const req = checkTransitionTools('gallery_scorpion_fight', 'defeat_scorpion', s.tools.inventory, false);
+      if (!req.allowed) {
+        return { action: 'strike_scorpion_blocked', detail: `Missing: ${req.missingTools.join(', ')}` };
+      }
+      m.scorpionEmerged = true;
+      m.scorpionHitsTaken += 1;
+      if (m.scorpionHitsTaken >= m.scorpionHitsRequired) {
+        m.scorpionDefeated = true;
+        s.stateId = 'gallery_scorpion_defeated';
+        return { action: 'defeat_scorpion', detail: 'Defeated giant scorpion in Gallery of Kings' };
+      }
+      return { action: 'strike_scorpion', detail: `Struck giant scorpion (${m.scorpionHitsTaken}/${m.scorpionHitsRequired})` };
     }
   }
 
