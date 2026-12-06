@@ -1,0 +1,38 @@
+Round 33 — Scorpion Head Articulated Chitin Rough Comparison (Not a Pass / Not Merged)
+Code branch: agent/scorpion-r33-chitin @ 20435fe5 (branched from agent/scorpion-r32-candidate @ 9eed4c63)
+Proof branch: agent/scorpion-look-proof-r33 (branched from origin/main @ b80da819)
+Lighting / camera / scale / depth / locomotion / skeleton / floor contacts / GLB: UNCHANGED.
+
+1. Production encounter lighting proved from config/look.json & src/scene/carriedTorchByPlace.ts:
+   - Carried player torch: 16 cd, 11.5 m range, decay 2.0, #ff9838.
+   - Encounter close-up: camera (0, -1.85, -94.5) looking at (0, -2.52, -98.4), vFOV 44 deg;
+     torch swept left (-1.15, -2.02, -95.05) to right (+1.15, -2.02, -95.05).
+   - Walking view: matches R32 walking distance (~7.5 m, claws framing body).
+   - 3/4 oblique view: verifies no single-angle bias.
+
+2. Isolated 4-zone shader treatment (src/creatures/scorpionLoader.ts):
+   - Per-vertex aScorpHeadZones (x=forehead, y=eyes, z=chelicerae, w=oral/collar recesses) +
+     runtime uniform uR33HeadChitin (1.0 = treatment, 0.0 = exact R32 negative control).
+   - Forehead dome: cool deep obsidian-charcoal chitin (0.010..0.022) with satin-gloss roughness
+     (0.19..0.27) and softened normal-map stone noise (42% toward smooth geometric normal).
+   - Eye group (scorpion_eyes): jet-black obsidian beads (0.003..0.005, roughness 0.045,
+     emissiveHex=0, emissiveIntensity=0) catching pinpoint moving specular glints.
+   - Mouthparts (scorpion_chelicera_jaw_L/R): dark mahogany-obsidian chitin (roughness 0.14..0.22)
+     with restrained bronze inner edge.
+   - Joint recesses: oral cavity & lateral collar grooves darkened (0.18x, roughness 0.52..0.66).
+
+3. Negative-control & zero-leak pixel verification (Trial 2 vs uR33HeadChitin=0.0):
+   - fight_torchL: changed pixels strictly within x=[0.221..0.778], y=[0.183..0.974]; 0 px outside.
+     Head mean luma 57.42 -> 47.74, std luma 26.24 -> 34.50 (higher articulated contrast).
+   - fight_torchR: changed pixels strictly within x=[0.221..0.778], y=[0.183..0.974]; 0 px outside.
+     Head mean luma 56.43 -> 46.16, std luma 32.37 -> 39.98.
+   - walk_7p5m: 6.779% changed strictly within x=[0.370..0.629], y=[0.365..0.713]; 0 px on claws/legs/tail/floor/walls.
+   - oblique: 9.900% changed strictly within x=[0.275..0.586], y=[0.261..0.733]; 0 px outside.
+   - Typecheck (tsc --noEmit) & vitest src/creatures/: 11/11 passed. Console errors: 0.
+
+4. Unmarked side-by-side attachments (Left = R32 negative control, Right = R33 Trial 2):
+   - r33_sbs_fight_torchL.png (1920x540 rough, torch left)
+   - r33_sbs_fight_torchR.png (1920x540 rough, torch right)
+   - r33_sbs_walk_7p5m.png (1920x540 rough, walking distance)
+   - r33_sbs_oblique.png (1920x540 rough, 3/4 oblique)
+   - moving_torch_neg_vs_trt.mp4 (1280x360, 4.0s @ 20fps, silent -an, moving torch + hiss/sway)

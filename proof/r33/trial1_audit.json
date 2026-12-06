@@ -1,0 +1,41 @@
+{
+  "trial": "trial1",
+  "setupInfo": {
+    "bodyPosXZ": [
+      0,
+      -98.4
+    ],
+    "hasUniform": true,
+    "emissiveHex": 0,
+    "emissiveIntensity": 0,
+    "torch": {
+      "color": "ff9838",
+      "intensity": 16,
+      "distance": 11.5,
+      "decay": 2
+    }
+  },
+  "pixelAudit": {
+    "torchLeft": {
+      "outerMaxDiff": 48,
+      "outerChangedPct": 4.5005,
+      "headMeanLumaNeg": 57.45,
+      "headMeanLumaTrt": 46.7,
+      "headStdLumaNeg": 26.14,
+      "headStdLumaTrt": 30.93,
+      "headPeakLumaNeg": 214.3,
+      "headPeakLumaTrt": 250.2
+    },
+    "torchRight": {
+      "outerMaxDiff": 85,
+      "outerChangedPct": 4.4971,
+      "headMeanLumaNeg": 56.46,
+      "headMeanLumaTrt": 45.79,
+      "headStdLumaNeg": 32.28,
+      "headStdLumaTrt": 37.69,
+      "headPeakLumaNeg": 213.1,
+      "headPeakLumaTrt": 247.9
+    }
+  },
+  "consoleErrors": []
+}
