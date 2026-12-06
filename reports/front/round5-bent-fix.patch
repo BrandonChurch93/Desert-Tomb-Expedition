@@ -1,0 +1,43 @@
+diff --git a/src/scenes/colliders.ts b/src/scenes/colliders.ts
+index 6c7006ea..a441fb4e 100644
+--- a/src/scenes/colliders.ts
++++ b/src/scenes/colliders.ts
+@@ -231,6 +231,15 @@ export function areaIdAtPosition(x: number, z: number): string {
+   return '8';
+ }
+ 
++/**
++ * Front R5 trial: the two bent canyon cliffs are tested where they are drawn (their turn read the way the drawing
++ * reads it). Every other solid is tested exactly as before.
++ */
++const TURN_AS_DRAWN: ReadonlySet<string> = new Set([
++  'Cliff, left of the bent canyon, out to the face at the mouth',
++  'Cliff, right of the bent canyon, out to the face at the mouth',
++]);
++
+ /**
+  * Resolve horizontal circle vs active wall/obstacle OBB colliders in the walker's vertical band.
+  * Keeps the walker's round body (radius = walk.bodyWidthM / 2) outside solid walls and obstacles.
+@@ -259,8 +268,9 @@ export function resolveHorizontalCollision(
+     // Transform walker XZ into collider local space
+     const dx = rx - c.centre[0];
+     const dz = rz - c.centre[2];
+-    const cos = Math.cos(-c.turnYRad);
+-    const sin = Math.sin(-c.turnYRad);
++    const turn = TURN_AS_DRAWN.has(c.name) ? -c.turnYRad : c.turnYRad;
++    const cos = Math.cos(-turn);
++    const sin = Math.sin(-turn);
+     const lx = dx * cos - dz * sin;
+     const lz = dx * sin + dz * cos;
+ 
+@@ -292,8 +302,8 @@ export function resolveHorizontalCollision(
+         }
+       }
+       // Rotate push vector back to world space
+-      const wCos = Math.cos(c.turnYRad);
+-      const wSin = Math.sin(c.turnYRad);
++      const wCos = Math.cos(turn);
++      const wSin = Math.sin(turn);
+       rx += pushX * wCos - pushZ * wSin;
+       rz += pushX * wSin + pushZ * wCos;
+     }
