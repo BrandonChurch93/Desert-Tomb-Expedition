@@ -322,4 +322,31 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
 
     bridge.dispose();
   });
+
+  it('R5 central sun-boss regression: confirms no central geometry protrudes above the straight top spine bar', () => {
+    const bridge = buildBridgeUnit({ seed: 1, tier: 'film' });
+    const spec = BRIDGE_BLADES[0];
+    const depth = spec.depth * 1.12;
+    const topY = depth * 0.46;
+    // Top spine bar #2 sits at y = topY + 0.045 with height 0.055 -> top plane is topY + 0.0725.
+    const spineTopY = topY + 0.0725;
+
+    for (const blade of bridge.blades) {
+      const pos = blade.bladeMesh.geometry.attributes.position as THREE.BufferAttribute;
+      let maxCenterY = -Infinity;
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        // Central span strictly between the left/right shackle bosses at x = ±0.56
+        if (Math.abs(vx) < 0.42) {
+          const vy = pos.getY(i);
+          if (vy > maxCenterY) maxCenterY = vy;
+        }
+      }
+      // Old full CylinderGeometry reached topY + 0.120 (+4.75 cm above spineTopY).
+      // True semicircular half-disc boss stays cleanly below the spine bar top.
+      expect(maxCenterY).toBeLessThanOrEqual(spineTopY + 1e-4);
+    }
+
+    bridge.dispose();
+  });
 });
