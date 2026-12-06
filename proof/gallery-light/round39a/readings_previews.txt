@@ -34,3 +34,21 @@ D3 = bdbd8bf8 (committed trial: top 0.42 -> 0.26 m, light 0.19/0.105/0.05), at 4
   far pillars air  control   6.22  trial   6.22  diff -0.00
   over heap        control   9.43  trial   9.43  diff -0.00
   px by 8+ (of 1360x765): 3711  brighter 3675  darker 36  L* added (thousands) 32.4  taken 80.2  largest step up 22.6  down -4.1
+pD4 (second shape, first try, uncommitted; rejected: side boxes +5 L*, veil on the flags unseen), 4 s, against the layer-hidden build at the same tick:
+['pD4', 'fixed', 'c048.png'] vs ['fixed', 'c048.png']
+  flags near       control  43.76  trial  43.79  diff +0.03
+  flags by heap    control  63.39  trial  64.65  diff +1.27
+  right low        control  44.73  trial  49.82  diff +5.09
+  left low         control  46.74  trial  51.26  diff +4.52
+  far pillars air  control   8.71  trial   8.71  diff -0.00
+  over heap        control  10.38  trial  10.38  diff +0.00
+  px by 8+ (of 1360x765): 6235  brighter 6182  darker 53  L* added (thousands) 59.6  taken 5.7  largest step up 32.4  down -4.3
+pD5 (second shape as committed in 6d723abb: light lowered to 0.10/0.052/0.022, cover 0.42, thinner at the heap's sides), 4 s, against the layer-hidden build at the same tick:
+['pD5', 'fixed', 'c048.png'] vs ['fixed', 'c048.png']
+  flags near       control  43.76  trial  43.58  diff -0.18
+  flags by heap    control  63.39  trial  62.99  diff -0.40
+  right low        control  44.73  trial  44.98  diff +0.25
+  left low         control  46.74  trial  46.39  diff -0.35
+  far pillars air  control   8.71  trial   8.71  diff -0.00
+  over heap        control  10.38  trial  10.38  diff +0.00
+  px by 8+ (of 1360x765): 9907  brighter 1129  darker 8778  L* added (thousands) 12.1  taken 71.4  largest step up 17.7  down -9.8
