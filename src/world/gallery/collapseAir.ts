@@ -3,9 +3,10 @@
  * contact dust where the escape's falling pieces reach the floor.
  *
  * What it is: soft camera-facing sand sprites, one material, six draw calls.
- * What it is NOT: a light. Nothing here emits. Every sprite takes its colour from the lights that are already
- * in the scene (point, spot, ambient, hemisphere), so the air shows where a fire or the carried light reaches
- * it and stays dark elsewhere. No light is added and the number of lit fires is not touched.
+ * What it is NOT: a light. Nothing here emits. Every sprite takes its colour from the point and spot lights
+ * that are already in the scene (the lit fires and the carried light), so the air shows where a fire reaches
+ * it and stays dark elsewhere. The camp's sky, sun and moon are outdoor lights and are left out: they do not
+ * reach the air of a closed room. No light is added and the number of lit fires is not touched.
  *
  * Where: the five Area 7 entries of the escape's own `ESCAPE_SAND_CURTAINS` (same positions, same widths).
  * When: its strength follows the escape's own sand curtains (their opacity), and is zero when the escape is
@@ -29,18 +30,26 @@ export const COLLAPSE_AIR_DROP = { chunk: 6.1, rubble: 6.15 } as const;
 /** Most falling pieces followed at once in the gallery. */
 export const COLLAPSE_AIR_MAX_PIECES = 40;
 
-export const COLLAPSE_AIR_VEIL_PER_OPENING = 30;
+export const COLLAPSE_AIR_VEIL_PER_OPENING = 36;
 export const COLLAPSE_AIR_BILLOW_PER_OPENING = 12;
 export const COLLAPSE_AIR_CONTACT_PER_PIECE = 5;
 export const COLLAPSE_AIR_TRAIL_PER_PIECE = 2;
 
-/** The escape's curtain opacity is 0.14 + 0.64 * progress; the air is full at progress 1. */
-const CURTAIN_OPACITY_AT_FULL = 0.78;
+/** The escape's curtain opacity is 0.14 + 0.64 * progress; this turns it back into progress 0..1. */
+export function collapseAirProgress(curtainOpacity: number): number {
+  return Math.min(1, Math.max(0, (curtainOpacity - 0.14) / 0.64));
+}
 
-/** Strength of the air from the escape's own state. Zero when the escape is not shown. */
+/**
+ * Strength of the air from the escape's own state. Zero when the escape is not shown or has not begun.
+ * Fine sand hangs in the air long after it has left the stream, so the air comes in early (the walker
+ * crosses the gallery while the escape stands at 8 to 17 percent) and thickens to full at the end.
+ */
 export function collapseAirStrength(escapeShown: boolean, curtainOpacity: number): number {
   if (!escapeShown || !Number.isFinite(curtainOpacity)) return 0;
-  return Math.min(1, Math.max(0, curtainOpacity / CURTAIN_OPACITY_AT_FULL));
+  const p = collapseAirProgress(curtainOpacity);
+  const e = Math.min(1, p / 0.05);
+  return e * e * (3 - 2 * e) * (0.6 + 0.4 * p);
 }
 
 /**
@@ -105,10 +114,10 @@ const VERT = /* glsl */ `
       // Veil: fine sand drifting down and outward from the opening, slower than the stream itself
       float u = fract(aSeed.x + uTimeS * mix(0.10, 0.19, aSeed.y));
       float ang = aSeed.z * 6.2831853 + uTimeS * 0.21 * (aSeed.w - 0.5);
-      float spread = mix(aKind.z, aWidthBottom, u) * 0.5 + 1.35 * pow(u, 0.8) * (0.35 + 0.65 * aSeed.w);
+      float spread = mix(aKind.z, aWidthBottom, u) * 0.5 + 1.9 * pow(u, 0.8) * (0.25 + 0.75 * aSeed.w);
       c = vec3(position.x + cos(ang) * spread, position.y - pow(u, 1.25) * (position.y - uFloorY), position.z + sin(ang) * spread);
-      size = mix(0.38, 1.25, u) * (0.75 + 0.5 * aSeed.y);
-      alpha = 0.17 * smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.82, 1.0, u));
+      size = mix(0.4, 1.55, u) * (0.75 + 0.5 * aSeed.y);
+      alpha = 0.3 * smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.82, 1.0, u));
     } else if (kind < 1.5) {
       // Billow: sand thrown out low where the stream lands
       float v = fract(aSeed.x + uTimeS * mix(0.055, 0.10, aSeed.y));
@@ -116,7 +125,7 @@ const VERT = /* glsl */ `
       float rad = 0.35 + 2.3 * pow(v, 0.6) * (0.5 + 0.5 * aSeed.w);
       c = vec3(position.x + cos(ang) * rad, uFloorY + 0.3 + 0.95 * v * (0.4 + 0.6 * aSeed.y), position.z + sin(ang) * rad);
       size = 0.7 + 1.5 * v;
-      alpha = 0.22 * smoothstep(0.0, 0.08, v) * pow(1.0 - v, 1.4);
+      alpha = 0.34 * smoothstep(0.0, 0.08, v) * pow(1.0 - v, 1.4);
     } else {
       vec4 p = uPieces[int(aKind.y + 0.5)];
       float live = step(0.5, p.w);
@@ -128,14 +137,14 @@ const VERT = /* glsl */ `
         float rad = 0.2 + 1.25 * grow * (0.45 + 0.55 * aSeed.w);
         c = vec3(p.x + cos(ang) * rad, uFloorY + 0.22 + 0.75 * grow * aSeed.y, p.y + sin(ang) * rad);
         size = 0.4 + 1.15 * grow;
-        alpha = live * 0.34 * smoothstep(0.0, 0.012, a) * exp(-a / 0.2);
+        alpha = live * 0.5 * smoothstep(0.0, 0.012, a) * exp(-a / 0.2);
       } else {
         // Trail: dust shed just above the piece while it falls
         float cc = max(p.z - (0.03 + 0.07 * aSeed.x), 0.0);
         float y = uCeilY - p.w * cc * cc;
         c = vec3(p.x + (aSeed.z - 0.5) * 0.3, y + 0.15, p.y + (aSeed.w - 0.5) * 0.3);
         size = 0.32 + 0.5 * aSeed.y;
-        alpha = live * 0.16 * smoothstep(0.04, 0.2, p.z) * (1.0 - smoothstep(0.93, 1.0, p.z));
+        alpha = live * 0.22 * smoothstep(0.04, 0.2, p.z) * (1.0 - smoothstep(0.93, 1.0, p.z));
       }
     }
 
@@ -146,7 +155,7 @@ const VERT = /* glsl */ `
     alpha *= smoothstep(0.7, 2.4, -mvPosition.z);
 
     // Light: only what the scene already holds, taken at the sprite's centre
-    vec3 irradiance = ambientLightColor;
+    vec3 irradiance = vec3(0.0);
     IncidentLight incident;
     #if NUM_POINT_LIGHTS > 0
       for (int i = 0; i < NUM_POINT_LIGHTS; i++) {
@@ -158,11 +167,6 @@ const VERT = /* glsl */ `
       for (int i = 0; i < NUM_SPOT_LIGHTS; i++) {
         getSpotLightInfo(spotLights[i], mvPosition.xyz, incident);
         irradiance += incident.color * uScatter;
-      }
-    #endif
-    #if NUM_HEMI_LIGHTS > 0
-      for (int i = 0; i < NUM_HEMI_LIGHTS; i++) {
-        irradiance += 0.5 * (hemisphereLights[i].skyColor + hemisphereLights[i].groundColor);
       }
     #endif
     vColor = uAlbedo * irradiance * RECIPROCAL_PI;
@@ -299,8 +303,10 @@ export function createCollapseAir(seed: number): CollapseAir {
         uStrength: { value: 0 },
         uFloorY: { value: GALLERY_BOUNDS.floorLevel },
         uCeilY: { value: COLLAPSE_AIR_CEIL_Y },
-        // Share of a light's reach that fine sand throws toward the eye; below a lit wall's own return
-        uScatter: { value: 0.55 },
+        // How strongly fine sand returns the light that reaches it. A gain on existing light, not a light:
+        // where no fire reaches, this multiplies nothing. The gallery's fixed fires carry their full reach
+        // in baked sheets; their live lights (3.2 each) are small stand-ins, hence a gain above 1.
+        uScatter: { value: 2.2 },
         uAlbedo: { value: new THREE.Color(0.86, 0.66, 0.42) },
         uPieces: { value: pieces },
       },

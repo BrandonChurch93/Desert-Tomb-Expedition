@@ -45,13 +45,22 @@ describe('collapse air (art trial)', () => {
     expect(air.material.blending).toBe(THREE.NormalBlending);
     expect(air.material.depthWrite).toBe(false);
     expect(air.material.fragmentShader).not.toMatch(/emissive/i);
+    // outdoor sky, sun and moon are left out of a closed room's air
+    expect(air.material.vertexShader).not.toMatch(/ambientLightColor;|hemisphereLights\[|directionalLights\[/);
     expect(air.meshes.length).toBe(COLLAPSE_AIR_OPENINGS.length + 1);
   });
 
   it('is nothing at all when the escape is off, and follows the escape’s curtains when it is on', () => {
     expect(collapseAirStrength(false, 0.78)).toBe(0);
-    expect(collapseAirStrength(true, 0.14)).toBeCloseTo(0.14 / 0.78, 6);
-    expect(collapseAirStrength(true, 0.78)).toBe(1);
+    expect(collapseAirStrength(true, 0.14)).toBe(0);
+    expect(collapseAirStrength(true, 0.78)).toBeCloseTo(1, 9);
+    expect(collapseAirStrength(true, 0.14 + 0.64 * 0.084)).toBeCloseTo(0.6 + 0.4 * 0.084, 6);
+    let last = 0;
+    for (let p = 0; p <= 1.0001; p += 0.01) {
+      const s = collapseAirStrength(true, 0.14 + 0.64 * p);
+      expect(s).toBeGreaterThanOrEqual(last - 1e-9);
+      last = s;
+    }
 
     const off = sceneWith(0.55, false, 2.4);
     off.air.refresh(off.scene);
@@ -60,7 +69,7 @@ describe('collapse air (art trial)', () => {
 
     const on = sceneWith(0.55, true, 2.4);
     on.air.refresh(on.scene);
-    expect(on.air.material.uniforms.uStrength.value).toBeCloseTo((0.14 + 0.64 * 0.55) / 0.78, 6);
+    expect(on.air.material.uniforms.uStrength.value).toBeCloseTo(0.6 + 0.4 * 0.55, 6);
 
     const empty = createCollapseAir(1922);
     const bare = new THREE.Scene();
