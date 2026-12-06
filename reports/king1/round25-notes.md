@@ -51,3 +51,20 @@ Budget: my guard refused four gold stills at once (18 MB under the 1,500 MB rese
 Proof: agent/king1-proofs-round25 = d9e1ac92, proofs/king1/round25/k1_r25_AC_{head,head34,front}_clay_gold.png (native, unmarked: clay before, clay C, gold before, gold C).
 
 `left_1` unchanged: exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grains 0.02, paintContrast 0.
+
+## Heartbeat 4, 11:35 PM Mountain Time, round 25: the finish-only local trial
+
+Rows stay `stand-in`. Mesh frozen at 482707b3, head camera, same lights; only the face's maps changed per still, nothing installed.
+
+MEASURED, share of the gold's edge excess over clay that each trial takes away (between the brows / along the nose / under the mouth):
+- A, normal relief, roughness variation, cavity and recess-brown all off: -0.08 / 0.00 / 0.05. The marks stay in place (r 0.94, 0.95, 0.89 with unchanged gold).
+- H, the face's roughness level held at 0.60 (its own median is 0.31): 0.81 / 0.74 / 0.84. Hard edges 7.8, 14.3, 2.6 percent fall to 0.0, 0.2, 0.0.
+- T, diagnostic only, whole statue under the shared default finish in place of `left_1`: 0.52 / 0.42 / 0.66.
+
+Reading: the three marks are not painted and not in the normal map. They are smooth gold's mirror answer to gentle turns that clay shows faintly (clay hard edges 0.00); they move with roughness level and with `left_1`'s own values (contrast, mirror fill, knee; not separated). STATED from my own crops: at 0.60 the face reads soft but duller than the body.
+
+Running next: normal relief alone, roughness variation alone, then 0.45.
+
+Proof: agent/king1-proofs-round25 = 5bea0521, proofs/king1/round25/k1_r25_finish_head_clay_gold_A_H.png (native, unmarked: clay, gold unchanged, A, H).
+
+`left_1` unchanged: exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grains 0.02, paintContrast 0.
