@@ -170,23 +170,23 @@ def build_chitin_material(
         nt.links.new(add_pits.outputs["Value"], bump.inputs["Height"])
         nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # Deep jet-black obsidian chitin base albedo with subtle warm dark-mahogany undertones (Round 20 S09)
+    # True jet-black obsidian chitin base albedo (Round 21 S09 — NO brown base wash!)
     base_mix = nt.nodes.new("ShaderNodeMix")
     base_mix.data_type = "RGBA"
-    base_mix.inputs[6].default_value = (0.0038, 0.0034, 0.0038, 1.0)
-    base_mix.inputs[7].default_value = (0.0085, 0.0068, 0.0060, 1.0)
+    base_mix.inputs[6].default_value = (0.0020, 0.0022, 0.0026, 1.0)
+    base_mix.inputs[7].default_value = (0.0042, 0.0042, 0.0048, 1.0)
     nt.links.new(noise_macro.outputs["Fac"], base_mix.inputs[0])
 
-    # Rich brown-red / mahogany chitin edge & keel warmth so plate rims, claw ridges & tail keels read like S09
+    # Restrained dark obsidian-mahogany crest undertone ONLY on sharpest keels (suppresses brass/brown wash)
     edge_scale = nt.nodes.new("ShaderNodeMath")
     edge_scale.operation = "MULTIPLY"
     edge_scale.use_clamp = True
     nt.links.new(edge_ramp.outputs["Color"], edge_scale.inputs[0])
-    edge_scale.inputs[1].default_value = 0.66
+    edge_scale.inputs[1].default_value = 0.28
 
     ridge_mix = nt.nodes.new("ShaderNodeMix")
     ridge_mix.data_type = "RGBA"
-    ridge_mix.inputs[7].default_value = (0.068, 0.018, 0.008, 1.0)
+    ridge_mix.inputs[7].default_value = (0.018, 0.009, 0.007, 1.0)
     nt.links.new(edge_scale.outputs["Value"], ridge_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], ridge_mix.inputs[6])
 

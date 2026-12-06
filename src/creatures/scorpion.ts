@@ -37,9 +37,9 @@ export const GALLERY_FLOOR_Y = -3.5;
 export const WALKER_FIGHT_POS: readonly [number, number, number] = [0, GALLERY_FLOOR_Y, -96.0];
 export const WALKER_BODY_RADIUS_M = showcaseConfig.walk.bodyWidthM * 0.5; // 0.2 m
 export const SCORPION_BODY_LENGTH_M = 3.26;
-export const SCORPION_HIP_HEIGHT_M = 0.44;
-export const SCORPION_FEMUR_LENGTH_M = 1.62;
-export const SCORPION_TIBIA_LENGTH_M = 2.24;
+export const SCORPION_HIP_HEIGHT_M = 0.72;
+export const SCORPION_FEMUR_LENGTH_M = 1.32;
+export const SCORPION_TIBIA_LENGTH_M = 1.88;
 export const SCORPION_FIGHT_FLOOR_POS: readonly [number, number, number] = [
   SCORPION_FIGHT_POS[0],
   GALLERY_FLOOR_Y,
@@ -396,11 +396,11 @@ export class ScorpionRig {
       parentTail = segGroup;
     }
 
-    // 5. Level body-height pedipalp arms + heavy deep tall armored pincers with stout fingers ~0.5x palm (8 draw calls; Round 20 Clay 2 S09)
+    // 5. Visible forward pedipalp arms with angled elbows + broad faceted outer pincer wedges (8 draw calls; Round 21 Clay 2 S09)
     const buildClaw = (side: 'L' | 'R', sideSign: -1 | 1): ClawRuntime => {
       const shoulderGroup = new THREE.Group();
       markHeroPart(shoulderGroup, `scorpion_claw_shoulder_${side}`);
-      shoulderGroup.position.set(sideSign * 0.94, 0.56, 0.86);
+      shoulderGroup.position.set(sideSign * 0.78, 0.30, 0.92);
       this.bodyGroup.add(shoulderGroup);
 
       const upperArmGroup = new THREE.Group();
@@ -413,7 +413,7 @@ export class ScorpionRig {
 
       const forearmGroup = new THREE.Group();
       markHeroPart(forearmGroup, `scorpion_claw_forearm_${side}`);
-      forearmGroup.position.set(sideSign * 0.82, 0, 0);
+      forearmGroup.position.set(sideSign * 0.88, 0, 0);
       upperArmGroup.add(forearmGroup);
       const foreGeo = buildClawForearmGeometry(sideSign);
       const foreMesh = makeHeroMesh(foreGeo, this.materials.carapace, `scorpion_claw_forearm_mesh_${side}`);
@@ -422,17 +422,17 @@ export class ScorpionRig {
 
       const palmGroup = new THREE.Group();
       markHeroPart(palmGroup, `scorpion_claw_palm_${side}`);
-      palmGroup.position.set(sideSign * 0.84, 0, 0);
+      palmGroup.position.set(sideSign * 0.96, 0, 0);
       forearmGroup.add(palmGroup);
       const palmGeo = buildClawPalmGeometry(sideSign);
       const palmMesh = makeHeroMesh(palmGeo, this.materials.carapace, `scorpion_claw_palm_mesh_${side}`);
       palmGroup.add(palmMesh);
       this.disposables.push(palmGeo);
 
-      // Shorter tapered opposing lower pincer finger leaving a clear bite gap between the tips (Round 20 Note 2 S09)
+      // Shorter tapered opposing lower pincer finger leaving a clear bite gap between the tips (Round 21 Clay 2 S09)
       const movableFingerGroup = new THREE.Group();
       markHeroPart(movableFingerGroup, `scorpion_claw_movable_${side}`);
-      movableFingerGroup.position.set(sideSign * 1.04, -0.26, 0.14);
+      movableFingerGroup.position.set(sideSign * 1.12, -0.26, 0.14);
       palmGroup.add(movableFingerGroup);
       const movGeo = buildClawMovableFingerGeometry(sideSign);
       const movMesh = makeHeroMesh(movGeo, this.materials.carapace, `scorpion_claw_movable_mesh_${side}`);
@@ -467,10 +467,10 @@ export class ScorpionRig {
     const sharedTibiaGeo = buildLegTibiaGeometry(SCORPION_TIBIA_LENGTH_M);
     this.disposables.push(sharedFemurGeo, sharedTibiaGeo);
 
-    const hipZ = [0.56, 0.06, -0.44, -0.94];
-    const hipYOff = [0.02, 0.06, 0.10, 0.12];
-    const restFootZ = [1.65, 0.72, -0.18, -0.95];
-    const restFootXMag = [2.10, 3.05, 3.78, 4.22];
+    const hipZ = [0.36, -0.06, -0.48, -0.90];
+    const hipYOff = [0.00, 0.04, 0.08, 0.10];
+    const restFootZ = [1.05, 0.36, -0.18, -0.42];
+    const restFootXMag = [1.65, 2.08, 2.42, 2.62];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
@@ -801,9 +801,9 @@ export class ScorpionRig {
         break;
 
       case 'hiss':
-        // Low broad domed stance matching S09 & T-G (synchronized with Round 20 Clay 2 build_scorpion.py)
+        // Higher-slung nose-down stance opening sightline to head shield & 7 overlapping back plates (Round 21 Clay 2 S09)
         targetHeight = breathe;
-        targetPitch = 0.06 + Math.sin(t * 5.2) * 0.008;
+        targetPitch = 0.20 + Math.sin(t * 5.2) * 0.008;
         targetRoll = smoothNoise(this.seed, this.streamId, 4, t * 2.8) * 0.015;
         targetTailCurl = 1.00 + Math.sin(t * 6.0) * 0.020;
         targetTailSweep = smoothNoise(this.seed, this.streamId, 5, t * 3.1) * 0.025;
@@ -1090,23 +1090,29 @@ export class ScorpionRig {
       leg.tibiaGroup.rotation.set(0, 0, kneePitch);
     }
 
-    // Snap the 8 per-foot contact shadows directly underneath each planted foot in local floor space
+    // Snap the 8 per-foot contact shadows & animate moving ground dust directly underneath each planted foot
     const floorFx = this.root.getObjectByName('scorpion_foot_dust_fx');
     const updater = floorFx?.userData?.updateFootShadows as
-      | ((feet: ReadonlyArray<readonly [number, number]>) => void)
+      | ((
+          feet: ReadonlyArray<readonly [number, number]>,
+          timeSec?: number,
+          footKickBoosts?: ReadonlyArray<number>,
+        ) => void)
       | undefined;
     if (updater) {
       const cosY = Math.cos(this.yawRad);
       const sinY = Math.sin(this.yawRad);
       const feetLocal: Array<[number, number]> = [];
+      const kickBoosts: number[] = [];
       for (const leg of this.legs) {
         const dx = leg.plantedWorld.x - this.posX;
         const dz = leg.plantedWorld.z - this.posZ;
         const lx = dx * cosY - dz * sinY;
         const lz = dx * sinY + dz * cosY;
         feetLocal.push([lx, lz]);
+        kickBoosts.push(leg.inSwing ? 1.0 : leg.replantCooldownS > 0 ? 0.65 : 0.15);
       }
-      updater(feetLocal);
+      updater(feetLocal, this.elapsedSeconds, kickBoosts);
     }
   }
 
@@ -1138,20 +1144,20 @@ export class ScorpionRig {
       const s = c.sideSign;
       const work = alive * Math.sin(t * 4.2 + i * 1.9) * 0.04;
 
-      // Level body-height pedipalp arms with ONE horizontal forward bend; heavy deep tall open pincers clear of plinths (Round 20 Clay 2 S09)
+      // Visible forward pedipalp arms with angled elbows + broad faceted outer pincer wedges (Round 21 Clay 2 S09)
       const fold = 1 - c.springSpread;
-      const shoulderYaw = s * (0.20 - fold * 0.14);
-      const shoulderLift = s * (0.08 - fold * 0.06 + (c.springLift - 0.24) * 0.12) - this.bodyRoll;
-      c.shoulderGroup.rotation.set(-this.bodyPitch * 0.40, shoulderYaw, shoulderLift);
+      const shoulderYaw = s * (0.42 - fold * 0.14);
+      const shoulderLift = s * (0.14 - fold * 0.06 + (c.springLift - 0.24) * 0.12) - this.bodyRoll;
+      c.shoulderGroup.rotation.set(-this.bodyPitch * 0.60, shoulderYaw, shoulderLift);
 
-      const elbowYaw = -s * (0.95 - fold * 0.12);
-      c.forearmGroup.rotation.set(0, elbowYaw, s * (0.14 + (c.springLift - 0.24) * 0.06));
+      const elbowYaw = -s * (0.94 - fold * 0.12);
+      c.forearmGroup.rotation.set(0, elbowYaw, s * (0.10 + (c.springLift - 0.24) * 0.06));
 
-      const palmYaw = -s * (0.16 - fold * 0.06);
-      c.palmGroup.rotation.set(0.04, palmYaw, s * (0.12 - fold * 0.04));
+      const palmYaw = -s * (0.22 - fold * 0.06);
+      c.palmGroup.rotation.set(0.04, palmYaw, s * (0.08 - fold * 0.04));
 
-      // Tapered opposing lower finger with clear bite gap between the tips (Round 20 Note 2 S09)
-      c.movableFingerGroup.rotation.set(0, 0, -s * (0.48 - fold * 0.06 + work));
+      // Tapered opposing lower finger with clear bite gap between the tips (Round 21 Clay 2 S09)
+      c.movableFingerGroup.rotation.set(0, 0, -s * (0.46 - fold * 0.06 + work));
     }
   }
 
