@@ -384,7 +384,7 @@ export const CAMP_CLIFF_FORM = {
   // comes and goes; here and there a block has broken out of a bed (a step with upright sides)
   wallBedThinM: [0.3, 0.6] as const,
   wallBedThickM: [0.9, 2.3] as const,
-  wallBedOutM: 0.07,
+  wallBedOutM: 0.045,
   wallBedRecessM: 0.075,
   wallBedRecessHighM: 0.13,
   wallBedBreakM: [0.3, 0.75] as const,
@@ -394,15 +394,15 @@ export const CAMP_CLIFF_FORM = {
   // sharp steps (the normals keep those edges, see creaseNormals). Upright cracks run through many beds: narrow V grooves,
   // unevenly spaced, each over a part of the height, jogging a little at the bedding planes
   wallBlockM: 3.1,
-  wallBlockOutM: 0.085,
+  wallBlockOutM: 0.06,
   wallBlockTurn: 0.05,
-  wallBlockLean: 0.1,
-  wallBedRecessShare: 0.2,
-  wallBlockBreakShare: 0.13,
-  wallJointM: 0.09,
+  wallBlockLean: 0.06,
+  wallBedRecessShare: 0.08,
+  wallBlockBreakShare: 0.2,
+  wallJointM: 0.07,
   wallCrackEveryM: [1.2, 3.8] as const,
   /** the strip of rock between two cracks stands out or back by up to this, in lengths of 4 to 9 m of height (m) */
-  wallStripOutM: 0.3,
+  wallStripOutM: 0.38,
   wallCrackHalfM: [0.18, 0.4] as const,
   wallCrackDeepM: [0.4, 1.05] as const,
   wallCrackLenM: [7, 22] as const,
@@ -442,34 +442,40 @@ export const CAMP_CLIFF_FORM = {
  * [metres right of the gap's middle along the face, metres over the sand]. The layout's box runs on to 33.25 m.
  */
 export const CAMP_CLIFF_END = {
-  // round 17 (ruled: "shape its top line so that sky shows over it where S01 shows sky"): the whole line stands 1.5 m
-  // farther right than before (through `camp.fit` the sky began about 65 px left of where S01's begins, at 1360)
+  // round 17 (ruled: "shape its top line so that sky shows over it where S01 shows sky, and open the gap at the right
+  // where the sun breaks through"). Through `camp.fit` the frame's top meets this rock about 12 m over the sand, a metre
+  // along the face is about 30 px of 1360 there and a metre of height about 21 px, and the sun stands at x 1224, y 104
+  // of 1360x765 (about 7.2 m over the sand at 20.9 m). The rock fills the frame to its top as far as 19.75 m; its flank falls steeply to a notch under the
+  // sun; right of the sun a lower shoulder stands, as S01 has its far mesa right of its sun.
   profile: [
-    // above the frame of `camp.test` (free of the picture): the shoulder steps up and back to the cliff's full height
-    [16.5, 30.0],
-    [17.2, 24.5],
-    [18.5, 22.6],
-    [19.1, 17.4],
-    [20.3, 15.6],
-    [21.05, 12.2],
-    // inside the frame: S01's edge
-    [21.35, 10.4],
-    [21.8, 8.1],
-    [22.3, 6.1],
-    [23.3, 5.0],
-    [24.2, 3.5],
-    [25.1, 3.1],
-    [26.2, 3.5],
-    [27.2, 2.4],
-    [28.1, 1.1],
-    [28.9, 0.0],
+    // above the frame of `camp.fit`: the shoulder steps up and back to the cliff's full height
+    [15.0, 30.0],
+    [15.7, 24.5],
+    [17.0, 22.6],
+    [17.6, 17.4],
+    [18.8, 15.6],
+    [19.3, 14.0],
+    // inside the frame: the flank, the notch under the sun, the shoulder right of it
+    [19.75, 12.4],
+    [20.25, 8.6],
+    [20.6, 6.7],
+    [20.9, 5.2],
+    [21.6, 4.4],
+    [22.2, 4.8],
+    [22.9, 5.5],
+    [23.8, 5.8],
+    [24.8, 5.4],
+    [25.6, 4.4],
+    [26.6, 3.0],
+    [27.4, 1.5],
+    [28.2, 0.0],
   ] as readonly (readonly [number, number])[],
   boxEndM: 33.25,
-  drawnEndM: 28.9,
+  drawnEndM: 28.2,
   /** the loaded cliff's own triangles are left undrawn from here on (the masses stand before all of it) */
   loadedCutFromM: 13.8,
   /** from here to the end the masses stand this far before the loaded cliff's line and no farther (their front then lies 5 m out of the face, where the top line was cast) */
-  shallowFromM: [14.0, 17.5] as const,
+  shallowFromM: [12.5, 16.0] as const,
   shallowDepthM: 1.3,
 } as const;
 
@@ -864,7 +870,10 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
             C.wallBlockTurn * 2 * (h2(j * 131 + blk, side + 16, seed + 333) - 0.5) * (g - blk - 1) * C.wallBlockM +
             C.wallBlockLean * 2 * (h2(j * 131 + blk, side + 17, seed + 334) - 0.5) * (yw - 0.5 * (beds[j] + beds[j + 1]));
           // a block fallen out of its bed: a step back with upright sides
-          if (h2(j * 57 + blk, side + 12, seed + 323) < C.wallBlockBreakShare) body -= C.wallBedBreakM[0] + (C.wallBedBreakM[1] - C.wallBedBreakM[0]) * h2(j, blk, seed + 324);
+          // (out of a thick bed: a niche; out of a thin one seldom and shallow: deep, each drew as a long black slot)
+          const thickBed = beds[j + 1] - beds[j] > C.wallBedThinM[1];
+          if (h2(j * 57 + blk, side + 12, seed + 323) < (thickBed ? C.wallBlockBreakShare : 0.3 * C.wallBlockBreakShare))
+            body -= (thickBed ? 1 : 0.3) * (C.wallBedBreakM[0] + (C.wallBedBreakM[1] - C.wallBedBreakM[0]) * h2(j, blk, seed + 324));
           // the joint itself: a narrow dark groove where it gapes
           const gape = h2(j * 13 + (g >= jointAt(gi) ? gi : gi - 1), side + 14, seed + 329) < 0.55 ? 1 : 0;
           body -= C.wallJointM * gape * (1 - sstep(0, 0.16, dj));
@@ -876,7 +885,6 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
           bedShade = Math.max(rec, 0.7 * gape * (1 - sstep(0, 0.16, dj)));
         }
       }
-      const bedOff = body - bodyPlain;
       // buttresses that lean against the face
       for (const b of t.buts) {
         if (hy >= b.topM) continue;
@@ -919,6 +927,8 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       body += facet(sAbs, hy, side > 0 ? 7 : 0);
       // (round 16, the lead: "towers ... S01's is one broad wall") between two masses the wall keeps a share of its depth:
       // the clefts are folds in one wall, not gaps between towers (the slot's own edge and the wall's ends fall to nothing)
+      // (round 17: all the face's relief but the ledges; toward the right cliff's end the rock keeps it, see below)
+      const bedOff = body - bodyPlain;
       const keep = (k === 0 && dl < dr) || (k === bounds.length - 2 && dr < dl) ? 0 : C.wallCleftKeep;
       const rock = Math.max(C.wallMinM, body) * (keep + (1 - keep) * q);
       // the wall left of the gap comes forward at once; the wall right of it draws back into the slot behind it
@@ -926,7 +936,12 @@ export function buildCampCliffMasses(seed: number): THREE.BufferGeometry {
       // round 16: the slot's edge wanders smoothly as it rises (each 1.9 m of height took its own step back: a stack of
       // slabs with level undercuts)
       const edgeBack = 0.25 * vnoise(hy * 0.45, side * 3.7, seed + 121) + 0.9 * Math.pow(vnoise(hy / 3.1, side + 5.5, seed + 123), 2.2);
-      const clear = side < 0 ? sstep(C.gapWallLeftM + edgeBack, C.gapWallLeftM + edgeBack + 0.55, sAbs) : sstep(C.gapWallRightM + 0.6 * edgeBack, C.gapWallRightM + 0.6 * edgeBack + C.rightWallRampM, sAbs);
+      // round 17: the right wall draws back into the slot in a few upright slabs, one behind the other (it was one smooth
+      // ramp: a plain face the whole height of the slot); where one slab ends and the next begins differs with height
+      const ramp = sstep(C.gapWallRightM + 0.6 * edgeBack, C.gapWallRightM + 0.6 * edgeBack + C.rightWallRampM, sAbs);
+      const rx = Math.min(3.999, ramp * 4 + (ramp > 0.02 && ramp < 0.98 ? 0.5 * (h2(Math.floor(hy / 4.3), 31, seed + 341) - 0.5) : 0));
+      const rf = rx - Math.floor(rx);
+      const clear = side < 0 ? sstep(C.gapWallLeftM + edgeBack, C.gapWallLeftM + edgeBack + 0.55, sAbs) : ramp >= 1 ? 1 : Math.max(0, (Math.floor(rx) + 0.3 * rf + 0.7 * sstep(0.7, 0.86, rf)) / 4);
       const broken = sstep((side < 0 ? C.gapWallLeftM : C.gapWallRightM) + 0.6 * edgeBack, (side < 0 ? C.gapWallLeftM : C.gapWallRightM) + 0.6 * edgeBack + 0.25, sAbs);
       // aprons of fallen rock, heaped highest under the clefts between the masses
       const apron = C.talusHeightM * (0.12 + 1.5 * Math.pow(fbm(sAbs * 0.19 + side * 5, 1.7, seed + 51), 1.6) + C.wallCleftTalus * (1 - q)) * (0.5 + 0.5 * clear);
