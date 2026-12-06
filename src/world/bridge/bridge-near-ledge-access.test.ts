@@ -229,11 +229,11 @@ describe('Area 5 near-ledge live pull chain and oil-basin access', () => {
       stepLiveTicks(sim, scene.colliders, LIVE, STILL, 361);
       scene.syncFromMechanisms(sim.state.mechanisms);
 
-      // Area 4 untouched (and Area 4 mirror interact remains absent on this independent branch)
+      // Area 4 untouched by Area 5 oil/chain actions (and Area 4 centreline out-of-reach stays 'none')
       expect(sim.state.mechanisms.mirrorsAligned).toEqual([false, false, false, false]);
       expect(sim.state.mechanisms.sunBeamHitsSeal).toBe(false);
       expect(sim.state.mechanisms.pillarsFarDoorOpenProgress).toBe(0);
-      sim.state.walker.x = PILLARS_MIRRORS[0].centre[0] - 0.8;
+      sim.state.walker.x = 0;
       sim.state.walker.z = PILLARS_MIRRORS[0].centre[2];
       sim.state.areaId = '4';
       expect(interactLive(sim, LIVE).action).toBe('none');
