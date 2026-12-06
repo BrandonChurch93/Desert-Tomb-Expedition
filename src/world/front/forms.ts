@@ -737,7 +737,11 @@ export function frontSandHeight(x: number, z: number, seed: number): number {
   let h = frontWalkFloor(z) + 0.01 + (Math.sin(rp) * 0.75 + Math.sin(rp * 2 + 0.7) * 0.25) * rAmp;
   h += frontBankRise(x, z);
   // sand lodged in the angle of the court's walls: only beyond the walls' own line, where no walker's foot comes
-  if (z < 10) h += 0.07 * sstep(3.5, 3.75, Math.abs(x));
+  // (round 3: from an uneven line and on a long slope; round 2's even 0.25 m step read as a kerb along the walls)
+  if (z < 10) {
+    const from = 3.5 + 0.14 * (0.5 + 0.5 * fbm(z * 0.9, x > 0 ? 3.1 : 7.7, 1.3, seed + 27, 2));
+    h += 0.16 * sstep(from, from + 0.7, Math.abs(x));
+  }
   return h;
 }
 
@@ -1198,6 +1202,13 @@ function buildDebris(seed: number): THREE.BufferGeometry[] {
       g.rotateZ(r.range(-0.25, 0.25));
       g.translate(x, y, z);
       weather(g, seed + 31 + out.length * 13, rad * 0.22, 5.5, rad * 0.5);
+      // fallen from the dressed flank: the flank's pale stone
+      const aux = new Float32Array((g.attributes.position as THREE.BufferAttribute).count * 3);
+      for (let k = 0; k < aux.length; k += 3) {
+        aux[k] = 0.5;
+        aux[k + 2] = 0.85;
+      }
+      g.setAttribute('aux', new THREE.BufferAttribute(aux, 3));
       out.push(g);
     }
   }
@@ -1216,8 +1227,12 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
     const rough = 0.6 + 0.9 * sstep(1.4, 0.0, d);
     const bed = rockBed(x + 40, y, seed, rough);
     let back = bed[0];
-    const cut = y < flankTop(Math.sign(x), 0, seed) ? sstep(0.2, 0.03, d) : 0;
-    back = back * (1 - cut) + 0.03 * cut;
+    // round 3: the strip between the recess's edge and the court's wall (0.2 m and the wall's lean) is one plane at
+    // every height, so it meets the flank and the court's wall in two straight arrises (round 2: two rough faces
+    // crossing there stood as teeth); dressed up to the flank's cut, rock above
+    const plane = sstep(0.75, 0.45, d);
+    const cut = y < flankTop(Math.sign(x), 0, seed) ? plane : 0;
+    back = back * (1 - plane) + 0.03 * plane;
     // the foot spreads forward a little under the sand line
     const foot = 0.25 * sstep(0.4, -1.3, y) * sstep(SPLAY_X - 0.2, SPLAY_X + 0.5, Math.abs(x));
     return [x, y, FACE_Z - back + foot, bed[1], 0, cut];
@@ -1256,7 +1271,8 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
               if (q < 1) back += bd * (q < 0.6 ? 1 : (1 - q) / 0.4) * fade; // a spalled face: flat-bottomed, its edge worn
             }
           } else {
-            back = (bed[0] - 0.1) * fade;
+            // round 3: flat toward the carved wall, so the rock over the frieze meets it in a straight line
+            back = (bed[0] - 0.1) * fade * sstep(0.62, 0.38, t);
           }
           return [bx - nx * back, y, bz - nz * back, bed[1], 0, dress];
         },
@@ -1275,8 +1291,11 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
       (x, y) => {
         const out = sstep(TOP_Y, TOP_Y + 0.12, y);
         // beds and strips at about half the cliff's measure here: the panel is only 5 m broad
-        const bed = rockBed(x * 1.9 + 300, y * 1.5, seed + 12, 1.25);
-        return [x, y, WALL_Z - 0.1 + out * (0.24 - Math.min(0.24, bed[0] * 0.8)), bed[1]];
+        const bed = rockBed(x * 1.9 + 300, y * 1.5, seed + 12, 0.5);
+        // round 3: no relief at its two ends, where it runs into the flanks and where the right flank's shadow
+        // falls on it (a hard shadow across ledges stands as teeth)
+        const relief = sstep(1.9, 1.3, Math.abs(x));
+        return [x, y, WALL_Z - 0.1 + out * (0.24 - Math.min(0.24, bed[0] * 0.8) * relief), bed[1]];
       },
       false,
     ),
@@ -1293,7 +1312,8 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
         (z, y) => {
           const bed = rockBed(z + (s < 0 ? 0 : 70), y, seed + 4 + (s < 0 ? 0 : 3), 0.8);
           const lean = 0.012 * Math.max(0, y); // the walls stand a little open toward the sky
-          return [s * (COURT_X + bed[0] + lean), y, z, bed[1]];
+          // round 3: flat where it meets the cliff's face (z = 1.1), taking its relief within a metre
+          return [s * (COURT_X + bed[0] * sstep(1.15, 2.1, z) + lean), y, z, bed[1]];
         },
         s > 0,
       ),

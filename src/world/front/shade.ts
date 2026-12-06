@@ -205,7 +205,9 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
     reflectedLight.directSpecular *= 1.0 - sh;
     // under the rim and in the slot less of the sky is open
     float deep = smoothstep(9.7, 11.5, vFrontWorld.z);
-    reflectedLight.indirectDiffuse *= mix(1.0, 0.62, rim) * mix(1.0, 0.5, deep);
+    // and what comes is thrown back by red rock
+    float closed = max(rim, deep);
+    reflectedLight.indirectDiffuse *= mix(1.0, 0.62, rim) * mix(1.0, 0.5, deep) * mix(vec3(1.0), vec3(1.0, 0.84, 0.7), closed);
   }`,
       );
   };

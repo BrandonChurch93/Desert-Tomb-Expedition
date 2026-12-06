@@ -21,6 +21,7 @@ import {
 } from './spec';
 import { createFrontTextureAtlas } from './textures';
 import { loadCampAreaHero, type LoadedCampHeroUnit } from '../camp/loader';
+import { applyFrontShade } from './shade';
 
 export interface FrontBuildOptions {
   readonly seed?: number;
@@ -139,6 +140,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   let disposed = false;
   let loadedHero: LoadedCampHeroUnit | null = null;
   let heroDoorSlab: THREE.Mesh | null = null;
+  let heroShadeMaterial: THREE.Material | null = null;
   const REPLACED_STANDIN_NAMES = new Set([
     'front_sand_drifts',
     'front_entry_steps',
@@ -176,6 +178,15 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             for (const name of HERO_REPLACED_BY_FORMS) {
               const m = hero.meshesByName.get(name);
               if (m) m.visible = false;
+            }
+            // round 3: the loose rocks take the forms' drawn shadow (their own copy of the material; the figures and
+            // the door keep theirs untouched)
+            const looseRocks = hero.meshesByName.get('front_loose_rocks_hero');
+            if (looseRocks && looseRocks.material instanceof THREE.MeshStandardMaterial) {
+              const shaded = looseRocks.material.clone();
+              applyFrontShade(shaded, { strata: 0 });
+              looseRocks.material = shaded;
+              heroShadeMaterial = shaded;
             }
             group.add(hero.group);
             return hero;
@@ -216,6 +227,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     dispose: () => {
       disposed = true;
       loadedHero?.dispose();
+      heroShadeMaterial?.dispose();
       for (const d of built.disposables) d.dispose();
       for (const d of forms.disposables) d.dispose();
       materials.dispose();
