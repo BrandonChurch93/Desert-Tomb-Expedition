@@ -1602,18 +1602,21 @@ export function buildBridgeGeometry(
   };
 
   const deckPlanks: BreakablePlankRig[] = [];
+  const pavingW = BRIDGE_DECK_SPEC.pavingWidth; // 1.12 m central worn paving (x in [-0.56, +0.56])
+  const shoulderW = BRIDGE_DECK_SPEC.shoulderWidth; // 0.24 m integral stone shoulder each side
+  const shoulderStepY = BRIDGE_DECK_SPEC.shoulderStepY; // 0.02 m recessed curb step
   for (const plank of BRIDGE_PLANKS) {
     const parts: GeometryPart[] = [];
-    // Flat-topped worn cracked sandstone bridge slab (0.40 m thick) with sharp broken arrises & crisp crack incision (NO cushion rounding — Item D, S06)
+    // Flat-topped worn cracked sandstone central paving (1.12 m wide, 0.40 m thick, top at world y = -3.50 m)
     const slabLen = plank.length - 0.026;
-    const slabGeo = new THREE.BoxGeometry(plank.width, plank.thickness, slabLen, 6, 1, 5);
+    const slabGeo = new THREE.BoxGeometry(pavingW, plank.thickness, slabLen, 6, 1, 5);
     const sp = slabGeo.getAttribute('position');
     const pSeed = plank.index * 19 + 7;
     for (let i = 0; i < sp.count; i++) {
       let vx = sp.getX(i);
       let vy = sp.getY(i);
       let vz = sp.getZ(i);
-      const nx = vx / (plank.width * 0.5);
+      const nx = vx / (pavingW * 0.5);
       const nz = vz / (slabLen * 0.5);
       if (vy > 0) {
         // Keep top face dead flat (max.y exact -3.50 m, sharp 90 deg arris) with only a narrow crisp fracture line
@@ -1621,9 +1624,9 @@ export function buildBridgeGeometry(
         const crackDip = crackD < 0.036 ? -0.008 * (1 - crackD / 0.036) : 0;
         vy += crackDip;
       }
-      // Crisp angular broken arris notches pushed inward in X/Z (stays strictly within |x| <= 0.80, no rounded edge droop!)
+      // Crisp angular broken arris notches along the central paving curb joint (stays strictly inside |x| <= 0.56)
       if (Math.abs(nx) > 0.94) {
-        const sideChip = Math.max(0, Math.cos(vz * 6.5 + pSeed * 1.7) - 0.25) * 0.032;
+        const sideChip = Math.max(0, Math.cos(vz * 6.5 + pSeed * 1.7) - 0.25) * 0.022;
         vx -= Math.sign(vx) * sideChip;
       }
       if (Math.abs(nz) > 0.94) {
@@ -1634,7 +1637,39 @@ export function buildBridgeGeometry(
     }
     slabGeo.computeVertexNormals();
     parts.push({ geometry: slabGeo, matrix: new THREE.Matrix4() });
-    // Raised causeway side pier walls descending 2.8 m into the pit, lit softly at the brink and fading smoothly into black (R28 Item 4, S06)
+
+    // R29: Two integral 0.24 m worn stone shoulders (x in [-0.80, -0.56] and [+0.56, +0.80]) merged into the breakable plank
+    // so full 1.60 m deck matches layout/walk support exactly, collapses together in escape, and preserves void beyond ±0.80 m
+    const shoulderH = plank.thickness - shoulderStepY; // 0.38 m thick (top at y = +0.18 => world -3.52 m, bottom flush at -0.20)
+    const shoulderCentreX = pavingW * 0.5 + shoulderW * 0.5; // 0.68 m
+    const shoulderCentreY = -shoulderStepY * 0.5; // -0.01 m
+    for (const side of [-1, 1] as const) {
+      const shGeo = new THREE.BoxGeometry(shoulderW, shoulderH, slabLen, 2, 1, 4);
+      const shp = shGeo.getAttribute('position');
+      for (let i = 0; i < shp.count; i++) {
+        const sx = shp.getX(i);
+        let sy = shp.getY(i);
+        let sz = shp.getZ(i);
+        const snz = sz / (slabLen * 0.5);
+        // Subtle weathered seam dip on top without altering outer ±0.8000 m world X bound
+        if (sy > 0) {
+          const seam = Math.abs(sz * 0.9 + side * 0.18 + Math.sin(pSeed + side) * 0.25);
+          if (seam < 0.03) sy -= 0.005 * (1 - seam / 0.03);
+        }
+        if (Math.abs(snz) > 0.94 && Math.abs(sx) < shoulderW * 0.45) {
+          const jChip = Math.max(0, Math.sin(sx * 14.0 + pSeed * 1.9 * side) - 0.5) * 0.012;
+          sz -= Math.sign(sz) * jChip;
+        }
+        shp.setXYZ(i, sx, sy, sz);
+      }
+      shGeo.computeVertexNormals();
+      parts.push({
+        geometry: shGeo,
+        matrix: makeTransform(side * shoulderCentreX, shoulderCentreY, 0),
+      });
+    }
+
+    // Raised causeway side pier walls descending 2.8 m into the pit under the full 1.60 m deck, lit softly at the brink and fading into black
     const pierGeo = new THREE.BoxGeometry(plank.width - 0.04, 2.8, plank.length - 0.04, 1, 6, 1);
     parts.push({
       geometry: pierGeo,
@@ -1642,7 +1677,7 @@ export function buildBridgeGeometry(
     });
 
     const geo = mergeGeometryParts(parts);
-    // Natural firelight-to-shade gradient along the darker weathered bridge slabs (R28 Item 5, S06)
+    // Natural firelight-to-shade gradient along the central worn paving + darker weathered shoulders (R28 Item 5 + R29 shoulders)
     const dPos = geo.getAttribute('position');
     if (dPos) {
       const dCol = new Float32Array(dPos.count * 3);
@@ -1654,13 +1689,17 @@ export function buildBridgeGeometry(
       for (let i = 0; i < dPos.count; i++) {
         const vx = dPos.getX(i);
         const vy = dPos.getY(i);
-        // Causeway pit side walls lit softly at the top brink and fading smoothly into black going down (R28 Item 4, S06)
+        const absX = Math.abs(vx);
+        // Causeway pit side walls lit softly at the top brink and fading smoothly into black going down;
+        // 0.24 m outer stone shoulders read as darker weathered stone curbs flanking the 1.12 m central paving
         const sideShade =
           vy < -plank.thickness * 0.52
             ? 0.08 + 0.62 * Math.pow(Math.max(0, 1 - (-vy - 0.20) / 2.80), 2.05)
             : vy < 0
-              ? 0.56
-              : 1.0 - Math.max(0, Math.abs(vx) - plank.width * 0.34) * 0.24;
+              ? 0.44
+              : absX > pavingW * 0.5 + 0.005
+                ? 0.50 - Math.max(0, absX - 0.66) * 0.35
+                : 1.0 - Math.max(0, absX - pavingW * 0.34) * 0.24;
         const f = slabGrad * sideShade;
         dCol[i * 3] = Math.min(2.85, f * rTint);
         dCol[i * 3 + 1] = Math.min(2.85, f * gTint);

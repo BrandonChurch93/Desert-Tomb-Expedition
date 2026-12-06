@@ -139,8 +139,12 @@ export const BRIDGE_SOLIDS = {
 } as const;
 
 export const BRIDGE_DECK_SPEC = {
-  // Trial 1 (R26): narrowed walkway (1.12 m, x in [-0.56, +0.56]) to match S06's raised narrow causeway & wide black pits; world/layout.json untouched
-  width: 1.12,
+  // R29: full 1.60 m visible stone deck matching world/layout.json Area 5 "Bridge" (x in [-0.80, +0.80])
+  // composed of 1.12 m worn central paving ([-0.56, +0.56]) + two integral 0.24 m darker stone shoulders ([-0.80, -0.56], [+0.56, +0.80])
+  width: 1.6,
+  pavingWidth: 1.12,
+  shoulderWidth: 0.24,
+  shoulderStepY: 0.02,
   thickness: 0.4,
   totalLength: 7.5,
   plankCount: 5,

@@ -112,10 +112,10 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
     const ceilBox = new THREE.Box3().setFromObject(byName.get('bridge_ceiling_stone')!);
     expect(ceilBox.min.y).toBeCloseTo(area5.bounds.max[1], 2);
 
-    // Deployed bridge deck spans chasm z in [-63.5, -56.0], Trial 1 width 1.12 (x in [-0.56, 0.56]), top at -3.5
+    // Deployed bridge deck spans chasm z in [-63.5, -56.0], R29 full 1.60 m (1.12 m paving + 2x0.24 m stone shoulders), top at -3.5
     const deckBox = new THREE.Box3().setFromObject(bridge.breakableDeck.group);
-    expect(deckBox.min.x).toBeCloseTo(-0.56, 2);
-    expect(deckBox.max.x).toBeCloseTo(0.56, 2);
+    expect(deckBox.min.x).toBeCloseTo(-0.8, 2);
+    expect(deckBox.max.x).toBeCloseTo(0.8, 2);
     expect(deckBox.min.z).toBeCloseTo(-63.5, 1);
     expect(deckBox.max.z).toBeCloseTo(-56.0, 1);
     expect(deckBox.max.y).toBeCloseTo(area5.floor_level, 2);
@@ -215,44 +215,131 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
     expect(() => bridge.dispose()).not.toThrow();
   });
 
-  it('R28 ruling: reports exact visible vs simulated causeway edge bounds and verifies smooth far-door rise on approach and unobstructed return', async () => {
-    const { BRIDGE_SHAFT, fallsIntoBridgeShaft } = await import('../../scenes/colliders');
+  it('R29: verifies exact 1.60 m visible deck bounds (rough & film agreement), 4 foot positions, collapse, and full far-door audit', async () => {
+    const { BRIDGE_SHAFT, fallsIntoBridgeShaft, onBridgeDeck, overBridgeShaft, floorHeightAt } =
+      await import('../../scenes/colliders');
     const { bridgeFarDoorShutFraction } = await import('../../scenes/blockout');
 
-    // 1. Visible stone causeway edge vs simulated support plane (from world/layout.json Area 5 "Bridge")
-    const visibleHalfW = BRIDGE_DECK_SPEC.width / 2; // 0.56 m
-    const simHalfW = BRIDGE_SHAFT.deckHalfWidthM; // 0.80 m (from world/layout.json)
-    expect(visibleHalfW).toBeCloseTo(0.56, 4);
-    expect(simHalfW).toBeCloseTo(0.80, 4);
-    // Both edges inside visible stone are supported; outside layout support (|x| > 0.80) falls
-    expect(fallsIntoBridgeShaft(-0.55, -60, 1)).toBe(false);
-    expect(fallsIntoBridgeShaft(0.55, -60, 1)).toBe(false);
-    expect(fallsIntoBridgeShaft(-0.81, -60, 1)).toBe(true);
-    expect(fallsIntoBridgeShaft(0.81, -60, 1)).toBe(true);
-    // Conflicting 0.24 m strip per side between visible stone (0.56 m) and layout collider (0.80 m):
-    expect(fallsIntoBridgeShaft(-0.68, -60, 1)).toBe(false);
-    expect(fallsIntoBridgeShaft(0.68, -60, 1)).toBe(false);
+    // 1. Measured Box3 world bounds of all 5 breakable bridge deck planks in BOTH rough and film tiers
+    const roughBridge = buildBridgeUnit({ seed: 1, tier: 'rough' });
+    const filmBridge = buildBridgeUnit({ seed: 1, tier: 'film' });
+    roughBridge.group.updateMatrixWorld(true);
+    filmBridge.group.updateMatrixWorld(true);
 
-    // 2. Smooth far-door rise on approach (zero jump) and unobstructed return
-    // Shut in the crossing view (z = -55..-61.8)
+    const roughDeckBox = new THREE.Box3();
+    const filmDeckBox = new THREE.Box3();
+    for (let i = 0; i < 5; i++) {
+      const rp = roughBridge.group.getObjectByName(`bridge_deck_plank_${i}`)!;
+      const fp = filmBridge.group.getObjectByName(`bridge_deck_plank_${i}`)!;
+      const rb = new THREE.Box3().setFromObject(rp);
+      const fb = new THREE.Box3().setFromObject(fp);
+      // Every plank's visible stone (1.12 m paving + 2 x 0.24 m integral shoulders) spans exact [-0.80, +0.80]
+      expect(rb.min.x).toBeCloseTo(-0.8, 4);
+      expect(rb.max.x).toBeCloseTo(0.8, 4);
+      expect(fb.min.x).toBeCloseTo(-0.8, 4);
+      expect(fb.max.x).toBeCloseTo(0.8, 4);
+      expect(rb.max.y).toBeCloseTo(-3.5, 4);
+      expect(fb.max.y).toBeCloseTo(-3.5, 4);
+      // Exact rough/film geometric agreement (< 1e-4 m)
+      expect(Math.abs(rb.min.x - fb.min.x)).toBeLessThan(1e-4);
+      expect(Math.abs(rb.max.x - fb.max.x)).toBeLessThan(1e-4);
+      expect(Math.abs(rb.min.z - fb.min.z)).toBeLessThan(1e-4);
+      expect(Math.abs(rb.max.z - fb.max.z)).toBeLessThan(1e-4);
+      roughDeckBox.union(rb);
+      filmDeckBox.union(fb);
+    }
+
+    // Zero invisible strip: visible half-width matches simulated support plane exactly (0.80 m)
+    const simHalfW = BRIDGE_SHAFT.deckHalfWidthM;
+    expect(simHalfW).toBeCloseTo(0.8, 4);
+    expect(filmDeckBox.min.x).toBeCloseTo(-simHalfW, 4);
+    expect(filmDeckBox.max.x).toBeCloseTo(simHalfW, 4);
+
+    // 2. Four actual foot positions checked by code against BOTH measured visible mesh bounds and collider support
+    const footChecks: ReadonlyArray<{ label: string; x: number; z: number; supported: boolean }> = [
+      { label: 'left_shoulder_inside', x: -0.78, z: -59.75, supported: true },
+      { label: 'left_void_outside', x: -0.82, z: -59.75, supported: false },
+      { label: 'right_shoulder_inside', x: 0.78, z: -59.75, supported: true },
+      { label: 'right_void_outside', x: 0.82, z: -59.75, supported: false },
+    ];
+    for (const foot of footChecks) {
+      const onVisibleMesh = foot.x >= filmDeckBox.min.x && foot.x <= filmDeckBox.max.x;
+      const onSimDeck = onBridgeDeck(foot.x, foot.z, 1);
+      const falls = fallsIntoBridgeShaft(foot.x, foot.z, 1);
+      expect(onVisibleMesh).toBe(foot.supported);
+      expect(onSimDeck).toBe(foot.supported);
+      expect(falls).toBe(!foot.supported);
+      expect(overBridgeShaft(foot.x, foot.z)).toBe(true);
+      if (foot.supported) {
+        expect(floorHeightAt(foot.x, foot.z)).toBeCloseTo(-3.5, 4);
+      }
+    }
+
+    // 3. Bridge collapse preservation: dropping plank 2 drops central paving + both 0.24 m shoulders as one rigid piece
+    filmBridge.breakableDeck.breakPlank(2, 1);
+    filmBridge.group.updateMatrixWorld(true);
+    const droppedPlank = filmBridge.group.getObjectByName('bridge_deck_plank_2')!;
+    const droppedBox = new THREE.Box3().setFromObject(droppedPlank);
+    expect(droppedBox.max.y).toBeLessThan(-10.0);
+    roughBridge.dispose();
+    filmBridge.dispose();
+
+    // 4. Far door audit: peak per-tick travel, standing still, reversing on approach, key-room trap states, zero-snap return
+    const travelM = 2.2; // shutCenterY (-2.4) to openCenterY (-0.2)
+    const walkStepM = 1.3 / 60; // 0.021667 m/tick at 1.30 m/s, 60 Hz
     expect(bridgeFarDoorShutFraction(-55.0, false, false, 0)).toBe(1);
     expect(bridgeFarDoorShutFraction(-61.8, false, false, 0)).toBe(1);
-    // Smoothly rises across [-61.8, -63.4] at walker step dz = -0.025 m/tick (~1.5 m/s at 60 Hz)
+
     let prev = 1;
-    let maxStep = 0;
-    for (let z = -61.8; z >= -63.4; z -= 0.025) {
+    let maxFracStep = 0;
+    let peakZ = -61.8;
+    for (let z = -61.8; z >= -63.4; z -= walkStepM) {
       const f = bridgeFarDoorShutFraction(z, false, false, 0);
       expect(f).toBeLessThanOrEqual(prev + 1e-9);
-      maxStep = Math.max(maxStep, prev - f);
+      const step = prev - f;
+      if (step > maxFracStep) {
+        maxFracStep = step;
+        peakZ = z;
+      }
       prev = f;
     }
-    // Max single-tick change < 0.025 (i.e. < 0.055 m of the 2.2 m travel — smooth rise, zero jump)
-    expect(maxStep).toBeLessThan(0.025);
-    // Fully open by z = -63.4 and across far ledge / doorway
-    expect(bridgeFarDoorShutFraction(-63.4, false, false, 0)).toBe(0);
-    expect(bridgeFarDoorShutFraction(-65.0, false, false, 0)).toBe(0);
-    // Unobstructed return after key taken or during escape (across all z)
-    for (const z of [-65.0, -63.5, -62.0, -59.5, -55.0]) {
+    const maxTravelPerTickM = maxFracStep * travelM;
+    // Analytic peak at z = -62.60 m: 1.5/1.6 * (1.3/60) * 2.2 = 0.04469 m/tick
+    expect(peakZ).toBeCloseTo(-62.6, 1);
+    expect(maxTravelPerTickM).toBeCloseTo(0.04469, 3);
+    expect(maxTravelPerTickM).toBeLessThan(0.05);
+
+    // Standing still holds exact door height (0 delta)
+    const holdA = bridgeFarDoorShutFraction(-62.6, false, false, 0);
+    const holdB = bridgeFarDoorShutFraction(-62.6, false, false, 0);
+    expect(Math.abs(holdB - holdA)).toBe(0);
+
+    // Reversing on approach smoothly re-lowers door (same bounded per-tick step, zero snap)
+    let revPrev = bridgeFarDoorShutFraction(-63.4, false, false, 0);
+    let maxRevStep = 0;
+    for (let z = -63.4; z <= -61.8; z += walkStepM) {
+      const f = bridgeFarDoorShutFraction(z, false, false, 0);
+      expect(f).toBeGreaterThanOrEqual(revPrev - 1e-9);
+      maxRevStep = Math.max(maxRevStep, f - revPrev);
+      revPrev = f;
+    }
+    expect(maxRevStep * travelM).toBeLessThan(0.05);
+
+    // Key room real door states: trap drop (0 -> 1 over 1s) and gear-jam reopen (1 -> 0 over 3s)
+    expect(bridgeFarDoorShutFraction(-67.2, true, false, 0.0)).toBe(0);
+    expect(bridgeFarDoorShutFraction(-67.2, true, false, 0.5)).toBeCloseTo(0.5, 6);
+    expect(bridgeFarDoorShutFraction(-67.2, true, false, 1.0)).toBe(1);
+
+    // Zero snap on return state switches (keyTaken false->true at pedestal z=-67.2, escapeActive false->true at burial z=-111.1)
+    const beforeKey = bridgeFarDoorShutFraction(-67.2, false, false, 0);
+    const afterKey = bridgeFarDoorShutFraction(-67.2, true, false, 0);
+    expect(Math.abs(afterKey - beforeKey)).toBe(0);
+    const beforeEscape = bridgeFarDoorShutFraction(-111.1, true, false, 0);
+    const afterEscape = bridgeFarDoorShutFraction(-111.1, true, true, 0);
+    expect(Math.abs(afterEscape - beforeEscape)).toBe(0);
+
+    // Unobstructed return across entire bridge span
+    for (const z of [-65.0, -63.5, -62.6, -61.8, -59.5, -55.0]) {
       expect(bridgeFarDoorShutFraction(z, true, false, 0)).toBe(0);
       expect(bridgeFarDoorShutFraction(z, true, true, 0)).toBe(0);
     }
