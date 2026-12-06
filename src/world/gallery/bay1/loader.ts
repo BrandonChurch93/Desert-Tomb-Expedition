@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn } from '../../../parts/register';
+import { bindLightSumReaders } from '../lightSumReaders';
 import {
   applyGalleryFireLight,
   computeBakeTint,
@@ -301,7 +302,6 @@ export async function loadGalleryBay1(
     if (part.id === 'king_left1') applyKingSatinGold(mat);
     disposables.push(mat);
 
-    let hookedSum = false;
     gltf.scene.traverse((child) => {
       if (child instanceof THREE.Mesh) {
         child.material = mat;
@@ -317,19 +317,12 @@ export async function loadGalleryBay1(
           unit: 'gallery',
           partId: part.partId,
         };
-        if (usingMultiSheets && !hookedSum) {
-          hookedSum = true;
-          const prevRender = child.onBeforeRender;
-          child.onBeforeRender = function (renderer, scene, camera, geometry, material, grp) {
-            sumKing1Layers(renderer);
-            prevRender.call(this, renderer, scene, camera, geometry, material, grp);
-          };
-        }
         meshes.push(child);
         disposables.push(child.geometry);
       }
     });
 
+    if (usingMultiSheets) bindLightSumReaders(gltf.scene, sumKing1Layers);
     gltf.scene.name = `bay1_${part.id}`;
     group.add(gltf.scene);
 
