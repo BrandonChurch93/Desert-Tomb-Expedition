@@ -319,6 +319,7 @@ export class ScorpionRig {
   private readonly tmpV3 = new THREE.Vector3();
   // Optional deterministic surface height sampler (defaults to flat gallery flagstones)
   private groundHeightFn: (x: number, z: number) => number = () => GALLERY_FLOOR_Y;
+  private hasCustomGroundSampler = false;
 
   constructor(seed: number = showcaseConfig.seed, tickHz: number = showcaseConfig.clock.tickHz) {
     this.seed = seed >>> 0;
@@ -980,6 +981,7 @@ export class ScorpionRig {
    * Pass null to revert to flat GALLERY_FLOOR_Y.
    */
   setGroundHeightSampler(fn: ((x: number, z: number) => number) | null): void {
+    this.hasCustomGroundSampler = fn !== null;
     this.groundHeightFn = fn ?? (() => GALLERY_FLOOR_Y);
     for (const leg of this.legs) {
       if (!leg.inSwing) {
@@ -1093,15 +1095,15 @@ export class ScorpionRig {
     const L2 = SCORPION_TIBIA_LENGTH_M;
     const minDist = Math.abs(L1 - L2) + 0.04;
     const maxDist = L1 + L2 - 0.02;
+    // Exact distal ventral claw-hook vertex offsets relative to footTip (1.30, 0, 0) in scorpion.glb
+    // (covers shallow -30 deg through steep -80 deg tibia pitch to <0.1 mm).
+    const clawHookOffsets: readonly [number, number][] = [
+      [-0.0061, -0.0548],
+      [-0.0045, -0.0532],
+      [-0.0036, -0.0500],
+    ];
 
-    for (const leg of this.legs) {
-      const footLocal = this.tmpV2.copy(leg.plantedWorld);
-      this.bodyGroup.worldToLocal(footLocal);
-
-      const dx = footLocal.x - leg.hipLocal.x;
-      const dy = footLocal.y - leg.hipLocal.y;
-      const dz = footLocal.z - leg.hipLocal.z;
-
+    const solveOne = (dx: number, dy: number, dz: number) => {
       const r = Math.hypot(dx, dz);
       const rawDist = Math.hypot(r, dy);
       const dist = clamp(rawDist, minDist, maxDist);
@@ -1125,15 +1127,78 @@ export class ScorpionRig {
         Math.abs(rawCoxaYaw - coxaYaw) +
         Math.abs(rawFemurPitch - femurPitch) +
         Math.abs(rawKneePitch - kneePitch);
+      return { coxaYaw, femurPitch, kneePitch, pastRad };
+    };
 
-      leg.coxaYawRad = coxaYaw;
-      leg.femurPitchRad = femurPitch;
-      leg.kneePitchRad = kneePitch;
-      leg.jointPastLimitDeg = (pastRad * 180) / Math.PI;
+    const cosBodyYaw = Math.cos(this.yawRad);
+    const sinBodyYaw = Math.sin(this.yawRad);
 
-      leg.coxaGroup.rotation.set(0, coxaYaw, 0);
-      leg.femurGroup.rotation.set(0, 0, femurPitch);
-      leg.tibiaGroup.rotation.set(0, 0, kneePitch);
+    for (const leg of this.legs) {
+      const footLocal = this.tmpV2.copy(leg.plantedWorld);
+      this.bodyGroup.worldToLocal(footLocal);
+
+      const dx = footLocal.x - leg.hipLocal.x;
+      let dy = footLocal.y - leg.hipLocal.y;
+      const dz = footLocal.z - leg.hipLocal.z;
+
+      let sol = solveOne(dx, dy, dz);
+
+      // When a real surface sampler (Gallery sloping sand + flagstones) is active, lift the IK
+      // footTip centerline by the exact ventral tarsal-claw drop at the solved tibia pitch (plus
+      // local sloping-sand elevation across the +/-24 mm claw-prong footprint) so the lowest drawn
+      // claw vertex rests on the visible surface instead of sinking -16..-37 mm below it.
+      if (this.hasCustomGroundSampler) {
+        const theta = sol.femurPitch + sol.kneePitch;
+        const sinT = Math.sin(theta);
+        const cosT = Math.cos(theta);
+        let ventralDropM = 0;
+        let hookDeltaR = 0;
+        for (let hi = 0; hi < clawHookOffsets.length; hi++) {
+          const [hx, hy] = clawHookOffsets[hi];
+          const drop = -(hx * sinT + hy * cosT);
+          if (drop > ventralDropM) {
+            ventralDropM = drop;
+            hookDeltaR = hx * cosT - hy * sinT;
+          }
+        }
+
+        // Evaluate sloping ground directly beneath the claw-hook footprint (+/-24 mm lateral prongs)
+        let slopeLiftM = 0;
+        if (!leg.inSwing) {
+          const cosC = Math.cos(sol.coxaYaw);
+          const sinC = Math.sin(sol.coxaYaw);
+          const localOffX = hookDeltaR * cosC;
+          const localOffZ = -hookDeltaR * sinC;
+          const worldOffX = localOffX * cosBodyYaw + localOffZ * sinBodyYaw;
+          const worldOffZ = -localOffX * sinBodyYaw + localOffZ * cosBodyYaw;
+          const hxW = leg.plantedWorld.x + worldOffX;
+          const hzW = leg.plantedWorld.z + worldOffZ;
+          // Lateral prong direction perpendicular to leg plane
+          const latLocalX = sinC * 0.024;
+          const latLocalZ = cosC * 0.024;
+          const latWX = latLocalX * cosBodyYaw + latLocalZ * sinBodyYaw;
+          const latWZ = -latLocalX * sinBodyYaw + latLocalZ * cosBodyYaw;
+          const maxHookSurfaceY = Math.max(
+            leg.plantedWorld.y,
+            this.sampleGroundY(hxW, hzW),
+            this.sampleGroundY(hxW + latWX, hzW + latWZ),
+            this.sampleGroundY(hxW - latWX, hzW - latWZ),
+          );
+          slopeLiftM = Math.max(0, maxHookSurfaceY - leg.plantedWorld.y);
+        }
+
+        dy += ventralDropM + slopeLiftM + 0.002;
+        sol = solveOne(dx, dy, dz);
+      }
+
+      leg.coxaYawRad = sol.coxaYaw;
+      leg.femurPitchRad = sol.femurPitch;
+      leg.kneePitchRad = sol.kneePitch;
+      leg.jointPastLimitDeg = (sol.pastRad * 180) / Math.PI;
+
+      leg.coxaGroup.rotation.set(0, sol.coxaYaw, 0);
+      leg.femurGroup.rotation.set(0, 0, sol.femurPitch);
+      leg.tibiaGroup.rotation.set(0, 0, sol.kneePitch);
     }
   }
 
@@ -1307,12 +1372,54 @@ interface SandTriangle {
   ax: number; ay: number; az: number;
   bx: number; by: number; bz: number;
   cx: number; cy: number; cz: number;
+  alx: number; aly: number; alz: number;
+  blx: number; bly: number; blz: number;
+  clx: number; cly: number; clz: number;
   minX: number; maxX: number; minZ: number; maxZ: number;
 }
 
 function smoothstep01(e0: number, e1: number, x: number): number {
   const t = clamp((x - e0) / (e1 - e0), 0, 1);
   return t * t * (3 - 2 * t);
+}
+
+function sandFract(x: number): number {
+  return x - Math.floor(x);
+}
+
+function sandHash21(px: number, py: number): number {
+  let x = sandFract(px * 123.34);
+  let y = sandFract(py * 456.21);
+  const d = x * (x + 45.32) + y * (y + 45.32);
+  x += d;
+  y += d;
+  return sandFract(x * y);
+}
+
+function sandValNoise(px: number, py: number): number {
+  const ix = Math.floor(px);
+  const iy = Math.floor(py);
+  let fx = px - ix;
+  let fy = py - iy;
+  fx = fx * fx * (3 - 2 * fx);
+  fy = fy * fy * (3 - 2 * fy);
+  const a = sandHash21(ix, iy);
+  const b = sandHash21(ix + 1, iy);
+  const c = sandHash21(ix, iy + 1);
+  const d = sandHash21(ix + 1, iy + 1);
+  return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy;
+}
+
+function evalGallerySandAlpha(lx: number, ly: number, lz: number): number {
+  const driftN =
+    0.55 * sandValNoise(lx * 2.2, lz * 2.2) +
+    0.30 * sandValNoise(lx * 2.2 * 2.7 + 13.1, lz * 2.2 * 2.7 + 7.4) +
+    0.15 * sandValNoise(lx * 2.2 * 7.9 + 3.7, lz * 2.2 * 7.9 + 19.2);
+  const grainN = sandValNoise(lx * 28.0, lz * 28.0);
+  const perturb = (driftN - 0.5) * 0.022 + (grainN - 0.5) * 0.008;
+  const edgeA = smoothstep01(0.001, 0.036, ly + perturb);
+  const opq = smoothstep01(0.034, 0.046, ly);
+  return edgeA * (1 - opq) + opq;
 }
 
 /**
@@ -1365,6 +1472,9 @@ export function createGallerySandSurfaceSampler(
         const i0 = idx ? idx.getX(t * 3) : t * 3;
         const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
         const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+        const alx = pos.getX(i0), aly = pos.getY(i0), alz = pos.getZ(i0);
+        const blx = pos.getX(i1), bly = pos.getY(i1), blz = pos.getZ(i1);
+        const clx = pos.getX(i2), cly = pos.getY(i2), clz = pos.getZ(i2);
         applySandLip(vA, i0);
         applySandLip(vB, i1);
         applySandLip(vC, i2);
@@ -1378,6 +1488,9 @@ export function createGallerySandSurfaceSampler(
           ax: vA.x, ay: vA.y, az: vA.z,
           bx: vB.x, by: vB.y, bz: vB.z,
           cx: vC.x, cy: vC.y, cz: vC.z,
+          alx, aly, alz,
+          blx, bly, blz,
+          clx, cly, clz,
           minX: Math.min(vA.x, vB.x, vC.x),
           maxX: Math.max(vA.x, vB.x, vC.x),
           minZ,
@@ -1414,6 +1527,11 @@ export function createGallerySandSurfaceSampler(
       const u = (d11 * d20 - d01 * d21) * inv;
       const v = (d00 * d21 - d01 * d20) * inv;
       if (u >= eps && v >= eps && u + v <= 1 - eps) {
+        const w = 1 - u - v;
+        const lx = w * t.alx + v * t.blx + u * t.clx;
+        const ly = w * t.aly + v * t.bly + u * t.cly;
+        const lz = w * t.alz + v * t.blz + u * t.clz;
+        if (evalGallerySandAlpha(lx, ly, lz) < 0.5) continue;
         const y = t.ay + u * (t.cy - t.ay) + v * (t.by - t.ay);
         if (y > bestY) bestY = y;
       }
