@@ -82,6 +82,13 @@ export interface KeyroomUnitResult {
  * Builds the complete Phase 4 Key Room / Spiked Ceiling unit (Area 6).
  * 100% deterministic from `seed` and `tier`; staging in code (stand-in); well within rough-tier budgets.
  */
+/** True for the carved stone exit the mechanisms layer hangs on the far door (exitSlab.ts: its face material's name). */
+function isInstalledCarvedExit(object: THREE.Object3D): boolean {
+  if (!(object instanceof THREE.Mesh)) return false;
+  const list: THREE.Material[] = Array.isArray(object.material) ? object.material : [object.material];
+  return list.some((material) => material.name === 'keyroom_carved_exit_face');
+}
+
 export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnitResult {
   const seed = options.seed ?? KEYROOM_DEFAULT_SEED;
   const tier: KeyroomTier = options.tier ?? 'rough';
@@ -289,12 +296,21 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const keepLook = (): void => {
     for (const door of [built.entryDoorMesh, built.exitDoorMesh]) {
       let leafFound = false;
+      // look round 21: the carved stone exit the mechanisms layer installs (exitSlab.ts, main a55b9185) is the far
+      // door that is seen. It is left drawing, and the slab beneath it stays that layer's non-drawing carrier:
+      // one door, not two.
+      let carvedExitInstalled = false;
       for (const child of door.children) {
         if (child.name.startsWith('hero_door_keyroom')) {
+          if (door === built.exitDoorMesh && isInstalledCarvedExit(child)) {
+            carvedExitInstalled = true;
+            continue;
+          }
           leafFound = true;
           if (child.visible) child.visible = false;
         }
       }
+      if (carvedExitInstalled) continue;
       const wanted = door === built.exitDoorMesh && farDoorMaterial ? farDoorMaterial : slabDoorMaterial;
       if ((leafFound || door.material === materials.dropDoor || door.material === slabDoorMaterial) && door.material !== wanted) {
         door.material = wanted;
