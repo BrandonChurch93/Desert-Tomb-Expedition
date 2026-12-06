@@ -101,6 +101,13 @@ export const GALLERY_POLISH = {
   crackStations: 22,
   crackShaftCards: 0,
   crackSandGrains: 760,
+  /** Round 37A, the sand's fall as grains: how many fall, the source's radius at the crack and the spread at the heap (m). */
+  sandFallGrains: 2400,
+  sandFallSourceM: 0.035,
+  sandFallSpreadM: 0.42,
+  /** Round 37A, dust hanging round the fall: how many clumps and how far out they reach (m). */
+  sandHangDust: 560,
+  sandHangReachM: 1.9,
 } as const;
 
 export interface GalleryPolishUniforms {
@@ -349,6 +356,61 @@ const SAND_FRAG = /* glsl */ `
   }
 `;
 
+// Round 37A: the sand under the crack as grains. Each point is one grain (or one clump of hanging dust): it leaves the
+// crack's middle at rest, quickens as it falls, drifts outward on the way down and lands on the heap where it stands.
+// A grain smaller than a pixel keeps its pixel and gives up light in proportion, so the fall never closes into a line.
+// The light on it is the torches' (uShare is the share of the hall's torches burning), strongest at their height.
+const GRAIN_VERT = /* glsl */ `
+  uniform float uTimeS;
+  uniform float uViewH;
+  attribute vec4 aGrain; // phase, falls per second, size (m), kind (0 a falling grain, 1 hanging dust)
+  attribute vec4 aDrift; // metres sideways (x, z) by the end, a sway phase, metres fallen by the end
+  varying float vFade;
+  varying float vSoft;
+  void main() {
+    vec3 p = position;
+    float t = fract( aGrain.x + uTimeS * aGrain.y );
+    float seen;
+    if ( aGrain.w < 0.5 ) {
+      float fall = t * ( 0.22 + 0.78 * t );
+      p.y -= fall * aDrift.w;
+      p.xz += aDrift.xy * pow( fall, 1.35 );
+      p.x += sin( t * 7.0 + aDrift.z * 6.28 ) * 0.012 * fall;
+      // the trickle comes in spurts: what left the crack at a thin moment stays thin all the way down
+      float left = uTimeS - t / aGrain.y;
+      float spurt = 0.3 + 0.7 * smoothstep( -0.5, 0.7, sin( left * 1.9 ) + 0.7 * sin( left * 0.73 + 1.3 ) );
+      seen = smoothstep( 0.0, 0.03, t ) * ( 1.0 - smoothstep( 0.985, 1.0, t ) ) * spurt;
+      vSoft = 0.0;
+    } else {
+      p.y -= t * aDrift.w;
+      p.x += aDrift.x * t + 0.1 * sin( uTimeS * 0.21 + aDrift.z * 6.28 );
+      p.z += aDrift.y * t + 0.1 * cos( uTimeS * 0.17 + aDrift.z * 4.1 );
+      seen = smoothstep( 0.0, 0.18, t ) * ( 1.0 - smoothstep( 0.7, 1.0, t ) );
+      vSoft = 1.0;
+    }
+    // torchlight: full at the torches' height, thin up under the vault and down in the heap's own shade
+    float lit = 0.16 + 0.84 * exp( - pow( ( p.y + 1.7 ) / 2.1, 2.0 ) );
+    vec4 mv = modelViewMatrix * vec4( p, 1.0 );
+    float px = aGrain.z * projectionMatrix[1][1] * uViewH * 0.5 / max( - mv.z, 0.3 );
+    vFade = seen * lit * min( 1.0, px * px );
+    gl_PointSize = clamp( px, 1.0, 40.0 );
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const GRAIN_FRAG = /* glsl */ `
+  uniform float uShare;
+  varying float vFade;
+  varying float vSoft;
+  void main() {
+    float d = length( gl_PointCoord - 0.5 );
+    float r = mix( 1.0 - smoothstep( 0.3, 0.5, d ), exp( - d * d * 14.0 ) * 0.3, vSoft );
+    float a = r * vFade * uShare;
+    if ( a < 0.004 ) discard;
+    gl_FragColor = vec4( mix( vec3( 1.0, 0.76, 0.46 ), vec3( 1.0, 0.7, 0.4 ), vSoft ) * a, a );
+  }
+`;
+
 /**
  * The crack as fractured stone: on each side of a jagged gap a lip of broken slab hangs under the ceiling, thick at
  * the gap and thinning away from it; the gap lies back between the lips at the ceiling's own height. The inner
@@ -524,37 +586,88 @@ export function createGalleryCeilingOpening(
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
+  // round 37A: its grains of the old stream column (the first of them) are left undrawn; the dusting along the crack stays
+  sandGeo.setDrawRange(Math.ceil(grains * P.sandStreamShare), grains - Math.ceil(grains * P.sandStreamShare));
   const sand = new THREE.Points(sandGeo, sandMat);
   sand.name = 'gallery_ceiling_opening_sand';
   sand.renderOrder = 9;
   sand.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'ceiling_opening_sand' };
   group.add(sand);
 
-  // the stream itself: a slim card of streaked light from the crack's middle down onto the cone
+  // the heap's profile (the grains land on it)
+  const moundR = 2.3;
+  // round 12: a heap that stands up, 0.63 m at the crown, a soft cone with a rounded tip and long bell slopes
+  const moundH = (r: number): number => 0.64 * Math.exp(-((r / 0.8) ** 1.3)) + 0.014 * (1 - r / moundR);
+  // the stream itself (round 37A): grains, not a card. They leave the crack's middle, fall, spread and land on the
+  // heap; around them dust hangs and sinks slowly. Nothing here is lit but by the torches (uShare).
   const cone = GALLERY_SAND_CONE.centre;
-  const streamTall = origin[1] - (cone[1] + GALLERY_SAND_CONE.height);
-  const streamGeo = new THREE.PlaneGeometry(1.8, streamTall);
+  const landY = (r: number): number => -3.5 + moundH(r);
+  const fallers = P.sandFallGrains;
+  const hangers = P.sandHangDust;
+  const sp = new Float32Array((fallers + hangers) * 3);
+  const sg = new Float32Array((fallers + hangers) * 4);
+  const sd = new Float32Array((fallers + hangers) * 4);
+  for (let g = 0; g < fallers + hangers; g++) {
+    const th = hash01(seed, g, 131) * Math.PI * 2;
+    if (g < fallers) {
+      const r0 = P.sandFallSourceM * Math.sqrt(hash01(seed, g, 132));
+      const rLand = P.sandFallSpreadM * hash01(seed, g, 133) ** 1.6;
+      const th2 = hash01(seed, g, 134) * Math.PI * 2;
+      sp[g * 3] = cone[0] + r0 * Math.cos(th);
+      sp[g * 3 + 1] = origin[1] - 0.02;
+      sp[g * 3 + 2] = cone[2] + r0 * Math.sin(th);
+      sg[g * 4] = hash01(seed, g, 135);
+      sg[g * 4 + 1] = 0.5 + 0.22 * hash01(seed, g, 136); // 1.4 s to 2 s from the vault to the heap
+      sg[g * 4 + 2] = 0.01 + 0.012 * hash01(seed, g, 137) ** 2;
+      sg[g * 4 + 3] = 0;
+      sd[g * 4] = rLand * Math.cos(th2);
+      sd[g * 4 + 1] = rLand * Math.sin(th2);
+      sd[g * 4 + 2] = hash01(seed, g, 138);
+      sd[g * 4 + 3] = origin[1] - 0.02 - landY(Math.hypot(r0 * Math.cos(th) + rLand * Math.cos(th2), r0 * Math.sin(th) + rLand * Math.sin(th2)));
+    } else {
+      // hanging dust: thick near the fall and low over the heap, thinning outward and upward
+      const r = 0.1 + P.sandHangReachM * hash01(seed, g, 141) ** 1.5;
+      const up = 0.25 + 4.2 * hash01(seed, g, 142) ** 1.8;
+      sp[g * 3] = cone[0] + r * Math.cos(th);
+      sp[g * 3 + 1] = landY(r) + up;
+      sp[g * 3 + 2] = cone[2] + r * Math.sin(th);
+      sg[g * 4] = hash01(seed, g, 143);
+      sg[g * 4 + 1] = 0.035 + 0.04 * hash01(seed, g, 144); // 13 s to 29 s a life
+      sg[g * 4 + 2] = 0.05 + 0.09 * hash01(seed, g, 145);
+      sg[g * 4 + 3] = 1;
+      sd[g * 4] = (hash01(seed, g, 146) - 0.5) * 0.5;
+      sd[g * 4 + 1] = (hash01(seed, g, 147) - 0.5) * 0.5;
+      sd[g * 4 + 2] = hash01(seed, g, 148);
+      sd[g * 4 + 3] = Math.min(up - 0.05, 0.15 + 0.35 * hash01(seed, g, 149));
+    }
+  }
+  const streamGeo = new THREE.BufferGeometry();
+  streamGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  streamGeo.setAttribute('aGrain', new THREE.BufferAttribute(sg, 4));
+  streamGeo.setAttribute('aDrift', new THREE.BufferAttribute(sd, 4));
+  streamGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(cone[0], -0.25, cone[2]), 5);
   const streamMat = new THREE.ShaderMaterial({
-    vertexShader: SHAFT_VERT,
-    fragmentShader: STREAM_FRAG,
-    uniforms: { uTimeS: { value: 0 }, uShare: { value: 0 } },
+    vertexShader: GRAIN_VERT,
+    fragmentShader: GRAIN_FRAG,
+    uniforms: { uTimeS: { value: 0 }, uShare: { value: 0 }, uViewH: { value: 765 } },
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
   });
-  const stream = new THREE.Mesh(streamGeo, streamMat);
+  const stream = new THREE.Points(streamGeo, streamMat);
   stream.name = 'gallery_sand_stream';
-  stream.position.set(cone[0], origin[1] - streamTall / 2, cone[2]);
   stream.renderOrder = 8;
   stream.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_stream', state: 'in work' };
+  // a grain's size on the picture follows the picture actually being drawn (a still, a rough page, a headset eye)
+  const viewSize = new THREE.Vector2();
+  stream.onBeforeRender = (renderer): void => {
+    const target = renderer.getRenderTarget();
+    streamMat.uniforms.uViewH.value = target ? target.height : renderer.getDrawingBufferSize(viewSize).y;
+  };
   group.add(stream);
 
   // the mound the sand has built: a wide soft heap of warm ochre sand over the small cone
   const moundPts: THREE.Vector2[] = [];
-  const moundR = 2.3;
-  // round 12: a heap that stands up, 0.63 m at the crown, a soft cone with a rounded tip and long bell slopes
-  const moundH = (r: number): number => 0.64 * Math.exp(-((r / 0.8) ** 1.3)) + 0.014 * (1 - r / moundR);
   for (let k = 0; k <= 40; k++) {
     const r = moundR * (1 - k / 40);
     // a low bell: a rounded crown, long slopes, and a foot that thins to nothing on the flagstones
@@ -673,6 +786,8 @@ export function createGalleryCeilingOpening(
       for (const m of shaftMats) m.dispose();
       sandGeo.dispose();
       sandMat.dispose();
+      streamGeo.dispose();
+      streamMat.dispose();
       moundGeo.dispose();
       moundMat.dispose();
       coreGeo.dispose();
@@ -895,35 +1010,6 @@ const AIR_NOISE = /* glsl */ `
     return mix( mix( gHash( i ), gHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( gHash( i + vec2( 0.0, 1.0 ) ), gHash( i + vec2( 1.0, 1.0 ) ), f.x ), f.y );
   }
   float gFbm( vec2 p ) { return 0.55 * gNoise( p ) + 0.3 * gNoise( p * 2.1 + 3.7 ) + 0.15 * gNoise( p * 4.3 + 9.1 ); }
-`;
-
-const STREAM_FRAG = /* glsl */ `
-  uniform float uTimeS;
-  uniform float uShare;
-  varying vec2 vUv;
-  ${AIR_NOISE}
-  void main() {
-    // metres off the stream's line (the card is 1.8 m wide); a powdery trickle, never a line
-    float off = ( vUv.x - 0.5 ) * 1.8;
-    float down = 1.0 - vUv.y;
-    float sway = 0.06 * ( gNoise( vec2( down * 5.0 - uTimeS * 0.4, 2.0 ) ) - 0.5 );
-    float d = off - sway;
-    float w = mix( 0.07, 0.2, down );
-    float body = exp( - d * d / ( w * w ) );
-    // broken into strands with gaps, falling
-    float strands = smoothstep( 0.42, 0.8, gNoise( vec2( d * 26.0 + 5.0, down * 9.0 - uTimeS * 1.6 ) ) );
-    float gaps = smoothstep( 0.3, 0.7, gFbm( vec2( d * 7.0, down * 15.0 - uTimeS * 2.3 ) ) );
-    float powder = 0.55 + 0.45 * gFbm( vec2( d * 11.0 + 9.0, down * 30.0 - uTimeS * 3.4 ) );
-    float trickle = body * ( 0.6 + 0.4 * strands * gaps ) * powder * 0.27 + exp( - d * d / ( 7.0 * w * w ) ) * 0.085 * powder;
-    // dust fanning out low down where it lands on the cone
-    float low = smoothstep( 0.72, 1.0, down );
-    float fw = 0.2 + 0.75 * low * low;
-    float fan = exp( - off * off / ( fw * fw ) ) * low * ( 0.3 + 0.7 * gFbm( vec2( off * 3.2 + uTimeS * 0.03, down * 26.0 - uTimeS * 0.2 ) ) ) * 0.3;
-    float ends = smoothstep( 0.0, 0.05, down ) * smoothstep( 1.0, 0.985, down ) * ( 1.0 - smoothstep( 0.82, 0.9, abs( vUv.x - 0.5 ) * 2.0 ) );
-    float a = ( trickle + fan ) * ends * uShare;
-    if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 1.0, 0.68, 0.32 ) * a, a );
-  }
 `;
 
 // flat sheets of haze low over the flagstones: wisps drawn in the floor's own plan, so they lie along it
