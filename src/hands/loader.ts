@@ -232,27 +232,31 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
 }
 
 /**
- * Build a tapered, naturally creased proximal woven-linen sleeve hem matched to
+ * Build a physical wrist-to-shoulder woven-linen sleeve continuation matched to
  * `explorer_cuff_canvas_{left,right}` (which terminates open at z = 0.22 m).
- * Compared to a long uniform tube, this alternative is 6.4 cm shorter (terminating
- * at z = 0.312 m, still 4.4 cm past the bare skin stump at z = 0.2684 m), tapers
- * anatomically along the forearm with gathered wrist-hem pleats and soft underside
- * gravity drape, and keeps UVs strictly in the plain woven-linen mid-band so no
- * artificial repeating border stripe wraps the forearm.
+ * Preserves the exact wrist/mid-forearm tapered profile of R4 tapered-hem
+ * (z = 0.148..0.274 m) with +3 mm skin clearance, then continues naturally up
+ * the forearm toward the shoulder (z = 0.325..0.820 m) with plain woven-linen
+ * UVs (strictly in v = [0.14, 0.42] to avoid decorative cuff-border stripes)
+ * so real simulated downward reaches and weight-dips exit cleanly off the bottom
+ * of the viewport instead of exposing a floating rounded stub over the crate,
+ * while normal first-person views stay identical and exit behind the camera.
  */
 function buildProximalSleeveContinuation(side: HandSide): THREE.BufferGeometry {
   const sx = side === 'left' ? 1 : -1;
-  // Tapered anatomical forearm cross-sections: [z, cx, cy, rx, ry, foldAmp, drapeY]
-  // Distal lip (z = 0.148) tucks cleanly inside the rolled GLB cuff to avoid seam
-  // intersection; mid-forearm gathers softly with woven pleats then tapers smoothly.
+  // Physical wrist-to-shoulder cross-sections: [z, cx, cy, rx, ry, foldAmp, drapeY]
   const rings: ReadonlyArray<[number, number, number, number, number, number, number]> = [
     [0.148, sx * 0.013, -0.004, 0.0450, 0.0465, 0.0005, 0.0000],
     [0.176, sx * 0.017, -0.005, 0.0490, 0.0500, 0.0022, -0.0010],
     [0.208, sx * 0.021, -0.006, 0.0512, 0.0515, 0.0030, -0.0022],
     [0.242, sx * 0.025, -0.008, 0.0518, 0.0512, 0.0028, -0.0026],
-    [0.274, sx * 0.026, -0.010, 0.0510, 0.0505, 0.0020, -0.0020],
-    [0.298, sx * 0.026, -0.012, 0.0440, 0.0440, 0.0010, -0.0012],
-    [0.312, sx * 0.026, -0.013, 0.0315, 0.0315, 0.0000, 0.0000],
+    [0.274, sx * 0.026, -0.010, 0.0510, 0.0505, 0.0024, -0.0024],
+    [0.340, sx * 0.025, -0.009, 0.0520, 0.0512, 0.0026, -0.0022],
+    [0.430, sx * 0.022, -0.003, 0.0550, 0.0535, 0.0028, -0.0020],
+    [0.540, sx * 0.018,  0.008, 0.0580, 0.0565, 0.0024, -0.0016],
+    [0.670, sx * 0.014,  0.024, 0.0605, 0.0590, 0.0020, -0.0012],
+    [0.800, sx * 0.010,  0.042, 0.0615, 0.0600, 0.0012, -0.0006],
+    [0.820, sx * 0.010,  0.045, 0.0440, 0.0430, 0.0000,  0.0000],
   ];
   const radialSegs = 32;
   const cols = radialSegs + 1;
@@ -262,8 +266,8 @@ function buildProximalSleeveContinuation(side: HandSide): THREE.BufferGeometry {
 
   for (let r = 0; r < rings.length; r++) {
     const [z, cx, cy, rx, ry, foldAmp, drapeY] = rings[r]!;
-    // Keep v strictly inside [0.12, 0.72] (plain woven linen mid-band, never crossing decorative border)
-    const v = 0.12 + ((z - 0.148) / 0.165) * 0.60;
+    // Keep v strictly inside [0.14, 0.42] (plain woven linen band, zero decorative stripe)
+    const v = 0.14 + ((z - 0.148) / 0.672) * 0.28;
     for (let c = 0; c <= radialSegs; c++) {
       const u = c / radialSegs;
       const theta = u * Math.PI * 2;
@@ -272,9 +276,9 @@ function buildProximalSleeveContinuation(side: HandSide): THREE.BufferGeometry {
       // Organic gathered linen creases (3-lobe primary + 4-lobe diagonal + 6-lobe fine gather)
       const crease =
         foldAmp *
-        (0.50 * Math.sin(theta * 3 + z * 18.0 + sx * 0.4) +
-          0.32 * Math.cos(theta * 4 - z * 12.0) +
-          0.18 * Math.sin(theta * 6 + z * 24.0));
+        (0.50 * Math.sin(theta * 3 + z * 16.0 + sx * 0.4) +
+          0.32 * Math.cos(theta * 4 - z * 11.0) +
+          0.18 * Math.sin(theta * 6 + z * 22.0));
       // Soft downward cloth drape along the underside (sinT < 0)
       const underside = Math.max(0, -sinT);
       const yDrape = drapeY * underside * underside;
@@ -296,11 +300,11 @@ function buildProximalSleeveContinuation(side: HandSide): THREE.BufferGeometry {
     }
   }
 
-  // Inset watertight proximal cap at z = 0.312 (tucked slightly inward so it is never exposed)
+  // Watertight proximal cap at z = 0.825 (off-screen / behind camera even at full crate reach)
   const lastRingStart = (rings.length - 1) * cols;
   const capCenterIdx = positions.length / 3;
-  positions.push(sx * 0.024, -0.013, 0.312);
-  uvs.push(0.5, 0.72);
+  positions.push(sx * 0.010, 0.045, 0.825);
+  uvs.push(0.5, 0.42);
   for (let c = 0; c < radialSegs; c++) {
     indices.push(lastRingStart + c, capCenterIdx, lastRingStart + c + 1);
   }
