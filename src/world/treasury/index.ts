@@ -269,10 +269,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     if (asset && disposed) { group.remove(asset.object); asset.dispose(); }
     blenderAsset = disposed ? null : asset;
     if (blenderAsset) {
-      // R10 Trial A: localized rear carved stone dark-to-light falloff & corner occlusion (zero global light or Hall impact)
+      // R10 Trial A+B: localized rear carved stone falloff + dusted floor/heap & physically grounded vessel contact AO
       applyTreasuryShellArt(blenderAsset.material, {
         rearCornerOcclusion: true,
-        dustedFloorAndContact: false,
+        dustedFloorAndContact: true,
       });
     }
     if (blenderAsset && tier === 'rough') {

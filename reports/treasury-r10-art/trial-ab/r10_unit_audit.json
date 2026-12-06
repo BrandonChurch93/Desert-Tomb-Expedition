@@ -1,0 +1,61 @@
+{
+  "geometry": {
+    "shellTris": 6938,
+    "figRoughTris": 13000,
+    "figFilmTris": 31822,
+    "liveRoughTotalTris": 33315,
+    "liveRoughDraws": 20,
+    "liveFilmTotalTris": 63595
+  },
+  "roughVisibleTreasuryOnly": {
+    "coldPreShellLoad": {
+      "tris": 19191,
+      "draws": 28,
+      "texCount": 27,
+      "levels": 230,
+      "baseBytes": 4521984,
+      "mipBytes": 6029276,
+      "mipMiB": 5.75,
+      "mipDecimalMB": 6.029,
+      "byDim": {
+        "128x128:L8": 13,
+        "256x256:L9": 14
+      }
+    },
+    "coldLoadPeakBeforeFallbackDispose": {
+      "mipBytes": 18612184,
+      "mipMiB": 17.75,
+      "mipDecimalMB": 18.612
+    },
+    "steadyStateAfterLoad": {
+      "tris": 13401,
+      "draws": 20,
+      "texCount": 21,
+      "levels": 181,
+      "baseBytes": 11599872,
+      "mipBytes": 15466468,
+      "mipMiB": 14.75,
+      "mipDecimalMB": 15.466,
+      "byDim": {
+        "128x128:L8": 13,
+        "256x256:L9": 5,
+        "1024x1024:L11": 2,
+        "512x512:L10": 1
+      }
+    }
+  },
+  "filmVisibleTreasuryOnly": {
+    "tris": 24859,
+    "draws": 20,
+    "texCount": 21,
+    "levels": 216,
+    "baseBytes": 69206016,
+    "mipBytes": 92274660,
+    "mipMiB": 88,
+    "mipDecimalMB": 92.275,
+    "byDim": {
+      "512x512:L10": 18,
+      "2048x2048:L12": 3
+    }
+  }
+}

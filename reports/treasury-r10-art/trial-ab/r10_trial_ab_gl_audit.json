@@ -1,0 +1,139 @@
+{
+  "rough": {
+    "tier": "rough",
+    "savedFiles": {
+      "r10_trial_ab_rough_player_motion.png": {
+        "bytes": 486557,
+        "sha256": "c55d1e9c3caee027a7a15d7bf7c7bb2c62d22e630efafd5711ee4600b32fa16b",
+        "tick": 9468,
+        "walker": {
+          "x": 10,
+          "y": -3.5,
+          "z": -40.162,
+          "yaw": -1.4833602540320263,
+          "pitch": -0.1,
+          "eyeY": -1.85,
+          "moving": false,
+          "running": false,
+          "speedScale": 1,
+          "movingTowardExit": false
+        }
+      },
+      "r10_trial_ab_rough_s05.png": {
+        "bytes": 990312,
+        "sha256": "a3ad7947f238dd3e1095028b24b8a6ecf162d87ad5861783bfce3cc3abb3652c"
+      },
+      "r10_trial_ab_rough_chest.png": {
+        "bytes": 859515,
+        "sha256": "140ef48670fb78d2dc315a82d27933879dc38b01db323a2c4379637b2915ac5a"
+      },
+      "r10_trial_ab_rough_jars.png": {
+        "bytes": 936329,
+        "sha256": "3f9e33398379e1ed5eea878928b16db34a232b93a757aa2a2ba640279e320a86"
+      },
+      "r10_trial_ab_rough_travel_enter.png": {
+        "bytes": 956549,
+        "sha256": "8c5f3ca3ca45dbeee45dcfdce2f6a642ba86efd412df402a826721bd5c2a4de4"
+      },
+      "r10_trial_ab_rough_travel_exit.png": {
+        "bytes": 1230177,
+        "sha256": "a965d6b4d5f8b6d6d75bee09d9fafabdc5a3ec3bd4f09fbeb7fae73bf8d4a669"
+      }
+    },
+    "glAudit": {
+      "liveCount": 356,
+      "deletedCount": 1,
+      "ever2048Count": 54,
+      "live2048Count": 54,
+      "totalLiveLevels": 3145,
+      "liveBaseBytes": 1362351644,
+      "liveMipBytes": 1792595180,
+      "liveMipMiB": 1709.552,
+      "liveMipDecimalMB": 1792.595,
+      "liveByDim": {
+        "1x1:L1": 1,
+        "1x1:L1:cube": 1,
+        "336x128:L1": 2,
+        "128x64:L1": 1,
+        "256x256:L1:cube": 1,
+        "512x512:L10:cube": 1,
+        "64x512:L10": 1,
+        "256x256:L9": 96,
+        "16x16:L1": 1,
+        "128x128:L8": 93,
+        "512x512:L10": 9,
+        "768x1024:L1": 2,
+        "1280x720:L1": 3,
+        "32x32:L1": 1,
+        "512x512:L1": 8,
+        "256x256:L1": 8,
+        "1024x1024:L1": 1,
+        "2048x2048:L12": 42,
+        "1024x1024:L11": 60,
+        "4x4:L1": 1,
+        "4x4:L3": 4,
+        "1024x768:L11": 2,
+        "2048x1024:L12": 3,
+        "1024x2048:L12": 6,
+        "1024x512:L11": 1,
+        "4096x4096:L13": 3,
+        "256x512:L10": 1,
+        "512x256:L10": 3
+      }
+    }
+  },
+  "film": {
+    "tier": "film",
+    "savedFiles": {
+      "r10_trial_ab_film_s05.png": {
+        "bytes": 950561,
+        "sha256": "eab36398f684d48e0cfe8d0b860449f8e665228423fcafa441b2706010a9b46c"
+      },
+      "r10_trial_ab_film_jars.png": {
+        "bytes": 910559,
+        "sha256": "8ac485a95b6f0275baa639993b1a760659b69f5546fe2e541c2ff23b1bc1c4ba"
+      }
+    },
+    "glAudit": {
+      "liveCount": 357,
+      "deletedCount": 1,
+      "ever2048Count": 54,
+      "live2048Count": 54,
+      "totalLiveLevels": 3146,
+      "liveBaseBytes": 1377097244,
+      "liveMipBytes": 1807340780,
+      "liveMipMiB": 1723.614,
+      "liveMipDecimalMB": 1807.341,
+      "liveByDim": {
+        "1x1:L1": 1,
+        "1x1:L1:cube": 1,
+        "336x128:L1": 2,
+        "128x64:L1": 1,
+        "256x256:L1:cube": 1,
+        "512x512:L10:cube": 1,
+        "64x512:L10": 1,
+        "256x256:L9": 96,
+        "16x16:L1": 1,
+        "128x128:L8": 93,
+        "512x512:L10": 9,
+        "768x1024:L1": 2,
+        "1280x720:L1": 4,
+        "32x32:L1": 1,
+        "512x512:L1": 8,
+        "256x256:L1": 8,
+        "1024x1024:L1": 1,
+        "2048x2048:L12": 42,
+        "4x4:L1": 1,
+        "1024x1024:L11": 60,
+        "1024x2048:L12": 6,
+        "4x4:L3": 4,
+        "1024x768:L11": 2,
+        "2048x1024:L12": 3,
+        "1024x512:L11": 1,
+        "4096x4096:L13": 3,
+        "256x512:L10": 1,
+        "512x256:L10": 3
+      }
+    }
+  }
+}
