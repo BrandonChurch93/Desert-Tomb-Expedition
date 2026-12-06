@@ -30,7 +30,7 @@ Since that commit, not yet in a still: a smaller, fuller mouth with corners up, 
 
 ## 9:55 PM, heartbeat (as mailed)
 
-King 1, round 24, heartbeat (9:55 PM MT). Your 9:46 note is saved and followed.
+King 1, round 24, heartbeat (9:55 PM MT).
 
 Since the checkpoint, seen so far only in my own plain grey views (STATED), baseline camera untouched:
 - Nose: MEASURED on the middle line, the ridge lay flat, then rose 26 mm in 30 mm to a ball on its end. Now a straight ridge with a round end; the hollow under it filled (33 mm behind the tip, was 47).
@@ -38,8 +38,8 @@ Since the checkpoint, seen so far only in my own plain grey views (STATED), base
 - Neck: my first narrowing was wrong. MEASURED by level cuts through the triangles it was still 0.340 m at -0.24 (T-D 0.291), widest at the back, while the throat went thin. Now a column, mine/T-D: 0.299/0.289 at -0.20, 0.297/0.291 at -0.24, 0.348/0.349 at -0.28; jaw 0.313/0.331 at -0.14, 0.292/0.306 at -0.18.
 - Mouth smaller, corners up; its parting still ragged close up.
 
-Proof refs: `agent/king1-proofs-round23` is pushed, fixed at 5a311a54 (the look still). `agent/king1-proofs-round24` comes with the final proof commit; `agent/king1-proofs` keeps every commit.
+Proof refs: `agent/king1-proofs-round23` is pushed, fixed at 5a311a54 (the look still). `agent/king1-proofs-round24` comes with the final proof commit.
 
-Disk: 2,172 MB free. A clay job (build, four stills at film size) runs with free space read each second; lowest so far 2,148 MB. Film stills start one at a time, each against that measured peak with a kept reserve; else I stop at clay and say so. Automatic git packing is off for my commits.
+Disk: 2,172 MB free. A clay job (build, four stills at film size) runs with free space read each second; lowest so far 2,148 MB. Film stills start one at a time, each against that measured peak with a kept reserve; else I stop at clay and say so.
 
-Next: install, clay, film if the budget holds, then the freshness check alone. left_1 unchanged (values in the final).
+Next: install, clay, film if the budget holds, then the freshness check alone. left_1 unchanged.
