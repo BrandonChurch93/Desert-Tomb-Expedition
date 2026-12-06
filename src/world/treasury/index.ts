@@ -27,7 +27,6 @@ import {
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
 import { attachTreasuryFallenFigure, type LoadedTreasuryFallenFigure } from './fallenFigureAsset';
-import { buildTreasuryRearWall } from './rearWall';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -85,7 +84,6 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const atlas = createTreasuryTextureAtlas(seed, tier);
   const materials = createTreasuryMaterials(atlas);
   const built = buildTreasuryGeometry(materials, rng, tier);
-  const rearWall = buildTreasuryRearWall(rng, atlas.roughRockCeiling);
 
   const group = new THREE.Group();
   group.name = `area_${TREASURY_AREA_ID}_${TREASURY_UNIT}`;
@@ -102,7 +100,6 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
       group.add(m);
     }
   }
-  group.add(rearWall.mesh);
 
   // Warm flickering wall sconce PointLight (config/look.json fires: #ff8c2e, 2250 K, decay 2.0)
   const sconceLight = new THREE.PointLight(
@@ -234,7 +231,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   // Initialize deterministic t = 0 state
   update(0);
 
-  let triangles = rearWall.triangles;
+  let triangles = 0;
   for (const m of built.meshes) {
     const baseTris = countGeometryTriangles(m.geometry);
     triangles += m instanceof THREE.InstancedMesh ? baseTris * m.count : baseTris;
@@ -242,7 +239,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
 
   const budgetStats: TreasuryBudgetStats = {
     triangles,
-    drawCalls: built.meshes.length + 1,
+    drawCalls: built.meshes.length,
     textureBytes: atlas.totalBytes,
     textureMb: Number((atlas.totalBytes / (1024 * 1024)).toFixed(3)),
     lights: lights.length,
@@ -327,14 +324,13 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     if (blenderAsset) { group.remove(blenderAsset.object); blenderAsset.dispose(); }
     blenderAsset = null;
     for (const d of built.disposables) d.dispose();
-    rearWall.dispose();
     materials.dispose();
     atlas.dispose();
   };
 
   return {
     group,
-    meshes: [...built.meshes, rearWall.mesh],
+    meshes: built.meshes,
     lights,
     update,
     dispose,

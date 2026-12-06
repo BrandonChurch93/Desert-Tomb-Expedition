@@ -1,0 +1,65 @@
+{
+  "prefix": "r11_jars",
+  "views": {
+    "hall_control": {
+      "file": "r11_jars_hall_control.png",
+      "bytes": 638081,
+      "sha256": "abdd31fe89ac751c371f4fb10f0b16e4ab172b017141826dfda98db62c64b5fe",
+      "view": "pillars.s04"
+    },
+    "walk_in": {
+      "file": "r11_jars_walk_in.png",
+      "bytes": 764497,
+      "sha256": "7f4a5a532c618c5e46616a1f8ce81a6653f5dcc1db1a13f4e9662ee603213828",
+      "tick": 9462,
+      "x": 10,
+      "z": -40.162,
+      "yaw": -1.483
+    },
+    "motion_relief": {
+      "file": "r11_jars_motion_relief.png",
+      "bytes": 1205272,
+      "sha256": "8c52e5d490f28469f1c1bbebe2fee4f3fa22a1c0977f7e2b082748ddd50cd695",
+      "tick": 10200,
+      "x": 8.492,
+      "z": -40.971,
+      "yaw": 1.078
+    },
+    "walk_out": {
+      "file": "r11_jars_walk_out.png",
+      "bytes": 942256,
+      "sha256": "0470f9199ae630d9ab84fd5237912afa6efd5f08b1baa5a440642a3438156721",
+      "tick": 10650,
+      "x": 6.868,
+      "z": -40.909,
+      "yaw": 2.207
+    },
+    "s05": {
+      "file": "r11_jars_s05.png",
+      "bytes": 1197002,
+      "sha256": "79e8ae508249768f1eb8f0d671ec1e357d012095ef4b3854b0a040bae45c1b29",
+      "tick": 10650,
+      "opened": true,
+      "jewelTaken": true,
+      "wallBrushed": true
+    },
+    "near_pots": {
+      "file": "r11_jars_near_pots.png",
+      "bytes": 1052794,
+      "sha256": "7cf22249af6fb69636e55e33ff1bf61ae3f1d22bb82b4c0c9cf717bebaef7ba2",
+      "tick": 10650,
+      "opened": true,
+      "jewelTaken": true,
+      "wallBrushed": true
+    },
+    "empty_chest": {
+      "file": "r11_jars_empty_chest.png",
+      "bytes": 1001668,
+      "sha256": "aa16c2b2b9c62f7ccb9367d2e8cbb920bfc97dfbf7d3f22c8032c95d521c70b3",
+      "tick": 10650,
+      "opened": true,
+      "jewelTaken": true,
+      "wallBrushed": true
+    }
+  }
+}
