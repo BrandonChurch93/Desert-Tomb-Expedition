@@ -1,0 +1,82 @@
+// live.mjs <label> [view=gallery.look] [size=640x360]: the REAL APP in its ordinary desktop mode (?mode=live), not the
+// recorder: one fresh page of dist/ as built, the app's own animation loop and its own clock following real time. The eye is
+// the one the app's own address gives (?view=gallery.look: the LOOK eye, six torches lit, tick 660), so views apart in real
+// time are matched. Nothing in the page is changed; before the page's scripts run, the WebGL calls getUniformLocation and
+// uniform1f are wrapped so that every upload of a uniform whose name holds "Time" is counted (three.js uploads a float only
+// when its value changed). Phases: idle 8 s; W held 4 s (real key events); idle 2 s; the page's animation frames withheld
+// for 6 s as a hidden tab withholds them, then released; idle 6 s. Unmarked screenshots of the page as shown, one JSON line a sample.
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { launch } from '../../../../tools/lib/browser.mjs';
+import { serveDist } from '../../../../tools/lib/serve.mjs';
+import { openSession } from '../../../../tools/lib/session.mjs';
+const [label, view = 'gallery.look', size = '640x360'] = process.argv.slice(2);
+const [W, H] = size.split('x').map(Number);
+const dir = `out/work/r40/live3/${label}`; mkdirSync(dir, { recursive: true });
+const server = await serveDist({ ensureFresh: false });
+const b = await launch({ width: W, height: H });
+const page = b.page;
+await page.addInitScript(() => {
+  const R = (window.__R40__ = { progs: new Map(), locs: new WeakMap(), nextPid: 1, pids: new WeakMap() });
+  const hook = (P) => {
+    if (!P) return;
+    const gul = P.getUniformLocation, u1f = P.uniform1f;
+    P.getUniformLocation = function (program, name) {
+      const loc = gul.call(this, program, name);
+      if (loc) {
+        let pid = R.pids.get(program); if (!pid) { pid = R.nextPid++; R.pids.set(program, pid); R.progs.set(pid, { names: new Set(), time: {} }); }
+        R.progs.get(pid).names.add(name); R.locs.set(loc, { pid, name });
+      }
+      return loc;
+    };
+    P.uniform1f = function (loc, v) {
+      const e = loc && R.locs.get(loc);
+      if (e && /time/i.test(e.name)) {
+        const t = R.progs.get(e.pid).time; const r = (t[e.name] ??= { uploads: 0, first: v, last: v, min: v, max: v });
+        r.uploads++; r.last = v; if (v < r.min) r.min = v; if (v > r.max) r.max = v;
+      }
+      return u1f.call(this, loc, v);
+    };
+  };
+  // a hidden tab withholds the page's animation frames; the headless browser has no tab to hide, so the same is done here:
+  // while R.hold is set, the callbacks the app asks for are kept and not run; on release they are asked for again.
+  const raf = window.requestAnimationFrame.bind(window); R.hold = false; R.kept = [];
+  window.requestAnimationFrame = (cb) => { if (R.hold) { R.kept.push(cb); return 0; } return raf(cb); };
+  R.release = () => { R.hold = false; const k = R.kept; R.kept = []; for (const cb of k) raf(cb); return k.length; };
+  hook(window.WebGL2RenderingContext && WebGL2RenderingContext.prototype); hook(window.WebGLRenderingContext && WebGLRenderingContext.prototype);
+  R.snap = () => { const out = []; for (const [pid, p] of R.progs) for (const [name, r] of Object.entries(p.time)) out.push({ pid, name, ...r, sig: [...p.names].filter((n) => /^u[A-Z]/.test(n)).sort().join(' ') }); return out; };
+});
+const url = `${server.url}?mode=live&tier=rough&scene=blockout&view=${encodeURIComponent(view)}`;
+const t00 = Date.now();
+await page.goto(url);
+await page.evaluate(() => window.__DTE__.ready);
+console.log(label, 'ready after s', ((Date.now() - t00) / 1000).toFixed(1), url.replace(server.url, ''));
+const cdp = await page.context().newCDPSession(page);
+// settle: wait until no new program has appeared for 6 s (the gallery's parts load after the page is ready), at least 14 s
+let lastN = -1, stable = 0; const tS = Date.now();
+while (Date.now() - tS < 150000) { const n = await page.evaluate(() => window.__R40__.progs.size); if (n === lastN) stable++; else { stable = 0; lastN = n; } if (stable >= 6 && Date.now() - tS > 14000 && n >= 120) break; /* n >= 120: the gallery's programs are there (run 'trial' run 1 settled early at 38 under machine load) */ await page.waitForTimeout(1000); }
+console.log(label, 'settled after s', ((Date.now() - tS) / 1000).toFixed(1), 'programs', lastN);
+await page.keyboard.press('KeyZ'); // an unmapped key: the app takes its opening note down on the first key
+await page.waitForTimeout(1500);
+const t0 = Date.now(); let k = 0;
+const sample = async (phase, shot) => {
+  const s = await page.evaluate(() => { const st = window.__DTE__.state(); const inf = window.__DTE__.info ? window.__DTE__.info() : null; return { tick: st?.tick, elapsedSeconds: st?.elapsedSeconds, area: st?.areaId, x: st?.walker?.x, z: st?.walker?.z, yaw: st?.walker?.yaw, uniforms: window.__R40__.snap(), perf: performance.now(), stepped: inf?.clock?.stepped ?? null }; });
+  const rec = { label, phase, realS: +((Date.now() - t0) / 1000).toFixed(2), ...s };
+  if (shot) { rec.shot = `${dir}/${String(k++).padStart(2, '0')}_${shot}.png`; await page.screenshot({ path: rec.shot }); }
+  appendFileSync(`${dir}/samples.jsonl`, JSON.stringify(rec) + '\n');
+  const g = s.uniforms.filter((u) => /uTorchPos|uSootOpacity|uSway/.test(u.sig));
+  console.log(label, phase.padEnd(8), 'real', rec.realS.toFixed(1).padStart(5), 'tick', s.tick, 'z', (s.z ?? 0).toFixed(2), '| gallery time uniforms:', g.length, 'programs; last values', [...new Set(g.map((u) => +u.last.toFixed(3)))].join(','), '; uploads max', Math.max(0, ...g.map((u) => u.uploads)), '| all time uniforms', s.uniforms.length, 'moving', s.uniforms.filter((u) => u.uploads > 1).length);
+};
+const wait = (ms) => page.waitForTimeout(ms);
+// live3: a still asked of a page that has been in ordinary play. Then the same still from a fresh capture page.
+await sample('idle', null); await wait(3000); await sample('idle', null);
+const r1 = await page.evaluate(() => { const r = window.__DTE__.still('gallery.look'); const st = window.__DTE__.state(); return { sha: r?.sha256 ?? null, w: r?.width, h: r?.height, tick: st?.tick, uniforms: window.__R40__.snap().map((u) => u.last) }; });
+console.log(label, 'STILL asked of the played page: sha', String(r1.sha).slice(0, 16), 'size', r1.w, r1.h, 'tick after', r1.tick, 'time uniforms after', [...new Set(r1.uniforms.map((v) => +v.toFixed(3)))].join(','));
+await page.screenshot({ path: `${dir}/still_from_played_page.png` });
+await wait(3000); await sample('after', null); await wait(2000); await sample('after', null);
+await b.browser.close(); await server.close();
+const s2 = await openSession({ tier: 'rough', scene: 'blockout', width: W, height: H, quiet: true });
+const r2 = await s2.call('still', 'gallery.look');
+console.log(label, 'STILL from a fresh capture page: sha', String(r2?.sha256).slice(0, 16), 'size', r2?.width, r2?.height, '| equal to the played page\'s:', r2?.sha256 === r1.sha);
+await s2.close();
+console.log('LIVE3_DONE', label);
+process.exit(0);

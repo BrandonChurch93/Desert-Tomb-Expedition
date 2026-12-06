@@ -1,0 +1,2 @@
+fixed-test_escape.s12_main-4a7719c4_repeat1_rough_640x360.png 71648f09dfd37727 px differing from main first S12: 1 [(460, 65, 30)]
+fixed-test_escape.s12_main-4a7719c4_repeat2_rough_640x360.png f1a5df0f545fc1fd px differing from main first S12: 0 []

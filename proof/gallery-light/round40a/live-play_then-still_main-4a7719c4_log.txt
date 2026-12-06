@@ -1,0 +1,10 @@
+main-4a7719c4 ready after s 4.1 ?mode=live&tier=rough&scene=blockout&view=gallery.look
+main-4a7719c4 settled after s 150.6 programs 106
+main-4a7719c4 idle     real   0.0 tick 556 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 idle     real   3.0 tick 568 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 STILL asked of the played page: sha 73cfc4c96798a186 size 640 360 tick after 120 time uniforms after 0
+main-4a7719c4 after    real  17.1 tick 153 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+main-4a7719c4 after    real  19.1 tick 161 z 55.01 | gallery time uniforms: 1 programs; last values 0 ; uploads max 1 | all time uniforms 11 moving 0
+free disk: 0.1 GB; work.freeDiskGb asks 10 GB -- SHORT
+main-4a7719c4 STILL from a fresh capture page: sha 73cfc4c96798a186 size 640 360 | equal to the played page's: true
+LIVE3_DONE main-4a7719c4
