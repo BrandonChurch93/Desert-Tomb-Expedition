@@ -139,8 +139,8 @@ export const BURIAL_FIRE_LIGHTS: readonly BurialLightSpec[] = [
   {
     id: 'burial_fire_back_left',
     pos: [-1.55, -1.65, -111.5],
-    color: 0xffc078,
-    baseIntensity: 10.5,
+    color: 0xefe0cc,
+    baseIntensity: 9.5,
     distance: 18.0,
     decay: 1.5,
     phaseOffset: 0.0,
@@ -148,8 +148,8 @@ export const BURIAL_FIRE_LIGHTS: readonly BurialLightSpec[] = [
   {
     id: 'burial_fire_back_right',
     pos: [1.55, -1.65, -111.5],
-    color: 0xffc078,
-    baseIntensity: 10.5,
+    color: 0xefe0cc,
+    baseIntensity: 9.5,
     distance: 18.0,
     decay: 1.5,
     phaseOffset: 1.7,
@@ -157,8 +157,8 @@ export const BURIAL_FIRE_LIGHTS: readonly BurialLightSpec[] = [
   {
     id: 'burial_fire_trough_left',
     pos: [-1.05, -1.95, -107.8],
-    color: 0xffb464,
-    baseIntensity: 8.5,
+    color: 0xead6bc,
+    baseIntensity: 7.5,
     distance: 14.0,
     decay: 1.5,
     phaseOffset: 3.1,
@@ -166,8 +166,8 @@ export const BURIAL_FIRE_LIGHTS: readonly BurialLightSpec[] = [
   {
     id: 'burial_fire_trough_right',
     pos: [1.05, -1.95, -107.8],
-    color: 0xffb464,
-    baseIntensity: 8.5,
+    color: 0xead6bc,
+    baseIntensity: 7.5,
     distance: 14.0,
     decay: 1.5,
     phaseOffset: 4.8,
