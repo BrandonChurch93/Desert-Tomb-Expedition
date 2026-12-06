@@ -259,9 +259,29 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   let blenderAsset: LoadedBlenderAsset | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
-  const blenderReady = attachBlenderAsset(group, TREASURY_ASSET, blenderIo).then((asset) => {
+  const blenderReady = attachBlenderAsset(group, TREASURY_ASSET, blenderIo, { tier }).then((asset) => {
     if (asset && disposed) asset.dispose();
     blenderAsset = disposed ? null : asset;
+    if (blenderAsset && tier === 'rough') {
+      // Collect every texture still referenced by any visible mesh before releasing replaced fallback maps.
+      const stillUsed = new Set<THREE.Texture>();
+      group.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh || !mesh.visible) return;
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const m of mats) {
+          if (!m) continue;
+          for (const v of Object.values(m as unknown as Record<string, unknown>)) {
+            if (v instanceof THREE.Texture) stillUsed.add(v);
+          }
+        }
+      });
+      for (const fallbackSet of [atlas.limestoneFloor, atlas.carvedReliefWall, atlas.roughRockCeiling]) {
+        for (const tex of [fallbackSet.map, fallbackSet.roughnessMap, fallbackSet.bumpMap]) {
+          if (!stillUsed.has(tex)) tex.dispose();
+        }
+      }
+    }
     return blenderAsset !== null;
   });
 

@@ -118,12 +118,20 @@ function buildPbrSet(
     v: number,
     outColor: [number, number, number],
   ) => { roughness: number; height: number },
+  channelSizes?: { readonly roughness?: number; readonly bump?: number },
 ): PbrTextureSet {
   const count = width * height;
   const albedo = new Uint8Array(count * 4);
-  const rough = new Uint8Array(count * 4);
-  const bump = new Uint8Array(count * 4);
+  const roughW = channelSizes?.roughness ?? width;
+  const roughH = channelSizes?.roughness ?? height;
+  const bumpW = channelSizes?.bump ?? width;
+  const bumpH = channelSizes?.bump ?? height;
+  const rough = new Uint8Array(roughW * roughH * 4);
+  const bump = new Uint8Array(bumpW * bumpH * 4);
   const rgb: [number, number, number] = [0, 0, 0];
+
+  const sameRough = roughW === width && roughH === height;
+  const sameBump = bumpW === width && bumpH === height;
 
   for (let y = 0; y < height; y++) {
     const v = y / height;
@@ -136,29 +144,65 @@ function buildPbrSet(
       albedo[idx + 2] = clampByte(rgb[2]);
       albedo[idx + 3] = 255;
 
-      const rb = clampByte(roughness * 255);
-      rough[idx] = rb;
-      rough[idx + 1] = rb;
-      rough[idx + 2] = rb;
-      rough[idx + 3] = 255;
+      if (sameRough) {
+        const rb = clampByte(roughness * 255);
+        rough[idx] = rb;
+        rough[idx + 1] = rb;
+        rough[idx + 2] = rb;
+        rough[idx + 3] = 255;
+      }
 
-      const hb = clampByte(h * 255);
-      bump[idx] = hb;
-      bump[idx + 1] = hb;
-      bump[idx + 2] = hb;
-      bump[idx + 3] = 255;
+      if (sameBump) {
+        const hb = clampByte(h * 255);
+        bump[idx] = hb;
+        bump[idx + 1] = hb;
+        bump[idx + 2] = hb;
+        bump[idx + 3] = 255;
+      }
+    }
+  }
+
+  if (!sameRough) {
+    for (let y = 0; y < roughH; y++) {
+      const v = y / roughH;
+      for (let x = 0; x < roughW; x++) {
+        const u = x / roughW;
+        const { roughness } = pixelFn(u, v, rgb);
+        const idx = (y * roughW + x) * 4;
+        const rb = clampByte(roughness * 255);
+        rough[idx] = rb;
+        rough[idx + 1] = rb;
+        rough[idx + 2] = rb;
+        rough[idx + 3] = 255;
+      }
+    }
+  }
+
+  if (!sameBump) {
+    for (let y = 0; y < bumpH; y++) {
+      const v = y / bumpH;
+      for (let x = 0; x < bumpW; x++) {
+        const u = x / bumpW;
+        const { height: h } = pixelFn(u, v, rgb);
+        const idx = (y * bumpW + x) * 4;
+        const hb = clampByte(h * 255);
+        bump[idx] = hb;
+        bump[idx + 1] = hb;
+        bump[idx + 2] = hb;
+        bump[idx + 3] = 255;
+      }
     }
   }
 
   const map = createTextureFromRgba(albedo, width, height, THREE.SRGBColorSpace, repeatX, repeatY);
-  const roughnessMap = createTextureFromRgba(rough, width, height, THREE.NoColorSpace, repeatX, repeatY);
-  const bumpMap = createTextureFromRgba(bump, width, height, THREE.NoColorSpace, repeatX, repeatY);
+  const roughnessMap = createTextureFromRgba(rough, roughW, roughH, THREE.NoColorSpace, repeatX, repeatY);
+  const bumpMap = createTextureFromRgba(bump, bumpW, bumpH, THREE.NoColorSpace, repeatX, repeatY);
 
   return {
     map,
     roughnessMap,
     bumpMap,
-    byteSize: count * 4 * 3,
+    byteSize: (count + roughW * roughH + bumpW * bumpH) * 4,
   };
 }
 
@@ -171,6 +215,8 @@ export function createTreasuryTextureAtlas(
   tier: TreasuryTier = 'rough',
 ): TreasuryTextureAtlas {
   const size = TREASURY_TIER_CONFIG[tier].textureSize;
+  const compactPropSize = tier === 'rough' ? Math.min(size, 128) : size;
+  const roughOnlySize = tier === 'rough' ? Math.min(size, 128) : size;
 
   const hFloor = hashString('treasury.tex.floor');
   const hRelief = hashString('treasury.tex.relief');
@@ -320,7 +366,7 @@ export function createTreasuryTextureAtlas(
   });
 
   // 4. Dry aged grey-brown chest wood with plank seams and settled dust
-  const chestWood = buildPbrSet(size, size, 2, 2, (u, v, out) => {
+  const chestWood = buildPbrSet(compactPropSize, compactPropSize, 2, 2, (u, v, out) => {
     const plank = (v * 5) % 1;
     const seam = plank < 0.05 || plank > 0.95;
     const grain = fbmTiled(seed, hWood, u * 0.5, v * 4, 8);
@@ -353,10 +399,10 @@ export function createTreasuryTextureAtlas(
     out[1] = 84 + n * 20 + band * 0.6 + topDust * 0.55;
     out[2] = 52 + n * 14 + topDust * 0.45;
     return { roughness: 0.84 + n * 0.1, height: 0.5 + n * 0.3 };
-  });
+  }, { roughness: roughOnlySize, bump: roughOnlySize });
 
   // 6. Hammered polished yellow gold (config/look.json gold recipe)
-  const hammeredGold = buildPbrSet(size, size, 2, 2, (u, v, out) => {
+  const hammeredGold = buildPbrSet(compactPropSize, compactPropSize, 2, 2, (u, v, out) => {
     const dimple = fbmTiled(seed, hGold, u, v, 12);
     const scratch = tiledNoise2D(seed, hGold ^ 0x4444, u * 3, v, 16);
     out[0] = 228 + dimple * 22;
@@ -369,7 +415,7 @@ export function createTreasuryTextureAtlas(
   });
 
   // 7. Patinated bronze (chest bands, sun disc, spoked wheel, wall sconce)
-  const patinatedBronze = buildPbrSet(size, size, 2, 2, (u, v, out) => {
+  const patinatedBronze = buildPbrSet(compactPropSize, compactPropSize, 2, 2, (u, v, out) => {
     const n = fbmTiled(seed, hBronze, u, v, 8);
     const patina = fbmTiled(seed, hBronze ^ 0x8888, u, v, 6);
     const verdigris = patina > 0.68 ? (patina - 0.68) * 2.4 : 0;
@@ -404,7 +450,7 @@ export function createTreasuryTextureAtlas(
       roughness: Math.min(0.99, 0.91 + (1 - weave) * 0.05 + stain * 0.04),
       height: 0.40 + weave * 0.46 - stain * 0.08,
     };
-  });
+  }, { roughness: roughOnlySize });
 
   const sets = [
     limestoneFloor,

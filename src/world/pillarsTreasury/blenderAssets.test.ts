@@ -14,6 +14,7 @@ import {
   attachBlenderAsset,
   defaultBlenderAssetIo,
   HALL_PILLARS_ASSET,
+  loadBlenderAsset,
   PILLARS_TREASURY_BASE_URL,
   PILLARS_TREASURY_STILL_CAMERAS,
   TREASURY_ASSET,
@@ -219,5 +220,128 @@ describe('Blender-built Hall of Pillars + Treasury assets', () => {
     expect(pillars.group.getObjectByName('pillars_gilded_columns')!.visible).toBe(true);
     pillars.dispose();
     warn.mockRestore();
+  });
+
+  it('R10 isolated rough-budget port caps treasury rough GPU textures <= 16 MiB and <= 16 decimal MB with safe fallback disposal, failed-load survival, and clean second load/dispose', async () => {
+    const makeIo2048 = (fail = false): { io: BlenderAssetIo; created: THREE.Texture[] } => {
+      const created: THREE.Texture[] = [];
+      return {
+        created,
+        io: {
+          loadGlb: async () => {
+            if (fail) throw new Error('missing');
+            const g = new THREE.Group();
+            const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+            m.name = 'baked_shell';
+            g.add(m);
+            return g;
+          },
+          loadTexture: async () => {
+            if (fail) throw new Error('missing');
+            const tex = new THREE.DataTexture(new Uint8Array(2048 * 2048 * 4), 2048, 2048, THREE.RGBAFormat);
+            created.push(tex);
+            return tex;
+          },
+        },
+      };
+    };
+
+    const mipBytes = (w: number, h: number): { base: number; withMips: number; levels: number } => {
+      let cw = w;
+      let ch = h;
+      let total = 0;
+      let levels = 0;
+      while (true) {
+        total += cw * ch * 4;
+        levels += 1;
+        if (cw === 1 && ch === 1) break;
+        cw = Math.max(1, Math.floor(cw / 2));
+        ch = Math.max(1, Math.floor(ch / 2));
+      }
+      return { base: w * h * 4, withMips: total, levels };
+    };
+
+    // 1) Rough treasury: 1024/1024/512 shell + compact props, zero 2048 retained, <= 16 MiB AND <= 16 decimal MB
+    const roughIo = makeIo2048();
+    const tRough = buildTreasuryUnit({ seed: 404, tier: 'rough', blenderAssets: roughIo.io });
+    expect(await tRough.blenderReady).toBe(true);
+    const asset = tRough.getBlenderAsset()!;
+    const aImg = asset.material.map!.image as { width: number; height: number };
+    const nImg = asset.material.normalMap!.image as { width: number; height: number };
+    const oImg = asset.material.aoMap!.image as { width: number; height: number };
+    expect([aImg.width, aImg.height]).toEqual([1024, 1024]);
+    expect([nImg.width, nImg.height]).toEqual([1024, 1024]);
+    expect([oImg.width, oImg.height]).toEqual([512, 512]);
+    // Original 2048 buffers released immediately
+    for (const raw of roughIo.created) {
+      expect(raw.image).toBeNull();
+    }
+
+    // Collect every unique live texture on visible meshes in the rough room
+    const liveTextures = new Set<THREE.Texture>();
+    tRough.group.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !m.visible) return;
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
+      for (const mat of mats) {
+        if (!mat) continue;
+        for (const v of Object.values(mat as unknown as Record<string, unknown>)) {
+          if (v instanceof THREE.Texture) liveTextures.add(v);
+        }
+      }
+    });
+    let totalBase = 0;
+    let totalMips = 0;
+    let totalLevels = 0;
+    for (const tex of liveTextures) {
+      const img = tex.image as { width?: number; height?: number } | null;
+      expect(img).not.toBeNull(); // no still-used texture was disposed/cleared
+      const w = img?.width ?? 0;
+      const h = img?.height ?? 0;
+      expect(Math.max(w, h)).toBeLessThanOrEqual(1024);
+      const stats = mipBytes(w, h);
+      totalBase += stats.base;
+      totalMips += stats.withMips;
+      totalLevels += stats.levels;
+    }
+    expect(totalMips).toBeLessThanOrEqual(16 * 1000 * 1000); // <= 16 decimal MB
+    expect(totalMips).toBeLessThanOrEqual(16 * 1024 * 1024); // <= 16 MiB
+    expect(totalBase).toBeLessThan(totalMips);
+    expect(totalLevels).toBeGreaterThan(0);
+
+    // Double dispose is safe
+    tRough.dispose();
+    expect(() => tRough.dispose()).not.toThrow();
+
+    // 2) Failed shell load keeps all fallback textures & meshes alive
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const tFail = buildTreasuryUnit({ seed: 404, tier: 'rough', blenderAssets: makeIo2048(true).io });
+    expect(await tFail.blenderReady).toBe(false);
+    expect(tFail.group.getObjectByName('treasury_floor_limestone')!.visible).toBe(true);
+    expect(tFail.group.getObjectByName('treasury_wall_carved')!.visible).toBe(true);
+    tFail.dispose();
+    warn.mockRestore();
+
+    // 3) Second load/dispose cycle succeeds cleanly
+    const secondIo = makeIo2048();
+    const tSecond = buildTreasuryUnit({ seed: 404, tier: 'rough', blenderAssets: secondIo.io });
+    expect(await tSecond.blenderReady).toBe(true);
+    expect(tSecond.getBlenderAsset()).not.toBeNull();
+    tSecond.dispose();
+    expect(tSecond.getBlenderAsset()).toBeNull();
+
+    // 4) Film tier & Hall of Pillars remain untouched at 2048x2048
+    const filmIo = makeIo2048();
+    const tFilm = buildTreasuryUnit({ seed: 404, tier: 'film', blenderAssets: filmIo.io });
+    expect(await tFilm.blenderReady).toBe(true);
+    const fa = tFilm.getBlenderAsset()!.material.map!.image as { width: number; height: number };
+    expect([fa.width, fa.height]).toEqual([2048, 2048]);
+    tFilm.dispose();
+
+    const pillarsIo = makeIo2048();
+    const pAsset = await loadBlenderAsset(HALL_PILLARS_ASSET, pillarsIo.io, { tier: 'rough' });
+    const pa = pAsset.material.map!.image as { width: number; height: number };
+    expect([pa.width, pa.height]).toEqual([2048, 2048]);
+    pAsset.dispose();
   });
 });
