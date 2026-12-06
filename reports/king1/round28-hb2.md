@@ -1,4 +1,4 @@
-King 1 round 28, heartbeat 2, 2:48 AM Mountain Time. Rows stay `stand-in`; trials only, nothing installed.
+King 1 round 28, heartbeat 2, 2:45 AM Mountain Time. Rows stay `stand-in`; trials only, nothing installed.
 
 Upper lip, S against U, stills (S: round 27's still for now):
 - MEASURED, gallery camera (3.4 mm a pixel; the upper lip is 83 pixels): 15 pixels differ by over 12 levels. Brightest L* 72.3 in both; strongest step 30.1 in both.
