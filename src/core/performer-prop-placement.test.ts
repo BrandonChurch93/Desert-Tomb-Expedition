@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import cfg from '../../config/showcase.json';
 import { BlockoutScene } from '../scenes/blockout';
+import { TORCH_CARRIED_MOUNT, TORCH_PICKUP_MOUNT } from '../hands/loader';
 import { dropTool, holsterTool, pickUpTool, placeTorchInHolder, syncCarriedPositions, takeTorchFromHolder } from '../hands/tools';
 import { WalkSimulation } from '../walk/simulation';
 import { FixedClock } from './clock';
@@ -23,16 +24,29 @@ function performer() {
   return { scene, tool, frame, torch: scene.torchAsset.root };
 }
 describe('performer inventory, mount space and visible world props', () => {
-  it('leaves the held torch at its local grip over repeated updates, not at a world-space offset', () => {
+  it('leaves the held torch at its local grip over repeated updates with axial shaft clearance, not at a world-space offset', () => {
     const { scene, torch, tool, frame } = performer();
     try {
       pickUpTool(tool, 'torch', 'other');
+      const carriedOrigin = new THREE.Vector3(...TORCH_CARRIED_MOUNT.position);
+      const shaftAxis = new THREE.Vector3(0, 1, 0)
+        .applyEuler(new THREE.Euler(...TORCH_PICKUP_MOUNT.rotation, 'XYZ'))
+        .normalize();
       for (const z of [-3, -59, -106]) {
         syncCarriedPositions(tool, [1.3, -3.5, z]); frame();
         expect(torch.parent).toBe(scene.handsPair.left.toolMount);
         expect(torch.visible).toBe(true);
-        expect(torch.position.toArray()).toEqual([0, -0.02, 0]);
-        expect(torch.rotation.toArray().slice(0, 3)).toEqual([-0.2, 0, 0.08]);
+        // Motion ownership: stays invariant in local toolMount space, never drifting to world coords
+        expect(torch.position.toArray()).toEqual([...TORCH_PICKUP_MOUNT.position]);
+        expect(torch.rotation.toArray().slice(0, 3)).toEqual([...TORCH_PICKUP_MOUNT.rotation]);
+        expect(torch.position.length()).toBeLessThan(0.05);
+        // Real shaft clearance: pickup mount stays axially aligned (< 0.5 mm lateral drift) along the tilted shaft
+        const delta = torch.position.clone().sub(carriedOrigin);
+        const alongShaft = delta.dot(shaftAxis);
+        const lateralDriftM = delta.clone().addScaledVector(shaftAxis, -alongShaft).length();
+        expect(alongShaft).toBeGreaterThan(0.04);
+        expect(alongShaft).toBeLessThan(0.08);
+        expect(lateralDriftM).toBeLessThan(0.0005);
       }
     } finally { scene.dispose(); }
   });
