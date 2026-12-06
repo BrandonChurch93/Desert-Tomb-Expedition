@@ -287,9 +287,9 @@ export function createBurialMaterials(atlas: BurialTextureAtlas): BurialMaterial
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'burial_dust_mote',
-      color: 0xf4d49c,
+      color: 0xe8be78,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.24,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     }),
