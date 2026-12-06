@@ -1,0 +1,85 @@
+{
+  "prefix": "r13_sh_film",
+  "tier": "film",
+  "views": {
+    "hall_control": {
+      "file": "r13_sh_film_hall_control.png",
+      "bytes": 633513,
+      "sha256": "fa1a6b68597f4aab7844d744c23d97ac9b7324f2e4351155b195473adbc2bbed",
+      "view": "pillars.s04"
+    },
+    "s05": {
+      "file": "r13_sh_film_s05.png",
+      "bytes": 858133,
+      "sha256": "b02039b07cb0d0b174ff5b9f17b84501b4793082ad7d8d77e890649637664805",
+      "view": "treasury.s05"
+    },
+    "walk_in": {
+      "file": "r13_sh_film_walk_in.png",
+      "bytes": 1055826,
+      "sha256": "5fa9c38f75001c210d4afc0a9ec624268f36d988254a48d5ba359a999663ced9",
+      "tick": 9296,
+      "x": 6.466,
+      "z": -39.852,
+      "yaw": -1.483
+    },
+    "motion_relief": {
+      "file": "r13_sh_film_motion_relief.png",
+      "bytes": 1212557,
+      "sha256": "b5a4e3122004626bb81bbaafd86da38caac72bcd0ebdae5dbb6d0c203710327d",
+      "tick": 10200,
+      "x": 8.492,
+      "z": -40.971,
+      "yaw": 1.078
+    },
+    "walk_out": {
+      "file": "r13_sh_film_walk_out.png",
+      "bytes": 1043324,
+      "sha256": "05696a441f67cb725733bef2c9d1f22132b6ef47c71c844ba41beb32fcefc328",
+      "tick": 10648,
+      "x": 6.903,
+      "z": -40.935,
+      "yaw": 2.207
+    },
+    "chest_closed": {
+      "file": "r13_sh_film_chest_closed.png",
+      "bytes": 957064,
+      "sha256": "ff0bb29d5d5864a0bc69733fabdc3f3c72e3e43387e4f0176a6195f24871b4d0",
+      "tick": 9416,
+      "opened": false,
+      "jewelTaken": false
+    },
+    "chest_revealed": {
+      "file": "r13_sh_film_chest_revealed.png",
+      "bytes": 979986,
+      "sha256": "2dfaf4c5100ebcd3ff9b30e09c49a0d1416b1cf5d2a2bbcbfc495e94eb212705",
+      "tick": 9464,
+      "opened": true,
+      "jewelTaken": false
+    },
+    "chest_empty": {
+      "file": "r13_sh_film_chest_empty.png",
+      "bytes": 969428,
+      "sha256": "a5ba86d75e2423db68bd30c3c9b1ce6d977479d0f3bb81ba7ec5a26d07c073f3",
+      "tick": 9764,
+      "opened": true,
+      "jewelTaken": true
+    }
+  },
+  "timing": {
+    "s05": {
+      "runs": 3,
+      "medianMs": 19199.4,
+      "meanMs": 19208.93,
+      "minMs": 19051.5,
+      "maxMs": 19375.9
+    },
+    "walk_in": {
+      "runs": 3,
+      "medianMs": 9828.2,
+      "meanMs": 9753.1,
+      "minMs": 9570.6,
+      "maxMs": 9860.5
+    }
+  }
+}

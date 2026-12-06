@@ -1,0 +1,59 @@
+{
+  "prefix": "r13_unlit_play",
+  "tier": "rough",
+  "sconceLit": false,
+  "views": {
+    "s05_unlit": {
+      "file": "r13_unlit_play_s05.png",
+      "bytes": 503250,
+      "sha256": "0a2214e825bdeed6a5b44ba1811ceb1648e8e37ec40d4cafc08e5278b77f2eca",
+      "view": "treasury.s05",
+      "sconceLit": false
+    },
+    "walk_in_unlit": {
+      "file": "r13_unlit_play_walk_in.png",
+      "bytes": 940711,
+      "sha256": "bcc9e0257a8743c105a3981b80b30b0f9274508b1a60a0f421476514741aec7b",
+      "tick": 9296,
+      "x": 6.466,
+      "z": -39.852,
+      "sconceLit": false
+    },
+    "walk_out_unlit": {
+      "file": "r13_unlit_play_walk_out.png",
+      "bytes": 755817,
+      "sha256": "2bdbea0179a55b29325287de1d25eafdda18c2cc195501691cc365290982f414",
+      "tick": 10648,
+      "x": 6.903,
+      "z": -40.935,
+      "sconceLit": false
+    },
+    "chest_closed_unlit": {
+      "file": "r13_unlit_play_chest_closed.png",
+      "bytes": 781039,
+      "sha256": "9c3dea5ee238f41666159bfdfe83359847a11e7afb03b8f7e3ef4d32aa1cd704",
+      "tick": 9416,
+      "opened": false,
+      "jewelTaken": false,
+      "sconceLit": false
+    },
+    "chest_revealed_unlit": {
+      "file": "r13_unlit_play_chest_revealed.png",
+      "bytes": 823291,
+      "sha256": "a7967245ba171308dc20ed5b9eba43dd928a4410a46c3d1eae38ff31d2b5472a",
+      "tick": 9464,
+      "opened": true,
+      "jewelTaken": false,
+      "sconceLit": false
+    },
+    "chest_empty_unlit": {
+      "file": "r13_unlit_play_chest_empty.png",
+      "bytes": 816083,
+      "sha256": "6cad5cee76dd2dc6a3203610584b7cb8fd1ddfeef5df45cd9b5ad43b7913b7d0",
+      "tick": 9764,
+      "opened": true,
+      "jewelTaken": true,
+      "sconceLit": false
+    }
+  }
+}
