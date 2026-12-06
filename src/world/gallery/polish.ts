@@ -27,6 +27,11 @@ export const GALLERY_POLISH = {
   /** Contact shade round a plinth: darkest share of light kept at the foot, and its reach (m). */
   plinthContactKeep: 0.22,
   plinthContactReachM: 0.34,
+  /** Local contact shade joining floor and the two near film plinth sides (z > -76): floor keep/reach, plinth foot keep/reach. */
+  nearFloorContactKeep: 0.32,
+  nearFloorContactReachM: 0.14,
+  nearPlinthFootKeep: 0.26,
+  nearPlinthFootReachM: 0.12,
   /** Contact shade on a plinth's top round the king's base: half-size of the base (m), keep, reach. */
   kingBaseHalfM: [0.47, 0.4] as readonly [number, number],
   kingContactKeep: 0.25,
@@ -116,6 +121,10 @@ export interface GalleryPolishUniforms {
   uBounce: { value: number };
   /** king base half x, half z, plinth top y, the king's inset toward the wall. */
   uPoolKing: { value: THREE.Vector4 };
+  /** near-bay local contact shade: floor keep, floor reach (m), plinth foot keep, plinth foot reach (m). */
+  uNearContact: { value: THREE.Vector4 };
+  /** 1 in film tier (near-bay local contact shade active), 0 in rough tier (bit-exact unchanged). */
+  uNearContactOn: { value: number };
 }
 
 export interface GalleryPlinthFootprint {
@@ -144,6 +153,15 @@ export function createGalleryPolishUniforms(plinths: readonly GalleryPlinthFootp
       value: new THREE.Vector4(P.plinthContactKeep, P.plinthContactReachM, P.kingContactKeep, P.kingContactReachM),
     },
     uPoolKing: { value: new THREE.Vector4(P.kingBaseHalfM[0], P.kingBaseHalfM[1], P.plinthTopY, P.kingInsetM) },
+    uNearContact: {
+      value: new THREE.Vector4(
+        P.nearFloorContactKeep,
+        P.nearFloorContactReachM,
+        P.nearPlinthFootKeep,
+        P.nearPlinthFootReachM,
+      ),
+    },
+    uNearContactOn: { value: 1 },
   };
 }
 
@@ -169,12 +187,13 @@ export function galleryPoolGainAt(x: number, z: number, litFlags: readonly boole
   return P.poolLow + (P.poolHigh - P.poolLow) * Math.min(1, Math.max(0, pool));
 }
 
-export type GalleryGroundingKind = 'floor' | 'plinth';
+export type GalleryGroundingKind = 'floor' | 'plinth' | 'plinth_near';
 
 /**
  * Adds the pools and the contact shade to a material that already carries the gallery's baked firelight
  * (applyGalleryFireLight ran on it first). `floor`: pools, the plinths' contact shade, less of the live diffuse.
  * `plinth`: the contact shade round the king's base on the top face only.
+ * `plinth_near`: same top shade plus a local floor-contact shade on the lower rim of the two near film plinths.
  */
 export function applyGalleryGrounding(
   material: THREE.MeshStandardMaterial,
@@ -191,6 +210,8 @@ export function applyGalleryGrounding(
     shader.uniforms.uPoolPlinth = uniforms.uPoolPlinth;
     shader.uniforms.uPoolContact = uniforms.uPoolContact;
     shader.uniforms.uPoolKing = uniforms.uPoolKing;
+    shader.uniforms.uNearContact = uniforms.uNearContact;
+    shader.uniforms.uNearContactOn = uniforms.uNearContactOn;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vGalleryPoolPos;')
       .replace(
@@ -213,10 +234,14 @@ export function applyGalleryGrounding(
         for ( int i = 0; i < 16; i ++ ) {
           vec2 gq = abs( vGalleryPoolPos.xz - uPoolPlinth[ i ].xy ) - uPoolPlinth[ i ].zw;
           float gd = length( max( gq, 0.0 ) );
-          galleryContact = min( galleryContact, mix( uPoolContact.x, 1.0, 1.0 - exp( - gd / uPoolContact.y ) ) );
+          bool isNear = uNearContactOn > 0.5 && uPoolPlinth[ i ].y > -76.0 && uPoolPlinth[ i ].y < 0.0;
+          float cKeep = isNear ? uNearContact.x : uPoolContact.x;
+          float cReach = isNear ? uNearContact.y : uPoolContact.y;
+          galleryContact = min( galleryContact, mix( cKeep, 1.0, 1.0 - exp( - gd / max( cReach, 0.001 ) ) ) );
         }
         float galleryFore = mix( ${GALLERY_POLISH.foreKeep.toFixed(3)}, 1.0, smoothstep( ${(-GALLERY_POLISH.foreFromZ).toFixed(3)}, ${(-GALLERY_POLISH.foreToZ).toFixed(3)}, - vGalleryPoolPos.z ) );
         float galleryLive = uPoolShape.w * galleryContact * galleryFore;
+        float galleryIndirect = galleryFore;
         galleryGround *= galleryContact * galleryFore;`;
     const plinthBlock = `
         float galleryGround = 1.0;
@@ -228,7 +253,27 @@ export function applyGalleryGrounding(
         }
         galleryGround = mix( 1.0, mix( uPoolContact.z, 1.0, 1.0 - exp( - galleryNear / uPoolContact.w ) ), galleryTop );
         float galleryFore = 1.0;
+        float galleryIndirect = 1.0;
         float galleryLive = galleryGround;`;
+    const plinthNearBlock = `
+        float galleryGround = 1.0;
+        float galleryTop = smoothstep( uPoolKing.z - 0.03, uPoolKing.z - 0.005, vGalleryPoolPos.y );
+        float galleryNear = 1e6;
+        for ( int i = 0; i < 16; i ++ ) {
+          vec2 gq = abs( vGalleryPoolPos.xz - uPoolPlinth[ i ].xy - vec2( sign( uPoolPlinth[ i ].x ) * uPoolKing.w, 0.0 ) ) - uPoolKing.xy;
+          galleryNear = min( galleryNear, length( max( gq, 0.0 ) ) );
+        }
+        galleryGround = mix( 1.0, mix( uPoolContact.z, 1.0, 1.0 - exp( - galleryNear / uPoolContact.w ) ), galleryTop );
+        float seamX = clamp( ( abs( vGalleryPoolPos.x ) - 2.65 ) / 1.60, 0.0, 1.0 );
+        float seamZ = 1.0 - abs( clamp( ( vGalleryPoolPos.z + 75.5 ) / 0.65, -1.0, 1.0 ) );
+        float seamH = mix( 0.14, 0.39, seamX ) + 0.10 * seamZ * ( 1.0 - seamX );
+        float galleryFootY = max( 0.0, vGalleryPoolPos.y - ( uPoolKing.z - 0.70 + seamH ) );
+        float galleryFoot = mix( 1.0, mix( uNearContact.z, 1.0, 1.0 - exp( - galleryFootY / max( uNearContact.w, 0.001 ) ) ), uNearContactOn );
+        galleryGround *= galleryFoot;
+        float galleryFore = 1.0;
+        float galleryIndirect = galleryFoot;
+        float galleryLive = galleryGround;`;
+    const block = kind === 'floor' ? floorBlock : kind === 'plinth_near' ? plinthNearBlock : plinthBlock;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -238,11 +283,13 @@ export function applyGalleryGrounding(
         uniform vec4 uPoolShape;
         uniform vec4 uPoolPlinth[ 16 ];
         uniform vec4 uPoolContact;
-        uniform vec4 uPoolKing;`,
+        uniform vec4 uPoolKing;
+        uniform vec4 uNearContact;
+        uniform float uNearContactOn;`,
       )
       .replace(
         'irradiance += galleryLight * uGalleryGain;',
-        `${kind === 'floor' ? floorBlock : plinthBlock}
+        `${block}
         irradiance += galleryLight * uGalleryGain * galleryGround;`,
       )
       .replace(
@@ -250,7 +297,7 @@ export function applyGalleryGrounding(
         `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= galleryLive;
         reflectedLight.directSpecular *= galleryLive;
-        reflectedLight.indirectDiffuse *= mix( 1.0, galleryFore, 0.8 );
+        reflectedLight.indirectDiffuse *= mix( 1.0, galleryIndirect, 0.8 );
         reflectedLight.indirectSpecular *= galleryFore;`,
       );
   };

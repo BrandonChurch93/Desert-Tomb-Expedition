@@ -714,7 +714,7 @@ export async function loadGalleryArchitecture(
           decodeRgbmPow4: false,
           inpaintUv1Rect: [0.045, 0.645, 0.245, 0.925],
         });
-        applyGalleryGrounding(nearMat, polishUniforms, 'plinth');
+        applyGalleryGrounding(nearMat, polishUniforms, 'plinth_near');
         envCapture.registerMaterial(nearMat);
         disposables.push(nearMat);
 
@@ -844,6 +844,7 @@ export async function loadGalleryArchitecture(
 
   const setTier = (tier: string): void => {
     const useRough = tier === 'rough';
+    polishUniforms.uNearContactOn.value = useRough ? 0 : 1;
     for (const s of nearPlinthSwaps) {
       const target = useRough ? s.roughGeom : s.filmGeom;
       if (s.mesh.geometry !== target) {
