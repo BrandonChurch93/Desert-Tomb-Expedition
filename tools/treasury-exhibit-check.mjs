@@ -10,9 +10,29 @@ import { launch } from './lib/browser.mjs';
 const root = process.cwd();
 const output = resolve(process.argv[2] || 'out/work/chest-fit');
 assert(relative(root,output).startsWith('out/work/'), 'Use an ignored out/work directory.');
+function checkFittedRoom(records) {
+  const rough=records.find(r=>r.mode==='installed-rough'),film=records.find(r=>r.mode==='installed-film');
+  assert(rough && film,'Both installed detail levels must be present.');
+  const visible=rough.poses.walk.room,resident=rough.revisit.residency;
+  assert(visible.triangles<=35000 && visible.batches<=35,'Playable room exceeds its geometry or draw budget.');
+  assert(visible.mipTextureBytes>visible.baseTextureBytes && visible.mipTextureBytes<=resident.attached);
+  assert(resident.attached<=16000000,'Playable room maps, including hidden fallbacks, exceed 16 decimal MB.');
+  assert(resident.cold.uploaded>0 && resident.handles>0 && resident.uploaded<=resident.attached,'Missing WebGL residency evidence.');
+  for(const rec of [rough,film]) {
+    const r=rec.revisit;
+    assert(r.out.reached && r.out.area==='4' && r.back.reached && r.back.area==='4a');
+    assert(r.back.open && r.back.taken && !r.returned.jewel && !r.restored.jewel);
+    assert.equal(r.restored.room.mipTextureBytes,rec.poses.walk.room.mipTextureBytes);
+  }
+}
+if(process.argv.includes('--verify-existing')) {
+  checkFittedRoom(JSON.parse(await readFile(join(output,'installed.json'),'utf8')));
+  console.log('Verified recorded playable room budget, tier restoration and chest return.');process.exit(0);
+}
 await mkdir(output, { recursive: true });
 const files = new Map(
   ['treasury.glb','treasury_fallen_figure.glb','treasury_fallen_figure_rough.glb','treasury_albedo.png','treasury_normal.png','treasury_orm.png',
+    'treasury_rough_albedo.png','treasury_rough_normal.png','treasury_rough_orm.png',
     'hall_pillars.glb','hall_pillars_albedo.png','hall_pillars_normal.png','hall_pillars_orm.png'].map(n =>
     ['/assets/pillars_treasury/'+n, join(root,'public/assets/pillars_treasury',n)]),
 );
@@ -31,7 +51,26 @@ renderer.setSize(960,540);renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x171415);
 const variant=new URLSearchParams(location.search).get('figure');
-const treasury=buildTreasuryUnit({seed:cfg.seed,tier:'rough',figureTier:variant==='control'?false:variant?.endsWith('film')?'film':'rough'});scene.add(treasury.group);
+const detail=variant?.endsWith('film')?'film':'rough';
+const treasury=buildTreasuryUnit({seed:cfg.seed,tier:'rough',shellTier:detail,figureTier:variant==='control'?false:detail});scene.add(treasury.group);
+// Worst retained fallback: force all in-room backup maps into WebGL before the
+// asynchronous shell arrives. This is a stress test, not a whole-game estimate.
+function inventory(){
+ const all=new Set(),gpu=new Set();let attached=0,uploaded=0;
+ treasury.group.traverse(o=>{if(!o.isMesh)return;
+  for(const m of Array.isArray(o.material)?o.material:[o.material])for(const t of Object.values(m)){
+    if(!t?.isTexture||all.has(t))continue;all.add(t);
+    const img=t.source.data;let w=img.width,h=img.height,bytes=0;
+    while(true){bytes+=w*h*4;if(!t.generateMipmaps||(w===1&&h===1))break;w=Math.max(1,w>>1);h=Math.max(1,h>>1);}
+    attached+=bytes;const handle=renderer.properties.get(t).__webglTexture;
+    if(handle && renderer.getContext().isTexture(handle) && !gpu.has(handle)){gpu.add(handle);uploaded+=bytes;}
+  }
+ });
+ return {all,attached,uploaded,images:all.size,handles:gpu.size};
+}
+const stress=new URLSearchParams(location.search).has('warm');
+if(stress)for(const t of inventory().all)renderer.initTexture(t);
+const cold=inventory();delete cold.all;
 const loaded=await treasury.blenderReady;if(!loaded)throw Error('Missing production treasury shell or maps');
 // Recreate the brighter pre-installation material for exactly the original controls.
 if(['rough','film','aged','bronze'].includes(variant)){
@@ -65,7 +104,7 @@ cam.lookAt(10.85,-2.62,-39.962);
 // Count the complete visible room, not just meshes inside the current camera.
 // The memory figure is reachable unique RGBA8 images at base level, not driver memory.
 function roomCost(){
- const images=new Set();let triangles=0,batches=0,baseTextureBytes=0;
+ const images=new Set();let triangles=0,batches=0,baseTextureBytes=0,mipTextureBytes=0;
  treasury.group.traverseVisible(o=>{
   if(!o.isMesh)return;const geo=o.geometry,mat=Array.isArray(o.material)?o.material:[o.material];
   if(!mat.some(m=>m.visible))return;
@@ -74,10 +113,25 @@ function roomCost(){
   for(const m of mat)for(const t of Object.values(m)){
    if(!t?.isTexture||images.has(t.source))continue;
    const img=t.source.data;images.add(t.source);baseTextureBytes+=img.width*img.height*4;
+   let w=img.width,h=img.height;
+   while(true){mipTextureBytes+=w*h*4;if(!t.generateMipmaps||(w===1&&h===1))break;
+     w=Math.max(1,w>>1);h=Math.max(1,h>>1);}
   }
  });
- return {triangles,batches,images:images.size,baseTextureBytes};
+ return {triangles,batches,images:images.size,baseTextureBytes,mipTextureBytes};
 }
+// Traverse the scripted doorway in both directions. Keep the same instance and
+// mechanism state; reinstate unit visibility as it returns to the drawing set.
+window.visitHall=back=>{
+ const out=[[5.3,-3.5,-39.75],[2.55,-3.5,-39.75],[0,-3.5,-39.75]];
+ const route=back?[[2.55,-3.5,-39.75],[5.3,-3.5,-39.75],[10,-3.5,-40.162]]:out;
+ const results=route.map((p,i)=>sim.moveTo(p, i===(back?1:2)?{targetStateId:back?'treasury_entry':'pillars_lit'}:{}));
+ treasury.group.visible=back;
+ return {area:sim.state.areaId,reached:results.every(r=>r.reached),taken:sim.state.mechanisms.treasuryJewelTaken,
+   open:sim.state.mechanisms.treasuryChestOpened,tick:sim.state.tick};
+};
+window.swapShell=t=>treasury.setShellTier(t);
+window.roomResidency=()=>{const r=inventory();delete r.all;return {cold,...r};};
 window.exhibitFrame=press=>{
  const action=press?interactLive(sim,live).action:'none';
  const m=sim.state.mechanisms;
@@ -159,7 +213,7 @@ try {
     const patina=process.argv.includes('--patina'), finishes=process.argv.includes('--finishes')||patina;
     const installed=process.argv.includes('--installed');
     for(const mode of installed?['installed-rough','installed-film']:patina?['patina']:finishes?['aged','bronze']:['control','rough','film']){
-      await b.page.goto(uri+'?figure='+mode);
+      await b.page.goto(uri+'?figure='+mode+(process.argv.includes('--warm-fallback')?'&warm=1':''));
       await b.page.waitForFunction(()=>typeof window.figureFrame==='function',undefined,{timeout:60000});
       const snap=async (view,suffix=view)=>{
         const {png,...data}=await b.page.evaluate(v=>window.figureFrame(v),view);
@@ -175,10 +229,26 @@ try {
         assert.equal(state.action,act);assert.equal(state.open,name!=='closed');assert.equal(state.taken,name==='taken');
         const frame=await snap('chest','chest-'+name);assert.equal(frame.jewel,name!=='taken');actions.push({name,state,frame});
       }
-      records.push({mode,poses,contact,actions});console.log(mode,poses.walk.room,contact);
+      let revisit=null;
+      if(installed && process.argv.includes('--revisit')){
+        const out=await b.page.evaluate(()=>window.visitHall(false));
+        assert(out.reached && out.area==='4' && out.taken && out.open);
+        const away=await snap('neighbour','away');
+        const back=await b.page.evaluate(()=>window.visitHall(true));
+        assert(back.reached && back.area==='4a' && back.taken && back.open);
+        const returned=await snap('chest','returned');assert.equal(returned.jewel,false);
+        const startTier=mode.endsWith('film')?'film':'rough',other=startTier==='film'?'rough':'film';
+        assert(await b.page.evaluate(t=>window.swapShell(t),other));
+        const switched=await snap('walk','switched');
+        assert(await b.page.evaluate(t=>window.swapShell(t),startTier));
+        const restored=await snap('chest','restored');assert.equal(restored.jewel,false);
+        revisit={out,away,back,returned,switched,restored,residency:await b.page.evaluate(()=>window.roomResidency())};
+      }
+      records.push({mode,poses,contact,actions,revisit});console.log(mode,poses.walk.room,contact);
     }
     assert.deepEqual(errors,[]);assert.deepEqual(misses,[]);
     await writeFile(join(output,installed?'installed.json':patina?'patina.json':finishes?'finishes.json':'figures.json'),JSON.stringify(records,null,2)+'\n');
+    if(installed && process.argv.includes('--revisit') && process.argv.includes('--warm-fallback'))checkFittedRoom(records);
   } else {
   await b.page.goto(uri);
   await b.page.waitForFunction(()=>typeof window.exhibitFrame==='function',undefined,{timeout:35000});
