@@ -34,3 +34,20 @@ Step C, facial planes, installed (482707b3), rendering now. MEASURED: upper lip 
 Proof: agent/king1-proofs-round25 = 009c14a0, proofs/king1/round25/k1_r25_AB_head_clay_gold.png (four native strips, unmarked; sha256 680b6a47…60ad).
 
 left_1 unchanged: exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grains 0.02, paintContrast 0.
+
+## Heartbeat 3, 11:25 PM Mountain Time, round 25 (your 11:21 PM note saved, read)
+
+Rows stay `stand-in`.
+
+Step C (482707b3) in the same cameras and light, MEASURED on the head view, before against C:
+- Forehead and nose: clay and gold numbers the same as before (gold hard edges 5.3 and 13.6 percent, clay 0.00).
+- Mouth: clay hard edges 0.00 to 0.09 percent; gold 18.8 to 13.2 percent, edge strength 3.50 to 2.88. Still 5.1 times clay's.
+- STATED from my own crops: clay's parting is now one soft closed crease; gold keeps marks under the mouth.
+
+Your note is the running step now. Mesh frozen at 482707b3, same camera, lights and `left_1`; on the face only, one part of the finish held off per still: normal relief, roughness variation, cavity and recess-brown, then all three. Rendering now (head view, four stills). MEASURED on the maps already: the face's normal relief tilts 1.6 degrees at the median, its occlusion barely enters the shader's cavity range (0.004 at the 5th percentile), the recess-brown spans luma 124 to 179 of 255.
+
+Budget: my guard refused four gold stills at once (18 MB under the 1,500 MB reserve); three ran, profile gold not yet.
+
+Proof: agent/king1-proofs-round25 = d9e1ac92, proofs/king1/round25/k1_r25_AC_{head,head34,front}_clay_gold.png (native, unmarked: clay before, clay C, gold before, gold C).
+
+`left_1` unchanged: exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grains 0.02, paintContrast 0.
