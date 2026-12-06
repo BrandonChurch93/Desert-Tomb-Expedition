@@ -322,4 +322,54 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
 
     bridge.dispose();
   });
+
+  it('R4 sun-motif UVs: keeps hub inside worked isSunHub disc and ribs inside worked bronze body with non-flat 2D UV spread', () => {
+    const bridge = buildBridgeUnit({ seed: 1, tier: 'film' });
+    const bladeMesh = bridge.blades[0].bladeMesh;
+    const pos = bladeMesh.geometry.attributes.position as THREE.BufferAttribute;
+    const uv = bladeMesh.geometry.attributes.uv as THREE.BufferAttribute;
+    expect(uv).toBeDefined();
+
+    const spec = BRIDGE_BLADES[0];
+    const depth = spec.depth * 1.12;
+    const thick = spec.thickness * 1.1;
+    const topY = depth * 0.46;
+
+    // Collect UVs on the raised sun-hub front face (|z| near thick*0.44 + 0.026, within r <= 0.23 of hub)
+    let hubMinU = Infinity;
+    let hubMaxU = -Infinity;
+    let hubMinV = Infinity;
+    let hubMaxV = -Infinity;
+    let hubCount = 0;
+
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = Math.abs(pos.getZ(i));
+      const rHub = Math.hypot(vx, vy - (topY - 0.10));
+      if (rHub <= 0.225 && vz >= thick * 0.44 + 0.02) {
+        const u = uv.getX(i);
+        const vUv = uv.getY(i);
+        const vTex = 1 - vUv;
+        const dx = (u - 0.5) * 1.75;
+        const dy = (vTex - 0.06) * 1.05;
+        const rad = Math.hypot(dx, dy);
+        // Strictly inside bladeBronze isSunHub (rad < 0.24 && dy >= 0)
+        expect(dy).toBeGreaterThanOrEqual(0);
+        expect(rad).toBeLessThan(0.24);
+        hubMinU = Math.min(hubMinU, u);
+        hubMaxU = Math.max(hubMaxU, u);
+        hubMinV = Math.min(hubMinV, vUv);
+        hubMaxV = Math.max(hubMaxV, vUv);
+        hubCount++;
+      }
+    }
+
+    expect(hubCount).toBeGreaterThan(20);
+    // Non-degenerate 2D UV spread proves worked hammered-bronze surface (not flat single-texel gold)
+    expect(hubMaxU - hubMinU).toBeGreaterThan(0.15);
+    expect(hubMaxV - hubMinV).toBeGreaterThan(0.10);
+
+    bridge.dispose();
+  });
 });

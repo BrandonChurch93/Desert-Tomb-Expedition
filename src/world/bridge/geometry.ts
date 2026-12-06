@@ -313,10 +313,63 @@ function buildSingleBladeGeometry(
     matrix: makeTransform(0, topY + 0.045, 0),
   });
 
+  // Remap the raised sun-hub cylinder UVs smoothly across bladeBronze's worked isSunHub
+  // half-disc (rad < 0.24, dy >= 0) so the boss retains hammered-bronze grain, radial bevel
+  // shading, roughness, and bump without stamping a miniature crescent blade onto the disc.
+  const mapSunHubUvs = (geo: THREE.BufferGeometry): THREE.BufferGeometry => {
+    const pos = geo.getAttribute('position');
+    const uv = geo.getAttribute('uv');
+    if (pos && uv) {
+      for (let i = 0; i < pos.count; i++) {
+        const lx = pos.getX(i);
+        const lz = pos.getZ(i);
+        let nx = lx / 0.22;
+        let ny = Math.max(0, (lz + 0.06) / 0.28);
+        const r = Math.hypot(nx, ny);
+        if (r > 1) {
+          nx /= r;
+          ny /= r;
+        }
+        const dxTarget = nx * 0.222;
+        const dyTarget = 0.008 + ny * 0.214;
+        const u = 0.5 + dxTarget / 1.75;
+        const vTex = 0.06 + dyTarget / 1.05;
+        uv.setXY(i, u, 1 - vTex);
+      }
+      uv.needsUpdate = true;
+    }
+    return geo;
+  };
+
+  // Project each sculpted rib's blade-local (x, y) into bladeBronze's worked patinated-bronze
+  // & engraved-ray field (clamped strictly inside rad < 0.76 so ribs never sample the pale
+  // cutting-edge band or collapse to a flat single texel).
+  const mapSunRibUvs = (
+    geo: THREE.BufferGeometry,
+    mat: THREE.Matrix4,
+  ): THREE.BufferGeometry => {
+    const pos = geo.getAttribute('position');
+    const uv = geo.getAttribute('uv');
+    if (pos && uv) {
+      const p = new THREE.Vector3();
+      const hubY = topY - 0.08;
+      for (let i = 0; i < pos.count; i++) {
+        p.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(mat);
+        const rxLocal = (p.x / (halfW * 2)) * 0.78;
+        const ryLocal = hubY + (p.y - hubY) * 0.78;
+        const u = Math.max(0.14, Math.min(0.86, 0.5 + rxLocal));
+        const vUv = Math.max(0.26, Math.min(0.88, (ryLocal - (topY - depth)) / (depth + 0.12)));
+        uv.setXY(i, u, vUv);
+      }
+      uv.needsUpdate = true;
+    }
+    return geo;
+  };
+
   // Raised central sunburst half-disc boss & 13 sculpted radial bronze relief rays on both faces
   for (const face of [-1, 1]) {
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.19, 0.22, 0.052, 12),
+      geometry: mapSunHubUvs(new THREE.CylinderGeometry(0.19, 0.22, 0.052, 12)),
       matrix: makeTransform(0, topY - 0.10, face * (thick * 0.44), Math.PI * 0.5, 0, 0),
     });
 
@@ -328,9 +381,10 @@ function buildSingleBladeGeometry(
       const midDist = 0.21 + ribLen * 0.46;
       const rx = Math.cos(a) * midDist;
       const ry = topY - 0.08 - Math.sin(a) * midDist;
+      const ribMatrix = makeTransform(rx, ry, face * (thick * 0.48), 0, 0, Math.PI * 0.5 - a);
       parts.push({
-        geometry: new THREE.BoxGeometry(0.028, ribLen, 0.026),
-        matrix: makeTransform(rx, ry, face * (thick * 0.48), 0, 0, Math.PI * 0.5 - a),
+        geometry: mapSunRibUvs(new THREE.BoxGeometry(0.028, ribLen, 0.026), ribMatrix),
+        matrix: ribMatrix,
       });
     }
   }
