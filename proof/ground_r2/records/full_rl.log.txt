@@ -1,0 +1,43 @@
+camp_1: reached at (26.338, 52.898) tick 63 36 s
+camp_2: reached at (25.471, 49.900) tick 135 44 s
+to_10m_outside_mouth: reached at (11.143, 36.419) tick 589 104 s
+in_mouth: reached at (4.596, 28.563) tick 825 141 s
+in_bent_5m: reached at (2.756, 25.936) tick 899 153 s
+in_bent_2m: reached at (1.266, 23.806) tick 959 160 s
+in_bend: reached at (0.072, 22.103) tick 1007 166 s
+run_in_z20: reached at (0.000, 20.024) tick 1055 172 s
+run_in_z20 [0.0003,0.45,20.024] fwd [-0.0014,-0.0998,-0.995] vfov 42.99566141876367 near 0.05 | first drawn: 13.9736 m Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero [front_baked_matte, front] | eye inside: nothing
+run_in_z18: reached at (0.000, 17.944) tick 1135 182 s
+run_in_z18 [0,0.45,17.944] fwd [0.0011,-0.0998,-0.995] vfov 42.99566141876367 near 0.05 | first drawn: 13.1086 m Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero [front_baked_matte, front] | eye inside: nothing
+run_in_z11: reached at (0.000, 10.751) tick 1330 206 s
+run_in_z11 [0.0004,0.45,10.7506] fwd [-0.0014,-0.0998,-0.995] vfov 42.99566141876367 near 0.05 | first drawn: 9.0342 m Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero [front_baked_matte, front] | eye inside: nothing
+run_court_z7: reached at (-0.001, 7.111) tick 1446 220 s
+run_out_z11: reached at (-0.001, 11.357) tick 1544 235 s
+run_out_z11 [-0.0013,0.45,11.3573] fwd [-0.002,-0.0998,0.995] vfov 42.99566141876367 near 0.05 | first drawn: 13.6297 m Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero [camp_baked_matte, front] | eye inside: nothing
+run_out_z18: reached at (-0.001, 18.161) tick 1729 260 s
+run_out_z18 [-0.0007,0.45,18.1606] fwd [0.0005,-0.0998,0.995] vfov 42.99566141876367 near 0.05 | first drawn: 6.7661 m Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero [camp_baked_matte, front] | eye inside: nothing
+run_out_z20: reached at (0.000, 20.284) tick 1798 267 s
+run_out_z20 [0.0003,0.45,20.284] fwd [0.0005,-0.0998,0.995] vfov 42.99566141876367 near 0.05 | first drawn: 4.6159 m Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero [camp_baked_matte, front] | eye inside: nothing
+run_out_bend: reached at (0.001, 22.017) tick 1858 272 s
+walk_in_z20: reached at (0.000, 19.937) tick 1958 285 s
+walk_in_z20 [0,0.45,19.9373] fwd [0.0004,-0.0998,-0.995] vfov 42.99566141876367 near 0.05 | first drawn: 13.9316 m Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero [front_baked_matte, front] | eye inside: nothing
+walk_in_z18: reached at (-0.001, 17.857) tick 2078 302 s
+walk_in_z18 [-0.001,0.45,17.8573] fwd [-0.002,-0.0998,-0.995] vfov 42.99566141876367 near 0.05 | first drawn: 13.0624 m Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero [front_baked_matte, front] | eye inside: nothing
+walk_in_z11: reached at (0.000, 10.924) tick 2431 347 s
+walk_in_z11 [0.0001,0.45,10.924] fwd [0.0004,-0.0998,-0.995] vfov 42.99566141876367 near 0.05 | first drawn: 9.1424 m Scene / desert-tomb-blockout / area_2_front / front_blender_hero / Scene / front_sand_drifts_hero [front_baked_matte, front] | eye inside: nothing
+walk_court_z7: reached at (0.000, 7.197) tick 2631 376 s
+walk_out_z11: reached at (0.000, 11.119) tick 2812 408 s
+walk_out_z11 [0.0004,0.45,11.119] fwd [0.0005,-0.0998,0.995] vfov 42.99566141876367 near 0.05 | first drawn: 13.9005 m Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero [camp_baked_matte, front] | eye inside: nothing
+walk_out_z18: reached at (0.000, 17.944) tick 3157 455 s
+walk_out_z18 [0.0003,0.45,17.944] fwd [-0.002,-0.0998,0.995] vfov 42.99566141876367 near 0.05 | first drawn: 6.9721 m Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero [camp_baked_matte, front] | eye inside: nothing
+walk_out_z20: reached at (-0.000, 20.024) tick 3286 469 s
+walk_out_z20 [-0.0001,0.45,20.024] fwd [0.0005,-0.0998,0.995] vfov 42.99566141876367 near 0.05 | first drawn: 4.879 m Scene / desert-tomb-blockout / area_1_camp / camp_blender_hero / Scene / camp_canyon_cliffs_hero [camp_baked_matte, front] | eye inside: nothing
+walk_out_bend: reached at (0.000, 21.996) tick 3405 480 s
+out_bent_2m: reached at (1.190, 23.701) tick 3453 486 s
+out_bent_5m: reached at (2.981, 26.256) tick 3529 494 s
+out_mouth: reached at (4.770, 28.813) tick 3605 502 s
+out_10m_outside_mouth: reached at (11.064, 36.372) tick 3836 520 s
+out_camp_2: reached at (25.401, 49.907) tick 4291 555 s
+out_camp_start: reached at (25.564, 55.278) tick 4419 563 s
+exit-ok 563.458
+exit 0

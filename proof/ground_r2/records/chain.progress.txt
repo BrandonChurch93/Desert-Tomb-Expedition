@@ -14,3 +14,6 @@
 05:46:51 rl looks exit 0
 05:47:38 rs looks2 exit 0
 05:52:45 rl stations exit 0
+06:01:22 rl path exit 0
+06:10:48 passage on the edge-lap trial exit 0
+06:10:48 dist put back to the better surface
