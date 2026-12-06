@@ -261,18 +261,18 @@ varying float vSandLocalY;`,
         '#include <begin_vertex>',
         `#include <begin_vertex>
 vSandLocalY = position.y;
-// Organic scalloped inward reach (0.18–0.36m) instead of a ruler-straight 0.52m stretch,
-// preventing horizontal comb-streak UV stretching while keeping thicker drifts (y >= 0.055m)
-// 100% opaque over dark baked floor shadows.
-float sandLipT = smoothstep(0.055, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
-float sideSgn = sign(position.x);
-float organicReach = 0.18
-  + 0.11 * (0.5 + 0.5 * sin(position.z * 0.73 + sideSgn * 1.4))
-  + 0.07 * (0.5 + 0.5 * cos(position.z * 1.91 - sideSgn * 2.1));
-transformed.x -= sideSgn * organicReach * sandLipT;
-transformed.y = max(transformed.y, 0.005 * sandLipT);
-// Pass POST-STRETCH xz so fragment feather noise is isotropic and never comb-streaked.
-vSandWorldXZ = transformed.xz;`,
+	// Organic scalloped inward reach (0.24–0.40m) instead of a ruler-straight 0.52m stretch,
+	// preventing horizontal comb-streak UV stretching while keeping thicker drifts (y >= 0.034m)
+	// 100% opaque over dark baked floor shadows.
+	float sandLipT = smoothstep(0.044, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
+		float sideSgn = sign(position.x);
+		float organicReach = 0.30
+		  + 0.09 * (0.5 + 0.5 * sin(position.z * 0.73 + sideSgn * 1.4))
+		  + 0.05 * (0.5 + 0.5 * cos(position.z * 1.91 - sideSgn * 2.1));
+		transformed.x -= sideSgn * organicReach * sandLipT;
+	transformed.y = max(transformed.y, 0.005 * sandLipT);
+	// Pass POST-STRETCH xz so fragment feather noise is isotropic and never comb-streaked.
+	vSandWorldXZ = transformed.xz;`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -295,11 +295,10 @@ float sandValNoise(vec2 p) {
   float d = sandHash21(i + vec2(1.0, 1.0));
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
-float sandEdgeFbm(vec2 p) {
-  float v = 0.0;
-  v += 0.50 * sandValNoise(p);
-  v += 0.32 * sandValNoise(p * 2.4 + vec2(13.1, 7.4));
-  v += 0.18 * sandValNoise(p * 6.3 + vec2(3.7, 19.2));
+float sandEdgeFbm(vec2 p, float aa) {
+  float v = 0.55 * sandValNoise(p);
+  v += 0.30 * mix(0.5, sandValNoise(p * 2.1 + vec2(13.1, 7.4)), aa);
+  v += 0.15 * mix(0.5, sandValNoise(p * 4.3 + vec2(3.7, 19.2)), aa * aa);
   return v;
 }`,
       )
@@ -307,14 +306,14 @@ float sandEdgeFbm(vec2 p) {
         '#include <alphamap_fragment>',
         `#include <alphamap_fragment>
 {
-  // Isotropic multi-scale wind-blown drift feather in post-stretch world XZ
-  float sandMacroN = sandEdgeFbm(vSandWorldXZ * 0.85);
-  float sandMedN = sandEdgeFbm(vSandWorldXZ * 2.6 + vec2(5.2, 11.7));
-  float sandGrainN = sandValNoise(vSandWorldXZ * 24.0);
-  float edgePerturb = (sandMacroN - 0.5) * 0.044 + (sandMedN - 0.5) * 0.022 + (sandGrainN - 0.5) * 0.008;
-  float edgeAlpha = smoothstep(-0.003, 0.052, vSandLocalY + edgePerturb);
-  // Keep everything above y=0.056m 100% opaque so dark baked floor shadows stay completely covered.
-  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.046, 0.058, vSandLocalY));
+  // Bandlimited isotropic wind-blown drift feather in post-stretch world XZ (zero grazing-angle shimmer)
+  float sandAa = smoothstep(0.08, 0.015, length(fwidth(vSandWorldXZ)));
+  float sandMacroN = sandEdgeFbm(vSandWorldXZ * 0.85, sandAa);
+  float sandMedN = sandEdgeFbm(vSandWorldXZ * 2.2 + vec2(5.2, 11.7), sandAa);
+  float edgePerturb = (sandMacroN - 0.5) * 0.030 + (sandMedN - 0.5) * 0.012 * sandAa;
+  float edgeAlpha = smoothstep(-0.002, 0.034, vSandLocalY + edgePerturb);
+  // Keep everything above y=0.032m 100% opaque so dark baked floor shadows stay completely covered.
+  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.024, 0.034, vSandLocalY));
   diffuseColor.a *= edgeAlpha;
 }`,
       );
