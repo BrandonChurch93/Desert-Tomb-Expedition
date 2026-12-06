@@ -1375,6 +1375,16 @@ def k7_displace_robe(obj, me):
                 if not ring:
                     continue
                 fsk = ring[len(ring) // 2]
+                # pass V: the eye's plane follows the skin's turn round the eye (a level plane stood proud of the temple at the eye's
+                # outer corner and fell off in a cliff there: a dark sliver in clay). Least squares through the skin round the opening.
+                if V_EYE > 0.0:
+                    _rp = np.array([[abs(v.co.y - cy) / H, (v.co.z + 2.8) / H, (v.co.x - axx) * FDIR] for v in side if 1.15 < e_r(abs(v.co.y - cy) / H, (v.co.z + 2.8) / H) < 2.0])
+                    _rp = _rp[_rp[:, 2] > fsk - 0.012 * H]
+                    for _ in range(3):
+                        _M = np.c_[np.ones(len(_rp)), _rp[:, 0] - EL_, _rp[:, 1] - EZ_]
+                        _c = np.linalg.lstsq(_M, _rp[:, 2], rcond=None)[0]
+                        _rp = _rp[(_rp[:, 2] - _M @ _c) > -0.003 * H]
+                    print("[king7] pass V: eye's plane (m; per H beside; per H up)", sgn, [round(float(x), 4) for x in _c], "from", len(_rp), "vertices; level plane was", round(fsk, 4))
                 for v in side:
                     zl, lat = (v.co.z + 2.8) / H, abs(v.co.y - cy) / H
                     r_ = e_r(lat, zl)
@@ -1405,7 +1415,11 @@ def k7_displace_robe(obj, me):
                             _t = max(-1.0, min(1.0, (zl - EZ_) / max(1e-6, EB * (1.0 - _u * _u))))
                             _edge = 1.0 - sm(ev("K7_V_EYE_EDGE", "0.70"), 1.0, r_)
                             _low = ev("K7_V_EYE_LOW", "0.45")
-                            fw2 = min(fw, fsk) * _edge + fw * (1.0 - _edge) - V_EYE * H * _edge * (_low + (1.0 - _low) * 0.5 * (_t + 1.0)) + ev("K7_V_EYE_BALL", "0") * H * _edge * (1.0 - _u * _u) * (1.0 - 0.5 * _t * _t)
+                            _pl = float(_c[0] + _c[1] * (lat - EL_) + _c[2] * (zl - EZ_))
+                            if fw < _pl - 0.006 * H:
+                                fw2 = fw - V_EYE * H  # the lid's inner pocket (the base's second layer) stays behind the plane
+                            else:
+                                fw2 = _pl * _edge + fw * (1.0 - _edge) - V_EYE * H * _edge * (_low + (1.0 - _low) * 0.5 * (_t + 1.0)) + ev("K7_V_EYE_BALL", "0") * H * _edge * (1.0 - _u * _u) * (1.0 - 0.5 * _t * _t)
                     else:
                         fw2 = fw + E_LID * H * (1.0 - sm(1.0, 1.6, r_)) * (1.0 if zl > EZ_ else 0.35)
                         # pass S: T-E's lid has a crease above it: one shallow groove round the upper outline, K7_S_LIDCREASE of H deep
@@ -1416,6 +1430,25 @@ def k7_displace_robe(obj, me):
                     v.co.x = axx + FDIR * fw2
                     neye += 1
             print("[king7] pass O: eyes carved hollow", E_HOLE, "on", neye, "vertices")
+            # pass V: the base's lids are the mouth of a pocket (a second layer 0.010 to 0.017 H behind the skin: eyecheck.py). Where
+            # the lids' edges do not meet, most at the outer corner, the pocket's dark inside showed as a sliver in clay. With
+            # K7_V_EYE_BAG 1 every vertex of the eye that lies more than 0.004 H behind the front-most surface near it (within
+            # K7_V_EYE_BAG_R of H in breadth and height) is brought up to just behind that surface (the pocket pressed flat, its
+            # layers kept in their order), so the opening is closed by the pocket's own back wall.
+            if ev("K7_V_EYE_BAG", "0") > 0.0:
+                _br, nbag = ev("K7_V_EYE_BAG_R", "0.002"), 0
+                for sgn in (-1.0, 1.0):
+                    bv = [v for v in hv if (v.co.y - cy) * sgn > 0.0 and front[v.index] > 0.0 and e_r(abs(v.co.y - cy) / H, (v.co.z + 2.8) / H) < 2.4]
+                    if len(bv) < 8:
+                        continue
+                    B_ = np.array([[abs(v.co.y - cy) / H, (v.co.z + 2.8) / H, (v.co.x - axx) * FDIR] for v in bv])
+                    d2_ = (B_[:, None, 0] - B_[None, :, 0]) ** 2 + (B_[:, None, 1] - B_[None, :, 1]) ** 2
+                    lmax = np.where(d2_ < _br * _br, B_[None, :, 2], -1e9).max(1)
+                    for v, b_, m_ in zip(bv, B_, lmax):
+                        if b_[2] < m_ - 0.004 * H and e_r(b_[0], b_[1]) < 1.9:
+                            v.co.x = axx + FDIR * float(m_ - 0.0006 * H - 0.05 * (m_ - b_[2]))
+                            nbag += 1
+                print("[king7] pass V: eyes' pockets pressed flat behind the skin on", nbag, "vertices")
             EYE_EASE = int(ev("K7_O_EYE_EASE", "0"))  # the carved opening's edge eased (it stood ragged on the base's lid loops)
             if EYE_EASE > 0:
                 ev_ = [v for v in hv if front[v.index] > 0.0 and e_r(abs(v.co.y - cy) / H, (v.co.z + 2.8) / H) < 2.2]
