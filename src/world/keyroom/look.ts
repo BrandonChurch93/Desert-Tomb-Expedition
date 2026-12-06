@@ -486,8 +486,10 @@ export const KEYROOM_LOOK = {
      *  - `share`: the stone's colour kept in the band at the edge itself, `tint` the grime's colour;
      *  - `chipShare`: the colour taken from the nicks along the edge;
      *  - `mottle`: the unevenness given to the doorway's sides (0 = flat);
-     *  - `inwardM`: the treatment ends this far into the doorway from the gallery's edge, so the sides as the
-     *    doorway camera sees them from the room stand as round 21 left them.
+     *  - `inwardM`: the treatment fades out between these two depths into the doorway, counted from the gallery's
+     *    edge, so the room's end of the two sides stands as round 21 left it. The gallery's end of the sides does
+     *    show from inside the room (MEASURED on the approach to the doorway, half size, first strength: a strip
+     *    of the frame differs, 1.8 to 2.2 % of its pixels by over 12 levels).
      * No light is added or removed, no geometry changes, and nothing beyond `widthM` x 1.8 of the opening changes.
      * First strength tried: widthM 0.12, share 0.42, chipShare 0.5, mottle 0.3 (MEASURED on the return at z -72.0,
      * half size, carried torch: the face within 0.15 m of the opening drew L 56.5 and 53.0 where round 21 drew 63.6
