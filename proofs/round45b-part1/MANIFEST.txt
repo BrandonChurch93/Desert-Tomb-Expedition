@@ -1,0 +1,9 @@
+# Round 45B Part 1 Proofs (Immutable Proof-Only Branch)
+
+proofs/round45b-part1/beam_after_a43b791b.png | 5401663 bytes | sha256 619fc09df9eb55f2868b3956e1a65b244c30cc3fd3a94147c21aa258199f22a3
+proofs/round45b-part1/beam_corner_left_dedc068e_vs_a43b791b.png | 428165 bytes | sha256 88e5ed00373d5528a1cf88cca92d0bc34c97e932460d14eec829894f46e9f86b
+proofs/round45b-part1/beam_corner_right_dedc068e_vs_a43b791b.png | 426578 bytes | sha256 19b03e956c335d067fac9f7e8990b1874287dde160906d0294f192b8d28e8b09
+proofs/round45b-part1/beam_full_pair_dedc068e_vs_a43b791b.png | 1992112 bytes | sha256 3f870ba83992fd18dd01bc87122c3df5a62bada32c0ba73ade9b49cd49a56e7f
+proofs/round45b-part1/main_baseline_dedc068e.png | 5447757 bytes | sha256 e28ae39e0d1cb07e920b32c87c34d06a9206c0dff55f4dded77d45bfa7fdd756
+proofs/round45b-part1/pillar_after_dc932513.png | 5135837 bytes | sha256 a7d07ab60f1bc1147afb541b8912fe2cc6ac2ebc18e116d06e897bb6e2383c16
+proofs/round45b-part1/pillar_full_pair_dedc068e_vs_dc932513.png | 2712437 bytes | sha256 c4d49372f71a9c3a467d5a4b2b1ac49165a5691f64002ce246434f142d059640
