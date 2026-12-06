@@ -1,0 +1,269 @@
+{
+  "round": "R12",
+  "codeBranch": "agent/pillars-r12",
+  "codeCommit": "004105ccc9a1f2fa369860ad5243747b81bdf9f1",
+  "r11CodeBranch": "agent/pillars-r11",
+  "r11CodeCommit": "af510d877b34b272057f34dfc6212376ce72fd48",
+  "r11ProofBranch": "agent/pillars-r11-proof",
+  "r11ProofCommit": "28d49fe75125c939c83a71be1d94b16f366cc021",
+  "s04Sha256": "0e3ec7aaeb19d2acf1dbba1534ccf247bc94915e5aab8a0cdaf4e982ea69d999",
+  "lookDocSha256": "5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d",
+  "fileCount": 51,
+  "files": [
+    {
+      "path": "r12/renders/main-unchanged/main-unchanged-inward-entry.png",
+      "bytes": 1036734,
+      "sha256": "f905c9a57b605df2abf06c5bc5dd0e065ad1e8f6055ee7a0aab5d22422a96eef"
+    },
+    {
+      "path": "r12/renders/main-unchanged/main-unchanged-inward-mid.png",
+      "bytes": 1008641,
+      "sha256": "b2efac9dc9ad6e8aee9e91f2296d393e24a52b04c25cb3c35a96ee67ff4eeea9"
+    },
+    {
+      "path": "r12/renders/main-unchanged/main-unchanged-metrics.json",
+      "bytes": 5091,
+      "sha256": "a6183ef04555ac4d11dfd305895f67b2100f49f2c032dd438f8359d8bf6e320e"
+    },
+    {
+      "path": "r12/renders/main-unchanged/main-unchanged-returning-escape.png",
+      "bytes": 943887,
+      "sha256": "92ed24305b1ab2ca87823e5f4d8c7c78ea6a40edaf5429d6dfe6cfbcc484da7c"
+    },
+    {
+      "path": "r12/renders/main-unchanged/main-unchanged-solved-aisle.png",
+      "bytes": 827348,
+      "sha256": "81fa89c55ada4d71a582d7d81c760a3cd6b61900aee8ee03b2d87006f5252413"
+    },
+    {
+      "path": "r12/renders/r11-baseline/pass-inward-frames/f000.png",
+      "bytes": 1044657,
+      "sha256": "69fed5a407678e2bc16c0d4a25bb66d5dbc07cd8e71e7bbec808d6aac60a8610"
+    },
+    {
+      "path": "r12/renders/r11-baseline/pass-inward-frames/f010.png",
+      "bytes": 1017814,
+      "sha256": "2ed36d2cbb27ee8a2d6ae7b75bcaec165db8014ffa036b3cab3b10fcf128cb68"
+    },
+    {
+      "path": "r12/renders/r11-baseline/pass-inward-frames/f019.png",
+      "bytes": 1004405,
+      "sha256": "92ce57223b9cf80aff8269badad9967cc8a64f6ce63629d88ea86e607c5ace32"
+    },
+    {
+      "path": "r12/renders/r11-baseline/pass-returning-frames/f000.png",
+      "bytes": 924041,
+      "sha256": "148877a67ac967297786d412d35680bdea7b019cb017a063a9cb6b3c65899658"
+    },
+    {
+      "path": "r12/renders/r11-baseline/pass-returning-frames/f010.png",
+      "bytes": 1001745,
+      "sha256": "85e8d7e4b397f5a2ef1a7d0b45e8b2567e18c7bc21a20fda6c09d8663a9466b2"
+    },
+    {
+      "path": "r12/renders/r11-baseline/pass-returning-frames/f019.png",
+      "bytes": 928558,
+      "sha256": "d2f3a5b25cf90ff278e47fb69daa7eb30e318ea86dbddb0508277d629fe15473"
+    },
+    {
+      "path": "r12/renders/r11-baseline/pass-solved-frames/f000.png",
+      "bytes": 821781,
+      "sha256": "a121156545df639eb570b220c28bea9d80ff7c507ed2dca3865697675fe94077"
+    },
+    {
+      "path": "r12/renders/r11-baseline/pass-solved-frames/f008.png",
+      "bytes": 820141,
+      "sha256": "b469fe154dda8b64337cc4afabc1571e40994a4877be731cd41f8de8ac75df80"
+    },
+    {
+      "path": "r12/renders/r11-baseline/pass-solved-frames/f015.png",
+      "bytes": 768029,
+      "sha256": "42aa2960e7a66712598da6de29ee39c52d3c1ed51d0265e54d76045ffbe953ea"
+    },
+    {
+      "path": "r12/renders/r11-baseline/r11-baseline-inward-entry.png",
+      "bytes": 1004405,
+      "sha256": "92ce57223b9cf80aff8269badad9967cc8a64f6ce63629d88ea86e607c5ace32"
+    },
+    {
+      "path": "r12/renders/r11-baseline/r11-baseline-inward-mid.png",
+      "bytes": 1009444,
+      "sha256": "010114ee0ff235c279cca9e9f9adb6eb1c0ab751af806ec8e1cdbc570fbfed47"
+    },
+    {
+      "path": "r12/renders/r11-baseline/r11-baseline-metrics.json",
+      "bytes": 6205,
+      "sha256": "4f6fc8819a03c4d1073af11e9676aa52a7639eefab9de38ee79bd9e5e038d14c"
+    },
+    {
+      "path": "r12/renders/r11-baseline/r11-baseline-pass-inward.mp4",
+      "bytes": 1240565,
+      "sha256": "3916f7e5145270c836d99933bd818f44f47a16e1d1f7a88060d12d22ebdfa6d4"
+    },
+    {
+      "path": "r12/renders/r11-baseline/r11-baseline-pass-returning.mp4",
+      "bytes": 1371541,
+      "sha256": "e14ee3439f189cdd877a4ca79ddbf160320076365a33ffdd4a7494e5031f0c1c"
+    },
+    {
+      "path": "r12/renders/r11-baseline/r11-baseline-pass-solved.mp4",
+      "bytes": 554098,
+      "sha256": "8b4ac11eba0d1eeee13351950bef9c09d5597b61786122d6b4a1c758e6328231"
+    },
+    {
+      "path": "r12/renders/r11-baseline/r11-baseline-returning-escape.png",
+      "bytes": 924041,
+      "sha256": "148877a67ac967297786d412d35680bdea7b019cb017a063a9cb6b3c65899658"
+    },
+    {
+      "path": "r12/renders/r11-baseline/r11-baseline-solved-aisle.png",
+      "bytes": 821781,
+      "sha256": "a121156545df639eb570b220c28bea9d80ff7c507ed2dca3865697675fe94077"
+    },
+    {
+      "path": "r12/renders/r12-reject/r12-reject-inward-entry.png",
+      "bytes": 1019040,
+      "sha256": "3bd601bddce2547964e96ddda31498ef793232e330a2e7f3fe5235aa264331c2"
+    },
+    {
+      "path": "r12/renders/r12-reject/r12-reject-inward-mid.png",
+      "bytes": 1020381,
+      "sha256": "f9a93109cda35b1ce94ec6aa209d431fb609dbfcc375d966e1620182250e1e8f"
+    },
+    {
+      "path": "r12/renders/r12-reject/r12-reject-metrics.json",
+      "bytes": 5071,
+      "sha256": "4f8976dc86f45b9d45deee7f1de7d0a1961cb0c5dd3ac197107d92c3aef15519"
+    },
+    {
+      "path": "r12/renders/r12-reject/r12-reject-returning-escape.png",
+      "bytes": 928905,
+      "sha256": "604c7fc6be46022e66d121bbd938754b5029d6f238a66fefe39c102f8b43ac94"
+    },
+    {
+      "path": "r12/renders/r12-reject/r12-reject-solved-aisle.png",
+      "bytes": 827348,
+      "sha256": "81fa89c55ada4d71a582d7d81c760a3cd6b61900aee8ee03b2d87006f5252413"
+    },
+    {
+      "path": "r12/renders/r12-winner/pass-inward-frames/f000.png",
+      "bytes": 1076083,
+      "sha256": "4112d27076b2095b3f451a61ea9f3a4ba56b4ef7b42d04a837315bcf0ef22212"
+    },
+    {
+      "path": "r12/renders/r12-winner/pass-inward-frames/f010.png",
+      "bytes": 1047769,
+      "sha256": "9bbf45a1ffa9dc70cd39e2119e18bf6a4b8f4f1b36a239ffbf859581a328403d"
+    },
+    {
+      "path": "r12/renders/r12-winner/pass-inward-frames/f019.png",
+      "bytes": 1026109,
+      "sha256": "0d6ea9527256892a7d0bb7665420b6c2f6bf95b12f99eb18f0979b30316cd2ee"
+    },
+    {
+      "path": "r12/renders/r12-winner/pass-returning-frames/f000.png",
+      "bytes": 904390,
+      "sha256": "33d37deebdb6c37ae62797a5833313bb3a7d6114a47c084a89f40a824b14b06d"
+    },
+    {
+      "path": "r12/renders/r12-winner/pass-returning-frames/f010.png",
+      "bytes": 971678,
+      "sha256": "3f3e8d312e858f780e9c85b1f9d1b46a0eb07310cbb95cba4b868f4d19dbf2dd"
+    },
+    {
+      "path": "r12/renders/r12-winner/pass-returning-frames/f019.png",
+      "bytes": 892456,
+      "sha256": "ae842b8371eb1a15c1d308e0a705c319d3838b5d2246a84a12742c08aa6b66db"
+    },
+    {
+      "path": "r12/renders/r12-winner/pass-solved-frames/f000.png",
+      "bytes": 821781,
+      "sha256": "a121156545df639eb570b220c28bea9d80ff7c507ed2dca3865697675fe94077"
+    },
+    {
+      "path": "r12/renders/r12-winner/pass-solved-frames/f008.png",
+      "bytes": 820141,
+      "sha256": "b469fe154dda8b64337cc4afabc1571e40994a4877be731cd41f8de8ac75df80"
+    },
+    {
+      "path": "r12/renders/r12-winner/pass-solved-frames/f015.png",
+      "bytes": 768029,
+      "sha256": "42aa2960e7a66712598da6de29ee39c52d3c1ed51d0265e54d76045ffbe953ea"
+    },
+    {
+      "path": "r12/renders/r12-winner/r12-winner-inward-entry.png",
+      "bytes": 1026109,
+      "sha256": "0d6ea9527256892a7d0bb7665420b6c2f6bf95b12f99eb18f0979b30316cd2ee"
+    },
+    {
+      "path": "r12/renders/r12-winner/r12-winner-inward-mid.png",
+      "bytes": 1028860,
+      "sha256": "486aeeea995496b65927f0103c719335df8cfb0faa4e1486b02787ed2d3122ae"
+    },
+    {
+      "path": "r12/renders/r12-winner/r12-winner-metrics.json",
+      "bytes": 6189,
+      "sha256": "542cfd63e1c0b936c1ede598fde03498241b313d907a396938f8036b74a0f09c"
+    },
+    {
+      "path": "r12/renders/r12-winner/r12-winner-pass-inward.mp4",
+      "bytes": 1350113,
+      "sha256": "a2716aeb09a121ed83e34cb21b186fd432f15be11dae165fd2c0b0a7d1cc7606"
+    },
+    {
+      "path": "r12/renders/r12-winner/r12-winner-pass-returning.mp4",
+      "bytes": 1426121,
+      "sha256": "e6c2f329338214a83b7c7fb81c0b4e4843b12081bcd1a85f9138a9d3c1232c6a"
+    },
+    {
+      "path": "r12/renders/r12-winner/r12-winner-pass-solved.mp4",
+      "bytes": 554098,
+      "sha256": "8b4ac11eba0d1eeee13351950bef9c09d5597b61786122d6b4a1c758e6328231"
+    },
+    {
+      "path": "r12/renders/r12-winner/r12-winner-returning-escape.png",
+      "bytes": 904390,
+      "sha256": "33d37deebdb6c37ae62797a5833313bb3a7d6114a47c084a89f40a824b14b06d"
+    },
+    {
+      "path": "r12/renders/r12-winner/r12-winner-solved-aisle.png",
+      "bytes": 821781,
+      "sha256": "a121156545df639eb570b220c28bea9d80ff7c507ed2dca3865697675fe94077"
+    },
+    {
+      "path": "r12/round12-whole-room-stone.md",
+      "bytes": 7955,
+      "sha256": "7692d7413f4512dc0745d8bc0919903fadf5ca1ec455ffb0140c07c1a6e287e1"
+    },
+    {
+      "path": "r12/scripts/capture_r12.mjs",
+      "bytes": 7334,
+      "sha256": "e6adfd9366c3e2b035b527701a83f4b4422d8592910da0f21b0059b9c8758723"
+    },
+    {
+      "path": "r12/scripts/make_r12_floor.py",
+      "bytes": 5937,
+      "sha256": "5dd1558842a81dc09710b7385407d9fb88789a4c966a5092e1df7bcd42ca2a99"
+    },
+    {
+      "path": "r12/variants/r12-reject/hall_pillars_albedo.png",
+      "bytes": 2145055,
+      "sha256": "9ca04e2e63178de796b66872b19604019640f840d1acba40cae0e554eb31c18d"
+    },
+    {
+      "path": "r12/variants/r12-reject/hall_pillars_orm.png",
+      "bytes": 1227028,
+      "sha256": "e581c7ae9795f14d53b46d085a1ada37d3f4a487f294e27c36c1c7f07a183fb8"
+    },
+    {
+      "path": "r12/variants/r12-winner/hall_pillars_albedo.png",
+      "bytes": 3165491,
+      "sha256": "5a68aa599beffe0c3c6e3f8f7749faf031865272fb3f30102ad8aa6126151416"
+    },
+    {
+      "path": "r12/variants/r12-winner/hall_pillars_orm.png",
+      "bytes": 2433952,
+      "sha256": "319e31101f2fca5e8c4ad6c1cb8e7d15582d32ee702986831f9007224653d464"
+    }
+  ]
+}
