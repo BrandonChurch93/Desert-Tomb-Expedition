@@ -1,0 +1,61 @@
+{
+  "label": "D_plus_sand",
+  "note": "Phase 2 uses initialized camera (setDiagnostic/setCamera) for deterministic A/B pixel & silhouette comparison; explicitly distinct from Phase 1 ordinary-play keyboard walk.",
+  "matchedManifest": [
+    {
+      "file": "matched_standing_look_rough.png",
+      "triangles": 680163,
+      "calls": 251,
+      "sha256": "9931b4c457fae0c8d7679c1c3d7ab4b5831e5693e16413d208218739561cb98b"
+    },
+    {
+      "file": "matched_standing_look_film.png",
+      "triangles": 680209,
+      "calls": 274,
+      "sha256": "caca14e2a458393dcdc7ad8aacfb8a1bca5cafe773a88f0b0af321ed9aded447"
+    },
+    {
+      "file": "matched_right1_approach.png",
+      "triangles": 433415,
+      "calls": 199,
+      "sha256": "9c9bec40ebca663b79108c839a80607a163c8bfe17274f8ce5705b230096c7b6"
+    },
+    {
+      "file": "matched_right1_beside.png",
+      "triangles": 275869,
+      "calls": 62,
+      "sha256": "d13332a84f87816bad8c8bac13f8b3a2197c76732f0cedb568753e09a4dde104"
+    },
+    {
+      "file": "matched_right1_passing.png",
+      "triangles": 169547,
+      "calls": 49,
+      "sha256": "13b1fb895efb914bcf90291202e43aa7c208de2da1a13251e8a8837928173df9"
+    },
+    {
+      "file": "matched_right1_silhouette.png",
+      "triangles": 488585,
+      "calls": 197,
+      "sha256": "3ea8516f271c267f36493da116c2a48c3a0b619215440435cad8ce051b0e1ee7"
+    },
+    {
+      "file": "matched_right1_lookback.png",
+      "triangles": 261268,
+      "calls": 141,
+      "sha256": "d752dc54f6336a27a629078ffe3cf66296a8c039ba7bb517998c8610377fb575"
+    },
+    {
+      "file": "matched_left1_opposite.png",
+      "triangles": 210867,
+      "calls": 75,
+      "sha256": "9366c16ffda32a80162856095de1f24a7ba6981ddecf78e11ac93905ef8a26a7"
+    },
+    {
+      "file": "matched_left1_silhouette.png",
+      "triangles": 435119,
+      "calls": 216,
+      "sha256": "36fc439131409d82c5303e9bf006b71ea84476b24867f4010bffd301a230fc8c"
+    }
+  ],
+  "errors": []
+}
