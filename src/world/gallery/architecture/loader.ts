@@ -33,6 +33,11 @@ import {
   type GalleryLightUniforms,
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
+import {
+  buildDeformedBay1SandGeometry,
+  buildMergedAllPlinthsGeometry,
+  createSandSurfaceSampler,
+} from './nearBaseContact';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
 /** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
@@ -227,6 +232,8 @@ export interface LoadedGalleryArchitecture {
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
   /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
   readonly preloadAllLayers: () => Promise<void>;
+  /** Switches local near-base contact between zero-extra-draw-call rough tier and full film control. */
+  readonly setTier: (tier: string) => void;
   readonly dispose: () => void;
 }
 
@@ -508,6 +515,11 @@ export async function loadGalleryArchitecture(
   group.userData = { standin: false, builtBy: 'blender', areaId: '7', unit: 'gallery', state: 'in work' };
 
   const meshes: THREE.InstancedMesh[] = [];
+  let plinthBaseGeom: THREE.BufferGeometry | null = null;
+  let plinthAllPlacings: ArchPlacement[] = [];
+  let sandBaseGeom: THREE.BufferGeometry | null = null;
+  let sandRoughMergedGeom: THREE.BufferGeometry | null = null;
+  let roughPlinthMesh: THREE.InstancedMesh | null = null;
   let triangles = 0;
   // Polish (src/world/gallery/polish.ts): pools of firelight and contact shade, from the plinths' own places.
   const polishUniforms = createGalleryPolishUniforms(
@@ -642,6 +654,13 @@ export async function loadGalleryArchitecture(
       }
       disposables.push(material);
 
+      if (partName === 'plinth') {
+        plinthBaseGeom = geom;
+        plinthAllPlacings = [...placings];
+      }
+      if (partName === 'sand') {
+        sandBaseGeom = geom;
+      }
       const mesh = new THREE.InstancedMesh(geom, drawMaterial, placings.length);
       mesh.name = `arch_${partName}`;
       const rects = new Float32Array(placings.length * 4);
@@ -698,6 +717,8 @@ export async function loadGalleryArchitecture(
   // Add deterministic small limestone rubble chunks tucked along the 16 plinth bases,
   // sharing the plinth material & baked firelight rectangles.
   const plinthMesh = meshes.find((m) => m.name === 'arch_plinth');
+  const sandMesh = meshes.find((m) => m.name === 'arch_sand');
+  const sandPlacement = placement.placements.find((p) => p.part === 'sand');
   if (plinthMesh && !Array.isArray(plinthMesh.material)) {
     const rubbleMesh = buildPlinthRubbleMesh(placement.placements, plinthMesh.material);
     if (rubbleMesh) {
@@ -707,6 +728,82 @@ export async function loadGalleryArchitecture(
       group.add(rubbleMesh);
     }
   }
+
+  // R58B: Zero-extra-draw-call rough-tier local contact for Bay 1 plinths + sand tongues,
+  // while leaving the existing origin/main film-tier view 100% unchanged on setTier('film').
+  const basePlinth = plinthBaseGeom as THREE.BufferGeometry | null;
+  const baseSand = sandBaseGeom as THREE.BufferGeometry | null;
+  if (
+    plinthMesh &&
+    basePlinth &&
+    plinthAllPlacings.length > 0 &&
+    sandMesh &&
+    baseSand &&
+    sandPlacement &&
+    !Array.isArray(plinthMesh.material)
+  ) {
+    // 1. Rough-tier single-surface deformed Bay 1 sand geometry (deforms sand.glb in-place:
+    // zero overlay patches, zero depthWrite=false overdraw seam, 0 extra draw calls, 0 extra tris)
+    sandRoughMergedGeom = buildDeformedBay1SandGeometry(baseSand, sandPlacement.position, 1.0);
+    sandRoughMergedGeom.setAttribute(
+      'aLmRect',
+      new THREE.InstancedBufferAttribute(new Float32Array(sandPlacement.lightmapRect), 4),
+    );
+    sandRoughMergedGeom.setAttribute(
+      'aUvOff',
+      new THREE.InstancedBufferAttribute(new Float32Array(sandPlacement.uvOffset ?? [0, 0]), 2),
+    );
+    disposables.push(sandRoughMergedGeom);
+
+    // Sample the deformed sand surface so Bay 1 plinth wear tracks the actual settled sand seam
+    const deformedSandSampler = createSandSurfaceSampler(sandRoughMergedGeom, sandPlacement.position);
+
+    // 2. Rough-tier merged plinth mesh (all 15 plinths: 13 untouched Bays 2-8 + 2 lean worn Bay 1 in 1 draw call)
+    const roughPlinthGeom = buildMergedAllPlinthsGeometry(
+      basePlinth,
+      plinthAllPlacings,
+      deformedSandSampler,
+      'rough',
+      1.0,
+    );
+    disposables.push(roughPlinthGeom);
+    const mergedPlinthMesh = new THREE.InstancedMesh(roughPlinthGeom, plinthMesh.material, 1);
+    mergedPlinthMesh.name = 'arch_plinth_rough_merged';
+    mergedPlinthMesh.setMatrixAt(0, new THREE.Matrix4());
+    mergedPlinthMesh.instanceMatrix.needsUpdate = true;
+    mergedPlinthMesh.frustumCulled = false;
+    mergedPlinthMesh.castShadow = false;
+    mergedPlinthMesh.receiveShadow = false;
+    mergedPlinthMesh.userData = { ...plinthMesh.userData };
+    roughPlinthMesh = mergedPlinthMesh;
+    meshes.push(mergedPlinthMesh);
+    group.add(mergedPlinthMesh);
+  }
+
+  const applyArchTier = (tier: string): void => {
+    const isFilm = tier === 'film';
+    if (plinthMesh) plinthMesh.visible = isFilm;
+    if (roughPlinthMesh) roughPlinthMesh.visible = !isFilm;
+    if (sandMesh && baseSand && sandRoughMergedGeom) {
+      sandMesh.geometry = isFilm ? baseSand : sandRoughMergedGeom;
+    }
+    if (isFilm) {
+      polishUniforms.uNearContact.value.set(
+        GALLERY_POLISH.plinthContactKeep,
+        GALLERY_POLISH.plinthContactReachM,
+        1.0,
+        GALLERY_POLISH.nearPlinthFootReachM,
+      );
+    } else {
+      polishUniforms.uNearContact.value.set(
+        GALLERY_POLISH.nearFloorContactKeep,
+        GALLERY_POLISH.nearFloorContactReachM,
+        GALLERY_POLISH.nearPlinthFootKeep,
+        GALLERY_POLISH.nearPlinthFootReachM,
+      );
+    }
+  };
+  applyArchTier('rough');
 
   envCapture.registerFlush((renderer) => sumLayers(renderer));
   // The first mesh that is drawn sums the sheets before the hall reads them, and updates the room capture.
@@ -764,6 +861,7 @@ export async function loadGalleryArchitecture(
     uniforms,
     triangles,
     setLitTorches: setLit,
+    setTier: applyArchTier,
     preloadAllLayers: async () => {
       await Promise.all(layers.map((_, i) => fetchLayer(i)));
     },
