@@ -199,11 +199,12 @@ describe('Blender-built Hall of Pillars + Treasury assets', () => {
     for (const n of HALL_PILLARS_ASSET.replaces) expect(pillars.group.getObjectByName(n)!.visible).toBe(false);
     for (const n of TREASURY_ASSET.replaces) expect(treasury.group.getObjectByName(n)!.visible).toBe(false);
     const figure = treasury.group.getObjectByName('treasury_toppled_statue')!;
-    expect(figure.visible).toBe(true);
+    expect(figure.visible).toBe(false);
     expect(figure.userData.standin).toBe(true);
-    expect(figure.userData.replacedByBlenderAsset).toBeUndefined();
+    expect(figure.userData.replacedByBlenderAsset).toBe('treasury_fallen_figure');
     expect(pillars.group.getObjectByName('blender_asset_hall_pillars')).toBeDefined();
     expect(treasury.group.getObjectByName('blender_asset_treasury')).toBeDefined();
+    expect(treasury.group.getObjectByName('blender_asset_treasury_fallen_figure')).toBeDefined();
     // the moving parts and the fire stay the code-built unit's
     expect(pillars.group.getObjectByName('pillars_far_door_left_pivot')).toBeDefined();
     expect(treasury.group.getObjectByName('treasury_hero_chest_lid_pivot')).toBeDefined();
@@ -304,7 +305,7 @@ describe('Blender-built Hall of Pillars + Treasury assets', () => {
       expect(src.image).toBeNull();
     }
 
-    // Measure EVERY unique active GPU texture in the visible scene (shell + open chest + jewel + jars + linen)
+    // Measure EVERY unique active GPU texture in the visible scene (shell + fallen figure + open chest + jewel + jars + linen)
     const activeRough = collectActiveTextures(rough.group);
     let baseBytes = 0;
     let mipBytes = 0;
@@ -315,8 +316,63 @@ describe('Blender-built Hall of Pillars + Treasury assets', () => {
       baseBytes += img!.width * img!.height * 4;
       mipBytes += rgba8MipChainBytes(img!.width, img!.height);
     }
+    // Under BOTH 16.000 MiB (16,777,216 B) AND 16.000 decimal MB (16,000,000 B) including full mipmaps
+    expect(mipBytes).toBeLessThanOrEqual(16 * 1000 * 1000);
     expect(mipBytes).toBeLessThanOrEqual(16 * 1024 * 1024);
     expect(baseBytes).toBeLessThan(mipBytes);
+
+    // Verify discarding fallback textures never disposes any still-used texture, never breaks a failed shell load,
+    // and survives a second load/dispose cycle and early dispose before blenderReady settles.
+    const roughCheck = buildTreasuryUnit({ seed: 404, tier: 'rough', blenderAssets: io2048 });
+    const disposedTextures = new Set<THREE.Texture>();
+    roughCheck.group.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.material) return;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const m of mats) {
+        for (const slot of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'bumpMap'] as const) {
+          const t = (m as unknown as Record<string, unknown>)[slot];
+          if (t instanceof THREE.Texture && !(t as unknown as { __r9Wrapped?: boolean }).__r9Wrapped) {
+            (t as unknown as { __r9Wrapped?: boolean }).__r9Wrapped = true;
+            const orig = t.dispose.bind(t);
+            t.dispose = () => {
+              disposedTextures.add(t);
+              orig();
+            };
+          }
+        }
+      }
+    });
+    expect(await roughCheck.blenderReady).toBe(true);
+    roughCheck.setChestOpen(1);
+    roughCheck.setJewelTaken(false);
+    const visibleAfterLoad = collectActiveTextures(roughCheck.group);
+    for (const tex of visibleAfterLoad) {
+      expect(disposedTextures.has(tex)).toBe(false);
+    }
+    // Failed shell load keeps fallback textures alive and floor/walls/ceiling visible
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const failedUnit = buildTreasuryUnit({ seed: 404, tier: 'rough', blenderAssets: fakeIo(true) });
+    expect(await failedUnit.blenderReady).toBe(false);
+    const floorMesh = failedUnit.group.getObjectByName('treasury_floor_limestone') as THREE.Mesh;
+    expect(floorMesh.visible).toBe(true);
+    expect((floorMesh.material as THREE.MeshStandardMaterial).map!.image).not.toBeNull();
+    failedUnit.dispose();
+    warnSpy.mockRestore();
+
+    // Second load/dispose cycle + double dispose + early dispose before settle
+    roughCheck.dispose();
+    roughCheck.dispose();
+    const secondLoad = buildTreasuryUnit({ seed: 404, tier: 'rough', blenderAssets: io2048 });
+    expect(await secondLoad.blenderReady).toBe(true);
+    expect(secondLoad.getBlenderAsset()).not.toBeNull();
+    expect(secondLoad.getFallenFigureAsset()).not.toBeNull();
+    secondLoad.dispose();
+    const earlyDispose = buildTreasuryUnit({ seed: 404, tier: 'rough', blenderAssets: io2048 });
+    earlyDispose.dispose();
+    expect(await earlyDispose.blenderReady).toBe(false);
+    expect(earlyDispose.getBlenderAsset()).toBeNull();
+    expect(earlyDispose.getFallenFigureAsset()).toBeNull();
 
     // Live pickup and return still work identically
     rough.setJewelTaken(true);

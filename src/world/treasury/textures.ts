@@ -111,6 +111,34 @@ function createTextureFromRgba(
   return tex;
 }
 
+function downsampleRgba(src: Uint8Array, srcW: number, srcH: number, dstW: number, dstH: number): Uint8Array {
+  if (dstW >= srcW && dstH >= srcH) return src;
+  const out = new Uint8Array(dstW * dstH * 4);
+  const scaleX = srcW / dstW;
+  const scaleY = srcH / dstH;
+  for (let y = 0; y < dstH; y++) {
+    const sy0 = Math.floor(y * scaleY);
+    const sy1 = Math.max(sy0 + 1, Math.min(srcH, Math.floor((y + 1) * scaleY)));
+    for (let x = 0; x < dstW; x++) {
+      const sx0 = Math.floor(x * scaleX);
+      const sx1 = Math.max(sx0 + 1, Math.min(srcW, Math.floor((x + 1) * scaleX)));
+      let r = 0, g = 0, b = 0, a = 0, n = 0;
+      for (let sy = sy0; sy < sy1; sy++) {
+        for (let sx = sx0; sx < sx1; sx++) {
+          const i = (sy * srcW + sx) * 4;
+          r += src[i]; g += src[i + 1]; b += src[i + 2]; a += src[i + 3]; n++;
+        }
+      }
+      const o = (y * dstW + x) * 4;
+      out[o] = Math.round(r / n);
+      out[o + 1] = Math.round(g / n);
+      out[o + 2] = Math.round(b / n);
+      out[o + 3] = Math.round(a / n);
+    }
+  }
+  return out;
+}
+
 function buildPbrSet(
   width: number,
   height: number,
@@ -121,6 +149,7 @@ function buildPbrSet(
     v: number,
     outColor: [number, number, number],
   ) => { roughness: number; height: number },
+  roughSize = width,
 ): PbrTextureSet {
   const count = width * height;
   const albedo = new Uint8Array(count * 4);
@@ -153,15 +182,16 @@ function buildPbrSet(
     }
   }
 
+  const finalRough = downsampleRgba(rough, width, height, roughSize, roughSize);
   const map = createTextureFromRgba(albedo, width, height, THREE.SRGBColorSpace, repeatX, repeatY);
-  const roughnessMap = createTextureFromRgba(rough, width, height, THREE.NoColorSpace, repeatX, repeatY);
+  const roughnessMap = createTextureFromRgba(finalRough, roughSize, roughSize, THREE.NoColorSpace, repeatX, repeatY);
   const bumpMap = createTextureFromRgba(bump, width, height, THREE.NoColorSpace, repeatX, repeatY);
 
   return {
     map,
     roughnessMap,
     bumpMap,
-    byteSize: count * 4 * 3,
+    byteSize: (count * 2 + roughSize * roughSize) * 4,
   };
 }
 
@@ -398,7 +428,7 @@ export function createTreasuryTextureAtlas(
       roughness: Math.min(0.99, 0.91 + (1 - weave) * 0.05 + stain * 0.04),
       height: 0.40 + weave * 0.46 - stain * 0.08,
     };
-  });
+  }, tier === 'rough' ? 128 : clothSize);
 
   const sets = [
     limestoneFloor,

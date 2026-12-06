@@ -26,6 +26,10 @@ import {
   type BlenderAssetIo,
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
+import {
+  attachTreasuryFallenFigure,
+  type LoadedTreasuryFallenFigure,
+} from './fallenFigureAsset';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -67,6 +71,7 @@ export interface TreasuryUnitResult {
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
   readonly blenderReady: Promise<boolean>;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
+  readonly getFallenFigureAsset: () => LoadedTreasuryFallenFigure | null;
 }
 
 /**
@@ -263,33 +268,69 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
 
   let blenderAsset: LoadedBlenderAsset | null = null;
+  let fallenFigureAsset: LoadedTreasuryFallenFigure | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
   const useRoughShellRemedy = tier === 'rough' && options.roughShellRemedy !== false;
-  const blenderReady = attachBlenderAsset(
-    group,
-    TREASURY_ASSET,
-    blenderIo,
-    useRoughShellRemedy ? { textureCaps: TREASURY_ROUGH_SHELL_TEXTURE_CAPS } : undefined,
-  ).then((asset) => {
-    if (asset && disposed) asset.dispose();
-    blenderAsset = disposed ? null : asset;
+
+  const collectVisibleTextures = (): Set<THREE.Texture> => {
+    const used = new Set<THREE.Texture>();
+    const slots = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'bumpMap', 'alphaMap', 'emissiveMap'] as const;
+    group.traverse((obj) => {
+      let cur: THREE.Object3D | null = obj;
+      while (cur) {
+        if (!cur.visible) return;
+        cur = cur.parent;
+      }
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.material) return;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const m of mats) {
+        for (const slot of slots) {
+          const t = (m as unknown as Record<string, unknown>)[slot];
+          if (t instanceof THREE.Texture) used.add(t);
+        }
+      }
+    });
+    return used;
+  };
+
+  const blenderReady = Promise.all([
+    attachBlenderAsset(
+      group,
+      TREASURY_ASSET,
+      blenderIo,
+      useRoughShellRemedy ? { textureCaps: TREASURY_ROUGH_SHELL_TEXTURE_CAPS } : undefined,
+    ).then((asset) => {
+      if (asset && disposed) asset.dispose();
+      blenderAsset = disposed ? null : asset;
+      return blenderAsset !== null;
+    }),
+    attachTreasuryFallenFigure(group, atlas, blenderIo, tier).then((figure) => {
+      if (figure && disposed) figure.dispose();
+      fallenFigureAsset = disposed ? null : figure;
+      return fallenFigureAsset !== null;
+    }),
+  ]).then(([mainLoaded]) => {
     // On rough tier, once the production shell replaces the code-built floor/walls/ceiling,
-    // immediately dispose those 3 replaced-only fallback texture sets so they do not stay uploaded in GPU memory.
-    if (blenderAsset && useRoughShellRemedy) {
+    // dispose only those replaced-only fallback textures that are NOT referenced by any visible mesh.
+    if (mainLoaded && !disposed && blenderAsset && useRoughShellRemedy) {
+      const stillUsed = collectVisibleTextures();
       for (const fallbackSet of [atlas.limestoneFloor, atlas.carvedReliefWall, atlas.roughRockCeiling]) {
-        fallbackSet.map.dispose();
-        fallbackSet.roughnessMap.dispose();
-        fallbackSet.bumpMap.dispose();
+        for (const tex of [fallbackSet.map, fallbackSet.roughnessMap, fallbackSet.bumpMap]) {
+          if (!stillUsed.has(tex)) tex.dispose();
+        }
       }
     }
-    return blenderAsset !== null;
+    return mainLoaded;
   });
 
   const dispose = (): void => {
     disposed = true;
     blenderAsset?.dispose();
     blenderAsset = null;
+    fallenFigureAsset?.dispose();
+    fallenFigureAsset = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -308,6 +349,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setWallBrushed,
     blenderReady,
     getBlenderAsset: () => blenderAsset,
+    getFallenFigureAsset: () => fallenFigureAsset,
   };
 }
 

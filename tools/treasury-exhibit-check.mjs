@@ -12,7 +12,7 @@ const output = resolve(process.argv[2] || 'out/work/chest-fit');
 assert(relative(root,output).startsWith('out/work/'), 'Use an ignored out/work directory.');
 await mkdir(output, { recursive: true });
 const files = new Map(
-  ['treasury.glb','treasury_albedo.png','treasury_normal.png','treasury_orm.png'].map(n =>
+  ['treasury.glb','treasury_fallen_figure.glb','treasury_fallen_figure_rough.glb','treasury_albedo.png','treasury_normal.png','treasury_orm.png'].map(n =>
     ['/assets/pillars_treasury/'+n, join(root,'public/assets/pillars_treasury',n)]),
 );
 const entry = `

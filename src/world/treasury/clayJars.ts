@@ -256,6 +256,33 @@ function makeTexture(
   return tex;
 }
 
+function downsampleRgbaSquare(src: Uint8Array, srcSize: number, dstSize: number): Uint8Array {
+  if (dstSize >= srcSize) return src;
+  const out = new Uint8Array(dstSize * dstSize * 4);
+  const scale = srcSize / dstSize;
+  for (let y = 0; y < dstSize; y++) {
+    const sy0 = Math.floor(y * scale);
+    const sy1 = Math.max(sy0 + 1, Math.min(srcSize, Math.floor((y + 1) * scale)));
+    for (let x = 0; x < dstSize; x++) {
+      const sx0 = Math.floor(x * scale);
+      const sx1 = Math.max(sx0 + 1, Math.min(srcSize, Math.floor((x + 1) * scale)));
+      let r = 0, g = 0, b = 0, a = 0, n = 0;
+      for (let sy = sy0; sy < sy1; sy++) {
+        for (let sx = sx0; sx < sx1; sx++) {
+          const i = (sy * srcSize + sx) * 4;
+          r += src[i]; g += src[i + 1]; b += src[i + 2]; a += src[i + 3]; n++;
+        }
+      }
+      const o = (y * dstSize + x) * 4;
+      out[o] = Math.round(r / n);
+      out[o + 1] = Math.round(g / n);
+      out[o + 2] = Math.round(b / n);
+      out[o + 3] = Math.round(a / n);
+    }
+  }
+  return out;
+}
+
 function buildPbrSet(
   size: number,
   fill: (u: number, v: number) => {
@@ -267,6 +294,8 @@ function buildPbrSet(
   },
   repeatX = 1,
   repeatY = 1,
+  roughSize = size,
+  bumpSize = size,
 ): PbrTextureSet {
   const pixels = size * size;
   const colorData = new Uint8Array(pixels * 4);
@@ -298,11 +327,15 @@ function buildPbrSet(
     }
   }
 
+  const finalRough = downsampleRgbaSquare(roughData, size, roughSize);
+  const finalBump = downsampleRgbaSquare(bumpData, size, bumpSize);
+  const byteSize = (size * size + roughSize * roughSize + bumpSize * bumpSize) * 4;
+
   return {
     map: makeTexture(colorData, size, true, repeatX, repeatY),
-    roughnessMap: makeTexture(roughData, size, false, repeatX, repeatY),
-    bumpMap: makeTexture(bumpData, size, false, repeatX, repeatY),
-    byteSize: pixels * 4 * 3,
+    roughnessMap: makeTexture(finalRough, roughSize, false, repeatX, repeatY),
+    bumpMap: makeTexture(finalBump, bumpSize, false, repeatX, repeatY),
+    byteSize,
   };
 }
 
@@ -405,7 +438,7 @@ export function createClayJarTextures(
     const bump = clamp01(0.54 + wheelBand * 1.75 + (fineGrit - 0.5) * 0.24 - crack * 0.48);
     const rough = clamp01(0.87 + (1 - fineGrit) * 0.10 + crack * 0.08 + dustMask * 0.05);
     return { r, g, b, rough, bump };
-  });
+  }, 1, 1, tier === 'rough' ? 128 : size, tier === 'rough' ? 128 : size);
 
   // Fine ancient Egyptian flax linen (high-frequency ~1.5-2 mm threads, NO coarse gingham checkerboard!)
   const linen = buildPbrSet(
@@ -436,6 +469,8 @@ export function createClayJarTextures(
     },
     2,
     2,
+    tier === 'rough' ? 128 : size,
+    size,
   );
 
   // Soft-feathered 64x64 radial floor contact shadow texture (16 KB, zero hard edge)
