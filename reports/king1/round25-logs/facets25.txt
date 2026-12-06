@@ -1,0 +1,31 @@
+front-facing head triangles laid in: 5012
+between the brows: 93.1% of the area lies within 2 px of a triangle edge
+  state               edge near     edge far near/far  hard on edges %
+  clay                     0.58          0.2     2.90      under 20 px
+  gold unchanged           2.78         1.75     1.59             99.0
+  A                        2.95          2.3     1.28             99.1
+along the nose: 99.1% of the area lies within 2 px of a triangle edge
+  state               edge near     edge far near/far  hard on edges %
+  clay                     0.66         None               under 20 px
+  gold unchanged           3.03         None                      98.9
+  A                        3.01         None                      98.8
+under the mouth: 94.3% of the area lies within 2 px of a triangle edge
+  state               edge near     edge far near/far  hard on edges %
+  clay                     0.28         None               under 20 px
+  gold unchanged           1.91         None                      91.6
+  A                        1.85         None                      97.6
+forehead: 64.7% of the area lies within 2 px of a triangle edge
+  state               edge near     edge far near/far  hard on edges %
+  clay                     0.36         0.12     3.00      under 20 px
+  gold unchanged           2.16         0.95     2.27             93.1
+  A                        2.17         0.97     2.24             98.2
+lips: 100.0% of the area lies within 2 px of a triangle edge
+  state               edge near     edge far near/far  hard on edges %
+  clay                     0.95         None               under 20 px
+  gold unchanged           4.12         None                      99.9
+  A                        3.69         None                      99.9
+cheek to jaw: 80.1% of the area lies within 2 px of a triangle edge
+  state               edge near     edge far near/far  hard on edges %
+  clay                     0.37         2.36     0.16             37.0
+  gold unchanged           1.34         1.62     0.83             56.7
+  A                        1.24          1.6     0.77             56.9

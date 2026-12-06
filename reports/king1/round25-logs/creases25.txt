@@ -1,0 +1,7 @@
+region             triangles | own normals across edges, deg: median p90 max | over 20 deg | shading turn, deg/mm: median p90 | edge mm median
+between the brows         62 |   13.2   31.2   50.1 |   22 of    80 |  1.37  2.68 |  11.0
+along the nose           400 |    6.5   27.7  117.7 |  107 of   535 |  1.23  4.12 |   9.1
+under the mouth          150 |    3.8   16.6   76.2 |    9 of   194 |  0.57  1.73 |  11.6
+forehead                  44 |    7.1   19.6   29.0 |    4 of    43 |  0.47  0.91 |  23.7
+lips                     350 |    6.4   22.2   50.9 |   63 of   466 |  1.53  5.16 |   6.4
+cheek to jaw             374 |    3.6    8.8   25.1 |    6 of   501 |  0.38  0.95 |  16.9

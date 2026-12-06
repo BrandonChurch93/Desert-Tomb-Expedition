@@ -1,0 +1,18 @@
+23:25:02 A started (head): free 1850 MB, peak allowed 100 MB x 1 still, left at the worst 1750 MB (reserve 1500 MB)
+23:27:28 A ended: free 1825 MB
+23:27:28 C started (head): free 1825 MB, peak allowed 100 MB x 1 still, left at the worst 1725 MB (reserve 1500 MB)
+23:29:51 C ended: free 1811 MB
+23:29:51 N started (head): free 1811 MB, peak allowed 100 MB x 1 still, left at the worst 1711 MB (reserve 1500 MB)
+23:29:53 N stopped by me before its build (order changed: H and T first); my files put back, git status clean
+23:29:57 H started (head): free 2191 MB, peak allowed 100 MB x 1 still, left at the worst 2091 MB (reserve 1500 MB)
+23:32:42 H ended: free 1798 MB
+23:32:42 T started (head): free 1798 MB, peak allowed 100 MB x 1 still, left at the worst 1698 MB (reserve 1500 MB)
+23:34:59 T ended: free 1790 MB
+23:34:59 N started (head): free 1790 MB, peak allowed 100 MB x 1 still, left at the worst 1690 MB (reserve 1500 MB)
+23:37:15 N ended: free 1786 MB
+23:37:15 R started (head): free 1786 MB, peak allowed 100 MB x 1 still, left at the worst 1686 MB (reserve 1500 MB)
+23:39:38 R ended: free 1773 MB
+23:39:42 H45 started (head,head34): free 1773 MB, peak allowed 100 MB x 2 stills, left at the worst 1573 MB (reserve 1500 MB)
+23:43:12 H45 ended: free 1755 MB
+23:43:42 H45 started (front): free 1754 MB, peak allowed 100 MB x 1 stills, left at the worst 1654 MB (reserve 1500 MB)
+23:46:09 H45 ended: free 1740 MB

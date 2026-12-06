@@ -1,0 +1,26 @@
+#!/bin/bash
+# r25y.sh <view> <modes>: round 25, the finish-only local trial (see ftrial25.py). Same mesh (as installed), same camera, same lights, left_1 unchanged;
+# for each mode the three maps are swapped for copies changed on the face only, one film still is taken (k1_r25y_<mode>_<view>.png), and my files are put back by git checkout. Nothing is kept or installed.
+# One job at a time, everything committed first, the disk watched (stops itself under 1000 MB); each still: free disk less 100 MB must stay over 1500 MB, or it is not started.
+cd /home/user/workspace/dte; W=out/work/king1; V=${1:-head}; MODES=${2:-"A C N R"}; T=r25y
+rm -f $W/r25_${T}.done $W/r25_${T}.stop
+echo $$ > $W/r25_${T}.pid
+bash $W/dfwatch.sh $W/disk_${T}.log $W/r25_${T}.stop 1000 $W/r25_${T}.pid &
+ok() { F=$(df -m --output=avail / | tail -1 | tr -d ' '); if [ $((F - 100)) -lt 1500 ]; then echo "$(TZ=America/Boise date +%T) $1 NOT STARTED: free $F MB, peak 100 MB, reserve 1500 MB" >> $W/budget_${T}.log; return 1; fi
+  echo "$(TZ=America/Boise date +%T) $1 started ($V): free $F MB, peak allowed 100 MB x 1 still, left at the worst $((F - 100)) MB (reserve 1500 MB)" >> $W/budget_${T}.log; }
+for M in $MODES; do
+if ok $M; then
+[ -f $W/ftrial/$M/king_left1_orm.png ] || PYTHONDONTWRITEBYTECODE=1 python3 $W/ftrial25.py $M $W/ftrial/$M > $W/y_maps_$M.log 2>&1
+cp $W/ftrial/$M/king_left1_*.png public/assets/gallery/bay1/maps/ && python3 pipeline/kings/sync_manifests.py > $W/y_sync_$M.log 2>&1
+find pipeline -name __pycache__ -exec rm -rf {} + 2>/dev/null
+rm -rf dist && npm run build > $W/build_y_$M.log 2>&1; echo "build exit $?" >> $W/build_y_$M.log
+node $W/front.mjs --name k1_${T}_$M --tier film --views $V > $W/still_y_$M.log 2>&1
+git status --short > $W/y_status_$M.log
+git checkout -- public/assets src/world/gallery/kings/surface.ts
+echo "$(TZ=America/Boise date +%T) $M ended: free $(df -m --output=avail / | tail -1 | tr -d ' ') MB" >> $W/budget_${T}.log
+fi
+done
+touch $W/r25_${T}.stop; sleep 2
+find pipeline -name __pycache__ -exec rm -rf {} + 2>/dev/null
+git status --short > $W/final_status_$T.log
+git rev-parse HEAD > $W/r25_${T}.done
