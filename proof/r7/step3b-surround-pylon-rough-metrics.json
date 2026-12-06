@@ -1,0 +1,134 @@
+{
+  "walk-start-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3b-surround-pylon-walk-start-solved-rough.png",
+    "bytes": 814731,
+    "fileSha256": "fb7ea35def0dce74f9ccfb40ee3ee00ddc05709a006c8fada53172b223fa7918",
+    "pixelsSha256": "4fa1db157e9e8db0fb5cfaf045959fcf761f1233d9ff4eab45f08dd40736e79f",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 99,
+    "firstMs": 2161.84,
+    "steadyDrawCalls": 99,
+    "steadyMs": 1879.49
+  },
+  "walk-start-dark": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3b-surround-pylon-walk-start-dark-rough.png",
+    "bytes": 647861,
+    "fileSha256": "a72917d043607544822bfb8f713ae017f81229cc9d3c710a22b5dc4ef9e09917",
+    "pixelsSha256": "3096e199ee1a56a002bfacfc2b6bfed0f760c0a4996a3a3e0217d8b36fc637cf",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 917,
+    "firstMs": 14308.06,
+    "steadyDrawCalls": 96,
+    "steadyMs": 2074.24
+  },
+  "walk-mirror1-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3b-surround-pylon-walk-mirror1-solved-rough.png",
+    "bytes": 822280,
+    "fileSha256": "369f284f1ed7157533ef9e14eea252cb5edf9e458018017b5d73308b117e0ab9",
+    "pixelsSha256": "29a55a6603749726289b5c034a64fa131962fcec12cf3e2e116ea8da81153dd1",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 93,
+    "firstMs": 1903.59,
+    "steadyDrawCalls": 93,
+    "steadyMs": 1918.43
+  },
+  "walk-mirror1-moveB-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3b-surround-pylon-walk-mirror1-moveB-solved-rough.png",
+    "bytes": 856368,
+    "fileSha256": "535cfe8b0a9f75d70bdefa74530fe88f846b6ac7d462c86e3ea029a659ccf2b7",
+    "pixelsSha256": "d6e16a9c22a10db2253d1d3539d727e2d23261f14ad2bf4ee7b4830f7c57609c",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 56,
+    "firstMs": 1668.38,
+    "steadyDrawCalls": 56,
+    "steadyMs": 1557.45
+  },
+  "walk-mirror1-dark": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3b-surround-pylon-walk-mirror1-dark-rough.png",
+    "bytes": 714855,
+    "fileSha256": "61689f5a25f712aa801e0ae347759548fb596c0cf49ee92bf2a55d16acab343d",
+    "pixelsSha256": "cb91bb644d5c173469678a1af19ea6044ed0338c29583772a8505a6035e50560",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 90,
+    "firstMs": 1530.53,
+    "steadyDrawCalls": 90,
+    "steadyMs": 1503.29
+  },
+  "walk-mid-reverse": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3b-surround-pylon-walk-mid-reverse-rough.png",
+    "bytes": 777610,
+    "fileSha256": "e6ad13a5ea2336d594d626bc9679cfefc6048f16811ce777db9b1bfd49af0ee4",
+    "pixelsSha256": "3c6b5184f101a2a9ea599124d9cbfbaa95f1111e8f30775ea1d829bc7cc9c680",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 59,
+    "firstMs": 3480.05,
+    "steadyDrawCalls": 59,
+    "steadyMs": 1326.26
+  },
+  "walk-far-closed-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3b-surround-pylon-walk-far-closed-solved-rough.png",
+    "bytes": 709665,
+    "fileSha256": "5b0c206800c2b3bc0382422363c7e707974f993f73e9a9a6804c4525a377be8a",
+    "pixelsSha256": "0295af55f0a319d15edcd5e0514abcbbe6b0e6510b655072e2aa5f87b754aa6c",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 64,
+    "firstMs": 1732.75,
+    "steadyDrawCalls": 64,
+    "steadyMs": 1770.78
+  },
+  "walk-far-half-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3b-surround-pylon-walk-far-half-solved-rough.png",
+    "bytes": 652827,
+    "fileSha256": "9bff173351a73afe801943f8e97a3db6e74c5c2d1218a69a3ee92ad0248baeee",
+    "pixelsSha256": "5efbe2ed6c7a10f10415c1ebc90eadafd93d0133f2cf08fb44c47c318a958879",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 343,
+    "firstMs": 7254.34,
+    "steadyDrawCalls": 320,
+    "steadyMs": 2413.72
+  },
+  "walk-far-open-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3b-surround-pylon-walk-far-open-solved-rough.png",
+    "bytes": 621488,
+    "fileSha256": "55d577921fecd9c87b69d280954cd3e555f1c3215883f7034240e8af8eacb555",
+    "pixelsSha256": "fc8dd4b8c9b555d6f7f19e75c197f3a9a00c59f089e0e02e48029f8b47e1c2a5",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 343,
+    "firstMs": 2507.13,
+    "steadyDrawCalls": 320,
+    "steadyMs": 2343.71
+  },
+  "walk-far-reclosed-dark": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3b-surround-pylon-walk-far-reclosed-dark-rough.png",
+    "bytes": 578730,
+    "fileSha256": "6cea4a0034430b03f1d2f65ab8c53306287b092c29f7dcf52655098b9ccca108",
+    "pixelsSha256": "9c1d27074b73c33e4e5f862ed7d1ebe400f5fb5c7a51754158c74bd3e2f19d3b",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 61,
+    "firstMs": 1546.64,
+    "steadyDrawCalls": 61,
+    "steadyMs": 1454.7
+  },
+  "walk-escape-reverse": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3b-surround-pylon-walk-escape-reverse-rough.png",
+    "bytes": 599558,
+    "fileSha256": "002cd4a59e4558549dead0da43ff5bcd9811a3b13c21857809652c0b4d61b7f9",
+    "pixelsSha256": "bfa5ccee502f2698662e644efe224c8f6f4f35e0321b9be07c7b34d772a2a5ee",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 120,
+    "firstMs": 4536.2,
+    "steadyDrawCalls": 103,
+    "steadyMs": 1397.65
+  },
+  "pillars.s04": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3b-surround-pylon-pillars.s04-rough.png",
+    "bytes": 830079,
+    "fileSha256": "a241be3df0969d0bd0701055ea6fe82c5e7e46896e7e1edf503807d21f2264a2",
+    "pixelsSha256": "6282dc8de91c9b7232d1ac4f8911ed880297c71ad0fb59777f8b268deda3a4f8",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 99,
+    "firstMs": 1755.75,
+    "steadyDrawCalls": 99,
+    "steadyMs": 1389.23
+  }
+}

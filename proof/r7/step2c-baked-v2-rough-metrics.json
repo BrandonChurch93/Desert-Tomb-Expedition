@@ -1,0 +1,134 @@
+{
+  "walk-start-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step2c-baked-v2-walk-start-solved-rough.png",
+    "bytes": 813885,
+    "fileSha256": "1a76a732662dd5b4042035141793a273d27df9cc04f3991f706a9df970738bf5",
+    "pixelsSha256": "b7097ee2a80199a955b694e73d813d2d5c2db2ae4b465c81d3c75184427e205e",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 98,
+    "firstMs": 2164.17,
+    "steadyDrawCalls": 98,
+    "steadyMs": 1799.91
+  },
+  "walk-start-dark": {
+    "path": "/home/user/workspace/repo/out/work/r7/step2c-baked-v2-walk-start-dark-rough.png",
+    "bytes": 647296,
+    "fileSha256": "47d88ded8e9fceccdf35d4862819e94273d30a5a1c25d7120076e3f4751f5b9d",
+    "pixelsSha256": "582e33a94ccb0c186f04e38eb1bc4bab99d37c34d20348c903782817d24d0131",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 915,
+    "firstMs": 14254.7,
+    "steadyDrawCalls": 95,
+    "steadyMs": 2056.18
+  },
+  "walk-mirror1-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step2c-baked-v2-walk-mirror1-solved-rough.png",
+    "bytes": 816095,
+    "fileSha256": "423881abfd38ca33545fe4d504f94fac353b28e0da568f27952cfb2353e3921b",
+    "pixelsSha256": "3dd26a194c437dc8ced29f4265fc19e54b5dd70d53eb149a2cfa7e9b2e8cb841",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 92,
+    "firstMs": 1984.4,
+    "steadyDrawCalls": 92,
+    "steadyMs": 1874.93
+  },
+  "walk-mirror1-moveB-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step2c-baked-v2-walk-mirror1-moveB-solved-rough.png",
+    "bytes": 856764,
+    "fileSha256": "2c420b242948081a119ebf6b58fc208380a6baf989d78ffa2e02f5f19ca7f0db",
+    "pixelsSha256": "ca0744c23198c11755fd44dd1d035c8ed508cae649411b69587f7c965b0344d6",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 56,
+    "firstMs": 1644.01,
+    "steadyDrawCalls": 56,
+    "steadyMs": 1578.99
+  },
+  "walk-mirror1-dark": {
+    "path": "/home/user/workspace/repo/out/work/r7/step2c-baked-v2-walk-mirror1-dark-rough.png",
+    "bytes": 712601,
+    "fileSha256": "0ce55bd28da0d406899ac633865f2f5ed0278d2a4937e57d36671a555349ae84",
+    "pixelsSha256": "655aba3244c86660d2954ea8a9329007c0eea9e00d47641089105e7883c1ec70",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 89,
+    "firstMs": 1588.95,
+    "steadyDrawCalls": 89,
+    "steadyMs": 1577.22
+  },
+  "walk-mid-reverse": {
+    "path": "/home/user/workspace/repo/out/work/r7/step2c-baked-v2-walk-mid-reverse-rough.png",
+    "bytes": 778452,
+    "fileSha256": "125b186a9c1db6b167f337ed15fe21ed447b6d23df3374e7e223274fd3cde348",
+    "pixelsSha256": "df6f0d08078f481cd7f232e9d4ad46fda0f75768bc35f90a8a1dc73f48728f40",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 59,
+    "firstMs": 3680.33,
+    "steadyDrawCalls": 59,
+    "steadyMs": 1503.49
+  },
+  "walk-far-closed-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step2c-baked-v2-walk-far-closed-solved-rough.png",
+    "bytes": 642431,
+    "fileSha256": "a436c4fd12189c8ae885bcaf2485eb39ce0b0c33678fbda0f1b305f68225560e",
+    "pixelsSha256": "68e83d920a035ed443f0f4809f2265cde267eb4ba1e3e89e5dc38b2dd3ee8538",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 63,
+    "firstMs": 1735.33,
+    "steadyDrawCalls": 63,
+    "steadyMs": 1734.11
+  },
+  "walk-far-half-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step2c-baked-v2-walk-far-half-solved-rough.png",
+    "bytes": 583330,
+    "fileSha256": "9b241af8784b802d324804db3a550f1744b0588d01b88abf5c5e05ab0c1f2307",
+    "pixelsSha256": "b22ec34bf7e1edd820fe4fe333e94e64c4bf874a78b952dd4662177668fa703c",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 342,
+    "firstMs": 9172.98,
+    "steadyDrawCalls": 319,
+    "steadyMs": 2609.12
+  },
+  "walk-far-open-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step2c-baked-v2-walk-far-open-solved-rough.png",
+    "bytes": 559606,
+    "fileSha256": "5a1961d0708ea300c3ad06cddff2fa9be4c327f9c1451917851a06a7cab12d3d",
+    "pixelsSha256": "6e3fb072f6c8dbf83225093345f1b6633191aa86f2238fe77eb22b6b49103e67",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 342,
+    "firstMs": 2502.75,
+    "steadyDrawCalls": 319,
+    "steadyMs": 2365.64
+  },
+  "walk-far-reclosed-dark": {
+    "path": "/home/user/workspace/repo/out/work/r7/step2c-baked-v2-walk-far-reclosed-dark-rough.png",
+    "bytes": 540382,
+    "fileSha256": "c19509ebbec2513f1ed4797e43cf9953337cd089e37686e73c5cd806ac34e19a",
+    "pixelsSha256": "9a7c95ba1440b19424a4787767870a2265cd04c77d9d09346869b9fd9e139e19",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 60,
+    "firstMs": 1527.98,
+    "steadyDrawCalls": 60,
+    "steadyMs": 1472.7
+  },
+  "walk-escape-reverse": {
+    "path": "/home/user/workspace/repo/out/work/r7/step2c-baked-v2-walk-escape-reverse-rough.png",
+    "bytes": 599558,
+    "fileSha256": "002cd4a59e4558549dead0da43ff5bcd9811a3b13c21857809652c0b4d61b7f9",
+    "pixelsSha256": "bfa5ccee502f2698662e644efe224c8f6f4f35e0321b9be07c7b34d772a2a5ee",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 119,
+    "firstMs": 5415.44,
+    "steadyDrawCalls": 102,
+    "steadyMs": 1560.02
+  },
+  "pillars.s04": {
+    "path": "/home/user/workspace/repo/out/work/r7/step2c-baked-v2-pillars.s04-rough.png",
+    "bytes": 828899,
+    "fileSha256": "e46b4db2793bfaabd6f3ee53034ac1edc3f8738300e54bc2a15897885d379fbf",
+    "pixelsSha256": "b3bcb2f53249112f2747b7007a4f5f7e9a01a7ddc0295e2835fc33f1eee5da69",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 98,
+    "firstMs": 2030.1,
+    "steadyDrawCalls": 98,
+    "steadyMs": 1486.53
+  }
+}

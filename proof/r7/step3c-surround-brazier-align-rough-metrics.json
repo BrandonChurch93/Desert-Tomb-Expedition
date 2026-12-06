@@ -1,0 +1,134 @@
+{
+  "walk-start-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3c-surround-brazier-align-walk-start-solved-rough.png",
+    "bytes": 817368,
+    "fileSha256": "c38147f16e04dfde23d001ac8a13693292aa7bb61de91daaf0e774a62043a0b6",
+    "pixelsSha256": "5e9d039183eb993701211a30e775a62cce9abd9e4646c04699447b63d23c66b7",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 99,
+    "firstMs": 2066.18,
+    "steadyDrawCalls": 99,
+    "steadyMs": 1816.91
+  },
+  "walk-start-dark": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3c-surround-brazier-align-walk-start-dark-rough.png",
+    "bytes": 647861,
+    "fileSha256": "a72917d043607544822bfb8f713ae017f81229cc9d3c710a22b5dc4ef9e09917",
+    "pixelsSha256": "3096e199ee1a56a002bfacfc2b6bfed0f760c0a4996a3a3e0217d8b36fc637cf",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 917,
+    "firstMs": 13828.71,
+    "steadyDrawCalls": 96,
+    "steadyMs": 1850.41
+  },
+  "walk-mirror1-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3c-surround-brazier-align-walk-mirror1-solved-rough.png",
+    "bytes": 826389,
+    "fileSha256": "78b4b25621ddaf678dc14570d70658289976fb4557a5e7324da9c7f8c3098910",
+    "pixelsSha256": "cfddc13e8bde7ce87e8d0ba7ebae7dffa63697bc4e42eb49c9bdd448f8d0c699",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 93,
+    "firstMs": 1942.13,
+    "steadyDrawCalls": 93,
+    "steadyMs": 1879.63
+  },
+  "walk-mirror1-moveB-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3c-surround-brazier-align-walk-mirror1-moveB-solved-rough.png",
+    "bytes": 856098,
+    "fileSha256": "31a2ed26d7e21f5be99aa5000d6b7e06f28edf9c72aa3a553dd36e13822c3e74",
+    "pixelsSha256": "f6616a69a65725d9261b92f2e4061d6cfcf1eab80eeb1d5087f5333464e1364a",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 56,
+    "firstMs": 1570.57,
+    "steadyDrawCalls": 56,
+    "steadyMs": 1584.24
+  },
+  "walk-mirror1-dark": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3c-surround-brazier-align-walk-mirror1-dark-rough.png",
+    "bytes": 714855,
+    "fileSha256": "61689f5a25f712aa801e0ae347759548fb596c0cf49ee92bf2a55d16acab343d",
+    "pixelsSha256": "cb91bb644d5c173469678a1af19ea6044ed0338c29583772a8505a6035e50560",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 90,
+    "firstMs": 1522.51,
+    "steadyDrawCalls": 90,
+    "steadyMs": 1557.89
+  },
+  "walk-mid-reverse": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3c-surround-brazier-align-walk-mid-reverse-rough.png",
+    "bytes": 777310,
+    "fileSha256": "ec211ca2068b34d936c4cee2c19c2c5f46f23cbd4aab9868d4e2e317642981e1",
+    "pixelsSha256": "79f6448b018293a0a695d34ef3f2f4c42065be9b551f76ba70b6c92781ee1c67",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 59,
+    "firstMs": 3318.45,
+    "steadyDrawCalls": 59,
+    "steadyMs": 1381.62
+  },
+  "walk-far-closed-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3c-surround-brazier-align-walk-far-closed-solved-rough.png",
+    "bytes": 740402,
+    "fileSha256": "fef4d67ef490694040a9599d9879a4453a6a9e728632e635e89d07d1f636306f",
+    "pixelsSha256": "1678a85ea4e179b7d290b0d04f884152a969d70f31071805eff63610ba5ff845",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 64,
+    "firstMs": 1796.91,
+    "steadyDrawCalls": 64,
+    "steadyMs": 1837.16
+  },
+  "walk-far-half-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3c-surround-brazier-align-walk-far-half-solved-rough.png",
+    "bytes": 685680,
+    "fileSha256": "678ce91be10ea24aed2c9581d03cb4ff419a4eea45392eca8978324d36e2f966",
+    "pixelsSha256": "3a38cf8bba239154e3b9a12afc8307b6d1a6d952363807f3f7f6320bf1bab4ec",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 343,
+    "firstMs": 7496.73,
+    "steadyDrawCalls": 320,
+    "steadyMs": 2576.7
+  },
+  "walk-far-open-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3c-surround-brazier-align-walk-far-open-solved-rough.png",
+    "bytes": 651621,
+    "fileSha256": "f8683cc7a7f43f5c8f964f78b07fe6b6ce0539eb1010eb3ebbdf772cc7caa1e2",
+    "pixelsSha256": "65079d338391f82dbb2e7dc705645b718af2131f0889fe2491762365d808ce16",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 343,
+    "firstMs": 2495.59,
+    "steadyDrawCalls": 320,
+    "steadyMs": 2344.36
+  },
+  "walk-far-reclosed-dark": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3c-surround-brazier-align-walk-far-reclosed-dark-rough.png",
+    "bytes": 578730,
+    "fileSha256": "6cea4a0034430b03f1d2f65ab8c53306287b092c29f7dcf52655098b9ccca108",
+    "pixelsSha256": "9c1d27074b73c33e4e5f862ed7d1ebe400f5fb5c7a51754158c74bd3e2f19d3b",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 61,
+    "firstMs": 1478.99,
+    "steadyDrawCalls": 61,
+    "steadyMs": 1502.24
+  },
+  "walk-escape-reverse": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3c-surround-brazier-align-walk-escape-reverse-rough.png",
+    "bytes": 599558,
+    "fileSha256": "002cd4a59e4558549dead0da43ff5bcd9811a3b13c21857809652c0b4d61b7f9",
+    "pixelsSha256": "bfa5ccee502f2698662e644efe224c8f6f4f35e0321b9be07c7b34d772a2a5ee",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 120,
+    "firstMs": 4526.12,
+    "steadyDrawCalls": 103,
+    "steadyMs": 1460.1
+  },
+  "pillars.s04": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3c-surround-brazier-align-pillars.s04-rough.png",
+    "bytes": 832697,
+    "fileSha256": "cd279fdc252f80510db92810251636631bee0d5b1a276b7d0d965da7f6ce8b4a",
+    "pixelsSha256": "5f5c1b2cd6a06ae5855f7880ddcb9413cb6f1fb9deaf3119a69ed5f33155ca6e",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 99,
+    "firstMs": 1875.47,
+    "steadyDrawCalls": 99,
+    "steadyMs": 1558.79
+  }
+}

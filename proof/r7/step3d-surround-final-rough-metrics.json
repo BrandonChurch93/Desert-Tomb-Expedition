@@ -1,0 +1,134 @@
+{
+  "walk-start-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3d-surround-final-walk-start-solved-rough.png",
+    "bytes": 816932,
+    "fileSha256": "eef4c5e99a54c46e6b67bc05b3f24ff3a30c2791cb09e98be52200a7ed8a4e0f",
+    "pixelsSha256": "f6408b9d8876a90465de4b13f9337f79f066d49a4e8207fdb27ebf7cc0a78cb4",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 99,
+    "firstMs": 2117.43,
+    "steadyDrawCalls": 99,
+    "steadyMs": 2073.49
+  },
+  "walk-start-dark": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3d-surround-final-walk-start-dark-rough.png",
+    "bytes": 648005,
+    "fileSha256": "3949565958d3a245581192d94d52ed36d9e26cc9c82184d722514aa77855cc75",
+    "pixelsSha256": "f3e68b6f57fba32b1051117252110b4eb2ca54d0dc78f1238b897c4cf56ddffb",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 917,
+    "firstMs": 14805.68,
+    "steadyDrawCalls": 96,
+    "steadyMs": 1983.7
+  },
+  "walk-mirror1-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3d-surround-final-walk-mirror1-solved-rough.png",
+    "bytes": 826495,
+    "fileSha256": "c130ee0c67569c45498833d1d9202afc5fd05b84d623f962dd7ba2edf127c092",
+    "pixelsSha256": "f8d35b8dabc9afea381ce976488b5872d2274f166f97a777e53ab6801429d3ba",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 93,
+    "firstMs": 1915.93,
+    "steadyDrawCalls": 93,
+    "steadyMs": 1850.96
+  },
+  "walk-mirror1-moveB-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3d-surround-final-walk-mirror1-moveB-solved-rough.png",
+    "bytes": 856098,
+    "fileSha256": "31a2ed26d7e21f5be99aa5000d6b7e06f28edf9c72aa3a553dd36e13822c3e74",
+    "pixelsSha256": "f6616a69a65725d9261b92f2e4061d6cfcf1eab80eeb1d5087f5333464e1364a",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 56,
+    "firstMs": 1647.65,
+    "steadyDrawCalls": 56,
+    "steadyMs": 1626.71
+  },
+  "walk-mirror1-dark": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3d-surround-final-walk-mirror1-dark-rough.png",
+    "bytes": 715477,
+    "fileSha256": "1581ba2485602a1d4958971b61afc1ec7d082eb4b2edbd0f627158445072253b",
+    "pixelsSha256": "b1e2fb1efa46bcd619916ee9d7454a6145455c3fccae691cc667aff0586a8db5",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 90,
+    "firstMs": 1586.13,
+    "steadyDrawCalls": 90,
+    "steadyMs": 1620.7
+  },
+  "walk-mid-reverse": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3d-surround-final-walk-mid-reverse-rough.png",
+    "bytes": 777310,
+    "fileSha256": "ec211ca2068b34d936c4cee2c19c2c5f46f23cbd4aab9868d4e2e317642981e1",
+    "pixelsSha256": "79f6448b018293a0a695d34ef3f2f4c42065be9b551f76ba70b6c92781ee1c67",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 59,
+    "firstMs": 3377.58,
+    "steadyDrawCalls": 59,
+    "steadyMs": 1357.51
+  },
+  "walk-far-closed-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3d-surround-final-walk-far-closed-solved-rough.png",
+    "bytes": 688603,
+    "fileSha256": "e98fb0da55a8ecda9bdcf9d47f36e08100a78242e8c50ffac62ab79eddfbea40",
+    "pixelsSha256": "fdc4987efde2db43942444bf15819ba88466f0aff6c9476117e26e0b321caad7",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 64,
+    "firstMs": 1768.77,
+    "steadyDrawCalls": 64,
+    "steadyMs": 1794.5
+  },
+  "walk-far-half-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3d-surround-final-walk-far-half-solved-rough.png",
+    "bytes": 633402,
+    "fileSha256": "c5eb3f9b7ede8a3c79bbb6ee60ecae421f7ac266e6da44aaee6eae26003243db",
+    "pixelsSha256": "afc26ad7b899205305046e26879e5e7aff71142163f6aecb3636bc2de180b68f",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 343,
+    "firstMs": 7262.16,
+    "steadyDrawCalls": 320,
+    "steadyMs": 2527.58
+  },
+  "walk-far-open-solved": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3d-surround-final-walk-far-open-solved-rough.png",
+    "bytes": 599148,
+    "fileSha256": "285818f679b47b8aec91efb3dd0aed780b496dde95d4bcd9b902f6cfaf9f4955",
+    "pixelsSha256": "9dad5917705e9db936ce7a9d8a7dca0d7741c2d712748f37fa38f2cd6f79b09b",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 343,
+    "firstMs": 2520.44,
+    "steadyDrawCalls": 320,
+    "steadyMs": 2286.52
+  },
+  "walk-far-reclosed-dark": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3d-surround-final-walk-far-reclosed-dark-rough.png",
+    "bytes": 524064,
+    "fileSha256": "83ceb124676b6c8b8fa6e0cfcf054fb07360c5e3de7fa652407b5e4782cfe283",
+    "pixelsSha256": "14608706df65123f3e7eba3cdff5b253483414d8a2941e1ae68cc35eba78e3e0",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 61,
+    "firstMs": 1520.98,
+    "steadyDrawCalls": 61,
+    "steadyMs": 1551.37
+  },
+  "walk-escape-reverse": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3d-surround-final-walk-escape-reverse-rough.png",
+    "bytes": 599558,
+    "fileSha256": "002cd4a59e4558549dead0da43ff5bcd9811a3b13c21857809652c0b4d61b7f9",
+    "pixelsSha256": "bfa5ccee502f2698662e644efe224c8f6f4f35e0321b9be07c7b34d772a2a5ee",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 120,
+    "firstMs": 4872.71,
+    "steadyDrawCalls": 103,
+    "steadyMs": 1409.45
+  },
+  "pillars.s04": {
+    "path": "/home/user/workspace/repo/out/work/r7/step3d-surround-final-pillars.s04-rough.png",
+    "bytes": 832574,
+    "fileSha256": "f68b53b351a82d8d2a67f22314e5a563487b0821995fd19f8bc356639f8347d2",
+    "pixelsSha256": "bf0fab89bda5ac7f91e8588253d21859be72e3ca526ca8db8d96801be93afeaa",
+    "pixelsWhat": "sha256 of the decoded pixels: raw RGBA, 8 bits, row by row from the top, no header",
+    "firstDrawCalls": 99,
+    "firstMs": 1904.76,
+    "steadyDrawCalls": 99,
+    "steadyMs": 1401.71
+  }
+}
