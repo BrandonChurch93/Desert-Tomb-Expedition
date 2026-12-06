@@ -1,0 +1,301 @@
+{
+  "round": "R19",
+  "generatedAtUtc": "2026-12-06T15:30:58.893945+00:00",
+  "currentOriginMain": "f83ab78e",
+  "codeBranch": "agent/hands-r19-torch-readability",
+  "codeCommit": "ee3cc62b8c2bda1cb54bb73d8614808a15d71f31",
+  "proofBranch": "agent/hands-r19-torch-readability-proofs",
+  "preservedIndependentBranches": {
+    "r15": "agent/hands-r15-minimal-cuff-carry @ fc73f3966ba21086c77f8a1c333cb657f54144d1",
+    "r16": "agent/hands-r16-carried-torch-flame-proofs @ f8443b95e979d9b1cb861b208e6f52370fe8055e",
+    "r17": "agent/hands-r17-carried-flame-time @ bfc0aaf13681e9c22c4171780c8a9b6076da72d7",
+    "r18": "agent/hands-r18-desktop-grip-seat @ d1e13f5e17d30861c7ec4d199c3b8212ba46fd5f"
+  },
+  "gripRetentionCheck": "Confirmed retained: R18 right-hand pry bar cord-wrap grip (-0.018, 0.025, 0) stays locked across turning ~165 deg away from camp oil lamp (yaw=-3.014) and lowering pitch via native mouse drag (pitch=-0.10 -> -0.52).",
+  "isolatedMismatchAndFix": {
+    "measuredMismatch": "On R18 control (38fc5059) when turned away and lowered (pitch=-0.52), TOOLS_BESIDE_FLAME_SHARE=0.26 in src/hands/nearLightKnee.ts cut 74% of carried-torch and sky light on tool materials, crushing prybar_cord_wrap to median luminance p50=7.1 (p10=0.9) and torch_shaft_wood to p50=14.8 (darker than the unlit dark control p50=26.0).",
+    "isolatedChange": "Raised TOOLS_BESIDE_FLAME_SHARE from 0.26 to 0.52 in src/hands/nearLightKnee.ts (line 39) with unit test guard in src/hands/nearLightKnee.test.ts. Scene lighting, camera, inputs, animation, gallery clock, and dark-control (uTorchBurning=0, share=1.0) are completely unchanged."
+  },
+  "luminanceComparison": {
+    "r18_dark_control": {
+      "torch_basket": {
+        "mean": 34.6,
+        "p10": 7.0,
+        "p50": 31.7,
+        "p90": 64.1
+      },
+      "torch_shaft_wood": {
+        "mean": 25.2,
+        "p10": 5.3,
+        "p50": 26.0,
+        "p90": 33.1
+      },
+      "torch_leather_grip": {
+        "mean": 22.4,
+        "p10": 4.4,
+        "p50": 25.1,
+        "p90": 35.0
+      },
+      "prybar_cord_wrap": {
+        "mean": 17.9,
+        "p10": 6.1,
+        "p50": 14.2,
+        "p90": 32.5
+      },
+      "right_fingers": {
+        "mean": 17.9,
+        "p10": 4.7,
+        "p50": 11.8,
+        "p90": 37.1
+      }
+    },
+    "r19_dark_control": {
+      "torch_basket": {
+        "mean": 36.1,
+        "p10": 6.1,
+        "p50": 32.2,
+        "p90": 68.0
+      },
+      "torch_shaft_wood": {
+        "mean": 22.7,
+        "p10": 5.1,
+        "p50": 25.2,
+        "p90": 32.7
+      },
+      "torch_leather_grip": {
+        "mean": 24.3,
+        "p10": 6.3,
+        "p50": 27.0,
+        "p90": 37.6
+      },
+      "prybar_cord_wrap": {
+        "mean": 12.4,
+        "p10": 4.3,
+        "p50": 10.5,
+        "p90": 21.9
+      },
+      "right_fingers": {
+        "mean": 16.8,
+        "p10": 4.6,
+        "p50": 11.6,
+        "p90": 36.5
+      }
+    },
+    "r18_turned_level": {
+      "torch_basket": {
+        "mean": 47.4,
+        "p10": 3.2,
+        "p50": 48.2,
+        "p90": 96.1
+      },
+      "torch_shaft_wood": {
+        "mean": 18.0,
+        "p10": 9.3,
+        "p50": 14.8,
+        "p90": 19.3
+      },
+      "torch_leather_grip": {
+        "mean": 22.9,
+        "p10": 1.9,
+        "p50": 15.2,
+        "p90": 58.0
+      },
+      "prybar_cord_wrap": {
+        "mean": 41.2,
+        "p10": 12.0,
+        "p50": 34.0,
+        "p90": 92.8
+      },
+      "right_fingers": {
+        "mean": 42.2,
+        "p10": 0.2,
+        "p50": 35.7,
+        "p90": 93.1
+      }
+    },
+    "r19_turned_level": {
+      "torch_basket": {
+        "mean": 53.5,
+        "p10": 4.2,
+        "p50": 55.2,
+        "p90": 103.8
+      },
+      "torch_shaft_wood": {
+        "mean": 26.5,
+        "p10": 8.4,
+        "p50": 17.1,
+        "p90": 68.9
+      },
+      "torch_leather_grip": {
+        "mean": 23.6,
+        "p10": 7.1,
+        "p50": 16.7,
+        "p90": 58.7
+      },
+      "prybar_cord_wrap": {
+        "mean": 43.9,
+        "p10": 3.6,
+        "p50": 43.4,
+        "p90": 87.0
+      },
+      "right_fingers": {
+        "mean": 46.9,
+        "p10": 1.0,
+        "p50": 49.2,
+        "p90": 95.4
+      }
+    },
+    "r18_turned_lowered": {
+      "torch_basket": {
+        "mean": 53.3,
+        "p10": 3.9,
+        "p50": 56.6,
+        "p90": 105.9
+      },
+      "torch_shaft_wood": {
+        "mean": 17.9,
+        "p10": 6.1,
+        "p50": 14.8,
+        "p90": 22.4
+      },
+      "torch_leather_grip": {
+        "mean": 21.0,
+        "p10": 6.9,
+        "p50": 15.2,
+        "p90": 22.9
+      },
+      "prybar_cord_wrap": {
+        "mean": 17.8,
+        "p10": 0.9,
+        "p50": 7.1,
+        "p90": 44.8
+      },
+      "right_fingers": {
+        "mean": 46.6,
+        "p10": 0.9,
+        "p50": 55.3,
+        "p90": 90.9
+      }
+    },
+    "r19_turned_lowered": {
+      "torch_basket": {
+        "mean": 56.6,
+        "p10": 5.2,
+        "p50": 62.9,
+        "p90": 107.1
+      },
+      "torch_shaft_wood": {
+        "mean": 24.5,
+        "p10": 10.3,
+        "p50": 19.0,
+        "p90": 40.6
+      },
+      "torch_leather_grip": {
+        "mean": 26.6,
+        "p10": 2.1,
+        "p50": 18.8,
+        "p90": 71.2
+      },
+      "prybar_cord_wrap": {
+        "mean": 48.4,
+        "p10": 12.1,
+        "p50": 47.1,
+        "p90": 87.1
+      },
+      "right_fingers": {
+        "mean": 42.8,
+        "p10": 1.0,
+        "p50": 43.7,
+        "p90": 90.5
+      }
+    }
+  },
+  "tests": {
+    "vitest": "3 files, 14/14 passed (src/hands/nearLightKnee.test.ts, src/core/desktop-cuff-carry.test.ts, src/hands/heroLoader.test.ts)",
+    "typecheck": "npx tsc --noEmit passed (0 errors)"
+  },
+  "costs": {
+    "paidApiCalls": 0,
+    "usdSpend": 0.0,
+    "audioGenerated": false,
+    "bpyOnMain": false,
+    "licenceChanges": false
+  },
+  "files": [
+    {
+      "path": "control_main_f83ab78e/03_turned_away_level.png",
+      "bytes": 264939,
+      "sha256": "e3adc93579e93a8e8f0675e3fbb335c60ce612409302eafe6a804422cbd0c61c"
+    },
+    {
+      "path": "control_main_f83ab78e/04_turned_away_lowered.png",
+      "bytes": 82936,
+      "sha256": "9d6b8c416f6ce8ddb6b162bb17f15beaa5229c4338a11a1b4f008f64e2174755"
+    },
+    {
+      "path": "control_main_f83ab78e/measurements.json",
+      "bytes": 15787,
+      "sha256": "2fb3a61a903317f29480a1ed9d394c7c525a8dc41a3de8c2f773dc89a2e87916"
+    },
+    {
+      "path": "control_r18_38fc5059/01_dark_control_both.png",
+      "bytes": 566540,
+      "sha256": "b8c466c1785b4c0c44dc850e44668d72bc76ddaa530d77fbe2f525c4f5e09572"
+    },
+    {
+      "path": "control_r18_38fc5059/02_lit_at_lamp.png",
+      "bytes": 504541,
+      "sha256": "5d93002eb209f09e87479fca6c7a5b675457d8699b76ab270243953ae32c127d"
+    },
+    {
+      "path": "control_r18_38fc5059/03_turned_away_level.png",
+      "bytes": 446727,
+      "sha256": "288dbcdde91df5dcc6def9d341af57512bee70f2a8659bfae6214005d05f8134"
+    },
+    {
+      "path": "control_r18_38fc5059/04_turned_away_lowered.png",
+      "bytes": 286422,
+      "sha256": "e42f59e0ed831cfea81d418c42198795ca2a9a6428a726e54f1ffc222be6bb43"
+    },
+    {
+      "path": "control_r18_38fc5059/measurements.json",
+      "bytes": 18284,
+      "sha256": "451708a68997adfe14d2a33d0189793cd4d2df69b74db256634bcfed00a01e81"
+    },
+    {
+      "path": "control_r18_38fc5059/uncut_walk.mp4",
+      "bytes": 2848528,
+      "sha256": "b97c1e257e5b894cb48367c5c6005f8af012106f1669533e21d3f6cb8ff15880"
+    },
+    {
+      "path": "trial_r19_ee3cc62b/01_dark_control_both.png",
+      "bytes": 567767,
+      "sha256": "bdb70d434c4fea9c4b3f2300fcd8f98cf4b62e3a9e8b6318ae095e8ee6aa4687"
+    },
+    {
+      "path": "trial_r19_ee3cc62b/02_lit_at_lamp.png",
+      "bytes": 529052,
+      "sha256": "59298c545e954e194efb76792a8d673dcffaaa36ecdcb161dce7e2de1e725caa"
+    },
+    {
+      "path": "trial_r19_ee3cc62b/03_turned_away_level.png",
+      "bytes": 446557,
+      "sha256": "935ce96bed5b63c05c89c27602245794a7063550defd7e323d22ca4a1f1ee893"
+    },
+    {
+      "path": "trial_r19_ee3cc62b/04_turned_away_lowered.png",
+      "bytes": 297072,
+      "sha256": "710d769a752571949a86854ceff0d6bc43d3176d0a45c37a5db1bb048c37a621"
+    },
+    {
+      "path": "trial_r19_ee3cc62b/measurements.json",
+      "bytes": 18284,
+      "sha256": "855dea128f354e90b994efe7b0cc55935f89f68610e388f333e55dba33b8d2f2"
+    },
+    {
+      "path": "trial_r19_ee3cc62b/uncut_walk.mp4",
+      "bytes": 2888224,
+      "sha256": "6c96df666b14058b4326cf80dc6efb98391ded85e6f2108f4c694641b7b7aa1d"
+    }
+  ]
+}
