@@ -1,0 +1,309 @@
+{
+  "commit": "e24ebca035bcf303562c8e0b78a1d3ee147bb3fc57564998a5b286a0cd1a1024",
+  "mode": "live_ordinary_keys_local_bridge_setup",
+  "startSetup": "Local bridge initialization: stepped autopilot once to Area 5 threshold (tick 15048, z=-56.04, bridge deployed, fires lit, carried lit torch) then released FixedClock to real-time rAF + FirstPersonControls. NOT a full playthrough from Area 1 camp.",
+  "stills": [
+    {
+      "file": "r10-fail-01-start-threshold.png",
+      "note": "Local bridge start before untimed KeyW approach",
+      "sha256": "5ea0df06fc1bab476d3192de33524daa3e926a4fdc48fd11703344b5c91fa0a0",
+      "tick": 15116,
+      "areaId": "5",
+      "walker": {
+        "x": 0.1145,
+        "y": -3.5,
+        "z": -55.9618,
+        "yaw": -0.0076,
+        "pitch": -0.1
+      },
+      "setBackCount": 0,
+      "lastSetBack": null,
+      "bridgeSwing": 1,
+      "oilLit": true,
+      "farLit": true,
+      "bladeX": [
+        -1.202,
+        -0.969,
+        -0.168,
+        -1.7
+      ],
+      "maxSimVsMeshAngleDiffRad": 0
+    },
+    {
+      "file": "r10-fail-02-before-blade1-hit.png",
+      "note": "Just before untimed KeyW contact with centred Blade 1",
+      "sha256": "5f516ef1364bb52a2379fa71fd9805d051fa2937a6fd39ab25c6c2c84e04361c",
+      "tick": 15296,
+      "areaId": "5",
+      "walker": {
+        "x": 0.1231,
+        "y": -3.5,
+        "z": -57.0885,
+        "yaw": -0.0076,
+        "pitch": -0.1
+      },
+      "setBackCount": 0,
+      "lastSetBack": null,
+      "bridgeSwing": 1,
+      "oilLit": true,
+      "farLit": true,
+      "bladeX": [
+        -0.274,
+        1.668,
+        -1.748,
+        1.039
+      ],
+      "maxSimVsMeshAngleDiffRad": 0
+    },
+    {
+      "file": "r10-fail-03-blade1-setback.png",
+      "note": "Post sb_bridge_blade setback back on near ledge [0,-3.5,-55.0]",
+      "sha256": "b2ac4d288957806860cade27239ae9b462fb153ed83f1c559db15dc5c9a2d8a3",
+      "tick": 15312,
+      "areaId": "5",
+      "walker": {
+        "x": 0,
+        "y": -3.5,
+        "z": -55,
+        "yaw": -0.0076,
+        "pitch": -0.1
+      },
+      "setBackCount": 1,
+      "lastSetBack": "sb_bridge_blade",
+      "bridgeSwing": 1,
+      "oilLit": true,
+      "farLit": true,
+      "bladeX": [
+        -0.869,
+        1.338,
+        -1.552,
+        0.504
+      ],
+      "maxSimVsMeshAngleDiffRad": 0
+    },
+    {
+      "file": "r10-fail-04-shaft-fall-setback.png",
+      "note": "Post sb_bridge_fall setback back on near ledge after stepping off deck side",
+      "sha256": "46a1661f8422210f3060b5789285bfeb83b3f5a23424a8e1c91dcb1bf620cf03",
+      "tick": 15436,
+      "areaId": "5",
+      "walker": {
+        "x": 0.065,
+        "y": -3.5,
+        "z": -54.9995,
+        "yaw": -0.0076,
+        "pitch": -0.1
+      },
+      "setBackCount": 2,
+      "lastSetBack": "sb_bridge_fall",
+      "bridgeSwing": 1,
+      "oilLit": true,
+      "farLit": true,
+      "bladeX": [
+        0.288,
+        -1.427,
+        1.354,
+        -1.244
+      ],
+      "maxSimVsMeshAngleDiffRad": 0
+    },
+    {
+      "file": "r10-fwd-01-cleared-blade1.png",
+      "note": "Past Blade 1 (z=-57.9) with ordinary KeyW — z=-57.16 wall gone",
+      "sha256": "cc9f85c475278da3da429e8b52a5ef2e470085f37051bb2eeb70b0a13cffcb2d",
+      "tick": 15660,
+      "areaId": "5",
+      "walker": {
+        "x": 0.0874,
+        "y": -3.5,
+        "z": -57.9461,
+        "yaw": -0.0076,
+        "pitch": -0.1
+      },
+      "setBackCount": 2,
+      "lastSetBack": "sb_bridge_fall",
+      "bridgeSwing": 1,
+      "oilLit": true,
+      "farLit": true,
+      "bladeX": [
+        -1.546,
+        -1.734,
+        1.574,
+        -1.321
+      ],
+      "maxSimVsMeshAngleDiffRad": 0
+    },
+    {
+      "file": "r10-fwd-02-midspan-forward.png",
+      "note": "Midspan between Blades 2 & 3 during ordinary KeyW forward crossing",
+      "sha256": "62ec3e62bcb8bcb11cade95188bfcfd8a886683fdefee6b645b6be8389dcf3b5",
+      "tick": 15816,
+      "areaId": "5",
+      "walker": {
+        "x": 0.0992,
+        "y": -3.5,
+        "z": -59.506,
+        "yaw": -0.0076,
+        "pitch": -0.1
+      },
+      "setBackCount": 2,
+      "lastSetBack": "sb_bridge_fall",
+      "bridgeSwing": 1,
+      "oilLit": true,
+      "farLit": true,
+      "bladeX": [
+        1.148,
+        1.477,
+        -0.079,
+        1.511
+      ],
+      "maxSimVsMeshAngleDiffRad": 0
+    },
+    {
+      "file": "r10-fwd-03-far-ledge-reached.png",
+      "note": "Reached far ledge (z<=-63.8) across all 4 blades with ordinary KeyW",
+      "sha256": "6b3db2bd8fd21fb1521669513e7c22dc32d2c8da7309632b79f8270434c19760",
+      "tick": 16080,
+      "areaId": "5",
+      "walker": {
+        "x": 0.1321,
+        "y": -3.5,
+        "z": -63.8393,
+        "yaw": -0.0076,
+        "pitch": -0.1
+      },
+      "setBackCount": 2,
+      "lastSetBack": "sb_bridge_fall",
+      "bridgeSwing": 1,
+      "oilLit": true,
+      "farLit": true,
+      "bladeX": [
+        1.525,
+        1.226,
+        1.261,
+        0.665
+      ],
+      "maxSimVsMeshAngleDiffRad": 0
+    },
+    {
+      "file": "r10-ret-01-turn-back-far-ledge.png",
+      "note": "Turned ~180 deg with ArrowRight on far ledge looking back across blades",
+      "sha256": "dd75e055316990670a846b8268d029da8ca428497f343a0a377180b2a235639e",
+      "tick": 16215,
+      "areaId": "5",
+      "walker": {
+        "x": 0.1321,
+        "y": -3.5,
+        "z": -63.8393,
+        "yaw": -3.123,
+        "pitch": -0.1
+      },
+      "setBackCount": 2,
+      "lastSetBack": "sb_bridge_fall",
+      "bridgeSwing": 1,
+      "oilLit": true,
+      "farLit": true,
+      "bladeX": [
+        -1.605,
+        -0.97,
+        -1.689,
+        -0.22
+      ],
+      "maxSimVsMeshAngleDiffRad": 0
+    },
+    {
+      "file": "r10-ret-02-midspan-return.png",
+      "note": "Midspan return (+z) looking back across Blades 2 & 1",
+      "sha256": "4e89eed1e470bac7c1ca336a69d96e4c32c1c6abf96d64be875c6aa722d373fa",
+      "tick": 16487,
+      "areaId": "5",
+      "walker": {
+        "x": 0.2094,
+        "y": -3.5,
+        "z": -59.68,
+        "yaw": -3.123,
+        "pitch": -0.1
+      },
+      "setBackCount": 2,
+      "lastSetBack": "sb_bridge_fall",
+      "bridgeSwing": 1,
+      "oilLit": true,
+      "farLit": true,
+      "bladeX": [
+        -1.697,
+        -0.276,
+        -1.233,
+        0.614
+      ],
+      "maxSimVsMeshAngleDiffRad": 0
+    },
+    {
+      "file": "r10-ret-03-returned-near-ledge.png",
+      "note": "Returned to near ledge (z>=-55.5) across all 4 blades with ordinary KeyW",
+      "sha256": "19534f3112770c968605598843c25bcf134e3bbf3350adde7fcc30c3d97b142c",
+      "tick": 16723,
+      "areaId": "5",
+      "walker": {
+        "x": 0.2884,
+        "y": -3.5,
+        "z": -55.434,
+        "yaw": -3.123,
+        "pitch": -0.1
+      },
+      "setBackCount": 2,
+      "lastSetBack": "sb_bridge_fall",
+      "bridgeSwing": 1,
+      "oilLit": true,
+      "farLit": true,
+      "bladeX": [
+        -1.317,
+        -1.021,
+        -1.118,
+        1.749
+      ],
+      "maxSimVsMeshAngleDiffRad": 0
+    }
+  ],
+  "takes": {
+    "failBlade1": {
+      "passed": true,
+      "setBackCount": 1,
+      "lastSetBack": "sb_bridge_blade",
+      "returnedPos": [
+        0,
+        -3.5,
+        -55
+      ],
+      "bridgeStillDeployed": true,
+      "firesStillLit": true
+    },
+    "failShaftFall": {
+      "passed": true,
+      "setBackCount": 2,
+      "lastSetBack": "sb_bridge_fall",
+      "returnedPos": [
+        0.065,
+        -3.5,
+        -55
+      ]
+    },
+    "timedForward": {
+      "passed": true,
+      "finalZ": -63.8393,
+      "setBacksDuringCrossing": 0
+    },
+    "timedReturn": {
+      "passed": true,
+      "finalZ": -55.434,
+      "setBacksDuringCrossing": 0
+    }
+  },
+  "runnerRate": {
+    "wallSeconds": 882.2,
+    "rafFrames": 384,
+    "fps": 0.44,
+    "simTicks": 1671,
+    "ticksPerSec": 1.89,
+    "realTimePct": 3.2
+  }
+}
