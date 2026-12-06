@@ -1,0 +1,403 @@
+{
+  "tag": "after",
+  "phases": {
+    "pickup": {
+      "pickupTick": 485,
+      "grab": {
+        "held": true,
+        "gripCheckApplicable": true,
+        "torchLocation": "other_hand",
+        "intersectingTriPairs": 0,
+        "thumbSelfIntersections": 0,
+        "intersectingByBone": {},
+        "contactFaces": {
+          "hand_l": 0.93,
+          "index_03_l": 0.59,
+          "middle_03_l": 2.73,
+          "ring_03_l": 2.08,
+          "pinky_03_l": 0.9,
+          "thumb_03_l": 1.3
+        }
+      },
+      "lift": {
+        "held": true,
+        "gripCheckApplicable": true,
+        "torchLocation": "other_hand",
+        "intersectingTriPairs": 0,
+        "thumbSelfIntersections": 0,
+        "intersectingByBone": {},
+        "contactFaces": {
+          "hand_l": 0.93,
+          "index_03_l": 0.59,
+          "middle_03_l": 2.73,
+          "ring_03_l": 2.09,
+          "pinky_03_l": 0.9,
+          "thumb_03_l": 1.3
+        }
+      },
+      "settle": {
+        "held": true,
+        "gripCheckApplicable": true,
+        "torchLocation": "other_hand",
+        "intersectingTriPairs": 0,
+        "thumbSelfIntersections": 0,
+        "intersectingByBone": {},
+        "contactFaces": {
+          "hand_l": 0.93,
+          "index_03_l": 0.59,
+          "middle_03_l": 2.73,
+          "ring_03_l": 2.09,
+          "pinky_03_l": 0.9,
+          "thumb_03_l": 1.3
+        }
+      }
+    },
+    "carry": {
+      "phases": [
+        {
+          "phaseS": 0,
+          "held": true,
+          "gripCheckApplicable": true,
+          "torchLocation": "other_hand",
+          "intersectingTriPairs": 0,
+          "thumbSelfIntersections": 0,
+          "intersectingByBone": {},
+          "contactFaces": {
+            "hand_l": 2.35,
+            "index_03_l": 1.25,
+            "middle_03_l": 1.37,
+            "ring_03_l": 1.53,
+            "pinky_03_l": 0.35,
+            "thumb_03_l": 0.64
+          }
+        },
+        {
+          "phaseS": 0.35,
+          "held": true,
+          "gripCheckApplicable": true,
+          "torchLocation": "other_hand",
+          "intersectingTriPairs": 0,
+          "thumbSelfIntersections": 0,
+          "intersectingByBone": {},
+          "contactFaces": {
+            "hand_l": 2.35,
+            "index_03_l": 1.25,
+            "middle_03_l": 1.36,
+            "ring_03_l": 1.52,
+            "pinky_03_l": 0.35,
+            "thumb_03_l": 0.64
+          }
+        },
+        {
+          "phaseS": 0.7,
+          "held": true,
+          "gripCheckApplicable": true,
+          "torchLocation": "other_hand",
+          "intersectingTriPairs": 0,
+          "thumbSelfIntersections": 0,
+          "intersectingByBone": {},
+          "contactFaces": {
+            "hand_l": 2.35,
+            "index_03_l": 1.25,
+            "middle_03_l": 1.36,
+            "ring_03_l": 1.52,
+            "pinky_03_l": 0.36,
+            "thumb_03_l": 0.64
+          }
+        },
+        {
+          "phaseS": 1.05,
+          "held": true,
+          "gripCheckApplicable": true,
+          "torchLocation": "other_hand",
+          "intersectingTriPairs": 0,
+          "thumbSelfIntersections": 0,
+          "intersectingByBone": {},
+          "contactFaces": {
+            "hand_l": 2.34,
+            "index_03_l": 1.25,
+            "middle_03_l": 1.37,
+            "ring_03_l": 1.52,
+            "pinky_03_l": 0.36,
+            "thumb_03_l": 0.64
+          }
+        },
+        {
+          "phaseS": 1.4,
+          "held": true,
+          "gripCheckApplicable": true,
+          "torchLocation": "other_hand",
+          "intersectingTriPairs": 0,
+          "thumbSelfIntersections": 0,
+          "intersectingByBone": {},
+          "contactFaces": {
+            "hand_l": 2.35,
+            "index_03_l": 1.25,
+            "middle_03_l": 1.36,
+            "ring_03_l": 1.52,
+            "pinky_03_l": 0.35,
+            "thumb_03_l": 0.64
+          }
+        }
+      ]
+    },
+    "stow": {
+      "stowed": {
+        "held": false,
+        "gripCheckApplicable": false,
+        "torchLocation": "door_seal_holder",
+        "torchParentName": "hands-tools",
+        "handToTorchDistM": 0.4111
+      },
+      "retake": {
+        "held": true,
+        "gripCheckApplicable": true,
+        "torchLocation": "other_hand",
+        "intersectingTriPairs": 0,
+        "thumbSelfIntersections": 0,
+        "intersectingByBone": {},
+        "contactFaces": {
+          "hand_l": 999,
+          "index_03_l": 999,
+          "middle_03_l": 999,
+          "ring_03_l": 999,
+          "pinky_03_l": 999,
+          "thumb_03_l": 999
+        }
+      }
+    },
+    "burial_test_walker": {
+      "handsRootVisible": false,
+      "leftRootVisible": true,
+      "skinnedMeshVisible": true,
+      "chainVisible": false,
+      "inFrustumVerts": 0,
+      "totalVerts": 7834,
+      "screenBbox": null,
+      "meanLumaInBbox": 0,
+      "p95LumaInBbox": 0,
+      "carriedTorchActive": false,
+      "handsLightIntensity": 0,
+      "handsLightVisible": false,
+      "standInLightIntensity": 0,
+      "burialOilLit": true,
+      "classification": "HIDDEN_HAND"
+    },
+    "burial_dip_pre_ignition": {
+      "contact": {
+        "held": true,
+        "gripCheckApplicable": true,
+        "torchLocation": "other_hand",
+        "intersectingTriPairs": 0,
+        "thumbSelfIntersections": 0,
+        "intersectingByBone": {},
+        "contactFaces": {
+          "hand_l": 0.93,
+          "index_03_l": 0.59,
+          "middle_03_l": 2.73,
+          "ring_03_l": 2.08,
+          "pinky_03_l": 0.9,
+          "thumb_03_l": 1.3
+        }
+      },
+      "visibility": {
+        "handsRootVisible": true,
+        "leftRootVisible": true,
+        "skinnedMeshVisible": true,
+        "chainVisible": true,
+        "inFrustumVerts": 7721,
+        "totalVerts": 7834,
+        "screenBbox": [
+          193,
+          553,
+          442,
+          719
+        ],
+        "meanLumaInBbox": 6.1,
+        "p95LumaInBbox": 14.48,
+        "carriedTorchActive": false,
+        "handsLightIntensity": 0,
+        "handsLightVisible": false,
+        "standInLightIntensity": 0,
+        "burialOilLit": false,
+        "classification": "VISIBLE_BUT_UNLIT_DARK"
+      }
+    },
+    "burial_dip_lit": {
+      "contact": {
+        "held": true,
+        "gripCheckApplicable": true,
+        "torchLocation": "other_hand",
+        "intersectingTriPairs": 0,
+        "thumbSelfIntersections": 0,
+        "intersectingByBone": {},
+        "contactFaces": {
+          "hand_l": 0.93,
+          "index_03_l": 0.59,
+          "middle_03_l": 2.73,
+          "ring_03_l": 2.08,
+          "pinky_03_l": 0.9,
+          "thumb_03_l": 1.3
+        }
+      },
+      "visibility": {
+        "handsRootVisible": true,
+        "leftRootVisible": true,
+        "skinnedMeshVisible": true,
+        "chainVisible": true,
+        "inFrustumVerts": 7721,
+        "totalVerts": 7834,
+        "screenBbox": [
+          193,
+          553,
+          442,
+          719
+        ],
+        "meanLumaInBbox": 41.65,
+        "p95LumaInBbox": 84.45,
+        "carriedTorchActive": false,
+        "handsLightIntensity": 0,
+        "handsLightVisible": false,
+        "standInLightIntensity": 0,
+        "burialOilLit": true,
+        "classification": "VISIBLE_AND_LIT"
+      }
+    }
+  },
+  "shots": [
+    {
+      "name": "moving.after.pickup.player.1280x720.png",
+      "bytes": 267059,
+      "sha256": "fa3297ce74eae812262362e6d47d8852c08b64447fdbef430eb27f69bd7a9485"
+    },
+    {
+      "name": "moving.after.pickup.reverse.1280x720.png",
+      "bytes": 397551,
+      "sha256": "cdf2d3708cef838c2c57b8fcbc911fddd4641d6e6b47660186573cc7ea09b9a4"
+    },
+    {
+      "name": "moving.after.carry.player.1280x720.png",
+      "bytes": 703227,
+      "sha256": "b0bbf7ba17cea282a49ee7f8fb22507018ed32694138e3635c9fd41ac8e25221"
+    },
+    {
+      "name": "moving.after.carry.reverse.1280x720.png",
+      "bytes": 645500,
+      "sha256": "9d282a7e1bf4a697bcf0eebfded7eeb7ed41fb46cf566a32d707e5dd1240469c"
+    },
+    {
+      "name": "moving.after.stow.player.1280x720.png",
+      "bytes": 164669,
+      "sha256": "fde8527a606e280c4c05685939ce59a1a32a92e36418970dabc8b74da659194d"
+    },
+    {
+      "name": "moving.after.burial-dip-unlit.player.1280x720.png",
+      "bytes": 467067,
+      "sha256": "806571251053aafa69e56cbe8dbbfa0dff4f975368dd65e062845fe3a501dc7a"
+    },
+    {
+      "name": "moving.after.burial-dip-lit.player.1280x720.png",
+      "bytes": 1253909,
+      "sha256": "73c4d49b16d103819c6362a58b1b6ba0c52d15af7934840c31410a2f53ff99a0"
+    },
+    {
+      "name": "moving.after.burial-dip-lit.reverse.1280x720.png",
+      "bytes": 620654,
+      "sha256": "d0311315ebba96cfb7635469d0e98bad9de97c56a5513999622f2757a17e182c"
+    }
+  ],
+  "clip": {
+    "name": "moving.after.left-torch-grip.silent.1280x720.mp4",
+    "bytes": 955191,
+    "sha256": "080e14f1a2c133a4081570418ef5db1fe2c6882fc93b241beacc0c6a4d4913da",
+    "frames": 96,
+    "fps": 24,
+    "checks": [
+      {
+        "frame": 0,
+        "held": true,
+        "gripCheckApplicable": true,
+        "torchLocation": "other_hand",
+        "intersectingTriPairs": 0,
+        "thumbSelfIntersections": 0,
+        "intersectingByBone": {},
+        "contactFaces": {
+          "hand_l": 2.35,
+          "index_03_l": 1.25,
+          "middle_03_l": 1.37,
+          "ring_03_l": 1.53,
+          "pinky_03_l": 0.35,
+          "thumb_03_l": 0.64
+        }
+      },
+      {
+        "frame": 24,
+        "held": true,
+        "gripCheckApplicable": true,
+        "torchLocation": "other_hand",
+        "intersectingTriPairs": 0,
+        "thumbSelfIntersections": 0,
+        "intersectingByBone": {},
+        "contactFaces": {
+          "hand_l": 2.35,
+          "index_03_l": 1.25,
+          "middle_03_l": 1.37,
+          "ring_03_l": 1.52,
+          "pinky_03_l": 0.35,
+          "thumb_03_l": 0.64
+        }
+      },
+      {
+        "frame": 48,
+        "held": true,
+        "gripCheckApplicable": true,
+        "torchLocation": "other_hand",
+        "intersectingTriPairs": 0,
+        "thumbSelfIntersections": 0,
+        "intersectingByBone": {},
+        "contactFaces": {
+          "hand_l": 2.35,
+          "index_03_l": 1.25,
+          "middle_03_l": 1.36,
+          "ring_03_l": 1.52,
+          "pinky_03_l": 0.35,
+          "thumb_03_l": 0.64
+        }
+      },
+      {
+        "frame": 62,
+        "held": true,
+        "gripCheckApplicable": true,
+        "torchLocation": "other_hand",
+        "intersectingTriPairs": 0,
+        "thumbSelfIntersections": 0,
+        "intersectingByBone": {},
+        "contactFaces": {
+          "hand_l": 2.35,
+          "index_03_l": 1.26,
+          "middle_03_l": 1.36,
+          "ring_03_l": 1.52,
+          "pinky_03_l": 0.35,
+          "thumb_03_l": 0.64
+        }
+      },
+      {
+        "frame": 72,
+        "held": true,
+        "gripCheckApplicable": true,
+        "torchLocation": "other_hand",
+        "intersectingTriPairs": 0,
+        "thumbSelfIntersections": 0,
+        "intersectingByBone": {},
+        "contactFaces": {
+          "hand_l": 2.35,
+          "index_03_l": 1.25,
+          "middle_03_l": 1.36,
+          "ring_03_l": 1.52,
+          "pinky_03_l": 0.35,
+          "thumb_03_l": 0.64
+        }
+      }
+    ]
+  }
+}
