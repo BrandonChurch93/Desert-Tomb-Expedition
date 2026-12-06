@@ -42,11 +42,11 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.14, 0.12, -0.10, 0.18, 0.14],
   },
   torch: {
-    // Zero-penetration closed grip around the 44 mm torch shaft (0 shaft/self hits in carried & pickup; thumb wraps front +Z face)
-    f01: [0.30, 0.44, 0.36, 0.24],
-    f02: [0.70, 0.78, 0.69, 0.51],
-    f03: [0.62, 0.66, 0.58, 0.40],
-    thumb: [-0.08, -0.42, 0.50, 0.16, 0.12],
+    // Tight closed-fist zero-penetration grip around the 44 mm torch shaft (0 shaft/self hits in carried & pickup; 0.36–2.73 mm pad/palm clearance)
+    f01: [0.60, 0.62, 0.55, 0.47],
+    f02: [0.92, 0.96, 0.88, 0.77],
+    f03: [0.66, 0.72, 0.66, 0.56],
+    thumb: [-0.15, -0.80, 0.40, 0.55, 0.47],
   },
   prybar: {
     // Round 26 final: firm adult grip on prybar cord with natural finger length, knuckles & nails visible
@@ -324,9 +324,9 @@ export function createMpfbHandRig(
           'XYZ',
         );
         group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
-        group.position.x += sgn * 0.026;
+        group.position.x += sgn * 0.020;
         group.position.y += -0.048;
-        group.position.z += 0.006;
+        group.position.z += -0.016;
       } else {
         // Round 23 parallel-knuckle closed-fist contact offset on the prybar cord grip (palm +0.6mm, all 4 fingers + thumb in contact, zero air gap)
         group.rotation.set(
@@ -346,7 +346,7 @@ export function createMpfbHandRig(
     }
     const spec = MPFB_GRIP_SPECS[pose];
     // Distinct natural finger parting on torch & prybar shafts so each finger silhouette separates cleanly
-    const splay = pose === 'torch' ? [0.095, 0.025, -0.025, -0.090] : pose === 'prybar' ? [0.068, 0.014, -0.018, -0.052] : [0.04, 0.01, -0.015, -0.04];
+    const splay = pose === 'torch' ? [0.075, 0.02, -0.02, -0.075] : pose === 'prybar' ? [0.068, 0.014, -0.018, -0.052] : [0.04, 0.01, -0.015, -0.04];
     for (let i = 0; i < FINGER_NAMES.length; i++) {
       const f = FINGER_NAMES[i];
       setBoneDelta(`${f}_01_${suffix}`, spec.f01[i], 0, sgn * splay[i]);
