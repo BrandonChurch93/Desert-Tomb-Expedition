@@ -1,6 +1,7 @@
 // The engine of the scaffold: one renderer (the SDK's, with its own loop stopped and stepped by hand), one scene,
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
+import { applyTorchLeftHandMount } from '../hands/loader';
 import layoutData from '../../world/layout.json';
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
@@ -749,10 +750,13 @@ export class Engine {
         if (!obj) continue;
         if (id === heldId) {
           if (obj.parent !== side.model.toolMount) side.model.toolMount.add(obj);
-          obj.position.set(0, id === 'torch' ? -0.02 : 0, 0);
-          if (id === 'torch') obj.rotation.set(-0.2, 0, 0.08);
-          else if (id === 'prybar') obj.rotation.set(-0.24, -0.35, -0.1);
-          else obj.rotation.set(0, 0, 0);
+          if (id === 'torch') {
+            applyTorchLeftHandMount(obj, 'pickup');
+          } else {
+            obj.position.set(0, 0, 0);
+            if (id === 'prybar') obj.rotation.set(-0.24, -0.35, -0.1);
+            else obj.rotation.set(0, 0, 0);
+          }
           obj.visible = side.hand !== null;
         } else if (obj.parent === side.model.toolMount) {
           toolsGroup.add(obj);
@@ -1128,8 +1132,7 @@ export class Engine {
     const torchRoot = torchAsset.root;
     handsPair.left.toolMount.add(torchRoot);
     torchRoot.visible = true;
-    torchRoot.position.set(0, -0.08, 0);
-    torchRoot.rotation.set(-0.20, 0.0, 0.08);
+    applyTorchLeftHandMount(torchRoot, 'carried');
     torchAsset.update(timeS, true);
 
     const prybarRoot = toolMeshes.get('prybar');
@@ -1344,8 +1347,8 @@ export class Engine {
     this.scene.fog = null;
     this.sampler.exposure = 1.0;
 
-    this.applyPerformerFrame(0);
     this.syncBlockoutVisuals();
+    this.applyPerformerFrame(0);
 
     return {
       clipName,
@@ -1373,8 +1376,8 @@ export class Engine {
       this.stepBlockoutAutopilot(steps);
       this.performerTick = Math.min(this.performerClip.frames.length - 1, this.performerTick + steps);
     }
-    this.applyPerformerFrame(this.performerTick);
     this.syncBlockoutVisuals();
+    this.applyPerformerFrame(this.performerTick);
 
     const f = this.performerClip.frames[this.performerTick];
     const inv = this.walkSim.state.tools.inventory;
@@ -1426,11 +1429,13 @@ export class Engine {
     const torchHeld = inv.torch.location === 'main_hand' || inv.torch.location === 'other_hand';
     const prybarHeld = inv.prybar.location === 'main_hand' || inv.prybar.location === 'other_hand';
 
-    if (torchHeld && torchAsset.root.parent !== handsPair.left.toolMount) {
-      handsPair.left.setGrip('torch');
-      handsPair.left.toolMount.add(torchAsset.root);
-      torchAsset.root.position.set(0, -0.02, 0);
-      torchAsset.root.rotation.set(-0.2, 0.0, 0.08);
+    if (torchHeld) {
+      if (torchAsset.root.parent !== handsPair.left.toolMount) {
+        handsPair.left.setGrip('torch');
+        handsPair.left.toolMount.add(torchAsset.root);
+      }
+      applyTorchLeftHandMount(torchAsset.root, 'pickup');
+      torchAsset.root.visible = true;
     } else if (!torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {
       handsPair.left.setGrip('relaxed');
       toolsGroup.add(torchAsset.root);
@@ -2385,8 +2390,7 @@ export class Engine {
           const torchRoot = torchAsset.root;
           handsPair.left.toolMount.add(torchRoot);
           torchRoot.visible = true;
-          torchRoot.position.set(0, -0.02, 0);
-          torchRoot.rotation.set(-0.20, 0.0, 0.08);
+          applyTorchLeftHandMount(torchRoot, 'pickup');
           torchAsset.update(0, true);
           const brushRoot = toolMeshes.get('brush');
           if (brushRoot) {
