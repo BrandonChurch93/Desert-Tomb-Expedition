@@ -1,0 +1,56 @@
+{
+ "squares_xy": [
+  [
+   1992,
+   168
+  ],
+  [
+   3240,
+   232
+  ],
+  [
+   3752,
+   392
+  ],
+  [
+   1544,
+   1608
+  ]
+ ],
+ "square_size": 256,
+ "maps": {
+  "albedo": {
+   "trial_sha256": "93dd9f6a2547cccca16909c6cd691dd94e6ef361a4cdaf5085660abfe7305c1d",
+   "installed_sha256": "a0848a6836a1c4ff84784f1c5fb3f13f0a0fb9dcae6a0581a80ab87488647685",
+   "shape": [
+    4096,
+    4096,
+    3
+   ],
+   "installed_plus_squares_equals_trial_pixels": true,
+   "pixels_changed_from_installed": 262144
+  },
+  "normal": {
+   "trial_sha256": "941a65cf5ce4de3bfc16add53133e94206f8c04c13d69a61e7b6a6d89aaef70c",
+   "installed_sha256": "f115a538230f7cadf7147ea3f7c95ee53fd5c937c23858f7eec80fcc9b29e8dc",
+   "shape": [
+    4096,
+    4096,
+    3
+   ],
+   "installed_plus_squares_equals_trial_pixels": true,
+   "pixels_changed_from_installed": 262144
+  },
+  "orm": {
+   "trial_sha256": "eda4596065862384c2d9aece81bd4299986dc95b76fee9f4b5c3490dac4527b1",
+   "installed_sha256": "4751237252aafaba9ddf6cbd71cf55e43bd0834e909d3b2596666d14c1d1025f",
+   "shape": [
+    4096,
+    4096,
+    3
+   ],
+   "installed_plus_squares_equals_trial_pixels": true,
+   "pixels_changed_from_installed": 262144
+  }
+ }
+}
