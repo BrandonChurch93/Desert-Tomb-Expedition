@@ -356,6 +356,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     },
     markEnvDirty: () => envCapture?.markDirty(),
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
+      builtKings?.updateRoughLod(camera.position, currentTier);
       envCapture?.update(renderer, scene, camera);
     },
     dispose: () => {
