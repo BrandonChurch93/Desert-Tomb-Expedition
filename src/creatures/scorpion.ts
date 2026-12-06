@@ -295,7 +295,7 @@ export class ScorpionRig {
   // Body world kinematics (floor XZ + yaw)
   private posX: number = SCORPION_REST_FLOOR_POS[0];
   private posZ: number = SCORPION_REST_FLOOR_POS[2];
-  private yawRad: number = Math.PI * 0.5; // Lying along end wall in dark end bay
+  private yawRad: number = -0.10; // Crouched in dark west end bay facing north-northwest, clearing burial doorway and west wall
   private targetX: number = SCORPION_REST_FLOOR_POS[0];
   private targetZ: number = SCORPION_REST_FLOOR_POS[2];
   private velX = 0;
@@ -586,7 +586,7 @@ export class ScorpionRig {
 
     this.posX = SCORPION_REST_FLOOR_POS[0];
     this.posZ = SCORPION_REST_FLOOR_POS[2];
-    this.yawRad = Math.PI * 0.5;
+    this.yawRad = -0.10;
     this.targetX = this.posX;
     this.targetZ = this.posZ;
     this.velX = 0;

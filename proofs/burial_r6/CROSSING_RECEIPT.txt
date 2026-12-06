@@ -1,0 +1,77 @@
+BURIAL R6 — DOORWAY PROTRUSION TRACE, LOCAL FIX & DESKTOP CROSSING RECEIPT
+==========================================================================
+Date (UTC): 2026-12-06
+Branch: agent/burial-r6-jackal-door
+R5 Originals Preserved: proofs/burial_r5/* (unchanged; branch agent/burial-r5-live-proof f5ccfc90 untouched)
+
+1. CODE MEASUREMENT OF VISIBLE DOORWAY PROTRUSION (tests/burial-r6-doorway-measure.test.ts)
+-------------------------------------------------------------------------------------------
+Layout doorway opening (Area 7 <-> Area 8, world/layout.json):
+  x in [-1.1000, +1.1000]  (width 2.20 m; west jamb x = -1.1000, east jamb x = +1.1000)
+  y in [-3.5000, -0.9000]  (height 2.60 m)
+  z in [-105.0000, -104.5000] (burial face z = -105.0000, gallery face z = -104.5000)
+
+Identified offending object:
+  NOT jackal statues (zero Area 7/8 statues cross the doorway).
+  Actual mesh: ScorpionRig (Area 7, unit='scorpion', Giant scorpion at rest)
+  Rest floor anchor: SCORPION_REST_POS = [-2.3, -2.9, -103.4] (unchanged).
+
+BEFORE (pre-fix yawRad = +PI/2 = +90.00 deg, facing +X across doorway):
+  rootBoxMin: [-3.8256, -3.5083, -105.1675]
+  rootBoxMax: [+1.0216, -0.2528, -101.6325]
+  Protrusion past west doorway jamb (x = -1.1): +2.1216 m (96.4% of 2.2 m opening)
+  Penetration past burial wall face (z = -105.0) into Area 8: 0.1675 m
+  6 meshes piercing doorOpeningBox (z in [-105.0, -104.5], x in [-1.1, +1.1]):
+    - scorpion_claw_palm_mesh_R:     x [-0.2304, +1.0216], z [-105.1675, -104.1916]
+    - scorpion_claw_forearm_mesh_R:  x [-0.9899, +0.0477], z [-105.0909, -104.3455]
+    - scorpion_claw_movable_mesh_R:  x [+0.3153, +0.8834], z [-104.8713, -104.4580]
+    - scorpion_claw_upper_mesh_R:    x [-1.5041, -0.6877], z [-104.7051, -103.6626]
+    - scorpion_leg_R0_femur_mesh:    x [-1.6675, -0.9489], z [-104.7868, -103.7396]
+    - scorpion_leg_R0_tibia_mesh:    x [-1.1747, -0.9485], z [-104.8179, -104.5661]
+
+LOCAL FIX APPLIED (src/creatures/scorpion.ts lines 298 & 589 only):
+  Changed rest heading yawRad from +Math.PI * 0.5 (+90.00 deg) to -0.10 rad (-5.73 deg),
+  crouched in the dark west end bay facing north-northwest down the gallery.
+  No changes to global culling, gallery assets, film camera, timing, controls, materials, or lighting.
+
+AFTER (fixed yawRad = -0.10 rad = -5.73 deg):
+  rootBoxMin: [-4.2950, -3.5083, -104.9367]  (clears Area 7 west wall x = -4.4000 by +0.1050 m)
+  rootBoxMax: [-0.7509, -0.2528, -99.9562]
+  Protrusion past west doorway jamb (x = -1.1): +0.3491 m (-83.5% reduction; 84.1% of doorway unobstructed)
+  Penetration past burial wall face (z = -105.0) into Area 8: 0.0000 m
+  Meshes piercing doorOpeningBox: 0 (ZERO)
+  Claw meshes in doorway corridor: 0 (ZERO)
+
+NEGATIVE CONTROL (tests/burial-r6-doorway-measure.test.ts):
+  Re-applying bodyGroup.rotation.y = +Math.PI * 0.5 on the fixed build reproduces
+  >=4 piercing meshes (including scorpion_claw_palm_mesh_R), >2.0 m jamb protrusion,
+  and >0.15 m burial-plane penetration.
+
+2. ORDINARY DESKTOP LIVE RUN TELEMETRY (Render Pass 2 — AFTER)
+--------------------------------------------------------------
+Entry URL: http://127.0.0.1:4175/?mode=live&tier=rough&scene=blockout&seed=1922&liveStart=burial_open
+Entry Classification: TEST-ONLY LIVE ENGINE INITIALIZER (NOT a full expedition).
+  Initializes real WalkSimulation state in Area 8 beside open sarcophagus; all subsequent
+  ticks run through standard desktop requestAnimationFrame -> stepBlockoutLive().
+
+Stage 0 (initial):
+  tick=4, areaId=8, pos=[-1.3120, -3.0000, -110.2500], yaw=-54.431 deg, pitch=-33.232 deg
+Stage 1 (after_01_sarcophagus_look_away.png — deliberate mouse drag away):
+  tick=153, areaId=8, pos=[-1.3120, -3.0000, -110.2500], yaw=-166.158 deg, pitch=-5.730 deg
+  Mouse accounting: 30 events, sumMovementX=+780 px, sumMovementY=-192 px
+    expectedYawDelta=-1.950000 rad, actualYawDelta=-1.950000 rad (error 0.000000)
+    expectedPitchDelta=+0.480000 rad, actualPitchDelta=+0.480000 rad (error 0.000000)
+Stage 2 (after_02_threshold.png — ShiftLeft+KeyW walk to doorway approach looking down Area 7 gallery):
+  tick=287, areaId=8, pos=[-0.0364, -3.5000, -106.2027], yaw=-166.158 deg, pitch=-5.730 deg
+  Walked 4.2435 m straight down dais steps toward doorway centerline; 0.000000 rad yaw/pitch drift.
+  Note: under SwiftShader 55s wall-clock cap advanced 134 ticks to z=-106.2027 (1.2 m from z=-105.0
+  threshold, full sightline down Area 7 gallery). Did not claim full Area 7->8 expedition traversal.
+Stage 3 (after_03_turn_back_burial.png — desktop ArrowLeft 183 deg turn back toward sarcophagus):
+  tick=421, areaId=8, pos=[-0.0364, -3.5000, -106.2027], yaw=+16.842 deg, pitch=-5.730 deg
+Stage 4 (after_04_reverse_return.png — ShiftLeft+KeyW return walk back up onto dais):
+  tick=493, areaId=8, pos=[-0.5141, -3.0000, -108.0296], yaw=+16.842 deg, pitch=-5.730 deg
+  Walked 1.8884 m back toward open sarcophagus; 0.000000 rad yaw/pitch drift.
+
+Normal-speed silent H.264 MP4 clip:
+  proofs/burial_r6/burial_r6_crossing_30fps.mp4
+  640x360, 30fps, yuv420p, 8.967 s (269 frames, timed from exact tick/60 intervals), 913,505 bytes, DECODE_OK.

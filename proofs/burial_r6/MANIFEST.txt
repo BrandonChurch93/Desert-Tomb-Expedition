@@ -1,0 +1,24 @@
+BURIAL R6 PROOF MANIFEST
+========================
+Branch: agent/burial-r6-jackal-door
+
+## R6 Proof Artifacts (SHA-256 + bytes)
+bfb9c3f3a400fb885f19099be63258daf5250a2abebd8fc134e29ee04ed5dc04        5135  proofs/burial_r6/CROSSING_RECEIPT.txt
+b278a4e21bcf3c205ce961d7a0a94270bb8c0b49737db47f886d4b6b56d5f381        3974  proofs/burial_r6/REPORT.md
+cd229fcec22db4cb204cd6b980ea477e4e2a8b31c95fd65e16ee6c581424dd76      913505  proofs/burial_r6/burial_r6_crossing_30fps.mp4
+ac35c93945ef589e72a120b95e54fc966ea6e5fd10ebc1d05eca506ecf42d931      659212  proofs/burial_r6/stills/before_01_sarcophagus_look_away.png
+28837012b0923d05b786bdf7a515051a888eae7209a7916d2c572165b9323fbe      645145  proofs/burial_r6/stills/after_01_sarcophagus_look_away.png
+a6f7d40a263eeef705ad17749c88283e7253ed38f20c3d1267bd134a2d13665e      660688  proofs/burial_r6/stills/after_02_threshold.png
+e21998f27dbb3aac608be55fe6153fd181bf50e57354a86867da07e1f7b6458c      849049  proofs/burial_r6/stills/after_03_turn_back_burial.png
+107bdf605de7fe603ae40e87d127238260a155cf730767ffbe66216f764b2003      869799  proofs/burial_r6/stills/after_04_reverse_return.png
+
+## Preserved R5 Originals & Manifest (SHA-256 + bytes)
+ee4bcd39cd782a2b70c16eca24b49c1014167d04e0866b461271eef673a4bc4a        1154  proofs/burial_r5/MANIFEST.txt
+736db30b41158fd46d126bfe3bcdbce09748f1a3cebbdb14e5d62f9cf6bfe38a        4262  proofs/burial_r5/LIVE_RECEIPT.txt
+5756a6d915dd5cf76af6928d99889dab036e9aab00f26ba93d376b5747ed5254        4697  proofs/burial_r5/REPORT.md
+
+## Immutable References (SHA-256 + bytes)
+5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d       29620  kit/04-LOOK.md
+5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d       29620  /home/user/.perplexity/attachments/4079d0a420b74925a1b629cc7e20c21d/04-LOOK.md
+05bcbb30c773e383530938b451daf0611aa96e46b0db5ab9b1cf84cb6f142764     6476460  /home/user/.perplexity/attachments/4079d0a420b74925a1b629cc7e20c21d/S10.png
+e8fa662eae1131e116281717ea9debd2c621216736625832aa3c66822fd57c6b     7582610  /home/user/.perplexity/attachments/4079d0a420b74925a1b629cc7e20c21d/T-F.png
