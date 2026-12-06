@@ -1,0 +1,99 @@
+{
+  "controls": {
+    "film_vs_r58b_film": {
+      "mean_abs": 1.4e-05,
+      "max_abs": 11.0,
+      "pct_gt_5": 0.0001
+    },
+    "live_switch_film_vs_r58b_film": {
+      "mean_abs": 1.4e-05,
+      "max_abs": 11.0,
+      "pct_gt_5": 0.0001
+    },
+    "live_switch_back_rough_vs_initial": {
+      "mean_abs": 0.0,
+      "max_abs": 0.0,
+      "pct_gt_5": 0.0
+    },
+    "control_bay2_far_vs_r58b": {
+      "mean_abs": 0.005673,
+      "max_abs": 71.0,
+      "pct_gt_5": 0.0001
+    }
+  },
+  "r60b_v2_vs_r58b": {
+    "gallery_look_rough": {
+      "mean_abs": 0.410575,
+      "max_abs": 167.0,
+      "pct_gt_5": 2.806
+    },
+    "entry_walk": {
+      "mean_abs": 0.474334,
+      "max_abs": 159.0,
+      "pct_gt_5": 3.0991
+    },
+    "passing_right": {
+      "mean_abs": 0.877448,
+      "max_abs": 132.0,
+      "pct_gt_5": 5.8345
+    },
+    "side_right": {
+      "mean_abs": 1.060467,
+      "max_abs": 121.0,
+      "pct_gt_5": 7.3826
+    },
+    "passing_left": {
+      "mean_abs": 0.66838,
+      "max_abs": 86.0,
+      "pct_gt_5": 4.3352
+    },
+    "reverse_lookback": {
+      "mean_abs": 0.188438,
+      "max_abs": 99.0,
+      "pct_gt_5": 1.1909
+    }
+  },
+  "r60b_failed_vs_r60b_v2": {
+    "gallery_look_rough": {
+      "mean_abs": 0.614463,
+      "max_abs": 115.0,
+      "pct_gt_5": 3.7051
+    },
+    "passing_right": {
+      "mean_abs": 1.436089,
+      "max_abs": 133.0,
+      "pct_gt_5": 8.1338
+    },
+    "side_right": {
+      "mean_abs": 1.719595,
+      "max_abs": 131.0,
+      "pct_gt_5": 9.8456
+    }
+  },
+  "stats": {
+    "r60b_v2_gallery_look_rough": {
+      "tris": 831650,
+      "calls": 251
+    },
+    "r58b_gallery_look_rough": {
+      "tris": 832034,
+      "calls": 251
+    },
+    "main_gallery_look_rough": {
+      "tris": 1138724,
+      "calls": 251
+    },
+    "r60b_v2_gallery_look_film": {
+      "tris": 1138724,
+      "calls": 251
+    },
+    "delta_vs_r58b": {
+      "tris": -384,
+      "calls": 0
+    },
+    "delta_vs_main": {
+      "tris": -307074,
+      "calls": 0
+    }
+  }
+}
