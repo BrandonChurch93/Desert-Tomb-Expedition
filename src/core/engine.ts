@@ -2555,6 +2555,170 @@ export class Engine {
   }
 
   /**
+   * Read-only diagnostic: attributes actual submitted draws and triangles for `still(view)`
+   * by pass (reflection/envCapture, shadows, lightmap sum, one camera sample, multisampling, post)
+   * and attributes one camera sample's submitted visible meshes by unit and top geometries.
+   */
+  renderAttribution(view: string) {
+    const renderer = this.renderer;
+    const origRender = renderer.render.bind(renderer);
+    const passes: Array<{
+      index: number;
+      tag: string;
+      sceneName: string;
+      cameraType: string;
+      target: string;
+      calls: number;
+      triangles: number;
+    }> = [];
+    const counts = renderer.info;
+    let inMainSample = false;
+    let mainSampleIndex = -1;
+    let passIdx = 0;
+
+    // Intercept every renderer.render() call during still(view)
+    renderer.render = ((scene: THREE.Object3D, camera: THREE.Camera) => {
+      const c0 = counts.render.calls;
+      const t0 = counts.render.triangles;
+      origRender(scene, camera);
+      const dc = counts.render.calls - c0;
+      const dt = counts.render.triangles - t0;
+      const rt = renderer.getRenderTarget();
+      const isMainScene = scene === this.scene;
+      const isMainCam = camera === this.camera;
+      let tag = 'other';
+      if (isMainScene && isMainCam) {
+        mainSampleIndex += 1;
+        tag = mainSampleIndex === 0 ? 'camera_sample_0' : 'camera_multisample';
+      } else if (isMainScene && !isMainCam) {
+        tag = 'reflection_cubemap';
+      } else if (rt && rt.width === rt.height && rt.width <= 512 && !isMainScene) {
+        tag = 'pmrem_or_lightmap';
+      } else if (!isMainScene && camera.type === 'OrthographicCamera') {
+        tag = 'post_or_sum';
+      }
+      passes.push({
+        index: passIdx++,
+        tag,
+        sceneName: scene.name || scene.type,
+        cameraType: camera.type,
+        target: rt ? `${rt.width}x${rt.height}` : 'screen',
+        calls: dc,
+        triangles: dt,
+      });
+    }) as typeof renderer.render;
+
+    let frameResult: FrameResult;
+    try {
+      frameResult = this.still(view);
+    } finally {
+      renderer.render = origRender;
+    }
+
+    // Now traverse this.scene with this.camera's exact frustum at the settled view
+    this.camera.updateMatrixWorld(true);
+    this.scene.updateMatrixWorld(true);
+    const projScreen = new THREE.Matrix4().multiplyMatrices(
+      this.camera.projectionMatrix,
+      this.camera.matrixWorldInverse,
+    );
+    const frustum = new THREE.Frustum().setFromProjectionMatrix(projScreen);
+
+    type GeomEntry = {
+      unit: string;
+      subUnit: string;
+      name: string;
+      type: string;
+      instances: number;
+      trisPerInstance: number;
+      triangles: number;
+      draws: number;
+      frustumCulled: boolean;
+    };
+    const items: GeomEntry[] = [];
+    const byUnit = new Map<string, { draws: number; triangles: number }>();
+    const bySubUnit = new Map<string, { draws: number; triangles: number }>();
+
+    const walk = (obj: THREE.Object3D, ancestorNames: string[]) => {
+      if (!obj.visible) return;
+      const nextAnc = obj.name ? [...ancestorNames, obj.name] : ancestorNames;
+      const mesh = obj as THREE.Mesh;
+      if ((mesh.isMesh || (obj as THREE.Points).isPoints || (obj as THREE.Line).isLine) && mesh.geometry) {
+        const geom = mesh.geometry as THREE.BufferGeometry;
+        const isInst = (mesh as THREE.InstancedMesh).isInstancedMesh === true;
+        const instances = isInst ? (mesh as THREE.InstancedMesh).count : 1;
+        let inFrustum = true;
+        if (mesh.frustumCulled && !isInst) {
+          if (!geom.boundingSphere) geom.computeBoundingSphere();
+          if (geom.boundingSphere) {
+            const bs = geom.boundingSphere.clone().applyMatrix4(mesh.matrixWorld);
+            inFrustum = frustum.intersectsSphere(bs);
+          }
+        }
+        if (inFrustum && instances > 0) {
+          let trisPerInst = 0;
+          if (mesh.isMesh) {
+            const idxCount = geom.index ? geom.index.count : (geom.attributes.position?.count ?? 0);
+            const drawCount = Math.min(idxCount, geom.drawRange.count);
+            trisPerInst = Math.floor(drawCount / 3);
+          }
+          const groups = geom.groups && geom.groups.length > 0 ? geom.groups.length : 1;
+          const totalTris = trisPerInst * instances;
+          // Identify unit (area_* or top-level group) and subUnit
+          const areaAnc = nextAnc.find((n) => n.startsWith('area_') || n.startsWith('gallery') || n.startsWith('corridor') || n.startsWith('exterior') || n.startsWith('hands'));
+          const unit = areaAnc ?? (nextAnc[0] || 'root');
+          const subUnit = nextAnc.slice(0, 3).join(' / ') || unit;
+          items.push({
+            unit,
+            subUnit,
+            name: obj.name || geom.name || obj.type,
+            type: isInst ? 'InstancedMesh' : obj.type,
+            instances,
+            trisPerInstance: trisPerInst,
+            triangles: totalTris,
+            draws: groups,
+            frustumCulled: mesh.frustumCulled,
+          });
+          const u = byUnit.get(unit) ?? { draws: 0, triangles: 0 };
+          u.draws += groups;
+          u.triangles += totalTris;
+          byUnit.set(unit, u);
+          const su = bySubUnit.get(subUnit) ?? { draws: 0, triangles: 0 };
+          su.draws += groups;
+          su.triangles += totalTris;
+          bySubUnit.set(subUnit, su);
+        }
+      }
+      for (const ch of obj.children) walk(ch, nextAnc);
+    };
+    walk(this.scene, []);
+
+    const byPassTag: Record<string, { renderCalls: number; drawCalls: number; triangles: number }> = {};
+    for (const p of passes) {
+      const e = byPassTag[p.tag] ?? { renderCalls: 0, drawCalls: 0, triangles: 0 };
+      e.renderCalls += 1;
+      e.drawCalls += p.calls;
+      e.triangles += p.triangles;
+      byPassTag[p.tag] = e;
+    }
+
+    items.sort((a, b) => b.triangles - a.triangles);
+    return {
+      frameResult,
+      shadowMapEnabled: renderer.shadowMap.enabled,
+      byPassTag,
+      passes,
+      attributedTotals: {
+        draws: items.reduce((s, x) => s + x.draws, 0),
+        triangles: items.reduce((s, x) => s + x.triangles, 0),
+      },
+      byUnit: [...byUnit.entries()].sort((a, b) => b[1].triangles - a[1].triangles).map(([unit, v]) => ({ unit, ...v })),
+      bySubUnit: [...bySubUnit.entries()].sort((a, b) => b[1].triangles - a[1].triangles).slice(0, 30).map(([subUnit, v]) => ({ subUnit, ...v })),
+      topGeometries: items.slice(0, 30),
+    };
+  }
+
+  /**
    * Renders a 1-sample ungraded ID buffer of the current blockout camera view and returns
    * exact occlusion-accurate pixel counts per flagged `(unit, part)` stand-in.
    */

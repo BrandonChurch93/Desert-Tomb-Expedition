@@ -5,7 +5,7 @@
   "madeBy": "pipeline/blender/gallery/architecture/",
   "placings": 70,
   "triangles": 147584,
-  "bytes": 41780978,
+  "bytes": 42019398,
   "files": [
     {
       "path": "public/assets/gallery/architecture/beam.glb",
@@ -42,6 +42,11 @@
       "kind": "model",
       "bytes": 866000,
       "sha256": "83fd9bd6cdeb552ecc6e62391b00af03072b340b4d27aa46c64ed09cf86b7c9d"
+    },
+    {
+      "path": "public/assets/gallery/architecture/floor_rough.glb",
+      "bytes": 111564,
+      "sha256": "c392ca9fe57d0d2e800861bc0f57c674971d1550bb4e75b5e2bd8c792006ed84"
     },
     {
       "path": "public/assets/gallery/architecture/king1/fires_left2_king1.json",
@@ -387,6 +392,11 @@
       "kind": "model",
       "bytes": 791036,
       "sha256": "ab8006a94ce2e42461fe3075f40f735169d45afdb70d1ff334178e03648eacdc"
+    },
+    {
+      "path": "public/assets/gallery/architecture/sand_rough.glb",
+      "bytes": 126856,
+      "sha256": "79de32448077f7306345341e84f1c6a3a1b8b57bfc9b5a0a24011a8c3829bab6"
     },
     {
       "path": "public/assets/gallery/architecture/torch.glb",

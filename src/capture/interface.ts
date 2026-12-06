@@ -19,6 +19,7 @@ export function frameInterface(engine: Engine) {
     standinsInView: () => engine.standinsInView(),
     standinsPixelBreakdown: () => engine.standinsPixelBreakdown(),
     meshInventory: () => engine.meshInventory(),
+    renderAttribution: (view: string) => engine.renderAttribution(view),
     /** Loads a take: its text, its object, or the name of a take the build can make itself (heavy-test.walk). */
     loadTake: (take: any) => engine.loadTake(take),
     /** The loaded take as its file's text (one fixed text for one take). */

@@ -225,6 +225,8 @@ export interface LoadedGalleryArchitecture {
   readonly triangles: number;
   /** Which torches burn (the gallery's sixteen flags); their baked sheets are summed on the next draw. */
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
+  /** Switches floor and sand between full film geometry and cheaper rough-only geometry. */
+  readonly setTier: (tier: string) => void;
   /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
   readonly preloadAllLayers: () => Promise<void>;
   readonly dispose: () => void;
@@ -536,13 +538,25 @@ export async function loadGalleryArchitecture(
     byPart.set(p.part, list);
   }
 
+  const ROUGH_GLB_BY_PART: Record<string, string> = {
+    floor: 'floor_rough.glb',
+    sand: 'sand_rough.glb',
+  };
+  const tierSwaps: Array<{
+    mesh: THREE.InstancedMesh;
+    filmGeom: THREE.BufferGeometry;
+    roughGeom: THREE.BufferGeometry;
+  }> = [];
+
   await Promise.all(
     [...byPart.entries()].map(async ([partName, placings]) => {
       const def = placement.parts[partName];
       if (!def) throw new Error(`gallery architecture: no part ${partName}`);
       const mapsOf = def.mapsOf ?? partName;
-      const [gltf, albedo, normal, orm] = await Promise.all([
+      const roughFile = ROUGH_GLB_BY_PART[partName];
+      const [gltf, roughGltf, albedo, normal, orm] = await Promise.all([
         gltfLoader.loadAsync(`${baseUrl}/${def.glb}`),
+        roughFile ? gltfLoader.loadAsync(`${baseUrl}/${roughFile}`).catch(() => null) : Promise.resolve(null),
         loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_albedo.png`, THREE.SRGBColorSpace, def.wrap),
         loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_normal.png`, THREE.NoColorSpace, def.wrap),
         loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_orm.png`, THREE.NoColorSpace, def.wrap),
@@ -555,6 +569,15 @@ export async function loadGalleryArchitecture(
       if (!geometry) throw new Error(`gallery architecture: ${def.glb} holds no mesh`);
       const geom = geometry as THREE.BufferGeometry;
       disposables.push(geom);
+
+      let foundRough: THREE.BufferGeometry | null = null;
+      if (roughGltf) {
+        roughGltf.scene.traverse((child) => {
+          if (!foundRough && child instanceof THREE.Mesh) foundRough = child.geometry as THREE.BufferGeometry;
+        });
+      }
+      const roughGeom = foundRough as THREE.BufferGeometry | null;
+      if (roughGeom) disposables.push(roughGeom);
 
       const material = new THREE.MeshStandardMaterial({
         name: `arch_${partName}_mat`,
@@ -653,6 +676,11 @@ export async function loadGalleryArchitecture(
       });
       geom.setAttribute('aLmRect', new THREE.InstancedBufferAttribute(rects, 4));
       geom.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(offs, 2));
+      if (roughGeom) {
+        roughGeom.setAttribute('aLmRect', new THREE.InstancedBufferAttribute(rects, 4));
+        roughGeom.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(offs, 2));
+        tierSwaps.push({ mesh, filmGeom: geom, roughGeom });
+      }
       mesh.instanceMatrix.needsUpdate = true;
       mesh.frustumCulled = false;
       mesh.castShadow = false;
@@ -756,6 +784,16 @@ export async function loadGalleryArchitecture(
     setLitTorches(lastFlags, lastTime);
   };
 
+  const setTier = (tier: string): void => {
+    const useRough = tier === 'rough';
+    for (const s of tierSwaps) {
+      const target = useRough ? s.roughGeom : s.filmGeom;
+      if (s.mesh.geometry !== target) {
+        s.mesh.geometry = target;
+      }
+    }
+  };
+
   return {
     group,
     meshes,
@@ -764,6 +802,7 @@ export async function loadGalleryArchitecture(
     uniforms,
     triangles,
     setLitTorches: setLit,
+    setTier,
     preloadAllLayers: async () => {
       await Promise.all(layers.map((_, i) => fetchLayer(i)));
     },
