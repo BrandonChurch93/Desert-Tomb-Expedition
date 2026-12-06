@@ -1,0 +1,9 @@
+# Round 46B Trial 1 Proofs (Immutable Proof-Only Orphan Branch)
+# Baseline: origin/main @ 48221df3
+# Trial 1 (including diagnosed defects): agent/gallery-r46b-floor-sand @ 9bf3c23b
+
+7c5ad48c48fdb6e8d1fbcb6ff16a6d3263a4ba9aca4346855298ca2437f0ecec     5401600  proofs/r46b-t1/r46b_baseline_main_48221df3.png
+ab725a99c99ccb60cb0ab7caaef7b063c7dc225a7a099ed6406969a2b57ce112     1249913  proofs/r46b-t1/r46b_baseline_main_48221df3_floor_crop.png
+72e81922446b0b962f3f5be3a792673284d03bb7b4088ed6f65f2840243e7cf3     5144461  proofs/r46b-t1/r46b_trial1_9bf3c23b.png
+070a3a0a738ba3d3932a882b1c9ae18a43a9e2f433507554f45da84d88987a60     1079332  proofs/r46b-t1/r46b_trial1_9bf3c23b_floor_crop.png
+fc1a5157d6edb803533df85b10658bc32b02861a711b2d29d86350143538a014     2059778  proofs/r46b-t1/r46b_main_vs_trial1_floor_crop.png
