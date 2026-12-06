@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import { isPartStandIn } from '../../../parts/register';
+import { bindLightSumReaders } from '../lightSumReaders';
 import { applyGalleryKingClamp, seatKingOnPlinth } from '../polish';
 
 /** Keeps what the seating found for each king where a still's page can read it (window.__DTE_GALLERY_KING_SEATS__). */
@@ -661,7 +662,6 @@ function buildFarBayKingClone(
       : {}),
   };
 
-  let hookedRenderer = false;
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       obj.material = material;
@@ -681,17 +681,11 @@ function buildFarBayKingClone(
         sourceBranch: spec.sourceBranch,
         sourceCommit: spec.sourceCommit,
       };
-      if (!hookedRenderer) {
-        hookedRenderer = true;
-        obj.onBeforeRender = function (renderer) {
-          sumLayers(renderer);
-        };
-      } else {
-        obj.onBeforeRender = () => {};
-      }
     }
   });
 
+  // A clone owns its light sum; never call the primary king's render hook.
+  bindLightSumReaders(root, sumLayers, false);
   if (envCapture) {
     envCapture.registerFlush((renderer) => sumLayers(renderer));
     envCapture.registerGoldTarget({
@@ -877,7 +871,6 @@ async function loadSingleKing(
     reportSeat(spec.id, root);
   }
 
-  let hookedRenderer = false;
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       obj.material = material;
@@ -896,18 +889,11 @@ async function loadSingleKing(
         sourceBranch: spec.sourceBranch,
         sourceCommit: spec.sourceCommit,
       };
-      if (!hookedRenderer) {
-        hookedRenderer = true;
-        const prevRender = obj.onBeforeRender;
-        obj.onBeforeRender = function (renderer, scene, camera, geometry, mat, group) {
-          sumLayers(renderer);
-          prevRender.call(this, renderer, scene, camera, geometry, mat, group);
-        };
-      }
       disposables.push(obj.geometry);
     }
   });
 
+  bindLightSumReaders(root, sumLayers);
   if (envCapture) {
     envCapture.registerFlush((renderer) => sumLayers(renderer));
     envCapture.registerGoldTarget({
