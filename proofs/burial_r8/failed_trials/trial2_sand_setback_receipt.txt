@@ -1,0 +1,19 @@
+Burial R8 Trial 2 Failed Escape Turn / Sand Setback Receipt
+Branch: agent/burial-r6-jackal-door (code commit d3e7e1e9)
+URL: http://127.0.0.1:4177/?mode=live&tier=rough&scene=blockout&seed=1922
+Viewport: 960x540 (ordinary desktop live mode; default Area 1 spawn, zero liveStart/step/teleport/camera cue)
+
+Did the sand setback happen before the gallery threshold (z = -105.0)?
+YES. The player never crossed z = -105.0 back into Area 7 (Gallery of Kings).
+The sand setback triggered inside Area 8 at the west edge of the dais:
+- Frame 60 (area8_look_away, mouse_drag(-420,0)): tick 6108, area 8, eye [0.0315, -1.35, -108.4536], yaw 1.046335, maskLifted=true, escapeActive=true, sandBurialM=0.0000, setBacks=0
+- Frame 64 (area8_look_away_hold, zero input): area 8, eye [0.0315, -1.35, -108.4536], yaw 1.046335 (holdDriftRad=0.000000), sandBurialM=0.0817, setBacks=0
+- Frames 69-149 (area8_turn_north / escape_return_area7, 160ms ArrowLeft taps): yaw only crept from 1.046335 to 1.360494 because 160ms taps ended between SwiftShader rAF frames; player drifted west to [-1.3698, -1.35, -108.8097] while sandBurialM rose to 1.6025 m.
+- Frame 153 (setback fired before z = -105.0): sandBurialM crossed the 1.65 m sand_fill threshold -> setBacks 0 -> 1, resetting player to [-1.312, -1.35, -111.125] (area 9 escape_burial_start, sandBurialM reset to 0.0158 m).
+- Final still (proofs/burial_r8/failed_trials/trial2_sand_setback.png): tick 7493, area 8, eye [-1.8205, -1.35, -111.2336], yaw 1.360494, pitch -0.1, maskLifted=true, escapeActive=true, sandBurialM=0.3340, setBacks=1 (still facing west gold wall + pouring sand column inside Area 8, never reaching z = -105.0).
+
+Distinction: normal desktop key events vs custom interaction code in d3e7e1e9
+- Normal desktop key/mouse events: Playwright dispatched real DOM keyboard (KeyW, ShiftLeft, ArrowLeft, ArrowRight, KeyE; 658 keydowns, 658 keyups, 18 KeyE) and canvas mouse drag (24 mousemoves, sumMovementX=-420, sumMovementY=0) events on the live desktop client.
+- Custom interaction code added in d3e7e1e9 (not present on main):
+  1. src/walk/live-step.ts (+42 lines): wired KeyE -> interactLive() for Area 4 align_four_mirrors (sunBeamHitsSeal), Area 5 pull_bridge_chain (bridgeChainPulled), Area 6 desktop key auto-holster (holsterTool), and Area 7 strike_scorpion / gallery torches.
+  2. src/scenes/blockout.ts (+6 lines): synced Bronze blade 1..4 collider X positions with bladeAnglesRad[0..3] and active = !bladeFallen[0..3] so the Area 5 bridge is physically traversable when the blades swing aside.
