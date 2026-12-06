@@ -17,6 +17,7 @@ import {
   PILLARS_TREASURY_BASE_URL,
   PILLARS_TREASURY_STILL_CAMERAS,
   TREASURY_ASSET,
+  TREASURY_ROUGH_SHELL_TEXTURE_CAPS,
   type BlenderAssetIo,
 } from './blenderAssets';
 import { buildPillarsUnit } from '../pillars';
@@ -219,5 +220,134 @@ describe('Blender-built Hall of Pillars + Treasury assets', () => {
     expect(pillars.group.getObjectByName('pillars_gilded_columns')!.visible).toBe(true);
     pillars.dispose();
     warn.mockRestore();
+  });
+
+  it('R8 rough-only whole-room texture remedy caps treasury rough shell + mipmaps <= 16 MB without retaining 2048 buffers or altering pillars/preview/film', async () => {
+    function rgba8MipChainBytes(w: number, h: number): number {
+      let bytes = 0;
+      let cw = w;
+      let ch = h;
+      while (true) {
+        bytes += cw * ch * 4;
+        if (cw === 1 && ch === 1) break;
+        cw = Math.max(1, cw >> 1);
+        ch = Math.max(1, ch >> 1);
+      }
+      return bytes;
+    }
+
+    function collectActiveTextures(root: THREE.Object3D): Set<THREE.Texture> {
+      const seen = new Set<THREE.Texture>();
+      const slots = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'bumpMap', 'alphaMap', 'emissiveMap'] as const;
+      root.traverse((obj) => {
+        // Walk ancestors: skip meshes hidden by blenderAsset replacement
+        let cur: THREE.Object3D | null = obj;
+        while (cur) {
+          if (!cur.visible) return;
+          cur = cur.parent;
+        }
+        const mesh = obj as THREE.Mesh;
+        if (!mesh.isMesh || !mesh.material) return;
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const m of mats) {
+          for (const slot of slots) {
+            const t = (m as unknown as Record<string, unknown>)[slot];
+            if (t instanceof THREE.Texture) seen.add(t);
+          }
+        }
+      });
+      return seen;
+    }
+
+    const rawSources: THREE.DataTexture[] = [];
+    const disposedUrls: string[] = [];
+    const io2048: BlenderAssetIo = {
+      loadGlb: async () => {
+        const root = new THREE.Group();
+        root.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial()));
+        return root;
+      },
+      loadTexture: async (url: string) => {
+        const data = new Uint8Array(2048 * 2048 * 4);
+        data[0] = 180;
+        data[1] = 150;
+        data[2] = 110;
+        data[3] = 255;
+        const tex = new THREE.DataTexture(data, 2048, 2048, THREE.RGBAFormat);
+        const origDispose = tex.dispose.bind(tex);
+        tex.dispose = () => {
+          disposedUrls.push(url);
+          origDispose();
+        };
+        rawSources.push(tex);
+        return tex;
+      },
+    };
+
+    // 1. Rough tier with R8 remedy: open chest + scorpion jewel visible (worst state)
+    const rough = buildTreasuryUnit({ seed: 404, tier: 'rough', blenderAssets: io2048 });
+    expect(await rough.blenderReady).toBe(true);
+    rough.setChestOpen(1);
+    rough.setJewelTaken(false);
+
+    const roughShellMat = rough.getBlenderAsset()!.material;
+    expect((roughShellMat.map!.image as { width: number }).width).toBe(TREASURY_ROUGH_SHELL_TEXTURE_CAPS.albedo);
+    expect((roughShellMat.normalMap!.image as { width: number }).width).toBe(TREASURY_ROUGH_SHELL_TEXTURE_CAPS.normal);
+    expect((roughShellMat.roughnessMap!.image as { width: number }).width).toBe(TREASURY_ROUGH_SHELL_TEXTURE_CAPS.orm);
+    expect(roughShellMat.aoMap).toBe(roughShellMat.roughnessMap);
+    expect(roughShellMat.metalnessMap).toBe(roughShellMat.roughnessMap);
+
+    // Zero retained 2048x2048 source buffers on rough
+    expect(rawSources.length).toBe(3);
+    expect(disposedUrls.length).toBe(3);
+    for (const src of rawSources) {
+      expect(src.image).toBeNull();
+    }
+
+    // Measure EVERY unique active GPU texture in the visible scene (shell + open chest + jewel + jars + linen)
+    const activeRough = collectActiveTextures(rough.group);
+    let baseBytes = 0;
+    let mipBytes = 0;
+    for (const tex of activeRough) {
+      const img = tex.image as { width: number; height: number } | null;
+      expect(img).not.toBeNull();
+      expect(img!.width).toBeLessThanOrEqual(1024);
+      baseBytes += img!.width * img!.height * 4;
+      mipBytes += rgba8MipChainBytes(img!.width, img!.height);
+    }
+    expect(mipBytes).toBeLessThanOrEqual(16 * 1024 * 1024);
+    expect(baseBytes).toBeLessThan(mipBytes);
+
+    // Live pickup and return still work identically
+    rough.setJewelTaken(true);
+    expect(rough.group.getObjectByName('treasury_gold_scorpion_jewel')!.visible).toBe(false);
+    expect(rough.group.getObjectByName('treasury_gold_scorpion_jewel_inlay')!.visible).toBe(false);
+    rough.setJewelTaken(false);
+    expect(rough.group.getObjectByName('treasury_gold_scorpion_jewel')!.visible).toBe(true);
+    expect(rough.group.getObjectByName('treasury_gold_scorpion_jewel_inlay')!.visible).toBe(true);
+    rough.dispose();
+
+    // 2. Independent controls: preview, film, roughShellRemedy:false, and Hall of Pillars stay at full 2048x2048
+    for (const [label, build] of [
+      ['preview', () => buildTreasuryUnit({ seed: 404, tier: 'preview', blenderAssets: io2048 })],
+      ['film', () => buildTreasuryUnit({ seed: 404, tier: 'film', blenderAssets: io2048 })],
+      ['rough-control-r7', () => buildTreasuryUnit({ seed: 404, tier: 'rough', roughShellRemedy: false, blenderAssets: io2048 })],
+    ] as const) {
+      const u = build();
+      expect(await u.blenderReady).toBe(true);
+      const m = u.getBlenderAsset()!.material;
+      expect((m.map!.image as { width: number }).width, label).toBe(2048);
+      expect((m.normalMap!.image as { width: number }).width, label).toBe(2048);
+      expect((m.roughnessMap!.image as { width: number }).width, label).toBe(2048);
+      u.dispose();
+    }
+
+    const pillars = buildPillarsUnit({ seed: 404, blenderAssets: io2048 });
+    expect(await pillars.blenderReady).toBe(true);
+    const pm = pillars.getBlenderAsset()!.material;
+    expect((pm.map!.image as { width: number }).width).toBe(2048);
+    expect((pm.normalMap!.image as { width: number }).width).toBe(2048);
+    expect((pm.roughnessMap!.image as { width: number }).width).toBe(2048);
+    pillars.dispose();
   });
 });

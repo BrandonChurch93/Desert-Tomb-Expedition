@@ -66,7 +66,7 @@ export const TREASURY_BUDGET = {
 /** Tier LOD and texture resolution settings (never alters layout or object positions). */
 export const TREASURY_TIER_CONFIG: Record<TreasuryTier, TreasuryTierConfig> = {
   rough: {
-    textureSize: 256,
+    textureSize: 128,
     radialSegments: 10,
     dustMoteCount: 36,
   },

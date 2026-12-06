@@ -322,7 +322,9 @@ export function createClayJarTextures(
   readonly totalBytes: number;
   readonly dispose: () => void;
 } {
-  const size = TREASURY_TIER_CONFIG[tier].textureSize;
+  // Keep clay & linen weave maps at 256x256 on rough/preview (and 512x512 on film) so the
+  // linen close-up stays crisp while the whole rough treasury room + mipmaps stays under 16 MB.
+  const size = tier === 'film' ? 512 : 256;
   const isR7 = treatment === 'hand_turned_ovoid_r7';
   const hClay = hashString(`r6_clay_${isR7 ? 'hand_turned_ovoid' : treatment}`);
   const hLinen = hashString(`r6_linen_${isR7 ? 'hand_turned_ovoid' : treatment}`);

@@ -206,6 +206,7 @@ function collectLights(root: THREE.Object3D): THREE.Light[] {
 
 export class BlockoutScene {
   readonly seed: number;
+  readonly tier: 'rough' | 'preview' | 'film';
   readonly root = new THREE.Group();
   readonly areas = new Map<string, AreaBlockout>();
   readonly colliders: BoxCollider[];
@@ -255,8 +256,9 @@ export class BlockoutScene {
   private simTimeS = 0;
   private lastTorchLit = false;
 
-  constructor(seed = 1) {
+  constructor(seed = 1, tier: 'rough' | 'preview' | 'film' = 'rough') {
     this.seed = seed >>> 0;
+    this.tier = tier;
     this.root.name = 'desert-tomb-blockout';
     this.colliders = buildLayoutColliders();
     this.handsMaterials = new HandsMaterialLibrary(this.seed, 128);
@@ -438,7 +440,7 @@ export class BlockoutScene {
     // Area 4a: Treasury
     {
       const area = areaById.get('4a')!;
-      const treasury = buildTreasuryUnit({ seed: this.seed });
+      const treasury = buildTreasuryUnit({ seed: this.seed, tier: this.tier });
       (this as { treasuryUnit: TreasuryUnitResult }).treasuryUnit = treasury;
       this.disposables.push(treasury);
 

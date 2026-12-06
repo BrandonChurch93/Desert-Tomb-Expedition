@@ -22,6 +22,7 @@ import {
   attachBlenderAsset,
   defaultBlenderAssetIo,
   TREASURY_ASSET,
+  TREASURY_ROUGH_SHELL_TEXTURE_CAPS,
   type BlenderAssetIo,
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
@@ -36,6 +37,11 @@ export interface TreasuryBuildOptions {
   readonly sconceLit?: boolean;
   /** Reads for the Blender-built doorway, chests, vessels, table and sconce; false keeps the code-built unit. Default: the browser's own. */
   readonly blenderAssets?: BlenderAssetIo | false;
+  /**
+   * Rough-tier-only shell texture cap remedy (defaults to true when tier === 'rough', false on preview/film).
+   * Set explicitly to false in tests/controls to compare against the uncapped R7 rough baseline.
+   */
+  readonly roughShellRemedy?: boolean;
 }
 
 export interface TreasuryBudgetStats {
@@ -259,9 +265,24 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   let blenderAsset: LoadedBlenderAsset | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
-  const blenderReady = attachBlenderAsset(group, TREASURY_ASSET, blenderIo).then((asset) => {
+  const useRoughShellRemedy = tier === 'rough' && options.roughShellRemedy !== false;
+  const blenderReady = attachBlenderAsset(
+    group,
+    TREASURY_ASSET,
+    blenderIo,
+    useRoughShellRemedy ? { textureCaps: TREASURY_ROUGH_SHELL_TEXTURE_CAPS } : undefined,
+  ).then((asset) => {
     if (asset && disposed) asset.dispose();
     blenderAsset = disposed ? null : asset;
+    // On rough tier, once the production shell replaces the code-built floor/walls/ceiling,
+    // immediately dispose those 3 replaced-only fallback texture sets so they do not stay uploaded in GPU memory.
+    if (blenderAsset && useRoughShellRemedy) {
+      for (const fallbackSet of [atlas.limestoneFloor, atlas.carvedReliefWall, atlas.roughRockCeiling]) {
+        fallbackSet.map.dispose();
+        fallbackSet.roughnessMap.dispose();
+        fallbackSet.bumpMap.dispose();
+      }
+    }
     return blenderAsset !== null;
   });
 

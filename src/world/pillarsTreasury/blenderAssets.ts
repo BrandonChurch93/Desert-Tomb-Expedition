@@ -98,14 +98,129 @@ function triangleCount(g: THREE.BufferGeometry): number {
   return pos ? pos.count / 3 : 0;
 }
 
+export interface BlenderAssetTextureCaps {
+  readonly albedo?: number;
+  readonly normal?: number;
+  readonly orm?: number;
+}
+
+export interface LoadBlenderAssetOptions {
+  /** Optional rough-tier-only max texture dimension per slot; never alters on-disk originals or film/preview. */
+  readonly textureCaps?: BlenderAssetTextureCaps;
+}
+
+/** Rough-tier-only shell texture caps for Area 4a Treasury (keeps whole room + mipmaps <= 16 MB). */
+export const TREASURY_ROUGH_SHELL_TEXTURE_CAPS: Readonly<Required<BlenderAssetTextureCaps>> = {
+  albedo: 1024,
+  normal: 1024,
+  orm: 512,
+};
+
+function readImageDimensions(tex: THREE.Texture): { width: number; height: number } {
+  const img = tex.image as
+    | { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number }
+    | undefined
+    | null;
+  if (!img) return { width: 0, height: 0 };
+  const width = img.naturalWidth || img.width || 0;
+  const height = img.naturalHeight || img.height || 0;
+  return { width, height };
+}
+
+/**
+ * Downsamples a loaded texture BEFORE GPU upload when a rough-only cap applies, then
+ * immediately releases and disposes the temporary high-resolution source texture so no
+ * 2048x2048 shell buffer is retained in JS heap or uploaded to WebGL.
+ */
+function downsampleTextureToCap(
+  src: THREE.Texture,
+  maxDim: number | undefined,
+  colorSpace: THREE.ColorSpace,
+): THREE.Texture {
+  if (!maxDim || maxDim <= 0) return src;
+  const { width, height } = readImageDimensions(src);
+  if (width <= 0 || height <= 0 || (width <= maxDim && height <= maxDim)) {
+    return src;
+  }
+  const scale = maxDim / Math.max(width, height);
+  const targetW = Math.max(1, Math.round(width * scale));
+  const targetH = Math.max(1, Math.round(height * scale));
+
+  let capped: THREE.Texture;
+  if (typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    if (ctx && src.image) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(src.image as CanvasImageSource, 0, 0, targetW, targetH);
+      capped = new THREE.CanvasTexture(canvas);
+    } else {
+      return src;
+    }
+  } else {
+    // Headless Node/Vitest fallback: box-downsample RGBA data when present, else allocate capped RGBA buffer
+    const srcImg = src.image as { data?: Uint8Array | Uint8ClampedArray } | undefined;
+    const out = new Uint8Array(targetW * targetH * 4);
+    if (srcImg?.data && srcImg.data.length >= width * height * 4) {
+      const sData = srcImg.data;
+      const sx = width / targetW;
+      const sy = height / targetH;
+      for (let y = 0; y < targetH; y++) {
+        const y0 = Math.floor(y * sy);
+        const y1 = Math.min(height, Math.max(y0 + 1, Math.floor((y + 1) * sy)));
+        for (let x = 0; x < targetW; x++) {
+          const x0 = Math.floor(x * sx);
+          const x1 = Math.min(width, Math.max(x0 + 1, Math.floor((x + 1) * sx)));
+          let r = 0, g = 0, b = 0, a = 0, n = 0;
+          for (let py = y0; py < y1; py++) {
+            for (let px = x0; px < x1; px++) {
+              const si = (py * width + px) * 4;
+              r += sData[si]; g += sData[si + 1]; b += sData[si + 2]; a += sData[si + 3];
+              n++;
+            }
+          }
+          const di = (y * targetW + x) * 4;
+          out[di] = Math.round(r / n);
+          out[di + 1] = Math.round(g / n);
+          out[di + 2] = Math.round(b / n);
+          out[di + 3] = Math.round(a / n);
+        }
+      }
+    }
+    capped = new THREE.DataTexture(out, targetW, targetH, THREE.RGBAFormat);
+  }
+
+  capped.name = src.name;
+  capped.flipY = false;
+  capped.anisotropy = 8;
+  capped.colorSpace = colorSpace;
+  capped.needsUpdate = true;
+
+  // Release temporary high-res image buffer & dispose source texture so it is never retained or uploaded.
+  (src as { image: unknown }).image = null;
+  src.dispose();
+  return capped;
+}
+
 /** Reads one asset whole. Throws when any file is missing or the GLB holds no mesh; it never half-loads. */
-export async function loadBlenderAsset(d: BlenderAssetDef, io: BlenderAssetIo): Promise<LoadedBlenderAsset> {
-  const [object, albedo, normal, orm] = await Promise.all([
+export async function loadBlenderAsset(
+  d: BlenderAssetDef,
+  io: BlenderAssetIo,
+  options?: LoadBlenderAssetOptions,
+): Promise<LoadedBlenderAsset> {
+  const [object, rawAlbedo, rawNormal, rawOrm] = await Promise.all([
     io.loadGlb(d.glb),
     io.loadTexture(d.albedo),
     io.loadTexture(d.normal),
     io.loadTexture(d.orm),
   ]);
+  const caps = options?.textureCaps;
+  const albedo = downsampleTextureToCap(rawAlbedo, caps?.albedo, THREE.SRGBColorSpace);
+  const normal = downsampleTextureToCap(rawNormal, caps?.normal, THREE.NoColorSpace);
+  const orm = downsampleTextureToCap(rawOrm, caps?.orm, THREE.NoColorSpace);
   // glTF texture coordinates run top row first.
   for (const t of [albedo, normal, orm]) {
     t.flipY = false;
@@ -178,11 +293,12 @@ export async function attachBlenderAsset(
   group: THREE.Group,
   d: BlenderAssetDef,
   io: BlenderAssetIo | null,
+  options?: LoadBlenderAssetOptions,
 ): Promise<LoadedBlenderAsset | null> {
   if (!io) return null;
   let asset: LoadedBlenderAsset;
   try {
-    asset = await loadBlenderAsset(d, io);
+    asset = await loadBlenderAsset(d, io, options);
   } catch (err) {
     console.warn(`[${d.unit}] Blender asset "${d.id}" not loaded; the code-built unit stays. ${String(err)}`);
     return null;

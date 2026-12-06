@@ -374,9 +374,11 @@ export function createTreasuryTextureAtlas(
     };
   });
 
-  // 8. Fine woven ancient linen lining cloth for hero chest interior (scaled ~1.8 mm thread pitch, S05)
+  // 8. Fine woven ancient linen lining cloth for hero chest interior (scaled ~1.8 mm thread pitch, S05).
+  // Keep at 256x256 on rough/preview (and 512x512 on film) so open-chest linen close-up stays crisp.
   const hCloth = hashString('chestCloth');
-  const chestCloth = buildPbrSet(size, size, 8, 16, (u, v, out) => {
+  const clothSize = tier === 'film' ? 512 : 256;
+  const chestCloth = buildPbrSet(clothSize, clothSize, 8, 16, (u, v, out) => {
     const warpPhase = u * Math.PI * 16;
     const weftPhase = v * Math.PI * 16;
     const warp = Math.sin(warpPhase) * 0.5 + 0.5;
