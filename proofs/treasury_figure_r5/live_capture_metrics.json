@@ -1,0 +1,134 @@
+[
+  {
+    "id": "film_r4",
+    "label": "R4 Film (31,822 tris)",
+    "tier": "film",
+    "room": {
+      "triangles": 49987,
+      "batches": 19,
+      "images": 18
+    },
+    "figure": {
+      "url": "/assets/pillars_treasury/treasury_fallen_figure.glb",
+      "triangles": 31822,
+      "drawCalls": 1,
+      "materials": 1
+    },
+    "shots": {
+      "s05_fixed": {
+        "file": "film_r4__s05_fixed.png",
+        "drawCalls": 19,
+        "renderTriangles": 51102
+      },
+      "at_the_floor": {
+        "file": "film_r4__at_the_floor.png",
+        "drawCalls": 10,
+        "renderTriangles": 41710
+      },
+      "passing_shoulder": {
+        "file": "film_r4__passing_shoulder.png",
+        "drawCalls": 9,
+        "renderTriangles": 41296
+      }
+    }
+  },
+  {
+    "id": "rough_16k",
+    "label": "Rough 16k (15,599 tris)",
+    "tier": "rough",
+    "room": {
+      "triangles": 32692,
+      "batches": 19,
+      "images": 18
+    },
+    "figure": {
+      "url": "/assets/pillars_treasury/treasury_fallen_figure_rough.glb",
+      "triangles": 15599,
+      "drawCalls": 1,
+      "materials": 1
+    },
+    "shots": {
+      "s05_fixed": {
+        "file": "rough_16k__s05_fixed.png",
+        "drawCalls": 19,
+        "renderTriangles": 33663
+      },
+      "at_the_floor": {
+        "file": "rough_16k__at_the_floor.png",
+        "drawCalls": 10,
+        "renderTriangles": 24943
+      },
+      "passing_shoulder": {
+        "file": "rough_16k__passing_shoulder.png",
+        "drawCalls": 9,
+        "renderTriangles": 24529
+      }
+    }
+  },
+  {
+    "id": "rough_13k",
+    "label": "Rough 13k (13,000 tris)",
+    "tier": "rough",
+    "room": {
+      "triangles": 30093,
+      "batches": 19,
+      "images": 18
+    },
+    "figure": {
+      "url": "/assets/pillars_treasury/treasury_fallen_figure_rough.glb",
+      "triangles": 13000,
+      "drawCalls": 1,
+      "materials": 1
+    },
+    "shots": {
+      "s05_fixed": {
+        "file": "rough_13k__s05_fixed.png",
+        "drawCalls": 19,
+        "renderTriangles": 31064
+      },
+      "at_the_floor": {
+        "file": "rough_13k__at_the_floor.png",
+        "drawCalls": 10,
+        "renderTriangles": 22344
+      },
+      "passing_shoulder": {
+        "file": "rough_13k__passing_shoulder.png",
+        "drawCalls": 9,
+        "renderTriangles": 21930
+      }
+    }
+  },
+  {
+    "id": "rough_10k",
+    "label": "Rough 10k (9,800 tris)",
+    "tier": "rough",
+    "room": {
+      "triangles": 26893,
+      "batches": 19,
+      "images": 18
+    },
+    "figure": {
+      "url": "/assets/pillars_treasury/treasury_fallen_figure_rough.glb",
+      "triangles": 9800,
+      "drawCalls": 1,
+      "materials": 1
+    },
+    "shots": {
+      "s05_fixed": {
+        "file": "rough_10k__s05_fixed.png",
+        "drawCalls": 19,
+        "renderTriangles": 27864
+      },
+      "at_the_floor": {
+        "file": "rough_10k__at_the_floor.png",
+        "drawCalls": 10,
+        "renderTriangles": 19144
+      },
+      "passing_shoulder": {
+        "file": "rough_10k__passing_shoulder.png",
+        "drawCalls": 9,
+        "renderTriangles": 18730
+      }
+    }
+  }
+]
