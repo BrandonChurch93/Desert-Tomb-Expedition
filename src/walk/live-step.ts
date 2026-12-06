@@ -34,6 +34,7 @@ import {
 } from '../hands/tools';
 import { checkTransitionTools, type HandSlot } from './state-table';
 import { tryInteractGalleryLive } from './gallery-live-interactions';
+import { tryInteractBurialLive } from './burial-live-interactions';
 import type { WalkSimulation } from './simulation';
 
 /** The move and turn asked for in a tick. The keys, the mouse, the sticks and the head all fill this one shape. */
@@ -223,7 +224,8 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
     let bestDist = by ? HAND_REACH_M : 3.2;
     for (const id of ALL_TOOL_IDS) {
       const t = s.tools.inventory[id];
-      const lying = t.location === 'camp_crate' || t.location === 'ground' || t.location === 'pedestal' || t.location === 'sarcophagus';
+      // Do not grab the gold mask from the sarcophagus by distance alone; Area 8 burial rules gate mask lift.
+      const lying = t.location === 'camp_crate' || t.location === 'ground' || t.location === 'pedestal';
       // A hand also takes a thing back from where it rides: the belt, the satchel, an iron holder.
       const riding = Boolean(by) && (t.location === 'rides_at' || t.location === 'door_seal_holder');
       if (!lying && !riding) continue;
@@ -453,6 +455,10 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
   // 7. Area 7 Gallery of Kings: wall sconces (lit torch in hand) and giant scorpion (held pry bar).
   const galleryResult = tryInteractGalleryLive(sim, by);
   if (galleryResult) return galleryResult;
+
+  // 8. Area 8 Burial Chamber: oil troughs, sarcophagus lock, sliding lid, and gold mask lift (starts timed escape once).
+  const burialResult = tryInteractBurialLive(sim, n.eyeHeightM, by);
+  if (burialResult) return burialResult;
 
   return { action: 'none', detail: 'Nothing within reach' };
 }
