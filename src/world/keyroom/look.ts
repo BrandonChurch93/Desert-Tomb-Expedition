@@ -297,7 +297,9 @@ export const KEYROOM_LOOK = {
   // look round 12 (S07: two big bronze gears seen in the recess; ours' green L 16.4 against 32.2)
   // look round 17, the lead's note of 8:21 PM (larger and nearer, under a stronger far fire, the wheels drew gold: L 53
   // against S07's 32): 0.9 before
-  bronzeRecessShare: 0.6,
+  // look round 18 (the lead: the wheels overbright): 0.6 before, and its fade moved from inside the recess to just outside the recess's mouth (addBronzeShade).
+  // The nearer wheel's box, median L: 7 at 0.5, 24 at 0.6 (S07's wheels: 12); the wheels' light falls steeply under 0.6, so small steps only
+  bronzeRecessShare: 0.55,
   /**
    * The room's motes and hanging dust are drawn for a walker in or at the room: they fade between these two
    * distances from the eye (m), so none shows as a speck through the doorway from the bridge (the lead's note).
@@ -344,7 +346,7 @@ export const KEYROOM_LOOK = {
   recessShare: 0.55,
   /** Look round 17 (the lead: a darker right wall, bright only near its torch; L 46 against S07's 28): the right wall's stone darker away from its torch, as a share of its colour left, whole within `nearM` of the flame and at its least from `farM`. Colour, not light: a named approximation; it stays when the fires are out. */
   rightWallShare: { share: 0.37, nearM: 0.1, farM: 1.1 }, // (0.5, 0.5, 1.7 gave L 34.2; 0.32, 0.05, 0.9 left 31 % of the frame's lower right near-black) // second pass (L 34.2 against 28.3 at 0.5, 0.5, 1.7)
-  backWallShare: 0.8, // the lead's note of 8:21 PM (the far torch in its slot: its light stands in the lining's plane and no longer falls on the lining's face; L 38 against 48 at 0.3): 0.3 before // // look round 17 (L 65 beside the far torch against 48): 0.5 before // look round 16: 0.58 before // (0.72 tried: the wall right of the door stayed at L 71 to 74)
+  backWallShare: 0.47, // look round 18 (the lead: the back wall overbright; L 58 against S07's 48): 0.8 before // // the lead's note of 8:21 PM (the far torch in its slot: its light stands in the lining's plane and no longer falls on the lining's face; L 38 against 48 at 0.3): 0.3 before // // look round 17 (L 65 beside the far torch against 48): 0.5 before // look round 16: 0.58 before // (0.72 tried: the wall right of the door stayed at L 71 to 74)
   /**
    * Look round 5: the soot stain on the ledge under the gears (S07), made in the stone's shader so it has no edge:
    * its middle and half sizes on the ledge's top (m; the ledge is KEYROOM_FORMS.shelf, top at y -2.68), and the
@@ -1066,7 +1068,7 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
 		float krKb;
 		float krA = krBronzeLight(krFireA, krNw, krKa);
 		float krB = krBronzeLight(krFireB, krNw, krKb);
-		float krIn = mix(${KEYROOM_LOOK.bronzeRecessShare.toFixed(3)}, 1.0, smoothstep(${(KEYROOM_GEAR_RECESS.innerWallX - 0.14).toFixed(3)}, ${(KEYROOM_GEAR_RECESS.innerWallX + 0.02).toFixed(3)}, vKrBronzeW.x));
+		float krIn = mix(${KEYROOM_LOOK.bronzeRecessShare.toFixed(3)}, 1.0, smoothstep(${(KEYROOM_GEAR_RECESS.innerWallX + 0.05).toFixed(3)}, ${(KEYROOM_GEAR_RECESS.innerWallX + 0.2).toFixed(3)}, vKrBronzeW.x)); // look round 18: the share holds to the recess's mouth and fades just outside it (it faded from 0.14 m inside to 0.02 m outside, and the nearer wheel, 0.86 m across and turned, stood in the fade and drew gold); the slab's spikes begin 0.5 m further out
 		// only the two fires' own share is taken away (the walker's light and any other stay as they are)
 		vec3 krGone = krFireColor * (krA * (1.0 - krKa * krIn) + krB * (1.0 - krKb * krIn)) * BRDF_Lambert(material.diffuseColor);
 		float krAll = dot(reflectedLight.directDiffuse, vec3(0.3333));
@@ -1076,6 +1078,6 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_67';
+  material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_68';
   material.needsUpdate = true;
 }
