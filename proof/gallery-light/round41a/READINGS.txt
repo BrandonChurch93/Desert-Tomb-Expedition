@@ -1,0 +1,22 @@
+Round 41A readings (gallery play clock). Which pictures show what:
+- live-play_*  = the REAL APP in ordinary play (?mode=live&tier=rough&scene=blockout[&view=gallery.look], 640x360, software
+  rendering in a headless browser on this machine, keys sent as real key events). NOT the recorder. Unmarked page screenshots.
+- fixed-test_* = stills drawn by the repo's still tool (deterministic, tick fixed by the view).
+- recording_*  = frames drawn by the stepped recorder (deterministic capture).
+- failure_*    = kept failures of mine.   controls_* = hash lists of unchanged controls.
+Reference copies (ignored, byte for byte the tracked files): out/work/r41/ref/Look-Pick_R2-1B_2720x1530.png (sha256 fc67a056...),
+out/work/r41/ref/04-LOOK.md (sha256 5c907eba...). STATED: no byte-exact ignored copy lay in the workspace before this round (only
+scaled ones); these were made at 07:45 from the tracked files and compared by sha256.
+
+Heartbeat 1 (07:55 Boise). Fix 68274d3b on agent/gallery-clock-r41a-work (from main f83ab78e): engine.ts +14, blockout.ts +11;
+Engine.stepBlockoutLive keeps the walk's tick in seconds (only when whole ticks stepped), syncBlockoutVisuals hands it to
+BlockoutScene.syncFromMechanisms, which gives it to the gallery unit alone. Null from every reset; unused while the clock is
+stepped or a session presents. No scene step in play. (The two live runs below were drawn from that tree less one doc comment.)
+- LOOK eye, ordinary play (live-play_look-eye_*): 25 samples, gallery time == walk tick / 60 at 25 of 25; tick 133 -> 286.
+  10 of 11 time-uniform programs move (all the gallery's: uTimeS); the 11th (uTime, another room's) stays at one upload, 0.
+  In the 40A trial all 11 moved. Frames withheld 6 s: tick 241 and gallery time 4.017 hold; 245 at release (4-tick cap).
+  Pixels differing by more than 8 levels between idle shots 4 s apart: 5,932 (40A trial 6,048; main: none above 10 levels).
+- Camp, the walker's own eye (live-play_camp-own-eye_*): idle shots 0 s / 4 s / 8 s differ by 0 pixels (main 0; 40A trial 252-277).
+  Withheld and resumed shots 0 pixels. Speed here 10.9 ticks/s, but the LOOK run shared the machine: NOT comparable with the
+  17.5 measured alone on main; a run alone is still owed.
+- Scene-side regression src/world/gallery/play-clock.test.ts: 3 tests ran green.
