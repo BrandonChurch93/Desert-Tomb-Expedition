@@ -1,0 +1,69 @@
+{
+  "prefix": "r14_ctrl_rough",
+  "tier": "rough",
+  "views": {
+    "hall_control": {
+      "file": "r14_ctrl_rough_hall_control.png",
+      "bytes": 647217,
+      "sha256": "4f9ca94a6a526626cda0c90f046b227cfbc4a096ed3bedcd80e38484ea67c3d8",
+      "view": "pillars.s04"
+    },
+    "s05": {
+      "file": "r14_ctrl_rough_s05.png",
+      "bytes": 826359,
+      "sha256": "01c8f52a43e1b7d81ecd4653437d3db2ede8517ea2194fa9b44e65d03ab5a656",
+      "view": "treasury.s05"
+    },
+    "entry_turn": {
+      "file": "r14_ctrl_rough_entry_turn.png",
+      "bytes": 1021381,
+      "sha256": "d1417980bdf3af519244e6351c9d072df95e5f9a63ea0f2ebaed2cb4c2f875c0",
+      "tick": 9246,
+      "x": 5.386,
+      "z": -39.758,
+      "yaw": -1.483
+    },
+    "pass_eye_height": {
+      "file": "r14_ctrl_rough_pass_eye_height.png",
+      "bytes": 981441,
+      "sha256": "bd4d5a605adfa6fec015dc68d1f83b5c080d79c82f01d7cb7d074526983d2bd2",
+      "tick": 9296,
+      "x": 6.466,
+      "z": -39.852,
+      "yaw": -1.483
+    },
+    "pass_mid": {
+      "file": "r14_ctrl_rough_pass_mid.png",
+      "bytes": 924968,
+      "sha256": "393dd34c18c31b0342132580f8542720cbb4838fee9c0e9e37a43b48a33cc94d",
+      "tick": 9352,
+      "x": 7.674,
+      "z": -39.958,
+      "yaw": -1.483
+    },
+    "near_jars": {
+      "file": "r14_ctrl_rough_near_jars.png",
+      "bytes": 917604,
+      "sha256": "7ea1625d2c20ca94527ee377a91558bd0585305b52a3a4e3f4a9abc3177f0ef2",
+      "tick": 9356,
+      "walkerX": 7.761,
+      "walkerZ": -39.966
+    },
+    "chest_revealed": {
+      "file": "r14_ctrl_rough_chest_revealed.png",
+      "bytes": 884554,
+      "sha256": "77d5dbbbddd8fba5f383fed7e68d654d48a813c13b2dac40d2196052a3626667",
+      "tick": 9464,
+      "opened": true,
+      "jewelTaken": false
+    },
+    "chest_empty": {
+      "file": "r14_ctrl_rough_chest_empty.png",
+      "bytes": 876879,
+      "sha256": "7730fe65efbec40524aa35cde4b266af5b59a4620234c94b19b02f024162db25",
+      "tick": 9764,
+      "opened": true,
+      "jewelTaken": true
+    }
+  }
+}
