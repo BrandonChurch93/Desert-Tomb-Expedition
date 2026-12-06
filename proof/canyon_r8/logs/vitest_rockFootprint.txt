@@ -1,0 +1,41 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > an outline answers as a box answers: with the whole box for its outline, rock 6 gives the installed sweeps and the installed pushes
+[rock-footprint] whole-box outline against the installed box: sweeps apart at most 5.3e-15 m, pushes 3.4e-14 m (81 places exactly a radius away, told apart as touched or not, moved by neither; 22520 places compared, 181 toss-ups inside the rock left out)
+
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > nearest stop walking in on the left: 0.40 m off the middle on the installed box, 0.85 m with the outline; what stopped between them passes
+[rock-footprint] nearest left stop walking in: installed start -0.4 at (-0.400, 11.800) air 0.186 m; outlined start -0.85 at (-0.850, 11.920) air 0.061 m
+
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > controls: the right side and the middle walking in are the installed sweeps
+[rock-footprint] controls walking in (right, middle, far left): apart at most 0.0e+0 m; right stop start 0.65 at (0.650, 11.200) air 0.044 m
+
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > outward approach: every sweep from the court toward the camp is the installed sweep
+[rock-footprint] walking out: 104 of 211 starts pass, apart from installed at most 5.3e-15 m; nearest stops left start -0.4 at (-0.400, 10.600) air 0.111 m, right start 0.65 at (0.650, 10.400) air 0.078 m
+
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > how deep the body already comes into drawn rock is not made deeper, on the sweeps or at any place it can stand
+[rock-footprint] deepest in drawn rock on the sweeps: installed -0.0462 m at (-0.200, 11.058), outlined -0.0462 m at (-0.200, 11.058)
+[rock-footprint] deepest at any standing place: installed -0.0462 m at (-0.2, 11.06), 171 places under zero; outlined -0.0462 m at (-0.2, 11.06), 171 places under zero
+[rock-footprint] places opened 934, least air there 0.0055 m, farthest from the old corner 0.330 m; closed 0
+
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > no way through the rock or out of the route: reach from the middle grows by the opened places alone; pressed from every free side the body stays out of the outline
+[rock-footprint] places reached from the middle: installed 42577, outlined 43511; gained and newly open 934; gained but open before 0; lost 0; pressed from 17 free sides of 32
+
+stdout | src/world/camp/rockFootprint.test.ts > canyon mouth, rock 6 as one collider with a convex outline > agrees with the three boxes of round 7: the same starts pass and stop, ending at the same places
+[rock-footprint] digest, installed: 416 of 844 pass, 80590 places, sum 1057919.670868
+[rock-footprint] digest, outlined: 506 of 844 pass, 87539 places, sum 1100959.857564
+[rock-footprint] outline against round 7's three boxes, all 844 sweeps: same passes and stops; ends apart at most 5.6e-17 m; lengths apart at most 1 ticks
+
+ ✓ src/world/camp/rockFootprint.test.ts (10 tests) 8885ms
+   ✓ canyon mouth, rock 6 as one collider with a convex outline > an outline answers as a box answers: with the whole box for its outline, rock 6 gives the installed sweeps and the installed pushes  1003ms
+   ✓ canyon mouth, rock 6 as one collider with a convex outline > controls: the right side and the middle walking in are the installed sweeps  519ms
+   ✓ canyon mouth, rock 6 as one collider with a convex outline > outward approach: every sweep from the court toward the camp is the installed sweep  718ms
+   ✓ canyon mouth, rock 6 as one collider with a convex outline > how deep the body already comes into drawn rock is not made deeper, on the sweeps or at any place it can stand  2583ms
+   ✓ canyon mouth, rock 6 as one collider with a convex outline > no way through the rock or out of the route: reach from the middle grows by the opened places alone; pressed from every free side the body stays out of the outline  1424ms
+   ✓ canyon mouth, rock 6 as one collider with a convex outline > agrees with the three boxes of round 7: the same starts pass and stop, ending at the same places  2363ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  20:45:26
+   Duration  9.65s (transform 328ms, setup 0ms, collect 495ms, tests 8.89s, environment 0ms, prepare 57ms)
+

@@ -1,0 +1,6 @@
+WIRED digest, installed: 416 of 844 pass, 80590 places, sum 1057919.670868
+WIRED digest, outlined: 506 of 844 pass, 87539 places, sum 1100959.857564
+WIRED scene colliders 264 layout solids 264 outlined in the scene: 2:21:Loose rock 6 at the canyon mouth [[-1.4,10.799999999999999],[-0.4,10.799999999999999],[-0.4,11.26],[-0.74,11.6],[-1.4,11.6]]
+WIRED digest, the scene: 506 of 844 pass, 87539 places, sum 1100959.857564
+WIRED helper col_2:21:Loose rock 6 at the canyon mouth vertices 10 at -0.9,-0.9,11.2
+      Tests  1 passed (1)
