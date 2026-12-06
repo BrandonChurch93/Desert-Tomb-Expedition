@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """seat43.py (King 1, round 43): a TRIAL of one bounded shape change, on a scratch copy only. Nothing is installed, drawn or baked.
 
-  python3 seat43.py <installed model.glb> <hands.json> <rodgrip43.json> <scratch copy out.glb> <out.json> [fade mm, default 70] [turn | shift, default turn]
+  python3 seat43.py <installed model.glb> <hands.json> <rodgrip43.json> <scratch copy out.glb> <out.json> [fade mm, default 70] [turn | shift, default turn] [part of the found move taken, default 1]
   (shift: the fist is shifted only, not turned; it then touches the rod at one place instead of along its length)
 
 The change: each fist, and nothing else, is turned and shifted as one stiff piece until its rod-facing skin meets its rod. The move fades to
@@ -23,7 +23,7 @@ from scipy.sparse.csgraph import dijkstra
 from scipy.spatial.transform import Rotation
 
 glb, hands_path, grip_path, out_glb, out_json = sys.argv[1:6]
-FADE = float(sys.argv[6]) / 1000 if len(sys.argv) > 6 else 0.070; TURN = (sys.argv[7] if len(sys.argv) > 7 else 'turn') == 'turn'; STATIONS = (0.015, 0.095); MAX_SINK = 0.001
+FADE = float(sys.argv[6]) / 1000 if len(sys.argv) > 6 else 0.070; TURN = (sys.argv[7] if len(sys.argv) > 7 else 'turn') == 'turn'; STATIONS = (0.015, 0.095); MAX_SINK = 0.001; PART = float(sys.argv[8]) if len(sys.argv) > 8 else 1.0
 raw = bytearray(open(glb, 'rb').read()); nj = struct.unpack('<I', raw[12:16])[0]; J = json.loads(raw[20:20 + nj]); BIN = 20 + nj + 8
 sha, nbytes, prims = load(glb); P = prims[0]['P']; N = prims[0]['N']; I = prims[0]['I']
 first, wid = weld(P); L = components(wid[I], len(first))[wid]; comp = L[I[:, 0]]; labs, cnt = np.unique(L, return_counts=True); BODY = labs[cnt.argmax()]
@@ -77,6 +77,7 @@ for hn, s in H['sets'].items():
         X, Rm, m = apply(R, tr); deep, d, cp, inside = sink(X)
         if deep <= MAX_SINK: break
         step = max(0.0005, deep - MAX_SINK * 0.5); tr = tr + back * step; backed += step
+    if PART < 1: R = Rotation.from_rotvec(Rotation.from_matrix(R).as_rotvec() * PART).as_matrix(); tr = tr * PART                 # only a part of the found move is taken
     X, Rm, m = apply(R, tr); deep, d, cp, inside = sink(X, exact=True); print(hn, 'backed off mm %.1f' % (backed * 1000), 'deepest mm %.2f' % (deep * 1000), file=sys.stderr, flush=True)
     Pn[m] = X[m]; Nn[m] = Rm.apply(N[m]); moved = np.linalg.norm(X - P, axis=1) > 0; moved_all |= moved; rotv[hn] = (Rotation.from_matrix(R).as_rotvec(), m.copy(), w.copy())
     disp = np.linalg.norm(X - P, axis=1)[inset] * 1000
@@ -146,5 +147,5 @@ for en, eye in G['scene']['eyes'].items():
 res = dict(what='King 1, round 43: TRIAL of a bounded seating of each fist against its rod, on a scratch copy. Nothing installed, drawn or baked. Measured by code only; how it looks is not known.',
            source=dict(sha256=sha, bytes=nbytes), scratchCopy=dict(sha256=hashlib.sha256(bytes(raw)).hexdigest(), bytes=len(raw), bytesThatDiffer=int(len(diff)), firstDifferingByte=int(diff.min()), lastDifferingByte=int(diff.max()),
                                                                     jsonPartIdentical=bool(orig[:BIN] == bytes(raw[:BIN])), positionBoundsRestated=bool(bounds_changed), positionBoundsBefore=old_bounds, positionBoundsAfter=dict(min=acc['min'], max=acc['max']), binaryPartBytesThatDiffer=int((np.frombuffer(orig[BIN:], np.uint8) != np.frombuffer(bytes(raw[len(raw) - (len(orig) - BIN):]), np.uint8)).sum()), verticesMovedInPrimitive0=int(moved_all.sum()), verticesInPrimitive0=int(len(P))),
-           settings=dict(fadeFromWristRingMm=FADE * 1000, turned=TURN, stationsAlongRodMm=[s * 1000 for s in STATIONS], deepestAllowedRodInSkinMm=MAX_SINK * 1000), fists=report, crossingsOfSkinEdgesWithOtherSurfaces=cross, outlineFromEachEyeInTheStill=outline)
+           settings=dict(fadeFromWristRingMm=FADE * 1000, turned=TURN, stationsAlongRodMm=[s * 1000 for s in STATIONS], deepestAllowedRodInSkinMm=MAX_SINK * 1000, **({'partOfTheFoundMoveTaken': PART} if PART < 1 else {})), fists=report, crossingsOfSkinEdgesWithOtherSurfaces=cross, outlineFromEachEyeInTheStill=outline)
 json.dump(res, open(out_json, 'w'), indent=1); print(json.dumps(res, indent=1))
