@@ -180,6 +180,7 @@ FACE23_UNFOLD = 8
 ROUND23, BALL23_WIDER, BALL23_OUT = 0.030, 1.10, 0.003   # metres the face's front falls back toward the temples and the jaw's sides (an oval in plan, not a block); the balls across, and metres outward
 FACE23_TOP = (0.120, 0.146)
 EYE23_ANALYTIC = not os.environ.get('K1_NOEYE23')
+HAND24_CLOSE = None if os.environ.get('K1_NOHAND24') else (1.02, 0.10, 2.6)   # round 24: the fingers' width of their spacing; the end joints fuller by this share; how flat their sides lie
 NECK24_LOW = ((-0.290, 1.0), (-0.272, 0.88), (-0.256, 0.71), (-0.240, 0.70), (-0.226, 0.91), (-0.212, 1.0))   # round 24: the low neck's width, of what it was, by height
 NOSE24_DIMPLE = (0.0055, 0.0055, 0.0070)                  # each nostril as a soft dimple: metres deep, its half height and half width
 NOSE24_SPREAD = 0 if os.environ.get('K1_NOSPREAD24') else 4   # round 24: the skin under the nose laid out evenly (rounds), in place of one pole at each nostril
@@ -672,7 +673,7 @@ log['fans']['new_discs'] = {'count': len(new_discs), 'across_m': float(2 * new_d
 # round 11: the fists are built anew. The delivered hands' fingers lay nearly straight round the handles, as stacked rolls, and no filling closed them.
 # Each fist is a closed hand by code: the back of the hand from the wrist to the knuckles, four fingers curled round the wand side by side, the thumb laid
 # over the first finger. The old hand's triangles beyond the wrist go; the new hand stands over the wrist's end.
-def _tube(cen, rad, helper, ns=10, caps=True, square=2.0):
+def _tube(cen, rad, helper, ns=10, caps=True, square=2.0, wide=None):
     """A round tube along a line of middles with rounded ends: points, triangles and the middle each point belongs to."""
     cen, rad = np.asarray(cen, float), np.asarray(rad, float)
     tg = np.gradient(cen, axis=0)
@@ -681,16 +682,18 @@ def _tube(cen, rad, helper, ns=10, caps=True, square=2.0):
     c2 = [cen[0] - tg[0] * rad[0] * q_ for q_ in q[::-1]] + list(cen) + [cen[-1] + tg[-1] * rad[-1] * q_ for q_ in q]
     r2 = [rad[0] * np.sqrt(1 - q_ * q_) for q_ in q[::-1]] + list(rad) + [rad[-1] * np.sqrt(1 - q_ * q_) for q_ in q]
     t2 = [tg[0]] * 3 + list(tg) + [tg[-1]] * 3
+    w2 = [1.0] * len(c2) if wide is None else [wide[0]] * 3 + list(wide) + [wide[-1]] * 3       # round 24: each ring's width along the helper's line, of its radius
     if not caps:
         c2, r2, t2 = list(cen), list(rad), list(tg)
+        w2 = [1.0] * len(c2) if wide is None else list(wide)
     X, M = [], []
-    for c_, r_, t_ in zip(c2, r2, t2):
+    for c_, r_, t_, w_ in zip(c2, r2, t2, w2):
         b1 = helper - (helper @ t_) * t_
         b1 /= np.linalg.norm(b1)
         b2 = np.cross(t_, b1)
         an = np.arange(ns) / ns * 2 * np.pi
         ca_, sa_ = np.sign(np.cos(an)) * np.abs(np.cos(an)) ** (2.0 / square), np.sign(np.sin(an)) * np.abs(np.sin(an)) ** (2.0 / square)   # square 2: round; above: flat sides with rounded edges
-        X.append(c_ + r_ * (ca_[:, None] * b1 + sa_[:, None] * b2))
+        X.append(c_ + r_ * (w_ * ca_[:, None] * b1 + sa_[:, None] * b2))
         M.append(np.tile(c_, (ns, 1)))
     X, M = np.concatenate(X), np.concatenate(M)
     idx = np.arange(len(X)).reshape(-1, ns)
@@ -779,7 +782,11 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
         f_ = tt / cl[-1]
         kn_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])[[2, 4, 6]] / cl[-1]      # the knuckle and the two joints, as shares of the finger's length
         rad = rf * (1.00 - 0.30 * ss(0.12, 1.0, f_) + KNUCKLE18[0] * np.exp(-((f_ - kn_[0]) / 0.05) ** 2) + KNUCKLE18[1] * np.exp(-((f_ - kn_[1]) / 0.04) ** 2) + KNUCKLE18[2] * np.exp(-((f_ - kn_[2]) / 0.04) ** 2))   # round 16 (T-D: knuckles and tapering fingers; his: four bars): a higher knuckle, the finger slimmer toward its tip, rounder in section   # round 13 (T-D: clear knuckles and planes): a swell at each joint, flat between
-        parts.append(_tube(cen, rad, a, ns=14, square=2.05))
+        _wide24 = None
+        if HAND24_CLOSE:                                             # round 24 (the lead: each hand closed visibly round its rod): the fingers stood apart as four rings on the rod, the rod showing between them;
+            _wide24 = np.maximum(1.0, HAND24_CLOSE[0] * 0.5 * FINGER_PITCH / rad)   # each finger is now as wide as its place in the row the whole way round, so they lie against one another and shut the rod in
+            rad = rad * (1 + HAND24_CLOSE[1] * ss(0.55, 0.95, f_))   # and the end joints are fuller where they come back under the rod to the palm
+        parts.append(_tube(cen, rad, a, ns=14, square=2.05 if not HAND24_CLOSE else HAND24_CLOSE[2], wide=_wide24))
     # the palm inside the closed fingers (the wand passes through it): no light shows through the fist
     parts.append(_block(F + e2 * 0.012 - n * 0.004, [e2, a, n], [0.046, 2.0 * FINGER_PITCH + 0.004, 0.046], 0.45, 0.45))
     # the thumb: over the first finger, before the wand, pointing away from the wrist
