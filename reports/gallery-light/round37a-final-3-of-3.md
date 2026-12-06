@@ -1,4 +1,4 @@
-Gallery light, round 37A, final (03:19 Boise), in work. Rows stay stand-in.
+Gallery light, round 37A, final (03:20 Boise), in work. Rows stay stand-in.
 
 Heads as in 1/3: A 9ca93ea5, B c5c66c92, main 6081cefe, camera da291807, proofs 4cf57d10.
 
@@ -6,7 +6,7 @@ Kept, STATED from the diffs: the carved opening's lips and gap (A only stops dra
 
 Escape controls, rough 640x360, MEASURED against main (main twice: 0 px in all six):
 - S13a: A 0 px, B 0 px.
-- S12: A 1 px; B 2,376 px (1,117 with a step of 8 or more), all in the top third: the vault's stars dimmer.
+- S12: A 1 px; B 2,376 px (1,117 with a step of 8 or more), these all in the top third: the vault's stars dimmer.
 - four escape-walk frames through the hall, px with a step of 8 or more: A 1,840 to 7,836 (fall, dust, heap); B 715 to 4,117, all in the top third.
 So neither holds the escape baseline to the pixel where its object is in view. Neither is switched by the escape's state; that would be a fake. Your call.
 
