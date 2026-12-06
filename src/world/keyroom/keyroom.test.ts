@@ -15,7 +15,7 @@ import {
   KEYROOM_UNIT,
   type KeyroomTier,
 } from './index';
-import { addBronzeShade, addSlabShade, KEYROOM_LOOK } from './look';
+import { addBronzeShade, addReturnPostShade, addSlabShade, createPostShade, KEYROOM_LOOK, returnPostShare } from './look';
 import { KEY_ROOM_SLABS, keyRoomSlabCentreY } from '../../scenes/colliders';
 
 interface LayoutAreaJson {
@@ -363,6 +363,60 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
       expect(slab.min.z - face).toBeGreaterThanOrEqual(0.1);
       expect(slab.min.z - flame.max.z).toBeGreaterThanOrEqual(0.3);
     }
+    unit.dispose();
+  });
+});
+
+describe('key room look round 25 (a trial): the far wall\'s shadow on the return posts', () => {
+  const far: [number, number, number] = [-1.45, -1.93, -69.4];
+  const right: [number, number, number] = [0.8, -1.68, -67.4];
+
+  it('keeps a flame\'s light only where the line to the stone passes through the far door\'s opening', () => {
+    // the right wall torch reaches neither post: the wall stands in every line
+    expect(returnPostShare(right, [-1.6, -2.4, -70.6])).toBe(0);
+    expect(returnPostShare(right, [1.6, -2.4, -70.6])).toBe(0);
+    // the far wall torch: nothing on the post on its own side, the low front corner of the other through the opening
+    expect(returnPostShare(far, [-1.6, -2.4, -70.6])).toBe(0);
+    expect(returnPostShare(far, [1.46, -2.6, -70.89])).toBe(1);
+    // above the line under the door's head the wall stands in the way; so does the wall beside the opening
+    expect(returnPostShare(far, [1.46, -1.0, -70.89])).toBe(0);
+    expect(returnPostShare(far, [1.86, -2.6, -70.3])).toBe(0);
+    // the slab hanging lower shuts the opening; a stone on the room's side of the wall is never touched
+    expect(returnPostShare(far, [1.46, -2.6, -70.89], -3.5)).toBe(0);
+    expect(returnPostShare(far, [0.4, -2.6, -69.8])).toBe(1);
+  });
+
+  it('is laid once on a lit standard material, adds one line to the renderer\'s point light loop, and leaves others alone', () => {
+    const u = createPostShade();
+    const stone = new THREE.MeshStandardMaterial();
+    expect(addReturnPostShade(stone, u)).toBe(KEYROOM_LOOK.returnPosts.on);
+    expect(addReturnPostShade(stone, u)).toBe(false);
+    expect(addReturnPostShade(new THREE.MeshBasicMaterial(), u)).toBe(false);
+    if (!KEYROOM_LOOK.returnPosts.on) return;
+    const shader = {
+      uniforms: {} as Record<string, unknown>,
+      vertexShader: '#include <common>',
+      fragmentShader: '#include <common>\nvoid main() {\n#include <lights_fragment_begin>\n}',
+    };
+    stone.onBeforeCompile(shader as never, null as never);
+    expect(shader.uniforms.krPostA).toBe(u.krPostA);
+    expect(shader.fragmentShader.split('krPostWall( pointLight.position, geometryPosition )').length).toBe(2);
+    expect(shader.fragmentShader).toContain('RE_Direct( directLight');
+    expect(stone.customProgramCacheKey()).toContain('keyroom_post_shade_1');
+  });
+
+  it('changes nothing of the room: no light, mesh or material of the unit differs with the posts absent', () => {
+    const unit = buildKeyroomUnit({ tier: 'preview' });
+    const lights: number[] = [];
+    unit.update(1.25);
+    unit.group.traverse((o) => { if ((o as THREE.PointLight).isPointLight) lights.push((o as THREE.PointLight).intensity); });
+    expect(lights.length).toBe(2);
+    for (const v of lights) expect(v).toBeGreaterThan(40);
+    unit.group.traverse((o) => {
+      const of = (o as THREE.Mesh).material;
+      if (!of) return;
+      for (const one of Array.isArray(of) ? of : [of]) expect(one.userData.krPostShade).toBeUndefined();
+    });
     unit.dispose();
   });
 });

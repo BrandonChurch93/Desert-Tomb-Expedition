@@ -476,6 +476,27 @@ export const KEYROOM_LOOK = {
     deepShare: 0.40,
     farTorchShare: 0.3,
   },
+  /**
+   * Look round 25 (a trial; the lead: one material treatment limited to the stone round 24 named, the room's lights
+   * kept). The posts of the doorway at the gallery's end (`escape_hero_doorway_frame`, the escape unit's) stand on
+   * the gallery side of the key room's far wall. The scene draws no shadow maps, so the room's two wall torches
+   * light them through that solid wall (MEASURED round 24 at the return: the far wall torch alone L 79.2 on the
+   * post at +x). On that stone only, the two torches' light is kept where the straight line from the flame to the
+   * stone passes through the far door's opening (under the hanging slab), and taken away where the wall or the
+   * slab stands in the line. Camera-independent: it reads the flame, the stone and the wall, never the eye.
+   * No light is changed; no colour, map or file of the posts is changed; every other light on them is untouched.
+   */
+  returnPosts: {
+    on: true,
+    node: 'escape_hero_doorway_frame',
+    /** The far wall's two faces (geometry.ts, `keyroom_far_wall_gallery_face`: z -70.2 to -70.02). */
+    roomZ: -70.02,
+    galleryZ: -70.2,
+    /** Half the width of the soft edge of the wall's shadow (m): a flame is not a point. */
+    softM: 0.06,
+    /** A light within this distance of one of the two flames is that flame's light (m; the flames sway 0.012). */
+    matchM: 0.25,
+  },
 } as const;
 
 function hash3(ix: number, iy: number, iz: number, seed: number): number {
@@ -1302,4 +1323,101 @@ float krWallBounce(vec4 fireA, vec4 fireB, vec3 nW) {
   };
   material.customProgramCacheKey = (): string => 'keyroom_bronze_shade_68';
   material.needsUpdate = true;
+}
+
+/** What the return posts' wall shadow reads each frame (look round 25, a trial). */
+export interface KeyroomPostShade {
+  /** The two flames' places (world) and, in w, 1 while that fire's light is drawn. */
+  readonly krPostA: { value: THREE.Vector4 };
+  readonly krPostB: { value: THREE.Vector4 };
+  /** x: the top of the far door's opening as it stands (the hanging slab's underside, world y); y: 1 on, 0 off. */
+  readonly krPostGap: { value: THREE.Vector2 };
+}
+
+export function createPostShade(): KeyroomPostShade {
+  return {
+    krPostA: { value: new THREE.Vector4(0, 0, 0, 0) },
+    krPostB: { value: new THREE.Vector4(0, 0, 0, 0) },
+    krPostGap: { value: new THREE.Vector2(KEYROOM_BOUNDS.floorLevel + KEYROOM_DOORS.exit.height, 1) },
+  };
+}
+
+/**
+ * Look round 25: the share (0 to 1) of a flame's light that reaches a point beyond the far wall, the same sum the
+ * material does: 1 where the line from the flame crosses both faces of the wall inside the door's opening.
+ */
+export function returnPostShare(flame: readonly [number, number, number], stone: readonly [number, number, number], gapTopY: number = KEYROOM_BOUNDS.floorLevel + KEYROOM_DOORS.exit.height): number {
+  const c = KEYROOM_LOOK.returnPosts;
+  if (stone[2] > c.galleryZ || flame[2] < c.roomZ) return 1;
+  const smooth = (a: number, b: number, v: number): number => {
+    const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  let share = 1;
+  for (const z of [c.roomZ, c.galleryZ]) {
+    const t = (z - flame[2]) / (stone[2] - flame[2]);
+    const x = flame[0] + (stone[0] - flame[0]) * t;
+    const y = flame[1] + (stone[1] - flame[1]) * t;
+    const inX = 1 - smooth(KEYROOM_DOORS.exit.width / 2 - c.softM, KEYROOM_DOORS.exit.width / 2 + c.softM, Math.abs(x - KEYROOM_DOORS.exit.x));
+    const inY = 1 - smooth(gapTopY - c.softM, gapTopY + c.softM, y);
+    share = Math.min(share, inX * inY);
+  }
+  return share;
+}
+
+const POST_SHADE_GLSL = (): string => {
+  const c = KEYROOM_LOOK.returnPosts;
+  const hw = KEYROOM_DOORS.exit.width / 2;
+  return `
+uniform vec4 krPostA;
+uniform vec4 krPostB;
+uniform vec2 krPostGap;
+float krPostHole(vec3 a, vec3 p, float z) {
+  float t = (z - a.z) / (p.z - a.z);
+  vec3 c = a + (p - a) * t;
+  float inX = 1.0 - smoothstep(${(hw - c.softM).toFixed(3)}, ${(hw + c.softM).toFixed(3)}, abs(c.x - ${KEYROOM_DOORS.exit.x.toFixed(3)}));
+  float inY = 1.0 - smoothstep(krPostGap.x - ${c.softM.toFixed(3)}, krPostGap.x + ${c.softM.toFixed(3)}, c.y);
+  return inX * inY;
+}
+// the share of a point light kept on this stone: all of it, but for the key room's two flames behind the far wall
+float krPostWall(vec3 lightView, vec3 stoneView) {
+  vec3 a = (lightView - viewMatrix[3].xyz) * mat3(viewMatrix);
+  vec3 p = (stoneView - viewMatrix[3].xyz) * mat3(viewMatrix);
+  float mine = max(krPostA.w * (1.0 - step(${c.matchM.toFixed(3)}, distance(a, krPostA.xyz))), krPostB.w * (1.0 - step(${c.matchM.toFixed(3)}, distance(a, krPostB.xyz))));
+  if (mine * krPostGap.y < 0.5 || p.z > ${c.galleryZ.toFixed(3)} || a.z < ${c.roomZ.toFixed(3)}) return 1.0;
+  return min(krPostHole(a, p, ${c.roomZ.toFixed(3)}), krPostHole(a, p, ${c.galleryZ.toFixed(3)}));
+}
+`;
+};
+
+const POST_SHADE_AT = 'getPointLightInfo( pointLight, geometryPosition, directLight );';
+
+/**
+ * Look round 25 (a trial): lays the far wall's shadow on one material of the return posts. The point lights' loop
+ * is the renderer's own, with one line added after the light is read. Returns false, and changes nothing, when the
+ * material is not a lit standard one or the renderer's loop does not read as expected.
+ */
+export function addReturnPostShade(material: THREE.Material, u: KeyroomPostShade): boolean {
+  if (!KEYROOM_LOOK.returnPosts.on || !(material as THREE.MeshStandardMaterial).isMeshStandardMaterial) return false;
+  if (material.userData.krPostShade !== undefined && material.userData.krPostShade === material.onBeforeCompile) return false;
+  const chunk = THREE.ShaderChunk.lights_fragment_begin;
+  if (chunk.indexOf(POST_SHADE_AT) < 0) return false;
+  const before = material.onBeforeCompile;
+  const beforeKey = material.customProgramCacheKey;
+  const laid = (shader: Parameters<THREE.Material['onBeforeCompile']>[0], renderer: Parameters<THREE.Material['onBeforeCompile']>[1]): void => {
+    before.call(material, shader, renderer);
+    const mark = '#include <lights_fragment_begin>';
+    if (shader.fragmentShader.indexOf(mark) < 0 || shader.fragmentShader.indexOf('krPostWall') >= 0) return;
+    shader.uniforms.krPostA = u.krPostA;
+    shader.uniforms.krPostB = u.krPostB;
+    shader.uniforms.krPostGap = u.krPostGap;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${POST_SHADE_GLSL()}`)
+      .replace(mark, chunk.replace(POST_SHADE_AT, `${POST_SHADE_AT}\n\t\tdirectLight.color *= krPostWall( pointLight.position, geometryPosition );`));
+  };
+  material.onBeforeCompile = laid;
+  material.userData.krPostShade = laid;
+  material.customProgramCacheKey = (): string => `${beforeKey.call(material)}|keyroom_post_shade_1`;
+  material.needsUpdate = true;
+  return true;
 }

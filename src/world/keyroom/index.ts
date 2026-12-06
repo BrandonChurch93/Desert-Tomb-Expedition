@@ -25,9 +25,11 @@ import { createKeyroomTextureAtlas } from './textures';
 import { applyKeyroomBlender, loadBridgeKeyroom, BK_KEYROOM_NODES, type BkApplied } from '../bridge_keyroom/loader';
 import {
   addFarJambShade,
+  addReturnPostShade,
   addSlabShade,
   applyPatinaLookUnder,
   createSlabShade,
+  createPostShade,
   createFarDoorReliefTexture,
   addBronzeShade,
   KEYROOM_LOOK,
@@ -173,6 +175,42 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     if (a) slabShade.krFireA.value.set(a.position.x, a.position.y, a.position.z, a.visible ? a.intensity : 0);
     if (b) slabShade.krFireB.value.set(b.position.x, b.position.y, b.position.z, b.visible ? b.intensity : 0);
     if (a) slabShade.krFireColor.value.copy(a.color);
+    syncPostShade();
+  };
+  // Look round 25 (a trial): the far wall's shadow on the posts of the doorway at the gallery's end, in the two wall
+  // torches' light. The posts are the escape unit's; nothing of theirs is changed but that their own material takes
+  // these two lights only through the far door's opening. They are looked for from the top of the scene now and then
+  // (the escape's model arrives after the room is built), and each of their materials is laid on once.
+  const postShade = createPostShade();
+  const postPlace = new THREE.Vector3();
+  let postWait = 0;
+  const syncPostShade = (): void => {
+    if (!KEYROOM_LOOK.returnPosts.on) return;
+    const a = lights[0];
+    const b = lights[1];
+    if (a) {
+      a.getWorldPosition(postPlace);
+      postShade.krPostA.value.set(postPlace.x, postPlace.y, postPlace.z, a.visible ? 1 : 0);
+    }
+    if (b) {
+      b.getWorldPosition(postPlace);
+      postShade.krPostB.value.set(postPlace.x, postPlace.y, postPlace.z, b.visible ? 1 : 0);
+    }
+    // the opening's top as it stands: the head of the doorway, or the hanging slab's underside when that is lower
+    postShade.krPostGap.value.x = Math.min(
+      KEYROOM_BOUNDS.floorLevel + KEYROOM_DOORS.exit.height,
+      built.exitDoorMesh.position.y - KEYROOM_DOORS.exit.height / 2,
+    );
+    if (postWait-- > 0) return;
+    postWait = 30;
+    let top: THREE.Object3D = group;
+    while (top.parent) top = top.parent;
+    if (top === group) return;
+    top.getObjectByName(KEYROOM_LOOK.returnPosts.node)?.traverse((o) => {
+      const of = (o as THREE.Mesh).material;
+      if (!(o as THREE.Mesh).isMesh || !of) return;
+      for (const one of Array.isArray(of) ? of : [of]) addReturnPostShade(one, postShade);
+    });
   };
   let lastTime = 0;
   const tmpMatrix = new THREE.Matrix4();
