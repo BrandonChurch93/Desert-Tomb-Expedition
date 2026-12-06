@@ -1,0 +1,48 @@
+
+ RUN  v3.2.4 /tmp/plinth-key-wt
+
+stdout | src/core/desktop-hands-wiring.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ❯ src/core/desktop-hands-wiring.test.ts (1 test | 1 failed) 10ms
+   × desktop live carried hands wiring (R20) > mounts already-loaded hands and held tools on pickup, unmounts on drop, and remounts on repick without changing tool state or gallery time 9ms
+     → expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/core/desktop-hands-wiring.test.ts > desktop live carried hands wiring (R20) > mounts already-loaded hands and held tools on pickup, unmounts on drop, and remounts on repick without changing tool state or gallery time
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ src/core/desktop-hands-wiring.test.ts:112:36
+    110|     engine.syncBlockoutVisuals();
+    111| 
+    112|     expect(handsPair.root.visible).toBe(true);
+       |                                    ^
+    113|     expect(handsPair.left.root.visible).toBe(true);
+    114|     expect(handsPair.right.root.visible).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  15:35:19
+   Duration  3.51s (transform 1.32s, setup 0ms, collect 3.24s, tests 10ms, environment 0ms, prepare 69ms)
+

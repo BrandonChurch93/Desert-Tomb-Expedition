@@ -1,0 +1,102 @@
+{
+  "round": "R20",
+  "baseMainSha": "f83ab78e88798d1fe2c2da91823df4094b1f1d82",
+  "codeBranch": "agent/hands-r20-desktop-hands-wiring",
+  "codeSha": "bc0df79530ffeb0429df134e42f60deb61ca8df0",
+  "preservedR19Branch": "agent/hands-r19-torch-readability",
+  "preservedR19Sha": "ee3cc62b8c2bda1cb54bb73d8614808a15d71f31",
+  "preservedR19ProofsSha": "18c06eb06c45db59687e2aacadb4866714ff506e",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "main_control/01_dark_control_both.png",
+      "bytes": 472221,
+      "sha256": "7aac59aa63c0ca0f221dbbfd0e398c7316635dbede4c19c989738189702991de"
+    },
+    {
+      "path": "main_control/02_lit_at_lamp.png",
+      "bytes": 345616,
+      "sha256": "ab854823d6acfac3d46e5c9c6864eb7b4faaa33c268d9af5afd7831c4bd6a125"
+    },
+    {
+      "path": "main_control/03_turned_away_level.png",
+      "bytes": 265945,
+      "sha256": "282521d2be0de87240c2d12d431bafd73daa7bb38ec4af3ba59c68c1a2803837"
+    },
+    {
+      "path": "main_control/04_turned_away_lowered.png",
+      "bytes": 82197,
+      "sha256": "d42b12becb0c091e5bddd0fb98df5623e9748c1c440a99652590cc190741ceb1"
+    },
+    {
+      "path": "main_control/05_dropped_both.png",
+      "bytes": 82197,
+      "sha256": "d42b12becb0c091e5bddd0fb98df5623e9748c1c440a99652590cc190741ceb1"
+    },
+    {
+      "path": "main_control/06_repicked_both.png",
+      "bytes": 82197,
+      "sha256": "d42b12becb0c091e5bddd0fb98df5623e9748c1c440a99652590cc190741ceb1"
+    },
+    {
+      "path": "main_control/measurements.json",
+      "bytes": 25635,
+      "sha256": "92c60aad3dd0b400a209d6dc69113da984982f255324b0d038a73702e069fdcf"
+    },
+    {
+      "path": "main_control/uncut_walk.mp4",
+      "bytes": 1651136,
+      "sha256": "651333a709cdc392d7bfafb3b9903eee845a6ec9b4479bf51b2035fb2c98f02f"
+    },
+    {
+      "path": "r20_wired/01_dark_control_both.png",
+      "bytes": 565979,
+      "sha256": "9a5a8718fae9058ee72928d800ea4372c362d1205d396b83b974faff4ff690ca"
+    },
+    {
+      "path": "r20_wired/02_lit_at_lamp.png",
+      "bytes": 519185,
+      "sha256": "c86564181e473d192075399ee3b1e56d0c1562080759a8b43f59f88e136ee053"
+    },
+    {
+      "path": "r20_wired/03_turned_away_level.png",
+      "bytes": 440965,
+      "sha256": "8eb08cbc7dde0d4eb527333c054b9fd570d152057c3ce8b445dc21267ee2ce30"
+    },
+    {
+      "path": "r20_wired/04_turned_away_lowered.png",
+      "bytes": 294645,
+      "sha256": "9de7255955f3666f840dda052bfa1f733a5f000a24459c4f1bd5733e9b83f918"
+    },
+    {
+      "path": "r20_wired/05_dropped_both.png",
+      "bytes": 82157,
+      "sha256": "108f0a5847b40d3f35aeeb4e204e772673ed65ee18659601c8e8a84b1b4faadd"
+    },
+    {
+      "path": "r20_wired/06_repicked_both.png",
+      "bytes": 291477,
+      "sha256": "0d210e14be8ebc12702704d68d08d3bc3997d5d77ed2bd7dbf53d85a3c051359"
+    },
+    {
+      "path": "r20_wired/measurements.json",
+      "bytes": 25632,
+      "sha256": "35de893c0955cfd59b9874ce13643db351df04c69d19b974eb65c20243fc20fc"
+    },
+    {
+      "path": "r20_wired/uncut_walk.mp4",
+      "bytes": 2930646,
+      "sha256": "1ee173e40ce6ae4d0fa9b73344ff4661e51b6ac6640ca81f27cec3a0ae477ef2"
+    },
+    {
+      "path": "tests/test_01_first_failing_main.txt",
+      "bytes": 2320,
+      "sha256": "12a218185dbc47de33bb731dd7f35ab16231e4c4853a2b1dae335b03c96848c5"
+    },
+    {
+      "path": "tests/test_02_corrected_r20.txt",
+      "bytes": 1215,
+      "sha256": "4d91663a180021ae7944a60c272f87ebbbc35d0de3f0de9b093c84ad29c42bc6"
+    }
+  ]
+}
