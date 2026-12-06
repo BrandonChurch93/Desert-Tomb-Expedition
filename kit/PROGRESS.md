@@ -3382,6 +3382,9 @@ none
   - Both bridge runs from tick 15055 stopped at the first blade, z=-57.16. Midspan began separately at tick 15255. Gallery geometry and timings came from software rendering; hardware speed remains unknown. Neither gallery nor burial branch installed.
   - Burial R7 clip: 960×540, 556 frames at 30 fps; initialized in Gallery 7 and returned there. R8 camp-start trial opened the lid then suffered a sand setback before z=-105. Obstruction identity unknown.
   - Delivery: eleven stills and one clip copied under ignored out/work; guarded comparisons and decodes completed. Restored only the missing 368 historical bytes from HEAD and compared the whole From planning section byte for byte.
+  - 12:13 PM MT: compaction, the four-hundred-and-seventy-second; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,529 folded bytes; 21,687 + 1,815 = 23,502/24,000.
+  - The six-file Status 173 commit was made locally. The first push stopped on HTTP 503 while Git requested a promised object. No clock reading, media transfer or test was repeated.
+  - 12:15 PM MT: compaction, the four-hundred-and-seventy-third; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,431 folded bytes; 21,589 + 1,815 = 23,404/24,000.
 
 ## From planning (Dec 1, 2026)
 
