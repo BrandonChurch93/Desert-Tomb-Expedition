@@ -1,0 +1,124 @@
+ROUND 35 — REAL-EXPEDITION SCORPION AUDIT & SEPARATED REAR-PLATE TRIAL
+=======================================================================
+Date: 2026-12-06 UTC
+Worker: Scorpion look-dev continuation (reused tree, R34 preserved untouched)
+Code branch:  agent/scorpion-r35-expedition (commit b15b9af3b4ed510d4593785b84c5af50b76c815a)
+Proof branch: agent/scorpion-look-proof-r35 (files under proof/r35/)
+Preserved R34 branches (untouched):
+  - agent/scorpion-r34-transition   @ e83b9228 (R34 code)
+  - agent/scorpion-look-proof-r34   @ d8d50858 (R34 proofs & failures)
+Preserved R33/R32/main branches (untouched):
+  - agent/scorpion-r33-chitin       @ 20435fe5
+  - agent/scorpion-look-proof-r33   @ 7d5863ab
+  - agent/scorpion-r32-candidate    @ 9eed4c63
+  - origin/main                     @ b80da819
+
+1. REFERENCE KEYS RETAINED & SHA-VERIFIED (read in full for R35)
+----------------------------------------------------------------
+- S09.png:    35ce112a9b18133522676bb019fbb0b5c35d3315cee56292dfd475fe860f63e8
+- T-G.png:    0f91eebd1471e84656bb673eaafd8ef3d538ef0de403ae964d79b646660d281f
+- T-H.png:    12fc138c7d55be2b0675108db92aeb9316b1b85df7bbbcc9041ee81e658550c5
+- 04-LOOK.md: 5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d
+
+2. RIG AUDIT: R34 RIG vs REAL RUNNING EXPEDITION
+------------------------------------------------
+A. R34 Capture Rig (out/work/scorpion_r34/eval_r34.mjs) — INDEPENDENTLY RECONSTRUCTED RIG:
+   - Started from gallery.look (darkened gallery with 6 active wall torches, scorpion at rest).
+   - Did NOT mount explorer hands (mountedToolsInHands = false, handsVisible = false).
+   - Manually positioned carriedTorchLight relative to the camera and called raw renderer.render().
+   - Result: substantially dimmer frontal illumination and no foreground hand/torch framing.
+
+B. Real Running Expedition Rig (this R35 audit, src/core/engine.ts):
+   - Loaded via production still('scorpion.test'): full gallery with all 16 lit wall torches and
+     canonical emerged hero scorpion at scPos = [0.023, -2.793, -99.935] (hero GLB verified).
+   - Mounted real first-person explorer hands via setHandsMounted(true, phaseS) and stepped via
+     setHandsMotion(phaseS): left-hand Hero Torch active (torchAsset.light: visible=true,
+     color=#ff9838, intensity=16.529, distance=11.5, decay=2.0), stand-in carriedTorchLight OFF
+     (visible=false), right-hand Forged Pry Bar mounted.
+   - Rendered via production engine.drawLive(true) with toneMappingExposure = 1.0, emissive = 0x0
+     (emissiveIntensity = 0), 0 console errors.
+
+3. MATCHED-TICK AUDIT (INSTALLED R32 vs UNCHANGED R33 vs R34 B vs R34 C)
+------------------------------------------------------------------------
+All four variants were recorded at identical clock ticks, distances, camera FOV (56 deg),
+hand-motion phases, and production torch/exposure:
+  - walk_7p5m    (pos [0.0, -1.85, scZ+7.5], phaseS 0.40)
+  - mid_5p4m     (pos [0.0, -1.85, scZ+5.4], phaseS 1.15)
+  - close_3p9m   (pos [0.0, -1.85, scZ+3.9], phaseS 1.80)
+  - oblique_6p0m (pos [1.35, -1.85, scZ+5.8], phaseS 2.60)
+Plus two uncut normal-speed motion passes at 20 fps (silent 1280x360 side-by-side MP4s):
+  - Inward pass:    50 frames = 2.5 s @ 20 fps (7.8 m -> 4.3 m, ~1.4 m/s normal walking pace)
+  - Oblique return: 40 frames = 2.0 s @ 20 fps (4.3 m -> 6.8 m, stepping obliquely right x=0 -> +1.45 m)
+
+Honest findings at normal size under real expedition lighting:
+  1. Does the R34 seam read at normal size?
+     YES. Under the brighter production gallery + Hero Torch illumination, both R34 B and R34 C
+     clearly separate the forehead from the first dorsal plate at normal walking distance
+     (walk_7p5m: r33_vs_r34B maxDiff=105, r33_vs_r34C maxDiff=110; oblique_6p0m: maxDiff=142/147;
+     close_3p9m: maxDiff=137/149). R33's dark articulated head and glossy obsidian eye beads also
+     read cleanly over installed R32's rocky forehead (maxDiff=95..167).
+     Honest caveat on R34 C: at close range (close_3p9m), the smoothed plate-1 glaze band ends at
+     z=0.44 directly against the rough, pale rear plates, making the transition edge slightly noticeable.
+
+  2. Do the pale rear carapace plates still look like stone?
+     YES (explicit loss on installed R32, unchanged R33, R34 B, and R34 C).
+     Behind z=0.44, tergites 2-6 retain pitted, lumpy grey-brown stone normal noise and pale
+     mineral albedo under the real expedition gallery torches. Compared side-by-side against S09,
+     T-G, and T-H (deep glossy-black articulated plates reflecting torch flames as orange streaks),
+     the rear dorsal shell clearly reads as dry, pitted rock in all four pre-R35 variants.
+
+4. ONE SEPARATED LOCAL MATERIAL TRIAL (R35 TRIAL 1 vs UNCHANGED R34 C CONTROL)
+------------------------------------------------------------------------------
+Justification: Because the pale rear carapace plates (z <= 0.56) still clearly read as pitted
+stone under real expedition lighting, one strictly local material trial was added in
+src/creatures/scorpionLoader.ts behind uniform uR35RearPlate (Control = 0.0 unchanged R34 C;
+Trial 1 = 1.0).
+
+Exact isolation & constraints verified:
+  - Scope: ONLY scorpion_carapace vertices with z <= 0.56 and y > 0.22 (rear dorsal tergites 2-7).
+  - Attribute aScorpRearPlate = (0, 0) on scorpion_eyes, scorpion_chelicera_jaw_L/R, forehead,
+    R34 collar seam, claws, legs, and tail.
+  - Inter-tergite articulation grooves placed on the exact measured mesh troughs in scorpion.glb
+    (z = 0.40, 0.20, -0.10, -0.40, -0.80, -1.25).
+  - No new light, zero eye glow (emissive=0x0, emissiveIntensity=0), no global retint, no route
+    or timing change.
+  - Pixel-diff isolation (r34_C control vs r35_rear_trial):
+      * walk_7p5m:    3,871 px changed, maxDiff=55,  bbox=[391,192,569,265], borderLeaks=0
+      * mid_5p4m:     7,414 px changed, maxDiff=66,  bbox=[373,156,605,260], borderLeaks=0
+      * close_3p9m:  14,190 px changed, maxDiff=103, bbox=[325, 98,629,197], 0 px changed below y=197
+      * oblique_6p0m: 5,836 px changed, maxDiff=84,  bbox=[380,167,587,262], borderLeaks=0
+    (Zero pixel bleed onto hands, torches, floor, walls, eyes, jaws, collar seam, claws, or legs.)
+  - TypeScript & tests: npx tsc --noEmit (0 errors), npx vitest run src/creatures/ (11/11 passed).
+
+Honest assessment of R35 Trial 1 vs R34 C Control:
+  - Improvement: Completely eliminates the dry, pitted grey-brown stone look on the rear dorsal
+    plates across both the inward pass and oblique return, replacing it with dark overlapping
+    tergite segments that visually unify with the dark chitin forehead and claws.
+  - Honest limitation / caveat: Because the rear dorsal plates tilt slightly upward/away from the
+    carried torch and have indirect specular damped by 26%, their upper surfaces read slightly
+    matte-charcoal rather than throwing bright orange fire streaks like S09/T-H, and at close
+    range (3.9 m) the segmented groove bands appear slightly uniform/geometric.
+
+5. RETRIEVAL LOCATIONS (PROOF FILES ON agent/scorpion-look-proof-r35)
+---------------------------------------------------------------------
+All proof files live under proof/r35/ on branch agent/scorpion-look-proof-r35:
+  - proof/r35/r35_report.txt
+  - proof/r35/audit.json
+  - proof/r35/r35_pixel_metrics.json
+  - proof/r35/SHA256SUMS.txt
+  - proof/r35/quad_walk_7p5m.png       (2x2 unmarked: TL=installed_r32, TR=r33, BL=r34_B, BR=r34_C)
+  - proof/r35/quad_mid_5p4m.png        (2x2 unmarked: TL=installed_r32, TR=r33, BL=r34_B, BR=r34_C)
+  - proof/r35/quad_close_3p9m.png      (2x2 unmarked: TL=installed_r32, TR=r33, BL=r34_B, BR=r34_C)
+  - proof/r35/quad_oblique_6p0m.png    (2x2 unmarked: TL=installed_r32, TR=r33, BL=r34_B, BR=r34_C)
+  - proof/r35/sbs_r34c_vs_r35_walk_7p5m.png    (unmarked SBS: L=r34_C control, R=r35_rear_trial)
+  - proof/r35/sbs_r34c_vs_r35_mid_5p4m.png     (unmarked SBS: L=r34_C control, R=r35_rear_trial)
+  - proof/r35/sbs_r34c_vs_r35_close_3p9m.png   (unmarked SBS: L=r34_C control, R=r35_rear_trial)
+  - proof/r35/sbs_r34c_vs_r35_oblique_6p0m.png (unmarked SBS: L=r34_C control, R=r35_rear_trial)
+  - proof/r35/r35_inward_installed_vs_r33.mp4        (2.5s silent 20fps SBS: L=installed_r32, R=r33)
+  - proof/r35/r35_inward_r33_vs_r34c.mp4             (2.5s silent 20fps SBS: L=r33, R=r34_C)
+  - proof/r35/r35_inward_r34b_vs_r34c.mp4            (2.5s silent 20fps SBS: L=r34_B, R=r34_C)
+  - proof/r35/r35_inward_r34c_ctrl_vs_r35_trial.mp4  (2.5s silent 20fps SBS: L=r34_C ctrl, R=r35_trial)
+  - proof/r35/r35_oblique_r33_vs_r34c.mp4            (2.0s silent 20fps SBS: L=r33, R=r34_C)
+  - proof/r35/r35_oblique_r34c_ctrl_vs_r35_trial.mp4 (2.0s silent 20fps SBS: L=r34_C ctrl, R=r35_trial)
+
+No quality pass or endorsement is implied.

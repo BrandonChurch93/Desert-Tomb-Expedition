@@ -1,0 +1,26 @@
+{
+  "setupInfo": {
+    "rigType": "real_production_expedition_with_hands",
+    "scPos": [
+      0.023,
+      -2.793,
+      -99.935
+    ],
+    "mountedToolsInHands": true,
+    "handsVisible": true,
+    "handsLight": {
+      "visible": true,
+      "color": "ff9838",
+      "intensity": 16.529,
+      "distance": 11.5,
+      "decay": 2
+    },
+    "standInTorchVisible": false,
+    "toneMappingExposure": 1,
+    "cameraFov": 43,
+    "emissiveHex": 0,
+    "emissiveIntensity": 0,
+    "hasR35Uniform": true
+  },
+  "consoleErrors": []
+}
