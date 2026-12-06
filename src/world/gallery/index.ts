@@ -208,6 +208,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   let builtArch: LoadedGalleryArchitecture | null = null;
   let builtKings: LoadedGalleryKings | null = null;
   let disposed = false;
+  let currentTier = 'rough';
   let lastLit: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT;
   let lastTimeS = 0;
   let lastBay1Lit = lastLit[0] ?? true;
@@ -237,6 +238,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             }
             builtArch = loaded;
             hideArchitectureStaging(meshes);
+            loaded.setTier(currentTier);
             loaded.setLitTorches(lastLit, lastTimeS);
             group.add(loaded.group);
             return loaded;
@@ -341,7 +343,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     stats,
     setLitTorches,
     setLookSampleLighting: () => setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
-    setTier: (tier: string) => envCapture?.setTier(tier),
+    setTier: (tier: string) => {
+      currentTier = tier;
+      envCapture?.setTier(tier);
+      builtArch?.setTier(tier);
+    },
     getEnvCaptureStats: () => envCapture?.getStats() ?? null,
     bay1Ready,
     preloadAllLightLayers: async () => {
@@ -350,6 +356,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     },
     markEnvDirty: () => envCapture?.markDirty(),
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
+      builtKings?.updateRoughLod(camera.position, currentTier);
       envCapture?.update(renderer, scene, camera);
     },
     dispose: () => {
