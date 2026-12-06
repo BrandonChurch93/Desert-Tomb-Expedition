@@ -1,0 +1,7 @@
+U18: back-showing area by third (inner, middle, outer), whole height of the eye band, mm2 | open area in the window | newly open against base | area changed by more than 0.5 mm in depth against base (largest change)
+   front         plus y  base        back    0.0    0.0    0.3 (sum    0.3) | open     0.0 | newly open    0.0 | changed     0.0 mm2 (largest   0.0 mm)
+   front         minus y base        back    0.0    0.0    0.2 (sum    0.2) | open     0.0 | newly open    0.0 | changed     0.0 mm2 (largest   0.0 mm)
+   three-quarter plus y  base        back    0.0    0.0    0.0 (sum    0.0) | open   413.5 | newly open    0.0 | changed     0.0 mm2 (largest   0.0 mm)
+   three-quarter minus y base        back    0.0    0.0   40.9 (sum   40.9) | open     0.0 | newly open    0.0 | changed     0.0 mm2 (largest   0.0 mm)
+   profile       minus y base        back    0.0    0.0   60.3 (sum   60.3) | open    38.0 | newly open    0.0 | changed     0.0 mm2 (largest   0.0 mm)
+U18 TOTAL over the five view-eye pairs, base       : back-showing  101.8 mm2, newly open    0.0 mm2, changed in depth     0.0 mm2

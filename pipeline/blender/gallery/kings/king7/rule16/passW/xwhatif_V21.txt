@@ -1,0 +1,46 @@
+V21: faces of the ball pieces showing their back to a temple-side viewer at 0, 45 or 90 degrees: 822 at the take's places, 828 at away_strict's places
+V21: ball pieces: 942 triangles, 533 vertices; away faces (judged on U18) 406 triangles; their vertices 273, of them on away faces only 204
+V21: how far the take moved them from U18, mm: away-face vertices 1.0 to 33.4 (median 16.5); all ball vertices median 6.5
+V21: back-showing area by third (inner, middle, outer), whole height of the eye band, mm2 | open area in the window | newly open against base | area changed by more than 0.5 mm in depth against base (largest change)
+   front         plus y  base        back    0.8    0.8    0.2 (sum    1.7) | open     0.0 | newly open    0.0 | changed     0.0 mm2 (largest   0.0 mm)
+   front         plus y  away_faces  back    0.1    0.0    0.2 (sum    0.3) | open     0.0 | newly open    0.0 | changed     7.8 mm2 (largest   2.9 mm)
+   front         plus y  away_strict back    0.1    0.0    0.2 (sum    0.3) | open     0.0 | newly open    0.0 | changed     0.6 mm2 (largest   0.7 mm)
+   front         plus y  ball_whole  back    0.0    0.0    0.2 (sum    0.2) | open     0.0 | newly open    0.0 | changed   375.6 mm2 (largest  24.7 mm)
+   front         plus y  faces_out   back    0.1    0.0    0.2 (sum    0.3) | open     0.0 | newly open    0.0 | changed     0.6 mm2 (largest   0.7 mm)
+   front         plus y  out3        back    0.2    0.0    0.2 (sum    0.4) | open     0.0 | newly open    0.0 | changed   127.0 mm2 (largest   7.4 mm)
+   front         plus y  strict_out3 back    0.2    0.0    0.2 (sum    0.4) | open     0.0 | newly open    0.0 | changed   127.0 mm2 (largest   7.4 mm)
+   front         minus y base        back    0.8    4.5    0.2 (sum    5.6) | open     0.0 | newly open    0.0 | changed     0.0 mm2 (largest   0.0 mm)
+   front         minus y away_faces  back    0.2    0.0    0.2 (sum    0.4) | open     0.0 | newly open    0.0 | changed     6.6 mm2 (largest   2.7 mm)
+   front         minus y away_strict back    0.2    0.0    0.2 (sum    0.4) | open     0.0 | newly open    0.0 | changed     0.6 mm2 (largest   0.6 mm)
+   front         minus y ball_whole  back    0.0    0.0    0.2 (sum    0.2) | open     0.0 | newly open    0.0 | changed   372.3 mm2 (largest  24.8 mm)
+   front         minus y faces_out   back    0.2    0.0    0.2 (sum    0.4) | open     0.0 | newly open    0.0 | changed     0.6 mm2 (largest   0.6 mm)
+   front         minus y out3        back    0.2    0.0    0.2 (sum    0.4) | open     0.0 | newly open    0.0 | changed    92.9 mm2 (largest   7.2 mm)
+   front         minus y strict_out3 back    0.2    0.0    0.2 (sum    0.4) | open     0.0 | newly open    0.0 | changed    92.9 mm2 (largest   7.2 mm)
+   three-quarter plus y  base        back    0.0    0.6    2.0 (sum    2.7) | open   699.3 | newly open    0.0 | changed     0.0 mm2 (largest   0.0 mm)
+   three-quarter plus y  away_faces  back    0.0    0.0    2.0 (sum    2.0) | open   699.3 | newly open    0.0 | changed     6.4 mm2 (largest   4.9 mm)
+   three-quarter plus y  away_strict back    0.0    0.0    2.0 (sum    2.0) | open   699.3 | newly open    0.0 | changed     0.0 mm2 (largest   0.0 mm)
+   three-quarter plus y  ball_whole  back    0.0    1.5    2.6 (sum    4.1) | open   699.3 | newly open    0.0 | changed   442.0 mm2 (largest  42.2 mm)
+   three-quarter plus y  faces_out   back    0.0    0.0    2.0 (sum    2.0) | open   699.3 | newly open    0.0 | changed     0.0 mm2 (largest   0.0 mm)
+   three-quarter plus y  out3        back    0.0    0.0    2.0 (sum    2.0) | open   699.3 | newly open    0.0 | changed    42.8 mm2 (largest  10.3 mm)
+   three-quarter plus y  strict_out3 back    0.0    0.0    2.0 (sum    2.0) | open   699.3 | newly open    0.0 | changed    42.8 mm2 (largest  10.3 mm)
+   three-quarter minus y base        back   34.3    4.5   19.8 (sum   58.7) | open     0.0 | newly open    0.0 | changed     0.0 mm2 (largest   0.0 mm)
+   three-quarter minus y away_faces  back   13.4    0.0   19.8 (sum   33.2) | open     0.0 | newly open    0.0 | changed    36.8 mm2 (largest  18.0 mm)
+   three-quarter minus y away_strict back   13.4    0.0   19.8 (sum   33.2) | open     0.0 | newly open    0.0 | changed    35.9 mm2 (largest  17.0 mm)
+   three-quarter minus y ball_whole  back  161.1    0.0   19.8 (sum  180.9) | open     0.0 | newly open    0.0 | changed   298.5 mm2 (largest  31.9 mm)
+   three-quarter minus y faces_out   back    0.4    0.0   19.8 (sum   20.2) | open    13.0 | newly open   13.0 | changed    20.2 mm2 (largest   3.9 mm)
+   three-quarter minus y out3        back    0.6    0.0   19.8 (sum   20.4) | open    34.5 | newly open   34.5 | changed    63.4 mm2 (largest   9.6 mm)
+   three-quarter minus y strict_out3 back    0.6    0.0   19.8 (sum   20.4) | open    34.5 | newly open   34.5 | changed    63.4 mm2 (largest   9.6 mm)
+   profile       minus y base        back   26.6    1.3   32.7 (sum   60.5) | open    41.2 | newly open    0.0 | changed     0.0 mm2 (largest   0.0 mm)
+   profile       minus y away_faces  back   27.0    0.3   32.7 (sum   60.0) | open    40.9 | newly open    0.0 | changed     4.6 mm2 (largest  13.6 mm)
+   profile       minus y away_strict back   27.0    0.3   32.7 (sum   60.0) | open    40.9 | newly open    0.0 | changed     8.3 mm2 (largest  23.5 mm)
+   profile       minus y ball_whole  back  441.2   21.3   32.6 (sum  495.1) | open    38.0 | newly open    0.0 | changed   488.4 mm2 (largest 178.9 mm)
+   profile       minus y faces_out   back   24.2    2.1   32.7 (sum   59.0) | open    43.7 | newly open    2.5 | changed     1.8 mm2 (largest  23.5 mm)
+   profile       minus y out3        back    0.4    0.0   32.6 (sum   33.0) | open    53.9 | newly open   12.7 | changed    16.8 mm2 (largest 102.7 mm)
+   profile       minus y strict_out3 back    0.4    0.0   32.6 (sum   33.0) | open    53.9 | newly open   12.7 | changed    16.8 mm2 (largest 102.7 mm)
+V21 TOTAL over the five view-eye pairs, base       : back-showing  129.2 mm2, newly open    0.0 mm2, changed in depth     0.0 mm2
+V21 TOTAL over the five view-eye pairs, away_faces : back-showing   95.9 mm2, newly open    0.0 mm2, changed in depth    62.3 mm2
+V21 TOTAL over the five view-eye pairs, away_strict: back-showing   95.9 mm2, newly open    0.0 mm2, changed in depth    45.3 mm2
+V21 TOTAL over the five view-eye pairs, ball_whole : back-showing  680.6 mm2, newly open    0.0 mm2, changed in depth  1976.9 mm2
+V21 TOTAL over the five view-eye pairs, faces_out  : back-showing   81.9 mm2, newly open   15.4 mm2, changed in depth    23.2 mm2
+V21 TOTAL over the five view-eye pairs, out3       : back-showing   56.2 mm2, newly open   47.2 mm2, changed in depth   342.9 mm2
+V21 TOTAL over the five view-eye pairs, strict_out3: back-showing   56.2 mm2, newly open   47.2 mm2, changed in depth   342.9 mm2

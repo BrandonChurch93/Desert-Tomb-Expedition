@@ -10,8 +10,11 @@ kept with its index. Read from that, for the part above the eye's middle height:
           a column whose step height leaves the median of its neighbours (4 mm to either side) by more than TOOTH mm.
 A face is named by its row in the triangle list `f` of out/work/king7_J/<tag>_verts.npz (Blender's loop triangles of the shaped
 mesh, as clay.py dumped it) and by its three vertex indices (the shaped mesh's own vertices; they find the polygon in the scene).
-usage: eyelidW.py <tag> [TOOTH mm, default 1.5] [json out]"""
-import sys, json, numpy as np
+  open    samples of the sampled window where no face of the face (nearer than 0.06 H behind the nose tip) is met at all.
+What-if, by code only (no scene, no sculpt, no picture): with DROP=B_away in the environment the faces of the ball-sized piece at
+each eye (the connected piece that holds vertex 1092 or 5852) that look away from the front are left out before sampling.
+usage: [DROP=B_away] eyelidW.py <tag> [TOOTH mm, default 1.5] [json out]"""
+import sys, os, json, numpy as np
 H = 3.5; tag = sys.argv[1]; TOOTH = float(sys.argv[2]) if len(sys.argv) > 2 else 1.5
 EA, EL, EZ = 0.0125, 0.0215, 0.8755            # the eye's half breadth, its middle beside the mid line, its middle height (shares of H)
 d = np.load(f'out/work/king7_J/{tag}_verts.npz'); v = d['v'].astype(float); f = d['f']
@@ -33,6 +36,17 @@ kr = key.reshape(3, -1)[:, reg]; c1 = sum(1 for k in np.unique(kr) if cmap[int(k
 print(f'{tag}: eye regions, both sides: faces {len(reg)}, edges on one face only (open rim) {c1}, edges on more than two faces {c3}')
 out['open_rim_edges'] = c1; out['edges_on_more_than_two_faces'] = c3
 occ = np.where((cz > Z0 - 0.004) & (cz < Z1 + 0.004))[0]
+DROP = os.environ.get('DROP', '')
+if DROP:
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    r_ = np.concatenate([f[:, 0], f[:, 1]]); c_ = np.concatenate([f[:, 1], f[:, 2]])
+    lab = connected_components(coo_matrix((np.ones(len(r_)), (r_, c_)), shape=(len(v), len(v))), directed=False)[1]
+    inB = np.isin(lab[f[:, 0]], [lab[1092], lab[5852]])
+    gone = inB & (nu[:, 0] > 0) if DROP == 'B_away' else inB
+    keep = ~gone; occ = occ[keep[occ]]
+    print(f'{tag} what-if {DROP}: faces of the ball-sized pieces {int(inB.sum())}, left out {int(gone.sum())} (area {area[gone].sum() * 1e6:.0f} mm2)')
+    out['what_if'] = {'drop': DROP, 'faces_left_out': int(gone.sum())}
 for vname, ang in (('front', 0.0), ('three-quarter', 45.0), ('profile', 90.0)):
     for side, sname in ((1.0, 'plus y eye'), (-1.0, 'minus y eye')):
         th = np.radians(ang); dv = np.array([np.cos(th), np.sin(th), 0.0])      # the way the viewer looks (three-quarter: from minus x, minus y)
@@ -41,6 +55,7 @@ for vname, ang in (('front', 0.0), ('three-quarter', 45.0), ('profile', 90.0)):
         acr = (v[:, 0] - tip) / H * wv[0] + (v[:, 1] - cy) / H * wv[1]            # across the picture
         dep = (v[:, 0] - tip) / H * dv[0] + (v[:, 1] - cy) / H * dv[1]            # away from the viewer
         fi = np.where((cz > Z0 - 0.003) & (cz < Z1 + 0.003) & (side * cl0 > 0.002) & (side * cl0 < 0.043) & (cd0 < 0.06))[0]
+        if DROP: fi = fi[keep[fi]]
         a0, a1 = acr[f[fi]].min(), acr[f[fi]].max(); nl = int((a1 - a0) / S) + 1
         zb = np.full((nl, nz), 9.0); fid = np.full((nl, nz), -1, int); zt = np.full((nl, nz), 9.0)
         twd = -(nu[:, 0] * dv[0] + nu[:, 1] * dv[1])
@@ -66,6 +81,8 @@ for vname, ang in (('front', 0.0), ('three-quarter', 45.0), ('profile', 90.0)):
         upper = np.zeros_like(ok); upper[:, jz:] = True
         ineye = ok & upper & (sl > EL - EA - 0.002) & (sl < EL + EA + 0.002) & np.where(ok, cd0[fid] < 0.06, False)
         E = {}
+        near_ = ok & np.where(ok, cd0[fid] < 0.06, False)
+        E['open_samples_above_middle'] = int((~near_ & upper).sum()); E['open_samples_below_middle'] = int((~near_ & ~upper).sum())
         line = f'{tag} {vname}, {sname}: samples above the eye\'s middle height {int(ineye.sum())}'
         for third, (b0, b1) in (('inner', (EL - EA - 0.002, EL - EA / 3)), ('middle', (EL - EA / 3, EL + EA / 3)), ('outer', (EL + EA / 3, EL + EA + 0.002))):
             m = ineye & (sl >= b0) & (sl < b1)
@@ -76,7 +93,7 @@ for vname, ang in (('front', 0.0), ('three-quarter', 45.0), ('profile', 90.0)):
             line += f' | {third} third: back {int(bk.sum())} samples ({bk.sum() * mm * mm:.1f} mm2) on {len(fb)} faces{gtxt}, edge-on {int(eo.sum())} ({eo.sum() * mm * mm:.1f} mm2) on {len(fe)}'
             E[third] = {'back_samples': int(bk.sum()), 'back_mm2': round(float(bk.sum() * mm * mm), 2), 'gap_behind_mm': [round(float(np.median(gp)), 2), round(float(gp.max()), 2)] if len(gp) else None, 'back_faces': [dict(face(q, side), samples=int((fid[bk] == q).sum())) for q in fb],
                         'edge_on_samples': int(eo.sum()), 'edge_on_faces': [dict(face(q, side), samples=int((fid[eo] == q).sum())) for q in fe]}
-        print(line)
+        print(line + f" | open samples above the middle {E['open_samples_above_middle']}, below {E['open_samples_below_middle']}")
         if vname == 'front':
             k = 4; top = int((EZ + 0.0085 - Z0) / S); lo = jz + int(0.0005 / S)
             e = np.full(nl, np.nan); st = np.full(nl, np.nan); ef = np.full(nl, -1, int)
