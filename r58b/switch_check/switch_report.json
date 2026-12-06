@@ -1,0 +1,14 @@
+{
+  "rough_initial": {
+    "tris": 832034,
+    "calls": 251
+  },
+  "switched_to_film": {
+    "tris": 1138724,
+    "calls": 251
+  },
+  "switched_back_rough": {
+    "tris": 832034,
+    "calls": 251
+  }
+}

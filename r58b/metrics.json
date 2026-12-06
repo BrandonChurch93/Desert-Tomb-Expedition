@@ -1,0 +1,360 @@
+{
+  "round": "R58B",
+  "code_branch": "agent/gallery-r58b-combined",
+  "code_commit": "1312744bbd1281fca838cd4bd3ee32651b85c4cd",
+  "parents_preserved": {
+    "installed_main_base": "a4468e49",
+    "r55b_code": "8822a12b1caa410a4d88758e4870d5131fc98e23",
+    "r56b_code": "ad6432ecd07ba3d4b6717635e16e2c90761085a3",
+    "r57b_code": "fad54b7bc200cac88476bfe8a74444f900720e36"
+  },
+  "rough_views": {
+    "gallery_look_rough": {
+      "installed": {
+        "tris": 1138724,
+        "calls": 251
+      },
+      "r55b_parent": {
+        "tris": 830810,
+        "calls": 251
+      },
+      "r57b_parent": {
+        "tris": 1139884,
+        "calls": 251
+      },
+      "r58b_v0_raw": {
+        "tris": 831970,
+        "calls": 251
+      },
+      "r58b_v1_final": {
+        "tris": 832034,
+        "calls": 251
+      },
+      "incremental": {
+        "r55b_vs_installed_tris": -307914,
+        "r57b_vs_installed_tris": 1160,
+        "r58b_v0_vs_r55b_tris": 1160,
+        "r58b_v0_vs_r57b_tris": -307914,
+        "r58b_v1_vs_v0_refinement_tris": 64,
+        "r58b_v1_vs_r55b_tris": 1224,
+        "r58b_v1_vs_r57b_tris": -307850,
+        "draw_calls_delta_all": 0
+      },
+      "overall": {
+        "r58b_v1_vs_installed_tris": -306690,
+        "r58b_v1_vs_installed_pct": -26.93,
+        "r58b_v1_vs_installed_calls": 0
+      }
+    },
+    "entry_walk": {
+      "installed": {
+        "tris": 1133614,
+        "calls": 250
+      },
+      "r55b_parent": {
+        "tris": 825700,
+        "calls": 250
+      },
+      "r57b_parent": {
+        "tris": 1134774,
+        "calls": 250
+      },
+      "r58b_v0_raw": {
+        "tris": 826860,
+        "calls": 250
+      },
+      "r58b_v1_final": {
+        "tris": 826924,
+        "calls": 250
+      },
+      "incremental": {
+        "r55b_vs_installed_tris": -307914,
+        "r57b_vs_installed_tris": 1160,
+        "r58b_v0_vs_r55b_tris": 1160,
+        "r58b_v0_vs_r57b_tris": -307914,
+        "r58b_v1_vs_v0_refinement_tris": 64,
+        "r58b_v1_vs_r55b_tris": 1224,
+        "r58b_v1_vs_r57b_tris": -307850,
+        "draw_calls_delta_all": 0
+      },
+      "overall": {
+        "r58b_v1_vs_installed_tris": -306690,
+        "r58b_v1_vs_installed_pct": -27.05,
+        "r58b_v1_vs_installed_calls": 0
+      }
+    },
+    "side_left": {
+      "installed": {
+        "tris": 361316,
+        "calls": 75
+      },
+      "r55b_parent": {
+        "tris": 323552,
+        "calls": 75
+      },
+      "r57b_parent": {
+        "tris": 362476,
+        "calls": 75
+      },
+      "r58b_v0_raw": {
+        "tris": 324712,
+        "calls": 75
+      },
+      "r58b_v1_final": {
+        "tris": 324776,
+        "calls": 75
+      },
+      "incremental": {
+        "r55b_vs_installed_tris": -37764,
+        "r57b_vs_installed_tris": 1160,
+        "r58b_v0_vs_r55b_tris": 1160,
+        "r58b_v0_vs_r57b_tris": -37764,
+        "r58b_v1_vs_v0_refinement_tris": 64,
+        "r58b_v1_vs_r55b_tris": 1224,
+        "r58b_v1_vs_r57b_tris": -37700,
+        "draw_calls_delta_all": 0
+      },
+      "overall": {
+        "r58b_v1_vs_installed_tris": -36540,
+        "r58b_v1_vs_installed_pct": -10.11,
+        "r58b_v1_vs_installed_calls": 0
+      }
+    },
+    "side_right": {
+      "installed": {
+        "tris": 487678,
+        "calls": 75
+      },
+      "r55b_parent": {
+        "tris": 400937,
+        "calls": 75
+      },
+      "r57b_parent": {
+        "tris": 488838,
+        "calls": 75
+      },
+      "r58b_v0_raw": {
+        "tris": 402097,
+        "calls": 75
+      },
+      "r58b_v1_final": {
+        "tris": 402161,
+        "calls": 75
+      },
+      "incremental": {
+        "r55b_vs_installed_tris": -86741,
+        "r57b_vs_installed_tris": 1160,
+        "r58b_v0_vs_r55b_tris": 1160,
+        "r58b_v0_vs_r57b_tris": -86741,
+        "r58b_v1_vs_v0_refinement_tris": 64,
+        "r58b_v1_vs_r55b_tris": 1224,
+        "r58b_v1_vs_r57b_tris": -86677,
+        "draw_calls_delta_all": 0
+      },
+      "overall": {
+        "r58b_v1_vs_installed_tris": -85517,
+        "r58b_v1_vs_installed_pct": -17.54,
+        "r58b_v1_vs_installed_calls": 0
+      }
+    },
+    "passing_left": {
+      "installed": {
+        "tris": 258560,
+        "calls": 67
+      },
+      "r55b_parent": {
+        "tris": 258560,
+        "calls": 67
+      },
+      "r57b_parent": {
+        "tris": 259720,
+        "calls": 67
+      },
+      "r58b_v0_raw": {
+        "tris": 259720,
+        "calls": 67
+      },
+      "r58b_v1_final": {
+        "tris": 259784,
+        "calls": 67
+      },
+      "incremental": {
+        "r55b_vs_installed_tris": 0,
+        "r57b_vs_installed_tris": 1160,
+        "r58b_v0_vs_r55b_tris": 1160,
+        "r58b_v0_vs_r57b_tris": 0,
+        "r58b_v1_vs_v0_refinement_tris": 64,
+        "r58b_v1_vs_r55b_tris": 1224,
+        "r58b_v1_vs_r57b_tris": 64,
+        "draw_calls_delta_all": 0
+      },
+      "overall": {
+        "r58b_v1_vs_installed_tris": 1224,
+        "r58b_v1_vs_installed_pct": 0.47,
+        "r58b_v1_vs_installed_calls": 0
+      }
+    },
+    "passing_right": {
+      "installed": {
+        "tris": 323580,
+        "calls": 63
+      },
+      "r55b_parent": {
+        "tris": 323580,
+        "calls": 63
+      },
+      "r57b_parent": {
+        "tris": 324740,
+        "calls": 63
+      },
+      "r58b_v0_raw": {
+        "tris": 324740,
+        "calls": 63
+      },
+      "r58b_v1_final": {
+        "tris": 324804,
+        "calls": 63
+      },
+      "incremental": {
+        "r55b_vs_installed_tris": 0,
+        "r57b_vs_installed_tris": 1160,
+        "r58b_v0_vs_r55b_tris": 1160,
+        "r58b_v0_vs_r57b_tris": 0,
+        "r58b_v1_vs_v0_refinement_tris": 64,
+        "r58b_v1_vs_r55b_tris": 1224,
+        "r58b_v1_vs_r57b_tris": 64,
+        "draw_calls_delta_all": 0
+      },
+      "overall": {
+        "r58b_v1_vs_installed_tris": 1224,
+        "r58b_v1_vs_installed_pct": 0.38,
+        "r58b_v1_vs_installed_calls": 0
+      }
+    },
+    "reverse_lookback": {
+      "installed": {
+        "tris": 360103,
+        "calls": 154
+      },
+      "r55b_parent": {
+        "tris": 360103,
+        "calls": 154
+      },
+      "r57b_parent": {
+        "tris": 361263,
+        "calls": 154
+      },
+      "r58b_v0_raw": {
+        "tris": 361263,
+        "calls": 154
+      },
+      "r58b_v1_final": {
+        "tris": 361327,
+        "calls": 154
+      },
+      "incremental": {
+        "r55b_vs_installed_tris": 0,
+        "r57b_vs_installed_tris": 1160,
+        "r58b_v0_vs_r55b_tris": 1160,
+        "r58b_v0_vs_r57b_tris": 0,
+        "r58b_v1_vs_v0_refinement_tris": 64,
+        "r58b_v1_vs_r55b_tris": 1224,
+        "r58b_v1_vs_r57b_tris": 64,
+        "draw_calls_delta_all": 0
+      },
+      "overall": {
+        "r58b_v1_vs_installed_tris": 1224,
+        "r58b_v1_vs_installed_pct": 0.34,
+        "r58b_v1_vs_installed_calls": 0
+      }
+    },
+    "control_bay2_far": {
+      "installed": {
+        "tris": 966334,
+        "calls": 223
+      },
+      "r55b_parent": {
+        "tris": 782925,
+        "calls": 223
+      },
+      "r57b_parent": {
+        "tris": 967494,
+        "calls": 223
+      },
+      "r58b_v0_raw": {
+        "tris": 784085,
+        "calls": 223
+      },
+      "r58b_v1_final": {
+        "tris": 784149,
+        "calls": 223
+      },
+      "incremental": {
+        "r55b_vs_installed_tris": -183409,
+        "r57b_vs_installed_tris": 1160,
+        "r58b_v0_vs_r55b_tris": 1160,
+        "r58b_v0_vs_r57b_tris": -183409,
+        "r58b_v1_vs_v0_refinement_tris": 64,
+        "r58b_v1_vs_r55b_tris": 1224,
+        "r58b_v1_vs_r57b_tris": -183345,
+        "draw_calls_delta_all": 0
+      },
+      "overall": {
+        "r58b_v1_vs_installed_tris": -182185,
+        "r58b_v1_vs_installed_pct": -18.85,
+        "r58b_v1_vs_installed_calls": 0
+      }
+    }
+  },
+  "film_control": {
+    "installed_film": {
+      "tris": 1138724,
+      "calls": 251
+    },
+    "r58b_v1_direct_film": {
+      "tris": 1138724,
+      "calls": 251
+    },
+    "direct_film_vs_installed": {
+      "mean_abs_diff": 1e-06,
+      "max_abs_diff": 1,
+      "pct_pixels_changed": 0.0002
+    },
+    "live_switch_sequence": {
+      "rough_initial": {
+        "tris": 832034,
+        "calls": 251
+      },
+      "switched_to_film": {
+        "tris": 1138724,
+        "calls": 251
+      },
+      "switched_back_rough": {
+        "tris": 832034,
+        "calls": 251
+      }
+    },
+    "switched_to_film_vs_installed": {
+      "mean_abs_diff": 8e-06,
+      "max_abs_diff": 8,
+      "pct_pixels_changed": 0.001
+    },
+    "switched_back_rough_vs_initial": {
+      "mean_abs_diff": 0.0,
+      "max_abs_diff": 0,
+      "pct_pixels_changed": 0.0
+    }
+  },
+  "walking_motion": {
+    "file": "r58b/motion/r58b_v1_walk_165m_18fps.mp4",
+    "frames": 90,
+    "fps": 18,
+    "duration_s": 5.0,
+    "resolution": "960x540",
+    "tris_min": 142360,
+    "tris_max": 826924,
+    "tris_mean": 379029.1,
+    "calls_min": 58,
+    "calls_max": 250
+  }
+}
