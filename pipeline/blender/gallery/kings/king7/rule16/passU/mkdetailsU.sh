@@ -7,6 +7,7 @@ cp $L/gallery.king7.close.$T.png $A/king7_U_close_film_2720x1530.png
 cp $L/gallery.look.$T.png $A/king7_U_look_film_2720x1530.png
 cp $TT/clay_head_${C}_TE_front_threequarter_profile.png $A/king7_U_clay_head_TE_front_threequarter_profile_2720x1530.png
 cp $S/pair_TE_front_$T.png $A/king7_U_pair_TE_front_2720x1530.png
+[ -n "$4" ] && cp $TT/clay_head_${4}_TE_front_threequarter_profile.png $A/king7_U_clay_only_not_in_films_head_${4}_TE_front_threequarter_profile_2720x1530.png
 D=$A/king7_U_details.md
 {
 echo "# KING 7, pass U: details (in work; rows stay stand-in)"
