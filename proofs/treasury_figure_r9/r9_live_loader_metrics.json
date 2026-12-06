@@ -1,0 +1,335 @@
+{
+  "r5_installed_film": {
+    "triangles": 31822,
+    "room": {
+      "triangles": 49773,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "crownTopWorldY_m": -1.9706,
+    "soleGap_mm": 0.083,
+    "soleVerts_le_3mm": 25,
+    "soleSpanXZ_cm": [
+      2.65,
+      3.76
+    ],
+    "backGap_mm": 0.046,
+    "wallVerts_le_3mm": 24,
+    "wallSpanXY_3mm_cm": [
+      6.71,
+      5.12
+    ],
+    "wallArea_3mm_cm2": 14.86,
+    "wallVerts_le_10mm": 58,
+    "wallSpanXY_10mm_cm": [
+      12.09,
+      7.31
+    ],
+    "wallArea_10mm_cm2": 92.03,
+    "crownClearance_top10cm_cm": 10.095,
+    "crownClearance_top25cm_cm": 2.027,
+    "nearestWheelVertex_cm": 3.938,
+    "chest": null,
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 60548
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 63488
+      },
+      "fixed": {
+        "calls": 36,
+        "drawnTris": 69096
+      }
+    }
+  },
+  "r5_installed_rough": {
+    "triangles": 13000,
+    "room": {
+      "triangles": 30951,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "crownTopWorldY_m": -1.9706,
+    "soleGap_mm": 0.083,
+    "soleVerts_le_3mm": 25,
+    "soleSpanXZ_cm": [
+      2.65,
+      3.76
+    ],
+    "backGap_mm": 0.051,
+    "wallVerts_le_3mm": 24,
+    "wallSpanXY_3mm_cm": [
+      6.71,
+      5.12
+    ],
+    "wallArea_3mm_cm2": 14.86,
+    "wallVerts_le_10mm": 58,
+    "wallSpanXY_10mm_cm": [
+      12.09,
+      7.31
+    ],
+    "wallArea_10mm_cm2": 77.06,
+    "crownClearance_top10cm_cm": 10.095,
+    "crownClearance_top25cm_cm": 2.03,
+    "nearestWheelVertex_cm": 3.938,
+    "chest": null,
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 41726
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 44666
+      },
+      "fixed": {
+        "calls": 36,
+        "drawnTris": 50274
+      }
+    }
+  },
+  "r8_grounded_film": {
+    "triangles": 31822,
+    "room": {
+      "triangles": 49773,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "crownTopWorldY_m": -2.0217,
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 21,
+    "soleSpanXZ_cm": [
+      1.65,
+      4.02
+    ],
+    "backGap_mm": 0.079,
+    "wallVerts_le_3mm": 20,
+    "wallSpanXY_3mm_cm": [
+      7.03,
+      5.38
+    ],
+    "wallArea_3mm_cm2": 18.88,
+    "wallVerts_le_10mm": 46,
+    "wallSpanXY_10mm_cm": [
+      12.35,
+      7.3
+    ],
+    "wallArea_10mm_cm2": 89.06,
+    "crownClearance_top10cm_cm": 13.801,
+    "crownClearance_top25cm_cm": 3.616,
+    "nearestWheelVertex_cm": 9.496,
+    "chest": null,
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 60548
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 63488
+      },
+      "fixed": {
+        "calls": 36,
+        "drawnTris": 69096
+      },
+      "sole": {
+        "calls": 28,
+        "drawnTris": 60458
+      },
+      "shoulder": {
+        "calls": 30,
+        "drawnTris": 61686
+      }
+    }
+  },
+  "r8_grounded_rough": {
+    "triangles": 12999,
+    "room": {
+      "triangles": 30950,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "crownTopWorldY_m": -2.0217,
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 21,
+    "soleSpanXZ_cm": [
+      1.65,
+      4.02
+    ],
+    "backGap_mm": 0.079,
+    "wallVerts_le_3mm": 20,
+    "wallSpanXY_3mm_cm": [
+      7.03,
+      5.38
+    ],
+    "wallArea_3mm_cm2": 18.88,
+    "wallVerts_le_10mm": 46,
+    "wallSpanXY_10mm_cm": [
+      12.35,
+      7.3
+    ],
+    "wallArea_10mm_cm2": 89.06,
+    "crownClearance_top10cm_cm": 13.801,
+    "crownClearance_top25cm_cm": 3.616,
+    "nearestWheelVertex_cm": 9.583,
+    "chest": null,
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 41725
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 44665
+      },
+      "fixed": {
+        "calls": 36,
+        "drawnTris": 50273
+      },
+      "sole": {
+        "calls": 28,
+        "drawnTris": 41635
+      },
+      "shoulder": {
+        "calls": 30,
+        "drawnTris": 42863
+      }
+    }
+  },
+  "r9_collapsed_film": {
+    "triangles": 31822,
+    "room": {
+      "triangles": 49773,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "crownTopWorldY_m": -2.018,
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "soleSpanXZ_cm": [
+      1.71,
+      3.16
+    ],
+    "backGap_mm": 0.079,
+    "wallVerts_le_3mm": 14,
+    "wallSpanXY_3mm_cm": [
+      5.87,
+      3.99
+    ],
+    "wallArea_3mm_cm2": 4.87,
+    "wallVerts_le_10mm": 46,
+    "wallSpanXY_10mm_cm": [
+      11.36,
+      7.68
+    ],
+    "wallArea_10mm_cm2": 83.46,
+    "crownClearance_top10cm_cm": 17.34,
+    "crownClearance_top25cm_cm": 6.818,
+    "nearestWheelVertex_cm": 12.222,
+    "chest": null,
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 60548
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 63488
+      },
+      "fixed": {
+        "calls": 36,
+        "drawnTris": 69096
+      },
+      "sole": {
+        "calls": 28,
+        "drawnTris": 60458
+      },
+      "shoulder": {
+        "calls": 30,
+        "drawnTris": 61686
+      }
+    }
+  },
+  "r9_collapsed_rough": {
+    "triangles": 12999,
+    "room": {
+      "triangles": 30950,
+      "batches": 19,
+      "images": 18,
+      "baseTextureBytes": 9437184
+    },
+    "crownTopWorldY_m": -2.0134,
+    "soleGap_mm": 0.08,
+    "soleVerts_le_3mm": 19,
+    "soleSpanXZ_cm": [
+      1.71,
+      3.16
+    ],
+    "backGap_mm": 0.079,
+    "wallVerts_le_3mm": 14,
+    "wallSpanXY_3mm_cm": [
+      5.87,
+      3.99
+    ],
+    "wallArea_3mm_cm2": 4.87,
+    "wallVerts_le_10mm": 46,
+    "wallSpanXY_10mm_cm": [
+      11.36,
+      7.68
+    ],
+    "wallArea_10mm_cm2": 83.46,
+    "crownClearance_top10cm_cm": 17.136,
+    "crownClearance_top25cm_cm": 6.818,
+    "nearestWheelVertex_cm": 12.245,
+    "chest": [
+      {
+        "action": "none",
+        "open": false,
+        "taken": false,
+        "roomTris": 30950
+      },
+      {
+        "action": "pry_treasury_chest",
+        "open": true,
+        "taken": false,
+        "roomTris": 30950
+      },
+      {
+        "action": "take_treasury_jewel",
+        "open": true,
+        "taken": true,
+        "roomTris": 28890
+      }
+    ],
+    "viewCalls": {
+      "walk": {
+        "calls": 27,
+        "drawnTris": 41725
+      },
+      "side": {
+        "calls": 35,
+        "drawnTris": 44665
+      },
+      "fixed": {
+        "calls": 36,
+        "drawnTris": 50273
+      },
+      "sole": {
+        "calls": 28,
+        "drawnTris": 41635
+      },
+      "shoulder": {
+        "calls": 30,
+        "drawnTris": 42863
+      }
+    }
+  }
+}
