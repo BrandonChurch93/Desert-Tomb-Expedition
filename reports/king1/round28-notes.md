@@ -22,3 +22,26 @@ Branch `agent/king1-round28` (from round 27's `agent/king1-robe-crown` at `b34c8
 
 ## How the flicker is driven (MEASURED; `round28-logs/flick28.mjs`)
 - The engine's `step(5)` and `setHandsMotion(phase)` give the same frames (mean levels equal to three places at four ticks), and the frame changes from tick to tick, so the carried torch's flicker follows the engine's clock. The walk uses `step(5)` before each frame: the same ticks for every state.
+
+## The tree changed under the control (MEASURED)
+- Main's merge changed `src/world/gallery/lighting.ts`. C drawn again by this round's tree (`k1_r28_C_look`) against round 27's control (`k1_r26g_original_look`): 33,025 of 4,161,600 pixels differ, by at most 5 levels of 255; in the mouth's place none by more than 1. So every pair of this round is drawn by this round's tree; S is drawn again (gallery camera and head) for that reason.
+
+## Upper lip, S against U: stills (MEASURED, `round28-logs/ulip28.py`; first reading with S from round 27's tree, to be replaced by S of this tree)
+- Gallery camera (2720 wide, 3.37 mm a pixel; the upper lip's place is 83 pixels): 41 pixels differ by more than 4 levels, 15 by more than 12, the largest 30 levels (10.4 L*). The place's brightest L* is 72.3 in both; 99th 67.6 (S), 69.6 (U); strongest row step 30.1 L* a pixel in both.
+- Head camera (0.9 mm a pixel; 1,069 pixels): 661 differ by more than 4, 362 by more than 12, largest 49. Brightest L* 90.3 (S), 92.4 (U); 99th 88.7, 91.3; median 43.6, 46.5; strongest row step 26.3 (S), 33.9 (U).
+- STATED from my own enlargements (4x, not sent): at the gallery camera I cannot tell U from S; at the head camera U's upper lip is a little lighter underneath, and the thin light line over the parting is the same.
+- STATED: the easing turns the lip's underside 6 to 10 degrees more toward the front, and the lights are below the mouth, so the rim does not catch less; it catches slightly more. The trial does not lessen the reflection.
+- Outline (MEASURED, `sil27.py`, triangles laid through each camera at twice the still's size): S against U: 0 pixels at the gallery camera, head and three-quarter; 29 (7 at the still's size) in profile.
+
+## The whole king beside T-D and LOOK (the round's second part)
+- STATED, from the gallery camera's frame beside the sheet (unmarked, my own look): the most visible difference is the two fists: pale blocks of four ridges, about twice as long along their rods as the sheet's hands; then the forearms' depth before the chest, the flat shoulder, the face's height. Crown, discs, collar and robe sit near the sheet.
+- MEASURED on the installed glb: a fist's own pieces run 0.384 m and 0.365 m along their rods (0.39 m upright; 0.26 m across). STATED from the sheet: a hand stands about 65 of the figure's 1,294 rows along its rod (0.05 of the height, 0.18 m at 3.5 m) and about 75 rows across (0.20 m).
+- The record: round 23 made the fists larger (1.16) at the lead's word "hands larger". This trial does not undo that across the hand; it shortens the fist along the rod only.
+
+## W: the fists shorter along their rods (`pipeline/kings/king1/fists_king1.py`; `round28-logs/shape_W.json`)
+- Input C (the installed king; the lip trials are not in it). glb sha256 `795e0d41c198c542c3efcfb402b8b1f7ec7c16b4ee4ead5e340f1cb9a54e1387`. Not installed.
+- Each fist's eight own pieces (four fingers, three blocks, the thumb) are scaled to 0.66 along the rod's own line about the wrist's side; the pieces at the wrist follow within 60 mm of the fist.
+- MEASURED: along the rod 0.384 to 0.253 m and 0.365 to 0.241 m; fingers' row 0.275 to 0.182 and 0.280 to 0.185; across 0.266 to 0.255 and 0.259 to 0.244; 7,393 points moved, at most 105.6 mm; the body's skin (arms, sleeves, face): 0 points moved, 0 normals re-made; head and crown equal bit for bit; other five pieces equal; triangles 58,096, points 36,061, UVs equal.
+- Cost: glb 2,808,912 to 2,808,916 bytes (4 more: the box's numbers in the header); maps untouched.
+- The model's box: its front grows 3.4 mm (the front fist's top fingers come down and forward along the leaning rod); other sides equal.
+- Outline, C against W (MEASURED): gallery camera 4,396 pixels at twice the still's size (about 1,100 at the still's size, 0.4 per cent of the figure), all at the front fist; head camera 0.

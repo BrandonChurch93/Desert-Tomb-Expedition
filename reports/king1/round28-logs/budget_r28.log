@@ -1,1 +1,7 @@
 02:33:05 look C started: free 1346 MB, peak allowed 15 MB, left at the worst 1331 MB (reserve 1050 MB)
+02:36:14 look C ended: free 1337 MB
+02:36:34 look U started: free 1335 MB, peak allowed 15 MB, left at the worst 1320 MB (reserve 1050 MB)
+02:39:40 look U ended: free 1327 MB
+02:39:40 head U (head) started: free 1327 MB, peak allowed 30 MB, left at the worst 1297 MB (reserve 1050 MB)
+02:41:42 head U ended: free 1322 MB
+02:41:42 walk U started: free 1322 MB, peak allowed 45 MB, left at the worst 1277 MB (reserve 1050 MB)
