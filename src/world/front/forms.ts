@@ -26,6 +26,14 @@ export const FRONT_FIGURE_TRIAL = false;
  */
 export const FRONT_BENT_LEG_WALLS = false;
 
+/**
+ * The forms' sand on the bent leg (past the bend, to half a metre short of the mouth). Written, and kept off: it is
+ * seen through the canyon's mouth from the camp and changes that view (camp.test at 1360x765: 28 pixels in a box
+ * 25 by 2, measured, round 2 report). Off, the bent leg's ground is the first bent floor, a flat box whose top is
+ * the walker's floor, drawn as it was, and camp.test is the same picture pixel for pixel.
+ */
+export const FRONT_BENT_LEG_SAND = false;
+
 export interface FrontForms {
   readonly meshes: THREE.Mesh[];
   readonly guardians: THREE.Mesh | null;
@@ -1257,7 +1265,7 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
     const nz = (SPLAY_X - FLANK_IN_X) / flankLen; // the flank's outward lie
     const breaks: Array<[number, number, number, number]> = [];
     const bs = new SeededRandom(seed).stream(`front.flank.breaks.${s}`);
-    for (let i = 0; i < 10; i++) breaks.push([bs.range(0.08, 0.92), bs.range(-0.2, 4.3), bs.range(0.14, 0.46), bs.range(0.05, 0.15)]);
+    for (let i = 0; i < 9; i++) breaks.push([bs.range(0.08, 0.92), bs.range(-0.2, 4.3), bs.range(0.14, 0.42), bs.range(0.04, 0.11)]);
     parts.push(
       grid(
         ts,
@@ -1275,7 +1283,7 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
             back = 0.07 * fade + 0.014 * Math.max(0, y) * fade + fbm(t * 3, y * 2.2, s, seed + 73, 2) * 0.008;
             for (const [bt, by, br, bd] of breaks) {
               const q = Math.hypot((t - bt) * flankLen, (y - by) * 0.8) / br;
-              if (q < 1) back += bd * (q < 0.72 ? 1 : (1 - q) / 0.28) * fade; // a spalled face: flat-bottomed, square-edged
+              if (q < 1) back += bd * (q < 0.6 ? 1 : (1 - q) / 0.4) * fade; // a spalled face: flat-bottomed, its edge worn
             }
           } else {
             back = (bed[0] - 0.1) * fade;
@@ -1372,12 +1380,18 @@ function buildSand(seed: number, detail: number): GeometryPart[] {
   // the court
   const xs = range(-COURT_X - 0.3, COURT_X + 0.3, step);
   const court = grid(xs, lines([0.2, 10.2, step]), (x, z) => [x, frontSandHeight(x, z, seed), z], true);
-  // the canyon, both legs, to 1.3 m beyond the mouth; its first row lies a finger under the court's last
-  const runs = lines([10.1, 10.2, 0.1], [10.2, 18.5, step * 1.5], [18.5, MOUTH_RUN + 1.3, step * 3]);
+  // the canyon: the straight leg and 0.6 m round the bend, where it comes down onto the first bent floor (flat, at the
+  // walker's floor), which is drawn from there on (index.ts). With FRONT_BENT_LEG_SAND it runs on to half a metre
+  // short of the mouth instead. Its first row lies a finger under the court's last.
+  const sandEnd = FRONT_BENT_LEG_SAND ? MOUTH_RUN - 0.5 : BEND_Z + 0.6;
+  const runs = lines([10.1, 10.2, 0.1], [10.2, 18.5, step * 1.5], [18.5, sandEnd, step * 3]);
   const vs = range(-1.95, 1.95, step * 1.5);
   const canyon = grid(runs, vs, (a, v) => {
     const p = canyonPoint(a, v);
-    return [p[0], frontSandHeight(p[0], p[1], seed) - (a < 10.15 ? 0.012 : 0), p[1]];
+    const h = frontSandHeight(p[0], p[1], seed) - (a < 10.15 ? 0.012 : 0);
+    const end = sstep(sandEnd - 0.6, sandEnd, a);
+    const floor = frontWalkFloor(p[1]);
+    return [p[0], h + (floor + 0.001 - h) * end, p[1]];
   }, true);
   return [{ geometry: court }, { geometry: canyon }];
 }

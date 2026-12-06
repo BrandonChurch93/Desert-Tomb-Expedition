@@ -89,8 +89,23 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     'front_star_frieze_and_solar_lintel',
   ]);
   // Round 2: the forms' sand lies on the walker's floor over the court and both legs of the canyon, so the first
-  // ground (whose ripples stand up to 55 mm above that floor) is not drawn.
-  if (forms.sand) FORMS_REPLACE.add('front_canyon_court_ground');
+  // ground's rippled straight floor (whose ripples stand up to 55 mm above that floor) is not drawn.
+  // Of that first ground only the bent leg's floor is still drawn: a flat box whose top is the walker's floor
+  // (-1.2), under the forms' sand and showing at the canyon's mouth as it did, so the camp's view is unchanged.
+  // It is the tail of the ground's triangles (geometry.ts merges the straight floor, then the bent floor).
+  if (forms.sand) {
+    const ground = group.getObjectByName('front_canyon_court_ground');
+    if (ground instanceof THREE.Mesh) {
+      const pos = ground.geometry.getAttribute('position');
+      // a vertex of the bent floor: on the box's top or bottom, and not behind the bend along the bent leg's line
+      const flat = (i: number): boolean =>
+        (Math.abs(pos.getY(i) + 1.2) < 1e-5 || Math.abs(pos.getY(i) + 1.5) < 1e-5) &&
+        pos.getX(i) * 0.5736 + (pos.getZ(i) - 22) * 0.8192 > -1.3;
+      let start = pos.count;
+      while (start >= 3 && flat(start - 1) && flat(start - 2) && flat(start - 3)) start -= 3;
+      ground.geometry.setDrawRange(start, pos.count - start);
+    }
+  }
   // The shared hero figures stay unless the figure trial is switched on (forms.ts, FRONT_FIGURE_TRIAL).
   if (forms.guardians) FORMS_REPLACE.add('front_seated_guardians');
   const HERO_REPLACED_BY_FORMS = ['front_facade_hero', 'front_sand_drifts_hero'];
