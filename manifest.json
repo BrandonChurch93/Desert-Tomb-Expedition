@@ -1,0 +1,22 @@
+{
+  "branch": "agent/hands-r27-ring-triangle-contact-proofs",
+  "r26_commit": "72074b5cc08133d4c376485611b19c9d42d6d61d",
+  "r27_commit": "c9142b08d552744a5a967a199ce1f7dd40bdb6fd",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4085,
+      "sha256": "1da53b8c165a886706c3fbb841ea21caad7050bd0747fa3a9843c28a52463519"
+    },
+    {
+      "path": "r27_ring_triangle_report.json",
+      "bytes": 3583,
+      "sha256": "e1918e253ea8913d544bd6f794ce9a144e37d3ff5bdbf30262ff3d9efefc77a1"
+    },
+    {
+      "path": "verify-r27-ring-triangles.mjs",
+      "bytes": 15234,
+      "sha256": "55bdc55ba0307c4d6d07d1c4699ab984f276307a40b876b7b66c25b8bf82cbaa"
+    }
+  ]
+}

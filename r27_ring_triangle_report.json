@@ -1,0 +1,169 @@
+{
+  "r26Weights": [
+    0.55,
+    1,
+    0.9,
+    0.25
+  ],
+  "r27Weights": [
+    0.55,
+    1,
+    0.875,
+    0.25
+  ],
+  "beforeR26": {
+    "ring": {
+      "minSigned3dMm": -0.027,
+      "insideVerts": 2,
+      "w05mm": 8,
+      "w1mm": 8,
+      "w2mm": 15,
+      "piercingTris": 12,
+      "triPairs": 20,
+      "radialEnvMinMm": -1.127,
+      "radialEnvNegVerts": 8,
+      "maxEnvBiasAtContactMm": 1.547
+    },
+    "pinky": {
+      "minSigned3dMm": 0.483,
+      "insideVerts": 0,
+      "w05mm": 1,
+      "w1mm": 3,
+      "w2mm": 21,
+      "piercingTris": 0,
+      "triPairs": 0,
+      "radialEnvMinMm": 0.009,
+      "radialEnvNegVerts": 0,
+      "maxEnvBiasAtContactMm": 1.557
+    },
+    "middle": {
+      "minSigned3dMm": 1.198,
+      "insideVerts": 0,
+      "w05mm": 0,
+      "w1mm": 0,
+      "w2mm": 3,
+      "piercingTris": 0,
+      "triPairs": 0,
+      "radialEnvMinMm": 0.909,
+      "radialEnvNegVerts": 0,
+      "maxEnvBiasAtContactMm": 1.027
+    },
+    "index": {
+      "minSigned3dMm": 1.035,
+      "insideVerts": 0,
+      "w05mm": 0,
+      "w1mm": 0,
+      "w2mm": 10,
+      "piercingTris": 0,
+      "triPairs": 0,
+      "radialEnvMinMm": 0.393,
+      "radialEnvNegVerts": 0,
+      "maxEnvBiasAtContactMm": 1.39
+    },
+    "thumb": {
+      "minSigned3dMm": 0.329,
+      "insideVerts": 0,
+      "w05mm": 2,
+      "w1mm": 5,
+      "w2mm": 20,
+      "piercingTris": 0,
+      "triPairs": 0,
+      "radialEnvMinMm": 0.092,
+      "radialEnvNegVerts": 0,
+      "maxEnvBiasAtContactMm": 1.82
+    },
+    "palm": {
+      "minSigned3dMm": 0.189,
+      "insideVerts": 0,
+      "w05mm": 4,
+      "w1mm": 13,
+      "w2mm": 31,
+      "piercingTris": 12,
+      "triPairs": 36,
+      "radialEnvMinMm": -0.601,
+      "radialEnvNegVerts": 9,
+      "maxEnvBiasAtContactMm": 1.47
+    }
+  },
+  "afterR27": {
+    "ring": {
+      "minSigned3dMm": 0.205,
+      "insideVerts": 0,
+      "w05mm": 4,
+      "w1mm": 8,
+      "w2mm": 14,
+      "piercingTris": 0,
+      "triPairs": 0,
+      "radialEnvMinMm": -0.848,
+      "radialEnvNegVerts": 6,
+      "maxEnvBiasAtContactMm": 1.494
+    },
+    "pinky": {
+      "minSigned3dMm": 0.483,
+      "insideVerts": 0,
+      "w05mm": 1,
+      "w1mm": 3,
+      "w2mm": 21,
+      "piercingTris": 0,
+      "triPairs": 0,
+      "radialEnvMinMm": 0.009,
+      "radialEnvNegVerts": 0,
+      "maxEnvBiasAtContactMm": 1.557
+    },
+    "middle": {
+      "minSigned3dMm": 1.199,
+      "insideVerts": 0,
+      "w05mm": 0,
+      "w1mm": 0,
+      "w2mm": 3,
+      "piercingTris": 0,
+      "triPairs": 0,
+      "radialEnvMinMm": 0.91,
+      "radialEnvNegVerts": 0,
+      "maxEnvBiasAtContactMm": 1.027
+    },
+    "index": {
+      "minSigned3dMm": 1.035,
+      "insideVerts": 0,
+      "w05mm": 0,
+      "w1mm": 0,
+      "w2mm": 10,
+      "piercingTris": 0,
+      "triPairs": 0,
+      "radialEnvMinMm": 0.393,
+      "radialEnvNegVerts": 0,
+      "maxEnvBiasAtContactMm": 1.39
+    },
+    "thumb": {
+      "minSigned3dMm": 0.329,
+      "insideVerts": 0,
+      "w05mm": 2,
+      "w1mm": 5,
+      "w2mm": 20,
+      "piercingTris": 0,
+      "triPairs": 0,
+      "radialEnvMinMm": 0.092,
+      "radialEnvNegVerts": 0,
+      "maxEnvBiasAtContactMm": 1.82
+    },
+    "palm": {
+      "minSigned3dMm": 0.189,
+      "insideVerts": 0,
+      "w05mm": 4,
+      "w1mm": 13,
+      "w2mm": 31,
+      "piercingTris": 12,
+      "triPairs": 36,
+      "radialEnvMinMm": -0.601,
+      "radialEnvNegVerts": 9,
+      "maxEnvBiasAtContactMm": 1.47
+    }
+  },
+  "otherToolAndXrInvarianceMm": {
+    "torch": 0,
+    "disc": 0,
+    "brush": 0,
+    "relaxed": 0,
+    "prybar_xr_performer_curlBias0": 0
+  }
+}
