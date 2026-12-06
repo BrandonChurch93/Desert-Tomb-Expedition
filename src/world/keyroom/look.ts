@@ -475,6 +475,22 @@ export const KEYROOM_LOOK = {
     galleryZ: KEYROOM_DOORS.exit.z - 0.05,
     deepShare: 0.40,
     farTorchShare: 0.3,
+    /**
+     * Look round 23 (a trial, one treatment): an aged edge round the far doorway, on this wall's own stone only (the
+     * face toward the gallery beside and over the opening, and the doorway's two sides and head from the gallery's
+     * edge inward). S07's doorway is rough stone whose edges are worn and darker than the faces; the round 21 jamb
+     * drew its sides as flat strips and, with the carried torch a step away, the face beside the opening near white
+     * (MEASURED on the return, half size: L 88 within 0.15 m of the opening on the torch's side).
+     *  - `widthM`: how far the worn band reaches from the opening's edge at its widest (it is broken by the stone's
+     *    grain: between 0.4 and 1.6 of this);
+     *  - `share`: the stone's colour kept in the band at the edge itself, `tint` the grime's colour;
+     *  - `chipShare`: the colour taken from the nicks along the edge;
+     *  - `mottle`: the unevenness given to the doorway's sides (0 = flat);
+     *  - `inwardM`: the treatment ends this far into the doorway from the gallery's edge, so the sides as the
+     *    doorway camera sees them from the room stand as round 21 left them.
+     * No light is added or removed, no geometry changes, and nothing beyond `widthM` x 1.6 of the opening changes.
+     */
+    agedEdge: { on: true, widthM: 0.12, share: 0.42, tint: [1.0, 0.86, 0.7], chipShare: 0.5, mottle: 0.3, inwardM: [0.1, 0.17] },
   },
 } as const;
 
@@ -843,6 +859,20 @@ float krJambFire(vec4 fire, vec3 nW) {
   float fall = 1.0 / max(pow(d, ${KEYROOM_LOOK.fireDecay.toFixed(3)}), 0.01);
   float edge = clamp(1.0 - pow(d / ${KEYROOM_LOOK.fireReachM.toFixed(3)}, 4.0), 0.0, 1.0);
   return ${(1 - KEYROOM_LOOK.farJamb.farTorchShare).toFixed(2)} * krIsFarTorch(fire) * fire.w * clamp(dot(nW, l) / d, 0.0, 1.0) * fall * edge * edge;
+}
+float krAgeHash(vec3 p) {
+  p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+  p += dot(p, p.yxz + 33.33);
+  return fract((p.x + p.y) * p.z);
+}
+float krAgeNoise(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(krAgeHash(i), krAgeHash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(krAgeHash(i + vec3(0.0, 1.0, 0.0)), krAgeHash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+    mix(mix(krAgeHash(i + vec3(0.0, 0.0, 1.0)), krAgeHash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(krAgeHash(i + vec3(0.0, 1.0, 1.0)), krAgeHash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
+    f.z);
 }`,
       )
       .replace(
@@ -853,7 +883,25 @@ float krJambFire(vec4 fire, vec3 nW) {
 		float krJ = max(krFarJamb(vKrJambW, normalize(cross(dFdx(vKrJambW), dFdy(vKrJambW)))), step(${(KEYROOM_LOOK.farJamb.galleryZ + 0.002).toFixed(3)}, vKrJambW.z));
 		float krJointed = clamp(dot(diffuseColor.rgb, vec3(0.3333)) / max(dot(diffuse, vec3(0.3333)), 1e-4), 0.0, 1.2);
 		diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${KEYROOM_LOOK.stoneBase.wall.map((v) => v.toFixed(4)).join(', ')}) * krJointed * krFarJambShare(vKrJambW), krJ);
-	}`,
+	}${
+          KEYROOM_LOOK.farJamb.agedEdge.on
+            ? `
+	{
+		// look round 23 (a trial): the aged edge round the far doorway (metres from the opening's edge on the gallery's side)
+		float krOut = length(max(vec2(abs(vKrJambW.x - ${KEYROOM_DOORS.exit.x.toFixed(3)}) - ${(KEYROOM_DOORS.exit.width / 2).toFixed(3)}, vKrJambW.y - ${(KEYROOM_BOUNDS.floorLevel + KEYROOM_DOORS.exit.height).toFixed(3)}), 0.0));
+		float krIn = max(vKrJambW.z - ${KEYROOM_LOOK.farJamb.galleryZ.toFixed(3)}, 0.0);
+		float krD = sqrt(krOut * krOut + krIn * krIn);
+		float krNear = 1.0 - smoothstep(${KEYROOM_LOOK.farJamb.agedEdge.inwardM[0].toFixed(3)}, ${KEYROOM_LOOK.farJamb.agedEdge.inwardM[1].toFixed(3)}, krIn);
+		float krBroad = krAgeNoise(vKrJambW * 5.0 + 1.7);
+		float krFine = krAgeNoise(vKrJambW * 37.0 + 11.0);
+		float krWear = krNear * (1.0 - smoothstep(0.0, ${KEYROOM_LOOK.farJamb.agedEdge.widthM.toFixed(3)} * (0.4 + 1.2 * krBroad), krD + 0.02 * (krFine - 0.5)));
+		float krChip = krNear * smoothstep(0.58, 0.72, krFine) * (1.0 - smoothstep(0.0, ${(KEYROOM_LOOK.farJamb.agedEdge.widthM * 0.5).toFixed(3)}, krD));
+		float krSide = krNear * krFarJamb(vKrJambW, normalize(cross(dFdx(vKrJambW), dFdy(vKrJambW))));
+		diffuseColor.rgb *= mix(vec3(1.0), vec3(${KEYROOM_LOOK.farJamb.agedEdge.tint.map((v) => v.toFixed(3)).join(', ')}) * ${KEYROOM_LOOK.farJamb.agedEdge.share.toFixed(3)}, krWear) * (1.0 - ${KEYROOM_LOOK.farJamb.agedEdge.chipShare.toFixed(3)} * krChip);
+		diffuseColor.rgb *= mix(1.0, ${(1 - KEYROOM_LOOK.farJamb.agedEdge.mottle).toFixed(3)} + ${(2 * KEYROOM_LOOK.farJamb.agedEdge.mottle).toFixed(3)} * krAgeNoise(vKrJambW * 13.0 + 3.0), krSide);
+	}`
+            : ''
+        }`,
       )
       .replace(
         '#include <lights_fragment_end>',
@@ -868,7 +916,7 @@ float krJambFire(vec4 fire, vec3 nW) {
 	}`,
       );
   };
-  material.customProgramCacheKey = (): string => `${beforeKey.call(material)}|keyroom_far_jamb_1`;
+  material.customProgramCacheKey = (): string => `${beforeKey.call(material)}|keyroom_far_jamb_1${KEYROOM_LOOK.farJamb.agedEdge.on ? '|aged_edge_1' : ''}`;
   material.needsUpdate = true;
 }
 
