@@ -96,6 +96,14 @@ describe('camp foreground open crate tools — single interactive tool per item,
         // 2. Transform interactive tool to its resting pose inside the crate
         asset.root.position.set(p[0], p[1], p[2]);
         asset.root.rotation.set(rot[0], rot[1], rot[2], 'YXZ');
+        if (id === 'disc') {
+          // Measure the actual face normal after the same YXZ transform as the world.
+          const face = new THREE.Vector3(0, 0, 1).applyQuaternion(asset.root.quaternion);
+          const crateForward = new THREE.Vector3(0, 0, 1)
+            .applyAxisAngle(new THREE.Vector3(0, 1, 0), CAMP_OPEN_CRATE.turnYDeg * DEG2RAD);
+          expect(face.angleTo(new THREE.Vector3(0, 1, 0)) / DEG2RAD).toBeCloseTo(12, 6);
+          expect(face.dot(crateForward)).toBeGreaterThan(0);
+        }
         const box = crateLocalVertexBox(asset.root, worldToCrate);
         toolBoxes.push([id, box]);
 
