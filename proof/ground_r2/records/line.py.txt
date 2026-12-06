@@ -1,0 +1,15 @@
+# line.py <picture> <run> <in|out>: brightness on the court slab's end face (z 22, x -3.3..-1.7 and 1.7..3.3, 1.5 cm under its top)
+# against the slab's top 0.15 m behind it; the darkest 3x3 pixel mean near each projected point. Nothing is drawn.
+import sys, numpy as np
+from PIL import Image
+sys.path.insert(0,'/home/user/workspace/dte/out/work/ground_r2'); from colour import project
+im=np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(float); H,W=im.shape[:2]; L=im@[0.2126,0.7152,0.0722]; run=float(sys.argv[2]); inward=sys.argv[3]=='in'
+def lum(p,r):
+    q=project(run,inward,p,W,H)
+    if q is None or not (r<=q[0]<W-r and r<=q[1]<H-r): return None
+    x,y=int(q[0]),int(q[1]); w=L[y-r:y+r+1,x-r:x+r+1]
+    return min(w[j:j+3,i:i+3].mean() for j in range(w.shape[0]-2) for i in range(w.shape[1]-2))
+for side,xs in (('left',np.arange(-3.3,-1.69,0.2)),('right',np.arange(1.7,3.31,0.2))):
+    a=[lum((x,-1.215,22.0),3) for x in xs]; b=[lum((x,-1.2,21.85),3) for x in xs]; a=[v for v in a if v is not None]; b=[v for v in b if v is not None]
+    if a and b: print('%s: darkest on the end face, mean over %d places %.1f; slab top behind it %.1f; difference %.1f'%(side,len(a),np.mean(a),np.mean(b),np.mean(b)-np.mean(a)))
+    else: print(side,'not in the picture')
