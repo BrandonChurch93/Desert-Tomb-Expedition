@@ -63,4 +63,51 @@ describe('roughLod (gallery-local playable king distance LOD)', () => {
     sharedGeom.dispose();
     mat.dispose();
   });
+
+  it('transitions cleanly through two-tier LOD0 <-> LOD1 <-> LOD2 with hysteresis and restores LOD0 on film', () => {
+    const sharedGeom = new THREE.SphereGeometry(0.5, 32, 24);
+    const mat = new THREE.MeshBasicMaterial();
+    const bay4Root = new THREE.Group();
+    bay4Root.add(new THREE.Mesh(sharedGeom, mat));
+    const bay6Root = new THREE.Group();
+    bay6Root.add(new THREE.Mesh(sharedGeom, mat));
+
+    const ctrl = createRoughKingLodController(
+      [
+        { id: 'king8', slot: 'left_4', root: bay4Root, centerXZ: [-3.7, -85.9] },
+        { id: 'king5_left6', slot: 'left_6', root: bay6Root, centerXZ: [-3.7, -92.9] },
+      ],
+      {
+        cellSizeM: 0.1,
+        farSwitchM: 14.2,
+        nearSwitchM: 12.8,
+        deepCellSizeM: 0.22,
+        deepFarSwitchM: 17.8,
+        deepNearSwitchM: 16.2,
+      },
+    );
+
+    // At entry_walk (z = -71.2): Bay 4 (~15.1m) -> LOD1, Bay 6 (~22.0m) -> LOD2
+    ctrl.update(new THREE.Vector3(0, -1.85, -71.2), 'rough');
+    expect(ctrl.getStats().lod1Kings).toBe(1);
+    expect(ctrl.getStats().lod2Kings).toBe(1);
+
+    // Walk forward to z = -76.5: Bay 4 (~10.1m) -> LOD0, Bay 6 (~16.8m, inside LOD2 hysteresis) -> stays LOD2
+    ctrl.update(new THREE.Vector3(0, -1.85, -76.5), 'rough');
+    expect(ctrl.getStats().lod1Kings).toBe(0);
+    expect(ctrl.getStats().lod2Kings).toBe(1);
+
+    // Walk forward to z = -78.0: Bay 6 (~15.3m <= 16.2m) -> upgrades to LOD1
+    ctrl.update(new THREE.Vector3(0, -1.85, -78.0), 'rough');
+    expect(ctrl.getStats().lod1Kings).toBe(1);
+    expect(ctrl.getStats().lod2Kings).toBe(0);
+
+    // Film tier always restores full LOD0
+    ctrl.update(new THREE.Vector3(0, -1.85, -71.2), 'film');
+    expect(ctrl.getStats().lodKings).toBe(0);
+
+    ctrl.dispose();
+    sharedGeom.dispose();
+    mat.dispose();
+  });
 });

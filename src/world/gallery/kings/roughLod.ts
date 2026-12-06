@@ -5,19 +5,33 @@
 import * as THREE from 'three';
 
 export interface RoughKingLodConfig {
-  /** Spatial clustering cell size in mesh-local metres. */
+  /** Spatial clustering cell size in mesh-local metres for mid-far LOD1. */
   readonly cellSizeM: number;
-  /** Horizontal distance (m) at or beyond which a distant king switches to LOD in rough play. */
+  /** Horizontal distance (m) at or beyond which a distant king switches to LOD1 in rough play. */
   readonly farSwitchM: number;
-  /** Horizontal distance (m) at or closer than which a king restores full geometry (hysteresis). */
+  /** Horizontal distance (m) at or closer than which a LOD1 king restores full geometry (hysteresis). */
   readonly nearSwitchM: number;
+  /** Spatial clustering cell size in mesh-local metres for deep-far LOD2 (dark far bays). */
+  readonly deepCellSizeM?: number;
+  /** Horizontal distance (m) at or beyond which a distant king switches to LOD2 in rough play. */
+  readonly deepFarSwitchM?: number;
+  /** Horizontal distance (m) at or closer than which a LOD2 king restores LOD1 (hysteresis). */
+  readonly deepNearSwitchM?: number;
 }
 
-/** Conservative default: keeps Bays 1-4 full at gallery.look, simplifies dark far Bays 5-8. */
+/**
+ * R59B two-tier distance LOD (rough play only; film tier and Bay 1 always stay full):
+ * - Bays 1-3 (brightly lit near/mid statues) stay 100% full at entry_walk and gallery.look.
+ * - LOD1 (0.032 m cell, >=14.2 m) picks up dim Bay 4 (~15.1 m at entry).
+ * - LOD2 (0.078 m cell, >=17.8 m) simplifies dark, crowded far Bays 5-8 (18.5-28.9 m at entry).
+ */
 export const DEFAULT_ROUGH_KING_LOD: RoughKingLodConfig = {
   cellSizeM: 0.032,
-  farSwitchM: 15.5,
-  nearSwitchM: 14.0,
+  farSwitchM: 14.2,
+  nearSwitchM: 12.8,
+  deepCellSizeM: 0.078,
+  deepFarSwitchM: 17.8,
+  deepNearSwitchM: 16.2,
 };
 
 /**
@@ -158,24 +172,34 @@ export interface RoughKingLodTarget {
   readonly centerXZ: readonly [number, number];
 }
 
+type LodLevel = 0 | 1 | 2;
+
 interface MeshPair {
   readonly mesh: THREE.Mesh;
   readonly full: THREE.BufferGeometry;
-  readonly lod: THREE.BufferGeometry;
+  readonly lod1: THREE.BufferGeometry;
+  readonly lod2: THREE.BufferGeometry;
 }
 
 interface KingLodState {
   readonly target: RoughKingLodTarget;
   readonly pairs: readonly MeshPair[];
   readonly pinnedFull: boolean;
-  usingLod: boolean;
+  lodLevel: LodLevel;
 }
 
 export interface RoughKingLodController {
   /** Updates king geometry selection for the current camera position and render tier. */
   update(cameraPos: THREE.Vector3, tier: string): void;
   /** Returns counts of kings currently using LOD vs full geometry. */
-  getStats(): { totalKings: number; lodKings: number; fullTriangles: number; activeTriangles: number };
+  getStats(): {
+    totalKings: number;
+    lodKings: number;
+    lod1Kings: number;
+    lod2Kings: number;
+    fullTriangles: number;
+    activeTriangles: number;
+  };
   /** Restores all full geometries and disposes generated LOD BufferGeometries. */
   dispose(): void;
 }
@@ -191,10 +215,17 @@ export function createRoughKingLodController(
   targets: readonly RoughKingLodTarget[],
   config: RoughKingLodConfig = DEFAULT_ROUGH_KING_LOD,
 ): RoughKingLodController {
-  // Share one generated LOD BufferGeometry per unique source BufferGeometry (far-bay clones reuse source geometry)
-  const lodCache = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
+  // Share one generated LOD BufferGeometry per unique source BufferGeometry per tier
+  const lod1Cache = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
+  const lod2Cache = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
   const generatedLods: THREE.BufferGeometry[] = [];
   const states: KingLodState[] = [];
+
+  const hasDeepTier =
+    typeof config.deepCellSizeM === 'number' &&
+    config.deepCellSizeM > config.cellSizeM &&
+    typeof config.deepFarSwitchM === 'number' &&
+    typeof config.deepNearSwitchM === 'number';
 
   for (const target of targets) {
     // Always protect Bay 1 (near left & near right kings + bases) at every distance
@@ -205,23 +236,34 @@ export function createRoughKingLodController(
         if (!(obj instanceof THREE.Mesh)) return;
         const full = obj.geometry;
         if (!(full instanceof THREE.BufferGeometry)) return;
-        let lod = lodCache.get(full);
-        if (!lod) {
-          lod = buildClusteredLodGeometry(full, config.cellSizeM);
-          lodCache.set(full, lod);
-          if (lod !== full) generatedLods.push(lod);
+        let lod1 = lod1Cache.get(full);
+        if (!lod1) {
+          lod1 = buildClusteredLodGeometry(full, config.cellSizeM);
+          lod1Cache.set(full, lod1);
+          if (lod1 !== full) generatedLods.push(lod1);
         }
-        pairs.push({ mesh: obj, full, lod });
+        let lod2 = lod1;
+        if (hasDeepTier) {
+          const cached2 = lod2Cache.get(full);
+          if (cached2) {
+            lod2 = cached2;
+          } else {
+            lod2 = buildClusteredLodGeometry(full, config.deepCellSizeM!);
+            lod2Cache.set(full, lod2);
+            if (lod2 !== full && lod2 !== lod1) generatedLods.push(lod2);
+          }
+        }
+        pairs.push({ mesh: obj, full, lod1, lod2 });
       });
     }
-    states.push({ target, pairs, pinnedFull, usingLod: false });
+    states.push({ target, pairs, pinnedFull, lodLevel: 0 });
   }
 
-  const applyState = (st: KingLodState, useLod: boolean): void => {
-    if (st.usingLod === useLod) return;
-    st.usingLod = useLod;
+  const applyLevel = (st: KingLodState, level: LodLevel): void => {
+    if (st.lodLevel === level) return;
+    st.lodLevel = level;
     for (const p of st.pairs) {
-      p.mesh.geometry = useLod ? p.lod : p.full;
+      p.mesh.geometry = level === 0 ? p.full : level === 1 ? p.lod1 : p.lod2;
     }
   };
 
@@ -230,35 +272,60 @@ export function createRoughKingLodController(
       const allowLod = tier === 'rough';
       for (const st of states) {
         if (!allowLod || st.pinnedFull) {
-          applyState(st, false);
+          applyLevel(st, 0);
           continue;
         }
         const dx = cameraPos.x - st.target.centerXZ[0];
         const dz = cameraPos.z - st.target.centerXZ[1];
         const dist = Math.hypot(dx, dz);
-        if (!st.usingLod && dist >= config.farSwitchM) {
-          applyState(st, true);
-        } else if (st.usingLod && dist <= config.nearSwitchM) {
-          applyState(st, false);
+
+        let next: LodLevel = st.lodLevel;
+        if (hasDeepTier) {
+          const deepFar = config.deepFarSwitchM!;
+          const deepNear = config.deepNearSwitchM!;
+          if (next === 0) {
+            if (dist >= deepFar) next = 2;
+            else if (dist >= config.farSwitchM) next = 1;
+          } else if (next === 1) {
+            if (dist >= deepFar) next = 2;
+            else if (dist <= config.nearSwitchM) next = 0;
+          } else {
+            if (dist <= config.nearSwitchM) next = 0;
+            else if (dist <= deepNear) next = 1;
+          }
+        } else {
+          if (next === 0 && dist >= config.farSwitchM) next = 1;
+          else if (next !== 0 && dist <= config.nearSwitchM) next = 0;
         }
+        applyLevel(st, next);
       }
     },
     getStats() {
-      let lodKings = 0;
+      let lod1Kings = 0;
+      let lod2Kings = 0;
       let fullTriangles = 0;
       let activeTriangles = 0;
       for (const st of states) {
-        if (st.usingLod) lodKings++;
+        if (st.lodLevel === 1) lod1Kings++;
+        else if (st.lodLevel === 2) lod2Kings++;
         for (const p of st.pairs) {
           fullTriangles += geometryTriangles(p.full);
-          activeTriangles += geometryTriangles(st.usingLod ? p.lod : p.full);
+          const g = st.lodLevel === 0 ? p.full : st.lodLevel === 1 ? p.lod1 : p.lod2;
+          activeTriangles += geometryTriangles(g);
         }
       }
-      return { totalKings: states.length, lodKings, fullTriangles, activeTriangles };
+      return {
+        totalKings: states.length,
+        lodKings: lod1Kings + lod2Kings,
+        lod1Kings,
+        lod2Kings,
+        fullTriangles,
+        activeTriangles,
+      };
     },
     dispose(): void {
       for (const st of states) {
-        applyState(st, false);
+        applyLevel(st, 0);
       }
       for (const g of generatedLods) {
         g.dispose();
