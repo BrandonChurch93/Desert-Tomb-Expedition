@@ -477,12 +477,55 @@ export class Engine {
 
   // ---- blockout live / autopilot / reading test --------------------------------------------------------------
 
-  private desktopPickupEase: {
-    toolId: ToolId;
-    hand: 'left' | 'right';
-    startS: number;
-    durationS: number;
-  } | null = null;
+  private lastRestingToolPoses = new Map<ToolId, { pos: THREE.Vector3; quat: THREE.Quaternion }>();
+
+  private desktopGrasps: Partial<
+    Record<
+      'left' | 'right',
+      {
+        toolId: ToolId;
+        hand: 'left' | 'right';
+        startS: number;
+        reachEndS: number;
+        closeEndS: number;
+        liftEndS: number;
+        restWorldPos: THREE.Vector3;
+        restWorldQuat: THREE.Quaternion;
+        restMountPos: THREE.Vector3;
+        restMountQuat: THREE.Quaternion;
+        shaftFlipPi: boolean;
+        mounted: boolean;
+      }
+    >
+  > = {};
+
+  private computeDesktopGraspHandWorld(
+    handRig: { root: THREE.Object3D; toolMount: THREE.Object3D },
+    restWorldPos: THREE.Vector3,
+    restWorldQuat: THREE.Quaternion,
+    restMountPos: THREE.Vector3,
+    restMountQuat: THREE.Quaternion,
+    shaftFlipPi: boolean,
+  ): { pos: THREE.Vector3; quat: THREE.Quaternion } {
+    handRig.root.updateMatrixWorld(true);
+    const invRoot = handRig.root.matrixWorld.clone().invert();
+    const mountInRoot = new THREE.Matrix4().multiplyMatrices(invRoot, handRig.toolMount.matrixWorld);
+    const mountLocal = new THREE.Matrix4().compose(restMountPos, restMountQuat, new THREE.Vector3(1, 1, 1));
+    const toolInRoot = new THREE.Matrix4().multiplyMatrices(mountInRoot, mountLocal);
+    const invToolInRoot = toolInRoot.clone().invert();
+
+    const targetQuat = restWorldQuat.clone();
+    if (shaftFlipPi) {
+      targetQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
+    }
+    const targetWorld = new THREE.Matrix4().compose(restWorldPos, targetQuat, new THREE.Vector3(1, 1, 1));
+    const handRootWorld = new THREE.Matrix4().multiplyMatrices(targetWorld, invToolInRoot);
+    const pos = new THREE.Vector3();
+    const quat = new THREE.Quaternion();
+    const scale = new THREE.Vector3();
+    handRootWorld.decompose(pos, quat, scale);
+    return { pos, quat };
+  }
 
   private syncDesktopHeldHands(): void {
     if (!this.blockout || !this.walkSim) return;
@@ -498,6 +541,24 @@ export class Engine {
     }
     const { handsPair, toolMeshes, toolsGroup } = this.blockout;
     const inv = this.walkSim.state.tools.inventory;
+    const nowS = this.walkSim.state.elapsedSeconds;
+
+    // Record exact resting world poses of tools currently visible in toolsGroup so pickup grasps
+    // target the true resting shaft coordinates (camp_crate, ground, holder) without snapping.
+    for (const id of ALL_TOOL_IDS) {
+      const obj = toolMeshes.get(id);
+      if (!obj) continue;
+      const loc = inv[id].location;
+      if (loc !== 'other_hand' && loc !== 'main_hand' && obj.parent === toolsGroup && obj.visible) {
+        obj.updateMatrixWorld(true);
+        const pos = new THREE.Vector3();
+        const quat = new THREE.Quaternion();
+        const scale = new THREE.Vector3();
+        obj.matrixWorld.decompose(pos, quat, scale);
+        this.lastRestingToolPoses.set(id, { pos, quat });
+      }
+    }
+
     let leftTool: ToolId | null = null;
     let rightTool: ToolId | null = null;
     for (const id of ALL_TOOL_IDS) {
@@ -517,10 +578,16 @@ export class Engine {
         obj.rotation.set(0, 0, 0);
       }
     }
+    if (this.desktopGrasps.left && this.desktopGrasps.left.toolId !== leftTool) {
+      delete this.desktopGrasps.left;
+    }
+    if (this.desktopGrasps.right && this.desktopGrasps.right.toolId !== rightTool) {
+      delete this.desktopGrasps.right;
+    }
 
     if (!leftTool && !rightTool) {
       this.mountedToolsInHands = false;
-      this.desktopPickupEase = null;
+      this.desktopGrasps = {};
       handsPair.left.setGrip('relaxed');
       handsPair.right.setGrip('relaxed');
       handsPair.root.visible = false;
@@ -537,13 +604,12 @@ export class Engine {
     handsPair.right.root.visible = rightTool !== null;
     handsPair.left.root.getObjectByName('explorer_wrist_sleeve_pivot_left')?.rotation.set(0, 0, 0);
     handsPair.right.root.getObjectByName('explorer_wrist_sleeve_pivot_right')?.rotation.set(0, 0, 0);
-    handsPair.left.setGrip(gripFor(leftTool));
-    handsPair.right.setGrip(gripFor(rightTool));
 
     const mountDesktopTool = (toolId: ToolId, hand: 'left' | 'right') => {
       const obj = toolMeshes.get(toolId);
       if (!obj) return;
-      const mount = hand === 'left' ? handsPair.left.toolMount : handsPair.right.toolMount;
+      const handRig = hand === 'left' ? handsPair.left : handsPair.right;
+      const mount = handRig.toolMount;
       const restPos = toolId === 'torch' ? new THREE.Vector3(0, -0.02, 0) : new THREE.Vector3(0, 0, 0);
       const restQuat = new THREE.Quaternion().setFromEuler(
         toolId === 'torch'
@@ -552,28 +618,81 @@ export class Engine {
             ? new THREE.Euler(-0.24, -0.35, -0.1, 'XYZ')
             : new THREE.Euler(0, 0, 0, 'XYZ'),
       );
-      if (obj.parent !== mount) {
-        if (obj.parent === toolsGroup && obj.visible) {
-          this.desktopPickupEase = {
+
+      let grasp = this.desktopGrasps[hand];
+      if (obj.parent !== mount && (!grasp || grasp.toolId !== toolId)) {
+        const resting = this.lastRestingToolPoses.get(toolId);
+        if (resting) {
+          handRig.setGrip(gripFor(toolId));
+          const shoulder = this.camera.position.clone().add(new THREE.Vector3(0, -0.22, 0));
+          const c0 = this.computeDesktopGraspHandWorld(handRig, resting.pos, resting.quat, restPos, restQuat, false);
+          const c1 = this.computeDesktopGraspHandWorld(handRig, resting.pos, resting.quat, restPos, restQuat, true);
+          const cuff0 = new THREE.Vector3(0, 0, 0.24).applyQuaternion(c0.quat).add(c0.pos);
+          const cuff1 = new THREE.Vector3(0, 0, 0.24).applyQuaternion(c1.quat).add(c1.pos);
+          const shaftFlipPi = cuff1.distanceToSquared(shoulder) < cuff0.distanceToSquared(shoulder);
+
+          grasp = {
             toolId,
             hand,
-            startS: this.walkSim!.state.elapsedSeconds,
-            durationS: 0.25,
+            startS: nowS,
+            reachEndS: nowS + 0.24,
+            closeEndS: nowS + 0.38,
+            liftEndS: nowS + 0.72,
+            restWorldPos: resting.pos.clone(),
+            restWorldQuat: resting.quat.clone(),
+            restMountPos: restPos.clone(),
+            restMountQuat: restQuat.clone(),
+            shaftFlipPi,
+            mounted: false,
           };
+          this.desktopGrasps[hand] = grasp;
         }
-        mount.add(obj);
       }
+
+      if (grasp && grasp.toolId === toolId) {
+        if (nowS < grasp.reachEndS) {
+          handRig.setGrip('relaxed');
+          if (obj.parent !== toolsGroup) toolsGroup.add(obj);
+          obj.position.copy(grasp.restWorldPos);
+          obj.quaternion.copy(grasp.restWorldQuat);
+          obj.visible = true;
+          return;
+        }
+        if (nowS < grasp.closeEndS) {
+          handRig.setGrip(gripFor(toolId));
+          if (obj.parent !== toolsGroup) toolsGroup.add(obj);
+          obj.position.copy(grasp.restWorldPos);
+          obj.quaternion.copy(grasp.restWorldQuat);
+          obj.visible = true;
+          return;
+        }
+        handRig.setGrip(gripFor(toolId));
+        if (obj.parent !== mount) mount.add(obj);
+        obj.position.copy(restPos);
+        obj.quaternion.copy(restQuat);
+        obj.visible = true;
+        grasp.mounted = true;
+        if (nowS >= grasp.liftEndS) {
+          delete this.desktopGrasps[hand];
+        }
+        return;
+      }
+
+      handRig.setGrip(gripFor(toolId));
+      if (obj.parent !== mount) mount.add(obj);
       obj.position.copy(restPos);
       obj.quaternion.copy(restQuat);
       obj.visible = true;
     };
 
     if (leftTool) mountDesktopTool(leftTool, 'left');
+    else handsPair.left.setGrip('relaxed');
     if (rightTool) mountDesktopTool(rightTool, 'right');
+    else handsPair.right.setGrip('relaxed');
 
     this.mountedToolsInHands = true;
     this.carriedTorchActive = inv.torch.lit && (leftTool === 'torch' || rightTool === 'torch');
-    this.applyHandsMotionPose(this.walkSim.state.elapsedSeconds);
+    this.applyHandsMotionPose(nowS);
     handsPair.root.visible = true;
   }
 
@@ -583,9 +702,9 @@ export class Engine {
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
-    this.syncDesktopHeldHands();
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
     this.blockout.syncTools(s.tools);
+    this.syncDesktopHeldHands();
     if (!this.readingTestView) {
       const outside = s.walker.z > 0;
       const bg = this.scene.background;
@@ -1350,19 +1469,73 @@ export class Engine {
       handsRoot.quaternion.copy(this.camera.quaternion);
       handsRoot.updateMatrixWorld(true);
 
-      if (this.desktopPickupEase && this.walkSim && !this.performerClip && !this.inSession) {
-        const ease = this.desktopPickupEase;
-        const obj = this.blockout.toolMeshes.get(ease.toolId);
-        const handRig = ease.hand === 'left' ? this.blockout.handsPair.left : this.blockout.handsPair.right;
-        const elapsed = this.walkSim.state.elapsedSeconds - ease.startS;
-        if (!obj || obj.parent !== handRig.toolMount || elapsed < 0 || elapsed >= ease.durationS) {
-          this.desktopPickupEase = null;
-        } else {
-          const u = elapsed / ease.durationS;
-          const alpha = u * u * (3 - 2 * u);
-          // Raise the hand and locked tool together as one solid unit from the lower edge (never detached).
-          handRig.root.position.y -= (1 - alpha) * 0.24;
-          handsRoot.updateMatrixWorld(true);
+      if (this.walkSim && !this.performerClip && !this.inSession) {
+        const nowS = this.walkSim.state.elapsedSeconds;
+        handsRoot.updateMatrixWorld(true);
+        const invHandsRoot = handsRoot.matrixWorld.clone().invert();
+        const shoulder = this.camera.position.clone().add(new THREE.Vector3(0, -0.22, 0));
+
+        for (const side of ['left', 'right'] as const) {
+          const grasp = this.desktopGrasps[side];
+          if (!grasp) continue;
+          const handRig = side === 'left' ? this.blockout.handsPair.left : this.blockout.handsPair.right;
+          if (nowS < grasp.startS || nowS >= grasp.liftEndS) {
+            delete this.desktopGrasps[side];
+            continue;
+          }
+
+          // Snapshot the normal camera-relative carry world pose before applying grasp placement.
+          handRig.root.updateMatrixWorld(true);
+          const carryWorldPos = new THREE.Vector3();
+          const carryWorldQuat = new THREE.Quaternion();
+          const carryWorldScale = new THREE.Vector3();
+          handRig.root.matrixWorld.decompose(carryWorldPos, carryWorldQuat, carryWorldScale);
+
+          const graspPose = this.computeDesktopGraspHandWorld(
+            handRig,
+            grasp.restWorldPos,
+            grasp.restWorldQuat,
+            grasp.restMountPos,
+            grasp.restMountQuat,
+            grasp.shaftFlipPi,
+          );
+
+          const targetWorldPos = new THREE.Vector3();
+          const targetWorldQuat = new THREE.Quaternion();
+
+          if (nowS < grasp.reachEndS) {
+            // Phase 1 (reach): open hand descends/approaches from shoulder side directly to the resting shaft.
+            const u = Math.max(0, Math.min(1, (nowS - grasp.startS) / (grasp.reachEndS - grasp.startS)));
+            const alpha = u * u * (3 - 2 * u);
+            const towardShoulder = shoulder.clone().sub(graspPose.pos);
+            if (towardShoulder.lengthSq() > 1e-6) towardShoulder.normalize();
+            const approachPos = graspPose.pos
+              .clone()
+              .addScaledVector(towardShoulder, 0.16)
+              .add(new THREE.Vector3(0, 0.11, 0));
+            targetWorldPos.lerpVectors(approachPos, graspPose.pos, alpha);
+            targetWorldQuat.copy(graspPose.quat);
+          } else if (nowS < grasp.closeEndS) {
+            // Phase 2 (close): hand holds at exact shaft contact while fingers close around the shaft.
+            targetWorldPos.copy(graspPose.pos);
+            targetWorldQuat.copy(graspPose.quat);
+          } else {
+            // Phase 3 (lift): hand + locked tool lift smoothly from resting shaft into camera-relative carry.
+            const u = Math.max(0, Math.min(1, (nowS - grasp.closeEndS) / (grasp.liftEndS - grasp.closeEndS)));
+            const alpha = u * u * (3 - 2 * u);
+            targetWorldPos.lerpVectors(graspPose.pos, carryWorldPos, alpha);
+            targetWorldQuat.slerpQuaternions(graspPose.quat, carryWorldQuat, alpha);
+          }
+
+          const targetWorldMat = new THREE.Matrix4().compose(targetWorldPos, targetWorldQuat, new THREE.Vector3(1, 1, 1));
+          const localMat = new THREE.Matrix4().multiplyMatrices(invHandsRoot, targetWorldMat);
+          const lp = new THREE.Vector3();
+          const lq = new THREE.Quaternion();
+          const ls = new THREE.Vector3();
+          localMat.decompose(lp, lq, ls);
+          handRig.root.position.copy(lp);
+          handRig.root.quaternion.copy(lq);
+          handRig.root.updateMatrixWorld(true);
         }
       }
     }
