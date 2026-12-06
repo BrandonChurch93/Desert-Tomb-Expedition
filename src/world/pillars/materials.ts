@@ -10,6 +10,7 @@ export interface PillarsMaterials {
   readonly sandstoneFloor: THREE.MeshStandardMaterial;
   readonly sandstoneWallRelief: THREE.MeshStandardMaterial;
   readonly carvedSandstone: THREE.MeshStandardMaterial;
+  readonly farDoorSurround: THREE.MeshStandardMaterial;
   readonly ceilingStone: THREE.MeshStandardMaterial;
   readonly gildedColumn: THREE.MeshStandardMaterial;
   readonly sunSealGold: THREE.MeshStandardMaterial;
@@ -57,6 +58,18 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     color: 0xa69072,
     roughness: 0.88,
     metalness: 0.03,
+  });
+
+  // Dedicated pale carved limestone for the monumental far door surround (zero emissive; catches existing fire & torch light)
+  const farDoorSurround = new THREE.MeshStandardMaterial({
+    name: 'pillars_far_door_surround_mat',
+    map: atlas.sandstoneFloor.map,
+    roughnessMap: atlas.sandstoneFloor.roughnessMap,
+    bumpMap: atlas.sandstoneFloor.bumpMap,
+    bumpScale: 0.055,
+    color: 0xe8cfa2,
+    roughness: 0.76,
+    metalness: 0.04,
   });
 
   const ceilingStone = new THREE.MeshStandardMaterial({
@@ -217,6 +230,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     sandstoneFloor,
     sandstoneWallRelief,
     carvedSandstone,
+    farDoorSurround,
     ceilingStone,
     gildedColumn,
     sunSealGold,
@@ -237,6 +251,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     sandstoneFloor,
     sandstoneWallRelief,
     carvedSandstone,
+    farDoorSurround,
     ceilingStone,
     gildedColumn,
     sunSealGold,

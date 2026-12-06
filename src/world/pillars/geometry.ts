@@ -460,48 +460,76 @@ export function buildPillarsGeometry(
     });
   }
 
-  // Far door monumental carved frame (4.0 x 6.0 m) + projecting cavetto cornice
-  stoneParts.push({
-    geometry: new THREE.BoxGeometry(
-      PILLARS_FAR_DOOR.frameJambLeft.size[0],
-      PILLARS_FAR_DOOR.frameJambLeft.size[1],
-      PILLARS_FAR_DOOR.frameJambLeft.size[2],
-    ),
-    matrix: makeTransform(
-      PILLARS_FAR_DOOR.frameJambLeft.centre[0],
-      PILLARS_FAR_DOOR.frameJambLeft.centre[1],
-      PILLARS_FAR_DOOR.frameJambLeft.centre[2],
-    ),
-  });
-  stoneParts.push({
-    geometry: new THREE.BoxGeometry(
-      PILLARS_FAR_DOOR.frameJambRight.size[0],
-      PILLARS_FAR_DOOR.frameJambRight.size[1],
-      PILLARS_FAR_DOOR.frameJambRight.size[2],
-    ),
-    matrix: makeTransform(
-      PILLARS_FAR_DOOR.frameJambRight.centre[0],
-      PILLARS_FAR_DOOR.frameJambRight.centre[1],
-      PILLARS_FAR_DOOR.frameJambRight.centre[2],
-    ),
-  });
-  stoneParts.push({
-    geometry: new THREE.BoxGeometry(
-      PILLARS_FAR_DOOR.frameLintel.size[0],
-      PILLARS_FAR_DOOR.frameLintel.size[1],
-      PILLARS_FAR_DOOR.frameLintel.size[2],
-    ),
-    matrix: makeTransform(
-      PILLARS_FAR_DOOR.frameLintel.centre[0],
-      PILLARS_FAR_DOOR.frameLintel.centre[1],
-      PILLARS_FAR_DOOR.frameLintel.centre[2],
-    ),
-  });
-  // Cavetto cornice overhang atop the far door lintel
-  stoneParts.push({
-    geometry: new THREE.BoxGeometry(4.45, 0.38, 0.52),
-    matrix: makeTransform(0.0, 2.68, -52.8),
-  });
+  // Far door monumental carved surround (4.0 x 6.0 m) + stepped reveals, torus moulding & angled cavetto cornice
+  const farSurroundParts: GeometryPart[] = [
+    {
+      geometry: new THREE.BoxGeometry(
+        PILLARS_FAR_DOOR.frameJambLeft.size[0],
+        PILLARS_FAR_DOOR.frameJambLeft.size[1],
+        PILLARS_FAR_DOOR.frameJambLeft.size[2],
+      ),
+      matrix: makeTransform(
+        PILLARS_FAR_DOOR.frameJambLeft.centre[0],
+        PILLARS_FAR_DOOR.frameJambLeft.centre[1],
+        PILLARS_FAR_DOOR.frameJambLeft.centre[2],
+      ),
+    },
+    {
+      geometry: new THREE.BoxGeometry(
+        PILLARS_FAR_DOOR.frameJambRight.size[0],
+        PILLARS_FAR_DOOR.frameJambRight.size[1],
+        PILLARS_FAR_DOOR.frameJambRight.size[2],
+      ),
+      matrix: makeTransform(
+        PILLARS_FAR_DOOR.frameJambRight.centre[0],
+        PILLARS_FAR_DOOR.frameJambRight.centre[1],
+        PILLARS_FAR_DOOR.frameJambRight.centre[2],
+      ),
+    },
+    {
+      geometry: new THREE.BoxGeometry(
+        PILLARS_FAR_DOOR.frameLintel.size[0],
+        PILLARS_FAR_DOOR.frameLintel.size[1],
+        PILLARS_FAR_DOOR.frameLintel.size[2],
+      ),
+      matrix: makeTransform(
+        PILLARS_FAR_DOOR.frameLintel.centre[0],
+        PILLARS_FAR_DOOR.frameLintel.centre[1],
+        PILLARS_FAR_DOOR.frameLintel.centre[2],
+      ),
+    },
+    // Wide monumental Egyptian pylon pocket piers housing the sliding door leaves cleanly when open
+    { geometry: new THREE.BoxGeometry(1.38, 6.0, 0.26), matrix: makeTransform(-2.17, -0.5, -52.86) },
+    { geometry: new THREE.BoxGeometry(1.38, 6.0, 0.26), matrix: makeTransform(2.17, -0.5, -52.86) },
+    // Stepped inner reveal pilasters flanking the gilded doors (catches grazing aisle fire & torch light)
+    { geometry: new THREE.BoxGeometry(0.22, 5.1, 0.3), matrix: makeTransform(-1.51, -0.95, -52.82) },
+    { geometry: new THREE.BoxGeometry(0.22, 5.1, 0.3), matrix: makeTransform(1.51, -0.95, -52.82) },
+    // Grounding base plinth blocks at foot of both pylon piers
+    { geometry: new THREE.BoxGeometry(1.52, 0.44, 0.34), matrix: makeTransform(-2.14, -3.28, -52.82) },
+    { geometry: new THREE.BoxGeometry(1.52, 0.44, 0.34), matrix: makeTransform(2.14, -3.28, -52.82) },
+    // Stepped architrave band across the full pylon lintel face
+    { geometry: new THREE.BoxGeometry(5.84, 0.28, 0.3), matrix: makeTransform(0.0, 1.54, -52.8) },
+    // Egyptian torus roll moulding beneath the cavetto cornice
+    {
+      geometry: new THREE.CylinderGeometry(0.095, 0.095, 5.96, 10),
+      matrix: makeTransform(0.0, 2.46, -52.72, 0, 0, Math.PI / 2),
+    },
+    // Cavetto cornice overhang atop the far door pylon lintel
+    { geometry: new THREE.BoxGeometry(6.2, 0.38, 0.54), matrix: makeTransform(0.0, 2.68, -52.76) },
+    // Angled downward-facing cavetto bevel lip catching warm uplight from existing braziers & oil troughs
+    { geometry: new THREE.BoxGeometry(6.16, 0.26, 0.38), matrix: makeTransform(0.0, 2.54, -52.64, -0.46, 0, 0) },
+  ];
+  const farSurroundGeom = mergeGeometryParts(farSurroundParts);
+  // Scale UVs so the shared floor sandstone repeat (tiled for a 25 m floor) reads as monumental ashlar blocks on the pylon piers
+  const surroundUv = farSurroundGeom.getAttribute('uv');
+  if (surroundUv) {
+    for (let i = 0; i < surroundUv.count; i++) {
+      surroundUv.setXY(i, surroundUv.getX(i) * 0.25, surroundUv.getY(i) * 0.25);
+    }
+    surroundUv.needsUpdate = true;
+  }
+  disposables.push(farSurroundGeom);
+  meshes.push(tagMesh(new THREE.Mesh(farSurroundGeom, materials.farDoorSurround), 'pillars_far_door_surround', 'architecture'));
 
   // Treasury doorway carved surround on right wall (x = 5.0, z = -39.75)
   stoneParts.push({
