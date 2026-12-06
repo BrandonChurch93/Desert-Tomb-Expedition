@@ -161,18 +161,24 @@ COLLAR_LENGTH, COLLAR_V_DEEPER, COLLAR_V_HALF_ANGLE = 0.255, 0.0, 0.75   # T-D (
 FACE22 = True
 # round 23: the face as one smooth relief (see the round-23 block). Metres, the base's frame: y up, the lips' line near -0.117, the eyes at 0.058
 FACE23 = not os.environ.get('K1_NO23')
-JAW23_FROM, JAW23_TO, JAW23_IN, JAW23_POWER, JAW23_NECK = -0.06, -0.235, 0.32, 2.6, (-0.30, -0.225)   # the lower face drawn in to an oval: from this height to this, by this share at the most; faded out down the neck
+JAW23_FROM, JAW23_TO, JAW23_IN, JAW23_POWER, JAW23_NECK = -0.06, -0.235, 0.20, 2.6, (-0.30, -0.225)   # the lower face drawn in to an oval: from this height to this, by this share at the most; faded out down the neck
 GROUND23_SIGMA = 0.030                                # the reach over which the ground is evened
 NOSE23_ROOT_Y, NOSE23_TIP_Y, NOSE23_ROOT_H, NOSE23_TIP_H, NOSE23_UNDER = 0.085, -0.042, 0.003, 0.046, 0.012
-NOSE23_HALF, NOSE23_SQUARE, NOSE23_BALL, NOSE23_WING, NOSE23_WING_AT, NOSE23_NOSTRIL = (0.0115, 0.0215), 2.4, 0.008, 0.014, 0.032, 0.004
+NOSE23_HALF, NOSE23_SQUARE, NOSE23_BALL, NOSE23_WING, NOSE23_WING_AT, NOSE23_NOSTRIL = (0.0115, 0.0240), 2.4, 0.010, 0.015, 0.034, 0.004
 MOUTH23_Y, MOUTH23_HALF, MOUTH23_CORNER_UP, MOUTH23_MUZZLE, MOUTH23_UNDER = -0.115, 0.060, 0.002, 0.013, 0.0035
 LIPS23, MOUTH23_LINE = (0.0090, 0.0105, 0.020, 0.027, 0.20, 0.75), (0.0030, 0.0030)   # the upper and lower lip: metres proud, their heights at the middle, the bow's dip, how round they swell; the line: its depth and half height
-CHIN23, CHEEK23, SOCKET23, EYE23_RELIEF = (0.016, -0.180), (0.012, -0.05, 0.090), 0.004, 1.25
+CHIN23, CHEEK23, SOCKET23, EYE23_RELIEF = (0.022, -0.180), (0.012, -0.05, 0.090), 0.004, 1.25
 EYE23_ZONE = (0.010, 0.047, 0.060)                      # the eyes' fine relief is kept within this oval: metres over the eye's middle, its half height and half width
-FACE23_EDGE_EASE = 30
+FACE23_EDGE_EASE = 60
 FACE23_UNFOLD = 8
 ROUND23, BALL23_WIDER, BALL23_OUT = 0.030, 1.10, 0.003   # metres the face's front falls back toward the temples and the jaw's sides (an oval in plan, not a block); the balls across, and metres outward
 FACE23_TOP = (0.120, 0.146)
+EYE23_ANALYTIC = not os.environ.get('K1_NOEYE23')
+EYE23_UPPER = 1.35                                        # the upper lid's edge stands this much prouder than the lower's
+EYE23_AT = (0.003, 0.081)                                  # each eye's middle: metres over the old eyes' row, metres from the face's middle line
+EYE23_ALMOND, EYE23_TILT_DEG = (0.046, 0.0130, 0.0092), 4.0   # each eye's opening as an almond: half its width, its height over and under the corners' line; the outer corner this much higher
+EYE23_LID, EYE23_BALL = (0.0048, 0.0065), (0.0038, 0.0080)   # the lids' edge: metres proud, its half width; the ball: metres set back at the lids, its dome's height
+EYE23_CREASE, EYE23_BROW = (0.0045, 0.0145, 0.0050), (0.0055, 0.040, 0.013, 0.0075)   # the upper lid's crease: depth, metres over the lid's edge, half width; the brow: proud, over the eye's middle, its fall toward the temple, half width
 BAND22_SEAT, BAND22_SEAT_REACH, BAND22_OUTER = 0.972, 0.060, (-3.796, 0.273, 0.211)        # round 22: the skull under the band's rim, of the band's own half widths; metres under the rim over which that fades
 WAIST22_OUT, WAIST22_UNDER, WAIST22_FALL = True, 0.002, 0.30   # round 22: the body runs out to the cloth's top edge: metres under the cloth it stays, and how fast it falls away above the edge (metres in per metre up)
 RIM22_INSIDE = 0.035                                # round 22: metres the wrap's top rim lies inside the cloth (0: it stands on it as before)
@@ -1824,6 +1830,95 @@ if FACE23:
     _pn = _deep & ~_pm & (A_ < 0.055) & (Y_ > _yt - 0.045) & (Y_ < _yt + 0.035)      # the nostrils' insides: each opening is drawn shut to one point under its wing
     _me = (1 - ss(0.75, 1.0, np.hypot((Y_ - (_ey + EYE23_ZONE[0])) / EYE23_ZONE[1], (A_ - (_ea + 0.006)) / EYE23_ZONE[2]))) * ss(0.020, 0.032, A_)
     _rel0 = np.where(_deep, 1.0, EYE23_RELIEF * _me) * (X_ - _fine(Y_, S_))
+    Ye_, Se_ = Y_.copy(), S_.copy()
+    _eyes23 = []
+    if EYE23_ANALYTIC:
+        # the eyes anew (the lead: almond eyes under clear lids and an arched brow, not hollow lenses): each opening's rim is drawn in to an almond, the
+        # skin about it following; the lids' edge stands as a fine raised line round it, a crease over the upper lid, an arched brow over that; the ball
+        # is a low dome just behind the lids. The old lids' and brows' relief is not carried over
+        _rel0 = np.where(_deep, X_ - _fine(Y_, S_), 0.0)
+        _a, _hu, _hl = EYE23_ALMOND
+        _P0 = np.stack([X_, Y_, S_], 1)
+        _lo23 = -np.ones(len(G), np.int64); _lo23[_i23] = np.arange(len(_i23))
+        _tl = _lo23[gold['I']]; _tl = _tl[(_tl >= 0).all(1)]
+        _tn = np.cross(_P0[_tl[:, 1]] - _P0[_tl[:, 0]], _P0[_tl[:, 2]] - _P0[_tl[:, 0]])
+        _tn /= np.maximum(np.linalg.norm(_tn, axis=1, keepdims=True), 1e-12)
+        _wn = np.zeros((len(first0), 3)); [np.add.at(_wn, wid0[_i23[_tl[:, _k]]], _tn) for _k in range(3)]
+        _vnx = (_wn / np.maximum(np.linalg.norm(_wn, axis=1, keepdims=True), 1e-12))[wid0[_i23], 0]
+        _wt = wid0[_i23[_tl]]                                                # the sockets' bags and the lids' undersides (what turns away from the front, reached from the bags along the skin): all of it goes behind the ball
+        _wlow = np.zeros(len(first0), bool); _wlow[wid0[_i23[(_vnx < 0.25) & (Y_ > 0.02) & (np.hypot((Y_ - _ey) / 0.075, (A_ - _ea) / 0.085) < 1)]]] = True
+        _win = np.zeros(len(first0), bool); _win[wid0[_i23[_deep & (Y_ > 0.02) & (np.hypot((Y_ - _ey) / 0.075, (A_ - _ea) / 0.085) < 1)]]] = True
+        for _k in range(40):
+            _hit = _win[_wt].any(1)
+            _new = np.zeros(len(first0), bool); _new[_wt[_hit].ravel()] = True
+            _new &= _wlow & ~_win
+            if not _new.any(): break
+            _win |= _new
+        _under = _win[wid0[_i23]]
+        for _sg in (-1, 1):
+            _m = (np.sign(S_) == _sg) & (np.hypot((Y_ - _ey) / 0.075, (A_ - _ea) / 0.085) < 1)
+            _dz = _m & _deep & (np.hypot((Y_ - _ey) / 0.035, (A_ - _ea) / 0.05) < 1)
+            _cy, _cs = _ey + EYE23_AT[0], _sg * EYE23_AT[1]
+            for _pass in range(1):
+                _dy, _ds = Y_ - _cy, (S_ - _cs) * _sg
+                _th, _r = np.arctan2(_dy, _ds), np.hypot(_dy, _ds)
+                _nb = 48
+                _bin = np.floor((_th + np.pi) / (2 * np.pi) * _nb).astype(int) % _nb
+                _rm = np.full(_nb, np.nan)
+                _in = _m & _under
+                _sk = _m & ~_in
+                for _b in range(_nb):
+                    _q = _sk & (_bin == _b)
+                    if _q.any(): _rm[_b] = _r[_q].min()
+                _ok = ~np.isnan(_rm)
+                _rm = np.interp(np.arange(_nb), np.nonzero(_ok)[0], _rm[_ok], period=_nb)
+                _rm = np.median(np.stack([np.roll(_rm, -1), _rm, np.roll(_rm, 1)]), 0)
+                for _k in range(3): _rm = (np.roll(_rm, -1) + 2 * _rm + np.roll(_rm, 1)) / 4
+                _tc = (np.arange(_nb) + 0.5) / _nb * 2 * np.pi - np.pi
+                if _pass < 0:                                                # the eye's middle: the middle of its own rim
+                    _py, _ps = _cy + _rm * np.sin(_tc), _cs + _sg * _rm * np.cos(_tc)
+                    _cy, _cs = float((_py.min() + _py.max()) / 2), float((_ps.min() + _ps.max()) / 2)
+            _rr = np.interp(_th, _tc, _rm, period=2 * np.pi)                 # the old rim's distance from the eye's middle, by direction
+            _wi = np.zeros(len(first0), bool); _wi[wid0[_i23[_in]]] = True     # the rim's own points: the outer skin's that touch what goes behind the ball
+            _wr = np.zeros(len(first0), bool); _wr[_wt[_wi[_wt].any(1)].ravel()] = True
+            _rv = _sk & _wr[wid0[_i23]]
+            if _rv.sum() > 12:
+                _o = np.argsort(_th[_rv]); _tr, _rq = _th[_rv][_o], _r[_rv][_o]
+                _rq = np.minimum(_rq, np.minimum(np.roll(_rq, 1), np.roll(_rq, -1)) * 1.6)
+                _rr = np.interp(_th, _tr, _rq, period=2 * np.pi)
+
+            def _alm(th):                                                    # the almond's rim, by direction
+                t = th - np.radians(EYE23_TILT_DEG)
+                c, sn = np.cos(t), np.sin(t)
+                h = np.where(sn >= 0, _hu, _hl)
+                k = h * c ** 2 / _a ** 2
+                b = np.abs(sn)
+                return np.where(k > 1e-9, (-b + np.sqrt(b ** 2 + 4 * k * h)) / np.maximum(2 * k, 1e-12), h / np.maximum(b, 1e-9))
+
+            _R = _alm(_th)
+            _ro = np.maximum(_rr, _R) + 0.030
+            _rn = np.where(_r <= _rr, _r * _R / np.maximum(_rr, 1e-9), np.where(_r < _ro, _R + (_r - _rr) * (_ro - _R) / np.maximum(_ro - _rr, 1e-9), _r))
+            _rn = np.where(_in, 0.85 * _R * np.clip(_r / np.maximum(_rr, 1e-9), 0, 1), _rn)
+            _rn = np.where(_m, _rn, _r)
+            Ye_ = np.where(_m, _cy + _rn * np.sin(_th), Ye_)
+            Se_ = np.where(_m, _cs + _sg * _rn * np.cos(_th), Se_)
+            _d = _rn - _R                                                    # metres outside the almond's rim
+            _t2 = _th - np.radians(EYE23_TILT_DEG)
+            _u, _v = _rn * np.cos(_t2) / _a, _rn * np.sin(_t2)
+            _lid = EYE23_LID[0] * np.where(_v > 0, EYE23_UPPER, 1.0) * np.exp(-0.5 * (np.clip(_d, 0, None) / EYE23_LID[1]) ** 2) - (EYE23_LID[0] + EYE23_BALL[0] + 0.003) * ss(0.0, 0.004, -_d)
+            _over = _v - _hu * np.clip(1 - _u ** 2, 0, 1)                    # metres over the upper lid's edge
+            _span = 1 - ss(1.05, 1.45, np.abs(_u))
+            _cr = -EYE23_CREASE[0] * _span * np.exp(-0.5 * ((_over - EYE23_CREASE[1]) / EYE23_CREASE[2]) ** 2) * (_v > 0)
+            _bu = np.clip(_u, -1.6, 1.9)
+            _by = EYE23_BROW[1] - EYE23_BROW[2] * np.where(_bu > 0, (_bu / 1.5) ** 2, 0.6 * (_bu / 1.5) ** 2)
+            _br = EYE23_BROW[0] * (1 - ss(1.5, 2.0, _u)) * ss(-1.75, -1.2, _u) * np.exp(-0.5 * ((_v - _by) / EYE23_BROW[3]) ** 2)
+            _side = (np.sign(S_) == _sg) & ~_deep
+            _rel0 = np.where(_side & _m, _lid + _cr, _rel0)
+            _rel0 = np.where(_side, _rel0 + _br, _rel0)
+            _rel0 = np.where(_in, np.minimum(_rel0, -(EYE23_BALL[0] + 0.004)), _rel0)
+            _eyes23.append((_sg, _cy, _cs))
+            log.setdefault('eyes_r23', []).append({'side': _sg, 'middle_y': _cy, 'middle_across': _cs, 'old_rim_m_min_max': [float(_rm.min()), float(_rm.max())], 'vertices_drawn_in': int((_m & (np.abs(_rn - _r) > 0.001)).sum()), 'behind_the_ball': int(_in.sum()), 'rim_points': int(_rv.sum())})
+        print('eyes r23', log.get('eyes_r23'))
     _wf0 = ss(-0.14, -0.085, X_) * (1 - ss(0.150, 0.185, A_)) * (1 - ss(FACE23_TOP[0], FACE23_TOP[1], Y_)) * ss(-0.240, -0.212, Y_)
     _loc = -np.ones(len(G), np.int64); _loc[_i23] = np.arange(len(_i23))
     _T23 = _loc[gold['I']]; _T23 = _T23[(_T23 >= 0).all(1)]                # the triangles that lie wholly on the face's front
@@ -1832,7 +1927,7 @@ if FACE23:
     # the lips roll inward at their parting and the nostrils' walls turn inward: laid on one relief, that skin would lie folded over the lips and the
     # nose's foot. Whatever still faces backward there is drawn onto the lips' line (the mouth) or to the nostril's point, until nothing does
     for _it in range(FACE23_UNFOLD):
-        Yn_, Sn_ = Y_.copy(), S_.copy()
+        Yn_, Sn_ = Ye_.copy(), Se_.copy()
         Sn_[_tol] = np.clip(S_[_tol], -1.05 * MOUTH23_HALF, 1.05 * MOUTH23_HALF); Yn_[_tol] = _line(np.abs(Sn_[_tol]))
         for _sg in (-1, 1):
             _q = _ton & (np.sign(S_) == _sg)
@@ -1849,10 +1944,23 @@ if FACE23:
         _bv = np.isin(_wl, _wl[np.unique(_T23[_bad])])
         _tol |= _bv & (Y_ < _ym + 0.030) & (~_deep | _pm)
         _ton |= _bv & (Y_ >= _ym + 0.030) & ~_deep
+    _ce = (np.hypot((_c[:, 1] - _ey) / 0.06, (np.abs(_c[:, 2]) - _ea) / 0.08) < 1) & (_n[:, 0] < -2e-8)
+    log['eyes_r23_backward_triangles'] = [int(_ce.sum()), int((_ce & (_c[:, 0] > _surf(_c[:, 1], _c[:, 2]) - 0.003)).sum())]
+    print('eyes r23 backward', log['eyes_r23_backward_triangles'])
     G[_i23, 0] = front_x + _P[:, 0]
     G[_i23, 1] = _P[:, 1]
     G[_i23, 2] = cz + _P[:, 2]
-    for _mb in EYE_BALLS:                                                  # each ball goes with the skin about it, point by point
+    for _mb in (EYE_BALLS if _eyes23 else []):                              # each ball: a low dome behind its almond, a thin lens
+        _bm = (G[_mb].min(0) + G[_mb].max(0)) / 2
+        _sg, _cy, _cs = min(_eyes23, key=lambda e_: abs(e_[2] - (_bm[2] - cz)))
+        _ub, _vb = (G[_mb, 2] - _bm[2]) / (np.ptp(G[_mb, 2]) / 2), (G[_mb, 1] - _bm[1]) / (np.ptp(G[_mb, 1]) / 2)
+        _fr = G[_mb, 0] > _bm[0]
+        _a, _hu, _hl = EYE23_ALMOND
+        _sb, _yb = _cs + 1.30 * _a * _ub, _cy + 0.5 * (_hu - _hl) + 1.9 * 0.5 * (_hu + _hl) * _vb
+        _rho2 = ((_sb - _cs) / _a) ** 2 + ((_yb - _cy - 0.5 * (_hu - _hl)) / (0.5 * (_hu + _hl) * 1.25)) ** 2
+        G[_mb, 0] = front_x + _surf(_yb, _sb) - EYE23_BALL[0] + EYE23_BALL[1] * np.clip(1 - _rho2, 0, 1) - np.where(_fr, 0.0, 0.015)
+        G[_mb, 1], G[_mb, 2] = _yb, cz + _sb
+    for _mb in ([] if _eyes23 else EYE_BALLS):                              # each ball goes with the skin about it, point by point
         _yb, _sb = G[_mb, 1], G[_mb, 2] - cz
         G[_mb, 0] += _surf(_yb, _sb) - _fine(_yb, _sb)
         _c = (G[_mb, 2].min() + G[_mb, 2].max()) / 2
@@ -1867,7 +1975,7 @@ if FACE23:
                        'nose_tip_before_after_m': [float(X_[(A_ < 0.01) & (np.abs(Y_ - _yt) < 0.02)].max()), float((G[_i23, 0] - front_x)[(A_ < 0.01) & (np.abs(Y_ - _yt) < 0.02)].max())]}
     print('face r23', log['face_r23'])
 if os.environ.get('K1_DUMP23'):
-    np.savez(os.environ['K1_DUMP23'], G=G, hs=main & head_sel, ear=ear_v, front_x=front_x, cz=cz, I=gold['I'], wid0=wid0, first0=first0, balls=np.array([m.astype(bool) if m.dtype == bool else np.isin(np.arange(len(G)), m) for m in EYE_BALLS]), face_v=face_v, **({'i23': _i23, 'deep': _deep, 'pm': _tol, 'pn': _ton, 'rim': _rim, 'dep': _K0 - X_, 'X0': X_, 'Y0': Y_, 'S0': S_} if FACE23 else {}))
+    np.savez(os.environ['K1_DUMP23'], G=G, hs=main & head_sel, ear=ear_v, front_x=front_x, cz=cz, I=gold['I'], wid0=wid0, first0=first0, balls=np.array([m.astype(bool) if m.dtype == bool else np.isin(np.arange(len(G)), m) for m in EYE_BALLS]), face_v=face_v, **({'i23': _i23, 'deep': _deep, 'pm': _tol, 'pn': _ton, 'rim': _rim, 'dep': _K0 - X_, 'X0': X_, 'Y0': Y_, 'S0': S_, 'vnx': _vnx, 'under': _under, 'T': _tl} if FACE23 else {}))
 if os.environ.get('K1_DBG20'):
     assert G.shape == G_SNAP20.shape
     _d20 = G - G_SNAP20
