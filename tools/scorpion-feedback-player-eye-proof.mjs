@@ -17,6 +17,7 @@ import { ROOT } from './lib/record.mjs';
 const WIDTH = 960;
 const HEIGHT = 540;
 const OUT_NAME = process.argv[2] || 'area7-scorpion-feedback';
+const FALL_ONLY = process.argv.includes('--fall-only');
 const PROOF_DIR = join(ROOT, 'proofs', OUT_NAME);
 const WORK_DIR = join(ROOT, 'out', 'work', OUT_NAME);
 
@@ -145,32 +146,37 @@ async function main() {
 
     const moments = [];
 
-    // Moment 1: immediately before hit 1
-    console.log('capturing 01-before-hit...');
-    moments.push(
-      await captureDesktopEyeFrame(emu, '01-before-hit.png', {
-        id: '01-before-hit',
-        expectedRigAction: 'hiss',
-        note: 'Immediately before pry bar hit 1; scorpion has completed continuous emergence and stands in hiss.',
-      }),
-    );
+    if (!FALL_ONLY) {
+      // Moment 1: immediately before hit 1
+      console.log('capturing 01-before-hit...');
+      moments.push(
+        await captureDesktopEyeFrame(emu, '01-before-hit.png', {
+          id: '01-before-hit',
+          expectedRigAction: 'hiss',
+          note: 'Immediately before pry bar hit 1; scorpion has completed continuous emergence and stands in hiss.',
+        }),
+      );
 
-    // Re-enter without reset, register hit 1 via real interact(), step 6 ticks into the 24-tick 'flinch'
-    await enterWithoutReset(emu.page);
+      // Re-enter without reset, register hit 1 via real interact(), step 6 ticks into the 24-tick 'flinch'
+      await enterWithoutReset(emu.page);
+    }
+
     const hit1 = await emu.page.evaluate(() => window.__DTE__.interact());
     await emu.step(6, 6);
-    console.log('capturing 02-mid-flinch...');
-    moments.push(
-      await captureDesktopEyeFrame(emu, '02-mid-flinch.png', {
-        id: '02-mid-flinch',
-        expectedRigAction: 'flinch',
-        interactResult: hit1,
-        note: '6 ticks into the 24-tick existing ScorpionRig flinch recoil immediately after pry bar hit 1.',
-      }),
-    );
+    if (!FALL_ONLY) {
+      console.log('capturing 02-mid-flinch...');
+      moments.push(
+        await captureDesktopEyeFrame(emu, '02-mid-flinch.png', {
+          id: '02-mid-flinch',
+          expectedRigAction: 'flinch',
+          interactResult: hit1,
+          note: '6 ticks into the 24-tick existing ScorpionRig flinch recoil immediately after pry bar hit 1.',
+        }),
+      );
 
-    // Re-enter without reset, finish cooldown + land remaining hits through defeat, then step 100 ticks for 'fall' to settle
-    await enterWithoutReset(emu.page);
+      // Re-enter without reset, finish cooldown + land remaining hits through defeat, then step 100 ticks for 'fall' to settle
+      await enterWithoutReset(emu.page);
+    }
     await emu.step(24, 24); // complete flinch + cooldown (total 30 ticks since hit 1)
     const hitLog = [hit1];
     const snapBeforeFinish = await emu.page.evaluate(() => window.__DTE__.state());

@@ -1093,14 +1093,28 @@ export class ScorpionRig {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.08;
     // Graceful anatomical metasoma arch: seg 0 sweeps slightly back-up, then segs 1..5 arch cleanly up & forward over the carapace
     const perSegWeights = [-0.24, 0.08, 0.34, 0.48, 0.54, 0.48];
+    const fallU = this.action === 'fall' ? clamp(this.actionElapsedS / 1.4, 0, 1) : 0;
+    const fallEase = fallU * fallU * (3 - 2 * fallU);
+    // Settled fall tail pose: base pitches back and rolls gently aside so the metasoma slumps low
+    // along the gallery floor (tip ~0.35-0.55 m above y = -3.5) with zero floor penetration.
+    const fallPitchX = [-1.42, -0.06, -0.04, -0.02, 0.0, 0.02];
+    const fallSweepYaw = [0.48, 0.16, 0.12, 0.08, 0.06, 0.05];
+    const fallSweepRoll = [0.18, 0.04, 0.02, 0.0, 0.0, 0.0];
+
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];
       const baseCurl = this.tailCurl * perSegWeights[i];
       const twitch = i >= 4 ? tipTwitch : 0;
       const sweepYaw = this.tailSweep * (i === 0 ? 0.72 : 0.16);
       const sweepRoll = this.tailSweep * (i === 0 ? 0.32 : 0.08);
-      const pitchX = this.action === 'fall' ? Math.max(0.05, Math.abs(baseCurl)) : baseCurl + twitch;
-      seg.rotation.set(pitchX, sweepYaw, sweepRoll);
+      if (this.action === 'fall') {
+        const pitchX = baseCurl * (1 - fallEase) + fallPitchX[i] * fallEase;
+        const yawY = sweepYaw * (1 - fallEase) + fallSweepYaw[i] * fallEase;
+        const rollZ = sweepRoll * (1 - fallEase) + fallSweepRoll[i] * fallEase;
+        seg.rotation.set(pitchX, yawY, rollZ);
+      } else {
+        seg.rotation.set(baseCurl + twitch, sweepYaw, sweepRoll);
+      }
     }
 
     const alive = this.action === 'fall' ? 0 : 1;

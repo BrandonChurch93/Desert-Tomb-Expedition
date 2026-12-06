@@ -1,0 +1,401 @@
+{
+  "replayKind": "staged-replay",
+  "stagedPoseNotice": "Staged replay (not live play): desktop player eye at [0, -1.85, -96.0] with real WalkSimulation.interact() hits on the normalized ScorpionRig.",
+  "branch": "agent/area7-scorpion-tail-facing",
+  "baseAxisOnlyCommit": "8d19faf9",
+  "tier": "rough",
+  "renderer": "Chromium Headless WebGL2 (SwiftShader)",
+  "resolution": {
+    "width": 960,
+    "height": 540
+  },
+  "unmarked": true,
+  "renderCountThisRun": 2,
+  "poorTakePreservedAt": "proofs/area7-scorpion-tail-facing/03-after-defeat-settled.png",
+  "measuredRigMetrics": {
+    "galleryFloorY": -3.5,
+    "doorwayClearanceX": [-1.2, 1.2],
+    "doorwayThresholdZ": -105.0,
+    "hissUnchanged": {
+      "stingerHeightAboveFloorM": 3.553,
+      "floorPenetrationM": 0,
+      "maxTailJointGapM": 0
+    },
+    "flinchTick6Unchanged": {
+      "stingerHeightAboveFloorM": 3.591,
+      "floorPenetrationM": 0,
+      "maxTailJointGapM": 0
+    },
+    "fallTick100Before8d19faf9": {
+      "stingerHeightAboveFloorM": 2.95,
+      "tailHeightAboveFloorM": 3.157
+    },
+    "fallTick100After": {
+      "stingerHeightAboveFloorM": 0.544,
+      "tailHeightAboveFloorM": 0.7,
+      "worstTailMinY": -3.425,
+      "tailClearanceAboveFloorM": 0.075,
+      "worstFloorPenetrationM": 0,
+      "maxTailJointGapM": 0,
+      "settledStingerWorld": [-1.915, -2.956, -102.22],
+      "settledTailMinZ": -102.334
+    }
+  },
+  "note": "Staged replay (not live play) passing registered-hit desktop interactions through production WalkSimulation + BlockoutScene + ScorpionRig from the desktop player eye (no setCamera override). Only the 2 fall/return frames were rendered.",
+  "moments": [
+    {
+      "file": "proofs/area7-scorpion-fall-tail/03-after-defeat-settled.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 711524,
+      "fileSha256": "45ec3e7c0bbe94d8a45e6d63f41bec14a09a201e1f143048ecc47f9be1e574fa",
+      "pixelsSha256": "d8d02aabaa2dc827fbdfe03b9b5676a6920d0b58770571aa59c68329f71b7cc1",
+      "drawCalls": 128,
+      "trianglesASample": 290820,
+      "camera": {
+        "pos": [
+          0,
+          -1.85,
+          -96
+        ],
+        "floorY": -3.5,
+        "yawRad": 0,
+        "pitchRad": 0,
+        "source": "desktop-player-eye (walkSim.state.walker, no setCamera override)"
+      },
+      "subject": {
+        "scorpionPosition": [
+          -0.0047682372274777795,
+          -3.218169782116442,
+          -98.80833285362169
+        ],
+        "scorpionEmerged": true,
+        "scorpionEmergeTicks": 440,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionDefeated": true,
+        "stateId": "gallery_scorpion_defeated",
+        "areaId": "7"
+      },
+      "lights": {
+        "carriedTorchLit": true,
+        "carriedTorchLocation": "other_hand",
+        "litGalleryTorchCount": 12,
+        "litGalleryTorches": [
+          {
+            "index": 0,
+            "side": "left",
+            "pillarNumber": 2,
+            "pos": [
+              -3.4,
+              -1.5,
+              -77.35
+            ]
+          },
+          {
+            "index": 2,
+            "side": "left",
+            "pillarNumber": 4,
+            "pos": [
+              -3.4,
+              -1.5,
+              -84.35
+            ]
+          },
+          {
+            "index": 4,
+            "side": "left",
+            "pillarNumber": 6,
+            "pos": [
+              -3.4,
+              -1.5,
+              -91.35
+            ]
+          },
+          {
+            "index": 5,
+            "side": "left",
+            "pillarNumber": 7,
+            "pos": [
+              -3.4,
+              -1.5,
+              -94.85
+            ]
+          },
+          {
+            "index": 6,
+            "side": "left",
+            "pillarNumber": 8,
+            "pos": [
+              -3.4,
+              -1.5,
+              -98.35
+            ]
+          },
+          {
+            "index": 7,
+            "side": "left",
+            "pillarNumber": 9,
+            "pos": [
+              -3.4,
+              -1.5,
+              -101.85
+            ]
+          },
+          {
+            "index": 9,
+            "side": "right",
+            "pillarNumber": 3,
+            "pos": [
+              3.4,
+              -1.5,
+              -80.85
+            ]
+          },
+          {
+            "index": 11,
+            "side": "right",
+            "pillarNumber": 5,
+            "pos": [
+              3.4,
+              -1.5,
+              -87.85
+            ]
+          },
+          {
+            "index": 12,
+            "side": "right",
+            "pillarNumber": 6,
+            "pos": [
+              3.4,
+              -1.5,
+              -91.35
+            ]
+          },
+          {
+            "index": 13,
+            "side": "right",
+            "pillarNumber": 7,
+            "pos": [
+              3.4,
+              -1.5,
+              -94.85
+            ]
+          },
+          {
+            "index": 14,
+            "side": "right",
+            "pillarNumber": 8,
+            "pos": [
+              3.4,
+              -1.5,
+              -98.35
+            ]
+          },
+          {
+            "index": 15,
+            "side": "right",
+            "pillarNumber": 9,
+            "pos": [
+              3.4,
+              -1.5,
+              -101.85
+            ]
+          }
+        ]
+      },
+      "tick": 440,
+      "id": "03-after-defeat-settled",
+      "expectedRigAction": "fall",
+      "hitSequence": [
+        {
+          "action": "strike_scorpion",
+          "detail": "Struck scorpion with pry bar (1/4)"
+        },
+        {
+          "action": "strike_scorpion",
+          "detail": "Struck scorpion with pry bar (2/4)"
+        },
+        {
+          "action": "strike_scorpion",
+          "detail": "Struck scorpion with pry bar (3/4)"
+        },
+        {
+          "action": "defeat_scorpion",
+          "detail": "Scorpion defeated after 4/4 pry bar hits"
+        }
+      ],
+      "note": "100 ticks after final lethal hit (4/4); ScorpionRig existing fall has settled on the gallery floor."
+    },
+    {
+      "file": "proofs/area7-scorpion-fall-tail/04-on-return.png",
+      "width": 960,
+      "height": 540,
+      "bytes": 711398,
+      "fileSha256": "a67dc6cd2ff427ff47562b44419899baf1ede6add65adf0c7f00543ffa0e01c0",
+      "pixelsSha256": "269b0db60aadacc63bf2fbb391704deba1ab12f35d7eb262298b379d4bd52784",
+      "drawCalls": 128,
+      "trianglesASample": 290820,
+      "camera": {
+        "pos": [
+          0,
+          -1.85,
+          -96
+        ],
+        "floorY": -3.5,
+        "yawRad": 0,
+        "pitchRad": 0,
+        "source": "desktop-player-eye (walkSim.state.walker, no setCamera override)"
+      },
+      "subject": {
+        "scorpionPosition": [
+          -0.0047682372274777795,
+          -3.2200368780312614,
+          -98.80833285362169
+        ],
+        "scorpionEmerged": true,
+        "scorpionEmergeTicks": 480,
+        "scorpionHitsTaken": 4,
+        "scorpionHitsRequired": 4,
+        "scorpionDefeated": true,
+        "stateId": "gallery_scorpion_defeated",
+        "areaId": "7"
+      },
+      "lights": {
+        "carriedTorchLit": true,
+        "carriedTorchLocation": "other_hand",
+        "litGalleryTorchCount": 12,
+        "litGalleryTorches": [
+          {
+            "index": 0,
+            "side": "left",
+            "pillarNumber": 2,
+            "pos": [
+              -3.4,
+              -1.5,
+              -77.35
+            ]
+          },
+          {
+            "index": 2,
+            "side": "left",
+            "pillarNumber": 4,
+            "pos": [
+              -3.4,
+              -1.5,
+              -84.35
+            ]
+          },
+          {
+            "index": 4,
+            "side": "left",
+            "pillarNumber": 6,
+            "pos": [
+              -3.4,
+              -1.5,
+              -91.35
+            ]
+          },
+          {
+            "index": 5,
+            "side": "left",
+            "pillarNumber": 7,
+            "pos": [
+              -3.4,
+              -1.5,
+              -94.85
+            ]
+          },
+          {
+            "index": 6,
+            "side": "left",
+            "pillarNumber": 8,
+            "pos": [
+              -3.4,
+              -1.5,
+              -98.35
+            ]
+          },
+          {
+            "index": 7,
+            "side": "left",
+            "pillarNumber": 9,
+            "pos": [
+              -3.4,
+              -1.5,
+              -101.85
+            ]
+          },
+          {
+            "index": 9,
+            "side": "right",
+            "pillarNumber": 3,
+            "pos": [
+              3.4,
+              -1.5,
+              -80.85
+            ]
+          },
+          {
+            "index": 11,
+            "side": "right",
+            "pillarNumber": 5,
+            "pos": [
+              3.4,
+              -1.5,
+              -87.85
+            ]
+          },
+          {
+            "index": 12,
+            "side": "right",
+            "pillarNumber": 6,
+            "pos": [
+              3.4,
+              -1.5,
+              -91.35
+            ]
+          },
+          {
+            "index": 13,
+            "side": "right",
+            "pillarNumber": 7,
+            "pos": [
+              3.4,
+              -1.5,
+              -94.85
+            ]
+          },
+          {
+            "index": 14,
+            "side": "right",
+            "pillarNumber": 8,
+            "pos": [
+              3.4,
+              -1.5,
+              -98.35
+            ]
+          },
+          {
+            "index": 15,
+            "side": "right",
+            "pillarNumber": 9,
+            "pos": [
+              3.4,
+              -1.5,
+              -101.85
+            ]
+          }
+        ]
+      },
+      "tick": 480,
+      "id": "04-on-return",
+      "expectedRigAction": "fall",
+      "returnInteractResult": {
+        "action": "none",
+        "detail": "Nothing within reach"
+      },
+      "note": "Returned to [0, -96.0] after visiting Area 8 and pressing interact() again; creature stays down with no extra reward."
+    }
+  ]
+}

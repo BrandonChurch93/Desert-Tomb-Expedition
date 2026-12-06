@@ -134,16 +134,38 @@ describe('Hero Giant Scorpion Blender asset contract', () => {
     rig.setAction({ action: 'emerge' });
     for (let i = 0; i < 250; i++) rig.step();
     rig.setAction({ action: 'hiss' });
-    for (let i = 0; i < 10; i++) rig.step();
+    let hissTel = rig.step();
+    for (let i = 1; i < 10; i++) hissTel = rig.step();
     assertJointContinuityAndFacing('hiss');
+    expect(hissTel.stingerHeightAboveFloorM).toBeGreaterThan(1.8);
 
     rig.setAction({ action: 'flinch' });
-    for (let i = 0; i < 6; i++) rig.step();
+    let flinchTel = rig.step();
+    for (let i = 1; i < 6; i++) flinchTel = rig.step();
     assertJointContinuityAndFacing('flinch+6');
+    expect(flinchTel.stingerHeightAboveFloorM).toBeGreaterThan(1.5);
 
     rig.setAction({ action: 'fall' });
-    for (let i = 0; i < 100; i++) rig.step();
+    let fallTel = rig.step();
+    let worstTailMinY = Infinity;
+    for (let i = 1; i < 100; i++) {
+      fallTel = rig.step();
+      expect(fallTel.floorPenetrationM).toBeLessThanOrEqual(1e-6);
+      for (const n of tailChainNames.slice(1)) {
+        const box = new THREE.Box3().setFromObject(rig.root.getObjectByName(n)!);
+        if (box.min.y < worstTailMinY) worstTailMinY = box.min.y;
+      }
+    }
     assertJointContinuityAndFacing('fall+100');
+    const settledTailBoxes = tailChainNames
+      .slice(1)
+      .map((n) => new THREE.Box3().setFromObject(rig.root.getObjectByName(n)!));
+    const settledTailMaxY = Math.max(...settledTailBoxes.map((b) => b.max.y));
+    const settledTailMinZ = Math.min(...settledTailBoxes.map((b) => b.min.z));
+    expect(worstTailMinY).toBeGreaterThanOrEqual(GALLERY_FLOOR_Y);
+    expect(fallTel.stingerHeightAboveFloorM).toBeLessThanOrEqual(0.75);
+    expect(settledTailMaxY - GALLERY_FLOOR_Y).toBeLessThanOrEqual(0.85);
+    expect(settledTailMinZ).toBeGreaterThan(-103.5);
 
     for (const g of shapes.values()) g.dispose();
     rig.dispose();
