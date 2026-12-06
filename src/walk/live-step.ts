@@ -116,6 +116,35 @@ export const GALLERY_TORCH_DESKTOP_REACH_M = 1.6;
 export const GALLERY_TORCH_HAND_REACH_M = 0.65;
 /** Minimum cos(angle) between desktop walker facing direction and vector to an Area 7 wall torch (~60 deg cone). */
 export const GALLERY_TORCH_MIN_FACING_COS = 0.5;
+/** Permitted horizontal reach from desktop walker to strike the emerged Area 7 scorpion with the pry bar (authored fight pos is 2.8 m). */
+export const SCORPION_STRIKE_DESKTOP_REACH_M = 3.2;
+/** Maximum 3D reach from a tracked hand to strike the emerged Area 7 scorpion. */
+export const SCORPION_STRIKE_HAND_REACH_M = 1.2;
+/** Minimum cos(angle) between desktop walker facing direction and vector to the emerged scorpion (~60 deg cone). */
+export const SCORPION_STRIKE_MIN_FACING_COS = 0.5;
+/** Horizontal danger radius around the emerged undefeated scorpion (walker ignoring creature triggers sb_gallery_scorpion). */
+export const SCORPION_DANGER_RADIUS_M = 2.0;
+/** Gallery z threshold past which a walker attempting to bypass the undefeated scorpion triggers sb_gallery_scorpion. */
+export const SCORPION_BYPASS_Z = -98.0;
+
+function checkGalleryScorpionStrike(sim: WalkSimulation): boolean {
+  const m = sim.state.mechanisms;
+  if (m.escapeActive || !m.scorpionEmerged || m.scorpionDefeated) return false;
+  const w = sim.state.walker;
+  const insideGallery =
+    w.x >= GALLERY_BOUNDS.min[0] &&
+    w.x <= GALLERY_BOUNDS.max[0] &&
+    w.z >= GALLERY_BOUNDS.min[2] &&
+    w.z <= GALLERY_BOUNDS.max[2];
+  if (!insideGallery) return false;
+  const distXZ = Math.hypot(w.x - m.scorpionPosition[0], w.z - m.scorpionPosition[2]);
+  if (distXZ <= SCORPION_DANGER_RADIUS_M || w.z <= SCORPION_BYPASS_Z) {
+    sim.triggerSetBack('sb_gallery_scorpion');
+    sim.state.areaId = areaIdAtPosition(w.x, w.z);
+    return true;
+  }
+  return false;
+}
 
 function checkBridgeBladeStrike(sim: WalkSimulation, n: LiveNumbers): boolean {
   const m = sim.state.mechanisms;
@@ -157,7 +186,8 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
   w.y = floorHeightAt(res.x, res.z);
   w.eyeY = w.y + n.eyeHeightM;
   sim.state.areaId = areaIdAtPosition(w.x, w.z);
-  return checkBridgeBladeStrike(sim, n);
+  if (checkBridgeBladeStrike(sim, n)) return true;
+  return checkGalleryScorpionStrike(sim);
 }
 
 /** Steps `ticks` whole ticks of the live walk from one input. Returns the ticks stepped. */
@@ -509,6 +539,46 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
         action: 'light_gallery_torch',
         detail: `Lit gallery wall torch (${bestTorch.side} pillar ${bestTorch.pillarNumber}, index ${bestTorch.index})`,
       };
+    }
+
+    // 8. Area 7 Giant Scorpion encounter: strike emerged undefeated scorpion with carried pry bar at permitted range.
+    //    Follows STATE-TABLE.md (defeat_scorpion requires prybar; 3 or 4 seeded hits; no repeated awards after defeat).
+    if (m.scorpionEmerged && !m.scorpionDefeated) {
+      const sp = m.scorpionPosition;
+      let inStrikeRange = false;
+      if (by) {
+        const d3 = Math.hypot(sp[0] - by.at[0], sp[1] - by.at[1], sp[2] - by.at[2]);
+        inStrikeRange = d3 <= SCORPION_STRIKE_HAND_REACH_M;
+      } else {
+        const dx = sp[0] - pos[0];
+        const dz = sp[2] - pos[2];
+        const d2 = Math.hypot(dx, dz);
+        const facingCos = d2 > 1e-6 ? (fwdX * dx + fwdZ * dz) / d2 : 1;
+        inStrikeRange = d2 <= SCORPION_STRIKE_DESKTOP_REACH_M && facingCos >= SCORPION_STRIKE_MIN_FACING_COS;
+      }
+      if (inStrikeRange) {
+        const req = checkTransitionTools('gallery_scorpion_fight', 'defeat_scorpion', s.tools.inventory, false);
+        if (!req.allowed) {
+          return {
+            action: 'strike_scorpion_blocked',
+            detail: `Missing: ${req.missingTools.join(', ')}`,
+          };
+        }
+        m.scorpionHitsTaken += 1;
+        if (m.scorpionHitsTaken >= m.scorpionHitsRequired) {
+          m.scorpionDefeated = true;
+          s.stateId = 'gallery_scorpion_defeated';
+          return {
+            action: 'defeat_scorpion',
+            detail: `Scorpion defeated after ${m.scorpionHitsTaken}/${m.scorpionHitsRequired} pry bar hits`,
+          };
+        }
+        s.stateId = 'gallery_scorpion_fight';
+        return {
+          action: 'strike_scorpion',
+          detail: `Struck scorpion with pry bar (${m.scorpionHitsTaken}/${m.scorpionHitsRequired})`,
+        };
+      }
     }
   }
 

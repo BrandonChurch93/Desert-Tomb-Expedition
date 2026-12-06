@@ -69,6 +69,7 @@ export interface MechanismState {
   galleryTorchesLit: boolean[];
   scorpionEmerged: boolean;
   scorpionEmergeTicks: number;
+  scorpionReemergeByPositionOnly: boolean;
   scorpionDefeated: boolean;
   scorpionHitsTaken: number;
   scorpionHitsRequired: number;
@@ -437,6 +438,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
     galleryTorchesLit: new Array(16).fill(false),
     scorpionEmerged: false,
     scorpionEmergeTicks: 0,
+    scorpionReemergeByPositionOnly: false,
     scorpionDefeated: false,
     scorpionHitsTaken: 0,
     scorpionHitsRequired: hitsRequired,
@@ -547,13 +549,12 @@ export function stepMechanisms(
     m.keyRoomDoorDropProgress = Math.max(0, m.keyRoomDoorDropProgress - dtSeconds / 3.0);
   }
 
-  // Area 7: Scorpion emergence trigger (right pillar 7 torch lit OR walker passes z <= -94.85)
+  // Area 7: Scorpion emergence trigger (right pillar 7 torch lit OR walker passes z <= -94.85).
+  // After sb_gallery_scorpion setback, lit torches stay lit so re-emergence waits until walker next passes z <= -94.85 (STATE-TABLE.md).
   const rightPillar7Index = 13; // 0..7 left pillars 2..9, 8..15 right pillars 2..9 -> right pillar 7 is index 13
-  if (
-    !m.scorpionEmerged &&
-    !m.scorpionDefeated &&
-    (m.galleryTorchesLit[rightPillar7Index] || (walkerPos[2] <= SCORPION_TRIGGER_Z && walkerPos[2] >= -104.5))
-  ) {
+  const crossedScorpionLine = walkerPos[2] <= SCORPION_TRIGGER_Z && walkerPos[2] >= -104.5;
+  const torchTrigger = !m.scorpionReemergeByPositionOnly && m.galleryTorchesLit[rightPillar7Index];
+  if (!m.scorpionEmerged && !m.scorpionDefeated && (torchTrigger || crossedScorpionLine)) {
     m.scorpionEmerged = true;
     m.scorpionEmergeTicks = 0;
   }
@@ -672,6 +673,7 @@ export function resetKeyRoomAfterCeilingSetBack(m: MechanismState): void {
 export function resetScorpionAfterSetBack(m: MechanismState): void {
   m.scorpionEmerged = false;
   m.scorpionEmergeTicks = 0;
+  m.scorpionReemergeByPositionOnly = true;
   m.scorpionDefeated = false;
   m.scorpionHitsTaken = 0;
   m.scorpionPosition = [...SCORPION_REST_POS];

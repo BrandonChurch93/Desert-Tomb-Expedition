@@ -266,13 +266,6 @@ describe('Area 7 live scorpion emergence (simulation only)', () => {
         inspectScene.dispose();
       }
 
-      // 6. Documented open items (separate patch): strike, defeat, and setbacks remain unimplemented in live controls
-      expect(walkLiveTo(sim, scene, 0, -96.0, 0.25, true)).toBe(true);
-      expect(turnLiveToFace(sim, scene, SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2])).toBe(true);
-      expect(interactLive(sim, LIVE).action).toBe('none');
-      expect(sim.state.mechanisms.scorpionDefeated).toBe(false);
-      expect(sim.state.danger.setBackCount).toBe(0);
-
       console.log(
         `AREA7_SCORPION_EMERGE_PROOF maxSingleTickStepM=${maxSingleTickStepM.toFixed(4)} ` +
           `tick240Pos=[${tick240Tel.bodyWorld.map((n) => n.toFixed(3)).join(',')}] tick240Yaw=${tick240Tel.bodyYawRad.toFixed(3)} ` +
