@@ -1,6 +1,6 @@
 Round 37 final, King 1, clock read 13:03 MT
 
-Read-only handoff; nothing sampled again, rendered, baked or changed.
+Read-only handoff; nothing sampled again, rendered, baked or changed. Gates not run: only `reports/king1/` changed.
 
 Branch `agent/king1-round34`:
 - `reports/king1/round37-hands/hands_king_left1.json` (3,105 bytes): the model's identity (path, git blob 9acc3a6a, sha256, bytes, mesh, primitive 0) and both sets as rising index ranges: far hand 2,906 vertices in 24 ranges, near hand 2,921 in 26, with digests.
