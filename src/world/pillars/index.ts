@@ -162,18 +162,24 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.nightIntensity;
       materials.sunShaft.uniforms.uColor.value.setHex(PILLARS_LIGHTING.roofShaft.nightColor);
       materials.sunShaft.uniforms.uOpacity.value = 0.06;
+      materials.roofSkyOpening.color.setHex(0x121b2e);
+      built.daylightFloorPoolMesh.visible = false;
     } else {
       roofLight.color.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.dayIntensity;
       materials.sunShaft.uniforms.uColor.value.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
-      materials.sunShaft.uniforms.uOpacity.value = 0.17;
+      materials.sunShaft.uniforms.uOpacity.value = 0.25;
+      materials.roofSkyOpening.color.setHex(0xfff8e6);
+      built.daylightFloorPoolMesh.visible = true;
     }
 
     // Reflected mirror beam & gold sun seal highlight (only active when daylight is present and beamActive)
     const showBeam = isBeamActive && !isEscapeNight;
     built.mirrorBeamMesh.visible = showBeam;
-    const sealPulse = showBeam ? 0.55 + Math.sin(t * 2.4) * 0.08 : 0.0;
+    built.sealHitGlowMesh.visible = showBeam;
+    const sealPulse = showBeam ? 0.58 + Math.sin(t * 2.4) * 0.05 : 0.0;
     materials.sunSealGold.emissiveIntensity = sealPulse;
+    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 0.68 : 0.0;
 
     // Oil trough, sconce, and brazier fires
     built.flameCoreMesh.visible = isTroughsLit;

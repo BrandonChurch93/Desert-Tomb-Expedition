@@ -62,16 +62,17 @@ const PLUME_FRAGMENT = /* glsl */ `
     float curl = (fbm(q * 0.9 + vec2(0.0, vPhase)) - 0.5) * 0.55 * y;
     float n1 = fbm(vec2((vUv.x + curl) * uTongues * 1.7 + vPhase, y * 2.6 - t * 1.9));
     float n2 = fbm(vec2((vUv.x + curl) * uTongues * 4.1 - vPhase, y * 5.2 - t * 3.1));
-    // Height of the fire across the card: tall tongues and low gaps that drift sideways
-    float crest = 0.30 + 0.62 * fbm(vec2((vUv.x + curl) * uTongues * 1.15 + vPhase * 1.7, t * 0.55));
-    float side = 1.0 - smoothstep(0.45, 1.0, abs(x));
-    float body = side * crest - y + (n1 - 0.5) * 0.42 + (n2 - 0.5) * 0.16;
-    float alpha = smoothstep(-0.02, 0.30, body) * smoothstep(0.0, 0.07, y) * side;
-    float heat = clamp(body * 1.9 + (n1 - 0.5) * 0.3, 0.0, 1.0);
-    vec3 col = mix(uColorTip, uColorMid, smoothstep(0.0, 0.42, heat));
-    col = mix(col, uColorCore, smoothstep(0.50, 1.0, heat));
+    // Height of the fire across the card: sharper distinct flickering tongues with dark troughs between them
+    float tongueNoise = fbm(vec2((vUv.x + curl) * uTongues * 1.55 + vPhase * 1.7, t * 0.62));
+    float crest = 0.14 + 0.78 * pow(clamp(tongueNoise, 0.0, 1.0), 1.45);
+    float side = 1.0 - smoothstep(0.38, 0.96, abs(x));
+    float body = side * crest - y * 1.12 + (n1 - 0.5) * 0.44 + (n2 - 0.5) * 0.18;
+    float alpha = smoothstep(0.03, 0.34, body) * smoothstep(0.0, 0.09, y) * side;
+    float heat = clamp(body * 2.1 + (n1 - 0.5) * 0.32, 0.0, 1.0);
+    vec3 col = mix(uColorTip, uColorMid, smoothstep(0.0, 0.46, heat));
+    col = mix(col, uColorCore, smoothstep(0.56, 1.0, heat));
     alpha *= uOpacity;
-    if (alpha < 0.004) discard;
+    if (alpha < 0.005) discard;
     gl_FragColor = vec4(col, alpha);
   }
 `;
