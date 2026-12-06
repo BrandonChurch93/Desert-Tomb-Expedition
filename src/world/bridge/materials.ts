@@ -162,16 +162,16 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  // Aged patinated bronze pendulum blades (dark olive-bronze body, burnished gold-bronze rays, bright worn edge — never red-orange)
+  // Aged patinated bronze pendulum blades (dark forged bronze body, burnished gold-bronze sunburst, honed steel-bronze edge)
   const bladeBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_blade_bronze',
     map: atlas.bladeBronze.map,
     roughnessMap: atlas.bladeBronze.roughnessMap,
     bumpMap: atlas.bladeBronze.bumpMap,
-    bumpScale: 0.048,
-    color: 0xc4b8a4,
-    roughness: 0.36,
-    metalness: 0.86,
+    bumpScale: 0.052,
+    color: 0xb8a68c,
+    roughness: 0.34,
+    metalness: 0.88,
     envMap,
     envMapIntensity: 0,
   });
@@ -247,7 +247,7 @@ export function createBridgeMaterials(
     oilGutterStone.envMapIntensity = 0.04 * f;
     paintedPillar.envMapIntensity = 0.24 * f;
     hammeredGold.envMapIntensity = 1.45 * f;
-    bladeBronze.envMapIntensity = 2.25 * f;
+    bladeBronze.envMapIntensity = 1.65 * f;
     fireBowlBronze.envMapIntensity = 1.45 * f;
     forgedIron.envMapIntensity = 1.20 * f;
     dustMote.opacity = 0.40 * Math.min(1, f);

@@ -303,34 +303,44 @@ function buildSingleBladeGeometry(
     matrix: new THREE.Matrix4(),
   });
 
-  // Heavy forged spine bar along the straight top edge with end caps
+  // Helper to pin sub-part UVs into a specific bladeBronze atlas zone (dark spine vs burnished gold inlay)
+  const setConstUv = (geo: THREE.BufferGeometry, uVal: number, vVal: number): THREE.BufferGeometry => {
+    const uv = geo.getAttribute('uv');
+    if (uv) {
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uVal, vVal);
+      uv.needsUpdate = true;
+    }
+    return geo;
+  };
+
+  // Heavy forged spine bar along the straight top edge with end caps (dark aged bronze zone)
   parts.push({
-    geometry: new THREE.BoxGeometry(halfW * 1.66, 0.105, thick * 1.48),
+    geometry: setConstUv(new THREE.BoxGeometry(halfW * 1.66, 0.105, thick * 1.48), 0.08, 0.96),
     matrix: makeTransform(0, topY + 0.01, 0),
   });
   parts.push({
-    geometry: new THREE.BoxGeometry(halfW * 1.72, 0.055, thick * 1.62),
+    geometry: setConstUv(new THREE.BoxGeometry(halfW * 1.72, 0.055, thick * 1.62), 0.08, 0.96),
     matrix: makeTransform(0, topY + 0.045, 0),
   });
 
-  // Raised central sunburst half-disc boss & 13 sculpted radial bronze relief rays on both faces
+  // Raised central sunburst half-disc boss & 13 sculpted radial gold-bronze relief rays on both faces
   for (const face of [-1, 1]) {
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.19, 0.22, 0.052, 12),
-      matrix: makeTransform(0, topY - 0.10, face * (thick * 0.44), Math.PI * 0.5, 0, 0),
+      geometry: setConstUv(new THREE.CylinderGeometry(0.18, 0.21, 0.046, 12), 0.50, 0.88),
+      matrix: makeTransform(0, topY - 0.09, face * (thick * 0.42), Math.PI * 0.5, 0, 0),
     });
 
     const ribCount = 13;
     for (let r = 0; r < ribCount; r++) {
       const frac = (r + 0.5) / ribCount;
       const a = Math.PI * 0.09 + frac * Math.PI * 0.82;
-      const ribLen = depth * 0.56;
-      const midDist = 0.21 + ribLen * 0.46;
+      const ribLen = depth * 0.54;
+      const midDist = 0.19 + ribLen * 0.48;
       const rx = Math.cos(a) * midDist;
       const ry = topY - 0.08 - Math.sin(a) * midDist;
       parts.push({
-        geometry: new THREE.BoxGeometry(0.028, ribLen, 0.026),
-        matrix: makeTransform(rx, ry, face * (thick * 0.48), 0, 0, a - Math.PI * 0.5),
+        geometry: setConstUv(new THREE.BoxGeometry(0.020, ribLen, 0.018), 0.50, 0.86),
+        matrix: makeTransform(rx, ry, face * (thick * 0.44), 0, 0, Math.PI * 0.5 - a),
       });
     }
   }
@@ -338,11 +348,11 @@ function buildSingleBladeGeometry(
   // Two chunky shackle bosses & heavy forged attachment rings at the top spine where twin chains connect
   for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.055, 0.065, 0.09, 8),
+      geometry: setConstUv(new THREE.CylinderGeometry(0.055, 0.065, 0.09, 8), 0.08, 0.96),
       matrix: makeTransform(sx, topY + 0.07, 0),
     });
     parts.push({
-      geometry: new THREE.TorusGeometry(0.062, 0.020, 6, 10),
+      geometry: setConstUv(new THREE.TorusGeometry(0.062, 0.020, 6, 10), 0.08, 0.96),
       matrix: makeTransform(sx, topY + 0.125, 0),
     });
   }
