@@ -793,14 +793,17 @@ export async function loadScorpionHeroIntoRig(
   const r33HeadChitinUniform = { value: 1.0 };
   const r34TransModeUniform = { value: 3.0 };
   const r35RearPlateUniform = { value: 1.0 };
+  const r36RearBreakupUniform = { value: 1.0 };
   material.userData.r33HeadChitinUniform = r33HeadChitinUniform;
   material.userData.r34TransModeUniform = r34TransModeUniform;
   material.userData.r35RearPlateUniform = r35RearPlateUniform;
-  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r35_rear_plates_v1';
+  material.userData.r36RearBreakupUniform = r36RearBreakupUniform;
+  material.customProgramCacheKey = () => 'scorpion_hero_chitin_r36_rear_breakup_v1';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uR33HeadChitin = r33HeadChitinUniform;
     shader.uniforms.uR34TransMode = r34TransModeUniform;
     shader.uniforms.uR35RearPlate = r35RearPlateUniform;
+    shader.uniforms.uR36RearBreakup = r36RearBreakupUniform;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -841,6 +844,7 @@ vScorpNormalMat = normalMatrix;`,
 uniform float uR33HeadChitin;
 uniform float uR34TransMode;
 uniform float uR35RearPlate;
+uniform float uR36RearBreakup;
 varying vec3 vScorpObjPos;
 varying vec3 vScorpWorldNormal;
 varying vec3 vScorpWorldPos;
@@ -1040,18 +1044,54 @@ if (r34Mode > 0.5 && (r34Collar + r34Lip + r34Hood + r34Brow) > 0.001) {
   }
 }
 // 5. Isolated R35 local rear carapace plate chitin trial (carapace z <= 0.56 only;
-//    ZERO change when uR35RearPlate < 0.5; ZERO change on forehead, collar, eyes, jaws, claws, legs, tail):
+//    ZERO change when uR35RearPlate < 0.5; ZERO change on forehead, collar, eyes, jaws, claws, legs, tail).
+//    When uR36RearBreakup > 0.5, applies ONE local roughness/shape variation on those same rear dorsal plates:
+//    arched asymmetric overlapping-plate bevels + broken glossy-obsidian/satin highlight variation (S09/T-G/T-H).
 float r35On = clamp(uR35RearPlate, 0.0, 1.0);
+float r36On = clamp(uR36RearBreakup, 0.0, 1.0) * r35On;
 float r35Plate = vScorpRearPlate.x * r35On;
 float r35Groove = vScorpRearPlate.y * r35On;
+float r36Lip = 0.0;
+float r36Crease = 0.0;
+float r36Polish = 0.0;
 if (r35Plate > 0.001) {
-  // Replace dry pitted grey-brown stone wash with deep cool satin-obsidian chitin + sparse mineral dust flecks (S09/T-G)
+  if (r36On > 0.001) {
+    // Arched anatomical tergite overlap curves (bowing naturally across the dorsal vault, non-uniform spacing)
+    float archZ = vScorpObjPos.z + 0.16 * vScorpObjPos.x * vScorpObjPos.x + (scorpMacro - 0.5) * 0.035;
+    float pSeams[5];
+    pSeams[0] = 0.42;
+    pSeams[1] = 0.16;
+    pSeams[2] = -0.14;
+    pSeams[3] = -0.48;
+    pSeams[4] = -0.88;
+    float cMax = 0.0;
+    float lMax = 0.0;
+    for (int si = 0; si < 5; si++) {
+      float d = archZ - pSeams[si];
+      // Asymmetric tucked-under shadow crease just behind the overlapping lip (d in [-0.045, +0.012])
+      float c = (1.0 - smoothstep(0.0, 0.048, max(-d, 0.0))) * (1.0 - smoothstep(0.0, 0.018, max(d, 0.0)));
+      // Raised overlapping leading rim catching torchlight right ahead of the crease (d in [+0.01, +0.10])
+      float l = smoothstep(0.005, 0.035, d) * (1.0 - smoothstep(0.045, 0.115, d));
+      cMax = max(cMax, c);
+      lMax = max(lMax, l);
+    }
+    // Break up crease continuity organically so it reads as sculpted overlapping chitin plates, not uniform stripes
+    float orgMod = mix(0.55, 1.0, smoothstep(0.20, 0.80, scorpMacro * 0.7 + scorpGrain * 0.3));
+    r36Crease = cMax * orgMod * r35Plate * r36On;
+    r36Lip = lMax * r35Plate * r36On;
+    // Multi-scale broken polish map for warm firelight streaks across each plate
+    r36Polish = smoothstep(0.32, 0.78, scorpMacro * 0.55 + scorpWearBreak * 0.45) * (1.0 - r36Crease);
+  }
+  float effGroove = mix(r35Groove, r36Crease, r36On);
+  // Deep obsidian-black chitin with organic warm-brown mineral edge variation + sparse desert dust flecks
   vec3 r35Obsidian = mix(vec3(0.011, 0.012, 0.015), vec3(0.022, 0.022, 0.025), scorpWearBreak * 0.42);
-  float r35DustFlecks = pow(clamp(scorpMacro * 0.72 + scorpGrain * 0.28, 0.0, 1.0), 2.6) * scorpUp * (1.0 - r35Groove);
-  r35Obsidian = mix(r35Obsidian, vec3(0.115, 0.102, 0.088), r35DustFlecks * 0.34);
-  diffuseColor.rgb = mix(diffuseColor.rgb, r35Obsidian, 0.84 * r35Plate);
-  if (r35Groove > 0.001) {
-    diffuseColor.rgb *= mix(1.0, 0.18, r35Groove);
+  vec3 r36Obsidian = mix(vec3(0.009, 0.010, 0.012), vec3(0.028, 0.021, 0.016), r36Polish * 0.55 + r36Lip * 0.40);
+  vec3 rearTarget = mix(r35Obsidian, r36Obsidian, r36On);
+  float r35DustFlecks = pow(clamp(scorpMacro * 0.72 + scorpGrain * 0.28, 0.0, 1.0), 2.6) * scorpUp * (1.0 - effGroove);
+  rearTarget = mix(rearTarget, vec3(0.115, 0.102, 0.088), r35DustFlecks * mix(0.34, 0.24, r36On));
+  diffuseColor.rgb = mix(diffuseColor.rgb, rearTarget, 0.84 * r35Plate);
+  if (effGroove > 0.001) {
+    diffuseColor.rgb *= mix(1.0, mix(0.18, 0.14, r36On), effGroove);
   }
 }`,
       )
@@ -1094,19 +1134,25 @@ if (r34Mode > 1.5 && r34Active > 0.001) {
   roughnessFactor = clamp(r34Rough, 0.045, 0.88);
 }
 if (r35Plate > 0.001) {
-  float r35Rough = mix(roughnessFactor, mix(0.17, 0.27, scorpNoiseR), r35Plate * 0.88);
-  r35Rough = mix(r35Rough, mix(0.64, 0.78, scorpNoiseR), r35Groove * 0.90);
+  float r35BaseR = mix(0.17, 0.27, scorpNoiseR);
+  // R36: broken glossy-obsidian (0.11) beside satin-worn chitin (0.34), crisp glossy leading plate lips (0.10)
+  float r36BaseR = mix(0.34, 0.11, r36Polish);
+  r36BaseR = mix(r36BaseR, 0.10, r36Lip * 0.80);
+  float rearR = mix(r35BaseR, r36BaseR, r36On);
+  float effGrooveR = mix(r35Groove, r36Crease, r36On);
+  float r35Rough = mix(roughnessFactor, rearR, r35Plate * 0.90);
+  r35Rough = mix(r35Rough, mix(0.64, 0.78, scorpNoiseR), effGrooveR * 0.92);
   roughnessFactor = clamp(r35Rough, 0.045, 0.88);
 }`,
       )
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
-// Soften rocky baked normal-map wrinkles on smooth forehead chitin, eye beads, R34 plate 1, & R35 rear tergites
+// Soften rocky baked normal-map wrinkles on smooth forehead chitin, eye beads, R34 plate 1, & R35/R36 rear tergites
 if (r33Any > 0.001 || (r34Mode > 1.5 && r34Active > 0.001) || r35Plate > 0.001) {
   vec3 r33SmoothGeomN = normalize(vNormal) * (float(gl_FrontFacing) * 2.0 - 1.0);
   float r34NormSoft = (r34Mode > 2.5) ? (r34Hood * 0.42 + r34Brow * 0.35) : ((r34Mode > 1.5) ? (r34Lip * 0.38) : 0.0);
-  float r35NormSoft = r35Plate * 0.42;
+  float r35NormSoft = r35Plate * mix(0.42, 0.26, r36On);
   float r33NormSoft = clamp(r33Forehead * 0.42 + r33Mouth * 0.48 + r33Eye * 0.85 + r34NormSoft + r35NormSoft, 0.0, 0.85);
   normal = normalize(mix(normal, r33SmoothGeomN, r33NormSoft));
 }
@@ -1117,14 +1163,19 @@ vec3 scorpObjGrad = vec3(
   scorpBumpField(vScorpObjPos + vec3(0.0, scorpEps, 0.0), scorpWBroad, scorpWMed) - scorpH0,
   scorpBumpField(vScorpObjPos + vec3(0.0, 0.0, scorpEps), scorpWBroad, scorpWMed) - scorpH0
 ) / scorpEps;
-// Dampen stone-pebble micro-bump on R33 articulated chitin zones, R34 plate 1, & R35 rear tergites
+// Dampen stone-pebble micro-bump on R33 articulated chitin zones, R34 plate 1, & R35/R36 rear tergites
 float r34BumpDamp = (r34Mode > 2.5) ? (r34Hood * 0.65) : ((r34Mode > 1.5) ? (r34Lip * 0.60) : 0.0);
-float r35BumpDamp = r35Plate * 0.68;
+float r35BumpDamp = r35Plate * mix(0.68, 0.44, r36On);
 float r33BumpDamp = clamp(vScorpHeadJunc.x * 0.78 + r33Forehead * 0.72 + r33Mouth * 0.76 + r33Eye * 0.96 + r34BumpDamp + r35BumpDamp, 0.0, 0.96);
 scorpObjGrad *= (1.0 - r33BumpDamp);
 vec3 scorpViewGrad = vScorpNormalMat * scorpObjGrad;
 scorpViewGrad -= normal * dot(scorpViewGrad, normal);
-normal = normalize(normal - scorpViewGrad * 0.024);`,
+normal = normalize(normal - scorpViewGrad * 0.024);
+// R36 local overlapping-plate bevel normal tilt: tilts each leading plate rim slightly forward (+Z) to catch torch flame streaks
+if (r36Lip > 0.001) {
+  vec3 r36BevelView = normalize(vScorpNormalMat * vec3(0.0, 0.25, 0.96));
+  normal = normalize(mix(normal, r36BevelView, 0.22 * r36Lip));
+}`,
       )
       .replace(
         '#include <clearcoat_normal_fragment_maps>',
@@ -1156,12 +1207,21 @@ if (r34Mode > 1.5 && r34Active > 0.001) {
     #endif
   }
 }
-if (r35Groove > 0.001) {
+float r35EffGroove = mix(r35Groove, r36Crease, r36On);
+if (r36On > 0.001 && r35Plate > 0.001) {
+  // Broken glossy chitin clearcoat on overlapping plate rims & polished obsidian crests (zero new light)
+  float r36CoatBoost = clamp(r36Lip * 0.85 + r36Polish * 0.55, 0.0, 1.0) * r35Plate;
   #ifdef USE_CLEARCOAT
-    material.clearcoat *= (1.0 - 0.90 * r35Groove);
+    material.clearcoat = min(1.0, material.clearcoat + 0.34 * r36CoatBoost);
+    material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.11, 0.78 * r36CoatBoost);
   #endif
-  material.specularColor *= (1.0 - 0.85 * r35Groove);
-  material.specularColorBlended *= (1.0 - 0.85 * r35Groove);
+}
+if (r35EffGroove > 0.001) {
+  #ifdef USE_CLEARCOAT
+    material.clearcoat *= (1.0 - 0.94 * r35EffGroove);
+  #endif
+  material.specularColor *= (1.0 - 0.88 * r35EffGroove);
+  material.specularColorBlended *= (1.0 - 0.88 * r35EffGroove);
 }`,
       )
       .replace(
@@ -1178,10 +1238,12 @@ if (r34Mode > 1.5 && r34Active > 0.001) {
   }
 }
 if (r35Plate > 0.001) {
-  reflectedLight.indirectSpecular *= (1.0 - 0.26 * r35Plate);
-  if (r35Groove > 0.001) {
-    reflectedLight.indirectDiffuse *= (1.0 - 0.76 * r35Groove);
-    reflectedLight.indirectSpecular *= (1.0 - 0.84 * r35Groove);
+  // R35 damped indirectSpecular uniformly (flat charcoal); R36 restores warm firelight env reflections on polished/beveled rims
+  float rearSpecDamp = mix(0.26, 0.06 * (1.0 - r36Polish), r36On);
+  reflectedLight.indirectSpecular *= (1.0 - rearSpecDamp * r35Plate);
+  if (r35EffGroove > 0.001) {
+    reflectedLight.indirectDiffuse *= (1.0 - 0.80 * r35EffGroove);
+    reflectedLight.indirectSpecular *= (1.0 - 0.88 * r35EffGroove);
   }
 }`,
       );
