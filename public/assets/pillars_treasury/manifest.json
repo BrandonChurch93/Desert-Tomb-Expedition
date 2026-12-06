@@ -12,7 +12,7 @@
   "triangles": 20668,
   "drawCalls": 2,
   "glbMb": 0.645,
-  "textureMb": 20.951
+  "textureMb": 20.707
  },
  "assets": [
   {
@@ -29,26 +29,26 @@
     "albedo": {
      "file": "hall_pillars_albedo.png",
      "px": 2048,
-     "bytes": 2996091,
-     "mb": 2.996,
-     "sha256": "fc9064e3bd9c0533f9a7ae64ac727116bbf44365a674c3ee793262f7425eb45a"
+     "bytes": 3183162,
+     "mb": 3.183,
+     "sha256": "db0d53f1c2d516812b817052afb9f6ee90c0c4fee7f5f2bdfc7beb9412fb1e18"
     },
     "normal": {
      "file": "hall_pillars_normal.png",
      "px": 2048,
-     "bytes": 4678681,
-     "mb": 4.679,
-     "sha256": "1fa9b196b0f13a357f3c9b00970fe5d47604c684205e3884fb2fd998de748200"
+     "bytes": 4483237,
+     "mb": 4.483,
+     "sha256": "eaae4ca641f1ab276af567e5c2db08f6757b3a95e53392ad67e0d7afa4827565"
     },
     "orm": {
      "file": "hall_pillars_orm.png",
      "px": 2048,
-     "bytes": 2093097,
-     "mb": 2.093,
-     "sha256": "4a3acec6e7f45799aba422e456f6fd95cf4fea1091e2a42891a2ba2ad5cc8b0c"
+     "bytes": 1857316,
+     "mb": 1.857,
+     "sha256": "2edfdf393e3d15262819b5b3ee84ddd69d856caa8300f65058d1e3130045f195"
     }
    },
-   "textureMb": 9.768,
+   "textureMb": 9.524,
    "emissive": false,
    "emissiveNote": "matte sandstone, pigment and gold leaf: no emissive map, nothing glows of itself",
    "replaces": [
