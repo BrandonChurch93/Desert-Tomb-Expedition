@@ -182,6 +182,8 @@ EYE23_CREASE, EYE23_BROW = (0.0045, 0.0145, 0.0050), (0.0055, 0.040, 0.013, 0.00
 BAND22_SEAT, BAND22_SEAT_REACH, BAND22_OUTER = 0.972, 0.060, (-3.796, 0.273, 0.211)        # round 22: the skull under the band's rim, of the band's own half widths; metres under the rim over which that fades
 WAIST22_OUT, WAIST22_UNDER, WAIST22_FALL = True, 0.002, 0.30   # round 22: the body runs out to the cloth's top edge: metres under the cloth it stays, and how fast it falls away above the edge (metres in per metre up)
 RIM22_INSIDE = 0.035                                # round 22: metres the wrap's top rim lies inside the cloth (0: it stands on it as before)
+WRIST23_RUN = (-0.036, -0.022, -0.012, -0.0055, -0.002, 0.0)   # round 23: the sleeve's rings toward the hand, metres under the forearm's own section
+HAND23_LARGER = float(os.environ.get('K1_HAND23', 1.16))  # round 23: the fists, over round 22's
 FOREARM22_FULLER = 1.55                              # round 22: the forearms about their own middle line, over the arms' fullness
 CHIN22_SHORT, GROOVE22_FILL, CHIN22_NARROW, CHIN22_EASE = 0.78, 0.008, 0.86, 12     # the lower face's height under the lips, of what it was; metres the groove under the lower lip is filled; the chin across; passes of easing
 LIP22_Y = -0.125
@@ -738,6 +740,9 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
     b1_, b2_ = tb_arm
     bx_ = np.array([-0.050, -0.042, -0.026, -0.010, 0.006, 0.014, 0.016, 0.023, 0.025, 0.033, 0.042, 0.052])                      # metres up the forearm from the wrist's end
     rise_ = BAND_OFF + np.array([-0.026, -0.012, -0.0055, -0.002, 0.0, 0.0002, WRIST_RING18, WRIST_RING18, -0.001, -0.004, -0.008, -0.016])   # round 18 (T-D: wrists bare): no ring, and the sleeve's end up the forearm runs into the skin over 15 mm (it ended in a 2 mm step, a cuff's edge)  #   # round 17: one thin ring; toward the hand the sleeve runs in under the hand's own shape   # round 14 (T-D: a thin band at the wrist): the sleeve lies on the skin and closes the forearm's cut end; only a ring 9 mm long stands up   # the edges stand up; the ends turn in under the skin
+    if WRIST23_RUN:                                              # round 23 (the lead: no ragged cuff): the sleeve runs on over the hand's root in one long slope, no short step at the wrist's end
+        bx_ = np.array([-0.100, -0.080, -0.060, -0.040, -0.022, -0.006, 0.006, 0.016, 0.025, 0.033, 0.042, 0.052])
+        rise_ = BAND_OFF + np.array(WRIST23_RUN + (0.0, 0.0, -0.001, -0.004, -0.008, -0.016))
     th_b = np.arange(BAND_NS) / BAND_NS * 2 * np.pi
     rb_at = lambda x_: np.array([np.interp(x_ + 0.016, [0.0, 0.5 * BAND_LENGTH, BAND_LENGTH], rb_arm[:, j_]) for j_ in range(BAND_NS + 2)])
     mid_b = np.array([(S - f_arm * x_) + rb_at(x_)[BAND_NS] * b1_ + rb_at(x_)[BAND_NS + 1] * b2_ for x_ in bx_])      # each ring's middle: the forearm's own section there
@@ -787,7 +792,13 @@ def build_fist(F, a, S, stump_r, f_arm, tb_arm, rb_arm):
         T_[bad] = T_[bad][:, [0, 2, 1]]
         Xs.append(X_), Ts.append(T_ + at_), Ms.append(M_)
         at_ += len(X_)
-    return np.concatenate(Xs), np.concatenate(Ts), np.concatenate(Ms)
+    Xa_, Ma_ = np.concatenate(Xs), np.concatenate(Ms)
+    if HAND23_LARGER != 1.0:                                       # round 23 (the lead: hands larger): the fist grows about the wand's place; at the wrist's end nothing moves
+        _w0 = (S - F) / Lw
+        _kx = 1 + (HAND23_LARGER - 1) * ss(0.0, 0.65, np.clip(((S - Xa_) @ _w0) / Lw, 0, 1))
+        _km = 1 + (HAND23_LARGER - 1) * ss(0.0, 0.65, np.clip(((S - Ma_) @ _w0) / Lw, 0, 1))
+        Xa_, Ma_ = F + _kx[:, None] * (Xa_ - F), F + _km[:, None] * (Ma_ - F)
+    return Xa_, np.concatenate(Ts), Ma_
 
 
 Pw = G[first0].copy()

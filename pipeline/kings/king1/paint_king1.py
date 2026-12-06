@@ -88,7 +88,7 @@ EYE_AO8 = 205                       # round 21: the balls' occlusion in the map 
 EYE_ROUGHER8 = 12                   # the closed lids are matt beside the skin: as a mirror ball each showed the dark hall as a pupil
 BAND_PROUD_MM, BEVEL_MM = 8.0, 12.0   # the gold bands' step above the stone and the bevel's width
 LAPIS_FLECK21 = 0.008                # round 21 (T-D: the lapis dark, with gold flecks): the share of the stone's texels that are a gold fleck (0.006 before)
-BAND_STONE22, BAND_STONE_ROUGH22, BAND_SPECK22, BAND_SPECK_SHARE22 = (70, 158, 150), 215, 0.0035, 0.12   # round 22: the crown band's stones: T-D's turquoise, matt, a speck's size in metres, the share of dark specks
+BAND_STONE22, BAND_STONE_ROUGH22, BAND_SPECK22, BAND_SPECK_SHARE22 = (16, 172, 222), 240, 0.0035, 0.06   # round 22: the crown band's stones: T-D's turquoise, matt, a speck's size in metres, the share of dark specks
 WRAP22_PHASE = 0.455                # round 22 (T-D, measured down its middle line: gold at the hem for 0.59 of a pitch, then the first lapis band; the eighth lies right under the wrists): the bands begin with gold at the hem (they began with lapis, and under the forearms stood gold)
 TD_LAPIS_SHARE = 0.455              # T-D: the lapis band's share of that pitch
 TD_RISE_1, TD_RISE_2 = 0.42, 0.20    # T-D: the V's rise = R1 * d + R2 * d^2 / a  (d sideways from the middle, a the robe's half width)
@@ -971,7 +971,7 @@ for k_ in (2, 3, 4):
     _c22 = np.floor(P22 / BAND_SPECK22).astype(np.int64)
     _h22 = np.modf(np.abs(np.sin(_c22[:, 0] * 12.9898 + _c22[:, 1] * 78.233 + _c22[:, 2] * 37.719) * 43758.5453))[0]
     a22 = np.array(BAND_STONE22, float)[None] * (1 + 0.10 * waves(P22, 81, n=12, lo=0.004, hi=0.02))[:, None]
-    a22[_h22 > 1 - BAND_SPECK_SHARE22] *= 0.30
+    a22[_h22 > 1 - BAND_SPECK_SHARE22] *= 0.50
     alb[r22, c22, :3] = np.clip(a22, 0, 255).astype(np.uint8)
     orm[r22, c22, :3] = (235, BAND_STONE_ROUGH22, 0)
     nrm[r22, c22, :3] = (128, 128, 255)
