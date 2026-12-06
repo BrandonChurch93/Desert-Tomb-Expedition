@@ -419,6 +419,7 @@ export function buildKeyroomGeometry(
   const nearHalf = KEYROOM_DOORS.entry.width / 2;
   const nearTop = wallFoot + KEYROOM_DOORS.entry.height;
   const farHalf = KEYROOM_DOORS.exit.width / 2;
+  const farTorchX = (KEYROOM_TORCHES.find((tq) => tq.wallNormal[2] > 0) ?? KEYROOM_TORCHES[0]).flamePos[0];
   const farTop = wallFoot + KEYROOM_DOORS.exit.height;
   const blockWalls: BlockWallSpec[] = [
     {
@@ -463,7 +464,11 @@ export function buildKeyroomGeometry(
       lengthM: KEYROOM_BOUNDS.width,
       y0: wallFoot,
       y1: wallTop,
-      holes: [{ u0: -Math.max(farHalf, KEYROOM_LINING.recessHalfW) - KEYROOM_BOUNDS.min[0], u1: Math.max(farHalf, KEYROOM_LINING.recessHalfW) - KEYROOM_BOUNDS.min[0], y0: wallFoot, y1: Math.max(farTop, wallFoot + KEYROOM_LINING.recessHeightM), revealM: KEYROOM_LINING.backM + 0.02 }],
+      holes: [
+        { u0: -Math.max(farHalf, KEYROOM_LINING.recessHalfW) - KEYROOM_BOUNDS.min[0], u1: Math.max(farHalf, KEYROOM_LINING.recessHalfW) - KEYROOM_BOUNDS.min[0], y0: wallFoot, y1: Math.max(farTop, wallFoot + KEYROOM_LINING.recessHeightM), revealM: KEYROOM_LINING.backM + 0.02 },
+        // the lead's note of 8:21 PM: the far torch's slot (its head and whole flame behind the lining's face)
+        { u0: farTorchX - KEYROOM_LINING.torchSlotHalfW - KEYROOM_BOUNDS.min[0], u1: farTorchX + KEYROOM_LINING.torchSlotHalfW - KEYROOM_BOUNDS.min[0], y0: wallFoot, y1: wallFoot + KEYROOM_LINING.torchSlotHeightM, revealM: KEYROOM_LINING.backM + 0.02 },
+      ],
       seed: 63,
     },
     {
@@ -1321,7 +1326,7 @@ export function buildKeyroomGeometry(
     // x, z, the heap's reach along the wall (m), lumps, 0 along z / 1 along x
     [KEYROOM_BOUNDS.max[0] - 0.13, -67.95, 0.6, 5, 0], // the right wall's foot
     [KEYROOM_BOUNDS.max[0] - 0.16, KEYROOM_INNER_BACK_Z + 0.24, 0.3, 7, 0], // the far right corner
-    [-1.6, KEYROOM_INNER_BACK_Z + 0.13, 0.8, 6, 1], // the lining's foot, left of the tall recess
+    [-2.2, KEYROOM_INNER_BACK_Z + 0.13, 0.4, 6, 1], // the lining's foot, in the far left corner (left of the torch's slot)
     [KEYROOM_BOUNDS.min[0] + 0.13, -68.45, 0.8, 6, 0], // the left wall's foot, under the sill
     [KEYROOM_BOUNDS.min[0] + 0.13, -67.25, 0.4, 4, 0], // the left wall's foot, nearer the way in
   ];

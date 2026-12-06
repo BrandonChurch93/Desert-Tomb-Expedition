@@ -204,7 +204,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   });
   // look round 17 (broken stone in heaps; in the pale sand's colour the lumps drew cream-white, in the walls' and the
   // pedestal's stone gold, brighter than all round them: they lie clear of the walls' soot and shares): the walls' stone as it draws in shade
-  rubbleAndSand.color.setRGB(0.05, 0.033, 0.019); // (0.19, 0.125, 0.07 still drew cream under the fires)
+  rubbleAndSand.color.setRGB(0.042, 0.028, 0.016); // (0.19, 0.125, 0.07 still drew cream under the fires)
 
   // Look round 7 (S07: webs as soft grey sheets in the corners): a thin grey film, densest at the corner it hangs
   // from, with fine spokes and rings in it and a torn rim that fades to nothing before the sheet's edge.

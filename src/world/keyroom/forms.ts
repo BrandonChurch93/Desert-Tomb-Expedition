@@ -23,7 +23,7 @@ export const KEYROOM_FORMS = {
   /** world/layout.json: "Spikes 0.5 to 0.7 long". S07's are long: the upper end of that range. */
   spikeLengthM: [0.5, 0.7] as readonly [number, number],
   /** How far a spike may stand off its place in the row (m): rows stay rows. */
-  spikeJitterM: 0.014,
+  spikeJitterM: 0.028, // the lead's note of 8:21 PM (a comb): 0.014 before
   /** Look round 6: how far alternate rows stand to either side of the field's middle (m): a quarter of the 0.325 m spacing. */
   spikeRowAsideM: 0.052,
   /** Look round 10: how far each row stands aside (m), from the back row to the front: the rows step so that one lane runs down the kit's line of sight from the way in to the far wall's torch (keyroom.test.ts holds it). */
@@ -47,13 +47,13 @@ export const KEYROOM_FORMS = {
   // look round 15 (the lead: cones; S07: slim shanks under a flared rim): 0.088 before
   // look round 16 (the lead: short thick cones; S07 at full size: the shank about a tenth of its length wide): 0.08 before
   // the lead's note of 2:06 PM (thin pale needles; S07: heavier): 0.06 before
-  spikeRootM: 0.086, // look round 17 (the lead: heavier): 0.076 before
+  spikeRootM: 0.08, // the lead's note of 8:21 PM (a comb: no gap between the roots): 0.086 before // // look round 17 (the lead: heavier): 0.076 before
   /**
    * Look round 13: the lane through the spikes, in plan (x, z): from the kit's keyroom.test camera (world/layout.json,
    * picture P07, p -0.081, -65.749) to the far wall's flame (-1.34, -69.9). Spikes are drawn apart by halfM at the
    * line, fading over fadeM (the line crosses the bank at the spikes' middles, where they are slender).
    */
-  spikeLane: { from: [-0.081, -65.749] as readonly [number, number], to: [-1.34, -69.3] as readonly [number, number], halfM: 0.06, fadeM: 0.2 },
+  spikeLane: { from: [-0.081, -65.749] as readonly [number, number], to: [-1.45, -69.9] as readonly [number, number], halfM: 0.06, fadeM: 0.2 },
   /** Look round 6: the socket collar at a spike's root: its radius as a share of the root's, and its height (of a unit spike: 0.12 of the length). */
   // look round 13 (the lead: a square block at the root; S07: a thin round lip): 1.4 and 0.05 before
   // look round 15 (S07 at full size: a flared round rim at the root, a third wider than the shank): 1.22 and 0.02 before
@@ -145,7 +145,7 @@ export const KEYROOM_FORMS = {
   // wall's small torch throws less on the niche wall, the right wall's large torch more
   // look round 13 (the far torch lowered behind the key: the wall about it burned white at 3.3; S07: a torch that shows, a flame over the key's bow)
   // look round 14 (the lead: a thin torch; S07: the right torch burns large; flame 10.8 % of the frame against 17.0): the right torch and its flame larger
-  torch: { sizeShare: [1.3, 0.95] as readonly number[], flameShare: [1.15, 1.15] as readonly number[], lightShare: [1.25, 0.9] as readonly number[] }, // look round 14 (the frame's middle L 37.5 against 46.2, its top far right 42.8 against 35.0): [0.85, 1.05] before
+  torch: { sizeShare: [1.3, 0.8] as readonly number[], flameShare: [1.0, 0.95] as readonly number[], lightShare: [1.6, 0.9] as readonly number[] }, // look round 14 (the frame's middle L 37.5 against 46.2, its top far right 42.8 against 35.0): [0.85, 1.05] before
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its

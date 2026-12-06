@@ -341,8 +341,8 @@ export const KEYROOM_LOOK = {
   /** Look round 17 (the lining, a trial; S07: a tall dark recess in the back wall with dust in falling light): the stone inside the recess, behind the lining's face, darker, as a share of its colour left. Colour, not light: a named approximation; it stays when the fires are out. */
   recessShare: 0.55,
   /** Look round 17 (the lead: a darker right wall, bright only near its torch; L 46 against S07's 28): the right wall's stone darker away from its torch, as a share of its colour left, whole within `nearM` of the flame and at its least from `farM`. Colour, not light: a named approximation; it stays when the fires are out. */
-  rightWallShare: { share: 0.37, nearM: 0.2, farM: 1.3 }, // (0.5, 0.5, 1.7 gave L 34.2; 0.32, 0.05, 0.9 left 31 % of the frame's lower right near-black) // second pass (L 34.2 against 28.3 at 0.5, 0.5, 1.7)
-  backWallShare: 0.34, // look round 17 (L 65 beside the far torch against 48): 0.5 before // look round 16: 0.58 before // (0.72 tried: the wall right of the door stayed at L 71 to 74)
+  rightWallShare: { share: 0.37, nearM: 0.1, farM: 1.1 }, // (0.5, 0.5, 1.7 gave L 34.2; 0.32, 0.05, 0.9 left 31 % of the frame's lower right near-black) // second pass (L 34.2 against 28.3 at 0.5, 0.5, 1.7)
+  backWallShare: 0.8, // the lead's note of 8:21 PM (the far torch in its slot: its light stands in the lining's plane and no longer falls on the lining's face; L 38 against 48 at 0.3): 0.3 before // // look round 17 (L 65 beside the far torch against 48): 0.5 before // look round 16: 0.58 before // (0.72 tried: the wall right of the door stayed at L 71 to 74)
   /**
    * Look round 5: the soot stain on the ledge under the gears (S07), made in the stone's shader so it has no edge:
    * its middle and half sizes on the ledge's top (m; the ledge is KEYROOM_FORMS.shelf, top at y -2.68), and the
@@ -386,7 +386,7 @@ export const KEYROOM_LOOK = {
    */
   slabUnderRight: { fromX: -0.5, toX: 0.6, share: 0.5 },
   // look round 15 (the lead: a dark flat ceiling plane, its front face does not show; S07: a pale lit front face over a dark underside): lift 2.2, edgeShare 0.65, runShare 0.5, patchShare 0.42, underShare 0.5 before
-  slabFront: { lift: 3.0, edgeM: 0.11, edgeShare: 0.25, runShare: 0.38, patchShare: 0.3, pitShare: 0, reliefGain: 2.2, underShare: 0.8, underRelief: 0.15 }, // look round 14: no pits (0.28 before); the underside in its own shade (new)
+  slabFront: { lift: 2.4, edgeM: 0.11, edgeShare: 0.25, runShare: 0.38, patchShare: 0.3, pitShare: 0, reliefGain: 3.0, underShare: 0.8, underRelief: 0.35 }, // look round 17 (the lead: one thick rough beam; the frame's top middle L 32.7 against S07's 19.8): lift 3.0, relief 2.2 and the underside's 0.15 before // // look round 14: no pits (0.28 before); the underside in its own shade (new)
   /** Look round 12 (S07: a rough-hewn pitted block): pits in the pedestal's own stone only (round 10: none on the walls), as a share of colour taken. */
   // look round 13 (the lead: black sponge-like speckles): 0.6 before
   /** Look round 16 (the lead: a smooth box; S07: a rough block with a pale worn top): the pedestal's stone worked rougher (the hewn slope times this), its top's colour lifted (colour, not light: a named approximation). */

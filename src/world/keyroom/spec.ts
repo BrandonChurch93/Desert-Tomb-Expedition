@@ -110,7 +110,7 @@ export const KEYROOM_SPIKED_CEILING = {
   // look round 17 (the lead: across 42.6 % against S07's 49.1; longer, heavier, closer set): 24 by 4 (20 by 5 before): 0.093 m
   // apart across (0.108 before), heavier at the root (forms.ts); the field as broad as world/layout.json's block of spikes
   // lets it be toward the right wall (x to 0.8) and its front row 0.075 m nearer the way in
-  spikeGridCols: 24,
+  spikeGridCols: 21, // the lead's note of 8:21 PM (the spikes crowd into a comb): 24 before
   spikeGridRows: 4,
   // look round 7 (S07: one tight block of rows): the field drawn closer, inside world/layout.json's block of 2.8 by 2.3
   // look round 16, the lead's note of 2:06 PM (set like a comb; S07: closer set, a dense hanging mass): [2.2, 1.4] before
@@ -126,7 +126,7 @@ export const KEYROOM_SPIKED_CEILING = {
   // look round 15 (the lead: even in length; S07: uneven): the short end 0.48 (0.58 before); the longest stays 0.7
   // look round 16 (the lead: short): 0.54 (0.48 before); the longest stays 0.7
   // the lead's note of 2:06 PM (lengthen them): 0.56 (0.44 before); the longest stays 0.7 (the hit test)
-  spikeMinLength: 0.56,
+  spikeMinLength: 0.5, // the lead's note of 8:21 PM (a comb: even teeth): 0.56 before
   spikeMaxLength: 0.7,
 } as const;
 
@@ -191,6 +191,14 @@ export const KEYROOM_LINING = {
   backM: 0.6,
   recessHalfW: 0.7,
   recessHeightM: 2.65,
+  /**
+   * Look round 17, the lead's note of 8:21 PM (the lined room must clear the slab and the whole far flame through
+   * the slab's travel): the far torch stands in a slot of its own in the lining, on the layout's far wall, so its
+   * head and its whole flame lie behind the lining's face and the slab's far edge passes 0.15 m before that face.
+   * Half its width (m), about the torch's x, and its head's height over the floor.
+   */
+  torchSlotHalfW: 0.45,
+  torchSlotHeightM: 2.3,
 } as const;
 /** The far wall's face as drawn: the lining's plane. */
 export const KEYROOM_INNER_BACK_Z = KEYROOM_BOUNDS.min[2] + KEYROOM_LINING.backM;
@@ -203,8 +211,9 @@ export const KEYROOM_TORCHES: readonly TorchSpec[] = [
     // from behind): the holder 0.65 m lower and 0.15 m to the right of world/layout.json's place ([-1.49, -1.3, -69.9]
     // its flame, 2.2 m over the floor; here 1.55 m), still fixed to the far wall. The layout is not changed here.
     // look round 17 (the lining, a trial): 0.6 m nearer with the wall it is fixed to (z -69.9 before)
-    bracketPos: [-1.34, -2.25, -69.3],
-    flamePos: [-1.34, -1.95, -69.3],
+    // the lead's note of 8:21 PM: back on the layout's far wall (z -69.9, the layout's own), in a slot of the lining; 0.11 m nearer the layout's x
+    bracketPos: [-1.45, -2.25, -69.9],
+    flamePos: [-1.45, -1.95, -69.9],
     wallNormal: [0, 0, 1],
     label: 'Wall torch, far wall',
   },
