@@ -68,3 +68,48 @@ A 1555 reports/king1/round28-hb5.md
 M 10197 reports/king1/round28-notes.md
 main moved to b80da819 with 16 files under src, public, config or tools while a render chain runs: merge held until the chain ends, so every state is drawn by one tree
 pushed f858ce20; remote f858ce20; main b80da819 03:34:26
+== 03:54:57 staged for: King 1 round 28: final (text), details, gates, logs
+A 33672 reports/king1/round28-details.md
+A 1759 reports/king1/round28-final.md
+A 2658 reports/king1/round28-logs/asked28.md
+M 2529 reports/king1/round28-logs/budget_r28.log
+A 2643 reports/king1/round28-logs/commits28.txt
+A 3449 reports/king1/round28-logs/commits28_make.sh
+A 1832 reports/king1/round28-logs/details28.py
+A 835 reports/king1/round28-logs/final28.sh
+A 128 reports/king1/round28-logs/gate_r28_summary.log
+A 1588 reports/king1/round28-logs/gates28.md
+A 681 reports/king1/round28-logs/gates28.sh
+A 965 reports/king1/round28-logs/gatesmd28.sh
+A 2970 reports/king1/round28-logs/proofs28.txt
+M 4300 reports/king1/round28-logs/proofs28_raw.txt
+A 3748 reports/king1/round28-logs/pwalk_C.json
+A 3748 reports/king1/round28-logs/pwalk_C2.json
+A 3748 reports/king1/round28-logs/pwalk_W.json
+A 50 reports/king1/round28-logs/r28_merge_final.log
+A 853 reports/king1/round28-logs/r28_pwalk_C.log
+A 1775 reports/king1/round28-logs/r28_pwalk_C2.log
+A 854 reports/king1/round28-logs/r28_pwalk_W.log
+A 2484 reports/king1/round28-logs/r28_removed_copies.log
+A 4200 reports/king1/round28-logs/r28_staged.log
+A 465 reports/king1/round28-logs/r28_state_C.sha
+A 108 reports/king1/round28-logs/r28_state_Cplay.sha
+A 465 reports/king1/round28-logs/r28_state_S.sha
+A 465 reports/king1/round28-logs/r28_state_U.sha
+A 465 reports/king1/round28-logs/r28_state_W.sha
+A 2755 reports/king1/round28-logs/r28_walk_C.log
+A 2755 reports/king1/round28-logs/r28_walk_S.log
+A 2755 reports/king1/round28-logs/r28_walk_U.log
+A 2755 reports/king1/round28-logs/r28_walk_W.log
+A 1486 reports/king1/round28-logs/r28play.sh
+A 1340 reports/king1/round28-logs/r28play2.sh
+M 4860 reports/king1/round28-logs/ulip28.jsonl
+A 1370 reports/king1/round28-logs/unknown28.md
+A 11979 reports/king1/round28-logs/walk_C.json
+A 11979 reports/king1/round28-logs/walk_S.json
+A 11979 reports/king1/round28-logs/walk_U.json
+A 11979 reports/king1/round28-logs/walk_W.json
+A 6251 reports/king1/round28-logs/wan28.json
+M 12407 reports/king1/round28-notes.md
+merged main 345f4aa1
+pushed a0f22f12; remote a0f22f12; main 345f4aa1 03:55:01

@@ -13,6 +13,8 @@
   - `d1ddb43c` King 1 round 28: heartbeat 4, main's hash as fetched
   - `f858ce20` King 1 round 28: heartbeat 5 (W against C, stills)
   - `b1ae53f8` Merge remote-tracking branch 'origin/main' into agent/king1-round28
+  - `c543937d` King 1 round 28: final (text), details, gates, logs
+  - `a0f22f12` Merge remote-tracking branch 'origin/main' into agent/king1-round28
 - Main merged first, by merge (no rebase): `88350284` (main `bcfa363d`); later merges of main as it moved are in the list. Only `main` is fetched (a fetch of every branch does not fit this disk).
 - Proof branch `agent/king1-proofs`; this round's own ref `agent/king1-proofs-round28` = `57da49c9a81de93836b2725bed10479a2e54c2ce`. Earlier rounds' refs untouched: round 27 `36769c5f`, round 26 `5670b6cb`, round 25 `0c9759e8`.
 - Installed king (untouched, C): glb sha256 `314eb5e40f0553b2bed1f6b814ea43939e1e4934d8ab089eba4ceec15cc3c30a`; maps orm `4751237252aafaba9ddf6cbd71cf55e43bd0834e909d3b2596666d14c1d1025f`.
