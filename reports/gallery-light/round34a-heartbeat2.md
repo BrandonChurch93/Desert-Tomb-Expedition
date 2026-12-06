@@ -4,7 +4,7 @@ Heads: recipe `57078fe4` (branch `agent/gallery-lighting-r34a`) = main `a4281dcf
 
 Escape note, reproduced before any change:
 - MEASURED (`escape.s12.fit`, 1360x765 film, join): top quarter L* 0.13 (99.7% under 20; audit 0.20), second 6.29, third 25.98, bottom 54.62, whole 21.8. S12 key top quarter 31.6.
-- MEASURED: by eye and by number all the gallery's stone is black there (walls, shafts, beams, ceiling), even beside burning fires.
+- MEASURED: all the gallery's stone is black there (walls, shafts, beams, ceiling), even beside burning fires.
 - MEASURED (state read by code): the gallery's light state in that view equals `gallery.look`'s — 16 sheets present, sum clean, bounce 1, gain 1.728.
 - MEASURED (switch probe, 320x180, top-quarter luma): as is 0.07; six fires 0.07; no haze 0.07; no carried light 0.07; escape unit off 54.98.
 - So the black follows the escape unit being active, not the ceiling bounce near z=-77 or the upper shade alone. Which part of that unit (its two lights or its meshes): UNKNOWN, probe running.
