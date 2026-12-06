@@ -1,0 +1,29 @@
+import json,sys,collections
+G='/home/user/workspace/dte/out/work/ground_r1/'
+def zone(f):
+    if f is None: return 'level'
+    r,l=f['run'],f['lat']
+    if f['far']>40: return 'far (>40 m along the ray)'
+    if r<10: return 'court (run<10)'
+    if r<21: return 'straight leg, '+('left' if l<0 else 'right')+(' beyond slab' if abs(l)>3.5 else ' over slab')
+    if r<23.2 and abs(l)<=1.25: return 'bend, over slab'
+    if r<=30.4: 
+        if abs(l)<=1.25: return 'bent leg, over slab'
+        return ('bend ' if r<25 else 'bent leg ')+('left' if l<0 else 'right')+' of slab'
+    return 'mouth and beyond (run>30.4)'
+def load(tag,part='stations'): return json.load(open(G+'g_%s_%s.json'%(tag,part)))
+if __name__=='__main__':
+    for tag in sys.argv[1:]:
+        r=load(tag); print('==',tag,r['build'],r.get('soup'),'seconds',r['wallSeconds'])
+        tot=collections.Counter(); zs=collections.Counter()
+        for v in r['views']:
+            grp='feet' if v['part']=='feet' else ('in' if v['inward'] else 'out')
+            tot[grp,'rays']+=v['rays']; tot[grp,'nothing']+=v['nothing']; tot[grp,'under']+=v['under']; tot[grp,'within']+=v['within']
+            for b in v['bad']: zs[grp,b['kind'],zone(b['floor'])]+=1
+        for g in ['in','out','feet']: print(g,{k:tot[g,k] for k in ['rays','nothing','under','within']})
+        for k,n in sorted(zs.items()): print('  ',k,n)
+        print(' per station (nothing/under/within): in | out')
+        vv={v['name']:v for v in r['views']}
+        for run in range(10,34):
+            a=vv['run%d_in'%run]; b=vv['run%d_out'%run]; print('  run %2d  %3d %3d %3d | %3d %3d %3d'%(run,a['nothing'],a['under'],a['within'],b['nothing'],b['under'],b['within']))
+        print('  feet',[(v['name'][5:],v['nothing'],v['under'],v['within']) for v in r['views'] if v['part']=='feet'])
