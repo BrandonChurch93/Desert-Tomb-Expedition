@@ -1,0 +1,15 @@
+{
+  "frames_analyzed": 120,
+  "roi_640x360": [
+    140,
+    40,
+    500,
+    240
+  ],
+  "stage1_motion_only_mean_abs_dt": 2.027,
+  "stage2_r25_finish_mean_abs_dt": 1.88,
+  "stage1_motion_only_p99_flicker": 75.33,
+  "stage2_r25_finish_p99_flicker": 64.26,
+  "stage1_motion_only_mean_flicker": 3.21,
+  "stage2_r25_finish_mean_flicker": 2.902
+}

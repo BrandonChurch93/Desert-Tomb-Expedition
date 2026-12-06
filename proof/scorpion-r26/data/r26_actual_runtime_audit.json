@@ -1,0 +1,159 @@
+{
+  "audit": "scorpion_r26_actual_runtime_foot_sampler_and_vertices",
+  "seed": 1922,
+  "injectedIdealSamplerUsed": false,
+  "lifecycleTests": {
+    "passed": true,
+    "stages": [
+      {
+        "label": "before_mount",
+        "status": {
+          "active": false,
+          "meshNames": [],
+          "buildCount": 0,
+          "key": ""
+        },
+        "sampleProbeY": -3.5
+      },
+      {
+        "label": "mounted_empty_room",
+        "status": {
+          "active": false,
+          "meshNames": [],
+          "buildCount": 0,
+          "key": ""
+        },
+        "sampleProbeY": -3.5
+      },
+      {
+        "label": "arch_floor_only_loaded",
+        "status": {
+          "active": true,
+          "meshNames": [
+            "arch_floor"
+          ],
+          "buildCount": 1,
+          "key": "01216265-90c1-48db-a24a-b1af0b08c171|arch_floor:5e7e040c-9674-4848-bfa8-037bab026d66"
+        },
+        "sampleProbeY": -3.5
+      },
+      {
+        "label": "arch_floor_and_sand_loaded",
+        "status": {
+          "active": true,
+          "meshNames": [
+            "arch_floor",
+            "arch_sand"
+          ],
+          "buildCount": 2,
+          "key": "01216265-90c1-48db-a24a-b1af0b08c171|arch_floor:5e7e040c-9674-4848-bfa8-037bab026d66,arch_sand:202bde10-e353-4c25-97f3-0b994253af1d"
+        },
+        "sampleProbeY": -3.2873,
+        "exactProbeY": -3.2886,
+        "probeErrMm": 1.23
+      },
+      {
+        "label": "left_room_unloaded",
+        "status": {
+          "active": false,
+          "meshNames": [],
+          "buildCount": 2,
+          "key": ""
+        },
+        "sampleProbeY": -3.5
+      },
+      {
+        "label": "reentered_room_fresh_meshes",
+        "status": {
+          "active": true,
+          "meshNames": [
+            "arch_floor",
+            "arch_sand"
+          ],
+          "buildCount": 3,
+          "key": "01216265-90c1-48db-a24a-b1af0b08c171|arch_floor:370fc4ea-781a-4cf3-8752-ae5a2b4e38bf,arch_sand:08a94d49-8892-46a4-8e4f-160a203c2abe"
+        },
+        "sampleProbeY": -3.2873,
+        "exactProbeY": -3.2886,
+        "probeErrMm": 1.23
+      }
+    ]
+  },
+  "encounterMetrics": {
+    "totalTicks": 540,
+    "plantedSamples": 2872,
+    "swingSamples": 1448,
+    "runtimeSamplerMaxErrMm": 22.2,
+    "worstSamplerErr": {
+      "phase": "retreat",
+      "tick": 41,
+      "leg": "scorpion_leg_R2_tibia_mesh",
+      "x": 2.373,
+      "z": -99.113,
+      "runtimeY": -3.4356,
+      "exactCombY": -3.4578,
+      "errMm": 22.2
+    },
+    "maxFootThroughCombinedMm": 14.2,
+    "maxFootThroughStoneMm": 1.04,
+    "plantedPenetrationOver5Mm": 206,
+    "worstPenetration": {
+      "phase": "retreat",
+      "tick": 19,
+      "leg": "scorpion_leg_R2_tibia_mesh",
+      "penMm": 14.2,
+      "footY": -3.4788,
+      "exactCombY": -3.4646,
+      "runtimeY": -3.4792
+    },
+    "maxHoverPlantedCombinedMm": 34.79,
+    "plantedHoverOver15Mm": 71,
+    "worstHover": {
+      "phase": "approach",
+      "tick": 123,
+      "leg": "scorpion_leg_R3_tibia_mesh",
+      "hoverMm": 34.79,
+      "footY": -3.4089,
+      "exactCombY": -3.4437,
+      "runtimeY": -3.4434
+    },
+    "maxPlantedSlidePerTickMm": 8.18,
+    "maxYawStepDeg": 1.958,
+    "maxYawStepAt": {
+      "phase": "approach",
+      "tick": 90,
+      "dYawDeg": 1.958
+    },
+    "footShadowAudit": {
+      "shadowPlantedBuriedCount": 0,
+      "shadowPlantedMinCoreAlpha": 0.863,
+      "shadowMaxLiftedCoreAlphaAbove8cm": 0.104
+    },
+    "phaseSummary": {
+      "approach": {
+        "ticks": 240,
+        "maxYawStepDeg": 1.958,
+        "maxPenetrationMm": 13.01,
+        "maxHoverMm": 34.79
+      },
+      "hiss": {
+        "ticks": 60,
+        "maxYawStepDeg": 0,
+        "maxPenetrationMm": 13.66,
+        "maxHoverMm": 30.52
+      },
+      "strike": {
+        "ticks": 60,
+        "maxYawStepDeg": 0,
+        "maxPenetrationMm": 13.65,
+        "maxHoverMm": 7
+      },
+      "retreat": {
+        "ticks": 180,
+        "maxYawStepDeg": 0.033,
+        "maxPenetrationMm": 14.2,
+        "maxHoverMm": 33.68
+      }
+    }
+  }
+}

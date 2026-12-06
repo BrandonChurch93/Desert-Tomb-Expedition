@@ -1,0 +1,30 @@
+{
+  "tag": "stage0_main_97388a22",
+  "seed": 1922,
+  "saved": [
+    {
+      "shot": "hiss_fit",
+      "tick": 270,
+      "file": "stage0_main_97388a22_hiss_t270_fit_1280x720.png",
+      "bytes": 1412572,
+      "sha256": "0b29f15a9c4d0a295bb2a131aa07c2010d05b07cd8ccced065c8020835ec270c"
+    },
+    {
+      "shot": "close_3q",
+      "tick": 270,
+      "file": "stage0_main_97388a22_close_3q_t270_1280x720.png",
+      "bytes": 1223034,
+      "sha256": "f82799235b871c2e4af897ceb3e608f57dcd419ca99581b97a76473d38b22fb6"
+    },
+    {
+      "shot": "strike_fit",
+      "tick": 327,
+      "file": "stage0_main_97388a22_strike_t327_fit_1280x720.png",
+      "bytes": 1411355,
+      "sha256": "00e333edc4313484f2b6179adf43d3ab792b8ea0e35d892ffde7d2f1c9a2c5de"
+    }
+  ],
+  "mp4Path": "out/work/scorpion_r26/stage0_main_97388a22/stage0_main_97388a22_moving_640x360_20fps.mp4",
+  "frameCount": 120,
+  "fps": 20
+}

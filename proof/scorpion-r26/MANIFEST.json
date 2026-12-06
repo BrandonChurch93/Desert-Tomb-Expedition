@@ -1,0 +1,140 @@
+{
+  "round": "R26",
+  "base_main": "97388a22c3d90ef3b1203533983b5b5a0ed88548",
+  "runtime_branch": "agent/scorpion-runtime-r26",
+  "runtime_commits": {
+    "stage1_r23_r24_motion_only": "cadf789dd6fdee2eef44d080c8609ec8a154348a",
+    "stage2_r25_finish": "c75eaf310dd87dcf4a966d675ba07ce7858b09ff",
+    "stage3_runnable_audit": "559981c9d6f981a0c8d36c488e43be2e18221d9f"
+  },
+  "preserved_r25_runtime": "4fd3ef40bbe480140b6d88b1b29ce573bb720133",
+  "preserved_r25_proof": "1b4c8f4cf7171103d18f58fd471327afc83cf1d2",
+  "file_count": 25,
+  "files": [
+    {
+      "path": "proof/scorpion-r26/comparisons/r26_compare_3stage_close_3q.png",
+      "bytes": 1001165,
+      "sha256": "fb8f63a37c3bf7ca426192ea65eef9018f0037b8456c35dae32d032f65c9c652"
+    },
+    {
+      "path": "proof/scorpion-r26/comparisons/r26_compare_3stage_hiss_fit.png",
+      "bytes": 709866,
+      "sha256": "1e77793d3098c5aadf1e5a677784f8c903a56106715e6ca4fdb4f0eb1bd1b210"
+    },
+    {
+      "path": "proof/scorpion-r26/comparisons/r26_compare_3stage_strike_fit.png",
+      "bytes": 694214,
+      "sha256": "fa06dfde6b79bd27ab3768ae0e837cba6262cb8573bea21581433844a841f641"
+    },
+    {
+      "path": "proof/scorpion-r26/comparisons/r26_compare_stage2_close3q_vs_TG_TH.png",
+      "bytes": 1642241,
+      "sha256": "ec2af56213c0eca31b0e2ae539305b79113b5ebb82a172a285172ceae5bf97af"
+    },
+    {
+      "path": "proof/scorpion-r26/comparisons/r26_compare_stage2_hiss_vs_S09.png",
+      "bytes": 1628476,
+      "sha256": "eef7ed80a105bc2c15e8f939fa66f891ae5f55b6238abb7e9cfbcd733156005c"
+    },
+    {
+      "path": "proof/scorpion-r26/data/r26_actual_runtime_audit.json",
+      "bytes": 4043,
+      "sha256": "5249f67385408091443db24767a48dc20bf6517b1b55e2244ddc6163650c8fc9"
+    },
+    {
+      "path": "proof/scorpion-r26/data/r26_lead_clearance_probe.json",
+      "bytes": 983,
+      "sha256": "384bf2ea42b45b8d0ee4c9799070d2904c6bc1a489c7e5371c4eebb8f1897fde"
+    },
+    {
+      "path": "proof/scorpion-r26/data/r26_shimmer_metrics.json",
+      "bytes": 341,
+      "sha256": "994e016c5fefe7c9fd3720037263d49a3892b0003529749f6491531699ba0c0a"
+    },
+    {
+      "path": "proof/scorpion-r26/motion/r26_matched_3stage_moving_1920x360_20fps.mp4",
+      "bytes": 617820,
+      "sha256": "c06c32d38be762225b52236e4909eabfb2f1b40175c03c5b88113468aa880828"
+    },
+    {
+      "path": "proof/scorpion-r26/motion/r26_matched_r24_vs_r25_shimmer_1280x360_20fps.mp4",
+      "bytes": 457976,
+      "sha256": "f0a749e81fd762fa2f7e25191dc575159224f9fa9d194694e98f145bd5e0000c"
+    },
+    {
+      "path": "proof/scorpion-r26/stage0_main_97388a22/stage0_main_97388a22_capture_meta.json",
+      "bytes": 901,
+      "sha256": "bea8dc24fe6036119e5bdb54b3773f8e7ba9c08c9527e7472ea9880903727325"
+    },
+    {
+      "path": "proof/scorpion-r26/stage0_main_97388a22/stage0_main_97388a22_close_3q_t270_1280x720.png",
+      "bytes": 1223034,
+      "sha256": "f82799235b871c2e4af897ceb3e608f57dcd419ca99581b97a76473d38b22fb6"
+    },
+    {
+      "path": "proof/scorpion-r26/stage0_main_97388a22/stage0_main_97388a22_hiss_t270_fit_1280x720.png",
+      "bytes": 1412572,
+      "sha256": "0b29f15a9c4d0a295bb2a131aa07c2010d05b07cd8ccced065c8020835ec270c"
+    },
+    {
+      "path": "proof/scorpion-r26/stage0_main_97388a22/stage0_main_97388a22_moving_640x360_20fps.mp4",
+      "bytes": 173679,
+      "sha256": "49cee2f5f39ceb35f466d20aa68089d4aea6cd6d764d6bb8df7207c5724948f3"
+    },
+    {
+      "path": "proof/scorpion-r26/stage0_main_97388a22/stage0_main_97388a22_strike_t327_fit_1280x720.png",
+      "bytes": 1411355,
+      "sha256": "00e333edc4313484f2b6179adf43d3ab792b8ea0e35d892ffde7d2f1c9a2c5de"
+    },
+    {
+      "path": "proof/scorpion-r26/stage1_r24_motion_only/stage1_r24_motion_only_capture_meta.json",
+      "bytes": 913,
+      "sha256": "f7864d0ab8cf78fb0c8ed330a7d68d1969c87df8d59ba6b8957be4fcdb76b360"
+    },
+    {
+      "path": "proof/scorpion-r26/stage1_r24_motion_only/stage1_r24_motion_only_close_3q_t270_1280x720.png",
+      "bytes": 1114942,
+      "sha256": "a2363cce2c6e78838e3b9671cfffa6883b8f41dd72ecdd7395d2b3a6d64e4f28"
+    },
+    {
+      "path": "proof/scorpion-r26/stage1_r24_motion_only/stage1_r24_motion_only_hiss_t270_fit_1280x720.png",
+      "bytes": 1406683,
+      "sha256": "919ec18a529035034deca659e366af6e161103980326725ce6d1ffdcb9202d96"
+    },
+    {
+      "path": "proof/scorpion-r26/stage1_r24_motion_only/stage1_r24_motion_only_moving_640x360_20fps.mp4",
+      "bytes": 262568,
+      "sha256": "d149d87be92000ffaaed9c783fa4ea226315b9b2151854241c560f38413c9d66"
+    },
+    {
+      "path": "proof/scorpion-r26/stage1_r24_motion_only/stage1_r24_motion_only_strike_t327_fit_1280x720.png",
+      "bytes": 1414594,
+      "sha256": "b00bcec582067e04d7b9600227e1e297cb50eae10d130817623cc574e8bc62d8"
+    },
+    {
+      "path": "proof/scorpion-r26/stage2_r25_finish/stage2_r25_finish_capture_meta.json",
+      "bytes": 883,
+      "sha256": "821faf4fbc728d877ddae46bbc76369175df4a6f676553dc10b61bfdd458fcbe"
+    },
+    {
+      "path": "proof/scorpion-r26/stage2_r25_finish/stage2_r25_finish_close_3q_t270_1280x720.png",
+      "bytes": 1220759,
+      "sha256": "e0bc67239cb2dcbc30168abd48912a8cdbc2f81194b2ff22d7229f9915cc0b85"
+    },
+    {
+      "path": "proof/scorpion-r26/stage2_r25_finish/stage2_r25_finish_hiss_t270_fit_1280x720.png",
+      "bytes": 1421127,
+      "sha256": "24f47eb4610d51a45a5110c460e7372640c354551c615004de1ec9d0692c202c"
+    },
+    {
+      "path": "proof/scorpion-r26/stage2_r25_finish/stage2_r25_finish_moving_640x360_20fps.mp4",
+      "bytes": 231394,
+      "sha256": "bb49ce1c3976c8d99cfd13f2e87f42faeabcde6f25ae26f02d227b4749756e40"
+    },
+    {
+      "path": "proof/scorpion-r26/stage2_r25_finish/stage2_r25_finish_strike_t327_fit_1280x720.png",
+      "bytes": 1425294,
+      "sha256": "29a422aa546acf9a2d99359c72a7b191f93d03a8144623e83cf9d3864c4b69ed"
+    }
+  ]
+}
