@@ -1,0 +1,126 @@
+{
+  "url": "http://127.0.0.1:4180/?mode=live&tier=high&stats=0",
+  "errors": [],
+  "checkpoints": [
+    {
+      "tag": "left_torch_only",
+      "stillName": "01_r22_left_torch_only.png",
+      "tick": 104,
+      "mode": "live",
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "tag": "both_initial",
+      "stillName": null,
+      "tick": 157,
+      "mode": "live",
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "cycle_1_dropped",
+      "stillName": null,
+      "tick": 173,
+      "mode": "live",
+      "inv": {
+        "torch": {
+          "loc": "ground",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "tag": "cycle_1_repicked",
+      "stillName": null,
+      "tick": 189,
+      "mode": "live",
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "cycle_2_dropped",
+      "stillName": null,
+      "tick": 205,
+      "mode": "live",
+      "inv": {
+        "torch": {
+          "loc": "ground",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "tag": "cycle_2_repicked",
+      "stillName": null,
+      "tick": 220,
+      "mode": "live",
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "cycle_3_dropped",
+      "stillName": null,
+      "tick": 236,
+      "mode": "live",
+      "inv": {
+        "torch": {
+          "loc": "ground",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "tag": "cycle_3_repicked",
+      "stillName": "02_r22_after_3_cycles_both.png",
+      "tick": 268,
+      "mode": "live",
+      "inv": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    }
+  ]
+}

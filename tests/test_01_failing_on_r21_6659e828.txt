@@ -1,0 +1,288 @@
+
+ RUN  v3.2.4 /tmp/plinth-key-wt
+
+stdout | src/core/desktop-hands-install-risks.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ❯ src/core/desktop-hands-install-risks.test.ts (4 tests | 3 failed) 42ms
+   ✓ R22 desktop carried hands installation risks > handles empty, left-only, right-only, and both hands cleanly across 30 pickup/drop cycles without accumulating rigs or lights 18ms
+   × R22 desktop carried hands installation risks > entering and leaving a headset session does not leak carriedTorchActive or double the carried light 9ms
+     → expected true to be false // Object.is equality
+   × R22 desktop carried hands installation risks > single-hand desktop live play does not leave the other hand invisible in film/capture mountToolsInHands 1ms
+     → expected false to be true // Object.is equality
+   × R22 desktop carried hands installation risks > leaving desktop live play while holding disc unmounts disc back to toolsGroup cleanly 13ms
+     → expected { Object (isObject3D, uuid, ...) } to be { Object (isObject3D, uuid, ...) } // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/core/desktop-hands-install-risks.test.ts > R22 desktop carried hands installation risks > entering and leaving a headset session does not leak carriedTorchActive or double the carried light
+AssertionError: expected true to be false // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+ ❯ src/core/desktop-hands-install-risks.test.ts:224:41
+    222|     // Enter headset session (beginSession)
+    223|     expect(h.engine.beginSession()).toBe(true);
+    224|     expect(h.engine.carriedTorchActive).toBe(false);
+       |                                         ^
+    225|     expect(h.standInLight.visible).toBe(false);
+    226|     expect(h.standInLight.intensity).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/core/desktop-hands-install-risks.test.ts > R22 desktop carried hands installation risks > single-hand desktop live play does not leave the other hand invisible in film/capture mountToolsInHands
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ src/core/desktop-hands-install-risks.test.ts:257:44
+    255|     expect(h.handsPair.root.visible).toBe(true);
+    256|     expect(h.handsPair.left.root.visible).toBe(true);
+    257|     expect(h.handsPair.right.root.visible).toBe(true);
+       |                                            ^
+    258|   });
+    259| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/core/desktop-hands-install-risks.test.ts > R22 desktop carried hands installation risks > leaving desktop live play while holding disc unmounts disc back to toolsGroup cleanly
+AssertionError: expected { Object (isObject3D, uuid, ...) } to be { Object (isObject3D, uuid, ...) } // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -30,47 +30,13 @@[39m
+[2m          "up": [[22m
+[2m            0,[22m
+[2m            1,[22m
+[2m            0,[22m
+[2m          ],[22m
+[32m-         "uuid": "fe968129-4506-4173-bae5-c5f89e3e77c4",[39m
+[31m+         "uuid": "ab1820ab-12ac-4d9d-90e4-9e5e3c572b5d",[39m
+[2m        },[22m
+[32m-       {[39m
+[32m-         "layers": 1,[39m
+[32m-         "matrix": [[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[2m      ],[22m
+[32m-         "type": "Group",[39m
+[32m-         "up": [[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-         ],[39m
+[32m-         "uuid": "85c0ab7f-b3fc-43e1-ad1d-a408d3299500",[39m
+[32m-       },[39m
+[32m-       {[39m
+[32m-         "children": [[39m
+[32m-           {[39m
+[32m-             "color": 16755268,[39m
+[32m-             "decay": 2,[39m
+[32m-             "distance": 12,[39m
+[32m-             "intensity": 0,[39m
+[2m      "layers": 1,[22m
+[2m      "matrix": [[22m
+[2m        1,[22m
+[2m        0,[22m
+[2m        0,[22m
+[33m@@ -86,147 +52,15 @@[39m
+[2m        0,[22m
+[2m        0,[22m
+[2m        0,[22m
+[2m        1,[22m
+[2m      ],[22m
+[32m-             "shadow": {[39m
+[32m-               "camera": {[39m
+[32m-                 "aspect": 1,[39m
+[32m-                 "far": 500,[39m
+[32m-                 "filmGauge": 35,[39m
+[32m-                 "filmOffset": 0,[39m
+[32m-                 "focus": 10,[39m
+[32m-                 "fov": 90,[39m
+[32m-                 "layers": 1,[39m
+[32m-                 "near": 0.5,[39m
+[32m-                 "type": "PerspectiveCamera",[39m
+[32m-                 "up": [[39m
+[32m-                   0,[39m
+[32m-                   1,[39m
+[32m-                   0,[39m
+[32m-                 ],[39m
+[32m-                 "uuid": "8e935aed-8d20-49d3-8d98-7d78b73a93f7",[39m
+[32m-                 "zoom": 1,[39m
+[32m-               },[39m
+[32m-             },[39m
+[32m-             "type": "PointLight",[39m
+[32m-             "up": [[39m
+[32m-               0,[39m
+[32m-               1,[39m
+[32m-               0,[39m
+[32m-             ],[39m
+[32m-             "uuid": "847e624a-efc0-433d-8b30-b2522f187c78",[39m
+[32m-             "visible": false,[39m
+[32m-           },[39m
+[32m-         ],[39m
+[32m-         "layers": 1,[39m
+[32m-         "matrix": [[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-         ],[39m
+[32m-         "type": "Group",[39m
+[32m-         "up": [[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-         ],[39m
+[32m-         "uuid": "8afae933-2512-4b4f-adee-9d2a9fad2db5",[39m
+[32m-       },[39m
+[32m-       {[39m
+[32m-         "layers": 1,[39m
+[32m-         "matrix": [[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-         ],[39m
+[31m+     "name": "explorer_tool_mount_right",[39m
+[2m      "type": "Group",[22m
+[2m      "up": [[22m
+[2m        0,[22m
+[2m        1,[22m
+[2m        0,[22m
+[2m      ],[22m
+[32m-         "uuid": "f39cf4e5-78f9-44ec-955b-d8c2228eb73f",[39m
+[32m-       },[39m
+[32m-       {[39m
+[32m-         "layers": 1,[39m
+[32m-         "matrix": [[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-         ],[39m
+[32m-         "type": "Group",[39m
+[32m-         "up": [[39m
+[32m-           0,[39m
+[32m-           1,[39m
+[32m-           0,[39m
+[32m-         ],[39m
+[32m-         "uuid": "d7a5c1ef-065c-49b1-84f4-b41cceef424a",[39m
+[32m-       },[39m
+[32m-     ],[39m
+[32m-     "layers": 1,[39m
+[32m-     "matrix": [[39m
+[32m-       1,[39m
+[32m-       0,[39m
+[32m-       0,[39m
+[32m-       0,[39m
+[32m-       0,[39m
+[32m-       1,[39m
+[32m-       0,[39m
+[32m-       0,[39m
+[32m-       0,[39m
+[32m-       0,[39m
+[32m-       1,[39m
+[32m-       0,[39m
+[32m-       0,[39m
+[32m-       0,[39m
+[32m-       0,[39m
+[32m-       1,[39m
+[32m-     ],[39m
+[32m-     "type": "Group",[39m
+[32m-     "up": [[39m
+[32m-       0,[39m
+[32m-       1,[39m
+[32m-       0,[39m
+[32m-     ],[39m
+[32m-     "uuid": "ca8a1016-ffa1-436c-84fc-791835a08a6e",[39m
+[31m+     "uuid": "039d1ab2-b6c4-41cc-aec2-7d097ef71f7a",[39m
+[2m    },[22m
+[2m  }[22m
+
+ ❯ src/core/desktop-hands-install-risks.test.ts:268:31
+    266| 
+    267|     h.engine.beginSession();
+    268|     expect(h.discRoot.parent).toBe(h.toolsGroup);
+       |                               ^
+    269|   });
+    270| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  17:05:49
+   Duration  4.47s (transform 1.62s, setup 0ms, collect 3.94s, tests 42ms, environment 0ms, prepare 87ms)
+

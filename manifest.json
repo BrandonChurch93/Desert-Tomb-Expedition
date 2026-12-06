@@ -1,0 +1,37 @@
+{
+  "round": "R22",
+  "baseR21Branch": "agent/hands-r21-candidate-9cb5c2e9",
+  "baseR21Sha": "6659e82809828354ac409b28671c6bb456325db5",
+  "baseR21ProofsBranch": "agent/hands-r21-candidate-9cb5c2e9-proofs",
+  "baseR21ProofsSha": "1237b50211562d38169ba6a639f7bf2934e95f6f",
+  "r22FixBranch": "agent/hands-r22-install-risks-fix",
+  "r22FixSha": "827b62da15b705a7ea6b5e87d988c47b9cb93ede",
+  "fileCount": 5,
+  "files": [
+    {
+      "path": "ordinary_path/01_r22_left_torch_only.png",
+      "bytes": 570226,
+      "sha256": "bf99235a15ff5a9661ce3ac5ce1f69ca780025a1f84a005757203935ed39340e"
+    },
+    {
+      "path": "ordinary_path/02_r22_after_3_cycles_both.png",
+      "bytes": 566308,
+      "sha256": "baa743bf32fb47bae5429dd8014f8078855b709ed39c3b81d03318b00003227e"
+    },
+    {
+      "path": "ordinary_path/verify_ordinary_path.json",
+      "bytes": 2352,
+      "sha256": "c3c71f8d23a919071085f7290a9f65a6cdd1d2b3b26717ffc015c69d87258fb3"
+    },
+    {
+      "path": "tests/test_01_failing_on_r21_6659e828.txt",
+      "bytes": 10144,
+      "sha256": "c6747bb046a1c9c673cd2af58837dca957006eb1f0d4520dd53ba0f46e973176"
+    },
+    {
+      "path": "tests/test_02_passing_r22_fix.txt",
+      "bytes": 1232,
+      "sha256": "642c6e4047549ce76c909db286949b28374ee88a59a91273a13bda8aff9aad84"
+    }
+  ]
+}
