@@ -1,0 +1,273 @@
+# Round 30 control, old code fails: the final test file against src/core/engine.ts as Round 29 left it (1e5c610e). 14:04:04 MT
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts (17 tests | 8 failed) 8235ms
+   ✓ normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > the page loads the take without a GPU and holds a frame for every second tick of the record 2ms
+   ✓ normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > frame 0, the burial chamber after the mask is lifted: inventory, hand mount and holder agree on the torch 6ms
+   ✓ normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > frame 450, the key room on the way back: the mask alone is held, nothing is mounted, the torch stays at its holder 5ms
+   ✓ normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > every sampled frame leaves the walk's own tools in the engine, in any order, and a frame reads the same again 34ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the key room going in: the inventory holds the lit torch in the other hand; recorded as it stands, the engine mounts and lights nothing  2828ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the burial chamber just before the lift: the torch stands in the sarcophagus holder and both hands are free  1179ms
+   × before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > Round 30: the walk sets the torch in the holder and its flame light burns there from that drawing on 9ms
+     → expected false to be true // Object.is equality
+   × before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > Round 30, cold against previously walked: after the lift by step() and in the take's frames the walked page reads as a cold page does 1ms
+     → expected false to be true // Object.is equality
+   × deliberate inspection, apart from normal film playback (Round 29) > setHandsMounted(true) puts the lit torch in the left hand for a take frame; taken off, the frame reads as it did before 10ms
+     → expected { tick: 18358, areaId: '9', …(22) } to match object { flameColor: '#ffae54', …(2) }
+(27 matching properties omitted from actual)
+   ✓ deliberate inspection, apart from normal film playback (Round 29) > recorded as it stands: an inspection still drawn earlier on the page leaves its own light or mount in a later take frame 9ms
+   ✓ the known edge, recorded as it stands and not fixed in this patch (Round 29) > a hands mount after a take frame, then a live tick: the inventory says holder while the torch mesh hangs from the hand mount, placed by world numbers  4083ms
+   ✓ Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > the cold page: frame 0 and the later return both hold the flame light on, as built, at the torch in its holder 1ms
+   × Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > an earlier drawing with the torch elsewhere (the camp, a still, a seek between them) leaves nothing on the light 8ms
+     → expected { tick: 18358, areaId: '9', …(22) } to deeply equal { tick: 18358, areaId: '9', …(22) }
+   × Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > an earlier hands inspection: its look stays on the mounted torch only; mount off, the holder's light is as built again 9ms
+     → expected { tick: 18358, areaId: '9', …(22) } to deeply equal { tick: 18358, areaId: '9', …(22) }
+   × Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > the holder after a reset: the light goes out with the torch back in the crate and burns again in the next frame of the take 13ms
+     → expected { tick: 18358, areaId: '9', …(22) } to deeply equal { tick: 18358, areaId: '9', …(22) }
+   × Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > the holder with the torch put out: the light is off while the torch in the holder is unlit, and on again with the take's next frame 14ms
+     → expected { tick: 18358, areaId: '9', …(22) } to deeply equal { tick: 18358, areaId: '9', …(22) }
+   × Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > the hands after a reset: a mount dropped by reset() leaves no hand, no mounted mesh and no carried look in the take's frames 11ms
+     → expected { tick: 18358, areaId: '9', …(22) } to deeply equal { tick: 18358, areaId: '9', …(22) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > Round 30: the walk sets the torch in the holder and its flame light burns there from that drawing on
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:327:37
+    325|     // going in, the torch was carried and the engine had put the flam…
+    326|     // in the holder the light is the holder's again: on, as built, wh…
+    327|     expect(beforeLift.flameLightOn).toBe(true);
+       |                                     ^
+    328|     expect(beforeLift.flameLightIntensity).toBeGreaterThan(9);
+    329|     expect(beforeLift).toMatchObject(FLAME_AS_BUILT);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > Round 30, cold against previously walked: after the lift by step() and in the take's frames the walked page reads as a cold page does
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:341:39
+    339|     expect(liftedByStep.inAHand).toEqual(['mask:main_hand']);
+    340|     expect(liftedByStep.torchHolderId).toBe('holder_sarcophagus');
+    341|     expect(liftedByStep.flameLightOn).toBe(true);
+       |                                       ^
+    342|     expect(liftedByStep).toMatchObject(FLAME_AS_BUILT);
+    343| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > deliberate inspection, apart from normal film playback (Round 29) > setHandsMounted(true) puts the lit torch in the left hand for a take frame; taken off, the frame reads as it did before
+AssertionError: expected { tick: 18358, areaId: '9', …(22) } to match object { flameColor: '#ffae54', …(2) }
+(27 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "flameColor": "#ffae54",
+-   "flameDecay": 1.65,
+-   "flameRangeM": 16,
++   "flameColor": "#ff9838",
++   "flameDecay": 2,
++   "flameRangeM": 11.5,
+  }
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:392:25
+    390|     page.engine.frame(AFTER_LIFT_FRAME);
+    391|     // Round 30: field for field, the flame light's colour, range and …
+    392|     expect(page.last()).toMatchObject(FLAME_AS_BUILT);
+       |                         ^
+    393|     expect(page.last()).toEqual(normal);
+    394|     expect(page.gpuDraws()).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > an earlier drawing with the torch elsewhere (the camp, a still, a seek between them) leaves nothing on the light
+AssertionError: expected { tick: 18358, areaId: '9', …(22) } to deeply equal { tick: 18358, areaId: '9', …(22) }
+
+- Expected
++ Received
+
+@@ -2,11 +2,11 @@
+    "areaId": "9",
+    "eyeToTorchM": 1.1214138397576516,
+    "flameColor": "#ffae54",
+    "flameDecay": 1.65,
+    "flameLightIntensity": 10.003017748173725,
+-   "flameLightOn": true,
++   "flameLightOn": false,
+    "flameRangeM": 16,
+    "flameToTorchM": 0.2992339449109706,
+    "handsDrawn": false,
+    "holderMeshDrawn": true,
+    "inAHand": [
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:497:25
+    495|     expect(camp.flameLightOn).toBe(false);
+    496|     page.engine.frame(AFTER_LIFT_FRAME);
+    497|     expect(page.last()).toEqual(coldFrame0);
+       |                         ^
+    498|     // a judged still of the key room, then a seek to the return and b…
+    499|     page.engine.still('keyroom.test');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > an earlier hands inspection: its look stays on the mounted torch only; mount off, the holder's light is as built again
+AssertionError: expected { tick: 18358, areaId: '9', …(22) } to deeply equal { tick: 18358, areaId: '9', …(22) }
+
+- Expected
++ Received
+
+@@ -1,13 +1,13 @@
+  {
+    "areaId": "9",
+    "eyeToTorchM": 1.1214138397576516,
+-   "flameColor": "#ffae54",
+-   "flameDecay": 1.65,
++   "flameColor": "#ff9838",
++   "flameDecay": 2,
+    "flameLightIntensity": 10.003017748173725,
+    "flameLightOn": true,
+-   "flameRangeM": 16,
++   "flameRangeM": 11.5,
+    "flameToTorchM": 0.2992339449109706,
+    "handsDrawn": false,
+    "holderMeshDrawn": true,
+    "inAHand": [
+      "mask:main_hand",
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:514:25
+    512|     page.engine.setHandsMounted(false);
+    513|     page.engine.frame(AFTER_LIFT_FRAME);
+    514|     expect(page.last()).toEqual(coldFrame0);
+       |                         ^
+    515|     // the hands inspection still (hands.test) and its mount, then the…
+    516|     page.engine.still('hands.test');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > the holder after a reset: the light goes out with the torch back in the crate and burns again in the next frame of the take
+AssertionError: expected { tick: 18358, areaId: '9', …(22) } to deeply equal { tick: 18358, areaId: '9', …(22) }
+
+- Expected
++ Received
+
+@@ -1,13 +1,13 @@
+  {
+    "areaId": "9",
+    "eyeToTorchM": 1.1214138397576516,
+-   "flameColor": "#ffae54",
+-   "flameDecay": 1.65,
++   "flameColor": "#ff9838",
++   "flameDecay": 2,
+    "flameLightIntensity": 10.003017748173725,
+-   "flameLightOn": true,
+-   "flameRangeM": 16,
++   "flameLightOn": false,
++   "flameRangeM": 11.5,
+    "flameToTorchM": 0.2992339449109706,
+    "handsDrawn": false,
+    "holderMeshDrawn": true,
+    "inAHand": [
+      "mask:main_hand",
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:537:25
+    535|     expect(camp.torchToHolderM).toBeGreaterThan(2 * RANGE);
+    536|     page.engine.frame(AFTER_LIFT_FRAME);
+    537|     expect(page.last()).toEqual(coldFrame0);
+       |                         ^
+    538|   });
+    539| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > the holder with the torch put out: the light is off while the torch in the holder is unlit, and on again with the take's next frame
+AssertionError: expected { tick: 18358, areaId: '9', …(22) } to deeply equal { tick: 18358, areaId: '9', …(22) }
+
+- Expected
++ Received
+
+@@ -1,13 +1,13 @@
+  {
+    "areaId": "9",
+    "eyeToTorchM": 1.1214138397576516,
+-   "flameColor": "#ffae54",
+-   "flameDecay": 1.65,
++   "flameColor": "#ff9838",
++   "flameDecay": 2,
+    "flameLightIntensity": 10.003017748173725,
+-   "flameLightOn": true,
+-   "flameRangeM": 16,
++   "flameLightOn": false,
++   "flameRangeM": 11.5,
+    "flameToTorchM": 0.2992339449109706,
+    "handsDrawn": false,
+    "holderMeshDrawn": true,
+    "inAHand": [
+      "mask:main_hand",
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:542:25
+    540|   it('the holder with the torch put out: the light is off while the to…
+    541|     page.engine.frame(AFTER_LIFT_FRAME);
+    542|     expect(page.last()).toEqual(coldFrame0);
+       |                         ^
+    543|     page.engine.walkSim!.state.tools.inventory.torch.lit = false;
+    544|     page.engine.drawLive(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > Round 30: the holder torch's flame light comes from who holds the torch now, not from the last drawing > the hands after a reset: a mount dropped by reset() leaves no hand, no mounted mesh and no carried look in the take's frames
+AssertionError: expected { tick: 18358, areaId: '9', …(22) } to deeply equal { tick: 18358, areaId: '9', …(22) }
+
+- Expected
++ Received
+
+@@ -1,13 +1,13 @@
+  {
+    "areaId": "9",
+    "eyeToTorchM": 1.1214138397576516,
+-   "flameColor": "#ffae54",
+-   "flameDecay": 1.65,
++   "flameColor": "#ff9838",
++   "flameDecay": 2,
+    "flameLightIntensity": 10.003017748173725,
+-   "flameLightOn": true,
+-   "flameRangeM": 16,
++   "flameLightOn": false,
++   "flameRangeM": 11.5,
+    "flameToTorchM": 0.2992339449109706,
+    "handsDrawn": false,
+    "holderMeshDrawn": true,
+    "inAHand": [
+      "mask:main_hand",
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:562:25
+    560|     expect(camp.flameLightOn).toBe(false);
+    561|     page.engine.frame(AFTER_LIFT_FRAME);
+    562|     expect(page.last()).toEqual(coldFrame0);
+       |                         ^
+    563|     page.engine.frame(KEY_RETURN_FRAME);
+    564|     expect(page.last()).toEqual(coldReturn);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 9 passed (17)
+   Start at  21:04:05
+   Duration  31.23s (transform 1.23s, setup 0ms, collect 22.69s, tests 8.23s, environment 0ms, prepare 58ms)
+

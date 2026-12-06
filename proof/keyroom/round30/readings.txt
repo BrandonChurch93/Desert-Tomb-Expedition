@@ -1,0 +1,17 @@
+Round 30 readings, MEASURED through the real Engine handlers in node (0 GPU draws). Take: seed 1922, escape.walk, 30 fps, 60 Hz.
+The torch's flame light as built (STATED in src/hands/models.ts, MEASURED on the cold page): colour #ffae54, range 16 m, decay 1.65.
+The carried look a mount writes (STATED in src/scene/carriedTorchByPlace, MEASURED mounted): colour #ff9838, range 11.5 m, decay 2.
+
+state                                          old engine (1e5c610e)        fixed engine (047993e7)
+cold page, frame 0 (tick 18358)                on, #ffae54, 16, 1.65        on, #ffae54, 16, 1.65
+cold page, frame 450 (tick 19258)              on, as built                 on, as built
+walked by step(), before the lift (20995)      visible false                on, as built, light within 0.5 m of the torch
+walked page, take frames 0 / 450 / 183         visible false                equal to the cold page, field for field
+after camp drawLive, still('keyroom.test')     visible false                equal to the cold page
+after setHandsMounted(true) then (false)       #ff9838, 11.5, 2 left on     as built; equal to the cold page
+after still('hands.test'), mount off           #ff9838, 11.5, 2 left on     as built; the stand-in light at the eye stays on (open)
+reset(), camp, then frame 0                    visible false                off at the camp; on, as built, in frame 0
+torch put out in the holder, drawLive          unchanged from before        off; on again in the take's next frame
+inward step, key room (tick 15693)             off, torch not drawn         off, torch not drawn (open issue, not masked)
+
+Tests: old engine 8 of 17 fail; fixed 17 of 17; src/world/keyroom 39 of 39; with the two older engine-in-node tests 44 of 44.

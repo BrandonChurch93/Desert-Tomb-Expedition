@@ -1,0 +1,49 @@
+# Round 30, after the fix: src/world/keyroom and the two older engine-in-node tests. 14:05:23 MT
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+ ✓ src/world/keyroom/keyroom.test.ts (12 tests) 7308ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  922ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  1985ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > matches world/layout.json Area 6 bounds for floor, fixed ceiling, spiked slab, and key pedestal  344ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > controls spiked ceiling descent via setCeilingHeight(y), counter-rotates gears, moves counterweights, and supports key/door/torch states  321ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > the fires' light thrown back by the way-in wall is nothing with both fires out, and its share is 0.45 at most  316ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > tags group, sub-groups, and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = keyroom, areaId = 6)  404ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > the flames stand taller and begin at the torch head, the outer body blue at its root, on this unit's own copies (look round 5)  316ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > at the kit's keyroom.test camera the far torch's flame stands clear of the spikes (look round 6)  1160ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > keeps the slab and its spikes clear of the back lining and of the far flame through the whole travel  1230ms
+   ✓ key room look round 25 (a trial): the far wall's shadow on the return posts > changes nothing of the room: no light, mesh or material of the unit differs with the posts absent  301ms
+ ✓ src/world/keyroom/takeInventory.test.ts (6 tests) 5085ms
+   ✓ the recorded film walk reproduces the recorded torch and holder inventory (Round 28) > inward, the key room going in: the lit torch is in the other hand and in no holder  4816ms
+ ✓ src/core/performer-prop-placement.test.ts (3 tests) 14084ms
+   ✓ performer inventory, mount space and visible world props > leaves the held torch at its local grip over repeated updates, not at a world-space offset  5138ms
+   ✓ performer inventory, mount space and visible world props > shows a parked torch at the iron ring, picks up the same prop, then drops it in world space  4360ms
+   ✓ performer inventory, mount space and visible world props > keeps the right-hand pry bar visible in its grip, hidden on the belt, and the untouched brush in place  4584ms
+stdout | src/core/fitViews.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/core/fitViews.test.ts (2 tests) 8ms
+ ✓ src/world/keyroom/returnCarry.test.ts (4 tests) 4905ms
+   ✓ key room return: carried light and hands (Round 27) > the live sync draws no hand-held torch and no hands: the ordinary carry (control) and the key return alike  4896ms
+ ✓ src/world/keyroom/takeFrameHandler.test.ts (17 tests) 12174ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the key room going in: the inventory holds the lit torch in the other hand; recorded as it stands, the engine mounts and lights nothing  2979ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the burial chamber just before the lift: the torch stands in the sarcophagus holder and both hands are free  1194ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > Round 30, cold against previously walked: after the lift by step() and in the take's frames the walked page reads as a cold page does  3983ms
+   ✓ the known edge, recorded as it stands and not fixed in this patch (Round 29) > a hands mount after a take frame, then a live tick: the inventory says holder while the torch mesh hangs from the hand mount, placed by world numbers  3910ms
+
+ Test Files  6 passed (6)
+      Tests  44 passed (44)
+   Start at  21:05:25
+   Duration  37.19s (transform 1.87s, setup 0ms, collect 30.77s, tests 43.56s, environment 1ms, prepare 439ms)
+

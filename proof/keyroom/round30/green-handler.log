@@ -1,0 +1,15 @@
+# Round 30, after the fix: the final test file. 14:04:37 MT
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+ ✓ src/world/keyroom/takeFrameHandler.test.ts (17 tests) 12332ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the key room going in: the inventory holds the lit torch in the other hand; recorded as it stands, the engine mounts and lights nothing  2838ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the burial chamber just before the lift: the torch stands in the sarcophagus holder and both hands are free  1156ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > Round 30, cold against previously walked: after the lift by step() and in the take's frames the walked page reads as a cold page does  4237ms
+   ✓ the known edge, recorded as it stands and not fixed in this patch (Round 29) > a hands mount after a take frame, then a live tick: the inventory says holder while the torch mesh hangs from the hand mount, placed by world numbers  3951ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  21:04:38
+   Duration  34.95s (transform 1.24s, setup 0ms, collect 22.31s, tests 12.33s, environment 0ms, prepare 58ms)
+
