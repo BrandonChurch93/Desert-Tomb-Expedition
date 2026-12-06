@@ -12,3 +12,8 @@ T4-3409ab06
 Light the dust and grains add at the LOOK eye (film), against the hidden build: sum of linear luminance over the picture (px units), largest L* step, px brighter by 2 L* or more, mean L* step over those
   Afit-0465229b sum 173.1 largest L* step 21.4 px 13169 mean step 5.94
   T4-3409ab06 sum 239.5 largest L* step 26.1 px 6554 mean step 7.75
+T5-bed1355a
+  all       vs main   15244 px by 8+ (left third 2, middle 15240, right 2; largest step 126)
+  dust      vs hidden 6012 px by 8+ (left third 2, middle 6008, right 2; largest step 67)
+            vs A      18128 px by 8+ (left third 2, middle 18124, right 2; largest step 64)
+  T5-bed1355a light added against the hidden build: sum 212.2 largest L* step 25.9 px 6377 mean step 7.42

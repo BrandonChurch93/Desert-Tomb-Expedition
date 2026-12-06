@@ -18,3 +18,22 @@ Afit-0465229b vs hid-3deaafe9 right near wall frames 17 changed px min/median/ma
 hid-3deaafe9 vs main-bc11f3d0 far aisle frames 50 changed px min/median/max 2039 5161 35937 of 230400; mean level step -1.277
 hid-3deaafe9 vs main-bc11f3d0 left near wall frames 17 changed px min/median/max 0 39 2457 of 230400; mean level step -0.044
 hid-3deaafe9 vs main-bc11f3d0 right near wall frames 17 changed px min/median/max 748 1819 14270 of 230400; mean level step -0.207
+== T5-bed1355a ==
+T5-bed1355a vs main-bc11f3d0 far aisle frames 50 changed px min/median/max 3156 8790 35896 of 230400; mean level step -1.139
+T5-bed1355a vs main-bc11f3d0 left near wall frames 17 changed px min/median/max 0 39 2457 of 230400; mean level step -0.044
+T5-bed1355a vs main-bc11f3d0 right near wall frames 17 changed px min/median/max 7385 7799 18959 of 230400; mean level step 0.277
+T5-bed1355a vs main-bc11f3d0 turning frames 24 changed px min/median/max 5519 12561 36221 of 230400; mean level step -0.812
+T5-bed1355a draw ms mean 1531 median 1301 | main-bc11f3d0 mean 1544 median 1318 | calls None None triangles None None
+-- T5-bed1355a against Afit-0465229b
+T5-bed1355a vs Afit-0465229b far aisle frames 50 changed px min/median/max 3675 9230 32603 of 230400; mean level step -0.979
+T5-bed1355a vs Afit-0465229b left near wall frames 17 changed px min/median/max 0 0 4117 of 230400; mean level step -0.035
+T5-bed1355a vs Afit-0465229b right near wall frames 17 changed px min/median/max 5336 6328 16369 of 230400; mean level step 0.265
+T5-bed1355a vs Afit-0465229b turning frames 24 changed px min/median/max 6059 12809 27204 of 230400; mean level step -0.624
+T5-bed1355a draw ms mean 1531 median 1301 | Afit-0465229b mean 1545 median 1308 | calls None None triangles None None
+-- T5-bed1355a against hid-3deaafe9 (dust alone)
+T5-bed1355a vs hid-3deaafe9 far aisle frames 50 changed px min/median/max 110 1284 5382 of 230400; mean level step 0.138
+T5-bed1355a vs hid-3deaafe9 left near wall frames 17 changed px min/median/max 0 0 1 of 230400; mean level step 0.0
+T5-bed1355a vs hid-3deaafe9 right near wall frames 17 changed px min/median/max 4668 6411 8264 of 230400; mean level step 0.484
+T5-bed1355a vs hid-3deaafe9 turning frames 24 changed px min/median/max 34 3384 7241 of 230400; mean level step 0.295
+T5-bed1355a draw ms mean 1531 median 1301 | hid-3deaafe9 mean 1397 median 1349 | calls None None triangles None None
+Note (04:33, round 38A): in every walk frame above the eye moves but the hall's clock stands (the capture path's step does not pass the time to the gallery after a still); flames and dust do not move in them. See readings_clock.txt.

@@ -1,0 +1,4 @@
+Round 38A, the clock and the gallery on the capture path (rough 640x360, eye set by hand at the LOOK eye, build bed1355a; t/tcheck3.mjs).
+After a still of gallery.look: step 480 ticks, the eye set again, draw: 16,623 px differ from the first draw, largest step 1 of 255, none by 8 or more. The walk state reads elapsedSeconds 0 before and 10 after; the picture does not follow: flames, light and dust stand.
+The gallery's own time hook (window.__DTE_GALLERY_TORCHES__, src/world/gallery/index.ts) called by hand with the same torches and 1.0 s, then draw: 192,692 px differ, largest step 252, 7,270 px by 8 or more; with 2.0 s: 157,252 px, largest 251, 7,184 by 8 or more.
+So: every walk frame and walk clip of rounds 37A and 38A (t/walk.mjs: step, set the eye, draw) shows a moving eye in a hall whose clock stands. Heartbeat 4's "still veil" was this, not a property shown of the dust.
