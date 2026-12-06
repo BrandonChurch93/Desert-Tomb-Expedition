@@ -974,7 +974,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; 31 MiB available before deliveries. Send copies in batches. Planning, sources and kept stills preserved. No local production build or render.
+- The lead's disk: 20 GB; 2 MiB available after late receipts. Recover selected originals via verified git blobs; avoid fresh large attachment batches. Preserve planning and original stills; no local production build.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1016,8 +1016,8 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/king7_mpfb_figure_builder`: King 7 V; U16 films and separate U18 clay opened. Improve lids, mouth and ear; portable output only. No renders with inadequate space, two processes maximum. agent/king7-mpfb holds bpy, never merged.
 - `/root/king2_mpfb_figure_builder`: key room 17, agent/keyroom-look: lined clay opened. Retain the trial pending moving-slab and flame clearance; owns the gold door face. Stand-in.
 - `/root/king6_mpfb_figure_builder`: camp 17 film opened; split portable camp changes, then tomb-front round 1 against S02. Preserve entrance collision and crate interactions. Stand-in.
-- `/root/king3_mpfb_figure_builder`: King 1 r23 second clay at 9236992b compared with T-D; better oval cheeks, shallow eyes and pinched neck. Note sent. Film at fixed camera owed; owns left_1; loader unchanged.
-- `/root/gallery_architecture_builder`: lighting 33A, agent/gallery-lighting-r20. Clay b59a48c6 opened; film light 091461c5 in trial 43B. Improve beam undersides, haze and fire; stand-in, not merged.
+- `/root/king3_mpfb_figure_builder`: King 1 round 24; round 23 after tick 147, seven verified views waiting. Recover look picture from proof branch. Calmer eyes, low neck and hand grip; keep camera and loader. Stand-in.
+- `/root/gallery_architecture_builder`: lighting 34A; after-tick 33A full report ee021441, four missing original images requested through git. Isolate portable lighting on shared build. Floor owner checking manifest and thin white corner marks. Stand-in.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: scorpion round 21, corrected 52° clay opened. Seven returned landmarks pass projection check; film, low foot-contact frames and moving dust pending. No move or scale change. agent/scorpion-look holds bpy, never merged.
 - `/root/king4_mpfb_figure_builder`: burial 2; round 1 walker, lid and blocked original camera inspected. Archive generator separately, prove portable landing, soften dais and vault seams. No second threshold. agent/hands-look contains bpy, never merged.
@@ -2711,6 +2711,7 @@ none
   - 9:15 PM MT: burial round 1: walker shows trough ends and curved vault; dais still regular. Original lintel-obstructed frame recovered by matching its SHA. Round 2 supplied for isolated installation proof and generator archive. Only one threshold.
   - 9:15 PM MT: the hundred-and-forty-seventh status: tick at 9:15 PM MT; next by 9:45 PM MT. Shared gallery separated from unit trials. No new score, approval, paid sound, deployment or finished whole-film render.
   - 9:18 PM MT: Status 147: all pictured originals and Preview 03 retained. Released only their verified delivery copies, recreated by pictures147.py; summed free-space change 147,849,216 bytes. Attachments persisted; host unchanged.
+  - 9:20 PM MT: after tick 147, King 1 and gallery lighting finals arrived. One statue image and four lighting images failed transport. Preserved sent work, requested exact git proofs, supplied both next rounds. Inspect for Status 148.
 
 ## From planning (Dec 1, 2026)
 
