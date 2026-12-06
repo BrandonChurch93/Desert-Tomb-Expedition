@@ -311,18 +311,17 @@ function buildSandCones(
     const radius = cone.size[0] * 0.5;
     const height = cone.size[1];
     const geo = new THREE.ConeGeometry(radius, height, radialSegments, 2);
-    // Shift cone so its base sits at local y = 0 (mesh sits at y = -3.5)
+    // Match the shipped geometry's room coordinates; the floor is applied only once.
     geo.translate(0, height * 0.5, 0);
     parts.push({
       geometry: geo,
-      matrix: makeTransform(cone.centre[0], 0, cone.centre[2]),
+      matrix: makeTransform(cone.centre[0], cone.centre[1] - height / 2, cone.centre[2]),
     });
   }
 
   const geometry = mergeGeometryParts(parts);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'escape_sand_cones';
-  mesh.position.set(0, -3.5, 0);
   tagMesh(mesh, 'sand_cones');
   return { mesh, geometry };
 }
