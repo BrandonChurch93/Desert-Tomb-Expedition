@@ -1051,8 +1051,8 @@ export class ScorpionRig {
    */
   private ensureGroundGrid(): void {
     if (this.groundSampler) return;
-    const parent = this.root.parent;
-    if (!parent) {
+    const directParent = this.root.parent;
+    if (!directParent) {
       if (this.groundIndex !== null || this.groundGridKey !== '') {
         this.groundIndex = null;
         this.groundGridParent = null;
@@ -1062,10 +1062,17 @@ export class ScorpionRig {
       }
       return;
     }
+    // Walk up to the scene root so sibling room/architecture groups (arch_floor, arch_sand) are always found
+    let parent: THREE.Object3D = directParent;
+    while (parent.parent) {
+      parent = parent.parent;
+    }
     const childCount = parent.children.length;
     if (
       this.groundGridParent === parent &&
-      this.groundGridParentChildCount === childCount
+      this.groundGridParentChildCount === childCount &&
+      this.groundIndex !== null &&
+      this.groundGridMeshNames.length >= 2
     ) {
       return;
     }

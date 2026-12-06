@@ -244,14 +244,14 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
 
   // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)
   const bodyOvals: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-    [0.0,   0.04, 1.72, 1.62, 0.014, 0.74], // grounded core AO shadow under raised thorax
-    [-2.25, 1.80, 1.15, 0.85, 0.016, 0.44], // left claw shade
-    [ 2.25, 1.80, 1.15, 0.85, 0.016, 0.44], // right claw shade
+    [0.0,   0.04, 1.42, 1.52, 0.005, 0.70], // grounded core AO shadow under raised thorax (slope-conformed each tick)
+    [-2.15, 1.80, 1.05, 0.80, 0.006, 0.42], // left claw shade
+    [ 2.15, 1.80, 1.05, 0.80, 0.006, 0.42], // right claw shade
   ];
   const shadowOvals: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
     ...bodyOvals,
-    ...footZones.map(([fx, fz]) => [fx, fz, 0.66, 0.66, 0.018, 0.78] as const),
-    ...footZones.map(([fx, fz]) => [fx, fz, 0.30, 0.30, 0.022, 0.98] as const),
+    ...footZones.map(([fx, fz]) => [fx, fz, 0.48, 0.48, 0.005, 0.72] as const),
+    ...footZones.map(([fx, fz]) => [fx, fz, 0.19, 0.19, 0.008, 0.98] as const),
   ];
 
   // 4 local soft billowing puffs + grains per planted foot (NO spanning rear haze sheet!)
@@ -318,11 +318,11 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     const clampedBoost = Math.max(0, Math.min(1, kickBoost));
     const active = clampedBoost > 0.005;
     const specs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-      // (dx, dz, halfW, height, yawRad, alpha) — grounded billowing dust ONLY during active foot lift/plant/strike
-      [ sideSign * 0.06,  0.14, 1.02, 0.72,  sideSign * 0.14, 0.86],
-      [ sideSign * 0.26, -0.06, 0.92, 0.62, -sideSign * 0.42, 0.80],
-      [-sideSign * 0.32,  0.08, 0.96, 0.56,  sideSign * 0.32, 0.76],
-      [-sideSign * 0.08,  0.20, 0.88, 0.66,  sideSign * 0.68, 0.72],
+      // (dx, dz, halfW, height, yawRad, alpha) — soft low sand puffs offset slightly outward so leg tip stays crisp
+      [ sideSign * 0.24,  0.14, 0.84, 0.52,  sideSign * 0.18, 0.48],
+      [ sideSign * 0.36, -0.08, 0.78, 0.46, -sideSign * 0.40, 0.44],
+      [-sideSign * 0.30,  0.10, 0.76, 0.42,  sideSign * 0.34, 0.40],
+      [ sideSign * 0.14,  0.26, 0.72, 0.48,  sideSign * 0.68, 0.38],
     ];
     for (let k = 0; k < specs.length; k++) {
       const [dx, dz, halfW, h, yaw, alpha] = specs[k];
@@ -342,7 +342,7 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
       const dynYaw = yaw + 0.14 * Math.sin(phase * 0.7);
       const cosY = Math.cos(dynYaw);
       const sinY = Math.sin(dynYaw);
-      const baseY = groundOffsetY + 0.008;
+      const baseY = groundOffsetY - 0.015;
       const corners: ReadonlyArray<readonly [number, number, number, number]> = [
         [-scaleW, baseY, 0.51, 0.01],
         [ scaleW, baseY, 0.99, 0.01],
@@ -401,7 +401,10 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     transparent: true,
     opacity: 1.0,
     blending: THREE.NormalBlending,
-    depthTest: true,
+    // Depth-test disabled on the grounded floor contact shadow/dust pass (renderOrder = 4, AFTER
+    // transparent depthWrite:false arch_sand) so a foot tip occluded by foreground arch_sand never
+    // punches an unshadowed bright pale cutout hole inside its own contact shadow.
+    depthTest: false,
     depthWrite: false,
     fog: false,
     side: THREE.DoubleSide,
@@ -436,21 +439,43 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     const arr = posAttr.array as Float32Array;
     const colArr = colAttr.array as Float32Array;
     const count = Math.min(footCount, feetLocalXZ.length);
+    // Conform thorax & claw shadow quads to exact floor/sand slope so no flat quad cuts into side sand banks
+    if (sampleGroundOffsetAtLocalXZ) {
+      for (let b = 0; b < bodyQuadCount; b++) {
+        const [bcx, bcz, brx, brz, byLift] = bodyOvals[b];
+        const vBase = b * 4;
+        const bCorners: ReadonlyArray<readonly [number, number]> = [
+          [-brx, -brz],
+          [ brx, -brz],
+          [ brx,  brz],
+          [-brx,  brz],
+        ];
+        for (let c = 0; c < 4; c++) {
+          const vi = vBase + c;
+          const cx = bcx + bCorners[c][0];
+          const cz = bcz + bCorners[c][1];
+          const cgOff = Math.max(0, sampleGroundOffsetAtLocalXZ(cx, cz));
+          arr[vi * 3] = cx;
+          arr[vi * 3 + 1] = cgOff + byLift;
+          arr[vi * 3 + 2] = cz;
+        }
+      }
+    }
     for (let i = 0; i < count; i++) {
       const [fx, fz] = feetLocalXZ[i];
       const lift = footLifts ? Math.max(0, footLifts[i] ?? 0) : 0;
       const gOff = footGroundOffsets ? Math.max(0, footGroundOffsets[i] ?? 0) : 0;
-      // Lift-responsive shadows: crisp contact core fades out by 12 cm lift; cast halo widens & softens
-      const coreFade = Math.pow(Math.max(0, 1 - lift / 0.12), 2.2);
-      const haloFrac = Math.min(1, lift / 0.30);
-      const haloR = 0.66 + 0.22 * haloFrac;
-      const haloAlpha = 0.78 * (1 - 0.74 * haloFrac);
-      const coreR = 0.30 + 0.06 * (1 - coreFade);
-      const coreAlpha = 0.98 * coreFade;
+      // Lift-responsive shadows: tight contact core fades out by 10 cm lift; cast halo widens & softens
+      const coreFade = Math.pow(Math.max(0, 1 - lift / 0.10), 2.4);
+      const haloFrac = Math.min(1, lift / 0.28);
+      const haloR = 0.48 + 0.22 * haloFrac;
+      const haloAlpha = 0.72 * (1 - 0.74 * haloFrac);
+      const coreR = 0.24 + 0.05 * (1 - coreFade);
+      const coreAlpha = 0.96 * coreFade;
 
       for (const [qIdx, r, yBias, alpha] of [
         [bodyQuadCount + i, haloR, 0.014, haloAlpha],
-        [bodyQuadCount + footCount + i, coreR, 0.018, coreAlpha],
+        [bodyQuadCount + footCount + i, coreR, 0.030, coreAlpha],
       ] as const) {
         const vBase = qIdx * 4;
         const corners: ReadonlyArray<readonly [number, number]> = [
