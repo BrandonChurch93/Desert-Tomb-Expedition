@@ -1,0 +1,13 @@
+04:09:10 round 29: free 1048 MB at the start; planned writes: three trial states x (gallery still 6 MB, whole-figure still 6 MB, 20 walk frames 22 MB) = about 100 MB, proof pictures in git about 40 MB; reserve for this round 900 MB (round 28's 1,050 cannot be kept with these writes; the watcher stops a job under 800)
+04:09:30 look WB started: free 1048 MB, peak allowed 15 MB, left at the worst 1033 MB (reserve 900 MB)
+04:12:38 look WB ended: free 1043 MB
+04:12:38 still WB (front) started: free 1043 MB, peak allowed 30 MB, left at the worst 1013 MB (reserve 900 MB)
+04:14:45 still WB (front) ended: free 1034 MB
+04:14:45 walk WB started: free 1034 MB, peak allowed 45 MB, left at the worst 989 MB (reserve 900 MB)
+04:19:32 walk WB ended: free 1022 MB
+04:19:32 walk WB stopped by me after 7 frames: the first B (the wrist's own map values on the fist) drew the fists far darker than the wrist in both stills; its walk is not worth the render time
+04:19:52 look WA started: free 1022 MB, peak allowed 15 MB, left at the worst 1007 MB (reserve 900 MB)
+04:22:55 look WA ended: free 1016 MB
+04:22:55 still WA (front) started: free 1016 MB, peak allowed 30 MB, left at the worst 986 MB (reserve 900 MB)
+04:25:08 still WA (front) ended: free 1002 MB
+04:25:08 walk WA started: free 1002 MB, peak allowed 45 MB, left at the worst 957 MB (reserve 900 MB)
