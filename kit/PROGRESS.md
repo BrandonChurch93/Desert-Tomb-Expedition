@@ -986,7 +986,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; 37 MiB free. Preserve originals, notes and stock Blender archive. No large local builds or King 7 bake.
+- The lead's disk: 20 GB; 20 MiB free. Preserve originals, notes and stock Blender archive. No large local builds or King 7 bake.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1028,7 +1028,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
 - `/root/treasury_unit_builder`: R7: thin the jar linen and measure the complete loaded room. Separate inherited shell maps from the jar increment. Preserve film textures, chest, jewel and route.
 - `/root/king2_mpfb_figure_builder`: R21: identify and treat the bright inner doorway side from the walker’s eye. R20 far slab is installed; leave its travel and trap timing unchanged.
-- `/root/king6_mpfb_figure_builder`: R5: the outward walk exposed excess light on the court wall. Validate the local correction and two failed camera stations against the baseline. Canyon contacts are already installed.
+- `/root/king6_mpfb_figure_builder`: entrance R6: diagnose three obstructed walking views with rays against unchanged main, then break up the two pale posts and the over-door stone. Preserve R5, contacts and neighbours.
 - `/root/king3_mpfb_figure_builder`: King 1: the underside of the lower lip is softer. The upper highlight remains separate; compare the face against the original under a moving torch.
 - `/root/gallery_architecture_builder`: 36A: repeat the mirror-only correction on shared escape playback; separately test falling dust and shaft visibility at actual roof openings, without adding fires or changing free play.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
@@ -2865,6 +2865,8 @@ none
   - 1:41 AM MT: Whole visible rough treasury, jewel present: 18,285 triangles and 19 mesh batches originally; 26,109 and 20 with new jars. Unique base images occupied 54,263,808 and 55,066,624 bytes respectively, above the 16 MB target.
   - 1:41 AM MT: Kept the jar trial off main. Its five source files matched the immutable branch. Shared build retains the original jars and gains a repeatable, full-room inspection. Treasury builder supplied with both texture and linen follow-ups.
   - 1:41 AM MT: Opened matched lip, moving fingers, scorpion approach, fallen figure, pillar hall and canyon checks beside approved targets. The upper lip highlight, dark fingertip band and stiff garment remain visible. No unit judged.
+  - 1:45 AM MT: After tick: entrance, King 1, moving torch and escape haze reported. Entrance builder supplied with camera and broken-stone follow-ups; torch builder received the shared correction. Unmarked originals queued for Status 160.
+  - 1:45 AM MT: Status 159: all 137 attachments acknowledged. Compared decoded delivery copies before releasing scratch; summed free-space change 223,326,208 bytes. Confirmed all 394 original records remain. No publication.
 
 ## From planning (Dec 1, 2026)
 
