@@ -17,6 +17,7 @@ export interface PbrTextureSet {
 export interface PillarsTextureAtlas {
   readonly sandstoneFloor: PbrTextureSet;
   readonly sandstoneWallRelief: PbrTextureSet;
+  readonly troughBackWall: PbrTextureSet;
   readonly ceilingStone: PbrTextureSet;
   readonly gildedColumn: PbrTextureSet;
   readonly hammeredGold: PbrTextureSet;
@@ -293,6 +294,59 @@ export function createPillarsTextureAtlas(
     return { roughness, height };
   });
 
+  // 2b. Dedicated left/right trough-backing upper sandstone wall (world-scale v = 0 floor .. 1 ceiling)
+  // Restrained rising smoke/soot deposition plumes above the oil troughs (v ∈ [0.11, 0.72]) preserving ashlar & relief legibility.
+  const troughBackWall = buildPbrSet(size, size, 1, 1, (u, v, out) => {
+    const cols = 6;
+    const rows = 14;
+    const rowIdx = Math.floor(v * rows);
+    const stagger = (rowIdx % 2) * 0.5;
+    const fu = (u * cols + stagger) % 1;
+    const fv = (v * rows) % 1;
+
+    const n = fbmTiled(seed, hWall ^ 0x1a2b, u, v, 8);
+    const fine = tiledNoise2D(seed, hWall ^ 0x451d, u, v, 24);
+    const blockTint = 0.86 + toUnit(hashInts(seed, hWall, Math.floor(u * cols + stagger), rowIdx)) * 0.24;
+    const inJoint = fu < 0.028 || fu > 0.972 || fv < 0.04 || fv > 0.96;
+
+    // Restrained multi-plume vertical soot deposition rising from trough lip (v ≈ 0.11 -> y = -2.5 m)
+    const warpU = (u + 0.045 * (fbmTiled(seed, hWall ^ 0x5c31, u, v * 0.5, 4) - 0.5) + 1) % 1;
+    const plumeWaves =
+      0.52 +
+      0.26 * Math.sin(warpU * Math.PI * 2 * 3 + 0.4) +
+      0.22 * Math.cos(warpU * Math.PI * 2 * 5 - 1.1);
+    const wisp = fbmTiled(seed, hWall ^ 0x2201, warpU, v * 0.45, 6);
+    const riseEnv =
+      v <= 0.105
+        ? 0.18 * Math.max(0, v / 0.105)
+        : v < 0.26
+          ? 0.18 + 0.82 * ((v - 0.105) / 0.155)
+          : Math.exp(-Math.pow((v - 0.26) / (0.28 + 0.14 * plumeWaves), 2));
+    const sootRaw = Math.max(0, Math.min(1, riseEnv * (0.42 + 0.58 * plumeWaves) * (0.62 + 0.55 * wisp)));
+    // Softly clamp deposition so ashlar seams and stone grain stay readable (never crushed pitch black)
+    const soot = Math.min(0.64, sootRaw * 0.72);
+
+    let r = (128 + n * 24) * blockTint;
+    let g = (104 + n * 20) * blockTint;
+    let b = (76 + n * 15) * blockTint;
+    let height = 0.66 + n * 0.18 + fine * 0.06;
+    let roughness = Math.min(0.98, 0.88 + fine * 0.06 + soot * 0.12);
+
+    if (inJoint) {
+      r *= 0.48;
+      g *= 0.46;
+      b *= 0.44;
+      height = 0.2;
+      roughness = 0.97;
+    }
+
+    // Warm charcoal-umber soot tint (slightly cooler/darker in B than R)
+    out[0] = r * (1.0 - soot * 0.86);
+    out[1] = g * (1.0 - soot * 0.90);
+    out[2] = b * (1.0 - soot * 0.94);
+    return { roughness, height };
+  });
+
   // 3. Dark carved sandstone ceiling slabs with subtle coffer seams and weathered paint
   const ceilingStone = buildPbrSet(size, size, 4, 8, (u, v, out) => {
     const n = fbmTiled(seed, hCeil, u, v, 8);
@@ -461,6 +515,7 @@ export function createPillarsTextureAtlas(
   const allSets = [
     sandstoneFloor,
     sandstoneWallRelief,
+    troughBackWall,
     ceilingStone,
     gildedColumn,
     hammeredGold,
@@ -471,6 +526,7 @@ export function createPillarsTextureAtlas(
   return {
     sandstoneFloor,
     sandstoneWallRelief,
+    troughBackWall,
     ceilingStone,
     gildedColumn,
     hammeredGold,

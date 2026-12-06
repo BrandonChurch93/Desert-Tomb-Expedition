@@ -371,29 +371,59 @@ export function buildPillarsGeometry(
   meshes.push(tagMesh(new THREE.Mesh(ceilingGeom, materials.ceilingStone), 'pillars_ceiling_stone', 'ceiling'));
 
   // -------------------------------------------------------------------------
-  // 3. Sandstone relief walls (left, right with Treasury doorway, far with Bridge doorway, near entry)
+  // 3. Sandstone relief walls:
+  //    3a. Left & right trough-backing walls + pilasters -> dedicated pillars_trough_back_walls
+  //        with world-scale UVs (v = 0 floor .. 1 ceiling) for restrained rising soot above the troughs.
+  //    3b. Far wall (around Bridge doorway) & near entry wall -> pillars_walls_relief (untouched).
   // -------------------------------------------------------------------------
-  const wallParts: GeometryPart[] = [];
+  const troughBackWallParts: GeometryPart[] = [];
 
   // Left wall (solid): centre [-5.25, 1.0, -40.5], size [0.5, 9.0, 25.0]
-  wallParts.push({
+  troughBackWallParts.push({
     geometry: new THREE.BoxGeometry(0.5, 9.0, 25.0),
     matrix: makeTransform(-5.25, 1.0, -40.5),
   });
 
   // Right wall split around Treasury doorway (opening z ∈ [-40.35, -39.15], y ∈ [-3.5, -1.5])
-  wallParts.push({
+  troughBackWallParts.push({
     geometry: new THREE.BoxGeometry(0.6, 9.0, 11.15),
     matrix: makeTransform(5.3, 1.0, -33.575),
   });
-  wallParts.push({
+  troughBackWallParts.push({
     geometry: new THREE.BoxGeometry(0.6, 7.0, 1.2),
     matrix: makeTransform(5.3, 2.0, -39.75),
   });
-  wallParts.push({
+  troughBackWallParts.push({
     geometry: new THREE.BoxGeometry(0.6, 9.0, 12.65),
     matrix: makeTransform(5.3, 1.0, -46.675),
   });
+
+  // Recessed carved hieroglyphic relief pilasters along left and right walls
+  for (const sx of [-1, 1]) {
+    for (const pz of [-34.25, -45.25]) {
+      troughBackWallParts.push({
+        geometry: new THREE.BoxGeometry(0.14, 4.6, 3.2),
+        matrix: makeTransform(sx * 4.94, -0.3, pz),
+      });
+    }
+  }
+
+  const troughBackWallsGeom = mergeGeometryParts(troughBackWallParts);
+  {
+    const pos = troughBackWallsGeom.attributes.position as THREE.BufferAttribute;
+    const uv = troughBackWallsGeom.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const py = pos.getY(i);
+      const pz = pos.getZ(i);
+      // 1 horizontal tile per 5.0 m along hall; v = 0 at floor (-3.5) .. 1 at ceiling (+5.5)
+      uv.setXY(i, (pz + 53.0) / 5.0, (py - PILLARS_BOUNDS.floorLevel) / 9.0);
+    }
+    uv.needsUpdate = true;
+  }
+  disposables.push(troughBackWallsGeom);
+  meshes.push(tagMesh(new THREE.Mesh(troughBackWallsGeom, materials.troughBackWall), 'pillars_trough_back_walls', 'wall'));
+
+  const wallParts: GeometryPart[] = [];
 
   // Far wall split around Bridge doorway (opening x ∈ [-1.4, 1.4], y ∈ [-3.5, 1.4])
   wallParts.push({
@@ -422,16 +452,6 @@ export function buildPillarsGeometry(
     geometry: new THREE.BoxGeometry(2.75, 9.0, 0.25),
     matrix: makeTransform(3.625, 1.0, -28.125),
   });
-
-  // Recessed carved hieroglyphic relief pilasters along left and right walls
-  for (const sx of [-1, 1]) {
-    for (const pz of [-34.25, -45.25]) {
-      wallParts.push({
-        geometry: new THREE.BoxGeometry(0.14, 4.6, 3.2),
-        matrix: makeTransform(sx * 4.94, -0.3, pz),
-      });
-    }
-  }
 
   const wallsGeom = mergeGeometryParts(wallParts);
   disposables.push(wallsGeom);

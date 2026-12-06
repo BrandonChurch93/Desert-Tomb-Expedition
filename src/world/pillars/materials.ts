@@ -9,6 +9,7 @@ import { createPlumeMaterial, createShaftMaterial } from './softFx';
 export interface PillarsMaterials {
   readonly sandstoneFloor: THREE.MeshStandardMaterial;
   readonly sandstoneWallRelief: THREE.MeshStandardMaterial;
+  readonly troughBackWall: THREE.MeshStandardMaterial;
   readonly carvedSandstone: THREE.MeshStandardMaterial;
   readonly troughSandstone: THREE.MeshStandardMaterial;
   readonly farDoorSurround: THREE.MeshStandardMaterial;
@@ -47,6 +48,17 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     bumpMap: atlas.sandstoneWallRelief.bumpMap,
     bumpScale: 0.06,
     roughness: 0.9,
+    metalness: 0.02,
+  });
+
+  // Dedicated left/right trough-backing wall with restrained rising soot deposition (isolated from far/near walls)
+  const troughBackWall = new THREE.MeshStandardMaterial({
+    name: 'pillars_trough_back_wall',
+    map: atlas.troughBackWall.map,
+    roughnessMap: atlas.troughBackWall.roughnessMap,
+    bumpMap: atlas.troughBackWall.bumpMap,
+    bumpScale: 0.06,
+    roughness: 0.92,
     metalness: 0.02,
   });
 
@@ -239,6 +251,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   const all: THREE.Material[] = [
     sandstoneFloor,
     sandstoneWallRelief,
+    troughBackWall,
     carvedSandstone,
     troughSandstone,
     farDoorSurround,
@@ -261,6 +274,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   return {
     sandstoneFloor,
     sandstoneWallRelief,
+    troughBackWall,
     carvedSandstone,
     troughSandstone,
     farDoorSurround,
