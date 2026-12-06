@@ -3575,6 +3575,8 @@ Status 177: `out/status/status.txt`. Gallery doorway views and unsuccessful camp
   - Before 545’s reading: updated Brandon, logged 544, fetched main, checked records, added the report pointer, and assigned scorpion reactions and canyon drops. No clock tick, render, spending, picture transfer, installation or push.
   - After cutoff, for 178: the camp worker reports a keyboard-and-mouse capture procedure with state checks for both grips, ignition and drop. No new browser pictures. The king worker found all five installed light sheets load together.
   - After cutoff, for 178: doorway worker reports a flush structural rim and recessed carvings, zero penetration over thirty routes. Raised rim overlaps the shell above the lintel when open or halfway. No render, installation or visual approval.
+  - 2:06 PM MT: compaction, the five-hundred-and-forty-sixth; reading late. Picture check passed (ok=true, blocked=false, four lines, none failing). Exits 0/0/0; 39,676 folded bytes; 21,820 + 1,830 = 23,650/24,000. No overlength. Auxiliary log append lacked space.
+  - Before 546’s reading: updated Brandon, logged 545, fetched main, revised the report and installed the prepared records. The prior transaction pushed Status 177 under 545. No clock tick, spending, render or attachment transfer.
 
 ## From planning (Dec 1, 2026)
 
