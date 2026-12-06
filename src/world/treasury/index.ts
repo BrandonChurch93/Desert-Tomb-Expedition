@@ -19,9 +19,10 @@ import {
 } from './spec';
 import { createTreasuryTextureAtlas } from './textures';
 import {
-  attachBlenderAsset,
+  installBlenderAsset, loadBlenderAsset,
   defaultBlenderAssetIo,
   TREASURY_ASSET,
+  TREASURY_PLAY_ASSET,
   type BlenderAssetIo,
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
@@ -40,6 +41,8 @@ export interface TreasuryBuildOptions {
   readonly blenderAssets?: BlenderAssetIo | false;
   /** Select just the figure detail. The other room assets keep their own tier. False is the comparison control. */
   readonly figureTier?: TreasuryTier | false;
+  /** Shell maps only. Geometry, interactive props and the backup room stay unchanged. */
+  readonly shellTier?: TreasuryTier;
 }
 
 export interface TreasuryBudgetStats {
@@ -67,6 +70,7 @@ export interface TreasuryUnitResult {
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
   readonly getFallenFigureAsset: () => LoadedTreasuryFallenFigure | null;
   readonly setFigureTier: (tier: TreasuryTier) => Promise<boolean>;
+  readonly setShellTier: (tier: TreasuryTier) => Promise<boolean>;
 }
 
 /**
@@ -267,11 +271,34 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   let blenderAsset: LoadedBlenderAsset | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
-  const shellReady = attachBlenderAsset(group, TREASURY_ASSET, blenderIo).then((asset) => {
-    if (asset && disposed) { group.remove(asset.object); asset.dispose(); }
-    blenderAsset = disposed ? null : asset;
-    return blenderAsset !== null;
-  });
+  let requested: 'play' | 'full' | undefined;
+  let shellRevision = 0, shellReady = Promise.resolve(false);
+  const setShellTier = (t: TreasuryTier): Promise<boolean> => {
+    if (disposed || !blenderIo) return Promise.resolve(false);
+    const target = t === 'rough' ? 'play' : 'full';
+    if (requested === target) return shellReady;
+    requested = target;
+    const revision = ++shellRevision, current = () => !disposed && revision === shellRevision;
+    const def = target === 'play' ? TREASURY_PLAY_ASSET : TREASURY_ASSET;
+    if (blenderAsset?.mapSource() === def) return shellReady = Promise.resolve(true);
+    shellReady = (async () => {
+      try {
+        if (blenderAsset) {
+          if (!await blenderAsset.replaceMaps(def, current)) return false;
+        } else {
+          const asset = await loadBlenderAsset(def, blenderIo);
+          if (!current()) { asset.dispose(); return false; }
+          blenderAsset = installBlenderAsset(group, asset);
+        }
+        return current();
+      } catch (e) {
+        if (current()) { requested = undefined; console.warn('[treasury] Shell read failed; leaving the visible room intact.', e); }
+        return false;
+      }
+    })();
+    return shellReady;
+  };
+  void setShellTier(options.shellTier ?? tier);
 
   let figure: LoadedTreasuryFallenFigure | null = null;
   let detail: 'rough' | 'film' | undefined, revision = 0;
@@ -320,6 +347,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     getBlenderAsset: () => blenderAsset,
     getFallenFigureAsset: () => figure,
     setFigureTier,
+    setShellTier,
   };
 }
 

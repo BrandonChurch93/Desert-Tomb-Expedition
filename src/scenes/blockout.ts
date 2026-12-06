@@ -438,7 +438,7 @@ export class BlockoutScene {
     // Area 4a: Treasury
     {
       const area = areaById.get('4a')!;
-      const treasury = buildTreasuryUnit({ seed: this.seed, figureTier: this.figureTier });
+      const treasury = buildTreasuryUnit({ seed: this.seed, figureTier: this.figureTier, shellTier: this.figureTier });
       (this as { treasuryUnit: TreasuryUnitResult }).treasuryUnit = treasury;
       this.disposables.push(treasury);
 

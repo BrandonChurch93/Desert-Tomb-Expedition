@@ -54,6 +54,15 @@ export const TREASURY_ASSET: BlenderAssetDef = def('treasury', 'treasury', '4a',
   'treasury_sand_drifts',
 ]);
 
+// Separate URLs also keep the browser's decoded-image cache from retaining a
+// full-size source in play. The GLB and the original film maps never change.
+export const TREASURY_PLAY_ASSET: BlenderAssetDef = {
+  ...TREASURY_ASSET,
+  albedo: `${PILLARS_TREASURY_BASE_URL}/treasury_rough_albedo.png`,
+  normal: `${PILLARS_TREASURY_BASE_URL}/treasury_rough_normal.png`,
+  orm: `${PILLARS_TREASURY_BASE_URL}/treasury_rough_orm.png`,
+};
+
 /** Still cameras of the two approved pictures, copied from world/layout.json (P04, P05); a unit test holds them equal. */
 export const PILLARS_TREASURY_STILL_CAMERAS = {
   'pillars.s04': { areaId: '4', p: [-0.003, -2.114, -27.067], lookAt: [0.016, -1.109, -37.017], vfovDeg: 53.27 },
@@ -78,6 +87,8 @@ export interface LoadedBlenderAsset {
   readonly triangles: number;
   readonly drawCalls: number;
   readonly hidden: readonly THREE.Object3D[];
+  readonly mapSource: () => BlenderAssetDef;
+  readonly replaceMaps: (next: BlenderAssetDef, current: () => boolean) => Promise<boolean>;
   readonly dispose: () => void;
 }
 
@@ -98,15 +109,16 @@ function triangleCount(g: THREE.BufferGeometry): number {
   return pos ? pos.count / 3 : 0;
 }
 
-/** Reads one asset whole. Throws when any file is missing or the GLB holds no mesh; it never half-loads. */
-export async function loadBlenderAsset(d: BlenderAssetDef, io: BlenderAssetIo): Promise<LoadedBlenderAsset> {
-  const [object, albedo, normal, orm] = await Promise.all([
-    io.loadGlb(d.glb),
-    io.loadTexture(d.albedo),
-    io.loadTexture(d.normal),
-    io.loadTexture(d.orm),
-  ]);
-  // glTF texture coordinates run top row first.
+type Maps = [THREE.Texture, THREE.Texture, THREE.Texture];
+function releaseMaps(maps: THREE.Texture[]): void {
+  for (const texture of new Set(maps)) texture.dispose();
+}
+async function readMaps(d: BlenderAssetDef, io: BlenderAssetIo): Promise<Maps> {
+  const reads = await Promise.allSettled([d.albedo, d.normal, d.orm].map(url => io.loadTexture(url)));
+  const textures = reads.flatMap(r => r.status === 'fulfilled' ? [r.value] : []);
+  const failure = reads.find(r => r.status === 'rejected');
+  if (failure) { releaseMaps(textures); throw failure.reason; }
+  const [albedo, normal, orm] = textures;
   for (const t of [albedo, normal, orm]) {
     t.flipY = false;
     t.anisotropy = 8;
@@ -115,21 +127,48 @@ export async function loadBlenderAsset(d: BlenderAssetDef, io: BlenderAssetIo): 
   albedo.colorSpace = THREE.SRGBColorSpace;
   normal.colorSpace = THREE.NoColorSpace;
   orm.colorSpace = THREE.NoColorSpace;
+  return [albedo, normal, orm];
+}
+
+function bindMaps(m: THREE.MeshStandardMaterial, [albedo, normal, orm]: Maps): void {
+  m.map = albedo; m.normalMap = normal;
+  m.aoMap = m.roughnessMap = m.metalnessMap = orm;
+  m.needsUpdate = true;
+}
+
+/** Reads one asset whole. Partial/late reads never replace the visible room. */
+export async function loadBlenderAsset(d: BlenderAssetDef, io: BlenderAssetIo): Promise<LoadedBlenderAsset> {
+  const [model, maps] = await Promise.allSettled([io.loadGlb(d.glb), readMaps(d, io)] as const);
+  if (model.status === 'rejected') {
+    if (maps.status === 'fulfilled') releaseMaps(maps.value);
+    throw model.reason;
+  }
+  const object = model.value;
+  const geometries = new Set<THREE.BufferGeometry>(), originals = new Set<THREE.Material>();
+  object.traverse(o => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    geometries.add(m.geometry);
+    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) originals.add(mat);
+  });
+  // Both source GLBs are untextured; the external atlas replaces their geometry materials.
+  for (const m of originals) m.dispose();
+  if (maps.status === 'rejected' || !geometries.size) {
+    for (const g of geometries) g.dispose();
+    if (maps.status === 'rejected') throw maps.reason;
+    releaseMaps(maps.value); throw new Error(`${d.glb} holds no mesh`);
+  }
+  let owned = maps.value, mapSource = d, disposed = false;
 
   const material = new THREE.MeshStandardMaterial({
     name: `${d.id}_baked_pbr`,
-    map: albedo,
-    normalMap: normal,
-    aoMap: orm,
-    roughnessMap: orm,
-    metalnessMap: orm,
     roughness: 1.0,
     metalness: 1.0,
   });
+  bindMaps(material, owned);
 
   let triangles = 0;
   let drawCalls = 0;
-  const geometries: THREE.BufferGeometry[] = [];
   object.traverse((o) => {
     const resolved = resolveObjectPartId(o, `blender_asset_${d.id}`);
     const standin = isPartStandIn(resolved);
@@ -148,9 +187,7 @@ export async function loadBlenderAsset(d: BlenderAssetDef, io: BlenderAssetIo): 
     mesh.material = material;
     triangles += triangleCount(mesh.geometry);
     drawCalls += 1;
-    geometries.push(mesh.geometry);
   });
-  if (drawCalls === 0) throw new Error(`${d.glb} holds no mesh`);
   object.name = `blender_asset_${d.id}`;
 
   return {
@@ -160,12 +197,19 @@ export async function loadBlenderAsset(d: BlenderAssetDef, io: BlenderAssetIo): 
     triangles,
     drawCalls,
     hidden: [],
+    mapSource: () => mapSource,
+    replaceMaps: async (next, current) => {
+      const nextMaps = await readMaps(next, io);
+      if (disposed || !current()) { releaseMaps(nextMaps); return false; }
+      const prev = owned; owned = nextMaps; bindMaps(material, owned); mapSource = next; releaseMaps(prev);
+      return true;
+    },
     dispose: () => {
+      if (disposed) return;
+      disposed = true;
       for (const g of geometries) g.dispose();
       material.dispose();
-      albedo.dispose();
-      normal.dispose();
-      orm.dispose();
+      releaseMaps(owned);
     },
   };
 }
@@ -187,6 +231,12 @@ export async function attachBlenderAsset(
     console.warn(`[${d.unit}] Blender asset "${d.id}" not loaded; the code-built unit stays. ${String(err)}`);
     return null;
   }
+  return installBlenderAsset(group, asset);
+}
+
+/** Commit the visible swap synchronously, after all reads and freshness checks. */
+export function installBlenderAsset(group: THREE.Group, asset: LoadedBlenderAsset): LoadedBlenderAsset {
+  const d = asset.def;
   const hidden: THREE.Object3D[] = [];
   group.traverse((o) => {
     if (d.replaces.includes(o.name)) {
