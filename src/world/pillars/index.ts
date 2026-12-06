@@ -154,6 +154,39 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   let farDoorOpenProgress = 0;
   let lastTime = 0;
 
+  // Live room reflection probe for the 4 bronze mirrors (captured once per lighting-state change; 0 extra steady-state draws)
+  const envRenderTarget = new THREE.WebGLCubeRenderTarget(128, {
+    generateMipmaps: true,
+    minFilter: THREE.LinearMipmapLinearFilter,
+  });
+  const envCamera = new THREE.CubeCamera(0.25, 48, envRenderTarget);
+  envCamera.name = 'pillars_mirror_env_camera';
+  envCamera.position.set(0, -1.65, -36.5);
+  group.add(envCamera);
+  let envDirty = true;
+  let capturingEnv = false;
+
+  built.mirrorFacesMesh.onBeforeRender = (renderer, scene) => {
+    if (!envDirty || capturingEnv) return;
+    capturingEnv = true;
+    const prevFacesVis = built.mirrorFacesMesh.visible;
+    const prevBezelsVis = built.mirrorBezelsMesh.visible;
+    built.mirrorFacesMesh.visible = false;
+    built.mirrorBezelsMesh.visible = false;
+    try {
+      envCamera.update(renderer, scene);
+      materials.polishedMirrorBronze.envMap = envRenderTarget.texture;
+      materials.burnishedMirrorRim.envMap = envRenderTarget.texture;
+      materials.polishedMirrorBronze.needsUpdate = true;
+      materials.burnishedMirrorRim.needsUpdate = true;
+      envDirty = false;
+    } finally {
+      built.mirrorFacesMesh.visible = prevFacesVis;
+      built.mirrorBezelsMesh.visible = prevBezelsVis;
+      capturingEnv = false;
+    }
+  };
+
   const tmpMatrix = new THREE.Matrix4();
 
   const applyLightingAndEffects = (t: number): void => {
@@ -170,14 +203,15 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       materials.sunShaft.uniforms.uOpacity.value = 0.17;
     }
 
-    // Reflected mirror beam, burnished mirrors & gold sun seal highlight (only active when daylight is present and beamActive)
+    // Reflected mirror beam, bronze mirrors & gold sun seal highlight (only active when daylight is present and beamActive)
     const showBeam = isBeamActive && !isEscapeNight;
     built.mirrorBeamMesh.visible = showBeam;
     built.sealHitGlowMesh.visible = showBeam && farDoorOpenProgress < 0.05;
     const sealPulse = showBeam ? 0.95 + Math.sin(t * 2.4) * 0.06 : 0.0;
     materials.sunSealGold.emissiveIntensity = sealPulse;
-    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 1.18 : 0.0;
-    materials.burnishedMirrorRim.emissiveIntensity = showBeam ? 0.34 : 0.0;
+    // Mirrors read as physical polished bronze reflecting the room + sun glint (never self-lit white lamps)
+    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 0.06 : 0.0;
+    materials.burnishedMirrorRim.emissiveIntensity = 0.0;
 
     // Oil trough, sconce, and brazier fires
     built.flameCoreMesh.visible = isTroughsLit;
@@ -258,11 +292,13 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   };
 
   const setTroughsLit = (lit: boolean): void => {
+    if (isTroughsLit !== lit) envDirty = true;
     isTroughsLit = lit;
     applyLightingAndEffects(lastTime);
   };
 
   const setBeamActive = (active: boolean): void => {
+    if (isBeamActive !== active) envDirty = true;
     isBeamActive = active;
     applyLightingAndEffects(lastTime);
   };
@@ -296,6 +332,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   };
 
   const setEscapeNight = (isNight: boolean): void => {
+    if (isEscapeNight !== isNight) envDirty = true;
     isEscapeNight = isNight;
     applyLightingAndEffects(lastTime);
   };
@@ -313,6 +350,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     disposed = true;
     blenderAsset?.dispose();
     blenderAsset = null;
+    envRenderTarget.dispose();
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();

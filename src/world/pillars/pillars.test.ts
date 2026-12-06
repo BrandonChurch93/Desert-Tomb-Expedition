@@ -219,17 +219,21 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
     const rimMat = mirrorBezel.material as THREE.MeshStandardMaterial;
     const faceMat = mirrorFace.material as THREE.MeshStandardMaterial;
 
-    // Unsolved dark state: zero emissive on seal and mirrors, glow plane hidden
+    // Unsolved dark state: zero emissive on seal and mirrors, glow plane hidden, reflective bronze setup present
     expect(sealMat.emissiveIntensity).toBe(0);
     expect(rimMat.emissiveIntensity).toBe(0);
     expect(faceMat.emissiveIntensity).toBe(0);
+    expect(faceMat.metalness).toBeGreaterThanOrEqual(0.9);
+    expect(faceMat.roughness).toBeLessThanOrEqual(0.12);
+    expect(rimMat.metalness).toBeGreaterThanOrEqual(0.8);
+    expect(unit.group.getObjectByName('pillars_mirror_env_camera')).toBeTruthy();
     expect(sealGlow.visible).toBe(false);
 
-    // Solved state (far door shut): seal and mirrors illuminate, glow plane visible
+    // Solved state (far door shut): seal illuminates, mirrors stay physical reflective bronze (not self-lit lamps), glow visible
     unit.setBeamActive(true);
     expect(sealMat.emissiveIntensity).toBeGreaterThan(0.5);
-    expect(rimMat.emissiveIntensity).toBeGreaterThan(0.2);
-    expect(faceMat.emissiveIntensity).toBeGreaterThan(0.8);
+    expect(rimMat.emissiveIntensity).toBe(0);
+    expect(faceMat.emissiveIntensity).toBeLessThanOrEqual(0.1);
     expect(sealGlow.visible).toBe(true);
 
     // Opening the far door hides the stationary hit-glow plane while the two seal halves slide apart

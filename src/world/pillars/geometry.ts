@@ -738,10 +738,11 @@ export function buildPillarsGeometry(
   const mirrorBezelsMesh = new THREE.InstancedMesh(bezelGeom, materials.burnishedMirrorRim, PILLARS_MIRRORS.length);
   tagMesh(mirrorBezelsMesh, 'pillars_mirror_bezels', 'prop', true);
 
+  // Gently convex antique speculum bronze oval mirror face (curved normals catch moving room reflection & torch specular)
   const faceGeom = mergeGeometryParts([
     {
-      geometry: new THREE.CylinderGeometry(0.278, 0.286, 0.032, cfg.mirrorRadialSegments),
-      matrix: makeTransform(0, 0.46, 0.012, Math.PI / 2, 0, 0, 0.91, 1.0, 1.36),
+      geometry: new THREE.SphereGeometry(0.285, cfg.mirrorRadialSegments, 10, 0, Math.PI * 2, 0, Math.PI * 0.5),
+      matrix: makeTransform(0, 0.46, 0.008, Math.PI / 2, 0, 0, 0.91, 0.16, 1.36),
     },
   ]);
   disposables.push(faceGeom);

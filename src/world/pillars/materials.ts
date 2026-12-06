@@ -140,30 +140,33 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.74,
   });
 
-  // Burnished pale bronze-gold oval mirror rim (emissive starts 0 in dark state; rises only when beam is active)
+  // Burnished antique bronze oval mirror rim (physical metallic response under torch & room reflection; zero self-glow)
   const burnishedMirrorRim = new THREE.MeshStandardMaterial({
     name: 'pillars_burnished_mirror_rim',
     map: atlas.hammeredGold.map,
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.02,
-    color: 0xf2e2be,
+    bumpScale: 0.024,
+    color: 0xb08b4f,
     roughness: 0.28,
-    metalness: 0.34,
-    emissive: new THREE.Color(0x524022),
+    metalness: 0.86,
+    envMapIntensity: 1.5,
+    emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0.0,
   });
 
-  // Polished reflective oval mirror face with soft warm cream-to-gold radial falloff (starts 0 emissive in dark state)
-  const mirrorFaceTex = makeRadialGlowTexture(64, [255, 250, 232], [238, 206, 146], 1.15, false);
+  // Polished speculum bronze mirror face (genuine metallic bronze + live room envMap reflection, not a self-lit white lamp)
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
-    map: mirrorFaceTex,
-    color: 0xfff8e6,
-    roughness: 0.1,
-    metalness: 0.22,
-    emissive: new THREE.Color(0xfff6dc),
-    emissiveMap: mirrorFaceTex,
+    map: atlas.hammeredGold.map,
+    roughnessMap: atlas.hammeredGold.roughnessMap,
+    bumpMap: atlas.hammeredGold.bumpMap,
+    bumpScale: 0.004,
+    color: 0xe6be72,
+    roughness: 0.08,
+    metalness: 0.95,
+    envMapIntensity: 2.35,
+    emissive: new THREE.Color(0xffe0a0),
     emissiveIntensity: 0.0,
   });
 
@@ -306,7 +309,6 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     mirrorBeam,
     dustMote,
     dispose: () => {
-      mirrorFaceTex.dispose();
       sealGlowTex.dispose();
       for (const m of all) m.dispose();
     },
