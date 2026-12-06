@@ -104,3 +104,15 @@ A 782 reports/king1/round33-logs/still_k1_r33_Fplain_p2.json
 A 791 reports/king1/round33-logs/still_k1_r33_Fplain_t1.json
 A 9655 reports/king1/round33-notes.md
 pushed bfcc2dc5; remote bfcc2dc5; main 9cb5c2e9 10:28:19
+== 10:32:49 staged for: King 1 round 33 checkpoint 4: where the far hand's darkness sits (baked torch light), notes corrected, logs
+A 1421 reports/king1/round33-hb4.md
+A 3454 reports/king1/round33-logs/lm33.py
+A 3233 reports/king1/round33-logs/lmdir33.py
+A 3174 reports/king1/round33-logs/lmstill33.py
+M 1705 reports/king1/round33-logs/logs33.sh
+A 9024 reports/king1/round33-logs/r33_lm.json
+A 4084 reports/king1/round33-logs/r33_lmdir.json
+A 5452 reports/king1/round33-logs/r33_lmstill.json
+M 5566 reports/king1/round33-logs/r33_staged.log
+M 12340 reports/king1/round33-notes.md
+pushed 6f74ebc4; remote 6f74ebc4; main 9cb5c2e9 10:32:53

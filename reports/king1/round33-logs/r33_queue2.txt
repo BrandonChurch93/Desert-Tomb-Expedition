@@ -1,0 +1,2 @@
+Flit out/work/king1/shape33/Flit/king_left1.glb out/work/king1/maps32/Fd p2,t1
+END

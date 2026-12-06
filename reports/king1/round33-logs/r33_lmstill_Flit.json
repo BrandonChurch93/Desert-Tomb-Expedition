@@ -1,0 +1,56 @@
+{
+ "Flit": {
+  "p2": {
+   "far fist": {
+    "px": 1053,
+    "baked_light_median": 0.836,
+    "thirds_bounds": [
+     0.72,
+     0.929
+    ],
+    "L50_low_third": 53.5,
+    "L50_middle_third": 50.3,
+    "L50_high_third": 50.9,
+    "rank_correlation": -0.17
+   },
+   "near fist": {
+    "px": 884,
+    "baked_light_median": 0.972,
+    "thirds_bounds": [
+     0.844,
+     1.187
+    ],
+    "L50_low_third": 53.1,
+    "L50_middle_third": 67.3,
+    "L50_high_third": 66.5,
+    "rank_correlation": 0.32
+   }
+  },
+  "t1": {
+   "far fist": {
+    "px": 1066,
+    "baked_light_median": 0.898,
+    "thirds_bounds": [
+     0.821,
+     1.04
+    ],
+    "L50_low_third": 56.0,
+    "L50_middle_third": 55.1,
+    "L50_high_third": 53.7,
+    "rank_correlation": -0.17
+   },
+   "near fist": {
+    "px": 770,
+    "baked_light_median": 0.92,
+    "thirds_bounds": [
+     0.852,
+     1.166
+    ],
+    "L50_low_third": 56.0,
+    "L50_middle_third": 63.8,
+    "L50_high_third": 63.2,
+    "rank_correlation": 0.13
+   }
+  }
+ }
+}

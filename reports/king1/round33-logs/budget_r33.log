@@ -15,3 +15,6 @@
 10:17:23 views Fplain (p2,t1) NOT STARTED: free 600 MB, peak 6 MB, reserve 600 MB
 10:18:31 views Fplain (p2,t1) started: free 610 MB, peak allowed 6 MB, left at the worst 604 MB (reserve 600 MB)
 10:20:46 views Fplain (p2,t1) ended: free 607 MB
+10:34:47 queue 2: Flit (TEST ONLY: candidate F's shape and sheet Fd, its far fist reading the near fist's baked torch light at the mirrored place; p2,t1 = 2 stills, counted 6 MB) to tell whether the far hand's form reads in gold under the light the near hand holds
+10:35:15 views Flit (p2,t1) started: free 607 MB, peak allowed 6 MB, left at the worst 601 MB (reserve 600 MB)
+10:37:29 views Flit (p2,t1) ended: free 604 MB
