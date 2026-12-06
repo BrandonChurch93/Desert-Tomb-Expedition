@@ -1,0 +1,1098 @@
+{
+  "url": "http://127.0.0.1:4173/?mode=live&tier=high&stats=0",
+  "mode": "full",
+  "totalFrames": 133,
+  "errors": [],
+  "stills": {
+    "still_01_dark_control_torch": {
+      "name": "01_dark_control_torch.png",
+      "tick": 377,
+      "areaId": "1",
+      "walker": {
+        "x": 24.26077279970041,
+        "y": -1.2,
+        "z": 54.90087319199098,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    "still_02_dark_control_both": {
+      "name": "02_dark_control_both.png",
+      "tick": 618,
+      "areaId": "1",
+      "walker": {
+        "x": 23.568725303946685,
+        "y": -1.2,
+        "z": 54.87680968375563,
+        "yaw": 1.5933114015544099,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    "still_03_lit_at_lamp": {
+      "name": "03_lit_at_lamp.png",
+      "tick": 1140,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -0.29164419059946495,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    "still_04_turned_away_lit": {
+      "name": "04_turned_away_lit.png",
+      "tick": 1717,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    "still_05_dropped": {
+      "name": "05_dropped.png",
+      "tick": 1897,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "ground",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    "still_06_repicked_lit": {
+      "name": "06_repicked_lit.png",
+      "tick": 2155,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    }
+  },
+  "telemetry": [
+    {
+      "tag": "spawn",
+      "tick": 15,
+      "walker": {
+        "x": 25.556,
+        "y": -1.2,
+        "z": 55.011,
+        "yaw": 1.383871891315091,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      }
+    },
+    {
+      "tag": "walk_23.1_55.0_s0",
+      "tick": 31,
+      "areaId": "1",
+      "walker": {
+        "x": 25.470008824734027,
+        "y": -1.2,
+        "z": 55.00050257289236,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "camp_crate",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "tag": "walk_23.1_55.0_s8",
+      "tick": 164,
+      "areaId": "1",
+      "walker": {
+        "x": 24.692642808640986,
+        "y": -1.2,
+        "z": 54.936455113741474,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "camp_crate",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "tag": "at_crate_0",
+      "tick": 246,
+      "areaId": "1",
+      "walker": {
+        "x": 24.26077279970041,
+        "y": -1.2,
+        "z": 54.90087319199098,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "camp_crate",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "tag": "at_crate_2",
+      "tick": 274,
+      "areaId": "1",
+      "walker": {
+        "x": 24.26077279970041,
+        "y": -1.2,
+        "z": 54.90087319199098,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "camp_crate",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "tag": "dark_control_1_0",
+      "tick": 303,
+      "areaId": "1",
+      "walker": {
+        "x": 24.26077279970041,
+        "y": -1.2,
+        "z": 54.90087319199098,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "tag": "dark_control_1_5",
+      "tick": 369,
+      "areaId": "1",
+      "walker": {
+        "x": 24.26077279970041,
+        "y": -1.2,
+        "z": 54.90087319199098,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "name": "01_dark_control_torch.png",
+      "tick": 377,
+      "areaId": "1",
+      "walker": {
+        "x": 24.26077279970041,
+        "y": -1.2,
+        "z": 54.90087319199098,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "tag": "walk_22.7_54.9_s0",
+      "tick": 393,
+      "areaId": "1",
+      "walker": {
+        "x": 24.174398797912293,
+        "y": -1.2,
+        "z": 54.893756807640884,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "tag": "dark_control_both_0",
+      "tick": 530,
+      "areaId": "1",
+      "walker": {
+        "x": 23.568725303946685,
+        "y": -1.2,
+        "z": 54.87680968375563,
+        "yaw": 1.5933114015544099,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "dark_control_both_5",
+      "tick": 606,
+      "areaId": "1",
+      "walker": {
+        "x": 23.568725303946685,
+        "y": -1.2,
+        "z": 54.87680968375563,
+        "yaw": 1.5933114015544099,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "name": "02_dark_control_both.png",
+      "tick": 618,
+      "areaId": "1",
+      "walker": {
+        "x": 23.568725303946685,
+        "y": -1.2,
+        "z": 54.87680968375563,
+        "yaw": 1.5933114015544099,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "walk_24.4_52.2_s0",
+      "tick": 634,
+      "areaId": "1",
+      "walker": {
+        "x": 23.568725303946685,
+        "y": -1.2,
+        "z": 54.87680968375563,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "walk_24.4_52.2_s8",
+      "tick": 766,
+      "areaId": "1",
+      "walker": {
+        "x": 23.568725303946685,
+        "y": -1.2,
+        "z": 54.87680968375563,
+        "yaw": 0.44139409523815337,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "walk_24.4_52.2_s16",
+      "tick": 899,
+      "areaId": "1",
+      "walker": {
+        "x": 23.63695152318928,
+        "y": -1.2,
+        "z": 54.28277813295806,
+        "yaw": -0.29164419059946495,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "lit_at_lamp_0",
+      "tick": 992,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -0.29164419059946495,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "lit_at_lamp_9",
+      "tick": 1128,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -0.29164419059946495,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "name": "03_lit_at_lamp.png",
+      "tick": 1140,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -0.29164419059946495,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "turn_s0",
+      "tick": 1156,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -0.39636394571912464,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "turn_s6",
+      "tick": 1248,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -1.0246824764370839,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "turn_s12",
+      "tick": 1333,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -1.6530010071550407,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "turn_s18",
+      "tick": 1427,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -2.281319537873,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "turn_s24",
+      "tick": 1517,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -2.909638068590962,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "turned_away_lit_0",
+      "tick": 1545,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "turned_away_lit_11",
+      "tick": 1705,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "name": "04_turned_away_lit.png",
+      "tick": 1717,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "drop_1_0",
+      "tick": 1737,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "tag": "drop_1_4",
+      "tick": 1797,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "tag": "dropped_both_0",
+      "tick": 1817,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "ground",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "tag": "dropped_both_5",
+      "tick": 1885,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "ground",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "name": "05_dropped.png",
+      "tick": 1897,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "ground",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "tag": "repick_1_0",
+      "tick": 1921,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "tag": "repick_1_4",
+      "tick": 1986,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "tag": "repicked_both_0",
+      "tick": 2010,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "repicked_both_9",
+      "tick": 2143,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "name": "06_repicked_lit.png",
+      "tick": 2155,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "encode",
+      "frameIdx": 133,
+      "simSeconds": 35.67,
+      "nativeFps": 6
+    }
+  ]
+}

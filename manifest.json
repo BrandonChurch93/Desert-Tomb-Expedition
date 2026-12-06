@@ -1,0 +1,65 @@
+{
+  "round": "R18",
+  "generatedAtUtc": "2026-12-06T15:08:13.476Z",
+  "codeBranch": "agent/hands-r18-desktop-grip-seat",
+  "codeCommit": "d1e13f5e17d30861c7ec4d199c3b8212ba46fd5f",
+  "proofBranch": "agent/hands-r18-desktop-grip-seat-proofs",
+  "preservedIndependentBranches": {
+    "originMain": "a1322716",
+    "r15Cuff": "agent/hands-r15-minimal-cuff-carry @ fc73f3966ba21086c77f8a1c333cb657f54144d1",
+    "r16Proofs": "agent/hands-r16-carried-torch-flame-proofs @ f8443b95e979d9b1cb861b208e6f52370fe8055e",
+    "r17Clock": "agent/hands-r17-carried-flame-time @ bfc0aaf13681e9c22c4171780c8a9b6076da72d7"
+  },
+  "comparisonScope": {
+    "originMainSeparability": "Clock alone is NOT separable on current origin/main (a1322716) because origin/main has no desktop carried-hand mount in live mode (even with torch in other_hand lit=true and prybar in main_hand, zero hands/cuffs/tools render from the player eye).",
+    "baselineBefore": "cuff + clock baseline (bfc0aaf1): desktop carried hands, cuffs, and live carried torch flame all work, but right-hand pry bar desktop mount at restPos=(0, 0, 0) leaves a visible desert-sand air gap between the curled right fingertips and the pry bar shaft, seated near the upper edge of the cord wrap.",
+    "isolatedFixAfter": "agent/hands-r18-desktop-grip-seat (d1e13f5e): single isolated change to desktop pry bar restPos in src/core/engine.ts mountDesktopTool from (0, 0, 0) to (-0.018, 0.025, 0), closing the right-hand finger-to-shaft sand gap and seating the right fist squarely onto the black cord-wrapped grip (cord center y=-0.015 in src/hands/models.ts, matching T-B.png). Torch mount, world lighting, gallery clock, input, and scripted camera are completely unchanged."
+  },
+  "sequence": [
+    "01_dark_control_torch: native walk to camp crate + KeyE pickup torch (unlit dark control, torch.lit=false)",
+    "02_dark_control_both: native step + KeyE pickup pry bar (both tools carried unlit dark control)",
+    "03_lit_at_lamp: native walk to camp oil lamp [24.36, 52.154] + KeyE light_torch (real lit state)",
+    "04_turned_away_lit: native ArrowRight turn ~165 deg away from lamp while carrying lit torch + pry bar",
+    "05_dropped: native KeyQ x2 drop both tools (clean unmount, hands/cuffs hidden)",
+    "06_repicked_lit: native KeyE x2 re-pickup both tools (clean remount with live carried flame and calibrated pry bar cord-wrap grip)"
+  ],
+  "renders": {
+    "before": {
+      "path": "before_bfc0aaf1/uncut_native_sequence.mp4",
+      "bytes": 2874824,
+      "totalFrames": 133,
+      "errorsCount": 0,
+      "encode": {
+        "tag": "encode",
+        "frameIdx": 133,
+        "simSeconds": 35.38,
+        "nativeFps": 6
+      }
+    },
+    "after": {
+      "path": "after_d1e13f5e/uncut_native_sequence.mp4",
+      "bytes": 2890604,
+      "totalFrames": 133,
+      "errorsCount": 0,
+      "encode": {
+        "tag": "encode",
+        "frameIdx": 133,
+        "simSeconds": 35.67,
+        "nativeFps": 6
+      }
+    }
+  },
+  "mainProbe": {
+    "path": "main_a1322716/main_01_carried_lit.png",
+    "bytes": 345616,
+    "inventory": {
+      "torch": {
+        "loc": "other_hand",
+        "lit": true
+      },
+      "prybar": {
+        "loc": "main_hand"
+      }
+    }
+  }
+}
