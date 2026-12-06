@@ -1,0 +1,24 @@
+--- a/src/scenes/colliders.ts	2026-12-06 07:10:05.254338811 +0000
++++ b/src/scenes/colliders.ts	2026-12-06 07:10:05.286338811 +0000
+@@ -259,8 +259,8 @@
+     // Transform walker XZ into collider local space
+     const dx = rx - c.centre[0];
+     const dz = rz - c.centre[2];
+-    const cos = Math.cos(-c.turnYRad);
+-    const sin = Math.sin(-c.turnYRad);
++    const cos = Math.cos(c.turnYRad);
++    const sin = Math.sin(c.turnYRad);
+     const lx = dx * cos - dz * sin;
+     const lz = dx * sin + dz * cos;
+ 
+@@ -292,8 +292,8 @@
+         }
+       }
+       // Rotate push vector back to world space
+-      const wCos = Math.cos(c.turnYRad);
+-      const wSin = Math.sin(c.turnYRad);
++      const wCos = Math.cos(-c.turnYRad);
++      const wSin = Math.sin(-c.turnYRad);
+       rx += pushX * wCos - pushZ * wSin;
+       rz += pushX * wSin + pushZ * wCos;
+     }
