@@ -465,6 +465,46 @@ function detectInitialTier(): string {
 }
 
 /**
+ * The order in which the gold things' own reflection pictures are taken, by each thing's lasting id (the id it is
+ * entered under: the kings in work and the far bays' kings as `kings/loader.ts` declares them, then bay 1's king).
+ * Each picture is taken where its king stands with the other kings in it, some already carrying their new picture
+ * and some not yet, so the order shows in the gold. It was the order in which the kings' files happened to arrive
+ * (the order of `registerGoldTarget` calls), which changes when the machine is busy: two engines then drew the same
+ * frame a step of 255 apart in up to 122 pixels of 128x72 (MEASURED, key room look round 22). This list is the
+ * order of arrival on a quiet machine, so the quiet frame stays as it was.
+ */
+export const GOLD_CAPTURE_ORDER: readonly string[] = [
+  'king7',
+  'king6',
+  'king2',
+  'king3',
+  'king4',
+  'king8',
+  'king5',
+  'king6_left5',
+  'king5_left6',
+  'king3_left7',
+  'king4_left8',
+  'king7_right5',
+  'king2_right6',
+  'king8_right7',
+  'king3_right8',
+  'king_left1',
+];
+
+/**
+ * The gold things in the order their pictures are taken: by `GOLD_CAPTURE_ORDER`; an id the list does not hold
+ * comes after the listed ones, by its id's own characters (code units, no locale). Never by arrival.
+ */
+export function goldCaptureOrder<T extends { readonly id: string }>(targets: Iterable<T>): T[] {
+  const rank = (id: string): number => {
+    const at = GOLD_CAPTURE_ORDER.indexOf(id);
+    return at < 0 ? GOLD_CAPTURE_ORDER.length : at;
+  };
+  return [...targets].sort((a, b) => rank(a.id) - rank(b.id) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/**
  * Shared room reflection capture (CubeCamera -> PMREM) for every loader in the Gallery of Kings.
  * - Fallback (rough / headset): one zone capture re-made when the set of lit fires changes.
  * - Planned (film tier): each gold thing near the view reflects a capture taken where it stands,
@@ -656,7 +696,8 @@ export function createGalleryEnvCapture(
           for (const mat of target.materials) applyEnv(mat, zoneEnvTarget.texture, mirror);
         }
 
-        for (const target of goldTargets.values()) {
+        // in a fixed order by lasting id, not in the order the kings' files arrived (GOLD_CAPTURE_ORDER)
+        for (const target of goldCaptureOrder(goldTargets.values())) {
           const dx = target.position[0] - camPos.x;
           const dy = target.position[1] - camPos.y;
           const dz = target.position[2] - camPos.z;
