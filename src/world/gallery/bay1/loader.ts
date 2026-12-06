@@ -191,7 +191,10 @@ export async function loadGalleryBay1(
           if (Array.isArray(sheetsDoc.lightColor) && sheetsDoc.lightColor.length === 3) {
             multiLampColor = sheetsDoc.lightColor;
           }
-          multiSheets = await Promise.all(
+          // Round 42 trial: each sheet of the set stands for one torch, so one picture that does not arrive
+          // costs that torch's light alone; the sheets that did arrive are kept. Before, one missing picture
+          // dropped all five and left every torch but left 2 without baked light on him.
+          const settled = await Promise.allSettled(
             sheetsDoc.sheets.map(async (s) => {
               const tex = await loadTexture(
                 texLoader,
@@ -207,6 +210,9 @@ export async function loadGalleryBay1(
               return { torchIndex: s.torchIndex, range: s.range, tex };
             }),
           );
+          const kept = settled.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
+          // Nothing but left 2's own sheet arrived: the one-sheet light below is that same sheet, as before.
+          multiSheets = kept.some((s) => s.torchIndex !== 0) ? kept : null;
         }
       }
     } catch {

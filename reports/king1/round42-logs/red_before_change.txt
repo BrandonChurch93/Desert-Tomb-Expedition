@@ -1,0 +1,86 @@
+
+ RUN  v3.2.4 <tree>
+
+ ❯ src/world/gallery/bay1/loaderIdentity.test.ts (16 tests | 2 failed) 197ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > refuses the maps of a sheets file at the bay's own address that was baked on a different model 77ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > asks for the model once when the sheets match it, and takes the five from the bytes its parser was handed 10ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > throws, as before, when the model does not arrive: one request, and nothing is handed on 4ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > keeps the first one-light fallback: no sheets file anywhere, one sheet, its range from the notes file 5ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > asks for nothing more when the notes file is missing: it throws before the model is asked for 1ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > takes the bay's five sheets when its sheets file names the model the bay loads 5ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > takes a sheets file that states no model digest, as before 5ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > takes the sheets file as before when the model's digest cannot be told 5ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > with no sheets file of its own, refuses the architecture folder's file for another commit and lights from one sheet 3ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > with no sheets file of its own, takes the architecture folder's sheets for the commit the loader names 12ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > lights from one sheet when the bay's sheets file is missing, unanswered or not JSON 7ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > with all five pictures there, right 2 burning alone lights from right 2's own sheet, and left 2 as on the one-sheet road 10ms
+   × Gallery Bay Left 1: King 1's light sheets and the model they were baked on > keeps the sheets that loaded when one picture is missing: right 2 keeps its light though right 3's picture is gone 17ms
+     → expected false to be true // Object.is equality
+   × Gallery Bay Left 1: King 1's light sheets and the model they were baked on > loses only the lamp whose own picture is missing: right 2 dark, the other four as they were 10ms
+     → expected [ { …(2) } ] to deeply equal [ { …(2) }, { …(2) }, { …(2) }, …(1) ]
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > lights from one sheet when none of the four further pictures arrives 4ms
+   ✓ Gallery Bay Left 1: King 1's light sheets and the model they were baked on > selects nothing from a set that is not this model's, and nothing without a sheets file: right 2 stays dark, left 2 as before 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > keeps the sheets that loaded when one picture is missing: right 2 keeps its light though right 3's picture is gone
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ src/world/gallery/bay1/loaderIdentity.test.ts:265:26
+    263|       site({ [`${B}/sheets.json`]: { body: JSON.stringify(packagePaper…
+    264|       const all = await taken();
+    265|       expect(all.summed).toBe(true);
+       |                          ^
+    266|       expect(all.maps).toEqual(bayFive.filter((u) => u !== map('right3…
+    267|       expect((await taken([RIGHT_2])).lights).toEqual(whole.right.ligh…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/world/gallery/bay1/loaderIdentity.test.ts > Gallery Bay Left 1: King 1's light sheets and the model they were baked on > loses only the lamp whose own picture is missing: right 2 dark, the other four as they were
+AssertionError: expected [ { …(2) } ] to deeply equal [ { …(2) }, { …(2) }, { …(2) }, …(1) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[2m      "light": 8.5,[22m
+[2m      "map": "/assets/gallery/bay1/fires_left2_king1.png",[22m
+[2m    },[22m
+[32m-   {[39m
+[32m-     "light": 0.4386247235403343,[39m
+[32m-     "map": "/assets/gallery/bay1/fires_left3_king1.png",[39m
+[32m-   },[39m
+[32m-   {[39m
+[32m-     "light": 0.031061544975568827,[39m
+[32m-     "map": "/assets/gallery/bay1/fires_left4_king1.png",[39m
+[32m-   },[39m
+[32m-   {[39m
+[32m-     "light": 0.08457701374608757,[39m
+[32m-     "map": "/assets/gallery/bay1/fires_right3_king1.png",[39m
+[32m-   },[39m
+[2m  ][22m
+
+ ❯ src/world/gallery/bay1/loaderIdentity.test.ts:278:36
+    276|     site({ [`${B}/sheets.json`]: { body: JSON.stringify(packagePaper()…
+    277|     expect((await taken([RIGHT_2])).lights).toEqual([]);
+    278|     expect((await taken()).lights).toEqual(whole.lights.filter((l) => …
+       |                                    ^
+    279|   });
+    280| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 passed (16)
+   Start at  21:06:17
+   Duration  860ms (transform 243ms, setup 0ms, collect 340ms, tests 197ms, environment 0ms, prepare 71ms)
+
+exit 1

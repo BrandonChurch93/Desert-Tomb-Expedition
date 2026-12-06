@@ -74,10 +74,10 @@ function site(extra: Record<string, File>): void {
 }
 
 /** Runs the real loader and reads back which light maps it handed to the renderer. */
-async function taken(): Promise<{ maps: string[]; summed: boolean; asked: string[]; range: number; triangleX: number }> {
+async function taken(lit: readonly number[] | null = null): Promise<{ maps: string[]; summed: boolean; asked: string[]; range: number; triangleX: number; lights: Array<{ map: string; light: number }> }> {
   asked = [];
   let flush: ((renderer: unknown) => void) | null = null;
-  let gold: { uniforms: { uGalleryLight: { value: THREE.Texture }; uGalleryRange: { value: number } } } | null = null;
+  let gold: { uniforms: { uGalleryLight: { value: THREE.Texture }; uGalleryRange: { value: number }; uGalleryIntensity: { value: number } } } | null = null;
   const envCapture = {
     registerFlush: (f: (renderer: unknown) => void) => { flush = f; },
     registerGoldTarget: (t: typeof gold) => { gold = t; },
@@ -85,15 +85,20 @@ async function taken(): Promise<{ maps: string[]; summed: boolean; asked: string
   const loaded = await loadGalleryBay1({ seed: 1, envCapture: envCapture as never });
   // Whatever the road, a run of the loader that ends well has asked for the model once and no more.
   expect(asked.filter((u) => u === MODEL_URL).length).toBe(1);
-  loaded.setLitTorches(new Array(16).fill(true), 0);
+  // Round 42: `lit` names the torches that burn (their places in the sixteen); none named, all sixteen burn.
+  loaded.setLitTorches(new Array(16).fill(false).map((_, i) => (lit ? lit.includes(i) : true)), 0);
   const layers: string[] = [];
+  // The maps that give light with these torches burning, each with its scale: range times flicker.
+  const lights: Array<{ map: string; light: number }> = [];
   const renderer = {
     xr: { enabled: false }, shadowMap: { autoUpdate: true }, autoClear: true,
     getRenderTarget: () => null, getClearColor: () => undefined, getClearAlpha: () => 1,
     setRenderTarget: () => undefined, setClearColor: () => undefined, clear: () => undefined,
     render: (scene: THREE.Scene) => {
       for (const q of scene.children as THREE.Mesh[]) {
-        layers.push(((q.material as THREE.ShaderMaterial).uniforms.tLayer!.value as THREE.Texture).userData.url as string);
+        const m = q.material as THREE.ShaderMaterial;
+        layers.push((m.uniforms.tLayer!.value as THREE.Texture).userData.url as string);
+        if (m.visible) lights.push({ map: layers[layers.length - 1]!, light: (m.uniforms.uScale!.value as number) * gold!.uniforms.uGalleryRange.value * gold!.uniforms.uGalleryIntensity.value });
       }
     },
   };
@@ -101,8 +106,9 @@ async function taken(): Promise<{ maps: string[]; summed: boolean; asked: string
   const one = gold!.uniforms.uGalleryLight.value.userData?.url as string | undefined;
   const range = gold!.uniforms.uGalleryRange.value;
   const triangleX = loaded.meshes[0]!.geometry.getAttribute('position').getX(1);
+  if (one && gold!.uniforms.uGalleryIntensity.value > 0) lights.push({ map: one, light: range * gold!.uniforms.uGalleryIntensity.value });
   loaded.dispose();
-  return { maps: one ? [one] : layers, summed: !one, asked: asked.slice(), range, triangleX };
+  return { maps: one ? [one] : layers, summed: !one, asked: asked.slice(), range, triangleX, lights };
 }
 /** How often the model was asked for, by any road. */
 const modelAsked = (list: string[] = asked): number => list.filter((u) => u === MODEL_URL).length;
@@ -220,12 +226,81 @@ describe('Gallery Bay Left 1: King 1\'s light sheets and the model they were bak
     expect((await taken()).maps).toEqual(architectureFive);
   });
 
-  it('lights from one sheet when the bay\'s sheets file is missing, unanswered, not JSON, or one of its pictures is missing', async () => {
+  it('lights from one sheet when the bay\'s sheets file is missing, unanswered or not JSON', async () => {
     for (const broken of [{ status: 404 }, 'no answer', { body: '<!doctype html><html></html>' }] as File[]) {
       site({ [`${B}/sheets.json`]: broken });
       expect((await taken()).maps).toEqual(bayOne);
     }
-    site({ [`${B}/sheets.json`]: { body: JSON.stringify(bayPaper(MODEL)) }, [`${B}/fires_left3_king1.png`]: { status: 404 } });
-    expect((await taken()).maps).toEqual(bayOne);
+  });
+
+  // ---- round 42 (trial branch): selection of the sheets that exist ------------------------------------------
+  // The package's own ranges; left 2's is set to the notes file's, so the two roads can be told apart by map alone.
+  const RANGES = [NOTES.range, 0.4156, 0.0326, 0.2093, 0.0813];
+  const packagePaper = (): object => ({ ...bayPaper(MODEL), sheets: sheetList.map((s, i) => ({ ...s, range: RANGES[i]! })) });
+  const LEFT_2 = 0;
+  const RIGHT_2 = 8;
+  const RIGHT_3 = 9;
+  const map = (n: string): string => `${B}/fires_${n}_king1.png`;
+
+  it('with all five pictures there, right 2 burning alone lights from right 2\'s own sheet, and left 2 as on the one-sheet road', async () => {
+    site({ [`${B}/sheets.json`]: { body: JSON.stringify(packagePaper()) } });
+    const right = await taken([RIGHT_2]);
+    expect(right.lights.map((l) => l.map)).toEqual([map('right2')]);
+    expect(right.lights[0]!.light).toBeGreaterThan(0);
+    const left = await taken([LEFT_2]);
+    expect(left.lights.map((l) => l.map)).toEqual([map('left2')]);
+    site({});
+    const oneSheet = await taken([LEFT_2]);
+    expect(oneSheet.summed).toBe(false);
+    expect(left.lights[0]!.light).toBeCloseTo(oneSheet.lights[0]!.light, 12);
+    expect((await taken([RIGHT_2])).lights).toEqual([]);
+  });
+
+  it('keeps the sheets that loaded when one picture is missing: right 2 keeps its light though right 3\'s picture is gone', async () => {
+    site({ [`${B}/sheets.json`]: { body: JSON.stringify(packagePaper()) } });
+    const whole = { left: await taken([LEFT_2]), right: await taken([RIGHT_2]) };
+    for (const broken of [{ status: 404 }, 'no answer'] as File[]) {
+      site({ [`${B}/sheets.json`]: { body: JSON.stringify(packagePaper()) }, [map('right3')]: broken });
+      const all = await taken();
+      expect(all.summed).toBe(true);
+      expect(all.maps).toEqual(bayFive.filter((u) => u !== map('right3')));
+      expect((await taken([RIGHT_2])).lights).toEqual(whole.right.lights);
+      expect((await taken([LEFT_2])).lights).toEqual(whole.left.lights);
+      expect((await taken([RIGHT_3])).lights).toEqual([]);
+    }
+  });
+
+  it('loses only the lamp whose own picture is missing: right 2 dark, the other four as they were', async () => {
+    site({ [`${B}/sheets.json`]: { body: JSON.stringify(packagePaper()) } });
+    const whole = await taken();
+    site({ [`${B}/sheets.json`]: { body: JSON.stringify(packagePaper()) }, [map('right2')]: { status: 404 } });
+    expect((await taken([RIGHT_2])).lights).toEqual([]);
+    expect((await taken()).lights).toEqual(whole.lights.filter((l) => l.map !== map('right2')));
+  });
+
+  it('lights from one sheet when none of the four further pictures arrives', async () => {
+    site({ [`${B}/sheets.json`]: { body: JSON.stringify(packagePaper()) }, ...Object.fromEntries(FIRES.slice(1).map((n) => [map(n), { status: 404 }])) });
+    const r = await taken();
+    expect(r.summed).toBe(false);
+    expect(r.maps).toEqual(bayOne);
+    expect((await taken([RIGHT_2])).lights).toEqual([]);
+  });
+
+  it('selects nothing from a set that is not this model\'s, and nothing without a sheets file: right 2 stays dark, left 2 as before', async () => {
+    site({});
+    const oneSheet = await taken([LEFT_2]);
+    for (const extra of [
+      { [`${B}/sheets.json`]: { body: JSON.stringify({ ...packagePaper(), modelSha256: sha(OTHER_MODEL) }) } },
+      { [`${B}/sheets.json`]: { body: JSON.stringify({ ...packagePaper(), modelSha256: sha(OTHER_MODEL) }) }, [map('right3')]: { status: 404 } },
+      { [`${A}/sheets.json`]: { body: JSON.stringify(architecturePaper(OTHER_MODEL, '9dd1e3a')) } },
+      {},
+    ] as Array<Record<string, File>>) {
+      site(extra);
+      const right = await taken([RIGHT_2]);
+      expect(right.summed).toBe(false);
+      expect(right.lights).toEqual([]);
+      expect(furtherAsked(right, B) + furtherAsked(right, A)).toBe(0);
+      expect((await taken([LEFT_2])).lights).toEqual(oneSheet.lights);
+    }
   });
 });
