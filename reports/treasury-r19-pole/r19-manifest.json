@@ -1,0 +1,166 @@
+{
+  "reports/treasury-r19-pole/media/controls_film/r19_ctrl_film_chest_empty.png": {
+    "bytes": 969462,
+    "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3"
+  },
+  "reports/treasury-r19-pole/media/controls_film/r19_ctrl_film_chest_reveal.png": {
+    "bytes": 980010,
+    "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227"
+  },
+  "reports/treasury-r19-pole/media/controls_film/r19_ctrl_film_floor_contact.png": {
+    "bytes": 740291,
+    "sha256": "643f76b431bf6551fde449d17e43c674f70f0a8c4aed591581e98667c13b212c"
+  },
+  "reports/treasury-r19-pole/media/controls_film/r19_ctrl_film_s05.png": {
+    "bytes": 858444,
+    "sha256": "b8c24cc8af7dad3418e64bc259b815d427b3ecf780ac21005af3432095691401"
+  },
+  "reports/treasury-r19-pole/media/controls_rough/r19_ctrl_rough_chest_empty.png": {
+    "bytes": 822639,
+    "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063"
+  },
+  "reports/treasury-r19-pole/media/controls_rough/r19_ctrl_rough_chest_reveal.png": {
+    "bytes": 829979,
+    "sha256": "358e18f3068c192157b553f5c9a1c297bd729df3d00be8b9cfe0717c2ee2a098"
+  },
+  "reports/treasury-r19-pole/media/controls_rough/r19_ctrl_rough_floor_contact.png": {
+    "bytes": 575471,
+    "sha256": "e7e1d3052e59e3e8bccf517ab45f5a5dfb76a4f17e7a64ae326b0d432e93adb5"
+  },
+  "reports/treasury-r19-pole/media/controls_rough/r19_ctrl_rough_hall_control.png": {
+    "bytes": 640332,
+    "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca"
+  },
+  "reports/treasury-r19-pole/media/controls_rough/r19_ctrl_rough_s05.png": {
+    "bytes": 762274,
+    "sha256": "6059c406482d8628f8dc20332645a14a978914fe17fbb37111a48d555c3c52e3"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_film/r19_pole_film_approach_close_glance.png": {
+    "bytes": 832113,
+    "sha256": "e460f9d39a3fb11de00c68fbbb7fb7f65ea16ed92ec43c77bcad3f965427b576"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_film/r19_pole_film_approach_lane_glance.png": {
+    "bytes": 1099618,
+    "sha256": "2c92db77be24c5cc11167e6ad2376a2aedf00df8eee9db12e7421b74c708bfb2"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_film/r19_pole_film_chest_control.png": {
+    "bytes": 884288,
+    "sha256": "6ee916dab4fb47b13788843399a6bcfe67979dd58f75b444e6deebd9809aac8c"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_film/r19_pole_film_entry_natural.png": {
+    "bytes": 1031164,
+    "sha256": "6b65e54bf750664fafab1f7b7e06d71ae4fd8060a9167b4b41b08437922d5c6c"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_film/r19_pole_film_neighbor_jar_control.png": {
+    "bytes": 747242,
+    "sha256": "e6d2d4c9257f74c84cdb5c78c3cdb2371b7baca3498a694cd03302a0a8488a0f"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_film/r19_pole_film_outside_door.png": {
+    "bytes": 1063566,
+    "sha256": "eae70c49aebadb42a7666d93846af5c776e2517ab486b7e587acc9bb3f846cbc"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_film/r19_pole_film_return_glance_down.png": {
+    "bytes": 994962,
+    "sha256": "10a46df3395822cba25b70c319ea174017cc42a378ddef566d46629703a6b8a4"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_film/r19_pole_film_return_mid_glance.png": {
+    "bytes": 1080385,
+    "sha256": "91cf6c37b06fd35efd9594622049522018ae6d8c717a99c59277b72f7a6630b2"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_rough/r19_pole_rough_approach_close_glance.png": {
+    "bytes": 723632,
+    "sha256": "d105d4f9575b28a482e8b0a7232ae6173f3413385bc78f99b9bb06078117c765"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_rough/r19_pole_rough_approach_lane_glance.png": {
+    "bytes": 913207,
+    "sha256": "6e76197b2e29a2acdfce91d55e623d3d634921c05c117fc824f70ea1e0472ccc"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_rough/r19_pole_rough_chest_control.png": {
+    "bytes": 716815,
+    "sha256": "d2e81fffef713962a5cf36676bdde0e068e0b719b3aca383a3f142b107c5c6f5"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_rough/r19_pole_rough_entry_natural.png": {
+    "bytes": 931396,
+    "sha256": "1db55b3e6f7c2d169d5c6269611df9b3a3c79c12d3a476cb4eba62c23f732ace"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_rough/r19_pole_rough_neighbor_jar_control.png": {
+    "bytes": 592806,
+    "sha256": "6c47b87d6879e2f2c719c59c027e6a6451c4d5af4afbb365c61d93db0b7f6c57"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_rough/r19_pole_rough_outside_door.png": {
+    "bytes": 770979,
+    "sha256": "1cc2ce9ca5f44e392303d35461e6512af7c2109b188012b1ad9788a1a00cdfbf"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_rough/r19_pole_rough_return_glance_down.png": {
+    "bytes": 836498,
+    "sha256": "615ae64101bca95e99b6c3df846fffcb9d41546fc5f97c862ae59834c6f358c6"
+  },
+  "reports/treasury-r19-pole/media/pole_shading_rough/r19_pole_rough_return_mid_glance.png": {
+    "bytes": 861948,
+    "sha256": "ff34a3e7a2bb1e42e6605561a0400e8ac85f1aa5b55d245fd0bdfbed81a1f057"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_film/r19_base_film_approach_close_glance.png": {
+    "bytes": 833936,
+    "sha256": "b7173d8df93d7d341c67ec25781c47fc7a8205b161f53c41d459b058b99da536"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_film/r19_base_film_approach_lane_glance.png": {
+    "bytes": 1102863,
+    "sha256": "dd4d3b51151793782e5675128fa7bb698b0ee312f8984c0ec976334e12fa7365"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_film/r19_base_film_chest_control.png": {
+    "bytes": 884422,
+    "sha256": "cc8d5ff542628a8087497e43f85532573eadb10f8a645ac571b2bec550c34334"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_film/r19_base_film_entry_natural.png": {
+    "bytes": 1031925,
+    "sha256": "f14fbe62d2079de3c387eada66eebaeb6c9577150de47e757c4d0313c6373c1c"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_film/r19_base_film_neighbor_jar_control.png": {
+    "bytes": 734446,
+    "sha256": "c1aec51d9e77527b4523686a586311b3f01dedd253a2973823827d0b791b7a2a"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_film/r19_base_film_outside_door.png": {
+    "bytes": 1041130,
+    "sha256": "2aaab06e6a4e00eed9ff4c9cd19c0879d7880b5b224823ab3858b2846c507330"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_film/r19_base_film_return_glance_down.png": {
+    "bytes": 1000571,
+    "sha256": "a6944b753fd42b5ec093ef790fecb1f6b308dbd2ae3f8a0a4de4d370101320fe"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_film/r19_base_film_return_mid_glance.png": {
+    "bytes": 1083733,
+    "sha256": "c06e6fad067cb2227fab9fb023a3c29f0443d6e65e904e0610ac69b35381662e"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_rough/r19_base_rough_approach_close_glance.png": {
+    "bytes": 720057,
+    "sha256": "55f12be87060eb64a9de0dfcb6d9d77f8b1ffc8b6f046d3a601c3207e27ef206"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_rough/r19_base_rough_approach_lane_glance.png": {
+    "bytes": 914850,
+    "sha256": "f74bbdb1bec8f9269bef20c1b52e0b6e2816a5486847a79f937b949d7c8fc241"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_rough/r19_base_rough_chest_control.png": {
+    "bytes": 717552,
+    "sha256": "903dc65f9dec35b94d9ee22a7db1efa543de42236db5b6c942aa258513c2a880"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_rough/r19_base_rough_entry_natural.png": {
+    "bytes": 931974,
+    "sha256": "f56fae63b1343d8e738c3ef981cbdce69df76736672d04af29e1693bded61317"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_rough/r19_base_rough_neighbor_jar_control.png": {
+    "bytes": 598672,
+    "sha256": "3dcddbaeb4f8fa339ec22336da24bc156d7b7e04020cb512b0fe33b15c2d343e"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_rough/r19_base_rough_outside_door.png": {
+    "bytes": 1022291,
+    "sha256": "0be237b5ff0a073fa78772593bb43ce006a6d3601f9a5d90dcb35cc003e6173f"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_rough/r19_base_rough_return_glance_down.png": {
+    "bytes": 836496,
+    "sha256": "cad0f4071b4e5d68c8599606b1869e5e44d9b284d744500500f513b1a40df4bd"
+  },
+  "reports/treasury-r19-pole/media/r18_baseline_rough/r19_base_rough_return_mid_glance.png": {
+    "bytes": 861547,
+    "sha256": "7aeea6b887a595a05243f9d3498f2e281f0a8f16700676145b593117b7e8dc79"
+  }
+}
