@@ -18,23 +18,23 @@
     0.4345
   ],
   "boundsSizeNote": "x across, y deep (face to back), z tall, as built upright; lying in the world these are x, height, length",
-  "totalBytes": 8459893,
+  "totalBytes": 9058797,
   "files": {
     "mask.glb": {
       "bytes": 646420,
       "sha256": "036a26291e9b5fe4146d9e7561cca23fad46ccfc6e5d09c1fa5f0e6f3c03e577"
     },
     "mask_albedo.png": {
-      "bytes": 2778296,
-      "sha256": "66af3238d4f188cef4a5cac3f3c69c15cfdf7dd4f336419719be89e92c525911"
+      "bytes": 3019848,
+      "sha256": "731ff3d1afac472002f35410ad4abd0424f383e3a606d64ce2871eba7d888d8b"
     },
     "mask_normal.png": {
-      "bytes": 2744275,
-      "sha256": "7330b42ff6e3867d1e4f7507d34978c0257ba054433f8b6ccde73d2a04dc0611"
+      "bytes": 2788722,
+      "sha256": "e7050b21279f8cc54011f41f51ccb1c5421b7e9a4c5369914e43306efc5a18c3"
     },
     "mask_orm.png": {
-      "bytes": 2290902,
-      "sha256": "6b58b122bbdc38782098755ef9a699927d56861aed3043302b6077ca83b2fc5e"
+      "bytes": 2603807,
+      "sha256": "c9fde794a271c018a8d8a5ab48ac1d771f4c3aee6cc4898dd9b3e6937ed6a9f5"
     }
   }
 }
