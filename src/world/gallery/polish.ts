@@ -988,10 +988,11 @@ export function applyGalleryUpperShade(
       outgoingLight *= mix( 1.0, 0.75, smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * guEntr * smoothstep( -0.6, 0.9, vGalleryUp.y ) );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      // round 33A: the soffits' shares 3.4 / 4.15 -> 1.21 / 0.96: the floor repainted the beams brighter (on its
-      // 41413412 the soffits read L* 46.7, 50.2 with the old shares against LOOK's 24.8, 24.1; on its 5bbd016a, with
-      // new carved beams, 20.2, 19.1 at 0.84 / 0.64)
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '( 1.9 + 0.1 * guEntr + 0.8 ) * ( vGalleryUp.x < 0.0 ? 1.21 : 0.96 )' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      // round 33A: the soffits' shares follow the floor's beam paint, which changed three times in the round: 3.4 /
+      // 4.15 read L* 46.7, 50.2 on its 41413412 (LOOK 24.8, 24.1); 0.84 / 0.64 read 24.5, 24.6 on 5ef18d47 and 20.2,
+      // 19.1 on 5bbd016a; 1.21 / 0.96 read 13.0, 11.9 on f66a0ba8, whose beam albedo's red is a quarter of before
+      // (linear mean 0.048 -> 0.011): now 3.2 / 2.9
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '( 1.9 + 0.1 * guEntr + 0.8 ) * ( vGalleryUp.x < 0.0 ? 3.2 : 2.9 )' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
       // round 28A (the lead: LOOK has cool navy in the shadows and on the walls): a side wall out of its own fires'
       // light keeps what the hall throws back, a cool grey-blue; abreast of a fire it keeps the fire's colour
       ${soffit ? '' : `{
@@ -1179,12 +1180,12 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       {
         // (on the floor's 5ef18d47 the flaring tops, from 1.4 m up, are repainted brighter and read L* 30 to 45 against
         // LOOK's 18 to 23, on the second pillars mostly without this light: they are held to half (the first in frame,
-        // which stand in the carried light too and read 36, 32, to 0.28) and take an eighth of it; the fires' light
+        // which stand in the carried light too and read 36, 32, to 0.17) and take an eighth of it; the fires' light
         // counts on the upper bands under them, more on the first pillars in frame, whose bands read 13 to 15 against
         // LOOK's 20)
         float gpsFlare = smoothstep( 1.3, 1.5, vGalleryUp.y );
-        outgoingLight *= mix( 1.0, mix( 0.5, 0.28, smoothstep( -80.0, -77.5, vGalleryUp.z ) ), gpsFlare );
-        float gpsTopK = smoothstep( 0.5, 1.1, vGalleryUp.y ) * mix( mix( 1.0, 2.2, smoothstep( -80.0, -77.5, vGalleryUp.z ) ), 0.12, gpsFlare );
+        outgoingLight *= mix( 1.0, mix( 0.5, 0.17, smoothstep( -80.0, -77.5, vGalleryUp.z ) ), gpsFlare );
+        float gpsTopK = smoothstep( 0.5, 1.1, vGalleryUp.y ) * mix( mix( 1.0, 3.2, smoothstep( -80.0, -77.5, vGalleryUp.z ) ), 0.12, gpsFlare );
         vec3 gpsNw3 = inverseTransformDirection( normal, viewMatrix );
         float gpsCapLit = 0.0;
         for ( int i = 0; i < 16; i ++ ) {
