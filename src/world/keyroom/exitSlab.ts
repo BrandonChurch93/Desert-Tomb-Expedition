@@ -1,0 +1,148 @@
+import * as THREE from 'three';
+
+// Exit panel art only, from agent/keyroom-integ-r20 at 9428d6f1. No room-wide look changes.
+const FAR_DOOR = {
+  baseLinear: [0.2, 0.15, 0.1] as readonly [number, number, number],
+  grooveShade: 0.6,
+  jointShade: 0.55,
+  lipLift: 0.14,
+  wear: 0.6,
+  streakShade: 0.16,
+  footShade: 0.22,
+  size: [256, 512] as readonly [number, number],
+} as const;
+
+function hash3(ix: number, iy: number, iz: number, seed: number): number {
+  let h = Math.imul(ix | 0, 374761393) ^ Math.imul(iy | 0, 668265263) ^ Math.imul(iz | 0, 2147483647) ^ Math.imul(seed | 0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967295;
+}
+
+/** Smooth value noise in [-1, 1]; the same point always gives the same value (shared edges stay closed). */
+function keyroomNoise3(x: number, y: number, z: number, seed: number): number {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const iz = Math.floor(z);
+  const fx = x - ix;
+  const fy = y - iy;
+  const fz = z - iz;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const uz = fz * fz * (3 - 2 * fz);
+  let v = 0;
+  for (let dz = 0; dz <= 1; dz++) {
+    for (let dy = 0; dy <= 1; dy++) {
+      for (let dx = 0; dx <= 1; dx++) {
+        const w = (dx ? ux : 1 - ux) * (dy ? uy : 1 - uy) * (dz ? uz : 1 - uz);
+        v += w * hash3(ix + dx, iy + dy, iz + dz, seed);
+      }
+    }
+  }
+  return v * 2 - 1;
+}
+
+/**
+ * Look round 20: the far door's face as a picture of shade (linear, 1 = the stone as it is): a cut panel border, an
+ * inner frame, a ringed disc above the middle, two bands and three short strokes below, all shallow and worn, under
+ * rain streaks and a dark foot. Laid over the slab's own 0..1 face (1.0 x 2.0 m). Made in code, the same every time.
+ */
+function createFarDoorReliefTexture(): THREE.DataTexture {
+  const f = FAR_DOOR;
+  const [w, h] = f.size;
+  const cut = new Float32Array(w * h);
+  const line = (d: number, half: number): number => Math.exp(-(d * d) / (half * half));
+  const box = (x: number, y: number, hx: number, hy: number): number => {
+    const dx = Math.abs(x) - hx;
+    const dy = Math.abs(y) - hy;
+    return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0);
+  };
+  const seg = (x: number, y: number, ax: number, ay: number, bx: number, by: number): number => {
+    const px = x - ax;
+    const py = y - ay;
+    const ex = bx - ax;
+    const ey = by - ay;
+    const t = Math.min(1, Math.max(0, (px * ex + py * ey) / (ex * ex + ey * ey)));
+    return Math.hypot(px - ex * t, py - ey * t);
+  };
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      const x = (i + 0.5) / w - 0.5; // metres across, -0.5..0.5
+      const y = ((j + 0.5) / h) * 2 - 1; // metres up, -1..1
+      let c = line(box(x, y, 0.4, 0.9), 0.011);
+      c = Math.max(c, 0.6 * line(box(x, y, 0.33, 0.83), 0.007));
+      const r = Math.hypot(x, y - 0.3);
+      c = Math.max(c, 0.9 * line(r - 0.2, 0.009), 0.6 * line(r - 0.135, 0.007), 0.75 * line(r - 0.05, 0.008));
+      c = Math.max(c, 0.7 * line(seg(x, y, -0.33, -0.1, 0.33, -0.1), 0.008), 0.55 * line(seg(x, y, -0.33, 0.62, 0.33, 0.62), 0.007));
+      for (const sx of [-0.15, 0, 0.15]) c = Math.max(c, 0.6 * line(seg(x, y, sx, -0.62, sx, -0.3), 0.009));
+      // worn away in places: the relief is old
+      const worn = 0.5 + 0.5 * keyroomNoise3(x * 5.5 + 3.1, y * 5.5 - 1.7, 0.37, 20011);
+      cut[j * w + i] = c * (1 - f.wear * Math.min(1, Math.max(0, (worn - 0.35) / 0.4)));
+    }
+  }
+  const data = new Uint8Array(w * h * 4);
+  const at = (i: number, j: number): number => cut[Math.min(h - 1, Math.max(0, j)) * w + Math.min(w - 1, Math.max(0, i))];
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      const x = (i + 0.5) / w - 0.5;
+      const y = ((j + 0.5) / h) * 2 - 1;
+      const c = cut[j * w + i];
+      // the cut's wall toward the light (from the right and above) is a little lighter, the far wall darker
+      const slope = (at(i + 1, j) - at(i - 1, j)) * 0.8 + (at(i, j + 1) - at(i, j - 1)) * 0.6;
+      const streak = Math.max(0, keyroomNoise3(x * 11 + 0.7, y * 0.9 + 4.2, 1.9, 20023)) * (0.4 + 0.6 * Math.max(0, keyroomNoise3(x * 3.1, y * 2.3, 7.7, 20029) + 0.5));
+      const blotch = 0.5 + 0.5 * keyroomNoise3(x * 2.6 - 4.4, y * 2.6 + 1.2, 3.3, 20047);
+      const foot = Math.min(1, Math.max(0, (-0.35 - y) / 0.65));
+      const rimD = Math.min(0.5 - Math.abs(x), 1 - Math.abs(y));
+      const edge = Math.exp(-rimD / 0.045);
+      const joint = Math.exp(-(rimD * rimD) / (0.012 * 0.012)); // the dark joint between the slab and the doorway
+      let v = (1 - f.grooveShade * c) * (1 + f.lipLift * Math.max(-1, Math.min(1, slope * 2.2)));
+      v *= (1 - f.streakShade * Math.min(1, streak * 1.6)) * (0.86 + 0.14 * blotch) * (1 - f.footShade * foot * foot) * (1 - 0.18 * edge) * (1 - f.jointShade * joint);
+      const b = Math.round(255 * Math.min(1, Math.max(0, v * 0.92)));
+      const o = (j * w + i) * 4;
+      data[o] = b;
+      data[o + 1] = b;
+      data[o + 2] = b;
+      data[o + 3] = 255;
+    }
+  }
+  const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.UnsignedByteType);
+  t.name = 'keyroom_far_door_relief';
+  t.colorSpace = THREE.NoColorSpace;
+  t.wrapS = THREE.ClampToEdgeWrapping;
+  t.wrapT = THREE.ClampToEdgeWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  return t;
+}
+
+/** The panel facing the player is carved; the four edges and gallery side are not. */
+export function createExitSlab(width: number, height: number, depth: number) {
+  const geo = new THREE.BoxGeometry(width, height, depth);
+  // BoxGeometry emits +X, -X, +Y, -Y, +Z, -Z, with six indices per face.
+  // Move the room-facing (+Z) group to the end so all plain sides draw together.
+  const idx = Array.from(geo.index!.array);
+  geo.setIndex([...idx.slice(0, 24), ...idx.slice(30), ...idx.slice(24, 30)]);
+  geo.clearGroups();
+  geo.addGroup(0, 30, 0);
+  geo.addGroup(30, 6, 1);
+  const map = createFarDoorReliefTexture();
+  const stone = new THREE.MeshStandardMaterial({
+    name: 'keyroom_worn_slab_edges', color: new THREE.Color().setRGB(...FAR_DOOR.baseLinear),
+    roughness: 0.93, metalness: 0,
+  });
+  const face = stone.clone();
+  face.name = 'keyroom_carved_exit_face';
+  face.map = map;
+  const mesh = new THREE.Mesh(geo, [stone, face]);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return { mesh, dispose() {
+    geo.dispose();
+    stone.dispose();
+    face.dispose();
+    map.dispose();
+  } };
+}

@@ -198,7 +198,23 @@ export function applyGalleryFireLight(
   const cap = { value: options.maxLight ?? GALLERY_NO_LIGHT_CAP };
   const uniforms = options.uniforms;
 
-  const cacheKey = `gallery_fire_light_v2_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}_${inpaintRect ? 'inp' : 'std'}`;
+  const inpaintEmitted = inpaintRect
+    ? {
+        u0: inpaintRect[0].toFixed(4),
+        v0: inpaintRect[1].toFixed(4),
+        u1: inpaintRect[2].toFixed(4),
+        v1: inpaintRect[3].toFixed(4),
+        du: (inpaintRect[2] - inpaintRect[0]).toFixed(4),
+        dv: (inpaintRect[3] - inpaintRect[1]).toFixed(4),
+      }
+    : null;
+  const inpaintKey =
+    instanced && inpaintEmitted
+      ? decodeRgbmPow4
+        ? 'inp_var'
+        : `inp_${inpaintEmitted.u0}_${inpaintEmitted.v0}_${inpaintEmitted.u1}_${inpaintEmitted.v1}_${inpaintEmitted.du}_${inpaintEmitted.dv}`
+      : 'std';
+  const cacheKey = `gallery_fire_light_v2_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}_${inpaintKey}`;
   material.customProgramCacheKey = () => cacheKey;
 
   material.onBeforeCompile = (shader) => {
@@ -283,15 +299,15 @@ export function applyGalleryFireLight(
       );
 
     const inpaintBlock =
-      instanced && inpaintRect && !decodeRgbmPow4
+      instanced && inpaintEmitted && !decodeRgbmPow4
         ? `
-        if ( vGalleryRawUv1.x >= ${inpaintRect[0].toFixed(4)} && vGalleryRawUv1.x <= ${inpaintRect[2].toFixed(4)} && vGalleryRawUv1.y >= ${inpaintRect[1].toFixed(4)} && vGalleryRawUv1.y <= ${inpaintRect[3].toFixed(4)} ) {
-          float iu = clamp( ( vGalleryRawUv1.x - ${inpaintRect[0].toFixed(4)} ) / ${(inpaintRect[2] - inpaintRect[0]).toFixed(4)}, 0.0, 1.0 );
-          float iv = clamp( ( vGalleryRawUv1.y - ${inpaintRect[1].toFixed(4)} ) / ${(inpaintRect[3] - inpaintRect[1]).toFixed(4)}, 0.0, 1.0 );
-          vec2 uvL = vec2( vGalleryLmRect.x + ${inpaintRect[0].toFixed(4)} * vGalleryLmRect.z, vGalleryLmUv.y );
-          vec2 uvR = vec2( vGalleryLmRect.x + ${inpaintRect[2].toFixed(4)} * vGalleryLmRect.z, vGalleryLmUv.y );
-          vec2 uvT = vec2( vGalleryLmUv.x, 1.0 - ( vGalleryLmRect.y + ( 1.0 - ${inpaintRect[1].toFixed(4)} ) * vGalleryLmRect.w ) );
-          vec2 uvB = vec2( vGalleryLmUv.x, 1.0 - ( vGalleryLmRect.y + ( 1.0 - ${inpaintRect[3].toFixed(4)} ) * vGalleryLmRect.w ) );
+        if ( vGalleryRawUv1.x >= ${inpaintEmitted.u0} && vGalleryRawUv1.x <= ${inpaintEmitted.u1} && vGalleryRawUv1.y >= ${inpaintEmitted.v0} && vGalleryRawUv1.y <= ${inpaintEmitted.v1} ) {
+          float iu = clamp( ( vGalleryRawUv1.x - ${inpaintEmitted.u0} ) / ${inpaintEmitted.du}, 0.0, 1.0 );
+          float iv = clamp( ( vGalleryRawUv1.y - ${inpaintEmitted.v0} ) / ${inpaintEmitted.dv}, 0.0, 1.0 );
+          vec2 uvL = vec2( vGalleryLmRect.x + ${inpaintEmitted.u0} * vGalleryLmRect.z, vGalleryLmUv.y );
+          vec2 uvR = vec2( vGalleryLmRect.x + ${inpaintEmitted.u1} * vGalleryLmRect.z, vGalleryLmUv.y );
+          vec2 uvT = vec2( vGalleryLmUv.x, 1.0 - ( vGalleryLmRect.y + ( 1.0 - ${inpaintEmitted.v0} ) * vGalleryLmRect.w ) );
+          vec2 uvB = vec2( vGalleryLmUv.x, 1.0 - ( vGalleryLmRect.y + ( 1.0 - ${inpaintEmitted.v1} ) * vGalleryLmRect.w ) );
           vec3 sH = mix( texture2D( uGalleryLight, uvL ).rgb, texture2D( uGalleryLight, uvR ).rgb, iu );
           vec3 sV = mix( texture2D( uGalleryLight, uvT ).rgb, texture2D( uGalleryLight, uvB ).rgb, iv );
           galleryLight = 0.5 * ( sH + sV ) * uGalleryTint * uGalleryIntensity;
@@ -405,6 +421,40 @@ function estimatePmremBytes(target: THREE.WebGLRenderTarget | null): number {
   return target.width * target.height * 8;
 }
 
+/**
+ * Capture and probe pages draw frames that must not depend on the frames drawn before them (still(), frame(n)).
+ * Live play and the headset keep one room capture for each set of lit fires.
+ */
+export function mirrorExactFramesFor(search: string): boolean {
+  try {
+    const mode = new URLSearchParams(search).get('mode');
+    return mode === 'capture' || mode === 'probe';
+  } catch {
+    return false;
+  }
+}
+
+function detectExactFrames(): boolean {
+  if (typeof window === 'undefined') return false;
+  return mirrorExactFramesFor(window.location.search);
+}
+
+/**
+ * What a new tick asks to be captured again (the set of lit fires unchanged).
+ * - Live and headset: the room mirror stays; on the film tier the near gold is retaken while a fire burns.
+ * - Capture and probe: the room mirror is retaken as well, so frame n looks the same whichever frame was drawn before
+ *   it. The mirror sees the whole room (flames, sand, falling stone), all of which move with the tick.
+ */
+export function mirrorRetakeOnTick(state: {
+  readonly exactFrames: boolean;
+  readonly tier: string;
+  readonly perGoldAllowed: boolean;
+  readonly anyLit: boolean;
+}): { readonly zone: boolean; readonly perGold: boolean } {
+  const perGold = state.tier === 'film' && state.perGoldAllowed && state.anyLit;
+  return { zone: state.exactFrames, perGold };
+}
+
 function detectInitialTier(): string {
   if (typeof window === 'undefined') return 'rough';
   try {
@@ -458,6 +508,7 @@ export function createGalleryEnvCapture(
   let perGoldDirty = mirror > 0;
   let capturing = false;
   let tier = detectInitialTier();
+  const exactFrames = detectExactFrames();
   let perGoldAllowed = look.filmPerGoldCapture;
   let lastLitKey = '';
   let lastTick = -1;
@@ -524,8 +575,10 @@ export function createGalleryEnvCapture(
       lastLitKey = litKey;
       zoneDirty = mirror > 0;
       perGoldDirty = mirror > 0;
-    } else if (tier === 'film' && perGoldAllowed && tick !== lastTick && litKey.includes('1')) {
-      perGoldDirty = mirror > 0;
+    } else if (tick !== lastTick) {
+      const retake = mirrorRetakeOnTick({ exactFrames, tier, perGoldAllowed, anyLit: litKey.includes('1') });
+      if (retake.zone) zoneDirty = mirror > 0;
+      if (retake.perGold) perGoldDirty = mirror > 0;
     }
     lastTick = tick;
   };

@@ -925,13 +925,28 @@ export function buildBridgeGeometry(
   };
 
   const deckPlanks: BreakablePlankRig[] = [];
+  const pavingW = BRIDGE_DECK_SPEC.pavingWidth; // 1.12 m central worn paving (x in [-0.56, +0.56])
+  const shoulderW = BRIDGE_DECK_SPEC.shoulderWidth; // 0.24 m integral stone shoulder each side
+  const shoulderCentreX = pavingW * 0.5 + shoulderW * 0.5; // 0.68 m
   for (const plank of BRIDGE_PLANKS) {
     const parts: GeometryPart[] = [];
-    // Thick, rough-hewn level stone slab with 0.08 m gap over the black pit (within layout bounds, never reads as steps)
+    // Central 1.12 m worn stone paving slab flush at exact y = +0.20 (world y = -3.500 m)
     const slabLen = plank.length - 0.08;
-    addBox(parts, [0, -0.02, 0], [plank.width, plank.thickness - 0.04, slabLen]);
-    // Slightly narrower chamfered top tread flush at exact y = +0.20 (world y = -3.500 m) to soften the front edge
-    addBox(parts, [0, plank.thickness * 0.5 - 0.02, 0], [plank.width - 0.04, 0.04, slabLen - 0.05]);
+    addBox(parts, [0, 0, 0], [pavingW, plank.thickness, slabLen]);
+    // Keep the side stones level with the supported tread. Cut different strips
+    // from the existing stone map rather than recessing them below the feet.
+    for (const side of [-1, 1]) {
+      const shoulder = new THREE.BoxGeometry(shoulderW, plank.thickness, slabLen);
+      const uv = shoulder.getAttribute('uv');
+      const normal = shoulder.getAttribute('normal');
+      for (let i = 0; i < uv.count; i++) {
+        if (normal.getY(i) < 0.99) continue;
+        const across = uv.getX(i);
+        const along = uv.getY(i);
+        uv.setXY(i, 0.1 + along * 0.8, (side < 0 ? 0.12 : 0.62) + across * shoulderW / pavingW);
+      }
+      parts.push({ geometry: shoulder, matrix: makeTransform(side * shoulderCentreX, 0, 0) });
+    }
     // Recessed underside stone keel rib for architectural weight
     addBox(parts, [0, -plank.thickness * 0.5 - 0.06, 0], [plank.width * 0.72, 0.12, plank.length - 0.18]);
 

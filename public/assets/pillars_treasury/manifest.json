@@ -123,7 +123,6 @@
     "treasury_walls_limestone",
     "treasury_wall_carved",
     "treasury_ceiling_rock",
-    "treasury_toppled_statue",
     "treasury_sand_drifts"
    ],
    "maps": "albedo, normal (from the carved height) and roughness/metal are painted by code into the atlas; occlusion (ORM red) is a Cycles AO bake on the asset's own mesh",

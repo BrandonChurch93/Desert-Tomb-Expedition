@@ -179,22 +179,52 @@ export async function loadHeroTool(
   ]);
   disposables.push(albedo, normal, orm);
 
-  const material = new THREE.MeshStandardMaterial({
-    name: `hero_tool_${spec.id}_pbr`,
-    map: albedo,
-    normalMap: normal,
-    normalScale: new THREE.Vector2(1.0, 1.0),
-    aoMap: orm,
-    aoMapIntensity: 0.85,
-    roughnessMap: orm,
-    roughness: 1.0,
-    metalnessMap: orm,
-    metalness: 1.0,
-    emissive: new THREE.Color(0x000000),
-    emissiveIntensity: 0.0,
-  });
-  // carried beside the flame: brass and gold roll off under the top of the grade instead of clipping to flat yellow
-  applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE);
+  const material =
+    spec.id === 'torch' || spec.id === 'prybar'
+      ? new THREE.MeshPhysicalMaterial({
+          name: `hero_tool_${spec.id}_pbr`,
+          // Neutral #ffffff tint so calibrated >=0.03 linear baked albedos are never secretly crushed;
+          // forge scale & char are baked as rough non-metals while brass & worn steel edges carry metallic reflections.
+          color: new THREE.Color('#ffffff'),
+          map: albedo,
+          normalMap: normal,
+          normalScale: spec.id === 'torch' ? new THREE.Vector2(0.85, 0.85) : new THREE.Vector2(1.15, 1.15),
+          aoMap: orm,
+          aoMapIntensity: spec.id === 'torch' ? 0.90 : 0.95,
+          roughnessMap: orm,
+          roughness: 1.0,
+          metalnessMap: orm,
+          metalness: 1.0,
+          specularIntensity: spec.id === 'prybar' ? 0.32 : 0.42,
+          envMapIntensity: spec.id === 'prybar' ? 0.34 : 0.82,
+          emissive: new THREE.Color(0x000000),
+          emissiveIntensity: 0.0,
+        })
+      : new THREE.MeshStandardMaterial({
+          name: `hero_tool_${spec.id}_pbr`,
+          color: new THREE.Color('#ffffff'),
+          map: albedo,
+          normalMap: normal,
+          normalScale: new THREE.Vector2(1.0, 1.0),
+          aoMap: orm,
+          aoMapIntensity: 0.85,
+          roughnessMap: orm,
+          roughness: 1.0,
+          metalnessMap: orm,
+          metalness: 1.0,
+          emissive: new THREE.Color(0x000000),
+          emissiveIntensity: 0.0,
+        });
+  // carried beside the flame: brass and steel roll off under the top of the grade instead of clipping to flat yellow;
+  // torch uses a 0.42 knee ceiling so upward-facing brass collar & iron ring rims stay dull aged metal instead of white-hot;
+  // prybar uses cool forged-iron chroma roll-off (0.45) so worn steel bevels stay silvery-iron rather than yellow under #ff9838.
+  applyNearLightKnee(
+    material,
+    spec.id === 'torch' ? 0.50 : spec.id === 'prybar' ? 0.40 : NEAR_LIGHT_KNEE_CEILING,
+    TOOLS_BESIDE_FLAME_SHARE,
+    spec.id === 'torch' ? 'torch' : 'tool',
+    spec.id === 'prybar' ? 0.44 : spec.id === 'torch' ? 0.78 : 1.0,
+  );
   disposables.push(material);
 
   const root = gltf.scene;
@@ -215,10 +245,10 @@ export async function loadHeroTool(
       obj.material = material;
       obj.castShadow = true;
       obj.receiveShadow = true;
-      const toolPartMap: Record<string, string> = {
+      const toolPartMap: Record<HeroToolId, string> & Record<string, string> = {
         torch: 'hands.in-the-hand-torch',
         prybar: 'hands.in-the-hand-pry-bar',
-        sundisc: 'hands.in-the-hand-bronze-sun-disc',
+        disc: 'hands.in-the-hand-bronze-sun-disc',
         key: 'hands.in-the-hand-key',
         mask: 'hands.in-the-hand-gold-burial-mask',
         brush: 'hands.in-the-hand-brush',
