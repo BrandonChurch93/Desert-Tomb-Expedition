@@ -1,33 +1,37 @@
 Decision needed: None
 The build keeps running.
 
-Status 145 (Dec 5, 2026, 8:28 PM MT): Phase 3, the look sample. Phases 0–2 are complete; Phase 4 is also underway.
+Status 146 (Dec 5, 2026, 8:51 PM MT): Graphics quality work continues in Phase 3, the look sample. Phases 0–2 are complete; Phase 4 is underway alongside it.
 
 What landed:
-- MEASURED: Revised hands, torch, pry bar and the disc’s resting pose are in the shared build. Their appearance is not approved.
-- MEASURED: All 27 hand, tool and crate checks and all 43 walk checks passed. The full suite and shared-build film still remain unverified.
-- Gallery trial: the painted column bands and recessed beams now read. The floor edges look molded, the statue bases dark and the flames flat.
-- The burial chamber’s surface pass is underway. The original 15-minute wake-up fired during this turn without starting a second build.
+- MEASURED: Both overhead beams in the shared gallery now use the carved stone model. The kings, columns, camera and lighting are unchanged.
+- MEASURED: The shared hall architecture uses 86,972 triangles. The full trial uses 325,577, above the 200,000 limit for the rough interactive view.
+- MEASURED: 25 selected gallery checks and all 43 walk checks passed. A same-camera before-and-after of the installed beams is still pending.
+- King 1’s cheeks look rounder, but his neck still looks narrow. The scorpion’s hooked sting reads clearly; its feet appear to float.
 
-Attached: 433 Bridge Fit Round 27; 434 Round 43B Joined Gallery Look; 435 Hands Test Round 30; 436 Torch Sheet Round 30; 437 Disc on the Camp Crate Round 30; 438 Left Hand Close Round 30; 439 Bridge Blade Round 28 Clay; 440 Scorpion Round 20 Clay 2; 441 Key Room Round 17 Lined Clay; 442 King 1 Round 23 Clay Head; 443 King 7 Pass U Clay Head; 444 Camp Round 17 Cliff Clay; 445 Round 33A Gallery Lighting Clay; 446 Round 43B Gallery Floor Clay; and the separate Look Pick. The gallery and prop images are trial captures, not a new hosted build.
+Attached: 448 Round 44B Gallery Clay; 457 Round 43B Gallery Before Lighting Join; 434 Round 43B Joined Gallery Look; and the separate Look Pick. These show the trials and the approved reference, not the beam-only shared build.
+Also attached: 447 Burial Round 1 Baseline Clay; 449 Scorpion Fit Round 20 with its reference, plus the fitted film, side and test views (451–453); 450 King 1 Round 23 Second Clay Comparison, plus front, three-quarter and profile views (454–456).
 
 Phases remaining:
-- Phase 3 — Look sample, in progress: gallery, hands and scorpion. You receive two stills and two clips for the first visual review.
-- Phase 4 — Remaining places and props, running alongside Phase 3. You receive each scene beside its reference.
-- Phase 5 — Sound stays stopped unless you lift the hold. You receive samplers and a credit count before further approval.
-- Phase 6 — Assemble the whole walk and record its preview. You receive the full preview and a private live address for review.
-- Phase 7 — Finish and deliver after your review and render-host choice. You receive both 4K cuts, the review page and the live experience.
+
+| Phase | Work | What you receive |
+| --- | --- | --- |
+| 3 · Look sample | Refine the gallery, hands and scorpion stand-ins. | Two stills and two clips for your first visual review. |
+| 4 · Rooms and props | Underway alongside Phase 3. | Each scene beside its reference. |
+| 5 · Sound | Stopped unless you reopen it. | Samplers and a credit count if work resumes. |
+| 6 · Full walk | Assemble the walk for review. | The full preview and a private working experience. |
+| 7 · Delivery | After your review and render-host choice. | Both 4K cuts (with and without the prompt), the review page and the live experience. |
 
 Open items:
-- Bridge: the narrow stone looks closer to the reference, but the walker can stand past its edge. The far door also snaps open.
-- King 1’s eyes look blank; King 7’s nearly close. The scorpion’s hooked tail reads, but its legs overlap. All three are stand-ins.
-- The camp cliffs resemble masonry. The key room needs a moving-door clearance check. Neither the gallery nor the hands are ready for visual approval.
-- Entrance, ramp, pillar hall, treasury, mask and escape finish still need dedicated passes. Completion time: UNKNOWN. Next status due by 8:58 PM MT.
+- The trial columns are missing the surface coordinates our firelight uses, so they stayed out. In the unpainted gallery, floor seams barely show.
+- Burial chamber: reshape the straight oil troughs and sharp-edged platform. The original test camera hits the lintel; compare progress at walker eye height.
+- The shared hands need a film check. The bridge must support the walker only on visible stone, and its far door must open smoothly.
+- Entrance, ramp, pillar hall, treasury, mask and escape finish still need dedicated work. Completion time: UNKNOWN. Next status due by 9:21 PM MT.
 
-Score: not yet judged; there is no lowest-scoring scene. No unit has a score marked clear, parked or accepted. The target is 9; the minimum is 7.
+Score: no scene has been judged, so there is no project score or lowest-scoring scene. No unit is marked clear, parked or Accepted by Brandon. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 21.80 used of 36; 14.20 left to your review point. About 2.9 additional hours of earlier work are ESTIMATED, not entered. The original plan reserved 18 hours for the finished film; graphics work continues under your later direction.
+Quality hours: MEASURED 22.18 used of 36; 13.82 left to your review point. About 2.9 earlier hours remain ESTIMATED and are not included. The 36-hour mark is a review, not a deadline.
 
-Renders / ElevenLabs credits: no new film preview or final render. MEASURED: 2,085 of 3,000 credits used; none spent this turn. Sound remains stopped.
+Renders / ElevenLabs credits: no new whole-film preview or final render. MEASURED: 2,085 of 3,000 credits used; none spent this turn. Sound remains stopped.
 
-Links: [Shared build record (17696696)](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/17696696) · [Working experience — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review page — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Gallery beam change](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/70abc357) · [Shared build record (46c0a7b7)](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/46c0a7b7) · [Working experience — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review page — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
