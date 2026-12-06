@@ -1,0 +1,428 @@
+{
+  "tag": "r11-trial2-band",
+  "resolution": "1280x720",
+  "tier": "rough",
+  "views": {
+    "inward-walk-near": {
+      "name": "inward-walk-near",
+      "file": "r11-trial2-band-inward-walk-near.png",
+      "tick": 8760,
+      "simTimeS": 146,
+      "walkerPos": [
+        -0.9432,
+        -3.5,
+        -34.7112
+      ],
+      "eyeY": -1.85,
+      "yaw": -0.1851,
+      "areaId": "4",
+      "escapeActive": false,
+      "doorOpenProgress": 0,
+      "drawCalls": 593,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "pillars"
+        ],
+        "visible": [
+          "front",
+          "ramp",
+          "pillars",
+          "treasury",
+          "bridge"
+        ]
+      },
+      "equipment": {
+        "toolsInventory": {
+          "torch": {
+            "id": "torch",
+            "location": "other_hand",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "main_hand",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "torchHolderId": null
+        },
+        "torchWorldPos": [
+          -1.193,
+          -2.35,
+          -35.011
+        ],
+        "torchDistToWalkerM": 0.634,
+        "torchHeldInHand": true,
+        "torchAtWallHolder": false,
+        "matchingWorldMeshes": 8
+      },
+      "bytes": 1009705,
+      "sha256": "de514fa8960d5b4679f595f82bd98fdfc94d48e6bec7689567f38f91abf43a0b"
+    },
+    "inward-walk-mid": {
+      "name": "inward-walk-mid",
+      "file": "r11-trial2-band-inward-walk-mid.png",
+      "tick": 12780,
+      "simTimeS": 213,
+      "walkerPos": [
+        1.1347,
+        -3.5,
+        -40.6249
+      ],
+      "eyeY": -1.85,
+      "yaw": 0.104,
+      "areaId": "4a",
+      "escapeActive": false,
+      "doorOpenProgress": 0,
+      "drawCalls": 75,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "pillars"
+        ],
+        "visible": [
+          "front",
+          "ramp",
+          "pillars",
+          "treasury",
+          "bridge"
+        ]
+      },
+      "equipment": {
+        "toolsInventory": {
+          "torch": {
+            "id": "torch",
+            "location": "other_hand",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "main_hand",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "torchHolderId": null
+        },
+        "torchWorldPos": [
+          0.885,
+          -2.35,
+          -40.925
+        ],
+        "torchDistToWalkerM": 0.634,
+        "torchHeldInHand": true,
+        "torchAtWallHolder": false,
+        "matchingWorldMeshes": 8
+      },
+      "bytes": 996423,
+      "sha256": "ce1a17ac43142fdece07e9d0cba7f6c37cfdc8f64d5b707da84e55a1b0cb9c62"
+    },
+    "escape-start": {
+      "name": "escape-start",
+      "file": "r11-trial2-band-escape-start.png",
+      "tick": 22380,
+      "simTimeS": 373,
+      "walkerPos": [
+        0,
+        -3.5,
+        -55.08
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "areaId": "9",
+      "escapeActive": true,
+      "doorOpenProgress": 1,
+      "drawCalls": 1114,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "bridge"
+        ],
+        "visible": [
+          "ramp",
+          "pillars",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "equipment": {
+        "toolsInventory": {
+          "torch": {
+            "id": "torch",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "torchHolderId": "holder_sarcophagus"
+        },
+        "torchWorldPos": [
+          -1.85,
+          -1.8,
+          -110.25
+        ],
+        "torchDistToWalkerM": 55.201,
+        "torchHeldInHand": false,
+        "torchAtWallHolder": true,
+        "matchingWorldMeshes": 8
+      },
+      "bytes": 930746,
+      "sha256": "93b2c7c7ee171c92567804bda42c9fa96f73f3800e4866281380495c2f4c136f"
+    },
+    "escape-hall-lookback": {
+      "name": "escape-hall-lookback",
+      "file": "r11-trial2-band-escape-hall-lookback.png",
+      "tick": 22490,
+      "simTimeS": 374.8333,
+      "walkerPos": [
+        0,
+        -3.5,
+        -50.3133
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "areaId": "9",
+      "escapeActive": true,
+      "doorOpenProgress": 1,
+      "drawCalls": 152,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "pillars"
+        ],
+        "visible": [
+          "front",
+          "ramp",
+          "pillars",
+          "treasury",
+          "bridge",
+          "keyroom",
+          "gallery",
+          "burial"
+        ]
+      },
+      "equipment": {
+        "toolsInventory": {
+          "torch": {
+            "id": "torch",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "rides_at",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "torchHolderId": "holder_sarcophagus"
+        },
+        "torchWorldPos": [
+          -1.85,
+          -1.8,
+          -110.25
+        ],
+        "torchDistToWalkerM": 59.965,
+        "torchHeldInHand": false,
+        "torchAtWallHolder": true,
+        "matchingWorldMeshes": 8
+      },
+      "bytes": 979698,
+      "sha256": "c762c5ddc5ead4140a4710314d8d6ab63dfe8a0d2126f39b64a32fbc41441feb"
+    },
+    "s04-film-matched": {
+      "name": "s04-film-matched",
+      "file": "r11-trial2-band-s04-film-matched.png",
+      "tick": 8760,
+      "simTimeS": 146,
+      "walkerPos": [
+        -0.9432,
+        -3.5,
+        -34.7112
+      ],
+      "eyeY": -1.85,
+      "yaw": -0.1851,
+      "areaId": "4",
+      "escapeActive": false,
+      "doorOpenProgress": 0,
+      "drawCalls": 550,
+      "roomVisibility": {
+        "zone": "rooms",
+        "standingIn": [
+          "ramp",
+          "pillars"
+        ],
+        "visible": [
+          "camp",
+          "front",
+          "ramp",
+          "pillars",
+          "treasury",
+          "bridge"
+        ]
+      },
+      "equipment": {
+        "toolsInventory": {
+          "torch": {
+            "id": "torch",
+            "location": "other_hand",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": true,
+            "lastHand": "other"
+          },
+          "prybar": {
+            "id": "prybar",
+            "location": "main_hand",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "disc": {
+            "id": "disc",
+            "location": "door_slab_embedded",
+            "everPickedUp": true,
+            "droppedElapsedS": 0,
+            "unreachableElapsedS": 0,
+            "distanceM": 0,
+            "farReminderShown": false,
+            "farReminderElapsedS": 0,
+            "lit": false,
+            "lastHand": "main"
+          },
+          "torchHolderId": null
+        },
+        "torchWorldPos": [
+          -1.193,
+          -2.35,
+          -35.011
+        ],
+        "torchDistToWalkerM": 0.634,
+        "torchHeldInHand": true,
+        "torchAtWallHolder": false,
+        "matchingWorldMeshes": 8
+      },
+      "bytes": 1061361,
+      "sha256": "d3132604d39d0497b35ef968f781279ae8731bda513f48c221ef17549a835ba7"
+    }
+  },
+  "consoleLines": [
+    "[log]                                                  \n▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ \n▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  \n  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    \n  ██     ██ ██ ██   ▀████▄   ██    ██  █████    \n  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  \n▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ \n▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                \n===============================================\nImmersive Web SDK v1.1.0\nThree.js r185\nEliCS v3.4.2",
+    "[log]                                                  \n▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ \n▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  \n  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    \n  ██     ██ ██ ██   ▀████▄   ██    ██  █████    \n  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  \n▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ \n▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                \n===============================================\nImmersive Web SDK v1.1.0\nThree.js r185\nEliCS v3.4.2"
+  ],
+  "errors": []
+}

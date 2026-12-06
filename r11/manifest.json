@@ -1,0 +1,267 @@
+{
+  "round": "R11",
+  "codeBranch": "agent/pillars-r11",
+  "codeCommit": "af510d877b34b272057f34dfc6212376ce72fd48",
+  "baseMain": "fc16811d",
+  "mergedMain": "02f650f4",
+  "s04Sha256": "0e3ec7aaeb19d2acf1dbba1534ccf247bc94915e5aab8a0cdaf4e982ea69d999",
+  "lookDocSha256": "5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d",
+  "fileCount": 51,
+  "files": [
+    {
+      "path": "r11/orig/hall_pillars_albedo.png",
+      "bytes": 2996091,
+      "sha256": "fc9064e3bd9c0533f9a7ae64ac727116bbf44365a674c3ee793262f7425eb45a"
+    },
+    {
+      "path": "r11/orig/hall_pillars_orm.png",
+      "bytes": 2093097,
+      "sha256": "4a3acec6e7f45799aba422e456f6fd95cf4fea1091e2a42891a2ba2ad5cc8b0c"
+    },
+    {
+      "path": "r11/renders/main-fc16811d/main-fc16811d-escape-hall-lookback.png",
+      "bytes": 1001381,
+      "sha256": "acac826b4c928941c5c8ab749f7ec8581adc1fec82725de83b7a23ff51f4c86f"
+    },
+    {
+      "path": "r11/renders/main-fc16811d/main-fc16811d-escape-start.png",
+      "bytes": 957088,
+      "sha256": "9f2d0a9121918c518e7ca492e164c978d4cc09b910f234e4bcf55ab5c5b2e640"
+    },
+    {
+      "path": "r11/renders/main-fc16811d/main-fc16811d-inward-walk-mid.png",
+      "bytes": 1010769,
+      "sha256": "20d4fff19f5b82fc3a1fc94ea42aa0ee0e0d584be8ac2f8c233402eeafe68179"
+    },
+    {
+      "path": "r11/renders/main-fc16811d/main-fc16811d-inward-walk-near.png",
+      "bytes": 1019998,
+      "sha256": "153c77e3b07a2f2229f60f1838abf49700d5e6c7a92e65f0b34b130afa33ac0b"
+    },
+    {
+      "path": "r11/renders/main-fc16811d/main-fc16811d-metrics.json",
+      "bytes": 12985,
+      "sha256": "90ceeb01d2b058bedc9a157933aeef539e7433089663b1a6c12485344d3c7562"
+    },
+    {
+      "path": "r11/renders/main-fc16811d/main-fc16811d-s04-film-matched.png",
+      "bytes": 1097715,
+      "sha256": "fe6a8a6e3649acfb1a8f48a6fa44fd5ff6079d1c933827d61d47fd05e8767e2c"
+    },
+    {
+      "path": "r11/renders/r11-combined/r11-combined-escape-hall-lookback.png",
+      "bytes": 992239,
+      "sha256": "1703da85ef5a79414832677f627580a6c9e5a241da42a70385c68cc8a7aca914"
+    },
+    {
+      "path": "r11/renders/r11-combined/r11-combined-escape-start.png",
+      "bytes": 940368,
+      "sha256": "6f399f14519fb7126dc053f77bd8533b5fea17c69b9678f04e7a086b2d5a71cc"
+    },
+    {
+      "path": "r11/renders/r11-combined/r11-combined-inward-walk-mid.png",
+      "bytes": 1007180,
+      "sha256": "dac29886689a9901f7303d296c7b1e111d8128732fd697d75c1bda5141769629"
+    },
+    {
+      "path": "r11/renders/r11-combined/r11-combined-inward-walk-near.png",
+      "bytes": 1028152,
+      "sha256": "5bbec72744a1898105d3ddfad8830b7601d61decb0dbac9445956112c9c3848a"
+    },
+    {
+      "path": "r11/renders/r11-combined/r11-combined-metrics.json",
+      "bytes": 12978,
+      "sha256": "80f59b8bef4604314d7dd6fdaeff3455135b797dda0da32d9c8288444d58d412"
+    },
+    {
+      "path": "r11/renders/r11-combined/r11-combined-s04-film-matched.png",
+      "bytes": 1079055,
+      "sha256": "15cb09727d92a65eac07daecf17171dd945a2218154d32ddf97a1614d19029ab"
+    },
+    {
+      "path": "r11/renders/r11-reject/r11-reject-escape-hall-lookback.png",
+      "bytes": 977532,
+      "sha256": "078345fc81588abedbb06903d1f7357c529f80606c123500a88c104804894f13"
+    },
+    {
+      "path": "r11/renders/r11-reject/r11-reject-escape-start.png",
+      "bytes": 931940,
+      "sha256": "a20f5e15eb6922cf6cd4f1139f01d2334b3fd16056d20aab8199a2b32a2bc183"
+    },
+    {
+      "path": "r11/renders/r11-reject/r11-reject-inward-walk-mid.png",
+      "bytes": 1002568,
+      "sha256": "44988d928ab140b8ecb563fea59cd030547af6c03d3e24f49ab5d1c83ae9e4f3"
+    },
+    {
+      "path": "r11/renders/r11-reject/r11-reject-inward-walk-near.png",
+      "bytes": 999035,
+      "sha256": "f487596afdc2deb9d43d0640f79fc7b23f1490551c13408e548ad062dbb74946"
+    },
+    {
+      "path": "r11/renders/r11-reject/r11-reject-metrics.json",
+      "bytes": 12965,
+      "sha256": "c2bf087a81daeffd7804173f994c4eac9805e29011d2e22465d30bbead0f9708"
+    },
+    {
+      "path": "r11/renders/r11-reject/r11-reject-s04-film-matched.png",
+      "bytes": 1066218,
+      "sha256": "dd04148b0034b5b1ac905f8350292e086da5e8a938ec21ae53ce4ff9f0ab384a"
+    },
+    {
+      "path": "r11/renders/r11-trial1-gold/r11-trial1-gold-escape-hall-lookback.png",
+      "bytes": 1015254,
+      "sha256": "c4e901f966da36d3d85e163301cf5fbaf1a5afa5aeab2127ee88e189d7216699"
+    },
+    {
+      "path": "r11/renders/r11-trial1-gold/r11-trial1-gold-escape-start.png",
+      "bytes": 968411,
+      "sha256": "1093cb541b4e93febfcba75f3ed087cb9a8077429c67c747361d68aaa6f5a9a0"
+    },
+    {
+      "path": "r11/renders/r11-trial1-gold/r11-trial1-gold-inward-walk-mid.png",
+      "bytes": 1022085,
+      "sha256": "f3ec8e423944452fd374a7baade8d6a34fed52591fe35a13e5ca9d3046d05e43"
+    },
+    {
+      "path": "r11/renders/r11-trial1-gold/r11-trial1-gold-inward-walk-near.png",
+      "bytes": 1039466,
+      "sha256": "4b530fe8a9ef5fe5bb8e772bc25db8cb419b6be3f98c9fe43e0bf6ed3fd9530d"
+    },
+    {
+      "path": "r11/renders/r11-trial1-gold/r11-trial1-gold-metrics.json",
+      "bytes": 12997,
+      "sha256": "78572365f8a68620342500946d80ddbcd11389b6b0f317309245d135c8d74caa"
+    },
+    {
+      "path": "r11/renders/r11-trial1-gold/r11-trial1-gold-s04-film-matched.png",
+      "bytes": 1117459,
+      "sha256": "754dd8a6c325e7f6e621c392982d505c82df3d96caacdb9b7d2bff4fccb4395d"
+    },
+    {
+      "path": "r11/renders/r11-trial2-band/r11-trial2-band-escape-hall-lookback.png",
+      "bytes": 979698,
+      "sha256": "c762c5ddc5ead4140a4710314d8d6ab63dfe8a0d2126f39b64a32fbc41441feb"
+    },
+    {
+      "path": "r11/renders/r11-trial2-band/r11-trial2-band-escape-start.png",
+      "bytes": 930746,
+      "sha256": "93b2c7c7ee171c92567804bda42c9fa96f73f3800e4866281380495c2f4c136f"
+    },
+    {
+      "path": "r11/renders/r11-trial2-band/r11-trial2-band-inward-walk-mid.png",
+      "bytes": 996423,
+      "sha256": "ce1a17ac43142fdece07e9d0cba7f6c37cfdc8f64d5b707da84e55a1b0cb9c62"
+    },
+    {
+      "path": "r11/renders/r11-trial2-band/r11-trial2-band-inward-walk-near.png",
+      "bytes": 1009705,
+      "sha256": "de514fa8960d5b4679f595f82bd98fdfc94d48e6bec7689567f38f91abf43a0b"
+    },
+    {
+      "path": "r11/renders/r11-trial2-band/r11-trial2-band-metrics.json",
+      "bytes": 12995,
+      "sha256": "d57f03c98425032a87a6811b9177f4cad61a5da5e243d17b80aede1b92762105"
+    },
+    {
+      "path": "r11/renders/r11-trial2-band/r11-trial2-band-s04-film-matched.png",
+      "bytes": 1061361,
+      "sha256": "d3132604d39d0497b35ef968f781279ae8731bda513f48c221ef17549a835ba7"
+    },
+    {
+      "path": "r11/renders/r8-columns-294a119a/r8-columns-294a119a-escape-hall-lookback.png",
+      "bytes": 1139045,
+      "sha256": "16e59d82ce06a3439c81dfb2d6cf023f9d84abb02041c6aa410fc62564ecab9c"
+    },
+    {
+      "path": "r11/renders/r8-columns-294a119a/r8-columns-294a119a-escape-start.png",
+      "bytes": 1082457,
+      "sha256": "64641d1a3963d60b17f1f0f9b541eeaa3511e38801cb2630cbd8abf6dad72815"
+    },
+    {
+      "path": "r11/renders/r8-columns-294a119a/r8-columns-294a119a-inward-walk-mid.png",
+      "bytes": 1091818,
+      "sha256": "57177b575fa2cc1d87bfb8f08144bec4092215cbc1c68608807f71fdec92bb89"
+    },
+    {
+      "path": "r11/renders/r8-columns-294a119a/r8-columns-294a119a-inward-walk-near.png",
+      "bytes": 1113035,
+      "sha256": "1979b61a0e2bc24de2dbeeb67ce2dcf0a8e9f472401ca47109f51bb93307e2c4"
+    },
+    {
+      "path": "r11/renders/r8-columns-294a119a/r8-columns-294a119a-metrics.json",
+      "bytes": 13022,
+      "sha256": "87ec5073a6200763e74e76e3b57709198060fa5e42a0bf0857249b6f1e1d62ca"
+    },
+    {
+      "path": "r11/renders/r8-columns-294a119a/r8-columns-294a119a-s04-film-matched.png",
+      "bytes": 1218883,
+      "sha256": "61730cd12d2ddf2d799fe1b224715746261676c30711c0c939f31a22d3e15860"
+    },
+    {
+      "path": "r11/round11-pillar-firelight.md",
+      "bytes": 6624,
+      "sha256": "dbe44a1c3ed618f806958766911a0b0654b2f498e146be047bb4f814dea845fd"
+    },
+    {
+      "path": "r11/scripts/capture_r11.mjs",
+      "bytes": 6178,
+      "sha256": "b3d4f1a0cce866e4f9db3a4017880d430d04178722d42f5d554b898e46e82ab8"
+    },
+    {
+      "path": "r11/scripts/make_r11_variants.py",
+      "bytes": 11892,
+      "sha256": "fac3bdeaa4453c4f55f40e595782bedc2384c4d691e81a07bf3884e70e5ab61d"
+    },
+    {
+      "path": "r11/variants/r11-combined/hall_pillars_albedo.png",
+      "bytes": 2485892,
+      "sha256": "c82c5e293a42160fd59e93424d826df8396271c79383e089589c86b6ea00c48d"
+    },
+    {
+      "path": "r11/variants/r11-combined/hall_pillars_orm.png",
+      "bytes": 1815018,
+      "sha256": "8007897b8e45bc087ab162114fc109bf544d0d8300abe8d0df06da2efe9b338e"
+    },
+    {
+      "path": "r11/variants/r11-reject/hall_pillars_albedo.png",
+      "bytes": 2146285,
+      "sha256": "c0718b0f3382e2d7094300a61318f67919abb2f8034d04e8663973be9a8f1a29"
+    },
+    {
+      "path": "r11/variants/r11-reject/hall_pillars_orm.png",
+      "bytes": 1439273,
+      "sha256": "40aeffc3a4712688116589a2f29c40c6fb1944ee8edb8e4bc1c67d45c01b13bc"
+    },
+    {
+      "path": "r11/variants/r11-trial1-gold/hall_pillars_albedo.png",
+      "bytes": 2368806,
+      "sha256": "07874dd2dcf3916f1908d1702973e47105048dec0a54a3405d317b7eafc8c84c"
+    },
+    {
+      "path": "r11/variants/r11-trial1-gold/hall_pillars_orm.png",
+      "bytes": 1771067,
+      "sha256": "e31665b553dba81fdccc3d74acc0fc0c9e7e1b0d14a5cb6fa26a3dcdb3eb3a9e"
+    },
+    {
+      "path": "r11/variants/r11-trial2-band/hall_pillars_albedo.png",
+      "bytes": 2298896,
+      "sha256": "9e3c16b895888eea8df79edc45d331f7b3b9d8fd2fd12742b04597a05eccb9cc"
+    },
+    {
+      "path": "r11/variants/r11-trial2-band/hall_pillars_orm.png",
+      "bytes": 1585127,
+      "sha256": "c924de6fa93956ea06cbeedd2f8837eeb248022c99a853397fe8162ece1c394f"
+    },
+    {
+      "path": "r11/variants/r8-columns-294a119a/hall_pillars_albedo.png",
+      "bytes": 3183162,
+      "sha256": "db0d53f1c2d516812b817052afb9f6ee90c0c4fee7f5f2bdfc7beb9412fb1e18"
+    },
+    {
+      "path": "r11/variants/r8-columns-294a119a/hall_pillars_orm.png",
+      "bytes": 1857316,
+      "sha256": "2edfdf393e3d15262819b5b3ee84ddd69d856caa8300f65058d1e3130045f195"
+    }
+  ]
+}
