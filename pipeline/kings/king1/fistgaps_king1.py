@@ -12,6 +12,8 @@ What it does (numpy only, no bpy, no ray bake, nothing global):
   3. for that place the nearest surface of ANOTHER piece of the same hand, or of the rod it holds, that stands above the texel's own surface (elevation over
      `elev` degrees) is looked for within `reach`: its distance is the gap's width there. A neighbour lying level beside the texel (a knuckle flush with the
      back) is not a gap and is left alone; an open face has no such neighbour;
+     with block_seams=0 a texel of one of the hand's three blocks (palm, back, wrist) counts only fingers and the thumb as such neighbours, so the seam
+     between two blocks, or between a block and the rod, is not taken for a finger gap;
   4. the occlusion channel of those texels is lowered from what it is toward `low` by how narrow the gap is (full at `g0`, none at `g1`), never raised;
      texels up to `spread` texels outside a chart take their neighbour's lowering, so the map's filter does not wash the chart's edge out.
 Colour, normal, roughness and metal maps, every texel outside the four squares, the glb, the loader, the finish and the room stay as they are.
@@ -28,7 +30,8 @@ from k1lib import load_glb, weld, components, raster
 from fistgold_king1 import fist_pieces, surface_points, ss
 Image.MAX_IMAGE_PIXELS = None
 R = 4096
-PRM = {'low': 40.0, 'g0': 0.002, 'g1': 0.014, 'elev': 20.0, 'reach': 0.022, 'spacing': 0.0025, 'spread': 1, 'k': 64}
+PRM = {'low': 40.0, 'g0': 0.002, 'g1': 0.014, 'elev': 20.0, 'reach': 0.022, 'spacing': 0.0025, 'spread': 1, 'k': 64, 'block_seams': 1}
+BLOCK = 260                          # points of each of a hand's three blocks (palm, back, wrist); a finger has 504, the thumb 392
 
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
@@ -40,6 +43,7 @@ def main():
         k, v = a.split('='); assert k in prm, k; prm[k] = json.loads(v)
     ja, pa = load_glb(plain); A = pa[0]; PA, IA = A['POSITION'], A['I']
     first, wid = weld(PA); nw = int(wid.max()) + 1; lab = components(wid[IA], nw)[wid]; labs, cnt = np.unique(lab, return_counts=True); cen = {l: PA[lab == l].mean(0) for l in labs}
+    size = dict(zip(labs.tolist(), cnt.tolist()))
     jb, pb = load_glb(charted); B = pb[0]; P, I, N, UV = B['POSITION'], B['I'], B['NORMAL'], B['TEXCOORD_0']
     dd, ii = cKDTree(PA).query(P); assert dd.max() < 1e-6, dd.max(); labB = lab[ii]                 # the charted shape's points are the plain shape's, some doubled
     orm_path = os.path.join(mapin, 'king_left1_orm.png'); im = Image.open(orm_path); mode = im.mode; orm = np.asarray(im).copy(); occ0 = orm[..., 0].astype(np.float64)
@@ -55,7 +59,10 @@ def main():
         for l in core:
             m = tl == l
             if not m.any(): continue
-            oth = (np.isin(labB, core) & (labB != l)) | (labB == rodl); Fo = I[oth[I].all(1)]
+            oth = (np.isin(labB, core) & (labB != l)) | (labB == rodl)
+            if not prm['block_seams'] and size[int(l)] == BLOCK:          # a block's texels: only a finger or the thumb standing over them makes a finger gap,
+                oth = np.isin(labB, [q for q in core if size[int(q)] != BLOCK])   # not the seam to another block or to the rod
+            Fo = I[oth[I].all(1)]
             S, SN = surface_points(P, N, Fo, prm['spacing'], rs); tree = cKDTree(S)
             d, i = tree.query(X[m], k=prm['k'], distance_upper_bound=prm['reach']); ok = np.isfinite(d); i = np.where(ok, i, 0)
             v = S[i] - X[m][:, None, :]; up = (v * XN[m][:, None, :]).sum(2) / np.maximum(d, 1e-9)

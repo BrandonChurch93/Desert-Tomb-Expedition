@@ -13,7 +13,41 @@
   "mean_occlusion_before_after": [
    204.6,
    163.1
-  ]
+  ],
+  "by_piece_seen_px_and_px_with_cavity_over_0.5": {
+   "260 points, piece 11247": [
+    3.4,
+    2.9
+   ],
+   "260 points, piece 14666": [
+    35.9,
+    15.8
+   ],
+   "392 points, piece 15526": [
+    26.4,
+    6.4
+   ],
+   "504 points, piece 15683": [
+    60.3,
+    13.2
+   ],
+   "260 points, piece 16084": [
+    83.2,
+    12.3
+   ],
+   "504 points, piece 16110": [
+    73.7,
+    7.8
+   ],
+   "504 points, piece 17009": [
+    66.0,
+    10.8
+   ],
+   "504 points, piece 17669": [
+    46.1,
+    7.5
+   ]
+  }
  },
  "chest side z+, pass": {
   "seen_fist_area_frame_px": 677.9,
@@ -29,7 +63,41 @@
   "mean_occlusion_before_after": [
    204.1,
    166.0
-  ]
+  ],
+  "by_piece_seen_px_and_px_with_cavity_over_0.5": {
+   "260 points, piece 11247": [
+    0.0,
+    0.0
+   ],
+   "260 points, piece 14666": [
+    28.2,
+    12.9
+   ],
+   "392 points, piece 15526": [
+    84.2,
+    20.6
+   ],
+   "504 points, piece 15683": [
+    93.7,
+    23.5
+   ],
+   "260 points, piece 16084": [
+    258.9,
+    24.6
+   ],
+   "504 points, piece 16110": [
+    107.3,
+    16.7
+   ],
+   "504 points, piece 17009": [
+    96.1,
+    15.6
+   ],
+   "504 points, piece 17669": [
+    9.6,
+    4.8
+   ]
+  }
  },
  "chest side z+, past": {
   "seen_fist_area_frame_px": 27.7,
@@ -45,7 +113,41 @@
   "mean_occlusion_before_after": [
    205.1,
    165.3
-  ]
+  ],
+  "by_piece_seen_px_and_px_with_cavity_over_0.5": {
+   "260 points, piece 11247": [
+    0.0,
+    0.0
+   ],
+   "260 points, piece 14666": [
+    0.0,
+    0.0
+   ],
+   "392 points, piece 15526": [
+    9.1,
+    2.2
+   ],
+   "504 points, piece 15683": [
+    14.0,
+    2.5
+   ],
+   "260 points, piece 16084": [
+    0.1,
+    0.1
+   ],
+   "504 points, piece 16110": [
+    4.5,
+    0.2
+   ],
+   "504 points, piece 17009": [
+    0.0,
+    0.0
+   ],
+   "504 points, piece 17669": [
+    0.0,
+    0.0
+   ]
+  }
  },
  "chest side z+, front": {
   "seen_fist_area_frame_px": 4392.5,
@@ -61,7 +163,41 @@
   "mean_occlusion_before_after": [
    204.1,
    171.8
-  ]
+  ],
+  "by_piece_seen_px_and_px_with_cavity_over_0.5": {
+   "260 points, piece 11247": [
+    0.0,
+    0.0
+   ],
+   "260 points, piece 14666": [
+    108.3,
+    54.6
+   ],
+   "392 points, piece 15526": [
+    722.1,
+    142.7
+   ],
+   "504 points, piece 15683": [
+    482.2,
+    127.9
+   ],
+   "260 points, piece 16084": [
+    2056.9,
+    147.1
+   ],
+   "504 points, piece 16110": [
+    501.2,
+    74.4
+   ],
+   "504 points, piece 17009": [
+    433.3,
+    74.1
+   ],
+   "504 points, piece 17669": [
+    88.4,
+    29.8
+   ]
+  }
  },
  "far side z-, walk": {
   "seen_fist_area_frame_px": 360.4,
@@ -77,7 +213,41 @@
   "mean_occlusion_before_after": [
    205.7,
    180.1
-  ]
+  ],
+  "by_piece_seen_px_and_px_with_cavity_over_0.5": {
+   "260 points, piece 24007": [
+    46.0,
+    3.0
+   ],
+   "392 points, piece 26008": [
+    54.2,
+    7.7
+   ],
+   "260 points, piece 26055": [
+    8.4,
+    5.6
+   ],
+   "504 points, piece 26285": [
+    10.0,
+    3.3
+   ],
+   "260 points, piece 26365": [
+    179.2,
+    10.8
+   ],
+   "504 points, piece 26640": [
+    8.8,
+    2.4
+   ],
+   "504 points, piece 27049": [
+    7.3,
+    2.5
+   ],
+   "504 points, piece 27509": [
+    46.5,
+    8.7
+   ]
+  }
  },
  "far side z-, pass": {
   "seen_fist_area_frame_px": 1085.0,
@@ -93,7 +263,41 @@
   "mean_occlusion_before_after": [
    205.5,
    176.0
-  ]
+  ],
+  "by_piece_seen_px_and_px_with_cavity_over_0.5": {
+   "260 points, piece 24007": [
+    262.3,
+    15.9
+   ],
+   "392 points, piece 26008": [
+    51.3,
+    8.6
+   ],
+   "260 points, piece 26055": [
+    47.2,
+    26.6
+   ],
+   "504 points, piece 26285": [
+    49.3,
+    7.9
+   ],
+   "260 points, piece 26365": [
+    364.5,
+    35.3
+   ],
+   "504 points, piece 26640": [
+    77.8,
+    16.4
+   ],
+   "504 points, piece 27049": [
+    73.9,
+    18.0
+   ],
+   "504 points, piece 27509": [
+    158.6,
+    20.4
+   ]
+  }
  },
  "far side z-, past": {
   "seen_fist_area_frame_px": 762.8,
@@ -109,7 +313,41 @@
   "mean_occlusion_before_after": [
    205.5,
    170.3
-  ]
+  ],
+  "by_piece_seen_px_and_px_with_cavity_over_0.5": {
+   "260 points, piece 24007": [
+    265.2,
+    22.6
+   ],
+   "392 points, piece 26008": [
+    21.9,
+    5.9
+   ],
+   "260 points, piece 26055": [
+    71.0,
+    26.2
+   ],
+   "504 points, piece 26285": [
+    73.4,
+    17.0
+   ],
+   "260 points, piece 26365": [
+    72.4,
+    15.1
+   ],
+   "504 points, piece 26640": [
+    94.0,
+    12.8
+   ],
+   "504 points, piece 27049": [
+    80.9,
+    12.3
+   ],
+   "504 points, piece 27509": [
+    84.0,
+    10.5
+   ]
+  }
  },
  "far side z-, front": {
   "seen_fist_area_frame_px": 6240.2,
@@ -125,6 +363,40 @@
   "mean_occlusion_before_after": [
    205.4,
    173.4
-  ]
+  ],
+  "by_piece_seen_px_and_px_with_cavity_over_0.5": {
+   "260 points, piece 24007": [
+    1070.0,
+    78.8
+   ],
+   "392 points, piece 26008": [
+    404.1,
+    100.2
+   ],
+   "260 points, piece 26055": [
+    252.6,
+    136.9
+   ],
+   "504 points, piece 26285": [
+    462.9,
+    113.1
+   ],
+   "260 points, piece 26365": [
+    2223.2,
+    207.8
+   ],
+   "504 points, piece 26640": [
+    566.8,
+    106.5
+   ],
+   "504 points, piece 27049": [
+    507.8,
+    91.0
+   ],
+   "504 points, piece 27509": [
+    752.8,
+    98.9
+   ]
+  }
  }
 }

@@ -44,9 +44,10 @@ for sgn, name in ((+1, 'chest side z+'), (-1, 'far side z-')):
             bu[b0:b1 + 1, a0:a1 + 1][take] = uu[take]
         seen = (tid >= 0) & ownF[np.maximum(tid, 0)]; u = bu[seen]; c = np.clip((u[:, 0] * R).astype(int), 0, R - 1); r = np.clip((u[:, 1] * R).astype(int), 0, R - 1)
         k0, k1 = cav(A0[r, c]), cav(A1[r, c]); n = seen.sum() / SS ** 2
-        cols = np.any(seen, 0); rows = np.any(seen, 1)
+        cols = np.any(seen, 0); rows = np.any(seen, 1); pl = labB[I[tid[seen], 0]]; size = dict(zip(labs.tolist(), cnt.tolist()))
+        bp = {'%d points, piece %d' % (size[int(l)], int(l)): [round(float((pl == l).sum() / SS ** 2), 1), round(float(((pl == l) & (k1 > 0.5)).sum() / SS ** 2), 1)] for l in core}
         res['%s, %s' % (name, view)] = {'seen_fist_area_frame_px': round(float(n), 1), 'box_frame_px_w_h': [round(float(cols.sum() / SS), 1), round(float(rows.sum() / SS), 1)],
                                        'mean_cavity_before': round(float(k0.mean()), 4), 'mean_cavity_after': round(float(k1.mean()), 4),
                                        'share_of_seen_area_with_cavity_over_0.25_after': round(float((k1 > 0.25).mean()), 4), 'share_over_0.5_after': round(float((k1 > 0.5).mean()), 4),
-                                       'that_area_frame_px_over_0.5': round(float((k1 > 0.5).sum() / SS ** 2), 1), 'mean_occlusion_before_after': [round(float(A0[r, c].mean()), 1), round(float(A1[r, c].mean()), 1)]}
+                                       'that_area_frame_px_over_0.5': round(float((k1 > 0.5).sum() / SS ** 2), 1), 'mean_occlusion_before_after': [round(float(A0[r, c].mean()), 1), round(float(A1[r, c].mean()), 1)], 'by_piece_seen_px_and_px_with_cavity_over_0.5': bp}
 print(json.dumps(res, indent=1))
