@@ -330,7 +330,7 @@ function buildSingleBladeGeometry(
       const ry = topY - 0.08 - Math.sin(a) * midDist;
       parts.push({
         geometry: new THREE.BoxGeometry(0.028, ribLen, 0.026),
-        matrix: makeTransform(rx, ry, face * (thick * 0.48), 0, 0, a - Math.PI * 0.5),
+        matrix: makeTransform(rx, ry, face * (thick * 0.48), 0, 0, Math.PI * 0.5 - a),
       });
     }
   }
