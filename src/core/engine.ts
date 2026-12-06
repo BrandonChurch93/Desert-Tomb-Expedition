@@ -1344,8 +1344,8 @@ export class Engine {
     this.scene.fog = null;
     this.sampler.exposure = 1.0;
 
-    this.applyPerformerFrame(0);
     this.syncBlockoutVisuals();
+    this.applyPerformerFrame(0);
 
     return {
       clipName,
@@ -1373,8 +1373,8 @@ export class Engine {
       this.stepBlockoutAutopilot(steps);
       this.performerTick = Math.min(this.performerClip.frames.length - 1, this.performerTick + steps);
     }
-    this.applyPerformerFrame(this.performerTick);
     this.syncBlockoutVisuals();
+    this.applyPerformerFrame(this.performerTick);
 
     const f = this.performerClip.frames[this.performerTick];
     const inv = this.walkSim.state.tools.inventory;
@@ -1426,28 +1426,40 @@ export class Engine {
     const torchHeld = inv.torch.location === 'main_hand' || inv.torch.location === 'other_hand';
     const prybarHeld = inv.prybar.location === 'main_hand' || inv.prybar.location === 'other_hand';
 
+    let unmountedAny = false;
     if (torchHeld && torchAsset.root.parent !== handsPair.left.toolMount) {
       handsPair.left.setGrip('torch');
       handsPair.left.toolMount.add(torchAsset.root);
-      torchAsset.root.position.set(0, -0.02, 0);
-      torchAsset.root.rotation.set(-0.2, 0.0, 0.08);
     } else if (!torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {
       handsPair.left.setGrip('relaxed');
       toolsGroup.add(torchAsset.root);
       torchAsset.root.rotation.set(0, 0, 0);
+      unmountedAny = true;
+    }
+    if (torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {
+      torchAsset.root.visible = true;
+      torchAsset.root.position.set(0, -0.02, 0);
+      torchAsset.root.rotation.set(-0.2, 0.0, 0.08);
     }
     const prybarRoot = toolMeshes.get('prybar');
     if (prybarRoot) {
       if (prybarHeld && prybarRoot.parent !== handsPair.right.toolMount) {
         handsPair.right.setGrip('prybar');
         handsPair.right.toolMount.add(prybarRoot);
-        prybarRoot.position.set(0, 0, 0);
-        prybarRoot.rotation.set(-0.24, -0.35, -0.1);
       } else if (!prybarHeld && prybarRoot.parent === handsPair.right.toolMount) {
         handsPair.right.setGrip('relaxed');
         toolsGroup.add(prybarRoot);
         prybarRoot.rotation.set(0, 0, 0);
+        unmountedAny = true;
       }
+      if (prybarHeld && prybarRoot.parent === handsPair.right.toolMount) {
+        prybarRoot.visible = true;
+        prybarRoot.position.set(0, 0, 0);
+        prybarRoot.rotation.set(-0.24, -0.35, -0.1);
+      }
+    }
+    if (unmountedAny) {
+      this.blockout.syncTools(this.walkSim.state.tools);
     }
 
     // Position hands directly in world space from the performer's evaluated hand trajectories

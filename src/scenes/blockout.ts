@@ -1210,9 +1210,13 @@ export class BlockoutScene {
 
   /** Sync visible built tool models from ToolSystemState. */
   syncTools(tools: ToolSystemState): void {
+    const leftMount = this.handsPair.left.toolMount;
+    const rightMount = this.handsPair.right.toolMount;
     for (const id of ALL_TOOL_IDS) {
       const obj = this.toolMeshes.get(id);
       if (!obj) continue;
+      // Leave tools currently mounted in a performer/XR/still hand at their hand-local transform and visibility.
+      if (obj.parent === leftMount || obj.parent === rightMount) continue;
       const state = tools.inventory[id];
       const pos = tools.positions[id];
       obj.position.set(pos[0], pos[1], pos[2]);
@@ -1222,11 +1226,14 @@ export class BlockoutScene {
       } else {
         obj.rotation.set(0, 0, 0, 'XYZ');
       }
+      const inWorldHolder =
+        id === 'torch' && state.location === 'rides_at' && tools.torchHolderId !== null;
       obj.visible =
         state.location === 'camp_crate' ||
         state.location === 'ground' ||
         state.location === 'door_seal_holder' ||
-        state.location === 'door_slab_embedded';
+        state.location === 'door_slab_embedded' ||
+        inWorldHolder;
     }
     this.lastTorchLit = tools.inventory.torch.lit;
     this.torchAsset.update(this.simTimeS, this.lastTorchLit);
