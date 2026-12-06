@@ -1,0 +1,67 @@
+SCORPION R40 REPORT — SLOPING SAND FOOT-PLACEMENT CHECK & FIX
+=============================================================
+Date: 2026-12-06
+Code branch: agent/scorpion-r40-sand-foot (change 68ea49b0d00be1a61232097d2183a00db28b0ac5; merged with origin/main @ 153583d37f52b5e1871f3daadd82a335d1c42aae)
+Preserved R39 branch: agent/scorpion-r39-motion (e8c60222fcd756826fe28316abf9e5708f5f3dca, untouched)
+Proof branch: agent/scorpion-look-proof-r40
+Render budget used: 2 of 2 (Render 1 = r39_orig baseline; Render 2 = r40_cand)
+No main push, no paid call, no sound production, no 4K, no deployment.
+
+1. EVALUATION SETUP (MATCHED ACROSS BOTH RENDERS)
+- Real 6-torch Gallery scene (`customCamera === null`, freely turned player eye).
+- Uncut 8.0 s sequence = 160 frames at native 20 fps (silent MP4).
+- Real encounter phases: emerge (f=0..39), hiss (f=40..99), strike (f=100..119), back_away (f=120..159).
+- Both flanks inspected via freely turned player eye across 6 key frames:
+  f=36 approach_left_flank, f=56 hiss_headon_both_flanks, f=76 hiss_right_flank,
+  f=90 strike_right_flank, f=138 retreat_center_sand, f=155 retreat_left_flank.
+- Ground surface measured from the live `arch_sand` InstancedMesh (528 world triangles
+  in the scorpion zone z in [-107, -93], including the exact `sandLipT` vertex shader
+  displacement from `src/world/gallery/architecture/loader.ts` lines 264-266) combined
+  with the flat flagstone floor (`GALLERY_FLOOR_Y = -3.5`).
+
+2. BASELINE FINDING (`r39_orig` — FAILED CASES ON SAND)
+- Planted sand foot-samples: 817 samples; 814 of 817 sunk >10 mm below sloping sand.
+  Range: -337.9 mm to -9.9 mm.
+- Longest rear foot L3 on sloping sand:
+  * emerge:    -324.5 mm to -190.2 mm (f=36: -292.7 mm at x=-2.79, z=-100.17, sandY=-3.207)
+  * hiss:      -178.9 mm (f=56 & f=76: x=-2.54, z=-99.68, sandY=-3.321)
+  * strike:    -178.9 mm (f=90)
+  * back_away: -178.9 mm to -20.1 mm (f=155: -23.7 mm); R3 -33.8 mm to 0.0 mm
+- Planted stone foot-samples: 164 samples, 0.0 mm (exact).
+- Swing-phase ground clearance minimum: -324.5 mm (swinging feet sliced through sand).
+- Leg joint limits: maxPastDeg = 0.0 deg.
+- Stationary body roll (hiss/strike): max 1.72 deg (hiss 1.72 deg, strike 0.81 deg).
+- Console errors: 0.
+
+3. ONE ISOLATED LOCAL CHANGE (`r40_cand`)
+- Files modified: `src/creatures/scorpion.ts`, `src/scenes/blockout.ts` (2 files only).
+- Added optional deterministic `setGroundHeightSampler((x, z) => number)` to `ScorpionRig`
+  (defaulting to `() => GALLERY_FLOOR_Y` so standalone callers & unit tests remain unchanged).
+- Added `createGallerySandSurfaceSampler(galleryGroup, GALLERY_FLOOR_Y)` and wired it in
+  `src/scenes/blockout.ts` to sample the live `arch_sand` mesh + `sandLipT` shader offset
+  combined with flagstones.
+- Stance feet project vertically to `sampleGroundY(x, z)` with 0.000 mm XZ slide; swing feet
+  clear `max(lerpY, sampleGroundY(x, z)) + lift` and land at `sampleGroundY(x, z)`.
+- Head, chitin finish, lights, collision, camera, two front claws, and body roll/height
+  remain 100% fixed.
+
+4. CANDIDATE RESULTS (`r40_cand` — VERIFIED IMPROVEMENT)
+- Planted sand foot-samples (817 samples): 0.0 mm to 0.0 mm (0 sunk >10 mm, 0 floating >10 mm).
+  * L3 across emerge, hiss, strike, back_away: 0.0 mm (was -324.5..-20.1 mm).
+  * R3 across emerge, hiss, strike, back_away: 0.0 mm (was -33.8..0.0 mm).
+- Planted stone foot-samples (164 samples): 0.0 mm to 0.0 mm.
+- Swing-phase ground clearance minimum: 0.0 mm (was -324.5 mm; no sand slicing).
+- Leg joint limits: maxPastDeg = 0.0 deg across all 8 legs and all 160 frames.
+- Stationary body roll (hiss/strike): max 1.72 deg (hiss 1.72 deg, strike 0.81 deg, unchanged).
+- Console errors: 0.
+- Verification: `npx tsc --noEmit` clean; `npx vitest run src/creatures/` 2 files, 6/6 tests pass.
+
+5. VISIBLE COMPROMISES AT ORDINARY SPEED AND SIZE
+- Thin feathered sand lip (<15 mm): `arch_sand` uses noise-modulated alpha feathering
+  (`sandEdgeFbm`) over the flagstones at the inner edge; feet resting on that semi-transparent
+  lip can show a ~5-15 mm sub-centimeter transition over stone, imperceptible at ordinary speed
+  and size.
+- Level carapace on outer sand bank: keeping `bodyY` and `bodyRoll` fixed (preserving R39
+  stationary roll 1.72 deg and fixed head/claws) causes L3 to arch slightly higher at the knee
+  (~20 deg higher femur pitch) when stepping onto the 293 mm outer sand drift during `emerge`,
+  still dead-center inside anatomical joint limits (0.0 deg past limit) and natural in motion.
