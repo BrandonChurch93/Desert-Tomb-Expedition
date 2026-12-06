@@ -1,0 +1,37 @@
+prims [(36061, 58096, ['I', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1']), (2121, 3240, ['I', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1']), (3541, 3792, ['I', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1']), (248, 224, ['I', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1']), (794, 896, ['I', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1']), (158, 208, ['I', 'NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0', 'TEXCOORD_1'])]
+occupied share of the sheet 0.0752
+free square 256 places 68999 (1548, 155) (1698, 3747)
+free square 384 places 0 None None
+free square 512 places 0 None None
+free square 640 places 0 None None
+free square 768 places 0 None None
+free square 1024 places 0 None None
+free share by 512 block (rows y):
+[[99 99 99 99 99 99 99 99]
+ [98 97 98 98 97 97 97 99]
+ [96 96 97 97 96 97 97 99]
+ [94 68 78 92 92 98 97 99]
+ [87 89 89 78 94 98 98 99]
+ [78 76 64 78 94 97 97 99]
+ [68 71 63 79 89 98 98 99]
+ [45 50 41 73 92 97 98 99]]
+hand z+1: fist own pieces: 3188 points, 6092 triangles, area 0.5325 m2, box (m) [0.228, 0.277, 0.255]; uv area now 59276 texels
+  arm skin within 0.25 m: 595 tris, density 235 texels/m; texels 18155, box x 221..2876 y 1482..3955
+     albedo mean [168.0, 138.0, 71.0] sd(lum) 15.3 grain 4.85; occlusion 10/50/90 [65.0, 76.0, 89.0] grain 3.60; rough 10/50/90 [72.0, 86.0, 105.0] grain 5.17; metal 10/50/90 [197.0, 230.0, 230.0]; normal mean [127.0, 127.0, 254.0] grain 6.33
+     full square 64: 1965 places; most open at (478,3863) occlusion mean 83
+  arm skin within 0.45 m: 2592 tris, density 248 texels/m; texels 101269, box x 54..3201 y 641..4072
+     albedo mean [170.0, 140.0, 73.0] sd(lum) 14.5 grain 4.18; occlusion 10/50/90 [66.0, 80.0, 91.0] grain 4.99; rough 10/50/90 [68.0, 81.0, 98.0] grain 4.70; metal 10/50/90 [206.0, 230.0, 230.0]; normal mean [127.0, 127.0, 254.0] grain 6.24
+     full square 64: 17117 places; most open at (84,3667) occlusion mean 90
+     full square 96: 5590 places; most open at (89,3636) occlusion mean 87
+     full square 128: 226 places; most open at (419,3862) occlusion mean 80
+  fist patch now x 653..712 y 1839..1898: albedo [169.0, 142.0, 75.0] grain 5.82; occlusion [205.0, 205.0, 205.0] grain 7.01; rough [91.0, 113.0, 121.0] grain 8.60; metal [230.0, 230.0, 230.0]; normal [126.0, 127.0, 254.0] grain 3.52
+hand z-1: fist own pieces: 3188 points, 6092 triangles, area 0.5333 m2, box (m) [0.271, 0.294, 0.244]; uv area now 54193 texels
+  arm skin within 0.25 m: 613 tris, density 220 texels/m; texels 17075, box x 221..2876 y 1482..3952
+     albedo mean [169.0, 140.0, 72.0] sd(lum) 16.6 grain 5.12; occlusion 10/50/90 [65.0, 77.0, 92.0] grain 7.31; rough 10/50/90 [71.0, 84.0, 112.0] grain 5.41; metal 10/50/90 [194.0, 230.0, 230.0]; normal mean [127.0, 127.0, 254.0] grain 6.29
+     full square 64: 589 places; most open at (430,3877) occlusion mean 78
+  arm skin within 0.45 m: 1769 tris, density 235 texels/m; texels 61502, box x 221..3115 y 1196..4031
+     albedo mean [170.0, 140.0, 73.0] sd(lum) 14.9 grain 4.22; occlusion 10/50/90 [66.0, 77.0, 92.0] grain 6.15; rough 10/50/90 [69.0, 83.0, 103.0] grain 4.95; metal 10/50/90 [200.0, 230.0, 230.0]; normal mean [127.0, 127.0, 254.0] grain 6.27
+     full square 64: 12017 places; most open at (407,3917) occlusion mean 88
+     full square 96: 4607 places; most open at (407,3892) occlusion mean 83
+     full square 128: 207 places; most open at (407,3854) occlusion mean 80
+  fist patch now x 779..838 y 1839..1898: albedo [169.0, 141.0, 75.0] grain 5.48; occlusion [205.0, 205.0, 205.0] grain 6.41; rough [87.0, 93.0, 107.0] grain 6.68; metal [230.0, 230.0, 230.0]; normal [127.0, 127.0, 254.0] grain 4.11
