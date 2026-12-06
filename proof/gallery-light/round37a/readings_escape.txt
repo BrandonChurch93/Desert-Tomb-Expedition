@@ -1,0 +1,14 @@
+Round 37A escape controls, rough 640x360, each against main 6081cefe (pdiff: px differing at all / max step / px >= 8)
+escape.s12 A-f5fdc687: size 640 x 360 differ 1 of 230400 max 30 >=8: 1
+escape.s12 B-c5c66c92: size 640 x 360 differ 2376 of 230400 max 30 >=8: 1117
+escape.s13a A-f5fdc687: size 640 x 360 differ 0 of 230400 max 0 >=8: 0
+escape.s13a B-c5c66c92: size 640 x 360 differ 0 of 230400 max 0 >=8: 0
+escape.walk f0141 A-f5fdc687: size 640 x 360 differ 16923 of 230400 max 102 >=8: 1587
+escape.walk f0141 B-c5c66c92: size 640 x 360 differ 11229 of 230400 max 113 >=8: 1002
+escape.walk f0177 A-f5fdc687: size 640 x 360 differ 14967 of 230400 max 114 >=8: 2213
+escape.walk f0177 B-c5c66c92: size 640 x 360 differ 12737 of 230400 max 119 >=8: 715
+escape.walk f0213 A-f5fdc687: size 640 x 360 differ 23682 of 230400 max 144 >=8: 4550
+escape.walk f0213 B-c5c66c92: size 640 x 360 differ 26813 of 230400 max 125 >=8: 4117
+escape.walk f0249 A-f5fdc687: size 640 x 360 differ 32042 of 230400 max 129 >=8: 6899
+escape.walk f0249 B-c5c66c92: size 640 x 360 differ 21930 of 230400 max 126 >=8: 3352
+Note: the escape walk frames differ over the whole picture, floor included, also for B, which touches only the vault: the walk is not the same run to run. A repeat of main gives the floor of that (see readings_escape_repeat.txt when drawn).
