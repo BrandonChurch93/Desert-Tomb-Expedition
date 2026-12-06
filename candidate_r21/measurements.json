@@ -1,0 +1,2534 @@
+{
+  "url": "http://127.0.0.1:4178/?mode=live&tier=high&stats=0",
+  "totalFrames": 117,
+  "errors": [],
+  "inputsLog": [
+    {
+      "type": "walkTo",
+      "tx": 23.05,
+      "tz": 54.95,
+      "tick": 85
+    },
+    {
+      "type": "key",
+      "code": "KeyE",
+      "tick": 319
+    },
+    {
+      "type": "walkTo",
+      "tx": 22.72,
+      "tz": 54.92,
+      "tick": 399
+    },
+    {
+      "type": "key",
+      "code": "KeyE",
+      "tick": 515
+    },
+    {
+      "type": "key",
+      "code": "KeyE",
+      "tick": 523
+    },
+    {
+      "type": "walkTo",
+      "tx": 24.36,
+      "tz": 52.154,
+      "tick": 602
+    },
+    {
+      "type": "key",
+      "code": "KeyE",
+      "tick": 964
+    },
+    {
+      "type": "turnBy",
+      "deltaYaw": -2.85,
+      "tick": 1060
+    },
+    {
+      "type": "mouseDragLower",
+      "steps": 10,
+      "dyPerStep": 14,
+      "tick": 1472
+    },
+    {
+      "type": "key",
+      "code": "KeyQ",
+      "tick": 1708
+    },
+    {
+      "type": "key",
+      "code": "KeyQ",
+      "tick": 1724
+    },
+    {
+      "type": "key",
+      "code": "KeyE",
+      "tick": 1828
+    },
+    {
+      "type": "key",
+      "code": "KeyE",
+      "tick": 1848
+    }
+  ],
+  "stills": {
+    "still_01_cold_start_empty": {
+      "name": "01_cold_start_empty.png",
+      "tick": 85,
+      "areaId": "1",
+      "walker": {
+        "x": 25.556,
+        "y": -1.2,
+        "z": 55.011,
+        "yaw": 1.383871891315091,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "camp_crate",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [
+          {
+            "thing": "torch",
+            "kind": "take",
+            "text": "Take the torch.",
+            "distanceM": 3.633,
+            "worldLineHeightM": 0.14,
+            "projectedSpriteHeightPx": 35.22,
+            "projectedLetterHeightPx": 10.81,
+            "strongShadow": true,
+            "color": "#F6EFE0",
+            "fixedToScreen": false,
+            "hasPanel": false,
+            "sound": "none"
+          },
+          {
+            "thing": "prybar",
+            "kind": "take",
+            "text": "Take the pry bar.",
+            "distanceM": 3.6641,
+            "worldLineHeightM": 0.14,
+            "projectedSpriteHeightPx": 34.92,
+            "projectedLetterHeightPx": 10.72,
+            "strongShadow": true,
+            "color": "#F6EFE0",
+            "fixedToScreen": false,
+            "hasPanel": false,
+            "sound": "none"
+          },
+          {
+            "thing": "disc",
+            "kind": "take",
+            "text": "Take the sun disc.",
+            "distanceM": 3.0981,
+            "worldLineHeightM": 0.14,
+            "projectedSpriteHeightPx": 41.3,
+            "projectedLetterHeightPx": 12.67,
+            "strongShadow": true,
+            "color": "#F6EFE0",
+            "fixedToScreen": false,
+            "hasPanel": false,
+            "sound": "none"
+          }
+        ],
+        "state": {
+          "tick": 85,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 25.556,
+            "y": -1.2,
+            "z": 55.011,
+            "yaw": 1.383871891315091,
+            "pitch": -0.1,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 160
+      }
+    },
+    "still_02_torch_pickup_unlit": {
+      "name": "02_torch_pickup_unlit.png",
+      "tick": 399,
+      "areaId": "1",
+      "walker": {
+        "x": 24.26077279970041,
+        "y": -1.2,
+        "z": 54.90087319199098,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [
+          {
+            "thing": "prybar",
+            "kind": "take",
+            "text": "Take the pry bar.",
+            "distanceM": 2.4043,
+            "worldLineHeightM": 0.14,
+            "projectedSpriteHeightPx": 53.22,
+            "projectedLetterHeightPx": 16.33,
+            "strongShadow": true,
+            "color": "#F6EFE0",
+            "fixedToScreen": false,
+            "hasPanel": false,
+            "sound": "none"
+          },
+          {
+            "thing": "disc",
+            "kind": "take",
+            "text": "Take the sun disc.",
+            "distanceM": 1.8778,
+            "worldLineHeightM": 0.14,
+            "projectedSpriteHeightPx": 68.14,
+            "projectedLetterHeightPx": 20.91,
+            "strongShadow": true,
+            "color": "#F6EFE0",
+            "fixedToScreen": false,
+            "hasPanel": false,
+            "sound": "none"
+          }
+        ],
+        "state": {
+          "tick": 399,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 24.26077279970041,
+            "y": -1.2,
+            "z": 54.90087319199098,
+            "yaw": 1.4885916464347504,
+            "pitch": -0.1,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 161
+      }
+    },
+    "still_03_prybar_pickup_unlit": {
+      "name": "03_prybar_pickup_unlit.png",
+      "tick": 602,
+      "areaId": "1",
+      "walker": {
+        "x": 23.568725303946685,
+        "y": -1.2,
+        "z": 54.87680968375563,
+        "yaw": 1.5933114015544099,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [],
+        "state": {
+          "tick": 602,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 23.568725303946685,
+            "y": -1.2,
+            "z": 54.87680968375563,
+            "yaw": 1.5933114015544099,
+            "pitch": -0.1,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 160
+      }
+    },
+    "still_04_carry_lit_at_lamp": {
+      "name": "04_carry_lit_at_lamp.png",
+      "tick": 1060,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -0.29164419059946495,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [],
+        "state": {
+          "tick": 1060,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 23.761546718351337,
+            "y": -1.2,
+            "z": 53.86774341739765,
+            "yaw": -0.29164419059946495,
+            "pitch": -0.1,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 160
+      }
+    },
+    "still_05_free_look_away": {
+      "name": "05_free_look_away.png",
+      "tick": 1708,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [],
+        "state": {
+          "tick": 1708,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 23.761546718351337,
+            "y": -1.2,
+            "z": 53.86774341739765,
+            "yaw": -3.0143578237106223,
+            "pitch": -0.4500000000000002,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 160
+      }
+    },
+    "still_06_drop_both": {
+      "name": "06_drop_both.png",
+      "tick": 1828,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "ground",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [],
+        "state": {
+          "tick": 1828,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 23.761546718351337,
+            "y": -1.2,
+            "z": 53.86774341739765,
+            "yaw": -3.0143578237106223,
+            "pitch": -0.4500000000000002,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 160
+      }
+    },
+    "still_07_repick_both": {
+      "name": "07_repick_both.png",
+      "tick": 1945,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [],
+        "state": {
+          "tick": 1945,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 23.761546718351337,
+            "y": -1.2,
+            "z": 53.86774341739765,
+            "yaw": -3.0143578237106223,
+            "pitch": -0.4500000000000002,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 160
+      }
+    }
+  },
+  "telemetry": [
+    {
+      "tag": "cold_start_empty_0",
+      "tick": 36,
+      "areaId": "1",
+      "walker": {
+        "x": 25.556,
+        "y": -1.2,
+        "z": 55.011,
+        "yaw": 1.383871891315091,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "camp_crate",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "tag": "cold_start_empty_2",
+      "tick": 68,
+      "areaId": "1",
+      "walker": {
+        "x": 25.556,
+        "y": -1.2,
+        "z": 55.011,
+        "yaw": 1.383871891315091,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "camp_crate",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "name": "01_cold_start_empty.png",
+      "tick": 85,
+      "areaId": "1",
+      "walker": {
+        "x": 25.556,
+        "y": -1.2,
+        "z": 55.011,
+        "yaw": 1.383871891315091,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "camp_crate",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [
+          {
+            "thing": "torch",
+            "kind": "take",
+            "text": "Take the torch.",
+            "distanceM": 3.633,
+            "worldLineHeightM": 0.14,
+            "projectedSpriteHeightPx": 35.22,
+            "projectedLetterHeightPx": 10.81,
+            "strongShadow": true,
+            "color": "#F6EFE0",
+            "fixedToScreen": false,
+            "hasPanel": false,
+            "sound": "none"
+          },
+          {
+            "thing": "prybar",
+            "kind": "take",
+            "text": "Take the pry bar.",
+            "distanceM": 3.6641,
+            "worldLineHeightM": 0.14,
+            "projectedSpriteHeightPx": 34.92,
+            "projectedLetterHeightPx": 10.72,
+            "strongShadow": true,
+            "color": "#F6EFE0",
+            "fixedToScreen": false,
+            "hasPanel": false,
+            "sound": "none"
+          },
+          {
+            "thing": "disc",
+            "kind": "take",
+            "text": "Take the sun disc.",
+            "distanceM": 3.0981,
+            "worldLineHeightM": 0.14,
+            "projectedSpriteHeightPx": 41.3,
+            "projectedLetterHeightPx": 12.67,
+            "strongShadow": true,
+            "color": "#F6EFE0",
+            "fixedToScreen": false,
+            "hasPanel": false,
+            "sound": "none"
+          }
+        ],
+        "state": {
+          "tick": 85,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 25.556,
+            "y": -1.2,
+            "z": 55.011,
+            "yaw": 1.383871891315091,
+            "pitch": -0.1,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 160
+      }
+    },
+    {
+      "tag": "walk_23.1_55.0_s0",
+      "tick": 98,
+      "areaId": "1",
+      "walker": {
+        "x": 25.470008824734027,
+        "y": -1.2,
+        "z": 55.00050257289236,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "camp_crate",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "tag": "walk_23.1_55.0_s10",
+      "tick": 259,
+      "areaId": "1",
+      "walker": {
+        "x": 24.60626880685287,
+        "y": -1.2,
+        "z": 54.929338729391375,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "camp_crate",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "tag": "torch_pickup_unlit_0",
+      "tick": 347,
+      "areaId": "1",
+      "walker": {
+        "x": 24.26077279970041,
+        "y": -1.2,
+        "z": 54.90087319199098,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "tag": "torch_pickup_unlit_3",
+      "tick": 387,
+      "areaId": "1",
+      "walker": {
+        "x": 24.26077279970041,
+        "y": -1.2,
+        "z": 54.90087319199098,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "name": "02_torch_pickup_unlit.png",
+      "tick": 399,
+      "areaId": "1",
+      "walker": {
+        "x": 24.26077279970041,
+        "y": -1.2,
+        "z": 54.90087319199098,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [
+          {
+            "thing": "prybar",
+            "kind": "take",
+            "text": "Take the pry bar.",
+            "distanceM": 2.4043,
+            "worldLineHeightM": 0.14,
+            "projectedSpriteHeightPx": 53.22,
+            "projectedLetterHeightPx": 16.33,
+            "strongShadow": true,
+            "color": "#F6EFE0",
+            "fixedToScreen": false,
+            "hasPanel": false,
+            "sound": "none"
+          },
+          {
+            "thing": "disc",
+            "kind": "take",
+            "text": "Take the sun disc.",
+            "distanceM": 1.8778,
+            "worldLineHeightM": 0.14,
+            "projectedSpriteHeightPx": 68.14,
+            "projectedLetterHeightPx": 20.91,
+            "strongShadow": true,
+            "color": "#F6EFE0",
+            "fixedToScreen": false,
+            "hasPanel": false,
+            "sound": "none"
+          }
+        ],
+        "state": {
+          "tick": 399,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 24.26077279970041,
+            "y": -1.2,
+            "z": 54.90087319199098,
+            "yaw": 1.4885916464347504,
+            "pitch": -0.1,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 161
+      }
+    },
+    {
+      "tag": "walk_22.7_54.9_s0",
+      "tick": 411,
+      "areaId": "1",
+      "walker": {
+        "x": 24.174398797912293,
+        "y": -1.2,
+        "z": 54.893756807640884,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "camp_crate"
+        }
+      }
+    },
+    {
+      "tag": "prybar_pickup_unlit_0",
+      "tick": 543,
+      "areaId": "1",
+      "walker": {
+        "x": 23.568725303946685,
+        "y": -1.2,
+        "z": 54.87680968375563,
+        "yaw": 1.5933114015544099,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "prybar_pickup_unlit_3",
+      "tick": 590,
+      "areaId": "1",
+      "walker": {
+        "x": 23.568725303946685,
+        "y": -1.2,
+        "z": 54.87680968375563,
+        "yaw": 1.5933114015544099,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "name": "03_prybar_pickup_unlit.png",
+      "tick": 602,
+      "areaId": "1",
+      "walker": {
+        "x": 23.568725303946685,
+        "y": -1.2,
+        "z": 54.87680968375563,
+        "yaw": 1.5933114015544099,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [],
+        "state": {
+          "tick": 602,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 23.568725303946685,
+            "y": -1.2,
+            "z": 54.87680968375563,
+            "yaw": 1.5933114015544099,
+            "pitch": -0.1,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 160
+      }
+    },
+    {
+      "tag": "walk_24.4_52.2_s0",
+      "tick": 614,
+      "areaId": "1",
+      "walker": {
+        "x": 23.568725303946685,
+        "y": -1.2,
+        "z": 54.87680968375563,
+        "yaw": 1.4885916464347504,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "walk_24.4_52.2_s10",
+      "tick": 790,
+      "areaId": "1",
+      "walker": {
+        "x": 23.568725303946685,
+        "y": -1.2,
+        "z": 54.87680968375563,
+        "yaw": 0.23195458499883395,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "walk_24.4_52.2_s20",
+      "tick": 932,
+      "areaId": "1",
+      "walker": {
+        "x": 23.711708640286513,
+        "y": -1.2,
+        "z": 54.03375730362181,
+        "yaw": -0.29164419059946495,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": false
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "carry_lit_at_lamp_0",
+      "tick": 992,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -0.29164419059946495,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "carry_lit_at_lamp_4",
+      "tick": 1048,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -0.29164419059946495,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "name": "04_carry_lit_at_lamp.png",
+      "tick": 1060,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -0.29164419059946495,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [],
+        "state": {
+          "tick": 1060,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 23.761546718351337,
+            "y": -1.2,
+            "z": 53.86774341739765,
+            "yaw": -0.29164419059946495,
+            "pitch": -0.1,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 160
+      }
+    },
+    {
+      "tag": "turn_s0",
+      "tick": 1072,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -0.39636394571912464,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "turn_s6",
+      "tick": 1162,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -1.0246824764370839,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "turn_s12",
+      "tick": 1262,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -1.6530010071550407,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "turn_s18",
+      "tick": 1364,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -2.281319537873,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "turn_s24",
+      "tick": 1456,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -2.909638068590962,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "lower_s0",
+      "tick": 1488,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.135,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "lower_s9",
+      "tick": 1620,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "free_look_away_0",
+      "tick": 1640,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "free_look_away_4",
+      "tick": 1696,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "name": "05_free_look_away.png",
+      "tick": 1708,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [],
+        "state": {
+          "tick": 1708,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 23.761546718351337,
+            "y": -1.2,
+            "z": 53.86774341739765,
+            "yaw": -3.0143578237106223,
+            "pitch": -0.4500000000000002,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 160
+      }
+    },
+    {
+      "tag": "drop_0",
+      "tick": 1724,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "tag": "drop_1",
+      "tick": 1744,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "ground",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "tag": "drop_both_0",
+      "tick": 1760,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "ground",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "tag": "drop_both_4",
+      "tick": 1816,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "ground",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "name": "06_drop_both.png",
+      "tick": 1828,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "ground",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [],
+        "state": {
+          "tick": 1828,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 23.761546718351337,
+            "y": -1.2,
+            "z": 53.86774341739765,
+            "yaw": -3.0143578237106223,
+            "pitch": -0.4500000000000002,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 160
+      }
+    },
+    {
+      "tag": "repick_0",
+      "tick": 1848,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "ground"
+        }
+      }
+    },
+    {
+      "tag": "repick_1",
+      "tick": 1865,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "repick_both_0",
+      "tick": 1881,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "tag": "repick_both_4",
+      "tick": 1933,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      }
+    },
+    {
+      "name": "07_repick_both.png",
+      "tick": 1945,
+      "areaId": "1",
+      "walker": {
+        "x": 23.761546718351337,
+        "y": -1.2,
+        "z": 53.86774341739765,
+        "yaw": -3.0143578237106223,
+        "pitch": -0.4500000000000002,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      },
+      "inventory": {
+        "torch": {
+          "loc": "other_hand",
+          "lit": true
+        },
+        "prybar": {
+          "loc": "main_hand"
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "info": {
+        "name": "Desert Tomb Expedition",
+        "sceneKind": "blockout",
+        "mode": "live",
+        "frameRate": 30,
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "tier": "rough",
+        "samples": 1,
+        "tickRate": 60,
+        "preset": "heavy-test",
+        "seed": 1922,
+        "hashes": {
+          "codeHash": "0fe21f1799ad5c7ab2ce160bd92ef87e717901efed31782d2581ee5f0adfa45b",
+          "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+          "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+        },
+        "versions": {
+          "@iwsdk/core": "1.1.0",
+          "three": "super-three 0.185.0",
+          "vite": "7.3.1",
+          "typescript": "5.9.3",
+          "threeRevision": "185"
+        },
+        "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+        "extensionsUsed": [
+          "EXT_color_buffer_float"
+        ],
+        "gl": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "maxTextureSize": 8192
+        },
+        "readingTestView": null,
+        "activePhase3View": null,
+        "views": [
+          "msg-bright",
+          "msg-dark",
+          "gallery.look",
+          "gallery.test",
+          "hands.test",
+          "scorpion.test"
+        ],
+        "messages": [],
+        "state": {
+          "tick": 1945,
+          "areaId": "1",
+          "stateId": "camp_arrival",
+          "walker": {
+            "x": 23.761546718351337,
+            "y": -1.2,
+            "z": 53.86774341739765,
+            "yaw": -3.0143578237106223,
+            "pitch": -0.4500000000000002,
+            "eyeY": 0.44999999999999996,
+            "moving": false,
+            "running": false,
+            "speedScale": 1,
+            "movingTowardExit": false
+          }
+        },
+        "stats": {
+          "triangles": 242798,
+          "meshes": 483,
+          "textureMb": 50.755,
+          "lights": 42
+        }
+      },
+      "visibleSummary": {
+        "handMeshes": [],
+        "torchMeshes": [],
+        "torchEffects": [],
+        "prybarMeshes": [],
+        "totalInventoryEntries": 160
+      }
+    },
+    {
+      "tag": "encode",
+      "frameIdx": 117,
+      "simSeconds": 32.08,
+      "nativeFps": 6
+    }
+  ]
+}

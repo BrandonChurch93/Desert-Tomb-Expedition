@@ -1,0 +1,108 @@
+{
+  "round": "R21",
+  "baseMainSha": "9cb5c2e918a0f2727cfc088f86805d75da88e106",
+  "candidateBranch": "agent/hands-r21-candidate-9cb5c2e9",
+  "candidateSha": "6659e82809828354ac409b28671c6bb456325db5",
+  "r20CodeBranch": "agent/hands-r20-desktop-hands-wiring",
+  "r20CodeSha": "bc0df79530ffeb0429df134e42f60deb61ca8df0",
+  "r20ProofsBranch": "agent/hands-r20-desktop-hands-wiring-proofs",
+  "r20ProofsSha": "d055f744e573cf2dcaba557a11958194d17a405a",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "candidate_r21/01_cold_start_empty.png",
+      "bytes": 515143,
+      "sha256": "77511102c0edb828aa802f44a8e52cbf64f7acf0fface276eb5da3ea502a0fee"
+    },
+    {
+      "path": "candidate_r21/02_torch_pickup_unlit.png",
+      "bytes": 568858,
+      "sha256": "b2b54b9df1c597be8f5c65919cb96f8b8563a099ed0c0d80e2eea1f8d6b6f090"
+    },
+    {
+      "path": "candidate_r21/03_prybar_pickup_unlit.png",
+      "bytes": 569349,
+      "sha256": "3eaa3e6da4542bd3e43959fe27b78bc086840695bc3efd25decb3e7012d48aa5"
+    },
+    {
+      "path": "candidate_r21/04_carry_lit_at_lamp.png",
+      "bytes": 525039,
+      "sha256": "0e38c0cecf99577beca8571ff1c9a4b9da474e68cbb87e9309ee52500c8ee6e2"
+    },
+    {
+      "path": "candidate_r21/05_free_look_away.png",
+      "bytes": 306528,
+      "sha256": "fbeb10997464620b2d128a1d2d4a2ef6c3b7d9701614a266b9d000ee6e155711"
+    },
+    {
+      "path": "candidate_r21/06_drop_both.png",
+      "bytes": 93399,
+      "sha256": "2123d3e6e03bfb730a4b44322ac1c84a4e051c8e621255ee6bd7bb86d2e73f3c"
+    },
+    {
+      "path": "candidate_r21/07_repick_both.png",
+      "bytes": 301927,
+      "sha256": "964bd1d5cb6765e8b5326752d7011f5ac03fe5cc8c233fbc33740dc4da724e9c"
+    },
+    {
+      "path": "candidate_r21/measurements.json",
+      "bytes": 65542,
+      "sha256": "19838696100978347c8289ad8efdb15185dc0dead8b8e06abd355a945a120546"
+    },
+    {
+      "path": "candidate_r21/uncut_walk.mp4",
+      "bytes": 2830127,
+      "sha256": "517726ea9f228d5ddde90c5af091d6feeef48945600ab8d8922e62e1f7be41da"
+    },
+    {
+      "path": "main_9cb5c2e9/01_cold_start_empty.png",
+      "bytes": 515143,
+      "sha256": "77511102c0edb828aa802f44a8e52cbf64f7acf0fface276eb5da3ea502a0fee"
+    },
+    {
+      "path": "main_9cb5c2e9/02_torch_pickup_unlit.png",
+      "bytes": 504186,
+      "sha256": "13613a1261310461d1421241da557ff71be6dc84a15408c259e82edbcd495848"
+    },
+    {
+      "path": "main_9cb5c2e9/03_prybar_pickup_unlit.png",
+      "bytes": 472221,
+      "sha256": "7aac59aa63c0ca0f221dbbfd0e398c7316635dbede4c19c989738189702991de"
+    },
+    {
+      "path": "main_9cb5c2e9/04_carry_lit_at_lamp.png",
+      "bytes": 345616,
+      "sha256": "ab854823d6acfac3d46e5c9c6864eb7b4faaa33c268d9af5afd7831c4bd6a125"
+    },
+    {
+      "path": "main_9cb5c2e9/05_free_look_away.png",
+      "bytes": 93399,
+      "sha256": "2123d3e6e03bfb730a4b44322ac1c84a4e051c8e621255ee6bd7bb86d2e73f3c"
+    },
+    {
+      "path": "main_9cb5c2e9/06_drop_both.png",
+      "bytes": 93399,
+      "sha256": "2123d3e6e03bfb730a4b44322ac1c84a4e051c8e621255ee6bd7bb86d2e73f3c"
+    },
+    {
+      "path": "main_9cb5c2e9/07_repick_both.png",
+      "bytes": 93399,
+      "sha256": "2123d3e6e03bfb730a4b44322ac1c84a4e051c8e621255ee6bd7bb86d2e73f3c"
+    },
+    {
+      "path": "main_9cb5c2e9/measurements.json",
+      "bytes": 65542,
+      "sha256": "852caf77748de1e2a37253486a8a25bbac897557bc41f2dbb61dab001d33108d"
+    },
+    {
+      "path": "main_9cb5c2e9/uncut_walk.mp4",
+      "bytes": 1686811,
+      "sha256": "2a0bac77223fcf30999cd9523767678772d1033c910bef0cdc2532ce5613881c"
+    },
+    {
+      "path": "tests/test_candidate_r21.txt",
+      "bytes": 1215,
+      "sha256": "1d6087a8889b966f36168dc6dafcbc35d4fd276ca41b8c8ffc5d293dd5b3f58e"
+    }
+  ]
+}
