@@ -1453,14 +1453,44 @@ export class Engine {
       }
     }
 
-    // Position hands directly in world space from the performer's evaluated hand trajectories
+    // Position hands directly in world space from the performer's evaluated hand trajectories.
+    // Apply an anatomically reasonable arm-to-shoulder pitch (YXZ order so pitch stays in the
+    // forearm's vertical plane regardless of bodyYaw) when a hand reaches below carry height,
+    // preserving recorded wrist positions, tool mounts, grab point/event, route, timing, light, and camera.
+    const computeArmShoulderPitch = (
+      handWorld: readonly [number, number, number],
+      sideSign: -1 | 1,
+    ): number => {
+      const shX = eyePos[0] + Math.cos(f.bodyYawRad) * 0.18 * sideSign;
+      const shY = eyePos[1] - 0.22;
+      const shZ = eyePos[2] - Math.sin(f.bodyYawRad) * 0.18 * sideSign;
+      const dy = shY - handWorld[1];
+      if (dy <= 0.35) return 0.14;
+      const horiz = Math.hypot(shX - handWorld[0], shZ - handWorld[2]);
+      const shoulderElev = Math.atan2(dy, Math.max(0.18, horiz));
+      const t = Math.min(1, (dy - 0.35) / 0.50);
+      const smoothT = t * t * (3 - 2 * t);
+      const targetPitch = Math.max(-0.78, -shoulderElev * 0.85);
+      return 0.14 + (targetPitch - 0.14) * smoothT;
+    };
+
     handsPair.root.visible = true;
     handsPair.root.position.set(0, 0, 0);
     handsPair.root.quaternion.identity();
     handsPair.left.root.position.set(f.leftHandWorld[0], f.leftHandWorld[1], f.leftHandWorld[2]);
-    handsPair.left.root.rotation.set(0.14, f.bodyYawRad + 0.24, -0.12);
+    handsPair.left.root.rotation.set(
+      computeArmShoulderPitch(f.leftHandWorld, -1),
+      f.bodyYawRad + 0.24,
+      -0.12,
+      'YXZ',
+    );
     handsPair.right.root.position.set(f.rightHandWorld[0], f.rightHandWorld[1], f.rightHandWorld[2]);
-    handsPair.right.root.rotation.set(0.14, f.bodyYawRad - 0.24, 0.12);
+    handsPair.right.root.rotation.set(
+      computeArmShoulderPitch(f.rightHandWorld, 1),
+      f.bodyYawRad - 0.24,
+      0.12,
+      'YXZ',
+    );
     handsPair.root.updateMatrixWorld(true);
     torchAsset.update(f.elapsedSeconds, inv.torch.lit);
   }
