@@ -478,12 +478,106 @@ export class Engine {
 
   // ---- blockout live / autopilot / reading test --------------------------------------------------------------
 
+  private syncDesktopHeldHands(): void {
+    if (!this.blockout || !this.walkSim) return;
+    if (
+      (this.mode !== 'live' && this.mode !== 'autopilot') ||
+      this.inSession ||
+      this.performerClip ||
+      this.readingTestCamera ||
+      this.customCamera
+    ) {
+      return;
+    }
+    const { handsPair, toolMeshes, toolsGroup } = this.blockout;
+    const inv = this.walkSim.state.tools.inventory;
+    let leftTool: ToolId | null = null;
+    let rightTool: ToolId | null = null;
+    for (const id of ALL_TOOL_IDS) {
+      if (inv[id].location === 'other_hand') leftTool = id;
+      else if (inv[id].location === 'main_hand') rightTool = id;
+    }
+
+    // Unmount any tool that is no longer held so dropped/parked tools return to world coordinates cleanly.
+    for (const id of ALL_TOOL_IDS) {
+      const obj = toolMeshes.get(id);
+      if (!obj) continue;
+      if (obj.parent === handsPair.left.toolMount && id !== leftTool) {
+        toolsGroup.add(obj);
+        obj.rotation.set(0, 0, 0);
+      } else if (obj.parent === handsPair.right.toolMount && id !== rightTool) {
+        toolsGroup.add(obj);
+        obj.rotation.set(0, 0, 0);
+      }
+    }
+
+    if (!leftTool && !rightTool) {
+      this.mountedToolsInHands = false;
+      handsPair.left.setGrip('relaxed');
+      handsPair.right.setGrip('relaxed');
+      handsPair.root.visible = false;
+      this.carriedTorchActive = false;
+      return;
+    }
+
+    const gripFor = (id: ToolId | null): 'relaxed' | 'torch' | 'prybar' | 'disc' | 'brush' | 'key' | 'mask' =>
+      id === 'torch' || id === 'prybar' || id === 'disc' || id === 'brush' || id === 'key' || id === 'mask'
+        ? id
+        : 'relaxed';
+
+    handsPair.left.root.visible = leftTool !== null;
+    handsPair.right.root.visible = rightTool !== null;
+    handsPair.left.root.getObjectByName('explorer_wrist_sleeve_pivot_left')?.rotation.set(0, 0, 0);
+    handsPair.right.root.getObjectByName('explorer_wrist_sleeve_pivot_right')?.rotation.set(0, 0, 0);
+    handsPair.left.setGrip(gripFor(leftTool));
+    handsPair.right.setGrip(gripFor(rightTool));
+
+    if (leftTool) {
+      const obj = toolMeshes.get(leftTool);
+      if (obj) {
+        if (obj.parent !== handsPair.left.toolMount) {
+          handsPair.left.toolMount.add(obj);
+        }
+        if (leftTool === 'torch') {
+          obj.position.set(0, -0.02, 0);
+          obj.rotation.set(-0.2, 0.0, 0.08);
+        } else {
+          obj.position.set(0, 0, 0);
+          obj.rotation.set(0, 0, 0);
+        }
+        obj.visible = true;
+      }
+    }
+    if (rightTool) {
+      const obj = toolMeshes.get(rightTool);
+      if (obj) {
+        if (obj.parent !== handsPair.right.toolMount) {
+          handsPair.right.toolMount.add(obj);
+        }
+        if (rightTool === 'prybar') {
+          obj.position.set(0, 0, 0);
+          obj.rotation.set(-0.24, -0.35, -0.1);
+        } else {
+          obj.position.set(0, 0, 0);
+          obj.rotation.set(0, 0, 0);
+        }
+        obj.visible = true;
+      }
+    }
+
+    this.mountedToolsInHands = true;
+    this.carriedTorchActive = inv.torch.lit && (leftTool === 'torch' || rightTool === 'torch');
+    this.applyHandsMotionPose(this.walkSim.state.elapsedSeconds);
+    handsPair.root.visible = true;
+  }
+
   private syncBlockoutVisuals(mechanisms?: MechanismState): void {
     if (!this.blockout || !this.walkSim) return;
     const s = this.walkSim.state;
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
+    this.syncDesktopHeldHands();
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
     this.blockout.syncTools(s.tools);
     if (!this.readingTestView) {
@@ -1146,6 +1240,8 @@ export class Engine {
     }
 
     handsPair.root.visible = true;
+    handsPair.left.root.visible = true;
+    handsPair.right.root.visible = true;
     this.mountedToolsInHands = true;
     this.applyHandsMotionPose(this.handsMotionPhaseS);
   }
@@ -1433,6 +1529,8 @@ export class Engine {
     const prybarHeld = inv.prybar.location === 'main_hand' || inv.prybar.location === 'other_hand';
 
     handsPair.root.visible = true;
+    handsPair.left.root.visible = true;
+    handsPair.right.root.visible = true;
     handsPair.root.position.set(0, 0, 0);
     handsPair.root.quaternion.identity();
     handsPair.left.root.position.set(f.leftHandWorld[0], f.leftHandWorld[1], f.leftHandWorld[2]);
@@ -1469,9 +1567,42 @@ export class Engine {
       (inv.torch.location === 'camp_crate' ||
         (torchHeld && this.walkSim.state.areaId === '1' && distToCrateTorch < 1.5));
 
+    // Align the left hand's grip bore smoothly toward the stationary horizontal torch shaft as the
+    // hand descends into contact, then un-pronate seamlessly back into upright carry during the lift.
+    if (inCampCratePickup && idx >= torchCueStart && idx < torchTransferEndTick) {
+      let pronateWeight = 0;
+      if (idx < torchContactTick) {
+        const uIn = Math.max(0, Math.min(1, (idx - torchCueStart) / Math.max(1, torchContactTick - 1 - torchCueStart)));
+        pronateWeight = uIn * uIn * (3 - 2 * uIn);
+      } else {
+        const uOut = Math.max(0, Math.min(1, (idx - torchContactTick) / Math.max(1, torchTransferEndTick - torchContactTick)));
+        pronateWeight = 1 - uOut * uOut * (3 - 2 * uOut);
+      }
+      if (pronateWeight > 1e-4) {
+        const mountBefore = new THREE.Vector3();
+        handsPair.left.toolMount.getWorldPosition(mountBefore);
+        const baseQ = handsPair.left.root.quaternion.clone();
+        const baseUp = new THREE.Vector3(0, 1, 0).applyQuaternion(baseQ).normalize();
+        const rot = CRATE_TOOL_ROTATIONS.torch;
+        const plantedQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(rot[0], rot[1], rot[2], 'YXZ'));
+        const shaftUp = new THREE.Vector3(0, 1, 0).applyQuaternion(plantedQ).normalize();
+        // Pivot around the palm grip bore (toolMount) with a natural 22% forearm pronation so
+        // the fingertips wrap over the stationary leather grip with a seamless cuff and zero straw penetration.
+        const alignQ = new THREE.Quaternion().setFromUnitVectors(baseUp, shaftUp);
+        const pronatedQ = alignQ.multiply(baseQ);
+        handsPair.left.root.quaternion.slerpQuaternions(baseQ, pronatedQ, pronateWeight * 0.22);
+        handsPair.root.updateMatrixWorld(true);
+        const mountAfter = new THREE.Vector3();
+        handsPair.left.toolMount.getWorldPosition(mountAfter);
+        handsPair.left.root.position.add(mountBefore).sub(mountAfter);
+        handsPair.root.updateMatrixWorld(true);
+      }
+    }
+
     if (inCampCratePickup && idx < torchContactTick) {
-      // Before first skin/shaft contact: keep left hand open and torch 100% planted in the crate.
-      handsPair.left.setGrip('relaxed');
+      // Before first skin/shaft contact: keep left hand open until it reaches the resting shaft
+      // (closing into torch grip at idx === torchContactTick - 1 while the torch stays 100% planted).
+      handsPair.left.setGrip(idx >= torchContactTick - 1 ? 'torch' : 'relaxed');
       if (torchAsset.root.parent !== toolsGroup) {
         toolsGroup.add(torchAsset.root);
       }

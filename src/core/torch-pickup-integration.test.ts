@@ -26,6 +26,7 @@ function makeHeadlessEngine(seed = 1922) {
       scene: THREE.Scene;
       camera: THREE.PerspectiveCamera;
       walkSim: WalkSimulation;
+      mode: string;
       performerTick: number;
       autopilotQueue: ReturnType<typeof buildFullRouteScript>;
       autopilotWaitTicks: number;
@@ -46,7 +47,10 @@ function makeHeadlessEngine(seed = 1922) {
       carriedTorchLight: null,
       customCamera: null,
       readingTestView: null,
+      readingTestCamera: null,
       readingTestMessages: [],
+      sessionRig: null,
+      mode: 'capture',
       autopilotQueue: buildFullRouteScript({ includeTreasury: true, escapeRun: true }),
       autopilotWaitTicks: 0,
       performerClip: null,
@@ -230,6 +234,52 @@ describe('R8 torch pickup integration, seek/reload, and full-expedition replay',
       expect(refSummary.endStateId).toBe('escape_canyon_mouth');
       expect(Math.hypot(engine.walkSim.state.walker.x - 4.589, engine.walkSim.state.walker.z - 28.553)).toBeLessThan(0.05);
       expect(engine.walkSim.state.danger.setBackCount).toBe(0);
+    } finally {
+      blockout.dispose();
+    }
+  });
+
+  it('shows held hands and mounted tools on shipped desktop live/autopilot paths while keeping capture mode, cold start, and dropped tools isolated', () => {
+    const { engine, blockout } = makeHeadlessEngine(1922);
+    try {
+      const torch = blockout.torchAsset.root;
+
+      // Capture mode must stay untouched even when a tool is held
+      engine.mode = 'capture';
+      engine.walkSim.state.tools.inventory.torch.location = 'other_hand';
+      engine.syncBlockoutVisuals();
+      expect(blockout.handsPair.root.visible).toBe(false);
+      expect(torch.parent === blockout.toolsGroup).toBe(true);
+
+      // Cold start in desktop autopilot with all tools still in camp crate -> hands stay hidden, torch planted in crate
+      engine.mode = 'autopilot';
+      engine.walkSim.state.tools.inventory.torch.location = 'camp_crate';
+      engine.syncBlockoutVisuals();
+      expect(blockout.handsPair.root.visible).toBe(false);
+      expect(torch.parent === blockout.toolsGroup).toBe(true);
+      expect(torch.visible).toBe(true);
+
+      // Once torch is held in desktop autopilot -> left hand visible with torch mounted on explorer_tool_mount_left
+      engine.walkSim.state.tools.inventory.torch.location = 'other_hand';
+      engine.syncBlockoutVisuals();
+      expect(blockout.handsPair.root.visible).toBe(true);
+      expect(blockout.handsPair.left.root.visible).toBe(true);
+      expect(torch.parent === blockout.handsPair.left.toolMount).toBe(true);
+      expect(torch.visible).toBe(true);
+
+      // Same on desktop live play path
+      engine.mode = 'live';
+      engine.syncBlockoutVisuals();
+      expect(blockout.handsPair.root.visible).toBe(true);
+      expect(torch.parent === blockout.handsPair.left.toolMount).toBe(true);
+      expect(torch.visible).toBe(true);
+
+      // Dropping/parking the torch onto the ground restores it cleanly to toolsGroup and hides empty hands
+      engine.walkSim.state.tools.inventory.torch.location = 'ground';
+      engine.syncBlockoutVisuals();
+      expect(torch.parent === blockout.toolsGroup).toBe(true);
+      expect(torch.visible).toBe(true);
+      expect(blockout.handsPair.root.visible).toBe(false);
     } finally {
       blockout.dispose();
     }
