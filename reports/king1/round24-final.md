@@ -7,10 +7,10 @@ MEASURED:
 - Nose in profile: straight ridge, round end; the skin under it 33 mm behind the tip, was 47.
 - Neck, mine/T-D: 0.299/0.289 at -0.20, 0.297/0.291 at -0.24, 0.348/0.349 at -0.28.
 - Jaw: 0.313/0.331 at -0.14, 0.292/0.306 at -0.18.
-- Film face, bright/dark tenth, median: 81.4/25.0, 51.6 (T-D 87.2/28.0, 43.8). 66,456 triangles.
+- Film face, bright/dark tenth, median: 81.4/25.0, 51.6 (T-D 87.2/28.0, 43.8).
 - typecheck 0, dist-check PASS.
 - Disk: four film stills, each budgeted; lowest free 2,060 MB.
-- Freshness check: alone 3 of 3 pass; in the whole suite or beside busy cores 3 of 3 fail (75, 50, 1 pixels), no job of mine beside. Why: UNKNOWN. Logs and steps: details.
+- Freshness check: alone 3 of 3 pass; in the whole suite or beside busy cores 3 of 3 fail (75, 50, 1 pixels), the last two with no job of mine beside. Why: UNKNOWN. Logs and steps: details.
 
 STATED:
 - Clay is calmer: lidded eyes, soft shadow under the nose, column neck, fists closed round the rods; pose and rods untouched.
