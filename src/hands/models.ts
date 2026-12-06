@@ -496,11 +496,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 1.24 },
+      uHeightScale: { value: 0.76 },
       uColBase: { value: new THREE.Color('#ffe070') },
       uColMid: { value: new THREE.Color('#ff6e0c') },
       uColTip: { value: new THREE.Color('#b82a04') },
-      uStrength: { value: 3.35 },
+      uStrength: { value: 3.45 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -524,11 +524,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 1.08 },
+      uHeightScale: { value: 0.72 },
       uColBase: { value: new THREE.Color('#fffbe4') },
       uColMid: { value: new THREE.Color('#ffd04e') },
       uColTip: { value: new THREE.Color('#f0640c') },
-      uStrength: { value: 7.2 },
+      uStrength: { value: 7.4 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
@@ -544,12 +544,12 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Soft billowing grey curling smoke rising over the leaning flame (R29 Item 1 matching T-A)
+  // Denser curling smoke wisp rising directly above the leaning flame tip inside the frame (R30 Item 2 matching T-A)
   const smokeTongues = [
-    createFlameEnvelope(0.040, 0.198, -0.056, 0.008, 0.7, 1.45, 22, 24, 0.58),
-    createFlameEnvelope(0.032, 0.175, -0.042, -0.006, 2.9, -1.60, 20, 22, 0.54),
+    createFlameEnvelope(0.048, 0.195, -0.028, 0.008, 0.7, 1.75, 22, 24, 0.56),
+    createFlameEnvelope(0.038, 0.175, 0.014, -0.006, 2.9, -1.90, 20, 22, 0.52),
   ];
-  for (const sg of smokeTongues) sg.translate(0, 0.108, 0);
+  for (const sg of smokeTongues) sg.translate(0, 0.058, 0);
   const smokeGeo = mergeGeometries(smokeTongues);
   const smokeShaderMat = new THREE.ShaderMaterial({
     name: 'torch_smoke_plume_shader',
@@ -586,20 +586,21 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       }
       void main() {
         float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
-        float edge = pow(smoothstep(0.24, 0.96, ndotv), 2.1);
-        vec3 p = vLocalPos * vec3(20.0, 11.0, 20.0) - vec3(0.0, uTimeS * 1.1, 0.0) + vec3(vPhase * 2.3);
+        float edge = pow(smoothstep(0.14, 0.88, ndotv), 1.35);
+        vec3 p = vLocalPos * vec3(28.0, 15.0, 28.0) - vec3(0.0, uTimeS * 1.1, 0.0) + vec3(vPhase * 2.3);
         float w1 = vnoise(p);
-        float w2 = vnoise(p * 2.1 + vec3(2.4, -1.7, 3.1));
-        float curl = smoothstep(0.32, 0.84, w1 * 0.62 + w2 * 0.38);
-        float fade = smoothstep(0.06, 0.24, vH) * pow(1.0 - smoothstep(0.36, 0.96, vH), 1.35);
-        float a = edge * curl * fade * 0.44;
+        float w2 = vnoise(p * 2.3 + vec3(2.4, -1.7, 3.1));
+        float w3 = vnoise(p * 4.5 + vec3(-1.3, 2.8, -0.9));
+        float curl = smoothstep(0.24, 0.72, w1 * 0.50 + w2 * 0.34 + w3 * 0.16);
+        float fade = smoothstep(0.04, 0.18, vH) * pow(1.0 - smoothstep(0.45, 0.98, vH), 1.15);
+        float a = edge * curl * fade * 0.68;
         if (a < 0.003) discard;
-        // Soft translucent mid-grey smoke clearly readable over dark background (T-A!)
-        vec3 col = mix(vec3(0.095, 0.092, 0.090), vec3(0.048, 0.048, 0.050), smoothstep(0.0, 0.78, vH));
+        // Denser curling smoky-grey wisp clearly readable above the flame over the dark studio backdrop (T-A!)
+        vec3 col = mix(vec3(0.24, 0.23, 0.225), vec3(0.135, 0.138, 0.145), smoothstep(0.0, 0.78, vH));
         gl_FragColor = vec4(col, a);
       }
     `,
-    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 1.72 } },
+    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 1.12 } },
     transparent: true,
     depthWrite: false,
     blending: THREE.NormalBlending,

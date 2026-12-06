@@ -408,12 +408,12 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     vor.inputs["Scale"].default_value = 84.0
     nt.links.new(pos, vor.inputs["Vector"])
 
-    # Hammered rusty-brown wrought iron with worn bright metallic bevelled edges (T-A, R29 Item 2: NEVER flat black tape!)
+    # Hammered rusty-brown wrought iron with worn bright metallic bevelled edges (T-A, R30: med L* ~19.7, C* ~5.5, hue ~60 deg)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.18
-    ramp.color_ramp.elements[0].color = (min(1.0, 0.030 * gain), min(1.0, 0.022 * gain), min(1.0, 0.017 * gain), 1.0)
-    ramp.color_ramp.elements[1].position = 0.80
-    ramp.color_ramp.elements[1].color = (min(1.0, 0.095 * gain), min(1.0, 0.072 * gain), min(1.0, 0.054 * gain), 1.0)
+    ramp.color_ramp.elements[0].position = 0.16
+    ramp.color_ramp.elements[0].color = (min(1.0, 0.058 * gain), min(1.0, 0.038 * gain), min(1.0, 0.026 * gain), 1.0)
+    ramp.color_ramp.elements[1].position = 0.78
+    ramp.color_ramp.elements[1].color = (min(1.0, 0.155 * gain), min(1.0, 0.108 * gain), min(1.0, 0.074 * gain), 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
     # Warm rusty-brown oxide mottling across hammered faces + worn bright iron along edges (Pointiness)
@@ -424,50 +424,50 @@ def make_forged_iron_mat(name="mat_forged_iron", gain=1.0):
     nt.links.new(pos, rust_n.inputs["Vector"])
 
     edge_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    edge_ramp.color_ramp.elements[0].position = 0.48
+    edge_ramp.color_ramp.elements[0].position = 0.36
     edge_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    edge_ramp.color_ramp.elements[1].position = 0.80
-    edge_ramp.color_ramp.elements[1].color = (0.42, 0.42, 0.42, 1.0)
+    edge_ramp.color_ramp.elements[1].position = 0.72
+    edge_ramp.color_ramp.elements[1].color = (0.72, 0.72, 0.72, 1.0)
     nt.links.new(rust_n.outputs["Fac"], edge_ramp.inputs["Fac"])
 
     mix_rust = nt.nodes.new("ShaderNodeMix")
     mix_rust.data_type = "RGBA"
-    mix_rust.inputs["B"].default_value = (min(1.0, 0.092 * gain), min(1.0, 0.048 * gain), min(1.0, 0.026 * gain), 1.0)
+    mix_rust.inputs["B"].default_value = (min(1.0, 0.195 * gain), min(1.0, 0.092 * gain), min(1.0, 0.042 * gain), 1.0)
     nt.links.new(edge_ramp.outputs["Color"], mix_rust.inputs["Factor"])
     nt.links.new(ramp.outputs["Color"], mix_rust.inputs["A"])
 
     # Worn bright hammered iron edges along strap & hoop arrises (T-A!)
     geom_ir = nt.nodes.new("ShaderNodeNewGeometry")
     worn_ramp = nt.nodes.new("ShaderNodeValToRGB")
-    worn_ramp.color_ramp.elements[0].position = 0.56
+    worn_ramp.color_ramp.elements[0].position = 0.525
     worn_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    worn_ramp.color_ramp.elements[1].position = 0.64
-    worn_ramp.color_ramp.elements[1].color = (0.72, 0.72, 0.72, 1.0)
+    worn_ramp.color_ramp.elements[1].position = 0.595
+    worn_ramp.color_ramp.elements[1].color = (0.85, 0.85, 0.85, 1.0)
     nt.links.new(geom_ir.outputs["Pointiness"], worn_ramp.inputs["Fac"])
 
     mix_worn = nt.nodes.new("ShaderNodeMix")
     mix_worn.data_type = "RGBA"
-    mix_worn.inputs["B"].default_value = (min(1.0, 0.22 * gain), min(1.0, 0.195 * gain), min(1.0, 0.17 * gain), 1.0)
+    mix_worn.inputs["B"].default_value = (min(1.0, 0.38 * gain), min(1.0, 0.33 * gain), min(1.0, 0.28 * gain), 1.0)
     nt.links.new(worn_ramp.outputs["Color"], mix_worn.inputs["Factor"])
     nt.links.new(mix_rust.outputs["Result"], mix_worn.inputs["A"])
     nt.links.new(mix_worn.outputs["Result"], bsdf.inputs["Base Color"])
 
-    # Worn edges catch crisp metallic glint (0.76); hammered faces = 0.46; rusty crevices = 0.12
+    # Worn edges catch crisp metallic glint (0.84); hammered rusty iron body stays low-metallic (0.18) so rust-brown diffuse reads cleanly
     met_mix = nt.nodes.new("ShaderNodeMix")
     met_mix.data_type = "FLOAT"
-    met_mix.inputs["A"].default_value = 0.46
-    met_mix.inputs["B"].default_value = 0.78
+    met_mix.inputs["A"].default_value = 0.18
+    met_mix.inputs["B"].default_value = 0.84
     nt.links.new(worn_ramp.outputs["Color"], met_mix.inputs["Factor"])
     nt.links.new(met_mix.outputs["Result"], bsdf.inputs["Metallic"])
 
     r_base = nt.nodes.new("ShaderNodeMapRange")
-    r_base.inputs["To Min"].default_value = 0.46
-    r_base.inputs["To Max"].default_value = 0.76
+    r_base.inputs["To Min"].default_value = 0.44
+    r_base.inputs["To Max"].default_value = 0.72
     nt.links.new(noise.outputs["Fac"], r_base.inputs["Value"])
 
     r_mix = nt.nodes.new("ShaderNodeMix")
     r_mix.data_type = "FLOAT"
-    r_mix.inputs["B"].default_value = 0.34
+    r_mix.inputs["B"].default_value = 0.26
     nt.links.new(worn_ramp.outputs["Color"], r_mix.inputs["Factor"])
     nt.links.new(r_base.outputs["Result"], r_mix.inputs["A"])
     nt.links.new(r_mix.outputs["Result"], bsdf.inputs["Roughness"])
