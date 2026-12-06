@@ -1,39 +1,38 @@
 Decision needed: None
 The build keeps running.
 
-Status 169 (Dec 6, 2026, 5:59 AM MT clock reading): The burial film camera now sees the gold mask instead of the stone lid. Phase 3 graphics work continues, with 4.68 measured hours left until your review. The private playable version hasn’t changed. Checking the pictures and freeing disk space delayed this update.
+Status 171 · Dec 6, 2026 · Phase 3 graphics work. At 6:53:56 AM MT, 3.78 measured hours remained until your 36-hour graphics review, not until project completion. This update missed 6:55 AM MT: the picture transfer ran out of disk space, and I took too long finishing the report after it resumed.
 
 What landed:
-- MEASURED: I moved the film camera to the open side of the sarcophagus. The mask, lid movement and player camera are unchanged.
-- MEASURED: At 25 positions along the shot, the fully open lid cleared all four sightlines to the mask’s face and collar.
+- MEASURED: The raised bronze ribs on the Blade Bridge now fan out from the hub. Only their direction changed; the finish and chains stayed put.
+- The correction is in the build source. Neither the private playable walk nor the earlier full preview has been updated.
 
 Attached:
-- Burial: start with Work in Progress 3195 beside Burial Mask Reference. The old angle hides the face; the revised angle shows the face and collar. In 3192, the wrapped head is what remains after the player takes the mask. These are matched trials, not fresh renders of the shared build.
-- Gallery and kings: 3186 shows the lighter statue bases in play; 3184 shows the unchanged film detail. The coarse trial in 3180 loses the base edges. Low dust in 2996 covers less of the aisle than in the attached Look Pick. In 3287, compare the first king’s fists with his forearms at walking distance. The statues are still being refined, not marked approved.
-- Torch and scorpion: clip 3228 shows the player carrying the torch upright while turning away. It does not show the fingers closing around the handle; 3221 shows the failed lift, with the torch floating. Scorpion still 3247 and clip 3239 use a fixed camera at player height, not a freely aimed encounter.
-- Route: 3261 compares the light beyond the return doorway. In 3267 the sand still meets the canyon rock abruptly; 3303 shows a ceiling-soot trial in the pillar hall. None of these three changes went into the shared build.
-- Preview 03 — Unified Nine-Area World Walk is attached. It is the latest full preview and predates the camera fix.
+- Blade Bridge — Original Bronze: watch Corrected Sunburst — Outward Crossing (3459) and Return Crossing (3460). Compare Corrected Sunburst — Midspan (3464) against the separate Blade Bridge Reference. Rejected Hub Mapping — Midspan (3470) is not the selected change.
+- Gallery — Sand at the Near Bases: Standing Gallery View — Film Control (3485) is unchanged; Standing Gallery View — Playable Trial (3486) tests how sand meets the near bases. See Passing Right (3488) for the angular cut. Look Pick and Gallery of Kings Reference are separate targets, not build pictures.
+- Hands — Folded Sleeves in Play: Picking Up and Carrying Both Tools (3504), then Turning Away With Both Tools (3505). The torch cup remains dark; this trial is not installed.
+- First King — Fingers Around the Rods (3591) shows the fists at walking height. Burial — First View of the Mask (3506, 3508–3513) shows film timing; Earlier Live Look-Away (3507) is in camp, not beside the sarcophagus.
+- Preview 03 — Unified Nine-Area World Walk is the latest full preview. It predates the bridge correction.
 
 Phases remaining:
 
 | Phase | Work | What you receive |
 | --- | --- | --- |
-| 3 · Look sample | Refine the gallery, hands and scorpion stand-ins. | Two reference comparisons, a gallery clip and a human-motion clip for your first visual review. |
+| 3 · Look sample | Refine gallery, statues, hands and scorpion. | Reference comparisons, a gallery clip and a human-motion clip for your first visual review. |
 | 4 · Rooms and props | Refine the other rooms alongside Phase 3. | Each scene shown beside its reference. |
 | 5 · Sound | Stopped unless you reopen it. | Samplers and a credit count if work resumes. |
-| 6 · Full walk | Assemble and check the whole walk. | Full preview and private working experience. |
-| 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus portfolio files, review page and live experience. |
+| 6 · Full walk | Assemble and check the whole expedition. | Full preview and private playable walk for review. |
+| 7 · Delivery | Confirm render host with you before final rendering. | Both 4K cuts, with and without the prompt, plus portfolio files and the live experience. |
 
 Open items:
-- Watch the whole mask reveal at normal speed. Confirm that a player can still look away without the camera pulling them back.
-- Check the torch grasp and scorpion encounter during ordinary play. Compare the king’s hands with his forearms as the player walks past.
-- Refine the gallery dust and bases, treasury colour, doorway light and canyon edge against their references. Check the bridge on the return walk.
-- Completion date: UNKNOWN until visual review and render-host choice. The next status is due by 6:29 AM MT.
+- Refine the first king’s fingers, the gallery sand edge and the bridge hub at walking height. The statues remain under refinement, not approved.
+- Check free turns during tool pickup and the burial reveal, scorpion feet on sloping sand, live dust, treasury cloth, canyon ground and the return doorway.
+- The next clock-based status was due at 7:23 AM MT. Later findings belong there. Final ETA: UNKNOWN.
 
-Quality: project score UNKNOWN; lowest-scoring scene UNKNOWN. No unit has been judged: zero clear, zero parked, zero Accepted by Brandon. The gallery is staging in code; it, the hands and the scorpion still contain stand-ins. Target: 9; minimum: 7.
+Quality: project score UNKNOWN; lowest-scoring scene UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon. The gallery is staging in code; it, the hands and the scorpion still contain stand-ins. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 31.32 of 36 used; 4.68 left until your graphics review. This interval added 27.5 minutes. STATED: 36 hours is a review point, not a deadline. About 2.9 earlier hours are ESTIMATED and excluded.
+Quality hours: MEASURED 32.22 of 36 used; 3.78 left at the 6:53:56 AM MT reading. This interval added 27.9 minutes. About 2.9 earlier hours are ESTIMATED and excluded.
 
-Renders / ElevenLabs credits: stills and short motion trials only; no new full preview or final render. MEASURED: 2,085 of 3,000 sound credits used; none this turn. Sound remains stopped.
+Renders / ElevenLabs credits: stills and short motion trials only; no new full render or deployment. Last recorded spend: 2,085 of 3,000 credits; none this interval. Sound remains stopped.
 
-Links: [Burial film camera change](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/4a7719c4100b8df114bcbaa52a58aab1531dad97) · [Build record and picture guide](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/b016033321ca1ccfd09c87822dbb1a76407b9c97) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Build record and picture guide](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
