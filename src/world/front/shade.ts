@@ -205,9 +205,9 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
     reflectedLight.directSpecular *= 1.0 - sh;
     // under the rim and in the slot less of the sky is open
     float deep = smoothstep(9.7, 11.5, vFrontWorld.z);
-    // and what comes is thrown back by red rock
+    // and what comes is the cool sky's own (sheet: slot rock reads #3A1F18..#542E23, a red-brown, not a pure red)
     float closed = max(rim, deep);
-    reflectedLight.indirectDiffuse *= mix(1.0, 0.62, rim) * mix(1.0, 0.5, deep) * mix(vec3(1.0), vec3(1.0, 0.84, 0.7), closed);
+    reflectedLight.indirectDiffuse *= mix(1.0, 0.62, rim) * mix(1.0, 0.9, deep) * mix(vec3(1.0), ${strata >= 1 ? 'vec3(0.78, 1.25, 1.7)' : strata > 0 ? 'vec3(0.92, 1.02, 1.12)' : 'vec3(0.97, 0.94, 0.9)'}, closed);
   }`,
       );
   };
