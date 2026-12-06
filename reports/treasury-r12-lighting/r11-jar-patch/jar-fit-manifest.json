@@ -1,0 +1,90 @@
+{
+  "kind": "treasury-r11-jar-geometry-fit-patch",
+  "sourceBranch": "agent/treasury-r11-art",
+  "sourceCommit": "03b88dd8a0074a3a7fdf98ca2f5f137c07518414",
+  "jarTrialCommit": "55d20a7c",
+  "baseMainCommit": "b80da819",
+  "patchFile": "reports/treasury-r12-lighting/r11-jar-patch/r11-jar-geometry.patch",
+  "patchBytes": 86377,
+  "patchSha256": "80ff5134cdb39617c4129d251c79c8ff9e9957213fee592c444b49db48b07366",
+  "applyCheckCommand": "git apply --check reports/treasury-r12-lighting/r11-jar-patch/r11-jar-geometry.patch",
+  "touchedFiles": {
+    "src/world/treasury/clayJars.ts": "46f0fc11fead5291f782da1caf5dd0a3e4f2d3e09fd06a5f11db239c5d79040c",
+    "src/world/treasury/clayJars.test.ts": "8067bd06e1df9285b8eaed52ce80edd0000a85469ffa7716147b91a8ed577956",
+    "src/world/treasury/geometry.ts": "e8656bd90941b8a51beae44ab750098f2f298f2cce25e3f49bbea794b734ba39",
+    "src/world/treasury/materials.ts": "6fab393c52ec110d9a2cc82e0201b76c72d7bc90ca0dc0b4b003de4458f9812d",
+    "src/world/treasury/textures.ts": "064960850ddf8f6b288b4352c5f0b7ab8a4ee84cf1aadcfd07f026a53ae5f835"
+  },
+  "constraintsPreserved": {
+    "registryUnchanged": true,
+    "zeroBlackDecals": true,
+    "zeroShaderPaintedDarkening": true,
+    "zeroLightOrExposureEdits": true,
+    "zeroBudgetDuplication": true,
+    "hallControlSha256": "abdd31fe89ac751c371f4fb10f0b16e4ab172b017141826dfda98db62c64b5fe",
+    "emptyChestSha256": "aa16c2b2b9c62f7ccb9367d2e8cbb920bfc97dfbf7d3f22c8032c95d521c70b3"
+  },
+  "r11ProofManifestPath": "reports/treasury-r11-art/trial-jar-contact/r11_jars_manifest.json",
+  "r11Proofs": {
+    "hall_control": {
+      "file": "r11_jars_hall_control.png",
+      "bytes": 638081,
+      "sha256": "abdd31fe89ac751c371f4fb10f0b16e4ab172b017141826dfda98db62c64b5fe",
+      "view": "pillars.s04"
+    },
+    "walk_in": {
+      "file": "r11_jars_walk_in.png",
+      "bytes": 764497,
+      "sha256": "7f4a5a532c618c5e46616a1f8ce81a6653f5dcc1db1a13f4e9662ee603213828",
+      "tick": 9462,
+      "x": 10,
+      "z": -40.162,
+      "yaw": -1.483
+    },
+    "motion_relief": {
+      "file": "r11_jars_motion_relief.png",
+      "bytes": 1205272,
+      "sha256": "8c52e5d490f28469f1c1bbebe2fee4f3fa22a1c0977f7e2b082748ddd50cd695",
+      "tick": 10200,
+      "x": 8.492,
+      "z": -40.971,
+      "yaw": 1.078
+    },
+    "walk_out": {
+      "file": "r11_jars_walk_out.png",
+      "bytes": 942256,
+      "sha256": "0470f9199ae630d9ab84fd5237912afa6efd5f08b1baa5a440642a3438156721",
+      "tick": 10650,
+      "x": 6.868,
+      "z": -40.909,
+      "yaw": 2.207
+    },
+    "s05": {
+      "file": "r11_jars_s05.png",
+      "bytes": 1197002,
+      "sha256": "79e8ae508249768f1eb8f0d671ec1e357d012095ef4b3854b0a040bae45c1b29",
+      "tick": 10650,
+      "opened": true,
+      "jewelTaken": true,
+      "wallBrushed": true
+    },
+    "near_pots": {
+      "file": "r11_jars_near_pots.png",
+      "bytes": 1052794,
+      "sha256": "7cf22249af6fb69636e55e33ff1bf61ae3f1d22bb82b4c0c9cf717bebaef7ba2",
+      "tick": 10650,
+      "opened": true,
+      "jewelTaken": true,
+      "wallBrushed": true
+    },
+    "empty_chest": {
+      "file": "r11_jars_empty_chest.png",
+      "bytes": 1001668,
+      "sha256": "aa16c2b2b9c62f7ccb9367d2e8cbb920bfc97dfbf7d3f22c8032c95d521c70b3",
+      "tick": 10650,
+      "opened": true,
+      "jewelTaken": true,
+      "wallBrushed": true
+    }
+  }
+}

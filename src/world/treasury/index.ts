@@ -94,14 +94,22 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     unit: TREASURY_UNIT,
   };
 
+  const NON_SHADOW_RECEIVERS = /flame|dust|cobweb|veil/i;
+  const SHADOW_CASTERS = /chest|wheel|table|doorway/i;
   group.add(built.heroChestLidPivot);
   for (const m of built.meshes) {
+    if (!NON_SHADOW_RECEIVERS.test(m.name)) {
+      m.receiveShadow = true;
+      if (SHADOW_CASTERS.test(m.name)) {
+        m.castShadow = true;
+      }
+    }
     if (m.parent !== built.heroChestLidPivot) {
       group.add(m);
     }
   }
 
-  // Warm flickering wall sconce PointLight (config/look.json fires: #ff8c2e, 2250 K, decay 2.0)
+  // Warm flickering wall sconce PointLight with local physical falloff and real shadow occlusion
   const sconceLight = new THREE.PointLight(
     TREASURY_SCONCE.lightColor,
     TREASURY_SCONCE.baseIntensity,
@@ -114,6 +122,12 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     TREASURY_SCONCE.flamePos[1],
     TREASURY_SCONCE.flamePos[2],
   );
+  sconceLight.castShadow = true;
+  sconceLight.shadow.mapSize.set(512, 512);
+  sconceLight.shadow.camera.near = 0.28;
+  sconceLight.shadow.camera.far = TREASURY_SCONCE.distance;
+  sconceLight.shadow.bias = -0.0008;
+  sconceLight.shadow.normalBias = 0.06;
   sconceLight.userData = {
     isStandIn: true,
     standin: true,
