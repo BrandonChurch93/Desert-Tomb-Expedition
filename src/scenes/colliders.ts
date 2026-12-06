@@ -55,6 +55,8 @@ export interface BoxCollider {
   centre: Vec3;
   size: Vec3;
   turnYRad: number;
+  /** Use the rendered Three.js Y rotation for contact with the two outdoor canyon banks. */
+  canyonDrawnYaw?: boolean;
   tiltXRad: number;
   tiltZRad: number;
   moves: boolean;
@@ -73,6 +75,12 @@ function classifySolid(kind: string): ColliderCategory {
 }
 
 const DEG2RAD = Math.PI / 180;
+// These measured banks are in the camp's layout even though they frame the entrance.
+// Other turned props and the escape boulder retain their established contact behavior.
+const BENT_CANYON_BANKS = new Set([
+  'Cliff, left of the bent canyon, out to the face at the mouth',
+  'Cliff, right of the bent canyon, out to the face at the mouth',
+]);
 
 /** Build colliders for all areas (1 through 9, including 4a) directly from world/layout.json. */
 export function buildLayoutColliders(): BoxCollider[] {
@@ -91,6 +99,7 @@ export function buildLayoutColliders(): BoxCollider[] {
         centre: [s.centre[0], s.centre[1], s.centre[2]],
         size: [s.size[0], s.size[1], s.size[2]],
         turnYRad: (s.turn_y_deg ?? 0) * DEG2RAD,
+        ...(area.unit === 'camp' && s.kind === 'rock' && BENT_CANYON_BANKS.has(s.name) ? { canyonDrawnYaw: true } : {}),
         tiltXRad: (s.tilt_x_deg ?? 0) * DEG2RAD,
         tiltZRad: (s.tilt_z_deg ?? 0) * DEG2RAD,
         moves: Boolean(s.moves),
@@ -259,8 +268,10 @@ export function resolveHorizontalCollision(
     // Transform walker XZ into collider local space
     const dx = rx - c.centre[0];
     const dz = rz - c.centre[2];
-    const cos = Math.cos(-c.turnYRad);
-    const sin = Math.sin(-c.turnYRad);
+    // Positive rotation about world Y has the opposite sign in the 2-D XZ calculation.
+    const turn = c.canyonDrawnYaw ? -c.turnYRad : c.turnYRad;
+    const cos = Math.cos(-turn);
+    const sin = Math.sin(-turn);
     const lx = dx * cos - dz * sin;
     const lz = dx * sin + dz * cos;
 
@@ -292,8 +303,8 @@ export function resolveHorizontalCollision(
         }
       }
       // Rotate push vector back to world space
-      const wCos = Math.cos(c.turnYRad);
-      const wSin = Math.sin(c.turnYRad);
+      const wCos = Math.cos(turn);
+      const wSin = Math.sin(turn);
       rx += pushX * wCos - pushZ * wSin;
       rz += pushX * wSin + pushZ * wCos;
     }
