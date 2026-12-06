@@ -407,6 +407,7 @@ export class Engine {
 
   reset(): void {
     this.clock.tick = 0;
+    this.galleryPlayTimeS = null;
     if (this.sceneKind === 'heavy-test') {
       const arena = heavyArena(this.config, this.place.hall);
       this.initial = heavyInitial(this.config, this.place.hall, this.seed);
@@ -477,13 +478,23 @@ export class Engine {
 
   // ---- blockout live / autopilot / reading test --------------------------------------------------------------
 
+  /**
+   * Ordinary play only (keys and mouse): the time the gallery's flames, lit air and low dust are drawn at, the walk's
+   * own tick in seconds. Null from every reset (so from every still), and not used while the clock is stepped or a
+   * session presents: a page that has been played draws stills, takes and seeks as a fresh page does.
+   */
+  private galleryPlayTimeS: number | null = null;
+
   private syncBlockoutVisuals(mechanisms?: MechanismState): void {
     if (!this.blockout || !this.walkSim) return;
     const s = this.walkSim.state;
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];
-    this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);
+    // The gallery's play time is for the app's own real-time loop alone: never while the clock is stepped (stills on a
+    // capture page, takes, seeks, the stepped capture path, a session's test) and never in a session.
+    const galleryPlayTimeS = this.clock.stepped || this.renderer.xr.isPresenting ? null : this.galleryPlayTimeS;
+    this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs, galleryPlayTimeS);
     this.blockout.syncTools(s.tools);
     if (!this.readingTestView) {
       const outside = s.walker.z > 0;
@@ -497,6 +508,9 @@ export class Engine {
     if (!this.walkSim || !this.blockout) return;
     const stepped = stepLiveTicks(this.walkSim, this.blockout.colliders, liveNumbers(this.config), input, ticks);
     this.clock.advance(stepped);
+    // Ordinary play: the gallery's flames, lit air and low dust follow the walk's own tick. Only when whole ticks were
+    // stepped, so a turn alone and a withheld frame change nothing. No other room is stepped.
+    if (stepped > 0) this.galleryPlayTimeS = this.walkSim.state.tick / this.config.clock.tickHz;
     this.syncBlockoutVisuals();
   }
 

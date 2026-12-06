@@ -1254,8 +1254,17 @@ export class BlockoutScene {
     this.step(state.tick, 1 / (state.tickHz || 60));
   }
 
-  /** Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state. */
-  syncFromMechanisms(m: MechanismState, messages: readonly WorldMessagePlacement[] = []): void {
+  /**
+   * Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state.
+   * `galleryPlayTimeS`: ordinary play alone gives it (the walk's own tick in seconds), and only the gallery's flames,
+   * lit air and low dust take it; every other room keeps the scene's stepped time. Left out or null (every still,
+   * take, seek and stepped capture), the gallery takes the scene's stepped time as before.
+   */
+  syncFromMechanisms(
+    m: MechanismState,
+    messages: readonly WorldMessagePlacement[] = [],
+    galleryPlayTimeS: number | null = null,
+  ): void {
     // Area 2 (front): tomb door slab (and parented sealSocket) grinds 3.2 m down into floor
     if (this.refs.tombDoorSlab) {
       this.refs.tombDoorSlab.position.y = this.refs.tombDoorBaseY - m.tombDoorOpenProgress * 3.2;
@@ -1315,7 +1324,7 @@ export class BlockoutScene {
     this.mechanismsSync();
 
     // Area 7 (gallery + scorpion): wall torches and articulated scorpion position & defeated tilt
-    this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);
+    this.galleryUnit.setLitTorches(m.galleryTorchesLit, galleryPlayTimeS ?? this.simTimeS);
     if (this.refs.scorpionMesh) {
       this.refs.scorpionMesh.position.set(
         m.scorpionPosition[0],
