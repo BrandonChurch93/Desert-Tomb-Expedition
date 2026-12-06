@@ -122,6 +122,7 @@ export type WalkActionKind =
   | 'light_pillars_oil'
   | 'align_four_mirrors'
   | 'pry_treasury_chest'
+  | 'take_treasury_jewel'
   | 'brush_treasury_wall'
   | 'light_bridge_oil'
   | 'pull_bridge_chain'
@@ -627,8 +628,14 @@ export class WalkSimulation {
           return false;
         }
         m.treasuryChestOpened = true;
-        m.treasuryJewelTaken = true;
         m.treasurySmallCreaturesScattered = true;
+        break;
+      }
+      case 'take_treasury_jewel': {
+        if (!m.treasuryChestOpened || m.treasuryJewelTaken) {
+          return false;
+        }
+        m.treasuryJewelTaken = true;
         break;
       }
       case 'brush_treasury_wall': {
@@ -925,7 +932,9 @@ export function buildFullRouteScript(options: {
       { kind: 'move_to', to: [5.3, -3.5, -39.75], targetStateId: 'treasury_entry' },
       { kind: 'move_to', to: [10, -3.5, -40.162] },
       { kind: 'action', action: 'pry_treasury_chest', targetStateId: 'treasury_chest_opened' },
-      { kind: 'wait', seconds: 11 },
+      { kind: 'wait', seconds: 5 },
+      { kind: 'action', action: 'take_treasury_jewel' },
+      { kind: 'wait', seconds: 6 - 1 / 60 },
       { kind: 'move_to', to: [7.6, -3.5, -41.45] },
       { kind: 'action', action: 'brush_treasury_wall', targetStateId: 'treasury_wall_cleared' },
       { kind: 'wait', seconds: 6 },
