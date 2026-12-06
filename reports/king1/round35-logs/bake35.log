@@ -1,0 +1,631 @@
+far fist {
+ "cell_x_y_w_h": [
+  426,
+  923,
+  20,
+  40
+ ],
+ "points": 3524,
+ "of them the fist proper (the rest its wrist band)": 3188,
+ "S1 surface": {
+  "points": 3188,
+  "up-tilted points (stored normal up > 0.3)": 1092,
+  "their centre": [
+   -3.356,
+   -0.629,
+   -75.57
+  ],
+  "distance to torch left_2, m": 1.812,
+  "cosine to the torch, q10 q50 q90": [
+   -0.868,
+   -0.273,
+   0.367
+  ],
+  "share facing the torch": 0.326,
+  "plain direct term max(0,cos)/d^2, mean": 0.027,
+  "torch stands below the fist by, m": 0.375
+ },
+ "S2 second UV": {
+  "texel box of the fist, columns x rows": [
+   12,
+   18
+  ],
+  "distinct texels under all its points": 200,
+  "surface, cm2": 7073.799,
+  "triangles' summed area on the sheet, texels (counts overlaps)": 3005.13,
+  "cm2 of surface per distinct texel": 35.369,
+  "distinct texels under the up-tilted points": 86,
+  "of those, also under points that do NOT tilt up": 64,
+  "rows (0 = cell top) of the up-tilted points, q10 q50 q90": [
+   7,
+   8,
+   13
+  ],
+  "rows of the other points, q10 q50 q90": [
+   11,
+   19,
+   23
+  ],
+  "angle between a point's present normal and its build-time normal, deg, q50 q90 (all / up-tilted)": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "angle between the present normal and the chart direction (from the fist's middle), deg, q50 q90 (up-tilted)": [
+   16.122,
+   41.862
+  ],
+  "build-time normal up-component of the now up-tilted points, q10 q50 q90": [
+   0.391,
+   0.608,
+   0.903
+  ],
+  "chart direction up-component of the now up-tilted points, q10 q50 q90": [
+   0.22,
+   0.804,
+   0.959
+  ]
+ },
+ "S3 texel": {
+  "texels the recipe laid in the cell": 423,
+  "recipe run again against installed sheets, per sheet [worst abs difference, median, share of texels within 2% of the sheet range]": [
+   [
+    1.572,
+    0.0,
+    0.983
+   ],
+   [
+    0.134,
+    0.0,
+    0.983
+   ],
+   [
+    0.009,
+    0.0,
+    0.983
+   ],
+   [
+    0.042,
+    0.0,
+    0.986
+   ],
+   [
+    0.015,
+    0.0,
+    0.986
+   ]
+  ],
+  "by row of the cell (top = straight up)": {
+   "4": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.313,
+    "left_2 sheet alone": 0.241,
+    "recipe again": 0.312,
+    "filling normal up, mean": 0.546
+   },
+   "5": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.426,
+    "left_2 sheet alone": 0.36,
+    "recipe again": 0.426,
+    "filling normal up, mean": 0.564
+   },
+   "6": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.407,
+    "left_2 sheet alone": 0.344,
+    "recipe again": 0.408,
+    "filling normal up, mean": 0.472
+   },
+   "7": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.559,
+    "left_2 sheet alone": 0.469,
+    "recipe again": 0.559,
+    "filling normal up, mean": 0.693
+   },
+   "8": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.676,
+    "left_2 sheet alone": 0.562,
+    "recipe again": 0.678,
+    "filling normal up, mean": 0.579
+   },
+   "9": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.71,
+    "left_2 sheet alone": 0.617,
+    "recipe again": 0.71,
+    "filling normal up, mean": 0.487
+   },
+   "10": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.676,
+    "left_2 sheet alone": 0.588,
+    "recipe again": 0.677,
+    "filling normal up, mean": 0.431
+   },
+   "11": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.766,
+    "left_2 sheet alone": 0.669,
+    "recipe again": 0.767,
+    "filling normal up, mean": 0.312
+   },
+   "12": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.747,
+    "left_2 sheet alone": 0.624,
+    "recipe again": 0.751,
+    "filling normal up, mean": 0.182
+   },
+   "13": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.806,
+    "left_2 sheet alone": 0.673,
+    "recipe again": 0.81,
+    "filling normal up, mean": 0.098
+   },
+   "14": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.147,
+    "left_2 sheet alone": 0.99,
+    "recipe again": 1.149,
+    "filling normal up, mean": -0.141
+   },
+   "15": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.185,
+    "left_2 sheet alone": 1.009,
+    "recipe again": 1.189,
+    "filling normal up, mean": -0.151
+   },
+   "16": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.275,
+    "left_2 sheet alone": 1.092,
+    "recipe again": 1.217,
+    "filling normal up, mean": -0.2
+   },
+   "17": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.331,
+    "left_2 sheet alone": 1.165,
+    "recipe again": 1.281,
+    "filling normal up, mean": -0.465
+   },
+   "18": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.46,
+    "left_2 sheet alone": 1.289,
+    "recipe again": 1.427,
+    "filling normal up, mean": -0.603
+   },
+   "19": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.557,
+    "left_2 sheet alone": 1.375,
+    "recipe again": 1.539,
+    "filling normal up, mean": -0.609
+   },
+   "20": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.502,
+    "left_2 sheet alone": 1.312,
+    "recipe again": 1.504,
+    "filling normal up, mean": -0.607
+   },
+   "21": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.598,
+    "left_2 sheet alone": 1.394,
+    "recipe again": 1.599,
+    "filling normal up, mean": -0.607
+   },
+   "22": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.639,
+    "left_2 sheet alone": 1.429,
+    "recipe again": 1.641,
+    "filling normal up, mean": -0.642
+   },
+   "23": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.486,
+    "left_2 sheet alone": 1.271,
+    "recipe again": 1.487,
+    "filling normal up, mean": -0.719
+   },
+   "24": {
+    "texels": 18,
+    "installed light (five sheets), mean": 2.117,
+    "left_2 sheet alone": 1.875,
+    "recipe again": 2.118,
+    "filling normal up, mean": -0.575
+   },
+   "25": {
+    "texels": 18,
+    "installed light (five sheets), mean": 2.137,
+    "left_2 sheet alone": 1.892,
+    "recipe again": 2.137,
+    "filling normal up, mean": -0.587
+   },
+   "26": {
+    "texels": 17,
+    "installed light (five sheets), mean": 1.926,
+    "left_2 sheet alone": 1.693,
+    "recipe again": 1.827,
+    "filling normal up, mean": -0.659
+   },
+   "27": {
+    "texels": 10,
+    "installed light (five sheets), mean": 1.255,
+    "left_2 sheet alone": 1.067,
+    "recipe again": 1.256,
+    "filling normal up, mean": -0.869
+   }
+  },
+  "installed light under the up-tilted points, q10 q50 q90": [
+   0.305,
+   0.815,
+   1.372
+  ],
+  "under the other points, q10 q50 q90": [
+   0.562,
+   1.344,
+   1.999
+  ],
+  "texels whose filling normal tilts up (> 0.3): installed light q50": 0.511,
+  "the rest: q50": 1.625
+ },
+ "S4 light term": {
+  "old hand points the recipe draws on": 2906,
+  "their baked light (five base sheets), q10 q50 q90": [
+   0.0,
+   0.013,
+   1.532
+  ],
+  "mean": 0.334,
+  "old points that faced up (normal up > 0.3): count, light q50, mean": [
+   937,
+   0.012,
+   0.24
+  ],
+  "old points that faced up steeply (> 0.7): count, light q50": [
+   432,
+   0.021
+  ],
+  "the rest: count, light q50, mean": [
+   1969,
+   0.014,
+   0.379
+  ],
+  "recipe light for a texel facing": {
+   "straight up": 0.684,
+   "straight down": 0.883,
+   "x+ (toward the hall's middle)": 1.07,
+   "x- (toward the wall)": 0.97,
+   "z+ (toward the hall's door, the near side)": 0.184,
+   "z- (toward torch left_2, the far side)": 2.375
+  },
+  "recipe light at the present normals of the up-tilted points (if each point had a texel of its own), q50": 0.719,
+  "at the build-time normals of those points, q50": 0.719
+ }
+}
+near fist {
+ "cell_x_y_w_h": [
+  386,
+  923,
+  20,
+  40
+ ],
+ "points": 3524,
+ "of them the fist proper (the rest its wrist band)": 3188,
+ "S1 surface": {
+  "points": 3188,
+  "up-tilted points (stored normal up > 0.3)": 865,
+  "their centre": [
+   -3.556,
+   -0.604,
+   -75.221
+  ],
+  "distance to torch left_2, m": 2.18,
+  "cosine to the torch, q10 q50 q90": [
+   -0.672,
+   -0.121,
+   0.549
+  ],
+  "share facing the torch": 0.403,
+  "plain direct term max(0,cos)/d^2, mean": 0.031,
+  "torch stands below the fist by, m": 0.406
+ },
+ "S2 second UV": {
+  "texel box of the fist, columns x rows": [
+   12,
+   18
+  ],
+  "distinct texels under all its points": 190,
+  "surface, cm2": 6970.994,
+  "triangles' summed area on the sheet, texels (counts overlaps)": 3286.976,
+  "cm2 of surface per distinct texel": 36.689,
+  "distinct texels under the up-tilted points": 54,
+  "of those, also under points that do NOT tilt up": 48,
+  "rows (0 = cell top) of the up-tilted points, q10 q50 q90": [
+   7,
+   8,
+   10
+  ],
+  "rows of the other points, q10 q50 q90": [
+   10,
+   19,
+   23
+  ],
+  "angle between a point's present normal and its build-time normal, deg, q50 q90 (all / up-tilted)": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "angle between the present normal and the chart direction (from the fist's middle), deg, q50 q90 (up-tilted)": [
+   14.96,
+   34.662
+  ],
+  "build-time normal up-component of the now up-tilted points, q10 q50 q90": [
+   0.351,
+   0.724,
+   0.968
+  ],
+  "chart direction up-component of the now up-tilted points, q10 q50 q90": [
+   0.593,
+   0.86,
+   0.963
+  ]
+ },
+ "S3 texel": {
+  "texels the recipe laid in the cell": 422,
+  "recipe run again against installed sheets, per sheet [worst abs difference, median, share of texels within 2% of the sheet range]": [
+   [
+    2.858,
+    0.0,
+    0.998
+   ],
+   [
+    0.203,
+    0.0,
+    0.995
+   ],
+   [
+    0.011,
+    0.0,
+    0.995
+   ],
+   [
+    0.044,
+    0.0,
+    0.995
+   ],
+   [
+    0.006,
+    0.0,
+    0.998
+   ]
+  ],
+  "by row of the cell (top = straight up)": {
+   "4": {
+    "texels": 17,
+    "installed light (five sheets), mean": 2.017,
+    "left_2 sheet alone": 1.822,
+    "recipe again": 2.015,
+    "filling normal up, mean": 0.512
+   },
+   "5": {
+    "texels": 17,
+    "installed light (five sheets), mean": 2.46,
+    "left_2 sheet alone": 2.248,
+    "recipe again": 2.461,
+    "filling normal up, mean": 0.562
+   },
+   "6": {
+    "texels": 18,
+    "installed light (five sheets), mean": 2.266,
+    "left_2 sheet alone": 2.074,
+    "recipe again": 2.265,
+    "filling normal up, mean": 0.371
+   },
+   "7": {
+    "texels": 18,
+    "installed light (five sheets), mean": 2.017,
+    "left_2 sheet alone": 1.833,
+    "recipe again": 2.016,
+    "filling normal up, mean": 0.644
+   },
+   "8": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.865,
+    "left_2 sheet alone": 1.685,
+    "recipe again": 1.866,
+    "filling normal up, mean": 0.535
+   },
+   "9": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.605,
+    "left_2 sheet alone": 1.43,
+    "recipe again": 1.611,
+    "filling normal up, mean": 0.402
+   },
+   "10": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.547,
+    "left_2 sheet alone": 1.428,
+    "recipe again": 1.547,
+    "filling normal up, mean": 0.39
+   },
+   "11": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.178,
+    "left_2 sheet alone": 1.063,
+    "recipe again": 1.292,
+    "filling normal up, mean": 0.208
+   },
+   "12": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.198,
+    "left_2 sheet alone": 1.104,
+    "recipe again": 1.197,
+    "filling normal up, mean": -0.03
+   },
+   "13": {
+    "texels": 18,
+    "installed light (five sheets), mean": 1.006,
+    "left_2 sheet alone": 0.907,
+    "recipe again": 1.012,
+    "filling normal up, mean": -0.068
+   },
+   "14": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.912,
+    "left_2 sheet alone": 0.831,
+    "recipe again": 0.916,
+    "filling normal up, mean": -0.213
+   },
+   "15": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.896,
+    "left_2 sheet alone": 0.802,
+    "recipe again": 0.904,
+    "filling normal up, mean": -0.251
+   },
+   "16": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.916,
+    "left_2 sheet alone": 0.833,
+    "recipe again": 0.922,
+    "filling normal up, mean": -0.268
+   },
+   "17": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.925,
+    "left_2 sheet alone": 0.84,
+    "recipe again": 0.931,
+    "filling normal up, mean": -0.321
+   },
+   "18": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.926,
+    "left_2 sheet alone": 0.84,
+    "recipe again": 0.937,
+    "filling normal up, mean": -0.346
+   },
+   "19": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.932,
+    "left_2 sheet alone": 0.86,
+    "recipe again": 0.932,
+    "filling normal up, mean": -0.353
+   },
+   "20": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.831,
+    "left_2 sheet alone": 0.741,
+    "recipe again": 0.834,
+    "filling normal up, mean": -0.383
+   },
+   "21": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.858,
+    "left_2 sheet alone": 0.783,
+    "recipe again": 0.859,
+    "filling normal up, mean": -0.519
+   },
+   "22": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.818,
+    "left_2 sheet alone": 0.707,
+    "recipe again": 0.819,
+    "filling normal up, mean": -0.661
+   },
+   "23": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.854,
+    "left_2 sheet alone": 0.742,
+    "recipe again": 0.855,
+    "filling normal up, mean": -0.725
+   },
+   "24": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.905,
+    "left_2 sheet alone": 0.833,
+    "recipe again": 0.905,
+    "filling normal up, mean": -0.409
+   },
+   "25": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.82,
+    "left_2 sheet alone": 0.752,
+    "recipe again": 0.821,
+    "filling normal up, mean": -0.501
+   },
+   "26": {
+    "texels": 18,
+    "installed light (five sheets), mean": 0.861,
+    "left_2 sheet alone": 0.754,
+    "recipe again": 0.86,
+    "filling normal up, mean": -0.665
+   },
+   "27": {
+    "texels": 10,
+    "installed light (five sheets), mean": 0.795,
+    "left_2 sheet alone": 0.695,
+    "recipe again": 0.795,
+    "filling normal up, mean": -0.829
+   }
+  },
+  "installed light under the up-tilted points, q10 q50 q90": [
+   1.071,
+   1.979,
+   2.766
+  ],
+  "under the other points, q10 q50 q90": [
+   0.669,
+   0.849,
+   1.503
+  ],
+  "texels whose filling normal tilts up (> 0.3): installed light q50": 1.905,
+  "the rest: q50": 0.913
+ },
+ "S4 light term": {
+  "old hand points the recipe draws on": 2921,
+  "their baked light (five base sheets), q10 q50 q90": [
+   0.0,
+   0.0,
+   0.081
+  ],
+  "mean": 0.03,
+  "old points that faced up (normal up > 0.3): count, light q50, mean": [
+   904,
+   0.0,
+   0.046
+  ],
+  "old points that faced up steeply (> 0.7): count, light q50": [
+   427,
+   0.0
+  ],
+  "the rest: count, light q50, mean": [
+   2017,
+   0.0,
+   0.023
+  ],
+  "recipe light for a texel facing": {
+   "straight up": 2.009,
+   "straight down": 0.731,
+   "x+ (toward the hall's middle)": 0.831,
+   "x- (toward the wall)": 1.065,
+   "z+ (toward the hall's door, the near side)": 0.436,
+   "z- (toward torch left_2, the far side)": 2.414
+  },
+  "recipe light at the present normals of the up-tilted points (if each point had a texel of its own), q50": 1.785,
+  "at the build-time normals of those points, q50": 1.785
+ }
+}
+far forearm ring {"points": 216, "distinct texels": 153, "texel box columns x rows": [924, 706], "installed light q10 q50 q90": [0.667, 0.875, 1.066], "up-tilted points": 48, "their light q50": 0.67, "the rest q50": 0.943, "cosine to torch q50": 0.254, "distance m": 1.873}

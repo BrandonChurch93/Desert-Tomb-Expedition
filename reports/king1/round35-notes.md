@@ -1,0 +1,38 @@
+# King 1, round 35: why the far fist's upward surface samples weak light (notes, clock read 12:30 MT)
+
+By code only. Nothing rendered, baked, installed or drawn on; no sheet, model, source file or row changed; R25 stays installed (`king_left1.glb` sha256 314eb5e4…, see details). Light below is the five installed sheets summed, linear luminance, unless said. Marks: MEASURED (read by my code this round), STATED (read from a file I did not run), UNKNOWN.
+
+## The trace, far fist against near fist
+
+1. Surface, MEASURED (`bake35.py`, `est35.py`, `geo35.py`). Up-tilted points (normal up > 0.3): far 1092 of 3188, near 865 of 3188. Torch left_2 at (-3.4, -1.0, -77.35), 1.81 m from the far fist and 2.15 m from the near one. Plain direct term on the up-tilted points 0.038 far, 0.039 near. Alike.
+2. Second UV, MEASURED. Each fist is one chart laid by direction from its middle (column: angle round the upright axis; row: how far up), a 12 x 18 texel box in a 20 x 40 cell of the 1024 sheet; 200 (far) and 190 (near) distinct texels for a whole fist, about 35 cm2 of surface to a texel. Installed normals equal the build's (0.0 degrees). Alike.
+   - A fault, alike on both (`seam35.py`): 505 of the far fist's 6708 triangles (near 535) straddle the chart's angle seam and are laid across its whole width; 99 of 201 far texels (near 112 of 193) were last filled by such a triangle, their filling normal moved by 73 degrees (near 77), median. A point's normal stands 46 degrees (near 43), median, from the normal its texel was filled for; 30 (29) without the straddling triangles. About 21 triangles and 11 points share one texel (near 24 and 14), their normals 20 degrees apart on average.
+   - It does not make the weak light: 72% of the far up-tilted points still read a texel filled for an upward normal, and they read 0.82 (median; mean 0.89) where the recipe at their own normals gives 0.77.
+3. Texel, MEASURED: the first difference. Far cell, rows 4 to 13 (filled for upward normals): 0.31 to 0.81; rows 14 to 27: 1.15 to 2.14. Near cell, rows 4 to 11: 1.18 to 2.46; rows 12 to 27: 0.80 to 1.2. Under the up-tilted points: far 0.815, near 1.979 (median); under the other points 1.344 and 0.849. The recipe run again gives the installed texels (median difference 0.0; 98.3 to 99.8% within 2% of a sheet's range).
+4. Light term, MEASURED from `pipeline/kings/king1/paint_king1.py`. The present fists were never ray-baked. Each texel is the OLD hand's baked light (the base sheets, baked on the base mesh) averaged over the old hand's points facing the same way (weight cos3), times 2.6 (`PARTS_LIGHT_GAIN20`), times round 20's floor factor (`PART_LIGHT_FLOOR20`, no added part below 0.75 of the brightest): per sheet far 1.314, 1.0, 1.0, 2.79, 2.79; near 18.27, 12.43, 21.14, 4.43, 7.44. At the up-tilted points' normals: with the factor 0.77 far and 1.72 near; without it 0.56 and 0.11.
+5. Source, MEASURED (`src35.py`, `geo35.py`): the old far hand stood 1.905 m from the torch. Its sheets hold 0.334 on average: upward points 0.24, the rest 0.379, torch side 0.653, away side 0.044. 43.9% of its lookups read exactly no light (the encoder's lowest alpha byte), alike for every facing; 82% of those are shut in by the hand's own surface within 10 cm along the normal (lit ones 48%), so most are the closed fist's inner faces; 21% of the points open to 10 cm read none either (UNKNOWN why). Open points: upward 0.465, torch side 1.065. Rank correlation of sheet light with my direct term (own shadow), lit lookups: 0.72. The old near hand stood in the king's own shadow: 0.03 on average, 67.8% reading none.
+   - Where the flames stand, MEASURED from the scene with the bake's lights STATED from its script (`pipeline/blender/look/bake_bay1_lightmap.py` at 028cdc88: four flame lights at the torch place -0.03, +0.14, +0.31, +0.47 m, shares 0.22, 0.30, 0.28, 0.20 of 500 W; glow lights reach 1.5 m only; DIFFUSE pass, direct and indirect, 4 bounces, 64 samples, denoised): seen from the present far fist they stand at -11.2, -5.9, -0.4 and +4.7 degrees. A face turned straight up gets 1.6% of the direct term of a face turned at the flames (near fist 1.3%; old far hand 3.0%).
+
+## The two views and the applied term (`view35.py`)
+
+- MEASURED, R25 installed, passing (p2) and standing (t1), 1360 x 765: the far fist's 1337 and 1340 pixels read 74 and 72 distinct sheet texels. 42.7% and 41.0% of its pixels are up-tilted surface.
+- Applied term, STATED from `src/world/gallery/bay1/loader.ts` (not mine, unchanged): the five 1024 RGBM sheets are drawn with linear filter into a 512 x 512 sum, bytes averaged before decoding, then read with linear filter. MEASURED by emulation: a fist's chart becomes about 6 x 9 applied texels; filtering before decoding lowers the fists' light by 5 to 6% (applied over decoded-first 0.942 far in both views, 0.949 and 0.942 near), the forearm's by 0.3%. Alike on both fists.
+- Applied light, median, p2 and t1: far fist up-tilted pixels 0.66 and 0.69, its other pixels 0.95 and 1.03, whole 0.75 and 0.88. Near fist up-tilted 1.48 and 1.43, others 0.80 and 0.80, whole 0.82 and 0.82. Far forearm 0.756 and 0.767 (it lies in the upper body's one chart, a different recipe: a control for the view and the applied term, not for the fists' recipe).
+- The seen surface's normal stands 51 and 45 degrees (far) and 73 and 73 degrees (near), median, from the normal its texel was filled for.
+- Two scratch shapes kept from earlier rounds (`out/work/king1/shape31/WH3eM2`, `shape33/F3M2`; not installed) read the same cells: far fist up-tilted pixels 0.67 and 0.69, 0.66 and 0.67.
+
+## What this shows and what it does not
+
+- Shown: the far fist's weak upward light is the old far hand's baked light, carried over by facing. It agrees with where the flames stand (level with the fist, so upward faces meet them edge on). The near fist's bright upward light, which the far one is seen against, is my round-20 floor factor of 18.3 on a source near black: light with no thing behind it (`kit/04-LOOK.md`, "Light always comes from a thing").
+- UNKNOWN, no evidence in the bake: what a bake of the present fists would hold on their upward faces, that is how much bounce from the hall and from his own body reaches them. No bake of the installed mesh exists; my direct term has no hall and no bounce.
+- The one test that would tell: a single scratch Cycles bake of the installed mesh with the existing script (`ONLY_KING1=1`, the same emitter), the fists on charts of their own with no overlap, compared texel by texel with the carried-over values on the upward faces of both fists. If the baked far upward light is near the old hand's (0.2 to 0.5 before any gain), the weak light is true to the torch; if it is well above, the carried-over source under-reads. Not authorised this round; not run.
+
+## Faults of mine found
+
+- `public/assets/gallery/bay1/sheets.json`, written by `paint_king1.py` line 1213, says "baked on his current mesh" beside the installed model's sha. The fists' (and the other added parts') texels are carried over, not baked on that mesh. Not changed this round (no installation).
+- The chart seam fault above.
+- Slip: checkpoint 1's text was first committed (4c9fa73c) at 255 words because the count was chained to the commit; never mailed; shortened to 246 and committed anew (1a1e18ae).
+
+## Not done
+
+No render, bake, sheet, installation, score, paid call; the 42 stills and the factor tests not repeated. Gates not run: only `reports/king1/` changed. `left_1` unchanged: exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grainRoughness 0.02, grainColour 0.02, paintContrast 0.

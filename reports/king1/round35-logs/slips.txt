@@ -1,0 +1,1 @@
+12:22:52 round 35 slip: checkpoint 1's text was committed at 4c9fa73c with 255 words (count read after the commit was already chained); never mailed; shortened to 246 and committed anew
