@@ -1,0 +1,614 @@
+{
+  "label": "trial3",
+  "worktree": "/tmp/plinth-key-wt",
+  "captureIsolation": {
+    "captureModeHandsVisible": false,
+    "captureModeTorchParent": "hands-tools"
+  },
+  "liveEye": {
+    "pickupFrame": 60,
+    "pickupResult": {
+      "action": "pickup",
+      "detail": "Picked up torch"
+    },
+    "dropCheck": {
+      "dropResult": {
+        "action": "drop",
+        "detail": "Dropped torch"
+      },
+      "torchLocAfterDrop": "ground",
+      "torchParentAfterDrop": "hands-tools",
+      "torchVisibleAfterDrop": true,
+      "handsVisibleAfterDrop": false
+    },
+    "summary": {
+      "totalFrames": 132,
+      "minPitchDeg": -52.71,
+      "maxPitchDeg": -2.87,
+      "everLooksAtCrate": true,
+      "crateVisibleFrames": 75,
+      "firstCrateInFrustum": 0,
+      "firstHeldFrame": 60,
+      "firstVisibleHandFrame": 65,
+      "firstVisibleHeldTorchFrame": 65,
+      "lostTorchFrameCount": 0,
+      "firstLostTorchFrame": null,
+      "maxTorchJumpM": 1.4354,
+      "maxTorchJumpFrame": 60,
+      "pickupTransitionJumpM": 1.4354
+    },
+    "keySamples": {
+      "f0_coldStart": {
+        "frame": 0,
+        "tick": 0,
+        "areaId": "1",
+        "stateId": "camp_arrival",
+        "walkerPos": [
+          25.556,
+          -1.2,
+          55.011
+        ],
+        "walkerEyeY": 0.45,
+        "walkerYawDeg": 79.29,
+        "walkerPitchDeg": -5.73,
+        "crateInFrustum": true,
+        "crateNdc": [
+          0.036,
+          -0.833,
+          0.969
+        ],
+        "torchLocation": "camp_crate",
+        "torchVisibleFlag": true,
+        "torchEffectivelyVisible": true,
+        "torchParent": "hands-tools",
+        "torchWorldPos": [
+          22.3992,
+          -0.935,
+          54.3937
+        ],
+        "torchQuat": [
+          0.36524,
+          0.36524,
+          0.60547,
+          0.60547
+        ],
+        "torchInFrustum": true,
+        "torchNdc": [
+          0.009,
+          -0.804,
+          0.97
+        ],
+        "handsRootVisible": false,
+        "leftHandEffectivelyVisible": false,
+        "rightHandEffectivelyVisible": false,
+        "leftHandInFrustum": false,
+        "leftHandNdc": [
+          1.995,
+          0.205,
+          0.997
+        ]
+      },
+      "f35_approach": {
+        "frame": 35,
+        "tick": 88,
+        "areaId": "1",
+        "stateId": "camp_arrival",
+        "walkerPos": [
+          23.6515,
+          -1.2,
+          55.0866
+        ],
+        "walkerEyeY": 0.45,
+        "walkerYawDeg": 92.79,
+        "walkerPitchDeg": -46.44,
+        "crateInFrustum": true,
+        "crateNdc": [
+          0.638,
+          -0.21,
+          0.944
+        ],
+        "torchLocation": "camp_crate",
+        "torchVisibleFlag": true,
+        "torchEffectivelyVisible": true,
+        "torchParent": "hands-tools",
+        "torchWorldPos": [
+          22.3992,
+          -0.935,
+          54.3937
+        ],
+        "torchQuat": [
+          0.36524,
+          0.36524,
+          0.60547,
+          0.60547
+        ],
+        "torchInFrustum": true,
+        "torchNdc": [
+          0.584,
+          -0.1,
+          0.946
+        ],
+        "handsRootVisible": false,
+        "leftHandEffectivelyVisible": false,
+        "rightHandEffectivelyVisible": false,
+        "leftHandInFrustum": false,
+        "leftHandNdc": [
+          5.355,
+          2.501,
+          0.994
+        ]
+      },
+      "f59_prePickup": {
+        "frame": 59,
+        "tick": 148,
+        "areaId": "1",
+        "stateId": "camp_arrival",
+        "walkerPos": [
+          23.3269,
+          -1.2,
+          55.1024
+        ],
+        "walkerEyeY": 0.45,
+        "walkerYawDeg": 52.62,
+        "walkerPitchDeg": -52.71,
+        "crateInFrustum": true,
+        "crateNdc": [
+          0.077,
+          0.067,
+          0.944
+        ],
+        "torchLocation": "camp_crate",
+        "torchVisibleFlag": true,
+        "torchEffectivelyVisible": true,
+        "torchParent": "hands-tools",
+        "torchWorldPos": [
+          22.3992,
+          -0.935,
+          54.3937
+        ],
+        "torchQuat": [
+          0.36524,
+          0.36524,
+          0.60547,
+          0.60547
+        ],
+        "torchInFrustum": true,
+        "torchNdc": [
+          0,
+          0.126,
+          0.945
+        ],
+        "handsRootVisible": false,
+        "leftHandEffectivelyVisible": false,
+        "rightHandEffectivelyVisible": false,
+        "leftHandInFrustum": false,
+        "leftHandNdc": [
+          1.317,
+          3.244,
+          0.997
+        ]
+      },
+      "f60_pickupE": {
+        "frame": 60,
+        "tick": 150,
+        "areaId": "1",
+        "stateId": "camp_arrival",
+        "walkerPos": [
+          23.3269,
+          -1.2,
+          55.1024
+        ],
+        "walkerEyeY": 0.45,
+        "walkerYawDeg": 52.62,
+        "walkerPitchDeg": -52.71,
+        "crateInFrustum": true,
+        "crateNdc": [
+          0.077,
+          0.067,
+          0.944
+        ],
+        "torchLocation": "other_hand",
+        "torchVisibleFlag": true,
+        "torchEffectivelyVisible": true,
+        "torchParent": "explorer_tool_mount_left",
+        "torchWorldPos": [
+          23.3047,
+          -0.4013,
+          55.3712
+        ],
+        "torchQuat": [
+          -0.52111,
+          0.47987,
+          0.20139,
+          0.67647
+        ],
+        "torchInFrustum": false,
+        "torchNdc": [
+          -0.551,
+          -2.722,
+          0.83
+        ],
+        "handsRootVisible": true,
+        "leftHandEffectivelyVisible": true,
+        "rightHandEffectivelyVisible": false,
+        "leftHandInFrustum": false,
+        "leftHandNdc": [
+          -0.546,
+          -2.628,
+          0.831
+        ]
+      },
+      "f61_postPickup1": {
+        "frame": 61,
+        "tick": 153,
+        "areaId": "1",
+        "stateId": "camp_arrival",
+        "walkerPos": [
+          23.3269,
+          -1.2,
+          55.1024
+        ],
+        "walkerEyeY": 0.45,
+        "walkerYawDeg": 52.62,
+        "walkerPitchDeg": -52.71,
+        "crateInFrustum": true,
+        "crateNdc": [
+          0.077,
+          0.067,
+          0.944
+        ],
+        "torchLocation": "other_hand",
+        "torchVisibleFlag": true,
+        "torchEffectivelyVisible": true,
+        "torchParent": "explorer_tool_mount_left",
+        "torchWorldPos": [
+          23.2739,
+          -0.3721,
+          55.3505
+        ],
+        "torchQuat": [
+          -0.52724,
+          0.4776,
+          0.1993,
+          0.67394
+        ],
+        "torchInFrustum": false,
+        "torchNdc": [
+          -0.557,
+          -2.522,
+          0.83
+        ],
+        "handsRootVisible": true,
+        "leftHandEffectivelyVisible": true,
+        "rightHandEffectivelyVisible": false,
+        "leftHandInFrustum": false,
+        "leftHandNdc": [
+          -0.551,
+          -2.428,
+          0.831
+        ]
+      },
+      "f72_postPickup12": {
+        "frame": 72,
+        "tick": 180,
+        "areaId": "1",
+        "stateId": "camp_arrival",
+        "walkerPos": [
+          23.3269,
+          -1.2,
+          55.1024
+        ],
+        "walkerEyeY": 0.45,
+        "walkerYawDeg": 52.62,
+        "walkerPitchDeg": -52.71,
+        "crateInFrustum": true,
+        "crateNdc": [
+          0.077,
+          0.067,
+          0.944
+        ],
+        "torchLocation": "other_hand",
+        "torchVisibleFlag": true,
+        "torchEffectivelyVisible": true,
+        "torchParent": "explorer_tool_mount_left",
+        "torchWorldPos": [
+          22.9913,
+          -0.109,
+          55.1594
+        ],
+        "torchQuat": [
+          -0.54417,
+          0.47118,
+          0.21714,
+          0.65933
+        ],
+        "torchInFrustum": true,
+        "torchNdc": [
+          -0.607,
+          -0.668,
+          0.829
+        ],
+        "handsRootVisible": true,
+        "leftHandEffectivelyVisible": true,
+        "rightHandEffectivelyVisible": false,
+        "leftHandInFrustum": true,
+        "leftHandNdc": [
+          -0.602,
+          -0.579,
+          0.83
+        ]
+      },
+      "f115_carryWalk": {
+        "frame": 115,
+        "tick": 288,
+        "areaId": "1",
+        "stateId": "camp_arrival",
+        "walkerPos": [
+          22.6617,
+          -1.2,
+          54.1371
+        ],
+        "walkerEyeY": 0.45,
+        "walkerYawDeg": 52.62,
+        "walkerPitchDeg": -2.91,
+        "crateInFrustum": false,
+        "crateNdc": [
+          -5.487,
+          -50.479,
+          -0.437
+        ],
+        "torchLocation": "other_hand",
+        "torchVisibleFlag": true,
+        "torchEffectivelyVisible": true,
+        "torchParent": "explorer_tool_mount_left",
+        "torchWorldPos": [
+          22.0598,
+          0.2589,
+          53.9728
+        ],
+        "torchQuat": [
+          -0.15897,
+          0.55884,
+          0.07684,
+          0.81026
+        ],
+        "torchInFrustum": true,
+        "torchNdc": [
+          -0.571,
+          -0.699,
+          0.83
+        ],
+        "handsRootVisible": true,
+        "leftHandEffectivelyVisible": true,
+        "rightHandEffectivelyVisible": false,
+        "leftHandInFrustum": true,
+        "leftHandNdc": [
+          -0.565,
+          -0.611,
+          0.831
+        ]
+      }
+    }
+  },
+  "autopilotEye": {
+    "startTick": 540,
+    "summary": {
+      "totalFrames": 120,
+      "minPitchDeg": -5.73,
+      "maxPitchDeg": -5.73,
+      "everLooksAtCrate": false,
+      "crateVisibleFrames": 0,
+      "firstCrateInFrustum": null,
+      "firstHeldFrame": 53,
+      "firstVisibleHandFrame": 58,
+      "firstVisibleHeldTorchFrame": 58,
+      "lostTorchFrameCount": 0,
+      "firstLostTorchFrame": null,
+      "maxTorchJumpM": 1.3765,
+      "maxTorchJumpFrame": 53,
+      "pickupTransitionJumpM": 1.3765
+    },
+    "keySamples": {
+      "f0_leaveMap": {
+        "frame": 0,
+        "tick": 548,
+        "areaId": "1",
+        "stateId": "camp_arrival",
+        "walkerPos": [
+          24.303,
+          -1.2,
+          53.293
+        ],
+        "walkerEyeY": 0.45,
+        "walkerYawDeg": 36.1,
+        "walkerPitchDeg": -5.73,
+        "crateInFrustum": false,
+        "crateNdc": [
+          -8.592,
+          -9.969,
+          0.711
+        ],
+        "torchLocation": "camp_crate",
+        "torchVisibleFlag": true,
+        "torchEffectivelyVisible": true,
+        "torchParent": "hands-tools",
+        "torchWorldPos": [
+          22.3992,
+          -0.935,
+          54.3937
+        ],
+        "torchQuat": [
+          0.36524,
+          0.36524,
+          0.60547,
+          0.60547
+        ],
+        "torchInFrustum": false,
+        "torchNdc": [
+          -8.449,
+          -9.306,
+          0.73
+        ],
+        "handsRootVisible": false,
+        "leftHandEffectivelyVisible": false,
+        "rightHandEffectivelyVisible": false,
+        "leftHandInFrustum": false,
+        "leftHandNdc": [
+          0.293,
+          0.224,
+          0.999
+        ]
+      },
+      "f32_prePickup": {
+        "frame": 32,
+        "tick": 628,
+        "areaId": "1",
+        "stateId": "camp_arrival",
+        "walkerPos": [
+          23.6552,
+          -1.2,
+          54.1066
+        ],
+        "walkerEyeY": 0.45,
+        "walkerYawDeg": 141.48,
+        "walkerPitchDeg": -5.73,
+        "crateInFrustum": false,
+        "crateNdc": [
+          1.029,
+          -3.132,
+          0.904
+        ],
+        "torchLocation": "camp_crate",
+        "torchVisibleFlag": true,
+        "torchEffectivelyVisible": true,
+        "torchParent": "hands-tools",
+        "torchWorldPos": [
+          22.3992,
+          -0.935,
+          54.3937
+        ],
+        "torchQuat": [
+          0.36524,
+          0.36524,
+          0.60547,
+          0.60547
+        ],
+        "torchInFrustum": false,
+        "torchNdc": [
+          1.007,
+          -2.845,
+          0.913
+        ],
+        "handsRootVisible": false,
+        "leftHandEffectivelyVisible": false,
+        "rightHandEffectivelyVisible": false,
+        "leftHandInFrustum": false,
+        "leftHandNdc": [
+          -2.73,
+          0.319,
+          1.004
+        ]
+      },
+      "f40_afterTorchTake": {
+        "frame": 40,
+        "tick": 648,
+        "areaId": "1",
+        "stateId": "camp_arrival",
+        "walkerPos": [
+          23.3853,
+          -1.2,
+          54.4457
+        ],
+        "walkerEyeY": 0.45,
+        "walkerYawDeg": 141.48,
+        "walkerPitchDeg": -5.73,
+        "crateInFrustum": false,
+        "crateNdc": [
+          1.754,
+          -5.515,
+          0.837
+        ],
+        "torchLocation": "camp_crate",
+        "torchVisibleFlag": true,
+        "torchEffectivelyVisible": true,
+        "torchParent": "hands-tools",
+        "torchWorldPos": [
+          22.3992,
+          -0.935,
+          54.3937
+        ],
+        "torchQuat": [
+          0.36524,
+          0.36524,
+          0.60547,
+          0.60547
+        ],
+        "torchInFrustum": false,
+        "torchNdc": [
+          1.619,
+          -4.73,
+          0.859
+        ],
+        "handsRootVisible": false,
+        "leftHandEffectivelyVisible": false,
+        "rightHandEffectivelyVisible": false,
+        "leftHandInFrustum": false,
+        "leftHandNdc": [
+          -2.687,
+          0.318,
+          1.004
+        ]
+      },
+      "f95_carryWalk": {
+        "frame": 95,
+        "tick": 786,
+        "areaId": "1",
+        "stateId": "camp_arrival",
+        "walkerPos": [
+          22.987,
+          -1.2,
+          54.946
+        ],
+        "walkerEyeY": 0.45,
+        "walkerYawDeg": 141.48,
+        "walkerPitchDeg": -5.73,
+        "crateInFrustum": false,
+        "crateNdc": [
+          -45.01,
+          148.324,
+          5.191
+        ],
+        "torchLocation": "other_hand",
+        "torchVisibleFlag": true,
+        "torchEffectivelyVisible": true,
+        "torchParent": "explorer_tool_mount_left",
+        "torchWorldPos": [
+          22.8092,
+          0.2367,
+          55.5352
+        ],
+        "torchQuat": [
+          -0.0363,
+          0.96452,
+          0.17537,
+          0.19399
+        ],
+        "torchInFrustum": true,
+        "torchNdc": [
+          -0.551,
+          -0.667,
+          0.831
+        ],
+        "handsRootVisible": true,
+        "leftHandEffectivelyVisible": true,
+        "rightHandEffectivelyVisible": false,
+        "leftHandInFrustum": true,
+        "leftHandNdc": [
+          -0.548,
+          -0.58,
+          0.831
+        ]
+      }
+    }
+  }
+}
