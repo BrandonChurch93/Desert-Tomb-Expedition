@@ -78,7 +78,8 @@ export const GALLERY_POLISH = {
   mistPuffs: 34,
   mistPuffPeak: 0.26,
   /** Warm bounce onto the starry ceiling: gain, the z it is strongest at and its spread (m). */
-  ceilingBounce: 0.55,
+  // round 33A: 0.55 -> 0.7 (the frame's top middle read 8.0 against LOOK's 11.9)
+  ceilingBounce: 0.7,
   ceilingBounceZ: -77.0,
   ceilingBounceSpreadM: 5.4,
   /** Foreground fill between the Bay 1 kings: place, strength (the torches' unit), reach (m). */
@@ -116,7 +117,7 @@ export const GALLERY_POLISH = {
    *  share of the shaft's own colour: it keeps firelight on the far shafts, where the lamps' own reach thins. */
   pillarWashGain: 3.2,
   /** Round 33A: the fires' light on a pillar's upper painted bands and flaring top, as a share of the paint's own colour. */
-  capitalFireGain: 0.8,
+  capitalFireGain: 0.4,
   /** King 2's torso: where bright light is pressed down, the radius (m) and how hard. */
   king2ClampAt: [-3.85, -1.3, -78.9] as readonly [number, number, number],
   king2ClampRadiusM: 1.25,
@@ -987,7 +988,9 @@ export function applyGalleryUpperShade(
       outgoingLight *= mix( 1.0, 0.75, smoothstep( 4.36, 4.4, abs( vGalleryUp.x ) ) * guEntr * smoothstep( -0.6, 0.9, vGalleryUp.y ) );
       // (low on them only: their tops by the entrance stand in the carried light, as in the keys)
       ${soffit ? '' : 'outgoingLight *= mix( 1.0, 0.6, guEntr * ( 1.0 - smoothstep( -0.6, 0.9, vGalleryUp.y ) ) );'}
-      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '( 1.9 + 0.1 * guEntr + 0.8 ) * ( vGalleryUp.x < 0.0 ? 0.62 : 0.56 )' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
+      // round 33A: the soffits' shares 3.4 / 4.15 -> 0.84 / 0.64: the floor's 5ef18d47 repainted the beams brighter
+      // (with the old shares the soffits read L* 46.7, 50.2 against LOOK's 24.8, 24.1; now 24.5, 24.6)
+      outgoingLight *= mix( vec3( 1.0 ), ${P.upperKeep.toFixed(3)} * guDeep * ( ${soffit ? '( 1.9 + 0.1 * guEntr + 0.8 ) * ( vGalleryUp.x < 0.0 ? 0.84 : 0.64 )' : '0.14 + 0.9 * guEntr + 1.3'} * guPool ) * ${soffit ? 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.9 * guPool )' : 'mix( vec3( 1.0 ), vec3( 1.08, 0.9, 0.6 ), 0.7 * guPool )'}, guUp );
       // round 28A (the lead: LOOK has cool navy in the shadows and on the walls): a side wall out of its own fires'
       // light keeps what the hall throws back, a cool grey-blue; abreast of a fire it keeps the fire's colour
       ${soffit ? '' : `{
@@ -1132,7 +1135,7 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       // across the aisle, and falls off as one soft skirt to a dark middle
       float gpsStreakD = 1.0 - dot( gpsN, normalize( vec2( - gpsSide, 0.02 ) ) );
       float gpsCore = exp( - gpsStreakD / 0.03 );
-      float gpsStreak = 0.3 * gpsCore + 0.7 * exp( - gpsStreakD / 0.17 );
+      float gpsStreak = 0.3 * gpsCore + 0.7 * exp( - gpsStreakD / 0.13 );
       // (round 31A: the pale patch lies in the streak only, from the flame's tip to a little under the bowl)
       float gpsPatch = ( 0.5 * gpsCore + 0.5 * exp( - gpsStreakD / 0.09 ) ) * ( 1.0 - smoothstep( 0.0, 0.6, max( vGalleryUp.y + 0.3, 0.0 ) ) ) * ( 1.0 - smoothstep( 0.0, 0.5, max( -1.0 - vGalleryUp.y, 0.0 ) ) );
       float gpsOwnK = min( gpsOwn, 1.0 ) * gpsShaft;
@@ -1154,9 +1157,9 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       // round 32A: the fire's own light does not reach round the shaft as LOOK's bright side does (its aisle-side 40 percent
       // stands at L* 72 to 98 at the fire's height, ours 28 to 56 beside a narrow peak): a deep gold skirt beside the
       // streak, strongest at the fire's height, and a dim rim on the wall side (LOOK's 26 to 32 there)
-      outgoingLight += diffuseColor.rgb * ( ( vec3( 1.0, 0.52, 0.14 ) * 0.42 * exp( - pow( - gpsN.x * gpsSide + 0.3, 2.0 ) / 0.12 ) + vec3( 1.0, 0.3, 0.035 ) * 3.6 * exp( - gpsStreakD / 0.17 ) * exp( - pow( vGalleryUp.y + 0.45, 2.0 ) / 0.8 ) ) * gpsOwnK * smoothstep( 0.9, 0.5, vGalleryUp.y ) * smoothstep( -2.1, -1.9, vGalleryUp.y ) );
+      outgoingLight += diffuseColor.rgb * ( ( vec3( 1.0, 0.52, 0.14 ) * 0.32 * exp( - pow( - gpsN.x * gpsSide + 0.3, 2.0 ) / 0.12 ) + vec3( 1.0, 0.3, 0.035 ) * 4.3 * exp( - gpsStreakD / 0.13 ) * exp( - pow( vGalleryUp.y + 0.45, 2.0 ) / 0.8 ) ) * gpsOwnK * smoothstep( 0.9, 0.5, vGalleryUp.y ) * smoothstep( -2.1, -1.9, vGalleryUp.y ) );
       // the heart of the streak is hot by the flame and cools up and down the shaft
-      outgoingLight *= 1.0 + 0.8 * gpsCore * exp( - pow( vGalleryUp.y + 0.75, 2.0 ) / ( vGalleryUp.y > -0.75 ? 0.9 : 0.2 ) ) * gpsOwnK;
+      outgoingLight *= 1.0 + 1.3 * gpsCore * exp( - pow( vGalleryUp.y + 0.75, 2.0 ) / ( vGalleryUp.y > -0.75 ? 0.9 : 0.2 ) ) * gpsOwnK;
       // (the dark of the round is LOOK's olive gold, not a deeper orange)
       outgoingLight = mix( outgoingLight, dot( outgoingLight, vec3( 0.3, 0.6, 0.1 ) ) * vec3( 1.4, 0.88, 0.34 ), 0.4 * ( 1.0 - gpsStreak ) * gpsOwnK );
       // round 33A (the lead: the hall reads as evenly lit; LOOK has hot bright patches on the pillars beside each fire
@@ -1164,7 +1167,7 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       // and falls off up the shaft, less down it (LOOK's foot to fire 42.1, ours 40.9)
       {
         float gpsFy = vGalleryUp.y + 0.6;
-        float gpsFb = mix( 0.85, 0.6, step( 0.0, gpsFy ) );
+        float gpsFb = mix( 1.0, 0.6, step( 0.0, gpsFy ) );
         outgoingLight *= mix( 1.0, gpsFb + ( 1.2 - gpsFb ) * exp( - gpsFy * gpsFy / 0.5 ), gpsOwnK );
       }
       // round 33A (the lead: capitals and upper shafts near black, where LOOK's flaring tops are lit from the fires
@@ -1173,7 +1176,13 @@ export function applyGalleryPillarStreak(material: THREE.MeshStandardMaterial): 
       // and the flaring tops from below: by each fire's distance and by how the surface is turned to it, in the
       // paint's own colour. No fire burning, no light.
       {
-        float gpsTopK = smoothstep( 0.6, 1.2, vGalleryUp.y );
+        // (on the floor's 5ef18d47 the flaring tops, from 1.4 m up, are repainted brighter and read L* 30 to 45 against
+        // LOOK's 18 to 23, on the second pillars mostly without this light: they are held to half and take an eighth of
+        // it; the fires' light counts on the upper bands under them, more on the first pillars in frame, whose bands
+        // read 13 to 15 against LOOK's 20)
+        float gpsFlare = smoothstep( 1.3, 1.5, vGalleryUp.y );
+        outgoingLight *= mix( 1.0, 0.5, gpsFlare );
+        float gpsTopK = smoothstep( 0.5, 1.1, vGalleryUp.y ) * mix( mix( 1.0, 2.6, smoothstep( -80.0, -77.5, vGalleryUp.z ) ), 0.12, gpsFlare );
         vec3 gpsNw3 = inverseTransformDirection( normal, viewMatrix );
         float gpsCapLit = 0.0;
         for ( int i = 0; i < 16; i ++ ) {
