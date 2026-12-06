@@ -107,12 +107,15 @@ export const KEYROOM_SPIKED_CEILING = {
   // look round 16 (the lead: short thick cones in two rows; S07 at full size: slim shanks about ten times as long
   // as the root is wide, about 22 in the front row, close behind one another): 20 by 5, slimmer (forms.ts), the
   // field 0.12 m nearer the way in again (the spikes drew 45.0 % of the width against S07's 49.1)
-  spikeGridCols: 20,
-  spikeGridRows: 5,
+  // look round 17 (the lead: across 42.6 % against S07's 49.1; longer, heavier, closer set): 24 by 4 (20 by 5 before): 0.093 m
+  // apart across (0.108 before), heavier at the root (forms.ts); the field as broad as world/layout.json's block of spikes
+  // lets it be toward the right wall (x to 0.8) and its front row 0.075 m nearer the way in
+  spikeGridCols: 24,
+  spikeGridRows: 4,
   // look round 7 (S07: one tight block of rows): the field drawn closer, inside world/layout.json's block of 2.8 by 2.3
   // look round 16, the lead's note of 2:06 PM (set like a comb; S07: closer set, a dense hanging mass): [2.2, 1.4] before
-  spikeFieldSize: [2.05, 1.2] as const,
-  spikeFieldOffset: [0.24, -0.03] as const,
+  spikeFieldSize: [2.14, 1.0] as const, // look round 17: [2.05, 1.2] before
+  spikeFieldOffset: [0.25, 0.17] as const, // look round 17: [0.24, -0.03] before
   spikeBaseRadius: 0.042,
   spikeCollarRadius: 0.062,
   spikeCollarHeight: 0.032,

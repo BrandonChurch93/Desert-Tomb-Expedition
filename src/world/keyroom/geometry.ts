@@ -447,6 +447,12 @@ export function buildKeyroomGeometry(
       y1: wallTop,
       holes: [],
       seed: 62,
+      // look round 17 (the lead: fewer and finer joints; 6.77 % of the right wall's pixels darker than their surround against S07's 1.84): larger blocks, lying flatter, a narrower worn band
+      // second pass (4.06 % at 0.66, 1.5, 0.45, 0.6)
+      courseM: 0.8,
+      blockShare: 1.7,
+      relief: 0.3,
+      bevel: 0.45,
     },
     {
       // look round 17 (the lining, a trial): the far wall's facing stands KEYROOM_LINING.backM before the layout's wall,
@@ -576,11 +582,13 @@ export function buildKeyroomGeometry(
       const top = shelf.center[1] + shelf.size[1] / 2;
       const xEdge = shelf.center[0] + shelf.size[0] / 2;
       const stones: ReadonlyArray<readonly [number, number, number, number, number]> = [
-        [0.1, -69.28, 0.2, 0.1, 0.16],
-        [0.17, -69.02, 0.13, 0.07, 0.11],
-        [0.08, -68.84, 0.17, 0.12, 0.2],
-        [0.2, -68.62, 0.11, 0.06, 0.13],
-        [0.09, -68.42, 0.15, 0.09, 0.14],
+        // look round 17 (the lead: rubble with height; they lay as flat slabs): about twice as high (0.1, 0.07, 0.12, 0.06, 0.09 before)
+        // second pass (the high ones stood before the wheels): the high ones lie on the sill's near end, before the post; low ones before the opening
+        [0.1, -69.3, 0.2, 0.19, 0.16],
+        [0.17, -69.05, 0.13, 0.08, 0.11],
+        [0.2, -68.68, 0.11, 0.07, 0.13],
+        [0.08, -68.1, 0.17, 0.25, 0.2],
+        [0.15, -67.94, 0.15, 0.17, 0.14],
       ];
       stones.forEach(([inM, z, w, h, d], i) => {
         const g = createHewnBlockGeometry(w, h, d, { seed: 6331 + i * 7, segments: [1, 1, 1], wanderM: 0.01, chipM: 0.05, chipBandM: 0.06, freq: 7.0 });
@@ -785,8 +793,9 @@ export function buildKeyroomGeometry(
         seed: 6113,
         segments: [22, 6, 10],
         wanderM: 0.012,
-        chipM: 0.06,
-        chipBandM: 0.1,
+        // look round 17 (the lead: one thick rough beam): the edges broken deeper, the faces as they were (0.06 in a band of 0.1 before)
+        chipM: 0.09,
+        chipBandM: 0.14,
         freq: 2.4,
         soft: true,
         flatTop: true,
@@ -1304,39 +1313,50 @@ export function buildKeyroomGeometry(
   // (Look round 2: no smooth heaps of sand. S07's floor is flagstones under dust; the dust is the floor's surface.)
   // (Look round 3: the four fallen pieces of facing stone are taken out; beside S07 they read as stray pale cubes.)
 
-  // 28 deterministic sandstone rubble chunks & chips scattered around floor perimeter
-  for (let i = 0; i < 28; i++) {
-    const rx = rubbleStream.range(KEYROOM_BOUNDS.min[0] + 0.18, KEYROOM_BOUNDS.max[0] - 0.18);
-    const rz = rubbleStream.range(KEYROOM_INNER_BACK_Z + 0.18, KEYROOM_BOUNDS.max[2] - 0.18);
-    // Keep clear of pedestal core
-    if (Math.abs(rx - KEYROOM_PEDESTAL.center[0] - KEYROOM_FORMS.pedestalDrawnOffsetM[0]) < KEYROOM_FORMS.pedestalDrawnM[0] / 2 + 0.1 && Math.abs(rz - KEYROOM_PEDESTAL.center[2] - KEYROOM_FORMS.pedestalDrawnOffsetM[1]) < KEYROOM_FORMS.pedestalDrawnM[1] / 2 + 0.1) {
-      continue;
+  // look round 17 (the lead: rubble with height; this mesh held no vertex, every one of the 28 chips fell to the
+  // rule that kept them off the open floor): broken stone in five heaps at the walls' feet, each heap a few
+  // broken blocks, one lying on another, the largest 0.34 m across and 0.22 m high; none on the walker's way, none
+  // before a door, none nearer the pedestal than the wall's foot. Staging in code; no collider (a lump is lower than a step).
+  const heaps: ReadonlyArray<readonly [number, number, number, number, number]> = [
+    // x, z, the heap's reach along the wall (m), lumps, 0 along z / 1 along x
+    [KEYROOM_BOUNDS.max[0] - 0.13, -67.95, 0.6, 5, 0], // the right wall's foot
+    [KEYROOM_BOUNDS.max[0] - 0.16, KEYROOM_INNER_BACK_Z + 0.24, 0.3, 7, 0], // the far right corner
+    [-1.6, KEYROOM_INNER_BACK_Z + 0.13, 0.8, 6, 1], // the lining's foot, left of the tall recess
+    [KEYROOM_BOUNDS.min[0] + 0.13, -68.45, 0.8, 6, 0], // the left wall's foot, under the sill
+    [KEYROOM_BOUNDS.min[0] + 0.13, -67.25, 0.4, 4, 0], // the left wall's foot, nearer the way in
+  ];
+  heaps.forEach(([hx, hz, reach, count, alongX], hi) => {
+    let first: readonly [number, number, number] | null = null;
+    for (let i = 0; i < count; i++) {
+      const big = i < 3;
+      const w = big ? rubbleStream.range(0.2, 0.34) : rubbleStream.range(0.08, 0.15);
+      const h = big ? rubbleStream.range(0.13, 0.22) : rubbleStream.range(0.05, 0.1);
+      const d = big ? rubbleStream.range(0.16, 0.26) : rubbleStream.range(0.07, 0.13);
+      // the large lumps lie against the wall, close together; the small ones have rolled a little way out
+      const off = big ? rubbleStream.range(0, 0.07) : rubbleStream.range(0.1, 0.3);
+      const along = (rubbleStream.range(0, 1) - 0.5) * reach * (big ? 0.55 : 1);
+      let rx = alongX ? hx + along : hx - Math.sign(hx) * off;
+      let rz = alongX ? hz + off : hz + along;
+      let ry = fl + h * 0.42;
+      // the last lump of a heap lies on its first
+      if (i === count - 1 && first) {
+        rx = first[0] + 0.03;
+        rz = first[2] - 0.02;
+        ry = first[1] + h * 0.35;
+      }
+      const g = createHewnBlockGeometry(w, h, d, { seed: 6400 + hi * 31 + i * 7, segments: [1, 1, 1], wanderM: 0.012, chipM: 0.07, chipBandM: 0.08, freq: 7.0 });
+      g.rotateZ(rubbleStream.range(-0.3, 0.3));
+      g.rotateX(rubbleStream.range(-0.25, 0.25));
+      g.rotateY(rubbleStream.range(0, Math.PI));
+      g.translate(rx, ry, rz);
+      rubbleParts.push({ geometry: g });
+      if (i === 0) first = [rx, fl + h * 0.84, rz];
     }
-    // look round 3: chips lie at the wall feet only, and small; none out on the open floor
-    const toWall = Math.min(rx - KEYROOM_BOUNDS.min[0], KEYROOM_BOUNDS.max[0] - rx, rz - KEYROOM_INNER_BACK_Z, KEYROOM_BOUNDS.max[2] - rz);
-    if (toWall > 0.42 || Math.abs(rx) < 0.75) continue;
-    const sx = rubbleStream.range(0.03, 0.08);
-    const sy = rubbleStream.range(0.02, 0.045);
-    const sz = rubbleStream.range(0.03, 0.08);
-    rubbleParts.push({
-      geometry: new THREE.DodecahedronGeometry(0.5, 0),
-      matrix: makeTransform(
-        rx,
-        KEYROOM_BOUNDS.floorLevel + sy * 0.42,
-        rz,
-        rubbleStream.range(0, Math.PI),
-        rubbleStream.range(0, Math.PI),
-        rubbleStream.range(0, Math.PI),
-        sx,
-        sy,
-        sz,
-      ),
-    });
-  }
+  });
   registerMesh(
     'keyroom_rubble_and_sand',
     mergeGeometryParts(rubbleParts),
-    materials.rubbleAndSand,
+    materials.sandstonePedestal, // look round 17: the room's own stone (pale sand before: the lumps drew cream-white)
     { solidName: 'Floor sand drifts and sandstone rubble', kind: 'prop' },
   );
 

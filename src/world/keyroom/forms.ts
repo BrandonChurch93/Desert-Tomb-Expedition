@@ -28,7 +28,7 @@ export const KEYROOM_FORMS = {
   spikeRowAsideM: 0.052,
   /** Look round 10: how far each row stands aside (m), from the back row to the front: the rows step so that one lane runs down the kit's line of sight from the way in to the far wall's torch (keyroom.test.ts holds it). */
   // look round 14 (set as S07's rows): every other row half a spacing aside (a quarter to either side of 0.147 m)
-  spikeRowsAsideM: [-0.029, 0.029, -0.029, 0.029, -0.029] as readonly number[],
+  spikeRowsAsideM: [-0.024, 0.024, -0.024, 0.024, -0.024] as readonly number[],
   /** Look round 10 (the lead: six to eight sides serve): the sides of one spike; 9 triangles a side. */
   // look round 13 (a round lip): 7 (an eighth side stood 639 triangles over the limit of 35,000)
   // look round 14 (the lead: flat like blades; S07: round tapering spikes): 9, with one ring fewer down the shank (7 triangles a side)
@@ -47,7 +47,7 @@ export const KEYROOM_FORMS = {
   // look round 15 (the lead: cones; S07: slim shanks under a flared rim): 0.088 before
   // look round 16 (the lead: short thick cones; S07 at full size: the shank about a tenth of its length wide): 0.08 before
   // the lead's note of 2:06 PM (thin pale needles; S07: heavier): 0.06 before
-  spikeRootM: 0.076,
+  spikeRootM: 0.086, // look round 17 (the lead: heavier): 0.076 before
   /**
    * Look round 13: the lane through the spikes, in plan (x, z): from the kit's keyroom.test camera (world/layout.json,
    * picture P07, p -0.081, -65.749) to the far wall's flame (-1.34, -69.9). Spikes are drawn apart by halfM at the
@@ -145,7 +145,7 @@ export const KEYROOM_FORMS = {
   // wall's small torch throws less on the niche wall, the right wall's large torch more
   // look round 13 (the far torch lowered behind the key: the wall about it burned white at 3.3; S07: a torch that shows, a flame over the key's bow)
   // look round 14 (the lead: a thin torch; S07: the right torch burns large; flame 10.8 % of the frame against 17.0): the right torch and its flame larger
-  torch: { sizeShare: [1.3, 0.95] as readonly number[], flameShare: [1.15, 1.15] as readonly number[], lightShare: [2.1, 0.56] as readonly number[] }, // look round 14 (the frame's middle L 37.5 against 46.2, its top far right 42.8 against 35.0): [0.85, 1.05] before
+  torch: { sizeShare: [1.3, 0.95] as readonly number[], flameShare: [1.15, 1.15] as readonly number[], lightShare: [1.2, 0.9] as readonly number[] }, // look round 14 (the frame's middle L 37.5 against 46.2, its top far right 42.8 against 35.0): [0.85, 1.05] before
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its
@@ -195,7 +195,9 @@ export const KEYROOM_FORMS = {
     // one's middle (the sight runs 48.8 degrees off the wall's normal, so 0.19 m of depth shifts a gear 0.22 m along
     // the wall), and what shows of the opening is 0.85 m high (under the spike tips) by 0.8 m: both smaller, apart
     // look round 15 (the lead: the wheel tiny; the recess now 1.25 m wide): [0.95, 0.58] before
-    acrossM: [1.12, 0.74] as readonly [number, number],
+    // look round 17 (the lead: nearer and larger, as far as the lining and the plan allow): [1.12, 0.74] before; the
+    // large one fills 0.93 of the niche's 1.4 m
+    acrossM: [1.3, 0.86] as readonly [number, number],
     // look round 14 (the lead: the spokes must not read as a spiral): the windows were short arcs between a broad
     // rim and a broad hub (0.19 of the radius deep), so the face read as rings; now long windows between plain
     // spokes (0.45 of the radius deep): a narrower rim and hub (0.2, 0.2, 0.3 before)
@@ -226,9 +228,10 @@ export const KEYROOM_FORMS = {
     // degrees off the view's axis, so a gear lying in the wall's plane shows 0.28 of its breadth; turned `yawRad`
     // toward the way in about its own upright it shows 0.62. Each stays inside the recess (x -3.1 to -2.6) and turns
     // about its own axle as before.
-    largeCenter: [-2.85, -1.98, -69.15] as readonly [number, number, number],
-    smallCenter: [-2.75, -2.3, -68.66] as readonly [number, number, number],
-    yawRad: 0.384,
+    // look round 17: [-2.85, -1.98, -69.15], [-2.75, -2.3, -68.66] and 0.384 before (larger wheels, turned a little less so they stay in the recess's depth)
+    largeCenter: [-2.85, -2.0, -69.06] as readonly [number, number, number],
+    smallCenter: [-2.74, -2.27, -68.72] as readonly [number, number, number],
+    yawRad: 0.33,
     /** The chain hangs before the gears (x, m): before the small gear's face. */
     chainX: -2.64,
   },
@@ -442,6 +445,8 @@ export interface BlockWallSpec {
   readonly cellM?: number;
   /** Share of the walls' worn band along a block's edges. Default 1. */
   readonly bevel?: number;
+  /** Share of the walls' block lengths (look round 17: the right wall's blocks are larger, so its joints are fewer). Default 1. */
+  readonly blockShare?: number;
 }
 
 /**
@@ -512,10 +517,10 @@ export function createBlockWallGeometry(walls: readonly BlockWallSpec[]): {
           let p = s;
           let first = true;
           while (p < e - 1e-4) {
-            let len = f.blockM[0] + (f.blockM[1] - f.blockM[0]) * rnd();
+            let len = (f.blockM[0] + (f.blockM[1] - f.blockM[0]) * rnd()) * (wall.blockShare ?? 1);
             if (first) len *= 0.45 + 0.55 * rnd(); // courses break joint
             first = false;
-            if (e - (p + len) < f.blockM[0] * 0.55) len = e - p;
+            if (e - (p + len) < f.blockM[0] * 0.55 * (wall.blockShare ?? 1)) len = e - p;
             emitBlock(p, p + len, c0, c1);
             p += len;
           }

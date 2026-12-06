@@ -18,6 +18,9 @@ export const KEYROOM_LOOK_COBWEB_LINEAR: readonly [number, number, number] = GAL
  * How the key room's surfaces are set this round. Verdigris is a crust on the bronze, not bare metal, and the
  * room has no reflection capture: at the metalness of bare bronze the green parts draw as black shapes.
  */
+/** The right wall torch's flame (look round 17: the right wall's stone is darker away from it). */
+const KR_RIGHT_FLAME = (KEYROOM_TORCHES.find((t) => t.wallNormal[0] < 0) ?? KEYROOM_TORCHES[0]).flamePos;
+
 export const KEYROOM_LOOK = {
   /** Lift on the torches' light (fires.kinds.wallTorch gives 3.6): the still measured a third darker than S07. */
   /**
@@ -129,7 +132,7 @@ export const KEYROOM_LOOK = {
   /** Hanging dust before the far door: number of soft puffs, the opacity of one, and the share of the fire colour. */
   doorHazePuffs: 34,
   // look round 15 (the lead: a pale back wall; found by a ray from the fit eye: the pale wash right of the door, L 69 to 78 where S07 has 40, is this haze, not the stone): 0.058 before
-  doorHazeOpacity: 0.036, // look round 14 (the frame's middle C 22 against S07's 35: a pale veil before the back wall): 0.075 before
+  doorHazeOpacity: 0.05, // look round 14 (the frame's middle C 22 against S07's 35: a pale veil before the back wall): 0.075 before
   doorHazeShare: 0.85,
   /** Lift (linear RGB) on the baked dark bronze of the key and the gear pair, toward S07's lit green crust. */
   heroPatinaLift: [1.3, 1.5, 1.2] as readonly [number, number, number],
@@ -199,7 +202,7 @@ export const KEYROOM_LOOK = {
   /** Sheets the one shaft is made of, turned about its line. */
   shaftSheets: 6,
   /** Look round 12: how much fuller a shaft is than the haze over the floor (the two lie in one mesh, one material). */
-  shaftGain: 2.0,
+  shaftGain: 2.3, // look round 17 (the frame's middle right L 29.7 against S07's 48.4): 2.0 before //
   /** Look round 12: a sheet of lit dust seen on edge fades out between these (the cosine of its slope to the eye). */
   shaftEdgeFade: [0.1, 0.62] as readonly [number, number],
   // look round 13 (the frame's middle: ours C 19.8 against S07's 35.0): the lit dust more of the fire's colour ([0.8, 0.55, 0.3] before)
@@ -247,7 +250,7 @@ export const KEYROOM_LOOK = {
   spikeWear: { acrossPerM: 58, alongPerM: 3.2, bareShare: 0.22, edge: [0.41, 0.59] as readonly [number, number] },
   /** Look round 5 (S07): a spike darkens toward its tip by this share. */
   // look round 11 (the lead: bright green; S07: dark green-black bronze): darker toward the tip, a duller crust
-  spikeTipDark: 0.6,
+  spikeTipDark: 0.48,
   /** Look round 6 (S07: dull verdigris with one line of sheen; round 5's film had 10.3% green against S07's 2.9%): greyer, darker crust, a smoother skin. */
   // look round 7 (the lead: matte bronze with verdigris, lighter, no white glints)
   // look round 10 (S07's lit side measures L 56.5; ours 34.7): a paler crust; the shade comes from the bank
@@ -259,8 +262,9 @@ export const KEYROOM_LOOK = {
   // third pass (the back rows drew black, lit half L 30.7 against S07's 59.1): greyer and fuller, less blue; the metal's share back down
   // look round 16 (the lead: bright green toys; S07: dark teal under the warm light, pale streaks): bluer and darker
   // second pass (green pixels' mean sRGB 53, 73, 35 against S07's 58, 72, 44: too yellow a green under the warm light): [0.07, 0.33, 0.56] and [0.2, 0.55, 0.78] before
-  spikeVerdigrisLinear: [0.085, 0.27, 0.72] as readonly [number, number, number],
-  spikeStreakLinear: [0.24, 0.5, 0.95] as readonly [number, number, number],
+  // look round 17 (lit half L 37.7 against S07's 59.1): paler ([0.085, 0.27, 0.72], [0.24, 0.5, 0.95], the tip's share 0.6 and the metal's 0.38 before)
+  spikeVerdigrisLinear: [0.115, 0.35, 0.85] as readonly [number, number, number],
+  spikeStreakLinear: [0.33, 0.62, 1.05] as readonly [number, number, number],
   /** Look round 15: the gears' and the other made bronze's crust and streaks, apart from the spikes' (they shared them, and the niche's near-black share rose from 45.4 to 69.2 % when the spikes went dark; S07's gears: L 32.2, green 3.0 % of the niche's box): greyer, paler. */
   // look round 16 (the lead: green; S07: brown iron under a dull green crust, green 3.0 % of the niche box against our 11.9)
   // second pass (green pixels' mean sRGB 74, 86, 32 against S07's 65, 74, 47; L 41.3 against 32.2): duller, darker, bluer under the warm light ([0.42, 0.5, 0.44] and [0.7, 0.82, 0.7] before)
@@ -272,7 +276,7 @@ export const KEYROOM_LOOK = {
   // look round 10 (S07: a small bright highlight down each lit side)
   spikeRoughness: 0.28, // look round 15: 0.33 before
   /** Look round 10 (S07: dark needles with a bright line down the lit side): bronze under its crust, so its body is dark and its sheen carries the light. */
-  spikeMetalness: 0.5, // look round 15: 0.5 before (0.72 and 0.6 tried: the rows turned from the fire drew black)
+  spikeMetalness: 0.3, // look round 17 (lit half L 33.2 against S07's 59.1; the crust is bluer now, so less metal no longer turns it yellow-green): 0.5 before // // look round 15: 0.5 before (0.72 and 0.6 tried: the rows turned from the fire drew black)
   /**
    * Look round 4. The bank of spikes stops the fires' light as a thing in the room does (the scene draws no shadow
    * maps): the dense part of the bank is taken as a box under the slab (this deep, set in this far from the
@@ -336,7 +340,9 @@ export const KEYROOM_LOOK = {
   /** Look round 15 (the lead: a pale back wall; back wall L 64 against S07's 48, the wall right of the door 78 against 40): the back wall's stone darker, as a share of its colour left. Colour, not light: it stays when the fires are out. */
   /** Look round 17 (the lining, a trial; S07: a tall dark recess in the back wall with dust in falling light): the stone inside the recess, behind the lining's face, darker, as a share of its colour left. Colour, not light: a named approximation; it stays when the fires are out. */
   recessShare: 0.55,
-  backWallShare: 0.5, // look round 16: 0.58 before // (0.72 tried: the wall right of the door stayed at L 71 to 74)
+  /** Look round 17 (the lead: a darker right wall, bright only near its torch; L 46 against S07's 28): the right wall's stone darker away from its torch, as a share of its colour left, whole within `nearM` of the flame and at its least from `farM`. Colour, not light: a named approximation; it stays when the fires are out. */
+  rightWallShare: { share: 0.32, nearM: 0.15, farM: 1.2 }, // second pass (L 34.2 against 28.3 at 0.5, 0.5, 1.7)
+  backWallShare: 0.42, // look round 17 (L 65 beside the far torch against 48): 0.5 before // look round 16: 0.58 before // (0.72 tried: the wall right of the door stayed at L 71 to 74)
   /**
    * Look round 5: the soot stain on the ledge under the gears (S07), made in the stone's shader so it has no edge:
    * its middle and half sizes on the ledge's top (m; the ledge is KEYROOM_FORMS.shelf, top at y -2.68), and the
@@ -819,6 +825,8 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 		float krUp = krFace.y;
 		// look round 15: the back wall's stone is darker (colour)
 		diffuseColor.rgb *= mix(1.0, ${KEYROOM_LOOK.backWallShare.toFixed(2)}, step(vKrWorld.z, ${(KEYROOM_INNER_BACK_Z + 0.45).toFixed(3)}) * (1.0 - smoothstep(0.4, 0.7, krUp)));
+		// look round 17: the right wall's stone darker away from its torch (colour)
+		diffuseColor.rgb *= mix(1.0, mix(1.0, ${KEYROOM_LOOK.rightWallShare.share.toFixed(2)}, smoothstep(${KEYROOM_LOOK.rightWallShare.nearM.toFixed(2)}, ${KEYROOM_LOOK.rightWallShare.farM.toFixed(2)}, distance(vKrWorld, vec3(${KR_RIGHT_FLAME.map((v) => v.toFixed(3)).join(', ')})))), step(${(KEYROOM_BOUNDS.max[0] - 0.2).toFixed(3)}, vKrWorld.x) * (1.0 - smoothstep(0.4, 0.7, krUp)));
 		// look round 17 (the lining, a trial): the stone inside the tall recess stands in the lining's shade (colour)
 		diffuseColor.rgb *= mix(1.0, ${KEYROOM_LOOK.recessShare.toFixed(2)}, step(vKrWorld.z, ${(KEYROOM_INNER_BACK_Z - 0.04).toFixed(3)}) * step(abs(vKrWorld.x), 1.0) * step(${KEYROOM_BOUNDS.min[2].toFixed(3)} - 0.05, vKrWorld.z));
 		// look round 10: none on the small ledges of the walls' own blocks (they drew as pale dashes along every joint): only on what stands clear of the room's walls
