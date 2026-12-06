@@ -1,0 +1,10 @@
+Scorpion R43 Checkpoint 1 (17:50 UTC)
+Branch: agent/scorpion-r43-float-check (from agent/scorpion-r42-claw-contact @ 8c8a2adf, merged with origin/main)
+Disk check: /dev/root 2.1G free (92% used).
+
+Unchanged R42 control (r42_ctrl) completed on ordinary playable camera + passing view (f=138 L1 on sloping sand) + independent rear-knee views (f=56 hiss, f=138 back_away):
+- Confirmed visible floating claw on sloping sand in passing view (still_pass_L1_sloping_sand_f138.png): L1 hovers +30.0 mm above the sloping sand directly beneath its ventral claw hook (f=138..140: +30.0..+28.8 mm; f=132..134: +25.7..+24.6 mm; R0 f=134 feathered lip: +23.3 mm).
+- Root cause separated from sampler margin: in R42 solveAllLegsIK(), leg.plantedWorld.y was sampled at footTip (48.4 mm further outward/up-slope than the ventral claw hook at theta=-55 deg), and slopeLiftM = Math.max(0, maxHookSurfaceY - leg.plantedWorld.y) clamped downward slope deltas to 0. On the ~28-30 deg outer sand bank, that added +25..+28 mm of up-slope elevation on top of the 2 mm clearance margin.
+- Rear knees verified independently (f=56 hiss & f=138 back_away): L3 93.5..105.2 deg, R3 83.0..110.5 deg, 0.0 deg past joint limits, no kink.
+
+Next: apply exact signed local claw-hook surface height fix in ScorpionRig.solveAllLegsIK() (changing only local leg/contact behavior; no light, terrain, or camera changes), verify tsc + vitest, and capture r43_cand on the identical harness for unmarked SBS comparison.
