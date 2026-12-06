@@ -44,6 +44,14 @@ const LEG_FEMUR_RE = /^scorpion_leg_[LR][0-3]_femur_mesh$/;
 const LEG_TIBIA_RE = /^scorpion_leg_[LR][0-3]_tibia_mesh$/;
 
 /**
+ * Independent part-aware chitin finish trial (R28 Trial 2 / preserved in R29):
+ * separates firelit foreground pincers, sculpted dorsal carapace plates, and darker recessed
+ * shoulders/legs with zero extra draw calls and zero emissive. Set false to revert to uniform
+ * dorsal obsidian finish without affecting curved-sole settling or depth-tested contact shadows.
+ */
+export const SCORPION_PART_AWARE_FINISH = true;
+
+/**
  * Maps a ScorpionRig mesh name (34 runtime meshes) to its canonical mesh name
  * inside public/assets/creatures/scorpion/scorpion.glb (20 canonical meshes,
  * with femur and tibia instanced across the 8 articulated legs).
@@ -571,6 +579,9 @@ export async function loadScorpionHeroIntoRig(
   ]);
 
   const resolvePartWeights = (meshName: string): readonly [number, number, number] => {
+    if (!SCORPION_PART_AWARE_FINISH) {
+      return [0.0, 1.0, 0.0];
+    }
     // [pincerHeroWeight, carapaceDorsalWeight, darkRecessLegWeight]
     if (meshName.includes('claw_palm') || meshName.includes('claw_movable')) {
       return [1.0, 0.0, 0.0];

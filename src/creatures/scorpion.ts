@@ -481,6 +481,7 @@ export class ScorpionRig {
     // 6. Eight tapered ridged armoured legs, knees near dome's top, planted wide and low (16 draw calls; Round 17 S09)
     const sharedFemurGeo = buildLegFemurGeometry(SCORPION_FEMUR_LENGTH_M);
     const sharedTibiaGeo = buildLegTibiaGeometry(SCORPION_TIBIA_LENGTH_M);
+    sharedTibiaGeo.userData.proceduralStandIn = true;
     this.disposables.push(sharedFemurGeo, sharedTibiaGeo);
 
     const hipZ = [0.36, -0.06, -0.48, -0.90];
@@ -1227,14 +1228,13 @@ export class ScorpionRig {
       }
     }
     if (!tibiaMesh) return;
-    if (tibiaMesh.userData?.isStandIn) {
-      this.tibiaSoleGeoRef = tibiaMesh.geometry;
-      this.tibiaSolePoints = [];
-      return;
-    }
     const geo = tibiaMesh.geometry;
     if (geo === this.tibiaSoleGeoRef) return;
     this.tibiaSoleGeoRef = geo;
+    if (geo.userData?.proceduralStandIn) {
+      this.tibiaSolePoints = [];
+      return;
+    }
 
     const pos = geo.getAttribute('position');
     if (!pos) {
