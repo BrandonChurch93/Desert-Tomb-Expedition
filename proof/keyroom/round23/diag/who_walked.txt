@@ -1,0 +1,8 @@
+Round 23. The return at z -72.992 (walker -0.035, -72.992; tick 21963, area 9), read by ray in the state the walk had reached (reader on agent/keyroom-diag-r23 e7c3ee3f; first thing on each of 5100 lines of sight of the walker's own eye; lightness at those pixels in the frames of the same walk).
+main       394 lines  escape_hero_doorway_frame < area_9_escape   x -1.75..1.74  y -3.04..-1.25  z -70.89..-70.54   L median 61.4 (p10 18.0, p90 71.4)
+main      4692 lines  escape_dust_sheets < area_9_escape          x -1.70..1.70  y -3.05..-1.25  z -70.60           L median 58.2 (p10 25.8, p90 75.8)
+main        14 lines  keyroom_far_wall_gallery_face (not on main; the reader ran on the last jamb's geometry)  L median 51.6
+last jamb  394 lines  escape_hero_doorway_frame < area_9_escape   same lines     L median 79.4 (p10 18.9, p90 85.8)
+last jamb 4692 lines  escape_dust_sheets < area_9_escape          same lines     L median 44.9 (p10 10.6, p90 86.0)
+last jamb   14 lines  keyroom_far_wall_gallery_face < area_6_keyroom  x -2.01..2.04  y -3.09..-2.62  z -70.20  L median 31.9
+The frame's posts were read at |x| 1.4 to 1.8 only. Register name: escape.doorway-at-the-end-of-the-gallery (src/parts/register.ts). Neither thing is the key room's. The dust sheet stands between the walker and the far wall at all three return frames (z -70.60, the wall's face at -70.20): every lightness given for the far doorway in this round is read through it.
