@@ -981,7 +981,7 @@ none
 
 ## Open items
 
-- The lead's disk: 20 GB; preserve originals and notes, with proof copies on temporary memory. Use bounded deliveries. No concurrent large local builds and browser captures; no local King 7 bake.
+- The lead's disk: 20 GB; 30 MiB free at last check. Preserve originals, films and notes. Bounded delivery copies only. No concurrent large captures and builds; no King 7 bake here.
 - The picture generator's row of `ASSETS.md` holds UNKNOWN ("Tool record"). If it still does when a review stop is first delivered, the block of that stop names it in one line, with no question.
 - Addendum 006, rule 14: the walk table's rows of its rules 11 and 12, and the check of cues never bought, stand on `agent/walk-cues-006` (`bbfeb1b`), not on `main`; open until that branch is read and taken.
 - Addendum 006, rule 16: each status until the bay is whole shows the bay's newest still at the look view with `LOOK` as a file of its own, named work in progress, and says in one line what is missing.
@@ -1018,12 +1018,12 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 - `/root/gallery_bay1_blender_builder`: R46B: sand alone causes the broad black patches; adjust floor contact and stone color. Check near plinths through motion and measure submitted rough cost, not loaded totals.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
-- `/root/ruling_audit_and_gate_builder`: hands: CP2 for left thumb and index finger against the shaft during carry and pickup. Keep the installed torch material separate from the grip trial.
+- `/root/ruling_audit_and_gate_builder`: verify CP2b on shared material through pickup, carry, stow and burial dip. Distinguish hand visibility from unlit skin. Keep grip and light changes independent.
 - `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
 - `/root/treasury_unit_builder`: treasury R2: cloth, patinated metal, jars and jewel presentation. Confirm manual display states independently of the walk. Separate fallen-figure assignment; no duplicate model.
 - `/root/king2_mpfb_figure_builder`: key room R19: bring mid-close, actual jam and matched reopening from the walk. Door caller already installed; wheel, wall holder and room finishes are separate.
-- `/root/king6_mpfb_figure_builder`: entrance R3: preserve the first approach, improve shadow edges and loose-rock contact. Independently check the bank collider orientation before any shared change.
+- `/root/king6_mpfb_figure_builder`: entrance R4: test actual walker body past the bends, isolate collision from art. Improve red slot walls and shadow continuity without reversing the shared sun. R3 final proof queued.
 - `/root/king3_mpfb_figure_builder`: King 1: match the gold finish between the mirror-bright and matte tests; keep the approved reference, face shape, lights and framing fixed.
 - `/root/gallery_architecture_builder`: 35A: measure capture-only room reflection across fresh forward, backward and repeated frames. Isolate remaining pixels without changing kings, fog or escape materials.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
@@ -2802,6 +2802,8 @@ none
   - 11:54 PM MT: Treasury: walk tick 9460 had lid shut and jewel present. One pry action set lid open and jewel taken at 9461. The separate staged close-up shows the missing reveal, not a completed interaction.
   - 11:54 PM MT: Scorpion: earlier and revised silent motion each have 180 frames over nine seconds. Rougher shell is easier to distinguish in the separate stills. Exact foot contact on loaded geometry is not yet independently proven.
   - 11:54 PM MT: Burial: local light shows the near oil trough before ignition; the carried hand still disappears from the walker view. King 1’s duller finish separates the mouth; the highlight above it still needs balancing.
+  - 11:57 PM MT: Status 154: all 134 attachments acknowledged. Compared decoded pictures and video frames before releasing reproducible copies; summed free-space change 261,545,984 bytes. Originals kept. No publication.
+  - 11:57 PM MT: After tick: gallery reflection, treasury cloth, key-room jam, entrance R3 final and left grip CP2b queued for Status 155. Entrance and hand builders resupplied. Overlapping wake started no second build.
 
 ## From planning (Dec 1, 2026)
 
