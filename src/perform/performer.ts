@@ -855,7 +855,9 @@ export function buildWholeTakeFirstPass(): WalkScriptCommand[] {
     { kind: 'wait', seconds: 4 },
     { kind: 'move_to', to: [10, -3.5, -40.162] },
     { kind: 'action', action: 'pry_treasury_chest', targetStateId: 'treasury_chest_opened' },
-    { kind: 'wait', seconds: 11 },
+    { kind: 'wait', seconds: 5 },
+    { kind: 'action', action: 'take_treasury_jewel' },
+    { kind: 'wait', seconds: 6 - 1 / 60 },
     { kind: 'move_to', to: [7.6, -3.5, -41.45] },
     { kind: 'action', action: 'brush_treasury_wall', targetStateId: 'treasury_wall_cleared' },
     { kind: 'wait', seconds: 7 },
@@ -1050,7 +1052,9 @@ export function buildWholeTakeFallback(): WalkScriptCommand[] {
     { kind: 'wait', seconds: 7 }, // Sweep torchlight across treasury gold & watch scarabs scatter
     { kind: 'move_to', to: [10, -3.5, -40.162] },
     { kind: 'action', action: 'pry_treasury_chest', targetStateId: 'treasury_chest_opened' },
-    { kind: 'wait', seconds: 14 }, // Pry lid open, study gold pieces & scarabs
+    { kind: 'wait', seconds: 6 }, // Pry lid open, see gold scorpion jewel resting on cloth
+    { kind: 'action', action: 'take_treasury_jewel' },
+    { kind: 'wait', seconds: 8 - 1 / 60 }, // Take jewel, study gold pieces & scarabs
     { kind: 'move_to', to: [9.2, -3.5, -38.4] },
     { kind: 'wait', seconds: 6 }, // Inspect stacked gold offerings & clay jars
     { kind: 'move_to', to: [7.6, -3.5, -41.45] },
