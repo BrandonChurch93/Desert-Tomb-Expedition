@@ -11,7 +11,9 @@ after camp drawLive, still('keyroom.test')     visible false                equa
 after setHandsMounted(true) then (false)       #ff9838, 11.5, 2 left on     as built; equal to the cold page
 after still('hands.test'), mount off           #ff9838, 11.5, 2 left on     as built; the stand-in light at the eye stays on (open)
 reset(), camp, then frame 0                    visible false                off at the camp; on, as built, in frame 0
-torch put out in the holder, drawLive          unchanged from before        off; on again in the take's next frame
+torch put out in the holder, drawLive          not reached (see note)       off; on again in the take's next frame
 inward step, key room (tick 15693)             off, torch not drawn         off, torch not drawn (open issue, not masked)
 
 Tests: old engine 8 of 17 fail; fixed 17 of 17; src/world/keyroom 39 of 39; with the two older engine-in-node tests 44 of 44.
+
+Note, torch put out: on the old engine this test stops at its first line, on what the earlier controls left on the shared page, so the put-out reading itself is UNKNOWN there. STATED from the old code: it never wrote the light's visibility for a torch in a holder.

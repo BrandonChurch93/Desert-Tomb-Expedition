@@ -38,7 +38,7 @@ Old engine: 8 of 17 fail. Fixed engine: 17 of 17. The 9 that pass on both are Ro
 | earlier `setHandsMounted(true)`, then off | `#ff9838`, 11.5 m, 2.0 left on the holder light | as built; equal to a cold page |
 | earlier `still('hands.test')`, mount off | carried look left | holder light as built (the stand-in light stays on: see open) |
 | holder after `reset()` | hidden in the next take frame | off at the camp, on in the next take frame |
-| torch put out in the holder | light stays as it was | off; on again with the take's next frame |
+| torch put out in the holder | not reached: the test stops earlier, on what the controls above left (UNKNOWN; the old code never wrote visibility in a holder) | off; on again with the take's next frame |
 | hands after `reset()` | carried look left | no hand, no mount, light as built |
 
 Normal inward step (key room going in, tick 15693): inventory torch `other_hand`, lit; no mount, no hand drawn,
