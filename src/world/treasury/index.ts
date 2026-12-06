@@ -5,10 +5,10 @@ import * as THREE from 'three';
 import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import {
-  attachTreasuryFigureR2Trial,
-  type LoadedTreasuryFigureR2,
-  type TreasuryFigureR2Variant,
-} from './figureR2Trial';
+  attachTreasuryFigureR3Trial,
+  type LoadedTreasuryFigureR3,
+  type TreasuryFigureR3Variant,
+} from './figureR3Trial';
 import { buildTreasuryGeometry, countGeometryTriangles, makeTransform } from './geometry';
 import { createTreasuryMaterials } from './materials';
 import {
@@ -65,7 +65,7 @@ export interface TreasuryUnitResult {
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
   readonly blenderReady: Promise<boolean>;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
-  readonly setFigureVariant: (variant: TreasuryFigureR2Variant) => void;
+  readonly setFigureVariant: (variant: TreasuryFigureR3Variant) => void;
 }
 
 /**
@@ -258,18 +258,18 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
 
   let blenderAsset: LoadedBlenderAsset | null = null;
-  let figureR2Trial: LoadedTreasuryFigureR2 | null = null;
-  let pendingVariant: TreasuryFigureR2Variant = 'clay_r2';
+  let figureR3Trial: LoadedTreasuryFigureR3 | null = null;
+  let pendingVariant: TreasuryFigureR3Variant = 'clay_r3';
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
   const figureTrialPromise =
     options.blenderAssets === false
       ? Promise.resolve(null)
-      : attachTreasuryFigureR2Trial(group, atlas).then((fig) => {
+      : attachTreasuryFigureR3Trial(group, atlas).then((fig) => {
           if (fig && disposed) fig.dispose();
-          figureR2Trial = disposed ? null : fig;
-          if (figureR2Trial) figureR2Trial.setVariant(pendingVariant);
-          return figureR2Trial !== null;
+          figureR3Trial = disposed ? null : fig;
+          if (figureR3Trial) figureR3Trial.setVariant(pendingVariant);
+          return figureR3Trial !== null;
         });
   const blenderReady = Promise.all([
     attachBlenderAsset(group, TREASURY_ASSET, blenderIo).then((asset) => {
@@ -280,17 +280,17 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     figureTrialPromise,
   ]).then(([mainLoaded]) => mainLoaded);
 
-  const setFigureVariant = (variant: TreasuryFigureR2Variant): void => {
+  const setFigureVariant = (variant: TreasuryFigureR3Variant): void => {
     pendingVariant = variant;
-    figureR2Trial?.setVariant(variant);
+    figureR3Trial?.setVariant(variant);
   };
 
   const dispose = (): void => {
     disposed = true;
     blenderAsset?.dispose();
     blenderAsset = null;
-    figureR2Trial?.dispose();
-    figureR2Trial = null;
+    figureR3Trial?.dispose();
+    figureR3Trial = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();

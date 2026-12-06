@@ -2206,26 +2206,36 @@ export class Engine {
       if (
         view === 'pillars.s04' ||
         view === 'treasury.s05' ||
-        view === 'treasury.s05.baseline' ||
+        view === 'treasury.s05.r2' ||
+        view === 'treasury.s05.r2gold' ||
         view === 'treasury.s05.gold' ||
         view === 'treasury.walker' ||
-        view === 'treasury.walker.baseline' ||
-        view === 'treasury.walker.gold'
+        view === 'treasury.walker.r2' ||
+        view === 'treasury.walker.r2gold' ||
+        view === 'treasury.walker.gold' ||
+        view === 'treasury.support' ||
+        view === 'treasury.support.r2' ||
+        view === 'treasury.support.r2gold' ||
+        view === 'treasury.support.gold'
       ) {
-        // Still views through the layout's own cameras (P04, P05, and Area 4a walker eye height).
+        // Still views through the layout's own cameras (P04, P05, Area 4a walker eye height, and side support view).
         // Uses ONLY the existing room light — no compensating light or exposure change.
-        const camKey = view.startsWith('treasury.walker')
-          ? 'treasury.walker'
-          : view.startsWith('treasury.s05')
-            ? 'treasury.s05'
-            : 'pillars.s04';
+        const camKey = view.startsWith('treasury.support')
+          ? 'treasury.support'
+          : view.startsWith('treasury.walker')
+            ? 'treasury.walker'
+            : view.startsWith('treasury.s05')
+              ? 'treasury.s05'
+              : 'pillars.s04';
         const spec = PILLARS_TREASURY_STILL_CAMERAS[camKey];
-        if (view.endsWith('.baseline')) {
-          this.blockout?.treasuryUnit?.setFigureVariant('baseline');
-        } else if (view.endsWith('.gold')) {
-          this.blockout?.treasuryUnit?.setFigureVariant('satin_gold');
-        } else if (view.startsWith('treasury.')) {
+        if (view.endsWith('.r2gold')) {
+          this.blockout?.treasuryUnit?.setFigureVariant('gold_r2');
+        } else if (view.endsWith('.r2')) {
           this.blockout?.treasuryUnit?.setFigureVariant('clay_r2');
+        } else if (view.endsWith('.gold')) {
+          this.blockout?.treasuryUnit?.setFigureVariant('gold_r3');
+        } else if (view.startsWith('treasury.')) {
+          this.blockout?.treasuryUnit?.setFigureVariant('clay_r3');
         }
         this.setPhase3View('gallery.look');
         const m = this.walkSim!.state.mechanisms;
