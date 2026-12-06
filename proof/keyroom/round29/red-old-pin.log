@@ -1,0 +1,211 @@
+# Round 29, the behavioural test against the old pin (Round 27's six lines put back in Engine.frame() in the working tree only, never committed; restored after). 13:50:38 MT
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts (10 tests | 6 failed) 12553ms
+   ✓ normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > the page loads the take without a GPU and holds a frame for every second tick of the record 2ms
+   × normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > frame 0, the burial chamber after the mask is lifted: inventory, hand mount and holder agree on the torch 16ms
+     → expected 'other_hand' to be 'rides_at' // Object.is equality
+   × normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > frame 450, the key room on the way back: the mask alone is held, nothing is mounted, the torch stays at its holder 17ms
+     → expected [ Array(2) ] to deeply equal [ 'mask:main_hand' ]
+   × normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > every sampled frame leaves the walk's own tools in the engine, in any order, and a frame reads the same again 8ms
+     → expected { torch: { id: 'torch', …(9) }, …(5) } to deeply equal { torch: { id: 'torch', …(9) }, …(5) }
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the key room going in: the inventory holds the lit torch in the other hand; recorded as it stands, the engine mounts and lights nothing  2966ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the burial chamber just before the lift: the torch stands in the sarcophagus holder and both hands are free  1229ms
+   × before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > recorded as it stands: on the walked page the torch in the holder has its flame light hidden, before the lift and in the take's frame 0 after it 4294ms
+     → expected false to be true // Object.is equality
+   ✓ deliberate inspection, apart from normal film playback (Round 29) > setHandsMounted(true) puts the lit torch in the left hand for a take frame; taken off, the frame reads as it did before 8ms
+   × deliberate inspection, apart from normal film playback (Round 29) > recorded as it stands: an inspection still drawn earlier on the page leaves its own light or mount in a later take frame 6ms
+     → expected [ Array(2) ] to deeply equal [ 'mask:main_hand' ]
+   × the known edge, recorded as it stands and not fixed in this patch (Round 29) > a hands mount after a take frame, then a live tick: the inventory says holder while the torch mesh hangs from the hand mount, placed by world numbers 4001ms
+     → expected 'other_hand' to be 'rides_at' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > frame 0, the burial chamber after the mask is lifted: inventory, hand mount and holder agree on the torch
+AssertionError: expected 'other_hand' to be 'rides_at' // Object.is equality
+
+Expected: "rides_at"
+Received: "other_hand"
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:187:39
+    185|     // the inventory, as the walk recorded it
+    186|     expect(afterLift.tick).toBe(record[0].tick);
+    187|     expect(afterLift.inventory.torch).toBe('rides_at');
+       |                                       ^
+    188|     expect(afterLift.torchHolderId).toBe('holder_sarcophagus');
+    189|     expect(afterLift.torchLit).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > frame 450, the key room on the way back: the mask alone is held, nothing is mounted, the torch stays at its holder
+AssertionError: expected [ Array(2) ] to deeply equal [ 'mask:main_hand' ]
+
+- Expected
++ Received
+
+  [
++   "torch:other_hand",
+    "mask:main_hand",
+  ]
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:212:26
+    210|     expect(back.tick).toBe(record[2 * KEY_RETURN_FRAME].tick);
+    211|     expect(back.z).toBeCloseTo(-75.895, 3);
+    212|     expect(back.inAHand).toEqual(['mask:main_hand']);
+       |                          ^
+    213|     expect(back.inventory.torch).toBe('rides_at');
+    214|     expect(back.torchHolderId).toBe('holder_sarcophagus');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > normal film playback of the take through the real Engine.frame(), nothing drawn (Round 29) > every sampled frame leaves the walk's own tools in the engine, in any order, and a frame reads the same again
+AssertionError: expected { torch: { id: 'torch', …(9) }, …(5) } to deeply equal { torch: { id: 'torch', …(9) }, …(5) }
+
+- Expected
++ Received
+
+@@ -12,11 +12,11 @@
+      "unreachableElapsedS": 0,
+    },
+    "disc": {
+      "distanceM": 0,
+      "droppedElapsedS": 0,
+-     "everPickedUp": true,
++     "everPickedUp": false,
+      "farReminderElapsedS": 0,
+      "farReminderShown": false,
+      "id": "disc",
+      "lastHand": "main",
+      "lit": false,
+@@ -24,23 +24,23 @@
+      "unreachableElapsedS": 0,
+    },
+    "key": {
+      "distanceM": 0,
+      "droppedElapsedS": 0,
+-     "everPickedUp": true,
++     "everPickedUp": false,
+      "farReminderElapsedS": 0,
+      "farReminderShown": false,
+      "id": "key",
+      "lastHand": "main",
+      "lit": false,
+-     "location": "rides_at",
++     "location": "sarcophagus",
+      "unreachableElapsedS": 0,
+    },
+    "mask": {
+      "distanceM": 0,
+      "droppedElapsedS": 0,
+-     "everPickedUp": true,
++     "everPickedUp": false,
+      "farReminderElapsedS": 0,
+      "farReminderShown": false,
+      "id": "mask",
+      "lastHand": "main",
+      "lit": false,
+@@ -48,11 +48,11 @@
+      "unreachableElapsedS": 0,
+    },
+    "prybar": {
+      "distanceM": 0,
+      "droppedElapsedS": 0,
+-     "everPickedUp": true,
++     "everPickedUp": false,
+      "farReminderElapsedS": 0,
+      "farReminderShown": false,
+      "id": "prybar",
+      "lastHand": "main",
+      "lit": false,
+@@ -60,15 +60,15 @@
+      "unreachableElapsedS": 0,
+    },
+    "torch": {
+      "distanceM": 0,
+      "droppedElapsedS": 0,
+-     "everPickedUp": true,
++     "everPickedUp": false,
+      "farReminderElapsedS": 0,
+      "farReminderShown": false,
+      "id": "torch",
+      "lastHand": "other",
+      "lit": true,
+-     "location": "rides_at",
++     "location": "other_hand",
+      "unreachableElapsedS": 0,
+    },
+  }
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:230:31
+    228|       const tools = page.engine.walkSim!.state.tools;
+    229|       expect(page.last().tick).toBe(snap.tick);
+    230|       expect(tools.inventory).toEqual(snap.tools.inventory);
+       |                               ^
+    231|       expect(tools.positions).toEqual(snap.tools.positions);
+    232|       expect(tools.torchHolderId).toBe(snap.tools.torchHolderId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > recorded as it stands: on the walked page the torch in the holder has its flame light hidden, before the lift and in the take's frame 0 after it
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:317:41
+    315|       fresh.engine.frame(AFTER_LIFT_FRAME);
+    316|       // the same frame on a fresh page: the same inventory, mount and…
+    317|       expect(fresh.last().flameLightOn).toBe(true);
+       |                                         ^
+    318|       expect(walkedFrame0.flameLightOn).toBe(false);
+    319|       expect({ ...walkedFrame0, flameLightOn: true }).toEqual(fresh.la…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > deliberate inspection, apart from normal film playback (Round 29) > recorded as it stands: an inspection still drawn earlier on the page leaves its own light or mount in a later take frame
+AssertionError: expected [ Array(2) ] to deeply equal [ 'mask:main_hand' ]
+
+- Expected
++ Received
+
+  [
++   "torch:other_hand",
+    "mask:main_hand",
+  ]
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:364:31
+    362|     page.engine.frame(KEY_RETURN_FRAME);
+    363|     const afterLook = page.last();
+    364|     expect(afterLook.inAHand).toEqual(['mask:main_hand']);
+       |                               ^
+    365|     expect(afterLook.torchHolderId).toBe('holder_sarcophagus');
+    366|     expect(afterLook.mounted).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/world/keyroom/takeFrameHandler.test.ts > the known edge, recorded as it stands and not fixed in this patch (Round 29) > a hands mount after a take frame, then a live tick: the inventory says holder while the torch mesh hangs from the hand mount, placed by world numbers
+AssertionError: expected 'other_hand' to be 'rides_at' // Object.is equality
+
+Expected: "rides_at"
+Received: "other_hand"
+
+ ❯ src/world/keyroom/takeFrameHandler.test.ts:396:36
+    394|       const edge = page.last();
+    395|       // the inventory: still the record (a live tick does not consult…
+    396|       expect(edge.inventory.torch).toBe('rides_at');
+       |                                    ^
+    397|       expect(edge.torchHolderId).toBe('holder_sarcophagus');
+    398|       expect(edge.inAHand).toEqual(['mask:main_hand']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 4 passed (10)
+   Start at  20:50:39
+   Duration  27.09s (transform 1.30s, setup 0ms, collect 14.26s, tests 12.55s, environment 0ms, prepare 60ms)
+

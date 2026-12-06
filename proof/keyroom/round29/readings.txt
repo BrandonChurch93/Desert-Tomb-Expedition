@@ -1,0 +1,126 @@
+# Round 29: readings at the place a picture would be made, through the real engine handlers in node (MEASURED; nothing drawn, 0 GPU draws).
+# One page each; the lines of a page are in the order they were asked for.
+
+## Page 1: the film's walk by Engine.step(), then the take on the same page
+- inward by step(): first tick in the key room, then drawLive()
+    tick 15693, area 6, z -67.200
+    inventory: torch other_hand lit, holder none; in a hand: torch:other_hand
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn false, eye to torch 0.63 m, torch to holder 42.77 m; holder mesh drawn true
+    lights: flame light on false (intensity 0.00); stand-in carried light on false
+- by step(): the tick the mask is lifted, then drawLive()
+    tick 20996, area 9, z -111.125
+    inventory: torch rides_at lit, holder holder_sarcophagus; in a hand: mask:main_hand
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 1.12 m, torch to holder 0.00 m; holder mesh drawn true
+    lights: flame light on false (intensity 10.03); stand-in carried light on false
+- same page: loadTake, frame(0)
+    tick 18358, area 9, z -111.125
+    inventory: torch rides_at lit, holder holder_sarcophagus; in a hand: mask:main_hand
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 1.12 m, torch to holder 0.00 m; holder mesh drawn true
+    lights: flame light on false (intensity 10.00); stand-in carried light on false
+- same page: frame(450)
+    tick 19258, area 9, z -75.895
+    inventory: torch rides_at lit, holder holder_sarcophagus; in a hand: mask:main_hand
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 34.40 m, torch to holder 0.00 m; holder mesh drawn true
+    lights: flame light on false (intensity 10.54); stand-in carried light on false
+- setHandsMounted(true), frame(0)
+    tick 18358, area 9, z -111.125
+    inventory: torch other_hand lit, holder none; in a hand: torch:other_hand, mask:main_hand
+    hand mount: mounted true; hands drawn true; meshes on a hand mount: torch, prybar; mask mesh drawn false
+    torch mesh: parent left hand mount, drawn true, eye to torch 0.67 m, torch to holder 1.47 m; holder mesh drawn true
+    lights: flame light on true (intensity 15.15); stand-in carried light on false
+- setHandsMounted(false), frame(0)
+    tick 18358, area 9, z -111.125
+    inventory: torch rides_at lit, holder holder_sarcophagus; in a hand: mask:main_hand
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 1.12 m, torch to holder 0.00 m; holder mesh drawn true
+    lights: flame light on true (intensity 10.00); stand-in carried light on false
+- frame(450)
+    tick 19258, area 9, z -75.895
+    inventory: torch rides_at lit, holder holder_sarcophagus; in a hand: mask:main_hand
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 34.40 m, torch to holder 0.00 m; holder mesh drawn true
+    lights: flame light on true (intensity 10.54); stand-in carried light on false
+- setHandsMounted(true), one live tick, drawLive() (the known edge)
+    tick 19259, area 9, z -75.895
+    inventory: torch rides_at lit, holder holder_sarcophagus; in a hand: mask:main_hand
+    hand mount: mounted true; hands drawn true; meshes on a hand mount: torch, prybar; mask mesh drawn false
+    torch mesh: parent left hand mount, drawn true, eye to torch 110.92 m, torch to holder 144.09 m; holder mesh drawn true
+    lights: flame light on true (intensity 14.92); stand-in carried light on false
+
+## Page 2: a fresh page, the take first, then other drawings before a frame
+- fresh frame0
+    tick 18358, area 9, z -111.125
+    inventory: torch rides_at lit, holder holder_sarcophagus; in a hand: mask:main_hand
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 1.12 m, torch to holder 0.00 m; holder mesh drawn true
+    lights: flame light on true (intensity 10.00); stand-in carried light on false
+- drawLive after frame0
+    tick 18358, area 9, z -111.125
+    inventory: torch rides_at lit, holder holder_sarcophagus; in a hand: mask:main_hand
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 1.12 m, torch to holder 0.00 m; holder mesh drawn true
+    lights: flame light on true (intensity 10.00); stand-in carried light on false
+- reset + drawLive (camp)
+    tick 0, area 1, z 55.011
+    inventory: torch camp_crate unlit, holder none; in a hand: nothing
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 3.50 m, torch to holder 166.42 m; holder mesh drawn true
+    lights: flame light on false (intensity 0.00); stand-in carried light on false
+- frame0 after a camp draw
+    tick 18358, area 9, z -111.125
+    inventory: torch rides_at lit, holder holder_sarcophagus; in a hand: mask:main_hand
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 1.12 m, torch to holder 0.00 m; holder mesh drawn true
+    lights: flame light on false (intensity 10.00); stand-in carried light on false
+- still keyroom.test
+    tick 120, area 6, z 55.011
+    inventory: torch camp_crate unlit, holder none; in a hand: nothing
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 122.23 m, torch to holder 166.42 m; holder mesh drawn true
+    lights: flame light on false (intensity 0.00); stand-in carried light on false
+- frame0 after still keyroom.test
+    tick 18358, area 9, z -111.125
+    inventory: torch rides_at lit, holder holder_sarcophagus; in a hand: mask:main_hand
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 1.12 m, torch to holder 0.00 m; holder mesh drawn true
+    lights: flame light on false (intensity 10.00); stand-in carried light on false
+- still gallery.look
+    tick 120, area 7, z 55.011
+    inventory: torch camp_crate unlit, holder none; in a hand: nothing
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 127.66 m, torch to holder 166.42 m; holder mesh drawn true
+    lights: flame light on false (intensity 0.00); stand-in carried light on true
+- frame0 after still gallery.look
+    tick 18358, area 9, z -111.125
+    inventory: torch rides_at lit, holder holder_sarcophagus; in a hand: mask:main_hand
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 1.12 m, torch to holder 0.00 m; holder mesh drawn true
+    lights: flame light on false (intensity 10.00); stand-in carried light on true
+- still hands.test
+    tick 120, area 7, z 55.011
+    inventory: torch camp_crate unlit, holder none; in a hand: nothing
+    hand mount: mounted true; hands drawn true; meshes on a hand mount: torch, prybar; mask mesh drawn false
+    torch mesh: parent left hand mount, drawn true, eye to torch 0.67 m, torch to holder 31.51 m; holder mesh drawn true
+    lights: flame light on true (intensity 16.53); stand-in carried light on false
+- frame0 after still hands.test
+    tick 18358, area 9, z -111.125
+    inventory: torch other_hand lit, holder none; in a hand: torch:other_hand, mask:main_hand
+    hand mount: mounted true; hands drawn true; meshes on a hand mount: torch, prybar; mask mesh drawn false
+    torch mesh: parent left hand mount, drawn true, eye to torch 0.67 m, torch to holder 1.47 m; holder mesh drawn true
+    lights: flame light on true (intensity 15.15); stand-in carried light on false
+- still burial.mask.close
+    tick 120, area 7, z 55.011
+    inventory: torch camp_crate unlit, holder none; in a hand: nothing
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 166.88 m, torch to holder 166.42 m; holder mesh drawn true
+    lights: flame light on false (intensity 0.00); stand-in carried light on true
+- frame0 after still burial.mask.close
+    tick 18358, area 9, z -111.125
+    inventory: torch rides_at lit, holder holder_sarcophagus; in a hand: mask:main_hand
+    hand mount: mounted false; hands drawn false; meshes on a hand mount: none; mask mesh drawn false
+    torch mesh: parent world tools, drawn true, eye to torch 1.12 m, torch to holder 0.00 m; holder mesh drawn true
+    lights: flame light on false (intensity 10.00); stand-in carried light on true

@@ -1,0 +1,30 @@
+# Round 29, head 1e5c610e8a1557eb1666361f453aabb5b1855e2f, 13:54:01 MT: npx vitest run src/world/keyroom
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+ ✓ src/world/keyroom/takeInventory.test.ts (6 tests) 5693ms
+   ✓ the recorded film walk reproduces the recorded torch and holder inventory (Round 28) > inward, the key room going in: the lit torch is in the other hand and in no holder  5384ms
+ ✓ src/world/keyroom/keyroom.test.ts (12 tests) 7658ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  1031ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  1893ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > matches world/layout.json Area 6 bounds for floor, fixed ceiling, spiked slab, and key pedestal  311ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > controls spiked ceiling descent via setCeilingHeight(y), counter-rotates gears, moves counterweights, and supports key/door/torch states  379ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > the fires' light thrown back by the way-in wall is nothing with both fires out, and its share is 0.45 at most  439ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > tags group, sub-groups, and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = keyroom, areaId = 6)  353ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > the flames stand taller and begin at the torch head, the outer body blue at its root, on this unit's own copies (look round 5)  361ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > at the kit's keyroom.test camera the far torch's flame stands clear of the spikes (look round 6)  1216ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > keeps the slab and its spikes clear of the back lining and of the far flame through the whole travel  1271ms
+   ✓ key room look round 25 (a trial): the far wall's shadow on the return posts > changes nothing of the room: no light, mesh or material of the unit differs with the posts absent  393ms
+ ✓ src/world/keyroom/returnCarry.test.ts (4 tests) 4607ms
+   ✓ key room return: carried light and hands (Round 27) > the live sync draws no hand-held torch and no hands: the ordinary carry (control) and the key return alike  4596ms
+ ✓ src/world/keyroom/takeFrameHandler.test.ts (10 tests) 12127ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the key room going in: the inventory holds the lit torch in the other hand; recorded as it stands, the engine mounts and lights nothing  2828ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > the burial chamber just before the lift: the torch stands in the sarcophagus holder and both hands are free  1120ms
+   ✓ before the mask is lifted: the film's inward walk through the real Engine.step() and drawLive() (Round 29) > recorded as it stands: on the walked page the torch in the holder has its flame light hidden, before the lift and in the take's frame 0 after it  4165ms
+   ✓ the known edge, recorded as it stands and not fixed in this patch (Round 29) > a hands mount after a take frame, then a live tick: the inventory says holder while the torch mesh hangs from the hand mount, placed by world numbers  3924ms
+
+ Test Files  4 passed (4)
+      Tests  32 passed (32)
+   Start at  20:54:03
+   Duration  28.85s (transform 2.03s, setup 0ms, collect 19.97s, tests 30.09s, environment 1ms, prepare 312ms)
+
