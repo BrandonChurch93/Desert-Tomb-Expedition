@@ -68,3 +68,21 @@ Running next: normal relief alone, roughness variation alone, then 0.45.
 Proof: agent/king1-proofs-round25 = 5bea0521, proofs/king1/round25/k1_r25_finish_head_clay_gold_A_H.png (native, unmarked: clay, gold unchanged, A, H).
 
 `left_1` unchanged: exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grains 0.02, paintContrast 0.
+
+## Heartbeat 5, 11:44 PM Mountain Time, round 25: finish-only local trial, the parts told apart
+
+Rows stay `stand-in`. Mesh 482707b3, same camera and lights, nothing installed. MEASURED: share of the gold's edge excess over clay taken away (between the brows / along the nose / under the mouth):
+- Normal relief off: 0.00 / 0.01 / 0.06.
+- Roughness variation off: -0.07 / -0.05 / 0.00.
+- Cavity and recess-brown off: -0.01 / 0.03 / -0.01.
+- Roughness level held at 0.45: 0.48 / 0.39 / 0.57. At 0.60: 0.81 / 0.74 / 0.84.
+
+Which remain in clay: faint ones in the same places, clay edge 0.55 / 0.66 / 0.27, no hard pixel; unchanged gold 2.73 / 3.04 / 1.88.
+
+Reading: these three marks do not call for moved points. They move with roughness level only (and about half with `left_1`'s contrast, mirror fill and knee together). STATED from my own crops: 0.45 reads satin and still of the body; 0.60 reads like brass; the trial's border shows under the chin and at the temples. Left at 0.60: dark ticks at the mouth's corners and one eye corner, which are shape or shading.
+
+Proof: agent/king1-proofs-round25 = 21ceb010, proofs/king1/round25/k1_r25_finish_head_gold_H45_H_T.png and k1_r25_finish_head34_clay_before_gold_H45.png (native, unmarked).
+
+Running: full bay at 0.45, the profile in unchanged gold, then details.
+
+`left_1` unchanged: exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grains 0.02, paintContrast 0.
