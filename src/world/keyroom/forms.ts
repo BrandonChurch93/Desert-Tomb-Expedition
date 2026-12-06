@@ -170,6 +170,31 @@ export const KEYROOM_FORMS = {
   // (the corridors kit, public/assets/corridors/corridors_hero.glb, lines this doorway in stone 0.05 m inside the
   // opening at the sides and 0.115 m below its top, and shows a 0.05 m lip at the wall's face: read from the file by
   // code. The gilding stands just inside that lining and over that lip: `kitSideM`, `kitTopM`, `lipProudM`.)
+  /**
+   * The relief on the entry slab's face toward the bridge (look round 17, after S06's far doorway): a gold edge, a
+   * lintel field with the sun disc and its rays over a cornice, two plain leaves in a darker recess. Metres.
+   */
+  entryRelief: {
+    edgeM: 0.06,
+    edgeProudM: 0.026,
+    lintelM: 0.5,
+    fieldProudM: 0.007,
+    corniceM: 0.06,
+    corniceProudM: 0.022,
+    discR: 0.125,
+    discProudM: 0.024,
+    rays: 16,
+    rayLongM: 0.1,
+    rayShortM: 0.07,
+    rayHalfW: 0.026,
+    rayProudM: 0.018,
+    recessTopM: 0.075,
+    recessLineM: 0.04,
+    leafProudM: 0.014,
+    /** the vertex shade: the recess's ground draws at this share, full gold from shadeDepthM proud of it */
+    recessShade: 0.3,
+    shadeDepthM: 0.014,
+  },
   entryGilt: { passageM: 0.7, plateM: 0.014, proudM: 0.014, railM: 0.075, seamM: 0.016, panels: 3, kitSideM: 0.052, kitTopM: 0.125, lipProudM: 0.004 },
   /** Web threads: radius (m). */
   threadRadiusM: 0.0016,

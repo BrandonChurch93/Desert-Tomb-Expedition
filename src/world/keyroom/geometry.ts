@@ -1164,24 +1164,71 @@ export function buildKeyroomGeometry(
       kind: 'prop',
     });
 
-    // the two leaves on the slab's face toward the bridge (the slab's own frame: its middle at 0, 0, 0)
+    // The slab's face toward the bridge (the slab's own frame: its middle at 0, 0, 0). Look round 17, the lead's note
+    // of 8:21 PM: the gold relief of S06's far doorway, to be read from the bridge's fitted distance: a gold edge
+    // all round, a lintel field carrying the sun disc with its rays over a cornice, and under it the two plain
+    // leaves with a seam down the middle, set in a darker recess. Recesses draw darker by a vertex shade that
+    // follows the relief's depth (staging in code: no light is traced into a 2 cm recess).
     const leaves: GeometryPart[] = [];
+    const r = KEYROOM_FORMS.entryRelief;
     const zf = en.depth / 2;
     const hh = en.height / 2 - 0.03;
-    for (const side of [-1, 1]) {
-      const xa = side * (g.seamM / 2);
-      const xb = side * (hw - g.kitSideM - g.plateM - g.proudM - 0.004);
-      leaves.push(box(xa, xb, -hh, hh, zf, zf + g.plateM));
-      const z0 = zf + g.plateM;
-      const z1 = z0 + g.proudM;
-      leaves.push(box(xa, xa + side * g.railM, -hh, hh, z0, z1));
-      leaves.push(box(xb - side * g.railM, xb, -hh, hh, z0, z1));
-      for (let i = 0; i <= g.panels; i++) {
-        const y = -hh + ((2 * hh - g.railM) * i) / g.panels;
-        leaves.push(box(xa + side * g.railM, xb - side * g.railM, y, y + g.railM, z0, z1));
-      }
+    const xe = hw - g.kitSideM - g.plateM - g.proudM - 0.004; // inside the passage's gilded lining
+    // (the lining's soffit hangs before the slab's top: the relief's top stays under it)
+    const yT = en.height / 2 - g.kitTopM - g.plateM - g.proudM - 0.012;
+    const yB = -hh;
+    const zp = zf + g.plateM; // the recess's ground
+    leaves.push(box(-xe, xe, -hh, hh, zf, zp));
+    // the gold edge
+    for (const side of [-1, 1]) leaves.push(box(side * (xe - r.edgeM), side * xe, yB, yT, zp, zp + r.edgeProudM));
+    leaves.push(box(-xe + r.edgeM, xe - r.edgeM, yT - r.edgeM, yT, zp, zp + r.edgeProudM));
+    leaves.push(box(-xe + r.edgeM, xe - r.edgeM, yB, yB + r.edgeM, zp, zp + r.edgeProudM));
+    // the lintel field, the cornice under it
+    const xi = xe - r.edgeM;
+    const yL0 = yT - r.edgeM - r.lintelM;
+    leaves.push(box(-xi, xi, yL0, yT - r.edgeM, zp, zp + r.fieldProudM));
+    leaves.push(box(-xi, xi, yL0 - r.corniceM, yL0, zp, zp + r.corniceProudM));
+    leaves.push(box(-xi, xi, yL0 - r.corniceM * 0.45, yL0 + r.corniceM * 0.35, zp, zp + r.corniceProudM * 1.5));
+    // the sun disc and its rays, long and short by turns
+    const sunY = yL0 + r.lintelM * 0.53;
+    const zs = zp + r.fieldProudM;
+    leaves.push({
+      geometry: new THREE.CylinderGeometry(r.discR, r.discR * 1.12, r.discProudM, 20, 1),
+      matrix: makeTransform(0, sunY, zs + r.discProudM / 2, Math.PI / 2, 0, 0),
+    });
+    for (let i = 0; i < r.rays; i++) {
+      const a = (i / r.rays) * Math.PI * 2;
+      const len = i % 2 === 0 ? r.rayLongM : r.rayShortM;
+      const mid = r.discR * 1.16 + len / 2;
+      // a flat four-sided point: its length along the ray, its ridge standing proud
+      leaves.push({
+        geometry: new THREE.ConeGeometry(r.rayHalfW * Math.SQRT2, len, 4, 1, false, Math.PI / 4),
+        matrix: new THREE.Matrix4()
+          .makeTranslation(-Math.sin(a) * mid, sunY + Math.cos(a) * mid, zs)
+          .multiply(new THREE.Matrix4().makeRotationZ(a))
+          .multiply(new THREE.Matrix4().makeScale(1, 1, r.rayProudM / r.rayHalfW)),
+      });
     }
-    const leavesMesh = registerMesh('keyroom_door_entry_gilt_leaves', mergeGeometryParts(leaves), materials.entryGilt, {
+    // the two plain leaves in their darker recess: a dark band over them, a dark line round them, the seam
+    const yLeafTop = yL0 - r.corniceM - r.recessTopM;
+    const yLeafBot = yB + r.edgeM + r.recessLineM;
+    for (const side of [-1, 1]) {
+      leaves.push(box(side * (g.seamM / 2), side * (xi - r.recessLineM), yLeafBot, yLeafTop, zp, zp + r.leafProudM));
+    }
+    const leavesGeo = mergeGeometryParts(leaves);
+    {
+      const pos = leavesGeo.getAttribute('position');
+      const col = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) {
+        const d = THREE.MathUtils.clamp((pos.getZ(i) - zp) / r.shadeDepthM, 0, 1);
+        const c = r.recessShade + (1 - r.recessShade) * d;
+        col[i * 3] = c;
+        col[i * 3 + 1] = c * (0.9 + 0.1 * d);
+        col[i * 3 + 2] = c * (0.78 + 0.22 * d);
+      }
+      leavesGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    }
+    const leavesMesh = registerMesh('keyroom_door_entry_gilt_leaves', leavesGeo, materials.entryGiltRelief, {
       solidName: 'Gilded leaves on the entry slab, toward the bridge',
       kind: 'prop',
       moves: true,
@@ -1318,35 +1365,46 @@ export function buildKeyroomGeometry(
   // (Look round 2: no smooth heaps of sand. S07's floor is flagstones under dust; the dust is the floor's surface.)
   // (Look round 3: the four fallen pieces of facing stone are taken out; beside S07 they read as stray pale cubes.)
 
-  // 28 deterministic sandstone rubble chunks & chips scattered around floor perimeter
-  for (let i = 0; i < 28; i++) {
-    const rx = rubbleStream.range(KEYROOM_BOUNDS.min[0] + 0.18, KEYROOM_BOUNDS.max[0] - 0.18);
-    const rz = rubbleStream.range(KEYROOM_BOUNDS.min[2] + 0.18, KEYROOM_BOUNDS.max[2] - 0.18);
-    // Keep clear of pedestal core
-    if (Math.abs(rx - KEYROOM_PEDESTAL.center[0] - KEYROOM_FORMS.pedestalDrawnOffsetM[0]) < KEYROOM_FORMS.pedestalDrawnM[0] / 2 + 0.1 && Math.abs(rz - KEYROOM_PEDESTAL.center[2] - KEYROOM_FORMS.pedestalDrawnOffsetM[1]) < KEYROOM_FORMS.pedestalDrawnM[1] / 2 + 0.1) {
-      continue;
+  // look round 17 (the lead: rubble with height; this mesh held no vertex, every one of the 28 chips fell to the
+  // rule that kept them off the open floor): broken stone in five heaps at the walls' feet, each heap a few
+  // broken blocks, one lying on another, the largest 0.3 m across and 0.22 m high; none on the walker's way, none
+  // before a door, none nearer the pedestal than the wall's foot. Staging in code; no collider (a lump is lower than a step).
+  const heaps: ReadonlyArray<readonly [number, number, number, number, number]> = [
+    // x, z, the heap's reach along the wall (m), lumps, 0 along z / 1 along x
+    [KEYROOM_BOUNDS.max[0] - 0.13, -67.95, 0.6, 5, 0], // the right wall's foot
+    [KEYROOM_BOUNDS.max[0] - 0.16, KEYROOM_INNER_BACK_Z + 0.24, 0.3, 7, 0], // the far right corner
+    [-2.2, KEYROOM_INNER_BACK_Z + 0.13, 0.4, 6, 1], // the lining's foot, in the far left corner (left of the torch's slot)
+    [KEYROOM_BOUNDS.min[0] + 0.13, -68.45, 0.8, 6, 0], // the left wall's foot, under the sill
+    [KEYROOM_BOUNDS.min[0] + 0.13, -67.25, 0.4, 4, 0], // the left wall's foot, nearer the way in
+  ];
+  heaps.forEach(([hx, hz, reach, count, alongX], hi) => {
+    let first: readonly [number, number, number] | null = null;
+    for (let i = 0; i < count; i++) {
+      const big = i < 3;
+      const w = big ? rubbleStream.range(0.18, 0.3) : rubbleStream.range(0.08, 0.15);
+      const h = big ? rubbleStream.range(0.13, 0.22) : rubbleStream.range(0.05, 0.1);
+      const d = big ? rubbleStream.range(0.16, 0.26) : rubbleStream.range(0.07, 0.13);
+      // the large lumps lie against the wall, close together; the small ones have rolled a little way out
+      const off = big ? rubbleStream.range(0, 0.07) : rubbleStream.range(0.1, 0.3);
+      const along = (rubbleStream.range(0, 1) - 0.5) * reach * (big ? 0.55 : 1);
+      let rx = alongX ? hx + along : hx - Math.sign(hx) * off;
+      let rz = alongX ? hz + off : hz + along;
+      let ry = fl + h * 0.42;
+      // the last lump of a heap lies on its first
+      if (i === count - 1 && first) {
+        rx = first[0] + 0.03;
+        rz = first[2] - 0.02;
+        ry = first[1] + h * 0.35;
+      }
+      const g = createHewnBlockGeometry(w, h, d, { seed: 6400 + hi * 31 + i * 7, segments: [1, 1, 1], wanderM: 0.008, chipM: 0.03, chipBandM: 0.05, freq: 7.0 });
+      g.rotateZ(rubbleStream.range(-0.3, 0.3));
+      g.rotateX(rubbleStream.range(-0.25, 0.25));
+      g.rotateY(rubbleStream.range(0, Math.PI));
+      g.translate(rx, ry, rz);
+      rubbleParts.push({ geometry: g });
+      if (i === 0) first = [rx, fl + h * 0.84, rz];
     }
-    // look round 3: chips lie at the wall feet only, and small; none out on the open floor
-    const toWall = Math.min(rx - KEYROOM_BOUNDS.min[0], KEYROOM_BOUNDS.max[0] - rx, rz - KEYROOM_BOUNDS.min[2], KEYROOM_BOUNDS.max[2] - rz);
-    if (toWall > 0.42 || Math.abs(rx) < 0.75) continue;
-    const sx = rubbleStream.range(0.03, 0.08);
-    const sy = rubbleStream.range(0.02, 0.045);
-    const sz = rubbleStream.range(0.03, 0.08);
-    rubbleParts.push({
-      geometry: new THREE.DodecahedronGeometry(0.5, 0),
-      matrix: makeTransform(
-        rx,
-        KEYROOM_BOUNDS.floorLevel + sy * 0.42,
-        rz,
-        rubbleStream.range(0, Math.PI),
-        rubbleStream.range(0, Math.PI),
-        rubbleStream.range(0, Math.PI),
-        sx,
-        sy,
-        sz,
-      ),
-    });
-  }
+  });
   registerMesh(
     'keyroom_rubble_and_sand',
     mergeGeometryParts(rubbleParts),
