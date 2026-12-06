@@ -3000,6 +3000,8 @@ none
   - 4:53 AM MT: The torch partly masks the bowed figure. The treasury is brighter than its reference. The gallery dust remains narrow; the darker king fists look like gloves. Scorpion lighting differs between trials.
   - 4:55 AM MT: Before card 243, the canyon, scorpion, doorway, pickup and gallery dust comparisons were reopened. No paid call or publication.
   - 4:55 AM MT: Status 166: all 145 attachments acknowledged. Verified 260 original records; decoded deliveries match originals. Only delivery scratch released, 239,898,624 bytes net. Later reports saved for Status 167. No deployment.
+  - 4:57 AM MT: compaction, the two-hundred-and-forty-fourth; the picture check passed. Status 166 was delivered. New hand and scorpion comparisons are for Status 167.
+  - 4:58 AM MT: Released only the npm native-download and fontconfig caches, 2387968 bytes net. The package installer and fontconfig rebuild them. No source artwork, preview, notes or unpushed work removed.
 
 ## From planning (Dec 1, 2026)
 
