@@ -227,6 +227,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     disposables.push(fireAndAir);
   }
 
+  let lastTier = 'rough';
   const archReady: Promise<LoadedGalleryArchitecture | null> =
     typeof window !== 'undefined'
       ? loadGalleryArchitecture({ lit: lastLit, envCapture: envCapture ?? undefined })
@@ -237,6 +238,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             }
             builtArch = loaded;
             hideArchitectureStaging(meshes);
+            loaded.setTier(lastTier);
             loaded.setLitTorches(lastLit, lastTimeS);
             group.add(loaded.group);
             return loaded;
@@ -341,7 +343,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     stats,
     setLitTorches,
     setLookSampleLighting: () => setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
-    setTier: (tier: string) => envCapture?.setTier(tier),
+    setTier: (tier: string) => {
+      lastTier = tier;
+      envCapture?.setTier(tier);
+      builtArch?.setTier(tier);
+    },
     getEnvCaptureStats: () => envCapture?.getStats() ?? null,
     bay1Ready,
     preloadAllLightLayers: async () => {

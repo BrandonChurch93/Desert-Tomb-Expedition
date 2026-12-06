@@ -33,6 +33,14 @@ import {
   type GalleryLightUniforms,
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
+import {
+  buildMergedAllPlinthsGeometry,
+  buildNearBaseSandTonguesGeometry,
+  buildWornNearPlinthGeometry,
+  createSandSurfaceSampler,
+  isBay1NearPlinth,
+  mergeSandWithNearTonguesGeometry,
+} from './nearBaseContact';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
 /** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
@@ -227,6 +235,8 @@ export interface LoadedGalleryArchitecture {
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
   /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
   readonly preloadAllLayers: () => Promise<void>;
+  /** Switches local near-base contact between zero-extra-draw-call rough tier and full film control. */
+  readonly setTier: (tier: string) => void;
   readonly dispose: () => void;
 }
 
@@ -508,6 +518,13 @@ export async function loadGalleryArchitecture(
   group.userData = { standin: false, builtBy: 'blender', areaId: '7', unit: 'gallery', state: 'in work' };
 
   const meshes: THREE.InstancedMesh[] = [];
+  let plinthBaseGeom: THREE.BufferGeometry | null = null;
+  let plinthAllPlacings: ArchPlacement[] = [];
+  let sandOpaqueMaterial: THREE.MeshStandardMaterial | null = null;
+  let sandBaseGeom: THREE.BufferGeometry | null = null;
+  let sandRoughMergedGeom: THREE.BufferGeometry | null = null;
+  const filmControlMeshes: THREE.InstancedMesh[] = [];
+  let roughPlinthMesh: THREE.InstancedMesh | null = null;
   let triangles = 0;
   // Polish (src/world/gallery/polish.ts): pools of firelight and contact shade, from the plinths' own places.
   const polishUniforms = createGalleryPolishUniforms(
@@ -605,6 +622,19 @@ export async function loadGalleryArchitecture(
         material.color.setRGB(tint[0], tint[1], tint[2]);
         applyGalleryGrounding(material, polishUniforms, 'floor');
         if (partName === 'sand') {
+          // Opaque sibling material preserved exclusively for the separate film-tier control.
+          const opaqueSand = material.clone();
+          opaqueSand.name = 'arch_near_sand_tongues_mat';
+          applyGalleryFireLight(opaqueSand, {
+            uniforms: unifiedUniforms,
+            maxLight: ARCH_NO_LIGHT_CAP,
+            instanced: true,
+            decodeRgbmPow4: false,
+          });
+          applyGalleryGrounding(opaqueSand, polishUniforms, 'floor');
+          envCapture.registerMaterial(opaqueSand);
+          disposables.push(opaqueSand);
+          sandOpaqueMaterial = opaqueSand;
           applySandEdgeFeather(material);
         }
       } else if (partName === 'plinth' || partName === 'plinth_broken') {
@@ -642,6 +672,13 @@ export async function loadGalleryArchitecture(
       }
       disposables.push(material);
 
+      if (partName === 'plinth') {
+        plinthBaseGeom = geom;
+        plinthAllPlacings = [...placings];
+      }
+      if (partName === 'sand') {
+        sandBaseGeom = geom;
+      }
       const mesh = new THREE.InstancedMesh(geom, drawMaterial, placings.length);
       mesh.name = `arch_${partName}`;
       const rects = new Float32Array(placings.length * 4);
@@ -698,6 +735,8 @@ export async function loadGalleryArchitecture(
   // Add deterministic small limestone rubble chunks tucked along the 16 plinth bases,
   // sharing the plinth material & baked firelight rectangles.
   const plinthMesh = meshes.find((m) => m.name === 'arch_plinth');
+  const sandMesh = meshes.find((m) => m.name === 'arch_sand');
+  const sandPlacement = placement.placements.find((p) => p.part === 'sand');
   if (plinthMesh && !Array.isArray(plinthMesh.material)) {
     const rubbleMesh = buildPlinthRubbleMesh(placement.placements, plinthMesh.material);
     if (rubbleMesh) {
@@ -707,6 +746,152 @@ export async function loadGalleryArchitecture(
       group.add(rubbleMesh);
     }
   }
+
+  // R57B: Zero-extra-draw-call rough-tier local contact for Bay 1 plinths + sand tongues,
+  // while preserving the full R56B film-tier contact as a separate control.
+  const basePlinth = plinthBaseGeom as THREE.BufferGeometry | null;
+  const baseSand = sandBaseGeom as THREE.BufferGeometry | null;
+  const opaqueSandMat = sandOpaqueMaterial as THREE.MeshStandardMaterial | null;
+  if (
+    plinthMesh &&
+    basePlinth &&
+    plinthAllPlacings.length > 0 &&
+    sandMesh &&
+    baseSand &&
+    sandPlacement &&
+    !Array.isArray(plinthMesh.material)
+  ) {
+    const sandSampler = createSandSurfaceSampler(baseSand, sandPlacement.position);
+
+    // 1. Rough-tier merged sand geometry (sand.glb + lean Bay 1 tongues in 1 draw call)
+    const roughTonguesGeom = buildNearBaseSandTonguesGeometry(
+      sandSampler,
+      sandPlacement.position,
+      undefined,
+      1.0,
+      'rough',
+    );
+    sandRoughMergedGeom = mergeSandWithNearTonguesGeometry(baseSand, roughTonguesGeom);
+    roughTonguesGeom.dispose();
+    sandRoughMergedGeom.setAttribute(
+      'aLmRect',
+      new THREE.InstancedBufferAttribute(new Float32Array(sandPlacement.lightmapRect), 4),
+    );
+    sandRoughMergedGeom.setAttribute(
+      'aUvOff',
+      new THREE.InstancedBufferAttribute(new Float32Array(sandPlacement.uvOffset ?? [0, 0]), 2),
+    );
+    disposables.push(sandRoughMergedGeom);
+
+    // 2. Rough-tier merged plinth mesh (all 15 plinths: 13 untouched Bays 2-8 + 2 lean worn Bay 1 in 1 draw call)
+    const roughPlinthGeom = buildMergedAllPlinthsGeometry(
+      basePlinth,
+      plinthAllPlacings,
+      sandSampler,
+      'rough',
+      1.0,
+    );
+    disposables.push(roughPlinthGeom);
+    const mergedPlinthMesh = new THREE.InstancedMesh(roughPlinthGeom, plinthMesh.material, 1);
+    mergedPlinthMesh.name = 'arch_plinth_rough_merged';
+    mergedPlinthMesh.setMatrixAt(0, new THREE.Matrix4());
+    mergedPlinthMesh.instanceMatrix.needsUpdate = true;
+    mergedPlinthMesh.frustumCulled = false;
+    mergedPlinthMesh.castShadow = false;
+    mergedPlinthMesh.receiveShadow = false;
+    mergedPlinthMesh.userData = { ...plinthMesh.userData };
+    roughPlinthMesh = mergedPlinthMesh;
+    meshes.push(mergedPlinthMesh);
+    group.add(mergedPlinthMesh);
+
+    // 3. Separate film-tier control (exact R56B high-detail Bay 1 plinths + opaque tongues + Bays 2-8 instanced)
+    const farPlacings = plinthAllPlacings.filter((p) => !isBay1NearPlinth(p));
+    const filmFarGeom = basePlinth.clone();
+    const farRects = new Float32Array(farPlacings.length * 4);
+    const farOffs = new Float32Array(farPlacings.length * 2);
+    const filmFarMesh = new THREE.InstancedMesh(filmFarGeom, plinthMesh.material, farPlacings.length);
+    filmFarMesh.name = 'arch_plinth_film_far';
+    farPlacings.forEach((p, i) => {
+      filmFarMesh.setMatrixAt(i, placementMatrix(p));
+      farRects.set(p.lightmapRect, i * 4);
+      farOffs.set(p.uvOffset ?? [0, 0], i * 2);
+    });
+    filmFarGeom.setAttribute('aLmRect', new THREE.InstancedBufferAttribute(farRects, 4));
+    filmFarGeom.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(farOffs, 2));
+    filmFarMesh.instanceMatrix.needsUpdate = true;
+    filmFarMesh.frustumCulled = false;
+    filmFarMesh.castShadow = false;
+    filmFarMesh.receiveShadow = false;
+    filmFarMesh.userData = { ...plinthMesh.userData, placings: farPlacings.map((p) => p.id) };
+    disposables.push(filmFarGeom);
+    filmControlMeshes.push(filmFarMesh);
+    meshes.push(filmFarMesh);
+    group.add(filmFarMesh);
+
+    const nearPlinths = plinthAllPlacings.filter((p) => isBay1NearPlinth(p));
+    for (const np of nearPlinths) {
+      const side: 'left' | 'right' = np.position[0] < 0 ? 'left' : 'right';
+      const wornGeom = buildWornNearPlinthGeometry(basePlinth, np.position, side, sandSampler, 1.0, 'film');
+      wornGeom.setAttribute('aLmRect', new THREE.InstancedBufferAttribute(new Float32Array(np.lightmapRect), 4));
+      wornGeom.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(new Float32Array(np.uvOffset ?? [0, 0]), 2));
+      const wornMesh = new THREE.InstancedMesh(wornGeom, plinthMesh.material, 1);
+      wornMesh.name = `arch_plinth_near_${side}1`;
+      wornMesh.setMatrixAt(0, placementMatrix(np));
+      wornMesh.instanceMatrix.needsUpdate = true;
+      wornMesh.frustumCulled = false;
+      wornMesh.castShadow = false;
+      wornMesh.receiveShadow = false;
+      wornMesh.userData = { ...plinthMesh.userData, placings: [np.id] };
+      disposables.push(wornGeom);
+      filmControlMeshes.push(wornMesh);
+      meshes.push(wornMesh);
+      group.add(wornMesh);
+    }
+
+    if (opaqueSandMat) {
+      const filmTonguesGeom = buildNearBaseSandTonguesGeometry(
+        sandSampler,
+        sandPlacement.position,
+        undefined,
+        1.0,
+        'film',
+      );
+      filmTonguesGeom.setAttribute(
+        'aLmRect',
+        new THREE.InstancedBufferAttribute(new Float32Array(sandPlacement.lightmapRect), 4),
+      );
+      filmTonguesGeom.setAttribute(
+        'aUvOff',
+        new THREE.InstancedBufferAttribute(new Float32Array(sandPlacement.uvOffset ?? [0, 0]), 2),
+      );
+      const filmTonguesMesh = new THREE.InstancedMesh(filmTonguesGeom, opaqueSandMat, 1);
+      filmTonguesMesh.name = 'arch_near_sand_tongues';
+      filmTonguesMesh.setMatrixAt(0, placementMatrix(sandPlacement));
+      filmTonguesMesh.instanceMatrix.needsUpdate = true;
+      filmTonguesMesh.frustumCulled = false;
+      filmTonguesMesh.castShadow = false;
+      filmTonguesMesh.receiveShadow = false;
+      filmTonguesMesh.renderOrder = 2;
+      filmTonguesMesh.userData = { ...sandMesh.userData, part: 'sand_tongues' };
+      disposables.push(filmTonguesGeom);
+      filmControlMeshes.push(filmTonguesMesh);
+      meshes.push(filmTonguesMesh);
+      group.add(filmTonguesMesh);
+    }
+
+    // Hide the unmodified base arch_plinth once rough/film controls are wired
+    plinthMesh.visible = false;
+  }
+
+  const applyArchTier = (tier: string): void => {
+    const isFilm = tier === 'film';
+    if (roughPlinthMesh) roughPlinthMesh.visible = !isFilm;
+    for (const fm of filmControlMeshes) fm.visible = isFilm;
+    if (sandMesh && sandBaseGeom && sandRoughMergedGeom) {
+      sandMesh.geometry = isFilm ? sandBaseGeom : sandRoughMergedGeom;
+    }
+  };
+  applyArchTier('rough');
 
   envCapture.registerFlush((renderer) => sumLayers(renderer));
   // The first mesh that is drawn sums the sheets before the hall reads them, and updates the room capture.
@@ -764,6 +949,7 @@ export async function loadGalleryArchitecture(
     uniforms,
     triangles,
     setLitTorches: setLit,
+    setTier: applyArchTier,
     preloadAllLayers: async () => {
       await Promise.all(layers.map((_, i) => fetchLayer(i)));
     },
