@@ -758,6 +758,7 @@ export class BlockoutScene {
   }
 
   private readonly portalCulledMasks = new Map<THREE.Object3D, number>();
+  private readonly portalInstancedBoxVersion = new WeakMap<THREE.InstancedMesh, number>();
   private readonly portalBox = new THREE.Box3();
   /** Allows A/B verification of doorway-portal culling while room-level culling stays on. */
   doorwayPortalCullingEnabled = true;
@@ -815,7 +816,11 @@ export class BlockoutScene {
         if (!geom) continue;
         if ((node as THREE.InstancedMesh).isInstancedMesh) {
           const inst = node as THREE.InstancedMesh;
-          if (!inst.boundingBox) inst.computeBoundingBox();
+          const ver = inst.instanceMatrix.version;
+          if (!inst.boundingBox || this.portalInstancedBoxVersion.get(inst) !== ver) {
+            inst.computeBoundingBox();
+            this.portalInstancedBoxVersion.set(inst, ver);
+          }
           if (!inst.boundingBox) continue;
           box.copy(inst.boundingBox);
         } else {

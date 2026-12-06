@@ -72,10 +72,11 @@ function clamp01(v: number): number {
 
 function finishInstanceUpdate(mesh: THREE.InstancedMesh): void {
   mesh.instanceMatrix.needsUpdate = true;
-  // setMatrixAt does not invalidate this cache. Culling and transparent sorting
-  // must use the current pose, not whichever frame the camera visited first.
-  // Three computes it on the next read, so hidden debris needs no bounds pass.
+  // setMatrixAt does not invalidate these caches. Culling, portal tests, and
+  // transparent sorting must use the current pose, not whichever frame was read first.
+  // Three computes them on the next read, so hidden debris needs no bounds pass.
   mesh.boundingSphere = null;
+  mesh.boundingBox = null;
 }
 
 /**

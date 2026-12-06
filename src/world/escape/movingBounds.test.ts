@@ -5,6 +5,7 @@ import { buildEscapeUnit } from './index';
 
 const moving = ['escape_falling_ceiling_chunks', 'escape_falling_rubble_blocks', 'escape_debris_sparks'] as const;
 const numbers = (s: THREE.Sphere) => [...s.center.toArray(), s.radius];
+const boxNumbers = (b: THREE.Box3) => [...b.min.toArray(), ...b.max.toArray()];
 
 describe('bounds used for escape culling and transparent draw order', () => {
   for (const name of moving) {
@@ -13,19 +14,29 @@ describe('bounds used for escape culling and transparent draw order', () => {
       try {
         const mesh = unit.group.getObjectByName(name) as THREE.InstancedMesh;
         const frustum = new THREE.Frustum();
-        const firstAt = new Map<number, number[]>();
+        const firstSphereAt = new Map<number, number[]>();
+        const firstBoxAt = new Map<number, number[]>();
         for (const frame of [177, 360, 720, 360, 177, 177]) {
           unit.update(frame / showcase.clock.captureFps);
           // Use the renderer's public frustum path. It trusts an existing object sphere.
           frustum.intersectsObject(mesh);
-          const observed = numbers(mesh.boundingSphere!);
+          const observedSphere = numbers(mesh.boundingSphere!);
           // Independent of the cached value: rebuild from this frame's instance matrices.
           mesh.computeBoundingSphere();
-          expect(observed, `stale bound at frame ${frame}`).toEqual(numbers(mesh.boundingSphere!));
-          if (firstAt.has(frame)) expect(observed).toEqual(firstAt.get(frame));
-          else firstAt.set(frame, observed);
+          expect(observedSphere, `stale boundingSphere at frame ${frame}`).toEqual(numbers(mesh.boundingSphere!));
+          if (firstSphereAt.has(frame)) expect(observedSphere).toEqual(firstSphereAt.get(frame));
+          else firstSphereAt.set(frame, observedSphere);
+
+          // Portal culling and Box3 readers trust a non-null InstancedMesh.boundingBox.
+          // finishInstanceUpdate must invalidate boundingBox so it is recomputed from current matrices.
+          expect(mesh.boundingBox, `uninvalidated boundingBox at frame ${frame}`).toBeNull();
+          mesh.computeBoundingBox();
+          const observedBox = boxNumbers(mesh.boundingBox!);
+          if (firstBoxAt.has(frame)) expect(observedBox).toEqual(firstBoxAt.get(frame));
+          else firstBoxAt.set(frame, observedBox);
         }
-        expect(firstAt.get(177)).not.toEqual(firstAt.get(360));
+        expect(firstSphereAt.get(177)).not.toEqual(firstSphereAt.get(360));
+        expect(firstBoxAt.get(177)).not.toEqual(firstBoxAt.get(360));
       } finally { unit.dispose(); }
     });
   }
