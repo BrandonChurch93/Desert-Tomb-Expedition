@@ -1,0 +1,6 @@
+== 07:52:03 round 32 room. Free before: 588 MB (reserve 600; the brief's three attachments, 13.4 MB, arrived on this disk).
+npm's download cache /home/user/.npm/_cacache: 294,571,219 bytes, 741 index entries, every one with an integrity hash (718 of registry.npmjs.org, 576 of them package tarballs; 23 advisory look-ups); list of keys, hashes and sizes kept in out/work/king1/r32_npm_cache_keys.txt (146,100 bytes).
+Unused: no npm or node process running; newest file in it written 2026-12-05 14:50 UTC; node_modules is installed and nothing here runs npm install. Reproducible, checked on a sample: 5 tarballs (every 140th of the list) fetched again from the registry, sha512 equal to the recorded integrity in all 5.
+Removed: /home/user/.npm/_cacache only (_npx, _logs, _prebuilds left).
+Free after: 875 MB at 07:52:04
+07:59:01 queue: three tuning walk views (T1, Ta, Tb) put before the two untreated passes not yet begun (file replaced whole, by mv)

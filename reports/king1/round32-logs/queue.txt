@@ -1,0 +1,7 @@
+C out/work/king1/shape27/C/king_left1.glb - walk,front
+CP out/work/king1/shape27/C/king_left1.glb - pass18
+T1 out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/T1 walk
+Ta out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Ta walk
+Tb out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Tb walk
+WH3eclayP out/work/king1/shape31/WH3e/king_left1.glb out/work/king1/clay_maps pass18
+WH3eM2P out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps30/M2_205 pass18
