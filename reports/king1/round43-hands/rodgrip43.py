@@ -2,7 +2,7 @@
 """rodgrip43.py (King 1, round 43): how each of King 1's two rods sits against the fist that is to hold it, in the installed model.
 By code only: nothing is drawn, no picture is made. Closest points are exact (point to triangle), not boxes.
 
-  python3 rodgrip43.py <model.glb> <hands.json> <repoRoot> <out.json>
+  python3 rodgrip43.py <model.glb> <hands.json> <repoRoot> <out.json> [trial]      (trial: the model is a scratch copy made by seat43.py)
 
 For each rod it gives
   the rod itself (axis, radius, length, where its lower end lies along the fist);
@@ -24,7 +24,7 @@ labs, cnt = np.unique(L, return_counts=True)
 BODY = labs[cnt.argmax()]; body = I[comp == BODY]
 e = np.sort(np.concatenate([wid[body[:, [0, 1]]], wid[body[:, [1, 2]]], wid[body[:, [2, 0]]]]), axis=1); _, ec = np.unique(e, axis=0, return_counts=True)
 assert (ec == 2).all(), 'the body skin is not closed'
-H = json.load(open(hands_path)); assert H['model']['sha256'] == sha
+H = json.load(open(hands_path)); TRIAL = 'trial' in sys.argv[5:]; assert TRIAL or H['model']['sha256'] == sha     # a trial copy keeps the installed model's vertex order, so the hand lists still hold
 def expand(r): return np.array([i for a, b in r for i in range(a, b + 1)], dtype=np.int64)
 hands = {n: expand(s['ranges']) for n, s in H['sets'].items()}
 layout = json.load(open(root + '/world/layout.json')); A7 = [a for a in layout['areas'] if a['id'] == '7'][0]
@@ -51,7 +51,7 @@ def surface(T, n):
     a, b, c = P[T[:, 0]][:, None], P[T[:, 1]][:, None], P[T[:, 2]][:, None]; return (a + (b - a) * u + (c - a) * v).reshape(-1, 3)
 
 out = dict(what="King 1, round 43: each rod against its fist in the installed model. Millimetres are in the model's own metres x 1000; closest points are exact point-to-triangle.",
-           model=dict(sha256=sha, bytes=nbytes, primitive0Points=int(len(P)), bodyPiecePoints=int(cnt.max()), bodyPieceClosed=True),
+           model=dict(sha256=sha, bytes=nbytes, trialCopy=TRIAL, primitive0Points=int(len(P)), bodyPiecePoints=int(cnt.max()), bodyPieceClosed=True),
            scene=dict(eyeHeightM=EYE, floorLevel=FLOOR, bodyWidthM=BODYW, captureFovDegreesHorizontal=HFOV, stillWidthPx=STILL_W, previewWidthPx=PREV_W,
                       plinthFrontX=front, eyes={k: [round(float(x), 3) for x in v] for k, v in EYES.items()}), rods={})
 rod_labels = [l for l, c in zip(labs, cnt) if c == 56]

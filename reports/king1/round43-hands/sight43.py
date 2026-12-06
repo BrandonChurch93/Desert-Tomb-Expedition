@@ -2,7 +2,7 @@
 """sight43.py (King 1, round 43): what a standing walker's eye could see of each rod against its fist, counted in pixels by code.
 No picture is made or saved: the depth and name of the nearest surface along each sight line are held as numbers only and are thrown away.
 
-  python3 sight43.py <model.glb> <hands.json> <rodgrip43.json> <out.json>
+  python3 sight43.py <model.glb> <hands.json> <rodgrip43.json of that same model> <out.json> [trial]
 
 For each eye (from rodgrip43.json) and each width (the judged still and the preview) and each rod, over the part of the rod that lies along its fist:
   how many pixels of the rod the eye sees and how many it would see were the rod alone (so: how much a finger covers; a gripped rod is partly covered);
@@ -19,7 +19,7 @@ glb, hands_path, grip_path, out_path = sys.argv[1:5]
 sha, nbytes, prims = load(glb); P = prims[0]['P']; I = prims[0]['I']
 first, wid = weld(P); L = components(wid[I], len(first))[wid]; comp = L[I[:, 0]]
 labs, cnt = np.unique(L, return_counts=True); BODY = labs[cnt.argmax()]
-H = json.load(open(hands_path)); G = json.load(open(grip_path)); assert H['model']['sha256'] == sha == G['model']['sha256']
+H = json.load(open(hands_path)); G = json.load(open(grip_path)); TRIAL = 'trial' in sys.argv[5:]; assert sha == G['model']['sha256'] and (TRIAL or H['model']['sha256'] == sha)
 def expand(r): return np.array([i for a, b in r for i in range(a, b + 1)], dtype=np.int64)
 inhand = {}
 for n, s in H['sets'].items(): m = np.zeros(len(P), bool); m[expand(s['ranges'])] = True; inhand[n] = m
@@ -90,7 +90,7 @@ def measure(eye, width, rod_label, rod):
     return out
 
 res = dict(what='King 1, round 43: pixels by code from each standing eye. No picture made or kept. Rod pixels are counted only along the part of the rod that lies along its fist.',
-           model=dict(sha256=sha, bytes=nbytes), lookAt=[round(float(x), 3) for x in centre], trianglesUsed=int(len(V)), eyes={})
+           model=dict(sha256=sha, bytes=nbytes, trialCopy=TRIAL), lookAt=[round(float(x), 3) for x in centre], trianglesUsed=int(len(V)), eyes={})
 for en, eye in G['scene']['eyes'].items():
     eye = np.array(eye, float); res['eyes'][en] = dict(eye=[float(x) for x in eye], distanceM=round(float(np.linalg.norm(centre - eye)), 3))
     for wn, w in (('still', G['scene']['stillWidthPx']), ('preview', G['scene']['previewWidthPx'])):

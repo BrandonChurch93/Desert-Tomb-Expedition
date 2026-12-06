@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """seat43.py (King 1, round 43): a TRIAL of one bounded shape change, on a scratch copy only. Nothing is installed, drawn or baked.
 
-  python3 seat43.py <installed model.glb> <hands.json> <rodgrip43.json> <scratch copy out.glb> <out.json>
+  python3 seat43.py <installed model.glb> <hands.json> <rodgrip43.json> <scratch copy out.glb> <out.json> [fade mm, default 70] [turn | shift, default turn]
+  (shift: the fist is shifted only, not turned; it then touches the rod at one place instead of along its length)
 
 The change: each fist, and nothing else, is turned and shifted as one stiff piece until its rod-facing skin meets its rod. The move fades to
 nothing at the wrist ring (the edge of the hand set), by distance along the skin, so every point outside the two hand sets keeps its bytes.
@@ -22,7 +23,7 @@ from scipy.sparse.csgraph import dijkstra
 from scipy.spatial.transform import Rotation
 
 glb, hands_path, grip_path, out_glb, out_json = sys.argv[1:6]
-FADE = 0.070; STATIONS = (0.015, 0.095); MAX_SINK = 0.001
+FADE = float(sys.argv[6]) / 1000 if len(sys.argv) > 6 else 0.070; TURN = (sys.argv[7] if len(sys.argv) > 7 else 'turn') == 'turn'; STATIONS = (0.015, 0.095); MAX_SINK = 0.001
 raw = bytearray(open(glb, 'rb').read()); nj = struct.unpack('<I', raw[12:16])[0]; J = json.loads(raw[20:20 + nj]); BIN = 20 + nj + 8
 sha, nbytes, prims = load(glb); P = prims[0]['P']; N = prims[0]['N']; I = prims[0]['I']
 first, wid = weld(P); L = components(wid[I], len(first))[wid]; comp = L[I[:, 0]]; labs, cnt = np.unique(L, return_counts=True); BODY = labs[cnt.argmax()]
@@ -48,6 +49,7 @@ for hn, s in H['sets'].items():
     ww = np.zeros(nw); ww[sub] = wv; w = ww[wid] * inset                                              # weight of each file vertex
     rod = [v for v in G['rods'].values() if v['hand'] == hn][0]; lo = np.array(rod['lowerEnd']); ax = np.array(rod['axis']); r = rod['radiusMm'] / 1000
     T = I[(comp == BODY) & inset[I].all(1)]
+    rodT = I[comp == int([k for k, v in G['rods'].items() if v['hand'] == hn][0])]; S = surface(P, rodT, 60); S = S[((S - lo) @ ax) < 0.20]
     R = np.eye(3); tr = np.zeros(3)
     def apply(R, tr):
         rv = Rotation.from_matrix(R).as_rotvec(); X = P.copy(); m = w > 0
@@ -55,21 +57,22 @@ for hn, s in H['sets'].items():
     def closest_at(X, ts):
         A, B, C = X[T[:, 0]], X[T[:, 1]], X[T[:, 2]]; a = lo + np.outer(ts, ax); d, cp, _ = closest_on_tris(a, A, B, C)
         ta = np.clip((cp - lo) @ ax, 0, None); foot = lo + np.outer(ta, ax); return cp, foot
-    for it in range(6):
+    for it in range(6 if TURN else 0):
         X, _, _ = apply(R, tr); c, foot = closest_at(X, np.array(STATIONS)); out = c - foot; out /= np.linalg.norm(out, axis=1, keepdims=True); gt = foot + r * out
         d1 = c[1] - c[0]; d1 /= np.linalg.norm(d1); d2 = gt[1] - gt[0]; d2 /= np.linalg.norm(d2); k = np.cross(d1, d2); sn = np.linalg.norm(k)
-        Ri = Rotation.from_rotvec(k / sn * math.asin(min(1.0, sn))).as_matrix() if sn > 1e-9 else np.eye(3)
+        Ri = Rotation.from_rotvec(k / sn * math.asin(min(1.0, sn))).as_matrix() if (sn > 1e-9 and TURN) else np.eye(3)
         cb = c.mean(0); gb = gt.mean(0); tr = Ri @ (p0 + tr - cb) + gb - p0; R = Ri @ R
         print(hn, 'round', it, 'turn deg %.2f' % math.degrees(np.linalg.norm(Rotation.from_matrix(R).as_rotvec())), 'shift mm', (tr * 1000).round(1), 'gaps before this round mm', (np.linalg.norm(c - foot, axis=1) * 1000 - r * 1000).round(1), file=sys.stderr, flush=True)
     # back off until no rod surface point lies deeper than MAX_SINK inside the skin
-    rodT = I[comp == int([k for k, v in G['rods'].items() if v['hand'] == hn][0])]; S = surface(P, rodT, 60); S = S[((S - lo) @ ax) < 0.20]
     def sink(X, exact=False):
         Tb = body[np.linalg.norm(X[body].mean(1) - lo, axis=1) < 0.45]; A, B, C = X[Tb[:, 0]], X[Tb[:, 1]], X[Tb[:, 2]]
         d, cp, ti = closest_on_tris(S, A, B, C)
         if exact: inside = winding(S, X[body[:, 0]], X[body[:, 1]], X[body[:, 2]]) > 0.5                 # the closed skin's own inside
-        else: nrm = np.cross(B - A, C - A)[ti] * ORIENT; inside = ((S - cp) * nrm).sum(1) < 0            # quick: behind the closest face
+        else: nrm = np.cross(B - A, C - A)[ti] * ORIENT; inside = (((S - cp) * nrm).sum(1) < 0) & (d < 0.015)   # quick: just behind the closest face (far from the skin the face test is not to be trusted)
         return (float(d[inside].max()) if inside.any() else 0.0), d, cp, inside
     X, _, _ = apply(R, tr); c, foot = closest_at(X, np.linspace(0.005, 0.11, 22)); back = (c - foot).mean(0); back /= np.linalg.norm(back); backed = 0.0                 # from the rod toward the skin: the way out
+    if not TURN:                                                                        # shift only: bring the one closest skin point to the rod's surface
+        d, cp, _ = closest_on_tris(S, P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]); k = int(d.argmin()); tr = S[k] - cp[k]; back = (cp[k] - S[k]) / d[k]
     for _ in range(40):
         X, Rm, m = apply(R, tr); deep, d, cp, inside = sink(X)
         if deep <= MAX_SINK: break
@@ -143,5 +146,5 @@ for en, eye in G['scene']['eyes'].items():
 res = dict(what='King 1, round 43: TRIAL of a bounded seating of each fist against its rod, on a scratch copy. Nothing installed, drawn or baked. Measured by code only; how it looks is not known.',
            source=dict(sha256=sha, bytes=nbytes), scratchCopy=dict(sha256=hashlib.sha256(bytes(raw)).hexdigest(), bytes=len(raw), bytesThatDiffer=int(len(diff)), firstDifferingByte=int(diff.min()), lastDifferingByte=int(diff.max()),
                                                                     jsonPartIdentical=bool(orig[:BIN] == bytes(raw[:BIN])), positionBoundsRestated=bool(bounds_changed), positionBoundsBefore=old_bounds, positionBoundsAfter=dict(min=acc['min'], max=acc['max']), binaryPartBytesThatDiffer=int((np.frombuffer(orig[BIN:], np.uint8) != np.frombuffer(bytes(raw[len(raw) - (len(orig) - BIN):]), np.uint8)).sum()), verticesMovedInPrimitive0=int(moved_all.sum()), verticesInPrimitive0=int(len(P))),
-           settings=dict(fadeFromWristRingMm=FADE * 1000, stationsAlongRodMm=[s * 1000 for s in STATIONS], deepestAllowedRodInSkinMm=MAX_SINK * 1000), fists=report, crossingsOfSkinEdgesWithOtherSurfaces=cross, outlineFromEachEyeInTheStill=outline)
+           settings=dict(fadeFromWristRingMm=FADE * 1000, turned=TURN, stationsAlongRodMm=[s * 1000 for s in STATIONS], deepestAllowedRodInSkinMm=MAX_SINK * 1000), fists=report, crossingsOfSkinEdgesWithOtherSurfaces=cross, outlineFromEachEyeInTheStill=outline)
 json.dump(res, open(out_json, 'w'), indent=1); print(json.dumps(res, indent=1))

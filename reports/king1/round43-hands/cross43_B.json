@@ -1,0 +1,520 @@
+{
+ "what": "King 1, round 43: where each fist's skin passes through another surface, and what each standing eye could meet of it. Millimetres on the model; pixels of the judged still.",
+ "model": {
+  "sha256": "5aed147346f98a5ebfac841917992e803a6a0bb5e9c8987135689d49e18f1acb",
+  "bytes": 2264724,
+  "trialCopy": true
+ },
+ "fists": {
+  "far hand": {
+   "the other fist": {
+    "crossings": 82,
+    "boxMm": [
+     53,
+     35,
+     69
+    ],
+    "centre": [
+     -3.49,
+     -0.757,
+     -75.374
+    ],
+    "eyes": {
+     "closest standing place (body against the plinth front, before him)": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, level with him": {
+      "crossingsMetByAClearSightLine": 17,
+      "theirBoxPxStill": [
+       14.3,
+       5.5
+      ]
+     },
+     "centre of the aisle, level with him": {
+      "crossingsMetByAClearSightLine": 24,
+      "theirBoxPxStill": [
+       8.7,
+       1.8
+      ]
+     },
+     "on the walker's path, 2 m before him": {
+      "crossingsMetByAClearSightLine": 10,
+      "theirBoxPxStill": [
+       5.0,
+       0.7
+      ]
+     },
+     "at the torch stop of left pillar 2": {
+      "crossingsMetByAClearSightLine": 1,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "the rest of the body skin (forearms, chest)": {
+    "crossings": 57,
+    "boxMm": [
+     37,
+     36,
+     51
+    ],
+    "centre": [
+     -3.521,
+     -0.784,
+     -75.45
+    ],
+    "eyes": {
+     "closest standing place (body against the plinth front, before him)": {
+      "crossingsMetByAClearSightLine": 27,
+      "theirBoxPxStill": [
+       58.0,
+       16.7
+      ]
+     },
+     "on the walker's path, level with him": {
+      "crossingsMetByAClearSightLine": 18,
+      "theirBoxPxStill": [
+       25.0,
+       5.5
+      ]
+     },
+     "centre of the aisle, level with him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, 2 m before him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "at the torch stop of left pillar 2": {
+      "crossingsMetByAClearSightLine": 30,
+      "theirBoxPxStill": [
+       34.5,
+       23.4
+      ]
+     }
+    }
+   },
+   "piece of primitive 0 with 116 points, y -0.70 to -0.67": {
+    "crossings": 7,
+    "boxMm": [
+     1,
+     2,
+     11
+    ],
+    "centre": [
+     -3.526,
+     -0.704,
+     -75.451
+    ],
+    "eyes": {
+     "closest standing place (body against the plinth front, before him)": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, level with him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "centre of the aisle, level with him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, 2 m before him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "at the torch stop of left pillar 2": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "near rod": {
+    "crossings": 0
+   },
+   "far rod": {
+    "crossings": 18,
+    "boxMm": [
+     6,
+     12,
+     12
+    ],
+    "centre": [
+     -3.394,
+     -0.7,
+     -75.455
+    ],
+    "eyes": {
+     "closest standing place (body against the plinth front, before him)": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, level with him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "centre of the aisle, level with him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, 2 m before him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "at the torch stop of left pillar 2": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "primitive 1 (2121 points, y -2.46 to -0.70)": {
+    "crossings": 54,
+    "boxMm": [
+     9,
+     93,
+     44
+    ],
+    "centre": [
+     -3.527,
+     -0.756,
+     -75.456
+    ],
+    "eyes": {
+     "closest standing place (body against the plinth front, before him)": {
+      "crossingsMetByAClearSightLine": 2,
+      "theirBoxPxStill": [
+       0.6,
+       1.8
+      ]
+     },
+     "on the walker's path, level with him": {
+      "crossingsMetByAClearSightLine": 1,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "centre of the aisle, level with him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, 2 m before him": {
+      "crossingsMetByAClearSightLine": 1,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "at the torch stop of left pillar 2": {
+      "crossingsMetByAClearSightLine": 19,
+      "theirBoxPxStill": [
+       9.2,
+       50.9
+      ]
+     }
+    }
+   }
+  },
+  "near hand": {
+   "the other fist": {
+    "crossings": 82,
+    "boxMm": [
+     53,
+     35,
+     69
+    ],
+    "centre": [
+     -3.49,
+     -0.757,
+     -75.374
+    ],
+    "eyes": {
+     "closest standing place (body against the plinth front, before him)": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, level with him": {
+      "crossingsMetByAClearSightLine": 17,
+      "theirBoxPxStill": [
+       14.3,
+       5.5
+      ]
+     },
+     "centre of the aisle, level with him": {
+      "crossingsMetByAClearSightLine": 24,
+      "theirBoxPxStill": [
+       8.7,
+       1.8
+      ]
+     },
+     "on the walker's path, 2 m before him": {
+      "crossingsMetByAClearSightLine": 10,
+      "theirBoxPxStill": [
+       5.0,
+       0.7
+      ]
+     },
+     "at the torch stop of left pillar 2": {
+      "crossingsMetByAClearSightLine": 1,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "the rest of the body skin (forearms, chest)": {
+    "crossings": 484,
+    "boxMm": [
+     156,
+     90,
+     110
+    ],
+    "centre": [
+     -3.505,
+     -0.794,
+     -75.327
+    ],
+    "eyes": {
+     "closest standing place (body against the plinth front, before him)": {
+      "crossingsMetByAClearSightLine": 78,
+      "theirBoxPxStill": [
+       137.0,
+       70.4
+      ]
+     },
+     "on the walker's path, level with him": {
+      "crossingsMetByAClearSightLine": 86,
+      "theirBoxPxStill": [
+       91.0,
+       60.5
+      ]
+     },
+     "centre of the aisle, level with him": {
+      "crossingsMetByAClearSightLine": 91,
+      "theirBoxPxStill": [
+       49.4,
+       39.5
+      ]
+     },
+     "on the walker's path, 2 m before him": {
+      "crossingsMetByAClearSightLine": 77,
+      "theirBoxPxStill": [
+       45.8,
+       27.4
+      ]
+     },
+     "at the torch stop of left pillar 2": {
+      "crossingsMetByAClearSightLine": 63,
+      "theirBoxPxStill": [
+       8.2,
+       67.1
+      ]
+     }
+    }
+   },
+   "piece of primitive 0 with 116 points, y -0.70 to -0.67": {
+    "crossings": 45,
+    "boxMm": [
+     42,
+     39,
+     41
+    ],
+    "centre": [
+     -3.539,
+     -0.679,
+     -75.322
+    ],
+    "eyes": {
+     "closest standing place (body against the plinth front, before him)": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, level with him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "centre of the aisle, level with him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, 2 m before him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "at the torch stop of left pillar 2": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "near rod": {
+    "crossings": 32,
+    "boxMm": [
+     19,
+     59,
+     35
+    ],
+    "centre": [
+     -3.453,
+     -0.68,
+     -75.311
+    ],
+    "eyes": {
+     "closest standing place (body against the plinth front, before him)": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, level with him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "centre of the aisle, level with him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, 2 m before him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "at the torch stop of left pillar 2": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "far rod": {
+    "crossings": 0
+   },
+   "primitive 1 (2121 points, y -2.46 to -0.70)": {
+    "crossings": 178,
+    "boxMm": [
+     19,
+     115,
+     153
+    ],
+    "centre": [
+     -3.53,
+     -0.767,
+     -75.341
+    ],
+    "eyes": {
+     "closest standing place (body against the plinth front, before him)": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, level with him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "centre of the aisle, level with him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "on the walker's path, 2 m before him": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     },
+     "at the torch stop of left pillar 2": {
+      "crossingsMetByAClearSightLine": 0,
+      "theirBoxPxStill": [
+       0,
+       0
+      ]
+     }
+    }
+   }
+  }
+ }
+}

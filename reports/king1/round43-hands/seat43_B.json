@@ -1,0 +1,294 @@
+{
+ "what": "King 1, round 43: TRIAL of a bounded seating of each fist against its rod, on a scratch copy. Nothing installed, drawn or baked. Measured by code only; how it looks is not known.",
+ "source": {
+  "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+  "bytes": 2264724
+ },
+ "scratchCopy": {
+  "sha256": "5aed147346f98a5ebfac841917992e803a6a0bb5e9c8987135689d49e18f1acb",
+  "bytes": 2264724,
+  "bytesThatDiffer": 155444,
+  "firstDifferingByte": 904,
+  "lastDifferingByte": 1417806,
+  "jsonPartIdentical": false,
+  "positionBoundsRestated": true,
+  "positionBoundsBefore": {
+   "min": [
+    -4.105125427246094,
+    -2.799999952316284,
+    -75.86238098144531
+   ],
+   "max": [
+    -3.3601016998291016,
+    0.7000000476837158,
+    -74.9376220703125
+   ]
+  },
+  "positionBoundsAfter": {
+   "min": [
+    -4.105125427246094,
+    -2.799999952316284,
+    -75.86238098144531
+   ],
+   "max": [
+    -3.3476850986480713,
+    0.7000000476837158,
+    -74.9376220703125
+   ]
+  },
+  "binaryPartBytesThatDiffer": 155431,
+  "verticesMovedInPrimitive0": 5729,
+  "verticesInPrimitive0": 28577
+ },
+ "settings": {
+  "fadeFromWristRingMm": 120.0,
+  "turned": true,
+  "stationsAlongRodMm": [
+   15.0,
+   95.0
+  ],
+  "deepestAllowedRodInSkinMm": 1.0
+ },
+ "fists": {
+  "far hand": {
+   "turnDeg": 12.22,
+   "turnAxis": [
+    -0.849,
+    -0.476,
+    -0.23
+   ],
+   "pivotWristRingCentre": [
+    -3.5081,
+    -0.7897,
+    -75.4062
+   ],
+   "shiftMm": [
+    15.6,
+    8.6,
+    -10.2
+   ],
+   "shiftLengthMm": 20.6,
+   "backedOffMm": 3.0,
+   "handSetPoints": 2906,
+   "pointsMoved": 2859,
+   "pointsMovedOutsideTheSet": 0,
+   "pointsMovingInFull": 2487,
+   "moveMm": {
+    "largest": 49.6,
+    "median": 27.7
+   },
+   "rodSurfaceToSkinBy20mmBandsAfterMm": [
+    {
+     "fromMm": 0,
+     "closestMm": 3.3
+    },
+    {
+     "fromMm": 20,
+     "closestMm": -0.6
+    },
+    {
+     "fromMm": 40,
+     "closestMm": 0.8
+    },
+    {
+     "fromMm": 60,
+     "closestMm": 4.4
+    },
+    {
+     "fromMm": 80,
+     "closestMm": 1.7
+    },
+    {
+     "fromMm": 100,
+     "closestMm": 6.0
+    },
+    {
+     "fromMm": 120,
+     "closestMm": 21.3
+    },
+    {
+     "fromMm": 140,
+     "closestMm": 39.1
+    }
+   ],
+   "deepestRodSurfaceInsideSkinMm": 0.62,
+   "edgeLengthChangePercent": {
+    "most": 33.4,
+    "least": -24.5,
+    "edgesOver10": 262,
+    "edges": 4686
+   }
+  },
+  "near hand": {
+   "turnDeg": 16.64,
+   "turnAxis": [
+    0.864,
+    0.409,
+    -0.293
+   ],
+   "pivotWristRingCentre": [
+    -3.5503,
+    -0.7939,
+    -75.3787
+   ],
+   "shiftMm": [
+    7.9,
+    13.2,
+    6.1
+   ],
+   "shiftLengthMm": 16.6,
+   "backedOffMm": 0.5,
+   "handSetPoints": 2921,
+   "pointsMoved": 2870,
+   "pointsMovedOutsideTheSet": 0,
+   "pointsMovingInFull": 2516,
+   "moveMm": {
+    "largest": 57.3,
+    "median": 24.3
+   },
+   "rodSurfaceToSkinBy20mmBandsAfterMm": [
+    {
+     "fromMm": 0,
+     "closestMm": 1.7
+    },
+    {
+     "fromMm": 20,
+     "closestMm": -0.5
+    },
+    {
+     "fromMm": 40,
+     "closestMm": 3.9
+    },
+    {
+     "fromMm": 60,
+     "closestMm": 0.9
+    },
+    {
+     "fromMm": 80,
+     "closestMm": -0.4
+    },
+    {
+     "fromMm": 100,
+     "closestMm": 8.1
+    },
+    {
+     "fromMm": 120,
+     "closestMm": 27.2
+    },
+    {
+     "fromMm": 140,
+     "closestMm": 46.6
+    }
+   ],
+   "deepestRodSurfaceInsideSkinMm": 0.52,
+   "edgeLengthChangePercent": {
+    "most": 30.0,
+    "least": -24.6,
+    "edgesOver10": 171,
+    "edges": 4680
+   }
+  }
+ },
+ "crossingsOfSkinEdgesWithOtherSurfaces": {
+  "far hand": {
+   "the rest of the body skin (other fist, forearms, chest)": {
+    "before": 207,
+    "after": 138
+   },
+   "the other pieces of primitive 0 (rods, bands, collar)": {
+    "before": 27,
+    "after": 25
+   },
+   "primitive 1": {
+    "before": 81,
+    "after": 45,
+    "closestMmBefore": 0.1,
+    "closestMmAfter": 0.2
+   },
+   "primitive 2": {
+    "before": 0,
+    "after": 0,
+    "closestMmBefore": 144.0,
+    "closestMmAfter": 147.6
+   },
+   "primitive 3": {
+    "before": 0,
+    "after": 0,
+    "closestMmBefore": 193.8,
+    "closestMmAfter": 196.8
+   },
+   "primitive 4": {
+    "before": 0,
+    "after": 0,
+    "closestMmBefore": 82.8,
+    "closestMmAfter": 87.0
+   }
+  },
+  "near hand": {
+   "the rest of the body skin (other fist, forearms, chest)": {
+    "before": 565,
+    "after": 566
+   },
+   "the other pieces of primitive 0 (rods, bands, collar)": {
+    "before": 171,
+    "after": 77
+   },
+   "primitive 1": {
+    "before": 200,
+    "after": 153,
+    "closestMmBefore": 0.1,
+    "closestMmAfter": 0.2
+   },
+   "primitive 2": {
+    "before": 0,
+    "after": 0,
+    "closestMmBefore": 151.7,
+    "closestMmAfter": 154.0
+   },
+   "primitive 3": {
+    "before": 0,
+    "after": 0,
+    "closestMmBefore": 201.3,
+    "closestMmAfter": 203.4
+   },
+   "primitive 4": {
+    "before": 0,
+    "after": 0,
+    "closestMmBefore": 91.1,
+    "closestMmAfter": 93.4
+   }
+  }
+ },
+ "outlineFromEachEyeInTheStill": {
+  "closest standing place (body against the plinth front, before him)": {
+   "windowPx": 1177,
+   "figurePixelsBefore": 754458,
+   "outlinePixelsChanged": 1451,
+   "insidePixelsWhoseDepthChangedOver1mm": 64568
+  },
+  "on the walker's path, level with him": {
+   "windowPx": 811,
+   "figurePixelsBefore": 433924,
+   "outlinePixelsChanged": 0,
+   "insidePixelsWhoseDepthChangedOver1mm": 36319
+  },
+  "centre of the aisle, level with him": {
+   "windowPx": 495,
+   "figurePixelsBefore": 174990,
+   "outlinePixelsChanged": 0,
+   "insidePixelsWhoseDepthChangedOver1mm": 14474
+  },
+  "on the walker's path, 2 m before him": {
+   "windowPx": 479,
+   "figurePixelsBefore": 142020,
+   "outlinePixelsChanged": 656,
+   "insidePixelsWhoseDepthChangedOver1mm": 12110
+  },
+  "at the torch stop of left pillar 2": {
+   "windowPx": 733,
+   "figurePixelsBefore": 253507,
+   "outlinePixelsChanged": 2546,
+   "insidePixelsWhoseDepthChangedOver1mm": 18617
+  }
+ }
+}
