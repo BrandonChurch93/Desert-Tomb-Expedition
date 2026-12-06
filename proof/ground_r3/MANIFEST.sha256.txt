@@ -1,0 +1,18 @@
+# ground round 3: every file of this round on agent/front-quality-r1-proof: sha256, bytes, path
+4f31aa0f8d50db0e0c927f21c4ad0d6111be410255439bb5c9609cae954ad24c     346121  proof/ground_r3/compare/run25_in_native_enlarged_3x_original_first_fill.png
+acc119ab55e316af18ccd842fecee40dace1bad2bdf618d9266b118574501416     691035  proof/ground_r3/compare/run25_in_native_original_rejected_first_fill_cut.png
+49cd85e792ed86b071507203bbcd0750afa5809b6cfa46486671747ac50c309b     535298  proof/ground_r3/compare/run29_in_original_rejected_first_fill_cut.png
+49389c88588c9cd38dea58befe8b5f98b8b4498996b257ac48c52c27adf8035a     951736  proof/ground_r3/looks/rf05_look_run11_in.png
+fcee814b51b6b774a6a8d1e1b2b43eee7366387431777cb33bf8499f6972420a     527739  proof/ground_r3/looks/rf05_look_run22_out.png
+4b013806e75382c3134aeba93292e99bce4d330f9844373d64f25767654691a4     649390  proof/ground_r3/looks/rf05_look_run25_in.png
+ceb64570d72f19d7f7ea849cb37d88aea0ee21ca9d9f58209e129882041cdd59     483038  proof/ground_r3/looks/rf05_look_run29_in.png
+09deff1300107691efdef7cb759c1b2504c4d279cf51098df71303f5ec7a3eb9        926  proof/ground_r3/records/build.sh.txt
+86a72f14394c1d8c372d3e91c00216d993ce7128935a4cd8dd51bffd65cd88ff       7350  proof/ground_r3/records/g_rf05_looks.json
+fdbc5c7ec07937f07bfb47f4acc439bed5a00de177ec4b6a8ea70a3eb3dd5fca       9073  proof/ground_r3/records/gprobe3.mjs.txt
+145c01722d6433d8b8a9f8723578111c47c2bf923a39c0acacc6a38cdcead9d9        285  proof/ground_r3/records/progress.txt
+a28bfe1ec99a02a3807ca000c895e4d45454ad9d97c6e32da4a955e613d57a39       1268  proof/ground_r3/records/push3.py.txt
+0af05fbfba9c5d85bac23d4b1fec074dff678c777eebeb861064478d0bd5db89        446  proof/ground_r3/records/step.sh.txt
+aeef4fa3e695839c17d937004cb64bba77c438ca66ef5395db9d741b8cb8b5d4       3086  proof/ground_r3/records/trial_lap_vitest.log.txt
+b97d458f4ba475f029f6502fd8005e6b78c038973d7d20c006796d68a6a11768    1866662  proof/ground_r3/stills/rf05_still_run25_in.png
+d5f2467518a7a826609617a5dfd19a603fe4b6f60eaf67e57ac4ff5c84017f91    1870679  proof/ground_r3/stills/rl_still_run25_in.png
+169b3bdd16c5f74d0c21b804a45d469eff19f2b2c72ca432cad4444122e0a5a6    1874149  proof/ground_r3/stills/rs_still_run25_in.png

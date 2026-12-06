@@ -1,0 +1,49 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+ ❯ src/world/camp/groundSurface.test.ts (9 tests | 2 failed) 165ms
+   × camp ground round 2: the court (trial) > lies under the court slab wherever the slab is 6ms
+     → expected -1.185 to be less than -1.22
+   ✓ camp ground round 2: the court (trial) > stops every downward line of sight from the walker’s eye in the court and the canyon 29ms
+   ✓ camp ground round 2: the court (trial) > has its crest above the eye all the way round, and ends below the floor on the far side 1ms
+   ✓ camp ground round 2: the court (trial) > is one net facing up; with the surface it carries the court slab’s own mapping and colours 26ms
+   ✓ camp ground round 2: the better surface (trial) > continues each slab’s own mapping off its edge 1ms
+   ✓ camp ground round 2: the better surface (trial) > keeps round 1’s heights where the camp’s sand does not lie, and no point is shared across the two mappings 24ms
+   × camp ground round 2: the better surface (trial) > is the strip’s colour beside the strip, wholly pale before it goes under the camp’s sand 53ms
+     → expected -1.1973385362295141 to be less than -1.2049999999999998
+   ✓ camp ground round 2: the better surface (trial) > reads the camp sand’s height from a mesh 2ms
+   ✓ camp ground round 2: the better surface (trial) > builds the meshes the switches ask for, under a row the parts list already has 22ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/world/camp/groundSurface.test.ts > camp ground round 2: the court (trial) > lies under the court slab wherever the slab is
+AssertionError: expected -1.185 to be less than -1.22
+ ❯ src/world/camp/groundSurface.test.ts:32:109
+     30| describe('camp ground round 2: the court (trial)', () => {
+     31|   it('lies under the court slab wherever the slab is', () => {
+     32|     for (let z = 0; z <= 13; z += 0.5) for (let x = -3.5; x <= 3.5; x …
+       |                                                                                                             ^
+     33|   });
+     34| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/world/camp/groundSurface.test.ts > camp ground round 2: the better surface (trial) > is the strip’s colour beside the strip, wholly pale before it goes under the camp’s sand
+AssertionError: expected -1.1973385362295141 to be less than -1.2049999999999998
+ ❯ src/world/camp/groundSurface.test.ts:151:108
+    149|     }
+    150|     // under the bent slab's top to its very end
+    151|     for (let side = -1.25; side <= 1.25; side += 0.25) expect(campSurf…
+       |                                                                                                            ^
+    152|   });
+    153| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Start at  13:15:12
+   Duration  615ms (transform 90ms, setup 0ms, collect 134ms, tests 165ms, environment 0ms, prepare 99ms)
+
+exit 1

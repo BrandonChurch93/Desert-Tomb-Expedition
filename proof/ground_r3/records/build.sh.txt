@@ -1,0 +1,16 @@
+#!/bin/bash
+# build.sh <tag>: round 3: build dist from the tree as it stands, share unchanged files with main's copy by hard links, keep a hard-linked copy as dist_<tag>
+cd /home/user/workspace/dte; G=out/work/ground_r3
+rm -rf dist && npm run build > $G/build_$1.log 2>&1; echo "build exit $?" | tee -a $G/build_$1.log; tail -2 $G/build_$1.log | head -1
+python3 - <<'PY'
+import os,hashlib
+a='dist'; b='out/work/route_r1/dist_rr0'; freed=0
+def h(p): return hashlib.sha256(open(p,'rb').read()).hexdigest()
+for root,_,fs in os.walk(a):
+    for f in fs:
+        p=os.path.join(root,f); q=os.path.join(b,os.path.relpath(p,a))
+        if os.path.isfile(q) and not os.path.samefile(p,q) and os.path.getsize(p)==os.path.getsize(q) and h(p)==h(q):
+            os.unlink(p); os.link(q,p); freed+=os.path.getsize(q)
+print('freed MB',freed//2**20)
+PY
+rm -rf $G/dist_$1; cp -al dist $G/dist_$1; df -h . | tail -1 | awk '{print "free",$4}'
