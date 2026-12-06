@@ -76,6 +76,7 @@ All MEASURED. No assertion was changed; no fix was made by the builder.
 
 | where | typecheck | clean build | dist-check | `npm test`, by itself | walk | film triangles / draws |
 | --- | --- | --- | --- | --- | --- | --- |
+| baseline: plain main `36cddee3`, no key room look | not run | 0 | not run | exit 1: 2 failed, 561 passed | not run | not run |
 | step 1 `ec08e9f9` on main `36cddee3` | 0 | not run | not run | not run whole; the key room's own tests pass | not run | 31,987 / 35 |
 | step 2 `9c2e4bf8` on main `36cddee3` | 0 | 0 | 0 | exit 1: 1 failed, 566 passed | 43 PASS | 32,483 / 35 |
 | round 18 on its own branch, `c7cc5240` (base `f0fcff70`) | 0 | 0 | 0 | exit 1: 1 failed, 554 passed | 43 PASS | 32,483 / 35 |
@@ -83,7 +84,8 @@ All MEASURED. No assertion was changed; no fix was made by the builder.
 
 The failures, and whose they are:
 
-- Step 2 on main `36cddee3`: `src/core/fitViews.test.ts` line 28, an untouched assertion. It expects the string `s09.endPos, s09.endLookAt, s09.vfovDeg` in `src/core/engine.ts`; main's `e4d96928` took that string out of `engine.ts` (git grep on plain `36cddee3`: 0 matches), so the line fails on plain main with or without the key room. The baseline here is by reading, not by a whole `npm test` run on plain `36cddee3`: that run was NOT made. The freshness check passed inside this run.
+- Baseline, plain main `36cddee3` (22:51 to 22:54): two fail. `src/core/fitViews.test.ts` line 28, and `tools/still-fresh.test.mjs` with 34 pixels. Neither is touched by the recipe.
+- Step 2 on main `36cddee3`: `src/core/fitViews.test.ts` line 28, the same untouched assertion. It expects the string `s09.endPos, s09.endLookAt, s09.vfovDeg` in `src/core/engine.ts`; main's `e4d96928` took that string out of `engine.ts` (git grep on plain `36cddee3`: 0 matches), so the line fails on plain main with or without the key room. The freshness check passed inside this run.
 - Main repaired that line itself in `aad794d5`. On the merge it passes, with the key room's three lines beside it.
 - What still fails on the merge: `tools/still-fresh.test.mjs`, untouched, 1 pixel. It also failed on round 18's own branch (1 pixel) and in both of round 17's runs (1 and 33 pixels), and passed alone and inside step 2's run. It is not the key room's: `reports/keyroom/round18-freshness.md`. Main's `f39181fe` (the audit owner's separate fix) is in the merge's base; the check failed there all the same, once in one run.
 - Main moved once more after the merge was made (`48221df3`, seen at 22:50). That commit is not followed here.

@@ -10,6 +10,7 @@ The assertion is untouched: `tools/still-fresh.test.mjs` is blob `e71bf72084bfd2
 | round 17, `npm test`, run 2 | round 17 head | failed: 33 pixels | `round17-freshness/r17-npm-test-full-run-2.log` |
 | round 17, the check alone, twice | round 17 head | failed once, passed once | `round17-freshness/r17-still-fresh-alone-1.log`, `-2.log` |
 | round 18, the check alone, unchanged | round 17 head, 21:26 to 21:31 | passed (272.9 s) | `round17-freshness/r18-still-fresh-alone-1.log` |
+| round 18, `npm test` | plain main `36cddee3`, no key room look, 22:51 to 22:54 | failed: 34 pixels | `round18-freshness/r18-plain-main-36cddee3-npm-test.log` |
 | round 18, `npm test` | landing step 2 on main `36cddee3` | the check passed | `round18-freshness/r18-landing-step2-npm-test.log` |
 | round 18, `npm test` | code head `c7cc5240` | failed: 1 pixel | `round18-freshness/r18-head-c7cc5240-npm-test.log` |
 | round 18, `npm test` | the merge `39f2d0ce` on main `aad794d5` | failed: 1 pixel (main's `f39181fe` is in this base) | `round18-freshness/r18-merge-39f2d0ce-npm-test.log` |
