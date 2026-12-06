@@ -4,7 +4,7 @@
  "parts": {
   "pillar": {
    "glb": "pillar.glb",
-   "triangles": 3040,
+   "triangles": 2592,
    "maps": [
     1024,
     2048
@@ -34,7 +34,7 @@
   },
   "plinth_broken": {
    "glb": "plinth_broken.glb",
-   "triangles": 2020,
+   "triangles": 1947,
    "maps": [
     1024,
     1024
@@ -79,7 +79,7 @@
   },
   "floor": {
    "glb": "floor.glb",
-   "triangles": 2,
+   "triangles": 60200,
    "maps": [
     2048,
     1024
@@ -109,7 +109,7 @@
   },
   "ceiling_crack": {
    "glb": "ceiling_crack.glb",
-   "triangles": 28,
+   "triangles": 352,
    "maps": [
     64,
     64
@@ -139,7 +139,7 @@
   },
   "end_wall": {
    "glb": "end_wall.glb",
-   "triangles": 14,
+   "triangles": 20,
    "maps": [
     1024,
     768
@@ -169,7 +169,7 @@
   },
   "sand": {
    "glb": "sand.glb",
-   "triangles": 1722,
+   "triangles": 40320,
    "maps": [
     1024,
     1024
