@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
+import { CAMP_ROUTE_CLIFF_MESH, CAMP_ROUTE_OPEN, openCanyonRoute } from './route';
 
 export type CampAssetUnit = 'camp' | 'front' | 'ramp';
 
@@ -149,6 +150,8 @@ export async function loadCampAreaHero(
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
+      // the walking route through the cliffs is opened in the loaded copy (route.ts); the file is as it was
+      if (CAMP_ROUTE_OPEN && obj.name === CAMP_ROUTE_CLIFF_MESH) openCanyonRoute(obj.geometry);
       ensureUv2(obj.geometry);
       geometries.push(obj.geometry);
       const isMetal = metallicSet.has(obj.name);
