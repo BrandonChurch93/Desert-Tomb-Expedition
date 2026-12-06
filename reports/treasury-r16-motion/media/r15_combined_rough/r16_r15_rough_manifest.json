@@ -1,0 +1,118 @@
+{
+  "prefix": "r16_r15_rough",
+  "tier": "rough",
+  "fps": 24,
+  "totalFrames": 192,
+  "durationSec": 8,
+  "stills": {
+    "hall_control": {
+      "file": "r16_r15_rough_hall_control.png",
+      "bytes": 640332,
+      "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca",
+      "view": "pillars.s04"
+    },
+    "s05": {
+      "file": "r16_r15_rough_s05.png",
+      "bytes": 762407,
+      "sha256": "9e867cc7569989a50f73a2fbe637cf6131aa1a272a82452722518e8798b5d314",
+      "view": "treasury.s05"
+    },
+    "entry": {
+      "file": "r16_r15_rough_entry.png",
+      "frame": 0,
+      "bytes": 1001891,
+      "sha256": "e800d980014752f287bd037a3fd3c03d7ea2496f74f5e9748a65f5c6481cf505",
+      "cam": [
+        5.386,
+        -1.9,
+        -39.758
+      ],
+      "look": [
+        9.8,
+        -2.2,
+        -39.4
+      ]
+    },
+    "approach": {
+      "file": "r16_r15_rough_approach.png",
+      "frame": 56,
+      "bytes": 1009128,
+      "sha256": "644a22ed35679a33e84b8004eb78ec745d0a9184a415bb60b2317871d3bf3a3a",
+      "cam": [
+        7.3,
+        -1.9,
+        -39.84
+      ],
+      "look": [
+        9.15,
+        -2.55,
+        -38.65
+      ]
+    },
+    "turn_west": {
+      "file": "r16_r15_rough_turn_west.png",
+      "frame": 96,
+      "bytes": 962680,
+      "sha256": "1d81550debe8d059a0444f2d0d3edf7f14bf716bff4542e239ce81b12154733c",
+      "cam": [
+        7.92,
+        -1.9,
+        -39.32
+      ],
+      "look": [
+        8.92,
+        -2.68,
+        -38.56
+      ]
+    },
+    "turn_near_rim": {
+      "file": "r16_r15_rough_turn_near_rim.png",
+      "frame": 136,
+      "bytes": 801819,
+      "sha256": "3a3f3ad2ce60aa854b21a32e2a606a835708cb74353c9a646db46b82f22bc0c6",
+      "cam": [
+        8.2,
+        -1.92,
+        -38.48
+      ],
+      "look": [
+        8.95,
+        -2.72,
+        -38.45
+      ]
+    },
+    "turn_away": {
+      "file": "r16_r15_rough_turn_away.png",
+      "frame": 184,
+      "bytes": 1041411,
+      "sha256": "6078d3e88ebdb9c6c1a2d09565e0d87605467bfbb7d9ba2593e310fa56775098",
+      "cam": [
+        7.776,
+        -1.9,
+        -39.443
+      ],
+      "look": [
+        10.247,
+        -2.454,
+        -39.837
+      ]
+    },
+    "chest_empty": {
+      "file": "r16_r15_rough_chest_empty.png",
+      "bytes": 822639,
+      "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063",
+      "tick": 9771,
+      "opened": true,
+      "jewelTaken": true
+    }
+  },
+  "video": {
+    "file": "r16_r15_rough_motion_24fps_silent.mp4",
+    "bytes": 2814361,
+    "sha256": "258f0577625ae4f00834a1f53950898a354802a88c6e09d956db9f3fe76fbd20",
+    "fps": 24,
+    "frames": 192,
+    "durationSec": 8,
+    "audio": "none (silent)"
+  }
+}
