@@ -1,0 +1,83 @@
+Scorpion R46 Before/After Solid-Geometry & Camera-Regime Trial Report
+=====================================================================
+
+Branches & Commits
+- Preserved R44 code branch: agent/scorpion-r44-distal-contact @ 235c37616386d9175c1f0aa2f41bd4461d581c46 (untouched)
+- R46 creature-only trial branch: agent/scorpion-r46-bay-clearance @ bb9d20aa1ca0ce941736fa424cd9f8528944fe61 (base commit b45011a2 + merge origin/main 583751c8)
+- R46 proof branch: agent/scorpion-look-proof-r46 (Step 1 R45 baseline @ 1d15e45740242ded9063ae097ec7834d2b4c9fbc; Step 2 before/after added on top)
+- Files modified on code branch: ONLY src/creatures/scorpion.ts (+36 / -9 lines).
+  No silent foot clamping; R44 -0.024 m distal contact fix in solveAllLegsIK() untouched;
+  no changes to route, camera, lights, sound, settings, SCORPION_REST_POS, or SCORPION_FIGHT_POS.
+
+What Changed in src/creatures/scorpion.ts
+1. Tucked anatomical rest stance in computeIdealFootWorld() + proportional claw unfolding in stepPoseSprings():
+   In the dark left end bay (SCORPION_REST_POS = [-2.3, -2.9, -103.4], yaw = +90 deg), the 8 legs fold
+   naturally fore/aft along the carapace/abdomen (tuckXMag = [0.78, 0.82, 0.82, 0.76],
+   tuckZ = [1.88, 1.38, -1.24, -1.58]) and claws remain at resting spread (0.22) until the body exits
+   the end bay into the open aisle (xClear * zClear -> 1), where full fight stance & claw spread (0.68)
+   open smoothly and become identical to R44.
+2. Two-segment end-bay clearance path in stepLocomotion() during emerge:
+   Segment 1 moves +X out of the dark end bay toward open bay center waypoint [0.0, -102.5]
+   (until posX >= -0.35 or dist < 0.45 m), then Segment 2 turns toward yaw = 0 and advances +Z down the
+   open aisle center to targetXZ ([0.0, -98.8]), arriving cleanly at [-0.001, -2.883, -98.81] within 300 ticks.
+
+Before (R45 Baseline, R44 code 235c3761) vs After (R46 Trial, b45011a2 / bb9d20aa)
+Measured by proof/scorpion-r46/measure_geometry.ts against all 76 Area 7 solids in world/layout.json
+(15,214 world-space vertices across all scorpion meshes; analytic 3D geometry/raycast/frustum only — NO claim about visible pixels):
+
+1. Whole-Body vs Sampled Landmarks (emerge, ticks 0..300)
+- Whole-body mesh clip ticks (15,214 verts):   202 / 301  ->  0 / 301
+- Sampled 8-landmark clip ticks:                93 / 301  ->  0 / 301
+- Penetrating vertices at rest (tick 0):     1,820 / 15,214 -> 0 / 15,214
+- End body position at tick 300:          [0.000, -2.883, -98.807] -> [-0.001, -2.883, -98.810]
+
+2. Max Whole-Body Solid Penetration by Solid (emerge, ticks 0..300)
+- Gallery end wall (z < -104.5):             1,164.7 mm  ->  0.0 mm
+- Painted gilded pillar, left 9:               398.3 mm  ->  0.0 mm
+- Plinth, left 8:                              329.2 mm  ->  0.0 mm
+- Gallery end wall, part left of opening 1:    249.9 mm  ->  0.0 mm
+- All other 72 Area 7 solids:                    0.0 mm  ->  0.0 mm
+
+3. Centerline Retreat (back_away, ticks 0..180)
+- Default back_away (-100.6):                  0 / 181   ->  0 / 181
+- R44 back_away (-101.6):                      0 / 181   ->  0 / 181
+
+4. Knee Angle Ranges During Emerge (deg, all 8 legs, jointPastLimitDeg === 0)
+- Before: L0 [66.9, 85.5], L1 [74.0, 91.4], L2 [82.5, 94.3], L3 [97.3, 114.5],
+          R0 [74.9, 95.6], R1 [85.9, 98.2], R2 [85.0, 94.1], R3 [90.5, 112.9]
+- After:  L0 [44.2, 82.5], L1 [42.2, 88.3], L2 [55.2, 90.3], L3 [49.4, 105.3],
+          R0 [42.0, 85.7], R1 [40.6, 91.5], R2 [56.2, 91.4], R3 [52.6, 107.0]
+
+5. Camera Regimes (analytic 3D raycast & frustum check only; NO visible-pixel claim)
+- Moving expedition eye (buildWholeTakeFallback(), trigger tick 29288 at [2.6, -1.85, -94.85], yaw=0,
+  stepping to fightStartTick 29602 at [0, -1.85, -96.0], yaw=+1.1544 rad):
+    bodyClear:         0..300  ->  0..300
+    all8Clear:       202..300  ->  0..300
+    bodyInFrust&Clear: 0..192  ->  0..181  (leaves frustum mid-emerge as expedition yaw turns to +1.1544 rad)
+- Fixed fight-station eye with residual expedition yaw ([0, -1.85, -96.0], yaw=+1.1544 rad):
+    bodyClear:         0..300  ->  0..300
+    all8Clear:       202..300  ->  0..300
+    bodyInFrust&Clear:   none  ->  none    (-1: scorpion is completely outside frustum at +1.1544 rad yaw)
+- Fixed fight-station eye facing down aisle ([0, -1.85, -96.0], yaw=0):
+    bodyClear:         0..300  ->  0..300
+    all8Clear:       202..300  ->  0..300
+    bodyInFrust&Clear: 0..300  ->  0..300
+- s09EndCam ([0.85, -1.70, -90.8], looking at [0, -2.6, -98.8]):
+    bodyClear:         0..300  ->  0..300
+    all8Clear:       202..300  ->  50..300
+    bodyInFrust&Clear: 0..300  ->  0..300
+
+6. Automated Checks
+- npx tsc --noEmit: exit 0
+- npx vitest run src/creatures/: 2 files, 6 / 6 tests passed.
+
+Separate Blockers Still Stopping the Recorded Expedition Result (Outside Creature-Only Scope)
+1. Expedition motion integration (src/scenes/blockout.ts:1326-1333):
+   The recorded expedition still teleports the scorpion between fixed poses rather than driving
+   ScorpionRig's live emerge/back_away state machine, so the new two-segment clearance walk is not
+   played during the recorded take until expedition integration wires ScorpionRig locomotion.
+2. Residual expedition camera yaw (+1.1544 rad / ~+66.1 deg at fightStartTick 29602):
+   Even with 0 / 301 solid clips and 0..300 line-of-sight clearance, the recorded expedition camera
+   rotates to yaw = +1.1544 rad (facing the left wall instead of down the aisle toward yaw = 0),
+   putting the scorpion outside the moving expedition eye frustum after tick 181 and completely out of
+   frustum for the fixed fight-station eye at residual yaw (-1).

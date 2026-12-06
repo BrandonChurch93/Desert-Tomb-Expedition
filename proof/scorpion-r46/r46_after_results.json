@@ -1,0 +1,379 @@
+{
+  "label": "r46_after_bay_clearance",
+  "method": {
+    "solidsSource": "world/layout.json Area 7 (76 non-scorpion solids: walls, 18 pillars, 16 plinths, 16 kings, 16 torches)",
+    "wholeBodyCheck": "Every visible mesh vertex of ScorpionRig transformed to world space tested for interior penetration depth (mm) against all non-floor/ceiling Area 7 solids and room bounds x in [-4.4, +4.4], z >= -104.5 (except burial doorway x in [-1.1, +1.1]).",
+    "landmarkCheck": "8 sampled landmarks (body, clawL, clawR, stinger, foot_L0, foot_R0, foot_L3, foot_R3) tested separately for interior solid hits and camera raycast occlusion.",
+    "camerasCompared": [
+      "movingExpEye: tick-by-tick WalkSimulation walker from buildWholeTakeFallback() starting at right-pillar-7 trigger tick",
+      "fixedFightEyeResidualYaw: fixed [0, -1.85, -96.0], yaw=+1.1544 rad (residual expedition arrival yaw)",
+      "fixedFightEyeAisleYaw0: fixed [0, -1.85, -96.0], yaw=0.0 rad (looking straight down aisle)",
+      "s09EndCam: fitted S09 end camera [0, -1.85, -88.5] -> [0, -2.25, -96.0], vfov=52.0 deg"
+    ],
+    "pixelClaim": "NONE — purely analytic 3D solid-geometry, raycast, and frustum measurements."
+  },
+  "expeditionTrigger": {
+    "firstPass": {
+      "emergedTick": 21153,
+      "fightStartTick": 21726,
+      "triggerPose": {
+        "tick": 21153,
+        "x": -2.6,
+        "eyeY": -1.85,
+        "z": -91.35,
+        "yaw": 0.9784,
+        "pitch": 0,
+        "stateId": "gallery_approaching"
+      }
+    },
+    "fallback": {
+      "emergedTick": 29288,
+      "fightStartTick": 29602,
+      "triggerPose": {
+        "tick": 29288,
+        "x": 2.6,
+        "eyeY": -1.85,
+        "z": -94.85,
+        "yaw": 0,
+        "pitch": 0,
+        "stateId": "gallery_approaching"
+      }
+    }
+  },
+  "emerge": {
+    "seqName": "emerge_to_fight",
+    "ticks": 301,
+    "wholeBodyClipTicks": 0,
+    "landmarkClipTicks": 0,
+    "wbMaxPenBySolid": {},
+    "wbMaxPenByPart": {},
+    "kneeBoundsDeg": {
+      "L0": [
+        44.2,
+        82.5
+      ],
+      "L1": [
+        42.2,
+        88.3
+      ],
+      "L2": [
+        55.2,
+        90.3
+      ],
+      "L3": [
+        49.4,
+        105.3
+      ],
+      "R0": [
+        42,
+        85.7
+      ],
+      "R1": [
+        40.6,
+        91.5
+      ],
+      "R2": [
+        56.2,
+        91.4
+      ],
+      "R3": [
+        52.6,
+        107
+      ]
+    },
+    "camStats": {
+      "movingExpEye": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 300,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 300,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 181
+      },
+      "fixedFightEyeResidualYaw": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 300,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 300,
+        "firstInFrustBody": -1,
+        "lastInFrustBody": -1
+      },
+      "fixedFightEyeAisleYaw0": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 300,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 300,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 300
+      },
+      "s09EndCam": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 300,
+        "firstAll8Clear": 50,
+        "lastAll8Clear": 300,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 300
+      }
+    },
+    "startBbox": {
+      "min": [
+        -3.966,
+        -3.501,
+        -105.062
+      ],
+      "max": [
+        0.848,
+        -0.513,
+        -101.738
+      ]
+    },
+    "endBbox": {
+      "min": [
+        -2.279,
+        -3.505,
+        -100.33
+      ],
+      "max": [
+        2.369,
+        -0.566,
+        -96.061
+      ]
+    },
+    "startBody": [
+      -2.3,
+      -2.88,
+      -103.4
+    ],
+    "endBody": [
+      -0.001,
+      -2.883,
+      -98.81
+    ],
+    "startPenVerts": 0,
+    "totalVerts": 15214
+  },
+  "retreatDefault": {
+    "seqName": "back_away_default",
+    "ticks": 181,
+    "wholeBodyClipTicks": 0,
+    "landmarkClipTicks": 0,
+    "wbMaxPenBySolid": {},
+    "wbMaxPenByPart": {},
+    "kneeBoundsDeg": {
+      "L0": [
+        81,
+        95.2
+      ],
+      "L1": [
+        86.8,
+        96.7
+      ],
+      "L2": [
+        86.1,
+        91.1
+      ],
+      "L3": [
+        91.5,
+        104.8
+      ],
+      "R0": [
+        83.6,
+        99
+      ],
+      "R1": [
+        88.5,
+        97.1
+      ],
+      "R2": [
+        85.4,
+        91.1
+      ],
+      "R3": [
+        85.5,
+        100.7
+      ]
+    },
+    "camStats": {
+      "movingExpEye": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 180
+      },
+      "fixedFightEyeResidualYaw": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": -1,
+        "lastInFrustBody": -1
+      },
+      "fixedFightEyeAisleYaw0": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 180
+      },
+      "s09EndCam": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 180
+      }
+    },
+    "startBbox": {
+      "min": [
+        -2.279,
+        -3.505,
+        -100.33
+      ],
+      "max": [
+        2.369,
+        -0.566,
+        -96.061
+      ]
+    },
+    "endBbox": {
+      "min": [
+        -2.441,
+        -3.505,
+        -102.216
+      ],
+      "max": [
+        2.468,
+        -0.626,
+        -98.249
+      ]
+    },
+    "startBody": [
+      -0.001,
+      -2.883,
+      -98.81
+    ],
+    "endBody": [
+      -0.001,
+      -2.866,
+      -100.6
+    ],
+    "startPenVerts": 0,
+    "totalVerts": 15214
+  },
+  "retreatR44": {
+    "seqName": "back_away_r44_-101.6",
+    "ticks": 181,
+    "wholeBodyClipTicks": 0,
+    "landmarkClipTicks": 0,
+    "wbMaxPenBySolid": {},
+    "wbMaxPenByPart": {},
+    "kneeBoundsDeg": {
+      "L0": [
+        62.6,
+        95.4
+      ],
+      "L1": [
+        58.8,
+        96.6
+      ],
+      "L2": [
+        55.6,
+        91.5
+      ],
+      "L3": [
+        57.3,
+        104.8
+      ],
+      "R0": [
+        62.3,
+        99
+      ],
+      "R1": [
+        58.2,
+        97.1
+      ],
+      "R2": [
+        59.4,
+        91.2
+      ],
+      "R3": [
+        59.4,
+        99.4
+      ]
+    },
+    "camStats": {
+      "movingExpEye": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 180
+      },
+      "fixedFightEyeResidualYaw": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": -1,
+        "lastInFrustBody": -1
+      },
+      "fixedFightEyeAisleYaw0": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 180
+      },
+      "s09EndCam": {
+        "firstBodyClear": 0,
+        "lastBodyClear": 180,
+        "firstAll8Clear": 0,
+        "lastAll8Clear": 180,
+        "firstInFrustBody": 0,
+        "lastInFrustBody": 180
+      }
+    },
+    "startBbox": {
+      "min": [
+        -2.279,
+        -3.505,
+        -100.33
+      ],
+      "max": [
+        2.369,
+        -0.566,
+        -96.061
+      ]
+    },
+    "endBbox": {
+      "min": [
+        -2.441,
+        -3.501,
+        -103.205
+      ],
+      "max": [
+        2.468,
+        -0.628,
+        -99.238
+      ]
+    },
+    "startBody": [
+      -0.001,
+      -2.883,
+      -98.81
+    ],
+    "endBody": [
+      0,
+      -2.868,
+      -101.59
+    ],
+    "startPenVerts": 0,
+    "totalVerts": 15214
+  }
+}

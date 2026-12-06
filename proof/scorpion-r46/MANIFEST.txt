@@ -1,0 +1,11 @@
+proof/scorpion-r46/MANIFEST.txt
+===============================
+Step 1 (R45 baseline, committed before creature edits @ 1d15e45740242ded9063ae097ec7834d2b4c9fbc):
+- measure_geometry.ts         : Reproducible analytic 3D whole-body (15,214 verts) + 8-landmark + 4-camera-regime audit script against all 76 Area 7 solids in world/layout.json.
+- r45_baseline_results.json   : Compact numeric JSON output on unmodified R44 code (235c37616386d9175c1f0aa2f41bd4461d581c46).
+- r45_method_and_results.txt  : Human-readable R45 measurement method and baseline summary.
+
+Step 2 (R46 creature-only trial results on agent/scorpion-r46-bay-clearance @ bb9d20aa1ca0ce941736fa424cd9f8528944fe61):
+- r46_after_results.json      : Compact numeric JSON output on R46 tucked rest stance + two-segment bay clearance path.
+- r46_before_after_report.txt : Side-by-side before/after comparison and separate expedition integration / camera yaw blockers.
+- MANIFEST.txt                : This file.
