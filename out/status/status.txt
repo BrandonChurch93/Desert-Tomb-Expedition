@@ -1,17 +1,18 @@
 Decision needed: None
 The build keeps running.
 
-Status 165 (Dec 6, 2026, 4:07 AM MT): We’re in Phase 3, refining the graphics. The nearest left statue base still looks raised from the side, but the measurements show no reason to lower it. This round’s art trials are not installed in the shared build or the private playable copy.
+Status 166 (Dec 6, 2026, 4:29 AM MT): We’re in Phase 3, refining the graphics. The fallen figure beside the treasury wheel now bows its head and leans against the rear wall in both play and film. The private playable copy still shows the earlier build.
 
 What landed:
-- MEASURED: All 288 samples around the installed and chipped bases met the floor within one millimetre. The test also caught a partly unsupported base.
-- MEASURED: The clock now shows time until your graphics review. The wording fix changed neither the hours recorded nor the review interval.
+- MEASURED: Fitting the figure to the room increased its clearance from the wheel from about 2.7 to 13.8 centimetres in play and film.
+- MEASURED: In both versions, the figure rests within 0.1 millimetre of the floor and rear wall. The room lighting did not change.
 
 Attached:
-- Gallery: start with Work in Progress 2608. Your Look Pick is on the left and the current trial is on the right; both are attached separately as Look Pick and 2604. The dark lower edge is visible in 2610. In the separate dust trial, 2636, the dust still falls in a narrow column instead of spreading across the aisle.
-- Statues: compare the first king’s fists in 2365, then watch the whole figure in 2635. The shorter fists expose more of the rods, but the fingers still form parallel ridges. In 2570 the treasury figure’s lean is clearer from the side; in 2658 the carried torch hides part of the robe on entry.
-- Hands and doorway: in 2597 the hand falls short of the torch shaft; by 2598 it is holding the torch. Watch the pickup in 2603. For the pillar hall, compare the installed threshold in 2578 with the striped sill in 2583 and the jointed stone sill in 2588.
-- Preview 03 — Unified Nine-Area World Walk is attached. It remains the latest full preview and predates these trials.
+- Treasury: start with Work in Progress 2659. “Installed” labels the old figure; “R14” is the one now in the build. The carried torch still hides part of the robe. Compare the bright rear wall with the darker Treasury Reference. The room lighting in 2731 is a separate trial.
+- Gallery: compare 2662 with Look Pick, attached separately. Both near statue bases still have dark lower edges. In 2771, the reference has haze across the aisle; the trial concentrates it around the central sand pile.
+- Hands: in 2675–2676, the first king’s fingers form parallel ridges around the rods. The dark finish makes them look gloved. In 2689 the player reaches the resting torch, but the still doesn’t establish when the grip closes.
+- Route and creature: in 2677 the added ground fills the pale gaps at the canyon bend, but the central path still looks like an orange strip. In 2703 the upper scorpion is nearly black; the brighter lower views aren’t a fair test of its finish. Watch 2725 for the pillar doorway with both tools in hand.
+- Preview 03 — Unified Nine-Area World Walk is attached. It remains the latest full preview and predates these changes.
 
 Phases remaining:
 
@@ -24,15 +25,15 @@ Phases remaining:
 | 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus the review page and live experience. |
 
 Open items:
-- Test the shading under both near bases without moving them. Spread the dust across the floor without brightening the whole hall.
-- Vary how the king’s fingers wrap around each rod. Check the treasury figure and the scorpion at walking distance under moving torchlight.
-- Get the hand onto the torch before it lifts. Check the pillar doorway in both directions and the ground at the canyon bend.
-- Completion date: UNKNOWN. The final render waits for your review and choice of render host. Next status due by 4:37 AM MT.
+- Deepen the treasury shadows. Check that the film shows the burial mask without steering the player’s gaze.
+- Test the gallery dust in motion and the shadows under the statue bases. Compare the king’s fingers and scorpion shell under the same torchlight.
+- Check that the hand grips before the torch lifts. Watch the canyon bend and pillar doorway in both directions.
+- Completion date: UNKNOWN until the visual reviews and render-host choice. Next status due by 4:59 AM MT.
 
 Quality: project score and lowest-scoring scene UNKNOWN. No unit has been judged: zero clear, parked or Accepted by Brandon. The gallery is staging in code; the gallery, hands and scorpion still contain stand-ins. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 29.44 used of 36; 6.56 left until your graphics review. STATED: this is a review point, not a deadline. About 2.9 earlier hours are ESTIMATED and excluded.
+Quality hours: MEASURED 29.82 used of 36; 6.18 left until your graphics review. STATED: this is a review point, not a deadline. About 2.9 earlier hours are ESTIMATED and excluded.
 
 Renders / ElevenLabs credits: stills and short motion trials; no new full preview or final render. MEASURED: 2,085 of 3,000 sound credits used, none this turn. Sound remains stopped.
 
-Links: [Statue-base measurements and clock correction](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/6f74da5c8804016d506cd7a62b4e7da6aba4137f) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/82aceffa83d4344806f712636a81cf009ff713d7) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
+Links: [Treasury figure and clearance check](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/056d9a4e23b3386bf1927247bd69ca6c6a9e24a8) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/c7edfbc8f2b853cbe8f75c81f04512666ac069fe) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q)
