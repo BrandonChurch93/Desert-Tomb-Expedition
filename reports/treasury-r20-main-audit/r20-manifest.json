@@ -1,0 +1,18 @@
+{
+  "reports/treasury-r20-main-audit/media/main_9cb5c2e9_equiv_film_walk_in.png": {
+    "bytes": 1059292,
+    "sha256": "b2ba3296c67ebaefdd05a8192c7eac80f90c4010463a77a7d88601413ea2df85"
+  },
+  "reports/treasury-r20-main-audit/media/main_9cb5c2e9_equiv_near_pots.png": {
+    "bytes": 1031782,
+    "sha256": "6b53f510ed8b05bf4829cb209bc4b09df08e3a7fb3dcff57fb23092d08b71f45"
+  },
+  "reports/treasury-r20-main-audit/media/main_9cb5c2e9_equiv_rough_walk_in.png": {
+    "bytes": 961647,
+    "sha256": "723f2d5226cead1a51176e3d5569c4d5b9c0e3695113ed9d147b4262120a383b"
+  },
+  "reports/treasury-r20-main-audit/r19-pole-shading-only.patch": {
+    "bytes": 2059,
+    "sha256": "1ce7ac8b916f2c1286f54acaebe1e2cafa9e165c30cb9ceddbe4ccf2b4495f44"
+  }
+}

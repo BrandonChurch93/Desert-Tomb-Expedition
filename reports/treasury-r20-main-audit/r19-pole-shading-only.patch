@@ -1,0 +1,44 @@
+diff --git a/src/world/treasury/clayJars.ts b/src/world/treasury/clayJars.ts
+index 003ec3b6..c4ea7c2f 100644
+--- a/src/world/treasury/clayJars.ts
++++ b/src/world/treasury/clayJars.ts
+@@ -1345,7 +1345,11 @@ function buildTiedJarClothAndCordR7(
+           const sag = -(1 - f * f) * 0.016; // 16 mm hollow mouth sag inside open neck
+           const radialFlute = f * (1 - f * 0.20) * pleat * 0.0042;
+           yCap = height + 0.005 + sag + radialFlute;
+-          creaseAO = lerp(0.70, 0.98, smoothstep(0.0, 0.90, f)) + (ridgePleat - 0.35) * 0.14;
++          // R19 pole-shading-only treatment: lift inner-cap center AO from dark 0.70 bullseye and
++          // attenuate azimuthal pleat shading to 0 at the rCap=0 pole so coincident pole vertices share one shade.
++          creaseAO =
++            lerp(0.92, 0.98, smoothstep(0.0, 0.90, f)) +
++            (ridgePleat - 0.35) * 0.14 * smoothstep(0.25, 0.95, f);
+         } else {
+           // Smooth rounded rollover over the clay rim down into upper neck (0° -> 108°)
+           const f = (t - 0.48) / 0.52;
+@@ -1546,6 +1550,26 @@ function buildTiedJarClothAndCordR7(
+   clothGeom.setIndex(indices);
+   clothGeom.computeVertexNormals();
+ 
++  // R19 pole-shading-only treatment: unify the coincident row=0 pole vertex normals into one shared
++  // smooth average normal so individual wedge normals around rCap=0 cannot form a radial shading star.
++  const normAttr = clothGeom.getAttribute('normal') as THREE.BufferAttribute;
++  let pnx = 0;
++  let pny = 0;
++  let pnz = 0;
++  for (let col = 0; col < cols; col++) {
++    pnx += normAttr.getX(col);
++    pny += normAttr.getY(col);
++    pnz += normAttr.getZ(col);
++  }
++  const pnLen = Math.hypot(pnx, pny, pnz) || 1;
++  pnx /= pnLen;
++  pny /= pnLen;
++  pnz /= pnLen;
++  for (let col = 0; col <= cols; col++) {
++    normAttr.setXYZ(col, pnx, pny, pnz);
++  }
++  normAttr.needsUpdate = true;
++
+   const parts: JarPart[] = [{ geometry: clothGeom }];
+ 
+   // Modest slim hemp twine binding (2 crisp tight turns) + compact fastening knot + short drooping ends
