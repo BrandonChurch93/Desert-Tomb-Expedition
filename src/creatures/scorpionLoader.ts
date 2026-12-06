@@ -429,6 +429,7 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     footKickBoosts?: ReadonlyArray<number>,
     footLifts?: ReadonlyArray<number>,
     footGroundOffsets?: ReadonlyArray<number>,
+    sampleGroundOffsetAtLocalXZ?: (lx: number, lz: number) => number,
   ) => {
     const posAttr = geo.getAttribute('position') as THREE.BufferAttribute;
     const colAttr = geo.getAttribute('color') as THREE.BufferAttribute;
@@ -447,9 +448,9 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
       const coreR = 0.30 + 0.06 * (1 - coreFade);
       const coreAlpha = 0.98 * coreFade;
 
-      for (const [qIdx, r, yPos, alpha] of [
-        [bodyQuadCount + i, haloR, gOff + 0.018, haloAlpha],
-        [bodyQuadCount + footCount + i, coreR, gOff + 0.022, coreAlpha],
+      for (const [qIdx, r, yBias, alpha] of [
+        [bodyQuadCount + i, haloR, 0.014, haloAlpha],
+        [bodyQuadCount + footCount + i, coreR, 0.018, coreAlpha],
       ] as const) {
         const vBase = qIdx * 4;
         const corners: ReadonlyArray<readonly [number, number]> = [
@@ -460,9 +461,14 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
         ];
         for (let c = 0; c < 4; c++) {
           const vi = vBase + c;
-          arr[vi * 3] = fx + corners[c][0];
-          arr[vi * 3 + 1] = yPos;
-          arr[vi * 3 + 2] = fz + corners[c][1];
+          const cx = fx + corners[c][0];
+          const cz = fz + corners[c][1];
+          const cornerGOff = sampleGroundOffsetAtLocalXZ
+            ? Math.max(0, sampleGroundOffsetAtLocalXZ(cx, cz))
+            : gOff;
+          arr[vi * 3] = cx;
+          arr[vi * 3 + 1] = cornerGOff + yBias;
+          arr[vi * 3 + 2] = cz;
           colArr[vi * 4 + 3] = alpha;
         }
       }

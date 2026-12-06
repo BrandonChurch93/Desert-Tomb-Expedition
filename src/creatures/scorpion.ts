@@ -1260,6 +1260,7 @@ export class ScorpionRig {
           footKickBoosts?: ReadonlyArray<number>,
           footLifts?: ReadonlyArray<number>,
           footGroundOffsets?: ReadonlyArray<number>,
+          sampleGroundOffsetAtLocalXZ?: (lx: number, lz: number) => number,
         ) => void)
       | undefined;
     if (updater) {
@@ -1300,7 +1301,19 @@ export class ScorpionRig {
         }
         kickBoosts.push(dustBoost);
       }
-      updater(feetLocal, this.elapsedSeconds, kickBoosts, footLifts, footGroundOffsets);
+      const sampleLocalGroundOffset = (lx: number, lz: number): number => {
+        const wx = this.posX + lx * cosY + lz * sinY;
+        const wz = this.posZ - lx * sinY + lz * cosY;
+        return Math.max(0, this.sampleGroundY(wx, wz) - GALLERY_FLOOR_Y);
+      };
+      updater(
+        feetLocal,
+        this.elapsedSeconds,
+        kickBoosts,
+        footLifts,
+        footGroundOffsets,
+        sampleLocalGroundOffset,
+      );
     }
   }
 
