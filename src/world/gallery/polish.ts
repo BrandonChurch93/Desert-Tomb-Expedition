@@ -404,9 +404,9 @@ const GRAIN_FRAG = /* glsl */ `
   varying float vSoft;
   void main() {
     float d = length( gl_PointCoord - 0.5 );
-    float r = mix( 1.0 - smoothstep( 0.3, 0.5, d ), exp( - d * d * 14.0 ) * 0.05, vSoft );
+    float r = mix( 1.0 - smoothstep( 0.3, 0.5, d ), exp( - d * d * 14.0 ) * 0.016, vSoft );
     float a = r * vFade * uShare;
-    if ( a < 0.0015 ) discard;
+    if ( a < 0.0001 ) discard;
     gl_FragColor = vec4( mix( vec3( 1.0, 0.76, 0.46 ), vec3( 1.0, 0.7, 0.4 ), vSoft ) * a, a );
   }
 `;
@@ -620,7 +620,7 @@ export function createGalleryCeilingOpening(
       sp[g * 3 + 2] = cone[2] + r0 * Math.sin(th);
       sg[g * 4] = hash01(seed, g, 135);
       sg[g * 4 + 1] = 0.5 + 0.22 * hash01(seed, g, 136); // 1.4 s to 2 s from the vault to the heap
-      sg[g * 4 + 2] = 0.004 + 0.005 * hash01(seed, g, 137) ** 2; // fine: at the hall's length a grain is a third of a pixel
+      sg[g * 4 + 2] = 0.0014 + 0.0015 * hash01(seed, g, 137) ** 2; // sand's own size, 1.4 mm to 2.9 mm
       sg[g * 4 + 3] = 0;
       sd[g * 4] = rLand * Math.cos(th2);
       sd[g * 4 + 1] = rLand * Math.sin(th2);
@@ -655,6 +655,9 @@ export function createGalleryCeilingOpening(
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
+    // the shader gives colour times alpha; without this flag the blend multiplied by alpha a second time, so a
+    // grain's light went as its area squared and only the coarsest showed
+    premultipliedAlpha: true,
   });
   const stream = new THREE.Points(streamGeo, streamMat);
   stream.name = 'gallery_sand_stream';
