@@ -48,7 +48,7 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     expect(kingTuneForSlot('right_3').enamelGain).toBeLessThan(KING_TUNE_DEFAULT.enamelGain);
     expect(kingTuneForSlot('right_3').enamelSaturation).toBeGreaterThan(KING_TUNE_DEFAULT.enamelSaturation);
     expect(kingTuneForSlot('right_3').enamelRoughnessCap).toBeLessThan(KING_TUNE_DEFAULT.enamelRoughnessCap);
-    expect(kingTuneForSlot('left_1').contrast).toBe(1.25);
+    expect(kingTuneForSlot('left_1')).toBe(KING_TUNE_DEFAULT);
     expect(kingTuneForSlot(undefined)).toBe(KING_TUNE_DEFAULT);
     expect(KING_TUNE_DEFAULT.contrast).toBe(1);
     // round 6: the two midground kings that blew out pale are balanced down; King 2's lapis gets the full lift
