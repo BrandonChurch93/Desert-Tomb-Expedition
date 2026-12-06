@@ -1,0 +1,41 @@
+R5b Crouch + Articulated Wrist Report
+=====================================
+Base: origin/main @ b80da819 + R4b forearm-reach sleeve (3cc94dcc, preserved)
+Preserved R4b control: agent/hands-r4-cuff-forearm-reach @ 3cc94dcc7f077db7e5795837ced340a009a2e52d
+Preserved R4c rejected trial: agent/hands-r4c-arm-shoulder-pitch @ cb7abb5ce20dc8d1a00d128d4cdbe0b1b7a7a5c6
+Stage 1 branch (crouch only): agent/hands-r5b-crouch-only @ 1c1bfb1f99074b835e9c9d7d2694c97ee0997b65
+Stage 2 branch (crouch + articulated wrist): agent/hands-r5b-crouch-wrist @ d5b83cbdf5b5942f0d0955a835028e13431b1989
+
+Verified References (SHA-256):
+  S10.png:    05bcbb30c773e383530938b451daf0611aa96e46b0db5ab9b1cf84cb6f142764 (match)
+  T-A.png:    5a2ac249fc2d60682c2ab25777758d61dae9f1a808847c21b5e91b14adcb8755 (match)
+  04-LOOK.md: 5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d (match)
+
+Tests: npx tsc --noEmit && npx vitest run src/perform/ src/hands/ -> 27/27 PASS (both branches)
+
+Side-by-Side Contact, Direction, and Pose Measurements:
+  View | Stage | sh->LHand | capInFrust(L/R) | shaftUpDot(tilt) | mount->Torch | wristL(pitch/yaw) | wristR(pitch/yaw) | sleeveMinY(L) | crateVerts(L)
+  01_fp_approach            | crouch-only  | 0.8   m | 0/0 | 0.9527 (17.7d) | 0.02 m | 0d/0d | 0d/0d | -0.796 m | 231
+  01_fp_approach            | crouch-wrist | 0.8   m | 0/0 | 0.9527 (17.7d) | 0.02 m | -28.4d/15.3d | 0d/0d | -0.793 m | 249
+  02_fp_hand_on_shaft       | crouch-only  | 0.854 m | 0/0 | 0.9449 (19.1d) | 0.02 m | 0d/0d | 0d/0d | -1.078 m | 264
+  02_fp_hand_on_shaft       | crouch-wrist | 0.854 m | 0/0 | 0.9449 (19.1d) | 0.02 m | -36.3d/10.8d | 0d/0d | -1.076 m | 258
+  03_fp_weight_dip          | crouch-only  | 0.847 m | 0/0 | 0.9321 (21.2d) | 0.02 m | 0d/0d | 0d/0d | -0.887 m | 251
+  03_fp_weight_dip          | crouch-wrist | 0.847 m | 0/0 | 0.9321 (21.2d) | 0.02 m | -33.7d/-4.2d | 0d/0d | -0.887 m | 223
+  04_fp_recovery            | crouch-only  | 0.434 m | 0/0 | 0.9234 (22.6d) | 0.02 m | 0d/0d | 0d/0d | -0.102 m | 0
+  04_fp_recovery            | crouch-wrist | 0.434 m | 0/0 | 0.9234 (22.6d) | 0.02 m | 0d/0d | -5.4d/2.9d | -0.102 m | 0
+  05_ext_performer_grasp    | crouch-only  | 0.854 m | 34/34 | 0.9449 (19.1d) | 0.02 m | 0d/0d | 0d/0d | -1.078 m | 264
+  05_ext_performer_grasp    | crouch-wrist | 0.854 m | 34/34 | 0.9449 (19.1d) | 0.02 m | -36.3d/10.8d | 0d/0d | -1.076 m | 258
+  06_fp_right_prybar_reach  | crouch-only  | 0.375 m | 0/0 | 0.9207 (23d) | 0.02 m | 0d/0d | 0d/0d | -0.412 m | 151
+  06_fp_right_prybar_reach  | crouch-wrist | 0.375 m | 0/0 | 0.9207 (23d) | 0.02 m | 0d/0d | -35.4d/19d | -0.412 m | 151
+  07_fp_ordinary_carry      | crouch-only  | -     m | 0/0 | 0.9321 (21.2d) | 0.08 m | 0d/0d | 0d/0d | -2.041 m | 0
+  07_fp_ordinary_carry      | crouch-wrist | -     m | 0/0 | 0.9321 (21.2d) | 0.08 m | 0d/0d | 0d/0d | -2.041 m | 0
+  08_fp_burial_dip_control  | crouch-only  | -     m | 0/0 | 0.515 (59d) | 0.08 m | 0d/0d | 0d/0d | -2.257 m | 0
+  08_fp_burial_dip_control  | crouch-wrist | -     m | 0/0 | 0.515 (59d) | 0.08 m | 0d/0d | 0d/0d | -2.257 m | 0
+
+Visual & Rejection-Gate Findings:
+1. First-person rounded cap (capVertsInFrustum): SOLVED in both Stage 1 and Stage 2 (0 across all 7 FP views: 01, 02, 03, 04, 06, 07, 08 vs 34 in R4b standing).
+2. Human reach geometry: Grounded crouch (-0.62 m drop, +0.36 m forward torso lean strictly during low reaches in performer.ts) reduces shoulderToLeftHandM from 1.43 m (R4b standing) to 0.854 m at tick 305 while keeping route, feet, camera lens (58 deg), pickup event, and tool mount unchanged.
+3. Upright shaft & mount integrity: Articulated wrist pivot (explorer_wrist_sleeve_pivot_{left,right} at z = 0.148 m, applied only inside applyPerformerFrame and reset to 0 in mountToolsInHands) keeps torchShaftUpDot = 0.9449 (19.1 deg, identical to crouch-only) and mountToTorchM = 0.020 m — ZERO shaft bending.
+4. Sleeve clearance over crate rim: In crouch-only, fixed rotation.x = +0.14 sends the forearm sleeve horizontally/downward through the front wooden crate wall. In crouch-wrist (-36.3 deg pitch / +10.8 deg yaw on L at tick 305; -35.4 deg / +19.0 deg on R at tick 396), the forearm angles cleanly up and over the crate rim toward the crouched shoulder in 01, 03, 04, 05 (external), and 06.
+5. Ordinary carry (07) and burial dip (08): 100% unchanged (wristPivotPitchDeg = 0, wristPivotYawDeg = 0, capVertsInFrustum = 0).
+6. CRITICAL REJECTION-GATE FINDING AT TICK 305 (02_fp_hand_on_shaft.png & 05_ext_performer_grasp.png): BOTH crouch-only and crouch-wrist still fail the hand-visible / no-straw-intersection gate at tick 305. Reason measured from code: open crate straw surface sits near INITIAL_TOOL_POSITIONS.torch.y = -0.935 m (src/hands/tools.ts:195), whereas the pre-existing performer grab target (src/perform/performer.ts:668) places leftHandWorld.y = -0.985 m (~5 cm below the straw surface, with palm/cuff extending to -1.04 m). Because R5b forbids changing the pickup event / grab mount, the grasping hand is submerged under the opaque straw at tick 305 in 02_fp_hand_on_shaft.png (while the articulated sleeve rises out of the straw ~20 cm left of the upright shaft). Fixing that last defect requires raising the pickup targetWorld.y above the straw surface (e.g. -0.86 m) in a follow-up if authorized.

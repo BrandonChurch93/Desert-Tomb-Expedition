@@ -1,0 +1,557 @@
+{
+  "label": "crouch-wrist",
+  "views": {
+    "01_fp_approach": {
+      "mode": "real_performer_fp",
+      "tick": 278,
+      "cue": "human_motion_take_torch",
+      "headPitchDeg": -43.9,
+      "position": [
+        22.987,
+        -1.2,
+        54.946
+      ],
+      "eyePosition": [
+        22.785,
+        0.057,
+        54.839
+      ],
+      "leftHandWorld": [
+        22.149,
+        -0.702,
+        54.489
+      ],
+      "heldTools": [
+        "torch"
+      ],
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.02,
+      "torchWorldPos": [
+        22.127,
+        -0.76,
+        54.444
+      ],
+      "torchShaftUpDot": 0.9527,
+      "torchTiltFromVerticalDeg": 17.7,
+      "shoulderWorld": [
+        22.607,
+        -0.163,
+        54.863
+      ],
+      "shoulderToLeftHandM": 0.8,
+      "camPitchDeg": -43.9,
+      "camFovDeg": 58,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 13025,
+          "sleeveVertsInFrustum": 2431,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.262,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 249,
+          "sleeveMinWorldY": -0.793,
+          "toolMountWorld": [
+            22.127,
+            -0.74,
+            54.442
+          ],
+          "wristPivotPitchDeg": -28.4,
+          "wristPivotYawDeg": 15.3
+        },
+        "right": {
+          "handVertsInFrustum": 5317,
+          "sleeveVertsInFrustum": 0,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": null,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 231,
+          "sleeveMinWorldY": -0.691,
+          "toolMountWorld": [
+            22.991,
+            -0.457,
+            54.49
+          ],
+          "wristPivotPitchDeg": 0,
+          "wristPivotYawDeg": 0
+        }
+      }
+    },
+    "02_fp_hand_on_shaft": {
+      "mode": "real_performer_fp",
+      "tick": 305,
+      "cue": "human_motion_take_torch",
+      "headPitchDeg": -50.1,
+      "position": [
+        22.987,
+        -1.2,
+        54.946
+      ],
+      "eyePosition": [
+        22.678,
+        -0.149,
+        54.782
+      ],
+      "leftHandWorld": [
+        22.075,
+        -0.985,
+        54.461
+      ],
+      "heldTools": [
+        "torch"
+      ],
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.02,
+      "torchWorldPos": [
+        22.043,
+        -1.044,
+        54.424
+      ],
+      "torchShaftUpDot": 0.9449,
+      "torchTiltFromVerticalDeg": 19.1,
+      "shoulderWorld": [
+        22.515,
+        -0.369,
+        54.857
+      ],
+      "shoulderToLeftHandM": 0.854,
+      "camPitchDeg": -50.1,
+      "camFovDeg": 58,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 13025,
+          "sleeveVertsInFrustum": 2483,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.13,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 258,
+          "sleeveMinWorldY": -1.076,
+          "toolMountWorld": [
+            22.042,
+            -1.024,
+            54.422
+          ],
+          "wristPivotPitchDeg": -36.3,
+          "wristPivotYawDeg": 10.8
+        },
+        "right": {
+          "handVertsInFrustum": 7545,
+          "sleeveVertsInFrustum": 0,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": null,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 268,
+          "sleeveMinWorldY": -0.83,
+          "toolMountWorld": [
+            22.773,
+            -0.608,
+            54.389
+          ],
+          "wristPivotPitchDeg": 0,
+          "wristPivotYawDeg": 0
+        }
+      }
+    },
+    "05_ext_performer_grasp": {
+      "mode": "unchanged_external_observer",
+      "tick": 305,
+      "cue": "human_motion_take_torch",
+      "headPitchDeg": -50.1,
+      "position": [
+        22.987,
+        -1.2,
+        54.946
+      ],
+      "eyePosition": [
+        22.678,
+        -0.149,
+        54.782
+      ],
+      "leftHandWorld": [
+        22.075,
+        -0.985,
+        54.461
+      ],
+      "heldTools": [
+        "torch"
+      ],
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.02,
+      "torchWorldPos": [
+        22.043,
+        -1.044,
+        54.424
+      ],
+      "torchShaftUpDot": 0.9449,
+      "torchTiltFromVerticalDeg": 19.1,
+      "shoulderWorld": [
+        22.515,
+        -0.369,
+        54.857
+      ],
+      "shoulderToLeftHandM": 0.854,
+      "camPitchDeg": -31,
+      "camFovDeg": 54,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 13025,
+          "sleeveVertsInFrustum": 2541,
+          "capVertsInFrustum": 34,
+          "sleeveMaxY_ndc": -0.206,
+          "capMaxY_ndc": -0.492,
+          "sleeveVertsInsideCrate": 258,
+          "sleeveMinWorldY": -1.076,
+          "toolMountWorld": [
+            22.042,
+            -1.024,
+            54.422
+          ],
+          "wristPivotPitchDeg": -36.3,
+          "wristPivotYawDeg": 10.8
+        },
+        "right": {
+          "handVertsInFrustum": 12689,
+          "sleeveVertsInFrustum": 2541,
+          "capVertsInFrustum": 34,
+          "sleeveMaxY_ndc": 0.275,
+          "capMaxY_ndc": -0.006,
+          "sleeveVertsInsideCrate": 268,
+          "sleeveMinWorldY": -0.83,
+          "toolMountWorld": [
+            22.773,
+            -0.608,
+            54.389
+          ],
+          "wristPivotPitchDeg": 0,
+          "wristPivotYawDeg": 0
+        }
+      }
+    },
+    "03_fp_weight_dip": {
+      "mode": "real_performer_fp",
+      "tick": 332,
+      "cue": "human_motion_take_torch",
+      "headPitchDeg": -51,
+      "position": [
+        22.987,
+        -1.2,
+        54.946
+      ],
+      "eyePosition": [
+        22.757,
+        0.006,
+        54.824
+      ],
+      "leftHandWorld": [
+        22.13,
+        -0.798,
+        54.583
+      ],
+      "heldTools": [
+        "torch"
+      ],
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.02,
+      "torchWorldPos": [
+        22.091,
+        -0.858,
+        54.558
+      ],
+      "torchShaftUpDot": 0.9321,
+      "torchTiltFromVerticalDeg": 21.2,
+      "shoulderWorld": [
+        22.625,
+        -0.214,
+        54.946
+      ],
+      "shoulderToLeftHandM": 0.847,
+      "camPitchDeg": -51,
+      "camFovDeg": 58,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 13025,
+          "sleeveVertsInFrustum": 2467,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.109,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 223,
+          "sleeveMinWorldY": -0.887,
+          "toolMountWorld": [
+            22.088,
+            -0.838,
+            54.556
+          ],
+          "wristPivotPitchDeg": -33.7,
+          "wristPivotYawDeg": -4.2
+        },
+        "right": {
+          "handVertsInFrustum": 10959,
+          "sleeveVertsInFrustum": 0,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": null,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 321,
+          "sleeveMinWorldY": -0.699,
+          "toolMountWorld": [
+            22.728,
+            -0.499,
+            54.42
+          ],
+          "wristPivotPitchDeg": 0,
+          "wristPivotYawDeg": 0
+        }
+      }
+    },
+    "04_fp_recovery": {
+      "mode": "real_performer_fp",
+      "tick": 358,
+      "cue": "human_motion_take_torch",
+      "headPitchDeg": -52.6,
+      "position": [
+        22.987,
+        -1.2,
+        54.946
+      ],
+      "eyePosition": [
+        22.983,
+        0.446,
+        54.944
+      ],
+      "leftHandWorld": [
+        22.535,
+        -0.015,
+        54.961
+      ],
+      "heldTools": [
+        "torch",
+        "prybar"
+      ],
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.02,
+      "torchWorldPos": [
+        22.494,
+        -0.076,
+        54.943
+      ],
+      "torchShaftUpDot": 0.9234,
+      "torchTiltFromVerticalDeg": 22.6,
+      "shoulderWorld": [
+        22.874,
+        0.226,
+        55.087
+      ],
+      "shoulderToLeftHandM": 0.434,
+      "camPitchDeg": -52.6,
+      "camFovDeg": 58,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 13025,
+          "sleeveVertsInFrustum": 2342,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.198,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 0,
+          "sleeveMinWorldY": -0.102,
+          "toolMountWorld": [
+            22.49,
+            -0.057,
+            54.942
+          ],
+          "wristPivotPitchDeg": 0,
+          "wristPivotYawDeg": 0
+        },
+        "right": {
+          "handVertsInFrustum": 12018,
+          "sleeveVertsInFrustum": 1004,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.873,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 70,
+          "sleeveMinWorldY": -0.379,
+          "toolMountWorld": [
+            22.889,
+            -0.184,
+            54.546
+          ],
+          "wristPivotPitchDeg": -5.4,
+          "wristPivotYawDeg": 2.9
+        }
+      }
+    },
+    "06_fp_right_prybar_reach": {
+      "mode": "real_performer_fp",
+      "tick": 396,
+      "cue": "human_motion_take_prybar",
+      "headPitchDeg": -58.3,
+      "position": [
+        22.987,
+        -1.2,
+        54.946
+      ],
+      "eyePosition": [
+        22.81,
+        0.011,
+        54.762
+      ],
+      "leftHandWorld": [
+        22.367,
+        -0.326,
+        54.806
+      ],
+      "heldTools": [
+        "torch",
+        "prybar"
+      ],
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.02,
+      "torchWorldPos": [
+        22.325,
+        -0.388,
+        54.79
+      ],
+      "torchShaftUpDot": 0.9207,
+      "torchTiltFromVerticalDeg": 23,
+      "shoulderWorld": [
+        22.708,
+        -0.209,
+        54.91
+      ],
+      "shoulderToLeftHandM": 0.375,
+      "camPitchDeg": -58.3,
+      "camFovDeg": 58,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 12573,
+          "sleeveVertsInFrustum": 1946,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.09,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 151,
+          "sleeveMinWorldY": -0.412,
+          "toolMountWorld": [
+            22.322,
+            -0.368,
+            54.789
+          ],
+          "wristPivotPitchDeg": 0,
+          "wristPivotYawDeg": 0
+        },
+        "right": {
+          "handVertsInFrustum": 12689,
+          "sleeveVertsInFrustum": 2456,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.102,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 364,
+          "sleeveMinWorldY": -1.031,
+          "toolMountWorld": [
+            22.465,
+            -0.837,
+            54.274
+          ],
+          "wristPivotPitchDeg": -35.4,
+          "wristPivotYawDeg": 19
+        }
+      }
+    },
+    "07_fp_ordinary_carry": {
+      "mode": "normal_first_person",
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.08,
+      "torchWorldPos": [
+        -0.253,
+        -2.079,
+        -105.069
+      ],
+      "torchShaftUpDot": 0.9321,
+      "torchTiltFromVerticalDeg": 21.2,
+      "shoulderWorld": null,
+      "shoulderToLeftHandM": null,
+      "camPitchDeg": -1.6,
+      "camFovDeg": 54,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 13025,
+          "sleeveVertsInFrustum": 2094,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.439,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 0,
+          "sleeveMinWorldY": -2.041,
+          "toolMountWorld": [
+            -0.248,
+            -2,
+            -105.084
+          ],
+          "wristPivotPitchDeg": 0,
+          "wristPivotYawDeg": 0
+        },
+        "right": {
+          "handVertsInFrustum": 12594,
+          "sleeveVertsInFrustum": 1938,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.466,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 0,
+          "sleeveMinWorldY": -2.236,
+          "toolMountWorld": [
+            0.225,
+            -1.979,
+            -105.075
+          ],
+          "wristPivotPitchDeg": 0,
+          "wristPivotYawDeg": 0
+        }
+      }
+    },
+    "08_fp_burial_dip_control": {
+      "mode": "normal_first_person",
+      "torchParentName": "explorer_tool_mount_left",
+      "mountToTorchM": 0.08,
+      "torchWorldPos": [
+        -0.671,
+        -2.415,
+        -105.765
+      ],
+      "torchShaftUpDot": 0.515,
+      "torchTiltFromVerticalDeg": 59,
+      "shoulderWorld": null,
+      "shoulderToLeftHandM": null,
+      "camPitchDeg": -44.6,
+      "camFovDeg": 54,
+      "sides": {
+        "left": {
+          "handVertsInFrustum": 12992,
+          "sleeveVertsInFrustum": 1909,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.519,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 0,
+          "sleeveMinWorldY": -2.257,
+          "toolMountWorld": [
+            -0.693,
+            -2.362,
+            -105.82
+          ],
+          "wristPivotPitchDeg": 0,
+          "wristPivotYawDeg": 0
+        },
+        "right": {
+          "handVertsInFrustum": 12644,
+          "sleeveVertsInFrustum": 1923,
+          "capVertsInFrustum": 0,
+          "sleeveMaxY_ndc": -0.453,
+          "capMaxY_ndc": null,
+          "sleeveVertsInsideCrate": 0,
+          "sleeveMinWorldY": -2.252,
+          "toolMountWorld": [
+            -0.264,
+            -2.344,
+            -106.015
+          ],
+          "wristPivotPitchDeg": 0,
+          "wristPivotYawDeg": 0
+        }
+      }
+    }
+  }
+}

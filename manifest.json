@@ -1,0 +1,185 @@
+{
+  "round": "R5b",
+  "crouchOnlyBranch": "agent/hands-r5b-crouch-only",
+  "crouchOnlyCommit": "1c1bfb1f99074b835e9c9d7d2694c97ee0997b65",
+  "crouchWristBranch": "agent/hands-r5b-crouch-wrist",
+  "crouchWristCommit": "d5b83cbdf5b5942f0d0955a835028e13431b1989",
+  "preservedR4bCommit": "3cc94dcc7f077db7e5795837ced340a009a2e52d",
+  "preservedR4cCommit": "cb7abb5ce20dc8d1a00d128d4cdbe0b1b7a7a5c6",
+  "files": [
+    {
+      "path": "crouch-only/01_fp_approach.png",
+      "bytes": 401375,
+      "sha256": "7817c593874821fd608bc9fc444947fc925ba0951c583c17ff5ea7400c8f08e9",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-only/02_fp_hand_on_shaft.png",
+      "bytes": 414374,
+      "sha256": "a6b9607b50890f540fc45c9516b72f8d80d328b1175ddd19c9e1eeababffd3c4",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-only/03_fp_weight_dip.png",
+      "bytes": 325073,
+      "sha256": "c512e03e5a5b5145df58a7a6694d1bdbf9d8bc92fed10a58e8b9e7decbfc8332",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-only/04_fp_recovery.png",
+      "bytes": 319665,
+      "sha256": "ef676f28897ffaefcc66459c0192d250286ca74caa8a9189cfd6a717cff03301",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-only/05_ext_performer_grasp.png",
+      "bytes": 290381,
+      "sha256": "3b6bf512d09c9dfdb36db47278d8b3d053cca68ef36c86579b95144ae76eae9c",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-only/06_fp_right_prybar_reach.png",
+      "bytes": 400825,
+      "sha256": "8ed26d73267ca58d87ddacea6262984effadd26e9db188be967e4ba7d71bfc66",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-only/07_fp_ordinary_carry.png",
+      "bytes": 779459,
+      "sha256": "b46b0c175844acacb44221f1c84c352421bc6451a1fd75eb1e682d4184ed8262",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-only/08_fp_burial_dip_control.png",
+      "bytes": 982563,
+      "sha256": "5c68b116d9ad3007fffd8952b5905b0a0a62c1925894a5b569101bd6996a7b9d",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-only/crouch-only_pickup_dip_recovery.mp4",
+      "bytes": 471936,
+      "sha256": "c312e216afcc9fe98753b1665015e61500cd4fb960f9c09ad11bdb47560f703c",
+      "dimensions": null
+    },
+    {
+      "path": "crouch-only/summary.json",
+      "bytes": 13446,
+      "sha256": "07bdb14391127b6e59abd0537c44b676aef2dad3a7f5e63a47fd5066490e7c69",
+      "dimensions": null
+    },
+    {
+      "path": "crouch-wrist/01_fp_approach.png",
+      "bytes": 409316,
+      "sha256": "5f11d04c44620503d2f731eebaf99313228f95769f36eb69628763ac461b08c1",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-wrist/02_fp_hand_on_shaft.png",
+      "bytes": 426635,
+      "sha256": "b509d26c0656ba3729be2d656233afa91d1e3f286c220c71fc10c137b5d51f65",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-wrist/03_fp_weight_dip.png",
+      "bytes": 340984,
+      "sha256": "d6948abad228e698d46b29fc4230a0b46009a46a761f4aceb9ba0fd84e2beff5",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-wrist/04_fp_recovery.png",
+      "bytes": 319691,
+      "sha256": "aa215c7328077267f68a710f0ad512bd4d53968745b4d7616ea49cc9cd36bc58",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-wrist/05_ext_performer_grasp.png",
+      "bytes": 287195,
+      "sha256": "d6bab3040bd29f4db2bc63c4a9cea83a0b6834c27b00de1f7a5e390845ca5f0d",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-wrist/06_fp_right_prybar_reach.png",
+      "bytes": 417098,
+      "sha256": "364e9cfe3966cae7f32e9f308344ae0665107122b2a4c62f5f399b2135af690e",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-wrist/07_fp_ordinary_carry.png",
+      "bytes": 779459,
+      "sha256": "b46b0c175844acacb44221f1c84c352421bc6451a1fd75eb1e682d4184ed8262",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-wrist/08_fp_burial_dip_control.png",
+      "bytes": 982601,
+      "sha256": "abc9463cdb37dfa572c65b67277eea94cd7f8aa1450c3ae38c2429280865c1f1",
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    {
+      "path": "crouch-wrist/crouch-wrist_pickup_dip_recovery.mp4",
+      "bytes": 483143,
+      "sha256": "c4590a0d463baba84e3733effb6367db5508ca7001332261b1c83b190d074c53",
+      "dimensions": null
+    },
+    {
+      "path": "crouch-wrist/summary.json",
+      "bytes": 13485,
+      "sha256": "6c94b7aa81c6d307ed8d702c7721c44681b5490e2210d3ca860b4216454fd15d",
+      "dimensions": null
+    },
+    {
+      "path": "r5b-crouch-wrist-report.txt",
+      "bytes": 5306,
+      "sha256": "d73b6fab83fc123280275821792d67cfb78684782d650a6951d0f8b6f8a31720",
+      "dimensions": null
+    }
+  ]
+}
