@@ -45,6 +45,8 @@ PRM = {
     'palm_e': (-0.100, 0.030), 'palm_n': (-0.052, 0.048), 'palm_in': 0.008, 'palm_taper_n': 0.35,
     # third take (H3), off unless back_slab=1: the block of the hand's back laid anew as one broad slab, flat on top, from the wrist to the knuckle row
     'back_slab': 0, 'back_n': (-0.030, 0.089), 'back_far': 0.0, 'back_round': (0.30, 0.40), 'back_narrow_at_wrist': 0.10,
+    # round 33 (far hand only, off at 0): the slab of the hand's back made thicker toward the knuckles and thinner toward the wrist by this share, so the back rises from the wrist to the knuckle row
+    'back_rise': 0.0,
 }
 
 
@@ -154,7 +156,7 @@ def main():
             # the hand's back: one broad slab, flat on top and level with the knuckles, from where the old block began at the wrist to the knuckle row, as wide as the four fingers
             l = blocks[1]; old = P[ix[l]]; F = I[tl == l] - ix[l][0]; best = None; be = (float(q_back[:, 0].min()), e_edge + prm['back_far']); bn = prm['back_n']; hw = 0.5 * (bi[0] - bi[3]) + 0.5 * p * prm['wide']
             for axes in ([e, b, n], [e, -b, n], [e, b, -n], [-e, b, n]):
-                tap = (-prm['back_narrow_at_wrist'] * (1 if axes[0] @ e > 0 else -1), 0.0)
+                sg = 1 if axes[0] @ e > 0 else -1; tap = (-prm['back_narrow_at_wrist'] * sg, -prm['back_rise'] * sg)
                 X = block(back([0.5 * (be[0] + be[1]), 0.5 * (bn[0] + bn[1]), bc]), axes, [0.5 * (be[1] - be[0]), hw / (1 + prm['back_narrow_at_wrist']), 0.5 * (bn[1] - bn[0])], prm['back_round'][0], prm['back_round'][1], taper=tap)
                 if volume(X - X.mean(0), F) * volume(old - old.mean(0), F) > 0:
                     dd = float(np.abs(X - old).mean())
