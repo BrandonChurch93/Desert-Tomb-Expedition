@@ -104,6 +104,7 @@ export function createPlumeMaterial(o: PlumeOptions): THREE.ShaderMaterial {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
   });
 }
 
@@ -213,5 +214,6 @@ export function createShaftMaterial(o: ShaftOptions): THREE.ShaderMaterial {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
   });
 }

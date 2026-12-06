@@ -192,6 +192,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     transparent: true,
     opacity: 0.22,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     depthWrite: false,
   });
 
@@ -237,7 +238,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     opacity: 0.78,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
   });
 
   const sealHitGlow = new THREE.MeshBasicMaterial({
@@ -247,7 +248,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     opacity: 0.62,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
     fog: false,
   });
 

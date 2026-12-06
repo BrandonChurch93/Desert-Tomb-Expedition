@@ -563,9 +563,9 @@ export function buildPillarsGeometry(
     });
   }
 
-  const stoneworkGeom = mergeGeometryParts(stoneParts);
-  disposables.push(stoneworkGeom);
-  meshes.push(tagMesh(new THREE.Mesh(stoneworkGeom, materials.carvedSandstone), 'pillars_carved_stonework', 'architecture'));
+  // Note: stoneParts is finalized after Section 9 so static floor debris chips
+  // (which share materials.carvedSandstone) batch into the same single static draw call
+  // while preserving the exact PRNG stream sequence.
 
   // -------------------------------------------------------------------------
   // 5. Eight monumental gilded & painted columns
@@ -838,21 +838,30 @@ export function buildPillarsGeometry(
   disposables.push(sandGeom);
   meshes.push(tagMesh(new THREE.Mesh(sandGeom, materials.sandDrift), 'pillars_sand_drifts', 'prop'));
 
-  // Instanced small pebbles & dusty sandstone chips scattered across flagstones
-  const debrisGeom = new THREE.DodecahedronGeometry(0.036, 0);
-  disposables.push(debrisGeom);
-  const debrisMesh = new THREE.InstancedMesh(debrisGeom, materials.carvedSandstone, cfg.debrisCount);
+  // Static small pebbles & dusty sandstone chips scattered across flagstones,
+  // batched into pillars_carved_stonework (same materials.carvedSandstone, zero moving parts)
   for (let i = 0; i < cfg.debrisCount; i++) {
     const rx = (stream.next() - 0.5) * 4.4;
     const rz = -28.8 - stream.next() * 23.4;
     const s = 0.45 + stream.next() * 0.85;
-    debrisMesh.setMatrixAt(
-      i,
-      makeTransform(rx, PILLARS_BOUNDS.floorLevel + 0.014 * s, rz, stream.next() * 3, stream.next() * 3, stream.next() * 3, s * 1.15, s * 0.48, s),
-    );
+    stoneParts.push({
+      geometry: new THREE.DodecahedronGeometry(0.036, 0),
+      matrix: makeTransform(
+        rx,
+        PILLARS_BOUNDS.floorLevel + 0.014 * s,
+        rz,
+        stream.next() * 3,
+        stream.next() * 3,
+        stream.next() * 3,
+        s * 1.15,
+        s * 0.48,
+        s,
+      ),
+    });
   }
-  debrisMesh.instanceMatrix.needsUpdate = true;
-  meshes.push(tagMesh(debrisMesh, 'pillars_floor_debris', 'prop'));
+  const stoneworkGeom = mergeGeometryParts(stoneParts);
+  disposables.push(stoneworkGeom);
+  meshes.push(tagMesh(new THREE.Mesh(stoneworkGeom, materials.carvedSandstone), 'pillars_carved_stonework', 'architecture'));
 
   // Gossamer cobwebs around column bases and oil trough ends
   const webParts: GeometryPart[] = [];
