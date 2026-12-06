@@ -1,43 +1,42 @@
 Decision needed: None
 The build keeps running.
 
-Status 147 (Dec 5, 2026, 9:15 PM MT): Graphics quality work continues in Phase 3, with rooms and props underway in Phase 4. Phases 0–2 are complete. Picture 462 shows what changed in the shared gallery; the other unit revisions are still trials.
+Status 150 (Dec 5, 2026, 10:20 PM MT): The three escape sand piles now grow beneath their ceiling streams instead of drifting up to 14 metres down the hall. The nearly black ceiling is a separate problem: a small render test traced it to how the sand appears in the room’s reflections. Phases 0–2 are complete; graphics work continues in Phases 3 and 4.
 
 What landed:
-- Matched gallery frames show carved recesses where the blue borders were. The new overhead stone still looks redder and more repetitive than the reference.
-- MEASURED: The corrected scorpion camera matches seven landmarks within 0.001 pixel. Its pincers still span less of the picture than in the reference.
-- At walker height, the burial trial shows floor before the fire channels and a curved blue vault. The high test camera hits the lintel.
-- King 7’s crossed arms and patterned robe read clearly in gold. His newer head is shown in clay only, not in the film stills.
+- MEASURED: At 55% through the collapse, the three sand peaks stand 70.5, 52.2 and 33.3 cm above the moving sand.
+- The new entrance trial frames both seated figures between canyon walls. The reference has sharper ledges, a sloping bank and a longer shadow.
+- The beam trial closes bright seams above the first pillars. The separate pillar trial makes the blue and red bands too vivid.
+- The bronze disc now carries its correct part label. The scorpion camera passed a check of the actual shot; neither change altered the artwork.
 
 Attached:
-- Gallery: 462 Beams Before and After; 460 Installed Carved Beams; 461 Before Carved Beams; separate Look Pick.
-- Scorpion: 485–486 Corrected Camera Clay and Side; 458–459 Earlier Clay Comparison and Side. Look targets: what this was made from.
-- Camp: 463–466 Fitted Film, Fitted Clay, Test View and Crate at Walker Height; separate Dig Camp Reference.
-- Bridge: 467–469 Reference Comparison, Fitted Film and Blade Detail; 470–473 Door Shut, Low, High and Open. These are spaced samples.
-- King 7: 474–477 Front, Reference Comparison, Gallery View and Close; 478 Film-Version Clay Head; 479 Later Clay Head Only.
-- Burial: 480–481 Film and Clay beside the Reference; 482 Walker Before and After; 483 Lid Closed and Open; 484 Obstructed Test Camera.
-- Preview 03 — Unified Nine-Area World Walk. This is the last finished whole-walk preview, unchanged; it predates these stills.
+- Escape: 554 shows the blackout before the sand repair; 530 is the earlier colour trial. MEASURED: 99.6% of the upper quarter is nearly black, versus 0.4% in the separate Escape Inside Reference.
+- Entrance: 524 and 545 show the near view before and after; 548 and 546 show the approach. Picture 547 shows the new shapes without paint. The two failed clay views, 549–550, show only a wall edge. The Tomb Front Reference is separate.
+- Gallery: 551–553 isolate lighting; 572–576 isolate the beams; 577–578 isolate the pillars. Compare these with the separate Look Pick. Pictures 539–540 are the earlier combined trial; 460 shows the installed beams. The thin sand stream and missing distant light still give the hall away.
+- Statues: compare King 1’s earlier face in 510 with the revised face and crossed hands in 555–556. The nose is rounder in profile; the wrists still meet along a jagged edge. King 7’s clay comparisons in 569–571 show the eyes opening, but the inner lids remain ragged. Both statue references are attached.
+- Ramp and bridge: 557–562 show the ramp reference comparison, both cameras and the unpainted baseline. The trial is less orange, but the light on the trap is too round and bright. Pictures 563–568 isolate the installed bridge paving from the side and above. Both room references are attached separately.
+- Preview 03 — Unified Nine-Area World Walk remains the latest finished whole-walk preview. It predates these fixes; the private experience is unchanged.
 
 Phases remaining:
 
 | Phase | Work | What you receive |
 | --- | --- | --- |
 | 3 · Look sample | Refine the gallery, hands and scorpion stand-ins. | Two stills and two clips for your first visual review. |
-| 4 · Rooms and props | Refine the remaining rooms alongside Phase 3. | Each scene beside its reference. |
+| 4 · Rooms and props | Refine the other rooms alongside Phase 3. | Each scene shown beside its reference. |
 | 5 · Sound | Stopped unless you reopen it. | Samplers and a credit count if work resumes. |
 | 6 · Full walk | Assemble and check the whole walk. | Full preview and private working experience. |
 | 7 · Delivery | After your review and choice of render host. | Both 4K cuts, with and without the prompt, plus the review page and live experience. |
 
 Open items:
-- Bridge: widen visible stone from 1.12 to 1.60 metres without changing walkable width. The door samples show positions, not smooth motion.
-- King 7’s eyelids still look stacked. The installed hands need a film check; the scorpion needs a low view of its feet in motion.
-- Camp: break up the rock bands, weather the crate and revisit the small disc. A dedicated tomb entrance pass has started.
-- Ramp, pillar hall, treasury, mask and escape finish still need work. Completion time: UNKNOWN. Next status by 9:45 PM MT.
+- Capture the sand repair and reflection fix together at the unchanged camera. The latest escape picture predates both; the reflection fix is not installed.
+- Clear the scorpion’s claw from King 7, bring the burial oil within torch reach, and close the player’s hand around the bar.
+- King 7 needs a gold comparison. Some earlier films and source scenes are missing on the sculpting machine; surviving copies are being checked.
+- The pillar hall, key room, treasury, mask and escape still need polish. Finish date: UNKNOWN. Next status by 10:50 PM MT.
 
-Score: no scene has been judged, so there is no project score or lowest-scoring scene. No unit is marked clear, parked or Accepted by Brandon. Target: 9; minimum: 7.
+Score: no scene has been judged, so there is no project score or lowest-scoring scene. No unit is marked clear, parked or Accepted by Brandon. The gallery, hands and scorpion remain stand-ins. Target: 9; minimum: 7.
 
-Quality hours: MEASURED 22.59 used of 36; 13.41 left to your review point. About 2.9 earlier hours are ESTIMATED and excluded. The 36-hour mark is a review, not a deadline.
+Quality hours: MEASURED 23.66 used of 36; 12.34 left to your review point. About 2.9 earlier hours are ESTIMATED and excluded. The 36-hour mark is a review, not a deadline.
 
-Renders / ElevenLabs credits: no new whole-film preview or final render. MEASURED: 2,085 of 3,000 credits used; none spent this turn. Sound remains stopped.
+Renders / ElevenLabs credits: no new whole-walk preview or final render. MEASURED: 2,085 of 3,000 credits used; none spent this turn. Sound remains stopped.
 
-Links: [Gallery comparison and camera check](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/e4d96928) · [Shared build record (b564eb75)](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/b564eb75) · [Working experience — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review page — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Escape sand repair](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/1a764b99) · [Escape picture measurements](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/5fa7c86c) · [Disc and camera checks](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/aad794d5) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/2925f30c) · [Working experience — private](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review page — private](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
