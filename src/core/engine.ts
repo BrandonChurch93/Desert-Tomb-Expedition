@@ -2220,9 +2220,9 @@ export class Engine {
           m.treasuryChestOpened = true;
           this.syncBlockoutVisuals();
           if (view === 'pillars.fit') {
-            // Match config/look.json pillars haze (0x0c0e14, 0.014) and exposure (1.02) instead of gallery.look's thick 0.05 black haze.
-            this.scene.background = new THREE.Color(0x0c0e14);
-            this.scene.fog = new THREE.FogExp2(0x0c0e14, 0.014);
+            // Cool dusty slate haze (0x10131a, 0.018) and exposure (1.02) to keep chroma near S04.
+            this.scene.background = new THREE.Color(0x10131a);
+            this.scene.fog = new THREE.FogExp2(0x10131a, 0.018);
             this.sampler.exposure = 1.02;
           }
         } else if (view === 'gallery.s08.fit') {
