@@ -16,7 +16,9 @@ What it does (numpy only, no bpy; one structural variation, no line is drawn and
           leaves the fist, its end joint turned down on the first finger.
  palm     the block inside the closed fingers is laid as the palm: it fills the hollow the fingers close on, stands back from the outer fingers' sides
           (so the first and the little finger show their whole turn from the side) and runs on under the finger ends as the heel of the hand.
-Kept as they are: the block at the wrist, the block of the hand's back, the wrists, cuffs, rods and discs, arms, body, face, crown, every other piece,
+ back     (third take only, back_slab=1) the block of the hand's back is laid as one broad slab, flat on top and level with the knuckles, from the wrist to
+          the knuckle row and as wide as the four fingers, so the back reads as one plane that ends in the knuckles and the fingers turn away from its edge.
+Kept as they are: the block at the wrist, the block of the hand's back (but in the third take), the wrists, cuffs, rods and discs, arms, body, face, crown, every other piece,
 all triangles, both UV sets, the one material, the maps. Normals of the points moved are made anew from their own faces; tangents are set square to them.
 The log gives each hand's outer sizes before and after (so a change that only enlarges can be told), and what touches what and the rod, before and after.
 """
@@ -41,6 +43,8 @@ PRM = {
     'thumb': ((-0.150, 0.000, -0.045), (-0.100, 0.028, -0.012), (-0.050, 0.046, 0.008), (0.000, 0.052, 0.012), (0.040, 0.040, 0.008), (0.062, 0.022, 0.002)),   # (e, n, b from the first finger's outer side)
     'thumb_r': (0.029, 0.020), 'thumb_square': 2.4,
     'palm_e': (-0.100, 0.030), 'palm_n': (-0.052, 0.048), 'palm_in': 0.008, 'palm_taper_n': 0.35,
+    # third take (H3), off unless back_slab=1: the block of the hand's back laid anew as one broad slab, flat on top, from the wrist to the knuckle row
+    'back_slab': 0, 'back_n': (-0.030, 0.089), 'back_far': 0.0, 'back_round': (0.30, 0.40), 'back_narrow_at_wrist': 0.10,
 }
 
 
@@ -146,6 +150,16 @@ def main():
                 dd = float(np.abs(X - old).mean())
                 if best is None or dd < best[0]: best = (dd, X)
         assert best is not None; P2[ix[l]] = best[1]
+        if prm['back_slab']:
+            # the hand's back: one broad slab, flat on top and level with the knuckles, from where the old block began at the wrist to the knuckle row, as wide as the four fingers
+            l = blocks[1]; old = P[ix[l]]; F = I[tl == l] - ix[l][0]; best = None; be = (float(q_back[:, 0].min()), e_edge + prm['back_far']); bn = prm['back_n']; hw = 0.5 * (bi[0] - bi[3]) + 0.5 * p * prm['wide']
+            for axes in ([e, b, n], [e, -b, n], [e, b, -n], [-e, b, n]):
+                tap = (-prm['back_narrow_at_wrist'] * (1 if axes[0] @ e > 0 else -1), 0.0)
+                X = block(back([0.5 * (be[0] + be[1]), 0.5 * (bn[0] + bn[1]), bc]), axes, [0.5 * (be[1] - be[0]), hw / (1 + prm['back_narrow_at_wrist']), 0.5 * (bn[1] - bn[0])], prm['back_round'][0], prm['back_round'][1], taper=tap)
+                if volume(X - X.mean(0), F) * volume(old - old.mean(0), F) > 0:
+                    dd = float(np.abs(X - old).mean())
+                    if best is None or dd < best[0]: best = (dd, X)
+            assert best is not None; P2[ix[l]] = best[1]; qb = to(best[1]); h['back_slab_box_mm'] = [(qb.min(0) * 1e3).round(0).tolist(), (qb.max(0) * 1e3).round(0).tolist()]
         allq = to(P2[np.concatenate([ix[l] for l in core])]); box1 = [allq.min(0), allq.max(0)]; fq = to(P2[np.concatenate([ix[l] for l in fing])]); tq = to(P2[ix[thumb]])
         h['knuckle_row_e_n_mm'] = [round(eK * 1e3, 1), round(nK * 1e3, 1)]; h['finger_joint_points_e_n_mm'] = kn
         h['after_mm'] = {'fist_box_e_n_b': [(box1[0] * 1e3).round(0).tolist(), (box1[1] * 1e3).round(0).tolist()], 'fingers_e': [round(float(fq[:, 0].min() * 1e3)), round(float(fq[:, 0].max() * 1e3))],
