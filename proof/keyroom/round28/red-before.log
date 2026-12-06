@@ -1,0 +1,33 @@
+# Round 28, before the correction: the new regression run against the source as it stood (work branch 5dabe075a1f344992150db1142e5664f09f1e9f4, src/core/engine.ts and src/walk/simulation.ts unchanged). 13:29:26 MT
+?? pipeline/blender/gallery/
+?? src/world/keyroom/takeInventory.test.ts
+5dabe075a1f344992150db1142e5664f09f1e9f4
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/world/keyroom/takeInventory.test.ts [ src/world/keyroom/takeInventory.test.ts ]
+TypeError: (0 , takeSnapshotOf) is not a function
+ ❯ WalkSimulation.sim.onTick src/world/keyroom/takeInventory.test.ts:52:49
+     50|   sim.onTick = (s) => {
+     51|     if (!s.mechanisms.escapeActive) {
+     52|       if (!inward && s.areaId === '6') inward = takeSnapshotOf(s);
+       |                                                 ^
+     53|       return;
+     54|     }
+ ❯ WalkSimulation.stepOneTick src/walk/simulation.ts:409:10
+ ❯ WalkSimulation.moveTo src/walk/simulation.ts:513:23
+ ❯ WalkSimulation.runScript src/walk/simulation.ts:789:14
+ ❯ recordWholeWalk src/world/keyroom/takeInventory.test.ts:57:7
+ ❯ src/world/keyroom/takeInventory.test.ts:111:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  20:29:28
+   Duration  2.14s (transform 1.23s, setup 0ms, collect 0ms, tests 0ms, environment 0ms, prepare 130ms)
+

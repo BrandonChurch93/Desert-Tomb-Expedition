@@ -1,0 +1,32 @@
+# Round 28, before the correction (work branch 5dabe075a1f344992150db1142e5664f09f1e9f4, src/core/engine.ts and src/walk/simulation.ts as they stood). 13:30:02 MT
+pin lines in Engine.frame() (src/core/engine.ts): 6
+    inv.torch.location = 'other_hand';
+    inv.torch.lit = true;
+    inv.mask.location = 'main_hand';
+    inv.prybar.location = 'rides_at';
+    inv.disc.location = 'door_slab_embedded';
+    inv.key.location = 'sarcophagus';
+take escape.walk: 3537 snapshots, ticks 18358 to 21894; a snapshot holds: tick, x, y, z, eyeY, yaw, areaId, mechanisms; holds the tools: false
+
+inward, key room going in (tick 12946, z -65.022); the take holds no frame of it:
+  the walk's record
+    inventory: torch other_hand lit, prybar main_hand, disc door_slab_embedded, brush rides_at, key pedestal, mask sarcophagus; torch holder null; torch at -0.25,-2.35,-65.322
+    scene: torch mesh drawn false; its flame light drawn false (intensity 10.57); eye to torch 0.63 m
+
+burial chamber after the mask is lifted (take snapshot 0, tick 18358, x -1.312, z -111.125):
+  the walk's record
+    inventory: torch rides_at lit, prybar rides_at, disc door_slab_embedded, brush rides_at, key rides_at, mask main_hand; torch holder holder_sarcophagus; torch at -1.85,-1.8,-110.25
+    scene: torch mesh drawn true; its flame light drawn true (intensity 10.00); eye to torch 1.12 m
+  Engine.frame() as it stands (the pin over a fresh page)
+    inventory: torch other_hand lit, prybar rides_at, disc door_slab_embedded, brush rides_at, key sarcophagus, mask main_hand; torch holder null; torch at 22.399,-0.935,54.394
+    scene: torch mesh drawn false; its flame light drawn false (intensity 10.00); eye to torch 167.21 m
+    FAILURE: 2 tools stand elsewhere than the walk has them: torch: frame other_hand, walk rides_at; key: frame sarcophagus, walk rides_at; torch holder: frame null, walk holder_sarcophagus
+
+key room return (take snapshot 900, tick 19258, x -0.068, z -75.895):
+  the walk's record
+    inventory: torch rides_at lit, prybar rides_at, disc door_slab_embedded, brush rides_at, key rides_at, mask main_hand; torch holder holder_sarcophagus; torch at -1.85,-1.8,-110.25
+    scene: torch mesh drawn true; its flame light drawn true (intensity 10.54); eye to torch 34.40 m
+  Engine.frame() as it stands (the pin over a fresh page)
+    inventory: torch other_hand lit, prybar rides_at, disc door_slab_embedded, brush rides_at, key sarcophagus, mask main_hand; torch holder null; torch at 22.399,-0.935,54.394
+    scene: torch mesh drawn false; its flame light drawn false (intensity 10.54); eye to torch 132.21 m
+    FAILURE: 2 tools stand elsewhere than the walk has them: torch: frame other_hand, walk rides_at; key: frame sarcophagus, walk rides_at; torch holder: frame null, walk holder_sarcophagus
