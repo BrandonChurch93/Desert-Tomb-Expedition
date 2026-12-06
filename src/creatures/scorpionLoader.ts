@@ -103,10 +103,367 @@ function loadGltf(loader: GLTFLoader, url: string): Promise<THREE.Group> {
   });
 }
 
+function createFootDustTexture(): THREE.DataTexture {
+  // 2-region packed 256x128 atlas (1 draw call for both contact shade & billowing foot dust):
+  // - Left half  (u in [0.0, 0.5]): smooth velvety Gaussian oval for grounded floor contact shade
+  // - Right half (u in [0.5, 1.0]): sculpted multi-lobe billowing desert-sand dust plume with internal
+  //   top-lit/shadow-underneath cloud volume and scattered airborne sand grains (matching S09)
+  const width = 256;
+  const height = 128;
+  const halfH = (height - 1) * 0.5;
+  const data = new Uint8Array(width * height * 4);
+  const lobes: ReadonlyArray<readonly [number, number, number, number]> = [
+    [ 0.00, -0.22, 0.48, 1.00],
+    [-0.34, -0.18, 0.38, 0.92],
+    [ 0.34, -0.16, 0.38, 0.92],
+    [-0.20,  0.10, 0.36, 0.86],
+    [ 0.20,  0.08, 0.35, 0.84],
+    [ 0.00,  0.28, 0.32, 0.78],
+    [-0.48, -0.28, 0.28, 0.70],
+    [ 0.48, -0.26, 0.28, 0.70],
+  ];
+
+  // Fast deterministic 2D value noise for organic wispy cloud edges & internal billowing puffs
+  const hash2 = (ix: number, iy: number): number => {
+    const h = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453;
+    return h - Math.floor(h);
+  };
+  const vnoise = (px: number, py: number): number => {
+    const ix = Math.floor(px);
+    const iy = Math.floor(py);
+    const fx = px - ix;
+    const fy = py - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy);
+    const b = hash2(ix + 1, iy);
+    const c = hash2(ix, iy + 1);
+    const d = hash2(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  };
+  const fbm = (px: number, py: number): number =>
+    0.55 * vnoise(px, py) + 0.30 * vnoise(px * 2.1 + 5.3, py * 2.1 + 1.7) + 0.15 * vnoise(px * 4.3 + 9.1, py * 4.3 + 3.4);
+
+  for (let y = 0; y < height; y++) {
+    const ny = (y - halfH) / halfH; // -1 bottom, +1 top
+    for (let x = 0; x < width; x++) {
+      let r = 255;
+      let g = 255;
+      let b = 255;
+      let a = 0;
+      if (x < height) {
+        // Left half: dense, crisp Gaussian contact shadow mask
+        const nx = (x - halfH) / halfH;
+        const r2 = nx * nx + ny * ny;
+        if (r2 < 1.0) {
+          const edgeFade = Math.pow(1 - r2, 1.15);
+          a = Math.exp(-0.95 * r2) * edgeFade;
+        }
+      } else {
+        // Right half: soft velvety multi-lobe billowing desert-sand cloud thinning smoothly upward (Round 17 S09, NO speckled static!)
+        const nx = (x - height - halfH) / halfH;
+        const nVal = fbm(nx * 3.2 + 4.0, ny * 3.2 + 4.0);
+        const warpX = nx + (nVal - 0.5) * 0.34;
+        const warpY = ny + (fbm(nx * 2.8 + 11.0, ny * 2.8 + 7.0) - 0.5) * 0.30;
+
+        let d = 0;
+        let topWeight = 0;
+        for (const [lx, ly, lr, lw] of lobes) {
+          const dx = (warpX - lx) / lr;
+          const dy = (warpY - ly) / lr;
+          const r2 = dx * dx + dy * dy;
+          if (r2 < 1) {
+            const contrib = lw * Math.exp(-1.85 * r2) * Math.pow(1 - r2, 1.75);
+            d += contrib;
+            topWeight += contrib * Math.max(0, Math.min(1, 0.52 + dy * 0.48));
+          }
+        }
+        const edgeR2 = nx * nx + ny * ny;
+        const edgeFade = edgeR2 >= 0.96 ? 0 : Math.pow(1 - edgeR2 / 0.96, 1.85);
+        const botFade = Math.min(1, Math.max(0, (ny + 0.98) / 0.18));
+        const topFade = Math.pow(Math.min(1, Math.max(0, (0.90 - ny) / 1.52)), 1.55);
+        const rawCloud = Math.min(0.78, d * 1.38 * (0.76 + 0.44 * nVal)) * edgeFade * botFade * topFade;
+
+        // Crisp dark sand clods & kicked-up grains low near the ground (Round 21 S09 — high contrast against bright stone floor)
+        let clodAlpha = 0;
+        const cxCell = Math.floor((x - height) * 0.18);
+        const cyCell = Math.floor(y * 0.18);
+        const clodRand = hash2(cxCell * 19 + 5, cyCell * 37 + 11);
+        if (clodRand > 0.92 && edgeR2 < 0.80 && ny > -0.86 && ny < 0.16) {
+          const jx = (hash2(cxCell * 41 + 3, cyCell * 17 + 9) - 0.5) * 0.42;
+          const jy = (hash2(cxCell * 23 + 7, cyCell * 53 + 2) - 0.5) * 0.42;
+          const rMax = 0.09 + 0.11 * hash2(cxCell * 11 + 13, cyCell * 29 + 4);
+          const subX = ((x - height) * 0.18) - cxCell - 0.5 - jx;
+          const subY = (y * 0.18) - cyCell - 0.5 - jy;
+          const cr2 = subX * subX * 1.15 + subY * subY * 0.85;
+          if (cr2 < rMax) {
+            clodAlpha = (1 - cr2 / rMax) * 0.86 * Math.min(1, Math.max(0, (0.24 - ny) / 0.48));
+          }
+        }
+
+        a = Math.min(0.90, rawCloud + clodAlpha);
+        const lit = d > 0.001 ? topWeight / d : 0.50;
+        const shade = Math.max(0, Math.min(1, 0.22 + 0.64 * lit + (nVal - 0.5) * 0.24));
+        if (clodAlpha > 0.18) {
+          r = Math.round(255 * (0.18 + 0.10 * shade));
+          g = Math.round(255 * (0.12 + 0.07 * shade));
+          b = Math.round(255 * (0.07 + 0.04 * shade));
+        } else {
+          // Grounded, high-contrast umber-ochre shadowed base rising to warm desert-sand billow (reads clearly over bright floor)
+          r = Math.round(255 * Math.min(1, 0.34 + 0.46 * shade));
+          g = Math.round(255 * Math.min(1, 0.24 + 0.37 * shade));
+          b = Math.round(255 * Math.min(1, 0.14 + 0.24 * shade));
+        }
+      }
+      const idx = (y * width + x) * 4;
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
+      data[idx + 3] = Math.round(Math.max(0, Math.min(1, a)) * 255);
+    }
+  }
+  const tex = new THREE.DataTexture(data, width, height, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat: THREE.MeshBasicMaterial; tex: THREE.DataTexture } {
+  // Round 23 S09/T-G/T-H: Synced to exact aisle-cleared foot positions, with crisp foot-stone contact shadows
+  const footZones: ReadonlyArray<readonly [number, number]> = [
+    [-1.78,  1.20], [1.78,  1.20],
+    [-2.16,  0.50], [2.16,  0.50],
+    [-2.38, -0.05], [2.38, -0.05],
+    [-2.44, -0.35], [2.44, -0.35],
+  ];
+
+  // Ground contact shade ovals: (cx, cz, rx, rz, yLift, alpha)
+  const bodyOvals: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
+    [0.0,   0.04, 1.72, 1.62, 0.014, 0.74], // grounded core AO shadow under raised thorax
+    [-2.25, 1.80, 1.15, 0.85, 0.016, 0.44], // left claw shade
+    [ 2.25, 1.80, 1.15, 0.85, 0.016, 0.44], // right claw shade
+  ];
+  const shadowOvals: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
+    ...bodyOvals,
+    ...footZones.map(([fx, fz]) => [fx, fz, 0.66, 0.66, 0.018, 0.78] as const),
+    ...footZones.map(([fx, fz]) => [fx, fz, 0.30, 0.30, 0.022, 0.98] as const),
+  ];
+
+  // 4 local soft billowing puffs + grains per planted foot (NO spanning rear haze sheet!)
+  const dustQuadsPerFoot = 4;
+  const totalDustQuads = footZones.length * dustQuadsPerFoot;
+  const totalQuads = shadowOvals.length + totalDustQuads;
+  const positions = new Float32Array(totalQuads * 4 * 3);
+  const normals = new Float32Array(totalQuads * 4 * 3);
+  const uvs = new Float32Array(totalQuads * 4 * 2);
+  const colors = new Float32Array(totalQuads * 4 * 4);
+  const indices = new Uint16Array(totalQuads * 6);
+
+  let q = 0;
+
+  // 1. Horizontal floor-contact shade quads (left half of atlas: u in [0.01, 0.49])
+  for (const [cx, cz, rx, rz, yLift, alpha] of shadowOvals) {
+    const vBase = q * 4;
+    const corners: ReadonlyArray<readonly [number, number, number, number]> = [
+      [-rx, -rz, 0.01, 0.01],
+      [ rx, -rz, 0.49, 0.01],
+      [ rx,  rz, 0.49, 0.99],
+      [-rx,  rz, 0.01, 0.99],
+    ];
+    for (let c = 0; c < 4; c++) {
+      const [lx, lz, u, v] = corners[c];
+      const vi = vBase + c;
+      positions[vi * 3] = cx + lx;
+      positions[vi * 3 + 1] = yLift;
+      positions[vi * 3 + 2] = cz + lz;
+      normals[vi * 3] = 0;
+      normals[vi * 3 + 1] = 1;
+      normals[vi * 3 + 2] = 0;
+      uvs[vi * 2] = u;
+      uvs[vi * 2 + 1] = v;
+      colors[vi * 4] = 0.0;
+      colors[vi * 4 + 1] = 0.0;
+      colors[vi * 4 + 2] = 0.0;
+      colors[vi * 4 + 3] = alpha;
+    }
+    const iBase = q * 6;
+    indices[iBase] = vBase;
+    indices[iBase + 1] = vBase + 1;
+    indices[iBase + 2] = vBase + 2;
+    indices[iBase + 3] = vBase;
+    indices[iBase + 4] = vBase + 2;
+    indices[iBase + 5] = vBase + 3;
+    q++;
+  }
+
+  // 2. Grounded moving desert-sand dust plumes & clods kicked up at each planted foot (right half: u in [0.51, 0.99])
+  const dustStartQuad = q;
+  const writeDustQuadsForFoot = (
+    posArr: Float32Array,
+    colArr: Float32Array,
+    footIdx: number,
+    fx: number,
+    fz: number,
+    initAttrs: boolean,
+    timeSec = 0,
+    kickBoost = 0,
+  ) => {
+    const sideSign = fx < 0 ? -1 : 1;
+    const clampedBoost = Math.max(0, Math.min(1, kickBoost));
+    const active = clampedBoost > 0.005;
+    const specs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
+      // (dx, dz, halfW, height, yawRad, alpha) — grounded billowing dust ONLY during active foot lift/plant/strike
+      [ sideSign * 0.06,  0.14, 1.02, 0.72,  sideSign * 0.14, 0.86],
+      [ sideSign * 0.26, -0.06, 0.92, 0.62, -sideSign * 0.42, 0.80],
+      [-sideSign * 0.32,  0.08, 0.96, 0.56,  sideSign * 0.32, 0.76],
+      [-sideSign * 0.08,  0.20, 0.88, 0.66,  sideSign * 0.68, 0.72],
+    ];
+    for (let k = 0; k < specs.length; k++) {
+      const [dx, dz, halfW, h, yaw, alpha] = specs[k];
+      const qIdx = dustStartQuad + footIdx * dustQuadsPerFoot + k;
+      const vBase = qIdx * 4;
+      // Continuous organic drift + outward kick-up expansion when foot steps/lands; collapses to 0 when idle
+      const phase = timeSec * (1.8 + k * 0.45) + footIdx * 1.37 + k * 1.91;
+      const heightFactor = active ? Math.pow(clampedBoost, 0.68) : 0;
+      const widthFactor = active ? (0.45 + 0.55 * heightFactor) : 0;
+      const driftX = sideSign * (0.04 + 0.12 * clampedBoost) * Math.sin(phase);
+      const driftZ = (0.04 + 0.09 * clampedBoost) * Math.cos(phase * 0.85);
+      const scaleW = halfW * widthFactor * (1.0 + 0.08 * Math.sin(phase * 1.1));
+      const scaleH = h * heightFactor * (1.0 + 0.10 * Math.cos(phase * 0.9));
+      const dynAlpha = active ? alpha * clampedBoost : 0;
+      const cx = fx + dx + driftX;
+      const cz = fz + dz + driftZ;
+      const dynYaw = yaw + 0.14 * Math.sin(phase * 0.7);
+      const cosY = Math.cos(dynYaw);
+      const sinY = Math.sin(dynYaw);
+      const corners: ReadonlyArray<readonly [number, number, number, number]> = [
+        [-scaleW, 0.008, 0.51, 0.01],
+        [ scaleW, 0.008, 0.99, 0.01],
+        [ scaleW, 0.008 + scaleH, 0.99, 0.99],
+        [-scaleW, 0.008 + scaleH, 0.51, 0.99],
+      ];
+      for (let c = 0; c < 4; c++) {
+        const [lx, ly, u, v] = corners[c];
+        const vi = vBase + c;
+        posArr[vi * 3] = cx + lx * cosY;
+        posArr[vi * 3 + 1] = ly;
+        posArr[vi * 3 + 2] = cz + lx * sinY;
+        colArr[vi * 4 + 3] = dynAlpha;
+        if (initAttrs) {
+          normals[vi * 3] = 0;
+          normals[vi * 3 + 1] = 0.92;
+          normals[vi * 3 + 2] = 0.39;
+          uvs[vi * 2] = u;
+          uvs[vi * 2 + 1] = v;
+          colArr[vi * 4] = 1.0;
+          colArr[vi * 4 + 1] = 0.94;
+          colArr[vi * 4 + 2] = 0.84;
+        }
+      }
+      if (initAttrs) {
+        const iBase = qIdx * 6;
+        indices[iBase] = vBase;
+        indices[iBase + 1] = vBase + 1;
+        indices[iBase + 2] = vBase + 2;
+        indices[iBase + 3] = vBase;
+        indices[iBase + 4] = vBase + 2;
+        indices[iBase + 5] = vBase + 3;
+      }
+    }
+  };
+  for (let i = 0; i < footZones.length; i++) {
+    writeDustQuadsForFoot(positions, colors, i, footZones[i][0], footZones[i][1], true, 0, 0);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 4));
+  geo.setIndex(new THREE.BufferAttribute(indices, 1));
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+
+  const tex = createFootDustTexture();
+  // Unlit MeshBasicMaterial + NormalBlending so hall torchlight NEVER turns the pale sand dust orange
+  // and NO additive blending is used (Round 11 Point 7).
+  const mat = new THREE.MeshBasicMaterial({
+    name: 'scorpion_foot_dust_fx_mat',
+    map: tex,
+    vertexColors: true,
+    transparent: true,
+    opacity: 1.0,
+    blending: THREE.NormalBlending,
+    depthTest: true,
+    depthWrite: false,
+    fog: false,
+    side: THREE.DoubleSide,
+  });
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'scorpion_foot_dust_fx';
+  // Render AFTER gallery arch_sand (renderOrder = 2, transparent + depthWrite: false) so arch_sand
+  // never overwrites foot dust on the floor or stencils dust onto the rear legs (Round 11 Points 2 & 7).
+  mesh.renderOrder = 4;
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  mesh.frustumCulled = false;
+  const dustStandIn = isPartStandIn('scorpion.giant-scorpion-dust-fx');
+  mesh.userData.unit = 'scorpion';
+  mesh.userData.partId = 'scorpion.giant-scorpion-dust-fx';
+  mesh.userData.isStandIn = dustStandIn;
+  mesh.userData.standin = dustStandIn;
+  // Allow ScorpionRig to snap the 8 per-foot contact shadows to exact planted foot XZ positions at every tick
+  const bodyQuadCount = bodyOvals.length;
+  const footCount = footZones.length;
+  mesh.userData.updateFootShadows = (
+    feetLocalXZ: ReadonlyArray<readonly [number, number]>,
+    timeSec = 0,
+    footKickBoosts?: ReadonlyArray<number>,
+  ) => {
+    const posAttr = geo.getAttribute('position') as THREE.BufferAttribute;
+    const colAttr = geo.getAttribute('color') as THREE.BufferAttribute;
+    const arr = posAttr.array as Float32Array;
+    const colArr = colAttr.array as Float32Array;
+    const count = Math.min(footCount, feetLocalXZ.length);
+    for (let i = 0; i < count; i++) {
+      const [fx, fz] = feetLocalXZ[i];
+      // Halo quad (index = bodyQuadCount + i, r = 0.66) and crisp tarsus core quad (index = bodyQuadCount + footCount + i, r = 0.30)
+      for (const [qIdx, r] of [
+        [bodyQuadCount + i, 0.66],
+        [bodyQuadCount + footCount + i, 0.30],
+      ] as const) {
+        const vBase = qIdx * 4;
+        const corners: ReadonlyArray<readonly [number, number]> = [
+          [-r, -r],
+          [ r, -r],
+          [ r,  r],
+          [-r,  r],
+        ];
+        for (let c = 0; c < 4; c++) {
+          const vi = vBase + c;
+          arr[vi * 3] = fx + corners[c][0];
+          arr[vi * 3 + 2] = fz + corners[c][1];
+        }
+      }
+      const boost = footKickBoosts ? (footKickBoosts[i] ?? 0) : 0;
+      writeDustQuadsForFoot(arr, colArr, i, fx, fz, false, timeSec, boost);
+    }
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
+  };
+  return { mesh, geo, mat, tex };
+}
+
 /**
- * Loads the Blender-built hero scorpion GLB and baked 1024x1024 PBR maps,
+ * Loads the Blender-built hero scorpion GLB and baked PBR maps,
  * then swaps every matching mesh in `root` to the sculpted hero geometry and
- * obsidian-black chitin PBR material (zero emissive, isStandIn = false).
+ * obsidian-black chitin PBR material (zero emissive; stand-in flag from parts register).
  */
 export async function loadScorpionHeroIntoRig(
   root: THREE.Object3D,
@@ -148,32 +505,106 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive glossy obsidian-brown chitin (kit/04-LOOK.md). The world has no environment map, so every
-  // highlight must come from the torches themselves: a dielectric base whose gloss is wide enough to hold a
-  // streak along each plate, a hard clear coat for the crisp glint on top of it, and an amber sheen that
-  // lifts the edges turned away from the light, so legs, pincers and the stinger part from the dark.
+  // Zero-emissive Round 23 articulated amber-black chitin (S09 / T-G / T-H / kit/04-LOOK.md):
+  // Warm mahogany-obsidian mass, crisp dorsal plate/tail/pincer articulation under real hall lights, zero uniform rim outline
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
+    color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.25, 1.25),
+    normalScale: new THREE.Vector2(0.92, 0.92),
     aoMap: orm,
-    aoMapIntensity: 0.6,
+    aoMapIntensity: 0.88,
     roughnessMap: orm,
-    roughness: 1.0,
+    roughness: 0.62,
     metalnessMap: orm,
-    metalness: 1.0,
-    ior: 1.6,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.07,
-    sheen: 0.12,
-    sheenColor: new THREE.Color(0xff9a3c),
-    sheenRoughness: 0.30,
-    specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xffd2a0),
+    metalness: 0.0,
+    ior: 1.50,
+    clearcoat: 0.66,
+    clearcoatRoughness: 0.16,
+    sheen: 0.0,
+    specularIntensity: 0.94,
+    specularColor: new THREE.Color(0xfff4e6),
+    envMapIntensity: 0.64,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
+
+  // Dedicated glossy obsidian chitin equirectangular envMap (Round 22 S09 / T-G / T-H / kit/04-LOOK.md):
+  // Deep dark cavern floor & side silhouettes (NO uniform light outline), crisp overhead-front dorsal catchlight
+  // that separates individual overlapping tergite plates, and asymmetric directional orange flame streaks.
+  const buildWarmFirelitEnvTexture = (): THREE.DataTexture => {
+    const w = 128;
+    const h = 64;
+    const data = new Uint16Array(w * h * 4);
+    const toHalf = THREE.DataUtils.toHalfFloat;
+
+    const lobes: ReadonlyArray<{
+      dx: number;
+      dy: number;
+      dz: number;
+      power: number;
+      rgb: readonly [number, number, number];
+    }> = [
+      // Crisp overhead-front catchlight along dorsal spine so every overlapping back plate lip catches light distinctly
+      { dx:  0.00, dy:  0.88, dz:  0.48, power: 18.0, rgb: [2.25, 2.18, 2.15] },
+      // Asymmetric directional gallery torch streaks (orange-gold reflections on flame-facing chitin faces only)
+      { dx: -0.76, dy:  0.44, dz:  0.48, power: 54.0, rgb: [2.35, 1.12, 0.34] },
+      { dx:  0.72, dy:  0.34, dz:  0.60, power: 62.0, rgb: [2.10, 1.00, 0.30] },
+      // Subtle upper-rear torch streak for curved metasoma tail segments
+      { dx: -0.44, dy:  0.62, dz: -0.65, power: 58.0, rgb: [1.55, 0.80, 0.28] },
+      // Soft low sandstone floor bounce so undersides remain dark obsidian without crushing
+      { dx:  0.00, dy: -0.48, dz:  0.88, power: 16.0, rgb: [0.34, 0.22, 0.12] },
+    ];
+
+    for (let y = 0; y < h; y++) {
+      const v = (y + 0.5) / h;
+      const phi = (1.0 - v) * Math.PI;
+      const sinPhi = Math.sin(phi);
+      const dy = Math.cos(phi);
+
+      for (let x = 0; x < w; x++) {
+        const u = (x + 0.5) / w;
+        const theta = (u - 0.5) * Math.PI * 2.0;
+        const dx = sinPhi * Math.sin(theta);
+        const dz = sinPhi * Math.cos(theta);
+
+        const floorT = Math.max(0, Math.min(1, (-dy - 0.05) * 2.2));
+        let r = 0.018 * (1 - floorT) + 0.028 * floorT;
+        let g = 0.019 * (1 - floorT) + 0.024 * floorT;
+        let b = 0.022 * (1 - floorT) + 0.018 * floorT;
+
+        for (let i = 0; i < lobes.length; i++) {
+          const lb = lobes[i];
+          const dot = dx * lb.dx + dy * lb.dy + dz * lb.dz;
+          if (dot > 0) {
+            const wgt = Math.pow(dot, lb.power);
+            r += lb.rgb[0] * wgt;
+            g += lb.rgb[1] * wgt;
+            b += lb.rgb[2] * wgt;
+          }
+        }
+
+        const idx = (y * w + x) * 4;
+        data[idx] = toHalf(r);
+        data[idx + 1] = toHalf(g);
+        data[idx + 2] = toHalf(b);
+        data[idx + 3] = toHalf(1.0);
+      }
+    }
+
+    const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.LinearSRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    return tex;
+  };
+
+  const localEnvTex = buildWarmFirelitEnvTexture();
+  material.envMap = localEnvTex;
 
   let swappedMeshes = 0;
   root.traverse((obj) => {
@@ -191,11 +622,25 @@ export async function loadScorpionHeroIntoRig(
     obj.userData.partId = 'scorpion.giant-scorpion';
     obj.userData.isStandIn = standin;
     obj.userData.standin = standin;
-    obj.userData.heroAsset = 'blender_scorpion_r1';
+    obj.userData.heroAsset = 'blender_scorpion_r10';
     swappedMeshes += 1;
   });
 
-  const textures = [albedo, normal, orm] as const;
+  // Attach single-draw-call soft sand-coloured foot dust puffs (total draw calls = 35 <= 35)
+  const existingDust = root.getObjectByName('scorpion_foot_dust_fx');
+  if (existingDust) {
+    root.remove(existingDust);
+  }
+  const footDust = buildFootDustMesh();
+  const bodyObj = root.getObjectByName('scorpion_body');
+  if (bodyObj) {
+    // Anchor immediately to the scorpion's current floor XZ and yaw (y = GALLERY_FLOOR_Y = -3.5)
+    footDust.mesh.position.set(bodyObj.position.x, -3.5, bodyObj.position.z);
+    footDust.mesh.rotation.set(0, bodyObj.rotation.y, 0);
+  }
+  root.add(footDust.mesh);
+
+  const textures = [albedo, normal, orm, footDust.tex, localEnvTex] as const;
 
   return {
     geometries,
@@ -203,6 +648,9 @@ export async function loadScorpionHeroIntoRig(
     textures,
     swappedMeshes,
     dispose: () => {
+      root.remove(footDust.mesh);
+      footDust.geo.dispose();
+      footDust.mat.dispose();
       for (const geo of geometries.values()) {
         geo.dispose();
       }
