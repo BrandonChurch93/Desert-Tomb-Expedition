@@ -145,7 +145,7 @@ export const KEYROOM_FORMS = {
   // wall's small torch throws less on the niche wall, the right wall's large torch more
   // look round 13 (the far torch lowered behind the key: the wall about it burned white at 3.3; S07: a torch that shows, a flame over the key's bow)
   // look round 14 (the lead: a thin torch; S07: the right torch burns large; flame 10.8 % of the frame against 17.0): the right torch and its flame larger
-  torch: { sizeShare: [1.3, 0.95] as readonly number[], flameShare: [1.15, 1.15] as readonly number[], lightShare: [1.2, 0.9] as readonly number[] }, // look round 14 (the frame's middle L 37.5 against 46.2, its top far right 42.8 against 35.0): [0.85, 1.05] before
+  torch: { sizeShare: [1.3, 0.95] as readonly number[], flameShare: [1.15, 1.15] as readonly number[], lightShare: [1.25, 0.9] as readonly number[] }, // look round 14 (the frame's middle L 37.5 against 46.2, its top far right 42.8 against 35.0): [0.85, 1.05] before
   /**
    * Look round 9 (the lead's rulings). The pedestal is drawn 1.6 times world/layout.json's width and depth (0.8 m),
    * same centre, same top; the slab's drawn thickness grows upward by this much (the layout's 0.45 m, its

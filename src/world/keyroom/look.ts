@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GALLERY_LIGHTING_CONFIG } from '../gallery/lighting';
 import { GALLERY_POLISH } from '../gallery/polish';
-import { KEYROOM_BOUNDS, KEYROOM_GEAR_RECESS, KEYROOM_INNER_BACK_Z, KEYROOM_PEDESTAL, KEYROOM_TORCHES } from './spec';
+import { KEYROOM_BOUNDS, KEYROOM_GEAR_RECESS, KEYROOM_INNER_BACK_Z, KEYROOM_LINING, KEYROOM_PEDESTAL, KEYROOM_TORCHES } from './spec';
 
 /** The gallery's fire colour (linear RGB), taken as it stands for the two wall torches of the key room. */
 export const KEYROOM_LOOK_FIRE_LINEAR: readonly [number, number, number] = GALLERY_LIGHTING_CONFIG.flameColorLinear;
@@ -132,7 +132,7 @@ export const KEYROOM_LOOK = {
   /** Hanging dust before the far door: number of soft puffs, the opacity of one, and the share of the fire colour. */
   doorHazePuffs: 34,
   // look round 15 (the lead: a pale back wall; found by a ray from the fit eye: the pale wash right of the door, L 69 to 78 where S07 has 40, is this haze, not the stone): 0.058 before
-  doorHazeOpacity: 0.05, // look round 14 (the frame's middle C 22 against S07's 35: a pale veil before the back wall): 0.075 before
+  doorHazeOpacity: 0.065, // look round 14 (the frame's middle C 22 against S07's 35: a pale veil before the back wall): 0.075 before
   doorHazeShare: 0.85,
   /** Lift (linear RGB) on the baked dark bronze of the key and the gear pair, toward S07's lit green crust. */
   heroPatinaLift: [1.3, 1.5, 1.2] as readonly [number, number, number],
@@ -291,7 +291,7 @@ export const KEYROOM_LOOK = {
   // look round 10: 78 spikes, closely set
   bankDensityPerM: 0.6, // look round 15 (80 spikes in a narrower bank; the back rows drew black): 1.6 before
   /** The same on the spikes themselves (a spike deep in the bank stands in its neighbours' shadow). */
-  bankSelfDensityPerM: 1.3, // look round 16 (the back rows drew black; S07's stand dark teal): 9.0 before // (look round 15: 5.0 tried, no change by the measure; kept)
+  bankSelfDensityPerM: 0.7, // look round 17 (near-black 17 % of the frame's middle against S07's 2: the bank's far rows): 1.3 before // look round 16 (the back rows drew black; S07's stand dark teal): 9.0 before // (look round 15: 5.0 tried, no change by the measure; kept)
   /** Bronze behind the left wall's face (the gears in their recess) keeps this share of the fires' light. */
   // look round 11 (the lead: bright gears in a lit recess; S07: dark gears deep in a dark niche): 0.8 before
   // look round 12 (S07: two big bronze gears seen in the recess; ours' green L 16.4 against 32.2)
@@ -341,8 +341,8 @@ export const KEYROOM_LOOK = {
   /** Look round 17 (the lining, a trial; S07: a tall dark recess in the back wall with dust in falling light): the stone inside the recess, behind the lining's face, darker, as a share of its colour left. Colour, not light: a named approximation; it stays when the fires are out. */
   recessShare: 0.55,
   /** Look round 17 (the lead: a darker right wall, bright only near its torch; L 46 against S07's 28): the right wall's stone darker away from its torch, as a share of its colour left, whole within `nearM` of the flame and at its least from `farM`. Colour, not light: a named approximation; it stays when the fires are out. */
-  rightWallShare: { share: 0.32, nearM: 0.15, farM: 1.2 }, // second pass (L 34.2 against 28.3 at 0.5, 0.5, 1.7)
-  backWallShare: 0.42, // look round 17 (L 65 beside the far torch against 48): 0.5 before // look round 16: 0.58 before // (0.72 tried: the wall right of the door stayed at L 71 to 74)
+  rightWallShare: { share: 0.37, nearM: 0.2, farM: 1.3 }, // (0.5, 0.5, 1.7 gave L 34.2; 0.32, 0.05, 0.9 left 31 % of the frame's lower right near-black) // second pass (L 34.2 against 28.3 at 0.5, 0.5, 1.7)
+  backWallShare: 0.34, // look round 17 (L 65 beside the far torch against 48): 0.5 before // look round 16: 0.58 before // (0.72 tried: the wall right of the door stayed at L 71 to 74)
   /**
    * Look round 5: the soot stain on the ledge under the gears (S07), made in the stone's shader so it has no edge:
    * its middle and half sizes on the ledge's top (m; the ledge is KEYROOM_FORMS.shelf, top at y -2.68), and the
@@ -824,7 +824,7 @@ float krFireLight(vec4 fire, vec3 nW, out float keep) {
 		vec3 krFace = normalize(cross(dFdx(vKrWorld), dFdy(vKrWorld)));
 		float krUp = krFace.y;
 		// look round 15: the back wall's stone is darker (colour)
-		diffuseColor.rgb *= mix(1.0, ${KEYROOM_LOOK.backWallShare.toFixed(2)}, step(vKrWorld.z, ${(KEYROOM_INNER_BACK_Z + 0.45).toFixed(3)}) * (1.0 - smoothstep(0.4, 0.7, krUp)));
+		diffuseColor.rgb *= mix(1.0, ${KEYROOM_LOOK.backWallShare.toFixed(2)}, step(vKrWorld.z, ${(KEYROOM_INNER_BACK_Z + 0.45).toFixed(3)}) * step(vKrWorld.x, ${KEYROOM_LINING.recessHalfW.toFixed(2)}) * (1.0 - smoothstep(0.4, 0.7, krUp))); // look round 17: only left of the tall recess's right jamb (the wall right of it stood at L 25 in the right torch's far light)
 		// look round 17: the right wall's stone darker away from its torch (colour)
 		diffuseColor.rgb *= mix(1.0, mix(1.0, ${KEYROOM_LOOK.rightWallShare.share.toFixed(2)}, smoothstep(${KEYROOM_LOOK.rightWallShare.nearM.toFixed(2)}, ${KEYROOM_LOOK.rightWallShare.farM.toFixed(2)}, distance(vKrWorld, vec3(${KR_RIGHT_FLAME.map((v) => v.toFixed(3)).join(', ')})))), step(${(KEYROOM_BOUNDS.max[0] - 0.2).toFixed(3)}, vKrWorld.x) * (1.0 - smoothstep(0.4, 0.7, krUp)));
 		// look round 17 (the lining, a trial): the stone inside the tall recess stands in the lining's shade (colour)

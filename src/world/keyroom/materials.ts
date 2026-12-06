@@ -202,6 +202,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     roughness: 0.94,
     metalness: 0.0,
   });
+  // look round 17 (broken stone in heaps; in the pale sand's colour the lumps drew cream-white, in the walls' and the
+  // pedestal's stone gold, brighter than all round them: they lie clear of the walls' soot and shares): the walls' stone as it draws in shade
+  rubbleAndSand.color.setRGB(0.05, 0.033, 0.019); // (0.19, 0.125, 0.07 still drew cream under the fires)
 
   // Look round 7 (S07: webs as soft grey sheets in the corners): a thin grey film, densest at the corner it hangs
   // from, with fine spokes and rings in it and a torn rim that fades to nothing before the sheet's edge.
@@ -334,7 +337,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const spikeBronze = verdigrisBronze.clone();
   spikeBronze.name = 'keyroom_spike_bronze';
   // look round 8 (S07: lit sides pale, L 56.5 against 15.5 in shadow): the sheet's map darkens the painted colour; lifted
-  spikeBronze.color.setRGB(3.0, 3.0, 3.0);
+  spikeBronze.color.setRGB(3.4, 3.4, 3.4); // look round 17 (lit half L 45.6 against S07's 59.1): 3.0 before
   spikeBronze.vertexColors = true;
   spikeBronze.roughness = KEYROOM_LOOK.spikeRoughness;
   // look round 7 (the lead: glossy cones with white glints; S07: matte): no gloss map, little of the metal's mirror
