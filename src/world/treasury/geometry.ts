@@ -948,49 +948,221 @@ export function buildTreasuryGeometry(
   statueMesh.rotation.x = TREASURY_TOPPLED_STATUE.tiltXDeg * DEG2RAD;
   meshes.push(statueMesh);
 
-  // 10. Three large cracked clay amphorae with tied linen cloth mouths
+  // 10. Three hand-made weathered clay jars with varied organic profiles & ruffled rope-tied linen covers (S05)
   const amphoraParts: GeometryPart[] = [];
   const clothParts: GeometryPart[] = [];
-  const amphoraProfile = [
-    new THREE.Vector2(0.13, 0.0),
-    new THREE.Vector2(0.22, 0.18),
-    new THREE.Vector2(0.275, 0.44),
-    new THREE.Vector2(0.24, 0.66),
-    new THREE.Vector2(0.135, 0.78),
-    new THREE.Vector2(0.15, 0.87),
-    new THREE.Vector2(0.125, 0.9),
+  const jarSeg = Math.max(20, seg + 6);
+
+  // Distinct hand-thrown amphora profiles [radius, height] so no two jars read as copies
+  const jarProfiles: Array<Array<[number, number]>> = [
+    // Jar 0 (foreground): classic ovoid storage jar, full rounded belly, narrow base ring
+    [
+      [0.0, 0.0],
+      [0.125, 0.0],
+      [0.132, 0.025],
+      [0.165, 0.1],
+      [0.218, 0.22],
+      [0.258, 0.36],
+      [0.272, 0.49],
+      [0.262, 0.61],
+      [0.222, 0.71],
+      [0.158, 0.775],
+      [0.132, 0.815],
+      [0.136, 0.855],
+      [0.154, 0.885],
+      [0.146, 0.905],
+      [0.118, 0.895],
+    ],
+    // Jar 1 (mid): slightly taller, high-shouldered slenderer amphora
+    [
+      [0.0, 0.0],
+      [0.118, 0.0],
+      [0.124, 0.028],
+      [0.152, 0.11],
+      [0.202, 0.25],
+      [0.244, 0.42],
+      [0.264, 0.57],
+      [0.252, 0.68],
+      [0.205, 0.77],
+      [0.145, 0.835],
+      [0.126, 0.885],
+      [0.132, 0.925],
+      [0.148, 0.955],
+      [0.14, 0.97],
+      [0.112, 0.96],
+    ],
+    // Jar 2 (rear): broader, lower-bellied heavy clay vessel
+    [
+      [0.0, 0.0],
+      [0.138, 0.0],
+      [0.144, 0.024],
+      [0.184, 0.1],
+      [0.242, 0.23],
+      [0.276, 0.38],
+      [0.274, 0.51],
+      [0.244, 0.62],
+      [0.194, 0.705],
+      [0.146, 0.76],
+      [0.134, 0.805],
+      [0.142, 0.84],
+      [0.158, 0.865],
+      [0.148, 0.882],
+      [0.12, 0.872],
+    ],
   ];
-  for (const jar of TREASURY_AMPHORAE) {
+
+  // Build organic ruffled cloth cover draped over jar mouth, pinched at neck, flaring into scalloped pleats
+  const buildDrapedJarCloth = (
+    rimR: number,
+    neckR: number,
+    neckY: number,
+    topY: number,
+    jarIdx: number,
+  ): THREE.BufferGeometry => {
+    const radSeg = Math.max(24, jarSeg);
+    const rings = 9;
+    const pleatCountA = 7 + (jarIdx % 3);
+    const pleatCountB = 11 + ((jarIdx * 2) % 3);
+    const phaseA = jarIdx * 1.37 + 0.4;
+    const phaseB = jarIdx * 2.19 + 1.1;
+
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+
+    for (let j = 0; j <= rings; j++) {
+      const t = j / rings; // 0 = center of crown, 0.35 = rim, 0.52 = cinched neck, 1.0 = ruffled skirt hem
+      for (let i = 0; i <= radSeg; i++) {
+        const u = i / radSeg;
+        const theta = u * Math.PI * 2;
+        const foldA = Math.sin(theta * pleatCountA + phaseA);
+        const foldB = Math.cos(theta * pleatCountB + phaseB) * 0.45;
+        const asym = Math.sin(theta * 2 + phaseA * 0.7) * 0.25;
+        const wave = foldA + foldB + asym;
+
+        let r: number;
+        let y: number;
+        if (t <= 0.35) {
+          // Crown pulled taut over jar mouth with slight central dip and subtle gather wrinkles
+          const k = t / 0.35;
+          r = k * (rimR + 0.012);
+          const sag = (1 - k * k) * -0.012;
+          const rimRoll = Math.sin(k * Math.PI) * 0.008;
+          y = topY + 0.016 + sag + rimRoll + wave * 0.0025 * k;
+        } else if (t <= 0.54) {
+          // Drawn tight down into the rope-cinched neck waist
+          const k = (t - 0.35) / 0.19;
+          const s = k * k * (3 - 2 * k);
+          r = (rimR + 0.012) * (1 - s) + (neckR + 0.009) * s + wave * 0.003 * (1 - s * 0.5);
+          y = (topY + 0.014) * (1 - s) + neckY * s;
+        } else {
+          // Flared ruffled cloth skirt draping over the jar shoulder in irregular folds
+          const k = (t - 0.54) / 0.46;
+          const flare = Math.pow(k, 0.82);
+          const baseRadius = neckR + 0.01 + flare * 0.125;
+          const pleatRad = wave * 0.019 * flare;
+          const pleatDrop = (foldA * 0.022 + foldB * 0.014 + asym * 0.018) * k;
+          r = baseRadius + pleatRad;
+          y = neckY - flare * 0.145 - pleatDrop;
+        }
+        positions.push(Math.cos(theta) * r, y, Math.sin(theta) * r);
+        uvs.push(u * 2, t);
+      }
+    }
+    const stride = radSeg + 1;
+    for (let j = 0; j < rings; j++) {
+      for (let i = 0; i < radSeg; i++) {
+        const a = j * stride + i;
+        const b = a + 1;
+        const c = (j + 1) * stride + i;
+        const d = c + 1;
+        indices.push(a, c, b, b, c, d);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    g.setIndex(indices);
+    g.computeVertexNormals();
+    return g;
+  };
+
+  for (let jarIdx = 0; jarIdx < TREASURY_AMPHORAE.length; jarIdx++) {
+    const jar = TREASURY_AMPHORAE[jarIdx];
     const [ax, ay, az] = jar.centre;
     const baseY = ay - jar.height / 2;
     const ry = jar.turnYDeg * DEG2RAD;
+    const prof = jarProfiles[jarIdx % jarProfiles.length];
+    const pts = prof.map(([pr, py]) => new THREE.Vector2(pr, py));
+
+    const lathe = new THREE.LatheGeometry(pts, jarSeg);
+    // Subtle deterministic hand-thrown clay asymmetry & slight wheel-ribbed wobble
+    const posAttr = lathe.attributes.position as THREE.BufferAttribute;
+    const pPhase = jarIdx * 2.13 + 0.7;
+    for (let vi = 0; vi < posAttr.count; vi++) {
+      const vx = posAttr.getX(vi);
+      const vy = posAttr.getY(vi);
+      const vz = posAttr.getZ(vi);
+      const vr = Math.hypot(vx, vz);
+      if (vr > 0.02 && vy > 0.02) {
+        const ang = Math.atan2(vz, vx);
+        const wobble =
+          (Math.sin(ang * 2 + vy * 5.5 + pPhase) * 0.0045 +
+            Math.cos(ang * 3 - vy * 8.0 + pPhase * 1.4) * 0.0025) *
+          Math.sin(Math.min(1, vy / 0.85) * Math.PI);
+        const scale = (vr + wobble) / vr;
+        posAttr.setXYZ(vi, vx * scale, vy, vz * scale);
+      }
+    }
+    lathe.computeVertexNormals();
+
     amphoraParts.push({
-      geometry: new THREE.LatheGeometry(amphoraProfile, seg),
+      geometry: lathe,
       matrix: makeTransform(ax, baseY, az, 0, ry, 0),
     });
-    // Twin amphora handles
-    for (const s of [-1, 1]) {
-      amphoraParts.push({
-        geometry: new THREE.TorusGeometry(0.1, 0.022, 6, 10, Math.PI),
+
+    // Subtle compact hand-pinched shoulder lugs on jars 1 & 2 (jar 0 stays clean ovoid like S05 foreground)
+    if (jarIdx > 0) {
+      const lugY = baseY + prof[8][1] - 0.04;
+      const lugR = prof[8][0] + 0.006;
+      for (const s of [-1, 1]) {
+        amphoraParts.push({
+          geometry: new THREE.TorusGeometry(0.055, 0.016, 6, 10, Math.PI),
+          matrix: makeTransform(
+            ax + Math.cos(ry) * s * lugR,
+            lugY,
+            az - Math.sin(ry) * s * lugR,
+            0,
+            ry,
+            s * -Math.PI / 2,
+          ),
+        });
+      }
+    }
+
+    // Ruffled draped linen cloth cover + multi-turn hemp cord tied around the neck
+    const rimR = prof[12][0];
+    const neckR = prof[10][0];
+    const neckY = prof[10][1];
+    const topY = prof[13][1];
+    clothParts.push({
+      geometry: buildDrapedJarCloth(rimR, neckR, neckY, topY, jarIdx),
+      matrix: makeTransform(ax, baseY, az, 0, ry, 0),
+    });
+    // 2 turns of cinched cord around the gathered cloth waist
+    for (let turn = 0; turn < 2; turn++) {
+      clothParts.push({
+        geometry: new THREE.TorusGeometry(neckR + 0.015, 0.0085, 6, jarSeg),
         matrix: makeTransform(
-          ax + Math.cos(ry) * s * 0.18,
-          baseY + 0.68,
-          az - Math.sin(ry) * s * 0.18,
+          ax,
+          baseY + neckY + (turn === 0 ? 0.007 : -0.009),
+          az,
+          Math.PI / 2 + (turn === 0 ? 0.03 : -0.03),
           0,
           ry,
-          s * -Math.PI / 2,
         ),
       });
     }
-    // Tied linen cloth cap draped over amphora mouth
-    clothParts.push({
-      geometry: new THREE.CylinderGeometry(0.145, 0.17, 0.12, seg),
-      matrix: makeTransform(ax, baseY + 0.85, az, 0, ry, 0),
-    });
-    clothParts.push({
-      geometry: new THREE.TorusGeometry(0.142, 0.014, 6, seg),
-      matrix: makeTransform(ax, baseY + 0.81, az, Math.PI / 2, 0, 0),
-    });
   }
   const amphoraGeom = mergeGeometryParts(amphoraParts);
   const amphoraClothGeom = mergeGeometryParts(clothParts);

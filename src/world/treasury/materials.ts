@@ -142,16 +142,20 @@ export function createTreasuryMaterials(atlas: TreasuryTextureAtlas): TreasuryMa
     map: atlas.clayAmphora.map,
     roughnessMap: atlas.clayAmphora.roughnessMap,
     bumpMap: atlas.clayAmphora.bumpMap,
-    bumpScale: 0.04,
-    roughness: 0.86,
-    metalness: 0.02,
+    bumpScale: 0.032,
+    roughness: 0.9,
+    metalness: 0.01,
   });
 
   const linenCloth = new THREE.MeshStandardMaterial({
     name: 'treasury_linen_cloth',
-    color: 0xb8a484,
-    roughness: 0.94,
+    roughnessMap: atlas.roughRockCeiling.roughnessMap,
+    bumpMap: atlas.roughRockCeiling.bumpMap,
+    bumpScale: 0.012,
+    color: 0xc7b79d,
+    roughness: 0.96,
     metalness: 0.0,
+    side: THREE.DoubleSide,
   });
 
   const tornChestCloth = new THREE.MeshStandardMaterial({
