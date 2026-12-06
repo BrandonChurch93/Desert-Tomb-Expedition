@@ -477,32 +477,78 @@ export function createExplorerSkinTextures(seed: number, size = 128): PbrTexture
   };
 }
 
-/** Weathered khaki/sand canvas cuff wrap for explorer forearms. */
+/** Dusty, worn, uneven-weave weathered canvas sleeves with dirt at cuffs/folds and frayed hem threads (Round 16 item 6). */
 export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSet {
-  const salt = hashInts(seed, hashString('hands.cuff'));
-  const gDust = coarseGrid(seed, salt, 10);
+  const salt = hashInts(seed, hashString('hands.cuff.r17'));
+  const gDust = coarseGrid(seed, salt, 6);
+  const gGrime = coarseGrid(seed, salt ^ 0x2b71, 10);
+  const gSlub = coarseGrid(seed, salt ^ 0x41c3, 18);
+  const gFib = coarseGrid(seed, salt ^ 0x73e9, 24);
   const albedo = new Uint8Array(size * size * 4);
   const rough = new Uint8Array(size * size * 4);
   const height = new Float32Array(size * size);
 
   for (let y = 0; y < size; y++) {
     const v = y / size;
+    // Soft irregular transverse cloth folds (darker grime settled inside troughs, ZERO periodic grid!)
+    const foldWave =
+      0.5 +
+      0.30 * Math.sin(v * Math.PI * 4.7 + 0.6) +
+      0.16 * Math.cos(v * Math.PI * 10.3 - 0.9);
+    const hemBand = v < 0.14 ? 1.0 : 0.0;
+    const hemSeam = Math.abs(v - 0.14) < 0.014 ? 1.0 : 0.0;
+    // Darker wear & dirt band near the cuff rim (v = 0..0.24)
+    const cuffWear = Math.max(0, 1.0 - v / 0.26);
     for (let x = 0; x < size; x++) {
       const u = x / size;
-      const weave = (Math.sin(u * 36 * Math.PI * 2) * 0.5 + 0.5) * 0.5 +
-        (Math.sin(v * 36 * Math.PI * 2) * 0.5 + 0.5) * 0.5;
-      const dust = sampleGrid(gDust, 10, u, v);
-      const h = weave * 0.7 + dust * 0.2 + pixelHash(x, y, salt) * 0.1;
-      height[y * size + x] = h;
+      // Purely organic non-periodic linen slub & felted canvas grain (no checkerboard warp/weft grid!)
+      const dust = sampleGrid(gDust, 6, u, v);
+      const grime = sampleGrid(gGrime, 10, u, v);
+      const slub = sampleGrid(gSlub, 18, u, v);
+      const streak = sampleGrid(gFib, 24, (u * 0.45 + v * 0.12) % 1, v);
+      const grit = pixelHash(x, y, salt ^ 0x55a1);
+      const clothGrain = slub * 0.42 + streak * 0.36 + grit * 0.22;
 
-      const k = 0.74 + 0.26 * dust;
+      // Frayed stray threads along the cuff hem edge (v < 0.048)
+      const frayMask =
+        v < 0.048 &&
+        ((Math.abs(((u * 9.0 + 0.13) % 1) - 0.5) < 0.045 && v < 0.042) ||
+          (Math.abs(((u * 13.0 + 0.61) % 1) - 0.5) < 0.032 && v < 0.032))
+          ? 1.0
+          : 0.0;
+      const hemEdgeShadow = v < 0.022 && frayMask < 0.5 ? 1.0 : 0.0;
+      const stitchDash = Math.abs(v - 0.115) < 0.006 && ((Math.floor(u * 23) & 1) === 0) ? 1.0 : 0.0;
+
+      let h = foldWave * 0.42 + clothGrain * 0.36 + dust * 0.14 + grit * 0.08;
+      if (hemBand > 0.5) h += 0.08;
+      if (hemSeam > 0.5) h -= 0.26;
+      if (hemEdgeShadow > 0.5) h -= 0.24;
+      if (stitchDash > 0.5) h += 0.14;
+      if (frayMask > 0.5) h += 0.20;
+      height[y * size + x] = Math.max(0, Math.min(1, h));
+
+      // Darker dirt & sweat wear at cuffs and inside fold troughs, dusty limestone on high ridges
+      const foldDark = 0.74 + 0.26 * foldWave;
+      const cuffDark = 1.0 - cuffWear * (0.26 + 0.16 * grime);
+      let k = (0.60 + 0.16 * clothGrain + 0.12 * dust - 0.12 * grime) * foldDark * cuffDark;
+      if (hemSeam > 0.5 || hemEdgeShadow > 0.5) k *= 0.60;
+      if (stitchDash > 0.5) k *= 0.76;
+      if (frayMask > 0.5) k = Math.min(1.0, k * 1.20);
+
+      // Worn expedition khaki / dull olive canvas with crisp stitched hem bands near cuff edges (R19 item 2)
+      const hemLineA = Math.exp(-Math.pow((v - 0.10) / 0.012, 2));
+      const hemLineB = Math.exp(-Math.pow((v - 0.90) / 0.012, 2));
+      const cuffStitch = Math.sin(u * Math.PI * 48.0) > 0.05 ? 1.0 : 0.0;
+      const stitchDark = (hemLineA + hemLineB) * (0.38 + 0.50 * cuffStitch);
+      const dustLift = Math.max(0, dust - 0.50) * 28.0 * foldWave;
       const o = (y * size + x) * 4;
-      albedo[o] = clampByte(168 * k);
-      albedo[o + 1] = clampByte(146 * k);
-      albedo[o + 2] = clampByte(110 * k);
+      const sMul = 1.0 - 0.48 * stitchDark;
+      albedo[o] = clampByte((158 * k + dustLift * 0.92) * sMul);
+      albedo[o + 1] = clampByte((168 * k + dustLift * 0.96) * sMul);
+      albedo[o + 2] = clampByte((174 * k + dustLift * 1.00) * sMul);
       albedo[o + 3] = 255;
 
-      const rVal = clampByte((0.84 + (1 - weave) * 0.12) * 255);
+      const rVal = clampByte((0.90 + (1 - clothGrain) * 0.07 + grime * 0.03) * 255);
       rough[o] = rVal;
       rough[o + 1] = rVal;
       rough[o + 2] = rVal;
@@ -511,29 +557,91 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
   }
   return {
     map: makeDataTexture(albedo, size, size, true, true),
-    normalMap: heightToNormalMap(height, size, 2.5),
+    normalMap: heightToNormalMap(height, size, 1.05),
     roughnessMap: makeDataTexture(rough, size, size, false, true),
   };
 }
 
-/** Deterministic teardrop flame alpha/color texture (for torch flame layers). */
-export function createFlameTexture(size = 64): THREE.DataTexture {
+/** Soft luminous leaning torch flame texture (256x256, white-yellow root, warm orange tips, ZERO hard edge, ZERO red rim, T-A DS T1). */
+export function createFlameTexture(size = 256, seed = 20261202): THREE.DataTexture {
+  const salt = hashInts(seed >>> 0, hashString('hands.flame.r3'));
+  const gA = coarseGrid(seed >>> 0, salt, 5);
+  const gB = coarseGrid(seed >>> 0, salt ^ 0x3c91, 11);
+  const gC = coarseGrid(seed >>> 0, salt ^ 0x9e17, 21);
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
-    // v = 0 at bottom (base), v = 1 at top (tip)
+    // v = 0 at bottom (inside charred cloth mouth), v = 1 at top (soft fading tip)
     const v = 1 - (y + 0.5) / size;
     for (let x = 0; x < size; x++) {
-      const u = ((x + 0.5) / size) * 2 - 1;
-      const width = Math.max(0.05, Math.sin(Math.pow(v, 0.65) * Math.PI) * (1 - v * 0.45));
-      const d = Math.hypot(u / width, (v - 0.35) / 0.65);
-      const a = Math.max(0, 1 - d);
-      const smooth = a * a * (3 - 2 * a);
-      const core = Math.max(0, 1 - d * 1.65);
+      const uRaw = ((x + 0.5) / size) * 2 - 1;
+      const nA = sampleGrid(gA, 5, uRaw * 0.5 + 0.5, v * 0.85) * 2 - 1;
+      const nB = sampleGrid(gB, 11, uRaw * 0.5 + 0.5, v * 1.2) * 2 - 1;
+      const nC = sampleGrid(gC, 21, uRaw * 0.5 + 0.5, v * 1.55) * 2 - 1;
+      // Natural lean to one side (left-leaning tongue matching T-A)
+      const sway = -(0.34 * Math.pow(v, 1.12) + 0.08 * Math.sin(v * 3.8) + nA * 0.14 + nB * 0.07) * Math.pow(v, 0.50);
+      const u = uRaw - sway;
+      // Fuller teardrop flame envelope matching T-A (broad luminous base, licking organic tongues, soft feathered tip)
+      const baseEnv = Math.sin(Math.pow(Math.max(0.001, Math.min(0.999, v)), 0.46) * Math.PI);
+      const width = Math.max(0.08, 0.68 * baseEnv * (1 - v * 0.38) * (1 + (nA * 0.22 + nB * 0.14) * Math.pow(v, 0.55)));
+      const dMain = Math.hypot(u / width, (v - 0.36) / 0.56);
+      // Secondary full licking tongue leaning same direction
+      const sideU = uRaw - (-(0.16 * Math.pow(v, 0.92) - 0.14) + nA * 0.12);
+      const dSide = Math.hypot(sideU / Math.max(0.06, width * 0.52), (v - 0.48) / 0.40);
+      const d = Math.min(dMain, dSide * 1.08);
+      // Smooth feathered density — zero hard cutoff!
+      const raw = Math.max(0, 1 - d + (nB * 0.12 + nC * 0.06) * v);
+      const density = Math.min(1, raw * raw * (3 - 2 * Math.min(1, raw)));
+      // Quadratic feather on alpha so outer edge dissolves seamlessly into dark air
+      const edgeFade = Math.max(0, 1 - Math.pow(Math.abs(uRaw), 3.0)) * Math.max(0, 1 - Math.pow(Math.max(0, (v - 0.76) / 0.24), 2.0));
+      const alpha = Math.pow(density, 1.45) * edgeFade;
+      // Full, bright cream-white hot core in the lower/mid flame (T-A)
+      const coreD = Math.hypot(u / Math.max(0.06, width * 0.56), (v - 0.26) / 0.34);
+      const coreRaw = Math.max(0, 1 - coreD);
+      const core = coreRaw * coreRaw * (3 - 2 * coreRaw);
+      // Vivid bright orange outer body -> luminous warm white-yellow core (T-A)
+      const tipWarm = Math.max(0, 1 - v * 0.62);
+      const r = Math.min(1, density * 1.0 + core * 0.40);
+      const g = Math.min(1, density * (0.44 + 0.26 * tipWarm) + core * 0.68);
+      const b = Math.min(1, Math.pow(core, 1.20) * 0.88 + density * density * tipWarm * 0.05);
       const o = (y * size + x) * 4;
-      data[o] = clampByte(255 * Math.min(1, smooth * 1.25));
-      data[o + 1] = clampByte(255 * Math.min(1, smooth * 0.55 + core * 0.65));
-      data[o + 2] = clampByte(255 * Math.min(1, core * 0.72));
-      data[o + 3] = clampByte(255 * smooth);
+      data[o] = clampByte(255 * r);
+      data[o + 1] = clampByte(255 * g);
+      data[o + 2] = clampByte(255 * b);
+      data[o + 3] = clampByte(255 * Math.min(1, alpha));
+    }
+  }
+  return makeDataTexture(data, size, size, true, false);
+}
+
+/** Soft translucent curling thin grey smoke wisp texture rising above the torch flame (T-A DS T1). */
+export function createSmokeTexture(size = 128, seed = 20261202): THREE.DataTexture {
+  const salt = hashInts(seed >>> 0, hashString('hands.smoke.r3'));
+  const gA = coarseGrid(seed >>> 0, salt, 5);
+  const gB = coarseGrid(seed >>> 0, salt ^ 0x71b3, 12);
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const v = 1 - (y + 0.5) / size; // 0 at bottom (above flame tips), 1 at top (dissipated)
+    for (let x = 0; x < size; x++) {
+      const uRaw = ((x + 0.5) / size) * 2 - 1;
+      const nA = sampleGrid(gA, 5, uRaw * 0.5 + 0.5, v) * 2 - 1;
+      const nB = sampleGrid(gB, 12, uRaw * 0.5 + 0.5, v) * 2 - 1;
+      // Follows the flame's lean and curls into delicate thin ribbons (dissolves to 0 well before ribbon edges!)
+      const drift = 0.14 * v + 0.12 * Math.sin(v * 5.0) + nA * 0.16;
+      const u = uRaw - drift;
+      const radius = 0.22 + v * 0.30;
+      const radial = Math.max(0, 1 - Math.abs(u) / radius);
+      const edgeFade = Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(uRaw) / 0.82), 3.0));
+      const vertEnv = Math.sin(Math.pow(v, 0.58) * Math.PI);
+      const curl = 0.48 + 0.52 * (nA * 0.52 + nB * 0.48);
+      const wisp = Math.max(0, radial * radial * edgeFade * vertEnv * curl);
+      const a = Math.min(1, wisp * 1.65);
+      // Warm neutral ash-grey smoke (ZERO blue cast, matching T-A's wispy torch smoke)
+      const o = (y * size + x) * 4;
+      const gVal = clampByte(138 + (1 - v) * 30 + nB * 14);
+      data[o] = clampByte(gVal + 6);
+      data[o + 1] = clampByte(gVal + 2);
+      data[o + 2] = clampByte(gVal - 6);
+      data[o + 3] = clampByte(255 * a);
     }
   }
   return makeDataTexture(data, size, size, true, false);
@@ -566,6 +674,8 @@ export class HandsMaterialLibrary {
   readonly emberGlow: THREE.MeshStandardMaterial;
   readonly flameOuter: THREE.MeshBasicMaterial;
   readonly flameCore: THREE.MeshBasicMaterial;
+  readonly smokePlume: THREE.MeshBasicMaterial;
+  readonly sparkEmber: THREE.MeshBasicMaterial;
   readonly brushBristle: THREE.MeshStandardMaterial;
 
   constructor(seed: number, textureSize = 128) {
@@ -593,8 +703,10 @@ export class HandsMaterialLibrary {
     const headdress = regSet(createMaskHeaddressTextures(this.seed, textureSize));
     const skin = regSet(createExplorerSkinTextures(this.seed, textureSize));
     const cuff = regSet(createCanvasCuffTextures(this.seed, textureSize));
-    const flameTex = createFlameTexture(64);
+    const flameTex = createFlameTexture(256, this.seed);
     this.textures.push(flameTex);
+    const smokeTex = createSmokeTexture(128, this.seed);
+    this.textures.push(smokeTex);
 
     this.charredWood = regMat(new THREE.MeshStandardMaterial({
       name: 'hands_charred_wood',
@@ -752,9 +864,9 @@ export class HandsMaterialLibrary {
 
     this.emberGlow = regMat(new THREE.MeshStandardMaterial({
       name: 'hands_ember_glow',
-      color: new THREE.Color('#2a1208'),
-      emissive: new THREE.Color('#ff5210'),
-      emissiveIntensity: 2.2,
+      color: new THREE.Color('#2a1006'),
+      emissive: new THREE.Color('#ff5e12'),
+      emissiveIntensity: 3.1,
       roughness: 0.85,
       metalness: 0.05,
     }));
@@ -762,10 +874,10 @@ export class HandsMaterialLibrary {
     this.flameOuter = regMat(new THREE.MeshBasicMaterial({
       name: 'hands_flame_outer',
       map: flameTex,
-      color: new THREE.Color('#ff8c24'),
+      color: new THREE.Color('#ffaa3c'),
       transparent: true,
-      opacity: 0.92,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.94,
+      blending: THREE.NormalBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
     }));
@@ -773,12 +885,31 @@ export class HandsMaterialLibrary {
     this.flameCore = regMat(new THREE.MeshBasicMaterial({
       name: 'hands_flame_core',
       map: flameTex,
-      color: new THREE.Color('#fff2b8'),
+      color: new THREE.Color('#fff9e4'),
       transparent: true,
-      opacity: 0.96,
+      opacity: 0.98,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide,
+    }));
+
+    this.smokePlume = regMat(new THREE.MeshBasicMaterial({
+      name: 'hands_smoke_plume',
+      map: smokeTex,
+      color: new THREE.Color('#9c948c'),
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }));
+
+    this.sparkEmber = regMat(new THREE.MeshBasicMaterial({
+      name: 'hands_spark_ember',
+      color: new THREE.Color('#ff6e14'),
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
     }));
 
     this.brushBristle = regMat(new THREE.MeshStandardMaterial({
