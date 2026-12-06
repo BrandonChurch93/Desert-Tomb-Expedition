@@ -1104,13 +1104,33 @@ export class ScorpionRig {
       const sinY = Math.sin(this.yawRad);
       const feetLocal: Array<[number, number]> = [];
       const kickBoosts: number[] = [];
+      const movingAction =
+        this.action === 'walk' ||
+        this.action === 'emerge' ||
+        this.action === 'back_away' ||
+        this.action === 'strike' ||
+        this.action === 'flinch';
       for (const leg of this.legs) {
         const dx = leg.plantedWorld.x - this.posX;
         const dz = leg.plantedWorld.z - this.posZ;
         const lx = dx * cosY - dz * sinY;
         const lz = dx * sinY + dz * cosY;
         feetLocal.push([lx, lz]);
-        kickBoosts.push(leg.inSwing ? 1.0 : leg.replantCooldownS > 0 ? 0.65 : 0.15);
+        // Zero hovering dust when idle/resting; smooth plant/lift dust puff only during active foot swing or fresh replant
+        let dustBoost = 0;
+        if (leg.inSwing) {
+          // Smooth bell curve peaking right after lift-off and just before touch-down
+          const p = Math.max(0, Math.min(1, leg.swingElapsedS / Math.max(0.01, leg.swingDurationS)));
+          dustBoost = 0.35 + 0.65 * Math.sin(p * Math.PI);
+        } else if (leg.replantCooldownS > 0) {
+          // Smooth decay over the 0.25 s post-plant settle window
+          dustBoost = Math.max(0, Math.min(1, leg.replantCooldownS / 0.25)) * 0.85;
+        } else if (movingAction && this.action === 'strike') {
+          // Brief floor brace dust during active lunge only
+          const brace = Math.sin(Math.min(1, this.actionElapsedS / 0.45) * Math.PI);
+          dustBoost = Math.max(0, brace) * 0.35;
+        }
+        kickBoosts.push(dustBoost);
       }
       updater(feetLocal, this.elapsedSeconds, kickBoosts);
     }
@@ -1144,13 +1164,14 @@ export class ScorpionRig {
       const s = c.sideSign;
       const work = alive * Math.sin(t * 4.2 + i * 1.9) * 0.04;
 
-      // Visible forward pedipalp arms with angled elbows + broad faceted outer pincer wedges (Round 21 Clay 2 S09)
+      // Visible forward pedipalp arms with angled elbows + broad outer pincer wedges;
+      // threat spread yaw clears Gold King 7/8 collider bounds positively through stance and strike without altering scale (Round 22)
       const fold = 1 - c.springSpread;
-      const shoulderYaw = s * (0.42 - fold * 0.14);
-      const shoulderLift = s * (0.14 - fold * 0.06 + (c.springLift - 0.24) * 0.12) - this.bodyRoll;
+      const shoulderYaw = s * (0.31 - fold * 0.14);
+      const shoulderLift = s * (0.20 - fold * 0.06 + (c.springLift - 0.24) * 0.12) - this.bodyRoll;
       c.shoulderGroup.rotation.set(-this.bodyPitch * 0.60, shoulderYaw, shoulderLift);
 
-      const elbowYaw = -s * (0.94 - fold * 0.12);
+      const elbowYaw = -s * (0.98 - fold * 0.12);
       c.forearmGroup.rotation.set(0, elbowYaw, s * (0.10 + (c.springLift - 0.24) * 0.06));
 
       const palmYaw = -s * (0.22 - fold * 0.06);

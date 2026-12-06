@@ -305,6 +305,7 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
   const dustStartQuad = q;
   const writeDustQuadsForFoot = (
     posArr: Float32Array,
+    colArr: Float32Array,
     footIdx: number,
     fx: number,
     fz: number,
@@ -313,33 +314,38 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     kickBoost = 0,
   ) => {
     const sideSign = fx < 0 ? -1 : 1;
+    const clampedBoost = Math.max(0, Math.min(1, kickBoost));
+    const active = clampedBoost > 0.005;
     const specs: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-      // (dx, dz, halfW, height, yawRad, alpha) — grounded, high-contrast billowing dust moving outward from each foot
-      [ sideSign * 0.06,  0.14, 1.08, 0.78,  sideSign * 0.14, 0.88],
-      [ sideSign * 0.28, -0.06, 0.98, 0.66, -sideSign * 0.42, 0.82],
-      [-sideSign * 0.36,  0.08, 1.02, 0.60,  sideSign * 0.32, 0.78],
-      [-sideSign * 0.08,  0.22, 0.94, 0.72,  sideSign * 0.68, 0.74],
+      // (dx, dz, halfW, height, yawRad, alpha) — grounded billowing dust ONLY during active foot lift/plant/strike
+      [ sideSign * 0.06,  0.14, 1.02, 0.72,  sideSign * 0.14, 0.86],
+      [ sideSign * 0.26, -0.06, 0.92, 0.62, -sideSign * 0.42, 0.80],
+      [-sideSign * 0.32,  0.08, 0.96, 0.56,  sideSign * 0.32, 0.76],
+      [-sideSign * 0.08,  0.20, 0.88, 0.66,  sideSign * 0.68, 0.72],
     ];
     for (let k = 0; k < specs.length; k++) {
       const [dx, dz, halfW, h, yaw, alpha] = specs[k];
       const qIdx = dustStartQuad + footIdx * dustQuadsPerFoot + k;
       const vBase = qIdx * 4;
-      // Continuous organic drift + outward kick-up expansion when foot steps/lands
+      // Continuous organic drift + outward kick-up expansion when foot steps/lands; collapses to 0 when idle
       const phase = timeSec * (1.8 + k * 0.45) + footIdx * 1.37 + k * 1.91;
-      const driftX = sideSign * (0.06 + 0.12 * kickBoost) * Math.sin(phase);
-      const driftZ = (0.05 + 0.09 * kickBoost) * Math.cos(phase * 0.85);
-      const scaleW = halfW * (1.0 + 0.10 * Math.sin(phase * 1.1) + 0.22 * kickBoost);
-      const scaleH = h * (1.0 + 0.12 * Math.cos(phase * 0.9) + 0.28 * kickBoost);
+      const heightFactor = active ? Math.pow(clampedBoost, 0.68) : 0;
+      const widthFactor = active ? (0.45 + 0.55 * heightFactor) : 0;
+      const driftX = sideSign * (0.04 + 0.12 * clampedBoost) * Math.sin(phase);
+      const driftZ = (0.04 + 0.09 * clampedBoost) * Math.cos(phase * 0.85);
+      const scaleW = halfW * widthFactor * (1.0 + 0.08 * Math.sin(phase * 1.1));
+      const scaleH = h * heightFactor * (1.0 + 0.10 * Math.cos(phase * 0.9));
+      const dynAlpha = active ? alpha * clampedBoost : 0;
       const cx = fx + dx + driftX;
       const cz = fz + dz + driftZ;
       const dynYaw = yaw + 0.14 * Math.sin(phase * 0.7);
       const cosY = Math.cos(dynYaw);
       const sinY = Math.sin(dynYaw);
       const corners: ReadonlyArray<readonly [number, number, number, number]> = [
-        [-scaleW, 0.01, 0.51, 0.01],
-        [ scaleW, 0.01, 0.99, 0.01],
-        [ scaleW, 0.01 + scaleH, 0.99, 0.99],
-        [-scaleW, 0.01 + scaleH, 0.51, 0.99],
+        [-scaleW, 0.008, 0.51, 0.01],
+        [ scaleW, 0.008, 0.99, 0.01],
+        [ scaleW, 0.008 + scaleH, 0.99, 0.99],
+        [-scaleW, 0.008 + scaleH, 0.51, 0.99],
       ];
       for (let c = 0; c < 4; c++) {
         const [lx, ly, u, v] = corners[c];
@@ -347,16 +353,16 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
         posArr[vi * 3] = cx + lx * cosY;
         posArr[vi * 3 + 1] = ly;
         posArr[vi * 3 + 2] = cz + lx * sinY;
+        colArr[vi * 4 + 3] = dynAlpha;
         if (initAttrs) {
           normals[vi * 3] = 0;
           normals[vi * 3 + 1] = 0.92;
           normals[vi * 3 + 2] = 0.39;
           uvs[vi * 2] = u;
           uvs[vi * 2 + 1] = v;
-          colors[vi * 4] = 1.0;
-          colors[vi * 4 + 1] = 0.94;
-          colors[vi * 4 + 2] = 0.84;
-          colors[vi * 4 + 3] = alpha;
+          colArr[vi * 4] = 1.0;
+          colArr[vi * 4 + 1] = 0.94;
+          colArr[vi * 4 + 2] = 0.84;
         }
       }
       if (initAttrs) {
@@ -371,7 +377,7 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     }
   };
   for (let i = 0; i < footZones.length; i++) {
-    writeDustQuadsForFoot(positions, i, footZones[i][0], footZones[i][1], true);
+    writeDustQuadsForFoot(positions, colors, i, footZones[i][0], footZones[i][1], true, 0, 0);
   }
 
   const geo = new THREE.BufferGeometry();
@@ -421,7 +427,9 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
     footKickBoosts?: ReadonlyArray<number>,
   ) => {
     const posAttr = geo.getAttribute('position') as THREE.BufferAttribute;
+    const colAttr = geo.getAttribute('color') as THREE.BufferAttribute;
     const arr = posAttr.array as Float32Array;
+    const colArr = colAttr.array as Float32Array;
     const count = Math.min(footCount, feetLocalXZ.length);
     for (let i = 0; i < count; i++) {
       const [fx, fz] = feetLocalXZ[i];
@@ -444,9 +452,10 @@ function buildFootDustMesh(): { mesh: THREE.Mesh; geo: THREE.BufferGeometry; mat
         }
       }
       const boost = footKickBoosts ? (footKickBoosts[i] ?? 0) : 0;
-      writeDustQuadsForFoot(arr, i, fx, fz, false, timeSec, boost);
+      writeDustQuadsForFoot(arr, colArr, i, fx, fz, false, timeSec, boost);
     }
     posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
   };
   return { mesh, geo, mat, tex };
 }
@@ -496,33 +505,34 @@ export async function loadScorpionHeroIntoRig(
     }
   });
 
-  // Zero-emissive Round 21 true glossy jet-black obsidian chitin (suppresses uniform metallic brass rim while keeping crisp edge highlights):
+  // Zero-emissive Round 22 glossy obsidian chitin:
+  // Eliminates uniform grazing light outline while preserving directional firelit orange streaks & crisp dorsal plate separation
   const material = new THREE.MeshPhysicalMaterial({
     name: 'scorpion_hero_chitin_pbr',
     color: new THREE.Color(0xffffff),
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.05, 1.05),
+    normalScale: new THREE.Vector2(1.22, 1.22),
     aoMap: orm,
-    aoMapIntensity: 0.78,
+    aoMapIntensity: 0.90,
     roughnessMap: orm,
-    roughness: 0.72,
+    roughness: 0.66,
     metalnessMap: orm,
     metalness: 0.0,
-    ior: 1.56,
-    clearcoat: 0.90,
-    clearcoatRoughness: 0.09,
+    ior: 1.50,
+    clearcoat: 0.54,
+    clearcoatRoughness: 0.14,
     sheen: 0.0,
-    specularIntensity: 1.0,
+    specularIntensity: 0.92,
     specularColor: new THREE.Color(0xffffff),
-    envMapIntensity: 0.76,
+    envMapIntensity: 0.52,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
 
-  // Dedicated glossy jet-black chitin equirectangular envMap (Round 21 S09):
-  // Deep dark obsidian cavern ambient so body reads JET BLACK, crisp overhead starry-vault specular bands across the
-  // head shield & overlapping tergite plates, and narrow high-exponent torch glints ONLY on sharp edges (NO broad brass rim wash!).
+  // Dedicated glossy obsidian chitin equirectangular envMap (Round 22 S09 / T-G / T-H / kit/04-LOOK.md):
+  // Deep dark cavern floor & side silhouettes (NO uniform light outline), crisp overhead-front dorsal catchlight
+  // that separates individual overlapping tergite plates, and asymmetric directional orange flame streaks.
   const buildWarmFirelitEnvTexture = (): THREE.DataTexture => {
     const w = 128;
     const h = 64;
@@ -536,19 +546,15 @@ export async function loadScorpionHeroIntoRig(
       power: number;
       rgb: readonly [number, number, number];
     }> = [
-      // Crisp overhead-front starry vault specular band (illuminates head shield, overlapping back plates & tail curve as glossy black chitin)
-      { dx:  0.00, dy:  0.80, dz:  0.60, power: 26.0, rgb: [2.45, 2.50, 2.70] },
-      // Narrow high-exponent front-flank torch glints (razor-thin highlights on claw edges & keels, NO uniform brass wash)
-      { dx: -0.84, dy:  0.28, dz:  0.46, power: 68.0, rgb: [2.10, 1.05, 0.36] },
-      { dx:  0.84, dy:  0.28, dz:  0.46, power: 68.0, rgb: [2.10, 1.05, 0.36] },
-      // Tight side torch specular glints on outer pincer bevels & toothed jaws
-      { dx: -0.95, dy:  0.22, dz: -0.22, power: 85.0, rgb: [1.85, 0.90, 0.30] },
-      { dx:  0.95, dy:  0.22, dz: -0.22, power: 85.0, rgb: [1.85, 0.90, 0.30] },
-      // Tight upper-rear specular edge highlights on tail barrels & overlapping tergite rims
-      { dx: -0.48, dy:  0.58, dz: -0.66, power: 72.0, rgb: [1.75, 0.92, 0.34] },
-      { dx:  0.48, dy:  0.58, dz: -0.66, power: 72.0, rgb: [1.75, 0.92, 0.34] },
-      // Subtle low sandstone bounce so underside stays deep obsidian while remaining readable
-      { dx:  0.00, dy: -0.45, dz:  0.89, power: 14.0, rgb: [0.42, 0.28, 0.16] },
+      // Crisp overhead-front catchlight along dorsal spine so every overlapping back plate lip catches light distinctly
+      { dx:  0.00, dy:  0.88, dz:  0.48, power: 18.0, rgb: [2.25, 2.18, 2.15] },
+      // Asymmetric directional gallery torch streaks (orange-gold reflections on flame-facing chitin faces only)
+      { dx: -0.76, dy:  0.44, dz:  0.48, power: 54.0, rgb: [2.35, 1.12, 0.34] },
+      { dx:  0.72, dy:  0.34, dz:  0.60, power: 62.0, rgb: [2.10, 1.00, 0.30] },
+      // Subtle upper-rear torch streak for curved metasoma tail segments
+      { dx: -0.44, dy:  0.62, dz: -0.65, power: 58.0, rgb: [1.55, 0.80, 0.28] },
+      // Soft low sandstone floor bounce so undersides remain dark obsidian without crushing
+      { dx:  0.00, dy: -0.48, dz:  0.88, power: 16.0, rgb: [0.34, 0.22, 0.12] },
     ];
 
     for (let y = 0; y < h; y++) {
