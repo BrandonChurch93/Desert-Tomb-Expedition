@@ -68,4 +68,106 @@ describe('the openable treasury exhibit', () => {
       unit.dispose();
     }
   });
+
+  it('verifies scorpion contact against the square-corner-folded cloth and triangle clearance at closed, halfway, and open states', () => {
+    const unit = buildTreasuryUnit({ seed: 1, tier: 'preview', blenderAssets: false });
+    try {
+      unit.group.updateMatrixWorld(true);
+      const cloth = unit.group.getObjectByName('treasury_chest_lining_cloth') as THREE.Mesh;
+      const rim = unit.group.getObjectByName('treasury_hero_chest_rim_wood') as THREE.Mesh;
+      const wood = unit.group.getObjectByName('treasury_hero_chest_lid_wood') as THREE.Mesh;
+      const bronze = unit.group.getObjectByName('treasury_hero_chest_lid_bronze') as THREE.Mesh;
+      const pieces = [
+        unit.group.getObjectByName('treasury_gold_scorpion_jewel') as THREE.Mesh,
+        unit.group.getObjectByName('treasury_gold_scorpion_jewel_inlay') as THREE.Mesh,
+      ];
+
+      // Cloth reaches all 4 square inner corners of the cedar rim (no pulled-in rounded cushion corners)
+      const rimBox = new THREE.Box3().setFromObject(rim);
+      const clothBox = new THREE.Box3().setFromObject(cloth);
+      const rimThick = 0.048;
+      expect(Math.abs(clothBox.min.x - (rimBox.min.x + rimThick))).toBeLessThan(0.005);
+      expect(Math.abs(clothBox.max.x - (rimBox.max.x - rimThick))).toBeLessThan(0.005);
+      expect(Math.abs(clothBox.min.z - (rimBox.min.z + rimThick))).toBeLessThan(0.005);
+      expect(Math.abs(clothBox.max.z - (rimBox.max.z - rimThick))).toBeLessThan(0.005);
+
+      // Raycast down onto cloth triangles from jewel vertices to verify contact without sinking or floating
+      const ray = new THREE.Raycaster();
+      const down = new THREE.Vector3(0, -1, 0);
+      const jewelVerts: THREE.Vector3[] = [];
+      for (const piece of pieces) {
+        const pos = piece.geometry.getAttribute('position') as THREE.BufferAttribute;
+        for (let i = 0; i < pos.count; i++) {
+          jewelVerts.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(piece.matrixWorld));
+        }
+      }
+      const jewelMinY = Math.min(...jewelVerts.map(v => v.y));
+      let minClothGap = Infinity;
+      let contactVerts = 0;
+      for (let i = 0; i < jewelVerts.length; i += 2) {
+        const v = jewelVerts[i];
+        ray.set(new THREE.Vector3(v.x, clothBox.max.y + 0.4, v.z), down);
+        const hit = ray.intersectObject(cloth, false)[0];
+        expect(hit).toBeDefined();
+        const gap = v.y - hit.point.y;
+        if (gap < minClothGap) minClothGap = gap;
+        if (v.y <= jewelMinY + 0.012 && Math.abs(gap) <= 0.012) contactVerts++;
+      }
+      expect(minClothGap).toBeGreaterThan(-0.010);
+      expect(minClothGap).toBeLessThan(0.012);
+      expect(contactVerts).toBeGreaterThan(0);
+
+      // Exact triangle-to-vertex minimum distance in closed (0.0), halfway (0.5), and open (1.0) states
+      const extractTris = (mesh: THREE.Mesh): THREE.Triangle[] => {
+        const g = mesh.geometry;
+        const pos = g.getAttribute('position') as THREE.BufferAttribute;
+        const idx = g.index;
+        const count = idx ? idx.count : pos.count;
+        const out: THREE.Triangle[] = [];
+        for (let i = 0; i < count; i += 3) {
+          const a = idx ? idx.getX(i) : i;
+          const b = idx ? idx.getX(i + 1) : i + 1;
+          const c = idx ? idx.getX(i + 2) : i + 2;
+          out.push(
+            new THREE.Triangle(
+              new THREE.Vector3().fromBufferAttribute(pos, a).applyMatrix4(mesh.matrixWorld),
+              new THREE.Vector3().fromBufferAttribute(pos, b).applyMatrix4(mesh.matrixWorld),
+              new THREE.Vector3().fromBufferAttribute(pos, c).applyMatrix4(mesh.matrixWorld),
+            ),
+          );
+        }
+        return out;
+      };
+      const tmp = new THREE.Vector3();
+      const poseClearancesMm: Record<string, number> = {};
+      for (const [label, frac] of [['closed', 0.0], ['halfway', 0.5], ['open', 1.0]] as const) {
+        unit.setChestOpen(frac);
+        unit.group.updateMatrixWorld(true);
+        const lidTris = [...extractTris(wood), ...extractTris(bronze)];
+        let minDist = Infinity;
+        for (let i = 0; i < jewelVerts.length; i += 4) {
+          const v = jewelVerts[i];
+          for (const tri of lidTris) {
+            tri.closestPointToPoint(v, tmp);
+            const d = v.distanceTo(tmp);
+            if (d < minDist) minDist = d;
+          }
+        }
+        poseClearancesMm[label] = Number((minDist * 1000).toFixed(2));
+        expect(minDist).toBeGreaterThan(0.015);
+      }
+      if (process.env.CHEST_CLEARANCE_REPORT) {
+        console.info(
+          'Cloth contact: minGap=%d mm, contactVerts=%d; triangle clearances (mm): closed=%d, halfway=%d, open=%d',
+          Number((minClothGap * 1000).toFixed(2)),
+          contactVerts,
+          poseClearancesMm.closed,
+          poseClearancesMm.halfway,
+          poseClearancesMm.open,
+        );
+      }
+    } finally {
+      unit.dispose();
+    }
+  });
 });
