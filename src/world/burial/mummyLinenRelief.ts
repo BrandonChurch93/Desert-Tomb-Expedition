@@ -133,6 +133,19 @@ export function evaluateMummyLinenReliefSample(
 }
 
 /**
+ * Returns true unless `?mummyLinenRelief=0` (or `off`/`false`) is explicitly passed in the URL query string.
+ * Enables matched A/B shader captures without altering scene defaults, lighting, or settings.
+ */
+export function isMummyLinenReliefEnabled(search?: string): boolean {
+  const raw = search ?? (typeof window !== 'undefined' ? window.location.search : '');
+  if (!raw) return true;
+  const val = new URLSearchParams(raw).get('mummyLinenRelief');
+  if (val === null) return true;
+  const norm = val.trim().toLowerCase();
+  return norm !== '0' && norm !== 'false' && norm !== 'off';
+}
+
+/**
  * Attaches the R13 local linen-relief shader patch to burial_mummy_mat only.
  * Preserves single draw call, zero emissive, existing room lights, and outside-mask controls.
  */

@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { isPartStandIn } from '../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { applyMummyLinenReliefShader } from './mummyLinenRelief';
+import { applyMummyLinenReliefShader, isMummyLinenReliefEnabled } from './mummyLinenRelief';
 import { BURIAL_BOUNDS, BURIAL_DAIS, BURIAL_SARCOPHAGUS, type Vec3 } from './spec';
 
 export const BURIAL_MUMMY_BASE_URL = '/assets/burial/mummy';
@@ -157,7 +157,7 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
     emissive: new THREE.Color(0, 0, 0),
     emissiveIntensity: 0,
   });
-  if (id === 'mummy') {
+  if (id === 'mummy' && isMummyLinenReliefEnabled()) {
     applyMummyLinenReliefShader(mat);
   }
   return mat;
