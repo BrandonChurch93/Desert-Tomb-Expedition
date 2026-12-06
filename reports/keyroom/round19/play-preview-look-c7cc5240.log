@@ -1,0 +1,18 @@
+start tick 0 area 1 code 0d2ff8e585bf7058b09bbab6ab152801107740713a4aa4d899af07ebab5a1362
+POSE rest tick 15631 area 5 walker 0.000, -3.500, -66.000 keyTaken false trap false jammed false lockedOpen false doorProgress 0.0000 ceilingDrop 0.0000 torches true,true
+  STILL out/work/stills/keyroom_r19p_rest_fit.png 1360x765 preview samples 4 48.5 s sha256 398a252c413333c80bca560201fba612c6586231c24850a32a86147337d4f274
+  STILL out/work/stills/keyroom_r19p_rest_test.png 1360x765 preview samples 4 20.0 s sha256 3d9297a09d57b12e85393aada292b9d1f772f942444778c04748fbf229124e34
+key taken at tick 15693
+POSE half tick 15723 area 6 walker -0.500, -3.500, -67.200 keyTaken true trap true jammed false lockedOpen false doorProgress 0.5167 ceilingDrop 0.0194 torches true,true
+POSE shut tick 15752 area 6 walker -0.500, -3.500, -67.200 keyTaken true trap true jammed false lockedOpen false doorProgress 1.0000 ceilingDrop 0.0375 torches true,true
+  STILL out/work/stills/keyroom_r19p_shut_fit.png 1360x765 preview samples 4 19.0 s sha256 7ab672fae9549b8d02a28820a3f95edc367effa5737440893303170a1c529f2a
+  STILL out/work/stills/keyroom_r19p_shut_test.png 1360x765 preview samples 4 19.8 s sha256 47ba4d9c84aec84cc45c659244a6d604770f4fef9f965f49fe06b865ae91b635
+jam at tick 15973, 280 ticks after the key
+POSE jam0 tick 15973 area 6 walker -1.900, -3.500, -68.800 keyTaken true trap false jammed true lockedOpen true doorProgress 0.9944 ceilingDrop 0.1750 torches true,true
+  STILL out/work/stills/keyroom_r19p_jam0_fit.png 1360x765 preview samples 4 19.2 s sha256 d536468751974cd3488019906d69602912a6fe24fd4b4f974947670e21e6b786
+  STILL out/work/stills/keyroom_r19p_jam0_test.png 1360x765 preview samples 4 19.6 s sha256 1e960921db256798f795e8c0bd4440d2f312688e055afa843b28ebcc9d3dd3d1
+POSE flip tick 16090 area 6 walker -1.900, -3.500, -68.800 keyTaken true trap false jammed true lockedOpen true doorProgress 0.3444 ceilingDrop 0.1750 torches true,true
+POSE open tick 16153 area 6 walker -1.900, -3.500, -68.800 keyTaken true trap false jammed true lockedOpen true doorProgress 0.0000 ceilingDrop 0.1750 torches true,true
+  STILL out/work/stills/keyroom_r19p_open_fit.png 1360x765 preview samples 4 18.5 s sha256 fd1d65b9d153c060fde1c8bf6894fc30f002ca05535eb86773481de3ad0ac6dd
+  STILL out/work/stills/keyroom_r19p_open_test.png 1360x765 preview samples 4 20.3 s sha256 b064fa365d971343db13adc169aed70aa6bd9d9937488eb8e3d8566f2f96b9b2
+events tail: [{"tick":7919,"type":"state","detail":"pillars_lit (area 4: pillars)"},{"tick":9460,"type":"state","detail":"treasury_chest_opened (area 4a: treasury)"},{"tick":10247,"type":"state","detail":"treasury_wall_cleared (area 4a: treasury)"},{"tick":13285,"type":"state","detail":"pillars_mirrors_aligned (area 4: pillars)"},{"tick":13711,"type":"state","detail":"bridge_lit (area 5: bridge)"},{"tick":15692,"type":"state","detail":"keyroom_trap_active (area 6: keyroom)"}]
