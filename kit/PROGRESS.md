@@ -1209,7 +1209,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
 - `/root/king8_mpfb_figure_builder`: R50 completed its front and side projections. Keep the candidate for a player-height comparison on a suitable machine; no visual acceptance.
 - `/root/king4_mpfb_figure_builder`: Retained for burial R20. Original and shorter mask-reveal timing await a matched film comparison on an eligible machine. Do not retry on the unchanged worker.
-- `/root/escape_unit_builder`: Separate burial repair: oil, key, lid, lift, start escape once; preserve hand/drop and main’s drag guard. Gallery candidate b7f745f3 is not installed. Independent check: 52 passed, one timeout. No duplicate work.
+- `/root/escape_unit_builder`: Burial candidate fc32a8d6 follows gallery b7f745f3. Reported: typecheck and five focused burial tests passed. No independent burial playthrough. Gallery independently passed 52 checks; one timed out. Neither installed.
 
 ## Rounds
 
@@ -1229,7 +1229,7 @@ none
 
 ## Last report block
 
-Status 181: `out/status/status.txt`. One desktop walk reached camp with the mask through a locked lid. Escape never started. WIP 3821–3824 show burial, bridge and return. No repair installed or deployed. Next cutoff by 4:07 PM MT.
+Status 181: `out/status/status.txt`. Walk reached camp through a broken mask pickup; no escape. WIP 3821–3824 show burial, bridge and return. Burial candidate reported after cutoff; five focused tests, no independent playthrough. Neither repair installed. Next cutoff by 4:07 PM MT.
 
 ## Push log
 
@@ -3716,6 +3716,10 @@ Status 181: `out/status/status.txt`. One desktop walk reached camp with the mask
   - 3:37 PM MT: compaction, the five-hundred-and-ninety-seventh; four picture checks passed. Exits 0/0/0; 38,713 folded bytes; 22,687/24,000. Reading followed the 596 edit, sync, fetch, polls, Status 181 tick and walk-picture checks. Auxiliary log full.
 
   - 3:39 PM MT: compaction, the five-hundred-and-ninety-eighth; four picture checks passed, none blocked. Exits 0/0/0; 38,716 folded bytes; 22,690/24,000. The 597 entry, fetch and Status 181 draft preceded this reading. Auxiliary log full.
+
+  - 3:40 PM MT: compaction, the five-hundred-and-ninety-ninth; four picture checks passed, none blocked. Exits 0/0/0; 38,636 folded bytes; 22,610/24,000. Status 181 records and the 598 entry were present. Auxiliary log append failed: no space.
+
+  - 3:42 PM MT: compaction, the six-hundredth; picture check passed, four lines, none blocked. Exits 0/0/0; 38,636 folded bytes; 22,610/24,000. Status 181 push verified; burial candidate reported separately. Auxiliary log append failed: no space.
 
 ## From planning (Dec 1, 2026)
 

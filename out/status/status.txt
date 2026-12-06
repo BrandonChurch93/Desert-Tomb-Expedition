@@ -27,11 +27,11 @@ Attached: Desert Tomb Expedition - Work in Progress 3821 - Burial - Before the M
 
 ## Open items
 
-- STATED: Block pickup until the oil is lit and the lid unlocked and open. One deliberate mask lift must start the escape exactly once.
-- MEASURED: The gallery controls repair passed 52 of 53 independent checks. The scorpion cooldown and defeat check timed out. The repair is not installed.
+- STATED: Five focused burial tests passed in development. Still to verify in play: light the oil, unlock and open the lid, lift once to escape.
+- MEASURED: Gallery controls passed 52 of 53 independent checks. The scorpion test timed out at 120 seconds without a failed assertion. Neither repair is installed.
 - UNKNOWN: Normal-speed blade timing by eye, reliable use and dropping of both tools, and play in a physical headset.
 - MEASURED: 0 clear, 0 parked, 0 Accepted by Brandon. Stand-ins remain. UNKNOWN: project score, lowest scene and completion date. Aim 9; minimum 7.
 
 Renders / ElevenLabs credits: MEASURED: 720p walk stills; no new clip, production render or deployment. STATED: 2,085 of 3,000 credits last recorded; zero spent since your audio stop.
 
-Links: [Walk report and pictures](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private review page](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Links: [Walk report and pictures](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/616a05bd128125a8e0d75119d0dd5c38c29bbaef/reports/escape/desktop-gallery-to-escape-e33bd2e/README.md) · [Burial repair under test](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/commit/fc32a8d685016015b11d334997a09e99ef215f77) · [Build record](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private review page](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
