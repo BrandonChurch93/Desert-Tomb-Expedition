@@ -13,10 +13,9 @@
   "hands": {
     "left": {
       "glb": "hand_left.glb",
-      "bytes": 554524,
-      "vertices": 8053,
-      "polygons": 7947,
-      "triangles": 15922,
+      "bytes": 714620,
+      "vertices": 11151,
+      "triangles": 20940,
       "bones": [
         "lowerarm_l",
         "hand_l",
@@ -39,10 +38,9 @@
     },
     "right": {
       "glb": "hand_right.glb",
-      "bytes": 554532,
-      "vertices": 8053,
-      "polygons": 7947,
-      "triangles": 15922,
+      "bytes": 714632,
+      "vertices": 11151,
+      "triangles": 20940,
       "bones": [
         "lowerarm_r",
         "hand_r",
