@@ -1,0 +1,1890 @@
+{
+ "what": "fists41.py (King 1, round 41): what each of King 1's five fires gives his two fists when the matching baked\nsheets are not there (the one-sheet fallback), worked out by code. Nothing is drawn, no picture is made.",
+ "model": {
+  "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+  "bytes": 2264724,
+  "trianglesAsOccluders": 45608
+ },
+ "numbers": {
+  "torchLiveStrength": 3.2,
+  "torchLiveSpecularScale": 0.14,
+  "torchLiveDistanceM": 14.5,
+  "torchLiveDecay": 1.65,
+  "left2LightShiftM": [
+   0.5,
+   0.0,
+   0.35
+  ],
+  "left2LightDecay": 2.1,
+  "lightColourLinearTimesStrength": [
+   3.2,
+   0.8392,
+   0.1099
+  ],
+  "gain": 1.7280000000000002,
+  "glow": 0.2,
+  "goldGlowScale": 0.0,
+  "envKnee": 0.1,
+  "bakeTint": [
+   1.0,
+   0.9333,
+   1.5556
+  ],
+  "king": {
+   "metalness": 0.86,
+   "warmTint": [
+    0.92,
+    1.28,
+    2.2
+   ],
+   "ridgeGain": 1.08,
+   "cavityFloor": 0.6,
+   "cavityRoughness": 0.3,
+   "roughnessFloor": 0.32,
+   "mirrorFill": 0.68,
+   "mirrorFillGain": 0.32,
+   "exposure": 0.94,
+   "contrast": 1.75,
+   "kneeStart": 0.33,
+   "kneeCeiling": 2.6
+  }
+ },
+ "cameras": {
+  "gallery.look": [
+   0.0,
+   -2.014,
+   -71.277
+  ],
+  "gallery.test": [
+   -0.023,
+   -1.479,
+   -70.308
+  ],
+  "gallery.king1.close": [
+   -1.9,
+   -0.05,
+   -74.3
+  ]
+ },
+ "hands": {
+  "far hand": {
+   "vertices": 2906,
+   "areaM2": 0.16861,
+   "centre": [
+    -3.456,
+    -0.742,
+    -75.471
+   ],
+   "skin": {
+    "metalnessMapMean": 0.837,
+    "shareMetalBelowHalf": 0.0027,
+    "roughnessMean": 0.42,
+    "cavityMean": 0.277,
+    "specularColourMean": [
+     0.349,
+     0.271,
+     0.146
+    ],
+    "aoMean": 0.468
+   },
+   "cameras": {
+    "gallery.look": {
+     "distanceM": 5.58,
+     "shareOfSkinSeen": 0.237
+    },
+    "gallery.test": {
+     "distanceM": 6.24,
+     "shareOfSkinSeen": 0.229
+    },
+    "gallery.king1.close": {
+     "distanceM": 2.07,
+     "shareOfSkinSeen": 0.259
+    }
+   },
+   "fires": {
+    "left_2": {
+     "lamp": [
+      -3.4,
+      -1.0,
+      -77.35
+     ],
+     "liveLightAt": [
+      -2.9,
+      -1.0,
+      -77.0
+     ],
+     "liveLightDecay": 2.1,
+     "geometry": {
+      "distanceM": {
+       "min": 1.8,
+       "mean": 1.9,
+       "max": 2.01
+      },
+      "shareFacingLamp": 0.48,
+      "meanCosine": 0.276
+     },
+     "visibility": {
+      "shareFacingWithClearLine": 0.235,
+      "shareOfFacingCutByOwnBody": 0.51,
+      "shareOfFacingCutByPillar": 0.0,
+      "shareOfFacingCutByOtherKingBox": 0.0
+     },
+     "liveLight": {
+      "irradianceAtSkinMaxChannel": {
+       "mean": 0.27793,
+       "max": 1.27431
+      },
+      "shareLitThoughLineIsCut": 0.226
+     },
+     "bakedMatchingSheet": {
+      "lightAtSkinLuma": {
+       "mean": 0.34272,
+       "p90": 1.43308,
+       "max": 2.60146
+      }
+     },
+     "cameras": {
+      "gallery.look": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00105,
+        "p90": 0.00136,
+        "max": 0.05434
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00083,
+        "p90": 0.00049,
+        "max": 0.05434
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.037,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.02017,
+         "p90": 0.03472,
+         "max": 0.81198
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00106,
+         "p90": 0.00175,
+         "max": 0.04532
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.249
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.00011,
+         "p90": 2e-05,
+         "max": 0.01261
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00844,
+         "p90": 0.00575,
+         "max": 1.2027
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00892,
+         "p90": 0.01014,
+         "max": 1.20703
+        }
+       }
+      },
+      "gallery.test": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00133,
+        "p90": 0.00138,
+        "max": 0.1011
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00107,
+        "p90": 0.00075,
+        "max": 0.1011
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.04,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.01874,
+         "p90": 0.03462,
+         "max": 0.862
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00099,
+         "p90": 0.00174,
+         "max": 0.04874
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.249
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.00019,
+         "p90": 2e-05,
+         "max": 0.03736
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00681,
+         "p90": 0.00573,
+         "max": 1.29658
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00746,
+         "p90": 0.00652,
+         "max": 1.3025
+        }
+       }
+      },
+      "gallery.king1.close": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00226,
+        "p90": 0.00478,
+        "max": 0.45831
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00082,
+        "p90": 0.00102,
+        "max": 0.0803
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.034,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.02897,
+         "p90": 0.05837,
+         "max": 0.85625
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00152,
+         "p90": 0.00293,
+         "max": 0.0466
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.27
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.0011,
+         "p90": 0.00018,
+         "max": 0.51793
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.0188,
+         "p90": 0.01429,
+         "max": 1.28591
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.02148,
+         "p90": 0.01524,
+         "max": 1.30356
+        }
+       }
+      }
+     }
+    },
+    "left_3": {
+     "lamp": [
+      -3.4,
+      -1.0,
+      -80.85
+     ],
+     "liveLightAt": [
+      -3.4,
+      -1.0,
+      -80.85
+     ],
+     "liveLightDecay": 1.65,
+     "geometry": {
+      "distanceM": {
+       "min": 5.28,
+       "mean": 5.39,
+       "max": 5.5
+      },
+      "shareFacingLamp": 0.472,
+      "meanCosine": 0.277
+     },
+     "visibility": {
+      "shareFacingWithClearLine": 0.213,
+      "shareOfFacingCutByOwnBody": 0.494,
+      "shareOfFacingCutByPillar": 0.012,
+      "shareOfFacingCutByOtherKingBox": 0.14
+     },
+     "liveLight": {
+      "irradianceAtSkinMaxChannel": {
+       "mean": 0.05327,
+       "max": 0.19601
+      },
+      "shareLitThoughLineIsCut": 0.26
+     },
+     "bakedMatchingSheet": {
+      "lightAtSkinLuma": {
+       "mean": 0.03819,
+       "p90": 0.15868,
+       "max": 0.24919
+      }
+     },
+     "cameras": {
+      "gallery.look": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.0005,
+        "p90": 7e-05,
+        "max": 0.05431
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00021,
+        "p90": 0.0,
+        "max": 0.01761
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.028,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00259,
+         "p90": 0.00509,
+         "max": 0.08396
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00014,
+         "p90": 0.00026,
+         "max": 0.0047
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.067
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 4e-05,
+         "p90": 0.0,
+         "max": 0.01259
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00021,
+         "p90": 0.0002,
+         "max": 0.02699
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.0003,
+         "p90": 0.00037,
+         "max": 0.02753
+        }
+       }
+      },
+      "gallery.test": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00092,
+        "p90": 0.0,
+        "max": 0.05156
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00037,
+        "p90": 0.0,
+        "max": 0.05156
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.03,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00248,
+         "p90": 0.00434,
+         "max": 0.08871
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00013,
+         "p90": 0.00022,
+         "max": 0.00502
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.065
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.00014,
+         "p90": 0.0,
+         "max": 0.0115
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00019,
+         "p90": 0.00015,
+         "max": 0.02972
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00042,
+         "p90": 0.00026,
+         "max": 0.03023
+        }
+       }
+      },
+      "gallery.king1.close": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00088,
+        "p90": 0.00054,
+        "max": 0.08496
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00064,
+        "p90": 0.0,
+        "max": 0.08496
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.009,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00346,
+         "p90": 0.00665,
+         "max": 0.09165
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00018,
+         "p90": 0.00033,
+         "max": 0.00499
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.08
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.00015,
+         "p90": 0.0,
+         "max": 0.02756
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00045,
+         "p90": 0.00032,
+         "max": 0.03147
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.0007,
+         "p90": 0.00038,
+         "max": 0.07625
+        }
+       }
+      }
+     }
+    },
+    "left_4": {
+     "lamp": [
+      -3.4,
+      -1.0,
+      -84.35
+     ],
+     "liveLightAt": [
+      -3.4,
+      -1.0,
+      -84.35
+     ],
+     "liveLightDecay": 1.65,
+     "geometry": {
+      "distanceM": {
+       "min": 8.78,
+       "mean": 8.88,
+       "max": 9.0
+      },
+      "shareFacingLamp": 0.471,
+      "meanCosine": 0.277
+     },
+     "visibility": {
+      "shareFacingWithClearLine": 0.165,
+      "shareOfFacingCutByOwnBody": 0.486,
+      "shareOfFacingCutByPillar": 0.07,
+      "shareOfFacingCutByOtherKingBox": 0.333
+     },
+     "liveLight": {
+      "irradianceAtSkinMaxChannel": {
+       "mean": 0.0179,
+       "max": 0.06587
+      },
+      "shareLitThoughLineIsCut": 0.306
+     },
+     "bakedMatchingSheet": {
+      "lightAtSkinLuma": {
+       "mean": 0.00249,
+       "p90": 0.01037,
+       "max": 0.01725
+      }
+     },
+     "cameras": {
+      "gallery.look": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00021,
+        "p90": 2e-05,
+        "max": 0.02089
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 9e-05,
+        "p90": 0.0,
+        "max": 0.00971
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.001,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00016,
+         "p90": 0.00035,
+         "max": 0.00582
+        },
+        "glowUnderRoomCapture": {
+         "mean": 1e-05,
+         "p90": 2e-05,
+         "max": 0.00032
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.006
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 1e-05,
+         "p90": 0.0,
+         "max": 0.00236
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.0,
+         "p90": 0.0,
+         "max": 0.00025
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 1e-05,
+         "p90": 1e-05,
+         "max": 0.00236
+        }
+       }
+      },
+      "gallery.test": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00035,
+        "p90": 0.0,
+        "max": 0.02335
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00016,
+        "p90": 0.0,
+        "max": 0.02335
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.006,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00016,
+         "p90": 0.0003,
+         "max": 0.00618
+        },
+        "glowUnderRoomCapture": {
+         "mean": 1e-05,
+         "p90": 2e-05,
+         "max": 0.00035
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.005
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 3e-05,
+         "p90": 0.0,
+         "max": 0.00287
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.0,
+         "p90": 0.0,
+         "max": 0.00028
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 3e-05,
+         "p90": 0.0,
+         "max": 0.0033
+        }
+       }
+      },
+      "gallery.king1.close": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00031,
+        "p90": 0.00019,
+        "max": 0.02806
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00023,
+        "p90": 0.0,
+        "max": 0.02806
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.008,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00022,
+         "p90": 0.00042,
+         "max": 0.00632
+        },
+        "glowUnderRoomCapture": {
+         "mean": 1e-05,
+         "p90": 2e-05,
+         "max": 0.00034
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.008
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 3e-05,
+         "p90": 0.0,
+         "max": 0.00396
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.0,
+         "p90": 0.0,
+         "max": 0.00029
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 3e-05,
+         "p90": 1e-05,
+         "max": 0.00418
+        }
+       }
+      }
+     }
+    },
+    "right_2": {
+     "lamp": [
+      3.4,
+      -1.0,
+      -77.35
+     ],
+     "liveLightAt": [
+      3.4,
+      -1.0,
+      -77.35
+     ],
+     "liveLightDecay": 1.65,
+     "geometry": {
+      "distanceM": {
+       "min": 7.02,
+       "mean": 7.11,
+       "max": 7.23
+      },
+      "shareFacingLamp": 0.492,
+      "meanCosine": 0.247
+     },
+     "visibility": {
+      "shareFacingWithClearLine": 0.237,
+      "shareOfFacingCutByOwnBody": 0.517,
+      "shareOfFacingCutByPillar": 0.0,
+      "shareOfFacingCutByOtherKingBox": 0.0
+     },
+     "liveLight": {
+      "irradianceAtSkinMaxChannel": {
+       "mean": 0.02772,
+       "max": 0.11337
+      },
+      "shareLitThoughLineIsCut": 0.254
+     },
+     "bakedMatchingSheet": {
+      "lightAtSkinLuma": {
+       "mean": 0.01869,
+       "p90": 0.0657,
+       "max": 0.1155
+      }
+     },
+     "cameras": {
+      "gallery.look": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00174,
+        "p90": 0.00117,
+        "max": 0.05355
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00161,
+        "p90": 0.00112,
+        "max": 0.05355
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.041,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.01136,
+         "p90": 0.0268,
+         "max": 0.03916
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00058,
+         "p90": 0.00135,
+         "max": 0.0022
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.257
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.00026,
+         "p90": 2e-05,
+         "max": 0.01228
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00124,
+         "p90": 0.00366,
+         "max": 0.0071
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.0018,
+         "p90": 0.00407,
+         "max": 0.02593
+        }
+       }
+      },
+      "gallery.test": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00194,
+        "p90": 0.0023,
+        "max": 0.06528
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00181,
+        "p90": 0.00159,
+        "max": 0.06528
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.041,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.01141,
+         "p90": 0.02683,
+         "max": 0.04252
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00058,
+         "p90": 0.00137,
+         "max": 0.00238
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.254
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.00032,
+         "p90": 5e-05,
+         "max": 0.01738
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00125,
+         "p90": 0.00366,
+         "max": 0.00821
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00192,
+         "p90": 0.00422,
+         "max": 0.03488
+        }
+       }
+      },
+      "gallery.king1.close": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00051,
+        "p90": 0.00066,
+        "max": 0.02009
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.0005,
+        "p90": 0.00059,
+        "max": 0.02009
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.013,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.01095,
+         "p90": 0.02649,
+         "max": 0.03957
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00056,
+         "p90": 0.00134,
+         "max": 0.0022
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.249
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 3e-05,
+         "p90": 1e-05,
+         "max": 0.00221
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00121,
+         "p90": 0.00358,
+         "max": 0.00723
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00134,
+         "p90": 0.00399,
+         "max": 0.01266
+        }
+       }
+      }
+     }
+    },
+    "right_3": {
+     "lamp": [
+      3.4,
+      -1.0,
+      -80.85
+     ],
+     "liveLightAt": [
+      3.4,
+      -1.0,
+      -80.85
+     ],
+     "liveLightDecay": 1.65,
+     "geometry": {
+      "distanceM": {
+       "min": 8.61,
+       "mean": 8.72,
+       "max": 8.84
+      },
+      "shareFacingLamp": 0.533,
+      "meanCosine": 0.23
+     },
+     "visibility": {
+      "shareFacingWithClearLine": 0.26,
+      "shareOfFacingCutByOwnBody": 0.512,
+      "shareOfFacingCutByPillar": 0.0,
+      "shareOfFacingCutByOtherKingBox": 0.0
+     },
+     "liveLight": {
+      "irradianceAtSkinMaxChannel": {
+       "mean": 0.01567,
+       "max": 0.06904
+      },
+      "shareLitThoughLineIsCut": 0.273
+     },
+     "bakedMatchingSheet": {
+      "lightAtSkinLuma": {
+       "mean": 0.00379,
+       "p90": 0.01179,
+       "max": 0.02575
+      }
+     },
+     "cameras": {
+      "gallery.look": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00015,
+        "p90": 0.00019,
+        "max": 0.00875
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.0001,
+        "p90": 0.00018,
+        "max": 0.00419
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.0,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00179,
+         "p90": 0.00431,
+         "max": 0.0113
+        },
+        "glowUnderRoomCapture": {
+         "mean": 9e-05,
+         "p90": 0.00022,
+         "max": 0.00063
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.056
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.0,
+         "p90": 0.0,
+         "max": 0.00052
+        },
+        "bakedMatchingAlone": {
+         "mean": 5e-05,
+         "p90": 0.00015,
+         "max": 0.00081
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 6e-05,
+         "p90": 0.00018,
+         "max": 0.00083
+        }
+       }
+      },
+      "gallery.test": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00041,
+        "p90": 0.00037,
+        "max": 0.04352
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00019,
+        "p90": 0.00032,
+        "max": 0.00738
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.004,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00179,
+         "p90": 0.0044,
+         "max": 0.01085
+        },
+        "glowUnderRoomCapture": {
+         "mean": 9e-05,
+         "p90": 0.00022,
+         "max": 0.00061
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.055
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 4e-05,
+         "p90": 0.0,
+         "max": 0.00855
+        },
+        "bakedMatchingAlone": {
+         "mean": 5e-05,
+         "p90": 0.00016,
+         "max": 0.00075
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00011,
+         "p90": 0.00019,
+         "max": 0.00875
+        }
+       }
+      },
+      "gallery.king1.close": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.0001,
+        "p90": 0.00013,
+        "max": 0.00485
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 9e-05,
+        "p90": 0.00012,
+        "max": 0.00485
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.0,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00182,
+         "p90": 0.00453,
+         "max": 0.00926
+        },
+        "glowUnderRoomCapture": {
+         "mean": 9e-05,
+         "p90": 0.00023,
+         "max": 0.0005
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.058
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.0,
+         "p90": 0.0,
+         "max": 0.00018
+        },
+        "bakedMatchingAlone": {
+         "mean": 6e-05,
+         "p90": 0.00016,
+         "max": 0.00057
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 6e-05,
+         "p90": 0.00018,
+         "max": 0.00087
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "near hand": {
+   "vertices": 2921,
+   "areaM2": 0.17706,
+   "centre": [
+    -3.508,
+    -0.747,
+    -75.308
+   ],
+   "skin": {
+    "metalnessMapMean": 0.821,
+    "shareMetalBelowHalf": 0.003,
+    "roughnessMean": 0.438,
+    "cavityMean": 0.325,
+    "specularColourMean": [
+     0.324,
+     0.253,
+     0.136
+    ],
+    "aoMean": 0.431
+   },
+   "cameras": {
+    "gallery.look": {
+     "distanceM": 5.49,
+     "shareOfSkinSeen": 0.241
+    },
+    "gallery.test": {
+     "distanceM": 6.14,
+     "shareOfSkinSeen": 0.255
+    },
+    "gallery.king1.close": {
+     "distanceM": 2.02,
+     "shareOfSkinSeen": 0.236
+    }
+   },
+   "fires": {
+    "left_2": {
+     "lamp": [
+      -3.4,
+      -1.0,
+      -77.35
+     ],
+     "liveLightAt": [
+      -2.9,
+      -1.0,
+      -77.0
+     ],
+     "liveLightDecay": 2.1,
+     "geometry": {
+      "distanceM": {
+       "min": 1.94,
+       "mean": 2.06,
+       "max": 2.17
+      },
+      "shareFacingLamp": 0.513,
+      "meanCosine": 0.236
+     },
+     "visibility": {
+      "shareFacingWithClearLine": 0.028,
+      "shareOfFacingCutByOwnBody": 0.945,
+      "shareOfFacingCutByPillar": 0.0,
+      "shareOfFacingCutByOtherKingBox": 0.0
+     },
+     "liveLight": {
+      "irradianceAtSkinMaxChannel": {
+       "mean": 0.2396,
+       "max": 0.97862
+      },
+      "shareLitThoughLineIsCut": 0.449
+     },
+     "bakedMatchingSheet": {
+      "lightAtSkinLuma": {
+       "mean": 0.01867,
+       "p90": 0.03609,
+       "max": 0.73636
+      }
+     },
+     "cameras": {
+      "gallery.look": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00969,
+        "p90": 0.00699,
+        "max": 0.55273
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00848,
+        "p90": 0.00166,
+        "max": 0.55273
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.093,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00451,
+         "p90": 0.01202,
+         "max": 0.06404
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00023,
+         "p90": 0.00067,
+         "max": 0.00324
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.092
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.00739,
+         "p90": 0.00035,
+         "max": 0.69696
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00048,
+         "p90": 0.0009,
+         "max": 0.0168
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00856,
+         "p90": 0.00355,
+         "max": 0.71536
+        }
+       }
+      },
+      "gallery.test": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.0085,
+        "p90": 0.0099,
+        "max": 0.49273
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.0068,
+        "p90": 0.00257,
+        "max": 0.49273
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.097,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00464,
+         "p90": 0.01271,
+         "max": 0.08241
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00024,
+         "p90": 0.00069,
+         "max": 0.00441
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.094
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.00472,
+         "p90": 0.00064,
+         "max": 0.58212
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00052,
+         "p90": 0.00099,
+         "max": 0.02613
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00582,
+         "p90": 0.00548,
+         "max": 0.61982
+        }
+       }
+      },
+      "gallery.king1.close": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.02181,
+        "p90": 0.04552,
+        "max": 0.46664
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00976,
+        "p90": 0.00156,
+        "max": 0.46664
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.244,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.006,
+         "p90": 0.0193,
+         "max": 0.09238
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00031,
+         "p90": 0.00099,
+         "max": 0.00516
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.142
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.01335,
+         "p90": 0.00925,
+         "max": 0.53333
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00068,
+         "p90": 0.00206,
+         "max": 0.0319
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.01474,
+         "p90": 0.01072,
+         "max": 0.55354
+        }
+       }
+      }
+     }
+    },
+    "left_3": {
+     "lamp": [
+      -3.4,
+      -1.0,
+      -80.85
+     ],
+     "liveLightAt": [
+      -3.4,
+      -1.0,
+      -80.85
+     ],
+     "liveLightDecay": 1.65,
+     "geometry": {
+      "distanceM": {
+       "min": 5.43,
+       "mean": 5.55,
+       "max": 5.66
+      },
+      "shareFacingLamp": 0.518,
+      "meanCosine": 0.241
+     },
+     "visibility": {
+      "shareFacingWithClearLine": 0.016,
+      "shareOfFacingCutByOwnBody": 0.96,
+      "shareOfFacingCutByPillar": 0.087,
+      "shareOfFacingCutByOtherKingBox": 0.354
+     },
+     "liveLight": {
+      "irradianceAtSkinMaxChannel": {
+       "mean": 0.04397,
+       "max": 0.18518
+      },
+      "shareLitThoughLineIsCut": 0.502
+     },
+     "bakedMatchingSheet": {
+      "lightAtSkinLuma": {
+       "mean": 0.00202,
+       "p90": 0.00394,
+       "max": 0.10294
+      }
+     },
+     "cameras": {
+      "gallery.look": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00411,
+        "p90": 0.00178,
+        "max": 0.18718
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 2e-05,
+        "p90": 0.0,
+        "max": 0.00138
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.041,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00067,
+         "p90": 0.0022,
+         "max": 0.00709
+        },
+        "glowUnderRoomCapture": {
+         "mean": 3e-05,
+         "p90": 0.00012,
+         "max": 0.00036
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.019
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.00172,
+         "p90": 3e-05,
+         "max": 0.10979
+        },
+        "bakedMatchingAlone": {
+         "mean": 2e-05,
+         "p90": 5e-05,
+         "max": 0.00036
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.0018,
+         "p90": 0.00025,
+         "max": 0.11293
+        }
+       }
+      },
+      "gallery.test": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00554,
+        "p90": 0.00591,
+        "max": 0.22938
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 2e-05,
+        "p90": 0.0,
+        "max": 0.00086
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.087,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00066,
+         "p90": 0.00213,
+         "max": 0.00738
+        },
+        "glowUnderRoomCapture": {
+         "mean": 4e-05,
+         "p90": 0.00011,
+         "max": 0.00038
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.018
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.0019,
+         "p90": 0.00026,
+         "max": 0.1567
+        },
+        "bakedMatchingAlone": {
+         "mean": 2e-05,
+         "p90": 4e-05,
+         "max": 0.00038
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00201,
+         "p90": 0.00034,
+         "max": 0.16177
+        }
+       }
+      },
+      "gallery.king1.close": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00243,
+        "p90": 0.00641,
+        "max": 0.10061
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.0,
+        "p90": 0.0,
+        "max": 0.00013
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.044,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00069,
+         "p90": 0.00201,
+         "max": 0.00815
+        },
+        "glowUnderRoomCapture": {
+         "mean": 4e-05,
+         "p90": 0.00011,
+         "max": 0.00041
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.024
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.00032,
+         "p90": 0.0003,
+         "max": 0.03704
+        },
+        "bakedMatchingAlone": {
+         "mean": 2e-05,
+         "p90": 4e-05,
+         "max": 0.00046
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00035,
+         "p90": 0.00031,
+         "max": 0.03704
+        }
+       }
+      }
+     }
+    },
+    "left_4": {
+     "lamp": [
+      -3.4,
+      -1.0,
+      -84.35
+     ],
+     "liveLightAt": [
+      -3.4,
+      -1.0,
+      -84.35
+     ],
+     "liveLightDecay": 1.65,
+     "geometry": {
+      "distanceM": {
+       "min": 8.93,
+       "mean": 9.05,
+       "max": 9.16
+      },
+      "shareFacingLamp": 0.523,
+      "meanCosine": 0.242
+     },
+     "visibility": {
+      "shareFacingWithClearLine": 0.009,
+      "shareOfFacingCutByOwnBody": 0.96,
+      "shareOfFacingCutByPillar": 0.25,
+      "shareOfFacingCutByOtherKingBox": 0.753
+     },
+     "liveLight": {
+      "irradianceAtSkinMaxChannel": {
+       "mean": 0.01484,
+       "max": 0.0622
+      },
+      "shareLitThoughLineIsCut": 0.513
+     },
+     "bakedMatchingSheet": {
+      "lightAtSkinLuma": {
+       "mean": 0.0001,
+       "p90": 0.00025,
+       "max": 0.00542
+      }
+     },
+     "cameras": {
+      "gallery.look": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.0015,
+        "p90": 0.00071,
+        "max": 0.06198
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 1e-05,
+        "p90": 0.0,
+        "max": 0.00034
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.035,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 4e-05,
+         "p90": 0.00015,
+         "max": 0.0005
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.0,
+         "p90": 1e-05,
+         "max": 3e-05
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.001
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.00027,
+         "p90": 1e-05,
+         "max": 0.01587
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.0,
+         "p90": 0.0,
+         "max": 0.0
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00027,
+         "p90": 1e-05,
+         "max": 0.01594
+        }
+       }
+      },
+      "gallery.test": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.002,
+        "p90": 0.00189,
+        "max": 0.07158
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.0,
+        "p90": 0.0,
+        "max": 0.00022
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.058,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 4e-05,
+         "p90": 0.00016,
+         "max": 0.00052
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.0,
+         "p90": 1e-05,
+         "max": 3e-05
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.001
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.0003,
+         "p90": 4e-05,
+         "max": 0.02041
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.0,
+         "p90": 0.0,
+         "max": 0.0
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.0003,
+         "p90": 4e-05,
+         "max": 0.02057
+        }
+       }
+      },
+      "gallery.king1.close": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00083,
+        "p90": 0.00215,
+        "max": 0.02726
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.0,
+        "p90": 0.0,
+        "max": 4e-05
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.023,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 4e-05,
+         "p90": 0.00013,
+         "max": 0.00055
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.0,
+         "p90": 1e-05,
+         "max": 3e-05
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.001
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 5e-05,
+         "p90": 4e-05,
+         "max": 0.00377
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.0,
+         "p90": 0.0,
+         "max": 0.0
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 5e-05,
+         "p90": 4e-05,
+         "max": 0.00377
+        }
+       }
+      }
+     }
+    },
+    "right_2": {
+     "lamp": [
+      3.4,
+      -1.0,
+      -77.35
+     ],
+     "liveLightAt": [
+      3.4,
+      -1.0,
+      -77.35
+     ],
+     "liveLightDecay": 1.65,
+     "geometry": {
+      "distanceM": {
+       "min": 7.11,
+       "mean": 7.21,
+       "max": 7.29
+      },
+      "shareFacingLamp": 0.497,
+      "meanCosine": 0.278
+     },
+     "visibility": {
+      "shareFacingWithClearLine": 0.209,
+      "shareOfFacingCutByOwnBody": 0.58,
+      "shareOfFacingCutByPillar": 0.0,
+      "shareOfFacingCutByOtherKingBox": 0.0
+     },
+     "liveLight": {
+      "irradianceAtSkinMaxChannel": {
+       "mean": 0.03024,
+       "max": 0.11106
+      },
+      "shareLitThoughLineIsCut": 0.288
+     },
+     "bakedMatchingSheet": {
+      "lightAtSkinLuma": {
+       "mean": 0.01349,
+       "p90": 0.05338,
+       "max": 0.10425
+      }
+     },
+     "cameras": {
+      "gallery.look": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00014,
+        "p90": 0.00019,
+        "max": 0.01786
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00011,
+        "p90": 0.00014,
+        "max": 0.01786
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.002,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.0106,
+         "p90": 0.03063,
+         "max": 0.03661
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00055,
+         "p90": 0.00163,
+         "max": 0.00187
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.216
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 1e-05,
+         "p90": 0.0,
+         "max": 0.0018
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00131,
+         "p90": 0.00462,
+         "max": 0.00632
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00134,
+         "p90": 0.00473,
+         "max": 0.00931
+        }
+       }
+      },
+      "gallery.test": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00014,
+        "p90": 0.00021,
+        "max": 0.01036
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00011,
+        "p90": 0.00015,
+        "max": 0.01036
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.002,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.0103,
+         "p90": 0.03223,
+         "max": 0.03906
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00055,
+         "p90": 0.00172,
+         "max": 0.0022
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.201
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.0,
+         "p90": 0.0,
+         "max": 0.00069
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00133,
+         "p90": 0.00505,
+         "max": 0.00707
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00135,
+         "p90": 0.00509,
+         "max": 0.00757
+        }
+       }
+      },
+      "gallery.king1.close": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00025,
+        "p90": 0.00036,
+        "max": 0.01725
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.0002,
+        "p90": 0.0002,
+        "max": 0.01725
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.003,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.01077,
+         "p90": 0.02987,
+         "max": 0.03743
+        },
+        "glowUnderRoomCapture": {
+         "mean": 0.00055,
+         "p90": 0.00151,
+         "max": 0.00208
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.239
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 1e-05,
+         "p90": 0.0,
+         "max": 0.00169
+        },
+        "bakedMatchingAlone": {
+         "mean": 0.00127,
+         "p90": 0.00442,
+         "max": 0.00657
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.00131,
+         "p90": 0.00473,
+         "max": 0.00689
+        }
+       }
+      }
+     }
+    },
+    "right_3": {
+     "lamp": [
+      3.4,
+      -1.0,
+      -80.85
+     ],
+     "liveLightAt": [
+      3.4,
+      -1.0,
+      -80.85
+     ],
+     "liveLightDecay": 1.65,
+     "geometry": {
+      "distanceM": {
+       "min": 8.76,
+       "mean": 8.86,
+       "max": 8.92
+      },
+      "shareFacingLamp": 0.465,
+      "meanCosine": 0.285
+     },
+     "visibility": {
+      "shareFacingWithClearLine": 0.157,
+      "shareOfFacingCutByOwnBody": 0.663,
+      "shareOfFacingCutByPillar": 0.0,
+      "shareOfFacingCutByOtherKingBox": 0.0
+     },
+     "liveLight": {
+      "irradianceAtSkinMaxChannel": {
+       "mean": 0.01853,
+       "max": 0.06538
+      },
+      "shareLitThoughLineIsCut": 0.309
+     },
+     "bakedMatchingSheet": {
+      "lightAtSkinLuma": {
+       "mean": 0.002,
+       "p90": 0.00874,
+       "max": 0.01992
+      }
+     },
+     "cameras": {
+      "gallery.look": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00012,
+        "p90": 0.00022,
+        "max": 0.00965
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 9e-05,
+        "p90": 0.00017,
+        "max": 0.00965
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.0,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00168,
+         "p90": 0.00542,
+         "max": 0.00667
+        },
+        "glowUnderRoomCapture": {
+         "mean": 9e-05,
+         "p90": 0.00029,
+         "max": 0.00035
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.049
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 0.0,
+         "p90": 0.0,
+         "max": 0.00061
+        },
+        "bakedMatchingAlone": {
+         "mean": 6e-05,
+         "p90": 0.00022,
+         "max": 0.00032
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 7e-05,
+         "p90": 0.00024,
+         "max": 0.00115
+        }
+       }
+      },
+      "gallery.test": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00019,
+        "p90": 0.00025,
+        "max": 0.03009
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00015,
+        "p90": 0.0002,
+        "max": 0.03009
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.003,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00164,
+         "p90": 0.00564,
+         "max": 0.00745
+        },
+        "glowUnderRoomCapture": {
+         "mean": 9e-05,
+         "p90": 0.00031,
+         "max": 0.00042
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.045
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 1e-05,
+         "p90": 0.0,
+         "max": 0.00448
+        },
+        "bakedMatchingAlone": {
+         "mean": 6e-05,
+         "p90": 0.00024,
+         "max": 0.00039
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 8e-05,
+         "p90": 0.00026,
+         "max": 0.00564
+        }
+       }
+      },
+      "gallery.king1.close": {
+       "liveSpecularAsDrawn": {
+        "mean": 0.00058,
+        "p90": 0.00105,
+        "max": 0.01783
+       },
+       "liveSpecularIfShadowed": {
+        "mean": 0.00035,
+        "p90": 0.00032,
+        "max": 0.01783
+       },
+       "shareOfSeenSkinOverOneHundredth": 0.01,
+       "bakedMatching": {
+        "mirrorFillPlusDiffuse": {
+         "mean": 0.00173,
+         "p90": 0.00513,
+         "max": 0.00714
+        },
+        "glowUnderRoomCapture": {
+         "mean": 9e-05,
+         "p90": 0.00026,
+         "max": 0.0004
+        },
+        "roomMirrorWeightUnderRoomCapture": 0.057
+       },
+       "afterKingCurve": {
+        "liveAlone": {
+         "mean": 3e-05,
+         "p90": 1e-05,
+         "max": 0.00179
+        },
+        "bakedMatchingAlone": {
+         "mean": 6e-05,
+         "p90": 0.0002,
+         "max": 0.00036
+        },
+        "bakedMatchingPlusLive": {
+         "mean": 0.0001,
+         "p90": 0.00027,
+         "max": 0.00261
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "fallbackKnows": {
+  "sheet": "fires_left2_king1.png",
+  "fire": "left_2",
+  "range": 8.681815147399902,
+  "otherFiresBakedLight": 0.0,
+  "note": "In the one-sheet path the loader sets uGalleryIntensity from torch 0 alone (setLitTorches): left_3, left_4, right_2, right_3 add nothing to galleryLight."
+ },
+ "cannot": [
+  "what the mirror shows the fists (the room capture, or the king's own capture on the film tier): 32% of the indirect mirror; it needs a capture",
+  "the scene exposure, tone mapping and the film grade after the king's own curve",
+  "the flicker of each flame (taken as 1 here)",
+  "the normal map's fine tilt (vertex normals used) and three's multi-scatter term and its DFG table (an analytic fit is used)",
+  "the walker's carried torch, which lights in full and is not a sconce",
+  "occlusion by the built architecture's real meshes (the layout's pillars and other kings' boxes stand in)"
+ ]
+}
