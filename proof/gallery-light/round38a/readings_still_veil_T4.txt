@@ -1,0 +1,3 @@
+Trial 3409ab06, the eye set by hand at the LOOK eye, rough 640x360, the same page: draws after 0, 8, 16 and 24 s more of the clock (the state reads tick 120 -> 600 after the first 480 ticks).
+Against the first draw: after 8 s 16,257 px differ, largest step 1 of 255; after 16 s 69,418 px, largest 4; after 24 s 82,219 px, largest 5. No px changes by 8 or more: the drift shows as a still veil; its motion and its gusts do not show.
+Cause by the numbers of the code: one cloud adds about 0.2 of a level at its middle (0.004 x height law x torch share 6 of 16); the veil is the sum of some hundred clouds.

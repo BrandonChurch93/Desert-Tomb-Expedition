@@ -9,3 +9,6 @@ hidden vs main (elsewhere: heap reshaped, old column undrawn) 9505 px by 8+ (lef
 T4-3409ab06
   all       vs main   15428 px by 8+ (left third 0, middle 15428, right 0; largest step 126)
   dust      vs hidden 6125 px by 8+ (left third 0, middle 6125, right 0; largest step 65)
+Light the dust and grains add at the LOOK eye (film), against the hidden build: sum of linear luminance over the picture (px units), largest L* step, px brighter by 2 L* or more, mean L* step over those
+  Afit-0465229b sum 173.1 largest L* step 21.4 px 13169 mean step 5.94
+  T4-3409ab06 sum 239.5 largest L* step 26.1 px 6554 mean step 7.75
