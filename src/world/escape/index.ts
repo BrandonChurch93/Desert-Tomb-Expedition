@@ -70,6 +70,14 @@ function clamp01(v: number): number {
   return v <= 0 ? 0 : v >= 1 ? 1 : v;
 }
 
+function finishInstanceUpdate(mesh: THREE.InstancedMesh): void {
+  mesh.instanceMatrix.needsUpdate = true;
+  // setMatrixAt does not invalidate this cache. Culling and transparent sorting
+  // must use the current pose, not whichever frame the camera visited first.
+  // Three computes it on the next read, so hidden debris needs no bounds pass.
+  mesh.boundingSphere = null;
+}
+
 /**
  * Builds the complete Phase 4 Escape Sequence (Area 9) overlay unit.
  * 100% deterministic from `seed` and `tier`; stays well within unit caps (<= 30k tris, <= 30 draw calls, <= 24 MB textures).
@@ -188,7 +196,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       mesh.setMatrixAt(i, dummyMat);
     }
-    mesh.instanceMatrix.needsUpdate = true;
+    finishInstanceUpdate(mesh);
   };
 
   const applyState = (t: number): void => {
@@ -258,7 +266,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       geom.debrisSparksMesh.setMatrixAt(i, dummyMat);
     }
-    geom.debrisSparksMesh.instanceMatrix.needsUpdate = true;
+    finishInstanceUpdate(geom.debrisSparksMesh);
 
     // 8. Blinding warm canyon-mouth daylight rescue shaft intensifies toward exit rescue
     const shimmer = 0.92 + 0.08 * smoothNoise(seed, SHIMMER_STREAM, 0, t * 2.4);
