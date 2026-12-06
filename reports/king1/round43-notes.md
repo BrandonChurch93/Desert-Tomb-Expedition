@@ -7,6 +7,7 @@ All by code on the installed model. Nothing was drawn, rendered, captured, baked
 - Model: the installed `king_left1.glb`, sha256 `cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd`, 2,264,724 bytes, six primitives, in world metres. The hand sets are the ones of round 37 (`reports/king1/round37-hands/hands_king_left1.json`).
 - Distances are exact point-to-triangle closest points (`lib43.py`, `closest_on_tris`), not boxes. "Inside the skin" is the winding number of the closed body skin. Sight lines are exact ray-to-triangle tests.
 - Eyes come from `world/layout.json` as in `rodgrip43.json` (`scene`): floor −3.5, standing eye 1.65 m above it, capture 70° over 2,720 px (preview 1,280 px, ×0.47). Five eyes: closest standing place (1.49 m from the fists, 1.30 px per mm), walker's path level with him (2.18 m, 0.89), aisle centre (3.59 m, 0.54), walker's path 2 m before him (3.72 m, 0.52), torch stop of left pillar 2 (2.41 m, 0.80).
+- The outline counts (`outline43.py`, and the same count inside `seat43.py`) use a window round the fists and the figure's faces within 0.9 m of them; a pixel is "open" when no such face lies on its sight line. Walls and pillars behind him are not in the count.
 - Three kinds of number are kept apart: millimetres on the model; projected sizes (a length times px per mm, hiding not tested); visible pixels (counted only where a sight line from the eye reaches the surface unhidden).
 - The brief says "seated". In the target and in the layout he stands; the outline as installed is the one kept (said in checkpoint 1).
 
@@ -75,7 +76,7 @@ So trial B is bounded and touches only the two hand sets, but it does not keep t
 ## Failures, kept
 
 - The first seating run pushed the fists 105 mm the wrong way (back-off sign and inside test).
-- The first finger count, taken from sight depth, counted hiding steps as furrows; replaced by a count on the skin itself (`furrows43.py`). `sight43.json` no longer carries those rows; the first version is in the checkpoint 2 commit.
+- The first finger count, taken from sight depth, counted hiding steps as furrows; replaced by a count on the skin itself (`furrows43.py`). `sight43.json` no longer carries those rows; the first version is in the checkpoint 2 commit (`40106494`).
 - Shift-only variant C ran away until the quick inside test was limited to 15 mm from the skin; after that it still finds no seat.
 - The first bounds check failed because a seated fist passes the stated POSITION maximum; the trial copy restates it.
 - The first outline measure mixed newly covered and newly open pixels and gave a "largest shift" of 68 px at the torch stop; they are now given apart.
@@ -96,4 +97,4 @@ python3 -W ignore reports/king1/round43-hands/outline43.py <installed model> <sc
 (trial D: the same seat43.py line with `120 turn 0.5`; trial copies are measured with the same scripts and a last argument `trial`)
 ```
 
-The trial copies are scratch files outside the tree and are not committed; their sha256 are in `round43-details.md`. Trial B was made twice and gave the same sha256 both times.
+The trial copies are scratch files outside the tree and are not committed; their sha256 are in `round43-details.md`. Trial B was made three times, the last with the script as committed, and gave the same sha256 each time.
