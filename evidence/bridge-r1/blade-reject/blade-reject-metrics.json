@@ -1,0 +1,139 @@
+{
+  "tag": "blade-reject",
+  "timestampUtc": "2026-12-06T13:03:00.075Z",
+  "resolution": [
+    1280,
+    720
+  ],
+  "playerEyeViews": {
+    "entry-dark": {
+      "kind": "player-eye",
+      "name": "entry-dark",
+      "file": "blade-reject-player-entry-dark.png",
+      "tick": 13629,
+      "simTimeS": 227.15,
+      "walkerPos": [
+        0,
+        -3.5,
+        -54.9283
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "4",
+      "escapeActive": false,
+      "drawCalls": 661,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 615098,
+      "sha256": "89d8a3bc1ab38043f95e56b680c25df337eaccc844fd767aefcaee66b3603110"
+    },
+    "entry-lit": {
+      "kind": "player-eye",
+      "name": "entry-lit",
+      "file": "blade-reject-player-entry-lit.png",
+      "tick": 15060,
+      "simTimeS": 251,
+      "walkerPos": [
+        0,
+        -3.5,
+        -56.2167
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 190,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 990976,
+      "sha256": "7c6842efaa7891c2708afddc246ca43cbfdc7113751418890e8b83ee6e3708d6"
+    },
+    "mid-span-safe": {
+      "kind": "player-eye",
+      "name": "mid-span-safe",
+      "file": "blade-reject-player-mid-span-safe.png",
+      "tick": 15245,
+      "simTimeS": 254.0833,
+      "walkerPos": [
+        0,
+        -3.5,
+        -59
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 185,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 1014130,
+      "sha256": "9bc94e60db96e2caad3aa5e28df8d1ce7611d4cd7361c66e4c94e60d5cb41c98"
+    },
+    "crossing": {
+      "kind": "player-eye",
+      "name": "crossing",
+      "file": "blade-reject-player-crossing.png",
+      "tick": 15420,
+      "simTimeS": 257,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.405
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 179,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 779545,
+      "sha256": "50240b4c0f4709b1b8e08c6749be71c8c132951a1213cb25f635a181ac949d94"
+    },
+    "return-escape": {
+      "kind": "player-eye",
+      "name": "return-escape",
+      "file": "blade-reject-player-return-escape.png",
+      "tick": 22240,
+      "simTimeS": 370.6667,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.3133
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "areaId": "9",
+      "escapeActive": true,
+      "drawCalls": 1086,
+      "equipment": {
+        "torchLocation": "rides_at",
+        "torchLit": true,
+        "torchDistToWalkerM": 48.972
+      },
+      "bytes": 936542,
+      "sha256": "8c73dc9a0835681b35d56d9d0ac7f3f439af0aba49411de8c9040730798db5e1"
+    }
+  },
+  "filmShot": {
+    "kind": "film-camera-bridge.test",
+    "file": "blade-reject-film-s06.png",
+    "drawCalls": 207,
+    "bytes": 1082045,
+    "sha256": "68e8b906e520fae977ec287c34c8eaad30c6889420bf23eb9aa444ea60f113df"
+  },
+  "passes": {},
+  "errors": []
+}

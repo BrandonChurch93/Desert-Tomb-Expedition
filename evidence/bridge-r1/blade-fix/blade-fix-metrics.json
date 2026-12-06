@@ -1,0 +1,170 @@
+{
+  "tag": "blade-fix",
+  "timestampUtc": "2026-12-06T12:58:45.381Z",
+  "resolution": [
+    1280,
+    720
+  ],
+  "playerEyeViews": {
+    "entry-dark": {
+      "kind": "player-eye",
+      "name": "entry-dark",
+      "file": "blade-fix-player-entry-dark.png",
+      "tick": 13629,
+      "simTimeS": 227.15,
+      "walkerPos": [
+        0,
+        -3.5,
+        -54.8417
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "4",
+      "escapeActive": false,
+      "drawCalls": 661,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 628783,
+      "sha256": "5022ba7958d9fb54c81df23716a981f05fc9f347b457ff1a119d61c0f1b1e843"
+    },
+    "entry-lit": {
+      "kind": "player-eye",
+      "name": "entry-lit",
+      "file": "blade-fix-player-entry-lit.png",
+      "tick": 15060,
+      "simTimeS": 251,
+      "walkerPos": [
+        0,
+        -3.5,
+        -56.13
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 190,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 970006,
+      "sha256": "a26b951158be4905bb0f142fbf1eb440a9774027227d1eac050f5984d74afa25"
+    },
+    "mid-span-safe": {
+      "kind": "player-eye",
+      "name": "mid-span-safe",
+      "file": "blade-fix-player-mid-span-safe.png",
+      "tick": 15245,
+      "simTimeS": 254.0833,
+      "walkerPos": [
+        0,
+        -3.5,
+        -59
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 185,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 993510,
+      "sha256": "b3a14ca679530425297987c7bd08a67341c86ee00e98771c5456afb9f7b29cf9"
+    },
+    "crossing": {
+      "kind": "player-eye",
+      "name": "crossing",
+      "file": "blade-fix-player-crossing.png",
+      "tick": 15420,
+      "simTimeS": 257,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.3183
+      ],
+      "eyeY": -1.85,
+      "yaw": 0,
+      "areaId": "5",
+      "escapeActive": false,
+      "drawCalls": 179,
+      "equipment": {
+        "torchLocation": "other_hand",
+        "torchLit": true,
+        "torchDistToWalkerM": 0.634
+      },
+      "bytes": 782531,
+      "sha256": "95f185296b3e108e4d4bb406a7e94f40a3a993e32d2ef15f60fcccdb04158ae6"
+    },
+    "return-escape": {
+      "kind": "player-eye",
+      "name": "return-escape",
+      "file": "blade-fix-player-return-escape.png",
+      "tick": 22240,
+      "simTimeS": 370.6667,
+      "walkerPos": [
+        0,
+        -3.5,
+        -61.4867
+      ],
+      "eyeY": -1.85,
+      "yaw": -3.1416,
+      "areaId": "9",
+      "escapeActive": true,
+      "drawCalls": 1087,
+      "equipment": {
+        "torchLocation": "rides_at",
+        "torchLit": true,
+        "torchDistToWalkerM": 48.798
+      },
+      "bytes": 930268,
+      "sha256": "05f55f6a9f0f0d516c96a474ba518aa4f889c9e1a1ad51348defc0ffa55b947e"
+    }
+  },
+  "filmShot": {
+    "kind": "film-camera-bridge.test",
+    "file": "blade-fix-film-s06.png",
+    "drawCalls": 207,
+    "bytes": 1071385,
+    "sha256": "2cd6e434e25aeb2bae340f4baab4aa7615defa4c12ca47d556755f46e3a4f36b"
+  },
+  "passes": {
+    "pass-return": {
+      "passName": "pass-return",
+      "file": "blade-fix-pass-return.mp4",
+      "frames": 12,
+      "zRange": [
+        -61.487,
+        -58.157
+      ],
+      "tickRange": [
+        22240,
+        22317
+      ],
+      "bytes": 725299,
+      "sha256": "9cc7b7bb6e99ba4dfc6dd5d9d4dc75b5ed9cbcf2c79ac6621da3f6828445b85a"
+    },
+    "pass-crossing": {
+      "passName": "pass-crossing",
+      "file": "blade-fix-pass-crossing.mp4",
+      "frames": 16,
+      "zRange": [
+        -56.13,
+        -62.618
+      ],
+      "tickRange": [
+        15060,
+        15480
+      ],
+      "bytes": 983833,
+      "sha256": "b886ae1d1ebc26c8b484d767f6bd3ce330b13dd2ad4649c745b2e80295e1c673"
+    }
+  },
+  "errors": []
+}
