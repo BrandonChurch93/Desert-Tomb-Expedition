@@ -103,3 +103,26 @@ file's sha256. Pass U's three films on record (U22): front `93849b6fd3a22668...`
 - `npx tsc --noEmit`: 0.
 - `npm test` ALONE: 550 of 551; red: `tools/still-fresh.test.mjs` (pushed as it is; nothing mended there).
 - `bash out/work/king7_Q/proof_tune.sh origin/main`: 0.
+
+## 9. The pass V take chosen for the return: V21 (clay-only; added 22:15 MST)
+
+- Bake env of V21: `passJ/bake_envI.txt` + `rule16/passV/xs_V21.txt` (on this disk `out/work/king7_V/xs_V21.txt`). It is U18's line plus
+  these words (later words win): `K7_T_SLIT=0 K7_T_LIDMOUND=0 K7_T_BAG=0 K7_T_LOWLID=0 K7_FJ_LID=0 K7_FJ_BAG=0 K7_Q_EYE_FWD=0`
+  (the older stacked eye parts off), `K7_O_EYE_A=0.0125 K7_O_EYE_B=0.0048 K7_O_EYE_LID=0.0004` (the eye's outline),
+  `K7_V_EYE=0.0050 K7_V_EYE_LOW=0.60 K7_V_EYE_BALL=0.0003 K7_V_EYE_EDGE=0.60 K7_V_EYE_FLAT=0.5` (one eye plane),
+  `K7_V_EYE_BAG=1 K7_V_EYE_BAG_R=0.003 K7_V_EYE_BAG_OFF=0.0003 K7_V_EYE_DEASE=4 K7_V_EYE_DEASE_R=2.0 K7_V_EYE_SHARP=1`
+  (the base's eye pocket pressed flat behind the skin, depth eased, fold edges sharp),
+  `K7_V_MOUTH_FADE=0.009 K7_V_MOUTH_EASE=10` (mouth corners), `K7_V_EAR_THIN=0.7 K7_V_CONCHA_SOFT=1` (ear).
+- Build env of V21: as U18 (`passJ/build_envI.txt` + `passU/xb_U18.txt`); V21 was shaped from the built scene of U18 named in part 3.
+- Every pass V field is off by default in `bake_king7.py`: with none of the words set, the script gives what it gave before pass V
+  (STATED from the code: each block is behind its own word; not proven by a rebake in pass V, no bake was run).
+- All takes' lines: `rule16/passV/xs_V1.txt` to `xs_V24.txt`.
+- Clay of one take again (through the gate; about 3 minutes; writes `out/work/king7_J/<take>_{G,q,p}.png` and `out/work/king7_U/head_<take>.txt`):
+  `WD=out/work/king7_V/wa BLEND=out/work/king7_U/king7_U18.blend XS="$(cat out/work/king7_V/xs_V21.txt)" out/work/king7_V/iterV.sh V21r Gqp`
+  A clay made again is a reconstruction; V21's own three views have these sha256 (MEASURED, see `passV-final.md`).
+- Measuring tools (read the saved vertices, no Blender): `eyecheck.py <take>` (depth rows through the eye), `eyevis.py <take>`
+  (samples showing a back; depth steps), `earcheck.py U18 <take>`, `mouthcheck.py U18 <take>`, `lidloop.py`. Picture sheets, unmarked:
+  `mkpairV.py U18 <take> <out.png>` (T-E left, U18 above, the take below, 2720x1530), `lookV.py`, `eyesV.py` (enlarged crops).
+- To carry V21 to the nine files on a machine with room: `TAG=V21b XB="$(cat …/passU/xb_U18.txt)" XS="$(cat …/passV/xs_V21.txt)" XF="$(cat …/passU/xf_U22.txt)" chainV.sh`
+  (read `chainV.sh`'s head for its words; NOT run here; whether U22's finish words `K7_T_BLOCK_DESAT=0.35 K7_T_UARM_DESAT=0.40`
+  suit the V head is UNKNOWN, no gold test of it was made).

@@ -293,3 +293,67 @@ A built scene is the output of `build_king7.py` before shape, bake and finish (6
 Built scenes in place that no chain output names: `out/work/king7_I/king7_I2.blend`, `out/work/king7_I/king7_I3.blend`, `out/work/king7_I/king7_I4.blend`, `out/work/king7_I/king7_I5.blend`, `out/work/king7_U/king7_U18.blend`, `out/work/king7_U/king7_U7.blend`, `out/work/king7_U/king7_U9.blend`, `out/work/king7_H/king7_h12.blend`, `out/work/king7_H/king7_h15.blend`, `out/work/king7_I/king7_i4.blend`.
 
 UNKNOWN: the exact names of the 31 built scenes I deleted in pass U at about 20:52. I counted them and did not list them. The table above shows by evidence which chain tags once had a kept built scene and have none now; clay-only tries that kept a scene without a chain output cannot be named from the disk.
+
+## 6. Lost films: the revisions that bracket each one (addendum, made Dec 05 22:15 MST)
+
+For each film of part 3: the last commit at or before the film's time and the first one after, on the scripts branch (`agent/king7-mpfb`) and, for the nine asset files, on the asset branch (`agent/king7-rule16-to-bar`). MEASURED from `git log` committer times against the still log's time (to the minute; a film and a commit of the same minute may stand in either order). What this does NOT show: the scripts and the nine files as they lay in the working tree at the film's minute. Between two pushes I changed scripts and re-baked assets, so a film taken between them was made from a state that may be neither revision: for those the exact source state is UNKNOWN and a reconstruction from either bracket is only near. A film whose assets were committed after it unchanged is the one case that can be exact; the inventory cannot prove which those are, the proof would be a reconstruction whose sha256 equals the log's.
+
+Camera for every row: the named view in `src/core/engine.ts` (last change on the asset branch: `72e3bd02` (Dec 05 07:08)) and the placement in `world/layout.json` (last change: `fe980707` (Dec 05 03:51)). Still command: `npm run still -- --view <view> --tier film --size 2720x1530` after `rm -rf dist && npm run build` (size STATED for the films since pass L; the size of each lost file is not in every log: UNKNOWN where the log does not give it).
+
+| tag | view | taken | scripts: last before | scripts: first after | assets: last before | assets: first after |
+|---|---|---|---|---|---|---|
+| F1 | gallery.king7.front | Dec 05 06:00 | `9df7dec8` (Dec 05 05:58) | `40477092` (Dec 05 06:08) | `69d44f10` (Dec 05 05:04) | `b0a72471` (Dec 05 06:07) |
+| F2 | gallery.king7.front | Dec 05 06:05 | `9df7dec8` (Dec 05 05:58) | `40477092` (Dec 05 06:08) | `69d44f10` (Dec 05 05:04) | `b0a72471` (Dec 05 06:07) |
+| K5 | gallery.king7.close | Dec 04 23:59 | `71cb7385` (Dec 04 23:53) | `d1226e18` (Dec 05 00:28) | `4c548af4` (Dec 04 23:52) | `23843430` (Dec 05 00:04) |
+| M1 | gallery.king7.front | Dec 05 02:22 | `fe03d721` (Dec 05 02:08) | `764a40e0` (Dec 05 02:28) | `aa0ab490` (Dec 05 02:18) | `680362cc` (Dec 05 02:27) |
+| M2 | gallery.king7.front | Dec 05 02:31 | `764a40e0` (Dec 05 02:28) | `b7365fd0` (Dec 05 02:41) | `680362cc` (Dec 05 02:27) | `bb9b8c84` (Dec 05 02:41) |
+| M3 | gallery.king7.front | Dec 05 02:46 | `b7365fd0` (Dec 05 02:41) | `76d29085` (Dec 05 02:52) | `bb9b8c84` (Dec 05 02:41) | `a5576de1` (Dec 05 02:51) |
+| O1 | gallery.king7.front | Dec 05 05:54 | `1c978492` (Dec 05 05:47) | `9df7dec8` (Dec 05 05:58) | `69d44f10` (Dec 05 05:04) | `b0a72471` (Dec 05 06:07) |
+| OF | gallery.king7.close | Dec 05 06:11 | `40477092` (Dec 05 06:08) | `142ce6f1` (Dec 05 06:19) | `b0a72471` (Dec 05 06:07) | `ea62859f` (Dec 05 06:32) |
+| OF | gallery.look | Dec 05 06:15 | `40477092` (Dec 05 06:08) | `142ce6f1` (Dec 05 06:19) | `b0a72471` (Dec 05 06:07) | `ea62859f` (Dec 05 06:32) |
+| P1 | gallery.king7.close | Dec 05 07:25 | `4795b082` (Dec 05 07:14) | `300acf91` (Dec 05 07:30) | `ea62859f` (Dec 05 06:32) | `422754fb` (Dec 05 08:01) |
+| P1 | gallery.king7.front | Dec 05 07:23 | `4795b082` (Dec 05 07:14) | `300acf91` (Dec 05 07:30) | `ea62859f` (Dec 05 06:32) | `422754fb` (Dec 05 08:01) |
+| P1 | gallery.look | Dec 05 07:29 | `4795b082` (Dec 05 07:14) | `300acf91` (Dec 05 07:30) | `ea62859f` (Dec 05 06:32) | `422754fb` (Dec 05 08:01) |
+| QE1 | gallery.king7.front | Dec 05 08:22 | `ea17aaba` (Dec 05 08:02) | `da35ad3b` (Dec 05 08:27) | `422754fb` (Dec 05 08:01) | `23630515` (Dec 05 09:29) |
+| QE2 | gallery.king7.front | Dec 05 08:27 | `da35ad3b` (Dec 05 08:27) | `b1067e6d` (Dec 05 08:40) | `422754fb` (Dec 05 08:01) | `23630515` (Dec 05 09:29) |
+| QE3 | gallery.king7.front | Dec 05 08:34 | `da35ad3b` (Dec 05 08:27) | `b1067e6d` (Dec 05 08:40) | `422754fb` (Dec 05 08:01) | `23630515` (Dec 05 09:29) |
+| QE4 | gallery.king7.close | Dec 05 08:41 | `b1067e6d` (Dec 05 08:40) | `c3581abc` (Dec 05 08:59) | `422754fb` (Dec 05 08:01) | `23630515` (Dec 05 09:29) |
+| QE4 | gallery.king7.front | Dec 05 08:39 | `da35ad3b` (Dec 05 08:27) | `b1067e6d` (Dec 05 08:40) | `422754fb` (Dec 05 08:01) | `23630515` (Dec 05 09:29) |
+| QE5 | gallery.king7.front | Dec 05 08:46 | `b1067e6d` (Dec 05 08:40) | `c3581abc` (Dec 05 08:59) | `422754fb` (Dec 05 08:01) | `23630515` (Dec 05 09:29) |
+| QF1 | gallery.king7.close | Dec 05 08:56 | `b1067e6d` (Dec 05 08:40) | `c3581abc` (Dec 05 08:59) | `422754fb` (Dec 05 08:01) | `23630515` (Dec 05 09:29) |
+| QF1 | gallery.king7.front | Dec 05 08:52 | `b1067e6d` (Dec 05 08:40) | `c3581abc` (Dec 05 08:59) | `422754fb` (Dec 05 08:01) | `23630515` (Dec 05 09:29) |
+| QTA | gallery.look | Dec 05 09:05 | `c3581abc` (Dec 05 08:59) | `c9519b22` (Dec 05 09:11) | `422754fb` (Dec 05 08:01) | `23630515` (Dec 05 09:29) |
+| QX1 | gallery.king7.front | Dec 05 09:01 | `c3581abc` (Dec 05 08:59) | `c9519b22` (Dec 05 09:11) | `422754fb` (Dec 05 08:01) | `23630515` (Dec 05 09:29) |
+| R1 | gallery.king7.close | Dec 05 07:33 | `300acf91` (Dec 05 07:30) | `074d2607` (Dec 05 07:39) | `ea62859f` (Dec 05 06:32) | `422754fb` (Dec 05 08:01) |
+| R10 | gallery.king7.front | Dec 05 10:29 | `858d705f` (Dec 05 10:25) | `ac5cf103` (Dec 05 10:33) | `23630515` (Dec 05 09:29) | `abd368e6` (Dec 05 10:57) |
+| R11 | gallery.king7.front | Dec 05 10:32 | `858d705f` (Dec 05 10:25) | `ac5cf103` (Dec 05 10:33) | `23630515` (Dec 05 09:29) | `abd368e6` (Dec 05 10:57) |
+| R12 | gallery.king7.front | Dec 05 10:44 | `ac5cf103` (Dec 05 10:33) | `99357abb` (Dec 05 10:45) | `23630515` (Dec 05 09:29) | `abd368e6` (Dec 05 10:57) |
+| R5 | gallery.king7.front | Dec 05 10:04 | `d3f5ec59` (Dec 05 09:58) | `89db42b6` (Dec 05 10:06) | `23630515` (Dec 05 09:29) | `abd368e6` (Dec 05 10:57) |
+| R6 | gallery.king7.front | Dec 05 10:11 | `89db42b6` (Dec 05 10:06) | `858d705f` (Dec 05 10:25) | `23630515` (Dec 05 09:29) | `abd368e6` (Dec 05 10:57) |
+| R7 | gallery.king7.front | Dec 05 10:16 | `89db42b6` (Dec 05 10:06) | `858d705f` (Dec 05 10:25) | `23630515` (Dec 05 09:29) | `abd368e6` (Dec 05 10:57) |
+| R8 | gallery.king7.front | Dec 05 10:20 | `89db42b6` (Dec 05 10:06) | `858d705f` (Dec 05 10:25) | `23630515` (Dec 05 09:29) | `abd368e6` (Dec 05 10:57) |
+| R9 | gallery.king7.front | Dec 05 10:24 | `89db42b6` (Dec 05 10:06) | `858d705f` (Dec 05 10:25) | `23630515` (Dec 05 09:29) | `abd368e6` (Dec 05 10:57) |
+| RF | gallery.king7.close | Dec 05 10:38 | `ac5cf103` (Dec 05 10:33) | `99357abb` (Dec 05 10:45) | `23630515` (Dec 05 09:29) | `abd368e6` (Dec 05 10:57) |
+| RF | gallery.king7.front | Dec 05 10:35 | `ac5cf103` (Dec 05 10:33) | `99357abb` (Dec 05 10:45) | `23630515` (Dec 05 09:29) | `abd368e6` (Dec 05 10:57) |
+| RF | gallery.look | Dec 05 10:41 | `ac5cf103` (Dec 05 10:33) | `99357abb` (Dec 05 10:45) | `23630515` (Dec 05 09:29) | `abd368e6` (Dec 05 10:57) |
+| S1 | gallery.look | Dec 05 11:13 | `992aa31a` (Dec 05 10:57) | `5287affe` (Dec 05 11:29) | `abd368e6` (Dec 05 10:57) | `05f083df` (Dec 05 11:53) |
+| S10 | gallery.king7.front | Dec 05 11:46 | `ce946c0c` (Dec 05 11:38) | `2f2a18b0` (Dec 05 11:47) | `abd368e6` (Dec 05 10:57) | `05f083df` (Dec 05 11:53) |
+| S11 | gallery.king7.front | Dec 05 11:56 | `2f2a18b0` (Dec 05 11:47) | `efe3eb0d` (Dec 05 12:04) | `05f083df` (Dec 05 11:53) | `c1a6e29e` (Dec 05 12:17) |
+| S13 | gallery.king7.close | Dec 05 12:07 | `efe3eb0d` (Dec 05 12:04) | `171112e1` (Dec 05 12:27) | `05f083df` (Dec 05 11:53) | `c1a6e29e` (Dec 05 12:17) |
+| S13 | gallery.king7.front | Dec 05 12:04 | `efe3eb0d` (Dec 05 12:04) | `171112e1` (Dec 05 12:27) | `05f083df` (Dec 05 11:53) | `c1a6e29e` (Dec 05 12:17) |
+| S13 | gallery.look | Dec 05 12:13 | `efe3eb0d` (Dec 05 12:04) | `171112e1` (Dec 05 12:27) | `05f083df` (Dec 05 11:53) | `c1a6e29e` (Dec 05 12:17) |
+| S2 | gallery.king7.close | Dec 05 11:19 | `992aa31a` (Dec 05 10:57) | `5287affe` (Dec 05 11:29) | `abd368e6` (Dec 05 10:57) | `05f083df` (Dec 05 11:53) |
+| S2 | gallery.king7.front | Dec 05 11:37 | `5287affe` (Dec 05 11:29) | `ce946c0c` (Dec 05 11:38) | `abd368e6` (Dec 05 10:57) | `05f083df` (Dec 05 11:53) |
+| S8 | gallery.king7.front | Dec 05 11:40 | `ce946c0c` (Dec 05 11:38) | `2f2a18b0` (Dec 05 11:47) | `abd368e6` (Dec 05 10:57) | `05f083df` (Dec 05 11:53) |
+| T1 | gallery.king7.front | Dec 05 06:40 | `a73ad9c6` (Dec 05 06:33) | `6bce9f77` (Dec 05 06:44) | `ea62859f` (Dec 05 06:32) | `422754fb` (Dec 05 08:01) |
+| T1 | gallery.look | Dec 05 06:46 | `6bce9f77` (Dec 05 06:44) | `9c940b04` (Dec 05 06:58) | `ea62859f` (Dec 05 06:32) | `422754fb` (Dec 05 08:01) |
+| T1b | gallery.look | Dec 05 06:52 | `6bce9f77` (Dec 05 06:44) | `9c940b04` (Dec 05 06:58) | `ea62859f` (Dec 05 06:32) | `422754fb` (Dec 05 08:01) |
+| T2 | gallery.king7.front | Dec 05 06:56 | `6bce9f77` (Dec 05 06:44) | `9c940b04` (Dec 05 06:58) | `ea62859f` (Dec 05 06:32) | `422754fb` (Dec 05 08:01) |
+| T20 | gallery.king7.front | Dec 05 13:43 | `00ed63be` (Dec 05 13:35) | `592f4d95` (Dec 05 14:25) | `c1a6e29e` (Dec 05 12:17) | `417cabcd` (Dec 05 14:21) |
+| T20 | gallery.look | Dec 05 13:50 | `00ed63be` (Dec 05 13:35) | `592f4d95` (Dec 05 14:25) | `c1a6e29e` (Dec 05 12:17) | `417cabcd` (Dec 05 14:21) |
+| T3 | gallery.king7.front | Dec 05 07:02 | `9c940b04` (Dec 05 06:58) | `c33906e6` (Dec 05 07:08) | `ea62859f` (Dec 05 06:32) | `422754fb` (Dec 05 08:01) |
+| T30 | gallery.king7.front | Dec 05 14:02 | `00ed63be` (Dec 05 13:35) | `592f4d95` (Dec 05 14:25) | `c1a6e29e` (Dec 05 12:17) | `417cabcd` (Dec 05 14:21) |
+| T30 | gallery.look | Dec 05 14:06 | `00ed63be` (Dec 05 13:35) | `592f4d95` (Dec 05 14:25) | `c1a6e29e` (Dec 05 12:17) | `417cabcd` (Dec 05 14:21) |
+| T4 | gallery.king7.front | Dec 05 07:11 | `c33906e6` (Dec 05 07:08) | `4795b082` (Dec 05 07:14) | `ea62859f` (Dec 05 06:32) | `422754fb` (Dec 05 08:01) |
+
+Rows: 53.
