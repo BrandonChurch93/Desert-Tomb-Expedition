@@ -1,0 +1,74 @@
+[
+ {
+  "pose": "ret_near",
+  "kind": "live",
+  "movedBox": null,
+  "tick": 21996,
+  "walker": [
+   -0.01801877031512454,
+   -71.56162676064429
+  ],
+  "pixels": 1040400,
+  "moved": 0,
+  "movedPct": 0,
+  "noise": "not drawn twice here",
+  "movedL": null,
+  "sampled": 0,
+  "names": {},
+  "postLines": 0
+ },
+ {
+  "pose": "ret_thr",
+  "kind": "live",
+  "movedBox": null,
+  "tick": 22019,
+  "walker": [
+   -0.006519535771238761,
+   -70.56502643350744
+  ],
+  "pixels": 1040400,
+  "moved": 0,
+  "movedPct": 0,
+  "noise": "not drawn twice here",
+  "movedL": null,
+  "sampled": 0,
+  "names": {},
+  "postLines": 0
+ },
+ {
+  "pose": "ret_away",
+  "kind": "live",
+  "movedBox": null,
+  "tick": 22045,
+  "walker": [
+   0,
+   -69.47999999999996
+  ],
+  "pixels": 1040400,
+  "moved": 0,
+  "movedPct": 0,
+  "noise": "not drawn twice here",
+  "movedL": null,
+  "sampled": 0,
+  "names": {},
+  "postLines": 0
+ },
+ {
+  "pose": "ret_back",
+  "kind": "set",
+  "movedBox": null,
+  "tick": 22045,
+  "walker": [
+   0,
+   -69.47999999999996
+  ],
+  "pixels": 1040400,
+  "moved": 0,
+  "movedPct": 0,
+  "noise": "not drawn twice here",
+  "movedL": null,
+  "sampled": 0,
+  "names": {},
+  "postLines": 0
+ }
+]

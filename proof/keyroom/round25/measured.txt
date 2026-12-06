@@ -1,13 +1,24 @@
-rest LIVE tick 15631 walker x 0.000 z -66.000: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on 0; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None
-leave LIVE tick 16308 walker x -1.188 z -69.062: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on not drawn twice here; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None
-atdoor LIVE tick 16340 walker x -0.538 z -69.302: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on not drawn twice here; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None
-ret_far0 LIVE tick 21894 walker x -0.069 z -75.981: pixels moved over 4 of 255: 979754 of 1040400 (94.171 %); twice-drawn original differs on not drawn twice here; moved pixels L 0.0 to 36.2; first solid thing on 601 sampled moved lines: {"keyroom_far_wall_gallery_face": 182, "escape_hero_doorway_frame": 39, "hero_door_keyroom_exit": 14, "escape_falling_rubble_blocks": 5, "keyroom_door_exit": 1, "corridors_portals_minor": 2, "keyroom_entry_gilt_lining": 1, "bridge_flame_outers": 8, "keyroom_light_shafts": 2, "hero_torch": 28, "gallery_floor_dust_bank_0": 48, "hero_prybar": 10, "gallery_floor_dust_bank_1": 261}; box of moved pixels [0, 0, 1359, 764]
-   moved pixels in the left half of the picture: 493797, L mean 0.0 to 32.6, brightest tenth 0.0 to 53.2
-   moved pixels in the right half: 485957, L mean 0.0 to 39.8, brightest tenth 0.0 to 63.2
-   moved pixels with a channel at 250 or over: original 0, material 2931
-ret_far LIVE tick 21963 walker x -0.035 z -72.992: pixels moved over 4 of 255: 155475 of 1040400 (14.944 %); twice-drawn original differs on 0; moved pixels L 82.9 to 67.7; first solid thing on 601 sampled moved lines: {"escape_hero_doorway_frame": 598, "keyroom_far_wall_gallery_face": 3}; box of moved pixels [0, 0, 1359, 667]
-   moved pixels in the left half of the picture: 81172, L mean 85.0 to 66.1, brightest tenth 86.7 to 84.2
+Round 25, measured from the frames by code. Clean sessions only (r25e approach, r25g near to look away and turn back inside, r25f on the way out turned back); forward frames from r25d before the drawing process restarted.
+== r25e
+ret_far0 LIVE tick 21894 walker x -0.069 z -75.981: pixels moved over 4 of 255: 31060 of 1040400 (2.985 %); twice-drawn original differs on not drawn twice here; moved pixels L 79.7 to 56.1; first solid thing on 610 sampled moved lines: {"escape_hero_doorway_frame": 344, "keyroom_far_wall_gallery_face": 9, "gallery_floor_dust_bank_0": 74, "gallery_floor_dust_bank_1": 183}; box of moved pixels [302, 0, 1058, 578]
+   moved pixels in the left half of the picture: 15860, L mean 81.3 to 50.3, brightest tenth 87.1 to 81.4
+   moved pixels in the right half: 15200, L mean 77.9 to 62.2, brightest tenth 96.5 to 66.0
+   moved pixels with a channel at 250 or over: original 1991, material 0
+ret_far LIVE tick 21963 walker x -0.035 z -72.992: pixels moved over 4 of 255: 155475 of 1040400 (14.944 %); twice-drawn original differs on 0; moved pixels L 82.9 to 67.8; first solid thing on 601 sampled moved lines: {"escape_hero_doorway_frame": 598, "keyroom_far_wall_gallery_face": 3}; box of moved pixels [0, 0, 1359, 667]
+   moved pixels in the left half of the picture: 81172, L mean 85.0 to 66.2, brightest tenth 86.7 to 84.2
    moved pixels in the right half: 74303, L mean 80.7 to 69.5, brightest tenth 92.0 to 71.6
    moved pixels with a channel at 250 or over: original 5226, material 0
    round 24 lines (same walker place): post at -x: L 77.5 to 70.1 (-7.3) n 495 ; post at +x: L 85.7 to 63.1 (-22.6) n 482
+== r25g
 ret_near LIVE tick 21996 walker x -0.018 z -71.562: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on not drawn twice here; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None
+ret_thr LIVE tick 22019 walker x -0.007 z -70.565: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on not drawn twice here; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None
+   round 24 lines (same walker place): post at -x: not in view ; post at +x: not in view
+ret_away LIVE tick 22045 walker x 0.000 z -69.480: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on not drawn twice here; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None
+ret_back SET CAMERA tick 22045 walker x 0.000 z -69.480: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on not drawn twice here; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None
+   round 24 lines (same walker place): post at -x: not in view ; post at +x: not in view
+== r25f
+out_back SET CAMERA tick 16718 walker x -1.022 z -73.010: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on not drawn twice here; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None
+== r25d forward (rest from the first run)
+rest LIVE tick 15631 walker x 0.000 z -66.000: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on 0; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None
+leave LIVE tick 16308 walker x -1.188 z -69.062: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on not drawn twice here; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None
+atdoor LIVE tick 16340 walker x -0.538 z -69.302: pixels moved over 4 of 255: 0 of 1040400 (0.000 %); twice-drawn original differs on not drawn twice here; moved pixels L none; first solid thing on 0 sampled moved lines: {}; box of moved pixels None

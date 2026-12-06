@@ -1,0 +1,26 @@
+free disk: 0.1 GB; work.freeDiskGb asks 10 GB -- SHORT
+start tick 0 area 1 code 7aa6cca5018a278dc4cc88f8c99b4b3dd7beecea3c173f5cd1959db91366e90b
+POSE rest LIVE (the walker's own view in the walk) tick 15631 area 5 walker 0.000, -3.500, -66.000 yaw 0.0000 pitch -0.1 moving false running false keyTaken false doorProgress 0
+key taken at tick 15693
+jam at tick 15973
+open at tick 16153
+POSE leave LIVE (the walker's own view in the walk) tick 16308 area 6 walker -1.188, -3.500, -69.062 yaw -1.2178 pitch -0.1 moving true running false keyTaken true doorProgress 0
+POSE atdoor LIVE (the walker's own view in the walk) tick 16340 area 6 walker -0.538, -3.500, -69.302 yaw -1.2178 pitch -0.1 moving true running false keyTaken true doorProgress 0
+POSE out_back SET CAMERA at the walker's place, turned back toward the doorway on the way out tick 16718 area 6 walker -1.022, -3.500, -73.010 yaw 0.3488 pitch -0.1 moving true running false keyTaken true doorProgress 0
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r25f_out_back_orig.png 1360x765 preview samples 4 51.6 s sha256 a8ea857eac5ba30d998cecb22a0cfd11d1222b538e56371fb50e7abbcfa9beb4 / posts' shadow on 0, opening top -1.500, laid on ["escape_hero_doorway_frame / escape_hero_doorway_frame_pbr / MeshStandardMaterial"] / hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r25f_out_back_mat.png 1360x765 preview samples 4 19.6 s sha256 a8ea857eac5ba30d998cecb22a0cfd11d1222b538e56371fb50e7abbcfa9beb4 / posts' shadow on 1, opening top -1.500, laid on ["escape_hero_doorway_frame / escape_hero_doorway_frame_pbr / MeshStandardMaterial"] / hands {"mounted":true}
+  DIFF {"pose":"out_back","kind":"set","movedBox":null,"tick":16718,"walker":[-1.0218117586292428,-73.00998233623038],"pixels":1040400,"moved":0,"movedPct":0,"noise":"not drawn twice here","movedL":null,"sampled":0,"names":{},"postLines":0}
+POSE ret_far0 LIVE (the walker's own view in the walk) tick 21894 area 9 walker -0.069, -3.500, -75.981 yaw -3.1301 pitch -0.1 moving true running true keyTaken true doorProgress 0
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r25f_ret_far0_orig.png 1360x765 preview samples 4 83.6 s sha256 504b0ee3be5562084d23029d1d6f7f710238b9754604543cb1df8f285c321666 / posts' shadow on 0, opening top -1.500, laid on ["escape_hero_doorway_frame / escape_hero_doorway_frame_pbr / MeshStandardMaterial"] / hands {"mounted":true}
+  STILL /home/user/workspace/dte/out/work/stills/keyroom_r25f_ret_far0_mat.png 1360x765 preview samples 4 33.2 s sha256 a432d4f4ca5a80b4fe6bdd6fb2051c964f076727a63a587163a308aff3a266fc / posts' shadow on 1, opening top -1.500, laid on ["escape_hero_doorway_frame / escape_hero_doorway_frame_pbr / MeshStandardMaterial"] / hands {"mounted":true}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at place (/home/user/workspace/dte/out/work/keyroom_r25/play25.mjs:57:30)
+    at async file:///home/user/workspace/dte/out/work/keyroom_r25/play25.mjs:98:5 {
+  log: []
+}
+
+Node.js v20.20.2

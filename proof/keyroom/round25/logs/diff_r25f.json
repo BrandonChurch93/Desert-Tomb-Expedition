@@ -1,0 +1,20 @@
+[
+ {
+  "pose": "out_back",
+  "kind": "set",
+  "movedBox": null,
+  "tick": 16718,
+  "walker": [
+   -1.0218117586292428,
+   -73.00998233623038
+  ],
+  "pixels": 1040400,
+  "moved": 0,
+  "movedPct": 0,
+  "noise": "not drawn twice here",
+  "movedL": null,
+  "sampled": 0,
+  "names": {},
+  "postLines": 0
+ }
+]
