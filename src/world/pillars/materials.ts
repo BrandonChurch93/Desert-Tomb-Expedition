@@ -10,6 +10,7 @@ export interface PillarsMaterials {
   readonly sandstoneFloor: THREE.MeshStandardMaterial;
   readonly sandstoneWallRelief: THREE.MeshStandardMaterial;
   readonly carvedSandstone: THREE.MeshStandardMaterial;
+  readonly troughStone: THREE.MeshStandardMaterial;
   readonly farDoorSurround: THREE.MeshStandardMaterial;
   readonly ceilingStone: THREE.MeshStandardMaterial;
   readonly gildedColumn: THREE.MeshStandardMaterial;
@@ -57,6 +58,18 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     bumpScale: 0.04,
     color: 0xa69072,
     roughness: 0.88,
+    metalness: 0.03,
+  });
+
+  // Warm weathered desert limestone for the low oil trough kerb & beveled coping lip (zero new textures, zero emissive)
+  const troughStone = new THREE.MeshStandardMaterial({
+    name: 'pillars_trough_stone',
+    map: atlas.sandstoneFloor.map,
+    roughnessMap: atlas.sandstoneFloor.roughnessMap,
+    bumpMap: atlas.sandstoneFloor.bumpMap,
+    bumpScale: 0.045,
+    color: 0xeed8ae,
+    roughness: 0.8,
     metalness: 0.03,
   });
 
@@ -227,6 +240,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     sandstoneFloor,
     sandstoneWallRelief,
     carvedSandstone,
+    troughStone,
     farDoorSurround,
     ceilingStone,
     gildedColumn,
@@ -248,6 +262,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     sandstoneFloor,
     sandstoneWallRelief,
     carvedSandstone,
+    troughStone,
     farDoorSurround,
     ceilingStone,
     gildedColumn,

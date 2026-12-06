@@ -545,36 +545,168 @@ export function buildPillarsGeometry(
     matrix: makeTransform(4.9, -1.33, -39.75),
   });
 
-  // Carved sandstone oil trough walls + coping rims (hollow top channel)
+  // Carved sandstone oil troughs: stepped floor plinth, monolithic ashlar kerb, overhanging beveled coping lip
+  const troughParts: GeometryPart[] = [];
+  const troughMountParts: GeometryPart[] = [];
+  const floorY = PILLARS_BOUNDS.floorLevel;
   for (const trough of PILLARS_OIL_TROUGHS) {
-    const [tx, ty, tz] = trough.centre;
-    const [tw, th, tl] = trough.size;
-    // Lower solid sandstone trough base
-    stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw, th * 0.78, tl),
-      matrix: makeTransform(tx, ty - th * 0.11, tz),
+    const [tx, , tz] = trough.centre;
+    const [, , tl] = trough.size;
+    const aisleDir = trough.side === 'left' ? 1 : -1;
+    // Shift body 2 cm toward the columns so the aisle plinth clears every mirror base cleanly
+    const bodyX = tx - aisleDir * 0.02;
+
+    // 1. Stepped floor plinth & beveled base shoe grounding the trough onto the flagstones (y ∈ [-3.50, -3.37])
+    const plinthW = 0.56;
+    const plinthH = 0.09;
+    troughParts.push({
+      geometry: new THREE.BoxGeometry(plinthW, plinthH, tl + 0.04),
+      matrix: makeTransform(bodyX, floorY + plinthH * 0.5, tz),
     });
-    // Left & right raised coping curbs forming the recessed oil channel
-    const curbW = 0.11;
-    const curbH = th * 0.24;
-    stoneParts.push({
-      geometry: new THREE.BoxGeometry(curbW, curbH, tl),
-      matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
+    // Angled floor-plinth shoulder bevel on the aisle face (grounds the kerb into the flagstones)
+    troughParts.push({
+      geometry: new THREE.BoxGeometry(0.065, 0.055, tl + 0.02),
+      matrix: makeTransform(
+        bodyX + aisleDir * (plinthW * 0.5 - 0.032),
+        floorY + plinthH + 0.012,
+        tz,
+        0,
+        0,
+        aisleDir * 0.58,
+      ),
     });
-    stoneParts.push({
-      geometry: new THREE.BoxGeometry(curbW, curbH, tl),
-      matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5), ty + th * 0.38, tz),
+
+    // 2. Recessed monolithic ashlar kerb wall (y ∈ [-3.41, -2.99], low profile matching S04)
+    const wallW = 0.48;
+    const wallH = 0.42;
+    const wallBaseY = floorY + plinthH;
+    troughParts.push({
+      geometry: new THREE.BoxGeometry(wallW, wallH, tl),
+      matrix: makeTransform(bodyX, wallBaseY + wallH * 0.5, tz),
     });
-    // End caps
-    stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw, curbH, 0.12),
-      matrix: makeTransform(tx, ty + th * 0.38, tz - tl * 0.5 + 0.06),
+
+    // Carved stone vertical ashlar piers & flush patinated-bronze masonry cramps at block joints
+    const bayCount = Math.max(3, Math.round(tl / 2.2));
+    const bayStep = tl / bayCount;
+    const lipBaseY = wallBaseY + wallH; // -2.99
+    const lipH = 0.11;
+    const lipMidY = lipBaseY + lipH * 0.5; // -2.935
+    const aisleCurbW = 0.185;
+    const outerCurbW = 0.13;
+    const aisleCurbCenterX = bodyX + aisleDir * (wallW * 0.5 - 0.02);
+
+    for (let b = 0; b <= bayCount; b++) {
+      const bz = tz - tl * 0.5 + b * bayStep;
+      const pilasterZLen = b === 0 || b === bayCount ? 0.16 : 0.12;
+      const clampedZ =
+        b === 0 ? bz + pilasterZLen * 0.5 : b === bayCount ? bz - pilasterZLen * 0.5 : bz;
+      // Subtle stepped stone buttress joint flush between plinth and coping overhang
+      troughParts.push({
+        geometry: new THREE.BoxGeometry(0.028, wallH - 0.015, pilasterZLen),
+        matrix: makeTransform(bodyX + aisleDir * (wallW * 0.5 + 0.012), wallBaseY + wallH * 0.5, clampedZ),
+      });
+
+      // Flush bronze masonry coping cramps & base plinth anchor brackets at interior joints (skip mirror Z zones)
+      if (b > 0 && b < bayCount) {
+        const nearMirror = PILLARS_MIRRORS.some(
+          (mir) => (mir.centre[0] < 0 ? 'left' : 'right') === trough.side && Math.abs(mir.centre[2] - clampedZ) < 0.75,
+        );
+        if (!nearMirror) {
+          // Low bronze coping cramp straddling the overhanging stone lip joint
+          troughMountParts.push({
+            geometry: new THREE.BoxGeometry(0.11, 0.024, 0.085),
+            matrix: makeTransform(aisleCurbCenterX + aisleDir * 0.015, lipBaseY + lipH + 0.008, clampedZ),
+          });
+          troughMountParts.push({
+            geometry: new THREE.BoxGeometry(0.024, 0.095, 0.075),
+            matrix: makeTransform(aisleCurbCenterX + aisleDir * (aisleCurbW * 0.5 + 0.006), lipMidY + 0.006, clampedZ),
+          });
+          // Low bronze floor-contact anchor cleat hugging the stepped plinth at the flagstones
+          troughMountParts.push({
+            geometry: new THREE.BoxGeometry(0.055, 0.032, 0.095),
+            matrix: makeTransform(bodyX + aisleDir * (plinthW * 0.5 + 0.01), floorY + 0.016, clampedZ),
+          });
+          troughMountParts.push({
+            geometry: new THREE.BoxGeometry(0.03, 0.085, 0.075),
+            matrix: makeTransform(bodyX + aisleDir * (plinthW * 0.5 + 0.002), floorY + 0.05, clampedZ),
+          });
+        }
+      }
+    }
+
+    // 3. Overhanging beveled stone coping lip containing the fire channel (y ∈ [-2.99, -2.88])
+    // Aisle-facing overhanging coping slab (projects 7 cm proud of the recessed ashlar wall)
+    troughParts.push({
+      geometry: new THREE.BoxGeometry(aisleCurbW, lipH, tl + 0.05),
+      matrix: makeTransform(aisleCurbCenterX, lipMidY, tz),
     });
-    stoneParts.push({
-      geometry: new THREE.BoxGeometry(tw, curbH, 0.12),
-      matrix: makeTransform(tx, ty + th * 0.38, tz + tl * 0.5 - 0.06),
+    // Wide angled upper-edge stone bevel along the aisle lip catching warm firelight directly from the oil flames
+    troughParts.push({
+      geometry: new THREE.BoxGeometry(0.076, 0.052, tl + 0.045),
+      matrix: makeTransform(
+        aisleCurbCenterX + aisleDir * (aisleCurbW * 0.5 - 0.028),
+        lipBaseY + lipH - 0.018,
+        tz,
+        0,
+        0,
+        aisleDir * 0.55,
+      ),
+    });
+    // Under-lip carved shadow fillet tucked beneath the overhang
+    troughParts.push({
+      geometry: new THREE.BoxGeometry(0.05, 0.032, tl + 0.02),
+      matrix: makeTransform(
+        bodyX + aisleDir * (wallW * 0.5 + 0.02),
+        lipBaseY - 0.014,
+        tz,
+      ),
+    });
+    // Column-side coping slab
+    const outerCurbCenterX = bodyX - aisleDir * (wallW * 0.5 - outerCurbW * 0.5 + 0.01);
+    troughParts.push({
+      geometry: new THREE.BoxGeometry(outerCurbW, lipH, tl + 0.04),
+      matrix: makeTransform(outerCurbCenterX, lipMidY, tz),
+    });
+    // Stepped stone end-cap coping returns at both ends of each trough segment
+    const endCapW = wallW + 0.14;
+    const endCapX = bodyX + aisleDir * 0.03;
+    troughParts.push({
+      geometry: new THREE.BoxGeometry(endCapW, lipH, 0.16),
+      matrix: makeTransform(endCapX, lipMidY, tz - tl * 0.5 + 0.06),
+    });
+    troughParts.push({
+      geometry: new THREE.BoxGeometry(endCapW, lipH, 0.16),
+      matrix: makeTransform(endCapX, lipMidY, tz + tl * 0.5 - 0.06),
     });
   }
+
+  const troughGeom = mergeGeometryParts(troughParts);
+  // Monumental world-space box-projected UVs (matched to sandstoneFloor texture repeat so blocks read as large cut stone slabs, not small bricks)
+  const tPos = troughGeom.getAttribute('position');
+  const tNorm = troughGeom.getAttribute('normal');
+  const tUv = troughGeom.getAttribute('uv');
+  if (tPos && tNorm && tUv) {
+    const scaleU = 0.042;
+    const scaleV = 0.052;
+    for (let i = 0; i < tPos.count; i++) {
+      const px = tPos.getX(i);
+      const py = tPos.getY(i);
+      const pz = tPos.getZ(i);
+      const nx = Math.abs(tNorm.getX(i));
+      const ny = Math.abs(tNorm.getY(i));
+      const nz = Math.abs(tNorm.getZ(i));
+      if (ny >= nx && ny >= nz) {
+        tUv.setXY(i, pz * scaleU, px * scaleV);
+      } else if (nx >= nz) {
+        tUv.setXY(i, pz * scaleU, (py - floorY) * scaleV);
+      } else {
+        tUv.setXY(i, px * scaleU, (py - floorY) * scaleV);
+      }
+    }
+    tUv.needsUpdate = true;
+  }
+  disposables.push(troughGeom);
+  meshes.push(tagMesh(new THREE.Mesh(troughGeom, materials.troughStone), 'pillars_oil_troughs', 'architecture'));
 
   const stoneworkGeom = mergeGeometryParts(stoneParts);
   disposables.push(stoneworkGeom);
@@ -660,11 +792,13 @@ export function buildPillarsGeometry(
   // -------------------------------------------------------------------------
   const oilBedParts: GeometryPart[] = [];
   for (const trough of PILLARS_OIL_TROUGHS) {
-    const [tx, ty, tz] = trough.centre;
-    const [tw, th, tl] = trough.size;
+    const [tx, , tz] = trough.centre;
+    const [, , tl] = trough.size;
+    const aisleDir = trough.side === 'left' ? 1 : -1;
+    const bodyX = tx - aisleDir * 0.02;
     oilBedParts.push({
-      geometry: new THREE.BoxGeometry(tw - 0.24, 0.04, tl - 0.26),
-      matrix: makeTransform(tx, ty + th * 0.32, tz),
+      geometry: new THREE.BoxGeometry(0.28, 0.04, tl - 0.28),
+      matrix: makeTransform(bodyX, PILLARS_BOUNDS.floorLevel + 0.52, tz),
     });
   }
   const oilBedGeom = mergeGeometryParts(oilBedParts);
@@ -674,7 +808,7 @@ export function buildPillarsGeometry(
   // -------------------------------------------------------------------------
   // 8. Patinated bronze mirror stands, ceremonial braziers, wall sconce bowls + forged iron hardware
   // -------------------------------------------------------------------------
-  const bronzeStaticParts: GeometryPart[] = [];
+  const bronzeStaticParts: GeometryPart[] = [...troughMountParts];
   const ironParts: GeometryPart[] = [];
   const mirrorHeadPivots: THREE.Group[] = [];
 
