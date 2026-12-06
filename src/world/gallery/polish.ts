@@ -404,7 +404,7 @@ const GRAIN_FRAG = /* glsl */ `
   varying float vSoft;
   void main() {
     float d = length( gl_PointCoord - 0.5 );
-    float r = mix( 1.0 - smoothstep( 0.3, 0.5, d ), exp( - d * d * 14.0 ) * ( 1.0 - smoothstep( 0.34, 0.5, d ) ) * 0.005, vSoft );
+    float r = mix( 1.0 - smoothstep( 0.3, 0.5, d ), exp( - d * d * 14.0 ) * ( 1.0 - smoothstep( 0.34, 0.5, d ) ) * 0.004, vSoft );
     float a = r * vFade * uShare;
     if ( a < 0.00003 ) discard;
     gl_FragColor = vec4( mix( vec3( 1.0, 0.76, 0.46 ), vec3( 1.0, 0.7, 0.4 ), vSoft ) * a, a );
@@ -627,9 +627,9 @@ export function createGalleryCeilingOpening(
       sd[g * 4 + 2] = hash01(seed, g, 138);
       sd[g * 4 + 3] = origin[1] - 0.02 - landY(Math.hypot(r0 * Math.cos(th) + rLand * Math.cos(th2), r0 * Math.sin(th) + rLand * Math.sin(th2)));
     } else {
-      // hanging dust: thick near the fall and low over the heap, thinning outward and upward
-      const r = 0.1 + P.sandHangReachM * hash01(seed, g, 141) ** 1.5;
-      const up = 0.55 + 4.2 * hash01(seed, g, 142) ** 1.8;
+      // hanging dust: spread over the disc round the fall (a little thicker inward), low over the heap, thinning upward
+      const r = 0.15 + P.sandHangReachM * hash01(seed, g, 141) ** 0.75;
+      const up = 0.5 + 3.6 * hash01(seed, g, 142) ** 2.6;
       sp[g * 3] = cone[0] + r * Math.cos(th);
       sp[g * 3 + 1] = landY(r) + up;
       sp[g * 3 + 2] = cone[2] + r * Math.sin(th);
