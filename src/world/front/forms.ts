@@ -10,6 +10,7 @@ import type { FrontMaterials } from './materials';
 import type { FrontTextureAtlas } from './textures';
 import { FRONT_AREA_ID, FRONT_UNIT, type FrontTier } from './spec';
 import { mergeGeometryParts, type GeometryPart } from './geometry';
+import { FRONT_LINTEL_PROUD, FRONT_LINTEL_TOP, FRONT_R5_FORM, FRONT_R5_MATERIAL } from './r5';
 
 /**
  * The figure trial. Off: the shared hero figures stay as they are (Addendum 007 Part B: a figure with a face or
@@ -922,6 +923,8 @@ function rockColour(seed: number) {
   const VARNISH: Rgb = [96, 52, 38];
   const DRESSED: Rgb = [226, 178, 136];
   const DRESSED_WARM: Rgb = [212, 156, 114];
+  const PALE_STONE: Rgb = [238, 204, 168];
+  const PALE_WARM: Rgb = [220, 174, 134];
   return (
     x: number,
     y: number,
@@ -949,6 +952,13 @@ function rockColour(seed: number) {
       const d = mix3(mix3(DRESSED, DRESSED_WARM, sstep(0.35, 0.8, patch)), VARNISH, 0.2 * sstep(0.66, 0.88, run) * sstep(0.4, 3.2, y));
       c = mix3(c, d, dress);
     }
+    if (FRONT_R5_MATERIAL) {
+      // round 5: over the entrance the cliff is the pale stone the front is cut from (S02), bed by bed a little
+      // warmer or paler, stained where water runs; it goes over into the red cliff higher up and to the sides
+      const pale = frontPaleOverEntrance(x, y, z) * (1 - dress);
+      const stone = mix3(mix3(PALE_WARM, PALE_STONE, tone >= 0 ? 0.25 + 0.75 * tone : 0.6), VARNISH, 0.22 * sstep(0.6, 0.85, run));
+      c = mix3(c, stone, pale);
+    }
     const m = 1 + 0.05 * fbm(x * 1.4, y * 1.4, z * 1.4, seed + 69, 2);
     let k = m * (1 - 0.55 * Math.max(0, Math.min(0.42, hollow))) * (1 + 0.25 * Math.max(0, Math.min(0.3, -hollow)));
     k *= 1 - 0.14 * sstep(-0.1, -0.7, ny);
@@ -961,6 +971,15 @@ function rockColour(seed: number) {
     c = mix3(c, SAND_LIGHT, 0.3 * sstep(frontWalkFloor(z) + 0.45, frontWalkFloor(z) + 0.05, y));
     return c;
   };
+}
+
+/**
+ * Round 5 (material): how far the rock at a place is the pale stone over the entrance: 1 over the recess from the
+ * frieze up, going over into the red cliff between 6.5 and 11 m up and beyond the recess's sides. The shader's twin
+ * is frontPale (shade.ts).
+ */
+export function frontPaleOverEntrance(x: number, y: number, z: number): number {
+  return sstep(1.5, 1.2, z) * sstep(4.9, 4.2, Math.abs(x)) * sstep(3.62, 3.74, y) * sstep(11, 6.5, y);
 }
 
 /** The carved face: one pale dressed stone, stained under the frieze, scoured pale at the foot. */
@@ -990,6 +1009,12 @@ function sandColour(seed: number) {
     void y;
     const k = (1 - 2.2 * Math.max(0, Math.min(0.2, hollow))) * (1 + 0.8 * Math.max(0, Math.min(0.2, -hollow))) * (0.93 + 0.5 * Math.max(-0.2, Math.min(0.2, nz))) * (0.9 + 0.1 * ny);
     c = [c[0] * k, c[1] * k, c[2] * k];
+    if (FRONT_R5_MATERIAL) {
+      // round 5: where the sand lies against stone it is in the stone's lee: a little deeper, most at the contact
+      const d = z < 10 ? Math.min(COURT_X - Math.abs(x), Math.abs(x) > 1.3 ? 10 - z : 9) : 1.3 - Math.abs(x);
+      const lee = (z < 10 ? sstep(1.2, 2.0, z) : sstep(BEND_Z - 0.4, BEND_Z - 1.4, z)) * 0.2 * sstep(0.32, 0.0, d);
+      c = [c[0] * (1 - lee), c[1] * (1 - lee * 1.08), c[2] * (1 - lee * 1.15)];
+    }
     return c;
   };
 }
@@ -1219,6 +1244,156 @@ function buildDebris(seed: number): THREE.BufferGeometry[] {
   return out;
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// round 5: the rock's form over the entrance, at the slot's rim and at the walls' feet
+// ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * Stone lost from the lintel course: spalls along its lower and upper arris (flat-bottomed, their edges worn) and
+ * its two ends knocked off. Returns how far the face stands back there.
+ */
+function lintelChip(x: number, y: number, seed: number): number {
+  let c = 0;
+  const CELL = 0.42;
+  const i0 = Math.floor(x / CELL);
+  for (let i = i0 - 1; i <= i0 + 1; i++) {
+    if (hash3(i, 31, 7, seed) < 0.4) continue;
+    const cx = (i + 0.2 + 0.6 * hash3(i, 32, 7, seed)) * CELL;
+    const cy = hash3(i, 33, 7, seed) < 0.62 ? TOP_Y + 0.05 : FRONT_LINTEL_TOP - 0.02;
+    // long along the arris and shallow up the face: the edge is broken off, the face is not dented
+    const r = 0.05 + 0.07 * hash3(i, 34, 7, seed);
+    const q = Math.hypot((x - cx) * 0.42, (y - cy) * 1.0) / r;
+    // a spall: flat-bottomed, its edge broken off short (a quarter of its radius), not a worn dent
+    if (q < 1) c = Math.max(c, (0.06 + 0.07 * hash3(i, 35, 7, seed)) * (q < 0.76 ? 1 : (1 - q) / 0.24));
+  }
+  for (const [ex, ey, er] of [[-1.92, TOP_Y + 0.02, 0.36], [1.98, FRONT_LINTEL_TOP, 0.44], [0.55, FRONT_LINTEL_TOP + 0.02, 0.3]] as const) {
+    const q = Math.hypot(x - ex, (y - ey) * 1.1) / er;
+    if (q < 1) c = Math.max(c, 0.15 * (q < 0.72 ? 1 : (1 - q) / 0.28));
+  }
+  return Math.min(0.17, c);
+}
+
+/**
+ * The cliff over the lintel course (S02): level beds of uneven thickness across the whole breadth, each standing back
+ * by a small step and rounded at its lip, some undercut; two joints, not plumb, thrown at a bed; hollows weathered
+ * out of a bed. Shallow (under 0.3 m), so a hard shadow across it does not stand as teeth. Returns how far it stands
+ * back and its bed's tone.
+ */
+function cliffOverLintel(x: number, y: number, seed: number): readonly [number, number] {
+  const BED = 0.5;
+  const yw = y + x * 0.025 + fbm(x * 0.45, y * 0.2, 1.1, seed + 9, 2) * 0.07;
+  const [bi, b0, b1] = cellOf(yw / BED, 5, seed, 0.4);
+  const thick = (b1 - b0) * BED;
+  const bf = (yw / BED - b0) / (b1 - b0);
+  const step = [0, 0.025, 0.05, 0.085, 0.12][Math.floor(hash3(bi, 6, 0, seed) * 5)];
+  // the bed's lip: its upper arris worn round, its foot undercut where the bed below stands further out
+  const lip = 0.035 * sstep(0.1, 0.0, (1 - bf) * thick);
+  const under = hash3(bi, 7, 0, seed) > 0.45 ? 0.05 * sstep(0.14, 0.0, bf * thick) : 0;
+  let joint = 0;
+  for (const [jx, k] of [[-0.95, 1], [1.2, 2]] as const) {
+    const at = jx + (y - 5) * (k === 1 ? 0.07 : -0.05) + (hash3(bi, 30 + k, 0, seed) - 0.5) * 0.22;
+    joint = Math.max(joint, (0.05 + 0.05 * hash3(bi, 33 + k, 0, seed)) * sstep(0.07, 0.0, Math.abs(x - at)));
+  }
+  const [mi, m0, m1] = cellOf(x / 1.1, 9, seed, 0.3);
+  const mf = (x / 1.1 - m0) / (m1 - m0);
+  const ease = sstep(0, 0.2, Math.min(mf, 1 - mf) * (m1 - m0) * 1.1) * sstep(0, 0.1, Math.min(bf, 1 - bf) * thick);
+  const lost = hash3(bi, 8, mi, seed) > 0.78 ? (0.06 + 0.07 * hash3(bi, 9, mi, seed)) * ease : 0;
+  const swell = (0.5 + 0.5 * fbm(x * 0.5, y * 0.3, 0.7, seed + 3, 3)) * 0.05;
+  const fine = (0.5 + 0.5 * fbm(x * 2.3, y * 3.6, 4.2, seed + 13, 3)) * 0.014;
+  return [Math.min(0.3, step + lip + under + lost) + joint + swell + fine, hash3(bi, 21, 0, seed)];
+}
+
+/**
+ * Blocks lost from the slot's rim at the court's mouth: by height, in courses of uneven thickness, the corner stands
+ * back by this much (never forward of the wall's own line), most at the mouth and back at the line a block's length in.
+ */
+function rimBreak(side: number, a: number, y: number, seed: number): number {
+  const k = side > 0 ? 1 : 2;
+  const [ci] = cellOf((y + 1.5) / 0.85, 40 + k, seed, 0.36);
+  if (hash3(ci, 44, k, seed) < 0.36) return 0;
+  const depth = 0.07 + 0.31 * hash3(ci, 45, k, seed);
+  const len = 0.35 + 0.8 * hash3(ci, 46, k, seed);
+  return depth * sstep(10 + len, 10 + len * 0.4, a);
+}
+
+/**
+ * A ledge at a wall's foot: 1 where the foot stands out to the wall's own line (a shelf of uneven height, in
+ * lengths of about a metre and a half, some lengths without one), 0 above it. Its ends are worn off.
+ */
+function footLedge(run: number, h: number, seed: number): number {
+  const LEN = 1.5;
+  const [ci, c0, c1] = cellOf(run / LEN, 51, seed, 0.4);
+  if (hash3(ci, 52, 0, seed) < 0.3) return 0;
+  const top = 0.1 + 0.5 * hash3(ci, 53, 0, seed) + 0.09 * fbm(run * 1.7, 0.3, 1.7, seed + 55, 2);
+  const f = (run / LEN - c0) / (c1 - c0);
+  const dEnd = Math.min(f, 1 - f) * (c1 - c0) * LEN;
+  // its nose is not a ruled line: along its run it stands between half way and all the way out to the wall's line
+  const nose = 0.45 + 0.55 * sstep(-0.35, 0.45, fbm(run * 1.3, 0.7, 2.9, seed + 56, 2));
+  return sstep(top + 0.09, top - 0.05, h) * sstep(0, 0.22, dEnd) * nose;
+}
+
+/** Sand banked against the walls' feet: its rise over the drawn sand, by the distance `d` inside the wall's line. */
+function sandBank(run: number, d: number, side: number, seed: number): number {
+  const amp = 0.03 + 0.09 * (0.5 + 0.5 * fbm(run * 0.8, side * 3.1, 2.7, seed + 57, 2));
+  const wide = 0.26 + 0.2 * (0.5 + 0.5 * fbm(run * 0.55, side * 5.3, 0.9, seed + 59, 2));
+  return amp * sstep(wide, -0.05, d);
+}
+
+/** The banked sand's rise at a place (round 5; 0 with the form off). */
+function frontSandBank(x: number, z: number, seed: number): number {
+  if (!FRONT_R5_FORM) return 0;
+  const s = x < 0 ? -1 : 1;
+  if (z < 10) {
+    // the court's walls, from the flanks' feet to the mouth; and the mouth's own wall either side of the slot
+    let h = sandBank(z + (s < 0 ? 0 : 31), COURT_X - Math.abs(x), s, seed) * sstep(1.2, 2.0, z);
+    h = Math.max(h, sandBank(x * 1.0 + 60, 10 - z, s, seed) * sstep(1.3, 1.75, Math.abs(x)));
+    return h;
+  }
+  // the straight leg (its run is z, its offset x); thinner
+  return 0.7 * sandBank(z + (s < 0 ? 90 : 130), 1.3 - Math.abs(x), s, seed) * sstep(10.0, 10.5, z) * sstep(BEND_Z - 0.4, BEND_Z - 1.4, z);
+}
+
+/**
+ * Rubble at the walls' feet: worn stones of several sizes, half sunk in the banked sand, in loose groups; each lies
+ * against the wall's own line (at most a hand's breadth of a stone stands inside it).
+ */
+function buildRubble(seed: number): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  const r = new SeededRandom(seed).stream('front.rubble');
+  const stone = (x: number, z: number, rad: number, shade: number): void => {
+    const ry = rad * r.range(0.45, 0.75);
+    const y = frontSandHeight(x, z, seed - 16) + frontSandBank(x, z, seed - 16) + ry * r.range(-0.25, 0.2);
+    const g = blob([0, 0, 0], [rad * r.range(1.0, 1.6), ry, rad * r.range(0.8, 1.1)], rad > 0.14 ? 9 : 7);
+    g.rotateY(r.range(0, Math.PI));
+    g.rotateZ(r.range(-0.3, 0.3));
+    g.translate(x, y, z);
+    weather(g, seed + 37 + out.length * 13, rad * 0.24, 5.5, rad * 0.55);
+    const aux = new Float32Array((g.attributes.position as THREE.BufferAttribute).count * 3);
+    const tone = r.range(0.25, 0.75);
+    for (let k = 0; k < aux.length; k += 3) {
+      aux[k] = tone;
+      aux[k + 1] = shade;
+    }
+    g.setAttribute('aux', new THREE.BufferAttribute(aux, 3));
+    out.push(g);
+  };
+  const group = (place: (run: number, inside: number) => readonly [number, number], run: number, shade: number): void => {
+    const n = 1 + Math.floor(r.range(0, 3.99));
+    for (let i = 0; i < n; i++) {
+      const rad = i === 0 ? r.range(0.09, 0.2) : r.range(0.04, 0.1);
+      const p = place(run + (i === 0 ? 0 : r.range(-0.45, 0.45)), rad * r.range(0.1, 0.6) - r.range(0, 0.12));
+      stone(p[0], p[1], rad, shade);
+    }
+  };
+  for (const s of [-1, 1]) {
+    // the court's walls
+    for (let i = 0; i < 4; i++) group((run, inside) => [s * (COURT_X - inside), run], 2.0 + (i + r.range(0.1, 0.9)) * 1.9, 0);
+    // the slot's walls, straight leg (wall line 1.25; the rock itself stands at least 0.16 m beyond it)
+    for (let i = 0; i < 5; i++) group((run, inside) => [s * (1.3 - inside), run], 10.7 + (i + r.range(0.1, 0.9)) * 2.1, 1);
+  }
+  return out;
+}
+
 function buildCliff(seed: number, detail: number): GeometryPart[] {
   const parts: THREE.BufferGeometry[] = [];
   const fineStep = 0.11 / detail;
@@ -1286,13 +1461,29 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
   }
   // the rock over the frieze, at the back of the recess: it starts behind the carved wall's top and leans out
   // over it by a hand's width, then stands as ledged rock up the cliff. No roof.
-  const xsBack = lines([-FLANK_IN_X - 0.5, FLANK_IN_X + 0.5, fineStep]);
-  const ysBack = ys.filter((y) => y >= TOP_Y - 1e-6);
+  const xsBack = lines([-FLANK_IN_X - 0.5, FLANK_IN_X + 0.5, FRONT_R5_FORM ? fineStep * 0.5 : fineStep]);
+  // round 5: finer rows through the lintel course and the first metre of cliff over it
+  const ysBack = FRONT_R5_FORM
+    ? lines([TOP_Y, TOP_Y + 0.06, 0.03], [TOP_Y + 0.06, FRONT_LINTEL_TOP - 0.06, fineStep * 0.5], [FRONT_LINTEL_TOP - 0.06, FRONT_LINTEL_TOP + 0.06, 0.03], [FRONT_LINTEL_TOP + 0.06, 5.6, fineStep * 0.5]).concat(ys.filter((y) => y > 5.6 + fineStep * 0.4))
+    : ys.filter((y) => y >= TOP_Y - 1e-6);
   parts.push(
     grid(
       xsBack,
       ysBack,
       (x, y) => {
+        if (FRONT_R5_FORM) {
+          // round 5: a lintel course over the frieze, a hand's breadth proud of the carved face, its arrises spalled
+          // and its ends knocked off; over it the cliff stands back on a ledge and is broken into beds and lost blocks
+          const flat = sstep(1.9, 1.3, Math.abs(x)); // no relief at the two ends, where it runs into the flanks
+          const span = sstep(2.3, 1.95, Math.abs(x));
+          const rise = sstep(TOP_Y, TOP_Y + 0.05, y);
+          const course = sstep(FRONT_LINTEL_TOP + 0.03, FRONT_LINTEL_TOP - 0.03, y);
+          const bed = cliffOverLintel(x, y, seed + 12);
+          const lintel = 0.24 + (FRONT_LINTEL_PROUD - 0.14 - lintelChip(x, y, seed + 14)) * span + fbm(x * 3.1, y * 3.1, 0.4, seed + 15, 2) * 0.006;
+          const cliff = 0.24 - (0.07 + bed[0]) * flat;
+          const z = WALL_Z - 0.1 + rise * (lintel * course + cliff * (1 - course));
+          return [x, y, z, bed[1], 0, FRONT_R5_MATERIAL ? course * rise * sstep(2.5, 2.2, Math.abs(x)) : 0];
+        }
         const out = sstep(TOP_Y, TOP_Y + 0.12, y);
         // beds and strips at about half the cliff's measure here: the panel is only 5 m broad
         const bed = rockBed(x * 1.9 + 300, y * 1.5, seed + 12, 0.5);
@@ -1316,8 +1507,11 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
         (z, y) => {
           const bed = rockBed(z + (s < 0 ? 0 : 70), y, seed + 4 + (s < 0 ? 0 : 3), 0.8);
           const lean = 0.012 * Math.max(0, y); // the walls stand a little open toward the sky
+          // round 5: at the foot a ledge stands out to the wall's own line, of uneven height, in lengths
+          const ledge = FRONT_R5_FORM ? footLedge(z + (s < 0 ? 0 : 23), y - frontWalkFloor(z), seed + 31) * sstep(1.7, 2.3, z) * sstep(9.95, 9.6, z) : 0;
+          const back = bed[0] * (1 - ledge) + ledge * (0.015 + 0.03 * (0.5 + 0.5 * fbm(z * 2.3, y * 2.3, s, seed + 33, 2)));
           // round 3: flat where it meets the cliff's face (z = 1.1), taking its relief within a metre
-          return [s * (COURT_X + bed[0] * sstep(1.15, 2.1, z) + lean), y, z, bed[1]];
+          return [s * (COURT_X + back * sstep(1.15, 2.1, z) + lean * (1 - ledge)), y, z, bed[1]];
         },
         s > 0,
       ),
@@ -1329,7 +1523,9 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
         ys,
         (x, y) => {
           const bed = rockBed(x * 1.0 + (s < 0 ? 120 : 150), y, seed + 6, 0.75);
-          return [s * x, y, 10.0 + bed[0] * 0.8, bed[1]];
+          // round 5: its edge at the slot follows the rim's breaks
+          const edge = FRONT_R5_FORM ? 1.25 + rimBreak(s, 10, y, seed + 35) : 1.25;
+          return [s * Math.max(x, edge), y, 10.0 + bed[0] * 0.8, bed[1]];
         },
         s < 0,
       ),
@@ -1339,7 +1535,10 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
   // and the bent leg, turned 35 degrees, 8 m on to the mouth at (4.589, 28.553). The walls start flush with the
   // court's mouth and take their own relief further out; never inside their own line (1.25 m from the centre line).
   const ysSlot = lines([-1.5, 7.5, fineStep * 1.5], [7.5, 14, fineStep * 4], [14, TOP, fineStep * 12]);
-  const legs: Array<[number[], readonly [number, number, number]]> = [[lines([9.8, BEND_Z, fineStep * 2.2]), [0, 1.5, 5]]];
+  // round 5: finer along the first metre and a half, where the rim is broken
+  const legs: Array<[number[], readonly [number, number, number]]> = [
+    [FRONT_R5_FORM ? lines([9.8, 11.4, fineStep], [11.4, BEND_Z, fineStep * 2.2]) : lines([9.8, BEND_Z, fineStep * 2.2]), [0, 1.5, 5]],
+  ];
   if (FRONT_BENT_LEG_WALLS) {
     legs.push([lines([BEND_Z, MOUTH_RUN, fineStep * 2.2]), [BEND_DIR[0] * 4, 1.5, BEND_Z + BEND_DIR[1] * 4]]);
   }
@@ -1353,7 +1552,11 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
             const free = sstep(10.3, 11.2, a);
             const bed = rockBed(a + (s < 0 ? 200 : 260), y, seed + 8 + (s < 0 ? 0 : 1), 1.3);
             const lean = 0.008 * Math.max(0, y);
-            const p = canyonPoint(a, s * (1.25 + (0.16 + bed[0] * 0.9 + lean) * free));
+            // round 5: blocks lost from the rim at the court's mouth; a ledge at the foot, out to 3 cm from the line
+            const rim = FRONT_R5_FORM ? rimBreak(s, a, y, seed + 35) : 0;
+            const ledge = FRONT_R5_FORM ? footLedge(a + (s < 0 ? 40 : 71), y - frontWalkFloor(a), seed + 31) * sstep(10.9, 11.6, a) * sstep(BEND_Z - 0.3, BEND_Z - 1.2, a) : 0;
+            const stand = (0.16 + bed[0] * 0.9 + lean) * (1 - ledge) + ledge * (0.03 + 0.03 * (0.5 + 0.5 * fbm(a * 2.3, y * 2.3, s, seed + 33, 2)));
+            const p = canyonPoint(a, s * (1.25 + stand * free + rim));
             // in shade from just inside the court's mouth; the light comes in again at the far mouth
             const shade = sstep(10.15, 11.6, a) * (0.45 + 0.55 * sstep(MOUTH_RUN, MOUTH_RUN - 3, a));
             return [p[0], y, p[1], bed[1], shade];
@@ -1366,6 +1569,7 @@ function buildCliff(seed: number, detail: number): GeometryPart[] {
     }
   }
   parts.push(...buildDebris(seed + 21));
+  if (FRONT_R5_FORM) parts.push(...buildRubble(seed + 17));
   return parts.map((geometry) => ({ geometry }));
 }
 
@@ -1373,7 +1577,7 @@ function buildSand(seed: number, detail: number): GeometryPart[] {
   const step = 0.075 / detail;
   // the court
   const xs = range(-COURT_X - 0.3, COURT_X + 0.3, step);
-  const court = grid(xs, lines([0.2, 10.2, step]), (x, z) => [x, frontSandHeight(x, z, seed), z], true);
+  const court = grid(xs, lines([0.2, 10.2, step]), (x, z) => [x, frontSandHeight(x, z, seed) + frontSandBank(x, z, seed), z], true);
   // the canyon: the straight leg and 0.6 m round the bend, where it comes down onto the first bent floor (flat, at the
   // walker's floor), which is drawn from there on (index.ts). With FRONT_BENT_LEG_SAND it runs on to half a metre
   // short of the mouth instead. Its first row lies a finger under the court's last.
@@ -1382,7 +1586,7 @@ function buildSand(seed: number, detail: number): GeometryPart[] {
   const vs = range(-1.95, 1.95, step * 1.5);
   const canyon = grid(runs, vs, (a, v) => {
     const p = canyonPoint(a, v);
-    const h = frontSandHeight(p[0], p[1], seed) - (a < 10.15 ? 0.012 : 0);
+    const h = frontSandHeight(p[0], p[1], seed) + frontSandBank(p[0], p[1], seed) - (a < 10.15 ? 0.012 : 0);
     const end = sstep(sandEnd - 0.6, sandEnd, a);
     const floor = frontWalkFloor(p[1]);
     return [p[0], h + (floor + 0.001 - h) * end, p[1]];

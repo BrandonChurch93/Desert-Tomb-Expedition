@@ -15,6 +15,7 @@
 // Nothing here touches another unit's material, a light, or the renderer.
 
 import * as THREE from 'three';
+import { FRONT_LINTEL_PROUD, FRONT_R5_FORM, FRONT_R5_MATERIAL } from './r5';
 
 const DEG = Math.PI / 180;
 export const FRONT_SUN_ELEVATION_DEG = 34;
@@ -34,8 +35,8 @@ export const RIM_Z_MAX = 9.0;
 /** The recess: the rock right of it begins here at the cliff's face. */
 const SPLAY_X = 3.3;
 const FACE_Z = 1.1;
-/** The rock over the frieze: its lip. */
-const LIP_Z = 0.6;
+/** The rock over the frieze: its lip (round 5, with the form on: the lintel course's face). */
+const LIP_Z = FRONT_R5_FORM ? 0.46 + FRONT_LINTEL_PROUD : 0.6;
 const LIP_Y = 3.76;
 const LIP_HALF = 2.35;
 
@@ -145,6 +146,10 @@ function shaderFunctions(): string {
   float frontDust(vec3 p) { return frontFoot(p) * 0.42 * (1.0 - 0.6 * smoothstep(9.7, 11.5, p.z)); }
   // the flanks' dressed stone (inside the recess, under 4.5 m): 1 on it
   float frontDressed(vec3 p) { return step(p.z, 1.12) * step(abs(p.x), 3.32) * (1.0 - smoothstep(4.2, 4.7, p.y)); }
+  // round 5: the pale stone over the entrance (forms.ts, frontPaleOverEntrance): 1 on it
+  float frontPale(vec3 p) {
+    return (1.0 - smoothstep(1.2, 1.5, p.z)) * (1.0 - smoothstep(4.2, 4.9, abs(p.x))) * smoothstep(3.62, 3.74, p.y) * (1.0 - smoothstep(6.5, 11.0, p.y));
+  }
   float frontSunShadow(vec3 p, float rim) {
     float s = rim;
     if (p.z < ${f(FACE_Z)} && p.x < ${f(SPLAY_X - 0.02)}) {
@@ -197,6 +202,8 @@ export interface FrontShadeOptions {
    * the way the walls are, so it neither stays pure red beside them nor turns grey.
    */
   readonly boulder?: boolean;
+  /** Round 5 (material): off, the material is round 4's. Default: FRONT_R5_MATERIAL. */
+  readonly r5?: boolean;
 }
 
 /**
@@ -208,6 +215,7 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
   // what the sky gives in the shade, by material; how full the slot's own fill is; what the sunlit sand throws back
   const rock = strata >= 1;
   const boulder = options.boulder === true;
+  const r5 = options.r5 ?? FRONT_R5_MATERIAL;
   const tint = rock ? 'vec3(0.78, 1.25, 1.7)' : boulder ? 'vec3(0.9, 1.08, 1.25)' : strata > 0 ? 'vec3(0.92, 1.02, 1.12)' : 'vec3(0.97, 0.94, 0.9)';
   const deepFill = rock ? 1.1 : boulder ? 0.95 : 0.5;
   const bounce = rock ? 'vec3(1.5, 1.3, 1.05)' : strata > 0 ? 'vec3(1.5, 1.38, 1.2)' : 'vec3(1.3, 1.24, 1.14)';
@@ -225,6 +233,7 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
     vec2 st = frontStrata(vFrontWorld);
     // the flanks' dressed stone (inside the recess, under 4.5 m) shows its beds only faintly
     float k = ${f(strata)} * mix(1.0, 0.4, frontDressed(vFrontWorld));
+    ${r5 && rock ? '// round 5: the pale stone over the entrance shows its beds, but not as red bands\n    k *= mix(1.0, 0.3, frontPale(vFrontWorld));' : ''}
     diffuseColor.rgb *= 1.0 + k * (mix(-0.3, 0.16, st.x) - 0.3 * st.y);
     diffuseColor.gb *= 1.0 - k * 0.1 * (1.0 - st.x);
     // round 4: where stone meets sand the stone is dusted with it, most at the foot, uneven, gone by knee height
@@ -265,7 +274,17 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
     // in the slot the rock has the sky alone (S02: slot walls near black and near neutral, about rgb 15, 10, 12)
     ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.15, 0.8, 0.85), 0.8 * deep * raw);
     // the dusted foot in the slot stays under the sand beside it, and warmer
-    ind *= mix(vec3(1.0), vec3(0.6, 0.45, 0.32), frontFoot(vFrontWorld) * deep);`
+    ind *= mix(vec3(1.0), vec3(0.6, 0.45, 0.32), frontFoot(vFrontWorld) * deep);
+    ${
+      r5
+        ? `// round 5: the slot's rim stands in the light the sunlit court throws back: warm, most on faces turned to
+    // the court and low down, gone a metre and a half into the slot (drawn, like the shadow; it is not the sun)
+    float rimIn = smoothstep(9.6, 9.95, vFrontWorld.z) * (1.0 - smoothstep(10.0, 11.2, vFrontWorld.z));
+    float toCourt = clamp(0.45 - 0.75 * frontN.z, 0.0, 1.0);
+    float rimLow = 1.0 - 0.75 * smoothstep(1.5, 8.0, footH);
+    ind += mix(diffuseColor.rgb, vec3(0.62, 0.42, 0.26), 0.6) * vec3(1.9, 1.4, 0.85) * RECIPROCAL_PI * rimIn * toCourt * rimLow;`
+        : ''
+    }`
         : boulder
           ? 'ind = mix(ind, dot(ind, vec3(0.3, 0.5, 0.2)) * vec3(1.15, 0.98, 0.82), 0.3 * closed);'
           : strata > 0
@@ -277,6 +296,6 @@ export function applyFrontShade(material: THREE.MeshStandardMaterial, options: F
   }`,
       );
   };
-  material.customProgramCacheKey = () => `front-shade-${strata}-${boulder ? 1 : 0}`;
+  material.customProgramCacheKey = () => `front-shade-${strata}-${boulder ? 1 : 0}${r5 ? '-r5' : ''}`;
   material.needsUpdate = true;
 }
