@@ -2,7 +2,7 @@
 import json, sys, collections, os, re
 G1='/home/user/workspace/dte/out/work/ground_r1/'; G2='/home/user/workspace/dte/out/work/ground_r2/'
 SRC={'main':[G1+'g_rr0_stations.json',G1+'g_rr0_path.json'],'route alone':[G1+'g_rr1_stations.json',G1+'g_rr1_path.json'],'prior apron':[G1+'g_rg2_stations+still-22-out+path.json'],
-     'court alone':[G2+'g_rc_stations.json',G2+'g_rc_path.json'],'better surface':[G2+'g_rs_stations.json',G2+'g_rs_path.json'],'rejected control':[G2+'g_rx_stations.json']}
+     'court alone':[G2+'g_rc_stations.json',G2+'g_rc_path.json'],'better surface':[G2+'g_rs_stations.json',G2+'g_rs_path.json'],'rejected control':[G2+'g_rx_stations.json'],'edge-lap trial':[G2+'g_rl_stations.json',G2+'g_rl_path.json']}
 GROUND=['front_canyon_court_ground','front_sand_drifts_hero','camp_sand_terrain_hero','camp_sand_terrain_apron','camp_sand_terrain_court','exterior_desert_horizon']
 def views(t):
     out=[]
@@ -45,8 +45,19 @@ P(''); P('## which surface a ray meets first (stations, both ways and feet toget
 P('| build | '+' | '.join(GROUND)+' |'); P('|---|'+'---|'*len(GROUND))
 for t in have:
     c=tot([v for v in ALL[t] if v['part'] in ('stations','feet')]); P('| %s | %s |'%(t,' | '.join(str(c['first:'+g]) for g in GROUND)))
+P(''); P('## rays whose first surface is the far desert (horizon mesh), and those first meeting the court ground'); P('')
+P('| build | stations facing in: horizon / court ground | stations facing out | wall feet | moving in | moving out |'); P('|---|---|---|---|---|---|')
+for t in SRC:
+    vs=ALL[t]
+    if not vs: continue
+    cells=[]
+    for part,way in [('stations',True),('stations',False),('feet',None),('path',True),('path',False)]:
+        ws=[v for v in vs if v['part']==part and (way is None or v.get('inward')==way) and 'rays' in v]
+        if not ws: cells.append('not run'); continue
+        c=tot(ws); cells.append('%d / %d'%(c['first:exterior_desert_horizon'],c['first:camp_sand_terrain_court']))
+    P('| %s | %s |'%(t,' | '.join(cells)))
 P('')
-for t in ['court alone','better surface','rejected control']:
+for t in ['court alone','better surface','rejected control','edge-lap trial']:
     vs=[v for v in ALL[t] if 'bad' in v]
     if not vs: continue
     bad=[(v['name'],v['eye'],b) for v in vs for b in v['bad']]

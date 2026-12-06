@@ -1,0 +1,16 @@
+#!/bin/bash
+# chain3.sh: follows chain.sh (still one render process at a time). The rejected control's stations are not run (its pictures are what
+# it is rejected on): that last step of chain.sh is stopped as it starts. Then the edge-lap trial: looks, the same looks of the better
+# surface, then the trial's stations and its moving path with rays.
+cd /home/user/workspace/dte; G=out/work/ground_r2
+until grep -q "rr1 views" $G/chain.progress; do sleep 2; done
+until pgrep -f "dist_rx rx stations" > /dev/null || [ -e $G/chain.done ]; do sleep 1; done
+pkill -f "dist_rx rx stations"; echo "$(TZ=America/Boise date +%H:%M:%S) rx stations stopped by chain3, not run" >> $G/chain.progress
+until [ -e $G/chain.done ]; do sleep 1; done
+sleep 2; pkill -f chrome-headless-shell; sleep 1
+step() { local name=$1; shift; local dist=$1 tag=$2 parts=$3; OUT_NAME=$name node $G/gprobe2.mjs $dist $tag $parts > $G/g_${tag}_$name.log 2>&1; echo "exit $?" >> $G/g_${tag}_$name.log; echo "$(TZ=America/Boise date +%H:%M:%S) $tag $name $(tail -1 $G/g_${tag}_$name.log)" >> $G/chain.progress; }
+step looks $G/dist_rl rl look:25:in,look:29:in,look:22:out,look:11:in
+step looks2 $G/dist_rs rs look:25:in,look:29:in
+step stations $G/dist_rl rl stations
+step path $G/dist_rl rl path
+echo done > $G/chain3.done

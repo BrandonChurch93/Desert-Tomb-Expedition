@@ -1,0 +1,10 @@
+#!/bin/bash
+# film2.sh: the matched moving comparison of round 2, five panels in one row, unmarked, no sound, each 512x288 with a thin black gap:
+# unchanged main | route alone | prior apron | court ground alone | better surface; the same camera in each, in then out, 8 pictures a second.
+# Then the passage by keys on the better surface.
+cd /home/user/workspace/dte; G=out/work/ground_r2; R=out/work/ground_r1
+ffmpeg -y -loglevel error -framerate 8 -i $R/path_rr0/rr0_%04d.png -framerate 8 -i $R/path_rr1/rr1_%04d.png -framerate 8 -i $R/path_rg2/rg2_%04d.png -framerate 8 -i $G/path_rc/rc_%04d.png -framerate 8 -i $G/path_rs/rs_%04d.png \
+  -filter_complex "[0:v]scale=512:288,pad=518:288:0:0:black[a];[1:v]scale=512:288,pad=518:288:0:0:black[b];[2:v]scale=512:288,pad=518:288:0:0:black[c];[3:v]scale=512:288,pad=518:288:0:0:black[d];[4:v]scale=512:288[e];[a][b][c][d][e]hstack=inputs=5[v]" -map "[v]" -an -c:v libx264 -crf 17 -preset medium -pix_fmt yuv420p -movflags +faststart $G/ev/ground_r2_main_route_apron_court_surface.mp4
+ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,nb_frames,codec_type -of default=nw=1 $G/ev/ground_r2_main_route_apron_court_surface.mp4
+ffmpeg -y -loglevel error -framerate 8 -i $G/full_rs/rs_full_%04d.png -an -c:v libx264 -crf 20 -preset medium -pix_fmt yuv420p -movflags +faststart $G/ev/rs_passage.mp4
+ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,nb_frames -of default=nw=1 $G/ev/rs_passage.mp4
