@@ -1,0 +1,40 @@
+[
+  {
+    "triangles": 13000,
+    "vertices": 11665,
+    "bvh_shell_overlaps": 0,
+    "floor_gap_mm": 0.081,
+    "floor_verts_le_3mm": 18,
+    "wall_gap_mm": 0.08,
+    "wall_verts_le_3mm": 17,
+    "crown_top10cm_wall_gap_cm": 12.767,
+    "wheel_clearance_cm": 5.584,
+    "projected_loaded_room_tris": 30951,
+    "headroom_vs_35k": 4049,
+    "variant": "r8_slump",
+    "source_tris": 31822,
+    "reduction_pct": 59.15,
+    "file": "out/work/treasury_figure_r8/trials/treasury_fallen_figure_r8_slump_rough_13k.glb",
+    "bytes": 571420,
+    "sha256": "064db57a864d4f7a0921c0163e7bb15f6e5e71554f811632fdb43a960fe3e3ac"
+  },
+  {
+    "triangles": 12999,
+    "vertices": 11405,
+    "bvh_shell_overlaps": 0,
+    "floor_gap_mm": 0.08,
+    "floor_verts_le_3mm": 21,
+    "wall_gap_mm": 0.08,
+    "wall_verts_le_3mm": 20,
+    "crown_top10cm_wall_gap_cm": 13.802,
+    "wheel_clearance_cm": 9.583,
+    "projected_loaded_room_tris": 30950,
+    "headroom_vs_35k": 4050,
+    "variant": "r8_grounded",
+    "source_tris": 31822,
+    "reduction_pct": 59.15,
+    "file": "out/work/treasury_figure_r8/trials/treasury_fallen_figure_r8_grounded_rough_13k.glb",
+    "bytes": 558792,
+    "sha256": "001a56a0455b9dc3cba4e6830f23affe972bc3fa13ac62aa4f384618508c58cd"
+  }
+]
