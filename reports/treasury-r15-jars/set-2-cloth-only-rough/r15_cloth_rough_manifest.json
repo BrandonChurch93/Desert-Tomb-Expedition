@@ -1,0 +1,77 @@
+{
+  "prefix": "r15_cloth_rough",
+  "tier": "rough",
+  "views": {
+    "hall_control": {
+      "file": "r15_cloth_rough_hall_control.png",
+      "bytes": 640332,
+      "sha256": "e543256137a16a613ce29e285c8e97dc20502358257d52fc6001ba30fc38e3ca",
+      "view": "pillars.s04"
+    },
+    "s05": {
+      "file": "r15_cloth_rough_s05.png",
+      "bytes": 761942,
+      "sha256": "094c6bc5fd5c1344f1249a34b12f17ab14682dc47d6d027c58320cfa73d63ed9",
+      "view": "treasury.s05"
+    },
+    "entry": {
+      "file": "r15_cloth_rough_entry.png",
+      "bytes": 1003628,
+      "sha256": "6b9a96f012eb44090d0dbd1774ccb88a9bfb48bf48c183a2bfb74437017f653f",
+      "tick": 9246,
+      "x": 5.386,
+      "z": -39.758,
+      "yaw": -1.483
+    },
+    "pass_first": {
+      "file": "r15_cloth_rough_pass_first.png",
+      "bytes": 971067,
+      "sha256": "69396c3c9eea8cba1664d2549135cd42c18dbf6f93d549d8500f1a6e30b8d748",
+      "tick": 9296,
+      "x": 6.466,
+      "z": -39.852,
+      "yaw": -1.483
+    },
+    "turn_away": {
+      "file": "r15_cloth_rough_turn_away.png",
+      "bytes": 607961,
+      "sha256": "93a023594fd7f3fd13d2471d0a7d476a84f57552b765654fb0546da61de4e220",
+      "tick": 10196,
+      "x": 8.568,
+      "z": -40.93,
+      "yaw": 1.078
+    },
+    "approach_look": {
+      "file": "r15_cloth_rough_approach_look.png",
+      "bytes": 1019583,
+      "sha256": "f7768e7ccd5d4cbb9a856f53ad71af25eb871e0d84fd044f39c2c41b493f5072",
+      "tick": 9332,
+      "walkerX": 7.243,
+      "walkerZ": -39.92
+    },
+    "near_jars": {
+      "file": "r15_cloth_rough_near_jars.png",
+      "bytes": 891664,
+      "sha256": "21ace3eb4c0951777f369b93e22d6b68e8cc703165ee65677e91dec8547ecbac",
+      "tick": 9352,
+      "walkerX": 7.674,
+      "walkerZ": -39.958
+    },
+    "chest_revealed": {
+      "file": "r15_cloth_rough_chest_revealed.png",
+      "bytes": 829979,
+      "sha256": "358e18f3068c192157b553f5c9a1c297bd729df3d00be8b9cfe0717c2ee2a098",
+      "tick": 9464,
+      "opened": true,
+      "jewelTaken": false
+    },
+    "chest_empty": {
+      "file": "r15_cloth_rough_chest_empty.png",
+      "bytes": 822639,
+      "sha256": "b018008309bce867e00b8a33e59bb54bf6c91d186e7d16edac9ec814a24d5063",
+      "tick": 9764,
+      "opened": true,
+      "jewelTaken": true
+    }
+  }
+}
