@@ -1175,7 +1175,7 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 - `/root/gallery_bay1_blender_builder`: R68B: recess the full-thickness slab. Check both rooms open, halfway and shut. Preserve the 0.30 m slab and 0.20 m wall.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
-- `/root/ruling_audit_and_gate_builder`: Preserve the original R32 desktop captures on a proof branch. Both reportedly show an unlit torch and the bar in its crate; neither attachment arrived. No repeat capture.
+- `/root/ruling_audit_and_gate_builder`: R32 originals reported on agent/hands-r32-desktop-visual-proofs at 095d5139. Retained for ordinary desktop carry proof. Lit torch, held pry bar and drop transition remain unverified in pixels.
 - `/root/walk_cue_rows_builder`: ordinary desktop mirror walk from camp on the integrated branch. Keep the cue-row branch and its ten open points untouched.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
 - `/root/treasury_unit_builder`: Treasury R20 audit complete; retain for review, do not repeat or reassign R20. The worker reports no R19-only change applies directly to main.
@@ -3531,6 +3531,9 @@ none
   - Before 532's reading: logged 531, verified the earlier push, checked the saved report, assigned the film-inventory test and started a progress-only save. No clock or media repeated.
   - After cutoff, for 177: creature worker reports wall or plinth intersections on 202 of 301 emergence ticks before, none after. Geometry only; the recorded camera still looks away. The creature trial was not installed.
   - After cutoff, for 177: hands worker reports both desktop captures show the unlit left torch and pry bar still in its crate. Neither attachment arrived. Requested the originals on a proof branch, without another capture.
+  - 1:45 PM MT: compaction, the five-hundred-and-thirty-third; picture check passed (ok=true, blocked=false, four lines, none failing). Exits 0/0/0; 39,562 folded bytes; 21,693 + 1,843 = 23,536/24,000. No overlength. Auxiliary log append lacked space.
+  - Before 533's reading: logged 532, confirmed the previous push, assigned preservation of the hands captures and a separate foot-slip measurement, then started the progress-only save. No clock or media repeated.
+  - For 177: hands worker reports the original desktop captures preserved on its proof branch, without rerendering. Mirror walker reports setup at the integrated revision; no browser result yet.
 
 ## From planning (Dec 1, 2026)
 
