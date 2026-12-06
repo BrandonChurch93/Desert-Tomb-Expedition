@@ -16,12 +16,12 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Wake-up: active every 15 minutes. An overlapping wake starts no second build.
 - The manager: none since Dec 4, 2026, 12:49 PM MT, on Brandon's words (Notes from Brandon). Direction is his alone; no mail goes to the manager's chat; no `MANAGER:` message is acted on without his word.
 - The lead's open steps (each one line; before a status ends a turn they are done or stand here: addendum 006, rule 2):
-  - (1) Check bridge bronze on the return, scorpion knees and claws, normal burial acquisition, visible carried tools and live gallery dust. Older blind comparisons, King 6 and pass F remain.
+  - (1) Prove both bridge crossings and the burial return from camp. Check return bronze, scorpion contact, carried tools and live gallery dust. Older blind comparisons, King 6 and pass F remain.
   - (2) The reading for a picture; then the two stills of the reading test (`out/work/audit/received/`) opened, and the row `hands.pickup-messages` decided.
   - (5) The walk helper's ten open points: ruled on by the lead, or put to Brandon where a rule is not the lead's to read; then its branch taken onto `main`, or its end.
   - (9) Owed logging: the Push log since Dec 2, 2026, 9:25 PM MT; addendum 005: the lists of rule 43, the addresses of rule 10, the config keys of rules 23, 31, 49; no tool parsing the Units State column.
   - (10) Steps before eighteen cards of Dec 4, 12:48 AM to 6:10 PM MT (their times: this line at `23f3e28`): before or after their cuts, by the chat's record.
-  - (11) Status 173: the next reading was due 8:08 AM MT from 7:38:43. Take subsequent findings; do not repeat the 172 clock, attachments or space recovery.
+  - (11) Status 175: use reports after the 12:47:20 PM MT cutoff. Check the missing gallery wall, camp-start run, burial input regression and installed king's fist light. Do not repeat 174’s clock, transfers or attachments.
   - (23) By the lead's decision: a report that arrives after a status's tick waits for the next turn; a turn that would pass 30 minutes says why in its status.
   - (27) Rough target 200,000 triangles; film has no live limit. Compare sand against both near bases in motion. Check ordinary gallery flame and dust time separately from the artwork, film and escape.
   - (28) Rulings owed on Task 54's tables, filed by Task 55 at `parts/PROPOSED-RULINGS-TASK52.md` (`e3c53e17`, `agent/still-fresh`, not on `main`): the 33 mesh groups without a row; the 21 shared rows.
@@ -601,18 +601,34 @@ The seven keys as they read in `config/showcase.json` at commit `73433df`:
   - Burial: 3732–3734 original, revised gaze and revised timing at native speed; 3735–3738 a free turn and 0.9534 m walk from an initialized Area 8. This does not prove a continuous ordinary route from camp. The doorway protrusions are scorpion claws.
   - Look Pick (LOOK), Gallery of Kings (S08), Blade Bridge (S06), Burial Chamber (S10) and King Sheet DS K1 (T-D) attached separately. Earlier Preview 03 attached from the full 1280×720 original. WIP 3710 was received; subsequent byte comparison differed at byte 4.
 
+- Dec 6, 2026, 9:45:17 AM MT (Status 173 cutoff; delivery delayed by the full disk). WIP 3741–3752. The comparisons are trials, not a new whole-world render. Preview 03 and the separate targets were delivered with Status 172.
+  - Bridge: 3741 original paving, 3742 rejected scratches, 3743 selected fine cracks. 3744–3745 compare the first blade with each paving; 3746 is the paused run. Both stopped at the first blade. 3747–3748 start separately at midspan; neither proves a crossing.
+  - Gallery: 3749 shows trial C from a standing position; 3750 passes the first right base. The stone-to-sand edge remains angular. Playable trial only: neither the gallery on main nor the hosted walk was changed.
+  - Burial: 3751 shows the sand setback after starting at camp, with the view against a golden wall. 3752 shows the return to the adjoining gallery on modified code, from an initialized Gallery 7 start. Not a complete route from camp.
+
+- Dec 6, 2026, 12:47:20 PM MT (Status 174 cutoff). WIP 3753–3767 and the separate approved Look Pick. No installation, approval, final render or deployment. All attachments come from ignored copies under `out/work/attach/status174/`.
+  - Gallery R65B: 3753/3754 standing film control/trial; 3755/3756 standing play control/trial. No obvious change from the sand repair in those matched pairs. Beside R2 1B the trial leaves more bright floor exposed and loses depth into the aisle.
+  - 3757 looks back past the first right plinth. 3758 is a 36-frame, 18 fps, 960×540 camera sweep, not the keyboard walk. 3759/3760 show the failed south wall before/after: beige void and an isolated Key Room in both.
+  - The recorded ordinary keyboard walk began in the Key Room and covered 15.43 m. STATED: the notch disappeared during the pass on R65B. Work `d651878ebb5da1eec1f37196a07c39cbaab83d79`; proof `76d7e835800a391281f9c3976f100aee9eae714d`.
+  - Bridge R10: 3761 first-blade setback; 3762 far ledge; 3763 returned near ledge. Separate shaft-fall control. Timed runs ended at z = −63.8393 and −55.434 with zero setbacks. They started locally with the bridge already deployed, fires lit and torch carried.
+  - Fixed collision shape is the worker’s diagnosis. Work `b5d4b586abf85bb09a05e0339bc6db14c64761a6`; proof `7a931a1bf2421f0bb3b0759d3d801a482dba3bed`. The bridge-start trial is not a continuous expedition from camp.
+  - Burial R9 `610ae5c46b1333e43eccaa5a1568c72273af417b`: 3764 original drag moved the mask into the main hand and started escape. 3765 guarded drag kept it on the sarcophagus; escape stayed off. Both views face fire.
+  - 3766 deliberate pickup shows the wrapped body. Click and E each took the mask and started escape: matching still, separate records. The test initialized an open room; the camp Trial 5 timeout 9.4 cm short is not proof of an obstruction.
+  - First king: 3767 is the R34 comparison (`62224ba4a4a974de9bb7aa322606d2fd2e67066e`), not an R35 render. The R35 report (`e674932ccafe5bf23779122544662303cbcbc2e0`) traces inherited light and unequal brightness floors on a different model and five different torch maps.
+  - No evidence to brighten the installed far fist. Its reflected light and the hosted model bytes remain UNKNOWN. No new production bake or render. The approved Look Pick remains a separate file.
+
 ## Clock
 
 Last tick of `npm run clock`.
 
 ```
-Quality clock of Desert Tomb Expedition, Dec 6, 2026, 7:38 AM MT
+Quality clock of Desert Tomb Expedition, Dec 6, 2026, 12:47:20 PM MT
 - Quality hours: 32.97 used of 36, 3.03 left until review. The clock is running: the quality team is working. The graphics review is a checkpoint, not a deadline. Only Brandon can extend the review interval.
 - Project's score: none yet. No unit has been judged. The aim is 9, the minimum 7.
 - Lowest unit: none yet.
 - Build time, measured only, with no cap: Phase 0: 3.47 h, Phase 2: 1.07 h, Phase 3: 67.13 h.
-- Last status: 0 minutes ago. The next is due within 30 minutes, and not sooner than 10.
-- This tick added 44.8 minutes to the quality clock and 44.8 minutes to the build time.
+- Missed 10:15 AM MT update. The 12:47:20 PM MT cutoff is this status's only reading. The next is due by 1:17 PM MT.
+- This tick added zero time: 182 minutes between readings exceeded the 60-minute cutoff. No hours have been backfilled.
 ```
 
 ## Phases
@@ -1146,20 +1162,20 @@ Clear restrictions found in the terms of the tools (`ASSETS.md`, What follows fo
 
 ## Running agents
 
-- `/root/gallery_bay1_blender_builder`: R63B: compare ordinary keyboard entry and both bases against R62B C. Separate viewport timing from offline capture. Limit 10:43 AM MT.
+- `/root/gallery_bay1_blender_builder`: Trace the missing south wall and try a wall-only repair. Prove the turn and return through the doorway without changing the standing look.
 - Branch `agent/blender-gallery-bay1` (`e89c9d5`), never merged into `main` (addendum 004, rule 13) and still read: the first bay of `gallery`.
-- `/root/ruling_audit_and_gate_builder`: Hands R20: test whether hands and carried tools are visible in ordinary play, not just test views. Limit 10:32 AM MT.
+- `/root/ruling_audit_and_gate_builder`: Hands R25: check the worker’s cord-intersection result and whether hands and tools are visible in normal play; separate from staged controls.
 - `/root/walk_cue_rows_builder`: branch `agent/walk-cues-006` (`bbfeb1b`) waits to be merged; idle until the lead rules on its ten points.
 - `/root/king7_mpfb_figure_builder`: King 7: retained for same-finish eyelid comparison; both workers failed the real-disk gate. Do not retry on either unchanged machine. Never merge agent/king7-mpfb.
-- `/root/treasury_unit_builder`: Treasury: compare linen against clay and check it while walking past the jars. Keep the whole-room and neighbouring hall controls.
-- `/root/king2_mpfb_figure_builder`: Key room R25: compare the two return posts along the actual crossing, with the carried torch. Limit 9:59 AM MT.
-- `/root/king6_mpfb_figure_builder`: Canyon R5: distinguish the orange court floor from camp sand on the outward and return routes; keep the two changed views separate from the unchanged fourteen.
-- `/root/king3_mpfb_figure_builder`: First king R32: compare both fists at walking height and on the turn; keep the far hand’s shadow from swallowing the fingers. Installed R25 remains a stand-in.
+- `/root/treasury_unit_builder`: Treasury R20 audit complete; retain for review, do not repeat or reassign R20. The worker reports no R19-only change applies directly to main.
+- `/root/king2_mpfb_figure_builder`: Key room R26: compare the return posts on an ordinary escape with the carried torch. A seeded route lacked hands, torch and carried light.
+- `/root/king6_mpfb_figure_builder`: Canyon: check off-centre stops on the built route. A blockout measurement does not establish a clear keyboard lane.
+- `/root/king3_mpfb_figure_builder`: Identify both fist surfaces and light samples from the installed model and per-bay sheets. Read-only; no bake, brightness change or install.
 - `/root/gallery_architecture_builder`: Gallery R41A: machine unavailable, work 68274d3b and proof af83d65d retained. Fault recorded. Do not start a duplicate render.
 - `/root/headset_session_builder`: f18 addendum 2 (`6bb12002`) green, emulator only; idle, kept.
-- `/root/king8_mpfb_figure_builder`: Scorpion R41: check rear knees and claw contact on sloping sand; keep both flanks and free-turn controls.
-- `/root/king4_mpfb_figure_builder`: Burial R8: test normal inventory acquisition and the approach from the preceding room without an Area 8 seed, then the return. Limit 10:43 AM MT.
-- `/root/escape_unit_builder`: Bridge R9: compare the original paving and R8 relief under the selected R5 hub in ordinary play, including the return. Limit 10:48 AM MT.
+- `/root/king8_mpfb_figure_builder`: Scorpion R43: check claw height on sloping sand; three worker samples still exceed 15 mm. No selection pending independent review.
+- `/root/king4_mpfb_figure_builder`: Check the smallest mask click/drag correction against shared controls. Test drag, click, E and an unrelated interaction; no repeat of the seeded captures or camp run.
+- `/root/escape_unit_builder`: Attempt one continuous camp-start journey on the collision trial; record the first failure or both crossings. No imported inventory, teleport or repeat of the bridge-local trials.
 
 ## Rounds
 
@@ -3285,6 +3301,136 @@ none
   - 9:21 AM MT: compaction, the three-hundred-and-eighty-ninth; picture check passed, four lines. Three calls in order, 39,434 folded bytes; reading 23,408 of 24,000. Clock and attachments unchanged.
   - 9:23 AM MT: compaction, the three-hundred-and-ninetieth; picture check passed, four lines. Three calls in order, 39,406 folded bytes; reading 23,380 of 24,000. The staged index was installed; the pack did not yet fit. No repeated clock or attachments.
   - Packed local Git references: all 178 names, targets and symbolic references matched afterward. Available space rose by 172,032 bytes. No project files, pictures or earlier release backups were removed.
+  - 9:44 AM MT: compaction, the three-hundred-and-ninety-first; picture check passed, four lines. Three calls in order, 39,414 folded bytes; reading 23,388 of 24,000. Status 172 was sent. No repeated clock or attachments.
+  - 9:45 AM MT: compaction, the three-hundred-and-ninety-second; picture check passed, four lines. Three calls in order, 39,407 folded bytes; reading 23,381 of 24,000. Status 173 already has its clock reading; no repeat.
+  - 9:47 AM MT: compaction, the three-hundred-and-ninety-third; picture check passed, four lines. Three calls in order, 39,400 folded bytes; reading 23,374 of 24,000. Status 173 continues without another clock tick or burial trial.
+  - 9:49 AM MT: compaction, the three-hundred-and-ninety-fourth; picture check passed, four lines. Three calls in order, 39,405 folded bytes; reading 23,379 of 24,000. No repeated clock, transfer or trial.
+  - 9:50 AM MT: compaction, the three-hundred-and-ninety-fifth; picture check passed, four lines. Three calls exited zero in order, 39,388 folded bytes; reading 23,362 of 24,000. Clock unchanged.
+  - 9:51 AM MT: compaction, the three-hundred-and-ninety-sixth; picture check passed, four lines. Three calls exited zero in order, 39,290 folded bytes; reading 23,264 of 24,000. No repeated clock or capture.
+  - 9:52 AM MT: compaction, the three-hundred-and-ninety-seventh; picture check passed, four lines. All three calls exited zero in order; 39,266 folded bytes, reading 23,240 of 24,000. No repeated clock, capture or trial.
+  - 9:53 AM MT: compaction, the three-hundred-and-ninety-eighth; picture check passed, four lines. All three calls exited zero; 39,228 folded bytes, reading 23,202 of 24,000. No clock tick, capture or trial repeated.
+  - 9:55 AM MT: compaction, the three-hundred-and-ninety-ninth; picture check passed, four lines. Three shell calls exited zero; 39,246 folded bytes, reading 23,220/24,000. The separate notes receipt append hit a full disk. No repeated clock or capture.
+  - Fault at the 9:55 AM MT reading: the lead had already opened four sets of unmarked comparison previews. The pictures were not changed; their opening did not follow the required order.
+  - 9:57 AM MT: compaction, the four-hundredth; picture check passed, four lines, none blocked or failing. All three shell calls exited zero; 39,300 folded bytes, reading 23,274/24,000. No repeated clock, capture or trial.
+  - 9:58 AM MT: compaction, the four-hundred-and-first; picture check passed, four lines, none blocked or failing. All three shell calls exited zero; 39,251 folded bytes, reading 23,225/24,000. No clock tick or capture repeated.
+  - 10:00 AM MT: compaction, the four-hundred-and-second; picture check passed, four lines, none blocked or failing. All three shell calls exited zero; 39,192 folded bytes, reading 21,350 + 1,815 = 23,165/24,000. No clock tick or capture repeated.
+  - Removed 181 rebuildable Blender Python bytecode caches with matching source, freeing 1,461 blocks of 4,096 bytes. No render was running locally; neither the installed tools nor earlier recovery copies were removed.
+  - 10:01 AM MT: compaction, the four-hundred-and-third; picture check passed, four lines, none blocked or failing. All three shell calls exited zero; 39,203 folded bytes, reading 21,361 + 1,815 = 23,176/24,000. No repeated clock or capture.
+  - 10:03 AM MT: compaction, the four-hundred-and-fourth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,239 folded bytes, reading 21,397 + 1,815 = 23,212/24,000. No repeated clock or capture.
+  - 10:04 AM MT: compaction, the four-hundred-and-fifth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,250 folded bytes, reading 21,408 + 1,815 = 23,223/24,000. No repeated clock or capture.
+  - 10:05 AM MT: compaction, the four-hundred-and-sixth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,261 folded bytes, reading 21,419 + 1,815 = 23,234/24,000. No repeated clock or capture.
+  - 10:07 AM MT: compaction, the four-hundred-and-seventh; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,261 folded bytes, reading 21,419 + 1,815 = 23,234/24,000. No repeated clock or capture.
+  - 10:08 AM MT: compaction, the four-hundred-and-eighth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,289 folded bytes, reading 21,447 + 1,815 = 23,262/24,000. No repeated clock or capture.
+  - 10:10 AM MT: compaction, the four-hundred-and-ninth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,326 folded bytes, reading 21,484 + 1,815 = 23,299/24,000. No repeated clock or capture.
+  - 10:11 AM MT: compaction, the four-hundred-and-tenth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,349 folded bytes, reading 21,507 + 1,815 = 23,322/24,000. No repeated clock or capture.
+  - 10:13 AM MT: compaction, the four-hundred-and-eleventh; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,359 folded bytes, reading 21,517 + 1,815 = 23,332/24,000. No clock tick or capture repeated.
+  - 10:14 AM MT: compaction, the four-hundred-and-twelfth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,382 folded bytes, reading 21,540 + 1,815 = 23,355/24,000. No clock tick or capture repeated.
+  - Recovered 1,368,064 bytes from the idle, verified prefix of the burial clip. Its complete Git blob matched the expected SHA-256. Retrieved only the missing 1,247,114-byte setback still and matched its Git object.
+  - 10:16 AM MT: compaction, the four-hundred-and-thirteenth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,396 folded bytes, reading 21,554 + 1,815 = 23,369/24,000. No clock tick or capture repeated.
+  - 10:17 AM MT: compaction, the four-hundred-and-fourteenth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,415 folded bytes, reading 21,573 + 1,815 = 23,388/24,000. No clock tick or capture repeated.
+  - 10:19 AM MT: compaction, the four-hundred-and-fifteenth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,428 folded bytes, reading 21,586 + 1,815 = 23,401/24,000. No clock tick or capture repeated.
+  - 10:21 AM MT: compaction, the four-hundred-and-sixteenth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,421 folded bytes, reading 21,579 + 1,815 = 23,394/24,000. No clock tick or capture repeated.
+  - 10:23 AM MT: compaction, the four-hundred-and-seventeenth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,443 folded bytes, reading 21,601 + 1,815 = 23,416/24,000. No clock tick or capture repeated.
+  - 10:24 AM MT: compaction, the four-hundred-and-eighteenth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,444 folded bytes, reading 21,602 + 1,815 = 23,417/24,000. No repeated clock or capture.
+  - Two identical installed package declarations now share their unchanged bytes with the third. Measured recovery: 974,848 bytes; no source maps or project files removed.
+  - 10:25 AM MT: compaction, the four-hundred-and-nineteenth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,388 folded bytes, reading 21,546 + 1,815 = 23,361/24,000. No repeated clock or capture.
+  - 10:26 AM MT: compaction, the four-hundred-and-twentieth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,393 folded bytes, reading 21,551 + 1,815 = 23,366/24,000.
+  - 10:28 AM MT: compaction, the four-hundred-and-twenty-first; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,365 folded bytes, reading 21,523 + 1,815 = 23,338/24,000.
+  - 10:30 AM MT: compaction, the four-hundred-and-twenty-second; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,341 folded bytes, reading 21,499 + 1,815 = 23,314/24,000.
+  - 10:32 AM MT: compaction, the four-hundred-and-twenty-third; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,319 folded bytes, reading 21,477 + 1,815 = 23,292/24,000.
+  - 10:35 AM MT: compaction, the four-hundred-and-twenty-fourth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,296 folded bytes, reading 21,454 + 1,815 = 23,269/24,000.
+  - 10:37 AM MT: compaction, the four-hundred-and-twenty-fifth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,266 folded bytes, reading 21,424 + 1,815 = 23,239/24,000.
+  - 10:39 AM MT: compaction, the four-hundred-and-twenty-sixth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,236 folded bytes, reading 21,394 + 1,815 = 23,209/24,000.
+  - 10:41 AM MT: compaction, the four-hundred-and-twenty-seventh; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,228 folded bytes, reading 21,386 + 1,815 = 23,201/24,000.
+  - 10:44 AM MT: compaction, the four-hundred-and-twenty-eighth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,197 folded bytes, reading 21,355 + 1,815 = 23,170/24,000.
+  - 10:46 AM MT: compaction, the four-hundred-and-twenty-ninth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,165 folded bytes, reading 21,323 + 1,815 = 23,138/24,000.
+  - 10:48 AM MT: compaction, the four-hundred-and-thirtieth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,133 folded bytes, reading 21,291 + 1,815 = 23,106/24,000.
+  - 10:50 AM MT: compaction, the four-hundred-and-thirty-first; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,098 folded bytes, reading 21,256 + 1,815 = 23,071/24,000.
+  - 10:52 AM MT: compaction, the four-hundred-and-thirty-second; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,064 folded bytes, reading 21,222 + 1,815 = 23,037/24,000.
+  - 10:53 AM MT: compaction, the four-hundred-and-thirty-third; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,037 folded bytes, reading 21,195 + 1,815 = 23,010/24,000.
+  - 10:55 AM MT: compaction, the four-hundred-and-thirty-fourth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,074 folded bytes, reading 21,232 + 1,815 = 23,047/24,000.
+  - 10:57 AM MT: compaction, the four-hundred-and-thirty-fifth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,047 folded bytes, reading 21,205 + 1,815 = 23,020/24,000.
+  - 11:00 AM MT: compaction, the four-hundred-and-thirty-sixth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,050 folded bytes, reading 21,208 + 1,815 = 23,023/24,000.
+  - 11:01 AM MT: compaction, the four-hundred-and-thirty-seventh; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,050 folded bytes, reading 21,208 + 1,815 = 23,023/24,000.
+  - 11:03 AM MT: compaction, the four-hundred-and-thirty-eighth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,051 folded bytes, reading 21,209 + 1,815 = 23,024/24,000.
+  - 11:05 AM MT: compaction, the four-hundred-and-thirty-ninth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,052 folded bytes, reading 21,210 + 1,815 = 23,025/24,000.
+  - 11:07 AM MT: compaction, the four-hundred-and-fortieth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,051 folded bytes, reading 21,209 + 1,815 = 23,024/24,000.
+  - 11:09 AM MT: compaction, the four-hundred-and-forty-first; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,047 folded bytes, reading 21,205 + 1,815 = 23,020/24,000.
+  - 11:11 AM MT: compaction, the four-hundred-and-forty-second; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,046 folded bytes; 23,019/24,000.
+  - 11:13 AM MT: compaction, the four-hundred-and-forty-third; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,046 folded bytes; 23,019/24,000.
+  - 11:16 AM MT: compaction, the four-hundred-and-forty-fourth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,046 folded bytes; 23,019/24,000.
+  - 11:18 AM MT: compaction, the four-hundred-and-forty-fifth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,046 folded bytes; 23,019/24,000.
+  - 11:20 AM MT: compaction, the four-hundred-and-forty-sixth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,046 folded bytes; 23,019/24,000.
+  - 11:22 AM MT: compaction, the four-hundred-and-forty-seventh; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000.
+  - 11:24 AM MT: compaction, the four-hundred-and-forty-eighth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000.
+  - 11:25 AM MT: compaction, the four-hundred-and-forty-ninth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000.
+  - 11:27 AM MT: compaction, the four-hundred-and-fiftieth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000.
+  - 11:29 AM MT: compaction, the four-hundred-and-fifty-first; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000.
+  - 11:30 AM MT: compaction, the four-hundred-and-fifty-second; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000.
+  - 11:34 AM MT: compaction, the four-hundred-and-fifty-third; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000.
+  - 11:38 AM MT: compaction, the four-hundred-and-fifty-fourth; picture check passed, four lines, none blocked or failing. Three calls exited zero; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000.
+  - 11:40 AM MT: compaction, the four-hundred-and-fifty-fifth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 23,019/24,000. Appending to the separate reading log reported ENOSPC.
+  - 11:41 AM MT: compaction, the four-hundred-and-fifty-sixth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Separate reading-log append reported ENOSPC.
+  - 11:44 AM MT: compaction, the four-hundred-and-fifty-seventh; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both compactions.log and steps-read.log appends reported ENOSPC.
+  - 11:45 AM MT: compaction, the four-hundred-and-fifty-eighth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both log appends reported ENOSPC.
+  - 11:47 AM MT: compaction, the four-hundred-and-fifty-ninth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both log appends reported ENOSPC.
+  - 11:49 AM MT: compaction, the four-hundred-and-sixtieth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both log appends reported ENOSPC.
+  - 11:51 AM MT: compaction, the four-hundred-and-sixty-first; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both log appends reported ENOSPC.
+  - 11:53 AM MT: compaction, the four-hundred-and-sixty-second; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both log appends reported ENOSPC.
+  - 11:54 AM MT: compaction, the four-hundred-and-sixty-third; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both log appends reported ENOSPC.
+  - 11:55 AM MT: compaction, the four-hundred-and-sixty-fourth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both automatic log appends reported ENOSPC.
+  - 11:59 AM MT: compaction, the four-hundred-and-sixty-fifth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both automatic log appends reported ENOSPC.
+  - 12:01 PM MT: compaction, the four-hundred-and-sixty-sixth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both automatic log appends reported ENOSPC.
+  - 12:03 PM MT: compaction, the four-hundred-and-sixty-seventh; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both automatic log appends reported ENOSPC.
+  - 12:05 PM MT: compaction, the four-hundred-and-sixty-eighth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both automatic log appends reported ENOSPC.
+  - 12:07 PM MT: compaction, the four-hundred-and-sixty-ninth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both automatic log appends reported ENOSPC.
+  - 12:09 PM MT: compaction, the four-hundred-and-seventieth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both automatic log appends reported ENOSPC.
+  - 12:11 PM MT: compaction, the four-hundred-and-seventy-first; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,046 folded bytes; 21,204 + 1,815 = 23,019/24,000. Both automatic log appends reported ENOSPC.
+  - 12:12 PM MT: retained the generated Rollup bundle in ignored scratch, byte-checked and linked at its existing path. This freed 1,040,384 checkout bytes; all 25 exports loaded. No build asset was removed.
+  - Status 173, Dec 6: one 9:45:17 AM MT clock reading, 127-minute gap excluded. Start check recorded 14 PASS, 0 FAIL, 1 NOTE. All 23 approved pictures matched. No extra tick during the delayed delivery.
+  - Bridge: selected deck only, agent/bridge-r8 at 2087e053d84e9e38c8a46fd12440c7c96c8911a8. Materials and textures match source blobs. Preserved main’s existing regression tests and added the worker’s deck test. No hub, ledge, collision or timing change.
+  - TypeScript command 72670 recorded exit 0. Both Vitest attempts stopped before collection: no disk space loading the configuration or creating the temporary SSR directory. Zero tests collected or run; no suite pass claimed.
+  - Both bridge runs from tick 15055 stopped at the first blade, z=-57.16. Midspan began separately at tick 15255. Gallery geometry and timings came from software rendering; hardware speed remains unknown. Neither gallery nor burial branch installed.
+  - Burial R7 clip: 960×540, 556 frames at 30 fps; initialized in Gallery 7 and returned there. R8 camp-start trial opened the lid then suffered a sand setback before z=-105. Obstruction identity unknown.
+  - Delivery: eleven stills and one clip copied under ignored out/work; guarded comparisons and decodes completed. Restored only the missing 368 historical bytes from HEAD and compared the whole From planning section byte for byte.
+  - 12:13 PM MT: compaction, the four-hundred-and-seventy-second; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,529 folded bytes; 21,687 + 1,815 = 23,502/24,000.
+  - The six-file Status 173 commit was made locally. The first push stopped on HTTP 503 while Git requested a promised object. No clock reading, media transfer or test was repeated.
+  - 12:15 PM MT: compaction, the four-hundred-and-seventy-third; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,431 folded bytes; 21,589 + 1,815 = 23,404/24,000.
+  - 12:16 PM MT: compaction, the four-hundred-and-seventy-fourth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,389 folded bytes; 21,547 + 1,815 = 23,362/24,000.
+  - 12:18 PM MT: compaction, the four-hundred-and-seventy-fifth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,346 folded bytes; 21,504 + 1,815 = 23,319/24,000.
+  - 12:20 PM MT: compaction, the four-hundred-and-seventy-sixth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,303 folded bytes; 21,461 + 1,815 = 23,276/24,000.
+  - 12:21 PM MT: compaction, the four-hundred-and-seventy-seventh; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,281 folded bytes; 21,419 + 1,835 = 23,254/24,000.
+  - 12:23 PM MT: compaction, the four-hundred-and-seventy-eighth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,242 folded bytes; 21,380 + 1,835 = 23,215/24,000.
+  - 12:25 PM MT: compaction, the four-hundred-and-seventy-ninth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,199 folded bytes; 21,337 + 1,835 = 23,172/24,000.
+  - 12:26 PM MT: compaction, the four-hundred-and-eightieth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,187 folded bytes; 21,325 + 1,835 = 23,160/24,000.
+  - 12:28 PM MT: compaction, the four-hundred-and-eighty-first; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,175 folded bytes; 21,313 + 1,835 = 23,148/24,000.
+  - 12:30 PM MT: compaction, the four-hundred-and-eighty-second; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,110 folded bytes; 21,248 + 1,835 = 23,083/24,000.
+  - 12:31 PM MT: compaction, the four-hundred-and-eighty-third; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,079 folded bytes; 21,217 + 1,835 = 23,052/24,000.
+  - 12:33 PM MT: compaction, the four-hundred-and-eighty-fourth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,023 folded bytes; 21,161 + 1,835 = 22,996/24,000.
+  - 12:34 PM MT: compaction, the four-hundred-and-eighty-fifth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,013 folded bytes; 21,151 + 1,835 = 22,986/24,000.
+  - 12:35 PM MT: compaction, the four-hundred-and-eighty-sixth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,976 folded bytes; 21,114 + 1,835 = 22,949/24,000.
+  - 12:37 PM MT: compaction, the four-hundred-and-eighty-seventh; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,974 folded bytes; 21,112 + 1,835 = 22,947/24,000.
+  - 12:38 PM MT: compaction, the four-hundred-and-eighty-eighth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - 12:40 PM MT: compaction, the four-hundred-and-eighty-ninth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - 12:41 PM MT: compaction, the four-hundred-and-ninetieth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - 12:43 PM MT: compaction, the four-hundred-and-ninety-first; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - 12:44 PM MT: compaction, the four-hundred-and-ninety-second; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - 12:46 PM MT: compaction, the four-hundred-and-ninety-third; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - Reading order: the 12:41 reading followed the update and transfers. Before 12:44, the lead opened both gallery turn-backs, the trial against the Look Pick, and the burial controls, then tried the clip copies. These were not reading-first comparisons.
+  - 12:48 PM MT: compaction, the four-hundred-and-ninety-fourth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - Before the 12:46 reading, the clip was recovered and the remaining transfers launched. Before the 12:48 reading, the delivery pictures were opened for comparison; the bridge and burial strips had already appeared.
+  - Before 12:49 the lead collected the standing gallery pairs, both return views, the three clip frames, the king comparison and the Look Pick. The pictures were opened before this reading; four idle helpers received distinct follow-ups.
+  - 12:49 PM MT: compaction, the four-hundred-and-ninety-fifth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - Status 174: one clock tick at 12:47:20 PM MT; 182 minutes excluded. The 12:38 start check returned 14 PASS, 0 FAIL, 1 NOTE. All 23 reference files matched.
+  - Compared unmarked gallery controls, camera sweep, failed turn, bridge ledges, burial pickups, R34 king and Look Pick. The gallery wall remains open; bridge and burial trials began locally. No new installed build or hosted version.
+  - Returned four idle workers to distinct tasks: the wall, camp route, mask input and installed fist samples. Treasury R20 was not repeated. The next status handles new reports; no additional clock tick or transfer here.
+  - 12:51 PM MT: compaction, the four-hundred-and-ninety-sixth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - Before the 12:51 reading: update, draft edits and fetch; no new picture opened, paid call, commit or publish. The four follow-ups and final picture comparison preceded the 12:49 reading.
+  - 12:52 PM MT: compaction, the four-hundred-and-ninety-seventh; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 38,989 folded bytes; 21,127 + 1,835 = 22,962/24,000.
+  - Before 12:52: update, previous log edit, fetch, metrics check, failed staging-directory attempt and attachment submission. No new picture opened, paid call, commit or deployment.
+  - 12:54 PM MT: compaction, the four-hundred-and-ninety-eighth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,177 folded bytes; 21,315 + 1,835 = 23,150/24,000.
+  - All sixteen attachment receipts confirmed. The three reports reached the working tree; staging ran out of space before commit. No additional clock tick or media transfer. The burial shared-input report arrived after the cutoff and belongs to Status 175.
+  - 12:55 PM MT: compaction, the four-hundred-and-ninety-ninth; picture check passed, four lines, none blocked or failing. Shell exits 0/0/0; 39,231 folded bytes; 21,369 + 1,835 = 23,204/24,000.
 
 ## From planning (Dec 1, 2026)
 

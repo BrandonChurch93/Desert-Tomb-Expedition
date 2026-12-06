@@ -1,36 +1,48 @@
 Decision needed: None
 The build keeps running.
 
-Status 172 · Dec 6, 2026 · Phase 3: graphics refinement. At 7:38:43 AM MT, **3.03 measured hours remained until your 36-hour graphics review**. You can extend that checkpoint; it is not a completion deadline. I missed the 7:23 AM MT report while recovering the original pictures and making room to deliver them.
+Status 174 · December 6, 2026, 12:47 PM MT · Phase 3: graphics refinement. The bridge trial reached both ledges, but it started at the bridge, not at camp. Nothing from this round was installed or deployed.
 
-What landed:
-- MEASURED: Nothing new was installed by the cutoff. Afterward, I fitted a half-disc below the bridge blade’s top edge to remove the bump.
-- The ribs, bronze finish and chains are unchanged. The fix is in the build source, not the private playable copy.
+## What landed
 
-Attached:
-- Blade Bridge — Reference and Reshaped Hub (3715): compare the upper edge first. Watch Reshaped Hub, Outward Crossing (3716) and Return Crossing (3717) against the original crossings (3718–3719). The bronze still looks brighter and flatter than the reference.
-- Gallery — Standing View, Film Control (3703), Standing View, Playable Trial (3704) and Walking Past the Statues and Looking Back (3705). Passing the First Right Base (3706) shows the angular sand edge; Doorway on the Look Back (3707) shows the glare. Rejected Detail Reduction at Entry (3708) shows a torn torchlit figure.
-- Burial — Original Mask Discovery, Revised Gaze at the Mask and Revised Timing of the Mask Reveal (3732–3734) compare the film takes. Free Turn and Short Walk (3738) shows stills from a 0.95 m walk away from an open sarcophagus. It starts inside the room; it does not prove the route from camp.
-- Preview 03 — Unified Nine-Area World Walk is the latest full preview and predates the fix. Look Pick, Gallery of Kings Reference, Blade Bridge Reference, Burial Chamber Reference and King Sheet DS K1 are separate targets, not build pictures.
+- MEASURED: Starting with the bridge deployed, fires lit and torch carried, the timed crossing reached the far ledge and returned without a setback.
+- MEASURED: In an already-open burial room, dragging to look no longer took the mask. A deliberate click or the E key still started the escape.
+- MEASURED: A keyboard walk from the Key Room covered 15.43 m. The two-second clip is a separate camera sweep, not footage of that walk.
+- STATED: The gallery builder reports the sand notch is gone. Looking back still exposes the missing south wall in both versions.
 
-Phases remaining:
+## Attached
+
+| Work in progress | What to look for |
+| --- | --- |
+| Gallery 3753–3756 and the separate Look Pick | Standing film control and trial, then play control and trial. The trial shows more bright floor and less depth than the approved look. |
+| Gallery 3757–3760 | Looking back past the first right base; a two-second pass; the missing wall before and after the sand change. The Key Room stands alone against the beige background. |
+| Blade Bridge 3761–3763 | Failed crossing control, far ledge, then near ledge on return. The timed trial began at the deployed bridge. |
+| Burial 3764–3766 | Accidental pickup, guarded look-away, deliberate pickup. The first two pictures face the fire; the game records, not the pictures alone, distinguish their outcomes. |
+| First King 3767 | Round 34 fist comparison, not a new render. The later lighting study used a different model and different light maps; it does not justify brightening the installed fist. |
+
+## Phases remaining
 
 | Phase | Work remaining | What you receive |
 | --- | --- | --- |
-| 3 · Look sample | Refine the gallery, statues, hands and scorpion at walking height. | Reference comparisons, a gallery clip and a human-motion clip for visual review. |
-| 4 · Rooms and props | Refine the other rooms and test their entrances and returns. | Each scene shown beside its reference. |
-| 5 · Sound | Stopped unless you reopen it; graphics work continues. | Sound samples and a credit count if work resumes. |
-| 6 · Full walk | Check the complete expedition in play and on film. | A full preview and private playable walk for review. |
-| 7 · Delivery | Confirm the render host with you before the final render. | Both 4K cuts, with and without the prompt, plus the portfolio package and live experience. |
+| 3 · Look sample | Refine the gallery, statues, hands and scorpion at walking height. | Reference comparisons, gallery clip and human-motion clip for review. |
+| 4 · Rooms and props | Finish the remaining rooms and check their return routes. | Each scene beside its reference. |
+| 5 · Sound | Paused at your request; graphics continue. | Sound samples and a credit count if you reopen it. |
+| 6 · Full expedition | Prove the route from camp through escape. | Whole-film preview and private playable walk for review. |
+| 7 · Final delivery | Confirm the render host with you before rendering. | Both 4K cuts, with and without the prompt, plus the portfolio package and live experience. |
 
-Open items:
-- Check the first king’s grip on both rods, visible hands and tools in play, scorpion claws on sloping sand and the burial approach from camp.
-- Refine gallery dust and sand, treasury linen, canyon ground and the key-room return. The statues remain unapproved. Final completion ETA: UNKNOWN.
+## Open items
 
-Quality: project score UNKNOWN; lowest-scoring scene UNKNOWN. No unit has been judged: 0 clear, 0 parked, 0 Accepted by Brandon. The gallery is staging in code; it, the hands and the scorpion still use stand-ins. Target: 9; minimum: 7.
+- Prove the bridge and burial return in continuous play from camp. The burial attempt timed out 9.4 cm short; an obstruction is not established.
+- Fix the gallery’s missing wall without blocking its doorway. Check the canyon’s off-centre stops and the key-room escape without visible hands or carried light.
+- Check the first king’s fist lighting on the installed model, hand contact with the cord, and three scorpion claw samples over 15 mm.
+- UNKNOWN: completion date, project score and lowest-scoring scene. The gallery, hands and scorpion still use stand-ins; the statues have not been approved.
 
-Quality hours: MEASURED 32.97 of 36 used at the cutoff; 3.03 remained. This interval added 44.8 minutes. Measured build time: Phase 0, 3.47 hours; Phase 2, 1.07; Phase 3, 67.13.
+Quality: target 9, minimum 7. No unit judged: 0 clear, 0 parked, 0 Accepted by Brandon.
 
-Renders / ElevenLabs credits: stills and short motion trials only; no new full render or deployment. Last recorded spend: 2,085 of 3,000 credits, zero since your stop. No audio prompts or settings changed.
+Quality clock — MEASURED: 32.97 of 36 hours used; 3.03 hours until your graphics review, not until completion. I missed the 10:15 AM MT update while recovering the prior delivery and checking this evidence. The clock excluded the 182-minute gap and added zero. Measured build hours: Phase 0, 3.47; Phase 2, 1.07; Phase 3, 67.13.
 
-Links: [Build record and picture guide](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Working review page — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
+Checks: 23 of 23 approved references matched. The last lead TypeScript check passed; both attempts to run regression tests ran out of disk space before collection. No lead regression tests ran.
+
+Renders / ElevenLabs: no new full render or deployment. Last recorded spend: 2,085 of 3,000 credits; zero since your stop. No audio prompts, settings or music changed.
+
+Links: [Build record and picture guide](https://github.com/BrandonChurch93/Desert-Tomb-Expedition/blob/main/kit/PROGRESS.md) · [Play it — private, unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-EW0mGsaKTi2Y1teU7w8c4Q) · [Private working review — unchanged](https://www.perplexity.ai/computer/a/desert-tomb-expedition-working-jhyRUn5lR4G6Rcy.dg_5pQ)
