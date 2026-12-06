@@ -1,0 +1,77 @@
+{
+  "prefix": "r15_vessel_film",
+  "tier": "film",
+  "views": {
+    "hall_control": {
+      "file": "r15_vessel_film_hall_control.png",
+      "bytes": 633513,
+      "sha256": "fa1a6b68597f4aab7844d744c23d97ac9b7324f2e4351155b195473adbc2bbed",
+      "view": "pillars.s04"
+    },
+    "s05": {
+      "file": "r15_vessel_film_s05.png",
+      "bytes": 857938,
+      "sha256": "3eb718ca0b83877c70d6e1937c167f281311a1f3dbb6137eafad1b74e0361882",
+      "view": "treasury.s05"
+    },
+    "entry": {
+      "file": "r15_vessel_film_entry.png",
+      "bytes": 1092936,
+      "sha256": "df588ce904ccdf99f21882e9d7e9439f41b02c58075f74bb8342ddf51f696297",
+      "tick": 9246,
+      "x": 5.386,
+      "z": -39.758,
+      "yaw": -1.483
+    },
+    "pass_first": {
+      "file": "r15_vessel_film_pass_first.png",
+      "bytes": 1059966,
+      "sha256": "f26fb13cfcfdca15cb1ad37873ab397b3e6c4fe53011c4614b5aaae0fef847f7",
+      "tick": 9296,
+      "x": 6.466,
+      "z": -39.852,
+      "yaw": -1.483
+    },
+    "turn_away": {
+      "file": "r15_vessel_film_turn_away.png",
+      "bytes": 1232009,
+      "sha256": "b1a829a00fd1e0f419ce7e2ace381cc9b1740c6c8d703425341bb2b658611aa2",
+      "tick": 10196,
+      "x": 8.568,
+      "z": -40.93,
+      "yaw": 1.078
+    },
+    "approach_look": {
+      "file": "r15_vessel_film_approach_look.png",
+      "bytes": 1161637,
+      "sha256": "8083824177c979adbff246877f1e3af511f4d4a3b3c4ca960e2fabd5aa1382a8",
+      "tick": 9332,
+      "walkerX": 7.243,
+      "walkerZ": -39.92
+    },
+    "near_jars": {
+      "file": "r15_vessel_film_near_jars.png",
+      "bytes": 1070301,
+      "sha256": "c8ce0c037a149b710ee581e35fe5d1a5c9012d86c3dccdefcc52f338ac576a5a",
+      "tick": 9352,
+      "walkerX": 7.674,
+      "walkerZ": -39.958
+    },
+    "chest_revealed": {
+      "file": "r15_vessel_film_chest_revealed.png",
+      "bytes": 980010,
+      "sha256": "f77102329c068fe07859a6727330170fdef0a768b7baf01362b2c1b27a6ef227",
+      "tick": 9464,
+      "opened": true,
+      "jewelTaken": false
+    },
+    "chest_empty": {
+      "file": "r15_vessel_film_chest_empty.png",
+      "bytes": 969462,
+      "sha256": "d081e29e9fe6578d47dd0dd8f7a46ca84bd6fa56527df01cfcbcf173e75be2e3",
+      "tick": 9764,
+      "opened": true,
+      "jewelTaken": true
+    }
+  }
+}
