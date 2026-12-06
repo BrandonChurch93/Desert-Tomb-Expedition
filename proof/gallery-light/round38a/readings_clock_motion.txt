@@ -1,0 +1,14 @@
+Afit-0465229b: dust alone (build minus hidden build, same moment), 30 frames over 5 s, 640x360:
+  px of dust by 8+: median 3454, least 3154, most 3539
+  light the dust adds, summed (linear): mean 42.0, least 38.9, most 44.2
+  dust px changed by 8+ against the first moment: median 909, most 1691; largest step 56 of 255; by thirds at the fullest frame (top/middle/bottom): 0/1691/0
+  dust px changed by 8+ from one frame to the next (1/6 s): median 86, most 205; largest step 43
+T5-bed1355a: dust alone (build minus hidden build, same moment), 30 frames over 5 s, 640x360:
+  px of dust by 8+: median 1311, least 1263, most 1343
+  light the dust adds, summed (linear): mean 46.7, least 43.8, most 49.2
+  dust px changed by 8+ against the first moment: median 609, most 769; largest step 61 of 255; by thirds at the fullest frame (top/middle/bottom): 0/523/246
+  dust px changed by 8+ from one frame to the next (1/6 s): median 52, most 133; largest step 72
+main-bc11f3d0: whole picture changed by 8+ against its first moment (flames and their light): median 8010, most 9324
+hid-mot: whole picture changed by 8+ against its first moment (flames and their light): median 7349, most 8656
+How made (t/mot.mjs, qmot.sh): one page per build, a still of gallery.look, the eye set by hand at the LOOK eye, rough 640x360; before each of 30 draws the gallery's own time hook is given the same torches and the time i/6 s. Builds: main bc11f3d0, A alone 0465229b, trial bed1355a, and the trial with the object gallery_sand_stream undrawn (local measurement build, never committed; the same for A and the trial, which differ only in that object). Pictures: gallery.look_clock_<label>_rough_640x360_t<seconds>s.png; clips gallery.look_clock_side_*.mp4 (6 frames a second, real time, unmarked).
+Not shown here: the film tier; a headset; a walking eye with the clock running.
