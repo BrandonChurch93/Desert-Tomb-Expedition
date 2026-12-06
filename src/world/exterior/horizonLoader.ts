@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn } from '../../parts/register';
+import layout from '../../../world/layout.json';
 
 export const EXTERIOR_HORIZON_BASE_URL = '/assets/exterior';
 
@@ -166,6 +167,46 @@ export async function loadExteriorHorizonAsset(
   };
 }
 
+/** The tomb's inside from the ramp's top inward (world/layout.json): ramp, hall, side room, bridge, key room, gallery, burial chamber. */
+export const EXTERIOR_HORIZON_TOMB_AREA_IDS: readonly string[] = ['3', '4', '4a', '5', '6', '7', '8'];
+/** Walls between those rooms (m): each room's box is widened by this much when the camera's place is tested. */
+export const EXTERIOR_HORIZON_TOMB_MARGIN_M = 1.0;
+
+type LayoutArea = { id: string | number; bounds: { min: number[]; max: number[] } };
+const tombAreas = (): LayoutArea[] =>
+  (layout as { areas: LayoutArea[] }).areas.filter((a) => EXTERIOR_HORIZON_TOMB_AREA_IDS.includes(String(a.id)));
+
+/** The ramp's top: the plane of the tomb's front (z, m). Through the way in, only what lies before it is seen. */
+export const tombFrontZ = (): number => Math.max(...tombAreas().map((a) => a.bounds.max[2]));
+
+/** Whether a place lies inside the tomb, from the ramp's top inward (in one of its rooms' widened boxes). */
+export function isInsideTomb(p: THREE.Vector3): boolean {
+  const m = EXTERIOR_HORIZON_TOMB_MARGIN_M;
+  return tombAreas().some(({ bounds: { min, max } }) =>
+    p.x >= min[0] - m && p.x <= max[0] + m && p.y >= min[1] - m && p.y <= max[1] + m && p.z >= min[2] - m && p.z <= max[2]);
+}
+
+/**
+ * The horizon's ground runs on behind the tomb's front and through its rooms (MEASURED: a slanted plane in the
+ * key room, the bridge and the hall). Its triangles that lie wholly behind the front are put last in the index,
+ * so that they can be left undrawn from inside; from inside, the sky is seen only out through the way in, and
+ * all that is seen there lies before the front. Returns how many indices come before them.
+ */
+export function setHorizonTombTrianglesLast(geometry: THREE.BufferGeometry): number {
+  const index = geometry.getIndex();
+  const pos = geometry.getAttribute('position');
+  if (!index || !pos) return Infinity;
+  const frontZ = tombFrontZ();
+  const keep: number[] = [];
+  const aside: number[] = [];
+  for (let i = 0; i + 2 < index.count; i += 3) {
+    const [a, b, c] = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    (Math.max(pos.getZ(a), pos.getZ(b), pos.getZ(c)) < frontZ ? aside : keep).push(a, b, c);
+  }
+  geometry.setIndex([...keep, ...aside]);
+  return keep.length;
+}
+
 /**
  * Mounts the loaded 360° desert valley horizon mesh into the exterior world group.
  * Marks it as a built Blender asset (`blenderAsset: true`, `isStandIn: false`) with zero emissive.
@@ -191,6 +232,13 @@ export function applyExteriorHorizonAsset(
     blenderAsset: true,
     isStandIn: horizonStandIn,
     standin: horizonStandIn,
+  };
+  // From inside the tomb the triangles behind its front are not drawn; from outside, all are.
+  const beforeFrontCount = setHorizonTombTrianglesLast(asset.geometry);
+  const eye = new THREE.Vector3();
+  mesh.onBeforeRender = (_renderer, _scene, camera) => {
+    eye.setFromMatrixPosition(camera.matrixWorld);
+    asset.geometry.setDrawRange(0, isInsideTomb(eye) ? beforeFrontCount : Infinity);
   };
   parentGroup.add(mesh);
   return mesh;

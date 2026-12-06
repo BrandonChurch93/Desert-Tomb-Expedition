@@ -15,6 +15,7 @@ import {
   KEYROOM_UNIT,
   type KeyroomTier,
 } from './index';
+import { addBronzeShade, addSlabShade, KEYROOM_LOOK } from './look';
 
 interface LayoutAreaJson {
   id: string;
@@ -181,6 +182,60 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     expect(() => unit.dispose()).not.toThrow();
   });
 
+  it('the fires\' light thrown back by the way-in wall is nothing with both fires out, and its share is 0.45 at most', () => {
+    // the lead's ruling A (look round 4): the bounce is the fires' own light, not a fill
+    expect(KEYROOM_LOOK.wallBounceReflectance).toBeLessThanOrEqual(0.45);
+
+    const unit = buildKeyroomUnit({ seed: 7, tier: 'rough', torchesLit: true });
+    unit.update(0.5);
+    expect(unit.fireShade.krFireA.value.w).toBeGreaterThan(0);
+    expect(unit.fireShade.krFireB.value.w).toBeGreaterThan(0);
+    unit.setTorchesLit(false);
+    unit.update(0.6);
+    // the shader is given strength 0 for both fires
+    expect(unit.fireShade.krFireA.value.w).toBe(0);
+    expect(unit.fireShade.krFireB.value.w).toBe(0);
+
+    // and in the shader every part of the bounce is a product of a fire's strength: the wall is lit by
+    // krWallLit alone (fire.w times its slope over the square of the distance), the sum is of e times geometry
+    const material = new THREE.MeshStandardMaterial();
+    addSlabShade(material, unit.fireShade);
+    const shader = {
+      uniforms: {} as Record<string, unknown>,
+      vertexShader: THREE.ShaderLib.standard.vertexShader,
+      fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+    };
+    (material.onBeforeCompile as unknown as (s: typeof shader) => void)(shader);
+    const glsl = shader.fragmentShader;
+    expect(glsl).toMatch(/float krWallLit\(vec4 fire, vec3 q\) \{[^}]*return fire\.w \* /);
+    expect(glsl).toMatch(/float e = \(krWallLit\(fireA, q\) \+ krWallLit\(fireB, q\)\) \* /);
+    expect(glsl).toMatch(/sum \+= e \* /);
+    expect(glsl).toMatch(/return sum \* KR_BOUNCE_SHARE;/);
+    expect(glsl).toContain('reflectedLight.indirectDiffuse += krFireColor * krWallBounce(krFireA, krFireB, krNw)');
+    expect((glsl.match(/indirectDiffuse \+=/g) ?? []).length).toBe(1);
+    expect(shader.uniforms.krFireA).toBe(unit.fireShade.krFireA);
+    material.dispose();
+
+    // the same on the room's bronze (addBronzeShade): the same working, the same share, the same fires
+    const bronze = new THREE.MeshStandardMaterial();
+    addBronzeShade(bronze, unit.fireShade);
+    const bronzeShader = {
+      uniforms: {} as Record<string, unknown>,
+      vertexShader: THREE.ShaderLib.standard.vertexShader,
+      fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+    };
+    (bronze.onBeforeCompile as unknown as (s: typeof bronzeShader) => void)(bronzeShader);
+    const bronzeGlsl = bronzeShader.fragmentShader;
+    expect(bronzeGlsl).toMatch(/float krWallLit\(vec4 fire, vec3 q\) \{[^}]*return fire\.w \* /);
+    expect(bronzeGlsl).toMatch(/float e = \(krWallLit\(fireA, q\) \+ krWallLit\(fireB, q\)\) \* /);
+    expect(bronzeGlsl).toMatch(/return sum \* KR_BOUNCE_SHARE;/);
+    expect((bronzeGlsl.match(/indirectDiffuse \+=/g) ?? []).length).toBe(1);
+    expect((bronzeGlsl.match(/const float KR_BOUNCE_SHARE = ([0-9.]+);/) ?? [])[1]).toBe((glsl.match(/const float KR_BOUNCE_SHARE = ([0-9.]+);/) ?? [])[1]);
+    expect(bronzeShader.uniforms.krFireA).toBe(unit.fireShade.krFireA);
+    bronze.dispose();
+    unit.dispose();
+  });
+
   it('tags group, sub-groups, and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = keyroom, areaId = 6)', () => {
     const unit = buildKeyroomUnit({ seed: 1, tier: 'rough' });
     for (const grp of [unit.group, unit.spikedCeiling, unit.keyPedestal]) {
@@ -201,6 +256,59 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
       }
     });
     expect(meshCount).toBe(unit.meshes.length);
+    unit.dispose();
+  });
+
+  it('the flames stand taller and begin at the torch head, the outer body blue at its root, on this unit\'s own copies (look round 5)', () => {
+    const unit = buildKeyroomUnit({ seed: 1, tier: 'rough' });
+    const text = (name: string): string => {
+      const mesh = unit.meshes.find((m) => m.name === name)!;
+      return (mesh.material as THREE.ShaderMaterial).fragmentShader;
+    };
+    const core = text('keyroom_torch_flame_core_0');
+    const outer = text('keyroom_torch_flame_outer_0');
+    const blue = KEYROOM_LOOK.flameRootBlueLinear.map((v) => v.toFixed(3)).join(', ');
+    for (const t of [core, outer]) {
+      // the shared plume's own numbers are replaced: if the shared text changes, this says so
+      expect(t).not.toContain('float crest = 0.30 + 0.62 *');
+      expect(t).not.toContain('smoothstep(0.45, 1.0, abs(x))');
+      expect(t).toContain(`float crest = ${KEYROOM_LOOK.flameCrest[0].toFixed(3)}`);
+    }
+    expect(outer).toContain(`smoothstep(${KEYROOM_LOOK.flameRoot[0].toFixed(3)}, ${KEYROOM_LOOK.flameRoot[1].toFixed(3)}, y)`);
+    expect(core).toContain(`smoothstep(${(KEYROOM_LOOK.flameRoot[0] + KEYROOM_LOOK.flameCoreRootLift).toFixed(3)}, ${(KEYROOM_LOOK.flameRoot[1] + KEYROOM_LOOK.flameCoreRootLift).toFixed(3)}, y)`);
+    expect(outer).toContain(blue);
+    expect(core).not.toContain(blue);
+    // the blue root is fire: blue is its strongest part
+    expect(KEYROOM_LOOK.flameRootBlueLinear[2]).toBeGreaterThan(KEYROOM_LOOK.flameRootBlueLinear[0]);
+    unit.dispose();
+  });
+
+  it('at the kit\'s keyroom.test camera the far torch\'s flame stands clear of the spikes (look round 6)', () => {
+    const unit = buildKeyroomUnit({ seed: 1, tier: 'film' });
+    unit.setCeilingHeight(KEYROOM_SPIKED_CEILING.s07UndersideY);
+    unit.group.updateMatrixWorld(true);
+    const cam = (area6 as unknown as { cameras: Array<{ picture: string; p: number[] }> }).cameras.find((c) => c.picture === 'P07')!;
+    const eye = new THREE.Vector3(cam.p[0], cam.p[1], cam.p[2]);
+    const spikes = unit.meshes.find((m) => m.name === 'keyroom_bronze_spikes')!;
+    expect((spikes as THREE.InstancedMesh).count).toBe(100);
+    const core = unit.meshes.find((m) => m.name === 'keyroom_torch_flame_core_0')!;
+    const foot = core.getWorldPosition(new THREE.Vector3());
+    const ray = new THREE.Raycaster();
+    let hidden = 0;
+    let all = 0;
+    // the flame's body: from the torch's head 0.35 m up, 0.05 m to either side
+    for (const dy of [0, 0.07, 0.14, 0.21, 0.28, 0.35]) {
+      for (const dx of [-0.05, 0, 0.05]) {
+        const to = new THREE.Vector3(foot.x + dx, foot.y - 0.04 + dy, foot.z);
+        const dir = to.clone().sub(eye);
+        ray.set(eye, dir.clone().normalize());
+        ray.far = dir.length();
+        all += 1;
+        if (ray.intersectObject(spikes, false).length > 0) hidden += 1;
+      }
+    }
+    // the middle of the flame is free, and no more than a sixth of its body stands behind a spike
+    expect(hidden / all).toBeLessThanOrEqual(1 / 6);
     unit.dispose();
   });
 });
