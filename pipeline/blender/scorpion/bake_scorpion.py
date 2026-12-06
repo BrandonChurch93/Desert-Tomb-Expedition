@@ -46,6 +46,7 @@ def build_chitin_material(
     plate_vary_axis=None,
     granule_rows=False,
     dust_upward=0.0,
+    crevice_dust=0.0,
     pale_inner_teeth=False,
 ):
     """Round 16 Phase B S09 shell: black satin chitin, fine pitting, pale grey mottled dust on upward faces, crisp rims."""
@@ -177,43 +178,43 @@ def build_chitin_material(
     base_mix.inputs[7].default_value = (0.0042, 0.0042, 0.0048, 1.0)
     nt.links.new(noise_macro.outputs["Fac"], base_mix.inputs[0])
 
-    # Restrained dark obsidian-mahogany crest undertone ONLY on sharpest keels (suppresses brass/brown wash)
+    # Crisp neutral obsidian-charcoal plate-lip highlight ONLY on sharpest beveled keels/rims (NO brown/brass wash)
     edge_scale = nt.nodes.new("ShaderNodeMath")
     edge_scale.operation = "MULTIPLY"
     edge_scale.use_clamp = True
     nt.links.new(edge_ramp.outputs["Color"], edge_scale.inputs[0])
-    edge_scale.inputs[1].default_value = 0.28
+    edge_scale.inputs[1].default_value = 0.42
 
     ridge_mix = nt.nodes.new("ShaderNodeMix")
     ridge_mix.data_type = "RGBA"
-    ridge_mix.inputs[7].default_value = (0.018, 0.009, 0.007, 1.0)
+    ridge_mix.inputs[7].default_value = (0.024, 0.023, 0.022, 1.0)
     nt.links.new(edge_scale.outputs["Value"], ridge_mix.inputs[0])
     nt.links.new(base_mix.outputs[2], ridge_mix.inputs[6])
 
-    # Tight crevice AO for slightly rougher seams
+    # Tight crevice AO for plate-seam separation & rougher dusty recesses (Round 22 T-G / T-H / S09)
     ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
     ao.samples = 12
-    ao.inputs["Distance"].default_value = 0.18
+    ao.inputs["Distance"].default_value = 0.22
 
     crevice_mask = nt.nodes.new("ShaderNodeMapRange")
     crevice_mask.clamp = True
-    crevice_mask.inputs["From Min"].default_value = 0.10
-    crevice_mask.inputs["From Max"].default_value = 0.36
-    crevice_mask.inputs["To Min"].default_value = 0.65
+    crevice_mask.inputs["From Min"].default_value = 0.14
+    crevice_mask.inputs["From Max"].default_value = 0.56
+    crevice_mask.inputs["To Min"].default_value = 0.85
     crevice_mask.inputs["To Max"].default_value = 0.0
     nt.links.new(ao.outputs["AO"], crevice_mask.inputs["Value"])
 
-    # Upward-facing pale grey mottled dusty patches (S09: forearm's flat top, carapace dome's top)
+    # Upward-facing warm sandy desert dust in dorsal recesses & mottled patches (S09 / T-G / T-H)
     final_color_out = ridge_mix.outputs[2]
     dust_fac_out = None
-    if dust_upward > 0.0:
+    if dust_upward > 0.0 or crevice_dust > 0.0:
         sep_n = nt.nodes.new("ShaderNodeSeparateXYZ")
         nt.links.new(geom.outputs["Normal"], sep_n.inputs["Vector"])
 
         up_mask = nt.nodes.new("ShaderNodeMapRange")
         up_mask.clamp = True
-        up_mask.inputs["From Min"].default_value = 0.56
-        up_mask.inputs["From Max"].default_value = 0.90
+        up_mask.inputs["From Min"].default_value = 0.42
+        up_mask.inputs["From Max"].default_value = 0.86
         up_mask.inputs["To Min"].default_value = 0.0
         up_mask.inputs["To Max"].default_value = 1.0
         nt.links.new(sep_n.outputs["Z"], up_mask.inputs["Value"])
@@ -242,12 +243,34 @@ def build_chitin_material(
         dust_gain.use_clamp = True
         nt.links.new(dust_mul.outputs["Value"], dust_gain.inputs[0])
         dust_gain.inputs[1].default_value = dust_upward
-        dust_fac_out = dust_gain.outputs["Value"]
+
+        if crevice_dust > 0.0:
+            # Dorsal plate-overlap crevice dust: settles in inter-tergite seams to keep individual shell plates legible
+            crev_up = nt.nodes.new("ShaderNodeMath")
+            crev_up.operation = "MULTIPLY"
+            crev_up.use_clamp = True
+            nt.links.new(crevice_mask.outputs["Result"], crev_up.inputs[0])
+            nt.links.new(up_mask.outputs["Result"], crev_up.inputs[1])
+
+            crev_gain = nt.nodes.new("ShaderNodeMath")
+            crev_gain.operation = "MULTIPLY"
+            crev_gain.use_clamp = True
+            nt.links.new(crev_up.outputs["Value"], crev_gain.inputs[0])
+            crev_gain.inputs[1].default_value = crevice_dust
+
+            dust_comb = nt.nodes.new("ShaderNodeMath")
+            dust_comb.operation = "MAXIMUM"
+            dust_comb.use_clamp = True
+            nt.links.new(dust_gain.outputs["Value"], dust_comb.inputs[0])
+            nt.links.new(crev_gain.outputs["Value"], dust_comb.inputs[1])
+            dust_fac_out = dust_comb.outputs["Value"]
+        else:
+            dust_fac_out = dust_gain.outputs["Value"]
 
         dust_mix = nt.nodes.new("ShaderNodeMix")
         dust_mix.data_type = "RGBA"
-        # Subtle cool pale ash-sand dust settled on upward-facing plates matching S09
-        dust_mix.inputs[7].default_value = (0.175, 0.168, 0.158, 1.0)
+        # Warm sandy-ochre desert dust in dorsal creases & upward recesses matching T-G, T-H & S09
+        dust_mix.inputs[7].default_value = (0.215, 0.172, 0.118, 1.0)
         nt.links.new(dust_fac_out, dust_mix.inputs[0])
         nt.links.new(final_color_out, dust_mix.inputs[6])
         final_color_out = dust_mix.outputs[2]
@@ -612,17 +635,18 @@ def main():
 
     part_objs = [o for o in col_parts.objects if o.type == "MESH"]
 
-    # Glossy jet-black chitin with crisp granulation, micro-pits, keels, and restrained desert dust (Round 19 S09)
+    # Glossy jet-black chitin with crisp granulation, micro-pits, keels, and dorsal plate-seam ochre dust (Round 22 T-G / T-H / S09)
     mat_body = build_chitin_material(
         name="sc_chitin_body",
         granule_scale=68.0,
         pit_scale=110.0,
-        bump_strength=0.24,
+        bump_strength=0.26,
         base_rough_min=0.13,
         base_rough_max=0.20,
         rim_rough=0.09,
         granule_rows=False,
-        dust_upward=0.10,
+        dust_upward=0.16,
+        crevice_dust=0.58,
     )
     mat_chelicera = build_chitin_material(
         name="sc_chitin_chelicera",
