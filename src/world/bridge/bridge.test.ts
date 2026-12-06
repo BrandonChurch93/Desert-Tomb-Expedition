@@ -322,4 +322,58 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
 
     bridge.dispose();
   });
+
+  it('R6 abutment masonry: sits below floor level with vertical depth fade, lowered void liner, and unlit env=0', () => {
+    const bridge = buildBridgeUnit({ seed: 1, tier: 'film' });
+    bridge.group.updateMatrixWorld(true);
+    const byName = new Map(bridge.meshes.map((m) => [m.name, m]));
+
+    const abutment = byName.get('bridge_abutment_masonry')!;
+    expect(abutment).toBeDefined();
+
+    const abBox = new THREE.Box3().setFromObject(abutment);
+    expect(abBox.max.y).toBeLessThanOrEqual(-3.55);
+    expect(abBox.min.y).toBeGreaterThanOrEqual(-6.51);
+
+    const pos = abutment.geometry.attributes.position as THREE.BufferAttribute;
+    const col = abutment.geometry.attributes.color as THREE.BufferAttribute;
+    expect(col).toBeDefined();
+    expect(col.count).toBe(pos.count);
+
+    let topSum = 0;
+    let topN = 0;
+    let botSum = 0;
+    let botN = 0;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i);
+      const lum = (col.getX(i) + col.getY(i) + col.getZ(i)) / 3;
+      if (y > -3.7) {
+        topSum += lum;
+        topN++;
+      } else if (y < -6.3) {
+        botSum += lum;
+        botN++;
+      }
+    }
+    expect(topN).toBeGreaterThan(0);
+    expect(botN).toBeGreaterThan(0);
+    expect(topSum / topN).toBeGreaterThan(0.8);
+    expect(botSum / botN).toBeLessThan(0.08);
+
+    // Shaft void liners sit at or below -6.50 m so they do not cut off visible abutment courses
+    const shaftBox = new THREE.Box3().setFromObject(byName.get('bridge_shaft_void')!);
+    expect(shaftBox.max.y).toBeLessThanOrEqual(-6.49);
+
+    // Abutment masonry envMapIntensity scales to 0 when unlit and > 0 when fires are lit
+    const abMat = abutment.material as THREE.MeshStandardMaterial;
+    bridge.setFiresLit(BRIDGE_FIRES.map(() => false), 0);
+    bridge.update(1.0);
+    expect(abMat.envMapIntensity).toBe(0);
+    bridge.setFiresLit(BRIDGE_FIRES.map(() => true), 1);
+    bridge.update(2.0);
+    expect(abMat.envMapIntensity).toBeGreaterThan(0.3);
+    expect(abMat.envMapIntensity).toBeLessThanOrEqual(0.46);
+
+    bridge.dispose();
+  });
 });

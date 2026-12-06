@@ -9,6 +9,7 @@ import type { BridgeTextureAtlas } from './textures';
 
 export interface BridgeMaterials {
   readonly chasmWall: THREE.MeshStandardMaterial;
+  readonly abutmentMasonry: THREE.MeshStandardMaterial;
   readonly chasmArch: THREE.MeshStandardMaterial;
   readonly ceilingStone: THREE.MeshStandardMaterial;
   readonly shaftVoid: THREE.MeshStandardMaterial;
@@ -45,6 +46,21 @@ export function createBridgeMaterials(
     color: 0x9e9a94,
     roughness: 0.92,
     metalness: 0.02,
+    envMap,
+    envMapIntensity: 0,
+  });
+
+  // Carved ashlar masonry for the near/far chasm abutments & lower side-wall drop (vertex-color depth fade)
+  const abutmentMasonry = new THREE.MeshStandardMaterial({
+    name: 'bridge_abutment_masonry',
+    map: atlas.chasmWall.map,
+    roughnessMap: atlas.chasmWall.roughnessMap,
+    bumpMap: atlas.chasmWall.bumpMap,
+    bumpScale: 0.055,
+    color: 0xb2aa9e,
+    roughness: 0.90,
+    metalness: 0.02,
+    vertexColors: true,
     envMap,
     envMapIntensity: 0,
   });
@@ -239,6 +255,7 @@ export function createBridgeMaterials(
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;
     chasmWall.envMapIntensity = 0.04 * f;
+    abutmentMasonry.envMapIntensity = 0.36 * f;
     chasmArch.envMapIntensity = 0.04 * f;
     ceilingStone.envMapIntensity = 0.03 * f;
     ledgeStone.envMapIntensity = 0.08 * f;
@@ -256,6 +273,7 @@ export function createBridgeMaterials(
 
   const allMaterials: THREE.Material[] = [
     chasmWall,
+    abutmentMasonry,
     chasmArch,
     ceilingStone,
     shaftVoid,
@@ -277,6 +295,7 @@ export function createBridgeMaterials(
 
   return {
     chasmWall,
+    abutmentMasonry,
     chasmArch,
     ceilingStone,
     shaftVoid,

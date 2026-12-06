@@ -477,21 +477,84 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 4. Deep chasm shaft floor & lower abyss shadow wall liner (below y = -4.15 drops straight into black abyss as in S06)
+  // 4. Deep chasm shaft floor & lowered abyss shadow wall liner (below y = -6.50 drops into black abyss)
   {
     const parts: GeometryPart[] = [];
     addBox(parts, BRIDGE_SOLIDS.shaftFloor.centre, BRIDGE_SOLIDS.shaftFloor.size);
-    // Dark lower-shaft liners so the 12 m chasm recedes cleanly into near-black below ledge level
-    addBox(parts, [-2.72, -9.85, -59.75], [0.06, 11.4, 7.5]);
-    addBox(parts, [2.72, -9.85, -59.75], [0.06, 11.4, 7.5]);
-    addBox(parts, [0, -9.85, -56.03], [5.46, 11.4, 0.06]);
-    addBox(parts, [0, -9.85, -63.47], [5.46, 11.4, 0.06]);
+    // Lowered dark abyss liners (y in [-15.5, -6.5]) so upper 3 m of carved abutment masonry remain visible
+    addBox(parts, [-2.72, -11.0, -59.75], [0.06, 9.0, 7.5]);
+    addBox(parts, [2.72, -11.0, -59.75], [0.06, 9.0, 7.5]);
+    addBox(parts, [0, -11.0, -56.03], [5.46, 9.0, 0.06]);
+    addBox(parts, [0, -11.0, -63.47], [5.46, 9.0, 0.06]);
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
     staticMeshes.push(
       tagMesh(new THREE.Mesh(geo, materials.shaftVoid), 'bridge_shaft_void', {
         kind: 'floor',
+      }),
+    );
+  }
+
+  // 4b. Carved ashlar masonry veneer for near/far chasm abutments & lower side-wall drop (y in [-6.50, -3.56])
+  // with smooth vertical vertex-color depth darkening so stone courses recede naturally into the chasm (as in S06)
+  {
+    const yTop = -3.56;
+    const yBot = -6.50;
+    const rows = 6;
+    const positions: number[] = [];
+    const normals: number[] = [];
+    const uvs: number[] = [];
+    const colors: number[] = [];
+    const indices: number[] = [];
+
+    const addDepthPanel = (
+      x0: number,
+      z0: number,
+      x1: number,
+      z1: number,
+      nx: number,
+      nz: number,
+      uSpan: number,
+    ): void => {
+      const vSpan = (yTop - yBot) / 20.0;
+      const base = positions.length / 3;
+      for (let r = 0; r <= rows; r++) {
+        const t = r / rows;
+        const y = yTop - t * (yTop - yBot);
+        const shade = Math.pow(1 - t, 2.15) * 0.96 + 0.02;
+        const v = (1 - t) * vSpan;
+        positions.push(x0, y, z0, x1, y, z1);
+        normals.push(nx, 0, nz, nx, 0, nz);
+        uvs.push(0, v, uSpan, v);
+        colors.push(shade, shade * 0.97, shade * 0.93, shade, shade * 0.97, shade * 0.93);
+      }
+      for (let r = 0; r < rows; r++) {
+        const i0 = base + r * 2;
+        const i1 = i0 + 1;
+        const i2 = i0 + 2;
+        const i3 = i0 + 3;
+        indices.push(i0, i2, i1, i1, i2, i3);
+      }
+    };
+
+    // Far abutment facing +Z (approach view), Near abutment facing -Z (return view)
+    addDepthPanel(-2.73, -63.48, 2.73, -63.48, 0, 1, 5.46 / 11.0);
+    addDepthPanel(2.73, -56.02, -2.73, -56.02, 0, -1, 5.46 / 11.0);
+    // Left & right chasm drop walls facing inward (+X and -X)
+    addDepthPanel(-2.735, -56.02, -2.735, -63.48, 1, 0, 7.46 / 11.0);
+    addDepthPanel(2.735, -63.48, 2.735, -56.02, -1, 0, 7.46 / 11.0);
+
+    const abutmentGeo = new THREE.BufferGeometry();
+    abutmentGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    abutmentGeo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    abutmentGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    abutmentGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    abutmentGeo.setIndex(indices);
+    disposables.push(abutmentGeo);
+    staticMeshes.push(
+      tagMesh(new THREE.Mesh(abutmentGeo, materials.abutmentMasonry), 'bridge_abutment_masonry', {
+        kind: 'wall',
       }),
     );
   }
