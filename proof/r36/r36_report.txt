@@ -100,6 +100,6 @@ Preserved immutable branches (untouched):
     `r36_player_eye_r34c_ctrl_vs_r35_rear.mp4`
     `r36_player_eye_r35_rear_vs_r36_trial.mp4`
     `r36_player_eye_r34c_ctrl_vs_r36_trial.mp4`
-    `r36_film_eye_s09_r34c_ctrl_vs_r35_rear.mp4` (added in final commit once film_eye_s09 finishes)
-    `r36_film_eye_s09_r35_rear_vs_r36_trial.mp4` (added in final commit once film_eye_s09 finishes)
-    `r36_film_eye_s09_r34c_ctrl_vs_r36_trial.mp4` (added in final commit once film_eye_s09 finishes)
+    `r36_film_eye_s09_r34c_ctrl_vs_r35_rear.mp4`
+    `r36_film_eye_s09_r35_rear_vs_r36_trial.mp4`
+    `r36_film_eye_s09_r34c_ctrl_vs_r36_trial.mp4`
