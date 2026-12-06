@@ -1,0 +1,427 @@
+{
+  "worktree": "/tmp/plinth-key-wt",
+  "filmCameraTrace": {
+    "verdict": "ROUTE_AND_FILM_CAMERA_GAP",
+    "plannedShotInCutList": "m1-s2 (unit=hands, picture=T-A, bars=2, 4.0-8.0s): Performer steps to open crate and lifts torch into left hand",
+    "existingFilmRunnerInRepo": null,
+    "existingCampFilmShot": "S01 (src/capture/filmShots.ts:103-117): wide establishing shot [24.5,0.15,56.118]->[23.8,0.1,55.2] looking at [21.6,-1.05,52.8], vfov=50deg — NOT m1-s2 first-person hand take",
+    "autopilotEye": "WalkSimulation (src/walk/simulation.ts) locks walker.pitch = -0.10 rad (-5.73 deg); crate is outside frustum (0/120 frames)",
+    "diagnosticClipSeparated": "camp-motion (src/perform/performer.ts:574) is a diagnostic motion clip, not the film runner or live player camera"
+  },
+  "torchGrasp": {
+    "pickupResult": {
+      "action": "pickup",
+      "detail": "Picked up torch"
+    },
+    "reachCloseFrameCount": 9,
+    "maxTorchDriftDuringReachCloseM": 0,
+    "minLeftMountToTorchDuringCloseM": 0.02,
+    "firstLiftFrame": 17,
+    "mountSnapM": 0
+  },
+  "prybarGrasp": {
+    "pickupResult": {
+      "action": "pickup",
+      "detail": "Picked up prybar"
+    },
+    "reachCloseFrameCount": 18,
+    "maxPrybarDriftDuringReachCloseM": 0.197,
+    "minRightMountToPrybarDuringCloseM": 0
+  },
+  "dropAndRepickup": {
+    "dropResult": {
+      "action": "drop",
+      "detail": "Dropped prybar"
+    },
+    "repickupResult": {
+      "action": "pickup",
+      "detail": "Picked up prybar"
+    },
+    "afterDropSample": {
+      "frame": 80,
+      "elapsedS": 3.417,
+      "yawDeg": 57.12,
+      "pitchDeg": -38.94,
+      "camPos": [
+        22.72,
+        0.45,
+        54.92
+      ],
+      "handsRootVisible": true,
+      "leftHandVisible": true,
+      "rightHandVisible": false,
+      "leftGraspPhase": "none",
+      "rightGraspPhase": "none",
+      "torchLoc": "other_hand",
+      "torchParent": "explorer_tool_mount_left",
+      "torchVisible": true,
+      "torchPos": [
+        22.292,
+        -0.0394,
+        54.9127
+      ],
+      "leftMountToTorchM": 0.0199,
+      "prybarLoc": "ground",
+      "prybarParent": "hands-tools",
+      "prybarVisible": true,
+      "prybarPos": [
+        22.0902,
+        -1.12,
+        54.5128
+      ],
+      "rightMountToPrybarM": 1.2012
+    },
+    "repickupCloseSample": {
+      "frame": 92,
+      "elapsedS": 3.917,
+      "yawDeg": 57.12,
+      "pitchDeg": -43.99,
+      "camPos": [
+        22.72,
+        0.45,
+        54.92
+      ],
+      "handsRootVisible": true,
+      "leftHandVisible": true,
+      "rightHandVisible": true,
+      "leftGraspPhase": "none",
+      "rightGraspPhase": "close",
+      "torchLoc": "other_hand",
+      "torchParent": "explorer_tool_mount_left",
+      "torchVisible": true,
+      "torchPos": [
+        22.3249,
+        -0.0701,
+        54.9589
+      ],
+      "leftMountToTorchM": 0.02,
+      "prybarLoc": "main_hand",
+      "prybarParent": "hands-tools",
+      "prybarVisible": true,
+      "prybarPos": [
+        22.0902,
+        -1.12,
+        54.5128
+      ],
+      "rightMountToPrybarM": 0
+    },
+    "repickupCarriedSample": {
+      "frame": 105,
+      "elapsedS": 4.467,
+      "yawDeg": 57.12,
+      "pitchDeg": -43.99,
+      "camPos": [
+        22.72,
+        0.45,
+        54.92
+      ],
+      "handsRootVisible": true,
+      "leftHandVisible": true,
+      "rightHandVisible": true,
+      "leftGraspPhase": "none",
+      "rightGraspPhase": "none",
+      "torchLoc": "other_hand",
+      "torchParent": "explorer_tool_mount_left",
+      "torchVisible": true,
+      "torchPos": [
+        22.3299,
+        -0.0708,
+        54.9384
+      ],
+      "leftMountToTorchM": 0.02,
+      "prybarLoc": "main_hand",
+      "prybarParent": "explorer_tool_mount_right",
+      "prybarVisible": true,
+      "prybarPos": [
+        22.5768,
+        -0.0392,
+        54.5356
+      ],
+      "rightMountToPrybarM": 0
+    }
+  },
+  "lookAwayControl": {
+    "maxGazeDeviationDeg": 0,
+    "forcedGazeDetected": false,
+    "endSample": {
+      "frame": 47,
+      "elapsedS": 2.117,
+      "yawDeg": 127.62,
+      "pitchDeg": -5,
+      "camPos": [
+        23.3269,
+        0.45,
+        55.1024
+      ],
+      "handsRootVisible": true,
+      "leftHandVisible": true,
+      "rightHandVisible": false,
+      "leftGraspPhase": "none",
+      "rightGraspPhase": "none",
+      "torchLoc": "other_hand",
+      "torchParent": "explorer_tool_mount_left",
+      "torchVisible": true,
+      "torchPos": [
+        23.0196,
+        0.2362,
+        55.6405
+      ],
+      "leftMountToTorchM": 0.02,
+      "prybarLoc": "camp_crate",
+      "prybarParent": "hands-tools",
+      "prybarVisible": true,
+      "prybarPos": [
+        21.9998,
+        -0.955,
+        54.4544
+      ],
+      "rightMountToPrybarM": 1.6434,
+      "targetYawDeg": 127.62,
+      "targetPitchDeg": -5
+    }
+  },
+  "captureIsolation": {
+    "captureModeHandsVisible": false,
+    "captureModeTorchParent": "hands-tools"
+  },
+  "keyFrames": {
+    "f7_pre": {
+      "frame": 7,
+      "elapsedS": 0.383,
+      "yawDeg": 52.62,
+      "pitchDeg": -52.71,
+      "camPos": [
+        23.3269,
+        0.45,
+        55.1024
+      ],
+      "handsRootVisible": false,
+      "leftHandVisible": true,
+      "rightHandVisible": true,
+      "leftGraspPhase": "none",
+      "rightGraspPhase": "none",
+      "torchLoc": "camp_crate",
+      "torchParent": "hands-tools",
+      "torchVisible": true,
+      "torchPos": [
+        22.3992,
+        -0.935,
+        54.3937
+      ],
+      "leftMountToTorchM": 59.3138,
+      "prybarLoc": "camp_crate",
+      "prybarParent": "hands-tools",
+      "prybarVisible": true,
+      "prybarPos": [
+        21.9998,
+        -0.955,
+        54.4544
+      ],
+      "rightMountToPrybarM": 59.0284
+    },
+    "f11_torchReach": {
+      "frame": 11,
+      "elapsedS": 0.55,
+      "yawDeg": 52.62,
+      "pitchDeg": -52.71,
+      "camPos": [
+        23.3269,
+        0.45,
+        55.1024
+      ],
+      "handsRootVisible": true,
+      "leftHandVisible": true,
+      "rightHandVisible": false,
+      "leftGraspPhase": "reach",
+      "rightGraspPhase": "none",
+      "torchLoc": "other_hand",
+      "torchParent": "hands-tools",
+      "torchVisible": true,
+      "torchPos": [
+        22.3992,
+        -0.935,
+        54.3937
+      ],
+      "leftMountToTorchM": 0.111,
+      "prybarLoc": "camp_crate",
+      "prybarParent": "hands-tools",
+      "prybarVisible": true,
+      "prybarPos": [
+        21.9998,
+        -0.955,
+        54.4544
+      ],
+      "rightMountToPrybarM": 1.5735
+    },
+    "f16_torchClose": {
+      "frame": 16,
+      "elapsedS": 0.75,
+      "yawDeg": 52.62,
+      "pitchDeg": -52.71,
+      "camPos": [
+        23.3269,
+        0.45,
+        55.1024
+      ],
+      "handsRootVisible": true,
+      "leftHandVisible": true,
+      "rightHandVisible": false,
+      "leftGraspPhase": "close",
+      "rightGraspPhase": "none",
+      "torchLoc": "other_hand",
+      "torchParent": "hands-tools",
+      "torchVisible": true,
+      "torchPos": [
+        22.3992,
+        -0.935,
+        54.3937
+      ],
+      "leftMountToTorchM": 0.02,
+      "prybarLoc": "camp_crate",
+      "prybarParent": "hands-tools",
+      "prybarVisible": true,
+      "prybarPos": [
+        21.9998,
+        -0.955,
+        54.4544
+      ],
+      "rightMountToPrybarM": 1.5638
+    },
+    "f21_torchLift": {
+      "frame": 21,
+      "elapsedS": 0.967,
+      "yawDeg": 52.62,
+      "pitchDeg": -52.71,
+      "camPos": [
+        23.3269,
+        0.45,
+        55.1024
+      ],
+      "handsRootVisible": true,
+      "leftHandVisible": true,
+      "rightHandVisible": false,
+      "leftGraspPhase": "lift",
+      "rightGraspPhase": "none",
+      "torchLoc": "other_hand",
+      "torchParent": "explorer_tool_mount_left",
+      "torchVisible": true,
+      "torchPos": [
+        22.5529,
+        -0.7445,
+        54.5644
+      ],
+      "leftMountToTorchM": 0.02,
+      "prybarLoc": "camp_crate",
+      "prybarParent": "hands-tools",
+      "prybarVisible": true,
+      "prybarPos": [
+        21.9998,
+        -0.955,
+        54.4544
+      ],
+      "rightMountToPrybarM": 1.567
+    },
+    "f30_torchCarried": {
+      "frame": 30,
+      "elapsedS": 1.333,
+      "yawDeg": 52.62,
+      "pitchDeg": -52.71,
+      "camPos": [
+        23.3269,
+        0.45,
+        55.1024
+      ],
+      "handsRootVisible": true,
+      "leftHandVisible": true,
+      "rightHandVisible": false,
+      "leftGraspPhase": "none",
+      "rightGraspPhase": "none",
+      "torchLoc": "other_hand",
+      "torchParent": "explorer_tool_mount_left",
+      "torchVisible": true,
+      "torchPos": [
+        23.001,
+        -0.1102,
+        55.1369
+      ],
+      "leftMountToTorchM": 0.02,
+      "prybarLoc": "camp_crate",
+      "prybarParent": "hands-tools",
+      "prybarVisible": true,
+      "prybarPos": [
+        21.9998,
+        -0.955,
+        54.4544
+      ],
+      "rightMountToPrybarM": 1.5751
+    },
+    "f44_prybarClose": {
+      "frame": 44,
+      "elapsedS": 1.917,
+      "yawDeg": 57.12,
+      "pitchDeg": -52.71,
+      "camPos": [
+        22.72,
+        0.45,
+        54.92
+      ],
+      "handsRootVisible": true,
+      "leftHandVisible": true,
+      "rightHandVisible": true,
+      "leftGraspPhase": "none",
+      "rightGraspPhase": "close",
+      "torchLoc": "other_hand",
+      "torchParent": "explorer_tool_mount_left",
+      "torchVisible": true,
+      "torchPos": [
+        22.3899,
+        -0.1089,
+        55.0031
+      ],
+      "leftMountToTorchM": 0.02,
+      "prybarLoc": "main_hand",
+      "prybarParent": "hands-tools",
+      "prybarVisible": true,
+      "prybarPos": [
+        21.9998,
+        -0.955,
+        54.4544
+      ],
+      "rightMountToPrybarM": 0
+    },
+    "f58_bothCarried": {
+      "frame": 58,
+      "elapsedS": 2.5,
+      "yawDeg": 57.12,
+      "pitchDeg": -52.71,
+      "camPos": [
+        22.72,
+        0.45,
+        54.92
+      ],
+      "handsRootVisible": true,
+      "leftHandVisible": true,
+      "rightHandVisible": true,
+      "leftGraspPhase": "none",
+      "rightGraspPhase": "none",
+      "torchLoc": "other_hand",
+      "torchParent": "explorer_tool_mount_left",
+      "torchVisible": true,
+      "torchPos": [
+        22.3983,
+        -0.1105,
+        54.9824
+      ],
+      "leftMountToTorchM": 0.02,
+      "prybarLoc": "main_hand",
+      "prybarParent": "explorer_tool_mount_right",
+      "prybarVisible": true,
+      "prybarPos": [
+        22.6419,
+        -0.081,
+        54.5735
+      ],
+      "rightMountToPrybarM": 0
+    }
+  }
+}
