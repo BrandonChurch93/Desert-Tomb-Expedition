@@ -12,7 +12,7 @@
       "kind": "model",
       "triangles": 66456,
       "bytes": 2808912,
-      "sha256": "70700e3a4618bcba86848574cdc1f128c721bb90fff0a0bc256c8fa3317535ba"
+      "sha256": "8fdb6ac916f01915dca3f3b6d6317a388616f0cdb3673d5160828441ce4d0c5f"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_albedo.png",
@@ -31,8 +31,8 @@
       "colorSpace": "linear",
       "width": 4096,
       "height": 4096,
-      "bytes": 2679261,
-      "sha256": "50878c7ad212aa2d1efe1b2f9fb839ed9ba6155ce79dbf4290a6903ad0bb08ca"
+      "bytes": 2679330,
+      "sha256": "e02b13c3d206298970ffbd23aabbe479b3eb25d24dfc3f674b39f00f87e17db0"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
@@ -150,7 +150,7 @@
       "kind": "lightmap_index",
       "group": "fires",
       "bytes": 1371,
-      "sha256": "9e1c6ed9870d6d909957b23c88dbf8a371e5546f583f572ade7f79e0d54aa356"
+      "sha256": "62242ccd44ec019082111e222ea956454882b89032152947984f13661b084269"
     }
   ]
 }
