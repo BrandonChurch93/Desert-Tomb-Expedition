@@ -1,0 +1,1201 @@
+{
+ "vertices claimed by both hands": 0,
+ "whole model": {
+  "primitives": 6,
+  "triangles": 45608,
+  "texels whose centre lies in a triangle": 62976,
+  "in more than one triangle": 297,
+  "triangles holding no texel centre": 20290
+ },
+ "do the sheets lie on this second UV? (no bake needed)": {
+  "texels holding light in any sheet": 379827,
+  "of them within 12.5 texels of a covered texel (the bake script STATES a 12-texel margin)": 1.0,
+  "within 17": 1.0,
+  "covered texels holding light": 0.6375,
+  "texels within 12 of a covered one that hold none": 0.3809,
+  "farthest lit texel from a covered one, texels": 13.0
+ },
+ "far hand (toward torch left_2; my part 26)": {
+  "vertices": 2906,
+  "triangles wholly in the set": 3069,
+  "rim triangles (one or two corners in the set, left out)": 66,
+  "box min max": [
+   [
+    -3.565,
+    -0.827,
+    -75.578
+   ],
+   [
+    -3.377,
+    -0.634,
+    -75.355
+   ]
+  ],
+  "centre": [
+   -3.466,
+   -0.744,
+   -75.463
+  ],
+  "surface, cm2": 1686.095,
+  "area on the sheet, texels": 750.363,
+  "triangles holding at least one texel centre": 705,
+  "their share of the hand's surface": 0.424,
+  "triangles whose stored normal opposes their winding": 16,
+  "texels whose centre lies in the hand": 770,
+  "in exactly one triangle of it and none else (one to one)": 770,
+  "in two or more of its own triangles": 0,
+  "also in a triangle of another surface": 0,
+  "triangles holding no centre: their middle falls on a texel of the same hand, of another surface, of no triangle (margin)": [
+   1394,
+   4,
+   966
+  ],
+  "one-to-one texels: shut in by the model's own surface within 3 cm, 10 cm along the normal": [
+   0.355,
+   0.571
+  ],
+  "light held, by sheet (linear luminance, decoded texel by texel, no filter)": {
+   "left_2": {
+    "all one-to-one texels": {
+     "texels": 770,
+     "mean": 0.3372,
+     "q10 q50 q90": [
+      0.0,
+      0.0227,
+      1.4335
+     ],
+     "share holding none": 0.288
+    },
+    "mean rgb": [
+     0.568,
+     0.2909,
+     0.1157
+    ],
+    "facing up (normal up > 0.3)": {
+     "texels": 253,
+     "mean": 0.1659,
+     "q10 q50 q90": [
+      0.0,
+      0.0273,
+      0.4854
+     ],
+     "share holding none": 0.245
+    },
+    "facing the torch left_2 (cosine > 0.5)": {
+     "texels": 244,
+     "mean": 0.7933,
+     "q10 q50 q90": [
+      0.0,
+      0.2003,
+      2.0347
+     ],
+     "share holding none": 0.287
+    },
+    "facing away from it (< -0.5)": {
+     "texels": 164,
+     "mean": 0.0307,
+     "q10 q50 q90": [
+      0.0,
+      0.0045,
+      0.0771
+     ],
+     "share holding none": 0.396
+    },
+    "open to 10 cm": {
+     "texels": 330,
+     "mean": 0.5289,
+     "q10 q50 q90": [
+      0.0012,
+      0.0739,
+      1.7781
+     ],
+     "share holding none": 0.073
+    },
+    "shut in within 3 cm": {
+     "texels": 273,
+     "mean": 0.1801,
+     "q10 q50 q90": [
+      0.0,
+      0.0007,
+      0.4526
+     ],
+     "share holding none": 0.476
+    },
+    "alpha byte: share 0, share 1 (the encoder's lowest, no light), above": [
+     0.0,
+     0.288,
+     0.712
+    ]
+   },
+   "left_3": {
+    "all one-to-one texels": {
+     "texels": 770,
+     "mean": 0.0378,
+     "q10 q50 q90": [
+      0.0,
+      0.003,
+      0.1639
+     ],
+     "share holding none": 0.282
+    },
+    "mean rgb": [
+     0.0624,
+     0.033,
+     0.0135
+    ],
+    "facing up (normal up > 0.3)": {
+     "texels": 253,
+     "mean": 0.0177,
+     "q10 q50 q90": [
+      0.0,
+      0.0025,
+      0.051
+     ],
+     "share holding none": 0.241
+    },
+    "facing the torch left_2 (cosine > 0.5)": {
+     "texels": 244,
+     "mean": 0.0888,
+     "q10 q50 q90": [
+      0.0,
+      0.0142,
+      0.2295
+     ],
+     "share holding none": 0.287
+    },
+    "facing away from it (< -0.5)": {
+     "texels": 164,
+     "mean": 0.0029,
+     "q10 q50 q90": [
+      0.0,
+      0.0007,
+      0.0062
+     ],
+     "share holding none": 0.396
+    },
+    "open to 10 cm": {
+     "texels": 330,
+     "mean": 0.059,
+     "q10 q50 q90": [
+      0.0003,
+      0.0081,
+      0.1912
+     ],
+     "share holding none": 0.067
+    },
+    "shut in within 3 cm": {
+     "texels": 273,
+     "mean": 0.0198,
+     "q10 q50 q90": [
+      0.0,
+      0.0005,
+      0.0505
+     ],
+     "share holding none": 0.469
+    },
+    "alpha byte: share 0, share 1 (the encoder's lowest, no light), above": [
+     0.0,
+     0.282,
+     0.718
+    ]
+   },
+   "left_4": {
+    "all one-to-one texels": {
+     "texels": 770,
+     "mean": 0.0025,
+     "q10 q50 q90": [
+      0.0,
+      0.0002,
+      0.0106
+     ],
+     "share holding none": 0.308
+    },
+    "mean rgb": [
+     0.0041,
+     0.0021,
+     0.0009
+    ],
+    "facing up (normal up > 0.3)": {
+     "texels": 253,
+     "mean": 0.0011,
+     "q10 q50 q90": [
+      0.0,
+      0.0001,
+      0.0034
+     ],
+     "share holding none": 0.273
+    },
+    "facing the torch left_2 (cosine > 0.5)": {
+     "texels": 244,
+     "mean": 0.0058,
+     "q10 q50 q90": [
+      0.0,
+      0.001,
+      0.0149
+     ],
+     "share holding none": 0.303
+    },
+    "facing away from it (< -0.5)": {
+     "texels": 164,
+     "mean": 0.0002,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0004
+     ],
+     "share holding none": 0.439
+    },
+    "open to 10 cm": {
+     "texels": 330,
+     "mean": 0.0039,
+     "q10 q50 q90": [
+      0.0,
+      0.0006,
+      0.0122
+     ],
+     "share holding none": 0.106
+    },
+    "shut in within 3 cm": {
+     "texels": 273,
+     "mean": 0.0013,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0034
+     ],
+     "share holding none": 0.491
+    },
+    "alpha byte: share 0, share 1 (the encoder's lowest, no light), above": [
+     0.0,
+     0.308,
+     0.692
+    ]
+   },
+   "right_2": {
+    "all one-to-one texels": {
+     "texels": 770,
+     "mean": 0.0187,
+     "q10 q50 q90": [
+      0.0,
+      0.0068,
+      0.0727
+     ],
+     "share holding none": 0.277
+    },
+    "mean rgb": [
+     0.0325,
+     0.0159,
+     0.006
+    ],
+    "facing up (normal up > 0.3)": {
+     "texels": 253,
+     "mean": 0.0179,
+     "q10 q50 q90": [
+      0.0,
+      0.006,
+      0.0657
+     ],
+     "share holding none": 0.221
+    },
+    "facing the torch left_2 (cosine > 0.5)": {
+     "texels": 244,
+     "mean": 0.0153,
+     "q10 q50 q90": [
+      0.0,
+      0.0066,
+      0.0519
+     ],
+     "share holding none": 0.291
+    },
+    "facing away from it (< -0.5)": {
+     "texels": 164,
+     "mean": 0.0078,
+     "q10 q50 q90": [
+      0.0,
+      0.0034,
+      0.022
+     ],
+     "share holding none": 0.366
+    },
+    "open to 10 cm": {
+     "texels": 330,
+     "mean": 0.0346,
+     "q10 q50 q90": [
+      0.0055,
+      0.0162,
+      0.0863
+     ],
+     "share holding none": 0.039
+    },
+    "shut in within 3 cm": {
+     "texels": 273,
+     "mean": 0.0069,
+     "q10 q50 q90": [
+      0.0,
+      0.0005,
+      0.0178
+     ],
+     "share holding none": 0.476
+    },
+    "alpha byte: share 0, share 1 (the encoder's lowest, no light), above": [
+     0.0,
+     0.277,
+     0.723
+    ]
+   },
+   "right_3": {
+    "all one-to-one texels": {
+     "texels": 770,
+     "mean": 0.0039,
+     "q10 q50 q90": [
+      0.0,
+      0.0015,
+      0.0119
+     ],
+     "share holding none": 0.26
+    },
+    "mean rgb": [
+     0.0069,
+     0.0033,
+     0.0012
+    ],
+    "facing up (normal up > 0.3)": {
+     "texels": 253,
+     "mean": 0.0032,
+     "q10 q50 q90": [
+      0.0,
+      0.001,
+      0.0106
+     ],
+     "share holding none": 0.209
+    },
+    "facing the torch left_2 (cosine > 0.5)": {
+     "texels": 244,
+     "mean": 0.0049,
+     "q10 q50 q90": [
+      0.0,
+      0.0027,
+      0.0175
+     ],
+     "share holding none": 0.254
+    },
+    "facing away from it (< -0.5)": {
+     "texels": 164,
+     "mean": 0.0009,
+     "q10 q50 q90": [
+      0.0,
+      0.0005,
+      0.0027
+     ],
+     "share holding none": 0.341
+    },
+    "open to 10 cm": {
+     "texels": 330,
+     "mean": 0.0067,
+     "q10 q50 q90": [
+      0.0007,
+      0.0038,
+      0.0174
+     ],
+     "share holding none": 0.039
+    },
+    "shut in within 3 cm": {
+     "texels": 273,
+     "mean": 0.0021,
+     "q10 q50 q90": [
+      0.0,
+      0.0002,
+      0.0075
+     ],
+     "share holding none": 0.436
+    },
+    "alpha byte: share 0, share 1 (the encoder's lowest, no light), above": [
+     0.0,
+     0.26,
+     0.74
+    ]
+   },
+   "all five summed": {
+    "all one-to-one texels": {
+     "texels": 770,
+     "mean": 0.4001,
+     "q10 q50 q90": [
+      0.0,
+      0.0675,
+      1.644
+     ],
+     "share holding none": 0.238
+    },
+    "mean rgb": [
+     0.6739,
+     0.3452,
+     0.1373
+    ],
+    "facing up (normal up > 0.3)": {
+     "texels": 253,
+     "mean": 0.2059,
+     "q10 q50 q90": [
+      0.0,
+      0.0645,
+      0.6068
+     ],
+     "share holding none": 0.186
+    },
+    "facing the torch left_2 (cosine > 0.5)": {
+     "texels": 244,
+     "mean": 0.9081,
+     "q10 q50 q90": [
+      0.0,
+      0.2353,
+      2.2821
+     ],
+     "share holding none": 0.234
+    },
+    "facing away from it (< -0.5)": {
+     "texels": 164,
+     "mean": 0.0426,
+     "q10 q50 q90": [
+      0.0,
+      0.0195,
+      0.096
+     ],
+     "share holding none": 0.311
+    },
+    "open to 10 cm": {
+     "texels": 330,
+     "mean": 0.633,
+     "q10 q50 q90": [
+      0.0242,
+      0.1324,
+      2.0093
+     ],
+     "share holding none": 0.036
+    },
+    "shut in within 3 cm": {
+     "texels": 273,
+     "mean": 0.2102,
+     "q10 q50 q90": [
+      0.0,
+      0.0078,
+      0.5805
+     ],
+     "share holding none": 0.392
+    }
+   }
+  },
+  "of the texels holding none in any sheet: shut in within 3 cm, 10 cm": [
+   0.585,
+   0.934
+  ],
+  "of the texels holding light: shut in within 3 cm, 10 cm": [
+   0.283,
+   0.458
+  ],
+  "all five summed, every texel whose centre lies in the hand (overlaps too)": {
+   "texels": 770,
+   "mean": 0.4001,
+   "q10 q50 q90": [
+    0.0,
+    0.0675,
+    1.644
+   ],
+   "share holding none": 0.238
+  },
+  "all five summed, read at the hand's vertices (texel under each vertex)": {
+   "texels": 2906,
+   "mean": 0.3343,
+   "q10 q50 q90": [
+    0.0,
+    0.013,
+    1.5324
+   ],
+   "share holding none": 0.439
+  }
+ },
+ "near hand (my part 24)": {
+  "vertices": 2921,
+  "triangles wholly in the set": 3064,
+  "rim triangles (one or two corners in the set, left out)": 67,
+  "box min max": [
+   [
+    -3.606,
+    -0.83,
+    -75.428
+   ],
+   [
+    -3.43,
+    -0.637,
+    -75.199
+   ]
+  ],
+  "centre": [
+   -3.52,
+   -0.748,
+   -75.32
+  ],
+  "surface, cm2": 1770.636,
+  "area on the sheet, texels": 788.355,
+  "triangles holding at least one texel centre": 690,
+  "their share of the hand's surface": 0.431,
+  "triangles whose stored normal opposes their winding": 15,
+  "texels whose centre lies in the hand": 775,
+  "in exactly one triangle of it and none else (one to one)": 774,
+  "in two or more of its own triangles": 1,
+  "also in a triangle of another surface": 0,
+  "triangles holding no centre: their middle falls on a texel of the same hand, of another surface, of no triangle (margin)": [
+   1346,
+   6,
+   1022
+  ],
+  "one-to-one texels: shut in by the model's own surface within 3 cm, 10 cm along the normal": [
+   0.421,
+   0.674
+  ],
+  "light held, by sheet (linear luminance, decoded texel by texel, no filter)": {
+   "left_2": {
+    "all one-to-one texels": {
+     "texels": 774,
+     "mean": 0.0212,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0349
+     ],
+     "share holding none": 0.609
+    },
+    "mean rgb": [
+     0.0383,
+     0.0176,
+     0.0063
+    ],
+    "facing up (normal up > 0.3)": {
+     "texels": 247,
+     "mean": 0.0315,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0476
+     ],
+     "share holding none": 0.551
+    },
+    "facing the torch left_2 (cosine > 0.5)": {
+     "texels": 158,
+     "mean": 0.0444,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.066
+     ],
+     "share holding none": 0.715
+    },
+    "facing away from it (< -0.5)": {
+     "texels": 228,
+     "mean": 0.0041,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0115
+     ],
+     "share holding none": 0.675
+    },
+    "open to 10 cm": {
+     "texels": 252,
+     "mean": 0.0374,
+     "q10 q50 q90": [
+      0.0,
+      0.0058,
+      0.0935
+     ],
+     "share holding none": 0.238
+    },
+    "shut in within 3 cm": {
+     "texels": 326,
+     "mean": 0.0138,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0037
+     ],
+     "share holding none": 0.816
+    },
+    "alpha byte: share 0, share 1 (the encoder's lowest, no light), above": [
+     0.0,
+     0.609,
+     0.391
+    ]
+   },
+   "left_3": {
+    "all one-to-one texels": {
+     "texels": 774,
+     "mean": 0.0023,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0033
+     ],
+     "share holding none": 0.651
+    },
+    "mean rgb": [
+     0.0041,
+     0.002,
+     0.0008
+    ],
+    "facing up (normal up > 0.3)": {
+     "texels": 247,
+     "mean": 0.0033,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0027
+     ],
+     "share holding none": 0.583
+    },
+    "facing the torch left_2 (cosine > 0.5)": {
+     "texels": 158,
+     "mean": 0.0042,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0042
+     ],
+     "share holding none": 0.728
+    },
+    "facing away from it (< -0.5)": {
+     "texels": 228,
+     "mean": 0.0004,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0011
+     ],
+     "share holding none": 0.759
+    },
+    "open to 10 cm": {
+     "texels": 252,
+     "mean": 0.0042,
+     "q10 q50 q90": [
+      0.0,
+      0.0007,
+      0.0083
+     ],
+     "share holding none": 0.317
+    },
+    "shut in within 3 cm": {
+     "texels": 326,
+     "mean": 0.0018,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0006
+     ],
+     "share holding none": 0.831
+    },
+    "alpha byte: share 0, share 1 (the encoder's lowest, no light), above": [
+     0.0,
+     0.651,
+     0.349
+    ]
+   },
+   "left_4": {
+    "all one-to-one texels": {
+     "texels": 774,
+     "mean": 0.0001,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0002
+     ],
+     "share holding none": 0.721
+    },
+    "mean rgb": [
+     0.0002,
+     0.0001,
+     0.0
+    ],
+    "facing up (normal up > 0.3)": {
+     "texels": 247,
+     "mean": 0.0002,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0001
+     ],
+     "share holding none": 0.644
+    },
+    "facing the torch left_2 (cosine > 0.5)": {
+     "texels": 158,
+     "mean": 0.0001,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0002
+     ],
+     "share holding none": 0.753
+    },
+    "facing away from it (< -0.5)": {
+     "texels": 228,
+     "mean": 0.0,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "share holding none": 0.842
+    },
+    "open to 10 cm": {
+     "texels": 252,
+     "mean": 0.0002,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0005
+     ],
+     "share holding none": 0.433
+    },
+    "shut in within 3 cm": {
+     "texels": 326,
+     "mean": 0.0001,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "share holding none": 0.887
+    },
+    "alpha byte: share 0, share 1 (the encoder's lowest, no light), above": [
+     0.0,
+     0.721,
+     0.279
+    ]
+   },
+   "right_2": {
+    "all one-to-one texels": {
+     "texels": 774,
+     "mean": 0.0143,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0587
+     ],
+     "share holding none": 0.522
+    },
+    "mean rgb": [
+     0.0239,
+     0.0124,
+     0.005
+    ],
+    "facing up (normal up > 0.3)": {
+     "texels": 247,
+     "mean": 0.0122,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0474
+     ],
+     "share holding none": 0.498
+    },
+    "facing the torch left_2 (cosine > 0.5)": {
+     "texels": 158,
+     "mean": 0.0126,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.049
+     ],
+     "share holding none": 0.671
+    },
+    "facing away from it (< -0.5)": {
+     "texels": 228,
+     "mean": 0.0052,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0121
+     ],
+     "share holding none": 0.539
+    },
+    "open to 10 cm": {
+     "texels": 252,
+     "mean": 0.0342,
+     "q10 q50 q90": [
+      0.0,
+      0.0164,
+      0.0954
+     ],
+     "share holding none": 0.123
+    },
+    "shut in within 3 cm": {
+     "texels": 326,
+     "mean": 0.0033,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0074
+     ],
+     "share holding none": 0.724
+    },
+    "alpha byte: share 0, share 1 (the encoder's lowest, no light), above": [
+     0.0,
+     0.522,
+     0.478
+    ]
+   },
+   "right_3": {
+    "all one-to-one texels": {
+     "texels": 774,
+     "mean": 0.0021,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0099
+     ],
+     "share holding none": 0.558
+    },
+    "mean rgb": [
+     0.0036,
+     0.0019,
+     0.0007
+    ],
+    "facing up (normal up > 0.3)": {
+     "texels": 247,
+     "mean": 0.0019,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0064
+     ],
+     "share holding none": 0.53
+    },
+    "facing the torch left_2 (cosine > 0.5)": {
+     "texels": 158,
+     "mean": 0.0018,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0087
+     ],
+     "share holding none": 0.665
+    },
+    "facing away from it (< -0.5)": {
+     "texels": 228,
+     "mean": 0.0004,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0011
+     ],
+     "share holding none": 0.61
+    },
+    "open to 10 cm": {
+     "texels": 252,
+     "mean": 0.0053,
+     "q10 q50 q90": [
+      0.0,
+      0.0014,
+      0.017
+     ],
+     "share holding none": 0.151
+    },
+    "shut in within 3 cm": {
+     "texels": 326,
+     "mean": 0.0005,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0007
+     ],
+     "share holding none": 0.764
+    },
+    "alpha byte: share 0, share 1 (the encoder's lowest, no light), above": [
+     0.0,
+     0.558,
+     0.442
+    ]
+   },
+   "all five summed": {
+    "all one-to-one texels": {
+     "texels": 774,
+     "mean": 0.0401,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.1182
+     ],
+     "share holding none": 0.516
+    },
+    "mean rgb": [
+     0.07,
+     0.0339,
+     0.0128
+    ],
+    "facing up (normal up > 0.3)": {
+     "texels": 247,
+     "mean": 0.0491,
+     "q10 q50 q90": [
+      0.0,
+      0.0006,
+      0.1038
+     ],
+     "share holding none": 0.486
+    },
+    "facing the torch left_2 (cosine > 0.5)": {
+     "texels": 158,
+     "mean": 0.0631,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.1344
+     ],
+     "share holding none": 0.658
+    },
+    "facing away from it (< -0.5)": {
+     "texels": 228,
+     "mean": 0.0101,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0379
+     ],
+     "share holding none": 0.535
+    },
+    "open to 10 cm": {
+     "texels": 252,
+     "mean": 0.0813,
+     "q10 q50 q90": [
+      0.0,
+      0.0479,
+      0.1683
+     ],
+     "share holding none": 0.123
+    },
+    "shut in within 3 cm": {
+     "texels": 326,
+     "mean": 0.0194,
+     "q10 q50 q90": [
+      0.0,
+      0.0,
+      0.0209
+     ],
+     "share holding none": 0.715
+    }
+   }
+  },
+  "of the texels holding none in any sheet: shut in within 3 cm, 10 cm": [
+   0.584,
+   0.922
+  ],
+  "of the texels holding light: shut in within 3 cm, 10 cm": [
+   0.248,
+   0.411
+  ],
+  "all five summed, every texel whose centre lies in the hand (overlaps too)": {
+   "texels": 775,
+   "mean": 0.04,
+   "q10 q50 q90": [
+    0.0,
+    0.0,
+    0.1182
+   ],
+   "share holding none": 0.516
+  },
+  "all five summed, read at the hand's vertices (texel under each vertex)": {
+   "texels": 2921,
+   "mean": 0.0304,
+   "q10 q50 q90": [
+    0.0,
+    0.0,
+    0.0807
+   ],
+   "share holding none": 0.678
+  }
+ },
+ "torch places (sheet json)": {
+  "left_2": [
+   -3.4,
+   -0.78,
+   -77.35
+  ],
+  "left_3": [
+   -3.4,
+   -0.78,
+   -80.85
+  ],
+  "left_4": [
+   -3.4,
+   -0.78,
+   -84.35
+  ],
+  "right_2": [
+   3.4,
+   -0.78,
+   -77.35
+  ],
+  "right_3": [
+   3.4,
+   -0.78,
+   -80.85
+  ]
+ },
+ "each sheet against each torch (rank correlation, light with the plain term)": {
+  "whole model, one-to-one texels": {
+   "texels": 62679,
+   "rows: sheet; columns: torch left_2 left_3 left_4 right_2 right_3": {
+    "left_2": [
+     0.26,
+     0.273,
+     0.271,
+     0.044,
+     0.142
+    ],
+    "left_3": [
+     0.242,
+     0.215,
+     0.204,
+     0.365,
+     0.371
+    ],
+    "left_4": [
+     0.287,
+     0.271,
+     0.263,
+     0.347,
+     0.382
+    ],
+    "right_2": [
+     0.141,
+     0.13,
+     0.124,
+     0.29,
+     0.268
+    ],
+    "right_3": [
+     0.227,
+     0.223,
+     0.218,
+     0.292,
+     0.319
+    ]
+   }
+  },
+  "primitive 0 only": {
+   "texels": 45830,
+   "rows: sheet; columns: torch left_2 left_3 left_4 right_2 right_3": {
+    "left_2": [
+     0.17,
+     0.173,
+     0.17,
+     0.047,
+     0.108
+    ],
+    "left_3": [
+     0.19,
+     0.165,
+     0.155,
+     0.264,
+     0.263
+    ],
+    "left_4": [
+     0.228,
+     0.212,
+     0.206,
+     0.253,
+     0.278
+    ],
+    "right_2": [
+     0.095,
+     0.086,
+     0.081,
+     0.187,
+     0.17
+    ],
+    "right_3": [
+     0.157,
+     0.153,
+     0.149,
+     0.194,
+     0.213
+    ]
+   }
+  },
+  "far hand, one-to-one": {
+   "texels": 770,
+   "rows: sheet; columns: torch left_2 left_3 left_4 right_2 right_3": {
+    "left_2": [
+     0.312,
+     0.304,
+     0.303,
+     -0.093,
+     0.026
+    ],
+    "left_3": [
+     0.301,
+     0.292,
+     0.291,
+     -0.041,
+     0.071
+    ],
+    "left_4": [
+     0.313,
+     0.304,
+     0.304,
+     -0.054,
+     0.063
+    ],
+    "right_2": [
+     -0.049,
+     -0.056,
+     -0.057,
+     0.393,
+     0.32
+    ],
+    "right_3": [
+     0.122,
+     0.113,
+     0.11,
+     0.34,
+     0.382
+    ]
+   }
+  },
+  "near hand, one-to-one": {
+   "texels": 774,
+   "rows: sheet; columns: torch left_2 left_3 left_4 right_2 right_3": {
+    "left_2": [
+     0.056,
+     0.06,
+     0.061,
+     0.209,
+     0.194
+    ],
+    "left_3": [
+     0.101,
+     0.104,
+     0.104,
+     0.294,
+     0.27
+    ],
+    "left_4": [
+     0.124,
+     0.13,
+     0.131,
+     0.26,
+     0.246
+    ],
+    "right_2": [
+     0.036,
+     0.034,
+     0.032,
+     0.363,
+     0.304
+    ],
+    "right_3": [
+     0.052,
+     0.051,
+     0.051,
+     0.352,
+     0.306
+    ]
+   }
+  }
+ }
+}
